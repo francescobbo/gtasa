@@ -214,11 +214,11 @@ extern char gD_00cb92d2;                                      // 0xcb92d2
 void CBoat::Render()
 
 {
-    int param_1 = (intptr_t)this;
+    CBoat* param_1 = this;
     int iVar1;
     unsigned char local_44[64];
 
-    *(int*)(param_1 + 0x4d0) = gD_00c0fd74 + 3000;
+    *(int*)((char*)param_1 + 0x4d0) = gD_00c0fd74 + 3000;
     if (gD_009e0c73 == '\0') {
         ((CVehicle*)this)->CVehicle::Render();
     }
@@ -230,7 +230,7 @@ void CBoat::Render()
         gD_00ca8938 = 0x20000;
         gD_00ca893c = 0x10001;
         gD_00ca8940 = 0x30002;
-        switch (*(unsigned short*)(param_1 + 0x22)) {
+        switch (*(unsigned short*)((char*)param_1 + 0x22)) {
             case 0x1ae:
                 gD_00ca88a8 = gD_008bcc5c;
                 gD_00ca88cc = gD_008ae8f8;
@@ -514,7 +514,7 @@ void CBoat::Render()
         DraftVirtCall(gRwEngineInstance, 0x20, 10, 1);
         DraftVirtCall(gRwEngineInstance, 0x20, 0xb, 2);
         if (gD_009e0c73 == '\0') {
-            ((CMatrix*)*(void**)(param_1 + 0x14))->UpdateRwMatrix((float*)local_44);
+            ((CMatrix*)*(void**)((char*)param_1 + 0x14))->UpdateRwMatrix((float*)local_44);
             iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
             if (iVar1 != 0) {
                 Fn_823d60(3, &gD_00ca8938, 6);
@@ -543,7 +543,7 @@ void CBoat::Render()
             gD_00ca88ec = 0;
             gD_00ca890c = 0;
             if (gD_009e0c73 == '\0') {
-                ((CMatrix*)*(void**)(param_1 + 0x14))->UpdateRwMatrix((float*)local_44);
+                ((CMatrix*)*(void**)((char*)param_1 + 0x14))->UpdateRwMatrix((float*)local_44);
                 iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
                 if (iVar1 != 0) {
                     Fn_823d60(3, &gD_00ca8938, 6);
@@ -647,13 +647,13 @@ bool Func_6f1e60(float param_1, float param_2, float param_3, int* param_4) {
         if (iVar1 == 0) {
             break;
         }
-        char* b = (char*)iVar1;
+        CVehicle* b = iVar1;
         unsigned short count = ((CBoat*)iVar1)->m_NumWakeCoords;
         for (int local_c = 0; local_c < (int)count; local_c++) {
             float fVar2 = (float)local_c * gDf_94a628 +
                           (gDf_94a624 - ((CBoat*)iVar1)->m_WakePtCounters[local_c]) * gDf_94a62c + param_3;
-            if (fabsf(*(float*)(b + 0x648 + local_c * 8) - param_1) < fVar2 &&
-                fabsf(*(float*)(b + 0x64c + local_c * 8) - param_2) < fVar2) {
+            if (fabsf(*(float*)((char*)b + 0x648 + local_c * 8) - param_1) < fVar2 &&
+                fabsf(*(float*)((char*)b + 0x64c + local_c * 8) - param_2) < fVar2) {
                 param_4[local_5] = (intptr_t)iVar1;
                 local_5 = 1;
                 break;
@@ -733,14 +733,14 @@ extern float gDraft_c0fd50; // 0xc0fd50
 
 // 0x6f1e00
 void CBoat::PruneWakeTrail() {
-    int param_1 = (intptr_t)this;
+    CBoat* param_1 = this;
     float* pfVar1;
     unsigned short uVar2;
 
     uVar2 = 0;
     while (true) {
-        pfVar1 = (float*)(param_1 + 0x748 + (unsigned int)uVar2 * 4);
-        if (*(float*)(param_1 + 0x748 + (unsigned int)uVar2 * 4) <= 0.0) {
+        pfVar1 = (float*)((char*)param_1 + 0x748 + (unsigned int)uVar2 * 4);
+        if (*(float*)((char*)param_1 + 0x748 + (unsigned int)uVar2 * 4) <= 0.0) {
             this->m_NumWakeCoords = uVar2;
             return;
         }
@@ -751,7 +751,7 @@ void CBoat::PruneWakeTrail() {
             return;
         }
     }
-    *(unsigned int*)(param_1 + 0x748 + (unsigned int)uVar2 * 4) = 0;
+    *(unsigned int*)((char*)param_1 + 0x748 + (unsigned int)uVar2 * 4) = 0;
     this->m_NumWakeCoords = uVar2;
     return;
 }
@@ -832,7 +832,7 @@ void WorldRemove(int*);              // 0x57c480
 
 // 0x6f2220
 void CBoat::SetModelIndex(int param_2) {
-    int param_1 = (intptr_t)this;
+    CBoat* param_1 = this;
     CVehicle::SetModelIndex(param_2);
     this->m_BoatNodes[0] = 0;
     this->m_BoatNodes[1] = 0;
@@ -846,7 +846,7 @@ void CBoat::SetModelIndex(int param_2) {
     this->m_BoatNodes[9] = 0;
     this->m_BoatNodes[10] = 0;
     this->m_BoatNodes[11] = 0;
-    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)(param_1 + 0x5b0)));
+    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)((intptr_t)param_1 + 0x5b0)));
     return;
 }
 
@@ -891,7 +891,7 @@ void CBoat::PreRender() {
 
 // 0x6f31d0
 void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) {
-    int param_1 = (intptr_t)this;
+    CBoat* param_1 = this;
     WorldRemove((int*)((int*)param_1));
     if (this->m_matrix == 0) {
         m_placement.x = param_2;
@@ -919,13 +919,13 @@ int RwFrameGetLTM(int); // 0x8251a0
 
 // 0x6f11f0
 void CBoat::GetComponentWorldPosition(int param_2, CVector* out) {
-    int param_1 = (intptr_t)this;
+    CBoat* param_1 = this;
     unsigned int* param_3 = (unsigned int*)out;
     unsigned int uVar1;
     unsigned int uVar2;
     int iVar3;
 
-    iVar3 = RwFrameGetLTM((int)(*(unsigned int*)(param_1 + 0x5b0 + param_2 * 4)));
+    iVar3 = RwFrameGetLTM((int)(*(unsigned int*)((char*)param_1 + 0x5b0 + param_2 * 4)));
     uVar1 = *(unsigned int*)(iVar3 + 0x34);
     uVar2 = *(unsigned int*)(iVar3 + 0x38);
     *param_3 = *(unsigned int*)(iVar3 + 0x30);
@@ -1114,8 +1114,8 @@ void CBoat::BlowUpCar(int a0, int a1) {
     *(int*)((char*)obj + 0x4c) = (*(int*)&m_moveSpeed[2]);
 
     // approximate branch: the x87 test against frame +0x28 picks one of two constants
-    char* frm = (char*)m_matrix;
-    float f28 = frm ? *(float*)(frm + 0x28) : 0.0f;
+    CMatrixLink* frm = m_matrix;
+    float f28 = frm ? frm->at.z : 0.0f;
     *(float*)((char*)obj + 0x4c) = (0.0f > f28) ? g_8a1e10 : 0.0f;
 
     float k1 = (float)g_8a1f70;

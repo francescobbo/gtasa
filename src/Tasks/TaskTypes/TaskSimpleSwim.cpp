@@ -110,11 +110,11 @@ extern double g_8a22b0;     // 0x8a22b0
 void CTaskSimpleSwim::Func_6b64c0(void* ped) {
     char* p = (char*)ped;
     this->m_nSwimState = 0;
-    char* ent = (char*)this->m_pPed;
+    CPed* ent = this->m_pPed;
     if (!ent)
         return;
     float* pedPos = *(char**)(p + 0x14) ? (float*)(*(char**)(p + 0x14) + 0x30) : (float*)(p + 4);
-    float* entPos = *(char**)(ent + 0x14) ? (float*)(*(char**)(ent + 0x14) + 0x30) : (float*)(ent + 4);
+    float* entPos = *(char**)((char*)ent + 0x14) ? (float*)(*(char**)((char*)ent + 0x14) + 0x30) : (float*)((char*)ent + 4);
     if ((this->m_fRandomMoveBlendRatio) == 0.0f)
         (this->m_fRandomMoveBlendRatio) = (float)(Func_853e0c() & 3) * (float)g_8a1dd0 + (float)g_8a22b0;
     float f = (this->m_fRandomMoveBlendRatio);
@@ -185,17 +185,17 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
         case 0:
         case 1:
         case 2: {
-            char* a = (char*)GetAssociation((char*)*(void**)(p + 0x18),0x137);
-            char* b = (char*)GetAssociation((char*)*(void**)(p + 0x18),0x138);
+            CAnimBlendAssociation* a = GetAssociation((char*)*(void**)(p + 0x18),0x137);
+            CAnimBlendAssociation* b = GetAssociation((char*)*(void**)(p + 0x18),0x138);
             float w = 1.0f;
             k = 0.0f;
             if (a) {
-                k = *(float*)(a + 0x18) * (float)g_8a2238;
-                w = 1.0f - *(float*)(a + 0x18);
+                k = a->blendAmount * (float)g_8a2238;
+                w = 1.0f - a->blendAmount;
             }
             if (b) {
-                k = *(float*)(b + 0x18) * (float)g_8a1fc0 + k;
-                w = w - *(float*)(b + 0x18);
+                k = b->blendAmount * (float)g_8a1fc0 + k;
+                w = w - b->blendAmount;
             }
             if (w < 0.0f) w = 0.0f;
             float* m = *(float**)(p + 0x14);
@@ -214,9 +214,9 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
             vx = sy * m[4] + sx * m[0];
             vy = m[5] * sy + m[1] * sx;
             vz = sy * m[6] + sx * m[2];
-            char* a = (char*)GetAssociation((char*)*(void**)(p + 0x18),0x139);
+            CAnimBlendAssociation* a = GetAssociation((char*)*(void**)(p + 0x18),0x139);
             if (a)
-                vz = (*(float*)(a + 0x20) * (float)g_8a8cc8) / *(float*)(*(char**)(a + 0x14) + 0x10);
+                vz = (a->currentTime * (float)g_8a8cc8) / *(float*)(*(char**)((char*)a + 0x14) + 0x10);
             break;
         }
         case 4: {
@@ -328,8 +328,8 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     char* p = (char*)ped;
     float ang[2] = {(this->m_fAimingRotation), (this->m_fUpperTorsoRotationX)};
     ped->m_member50c.Func_619d50((char*)ped->m_apBones[4], ang, false);
-    char* root = (char*)ped->m_rwObject;
-    int frame = root ? *(int*)(root + 4) + 0x10 : 0;
+    RwObject* root = ped->m_rwObject;
+    int frame = root ? *(int*)((char*)root + 4) + 0x10 : 0;
     CMatrix A((float*)(intptr_t)frame, false); // the constructor at 5b2770
     CMatrix B;                                 // a stack matrix, attached 0
     B.m_attached = 0;

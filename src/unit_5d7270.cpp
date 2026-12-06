@@ -1797,7 +1797,7 @@ char* LoadLine(FILE* f);                            // 0x547000
 // 0x5daeb0
 void CHandlingMgr::Func_5daeb0() {
     CHandlingMgr* mgr = this;
-    char* self = (char*)this;
+    CHandlingMgr* self = this;
     SetWorkDir("DATA");
     FILE* f = FileOpen("HANDLING.CFG", "rb");
     SetWorkDir("");
@@ -1816,7 +1816,7 @@ void CHandlingMgr::Func_5daeb0() {
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
                 if (k == 1) {
                     int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
-                    boat = self + 0x8f54 + i * 0x40;
+                    boat = (char*)self + 0x8f54 + i * 0x40;
                     *(int*)boat = i;
                 } else if (k >= 2 && k <= 16)
                     HF(boat, 4 * (k - 1)) = (float)atof(tok);
@@ -1827,7 +1827,7 @@ void CHandlingMgr::Func_5daeb0() {
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
                 if (k == 1) {
                     int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
-                    bike = self + 0x7b24 + i * 0x58;
+                    bike = (char*)self + 0x7b24 + i * 0x58;
                     *(int*)bike = i;
                 } else if (k >= 2 && k <= 22)
                     HF(bike, 4 * (k - 1)) = (float)atof(tok);
@@ -1959,20 +1959,20 @@ void LoadWeaponData_5dbd50() {
             sscanf(l, "%s %s %s %f %f %d %d %d %s %d %x %s", tag, name, fire, &targetRange, &weaponRange, &model1,
                    &model2, &slot, skillName, &tagByte, &flags, group);
             type = FindWeaponType(name);
-            char* w = (char*)(gWeaponInfos + type);
+            CWeaponInfo* w = gWeaponInfos + type;
             *(int*)w = GetWeaponFireType_5da470(fire);
-            *(float*)(w + 4) = targetRange;
-            *(int*)(w + 0x10) = model2;
-            *(float*)(w + 8) = weaponRange;
-            *(int*)(w + 0xc) = model1;
-            *(int*)(w + 0x14) = slot;
-            w[0x6f] = (char)tagByte;
-            w[0x6e] = (char)GetMeleeSkill(skillName);
-            *(unsigned*)(w + 0x18) = flags;
+            w->m_fTargetRange = targetRange;
+            w->model2 = model2;
+            w->range = weaponRange;
+            w->model = model1;
+            w->slot = slot;
+            ((char*)w)[0x6f] = (char)tagByte;
+            ((char*)w)[0x6e] = (char)GetMeleeSkill(skillName);
+            w->flags = flags;
             if (strncmp(group, "null", 4)) {
                 int g = FindAnimGroup_5db(group);
                 if (g >= 0)
-                    *(int*)(w + 0x1c) = g;
+                    w->animGroup = g;
             }
             model = model1;
         } else if (*l == '$') {
@@ -1993,62 +1993,62 @@ void LoadWeaponData_5dbd50() {
                 idx = wt;
                 skill = 1;
             }
-            char* w = (char*)(gWeaponInfos + (short)idx);
+            CWeaponInfo* w = gWeaponInfos + (short)idx;
             const float k = 0.033333335f;
-            *(float*)(w + 4) = targetRange;
+            w->m_fTargetRange = targetRange;
             *(int*)w = GetWeaponFireType_5da470(fire);
-            *(float*)(w + 8) = weaponRange;
-            *(int*)(w + 0xc) = model1;
-            *(float*)(w + 0x38) = accuracy;
-            *(int*)(w + 0x10) = model2;
-            *(float*)(w + 0x3c) = moveSpeed;
-            *(int*)(w + 0x14) = slot;
-            *(short*)(w + 0x20) = (short)ammo;
-            *(short*)(w + 0x22) = (short)damage;
-            *(float*)(w + 0x24) = off[0];
-            *(float*)(w + 0x28) = off[1];
+            w->range = weaponRange;
+            w->model = model1;
+            *(float*)((char*)w + 0x38) = accuracy;
+            w->model2 = model2;
+            w->field_3c = moveSpeed;
+            w->slot = slot;
+            w->clipSize = (short)ammo;
+            w->m_nDamage = (short)damage;
+            w->m_vecFireOffset.x = off[0];
+            w->m_vecFireOffset.y = off[1];
             float ls = loopStart * k;
-            *(float*)(w + 0x40) = ls;
-            *(float*)(w + 0x2c) = off[2];
-            *(int*)(w + 0x30) = skill;
-            *(int*)(w + 0x34) = reqStat;
-            *(float*)(w + 0x44) = loopEnd * k;
+            w->m_fAnimLoopStart = ls;
+            w->m_vecFireOffset.z = off[2];
+            *(int*)((char*)w + 0x30) = skill;
+            *(int*)((char*)w + 0x34) = reqStat;
+            w->m_fAnimLoopEnd = loopEnd * k;
             float ft = fireT * k;
-            *(float*)(w + 0x48) = ft;
+            w->field_48 = ft;
             float l2 = loop2Start * k;
-            *(float*)(w + 0x4c) = l2;
-            *(float*)(w + 0x50) = loop2End * k;
+            w->m_fAnimLoop2Start = l2;
+            w->m_fAnimLoop2End = loop2End * k;
             float f2 = fire2 * k;
-            *(float*)(w + 0x54) = f2;
+            w->field_54 = f2;
             if (ft == ls)
-                *(float*)(w + 0x48) = (float)(ft + 0.0010000000474974513);
+                w->field_48 = (float)(ft + 0.0010000000474974513);
             if (f2 == l2)
-                *(float*)(w + 0x54) = (float)(f2 + 0.0010000000474974513);
-            *(unsigned*)(w + 0x18) = flags;
-            *(float*)(w + 0x58) = k * breakout;
-            *(float*)(w + 0x5c) = speed;
-            *(float*)(w + 0x60) = radius;
-            *(float*)(w + 0x64) = life;
-            *(float*)(w + 0x68) = spread;
+                w->field_54 = (float)(f2 + 0.0010000000474974513);
+            w->flags = flags;
+            *(float*)((char*)w + 0x58) = k * breakout;
+            *(float*)((char*)w + 0x5c) = speed;
+            *(float*)((char*)w + 0x60) = radius;
+            *(float*)((char*)w + 0x64) = life;
+            *(float*)((char*)w + 0x68) = spread;
             if (strncmp(group, "null", 4)) {
                 int g = FindAnimGroup_5db(group);
                 if (g >= 0)
-                    *(int*)(w + 0x1c) = g;
+                    w->animGroup = g;
             }
-            int g = *(int*)(w + 0x1c);
+            int g = w->animGroup;
             if (g >= 0xb && g <= 0x1f)
-                *(short*)(w + 0x6c) = (short)(g - 0xb);
+                w->m_nAimOffsetIndex = (short)(g - 0xb);
             bool setModel = skill == 1 && wt != 0x28;
-            float t = (float)((*(float*)(w + 0x44) - *(float*)(w + 0x40)) / 0.019999999552965164 + 0.10000000149011612);
+            float t = (float)((w->m_fAnimLoopEnd - w->m_fAnimLoopStart) / 0.019999999552965164 + 0.10000000149011612);
             t = (float)floor(t);
             t = (float)(t * 0.019999999552965164);
             t = (float)(t - 0.006000000104308123);
-            *(float*)(w + 0x44) = t + *(float*)(w + 0x40);
-            t = (float)((*(float*)(w + 0x50) - *(float*)(w + 0x4c)) / 0.019999999552965164 + 0.10000000149011612);
+            w->m_fAnimLoopEnd = t + w->m_fAnimLoopStart;
+            t = (float)((w->m_fAnimLoop2End - w->m_fAnimLoop2Start) / 0.019999999552965164 + 0.10000000149011612);
             t = (float)floor(t);
             t = (float)(t * 0.019999999552965164);
             t = (float)(t - 0.006000000104308123);
-            *(float*)(w + 0x50) = t + *(float*)(w + 0x4c);
+            w->m_fAnimLoop2End = t + w->m_fAnimLoop2Start;
             if (!setModel)
                 continue;
             type = wt;

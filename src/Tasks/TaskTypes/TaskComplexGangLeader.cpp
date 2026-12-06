@@ -119,9 +119,9 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
     float f = (float)((unsigned short)rand() * (1.0 / 32768.0));
     int r = (int)(f * 100.0);
     if (r < 5) {
-        char* intel = (char*)ped->m_intelligence;
+        CPedIntelligence* intel = ped->m_intelligence;
         for (int i = 0; i < 0x10; i++) {
-            char* v = ((char**)(intel + 0xe0))[i];
+            char* v = ((char**)((char*)intel + 0xe0))[i];
             if (!v || *(int*)(v + 0x594) || (*(unsigned char*)(v + 0x36) & 0xf8) != 0x20 || (*(unsigned char*)(v + 0x42e) & 1) || *(char*)(v + 0x4a4) == 2)
                 continue;
             CEntity* ve = (CEntity*)v;
@@ -147,9 +147,9 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
     }
     if (r != 0x14)
         return;
-    char* intel = (char*)ped->m_intelligence;
+    CPedIntelligence* intel = ped->m_intelligence;
     for (int i = 0; i < 0x10; i++) {
-        CPed* o = ((CPed**)(intel + 0x130))[i];
+        CPed* o = ((CPed**)((char*)intel + 0x130))[i];
         if (!o || o->m_createdBy != 1 || ped->m_pedType != o->m_pedType)
             continue;
         CPedGroup* og = FindPedGroupOf(o);

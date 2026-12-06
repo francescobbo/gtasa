@@ -183,16 +183,16 @@ extern unsigned char gPlayerIndex_560c; // 0xc100bc
 float* FindPlayerCoors_560ce0(float* out, int player) {
     if (player < 0)
         player = gPlayerIndex_560c;
-    char* p = (char*)gPlayerInfos[player].m_ped;
+    CPlayerPed* p = gPlayerInfos[player].m_ped;
     if (!p) {
         out[2] = out[1] = out[0] = 0;
         return out;
     }
     char* veh = 0;
-    if (*(unsigned*)(p + 0x46c) & 0x100)
-        veh = *(char**)(p + 0x58c);
+    if (p->m_nPedFlags & 0x100)
+        veh = *(char**)((char*)p + 0x58c);
     unsigned* v = veh ? (unsigned*)(*(char**)(veh + 0x14) ? *(char**)(veh + 0x14) + 0x30 : veh + 4)
-                      : (unsigned*)(*(char**)(p + 0x14) ? *(char**)(p + 0x14) + 0x30 : p + 4);
+                      : (unsigned*)(*(char**)((char*)p + 0x14) ? *(char**)((char*)p + 0x14) + 0x30 : (char*)p + 4);
     unsigned* o = (unsigned*)out;
     o[0] = v[0];
     o[1] = v[1];
@@ -205,10 +205,10 @@ float* FindPlayerCoors_560ce0(float* out, int player) {
 CVector* FindPlayerSpeed(int player) {
     if (player < 0)
         player = gField_c100bc;
-    char* p = (char*)gPlayerInfos[player].m_ped;
-    if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
-        return (CVector*)(*(char**)(p + 0x58c) + 0x44);
-    return (CVector*)(p + 0x44);
+    CPlayerPed* p = gPlayerInfos[player].m_ped;
+    if ((p->m_nPedFlags & 0x100) && *(char**)((char*)p + 0x58c))
+        return (CVector*)(*(char**)((char*)p + 0x58c) + 0x44);
+    return (CVector*)((char*)p + 0x44);
 }
 
 // The vehicle of player i (current if < 0): ped (+0) whose flags +0x46c has 0x100 (in a vehicle)
@@ -218,12 +218,12 @@ CVector* FindPlayerSpeed(int player) {
 CVehicle* FindPlayerVehicle(int i, bool b) {
     if (i < 0)
         i = gField_c100bc;
-    char* ped = (char*)gPlayerInfos[i].m_ped;
-    if (!ped || !(*(unsigned*)(ped + 0x46c) & 0x100))
+    CPlayerPed* ped = gPlayerInfos[i].m_ped;
+    if (!ped || !(ped->m_nPedFlags & 0x100))
         return 0;
     if (b && gPlayerInfos[i].m_pRemoteVehicle)
         return (CVehicle*)gPlayerInfos[i].m_pRemoteVehicle;
-    return *(CVehicle**)(ped + 0x58c);
+    return ped->m_pVehicle;
 }
 
 // Returns the player's current vehicle when occupied, otherwise the player ped.
@@ -231,11 +231,11 @@ CVehicle* FindPlayerVehicle(int i, bool b) {
 char* Func_560df0_41e(int player) {
     if (player < 0)
         player = gField_c100bc;
-    char* ped = (char*)gPlayerInfos[player].m_ped;
+    CPlayerPed* ped = gPlayerInfos[player].m_ped;
     char* vehicle;
-    if ((*(unsigned*)(ped + 0x46c) & 0x100) && (vehicle = *(char**)(ped + 0x58c)))
+    if ((ped->m_nPedFlags & 0x100) && (vehicle = *(char**)((char*)ped + 0x58c)))
         return vehicle;
-    return ped;
+    return (char*)ped;
 }
 
 // the player's vehicle when its +0x590 type is 6, else 0
@@ -276,8 +276,8 @@ CWanted* FindPlayerWanted(int i) {
 extern char g_9e0c01;      // 0x9e0c01
 // the vehicle of the current player (inline FindPlayerVehicle(-1) pattern)
 static inline char* CurrentPlayerVehicle_560f() {
-    char* p = (char*)gPlayerInfos[gPlayerIndex].m_ped;
-    return p && (*(unsigned*)(p + 0x46c) & 0x100) ? *(char**)(p + 0x58c) : 0;
+    CPlayerPed* p = gPlayerInfos[gPlayerIndex].m_ped;
+    return p && (p->m_nPedFlags & 0x100) ? *(char**)((char*)p + 0x58c) : 0;
 }
 // the placeable's position, inlined in the original (its matrix's, else the placement's)
 static inline CVector* PositionOf(CPlaceable* e) {
@@ -294,8 +294,8 @@ CVector* FindPlayerCoors_560f20(int player) {
     CPlaceable* e = gPlayerInfos[player].m_pRemoteVehicle;
     if (e)
         return PositionOf(e);
-    char* p = (char*)gPlayerInfos[cur].m_ped;
-    if (p && (*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
+    CPlayerPed* p = gPlayerInfos[cur].m_ped;
+    if (p && (p->m_nPedFlags & 0x100) && *(char**)((char*)p + 0x58c))
         return PositionOf(*(CPlaceable**)((char*)gPlayerInfos[cur].m_ped + 0x58c));
     return PositionOf((CPlaceable*)gPlayerInfos[player].m_ped);
 }
@@ -335,9 +335,9 @@ void CPed::Func_5606d0(unsigned char param_2) {
 
 // 0x560c30
 void CPlayerInfo::GetSpeed_Hook(unsigned int* param_2) {
-    char* ped = (char*)m_ped;
-    if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0) {
-        char* veh = *(char**)(ped + 0x58c);
+    CPlayerPed* ped = m_ped;
+    if ((ped->m_nPedFlags & 0x100) != 0) {
+        char* veh = *(char**)((char*)ped + 0x58c);
         if (veh) {
             *param_2 = *(unsigned int*)(veh + 0x44);
             unsigned int y = *(unsigned int*)(veh + 0x48);
@@ -347,20 +347,20 @@ void CPlayerInfo::GetSpeed_Hook(unsigned int* param_2) {
             return;
         }
     }
-    *param_2 = *(unsigned int*)(ped + 0x44);
-    unsigned int y = *(unsigned int*)(ped + 0x48);
-    unsigned int z = *(unsigned int*)(ped + 0x4c);
+    *param_2 = *(unsigned int*)((char*)ped + 0x44);
+    unsigned int y = *(unsigned int*)((char*)ped + 0x48);
+    unsigned int z = *(unsigned int*)((char*)ped + 0x4c);
     param_2[1] = y;
     param_2[2] = z;
 }
 
 // 0x560c80
 CVector* CPlayerInfo::GetPos(CVector* out) {
-    char* ped = (char*)m_ped;
+    CPlayerPed* ped = m_ped;
     char* veh = 0;
-    if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0)
-        veh = *(char**)(ped + 0x58c);
-    unsigned int* p = (unsigned int*)(veh ? PosOf_560a(veh) : PosOf_560a(ped));
+    if ((ped->m_nPedFlags & 0x100) != 0)
+        veh = *(char**)((char*)ped + 0x58c);
+    unsigned int* p = (unsigned int*)(veh ? PosOf_560a(veh) : PosOf_560a(((char*)ped)));
     unsigned int* o = (unsigned int*)out;
     o[0] = p[0];
     unsigned int y = p[1];

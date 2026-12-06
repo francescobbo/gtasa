@@ -79,9 +79,9 @@ void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
     field_34 = m_Vehicle->m_driver;
     if (field_34)
         field_34->RegisterReference((CEntity**)&field_34);
-    char* col = (char*)gModelInfos[m_Vehicle->m_modelIndex]->m_pColModel;
+    CColModel* col = gModelInfos[m_Vehicle->m_modelIndex]->m_pColModel;
     CVector bmin = *(CVector*)col;
-    CVector bmax = *(CVector*)(col + 0xc);
+    CVector bmax = *(CVector*)((char*)col + 0xc);
     if (bmax.x - bmin.x > 4.0)
         return 0;
     if (bmax.y - bmin.y > 8.0)

@@ -165,7 +165,7 @@ extern float gNextDraft_8a3ed4; // 0x8a3ed4
 // Field offsets follow the original object layout.
 // 0x63dcc0
 void CTaskSimpleUseGun::ClearAnim(CPed* ped) {
-    int param_1 = (intptr_t)this;
+    CTaskSimpleUseGun* param_1 = this;
     unsigned int param_2 = (unsigned int)(uintptr_t)ped;
     float fVar1;
 
@@ -229,15 +229,15 @@ static float* DraftEntityPoint(char* e) {
 
 // 0x63dd30
 bool Func_63dd30(CPed* ped, CEntity* target) {
-    char* p = (char*)ped;
-    void* intel = ped->m_intelligence;
+    CPed* p = ped;
+    CPedIntelligence* intel = ped->m_intelligence;
     int slot = 0;
     char* cand = 0;
     if (target && (*((unsigned char*)target + 0x36) & 7) == 3) {
         slot = 0xf;
         cand = (char*)target;
     }
-    char* t = (char*)GetTaskUseGun(intel, 0);
+    char* t = (char*)GetTaskUseGun(((void*)intel), 0);
     if (t && t[0x10] == 5) return false;
     for (; slot < 0x10; ++slot) {
         char* c = cand;
@@ -280,9 +280,9 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
 
 // 0x63df70
 void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
-    char* p = (char*)ped;
-    void* clump = ped->m_rwObject;
-    char* h31 = (char*)GetAssociation((char*)clump, 0x31);
+    CPed* p = ped;
+    RwObject* clump = ped->m_rwObject;
+    CAnimBlendAssociation* h31 = GetAssociation((char*)clump, 0x31);
     char* h32 = (char*)GetAssociation((char*)clump, 0x32);
     char* h33 = (char*)GetAssociation((char*)clump, 0x33);
     char* h34 = (char*)GetAssociation((char*)clump, 0x34);
@@ -310,16 +310,16 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
         if ((this->field_30->flags >> 1 & 1) == 0) {
             // ground-contact branch: weighted steering of the h31..h35 nodes
             if (h31) {
-                float f1c = *(float*)(h31 + 0x1c);
+                float f1c = h31->blendDelta;
                 float fv = (float)gLayoutDraft_8a1d38;
                 local_14 = 0.0f;
                 if (f1c > 0.0f) {
-                    *(int*)(h31 + 0x1c) = 0;
-                    local_18 = *(float*)(h31 + 0x18) - (g_c0fd50 * (float)g_8a24b0) / fv;
+                    *(int*)((char*)h31 + 0x1c) = 0;
+                    local_18 = h31->blendAmount - (g_c0fd50 * (float)g_8a24b0) / fv;
                     if (local_18 < 0.0f) local_18 = 0.0f;
-                    *(float*)(h31 + 0x18) = local_18;
+                    h31->blendAmount = local_18;
                 }
-                float w = *(float*)(h31 + 0x18) + (g_c0fd50 * *(float*)(h31 + 0x1c)) / fv;
+                float w = h31->blendAmount + (g_c0fd50 * h31->blendDelta) / fv;
                 if (w > 1.0f) w = 1.0f;
                 local_14 = 1.0f - (w < 0.0f ? 0.0f : w);
             }
@@ -388,14 +388,14 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
     } else {
         int* r;
         if ((this->field_30->flags >> 1 & 1) == 0) {
-            r = (int*)CAnimManager::BlendAnimation(clump, 0, 0x31, (float)g_8a251c);
+            r = (int*)CAnimManager::BlendAnimation(((void*)clump), 0, 0x31, (float)g_8a251c);
         } else {
             ((CPed*)p)->SetMoveState(1);
             int n598 = ped->m_pedType;
             if (((n598 < 7) || (n598 > 0xf)) && n598 != 6)
-                r = (int*)CAnimManager::BlendAnimation(clump, ped->m_animGroup, 3, (float)g_8a251c);
+                r = (int*)CAnimManager::BlendAnimation(((void*)clump), ped->m_animGroup, 3, (float)g_8a251c);
             else
-                r = (int*)CAnimManager::BlendAnimation(clump, 0, 0xbe, (float)g_8a24b8);
+                r = (int*)CAnimManager::BlendAnimation(((void*)clump), 0, 0xbe, (float)g_8a24b8);
         }
         if (h32) *(unsigned short*)(h32 + 0x2e) &= 0xfffe;
         if (h33) *(unsigned short*)(h33 + 0x2e) &= 0xfffe;
@@ -414,7 +414,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
 }
 // 0x63e4a0
 void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
-    void* param_2 = ped;
+    CPed* param_2 = ped;
     int unused0 = *(int*)&unused0_f;
     int param_1 = (intptr_t)this;
     unsigned short* puVar1;
@@ -437,28 +437,28 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
         puVar1 = &this->field_2c->flags;
         *puVar1 = *puVar1 | 1;
     }
-    pvVar5 = GetAssociation((char*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x31));
+    pvVar5 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x31));
     if (pvVar5 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar5 + 0x2e) = *(unsigned short*)((intptr_t)pvVar5 + 0x2e) | 4;
     }
-    pvVar6 = GetAssociation((char*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x32));
+    pvVar6 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x32));
     if (pvVar6 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar6 + 0x2e) = *(unsigned short*)((intptr_t)pvVar6 + 0x2e) | 4;
     }
-    pvVar7 = GetAssociation((char*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x33));
+    pvVar7 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x33));
     if (pvVar7 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar7 + 0x2e) = *(unsigned short*)((intptr_t)pvVar7 + 0x2e) | 4;
     }
-    pvVar8 = GetAssociation((char*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x34));
+    pvVar8 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x34));
     if (pvVar8 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar8 + 0x2e) = *(unsigned short*)((intptr_t)pvVar8 + 0x2e) | 4;
     }
-    pvVar9 = GetAssociation((char*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x35));
+    pvVar9 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x35));
     if (pvVar9 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar9 + 0x2e) = *(unsigned short*)((intptr_t)pvVar9 + 0x2e) | 4;
     }
     ((CPed*)(param_2))->SetMoveState((int)(1));
-    *(unsigned int*)((intptr_t)param_2 + 0x538) = 1;
+    *(unsigned int*)((intptr_t)(void*)param_2 + 0x538) = 1;
     if (pvVar9 != (void*)0x0 ||
         (pvVar8 != (void*)0x0 ||
          (pvVar7 != (void*)0x0 || (pvVar6 != (void*)0x0 || pvVar5 != (void*)0x0)))) {
@@ -468,22 +468,22 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
                                                             (((sVar4 = ((CPad*)(pvVar5))->Func_550700(), (double)(int)sVar4 < -50.0 ||
                                                                                                              (sVar4 = ((CPad*)(pvVar5))->Func_550650(), 50.0 < (double)(int)sVar4)) ||
                                                               (sVar4 = ((CPad*)(pvVar5))->Func_550650(), (double)(int)sVar4 < -50.0)))))) {
-            pvVar5 = CAnimManager::BlendAnimation((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(*(int*)((intptr_t)param_2 + 0x4d4)), (int)(0), (float)(8.0f));
+            pvVar5 = CAnimManager::BlendAnimation((void*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(*(int*)((intptr_t)(void*)param_2 + 0x4d4)), (int)(0), (float)(8.0f));
             *(unsigned short*)((intptr_t)pvVar5 + 0x2e) = *(unsigned short*)((intptr_t)pvVar5 + 0x2e) | 1;
             ((CPed*)(param_2))->SetMoveState((int)(4));
-            *(unsigned int*)((intptr_t)param_2 + 0x538) = 4;
-            if (*(int*)((intptr_t)param_2 + 0x480) == 0) {
+            *(unsigned int*)((intptr_t)(void*)param_2 + 0x538) = 4;
+            if (*(int*)((intptr_t)(void*)param_2 + 0x480) == 0) {
                 return;
             }
-            *(unsigned int*)(*(int*)((intptr_t)param_2 + 0x480) + 0x14) = 0x3f800000;
+            *(unsigned int*)(*(int*)((intptr_t)(void*)param_2 + 0x480) + 0x14) = 0x3f800000;
             return;
         }
-        pvVar5 = CAnimManager::BlendAnimation((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(*(int*)((intptr_t)param_2 + 0x4d4)), (int)(3), (float)(8.0f));
+        pvVar5 = CAnimManager::BlendAnimation((void*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(*(int*)((intptr_t)(void*)param_2 + 0x4d4)), (int)(3), (float)(8.0f));
         *(unsigned short*)((intptr_t)pvVar5 + 0x2e) = *(unsigned short*)((intptr_t)pvVar5 + 0x2e) | 1;
         if (((this->field_f == '\x06') &&
-             (iVar2 = *(int*)((intptr_t)param_2 + 0x4d4), iVar2 != 0x39)) &&
+             (iVar2 = *(int*)((intptr_t)(void*)param_2 + 0x4d4), iVar2 != 0x39)) &&
             ((iVar2 != 0x3a && (iVar2 != 0x3b)))) {
-            CAnimManager::BlendAnimation((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0), (int)(0x36), (float)(8.0f));
+            CAnimManager::BlendAnimation((void*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0), (int)(0x36), (float)(8.0f));
         }
         return;
     }
@@ -496,9 +496,9 @@ extern unsigned short gBranchDraft_946804; // 0x946804
 // 0x63e6f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
-    int param_2 = (intptr_t)ped;
+    CPed* param_2 = ped;
     unsigned int param_3 = (unsigned int)hand;
-    int param_1 = (intptr_t)this;
+    CTaskSimpleUseGun* param_1 = this;
     char cVar1;
     float* pfVar2;
     int* piVar3;
@@ -519,10 +519,10 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
     local_18 = *(float*)(iVar4 + 0x28);
     local_14 = *(float*)(iVar4 + 0x2c);
     if ((ped->field_474 & 0x400) == 0) {
-        if (*(int*)(param_2 + 0x14) == 0) {
-            pfVar2 = (float*)(param_2 + 4);
+        if (*(int*)((char*)param_2 + 0x14) == 0) {
+            pfVar2 = (float*)((char*)param_2 + 4);
         } else {
-            pfVar2 = (float*)(*(int*)(param_2 + 0x14) + 0x30);
+            pfVar2 = (float*)(*(int*)((char*)param_2 + 0x14) + 0x30);
         }
         local_1c = *pfVar2;
         local_18 = pfVar2[1];
@@ -555,32 +555,32 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
         }
     }
 LAB_0063e819:
-    pfVar2 = (float*)(param_1 + 0x20);
+    pfVar2 = (float*)((char*)param_1 + 0x20);
     if ((this->field_20.x == 0.0) || (this->field_20.y == 0.0)) {
         iVar4 = (int)(intptr_t)this->field_1c;
         pfVar2 = (float*)0x0;
-        piVar3 = (int*)(param_2 + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
+        piVar3 = (int*)((char*)param_2 + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
     } else {
         iVar4 = (int)(intptr_t)this->field_1c;
-        piVar3 = (int*)(param_2 + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
+        piVar3 = (int*)((char*)param_2 + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
     }
-    ((CWeapon*)(piVar3))->Func_775590((CPed*)(intptr_t)(param_2), (CVector*)(&local_10), (CVector*)(&local_1c), (CEntity*)(intptr_t)(iVar4), (CVector*)(pfVar2), (CVector*)0);
-    if (*(int*)(param_2 + 0x5a4 + ped->m_currentWeaponSlot * 0x1c) == 1) {
-        ((CPed*)(intptr_t)(param_2))->Func_5fb420((int)((unsigned int)gBranchDraft_946804), (char)((char)param_3));
+    ((CWeapon*)(piVar3))->Func_775590((CPed*)(intptr_t)((intptr_t)param_2), (CVector*)(&local_10), (CVector*)(&local_1c), (CEntity*)(intptr_t)(iVar4), (CVector*)(pfVar2), (CVector*)0);
+    if (*(int*)((char*)param_2 + 0x5a4 + ped->m_currentWeaponSlot * 0x1c) == 1) {
+        ((CPed*)(intptr_t)((intptr_t)param_2))->Func_5fb420((int)((unsigned int)gBranchDraft_946804), (char)((char)param_3));
     }
     return;
 }
 
 // shared tail of the use-gun update (the decomp's LAB_0063ef4d)
 static void DraftUseGunTail(CTaskSimpleUseGun* self, char* p) {
-    if (((*(unsigned int*)((char*)self->field_30 + 0x18) >> 0xb) & 1) &&
+    if (((self->field_30->flags >> 0xb) & 1) &&
         (*(unsigned int*)(p + 0x474) & 0x20000) && gIkMgr.HasChain(1, (CPed*)p))
         gIkMgr.Func_6360a0(1, (CPed*)p, 0xfa);
 }
 
 // 0x63e8d0
 void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
-    char* p = (char*)ped;
+    CPed* p = ped;
     unsigned int dflt = g_946744; // float 1.0f when the reset flag is set
     unsigned int dflt2 = g_946748;
     if (this->field_3b != 0) {
@@ -617,14 +617,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             v[1] = pf[1];
             v[2] = pf[2];
         }
-        if (!IsPlayer(p, 0)) ped->Say(0xdc, 0, 1.0f, 0, 0, 0);
+        if (!IsPlayer(((char*)p), 0)) ped->Say(0xdc, 0, 1.0f, 0, 0, 0);
         if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
             ped->m_member50c.Func_619de0((CVector*)v, this->field_2c->blendAmount);
         } else {
             if (this->field_39 == 0 || this->field_3a == 0) {
                 unsigned int who = 0xffffffff;
                 if ((tgt->m_typeStatus & 7) == 3) {
-                    who = IsPlayer(p, 0) ? ped->m_playerData->m_nTargetBone : 3;
+                    who = IsPlayer(((char*)p), 0) ? ped->m_playerData->m_nTargetBone : 3;
                 }
                 if (this->field_3a == 0 && g_8ae878 < this->field_2c->blendAmount) {
                     gIkMgr.Func_636750("TaskUseGun", ped, (CEntity*)tgt, 0x98967f, (int)who, 0, 1, g_8a1f3c, 0xfa, 3, 0);
@@ -638,14 +638,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                     this->field_39 = 1;
                 }
             }
-            RotateTorsoForArm(p + 0x50c, 0, DraftEntityPoint(((char*)tgt)));
+            RotateTorsoForArm((char*)p + 0x50c, 0, DraftEntityPoint(((char*)tgt)));
         }
-        DraftUseGunTail(this, p);
+        DraftUseGunTail(this, ((char*)p));
         return;
     }
     if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
         if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
-            if (!IsPlayer(p, 0))
+            if (!IsPlayer(((char*)p), 0))
                 ped->m_member50c.Func_619b30(ped->field_73c, 0.0f, false, this->field_2c->blendAmount);
             else
                 ped->m_member50c.Func_619b30(ped->m_fCurrentRotation, ped->m_playerData->m_fLookPitch, false,
@@ -653,7 +653,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         } else {
             ped->m_member50c.Func_619de0(&this->field_20, this->field_2c->blendAmount);
         }
-        DraftUseGunTail(this, p);
+        DraftUseGunTail(this, ((char*)p));
         return;
     }
     if (ped->m_playerData != 0 && (ped->m_playerData->m_nPlayerFlags & 8) &&
@@ -675,12 +675,12 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             !(ped->field_474 & 0x20000))
             gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
         this->field_39 = 1;
-        RotateTorsoForArm(p + 0x50c, 0, lv);
-        DraftUseGunTail(this, p);
+        RotateTorsoForArm((char*)p + 0x50c, 0, lv);
+        DraftUseGunTail(this, ((char*)p));
         return;
     }
     if (this->field_39 != 0 && this->field_3a != 0) {
-        DraftUseGunTail(this, p);
+        DraftUseGunTail(this, ((char*)p));
         return;
     }
     float* vec = &this->field_20.x;
@@ -690,10 +690,10 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             gIkMgr.Func_636750("TaskUseGun", ped, (CEntity*)p, 0x98967f, 0x16, (CVector*)lv, 1, g_8a1f3c, 0xfa, 3, 0);
             this->field_3a = 1;
         }
-        gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, (intptr_t)p, 0x16, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
+        gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, (intptr_t)(char*)p, 0x16, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
         if (((this->field_30->flags >> 0xb) & 1) &&
             !(ped->field_474 & 0x20000))
-            gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, (intptr_t)p, 0x16, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
+            gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, (intptr_t)(char*)p, 0x16, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
     } else {
         if (g_8ae878 < this->field_2c->blendAmount)
             gIkMgr.Func_636750("TaskUseGun", ped, 0, 0x98967f, -1, (CVector*)vec, 1, g_8a1f3c, 0xfa, 3, 0);
@@ -703,7 +703,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)vec, dflt_f, (int)dflt2, g_8a24c8);
     }
     this->field_39 = 1;
-    DraftUseGunTail(this, p);
+    DraftUseGunTail(this, ((char*)p));
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

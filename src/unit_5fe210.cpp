@@ -8,7 +8,7 @@
 
 // 0x604ce0
 void CPed::Func_604ce0(float param_2) {
-    int param_1 = (intptr_t)this;
+    CPed* param_1 = this;
     unsigned char bVar1;
     unsigned int* pvVar2;
 
@@ -22,8 +22,8 @@ void CPed::Func_604ce0(float param_2) {
     if ((this->m_nPedFlags & 0x4000000) != 0) {
         this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffb;
     }
-    bVar1 = this->GetWeaponSkill((int)(*(int*)(param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c)));
-    pvVar2 = (unsigned int*)GetWeaponInfo_7771e0((int)(*(int*)(param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c)), (char)(bVar1));
+    bVar1 = this->GetWeaponSkill((int)(*(int*)((char*)param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c)));
+    pvVar2 = (unsigned int*)GetWeaponInfo_7771e0((int)(*(int*)((char*)param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c)), (char)(bVar1));
     bool bFlag = (bool)((pvVar2[6] >> 1) & 1);
     if (bFlag) {
         this->m_member50c.m_flags = this->m_member50c.m_flags | 4;
@@ -35,11 +35,11 @@ void CPed::Func_604ce0(float param_2) {
 
 // 0x604fc0
 void CPed::Func_604fc0() {
-    int param_1 = (intptr_t)this;
+    CPed* param_1 = this;
     void* pvVar1;
 
     if ((this->m_createdBy != '\x02') &&
-        (*(int*)(param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c) == 0)) {
+        (*(int*)((char*)param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c) == 0)) {
         switch (this->m_pedType) {
             case 0x11:
             case 0x14:
@@ -87,7 +87,7 @@ extern float gBranchDraft_8b6e88;                   // 0x8b6e88
 // 0x603eb0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CPed::Func_603eb0(unsigned int param_2) {
-    int param_1 = (intptr_t)this;
+    CPed* param_1 = this;
     unsigned int* puVar1;
     int iVar2;
 
@@ -97,7 +97,7 @@ void CPed::Func_603eb0(unsigned int param_2) {
         ((iVar2 != 0x3f &&
           ((this->m_pedState = 2), this->field_748 < gTimeMs)))) {
         this->m_nPedFlags = this->m_nPedFlags & 0xfffffff7 | 4;
-        puVar1 = (unsigned int*)(param_1 + 0x738);
+        puVar1 = (unsigned int*)((char*)param_1 + 0x738);
         if (this->field_738 != 0) {
             this->field_738->CleanUpOldReference(&this->field_738);
         }

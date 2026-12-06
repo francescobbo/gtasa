@@ -244,10 +244,10 @@ int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
 CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CTrain* t = this;
     memset(((char*)t) + 0x5d8, 0, 0x90);
-    char* mi = ((char*)gModelInfos[model]);
+    CBaseModelInfo* mi = gModelInfos[model];
     this->m_nVehicleSubType = 6;
     this->m_nVehicleType = 6;
-    tHandlingData* h = &gHandlingMgr.m_aVehicleHandling[*(unsigned char*)(mi + 0x4a)];
+    tHandlingData* h = &gHandlingMgr.m_aVehicleHandling[*(unsigned char*)((char*)mi + 0x4a)];
     t->m_pHandling = h;
     this->m_nHandlingFlags = h->m_nHandlingFlags;
     CVehicle::SetModelIndex(model);
@@ -413,17 +413,17 @@ void __fastcall Func_706b10(char* train) {
         unsigned short u = (unsigned short)DraftCall_00853e0c();
         int kind = 0x19;
         if (u > 99) kind = r;
-        char* veh = (char*)Func_631570(train, (bVar1 & 1) == 0, kind, 0, 0, 0);
+        CPed* veh = Func_631570(train, (bVar1 & 1) == 0, kind, 0, 0, 0);
         if (veh) {
-            *(unsigned*)(veh + 0x478) |= 0x40000;
+            veh->field_478 |= 0x40000;
             unsigned char b = train[0x5cb];
-            *slot = veh;
+            *slot = (char*)veh;
             train[0x5cb] = (unsigned char)((((unsigned char)(b - 1)) ^ b) & 0xf ^ b);
-            RegisterReference(veh, 0, slot);
+            RegisterReference(((char*)veh), 0, slot);
             char* task = 0;
             void* tmem = TaskNew(0x1c);
             if (tmem) task = (char*)::new (tmem) CTaskComplexLeaveCarAndWander((CVehicle*)train, 0, 0, true);
-            SetTask(*(char**)(veh + 0x47c) + 4, 0, task, 3, 0);
+            SetTask(*(char**)((char*)veh + 0x47c) + 4, 0, task, 3, 0);
         }
     }
 }
@@ -433,11 +433,11 @@ void __fastcall Func_706b10(char* train) {
 void Func_706ce0() {
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        char* v = (char*)(char*)gVehiclePool->GetAt(i);
-        if (!v || *(int*)(v + 0x590) != 6)
+        CVehiclePoolSlot* v = gVehiclePool->GetAt(i);
+        if (!v || v->m_nVehicleType != 6)
             continue;
-        if (v != (char*)FindPlayerVehicle(-1, false) && (v[0x5b8] & 0x20)) {
-            WorldRemove(v);
+        if ((char*)v != (char*)FindPlayerVehicle(-1, false) && (((char*)v)[0x5b8] & 0x20)) {
+            WorldRemove(((char*)v));
             delete (CVehicle*)v;
         }
     }
@@ -488,11 +488,11 @@ void Func_706d60() {
 void Func_706e20() {
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        char* v = (char*)(char*)gVehiclePool->GetAt(i);
-        if (!v || *(int*)(v + 0x590) != 6)
+        CVehiclePoolSlot* v = gVehiclePool->GetAt(i);
+        if (!v || v->m_nVehicleType != 6)
             continue;
-        if (v != (char*)FindPlayerVehicle(-1, false))
-            v[0x5b8] &= 0xdf;
+        if ((char*)v != (char*)FindPlayerVehicle(-1, false))
+            ((char*)v)[0x5b8] &= 0xdf;
     }
 }
 
@@ -809,12 +809,12 @@ void TrainGeneration() {
     bool haveTrain = false;
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        char* v = (char*)(char*)gVehiclePool->GetAt(i);
-        if (!v || *(int*)(v + 0x594) != 6 || !(v[0x5b8] & 8) || (v[0x5b8] & 0x20))
+        CVehiclePoolSlot* v = gVehiclePool->GetAt(i);
+        if (!v || v->m_nVehicleSubType != 6 || !(((char*)v)[0x5b8] & 8) || (((char*)v)[0x5b8] & 0x20))
             continue;
         haveTrain = true;
         bool isFar = true;
-        for (char* c = v; c; c = *(char**)(c + 0x5d4)) {
+        for (char* c = (char*)v; c; c = *(char**)(c + 0x5d4)) {
             CVector* p = *(char**)(c + 0x14) ? (CVector*)(*(char**)(c + 0x14) + 0x30) : (CVector*)(c + 4);
             CVector* cam = CamPos_707();
             float dx = cam->x - p->x;
@@ -823,7 +823,7 @@ void TrainGeneration() {
                 isFar = false;
         }
         if (isFar)
-            for (char* c = v; c;) {
+            for (char* c = (char*)v; c;) {
                 char* next = *(char**)(c + 0x5d4);
                 WorldRemove(c);
                 delete (CVehicle*)c;
@@ -1127,21 +1127,21 @@ void RemovePed_62e8f0(char* ped);                                               
 
 // 0x708510
 void CTrain::Func_708510() {
-    char* train = (char*)(intptr_t)this; // the raw address: compared with the pointers in the other entities
+    CTrain* train = this; // the raw address: compared with the pointers in the other entities
     CPed* player = (CPed*)(char*)FindPlayerPed(-1);
-    if (*(char**)(((char*)player) + 0x58c) == train)
+    if (*(char**)(((char*)player) + 0x58c) == (char*)train)
         return;
     char* ped = *(char**)(*(char**)(((char*)player) + 0x47c) + 0x10);
     if (ped) {
         int id = VCall10_708(ped);
-        if ((id == 0x2bd || (id = VCall10_708(ped), id == 0x2bc)) && *(char**)(ped + 0xc) == train)
+        if ((id == 0x2bd || (id = VCall10_708(ped), id == 0x2bc)) && *(char**)(ped + 0xc) == (char*)train)
             return;
     }
     int mode = (this->field_5b8 >> 6) & 1;
     unsigned char b5cb = this->m_nPassengerCounts;
     if ((b5cb & 0xf) == (b5cb >> 4))
         return;
-    char** slot = (char**)(train + 0x5cc);
+    char** slot = (char**)((char*)train + 0x5cc);
     if (*slot) {
         char* cur = *slot;
         unsigned bit12 = (*(unsigned*)(cur + 0x478) >> 0x12) & 1;
@@ -1154,14 +1154,14 @@ void CTrain::Func_708510() {
         if (*slot)
             ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
         cur = *slot;
-        if (!(*(unsigned*)(cur + 0x478) & 0x40000) && (*(unsigned*)(cur + 0x46c) & 0x100) && *(char**)(cur + 0x58c) == train)
+        if (!(*(unsigned*)(cur + 0x478) & 0x40000) && (*(unsigned*)(cur + 0x46c) & 0x100) && *(char**)(cur + 0x58c) == (char*)train)
             RemovePed_62e8f0(cur);
         *slot = 0;
     }
 
     // train position (+0x14 points at a matrix, else the +4 vector) and distance terms
     CMatrix* pA = this->m_matrix;
-    CVector* pB = pA ? &pA->pos : (CVector*)(train + 4);
+    CVector* pB = pA ? &pA->pos : (CVector*)((char*)train + 4);
     float dotNeg = -(pB->z * pA->right.z + pB->x * pA->right.x + pB->y * pA->right.y);
     float bestDist = g_8a4448;
     char* best = 0;
@@ -1496,7 +1496,7 @@ void WorldRemove(int*);              // 0x57c480
 
 // 0x705780
 void CTrain::SetModelIndex(int param_2) {
-    int param_1 = (intptr_t)this;
+    CTrain* param_1 = this;
     CVehicle::SetModelIndex(param_2);
     this->m_aTrainNodes[0] = 0;
     this->m_aTrainNodes[1] = 0;
@@ -1515,7 +1515,7 @@ void CTrain::SetModelIndex(int param_2) {
     this->m_aTrainNodes[14] = 0;
     this->m_aTrainNodes[15] = 0;
     this->m_aTrainNodes[16] = 0;
-    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)(param_1 + 0x668)));
+    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)((intptr_t)param_1 + 0x668)));
     return;
 }
 
@@ -1537,7 +1537,7 @@ void Func_707480(int param_1, unsigned int param_2, unsigned int param_3, unsign
 
 // 0x7074e0
 void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5) {
-    int param_1 = (intptr_t)this;
+    CTrain* param_1 = this;
     WorldRemove((int*)((int*)param_1));
     if (m_matrix == 0) {
         m_placement.x = param_2;
@@ -1549,7 +1549,7 @@ void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5)
         m_matrix->pos.z = param_4;
     }
     if (param_5 != '\0') {
-        ((CPlaceable*)(intptr_t)param_1)->SetOrientation(0.0f, 0.0f, 0.0f);
+        ((CPlaceable*)(intptr_t)(intptr_t)param_1)->SetOrientation(0.0f, 0.0f, 0.0f);
     }
     m_moveSpeed[0] = 0;
     m_moveSpeed[1] = 0;
@@ -1565,7 +1565,7 @@ bool ProcessVerticalLine(float*, float, void*, void*, bool, bool, bool, bool, bo
 
 // 0x706660
 bool CTrain::IsInTunnel() {
-    int param_1 = (intptr_t)this;
+    CTrain* param_1 = this;
     int iVar1;
     bool bVar2;
     void* pvVar3;
@@ -1576,8 +1576,8 @@ bool CTrain::IsInTunnel() {
     iVar1 = (intptr_t)m_matrix;
     iVar4 = iVar1 + 0x30;
     if (iVar1 == 0) {
-        iVar4 = param_1 + 4;
-        pvVar3 = (void*)(param_1 + 4);
+        iVar4 = (intptr_t)param_1 + 4;
+        pvVar3 = (void*)((char*)param_1 + 4);
     } else {
         pvVar3 = (void*)(iVar1 + 0x30);
     }
@@ -1609,10 +1609,10 @@ CEntity* FindNearestTrain_7073a0(CVector pos, int a1) {
     float bestDist = gFlt_8a2530;
     int i = gVehiclePool->size;
     if (i != 0) {
-        char* flags = (char*)((unsigned char*)gVehiclePool->flags);
+        PoolFlags* flags = gVehiclePool->flags;
         do {
             i--;
-            if (!(flags[i] & 0x80)) {
+            if (!(((char*)flags)[i] & 0x80)) {
                 char* t = *(char**)gVehiclePool + i * 0xa18;
                 if (t && *(int*)(t + 0x590) == 6) {
                     float* tp = *(char**)(t + 0x14) ? (float*)(*(char**)(t + 0x14) + 0x30) : (float*)(t + 0x4);

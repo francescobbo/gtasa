@@ -171,7 +171,7 @@ float LimitAngle(float a);                                                      
 // Draft: the probe and the near/far branch shape follow the asm; the task constructors are placeholders.
 void* CTaskInteriorGoToInfo::CreateNextSubTask(void* ped) {
     if (m_IntInfo == 0) return 0;
-    void* sub = m_pSubTask;
+    CTask* sub = m_pSubTask;
     int type = ((CTask*)sub)->GetTaskType();
     if (type != 0x38a) {
         if (((CTask*)sub)->GetTaskType() != 0x384) return 0;

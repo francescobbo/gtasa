@@ -37,10 +37,10 @@ bool CTaskSimpleCarWaitToSlowDown::SetPedPosition(void* ped) {
 
 // 0x66bb50
 bool CTaskSimpleCarWaitToSlowDown::ProcessPed(void* ped) {
-    char* v = (char*)m_TargetVehicle;
+    CVehicle* v = m_TargetVehicle;
     if (!v || m_SlowType == 2)
         return true;
-    CPed* driver = *(CPed**)(v + 0x460);
+    CPed* driver = v->m_driver;
     if (driver && !driver->IsPlayer() && ped == ((CVehicle*)m_TargetVehicle)->m_driver) {
         ((char*)m_TargetVehicle)[0x3d0] = 0;
         ((char*)m_TargetVehicle)[0x3ba] = 0;

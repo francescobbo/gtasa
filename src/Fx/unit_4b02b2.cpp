@@ -28,22 +28,22 @@ CFxFrustum* CFxManager::GetFrustumInfo() { return &m_frustum; }
 // the frustum's bounding sphere (around the far plane, from the view window) and its 4 side planes
 // 0x4b0650
 void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
-    char* cam = (char*)camera;
+    RwCamera_fx* cam = camera;
     float vx = camera->viewWindow[1];
-    char* frame = (char*)camera->parent;
+    RwFrame* frame = camera->parent;
     float vy = camera->viewWindow[0];
     float a = sqrt(vy * vy + vx * vx);
     float t = atan2(a, 1.0f) * 57.295826f;
     float h = sqrt(a * a + 1.0f) * camera->farPlane;
     float r = sin(t * 0.017453279f) * (h / sin((180.0f - (t + t)) * 0.017453279f));
-    CVector* at = (CVector*)(frame + 0x30);
-    CVector* pos = (CVector*)(frame + 0x40);
+    CVector* at = (CVector*)((char*)frame + 0x30);
+    CVector* pos = (CVector*)((char*)frame + 0x40);
     m_frustum.m_sphere.m_centre.x = at->x * r + pos->x;
     m_frustum.m_sphere.m_centre.y = at->y * r + pos->y;
     m_frustum.m_sphere.m_centre.z = at->z * r + pos->z;
     m_frustum.m_sphere.m_radius = r;
     for (int i = 0; i < 4; i++) {
-        float* p = (float*)(cam + 0xbc + i * 0x14); // RwFrustumPlane: normal, distance, closest x/y/z
+        float* p = (float*)((char*)cam + 0xbc + i * 0x14); // RwFrustumPlane: normal, distance, closest x/y/z
         m_frustum.m_planes[i].m_normal.x = p[0];
         m_frustum.m_planes[i].m_normal.y = p[1];
         m_frustum.m_planes[i].m_normal.z = p[2];

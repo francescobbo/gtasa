@@ -132,11 +132,11 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
         CPlaceable* camera = &gCamera;
         CVector cameraOffset;
         if (cameraMode < 7 || (cameraMode > 8 && cameraMode != 0x10)) {
-            char* player = (char*)FindPlayerPed(-1);
+            CPlayerPed* player = FindPlayerPed(-1);
             float playerDistance = gListenerMinPlayerDistance;
             if (player) {
                 CVector* cameraPosition = camera->m_matrix ? &camera->m_matrix->pos : (CVector*)&camera->m_placement;
-                CVector* playerPosition = *(char**)(player + 0x14) ? (CVector*)(*(char**)(player + 0x14) + 0x30) : (CVector*)(player + 4);
+                CVector* playerPosition = *(char**)((char*)player + 0x14) ? (CVector*)(*(char**)((char*)player + 0x14) + 0x30) : (CVector*)((char*)player + 4);
                 float dx = playerPosition->x - cameraPosition->x, dy = playerPosition->y - cameraPosition->y, dz = playerPosition->z - cameraPosition->z;
                 playerDistance = sqrtf(dx * dx + dy * dy + dz * dz);
             }
@@ -956,9 +956,9 @@ float GetPiecewiseLinear(float x, short n, float* t) {
 // 0x4e4470
 void* FindVehicleOfPlayer() {
     void* v = FindPlayerVehicle(gPlayerIndex, true);
-    char* p = (char*)FindPlayerPed(-1);
+    CPlayerPed* p = FindPlayerPed(-1);
     char* s;
-    if (v || !p || !(s = *(char**)(p + 0xfc)) || (s[0x36] & 7) != 2)
+    if (v || !p || !(s = *(char**)((char*)p + 0xfc)) || (s[0x36] & 7) != 2)
         return v;
     return s;
 }

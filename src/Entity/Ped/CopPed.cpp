@@ -74,9 +74,9 @@ CCopPed::CCopPed(int copType) : CPed(6) {
         (*ref)->CleanUpOldReference((CEntity**)(ref));
     *ref = 0;
     m_speechAudio.Initialise(this);
-    char* intel = (char*)m_intelligence;
-    *(float*)(intel + 0xc8) = 60.0f;
-    *(int*)(intel + 0xc4) = 8;
+    CPedIntelligence* intel = m_intelligence;
+    intel->m_fDmRadius = 60.0f;
+    intel->m_nDmNumPedsToScan = 8;
     field_7a8 = 0;
     for (int i = 0; i < 5; i++)
         field_7ac[i] = 0;
@@ -91,10 +91,10 @@ CCopPed::CCopPed(int copType) : CPed(6) {
 void CCopPed::ClearCriminalsToKill() {
     CEntity** r = (CEntity**)field_7ac;
     for (int i = 5; i; i--, r++) {
-        char* c = (char*)*r;
+        CEntity* c = *r;
         if (!c)
             continue;
-        *(unsigned*)(c + 0x54c) = gTimeMs;
+        *(unsigned*)((char*)c + 0x54c) = gTimeMs;
         ((CPed*)*r)->field_470 &= ~0x40u;
         ((CPed*)*r)->field_790 = 1.0f;
         if (*r)

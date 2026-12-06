@@ -1289,26 +1289,26 @@ int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char 
             int m = gPedModelSlots[i];
             if (m < 0 || gStreamingInfo[m].loadState != 1)
                 continue;
-            char* mi = ((char*)gModelInfos[m]);
-            if (*(short*)(mi + 8) != use || m == a3)
+            CBaseModelInfo* mi = gModelInfos[m];
+            if (mi->m_nRefCount != use || m == a3)
                 continue;
             if (!Func_62e100(m) && !gCurrArea)
                 continue;
-            if (a5 && !(*(unsigned short*)(mi + 0x30) >> 12 & 1))
+            if (a5 && !(*(unsigned short*)((char*)mi + 0x30) >> 12 & 1))
                 continue;
-            if (a0 && *(int*)(mi + 0x28) != 4)
+            if (a0 && *(int*)((char*)mi + 0x28) != 4)
                 continue;
-            if (a1 && *(int*)(mi + 0x28) != 5)
+            if (a1 && *(int*)((char*)mi + 0x28) != 5)
                 continue;
-            if (a2 >= 0 && a2 != *(int*)(mi + 0x24))
+            if (a2 >= 0 && a2 != *(int*)((char*)mi + 0x24))
                 continue;
-            if (a7 && ((unsigned)(*(int*)(mi + 0x28) - 0x11) <= 5 || !Func_62eac0(m, name)))
+            if (a7 && ((unsigned)(*(int*)((char*)mi + 0x28) - 0x11) <= 5 || !Func_62eac0(m, name)))
                 continue;
-            if (gCurrArea && (unsigned)(*(int*)(mi + 0x28) - 6) <= 0x10)
+            if (gCurrArea && (unsigned)(*(int*)((char*)mi + 0x28) - 6) <= 0x10)
                 continue;
-            if (a4 >= 0 && !Func_62e930(*(int*)(mi + 0x2c), a4))
+            if (a4 >= 0 && !Func_62e930(*(int*)((char*)mi + 0x2c), a4))
                 continue;
-            if (!(g_d0d074 < 0.1f) && (*(int*)(mi + 0x2c) == 0x26 || *(int*)(mi + 0x2c) == 0x27))
+            if (!(g_d0d074 < 0.1f) && (*(int*)((char*)mi + 0x2c) == 0x26 || *(int*)((char*)mi + 0x2c) == 0x27))
                 continue;
             return m;
         }
@@ -1383,7 +1383,7 @@ void* Func_630840(float* param_1, void* param_2) {
     float at[3] = {param_1[0], param_1[1], z};
     CPed* ped = (CPed*)((char*)AddPed(4, 7, (CVector*)at, false));
     void* alloc = Func_639c00_62d(0x28);
-    void* task = alloc ? ::new (alloc) CTaskComplexDie(0, 0, 0xf, g_8a24b8_62d, 0.0f, 0, 0, 0, 0) : 0;
+    CTaskComplexDie* task = alloc ? ::new (alloc) CTaskComplexDie(0, 0, 0xf, g_8a24b8_62d, 0.0f, 0, 0, 0, 0) : 0;
     CEventScriptCommand ev(4, (CTask*)task, false);
     ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
     ped->field_470 |= 0x400000;
@@ -1536,8 +1536,8 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
             for (int i = 0; i < 3; i++) {
                 if (tier == 0 || (unsigned short)picks[i] == 0xffff)
                     continue;
-                char* veh = (char*)new CAutomobile(n, 1, true);
-                veh[0x36] = (veh[0x36] & 7) | 0x20;
+                CAutomobile* veh = new CAutomobile(n, 1, true);
+                ((char*)veh)[0x36] = (((char*)veh)[0x36] & 7) | 0x20;
                 char* node = g_9e7294_62d[picks[i] & 0xffff] + (picks[i] >> 16) * 0x1c; // a path node: x, y, z as shorts at +8
                 CVector npos;
                 npos.x = (float)(*(short*)(node + 8) * g_8a1ed8_62d);
@@ -1554,8 +1554,8 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                 vm->right.y = rel.x;
                 vm->right.z = 0.0f;
                 ((CAutomobile*)veh)->AutomobileSetup();                      // 0x6ddb50
-                ((void(__thiscall*)(void*, int))(*(void***)veh)[4])(veh, 0); // vtable +0x10
-                int rw = *(int*)(veh + 0x18);
+                ((void(__thiscall*)(void*, int))(*(void***)veh)[4])(((char*)veh), 0); // vtable +0x10
+                int rw = *(int*)((char*)veh + 0x18);
                 if (rw) {
                     float* rwm = (float*)(*(int*)(rw + 4) + 0x10);
                     if (vp->m_matrix)
@@ -1563,9 +1563,9 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                     else
                         vp->m_placement.UpdateRwMatrix(rwm);
                 }
-                JoinCarWithRoadSystem(veh);
+                JoinCarWithRoadSystem(((char*)veh));
                 if (((CVehicle*)veh)->UsesSiren() && (DraftCall_00853e0c() & 1))
-                    veh[0x42d] |= 0x80;
+                    ((char*)veh)[0x42d] |= 0x80;
                 WorldAdd((CEntity*)veh);
                 tier--;
             }
@@ -1621,7 +1621,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                             p->GiveWeapon(0x16, 30000, 1);
                             p->SetCurrentWeapon(0x16);
                         }
-                        void* cur = FindPlayerPed(-1);
+                        CPlayerPed* cur = FindPlayerPed(-1);
                         CTaskComplexKillPedOnFoot* kt = new CTaskComplexKillPedOnFoot((CPed*)cur, -1, 0, 0, 0, 2);
                         *((unsigned char*)kt + 0xc) |= 0x30;
                         CEventScriptCommand ev(3, kt, false);
@@ -1694,17 +1694,17 @@ CPed* Func_631570(char* veh, bool driver, int pedType, int seat, bool cops, bool
                     int m = *slot;
                     if (m < 0 || gStreamingInfo[m].loadState != 1)
                         continue;
-                    char* mi = ((char*)gModelInfos[m]);
-                    if (*(short*)(mi + 8) != use || m == -1)
+                    CBaseModelInfo* mi = gModelInfos[m];
+                    if (mi->m_nRefCount != use || m == -1)
                         continue;
                     if (!Func_62e100(m) && !gCurrArea)
                         continue;
-                    if (gCurrArea && (unsigned)(*(int*)(mi + 0x28) - 6) <= 0x10)
+                    if (gCurrArea && (unsigned)(*(int*)((char*)mi + 0x28) - 6) <= 0x10)
                         continue;
-                    if (!(g_d0d074 < 0.1) && (*(int*)(mi + 0x2c) == 0x26 || *(int*)(mi + 0x2c) == 0x27))
+                    if (!(g_d0d074 < 0.1) && (*(int*)((char*)mi + 0x2c) == 0x26 || *(int*)((char*)mi + 0x2c) == 0x27))
                         continue;
                     model = m;
-                    type = *(int*)(mi + 0x28);
+                    type = *(int*)((char*)mi + 0x28);
                     goto check;
                 }
             model = 7;
@@ -1805,8 +1805,8 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
         t2 = b ? (CTask*)::new (b) CTaskComplexBeInCouple(ped1, 1, 1, 1, g_8a1f80_631) : nullptr;
     }
     ((CTaskManager*)((char*)(fA <= fB ? ped1 : ped2)->m_intelligence + 4))->SetTask((CTask*)t2, 3, 0);
-    char* base = (char*)ped1; // iVar5 in the original is now the new ped
-    CVector* pf = (ped1->m_matrix == 0) ? (CVector*)(base + 4) : &ped1->m_matrix->pos;
+    CPed* base = ped1; // iVar5 in the original is now the new ped
+    CVector* pf = (ped1->m_matrix == 0) ? (CVector*)((char*)base + 4) : &ped1->m_matrix->pos;
     float x2 = pf->x + g_ca6dc0_631;
     float y2 = pf->y + g_ca6dc4_631;
     float z2 = pf->z + g_8a1dd8;
@@ -1889,9 +1889,9 @@ void Func_6319b0(unsigned param_1) {
         for (int i = 0; i < 8 && !found; i++) {
             int s = gPedModelSlots[i];
             if (s < 0 || gStreamingInfo[s].loadState != 1) continue;
-            char* d = ((char*)gModelInfos[s]);
-            if (*(short*)(d + 8) != lvl) continue;
-            int type = *(int*)(d + 0x28);
+            CBaseModelInfo* d = gModelInfos[s];
+            if (d->m_nRefCount != lvl) continue;
+            int type = *(int*)((char*)d + 0x28);
             // area 0: the 0x62e100 result decides; otherwise only the type range counts
             bool test = (gCurrArea == 0) ? Func_62e100(s) : ((unsigned)(type - 6) > 0x10u);
             if (test && (g_d0d074 < g_8a1d10 || (type != 0x26 && type != 0x27))) {
@@ -2546,7 +2546,7 @@ void Func_632470(CEntity* obj);                               // 0x632470 the ob
 // 0x633c40
 void Func_633c40(CEntity* e, CVector* player) {
     CObject* obj = (CObject*)e;
-    char* b = (char*)e;
+    CEntity* b = e;
     if (!obj->CanBeDeleted())
         return;
     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -2556,7 +2556,7 @@ void Func_633c40(CEntity* e, CVector* player) {
     d.z = p->z - player->z;
     float dist = sqrtf(d.y * d.y + d.x * d.x + d.z * d.z);
     unsigned mi = (unsigned)e->m_modelIndex;
-    if (b[0x13c] != 3) {
+    if (((char*)b)[0x13c] != 3) {
         CEntity* dummy = ((CObject*)b)->m_pDummyObject;
         float dd;
         if (dummy) {
@@ -2891,7 +2891,7 @@ bool Func_62f1a0(int param_1) {
 
 // 0x62f910
 int CIdList::Func_62f910(int param_2) {
-    int param_1 = (intptr_t)this;
+    CIdList* param_1 = this;
     short sVar1;
     int iVar2;
     int iVar3;
@@ -2903,7 +2903,7 @@ int CIdList::Func_62f910(int param_2) {
     iVar4 = 0;
     iVar2 = 0;
     do {
-        if (*(short*)(param_1 + iVar2 * 2) < 0) break;
+        if (*(short*)((char*)param_1 + iVar2 * 2) < 0) break;
         iVar2 = iVar2 + 1;
         iVar4 = iVar4 + 1;
     } while (iVar2 < 0x17);
@@ -2913,7 +2913,7 @@ int CIdList::Func_62f910(int param_2) {
     local_c = 999;
     if (0 < iVar4) {
         do {
-            iVar5 = (int)*(short*)(param_1 + iVar3 * 2);
+            iVar5 = (int)*(short*)((char*)param_1 + iVar3 * 2);
             sVar1 = gModelInfos[iVar5]->m_nRefCount;
             if ((sVar1 < sVar6) ||
                 ((sVar1 == sVar6 && (*(char*)(((char*)gModelInfos[iVar5]) + 0x50) < local_c)))) {

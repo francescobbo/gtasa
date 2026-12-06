@@ -353,9 +353,9 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
         }
     }
     if (!field_12 && !field_13) {
-        char* veh = (char*)ped->m_pVehicle;
-        if (veh && *(int*)(veh + 0x590) == 9 && g_8b9f78_66c > (float)fabs(*(float*)(veh + 0x44)) && (float)fabs(*(float*)(veh + 0x48)) < g_8b9f78_66c)
-            *(unsigned char*)(veh + 0x614) |= 0x10;
+        CVehicle* veh = ped->m_pVehicle;
+        if (veh && veh->m_nVehicleType == 9 && g_8b9f78_66c > (float)fabs(veh->m_moveSpeed[0]) && (float)fabs(veh->m_moveSpeed[1]) < g_8b9f78_66c)
+            *(unsigned char*)((char*)veh + 0x614) |= 0x10;
     }
     CTask* t;
     if (ped->IsPlayer()) {
@@ -709,9 +709,9 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(void* p) {
         ((char*)ped->m_playerData)[0x8d] = 1;
         ((CPlayerPed*)ped)->ClearAdrenaline();
     }
-    char* v = (char*)m_TargetVehicle;
-    if (ped->IsPlayer() && !(v[0x42a] & 2)) {
-        v[0x42a] |= 2;
+    CVehicle* v = m_TargetVehicle;
+    if (ped->IsPlayer() && !(((char*)v)[0x42a] & 2)) {
+        ((char*)v)[0x42a] |= 2;
         ReportCrime(6, (CVehicle*)m_TargetVehicle, (CPed*)FindPlayerPed(-1));
     }
     int seat;
@@ -1058,7 +1058,7 @@ CTask* CTaskSimpleCarAlign::Clone() {
 // is more than 4.4 above the ped (blend 4.0); its end calls 0x66adc0
 // 0x670300
 void CTaskSimpleCarAlign::StartAnim_670300(CPed* ped) {
-    char* veh = ((char*)m_veh);
+    CVehicle* veh = m_veh;
     CVector door = Func_674f20((CVehicle*)veh, this->m_door);
     float dz = door.z - ((CPlaceable*)ped)->GetPosition()->z;
     if (dz < 0.0f)
@@ -1146,14 +1146,14 @@ bool CTaskSimplePickUpBike::ProcessPed(void* p) {
         return true;
     if (!m_anim)
         StartAnim_6706d0((CPed*)p);
-    char* veh = (char*)m_veh;
-    if (veh[0x614] & 8)
+    CVehicle* veh = m_veh;
+    if (((char*)veh)[0x614] & 8)
         return false;
-    char* a = (char*)m_anim;
+    CAnimBlendAssociation* a = m_anim;
     if (!a)
         return false;
-    short id = *(short*)(a + 0x2c);
-    if ((id == 0x15f || id == 0x160 || id == 0x161 || id == 0x162) && *(float*)(a + 0x20) > 0.4667)
+    short id = a->animId;
+    if ((id == 0x15f || id == 0x160 || id == 0x161 || id == 0x162) && a->currentTime > 0.4667)
         ((char*)m_veh)[0x614] |= 8;
     return false;
 }
@@ -1178,13 +1178,13 @@ bool CTaskSimpleCarGetIn::ProcessPed(void* p) {
     }
     if (!m_anim)
         StartAnim_670c80(ped);
-    char* veh = (char*)m_veh;
-    char* a = (char*)m_anim;
-    if (*(int*)(veh + 0x594) == 10 && a && (a[0x2e] & 1)) {
-        short id = *(short*)(a + 0x2c);
-        if ((id == 0x167 || id == 0x168 || id == 0x169 || id == 0x16a) && g_9479b0_66e / 30.0 < *(float*)(a + 0x20)) {
-            float f = *(float*)(veh + 0x8c) * g_9479ac_66e * gTimeStep;
-            CMatrix* m = *(CMatrix**)(veh + 0x14);
+    CVehicle* veh = m_veh;
+    CAnimBlendAssociation* a = m_anim;
+    if (veh->m_nVehicleSubType == 10 && a && (((char*)a)[0x2e] & 1)) {
+        short id = a->animId;
+        if ((id == 0x167 || id == 0x168 || id == 0x169 || id == 0x16a) && g_9479b0_66e / 30.0 < a->currentTime) {
+            float f = veh->m_mass * g_9479ac_66e * gTimeStep;
+            CMatrix* m = *(CMatrix**)((char*)veh + 0x14);
             CVector force;
             force.x = m->up.x * f;
             force.y = m->up.y * f;
@@ -1685,9 +1685,9 @@ CTaskComplexGoToBoatSteeringWheel::CTaskComplexGoToBoatSteeringWheel(CVehicle* v
 // 0x66e320
 void CTaskComplexGoToBoatSteeringWheel::Func_66e320() {
     CEntity* veh = (CEntity*)m_Vehicle;
-    char* mi = ((char*)gModelInfos[veh->m_modelIndex]);
-    CVector* seat = *(CVector**)(mi + 0x5c);
-    if (*(int*)(mi + 0x3c) != 5)
+    CBaseModelInfo* mi = gModelInfos[veh->m_modelIndex];
+    CVector* seat = *(CVector**)((char*)mi + 0x5c);
+    if (*(int*)((char*)mi + 0x3c) != 5)
         seat = (CVector*)((char*)seat + 0x30);
     CVector v = *seat;
     CVector r;
@@ -2270,29 +2270,29 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
         m_animHasFinished = 1;
         return;
     }
-    char* veh = (char*)m_veh;
-    *(char*)(veh + 0xb8) = 0;
+    CVehicle* veh = m_veh;
+    *(char*)((char*)veh + 0xb8) = 0;
     float inc = (float)g_8a1fe8;
-    *(float*)(veh + 0x44) += inc;
-    *(float*)(veh + 0x48) += inc;
-    *(float*)(veh + 0x4c) += inc;
-    *(float*)(veh + 0x50) += inc;
-    *(float*)(veh + 0x54) += inc;
-    *(float*)(veh + 0x58) += inc;
+    veh->m_moveSpeed[0] += inc;
+    veh->m_moveSpeed[1] += inc;
+    veh->m_moveSpeed[2] += inc;
+    veh->m_turnSpeed[0] += inc;
+    veh->m_turnSpeed[1] += inc;
+    veh->m_turnSpeed[2] += inc;
     if (ped->IsPlayer()) {
         int sel = ped->m_pedType;
         char* padp = sel == 0 ? (char*)CPad::GetPad(0) : sel == 1 ? (char*)CPad::GetPad(1)
                                                      : p; // sic: draft, the asm reuses the parameter slot here
         short* pad = (short*)padp;
         unsigned char flagB = 0;
-        if (*(int*)(veh + 0x590) == 0 && ((CDamageManager*)(veh + 0x5a0))->GetEngineStatus() >= 0xe1)
+        if (veh->m_nVehicleType == 0 && ((CDamageManager*)((char*)veh + 0x5a0))->GetEngineStatus() >= 0xe1)
             flagB = 1;
         bool stick = pad[0] != 0 || pad[1] != 0 || pad[8] != 0 || pad[9] != 0 || pad[10] != 0;
-        bool c1 = pad[0x87] == 0 && *(int*)(veh + 0x4f8) != 6 &&
+        bool c1 = pad[0x87] == 0 && veh->m_nDoorLock != 6 &&
                   (((CPad*)padp)->GetTarget() || stick || pad[0xb] != 0);
-        if (c1 || *(int*)(veh + 0x490) != 0 || flagB) {
-            if (*(int*)(veh + 0x590) == 0) {
-                CDamageManager* h = (CDamageManager*)(veh + 0x5a0);
+        if (c1 || *(int*)((char*)veh + 0x490) != 0 || flagB) {
+            if (veh->m_nVehicleType == 0) {
+                CDamageManager* h = (CDamageManager*)((char*)veh + 0x5a0);
                 int s = h->GetDoorStatus_Component(m_door);
                 if (s == 0 || s == 2)
                     h->SetDoorStatus_Component(m_door, h->GetDoorStatus_Component(m_door) + 1);

@@ -328,14 +328,14 @@ void CBrains::AddNewScriptBrain(short id, short a, short b, char c, char d, floa
     } while (i < 0x46);
     if (!found)
         return;
-    char* r = (char*)&m_aScriptForBrains[i];
+    tScriptForBrains* r = &m_aScriptForBrains[i];
     *(short*)r = id;
-    *(short*)(r + 0xe) = b;
-    r[3] = d;
-    *(short*)(r + 0xc) = a;
-    r[2] = c;
-    r[4] = 1;
-    *(float*)(r + 8) = t <= 0.0f ? 5.0f : t;
+    *(short*)((char*)r + 0xe) = b;
+    ((char*)r)[3] = d;
+    *(short*)((char*)r + 0xc) = a;
+    ((char*)r)[2] = c;
+    ((char*)r)[4] = 1;
+    r->m_ObjectBrainActivationRadius = t <= 0.0f ? 5.0f : t;
 }
 
 // 0x46fa20
@@ -352,14 +352,14 @@ void CBrains::AddNewStreamedScriptBrainForCodeUse(short id, const char* name, ch
     } while (i < 0x46);
     if (!found)
         return;
-    char* r = (char*)&m_aScriptForBrains[i];
+    tScriptForBrains* r = &m_aScriptForBrains[i];
     *(short*)r = id;
-    char* dst = r + 0xc;
+    char* dst = (char*)r + 0xc;
     strcpy(dst, name);
-    r[2] = c;
-    *(float*)(r + 8) = 5.0f;
-    r[3] = (char)0xff;
-    r[4] = 1;
+    ((char*)r)[2] = c;
+    r->m_ObjectBrainActivationRadius = 5.0f;
+    ((char*)r)[3] = (char)0xff;
+    ((char*)r)[4] = 1;
 }
 
 // gWaitingEntities (0xabf020) is declared in include/WaitingForBrain.h
@@ -385,8 +385,8 @@ void AddToWaitingForBrain(char* e, short brain) {
 void RemoveFromWaitingForBrain(char* e, short brain) {
     CWaitingForBrain* p = gWaitingEntities;
     for (int n = 0x96; n != 0; n--, p++) {
-        char* ent = (char*)p->entity;
-        if (ent == e && p->brain == brain) {
+        CEntity* ent = p->entity;
+        if ((char*)ent == e && p->brain == brain) {
             if (ent)
                 ((CEntity*)ent)->CleanUpOldReference(&p->entity);
             p->entity = 0;
@@ -588,7 +588,7 @@ void CEntitySeekPosCalculatorStandard::Compute(CPed* ped, CEntity* e, CVector* o
 void CRunningScript::Func_470360(int command) {
     CollectParameters(7);
     int pedHandle = gScriptParams[0].iParam;
-    char* obj = (char*)gObjectPool->GetAtRef(gScriptParams[1].iParam);
+    CCutsceneObject* obj = gObjectPool->GetAtRef(gScriptParams[1].iParam);
     CVector off = {gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam};
     char bone = (char)gScriptParams[5].iParam;
     char flags = (char)gScriptParams[6].iParam;
@@ -607,8 +607,8 @@ void CRunningScript::Func_470360(int command) {
             ::new (t) CTaskSimpleHoldEntity((CEntity*)obj, &off, bone, flags, anim, block, animFlags);
     }
     if (pedHandle != -1) {
-        char* ped = (char*)gPedPool->GetAtRef(pedHandle);
-        ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTaskSecondary((CTask*)(t), command == 0x70a ? 4 : 0);
+        CPed* ped = gPedPool->GetAtRef(pedHandle);
+        ((CTaskManager*)(*(char**)((char*)ped + 0x47c) + 4))->SetTaskSecondary((CTask*)(t), command == 0x70a ? 4 : 0);
         ms_scriptedTasks[GetScriptedTaskSlot()].SetTask((CEntity*)ped, command, (CTask*)t);
         return;
     }
@@ -1003,8 +1003,8 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             if (gScriptParams[1].iParam != -1)
                 dm = GetActualScriptThingIndex(gScriptParams[1].iParam, 7);
             if (ped != -1) {
-                char* p = (char*)gPedPool->GetAtRef(ped);
-                (*(CPedIntelligence**)(p + 0x47c))->SetPedDecisionMakerType(dm);
+                CPed* p = gPedPool->GetAtRef(ped);
+                (p->m_intelligence)->SetPedDecisionMakerType(dm);
             } else {
                 CTask* t = new CTaskSimpleSetCharDecisionMaker(dm);
                 GivePedScriptedTask(-1, t, command);
@@ -1050,7 +1050,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x7c9: { // task go pick up object (ped, object)
             CollectParameters(2);
-            char* o = (char*)gObjectPool->GetAtRef(gScriptParams[1].iParam);
+            CCutsceneObject* o = gObjectPool->GetAtRef(gScriptParams[1].iParam);
             CTask* t = new CTaskComplexGoPickUpEntity((CEntity*)o, 0x51);
             GivePedScriptedTask(gScriptParams[0].iParam, t, command);
             return 0;
@@ -1081,16 +1081,16 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x771: { // model info (index), when its virtual +0x10 is 6 and +0x24 is set: byte +0x31 = param
             CollectParameters(2);
-            char* mi = (char*)gModelInfos[gScriptParams[0].iParam];
-            if (mi && ((CharThis_h0)(*(char***)mi)[4])(mi) == 6 && *(int*)(mi + 0x24))
-                mi[0x31] = (char)gScriptParams[1].iParam;
+            CBaseModelInfo* mi = gModelInfos[gScriptParams[0].iParam];
+            if (mi && ((CharThis_h0)(*(char***)mi)[4])(((char*)mi)) == 6 && *(int*)((char*)mi + 0x24))
+                ((char*)mi)[0x31] = (char)gScriptParams[1].iParam;
             return 0;
         }
         case 0x772: { // task seek entity 0x46fc70 (ped, vehicle, time, radius; time < 0: 50 s)
             CollectParameters(4);
             int ped = gScriptParams[0].iParam;
             float r = gScriptParams[3].fParam;
-            char* veh = (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam);
+            CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             int time = gScriptParams[2].iParam;
             if (time < 0)
                 time = 50000;
@@ -1113,8 +1113,8 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x77b: { // ped (handle) acquaintance (how) with ped type (param 3) cleared
             CollectParameters(3);
             int how = gScriptParams[1].iParam, type = gScriptParams[2].iParam;
-            char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            ((CAcquaintance*)(ped + 0x4e0))->ClearAsAcquaintance(how, GetPedTypeBit(type));
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            ((CAcquaintance*)((char*)ped + 0x4e0))->ClearAsAcquaintance(how, GetPedTypeBit(type));
             return 0;
         }
         case 0x77c: // ped (handle) acquaintance (how) reset
@@ -1135,23 +1135,23 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x780: { // vehicle (handle) follows ped (handle, if >= 0) or vehicle (handle, if >= 0) (float a, float b)
             CollectParameters(5);
-            char* veh = (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             CEntity* target = 0;
             if (gScriptParams[1].iParam >= 0)
                 target = (CEntity*)(char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
             if (gScriptParams[2].iParam >= 0)
                 target = (CEntity*)(char*)gVehiclePool->GetAtRef(gScriptParams[2].iParam);
             float a = gScriptParams[3].fParam, b = gScriptParams[4].fParam;
-            if (veh[0x3ba] != 0x39 && veh[0x3ba] != 0x3a)
-                veh[0x3ba] = 0x33;
-            CEntity** ref = (CEntity**)(veh + 0x41c);
+            if (((char*)veh)[0x3ba] != 0x39 && ((char*)veh)[0x3ba] != 0x3a)
+                ((char*)veh)[0x3ba] = 0x33;
+            CEntity** ref = (CEntity**)((char*)veh + 0x41c);
             if (*ref)
                 (*ref)->CleanUpOldReference((CEntity**)ref);
             *ref = target;
             target->RegisterReference((CEntity**)ref); // sic: no null check
-            *(float*)(veh + 0x9b0) = b;
-            veh[0x3d0] = 0x64;
-            veh[0x3d8] = (char)(int)a;
+            *(float*)((char*)veh + 0x9b0) = b;
+            ((char*)veh)[0x3d0] = 0x64;
+            ((char*)veh)[0x3d8] = (char)(int)a;
             return 0;
         }
         case 0x786: { // box (x0 y0 z0 x1 y1 z1, ordered per axis) 0x5496e0 -> value
@@ -1240,10 +1240,10 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x7a4: { // ped (handle): intelligence +0x10 -> (+0x10 value, +0x10 of its task 0x113 or -1)
             CollectParameters(1);
-            char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             int a = -1, b = -1;
-            if (GetScriptedTaskStatus((intptr_t)ped, 0x618)) {
-                char* o = *(char**)(*(char**)(ped + 0x47c) + 0x10);
+            if (GetScriptedTaskStatus((intptr_t)(char*)ped, 0x618)) {
+                char* o = *(char**)(*(char**)((char*)ped + 0x47c) + 0x10);
                 a = *(int*)(o + 0x10);
                 char* t = ((PtrThis_h0)(*(char***)o)[2])(o);
                 if (t && ((IntThis_h0)(*(char***)t)[4])(t) == 0x113)
@@ -1329,7 +1329,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(4);
             int ped = gScriptParams[0].iParam;
             float a = gScriptParams[2].fParam, b = gScriptParams[3].fParam;
-            char* other = (char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
+            CPed* other = gPedPool->GetAtRef(gScriptParams[1].iParam);
             void* t = new CTaskComplexSeekEntityAiming((CEntity*)other, a, b);
             GivePedScriptedTask(ped, t, command);
             return 0;
@@ -1337,18 +1337,18 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x7a5: { // task kill char on foot (ped, target, time)
             CollectParameters(3);
             int ped = gScriptParams[0].iParam;
-            char* other = (char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
+            CPed* other = gPedPool->GetAtRef(gScriptParams[1].iParam);
             void* t = new CTaskComplexKillPedOnFoot((CPed *)other, gScriptParams[2].iParam, 0, 0, 0, 1);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x7cb: { // ped (handle) +0x474 bit 5 = !param
             CollectParameters(2);
-            char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             if (gScriptParams[1].iParam)
-                *(unsigned*)(ped + 0x474) &= ~0x20u;
+                ped->field_474 &= ~0x20u;
             else
-                *(unsigned*)(ped + 0x474) |= 0x20;
+                ped->field_474 |= 0x20;
             return 0;
         }
         case 0x797: // object (handle) 0x5b6280 (float)
@@ -1441,8 +1441,8 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x77a: { // ped (handle) acquaintance (how) with ped type (param 3)
             CollectParameters(3);
             int how = gScriptParams[1].iParam, type = gScriptParams[2].iParam;
-            char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            ((CAcquaintance*)(ped + 0x4e0))->SetAsAcquaintance(how, GetPedTypeBit(type));
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(how, GetPedTypeBit(type));
             return 0;
         }
         case 0x77e: // -> current area
@@ -1502,7 +1502,7 @@ template class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>;
 
 // 0x470250
 void CBulkView_46f3a0::Func_470250(char* param_2) {
-    int param_1 = (intptr_t)this;
+    CBulkView_46f3a0* param_1 = this;
     char cVar1;
     char* pcVar2;
     int iVar3;
@@ -1510,11 +1510,11 @@ void CBulkView_46f3a0::Func_470250(char* param_2) {
     pcVar2 = param_2;
     do {
         cVar1 = *pcVar2;
-        pcVar2[param_1 - (intptr_t)param_2] = cVar1;
+        pcVar2[(intptr_t)param_1 - (intptr_t)param_2] = cVar1;
         pcVar2 = pcVar2 + 1;
     } while (cVar1 != '\0');
     param_2 = param_2 + 0x18;
-    iVar3 = (param_1 + 0x18) - (intptr_t)param_2;
+    iVar3 = ((intptr_t)param_1 + 0x18) - (intptr_t)param_2;
     do {
         cVar1 = *param_2;
         param_2[iVar3] = cVar1;

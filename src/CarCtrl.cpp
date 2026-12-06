@@ -225,7 +225,7 @@ extern float g_8a2240;                                           // 0x8a2240
 // draft: the two path-node ids of a vehicle at +0x390/+0x394 (0xffff = none); height-weighted blend of the
 // two nodes by their distance from the vehicle's point (+0x14 entity, else +4); 0 when a node is unloaded
 float Func_423730(CEntity* e) {
-    char* v = (char*)e;
+    CEntity* v = e;
     if (((CVehicle*)e)->m_autoPilot.m_currentAddress.m_wAreaId == 0xffff || ((CVehicle*)e)->m_autoPilot.m_startingRouteNode.m_wAreaId == 0xffff)
         return 0.0f;
     unsigned ia = *(unsigned*)&((CVehicle*)e)->m_autoPilot.m_currentAddress; // (a vehicle: Physical.cpp calls it with this, casting to CVehicle next to it)
@@ -237,7 +237,7 @@ float Func_423730(CEntity* e) {
     float ha = pa[2];
     float* pb = GetPos(Node_4234(ib), 0, buf);
     float hb = pb[2];
-    float* p = e->m_matrix ? &e->m_matrix->pos.x : (float*)(v + 4);
+    float* p = e->m_matrix ? &e->m_matrix->pos.x : (float*)((char*)v + 4);
     pa = GetPos(Node_4234(ia), 0, buf);
     float dx = pa[0] - p[0], dy = pa[1] - p[1];
     float d1 = sqrtf(dx * dx + dy * dy);
@@ -906,8 +906,8 @@ bool HasCollisionLoaded(float* pos, int area); // 0x41baa0
 
 // 0x423650
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
-    char* v = (char*)vehicle;
-    if (!(vehicle->m_physicalFlags & 0x4000) || v[0x4a4] != 2)
+    CVehicle* v = vehicle;
+    if (!(vehicle->m_physicalFlags & 0x4000) || ((char*)v)[0x4a4] != 2)
         return;
     int subtype = vehicle->m_nVehicleSubType;
     if (subtype == 3 || subtype == 4 || subtype == 5)
@@ -920,7 +920,7 @@ void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
         if (!HasCollisionLoaded(&position->x, 0)) {
             vehicle->m_typeStatus = (vehicle->m_typeStatus & 7) | 0x60;
             if (subtype == 0) {
-                CDamageManager* damage = (CDamageManager*)(v + 0x5a0);
+                CDamageManager* damage = (CDamageManager*)((char*)v + 0x5a0);
                 for (int i = 0; i < 4; ++i)
                     damage->SetWheelStatus(i, 0);
             }
@@ -1443,18 +1443,18 @@ int ChooseCarModelToLoad_4266d0(int* type) {
         return m;
     }
     if (f < (g_c98fa8_426 + g_c98fac_426) / t || g_9e0c83) {
-        unsigned char* z = (unsigned char*)gCurrentZoneInfo;
+        CZoneInfo* z = gCurrentZoneInfo;
         if (g_c9d00a)
             return -1;
         int sum = 0;
         for (int i = 0; i < 10; i++)
-            sum += z[i];
+            sum += ((unsigned char*)z)[i];
         if (!sum)
             return -1;
         int gang = 0;
         int r = (int)(Rand01_426() * sum);
-        while ((int)z[gang] < r) {
-            r -= z[gang];
+        while ((int)((unsigned char*)z)[gang] < r) {
+            r -= ((unsigned char*)z)[gang];
             gang++;
         }
         if (g_9e0c83)
@@ -1592,8 +1592,8 @@ float DotProduct(const CVector* a, const CVector* b);                          /
 // 0x426e70
 void SlowCarDownForPeds(CPtrNode** list, char* veh, float x1, float y1, float x2, float y2,
                         float* speed, float cruise) {
-    char* bb = (char*)gModelInfos[*(short*)(veh + 0x22)]->m_pColModel;
-    float width = *(float*)(bb + 0xc);
+    CColModel* bb = gModelInfos[*(short*)(veh + 0x22)]->m_pColModel;
+    float width = *(float*)((char*)bb + 0xc);
     char* m = *(char**)(veh + 0x14);
     float fwdSpeed = *(float*)(m + 0x14) * *(float*)(veh + 0x48) + *(float*)(m + 0x10) * *(float*)(veh + 0x44) + *(float*)(m + 0x18) * *(float*)(veh + 0x4c);
     float look = (float)(fwdSpeed * 50.0 * 4.0);

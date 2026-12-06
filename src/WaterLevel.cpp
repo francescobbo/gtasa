@@ -2226,28 +2226,28 @@ void RenderBoatWakes_7271a0() {
     Func_6f3810();
     float z = -0.03f;
     for (short bi = 0; bi < 4; bi++) {
-        char* e = (char*)gNearBoats[bi];
+        CVehicle* e = gNearBoats[bi];
         if (!e)
             break;
-        float* m = *(float**)(e + 0x14);
+        float* m = *(float**)((char*)e + 0x14);
         float pdx = m[4], pdy = m[5];
         float w0 = (float)(*(float*)(((CEntity*)e)->GetColModel() + 0xc) * 0.65);
-        if (*(short*)(e + 0x22) == 0x1cc)
+        if (e->m_modelIndex == 0x1cc)
             w0 = (float)(w0 * 0.4);
-        float f = (float)((unsigned char)e[0x7c8] * 0.01);
-        float age = (gWakeLifetime - *(float*)(e + 0x748)) / gWakeLifetime;
+        float f = (float)((unsigned char)((char*)e)[0x7c8] * 0.01);
+        float age = (gWakeLifetime - *(float*)((char*)e + 0x748)) / gWakeLifetime;
         float width0 = (float)((f * 4.0 + 0.5) * w0) * age + w0;
         float alpha0 = (float)(0.15 * 0.0 + f * 0.0);
         CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-        CVector* ep = m ? (CVector*)(m + 12) : (CVector*)(e + 4);
+        CVector* ep = m ? (CVector*)(m + 12) : (CVector*)((char*)e + 4);
         float dx0 = ep->x - c->x, dy0 = ep->y - c->y;
         float dist = sqrtf(dy0 * dy0 + dx0 * dx0 + 0.0f * 0.0f);
         if (dist > 50.0)
             alpha0 *= (float)((80.0 - dist) / 30.0);
-        int count = *(unsigned short*)(e + 0x644);
+        int count = *(unsigned short*)((char*)e + 0x644);
         for (short i = 1; i < count; i++) {
-            float* p = (float*)(e + 0x640 + i * 8);
-            float* q = (float*)(e + 0x648 + i * 8);
+            float* p = (float*)((char*)e + 0x640 + i * 8);
+            float* q = (float*)((char*)e + 0x648 + i * 8);
             float dx = p[0] - q[0], dy = p[1] - q[1];
             bool ok = true;
             float l2 = dx * dx + dy * dy;
@@ -2259,8 +2259,8 @@ void RenderBoatWakes_7271a0() {
                 if (l > 13.0)
                     ok = false;
             }
-            float f1 = (float)((unsigned char)e[0x7c8 + i] * 0.01);
-            float age1 = (gWakeLifetime - *(float*)(e + 0x748 + i * 4)) / gWakeLifetime;
+            float f1 = (float)((unsigned char)((char*)e)[0x7c8 + i] * 0.01);
+            float age1 = (gWakeLifetime - *(float*)((char*)e + 0x748 + i * 4)) / gWakeLifetime;
             float width1 = (float)((f1 * 4.0 + 0.5) * w0) * age1 + w0;
             float q0[2] = {p[0] - width0 * pdy, p[1] + width0 * pdx};
             float q1[2] = {p[0] + width0 * pdy, p[1] - width0 * pdx};
@@ -2276,7 +2276,7 @@ void RenderBoatWakes_7271a0() {
                 AddWakeSegment_7247d0(q0, q1, q2, q3, &width0, &width1, &alpha0, &alpha1, &z);
             pdx = dx;
             pdy = dy;
-            count = *(unsigned short*)(e + 0x644);
+            count = *(unsigned short*)((char*)e + 0x644);
             width0 = width1;
             alpha0 = alpha1;
         }

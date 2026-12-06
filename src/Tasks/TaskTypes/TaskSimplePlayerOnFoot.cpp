@@ -704,14 +704,14 @@ void CTaskSimplePlayerOnFoot::Func_6b4150(void* p) {
 void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(void* p) {
     CPed* ped = (CPed*)p;
     CPedIntelligence* in = ped->GetIntelligence();
-    char* t = (char*)in->GetTaskUseGun();
+    CTask* t = in->GetTaskUseGun();
     if (!t)
         return;
     if (((intptr_t)ped->m_attachedTo) != 0)
         return;
     CPad* pad = ped->GetPad();
     float lx = 0.0f, ly = 0.0f;
-    bool onFootTask = (*(unsigned*)(*(char**)(t + 0x30) + 0x18) >> 2 & 1) == 0;
+    bool onFootTask = (*(unsigned*)(*(char**)((char*)t + 0x30) + 0x18) >> 2 & 1) == 0;
     if (!onFootTask || IsOtherPlayerPed(ped)) {
         lx = (float)pad->Func_550650();
         ly = (float)pad->Func_550700();
@@ -767,8 +767,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(void* p) {
     } else {
         speed = 0.0f;
     }
-    char* st = (char*)sec;
-    if (st[0x18] == 0 && st[0x19] == 0) {
+    CTask* st = sec;
+    if (((char*)st)[0x18] == 0 && ((char*)st)[0x19] == 0) {
         float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0, 0, -sx, sy) - g_bfc598);
         float s = sinf(h), c = cosf(h);
         float outX = -s * speed, outY = c * speed;

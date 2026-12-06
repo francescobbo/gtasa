@@ -463,8 +463,8 @@ void Func_739910(CObject* o, float force, CVector speed, CVector centre, int lim
     if (o->m_objectFlags & 0x20)
         return;
     o->m_objectFlags |= 0x10;
-    char* colModel = (char*)gModelInfos[o->m_modelIndex]->m_pColModel;
-    char* colData = *(char**)(colModel + 0x2c);
+    CColModel* colModel = gModelInfos[o->m_modelIndex]->m_pColModel;
+    char* colData = *(char**)((char*)colModel + 0x2c);
     if (colData && *(short*)(colData + 4) == 2) {
         const short* cv = *(short**)(colData + 0x14);
         CVector v[4];
@@ -750,8 +750,8 @@ void Func_73aa80(float x, float y, float z, float r) {
         unsigned short kind = *(unsigned short*)(mi + 0x12) & 0x7800;
         if ((kind != 0x2000 && kind != 0x2800) || !(o->m_flags & 1))
             continue;
-        char* col = (char*)gModelInfos[o->m_modelIndex]->m_pColModel;
-        char* data = *(char**)(col + 0x2c);
+        CColModel* col = gModelInfos[o->m_modelIndex]->m_pColModel;
+        char* data = *(char**)((char*)col + 0x2c);
         if (!data || *(short*)(data + 4) < 2)
             continue;
         CMatrixLink* m = o->m_matrix;

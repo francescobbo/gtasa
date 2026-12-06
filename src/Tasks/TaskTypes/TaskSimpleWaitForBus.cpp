@@ -23,11 +23,11 @@ bool CTaskSimpleWaitForBus::ProcessPed(void* p) {
     CPedIntelligence* intel = ((CPed*)p)->GetIntelligence();
     int i = 0;
     do {
-        char* veh = (char*)intel->m_vehicleScanner.m_apEntities[i];
-        if (veh && (veh[0x429] & 2)) {
-            float* mv = (float*)(veh + 0x44);
+        CEntity* veh = intel->m_vehicleScanner.m_apEntities[i];
+        if (veh && (((char*)veh)[0x429] & 2)) {
+            float* mv = (float*)((char*)veh + 0x44);
             float sq = mv[1] * mv[1] + mv[0] * mv[0] + mv[2] * mv[2];
-            if (sq < 0.0001 && (unsigned char)veh[0x484] < (int)(unsigned char)veh[0x488] - 1) {
+            if (sq < 0.0001 && (unsigned char)((char*)veh)[0x484] < (int)(unsigned char)((char*)veh)[0x488] - 1) {
                 m_bus = (CVehicle*)veh;
                 return true;
             }

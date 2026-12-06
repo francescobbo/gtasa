@@ -102,7 +102,7 @@ void RemoveAnimBlockRef(int);                // 0x4de160
 
 // 0x63c060
 char CTaskSimpleFight::Func_63c060(CPed* ped, int a3) {
-    int param_2 = (intptr_t)ped;
+    CPed* param_2 = ped;
     char param_3 = (char)a3;
     unsigned char* pbVar1;
     unsigned int* puVar2;
@@ -132,7 +132,7 @@ char CTaskSimpleFight::Func_63c060(CPed* ped, int a3) {
             return '\0';
         }
     }
-    puVar2 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)*(unsigned int*)(param_2 + 0x5a0 + ped->m_currentWeaponSlot * 0x1c)), (char)('\x01'));
+    puVar2 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)*(unsigned int*)((char*)param_2 + 0x5a0 + ped->m_currentWeaponSlot * 0x1c)), (char)('\x01'));
     cStack0000000b = *(char*)((intptr_t)puVar2 + 0x6e);
     if (param_3 == '\f') {
         cStack0000000b = ped->field_72d;
@@ -255,9 +255,9 @@ CEventGroup* GetEventGlobalGroup();                                             
 // 0x63be90
 // thiscall (ecx = the fight task), four stack arguments (ret 0x10): the two peds and the opponent's combo / hit counter.
 unsigned char CTaskSimpleFight::Func_63be90(int param_2, int param_3, char param_4, char param_5) {
-    int param_1 = (intptr_t)this;
-    if (*(char*)(param_1 + 0x27) != 2) return 0;
-    int obj = *(int*)(param_1 + 0x1c);
+    CTaskSimpleFight* param_1 = this;
+    if (param_1->m_nLastCommand != 2) return 0;
+    int obj = *(int*)((char*)param_1 + 0x1c);
     if (obj == 0 || (*(unsigned char*)(obj + 0x2e) & 1)) return 0;
     float fVar2 = *(float*)(obj + 0x20);
     float fVar3 = *(float*)(*(int*)(obj + 0x14) + 0x10);
@@ -272,17 +272,17 @@ unsigned char CTaskSimpleFight::Func_63be90(int param_2, int param_3, char param
     fVar2 = m[6] * (pfVar6[2] - pfVar7[2]) + m[4] * (pfVar6[0] - pfVar7[0]) +
             m[5] * (pfVar6[1] - pfVar7[1]);
     if (param_4 == 8 || param_4 == 10 || param_4 == 11 || param_4 == 12) {
-        char cVar4 = *(char*)(param_1 + 0x24);
+        char cVar4 = param_1->m_nComboSet;
         if (cVar4 < 8 || cVar4 > 12 || cVar4 == 9) return 0;
     }
     if (param_4 == 9) {
-        char cVar4 = *(char*)(param_1 + 0x24);
+        char cVar4 = param_1->m_nComboSet;
         if (cVar4 < 8 || cVar4 > 12) return 0;
     } else if (param_4 == 7 && param_5 == 1) {
         return 0;
     }
     if (fVar2 >= gDraft_8a1e10) {
-        int o = *(int*)(param_1 + 0x1c);
+        int o = *(int*)((char*)param_1 + 0x1c);
         *(unsigned short*)(o + 0x2e) |= 1;
         return 1;
     }
@@ -344,22 +344,22 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
 // object are not reconstructed; the calls that use them are kept. Args of Func_63be90 not reconciled.
 CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVector* arg5, int arg6) {
     int param_1 = (intptr_t)this;
-    int param_2 = (intptr_t)arg2;
-    int param_3 = (intptr_t)arg3;
+    CPed* param_2 = arg2;
+    CPed* param_3 = arg3;
     unsigned int* param_4 = (unsigned int*)arg4;
     unsigned int param_5 = (uintptr_t)arg5;
     short param_6 = (short)arg6;
-    int saved = param_2;
+    CPed* saved = param_2;
     if (arg3->IsPlayer()) {
-        CTask* piVar3 = ((CTaskManager*)(intptr_t)(*(int*)(param_3 + 0x47c) + 4))->Func_6ad8d0();
+        CTask* piVar3 = ((CTaskManager*)(intptr_t)(*(int*)((char*)param_3 + 0x47c) + 4))->Func_6ad8d0();
         int r = ((int(__thiscall*)(CTask*))((*(void***)piVar3)[4]))(piVar3);
         if (r == 0xcd) return 0;
     }
-    if (((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->GetTaskFighting() != 0) {
+    if (((CPedIntelligence*)(intptr_t)*(int*)((char*)param_3 + 0x47c))->GetTaskFighting() != 0) {
         unsigned int uVar10 = (unsigned char)this->field_25;
         unsigned int uVar5 = (unsigned char)this->m_nComboSet;
-        void* fightTask = ((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->GetTaskFighting();
-        if (((CTaskSimpleFight*)fightTask)->Func_63be90(param_3, param_2, uVar5, uVar10)) {
+        CTask* fightTask = ((CPedIntelligence*)(intptr_t)*(int*)((char*)param_3 + 0x47c))->GetTaskFighting();
+        if (((CTaskSimpleFight*)fightTask)->Func_63be90(((intptr_t)param_3), ((intptr_t)param_2), uVar5, uVar10)) {
             int idx = this->m_nComboSet - 4;
             arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], gDraft_8a8e58, 1.0f, arg3, 0, 0, 0);
             if (this->m_nComboSet != 5) return 0;
@@ -369,18 +369,18 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             return (CPed*)(0);
         }
     }
-    GetWeaponInfo_7771e0((int)*(unsigned int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
+    GetWeaponInfo_7771e0((int)*(unsigned int*)((char*)param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
     int iVar4 = this->m_nComboSet - 4;
     Func_63bfa0((void*)param_2);
     unsigned int uVar6 = _ftol2_sse();
     (this->field_14) = 0xff;
-    int iVar7 = (arg2->m_matrix == 0) ? param_2 + 4 : (int)(intptr_t)&arg2->m_matrix->pos;
-    unsigned int uVar8 = Func_60d170(param_3, iVar7);
+    int iVar7 = (arg2->m_matrix == 0) ? (intptr_t)param_2 + 4 : (int)(intptr_t)&arg2->m_matrix->pos;
+    unsigned int uVar8 = Func_60d170(((intptr_t)param_3), iVar7);
     long long local_18 = (long long)uVar8 << 32;
-    unsigned int slot = *(unsigned int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c);
-    char cVar2 = GenerateDamageEvent(param_3, param_2, slot, uVar6, param_6, uVar8);
+    unsigned int slot = *(unsigned int*)((char*)param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c);
+    char cVar2 = GenerateDamageEvent(((intptr_t)param_3), ((intptr_t)param_2), slot, uVar6, param_6, uVar8);
     char cStack17 = cVar2 != 0;
-    if (*(int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c) == 9) arg2->m_weaponAudio.Func_4f1c70(0x9b);
+    if (*(int*)((char*)param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c) == 9) arg2->m_weaponAudio.Func_4f1c70(0x9b);
 
     if ((unsigned int)((unsigned long long)local_18 >> 32) == 0) {
         cVar2 = this->field_25;
@@ -431,9 +431,9 @@ skip_final:
         unsigned int local_34[3] = {param_4[0], param_4[1], param_4[2]};
         CVector local_28;
         CMatrixLink* ent = arg3->m_matrix;
-        float* pfVar9 = (ent == 0) ? (float*)(param_3 + 4) : &ent->pos.x;
-        int ent2 = *(int*)(saved + 0x14);
-        float* pfVar11 = (ent2 == 0) ? (float*)(saved + 4) : (float*)(ent2 + 0x30);
+        float* pfVar9 = (ent == 0) ? (float*)((char*)param_3 + 4) : &ent->pos.x;
+        int ent2 = *(int*)((char*)saved + 0x14);
+        float* pfVar11 = (ent2 == 0) ? (float*)((char*)saved + 4) : (float*)(ent2 + 0x30);
         local_28.x = pfVar11[0] - pfVar9[0];
         local_28.y = pfVar11[1] - pfVar9[1];
         local_28.z = pfVar11[2] - pfVar9[2];
@@ -456,7 +456,7 @@ skip_final:
         }
         gFx.AddBlood((CVector*)local_34, &local_28, uVar6, arg3->m_fContactSurfaceBrightness);
     }
-    return (CPed*)(cStack17 ? param_3 : 0);
+    return (CPed*)(cStack17 ? (intptr_t)param_3 : 0);
 }
 
 int RpHAnimIDGetIndex(int a, int b);                                           // 0x7f99a0

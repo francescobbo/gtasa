@@ -240,18 +240,18 @@ void ProcessAllSearchLights() {
                 }
             }
         }
-        char* ea = (char*)E.m_Bulb;
+        CEntity* ea = E.m_Bulb;
         if (!ea)
             continue;
-        CVector* p = EntityPos_499(ea);
+        CVector* p = EntityPos_499(((char*)ea));
         t.x = pos->x - p->x;
         t.y = pos->y - p->y;
         t.z = pos->z - p->z;
         t.Normalise();
         float heading = (float)atan2(-t.x, t.y);
         float pitch = (float)atan2(t.z, (float)sqrt(t.x * t.x + t.y * t.y));
-        CVector at = *(CVector*)(*(char**)(ea + 0x14) + 0x30);
-        Face_499(ea, pitch, heading, at);
+        CVector at = *(CVector*)(*(char**)((char*)ea + 0x14) + 0x30);
+        Face_499(((char*)ea), pitch, heading, at);
         Face_499((char*)E.m_Housing, pitch, heading, at); // the original reuses the first entity's position
     }
 }
@@ -509,8 +509,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x68c: { // condition: player (index) ped +0x71c set
             CollectParameters(1);
-            char* ped = (char*)gPlayerInfos[gScriptParams[0].iParam].m_ped;
-            UpdateCompareFlag(*(int*)(ped + 0x71c) != 0);
+            CPlayerPed* ped = gPlayerInfos[gScriptParams[0].iParam].m_ped;
+            UpdateCompareFlag(*(int*)((char*)ped + 0x71c) != 0);
             return 0;
         }
         case 0x699: { // vehicle (handle) func 0x6d12b0 (wheel)
@@ -557,7 +557,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 if (gIkMgr.Func_635f30(ped))
                     gIkMgr.Func_636020(ped, 500);
             } else {
-                void* t = new CTaskSimpleClearLookAt();
+                CTaskSimpleClearLookAt* t = new CTaskSimpleClearLookAt();
                 gSequences[gOpenSequence].AddTask((CTask*)t);
             }
             return 0;
@@ -604,11 +604,11 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x654: { // object (handle) flag 0x20000000 at +0x40
             CollectParameters(2);
-            char* o = (char*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
+            CCutsceneObject* o = gObjectPool->GetAtRef(gScriptParams[0].iParam);
             if (gScriptParams[1].iParam)
-                *(unsigned*)(o + 0x40) |= 0x20000000;
+                o->m_physicalFlags |= 0x20000000;
             else
-                *(unsigned*)(o + 0x40) &= 0xdfffffff;
+                o->m_physicalFlags &= 0xdfffffff;
             return 0;
         }
         case 0x655: { // ped (handle, -1: the open sequence) looks at object (handle) for time (-1: 20000, -2: forever)
@@ -620,12 +620,12 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 time = 20000;
             else if (time == -2)
                 time = 0x7fffffff;
-            char* o = (char*)gObjectPool->GetAtRef(oh);
+            CCutsceneObject* o = gObjectPool->GetAtRef(oh);
             if (ped != -1) {
                 gIkMgr.Func_636750("COMMAND_TASK_LOOK_AT_OBJECT", (CPed*)(char*)gPedPool->GetAtRef(ped), (CEntity*)o, time, -1, 0, false, 0.25f, 500, 6, 1);
             } else {
                 CVector zero = {0.0f, 0.0f, 0.0f};
-                void* t = new CTaskSimpleTriggerLookAt((CEntity*)o, time, -1, zero, 1, 0.25f, 1000, 3);
+                CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt((CEntity*)o, time, -1, zero, 1, 0.25f, 1000, 3);
                 gSequences[gOpenSequence].AddTask((CTask*)t);
             }
             return 0;
@@ -643,8 +643,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             int h = gScriptParams[0].iParam;
             void* t = 0;
             if (h != -1) {
-                char* ped = (char*)gPedPool->GetAtRef(h);
-                int type = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
+                CPed* ped = gPedPool->GetAtRef(h);
+                int type = *(int*)((char*)ped + 0x5a0 + *(signed char*)((char*)ped + 0x718) * 0x1c);
                 CWeaponInfo* wi = (CWeaponInfo*)((char*)GetWeaponInfo_7771e0(type, 1));
                 if (wi->flags >> 8 & 1) { // the weapon throws
                     t = new CTaskSimpleThrowControl(0, (int*)&pos);
@@ -705,7 +705,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x672: { // task 0x641bc0 (ped, vehicle)
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
-            char* v = (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam);
+            CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             void* t = new CTaskComplexDestroyCar((CVehicle*)v, 0, 0, 0);
             GivePedScriptedTask(ped, t, command);
             return 0;
@@ -722,7 +722,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x677: { // task chat with char (ped, partner ped, flag, flag)
             CollectParameters(4);
             int ped = gScriptParams[0].iParam;
-            char* partner = (char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
+            CPed* partner = gPedPool->GetAtRef(gScriptParams[1].iParam);
             char f = gScriptParams[2].iParam != 0;
             int c = gScriptParams[3].iParam != 0 ? -1 : 4;
             CVector zero = {0.0f, 0.0f, 0.0f};
@@ -777,13 +777,13 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x657: { // open car door (vehicle, door) unless it is missing / already damaged
             CollectParameters(2);
-            char* v = (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             int door = gScriptParams[1].iParam;
             int k = CDamageManager::GetCarNodeIndexFromDoor(door);
             typedef char(__thiscall * IsDoorMissing)(char*, int);
             typedef void(__thiscall * OpenDoor)(char*, int, int, int, float, char);
-            if (!(*(IsDoorMissing*)(*(char**)v + 0x98))(v, door) && *(int*)(v + 0x648 + k * 4))
-                (*(OpenDoor*)(*(char**)v + 0x6c))(v, 0, k, door, 1.0f, 1);
+            if (!(*(IsDoorMissing*)(*(char**)v + 0x98))(((char*)v), door) && *(int*)((char*)v + 0x648 + k * 4))
+                (*(OpenDoor*)(*(char**)v + 0x6c))(((char*)v), 0, k, door, 1.0f, 1);
             return 0;
         }
         case 0x65b: { // pickup (handle) coordinates (0, 0, -100 when stale)
@@ -827,7 +827,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x676: { // task 0x660a30 (ped, vehicle)
             CollectParameters(2);
-            char* v = (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam);
+            CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             void* t = new CTaskComplexShuffleSeats((CVehicle*)v);
             GivePedScriptedTask(gScriptParams[0].iParam, t, command);
             return 0;
@@ -875,12 +875,12 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             for (int i = 0; i < 8; i++)
                 if (plate[i] == '_' || plate[i] == 0)
                     plate[i] = ' ';
-            char* mi = ((char*)gModelInfos[gScriptParams[0].iParam]);
+            CBaseModelInfo* mi = gModelInfos[gScriptParams[0].iParam];
             plate[8] = 0;
             if (!mi)
                 return 0;
             typedef char(__thiscall * GetType)(char*);
-            if ((*(GetType*)(*(char**)mi + 0x10))(mi) == 6 && *(int*)(mi + 0x24))
+            if ((*(GetType*)(*(char**)mi + 0x10))(((char*)mi)) == 6 && *(int*)((char*)mi + 0x24))
                 ((CVehicleModelInfo*)mi)->SetCustomCarPlateText(plate);
             return 0;
         }
@@ -922,8 +922,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x67f: { // car flag bits 3..4 at +0x4a8 (vehicle, value)
             CollectParameters(2);
-            char* veh = (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            veh[0x4a8] ^= ((char)(gScriptParams[1].iParam << 3) ^ veh[0x4a8]) & 0x18;
+            CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            ((char*)veh)[0x4a8] ^= ((char)(gScriptParams[1].iParam << 3) ^ ((char*)veh)[0x4a8]) & 0x18;
             return 0;
         }
         case 0x687: // clear char tasks
@@ -976,7 +976,7 @@ typedef int(__thiscall* PedFn_49be20)(void* self, void* ped);
 // per-type task factory: type -> new task with the ped's vehicle or sequence (draft, see above)
 template <>
 CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateSubTask(int type, CPed* pedPtr) {
-    char* ped = (char*)pedPtr;
+    CPed* ped = pedPtr;
     void* t = 0;
     switch (type) {
         case 0x2cf: { // CTaskSimpleCarDriveTimed (vtable store omitted)
@@ -1005,19 +1005,19 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
         }
         case 0x398: {
             void* mem = TaskNew(0x28);
-            if (mem) return (CTask*)(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(*(CEntity**)(ped + 0xc), gDraft_8badf4, gDraft_8badf8));
+            if (mem) return (CTask*)(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(*(CEntity**)((char*)ped + 0xc), gDraft_8badf4, gDraft_8badf8));
             return 0;
         }
         case 0x387: {
             char vec[12];
             SlotFn_49be20 fn = (SlotFn_49be20)((*(void***)&calc))[0];
-            fn((char*)&calc, ped, ((void*)entity), vec);
+            fn((char*)&calc, ((char*)ped), ((void*)entity), vec);
             return new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)vec, radius, radius2, 0, 0);
         }
         case 0x38a: {
             char vec[12];
             SlotFn_49be20 fn = (SlotFn_49be20)((*(void***)&calc))[0];
-            fn((char*)&calc, ped, ((void*)entity), vec);
+            fn((char*)&calc, ((char*)ped), ((void*)entity), vec);
             return new CTaskComplexFollowNodeRoute(moveState, (CVector*)vec, radius, radius2, field_24, 0, -1, 1);
         }
         default:
@@ -1035,8 +1035,8 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
     if (((void*)entity) == 0)
         return 0;
     void* self = this;
-    void* sub = ((void*)m_pSubTask);
-    int type = ((TypeFn_49be20)(*(void***)sub)[4])(sub);
+    CTask* sub = m_pSubTask;
+    int type = ((TypeFn_49be20)(*(void***)sub)[4])(((void*)sub));
     if (type < 0x2d0) {
         if (type == 0x2cf)
             return (void*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ped);
@@ -1164,14 +1164,14 @@ template <>
 void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::ControlSubTask(void* pedPtr) {
     char* ped = (char*)pedPtr;
     int ret =((int)(intptr_t)m_pSubTask);
-    char* target = ((char*)entity);
+    CEntity* target = entity;
     char* other = 0;
-    if (target != 0 && (target[0x36] & 7) == 3 && PedsInSameGroup(ped, target)) {
-        if ((*(unsigned*)(target + 0x40) & 0x100) == 0) {
-            other = *(char**)(target + 0x568);
+    if (target != 0 && (((char*)target)[0x36] & 7) == 3 && PedsInSameGroup(ped, ((char*)target))) {
+        if ((*(unsigned*)((char*)target + 0x40) & 0x100) == 0) {
+            other = *(char**)((char*)target + 0x568);
             if (other == 0 || (other[0x36] & 7) != 2 ||
                 (*(char**)(ped + 0x568) != other && *(char**)(ped + 0x584) != other)) {
-                other = *(char**)(target + 0x584);
+                other = *(char**)((char*)target + 0x584);
                 if (other != 0 && (other[0x36] & 7) == 2 &&
                     (*(char**)(ped + 0x568) == other || *(char**)(ped + 0x584) == other)) {
                     if (*(int*)(other + 0x590) == 5) goto LAB_c62d;
@@ -1536,11 +1536,11 @@ bool CSeekRadiusAngle_4986::MakeAbortable(void* ped, int b, void* c) {
 bool CTaskSimpleTogglePedThreatScanner::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     char c = m_bScanAllowedScriptedTask;
-    char* intel = (char*)ped->m_intelligence;
+    CPedIntelligence* intel = ped->m_intelligence;
     char a = m_bScanAllowedScriptPed;
-    intel[0x245] = m_bScanAllowedInVehicle;
-    intel[0x244] = a;
-    intel[0x246] = c;
+    ((char*)intel)[0x245] = m_bScanAllowedInVehicle;
+    ((char*)intel)[0x244] = a;
+    ((char*)intel)[0x246] = c;
     return true;
 }
 

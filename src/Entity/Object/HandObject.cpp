@@ -85,12 +85,12 @@ CHandObject::CHandObject(int model, CPed* ped, char left) {
     CEntity::SetModelIndex(model);
     InitClumpAnimData(m_rwObject);
 
-    char* pedModel = ((char*)gModelInfos[ped->m_modelIndex]);
-    int slot = *(short*)(pedModel + 0xa);
+    CBaseModelInfo* pedModel = gModelInfos[ped->m_modelIndex];
+    int slot = pedModel->m_nTxdIndex;
     CTxdPool* pool = gTxdPool;
     void** entry = pool->flags[slot].free ? 0 : (void**)&pool->objects[slot];
     void* dictionary = *entry;
-    m_texture = FindTextureByKey(dictionary, *(unsigned*)(pedModel + 4));
+    m_texture = FindTextureByKey(dictionary, pedModel->m_nKey);
     if (!m_texture)
         m_texture = GetFirstTexture(dictionary);
 

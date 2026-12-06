@@ -1164,7 +1164,7 @@ check_start:
         goto start;
     {
         CPad* p = CPad::GetPad(this->m_nPlayerNumber);
-        if (!*(short*)(((char*)p) + 0x22) || *(short*)(((char*)p) + 0x52))
+        if (!p->field_22 || p->field_52)
             goto start;
     }
 do_toggle:
@@ -3562,8 +3562,8 @@ void CMenuMgr::Func_593ec0() {
             }
         }
         CPad* p = CPad::GetPad(0);
-        if (((PW(p, 0x1e) && !PW(p, 0x4e)) ||
-             (p = CPad::GetPad(0), PW(p, 0x22) && !PW(p, 0x52)) ||
+        if (((p->field_1e && !p->field_4e) ||
+             (p = CPad::GetPad(0), p->field_22 && !p->field_52) ||
              (CPad::GetPad(0), gNewKeyState.extended[0] && !gOldKeyState.extended[0]))) {
             char pg = this->m_nCurrentScreen;
             if (pg != 0x22 && pg != 0x29 && pg != 0x10 && pg != 0x16 && pg != 0x12 && pg != 0x0e && pg != 0x2b) {
@@ -4951,12 +4951,12 @@ void Func_599ee0(char* ped, int x, int y, float alpha) {
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 2);
     int model = ((int*)GetWeaponInfo_7771e0(*(int*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c), 1))[3];
     if (model > 0) {
-        char* mi = ((char*)gModelInfos[model]);
-        int txd = *(short*)(mi + 0xa);
+        CBaseModelInfo* mi = gModelInfos[model];
+        int txd = mi->m_nTxdIndex;
         void** slot = (((char*)gTxdPool->flags)[txd] & 0x80) ? 0 : (void**)((char*)gTxdPool->objects + txd * 0xc);
         void* dict = *slot;
         if (dict) {
-            char** tex = (char**)FindTextureByKey(dict, AppendKey(*(unsigned*)(mi + 4), "ICON"));
+            char** tex = (char**)FindTextureByKey(dict, AppendKey(mi->m_nKey, "ICON"));
             if (tex) {
                 (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 0);
                 (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, (intptr_t)*tex);
@@ -5185,13 +5185,13 @@ void Func_59a7f0() {
             int model = ((int*)GetWeaponInfo_7771e0(WEAPON_59A(ped), 1))[3];
             if (model <= 0)
                 goto done;
-            char* mi = ((char*)gModelInfos[model]);
-            int txd = *(short*)(mi + 0xa);
+            CBaseModelInfo* mi = gModelInfos[model];
+            int txd = mi->m_nTxdIndex;
             void** slot = (((char*)gTxdPool->flags)[txd] & 0x80) ? 0 : (void**)((char*)gTxdPool->objects + txd * 0xc);
             void* dict = *slot;
             if (!dict)
                 goto done;
-            tex = (char**)FindTextureByKey(dict, AppendKey(*(unsigned*)(mi + 4), "CROSSHAIR"));
+            tex = (char**)FindTextureByKey(dict, AppendKey(mi->m_nKey, "CROSSHAIR"));
         } else {
             if (CAMMODE_59A != 8 && CAMMODE_59A != 0x10 && CAMMODE_59A != 0x28 && CAMMODE_59A != 0x33 &&
                 CAMMODE_59A != 0x34)
@@ -6714,11 +6714,11 @@ void Func_59f170_59f(unsigned char menu) {
     CRGBAOutOfLine taken[64];
     for (int i = 0; i < 64; i++) {
         CRGBA c(0, 0, 0, 0xff);
-        unsigned char* d = (unsigned char*)&taken[i];
-        d[0] = c.r;
-        d[1] = c.g;
-        d[2] = c.b;
-        d[3] = c.a;
+        CRGBAOutOfLine* d = &taken[i];
+        ((unsigned char*)d)[0] = c.r;
+        ((unsigned char*)d)[1] = c.g;
+        ((unsigned char*)d)[2] = c.b;
+        ((unsigned char*)d)[3] = c.a;
     }
     unsigned char idx = 0;
     unsigned char n = 0;
@@ -7442,8 +7442,8 @@ static inline void StatBar_595(float x, short y, short barX, short barOff, float
 void Func_595890() {
     if (gReplayMode == 1 || gCameraWideScreenOn)
         return;
-    char* ped = (char*)FindPlayerPed(-1);
-    int weapon = *(int*)(ped + 0x5a0 + ped[0x718] * 0x1c); // the current slot's weapon type
+    CPlayerPed* ped = FindPlayerPed(-1);
+    int weapon = *(int*)((char*)ped + 0x5a0 + ((char*)ped)[0x718] * 0x1c); // the current slot's weapon type
     if (weapon == 0x20)
         weapon = 0x1c;
     Font_736e90(0, 0);

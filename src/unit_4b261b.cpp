@@ -36,13 +36,13 @@ bool CFxSystem::Update(RwCamera_fx* cam, float dt) {
     else
         memcpy(m, &m_local, sizeof(RwMatrix_fx));
     float prevDist = m_camDist;
-    char* frame = (char*)cam->parent;
+    RwFrame* frame = cam->parent;
     gFxManager.FxRwMatrixDestroy(m); // sic: m is still read below
     CVector* pos = (CVector*)&(*m)[12];
     CVector d;
-    d.x = *(float*)(frame + 0x40) - pos->x;
-    d.y = *(float*)(frame + 0x44) - pos->y;
-    d.z = *(float*)(frame + 0x48) - pos->z;
+    d.x = *(float*)((char*)frame + 0x40) - pos->x;
+    d.y = *(float*)((char*)frame + 0x44) - pos->y;
+    d.z = *(float*)((char*)frame + 0x48) - pos->z;
     m_camDist = RwV3dLength(&d);
     float cullDist = (unsigned short)m_bp->field_18 * 0.00390625;
     bool culled = false;

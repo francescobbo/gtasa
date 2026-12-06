@@ -470,7 +470,7 @@ void CMonsterTruck::PreRender() {
     if (this->m_aSuspensionSpringLength[3] < this->m_wheelPosition[3])
         this->m_wheelPosition[3] = this->m_aSuspensionSpringLength[3];
     CAutomobile::PreRender();
-    char* mi = (char*)gModelInfos[this->m_modelIndex];
+    CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
     v[0] = v[1] = v[2] = 0.0f;
     ((CVehicleModelInfo*)mi)->GetWheelPosn(0, (CVector*)v, false);
     UpdateComponentTilt(this->m_aCarNodes[19], this->m_wheelPosition[0], this->m_wheelPosition[2],
@@ -488,8 +488,8 @@ void CMonsterTruck::PreRender() {
 // 0x6fca90
 void CMonsterTruck::SetupSuspensionLines() {
     CMonsterTruck* param_1 = (CMonsterTruck*)(intptr_t)((intptr_t)this);
-    char* mi = ((char*)gModelInfos[this->m_modelIndex]);
-    float* ext = *(float**)(mi + 0x14);
+    CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
+    float* ext = *(float**)((char*)mi + 0x14);
     char* d = *(char**)((char*)ext + 0x2c);
     float v[3];
     float colv[3] = {0.0f, 0.0f, 0.0f}; // the disk end: (col, 0, 0)
@@ -499,7 +499,7 @@ void CMonsterTruck::SetupSuspensionLines() {
     float* w;
     char* x;
 
-    field_998 = *(float*)(mi + 0x40) * (float)g_8a1dd0;
+    field_998 = *(float*)((char*)mi + 0x40) * (float)g_8a1dd0;
     if (*(int*)(d + 0x10) == 0) {
         d[7] |= 1;
         d[6] = 4;
@@ -536,7 +536,7 @@ void CMonsterTruck::SetupSuspensionLines() {
     this->m_fFrontHeightAboveRoad = fVar1;
     this->m_fRearHeightAboveRoad = fVar1;
     for (k = 0; k < 4; k++) {
-        float f7 = Func_6ce0b0(mi, 0, 1);
+        float f7 = Func_6ce0b0(((char*)mi), 0, 1);
         *(float*)(((int)(intptr_t)param_1) + 0x838 + 4 * k) = f7 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad;
         *(float*)(((int)(intptr_t)param_1) + 0x7d4 + 4 * k) = 1.0f;
     }

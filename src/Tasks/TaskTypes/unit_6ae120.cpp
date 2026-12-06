@@ -499,9 +499,9 @@ void* CTaskComplexWaitForPed::ControlSubTask(void* p) {
             return 0;
     }
     CVector d;
-    char* t = (char*)((CPedIntelligence*)m_WaitForPed->m_intelligence)->Func_61d280(0x4b8);
+    CTask* t = ((CPedIntelligence*)m_WaitForPed->m_intelligence)->Func_61d280(0x4b8);
     if (t) {
-        CVector off = *(CVector*)(t + 0x14);
+        CVector off = *(CVector*)((char*)t + 0x14);
         CVector target;
         MultiplyMatrixWithVector(&target, ped->m_matrix, &off);
         CEntity* o = (CEntity*)m_WaitForPed;
@@ -554,12 +554,12 @@ CTaskComplexBeInCouple::CTaskComplexBeInCouple(CPed* p, char a, char b, char c, 
 bool CTaskComplexBeInCouple::MakeAbortable(void* a, int b, void* c) {
     CEvent* e = (CEvent*)c;
     if (m_Partner && e && e->HasEditableResponse()) {
-        char* eb = (char*)e;
-        char saved = eb[0xc];
-        eb[0xc] = 0;
+        CEvent* eb = e;
+        char saved = ((char*)eb)[0xc];
+        ((char*)eb)[0xc] = 0;
         if (e->GetEventType() == 9 || e->GetEventType() == 0x1f || e->GetEventType() == 0xf)
             ((CEventGroup*)((char*)((CPed*)m_Partner)->m_intelligence + 0x68))->Add(e, false);
-        eb[0xc] = saved;
+        ((char*)eb)[0xc] = saved;
     }
     AbortArmIK((CPed*)a);
     return true;
@@ -697,17 +697,17 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
         if (ps == 4 || ps == 5) {
             if (m_firstToTargetFlag == -1)
                 m_firstToTargetFlag = 0;
-            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(m_taskId);
-            if (pt[0x5a] == -1)
-                pt[0x5a] = 1;
+            CTask* pt = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(m_taskId);
+            if (((char*)pt)[0x5a] == -1)
+                ((char*)pt)[0x5a] = 1;
             m_partnerState = 5;
         } else {
             if (m_firstToTargetFlag == -1)
                 m_firstToTargetFlag = 1;
-            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(m_taskId);
-            if (pt[0x5a] == -1)
-                pt[0x5a] = 0;
-            *(CVector*)(pt + 0x40) = (this->m_targetPoint);
+            CTask* pt = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(m_taskId);
+            if (((char*)pt)[0x5a] == -1)
+                ((char*)pt)[0x5a] = 0;
+            *(CVector*)((char*)pt + 0x40) = (this->m_targetPoint);
         }
         return StandStill_6b0();
     }
@@ -736,8 +736,8 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
             return 0;
         if (m_leadSpeaker) {
             Func_6ae300(ped, &m_point, &m_targetPoint);
-            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(m_taskId);
-            *(CVector*)(pt + 0x40) = (this->m_targetPoint);
+            CTask* pt = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(m_taskId);
+            *(CVector*)((char*)pt + 0x40) = (this->m_targetPoint);
         }
         m_partnerState = 2;
         return StandStill_6b0();
@@ -893,26 +893,26 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
         v->AbortArmIK(ped);
         return 0;
     }
-    char* t = (char*)((CPedIntelligence*)partner->m_intelligence)->Func_61d280(0x4bf);
+    CTask* t = ((CPedIntelligence*)partner->m_intelligence)->Func_61d280(0x4bf);
     if (v->m_IsLeader) {
-        if (!t || t[0x14])
+        if (!t || ((char*)t)[0x14])
             goto stop;
     } else {
-        if (!t || !t[0x14])
+        if (!t || !((char*)t)[0x14])
             goto stop;
     }
-    if (*(CPed**)(t + 0x10) != ped)
+    if (*(CPed**)((char*)t + 0x10) != ped)
         goto stop;
     {
         CTask* mine = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x4bf);
         CTask* theirs = ((CTaskManager*)((char*)((CPed*)v->m_Partner)->m_intelligence + 4))->FindActiveTaskByType(0x4bf);
         int side = v->GetPartnerSide(ped);
         if (!v->m_IsLeader) {
-            char* w = (char*)((CPedIntelligence*)ped->m_intelligence)->Func_61d280(0x4b8);
+            CTask* w = ((CPedIntelligence*)ped->m_intelligence)->Func_61d280(0x4b8);
             if (w) {
-                *(float*)(w + 0x14) = side == 2 ? -1.05f : 1.05f;
-                *(float*)(w + 0x18) = 0.0f;
-                *(float*)(w + 0x1c) = 0.0f;
+                *(float*)((char*)w + 0x14) = side == 2 ? -1.05f : 1.05f;
+                *(float*)((char*)w + 0x18) = 0.0f;
+                *(float*)((char*)w + 0x1c) = 0.0f;
             }
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1045,8 +1045,8 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
         return m_pSubTask;
     }
     CPed* other = (CPed*)m_TargetPed;
-    char* animA = (char*)GetAssociation((char*)ped->m_rwObject, 0);
-    char* animB = (char*)GetAssociation((char*)other->m_rwObject, 0);
+    CAnimBlendAssociation* animA = GetAssociation((char*)ped->m_rwObject, 0);
+    CAnimBlendAssociation* animB = GetAssociation((char*)other->m_rwObject, 0);
     int ms = ((CPedIntelligence*)other->m_intelligence)->GetMoveStateFromGoToTask();
     bool moving = ms == 4 || ms == 6 || ms == 7;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1061,10 +1061,10 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
         return 0;
     bool spedA = false, spedB = false;
     if (m_pSubTask->GetTaskType() == 0x38b) {
-        char* seek = (char*)m_pSubTask;
+        CTask* seek = m_pSubTask;
         bool far = ped->m_intelligence->m_AnotherStaticCounter > 8;
-        *(CVector*)(seek + 0x44) = field_14;
-        *(float*)(seek + 0x20) = 3.0f;
+        *(CVector*)((char*)seek + 0x44) = field_14;
+        *(float*)((char*)seek + 0x20) = 3.0f;
         CTask* t38a = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x38a);
         CTask* go = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x384);
         if (go && !t38a) {
@@ -1090,24 +1090,24 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
                             target.z += z;
                         }
                         if (0.0625f > l2) {
-                            *(float*)(animA + 0x24) = Max(0.85f, (float)(*(float*)(animA + 0x24) - 0.0125));
+                            animA->speed = Max(0.85f, (float)(animA->speed - 0.0125));
                             spedA = true;
                             if (animB) {
-                                *(float*)(animB + 0x24) = Min(1.25f, (float)(*(float*)(animB + 0x24) + 0.0125));
+                                animB->speed = Min(1.25f, (float)(animB->speed + 0.0125));
                                 spedB = true;
                             }
                         } else if (0.0625f < l2) {
-                            *(float*)(animA + 0x24) = Min(1.25f, (float)(*(float*)(animA + 0x24) + 0.0125));
+                            animA->speed = Min(1.25f, (float)(animA->speed + 0.0125));
                             spedA = true;
                             if (animB) {
-                                *(float*)(animB + 0x24) = Max(0.85f, (float)(*(float*)(animB + 0x24) - 0.0125));
+                                animB->speed = Max(0.85f, (float)(animB->speed - 0.0125));
                                 spedB = true;
                             }
                         } else {
-                            StepAnimSpeed_6b1(ped, animA);
+                            StepAnimSpeed_6b1(ped, ((char*)animA));
                             spedA = true;
                             if (animB) {
-                                StepAnimSpeed_6b1((CPed*)m_TargetPed, animB);
+                                StepAnimSpeed_6b1((CPed*)m_TargetPed, ((char*)animB));
                                 spedB = true;
                             }
                         }
@@ -1177,10 +1177,10 @@ void VtBulkCall_639c10(int);        // 0x639c10
 // 0x6ae5d0
 bool CTaskComplexPartner::Func_6ae5d0(int a0) {
     if (m_partner) {
-        char* intel = (char*)m_partner->m_intelligence;
-        char* task = (char*)((CTaskManager*)(intel + 4))->FindActiveTaskByType(m_taskId);
+        CPedIntelligence* intel = m_partner->m_intelligence;
+        CTask* task = ((CTaskManager*)((char*)intel + 4))->FindActiveTaskByType(m_taskId);
         if (task) {
-            int owner = *(int*)(task + 0x38);
+            int owner = *(int*)((char*)task + 0x38);
             if (owner == a0)
                 return true;
         }

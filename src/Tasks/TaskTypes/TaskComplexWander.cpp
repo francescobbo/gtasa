@@ -101,10 +101,10 @@ void CTaskComplexWander::UpdatePathNodes(void* p, unsigned char dir, int* prevNo
 
 // 0x693540
 void CWanderView::Func_693540(unsigned dir) {
-    unsigned char* task = (unsigned char*)this;
-    if (task[0x10] != dir) {
-        task[0x24] |= 2;
-        task[0x10] = dir;
+    CWanderView* task = this;
+    if (((unsigned char*)task)[0x10] != dir) {
+        ((unsigned char*)task)[0x24] |= 2;
+        ((unsigned char*)task)[0x10] = dir;
     }
 }
 
@@ -178,11 +178,11 @@ bool CTaskComplexFollowNodeRoute::MakeAbortable(void* p, int priority, void* e) 
                                      : 0;
         int st = m_pSubTask->GetTaskType();
         if (st == 0x384 || st == 0x39e) {
-            char* g = (char*)m_pSubTask;
+            CTask* g = m_pSubTask;
             if (g && other) {
                 float* v = ((CPhysical*)other)->m_moveSpeed; // events 1 / 0x38 carry a vehicle
                 float s2 = v[1] * v[1] + v[0] * v[0] + v[2] * v[2];
-                if (s2 < 0.015625f && Func_60f820(other, (CVector*)(g + 0xc), *(float*)(g + 0x18))) {
+                if (s2 < 0.015625f && Func_60f820(other, (CVector*)((char*)g + 0xc), *(float*)((char*)g + 0x18))) {
                     CEntity* o = other;
                     CVector* a = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
                     CEntity* me = (CEntity*)p;
@@ -191,7 +191,7 @@ bool CTaskComplexFollowNodeRoute::MakeAbortable(void* p, int priority, void* e) 
                     d.x = b->x - a->x;
                     d.y = b->y - a->y;
                     d.z = b->z - a->z;
-                    *(float*)(g + 0x18) = d.Magnitude2D();
+                    *(float*)((char*)g + 0x18) = d.Magnitude2D();
                 }
             }
         }
@@ -486,9 +486,9 @@ void CTaskComplexWanderStandard::SetNextMinScanTime(CPed* ped) {
 // 0x6947c0
 bool CTaskComplexWanderStandard::LookForSexyCars(CPed* ped) {
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    char* in = (char*)ped->m_intelligence;
+    CPedIntelligence* in = ped->m_intelligence;
     for (int i = 0; i < 16;) {
-        CVehicle* v = (CVehicle*)(*(char**)(in + 0xe0 + i * 4));
+        CVehicle* v = (CVehicle*)(*(char**)((char*)in + 0xe0 + i * 4));
         i++;
         if (!v || (char*)v == (char*)ped->m_pVehicle)
             continue;
@@ -577,9 +577,9 @@ void CTaskComplexWanderCop::LookForStolenCopCars(CPed* ped) {
 // 0x694b60
 bool CTaskComplexWanderCop::Func_694b60(CPed* ped) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    char* in = (char*)ped->m_intelligence;
+    CPedIntelligence* in = ped->m_intelligence;
     for (int i = 0; i < 16;) {
-        CPed* o = *(CPed**)(in + 0x130 + i * 4);
+        CPed* o = *(CPed**)((char*)in + 0x130 + i * 4);
         i++;
         if (!o)
             continue;
@@ -606,7 +606,7 @@ bool CTaskComplexWanderCop::Func_694b60(CPed* ped) {
         if (!IsLineOfSightClear(pp, op, 1, 0, 0, 1, 0, 0, 0))
             continue;
         CEventPedToChase chase(o);
-        ((CEventGroup*)(in + 0x68))->Add(&chase, 0);
+        ((CEventGroup*)((char*)in + 0x68))->Add(&chase, 0);
         CEventPedToFlee flee(ped);
         ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&flee, 0);
         field_38 = gTimeMs + 30000;
@@ -621,10 +621,10 @@ bool CTaskComplexWanderCop::Func_694b60(CPed* ped) {
 // 0x694d80
 void CTaskComplexWanderCriminal::LookForCarsToSteal(CPed* ped) {
     float best = g_8a3e6c;
-    char* in = (char*)ped->m_intelligence;
+    CPedIntelligence* in = ped->m_intelligence;
     CEntity* found = 0;
     for (int i = 0; i < 16;) {
-        CEntity* v = *(CEntity**)(in + 0xe0 + i * 4);
+        CEntity* v = *(CEntity**)((char*)in + 0xe0 + i * 4);
         i++;
         if (!v || !Func_6776b0((CVehicle*)v, ped))
             continue;
@@ -1496,21 +1496,21 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(void* p) {
     } else {
         int* r = (int*)this->m_NodeRoute;
         if (r[0] && (unsigned short)r[1] != 0xffff && gPathNodes[(unsigned short)r[1]]) {
-            char* mine = (char*)g_interiorMan.GetPedsInterior(ped); // the interior record (+0x3f0 its node)
+            Interior_c* mine = g_interiorMan.GetPedsInterior(ped); // the interior record (+0x3f0 its node)
             CVector np;
             NodeOf_699(r[1])->Func_690970(&np);
             np.z = (float)(np.z + 1.0);
-            char* there = (char*)g_interiorMan.GetVectorsInterior(&np);
+            Interior_c* there = g_interiorMan.GetVectorsInterior(&np);
             if (mine) {
-                if (mine != there && !gPaths.Func_450b10(r[1], *(int*)(mine + 0x3f0))) {
+                if ((char*)mine != (char*)there && !gPaths.Func_450b10(r[1], *(int*)((char*)mine + 0x3f0))) {
                     this->m_NodeRoute->count = 0;
                     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                    gPaths.ComputeRoute(1, pp, target, (int*)(mine + 0x3f0), (int*)this->m_NodeRoute);
+                    gPaths.ComputeRoute(1, pp, target, (int*)((char*)mine + 0x3f0), (int*)this->m_NodeRoute);
                 }
-            } else if (there && !gPaths.Func_450b10(r[1], *(int*)(there + 0x3f0))) {
+            } else if (there && !gPaths.Func_450b10(r[1], *(int*)((char*)there + 0x3f0))) {
                 this->m_NodeRoute->count = 0;
                 pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                gPaths.ComputeRoute(1, target, pp, (int*)(there + 0x3f0), (int*)this->m_NodeRoute);
+                gPaths.ComputeRoute(1, target, pp, (int*)((char*)there + 0x3f0), (int*)this->m_NodeRoute);
                 this->m_NodeRoute->Reverse_690fa0();
             }
         }
@@ -1616,9 +1616,9 @@ bool CTaskComplexWanderStandard::LookForChatPartners(CPed* ped) {
     if (IsPlayerInSpecialArea())
         return false;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    char* in = (char*)ped->m_intelligence;
+    CPedIntelligence* in = ped->m_intelligence;
     for (int i = 0; i < 16;) {
-        CPed* o = *(CPed**)(in + 0x130 + i * 4);
+        CPed* o = *(CPed**)((char*)in + 0x130 + i * 4);
         i++;
         if (!o || !gSurfaceInfos_c0c750.Func_576f90(o->m_nContactSurface))
             continue;
@@ -1672,9 +1672,9 @@ bool CTaskComplexWanderStandard::LookForGangMembers(CPed* ped) {
     float ny = np->y;
     float nz = (float)(np->z + 1.0);
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    char* in = (char*)ped->m_intelligence;
+    CPedIntelligence* in = ped->m_intelligence;
     for (int i = 0; i < 16;) {
-        CPed* o = *(CPed**)(in + 0x130 + i * 4);
+        CPed* o = *(CPed**)((char*)in + 0x130 + i * 4);
         i++;
         if (!o)
             continue;
@@ -2161,16 +2161,16 @@ bool CTaskComplexAvoidOtherPedWhileWandering::NearbyPedsInSphere(CPed* ped, void
 
 // 0x69ca60
 void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(CPed* ped, void* sphere) {
-    char* intel = (char*)ped->m_intelligence;
+    CPedIntelligence* intel = ped->m_intelligence;
     CEntity* other = (CEntity*)m_PedToAvoid;
     CVector* p = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
     ((CColSphere*)sphere)->Set_41aa80(1.05f, *p, 0, 0, 0xff);
     CPed* group[16] = {0};
     CPed* cands[16];
     for (int i = 0; i < 16; i++) {
-        CPed* e = ((CPed**)(intel + 0x130))[i];
+        CPed* e = ((CPed**)((char*)intel + 0x130))[i];
         if (e != (CPed*)m_PedToAvoid && !PedsInSameGroup(ped, e))
-            cands[i] = ((CPed**)(intel + 0x130))[i];
+            cands[i] = ((CPed**)((char*)intel + 0x130))[i];
         else
             cands[i] = 0;
     }
@@ -2326,14 +2326,14 @@ void CTaskComplexWanderProstitute::ScanForStuff(void* p) {
     if (gTimeMs <= field_38)
         return;
     field_38 = gTimeMs + 2000;
-    char* in = (char*)ped->m_intelligence;
+    CPedIntelligence* in = ped->m_intelligence;
     int i;
     for (i = 0; i < 16; i++) {
-        CPed* p = *(CPed**)(in + 0x130 + i * 4);
+        CPed* p = *(CPed**)((char*)in + 0x130 + i * 4);
         if (p && p->m_pedType == 6)
             return;
     }
-    CPed** pp = (CPed**)(in + 0x130);
+    CPed** pp = (CPed**)((char*)in + 0x130);
     for (i = 16; i != 0; i--, pp++) {
         CPed* p = *pp;
         if (!p || !p->m_playerData || !p->m_pVehicle)
@@ -2355,7 +2355,7 @@ void CTaskComplexWanderProstitute::ScanForStuff(void* p) {
             continue;
         CEventAcquaintancePedRespect ev(p);
         ev.field_e = 0x51d;
-        ((CEventGroup*)(in + 0x68))->Add(&ev, 0);
+        ((CEventGroup*)((char*)in + 0x68))->Add(&ev, 0);
     }
 }
 
@@ -3250,8 +3250,8 @@ extern float g_8a1f38;     // 0x8a1f38 2.0
 
 // 0x69fc30
 void* CTaskComplexInvestigateDisturbance::CreateNextSubTask(void* arg) {
-    void* src = this->m_pSubTask;
-    int t = ((int(__thiscall*)(void*))(*(void***)src)[4])(src); // src->Vfunc4() (task type)
+    CTask* src = this->m_pSubTask;
+    int t = ((int(__thiscall*)(void*))(*(void***)src)[4])(((void*)src)); // src->Vfunc4() (task type)
     void* m;
     if (t == 0x190) {
         ((CPed*)arg)->Say(0xce, 0, 1.0f, 0, 0, 0);
@@ -3547,9 +3547,9 @@ void* CTaskComplexGoToPointAnyMeans::ControlSubTask(void* p) {
     float dx = q->x - *(float*)&field_c, dy = q->y - field_10, dz = q->z - field_14;
     if (dz * dz + dy * dy + dx * dx <= 2500.0f)
         return sub;
-    int v = (int)(intptr_t)((CPedIntelligence*)ped->m_intelligence)->m_vehicleScanner.GetClosestVehicleInRange();
-    if (v && (CVehicle*)(intptr_t)v != m_Vehicle && Func_6776b0((CVehicle*)v, ped)) {
-        m_Vehicle = (CVehicle*)(intptr_t)v;
+    CEntity* v = ((CPedIntelligence*)ped->m_intelligence)->m_vehicleScanner.GetClosestVehicleInRange();
+    if (v && (CVehicle*)(intptr_t)(intptr_t)v != m_Vehicle && Func_6776b0((CVehicle*)v, ped)) {
+        m_Vehicle = (CVehicle*)(intptr_t)(intptr_t)v;
         CTask* t = new CTaskComplexEnterCarAsDriver(m_Vehicle);
         m_Vehicle->RegisterReference((CEntity**)&m_Vehicle);
         return t;
@@ -4084,43 +4084,43 @@ int CTaskComplexFollowNodeRoute::Func_69daf0(CPed* ped) {
 // 0x69db60
 // ABI: this in ecx, one stack argument, ret 4: __fastcall with edx unused
 void __fastcall Func_69db60(CTaskComplexFollowNodeRoute* self, int, CPed* ped) {
-    char* b = (char*)self;
-    if (*(int*)(b + 0x60) != 0) {
+    CTaskComplexFollowNodeRoute* b = self;
+    if (*(int*)((char*)b + 0x60) != 0) {
         CTask* t = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
         if (!t) {
-            if (*(char*)(b + 0x6c) != 0) {
-                if (*(char*)(b + 0x6d) != 0) {
-                    *(int*)(b + 0x64) = gTimeMs;
-                    *(char*)(b + 0x6d) = 0;
+            if (*(char*)((char*)b + 0x6c) != 0) {
+                if (*(char*)((char*)b + 0x6d) != 0) {
+                    *(int*)((char*)b + 0x64) = gTimeMs;
+                    *(char*)((char*)b + 0x6d) = 0;
                 }
-                if ((unsigned)(*(int*)(b + 0x68) + *(int*)(b + 0x64)) <= (unsigned)gTimeMs) {
+                if ((unsigned)(*(int*)((char*)b + 0x68) + *(int*)((char*)b + 0x64)) <= (unsigned)gTimeMs) {
                     int who = *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
                     unsigned int* r = (unsigned int*)GetWeaponInfo_7771e0(who, (char)ped->GetCurrentWeaponSkill());
                     if (((r[6] >> 1) & 1) != 0) {
-                        *(int*)(b + 0x64) = gTimeMs;
-                        *(int*)(b + 0x68) = g_948810_699;
-                        *(char*)(b + 0x6c) = 1;
+                        *(int*)((char*)b + 0x64) = gTimeMs;
+                        *(int*)((char*)b + 0x68) = g_948810_699;
+                        *(char*)((char*)b + 0x6c) = 1;
                         CVector zero = {0.0f, 0.0f, 0.0f};
-                        CTask* sub = new CTaskSimpleUseGun(*(CEntity**)(b + 0x60), zero, 3, 3, 0);
+                        CTask* sub = new CTaskSimpleUseGun(*(CEntity**)((char*)b + 0x60), zero, 3, 3, 0);
                         ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(sub, 0);
                     }
                 }
             }
         } else if (t->GetTaskType() == 0x3f9) {
-            if (*(char*)(b + 0x6c) == 0) {
-                ((CTaskSimpleUseGun*)self)->Func_63db60(ped, *(CEntity**)(b + 0x60), 3);
+            if (*(char*)((char*)b + 0x6c) == 0) {
+                ((CTaskSimpleUseGun*)self)->Func_63db60(ped, *(CEntity**)((char*)b + 0x60), 3);
             } else {
-                if (*(char*)(b + 0x6d) != 0) {
-                    *(int*)(b + 0x64) = gTimeMs;
-                    *(char*)(b + 0x6d) = 0;
+                if (*(char*)((char*)b + 0x6d) != 0) {
+                    *(int*)((char*)b + 0x64) = gTimeMs;
+                    *(char*)((char*)b + 0x6d) = 0;
                 }
-                if ((unsigned)gTimeMs < (unsigned)(*(int*)(b + 0x68) + *(int*)(b + 0x64))) {
-                    ((CTaskSimpleUseGun*)self)->Func_63db60(ped, *(CEntity**)(b + 0x60), 3);
+                if ((unsigned)gTimeMs < (unsigned)(*(int*)((char*)b + 0x68) + *(int*)((char*)b + 0x64))) {
+                    ((CTaskSimpleUseGun*)self)->Func_63db60(ped, *(CEntity**)((char*)b + 0x60), 3);
                 } else if (((CTaskSimpleUseGun*)t)->field_10 == 3) {
-                    *(int*)(b + 0x64) = gTimeMs;
-                    *(int*)(b + 0x68) = g_948814_699;
-                    *(char*)(b + 0x6c) = 1;
-                    ((CTaskSimpleUseGun*)self)->Func_63db60(ped, *(CEntity**)(b + 0x60), 6);
+                    *(int*)((char*)b + 0x64) = gTimeMs;
+                    *(int*)((char*)b + 0x68) = g_948814_699;
+                    *(char*)((char*)b + 0x6c) = 1;
+                    ((CTaskSimpleUseGun*)self)->Func_63db60(ped, *(CEntity**)((char*)b + 0x60), 6);
                 }
             }
         }

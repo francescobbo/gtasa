@@ -70,11 +70,11 @@ bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
 // the get-up anim's finish callback: faded out and dropped, both flags set
 // 0x6a3770
 void Func_6a3770(CAnimBlendAssociation* assoc, CTaskSimpleGetUp* t) {
-    char* q = (char*)t;
-    q[9] = 1;
+    CTaskSimpleGetUp* q = t;
+    ((char*)q)[9] = 1;
     ((CAnimBlendAssociation*)t->field_c)->blendDelta = -1000.0f;
     t->field_c = 0;
-    q[8] = 1;
+    ((char*)q)[8] = 1;
 }
 
 // 0x6a37a0
@@ -138,7 +138,7 @@ CTaskSimpleJump* Func_6a5740(int a0, CTaskSimpleJump* p1) {
 
 // 0x6a5220
 CTaskSimpleJump::~CTaskSimpleJump() {
-    void* assoc = this->m_pAnim;
+    CAnimBlendAssociation* assoc = this->m_pAnim;
     if (assoc) {
         ((CAnimBlendAssociation*)assoc)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }

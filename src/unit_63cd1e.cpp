@@ -48,9 +48,9 @@ extern int g_ca4744[];    // 0xca4744 sounds by (+0x24, +0x25)
 // the sound index and tail calls use field_24/field_25 of this and the ped's weapon table (stride 28).
 void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
     CVector n = *normal;
-    unsigned char* o = (unsigned char*)obj;
+    CEntity* o = obj;
     float scale = (float)(this->Func_63bfa0(ped) * g_8a17c8);
-    if (o[0x144] < 200 && !(o[0x40] & 4) && !(g_8b84c0 <= *(float*)((char*)((CObject*)obj)->m_objectData + 0x18))) {
+    if (((unsigned char*)o)[0x144] < 200 && !(((unsigned char*)o)[0x40] & 4) && !(g_8b84c0 <= *(float*)((char*)((CObject*)obj)->m_objectData + 0x18))) {
         unsigned flags = obj->m_flags;
         char* ci = (char*)((CObject*)obj)->m_objectData;
         if (((flags & 4) || (flags & 0x40000)) && !(0.0f < *(float*)(ci + 0x14))) {
@@ -60,7 +60,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
         }
         flags = obj->m_flags;
         if (!(flags & 4) && !(flags & 0x40000)) {
-            float k = (o[0x40] & 0x80) ? g_8a2408 : g_8a22c0;
+            float k = (((unsigned char*)o)[0x40] & 0x80) ? g_8a2408 : g_8a22c0;
             CVector* pb = obj->m_matrix ? &obj->m_matrix->pos : (CVector*)((char*)obj + 4);
             Func_553b20(obj, (float)(k * n.x), (float)(k * n.y), (float)(k * n.z),
                         pos->x - pb->x, pos->y - pb->y, pos->z - pb->z, 1);
@@ -99,7 +99,7 @@ void CTaskSimpleFight::Func_63cf50(float radius) {
 // "unsure" are read from the asm but not checked against the original's float order yet.
 bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     if (!Func_54d790()) return false;
-    char* ped_c = (char*)ped;
+    CPed* ped_c = ped;
     CVector origin = {0.0f, 0.0f, 0.0f};
     float row = *(float*)(0xca4944 + (this->m_nComboSet - 4) * 0x88);
     float reachLo = (float)(g_8a1fc0 + (row + g_ca5024)); // [ebp-0x18]
@@ -112,7 +112,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
         }
         GetBonePosition(target, &origin, 3, 0);
         if (Func_5fbea0(target)) {
-            CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)(ped_c + 0x4);
+            CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)((char*)ped_c + 0x4);
             if (p->z - (float)g_8a1fc0 > 0.0f) { // unsure: sign test on the ped's z
                 if (!(((CPed*)target)->m_nPedFlags & 0x4000000)) return false;
                 reachHi = (float)(reachHi - g_8a2238);

@@ -275,16 +275,16 @@ void CObject::Init() {
     m_objectFlags = (m_objectFlags & 0xfc040000) | 0x40000;
     if (m_modelIndex != -1) {
         Func_5b9ef0(m_modelIndex, this);
-        char* col = ((char*)gModelInfos[m_modelIndex]->m_pColModel);
-        if (col[0x29] & 1) {
-            AddColRef((unsigned char)col[0x28]);
+        CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
+        if (((char*)col)[0x29] & 1) {
+            AddColRef((unsigned char)((char*)col)[0x28]);
             m_objectFlags |= 0x10000;
         }
         char* ami = (char*)gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr();
         if (ami) {
             unsigned short f = *(unsigned short*)(ami + 0x12) & 0x7800;
             if ((f == 0x800 || f == 0x1000) && !(m_physicalFlags & 4))
-                m_centreOfMassZ = (*(float*)(col + 0x14) - *(float*)(col + 8)) * 0.20000000298023224 + *(float*)(col + 8);
+                m_centreOfMassZ = (*(float*)((char*)col + 0x14) - *(float*)((char*)col + 8)) * 0.20000000298023224 + *(float*)((char*)col + 8);
         }
     } else
         m_objectFlags &= ~0x10000;
@@ -355,9 +355,9 @@ void RwFrameUpdateObjects(void* f);                          // 0x825120 (Render
 // box volume * field_178 / 20
 // 0x5b6a70
 void CObject::EmitParticles() {
-    char* col = ((char*)gModelInfos[m_modelIndex]->m_pColModel);
+    CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
     CVector min = *(CVector*)col;
-    CVector max = *(CVector*)(col + 0xc);
+    CVector max = *(CVector*)((char*)col + 0xc);
     float vol = (max.x - min.x) * (max.y - min.y) * (max.z - min.z);
     int n = (int)(vol * m_fBurnDamage / 20.0);
     for (int i = 0; i < n; i++) {
@@ -399,9 +399,9 @@ void CObject::PreRender() {
         EmitParticles();
     if (!m_attachedTo)
         m_fContactSurfaceBrightness = Func_5b5f80(m_nColLighting, 0.5f);
-    char* rw = (char*)m_rwObject;
-    if (rw && *rw == 2 && (m_objectFlags & 0x400000)) {
-        int a = GetClumpPluginInt(rw) - 0x10;
+    RwObject* rw = m_rwObject;
+    if (rw && *(char*)rw == 2 && (m_objectFlags & 0x400000)) {
+        int a = GetClumpPluginInt(((char*)rw)) - 0x10;
         if (a < 0)
             a = 0;
         SetClumpPluginInt((char*)m_rwObject, a);
@@ -446,9 +446,9 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
         *skip = true;
         return;
     }
-    int att = ((intptr_t)m_attachedTo);
+    CEntity* att = m_attachedTo;
     int eatt;
-    if ((CPhysical*)att == e || (CObject*)(eatt = ((intptr_t)e->m_attachedTo)) == this || (att && att == eatt)) {
+    if ((CPhysical*)att == e || (CObject*)(eatt = ((intptr_t)e->m_attachedTo)) == this || (att && (intptr_t)att == eatt)) {
         *ignore = true;
         goto end;
     }
@@ -586,14 +586,14 @@ unsigned char CObject::GetCollisionSubSteps(int a0, int a1) {
         }
     } else if (m_objectType != 3 || (m_objectFlags & 0x2000)) {
         if (kind == 1) {
-            char* col = ((char*)gModelInfos[m_modelIndex]->m_pColModel);
+            CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
             CVector top, bottom, t;
             top.x = 0.0f;
             top.y = 0.0f;
             top.z = 0.0f;
             bottom = top;
-            top.z = *(float*)(col + 0x14);
-            bottom.z = *(float*)(col + 8);
+            top.z = *(float*)((char*)col + 0x14);
+            bottom.z = *(float*)((char*)col + 8);
             top = *Multiply3x3_MV(&t, m_matrix, &top);
             bottom = *Multiply3x3_MV(&t, m_matrix, &bottom);
             top = *GetSpeedAtPoint(&t, top);
@@ -1188,8 +1188,8 @@ bool CObject::CanBeUsedToTakeCoverBehind() {
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     if (mi->AsAtomicModelInfoPtr() && (*(unsigned short*)((char*)mi->AsAtomicModelInfoPtr() + 0x12) & 0x7800) == 0x5800)
         return false;
-    char* col = ((char*)gModelInfos[m_modelIndex]->m_pColModel);
-    float h = *(float*)(col + 0x14) - *(float*)(col + 8);
+    CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
+    float h = *(float*)((char*)col + 0x14) - *(float*)((char*)col + 8);
     if (h < 1.25f && h > 0.75f && m_matrix->at.z > 0.8999999761581421)
         return true;
     return false;

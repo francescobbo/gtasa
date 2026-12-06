@@ -134,10 +134,10 @@ bool CEntity::HasPreRenderEffects() {
 // model info flag word +0x12: kind (0x7800) 0x800 or 0x1000, else bit 10
 // 0x5426b0
 bool CEntity::Func_5426b0() {
-    char* mi = ((char*)gModelInfos[m_modelIndex]);
-    if (IsKind12_5426(mi))
+    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
+    if (IsKind12_5426(((char*)mi)))
         return true;
-    return ((CBaseModelInfo::Flags12*)(mi + 0x12))->bit10;
+    return ((CBaseModelInfo::Flags12*)((char*)mi + 0x12))->bit10;
 }
 
 extern float gTimeStep;                            // 0xc0fd50
@@ -431,12 +431,12 @@ void CPtrListDouble::DeleteItem(void* item) {
 // model index without creating the rw object; flags from the model info
 // 0x543000
 void CEntity::SetModelIndexNoCreate(int id) {
-    char* mi = ((char*)gModelInfos[id]);
+    CBaseModelInfo* mi = gModelInfos[id];
     m_modelIndex = (short)id;
     m_flagBits.bit21 = HasPreRenderEffects();
-    if (mi[0x12] & 2)
+    if (((char*)mi)[0x12] & 2)
         m_flagBits.bit14 = 1;
-    if (!(mi[0x12] & 0x40))
+    if (!(((char*)mi)[0x12] & 0x40))
         m_flagBits.bit27 = 0;
     CBaseModelInfo* v = (CBaseModelInfo*)mi;
     if (((char*)v->AsAtomicModelInfoPtr()) && !(*(short*)(((char*)v->AsAtomicModelInfoPtr()) + 0x12) & 0x8000) &&
@@ -724,21 +724,21 @@ void CEntity::DetachFromRwObject() {
 // destroys the rw atomic (1) or clump (2) and drops the model's reference
 // 0x543910
 void CEntity::DeleteRwObject() {
-    char* rw = (char*)m_rwObject;
+    RwObject* rw = m_rwObject;
     if (!rw)
         return;
-    if (*rw == 1) {
-        void* frame = *(void**)(rw + 4);
-        RpAtomicDestroy(rw);
+    if (*(char*)rw == 1) {
+        void* frame = *(void**)((char*)rw + 4);
+        RpAtomicDestroy(((char*)rw));
         RwFrameDestroy(frame);
-    } else if (*rw == 2) {
-        char* a = (char*)GetFirstAtomic(rw);
+    } else if (*(char*)rw == 2) {
+        char* a = (char*)GetFirstAtomic(((char*)rw));
         bool sk = false;
         if (a)
             sk = RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0;
         if (sk)
-            RpClumpForAllAtomics(rw, AtomicRemoveAnimFromSkin, 0);
-        RpClumpDestroy(rw);
+            RpClumpForAllAtomics(((char*)rw), AtomicRemoveAnimFromSkin, 0);
+        RpClumpDestroy(((char*)rw));
     }
     m_rwObject = 0;
     ((CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]))->RemoveRef();
@@ -759,11 +759,11 @@ void CEntity::DeleteRwObject() {
 CRect* CEntity::GetBoundRect(CRect* r) {
     r->left = 1000000.0f;
     r->top = 1000000.0f;
-    char* mi = ((char*)gModelInfos[m_modelIndex]);
+    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     r->right = -1000000.0f;
     r->bottom = -1000000.0f;
-    CVector mn = *(CVector*)*(char**)(mi + 0x14);
-    char* col = *(char**)(mi + 0x14);
+    CVector mn = *(CVector*)*(char**)((char*)mi + 0x14);
+    char* col = *(char**)((char*)mi + 0x14);
     CVector mx = *(CVector*)(col + 0xc);
     CVector c;
     GetOffset_542de0(&c, &mn);
@@ -870,12 +870,12 @@ void CEntity::Render() {
         (gRwEngineInstance->dOpenDevice.fpRenderStateGet)(0x1e, &old);
         (gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1e, 0);
     }
-    char* rw = (char*)m_rwObject;
+    RwObject* rw = m_rwObject;
     m_flags |= 0x2000;
-    if (*rw == 1)
-        (*(void* (**)(void*))(rw + 0x48))(rw);
+    if (*(char*)rw == 1)
+        (*(void* (**)(void*))((char*)rw + 0x48))(((char*)rw));
     else
-        RpClumpRender(rw);
+        RpClumpRender(((char*)rw));
     SetTxdCurrent(m_pStreamingLink);
     RenderRoadSigns();
     if (set)
@@ -937,10 +937,10 @@ extern int gNumCulled_bfeb20;              // 0xbfeb20
 // false (and 0xbfeb20 counted) when the col box lies wholly beyond one of the two planes
 // 0x544210
 bool CEntity::GetIsBoundingBoxOnScreen() {
-    char* mi = ((char*)gModelInfos[m_modelIndex]);
+    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     CVector box[2];
-    box[0] = *(CVector*)*(char**)(mi + 0x14);
-    char* col = *(char**)(mi + 0x14);
+    box[0] = *(CVector*)*(char**)((char*)mi + 0x14);
+    char* col = *(char**)((char*)mi + 0x14);
     box[1] = *(CVector*)(col + 0xc);
     CVector n[2];
     if (m_matrix) {
@@ -1296,8 +1296,8 @@ void CEntity::PreRender() {
     CVector d1, p1, d2, p2, d, a, b;
     CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
     char* ami = (char*)mi->AsAtomicModelInfoPtr();
-    char* mb = (char*)mi;
-    if (mb[0xd])
+    CBaseModelInfo* mb = mi;
+    if (((char*)mb)[0xd])
         ProcessLightsForEntity();
     if (!(mi->m_nFlags & 1)) {
         mi->m_nFlags |= 1;

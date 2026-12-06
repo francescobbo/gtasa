@@ -946,26 +946,26 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
     if (!m_pEntityToHold)
         return;
     m_pEntityToHold->m_flags |= 1;
-    char* e = (char*)m_pEntityToHold;
+    CEntity* e = m_pEntityToHold;
     bool place = false;
-    if ((*(unsigned char*)(e + 0x36) & 7) == 4) {
-        *(CPed**)(e + 0x128) = ped;
-        unsigned f40 = *(unsigned*)(e + 0x40);
-        CVector* vel = (CVector*)(e + 0x44);
+    if ((e->m_typeStatus & 7) == 4) {
+        *(CPed**)((char*)e + 0x128) = ped;
+        unsigned f40 = *(unsigned*)((char*)e + 0x40);
+        CVector* vel = (CVector*)((char*)e + 0x44);
         if ((f40 & 4) && a) {
-            unsigned char st = *(unsigned char*)(e + 0x13c);
-            if (!(*(unsigned*)(e + 0x140) & 0x2000) && st != 2 && st != 6) {
+            unsigned char st = *(unsigned char*)((char*)e + 0x13c);
+            if (!(*(unsigned*)((char*)e + 0x140) & 0x2000) && st != 2 && st != 6) {
                 if (st != 3)
                     gNumTempObjects++;
-                *(unsigned*)(e + 0x1c) &= ~0x81u;
-                *(unsigned char*)(e + 0x13c) = 3;
-                *(int*)(e + 0x150) = 0;
+                e->m_flags &= ~0x81u;
+                *(unsigned char*)((char*)e + 0x13c) = 3;
+                *(int*)((char*)e + 0x150) = 0;
             } else
                 place = true;
         } else {
-            *(unsigned*)(e + 0x40) = f40 & ~0x2000000u;
+            *(unsigned*)((char*)e + 0x40) = f40 & ~0x2000000u;
             if (a) {
-                unsigned f1c = *(unsigned*)(e + 0x1c);
+                unsigned f1c = e->m_flags;
                 if ((f1c & 4) || (f1c & 0x40000)) {
                     ((CEntity*)e)->SetIsStatic(0);
                     ((CPhysical*)e)->AddToMovingList();
@@ -995,7 +995,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
                 vel->z = 0.0f;
             }
         }
-        if ((*(unsigned*)(e + 0x140) & 0x2000) && ped->m_playerData && a) {
+        if ((*(unsigned*)((char*)e + 0x140) & 0x2000) && ped->m_playerData && a) {
             CVector zero;
             zero.x = 0.0f;
             zero.y = 0.0f;
@@ -1004,7 +1004,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
             GetEventGlobalGroup()->Add(&ev, 0);
         }
         if (place) {
-            CVector* vel2 = (CVector*)(e + 0x44);
+            CVector* vel2 = (CVector*)((char*)e + 0x44);
             vel2->x = 0.0f;
             vel2->y = 0.0f;
             vel2->z = 0.0f;
@@ -1409,9 +1409,9 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
         void** vt = *(void***)e;
         ((void(__thiscall*)(void*, int))vt[4])(e, 1);
     }
-    char* t = (char*)this->m_EntityToPickUp->m_rwObject;
+    RwObject* t = this->m_EntityToPickUp->m_rwObject;
     if (t != 0) {
-        char* rw = *(char**)(t + 4) + 0x10;
+        char* rw = *(char**)((char*)t + 4) + 0x10;
         e = ((char*)this->m_EntityToPickUp);
         if (*(char**)(e + 0x14) == 0) ((CSimpleTransform*)e)->UpdateRwMatrix((float*)rw);
         else ((CMatrix*)e)->UpdateRwMatrix((float*)rw);
@@ -1465,9 +1465,9 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
 void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
     char* pd = (char*)ped;
     if (this->field_1c != 0.0f) {
-        char* e = (((char*)this->m_MoveAnim));
+        CAnimBlendAssociation* e = this->m_MoveAnim;
         if (e != 0) {
-            short kind = *(short*)(e + 0x2c);
+            short kind = e->animId;
             if (kind != 0x38 && kind != 0x3a) return;
             this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         }
@@ -1481,23 +1481,23 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
     float fv1;
     if (v20 <= 0.0f) {
         if (0.0f <= v20) {
-            char* e = (((char*)this->m_MoveAnim));
-            if (e != 0 && (*(short*)(e + 0x2c) == 0x38 || *(short*)(e + 0x2c) == 0x3a)) {
-                *(unsigned short*)(e + 0x2e) = *(unsigned short*)(e + 0x2e) & 0xfffe;
+            CAnimBlendAssociation* e = this->m_MoveAnim;
+            if (e != 0 && (e->animId == 0x38 || e->animId == 0x3a)) {
+                e->flags = e->flags & 0xfffe;
                 this->m_MoveAnim->blendDelta = *(float*)0x8a2590;
             }
             return;
         }
-        char* e = (((char*)this->m_MoveAnim));
-        if (e == 0 || *(short*)(e + 0x2c) == 0x3a) {
+        CAnimBlendAssociation* e = this->m_MoveAnim;
+        if (e == 0 || e->animId == 0x3a) {
             if (e != 0) this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             (this->m_MoveAnim) = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x38, (float)*(double*)0x8a251c);
             this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, this);
         }
         fv1 = -v20;
     } else {
-        char* e = (((char*)this->m_MoveAnim));
-        if (e == 0 || *(short*)(e + 0x2c) == 0x38) {
+        CAnimBlendAssociation* e = this->m_MoveAnim;
+        if (e == 0 || e->animId == 0x38) {
             if (e != 0) this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             (this->m_MoveAnim) = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3a, (float)*(double*)0x8a251c);
             this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, this);

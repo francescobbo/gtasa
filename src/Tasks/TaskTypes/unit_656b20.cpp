@@ -267,10 +267,10 @@ void* CTaskComplexUseAttractor::CreateFirstSubTask(void* ped) {
         case 5: {
             if ((*(unsigned*)((char*)ped + 0x474) & 0x800000) || !gBrains.HasAttractorScriptBrainWithThisNameLoaded(m_attractor->field_84))
                 break;
-            char* e = (char*)m_attractor->m_Entity;
+            CEntity* e = m_attractor->m_Entity;
             if (!e)
                 break;
-            if ((*(unsigned char*)(e + 0x36) & 7) != 4 || (*(unsigned char*)(e + 0x143) & 1))
+            if ((e->m_typeStatus & 7) != 4 || (*(unsigned char*)((char*)e + 0x143) & 1))
                 gBrains.StartAttractorScriptBrainWithThisName(m_attractor->field_84, (char*)ped, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
             Func_657da0(ped);
             t = new CTaskComplexUseScriptedBrain(m_attractor->field_84);

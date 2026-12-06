@@ -435,13 +435,13 @@ int Func_854fa2(const char* s); // 0x854fa2 atoi: strtol(s, 0, 10)
 // is stored as texture key slot + 3) and clears the model slot it replaces, then rebuilds the player
 // 0x5bc7c0
 void Func_5bc7c0(const char* tex, const char* slotStr) {
-    char* pd = (char*)gPlayerInfos[0].m_ped->m_playerData;
+    CPlayerPedData* pd = gPlayerInfos[0].m_ped->m_playerData;
     if (strcmp(tex, "-") == 0)
         tex = NULL;
     int k = Func_854fa2(slotStr);
     if ((unsigned)(k - 1) > 7)
         return;
-    CClothes* desc = *(CClothes**)(((char*)pd + 4));
+    CClothes* desc = pd->m_pPedClothesDesc;
     int slot = k + 3;
     unsigned key = 0;
     if (tex)

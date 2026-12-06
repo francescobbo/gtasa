@@ -734,9 +734,9 @@ extern char gHandling_cacaf0[][0xe0]; // 0xcacaf0 handling records (+0 model fla
 // the number of wheels-ish class count of model id (vehicle class +0x3c, handling +0x4a)
 // 0x4d2ca0
 int Func_4d2ca0(int id) {
-    char* mi = (char*)gModelInfos[id];
-    int cls = *(int*)(mi + 0x3c);
-    unsigned flags = *(unsigned*)gHandling_cacaf0[*(unsigned char*)(mi + 0x4a)];
+    CBaseModelInfo* mi = gModelInfos[id];
+    int cls = *(int*)((char*)mi + 0x3c);
+    unsigned flags = *(unsigned*)gHandling_cacaf0[*(unsigned char*)((char*)mi + 0x4a)];
     if (cls == 5 || cls == 0xb)
         return 0;
     int n;
@@ -747,10 +747,10 @@ int Func_4d2ca0(int id) {
     else if (id == 0x1a9)
         n = 1;
     else {
-        n = *(unsigned char*)(mi + 0x4c);
+        n = *(unsigned char*)((char*)mi + 0x4c);
         if (n == 0) {
             if (cls == 9 || cls == 10 || cls == 2 || (flags & 0x200)) {
-                float* v = (float*)(*(char**)(mi + 0x5c) + 0x3c);
+                float* v = (float*)(*(char**)((char*)mi + 0x5c) + 0x3c);
                 if (v[0] == 0.0f && v[1] == 0.0f && v[2] == 0.0f)
                     return 0;
                 return 1;
@@ -827,11 +827,11 @@ class CVehicle;
 
 // 0x4d2fe0
 void SetupEditableMaterials_710(CVehicle* vehicle) {
-    const unsigned char* bytes = (const unsigned char*)vehicle;
-    gEditableMaterialLights_bc5b28[1] = bytes[0x584] & 1;
-    gEditableMaterialLights_bc5b28[0] = bytes[0x584] >> 1 & 1;
-    gEditableMaterialLights_bc5b28[3] = bytes[0x584] >> 2 & 1;
-    gEditableMaterialLights_bc5b28[2] = bytes[0x584] >> 3 & 1;
+    CVehicle* bytes = vehicle;
+    gEditableMaterialLights_bc5b28[1] = ((const unsigned char*)bytes)[0x584] & 1;
+    gEditableMaterialLights_bc5b28[0] = ((const unsigned char*)bytes)[0x584] >> 1 & 1;
+    gEditableMaterialLights_bc5b28[3] = ((const unsigned char*)bytes)[0x584] >> 2 & 1;
+    gEditableMaterialLights_bc5b28[2] = ((const unsigned char*)bytes)[0x584] >> 3 & 1;
 }
 
 // 0x4d30c0

@@ -47,10 +47,10 @@ void __fastcall AddTask(void* self, int, void* task);                           
 // 0x64cf70
 void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
     char* P = (char*)p;
-    char* ped = (char*)m_PedToKill;
+    CPed* ped = m_PedToKill;
     if (!ped) return CTaskComplexKillPedOnFoot::ControlSubTask(p);
 
-    char inRange = Func_60da60(p, ped, 1);
+    char inRange = Func_60da60(p, ((char*)ped), 1);
     bool reset = false;
     if (this->field_44 == -1) {
         if (!inRange) {
@@ -59,19 +59,19 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
         }
         reset = true;
     } else if (inRange) {
-        float* pa = Func_64cf70_pos(ped);
+        float* pa = Func_64cf70_pos(((char*)ped));
         float* pp = Func_64cf70_pos(P);
         float v[3] = {pa[0] - pp[0], pa[1] - pp[1], pa[2] - pp[2]};
         char* m = *(char**)(P + 0x14);
         float dot = *(float*)(m + 0x18) * v[2] + *(float*)(m + 0x10) * v[0] + *(float*)(m + 0x14) * v[1];
         Normalise(v, 0);
-        float dist = CanSeeEntityWithLights(*(void**)(P + 0x47c), 0, ped, 1);
+        float dist = CanSeeEntityWithLights(*(void**)(P + 0x47c), 0, ((char*)ped), 1);
         if (g_8a1d68 < dist && g_c97e7c < dot)
             reset = true;
     }
     if (reset) {
         this->field_44 = -1;
-        float* pos = Func_64cf70_pos(ped);
+        float* pos = Func_64cf70_pos(((char*)ped));
         this->field_38.x = pos[0];
         this->field_38.y = pos[1];
         this->field_38.z = pos[2];

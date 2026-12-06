@@ -362,33 +362,33 @@ void Func_767260(CEntity* e, float dist) {
     typedef void (*RS)(int, int);
     if (!e->m_rwObject)
         return;
-    char* model = static_cast<char*>(((char*)gModelInfos[static_cast<short>(e->m_modelIndex)]));
-    if (model[0x12] & 8)
+    CBaseModelInfo* model = gModelInfos[static_cast<short>(e->m_modelIndex)];
+    if (((char*)model)[0x12] & 8)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(0));
     if (e->m_flags & 0x8000) {
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(0));
-        int alpha = GetObjectFadeAlpha_766bb0(model, reinterpret_cast<char*>(e), dist);
+        int alpha = GetObjectFadeAlpha_766bb0(((char*)model), reinterpret_cast<char*>(e), dist);
         e->m_flags |= 0x2000;
         if (!(e->m_flags & 0x8000000))
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(1));
         bool lighting = e->SetupLighting();
-        char* object = (char*)e->m_rwObject;
-        if (object[0] == 1)
-            Func_766ce0(model, object, alpha);
+        RwObject* object = e->m_rwObject;
+        if (((char*)object)[0] == 1)
+            Func_766ce0(((char*)model), ((char*)object), alpha);
         else
-            RenderClumpWithAlpha_766d60(model, object, alpha);
+            RenderClumpWithAlpha_766d60(((char*)model), ((char*)object), alpha);
         e->RemoveLighting(lighting);
         e->m_flags &= ~0x2000;
         if (!(e->m_flags & 0x8000000))
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(2));
     } else {
-        if (!gCurrArea && !(model[0x12] & 8))
+        if (!gCurrArea && !(((char*)model)[0x12] & 8))
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(100));
         else
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(0));
         RenderOneEntity_569290(e);
     }
-    if (model[0x12] & 8)
+    if (((char*)model)[0x12] & 8)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(1));
 }
 // 0x767220
@@ -780,24 +780,24 @@ void RenderPedWeapons() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(0x14));
     for (CLinkNode<CPed*>* n = gWeaponPedsForPC.usedTail.prev; n != &gWeaponPedsForPC.usedHead; n = n->prev) {
-        char* ped = (char*)n->data;
-        if (!ped || !*(void**)(ped + 0x4f4))
+        CPed* ped = n->data;
+        if (!ped || !ped->m_pWeaponObject)
             continue;
         ((CPed*)ped)->SetupLighting();
-        int type = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
+        int type = *(int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c);
         char bone = type != 0x2e ? 0x18 : 3;
-        void* h = GetAnimHierarchyFromSkinClump(*(void**)(ped + 0x18));
+        void* h = GetAnimHierarchyFromSkinClump(*(void**)((char*)ped + 0x18));
         char* src = RpHAnimHierarchyGetMatrixArray(h) + RpHAnimIDGetIndex(h, bone) * 0x40;
-        char* frame = *(char**)(*(char**)(ped + 0x4f4) + 4);
+        char* frame = *(char**)(*(char**)((char*)ped + 0x4f4) + 4);
         memcpy(frame + 0x10, src, 0x40);
-        if (*(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c) == 0x2e) {
+        if (*(int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c) == 0x2e) {
             RwMatrixTranslate(frame + 0x10, &gParachuteOffset_94d8b4, 1);
             RwMatrixRotate(frame + 0x10, &g_9456e8, 90.0f, 1);
         }
         ((CPed*)ped)->SetGunFlashAlpha(0);
         RwFrameUpdateObjects(frame);
-        RpClumpRender(*(void**)(ped + 0x4f4));
-        int t = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
+        RpClumpRender(ped->m_pWeaponObject);
+        int t = *(int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c);
         if ((GetWeaponInfo_7771e0(t, ((CPed*)ped)->GetCurrentWeaponSkill()))->flags >> 11 & 1) {
             char* l = RpHAnimHierarchyGetMatrixArray(h) + RpHAnimIDGetIndex(h, 0x22) * 0x40;
             memcpy(frame + 0x10, l, 0x40);
@@ -805,7 +805,7 @@ void RenderPedWeapons() {
             RwMatrixTranslate(frame + 0x10, &gLeftGunOffset_94d89c, 1);
             ((CPed*)ped)->SetGunFlashAlpha(1);
             RwFrameUpdateObjects(frame);
-            RpClumpRender(*(void**)(ped + 0x4f4));
+            RpClumpRender(ped->m_pWeaponObject);
         }
         ((CPed*)ped)->ResetGunFlashAlpha();
     }

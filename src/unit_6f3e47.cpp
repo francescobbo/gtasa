@@ -627,7 +627,7 @@ void gta_missing_at(unsigned address, const char* reason);
 bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
                     CVector* position) {
     CDoor* door = this;
-    char* vehicle = (char*)automobile;
+    CAutomobile* vehicle = automobile;
     float openLimit = m_openAngle;
     float closedLimit = door->m_closedAngle;
     unsigned short flags = this->m_dirn;
@@ -686,7 +686,7 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
         } else
             speed = (float)(speed * (double)0.97f);
     } else {
-        bool reacts = !gCameraWideScreenOn && (vehicleType != 0 || vehicle[0x960]);
+        bool reacts = !gCameraWideScreenOn && (vehicleType != 0 || ((char*)vehicle)[0x960]);
         speed = (float)(speed + impulse * (reacts ? (double)0.025f : 0.0));
         float damping = (float)pow((double)(reacts ? 0.98f : 0.95f), (double)step);
         speed *= damping;
@@ -843,17 +843,17 @@ bool CBuoyancy::CalcBuoyancyForce(CPhysical* entity, CVector* force, CVector* to
 // 1.9 units), others through 0x6f7eb0; true when in water (+0xba) or 0x6f6b60 says so
 // 0x6f8240
 bool CBuoyancy::ProcessBuoyancy(CPhysical* entity, float buoyancy, CVector* force, CVector* torque) {
-    char* e = (char*)entity;
-    CVector* ep = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+    CPhysical* e = entity;
+    CVector* ep = *(char**)((char*)e + 0x14) ? (CVector*)(*(char**)((char*)e + 0x14) + 0x30) : (CVector*)((char*)e + 4);
     CVector pos = *ep;
     float* level = &m_fWaterLevel;
     if (!GetWaterLevel(pos.x, pos.y, pos.z, level, (entity->m_physicalFlags >> 27) & 1, 0))
         return false;
-    m_EntityMatrix = **(CMatrix**)(e + 0x14); // 0x5b1e10
+    m_EntityMatrix = **(CMatrix**)((char*)e + 0x14); // 0x5b1e10
     PreCalcSetup(entity, buoyancy);
-    if ((e[0x36] & 7) == 3) {
+    if ((((char*)e)[0x36] & 7) == 3) {
         ((CEntity*)e)->GetColModel();
-        CVector* p2 = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+        CVector* p2 = *(char**)((char*)e + 0x14) ? (CVector*)(*(char**)((char*)e + 0x14) + 0x30) : (CVector*)((char*)e + 4);
         m_bInWater = true;
         float t = (float)(*level - p2->z - -1.0);
         float* sub = &m_fEntityWaterImmersion;
@@ -868,7 +868,7 @@ bool CBuoyancy::ProcessBuoyancy(CPhysical* entity, float buoyancy, CVector* forc
         this->m_vecTurnPoint.y = 0.0f;
         this->m_vecTurnPoint.z = 0.0f;
         if (0.0f < *sub && 1.0f > *sub) {
-            CVector* p3 = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+            CVector* p3 = *(char**)((char*)e + 0x14) ? (CVector*)(*(char**)((char*)e + 0x14) + 0x30) : (CVector*)((char*)e + 4);
             CVector at;
             at.x = 0.0f;
             at.y = 0.0f;
@@ -1102,21 +1102,21 @@ tHandlingData::tHandlingData() {}
 
 // 0x6f5620
 unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, int param_3) {
-    int param_1 = (intptr_t)this;
+    CDamageManager* param_1 = this;
     unsigned int uVar1;
     char cVar2;
     unsigned int uVar3;
 
     uVar3 = (unsigned int)param_2;
-    if ((uVar3 < 6) && (cVar2 = *(char*)(uVar3 + 9 + param_1), cVar2 != '\x04')) {
+    if ((uVar3 < 6) && (cVar2 = *(char*)(uVar3 + 9 + (char*)param_1), cVar2 != '\x04')) {
         switch (cVar2) {
             case '\0':
             case '\x01':
                 ((CDoor*)((void*)(param_3 + (uVar3 * 3 + 0xb7) * 8)))->Open((float)(0.0));
-                *(unsigned char*)(uVar3 + 9 + param_1) = 2;
+                *(unsigned char*)(uVar3 + 9 + (char*)param_1) = 2;
                 return 1;
             case '\x02':
-                *(unsigned char*)(uVar3 + 9 + param_1) = 3;
+                *(unsigned char*)(uVar3 + 9 + (char*)param_1) = 3;
                 return 1;
             case '\x03':
                 uVar1 = (unsigned int)DraftCall_00853e0c();
@@ -1125,7 +1125,7 @@ unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, int param
                 }
                 cVar2 = '\x04';
         }
-        *(char*)(uVar3 + 9 + param_1) = cVar2;
+        *(char*)(uVar3 + 9 + (char*)param_1) = cVar2;
         return 1;
     }
     return 0;
@@ -1291,7 +1291,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
     float x0 = argA.x, y0 = argA.y, z0 = argA.z, x1 = argB.x, y1 = argB.y, z1 = argB.z;
     float v0 = argV.x, v1 = argV.y, v2 = argV.z;
     char flag = (char)argFlag;
-    char* p = (char*)entity;
+    CPhysical* p = entity;
     float seg[3] = {x1 - x0, y1 - y0, z1 - z0};
     float dir[3] = {entity->m_moveSpeed[0], entity->m_moveSpeed[1], entity->m_moveSpeed[2]};
     float speed = (float)sqrt((double)(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]));
@@ -1320,7 +1320,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
         float frac = (float)i / (float)count;
         float pt[3] = {seg[0] * frac + x0, seg[1] * frac + y0, seg[2] * frac + z0};
         float out[3];
-        MultiplyMatrixWithVector((CVector*)out, (CMatrix*)*(void**)(p + 0x14), (CVector*)pt);
+        MultiplyMatrixWithVector((CVector*)out, (CMatrix*)*(void**)((char*)p + 0x14), (CVector*)pt);
         if ((entity->m_typeStatus & 7) != 3) {
             CVector* q = ((CPlaceable*)p)->GetPosition();
             out[0] -= q->x;
@@ -1333,7 +1333,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
         (void)tmp;
     }
     if ((entity->m_typeStatus & 7) == 3) {
-        float* mat = *(float**)(p + 0x14);
+        float* mat = *(float**)((char*)p + 0x14);
         float ang = Draft_54ced0(mat[4], mat[5], 0.0f, 0.0f);
         (void)Func_54c9d0(ang);
         (void)g_8a2b68;
@@ -1479,13 +1479,13 @@ extern double gCastDraft_8bcd88; // 0x8bcd88
 void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
     // (the Ghidra draft read the object as an array of words and converted them to float by value; the offsets
     // are the CBuoyancy fields: the box min +0x7c, max +0x70, centre offset +0x9c, its normalised form +0xa8)
-    int param_2 = (intptr_t)entity;
+    CPhysical* param_2 = entity;
     float fVar2;
     float fVar3;
     float fVar4;
     CVector* pos;
 
-    if (((entity->m_typeStatus & 7) == 2) && (*(int*)(param_2 + 0x590) == 5)) {
+    if (((entity->m_typeStatus & 7) == 2) && (*(int*)((char*)param_2 + 0x590) == 5)) {
         m_bProcessingBoat = 1;
     } else {
         m_bProcessingBoat = 0;
@@ -1511,7 +1511,7 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
             m_vecBoundingMin.x = fVar2 * m_vecBoundingMin.x;
             fVar2 = m_vecBoundingMin.z - 0.1f;
         } else {
-            if (((entity->m_typeStatus & 7) != 2) || (*(int*)(param_2 + 0x594) != 3))
+            if (((entity->m_typeStatus & 7) != 2) || (*(int*)((char*)param_2 + 0x594) != 3))
                 goto LAB_006f723f;
             m_vecBoundingMin.y = -m_vecBoundingMax.y;
             m_vecBoundingMax.z = m_vecBoundingMin.z * -1.1f;
@@ -1519,7 +1519,7 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
         }
         goto LAB_006f7239;
     }
-    switch (*(unsigned short*)(param_2 + 0x22)) {
+    switch (*(unsigned short*)((char*)param_2 + 0x22)) {
         case 0x1be:
             fVar2 = 0.9f;
             m_vecBoundingMax.y = m_vecBoundingMax.y * fVar2;
@@ -1594,10 +1594,10 @@ LAB_006f723f:
     m_vecTurnPoint.x = 0.0f;
     m_vecTurnPoint.y = 0.0f;
     m_vecTurnPoint.z = 0.0f;
-    if (*(int*)(param_2 + 0x14) == 0) {
-        pos = (CVector*)(param_2 + 4);
+    if (*(int*)((char*)param_2 + 0x14) == 0) {
+        pos = (CVector*)((char*)param_2 + 4);
     } else {
-        pos = (CVector*)(*(int*)(param_2 + 0x14) + 0x30);
+        pos = (CVector*)(*(int*)((char*)param_2 + 0x14) + 0x30);
     }
     m_vecPos.x = pos->x;
     m_vecPos.y = pos->y;
@@ -1966,7 +1966,7 @@ float CBuoyancy::SimpleSumBuoyancyData(CVector* vecPointRelativeToSurface, tWate
 // 0x6f7440
 bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector* a5v, bool a6) {
     float* a5 = &a5v->x;
-    char* p2 = (char*)a2;
+    CVehicle* p2 = a2;
     float* p;
     float pos[3];
     float sc;
@@ -1974,8 +1974,8 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
     int k;
     int outer;
 
-    if (*(int*)(p2 + 0x14) == 0) p = (float*)(p2 + 4);
-    else p = (float*)(*(char**)(p2 + 0x14) + 0x30);
+    if (*(int*)((char*)p2 + 0x14) == 0) p = (float*)((char*)p2 + 4);
+    else p = (float*)(*(char**)((char*)p2 + 0x14) + 0x30);
     pos[0] = p[0];
     pos[1] = p[1];
     pos[2] = p[2];
@@ -1985,7 +1985,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
                          : 0u;
     if (!(char)r) return false;
 
-    m_EntityMatrix = **(CMatrix**)(p2 + 0x14); // 0x5b1e10
+    m_EntityMatrix = **(CMatrix**)((char*)p2 + 0x14); // 0x5b1e10
     PreCalcSetup((CPhysical*)a2, a3);
 
     k = 0;
@@ -2012,7 +2012,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
             float inv = 1.0f / (g_94a7c0 + 1.0f);
             float w[3] = {inv * v0, v1 * inv, inv * v2};
             (void)c4;
-            switch (*(unsigned short*)(p2 + 0x22)) {
+            switch (*(unsigned short*)((char*)p2 + 0x22)) {
                 case 0x1be:
                 case 0x1c4:
                 case 0x1ed:
@@ -2039,7 +2039,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
                 float fl = SimpleSumBuoyancyData((CVector*)s48, (tWaterLevel)hit);
                 float fVar3 = this->m_fBuoyancy * (fl * sc) * gTimeStep;
                 float q[3] = {y, z, 0.0f};
-                float* pq = Multiply3x3_MV(q, *(void**)(p2 + 0x14), q);
+                float* pq = Multiply3x3_MV(q, *(void**)((char*)p2 + 0x14), q);
                 float rr[3];
                 CVector at;
                 at.x = pq[0];
@@ -2047,7 +2047,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
                 at.z = pq[2];
                 float* pn = (float*)((CPhysical*)p2)->GetSpeedAtPoint((CVector*)rr, at);
                 float d = n[1] * pn[1] + n[0] * pn[0] + n[2] * pn[2];
-                float fVar2 = 1.0f - *(float*)(*(int*)(p2 + 900) + 0xb0) * d;
+                float fVar2 = 1.0f - *(float*)(*(int*)((char*)p2 + 900) + 0xb0) * d;
                 if (fVar2 < 0.0f) fVar2 = 0.0f;
                 fVar2 = fVar2 * fVar3;
                 a5[2] = fVar2 + a5[2];

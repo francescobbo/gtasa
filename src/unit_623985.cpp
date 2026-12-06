@@ -313,7 +313,7 @@ void CPedAcquaintanceScanner::Func_624470(CPed* ped, void* list, int n) {
 void CEventScanner::ScanForEvents(CPed* pped) {
     if (gTimeMs <= m_nNextScanTime)
         return;
-    char* ped = (char*)pped;
+    CPed* ped = pped;
     CPedIntelligence* in = pped->m_intelligence;
     m_vehiclePotentialCollisionScanner.ScanForVehiclePotentialCollisionEvents(pped, in->m_vehicleScanner.m_apEntities, 16);
     CPedPotentialCollisionScanner stateless;
@@ -324,7 +324,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     m_attractorScanner.Func_622610(pped);
     m_nearbyFireScanner.Func_620380(pped);
     in->m_mentalState.Process(pped);
-    unsigned* f46c = (unsigned*)(ped + 0x46c);
+    unsigned* f46c = (unsigned*)((char*)ped + 0x46c);
     if (!(*f46c & 1) && ((*f46c & 0x200) || Func_60dae0(pped))) {
         CEventInAir ev;
         in->GetEventGroup()->Add(&ev, 0);
@@ -348,8 +348,8 @@ void CEventScanner::ScanForEvents(CPed* pped) {
         char* other = *(char**)(t + 0x10);
         if (other) {
             char* oe = *(char**)(other + 0x584);
-            char* me = (((char*)pped->m_pContactEntity));
-            if (oe && me && oe[0x2f] != me[0x2f]) {
+            CEntity* me = pped->m_pContactEntity;
+            if (oe && me && oe[0x2f] != ((char*)me)[0x2f]) {
                 CEventAreaCodes ev((CPed*)other);
                 pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
             }
@@ -364,8 +364,8 @@ void CEventScanner::ScanForEvents(CPed* pped) {
         }
     }
     if ((*f46c & 0x100) && (((char*)pped->m_pVehicle)) && pped->m_pVehicle->m_nVehicleType == 5 && !((CPed*)ped)->IsPlayer()) {
-        char* veh = (((char*)pped->m_pVehicle));
-        if (*(char**)((char*)FindPlayerPed(-1) + 0x584) == veh) {
+        CVehicle* veh = pped->m_pVehicle;
+        if (*(char**)((char*)FindPlayerPed(-1) + 0x584) == (char*)veh) {
             CEventPedEnteredMyVehicle ev((CEntity*)FindPlayerPed(-1), (CEntity*)veh, 10);
             ev.field_e = 0x2c2;
             pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
@@ -956,15 +956,15 @@ unsigned int Func_625390(int param_1, int param_2) {
 // Field offsets follow the original object layout. CPedIntelligence (PedIntelligence.h): +4 task manager, +0x68 event group.
 // 0x624c90
 void CPedIntelligence::Func_624c90(void* param_2) {
-    int param_1 = (intptr_t)this;
-    ((CTaskManager*)((void*)(param_1 + 4)))->HasTaskSecondary((CTask*)(intptr_t)(param_2));
+    CPedIntelligence* param_1 = this;
+    ((CTaskManager*)((void*)((char*)param_1 + 4)))->HasTaskSecondary((CTask*)(intptr_t)(param_2));
     return;
 }
 
 // 0x624ca0
 void CPedIntelligence::Func_624ca0(int param_2) {
-    int param_1 = (intptr_t)this;
-    ((CEventGroup*)((void*)(param_1 + 0x68)))->HasEvent((CEvent*)(intptr_t)(param_2));
+    CPedIntelligence* param_1 = this;
+    ((CEventGroup*)((void*)((char*)param_1 + 0x68)))->HasEvent((CEvent*)(intptr_t)(param_2));
     return;
 }
 

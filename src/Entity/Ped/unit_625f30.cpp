@@ -143,7 +143,7 @@ float CPed::GetCrosshairScale() {
             }
             local_8 = (*(float*)(*(int*)((intptr_t)param_1 + 0x480) + 0x2c) * gCastDraft_945c50 + 1.0) *
                       fVar2 * local_8;
-            if ((*(unsigned int*)((intptr_t)param_1 + 0x46c) & 0x4000000) != 0) {
+            if ((param_1->m_nPedFlags & 0x4000000) != 0) {
                 local_8 = (float)g_8a1dd0 * local_8;
             }
         }

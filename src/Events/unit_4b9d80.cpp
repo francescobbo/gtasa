@@ -115,24 +115,24 @@ CEvent* CEventLeaderEntryExit::Clone() {
 // 0x4413c0
 // a member of CEntryExit in the original (ecx = the entry, never read)
 void __stdcall Func_4413c0(int* ped) {
-    int ent = (int)(intptr_t)((CPed*)ped)->GetHeldEntity();
+    CEntity* ent = ((CPed*)ped)->GetHeldEntity();
     if (!ent) return;
-    if ((*(unsigned char*)(ent + 0x36) & 7) != 4) return;
-    if ((*(unsigned int*)(ent + 0x140) & 0x2000) == 0) return;
-    char state = *(char*)(ent + 0x13c);
+    if ((ent->m_typeStatus & 7) != 4) return;
+    if ((*(unsigned int*)((char*)ent + 0x140) & 0x2000) == 0) return;
+    char state = *(char*)((char*)ent + 0x13c);
     if (state != 2 && state != 6) {
         int val;
         if (g_9e229c->field_32 == 0) {
             val = 1;
-            g_interiorMan.SetStealableObjectStolen(ent, val);
+            g_interiorMan.SetStealableObjectStolen(((intptr_t)ent), val);
         } else {
-            if (g_interiorMan.FindStealableObjectId(ent) != -1) {
+            if (g_interiorMan.FindStealableObjectId(((intptr_t)ent)) != -1) {
                 val = 0;
-                g_interiorMan.SetStealableObjectStolen(ent, val);
+                g_interiorMan.SetStealableObjectStolen(((intptr_t)ent), val);
             }
         }
     }
-    *(unsigned char*)(ent + 0x2f) = *(unsigned char*)((char*)g_9e229c + 0x32);
+    ent->m_areaCode = *(unsigned char*)((char*)g_9e229c + 0x32);
 }
 
 // 0x4414e0
@@ -467,8 +467,8 @@ bool CEntryExit::TransitionStarted(char* ped) {
             g_9e2211 = 1;
         }
     }
-    char* playerInfo = (char*)CPad::GetPad(0);
-    *(unsigned short*)(playerInfo + 0x10e) |= 8;
+    CPad* playerInfo = CPad::GetPad(0);
+    playerInfo->field_10e |= 8;
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
         CTask* task = new CTaskSimpleUninterruptable();
         CEventScriptCommand ev2(3, task, false);
@@ -484,9 +484,9 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
     destPos[0] = g_9e229c->m_ExitPos[0];
     destPos[1] = g_9e229c->m_ExitPos[1];
     destPos[2] = g_9e229c->m_ExitPos[2];
-    int playerVeh = (int)(intptr_t)((CPed*)ped)->GetHeldEntity();
+    CEntity* playerVeh = ((CPed*)ped)->GetHeldEntity();
     if (playerVeh != 0) {
-        *(unsigned char*)(playerVeh + 0x2f) = *(unsigned char*)((char*)g_9e229c + 0x32);
+        playerVeh->m_areaCode = *(unsigned char*)((char*)g_9e229c + 0x32);
     }
     char* textKey = m_Name; // 0x441080 returns the object itself as the text key
     if (((this->m_Flags) & 0x202) == 0 && ((unsigned int)ped[0x11b] & 0x100u) == 0) {
@@ -580,8 +580,8 @@ finish_transition:
     ped[0x1e3] = (gCurrArea != 0) ? (intptr_t)this : 0;
     Func_440e00(this);
     ped[0x11d] |= 0x4000000;
-    char* playerInfo = (char*)CPad::GetPad(0);
-    *(unsigned short*)(playerInfo + 0x10e) &= 0xfff7;
+    CPad* playerInfo = CPad::GetPad(0);
+    playerInfo->field_10e &= 0xfff7;
     Func_5bc2b0(ped);
     if (((this->m_Flags) & 0x200) != 0) {
         g_9e229c->m_Flags &= 0xdfff;

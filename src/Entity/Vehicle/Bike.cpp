@@ -192,7 +192,7 @@ extern char gBikeRiderCollisionPoints_ca8310[32][0x2c];                      // 
 
 // 0x6ecb00
 int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
-    char* points = (char*)pointsValue;
+    CColPoint* points = pointsValue;
     unsigned otherType = other->m_typeStatus & 7;
     if ((m_typeStatus >> 3) != 2)
         m_vehicleFlagBytes[3] |= 1;
@@ -209,7 +209,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     }
     char* otherCol = other->GetColModel();
     char* wheelPoints = (char*)m_wheelColPoints;
-    int count = ProcessColModels_417140(m_matrix, ((char*)col), other->m_matrix, otherCol, points,
+    int count = ProcessColModels_417140(m_matrix, ((char*)col), other->m_matrix, otherCol, ((char*)points),
                                         wheelPoints, ratios, false);
     CPed* rider = this->m_driver;
     if (rider && m_nTestPedCollision) {
@@ -217,9 +217,9 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
         gBikeRiderCollisionInit_ca8890 |= 1;
         if (!(*(char**)(riderCol + 0x2c))[6]) {
             CMatrix riderMatrix(*m_matrix);
-            char* model = ((char*)gModelInfos[m_modelIndex]);
-            CVector* dummy = *(CVector**)(model + 0x5c);
-            if (*(int*)(model + 0x3c) != 5)
+            CBaseModelInfo* model = gModelInfos[m_modelIndex];
+            CVector* dummy = *(CVector**)((char*)model + 0x5c);
+            if (*(int*)((char*)model + 0x3c) != 5)
                 dummy += 4;
             CVector shift;
             Multiply3x3_MV(&shift, m_matrix, dummy);
@@ -236,7 +236,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
                 for (int i = 0; i < hits && count < 31; ++i) {
                     char* hit = gBikeRiderCollisionPoints_ca8310[i];
                     if (hit[0x21]) {
-                        ((CColPoint*)(points + count * 0x2c))->Assign((CColPoint*)hit);
+                        ((CColPoint*)((char*)points + count * 0x2c))->Assign((CColPoint*)hit);
                         ++count;
                     }
                 }
@@ -293,11 +293,11 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->GetLeanMatrix().m_ownsAttached = 0;
     this->GetLeanMatrix().m_attached = 0;
     ::new (&m_rideAnimGroup) CRideAnimData();
-    char* modelInfo = ((char*)gModelInfos[model]);
-    unsigned char handlingId = modelInfo[0x4a];
-    if (*(int*)(modelInfo + 0x3c) == 9) {
+    CBaseModelInfo* modelInfo = gModelInfos[model];
+    unsigned char handlingId = ((char*)modelInfo)[0x4a];
+    if (*(int*)((char*)modelInfo + 0x3c) == 9) {
         typedef int(__thiscall * GetGroup)(void*);
-        int group = (*(GetGroup**)modelInfo)[14](modelInfo);
+        int group = (*(GetGroup**)modelInfo)[14](((char*)modelInfo));
         int anim = *(int*)gVehicleAnimGroups_bd4bac[group];
         this->m_rideAnimGroup = anim >= 2 && anim <= 6 ? anim : 2;
     }
@@ -317,7 +317,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_fBrakeCount = 20.0f;
     ((CVehicleModelInfo*)modelInfo)->ChooseVehicleColour((char*)&m_nPrimaryColor, (char*)&m_nSecondaryColor, (char*)&m_nTertiaryColor, (char*)&m_nQuaternaryColor, 1);
     this->m_fSwingArmLength = this->m_fForkYOffset = this->m_fForkZOffset = 0.0f;
-    float steeringAngle = (float)(*(float*)(modelInfo + 0x58) * PI / 180.0);
+    float steeringAngle = (float)(*(float*)((char*)modelInfo + 0x58) * PI / 180.0);
     this->m_fSteerAngleTan = tanf(steeringAngle);
     this->m_nFixLeftHand = 0;
     this->m_nFixRightHand = 0;
@@ -355,7 +355,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_fHeightAboveRoad = 0.0f;
     this->m_previousRearWheelContact = 0;
     this->m_gripScale = 1.0f;
-    char* col = *(char**)(modelInfo + 0x14);
+    char* col = *(char**)((char*)modelInfo + 0x14);
     char* colData = *(char**)(col + 0x2c);
     char*& lines = *(char**)(colData + 0x10);
     const float uninitialisedLine = 99999.99f;
@@ -390,7 +390,7 @@ extern float gTimeStep;                     // 0xc0fd50
 // 0x6eb3b0
 bool CBike::ProcessAI(int* flags) {
     CVehicle* vehicle = (CVehicle*)this;
-    char* model = ((char*)gModelInfos[vehicle->m_modelIndex]);
+    CBaseModelInfo* model = gModelInfos[vehicle->m_modelIndex];
     unsigned char& input = this->m_vehicleFlagBytes[0];
     unsigned char& bikeFlags = this->m_bikeFlags;
     float& gas = this->m_gasPedal;
@@ -421,7 +421,7 @@ bool CBike::ProcessAI(int* flags) {
             transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
             for (int i = 0; i < 2; ++i) {
                 float step = gTimeStep;
-                float radius = (float)(*(float*)(model + 0x40 + i * 4) * 0.5);
+                float radius = (float)(*(float*)((char*)model + 0x40 + i * 4) * 0.5);
                 float rotation = this->ProcessWheelRotation(0, &vehicle->m_matrix->up, &m_vecMoveSpeed, radius);
                 m_wheelRotation[i] += rotation * step;
             }
@@ -629,7 +629,7 @@ void CBike::Teleport(float x, float y, float z, char param_5) {
     unsigned int param_2 = *(unsigned int*)&x;
     unsigned int param_3 = *(unsigned int*)&y;
     unsigned int param_4 = *(unsigned int*)&z;
-    int param_1 = (intptr_t)this;
+    CBike* param_1 = this;
     WorldRemove((int*)((int*)param_1));
     if (this->m_matrix == 0) {
         m_placement.x = x;

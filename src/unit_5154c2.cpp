@@ -230,18 +230,18 @@ void CIdleCam::Func_516700(bool a) {
     this->m_TimeLastZoomIn = -1.0f;
     this->field_24 = 1.0f;
     if (a)
-        *(int*)((char*)CPad::GetPad(0) + 0x120) = gTimeMs;
+        (CPad::GetPad(0))->field_120 = gTimeMs;
 }
 
 extern float gTimeStep; // 0xc0fd50
 // +0x94 counts the ms since pad 0's +0x120 stamp last changed (latched in +0x90)
 // 0x5167b0
 void CIdleCam::Func_5167b0() {
-    if (this->m_LastTimePadTouched == *(int*)((char*)CPad::GetPad(0) + 0x120)) {
+    if (this->m_LastTimePadTouched == (CPad::GetPad(0))->field_120) {
         this->m_IdleTickerFrames += (int)(gTimeStep / 50.0 * 1000.0);
         return;
     }
-    this->m_LastTimePadTouched = *(int*)((char*)CPad::GetPad(0) + 0x120);
+    this->m_LastTimePadTouched = (CPad::GetPad(0))->field_120;
     this->m_IdleTickerFrames = 0;
 }
 
@@ -429,8 +429,8 @@ float Func_515cf0(float x) { return (float)asin(x); }
 bool CCam::Func_516250(float* out) {
     if (m_pCamTargetEntity) {
         // +0x4a of the vehicle model info: its handling index
-        char* mi = ((char*)gModelInfos[m_pCamTargetEntity->m_modelIndex]);
-        int hi = *(short*)(mi + 0x4a);
+        CBaseModelInfo* mi = gModelInfos[m_pCamTargetEntity->m_modelIndex];
+        int hi = *(short*)((char*)mi + 0x4a);
         void* h = gHandlingMgr.Func_6f8920(hi);
         if (h) {
             *out = *(float*)((char*)h + 0x20);

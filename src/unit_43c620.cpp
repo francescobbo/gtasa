@@ -56,16 +56,16 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, void* entity); // 0x4
 
 // 0x43c620
 void* SpawnVehicleCheat_43c620(int model) {
-    char* player = (char*)((CPed*)FindPlayerPed(-1));
-    if (player[0x2f] != 0)
+    CPed* player = (CPed*)FindPlayerPed(-1);
+    if (((char*)player)[0x2f] != 0)
         return 0;
 
     int usedCount = 0;
     int poolSize = gVehiclePool->size;
     if (poolSize > 0) {
-        unsigned char* byteMap = ((unsigned char*)gVehiclePool->flags);
+        PoolFlags* byteMap = gVehiclePool->flags;
         for (int i = 0; i < poolSize; ++i) {
-            if ((byteMap[i] & 0x80) == 0)
+            if ((((unsigned char*)byteMap)[i] & 0x80) == 0)
                 ++usedCount;
         }
         if (usedCount > 50)
@@ -178,7 +178,7 @@ void SpawnTankerAndTrailerCheat_43caf0() {
         return;
 
     void* mem = VehicleNew(0x9f4);
-    void* trailer = mem ? ::new (mem) CTrailer(0x248, 1) : 0;
+    CTrailer* trailer = mem ? ::new (mem) CTrailer(0x248, 1) : 0;
     if (!trailer)
         return;
 
@@ -188,10 +188,10 @@ void SpawnTankerAndTrailerCheat_43caf0() {
     ((CVehicle*)trailer)->SetPosnV(cabPos);
     ((CVehicle*)trailer)->SetOrientation(0.0f, 0.0f, g_8a269c);
     *((unsigned char*)trailer + 0x36) = (*((unsigned char*)trailer + 0x36) & 7) | 0x20;
-    WorldAdd(trailer);
+    WorldAdd(((void*)trailer));
     typedef void(__thiscall * SetTowLinkFn)(void*, void*, int);
     SetTowLinkFn setTowLink = *(SetTowLinkFn*)(*(char**)trailer + 0xf4);
-    setTowLink(trailer, cab, 1);
+    setTowLink(((void*)trailer), cab, 1);
 }
 
 // 0x43cc30

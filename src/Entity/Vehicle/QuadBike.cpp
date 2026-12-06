@@ -266,10 +266,10 @@ void CQuadBike::SetupDamageAfterLoad() {
 
 // 0x7032e0
 CQuadBike::CQuadBike(int model, int createdBy) : CAutomobile(model, createdBy, false) {
-    char* mi = ((char*)gModelInfos[model]);
+    CBaseModelInfo* mi = gModelInfos[model];
     m_RideAnimData.animGroup = 10;
     field_9b4 = field_9b0 = field_9ac = 0.0f;
-    int idx = (unsigned char)mi[0x4a];
+    int idx = (unsigned char)((char*)mi)[0x4a];
     m_BikeHandling = (tBikeHandlingData*)gBikeHandling_cb5964[idx];
     field_9a8 = 1.0f;
     m_nVehicleSubType = 2;
@@ -402,7 +402,7 @@ bool CQuadBike::Vfunc66(int* flags) {
 // branch chain are not written yet.
 void CQuadBike::PreRender() {
     CAutomobile::PreRender();
-    char* mi = ((char*)gModelInfos[At<short>(this, 0x22)]);
+    CBaseModelInfo* mi = gModelInfos[At<short>(this, 0x22)];
     float vec[3] = {0.0f, 0.0f, 0.0f};
     ((CVehicleModelInfo*)mi)->GetWheelPosn(1, (CVector*)vec, false);
     UpdateComponentTilt(At<void*>(this, 0x688), At<float>(this, 0x83c), At<float>(this, 0x844), *(CVector*)vec, false);

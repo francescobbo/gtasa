@@ -55,19 +55,19 @@ void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx
 // it fires, the hit sounds at +0x80 while +0x7d
 // 0x50e5f0
 void CAEWaterCannonAudioEntity::Service() {
-    char* wc = (char*)this->m_Entity;
+    CEntity* wc = this->m_Entity;
     char on = 0;
     if (!m_bInitialised)
         return;
     if (!AEAudioHardware.IsSoundBankLoaded(0x3b, 0) || !AEAudioHardware.IsSoundBankLoaded(0x27, 2))
         return;
-    int cur = *(short*)(wc + 4);
-    if (wc[cur + 0x30c] && *(int*)wc)
+    int cur = *(short*)((char*)wc + 4);
+    if (((char*)wc)[cur + 0x30c] && *(int*)wc)
         on = 1;
     float* p = (float*)wc + cur * 3 + 3;
     float* k = gWaterCannon_93c5cc;
     UpdateGenericWaterCannonSound(on, 0, 0, 0, k[1], k[0], *(CVector*)p, k[2]);
-    p = (float*)wc + *(short*)(wc + 4) * 3 + 3;
+    p = (float*)wc + *(short*)((char*)wc + 4) * 3 + 3;
     UpdateGenericWaterCannonSound(on, 1, 2, 3, k[4], k[3], *(CVector*)p, k[5]);
     UpdateGenericWaterCannonSound(m_bSplashInfoEnabled, 2, 2, 3, k[7], k[6], m_SplashPosition, k[8]);
     UpdateGenericWaterCannonSound(m_bSplashInfoEnabled, 3, 2, 3, (float)(k[7] * 0.5), (float)(k[6] - 6.0), m_SplashPosition, k[8]);

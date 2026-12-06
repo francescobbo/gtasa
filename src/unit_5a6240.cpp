@@ -108,7 +108,7 @@ int Interior_c::GetNumEmptyTiles(int x, int y, int dir, int run) {
 
 // 0x5a6f00
 void Interior_c::Func_5a6f00(int param_2, int param_3, int param_4) {
-    int param_1 = (intptr_t)this;
+    Interior_c* param_1 = this;
     char* pcVar1;
     int iVar2;
     int local_8;
@@ -120,7 +120,7 @@ void Interior_c::Func_5a6f00(int param_2, int param_3, int param_4) {
         local_8 = -1;
     }
     if ((param_4 == 3) || (param_4 == 1)) {
-        for (pcVar1 = (char*)(param_3 + param_2 * 0x1e + 0x68 + param_1);
+        for (pcVar1 = (char*)(param_3 + param_2 * 0x1e + 0x68 + (char*)param_1);
              ((((int)(unsigned int)m_box->m_width <= param_2 ||
                 ((int)(unsigned int)m_box->m_depth <= param_3)) ||
                (param_2 < 0)) ||
@@ -132,7 +132,7 @@ void Interior_c::Func_5a6f00(int param_2, int param_3, int param_4) {
         while ((((int)(unsigned int)m_box->m_width <= param_2 ||
                  ((int)(unsigned int)m_box->m_depth <= param_3)) ||
                 ((param_2 < 0 ||
-                  ((param_3 < 0 || (*(char*)(param_3 + param_2 * 0x1e + 0x68 + param_1) != '\0'))))))) {
+                  ((param_3 < 0 || (*(char*)(param_3 + param_2 * 0x1e + 0x68 + (char*)param_1) != '\0'))))))) {
             param_3 = param_3 + iVar2;
         }
     }
@@ -223,11 +223,11 @@ unsigned int FurnitureGroup_c::GetRandomId(int param_2, unsigned int param_3) {
 
 // 0x5a6670
 unsigned int FurnitureManager_c::GetFurniture(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
-    int param_1 = (intptr_t)this;
+    FurnitureManager_c* param_1 = this;
     int iVar1;
     unsigned int uVar2;
 
-    iVar1 = *(int*)(param_1 + param_2 * 0xc);
+    iVar1 = *(int*)((char*)param_1 + param_2 * 0xc);
     while (true) {
         if (iVar1 == 0) {
             return 0;
@@ -241,11 +241,11 @@ unsigned int FurnitureManager_c::GetFurniture(int param_2, int param_3, unsigned
 
 // 0x5a66b0
 unsigned int FurnitureManager_c::GetRandomId(int param_2, int param_3, unsigned int param_4) {
-    int param_1 = (intptr_t)this;
+    FurnitureManager_c* param_1 = this;
     int iVar1;
     unsigned int uVar2;
 
-    iVar1 = *(int*)(param_1 + param_2 * 0xc);
+    iVar1 = *(int*)((char*)param_1 + param_2 * 0xc);
     while (true) {
         if (iVar1 == 0) {
             return 0xffffffff;
@@ -384,7 +384,7 @@ void Interior_c::CalcMatrix(CVector* translation) {
 
 // 0x5a7080
 void Interior_c::GetTileCentre(float param_2, float param_3, float* param_4) {
-    int param_1 = (intptr_t)this;
+    Interior_c* param_1 = this;
     int iVar1;
     float fVar2;
 
@@ -393,7 +393,7 @@ void Interior_c::GetTileCentre(float param_2, float param_3, float* param_4) {
     *param_4 = param_2 + (float)(int)-(unsigned int)*(unsigned char*)(iVar1 + 2) * fVar2 + fVar2;
     param_4[1] = (float)(int)-(unsigned int)*(unsigned char*)(iVar1 + 3) * fVar2 + param_3 + fVar2;
     param_4[2] = fVar2 * (float)(int)-(unsigned int)*(unsigned char*)(iVar1 + 4);
-    RwV3dTransformPoints((uintptr_t)(param_4), (uintptr_t)(param_4), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+    RwV3dTransformPoints((uintptr_t)(param_4), (uintptr_t)(param_4), (unsigned int)(1), (unsigned int)((intptr_t)param_1 + 0x18));
     return;
 }
 
@@ -423,7 +423,7 @@ bool Interior_c::FindEmptyTiles(int param_1, int param_2, int* param_3, int* par
 
 // 0x5a71b0
 void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_5) {
-    int param_1 = (intptr_t)this;
+    Interior_c* param_1 = this;
     int iVar1;
     char cVar2;
     int iVar3;
@@ -437,25 +437,25 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
                                                 (param_3 < (int)(unsigned int)*(unsigned char*)(iVar3 + 3))) &&
             (-1 < param_2)) &&
            ((-1 < param_3 &&
-             (iVar1 = param_3 + param_2 * 0x1e, *(char*)(iVar1 + 0x68 + param_1) == '\x03')))) ||
+             (iVar1 = param_3 + param_2 * 0x1e, *(char*)(iVar1 + 0x68 + (char*)param_1) == '\x03')))) ||
           ((((param_2 < (int)(unsigned int)*(unsigned char*)(iVar3 + 2) &&
               ((param_3 < (int)(unsigned int)*(unsigned char*)(iVar3 + 3) && (-1 < param_2)))) &&
              (-1 < param_3)) &&
-            (iVar1 = param_3 + param_2 * 0x1e, *(char*)(iVar1 + 0x68 + param_1) == '\a')))))) {
-        pcVar4 = (char*)(iVar1 + 0x68 + param_1);
+            (iVar1 = param_3 + param_2 * 0x1e, *(char*)(iVar1 + 0x68 + (char*)param_1) == '\a')))))) {
+        pcVar4 = (char*)(iVar1 + 0x68 + (char*)param_1);
         local_8 = (float)g_8a1dd0;
         local_10 = (float)param_2 + param_4 + (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 2) * local_8 +
                    local_8;
         local_c = (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 3) * local_8 + (float)param_3 + param_5 + local_8;
         local_8 = local_8 * (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 4);
-        RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+        RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)((intptr_t)param_1 + 0x18));
         cVar2 = this->field_40c;
-        *(float*)(param_1 + 0x414 + cVar2 * 0x10) = local_10;
-        iVar3 = param_1 + 0x414 + cVar2 * 0x10;
+        *(float*)((char*)param_1 + 0x414 + cVar2 * 0x10) = local_10;
+        iVar3 = (intptr_t)param_1 + 0x414 + cVar2 * 0x10;
         *(float*)(iVar3 + 4) = local_c;
         *(float*)(iVar3 + 8) = local_8;
-        *(char*)(param_1 + (this->field_40c + 0x41) * 0x10) = (char)param_2;
-        *(char*)(param_1 + 0x411 + this->field_40c * 0x10) = (char)param_3;
+        *(char*)((char*)param_1 + (this->field_40c + 0x41) * 0x10) = (char)param_2;
+        *(char*)((char*)param_1 + 0x411 + this->field_40c * 0x10) = (char)param_3;
         if (((param_2 + 1 <= (int)(unsigned int)this->m_box->m_width) &&
              (param_3 + 1 <= (int)(unsigned int)this->m_box->m_depth)) &&
             ((cVar2 = *pcVar4, cVar2 == '\x03' || (cVar2 == '\0')))) {
@@ -527,7 +527,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // 0x5a6340
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 int FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char param_3) {
-    int param_1 = (intptr_t)this;
+    FurnitureSubGroup_c* param_1 = this;
     int iVar1;
     void* pvVar2;
     int iVar3;
@@ -535,10 +535,10 @@ int FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char param_3) {
 
     if (param_2 < 0) {
         if (param_3 == 0xffffffff) {
-            ((CList*)((void*)(param_1 + 0xc)))->Func_4b03d0();
+            ((CList*)((void*)((char*)param_1 + 0xc)))->Func_4b03d0();
             DraftCall_00853e0c();
             iVar1 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
-            pvVar2 = ((CList*)((void*)(param_1 + 0xc)))->GetAt((bool)(true), (int)(iVar1));
+            pvVar2 = ((CList*)((void*)((char*)param_1 + 0xc)))->GetAt((bool)(true), (int)(iVar1));
             return (intptr_t)pvVar2;
         }
         for (iVar1 = (intptr_t)m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
@@ -602,7 +602,7 @@ void Interior_c::Unfurnish() {
     CListLink* node = list->head;
     while (node) {
         CListLink* next = node->next;
-        char* ped = (char*)FindPlayerPed(-1);
+        CPlayerPed* ped = FindPlayerPed(-1);
         char* held = 0;
         if (ped) held = (char*)((CPed*)ped)->GetHeldEntity();
         if (held && held == *(char**)((char*)node + 8) && (held[0x36] & 7) == 4 && (*(unsigned*)(held + 0x140) & 0x2000)) {

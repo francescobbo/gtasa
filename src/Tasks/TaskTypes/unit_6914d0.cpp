@@ -66,8 +66,8 @@ bool CTaskSimpleAchieveHeading::MakeAbortable(void* p, int priority, void* ev) {
 // 0x6915d0
 void CTaskSimpleAchieveHeading::SetUpIK(void* p) {
     CPed* ped = (CPed*)p;
-    char* pad = (char*)CPad::GetPad(0);
-    if ((char*)ped == (char*)FindPlayerPed(-1) &&!*(short*)(pad + 0x10e))
+    CPad* pad = CPad::GetPad(0);
+    if ((char*)ped == (char*)FindPlayerPed(-1) &&!*(short*)((char*)pad + 0x10e))
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_14 & 1) || gIkMgr.Func_635f70(ped))
         return;

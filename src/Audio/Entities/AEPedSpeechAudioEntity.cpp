@@ -173,9 +173,9 @@ void CAEPedSpeechAudioEntity::EnablePedSpeechForScriptSpeech() {
 void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
     if (!this->m_IsInitialized || !this->m_IsPlayingSpeech)
         return;
-    char* tm = (char*)((CPed*)this->m_Entity)->m_intelligence;
+    CPedIntelligence* tm = ((CPed*)this->m_Entity)->m_intelligence;
     if (tm) {
-        if (((CTaskManager*)(tm + 4))->GetTaskSecondary(3))
+        if (((CTaskManager*)((char*)tm + 4))->GetTaskSecondary(3))
             ((CTaskComplexFacial*)((CTask*)((CPed*)this->m_Entity)->m_intelligence->m_TaskMgr.GetTaskSecondary(3)))->StopAll();
     }
     if (*(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) == 5) {
@@ -900,12 +900,12 @@ bool CAEPedSpeechAudioEntity::IsPedFemaleForAudio() {
 
 // 0x4ef0c0
 bool CAEPedSpeechAudioEntity::GetSexFromModel(int model) {
-    char* mi = (char*)gModelInfos[model];
-    unsigned short type = *(unsigned short*)(mi + 0x3c);
+    CBaseModelInfo* mi = gModelInfos[model];
+    unsigned short type = *(unsigned short*)((char*)mi + 0x3c);
     if (type > 5)
         return false;
     if ((short)type != 5) { // 16-bit compare, as the original (type <= 5 here)
-        int pedType = *(int*)(mi + 0x28);
+        int pedType = *(int*)((char*)mi + 0x28);
         if (pedType == 5 || pedType == 0x16)
             this->m_IsFemale = 1;
         else
@@ -1237,16 +1237,16 @@ bool CAEPedSpeechAudioEntity::WillPedChatAboutTopic(int n) {
 
 // 0x4f08f0
 bool CAEPedSpeechAudioEntity::GetVoiceAndTypeFromModel(int model) {
-    char* mi = (char*)((char*)gModelInfos[model]);
-    short type = *(short*)(mi + 0x3c);
+    CBaseModelInfo* mi = gModelInfos[model];
+    short type = *(short*)((char*)mi + 0x3c);
     this->m_PedAudioType = type;
     if (this->m_PedAudioType < 0 || this->m_PedAudioType >= 6)
         return false;
     if (type == 5) {
-        int bank = *(int*)(mi + 4);
+        int bank = *(int*)((char*)mi + 4);
         return Func_4ef030(bank);
     }
-    short voice = *(short*)(mi + 0x42);
+    short voice = *(short*)((char*)mi + 0x42);
     this->m_VoiceID = voice;
     if (voice < 0)
         return false;

@@ -210,32 +210,32 @@ void TypedBulkCall_639c10(int); // 0x639c10
 // flag-bit free. Declared in the real classes (TaskSimpleClasses.h).
 // 0x4941e0
 unsigned int CTaskSimpleCower::Func_4941e0(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
+    CTaskSimpleCower* param_1 = this;
     ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
-        TypedBulkCall_639c10((int)(param_1));
+        TypedBulkCall_639c10((int)((intptr_t)param_1));
     }
-    return param_1;
+    return (intptr_t)param_1;
 }
 
 // 0x494240
 unsigned int CTaskSimpleUseAtm::Func_494240(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
+    CTaskSimpleUseAtm* param_1 = this;
     ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
-        TypedBulkCall_639c10((int)(param_1));
+        TypedBulkCall_639c10((int)((intptr_t)param_1));
     }
-    return param_1;
+    return (intptr_t)param_1;
 }
 
 // 0x494360
 unsigned int CTaskSimpleHandsUp::Func_494360(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
+    CTaskSimpleHandsUp* param_1 = this;
     ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
-        TypedBulkCall_639c10((int)(param_1));
+        TypedBulkCall_639c10((int)((intptr_t)param_1));
     }
-    return param_1;
+    return (intptr_t)param_1;
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);

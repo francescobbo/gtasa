@@ -80,23 +80,23 @@ extern float g_8a3e6c_667;                        // 0x8a3e6c initial best dista
 // 0x667d60
 void* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
-    char* veh = (char*)((CPed*)ped)->GetIntelligence()->m_vehicleScanner.GetClosestVehicleInRange();
-    if (veh && Func_6776b0(veh, p)) {
+    CEntity* veh = ((CPed*)ped)->GetIntelligence()->m_vehicleScanner.GetClosestVehicleInRange();
+    if (veh && Func_6776b0(((char*)veh), p)) {
         return new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
     }
     CPedIntelligence* intel = ((CPed*)ped)->GetIntelligence();
     float best = g_8a3e6c_667;
     char* best_veh = 0;
     for (int i = 0; i < 0x10; i++) {
-        char* v = (char*)intel->m_vehicleScanner.m_apEntities[i];
+        CEntity* v = intel->m_vehicleScanner.m_apEntities[i];
         if (!v)
             continue;
-        float* vp = *(char**)(v + 0x14) ? (float*)(*(char**)(v + 0x14) + 0x30) : (float*)(v + 4);
+        float* vp = *(char**)((char*)v + 0x14) ? (float*)(*(char**)((char*)v + 0x14) + 0x30) : (float*)((char*)v + 4);
         float* pp = (float*)((CPlaceable*)p)->GetPosition();
         float d = (pp[2] - vp[2]) * (pp[2] - vp[2]) + (pp[0] - vp[0]) * (pp[0] - vp[0]) + (pp[1] - vp[1]) * (pp[1] - vp[1]);
-        if (d < best && Func_6776b0(v, p)) {
+        if (d < best && Func_6776b0(((char*)v), p)) {
             best = d;
-            best_veh = v;
+            best_veh = (char*)v;
         }
     }
     if (!best_veh) {
@@ -185,16 +185,16 @@ void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
         return CreateSubTask((char*)ped->m_pVehicle == (char*)m_Car ? 0x2cf : 0x2c0, ped);
     if (((CVehicle*)m_Car)->m_nVehicleType == 5)
         return CreateSubTask(0x2cb, ped);
-    char* st = (char*)CreateSubTask(0x320, ped);
+    CTask* st = CreateSubTask(0x320, ped);
     if (st && (ped->m_physicalFlags & 0x100) && !(ped->m_nPedFlags & 1)) {
         short model = ((CEntity*)m_Car)->m_modelIndex;
         if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) && Func_678d90(ped, (CVehicle*)m_Car, &m_TargetDoorPos, &m_TargetDoor)) {
-            *(int*)(st + 0x34) = m_TargetDoor;
-            *(CVector*)(st + 0x38) = this->m_TargetDoorPos;
-            *(st + 0x48) = 1;
+            *(int*)((char*)st + 0x34) = m_TargetDoor;
+            *(CVector*)((char*)st + 0x38) = this->m_TargetDoorPos;
+            *((char*)st + 0x48) = 1;
         }
     }
-    return st;
+    return (char*)st;
 }
 
 // draft: the dragged ped's car (+0x50 -> +0x58c) becomes the enter car at +0xc; flags at +0x10; else subtask 200
@@ -235,8 +235,8 @@ void* TaskNew(unsigned size); // 0x639c00 operator new (TaskNew)
 void* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(void* p) {
     if (!this->m_Car)
         return 0;
-    void* ev_obj = this->m_pSubTask;
-    int ev = ((int(__thiscall*)(void*))(*(void***)ev_obj)[4])(ev_obj);
+    CTask* ev_obj = this->m_pSubTask;
+    int ev = ((int(__thiscall*)(void*))(*(void***)ev_obj)[4])(((void*)ev_obj));
     if (ev < 0x2d0) {
         if (ev == 0x2cf)
             return 0;
@@ -274,7 +274,7 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
         return new CTaskSimpleCarDriveTimed(this->m_Car, 0);
     }
     if (this->m_WaitForPed == 0 && this->m_Car) {
-        void* veh = this->m_Car;
+        CVehicle* veh = this->m_Car;
         CTaskComplexEnterCarAsPassengerTimed* r;
         if (this->field_18) {
             int door = Func_6758b0((CVehicle*)veh, 0);
@@ -512,7 +512,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             ((CVehicle*)*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
             ProcessBopping(ped, true);
         } else if (!((CVehicle*)ped->m_pVehicle)->IsDoorMissing(2)) {
-            char* anim = (char*)GetAssociation((char*)ped->m_rwObject, 0x182);
+            CAnimBlendAssociation* anim = GetAssociation((char*)ped->m_rwObject, 0x182);
             CVehicle* cv = (CVehicle*)((char*)ped->m_pVehicle);
             bool doorAnim = (cv->m_nGettingOutFlags & 1) || (cv->m_nGettingInFlags & 1);
             if (!doorAnim && !anim) {
@@ -523,8 +523,8 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
                     return false;
                 }
             } else if (anim) {
-                int a = Func_65d7f0(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), *(short*)(anim + 0x2c));
-                float blend = *(float*)(anim + 0x20);
+                int a = Func_65d7f0(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), anim->animId);
+                float blend = anim->currentTime;
                 ((CVehicle*)ped->m_pVehicle)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&blend);
             }
             ProcessBopping(ped, false);
@@ -561,8 +561,8 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     } else
         TriggerIK(ped);
     if (ped->m_createdBy == 1 && !FindPedGroupOf(ped)) {
-        char* cv = (char*)*veh;
-        if (!*(int*)(cv + 0x460) && *(CPed**)(cv + 0x464) == ped) {
+        CVehicle* cv = *veh;
+        if (!*(int*)((char*)cv + 0x460) && cv->m_passengers[0] == ped) {
             if (!*(char*)&field_1c) {
                 field_14 = gTimeMs;
                 field_18 = 4000;
@@ -702,10 +702,10 @@ bool CTaskComplexDriveToPoint::Func_66a130(void* p) {
     float d2 = x * x + y * y + z * z;
     if (d2 > 36.0f)
         return false;
-    char* in = (char*)ped->m_intelligence;
-    if (Func_667a90(ped, (CEntity**)(in + 0x130), 16))
+    CPedIntelligence* in = ped->m_intelligence;
+    if (Func_667a90(ped, (CEntity**)((char*)in + 0x130), 16))
         return true;
-    return Func_667a90(ped, (CEntity**)(in + 0xe0), 16) != 0;
+    return Func_667a90(ped, (CEntity**)((char*)in + 0xe0), 16) != 0;
 }
 
 // the deleting dtors 0x668060, 0x668590, 0x6685c0, 0x6685f0, 0x668620, 0x668650 are annotated in their classes'

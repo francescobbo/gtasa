@@ -205,7 +205,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
     CTaskComplexCopInCar* t = this;
     int P = (int)(intptr_t)p;
     int* T = (int*)t;
-    unsigned char* TB = (unsigned char*)t;
+    CTaskComplexCopInCar* TB = t;
     if (T[5] == 0 || *(int*)(T[5] + 0x530) == 0x37)
         return 0;
     int ev = VCall0((void*)T[2], 4);
@@ -225,9 +225,9 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
         if (ev < 0x2be) {
             if ((*(unsigned*)((char*)P + 0x46c) & 0x100) != 0 && *(int*)((char*)P + 0x58c) != 0) {
                 ((CVehicle*)*(int*)((char*)P + 0x58c))->ChangeLawEnforcerState(1);
-                TB[0x30] &= 0xfb;
+                ((unsigned char*)TB)[0x30] &= 0xfb;
                 unsigned x = *(unsigned*)(T[5] + 0x46c);
-                TB[0x30] = (unsigned char)(((((x >> 8) & 0xff) << 3) ^ TB[0x30]) & 8 ^ TB[0x30]);
+                ((unsigned char*)TB)[0x30] = (unsigned char)(((((x >> 8) & 0xff) << 3) ^ ((unsigned char*)TB)[0x30]) & 8 ^ ((unsigned char*)TB)[0x30]);
                 return (void*)(intptr_t)(t->Func_6b99d0(0x2d4, P));
             }
             n = new CTaskComplexPolicePursuit();
@@ -239,7 +239,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
         return n;
     }
     if (ev == 0x2d4) {
-        TB[0x30] |= 2;
+        ((unsigned char*)TB)[0x30] |= 2;
         return new CTaskSimpleCarDrive((CVehicle*)(intptr_t)T[3], 0, 0);
     }
     if (ev != 0x44f)
@@ -248,30 +248,30 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
     if (w->m_WantedLevel == 0)
         return 0;
     if (((CWanted*)w)->CanCopJoinPursuit((CPed*)(intptr_t)P) == 0 || (*(unsigned char*)(T[2] + 0xc) & 4) == 0) {
-        HoldSub_6bd510(T, TB);
+        HoldSub_6bd510(T, ((unsigned char*)TB));
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     if ((*(unsigned*)(T[5] + 0x474) & 0x40) != 0)
         return 0;
     if ((*(unsigned*)(T[5] + 0x46c) & 0x100) == 0 || *(int*)(T[5] + 0x58c) == T[3]) {
-        HoldSub_6bd510(T, TB);
+        HoldSub_6bd510(T, ((unsigned char*)TB));
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     if (T[3] == 0) {
-        HoldSub_6bd510(T, TB);
+        HoldSub_6bd510(T, ((unsigned char*)TB));
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     CVector toVeh = Diff_6bd391(Pos_6bd391((CPlaceable*)(intptr_t)P), Pos_6bd391((CPlaceable*)(intptr_t)T[3]));
     float d = toVeh.MagnitudeSqr();
-    if ((TB[0x30] & 1) == 0) {
-        HoldSub_6bd510(T, TB);
+    if ((((unsigned char*)TB)[0x30] & 1) == 0) {
+        HoldSub_6bd510(T, ((unsigned char*)TB));
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     if ((*(unsigned*)((char*)P + 0x46c) & 0x100) != 0) {
         return new CTaskSimpleCarDrive((CVehicle*)(intptr_t)T[3], 0, 0);
     }
     if (g_8a1f5c <= d) {
-        HoldSub_6bd510(T, TB);
+        HoldSub_6bd510(T, ((unsigned char*)TB));
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->SetPedDecisionMakerType(6);
@@ -285,15 +285,15 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
     int P = (int)(intptr_t)p_P;
     CTaskComplexCopInCar* t = this;
     int* T = (int*)t;
-    unsigned char* TB = (unsigned char*)t;
+    CTaskComplexCopInCar* TB = t;
     int* piVar6 = (int*)T[2];
     if (T[5] == 0 || *(int*)(T[5] + 0x530) == 0x37)
         return (void*)(VCall3(piVar6, 6, P, 1, 0) ? 0 : piVar6);
     int iVar5 = T[3];
     if (iVar5 != 0 && *(int*)(iVar5 + 0x460) == 0 && *(char*)(iVar5 + 0x3ba) != 0)
         *(char*)(iVar5 + 0x3ba) = 0;
-    if ((TB[0x30] & 1) == 0 && (T[4] == 0 || *(int*)(T[4] + 0x530) == 0x37))
-        TB[0x30] |= 1;
+    if ((((unsigned char*)TB)[0x30] & 1) == 0 && (T[4] == 0 || *(int*)(T[4] + 0x530) == 0x37))
+        ((unsigned char*)TB)[0x30] |= 1;
     iVar5 = VCall0((void*)T[2], 4);
     if (iVar5 < 0x391) {
         if (iVar5 == 0x390) {
@@ -308,20 +308,20 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
             return (void*)(piVar6);
         }
         if (iVar5 == 0x2c5) {
-            unsigned char bVar1 = TB[0x30];
+            unsigned char bVar1 = ((unsigned char*)TB)[0x30];
             if ((bVar1 & 2) == 0)
                 return (void*)(piVar6);
             if ((bVar1 & 1) == 0) {
                 if (!VCall3(piVar6, 6, P, 1, 0))
                     return (void*)(piVar6);
-                TB[0x30] &= 0xfd;
+                ((unsigned char*)TB)[0x30] &= 0xfd;
                 return (void*)((int*)VCall1((void*)t, 8, P));
             }
-            if (TB[0x20] == 0) {
+            if (((unsigned char*)TB)[0x20] == 0) {
                 int wait = (bVar1 & 4) == 0 ? RandomRange(0, 0x4e2) + 0xfa : RandomRange(0, 2000) + 3000;
                 T[7] = wait;
                 T[6] = gTimeMs;
-                TB[0x20] = 1;
+                ((unsigned char*)TB)[0x20] = 1;
                 return (void*)(piVar6);
             }
             int veh = (*(int*)(T[5] + 0x46c) & 0x100) != 0 ? *(int*)(T[5] + 0x58c) : 0;
@@ -336,9 +336,9 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
                     far = g_8a2228 < f;
                 }
                 if (far && VCall3(piVar6, 6, P, 1, 0)) {
-                    TB[0x30] &= 0xf9;
-                    TB[0x20] = 0;
-                    TB[0x30] = (unsigned char)(((((*(unsigned*)(T[5] + 0x46c) >> 8) & 0xff) << 3) ^ TB[0x30]) & 8 ^ TB[0x30]);
+                    ((unsigned char*)TB)[0x30] &= 0xf9;
+                    ((unsigned char*)TB)[0x20] = 0;
+                    ((unsigned char*)TB)[0x30] = (unsigned char)(((((*(unsigned*)(T[5] + 0x46c) >> 8) & 0xff) << 3) ^ ((unsigned char*)TB)[0x30]) & 8 ^ ((unsigned char*)TB)[0x30]);
                     return (void*)((int*)t->Func_6b99d0(0x2d4, P));
                 }
             }
@@ -346,17 +346,17 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
                 return (void*)(piVar6);
             if (!VCall3(piVar6, 6, P, 1, 0))
                 return (void*)(piVar6);
-            TB[0x30] &= 0xfd;
-            TB[0x20] = 0;
+            ((unsigned char*)TB)[0x30] &= 0xfd;
+            ((unsigned char*)TB)[0x20] = 0;
             return (void*)((int*)VCall1((void*)t, 8, P));
         }
         if (iVar5 != 0x2d4)
             return (void*)(piVar6);
-        if ((((*(unsigned*)(T[5] + 0x46c) >> 5) ^ TB[0x30]) & 8) != 0 && VCall3(piVar6, 6, P, 1, 0)) {
-            TB[0x30] = (unsigned char)(TB[0x30] ^ (((((*(unsigned*)(T[5] + 0x46c) >> 8) & 0xff) << 3) ^ TB[0x30]) & 8));
+        if ((((*(unsigned*)(T[5] + 0x46c) >> 5) ^ ((unsigned char*)TB)[0x30]) & 8) != 0 && VCall3(piVar6, 6, P, 1, 0)) {
+            ((unsigned char*)TB)[0x30] = (unsigned char)(((unsigned char*)TB)[0x30] ^ (((((*(unsigned*)(T[5] + 0x46c) >> 8) & 0xff) << 3) ^ ((unsigned char*)TB)[0x30]) & 8));
             return (void*)((int*)t->Func_6b99d0(0x2d4, P));
         }
-        if ((TB[0x30] & 2) == 0)
+        if ((((unsigned char*)TB)[0x30] & 2) == 0)
             return (void*)(piVar6);
         if (!VCall3(piVar6, 6, P, 1, 0))
             return (void*)(piVar6);
@@ -372,7 +372,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
     iVar5 = *(int*)(T[5] + 0x58c);
     if (iVar5 == 0 || iVar5 == T[3] || T[3] == 0)
         return (void*)(piVar6);
-    if ((TB[0x30] & 1) == 0)
+    if ((((unsigned char*)TB)[0x30] & 1) == 0)
         return (void*)(piVar6);
     if (*(float*)(T[3] + 0x4c0) <= 0.0f || *(int*)(T[3] + 0x490) != 0)
         return (void*)(piVar6);
@@ -523,13 +523,13 @@ void* CTaskComplexArrestPed::CreateFirstSubTask(void* p) {
     CTaskComplexArrestPed* t = this;
     int P = (intptr_t)p;
     try {
-        int ped = (intptr_t)m_PedToArrest;
+        CPed* ped = m_PedToArrest;
         if (ped == 0)
             return 0;
         field_c = 0;
-        if ((*(unsigned*)(ped + 0x46c) & 0x100) == 0)
+        if ((ped->m_nPedFlags & 0x100) == 0)
             return (void*)Tail_6be(t);
-        int X = *(int*)(ped + 0x58c);
+        int X = *(int*)((char*)ped + 0x58c);
         if (*(int*)(X + 0x590) == 9 || *(int*)(X + 0x594) == 2)
             return (void*)t->Func_6ba090(0x2bf, P);
         if (*(int*)(X + 0x594) == 5) {

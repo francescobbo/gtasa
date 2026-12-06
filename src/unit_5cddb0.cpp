@@ -93,9 +93,9 @@ void* Func_5cdf90(void* atomic, void* clump) {
     int id;
     bool damaged;
     GetNameAndDamage_547130(GetFrameNodeName(*(void**)((char*)atomic + 4)), name, &damaged);
-    void* mi = GetModelInfoByName(name, &id);
+    CBaseModelInfo* mi = GetModelInfoByName(name, &id);
     if (mi) {
-        void* obj = ((void*(__thiscall*)(void*))(*(void***)mi)[1])(mi);
+        void* obj = ((void*(__thiscall*)(void*))(*(void***)mi)[1])(((void*)mi));
         SetAtomicRenderCB(atomic, 0);
         if (damaged) {
             void* dmg = ((void*(__thiscall*)(void*))(*(void***)obj)[2])(obj);
@@ -172,9 +172,9 @@ void LoadClumpFile_5ce090(const char* name) {
         do {
             void* clump = RpClumpStreamRead(s);
             if (clump) {
-                void* mi = GetModelInfoByName(GetFrameNodeName(*(void**)((char*)clump + 4)), 0);
+                CBaseModelInfo* mi = GetModelInfoByName(GetFrameNodeName(*(void**)((char*)clump + 4)), 0);
                 if (mi) {
-                    ((void(__thiscall*)(void*, void*))(*(void***)mi)[16])(mi, clump);
+                    ((void(__thiscall*)(void*, void*))(*(void***)mi)[16])(((void*)mi), clump);
                 } else {
                     RpClumpDestroy(clump);
                 }
@@ -584,10 +584,10 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
         else if (h.fourcc == 0x344c4f43) ver = 3;
         FileRead(f, name, 0x18);
         FileRead(f, gColBuffer_c510f0, h.size - 0x18);
-        char* m = (char*)GetModelInfoByName(name, 0);
-        if (m && (m[0x12] & 0x80)) {
-            if (*(CColModel**)(m + 0x14))
-                col = *(CColModel**)(m + 0x14);
+        CBaseModelInfo* m = GetModelInfoByName(name, 0);
+        if (m && (((char*)m)[0x12] & 0x80)) {
+            if (m->m_pColModel)
+                col = m->m_pColModel;
             else {
                 CColModel* n = new CColModel;
                 ((CBaseModelInfo*)m)->SetColModel(n, true);
@@ -720,21 +720,21 @@ void Func_5cf8a0(void* extra) {
         n = gNumInstances;
         CEntity* l = e->m_lod;
         if (l) {
-            char* mi = (char*)((char*)gModelInfos[e->m_modelIndex]);
+            CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
             CBaseModelInfo* lmi = gModelInfos[l->m_modelIndex];
             if (l->m_numLodChildren == 1) {
                 if (e->m_flags & 0x100000)
                     l->m_flags |= 0x100000;
-                if ((void*)lmi->m_pColModel != *(void**)(mi + 0x14) && *(void**)(mi + 0x14)) {
+                if ((void*)lmi->m_pColModel != *(void**)((char*)mi + 0x14) && *(void**)((char*)mi + 0x14)) {
                     lmi->DeleteCollision();
-                    lmi->SetColModel(*(void**)(mi + 0x14), false);
+                    lmi->SetColModel(*(void**)((char*)mi + 0x14), false);
                     n = gNumInstances;
                 }
-            } else if (!(mi[0x12] & 0x20)) {
+            } else if (!(((char*)mi)[0x12] & 0x20)) {
                 l->m_numLodChildren--;
                 e->m_lod = 0;
             } else
-                *(float*)(mi + 0x18) = 400.0f;
+                mi->m_fDrawDistance = 400.0f;
         }
         total = n + (intptr_t)extra;
     }
@@ -793,10 +793,10 @@ void LoadObjectData_5cfa50(const char* file, int) {
         dst->cameraAvoid = (unsigned char)b1e;
         dst->causesExplosion = (unsigned char)b1f;
         dst->buoyancy = dst->mass * (float)0.00800000037997961 * ((float)100.0 / percentSubmerged);
-        char* mi = (char*)GetModelInfoByName(name, 0);
+        CBaseModelInfo* mi = GetModelInfoByName(name, 0);
         if (!mi)
             continue;
-        short* idx = (short*)(mi + 0x10);
+        short* idx = (short*)((char*)mi + 0x10);
         if (d.mass == dst->mass && d.colDamageMultiplier == dst->colDamageMultiplier &&
             dst->colDamageEffect == d.colDamageEffect) {
             unsigned char c = dst->specialColResponse;
@@ -1073,18 +1073,18 @@ void LoadCarMods_5d0c70() {
             char* t = strtok(l, delims);
             if (t) {
                 int id = -1, n = 0;
-                char* veh = (char*)ModelByName_5d0(t, &id);
+                CBaseModelInfo* veh = ModelByName_5d0(t, &id);
                 t = strtok(0, delims);
                 while (t) {
                     ModelByName_5d0(t, &id)->SetupVehicleUpgradeFlags(t);
-                    *(short*)(veh + 0x2d6 + n * 2) = (short)id;
+                    *(short*)((char*)veh + 0x2d6 + n * 2) = (short)id;
                     n++;
                     t = strtok(0, delims);
                 }
                 ModelByName_5d0("hydralics", &id)->SetupVehicleUpgradeFlags("hydralics");
-                *(short*)(veh + 0x2d6 + n * 2) = (short)id;
+                *(short*)((char*)veh + 0x2d6 + n * 2) = (short)id;
                 ModelByName_5d0("stereo", &id)->SetupVehicleUpgradeFlags("stereo");
-                *(short*)(veh + 0x2d8 + n * 2) = (short)id;
+                *(short*)((char*)veh + 0x2d8 + n * 2) = (short)id;
             }
         } else if (section == 3) {
             int cls, id = -1;
@@ -1147,15 +1147,15 @@ void LoadCarColours_5d0f40() {
                                    name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
                                    &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22],
                                    &v[23], &v[24], &v[25], &v[26], &v[27], &v[28], &v[29], &v[30], &v[31]);
-            char* mi = (char*)GetModelInfoByName(name, 0);
+            CBaseModelInfo* mi = GetModelInfoByName(name, 0);
             int per = section == 2 ? 2 : 4;
             unsigned char cnt = (unsigned char)((got - 1) / per);
-            mi[0x2d0] = cnt;
+            ((char*)mi)[0x2d0] = cnt;
             for (int j = 0; j < cnt; j++) {
-                mi[0x2b0 + j] = (char)v[j * per];
-                mi[0x2b8 + j] = (char)v[j * per + 1];
-                mi[0x2c0 + j] = per == 4 ? (char)v[j * per + 2] : 0;
-                mi[0x2c8 + j] = per == 4 ? (char)v[j * per + 3] : 0;
+                ((char*)mi)[0x2b0 + j] = (char)v[j * per];
+                ((char*)mi)[0x2b8 + j] = (char)v[j * per + 1];
+                ((char*)mi)[0x2c0 + j] = per == 4 ? (char)v[j * per + 2] : 0;
+                ((char*)mi)[0x2c8 + j] = per == 4 ? (char)v[j * per + 3] : 0;
             }
         }
     }
@@ -1398,14 +1398,14 @@ void Load2dEffect_5d2050(const char* l) {
     sscanf(l, "%d %f %f %f %d", &id, &x, &y, &z, &type);
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
-    char* mi = ((char*)gModelInfos[id]);
+    CBaseModelInfo* mi = gModelInfos[id];
     C2dEffectStore* st = Get2dEffectStore();
-    char* fx = (char*)&st->items[st->count++];
-    ((CBaseModelInfo*)mi)->Add2dEffect(fx);
-    *(float*)(fx + 0) = x;
-    *(float*)(fx + 4) = y;
-    *(float*)(fx + 8) = z;
-    fx[0xc] = (char)type;
+    C2dEffect* fx = &st->items[st->count++];
+    ((CBaseModelInfo*)mi)->Add2dEffect(((char*)fx));
+    fx->pos.x = x;
+    fx->pos.y = y;
+    fx->pos.z = z;
+    ((char*)fx)[0xc] = (char)type;
     int a, b, c, d, e, g, h, k, m, n, o, q;
     switch (type) {
         case 0: { // light
@@ -1415,40 +1415,40 @@ void Load2dEffect_5d2050(const char* l) {
             const char* p = CopyQuoted_5d2(l, corona);
             p = CopyQuoted_5d2(p, shadow);
             int flags;
-            sscanf(p, "%f %f %f %f %d %d %d %d %d %d %d %d %d", (float*)(fx + 0x14), (float*)(fx + 0x18),
-                   (float*)(fx + 0x1c), (float*)(fx + 0x20), &e, &g, &h, &k, &flags, &m, &n, &o, &q);
-            fx[0x10] = (char)a;
-            fx[0x11] = (char)b;
-            fx[0x13] = (char)d;
-            fx[0x29] = (char)e;
-            fx[0x12] = (char)c;
-            fx[0x27] = (char)h;
-            fx[0x28] = (char)k;
-            fx[0x26] = (char)g;
-            *(short*)(fx + 0x24) = (short)flags;
-            fx[0x2a] = (char)m;
-            fx[0x2b] = (char)n;
-            fx[0x2c] = (char)o;
-            fx[0x2d] = (char)q;
-            *(void**)(fx + 0x30) = RwTextureRead(corona, 0);
-            *(void**)(fx + 0x34) = RwTextureRead(shadow, 0);
+            sscanf(p, "%f %f %f %f %d %d %d %d %d %d %d %d %d", (float*)((char*)fx + 0x14), (float*)((char*)fx + 0x18),
+                   (float*)((char*)fx + 0x1c), (float*)((char*)fx + 0x20), &e, &g, &h, &k, &flags, &m, &n, &o, &q);
+            ((char*)fx)[0x10] = (char)a;
+            ((char*)fx)[0x11] = (char)b;
+            ((char*)fx)[0x13] = (char)d;
+            ((char*)fx)[0x29] = (char)e;
+            ((char*)fx)[0x12] = (char)c;
+            ((char*)fx)[0x27] = (char)h;
+            ((char*)fx)[0x28] = (char)k;
+            ((char*)fx)[0x26] = (char)g;
+            *(short*)((char*)fx + 0x24) = (short)flags;
+            ((char*)fx)[0x2a] = (char)m;
+            ((char*)fx)[0x2b] = (char)n;
+            ((char*)fx)[0x2c] = (char)o;
+            ((char*)fx)[0x2d] = (char)q;
+            *(void**)((char*)fx + 0x30) = RwTextureRead(corona, 0);
+            *(void**)((char*)fx + 0x34) = RwTextureRead(shadow, 0);
             if (flags & 4)
-                *(unsigned short*)(fx + 0x24) &= 0xfffd;
+                *(unsigned short*)((char*)fx + 0x24) &= 0xfffd;
             break;
         }
         case 1: // particle
-            sscanf(l, "%d %f %f %f %d %s", &id, &x, &y, &z, &type, fx + 0x10);
+            sscanf(l, "%d %f %f %f %d %s", &id, &x, &y, &z, &type, (char*)fx + 0x10);
             break;
         case 3: { // ped attractor
             char script[0x80];
             sscanf(l, "%d %f %f %f %d %d %f %f %f %f %f %f %f %f %f %d %d %s", &id, &x, &y, &z, &type, &a,
-                   (float*)(fx + 0x10), (float*)(fx + 0x14), (float*)(fx + 0x18), (float*)(fx + 0x1c),
-                   (float*)(fx + 0x20), (float*)(fx + 0x24), (float*)(fx + 0x28), (float*)(fx + 0x2c),
-                   (float*)(fx + 0x30), &b, &c, script);
-            fx[0x34] = (char)a;
-            strcpy(fx + 0x38, script);
-            fx[0x35] = (char)b;
-            fx[0x36] = (char)c;
+                   (float*)((char*)fx + 0x10), (float*)((char*)fx + 0x14), (float*)((char*)fx + 0x18), (float*)((char*)fx + 0x1c),
+                   (float*)((char*)fx + 0x20), (float*)((char*)fx + 0x24), (float*)((char*)fx + 0x28), (float*)((char*)fx + 0x2c),
+                   (float*)((char*)fx + 0x30), &b, &c, script);
+            ((char*)fx)[0x34] = (char)a;
+            strcpy((char*)fx + 0x38, script);
+            ((char*)fx)[0x35] = (char)b;
+            ((char*)fx)[0x36] = (char)c;
             break;
         }
         case 5: { // sun glare / road sign? (0x40 of small ints)
@@ -1459,33 +1459,33 @@ void Load2dEffect_5d2050(const char* l) {
                 v[i] = -1;
             sscanf(l, "%d %f %f %f %d %d %f %f %f %f %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d  %d "
                       "%d %d %d  %d %d %d %d",
-                   &id, &x, &y, &z, &type, (int*)(fx + 0x10), &f8, &f3c, &f2c, (int*)(fx + 0x30), &s5c, &s60, &a4,
+                   &id, &x, &y, &z, &type, (int*)((char*)fx + 0x10), &f8, &f3c, &f2c, (int*)((char*)fx + 0x30), &s5c, &s60, &a4,
                    &i94, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
                    &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22], &v[23]);
-            fx[0x12] = (char)(int)f8;
-            fx[0x13] = (char)(int)f3c;
-            fx[0x2e] = (char)s60;
-            fx[0x16] = (char)v[0];
-            fx[0x15] = (char)s5c;
-            fx[0x14] = (char)(int)f2c;
-            fx[0x11] = (char)a4;
-            fx[0x2f] = (char)i94;
+            ((char*)fx)[0x12] = (char)(int)f8;
+            ((char*)fx)[0x13] = (char)(int)f3c;
+            ((char*)fx)[0x2e] = (char)s60;
+            ((char*)fx)[0x16] = (char)v[0];
+            ((char*)fx)[0x15] = (char)s5c;
+            ((char*)fx)[0x14] = (char)(int)f2c;
+            ((char*)fx)[0x11] = (char)a4;
+            ((char*)fx)[0x2f] = (char)i94;
             static const unsigned char off[23] = {0x17, 0x1a, 0x1b, 0x18, 0x19, 0x1c, 0x1d, 0x20, 0x21, 0x1e, 0x1f,
                                                   0x22, 0x25, 0x28, 0x2b, 0x23, 0x26, 0x29, 0x2c, 0x24, 0x27, 0x2a, 0x2d};
             for (int i = 0; i < 23; i++)
-                fx[off[i]] = (char)v[i + 1];
+                ((char*)fx)[off[i]] = (char)v[i + 1];
             break;
         }
         case 6: { // enter / exit
             int s60, c5c, i2c;
             char name[20]; // the original has 0x14 bytes (ebp-0x70..-0x5c) for this %s
-            sscanf(l, "%d %f %f %f %d %f %f %f %f %f %f %f %d %d %s %d", &id, &x, &y, &z, &type, (float*)(fx + 0x10),
-                   (float*)(fx + 0x14), (float*)(fx + 0x18), (float*)(fx + 0x1c), (float*)(fx + 0x20),
-                   (float*)(fx + 0x24), (float*)(fx + 0x28), &s60, &c5c, name, &i2c);
-            *(short*)(fx + 0x2c) = (short)s60;
-            fx[0x2e] = (char)c5c;
-            fx[0x2f] = (char)i2c;
-            strncpy(fx + 0x30, name, 8);
+            sscanf(l, "%d %f %f %f %d %f %f %f %f %f %f %f %d %d %s %d", &id, &x, &y, &z, &type, (float*)((char*)fx + 0x10),
+                   (float*)((char*)fx + 0x14), (float*)((char*)fx + 0x18), (float*)((char*)fx + 0x1c), (float*)((char*)fx + 0x20),
+                   (float*)((char*)fx + 0x24), (float*)((char*)fx + 0x28), &s60, &c5c, name, &i2c);
+            *(short*)((char*)fx + 0x2c) = (short)s60;
+            ((char*)fx)[0x2e] = (char)c5c;
+            ((char*)fx)[0x2f] = (char)i2c;
+            strncpy((char*)fx + 0x30, name, 8);
             break;
         }
         case 7: { // road sign: four 16-character lines
@@ -1499,26 +1499,26 @@ void Load2dEffect_5d2050(const char* l) {
             sscanf(l, "%d %f %f %f %d %f %f %f %f %f %d %s %s %s %s", &id, &x, &y, &z, &type, &f[0], &f[1], &f[2],
                    &f[3], &f[4], &fl, t[0], t[1], t[2], t[3]);
             for (int i = 0; i < 5; i++)
-                ((float*)(fx + 0x10))[i] = f[i];
-            *(short*)(fx + 0x24) = (short)fl;
+                ((float*)((char*)fx + 0x10))[i] = f[i];
+            *(short*)((char*)fx + 0x24) = (short)fl;
             char* txt = (char*)RwMalloc(0x40, 0);
-            *(char**)(fx + 0x28) = txt;
+            *(char**)((char*)fx + 0x28) = txt;
             for (int i = 0; i < 4; i++)
                 memcpy(txt + i * 0x10, t[i], 0x10);
-            *(int*)(fx + 0x2c) = 0;
+            *(int*)((char*)fx + 0x2c) = 0;
             break;
         }
         case 8: // trigger
             sscanf(l, "%d %f %f %f %d %d", &id, &x, &y, &z, &type, &a);
-            *(int*)(fx + 0x10) = a;
+            *(int*)((char*)fx + 0x10) = a;
             break;
         case 9: { // cover point
             float f1, f2;
             int ch;
             sscanf(l, "%d %f %f %f %d %f %f %d", &id, &x, &y, &z, &type, &f1, &f2, &ch);
-            *(float*)(fx + 0x10) = f1;
-            *(float*)(fx + 0x14) = f2;
-            fx[0x18] = (char)ch;
+            *(float*)((char*)fx + 0x10) = f1;
+            *(float*)((char*)fx + 0x14) = f2;
+            ((char*)fx)[0x18] = (char)ch;
             break;
         }
         case 10: { // escalator
@@ -1527,8 +1527,8 @@ void Load2dEffect_5d2050(const char* l) {
             sscanf(l, "%d %f %f %f %d %f %f %f %f %f %f %f %f %f %d", &id, &x, &y, &z, &type, &f[0], &f[1], &f[2],
                    &f[3], &f[4], &f[5], &f[6], &f[7], &f[8], &dir);
             for (int i = 0; i < 9; i++)
-                ((float*)(fx + 0x10))[i] = f[i];
-            fx[0x34] = dir != 0;
+                ((float*)((char*)fx + 0x10))[i] = f[i];
+            ((char*)fx)[0x34] = dir != 0;
             break;
         }
     }

@@ -1576,7 +1576,7 @@ void RenderPostEffects() {
             if (!v || (cls = v->m_nVehicleSubType) == 4 || cls == 3 || cls == 5 || cls == 6)
                 ok = false;
             else if (cls == 0 && (v->m_nHandlingFlags & 0x80000) && ((CAutomobile*)v)->m_fTireTemperature < 0.0f) {
-                float d = DotProduct(*(CVector*)((char*)v + 0x44), *(CVector*)((char*)v->m_matrix + 0x10));
+                float d = DotProduct(*(CVector*)((char*)v + 0x44), v->m_matrix->up);
                 if (d > 0.2) {
                     float f = (float)((d + d) * (v->m_gasPedal + 1.0));
                     Func_73fcc0(f <= 1.0f ? f : 1.0f);
@@ -2624,9 +2624,9 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(char* e) {
     bool player = false;
     bool ok = true;
     if ((e[0x36] & 7) != 3 || !(player = *(int*)(e + 0x598) == 0)) {
-        char* pp = (char*)gPlayerInfos[gPlayerIndex].m_ped;
-        char* veh = *(char**)(pp + 0x58c);
-        if ((*(unsigned*)(pp + 0x46c) & 0x100) && veh) {
+        CPlayerPed* pp = gPlayerInfos[gPlayerIndex].m_ped;
+        char* veh = *(char**)((char*)pp + 0x58c);
+        if ((*(unsigned*)((char*)pp + 0x46c) & 0x100) && veh) {
             float* v = (float*)(veh + 0x44);
             if (0.09f < v[2] * v[2] + v[0] * v[0] + v[1] * v[1])
                 ok = false;
@@ -2739,8 +2739,8 @@ static char* NextShadowEntity_749(CPtrNode*& n, float minX, float minY, float ma
             continue;
         char* m = *(char**)(e + 0x14);
         CVector* ep = m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
-        char* col = (char*)gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
-        if (pos->z - zDist < *(float*)(col + 0x14) + ep->z && *(float*)(col + 8) + ep->z < pos->z)
+        CColModel* col = gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
+        if (pos->z - zDist < *(float*)((char*)col + 0x14) + ep->z && *(float*)((char*)col + 8) + ep->z < pos->z)
             return e;
     }
     return 0;
@@ -2891,11 +2891,11 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
         return;
     CRealTimeShadow* rts = (CRealTimeShadow*)shadow;
     CShadowCamera* cam = rts->GetCam();
-    char* colModel = (char*)gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
-    char* col = *(char**)(colModel + 0x2c);
+    CColModel* colModel = gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
+    char* col = *(char**)((char*)colModel + 0x2c);
     if (!col)
         return;
-    ColModelGetTrianglePlanes(colModel);
+    ColModelGetTrianglePlanes(((char*)colModel));
     CVector xAxis;
     xAxis.x = 1.0f;
     xAxis.y = 0.0f;
@@ -3515,11 +3515,11 @@ void ColModelGetTrianglePlanes(char* col); // 0x417100
 void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
                                void** polys, char* light, int type) {
-    char* colModel = (char*)gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
-    char* col = *(char**)(colModel + 0x2c);
+    CColModel* colModel = gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
+    char* col = *(char**)((char*)colModel + 0x2c);
     if (!col || !*(short*)(col + 4))
         return;
-    ColModelGetTrianglePlanes(colModel);
+    ColModelGetTrianglePlanes(((char*)colModel));
     if (!*(void**)(e + 0x14)) {
         ((CEntity*)e)->AllocateMatrix();
         ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));

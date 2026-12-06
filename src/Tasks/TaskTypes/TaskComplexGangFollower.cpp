@@ -109,7 +109,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
     }
     if (m_pSubTask->GetTaskType() == 0x2c5)
         return m_pSubTask;
-    char* walk = (char*)GetAssociation(ped->m_rwObject, 0);
+    CAnimBlendAssociation* walk = GetAssociation(ped->m_rwObject, 0);
     CPed* leader = (CPed*)field_10;
     int m = ((CPedIntelligence*)leader->m_intelligence)->GetMoveStateFromGoToTask();
     bool running = m == 4 || m == 6 || m == 7;
@@ -153,23 +153,23 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
                             target.y = lm->up.y * 2.0 + target.y;
                             target.z = lm->up.z * 2.0 + target.z;
                             if (walk) {
-                                float sp = (float)(*(float*)(walk + 0x24) - 0.0125);
+                                float sp = (float)(walk->speed - 0.0125);
                                 if (sp < 0.85)
                                     sp = 0.85f;
-                                *(float*)(walk + 0x24) = sp;
+                                walk->speed = sp;
                                 sync = true;
                             }
                         } else if (walk) {
-                            float sp = *(float*)(walk + 0x24);
-                            ped->SetMoveAnimSpeed(walk);
-                            float want = *(float*)(walk + 0x24);
+                            float sp = walk->speed;
+                            ped->SetMoveAnimSpeed(((char*)walk));
+                            float want = walk->speed;
                             if (!AreAudioFloatsEqual(sp, want, 0.013f)) {
                                 if (want < sp)
                                     sp = (float)(sp - 0.0125);
                                 else
                                     sp = (float)(sp + 0.0125);
                             }
-                            *(float*)(walk + 0x24) = sp;
+                            walk->speed = sp;
                             sync = true;
                         }
                     }
@@ -237,15 +237,15 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
     CEntity* held = (CEntity*)(((CPed*)ped)->GetHeldEntity());
     if (held) {
         char* a1 = (char*)GetAssociation(ped->m_rwObject, 0x12b);
-        char* a2 = (char*)GetAssociation(ped->m_rwObject, 0x12c);
+        CAnimBlendAssociation* a2 = GetAssociation(ped->m_rwObject, 0x12c);
         char* a3 = (char*)GetAssociation(ped->m_rwObject, 0x12d);
-        char* a4 = (char*)GetAssociation(ped->m_rwObject, 0x12e);
+        CAnimBlendAssociation* a4 = GetAssociation(ped->m_rwObject, 0x12e);
         bool anim = a1 || a2 || a3 || a4;
         if (anim) {
             if (gIkMgr.Func_635f30(ped))
                 gIkMgr.Func_636020(ped, 250);
             ped->field_474 |= 0x400000;
-            if ((a2 && 0.5f > *(float*)(a2 + 0x20)) || (!(a2 && 0.5f > *(float*)(a2 + 0x20)) && a4 && 0.5f > *(float*)(a4 + 0x20))) {
+            if ((a2 && 0.5f > a2->currentTime) || (!(a2 && 0.5f > a2->currentTime) && a4 && 0.5f > a4->currentTime)) {
                 if (!field_48) {
                     field_40 = gTimeMs;
                     field_44 = 0xa8c;

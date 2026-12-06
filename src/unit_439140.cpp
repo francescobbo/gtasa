@@ -65,8 +65,8 @@ void Draft_435f40(char* veh, float* steer, float* gas, float* brake, char* handb
 // Complete the steering dispatch as the respective mission modes are reconstructed.
 // 0x439140
 void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake) {
-    char* bytes = (char*)vehicle;
-    int mission = (signed char)bytes[0x3ba];
+    CVehicle* bytes = vehicle;
+    int mission = (signed char)((char*)bytes)[0x3ba];
     switch (mission) {
         case 0:
         case 10:
@@ -96,52 +96,52 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 9:
         case 0xd:
         case 0x18: {
-            const CVector& destination = *(CVector*)(bytes + 0x3ec);
-            SteerTowardDestination(bytes, 0, destination.x, destination.y, steer, gas, brake, handbrake);
+            const CVector& destination = *(CVector*)((char*)bytes + 0x3ec);
+            SteerTowardDestination(((char*)bytes), 0, destination.x, destination.y, steer, gas, brake, handbrake);
             return;
         }
         case 0x10:
         case 0x37: {
-            CEntity* target = *(CEntity**)(bytes + 0x41c);
+            CEntity* target = *(CEntity**)((char*)bytes + 0x41c);
             const CVector& destination = *target->GetPosition();
-            SteerTowardDestination(bytes, (char*)target, destination.x, destination.y, steer, gas, brake, handbrake);
+            SteerTowardDestination(((char*)bytes), (char*)target, destination.x, destination.y, steer, gas, brake, handbrake);
             return;
         }
         case 0x19: {
             CVector playerX, playerY;
             float x = FindPlayerCoors_560ce0(&playerX, -1)->x;
             float y = FindPlayerCoors_560ce0(&playerY, -1)->y;
-            SteerTowardDestination(bytes, 0, x, y, steer, gas, brake, handbrake);
+            SteerTowardDestination(((char*)bytes), 0, x, y, steer, gas, brake, handbrake);
             return;
         }
         case 7:
         case 0x1b:
         case 0x1c:
             return;
-        case 0x14: Draft_42c2f0(bytes); return;
-        case 0x16: Func_424ea0((intptr_t)bytes); return;
+        case 0x14: Draft_42c2f0(((char*)bytes)); return;
+        case 0x16: Func_424ea0((intptr_t)(char*)bytes); return;
         case 0x17:
-        case 0x38: Draft_4312e0(bytes); return;
+        case 0x38: Draft_4312e0(((char*)bytes)); return;
         case 0x23:
-        case 0x3b: Func_42b390((intptr_t)bytes); return;
-        case 0x24: Func_424610((intptr_t)bytes); return;
-        case 0x25: Func_424f10((intptr_t)bytes); return;
+        case 0x3b: Func_42b390((intptr_t)(char*)bytes); return;
+        case 0x24: Func_424610((intptr_t)(char*)bytes); return;
+        case 0x25: Func_424f10((intptr_t)(char*)bytes); return;
         case 0x26: Func_42c410((CHeli*)bytes); return;
         case 0x27:
-        case 0x29: Draft_42c440(bytes); return;
-        case 0x28: Draft_42c820(bytes); return;
-        case 0x2a: Func_42ca30((intptr_t)bytes); return;
+        case 0x29: Draft_42c440(((char*)bytes)); return;
+        case 0x28: Draft_42c820(((char*)bytes)); return;
+        case 0x2a: Func_42ca30((intptr_t)(char*)bytes); return;
         case 0x2d:
-        case 0x31: Draft_4362e0(bytes, steer, gas, brake, handbrake); return;
+        case 0x31: Draft_4362e0(((char*)bytes), steer, gas, brake, handbrake); return;
         case 0x2e:
-        case 0x32: Draft_435f40(bytes, steer, gas, brake, handbrake); return;
+        case 0x32: Draft_435f40(((char*)bytes), steer, gas, brake, handbrake); return;
         case 0x2f:
-        case 0x30: Draft_42cad0(bytes); return;
-        case 0x33: Draft_42cc60(bytes); return;
+        case 0x30: Draft_42cad0(((char*)bytes)); return;
+        case 0x33: Draft_42cc60(((char*)bytes)); return;
         case 0x39: Func_424fb0((CPlane*)bytes); return;
         case 0x3a: Func_425020((CHeli*)bytes); return;
-        case 0x3e: Draft_42b4a0(bytes); return;
-        case 0x3f: Func_431280((intptr_t)bytes); return;
+        case 0x3e: Draft_42b4a0(((char*)bytes)); return;
+        case 0x3f: Func_431280((intptr_t)(char*)bytes); return;
         default: {
             static const unsigned labels[] = {
                 0x4399e4,
@@ -222,17 +222,17 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
 
 // 0x43a050
 void DriveBikeAI(CVehicle* vehicle) {
-    char* v = (char*)vehicle;
-    int recording = (signed char)v[0x424];
+    CVehicle* v = vehicle;
+    int recording = (signed char)((char*)v)[0x424];
     if (recording >= 0 && !gUseCarAI[recording])
         return;
     UpdateVehicleRoadCollision_423650(vehicle);
-    *(int*)(v + 0x420) = 0;
+    *(int*)((char*)v + 0x420) = 0;
 
-    unsigned char& mission = *(unsigned char*)(v + 0x3ba);
-    unsigned char& action = *(unsigned char*)(v + 0x3bb);
-    unsigned& actionEnd = *(unsigned*)(v + 0x3bc);
-    if (!*(void**)(v + 0x41c)) {
+    unsigned char& mission = *(unsigned char*)((char*)v + 0x3ba);
+    unsigned char& action = *(unsigned char*)((char*)v + 0x3bb);
+    unsigned& actionEnd = *(unsigned*)((char*)v + 0x3bc);
+    if (!*(void**)((char*)v + 0x41c)) {
         switch (mission) {
             case 0xf:
             case 0x10:
@@ -263,24 +263,24 @@ void DriveBikeAI(CVehicle* vehicle) {
     float brake = 0.0f;
     char handbrake = 0;
     unsigned now = gTimeMs;
-    unsigned char& flags = *(unsigned char*)(v + 0x3dc);
+    unsigned char& flags = *(unsigned char*)((char*)v + 0x3dc);
     if (flags & 1) {
         brake = 0.2f;
         const CVector& p = *vehicle->GetPosition();
         if (gPaths.ArePathsLoaded((float)(p.x - 270.0), (float)(p.x + 270.0),
                                   (float)(p.y - 270.0), (float)(p.y + 270.0))) {
             flags &= ~1;
-            Func_434e70_4367(v);
+            Func_434e70_4367(((char*)v));
         }
     } else {
         if ((flags & 2) && mission != 0xb && mission != 0) {
             action = 0x16;
             actionEnd = now + 2000;
             flags &= ~2;
-            int previous = *(int*)(v + 0x390);
-            *(int*)(v + 0x390) = *(int*)(v + 0x394);
-            *(int*)(v + 0x394) = previous;
-            *(int*)(v + 0x398) = previous;
+            int previous = *(int*)((char*)v + 0x390);
+            *(int*)((char*)v + 0x390) = *(int*)((char*)v + 0x394);
+            *(int*)((char*)v + 0x394) = previous;
+            *(int*)((char*)v + 0x398) = previous;
         }
 
         switch (action) {
@@ -289,8 +289,8 @@ void DriveBikeAI(CVehicle* vehicle) {
                 brake = action == 1 ? 0.2f : 1.0f;
                 if (actionEnd < now) {
                     action = 0;
-                    *(unsigned*)(v + 0x3ac) = now;
-                    *(unsigned*)(v + 0x3b0) = now;
+                    *(unsigned*)((char*)v + 0x3ac) = now;
+                    *(unsigned*)((char*)v + 0x3b0) = now;
                 }
                 break;
             case 3:
@@ -312,7 +312,7 @@ void DriveBikeAI(CVehicle* vehicle) {
                 if (actionEnd < now) {
                     action = 0;
                     if (reverse)
-                        *(unsigned*)(v + 0x3ac) = now;
+                        *(unsigned*)((char*)v + 0x3ac) = now;
                 }
                 break;
             }
@@ -351,16 +351,16 @@ void DriveBikeAI(CVehicle* vehicle) {
             case 0xd:
             case 0xe:
                 gas = -0.75f;
-                steer = Func_429a70_41e(v);
+                steer = Func_429a70_41e(((char*)v));
                 if (action == 0xe)
                     steer = -steer;
                 if (actionEnd < now) {
                     action = 0;
-                    *(unsigned*)(v + 0x3ac) = now;
+                    *(unsigned*)((char*)v + 0x3ac) = now;
                 }
                 break;
             case 0x13: {
-                float current = *(float*)(v + 0x494);
+                float current = *(float*)((char*)v + 0x494);
                 float step = (float)(gTimeStep * 0.05);
                 steer = current <= 0.0f ? current - step : current + step;
                 if (current <= 0.0f && steer < -0.5f) steer = -0.5f;
@@ -372,7 +372,7 @@ void DriveBikeAI(CVehicle* vehicle) {
                 break;
             }
             case 0x17: {
-                steer = *(float*)(v + 0x494);
+                steer = *(float*)((char*)v + 0x494);
                 gas = 1.0f;
                 CVector forward;
                 ((CPlaceable*)vehicle)->GetForward(&forward);
@@ -391,13 +391,13 @@ void DriveBikeAI(CVehicle* vehicle) {
                 break;
         }
     }
-    *(float*)(v + 0x494) = steer;
-    *(float*)(v + 0x49c) = gas;
-    v[0x428] = (v[0x428] & ~0x20) | ((handbrake & 1) << 5);
-    *(float*)(v + 0x4a0) = brake;
+    *(float*)((char*)v + 0x494) = steer;
+    *(float*)((char*)v + 0x49c) = gas;
+    ((char*)v)[0x428] = (((char*)v)[0x428] & ~0x20) | ((handbrake & 1) << 5);
+    *(float*)((char*)v + 0x4a0) = brake;
     if (vehicle->m_modelIndex == 0x21b) {
-        *(float*)(v + 0x994) = gas;
-        *(float*)(v + 0x988) = steer;
+        *(float*)((char*)v + 0x994) = gas;
+        *(float*)((char*)v + 0x988) = steer;
     }
 }
 
@@ -906,7 +906,7 @@ void Func_43ac90() {
 void MoreBulkCall_43b160() {
     // the value is converted before the call (original: movzx, fild, fstp to the same slot)
     float value = (float)g_c1021f;
-    void* ped = FindPlayerPed(-1);
+    CPlayerPed* ped = FindPlayerPed(-1);
     *(float*)((char*)ped + 0x540) = value;
     // the original calls FindPlayerVehicle(-1, false) again for every access below (no value is kept)
     if (FindPlayerVehicle(-1, false)) {
@@ -919,9 +919,9 @@ void MoreBulkCall_43b160() {
             *(float*)((char*)FindPlayerVehicle(-1, false) + 0x8e4) = 0.0f;
         else
             *(float*)((char*)FindPlayerVehicle(-1, false) + 0x7bc) = 0.0f;
-        void* veh = FindPlayerVehicle(-1, false);
+        CVehicle* veh = FindPlayerVehicle(-1, false);
         typedef void(__thiscall * FixFn)(void*);
-        (*(FixFn*)(*(char**)veh + 200))(veh);
+        (*(FixFn*)(*(char**)veh + 200))(((void*)veh));
     }
 }
 
@@ -969,11 +969,11 @@ void Func_43b9a0() {
 
 // 0x43b9f0
 void Func_43b9f0() {
-    void* ped = FindPlayerPed(-1);
+    CPlayerPed* ped = FindPlayerPed(-1);
     if (((CPed*)ped)->GetIntelligence()->GetTaskJetPack() == 0) {
         CTask* task = new CTaskSimpleJetPack(0, g_8a1f80, 0, 0);
         CEventScriptCommand ev(3, task, false);
-        void* p = FindPlayerPed(-1);
+        CPlayerPed* p = FindPlayerPed(-1);
         void* q = *(void**)((char*)p + 0x47c);
         ((CEventGroup*)((char*)q + 0x68))->Add(&ev, false);
     }
@@ -1041,7 +1041,7 @@ void Func_43c0a0() {
                             unsigned int mask = GetPedTypeBit(j);
                             ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(4, mask);
                         } while (++j <= 0x16);
-                        void* nearest = ((CPedIntelligence*)*(char**)((char*)ped + 0x47c))->m_pedScanner.GetClosestPedInRange();
+                        CEntity* nearest = ((CPedIntelligence*)*(char**)((char*)ped + 0x47c))->m_pedScanner.GetClosestPedInRange();
                         if (nearest) {
                             CEventAcquaintancePedHate ev((CPed*)nearest);
                             ev.field_e = 1000;
@@ -1070,7 +1070,7 @@ void BulkCall_43c1f0() {
                     if (!((CPed*)ped)->IsPlayer()) {
                         unsigned int mask = GetPedTypeBit(0);
                         ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(4, mask); // offset was 0x4bc: asm 0x43c276 is lea ecx,[esi+0x4e0]
-                        void* player = FindPlayerPed(-1);
+                        CPlayerPed* player = FindPlayerPed(-1);
                         CEventAcquaintancePedHate ev((CPed*)player);
                         ev.field_e = 1000;
                         ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add(&ev, false);

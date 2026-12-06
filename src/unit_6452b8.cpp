@@ -1355,8 +1355,8 @@ void CTaskComplexDestroyCarMelee::Func_6497b0(void* e) {
     CVector d;
     d.x = p->x - m_VehPos.x;
     d.y = p->y - m_VehPos.y;
-    char* model = ((char*)gModelInfos[((CEntity*)m_VehToDestroy)->m_modelIndex]);
-    float z = (float)(*(float*)(*(char**)(model + 0x14) + 0x24) + g_8a1e18);
+    CBaseModelInfo* model = gModelInfos[((CEntity*)m_VehToDestroy)->m_modelIndex];
+    float z = (float)(*(float*)(*(char**)((char*)model + 0x14) + 0x24) + g_8a1e18);
     m_MaxAtkRange = z;
     m_MaxArriveRange = z;
     this->m_MaxAtkAngleRad = (float)atan2(d.x, -d.y);
@@ -1503,8 +1503,8 @@ void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped) { // thiscall
             return 0;
         if (((intptr_t)target->m_pVehicle) != 0) {
             CEntity* veh = (CEntity*)target->m_pVehicle;
-            char* model = ((char*)gModelInfos[veh->m_modelIndex]);
-            float r = *(float*)(*(char**)(model + 0x14) + 0x24);
+            CBaseModelInfo* model = gModelInfos[veh->m_modelIndex];
+            float r = *(float*)(*(char**)((char*)model + 0x14) + 0x24);
             return new CSeekStandard((CEntity*)target->m_pVehicle, 20000, 1000, r + (float)g_8a1dc0, g_8a1f38, g_8a1f38, 1, 1);
         }
     } else {

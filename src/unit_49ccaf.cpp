@@ -275,7 +275,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6e2: { // task 0x46fc70 (ped, target (object pool handle), time, radius)
             CollectParameters(4);
             int ped = gScriptParams[0].iParam;
-            char* other = (char*)gObjectPool->GetAtRef(gScriptParams[1].iParam);
+            CCutsceneObject* other = gObjectPool->GetAtRef(gScriptParams[1].iParam);
             int time = gScriptParams[2].iParam;
             float r = PF_1700(3);
             char* t = (char*)new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)other, time, 1000, r, 2.0f, 2.0f, true, true);
@@ -295,7 +295,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6e4: { // task arrest ped (ped, target ped)
             CollectParameters(2);
-            char* target = (char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
+            CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
             int ped = gScriptParams[0].iParam;
             CTaskComplexArrestPed* t = new CTaskComplexArrestPed((CPed*)target);
             GivePedScriptedTask(ped, t, command);
@@ -342,7 +342,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6e7: { // vehicle (handle) 0x71d740 (model; < 0: script model), its eax result stored
             CollectParameters(2);
-            char* veh = (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             gScriptParams[0].iParam = ((CVehicle*)veh)->Func_71d740(ScriptModel_lb7(gScriptParams[1].iParam));
             StoreParameters(1);
             return 0;
@@ -420,10 +420,10 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                     n--;
                     if (found)
                         break;
-                    char* o = (char*)gPedPool->GetAt(n);
-                    if (o && o != (char*)ped) {
-                        char* om = *(char**)(o + 0x14);
-                        const float* op = om ? (float*)(om + 0x30) : (float*)(o + 4);
+                    CPed* o = gPedPool->GetAt(n);
+                    if (o && (char*)o != (char*)ped) {
+                        char* om = *(char**)((char*)o + 0x14);
+                        const float* op = om ? (float*)(om + 0x30) : (float*)((char*)o + 4);
                         CVector d = {op[0] - p.x, op[1] - p.y, op[2] - p.z};
                         if (r2 > d.MagnitudeSqr())
                             found = 1;
@@ -523,7 +523,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             int ped = gScriptParams[0].iParam;
             int time = gScriptParams[2].iParam;
             float angle = (float)(gScriptParams[4].fParam * PI / 180.0);
-            char* target = (char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
+            CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
             char* t = (char*)new CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>((CEntity*)target, time < 0 ? 50000 : time, 1000, 1.0f, 2.0f, 2.0f, true, true);
             // unchecked, as in the original
             *(float*)(t + 0x44) = radius;
@@ -544,7 +544,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 time = 999999;
             CVector pos = {x, y, z};
             if (ped != -1) {
-                char* p = (char*)gPedPool->GetAtRef(ped);
+                CPed* p = gPedPool->GetAtRef(ped);
                 gIkMgr.Func_636750("COMMAND_TASK_LOOK_AT_COORD", (CPed*)p, 0, time, -1, &pos, 0, 0.25f, 500, 6, 1);
             } else {
                 CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt(0, time, -1, pos, 1, 0.25f, 1000, 3);
@@ -725,8 +725,8 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6c9: { // ped (handle) out of its group unless it leads it, the group processed
             CollectParameters(1);
-            char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char* g = FindPedGroupOf(ped);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            char* g = FindPedGroupOf(((char*)ped));
             if (g && !((CPedGroup*)g)->membership.IsLeader((CPed*)ped)) {
                 ((CPedGroup*)g)->membership.Func_616d30((CPed*)ped);
                 ((CPedGroup*)g)->Process();
@@ -778,7 +778,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6ee:
         case 0x6ef: { // condition: ped (handle) member / leader of group (handle)
             CollectParameters(2);
-            char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             unsigned i = GetActualScriptThingIndex(gScriptParams[1].iParam, 8);
             char r = 0;
             if (i <= 7) {

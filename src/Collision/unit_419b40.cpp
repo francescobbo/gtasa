@@ -305,28 +305,28 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
     int o = spheres * 20 + 0x30;
     int ob = o + (disks ? lines * 36 : lines * 32);
     m_pColData = (CColData*)RwMalloc(((ob + boxes * 28 + verts * 6 + 3) & ~3) + tris * 8, 0);
-    char* base = (char*)m_pColData;
+    CColData* base = m_pColData;
     m_pColData->m_nNumSpheres = (short)spheres;
     m_pColData->field_6 = (unsigned char)lines;
     m_pColData->m_nNumBoxes = (short)boxes;
     m_pColData->m_nNumTriangles = (short)tris;
-    m_pColData->m_pSpheres = (CColSphere*)(base + 0x30);
+    m_pColData->m_pSpheres = (CColSphere*)((char*)base + 0x30);
     if (lines) {
-        m_pColData->field_10 = base + o;
+        m_pColData->field_10 = (char*)base + o;
         o += disks ? lines * 36 : lines * 32;
     } else
         m_pColData->field_10 = 0;
     if (boxes) {
-        m_pColData->m_pBoxes = (CColBox*)(base + o);
+        m_pColData->m_pBoxes = (CColBox*)((char*)base + o);
         o += boxes * 28;
     } else
         m_pColData->m_pBoxes = 0;
     if (verts) {
-        m_pColData->m_pVertices = base + o;
+        m_pColData->m_pVertices = (char*)base + o;
         o = (verts * 6 + o + 3) & ~3;
     } else
         m_pColData->m_pVertices = 0;
-    m_pColData->m_pTriangles = tris ? (CColTriangle*)(base + o) : 0;
+    m_pColData->m_pTriangles = tris ? (CColTriangle*)((char*)base + o) : 0;
     m_pColData->m_pTrianglePlanes = 0;
     m_pColData->field_7 = (m_pColData->field_7 & ~1) | (disks & 1);
 }

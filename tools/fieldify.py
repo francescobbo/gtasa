@@ -24,6 +24,7 @@ file that fails is bisected and the failing sites are left as they were.
 Usage:
   python3 -I tools/fieldify.py [FILE...]            report only: build/fieldify/sites.tsv + summary
   python3 -I tools/fieldify.py --apply [FILE...]    rewrite, gate-check, keep what compiles
+  python3 -I tools/fieldify.py --apply --exact      only sites where the field has the read's type (no puns, no pads)
   python3 -I tools/fieldify.py --why NOFIELD        list the classes/offsets that need a field (header work)
   python3 -I tools/fieldify.py --retyped            list fields read as pointers (`*(T**)&p->field`) but declared
                                                     as integers: they must become pointers for 64-bit
@@ -51,6 +52,17 @@ OUT = os.path.join(ROOT, "build", "fieldify")
 
 
 # ---------------------------------------------------------------- libclang
+
+_RP = {}
+
+
+def rpath(name):
+    """os.path.realpath, cached: it is asked once per syntax node (it was 64% of the scan time)."""
+    r = _RP.get(name)
+    if r is None:
+        r = _RP[name] = os.path.realpath(name)
+    return r
+
 
 def load_clang():
     try:
@@ -401,7 +413,8 @@ def scan_unit(path):
     srcs = {}
     accessors = set()  # macros whose body is one raw-offset access and nothing else
     for c in tu.cursor.get_children():
-        if c.kind == K.MACRO_DEFINITION and c.location.file is not None:
+        if c.kind == K.MACRO_DEFINITION and c.location.file is not None \
+                and rpath(c.location.file.name).startswith(ROOT):
             toks = [t.spelling for t in c.get_tokens()]
             if len(toks) < 2:
                 continue
@@ -420,49 +433,55 @@ def scan_unit(path):
                                                       "SubAssign", "ShlAssign", "ShrAssign", "AndAssign", "XorAssign",
                                                       "OrAssign") if hasattr(ci.BinaryOperator, n)}
 
-    def mark(c):
-        c = strip(c)
-        if c is not None and c.kind == K.DECL_REF_EXPR and c.referenced is not None:
-            MODIFIED.add(dkey(c.referenced))
-
-    def premark(c):
-        loc = c.location
-        if loc.file is not None and not os.path.realpath(loc.file.name).startswith(ROOT):
-            return
-        if c.kind in (K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR):
-            kids = list(c.get_children())
-            try:
-                op = c.binary_operator
-            except Exception:
-                op = None
-            if kids and (c.kind == K.COMPOUND_ASSIGNMENT_OPERATOR or op in ASSIGN):
-                mark(kids[0])
-        elif c.kind == K.UNARY_OPERATOR:
-            kids = list(c.get_children())
-            ut = canon(c.type)
-            # anything but a plain read: ++/--/& (pointer result from a non-pointer, or same-typed inc/dec)
-            toks = [t.spelling for t in c.get_tokens()]
-            if kids and (not toks or toks[0] in ("++", "--", "&") or toks[-1] in ("++", "--")):
-                mark(kids[0])
-        elif c.kind == K.VAR_DECL and canon(c.type).kind in (ci.TypeKind.LVALUEREFERENCE,):
-            for k in c.get_children():
-                if k.kind.is_expression():
-                    mark(k)  # bound to a non-const reference: may be written through it
-        for k in c.get_children():
-            premark(k)
-
-    premark(tu.cursor)
-
     def text_of(fname):
         if fname not in srcs:
             srcs[fname] = open(fname, encoding="latin-1").read()
         return srcs[fname]
 
-    def visit(c, parents):
-        loc = c.location
-        if loc.file is not None and not os.path.realpath(loc.file.name).startswith(ROOT):
-            return
-        if c.kind == K.UNARY_OPERATOR:
+    def mark(c):
+        c = strip(c)
+        if c is not None and c.kind == K.DECL_REF_EXPR and c.referenced is not None:
+            MODIFIED.add(dkey(c.referenced))
+
+    pending = []  # (unary operator, its parents): matched after the walk, when MODIFIED is complete
+
+    def walk(c, parents, depth):
+        # one walk for both jobs. The file test only near the top: what is inside a declaration is in its file.
+        if depth <= 2:
+            loc = c.location
+            if loc.file is not None and not rpath(loc.file.name).startswith(ROOT):
+                return
+        kind = c.kind
+        kids = list(c.get_children())
+        if kind == K.BINARY_OPERATOR or kind == K.COMPOUND_ASSIGNMENT_OPERATOR:
+            try:
+                op = c.binary_operator
+            except Exception:
+                op = None
+            if kids and (kind == K.COMPOUND_ASSIGNMENT_OPERATOR or op in ASSIGN):
+                mark(kids[0])
+        elif kind == K.UNARY_OPERATOR:
+            # anything but a plain read: ++/--/&. The operator comes from the source text (tokenising every
+            # unary operator was most of the scan time).
+            e = c.extent
+            txt = None
+            if e.start.file is not None and e.end.file is not None and e.start.file.name == e.end.file.name:
+                txt = text_of(rpath(e.start.file.name))[e.start.offset:e.end.offset].strip()
+            if kids and (not txt or txt[:2] in ("++", "--") or txt[:1] == "&" or txt[-2:] in ("++", "--")
+                         or not re.match(r"[-+!~*&(]", txt)):  # not an operator at the start: a macro, be careful
+                mark(kids[0])
+            pending.append((c, parents))
+        elif kind == K.VAR_DECL and canon(c.type).kind in (ci.TypeKind.LVALUEREFERENCE,):
+            for k in kids:
+                if k.kind.is_expression():
+                    mark(k)  # bound to a non-const reference: may be written through it
+        if kids:
+            below = parents + [c]
+            for k in kids:
+                walk(k, below, depth + 1)
+
+    def visit_pending():
+        for c, parents in pending:
             m = match_deref(c)
             if m is not None:
                 sites.append(site(c, m, parents))
@@ -470,8 +489,6 @@ def scan_unit(path):
                 r = retyped(c)
                 if r is not None:
                     sites.append(r)
-        for k in c.get_children():
-            visit(k, parents + [c])
 
     def retyped(u):
         """`*(T*)&p->field` where T is a pointer and the field is not (left by --apply's retype form, or
@@ -499,7 +516,7 @@ def scan_unit(path):
         if tt.kind != ci.TypeKind.POINTER or ft.kind == ci.TypeKind.POINTER:
             return None
         e = u.extent
-        fname = os.path.realpath(e.start.file.name) if e.start.file else path
+        fname = rpath(e.start.file.name) if e.start.file else path
         field = mem.referenced
         arr = ""
         while field is None and mem.kind == K.ARRAY_SUBSCRIPT_EXPR:  # pad_7c[98]: name the array
@@ -515,7 +532,7 @@ def scan_unit(path):
 
     def site(u, m, parents):
         e = u.extent
-        fname = os.path.realpath(e.start.file.name) if e.start.file else path
+        fname = rpath(e.start.file.name) if e.start.file else path
         d = {"file": fname, "line": e.start.line, "start": e.start.offset, "end": e.end.offset}
         if m[0] is None:
             d["reason"] = m[1]
@@ -590,7 +607,8 @@ def scan_unit(path):
             d["reason"] = "in-header"
         return d
 
-    visit(tu.cursor, [])
+    walk(tu.cursor, [], 0)
+    visit_pending()
     # a header site shows up in every unit that includes it: keep one copy per position
     uniq = {}
     for s in sites:
@@ -716,7 +734,10 @@ def main():
         return 0
     byfile = collections.defaultdict(list)
     skip = skip_funcs()
+    exact_only = "--exact" in argv  # only a field of the same type and size, never a pad: no `(*(T*)&p->f)` puns
     for s in sites:
+        if exact_only and (not s.get("exact") or re.search(r"\b_?pad", s.get("new", ""))):
+            continue
         if "new" in s and not s.get("reason") and not any(s.get("func", "").endswith(f) for f in skip):
             byfile[s["file"]].append(s)
     total, failed = 0, 0

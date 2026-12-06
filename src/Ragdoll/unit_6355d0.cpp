@@ -44,7 +44,7 @@ extern char g_946362_636;                                                       
 // (by acos of the dot, scaled by +0x44 and the bone's weight; skipped when nearly aligned)
 // 0x635630
 void IKChain_c::Func_635630() {
-    char* first = (char*)m_Bones[0];
+    CIKBone* first = m_Bones[0];
     CVector* target = &m_OffsetPosWS;
     if (m_UpdateFlag) {
         CEntity* ent = this->m_Target;
@@ -67,11 +67,11 @@ void IKChain_c::Func_635630() {
     }
     for (int i = 0; i < this->m_BonesCount; i++) {
         CIKBone* b = m_Bones[i];
-        char* bb = (char*)b;
+        CIKBone* bb = b;
         CVector bpos = b->origin;
-        CVector epos = *(CVector*)(first + 0x6c);
+        CVector epos = first->origin;
         CVector off;
-        RwV3dTransformVector(&off, &m_EffectorPos, first + 0x3c);
+        RwV3dTransformVector(&off, &m_EffectorPos, (char*)first + 0x3c);
         epos.x += off.x;
         epos.y += off.y;
         epos.z += off.z;
@@ -106,7 +106,7 @@ void IKChain_c::Func_635630() {
         }
         CVector la;
         RtQuatTransformVectors_636(&la, &axis, 1, &inv);
-        RwFrameRotate_81ffd0(bb + 0x10, &la, ang, 2);
+        RwFrameRotate_81ffd0((char*)bb + 0x10, &la, ang, 2);
         if (g_946362_636)
             b->Func_635420(this->m_Blend);
         parent = b->field_2c;
@@ -196,11 +196,11 @@ void IKChain_c::UpdateTarget(char c) { m_UpdateFlag = c; }
 // distance from the first bone's origin (+0x6c..+0x74) to the target (+0x48); stored to *out when given.
 // true when range >= distance and the blend (+0x18) is above 0.98
 bool IKChain_c::Func_635c90(float range, float* out) {
-    char* first = (char*)m_Bones[0];
+    CIKBone* first = m_Bones[0];
     CVector d;
-    d.x = this->m_OffsetPosWS.x - *(float*)(first + 0x6c);
-    d.y = this->m_OffsetPosWS.y - *(float*)(first + 0x70);
-    d.z = this->m_OffsetPosWS.z - *(float*)(first + 0x74);
+    d.x = this->m_OffsetPosWS.x - first->origin.x;
+    d.y = this->m_OffsetPosWS.y - first->origin.y;
+    d.z = this->m_OffsetPosWS.z - first->origin.z;
     float dist = RwV3dLength(&d);
     if (out)
         *out = dist;
@@ -283,11 +283,11 @@ bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, 
                             float f, int a10) {
     CPed* ped = (CPed*)a3;
     this->m_Ped = ped;
-    void* clump = ped->m_rwObject;
+    RwObject* clump = ped->m_rwObject;
     char* skin = *(char**)(*(char**)(gPluginAnim + (char*)clump) + 0x10);
     if ((*skin & 0x20) || !(*skin & 0x80) || !(ped->field_474 & 0x20000000))
         return false;
-    void* h = GetAnimHierarchyFromSkinClump(clump);
+    void* h = GetAnimHierarchyFromSkinClump(((void*)clump));
     int k = RpHAnimIDGetIndex(h, a4);
     float* off = (float*)(*(char**)(skin + k * 24 + 0x10) + 0x10);
     if (off[0] == 0.0f && off[1] == 0.0f && off[2] == 0.0f)
@@ -383,8 +383,8 @@ void* CIkMgr::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, in
 // or for a range of 999 and more)
 // 0x636590
 bool CIkMgr::Func_636590(CPed* ped, float range) {
-    char* rw = (char*)ped->m_rwObject;
-    if (!rw || !(*(char**)(rw + 4) + 0x10))
+    RwObject* rw = ped->m_rwObject;
+    if (!rw || !(*(char**)((char*)rw + 4) + 0x10))
         return false;
     if (!((CPed*)ped)->IsAlive() || !ped->IsOnScreen())
         return false;
@@ -421,7 +421,7 @@ bool CIkMgr::Func_636670(CPed* ped) {
     }
     if ((ped->m_member50c.m_flags >> 4) & 1)
         return false;
-    void* clump = ped->m_rwObject;
+    RwObject* clump = ped->m_rwObject;
     if (GetAssociation((char*)clump, 0x12b) || GetAssociation((char*)clump, 0x12c) || GetAssociation((char*)clump, 0x12d))
         return false;
     return GetAssociation((char*)ped->m_rwObject, 0x12e) == 0;

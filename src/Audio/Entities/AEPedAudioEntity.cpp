@@ -745,19 +745,19 @@ void CAEPedAudioEntity::Func_4edce0() {
     if (!PED->IsPlayer())
         return;
     CPed* ped = PED;
-    char* fc = (((char*)ped->m_attachedTo));
-    if (fc && (fc[0x36] & 7) == 2 || ped->m_nPedFlags & 0x100)
+    CEntity* fc = ped->m_attachedTo;
+    if (fc && (((char*)fc)[0x36] & 7) == 2 || ped->m_nPedFlags & 0x100)
         onFoot = false;
     if (ped->m_pedState == 0x32 && ped->m_pVehicle) {
         int type = ped->m_pVehicle->m_nVehicleType;
         if (type == 9 || type == 0 && ((CVehicle*)ped->m_pVehicle)->IsOpenTopCar()) {
-            char* veh = (char*)PED->m_pVehicle;
-            float* v = (float*)(veh + 0x44);
+            CVehicle* veh = PED->m_pVehicle;
+            float* v = (float*)((char*)veh + 0x44);
             float s = sqrtf(v[1] * v[1] + v[0] * v[0] + v[2] * v[2]);
             if (s < 0.0f)
                 s = -s;
             if (s > 0.0f) {
-                float base = veh[0x1b8] == 2 ? -17.0f : -10.0f;
+                float base = ((char*)veh)[0x1b8] == 2 ? -17.0f : -10.0f;
                 speed = Clamp01_4ed(s - 0.0f);
                 vol = (float)(AudioLog10(speed) * 20.0 + base);
                 speed = g_bf09fc * speed + 0.8f;

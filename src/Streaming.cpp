@@ -976,9 +976,9 @@ void RequestDummyModelsNear_4097e0(float* pos) {
         i--;
         if (p->flags[i].free)
             continue;
-        char* d = (char*)&p->objects[i];
-        if (d && (*(unsigned*)(d + 0x1c) & 0x100) && IsEntityInRange(d, pos, range))
-            RequestModel_408b00(*(short*)(d + 0x22), 0);
+        CBuilding* d = &p->objects[i];
+        if (d && (d->m_flags & 0x100) && IsEntityInRange(((char*)d), pos, range))
+            RequestModel_408b00(d->m_modelIndex, 0);
     }
 }
 
@@ -2782,17 +2782,17 @@ void RequestBigBuildingsAndDummies_409990() {
         i--;
         if (bp->flags[i].free)
             continue;
-        char* o = (char*)&bp->objects[i];
+        CBuilding* o = &bp->objects[i];
         if (o)
-            RequestModel_408b00(*(short*)(o + 0x22), 0);
+            RequestModel_408b00(o->m_modelIndex, 0);
     }
     for (int i = dp->size; i;) {
         i--;
         if (dp->flags[i].free)
             continue;
-        char* o = (char*)&dp->objects[i];
+        CDummy* o = &dp->objects[i];
         if (o)
-            RequestModel_408b00(*(short*)(o + 0x22), 0);
+            RequestModel_408b00(o->m_modelIndex, 0);
     }
 }
 

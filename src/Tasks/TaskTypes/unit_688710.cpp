@@ -605,12 +605,12 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
     CTask* ev = other->m_intelligence->GetTaskManager()->GetSimplestActiveTask();
     if (ev->GetTaskType() != 0x2c5) return false; // slot 4 of the event
     if ((char*)c->m_driver != b) return false;
-    char* pt = (((char*)ped->m_pVehicle));
+    CVehicle* pt = ped->m_pVehicle;
     if (pt == 0) {
         if (((char*)c)[0x484] != 0) return false;
     } else {
-        if (pt != ((char*)c)) return false;
-        if (pt[0x484] != 1) return false;
+        if ((char*)pt != ((char*)c)) return false;
+        if (((char*)pt)[0x484] != 1) return false;
     }
     if (c->m_nMaxPassengers == 0) return false;
     if ((c->m_pHandling->m_nModelFlags >> 9) & 1) return false;
@@ -632,11 +632,11 @@ void Func_68a630() {
     char* p = *(char**)((*(char **)&(FindPlayerPed(-1))->m_playerData) + 0xa4);
     if (!p)
         return;
-    char* e = (char*)((CPedIntelligence*)*(char**)(p + 0x47c))->Func_61d280(0x51d);
+    CTask* e = ((CPedIntelligence*)*(char**)(p + 0x47c))->Func_61d280(0x51d);
     if (!e)
         return;
-    *(unsigned short*)(e + 0x2c) |= 4;
-    *(short*)(e + 0x2a) = 0;
+    *(unsigned short*)((char*)e + 0x2c) |= 4;
+    *(short*)((char*)e + 0x2a) = 0;
 }
 
 // 0x68a680
@@ -980,14 +980,14 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
         return m_pSubTask;
     }
     void* a12b = GetAssociation((char*)ped->m_rwObject, 0x12b);
-    char* a12c = (char*)GetAssociation((char*)ped->m_rwObject, 0x12c);
+    CAnimBlendAssociation* a12c = GetAssociation((char*)ped->m_rwObject, 0x12c);
     void* a12d = GetAssociation((char*)ped->m_rwObject, 0x12d);
-    char* a12e = (char*)GetAssociation((char*)ped->m_rwObject, 0x12e);
+    CAnimBlendAssociation* a12e = GetAssociation((char*)ped->m_rwObject, 0x12e);
     if (a12b || a12c || a12d || a12e) {
         if (gIkMgr.Func_635f30(ped))
             gIkMgr.Func_636020(ped, 0xfa);
         ped->field_474 |= 0x400000;
-        if (((a12c && *(float*)(a12c + 0x20) < 0.5f) || (a12e && *(float*)(a12e + 0x20) < 0.5f)) && !field_30) {
+        if (((a12c && a12c->currentTime < 0.5f) || (a12e && a12e->currentTime < 0.5f)) && !field_30) {
             field_28 = gTimeMs;
             field_2c = 0xa8c;
             field_30 = 1;
@@ -1501,7 +1501,7 @@ void* CTaskComplexSeekEntityXYOffset::ControlSubTask(void* p) {
 tail:
     e = entity;
     if (e && e->m_type == 3 && ((CPed*)e)->IsPlayer()) {
-        char* pl = (char*)FindPlayerPed(-1);
+        CPlayerPed* pl = FindPlayerPed(-1);
         int g = (((CPed*)pl)->m_playerData)->m_nPlayerGroup;
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->m_nMoveState;
@@ -1943,10 +1943,10 @@ void IncrementStat_572cd0(unsigned short stat, float v);                        
 // The 0x6904d2-0x6906da timer chain is left as gta_missing_at (its x87 and 0x685fd0/0x501ec0 calls are not written yet).
 void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     int param_2 = (int)(intptr_t)p_param_2;
-    void* self = this;
+    CTaskComplexProstituteSolicit* self = this;
     unsigned short& F = this->field_2c;
     unsigned short& TM = this->field_2a;
-    void* sub = this->m_pSubTask;
+    CTask* sub = this->m_pSubTask;
     int ped = this->field_c;
 
     // flags bit 8 follows bit 1 (sic: this is how the original sets it)
@@ -1968,18 +1968,18 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
             }
             return this->m_pSubTask;
         }
-        if (SlotCall4_688(sub) == 0x2c0) return this->m_pSubTask;
+        if (SlotCall4_688(((void*)sub)) == 0x2c0) return this->m_pSubTask;
         typedef char(__thiscall * Fn6)(void*, int, int, int);
-        if (!((Fn6)(*(void***)sub)[6])(sub, param_2, 1, 0)) return this->m_pSubTask;
+        if (!((Fn6)(*(void***)sub)[6])(((void*)sub), param_2, 1, 0)) return this->m_pSubTask;
         return (void*)(intptr_t)(this->Func_68f7d0(0x2c0, param_2));
     }
 
     typedef unsigned int(__thiscall * Fn8)(void*, int);
-    if (SlotCall4_688(sub) == 0xcb) {
+    if (SlotCall4_688(((void*)sub)) == 0xcb) {
         if (Func_551c30_68ff(0xc007e8, 0)) {
             F |= 0x400;
             if (ped) ((CPed*)(intptr_t)ped)->Say(0xc4, 0, 1.0f, 0, 0, 0);
-            return (void*)(intptr_t)(((Fn8)(*(void***)self)[8])(self, param_2));
+            return (void*)(intptr_t)(((Fn8)(*(void***)self)[8])(((void*)self), param_2));
         }
         if (!gPads[0].Func_551c60()) return this->m_pSubTask;
         if (ped) ((CPed*)(intptr_t)ped)->Say(0xc3, 0, 1.0f, 0, 0, 0);
@@ -1987,7 +1987,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
         return this->m_pSubTask;
     }
 
-    if (SlotCall4_688(sub) == 0x38b || SlotCall4_688(sub) == 0x2bc) {
+    if (SlotCall4_688(((void*)sub)) == 0x38b || SlotCall4_688(((void*)sub)) == 0x2bc) {
         int obj = *(int*)(ped + 0x58c);
         int tgt = *(int*)(obj + 0x14);
         float* p = tgt ? (float*)(tgt + 0x30) : (float*)(obj + 4);
@@ -1997,7 +1997,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
         if (dx * dx + dy * dy + dz * dz > g_8a1f5c_68ff) F |= 4;
         return this->m_pSubTask;
     }
-    if (SlotCall4_688(sub) != 0x2d5) return this->m_pSubTask;
+    if (SlotCall4_688(((void*)sub)) != 0x2d5) return this->m_pSubTask;
 
     if (g_bfc4f8_68ff == 1) {
         F = (F & 0xfeff) | 0x880;
@@ -2020,7 +2020,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
         this->field_1c = now;
     }
 
-    char* player = (char*)FindPlayerWanted(-1);
+    CWanted* player = FindPlayerWanted(-1);
     if ((unsigned)now > (unsigned)this->field_20) {
         F &= 0xffc7;
         this->field_20 = now + 1000;
@@ -2038,7 +2038,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
             float len = (float)d.MagnitudeSqr();
             if (len <= g_8b7ac8_68ff) F |= 0x10;
             if (len <= g_8a4060_68ff) F |= 8;
-            if (*(int*)(other + 0x598) == 6 && (F & 2) && player && *(int*)(player + 0x2c) < 1) {
+            if (*(int*)(other + 0x598) == 6 && (F & 2) && player && player->m_WantedLevel < 1) {
                 char* o = *(char**)(ped + 0x58c);
                 unsigned char bl = (unsigned char)o[0x1c];
                 *(int*)(o + 0x1c) &= ~1;
@@ -2075,7 +2075,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     bool pad = Func_550e10_68ff(0xc007e8, 0) != 0 || Func_550a90_68ff(0xc007e8, 0) != 0;
     unsigned t = DraftCall_00853e0c();
     bool los_hit = false;
-    if ((F & 0x20) && player && *(int*)(player + 0x2c) < 1) {
+    if ((F & 0x20) && player && player->m_WantedLevel < 1) {
         ((CWanted*)FindPlayerWanted(-1))->Func_57b580(1);
         los_hit = true;
     }
@@ -2141,10 +2141,10 @@ void __stdcall Func_689b40(void* p) {
 
 // 0x68a470
 bool CTaskComplexProstituteSolicit::MakeAbortable(void* a, int b, void* c) {
-    void* obj = this->m_pSubTask;
+    CTask* obj = this->m_pSubTask;
     void** vt = *(void***)obj;
     typedef char(__thiscall * Fn)(void*, void*, int, void*);
-    char r = ((Fn)vt[6])(obj, a, b, c);
+    char r = ((Fn)vt[6])(((void*)obj), a, b, c);
     if (r) field_2c &= 0xfeff;
     return r;
 }

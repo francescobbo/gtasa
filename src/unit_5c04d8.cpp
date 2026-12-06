@@ -3867,7 +3867,7 @@ void Func_5cac20() {
         Func_40a5b0();
         Func_408200();
         g_c51075 = 0;
-        char* ped = (char*)FindPlayerPed(-1);
+        CPlayerPed* ped = FindPlayerPed(-1);
         for (int i = 0; i < gNumSavedWeapons_c4ed6c; i++) {
             int model = (GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1))->model;
             unsigned char flags = g_95c8a6[model * 0x14];

@@ -364,8 +364,8 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         }
         return false;
     }
-    char* colModel = (char*)gModelInfos[model]->m_pColModel; // decomp local_18
-    char* cd = *(char**)(colModel + 0x2c);                        // decomp iVar1: vertex and triangle tables
+    CColModel* colModel = gModelInfos[model]->m_pColModel; // decomp local_18
+    char* cd = *(char**)((char*)colModel + 0x2c);                        // decomp iVar1: vertex and triangle tables
     if (!this->GetSpecialColModel())
         return false;
     int slot = this->m_vehicleSpecialColIndex;
@@ -402,31 +402,31 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     float base[3] = {0.0f, 0.0f, 0.0f};
     if (model == 0x1e6 && this->m_aCarNodes[20] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_8a4168);
-        char* m = (char*)this->m_aCarNodes[20];
-        base[0] = *(float*)(m + 0x40);
-        base[1] = *(float*)(m + 0x44);
-        base[2] = *(float*)(m + 0x48);
+        RwFrame* m = this->m_aCarNodes[20];
+        base[0] = *(float*)((char*)m + 0x40);
+        base[1] = *(float*)((char*)m + 0x44);
+        base[2] = *(float*)((char*)m + 0x48);
     } else if (model == 0x196 && this->m_nVehicleSubType == 1 && this->m_aCarNodes[22] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3a4);
-        char* m = (char*)this->m_aCarNodes[22];
-        base[0] = *(float*)(m + 0x40);
-        base[1] = *(float*)(m + 0x44);
-        base[2] = *(float*)(m + 0x48);
+        RwFrame* m = this->m_aCarNodes[22];
+        base[0] = *(float*)((char*)m + 0x40);
+        base[1] = *(float*)((char*)m + 0x44);
+        base[2] = *(float*)((char*)m + 0x48);
     } else if (model == 0x250 && this->m_aCarNodes[24] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3ec);
-        char* m = (char*)this->m_aCarNodes[24];
-        base[0] = *(float*)(m + 0x40);
-        base[1] = *(float*)(m + 0x44);
-        base[2] = *(float*)(m + 0x48);
+        RwFrame* m = this->m_aCarNodes[24];
+        base[0] = *(float*)((char*)m + 0x40);
+        base[1] = *(float*)((char*)m + 0x44);
+        base[2] = *(float*)((char*)m + 0x48);
     } else if (model != 0x1bb || this->m_aCarNodes[20] == 0) {
         if (model == 0x212 && this->m_aCarNodes[20] != 0)
             mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)this->m_wMiscComponentAngle * g_8bc478);
     } else {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_8bc480);
-        char* m = (char*)this->m_aCarNodes[20];
-        base[0] = *(float*)(m + 0x40);
-        base[1] = *(float*)(m + 0x44);
-        base[2] = *(float*)(m + 0x48);
+        RwFrame* m = this->m_aCarNodes[20];
+        base[0] = *(float*)((char*)m + 0x40);
+        base[1] = *(float*)((char*)m + 0x44);
+        base[2] = *(float*)((char*)m + 0x48);
     }
     // LAB_6cf41a: the bounds of the col data's z, from the two triangle tables
     float pHi = g_8a2478;
@@ -488,9 +488,9 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
             }
         }
     }
-    if (*(float*)(colModel + 0x14) < pHi)
+    if (colModel->m_vecMax.z < pHi)
         gColModel[slot].m_vecMax.z = pHi; // hyd[5] of the old view: +0x14
-    if (pLo < *(float*)(colModel + 8))
+    if (pLo < colModel->m_vecMin.z)
         gColModel[slot].m_vecMin.z = pLo; // hyd[2] of the old view: +0x8
     mat->~CMatrix();
     return true;

@@ -306,8 +306,8 @@ void CPickup::Remove() {
 // 0x459b80
 bool CPickup::IsVisible() {
     float px = m_vecPos.x * 0.125f, py = m_vecPos.y * 0.125f;
-    char* m = (char*)gCamera.m_matrix;
-    float* c = m ? (float*)(m + 0x30) : &gCamera.m_placement.x;
+    CMatrixLink* m = gCamera.m_matrix;
+    float* c = m ? (float*)((char*)m + 0x30) : &gCamera.m_placement.x;
     float dx = c[0] - px, dy = c[1] - py;
     return sqrtf(dx * dx + dy * dy) < 100.0;
 }
@@ -493,8 +493,8 @@ void CPickup::GiveUsAPickUpObject(void** obj_, int slot) {
     if (!o)
         return;
 have:
-    char* b = (char*)o;
-    b[0x13c] = 5;
+    CEntity* b = o;
+    ((char*)b)[0x13c] = 5;
     CVector p;
     p.x = m_vecPos.x * 0.125f;
     p.y = m_vecPos.y * 0.125f;
@@ -926,8 +926,8 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
         if (m == gPickupModel_93fe50 && pedp->m_fHealth > gPlayerInfos[player].m_nMaxHealth - 0.2)
             goto done;
         if (m == gPickupModel_93fe58) {
-            char* p0 = (char*)FindPlayerPed(0);
-            char* wanted = *(char***)(p0 + 0x480) ? **(char***)(p0 + 0x480) : 0;
+            CPlayerPed* p0 = FindPlayerPed(0);
+            char* wanted = *(char***)((char*)p0 + 0x480) ? **(char***)((char*)p0 + 0x480) : 0;
             if (!*(int*)(wanted + 0x2c))
                 goto done;
         }
@@ -2026,10 +2026,10 @@ void CPickups::RemovePickupObjects() {
 
 // 0x4598e0
 char CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(int wt) {
-    char* wi = (char*)GetWeaponInfo_7771e0(wt, 1);
-    unsigned char flags = (unsigned char)(*(unsigned int*)(wi + 0x18) >> 1);
+    CWeaponInfo* wi = GetWeaponInfo_7771e0(wt, 1);
+    unsigned char flags = (unsigned char)(wi->flags >> 1);
     if ((flags & 1) == 0) {
-        char* ped = (char*)FindPlayerPed(-1);
+        CPlayerPed* ped = FindPlayerPed(-1);
         if (((CPed*)ped)->GetIntelligence()->GetTaskJetPack() != 0)
             return 0;
     }
@@ -2197,7 +2197,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
         return 1;
     }
     if (model == 0x172) {
-        void* task = new CTaskSimpleJetPack(0, 1.0f, 0, 0);
+        CTaskSimpleJetPack* task = new CTaskSimpleJetPack(0, 1.0f, 0, 0);
         CEventScriptCommand ev(3, (CTask*)task, false);
         CEventGroup* evGroup = ped->m_intelligence->GetEventGroup();
         evGroup->Add(&ev, false);
@@ -2541,23 +2541,23 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
         ent->m_placement.y = y;
         ent->m_placement.z = groundZ + height;
     }
-    char* v = (char*)veh;
-    v[0x428] |= 8;
-    v[0x36] = (v[0x36] & 7) | 0x40;
+    CVehicle* v = veh;
+    ((char*)v)[0x428] |= 8;
+    ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x40;
     JoinCarWithRoadSystem(veh);
-    *(int*)(v + 0x3c8) = 0;
-    *(short*)(v + 0x3ba) = 0;
-    v[0x3b9] = 0;
-    v[0x3d0] = 9;
-    *(short*)(v + 0x3b7) = 0;
-    if ((v[0x42d] & 2) == 0)
-        v[0x428] |= 0x10;
+    *(int*)((char*)v + 0x3c8) = 0;
+    *(short*)((char*)v + 0x3ba) = 0;
+    ((char*)v)[0x3b9] = 0;
+    ((char*)v)[0x3d0] = 9;
+    *(short*)((char*)v + 0x3b7) = 0;
+    if ((((char*)v)[0x42d] & 2) == 0)
+        ((char*)v)[0x428] |= 0x10;
     else
-        v[0x428] &= ~0x10;
+        ((char*)v)[0x428] &= ~0x10;
     WorldAdd((CEntity*)veh);
-    char* curVeh = (char*)FindPlayerVehicle(-1, false);
+    CVehicle* curVeh = FindPlayerVehicle(-1, false);
     if (curVeh)
-        curVeh[0x36] = (curVeh[0x36] & 7) | 0x48;
+        ((char*)curVeh)[0x36] = (((char*)curVeh)[0x36] & 7) | 0x48;
     unsigned int pIdx = gCurrentPlayer_45b;
     gPlayerInfos[pIdx].m_pRemoteVehicle = (CVehicle*)veh;
     veh->RegisterReference(&gPlayerInfos[pIdx].m_pRemoteVehicle);
@@ -2569,8 +2569,8 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
 void Func_45f2b0(void* vehicle) {
     bool hadOther = false;
     if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle) {
-        char* oldVeh = (char*)gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle;
-        oldVeh[0x36] = (oldVeh[0x36] & 7) | 0x18;
+        CVehicle* oldVeh = gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle;
+        ((char*)oldVeh)[0x36] = (((char*)oldVeh)[0x36] & 7) | 0x18;
         if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle != vehicle)
             hadOther = true;
     }
@@ -2589,8 +2589,8 @@ void Func_45f2b0(void* vehicle) {
         flags &= ~0x10;
     v[0x428] = flags;
     if ((char*)FindPlayerVehicle(-1, false)) {
-        char* curVeh = (char*)FindPlayerVehicle(-1, false);
-        curVeh[0x36] = (curVeh[0x36] & 7) | 0x48;
+        CVehicle* curVeh = FindPlayerVehicle(-1, false);
+        ((char*)curVeh)[0x36] = (((char*)curVeh)[0x36] & 7) | 0x48;
     }
     if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle)
         gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle->CleanUpOldReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);

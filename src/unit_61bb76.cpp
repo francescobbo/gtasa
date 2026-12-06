@@ -87,8 +87,8 @@ void CEntityScanner::ScanForEntitiesInRange(int list, CPed* ped) {
         return;
     this->Clear();
     bool isPlayer = (char*)ped == (char*)FindPlayerPed(-1);
-    char* in = (char*)ped->m_intelligence;
-    float range = *(float*)(in + 0xc0) < *(float*)(in + 0xbc) ? *(float*)(in + 0xbc) : *(float*)(in + 0xc0);
+    CPedIntelligence* in = ped->m_intelligence;
+    float range = in->m_fSeeingRange < in->m_fHearingRange ? in->m_fHearingRange : in->m_fSeeingRange;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     int count = 0;
     float dists[16];
@@ -719,11 +719,11 @@ void CPedIntelligence::FlushImmediately(bool setDefault) {
     int saved = -1;
     unsigned char flag;
     if (t && t->GetTaskType() == 0x133) {
-        char* target = (char*)((CTaskSimpleHoldEntity*)t)->m_pEntityToHold; // type 0x133
+        CEntity* target = ((CTaskSimpleHoldEntity*)t)->m_pEntityToHold; // type 0x133
         if (target) {
-            if ((*(unsigned char*)(target + 0x36) & 7) == 4) {
-                saved = *(unsigned char*)(target + 0x13c);
-                flag = (*(unsigned*)(target + 0x1c) >> 7) & 1;
+            if ((target->m_typeStatus & 7) == 4) {
+                saved = *(unsigned char*)((char*)target + 0x13c);
+                flag = (target->m_flags >> 7) & 1;
             }
             attack = t->Clone();
         }
@@ -747,9 +747,9 @@ void CPedIntelligence::FlushImmediately(bool setDefault) {
     }
     if (attack) {
         if (saved != -1) {
-            char* target = (char*)((CTaskSimpleHoldEntity*)attack)->m_pEntityToHold; // type 0x133
-            *(unsigned char*)(target + 0x13c) = (unsigned char)saved;
-            *(unsigned*)(target + 0x1c) ^= ((unsigned)flag << 7 ^ *(unsigned*)(target + 0x1c)) & 0x80;
+            CEntity* target = ((CTaskSimpleHoldEntity*)attack)->m_pEntityToHold; // type 0x133
+            *(unsigned char*)((char*)target + 0x13c) = (unsigned char)saved;
+            target->m_flags ^= ((unsigned)flag << 7 ^ target->m_flags) & 0x80;
         }
         tm->SetTaskSecondary(attack, 4);
         ((CTaskSimple*)attack)->ProcessPed(ped);
@@ -1359,8 +1359,8 @@ void CAttractorScanner::ScanList_61fa00(CPtrList* list, CPed* ped) {
             if (f140 & 0x40)
                 continue;
         }
-        char* mi = ((char*)gModelInfos[e->m_modelIndex]);
-        for (int i = 0; i < *(unsigned char*)(mi + 0xd); i++) {
+        CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
+        for (int i = 0; i < mi->m_n2dfxCount; i++) {
             char* fx = ((CBaseModelInfo*)mi)->Get2dEffect(i);
             if (*(unsigned char*)(fx + 0xc) == 3 && (!(*(unsigned char*)(fx + 0x37) & 1) || flag))
                 Func_61c250(fx, e, ped);
@@ -1738,10 +1738,10 @@ void CDecisionMakers::Func_620a10(int index, int event, int task, float* p, int*
 // turned into collision / damage events, then a player's rumble with a sound event
 // 0x620a50
 void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* events) {
-    char* pp = (char*)ped;
+    CPed* pp = ped;
     float& d8 = ped->m_collisionImpulse;
-    CVector* normal = (CVector*)(pp + 0xe0);
-    CVector* point = (CVector*)(pp + 0xec);
+    CVector* normal = (CVector*)((char*)pp + 0xe0);
+    CVector* point = (CVector*)((char*)pp + 0xec);
     if (!(ped->m_collisionEntity) || d8 == 0.0f) {
         busy = 0;
         return;
@@ -2013,7 +2013,7 @@ CEventScanner::CEventScanner() {
 // scanned objects (+0xe0) looked at (0x61fc70)
 // 0x6218b0
 void CEventScanner::ScanForEventsNow(CPed* ped, int a) {
-    char* intel = (char*)ped->m_intelligence;
+    CPedIntelligence* intel = ped->m_intelligence;
     if (a)
         return;
     CVehiclePotentialCollisionScanner* t = &m_vehiclePotentialCollisionScanner;
@@ -2022,7 +2022,7 @@ void CEventScanner::ScanForEventsNow(CPed* ped, int a) {
         t->m_timer.length = 0xffffffff;
         t->m_timer.set = true;
     }
-    t->ScanForVehiclePotentialCollisionEvents(ped, (CEntity**)(intel + 0xe0), 16);
+    t->ScanForVehiclePotentialCollisionEvents(ped, (CEntity**)((char*)intel + 0xe0), 16);
 }
 
 // the next free CPedIntelligence slot (0x294), marked used with a new generation
@@ -2440,10 +2440,10 @@ bool Func_620010(int param_1, int param_2) {
     if (pvVar2 != (void*)0x0) {
         pvVar2 = (void*)((intptr_t)pvVar2 + 8);
         if (((CPedGroupMembership*)(pvVar2))->GetLeader()) {
-            int iVar4 = (intptr_t)((CPedGroupMembership*)(pvVar2))->GetLeader();
+            CPed* iVar4 = ((CPedGroupMembership*)(pvVar2))->GetLeader();
             if (((CPed*)(iVar4))->IsPlayer()) {
                 void* pvVar5 = *(void**)(param_1 + 0x47c);
-                int iVar5 = (intptr_t)((CPedGroupMembership*)(pvVar2))->GetLeader();
+                CPed* iVar5 = ((CPedGroupMembership*)(pvVar2))->GetLeader();
                 bool bVar1 = ((CPedIntelligence*)(pvVar5))->Respects((CPed*)iVar5);
                 return !bVar1;
             }
@@ -2480,8 +2480,8 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
     for (int i = 0; i < count; i++, pEnt++) {
         CEntity* ent = *pEnt;
         if (modelId == -1 || modelId == ent->m_modelIndex) {
-            char* mi = ((char*)gModelInfos[ent->m_modelIndex]);
-            for (int j = 0; j < *(unsigned char*)(mi + 0xd); j++) {
+            CBaseModelInfo* mi = gModelInfos[ent->m_modelIndex];
+            for (int j = 0; j < mi->m_n2dfxCount; j++) {
                 char* fx = ((CBaseModelInfo*)mi)->Get2dEffect(j);
                 if ((ignoreFx == 0 || ignoreFx != fx) && *(char*)(fx + 0xc) == 3 && *(unsigned char*)(fx + 0x34) == attrType && (scriptName == 0 || _stricmp(scriptName, fx + 0x38) == 0)) {
                     if (checkSpace != 0) {
@@ -2555,9 +2555,9 @@ void CPedIntelligence::ClearTaskDuckSecondary() {
     CTaskManager* tm = GetTaskManager();
     if (tm->GetTaskSecondary(1)) {
         ((CTask*)tm->GetTaskSecondary(1))->MakeAbortable(*(CPed**)this, 0, 0);
-        char* playerData = (char*)((CPed*)m_pPed)->m_playerData;
+        CPlayerPedData* playerData = ((CPed*)m_pPed)->m_playerData;
         if (playerData) {
-            *(float*)(playerData + 0x14) = 0.0f;
+            playerData->m_fMoveBlendRatio = 0.0f;
         } else {
             (*(CPed**)this)->SetMoveState(1);
         }
@@ -2801,34 +2801,34 @@ void Func_621da0() {
         CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
         if (!ped)
             continue;
-        char* intel = (char*)ped->m_intelligence;
-        *(int*)(intel + 0xd8) = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 16.0);
-        *(int*)(intel + 0x128) = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 16.0);
+        CPedIntelligence* intel = ped->m_intelligence;
+        intel->m_vehicleScanner.m_counter = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 16.0);
+        intel->m_pedScanner.m_counter = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 16.0);
         float r1 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)(intel + 0x190) = gTimeMs;
-        *(int*)(intel + 0x194) = (int)(r1 * 500.0);
-        *(unsigned char*)(intel + 0x198) = 1;
+        *(int*)((char*)intel + 0x190) = gTimeMs;
+        *(int*)((char*)intel + 0x194) = (int)(r1 * 500.0);
+        *(unsigned char*)((char*)intel + 0x198) = 1;
         float r2 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)(intel + 0x19c) = gTimeMs;
-        *(int*)(intel + 0x1a0) = (int)(r2 * 500.0);
-        *(unsigned char*)(intel + 0x1a4) = 1;
+        *(int*)((char*)intel + 0x19c) = gTimeMs;
+        *(int*)((char*)intel + 0x1a0) = (int)(r2 * 500.0);
+        *(unsigned char*)((char*)intel + 0x1a4) = 1;
         float r3 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)(intel + 0x1ac) = gTimeMs;
-        *(int*)(intel + 0x1b0) = (int)(r3 * 1500.0);
-        *(unsigned char*)(intel + 0x1b4) = 1;
+        *(int*)((char*)intel + 0x1ac) = gTimeMs;
+        *(int*)((char*)intel + 0x1b0) = (int)(r3 * 1500.0);
+        *(unsigned char*)((char*)intel + 0x1b4) = 1;
         int interval = g_94571c_623;
         float r4 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)(intel + 0x238) = gTimeMs;
-        *(int*)(intel + 0x23c) = (int)(r4 * interval);
-        *(unsigned char*)(intel + 0x240) = 1;
+        *(int*)((char*)intel + 0x238) = gTimeMs;
+        *(int*)((char*)intel + 0x23c) = (int)(r4 * interval);
+        *(unsigned char*)((char*)intel + 0x240) = 1;
         float r5 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)(intel + 0x248) = gTimeMs;
-        *(int*)(intel + 0x24c) = (int)(r5 * 500.0);
-        *(unsigned char*)(intel + 0x250) = 1;
+        *(int*)((char*)intel + 0x248) = gTimeMs;
+        *(int*)((char*)intel + 0x24c) = (int)(r5 * 500.0);
+        *(unsigned char*)((char*)intel + 0x250) = 1;
         float r6 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)(intel + 0x254) = gTimeMs;
-        *(int*)(intel + 0x258) = (int)(r6 * 100.0);
-        *(unsigned char*)(intel + 0x25c) = 1;
+        *(int*)((char*)intel + 0x254) = gTimeMs;
+        *(int*)((char*)intel + 0x258) = (int)(r6 * 100.0);
+        *(unsigned char*)((char*)intel + 0x25c) = 1;
     }
 }
 

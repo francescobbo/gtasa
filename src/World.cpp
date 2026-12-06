@@ -95,9 +95,9 @@ void Func_57c3d0() {
 // buildings / dummies, not static, not flag 0x40000) also go into the moving list
 // 0x57c410
 void WorldAdd(CEntity* e) {
-    char* rw = (char*)e->m_rwObject;
+    RwObject* rw = e->m_rwObject;
     if (rw) {
-        float* m = (float*)(*(char**)(rw + 4) + 0x10);
+        float* m = (float*)(*(char**)((char*)rw + 4) + 0x10);
         if (e->m_matrix)
             e->m_matrix->UpdateRwMatrix(m);
         else
@@ -368,9 +368,9 @@ bool Func_57d780(CPtrNode** sector, CPtrNode** repeat, void* line, void* colPoin
 
 // the entity's rw frame matrix from its matrix (or placement), then the frame update
 static inline void UpdateRW_57d(CEntity* e) {
-    char* rw = (char*)e->m_rwObject;
+    RwObject* rw = e->m_rwObject;
     if (rw) {
-        float* m = (float*)(*(char**)(rw + 4) + 0x10);
+        float* m = (float*)(*(char**)((char*)rw + 4) + 0x10);
         if (e->m_matrix)
             e->m_matrix->UpdateRwMatrix(m);
         else
@@ -556,32 +556,32 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         i--;
         if (pool->flags[i].free)
             continue;
-        char* p = (char*)&pool->objects[i];
-        if (!p || p == (char*)e)
+        CPed* p = &pool->objects[i];
+        if (!p || (char*)p == (char*)e)
             continue;
         ((CPhysical*)p)->RemoveCollidedEntity(e);
-        if (*(CEntity**)(p + 0x568) == e)
-            *(CEntity**)(p + 0x568) = 0;
+        if (*(CEntity**)((char*)p + 0x568) == e)
+            *(CEntity**)((char*)p + 0x568) = 0;
     }
     ObjectPool<CVehiclePoolSlot>* vpool = gVehiclePool;
     for (int i = vpool->size; i;) {
         i--;
         if (vpool->flags[i].free)
             continue;
-        char* v = (char*)&vpool->objects[i];
-        if (!v || v == (char*)e)
+        CVehiclePoolSlot* v = &vpool->objects[i];
+        if (!v || (char*)v == (char*)e)
             continue;
         ((CPhysical*)v)->RemoveCollidedEntity(e);
         typedef void(__thiscall * Slot40)(char*, CEntity*);
-        (*(Slot40*)(*(char**)v + 0xa0))(v, e);
+        (*(Slot40*)(*(char**)v + 0xa0))(((char*)v), e);
     }
     ObjectPool<CCutsceneObject>* opool = gObjectPool;
     for (int i = opool->size; i;) {
         i--;
         if (opool->flags[i].free)
             continue;
-        char* o = (char*)&opool->objects[i];
-        if (!o || o == (char*)e)
+        CCutsceneObject* o = &opool->objects[i];
+        if (!o || (char*)o == (char*)e)
             continue;
         ((CPhysical*)o)->RemoveCollidedEntity(e);
     }
@@ -641,7 +641,7 @@ void Func_57f140() {
         CEntity* e = &pool->objects[i];
         if (!e)
             continue;
-        char* b = (char*)e;
+        CEntity* b = e;
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         if (!(p->z < -100.0))
             continue;
@@ -661,11 +661,11 @@ void Func_57f140() {
                 v.z = (float)(*(short*)(n + 0xc) * 0.125) + 3.0;
             }
             e->Teleport(v.x, v.y, v.z, 1);
-            float* speed = (float*)(b + 0x44);
+            float* speed = (float*)((char*)b + 0x44);
             speed[0] = 0.0f;
             speed[1] = 0.0f;
             speed[2] = 0.0f;
-        } else if (b[0x4a4] == 1 || b[0x4a4] == 3) {
+        } else if (((char*)b)[0x4a4] == 1 || ((char*)b)[0x4a4] == 3) {
             e->Remove();
             unsigned char t = e->m_typeStatus & 7;
             if (t > 1 && t < 5)
@@ -798,7 +798,7 @@ void Func_57fb50(bool on) {
     for (int i = 0; i < n; i++) {
         if (pool->flags[i].free)
             continue;
-        char* v = (char*)&pool->objects[i];
+        CVehiclePoolSlot* v = &pool->objects[i];
         if (v)
             ((CVehicle*)v)->m_bit5_42a = on;
     }
@@ -829,10 +829,10 @@ void Func_57fea0() {
         i--;
         if (pool->flags[i].free)
             continue;
-        char* v = (char*)&pool->objects[i];
-        if (v && (v[0x428] & 1)) {
+        CVehiclePoolSlot* v = &pool->objects[i];
+        if (v && (((char*)v)[0x428] & 1)) {
             CVector zero = {0.0f, 0.0f, 0.0f};
-            *(CVector*)(v + 0x44) = zero;
+            *(CVector*)((char*)v + 0x44) = zero;
         }
     }
 }
@@ -1247,8 +1247,8 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 CEventDamage ev((CEntity*)creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(e))
                     calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
-                char* intel = (char*)((CPed*)e)->m_intelligence;
-                ((CEventGroup*)(intel + 0x14))->Add(&ev, false);
+                CPedIntelligence* intel = ((CPed*)e)->m_intelligence;
+                ((CEventGroup*)((char*)intel + 0x14))->Add(&ev, false);
             } else {
                 if (attached == 0) {
                     if (mass * 0.0f < impulse)
@@ -1277,8 +1277,8 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 CEventDamage ev((CEntity*)creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(e))
                     calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
-                char* intel = (char*)((CPed*)e)->m_intelligence;
-                ((CEventGroup*)(intel + 0x14))->Add(&ev, false);
+                CPedIntelligence* intel = ((CPed*)e)->m_intelligence;
+                ((CEventGroup*)((char*)intel + 0x14))->Add(&ev, false);
             }
             if (creator != 0 && (creator->m_typeStatus & 7) == 3) {
                 if (((CPed*)e)->m_pedType == 6)
@@ -1652,14 +1652,14 @@ void Func_583470(CVector* centre, float radius, bool a3) {
     for (int i = 0; i < pn; i++) {
         if (peds->flags[i].free)
             continue;
-        char* ped = (char*)&peds->objects[i];
+        CPed* ped = &peds->objects[i];
         if (!ped || ((CPed*)ped)->IsPlayer() || !((CPed*)ped)->CanBeRemoved())
             continue;
-        CVector p = *EntPos_583(ped);
+        CVector p = *EntPos_583(((char*)ped));
         if ((p.x - centre->x) * (p.x - centre->x) + (p.y - centre->y) * (p.y - centre->y) < radius * radius) {
             char* group = FindPedGroupOf((char*)FindPlayerPed(-1));
             if (!group || !((CPedGroupMembership*)(group + 8))->IsFollower((CPed*)ped))
-                RemovePed_62e8f0(ped);
+                RemovePed_62e8f0(((char*)ped));
         }
     }
     for (int i = 0; i < vehs->size; i++) {
@@ -2091,7 +2091,7 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
             continue;
         ScanCode_57c(ped) = gScanCode;
         char* g = FindPedGroupOf((char*)ped);
-        void* leader = g ? ((CPedGroupMembership*)(g + 8))->GetLeader() : 0;
+        CPed* leader = g ? ((CPedGroupMembership*)(g + 8))->GetLeader() : 0;
         if ((CEntity*)ped == (CEntity*)FindPlayerPed(-1) || (CEntity*)leader == (CEntity*)FindPlayerPed(-1))
             continue;
         CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -2533,13 +2533,13 @@ void Func_57fa60(float x1, float y1, float z1, float x2, float y2, float z2) {
     for (int i = 0; i < n; i++) {
         if (peds->flags[i].free)
             continue;
-        char* ped = (char*)&peds->objects[i];
+        CPed* ped = &peds->objects[i];
         if (!ped || ((CPed*)ped)->IsPlayer() || !((CPed*)ped)->CanBeRemoved())
             continue;
-        CVector* p = EntPos_583(ped);
+        CVector* p = EntPos_583(((char*)ped));
         CVector v = *p;
         if (v.x >= x1 && v.x <= x2 && v.y >= y1 && v.y <= y2 && v.z >= z1 && v.z <= z2)
-            RemovePed_62e8f0(ped);
+            RemovePed_62e8f0(((char*)ped));
     }
 }
 
@@ -2919,9 +2919,9 @@ ground:
         EnsureMatrix_582(e);
         hh = hh - *(float*)(col + 8);
         e->m_matrix->pos.z = hh;
-        char* rw = (char*)e->m_rwObject;
+        RwObject* rw = e->m_rwObject;
         if (rw) {
-            float* rm = (float*)(*(char**)(rw + 4) + 0x10);
+            float* rm = (float*)(*(char**)((char*)rw + 4) + 0x10);
             if (e->m_matrix)
                 e->m_matrix->UpdateRwMatrix(rm);
             else

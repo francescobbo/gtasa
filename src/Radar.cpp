@@ -388,9 +388,9 @@ void DrawBlipMarkers() {
                 pos.x = pos.y = pos.z = 0.0f;
                 float h;
                 if ((d & 0x3c) == 0xc) {
-                    char* o = (char*)gObjectPool->GetAtRef(b->m_nEntityHandle);
-                    h = *(float*)(((char*)gModelInfos[*(short*)(o + 0x22)]->m_pColModel) + 0x14);
-                    pos = *EntPos_5a2(o);
+                    CCutsceneObject* o = gObjectPool->GetAtRef(b->m_nEntityHandle);
+                    h = *(float*)(((char*)gModelInfos[o->m_modelIndex]->m_pColModel) + 0x14);
+                    pos = *EntPos_5a2(((char*)o));
                 } else {
                     h = 2.0f;
                     int k = CPickups::GetActualPickupIndex(b->m_nEntityHandle);
@@ -1427,12 +1427,12 @@ void Func_5a44b0(int index, char pass) {
             entity = (CEntity*)(char*)gVehiclePool->GetAtRef(blip->m_nEntityHandle);
             goto entity_position;
         case 2: {
-            char* ped = (char*)gPedPool->GetAtRef(blip->m_nEntityHandle);
+            CPed* ped = gPedPool->GetAtRef(blip->m_nEntityHandle);
             if (!ped)
                 return;
             entity = (CEntity*)ped;
-            if (*(unsigned*)(ped + 0x46c) & 0x100)
-                entity = *(CEntity**)(ped + 0x58c);
+            if (ped->m_nPedFlags & 0x100)
+                entity = *(CEntity**)((char*)ped + 0x58c);
             goto entity_position;
         }
         case 3:

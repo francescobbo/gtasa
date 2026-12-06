@@ -178,9 +178,9 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(void* p) {
             return new CTaskSimpleGoToPoint(m_MoveState, &m_TargetPt, m_TargetRadius, true, false);
         case 0x384: {
             CVector* pp = ((CPlaceable*)ped)->GetPosition();
-            char* sub = (char*)m_pSubTask;
-            float dz = fabsf(*(float*)(sub + 0x14) - pp->z);
-            if ((sub[0x20] & 4) && dz < 3.0f)
+            CTask* sub = m_pSubTask;
+            float dz = fabsf(*(float*)((char*)sub + 0x14) - pp->z);
+            if ((((char*)sub)[0x20] & 4) && dz < 3.0f)
                 field_49 = 1;
             return 0;
         }

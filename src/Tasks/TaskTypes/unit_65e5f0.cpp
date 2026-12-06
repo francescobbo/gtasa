@@ -185,9 +185,9 @@ void CTaskComplexLeaveCar::Func_65f210(void* ped) {
         *((char*)m_pTargetVehicle + 0x3ba) = 0;
     }
     if (((CPed*)ped)->IsPlayer()) {
-        char* v = (char*)m_pTargetVehicle;
-        if (ped == *(void**)(v + 0x460))
-            v[0x36] = (v[0x36] & 7) | 0x48;
+        CVehicle* v = m_pTargetVehicle;
+        if (ped == *(void**)((char*)v + 0x460))
+            ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x48;
     }
 }
 
@@ -319,10 +319,10 @@ CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0 the clum
 // driver (bone 5), or the car, when the target car is driven (status 2)
 // 0x65fcf0
 void CTaskSimpleCarDrive::TriggerIK(CPed* ped) {
-    char* v = (char*)m_pVehicle;
+    CVehicle* v = m_pVehicle;
     if (!v)
         return;
-    char m = v[0x3ba];
+    char m = ((char*)v)[0x3ba];
     if (m == 2 || m == 3 || m == 4 || m == 5 || m == 6) {
         if (gIkMgr.Func_635f30(ped))
             return;
@@ -334,10 +334,10 @@ void CTaskSimpleCarDrive::TriggerIK(CPed* ped) {
             return;
         if (RandomRange(0, 100) >= 5)
             return;
-        char* t = (char*)m_pVehicle->m_autoPilot.m_TargetEntity;
-        if (!t || (t[0x36] & 7) != 2)
+        CVehicle* t = m_pVehicle->m_autoPilot.m_TargetEntity;
+        if (!t || (((char*)t)[0x36] & 7) != 2)
             return;
-        void* d = *(void**)(t + 0x460);
+        void* d = *(void**)((char*)t + 0x460);
         if (d)
             gIkMgr.Func_636750("DriveCar", ped, (CEntity*)d, 3000, 5, 0, false, 0.25f, 500, 3, 0);
         else
@@ -457,10 +457,10 @@ void* CTaskComplexCarDrive::Drive(void* ped) { return m_pSubTask; }
 // 0x6602e0
 void CTaskComplexCarDrive::SetUpCar() {
     CTaskComplexCarDriveWander* w = (CTaskComplexCarDriveWander*)this;
-    char* v = (char*)w->m_Veh;
-    w->m_OriginalDrivingStyle = v[0x3b9];
-    w->field_1e = v[0x3ba];
-    w->field_1f = v[0x3d0];
+    CVehicle* v = w->m_Veh;
+    w->m_OriginalDrivingStyle = ((char*)v)[0x3b9];
+    w->field_1e = ((char*)v)[0x3ba];
+    w->field_1f = ((char*)v)[0x3d0];
     w->m_bIsCarSetUp = 1;
 }
 
@@ -554,13 +554,13 @@ int CTaskComplexDriveToPoint::GetTaskType() { return 710; }
 
 // 0x6607f0
 void CTaskComplexDriveToPoint::SetUpCar() {
-    char* v = ((char*)m_Veh);
-    m_OriginalDrivingStyle = v[0x3b9];
-    field_1e = v[0x3ba];
-    field_1f = v[0x3d0];
+    CVehicle* v = m_Veh;
+    m_OriginalDrivingStyle = ((char*)v)[0x3b9];
+    field_1e = ((char*)v)[0x3ba];
+    field_1f = ((char*)v)[0x3d0];
     m_bIsCarSetUp = 1;
     if (0.0f < m_CruiseSpeed)
-        v[0x3d0] = (char)(int)m_CruiseSpeed;
+        ((char*)v)[0x3d0] = (char)(int)m_CruiseSpeed;
     (((char*)m_Veh))[0x3b9] = (char)m_CarDrivingStyle;
     m_Veh->m_autoPilot.m_nTimeToStartMission = gTimeMs; // +0x3ac
 }

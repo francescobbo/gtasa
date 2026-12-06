@@ -24,8 +24,8 @@ void CTrailer::ResetSuspension() {
 // 0x703f90
 bool CTrailer::GetTowHitchPos(CVector* out, bool flag, CVehicle* other) {
     CVector tmp;
-    int info = ((int)(intptr_t)gModelInfos[m_modelIndex]);
-    int rw = *(int*)(info + 0x5c);
+    CBaseModelInfo* info = gModelInfos[m_modelIndex];
+    int rw = *(int*)((char*)info + 0x5c);
     *(int*)out = *(int*)(rw + 0x6c); // the original copies the floats as dwords
     ((int*)out)[1] = *(int*)(rw + 0x70);
     ((int*)out)[2] = *(int*)(rw + 0x74);
@@ -33,7 +33,7 @@ bool CTrailer::GetTowHitchPos(CVector* out, bool flag, CVehicle* other) {
     if (out->x == 0.0f && out->y == 0.0f && out->z == 0.0f) {
         if (flag == 0) return false;
         out->x = 0.0f;
-        out->y = *(float*)(*(int*)(info + 0x14) + 0x10) + g_8a1dc0;
+        out->y = *(float*)(*(int*)((char*)info + 0x14) + 0x10) + g_8a1dc0;
         out->z = g_8a1dd0 - this->m_fFrontHeightAboveRoad;
     }
     CVector* r = MultiplyMatrixWithVector(&tmp, (CMatrix*)m_matrix, out);
@@ -540,7 +540,7 @@ void CTrailer::ScanForTowLink() {
 // 0x704290
 void CTrailer::SetupSuspensionLines() {
     CTrailer* param_1 = (CTrailer*)(intptr_t)(intptr_t)this;
-    int info = ((int)(intptr_t)gModelInfos[this->m_modelIndex]);
+    CBaseModelInfo* info = gModelInfos[this->m_modelIndex];
     float* local_18 = (float*)GetColModel();
     int blk = *(int*)&local_18[11];
     float local_74[16];
@@ -572,7 +572,7 @@ void CTrailer::SetupSuspensionLines() {
     pfVar8 = (float*)((intptr_t)param_1 + 0x878);
     pfVar6 = local_18;
     do {
-        ((CVehicleModelInfo*)(intptr_t)info)->GetWheelPosn(idx, (CVector*)v, false);
+        ((CVehicleModelInfo*)(intptr_t)(intptr_t)info)->GetWheelPosn(idx, (CVector*)v, false);
         pfVar8[-0x10] = v[2];
         v[2] = v[2] + mp->m_fSuspensionUpperLimit;
         pfVar6 = (float*)(*(int*)(blk + 0x10) + off);
@@ -580,7 +580,7 @@ void CTrailer::SetupSuspensionLines() {
         pfVar6[1] = v[1];
         pfVar6[2] = v[2];
         double span = (double)(mp->m_fSuspensionLowerLimit - mp->m_fSuspensionUpperLimit);
-        float t = Func_6ce0b0((void*)(intptr_t)info, 0, 1);
+        float t = Func_6ce0b0((void*)(intptr_t)(intptr_t)info, 0, 1);
         v[2] = (float)(span - (double)t * g_8a1dd0 + (double)v[2]);
         iVar11 = *(int*)(blk + 0x10);
         *(float*)(iVar11 + off + 0x10) = v[0];
@@ -655,7 +655,7 @@ void CTrailer::SetupSuspensionLines() {
     fVar4 = (this->m_aSuspensionSpringLength[0] *
                  (1.0f - fVar3 / (param_1->m_pHandling->m_fSuspensionForceLevel * (float)g_8a1de8)) -
              fz) +
-            *(float*)(info + 0x40) * (float)g_8a1dd0;
+            *(float*)((char*)info + 0x40) * (float)g_8a1dd0;
     this->m_fFrontHeightAboveRoad = fVar4;
     this->m_fRearHeightAboveRoad = fVar4;
     fVar1 = *(float*)(*(int*)(blk + 0x10) + 0x88);
@@ -666,7 +666,7 @@ void CTrailer::SetupSuspensionLines() {
     pfVar8 = (float*)((intptr_t)param_1 + 0x838);
     iVar11 = 4;
     do {
-        float t2 = Func_6ce0b0((void*)(intptr_t)info, 0, 1);
+        float t2 = Func_6ce0b0((void*)(intptr_t)(intptr_t)info, 0, 1);
         iVar11 = iVar11 - 1;
         *pfVar8 = (float)(t2 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad);
         pfVar8 = pfVar8 + 1;

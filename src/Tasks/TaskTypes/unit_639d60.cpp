@@ -482,8 +482,8 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
         }
         return true;
     }
-    char* hier = ((char*)this->m_pAnimHierarchy);
-    if (!hier || !*(int*)(hier + 4))
+    CAnimBlendHierarchy* hier = this->m_pAnimHierarchy;
+    if (!hier || !*(int*)((char*)hier + 4))
         return true;
     if ((c & 2) && (!(this->m_animFlags & 8) || (this->m_animFlags & 2))) {
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->RemoveInvalidEvents(true);

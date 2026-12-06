@@ -29,8 +29,8 @@ bool CTaskSimpleDrownInCar::ProcessPed(void* p) {
     if (ped == (CPed*)(char*)FindPlayerPed(-1))
         IncrementStat_572cd0(0xaa, 1.0f);
     if (ped == (CPed*)(char*)FindPlayerPed(-1)) {
-        char* veh = (char*)ped->m_pVehicle;
-        veh[0x36] = (veh[0x36] & 7) | 0x48;
+        CVehicle* veh = ped->m_pVehicle;
+        ((char*)veh)[0x36] = (((char*)veh)[0x36] & 7) | 0x48;
     }
     CEventDeath ev(true);
     ped->GetIntelligence()->GetEventGroup()->Add(&ev, false);

@@ -77,10 +77,10 @@ void SetIfIplIsRequiredReducedBB_4046e0(float* pos, void* item) {
 // 0x404760
 void SetIplsRequired_404760(float* pos, int area) {
     if (area == -1) {
-        char* p = (char*)FindPlayerPed(-1);
+        CPlayerPed* p = FindPlayerPed(-1);
         area = gCurrArea;
         if (p)
-            area = (unsigned char)p[0x2f];
+            area = (unsigned char)((char*)p)[0x2f];
     }
     gIplRequestArea_95bb08 = area;
     float v[2] = {pos[0], pos[1]};
@@ -364,19 +364,19 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
     }
     for (int i = 1; i < 0x100; i++) {
         CIplDef* d = gIplPool->flags[i].free ? 0 : &gIplPool->objects[i];
-        char* b = (char*)d;
-        if (!d || b[0x2f])
+        CIplDef* b = d;
+        if (!d || ((char*)b)[0x2f])
             continue;
-        if (!b[0x2e]) {
-            if (b[0x2d]) {
+        if (!((char*)b)[0x2e]) {
+            if (((char*)b)[0x2d]) {
                 RemoveModel_408cd0(i + 0x62a7);
-                if (b[0x30])
-                    b[0x2f] = 1;
+                if (((char*)b)[0x30])
+                    ((char*)b)[0x2f] = 1;
             }
         } else {
-            if (!b[0x2d])
+            if (!((char*)b)[0x2d])
                 RequestModel_408b00(i + 0x62a7, 0x18);
-            b[0x2e] = 0;
+            ((char*)b)[0x2e] = 0;
         }
     }
     if (!noLookAhead)
@@ -396,8 +396,8 @@ void LoadIplsNow(float* pos) {
     SetIplsRequired_404760(pos, -1);
     for (int i = 1; i < 0x100; i++) {
         CIplDef* d = gIplPool->flags[i].free ? 0 : &gIplPool->objects[i];
-        char* b = (char*)d;
-        if (!d || b[0x2f] || !b[0x2e])
+        CIplDef* b = d;
+        if (!d || ((char*)b)[0x2f] || !((char*)b)[0x2e])
             continue;
         float v[2] = {pos[0], pos[1]};
         if (((CRect*)d)->IsPointInside(v, gIplLoadMargin_8a1be0) && gStreamingInfo[i + 0x62a7].loadState != 1) {
@@ -408,7 +408,7 @@ void LoadIplsNow(float* pos) {
             LoadAllRequestedModels_40fc00(true);
             ResumeCounter();
         }
-        b[0x2e] = 0;
+        ((char*)b)[0x2e] = 0;
     }
 }
 
@@ -420,14 +420,14 @@ void RequestIplsAround_405610(float* pos, int area) {
         if (gIplPool->flags[i].free)
             continue;
         CIplDef* d = &gIplPool->objects[i];
-        char* b = (char*)d;
-        if (!d || !b[0x2e])
+        CIplDef* b = d;
+        if (!d || !((char*)b)[0x2e])
             continue;
         float v[2] = {pos[0], pos[1]};
         if (d->left - -190.0 <= v[0] && v[0] <= d->right + -190.0 && d->top - -190.0 <= v[1] &&
             v[1] <= d->bottom + -190.0)
             RequestModel_408b00(i + 0x62a7, 0x18);
-        b[0x2e] = 0;
+        ((char*)b)[0x2e] = 0;
     }
 }
 

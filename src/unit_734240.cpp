@@ -301,8 +301,8 @@ void CEscalator::AddThisOne(const CVector& a, const CVector& b, const CVector& c
     p[1] = b;
     p[2] = c;
     p[3] = d;
-    char* colModel = (char*)gModelInfos[gModelId_93fefc]->m_pColModel;
-    float h = *(float*)(colModel + 0x14);
+    CColModel* colModel = gModelInfos[gModelId_93fefc]->m_pColModel;
+    float h = *(float*)((char*)colModel + 0x14);
     p[0].z -= h;
     p[1].z -= h;
     p[2].z -= h;

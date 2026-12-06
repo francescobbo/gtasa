@@ -81,7 +81,7 @@ CTaskComplexSunbathe::~CTaskComplexSunbathe() {
     try {
         if (m_pTowel != 0) {
             ((CEntity*)m_pTowel)->CleanUpOldReference((CEntity**)&m_pTowel);
-            *(unsigned char*)((intptr_t)m_pTowel + 0x13c) = 3;
+            m_pTowel->m_objectType = 3;
         }
         if (m_bBeachAnimsReferenced != '\0') {
             RemoveAnimBlockRef(m_BeachAnimBlockIndex);

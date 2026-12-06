@@ -2288,11 +2288,11 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
         ColDataGetTrianglePlanes_4149b0(cm->m_pColData);
     char* verts = (char*)data->m_pVertices;
     char* planes = (char*)data->m_pTrianglePlanes;
-    char* tris = (char*)data->m_pTriangles;
+    CColTriangle* tris = data->m_pTriangles;
     if ((short)data->m_nNumTriangles) {
         if (!(((char*)data)[7] & 2)) {
             for (int i = (short)data->m_nNumTriangles - 1; i >= 0; i--) {
-                char* tri = tris + i * 8;
+                char* tri = (char*)tris + i * 8;
                 char* pl = planes + i * 10;
                 if (TestSphereSweepTriangle_4143c0(&sa.m_center.x, &sb.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)i))
                     return true;
@@ -2307,7 +2307,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
                 if (!TestSphereSweepBox_413bf0(&sa.m_center.x, sb.m_center, (const float*)&sb2))
                     continue;
                 for (int i = *(short*)(sec - 8); i <= *(short*)(sec - 6); i++) {
-                    char* tri = tris + i * 8;
+                    char* tri = (char*)tris + i * 8;
                     char* pl = planes + i * 10;
                     if (TestSphereSweepTriangle_4143c0(&sa.m_center.x, &sb.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)i))
                         return true;
@@ -2346,8 +2346,8 @@ bool TestSphereSectorBuildings(int x, int y, int unused, const float* sphere, vo
         y = 119;
     CPtrNode* n = gSectors[y * 120 + x].buildings.head;
     bool hit = false;
-    char* v = (char*)FindPlayerVehicle(-1, false);
-    bool skipFlagged = v && (v[0x43] & 1);
+    CVehicle* v = FindPlayerVehicle(-1, false);
+    bool skipFlagged = v && (((char*)v)[0x43] & 1);
     for (; n; n = n->next) {
         CEntity* e = ((CEntity*)(n->item));
         if (e->m_ScanCode == gCurrentScanCode_4192)
@@ -2975,13 +2975,13 @@ bool TestSphereEntity_418ff0(const float* unused, char* ent) {
     if ((char*)data)
         ColDataGetTrianglePlanes_4149b0((CColData*)(char*)data);
     char* verts = (char*)data->m_pVertices;
-    char* tris = (char*)data->m_pTriangles;
+    CColTriangle* tris = data->m_pTriangles;
     char* planes = (char*)data->m_pTrianglePlanes;
     if (!(short)data->m_nNumTriangles)
         return false;
     if (!(((char*)data)[7] & 2)) {
         for (int i = (short)data->m_nNumTriangles - 1; i >= 0; i--)
-            if (TestSphereTriangle(s, verts, tris + i * 8, planes + i * 10))
+            if (TestSphereTriangle(s, verts, (char*)tris + i * 8, planes + i * 10))
                 return true;
         return false;
     }
@@ -2990,7 +2990,7 @@ bool TestSphereEntity_418ff0(const float* unused, char* ent) {
         if (!TestSphereBox(s, (const float*)box))
             continue;
         for (int i = *(short*)(box + 0x18); i <= *(short*)(box + 0x1a); i++)
-            if (TestSphereTriangle(s, verts, tris + i * 8, planes + i * 10))
+            if (TestSphereTriangle(s, verts, (char*)tris + i * 8, planes + i * 10))
                 return true;
     }
     return false;

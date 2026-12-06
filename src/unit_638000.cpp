@@ -115,8 +115,8 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
 // a record (type 3) for every 2d effect of type 9 of the entity's model, at its world position
 // 0x638aa0
 void Func_638aa0(CEntity* e) {
-    char* mi = ((char*)gModelInfos[e->m_modelIndex]);
-    int n = (unsigned char)mi[0xd];
+    CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
+    int n = (unsigned char)((char*)mi)[0xd];
     for (int i = 0; i < n; i++) {
         char* fx = ((CBaseModelInfo*)mi)->Get2dEffect(i);
         if (fx[0xc] != 9)
@@ -154,8 +154,8 @@ bool Func_638bc0(CEntity* e) {
     float dy = bc->y - pp->y;
     float dz = bc->z - pp->z;
     float d = sqrt(dx * dx + dy * dy + dz * dz);
-    char* col = (char*)gModelInfos[e->m_modelIndex]->m_pColModel;
-    if (*(float*)(col + 0x24) + 30.0 > d)
+    CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
+    if (*(float*)((char*)col + 0x24) + 30.0 > d)
         return true;
     return false;
 }
@@ -251,9 +251,9 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
         case 1: {
             CEntity* e = r->entity;
             if (!e) return false;
-            char* col = (char*)gModelInfos[e->m_modelIndex]->m_pColModel;
-            float c = *(float*)(col + 0xc);
-            float d = *(float*)(col + 0x10);
+            CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
+            float c = *(float*)((char*)col + 0xc);
+            float d = *(float*)((char*)col + 0x10);
             float h = (c <= d ? d : c) + (float)g_8a2238;
             float* p = e->m_matrix ? (float*)&e->m_matrix->pos : (float*)&e->m_placement;
             float v[3] = {from[0] - p[0], from[1] - p[1], 0.0f};
@@ -266,7 +266,7 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
         case 2: {
             CEntity* e = r->entity;
             if (!e) return false;
-            char* col = (char*)gModelInfos[e->m_modelIndex]->m_pColModel;
+            CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
             struct {
                 int status;
                 float p1[3];
@@ -274,8 +274,8 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
                 char rest[0x13c - 0x1c]; // the result is 0x13c bytes
             } rr;
             Func_6c7e40(&rr, 0);
-            Func_6c7f50(&rr.status, from[0], from[1], from[2], e->m_matrix, col + 0x18,
-                        col, col + 0xc, g_8a1b10);
+            Func_6c7f50(&rr.status, from[0], from[1], from[2], e->m_matrix, (char*)col + 0x18,
+                        ((char*)col), (char*)col + 0xc, g_8a1b10);
             if (rr.status != 2) return false;
             float* p = who->m_matrix ? (float*)&who->m_matrix->pos : (float*)&who->m_placement;
             float dx1 = rr.p1[0] - p[0], dy1 = rr.p1[1] - p[1];
@@ -668,12 +668,12 @@ unsigned char CPedSlots::GetState(CPed* ped) {
 // 0x638830
 void CCoverPoint::Func_638830(CPed* ped) {
     int param_2 = (intptr_t)ped;
-    int param_1 = (intptr_t)this;
+    CCoverPoint* param_1 = this;
     int iVar1;
     int* piVar2;
     int iVar3;
 
-    piVar2 = (int*)(param_1 + 0x14);
+    piVar2 = (int*)((char*)param_1 + 0x14);
     iVar3 = 2;
     do {
         iVar1 = *piVar2;

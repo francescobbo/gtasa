@@ -661,14 +661,14 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     int size = pool->size;
     for (int i = 0; i < size; i++) {
-        char* v = (char*)pool->GetAt(i);
-        if (!v || !HasShadow_75a(v) || *(int*)(v + 0xb0) == 0 || FindRec_759850((intptr_t)v))
+        CVehiclePoolSlot* v = pool->GetAt(i);
+        if (!v || !HasShadow_75a(((char*)v)) || *(int*)((char*)v + 0xb0) == 0 || FindRec_759850((intptr_t)(char*)v))
             continue;
-        if (!(SphereDistVeh_759ea0(v, p) <= 2500.0f))
+        if (!(SphereDistVeh_759ea0(((char*)v), p) <= 2500.0f))
             continue;
         if (!gFreeRecs_d0bba0)
             return false;
-        TakeRec_75a(v, 2);
+        TakeRec_75a(((char*)v), 2);
         if (!gFreeRecs_d0bba0)
             return false;
         pool = gVehiclePool;
@@ -856,17 +856,17 @@ void Func_75b160(int id, const int* a, const int* b) {
         if (*(int*)r == 0) {
             r->Func_75af80();
             *(int*)r = id;
-            char* c = (char*)r;
+            CWaterCannon* c = r;
             short n = r->m_nSectionsCount;
-            int* p = (int*)(c + (n * 3 + 3) * 4);
+            int* p = (int*)((char*)c + (n * 3 + 3) * 4);
             p[0] = a[0];
             p[1] = a[1];
             p[2] = a[2];
-            int* q = (int*)(c + (n * 3 + 0x63) * 4);
+            int* q = (int*)((char*)c + (n * 3 + 0x63) * 4);
             q[0] = b[0];
             q[1] = b[1];
             q[2] = b[2];
-            c[r->m_nSectionsCount + 0x30c] = 1;
+            ((char*)c)[r->m_nSectionsCount + 0x30c] = 1;
             return;
         }
         i = i + 1;
@@ -1303,7 +1303,7 @@ void Func_75d000() {
     if (CamPos_75d()->z > 900.0)
         return;
     if (gCamera.GetLookingLRBFirstPerson()) {
-        char* v = (char*)FindPlayerVehicle(-1, false);
+        CVehicle* v = FindPlayerVehicle(-1, false);
         if (v && ((CVehicle*)v)->CarHasRoof())
             return;
     }
@@ -1722,8 +1722,8 @@ void UpdateWeather_75df20() {
         bool out = hour >= gSandHourTo_94d208;
         if (gCurrArea == 0) {
             g_d0d028 = 0.0f;
-            char* ped = (char*)FindPlayerPed(-1);
-            if (ped[0x2f] || WheelEffectsInterior() || PlayerNoRain()) {
+            CPlayerPed* ped = FindPlayerPed(-1);
+            if (((char*)ped)[0x2f] || WheelEffectsInterior() || PlayerNoRain()) {
                 amount = gSandOut_94d210;
                 out = true;
             } else {

@@ -61,12 +61,12 @@ float LimitAngle(float a);                                                      
 // becomes the current and the target heading (+0x55c, +0x558)
 // 0x66ac30
 void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
-    char* veh = ((char*)m_veh);
-    if (!veh || *(int*)(veh + 0x590) != 0)
+    CVehicle* veh = m_veh;
+    if (!veh || veh->m_nVehicleType != 0)
         return;
     int door = this->m_door;
     bool flip = door == 10 || door == 0xb;
-    CVector r = (*(CMatrix**)(veh + 0x14))->right;
+    CVector r = (*(CMatrix**)((char*)veh + 0x14))->right;
     if (flip) {
         r.x = (float)(r.x * -1.0);
         r.y = (float)(r.y * -1.0);

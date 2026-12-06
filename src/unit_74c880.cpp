@@ -2153,8 +2153,8 @@ void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned
 void RenderMirror() {
     if (!gMirrorsOn)
         return;
-    void* r = gRwCamera->frameBuffer;
-    void* z = gRwCamera->zBuffer;
+    RwRaster* r = gRwCamera->frameBuffer;
+    RwRaster* z = gRwCamera->zBuffer;
     gRwCamera->frameBuffer = (RwRaster*)gMirrorRaster;
     gRwCamera->zBuffer = (RwRaster*)gMirrorZRaster;
     gCamera.SetCameraUpForMirror();

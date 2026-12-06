@@ -137,11 +137,11 @@ float Func_5b5f80(unsigned char packed, float scale);                           
 void CCutsceneObject::PreRender() {
     if (m_attachBone) {
         FollowAttachment_5cca(this, false);
-        char* clump = (char*)m_rwObject;
+        RwObject* clump = m_rwObject;
         void* at;
-        if (*clump == 2 && (at = GetFirstAtomic(clump)) != 0 && RpSkinGeometryGetSkin(*(void**)((char*)at + 0x18))) {
-            char* a = (char*)GetFirstAtomic(clump);
-            char* root = *(char**)(*(char**)(*(char**)(clump + gPluginAnim) + 0x10) + 0x10);
+        if (*(char*)clump == 2 && (at = GetFirstAtomic(((char*)clump))) != 0 && RpSkinGeometryGetSkin(*(void**)((char*)at + 0x18))) {
+            char* a = (char*)GetFirstAtomic(((char*)clump));
+            char* root = *(char**)(*(char**)(*(char**)((char*)clump + gPluginAnim) + 0x10) + 0x10);
             char* sphere = *(char**)(*(char**)(a + 0x18) + 0x5c);
             *(float*)(sphere + 4) = *(float*)(root + 0x10);
             *(float*)(sphere + 8) = *(float*)(root + 0x14);

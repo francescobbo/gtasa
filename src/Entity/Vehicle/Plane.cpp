@@ -90,7 +90,7 @@ extern float g_8a22d0;  // 0x8a22d0
 CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
     // Ghidra works in dwords here: p[n] is byte offset 4*n.
     int* p = (int*)this;
-    unsigned char* b = (unsigned char*)this;
+    CPlane* b = this;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[model];
     p[0x262] = 0;
     p[0x263] = 0;
@@ -114,21 +114,21 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
     if (AtS(this, 0x22) != 0x21b) {
         p[0x10] |= 0x1000000;
     }
-    b[0x42c] |= 0x40;
-    b[0x429] |= 4;
+    ((unsigned char*)b)[0x42c] |= 0x40;
+    ((unsigned char*)b)[0x429] |= 4;
     this->m_nExtendedRemovalRange = 0xff;
 
     int uVar1 = 0;
     if (model == 0x208 || model == 0x1dc || model == 0x200) {
         this->m_damageManager.SetDoorStatus(2, 0);
         uVar1 = g_8bd0b0;
-        b[0x5f2] = 1;
+        ((unsigned char*)b)[0x5f2] = 1;
         *(short*)&p[0x17c] = 0x13;
     } else {
         if (model == 0x207) {
             this->m_damageManager.SetDoorStatus(2, 0);
             *(float*)&p[0x17a] = g_8b8970;
-            b[0x5f2] = 1;
+            ((unsigned char*)b)[0x5f2] = 1;
             p[0x17b] = 0;
             *(short*)&p[0x17c] = 0x12;
             char* q = (char*)GetFirstObject(p[0x197]);
@@ -143,7 +143,7 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
             } else if (model == 0x201) {
                 this->m_damageManager.SetDoorStatus(2, 0);
                 p[0x17a] = g_8bd0b0;
-                b[0x5f2] = 1;
+                ((unsigned char*)b)[0x5f2] = 1;
                 p[0x17b] = 0;
                 *(short*)&p[0x17c] = 0x13;
                 char* q = (char*)GetFirstObject(p[0x199]);
@@ -155,7 +155,7 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
         }
         this->m_damageManager.SetDoorStatus(2, 0);
         uVar1 = g_8bc644;
-        b[0x5f2] = 2;
+        ((unsigned char*)b)[0x5f2] = 2;
         *(short*)&p[0x17c] = 0x14;
     }
     p[0x17a] = uVar1;
@@ -176,7 +176,7 @@ LAB_6fdd77:
     }
     p[0x274] = 0;
     p[0x275] = 0;
-    b[0x4d8] = 0x10;
+    ((unsigned char*)b)[0x4d8] = 0x10;
     p[0x277] = 0;
     p[0x278] = 0;
     p[0x27a] = 0;
@@ -187,7 +187,7 @@ LAB_6fdd77:
     if (AtS(this, 0x22) == 0x208) {
         *(unsigned short*)&p[0x21b] = g_94b3f0;
     }
-    b[0xa00] = 0;
+    ((unsigned char*)b)[0xa00] = 0;
 }
 
 // 0x6fde30
@@ -234,8 +234,8 @@ void CPlane::ProcessControl() {
         if (o != 0 && *(int*)(o + 0x598) == 1) {
             uVar2 = 1;
         }
-        char* e = (char*)CPad::GetPad(uVar2);
-        if (*(short*)(e + 0x26) != 0 && *(short*)(e + 0x56) == 0) {
+        CPad* e = CPad::GetPad(uVar2);
+        if (e->field_26 != 0 && *(short*)((char*)e + 0x56) == 0) {
             AtB(b, 0xa00) = AtB(b, 0xa00) == 0;
         }
     }
@@ -665,7 +665,7 @@ int CountAircraft_7018c0() {
 
 // 0x700590
 void CPlane::Vfunc68() {
-    char* s = (char*)this;
+    CPlane* s = this;
     if ((g_c0fd50 < 0.0f) != (g_c0fd50 == 0.0f))
         return;
     int iVar7 = (int)floorf((g_c0fd50 / g_8a1d38) * g_8a1ee0 + 0.5f);
@@ -675,17 +675,17 @@ void CPlane::Vfunc68() {
     float fVar3 = (float)iVar7;
     if (iVar7 < 0)
         fVar3 += g_8a1ef8;
-    AtI(s, 0x9d0) += (int)floorf(fVar3 * (lo + ((float)iVar6 / g_8a1f20) * (hi - lo)) + 0.5f);
+    AtI(((char*)s), 0x9d0) += (int)floorf(fVar3 * (lo + ((float)iVar6 / g_8a1f20) * (hi - lo)) + 0.5f);
 
-    float speed2 = AtF(s, 0x44) * AtF(s, 0x44) + AtF(s, 0x48) * AtF(s, 0x48) + AtF(s, 0x4c) * AtF(s, 0x4c);
+    float speed2 = AtF(((char*)s), 0x44) * AtF(((char*)s), 0x44) + AtF(((char*)s), 0x48) * AtF(((char*)s), 0x48) + AtF(((char*)s), 0x4c) * AtF(((char*)s), 0x4c);
     float local_10 = 1.0f;
     if (sqrtf(speed2) * g_8a2220 <= 1.0f)
         local_10 = sqrtf(speed2) * g_8a2220;
 
-    float fx = AtF(s, 0x988), fy = AtF(s, 0x98c), fz = AtF(s, 0x990);
-    if (AtF(s, 0x4c0) < g_8a3940 && (AtB(s, 0x36) & 0xf8) == 0) {
-        ((CDamageManager*)(s + 0x5a0))->SetAeroplaneCompStatus(0xc, 2);
-        ((CDamageManager*)(s + 0x5a0))->SetAeroplaneCompStatus(0xd, 2);
+    float fx = AtF(((char*)s), 0x988), fy = AtF(((char*)s), 0x98c), fz = AtF(((char*)s), 0x990);
+    if (AtF(((char*)s), 0x4c0) < g_8a3940 && (AtB(((char*)s), 0x36) & 0xf8) == 0) {
+        ((CDamageManager*)((char*)s + 0x5a0))->SetAeroplaneCompStatus(0xc, 2);
+        ((CDamageManager*)((char*)s + 0x5a0))->SetAeroplaneCompStatus(0xd, 2);
         fx = fx + g_8a1dd0;
         if (fabsf(((CPlaceable*)s)->Func_421ca0()) < g_8b8974)
             fz = fz + g_8a30c0;
@@ -693,14 +693,14 @@ void CPlane::Vfunc68() {
             fy = fy + g_8a1dd0;
     }
 
-    if (AtS(s, 0x22) != 0x1d0) {
+    if (AtS(((char*)s), 0x22) != 0x1d0) {
         for (int local_30 = 0xc; local_30 < 0x19; local_30++) {
-            int cnt = ((CDamageManager*)(s + 0x5a0))->GetAeroplaneCompStatus(local_30);
-            if (AtI(s, 0x648 + local_30 * 4) == 0 || cnt <= 0)
+            int cnt = ((CDamageManager*)((char*)s + 0x5a0))->GetAeroplaneCompStatus(local_30);
+            if (AtI(((char*)s), 0x648 + local_30 * 4) == 0 || cnt <= 0)
                 continue;
             int iVar13 = -1;
             for (int i = 0; i < 4; i++) {
-                if (AtS(s, 0x6ac + i * 0x20) == local_30) {
+                if (AtS(((char*)s), 0x6ac + i * 0x20) == local_30) {
                     iVar13 = i;
                     break;
                 }
@@ -713,12 +713,12 @@ void CPlane::Vfunc68() {
                 case 0xd:
                 case 0xe:
                 case 0xf: {
-                    if (0.0f < AtF(s, 0x994)) {
+                    if (0.0f < AtF(((char*)s), 0x994)) {
                         float lo2 = 1.0f - g_94b4a4;
                         float hi2 = g_94b4a4 + 1.0f;
                         int t7 = DraftCall_00853e0c();
-                        float a = (float)AtI(s, 0x9d0);
-                        if (AtI(s, 0x9d0) < 0)
+                        float a = (float)AtI(((char*)s), 0x9d0);
+                        if (AtI(((char*)s), 0x9d0) < 0)
                             a += g_8a1ef8;
                         float b = (float)g_94b4a0;
                         if (g_94b4a0 < 0)
@@ -727,23 +727,23 @@ void CPlane::Vfunc68() {
                         float t = (float)t7 / g_8a1f20;
                         float w = lo2 + t * (hi2 - lo2);
                         float sn = Func_854480();
-                        AtF(s, 0x994) = (float)cnt * g_94b49c * (float)cnt * ang * w * (sn - g_8a1dc0) + AtF(s, 0x994);
+                        AtF(((char*)s), 0x994) = (float)cnt * g_94b49c * (float)cnt * ang * w * (sn - g_8a1dc0) + AtF(((char*)s), 0x994);
                     }
                     local_14 = (float)cnt * g_8a1dd0;
                     break;
                 }
                 case 0x10: {
-                    AtF(s, 0x988) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x988);
+                    AtF(((char*)s), 0x988) = (1.0f - (float)cnt * g_8a1fc0) * AtF(((char*)s), 0x988);
                     float lo3 = -g_94b498;
                     float hi3 = g_94b498;
                     float t = (float)DraftCall_00853e0c() / g_8a1f20;
-                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (hi3 - lo3)) * g_c0fd50 + AtF(s, 0x988);
-                    AtF(s, 0x988) = cur;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (hi3 - lo3)) * g_c0fd50 + AtF(((char*)s), 0x988);
+                    AtF(((char*)s), 0x988) = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b494;
                         float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b494 - lo4);
-                        char* slot = s + iVar13 * 0x20;
+                        char* slot = (char*)s + iVar13 * 0x20;
                         AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
                         if (local_30 == 0x13) {
                             fx = AtF(slot, 0x6b8) * g_94b490 + fx;
@@ -757,16 +757,16 @@ void CPlane::Vfunc68() {
                 }
                 case 0x11:
                 case 0x12: {
-                    AtF(s, 0x98c) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x98c);
+                    AtF(((char*)s), 0x98c) = (1.0f - (float)cnt * g_8a1fc0) * AtF(((char*)s), 0x98c);
                     float lo3 = -g_94b48c;
                     float t = (float)DraftCall_00853e0c() / g_8a1f20;
-                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b48c - lo3)) * g_c0fd50 + AtF(s, 0x98c);
-                    AtF(s, 0x98c) = cur;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b48c - lo3)) * g_c0fd50 + AtF(((char*)s), 0x98c);
+                    AtF(((char*)s), 0x98c) = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b488;
                         float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b488 - lo4);
-                        char* slot = s + iVar13 * 0x20;
+                        char* slot = (char*)s + iVar13 * 0x20;
                         AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
                         if (local_30 == 0x13)
                             fy = AtF(slot, 0x6b8) * g_94b484 + fy;
@@ -778,16 +778,16 @@ void CPlane::Vfunc68() {
                 }
                 case 0x13:
                 case 0x14: {
-                    AtF(s, 0x990) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x990);
+                    AtF(((char*)s), 0x990) = (1.0f - (float)cnt * g_8a1fc0) * AtF(((char*)s), 0x990);
                     float lo3 = -g_94b480;
                     float t = (float)DraftCall_00853e0c() / g_8a1f20;
-                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b480 - lo3)) * g_c0fd50 + AtF(s, 0x990);
-                    AtF(s, 0x990) = cur;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b480 - lo3)) * g_c0fd50 + AtF(((char*)s), 0x990);
+                    AtF(((char*)s), 0x990) = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b47c;
                         float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b47c - lo4);
-                        char* slot = s + iVar13 * 0x20;
+                        char* slot = (char*)s + iVar13 * 0x20;
                         AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
                         if (local_30 == 0x13)
                             fz = AtF(slot, 0x6b8) * g_94b478 + fz;
@@ -806,76 +806,76 @@ void CPlane::Vfunc68() {
     }
 
     // tail: water/ground surface state and the speed-based drag
-    unsigned char bVar5 = AtB(s, 0x36);
+    unsigned char bVar5 = AtB(((char*)s), 0x36);
     unsigned char bVar11 = bVar5 >> 3;
     if (bVar11 != 0 && bVar11 != 8 && bVar11 != 3) {
         float fVar4 = g_8a1fe8 * g_c0fd50;
-        if (AtF(s, 0x9c4) <= fVar4) {
-            AtB(s, 0x428) = AtB(s, 0x428) & 0xef;
-            AtF(s, 0x9c4) = 0.0f;
+        if (AtF(((char*)s), 0x9c4) <= fVar4) {
+            AtB(((char*)s), 0x428) = AtB(((char*)s), 0x428) & 0xef;
+            AtF(((char*)s), 0x9c4) = 0.0f;
             return;
         }
-        if (g_94b3fc < AtF(s, 0x9c4)) {
-            AtB(s, 0xb8) = 0;
-            AtF(s, 0x9c4) = AtF(s, 0x9c4) - g_c0fd50 * g_8a3600;
+        if (g_94b3fc < AtF(((char*)s), 0x9c4)) {
+            AtB(((char*)s), 0xb8) = 0;
+            AtF(((char*)s), 0x9c4) = AtF(((char*)s), 0x9c4) - g_c0fd50 * g_8a3600;
             return;
         }
-        AtB(s, 0xb8) = 0;
-        AtF(s, 0x9c4) = AtF(s, 0x9c4) - fVar4;
+        AtB(((char*)s), 0xb8) = 0;
+        AtF(((char*)s), 0x9c4) = AtF(((char*)s), 0x9c4) - fVar4;
         return;
     }
     float target = g_94b3fc;
-    if (AtF(s, 0x994) > 0.0f)
-        target = (g_94b400 - g_94b3fc) * AtF(s, 0x994) + g_94b3fc;
-    else if (AtF(s, 0x994) < 0.0f)
-        target = (g_94b3fc - g_94b3f8) * AtF(s, 0x994) + g_94b3fc;
+    if (AtF(((char*)s), 0x994) > 0.0f)
+        target = (g_94b400 - g_94b3fc) * AtF(((char*)s), 0x994) + g_94b3fc;
+    else if (AtF(((char*)s), 0x994) < 0.0f)
+        target = (g_94b3fc - g_94b3f8) * AtF(((char*)s), 0x994) + g_94b3fc;
     if (bVar11 == 0 || bVar11 == 8) {
-        char cVar1 = (AtS(s, 0x22) != 0x1d0) * 2 + 1;
-        char* base = AtI(s, 0x14) == 0 ? s + 4 : (char*)AtI(s, 0x14) + 0x30;
+        char cVar1 = (AtS(((char*)s), 0x22) != 0x1d0) * 2 + 1;
+        char* base = AtI(((char*)s), 0x14) == 0 ? (char*)s + 4 : (char*)AtI(((char*)s), 0x14) + 0x30;
         float fVar15 = DraftFunc_70ad60_70c760(AtF(base, 8), cVar1);
         if (g_8a1d68 < fVar15) {
-            base = AtI(s, 0x14) == 0 ? s + 4 : (char*)AtI(s, 0x14) + 0x30;
+            base = AtI(((char*)s), 0x14) == 0 ? (char*)s + 4 : (char*)AtI(((char*)s), 0x14) + 0x30;
             float k = fVar15 / g_8a1d38;
             if (k < g_8a1dd8)
                 k = 0.0f;
             target = k * target;
-            base = AtI(s, 0x14) == 0 ? s + 4 : (char*)AtI(s, 0x14) + 0x30;
+            base = AtI(((char*)s), 0x14) == 0 ? (char*)s + 4 : (char*)AtI(((char*)s), 0x14) + 0x30;
             fVar15 = DraftFunc_70ad60_70c760(AtF(base, 8), cVar1);
-            AtF(s, 0x994) = AtF(s, 0x994) - fVar15 / g_8a2458;
-            if (AtF(s, 0x994) < g_8a1df8)
-                AtF(s, 0x994) = g_8a1dc8;
+            AtF(((char*)s), 0x994) = AtF(((char*)s), 0x994) - fVar15 / g_8a2458;
+            if (AtF(((char*)s), 0x994) < g_8a1df8)
+                AtF(((char*)s), 0x994) = g_8a1dc8;
         }
     }
-    bVar5 = (AtB(s, 0x42b) >> 6) & 1;
-    AtF(s, 0x9c4) = (target - AtF(s, 0x9c4)) * g_94b404 * g_c0fd50 + AtF(s, 0x9c4);
+    bVar5 = (AtB(((char*)s), 0x42b) >> 6) & 1;
+    AtF(((char*)s), 0x9c4) = (target - AtF(((char*)s), 0x9c4)) * g_94b404 * g_c0fd50 + AtF(((char*)s), 0x9c4);
     if (bVar5 != 0) {
-        AtB(s, 0x428) = AtB(s, 0x428) & 0xef;
-        AtF(s, 0x9c4) = 0.0f;
-        AtF(s, 0x994) = 0.0f;
+        AtB(((char*)s), 0x428) = AtB(((char*)s), 0x428) & 0xef;
+        AtF(((char*)s), 0x9c4) = 0.0f;
+        AtF(((char*)s), 0x994) = 0.0f;
     }
-    if (AtS(s, 0x22) == 0x1d0) {
-        if (bVar5 == 0 && (AtB(s, 0x428) & 0x10) != 0) {
-            ((CVehicle*)s)->Func_712740(1, fx, fy, fz, AtF(s, 0x994));
+    if (AtS(((char*)s), 0x22) == 0x1d0) {
+        if (bVar5 == 0 && (AtB(((char*)s), 0x428) & 0x10) != 0) {
+            ((CVehicle*)s)->Func_712740(1, fx, fy, fz, AtF(((char*)s), 0x994));
             return;
         }
-    } else if ((AtB(s, 0x428) & 0x10) != 0) {
-        if (AtF(s, 0x9c4) <= g_94b3f8) {
-            float fVar3 = AtF(s, 0x48) * AtF(s, 0x48) + AtF(s, 0x44) * AtF(s, 0x44) + AtF(s, 0x4c) * AtF(s, 0x4c);
+    } else if ((AtB(((char*)s), 0x428) & 0x10) != 0) {
+        if (AtF(((char*)s), 0x9c4) <= g_94b3f8) {
+            float fVar3 = AtF(((char*)s), 0x48) * AtF(((char*)s), 0x48) + AtF(((char*)s), 0x44) * AtF(((char*)s), 0x44) + AtF(((char*)s), 0x4c) * AtF(((char*)s), 0x4c);
             if (fVar3 <= g_8a25a8)
                 return;
         }
-        if (AtS(s, 0x22) == 0x208 && (AtB(s, 0x36) & 0xf8) == 0 &&
-            (int)g_94b3f4 <= (int)(unsigned short)AtS(s, 0x86c)) {
-            int saved = AtI(s, 0x388);
-            AtI(s, 0x388) = (int)(intptr_t)gHandlingMgr.Func_6f88f0((unsigned char)*(short*)(g_b12ebc + 0x4a));
-            if (AtF(s, 0x994) > 0.0f || (AtB(s, 0x960) < 4 && (AtI(s, 0x40) & 0x8000000) == 0)) {
-                float fVar3 = AtF(s, 0x994) * g_94b474;
+        if (AtS(((char*)s), 0x22) == 0x208 && (AtB(((char*)s), 0x36) & 0xf8) == 0 &&
+            (int)g_94b3f4 <= (int)(unsigned short)AtS(((char*)s), 0x86c)) {
+            int saved = AtI(((char*)s), 0x388);
+            AtI(((char*)s), 0x388) = (int)(intptr_t)gHandlingMgr.Func_6f88f0((unsigned char)*(short*)(g_b12ebc + 0x4a));
+            if (AtF(((char*)s), 0x994) > 0.0f || (AtB(((char*)s), 0x960) < 4 && (AtI(((char*)s), 0x40) & 0x8000000) == 0)) {
+                float fVar3 = AtF(((char*)s), 0x994) * g_94b474;
                 ((CVehicle*)s)->Func_712740(6, fx, fy, -fz, fVar3);
             }
-            AtI(s, 0x388) = saved;
+            AtI(((char*)s), 0x388) = saved;
             return;
         }
-        ((CVehicle*)s)->Func_712740(3, fx, fy, fz, AtF(s, 0x994));
+        ((CVehicle*)s)->Func_712740(3, fx, fy, fz, AtF(((char*)s), 0x994));
     }
 }
 
@@ -884,36 +884,36 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
     int* p4 = (int*)damager;
     float* p5 = (float*)position;
     float p6; // a float local here (assigned before its first read)
-    char* s = (char*)this;
+    CPlane* s = this;
     float local_14 = g_8bc5b8;
     float local_10 = g_94b410;
     char local_5 = 0;
     float local_c = g_94b418;
     (void)p3;
-    if (AtS(s, 0x22) == 0x21b) {
+    if (AtS(((char*)s), 0x22) == 0x21b) {
         ((CAutomobile*)this)->CAutomobile::VehicleDamage(p2, p3, damager, position, normal, p7);
         return;
     }
-    if ((AtB(s, 0x42a) & 0x20) != 0 &&
-        (((AtB(s, 0x36) & 0xf8) == 0 || (AtI(s, 0x40) & 0x400000) == 0) ||
-         AtI(s, 0xdc) == (intptr_t)FindPlayerPed(-1) || AtI(s, 0xdc) == (intptr_t)FindPlayerVehicle(-1, false))) {
+    if ((AtB(((char*)s), 0x42a) & 0x20) != 0 &&
+        (((AtB(((char*)s), 0x36) & 0xf8) == 0 || (AtI(((char*)s), 0x40) & 0x400000) == 0) ||
+         AtI(((char*)s), 0xdc) == (intptr_t)FindPlayerPed(-1) || AtI(((char*)s), 0xdc) == (intptr_t)FindPlayerVehicle(-1, false))) {
         float fVar1;
         if (p2 == 0.0f) {
-            p2 = (float)AtI(s, 0xd8);
+            p2 = (float)AtI(((char*)s), 0xd8);
             local_14 = 1.0f;
-            float fVar3 = (float)AtI(s, 0x8c) / g_94b414;
+            float fVar3 = (float)AtI(((char*)s), 0x8c) / g_94b414;
             fVar1 = fVar3;
             if (fVar3 < g_8a1dc0)
                 fVar1 = 1.0f;
-            p5 = (float*)(s + 0xec);
+            p5 = (float*)((char*)s + 0xec);
             local_10 = fVar1 * local_10;
             local_c = fVar3 * local_c;
             if (p2 <= 0.0f)
                 return;
-            if ((AtI(s, 0x40) & 0x100000) != 0)
+            if ((AtI(((char*)s), 0x40) & 0x100000) != 0)
                 return;
             fVar1 = 1.0f;
-            if (AtI(s, 0xdc) != 0 && (fVar1 = local_14, (AtB((char*)AtI(s, 0xdc), 0x36) & 7) == 3))
+            if (AtI(((char*)s), 0xdc) != 0 && (fVar1 = local_14, (AtB((char*)AtI(((char*)s), 0xdc), 0x36) & 7) == 3))
                 return;
         } else {
             unsigned int u = (unsigned int)p2 & 0xffffff; // shortcut: Ghidra masks the float's bits
@@ -928,18 +928,18 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             fVar1 = local_14;
         }
         local_14 = fVar1;
-        float fv = AtF((char*)AtI(s, 0x384), 200) * p2;
+        float fv = AtF((char*)AtI(((char*)s), 0x384), 200) * p2;
         int iv = (int)fv;
-        p6 = (float)AtI(s, 0x4c0);
-        float fVar1b = (float)AtI(s, 0x4c0);
+        p6 = (float)AtI(((char*)s), 0x4c0);
+        float fVar1b = (float)AtI(((char*)s), 0x4c0);
         float fVar3;
-        if ((char*)FindPlayerVehicle(-1, false) == s) {
-            if ((AtB(s, 0x429) & 0x80) == 0)
+        if ((char*)FindPlayerVehicle(-1, false) == (char*)s) {
+            if ((AtB(((char*)s), 0x429) & 0x80) == 0)
                 fVar3 = (float)iv * g_8a1dd0;
             else
                 fVar3 = (float)iv / g_8a1d58;
-        } else if ((AtB(s, 0x429) & 0x80) == 0) {
-            int iVar10 = AtI(s, 0xdc);
+        } else if ((AtB(((char*)s), 0x429) & 0x80) == 0) {
+            int iVar10 = AtI(((char*)s), 0xdc);
             if (iVar10 == 0 || iVar10 != (intptr_t)FindPlayerVehicle(-1, false))
                 fVar3 = (float)iv * g_8a23f8;
             else
@@ -947,13 +947,13 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         } else {
             fVar3 = (float)iv / g_8a2548;
         }
-        AtI(s, 0x4c0) = (int)(fVar1b - fVar3);
-        if ((float)AtI(s, 0x4c0) <= 0.0f && 0.0f < p6)
-            AtI(s, 0x4c0) = 0x3f800000;
-        if (local_c < p2 || ((float)AtI(s, 0x4c0) <= 1.0f && 0.0f < p6)) {
-            (*(void(__thiscall**)(void*, int))(*(char**)s + 0xa4))(s, 0);
-        } else if ((((local_10 < p2) || (local_5 != 0)) && ((AtB(s, 0x36) & 0xf8) != 0x28)) &&
-                   (g_8a1ee0 < (float)AtI(s, 0x8c))) {
+        AtI(((char*)s), 0x4c0) = (int)(fVar1b - fVar3);
+        if ((float)AtI(((char*)s), 0x4c0) <= 0.0f && 0.0f < p6)
+            AtI(((char*)s), 0x4c0) = 0x3f800000;
+        if (local_c < p2 || ((float)AtI(((char*)s), 0x4c0) <= 1.0f && 0.0f < p6)) {
+            (*(void(__thiscall**)(void*, int))(*(char**)s + 0xa4))(((char*)s), 0);
+        } else if ((((local_10 < p2) || (local_5 != 0)) && ((AtB(((char*)s), 0x36) & 0xf8) != 0x28)) &&
+                   (g_8a1ee0 < (float)AtI(((char*)s), 0x8c))) {
             // shortcut: the nearest-target search (0x5b32c0, 0x406f30), the 0x6f5780 weapon-slot logic and the
             // "fire_med" effect (0x4b1200) are not drafted; the rest of the tail is omitted
         }
@@ -1006,14 +1006,14 @@ void Func_701af0(char on) {
     if (g_94b3e8 && !on) {
         for (int i = gVehiclePool->size; i != 0;) {
             i--;
-            char* v = (char*)(char*)gVehiclePool->GetAt(i);
+            CVehiclePoolSlot* v = gVehiclePool->GetAt(i);
             if (!v)
                 continue;
-            int k = *(int*)(v + 0x594);
-            if ((k == 3 || k == 4) && v[0x4a4] == 1) {
-                WorldRemove(v);
+            int k = v->m_nVehicleSubType;
+            if ((k == 3 || k == 4) && ((char*)v)[0x4a4] == 1) {
+                WorldRemove(((char*)v));
                 typedef void(__thiscall * Del)(char*, int);
-                (**(Del**)v)(v, 1);
+                (**(Del**)v)(((char*)v), 1);
             }
         }
     }
@@ -1034,12 +1034,12 @@ extern int g_9e0bec;                                                            
 // the sound/fire bookkeeping runs (a player-ped-only path is skipped for model 0x1d0)
 // 0x701bb0
 void CPlane::BlowUpCar(int param_2, int) {
-    char* p = (char*)this;
-    if (!(AtB(p, 0x42a) & 0x20))
+    CPlane* p = this;
+    if (!(AtB(((char*)p), 0x42a) & 0x20))
         return;
-    if ((AtB(p, 0x36) & 0xf8) != 0 && AtB(p, 0x3ba) != 0x39 && AtS(p, 0x22) != 0x1d0) {
-        AtB(p, 0x3ba) = 0x39;
-        AtF(p, 0x4c0) = 0.0f;
+    if ((AtB(((char*)p), 0x36) & 0xf8) != 0 && AtB(((char*)p), 0x3ba) != 0x39 && AtS(((char*)p), 0x22) != 0x1d0) {
+        AtB(((char*)p), 0x3ba) = 0x39;
+        AtF(((char*)p), 0x4c0) = 0.0f;
         return;
     }
     int iVar5 = (intptr_t)FindPlayerPed(-1);
@@ -1052,26 +1052,26 @@ void CPlane::BlowUpCar(int param_2, int) {
         param_2 = r % 6000 + 4000;
         IncrementStat_572cd0(0x7d,(float)param_2);
     }
-    if ((AtB(p, 0x36) & 0xf8) == 0) {
+    if ((AtB(((char*)p), 0x36) & 0xf8) == 0) {
         for (int i = 0; i < 9; i++) {
-            char* h = (char*)AtI(p, 0x460 + 4 * i);
+            char* h = (char*)AtI(((char*)p), 0x460 + 4 * i);
             if (h)
                 AtI(h, 0x474) |= 2;
         }
-        AtI(p, 0x1c) &= 0xffffff7e;
-        AtF(p, 0x4c) = 0.0f;
-        AtF(p, 0x48) = 0.0f;
-        AtF(p, 0x44) = 0.0f;
-        AtF(p, 0x58) = 0.0f;
-        AtF(p, 0x54) = 0.0f;
-        AtF(p, 0x50) = 0.0f;
+        AtI(((char*)p), 0x1c) &= 0xffffff7e;
+        AtF(((char*)p), 0x4c) = 0.0f;
+        AtF(((char*)p), 0x48) = 0.0f;
+        AtF(((char*)p), 0x44) = 0.0f;
+        AtF(((char*)p), 0x58) = 0.0f;
+        AtF(((char*)p), 0x54) = 0.0f;
+        AtF(((char*)p), 0x50) = 0.0f;
     }
-    AtI(p, 0x40) |= 0x20000000;
-    AtB(p, 0x36) = (AtB(p, 0x36) & 7) | 0x28;
-    AtI(p, 0x4d8) = gTimeMs;
-    d6c_766980((void*)AtI(p, 0x18), 0x4000);
-    ((CDamageManager*)(p + 0x5a0))->FuckCarCompletely(false);
-    if (AtS(p, 0x22) != 0x1d0) {
+    AtI(((char*)p), 0x40) |= 0x20000000;
+    AtB(((char*)p), 0x36) = (AtB(((char*)p), 0x36) & 7) | 0x28;
+    AtI(((char*)p), 0x4d8) = gTimeMs;
+    d6c_766980((void*)AtI(((char*)p), 0x18), 0x4000);
+    ((CDamageManager*)((char*)p + 0x5a0))->FuckCarCompletely(false);
+    if (AtS(((char*)p), 0x22) != 0x1d0) {
         SetBumperDamage(5, 0);
         SetBumperDamage(6, 0);
         SetDoorDamage(0, 0);
@@ -1081,39 +1081,39 @@ void CPlane::BlowUpCar(int param_2, int) {
         SetDoorDamage(4, 0);
         SetDoorDamage(5, 0);
         SpawnFlyingComponent(5, 1);
-        if (AtI(p, 0x65c) != 0) {
+        if (AtI(((char*)p), 0x65c) != 0) {
             param_2 = 0;
-            RwFrameForAllObjects((void*)AtI(p, 0x65c), (void*)FindRenderableComponentAtomic, &param_2);
+            RwFrameForAllObjects((void*)AtI(((char*)p), 0x65c), (void*)FindRenderableComponentAtomic, &param_2);
             if (param_2 != 0)
                 AtB((void*)param_2, 2) = 0;
         }
     }
-    int iVar3 = AtI(p, 0x14);
-    AtB(p, 0x4a8) &= 0xf8;
-    AtF(p, 0x4c0) = 0.0f;
-    AtS(p, 0x4de) = 0;
-    int* v = (int*)(iVar3 != 0 ? (char*)(iVar3 + 0x30) : p + 4);
+    int iVar3 = AtI(((char*)p), 0x14);
+    AtB(((char*)p), 0x4a8) &= 0xf8;
+    AtF(((char*)p), 0x4c0) = 0.0f;
+    AtS(((char*)p), 0x4de) = 0;
+    int* v = (int*)(iVar3 != 0 ? (char*)(iVar3 + 0x30) : (char*)p + 4);
     gCamera.CamShake(g_8a2290, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2]);
     Func_70bd20();
-    AtB(p, 0x428) &= 0xaf;
-    AtB(p, 0x4a8) &= 0xe7;
-    AtB(p, 0x42d) &= 0x7f;
-    AtB(p, 0x868) &= 0xfe;
-    AtB(p, 0xa00) = 0;
-    if (AtB(p, 0x428) & 2) {
-        AtB(p, 0x428) &= 0xfd;
+    AtB(((char*)p), 0x428) &= 0xaf;
+    AtB(((char*)p), 0x4a8) &= 0xe7;
+    AtB(((char*)p), 0x42d) &= 0x7f;
+    AtB(((char*)p), 0x868) &= 0xfe;
+    AtB(((char*)p), 0xa00) = 0;
+    if (AtB(((char*)p), 0x428) & 2) {
+        AtB(((char*)p), 0x428) &= 0xfd;
         g_9e0be8--;
     }
-    if (AtB(p, 0x428) & 4) {
-        AtB(p, 0x428) &= 0xfb;
+    if (AtB(((char*)p), 0x428) & 4) {
+        AtB(((char*)p), 0x428) &= 0xfb;
         g_9e0bec--;
     }
     ChangeLawEnforcerState(0);
     g_bff250.StartFire((char*)iVar4, (char*)this, g_8a38d4, 1, 7000, 0);
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
-    iVar5 = AtI(p, 0x14);
-    v = (int*)(iVar5 != 0 ? (char*)(iVar5 + 0x30) : p + 4);
-    unsigned int uVar7 = (AtS(p, 0x22) == 0x1d0) ? 0xc : 7;
+    iVar5 = AtI(((char*)p), 0x14);
+    v = (int*)(iVar5 != 0 ? (char*)(iVar5 + 0x30) : (char*)p + 4);
+    unsigned int uVar7 = (AtS(((char*)p), 0x22) == 0x1d0) ? 0xc : 7;
     AddExplosion((char*)(intptr_t)this, (char*)(intptr_t)iVar4, (int)uVar7, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2], 0, 1, g_8a1dc8, 0);
 }
 
@@ -1145,7 +1145,7 @@ extern unsigned char gEhDraft_cb9194; // 0xcb9194
 
 // 0x6ffa40
 void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int param_6) {
-    int param_1 = (intptr_t)this;
+    CPlane* param_1 = this;
     try {
         unsigned int local_64[12];
         unsigned int local_34;
@@ -1157,11 +1157,11 @@ void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int 
 
         CAutomobile::OpenDoor((int)(param_2), (int)(param_3), (int)(param_4), (float)((float)param_5), (char)((char)param_6));
         if ((this->m_modelIndex == 0x201) && (gEhDraft_cb9194 != '\0')) {
-            ((CMatrix*)((intptr_t)local_64))->CMatrix::CMatrix((float*)(*(int*)(param_1 + 0x648 + param_3 * 4) + 0x10), false);
+            ((CMatrix*)((intptr_t)local_64))->CMatrix::CMatrix((float*)(*(int*)((char*)param_1 + 0x648 + param_3 * 4) + 0x10), false);
             local_1c = local_34;
             local_14 = local_2c;
-            local_18 = (*(float*)(param_1 + 0x5c4 + param_4 * 0x18) -
-                        *(float*)(param_1 + param_4 * 0x18 + 0x5c8)) +
+            local_18 = (*(float*)((char*)param_1 + 0x5c4 + param_4 * 0x18) -
+                        *(float*)((char*)param_1 + param_4 * 0x18 + 0x5c8)) +
                        local_30;
             ((CMatrix*)(local_64))->SetTranslate(*(float*)&local_34, local_18, *(float*)&local_2c);
             ((CMatrix*)((intptr_t)local_64))->UpdateRW();

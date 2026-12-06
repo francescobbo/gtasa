@@ -1356,7 +1356,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             Func_61c5c0(&pos, radius, model, 5, name, 0, 0, &fx, &ent);
             gScriptParams[0].iParam = -1;
             if (fx) {
-                char* p = (char*)GetPedAttractorManager()->Func_608160((C2dEffectAttractor*)fx, ent);
+                CPed* p = GetPedAttractorManager()->Func_608160((C2dEffectAttractor*)fx, ent);
                 if (p) {
                     gScriptParams[0].iParam = gPedPool->GetRef((CPed*)p);
                 }
@@ -1407,7 +1407,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
         case 0x92b: { // group (param 0) follower (param 1) -> ped handle or -1
             CollectParameters(2);
             int g = GetActualScriptThingIndex(gScriptParams[0].iParam, 8);
-            char* p = (char*)gPedGroups[g].membership.GetMember(gScriptParams[1].iParam);
+            CPed* p = gPedGroups[g].membership.GetMember(gScriptParams[1].iParam);
             int h = -1;
             if (p) {
                 h = gPedPool->GetRef((CPed*)p);
@@ -4837,7 +4837,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
             CPed* ped = (CPed*)gPedPool->GetAtRef(gScriptParams[0].iParam);
             if (gScriptParams[1].iParam == 0) {
                 void* m = TaskNew_b3(0x28);
-                void* t = m ? ::new (m) CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0) : 0;
+                CTaskComplexDie* t = m ? ::new (m) CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0) : 0;
                 CEventScriptCommand ev(3, (CTask*)t, false);
                 (ped->GetIntelligence()->GetEventGroup())->Add((CEvent*)(&ev), false);
                 return 0;
@@ -5150,7 +5150,7 @@ char CRunningScript::ProcessCommands600To699(int command) {
             int model = ModelParam_b3(gScriptParams[0].iParam);
             CBaseModelInfo* mi = gModelInfos[model];
             mi->m_nAlpha = (char)0xff;
-            char* obj = (char*)CreateObject(model, false);
+            CEntity* obj = CreateObject(model, false);
             ((CObject*)obj)->m_objectType = !external && brainType == 0xff ? 2 : 6;
             CVector v;
             v.x = gScriptParams[1].fParam;
@@ -10269,7 +10269,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             CPed* ped = (CPed*)gPedPool->GetAtRef(gScriptParams[0].iParam);
             char r = 0;
             if (ped) {
-                char* e = (((char*)ped->field_764));
+                CPed* e = ped->field_764;
                 if (e && (char*)e == (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam))
                     r = 1;
             }

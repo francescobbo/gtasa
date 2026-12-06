@@ -526,7 +526,7 @@ CPedIntelligence* CPedIntelligence::Func_5fac20(unsigned char param_2) {
 
 // 0x5fb2f0
 void CPed::AddWeaponAmmo(int param_2, int param_3) {
-    int param_1 = (intptr_t)this;
+    CPed* param_1 = this;
     int iVar1;
     int* piVar2;
     unsigned int uVar3;
@@ -536,9 +536,9 @@ void CPed::AddWeaponAmmo(int param_2, int param_3) {
     puVar4 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)param_2), (char)('\x01'));
     uVar3 = puVar4[5];
     if (uVar3 != 0xffffffff) {
-        piVar2 = (int*)(param_1 + 0x5ac + uVar3 * 0x1c);
+        piVar2 = (int*)((char*)param_1 + 0x5ac + uVar3 * 0x1c);
         *piVar2 = *piVar2 + param_3;
-        iVar1 = param_1 + uVar3 * 0x1c;
+        iVar1 = (intptr_t)param_1 + uVar3 * 0x1c;
         iVar5 = *(int*)(iVar1 + 0x5ac);
         if (0x1869e < iVar5) {
             iVar5 = 99999;
@@ -553,14 +553,14 @@ void CPed::AddWeaponAmmo(int param_2, int param_3) {
 
 // 0x5fb360
 void CPed::Func_5fb360(unsigned int param_2, int param_3) {
-    int param_1 = (intptr_t)this;
+    CPed* param_1 = this;
     int iVar1;
     unsigned int* puVar2;
     int iVar3;
 
     puVar2 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)param_2), (char)('\x01'));
     if (puVar2[5] != 0xffffffff) {
-        iVar1 = param_1 + puVar2[5] * 0x1c;
+        iVar1 = (intptr_t)param_1 + puVar2[5] * 0x1c;
         *(int*)(iVar1 + 0x5ac) = param_3;
         if (0x1869e < param_3) {
             param_3 = 99999;
@@ -715,7 +715,7 @@ extern double g_8a2448;                                   // 0x8a2448
 // Draft, not matched yet. Stack slots and the x87 callee signatures are guesses from Ghidra. The ped's matrix follows
 // the attached entity (model 0x220 with a frame at +0x69c through its LTM), else the attached entity's own matrix.
 void CPed::PositionOnAttachedEntity() {
-    char* att = (((char*)this->m_attachedTo));
+    CEntity* att = this->m_attachedTo;
     if (!att) return;
     char mat[0x40];  // CMatrix temporary (asm -0x6c)
     char seg[0x40];  // asm -0xc0
@@ -723,18 +723,18 @@ void CPed::PositionOnAttachedEntity() {
     float off[3];    // asm -0x24: offset handed to 0x5b3260
     float acc[3];    // asm -0x3c: not initialised in the asm
     float h;
-    if (*(short*)(att + 0x22) != 0x220 || *(int*)(att + 0x69c) == 0 ||
+    if (att->m_modelIndex != 0x220 || *(int*)((char*)att + 0x69c) == 0 ||
         m_attachOffset.z < g_8b6ef0) {
-        if (*(int*)(att + 0x14) == 0) {
+        if (*(int*)((char*)att + 0x14) == 0) {
             ((CPlaceable*)att)->AllocateMatrix();
-            UpdateMatrix(att + 4, 0, *(unsigned*)(att + 0x14));
+            UpdateMatrix((char*)att + 4, 0, *(unsigned*)((char*)att + 0x14));
         }
-        ((CMatrix*)mat)->Func_5b1e10(*(CMatrix**)(att + 0x14));
+        ((CMatrix*)mat)->Func_5b1e10(*(CMatrix**)((char*)att + 0x14));
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;
         off[2] = m_attachOffset.z;
     } else {
-        ((CMatrix*)mat)->Attach((float*)RwFrameGetLTM(*(void**)(att + 0x69c), 0), false);
+        ((CMatrix*)mat)->Attach((float*)RwFrameGetLTM(*(void**)((char*)att + 0x69c), 0), false);
         ((CMatrix*)mat)->Detach();
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;

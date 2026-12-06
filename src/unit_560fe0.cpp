@@ -171,9 +171,9 @@ static inline CVector* PlayerPos_561(CPed* p) {
 void CPlayerInfo::MakePlayerSafe(char on, float radius) {
     CPlayerPed* ped = (CPlayerPed*)m_ped;
     CPad* pad = ped->GetPad();
-    char* p1 = (char*)m_PlayerData.m_pWanted;
+    CWanted* p1 = m_PlayerData.m_pWanted;
     if (on) {
-        p1[0x1e] |= 4;
+        ((char*)p1)[0x1e] |= 4;
         Func_57fea0();
         pad->field_10e |= 0x20;
         Func_552b40();
@@ -200,7 +200,7 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
         ((CPlayerPed*)m_ped)->ClearWeaponTarget();
         return;
     }
-    p1[0x1e] &= ~4;
+    ((char*)p1)[0x1e] &= ~4;
     pad->field_10e &= 0xffdf;
     ((CPed*)m_ped)->m_physicalFlags &= ~0x400000u;
     ((CPed*)m_ped)->m_physicalFlags &= ~0x40000u;
@@ -238,9 +238,9 @@ void CPlayerInfo::DestroyTexture() {
 void CPlayerInfo::StreamParachuteWeapon(int a) {
     if (!CGameLogic_IsCoopGameGoingOn()) {
         if ((char)a) {
-            char* p = (char*)m_ped;
+            CPlayerPed* p = m_ped;
             char* v;
-            if (p && (*(unsigned*)(p + 0x46c) & 0x100) && (v = *(char**)(p + 0x58c)) != 0 && (*(int*)(v + 0x594) == 4 || *(int*)(v + 0x594) == 3)) {
+            if (p && (p->m_nPedFlags & 0x100) && (v = *(char**)((char*)p + 0x58c)) != 0 && (*(int*)(v + 0x594) == 4 || *(int*)(v + 0x594) == 3)) {
                 unsigned dt = Func_41cbe0();
                 if (dt < (unsigned)m_nRequireParachuteTimer)
                     m_nRequireParachuteTimer -= dt;
@@ -328,43 +328,43 @@ float GetStatModifier(int which); // 0x570260
 // resets the player ped data (CPed +0x480; a copy lives at CPlayerInfo +4; two values from the stat modifiers 7 and 8)
 // 0x562070
 void CPlayerData::Func_562070() {
-    char* d = (char*)this;
-    *(int*)(d + 0x8) = 0;
-    *(float*)(d + 0xc) = 0.0f;
-    *(float*)(d + 0x10) = 0.0f;
-    *(float*)(d + 0x14) = 0.0f;
-    *(int*)(d + 0x24) = 0;
-    *(float*)(d + 0x2c) = 0.0f;
-    *(short*)(d + 0x20) = 0;
-    *(float*)(d + 0x50) = 0.0f;
-    *(int*)(d + 0x30) = 0;
-    *(float*)(d + 0x54) = 0.0f;
-    *(int*)(d + 0x28) = 0;
-    *(float*)(d + 0x58) = 0.0f;
-    *(int*)(d + 0x3c) = 0;
-    *(float*)(d + 0x64) = 0.0f;
-    *(unsigned*)(d + 0x40) = 0x63000000;
-    *(float*)(d + 0x68) = 0.0f;
-    *(int*)(d + 0x6c) = 0;
+    CPlayerData* d = this;
+    *(int*)((char*)d + 0x8) = 0;
+    *(float*)((char*)d + 0xc) = 0.0f;
+    *(float*)((char*)d + 0x10) = 0.0f;
+    *(float*)((char*)d + 0x14) = 0.0f;
+    *(int*)((char*)d + 0x24) = 0;
+    *(float*)((char*)d + 0x2c) = 0.0f;
+    *(short*)((char*)d + 0x20) = 0;
+    *(float*)((char*)d + 0x50) = 0.0f;
+    *(int*)((char*)d + 0x30) = 0;
+    *(float*)((char*)d + 0x54) = 0.0f;
+    *(int*)((char*)d + 0x28) = 0;
+    *(float*)((char*)d + 0x58) = 0.0f;
+    *(int*)((char*)d + 0x3c) = 0;
+    *(float*)((char*)d + 0x64) = 0.0f;
+    *(unsigned*)((char*)d + 0x40) = 0x63000000;
+    *(float*)((char*)d + 0x68) = 0.0f;
+    *(int*)((char*)d + 0x6c) = 0;
     CVector zero = {0.0f, 0.0f, 0.0f};
-    *(CVector*)(d + 0x74) = zero;
-    *(int*)(d + 0x70) = 0;
-    *(int*)(d + 0x80) = 0;
-    *(short*)(d + 0x84) = 0;
-    *(char*)(d + 0x86) = 0;
-    *(int*)(d + 0x88) = 0;
-    *(unsigned*)(d + 0x34) = *(unsigned*)(d + 0x34) & 0xfffff7b0 | 0x1010;
-    *(short*)(d + 0x8c) = 0x100;
-    *(float*)(d + 0x18) = GetStatModifier(7);
-    *(float*)(d + 0x1c) = 0.0f;
-    *(float*)(d + 0x44) = GetStatModifier(8);
-    *(unsigned*)(d + 0x34) &= ~0x80u;
-    *(int*)(d + 0x94) = 0;
-    *(int*)(d + 0x98) = 0;
-    *(int*)(d + 0xa4) = 0;
-    *(int*)(d + 0xa8) = 0;
-    *(unsigned*)(d + 0xa0) = 0x80000000;
-    *(int*)(d + 0x9c) = -1;
+    *(CVector*)((char*)d + 0x74) = zero;
+    *(int*)((char*)d + 0x70) = 0;
+    *(int*)((char*)d + 0x80) = 0;
+    *(short*)((char*)d + 0x84) = 0;
+    *(char*)((char*)d + 0x86) = 0;
+    *(int*)((char*)d + 0x88) = 0;
+    *(unsigned*)((char*)d + 0x34) = *(unsigned*)((char*)d + 0x34) & 0xfffff7b0 | 0x1010;
+    *(short*)((char*)d + 0x8c) = 0x100;
+    *(float*)((char*)d + 0x18) = GetStatModifier(7);
+    *(float*)((char*)d + 0x1c) = 0.0f;
+    *(float*)((char*)d + 0x44) = GetStatModifier(8);
+    *(unsigned*)((char*)d + 0x34) &= ~0x80u;
+    *(int*)((char*)d + 0x94) = 0;
+    *(int*)((char*)d + 0x98) = 0;
+    *(int*)((char*)d + 0xa4) = 0;
+    *(int*)((char*)d + 0xa8) = 0;
+    *(unsigned*)((char*)d + 0xa0) = 0x80000000;
+    *(int*)((char*)d + 0x9c) = -1;
 }
 
 // resets the player info (ped, vehicle, money, stats, timers); a loaded parachute model goes away
@@ -661,9 +661,9 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
                     int door = 0;
                     CVector doorPos;
                     if (Func_678d90((CPed*)m_ped, veh, &doorPos, &door)) {
-                        char* jt = (char*)Intel_562((CPed*)m_ped)->GetTaskSwim();
-                        *(CVector*)(jt + 0x14) = doorPos;
-                        *(int*)(jt + 0x58) = 5000;
+                        CTask* jt = Intel_562((CPed*)m_ped)->GetTaskSwim();
+                        *(CVector*)((char*)jt + 0x14) = doorPos;
+                        *(int*)((char*)jt + 0x58) = 5000;
                         redirected = true;
                     }
                 }
@@ -676,7 +676,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
             t = new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
         } else {
             // two players: drive what the other one is entering / driving as passenger, and the reverse
-            char* otherPed = (char*)(gPlayerInfos + (player + 1) % 2);
+            CPlayerInfo* otherPed = gPlayerInfos + (player + 1) % 2;
             char* otherIntel = *(char**)(*(char**)otherPed + 0x47c);
             CTask* t14 = *(CTask**)(otherIntel + 0x14);
             CTask* t10 = *(CTask**)(otherIntel + 0x10);
@@ -883,9 +883,9 @@ void CPlayerInfo::Func_5626e0(int player) {
     if (m_bAfterRemoteVehicleExplosion)
         gta_missing_at(0x563a24, "CPlayerInfo 0x5626e0: 0xdd fade/restart part");
 
-    char* cur = (char*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
-    CVehicle* currentVehicle = cur && (*(unsigned*)(cur + 0x46c) & 0x100)
-                                   ? *(CVehicle**)(cur + 0x58c)
+    CPlayerPed* cur = gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
+    CVehicle* currentVehicle = cur && (cur->m_nPedFlags & 0x100)
+                                   ? cur->m_pVehicle
                                    : 0;
     char* currentCarData = (char*)currentVehicle;
     if (!(gFrameCounter & 0x1f)) {
@@ -935,7 +935,7 @@ void CPlayerInfo::Func_5626e0(int player) {
                     UpdateDrivingStat_562(currentVehicle);
             }
         }
-    } else if (0.0f < *(float*)(cur + 0xd4)) {
+    } else if (0.0f < cur->m_movedDistance) {
         CPedIntelligence* in = (CPedIntelligence*)((CPed*)m_ped)->m_intelligence;
         if (in->GetTaskSwim()) {
             if (((CPad*)CPad::GetPad(0))->Func_550650() || ((CPad*)CPad::GetPad(0))->GetAccelerate())
@@ -1497,9 +1497,9 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     if (Func_76cd00(obj))
         return;
     void* mem = Func_5b90b0(0x17c);
-    void* dst = mem ? ::new (mem) CObject(*(short*)(obj + 0x22), false) : 0;
+    CObject* dst = mem ? ::new (mem) CObject(*(short*)(obj + 0x22), false) : 0;
     WorldRemove(obj);
-    memcpy(dst, obj, 0x19c);
+    memcpy(((void*)dst), obj, 0x19c);
     WorldAdd((char*)dst);
     *(void**)(obj + 0x18) = 0;
     delete (CObject*)obj;

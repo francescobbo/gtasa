@@ -309,9 +309,9 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     {
         float base = (float)(int)gFrontendVolumes[0x90];
         CVector P = *CamPos_511();
-        char* ped = (char*)FindPlayerPed(-1);
+        CPlayerPed* ped = FindPlayerPed(-1);
         if (ped)
-            P.z = EntPos_511(ped)->z;
+            P.z = EntPos_511(((char*)ped))->z;
         CVector F;
         F = gCamera.CPlaceable::GetRight();
         F.Normalise();

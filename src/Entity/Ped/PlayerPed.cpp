@@ -52,20 +52,20 @@ void CPlayerPed::Vfunc23() {}
 // 0x626020
 void Func_626020(int a0) {
     CPlayerPed** slot = &gPlayerInfos[a0].m_ped;
-    char* ped = (char*)*slot;
+    CPlayerPed* ped = *slot;
     if (!ped)
         return;
-    char* t = *(char**)(ped + 0x58c);
-    if (t && *(int*)(t + 0x460) == (intptr_t)ped) {
+    char* t = *(char**)((char*)ped + 0x58c);
+    if (t && *(int*)(t + 0x460) == (intptr_t)(char*)ped) {
         *(unsigned char*)(t + 0x36) = (*(unsigned char*)(t + 0x36) & 7) | 0x18;
-        *(float*)(*(char**)(ped + 0x58c) + 0x49c) = 0.0f;
-        *(float*)(*(char**)(ped + 0x58c) + 0x4a0) = g_8a2564;
+        *(float*)(*(char**)((char*)ped + 0x58c) + 0x49c) = 0.0f;
+        *(float*)(*(char**)((char*)ped + 0x58c) + 0x4a0) = g_8a2564;
     }
     WorldRemove((intptr_t)*slot);
-    void* obj = *slot;
+    CPlayerPed* obj = *slot;
     if (obj) {
         void** vt = *(void***)obj;
-        ((void(__thiscall*)(void*, int))vt[0])(obj, 1);
+        ((void(__thiscall*)(void*, int))vt[0])(((void*)obj), 1);
     }
     *slot = 0;
 }

@@ -123,23 +123,23 @@ static void CreateAircraft_702() {
     float angle, speed;
     if (gPlaneModel_cb9184 == 0x1f1) {
         FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, false);
-        char* h = (char*)new CHeli(gPlaneModel_cb9184, 1);
+        CHeli* h = new CHeli(gPlaneModel_cb9184, 1);
         ((CPlaceable*)h)->SetPosnV(&pos);
         ((CAutomobile*)h)->Func_6f8990(angle);
-        JoinCarWithRoadSystem(h);
-        *(float*)(h + 0x84c) = 0.22f;
-        h[0x36] = (h[0x36] & 7) | 0x18;
-        WorldAdd(h);
-        *(float*)(h + 0x9b4) = angle;
-        h[0x3ba] = 0x26;
-        *(float*)(h + 0x9a8) = speed;
-        *(float*)(h + 0x9b0) = speed;
+        JoinCarWithRoadSystem(((char*)h));
+        h->m_wheelSpeed[1] = 0.22f;
+        ((char*)h)[0x36] = (((char*)h)[0x36] & 7) | 0x18;
+        WorldAdd(((char*)h));
+        h->field_9b4 = angle;
+        ((char*)h)[0x3ba] = 0x26;
+        h->m_fMaxAltitude = speed;
+        h->m_fMinAltitude = speed;
         float sy = (float)(sinf(angle) * 0.6666666865348816);
         float sx = (float)(cosf(angle) * 0.6666666865348816);
         ((CPhysical*)h)->SetMoveSpeed(sx, sy, 0.0f);
-        h[0x42c] |= 0x40;
-        *(short*)(h + 0x4a6) = 0xff;
-        h[0x3d0] = 0x32;
+        ((char*)h)[0x42c] |= 0x40;
+        h->m_nExtendedRemovalRange = 0xff;
+        ((char*)h)[0x3d0] = 0x32;
         ((CVehicle*)h)->Func_41cc90(1);
         int r = rand() % 2;
         if (r == 0) {
@@ -149,13 +149,13 @@ static void CreateAircraft_702() {
             qv.x = q[0];
             qv.y = q[1];
             qv.z = q[2];
-            char* t = Func_57ff10_702(EntPos_702(h), qv);
+            char* t = Func_57ff10_702(EntPos_702(((char*)h)), qv);
             if (t) {
-                *(char**)(h + 0x41c) = t;
-                h[0x3ba] = 0x27;
-                ((CEntity*)t)->RegisterReference((CEntity**)((char**)(h + 0x41c)));
-                h[0x988] |= 2;
-                h[0x3db] |= 0xa0;
+                *(char**)((char*)h + 0x41c) = t;
+                ((char*)h)[0x3ba] = 0x27;
+                ((CEntity*)t)->RegisterReference((CEntity**)((char**)((char*)h + 0x41c)));
+                ((char*)h)[0x988] |= 2;
+                ((char*)h)[0x3db] |= 0xa0;
             }
         } else if (r == 1) {
             float pp[3];
@@ -164,13 +164,13 @@ static void CreateAircraft_702() {
             qv.x = q[0];
             qv.y = q[1];
             qv.z = q[2];
-            CEntity* t = (CEntity*)(Func_580060_702(EntPos_702(h), qv));
+            CEntity* t = (CEntity*)(Func_580060_702(EntPos_702(((char*)h)), qv));
             if (((char*)t)) {
-                h[0x3ba] = 0x27;
-                *(char**)(h + 0x41c) = ((char*)t);
-                ((CEntity*)((char*)t))->RegisterReference((CEntity**)((char**)(h + 0x41c)));
-                h[0x988] |= 2;
-                h[0x3db] |= 0xa0;
+                ((char*)h)[0x3ba] = 0x27;
+                *(char**)((char*)h + 0x41c) = ((char*)t);
+                ((CEntity*)((char*)t))->RegisterReference((CEntity**)((char**)((char*)h + 0x41c)));
+                ((char*)h)[0x988] |= 2;
+                ((char*)h)[0x3db] |= 0xa0;
                 char* g = FindPedGroupOf(((char*)t));
                 if (g && g[0x2d0] != 1) {
                     CEventDanger ev((CEntity*)h, 200.0f);
@@ -186,32 +186,32 @@ static void CreateAircraft_702() {
     } else {
         bool mil = gPlaneModel_cb9184 == 0x241 || gPlaneModel_cb9184 == 0x250;
         FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, mil);
-        char* pl = (char*)new CPlane(gPlaneModel_cb9184, 1);
+        CPlane* pl = new CPlane(gPlaneModel_cb9184, 1);
         ((CPlaceable*)pl)->SetPosnV(&pos);
-        *(float*)(pl + 0x9a4) = angle;
+        pl->m_planeCreationHeading = angle;
         ((CAutomobile*)pl)->Func_6f8990(angle);
-        JoinCarWithRoadSystem(pl);
-        pl[0x36] = (pl[0x36] & 7) | 0x18;
-        WorldAdd(pl);
-        *(float*)(pl + 0x9b4) = angle;
-        *(float*)(pl + 0x9b8) = angle;
-        pl[0x3ba] = 0x24;
-        *(float*)(pl + 0x9a8) = speed;
-        *(float*)(pl + 0x9b0) = speed;
+        JoinCarWithRoadSystem(((char*)pl));
+        ((char*)pl)[0x36] = (((char*)pl)[0x36] & 7) | 0x18;
+        WorldAdd(((char*)pl));
+        *(float*)((char*)pl + 0x9b4) = angle;
+        *(float*)((char*)pl + 0x9b8) = angle;
+        ((char*)pl)[0x3ba] = 0x24;
+        pl->m_maxAltitude = speed;
+        pl->m_minAltitude = speed;
         float sy = (float)(sinf(angle) * 0.6666666865348816);
         float sx = (float)(cosf(angle) * 0.6666666865348816);
         ((CPhysical*)pl)->SetMoveSpeed(sx, sy, 0.0f);
-        pl[0x42c] |= 0x40;
+        ((char*)pl)[0x42c] |= 0x40;
         if (!mil && gPlaneModel_cb9184 != 0x208)
-            *(short*)(pl + 0x4a6) = 0x96;
+            pl->m_nExtendedRemovalRange = 0x96;
         else {
-            *(short*)(pl + 0x4a6) = 0x168;
+            pl->m_nExtendedRemovalRange = 0x168;
             if (mil)
-                *(unsigned*)(pl + 0x1c) &= ~1u;
+                pl->m_flags &= ~1u;
         }
         if (gPlaneModel_cb9184 == 0x208) {
-            pl[0x3ba] = 0x3b;
-            *(short*)(pl + 0x86c) = 0;
+            ((char*)pl)[0x3ba] = 0x3b;
+            *(short*)((char*)pl + 0x86c) = 0;
         }
         ((CPlane*)pl)->SetGearUp();
         ((CVehicle*)pl)->Func_41cc90(1);
@@ -262,8 +262,8 @@ void PlaneGeneration() {
             int k = 0;
             for (int i = gVehiclePool->size; i != 0;) {
                 i--;
-                char* v = (char*)gVehiclePool->GetAt(i);
-                if (v && v[0x3ba] == 0x3b)
+                CVehiclePoolSlot* v = gVehiclePool->GetAt(i);
+                if (v && ((char*)v)[0x3ba] == 0x3b)
                     k++;
             }
             if (k < 1 || (k < 2 && FindPlayerPed(-1)->GetWantedLevel() > 4)) {

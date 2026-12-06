@@ -959,10 +959,10 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CEntity* buf[16];
             FindObjectsInRange_57dc80(&c, r, true, &count, 0x10, buf, false, false, false, true, false);
             for (unsigned i = 0; i < (unsigned)count; i++) {
-                char* o = (char*)buf[i];
-                if ((o[0x36] & 7) != 4 || !(*(unsigned*)(o + 0x140) & 0x2000))
+                CEntity* o = buf[i];
+                if ((((char*)o)[0x36] & 7) != 4 || !(*(unsigned*)((char*)o + 0x140) & 0x2000))
                     continue;
-                CVector* p = *(char**)(o + 0x14) ? (CVector*)(*(char**)(o + 0x14) + 0x30) : (CVector*)(o + 4);
+                CVector* p = *(char**)((char*)o + 0x14) ? (CVector*)(*(char**)((char*)o + 0x14) + 0x30) : (CVector*)((char*)o + 4);
                 CVector d;
                 d.x = p->x - c.x;
                 d.y = p->y - c.y;
@@ -970,7 +970,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
                 float m = d.Magnitude();
                 if (best > m) {
                     best = m;
-                    found = o;
+                    found = (char*)o;
                 }
             }
             if (found) {
@@ -1680,10 +1680,10 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             bool found = false;
             int n = gObjectPool->size;
             while (n && !found) {
-                char* o = (char*)gObjectPool->GetAt(--n);
-                if (o && (*(unsigned*)(o + 0x140) & 0x400) && *(short*)(o + 0x22) == model) {
-                    char* m = *(char**)(o + 0x14);
-                    float* op = m ? (float*)(m + 0x30) : (float*)(o + 4);
+                CCutsceneObject* o = gObjectPool->GetAt(--n);
+                if (o && (o->m_objectFlags & 0x400) && o->m_modelIndex == model) {
+                    char* m = *(char**)((char*)o + 0x14);
+                    float* op = m ? (float*)(m + 0x30) : (float*)((char*)o + 4);
                     CVector d = {pos.x - op[0], pos.y - op[1], pos.z - op[2]};
                     if (!(radius < d.Magnitude()))
                         found = true;
@@ -1696,10 +1696,10 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x7f2: { // same with +0x10c
             CollectParameters(1);
             CPlayerInfo* rec = &gPlayerInfos[gScriptParams[0].iParam];
-            char* ped = (char*)rec->m_ped;
+            CPlayerPed* ped = rec->m_ped;
             bool r = false;
-            if (*(unsigned*)(ped + 0x46c) & 0x100) {
-                if (((CVehicle*)*(char**)(ped + 0x58c))->Func_70b040() == 2 &&
+            if (*(unsigned*)((char*)ped + 0x46c) & 0x100) {
+                if (((CVehicle*)*(char**)((char*)ped + 0x58c))->Func_70b040() == 2 &&
                     (command == 0x7f1 ? rec->field_104 : rec->field_10c) > 0)
                     r = true;
             }
@@ -1852,9 +1852,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                 if ((f & 0x10) || f < 0) {
                     CTaskManager* tm = p->m_intelligence->GetTaskManager();
                     if (tm->GetSimplestActiveTask()) {
-                        char* t = (char*)tm->GetSimplestActiveTask();
+                        CTask* t = tm->GetSimplestActiveTask();
                         typedef int(__thiscall * GetType)(char*);
-                        if ((*(GetType*)(*(char**)t + 0x10))(t) == 0xcf)
+                        if ((*(GetType*)(*(char**)t + 0x10))(((char*)t)) == 0xcf)
                             r = true;
                     }
                 }

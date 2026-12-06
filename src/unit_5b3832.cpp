@@ -117,15 +117,15 @@ void RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 
 float RwV3dNormalize(CVector* out, const CVector* in);                       // 0x8221c0 (RenderWare)
 // 0x5b4cc0
 void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4; dead (no caller)
-    int param_1 = (intptr_t)this;
-    int count = *(int*)(param_1 + 4);
+    CBreakObject* param_1 = this;
+    int count = param_1->numPieces;
     int off = 0;
     int idx = 0;
     bool allDead = true;
     float* pfVar9 = 0; // draft: Ghidra's carried register (the step's bits); only read when the axis byte is not 0..2
     if (count > 0) {
         do {
-            char* base = (char*)*(int*)(param_1 + 8);
+            char* base = (char*)*(int*)((char*)param_1 + 8);
             float* pfVar10 = pfVar9;
             char* grp = base + off;
             if (grp[0x4c] == 0) {
@@ -133,7 +133,7 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
                 *(float*)(grp + 0x30) += *(float*)(grp + 0x40) * dt;
                 *(float*)(grp + 0x34) += *(float*)(grp + 0x44) * dt;
                 *(float*)(grp + 0x38) += *(float*)(grp + 0x48) * dt;
-                if (*(int*)(param_1 + 0xc) < 5) {
+                if (param_1->frames < 5) {
                     float angle = dt * *(float*)(grp + 0x60);
                     RwMatrixRotate(grp, (const CVector*)(grp + 100), angle, 1);
                 } else {
@@ -148,9 +148,9 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
                             if (cVar3 == 2) pfVar10 = pfVar7 + 8;
                         }
                     }
-                    float v20 = *(float*)(param_1 + 0x14);
-                    float v1c = *(float*)(param_1 + 0x18);
-                    float v18 = *(float*)(param_1 + 0x1c);
+                    float v20 = param_1->normal.x;
+                    float v1c = param_1->normal.y;
+                    float v18 = param_1->normal.z;
                     float localC = (float)acos((float)((pfVar10[0] * v20 + pfVar10[1] * v1c) + v18 * pfVar10[2])); // 0x854db0 = __CIacos
                     if (gFlt_8a1efc < fabsf(localC)) {
                         float cross[3];
@@ -169,8 +169,8 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
                         dst[2] = u2;
                     }
                 }
-                if (*(float*)(grp + 0x38) - *(float*)(grp + 0x5c) < *(float*)(param_1 + 0x10)) {
-                    ((CBreakObject*)(intptr_t)param_1)->Func_5b48c0((CBreakPiece*)grp, dt, (CVector*)(param_1 + 0x14), *(float*)(param_1 + 0x10));
+                if (*(float*)(grp + 0x38) - *(float*)(grp + 0x5c) < param_1->groundZ) {
+                    ((CBreakObject*)(intptr_t)(intptr_t)param_1)->Func_5b48c0((CBreakPiece*)grp, dt, (CVector*)((char*)param_1 + 0x14), param_1->groundZ);
                 }
             }
             int* piVar2 = (int*)(grp + 0x70);
@@ -185,8 +185,8 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
             pfVar9 = pfVar10;
         } while (idx < count);
     }
-    if (allDead) ((CBreakObject*)(intptr_t)param_1)->Func_5b4850();
-    *(int*)(param_1 + 0xc) += 1;
+    if (allDead) ((CBreakObject*)(intptr_t)(intptr_t)param_1)->Func_5b4850();
+    param_1->frames += 1;
 }
 
 // 0x5b5110
@@ -538,19 +538,19 @@ static unsigned char Func_5b41e0_byte(float v, float max) {
 }
 // 0x5b41e0
 void CBreakObject::Func_5b41e0_t(int arg2, int arg3) {
-    int param_1 = (intptr_t)this;
+    CBreakObject* param_1 = this;
     int param_2 = arg2;
     int param_3 = arg3;
-    char* self = (char*)param_1;
+    CBreakObject* self = param_1;
     char* src = (char*)param_2;
     if (param_3 == 1)
-        *(unsigned*)(self + 4) = *(unsigned short*)(src + 0x14);
+        *(unsigned*)((char*)self + 4) = *(unsigned short*)(src + 0x14);
     else
-        *(unsigned*)(self + 4) = *(unsigned short*)(src + 0x20);
-    unsigned long long bytes = (unsigned long long)*(unsigned*)(self + 4) * 0x74;
-    *(void**)(self + 8) = Func_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
-    char* base = *(char**)(self + 8);
-    int groups = *(int*)(self + 4);
+        *(unsigned*)((char*)self + 4) = *(unsigned short*)(src + 0x20);
+    unsigned long long bytes = (unsigned long long)*(unsigned*)((char*)self + 4) * 0x74;
+    *(void**)((char*)self + 8) = Func_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    char* base = *(char**)((char*)self + 8);
+    int groups = self->numPieces;
     unsigned short* table = *(unsigned short**)(src + 0x1c);
     for (int g = 0; g < groups; g++) {
         char* grp = base + g * 0x74;
@@ -676,7 +676,7 @@ void CBreakObject::Func_5b4850() {
 // 0x5b48c0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* normalArg, float param_5) {
-    int param_2 = (intptr_t)piece;
+    CBreakPiece* param_2 = piece;
     float* param_4 = (float*)normalArg;
     float fVar1;
     float fVar2;
@@ -741,7 +741,7 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     piece->speed.y = fVar2 * local_10;
     piece->speed.z = fVar2 * local_c;
     piece->pos.z = piece->height + param_5;
-    *(unsigned int*)(param_2 + 0x60) = 0;
+    *(unsigned int*)((char*)param_2 + 0x60) = 0;
     if (fVar1 < (float)0.05000000074505806) {
         piece->stopped = 1;
         if (brightAlpha == '\0') goto LAB_005b4a9c;
@@ -758,7 +758,7 @@ LAB_005b4a9c:
     do {
         local_2c = piece->pos.x;
         local_28 = piece->pos.y;
-        local_24 = *(unsigned int*)(param_2 + 0x38);
+        local_24 = *(unsigned int*)((char*)param_2 + 0x38);
         iVar4 = DraftCall_00853e0c();
         local_2c = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_2c;
         iVar4 = DraftCall_00853e0c();
@@ -772,11 +772,11 @@ LAB_005b4a9c:
         iVar3 = iVar3 + -1;
     } while (iVar3 != 0);
     if (field_2 != '\0') {
-        RwV3dLength((float*)((float*)(param_2 + 0x40)));
-        local_44 = *(unsigned int*)(param_2 + 0x30);
-        local_3c = *(unsigned int*)(param_2 + 0x38);
+        RwV3dLength((float*)((float*)((char*)param_2 + 0x40)));
+        local_44 = *(unsigned int*)((char*)param_2 + 0x30);
+        local_3c = *(unsigned int*)((char*)param_2 + 0x38);
         local_38 = 0.0;
-        local_40 = *(unsigned int*)(param_2 + 0x34);
+        local_40 = *(unsigned int*)((char*)param_2 + 0x34);
         local_34 = 0.0;
         local_30 = 0x3f800000;
         local_2c = 0.0;
@@ -839,14 +839,14 @@ extern float gFlt_8a2478;                                                       
 // 0x5b55e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBreakManager::Func_5b55e0() {
-    int param_1 = (intptr_t)this;
+    CBreakManager* param_1 = this;
     int iVar1;
     int iVar2;
     int* piVar3;
     int iVar4;
     int local_8;
 
-    piVar3 = (int*)(param_1 + 8);
+    piVar3 = (int*)((char*)param_1 + 8);
     local_8 = 0x40;
     do {
         if (*(char*)((intptr_t)piVar3 + -7) != '\0') {
@@ -880,14 +880,14 @@ void CBreakManager::Func_5b55e0() {
 
 // 0x5b5660
 bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
-    char* rw = (char*)o->m_rwObject;
-    if (rw == 0 || *rw != 1)
+    RwObject* rw = o->m_rwObject;
+    if (rw == 0 || *(char*)rw != 1)
         return false;
-    int* slot = (int*)(*(int*)(rw + 0x18) + gPlugin_c41300);
+    int* slot = (int*)(*(int*)((char*)rw + 0x18) + gPlugin_c41300);
     if (*slot == 0)
         return false;
     Func_5b41e0_t(*slot, a);
-    char* m = (char*)RwFrameGetLTM(*(int*)(rw + 4)); // RW frame matrix: +0x30 position
+    char* m = (char*)RwFrameGetLTM(*(int*)((char*)rw + 4)); // RW frame matrix: +0x30 position
     Func_5b3f40((unsigned int*)m, (unsigned int*)v, f);
     brightAlpha = (unsigned char)a;
     active = 1;
@@ -897,8 +897,8 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
 
     // ground point the group rests on: from the matrix, or interpolated from the table entry
     float vec[3];
-    char* ent = ((char*)gModelInfos[o->m_modelIndex]);
-    char* st = *(char**)(ent + 0x14);
+    CBaseModelInfo* ent = gModelInfos[o->m_modelIndex];
+    char* st = *(char**)((char*)ent + 0x14);
     if (*(int*)*slot == 0) {
         vec[0] = *(float*)(m + 0x30);
         vec[1] = *(float*)(m + 0x34);

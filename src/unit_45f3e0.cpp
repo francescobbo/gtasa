@@ -520,25 +520,25 @@ void RecordThisFrame_462de0() {
         if ((((unsigned char*)vehs->flags)[i] & 0x80) || !v || !*(int*)(v + 0x18))
             continue;
         tReplayVehicleBlock* rec = (tReplayVehicleBlock*)(g_9f7538_462 + g_9f7534_462);
-        char* b = (char*)rec;
+        tReplayVehicleBlock* b = rec;
         switch (*(int*)(v + 0x594)) {
             case 0:
             case 1:
             case 2:
             case 5:
             case 0xb:
-                b[0] = 1;
+                ((char*)b)[0] = 1;
                 rec->StoreVehicle(v, i);
                 g_9f7534_462 += 0x34;
                 break;
             case 3:
-                b[0] = 0x10;
+                ((char*)b)[0] = 0x10;
                 rec->StoreVehicle(v, i);
                 ((tReplayHeliBlock*)rec)->rotorSpeed = *(float*)(v + 0x84c);
                 g_9f7534_462 += 0x38;
                 break;
             case 4:
-                b[0] = 0x11;
+                ((char*)b)[0] = 0x11;
                 rec->StoreVehicle(v, i);
                 ((tReplayPlaneBlock*)rec)->field_38 = *(float*)(v + 0x9c8);
                 ((tReplayPlaneBlock*)rec)->propSpeed = *(float*)(v + 0x9c4);
@@ -550,10 +550,10 @@ void RecordThisFrame_462de0() {
                 break;
             case 9:
             case 10:
-                b[0] = *(int*)(v + 0x594) == 9 ? 2 : 0xf;
+                ((char*)b)[0] = *(int*)(v + 0x594) == 9 ? 2 : 0xf;
                 rec->StoreVehicle(v, i);
-                b[0x34] = (char)(int)(CallVfunc_bc_462(v)->z * 50.0);
-                b[0x35] = (char)(int)(CallVfunc_bc_462(v)->y * 50.0);
+                ((char*)b)[0x34] = (char)(int)(CallVfunc_bc_462(v)->z * 50.0);
+                ((char*)b)[0x35] = (char)(int)(CallVfunc_bc_462(v)->y * 50.0);
                 g_9f7534_462 += 0x38;
                 break;
         }
@@ -2050,15 +2050,15 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
-                        char* v = (char*)new (slot << 8) CBike(model, 2);
+                        CBike* v = new (slot << 8) CBike(model, 2);
                         if (v) {
-                            *(unsigned char*)(v + 0x42f) |= 8;
-                            *(unsigned int*)(v + 0x1c) &= ~1u;
-                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
-                            v[0x434] = ((char*)rec)[0x2d];
-                            v[0x435] = ((char*)rec)[0x2e];
-                            WorldAdd(v);
+                            v->m_vehicleLowerFlagBytes[3] |= 8;
+                            v->m_flags &= ~1u;
+                            v->m_typeStatus = (v->m_typeStatus & 7) | 8;
+                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)((char*)v + 0x14));
+                            ((char*)v)[0x434] = ((char*)rec)[0x2d];
+                            ((char*)v)[0x435] = ((char*)rec)[0x2e];
+                            WorldAdd(((char*)v));
                         }
                     } else {
                         RequestModel_408b00(model, 0);
@@ -2183,15 +2183,15 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
-                        char* v = (char*)new (slot << 8) CBmx(model, 2);
+                        CBmx* v = new (slot << 8) CBmx(model, 2);
                         if (v) {
-                            *(unsigned char*)(v + 0x42f) |= 8;
-                            *(unsigned int*)(v + 0x1c) &= ~1u;
-                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
-                            v[0x434] = ((char*)rec)[0x2d];
-                            v[0x435] = ((char*)rec)[0x2e];
-                            WorldAdd(v);
+                            v->m_vehicleLowerFlagBytes[3] |= 8;
+                            v->m_flags &= ~1u;
+                            v->m_typeStatus = (v->m_typeStatus & 7) | 8;
+                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)((char*)v + 0x14));
+                            ((char*)v)[0x434] = ((char*)rec)[0x2d];
+                            ((char*)v)[0x435] = ((char*)rec)[0x2e];
+                            WorldAdd(((char*)v));
                         }
                     } else {
                         RequestModel_408b00(model, 0);
@@ -2210,15 +2210,15 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
-                        char* v = (char*)new (slot << 8) CHeli(model, 2);
+                        CHeli* v = new (slot << 8) CHeli(model, 2);
                         if (v) {
-                            *(unsigned char*)(v + 0x42f) |= 8;
-                            *(unsigned int*)(v + 0x1c) &= ~1u;
-                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
-                            v[0x434] = ((char*)rec)[0x2d];
-                            v[0x435] = ((char*)rec)[0x2e];
-                            WorldAdd(v);
+                            v->m_vehicleLowerFlagBytes[3] |= 8;
+                            v->m_flags &= ~1u;
+                            v->m_typeStatus = (v->m_typeStatus & 7) | 8;
+                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)((char*)v + 0x14));
+                            ((char*)v)[0x434] = ((char*)rec)[0x2d];
+                            ((char*)v)[0x435] = ((char*)rec)[0x2e];
+                            WorldAdd(((char*)v));
                         }
                     } else {
                         RequestModel_408b00(model, 0);
@@ -2238,15 +2238,15 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
-                        char* v = (char*)new (slot << 8) CPlane(model, 2);
+                        CPlane* v = new (slot << 8) CPlane(model, 2);
                         if (v) {
-                            *(unsigned char*)(v + 0x42f) |= 8;
-                            *(unsigned int*)(v + 0x1c) &= ~1u;
-                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
-                            v[0x434] = ((char*)rec)[0x2d];
-                            v[0x435] = ((char*)rec)[0x2e];
-                            WorldAdd(v);
+                            v->m_vehicleLowerFlagBytes[3] |= 8;
+                            v->m_flags &= ~1u;
+                            v->m_typeStatus = (v->m_typeStatus & 7) | 8;
+                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)((char*)v + 0x14));
+                            ((char*)v)[0x434] = ((char*)rec)[0x2d];
+                            ((char*)v)[0x435] = ((char*)rec)[0x2e];
+                            WorldAdd(((char*)v));
                         }
                     } else {
                         RequestModel_408b00(model, 0);
@@ -2267,15 +2267,15 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
-                        char* v = (char*)new (slot << 8) CTrain(model, 2);
+                        CTrain* v = new (slot << 8) CTrain(model, 2);
                         if (v) {
-                            *(unsigned char*)(v + 0x42f) |= 8;
-                            *(unsigned int*)(v + 0x1c) &= ~1u;
-                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
-                            v[0x434] = ((char*)rec)[0x2d];
-                            v[0x435] = ((char*)rec)[0x2e];
-                            WorldAdd(v);
+                            v->m_vehicleLowerFlagBytes[3] |= 8;
+                            v->m_flags &= ~1u;
+                            v->m_typeStatus = (v->m_typeStatus & 7) | 8;
+                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)((char*)v + 0x14));
+                            ((char*)v)[0x434] = ((char*)rec)[0x2d];
+                            ((char*)v)[0x435] = ((char*)rec)[0x2e];
+                            WorldAdd(((char*)v));
                         }
                     } else {
                         RequestModel_408b00(model, 0);

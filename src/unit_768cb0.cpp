@@ -99,7 +99,7 @@ extern int __cdecl DraftCall_00853e0c(...);     // 0x853e0c (random), as include
 // CShotInfo::AddShot (gta-reversed): the creator, the weapon type, the start and the end of the shot
 bool Func_76cee0(char* p1, int p2, float p3, float p4, float p5, float p6, float p7, float p8) {
     int i = 0;
-    char* ent = (char*)GetWeaponInfo_7771e0(p2, 1);
+    CWeaponInfo* ent = GetWeaponInfo_7771e0(p2, 1);
     if (g_d150f8[0].active) {
         char* pc = &g_d150f8[0].active;
         do {
@@ -119,24 +119,24 @@ bool Func_76cee0(char* p1, int p2, float p3, float p4, float p5, float p6, float
     s->active = 1;
     s->flag = 0;
     s->weaponType = p2;
-    s->radius = *(float*)(ent + 0x60);
-    if (*(float*)(ent + 0x68) != 0.0f) {
-        float k = *(float*)(ent + 0x68);
+    s->radius = *(float*)((char*)ent + 0x60);
+    if (*(float*)((char*)ent + 0x68) != 0.0f) {
+        float k = *(float*)((char*)ent + 0x68);
         s->vel.x = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] * k + s->vel.x;
         s->vel.y = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] * k + s->vel.y;
         s->vel.z = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] + s->vel.z;
     }
     s->vel.Normalise(); // 0x5b3380
     float f;
-    if ((*(unsigned*)(ent + 0x18) & 0x20000) == 0)
-        f = *(float*)(ent + 0x5c);
+    if ((ent->flags & 0x20000) == 0)
+        f = *(float*)((char*)ent + 0x5c);
     else
-        f = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] + *(float*)(ent + 0x5c);
+        f = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] + *(float*)((char*)ent + 0x5c);
     s->vel.x = f * s->vel.x;
     s->vel.y = s->vel.y * f;
     s->vel.z = f * s->vel.z;
     s->owner = p1;
-    s->endTime = (float)(int)(*(float*)(ent + 0x64) + (float)gTimeMs); // 0x853e30 is _ftol
+    s->endTime = (float)(int)(*(float*)((char*)ent + 0x64) + (float)gTimeMs); // 0x853e30 is _ftol
     return true;
 }
 
@@ -1454,7 +1454,7 @@ void CWeapon::FireAreaEffect_76e050(void* ownerArg, void* origin, void* dirArg, 
         return;
     char* ep = *(char**)(owner + 0x14) ? *(char**)(owner + 0x14) + 0x30 : owner + 4;
     CSimpleTransform* camPlacement = &gCamera.m_placement;
-    char* cp = (char*)(gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)camPlacement);
+    CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)camPlacement;
     float d[3];
     d[0] = ((float*)cp)[0] - ((float*)ep)[0];
     d[1] = ((float*)cp)[1] - ((float*)ep)[1];
@@ -1512,12 +1512,12 @@ bool CWeapon::Func_76edb0(char* ped, int a2, int a3) { // a2, a3: unused (ret 0x
     AddBullet_768d80(ped, type, *(CVector*)from, *(CVector*)dir);
     int ped598 = *(int*)(ped + 0x598);
     if (ped598 == 0 || ped598 == 1) {
-        char* e1 = (char*)FindPlayerPed(-1);
-        float* p1 = *(char**)(e1 + 0x14) ? (float*)(*(char**)(e1 + 0x14) + 0x30) : (float*)(e1 + 4);
-        char* e2 = (char*)FindPlayerPed(-1);
-        float* p2 = *(char**)(e2 + 0x14) ? (float*)(*(char**)(e2 + 0x14) + 0x30) : (float*)(e2 + 4);
-        char* e3 = (char*)FindPlayerPed(-1);
-        float* p3 = *(char**)(e3 + 0x14) ? (float*)(*(char**)(e3 + 0x14) + 0x30) : (float*)(e3 + 4);
+        CPlayerPed* e1 = FindPlayerPed(-1);
+        float* p1 = *(char**)((char*)e1 + 0x14) ? (float*)(*(char**)((char*)e1 + 0x14) + 0x30) : (float*)((char*)e1 + 4);
+        CPlayerPed* e2 = FindPlayerPed(-1);
+        float* p2 = *(char**)((char*)e2 + 0x14) ? (float*)(*(char**)((char*)e2 + 0x14) + 0x30) : (float*)((char*)e2 + 4);
+        CPlayerPed* e3 = FindPlayerPed(-1);
+        float* p3 = *(char**)((char*)e3 + 0x14) ? (float*)(*(char**)((char*)e3 + 0x14) + 0x30) : (float*)((char*)e3 + 4);
         float x = p3[0];
         float y = p2[1];
         float z = p1[2];
@@ -1838,7 +1838,7 @@ static inline void ReloadSound_770(char* owner, unsigned t, int ev) {
 }
 // 0x770c00
 void CWeapon::Update(CPed* ped) {
-    char* owner = (char*)ped;
+    CPed* owner = ped;
     unsigned char skill = owner ? ((CPed*)owner)->GetWeaponSkill(type) : 1;
     CWeaponInfo* info = (CWeaponInfo*)GetWeaponInfo_7771e0(type, skill);
     switch (state) {
@@ -1847,10 +1847,10 @@ void CWeapon::Update(CPed* ped) {
                 unsigned char b = (ped->m_nPedFlags >> 26) & 1;
                 unsigned short t = info->Func_76d590(b);
                 if (t)
-                    ReloadSound_770(owner, t + field_10, 0x92);
+                    ReloadSound_770(((char*)owner), t + field_10, 0x92);
                 t = info->Func_76d5c0((ped->m_nPedFlags >> 26) & 1);
                 if (t)
-                    ReloadSound_770(owner, field_10 + t, 0x93);
+                    ReloadSound_770(((char*)owner), field_10 + t, 0x93);
             }
             if (gTimeMs <= (unsigned)field_10)
                 return;
@@ -1891,10 +1891,10 @@ void CWeapon::Update(CPed* ped) {
                     unsigned d = field_10 - info->GetWeaponReloadTime();
                     unsigned short t = info->Func_76d590((ped->m_nPedFlags >> 26) & 1);
                     if (t)
-                        ReloadSound_770(owner, d + t, 0x92);
+                        ReloadSound_770(((char*)owner), d + t, 0x92);
                     t = info->Func_76d5c0((ped->m_nPedFlags >> 26) & 1);
                     if (t)
-                        ReloadSound_770(owner, t + d, 0x93);
+                        ReloadSound_770(((char*)owner), t + d, 0x93);
                 }
             }
             if (gTimeMs > (unsigned)field_10) {
@@ -2140,7 +2140,7 @@ L832:
     if (by == (char*)FindPlayerPed(-1)) ReportCrime(2, (char*)ped, by);
     calc.Func_4bdb30((CEntity*)ped, &evt.response, true);
     {
-        char* info = (char*)GetWeaponInfo_7771e0(weapon, 1);
+        CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, 1);
         if (*(int*)info != 0) {
             if (weapon != 0x36 || !by || (by[0x36] & 7) != 4) goto L98e;
         }
@@ -2208,8 +2208,8 @@ void Func_7310c0_76da70(int u, int t, int s, int r, int q, int p, void* o, float
 // thiscall, ret 8; draft
 // 0x76da70
 bool CWeapon::Func_76da70(CVector* out, float* outDist) {
-    char* info = (char*)GetWeaponInfo_7771e0(type, 1);
-    float scale = *(float*)(info + 8);
+    CWeaponInfo* info = GetWeaponInfo_7771e0(type, 1);
+    float scale = info->range;
     unsigned char idx = gActiveCam;
     CCam& t = gCamera.m_cams[idx];
     float v0 = (float)(t.m_vecFront.x * g_8a1dd0);
@@ -2409,9 +2409,9 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
                 d.y = p1[1] - pos[1];
                 d.z = 0.0f;
                 int quad = ((CPed*)ent)->GetDirectionQuadrant(&d.x);
-                char* clump = (char*)CAnimManager::AddAnimation(*(char**)(hitEnt + 0x18), 0, quad + 0x1c);
-                *(int*)(clump + 0x18) = 0;
-                *(float*)(clump + 0x1c) = gF_8a251c_770;
+                CAnimBlendAssociation* clump = CAnimManager::AddAnimation(*(char**)(hitEnt + 0x18), 0, quad + 0x1c);
+                *(int*)((char*)clump + 0x18) = 0;
+                clump->blendDelta = gF_8a251c_770;
                 GenerateDamageEvent(ent, 0, 0x34, c, 0, quad);
             }
         } else if (kind == 2) {
@@ -2788,8 +2788,8 @@ void CVehicle::Func_772770() {
     if (gCamera.m_cams[gActiveCam].m_nDirectionWasLooking != 3)
         return;
     CPad* pad = CPad::GetPad(0);
-    char* owner = (char*)this->m_driver;
-    if (owner && *(int*)(owner + 0x598) == 1)
+    CPed* owner = this->m_driver;
+    if (owner && owner->m_pedType == 1)
         pad = CPad::GetPad(1);
     if (pad->Func_5509a0() && !(m_vehicleFlagBytes[2] & 0x80)) {
         Func_7712e0();
@@ -2879,7 +2879,7 @@ int Func_772c40(float x, float y, float z, float dx, float dy, float dz, float m
 // fire step of a weapon for the ped: state 0/1 with ammo in the clip; a shot the ped makes (0x772010) uses up
 // the clip / total and sets the next shot time
 bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
-    char* ped = (char*)vehicle;
+    CVehicle* ped = vehicle;
     CWeapon* w = this;
     if (w->state != 0 && w->state != 1)
         return false;
@@ -2887,13 +2887,13 @@ bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
         return false;
     if (!Func_772010(vehicle, left, right))
         return true;
-    if (*(char**)(ped + 0x460))
-        ((CPed*)*(char**)(ped + 0x460))->m_weaponAudio.Func_4f1c70(0x91);
+    if (*(char**)((char*)ped + 0x460))
+        ((CPed*)*(char**)((char*)ped + 0x460))->m_weaponAudio.Func_4f1c70(0x91);
     if (!g_9e0ca0_772) {
         if (w->inClip > 0)
             w->inClip--;
         if (w->total < 25000 && w->total > 0 &&
-            ((ped[0x36] & 0xf8) != 0 || Func_56f8c0() < g_8a2228))
+            ((((char*)ped)[0x36] & 0xf8) != 0 || Func_56f8c0() < g_8a2228))
             w->total--;
     }
     w->state = 1;
@@ -2915,10 +2915,10 @@ bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
 // transcribed; the aim, line-test and shot-spawn branches are not and call gta_missing_at.
 bool CWeapon::Func_772e30(CEntity* ownerEnt, CVector* from, CVector* to, CEntity* target, CVector* c, CVector* d,
                           bool p6, bool p7) {
-    char* owner = (char*)ownerEnt;
+    CEntity* owner = ownerEnt;
     unsigned type = this->type;
     unsigned char skill = 1;
-    if (owner && (owner[0x36] & 7) == 3)
+    if (owner && (((char*)owner)[0x36] & 7) == 3)
         skill = ((CPed*)owner)->GetWeaponSkill(type); // 0x5ff890
     CWeaponInfo* info = GetWeaponInfo_7771e0(type, skill);
     (void)info;
@@ -2962,12 +2962,12 @@ char CWeapon::Func_774e80(int owner) { // thiscall (ecx = the weapon), ret 4
         type != 0x2a && type != 0x27 && type != 0x28 && type != 0x34 && type != 0x2d)
         return 0;
 
-    char* info = (char*)GetWeaponInfo_7771e0(this->type, 1);
+    CWeaponInfo* info = GetWeaponInfo_7771e0(this->type, 1);
     float from[3], to[3], dir[3], hitp[3];
     from[0] = cam.m_vecSource.x;
     from[1] = cam.m_vecSource.y;
     from[2] = cam.m_vecSource.z;
-    float range = *(float*)(info + 8);
+    float range = info->range;
     dir[0] = range * cam.m_vecFront.x * k_8a2220;
     dir[1] = cam.m_vecFront.y * k_8a2220 * range;
     dir[2] = range * k_8a2220 * cam.m_vecFront.z;
@@ -2995,7 +2995,7 @@ char CWeapon::Func_774e80(int owner) { // thiscall (ecx = the weapon), ret 4
     if (hit != 0) {
         dir[0] = hitp[0] - from[0];
         dir[1] = hitp[1] - from[1];
-        range = *(float*)(info + 8);
+        range = info->range;
         float dist = sqrtf(dir[0] * dir[0] + dir[1] * dir[1]); // 2D length; x87 sqrt inputs not shown
         if (Func_76de70(hit, owner) * range < dist)
             hit = 0;
@@ -3076,8 +3076,8 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
     if (this->inClip < 1) {
         if (this->total < 1) return 0;
         if (st == 2) return 0;
-        char* rec = (char*)GetWeaponInfo_7771e0(this->type, 1);
-        short cap = *(short*)(rec + 0x20);
+        CWeaponInfo* rec = GetWeaponInfo_7771e0(this->type, 1);
+        short cap = rec->clipSize;
         this->inClip = ((unsigned)this->total < (unsigned)(int)cap) ? this->total : (int)cap;
     }
     (void)ownerCar;

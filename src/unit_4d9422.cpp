@@ -345,8 +345,8 @@ bool CPad::IsCutsceneSkipKeyPressed() {
 // a "skip" press this frame (pad cross, left mouse, enter / return / space keys), or the window lost focus
 // 0x4dfea0
 bool IsSkipPressed() {
-    char* pad = (char*)CPad::GetPad(0);
-    if (*(short*)(pad + 0x20) && !*(short*)(pad + 0x50))
+    CPad* pad = CPad::GetPad(0);
+    if (*(short*)((char*)pad + 0x20) && !*(short*)((char*)pad + 0x50))
         goto yes;
     CPad::GetPad(0);
     if (gMouseCur.lmb && !gMouseOld.lmb)
@@ -3327,11 +3327,11 @@ void Func_4dfc70() {
     SetModelTxdIsDeletable(0x14e);
     SetModelIsDeletable_40a060(0x159);
     SetModelTxdIsDeletable(0x159);
-    char* ped = (char*)FindPlayerPed(-1);
+    CPlayerPed* ped = FindPlayerPed(-1);
     ((CPlayerPed*)ped)->Func_60bf60(0, g_8a2478);
     int n = 0;
     g_bd6248 = n;
-    int* slot = (int*)(ped + 0x5a0);
+    int* slot = (int*)((char*)ped + 0x5a0);
     for (int i = 0; i < 0xd; i++, slot += 7) {
         if (slot[0] != 0) {
             g_bd6280[n] = slot[0];
@@ -3350,10 +3350,10 @@ void Func_4dfda0() {
     g_bd6f42 = 0;
     Func_40e580();
     Func_40a5b0();
-    char* ped = (char*)FindPlayerPed(-1);
+    CPlayerPed* ped = FindPlayerPed(-1);
     for (int i = 0; i < g_bd6248; i++) {
-        char* winfo = (char*)GetWeaponInfo_7771e0(g_bd6280[i], 1);
-        int modelId = *(int*)(winfo + 0xc);
+        CWeaponInfo* winfo = GetWeaponInfo_7771e0(g_bd6280[i], 1);
+        int modelId = winfo->model;
         unsigned int flags = g_95c8a6[modelId * 0x14];
         RequestModel_408b00(modelId, 2);
         LoadAllRequestedModels_40fc00(false);

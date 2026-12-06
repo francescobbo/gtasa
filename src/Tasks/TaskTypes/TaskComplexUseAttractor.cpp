@@ -38,8 +38,8 @@ void* CTaskComplexUseAttractor::CreateNextSubTask(void* p) {
 // 0x654b20
 void* CTaskComplexUseAttractor::ControlSubTask(void* ped) {
     if (m_attractor) {
-        char* e = (char*)m_attractor->m_Entity;
-        if (e && (*(unsigned char*)(e + 0x36) & 7) == 4 && (*(unsigned*)(e + 0x140) & 0x400))
+        CEntity* e = m_attractor->m_Entity;
+        if (e && (e->m_typeStatus & 7) == 4 && (*(unsigned*)((char*)e + 0x140) & 0x400))
             m_pSubTask->MakeAbortable(ped, 0, 0);
     }
     return m_pSubTask;

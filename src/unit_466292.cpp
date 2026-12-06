@@ -258,7 +258,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     typedef void(__thiscall * Vfunc10Fn)(void*, int);
                     ((Vfunc10Fn)(*(void***)veh)[0x10 / 4])(veh, 0);
 
-                    void* rwObj = veh->m_rwObject;
+                    RwObject* rwObj = veh->m_rwObject;
                     if (rwObj) {
                         float* rwMat = (float*)(*(int*)((char*)rwObj + 4) + 0x10);
                         CMatrix* entMat = veh->m_matrix;
@@ -330,9 +330,9 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                         if (onFire) {
                             gFireMgr_bc9770.StartFire((char*)veh, 0, g_8a35f8, 1, 60000, 2);
-                            char* fire = (char*)veh->m_pFire;
+                            CFire* fire = veh->m_pFire;
                             if (fire) {
-                                *(unsigned char*)(fire + 0x21) = 0x5c;
+                                fire->field_21 = 0x5c;
                             }
                         }
                     }

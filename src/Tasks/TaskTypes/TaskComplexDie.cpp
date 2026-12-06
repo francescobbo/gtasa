@@ -93,8 +93,8 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
     // draft: the original runs an SEH frame around this (not modelled here)
     SayDeathSample((uintptr_t)p);
     if (m_nWeaponType == 0x35 && (ped->m_nPedFlags & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
-        void* veh = ped->m_pVehicle;
-        if (!veh || (*(int*)((char*)veh + 0x594) != 4 && *(int*)((char*)veh + 0x594) != 3)) {
+        CVehicle* veh = ped->m_pVehicle;
+        if (!veh || (veh->m_nVehicleSubType != 4 && veh->m_nVehicleSubType != 3)) {
             return new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 0, 1);
         }
     }

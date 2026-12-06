@@ -325,17 +325,17 @@ void RenderWeaponEffects() {
         float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
         DrawSpriteRotated((float)((cross[0] + 1.0f) * gScreenW * 0.5), (float)((cross[1] + 1.0f) * gScreenH * 0.5),
                           100.0f, 10.0f, 10.0f, 0xff, 0x80, 0, 0x80, 0.01f, ang, 0xff);
-        char* p0 = (char*)gPlayerInfos[0].m_ped;
-        char* veh = *(char**)(p0 + 0x58c);
+        CPlayerPed* p0 = gPlayerInfos[0].m_ped;
+        char* veh = *(char**)((char*)p0 + 0x58c);
         char* who = (char*)gPlayerInfos[1].m_ped;
-        if (veh && *(char**)(veh + 0x460) != p0)
-            who = p0;
+        if (veh && *(char**)(veh + 0x460) != (char*)p0)
+            who = (char*)p0;
         void* target = 0;
         if (who) {
             int type = *(int*)(who + 0x5a0 + (signed char)who[0x718] * 0x1c);
-            char* info = (char*)GetWeaponInfo_7771e0(type, ((CPed*)who)->GetCurrentWeaponSkill());
+            CWeaponInfo* info = GetWeaponInfo_7771e0(type, ((CPed*)who)->GetCurrentWeaponSkill());
             CVector* wp = EntityPos_776(who);
-            float range = *(float*)(info + 8);
+            float range = info->range;
             target = FindTarget(cross[0], cross[1], range + range, *wp, 0, 0);
         }
         if (target != gLockTarget_d162d4) {

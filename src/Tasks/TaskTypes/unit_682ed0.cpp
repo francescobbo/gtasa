@@ -110,9 +110,9 @@ void __fastcall AddTask(void* seq, int, void* task);                            
 
 // Flee target position: the ped's node +0x30 when it has one, else the ped's +4 (shared by 0x6837b0).
 static float* FleeTargetPos_682(CTaskComplexFleeEntity* s) {
-    char* ped = (char*)s->m_entity;
-    int node = *(int*)(ped + 0x14);
-    return node ? (float*)(node + 0x30) : (float*)(ped + 4);
+    CEntity* ped = s->m_entity;
+    int node = *(int*)((char*)ped + 0x14);
+    return node ? (float*)(node + 0x30) : (float*)((char*)ped + 4);
 }
 
 // 0x6837b0
@@ -389,7 +389,7 @@ void* CTaskComplexFleeShooting::CreateFirstSubTask(void* p) {
 void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
     CPed* ped = (CPed*)p0;
     CTaskManager* slots = ped->m_intelligence->GetTaskManager();
-    void* sec = slots->GetTaskSecondary(0);
+    CTask* sec = slots->GetTaskSecondary(0);
     if (sec == 0) {
         this->m_moveState = 7;
         if (this->field_50) {
@@ -407,7 +407,7 @@ void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
                     this->field_4c = this->field_40;
                     this->field_50 = 1;
                     CVector zero = {0.0f, 0.0f, 0.0f};
-                    void* task = new CTaskSimpleUseGun(this->m_fleeFrom, zero, 3, 3, 0);
+                    CTaskSimpleUseGun* task = new CTaskSimpleUseGun(this->m_fleeFrom, zero, 3, 3, 0);
                     slots->SetTaskSecondary((CTask*)task, 0);
                 }
             }
@@ -593,10 +593,10 @@ void* CTaskComplexFleePoint::Func_683010(int taskType) {
 
 // 0x683220
 void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
-    char* self = (char*)this; // raw kept for self + 0x31: the high byte of the short field_30 (two byte flags)
-    void* sub = this->m_pSubTask;
-    int t = ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub);
-    if (t != 900 && ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) != 0x387) {
+    CTaskComplexFleePoint* self = this; // raw kept for self + 0x31: the high byte of the short field_30 (two byte flags)
+    CTask* sub = this->m_pSubTask;
+    int t = ((int(__thiscall*)(void*))(*(void***)sub)[4])(((void*)sub));
+    if (t != 900 && ((int(__thiscall*)(void*))(*(void***)sub)[4])(((void*)sub)) != 0x387) {
         if (gIkMgr.Func_635f30((CPed*)ped))
             gIkMgr.Func_636020((CPed*)ped, 0xfa);
         return this->m_pSubTask;
@@ -606,9 +606,9 @@ void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
         ((CPed*)ped)->Say(0x15b, 0, g_8a2564, 0, 0, 0);
     if (this->field_39 == 0) {
         if (this->field_30) {
-            if (*(unsigned char*)(self + 0x31)) {
+            if (*(unsigned char*)((char*)self + 0x31)) {
                 this->field_28 = gTimeMs;
-                *(unsigned char*)(self + 0x31) = 0;
+                *(unsigned char*)((char*)self + 0x31) = 0;
             }
             if ((unsigned)(this->field_2c + this->field_28) <= gTimeMs)
                 r = this->Func_683010(0xf4);
@@ -838,10 +838,10 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
         } else if (type == 0x2d4) {
             return new CTaskComplexCarDriveMission((int)(intptr_t)*(void**)((char*)ped + 0x58c), 0, 1, 3, g_8a1bc4);
         } else if (type == 0x385) {
-            char* v = (((char*)this->m_stealVeh));
-            int pos = (*(int*)(v + 0x14) == 0) ? (intptr_t)(v + 4) : *(int*)(v + 0x14) + 0x30;
-            char* tbl = (char*)((void*)gModelInfos[*(short*)(v + 0x22)]);
-            float r = *(float*)(*(char**)(tbl + 0x14) + 0x24) + g_8a1e18;
+            CVehicle* v = this->m_stealVeh;
+            int pos = (*(int*)((char*)v + 0x14) == 0) ? (intptr_t)((char*)v + 4) : *(int*)((char*)v + 0x14) + 0x30;
+            CBaseModelInfo* tbl = gModelInfos[v->m_modelIndex];
+            float r = *(float*)(*(char**)((char*)tbl + 0x14) + 0x24) + g_8a1e18;
             CVector zero = {0.0f, 0.0f, 0.0f};
             return new CTaskComplexGoToPointShooting(6, (CVector*)(intptr_t)pos, (CEntity*)this->m_stealVeh, zero, r, g_8bae0c);
         }
@@ -869,8 +869,8 @@ static float* PosOf_685cb0_682(char* e) {
 // 0x6858a0
 void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
     char* p = (char*)ped;
-    void* ev = this->m_pSubTask;
-    int type = ((int(__thiscall*)(void*))(*(void***)ev)[4])(ev);
+    CTask* ev = this->m_pSubTask;
+    int type = ((int(__thiscall*)(void*))(*(void***)ev)[4])(((void*)ev));
     switch (type) {
         case 0x2be:
             if ((*(unsigned*)(p + 0x46c) & 0x100) && *(void**)(p + 0x58c)) {
@@ -920,16 +920,16 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
     char* p = (char*)ped;
     CEntity** slot = (CEntity**)&m_stealVeh;
     if (this->m_fleeFrom == 0) {
-        void* sub = this->m_pSubTask;
-        if (((int(__thiscall*)(void*, void*, int, int))(*(void***)sub)[6])(sub, ped, 0, 0))
+        CTask* sub = this->m_pSubTask;
+        if (((int(__thiscall*)(void*, void*, int, int))(*(void***)sub)[6])(((void*)sub), ped, 0, 0))
             return 0;
         return this->m_pSubTask;
     }
     CEntity* tgt = ((CPed*)p)->GetIntelligence()->m_vehicleScanner.GetClosestVehicleInRange();
     if (!tgt)
         return this->m_pSubTask;
-    void* sub = this->m_pSubTask;
-    int type = ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub);
+    CTask* sub = this->m_pSubTask;
+    int type = ((int(__thiscall*)(void*))(*(void***)sub)[4])(((void*)sub));
     if (type != 0x3a0 && type != 0x390)
         return this->m_pSubTask;
 
@@ -941,7 +941,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
     if (dist <= g_8a1d68)
         return this->m_pSubTask;
     Normalise(d, 0);
-    float dot = *(float*)((char*)tgt + 0x14) * d[1] + *(float*)((char*)tgt + 0x10) * d[0] +
+    float dot = *(float*)((char*)tgt + 0x14) * d[1] + tgt->m_placement.heading * d[0] +
                 *(float*)((char*)tgt + 0x18) * d[2];
     if (dot <= g_8a1d68)
         return this->m_pSubTask;
@@ -956,17 +956,17 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
     int evType;
     if (this->m_shootWhileFleeing) {
         evType = 0x385;
-        char* t = (char*)*slot;
-        void* sub2 = *(void**)(t + 0x460);
+        CEntity* t = *slot;
+        void* sub2 = *(void**)((char*)t + 0x460);
         if (sub2 && !((CPed*)sub2)->IsPlayer()) {
             CEventVehicleDamageWeapon ev((CVehicle*)*slot, (CEntity*)ped, 0x16);
             ev.field_e = 0x2c2;
-            char* owner = (char*)*(void**)(t + 0x460);
+            char* owner = (char*)*(void**)((char*)t + 0x460);
             ((CEventGroup*)((char*)*(void**)(owner + 0x47c) + 0x68))->Add(&ev, false);
         }
         // loop over the target's 0x464 table (count at +0x488)
-        for (int i = 0; i < (int)*(unsigned char*)(t + 0x488); ++i) {
-            void* entry = *(void**)(t + 0x464 + 4 * i);
+        for (int i = 0; i < (int)*(unsigned char*)((char*)t + 0x488); ++i) {
+            void* entry = *(void**)((char*)t + 0x464 + 4 * i);
             if (entry && !((CPed*)entry)->IsPlayer()) {
                 CEventVehicleDamageWeapon ev((CVehicle*)*slot, (CEntity*)ped, 0x16);
                 ev.field_e = 0x2c2;
@@ -975,13 +975,13 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
             }
         }
     } else {
-        void* t = *slot;
-        if (!((int(__thiscall*)(void*, int))(*(void***)t)[57])(t, 0))
+        CEntity* t = *slot;
+        if (!((int(__thiscall*)(void*, int))(*(void***)t)[57])(((void*)t), 0))
             return this->m_pSubTask;
         evType = 0x2be;
     }
-    void* sub3 = this->m_pSubTask;
-    if (!((int(__thiscall*)(void*, void*, int, int))(*(void***)sub3)[6])(sub3, ped, 0, 0))
+    CTask* sub3 = this->m_pSubTask;
+    if (!((int(__thiscall*)(void*, void*, int, int))(*(void***)sub3)[6])(((void*)sub3), ped, 0, 0))
         return this->m_pSubTask;
     return this->Func_685610(evType, ped);
 }

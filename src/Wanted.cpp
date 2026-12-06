@@ -47,17 +47,17 @@ extern CText gText; // 0x949960
 // the zone the player is in (+0) and a countdown (+4) while it shows; pushes its name to the HUD
 // 0x57ac30
 void CPlaceName::Process() {
-    char* ped = (char*)gPlayerInfos[gPlayerIndex].m_ped;
+    CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     float pos[3];
     int name; // sic: read uninitialised when there is no zone
-    if (*(unsigned*)(ped + 0x46c) & 0x100) {
-        char* veh = *(char**)(ped + 0x58c);
+    if (*(unsigned*)((char*)ped + 0x46c) & 0x100) {
+        char* veh = *(char**)((char*)ped + 0x58c);
         float* v = *(char**)(veh + 0x14) ? (float*)(*(char**)(veh + 0x14) + 0x30) : (float*)(veh + 4);
         pos[0] = v[0];
         pos[1] = v[1];
         pos[2] = v[2];
     } else {
-        float* v = *(char**)(ped + 0x14) ? (float*)(*(char**)(ped + 0x14) + 0x30) : (float*)(ped + 4);
+        float* v = *(char**)((char*)ped + 0x14) ? (float*)(*(char**)((char*)ped + 0x14) + 0x30) : (float*)((char*)ped + 4);
         pos[0] = v[0];
         pos[1] = v[1];
         pos[2] = v[2];
@@ -68,8 +68,8 @@ void CPlaceName::Process() {
         m_pZone = (CZone*)zone;
         m_nAdditionalTimer = 0;
     }
-    char* cur = (char*)m_pZone;
-    if ((zone == cur || gCurrArea) && cur || zone && cur && *(int*)(zone + 8) == *(int*)(cur + 8) && *(int*)(zone + 0xc) == *(int*)(cur + 0xc)) {
+    CZone* cur = m_pZone;
+    if ((zone == (char*)cur || gCurrArea) && cur || zone && cur && *(int*)(zone + 8) == *(int*)((char*)cur + 8) && *(int*)(zone + 0xc) == *(int*)((char*)cur + 0xc)) {
         if (m_nAdditionalTimer)
             m_nAdditionalTimer -= 1;
     } else {
@@ -84,9 +84,9 @@ void CPlaceName::Process() {
 // the player's vehicle (+0) when in one; its model's name to the HUD
 // 0x57ad50
 void CCurrentVehicle::Process() {
-    char* ped = (char*)gPlayerInfos[gPlayerIndex].m_ped;
-    if (*(unsigned*)(ped + 0x46c) & 0x100) {
-        char* veh = *(char**)(ped + 0x58c);
+    CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
+    if (*(unsigned*)((char*)ped + 0x46c) & 0x100) {
+        char* veh = *(char**)((char*)ped + 0x58c);
         m_pVehicle = (CVehicle*)veh;
         if (veh) {
             Func_595080(gText.Get(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x32));
@@ -236,8 +236,8 @@ bool CWanted::IsInPursuit(CPed* cop) {
 
 // 0x57b460
 void Func_57b460() {
-    char* w = (char*)FindPlayerWanted(-1); // the player record's +4: the object 0x57b100 and friends read
-    if (w[0x1e] & 7 || *(int*)(w + 0x2c) != 3 && (unsigned)(*(int*)(w + 0x2c) - 4) > 2)
+    CWanted* w = FindPlayerWanted(-1); // the player record's +4: the object 0x57b100 and friends read
+    if (((char*)w)[0x1e] & 7 || w->m_WantedLevel != 3 && (unsigned)(w->m_WantedLevel - 4) > 2)
         g_c0fee4 = 1;
 }
 
@@ -315,17 +315,17 @@ int Func_57b710(float x, float y, float z, float radius) {
         i--;
         if (vpool->flags[i].free)
             continue;
-        char* e = (char*)&vpool->objects[i];
+        CVehiclePoolSlot* e = &vpool->objects[i];
         if (!e)
             continue;
-        if (!(e[0x428] & 1) && *(short*)(e + 0x22) != 0x1f1)
+        if (!(((char*)e)[0x428] & 1) && e->m_modelIndex != 0x1f1)
             continue;
-        if (e == (char*)FindPlayerVehicle(-1, false))
+        if ((char*)e == (char*)FindPlayerVehicle(-1, false))
             continue;
-        unsigned char st = (unsigned char)e[0x36] >> 3;
+        unsigned char st = (unsigned char)((char*)e)[0x36] >> 3;
         if (st == 4 || st == 5)
             continue;
-        float* v = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+        float* v = *(char**)((char*)e + 0x14) ? (float*)(*(char**)((char*)e + 0x14) + 0x30) : (float*)((char*)e + 4);
         float dx = x - v[0], dy = y - v[1], dz = z - v[2];
         if (sqrtf(dx * dx + dy * dy + dz * dz) < radius)
             n++;
@@ -367,8 +367,8 @@ bool CWanted::IsClosestCop(void* a0, int a1) {
     CPed* ref = (CPed*)(FindPlayerPed(-1));
     CVector* rp = ref->m_matrix ? &ref->m_matrix->pos : (CVector*)(((char*)ref) + 4);
     for (int i = 0; i < n; i++) {
-        char* e = (char*)list[i];
-        float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+        CPed* e = list[i];
+        float* p = *(char**)((char*)e + 0x14) ? (float*)(*(char**)((char*)e + 0x14) + 0x30) : (float*)((char*)e + 4);
         float dx = rp->x - p[0];
         float dy = rp->y - p[1];
         float dz = rp->z - p[2];
@@ -544,13 +544,13 @@ void CWanted::ClearWantedLevelAndGoOnParole() {
 
 // 0x57be60
 void CWanted::RemoveExcessPursuitCops() {
-    int param_1 = (intptr_t)this;
+    CWanted* param_1 = this;
     int iVar1;
     int iVar2;
     int iVar3;
 
     if (this->m_MaxCopsInPursuit < this->m_NumCopsInPursuit) {
-        iVar1 = param_1 + 500;
+        iVar1 = (intptr_t)param_1 + 500;
         do {
             iVar2 = Func_57bce0((int)(0), (int)(iVar1));
             iVar3 = 0;
@@ -826,9 +826,9 @@ clamp:
     UpdateWantedLevel();
     // the police scanner audio entity (0x7c bytes, with a ctor / dtor: as a member it would change CWanted's ctor
     // and dtor, so it stays a raw offset; the first pass had +0x87 here, the original passes this + 0x21c, 0x57b396)
-    char* w = (char*)this;
+    CWanted* w = this;
     if (m_WantedLevel > oldLevel)
-        ((CAEPoliceScannerAudioEntity*)(w + 0x21c))->AddAudioEvent_4f2460(0xa4, crime, (CVector*)pos);
+        ((CAEPoliceScannerAudioEntity*)((char*)w + 0x21c))->AddAudioEvent_4f2460(0xa4, crime, (CVector*)pos);
 }
 
 // 0x57b540

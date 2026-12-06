@@ -385,18 +385,18 @@ void CMemoryHeap::ParseHeap() {
 // free neighbours and put back in the size lists or the sorted list. Thiscall, ret 0xc.
 // 0x763400
 void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBlock, unsigned sz) {
-    char* end = (char*)endBlock;
-    char* d = (char*)dst;
-    HeapFreeBlockDesc* nb = (HeapFreeBlockDesc*)(d + sz + 0x10);
+    HeapBlockDesc* end = endBlock;
+    HeapFreeBlockDesc* d = dst;
+    HeapFreeBlockDesc* nb = (HeapFreeBlockDesc*)((char*)d + sz + 0x10);
     *(unsigned*)d = sz;
-    if ((uintptr_t)nb < (uintptr_t)(end - 0x10)) {
-        d[4] = 1;
+    if ((uintptr_t)nb < (uintptr_t)((char*)end - 0x10)) {
+        ((char*)d)[4] = 1;
         dst->m_nMemId = (short)m_nMemId;
         m_nMemUsed += sz + 0x10;
-        *(unsigned*)nb = (unsigned)(end - (char*)nb - 0x10);
+        *(unsigned*)nb = (unsigned)((char*)end - (char*)nb - 0x10);
         nb->m_PrevBlock = (HeapBlockDesc*)d;
         ((char*)nb)[4] = 0;
-        *(char**)(end + 0xc) = (char*)nb;
+        *(char**)((char*)end + 0xc) = (char*)nb;
         HeapFreeBlockDesc* e = nb;
         HeapFreeBlockDesc* nbEnd = (HeapFreeBlockDesc*)((char*)nb + e->m_nSize + 0x10);
         if (((char*)nbEnd)[4] == 0) {
@@ -406,12 +406,12 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
             nbEnd = (HeapFreeBlockDesc*)((char*)nbEnd + nx->m_nSize + 0x10);
         }
         char* fb = (char*)nb;
-        char* pv = (char*)nb->m_PrevBlock;
-        if (pv != 0 && pv[4] == 0) {
+        HeapBlockDesc* pv = nb->m_PrevBlock;
+        if (pv != 0 && ((char*)pv)[4] == 0) {
             HeapFreeBlockDesc* pn = (HeapFreeBlockDesc*)pv;
             pn->m_Next->m_Prev = pn->m_Prev;
             pn->m_Prev->m_Next = pn->m_Next;
-            fb = pv;
+            fb = (char*)pv;
         }
         HeapFreeBlockDesc* f = (HeapFreeBlockDesc*)fb;
         f->m_nSize = (unsigned)((char*)nbEnd - fb - 0x10);
@@ -439,9 +439,9 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
         p->m_Next = f;
         return;
     }
-    *(unsigned*)d = (unsigned)(end - d - 0x10);
-    *(char**)(end + 0xc) = d;
-    d[4] = 1;
+    *(unsigned*)d = (unsigned)((char*)end - (char*)d - 0x10);
+    *(char**)((char*)end + 0xc) = (char*)d;
+    ((char*)d)[4] = 1;
     dst->m_nMemId = (short)m_nMemId;
     m_nMemUsed += *(unsigned*)d + 0x10;
 }

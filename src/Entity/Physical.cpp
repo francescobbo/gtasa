@@ -1618,10 +1618,10 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
         for (void** n = (void**)*list; n;) {
             CEntity* e = (CEntity*)n[0];
             n = (void**)n[1];
-            char* er = (char*)e;
+            CEntity* er = e;
             skipCol = 0;
             skip = 0;
-            bool solid = (e->m_typeStatus & 7) == 1 || ((e->m_typeStatus & 7) == 4 && (er[0x40] & 4)) || ((m_typeStatus & 7) == 3 && (e->m_typeStatus & 7) == 4 && ((e->m_flags & 4) || (e->m_flags & 0x40000)) && !(er[0x140] & 0x40));
+            bool solid = (e->m_typeStatus & 7) == 1 || ((e->m_typeStatus & 7) == 4 && (((char*)er)[0x40] & 4)) || ((m_typeStatus & 7) == 3 && (e->m_typeStatus & 7) == 4 && ((e->m_flags & 4) || (e->m_flags & 0x40000)) && !(((char*)er)[0x140] & 0x40));
             if (e == this || e->m_ScanCode == gScanCode || !e->m_flagBits.bit0 || ((bool)((m_flags >> 12) & 1) && !solid) || !e->IsPointInBoundSphere(&centre, radius))
                 continue;
             if ((e->m_typeStatus & 7) == 1) {
@@ -1656,7 +1656,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
                     shift.y = t.y + shift.y;
                     shift.z = t.z + shift.z;
                 } else {
-                    if ((m_typeStatus & 7) == 3 && (e->m_typeStatus & 7) == 4 && (er[0x40] & 0x20) && fabsf(nrm.z) > 0.1)
+                    if ((m_typeStatus & 7) == 3 && (e->m_typeStatus & 7) == 4 && (((char*)er)[0x40] & 0x20) && fabsf(nrm.z) > 0.1)
                         continue;
                     shift.x = nrm.x + shift.x;
                     shift.y = nrm.y + shift.y;

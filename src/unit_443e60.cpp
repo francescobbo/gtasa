@@ -159,8 +159,8 @@ void CheckRestrictedAreas(char force) {
         return;
     if (((CPedIntelligence*)(*(char **)&(FindPlayerPed(-1))->m_intelligence))->GetTaskSwim())
         return;
-    char* pd = (char*)FindPlayerPed(-1);
-    char* w = *(char***)(pd + 0x480) ? **(char***)(pd + 0x480) : 0;
+    CPlayerPed* pd = FindPlayerPed(-1);
+    char* w = *(char***)((char*)pd + 0x480) ? **(char***)((char*)pd + 0x480) : 0;
     if (*(int*)(w + 0x2c) >= 4)
         return;
     if (Func_56f540(0xb5) < 1.0f) {
@@ -366,20 +366,20 @@ bool Func_444bb0(CPed* ped, CVector dir, float f) {
         if (!IsLineOfSightClear(gCamera.Func_517570(), &head, 1, 0, 0, 0, 0, 1, 0))
             return false;
     }
-    char* p1 = (char*)gPlayerInfo_444b[0].m_ped;
-    char* p2 = (char*)gPlayerInfo_444b[1].m_ped;
-    float dist = (float)sqrt((PosOf_445(p1)->y - PosOf_445(p2)->y) * (PosOf_445(p1)->y - PosOf_445(p2)->y) +
-                             (PosOf_445(p1)->x - PosOf_445(p2)->x) * (PosOf_445(p1)->x - PosOf_445(p2)->x));
+    CPlayerPed* p1 = gPlayerInfo_444b[0].m_ped;
+    CPlayerPed* p2 = gPlayerInfo_444b[1].m_ped;
+    float dist = (float)sqrt((PosOf_445(((char*)p1))->y - PosOf_445(((char*)p2))->y) * (PosOf_445(((char*)p1))->y - PosOf_445(((char*)p2))->y) +
+                             (PosOf_445(((char*)p1))->x - PosOf_445(((char*)p2))->x) * (PosOf_445(((char*)p1))->x - PosOf_445(((char*)p2))->x));
     if (dist < g_9146a4_444 + f)
         return true;
-    CVector* a = PosOf_445(p1);
-    CVector* b = PosOf_445(p2);
+    CVector* a = PosOf_445(((char*)p1));
+    CVector* b = PosOf_445(((char*)p2));
     CVector d;
     d.x = a->x - b->x;
     d.y = a->y - b->y;
     d.z = a->z - b->z;
     float dot = dir.y * d.y + d.x * dir.x + dir.z * d.z;
-    if ((char*)ped == p1)
+    if ((char*)ped == (char*)p1)
         return dot < 0.0f;
     return dot <= 0.0f;
 }
@@ -442,11 +442,11 @@ sw:
         case 4: {
             if (!SkipCanBeActivated())
                 return;
-            char* pad = (char*)CPad::GetPad(0);
-            if (!*(short*)(pad + 0x16) || *(short*)(pad + 0x46))
+            CPad* pad = CPad::GetPad(0);
+            if (!*(short*)((char*)pad + 0x16) || *(short*)((char*)pad + 0x46))
                 return;
-            char* ped = (char*)FindPlayerPed(-1);
-            if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2c0))
+            CPlayerPed* ped = FindPlayerPed(-1);
+            if (((CTaskManager*)(*(char**)((char*)ped + 0x47c) + 4))->FindActiveTaskByType(0x2c0))
                 return;
             gGameLogicState = 2;
             (CPad::GetPad(0))->field_10e |= 0x100;
@@ -468,8 +468,8 @@ sw:
             float d = (float)sqrt(dx * dx + dy * dy);
             if ((char*)FindPlayerVehicle(-1, false)) {
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)(char*)FindPlayerVehicle(-1, false));
-                char* v = (char*)FindPlayerVehicle(-1, false);
-                ((void(__thiscall*)(char*, CVector, int))(*(void***)v)[0x38 / 4])(v, gSkipPos_9e2374, 0);
+                CVehicle* v = FindPlayerVehicle(-1, false);
+                ((void(__thiscall*)(char*, CVector, int))(*(void***)v)[0x38 / 4])(((char*)v), gSkipPos_9e2374, 0);
                 float h = (float)(gSkipHeading_9e235c * PI / 180.0);
                 ((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->SetHeading(h);
                 if ((FindPlayerVehicle(-1, false))->m_nVehicleType == 9)
@@ -486,8 +486,8 @@ sw:
                     (float)(((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI);
             } else {
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)(char*)FindPlayerPed(-1));
-                char* e = (char*)FindPlayerPed(-1);
-                ((void(__thiscall*)(char*, CVector, int))(*(void***)e)[0x38 / 4])(e, gSkipPos_9e2374, 0);
+                CPlayerPed* e = FindPlayerPed(-1);
+                ((void(__thiscall*)(char*, CVector, int))(*(void***)e)[0x38 / 4])(((char*)e), gSkipPos_9e2374, 0);
                 CVector* q = PosOf_445((char*)FindPlayerPed(-1));
                 q->z = (float)(FindGroundZFor2DCoord(gSkipPos_9e2374.x, gSkipPos_9e2374.y) + 1.0);
             }
@@ -1611,10 +1611,10 @@ void RestorePedsWeapons(char* ped) {
     ((CPlayerPed*)ped)->RemoveAllWeapons();
     CWeapon* slot = gSavedWeapons;
     do {
-        int info1 = (int)(intptr_t)GetWeaponInfo_7771e0(slot->type, 1);
-        int model1 = *(int*)(info1 + 0xc);
-        int info2 = (int)(intptr_t)GetWeaponInfo_7771e0(slot->type, 1);
-        int model2 = *(int*)(info2 + 0x10);
+        CWeaponInfo* info1 = GetWeaponInfo_7771e0(slot->type, 1);
+        int model1 = info1->model;
+        CWeaponInfo* info2 = GetWeaponInfo_7771e0(slot->type, 1);
+        int model2 = info2->model2;
         if ((model1 == -1 || gStreamingInfo[model1].loadState == 1) &&
             (model2 == -1 || gStreamingInfo[model1].loadState == 1)) {
             ((CPed*)ped)->GiveWeapon(slot->type, slot->total, 1);
@@ -1754,12 +1754,12 @@ void ResetStuffUponResurrection() {
     CVector tmp;
     Func_583470(me->GetPos(&tmp), gConst_8a3010_d, true);
     CGameLogic_PassTime(0x2d0);
-    int ped = (int)(intptr_t)me->m_ped;
+    CPlayerPed* ped = me->m_ped;
     CVector* p = PosOf_445((char*)ped);
-    float headingDeg = *(float*)(ped + 0x558) * g_8a2b68 / g_8a1fa8;
+    float headingDeg = ped->m_fCurrentRotation * g_8a2b68 / g_8a1fa8;
     CVector pos = *p;
     RestorePlayerStuffDuringResurrection((int*)ped, pos.x, pos.y, pos.z, headingDeg);
-    int ped2 = (int)(intptr_t)me->m_ped;
+    CPlayerPed* ped2 = me->m_ped;
     float h = HeadingInline_445((CPlaceable*)ped2);
     CVector* p2 = PosOf_445((char*)ped2);
     SortOutStreamingAndMemory(p2, h);
@@ -1965,9 +1965,9 @@ void Func_4473c0() {
             if (ped && !((CPed*)ped)->IsPlayer()) {
                 int pedType = *(int*)(ped + 0x598);
                 if (pedType == 4 || pedType == 5) {
-                    int task = (int)(intptr_t)((CPed*)ped)->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x390);
+                    CTask* task = ((CPed*)ped)->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x390);
                     if (task != 0) {
-                        *(int*)(task + 0xc) = 7;
+                        *(int*)((char*)task + 0xc) = 7;
                     }
                 }
             }
@@ -1989,7 +1989,7 @@ void TellGangMembersTo(int mode) {
                     continue;
                 }
                 if (mode == 0) {
-                    char* player = (char*)FindPlayerPed(-1);
+                    CPlayerPed* player = FindPlayerPed(-1);
                     CTask* task = new CTaskComplexKillPedOnFoot((CPed*)player, -1, 0, 0, 0, 2);
                     CEventScriptCommand ev(3, task, false);
                     ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
@@ -2022,7 +2022,7 @@ void TellGangMembersTo(int mode) {
 bool CreateAttackWave(int difficulty, int wave) {
     CVector playerPos;
     ((CVector*)FindPlayerCoors_560ce0((float*)&playerPos, -1));
-    char* playerPed = (char*)FindPlayerPed(-1);
+    CPlayerPed* playerPed = FindPlayerPed(-1);
     if (gCurrArea != 0 || playerPos.z > (float)950.0) {
         return false;
     }
@@ -2153,21 +2153,21 @@ bool CreateAttackWave(int difficulty, int wave) {
                     unsigned int pedModel = 0;
                     if (PickStreamedInPedForThisGang(curGang, &pedModel)) {
                         pos.z = GroundZ(pos.x, pos.y, pos.z + (float)2.0, 0, 0) + (float)1.2999999523162842;
-                        char* newPed = (char*)new CCivilianPed(g_9e2624_446 + 7, pedModel); // CPed::operator new (0x600990)
+                        CCivilianPed* newPed = new CCivilianPed(g_9e2624_446 + 7, pedModel); // CPed::operator new (0x600990)
                         ((CPed*)newPed)->SetPosnV(&pos);
                         ((CPed*)newPed)->SetCharCreatedBy(2);
-                        WorldAdd(newPed);
+                        WorldAdd(((char*)newPed));
                         CTask* task = new CTaskComplexKillPedOnFoot((CPed*)playerPed, -1, 0, 0, 0, 2);
                         CEventScriptCommand ev(3, task, false);
-                        ((CEventGroup*)(*(char**)(newPed + 0x47c) + 0x68))->Add(&ev, false);
+                        ((CEventGroup*)(*(char**)((char*)newPed + 0x47c) + 0x68))->Add(&ev, false);
                         int chosenWeap = (RandomFloat(-0.3f, 1.3f) <= g_9e2620_d) ? weap2 : weap1;
                         ((CPed*)newPed)->GiveWeapon(chosenWeap, 5000, 0);
                         ((CPed*)newPed)->SetCurrentWeapon(chosenWeap);
-                        *(unsigned int*)(newPed + 0x474) |= 0x3000u;
-                        *(unsigned char*)(newPed + 0x71a) = (unsigned char)(int)(g_9e2620_d * (float)25.0 + (float)70.0);
-                        *(float*)(newPed + 0x544) = 1.2e+02f;
-                        *(float*)(newPed + 0x540) = 1.2e+02f;
-                        int poolIdx = (int)(newPed - ((char*)gPedPool->objects)) / 0x7c4;
+                        newPed->field_474 |= 0x3000u;
+                        *(unsigned char*)((char*)newPed + 0x71a) = (unsigned char)(int)(g_9e2620_d * (float)25.0 + (float)70.0);
+                        newPed->m_fMaxHealth = 1.2e+02f;
+                        newPed->m_fHealth = 1.2e+02f;
+                        int poolIdx = (int)((char*)newPed - ((char*)gPedPool->objects)) / 0x7c4;
                         unsigned int color =
                             (((unsigned int)g_944164_d[curGang] << 24) |
                              ((unsigned int)g_944170_d[curGang] << 16) |
@@ -2290,21 +2290,21 @@ bool CreateDefendingGroup() {
             pos.x = rx * (float)sin((double)angle) + nodePos.x;
             pos.y = ry * (float)cos((double)angle) + nodePos.y;
             pos.z = GroundZ(pos.x, pos.y, nodePos.z + (float)2.0, 0, 0) + (float)1.0;
-            char* newPed = (char*)new CCivilianPed(g_9e2624_446 + 7, pedModel); // CPed::operator new (0x600990)
+            CCivilianPed* newPed = new CCivilianPed(g_9e2624_446 + 7, pedModel); // CPed::operator new (0x600990)
             ((CPed*)newPed)->SetPosnV(&pos);
-            *(float*)(newPed + 0x55c) = angle;
-            *(float*)(newPed + 0x558) = angle;
-            if (*(int*)(newPed + 0x14) == 0) {
-                *(float*)(newPed + 0x10) = angle;
+            newPed->m_fAimingRotation = angle;
+            newPed->m_fCurrentRotation = angle;
+            if (*(int*)((char*)newPed + 0x14) == 0) {
+                newPed->m_placement.heading = angle;
             } else {
-                ((CMatrix*)(intptr_t) * (int*)(newPed + 0x14))->SetRotateZOnly(angle);
+                ((CMatrix*)(intptr_t) * (int*)((char*)newPed + 0x14))->SetRotateZOnly(angle);
             }
             ((CPed*)newPed)->SetCharCreatedBy(2);
-            WorldAdd(newPed);
+            WorldAdd(((char*)newPed));
             CTask* task = new CTaskComplexKillPedOnFoot((CPed*)(char*)FindPlayerPed(-1), -1, 0, 0, 0, 2);
             CEventScriptCommand ev(3, task, false);
-            ((CEventGroup*)(*(char**)(newPed + 0x47c) + 0x68))->Add(&ev, false);
-            *(unsigned char*)(newPed + 0x71a) = (unsigned char)(int)((float)90.0 - g_9e2620_d * (float)60.0);
+            ((CEventGroup*)(*(char**)((char*)newPed + 0x47c) + 0x68))->Add(&ev, false);
+            *(unsigned char*)((char*)newPed + 0x71a) = (unsigned char)(int)((float)90.0 - g_9e2620_d * (float)60.0);
             unsigned dm = GetPedTypeBit(0);
             ((CPed*)newPed)->m_acquaintance.SetAsAcquaintance(4, dm);
             int weap = 0x16;
@@ -2316,8 +2316,8 @@ bool CreateDefendingGroup() {
             }
             ((CPed*)newPed)->SetPendingWeapon(weap, 5000);
             ((CPed*)newPed)->SetCurrentWeapon(weap);
-            *(unsigned int*)(newPed + 0x474) |= 0x3000u;
-            int poolIdx = (int)(newPed - ((char*)gPedPool->objects)) / 0x7c4;
+            newPed->field_474 |= 0x3000u;
+            int poolIdx = (int)((char*)newPed - ((char*)gPedPool->objects)) / 0x7c4;
             unsigned int color =
                 (((unsigned int)g_944164_d[g_9e2624_446] << 24) |
                  ((unsigned int)g_944170_d[g_9e2624_446] << 16) |

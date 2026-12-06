@@ -27,10 +27,10 @@ CTaskSimpleTired::CTaskSimpleTired(int time) {
 // 0x653090
 bool CTaskSimpleTired::MakeAbortable(void* ped, int b, void* ev) {
     if (m_TiredAnim != 0) {
-        void* pvVar1 = m_TiredAnim;
+        CAnimBlendAssociation* pvVar1 = m_TiredAnim;
         void* pvVar2 = GetAssociation((char*)*(void**)((char*)ped + 0x18), 10);
-        if (pvVar1 == pvVar2) {
-            *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -4.0f;
+        if ((void*)pvVar1 == pvVar2) {
+            *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x1c) = -4.0f;
         }
         return true;
     }

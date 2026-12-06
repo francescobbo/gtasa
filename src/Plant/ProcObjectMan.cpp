@@ -209,12 +209,12 @@ float g_c41b14 = g_9435d0 * 10.0; // 0xc41b14
 
 // 0x5ba060
 void CMatrix::ScaleXYZ(float param_2, float param_3, float param_4) {
-    int param_1 = (intptr_t)this;
+    CMatrix* param_1 = this;
     float* pfVar1;
     int iVar2;
 
     iVar2 = 3;
-    pfVar1 = (float*)(param_1 + 8);
+    pfVar1 = (float*)((char*)param_1 + 8);
     do {
         iVar2 = iVar2 + -1;
         pfVar1[-2] = pfVar1[-2] * param_2;

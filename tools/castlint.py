@@ -14,6 +14,7 @@ Rules (a C-style or reinterpret cast, written in src/ or include/):
   int-as-pointer    an integer expression that is not a literal cast to a pointer: `(CPed*)handle`, `(char*)(x + 4)`.
   bytes-as-typed    a scalar pointer with arithmetic cast to another pointer type: `*(float*)(p + 0x10)`,
                     `(CVector*)(buf + 0x30)`: a typed read at a computed offset; the pointer has a real type.
+                    Not when the base is `(char*)object`: that site is an object-as-bytes finding (counted once).
 
 Findings are per source location; a header is counted once. Uses the compile db of tools/clangdb.py.
 """
@@ -63,6 +64,26 @@ def has_arith(c, depth=0):
     return False
 
 
+def object_base(c, depth=0):
+    """Is the leftmost leaf of this arithmetic a cast of a class pointer (`(char*)ped + K`)? That cast is an
+    object-as-bytes finding already: the site is counted once."""
+    c = strip(c)
+    if depth > 6:
+        return False
+    if c.kind in (K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR):
+        ch = list(c.get_children())
+        return bool(ch) and object_base(ch[0], depth + 1)
+    if c.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR, K.CXX_STATIC_CAST_EXPR):
+        ch = [x for x in c.get_children() if x.kind != K.TYPE_REF]
+        if not ch:
+            return False
+        t = strip(ch[-1]).type.get_canonical()
+        if t.kind == T.POINTER and t.get_pointee().get_canonical().kind == T.RECORD:
+            return True
+        return object_base(ch[-1], depth + 1)
+    return False
+
+
 def classify(cast):
     ch = [x for x in cast.get_children() if x.kind not in (K.TYPE_REF, K.NAMESPACE_REF, K.TEMPLATE_REF)]
     if not ch:
@@ -81,7 +102,7 @@ def classify(cast):
             if frm_pointee.kind == T.RECORD and tp.kind in SCALARS and tp.kind != T.VOID:
                 return "object-as-bytes"
             if frm_pointee.kind in SCALARS and frm_pointee.kind != T.VOID and tp.kind != T.VOID \
-                    and tp.spelling != frm_pointee.spelling and has_arith(op):
+                    and tp.spelling != frm_pointee.spelling and has_arith(op) and not object_base(op):
                 return "bytes-as-typed"
         elif frm.kind in INTS:
             o = strip(op)

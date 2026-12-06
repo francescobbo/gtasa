@@ -51,9 +51,9 @@ CVector GetBikeFramePosition(char* frame, char* root);
 // 0x6ee540
 CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
     this->m_nVehicleSubType = 10;
-    char* info = ((char*)gModelInfos[model]);
+    CBaseModelInfo* info = gModelInfos[model];
     typedef int(__thiscall * GetGroup)(void*);
-    int group = (*(GetGroup**)info)[14](info);
+    int group = (*(GetGroup**)info)[14](((char*)info));
     int animation = *(int*)gVehicleAnimGroups_bd4bac[group];
     this->m_rideAnimGroup = animation >= 7 && animation <= 9 ? animation : 7;
     this->m_nFixLeftHand = 0;
@@ -92,21 +92,21 @@ static float BmxAnimationSine_6ee(const char* animation, float phase) {
 void CBmx::ProcessControl() {
     CBike::ProcessControl();
     CBmx* bmx = this;
-    char* driver = (char*)this->m_driver;
+    CPed* driver = this->m_driver;
     if ((bmx->m_flags & 0x40) || (bmx->m_typeStatus & 0xf8) || !driver)
         return;
     bool model510 = this->m_modelIndex == 510;
-    char* hop = (char*)GetAssociation((char*)*(void**)(driver + 0x18), 0xd0);
+    CAnimBlendAssociation* hop = GetAssociation((char*)*(void**)((char*)driver + 0x18), 0xd0);
     float& hopAmount = this->m_fSprintLeanAngle;
-    if (hop && *(float*)(hop + 0x18) > 0.01f) {
+    if (hop && hop->blendAmount > 0.01f) {
         float amount = model510 ? gBmxHop510_94a5ec : gBmxHop_94a5e4;
-        hopAmount = *(float*)(hop + 0x18) * amount * BmxAnimationSine_6ee(hop, gBmxHopPhase_94a5e0);
+        hopAmount = hop->blendAmount * amount * BmxAnimationSine_6ee(((char*)hop), gBmxHopPhase_94a5e0);
         return;
     }
-    char* lean = (char*)GetAssociation((char*)*(void**)(driver + 0x18), 0xcf);
-    if (lean && *(float*)(lean + 0x18) > 0.01f) {
+    CAnimBlendAssociation* lean = GetAssociation((char*)*(void**)((char*)driver + 0x18), 0xcf);
+    if (lean && lean->blendAmount > 0.01f) {
         float amount = model510 ? gBmxLean510_94a5f0 : gBmxLean_94a5e8;
-        this->m_leanAngle += *(float*)(lean + 0x18) * amount * BmxAnimationSine_6ee(lean, gBmxLeanPhase_ca889c);
+        this->m_leanAngle += lean->blendAmount * amount * BmxAnimationSine_6ee(((char*)lean), gBmxLeanPhase_ca889c);
     }
     hopAmount *= 0.949999988079071;
 }
@@ -447,11 +447,11 @@ void CBmx::PreRender() {
                 effects += 1;
             if (flags[2])
                 effects += 2;
-            void* point = &m_wheelColPoints[ray];
+            CColPoint* point = &m_wheelColPoints[ray];
             float offset = (float)(*(float*)(GetColModel() + 8) * (double)0.8f * sinf(lean));
             CVector position = *(CVector*)point + offset * m_matrix->right;
             this->Func_718b30(m_wheelState[wheel], m_wheelStatus[wheel],
-                                  contact[ray], speed, point, &position, lean > 0.0f ? -1.0f : 1.0f,
+                                  contact[ray], speed, ((void*)point), &position, lean > 0.0f ? -1.0f : 1.0f,
                                   wheel, m_wheelSurface[wheel], flags, effects);
         }
     }
@@ -659,9 +659,9 @@ bool CBmx::ProcessAI(int* flags) {
                     }
                 }
                 Func_6ef340();
-                char* hop = (char*)GetAssociation((char*)this->m_driver->m_rwObject, 0xd0);
+                CAnimBlendAssociation* hop = GetAssociation((char*)this->m_driver->m_rwObject, 0xd0);
                 if (player->Func_6272f0(1) > 1.2f ||
-                    (player->GetButtonSprintResults(1) > 1.0f && hop && *(float*)(hop + 0x18) > 0.5f)) {
+                    (player->GetButtonSprintResults(1) > 1.0f && hop && hop->blendAmount > 0.5f)) {
                     bikeFlags |= 0x20;
                     sprint = player->m_playerData->m_fMoveSpeed;
                 } else {
@@ -702,9 +702,9 @@ bool CBmx::ProcessAI(int* flags) {
             this->m_rearWheelContact = 2;
             CTransmission* transmission = &this->m_pHandling->m_transmissionData;
             transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
-            char* model = ((char*)gModelInfos[m_modelIndex]);
+            CBaseModelInfo* model = gModelInfos[m_modelIndex];
             for (int wheel = 0; wheel < 2; ++wheel) {
-                float radius = (float)(*(float*)(model + 0x40 + wheel * 4) * 0.5);
+                float radius = (float)(*(float*)((char*)model + 0x40 + wheel * 4) * 0.5);
                 m_wheelRotation[wheel] +=
                     ((CVehicle*)this)->ProcessWheelRotation(0, &m_matrix->up, &speed, radius);
             }

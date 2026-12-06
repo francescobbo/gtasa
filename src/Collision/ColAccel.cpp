@@ -164,9 +164,9 @@ void ColAccelFinish_5cd550(void** ents, int) {
                 if (r.what & 4)
                     gModelInfos[r.model]->m_fDrawDistance = 400.0f;
                 if (r.what & 2) {
-                    char* m = ((char*)gModelInfos[r.model]);
+                    CBaseModelInfo* m = gModelInfos[r.model];
                     gModelInfos[r.lodModel]->DeleteCollision();
-                    gModelInfos[r.lodModel]->SetColModel(*(void**)(m + 0x14), false);
+                    gModelInfos[r.lodModel]->SetColModel(*(void**)((char*)m + 0x14), false);
                 }
                 gColAccelIplCount_c510dc++;
             } while (gColAccelIplCount_c510dc < g_c510c4_5cd[gColAccelIplFile_c510e0]);

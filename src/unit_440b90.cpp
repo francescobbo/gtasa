@@ -247,13 +247,13 @@ void LinkEntryExits() {
 // 0x441c00
 void TransformEntryExitPosition(CVector* pos) {
     for (int i = g_9e22a0; i;) {
-        char* e = (char*)gEntryExitStack_9e2200[--i];
+        CEntryExit* e = gEntryExitStack_9e2200[--i];
         float* f = (float*)e;
         CVector c; // CVector locals, as in the original frame
         c.x = (f[4] + f[2]) * 0.5;
         c.y = (f[5] + f[3]) * 0.5;
         c.z = f[6];
-        char* l = *(char**)(e + 0x38) ? *(char**)(e + 0x38) : e;
+        char* l = *(char**)((char*)e + 0x38) ? *(char**)((char*)e + 0x38) : (char*)e;
         if (l[0x32]) {
             float tx = pos->x + c.x;
             pos->x = tx;
@@ -372,7 +372,7 @@ void SetEntryExitFlag4000(int i, char on) {
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
                  float ez, float eangle, char area, unsigned flags, char c1, char c2, int c3, char c4,
                  const char* name) {
-    char* e = (char*)gEntryExits->New();
+    CEntryExit* e = gEntryExits->New();
     if (!e)
         return 0;
     unsigned short f = (unsigned short)flags;
@@ -388,27 +388,27 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
     if (g_9e2210 || !special)
         f |= 0x4000;
     float hw = w * 0.5f, hh = h * 0.5f;
-    e[0x32] = area;
-    e[0x36] = c4;
-    e[0x33] = c1;
-    e[0x34] = c2;
-    e[0x35] = c3;
-    *(unsigned short*)(e + 0x30) = f;
-    *(float*)(e + 8) = x - hw;
-    *(char**)(e + 0x38) = 0;
-    *(float*)(e + 0x14) = y - hh;
-    *(float*)(e + 0x10) = x + hw;
-    *(float*)(e + 0xc) = y + hh;
-    *(float*)(e + 0x18) = z + 1.0f;
-    *(float*)(e + 0x1c) = angle * PI / 180.0f;
-    *(float*)(e + 0x20) = ex;
-    *(float*)(e + 0x24) = ey;
-    *(float*)(e + 0x28) = ez + 1.0f;
-    *(float*)(e + 0x2c) = eangle;
+    ((char*)e)[0x32] = area;
+    ((char*)e)[0x36] = c4;
+    ((char*)e)[0x33] = c1;
+    ((char*)e)[0x34] = c2;
+    ((char*)e)[0x35] = c3;
+    e->m_Flags = f;
+    e->m_entranceRect.left = x - hw;
+    *(char**)((char*)e + 0x38) = 0;
+    e->m_entranceRect.top = y - hh;
+    e->m_entranceRect.right = x + hw;
+    e->m_entranceRect.bottom = y + hh;
+    e->m_entranceZ = z + 1.0f;
+    e->m_rotation = angle * PI / 180.0f;
+    e->m_ExitPos[0] = ex;
+    e->m_ExitPos[1] = ey;
+    e->m_ExitPos[2] = ez + 1.0f;
+    e->m_ExitAngle = eangle;
     if (!name)
-        e[0] = 0;
+        ((char*)e)[0] = 0;
     else
-        strncpy(e, name, 8);
+        strncpy(((char*)e), name, 8);
     float c[2][3] = {{-w * 0.5f, -h * 0.5f, 0.0f}, {hw, hh, 0.0f}};
     CMatrix m;
     m.m_attached = 0;
@@ -436,18 +436,18 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
         r.bottom = c[1][1];
         r.top = c[0][1];
     }
-    gEntryExitTree->AddItem(e, &r);
-    if (e[0x30] & 4) {
-        int i = FindEntryExit(e, 0, 4);
+    gEntryExitTree->AddItem(((char*)e), &r);
+    if (((char*)e)[0x30] & 4) {
+        int i = FindEntryExit(((char*)e), 0, 4);
         if (i != -1) {
             char* o = (gEntryExits->flags[i].free) ? 0 : (char*)gEntryExits->objects + i * 0x3c;
-            *(char**)(e + 0x38) = o;
+            *(char**)((char*)e + 0x38) = o;
             if (!*(char**)(o + 0x38))
-                *(char**)(o + 0x38) = e;
+                *(char**)(o + 0x38) = (char*)e;
             *(short*)(o + 0x34) = 0x1800;
         }
     }
-    return (e - (char*)gEntryExits->objects) / 0x3c;
+    return ((char*)e - (char*)gEntryExits->objects) / 0x3c;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -629,7 +629,7 @@ void CEntryExit::Func_4412c0(float* param_2) {
     g_c9d00e_d = 1;
 LAB_00441375:
     if (m_link != 0) {
-        cVar1 = *(char*)((char*)m_link + 0x36);
+        cVar1 = m_link->field_36;
     } else {
         cVar1 = field_36;
     }

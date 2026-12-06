@@ -405,8 +405,8 @@ CFire* CFireMgr::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
             continue;
         if (skip8 && (f->field_0 & 8))
             continue;
-        char* e = (char*)f->field_10;
-        if (e && (e[0x36] & 7) == 3)
+        CEntity* e = f->field_10;
+        if (e && (((char*)e)[0x36] & 7) == 3)
             continue;
         float dx = f->pos.x - pos->x;
         float dy = f->pos.y - pos->y;
@@ -429,13 +429,13 @@ __declspec(noinline) void CFire::Func_549220() {
         ((CFxSystem*)field_24)->Kill();
         field_24 = 0;
     }
-    char* e = (char*)field_10;
+    CEntity* e = field_10;
     if (e) {
-        unsigned char t = e[0x36] & 7;
+        unsigned char t = ((char*)e)[0x36] & 7;
         if (t == 3)
-            *(int*)(e + 0x730) = 0;
+            *(int*)((char*)e + 0x730) = 0;
         else if (t == 2)
-            *(int*)(e + 0x490) = 0;
+            *(int*)((char*)e + 0x490) = 0;
         if (field_10)
             ((CEntity*)field_10)->CleanUpOldReference((CEntity**)&field_10);
         field_10 = 0;
@@ -579,9 +579,9 @@ void CFire::ProcessFire() {
                 CVector z = {0.0f, 0.0f, 0.0f};
                 ((CVehicle*)e)->InflictDamage(m_EntityStartedFire, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
             }
-            char* v = (char*)field_10;
-            if (!*(int*)(v + 0x590)) {
-                CVector* eng = *(CVector**)(((char*)gModelInfos[*(short*)(v + 0x22)]) + 0x5c);
+            CEntity* v = field_10;
+            if (!*(int*)((char*)v + 0x590)) {
+                CVector* eng = *(CVector**)(((char*)gModelInfos[v->m_modelIndex]) + 0x5c);
                 CVector o = *eng;
                 o.z = (float)(o.z + 0.15000000596046448);
                 CVector out;
@@ -589,9 +589,9 @@ void CFire::ProcessFire() {
             }
         }
         if (field_24) {
-            char* v = (char*)field_10;
+            CEntity* v = field_10;
             float t = gTimeStep + gTimeStep;
-            CVector p = {pos.x + t * *(float*)(v + 0x44), pos.y + *(float*)(v + 0x48) * t, pos.z + t * *(float*)(v + 0x4c)};
+            CVector p = {pos.x + t * *(float*)((char*)v + 0x44), pos.y + *(float*)((char*)v + 0x48) * t, pos.z + t * *(float*)((char*)v + 0x4c)};
             ((CFxSystem*)field_24)->Func_4b1ca0(&p);
         }
     }
@@ -1415,11 +1415,11 @@ void CLoadMonitor::EndTimer(int i) { m_iCyclesThisFrame[i] += TimerRead() - m_iS
 // ratios to the limits +0x6c (above 2/3: 2, above 1/3: 1)
 // 0x54d210
 void CLoadMonitor::EndFrame() {
-    char* ped = (char*)FindPlayerPed(-1);
+    CPlayerPed* ped = FindPlayerPed(-1);
     if (ped) {
-        float* v = (float*)(ped + 0x44);
-        if (*(unsigned*)(ped + 0x46c) & 0x100) {
-            char* veh = *(char**)(ped + 0x58c);
+        float* v = (float*)((char*)ped + 0x44);
+        if (*(unsigned*)((char*)ped + 0x46c) & 0x100) {
+            char* veh = *(char**)((char*)ped + 0x58c);
             if (veh)
                 v = (float*)(veh + 0x44);
         }
@@ -1898,10 +1898,10 @@ void Func_54e5d0() {
     CPickups::RenderPickUpText();
     if (gCameraWideScreenOn && !g_c33983)
         gCamera.DrawBorders_521770();
-    char* ped = (char*)FindPlayerPed(-1);
+    CPlayerPed* ped = FindPlayerPed(-1);
     int weapon; // sic: no ped means the original reads an uninitialised local here
     if (ped)
-        weapon = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
+        weapon = *(int*)((char*)ped + 0x5a0 + *(signed char*)((char*)ped + 0x718) * 0x1c);
     short mode = gCamera.m_cams[gActiveCam].GetMode();
     bool scope = false;
     if (mode == 7 || mode == 0x27 || mode == 8 || mode == 0x28 || mode == 0x2e || mode == 0x2d)
@@ -2906,9 +2906,9 @@ short CPad::GetDisplayVitalStats(char* ped) {
         if (((CPedIntelligence*)*(char**)(ped + 0x47c))->GetTaskUseGun())
             busy = true;
         else if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask()) {
-            char* t = (char*)((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
+            CTask* t = ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
             typedef int(__thiscall * GetType)(char*);
-            if ((*(GetType*)(*(char**)t + 0x10))(t) == 0x3fe)
+            if ((*(GetType*)(*(char**)t + 0x10))(((char*)t)) == 0x3fe)
                 busy = true;
         }
     }
@@ -3171,19 +3171,19 @@ void Func_5526e0() {
 // input time, a 5-frame history of a button chosen by the mode (+0x10a), stick history +0x60..+0x72
 // 0x552920
 void CPad::Update(int index) {
-    unsigned char* data = (unsigned char*)this;
+    CPad* data = this;
     CControllerState* st = (CControllerState*)data;
-    memcpy(data + 0x30, data, 0x30);
+    memcpy((unsigned char*)data + 0x30, ((unsigned char*)data), 0x30);
     CControllerState tmp;
-    *st = *Reconcile(&tmp, (CControllerState*)(data + 0x78), (CControllerState*)(data + 0xa8));
-    *st = *Reconcile(&tmp, (CControllerState*)(data + 0xd8), st);
-    memset(data + 0x78, 0, 0x90);
+    *st = *Reconcile(&tmp, (CControllerState*)((unsigned char*)data + 0x78), (CControllerState*)((unsigned char*)data + 0xa8));
+    *st = *Reconcile(&tmp, (CControllerState*)((unsigned char*)data + 0xd8), st);
+    memset((unsigned char*)data + 0x78, 0, 0x90);
     if (st->HasInput())
-        *(int*)(data + 0x120) = gTimeMs;
-    if (++data[0x116] >= 5)
-        data[0x116] = 0;
+        data->field_120 = gTimeMs;
+    if (++((unsigned char*)data)[0x116] >= 5)
+        ((unsigned char*)data)[0x116] = 0;
     bool b = false;
-    if (!*(short*)(data + 0x10e)) {
+    if (!*(short*)((unsigned char*)data + 0x10e)) {
         switch (this->Mode) {
             case 0:
             case 3: b = st->w[0x12] != 0; break;
@@ -3191,11 +3191,11 @@ void CPad::Update(int index) {
             case 2: b = st->w[6] != 0; break;
         }
     }
-    data[0x111 + data[0x116]] = b;
+    ((unsigned char*)data)[0x111 + ((unsigned char*)data)[0x116]] = b;
     for (int i = 9; i > 0; i--)
-        *(short*)(data + 0x60 + i * 2) = *(short*)(data + 0x60 + (i - 1) * 2);
-    if (data[0x117])
-        data[0x117]--;
+        *(short*)((unsigned char*)data + 0x60 + i * 2) = *(short*)((unsigned char*)data + 0x60 + (i - 1) * 2);
+    if (((unsigned char*)data)[0x117])
+        ((unsigned char*)data)[0x117]--;
 }
 
 // 0x552b40
@@ -3689,7 +3689,7 @@ extern float gBranchDraft_c0fd50;        // 0xc0fd50
 // 0x549300
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 bool CFireMgr::Extinguish(CVector p, float r, float a) {
-    int param_1 = (intptr_t)this;
+    CFireMgr* param_1 = this;
     float param_2 = p.x, param_3 = p.y, param_4 = p.z, param_5 = r, param_6 = a;
     float* pfVar1;
     unsigned char bVar2;
@@ -3711,7 +3711,7 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
     int local_8;
 
     bVar2 = 0;
-    pfVar6 = (float*)(param_1 + 0x1c);
+    pfVar6 = (float*)((char*)param_1 + 0x1c);
     local_8 = 0x3c;
     do {
         if (((unsigned int)pfVar6[-7] & 1) != 0) {
@@ -3990,13 +3990,13 @@ void CFireMgr::RemoveAllScriptFires() {
                     ((CFxSystem*)(p->field_24))->Kill();
                     p->field_24 = 0;
                 }
-                int ent = (intptr_t)p->field_10;
+                CEntity* ent = p->field_10;
                 if (ent != 0) {
-                    unsigned char t = *(unsigned char*)(ent + 0x36) & 7;
+                    unsigned char t = ent->m_typeStatus & 7;
                     if (t == 3)
-                        *(int*)(ent + 0x730) = 0;
+                        *(int*)((char*)ent + 0x730) = 0;
                     else if (t == 2)
-                        *(int*)(ent + 0x490) = 0;
+                        *(int*)((char*)ent + 0x490) = 0;
                     if (p->field_10 != 0)
                         p->field_10->CleanUpOldReference(&p->field_10);
                     p->field_10 = 0;
@@ -4119,13 +4119,13 @@ CFire* CFireMgr::GetNextFreeFire(bool force) {
                         ((CFxSystem*)(p->field_24))->Kill();
                         p->field_24 = 0;
                     }
-                    int ent = (intptr_t)p->field_10;
+                    CEntity* ent = p->field_10;
                     if (ent != 0) {
-                        unsigned char t = *(unsigned char*)(ent + 0x36) & 7;
+                        unsigned char t = ent->m_typeStatus & 7;
                         if (t == 3)
-                            *(int*)(ent + 0x730) = 0;
+                            *(int*)((char*)ent + 0x730) = 0;
                         else if (t == 2)
-                            *(int*)(ent + 0x490) = 0;
+                            *(int*)((char*)ent + 0x490) = 0;
                         if (p->field_10 != 0)
                             p->field_10->CleanUpOldReference(&p->field_10);
                         p->field_10 = 0;
@@ -4510,8 +4510,8 @@ bool Draft_54c010(int param_1, char param_2) {
 
 // 0x54c1f0
 bool Draft_54c1f0(int param_1, char param_2) {
-    int mi = ((int)(intptr_t)gModelInfos[*(short*)(param_1 + 0x22)]);
-    int res = ((int(__thiscall*)(int))(*(int*)(*(int*)mi + 4)))(mi);
+    CBaseModelInfo* mi = gModelInfos[*(short*)(param_1 + 0x22)];
+    int res = ((int(__thiscall*)(int))(*(int*)(*(int*)mi + 4)))(((intptr_t)mi));
     if (res == 0)
         return false;
     int rw = *(int*)(param_1 + 0x18);
@@ -5002,9 +5002,9 @@ int CPad::GetWeapon(CPed* ped_) {
             useAlt = true;
         } else {
             if (ped_->m_intelligence->GetTaskManager()->GetSimplestActiveTask() != 0) {
-                int task = (intptr_t)ped_->m_intelligence->GetTaskManager()->GetSimplestActiveTask();
+                CTask* task = ped_->m_intelligence->GetTaskManager()->GetSimplestActiveTask();
                 int* vt = *(int**)task;
-                if (((int(__thiscall*)(int))vt[4])(task) == 0x3fe)
+                if (((int(__thiscall*)(int))vt[4])(((intptr_t)task)) == 0x3fe)
                     useAlt = true;
             }
             if (!useAlt && ((intptr_t)ped_->m_attachedTo) != 0)

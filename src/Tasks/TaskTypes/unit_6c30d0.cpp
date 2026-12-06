@@ -149,8 +149,8 @@ static inline CVector Sub_6c5(CVector* a, CVector* b) {
 
 // the leader's vehicle's bounding radius (model info +0x14 col model, +0x24)
 static inline float VehicleRadius_6c5(CPed* leader) {
-    char* veh = (char*)leader->m_pVehicle;
-    return gModelInfos[*(short*)(veh + 0x22)]->m_pColModel->m_boundSphereRadius;
+    CVehicle* veh = leader->m_pVehicle;
+    return gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphereRadius;
 }
 
 int RandomRange(int lo, int hi);                                                  // 0x407320
@@ -262,8 +262,8 @@ void* CTaskComplexFollowLeaderInFormation::ControlSubTask(void* p) {
             CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5((CPed*)m_Leader));
             float distSq = d.MagnitudeSqr();
             if (r2 > distSq) {
-                char* veh = (char*)((CPed*)m_Leader)->m_pVehicle;
-                if (*(unsigned char*)(veh + 0x484) < *(unsigned char*)(veh + 0x488) // passengers < max
+                CVehicle* veh = ((CPed*)m_Leader)->m_pVehicle;
+                if (veh->m_nNumPassengers < veh->m_nMaxPassengers // passengers < max
                     && m_pSubTask->MakeAbortable(ped, 0, 0))
                     sub = new CTaskComplexEnterCarAsPassenger((CVehicle*)((CPed*)m_Leader)->m_pVehicle, 0, false);
             } else if (m_MaxDist * m_MaxDist > distSq && m_pSubTask->MakeAbortable(ped, 0, 0)) {

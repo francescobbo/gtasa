@@ -126,19 +126,19 @@ static inline float* GetPosition_548(CEntity* e) {
 // flagged; its col slot's bounds grow by the entity's rect
 // 0x548020
 char* CreateEntityForInstance(CFileObjectInstance* inst, const char*) {
-    char* mi = ((char*)gModelInfos[inst->model]);
+    CBaseModelInfo* mi = gModelInfos[inst->model];
     if (!mi)
         return 0;
     CEntity* e;
-    if (*(short*)(mi + 0x10) == -1) {
-        if (gModelInfos[inst->model]->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100))
+    if (mi->m_nObjectInfoIndex == -1) {
+        if (gModelInfos[inst->model]->GetModelType() == 5 && (mi->m_nFlags & 0x100))
             e = new CAnimatedBuilding;
         else
             e = new CBuilding;
         e->SetModelIndexNoCreate(inst->model);
-        if (mi[0x12] & 0x10)
+        if (((char*)mi)[0x12] & 0x10)
             e->m_flags |= 0x10000;
-        if (*(float*)(mi + 0x18) >= 2.0f)
+        if (mi->m_fDrawDistance >= 2.0f)
             goto placed;
     } else {
         e = new CDummyObject;
@@ -191,8 +191,8 @@ placed:
         }
         SetTilt_5b60d0(e->m_matrix, 1.3508849f);
     }
-    char* emi = ((char*)gModelInfos[e->m_modelIndex]);
-    char* col = *(char**)(emi + 0x14);
+    CBaseModelInfo* emi = gModelInfos[e->m_modelIndex];
+    char* col = *(char**)((char*)emi + 0x14);
     if (col) {
         if (!(col[0x29] & 1))
             e->m_flags &= 0xfffffffe;
@@ -204,7 +204,7 @@ placed:
             }
         }
         float* q = GetPosition_548(e);
-        if (*(float*)(*(char**)(mi + 0x14) + 8) + q[2] < 0.0f)
+        if (*(float*)(*(char**)((char*)mi + 0x14) + 8) + q[2] < 0.0f)
             e->m_flags |= 0x100000;
     }
     return (char*)e;

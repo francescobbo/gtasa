@@ -105,11 +105,11 @@ void Func_4ba560();                                 // 0x4ba560
 #define M_(a) gScrMisc_abb8e0[(a) - 0xabb8e0]
 static void SetColour_46d(char* p, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
     CRGBA c(r, g, b, a);
-    char* q = (char*)&c;
-    p[0] = q[0];
-    p[1] = q[1];
-    p[2] = q[2];
-    p[3] = q[3];
+    CRGBA* q = &c;
+    p[0] = ((char*)q)[0];
+    p[1] = ((char*)q)[1];
+    p[2] = ((char*)q)[2];
+    p[3] = ((char*)q)[3];
 }
 // a script parameter read or written as a float (the parameters are untyped 4-byte values)
 static inline float& ScriptParamF(int i) { return gScriptParams[i].fParam; }
@@ -262,7 +262,7 @@ void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command)
         if (group && !((CPed*)((char*)ped))->IsPlayer()) {
             CPedGroupIntelligence* gi = (CPedGroupIntelligence*)(group + 0x30);
             gi->SetScriptCommandTask((CPed*)ped, (CTask*)task);
-            void* t = gi->GetTaskScriptCommand((CPed*)ped);
+            CTask* t = gi->GetTaskScriptCommand((CPed*)ped);
             {
                 int slot = GetScriptedTaskSlot();
                 ms_scriptedTasks[slot].SetAsGroupTask((CEntity*)ped, command, (CTask*)t);
@@ -272,8 +272,8 @@ void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command)
             return;
         }
         CEventScriptCommand ev(3, (CTask*)task, false);
-        char* evGroup = (char*)ped->m_intelligence;
-        void* e = ((CEventGroup*)(evGroup + 0x68))->Add((CEvent*)(&ev), 0);
+        CPedIntelligence* evGroup = ped->m_intelligence;
+        CEvent* e = ((CEventGroup*)((char*)evGroup + 0x68))->Add((CEvent*)(&ev), 0);
         if (e) {
             int slot = GetScriptedTaskSlot();
             ms_scriptedTasks[slot].SetEvent((CEntity*)ped, command, (CEvent*)e);
@@ -901,8 +901,8 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0xa3: { // is char in area 2d (char, x1, y1, x2, y2, highlight)
             CollectParameters(6);
-            char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char* e = PedInVehicle_46e2(ped) ? *(char**)(ped + 0x58c) : ped;
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            char* e = PedInVehicle_46e2(((char*)ped)) ? *(char**)((char*)ped + 0x58c) : (char*)ped;
             float* f = &gScriptParams[0].fParam;
             UpdateCompareFlag(((CEntity*)e)->IsWithinArea(f[1], f[2], f[3], f[4]));
             if (gScriptParams[5].iParam)
@@ -911,8 +911,8 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0xa4: { // is char in area 3d (char, x1, y1, z1, x2, y2, z2, highlight)
             CollectParameters(8);
-            char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char* e = PedInVehicle_46e2(ped) ? *(char**)(ped + 0x58c) : ped;
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            char* e = PedInVehicle_46e2(((char*)ped)) ? *(char**)((char*)ped + 0x58c) : (char*)ped;
             float* f = &gScriptParams[0].fParam;
             UpdateCompareFlag(((CEntity*)e)->IsWithinArea_560290(f[1], f[2], f[3], f[4], f[5], f[6]));
             if (gScriptParams[7].iParam)
@@ -1336,12 +1336,12 @@ void CMissionCleanup::Process() {
             case 8: // task sequence: freed now unless in use (then on completion)
                 i = GetActualScriptThingIndex(en->handle, 4);
                 if (i >= 0) {
-                    char* sq = (char*)(gSequences + i);
-                    if (!*(int*)(sq + 0x3c)) {
-                        sq[0x38] = 0;
+                    CTaskComplexSequence* sq = gSequences + i;
+                    if (!sq->m_RefCnt) {
+                        ((char*)sq)[0x38] = 0;
                         ((CTaskComplexSequence*)sq)->Func_654f90();
                     } else {
-                        sq[0x38] = 1;
+                        ((char*)sq)[0x38] = 1;
                     }
                     gSequenceInUse[i] = 0;
                     ScriptSequenceTaskArray[i].m_bUsed = 0;

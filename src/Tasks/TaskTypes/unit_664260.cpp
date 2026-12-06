@@ -115,8 +115,8 @@ bool CTaskComplexLeaveCar::MakeAbortable(void* pp, int prio, void* ev) {
                 typedef int(__thiscall * Slot55)(void*);
                 if ((*(Slot55**)m_pTargetVehicle)[55]((void*)m_pTargetVehicle))
                     goto other;
-                char* veh = (char*)m_pTargetVehicle;
-                if (!(*(int*)(veh + 0x594) == 4 && ((CVector*)(veh + 0x44))->Magnitude() > 0.2)) {
+                CVehicle* veh = m_pTargetVehicle;
+                if (!(veh->m_nVehicleSubType == 4 && ((CVector*)((char*)veh + 0x44))->Magnitude() > 0.2)) {
                     if (!ped->IsPlayer())
                         return false;
                     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;

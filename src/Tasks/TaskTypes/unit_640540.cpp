@@ -2137,7 +2137,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
     unused.m_ownsAttached = 0;
     if ((char*)ped == (char*)FindPlayerPed(-1) &&ped->m_weapons[ped->m_currentWeaponSlot].type)
         Func_73aa80(*pos, radius[field_25]);
-    char* intel = (char*)ped->m_intelligence;
+    CPedIntelligence* intel = ped->m_intelligence;
     short count = 0;
     CPed* hitPed = 0;
     CEntity* objects[16];
@@ -2152,15 +2152,15 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
         CEntity* obj = 0;
         CEntity* e;
         if (i < 0x10)
-            e = p = ((CPed**)(intel + 0x130))[i];
+            e = p = ((CPed**)((char*)intel + 0x130))[i];
         else if (i < 0x20)
-            e = veh = ((CEntity**)(intel + 0xa0))[i - 0x10];
+            e = veh = ((CEntity**)((char*)intel + 0xa0))[i - 0x10];
         else
             e = obj = objects[i - 0x20];
         if (!e)
             continue;
-        char* col = ((char*)gModelInfos[e->m_modelIndex]->m_pColModel);
-        float r = *(float*)(col + 0x24) + radius[field_25];
+        CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
+        float r = col->m_boundSphere.m_radius + radius[field_25];
         bool check = false;
         if (p) {
             if (hitLevel[field_25] >= 4)

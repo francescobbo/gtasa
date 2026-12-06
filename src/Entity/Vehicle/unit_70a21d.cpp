@@ -202,11 +202,11 @@ void CVehicle::SetCollisionLighting(unsigned char a) { this->field_574 = a * 0x1
 void CVehicle::UpdateLightingFromStoredPolys() {
     // raw bytes on purpose: the original reads the low bytes of +0x544 / +0x570 and writes the four bytes of
     // field_574 one by one; typed int access (field or temp) loses the MATCH
-    char* v = (char*)this;
-    v[0x574] = v[0x544];
-    v[0x575] = v[0x544];
-    v[0x576] = v[0x570];
-    v[0x577] = v[0x570];
+    CVehicle* v = this;
+    ((char*)v)[0x574] = ((char*)v)[0x544];
+    ((char*)v)[0x575] = ((char*)v)[0x544];
+    ((char*)v)[0x576] = ((char*)v)[0x570];
+    ((char*)v)[0x577] = ((char*)v)[0x570];
 }
 
 extern float g_943ff0; // 0x943ff0
@@ -282,7 +282,7 @@ void CVehicle::SetRemap(int a) {
         this->m_nRemapTxd = -1;
         return;
     }
-    char* info = ((char*)gModelInfos[this->m_modelIndex]);
+    CBaseModelInfo* info = gModelInfos[this->m_modelIndex];
     int want = ((short*)info)[0x17d + (short)a];
     int cur = this->m_nPreviousRemapTxd;
     if (want == cur)

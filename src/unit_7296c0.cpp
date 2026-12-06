@@ -1890,8 +1890,8 @@ bool ProcessLineOfSight(CVector* a, CVector* b, void* cp, void** hit, bool bld, 
 // (re3 CCoronas::Render)
 // 0x72f8b0
 void RenderCoronas() {
-    char* raster = (char*)gRwCamera->frameBuffer;
-    int W = *(int*)(raster + 0xc), H = *(int*)(raster + 0x10);
+    RwRaster* raster = gRwCamera->frameBuffer;
+    int W = *(int*)((char*)raster + 0xc), H = *(int*)((char*)raster + 0x10);
     int cx = W / 2, cy = H / 2;
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(0));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)(1));
