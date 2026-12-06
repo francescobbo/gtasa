@@ -132,7 +132,7 @@ void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
 // The anim lookups (ids 0xe, 0x137-0x13c, 0x80) and the per-state switch are not transcribed.
 void CTaskSimpleSwim::Func_6b6900(CPed* ped) {
     CPed* p = ped;
-    (void)(char*)p;
+    (void)p;
 }
 
 // Callees of 0x6b7190 / 0x6b7940 / 0x6b7ae0 (placeholders; __thiscall callees get no object here).
@@ -321,7 +321,6 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
 // heading (+0x24, +0x28, +0x2c, +0x30) go to the ped's frame (+0x48c), then the view starts (0x5b1xxx matrix work).
 // The CMatrix temporaries and their destructor calls are not tied to objects here.
 void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
-    char* p = (char*)ped;
     float ang[2] = {(this->m_fAimingRotation), (this->m_fUpperTorsoRotationX)};
     ped->m_member50c.Func_619d50(ped->m_apBones[4], ang, false);
     RwObject* root = ped->m_rwObject;
@@ -407,18 +406,18 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         if (state != 2)
             return;
         RpHAnimHierarchy* root = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
-        char* base = (char*)RpHAnimHierarchyGetMatrixArray(root);
-        char* b18 = base + 0x30 + RpHAnimIDGetIndex(root, 0x18) * 0x40;
-        char* b22 = base + 0x30 + RpHAnimIDGetIndex(root, 0x22) * 0x40;
-        char* b35 = base + 0x30 + RpHAnimIDGetIndex(root, 0x35) * 0x40;
-        CVector* b2b = (CVector*)(base + 0x30 + RpHAnimIDGetIndex(root, 0x2b) * 0x40);
+        RwMatrix* base = RpHAnimHierarchyGetMatrixArray(root);
+        CVector* b18 = &base[RpHAnimIDGetIndex(root, 0x18)].pos;
+        CVector* b22 = &base[RpHAnimIDGetIndex(root, 0x22)].pos;
+        CVector* b35 = &base[RpHAnimIDGetIndex(root, 0x35)].pos;
+        CVector* b2b = &base[RpHAnimIDGetIndex(root, 0x2b)].pos;
         float* wpos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
         float wz = wpos[2];
         // Bones 0x18, 0x22 and 0x35 each splash when near the water; bone 0x2b decides the last event.
-        char* near[3] = {b18, b22, b35};
+        CVector* near[3] = {b18, b22, b35};
         for (int i = 0; i < 3; i++) {
-            if (Abs6b(*(float*)(near[i] + 8) - wz) < (float)g_8a1e28) {
-                CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", (CVector*)near[i], 0, false);
+            if (Abs6b(near[i]->z - wz) < (float)g_8a1e28) {
+                CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", near[i], 0, false);
                 if (fx) {
                     PlayAndKill(fx, 0);
                     (&p->m_audio)->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
@@ -445,8 +444,8 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
             if (chance <= roll)
                 return;
             RpHAnimHierarchy* root = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
-            char* base = (char*)RpHAnimHierarchyGetMatrixArray(root);
-            float bone[4] = {*(float*)(base + 0xf0), *(float*)(base + 0xf4), *(float*)(base + 0xf8), 0.0f};
+            RwMatrix* base = RpHAnimHierarchyGetMatrixArray(root);
+            float bone[4] = {base[3].pos.x, base[3].pos.y, base[3].pos.z, 0.0f};
             if (!(g_ca6d84 & 1)) {
                 g_ca6d84 |= 1;
                 ::new (g_ca6d68) CFxPrtMult(1.0f, 1.0f, 1.0f, (float)g_8a1f3c, (float)g_8bbb98, 0.0f, (float)g_8a1e20);

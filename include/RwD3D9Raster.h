@@ -86,5 +86,6 @@ struct CNativeTexHeader2 { // 0x10
 
 struct RwTexture {
     unsigned char pad[0x50];
-    unsigned filterAddressing;
-}; // +0x50
+    unsigned filterAddressing; // +0x50
+    int refCount;               // +0x54 (0x70b0a0 takes a reference to the plate texture)
+};

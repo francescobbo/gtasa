@@ -253,7 +253,9 @@ public:
     float field_d0; // +0xd0
     float field_d4; // +0xd4 ped zoom smoothed (Approach to m_fPedZoomValueScript)
     float m_fPedZoomValueScript; // +0xd8
-    char pad_dc[0xec - 0xdc];                    // +0xdc
+    float field_dc; // +0xdc the camera's forward direction in 2d, normalised (0x521f00)
+    float field_e0; // +0xe0 its y
+    char pad_e4[0xec - 0xe4];                    // +0xe4
     float m_fFOVDuringInter; // +0xec (gta-reversed name; StoreValuesDuringInterPol 0x518a40 stores it)
     float field_f0; // +0xf0 (70 / gFov, then scaled by g_940130)
     float field_f4; // +0xf4 (copy of field_f0 before the scaling)
@@ -333,7 +335,11 @@ public:
     CCamMatrix field_a94; // +0xa94
     CCamMatrix field_adc; // +0xadc
     CVector m_avecFrustumNormals[4]; // +0xb24 gta-reversed (paired by offset: then the world normals +0xb54, mirror +0xb84, offsets +0xbb4 / +0xbc4, as 0x521d00 lays them out)
-    char pad_b54[0xbfc - 0xb54]; // +0xb54
+    CVector field_b54[4]; // +0xb54 the frustum normals in world space (0x521d00)
+    CVector field_b84[4]; // +0xb84 the same, the mirror (second) set
+    float field_bb4[4]; // +0xbb4 each normal's dot with the camera position
+    float field_bc4[4]; // +0xbc4 the same, the mirror set
+    char pad_bd4[0xbfc - 0xbd4]; // +0xbd4
     float m_fFadeAlpha; // +0xbfc (gta-reversed, same offset; by use in 0x516ff4: the 0..255 fade value)
     float m_fEffectsFaderScalingFactor; // +0xc00 (gta-reversed; passed to AudioEngine in 0x516ff4)
     float m_fFadeDuration; // +0xc04 (gta-reversed; the time argument of 0x516ff4)

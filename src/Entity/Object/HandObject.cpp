@@ -5,6 +5,7 @@
 #include "HandObject.h"
 #include "RpAtomic.h"
 #include "rw_api.h"
+#include "RpHAnimHierarchy.h"
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                 // 0x761890
 void InitClumpAnimData(RwObject* clump);                              // 0x4e0da0
@@ -15,8 +16,8 @@ void* GetFirstAtomic(void* clump);                                // 0x761690
 // 0x5b5b20
 void CHandObject::ProcessControl() {
     RpHAnimHierarchy* hierarchy = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
-    float* matrices = (float*)RpHAnimHierarchyGetMatrixArray(hierarchy);
-    CMatrix hand((RwMatrix*)(matrices + m_boneIndex * 16), false);
+    RwMatrix* matrices = RpHAnimHierarchyGetMatrixArray(hierarchy);
+    CMatrix hand(matrices + m_boneIndex, false);
     m_matrix->Func_5b1e10(&hand);
     hand.~CMatrix();
     m_flags |= 0x20;
@@ -37,7 +38,7 @@ void CHandObject::PreRender() {
     if (m_firstFrame) {
         m_firstFrame = false;
     } else {
-        char* nodeInfo = *(char**)((char*)hierarchy + 0x10);
+        RpHAnimNodeInfo* nodeInfo = hierarchy->pNodeInfo;
         int depth = 0;
         int index = m_boneIndex;
         do {
@@ -48,7 +49,7 @@ void CHandObject::PreRender() {
                 boneMatrix[row * 4 + 1] = 0.0f;
                 boneMatrix[row * 4 + 2] = 0.0f;
             }
-            unsigned flags = *(unsigned*)(nodeInfo + index * 0x10 + 8);
+            unsigned flags = nodeInfo[index].flags;
             if (flags & 2)
                 ++depth;
             else if (flags & 1)
@@ -97,7 +98,7 @@ CHandObject::CHandObject(int model, CPed* ped, char left) {
     m_typeStatus = (m_typeStatus & 7) | 0x10;
     m_objectType = 5;
     CObject::SetIsStatic(0);
-    ((char*)gModelInfos[model])[0xc] = (char)0xff;
+    gModelInfos[model]->m_nAlpha = 0xff;
     m_firstFrame = true;
 }
 

@@ -205,8 +205,8 @@ extern float gLoadingLastTime;                         // 0xc3644c: seconds
 
 // RenderWare calls (library code): 0x8229a0 camera begin update, 0x822990 end update,
 // engine table +0x20 render state set (shapes from memory, unverified).
-int RwCameraBeginUpdate(void* cam);      // 0x8229a0
-void* RwCameraEndUpdate(void* cam);      // 0x822990
+int RwCameraBeginUpdate(RwCamera* cam);  // 0x8229a0
+void* RwCameraEndUpdate(RwCamera* cam);  // 0x822990
 void Func_7615a0();                      // 0x7615a0: default render states
 __declspec(noinline) void Func_59c870(); // 0x59c870: draws the loading screen
 void Func_59cc50();                      // 0x59cc50: loading bar
@@ -217,14 +217,14 @@ extern bool gField_c3642e;               // 0xc3642e
 extern unsigned char gLoadingAlpha;      // 0xc36430
 
 static void RenderLoadingFrame() {
-    if (!RwCameraBeginUpdate(((char*)gRwCamera)))
+    if (!RwCameraBeginUpdate(gRwCamera))
         return;
     Func_7615a0();
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
     Func_59c870();
     if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
         Func_59cc50();
-    RwCameraEndUpdate(((char*)gRwCamera));
+    RwCameraEndUpdate(gRwCamera);
     Func_637290(gRwCamera);
 }
 extern float gTimeStep_c0fd4c;    // 0xc0fd4c: frame time / 20 ms
@@ -5737,14 +5737,14 @@ void Func_59cae0(const char* text) { strcpy(g_c36378, text); }
 
 // 0x59ce60
 void RenderLoadingScreen_59ce60(int unused) {
-    if (!RwCameraBeginUpdate(((char*)gRwCamera)))
+    if (!RwCameraBeginUpdate(gRwCamera))
         return;
     Func_7615a0();
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
     Func_59c870();
     if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
         Func_59cc50();
-    RwCameraEndUpdate(((char*)gRwCamera));
+    RwCameraEndUpdate(gRwCamera);
     Func_637290(gRwCamera);
 }
 
@@ -6457,11 +6457,11 @@ void Func_59cdb0() {
     if (gLoadingScreenIndex == 6 || gLoadingFading)
         return;
     gLoadingAlpha = 0xff;
-    if (RwCameraBeginUpdate(((char*)gRwCamera))) {
+    if (RwCameraBeginUpdate(gRwCamera)) {
         Func_7615a0();
         Func_59c870();
         Func_59cc50();
-        RwCameraEndUpdate(((char*)gRwCamera));
+        RwCameraEndUpdate(gRwCamera);
         Func_637290(gRwCamera);
     }
     gLoadingScreenIndex++;

@@ -198,7 +198,7 @@ void Func_57c620() {
 
 static inline void ClearList_57c(CPtrNode* n) {
     for (; n; n = n->next)
-        *(short*)((char*)n->item + 0x2c) = 0;
+        ((CEntity*)n->item)->m_ScanCode = 0;
 }
 // every entity's scan code cleared (before the 16-bit scan code wraps)
 // 0x57c660
@@ -832,7 +832,7 @@ void Func_57fea0() {
         if (pool->flags[i].free)
             continue;
         CVehiclePoolSlot* v = &pool->objects[i];
-        if (v && (((char*)v)[0x428] & 1)) {
+        if (v && (v->m_vehicleFlagBytes[0] & 1)) {
             CVector zero = {0.0f, 0.0f, 0.0f};
             v->m_vecMoveSpeed = zero;
         }

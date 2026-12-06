@@ -651,7 +651,7 @@ int CountAircraft_7018c0() {
     int n = 0;
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        CVehicle* v = (((unsigned char*)gVehiclePool->flags)[i] & 0x80) ? 0 : (CVehicle*)(((char*)gVehiclePool->objects) + i * 0xa18);
+        CVehicle* v = (((unsigned char*)gVehiclePool->flags)[i] & 0x80) ? 0 : (CVehicle*)&gVehiclePool->objects[i];
         if (v) {
             int t = v->m_nVehicleSubType;
             if (t == 3 || t == 4)
@@ -978,7 +978,7 @@ bool Func_701910() {
     return false;
 }
 
-void WorldRemove(char* e); // 0x57c480
+void WorldRemove(class CEntity* e); // 0x57c480
 extern char g_94b3e8;      // 0x94b3e8
 // switching off (when on): every vehicle of kind 3 / 4 (+0x594) with +0x4a4 == 1 removed and deleted
 // 0x701a30
@@ -1009,7 +1009,7 @@ void Func_701af0(char on) {
                 continue;
             int k = v->m_nVehicleSubType;
             if ((k == 3 || k == 4) && (char)v->m_nCreatedBy == 1) {
-                WorldRemove(((char*)v));
+                WorldRemove((CEntity*)(v));
                 typedef void(__thiscall * Del)(char*, int);
                 (**(Del**)v)(((char*)v), 1);
             }

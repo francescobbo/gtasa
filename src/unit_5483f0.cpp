@@ -125,10 +125,10 @@ CPtrIter* CPtrIter::Func_54c280(char* a0, int a1) {
 }
 
 // 0x54c2b0
-int Func_54c2b0(int* p0, int* p1, int a2) {
+int* Func_54c2b0(int* p0, int* p1, int* a2) {
     int n = p1 - p0;
-    memmove((void*)a2, p0, n * sizeof(int));
-    return n * sizeof(int) + a2;
+    memmove(a2, p0, n * sizeof(int));
+    return a2 + n;
 }
 
 // 0x54c330
@@ -141,10 +141,10 @@ CPtrIter* CPtrIter::Func_54c330(char* a0, int a1) {
 bool CPtrIter::Func_54c340(CPtrIter* p0) { return ptr == p0->ptr; }
 
 // 0x54c360
-int Func_54c360(int* p0, int* p1, int a2) {
+int* Func_54c360(int* p0, int* p1, int* a2) {
     int n = p1 - p0;
-    memmove((void*)a2, p0, n * sizeof(int));
-    return n * sizeof(int) + a2;
+    memmove(a2, p0, n * sizeof(int));
+    return a2 + n;
 }
 
 // 0x54c690
@@ -429,7 +429,7 @@ __declspec(noinline) void CFire::Func_549220() {
     field_18 = 0;
     field_0 = field_0 & 0xf6 | 0x10;
     if (field_24) {
-        ((CFxSystem*)field_24)->Kill();
+        field_24->Kill();
         field_24 = 0;
     }
     CEntity* e = field_10;
@@ -528,7 +528,7 @@ CFire::CFire() {
     this->field_10 = (CEntity*)(intptr_t)z;
     this->m_EntityStartedFire = (CEntity*)(intptr_t)z;
     this->field_0 = f;
-    this->field_24 = z;
+    this->field_24 = (CFxSystem*)(intptr_t)z;
     this->field_20 = 0x64; // two byte stores: the compiler merges them into the original's single imm16 store
     this->field_21 = 0x3c;
 }
@@ -595,7 +595,7 @@ void CFire::ProcessFire() {
             CPhysical* v = (CPhysical*)field_10;
             float t = gTimeStep + gTimeStep;
             CVector p = {pos.x + t * v->m_moveSpeed[0], pos.y + v->m_moveSpeed[1] * t, pos.z + t * v->m_moveSpeed[2]};
-            ((CFxSystem*)field_24)->Func_4b1ca0(&p);
+            field_24->Func_4b1ca0(&p);
         }
     }
     if ((!field_10 || ((char)field_10->m_typeStatus & 7) != 2) && !FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->field_730 && !((FindPlayerPed(-1))->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {
@@ -684,11 +684,11 @@ void CFire::ProcessFire() {
     if (field_24) {
         float frac = field_1c - (int)field_1c;
         float t = (float)((double)(unsigned)(field_18 - gTimeMs) / 3500.0);
-        ((CFxSystem*)field_24)->SetConstTime(1, t <= frac ? t : frac);
+        field_24->SetConstTime(1, t <= frac ? t : frac);
     }
     bool light;
     if (gTimeMs < (unsigned)field_18) {
-        float* c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : (&gCamera.m_placement.x);
+        float* c = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : (&gCamera.m_placement.x);
         float dx = c[0] - pos.x, dy = c[1] - pos.y;
         float dist = sqrtf(dx * dx + dy * dy);
         light = (float)field_21 > dist || (field_0 & 2);
@@ -756,20 +756,20 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
         p.x = sinf(angle) * dist;
         p.y = cosf(angle) * dist;
         p.z = 10.0f;
-        float* c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : (&gCamera.m_placement.x);
+        float* c = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : (&gCamera.m_placement.x);
         p.x = c[0] + p.x;
         p.y = c[1] + p.y;
         p.z = (float)(c[2] + 10.0);
         p.z = GroundZ(p.x, p.y, p.z, &found, &hit);
-        c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : (&gCamera.m_placement.x);
+        c = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : (&gCamera.m_placement.x);
         float ty = p.y - c[1];
         float tz = p.z - c[2];
         d.x = p.x - c[0];
         d.y = ty;
         d.z = tz;
         d.Normalise();
-        if (((float*)gCamera.m_matrix)) {
-            fwd = *(CVector*)&((float*)gCamera.m_matrix)[4];
+        if (gCamera.m_matrix) {
+            fwd = gCamera.m_matrix->up;
         } else {
             fwd.x = -sinf(gCamHeading_54a2);
             fwd.y = cosf(gCamHeading_54a2);
@@ -861,7 +861,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
                 f = (float)(f * 0.800000011920929);
                 CVector cp = rec->pos;
                 cp.z = (float)(cp.z + 2.5999999046325684);
-                float* c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : (&gCamera.m_placement.x);
+                float* c = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : (&gCamera.m_placement.x);
                 float ty2 = c[1] - cp.y;
                 float tz2 = c[2] - cp.z;
                 CVector d;
@@ -1185,7 +1185,7 @@ void Func_54bc50() {
             RemoveDistantCars();
             RemoveCarsIfThePoolGetsFull();
         }
-        gFx.Func_4a4be0((RwCamera_fx*)(intptr_t)((int)(intptr_t)g_bfcd9c), (float)(gTimeStep / 50.0));
+        gFx.Func_4a4be0((RwCamera_fx*)g_bfcd9c, (float)(gTimeStep / 50.0));
         gBreakMgr_5b5110.Update(gTimeStep);
         g_interiorMan.Update();
         g_c44d20.Func_5ba320();
@@ -1851,7 +1851,7 @@ void Func_54e510() {
     Func_7342d0();
     Func_768070();
     RenderCoronas();
-    gFx.Func_4a4c00((RwCamera_fx*)((int)(intptr_t)g_bfcd9c), false);
+    gFx.Func_4a4c00((RwCamera_fx*)g_bfcd9c, false);
     Func_75bf50();
     RenderWaterFog();
     RenderLowFog();
@@ -3392,7 +3392,7 @@ void CFire::Func_548b00() {
     this->field_10 = (CEntity*)(intptr_t)z;
     this->m_EntityStartedFire = (CEntity*)(intptr_t)z;
     this->field_0 = flags;
-    this->field_24 = z;
+    this->field_24 = (CFxSystem*)(intptr_t)z;
     // two byte stores: matches the original's single imm16 store
     this->field_20 = 0x64;
     this->field_21 = 0x3c;
@@ -3946,7 +3946,7 @@ void Func_541b60(const char* str);         // 0x541b60
 // 0x5491a0
 void CFire::Draft_5491a0(void* pos, RwMatrix* mat) {
     if (this->field_24 != 0) {
-        ((CFxSystem*)(this->field_24))->Kill();
+        this->field_24->Kill();
         this->field_24 = 0;
     }
     CFxSystem* fx;
@@ -3958,7 +3958,7 @@ void CFire::Draft_5491a0(void* pos, RwMatrix* mat) {
         else
             fx = gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, mat, 1);
     }
-    this->field_24 = (intptr_t)fx;
+    this->field_24 = fx;
     if (fx != 0) {
         fx->Play();
     }
@@ -3981,7 +3981,7 @@ void CFireMgr::RemoveAllScriptFires() {
                 p->field_18 = 0;
                 p->field_0 = (flags & 0xf6) | 0x10;
                 if (p->field_24 != 0) {
-                    ((CFxSystem*)(p->field_24))->Kill();
+                    p->field_24->Kill();
                     p->field_24 = 0;
                 }
                 CEntity* ent = p->field_10;
@@ -4026,7 +4026,7 @@ void CFireMgr::DestroyAllFxSystems() {
     CFire* p = records;
     for (int i = 0; i < 0x3c; i++, p++) {
         if ((p->field_0 & 1) && p->field_24 != 0) {
-            gFxManager.DestroyFxSystem((CFxSystem*)(p->field_24));
+            gFxManager.DestroyFxSystem(p->field_24);
             p->field_24 = 0;
         }
     }
@@ -4035,7 +4035,7 @@ void CFireMgr::DestroyAllFxSystems() {
 // the inlined start of CFire::Draft_5491a0 (CreateFxSysForStrength)
 static __forceinline void StartFx_5499e0(CFire* f, CVector* pos) {
     if (f->field_24 != 0) {
-        ((CFxSystem*)f->field_24)->Kill();
+        f->field_24->Kill();
         f->field_24 = 0;
     }
     CFxSystem* fx;
@@ -4047,7 +4047,7 @@ static __forceinline void StartFx_5499e0(CFire* f, CVector* pos) {
     } else {
         fx = gFxManager.CreateFxSystemByName("fire", pos, (RwMatrix_fx*)0, 1);
     }
-    f->field_24 = (intptr_t)fx;
+    f->field_24 = fx;
     if (fx != 0)
         (fx)->Play();
 }
@@ -4110,7 +4110,7 @@ CFire* CFireMgr::GetNextFreeFire(bool force) {
                     p->field_18 = 0;
                     p->field_0 = (p->field_0 & 0xf6) | 0x10;
                     if (p->field_24 != 0) {
-                        ((CFxSystem*)(p->field_24))->Kill();
+                        p->field_24->Kill();
                         p->field_24 = 0;
                     }
                     CEntity* ent = p->field_10;
@@ -4645,14 +4645,14 @@ bool Draft_54c7c0() {
     Func_734fa0();
     Func_76d640();
     Func_6254e0();
-    for (int* pi = (int*)gPlayerInfos; (intptr_t)pi < (intptr_t)((int*)gPlayerInfos + 200); pi += 100) {
-        if (*pi != 0) {
-            WorldRemove((CEntity*)*pi);
-            if (*pi != 0)
-                ((void(__thiscall*)(int, int))(**(int**)*pi))(*pi, 1);
-            *pi = 0;
+    for (CPlayerInfo* pi = gPlayerInfos; (intptr_t)pi < (intptr_t)(gPlayerInfos + 2); pi++) {
+        if (pi->m_ped != 0) {
+            WorldRemove((CEntity*)pi->m_ped);
+            if (pi->m_ped != 0)
+                delete pi->m_ped; // vtable slot 0, flag 1
+            pi->m_ped = 0;
         }
-        ((CPlayerInfo*)pi)->Clear();
+        pi->Clear();
     }
     Func_569200();
     Func_57d250();
@@ -4834,7 +4834,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     RenderWeaponEffects();
     RenderFogEffect_73f370();
     Func_7342d0();
-    gFx.Func_4a4c00((RwCamera_fx*)((int)(intptr_t)g_bfcd9c), 0);
+    gFx.Func_4a4c00((RwCamera_fx*)g_bfcd9c, 0);
     RwCameraEndUpdate(gRwCamera);
     RemoveWorldCamera_54b(gWorld, (void*)gRwCamera);
     gRwCamera = (RwCamera*)(intptr_t)(intptr_t)prevCam;
@@ -4997,8 +4997,7 @@ int CPad::GetWeapon(CPed* ped_) {
         } else {
             if (ped_->m_intelligence->GetTaskManager()->GetSimplestActiveTask() != 0) {
                 CTask* task = ped_->m_intelligence->GetTaskManager()->GetSimplestActiveTask();
-                int* vt = *(int**)task;
-                if (((int(__thiscall*)(int))vt[4])(((intptr_t)task)) == 0x3fe)
+                if (task->GetTaskType() == 0x3fe) // vtable slot 4
                     useAlt = true;
             }
             if (!useAlt && ((intptr_t)ped_->m_attachedTo) != 0)

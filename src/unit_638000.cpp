@@ -564,20 +564,21 @@ float Func_6380e0(unsigned short* idx, float* verts) {
 }
 
 // 0x6381f0
-void Func_6381f0(unsigned short* param_1, int param_2, unsigned int* param_3, unsigned int* param_4) {
+// param_2: an array of 0xc-byte vertices; the +8 float of the three corners is compared (the z of a CVector, by layout)
+void Func_6381f0(unsigned short* param_1, CVector* param_2, unsigned int* param_3, unsigned int* param_4) {
     float* pfVar1;
     float* pfVar2;
     unsigned int uVar3;
 
     uVar3 = (unsigned int)*param_1;
-    pfVar1 = (float*)(param_2 + 8 + uVar3 * 0xc);
-    pfVar2 = (float*)(param_2 + 8 + (unsigned int)param_1[1] * 0xc);
-    if ((*pfVar1 < *pfVar2) && (*pfVar1 < *(float*)(param_2 + 8 + (unsigned int)param_1[2] * 0xc))) {
+    pfVar1 = &param_2[uVar3].z;
+    pfVar2 = &param_2[param_1[1]].z;
+    if ((*pfVar1 < *pfVar2) && (*pfVar1 < param_2[param_1[2]].z)) {
         *param_3 = (unsigned int)param_1[1];
         *param_4 = (unsigned int)param_1[2];
         return;
     }
-    if ((*pfVar2 < *pfVar1) && (*pfVar2 < *(float*)(param_2 + 8 + (unsigned int)param_1[2] * 0xc))) {
+    if ((*pfVar2 < *pfVar1) && (*pfVar2 < param_2[param_1[2]].z)) {
         *param_3 = uVar3;
         *param_4 = (unsigned int)param_1[2];
         return;
@@ -671,15 +672,15 @@ unsigned char CPedSlots::GetState(CPed* ped) {
 void CCoverPoint::Func_638830(CPed* ped) {
     CPed* param_2 = ped;
     CCoverPoint* param_1 = this;
-    int iVar1;
-    int* piVar2;
+    CPed* iVar1;
+    CPed** piVar2;
     int iVar3;
 
-    piVar2 = (int*)&param_1->m_CoveredPeds[0];
+    piVar2 = &param_1->m_CoveredPeds[0];
     iVar3 = 2;
     do {
         iVar1 = *piVar2;
-        if (iVar1 == (intptr_t)param_2) {
+        if (iVar1 == param_2) {
             if (iVar1 != 0) {
                 ((CEntity*)(iVar1))->CleanUpOldReference((CEntity**)piVar2);
             }

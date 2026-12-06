@@ -173,7 +173,8 @@ extern char gIplLoadingDisabled;       // 0x95c796
 extern CVector gColExtraPos_9e0568;    // 0x9e0568
 void RemoveModel_408cd0(int id); // 0x408cd0
 static CVector* PosOf_41b5(char* e) {
-    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+    CPlaceable* pl = (CPlaceable*)e;
+    return pl->m_matrix ? &pl->m_matrix->pos : pl->m_placement.GetPos();
 }
 // collision slots around pos (20 s ahead of the player's vehicle unless noLookAhead), the pending extra
 // position and the live mission entities are required; required ones are requested, the rest removed
@@ -595,8 +596,8 @@ float RandomFloat(float lo, float hi) {
 // 0x2c when there is none, sic)
 // 0x41cd20
 int CPed::GetWantedLevel() {
-    char** p = (char**)this->m_playerData;
-    return *(int*)((p ? *p : 0) + 0x2c);
+    CWanted* w = m_playerData ? m_playerData->m_pWanted : 0;
+    return w->m_WantedLevel;
 }
 
 // the matrix's right vector, or (cos, sin, 0) of the placement's heading
@@ -770,10 +771,10 @@ void Func_41d4b0_41b(CAutomobile* v) {
 CVector* CPlaceable::GetForward(CVector* out) {
     CPlaceable* p = this;
     if (p->m_matrix) {
-        float* m = (float*)p->m_matrix;
-        out->x = m[4];
-        out->y = m[5];
-        out->z = m[6];
+        CMatrix* m = p->m_matrix;
+        out->x = m->up.x;
+        out->y = m->up.y;
+        out->z = m->up.z;
         return out;
     }
     out->x = -(float)sin(p->m_placement.heading);
@@ -1018,7 +1019,7 @@ float Func_41e2d0(CVehicle* v, CVector* p) {
     Func_41dd60((CEntity*)v, p, 0, 1);
     CVehicle* e = v;
     ((char*)e)[0x42c] |= 4;
-    ((char*)e)[0x3d0] = 10;
+    e->m_autoPilot.m_nCruiseSpeed = 10;
     return (float)sqrt((Pos_41e((CEntity*)e)->x - p->x) * (Pos_41e((CEntity*)e)->x - p->x) + (Pos_41e((CEntity*)e)->y - p->y) * (Pos_41e((CEntity*)e)->y - p->y));
 }
 
@@ -2166,7 +2167,7 @@ void Func_41da40(CVehicle* param_1) {
     CWanted* pvVar1;
 
     pvVar1 = FindPlayerWanted((int)(-1));
-    switch (*(unsigned int*)((intptr_t)(void*)pvVar1 + 0x2c)) {
+    switch (pvVar1->m_WantedLevel) {
         case 0:
             cv->m_autoPilot.m_nCruiseSpeed = 8;
             return;

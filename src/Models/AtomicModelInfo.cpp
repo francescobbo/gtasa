@@ -89,9 +89,9 @@ RpClump* CAtomicModelInfo::CreateInstanceMat(int matrix) {
         return 0;
     AddRef();
     RpClump* a = (RpClump*)RpAtomicClone((RpAtomic *)m_pRwObject);
-    char* f = (char *)(RwFrameCreate());
-    memcpy(f + 0x10, (void*)matrix, 0x40);
-    RpAtomicSetFrame((RpAtomic *)a, (RwFrame *)f);
+    RwFrame* f = RwFrameCreate();
+    memcpy(&f->modelling, (void*)matrix, 0x40);
+    RpAtomicSetFrame((RpAtomic *)a, f);
     RemoveRef();
     return a;
 }

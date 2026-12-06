@@ -1,6 +1,9 @@
 #include "Automobile.h"
 #include "ColModel.h"
 #include "ColData.h"
+#include "ColLine.h"
+#include "ColSphere.h"
+#include "ColTriangle.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
@@ -65,7 +68,8 @@ void CAutomobile::SetupModelNodes() {
 // --- 0x6ce1a0: hydraulics ---
 extern float gHydraulics_6ce[][10];   // 0xcb9230 per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
                                       // lowered) then four pump values
-extern char* gHydraulicsCol_6ce[];    // 0xcb9364 (+0x30 per slot: the slot's col data)
+struct CHydraulicsSlot { CColData* col; char pad_4[0x2c]; }; // stride 0x30; +0x0 the slot's col data
+extern CHydraulicsSlot gHydraulicsCol_6ce[]; // 0xcb9364
 extern float gTimeStep; // 0xc0fd50
 extern float g_94a4a8;  // 0x94a4a8
 extern float g_94a4ac;  // 0x94a4ac
@@ -93,7 +97,7 @@ void CAutomobile::HydraulicControl() {
     if (!this->GetSpecialColModel())
         return;
     int idx = this->m_vehicleSpecialColIndex;
-    char* data = *(char**)((char*)gHydraulicsCol_6ce + idx * 0x30);
+    CColData* data = gHydraulicsCol_6ce[idx].col;
     float* H = gHydraulics_6ce[idx];
     CAEVehicleAudioEntity* audio = &this->GetVehicleAudio();
     float up, lo, len, rU, rL, rLen;
@@ -101,11 +105,11 @@ void CAutomobile::HydraulicControl() {
     if (!(H[2] < 100.0)) {
         // first use: the heights from the handling and the col model's spheres
         maxD = 0.0f;
-        short ns = *(short*)data;
+        short ns = data->m_nNumSpheres;
         for (int i = 0; i < ns; i++) {
-            float* sp = (float*)(*(char**)(data + 8) + i * 0x14);
-            if (!(maxD <= sp[2] - sp[3]))
-                maxD = sp[2] - sp[3];
+            CColSphere* sp = &data->m_pSpheres[i];
+            if (!(maxD <= sp->m_center.z - sp->m_radius))
+                maxD = sp->m_center.z - sp->m_radius;
         }
         CVector wp;
         mi->GetWheelPosn(0, &wp, 0);
@@ -162,7 +166,7 @@ void CAutomobile::HydraulicControl() {
             audio->AddAudioEvent(0x6f, 0.0f);
     }
     float old[4];
-    char* lines = *(char**)(data + 0x10);
+    CColLine* lines = data->m_pLines;
     if (ped && (((CPlayerPed*)ped)->GetPad())->HornJustDown()) {
         // the hop button: all wheels raised (or back to normal)
         if (this->m_wMiscComponentAngle < 500)
@@ -173,22 +177,22 @@ void CAutomobile::HydraulicControl() {
         double k = raise ? rLen + wr : len + wr;
         float kf = (float)k;
         for (int i = 0; i < 4; i++) {
-            float* l = (float*)(lines + i * 0x20);
-            old[i] = l[2] - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
+            CColLine* l = &lines[i];
+            old[i] = l->start.z - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
             CVector wp;
             mi->GetWheelPosn(i, &wp, 0);
             wp.z = (raise ? rU : up) + wp.z;
-            l[0] = wp.x;
-            l[1] = wp.y;
-            l[2] = wp.z;
+            l->start.x = wp.x;
+            l->start.y = wp.y;
+            l->start.z = wp.z;
             wp.z = (float)(wp.z - k);
-            l[4] = wp.x;
-            l[5] = wp.y;
-            l[6] = wp.z;
+            l->end.x = wp.x;
+            l->end.y = wp.y;
+            l->end.z = wp.z;
             m_aSuspensionSpringLength[i] = raise ? rLen : len;
             m_aSuspensionLineLength[i] = kf;
             if (m_fWheelsSuspensionCompression[i] < 1.0f) {
-                float r = (l[2] - old[i]) / kf;
+                float r = (l->start.z - old[i]) / kf;
                 m_fWheelsSuspensionCompression[i] = r;
                 if (!(r <= 1.0f))
                     m_fWheelsSuspensionCompression[i] = 1.0f;
@@ -248,28 +252,28 @@ void CAutomobile::HydraulicControl() {
         for (int i = 0; i < 4; i++) {
             if (1.0f < p[i])
                 p[i] = 1.0f;
-            float* l = (float*)(lines + i * 0x20);
+            CColLine* l = &lines[i];
             float q = (float)(p[i] * (double)dLen + base);
-            old[i] = l[2] - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
+            old[i] = l->start.z - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
             CVector wp;
             mi->GetWheelPosn(i, &wp, 0);
             float t = (float)(p[i] * (double)dUp + baseUp);
             wp.z = t + wp.z;
-            l[0] = wp.x;
-            l[1] = wp.y;
-            l[2] = wp.z;
+            l->start.x = wp.x;
+            l->start.y = wp.y;
+            l->start.z = wp.z;
             float k = q + wr;
             wp.z = wp.z - k;
-            float dz = wp.z - l[6];
+            float dz = wp.z - l->end.z;
             if (fabsf(maxD) < fabsf(dz))
                 maxD = dz;
-            l[4] = wp.x;
-            l[5] = wp.y;
-            l[6] = wp.z;
+            l->end.x = wp.x;
+            l->end.y = wp.y;
+            l->end.z = wp.z;
             m_aSuspensionSpringLength[i] = q;
             m_aSuspensionLineLength[i] = k;
             if (m_fWheelsSuspensionCompression[i] < 1.0f) {
-                float r = (l[2] - old[i]) / k;
+                float r = (l->start.z - old[i]) / k;
                 m_fWheelsSuspensionCompression[i] = r;
                 if (!(r <= 1.0f))
                     m_fWheelsSuspensionCompression[i] = 1.0f;
@@ -371,7 +375,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     if (!this->GetSpecialColModel())
         return false;
     int slot = this->m_vehicleSpecialColIndex;
-    CColData* psVar2 = *(CColData**)((char*)gHydraulicsCol_6ce + slot * 0x30);
+    CColData* psVar2 = gHydraulicsCol_6ce[slot].col;
     if (a0 < 0.0f) {
         bool skip = pad == 0;
         if (!skip && fabsf((float)(int)GetCarGunUpDown(((void*)pad), 0)) <= g_8bc368)
@@ -435,14 +439,14 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     float pLo = g_8a2444;
     if ((short)psVar2->m_nNumTriangles > 0) {
         for (int i = 0; i < (short)psVar2->m_nNumTriangles; i++) {
-            unsigned char* ent = (unsigned char*)psVar2->m_pTriangles + i * 8;
-            if (ent[6] != 'A')
+            CColTriangle* ent = &psVar2->m_pTriangles[i];
+            if (ent->m_nMaterial != 'A')
                 continue;
             for (int k = 0; k < 3; k++) {
                 // source triangle vertex (col model table) rotated about base, written back to psVar2's vertex
-                unsigned short src = *(unsigned short*)((char*)cd->m_pTriangles + i * 8 + 2 * k);
+                unsigned short src = cd->m_pTriangles[i].m_vertices[k];
                 CVector cur, diff, out;
-                UncompressVector_4101a0(&cur, (const short*)((char*)cd->m_pVertices + src * 6));
+                UncompressVector_4101a0(&cur, (const short*)cd->m_pVertices + src * 3);
                 diff.x = cur.x - base[0];
                 diff.y = cur.y - base[1];
                 diff.z = cur.z - base[2];
@@ -450,8 +454,8 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
                 cur.x = out.x + base[0];
                 cur.y = out.y + base[1];
                 cur.z = out.z + base[2];
-                unsigned short dst = *(unsigned short*)((char*)psVar2->m_pTriangles + i * 8 + 2 * k);
-                CompressVector_546f20((short*)((char*)psVar2->m_pVertices + dst * 6), &cur);
+                unsigned short dst = psVar2->m_pTriangles[i].m_vertices[k];
+                CompressVector_546f20((short*)psVar2->m_pVertices + dst * 3, &cur);
                 if (cur.z <= pHi) {
                     if (cur.z < pLo)
                         pLo = cur.z;
@@ -463,30 +467,30 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     }
     if (psVar2->m_pTrianglePlanes != 0 && (short)psVar2->m_nNumTriangles > 0) {
         for (int i = 0; i < (short)psVar2->m_nNumTriangles; i++)
-            ((CColTrianglePlane*)((char*)psVar2->m_pTrianglePlanes + i * 10))->Set((char*)psVar2->m_pVertices, (char*)psVar2->m_pTriangles + i * 8);
+            ((CColTrianglePlane*)psVar2->m_pTrianglePlanes + i)->Set((char*)psVar2->m_pVertices, (char*)psVar2->m_pTriangles + i * 8);
     }
     if ((short)psVar2->m_nNumSpheres > 0) {
         // the points of the second table (0x14 bytes each: xyz, a radius, flag 'A' at +0x10)
         CColSphere* pts = psVar2->m_pSpheres;
         CColSphere* srcPts = cd->m_pSpheres;
         for (int i = 0; i < (short)psVar2->m_nNumSpheres; i++) {
-            if (((char*)pts)[0x10 + i * 0x14] != 'A')
+            if (pts[i].m_Surface.m_nMaterial != 'A')
                 continue;
             CVector d, out;
-            float* s = (float*)((char*)srcPts + i * 0x14);
-            d.x = s[0] - base[0];
-            d.y = s[1] - base[1];
-            d.z = s[2] - base[2];
+            CColSphere* s = &srcPts[i];
+            d.x = s->m_center.x - base[0];
+            d.y = s->m_center.y - base[1];
+            d.z = s->m_center.z - base[2];
             MultiplyMatrixWithVector(&out, mat, &d);
-            float* e = (float*)((char*)pts + i * 0x14);
-            e[0] = base[0] + out.x;
-            e[1] = base[1] + out.y;
-            e[2] = base[2] + out.z;
-            if (e[3] + e[2] <= pHi) {
-                if (e[2] - e[3] < pLo)
-                    pLo = e[2] - e[3];
+            CColSphere* e = &pts[i];
+            e->m_center.x = base[0] + out.x;
+            e->m_center.y = base[1] + out.y;
+            e->m_center.z = base[2] + out.z;
+            if (e->m_radius + e->m_center.z <= pHi) {
+                if (e->m_center.z - e->m_radius < pLo)
+                    pLo = e->m_center.z - e->m_radius;
             } else {
-                pHi = e[3] + e[2];
+                pHi = e->m_radius + e->m_center.z;
             }
         }
     }

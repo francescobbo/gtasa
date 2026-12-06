@@ -4,6 +4,7 @@
 #include <new>
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Ped.h"
 
 // 0x653ca0
 CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(int a0, float a1) {
@@ -28,8 +29,8 @@ extern float g_8badf4; // 0x8badf4
 extern float g_8badf8; // 0x8badf8
 
 // 0x653d20
-CTaskSimple* CTaskComplexCrossRoadLookAndAchieveHeading::Func_653d20(int type, void* ped) {
-    if (type == 0x190) return new CTaskSimpleRunAnim(*(int*)((char*)ped + 0x4d4), 4, g_8a24b8, 0);
+CTaskSimple* CTaskComplexCrossRoadLookAndAchieveHeading::Func_653d20(int type, CPed* ped) {
+    if (type == 0x190) return new CTaskSimpleRunAnim(ped->m_animGroup, 4, g_8a24b8, 0);
     if (type == 0x386) return new CTaskSimpleAchieveHeading(m_fTargetHeading, g_8badf4, g_8badf8);
     return 0;
 }

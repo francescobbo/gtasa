@@ -21,6 +21,7 @@
 #include "rw_min.h"
 #include "ColPoint.h"
 #include "ColData.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "ColModel.h"
 #include "ObjectInfo.h"
 #include "ColLine.h"
@@ -907,7 +908,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
         CColData* data = col->m_pColData;
         if (data) {
             int saved = (char)data->field_6;
-            ((char*)data)[6] = 0;
+            data->field_6 = 0;
             if (!to->m_matrix) {
                 to->AllocateMatrix();
                 to->m_placement.UpdateMatrix(to->m_matrix);
@@ -920,7 +921,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)to);
             else if (((intptr_t)m_ignoredCollisionEntity) == (intptr_t)to)
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
-            ((char*)data)[6] = saved;
+            data->field_6 = saved;
         } else if (((intptr_t)m_ignoredCollisionEntity) == (intptr_t)to)
             m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
     } else
@@ -944,10 +945,10 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
     m_physicalFlags &= ~0x2000000u;
     WorldAdd(this);
     if (m_physicalFlags & 4) {
-        if (m_type == 4 && *(float*)((CObject*)this)->m_objectData < 99998.0f) {
+        if (m_type == 4 && ((CObject*)this)->m_objectData->mass < 99998.0f) {
             m_physicalFlags &= ~4u;
-            m_mass = *(float*)((CObject*)this)->m_objectData;
-            m_turnMass = ((float*)((CObject*)this)->m_objectData)[1];
+            m_mass = ((CObject*)this)->m_objectData->mass;
+            m_turnMass = ((CObject*)this)->m_objectData->turnMass;
         } else {
             m_physicalFlags |= 8;
             CVector zero = {0.0f, 0.0f, 0.0f};
@@ -1037,7 +1038,7 @@ float CPhysical::GetTotalLighting() {
         interior = true;
     else if (m_type == 3) {
         CPlayerPedData* pd = ((CPed*)this)->m_playerData;
-        if (pd && (gCurrArea || ((char*)pd)[0x86]))
+        if (pd && (gCurrArea || pd->m_bForceInteriorLighting))
             interior = true;
     }
     float l = GetLighting(interior);
@@ -1977,7 +1978,7 @@ float CPhysical::ApplyStaticHit(CVector normal, float elasticity, float friction
         cp.point = *point;
     else {
         CVector p = m_matrix ? m_matrix->pos : *(CVector*)&m_placement;
-        float r = *(float*)(GetColModel() + 0x24);
+        float r = ((CColModel*)GetColModel())->m_boundSphereRadius;
         CVector d = {normal.x * r, normal.y * r, r * normal.z};
         p.x -= d.x;
         p.y -= d.y;
@@ -3217,7 +3218,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
 }
 
 // 0x55de60
-bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
+bool CPhysical::ProcessCollisionRepeatSector(CPtrListDouble* lists) {
     static CColPoint colPoints[32]; // 0xc01028
     float a = -1.0f, b = -1.0f;
     int i = 2;
@@ -3230,8 +3231,8 @@ bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
     do {
         i--;
         switch (i) {
-            case 0: list = (CPtrListDouble*)lists; break;
-            case 1: list = (CPtrListDouble*)((char*)lists + 8); break;
+            case 0: list = &lists[0]; break;
+            case 1: list = &lists[2]; break;
         }
         CPtrNodeDouble* node = list->first;
         while (node) {
@@ -3410,7 +3411,7 @@ bool CPhysical::ProcessCollisionSectors() {
         }
     }
     if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && (((CPed*)this)->m_intelligence)->GetTaskClimb()) {
-        char t = ((char*)(((CPed*)this)->m_intelligence)->GetTaskClimb())[0xe];
+        char t = ((CTaskSimpleClimb*)(((CPed*)this)->m_intelligence)->GetTaskClimb())->m_HeightForPos;
         if (t == 1 || t == 2 || t == 3 || t == 5)
             m_physicalFlags |= 0x1000;
     }
@@ -3433,7 +3434,7 @@ bool CPhysical::ProcessCollisionEntrySectors() {
     CEntryInfoNode* n = m_pCollisionList.first;
     while (n) {
         void* s = n->sector;
-        if (ProcessCollisionRepeatSector(s))
+        if (ProcessCollisionRepeatSector((CPtrListDouble*)s))
             return true;
         n = n->next;
     }

@@ -466,19 +466,19 @@ void CCompressedMatrix::Compress(CMatrix* m) {
 // rows back from the attached rw matrix
 // 0x5b1db0
 void CMatrix::Func_5b1db0() {
-    float* rw = (float*)m_attached;
-    right.x = rw[0];
-    right.y = rw[1];
-    right.z = rw[2];
-    up.x = rw[4];
-    up.y = rw[5];
-    up.z = rw[6];
-    at.x = rw[8];
-    at.y = rw[9];
-    at.z = rw[10];
-    pos.x = rw[12];
-    pos.y = rw[13];
-    pos.z = rw[14];
+    RwMatrix* rw = m_attached;
+    right.x = rw->right.x;
+    right.y = rw->right.y;
+    right.z = rw->right.z;
+    up.x = rw->up.x;
+    up.y = rw->up.y;
+    up.z = rw->up.z;
+    at.x = rw->at.x;
+    at.y = rw->at.y;
+    at.z = rw->at.z;
+    pos.x = rw->pos.x;
+    pos.y = rw->pos.y;
+    pos.z = rw->pos.z;
 }
 
 // the attached rw matrix from the rows (when there is one)
@@ -669,7 +669,7 @@ void CMatrix::Attach(RwMatrix* rw, bool o) {
     m_ownsAttached = o;
     for (int r = 0; r < 4; r++)
         for (int c = 0; c < 3; c++)
-            (&right.x)[r * 4 + c] = ((float*)rw)[r * 4 + c];
+            (&right.x)[r * 4 + c] = (&rw->right.x)[r * 4 + c];
 }
 
 // 0x5b24f0

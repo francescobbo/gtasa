@@ -52,22 +52,20 @@ void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
     }
 }
 
-typedef int (*RwRenderStateSet_4b0)(int state, int value);
-#define RS_4b0(s, v) ((RwRenderStateSet_4b0) * (void**)(((char*)gRwEngineInstance) + 0x20))(s, v)
 extern float g_943ff0; // 0x943ff0 (0..1, darkens the effects)
 // 0x4b0810
 void CFxManager::Render(RwCamera_fx* cam, bool b) {
     float brightness = 1.0f - g_943ff0;
     field_b8 = 0;
     brightness = brightness * 0.6f + 0.4f;
-    RS_4b0(0x14, 1);
-    RS_4b0(6, 1);
-    RS_4b0(8, 0);
-    RS_4b0(0x1e, 0);
+    RwRenderStateSet(0x14, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(0x1e, 0);
     for (CFxSystemBP* bp = (CFxSystemBP*)m_systemBPs.head; bp; bp = (CFxSystemBP*)bp->next)
         bp->Render(cam, brightness, b);
-    RS_4b0(8, 1);
-    RS_4b0(6, 1);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(6, 1);
 }
 
 unsigned HashKeyUpper(const char* s); // 0x54d090
@@ -232,9 +230,9 @@ void CFxManager::Func_4b10f0() {
     m_particles = new CFxParticle[1000];
     int i = 0;
     do {
-        m_freeParticles.AddToFront((CListLink*)((char*)m_particles + i));
-        i += 0x3c;
-    } while (i < 0xea60);
+        m_freeParticles.AddToFront((CListLink*)(m_particles + i));
+        i++;
+    } while (i < 1000);
 }
 
 // 0x4b1200

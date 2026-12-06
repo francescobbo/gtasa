@@ -4,6 +4,7 @@
 #include "ColModel.h"
 #include "ColData.h"
 #include "ColPoint.h"
+#include "ColLine.h"
 #include "Maths.h"
 #include "rw_min.h"
 #include "RdataConsts.h"
@@ -28,15 +29,13 @@ void CTrailer::ResetSuspension() {
 bool CTrailer::GetTowHitchPos(CVector* out, bool flag, CVehicle* other) {
     CVector tmp;
     CBaseModelInfo* info = gModelInfos[m_modelIndex];
-    int rw = *(int*)((char*)info + 0x5c);
-    *(int*)out = *(int*)(rw + 0x6c); // the original copies the floats as dwords
-    ((int*)out)[1] = *(int*)(rw + 0x70);
-    ((int*)out)[2] = *(int*)(rw + 0x74);
+    CVehicleStructure* rw = ((CVehicleModelInfo*)info)->m_pVehicleStruct; // +0x5c of the model info
+    *out = rw->m_avDummyPos[9]; // +0x6c..+0x74 of the structure: dummy 9, copied as its three floats
     if (other != 0 && other->m_modelIndex == 0x20d) return false;
     if (out->x == 0.0f && out->y == 0.0f && out->z == 0.0f) {
         if (flag == 0) return false;
         out->x = 0.0f;
-        out->y = *(float*)(*(int*)((char*)info + 0x14) + 0x10) + g_8a1dc0;
+        out->y = info->m_pColModel->m_vecMax.y + g_8a1dc0; // colmodel +0x10 (gta-reversed m_vecMax.y)
         out->z = g_8a1dd0 - this->m_fFrontHeightAboveRoad;
     }
     CVector* r = MultiplyMatrixWithVector(&tmp, (CMatrix*)m_matrix, out);
@@ -50,12 +49,12 @@ bool CTrailer::GetTowHitchPos(CVector* out, bool flag, CVehicle* other) {
 bool CTrailer::BreakTowLink() {
     CVehicle** slot = &m_pTowingVehicle;
     if (*slot != 0) {
-        ((CAEVehicleAudioEntity*)((char*)*slot + 0x138))->AddAudioEvent(0x72, 0.0f);
+        (*slot)->GetVehicleAudio().AddAudioEvent(0x72, 0.0f);
     }
     if (*slot != 0) {
-        if (*(int*)((char*)*slot + 0x4c8) != 0) {
-            ((CEntity*)*(int*)((char*)*slot + 0x4c8))->CleanUpOldReference((CEntity**)((char*)*slot + 0x4c8));
-            *(int*)((char*)*slot + 0x4c8) = 0;
+        if ((*slot)->m_pVehicleBeingTowed != 0) {
+            (*slot)->m_pVehicleBeingTowed->CleanUpOldReference((CEntity**)&(*slot)->m_pVehicleBeingTowed);
+            (*slot)->m_pVehicleBeingTowed = 0;
         }
         ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
         *slot = 0;
@@ -186,7 +185,6 @@ bool CTrailer::Vfunc66(int* param_2) {
 void CTrailer::PreRender() {
     int param_1 = (intptr_t)this;
     try {
-        int iVar1;
         bool bVar2;
         unsigned char local_6c[48];
         float local_3c;
@@ -200,10 +198,10 @@ void CTrailer::PreRender() {
         float local_14;
 
         CAutomobile::PreRender();
-        iVar1 = *(int*)(*(int*)(((char*)gModelInfos[this->m_modelIndex]) + 0x14) + 0x2c);
+        CColData* colData = gModelInfos[this->m_modelIndex]->m_pColModel->m_pColData; // colmodel +0x2c
         local_2c = 0;
         local_28 = 0;
-        if (((this->m_aCarNodes[20] != 0) && ('\x04' < *(char*)(iVar1 + 6))) &&
+        if (((this->m_aCarNodes[20] != 0) && ('\x04' < colData->field_6)) &&
             (((this->m_moveSpeed[0] != 0.0 ||
                ((((this->m_moveSpeed[1] != 0.0 || (this->m_moveSpeed[2] != 0.0)) ||
                   (this->m_turnSpeed[0] != 0.0)) ||
@@ -216,10 +214,10 @@ void CTrailer::PreRender() {
             if (this->field_9ec < local_14) {
                 local_14 = this->field_9ec;
             }
-            iVar1 = *(int*)(iVar1 + 0x10);
-            local_18 = local_38 / *(float*)(iVar1 + 0x84);
-            local_14 = (*(float*)(iVar1 + 0x98) - *(float*)(iVar1 + 0x88)) * local_14 +
-                       *(float*)(iVar1 + 0x88);
+            CColLine* lines = colData->m_pLines; // the suspension line records; lines[4] is at +0x80
+            local_18 = local_38 / lines[4].start.y;
+            local_14 = (lines[4].end.z - lines[4].start.z) * local_14 +
+                       lines[4].start.z;
             local_1c = local_18 * local_14 - (1.0 - local_18) * this->m_fFrontHeightAboveRoad;
             if (this->field_9e8 < local_1c) {
                 local_1c = this->field_9e8;
@@ -265,27 +263,21 @@ void CTrailer::PreRender() {
     }
 }
 
-void* MultiplyMatrixWithVector(float*, float*, float*); // 0x5b3320
-
 // 0x704f10
 bool CTrailer::GetTowBarPos(CVector* a0, bool param_3, CVehicle*) {
-    unsigned int* param_2 = (unsigned int*)a0;
-    int param_1 = (intptr_t)this;
-    unsigned int* puVar1;
-    unsigned char local_10[12];
+    CVector local_10;
+    CVector* puVar1;
 
     if (((param_3 == '\0') && (m_modelIndex != 0x25e)) &&
         (m_modelIndex != 0x25f)) {
         return 0;
     }
-    *param_2 = 0;
-    param_2[1] = *(float*)(*(int*)(((char*)gModelInfos[m_modelIndex]) + 0x14) + 4) -
-                 (float)-0.05000000074505806;
-    param_2[2] = (float)0.5 - m_fFrontHeightAboveRoad;
-    puVar1 = reinterpret_cast<unsigned int*>(MultiplyMatrixWithVector((float*)(local_10), (float*)m_matrix, (float*)(param_2)));
-    *param_2 = *puVar1;
-    param_2[1] = puVar1[1];
-    param_2[2] = puVar1[2];
+    a0->x = 0.0f;
+    // the original stores these as floats (the draft's dword stores converted them to integers)
+    a0->y = gModelInfos[m_modelIndex]->m_pColModel->m_vecMin.y - (float)-0.05000000074505806; // colmodel +0x4
+    a0->z = (float)0.5 - m_fFrontHeightAboveRoad;
+    puVar1 = MultiplyMatrixWithVector(&local_10, m_matrix, a0);
+    *a0 = *puVar1;
     return 1;
 }
 
@@ -293,7 +285,7 @@ bool CTrailer::GetTowBarPos(CVector* a0, bool param_3, CVehicle*) {
 float __CIatan2(); // 0x8547ea (x87 args: st0 = other->+0x14->+0x14, st1 = -(other->+0x14->+0x10))
 
 typedef bool(__thiscall* VSlotFn_704fa0)(void* self, void* v, int flag, void* who);
-static VSlotFn_704fa0 VSlot_704fa0(CEntity* obj, int off) { return *(VSlotFn_704fa0*)(*(char**)obj + off); }
+static VSlotFn_704fa0 VSlot_704fa0(CEntity* obj, int off) { return (VSlotFn_704fa0)(*(void***)obj)[off / 4]; }
 
 // 0x704fa0
 bool CTrailer::SetTowLink(CAutomobile* a0, int a1) {
@@ -306,8 +298,8 @@ bool CTrailer::SetTowLink(CAutomobile* a0, int a1) {
     CVehicle** slot = &m_pTowingVehicle;
     *slot = (CVehicle*)other;
     other->RegisterReference((CEntity**)slot);
-    int* slot2 = (int*)((char*)other + 0x4c8);
-    *slot2 = (intptr_t)this;
+    CVehicle** slot2 = &((CVehicle*)other)->m_pVehicleBeingTowed; // +0x4c8
+    *slot2 = this;
     ((CEntity*)this)->RegisterReference((CEntity**)slot2);
     ((CPhysical*)this)->RemoveFromMovingList();
     ((CPhysical*)other)->RemoveFromMovingList();
@@ -344,7 +336,7 @@ bool CTrailer::SetTowLink(CAutomobile* a0, int a1) {
         this->m_moveSpeed[2] = ((CPhysical*)other)->m_moveSpeed[2];
         ((CAutomobile*)this)->AutomobileSetup();
     }
-    ((CAEVehicleAudioEntity*)((char*)other + 0x138))->AddAudioEvent(0x71, 0.0f);
+    ((CVehicle*)other)->GetVehicleAudio().AddAudioEvent(0x71, 0.0f);
     return true;
 }
 
@@ -380,7 +372,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     local_2c[0] = this->field_9e0;
     local_2c[1] = this->field_9e4;
     int local_14 = 0;
-    unsigned char bVar6 = *((unsigned char*)other + 0x36) & 7;
+    unsigned char bVar6 = other->m_typeStatus & 7;
     if ((this->m_physicalFlags & 0x9000) != 0 || bVar6 == 3 || bVar6 == 2) {
         local_8->field_6 = 0;
     }
@@ -396,7 +388,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     }
     if (other->m_matrix == 0) {
         other->AllocateMatrix();
-        ((CSimpleTransform*)((char*)other + 0x4))->UpdateMatrix((CMatrix*)other->m_matrix);
+        other->m_placement.UpdateMatrix(other->m_matrix);
     }
     CMatrix* local_18 = this->m_matrix;
     int local_c;
@@ -411,35 +403,35 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     } else {
         // first loop: the four contact points against this->+0x7d4..0x7e0
         float* f7d4 = m_fWheelsSuspensionCompression;
-        CColPoint* cp = local_144;                  // 0x2c per contact point
-        char* src = (char*)&m_wheelColPoint[0] + 8; // 0x2c per source point (src - 8 is m_wheelColPoint[i])
-        float* dst = &m_vWheelCollisionPos[0].x;    // 3 floats per point
-        CEntity** slot = m_apWheelCollisionEntity;  // one slot per point
+        CColPoint* cp = local_144;               // 0x2c per contact point
+        float* dst = &m_vWheelCollisionPos[0].x; // 3 floats per point
+        CEntity** slot = m_apWheelCollisionEntity; // one slot per point
         for (int i = 0; i < 4; i++) {
+            CColPoint* wp = &m_wheelColPoint[i]; // 0x2c per source point
             float v = local_3c[i];
             if (v < 1.0f && v < f7d4[i]) {
                 local_14++;
                 f7d4[i] = v; // decomp shows an int store here; kept as float, check
-                Assign(src - 0x8, 0, cp);
-                ((unsigned char*)&field_574)[i] = src[0x1d]; // the four lighting bytes of CVehicle::field_574 (an int in the header)
-                bVar6 = *((unsigned char*)other + 0x36) & 7;
+                Assign(wp, 0, cp);
+                ((unsigned char*)&field_574)[i] = wp->field_24[1]; // the four lighting bytes of CVehicle::field_574 (an int in the header)
+                bVar6 = other->m_typeStatus & 7;
                 if (bVar6 == 2 || bVar6 == 4) {
                     slot[0] = other;
                     other->RegisterReference(slot);
-                    float* pos = (float*)((CPlaceable*)other)->GetPosition();
-                    local_2c[2] = *(float*)(src - 0x8) - pos[0];
-                    float fVar1 = *(float*)(src - 0x4);
-                    float fVar2 = pos[1];
+                    CVector* pos = ((CPlaceable*)other)->GetPosition();
+                    local_2c[2] = wp->point.x - pos->x;
+                    float fVar1 = wp->point.y;
+                    float fVar2 = pos->y;
                     local_2c[3] = fVar1 - fVar2;
-                    float fVar3 = *(float*)src;
-                    float fVar4 = pos[2];
-                    dst[0] = *(float*)(src - 0x8) - pos[0];
+                    float fVar3 = wp->point.z;
+                    float fVar4 = pos->z;
+                    dst[0] = wp->point.x - pos->x;
                     dst[1] = fVar1 - fVar2;
                     local_1c = fVar3 - fVar4;
                     dst[2] = fVar3 - fVar4;
                 }
-                m_nContactSurface = src[0x1b];
-                if ((*((unsigned char*)other + 0x36) & 7) == 1) {
+                m_nContactSurface = wp->surfaceB;
+                if ((other->m_typeStatus & 7) == 1) {
                     this->m_pEntityWeAreOn = other;
                     unsigned int* f1c = &m_flags;
                     unsigned int o1c = other->m_flags;
@@ -450,12 +442,11 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
             dst += 3;
             cp++;
             slot++;
-            src += 0x2c;
         }
         // second loop: the two entries at this->+0x9e0 / +0x9e4
         float* f9e0 = &field_9e0;
         CColPoint* cp2 = local_144 + 4;
-        char* dst2 = (char*)field_988;
+        CColPoint* dst2 = field_988;
         for (int i = 0; i < 2; i++) {
             float v = local_2c[i];
             if (v < 1.0f && v < f9e0[i]) {
@@ -464,16 +455,16 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
                 Assign(dst2, 0, cp2);
             }
             cp2++;
-            dst2 += 0x2c;
+            dst2++;
         }
     }
     if (0 < local_c || 0 < local_14) {
         AddCollidedEntity(other);
-        if ((*((unsigned char*)other + 0x36) & 7) != 1) {
+        if ((other->m_typeStatus & 7) != 1) {
             ((CPhysical*)other)->AddCollidedEntity(this);
         }
-        bVar6 = *((unsigned char*)other + 0x36) & 7;
-        if (0 < local_c && (bVar6 == 1 || (bVar6 == 4 && (*((unsigned char*)other + 0x40) & 4) != 0))) {
+        bVar6 = other->m_typeStatus & 7;
+        if (0 < local_c && (bVar6 == 1 || (bVar6 == 4 && (((CPhysical*)other)->m_physicalFlags & 4) != 0))) {
             this->m_flags |= 0x1000;
         }
     }
@@ -496,13 +487,13 @@ void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short
 
 // 0x704110
 void CTrailer::ScanForTowLink() {
-    int* param_1 = (int*)(intptr_t)this; // the object's address for the vtable calls below
+    CEntity* param_1 = this; // the object's address for the vtable calls below
     CVector a;
     CVector b;
     CVector d;
     CEntity* local_70[16];
     short local_8[2];
-    int* piVar1;
+    CEntity* piVar1;
     short sVar3;
     char cVar2;
 
@@ -520,7 +511,7 @@ void CTrailer::ScanForTowLink() {
     sVar3 = 0;
     if (0 < local_8[0]) {
         do {
-            piVar1 = (int*)local_70[sVar3];
+            piVar1 = local_70[sVar3];
             if (piVar1 != param_1 &&
                 (cVar2 = ((char(__fastcall*)(CVector*, int, void*))(*(void***)piVar1)[0xf0 / 4])(&b, 0, param_1), cVar2 != 0)) {
                 d.x = a.x - b.x;
@@ -530,7 +521,7 @@ void CTrailer::ScanForTowLink() {
                 float dist = sqrtf(dist2);
                 float absz = d.z < 0.0f ? -d.z : d.z;
                 if (dist < g_94b4f4 && absz < g_94b4f8) {
-                    ((void(__thiscall*)(void*, int*, int))(*(void***)param_1)[0xf4 / 4])(param_1, piVar1, 0);
+                    ((void(__thiscall*)(void*, CEntity*, int))(*(void***)param_1)[0xf4 / 4])(param_1, piVar1, 0);
                     return;
                 }
             }

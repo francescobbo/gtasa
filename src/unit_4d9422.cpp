@@ -348,7 +348,7 @@ bool CPad::IsCutsceneSkipKeyPressed() {
 // 0x4dfea0
 bool IsSkipPressed() {
     CPad* pad = CPad::GetPad(0);
-    if (*(short*)((char*)pad + 0x20) && !*(short*)((char*)pad + 0x50))
+    if (pad->field_20 && !pad->field_50)
         goto yes;
     CPad::GetPad(0);
     if (gMouseCur.lmb && !gMouseOld.lmb)
@@ -3098,7 +3098,7 @@ void RemoveAnimBlock_4de0d0(int index) {
             gAnimAssocGroups[i].DestroyAssociations();
     for (int i = 0; i < block.numAnims; ++i)
         gAnimations[block.firstAnimIdx + i].Func_4d9e50();
-    *((char*)&block + 0x10) = 0;
+    block.isLoaded = 0;
     (&block)->refCnt = 0;
 }
 

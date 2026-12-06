@@ -751,7 +751,7 @@ bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int
             ((CFxSystem*)r->fx)->Kill();
             r->fx = 0;
         }
-        int idx = ((char*)obj - ((char*)gObjectPool->objects)) / 0x19c;
+        int idx = (CCutsceneObject*)obj - gObjectPool->objects;
         ClearBlip(3, ((unsigned char*)gObjectPool->flags)[idx] + (idx << 8));
         WorldRemove(obj);
         delete obj;
@@ -771,7 +771,7 @@ void Func_76cc60() {
             gFxManager_b12650.DestroyFxSystem((CFxSystem*)(r->fx));
             r->fx = 0;
         }
-        int idx = ((char*)obj - ((char*)gObjectPool->objects)) / 0x19c;
+        int idx = (CCutsceneObject*)obj - gObjectPool->objects;
         ClearBlip(3, ((unsigned char*)gObjectPool->flags)[idx] + (idx << 8));
         WorldRemove(obj);
         if (obj)
@@ -1384,7 +1384,7 @@ void CWeapon::Reload(CPed* ped) {
 }
 
 // 0x76dcb0
-bool CWeapon::Func_76dcb0() { return *(int*)GetWeaponInfo_7771e0(type, 1) == 0; }
+bool CWeapon::Func_76dcb0() { return GetWeaponInfo_7771e0(type, 1)->fireType == 0; }
 
 extern float g_8a1d44;           // 0x8a1d44 (a float constant of the test below)
 extern float g_8a1f38;           // 0x8a1f38
@@ -1454,13 +1454,13 @@ void CWeapon::FireAreaEffect_76e050(CVehicle* ownerArg, void* origin, void* dirA
     float* dir = (float*)dirArg;
     if (!owner || !owner->IsOnScreen())
         return;
-    char* ep = owner->m_matrix ? (char*)&owner->m_matrix->pos : (char*)&owner->m_placement;
+    CVector* ep = owner->m_matrix ? &owner->m_matrix->pos : owner->m_placement.GetPos();
     CSimpleTransform* camPlacement = &gCamera.m_placement;
     CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)camPlacement;
     float d[3];
-    d[0] = ((float*)cp)[0] - ((float*)ep)[0];
-    d[1] = ((float*)cp)[1] - ((float*)ep)[1];
-    d[2] = ((float*)cp)[2] - ((float*)ep)[2];
+    d[0] = cp->x - ep->x;
+    d[1] = cp->y - ep->y;
+    d[2] = cp->z - ep->z;
     float dist = d[2] * d[2] + d[1] * d[1] + d[0] * d[0];
     if (dist > g_8a2228)
         return;

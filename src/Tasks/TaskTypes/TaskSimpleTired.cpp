@@ -45,7 +45,7 @@ void CTaskSimpleTired::Func_653000(CPed* ped) {
     m_TiredDurationMs_Copy = m_TiredDurationMs;
     m_AnimStartMs = gTimeMs;
     m_AnimHasStarted = 1;
-    if ((void*)ped == (char*)FindPlayerPed(-1)) {
+    if ((void*)ped == FindPlayerPed(-1)) {
         if (Func_5bc0b0() == 0x37) {
             m_TiredAnim = CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0x4c, 10, gFloat_8a24b8);
             return;

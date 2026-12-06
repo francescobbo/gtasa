@@ -48,8 +48,8 @@ CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);        
 // 0x6edb00
 void CBike::PlaceOnRoadProperly() {
     CBike* b = this;
-    float front = *(float*)(GetColModel() + 0x10);
-    float rear = -*(float*)(GetColModel() + 4);
+    float front = ((CColModel*)GetColModel())->m_vecMax.y;
+    float rear = -((CColModel*)GetColModel())->m_vecMin.y;
     CMatrixLink* m = this->m_matrix;
     CVector fwd = {m->up.x, m->up.y, m->up.z};
     float* pos = m ? &m->pos.x : &b->m_placement.x;
@@ -101,8 +101,8 @@ void CBike::PlaceOnRoadProperly() {
     m->at.z = at->z;
     float nx = (float)((fx + rx) * 0.5), ny = (float)((fy + ry) * 0.5);
     float nz = (float)((fz + rz) * 0.5);
-    typedef float(__thiscall * HeightAboveRoad)(char*);
-    nz = (*(HeightAboveRoad*)(*(char**)b + 0xd4))((char*)b) + nz;
+    typedef float(__thiscall * HeightAboveRoad)(CBike*);
+    nz = ((HeightAboveRoad)(*(void***)b)[0xd4 / 4])(b) + nz;
     CMatrixLink* mm = this->m_matrix;
     if (mm) {
         mm->pos.x = nx;
@@ -218,9 +218,9 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
         gBikeRiderCollisionInit_ca8890 |= 1;
         if (!riderCol->m_pColData->field_6) {
             CMatrix riderMatrix(*m_matrix);
-            CBaseModelInfo* model = gModelInfos[m_modelIndex];
-            CVector* dummy = *(CVector**)((char*)model + 0x5c);
-            if (*(int*)((char*)model + 0x3c) != 5)
+            CVehicleModelInfo* model = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
+            CVector* dummy = model->m_pVehicleStruct->m_avDummyPos;
+            if (model->m_nVehicleType != 5)
                 dummy += 4;
             CVector shift;
             Multiply3x3_MV(&shift, m_matrix, dummy);
@@ -261,7 +261,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
                 other->RegisterReference((CEntity**)contact);
                 m_contactOffsets[wheel] = point->point - *other->GetPosition();
                 if (otherType == 2)
-                    ((unsigned char*)&field_574)[wheel] = ((char*)other)[0x574 + wheel];
+                    ((unsigned char*)&field_574)[wheel] = ((unsigned char*)&((CVehicle*)other)->field_574)[wheel];
             }
             m_nContactSurface = point->surfaceB;
             if (otherType == 1) {
@@ -294,11 +294,11 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->GetLeanMatrix().m_ownsAttached = 0;
     this->GetLeanMatrix().m_attached = 0;
     ::new (&m_rideAnimGroup) CRideAnimData();
-    CBaseModelInfo* modelInfo = gModelInfos[model];
-    unsigned char handlingId = ((char*)modelInfo)[0x4a];
-    if (*(int*)((char*)modelInfo + 0x3c) == 9) {
+    CVehicleModelInfo* modelInfo = (CVehicleModelInfo*)gModelInfos[model];
+    unsigned char handlingId = modelInfo->m_nHandlingId;
+    if (modelInfo->m_nVehicleType == 9) {
         typedef int(__thiscall * GetGroup)(void*);
-        int group = (*(GetGroup**)modelInfo)[14](((char*)modelInfo));
+        int group = (*(GetGroup**)modelInfo)[14](modelInfo);
         int anim = *(int*)gVehicleAnimGroups_bd4bac[group];
         this->m_rideAnimGroup = anim >= 2 && anim <= 6 ? anim : 2;
     }
@@ -316,9 +316,9 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_nHandlingFlags = handling->m_nHandlingFlags;
     this->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0(handlingId);
     this->m_fBrakeCount = 20.0f;
-    ((CVehicleModelInfo*)modelInfo)->ChooseVehicleColour((char*)&m_nPrimaryColor, (char*)&m_nSecondaryColor, (char*)&m_nTertiaryColor, (char*)&m_nQuaternaryColor, 1);
+    modelInfo->ChooseVehicleColour((char*)&m_nPrimaryColor, (char*)&m_nSecondaryColor, (char*)&m_nTertiaryColor, (char*)&m_nQuaternaryColor, 1);
     this->m_fSwingArmLength = this->m_fForkYOffset = this->m_fForkZOffset = 0.0f;
-    float steeringAngle = (float)(*(float*)((char*)modelInfo + 0x58) * PI / 180.0);
+    float steeringAngle = (float)(modelInfo->m_fBikeSteerAngle * PI / 180.0);
     this->m_fSteerAngleTan = tanf(steeringAngle);
     this->m_nFixLeftHand = 0;
     this->m_nFixRightHand = 0;
@@ -358,14 +358,14 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_gripScale = 1.0f;
     CColModel* col = modelInfo->m_pColModel;
     CColData* colData = col->m_pColData;
-    char*& lines = colData->field_10;
+    CColLine*& lines = colData->m_pLines;
     const float uninitialisedLine = 99999.99f;
     if (!lines) {
-        ((char*)colData)[6] = 4;
-        lines = (char*)RwMalloc(0x80, 0);
-        *(float*)(lines + 0x28) = uninitialisedLine;
+        colData->field_6 = 4;
+        lines = (CColLine*)RwMalloc(0x80, 0);
+        lines[1].start.z = uninitialisedLine;
     }
-    *(float*)(lines + 8) = uninitialisedLine;
+    lines[0].start.z = uninitialisedLine;
     this->CBike::SetupSuspensionLines();
     this->m_autoPilot.m_nCarMission = 0;
     this->m_autoPilot.m_nTempAction = 0;
@@ -391,7 +391,7 @@ extern float gTimeStep;                     // 0xc0fd50
 // 0x6eb3b0
 bool CBike::ProcessAI(int* flags) {
     CVehicle* vehicle = (CVehicle*)this;
-    CBaseModelInfo* model = gModelInfos[vehicle->m_modelIndex];
+    CVehicleModelInfo* model = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
     unsigned char& input = this->m_vehicleFlagBytes[0];
     unsigned char& bikeFlags = this->m_bikeFlags;
     float& gas = this->m_gasPedal;
@@ -418,11 +418,11 @@ bool CBike::ProcessAI(int* flags) {
             this->m_previousRearWheelContact = this->m_rearWheelContact;
             this->m_nNoOfContactWheels = 2;
             this->m_rearWheelContact = 2;
-            CTransmission* transmission = (CTransmission*)(((char*)m_pHandlingData) + 0x2c);
+            CTransmission* transmission = &m_pHandling->m_transmissionData;
             transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
             for (int i = 0; i < 2; ++i) {
                 float step = gTimeStep;
-                float radius = (float)(*(float*)((char*)model + 0x40 + i * 4) * 0.5);
+                float radius = (float)((&model->m_fWheelSizeFront)[i] * 0.5);
                 float rotation = this->ProcessWheelRotation(0, &vehicle->m_matrix->up, &m_vecMoveSpeed, radius);
                 m_wheelRotation[i] += rotation * step;
             }
@@ -506,8 +506,6 @@ extern float gBikeSpeedLimit_8bc5e0;   // 0x8bc5e0
 extern double gBikeSpeedLimit_8bc5d8;  // 0x8bc5d8
 extern double gBikeMouseScale_8bc5f0;  // 0x8bc5f0
 
-#define PAD_SHORT(pad, offset) (*(short*)((char*)(pad) + (offset)))
-
 // the player's pad into steering (+0x58c), lean (+0x650), gas / brake and handbrake
 // 0x6ecef0
 void CBike::ProcessControlInputs(int a0) {
@@ -538,15 +536,15 @@ void CBike::ProcessControlInputs(int a0) {
         }
         if (mouse) {
             d6c_cb92d4 = 2;
-            if (!PAD_SHORT(CPad::GetPad(padIndex), 0x2c)) {
+            if (!CPad::GetPad(padIndex)->field_2c) {
                 CPad::GetPad(padIndex);
                 steer = (float)(steer - g_c007c4 * gBikeMouseScale_8bc5f0);
                 CPad::GetPad(padIndex);
                 lean = (float)(lean - g_c007c8 * gBikeMouseScale_8bc5f0);
             }
-            if (fabsf(steer) < 0.35f || PAD_SHORT(CPad::GetPad(padIndex), 0x2c))
+            if (fabsf(steer) < 0.35f || CPad::GetPad(padIndex)->field_2c)
                 steer *= (float)pow((double)0.98f, (double)gTimeStep);
-            if (fabsf(lean) < 0.35f || PAD_SHORT(CPad::GetPad(padIndex), 0x2c))
+            if (fabsf(lean) < 0.35f || CPad::GetPad(padIndex)->field_2c)
                 lean *= (float)pow((double)0.98f, (double)gTimeStep);
             goto clamp;
         }
@@ -591,7 +589,7 @@ clamp:
     gBikeSteerSquared_ca8894 = steer >= 0.0f ? steer * steer : -steer * steer;
     int recording = this->m_autoPilot.m_vehicleRecordingId;
     if (recording < 0 || gUseCarAI[recording])
-        this->m_steerAngle = (float)(*(float*)(((char*)m_pHandlingData) + 0xa0) * PI /
+        this->m_steerAngle = (float)(m_pHandling->m_fSteeringLock * PI /
                                      180.0 * gBikeSteerSquared_ca8894);
     if (this->m_vehicleFlagBytes[1] & 0x10) {
         if ((gTimeMs & 0x3c00) < 0x3000)
@@ -604,7 +602,7 @@ clamp:
         else
             this->m_steerAngle = (float)(this->m_steerAngle - 0.03f);
     }
-    if (PAD_SHORT(CPad::GetPad(0), 0x10e) && gGameLogicState != 2) {
+    if (CPad::GetPad(0)->field_10e && gGameLogicState != 2) {
         input |= 0x20;
         brake = 1.0f;
         gas = 0.0f;
@@ -619,10 +617,9 @@ clamp:
     }
 }
 
-#undef PAD_SHORT
 
-void WorldAdd(int*); // 0x57c410
-void WorldRemove(int*); // 0x57c480
+void WorldAdd(class CEntity* e); // 0x57c410
+void WorldRemove(class CEntity* e); // 0x57c480
 
 // 0x6ebac0
 void CBike::Teleport(float x, float y, float z, char param_5) {
@@ -631,7 +628,7 @@ void CBike::Teleport(float x, float y, float z, char param_5) {
     unsigned int param_3 = *(unsigned int*)&y;
     unsigned int param_4 = *(unsigned int*)&z;
     CBike* param_1 = this;
-    WorldRemove((int*)((int*)param_1));
+    WorldRemove(param_1);
     if (this->m_matrix == 0) {
         m_placement.x = x;
         m_placement.y = y;
@@ -662,7 +659,7 @@ void CBike::Teleport(float x, float y, float z, char param_5) {
     this->m_contactTime[1] = 0.0f;
     this->m_contactTime[2] = 0.0f;
     this->m_contactTime[3] = 0.0f;
-    WorldAdd((int*)((int*)param_1));
+    WorldAdd(param_1);
     return;
 }
 
@@ -701,13 +698,13 @@ void CBike::BlowUpCar(int a0, int a1) {
     CMatrixLink* mat = m_matrix;
     m_fHealth = 0;
     m_wBombTimer = 0;
-    float* p = mat != 0 ? (float*)&mat->pos : (float*)&m_placement;
+    float* p = mat != 0 ? &mat->pos.x : &m_placement.x;
     gCamera.CamShake(g_8a2290, p[0], p[1], p[2]);
     this->Func_70bd20();
     m_bombFlags &= 0xe7;
     m_vehicleFlagBytes[0] &= 0xaf;
     this->ChangeLawEnforcerState(0);
-    p = m_matrix != 0 ? (float*)&m_matrix->pos : (float*)&m_placement;
+    p = m_matrix != 0 ? &m_matrix->pos.x : &m_placement.x;
     AddExplosion(a0, a1, 4, p[0], p[1], p[2], 0, 1, g_8a1dc8, a1);
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 }
@@ -726,18 +723,18 @@ bool CBike::BurstTyre(int a0, int a1) {
         GetVehicleAudio().AddAudioEvent(0x5a, 0.0f);
         if ((m_typeStatus & 0xf8) == 0x10) SlowVehicleAtPathNode(this);
         if (a1 != 0) {
-            float* m = (float*)m_matrix;
+            CMatrix* m = m_matrix;
             float f = RandomFloat(-g_94a558, g_94a558);
             float fx = f * m_mass;
             {
-                CVector force = {fx * m[0], m[1] * fx, fx * m[2]};
+                CVector force = {fx * m->right.x, m->right.y * fx, fx * m->right.z};
                 this->ApplyMoveForce(force);
             }
             f = RandomFloat(-g_94a558, g_94a558);
             fx = f * m_turnMass;
             {
-                CVector force = {fx * m[0], m[1] * fx, fx * m[2]};
-                CVector point = {m[4], m[5], m[6]};
+                CVector force = {fx * m->right.x, m->right.y * fx, fx * m->right.z};
+                CVector point = {m->up.x, m->up.y, m->up.z};
                 this->ApplyTurnForce(force, point);
             }
         }
@@ -759,11 +756,11 @@ bool CBike::BurstTyre(int a0, int a1) {
             }
             return result;
         }
-        float* m = (float*)m_matrix;
+        CMatrix* m = m_matrix;
         float f = (g_94a558 + g_94a558) * m_turnMass;
         {
-            CVector force = {f * m[0], m[1] * f, f * m[2]};
-            CVector point = {m[4], m[5], m[6]};
+            CVector force = {f * m->right.x, m->right.y * f, f * m->right.z};
+            CVector point = {m->up.x, m->up.y, m->up.z};
             this->ApplyTurnForce(force, point);
         }
     }

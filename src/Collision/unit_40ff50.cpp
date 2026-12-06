@@ -2369,7 +2369,7 @@ extern int gSkipCount_9e053c;                          // 0x9e053c
 extern char* gSkipEntity_9e0540;                       // 0x9e0540
 extern int gSkipFrames_914138;                         // 0x914138
 extern float g_914120;                                 // 0x914120
-bool IsObjectIgnored(char* e);                         // 0x57d140
+bool IsObjectIgnored(CEntity* e);                       // 0x57d140
 // the sphere against the vehicles of repeat sector (x, y): the ignored entity's vehicle (one of 4 slots at
 // +0x8e8 of type 0 or +0x7c0 of type 9) is skipped for 0x914138 calls; with pos, vehicles too far are skipped
 // 0x419350
@@ -2432,7 +2432,7 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
         if (e->m_ScanCode == gCurrentScanCode_4192)
             continue;
         e->m_ScanCode = gCurrentScanCode_4192;
-        if (IsObjectIgnored((char*)e) || gIgnoredEntity == e)
+        if (IsObjectIgnored(e) || gIgnoredEntity == e)
             continue;
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
         CVector c;

@@ -90,10 +90,10 @@ void* GetFirstAtomic(void* clump);               // 0x761690
 void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890
 // the original keeps the result in a bool (setne/test): 'r = false; if (a) r = ...'
 static inline bool IsClumpSkinned_5424(RwObject* clump) {
-    char* a = (char*)GetFirstAtomic(((void*)clump));
+    RpAtomic* a = (RpAtomic*)GetFirstAtomic(((void*)clump));
     bool r = false;
     if (a)
-        r = RpSkinGeometryGetSkin((RpGeometry *)(*(void**)(a + 0x18))) != 0;
+        r = RpSkinGeometryGetSkin(a->geometry) != 0;
     return r;
 }
 // a skinned clump's bone matrices (unless flag 0x800000 at +0x1c)
@@ -251,9 +251,9 @@ void* Func_542b70(void* material, void* data) {
 // atomic callback: flag 0x40 on the geometry (+0x18, flags +8), then 0x542b70 on each material
 // 0x542b80
 void* Func_542b80(void* atomic, void* data) {
-    char* geo = *(char**)((char*)atomic + 0x18);
-    *(unsigned*)(geo + 8) |= 0x40;
-    RpGeometryForAllMaterials((RpGeometry *)geo, (RpMaterialCallBack)Func_542b70, data);
+    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+    geo->flags |= 0x40;
+    RpGeometryForAllMaterials(geo, (RpMaterialCallBack)Func_542b70, data);
     return atomic;
 }
 
@@ -262,7 +262,7 @@ void* Func_542b80(void* atomic, void* data) {
 void CEntity::SetRwObjectAlpha(int a) {
     if (!m_rwObject)
         return;
-    switch (*(unsigned char*)m_rwObject) {
+    switch (m_rwObject->type) {
         case 1:
             Func_542b80(m_rwObject, (void*)a);
             break;
@@ -433,9 +433,9 @@ void CEntity::SetModelIndexNoCreate(int id) {
     CBaseModelInfo* mi = gModelInfos[id];
     m_modelIndex = (short)id;
     m_flagBits.bit21 = HasPreRenderEffects();
-    if (((char*)mi)[0x12] & 2)
+    if (mi->m_nFlags & 2)
         m_flagBits.bit14 = 1;
-    if (!(((char*)mi)[0x12] & 0x40))
+    if (!(mi->m_nFlags & 0x40))
         m_flagBits.bit27 = 0;
     CBaseModelInfo* v = mi;
     if ((v->AsAtomicModelInfoPtr()) && !((short)(v->AsAtomicModelInfoPtr())->m_nFlags & 0x8000) &&
@@ -510,7 +510,7 @@ void CEntity::Process2dEffects() {
                                        fx->u.t6.w2c, ((unsigned char)fx->u.t6.b3a << 8) + (unsigned char)fx->u.t6.b2e, (unsigned char)fx->u.t6.b2f, (unsigned char)fx->u.t6.b38,
                                        (unsigned char)fx->u.t6.b39, 0, fx->u.t6.name);
                 if (idx != -1) {
-                    CEntryExit* e = (CEntryExit*)(gEntryExits->flags[idx].free ? 0 : (char*)(gEntryExits->objects + idx));
+                    CEntryExit* e = (gEntryExits->flags[idx].free ? 0 : (gEntryExits->objects + idx));
                     CEntryExit* link = e->m_link;
                     if (link && !(link->m_Flags & 0x4000))
                         e->m_Flags &= 0xbfff;
@@ -584,7 +584,7 @@ void CEntity::Remove2dEffects() {
             float p2[2] = {p.x, p.y};
             int idx = FindNearestEntryExit(p2, 1.5f, -1);
             if (idx != -1) {
-                CEntryExit* e = (CEntryExit*)(gEntryExits->flags[idx].free ? 0 : (char*)(gEntryExits->objects + idx));
+                CEntryExit* e = (gEntryExits->flags[idx].free ? 0 : (gEntryExits->objects + idx));
                 if (e->m_Flags & 0x2000)
                     e->m_Flags |= 0x8000;
                 else
@@ -636,7 +636,7 @@ void CEntity::CreateRwObject() {
                 n = 0;
             n->AddToList(&gAnimatedBuildings_c100cc);
         }
-        if (m_lod && m_lod->m_rwObject && *(char*)m_lod->m_rwObject == 2) {
+        if (m_lod && m_lod->m_rwObject && m_lod->m_rwObject->type == 2) {
             void* h = GetAnimHierarchy((char*)m_lod->m_rwObject);
             if (h) {
                 void* mine = GetAnimHierarchy((char*)m_rwObject);
@@ -649,7 +649,7 @@ void CEntity::CreateRwObject() {
     m_pStreamingLink = GetLodIndex(this);
     Process2dEffects();
     RwObject* a = m_rwObject;
-    if (*(char*)a != 1)
+    if (a->type != 1)
         a = (RwObject*)GetFirstAtomic(((char*)a));
     if (!IsBuildingAtomic((RpAtomic*)a))
         m_flagBits.bit28 = 1;
@@ -720,10 +720,10 @@ void CEntity::DeleteRwObject() {
         RpAtomicDestroy((RpAtomic *)rw);
         RwFrameDestroy(frame);
     } else if (rw->type == 2) {
-        char* a = (char*)GetFirstAtomic(((char*)rw));
+        RpAtomic* a = (RpAtomic*)GetFirstAtomic(((char*)rw));
         bool sk = false;
         if (a)
-            sk = RpSkinGeometryGetSkin((RpGeometry *)(*(void**)(a + 0x18))) != 0;
+            sk = RpSkinGeometryGetSkin(a->geometry) != 0;
         if (sk)
             RpClumpForAllAtomics((RpClump *)rw, (RpAtomicCallBack)AtomicRemoveAnimFromSkin, 0);
         RpClumpDestroy((RpClump *)rw);
@@ -832,7 +832,7 @@ void CEntity::RenderRoadSigns() {
     for (int i = 0; i < n; i++) {
         C2dEffect* fx = (C2dEffect*)mi->Get2dEffect(i);
         if (fx->type == 7)
-            RenderRoadSign_734130((RpAtomic*)fx->u.t7.atomic, ((float*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+            RenderRoadSign_734130((RpAtomic*)fx->u.t7.atomic, gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     }
 }
 
@@ -860,7 +860,7 @@ void CEntity::Render() {
     RwObject* rw = m_rwObject;
     m_flags |= 0x2000;
     if (rw->type == 1)
-        (*(void* (**)(void*))((char*)rw + 0x48))(((char*)rw));
+        ((RpAtomic*)rw)->renderCallBack((RpAtomic*)rw);
     else
         RpClumpRender((RpClump *)rw);
     SetTxdCurrent(m_pStreamingLink);
@@ -1258,7 +1258,7 @@ extern void* gShadowTex;                                                        
 // 0xbfcdbc: gAudioCameraMatrix.right (AEAudioGameState.h declares the CMatrix)
 extern int gRtShadowIntensity;                                                                                             // 0xc0f6e8
 // the camera's and the entity's positions, inlined in the original at every use
-static __forceinline CVector* CamPos_545() { return ((float*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
+static __forceinline CVector* CamPos_545() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
 static __forceinline CVector* EntPos_545(CEntity* e) {
     CVector* p = &e->m_matrix->pos;
     if (!e->m_matrix)

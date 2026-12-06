@@ -228,8 +228,9 @@ void UpdatePieces() {
             pane.speed[2] = pane.speed[2] - ts * 0.02;
         }
         CVector* spin = (CVector*)pane.spin;
+        CVector* rows[3] = {&pane.m_Matrix.right, &pane.m_Matrix.up, &pane.m_Matrix.at};
         for (int r = 0; r < 3; r++) {
-            CVector* row = (CVector*)((char*)&pane + r * 0x10);
+            CVector* row = rows[r];
             CVector t;
             CVector d = *CrossProduct(&t, spin, row);
             row->x = row->x + d.x;
@@ -592,7 +593,7 @@ void Func_739e30(CObject* o, CVector pos) {
 }
 
 extern CSurfaceInfos gSurfaceInfos;        // 0xc0c750
-void ColModelGetTrianglePlanes(char* col); // 0x417100
+void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
 // a vehicle's windscreen breaks: the first two glass triangles of its col model, measured along two
 // directions in the plane of the first one; pieces from the corner nearest both, with its speed
 // 0x739f50
@@ -614,7 +615,7 @@ void Func_739f50(CPhysical* veh) {
         CColTriangle* second = &data->m_pTriangles[i];
         if (!second)
             return;
-        ColModelGetTrianglePlanes((char*)col);
+        ColModelGetTrianglePlanes(col);
         CColTrianglePlane* planes = (CColTrianglePlane*)data->m_pTrianglePlanes;
         if (!planes)
             return;
@@ -765,10 +766,10 @@ void Func_73aa80(float x, float y, float z, float r) {
         sphere.m_center.x = dy * m->right.y + dx * m->right.x + dz * m->right.z;
         sphere.m_center.y =o->m_matrix->up.z * dz + o->m_matrix->up.x * dx + o->m_matrix->up.y * dy;
         sphere.m_center.z =dz * o->m_matrix->at.z + o->m_matrix->at.y * dy + o->m_matrix->at.x * dx;
-        ColModelGetTrianglePlanes((char*)gModelInfos[o->m_modelIndex]->m_pColModel);
+        ColModelGetTrianglePlanes(gModelInfos[o->m_modelIndex]->m_pColModel);
         for (int t = 0; t < data->m_nNumTriangles; t++)
-            if (TestSphereTriangle(&sphere.m_center.x, (char*)data->m_pVertices, (char*)data->m_pTriangles + t * 8,
-                                   (char*)data->m_pTrianglePlanes + t * 10))
+            if (TestSphereTriangle(&sphere.m_center.x, (const char*)data->m_pVertices, (const char*)&data->m_pTriangles[t],
+                                   (const char*)((CColTrianglePlane*)data->m_pTrianglePlanes + t)))
                 hit = true;
         if (!hit)
             continue;

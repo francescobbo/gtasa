@@ -184,7 +184,7 @@ void Func_441b00(char* entryExit) {
     int idx = FindEntryExit(entryExit, 0, 4);
     if (idx != -1) {
         char* slot;
-        if ((*(unsigned char*)(idx + (intptr_t)gEntryExits->flags) & 0x80) != 0) {
+        if (gEntryExits->flags[idx].free) {
             slot = 0;
         } else {
             slot = (char*)((intptr_t)gEntryExits->objects + idx * 0x3c);
@@ -353,9 +353,9 @@ void Func_442910(CEntryExit* entryExit) {
         g_9e2211 = 1;
         g_9e22f2 = (unsigned char)gCurrArea;
         g_9e22f3 = 0;
-        strncpy(g_9e22c0, ((char*)entryExit), 7);
+        strncpy(g_9e22c0, entryExit->m_Name, 7);
         g_9e22f0 = 0x4002;
-        if ((((char*)entryExit)[0x30] & 8) != 0) {
+        if ((entryExit->m_Flags & 8) != 0) {
             g_9e22f0 = 0x4012;
         }
         *(char**)((char*)entryExit + 0x38) = g_9e22c0;
@@ -368,13 +368,13 @@ void Func_442910(CEntryExit* entryExit) {
 void Func_442a00(void* arg) {
     int idx = FindEntryExit(arg, 0, 4);
     if (idx != -1) {
-        char* slot;
-        if ((*(unsigned char*)(idx + (intptr_t)gEntryExits->flags) & 0x80) != 0) {
+        CEntryExit* slot;
+        if (gEntryExits->flags[idx].free) {
             slot = 0;
         } else {
-            slot = (char*)((intptr_t)gEntryExits->objects + idx * 0x3c);
+            slot = &gEntryExits->objects[idx];
         }
-        Func_442910((CEntryExit*)slot);
+        Func_442910(slot);
     }
 }
 

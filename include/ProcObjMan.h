@@ -34,7 +34,9 @@ struct CProcObjectListItem {
     CProcObjectListItem();  // 0x5ba280
     CFxListItem m_node; // +0x0
     CObject* m_Obj;   // +0x8 the placed object (gta-reversed m_Obj, a CEntity*)
-    char pad_c[0x8];
+    CPlantLocTri* field_c; // +0xc the record (Func_5bb430 compares it)
+    char field_10;         // +0x10 set when the object holds a matrix (m_numAllocatedMatrices)
+    char pad_11[3];
 };
 
 // name: gta-reversed Plant/ProcObjectMan.h ProcObjectMan_c

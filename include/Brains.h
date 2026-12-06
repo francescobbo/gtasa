@@ -25,6 +25,7 @@ struct tScriptForBrains {
         struct {
             short m_PedModelOrPedGeneratorIndex; // +0xc: 0x46f9a0 (its a argument) (gta-reversed, by use)
             short m_PercentageChance; // +0xe: 0x46f9a0 (its b argument) (gta-reversed, by use)
+            int field_10;             // +0x10: cleared by 0x46f930 (the second half of the 8 bytes)
         };
     };
 };

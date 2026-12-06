@@ -526,7 +526,7 @@ void Func_63a180(void* assoc, void* data) {
     CAnimBlendNode* iVar1;
 
     iVar1 = param_1->GetNode(0);
-    ((iVar1))->GetCurrentTranslation((float*)&param_2->m_vecOffsetAtEnd, (float)(0.0));
+    ((iVar1))->GetCurrentTranslation(&param_2->m_vecOffsetAtEnd.x, (float)(0.0));
     param_2->field_c = param_2->field_c | 0x40;
     param_1->flags = param_1->flags | 0x2000;
     if ((((unsigned char)param_1->flags >> 3 & 1) == 0) && (param_1->callback != 2)) {

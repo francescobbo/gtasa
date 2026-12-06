@@ -36,7 +36,7 @@ void CPed::Func_604ce0(float param_2) {
 // 0x604fc0
 void CPed::Func_604fc0() {
     CPed* param_1 = this;
-    void* pvVar1;
+    CWeaponInfo* pvVar1;
 
     if ((this->m_createdBy != '\x02') &&
         (param_1->m_weapons[this->m_currentWeaponSlot].type == 0)) {
@@ -46,13 +46,13 @@ void CPed::Func_604fc0() {
             case 0x16:
                 if (((this->m_randomSeed & 0x3ff) < 200) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(4, 0x32);
-                    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(4), (char)('\x01'));
-                    this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
+                    pvVar1 = GetWeaponInfo_7771e0((int)(4), (char)('\x01'));
+                    this->SetCurrentWeaponSlot(pvVar1->slot);
                 }
                 if (((this->m_randomSeed & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
-                    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
-                    this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
+                    pvVar1 = GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
+                    this->SetCurrentWeaponSlot(pvVar1->slot);
                     return;
                 }
                 break;
@@ -68,8 +68,8 @@ void CPed::Func_604fc0() {
             case 0x10:
                 if (((this->m_randomSeed & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
-                    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
-                    this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
+                    pvVar1 = GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
+                    this->SetCurrentWeaponSlot(pvVar1->slot);
                 }
                 break;
         }

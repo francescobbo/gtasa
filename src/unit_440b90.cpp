@@ -112,13 +112,13 @@ char* CEntryExit::GetEntryExitToDisplayNameOf() {
     if (g_9e229c->field_32 == 0 || p->m_Name[0] == 0)
         return 0;
     if (p->field_32 == 0)
-        return (char*)p;
+        return p->m_Name;
     int n = g_9e22a0;
     if (n <= 1)
-        return (char*)p;
+        return p->m_Name;
     if (gEntryExitStack_9e2200[n - 1] != g_9e229c)
-        return (char*)p;
-    return (char*)gEntryExitStack_9e2200[n - 2];
+        return p->m_Name;
+    return gEntryExitStack_9e2200[n - 2]->m_Name;
 }
 
 // 0x441440
@@ -188,7 +188,7 @@ void SetEntryExitFlagByName(const char* name, unsigned short flag, char on) {
         if (gEntryExits->flags[i].free)
             continue;
         CEntryExit* e = &gEntryExits->objects[i];
-        if (!_strnicmp(((char*)e), name, 8)) {
+        if (!_strnicmp(e->m_Name, name, 8)) {
             if (on)
                 e->m_Flags |= flag;
             else
@@ -216,7 +216,7 @@ __declspec(noinline) int FindEntryExit(const char* name, unsigned char want, uns
         i--;
         CEntryExit* e = (gEntryExits->flags[i].free) ? 0 : &gEntryExits->objects[i];
         if (e && (e->m_Flags & want) == want && !(reject & e->m_Flags) &&
-            !_strnicmp(((char*)e), name, 8))
+            !_strnicmp(e->m_Name, name, 8))
             return i;
     }
     return -1;
@@ -501,7 +501,6 @@ void Func_56be00(unsigned int, float, int); // 0x56be00 (the original also pushe
 
 // 0x4410c0
 void CEntryExit::RequestObjectsInFrustum() {
-    char* g = (char*)g_9e229c;
     float t1 = g_9e229c->m_ExitPos[1];
     float t2 = g_9e229c->m_ExitPos[2];
     float v[3];

@@ -15,6 +15,7 @@
 #include "AudioEngine.h"
 #include "Weapon.h"
 #include "Vehicle.h"
+#include "Bike.h"
 #include "Text.h"
 #include "Pad.h"
 #include <new>
@@ -498,7 +499,7 @@ void CPickup::GiveUsAPickUpObject(void** obj_, int slot) {
         return;
 have:
     CEntity* b = o;
-    ((char*)b)[0x13c] = 5;
+    ((CObject*)b)->m_objectType = 5;
     CVector p;
     p.x = m_vecPos.x * 0.125f;
     p.y = m_vecPos.y * 0.125f;
@@ -526,11 +527,11 @@ have:
     (*obj)->m_flags |= 0x80000000;
     (*obj)->RegisterReference((CEntity**)obj);
     if (m_nModelIndex == gModel_93fe54_45a)
-        ((char*)*obj)[0x13d] = (char)m_nAmmo;
+        ((CObject*)*obj)->m_pickupAmmo = (char)m_nAmmo;
     else if (m_nModelIndex == gModel_93fe78_45a)
-        ((char*)*obj)[0x13d] = (char)m_nAmmo;
+        ((CObject*)*obj)->m_pickupAmmo = (char)m_nAmmo;
     else
-        ((char*)*obj)[0x13d] = 0;
+        ((CObject*)*obj)->m_pickupAmmo = 0;
     switch (m_nPickupType) {
         case 7:
             ((CObject*)*obj)->m_objectFlags |= 8;
@@ -1554,7 +1555,7 @@ void RestoreFrame_45e0c0(CVehicle* v, char* bytes, bool stop) {
         velocity[2] = 0.0f;
     }
     if (v->m_nVehicleType == 9)
-        ((char*)v)[0x614] &= ~0x18;
+        ((CBike*)v)->m_bikeFlags &= ~0x18;
 }
 
 CMatrix* AddMatrices_5b26e0(CMatrix* out, const CMatrix* left, const CMatrix* right); // 0x5b26e0

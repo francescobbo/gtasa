@@ -76,8 +76,8 @@ void CAEAmbienceTrackManager::CheckForPause() {
 class CAudioEngine; // Audio.h
 int Func_56f630();  // 0x56f630
 
-static inline CVector* CamPos_4e1() { return gCamera.m_matrix ? (CVector*)&((float*)gCamera.m_matrix)[12] : &gCamPos; }
-static inline float CamZ_4e1() { return ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix)[14] : gCamPos.z; }
+static inline CVector* CamPos_4e1() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos; }
+static inline float CamZ_4e1() { return gCamera.m_matrix ? gCamera.m_matrix->pos.z : gCamPos.z; }
 
 // picks the track (script, ambient level, audio zone, or the sea / altitude one 0xae) and fades
 // its volume / speed; a zone may want a radio station instead

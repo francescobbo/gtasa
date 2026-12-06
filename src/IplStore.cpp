@@ -1,3 +1,4 @@
+#include "PlayerPed.h"
 #include <new> // with it `new T[n]` calls operator new[] (0x852ef2), as the original does
 #include "Common.h"
 #include "ColAccel.h"
@@ -158,8 +159,8 @@ void RequestModel_408b00(int id, int flags);    // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 CIplDef* GetCachedIplDef(CIplDef* out, int slot); // 0x5cd520
 extern void** gIplEntityEnd_95bb0c;                                      // 0x95bb0c: where the streamed IPLs append entities
-void WorldRemove(void* e);                         // 0x57c480
-void WorldAdd(void* e);                            // 0x57c410
+void WorldRemove(class CEntity* e);                         // 0x57c480
+void WorldAdd(class CEntity* e);                            // 0x57c410
 void RemoveCarGeneratorsForIpl(unsigned char ipl); // 0x6f4570
 // deletes the IPL slot's buildings, objects (their dummies go back into the world) and dummies
 // 0x404c00
@@ -392,7 +393,7 @@ extern float gIplLoadMargin_8a1be0; // 0x8a1be0
 void LoadIplsNow(float* pos) {
     if (gIplLoadingDisabled)
         return;
-    if (FindPlayerPed(-1) && (unsigned char)((char*)FindPlayerPed(-1))[0x2f] != gCurrArea)
+    if (FindPlayerPed(-1) && FindPlayerPed(-1)->m_areaCode != gCurrArea)
         return;
     SetIplsRequired_404760(pos, -1);
     for (int i = 1; i < 0x100; i++) {

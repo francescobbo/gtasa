@@ -3,6 +3,8 @@
 #include "DraftArg.h"
 #include "FxQuality.h"
 #include "ColData.h"
+#include "ColModel.h"
+#include "ColTriangle.h"
 #include "SurfaceInfos.h"
 #include "Camera.h"
 #include "Vector.h"
@@ -755,9 +757,9 @@ void Func_5f3b60(CMaterialPipeParam* p0, int a1) { p0->field_10 = a1; }
 // 0x5f3b70
 bool Func_5f3b70(CPipeObjectKind* p0) { return p0->field_10 == 120; }
 
-static inline float* AtomicLTM_5f4(RpAtomic* atomic) {
+static inline RwMatrix* AtomicLTM_5f4(RpAtomic* atomic) {
     RpClump* clump = atomic->clump;
-    return (float*)RwFrameGetLTM(clump ? clump->object.parent : atomic->parent);
+    return RwFrameGetLTM(clump ? clump->object.parent : atomic->parent);
 }
 // the env-map texture offsets from the atomic's position modulo the env data's tile size
 // (bytes +2 / +3 * 0.125 * 50). In the original env is in eax, the atomic in ecx and out in esi
@@ -767,12 +769,12 @@ static int Func_5f3fd0(signed char* env, RpAtomic* atomic, float* out) {
     float sx = (float)(env[2] * 0.125) * 50.0f;
     float sy = (float)(env[3] * 0.125) * 50.0f;
     RpClump* clump = atomic->clump;
-    float* m;
+    RwMatrix* m;
     if (clump)
-        m = (float*)RwFrameGetLTM(clump->object.parent);
+        m = RwFrameGetLTM(clump->object.parent);
     else
-        m = (float*)RwFrameGetLTM(atomic->parent);
-    CVector pos = *(CVector*)(m + 12); // the original copies the 3 floats
+        m = RwFrameGetLTM(atomic->parent);
+    CVector pos = m->pos; // the original copies the 3 floats
     float px = pos.x, py = pos.y;
     out[0] = -((px - (float)((int)(px / sx) * sx)) / sx);
     out[1] = -((py - (float)((int)(py / sy) * sy)) / sy);
@@ -790,10 +792,10 @@ static inline float Tri_5f4(float p, float size) {
 // in edi and the atomic in ecx (only 0x5f5490 calls it), here plain arguments.
 // 0x5f40a0
 static bool Func_5f40a0(RpAtomic* atomic, float* out, float* state, signed char* env) {
-    float* m = AtomicLTM_5f4(atomic);
+    RwMatrix* m = AtomicLTM_5f4(atomic);
     float sx = (float)(env[2] * 0.125) * 50.0f;
     float sy = (float)(env[3] * 0.125) * 50.0f;
-    float px = m[12], py = m[13];
+    float px = m->pos.x, py = m->pos.y;
     float phase = state[0];
     short frame = gRwEngineInstance->renderFrame;
     if (*(short*)(env + 6) != frame) {
@@ -804,7 +806,7 @@ static bool Func_5f40a0(RpAtomic* atomic, float* out, float* state, signed char*
         CVector d = {px - lastX, py - lastY, 0.0f};
         bool forward = true;
         if (0.0f < d.x * d.x + d.y * d.y + 0.0f * 0.0f) {
-            CVector up = {m[4], m[5], m[6]};
+            CVector up = {m->up.x, m->up.y, m->up.z};
             d.Normalise();
             up.Normalise();
             if (d.x * up.x + up.y * d.y + d.z * up.z < 0.0f)
@@ -823,12 +825,12 @@ static bool Func_5f40a0(RpAtomic* atomic, float* out, float* state, signed char*
         state[1] = px;
         state[2] = py;
     }
-    float v = m[9] + m[8];
+    float v = m->at.y + m->at.x;
     if (!(v < 0.1))
         v = 0.1f;
     if (!(0.0f < v))
         v = 0.0f;
-    if (m[10] < 0.0f)
+    if (m->at.z < 0.0f)
         v = 1.0f - v;
     out[0] = -phase;
     out[1] = v;
@@ -2082,10 +2084,10 @@ void CPlantLocTri::Func_5f7440() {
 CPlantColEntEntry* CPlantColEntEntry::AddEntry(CEntity* e) {
     m_entity = e;
     e->RegisterReference((CEntity**)this);
-    char* tris = *(char**)(e->GetColModel() + 0x2c);
+    CColData* tris = ((CColModel*)e->GetColModel())->m_pColData;
     if (!tris)
         return 0;
-    short n = *(short*)(tris + 4);
+    short n = tris->m_nNumTriangles;
     if (n <= 0)
         return 0;
     int count = n;
@@ -2120,20 +2122,20 @@ void CPlantColEntEntry::ReleaseEntry() {
 // 0x5f7390
 bool SetProcObjFlag(CBaseModelInfo* mi) {
     mi->m_nFlags &= 0xfdff;
-    char* data = *(char**)((char*)mi->m_pColModel + 0x2c);
+    CColData* data = mi->m_pColModel->m_pColData;
     if (!data)
         return false;
-    short n = *(short*)(data + 4);
+    short n = data->m_nNumTriangles;
     if (!n)
         return false;
     for (int i = 0; i < n; i++) {
-        char* face = *(char**)(data + 0x18) + i * 8;
+        CColTriangle* face = data->m_pTriangles + i;
         // the calls return bool in al (header declares int): test the low byte
-        if ((unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface1((unsigned char)face[6])) {
+        if ((unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface1(face->m_nMaterial)) {
             mi->m_nFlags |= 0x200;
             return true;
         }
-        if ((unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface2((unsigned char)face[6])) {
+        if ((unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface2(face->m_nMaterial)) {
             mi->m_nFlags |= 0x200;
             return true;
         }
@@ -3171,9 +3173,9 @@ void Func_5f2ab0(int param_1, float a, float b) {
     CustomEnvMapPipeMaterialData* p = (CustomEnvMapPipeMaterialData*)DuplicateEnvMat((CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + param_1));
     if (p) {
         int x = (int)(a * 8.0);
-        ((char*)p)[2] = x;
+        p->transScaleX = x;
         int y = (int)(8.0 * b);
-        ((char*)p)[3] = y;
+        p->transScaleY = y;
     }
 }
 
@@ -3921,24 +3923,25 @@ int Func_5f7210(char* obj) {
 }
 
 // 0x5f7330
-void Func_5f7330(char** srcList, char** dstList, char* node) {
-    char* prev = *(char**)(node + 0x10);
+void Func_5f7330(CPlantColEntEntry** srcList, CPlantColEntEntry** dstList, CPlantColEntEntry* node) {
+    // moves the entry from the head-linked list *srcList to the head of *dstList
+    CPlantColEntEntry* prev = node->m_prev;
     if (prev == 0) {
-        char* next = *(char**)(node + 0xc);
+        CPlantColEntEntry* next = node->m_next;
         *srcList = next;
         if (next != 0)
-            *(char**)(next + 0x10) = 0;
-    } else if (*(char**)(node + 0xc) == 0) {
-        *(char**)(prev + 0xc) = 0;
+            next->m_prev = 0;
+    } else if (node->m_next == 0) {
+        prev->m_next = 0;
     } else {
-        *(char**)(*(char**)(node + 0xc) + 0x10) = prev;
-        *(char**)(*(char**)(node + 0x10) + 0xc) = *(char**)(node + 0xc);
+        node->m_next->m_prev = prev;
+        node->m_prev->m_next = node->m_next;
     }
-    *(char**)(node + 0xc) = *dstList;
-    *(char**)(node + 0x10) = 0;
+    node->m_next = *dstList;
+    node->m_prev = 0;
     *dstList = node;
-    if (*(char**)(node + 0xc) != 0)
-        *(char**)(*(char**)(node + 0xc) + 0x10) = node;
+    if (node->m_next != 0)
+        node->m_next->m_prev = node;
 }
 
 void RemoveTxdSlot(int);      // 0x766310
@@ -3980,17 +3983,17 @@ void Func_5f76c0() {
 }
 
 // 0x5f7cc0
-int* Func_5f7cc0(CEntity* id, char searchActive) {
+CPlantColEntEntry* Func_5f7cc0(CEntity* id, char searchActive) {
     if (searchActive != 0) {
         for (CPlantColEntEntry* active = g_c908ec_5f; active != 0; active = active->m_next) {
             if ((int)(intptr_t)active->m_entity == (intptr_t)id)
-                return (int*)active;
+                return active;
         }
     }
     CPlantColEntEntry* freeHead = g_c908e8_5f;
     // the id is passed to CPlantColEntEntry::AddEntry as the entity pointer (same bits)
     if (freeHead != 0 && freeHead->AddEntry(id) != 0)
-        return (int*)freeHead;
+        return freeHead;
     return 0;
 }
 

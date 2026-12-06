@@ -67,7 +67,7 @@ bool CTaskSimpleAchieveHeading::MakeAbortable(CPed* p, int priority, CEvent* ev)
 void CTaskSimpleAchieveHeading::SetUpIK(CPed* p) {
     CPed* ped = p;
     CPad* pad = CPad::GetPad(0);
-    if ((char*)ped == (char*)FindPlayerPed(-1) &&!*(short*)((char*)pad + 0x10e))
+    if (ped == (CPed*)FindPlayerPed(-1) && !pad->field_10e)
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_14 & 1) || gIkMgr.Func_635f70(ped))
         return;
@@ -199,7 +199,7 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
     if (type == 0x384) {
         CTaskSimpleGoToPoint* t = new CTaskSimpleGoToPoint(m_moveState, &m_vecTargetPoint, m_fRadius, 0, m_bMustOverShootTarget);
         if (m_bTrackingEntity)
-            *((unsigned char*)t + 0x20) |= 0x10;
+            t->bit4 = 1;
         if (m_moveState == 6)
             SelectMoveState(t, ped, m_fMoveStateRadius, g_8b1bd8_691);
         else if (m_moveState == 7)

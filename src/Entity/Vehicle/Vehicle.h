@@ -7,6 +7,7 @@
 #include "HandlingData.h"
 #include "AutoPilot.h"
 #include "StoredCollPoly.h"
+#include "VehicleModelInfo.h" // CVehicleStructure::Upgrade (CreateUpgradeAtomic)
 class CAEVehicleAudioEntity;
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
@@ -159,7 +160,7 @@ public:
     void Func_449f00(float v);                                                                  // 0x449f00 (no caller: sets m_fDirtLevel)
     char CanPedOpenLocks(CPed* ped);                                                                // 0x70bec0 (unwritten)  (from CarEnterExit.cpp)
     bool SetVehicleUpgradeFlags(unsigned model, int slot, int* replaced);                                  // 0x70d270  (from Vehicle.cpp)
-    RpAtomic* CreateUpgradeAtomic(CBaseModelInfo* model, char* attachment, RwFrame* parent, bool damaged);               // 0x70d6c0  (from Vehicle.cpp)
+    RpAtomic* CreateUpgradeAtomic(CBaseModelInfo* model, CVehicleStructure::Upgrade* attachment, RwFrame* parent, bool damaged);               // 0x70d6c0  (from Vehicle.cpp)
     RpAtomic* CreateReplacementAtomic(CBaseModelInfo* model, RwFrame* parent, unsigned flags, bool damaged, bool keepFrame); // 0x70d8a0  (from Vehicle.cpp)
     void AddReplacementUpgrade(int model, int node);                                                      // 0x70d9c0  (from Vehicle.cpp)
     void AddUpgrade(int model, int node);                                                      // 0x719c90  (from Vehicle.cpp)
@@ -235,9 +236,11 @@ public:
     unsigned char field_1be;       // +0x1be radio bass setting (passed by reference to AudioEngine.SetRadioBassSetting)
     char pad_1bf[0x1c0 - 0x1bf];   // +0x1bf
     float field_1c0;               // +0x1c0 float passed to AudioEngine.SetRadioBassSetting with field_1be
-    char pad_1c4[0x1d3 - 0x1c4];   // +0x1c4
+    char pad_1c4[0x1d2 - 0x1c4];   // +0x1c4
+    unsigned char field_1d2;       // +0x1d2 the radio station a ped's model sets (CPed 0x5fba70 stores CPedModelInfo m_nRadio1 / m_nRadio2)
     unsigned char field_1d3;       // +0x1d3 nonzero refuses the slot 17 upgrade (SetVehicleUpgradeFlags)
-    char pad_1d4[0x21b - 0x1d4];   // +0x1d4
+    char field_1d4;                // +0x1d4 index below 0x2e into the police scanner's per-vehicle tables (AEPoliceScannerAudioEntity)
+    char pad_1d5[0x21b - 0x1d5];   // +0x1d5
     char field_21b[2];             // +0x21b (no use left; the 0x71a2c0 check read as ushort was CAutomobile::m_wMiscComponentAngle, +0x86c)
     char pad_21d[0x2fa - 0x21d];   // +0x21d
     short field_2fa[0x45];         // +0x2fa (read by CTrailer::Func_70a910 as short[a0]; length not known, cut at +0x384)

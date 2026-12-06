@@ -6,10 +6,11 @@
 // kind = m_Type, f8 = m_FaceID, fc = m_SizeOfShadowFacesData, data = m_ShadowFacesData).
 // entity +0 (referenced), triangle count +4, kind +6 (1 vehicle, 2 object/other), +8 = 9 * triangles, +0xc,
 // edge / vertex data +0x10 (0x6c per triangle), links next +0x14 / prev +0x18.
+class CEntity;
 struct CStencilShadowObject {
     CStencilShadowObject();  // 0x7586c0 empty
     ~CStencilShadowObject(); // 0x7586d0 empty
-    int id;        // +0x0 the entity
+    CEntity* id;   // +0x0 the entity (referenced)
     short numTris; // +0x4
     char kind;     // +0x6
     char pad_7;

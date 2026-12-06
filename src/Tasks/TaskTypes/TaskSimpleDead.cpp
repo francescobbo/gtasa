@@ -92,10 +92,10 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
         lean = true;
     }
     if (lean) {
-        float* m = (float*)ped->m_matrix;
+        CMatrixLink* m = ped->m_matrix;
         float* f = &ped->field_578.x;
-        float a = m[5] * f[1] + f[0] * m[4] + m[6] * f[2];
-        float b = m[1] * f[1] + m[0] * f[0] + m[2] * f[2];
+        float a = m->up.y * f[1] + f[0] * m->up.x + m->up.z * f[2];
+        float b = m->right.y * f[1] + m->right.x * f[0] + m->right.z * f[2];
         if (b < -1.0)
             b = -1.0f;
         else if (b > 1.0)
@@ -123,11 +123,11 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
             CPed* o = (CPed*)peds[i];
             if (o) {
                 float* op = o->m_matrix ? &o->m_matrix->pos.x : &o->m_placement.x;
-                float* mp = (float*)ped->GetPosition();
+                CVector* mp = ped->GetPosition();
                 CVector d;
-                d.x = op[0] - mp[0];
-                d.y = op[1] - mp[1];
-                d.z = op[2] - mp[2];
+                d.x = op[0] - mp->x;
+                d.y = op[1] - mp->y;
+                d.z = op[2] - mp->z;
                 float d2 = d.y * d.y + d.x * d.x + d.z * d.z;
                 if (d2 < t * t) {
                     o->m_nPedFlags |= 0x10000000;

@@ -338,7 +338,7 @@ void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned
 void PlaceMarkerSet(int id, short type, float* pos, float size, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
 static CVector* EntPos_5a2(CEntity* e) {
-    return (char*)e->m_matrix ? &e->m_matrix->pos : (CVector*)((char*)e + 4);
+    return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
 // the 3d markers of the in-use blips shown in the world (display 1 / 3): above vehicles (by their col
 // height), peds (their vehicle when in one), objects and pickups; coordinate blips (type 5, unless 0x469de0)

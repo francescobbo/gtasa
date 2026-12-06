@@ -1920,9 +1920,9 @@ float Func_6321b0(int type, CVector pos) {
     ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
-        if (((unsigned char*)pool->flags)[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CPed* o = (CPed*)(((char*)gPedPool->objects) + i * 0x7c4);
+        CPed* o = &gPedPool->objects[i];
         if (!o || o->m_pedType != type)
             continue;
         CVector* q = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -3013,10 +3013,10 @@ void Func_634370() {
         return;
     do {
         i--;
-        if (((unsigned char*)((unsigned char*)pool->flags))[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        char* obj = (char*)((char*)pool->objects) + i * 0x19c;
-        if (!obj || obj[0x13c] != 1)
+        CCutsceneObject* obj = &pool->objects[i];
+        if (!obj || obj->m_objectType != 1)
             continue;
         Func_632470((CEntity*)obj);
         pool = gObjectPool;

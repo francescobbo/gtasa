@@ -184,7 +184,7 @@ extern unsigned char g_c100bc;                  // 0xc100bc: current player inde
 extern char g_c10214[];                         // 0xc10214
 extern char g_9e2631;                           // 0x9e2631
 void LoadCollisionAroundCamera();                             // 0x410790
-void LoadSceneCollision(char* pos);                    // 0x40ff50
+void LoadSceneCollision(CVector* pos);                   // 0x40ff50
 void LoadScene_40fd60(float* pos);              // 0x40fd60
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void Func_54c2f0(int a, int b);                 // 0x54c2f0
@@ -204,8 +204,8 @@ void CGameLogic_PassTime(int a);                        // 0x444150
 void Func_636c70() {
     gText.Load(false);
     LoadCollisionAroundCamera();
-    LoadSceneCollision(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)gCamera.m_placement.GetPos());
-    LoadScene_40fd60((float*)(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)gCamera.m_placement.GetPos()));
+    LoadSceneCollision(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+    LoadScene_40fd60(&(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->x);
     LoadAllRequestedModels_40fc00(false);
     Func_54c2f0(1, 0);
     g_ca3c74 = 1;
@@ -235,7 +235,7 @@ void Func_636d30() {
     EndGangWar(0);
     IncrementStat_572cd0(0x88, 1.0f);
     CGameLogic_PassTime(0x168);
-    *(unsigned short*)(g_c10214 + g_c100bc * 0x190) = 0;
+    gPlayerInfos[g_c100bc].m_nNumHoursDidntEat = 0;
     (FindPlayerPed(-1))->ResetSprintEnergy();
     ((CPed*)FindPlayerPed(-1))->SetWantedLevel(0);
     Func_54c2f0(1, 0);

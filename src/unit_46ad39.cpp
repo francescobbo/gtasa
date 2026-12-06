@@ -554,12 +554,12 @@ extern unsigned char gClockHours, gClockMinutes;                               /
 extern char gSubtitles;                                                        // 0xc3397c (menu: subtitles on)
 char* CreateCar(int model, CVec_46e2 pos, bool missionCleanup);                // 0x434170
 void RemoveThisPed(CPed* ped_);                                                // 0x48b780
-void WorldRemove(char* e);                                                     // 0x57c480
+void WorldRemove(class CEntity* e);                                                     // 0x57c480
 void RemoveReferencesToDeletedObject(char* e);                                 // 0x57e7e0
 void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 // an entity's position: its matrix's, else the placement's
 static float* EntityPos_46e2(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.GetPos()->x; }
-void WorldAdd(char* e);                                         // 0x57c410
+void WorldAdd(class CEntity* e);                                         // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                  // 0x5829f0
 static bool PedInVehicle_46e2(CPed* ped) { return (ped->m_nPedFlags & 0x100) && ped->m_pVehicle; }
 void* TaskNew(unsigned size);               // 0x639c00
@@ -895,7 +895,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, (CEntity*)ped);
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
-            WorldAdd(((char*)ped));
+            WorldAdd((CEntity*)(ped));
             gPopulationCounts[0]++;
             gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
@@ -960,7 +960,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             CollectParameters(1);
             CVehicle* veh = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             if (veh) {
-                WorldRemove((char*)veh);
+                WorldRemove((CEntity*)veh);
                 RemoveReferencesToDeletedObject((char*)veh);
                 delete veh;
             }
@@ -1847,7 +1847,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 e->MarkAsLodEntity();
             float pos[3] = {x, y, z};
             ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, obj);
-            WorldAdd(((char*)obj));
+            WorldAdd((obj));
             int i = ((char*)obj - ((char*)gObjectPool->objects)) / 0x19c;
             gScriptParams[0].iParam = (i << 8) + ((unsigned char*)gObjectPool->flags)[i];
             StoreParameters(1);
@@ -1875,7 +1875,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 task.m_bWarpingInToCar = 1;
                 task.ProcessPed(ped);
             }
-            WorldAdd(((char*)ped));
+            WorldAdd((CEntity*)ped);
             gPopulationCounts[0]++;
             gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
@@ -1916,7 +1916,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             int i = h >> 8;
             char* o = ((unsigned char*)gObjectPool->flags)[i] == (unsigned char)h ? ((char*)gObjectPool->objects) + i * 0x19c : 0;
             if (o) {
-                WorldRemove(o);
+                WorldRemove((CEntity*)o);
                 RemoveReferencesToDeletedObject(o);
                 delete (CObject*)o;
             }
@@ -2057,7 +2057,7 @@ void CPlacedSlotParams::Func_46f1d0(float a0, float a1, float a2, float a3) {
 // 0x46f200
 void* CEntity::GetModellingMatrix() {
     if (m_rwObject) {
-        return (char*)m_rwObject->parent + 0x10;
+        return &m_rwObject->parent->modelling;
     }
     return 0;
 }

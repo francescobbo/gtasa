@@ -24,6 +24,6 @@ public:
     unsigned char field_20;  // +0x20 generations allowed (gta-reversed m_NumGenerationsAllowed); the ctor stores 0x64
     unsigned char field_21;  // +0x21 removal distance (gta-reversed m_RemovalDist); the ctor stores 0x3c
     char pad_22[2];
-    int field_24; // +0x24 fx system (gta-reversed m_FxSystem)
+    class CFxSystem* field_24; // +0x24 fx system (gta-reversed m_FxSystem)
 };
 typedef char CFire_size_check[sizeof(CFire) == 0x28 || sizeof(void*) != 4 ? 1 : -1]; // the 0x28-byte records of the 0x3c array

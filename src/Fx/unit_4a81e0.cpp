@@ -19,8 +19,6 @@ void* FxEmitterBP_c::operator new(size_t size) { return gFxManager.m_pool.GetMem
 
 // 0x4a8230 target: ??0FxEmitter_c@@QAE@XZ
 
-typedef int (*RwRenderStateSet_4a9)(int state, int value);
-#define RS_4a9(st, v) ((RwRenderStateSet_4a9) * (void**)(((char*)gRwEngineInstance) + 0x20))(st, v)
 extern int gFxBlendModes_9157dc[];              // 0x9157dc RwBlendFunction by the prim's src/dst blend index
 extern CFxSystem* gFxSmoke;                     // 0xb12600 (the front end's prt_smoke_huge)
 extern float gTimeStep;                         // 0xc0fd50 frame time step (50 = 1 s)
@@ -54,9 +52,9 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
     void* curRaster = *(void**)m_textures[0];
     if (m_particles.count == 0)
         return;
-    RS_4a9(0xc, 1);
-    RS_4a9(10, 5);
-    RS_4a9(0xb, 2);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 2);
     FxRenderBegin((intptr_t)curRaster, 0, 1);
     float* camMat = (float*)&cam->parent->modelling;
     void* raster;
@@ -386,16 +384,16 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
     void* curRaster = *(void**)m_textures[0];
     if (m_particles.count == 0)
         return;
-    RS_4a9(0xc, m_bAlphaOn);
+    RwRenderStateSet(0xc, m_bAlphaOn);
     int dst;
     if (m_bAlphaOn) {
-        RS_4a9(10, gFxBlendModes_9157dc[(signed char)m_nSrcBlendId]);
+        RwRenderStateSet(10, gFxBlendModes_9157dc[(signed char)m_nSrcBlendId]);
         dst = gFxBlendModes_9157dc[(signed char)m_nDstBlendId];
     } else {
-        RS_4a9(10, gFxBlendModes_9157dc[1]);
+        RwRenderStateSet(10, gFxBlendModes_9157dc[1]);
         dst = gFxBlendModes_9157dc[0];
     }
-    RS_4a9(0xb, dst);
+    RwRenderStateSet(0xb, dst);
     FxRenderBegin((intptr_t)curRaster, 0, 1);
     float* camMat = (float*)&cam->parent->modelling; // the camera frame's matrix
     void* raster;

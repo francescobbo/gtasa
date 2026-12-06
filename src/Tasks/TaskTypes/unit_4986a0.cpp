@@ -162,9 +162,9 @@ void RemoveScriptCheckpoint(int handle) {
     if (i == -1)
         return;
     gScrN[i].m_bUsed = 0;
-    unsigned short* d = (unsigned short*)gScrN[i].m_Checkpoint; // the checkpoint's (+0 word, +4 dword) are read raw
+    CCheckpoint* d = gScrN[i].m_Checkpoint;
     if (d)
-        Func_74f3a0(*(int*)(d + 2), d[0]);
+        Func_74f3a0(d->m_ID, d->m_Type);
     gNumScriptThings3_abb9f8_4990--;
     gScrN[i].m_Checkpoint = 0;
 }

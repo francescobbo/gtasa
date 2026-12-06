@@ -166,12 +166,12 @@ void Func_7060e0(CTrain* p0, float a1) {
 }
 
 // byte +0x3d0 of the train = v (truncated)
-void WorldRemove(char* e); // 0x57c480
+void WorldRemove(class CEntity* e); // 0x57c480
 // 0x706070
 void Func_706070(CTrain* p) {
     while (p) {
         CTrain* next = p->m_pNextCarriage;
-        WorldRemove((char*)p);
+        WorldRemove(p);
         delete (CVehicle*)p;
         p = next;
     }
@@ -313,7 +313,7 @@ CTrain::~CTrain() {
 
 // 0x7065f0 target: ??_GCTrain@@UAEPAXI@Z
 
-void WorldRemove(char* e);                    // 0x57c480
+void WorldRemove(class CEntity* e);                    // 0x57c480
 // Draft: callee names are placeholders where the binary gives no name.
 extern float gFlt_8a2564;                                                                 // 0x8a2564
 extern float g_8a2408;                                                                    // 0x8a2408
@@ -438,7 +438,7 @@ void Func_706ce0() {
         if (!v || v->m_nVehicleType != 6)
             continue;
         if (v != FindPlayerVehicle(-1, false) && (((CTrain*)v)->field_5b8 & 0x20)) {
-            WorldRemove(((char*)v));
+            WorldRemove((CEntity*)(v));
             delete (CVehicle*)v;
         }
     }
@@ -476,7 +476,7 @@ void Func_706d60() {
                     puVar5 = *piVar1;
                 } while (*piVar1 != 0);
                 if (!bVar2) {
-                    WorldRemove(((char*)puVar8));
+                    WorldRemove((CEntity*)(puVar8));
                     delete puVar8;
                 }
             }
@@ -636,7 +636,7 @@ extern int gLastTrainConfig_cb9204;               // 0xcb9204
 extern short gWeatherRegion;                      // 0xd0d064
 extern int gTrainModels_94b528[][16];             // 0x94b528 (0-terminated model lists, one per config)
 float* FindPlayerCoors_560ce0(float* out, int n); // 0x560ce0
-void WorldRemove(char* e);                    // 0x57c480
+void WorldRemove(class CEntity* e);                    // 0x57c480
 void RequestModel_408b00(int id, int flags);      // 0x408b00
 void SetModelIsDeletable_40a060(int id);          // 0x40a060
 void SetModelTxdIsDeletable(int id);              // 0x40a0c0
@@ -669,7 +669,7 @@ bool CTrain::Func_705e30(float* maxSpeed) {
 }
 
 void* VehicleNew(unsigned size); // 0x71d270
-void WorldAdd(char* e);                                          // 0x57c410
+void WorldAdd(class CEntity* e);                                          // 0x57c410
 CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570 (creates a driver)
 // a train of config's carriages (models 0x94b528) at track node (nearest to p when node < 0); the first
 // carriage in *out, the last in *last; mission trains (b) keep the given position for the first one
@@ -736,8 +736,8 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
         prev = t;
     }
     for (int i = n - 1; i >= 0; i--) {
-        WorldRemove(cars[i]);
-        WorldAdd(cars[i]);
+        WorldRemove((CEntity*)cars[i]);
+        WorldAdd((CEntity*)cars[i]);
     }
     CTrain* first = (CTrain*)*out;
     if (first->m_modelIndex != 0x1c1) {
@@ -825,7 +825,7 @@ void TrainGeneration() {
         if (isFar)
             for (CTrain* c = (CTrain*)v; c;) {
                 CTrain* next = c->m_pNextCarriage;
-                WorldRemove(((char*)c));
+                WorldRemove((CEntity*)c);
                 delete (CVehicle*)c;
                 c = next;
             }
@@ -1489,8 +1489,8 @@ void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {
 }
 
 void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
-void WorldAdd(int*);              // 0x57c410
-void WorldRemove(int*);              // 0x57c480
+void WorldAdd(class CEntity* e);              // 0x57c410
+void WorldRemove(class CEntity* e);              // 0x57c480
 
 
 // 0x705780
@@ -1537,7 +1537,7 @@ void Func_707480(CTrain* param_1, float param_2, float param_3, float param_4) {
 // 0x7074e0
 void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5) {
     CTrain* param_1 = this;
-    WorldRemove((int*)((int*)param_1));
+    WorldRemove((CEntity*)param_1);
     if (m_matrix == 0) {
         m_placement.x = param_2;
         m_placement.y = param_3;
@@ -1556,7 +1556,7 @@ void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5)
     m_turnSpeed[0] = 0;
     m_turnSpeed[1] = 0;
     m_turnSpeed[2] = 0;
-    WorldAdd((int*)((int*)param_1));
+    WorldAdd((CEntity*)param_1);
     return;
 }
 

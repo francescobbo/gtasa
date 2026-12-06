@@ -28,22 +28,31 @@ void CTaskComplexSequence::Func_6550e0(int i, CTask* t) {
 }
 
 extern int gOpenSequence;                // 0x946bb8
-extern char gRecords_ca5114[0x40][0x40]; // 0xca5114: +0 count, +4.. 8 owned objects, +0x24 / +0x28
+// one 0x40-byte record of gRecords_ca5114: count, the 8 owned tasks, two counters (names not known)
+struct SequenceRecord {
+    int count;              // +0x0
+    CTask* tasks[8];        // +0x4 .. +0x20 owned objects (deleted by Func_655130)
+    int field_24;           // +0x24
+    int field_28;           // +0x28
+    char field_2c[0x14];    // +0x2c .. +0x40 (not used by this unit)
+};
+typedef char SequenceRecord_size_check[sizeof(SequenceRecord) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
+extern SequenceRecord gRecords_ca5114[0x40]; // 0xca5114
 // 64 records: owned objects deleted, counters cleared
 // 0x655130
 void Func_655130() {
     gOpenSequence = -1;
     for (int r = 0; r < 0x40; r++) {
         gSequenceInUse[r] = 0;
-        CTask** p = (CTask**)(gRecords_ca5114[r] + 4);
+        CTask** p = gRecords_ca5114[r].tasks;
         for (int k = 0; k < 8; k++) {
             if (p[k])
                 delete p[k];
             p[k] = 0;
         }
-        *(int*)gRecords_ca5114[r] = 0;
-        *(int*)(gRecords_ca5114[r] + 0x24) = 0;
-        *(int*)(gRecords_ca5114[r] + 0x28) = 0;
+        gRecords_ca5114[r].count = 0;
+        gRecords_ca5114[r].field_24 = 0;
+        gRecords_ca5114[r].field_28 = 0;
     }
 }
 
@@ -51,21 +60,21 @@ void Func_655130() {
 // 0x6551a0
 void DraftCall_6551a0() {
     volatile int r = 0; // original keeps the counter in its frame slot
-    int* rec = (int*)(gRecords_ca5114[0] + 0x24);
+    SequenceRecord* rec = gRecords_ca5114;
     do {
         gSequenceInUse[r] = 0;
-        int* p = rec - 8;
+        CTask** p = rec->tasks;
         for (int k = 8; k != 0; k--) {
             if (*p)
-                delete (CTask*)*p;
+                delete *p;
             *p++ = 0;
         }
         r++;
-        *(rec - 9) = 0;
-        *rec = 0;
-        *(rec + 1) = 0;
-        rec += 0x10;
-    } while ((intptr_t)rec < 0xca6138);
+        rec->count = 0;
+        rec->field_24 = 0;
+        rec->field_28 = 0;
+        rec++;
+    } while ((intptr_t)rec < 0xca6114); // end: 64 records of 0x40 from 0xca5114
 }
 
 // a free sequence slot (flag clear, no first task): 32..63 for a mission, else 0..31; -1 if none
@@ -73,7 +82,7 @@ void DraftCall_6551a0() {
 int FindFreeSequence(char missionCleanup) {
     int i = missionCleanup ? 0x20 : 0, end = missionCleanup ? 0x40 : 0x20;
     for (; i < end; i++)
-        if (!gSequenceInUse[i] && !*(int*)(gRecords_ca5114[i] + 4))
+        if (!gSequenceInUse[i] && !gRecords_ca5114[i].tasks[0])
             return i;
     return -1;
 }

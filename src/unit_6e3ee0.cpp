@@ -321,9 +321,9 @@ float CBike::FindWheelWidth(int a0) { return 0.15f; }
 
 CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root) {
     float matrix[16];
-    memcpy(matrix, (char*)frame + 0x10, sizeof(matrix));
-    for (char* parent = (char*)frame->object[1]; parent && parent != (char*)root; parent = *(char**)(parent + 4))
-        RwMatrixTransform((RwMatrix *)matrix, (const RwMatrix *)(parent + 0x10), (RwOpCombineType)2);
+    memcpy(matrix, &frame->modelling, sizeof(matrix));
+    for (RwFrame* parent = (RwFrame*)frame->object[1]; parent && parent != root; parent = (RwFrame*)parent->object[1])
+        RwMatrixTransform((RwMatrix *)matrix, &parent->modelling, (RwOpCombineType)2);
     CVector position = {matrix[12], matrix[13], matrix[14]};
     return position;
 }
@@ -833,7 +833,7 @@ static __forceinline float BikeMagSqr_Get(const CVector& v) {
 }
 // 0x6e7b10
 void CBike::ProcessControl() {
-    char* collisionData = *(char**)(GetColModel() + 0x2c);
+    CColData* collisionData = ((CColModel*)GetColModel())->m_pColData;
     CBaseModelInfo* model = gModelInfos[m_modelIndex];
     int flags = 0;
     CVector sharedVecA;
@@ -1099,7 +1099,7 @@ void CBike::ProcessControl() {
             }
         }
 
-        CColLine*& lines = *(CColLine**)(collisionData + 0x10);
+        CColLine*& lines = collisionData->m_pLines;
         float* ratio = m_suspensionCompression;
         CVector points[4], axis[4], speed[4];
         float springForce[4];

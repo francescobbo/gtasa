@@ -318,8 +318,9 @@ CTask* CTaskComplexDestroyCarMelee::CreateFirstSubTask(CPed* p) {
     GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
     Func_6497b0((CEntity*)ped);
     CMatrixLink* pedPos = ped->m_matrix;
-    float* pf = (float*)(pedPos == 0 ? (char*)ped + 4 : (char*)pedPos + 0x30);
-    float* tf = (float*)this->m_VehToDestroy->GetPosition();
+    CVector* pfv = pedPos == 0 ? (CVector*)&ped->m_placement : &pedPos->pos;
+    float* pf = &pfv->x;
+    float* tf = &this->m_VehToDestroy->GetPosition()->x;
     float dz = tf[2] - pf[2];
     if (dz * dz + (tf[0] - pf[0]) * (tf[0] - pf[0]) + (tf[1] - pf[1]) * (tf[1] - pf[1]) <=
         this->m_MaxArriveRange * this->m_MaxArriveRange) {
@@ -650,10 +651,10 @@ CTask* CTaskComplexRoadRage::ControlSubTask(CPed* ped) {
     CPed* tgt = s->m_rageWith;
     CTask* ret = holder;
     if (tgt == 0) {
-        ((void(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(((char*)holder), ((void*)ped), 0, 0);
+        ((void(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, ped, 0, 0);
         return holder;
     }
-    int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(((char*)holder));
+    int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(holder);
     if (r == 1000) {
         if (p->m_pVehicle != 0) {
             float d2 = Dist2_650420(Pos_650420(p), Pos_650420(tgt));
@@ -723,7 +724,7 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed* ped) {
         *ref1 = (CEntity*)(self)->Func_642c90();
         if (*ref1 != 0) (*ref1)->RegisterReference(ref1);
         if (*ref1 == 0) {
-            if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(((char*)holder), ((char*)p), 1, 0)) {
+            if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
                 return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
             }
         }
@@ -733,10 +734,10 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed* ped) {
     *ref2 = (CEntity*)(self)->Func_642c90();
     if (*ref2 != 0) (*ref2)->RegisterReference(ref2);
     if (*ref2 == 0) {
-        if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(((char*)holder), ((char*)p), 1, 0)) {
+        if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
             return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
         }
-    } else if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(((char*)holder), ((char*)p), 1, 0)) {
+    } else if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
         void* so = Func_639c00(0x40);
         CTaskComplexSequence* uVar5 = so ? ::new (so) CTaskComplexSequence() : 0; // draft: sequence object
         void* m = Func_639c00(0x54);

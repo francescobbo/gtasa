@@ -145,7 +145,7 @@ public:
         struct {
             short field_60[(0x74 - 0x60) / 2]; // +0x60..0x73 stick history: field_60[0] = the newest left stick x (0x550550, 0x552920 shifts it)
             int DrunkDrivingBufferUsed; // +0x74 (0x550470 stores its argument here) (gta-reversed, by use)
-            char pad_78[0xa0 - 0x78];
+            short field_78[(0xa0 - 0x78) / 2]; // +0x78..0x9f: 20 shorts, index (off - 0x78) / 2 (set from keys by 0x7773a0, 0x7779e0)
             short field_a0; // +0xa0 (stored 0 by 0x540600 under the key test)
             char pad_a2[0x2];
             short field_a4; // +0xa4 (stored 0 by 0x540600 under the key test)

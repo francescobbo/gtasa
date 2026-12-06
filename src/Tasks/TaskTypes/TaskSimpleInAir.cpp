@@ -53,7 +53,7 @@ bool CTaskSimpleInAir::MakeAbortable(CPed* p, int priority, CEvent* cause) {
     }
 
     if (m_pAnim) {
-        CAnimBlendAssociation* association = (CAnimBlendAssociation*)(reinterpret_cast<char*>(m_pAnim));
+        CAnimBlendAssociation* association = m_pAnim;
         association->blendDelta = -8.0f;
         association->flags |= 4;
         m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);

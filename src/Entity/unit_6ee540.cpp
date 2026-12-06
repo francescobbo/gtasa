@@ -15,6 +15,8 @@
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "ColData.h"
+#include "ColLine.h"
+#include "rw_min.h"
 
 
 // 0x6ee6d0
@@ -55,7 +57,7 @@ CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
     this->m_nVehicleSubType = 10;
     CBaseModelInfo* info = gModelInfos[model];
     typedef int(__thiscall * GetGroup)(void*);
-    int group = (*(GetGroup**)info)[14](((char*)info));
+    int group = (*(GetGroup**)info)[14](info);
     int animation = *(int*)gVehicleAnimGroups_bd4bac[group];
     this->m_rideAnimGroup = animation >= 7 && animation <= 9 ? animation : 7;
     this->m_nFixLeftHand = 0;
@@ -420,13 +422,13 @@ void CBmx::PreRender() {
 
     if (this->m_vehicleFlagBytes[3] & 1) {
         DoBurstAndSoftGroundRatios();
-        const float* lines = (const float*)colData->m_pLines;
+        CColLine* lines = colData->m_pLines;
         for (int wheel = 0; wheel < 2; ++wheel) {
             int i = wheel * 2;
             float start = (float)(1.0 - springLength[i] / lineLength[i]);
             float compressed = suspension[i] <= suspension[i + 1] ? suspension[i] : suspension[i + 1];
             float fraction = (float)((compressed - start) / (1.0 - start));
-            float height = lines[i * 8 + 2];
+            float height = lines[i].start.z;
             if (fraction > 0.0f)
                 height -= springLength[i] * fraction;
             wheelHeight[wheel] = (float)(wheelHeight[wheel] + (height - wheelHeight[wheel]) * 0.75);
@@ -450,7 +452,7 @@ void CBmx::PreRender() {
             if (flags[2])
                 effects += 2;
             CColPoint* point = &m_wheelColPoints[ray];
-            float offset = (float)(*(float*)(GetColModel() + 8) * (double)0.8f * sinf(lean));
+            float offset = (float)(((CColModel*)GetColModel())->m_vecMin.z * (double)0.8f * sinf(lean));
             CVector position = *(CVector*)point + offset * m_matrix->right;
             this->Func_718b30(m_wheelState[wheel], m_wheelStatus[wheel],
                                   contact[ray], speed, ((void*)point), &position, lean > 0.0f ? -1.0f : 1.0f,
@@ -462,8 +464,8 @@ void CBmx::PreRender() {
     ((CBike*)this)->CalculateLeanMatrix();
     UpdateBmxVehicleShadow(this, 1);
 
-    const float* lines = (const float*)colData->m_pLines;
-    float* model = (float*)(gModelInfos[m_modelIndex]);
+    CColLine* lines = colData->m_pLines;
+    CVehicleModelInfo* model = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
     float steering = this->m_steerAngle;
     CVector steer = {-sinf(steering), cosf(steering), 0.0f};
     CVector frontDirection;
@@ -474,9 +476,9 @@ void CBmx::PreRender() {
         if (!(m_contactTime[i] > 0.0f || m_contactTime[i + 1] > 0.0f))
             continue;
         float fraction = contact[i + 1] <= contact[i] ? contact[i + 1] : contact[i];
-        float radius = (float)(model[0x10 + wheel] * 0.5);
-        CVector point = {0.0f, (float)((lines[i * 8 + 9] + lines[i * 8 + 1]) * 0.5),
-                         (float)(lines[i * 8 + 2] - springLength[i] * fraction - model[0x10] * 0.5)};
+        float radius = (float)((&model->m_fWheelSizeFront)[wheel] * 0.5);
+        CVector point = {0.0f, (float)((lines[i + 1].start.y + lines[i].start.y) * 0.5),
+                         (float)(lines[i].start.z - springLength[i] * fraction - model->m_fWheelSizeFront * 0.5)};
         CVector speed;
         GetSpeedAtPoint(&speed, point);
         wheelTurn[wheel] = ((CVehicle*)this)->ProcessWheelRotation(wheel == 0 ? 0 : this->m_wheelState[1],
@@ -487,9 +489,9 @@ void CBmx::PreRender() {
     CMatrix frame;
     frame.m_attached = 0;
     frame.m_ownsAttached = 0;
-    char** nodes = (char**)&this->m_aBikeNodes[1];
+    RwFrame** nodes = &this->m_aBikeNodes[1];
     if (nodes[1]) {
-        frame.Attach((RwMatrix*)(nodes[1] + 0x10), false);
+        frame.Attach(&nodes[1]->modelling, false);
         CVector position = frame.pos;
         float rotationStorage[16];
         CMatrix rotation;
@@ -497,7 +499,7 @@ void CBmx::PreRender() {
         rotation.m_ownsAttached = 0;
         rotation.SetUnity();
         rotation.UpdateRW();
-        float rake = (float)(model[0x16] * (double)PI / 180.0);
+        float rake = (float)(model->m_fBikeSteerAngle * (double)PI / 180.0);
         CVector axis = {0.0f, sinf(rake), -cosf(rake)};
         axis.Normalise();
         CQuaternion q;
@@ -509,7 +511,7 @@ void CBmx::PreRender() {
         frame.pos = position + frame.pos;
         frame.UpdateRW();
         if (nodes[5]) {
-            frame.Attach((RwMatrix*)(nodes[5] + 0x10), false);
+            frame.Attach(&nodes[5]->modelling, false);
             position = frame.pos;
             status = m_typeStatus >> 3;
             if (status == 4 || status == 5) {
@@ -526,7 +528,7 @@ void CBmx::PreRender() {
 
     if (nodes[2]) {
         float pitch = -asinf((wheelHeight[1] - restHeight[1]) / this->m_fSwingArmLength);
-        frame.Attach((RwMatrix*)(nodes[2] + 0x10), false);
+        frame.Attach(&nodes[2]->modelling, false);
         CVector position = frame.pos;
         frame.SetRotateXYZ(pitch, 0.0f, 0.0f);
         frame.pos = position + frame.pos;
@@ -534,12 +536,12 @@ void CBmx::PreRender() {
     }
 
     for (int wheel = 0; wheel < 2; ++wheel) {
-        frame.Attach((RwMatrix*)(nodes[3 + wheel] + 0x10), false);
+        frame.Attach(&nodes[3 + wheel]->modelling, false);
         CVector position = frame.pos;
         if (gBmxSuspensionRenderMode_ca88a4) {
             if (wheel == 0) {
                 position.z = wheelHeight[0] - this->m_fForkZOffset;
-                float drawY = (float)((lines[9] + lines[1]) * 0.5 - this->m_fForkYOffset);
+                float drawY = (float)((lines[1].start.y + lines[0].start.y) * 0.5 - this->m_fForkYOffset);
                 position.y = drawY - (wheelHeight[0] - restHeight[0]) * this->m_fSteerAngleTan;
             } else if (!nodes[2]) {
                 position.z = wheelHeight[1];
@@ -565,7 +567,7 @@ void CBmx::PreRender() {
             height = (float)(front * (1.0 - balance) + rear * balance);
             slope = atan2f(front - rear, this->m_fMidWheelDistY);
         }
-        frame.Attach((RwMatrix*)(nodes[0] + 0x10), false);
+        frame.Attach(&nodes[0]->modelling, false);
         CVector position = frame.pos;
         position.z = (float)(colModel->m_vecMin.z * (double)0.9f * (1.0 - cosf(lean)) + height);
         frame.SetRotateX((float)(slope - fabsf(lean) * (double)0.05f));
@@ -577,7 +579,7 @@ void CBmx::PreRender() {
     for (int node = 6; node <= 8; ++node) {
         if (!nodes[node])
             continue;
-        frame.Attach((RwMatrix*)(nodes[node] + 0x10), false);
+        frame.Attach(&nodes[node]->modelling, false);
         CVector position = frame.pos;
         // nodes 6..8: m_fCrankAngle, m_fPedalAngleL, m_fPedalAngleR (consecutive floats at +0x820..+0x828)
         frame.SetRotateXYZ((&m_fCrankAngle)[node - 6], 0.0f, 0.0f);
@@ -704,9 +706,9 @@ bool CBmx::ProcessAI(int* flags) {
             this->m_rearWheelContact = 2;
             CTransmission* transmission = &this->m_pHandling->m_transmissionData;
             transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
-            CBaseModelInfo* model = gModelInfos[m_modelIndex];
+            CVehicleModelInfo* model = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
             for (int wheel = 0; wheel < 2; ++wheel) {
-                float radius = (float)(*(float*)((char*)model + 0x40 + wheel * 4) * 0.5);
+                float radius = (float)((&model->m_fWheelSizeFront)[wheel] * 0.5);
                 m_wheelRotation[wheel] +=
                     ((CVehicle*)this)->ProcessWheelRotation(0, &m_matrix->up, &speed, radius);
             }

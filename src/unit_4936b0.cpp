@@ -211,7 +211,7 @@ void TypedBulkCall_639c10(int); // 0x639c10
 // 0x4941e0
 unsigned int CTaskSimpleCower::Func_4941e0(unsigned char param_2) {
     CTaskSimpleCower* param_1 = this;
-    ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
+    ((CTaskSimpleAnim*)param_1)->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_639c10((int)((intptr_t)param_1));
     }
@@ -221,7 +221,7 @@ unsigned int CTaskSimpleCower::Func_4941e0(unsigned char param_2) {
 // 0x494240
 unsigned int CTaskSimpleUseAtm::Func_494240(unsigned char param_2) {
     CTaskSimpleUseAtm* param_1 = this;
-    ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
+    ((CTaskSimpleAnim*)param_1)->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_639c10((int)((intptr_t)param_1));
     }
@@ -231,7 +231,7 @@ unsigned int CTaskSimpleUseAtm::Func_494240(unsigned char param_2) {
 // 0x494360
 unsigned int CTaskSimpleHandsUp::Func_494360(unsigned char param_2) {
     CTaskSimpleHandsUp* param_1 = this;
-    ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
+    ((CTaskSimpleAnim*)param_1)->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_639c10((int)((intptr_t)param_1));
     }

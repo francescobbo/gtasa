@@ -319,7 +319,7 @@ int Func_57b710(float x, float y, float z, float radius) {
         CVehiclePoolSlot* e = &vpool->objects[i];
         if (!e)
             continue;
-        if (!(((char*)e)[0x428] & 1) && e->m_modelIndex != 0x1f1)
+        if (!(e->m_vehicleFlagBytes[0] & 1) && e->m_modelIndex != 0x1f1)
             continue;
         if (e == FindPlayerVehicle(-1, false))
             continue;
@@ -529,12 +529,12 @@ void Func_57b400(CPed* param_1, CPed** param_2, char* param_3); // 0x57b400
 
 // 0x57b6c0
 void CWanted::ClearWantedLevelAndGoOnParole() {
-    unsigned int* puVar1;
+    CWanted* puVar1;
     CWanted* iVar2;
 
     IncrementStat_572cd0((unsigned int)(0x84),(float)((float)(int)m_WantedLevel));
-    puVar1 = (unsigned int*)FindPlayerWanted(-1);
-    m_ChaosLevelBeforeParole = *puVar1;
+    puVar1 = FindPlayerWanted(-1);
+    m_ChaosLevelBeforeParole = puVar1->m_ChaosLevel;
     iVar2 = FindPlayerWanted(-1);
     m_WantedLevelBeforeParole = iVar2->m_WantedLevel;
     m_TimeOfParole = gTimeMs;

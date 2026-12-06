@@ -79,7 +79,7 @@ void CDamageAtomicModelInfo::Init() {
 
 // 0x4ce870
 void CDamageAtomicModelInfo::SetDamagedAtomic(RpAtomic* atomic) {
-    m_pDamagedAtomic = (char*)atomic;
+    m_pDamagedAtomic = atomic;
     if (IsBuildingAtomic(atomic))
         SetupBuildingAtomic(atomic);
     else if (IsMatFxAtomic(atomic))
@@ -547,9 +547,9 @@ void CBaseModelInfo::SetupVehicleUpgradeFlags(const char* name) {
 CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId) {
     unsigned key = HashKeyUpper(name);
     for (int i = minId; i <= maxId; i++) {
-        int* m = (int*)gModelInfos[i];
-        if (m && (unsigned)m[1] == key)
-            return (CBaseModelInfo*)m;
+        CBaseModelInfo* m = gModelInfos[i];
+        if (m && m->m_nKey == key)
+            return m;
     }
     return 0;
 }
@@ -902,10 +902,10 @@ RpClump* CDamageAtomicModelInfo::CreateInstanceMat(int matrix) {
     if (gCreatingDamaged) {
         if (!m_pDamagedAtomic)
             return 0;
-        RpClump* a = (RpClump*)RpAtomicClone((RpAtomic *)m_pDamagedAtomic);
-        char* f = (char *)(RwFrameCreate());
-        memcpy(f + 0x10, (void*)matrix, 0x40);
-        RpAtomicSetFrame((RpAtomic *)a, (RwFrame *)f);
+        RpClump* a = (RpClump*)RpAtomicClone(m_pDamagedAtomic);
+        RwFrame* f = RwFrameCreate();
+        memcpy(&f->modelling, (void*)matrix, 0x40);
+        RpAtomicSetFrame((RpAtomic *)a, f);
         return a;
     }
     return CAtomicModelInfo::CreateInstanceMat(matrix);
@@ -917,14 +917,14 @@ char* CDamageAtomicModelInfo::CreateInstance() {
         return CAtomicModelInfo::CreateInstance();
     if (!m_pDamagedAtomic)
         return 0;
-    char* a = (char *)(RpAtomicClone((RpAtomic *)m_pDamagedAtomic));
+    char* a = (char *)(RpAtomicClone(m_pDamagedAtomic));
     RpAtomicSetFrame((RpAtomic *)a, RwFrameCreate());
     return a;
 }
 
 // 0x4ce980
 void CDamageAtomicModelInfo::DeleteRwObject() {
-    RpAtomic* a = (RpAtomic*)m_pDamagedAtomic;
+    RpAtomic* a = m_pDamagedAtomic;
     if (a) {
         RwFrame* frame = a->parent;
         RpAtomicDestroy(a);

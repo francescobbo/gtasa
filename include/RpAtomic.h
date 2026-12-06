@@ -9,8 +9,13 @@ struct RpClump {
     RwObject object; // +0x0 (RwObject: type, subType, flags, privateFlags, then the frame at +0x4)
 };
 struct RpAtomic {
-    char pad_0[0x4];
-    RwFrame* parent; // +0x4 the object's frame (RwObjectHasFrame; 0x4d1d20 reads its name)
+    union {
+        RwObject object; // +0x0 (RwObject: type, subType, flags, privateFlags, then the frame at +0x4)
+        struct {
+            char pad_0[0x4];
+            RwFrame* parent; // +0x4 the object's frame (RwObjectHasFrame; 0x4d1d20 reads its name)
+        };
+    };
     char pad_8[0x18 - 0x8];
     RpGeometry* geometry; // +0x18 (0x4d3750 passes it to RpGeometryForAllMaterials, 0x780f80)
     CVector boundingSphereCentre; // +0x1c RwSphere centre (0x7617e0 transforms it by the clump frame's matrix)

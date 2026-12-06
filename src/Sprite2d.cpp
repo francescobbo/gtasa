@@ -62,17 +62,18 @@ extern int gField_d0bab4;           // 0xd0bab4
 void Sprite2dInitPerFrame() {
     gField_d0bab4 = 0;
     gField_d0bab0 = 0;
-    gSpriteRecipZ = 1.0f / *(float*)((char*)((char*)gRwCamera) + 0x80);
+    gSpriteRecipZ = 1.0f / gRwCamera->nearPlane;
     gSpriteNearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
 }
 
-static unsigned PackColor(const unsigned char* c) { return (c[3] << 24) | (c[0] << 16) | (c[1] << 8) | c[2]; }
+static unsigned PackColor(const unsigned char* c) { return (c[3] << 24) | (c[0] << 16) | (c[1] << 8) | c[2]; } // SetQuadVertices_757520 takes bytes (its mangled name)
+static unsigned PackColor(const CRGBA& c) { return (c.a << 24) | (c.r << 16) | (c.g << 8) | c.b; }
 static const float kTexelBias = 0.0009765625f; // 1/1024
 
 // 0x757010
 void SetTexturedSpriteVertices_757010(int count, const float* positions, const float* uv, CRGBA color) {
     float z = (float)(gSpriteNearZ + (double)0.0001f);
-    unsigned packed = PackColor((const unsigned char*)&color);
+    unsigned packed = PackColor(color);
     for (int i = 0; i < count; ++i) {
         CIm2DVertex& vertex = gSpriteVerts[i];
         vertex.x = positions[2 * i];
@@ -87,14 +88,14 @@ void SetTexturedSpriteVertices_757010(int count, const float* positions, const f
 
 // positions as x,y float pairs, one colour (4 bytes, RGBA order as CRGBA) per vertex, u = v = 1
 // 0x757240
-void Func_757240(int count, const float* positions, const unsigned char* colours) {
+void Func_757240(int count, const float* positions, const CRGBA* colours) {
     for (int i = 0; i < count; ++i) {
         CIm2DVertex& vertex = gSpriteVerts[i];
         vertex.x = positions[2 * i];
         vertex.y = positions[2 * i + 1];
         vertex.z = gSpriteNearZ;
         vertex.rhw = gSpriteRecipZ;
-        vertex.color = PackColor(colours + 4 * i);
+        vertex.color = PackColor(colours[i]);
         vertex.u = 1.0f;
         vertex.v = 1.0f;
     }
@@ -136,28 +137,28 @@ void SetSpriteVertices(const CRect& rc, const CRGBA& bl, const CRGBA& br,
     v[0].rhw = rhw;
     v[0].u = kTexelBias;
     v[0].v = kTexelBias;
-    v[0].color = PackColor((const unsigned char*)&tl);
+    v[0].color = PackColor(tl);
     v[1].x = rc.right;
     v[1].y = rc.top;
     v[1].z = z;
     v[1].rhw = rhw;
     v[1].u = 1.0f + kTexelBias;
     v[1].v = kTexelBias;
-    v[1].color = PackColor((const unsigned char*)&tr);
+    v[1].color = PackColor(tr);
     v[2].x = rc.right;
     v[2].y = rc.bottom;
     v[2].z = z;
     v[2].rhw = rhw;
     v[2].u = 1.0f + kTexelBias;
     v[2].v = 1.0f + kTexelBias;
-    v[2].color = PackColor((const unsigned char*)&br);
+    v[2].color = PackColor(br);
     v[3].x = rc.left;
     v[3].y = rc.bottom;
     v[3].z = z;
     v[3].rhw = rhw;
     v[3].u = kTexelBias;
     v[3].v = 1.0f + kTexelBias;
-    v[3].color = PackColor((const unsigned char*)&bl);
+    v[3].color = PackColor(bl);
 }
 
 int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00 (below)
@@ -214,7 +215,7 @@ void CSprite2d::SetRenderState() {
 void DrawRect(const CRect& rc, const CRGBA& c) {
     SetRenderState(1, 0);
     SetSpriteVertices(rc, c, c, c, c);
-    SetRenderState(0xc, ((const unsigned char*)&c)[3] != 0xff);
+    SetRenderState(0xc, c.a != 0xff);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     SetRenderState(0xc, 0);
 }
@@ -262,28 +263,28 @@ void SetSpriteVertices_757b50(const float* rc, const CRGBA& bl, const CRGBA& br,
     v[0].rhw = rhw;
     v[0].u = 0.0f;
     v[0].v = 0.0f;
-    v[0].color = PackColor((const unsigned char*)&tl);
+    v[0].color = PackColor(tl);
     v[1].x = rc[2];
     v[1].y = rc[3];
     v[1].z = z;
     v[1].rhw = rhw;
     v[1].u = 1.0f;
     v[1].v = 0.0f;
-    v[1].color = PackColor((const unsigned char*)&tr);
+    v[1].color = PackColor(tr);
     v[2].x = rc[2];
     v[2].y = rc[1];
     v[2].z = z;
     v[2].rhw = rhw;
     v[2].u = 1.0f;
     v[2].v = 1.0f;
-    v[2].color = PackColor((const unsigned char*)&br);
+    v[2].color = PackColor(br);
     v[3].x = rc[0];
     v[3].y = rc[1];
     v[3].z = z;
     v[3].rhw = rhw;
     v[3].u = 0.0f;
     v[3].v = 1.0f;
-    v[3].color = PackColor((const unsigned char*)&bl);
+    v[3].color = PackColor(bl);
 }
 
 void Func_757ce0(float a0, float a1); // 0x757ce0 (below)
@@ -371,10 +372,10 @@ void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, fl
                             const CRGBA& c1, const CRGBA& c2, const CRGBA& c3,
                             const CRGBA& c4) {
     CIm2DVertex vertices[4] = {
-        {x3, y3, gSpriteNearZ, gSpriteRecipZ, PackColor((const unsigned char*)&c3), 0.0f, 0.0f},
-        {x4, y4, gSpriteNearZ, gSpriteRecipZ, PackColor((const unsigned char*)&c4), 1.0f, 0.0f},
-        {x2, y2, gSpriteNearZ, gSpriteRecipZ, PackColor((const unsigned char*)&c2), 1.0f, 1.0f},
-        {x1, y1, gSpriteNearZ, gSpriteRecipZ, PackColor((const unsigned char*)&c1), 0.0f, 1.0f},
+        {x3, y3, gSpriteNearZ, gSpriteRecipZ, PackColor(c3), 0.0f, 0.0f},
+        {x4, y4, gSpriteNearZ, gSpriteRecipZ, PackColor(c4), 1.0f, 0.0f},
+        {x2, y2, gSpriteNearZ, gSpriteRecipZ, PackColor(c2), 1.0f, 1.0f},
+        {x1, y1, gSpriteNearZ, gSpriteRecipZ, PackColor(c1), 0.0f, 1.0f},
     };
     memcpy(gSpriteVerts, vertices, sizeof vertices);
 }
@@ -390,28 +391,28 @@ void Func_756e80(CRect* p0, CRGBA c1, CRGBA c2, CRGBA c3, CRGBA c4,
     v[0].y = rc->top;
     v[0].z = gSpriteNearZ;
     v[0].rhw = gSpriteRecipZ;
-    v[0].color = PackColor((const unsigned char*)&c3);
+    v[0].color = PackColor(c3);
     v[0].u = x1;
     v[0].v = y1;
     v[1].x = rc->right;
     v[1].y = rc->top;
     v[1].z = gSpriteNearZ;
     v[1].rhw = gSpriteRecipZ;
-    v[1].color = PackColor((const unsigned char*)&c4);
+    v[1].color = PackColor(c4);
     v[1].u = x2;
     v[1].v = y2;
     v[2].x = rc->right;
     v[2].y = rc->bottom;
     v[2].z = gSpriteNearZ;
     v[2].rhw = gSpriteRecipZ;
-    v[2].color = PackColor((const unsigned char*)&c2);
+    v[2].color = PackColor(c2);
     v[2].u = x4;
     v[2].v = y4;
     v[3].x = rc->left;
     v[3].y = rc->bottom;
     v[3].z = gSpriteNearZ;
     v[3].rhw = gSpriteRecipZ;
-    v[3].color = PackColor((const unsigned char*)&c1);
+    v[3].color = PackColor(c1);
     v[3].u = x3;
     v[3].v = y3;
 }
@@ -434,7 +435,7 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& colour, in
     const float kPi = PI, kDeg = 180.0f, kTable = 256.0f, kTwoPi = TWO_PI;
     const float kQuarter = 64.0f, kHalf = 0.5f;
     float step = (float)(int)(360 / segments);
-    unsigned packed = PackColor((const unsigned char*)&colour);
+    unsigned packed = PackColor(colour);
     CIm2DVertex* v = gSpriteVerts;
     v[0].x = centre[0];
     v[0].y = centre[1];

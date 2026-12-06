@@ -8,6 +8,7 @@
 #include "Pool.h"
 #include <stdlib.h>
 #include <string.h>
+#include "RwD3D9Raster.h"
 #include <stdio.h>
 #include <math.h>
 #include "Im2DVertex.h"
@@ -650,7 +651,7 @@ void* CSprite2d::SetAddressing(int mode) {
     if (!m_pTexture)
         return 0;
     unsigned m = mode & 0xf;
-    unsigned* f = (unsigned*)((char*)m_pTexture + 0x50);
+    unsigned* f = &((RwTexture*)m_pTexture)->filterAddressing;
     *f = (((m << 4) | m) << 8) | (*f & 0xffff00ff);
     return m_pTexture;
 }
@@ -660,7 +661,7 @@ void* CSprite2d::SetAddressing(int mode) {
 void* CSprite2d::SetAddressingUV(int u, int v) {
     if (!m_pTexture)
         return 0;
-    unsigned* f = (unsigned*)((char*)m_pTexture + 0x50);
+    unsigned* f = &((RwTexture*)m_pTexture)->filterAddressing;
     *f = *f ^ ((((unsigned)u << 8) ^ *f) & 0xf00);
     *f = *f ^ ((((unsigned)v << 12) ^ *f) & 0xf000);
     return m_pTexture;

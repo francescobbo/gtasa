@@ -4,18 +4,21 @@
 #include "PlayerPed.h"
 #include "Wanted.h"
 #include "Weapon.h"
+#include "AnimBlendAssoc.h"
+#include "AnimStaticAssoc.h"
 
 extern float gNextDraft_8a2478;                // 0x8a2478
-unsigned int* GetAssociation(RwObject*, int); // 0x4e07c0
-void* GetAnimAssociation(int, int);           // 0x4ddbd0
-void* AddAnimation(void*, int, int);    // 0x4ddc10
+CAnimBlendAssociation* GetAssociation(RwObject*, int);          // 0x4e07c0
+CAnimBlendStaticAssociation* GetAnimAssociation(int, int);      // 0x4ddbd0
+CAnimBlendAssociation* AddAnimation(void*, int, int);           // 0x4ddc10
 
 // 0x6261d0
 void CPlayerPed::UpdatePlayerInfo() {
     int param_1 = (intptr_t)this;
     int iVar1;
-    void* pvVar2;
-    void* pvVar3;
+    CAnimBlendAssociation* pvVar2;
+    CAnimBlendStaticAssociation* pvVar3;
+    CAnimBlendAssociation* pvVar4;
     int local_1c[6];
 
     local_1c[0] = 0;
@@ -29,12 +32,12 @@ void CPlayerPed::UpdatePlayerInfo() {
         pvVar2 = GetAssociation(this->m_rwObject, (int)(iVar1));
         if (pvVar2 != (void*)0x0) {
             pvVar3 = GetAnimAssociation((int)(this->m_animGroup), (int)(iVar1));
-            if (**(int**)((intptr_t)pvVar2 + 0x14) != **(int**)((intptr_t)pvVar3 + 0x10)) {
-                pvVar3 = AddAnimation((void*)(this->m_rwObject), (int)(this->m_animGroup), (int)(iVar1));
-                *(unsigned int*)((intptr_t)pvVar3 + 0x1c) = *(unsigned int*)((intptr_t)pvVar2 + 0x1c);
-                *(unsigned int*)((intptr_t)pvVar3 + 0x18) = *(unsigned int*)((intptr_t)pvVar2 + 0x18);
-                *(unsigned short*)((intptr_t)pvVar2 + 0x2e) = *(unsigned short*)((intptr_t)pvVar2 + 0x2e) | 4;
-                *(unsigned int*)((intptr_t)pvVar2 + 0x1c) = -1e+03f;
+            if (pvVar2->hier->hash != pvVar3->hier->hash) {
+                pvVar4 = AddAnimation((void*)(this->m_rwObject), (int)(this->m_animGroup), (int)(iVar1));
+                pvVar4->blendDelta = pvVar2->blendDelta;
+                pvVar4->blendAmount = pvVar2->blendAmount;
+                pvVar2->flags = pvVar2->flags | 4;
+                *(unsigned int*)&pvVar2->blendDelta = -1e+03f;
             }
         }
         local_1c[5] = local_1c[5] + 1;

@@ -4,6 +4,8 @@
 #include "Pool.h"
 #include "Text.h"
 #include "Vehicle.h"
+#include "Automobile.h"
+#include "Bike.h"
 #include "Ped.h"
 #include "AEAudioPlatform.h"
 #include "events/EventClasses.h"
@@ -606,7 +608,7 @@ void Func_43b230() {
 
     gPlayerInfos[(unsigned int)gPlayerIndex].m_nMoney = gPlayerInfos[(unsigned int)gPlayerIndex].m_nMoney + 250000;
     uVar1 = (int)gPlayerInfos[0].m_nMaxArmour;
-    *(float*)((char*)FindPlayerPed(-1) + 0x548) = (float)uVar1;
+    FindPlayerPed(-1)->m_fArmour = (float)uVar1;
     MoreBulkCall_43b160();
     return;
 }
@@ -635,9 +637,9 @@ void Func_43b7f0() {
         local[7] = 0xfffffffe;
         SetPedSlots((intptr_t)local);
         uVar1 = FindPlayerPed(-1);
-        ((CClothes*)(*(int*)(*(int*)((char*)uVar1 + 0x480) + 4)))->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
+        uVar1->m_playerData->m_pPedClothesDesc->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
         uVar1 = FindPlayerPed(-1);
-        if (*(int*)((char*)uVar1 + 0x530) != 0x32) {
+        if (uVar1->m_pedState != 0x32) {
             Func_5bc1d0(FindPlayerPed(-1), (char)('\0'));
         }
     }
@@ -732,13 +734,13 @@ void Func_43c4e0() {
         local_24[7] = 0xa1;
         SetPedSlots((int)((intptr_t)&local_24));
         pvVar1 = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 4)))->Func_5bbef0("timberfawn", "bask1", 3);
+        pvVar1->m_playerData->m_pPedClothesDesc->Func_5bbef0("timberfawn", "bask1", 3);
         pvVar1 = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 4)))->Func_5bbef0("captruck", "captruck", 0x10);
+        pvVar1->m_playerData->m_pPedClothesDesc->Func_5bbef0("captruck", "captruck", 0x10);
         pvVar1 = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 4)))->Func_5bbef0("countrytr", "countrytr", 0x11);
+        pvVar1->m_playerData->m_pPedClothesDesc->Func_5bbef0("countrytr", "countrytr", 0x11);
         pvVar1 = FindPlayerPed(-1);
-        if (*(int*)((intptr_t)(void*)pvVar1 + 0x530) != 0x32) {
+        if (pvVar1->m_pedState != 0x32) {
             Func_5bc1d0(FindPlayerPed(-1), (char)0);
         }
         if (g_9e0c81 != '\0') {
@@ -908,21 +910,20 @@ void MoreBulkCall_43b160() {
     // the value is converted before the call (original: movzx, fild, fstp to the same slot)
     float value = (float)g_c1021f;
     CPlayerPed* ped = FindPlayerPed(-1);
-    *(float*)((char*)ped + 0x540) = value;
+    ped->m_fHealth = value;
     // the original calls FindPlayerVehicle(-1, false) again for every access below (no value is kept)
     if (FindPlayerVehicle(-1, false)) {
-        *(float*)((char*)FindPlayerVehicle(-1, false) + 0x4c0) = gNextDraft_8a2444;
-        if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) != 0) {
-            if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) != 9)
+        FindPlayerVehicle(-1, false)->m_fHealth = gNextDraft_8a2444;
+        if (FindPlayerVehicle(-1, false)->m_nVehicleType != 0) {
+            if (FindPlayerVehicle(-1, false)->m_nVehicleType != 9)
                 return;
         }
-        if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) == 0)
-            *(float*)((char*)FindPlayerVehicle(-1, false) + 0x8e4) = 0.0f;
+        if (FindPlayerVehicle(-1, false)->m_nVehicleType == 0)
+            ((CAutomobile*)FindPlayerVehicle(-1, false))->m_fBurnTimer = 0.0f;
         else
-            *(float*)((char*)FindPlayerVehicle(-1, false) + 0x7bc) = 0.0f;
+            ((CBike*)FindPlayerVehicle(-1, false))->m_fireTimer = 0.0f;
         CVehicle* veh = FindPlayerVehicle(-1, false);
-        typedef void(__thiscall * FixFn)(void*);
-        (*(FixFn*)(*(char**)veh + 200))(((void*)veh));
+        veh->Fix();
     }
 }
 
@@ -942,16 +943,16 @@ void Func_43b630() {
         SetPedSlots((intptr_t)models);
 
         CPlayerPed* ped = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0(g_8a2618, (const char*)0, 0);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0(g_8a2618, (const char*)0, 0);
         ped = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"shortskhaki", (const char*)"shorts", 2);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"shortskhaki", (const char*)"shorts", 2);
         ped = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"flipflop", (const char*)"flipflop", 3);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"flipflop", (const char*)"flipflop", 3);
         ped = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"glasses04dark", (const char*)"glasses04", 0xf);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"glasses04dark", (const char*)"glasses04", 0xf);
 
         ped = FindPlayerPed(-1);
-        if (*(int*)((char*)ped + 0x530) != 0x32) {
+        if (ped->m_pedState != 0x32) {
             Func_5bc1d0(FindPlayerPed(-1), 0);
         }
         ForceWeatherNow(0);
@@ -975,7 +976,7 @@ void Func_43b9f0() {
         CTask* task = new CTaskSimpleJetPack(0, g_8a1f80, 0, 0);
         CEventScriptCommand ev(3, task, false);
         CPlayerPed* p = FindPlayerPed(-1);
-        void* q = *(void**)((char*)p + 0x47c);
+            void* q = *(void**)((char*)p + 0x47c);
         ((CEventGroup*)((char*)q + 0x68))->Add(&ev, false);
     }
 }
@@ -996,18 +997,18 @@ void Func_43bb10() {
         SetPedSlots((intptr_t)models);
 
         CPlayerPed* ped = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0(g_8a2618, g_8a2618, 0);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0(g_8a2618, g_8a2618, 0);
         ped = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"legsheart", g_8a2670, 2);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"legsheart", g_8a2670, 2);
         ped = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"timberhike", (const char*)"bask1", 3);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"timberhike", (const char*)"bask1", 3);
         ped = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"groucho", (const char*)"grouchos", 0xf);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"groucho", (const char*)"grouchos", 0xf);
         ped = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"hairpink", g_8a2634, 1);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"hairpink", g_8a2634, 1);
 
         ped = FindPlayerPed(-1);
-        if (*(int*)((char*)ped + 0x530) != 0x32) {
+        if (ped->m_pedState != 0x32) {
             Func_5bc1d0(FindPlayerPed(-1), 0);
         }
         Func_43be70(0x46);
@@ -1027,26 +1028,26 @@ void Func_43c0a0() {
         do {
             SetPedRelationship(4, i, 0xfffff);
         } while (++i <= 0x16);
-        int* pool = (int*)gPedPool;
-        int idx = pool[2];
+        ObjectPool<CPed>* pool = gPedPool;
+        int idx = pool->size;
         if (idx != 0) {
             int offset = idx * 0x7c4;
             do {
                 idx--;
                 offset -= 0x7c4;
-                if (((*(unsigned char*)(idx + pool[1]) & 0x80) == 0) && (pool[0] + offset != 0)) {
-                    void* ped = (void*)(pool[0] + offset);
-                    if (!((CPed*)ped)->IsPlayer()) {
+                if (((((unsigned char*)pool->flags)[idx] & 0x80) == 0) && ((char*)pool->objects + offset != 0)) {
+                    CPed* ped = (CPed*)((char*)pool->objects + offset);
+                    if (!ped->IsPlayer()) {
                         int j = 4;
                         do {
                             unsigned int mask = GetPedTypeBit(j);
-                            ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(4, mask);
+                            ped->m_acquaintance.SetAsAcquaintance(4, mask);
                         } while (++j <= 0x16);
-                        CEntity* nearest = ((CPedIntelligence*)*(char**)((char*)ped + 0x47c))->m_pedScanner.GetClosestPedInRange();
+                        CEntity* nearest = ped->m_intelligence->m_pedScanner.GetClosestPedInRange();
                         if (nearest) {
                             CEventAcquaintancePedHate ev((CPed*)nearest);
                             ev.field_e = 1000;
-                            ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add(&ev, false);
+                            ped->m_intelligence->GetEventGroup()->Add(&ev, false);
                         }
                     }
                 }
@@ -1059,22 +1060,22 @@ void Func_43c0a0() {
 void BulkCall_43c1f0() {
     gPedHatePlayer = (gPedHatePlayer == 0);
     if (gPedHatePlayer) {
-        int* pool = (int*)gPedPool;
-        int idx = pool[2];
+        ObjectPool<CPed>* pool = gPedPool;
+        int idx = pool->size;
         if (idx != 0) {
             int offset = idx * 0x7c4;
             do {
                 idx--;
                 offset -= 0x7c4;
-                if (((*(unsigned char*)(idx + pool[1]) & 0x80) == 0) && (pool[0] + offset != 0)) {
-                    void* ped = (void*)(pool[0] + offset);
-                    if (!((CPed*)ped)->IsPlayer()) {
+                if (((((unsigned char*)pool->flags)[idx] & 0x80) == 0) && ((char*)pool->objects + offset != 0)) {
+                    CPed* ped = (CPed*)((char*)pool->objects + offset);
+                    if (!ped->IsPlayer()) {
                         unsigned int mask = GetPedTypeBit(0);
-                        ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(4, mask); // offset was 0x4bc: asm 0x43c276 is lea ecx,[esi+0x4e0]
+                        ped->m_acquaintance.SetAsAcquaintance(4, mask); // offset was 0x4bc: asm 0x43c276 is lea ecx,[esi+0x4e0]
                         CPlayerPed* player = FindPlayerPed(-1);
                         CEventAcquaintancePedHate ev((CPed*)player);
                         ev.field_e = 1000;
-                        ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add(&ev, false);
+                        ped->m_intelligence->GetEventGroup()->Add(&ev, false);
                     }
                 }
             } while (idx != 0);

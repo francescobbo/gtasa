@@ -21,8 +21,11 @@ CTaskComplexFallToDeath::CTaskComplexFallToDeath(unsigned char param_2, int* par
     m_nAnimId = -1;
     m_nAnimId1 = -1;
     m_nFallToDeathDir = param_2;
-    *(unsigned char*)((intptr_t)this + 0x21) =
-        ((param_5 & 1) * '\x02' | param_4 & 1) * '\b' | *(unsigned char*)((intptr_t)this + 0x21) & 0xe0;
+    field_21_b0 = 0;
+    field_21_b1 = 0;
+    field_21_b2 = 0;
+    field_21_b3 = param_4 & 1;
+    field_21_b4 = param_5 & 1;
 }
 
 extern float gLayoutDraft_8a2478;                // 0x8a2478

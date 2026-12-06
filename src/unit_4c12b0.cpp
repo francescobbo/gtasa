@@ -187,7 +187,6 @@ void CEventHandler::ComputePedToFleeResponse(CEvent* ev, CTask* active, CTask* s
 // its attractor has space
 // 0x4c2cb0
 void CEventHandler::ComputeAttractorResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    char* e = (char*)ev;
     C2dEffect* fx = ((CEventAttractor*)ev)->m_2dEffect;
     CEntity* entity = ((CEventAttractor*)ev)->m_entity;
     if (ev->GetEventType() == 0x1b && !entity)
@@ -259,7 +258,6 @@ void CEventHandler::ComputeObjectCollisionResponse(CEvent* event, CTask*, CTask*
 
 // 0x4c4230
 void CEventHandler::ComputePassObjectResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    char* e = (char*)ev;
     CTask* t = new CTaskComplexPassObject(((CEventPassObject*)ev)->m_giver, ((CEventPassObject*)ev)->m_dontPassObject);
     m_EventResponseTask = t;
 }

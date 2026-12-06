@@ -66,30 +66,30 @@ void ShutdownEntryExits_4437b0() {
 
 // 0x443870
 void ShutdownEntryExitsLevel_443870() {
-    int* pool = ((int*)gEntryExits);
-    int i = pool[2];
+    ObjectPool<CEntryExit>* pool = gEntryExits;
+    int i = pool->size;
     if (i != 0) {
         int off = i * 0x3c;
         do {
             i--;
             off -= 0x3c;
-            if ((*(unsigned char*)(i + pool[1]) & 0x80) == 0) {
-                CEntryExit* entry = (CEntryExit*)((char*)pool[0] + off);
+            if (!pool->flags[i].free) {
+                CEntryExit* entry = &pool->objects[i]; // off == i * 0x3c
                 if (entry != 0) {
                     entry->m_Flags |= 0x4000;
                     if ((entry->m_Flags & 0x8000) != 0 && !gEntryExits->flags[i].free) {
-                        char* item = (char*)gEntryExits->objects + off;
+                        CEntryExit* item = &gEntryExits->objects[i];
                         gEntryExitTree->DeleteItem(item);
-                        int* p = ((int*)gEntryExits);
-                        int idx = (item - (char*)p[0]) / 0x3c;
-                        *(unsigned char*)(p[1] + idx) |= 0x80;
-                        if (idx < p[3]) {
-                            p[3] = idx;
+                        ObjectPool<CEntryExit>* p = gEntryExits;
+                        int idx = item - p->objects;
+                        p->flags[idx].free = 1;
+                        if (idx < p->firstFree) {
+                            p->firstFree = idx;
                         }
                     }
                 }
             }
-            pool = ((int*)gEntryExits);
+            pool = gEntryExits;
         } while (i != 0);
     }
     Func_441cc0(0);
@@ -111,7 +111,7 @@ void UpdateEntryExits() {
         busy = 1;
     if (!g_9e22a4) {
         CPtrList list;
-        CVector* cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+        CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         float cx = cam->x + gCamFront_bfcdcc.x * 30.0;
         float cy = cam->y + gCamFrontY * 30.0;
         CRect r;
@@ -135,7 +135,7 @@ void UpdateEntryExits() {
                 continue;
             if (busy || !GetIsTimeInRange(e->m_TimeOn, e->m_TimeOff))
                 continue;
-            cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+            cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
             float dx = p.x - cam->x, dy = p.y - cam->y;
             float d = dx * dx + dy * dy + 0.0f * 0.0f;
             if (!(d < 1600.0))

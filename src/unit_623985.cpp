@@ -961,14 +961,14 @@ unsigned int Func_625390(int param_1, int param_2) {
 // 0x624c90
 void CPedIntelligence::Func_624c90(CTask* param_2) {
     CPedIntelligence* param_1 = this;
-    ((CTaskManager*)((void*)((char*)param_1 + 4)))->HasTaskSecondary((CTask*)(intptr_t)((void*)param_2));
+    param_1->m_TaskMgr.HasTaskSecondary(param_2);
     return;
 }
 
 // 0x624ca0
 void CPedIntelligence::Func_624ca0(CEvent* param_2) {
     CPedIntelligence* param_1 = this;
-    ((CEventGroup*)((void*)((char*)param_1 + 0x68)))->HasEvent((CEvent*)(intptr_t)((intptr_t)param_2));
+    param_1->GetEventGroup()->HasEvent(param_2);
     return;
 }
 

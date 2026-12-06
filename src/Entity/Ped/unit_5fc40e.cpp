@@ -325,7 +325,6 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     CVector* pp = PosOf_5fd(this);
     float* vi;
     CMatrix* m;
-    float* pf;
     float param2 = (float)door;
     float t, step, lift;
     bool ok = false;
@@ -354,17 +353,15 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     if (!((CVehicle*)veh)->IsOnItsSide() || ((CVehicle*)veh)->m_nVehicleType == 9) {
         if (param2 != 0.0f) {
             tmp = Func_674f20((CVehicle*)veh, (int)param2);
-            pf = (float*)&tmp;
-            cur.x = pf[0];
-            cur.y = pf[1];
-            cur.z = pf[2];
+            cur.x = tmp.x;
+            cur.y = tmp.y;
+            cur.z = tmp.z;
             ok = ClearAt_5fc40e(this, &vehPos, cur);
             if (!ok && ((CVehicle*)veh)->m_nVehicleType == 9 && (door == 10 || door == 11)) {
                 tmp = Func_674f20((CVehicle*)veh, door == 11 ? 9 : 8);
-                pf = (float*)&tmp;
-                cur.x = pf[0];
-                cur.y = pf[1];
-                cur.z = pf[2];
+                cur.x = tmp.x;
+                cur.y = tmp.y;
+                cur.z = tmp.z;
                 ok = ClearAt_5fc40e(this, &vehPos, cur);
             }
         }
@@ -478,14 +475,14 @@ void CPed::MoveToNearbyFreeSpot() {
     float z = me->z;
 
     for (int iy = 15; iy != 0; iy--) {
-        float* ref = (float*)this->GetPosition();
-        CVector p = {ref[0] - (float)gOrigin_8a2570, y, z};
+        CVector* ref = this->GetPosition();
+        CVector p = {ref->x - (float)gOrigin_8a2570, y, z};
         for (int ix = 15; ix != 0; ix--) {
             Func_624a40(&p);
             if (TestSphereAgainstWorld(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 1, 0, 0, 1, 0, 0) == 0) {
-                ref = (float*)this->GetPosition();
-                float d = (p.z - ref[2]) * (p.z - ref[2]) + (p.x - ref[0]) * (p.x - ref[0]) +
-                          (p.y - ref[1]) * (p.y - ref[1]);
+                ref = this->GetPosition();
+                float d = (p.z - ref->z) * (p.z - ref->z) + (p.x - ref->x) * (p.x - ref->x) +
+                          (p.y - ref->y) * (p.y - ref->y);
                 lastProbe = TestSphereAgainstWorld(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 0, 1, 0, 0, 0, 0);
                 if (lastProbe == 0) {
                     if (d < best1) {
@@ -526,11 +523,11 @@ bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** h
 // 0x5fd2b0
 bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
     CEntity* self = (CEntity*)this;
-    float* sp = (float*)PosOf_5fd(self);
-    float* op = (float*)PosOf_5fd(other);
+    CVector* sp = PosOf_5fd(self);
+    CVector* op = PosOf_5fd(other);
     float* up = &self->m_matrix->up.x;
-    float dx = op[0] - sp[0];
-    float dy = op[1] - sp[1];
+    float dx = op->x - sp->x;
+    float dy = op->y - sp->y;
     if (!flag) {
         if (dy * up[1] + dx * up[0] < g_8a1d68)
             return false;
@@ -538,8 +535,8 @@ bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
         if (gFlt_8a1bc4 <= dist)
             return false;
     }
-    float from[3] = {sp[0], sp[1], sp[2] + 1.0f};
-    float to[3] = {op[0], op[1], op[2]};
+    float from[3] = {sp->x, sp->y, sp->z + 1.0f};
+    float to[3] = {op->x, op->y, op->z};
     if ((other->m_typeStatus & 7) == 3)
         to[2] += 1.0f;
     CColPoint cp;
@@ -548,11 +545,11 @@ bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
     return hit == 0;
 }
 
-static float DistTo_5fd(float* ref, CEntity* e) {
-    float* p = (float*)PosOf_5fd(e);
-    float dx = ref[0] - p[0];
-    float dy = ref[1] - p[1];
-    float dz = ref[2] - p[2];
+static float DistTo_5fd(CVector* ref, CEntity* e) {
+    CVector* p = PosOf_5fd(e);
+    float dx = ref->x - p->x;
+    float dy = ref->y - p->y;
+    float dz = ref->z - p->z;
     return sqrt(dx * dx + dy * dy + dz * dz);
 }
 
@@ -561,11 +558,11 @@ void CPed::Func_5fd430(CEntity** arr, int lo, int hi) {
     while (lo < hi) {
         int i = lo;
         int j = hi;
-        float pivot = DistTo_5fd((float*)PosOf_5fd((CEntity*)this), arr[(lo + hi) / 2]);
+        float pivot = DistTo_5fd(PosOf_5fd((CEntity*)this), arr[(lo + hi) / 2]);
         do {
-            while (DistTo_5fd((float*)GetPosition(), arr[i]) < pivot)
+            while (DistTo_5fd(GetPosition(), arr[i]) < pivot)
                 i++;
-            while (pivot < DistTo_5fd((float*)GetPosition(), arr[j]))
+            while (pivot < DistTo_5fd(GetPosition(), arr[j]))
                 j--;
             if (j < i)
                 break;

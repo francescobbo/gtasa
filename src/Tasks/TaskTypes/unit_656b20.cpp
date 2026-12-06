@@ -449,7 +449,7 @@ void __stdcall PutAwayPhone_656da0(CPed* ped) {
     ped->SetCurrentWeapon(ped->m_nSavedWeapon);
     ped->m_nSavedWeapon = 55;
     if (ped->m_playerData)
-        ((char*)ped->m_playerData)[0x85] = 0;
+        ped->m_playerData->m_bDontAllowWeaponChange = 0;
 }
 
 // 0x656df0
@@ -528,7 +528,7 @@ CTask* CTaskComplexUseMobilePhone::CreateFirstSubTask(CPed* p) {
         ped->SetCurrentWeapon(0);
     }
     if (ped->m_playerData)
-        ((char*)ped->m_playerData)[0x85] = 1;
+        ped->m_playerData->m_bDontAllowWeaponChange = 1;
     if (ped->IsPlayer())
         gCamera.ClearPlayerWeaponMode();
     CTaskSimpleStandStill stand(0, false, false, 8.0f);
@@ -542,7 +542,7 @@ CTask* CTaskComplexUseMobilePhone::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* t = m_pSubTask;
     if (ped->m_playerData)
-        ((char*)ped->m_playerData)[0x85] = 1;
+        ped->m_playerData->m_bDontAllowWeaponChange = 1;
     if (m_pSubTask->GetTaskType() != 0xca) {
         CAnimBlendAssociation* in = GetAssociation(ped->m_rwObject, 0x91);
         CAnimBlendAssociation* out = GetAssociation(ped->m_rwObject, 0x92);
@@ -562,13 +562,13 @@ CTask* CTaskComplexUseMobilePhone::ControlSubTask(CPed* p) {
         }
     }
     if (ped->m_playerData) {
-        ((char*)ped->m_playerData)[0x84] = 1;
+        ped->m_playerData->m_bPlayerSprintDisabled = 1;
         if (ped->m_playerData->m_fTimeCanRun < 0.0f)
             ped->m_playerData->m_fTimeCanRun = 0.0f;
         CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)(ped->m_intelligence)->Func_61d280(0);
         if (onFoot)
             onFoot->PlayerControlZelda(ped, 1);
-        ((char*)ped->m_playerData)[0x84] = 0;
+        ped->m_playerData->m_bPlayerSprintDisabled = 0;
     }
     return t;
 }
@@ -597,7 +597,7 @@ CTask* CTaskComplexUseGoggles::CreateNextSubTask(CPed* p) {
 // 0x657490
 CTask* CTaskComplexUseGoggles::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
-    ((char*)ped->m_playerData)[0x85] = 1;
+    ped->m_playerData->m_bDontAllowWeaponChange = 1;
     if (!ped->m_pGogglesObject)
         return new CTaskSimpleRunAnim(0x20, 0xe0, 4.0f, 0x645, "GogglesOn", 0);
     return new CTaskSimpleRunAnim(0x20, 0xe0, 4.0f, 0x646, "GogglesOff", 0);
@@ -607,15 +607,15 @@ CTask* CTaskComplexUseGoggles::CreateFirstSubTask(CPed* p) {
 CTask* CTaskComplexUseGoggles::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* t = m_pSubTask;
-    ((char*)ped->m_playerData)[0x85] = 1;
+    ped->m_playerData->m_bDontAllowWeaponChange = 1;
     if (ped->m_playerData) {
-        ((char*)ped->m_playerData)[0x84] = 1;
+        ped->m_playerData->m_bPlayerSprintDisabled = 1;
         if (ped->m_playerData->m_fTimeCanRun < 0.0f)
             ped->m_playerData->m_fTimeCanRun = 0.0f;
         CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)(ped->m_intelligence)->Func_61d280(0);
         if (onFoot)
             onFoot->PlayerControlZelda(ped, 1);
-        ((char*)ped->m_playerData)[0x84] = 0;
+        ped->m_playerData->m_bPlayerSprintDisabled = 0;
     }
     return t;
 }
@@ -1702,7 +1702,7 @@ CTaskComplexUseSequence::~CTaskComplexUseSequence() {
 bool CTaskComplexUseSequence::MakeAbortable(CPed* p, int b, CEvent* e) {
     CEvent* ev = e;
     bool r = m_pSubTask->MakeAbortable(p, b, e);
-    if (r && ev && ev->GetEventType() == 9 && *((char*)ev + 0x40) && *((char*)ev + 0xc)) {
+    if (r && ev && ev->GetEventType() == 9 && ((CEventDamage*)ev)->response.field_8 && ((CEventDamage*)ev)->m_bAddToEventGroup) {
         CTaskComplexSequence* s = &gSequences[m_nSequenceIndex];
         if (--s->m_RefCnt == 0 && s->m_bFlushTasks) {
             s->m_bFlushTasks = 0;

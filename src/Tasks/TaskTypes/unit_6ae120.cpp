@@ -155,7 +155,7 @@ void CTaskComplexPartner::Func_6ae300(CPed* ped, CVector* out1, CVector* out2) {
 // 0x6ae610
 int CTaskComplexPartner::GetPartnerState() {
     CTask* t = (&m_partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(m_taskId);
-    return t ? ((char*)t)[0x59] : 0;
+    return t ? ((CTaskComplexPartner*)t)->m_partnerState : 0;
 }
 
 // 0x6ae640
@@ -554,12 +554,12 @@ CTaskComplexBeInCouple::CTaskComplexBeInCouple(CPed* p, char a, char b, char c, 
 bool CTaskComplexBeInCouple::MakeAbortable(CPed* a, int b, CEvent* c) {
     CEvent* e = c;
     if (m_Partner && e && e->HasEditableResponse()) {
-        CEvent* eb = e;
-        char saved = ((char*)eb)[0xc];
-        ((char*)eb)[0xc] = 0;
+        CEventEditableResponse* eb = (CEventEditableResponse*)e;
+        bool saved = eb->m_bAddToEventGroup;
+        eb->m_bAddToEventGroup = 0;
         if (e->GetEventType() == 9 || e->GetEventType() == 0x1f || e->GetEventType() == 0xf)
             (m_Partner)->m_intelligence->GetEventGroup()->Add(e, false);
-        ((char*)eb)[0xc] = saved;
+        eb->m_bAddToEventGroup = saved;
     }
     AbortArmIK(a);
     return true;
@@ -998,7 +998,7 @@ static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
     void* m = CTask::operator new(0x58);
     CTaskComplexSeekEntityXYOffset* s = (CTaskComplexSeekEntityXYOffset*)(m ? (char*)::new (m) CTaskComplexSeekEntityXYOffset((CEntity*)t->m_TargetPed, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0) : 0);
     s->calc.offset = t->field_14;
-    ((char*)s)[0x54] |= 8;
+    s->flags |= 8;
     s->moveState = 7;
     return (CTask*)s;
 }
@@ -1180,7 +1180,7 @@ bool CTaskComplexPartner::Func_6ae5d0(int a0) {
         CPedIntelligence* intel = m_partner->m_intelligence;
         CTask* task = (&intel->m_TaskMgr)->FindActiveTaskByType(m_taskId);
         if (task) {
-            int owner = *(int*)((char*)task + 0x38);
+            int owner = (int)(intptr_t)((CTaskComplexPartner*)task)->m_partner;
             if (owner == a0)
                 return true;
         }

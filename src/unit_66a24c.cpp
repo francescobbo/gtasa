@@ -44,7 +44,7 @@ bool CTaskSimpleCarSetTempAction::ProcessPed(CPed* p) {
 // 0x66a300
 CTask* CTaskComplexDriveToPoint::Drive(CPed* ped) {
     CTask* ret = m_pSubTask;
-    CEntity* veh = m_Veh;
+    CVehicle* veh = m_Veh;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement.x;
     CVector* target = &m_Point;
     float x = target->x - vp->x;
@@ -52,16 +52,16 @@ CTask* CTaskComplexDriveToPoint::Drive(CPed* ped) {
     float z = target->z - vp->z;
     float dist = sqrtf(y * y + x * x + z * z);
     if (this->m_Radius > dist) {
-        ((char*)veh)[0x3ba] = 0;
+        veh->m_autoPilot.m_nCarMission = 0; // vehicle byte +0x3ba
         field_38 = 1;
         return 0;
     }
-    if (dist < 3.0f && !((char*)veh)[0x3ba]) {
+    if (dist < 3.0f && !veh->m_autoPilot.m_nCarMission) {
         field_38 = 1;
         return 0;
     }
-    if (!((char*)veh)[0x3d0])
-        ((char*)veh)[0x3d0] = (char)(int)m_CruiseSpeed;
+    if (!veh->m_autoPilot.m_nCruiseSpeed)
+        veh->m_autoPilot.m_nCruiseSpeed = (unsigned char)(int)m_CruiseSpeed; // vehicle byte +0x3d0
     if (Func_66a130(ped)) {
         field_38 = 1;
         return 0;

@@ -59,13 +59,13 @@ void Func_5ccb00(int model, RwObject* clump) {
 void CCutsceneObject::SetModelIndex(int id) {
     CEntity::SetModelIndex(id);
     RwObject* rw = m_rwObject;
-    if (*(char*)rw == 2) {
+    if (rw->type == 2) {
         InitClumpAnimData(rw);
         *(float**)(*(char**)((char*)m_rwObject + gPluginAnim) + 0xc) = m_moveSpeed;
         **(unsigned char**)(*(char**)((char*)m_rwObject + gPluginAnim) + 0x10) |= 0x10;
         Func_5ccb00(id, m_rwObject);
     }
-    ((char*)gModelInfos[id])[0xc] = (char)0xff;
+    gModelInfos[id]->m_nAlpha = 0xff;
 }
 
 // the attachment's matrix (a bone of m_attachTo, or the rw frame m_attachBone) into m_matrix
@@ -75,7 +75,7 @@ static void FollowAttachment_5cca(CCutsceneObject* o, bool updateBones) {
         if (updateBones) // only 0x5ccbf0 updates the target's bones first
             o->m_attachTo->UpdateRpHAnim();
         void* hier = GetAnimHierarchyFromClump(o->m_attachTo->m_rwObject);
-        CMatrix t((RwMatrix*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + o->m_attachBone * 0x40), false);
+        CMatrix t(&RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[o->m_attachBone], false);
         m->Func_5b1e10(&t);
         t.~CMatrix();
     } else {

@@ -462,19 +462,19 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
         CDarkel::InterruptedWeaponTypeSelected = (unsigned int)player->m_weapons[player->m_currentWeaponSlot].type;
         (FindPlayerPed(-1))->Func_60bf60((int)CDarkel::InterruptedWeaponTypeSelected, gBranchDraft_8a2478);
 
-        unsigned int* wInfo = (unsigned int*)GetWeaponInfo_7771e0(actualWeapon, 1);
-        int slot = *(int*)((char*)wInfo + 0x14);
+        CWeaponInfo* wInfo = GetWeaponInfo_7771e0(actualWeapon, 1);
+        int slot = wInfo->slot;
         player = FindPlayerPed(-1);
         CDarkel::InterruptedWeaponType = (unsigned int)player->m_weapons[slot].type;
 
-        wInfo = (unsigned int*)GetWeaponInfo_7771e0(actualWeapon, 1);
-        slot = *(int*)((char*)wInfo + 0x14);
+        wInfo = GetWeaponInfo_7771e0(actualWeapon, 1);
+        slot = wInfo->slot;
         player = FindPlayerPed(-1);
         CDarkel::AmmoInterruptedWeapon = (unsigned int)player->m_weapons[slot].total;
 
         if (CDarkel::InterruptedWeaponType != 0) {
-            wInfo = (unsigned int*)GetWeaponInfo_7771e0((int)CDarkel::InterruptedWeaponType, 1);
-            gModelInfos[*(int*)((char*)wInfo + 0xc)]->AddRef();
+            wInfo = GetWeaponInfo_7771e0((int)CDarkel::InterruptedWeaponType, 1);
+            gModelInfos[wInfo->model]->AddRef();
         }
 
         for (int i = 0; i < 2; ++i) {
@@ -494,15 +494,15 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
             player = FindPlayerPed(-1);
             char activeSlot = player->m_currentWeaponSlot;
             CPed* p2 = FindPlayerPed(-1);
-            wInfo = (unsigned int*)GetWeaponInfo_7771e0(p2->m_weapons[p2->m_currentWeaponSlot].type, 1);
+            wInfo = GetWeaponInfo_7771e0(p2->m_weapons[p2->m_currentWeaponSlot].type, 1);
             int clipAmmo;
-            if (player->m_weapons[activeSlot].total < (int)*(short*)((char*)wInfo + 0x20)) {
+            if (player->m_weapons[activeSlot].total < (int)wInfo->clipSize) {
                 player = FindPlayerPed(-1);
                 clipAmmo = player->m_weapons[player->m_currentWeaponSlot].total;
             } else {
                 player = FindPlayerPed(-1);
-                wInfo = (unsigned int*)GetWeaponInfo_7771e0(player->m_weapons[player->m_currentWeaponSlot].type, 1);
-                clipAmmo = (int)*(short*)((char*)wInfo + 0x20);
+                wInfo = GetWeaponInfo_7771e0(player->m_weapons[player->m_currentWeaponSlot].type, 1);
+                clipAmmo = (int)wInfo->clipSize;
             }
             p2 = FindPlayerPed(-1);
             p2->m_weapons[p2->m_currentWeaponSlot].inClip = clipAmmo;

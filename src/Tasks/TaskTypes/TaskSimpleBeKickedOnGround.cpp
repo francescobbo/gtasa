@@ -57,7 +57,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
     unsigned short* puVar1;
     unsigned char bVar2;
     unsigned int* puVar3;
-    int* piVar4;
+    CAnimBlendAssociation* piVar4;
     unsigned int uVar5;
     int iVar6;
     int iVar7;
@@ -71,8 +71,8 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
         return;
     }
     puVar3 = FirstAssocWithFlag((int)(intptr_t)param_2->m_rwObject, (unsigned short)(0x800));
-    piVar4 = (int*)CAnimManager::BlendAnimation(param_2->m_rwObject,(int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int*)0x0) & 3) + 0x24), (float)(g_8a251c));
-    this->m_Anim = (CAnimBlendAssociation*)piVar4;
+    piVar4 = CAnimManager::BlendAnimation(param_2->m_rwObject,(int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int*)0x0) & 3) + 0x24), (float)(g_8a251c));
+    this->m_Anim = piVar4;
     this->m_Anim->SetCurrentTime((float)(0.0));
     this->m_Anim->flags = this->m_Anim->flags | 1;
     this->m_Anim->flags = this->m_Anim->flags & 0xfff7;

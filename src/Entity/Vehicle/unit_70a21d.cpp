@@ -283,7 +283,7 @@ void CVehicle::SetRemap(int a) {
         return;
     }
     CBaseModelInfo* info = gModelInfos[this->m_modelIndex];
-    int want = ((short*)info)[0x17d + (short)a];
+    int want = ((CVehicleModelInfo*)info)->m_anRemapTxds[(short)a];
     int cur = this->m_nPreviousRemapTxd;
     if (want == cur)
         return;

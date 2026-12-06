@@ -2,10 +2,12 @@
 #include <stddef.h> // intptr_t
 
 #include "EventGroup.h"
+#include "Ped.h"
+#include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x655c00
-bool CTaskSimplePlayerOnFire::Func_655c00(void* ped) {
-    ((CEventGroup*)(*(int*)((char*)ped + 0x47c) + 0x68))->Add((CEvent*)(this->field_8), false);
+bool CTaskSimplePlayerOnFire::Func_655c00(CPed* ped) {
+    ped->m_intelligence->GetEventGroup()->Add((CEvent*)(this->field_8), false);
     return true;
 }

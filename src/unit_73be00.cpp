@@ -431,10 +431,10 @@ bool CEntity::IsOccluded() {
     float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphereRadius * sy * 0.9;
     for (int i = 0; i < gNumActiveOccluders_cd42a0; i++) {
         CActiveOccluder* o = &gActiveOccluders_cd8bd8[i];
-        float* box = (float*)gModelInfos[m_modelIndex]->m_pColModel;
-        if (!(o->dist < s.z - box[9]))
+        CColModel* cm = gModelInfos[m_modelIndex]->m_pColModel;
+        if (!(o->dist < s.z - cm->m_boundSphereRadius))
             continue;
-        if (o->ScreenPointInside(s.x, s.y, r) && o->PointBehind(c, box[9]))
+        if (o->ScreenPointInside(s.x, s.y, r) && o->PointBehind(c, cm->m_boundSphereRadius))
             return true;
         if (!o->ScreenPointInside(s.x, s.y, 0.0f))
             continue;
@@ -444,22 +444,22 @@ bool CEntity::IsOccluded() {
             AllocateMatrix();
             m_placement.UpdateMatrix(m_matrix);
         }
-        MultiplyMatrixWithVector(&p, m_matrix, (CVector*)box);
+        MultiplyMatrixWithVector(&p, m_matrix, &cm->m_vecMin);
         if (!CornerHidden_73d(o, &p))
             vis = true;
-        box = (float*)gModelInfos[m_modelIndex]->m_pColModel;
+        cm = gModelInfos[m_modelIndex]->m_pColModel;
         if (!m_matrix) {
             AllocateMatrix();
             m_placement.UpdateMatrix(m_matrix);
         }
-        p = *MultiplyMatrixWithVector(&q, m_matrix, (CVector*)(box + 3));
+        p = *MultiplyMatrixWithVector(&q, m_matrix, &cm->m_vecMax);
         if (vis || !CornerHidden_73d(o, &p))
             vis = true;
-        box = (float*)gModelInfos[m_modelIndex]->m_pColModel;
+        cm = gModelInfos[m_modelIndex]->m_pColModel;
         CVector k1;
-        k1.x = box[0];
-        k1.y = box[4];
-        k1.z = box[5];
+        k1.x = cm->m_vecMin.x;
+        k1.y = cm->m_vecMax.y;
+        k1.z = cm->m_vecMax.z;
         if (!m_matrix) {
             AllocateMatrix();
             m_placement.UpdateMatrix(m_matrix);
@@ -467,11 +467,11 @@ bool CEntity::IsOccluded() {
         p = *MultiplyMatrixWithVector(&q, m_matrix, &k1);
         if (vis || !CornerHidden_73d(o, &p))
             vis = true;
-        box = (float*)gModelInfos[m_modelIndex]->m_pColModel;
+        cm = gModelInfos[m_modelIndex]->m_pColModel;
         CVector k2;
-        k2.x = box[3];
-        k2.y = box[1];
-        k2.z = box[2];
+        k2.x = cm->m_vecMax.x;
+        k2.y = cm->m_vecMin.y;
+        k2.z = cm->m_vecMin.z;
         if (!m_matrix) {
             AllocateMatrix();
             m_placement.UpdateMatrix(m_matrix);
@@ -479,21 +479,21 @@ bool CEntity::IsOccluded() {
         p = *MultiplyMatrixWithVector(&q, m_matrix, &k2);
         if (vis || !CornerHidden_73d(o, &p))
             continue;
-        box = (float*)gModelInfos[m_modelIndex]->m_pColModel;
-        if ((box[3] - box[0] <= 60.0 && box[4] - box[1] <= 60.0) || box[5] - box[2] <= 30.0)
+        cm = gModelInfos[m_modelIndex]->m_pColModel;
+        if ((cm->m_vecMax.x - cm->m_vecMin.x <= 60.0 && cm->m_vecMax.y - cm->m_vecMin.y <= 60.0) || cm->m_vecMax.z - cm->m_vecMin.z <= 30.0)
             return true;
         CVector k3;
-        k3.x = box[0];
-        k3.y = box[1];
-        k3.z = box[5];
+        k3.x = cm->m_vecMin.x;
+        k3.y = cm->m_vecMin.y;
+        k3.z = cm->m_vecMax.z;
         p = *MultiplyMatrixWithVector(&q, GetMatrix(), &k3);
         if (!CornerHidden_73d(o, &p))
             vis = true;
-        box = (float*)gModelInfos[m_modelIndex]->m_pColModel;
+        cm = gModelInfos[m_modelIndex]->m_pColModel;
         CVector k4;
-        k4.x = box[3];
-        k4.y = box[1];
-        k4.z = box[5];
+        k4.x = cm->m_vecMax.x;
+        k4.y = cm->m_vecMin.y;
+        k4.z = cm->m_vecMax.z;
         p = *MultiplyMatrixWithVector(&q, GetMatrix(), &k4);
         if (!vis && CornerHidden_73d(o, &p))
             return true;

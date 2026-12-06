@@ -164,7 +164,7 @@ int CTaskComplexLeaveCar::GetTaskType() { return 704; }
 CTaskComplexLeaveCar::~CTaskComplexLeaveCar() {
     if (m_pTargetVehicle) {
         m_pTargetVehicle->ClearGettingOutFlags(m_nDoorFlagsSet);
-        *((unsigned char*)m_pTargetVehicle + 0x485) -= m_nNumGettingInSet;
+        m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInSet;
         ((CEntity*)m_pTargetVehicle)->CleanUpOldReference((CEntity**)&m_pTargetVehicle);
     }
     if (field_1c)
@@ -443,9 +443,9 @@ CTaskComplexCarDrive::~CTaskComplexCarDrive() {
     CTaskComplexCarDriveWander* w = (CTaskComplexCarDriveWander*)this; // the fields every car drive task has
     if (w->m_Veh) {
         if (w->m_bIsCarSetUp) {
-            ((char*)w->m_Veh)[0x3b9] = w->m_OriginalDrivingStyle;
-            ((char*)w->m_Veh)[0x3ba] = w->field_1e;
-            ((char*)w->m_Veh)[0x3d0] = w->field_1f;
+            w->m_Veh->m_autoPilot.m_nCarDrivingStyle = w->m_OriginalDrivingStyle;
+            w->m_Veh->m_autoPilot.m_nCarMission = w->field_1e;
+            w->m_Veh->m_autoPilot.m_nCruiseSpeed = w->field_1f;
         }
         if (w->m_Veh)
             w->m_Veh->CleanUpOldReference((CEntity**)&w->m_Veh);

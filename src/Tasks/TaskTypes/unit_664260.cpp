@@ -80,7 +80,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed* pp, int prio, CEvent* ev) {
         }
         m_pTargetVehicle->ClearGettingOutFlags(m_nDoorFlagsSet);
         m_nDoorFlagsSet = 0;
-        *((char*)m_pTargetVehicle + 0x485) -= m_nNumGettingInSet;
+        m_pTargetVehicle->m_nNumGettingIn -= m_nNumGettingInSet;
         m_nNumGettingInSet = 0;
         return true;
     }
@@ -275,7 +275,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
                 if (!Func_676ba0((void*)m_pTargetVehicle, door, 0))
                     goto force;
                 veh = m_pTargetVehicle;
-                if ((veh->m_pHandling->m_nModelFlags & 0x8000) && veh->m_nVehicleType == 0 && *(int*)((char*)veh + 0x648 + door * 4) == 0) {
+                if ((veh->m_pHandling->m_nModelFlags & 0x8000) && veh->m_nVehicleType == 0 && ((CAutomobile*)veh)->m_aCarNodes[door] == 0) {
                     Func_65f210(ped);
                     ped->SetPedState(0);
                     this->Func_65f300(ped);

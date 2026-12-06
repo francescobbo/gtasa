@@ -54,8 +54,8 @@ extern int gStandStillTime_8b89c4;                          // 0x8b89c4
 extern float g_8badfc, g_8bae00;                            // 0x8badfc 0x8bae00
 extern int gGoToTime_8bae04;                                // 0x8bae04
 extern char g_abbe24;                                       // 0xabbe24
-void WorldRemove(char* e);                                  // 0x57c480
-void WorldAdd(char* e);                                     // 0x57c410
+void WorldRemove(class CEntity* e);                                  // 0x57c480
+void WorldAdd(class CEntity* e);                                     // 0x57c410
 void IncrementStat_572cd0(unsigned short stat, float v);    // 0x572cd0
 float Func_56f540(unsigned short a0);                       // 0x56f540
 void SetStatValue(unsigned short stat, float v);            // 0x570900
@@ -229,7 +229,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 time = 20000;
             else if (time == -2)
                 time = atVeh ? 0x7fffffff : -1;
-            CEntity* target = (CEntity*)(atVeh ? (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam) : (char*)gPedPool->GetAtRef(gScriptParams[1].iParam));
+            CEntity* target = atVeh ? (CEntity*)gVehiclePool->GetAtRef(gScriptParams[1].iParam) : (CEntity*)gPedPool->GetAtRef(gScriptParams[1].iParam);
             int how = atVeh ? -1 : 5;
             if (ped != -1) {
                 gIkMgr.Func_636750(atVeh ? "COMMAND_TASK_LOOK_AT_VEHICLE" : "COMMAND_TASK_LOOK_AT",
@@ -303,7 +303,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 if (t)
                     ::new (t) CTaskComplexEnterCarAsPassengerTimed((CVehicle*)veh, door, time, true);
             }
-            *(int*)((char*)t + 0x1c) = g_945740_lb; // unchecked, as in the original
+            ((CTaskComplexEnterCarAsPassengerTimed*)t)->m_MoveState = g_945740_lb; // unchecked, as in the original
             g_945740_lb = 6;
             GivePedScriptedTask(ped, t, command);
             return 0;
@@ -362,9 +362,9 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             if (gScriptParams[1].iParam) {
                 v->m_physicalFlags &= ~0x4000u;
                 if (missionCleanup) {
-                    WorldRemove((char*)v);
+                    WorldRemove(v);
                     v->m_flags |= 0x40000;
-                    WorldAdd((char*)v);
+                    WorldAdd(v);
                 }
             } else {
                 v->m_physicalFlags |= 0x4000;
@@ -440,7 +440,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             cur.y = cur.y + res->y;
             cur.z = cur.z + res->z;
             if (o->m_flagBits.bit2) {
-                ((void(__thiscall*)(char*, int))(*(void***)o)[0x10 / 4])((char*)o, 0);
+                ((void(__thiscall*)(void*, int))(*(void***)o)[0x10 / 4])(o, 0);
                 o->AddToMovingList();
             }
             o->m_vecTurnSpeed = cur;
@@ -455,7 +455,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CVector r;
             v = *Multiply3x3_MV(&r, o->m_matrix, &v);
             if (o->m_flagBits.bit2) {
-                ((void(__thiscall*)(char*, int))(*(void***)o)[0x10 / 4])((char*)o, 0);
+                ((void(__thiscall*)(void*, int))(*(void***)o)[0x10 / 4])(o, 0);
                 o->AddToMovingList();
             }
             o->SetTurnSpeed((float)(v.x / 50.0), (float)(v.y / 50.0), (float)(v.z / 50.0));
@@ -506,7 +506,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                     sp.y = sp.y + cy;
                     sp.z = sp.z + cz;
                     if (o->m_flagBits.bit2) {
-                        ((void(__thiscall*)(char*, int))(*(void***)o)[0x10 / 4])((char*)o, 0);
+                        ((void(__thiscall*)(void*, int))(*(void***)o)[0x10 / 4])(o, 0);
                         o->AddToMovingList();
                     }
                     o->m_vecMoveSpeed = sp;
@@ -590,9 +590,9 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             if (gScriptParams[1].iParam) {
                 v->m_physicalFlags &= ~0x4000u;
                 if (missionCleanup) {
-                    WorldRemove((char*)v);
+                    WorldRemove(v);
                     v->m_flags |= 0x40000;
-                    WorldAdd((char*)v);
+                    WorldAdd(v);
                 }
             } else {
                 v->m_physicalFlags |= 0x4000;
@@ -699,7 +699,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5d2: { // task car drive wander (ped, vehicle or -1, speed, style)
             CollectParameters(4);
             int ped = gScriptParams[0].iParam;
-            char* veh = gScriptParams[1].iParam >= 0 ? (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam) : 0;
+            CVehiclePoolSlot* veh = gScriptParams[1].iParam >= 0 ? gVehiclePool->GetAtRef(gScriptParams[1].iParam) : 0;
             CTaskComplexCarDriveWander* t = new CTaskComplexCarDriveWander((CVehicle *)veh, gScriptParams[3].iParam, gScriptParams[2].fParam);
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
@@ -805,7 +805,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5d1: { // task car drive to coord (ped, vehicle or -1, x, y, z, speed, a, model 0: -1 / 1: 0x19f, c)
             CollectParameters(9);
             int ped = gScriptParams[0].iParam;
-            char* veh = gScriptParams[1].iParam >= 0 ? (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam) : 0;
+            CVehiclePoolSlot* veh = gScriptParams[1].iParam >= 0 ? gVehiclePool->GetAtRef(gScriptParams[1].iParam) : 0;
             float pos[3] = {gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam};
             if (pos[2] <= -100.0)
                 pos[2] = FindGroundZFor2DCoord(pos[0], pos[1]);
@@ -1040,7 +1040,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             ((CEntity*)b)->RegisterReference((CEntity**)&a->m_autoPilot.m_TargetEntity);
             char kind = (char)a->m_autoPilot.m_nCarMission;
             if (kind != 0x39 && kind != 0x3a)
-                ((char*)a)[0x3ba] = command == 0x5f1 ? 0x1d : 0x1e;
+                a->m_autoPilot.m_nCarMission = command == 0x5f1 ? 0x1d : 0x1e;
             return 0;
         }
         case 0x5f5: { // task follow node route (ped, x, y, z, move state, time; -1 default, -2 none)
@@ -1064,9 +1064,9 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             int ped = gScriptParams[0].iParam;
             float pos[3] = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             int ms = gScriptParams[4].iParam;
-            char* veh = 0;
+            CVehiclePoolSlot* veh = 0;
             if (gScriptParams[5].iParam >= 0)
-                veh = (char*)gVehiclePool->GetAtRef(gScriptParams[5].iParam);
+                veh = gVehiclePool->GetAtRef(gScriptParams[5].iParam);
             void* t = TaskNew(0x34);
             if (t)
                 t = ::new (t) CTaskComplexGoToPointAnyMeans(ms, (int*)pos, (intptr_t)veh, g_94882c_15, -1);
@@ -1192,12 +1192,12 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             ped->m_nPedFlags &= 0x7fffffff;
             char* fxRec = ((char(*)[0x40])&gScriptAttractors)[fx];
             Func_607180((C2dEffectAttractor*)fxRec, 0, ped, g_8a1efc_15);
-            float* pp = ped->m_matrix ? (float*)&ped->m_matrix->pos : (float*)&ped->m_placement;
+            float* pp = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
             float pos[3] = {pp[0], pp[1], pp[2]};
             ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, (CEntity*)ped);
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
-            WorldAdd((char*)ped);
+            WorldAdd(ped);
             int kind = gScriptParams[3].iParam;
             CTask* t = 0;
             if (kind == 0x5ba) { // stand still
@@ -1216,7 +1216,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 int slot = GetScriptedTaskSlot();
                 ms_scriptedTasks[slot].SetEvent((CEntity*)ped, command, e);
                 gPopulationCounts[0]++;
-                int i = (int)((char*)ped - *(char**)gPedPool) / 0x7c4;
+                int i = (int)(ped - gPedPool->objects);
                 gScriptParams[0].iParam = (i << 8) + (((unsigned char*)gPedPool->flags))[i];
                 if (missionCleanup)
                     MissionCleanUp.Add(gScriptParams[0].iParam, 2);
@@ -1283,7 +1283,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 CTask* tk = leader->m_intelligence->Func_61d280(0x2bd);
                 if (!tk)
                     return 0;
-                veh = (CVehicle*)*(char**)((char*)tk + 0xc);
+                veh = ((CTaskComplexEnterCar*)tk)->m_Car;
                 if (!veh)
                     return 0;
             }
@@ -1592,12 +1592,12 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         }
         case 0x60d: { // text draw edge (size, r, g, b, a) of the next text draw
             CollectParameters(5);
-            char* e = (char*)gScriptText + gScriptTextIndex * 0x44;
-            e[0x1d] = (char)gScriptParams[1].iParam;
-            e[0x1e] = (char)gScriptParams[2].iParam;
-            e[0x1f] = (char)gScriptParams[3].iParam;
-            e[0x20] = (char)gScriptParams[4].iParam;
-            e[0x21] = (char)gScriptParams[0].iParam;
+            tScriptText* e = &gScriptText[gScriptTextIndex];
+            e->DropShadowColor[0] = (char)gScriptParams[1].iParam;
+            e->DropShadowColor[1] = (char)gScriptParams[2].iParam;
+            e->DropShadowColor[2] = (char)gScriptParams[3].iParam;
+            e->DropShadowColor[3] = (char)gScriptParams[4].iParam;
+            e->DropShadow = (char)gScriptParams[0].iParam;
             return 0;
         }
         case 0x60e: // is playback going on for car

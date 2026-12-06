@@ -108,8 +108,8 @@ bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0 entities around a point
-void WorldAdd(void* e);                                                                        // 0x57c410
-void WorldRemove(void* e);                                                                     // 0x57c480
+void WorldAdd(class CEntity* e);                                                                        // 0x57c410
+void WorldRemove(class CEntity* e);                                                                     // 0x57c480
 int GetLoadedCopCar(int noFifth);                                                              // 0x407ef0
 void* VehicleNew(unsigned size);                                                               // 0x71d270
 typedef float(__thiscall* VehHeightFn_49f)(void*);
@@ -135,7 +135,7 @@ void* CSetPiece::TryToGenerateCopPed(float x, float y) {
     m[12] = p.x;
     m[13] = p.y;
     m[14] = p.z;
-    WorldAdd(((char*)ped));
+    WorldAdd((CEntity*)(ped));
     return (char*)ped;
 }
 
@@ -194,7 +194,7 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
         return 0;
     }
     veh->ChangeLawEnforcerState(1);
-    WorldAdd(((char*)veh));
+    WorldAdd((CEntity*)(veh));
     return (char*)veh;
 }
 
@@ -293,7 +293,7 @@ void CSetPiece::Update() {
             CVector2D d = GetTargetCoord2(), b = GetSpawnCoord2();
             CVehicle* v2 = (CVehicle*)TryToGenerateCopCar(b.x, b.y, d.x, d.y);
             if (!v2) {
-                WorldRemove(((char*)v1));
+                WorldRemove((CEntity*)(v1));
                 ((DeleteFn_49f)(*(void***)v1)[0])(((char*)v1), 1);
                 return;
             }
@@ -334,7 +334,7 @@ void CSetPiece::Update() {
                 CVector2D b = GetSpawnCoord2();
                 CCopPed* p2 = (CCopPed*)TryToGenerateCopPed(b.x, b.y);
                 if (!p2) {
-                    WorldRemove(((char*)p1)); // sic: the first cop already has its task
+                    WorldRemove((CEntity*)p1); // sic: the first cop already has its task
                     ((DeleteFn_49f)(*(void***)p1)[0])(((char*)p1), 1);
                     return;
                 }
@@ -1842,7 +1842,6 @@ extern void* g_b1261c;  // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
 // Draft: the `slow` argument is unused by all three.
 static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float brightness,
                                      float p1, float p2, float p3) {
-    char* ent = (char*)vehicle;
     if (vehicle->m_driver != FindPlayerPed(0) && vehicle->m_driver != FindPlayerPed(1))
         return;
     bool playerVehicle = FindPlayerVehicle(-1, false) != nullptr;
@@ -1945,7 +1944,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
         float vy = vehicle->m_moveSpeed[1];
         float vz = vehicle->m_moveSpeed[2];
         float speed = sqrtf(vx * vx + vy * vy + vz * vz);
-        if (speed + speed <= 1.0f) scale = ((CVector*)((char*)ent + 0x44))->Magnitude() * 2.0f;
+        if (speed + speed <= 1.0f) scale = ent->m_vecMoveSpeed.Magnitude() * 2.0f;
     }
 
     // 0x4b2990 fills the emitter `buf` (as in VehicleWaterSpray_49f47b); the spray reads it back as its emitter.
@@ -2468,7 +2467,7 @@ CVector* Func_4a3320(int param_1) { // CTagManager::GetTagPos
     CEntity* e = gTagDesc[param_1].Entity;
     if (e->m_matrix != 0)
         return &e->m_matrix->pos;
-    return (CVector*)((char*)e + 4);
+    return e->m_placement.GetPos();
 }
 
 // rect = {x0, y1, x1, y0} floats; counts the pre-render entities whose position is inside it

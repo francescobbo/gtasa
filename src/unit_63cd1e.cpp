@@ -161,7 +161,7 @@ void CTaskSimpleFight::Func_63d4c0(void* assoc, void* task) {
     } else if (t->field_20 == (CAnimBlendAssociation*)assoc) {
         t->field_20 = 0;
     }
-    if (*(short*)((char*)assoc + 0x2c) == 0x2f) t->field_8 = 1;
+    if (((CAnimBlendAssociation*)assoc)->animId == 0x2f) t->field_8 = 1;
     if (t->field_20 == 0) {
         char m = t->m_nLastCommand;
         if (m == 0x10 || m == 0x11 || m == 0xf || m == 1) t->field_8 = 1;

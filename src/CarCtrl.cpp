@@ -1500,10 +1500,10 @@ char IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0
 char IsKeptCar(CVehicle* v);                // 0x425660
 char Func_4a3b60(CVehicle* v, char a);             // 0x4a3b60
 char Func_4a38e0(CVehicle* v);                     // 0x4a38e0
-void WorldRemove(void* e);                     // 0x57c480
+void WorldRemove(class CEntity* e);                     // 0x57c480
 static inline CVector* PosOf_4269(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos(); }
 static void Delete_4269(CVehicle* v) {
-    WorldRemove(((char*)v));
+    WorldRemove((CEntity*)(v));
     delete (CEntity*)v;
 }
 // removes a random car when it is too far from the player (45 m, or the lod distance when visible / in

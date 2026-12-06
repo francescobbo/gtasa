@@ -110,11 +110,11 @@ bool IsAreaClearForRoadBlock(CVector mn, CVector mx) {
         for (short i = 0; i < count; i++) {
             CEntity* ent = out[i];
             // the type byte is re-read at each test (the original does not keep it in a register)
-            if ((*((unsigned char*)ent + 0x36) & 7) == 2 && ((CVehicle*)ent)->CanBeDeleted()) {
-                if ((*((unsigned char*)ent + 0x42a) & 0x10) != 0)
+            if ((ent->m_typeStatus & 7) == 2 && ((CVehicle*)ent)->CanBeDeleted()) {
+                if ((((CVehicle*)ent)->m_vehicleFlagBytes[2] & 0x10) != 0)
                     continue;
-            } else if ((*((unsigned char*)ent + 0x36) & 7) == 3 && ((CPed*)ent)->CanBeRemoved()) {
-            } else if ((*((unsigned char*)ent + 0x36) & 7) == 4 && *((char*)ent + 0x13c) != 1 && ((CObject*)ent)->CanBeDeleted()) {
+            } else if ((ent->m_typeStatus & 7) == 3 && ((CPed*)ent)->CanBeRemoved()) {
+            } else if ((ent->m_typeStatus & 7) == 4 && ((CObject*)ent)->m_objectType != 1 && ((CObject*)ent)->CanBeDeleted()) {
             } else {
                 return false;
             }

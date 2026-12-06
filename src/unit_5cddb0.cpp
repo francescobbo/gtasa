@@ -1,3 +1,4 @@
+#include "RpAtomic.h"
 #include "Entity.h"
 #include "Pickups.h"
 #include "AnimManager.h"
@@ -84,7 +85,7 @@ RpAtomic* Func_5cdf90(RpAtomic* atomic, void* clump) {
     char name[24];
     int id;
     bool damaged;
-    GetNameAndDamage_547130(GetFrameNodeName(*(void**)((char*)atomic + 4)), name, &damaged);
+    GetNameAndDamage_547130(GetFrameNodeName(atomic->parent), name, &damaged);
     CBaseModelInfo* mi = GetModelInfoByName(name, &id);
     if (mi) {
         void* obj = ((void*(__thiscall*)(void*))(*(void***)mi)[1])(((void*)mi));
@@ -154,7 +155,7 @@ void LoadClumpFile_5ce090(const char* name) {
         do {
             void* clump = RpClumpStreamRead((RwStream *)s);
             if (clump) {
-                CBaseModelInfo* mi = GetModelInfoByName(GetFrameNodeName(*(void**)((char*)clump + 4)), 0);
+                CBaseModelInfo* mi = GetModelInfoByName(GetFrameNodeName(((RpClump*)clump)->object.parent), 0);
                 if (mi) {
                     ((void(__thiscall*)(void*, void*))(*(void***)mi)[16])(((void*)mi), clump);
                 } else {
@@ -2155,8 +2156,8 @@ CVehicleStructurePool::CVehicleStructurePool(int n, int unused) {
     size = n;
     firstFree = -1;
     for (int i = 0; i < n; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 

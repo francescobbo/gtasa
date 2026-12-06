@@ -115,7 +115,7 @@ CTaskSimpleCarGetOut* Func_66c530(CAnimBlendAssociation* a0, CTaskSimpleCarGetOu
 // 0x66c550
 CTaskSimpleCarJumpOut::~CTaskSimpleCarJumpOut() {
     if (field_10) {
-        ((CEntity*)(intptr_t)field_10)->CleanUpOldReference((CEntity**)&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
     }
     if (field_c) {
         field_c->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
@@ -140,11 +140,11 @@ bool CTaskSimpleCarJumpOut::SetPedPosition(void* p) {
     if (field_c) {
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector pos = *pp;
-        gIgnoredEntity = (CEntity*)field_10;
+        gIgnoredEntity = field_10;
         Func_624a40(&pos);
         gIgnoredEntity = 0;
         float k = g_8a1f78_66c;
-        if (*(int*)((char*)field_10 + 0x590) == 9 || ((CVehicle*)field_10)->m_nVehicleSubType == 2)
+        if (field_10->m_nVehicleType == 9 || field_10->m_nVehicleSubType == 2)
             k = g_8b9f20_66c;
         CAnimBlendAssociation* a = field_c;
         if (a && (a->animId == 0x180 || a->animId == 0x181)) {
@@ -170,7 +170,7 @@ void CTaskSimpleCarJumpOut::ComputeAnimID(int* group, int* anim) {
             *anim = 0x180;
             break;
     }
-    unsigned char g = *(unsigned char*)((char*)((CVehicle*)field_10)->m_pHandlingData + 0xde);
+    unsigned char g = field_10->m_pHandling->m_nAnimGroup;
     *group = gVehicleAnimGroups[g].Func_71e250(*anim);
 }
 
@@ -874,12 +874,12 @@ CTaskSimpleCarJumpOut::CTaskSimpleCarJumpOut(CVehicle* veh, int door, CDriveTarg
     m_door = door;
     m_finishedAnim = 0;
     field_c = 0;
-    field_10 = (intptr_t)veh;
+    field_10 = veh;
     field_1c = 0;
-    field_20 = (intptr_t)a3;
+    field_20 = a3;
     if (veh) {
-        ((CEntity*)(intptr_t)(intptr_t)veh)->RegisterReference((CEntity**)&field_10);
-        CVector* v = (CVector*)((char*)field_10 + 0x44);
+        veh->RegisterReference((CEntity**)&field_10);
+        CVector* v = &veh->m_vecMoveSpeed;
         float m2 = v->y * v->y + v->x * v->x + v->z * v->z;
         m_initialVehSpeed = sqrtf(m2);
     }
@@ -904,7 +904,7 @@ void CTaskSimpleCarJumpOut::Func_671b90(CPed* p) {
             anim = (intptr_t)(void*)p; // sic: uninitialised in the original (its argument slot is read)
             break;
     }
-    unsigned char g = *(unsigned char*)((char*)((CVehicle*)field_10)->m_pHandlingData + 0xde);
+    unsigned char g = field_10->m_pHandling->m_nAnimGroup;
     int group = gVehicleAnimGroups[g].Func_71e250(anim);
     field_c = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 8.0f);
     field_c->SetFinishCallback((AnimCallback)Func_66c7e0, this);
@@ -935,7 +935,7 @@ void CTaskSimpleCarJumpOut::Func_671b90(CPed* p) {
 // 0x6734d0 target: ??_GCTaskSimpleWaitUntilPedIsInCar@@UAEPAXI@Z
 
 // 0x673540
-CTask* CTaskSimpleCarJumpOut::Clone() { return new CTaskSimpleCarJumpOut((CVehicle*)field_10, m_door, (CDriveTarget*)field_20); }
+CTask* CTaskSimpleCarJumpOut::Clone() { return new CTaskSimpleCarJumpOut(field_10, m_door, field_20); }
 
 float LimitAngle(float a);  // 0x54ca40
 extern float gTimeStep;     // 0xc0fd50 time step
@@ -953,7 +953,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed* p) {
     if (m_finishedAnim || !field_10)
         return true;
     CPed* ped = p;
-    CVehicle* veh = (CVehicle*)field_10;
+    CVehicle* veh = field_10;
     CAnimBlendAssociation* a = field_c;
     if (!a || (a->currentTime < g_8ba1b0_674 && (veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)) || (a->currentTime < g_8b1420_674 && veh->m_nVehicleType == 0)) {
         float k = (float)pow(g_8a3ee0_674, (double)gTimeStep);
@@ -961,7 +961,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed* p) {
         ped->field_4dc += m_initialVehSpeed * gTimeStep;
     }
     if (!(ped->m_nPedFlags & 0x100)) {
-        veh = (CVehicle*)field_10;
+        veh = field_10;
         if (veh && veh->m_nVehicleType == 0) {
             ped->m_member50c.m_flags |= 8;
             ped->field_474 |= 0x100000;
@@ -973,7 +973,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed* p) {
         Func_671b90(ped);
         return false;
     }
-    veh = (CVehicle*)field_10;
+    veh = field_10;
     int type = veh->m_nVehicleType;
     float k = g_8a1f78_66c;
     if (type == 9 || veh->m_nVehicleSubType == 2)
@@ -987,7 +987,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed* p) {
         out.field_15 = ((char*)&field_1c)[1];
         out.ProcessPed(ped);
         Func_675dc0(ped);
-        CVehicle* v = (CVehicle*)field_10;
+        CVehicle* v = field_10;
         float h;
         if (v->m_matrix->at.z < 0.0f)
             h = LimitAngle((float)(v->GetHeading() + g_8a1fa8));
@@ -995,13 +995,13 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed* p) {
             h = v->GetHeading();
         ped->m_fAimingRotation = h;
         ped->SetHeading(ped->m_fCurrentRotation = ped->m_fAimingRotation);
-        v = (CVehicle*)field_10;
+        v = field_10;
         ((int*)ped->m_moveSpeed)[0] = ((int*)v->m_moveSpeed)[0];
         ((int*)ped->m_moveSpeed)[1] = ((int*)v->m_moveSpeed)[1];
         ((int*)ped->m_moveSpeed)[2] = ((int*)v->m_moveSpeed)[2];
         ped->field_470 |= 0x80000000;
         ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(field_10);
-        veh = (CVehicle*)field_10;
+        veh = field_10;
         if (veh->m_nVehicleType == 0) {
             CDamageManager* dm = &((CAutomobile*)veh)->m_damageManager;
             int st = dm->GetDoorStatus_Component(m_door);
@@ -1016,7 +1016,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed* p) {
         int group, anim;
         ComputeAnimID(&group, &anim);
         float at = field_c->currentTime;
-        ((CVehicle*)field_10)->ProcessOpenDoor(ped, m_door, group, anim, *(int*)&at);
+        (field_10)->ProcessOpenDoor(ped, m_door, group, anim, *(int*)&at);
     }
     return false;
 }
@@ -1670,9 +1670,9 @@ bool CTaskSimpleSetPedAsAutoDriver::ProcessPed(CPed* p) {
     field_8->m_autoPilot.m_nCruiseSpeed = 10;
     v = field_8;
     if (!(v->m_vehicleLowerFlagBytes[1] & 2))
-        ((unsigned char*)v)[0x428] |= 0x10;
+        v->m_vehicleFlagBytes[0] |= 0x10;
     else
-        ((unsigned char*)v)[0x428] &= 0xef;
+        v->m_vehicleFlagBytes[0] &= 0xef;
     return true;
 }
 
@@ -1714,7 +1714,7 @@ CTaskComplexGetOnBoatSeat::CTaskComplexGetOnBoatSeat(CVehicle* veh) {
 // the sit-down anim: 0x3c when the handling has +0xcc bit 10, else 0x51 (group 0)
 // 0x66e4d0
 CTask* CTaskComplexGetOnBoatSeat::CreateFirstSubTask(CPed* p) {
-    if (*(unsigned*)(field_c->m_pHandlingData + 0xcc) & 0x400)
+    if (field_c->m_pHandling->m_nModelFlags & 0x400)
         return new CTaskSimpleRunAnim(0, 0x3c, 1.0f, 0);
     return new CTaskSimpleRunAnim(0, 0x51, 1.0f, 0);
 }
@@ -1885,7 +1885,7 @@ extern float g_8a2444_66c; // 0x8a2444 the blend delta (float)
 void CTaskSimpleCarFallOut::StartAnim_672e50(CPed* ped) {
     Func_675dc0(ped);
     int anim = (m_Door == 10 || m_Door == 11) ? 0x183 : 0x184;
-    unsigned char g = *(unsigned char*)((char*)(field_10)->m_pHandlingData + 0xde);
+    unsigned char g = field_10->m_pHandling->m_nAnimGroup;
     int group = gVehicleAnimGroups[g].Func_71e250(anim);
     m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, g_8a2444_66c);
     m_Anim->SetFinishCallback((AnimCallback)FallOutAnimFinished_66e0b0, this);
@@ -1983,7 +1983,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed* p) {
     if ((fl & 4) || (fl & 0x40000))
         return false;
     CleanUpThisVehicle(m_CreatedVeh);
-    int idx = ((char*)m_CreatedVeh - (char*)((char*)gVehiclePool->objects)) / 0xa18;
+    int idx = ((char*)m_CreatedVeh - (char*)gVehiclePool->objects) / 0xa18;
     MissionCleanUp.Remove((((unsigned char*)gVehiclePool->flags)[idx] & 0x7f) + idx * 256, 1);
     m_CreatedVeh = nullptr;
     return true;
@@ -2519,7 +2519,7 @@ CTask* CTaskComplexGoToBoatSteeringWheel::CreateSubTask_672fb0(int type) {
 CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn() {
     if (m_CreatedVeh) {
         CleanUpThisVehicle(m_CreatedVeh);
-        int idx = ((char*)m_CreatedVeh - (char*)((char*)gVehiclePool->objects)) / 0xa18;
+        int idx = ((char*)m_CreatedVeh - (char*)gVehiclePool->objects) / 0xa18;
         // the whole flag byte, not .id: the asm loads it unmasked
         MissionCleanUp.Remove(((unsigned char*)gVehiclePool->flags)[idx] + idx * 256, 1);
     }

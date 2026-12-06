@@ -354,9 +354,8 @@ void CBrains::AddNewStreamedScriptBrainForCodeUse(short id, const char* name, ch
     if (!found)
         return;
     tScriptForBrains* r = &m_aScriptForBrains[i];
-    *(short*)r = id;
-    char* dst = (char*)r + 0xc;
-    strcpy(dst, name);
+    r->m_StreamedScriptIndex = id;
+    strcpy(r->m_ScriptName, name);
     r->m_TypeOfBrain = c;
     r->m_ObjectBrainActivationRadius = 5.0f;
     r->m_ObjectGroupingId = (char)0xff;
@@ -707,17 +706,17 @@ void RemoveFromWaitingForBrain(CEntity* e, short brain); // 0x46fc20
 void CBrains::StartNewStreamedScriptBrain(unsigned char brain, CEntity* e, bool b) {
     tScriptForBrains* r = &m_aScriptForBrains[brain];
     CRunningScript* s = gStreamedScripts.StartNewStreamedScript(r->m_StreamedScriptIndex);
-    ((char*)s)[0xc9] = r->m_TypeOfBrain;
+    s->brainType = r->m_TypeOfBrain;
     switch (r->m_TypeOfBrain) {
         case 0:
         case 3:
         case 5: {
             CPed* ped = (CPed*)e;
             int i = (int)((char*)e - ((char*)gPedPool->objects)) / 0x7c4;
-            *(unsigned*)((char*)s + 0x3c) = ((unsigned char*)gPedPool->flags)[i] + i * 0x100;
+            s->locals[0] = ((unsigned char*)gPedPool->flags)[i] + i * 0x100;
             ped->field_474 |= 0x800000;
             if (r->m_TypeOfBrain == 5)
-                *(unsigned*)((char*)s + 0x40) = (unsigned char)b;
+                s->locals[1] = (unsigned char)b;
             ped->field_474 &= 0xfeffffff;
             RemoveFromWaitingForBrain(e, ped->field_794);
             ped->field_794 = -1;
@@ -726,7 +725,7 @@ void CBrains::StartNewStreamedScriptBrain(unsigned char brain, CEntity* e, bool 
         case 1:
         case 4: {
             int i = (int)((char*)e - ((char*)gObjectPool->objects)) / 0x19c;
-            *(unsigned*)((char*)s + 0x3c) = ((unsigned char*)gObjectPool->flags)[i] + i * 0x100;
+            s->locals[0] = ((unsigned char*)gObjectPool->flags)[i] + i * 0x100;
             ((CObject*)e)->m_objectFlags |= 0x300000;
             return;
         }

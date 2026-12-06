@@ -28,12 +28,15 @@ CTask* CTaskComplexWaitForDryWeather::CreateFirstSubTask(CPed* p) {
     if (!b) return 0;
     ((CTaskSimple*)b)->CTaskSimple::CTaskSimple();
     *(char**)b = gTaskSimpleStandStillVtbl;
-    *(int*)(b + 0x8) = 1000;
-    *(int*)(b + 0xc) = 0;
-    *(int*)(b + 0x10) = 0;
-    *(short*)(b + 0x14) = 0;
-    *(short*)(b + 0x18) = 0;
-    *(float*)(b + 0x1c) = g_8a251c;
+    CTaskSimpleStandStill* s = (CTaskSimpleStandStill*)b;
+    s->field_8 = 1000;
+    s->field_c = 0;
+    s->field_10 = 0;
+    s->field_14 = 0;
+    s->field_15 = 0;
+    s->field_18 = 0;
+    s->field_19 = 0;
+    s->field_1c = g_8a251c;
     return (CTask*)b;
 }
 

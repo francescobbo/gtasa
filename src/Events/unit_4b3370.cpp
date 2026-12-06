@@ -681,9 +681,9 @@ CEventPotentialGetRunOver::~CEventPotentialGetRunOver() {
 bool CEventPotentialGetRunOver::AffectsPed(void* ped) {
     if (!ALIVE(ped))
         return false;
-    if (*(void**)((char*)ped + 0xfc))
+    if (((CPed*)ped)->m_attachedTo)
         return false;
-    if (*(unsigned*)((char*)ped + 0x46c) & 0x100)
+    if (((CPed*)ped)->m_nPedFlags & 0x100)
         return false;
     if (!m_RunOverBy)
         return false;
@@ -1056,10 +1056,10 @@ bool CEventAttractor::AffectsPed(void* ped) {
         return false;
     if (INTEL(ped)->Func_61d280(0x4bf))
         return false;
-    if (*(int*)((char*)ped + 0x598) == 6 && GetEventType() == 27) {
+    if (((CPed*)ped)->m_pedType == 6 && GetEventType() == 27) {
         if ((FindPlayerWanted(-1))->m_WantedLevel)
             return false;
-        if (m_2dEffect->u.t3.b34 != 5 || !Func_62eac0(*(short*)((char*)ped + 0x22), m_2dEffect->u.t3.name))
+        if (m_2dEffect->u.t3.b34 != 5 || !Func_62eac0(((CPed*)ped)->m_modelIndex, m_2dEffect->u.t3.name))
             return false;
     }
     CPedIntelligence* in = INTEL(ped); // a local: `lea ecx,[ecx+0x4]` for the task manager, not `add`
@@ -1153,7 +1153,7 @@ bool CEventAcquaintancePed::AffectsPed(void* ped) {
 bool CEventSeenCop::AffectsPed(void* ped) {
     if (!m_AcquaintancePed)
         return false;
-    if (*(int*)((char*)ped + 0x730))
+    if (((CPed*)ped)->field_730)
         return false;
     if (!ALIVE(ped))
         return false;
@@ -2332,7 +2332,7 @@ bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
     if (!task)
         return true;
     char* taskData = (char*)task;
-    if (task->GetTaskType() == 0x3ab && (CEntity*)((CTaskComplexAvoidEntity*)task)->field_c == m_object)
+    if (task->GetTaskType() == 0x3ab && ((CTaskComplexAvoidEntity*)task)->field_c == m_object)
         return false;
     return task->GetTaskType() != 0x1fe || ((CTaskComplexWalkRoundObject*)task)->m_object != m_object;
 }
@@ -2771,7 +2771,7 @@ bool Func_4c0c00(CPed* ped, CPedGroup* group, CEventEditableResponse* ev) {
     if (ev->GetEventType() == 36 || ev->GetEventType() == 37) {
         ev->Func_4bd620(group);
         int idx = FindPlayerPed(-1)->m_playerData->m_nPlayerGroup;
-        if (!gPedGroups[idx].membership.IsMember(ped) && *((unsigned char*)ped + 0x484) != 2 && ((((CEventAcquaintancePed*)ev)->m_AcquaintancePed)->m_nPedFlags & 0x100)) {
+        if (!gPedGroups[idx].membership.IsMember(ped) && ped->m_createdBy != 2 && ((((CEventAcquaintancePed*)ev)->m_AcquaintancePed)->m_nPedFlags & 0x100)) {
             delay = 5000;
             if (ev->field_e == 200)
                 delay = 0;

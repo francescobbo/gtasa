@@ -152,7 +152,7 @@ extern CVector* gShadowWorld_d0bbb0;                                // 0xd0bbb0
 // into rec->data: lit triangles (and their silhouette edges, by toggling) at the mesh, the others
 // pushed len along the light; then each silhouette edge as a quad
 static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool vehicle) {
-    CBike* e = ((CBike*)((char*)rec->id));
+    CBike* e = (CBike*)rec->id;
     CColData* sd = ((CColModel*)((CEntity*)e)->GetColModel())->m_pColData;
     if (!sd || sd->m_nNumShadowTriangles != rec->numTris)
         return false;
@@ -279,7 +279,7 @@ bool SetNormalisedDir(CVector* v) {
 // 0x759850 target: ?FindRec_759850@@YAPAUCStencilShadowObject@@H@Z
 __declspec(noinline) CStencilShadowObject* FindRec_759850(int id) {
     for (CStencilShadowObject* r = gRecUsed_d0bba4; r; r = r->next)
-        if (r->id == id)
+        if ((intptr_t)r->id == id)
             return r;
     return 0;
 }
@@ -383,16 +383,15 @@ bool DrawShadowVolumes_759a00(unsigned char* rgba) {
 // 0x75a020 target: ?Release@CStencilShadowObject@@QAEXXZ
 __declspec(noinline) void CStencilShadowObject::Release() {
     CStencilShadowObject* r = this;
-    int* f = (int*)r;
-    if (f[0])
-        ((CEntity*)f[0])->CleanUpOldReference((CEntity**)((char**)r));
-    f[0] = 0;
+    if (r->id)
+        r->id->CleanUpOldReference(&r->id);
+    r->id = 0;
     r->kind = 0;
-    f[3] = 0;
-    f[2] = 0;
-    if (f[4]) {
-        RwFree((void*)f[4]);
-        f[4] = 0;
+    r->fc = 0;
+    r->f8 = 0;
+    if (r->data) {
+        RwFree(r->data);
+        r->data = 0;
     }
     MoveRec_759870(&gRecUsed_d0bba4, &gFreeRecs_d0bba0, r);
 }
@@ -404,7 +403,7 @@ void ReleaseAllRecs_75a0a0() {
     while (r) {
         CStencilShadowObject* next = r->next;
         if (r->id)
-            ((CEntity*)r->id)->CleanUpOldReference((CEntity**)r);
+            r->id->CleanUpOldReference((CEntity**)r);
         r->id = 0;
         r->kind = 0;
         r->fc = 0;
@@ -484,11 +483,11 @@ CStencilShadowObject* CStencilShadowObject::Init_759f90(CEntity* id, unsigned ch
         return 0;
     numTris = (short)n;
     f8 = n * 9;
-    this->id = (intptr_t)id;
+    this->id = id;
     this->kind = (char)kind;
     fc = 0;
     data = (char*)RwMalloc(f8 * 12, 0);
-    ((CEntity*)this->id)->RegisterReference((CEntity**)this);
+    this->id->RegisterReference((CEntity**)this);
     MoveRec_759870(&gFreeRecs_d0bba0, &gRecUsed_d0bba4, this);
     return this;
 }
@@ -573,12 +572,12 @@ static void TakeRec_75a(char* e, char kind) {
         int n = sd->m_nNumShadowTriangles;
         if (n > 0) {
             r->numTris = (short)n;
-            r->id = (intptr_t)e;
+            r->id = (CEntity*)e;
             r->kind = kind;
             r->fc = 0;
             r->f8 = n * 9;
             r->data = (char*)RwMalloc(n * 9 * 12, 0);
-            ((CEntity*)r->id)->RegisterReference((CEntity**)&r->id);
+            r->id->RegisterReference(&r->id);
             MoveRec_759870(&gFreeRecs_d0bba0, &gRecUsed_d0bba4, r);
         }
     }
@@ -811,11 +810,11 @@ void CWaterCannon::Update_NewInput(const int* a, const int* b) {
 void InitScriptSounds() {
     for (int i = 0; i < 3; i++) {
         CWaterCannon* r = (CWaterCannon*)gScriptSounds_d0c498[i];
-        *(int*)r = 0;
+        r->m_nId = 0;
         r->m_nSectionsCount = 0;
         r->m_nCreationTime = gTimeMs;
-        for (int o = 0x30c; o <= 0x328; o += 4)
-            *(int*)((char*)r + o) = 0;
+        for (int o = 0; o < 8; o++)
+            r->field_30c[o] = 0;
         gSoundIdx_d0c470[0] = 0x10000;
         gSoundIdx_d0c470[1] = 0x10002;
         gSoundIdx_d0c470[2] = 0x20003;
@@ -2366,7 +2365,7 @@ CStencilShadowObject::~CStencilShadowObject() {}
 bool SetNormalisedDir_7597b0(int* a) {
     if (!a)
         return false;
-    CVector t = *(CVector*)((char*)a[1] + 0x30);
+    CVector t = ((RwMatrix*)a[1])->pos;
     t.Normalise();
     gDir = t;
     return true;
@@ -2376,7 +2375,7 @@ bool SetNormalisedDir_7597b0(int* a) {
 CStencilShadowObject* FindOrTakeRec_75a570(CEntity* id, int kind, bool search) {
     if (search)
         for (CStencilShadowObject* r = gRecUsed_d0bba4; r; r = r->next)
-            if (r->id == (intptr_t)id)
+            if (r->id == id)
                 return r;
     CStencilShadowObject* f = gFreeRecs_d0bba0;
     if (!f)
@@ -2389,7 +2388,7 @@ CStencilShadowObject* FindOrTakeRec_75a570(CEntity* id, int kind, bool search) {
 // 0x75a5c0
 void ReleaseRec_75a5c0(int id) {
     for (CStencilShadowObject* r = gRecUsed_d0bba4; r; r = r->next)
-        if (r->id == id) {
+        if ((intptr_t)r->id == id) {
             r->Release();
             return;
         }

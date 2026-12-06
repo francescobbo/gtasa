@@ -27,7 +27,7 @@ public:
     void AddHealth(int a);                 // 0x561860 (gta-reversed, by behaviour)
     void SetPlayerSkin(char* name);          // 0x5647a0 name from gta-reversed: copies the skin name, drops the old skin texture, loads the new
     void Clear();                            // 0x562170 (from unit_5d7270.cpp)
-    unsigned int* Func_462910(const CPlayerInfo* src); // 0x462910 member-wise copy of src (a CPlayerInfo) into this, written as a word copy (src.m_PlayerData: 0x460b10)
+    CPlayerInfo* Func_462910(const CPlayerInfo* src); // 0x462910 member-wise copy of src (a CPlayerInfo) into this, written as a word copy (src.m_PlayerData: 0x460b10)
     void Func_5626e0(int player);            // 0x5626e0 (from unit_560fe0.cpp, World.cpp 0x57da00)
     CPlayerInfo();                           // 0x5648d0 (from unit_560fe0.cpp)
     void WorkOutEnergyFromHunger();                      // 0x561310 (gta-reversed, by behaviour)
@@ -48,7 +48,7 @@ public:
     int m_nDisplayMoney; // +0xbc saved (0x5edf70) (gta-reversed, by use)
     int m_nCollectablesPickedUp; // +0xc0 saved (0x5edf70) (gta-reversed, by use)
     int m_nTotalNumCollectables; // +0xc4 saved (0x5edf70) (gta-reversed, by use)
-    char pad_c8[4];
+    int field_c8; // +0xc8 copied as a word by 0x462910
     int field_cc; // +0xcc a game-time stamp, advanced in whole seconds (read by 0x5626e0)
     unsigned m_nVehicleTimeCounter; // +0xd0 gta-reversed (CAutomobile stores the game time here; the layout +0xd8/+0xdc below matches gta-reversed)
     char field_d4; // +0xd4 read by 0x5626e0 (the vehicle-time branch)

@@ -40,7 +40,7 @@ public:
     bool Func_5ef160();                                                                                                                   // 0x5ef160 load them
     // from unit_44a000.cpp (the former CPathFind_456, CObj_9e6a90, CMoreBulkView_44a000, CGlobalBulkView_44a000 and a placeholder of unit_44a000)
     void Func_450940();                                                           // 0x450940 clear
-    void AddNodeToList(unsigned int* record, unsigned short key);                   // 0x450ad0 insert into the hash table at +4 (gta-reversed, by behaviour)
+    void AddNodeToList(CPathNode* record, unsigned short key);                   // 0x450ad0 insert into the hash table at +4 (gta-reversed, by behaviour)
     void StartNewInterior(unsigned int param_2);                                       // 0x451930 (gta-reversed, by behaviour)
     void MakeRequestForNodesToBeLoaded(float param_2, float param_3, float param_4, float param_5); // 0x454930 (gta-reversed, by behaviour)
     void UnloadAll();

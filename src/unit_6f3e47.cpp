@@ -234,8 +234,8 @@ void CCarGenerator::SwitchOn() {
 void FindObjectsInRange(CVector* pos, float radius, bool a2, short* count, short max, char** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 static inline CVector* EntityPos_6f4(char* e) {
-    char* m = *(char**)(e + 0x14);
-    return m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
+    CPlaceable* pl = (CPlaceable*)e;
+    return pl->m_matrix ? &pl->m_matrix->pos : pl->m_placement.GetPos();
 }
 
 // whether a vehicle or ped overlaps the spot (vertically, within the model's bounds); sets flag 1 then
@@ -288,7 +288,7 @@ void* VehicleNew(unsigned size);                             // 0x71d270
 float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
 extern char* gPathNodes[];                                           // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
 extern unsigned* gPathLinks[];                                   // 0x9e74d4
-void WorldAdd(char* e);                                               // 0x57c410
+void WorldAdd(class CEntity* e);                                               // 0x57c410
 void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
 CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
 extern unsigned gStaticGuard_cac900;        // 0xcac900
@@ -451,7 +451,7 @@ void CCarGenerator::DoInternalProcessing() {
             }
         }
     }
-    WorldAdd(((char*)vh));
+    WorldAdd((CEntity*)(vh));
     if (join != -1)
         SetUpCarOccupants(vh, join, 0, 0, 0, 99);
     if (mi == 0x24c && m_nModelId == 0x24c && g_95d5d0_6f4 == 1) {

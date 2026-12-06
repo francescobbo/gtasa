@@ -274,14 +274,14 @@ public:
         field_10 = a1;
         field_8 = 0;
         field_c = a0;
-        field_14 = (void*)(intptr_t)(0);
+        field_14 = 0;
     } // inline: rebuilt from the copy in Vfunc1
     // inline too (the deleting destructor 0x6461a0 holds its body; 0x63faa0 is the out-of-line copy):
     // the playing animation is faded out and left to delete itself
     ~CTaskSimpleBeHitWhileMoving() {
         if (field_14) {
-            ((CAnimBlendAssociation*)field_14)->blendDelta = g_8a2590;
-            ((CAnimBlendAssociation*)field_14)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            field_14->blendDelta = g_8a2590;
+            field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         }
     }
     int GetTaskType();
@@ -293,7 +293,7 @@ public:
     char pad_9[0x3];
     int field_c;    // +0xc
     int field_10;   // +0x10
-    void* field_14; // +0x14
+    CAnimBlendAssociation* field_14; // +0x14 the playing animation
 };
 
 class CTaskSimpleBeKickedOnGround : public CTaskSimple { // vtable 0x8b85fc
@@ -575,12 +575,12 @@ public:
     char m_finishedAnim;                          // +0x8 (gta-reversed, by use)
     char pad_9[3];
     CAnimBlendAssociation* field_c; // +0xc
-    int field_10;                   // +0x10 the vehicle (referenced)
+    CVehicle* field_10;             // +0x10 the vehicle (referenced)
     float m_initialVehSpeed;                 // +0x14 the vehicle's speed at the start (gta-reversed, by use)
     int m_door;                   // +0x18 door (gta-reversed, by use)
     short field_1c;                 // +0x1c
     char pad_1e[2];
-    int field_20; // +0x20
+    CDriveTarget* field_20; // +0x20
 };
 
 class CTaskSimpleCarOpenDoorFromOutside : public CTaskSimple { // vtable 0x8b9cf4
@@ -1801,7 +1801,7 @@ public:
     bool MakeAbortable(CPed* a, int b, CEvent* c);
     CTask* Clone();             // 0x659720
     bool ProcessPed(CPed* ped); // 0x655a10
-    bool Func_655c00(void* ped); // 0x655c00 adds the event at +0x8 to the ped's event group (ped+0x47c, +0x68); returns true (src/unit_655bc7.cpp)
+    bool Func_655c00(CPed* ped); // 0x655c00 adds the event at +0x8 to the ped's event group (ped+0x47c, +0x68); returns true (src/unit_655bc7.cpp)
     int field_8;                // +0x8
     int field_c;                // +0xc
     char field_10;              // +0x10

@@ -243,7 +243,7 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
     CZone* z = (CZone*)FindSmallestZone(pos, 1);
     if (!z)
         return;
-    int* label = (int*)((char*)z + 8);
+    int* label = (int*)z->label;
     short* box = &z->x1;
     int i;
     for (i = 0; label[0] != gScannerZoneLabels_9383e0[i][0] || label[1] != gScannerZoneLabels_9383e0[i][1] || gScannerZoneSfx_9389f0[i] < 0;) {
@@ -299,14 +299,14 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
         } else {
             CVehicle* v = (ped->m_pVehicle);
             unsigned k;
-            if (v && (k = (unsigned)*((char*)v + 0x1d4)) < 0x2e && gScannerVehSfx_938c40[k] >= 0) {
+            if (v && (k = (unsigned)v->field_1d4) < 0x2e && gScannerVehSfx_938c40[k] >= 0) {
                 b[0][0] = 0x96;
                 b[0][1] = 7;
                 b[1][0] = 0x96;
                 b[1][1] = k == 0x19 || k == 0x1d || k == 0x1e || k == 0x25 || k == 0x29 || k == 0x22 ? 3 : 1;
                 if (gScannerVehColoured_938c9c[k]) {
                     if (v->GetRemapIndex() == -1) {
-                        unsigned char c = *((unsigned char*)v + 0x434);
+                        unsigned char c = v->m_nPrimaryColor;
                         if (c && c < 0x7f && gScannerColourSfx_938cd0[c] >= 0) {
                             b[3][0] = 0x94;
                             b[3][1] = gScannerColourSfx_938cd0[c];

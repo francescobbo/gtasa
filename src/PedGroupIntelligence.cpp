@@ -171,7 +171,7 @@ int Vcall_614(void* obj, int slot);                                             
 void Vcall_614_void(void* obj, int slot, int arg);                                        // virtual call, one int argument (stand-in)
 bool __fastcall IsPlayer(CPed* p, int /* unused edx */);                               // 0x5fb9a0
 
-static inline unsigned char PedFlag484_614(CPed* p) { return *((unsigned char*)p + 0x484); }
+static inline unsigned char PedFlag484_614(CPed* p) { return (unsigned char)p->m_createdBy; }
 
 // the event e's task allocator for group g, from its source ped and the members
 // 0x614640

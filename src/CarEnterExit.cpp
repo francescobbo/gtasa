@@ -567,7 +567,7 @@ void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering) {
         CPed* p = (&v->m_passengers[0])[i];
         if (p && p != ped && !(p->field_470 & 0x800000)) {
             CEventPedEnteredMyVehicle ev((CEntity*)entering, (CEntity*)veh, Func_675820(veh, p));
-            ((CEventGroup*)((char*)p->m_intelligence + 0x68))->Add(&ev, 0);
+            p->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
 }

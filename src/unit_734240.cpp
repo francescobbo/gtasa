@@ -214,7 +214,7 @@ void ClearRoadsigns_734540() {
             gRoadsignRecords_cd1a10[r][k] = 0;
 }
 
-void WorldRemove(void* e);    // 0x57c480
+void WorldRemove(class CEntity* e);    // 0x57c480
 extern char gDeletingObjects; // 0xccef44
 // 0x734ac0
 void Func_734ac0() {}
@@ -224,7 +224,7 @@ void CEscalator::SwitchOff() {
     if (!created)
         return;
     for (int i = 0; i < count[0] + count[1] + count[2]; i++) {
-        char** o = &objects[i];
+        CObject** o = &objects[i];
         if (*o) {
             WorldRemove(*o);
             gDeletingObjects = 1;
@@ -242,7 +242,7 @@ void RenderPlaneTrails(); // 0x734590
 void Func_734b80() { RenderPlaneTrails(); }
 
 extern char gDeletingObjects;       // 0xccef44 (set while deleting)
-void WorldRemove(char* e);          // 0x57c480
+void WorldRemove(class CEntity* e);          // 0x57c480
 // deactivates the record(s) this entity owns (+0xa4), deleting their objects
 // 0x734b90
 void CEntity::Func_734b90() {
@@ -274,7 +274,7 @@ void RemoveAllObjGroups_734c30() {
         if (!r->created)
             continue;
         for (int i = 0; i < r->count[1] + r->count[2] + r->count[0]; i++) {
-            char** o = &r->objects[i];
+            CObject** o = &r->objects[i];
             if (*o) {
                 WorldRemove(*o);
                 gDeletingObjects = 1;
@@ -382,24 +382,24 @@ void CEscalator::Update() {
             int size = gObjectPool->size;
             int used = 0;
             for (int i = 0; i < size; i++)
-                if (!(((unsigned char*)gObjectPool->flags)[i] & 0x80))
+                if (!gObjectPool->flags[i].free)
                     used++;
             if (size - used > count[0] + count[1] + count[2] + 10) {
                 phase = 0.0f;
                 created = 1;
                 for (int i = 0; i < count[0]; i++) {
                     CObject* o = new CObject(gModelId_93fefc, true);
-                    objects[i] = (char*)o;
+                    objects[i] = o;
                     if (o) {
                         o->SetPosnV(&p[1]);
                         WorldAdd((CEntity*)objects[i]);
-                        ((CObject*)objects[i])->m_objectType = 5;
+                        objects[i]->m_objectType = 5;
                     }
                 }
                 for (int i = 0; i < count[1] + count[2]; i++) {
-                    objects[count[0] + i] = (char*)new CObject(gModelId_93ff00, true);
+                    objects[count[0] + i] = new CObject(gModelId_93ff00, true);
                     if (objects[count[0] + i]) {
-                        CObject* o = (CObject*)objects[count[0] + i];
+                        CObject* o = objects[count[0] + i];
                         float x = p[1].x, y = p[1].y, z = p[1].z;
                         if (o->m_matrix) {
                             o->m_matrix->pos.x = x;
@@ -411,7 +411,7 @@ void CEscalator::Update() {
                             o->m_placement.z = z;
                         }
                         WorldAdd((CEntity*)objects[count[0] + i]);
-                        ((CObject*)objects[count[0] + i])->m_objectType = 5;
+                        objects[count[0] + i]->m_objectType = 5;
                     }
                 }
             }
@@ -440,7 +440,7 @@ void CEscalator::Update() {
             sy = -sy;
             sz = -sz;
         }
-        CObject* o = (CObject*)objects[i];
+        CObject* o = objects[i];
         if (o) {
             float t = ((i - phase) + 1.0) * 0.4;
             CVector pos;
@@ -475,7 +475,7 @@ void CEscalator::Update() {
             pos.x = t * dir.x + p[0].x;
             pos.y = t * dir.y + p[0].y;
             pos.z = t * dir.z + p[0].z;
-            CObject* o = (CObject*)objects[n];
+            CObject* o = objects[n];
             o->m_matrix->Func_5b1e10(&matrix);
             o->m_matrix->pos = pos;
             o->m_moveSpeed[0] = sx;
@@ -504,7 +504,7 @@ void CEscalator::Update() {
             pos.x = t * dir.x + p[2].x;
             pos.y = t * dir.y + p[2].y;
             pos.z = t * dir.z + p[2].z;
-            CObject* o = (CObject*)objects[n];
+            CObject* o = objects[n];
             o->m_matrix->Func_5b1e10(&matrix);
             o->m_matrix->pos = pos;
             o->m_moveSpeed[0] = sx;

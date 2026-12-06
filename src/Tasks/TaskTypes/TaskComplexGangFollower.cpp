@@ -4,6 +4,7 @@
 #include "Task.h"
 #include "DataGlobals.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexSeekEntityXYOffset.h"
 #include "IkMgr.h"
 #include "Event.h"
 #include "events/EventClasses.h"
@@ -127,8 +128,8 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
     if (m_pSubTask->GetTaskType() == 0x38b) {
         bool stuck = ped->m_intelligence->m_AnotherStaticCounter > 8;
         if (bit2) {
-            *(CVector*)((char*)m_pSubTask + 0x44) = field_20;
-            *(float*)((char*)m_pSubTask + 0x20) = 2.0f;
+            ((CTaskComplexSeekEntityXYOffset*)m_pSubTask)->calc.offset = field_20; // +0x44 (0x38b task: XYOffset layout)
+            ((CTaskComplexSeekEntityXYOffset*)m_pSubTask)->radius3 = 2.0f;         // +0x20
             CTask* go = tm->FindActiveTaskByType(0x384);
             CTask* other = tm->FindActiveTaskByType(0x38a);
             if (go && !other) {

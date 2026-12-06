@@ -21,7 +21,8 @@ public:
     virtual void ProcessControl();          // 0x6fb920 (slot 11; was TC_6f8::Func_6fb920)
     virtual void BlowUpCar(int a0, int a1); // 0x6fb5d0 (slot 42; was TC_6f8::Func_6fb5d0)
     virtual void Fix();                     // 0x6f8de0 (slot 56)
-    char pad_988[0x98c - 0x988];
+    unsigned char field_988; // +0x988 flags byte (|= 2 when the heli has a target entity, unit_701f84.cpp)
+    char pad_989[0x98c - 0x989];
     float field_98c; // +0x98c set to +-field_a14 by 0x425020
     float field_990; // +0x990 set to -0.3f by 0x425020
     float field_994; // +0x994 set to +-1.0f by 0x425020 (by bit 0 of m_randomSeed)

@@ -1419,11 +1419,10 @@ int CDecisionMakers::Func_61ae00(int a0) { return eventMap[a0]; }
 // 0x616e80
 void CPedGroupIntelligence::SetDefaultTaskAllocator(CPedGroupDefaultTaskAllocator* a_) {
     this->defaultAllocator = a_;
-    CTask** t = &pairs_1ec[0].task;
-    for (int i = 0; i < 8; i++, t = (CTask**)((char*)t + 0x14)) {
-        if (*t)
-            delete *t;
-        *t = 0;
+    for (int i = 0; i < 8; i++) {
+        if (pairs_1ec[i].task)
+            delete pairs_1ec[i].task;
+        pairs_1ec[i].task = 0;
     }
     this->defaultAllocator->AllocateDefaultTasks(group, 0);
 }

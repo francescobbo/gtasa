@@ -218,11 +218,11 @@ set:
         UpdatePlayerInfo();
     }
     int weapon = m_weapons[m_currentWeaponSlot].type;
-    int* wi = (int*)GetWeaponInfo_7771e0(weapon, GetCurrentWeaponSkill());
+    CWeaponInfo* wi = GetWeaponInfo_7771e0(weapon, GetCurrentWeaponSkill());
     bool drop48 = false;
     bool drop4c = false;
-    if (*wi == 0 && !(m_nPedFlags & 0x100)) {
-        char slot = ((char*)wi)[0x6e];
+    if (wi->fireType == 0 && !(m_nPedFlags & 0x100)) {
+        char slot = wi->m_nBaseCombo;
         if (slot == 4) {
             if (m_playerData->m_nMeleeWeaponAnimReferenced)
                 drop48 = true;
@@ -441,7 +441,7 @@ void CPlayerPed::TellGroupToStartFollowingPlayer(bool a1, bool a2, bool a3) {
     int idx = pd->m_nPlayerGroup;
     if (!a3 && !gPedGroups[idx].membership.CountFollowers())
         return;
-    *(char*)(0xc96784u + idx * 0x2d4) = a1;
+    gPedGroups[idx].m_bMembersEnterLeadersVehicle = a1;
     gPedGroups[idx].intel.SetDefaultTaskAllocatorType(5);
     if (a1) {
         short local32 = 0; // sic: the original reads an uninitialised stack word here
@@ -488,7 +488,7 @@ bool CPlayerPed::HandleSprintEnergy(bool use, float rate) {
     if (gPlayerInfos[gPlayerIndex].m_bDoesNotGetTired)
         return true;
     CPlayerPedData* pd = m_playerData;
-    if (((char*)pd)[0x34] & 2)
+    if (pd->m_nPlayerFlags & 2)
         return true;
     if (rate == 0.0f)
         return true;

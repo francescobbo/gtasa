@@ -101,10 +101,11 @@ void CTaskComplexWander::UpdatePathNodes(CPed* p, unsigned char dir, int* prevNo
 
 // 0x693540
 void CWanderView::Func_693540(unsigned dir) {
-    CWanderView* task = this;
-    if (((unsigned char*)task)[0x10] != dir) {
-        ((unsigned char*)task)[0x24] |= 2;
-        ((unsigned char*)task)[0x10] = dir;
+    // CWanderView is the wander task seen from another unit
+    CTaskComplexWander* task = (CTaskComplexWander*)this;
+    if (task->m_nDir != dir) {
+        task->m_nFlags |= 2;
+        task->m_nDir = dir;
     }
 }
 
@@ -446,7 +447,7 @@ int CTaskComplexAvoidEntity::GetTaskType() { return 939; }
 // 0x694270
 CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity() {
     if (field_c) {
-        ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
+        field_c->CleanUpOldReference(&field_c);
         return;
     }
 }
@@ -561,9 +562,9 @@ void CTaskComplexWanderCop::LookForCarAlarms(CPed* ped) {
 // not wanted, in a vehicle with flag 0x428 bit 0: wanted level 1
 // 0x694af0
 void CTaskComplexWanderCop::LookForStolenCopCars(CPed* ped) {
-    char* pd = (*(char **)&(FindPlayerPed(-1))->m_playerData);
-    char* w = pd ? *(char**)pd : 0;
-    if (*(int*)(w + 0x2c))
+    CPlayerPedData* pd = FindPlayerPed(-1)->m_playerData;
+    CWanted* w = pd ? pd->m_pWanted : 0;
+    if (w->m_WantedLevel)
         return;
     if (!(*(int*)&(FindPlayerPed(-1))->m_pVehicle))
         return;
@@ -2406,7 +2407,7 @@ CTask* CTaskComplexWander::CreateFirstSubTask(CPed* p) {
         return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     CTaskComplexWander* b = (this);
     UpdateDir(ped);
-    UpdatePathNodes(ped, ((char)b->m_nDir), &b->lastNode, &b->node, (unsigned char*)((char*)b + 0x10));
+    UpdatePathNodes(ped, ((char)b->m_nDir), &b->lastNode, &b->node, &b->m_nDir);
     CVector tmp;
     CVector pt = *gPaths.TakeWidthIntoAccountForWandering(&tmp, b->node, ped->m_randomSeed);
     pt.z = pt.z + 1.0;
@@ -3291,7 +3292,7 @@ CTask* CTaskComplexFollowPatrolRoute::Clone() {
 // ---- CTaskComplexAvoidEntity
 
 // 0x6941c0
-CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(int moveState, int entity, int* target) {
+CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(int moveState, CEntity* entity, int* target) {
     field_c = entity;
     field_10 = moveState;
     *(CVector*)&field_20 = *(CVector*)target;
@@ -3301,7 +3302,7 @@ CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(int moveState, int entity, int*
     field_4c = 0;
     field_50 &= ~1;
     if (field_c)
-        ((CEntity*)field_c)->RegisterReference((CEntity**)&field_c);
+        field_c->RegisterReference(&field_c);
 }
 
 // 0x6942d0
@@ -3366,7 +3367,7 @@ CTask* CTaskComplexAvoidEntity::ControlSubTask(CPed* p) {
     if (field_c) {
         Func_6942d0(ped);
         if (ped->m_intelligence->m_AnotherStaticCounter <= 30) {
-            CEntity* e = (CEntity*)field_c;
+            CEntity* e = field_c;
             CVector* a = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             CVector* b = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             float dx = b->x - a->x, dy = b->y - a->y, dz = b->z - a->z;
@@ -3414,7 +3415,7 @@ void CTaskComplexAvoidEntity::Func_6997f0(CColSphere* sphere, CEntity** e) {
 // 0x699cb0
 void CTaskComplexAvoidEntity::Func_699cb0(CPed* ped, CColSphere* sphere) {
     CEntity* e[16];
-    e[0] = (CEntity*)field_c;
+    e[0] = field_c;
     for (int i = 1; i < 16; i++)
         e[i] = 0;
     Func_6997f0(sphere, e);
@@ -4015,8 +4016,8 @@ extern double g_8a24b0_699;                   // 0x8a24b0
 extern int g_948810_699;                      // 0x948810 the game time for a new sub task
 extern int g_948814_699;                      // 0x948814 the game time for a repeated sub task
 // sic: the original also stores bit 3 of the factory's +0x54 flags into +0x24 of the new task
-static void SetFlag8_699(CTask* t, unsigned char flags) {
-    unsigned char* f = (unsigned char*)t + 0x24;
+static void SetFlag8_699(CTaskComplexWander* t, unsigned char flags) {
+    unsigned char* f = &t->m_nFlags;
     *f = (unsigned char)((*f & ~8) | (flags & 8));
 }
 // 0x69b7e0
@@ -4055,7 +4056,7 @@ CTask* __fastcall Func_69b7e0(void* self, int, int type, CPed* ped) {
             if (!m) return 0;
             ((CEntitySeekPosCalculator*)b->field_40)->Compute(ped, ((CEntity*)b->m_PedToAvoid), &pos);
             CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(b->field_50, &pos, b->m_StartPt.z, b->m_TargetPt.x, 0, 0);
-            SetFlag8_699(t, flags);
+            SetFlag8_699((CTaskComplexWander*)t, flags);
             return t;
         }
         case 0x38a: {

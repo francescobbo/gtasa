@@ -359,7 +359,7 @@ CPed* Func_5fba50(int a0, CPed* p1) {
     return p1;
 }
 
-void WorldAdd(void* e); // 0x57c410
+void WorldAdd(class CEntity* e); // 0x57c410
 // re-sets the model (index -1 first, so it is set up again), state 1 unless 50, re-adds to the world
 // 0x5fbe50
 void CPed::ReloadModel() {
@@ -591,10 +591,10 @@ void CPed::Func_5fba70() {
         (this->m_pVehicle->m_driver == this)) {
         iVar2 = DraftCall_00853e0c();
         if (iVar2 < 0x3fff) {
-            *(unsigned char*)((char*)this->m_pVehicle + 0x1d2) = iVar1->m_nRadio1;
+            this->m_pVehicle->field_1d2 = iVar1->m_nRadio1;
             return;
         }
-        *(unsigned char*)((char*)this->m_pVehicle + 0x1d2) = iVar1->m_nRadio2;
+        this->m_pVehicle->field_1d2 = iVar1->m_nRadio2;
     }
     return;
 }
@@ -829,8 +829,8 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
     }
     void* hier = GetAnimHierarchyFromSkinClump(m_rwObject);
     int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, bone);
-    char* mats = (char *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier));
-    RwV3dTransformPoints(pos, pos, 1, (const RwMatrix *)(mats + (idx << 6)));
+    RwMatrix* mats = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier);
+    RwV3dTransformPoints(pos, pos, 1, &mats[idx]);
 }
 
 // this: the ped. Held-entity task lookups (0x133, 0x134, 0x135 in order) through the task manager at +0x47c+4.

@@ -2,6 +2,7 @@
 #include "Vector.h"
 #include "Matrix.h"
 class CEntity;
+class CObject;
 // CEscalator: one escalator record, 0x150 bytes; 32 of them at 0xccef50 (gRecs_ccef50 in src/unit_734240.cpp).
 // Name from gta-reversed (source/game_sa/Escalator.h, VALIDATE_SIZE 0x150): its member at each offset below
 // has the same size and place, and its AddThisOne / Update are the methods at 0x734cb0 / 0x735340 by behaviour.
@@ -25,7 +26,7 @@ public:
     float radius;      // +0x9c
     float phase;       // +0xa0 step movement, 0..1
     int id;            // +0xa4 the owner (a registered reference)
-    char* objects[42]; // +0xa8 the step objects
+    CObject* objects[42]; // +0xa8 the step objects (CObject: the steps are made with new CObject)
 };
 typedef char CEscalator_size_check[sizeof(CEscalator) == 0x150 || sizeof(void*) != 4 ? 1 : -1];
 extern CEscalator gRecs_ccef50[32]; // 0xccef50

@@ -52,7 +52,7 @@ CTaskComplexEnterCar::~CTaskComplexEnterCar() {
         delete t;
     }
     if (m_Car) {
-        *((char*)m_Car + 0x485) -= (char)field_28;
+        m_Car->m_nNumGettingIn -= (char)field_28;
         m_Car->ClearGettingInFlags(m_DoorFlagsSet);
     }
 }

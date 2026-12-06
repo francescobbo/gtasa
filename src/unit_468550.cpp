@@ -563,10 +563,10 @@ CRunningScript* StartNewScript_469cb0(int ip) {
     return s;
 }
 
-extern char gScripts_b02da0[0x5400]; // 0xb02da0
+extern CRunningScript gScripts_b02da0[0x60]; // 0xb02da0: 0x60 running scripts of 0xe0
 // 0x469da0
 int GetRunningScriptIndex(CRunningScript* script) {
-    return ((char*)script - gScripts_b02da0) / (int)sizeof(CRunningScript);
+    return script - gScripts_b02da0;
 }
 
 // 0x469dd0
@@ -1084,7 +1084,7 @@ void CRunningScript::ReadArrayInformation(int advanceIp, unsigned short* outOffs
 
 // 0x469d10
 CRunningScript* StartNewScriptAtIndex_469d10(int ip, unsigned short index) {
-    CRunningScript* target = (CRunningScript*)(gScripts_b02da0 + (unsigned int)index * 0xe0);
+    CRunningScript* target = &gScripts_b02da0[(unsigned int)index];
     CRunningScript* s = gIdleScripts;
     if (s) {
         do {

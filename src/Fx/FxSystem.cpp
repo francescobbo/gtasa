@@ -164,7 +164,7 @@ void CFxSystem::Kill() {
 void CFxSystem::Func_4b1a50(CPed* ped, int a1) {
     int r0 = GetAnimHierarchyFromSkinClump((intptr_t)((CEntity*)ped)->m_rwObject);
     int r1 = RpHAnimIDGetIndex((RpHAnimHierarchy *)(intptr_t)r0, a1);
-    m_parent = (RwMatrix_fx*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)(intptr_t)r0)) + (r1 << 6));
+    m_parent = (RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)(intptr_t)r0) + r1);
 }
 
 // one particle in every enabled prim; at low quality only every other (or every fourth) one

@@ -348,7 +348,7 @@ int Interior_c::IsPtInside(float* p, float e0, float e1, float e2) {
 
 // 0x5a6970
 void Interior_c::CalcMatrix(CVector* translation) {
-    unsigned int* puVar1;
+    RwMatrix* puVar1;
     CEntity* uVar2;
     float axis[3] = {0.0f, 0.0f, 1.0f}; // the z axis
 
@@ -357,7 +357,7 @@ void Interior_c::CalcMatrix(CVector* translation) {
     m_matrix.at.z = 1.0f;
     m_matrix.up.y = 1.0f;
     m_matrix.right.x = 1.0f;
-    puVar1 = (unsigned int*)&m_matrix.right.x;
+    puVar1 = &m_matrix;
     m_matrix.up.x = 0.0f;
     m_matrix.right.z = 0.0f;
     m_matrix.right.y = 0.0f;
@@ -367,15 +367,15 @@ void Interior_c::CalcMatrix(CVector* translation) {
     m_matrix.pos.z = 0.0f;
     m_matrix.pos.y = 0.0f;
     m_matrix.pos.x = 0.0f;
-    RwMatrixRotate((RwMatrix *)((uintptr_t)(puVar1)), (const RwV3d *)axis, this->m_box->m_rot, (RwOpCombineType)((unsigned int)(0)));
-    RwMatrixTranslate((RwMatrix *)((float*)(puVar1)), (const RwV3d *)((float*)translation), (RwOpCombineType)((int)(2)));
+    RwMatrixRotate(puVar1, (const RwV3d *)axis, this->m_box->m_rot, (RwOpCombineType)((unsigned int)(0)));
+    RwMatrixTranslate(puVar1, (const RwV3d *)translation, (RwOpCombineType)((int)(2)));
     uVar2 = this->m_pGroup->GetEntity();
     RwObject* frame = uVar2->m_rwObject;
     if (frame != 0) {
-        RwMatrixMultiply((RwMatrix *)((unsigned int*)(puVar1)), (const RwMatrix *)((unsigned int*)(puVar1)), (const RwMatrix *)((unsigned int*)&frame->parent->modelling));
+        RwMatrixMultiply(puVar1, puVar1, &frame->parent->modelling);
         return;
     }
-    RwMatrixMultiply((RwMatrix *)((unsigned int*)(puVar1)), (const RwMatrix *)((unsigned int*)(puVar1)), (const RwMatrix *)((unsigned int*)frame));
+    RwMatrixMultiply(puVar1, puVar1, (const RwMatrix *)frame); // sic: frame is null here
 }
 
 // 0x5a7080
@@ -586,7 +586,7 @@ void FurnitureManager_c::Exit() {
 // implicit member destruction (m_freeList, then m_nodes, then m_groups); the original's element dtors are thunks to 0x4b02f0 / 0x4b02d0
 FurnitureManager_c::~FurnitureManager_c() {}
 
-void WorldRemove(char* e);           // 0x57c480
+void WorldRemove(class CEntity* e);           // 0x57c480
 
 // walks the list at +0x5c: a node whose entity the player still holds (type 4, flag 0x2000) is kept and
 // reset to 3 with a timer; any other entity is removed from the world and deleted; each node goes to the free list
@@ -604,7 +604,7 @@ void Interior_c::Unfurnish() {
             held->m_objectType = 3;
             held->m_removalTime = gTimeMs + 0x5f5e0ff;
         } else {
-            WorldRemove((char*)node->m_pObject);
+            WorldRemove((CEntity*)node->m_pObject);
             { CEntity* e = (CEntity*)node->m_pObject; if (e) delete e; } // vslot 0, flag 1
         }
         node->m_pObject = 0;

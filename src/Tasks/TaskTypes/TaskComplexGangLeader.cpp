@@ -121,10 +121,10 @@ void CTaskComplexGangLeader::ScanForStuff(CPed* p) {
     if (r < 5) {
         CPedIntelligence* intel = ped->m_intelligence;
         for (int i = 0; i < 0x10; i++) {
-            char* v = ((char**)((char*)intel + 0xe0))[i];
-            if (!v || *(int*)(v + 0x594) || (*(unsigned char*)(v + 0x36) & 0xf8) != 0x20 || (*(unsigned char*)(v + 0x42e) & 1) || *(char*)(v + 0x4a4) == 2)
+            CVehicle* v = (CVehicle*)intel->m_vehicleScanner.m_apEntities[i];
+            if (!v || v->m_nVehicleSubType || (v->m_typeStatus & 0xf8) != 0x20 || (v->m_vehicleLowerFlagBytes[2] & 1) || v->m_nCreatedBy == 2)
                 continue;
-            CEntity* ve = (CEntity*)v;
+            CEntity* ve = v;
             CVector* vp = ve->m_matrix ? &ve->m_matrix->pos : (CVector*)&ve->m_placement;
             CVector* pp = ped->GetPosition();
             float dx = vp->x - pp->x, dy = vp->y - pp->y, dz = vp->z - pp->z;
@@ -149,7 +149,7 @@ void CTaskComplexGangLeader::ScanForStuff(CPed* p) {
         return;
     CPedIntelligence* intel = ped->m_intelligence;
     for (int i = 0; i < 0x10; i++) {
-        CPed* o = ((CPed**)((char*)intel + 0x130))[i];
+        CPed* o = (CPed*)intel->m_pedScanner.m_apEntities[i];
         if (!o || o->m_createdBy != 1 || ped->m_pedType != o->m_pedType)
             continue;
         CPedGroup* og = FindPedGroupOf(o);

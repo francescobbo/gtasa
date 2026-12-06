@@ -16,6 +16,7 @@
 #include "AEAudioGameState.h"
 #include "Object.h"
 #include "HandlingMgr.h"
+#include "ColModel.h"
 #include "Fx.h"
 #include <stdio.h>
 #include <new>
@@ -819,12 +820,12 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char
 // 0x6f21c0
 float CVehicle::GetHeightAboveRoad() {
     int param_1 = (intptr_t)this;
-    return (float)(*(float*)((intptr_t)gModelInfos[this->m_modelIndex]->m_pColModel + 8) * g_8a1df8);
+    return (float)(gModelInfos[this->m_modelIndex]->m_pColModel->m_vecMin.z * g_8a1df8);
 }
 
 void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
-void WorldAdd(int*);              // 0x57c410
-void WorldRemove(int*);              // 0x57c480
+void WorldAdd(class CEntity* e);              // 0x57c410
+void WorldRemove(class CEntity* e);              // 0x57c480
 
 // 0x6f21f0 target: ??_GCBoat@@UAEPAXI@Z
 
@@ -890,7 +891,7 @@ void CBoat::PreRender() {
 // 0x6f31d0
 void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) {
     CBoat* param_1 = this;
-    WorldRemove((int*)((int*)param_1));
+    WorldRemove((CEntity*)(((int*)param_1)));
     if (this->m_matrix == 0) {
         m_placement.x = param_2;
         m_placement.y = param_3;
@@ -909,7 +910,7 @@ void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) 
     this->m_turnSpeed[0] = 0.0f;
     this->m_turnSpeed[1] = 0.0f;
     this->m_turnSpeed[2] = 0.0f;
-    WorldAdd((int*)((int*)param_1));
+    WorldAdd((CEntity*)(((int*)param_1)));
     return;
 }
 
@@ -965,8 +966,8 @@ void CBoat::DisplayHandlingData() {
     int param_1 = (intptr_t)this;
     char local_44[64];
 
-    sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(*(float*)((intptr_t)m_pHandlingData + 0x7c) * *(float*)((intptr_t)m_pHandlingData + 4)));
-    sprintf((char*)(local_44), (const char*)("Rudder Angle  %3.2f"), (double)*(float*)((intptr_t)m_pHandlingData + 0xa0));
+    sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(m_pHandling->m_transmissionData.m_EngineAcceleration * m_pHandling->m_fMass));
+    sprintf((char*)(local_44), (const char*)("Rudder Angle  %3.2f"), (double)m_pHandling->m_fSteeringLock);
     return;
 }
 
@@ -1128,7 +1129,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
     F->pos.y += vec[1];
     F->pos.z += vec[2];
 
-    WorldAdd((int*)obj);
+    WorldAdd((CEntity*)obj);
     int out2 = 0;
     RwFrameForAllObjects((RwFrame *)((void*)m_BoatNodes[1]), (RwObjectCallBack)((void*)&Func_6f0fa0), &out2);
     if (out2) *((char*)out2 + 2) = 0;

@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "RwD3D9Raster.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -92,7 +93,7 @@ extern void* gSavedTxd;                    // 0xd1401c
 // texture-dictionary destroy callback: drops textures still referenced elsewhere from the dictionary
 // 0x765ca0
 void* Func_765ca0(void* tex, void*) {
-    if (*(int*)((char*)tex + 0x54) > 1) {
+    if (((RwTexture*)tex)->refCount > 1) {
         RwTextureDestroy((RwTexture *)tex);
         RwTexDictionaryRemoveTexture((RwTexture *)tex);
     }

@@ -113,14 +113,23 @@ void CIntStack16::Push_778890(int* val) {
     count++;
 }
 
+// the 0x10 bytes the pool allocator keeps below each block (read back by the functions below): the size, and
+// the statistics index that Func_778970 / Func_7789b0 count the block under (-1 = none)
+struct tMemBlockHeader {
+    int size;       // +0x0
+    short field_4;  // +0x4
+    short idx;      // +0x6
+    char pad_8[8];  // +0x8
+};
+
 // 0x7788c0
-int Func_7788c0(char* p) { return *(int*)(p - 0x10); }
+int Func_7788c0(char* p) { return ((tMemBlockHeader*)p)[-1].size; }
 
 // 0x7788d0
-int Func_7788d0(char* p) { return *(int*)(p - 0x10) + 0x10; }
+int Func_7788d0(char* p) { return ((tMemBlockHeader*)p)[-1].size + 0x10; }
 
 // 0x7788e0
-int Func_7788e0(char* p) { return *(short*)(p - 0xa); }
+int Func_7788e0(char* p) { return ((tMemBlockHeader*)p)[-1].idx; }
 
 extern float gFlt_8a1ef8;  // 0x8a1ef8: 2^32 as float, unsigned fix-up
 void Func_778970(char* p); // 0x778970
@@ -213,8 +222,8 @@ void Func_7788f0(unsigned limit, int param) {
 
 // 0x778970
 void Func_778970(char* p) {
-    int n = *(int*)(p - 0x10) + 0x10;
-    int idx = *(short*)(p - 0xa);
+    int n = ((tMemBlockHeader*)p)[-1].size + 0x10;
+    int idx = ((tMemBlockHeader*)p)[-1].idx;
     g_d189a0 = g_d189a0 + 1;
     g_d189a4 = g_d189a4 + n;
     if (idx != -1) {
@@ -226,8 +235,8 @@ void Func_778970(char* p) {
 // 0x7789b0
 void Func_7789b0(char* p) {
     if (p) {
-        int n = *(int*)(p - 0x10) + 0x10;
-        int idx = *(short*)(p - 0xa);
+        int n = ((tMemBlockHeader*)p)[-1].size + 0x10;
+        int idx = ((tMemBlockHeader*)p)[-1].idx;
         g_d189a0 = g_d189a0 - 1;
         g_d189a4 = g_d189a4 - n;
         if (idx != -1) {
@@ -256,8 +265,8 @@ void Func_7789f0(int a0) {
 // 0x778bd0
 void Func_778bd0(char* p) {
     char* q = (char*)gPool_d18a38.Malloc((uintptr_t)p);
-    int bytes = *(int*)(q - 0x10) + 0x10;
-    int idx = *(short*)(q - 0xa);
+    int bytes = ((tMemBlockHeader*)q)[-1].size + 0x10;
+    int idx = ((tMemBlockHeader*)q)[-1].idx;
     g_d189a0++;
     g_d189a4 += bytes;
     if (idx != -1) {
@@ -269,8 +278,8 @@ void Func_778bd0(char* p) {
 // 0x778c20
 void* Func_778c20(char* p, int align) {
     char* q = (char*)gPool_d18a38.Malloc((uintptr_t)(p + align));
-    int bytes = *(int*)(q - 0x10) + 0x10;
-    int idx = *(short*)(q - 0xa);
+    int bytes = ((tMemBlockHeader*)q)[-1].size + 0x10;
+    int idx = ((tMemBlockHeader*)q)[-1].idx;
     g_d189a0++;
     g_d189a4 += bytes;
     if (idx != -1) {
@@ -278,7 +287,7 @@ void* Func_778c20(char* p, int align) {
         g_d18984[idx]++;
     }
     char* r = (char*)(((uintptr_t)(q + align)) & ~(unsigned)(align - 1));
-    *(char**)(r - 4) = q;
+    ((char**)r)[-1] = q;
     return r;
 }
 

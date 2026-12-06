@@ -24,6 +24,7 @@
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "VehicleModelInfo.h"
+#include "TimeInfo.h"
 #include "RwCamera.h"
 #include "Timer.h"
 #include "Sector.h"
@@ -525,7 +526,7 @@ int IsModelLoadedAndListed_408270(int id) {
 // a loaded vehicle model goes into the car lists it belongs to
 // 0x408300
 bool AddToLoadedVehiclesList_408300(int model) {
-    ((char*)gModelInfos[model])[0x50] = 0;
+    ((CVehicleModelInfo*)gModelInfos[model])->field_50 = 0;
     CIdList* l;
     for (int i = 0; i < gPedGroupCounts[29]; i++)
         if (gCarGroupModels[29][i] == (unsigned)model) {
@@ -628,9 +629,9 @@ extern int gNumRequests;                          // 0x95c89c
 template <class Node>
 static void Instance_408(Node* n) {
     for (; n; n = n->next) {
-        char* e = (char*)n->item;
-        if (((unsigned char)e[0x2f] == gCurrArea || (unsigned char)e[0x2f] == 0xd) && !*(int*)(e + 0x18))
-            ((CEntity*)n->item)->CreateRwObject();
+        CEntity* e = (CEntity*)n->item;
+        if ((e->m_areaCode == gCurrArea || e->m_areaCode == 0xd) && !e->m_rwObject)
+            e->CreateRwObject();
     }
 }
 
@@ -964,7 +965,7 @@ void DeleteAllRwObjects_409450() {
             DeleteRwObjects_409(gSectors[cy + cx * 120].dummies.first);
         }
 }
-bool IsEntityInRange(char* e, float* pos, float range); // 0x56b070
+bool IsEntityInRange(CEntity* e, float* pos, float range); // 0x56b070
 // requests the models of dummies flagged 0x100 that are in range of pos
 // 0x4097e0
 void RequestDummyModelsNear_4097e0(float* pos) {
@@ -975,7 +976,7 @@ void RequestDummyModelsNear_4097e0(float* pos) {
         if (p->flags[i].free)
             continue;
         CBuilding* d = &p->objects[i];
-        if (d && (d->m_flags & 0x100) && IsEntityInRange(((char*)d), pos, range))
+        if (d && (d->m_flags & 0x100) && IsEntityInRange(d, pos, range))
             RequestModel_408b00(d->m_modelIndex, 0);
     }
 }
@@ -1224,7 +1225,7 @@ void SetModelTxdIsDeletable(int id) {
 
 unsigned HashKeyUpper(const char* s);          // 0x54d090
 void RemoveThisPed(CPed* ped);                 // 0x48b780
-void WorldRemove(void* e);                     // 0x57c480
+void WorldRemove(class CEntity* e);                     // 0x57c480
 void RemoveReferencesToDeletedObject(void* e); // 0x57e7e0
 void AddTxdRef(int slot);                  // 0x766060
 void RemoveTxdRef(int slot);                   // 0x7660d0
@@ -1274,7 +1275,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
                 break;
             CObject* o = &gObjectPool->objects[i];
             if (!gObjectPool->flags[i].free && o && o->m_modelIndex == id && o->CanBeDeleted()) {
-                WorldRemove(((char*)o));
+                WorldRemove((CEntity*)(o));
                 RemoveReferencesToDeletedObject(((char*)o));
                 delete o;
             }
@@ -1396,7 +1397,7 @@ static __forceinline CBaseModelInfo* WantedModel_40d(CEntity* e) {
         return 0;
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
     CTimeInfo* t = mi->GetTimeInfo();
-    if (t && !GetIsTimeInRange(((unsigned char*)t)[0], ((unsigned char*)t)[1]))
+    if (t && !GetIsTimeInRange(t->on, t->off))
         return 0;
     return mi;
 }
@@ -1724,12 +1725,12 @@ found:
 
 // per-frame car streaming (not while the player's vehicle is fast); zone type changes trigger 0x40bc10
 // 0x40c600
-void StreamVehiclesAndPeds_40c600(int a) {
+void StreamVehiclesAndPeds_40c600(CVector* a) {
     if (IsPlayerVehicleFast())
         return;
     if (!(gFrameCounter & 0x3f) && gAppropriateCars_40c6.CountMembers() < 3)
         Func_40c4a0();
-    StreamGangs((CVector*)a);
+    StreamGangs(a);
     if (gCurrentZoneInfo && (gCurrentZoneInfo->m_popFlags & 0x1f) != gLastZoneType_9dd0f4) {
         ResortCarLists();
         gLastZoneType_9dd0f4 = gCurrentZoneInfo->m_popFlags & 0x1f;
@@ -1850,7 +1851,7 @@ void StreamWantedAndZoneModels_40c670() {
 // models with flag bit 0 of +0x4e become deletable with a 50% chance
 // 0x40ca50
 void MaybeSetModelDeletable(int id) {
-    if ((((char*)gModelInfos[id])[0x4e] & 1) && (rand() & 1))
+    if ((((CVehicleModelInfo*)gModelInfos[id])->field_4e & 1) && (rand() & 1))
         SetModelIsDeletable_40a060(id);
 }
 
@@ -1905,7 +1906,7 @@ void ProcessAllEntitiesInSectorList_40d660(CPtrList* list, int flags) {
             continue;
         CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
         CTimeInfo* t = mi->GetTimeInfo();
-        if (t && !GetIsTimeInRange(((unsigned char*)t)[0], ((unsigned char*)t)[1]))
+        if (t && !GetIsTimeInRange(t->on, t->off))
             continue;
         RequestEntityModel_40d(e, mi, flags);
     }
@@ -2314,7 +2315,7 @@ extern char gIplLoadingDisabled;                                 // 0x95c796
 extern CPlaceable* gStreamingFocus;                              // 0xc10180
 void RequestLodsAround_40d730(float* pos, int flags);            // 0x40d730
 void AddModelsToRequestList_40e5a0(float* pos, int flags);      // 0x40e5a0
-float* FindPlayerCoors_560ce0(float* out, int player);          // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player);       // 0x560ce0
 void StreamZonePeds(CVector* unused);                            // 0x40b0e0
 void LoadCollisionAt(CVector pos, int area);                     // 0x41b5f0
 void LoadCollisionNow(CVector* pos);                             // 0x41b840
@@ -2356,15 +2357,15 @@ void Update() {
     }
     CVector tmp;
     if (!gIplLoadingDisabled && !g_bd6f3e_40f8 && gCurrArea == 0 && gReplayMode != 1 && h < 50.0f) {
-        StreamVehiclesAndPeds_40c600((intptr_t)FindPlayerCoors_560ce0((float*)&tmp, -1));
+        StreamVehiclesAndPeds_40c600(FindPlayerCoors_560ce0(&tmp, -1));
         if (!IsVeryBusy()) {
             StreamWantedAndZoneModels_40c670();
-            StreamZonePeds((CVector*)FindPlayerCoors_560ce0((float*)&tmp, -1));
+            StreamZonePeds(FindPlayerCoors_560ce0(&tmp, -1));
         }
     }
     LoadRequestedModels();
     CVector pos;
-    FindPlayerCoors_560ce0((float*)&pos, -1);
+    FindPlayerCoors_560ce0(&pos, -1);
     if (gStreamingFocus) {
         Func_41b0f0(&pos);
         LoadCollisionAt(*PosOf_40f8(gStreamingFocus), 0);
@@ -2455,8 +2456,8 @@ void LoadScene_40fd60(float* pos) {
     float player[3] = {0, 0, 0};
     gLoadingScene_9dd099 = 1;
     if (gPlayerInfos[0].m_ped) {
-        float t[3];
-        *(CVector*)player = *(CVector*)FindPlayerCoors_560ce0(t, -1); // 12-byte copy
+        CVector t;
+        *(CVector*)player = *FindPlayerCoors_560ce0(&t, -1); // 12-byte copy
     }
     CStreamingInfo* i = gRequestedListTail->prev == -1 ? 0 : &gStreamingInfoBase[gRequestedListTail->prev];
     while (i != gRequestedListHead) {

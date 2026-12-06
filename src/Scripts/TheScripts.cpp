@@ -7896,7 +7896,7 @@ void FindObjectsInRange(const CVector* pos, float range, bool b2d, short* count,
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 void RemovePed_62e8f0(char* ped);                                                                                                                      // 0x62e8f0
 void RemoveKeptCar(CEntity* v);                                                                                                                           // 0x425690
-void WorldRemove(void* e);                                                                                                                         // 0x57c480
+void WorldRemove(class CEntity* e);                                                                                                                         // 0x57c480
 static inline CVector* PosOf_48b(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 // the entity is moved to pos for the test: every deletable vehicle (with its driver and passengers) and
 // deletable non-player ped (within the entity's bounding radius) that collides with it is removed; then
@@ -8451,7 +8451,7 @@ static void StartMission_48f() {
 }
 // callees of commands 1000-1399 (fork D)
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
-void WorldRemove(void* e);                                  // 0x57c480
+void WorldRemove(class CEntity* e);                                  // 0x57c480
 void DeleteRwObjectsNotInArea(int area);                        // 0x409870
 extern char gMiscAbbe3a_d10;                                    // 0xabbe3a
 extern CRunningScript* gActiveScripts_d10;                      // 0xb02d98
@@ -10802,7 +10802,7 @@ void AddToBuildingSwapArray(CEntity* param_1, unsigned int param_2, int param_3)
         bVar1 = false;
         do {
             if (bVar1) goto LAB_00486607;
-            if (gScrJ_abc3a0[uVar3][0] == (intptr_t)param_1) {
+            if (gScrJ_abc3a0[uVar3].m_pBuilding == param_1) {
                 bVar1 = true;
             } else {
                 uVar3 = uVar3 + 1;
@@ -10811,17 +10811,17 @@ void AddToBuildingSwapArray(CEntity* param_1, unsigned int param_2, int param_3)
         if (bVar1) {
         LAB_00486607:
             uVar2 = (unsigned int)uVar3;
-            if (param_3 == gScrJ_abc3a0[uVar2][2]) {
-                gScrJ_abc3a0[uVar2][0] = 0;
-                gScrJ_abc3a0[uVar2][2] = 0xffffffff;
-                gScrJ_abc3a0[uVar2][1] = 0xffffffff;
+            if (param_3 == gScrJ_abc3a0[uVar2].m_nOldModelIndex) {
+                gScrJ_abc3a0[uVar2].m_pBuilding = 0;
+                gScrJ_abc3a0[uVar2].m_nOldModelIndex = 0xffffffff;
+                gScrJ_abc3a0[uVar2].m_nNewModelIndex = 0xffffffff;
                 return;
             }
         } else {
             uVar3 = 0;
             do {
                 if (bVar1) goto LAB_00486663;
-                if (gScrJ_abc3a0[uVar3][0] == 0) {
+                if (gScrJ_abc3a0[uVar3].m_pBuilding == 0) {
                     bVar1 = true;
                 } else {
                     uVar3 = uVar3 + 1;
@@ -10832,10 +10832,10 @@ void AddToBuildingSwapArray(CEntity* param_1, unsigned int param_2, int param_3)
             }
         LAB_00486663:
             uVar2 = (unsigned int)uVar3;
-            gScrJ_abc3a0[uVar2][0] = (intptr_t)param_1;
-            gScrJ_abc3a0[uVar2][2] = param_2;
+            gScrJ_abc3a0[uVar2].m_pBuilding = param_1;
+            gScrJ_abc3a0[uVar2].m_nOldModelIndex = param_2;
         }
-        gScrJ_abc3a0[uVar2][1] = param_3;
+        gScrJ_abc3a0[uVar2].m_nNewModelIndex = param_3;
     }
     return;
 }
@@ -10909,19 +10909,19 @@ void HighlightImportantAngledArea(unsigned int param_1, float param_2, float par
 
 // 0x486710
 void UndoBuildingSwaps() {
-    unsigned int* puVar1;
+    tBuildingSwap* puVar1;
     int iVar2;
 
-    puVar1 = gScrJ_abc3a0[0];
+    puVar1 = gScrJ_abc3a0;
     iVar2 = 0x19;
     do {
-        if ((void*)*puVar1 != (void*)0x0) {
-            ((CEntity*)((void*)*puVar1))->ReplaceModelIndex(puVar1[2]);
-            *puVar1 = 0;
-            puVar1[1] = 0xffffffff;
-            puVar1[2] = 0xffffffff;
+        if (puVar1->m_pBuilding != 0) {
+            puVar1->m_pBuilding->ReplaceModelIndex(puVar1->m_nOldModelIndex);
+            puVar1->m_pBuilding = 0;
+            puVar1->m_nNewModelIndex = 0xffffffff;
+            puVar1->m_nOldModelIndex = 0xffffffff;
         }
-        puVar1 = puVar1 + 3;
+        puVar1 = puVar1 + 1;
         iVar2 = iVar2 + -1;
     } while (iVar2 != 0);
     return;

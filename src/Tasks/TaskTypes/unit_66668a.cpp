@@ -24,7 +24,7 @@
 #include "DataGlobalsC.h"
 
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
-int Func_675820(void* veh, CPed* ped);                                                  // 0x675820 the ped's door
+int Func_675820(CVehicle* veh, CPed* ped);                                                  // 0x675820 the ped's door
 bool Func_675530(void* veh, int door);                                                  // 0x675530
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
 float RandomFloat(float lo, float hi);                                                  // 0x41cc40
@@ -62,8 +62,8 @@ void CTaskSimpleCarDrive::Func_666ea0(CPed* ped) {
         }
     }
     if (start == -1) {
-        for (int i = 0x464; i < 0x470; i += 4) {
-            CPed* o = *(CPed**)((char*)ped->m_pVehicle + i);
+        for (int i = 0; i < 3; i++) { // m_passengers[0..2] (+0x464 .. +0x46c)
+            CPed* o = ped->m_pVehicle->m_passengers[i];
             if (o && o != ped) {
                 CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)(&o->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x2c5);
                 if (t) {
@@ -188,7 +188,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         CVehicle* veh = m_pVehicle;
         bool ok = true;
         if (veh->m_nVehicleSubType == 0) {
-            int door = Func_675820(((char*)veh), ped);
+            int door = Func_675820(veh, ped);
             if (((CAutomobile*)m_pVehicle)->m_damageManager.GetDoorStatus_Component(door) || Func_675530(m_pVehicle, door) || !m_pVehicle->CanPedLeanOut(ped))
                 ok = false;
             veh = m_pVehicle;
@@ -200,7 +200,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
             float h = seat.z - other.z;
             if ((char)veh->m_vehicleFlagBytes[1] & 8)
                 return;
-            CVehicleAnimGroup* rec = &gVehicleAnimGroups[*(unsigned char*)((char*)veh->m_pHandlingData + 0xde)];
+            CVehicleAnimGroup* rec = &gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup];
             if ((rec->flags >> 3) & 1) {
                 if (h < 0.4 || h > 0.44)
                     return;

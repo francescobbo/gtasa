@@ -182,7 +182,7 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     float volOfs = 0.0f;
     float pitch = 1.0f;
     short sfx = -1;
-    int* w = &PED->m_weapons[*((signed char*)PED + 0x718)].type;
+    int* w = &PED->m_weapons[(signed char)PED->m_currentWeaponSlot].type;
     if (!w)
         return;
     if (!AEAudioHardware.IsSoundBankLoaded(0x8f, 5)) {

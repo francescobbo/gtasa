@@ -179,7 +179,7 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
         if ((&tm->m_TaskMgr)->GetTaskSecondary(3))
             ((CTaskComplexFacial*)(((CPed*)this->m_Entity)->m_intelligence->m_TaskMgr.GetTaskSecondary(3)))->StopAll();
     }
-    if (*(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) == 5) {
+    if (gSpeechSlots[this->m_speechSlot].Status == 5) {
         if (this->field_a0)
             this->field_a0->StopSoundAndForget();
         this->field_a0 = 0;
@@ -404,7 +404,7 @@ void CAEPedlessSpeechAudioEntity::Initialise() {
 void CAEPedSpeechAudioEntity::StopCurrentSpeechAndClearSlot() {
     if (!this->m_IsInitialized || !this->m_IsPlayingSpeech)
         return;
-    if (*(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) == 5) {
+    if (gSpeechSlots[this->m_speechSlot].Status == 5) {
         if (this->field_a0)
             this->field_a0->StopSoundAndForget();
         this->field_a0 = 0;

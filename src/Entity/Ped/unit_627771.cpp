@@ -41,7 +41,7 @@
 
 // Unit 0x627771-0x62d160 (no RTTI): player ped move anims and player setup. objmap puts 0x624f50-0x62d160
 // in one object with CPlayerPed, so this may be part of Entity/Ped/PlayerPed.cpp.
-void WorldAdd(void* e);             // 0x57c410
+void WorldAdd(class CEntity* e);             // 0x57c410
 extern int gPlayerIdleAnimBlock_c98f94;                                                       // 0xc98f94
 int AddPedGroup();                                                                            // 0x6173e0
 float GetStatModifier(int stat);                                                       // 0x570260 (from stat 9)
@@ -549,7 +549,7 @@ void CPed::Func_6298c0(bool on) {
         p->m_playerData->m_nPlayerFlags |= 0x400;
         if (!(p->m_playerData->m_nPlayerFlags & 0x200)) {
             gGroupUsed_c96784[p->m_playerData->m_nPlayerGroup * 0x2d4] = 0;
-            ((CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroups)[p->m_playerData->m_nPlayerGroup] + 0x30))->SetDefaultTaskAllocatorType(5);
+            gPedGroups[p->m_playerData->m_nPlayerGroup].intel.SetDefaultTaskAllocatorType(5);
         }
     } else
         p->m_playerData->m_nPlayerFlags &= ~0x400u;
@@ -566,9 +566,9 @@ void CPed::Func_629d70() {
     CObject* t = (CObject*)field_71c;
     if (g_bfc063 != 0 && t == 0)
         t = (CObject*)field_79c;
-    int target = 0;
+    CPed* target = 0;
     if (t != 0 && (t->m_typeStatus & 7) == 3) {
-        target = (intptr_t)t;
+        target = (CPed*)t;
     } else {
         if (t != 0) {
             if (IsGlassBreakable((CEntity*)t))
@@ -580,7 +580,7 @@ void CPed::Func_629d70() {
         target = Func_629540();
     }
     if (target != 0)
-        gPedGroups[m_playerData->m_nPlayerGroup].PlayerGaveCommand_Attack(this, (CPed*)target);
+        gPedGroups[m_playerData->m_nPlayerGroup].PlayerGaveCommand_Attack(this, target);
 }
 
 // player ped initial state: flags, ped state 1, player on-foot task, secondary task 3, and (not
@@ -624,7 +624,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         int g = data->m_nPlayerGroup;
         gGroupUsed_c96784[g * 0x2d4] = 1;
         g = this->m_playerData->m_nPlayerGroup;
-        ((CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroups)[g] + 0x30))->SetDefaultTaskAllocatorType(5);
+        gPedGroups[g].intel.SetDefaultTaskAllocatorType(5);
         CEventPlayerCommandToGroupAttack ev(0);
         ev.Func_4bd620(((char(*)[0x2d4])&gPedGroups)[this->m_playerData->m_nPlayerGroup]);
         if (ev.WillRespond()) {
@@ -769,10 +769,10 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
         CPlayerPedData* data = m_playerData;
         data->m_nPlayerGroup = AddPedGroup();
         int g = m_playerData->m_nPlayerGroup;
-        ((CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroups)[g] + 0x30))->SetDefaultTaskAllocatorType(5);
-        ((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup][0x2d0] = 1;
-        ((CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup] + 8))->SetLeader(this);
-        ((CPedGroup*)((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup])->Process();
+        gPedGroups[g].intel.SetDefaultTaskAllocatorType(5);
+        gPedGroups[m_playerData->m_nPlayerGroup].field_2d0 = 1;
+        gPedGroups[m_playerData->m_nPlayerGroup].membership.SetLeader(this);
+        gPedGroups[m_playerData->m_nPlayerGroup].Process();
         m_playerData->m_nPlayerFlags &= 0xfffffeff;
         m_playerData->m_nPlayerFlags &= 0xfffffdff;
         m_playerData->m_nPlayerFlags &= 0xfffffbff;
@@ -1168,7 +1168,7 @@ char __fastcall Func_5fb9a0_629(void* ped, int /* unused edx */); // 0x5fb9a0
 char __fastcall Func_5fbea0_629(void* ped, int /* unused edx */); // 0x5fbea0
 float DistToLine(float* a, float* b, float* c);              // 0x415cd0
 // 0x629540
-int CPed::Func_629540() {
+CPed* CPed::Func_629540() {
     int self = (intptr_t)this;
     CPlayerPedData* pd = this->m_playerData;
     float origin[3];
@@ -1186,7 +1186,7 @@ int CPed::Func_629540() {
         CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
         if ((((unsigned char*)pool->flags)[i] & 0x80) != 0 || *(int*)ped == 0)
             continue;
-        if (Func_5fb9a0_629(((char*)ped), 0) || !Func_5fbea0_629(((char*)ped), 0) || ((CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[pd->m_nPlayerGroup] + 8))->IsMember(ped))
+        if (Func_5fb9a0_629(((char*)ped), 0) || !Func_5fbea0_629(((char*)ped), 0) || gPedGroups[pd->m_nPlayerGroup].membership.IsMember(ped))
             continue;
         if (ped->m_pedType == 8)
             continue;
@@ -1207,7 +1207,7 @@ int CPed::Func_629540() {
             bestPed = ped;
         }
     }
-    return (intptr_t)bestPed;
+    return bestPed;
 }
 
 // draft: the player takes over a ped's group (the CODEPLR branch) or, when the ped is not one

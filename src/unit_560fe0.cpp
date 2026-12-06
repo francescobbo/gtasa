@@ -435,9 +435,6 @@ void IncrementScanCode();                                                  // 0x
 bool Func_678d90(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90 (unwritten)
 bool Func_60f700(CEntity* ped, CVector* p, CEntity* e);                    // 0x60f700
 bool Func_6f52f0();                                                        // 0x6f52f0 (always false; the original passes the vehicle)
-static inline CVector* PosOf_562(char* e) {
-    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
-}
 // the vehicles of one sector list the ped could enter: upright (or bikes), at the ped's height
 // (planes 0x241 by their door, boats from above or the ped's +0x584 one), with a reachable door
 // within 10 m; each one is scored by 0x5607a0. x0..y1 are unused.
@@ -462,7 +459,7 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
             continue;
         CVector centre;
         veh->GetBoundCentre(&centre); // sic: overwritten by the position
-        centre = *PosOf_562(v);
+        centre = *veh->GetPosition();
         double z = centre.z;
         centre.z = (float)(z - ((CVehicle*)veh)->GetHeightAboveRoad() + 1.0);
         CVector* pp = ped->GetPosition();
@@ -499,7 +496,7 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
         CVector doorPos2;
         if (!Func_678d90(ped, (CVehicle*)veh, &doorPos2, &door))
             continue;
-        CVector* vp = PosOf_562(v);
+        CVector* vp = veh->GetPosition();
         pp = ped->GetPosition();
         CVector flat;
         flat.x = pp->x - vp->x;
@@ -1281,8 +1278,8 @@ CPtrNodeDoublePool::CPtrNodeDoublePool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1300,8 +1297,8 @@ CEntryInfoNodePool::CEntryInfoNodePool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1314,8 +1311,8 @@ CPedEntityPool::CPedEntityPool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1328,8 +1325,8 @@ CVehiclePool::CVehiclePool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1399,9 +1396,7 @@ void Func_45f3e0(unsigned char a);                       // 0x45f3e0
 
 // 0x565160
 int GetPedRef(CPed* ped) {
-    int* pool = (int*)gPedPool;
-    int idx = ((intptr_t)ped - pool[0]) / 0x7c4;
-    return ((unsigned char*)pool[1])[idx] + (idx << 8);
+    return gPedPool->GetRef(ped);
 }
 
 // 0x561280
@@ -1435,27 +1430,17 @@ class CVehicle;
 
 // 0x565190
 int GetPed(int handle) {
-    int* pool = (int*)gPedPool;
-    int idx = handle >> 8;
-    if (((char*)pool[1])[idx] == (char)handle)
-        return idx * 0x7c4 + pool[0];
-    return 0;
+    return (int)(intptr_t)gPedPool->GetAtRef(handle);
 }
 
 // 0x5651c0
 int GetVehicleRef(CVehicle* v) {
-    int* pool = (int*)gVehiclePool;
-    int idx = ((intptr_t)v - pool[0]) / 0xa18;
-    return ((unsigned char*)pool[1])[idx] + (idx << 8);
+    return gVehiclePool->GetRef((CVehiclePoolSlot*)v);
 }
 
 // 0x5651f0
 int GetVehicle(int handle) {
-    int* pool = (int*)gVehiclePool;
-    int idx = handle >> 8;
-    if (((char*)pool[1])[idx] == (char)handle)
-        return idx * 0xa18 + pool[0];
-    return 0;
+    return (int)(intptr_t)gVehiclePool->GetAtRef(handle);
 }
 
 // Draft pool helpers (object pool, slot size 0x19c), first pass.
@@ -1463,24 +1448,18 @@ class CObject;
 
 // 0x565220
 int GetObjectRef(CObject* o) {
-    int* pool = (int*)gObjectPool;
-    int idx = ((intptr_t)o - pool[0]) / 0x19c;
-    return ((unsigned char*)pool[1])[idx] + (idx << 8);
+    return gObjectPool->GetRef((CCutsceneObject*)o);
 }
 
 // 0x565250
 CObject* GetObject(int handle) {
-    int* pool = (int*)gObjectPool;
-    int idx = handle >> 8;
-    if (((char*)pool[1])[idx] == (char)handle)
-        return (CObject*)(pool[0] + idx * 0x19c);
-    return 0;
+    return (CObject*)gObjectPool->GetAtRef(handle);
 }
 
 bool Func_76cd00(CObject* obj);      // 0x76cd00
 void* Func_5b90b0(unsigned size); // 0x5b90b0 CObject::operator new (pool slot)
-void WorldRemove(char* e);        // 0x57c480
-void WorldAdd(char* e);           // 0x57c410
+void WorldRemove(class CEntity* e);        // 0x57c480
+void WorldAdd(class CEntity* e);           // 0x57c410
 
 // 0x565280
 // Draft-faithful: a non-free slot in state 3 is deleted; otherwise it is moved into a fresh
@@ -1491,7 +1470,7 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
         return;
     CObject* obj = (CObject*)(pool[0] + slot * 0x19c);
     if (obj->m_objectType == 3) {
-        WorldRemove(((char*)obj));
+        WorldRemove((CEntity*)(obj));
         delete obj;
         return;
     }
@@ -1499,9 +1478,9 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
         return;
     CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
     CObject* dst = mem ? ::new ((void*)mem) CObject(obj->m_modelIndex, false) : 0;
-    WorldRemove(((char*)obj));
+    WorldRemove((CEntity*)(obj));
     memcpy(((void*)dst), ((char*)obj), 0x19c);
-    WorldAdd((char*)dst);
+    WorldAdd((CEntity*)dst);
     obj->m_rwObject = 0;
     delete obj;
     dst->m_references = 0;
@@ -1516,8 +1495,8 @@ CPtrNodePool::CPtrNodePool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1530,8 +1509,8 @@ CBuildingPool::CBuildingPool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1544,8 +1523,8 @@ CCutsceneObjectPool::CCutsceneObjectPool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1558,8 +1537,8 @@ CDummyPool::CDummyPool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1572,8 +1551,8 @@ CColModelPool::CColModelPool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1586,8 +1565,8 @@ CTaskPool::CTaskPool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1600,8 +1579,8 @@ CEventPool::CEventPool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1620,8 +1599,8 @@ CPointRoutePool::CPointRoutePool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1634,8 +1613,8 @@ CPatrolRoutePool::CPatrolRoutePool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1648,8 +1627,8 @@ CNodeRoutePool::CNodeRoutePool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1662,8 +1641,8 @@ CTaskAllocatorPool::CTaskAllocatorPool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1676,8 +1655,8 @@ CPedIntelligencePool::CPedIntelligencePool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }
 
@@ -1690,7 +1669,7 @@ CPedAttractorPool::CPedAttractorPool(unsigned int count, int) {
     size = count;
     firstFree = -1;
     for (int i = 0; i < (int)count; i++) {
-        ((unsigned char*)flags)[i] |= 0x80;
-        ((unsigned char*)flags)[i] &= 0x80;
+        flags[i].free = 1;
+        flags[i].id = 0;
     }
 }

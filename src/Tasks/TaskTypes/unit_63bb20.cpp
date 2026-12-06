@@ -94,8 +94,8 @@ extern unsigned char gMoreDraft_ca495d; // 0xca495d
 
 // 0x63bbd0 target: ??_GCEventVehicleDamageWeapon@@UAEPAXI@Z
 
-unsigned char* GetAnimationBlock(char*);    // 0x4dda70
-unsigned char* GetAnimBlockName(int);      // 0x4ddb90
+CAnimBlock* GetAnimationBlock(char*);    // 0x4dda70
+const char* GetAnimBlockName(int);      // 0x4ddb90
 void RequestModel_408b00(int id, int flags);    // 0x408b00
 void AddAnimBlockRef(int);                // 0x4de140
 void RemoveAnimBlockRef(int);                // 0x4de160
@@ -104,21 +104,22 @@ void RemoveAnimBlockRef(int);                // 0x4de160
 char CTaskSimpleFight::Func_63c060(CPed* ped, int a3) {
     CPed* param_2 = ped;
     char param_3 = (char)a3;
-    unsigned char* pbVar1;
-    unsigned int* puVar2;
+    CAnimBlock* pbVar1;
+    CWeaponInfo* puVar2;
+    const char* blockName;
     int iVar3;
     char cStack0000000b;
 
     if (param_3 < '\0') {
         iVar3 = this->field_c;
         if ((iVar3 != 0x21) && (this->field_a == '\0')) {
-            pbVar1 = (unsigned char*)gAnimAssocGroups[iVar3].block;
-            if (pbVar1 == (unsigned char*)0x0) {
-                pbVar1 = GetAnimBlockName((int)(iVar3));
-                pbVar1 = GetAnimationBlock((char*)((char*)pbVar1));
+            pbVar1 = gAnimAssocGroups[iVar3].block;
+            if (pbVar1 == 0) {
+                blockName = GetAnimBlockName((int)(iVar3));
+                pbVar1 = GetAnimationBlock((char*)blockName);
             }
-            if (pbVar1[0x10] != 0) {
-                AddAnimBlockRef((int)((intptr_t)(pbVar1 + -((uintptr_t)((unsigned char*)gAnimBlocks))) >> 5));
+            if (pbVar1->isLoaded != 0) {
+                AddAnimBlockRef((int)(pbVar1 - gAnimBlocks));
                 this->field_a = 1;
             }
         }
@@ -132,8 +133,8 @@ char CTaskSimpleFight::Func_63c060(CPed* ped, int a3) {
             return '\0';
         }
     }
-    puVar2 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)(unsigned int)param_2->m_weapons[ped->m_currentWeaponSlot].type), (char)('\x01'));
-    cStack0000000b = *(char*)((intptr_t)puVar2 + 0x6e);
+    puVar2 = GetWeaponInfo_7771e0((short)((short)(unsigned int)param_2->m_weapons[ped->m_currentWeaponSlot].type), (char)('\x01'));
+    cStack0000000b = puVar2->m_nBaseCombo;
     if (param_3 == '\f') {
         cStack0000000b = ped->field_72d;
     } else {
@@ -156,24 +157,24 @@ LAB_0063c148:
         }
     } else {
         if (this->field_a != '\0') {
-            RemoveAnimBlockRef((int)((intptr_t)gAnimAssocGroups[this->field_c].block +-((uintptr_t)((unsigned char*)gAnimBlocks)) >> 5));
+            RemoveAnimBlockRef((int)(gAnimAssocGroups[this->field_c].block - gAnimBlocks));
             this->field_a = 0;
         }
         this->field_c = gMeleeCombos[iVar3 - 4].animGroup;
     }
-    pbVar1 = (unsigned char*)gAnimAssocGroups[this->field_c].block;
-    if (pbVar1 == (unsigned char*)0x0) {
-        pbVar1 = GetAnimBlockName((int)(this->field_c));
-        pbVar1 = GetAnimationBlock((char*)((char*)pbVar1));
+    pbVar1 = gAnimAssocGroups[this->field_c].block;
+    if (pbVar1 == 0) {
+        blockName = GetAnimBlockName((int)(this->field_c));
+        pbVar1 = GetAnimationBlock((char*)blockName);
     }
-    if (pbVar1[0x10] == 0) {
-        RequestModel_408b00((int)(((intptr_t)(pbVar1 + -((uintptr_t)((unsigned char*)gAnimBlocks))) >> 5) + 0x63e7), (unsigned int)(8));
+    if (pbVar1->isLoaded == 0) {
+        RequestModel_408b00((int)(pbVar1 - gAnimBlocks) + 0x63e7, (unsigned int)(8));
         if (('\n' < this->field_26) && (this->field_26 < '\x0f')) {
             this->field_26 = 0xb;
         }
         return '\x04';
     }
-    AddAnimBlockRef((int)((intptr_t)(pbVar1 + -((uintptr_t)((unsigned char*)gAnimBlocks))) >> 5));
+    AddAnimBlockRef((int)(pbVar1 - gAnimBlocks));
     this->field_a = 1;
     return cStack0000000b;
 }
@@ -194,7 +195,7 @@ long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
     local_8 = (float)bVar1;
     bVar3 = ((param_2))->IsPlayer();
     if (!bVar3) {
-        iVar2 = *(int*)((intptr_t)(void*)param_2 + *(char*)((intptr_t)(void*)param_2 + 0x718) * 0x1c + 0x5a0);
+        iVar2 = param_2->m_weapons[param_2->m_currentWeaponSlot].type;
         if (iVar2 == 1) {
             return (long double)(local_8 * (float)1.5);
         }
@@ -203,7 +204,7 @@ long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
         }
         return (long double)local_8;
     }
-    if ((*(unsigned char*)(*(int*)((intptr_t)(void*)param_2 + 0x480) + 0x34) & 2) != 0) {
+    if ((param_2->m_playerData->m_nPlayerFlags & 2) != 0) {
         return (long double)5e+01f;
     }
     fVar4 = (long double)GetStatModifier((int)(4));
@@ -233,7 +234,7 @@ void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
 
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
-int AddAnimation(void* obj, int a, int id);                                    // 0x4ddc10
+CAnimBlendAssociation* AddAnimation(void* obj, int a, int id);                    // 0x4ddc10
 float Func_CIsqrt();                                                          // CRT __CIsqrt (argument not recovered)
 extern int gSounds_ca4744[];                                                  // 0xca4744 sounds by (+0x24, +0x25)
 extern unsigned int gDraft_ca4964[];                                          // 0xca4964
@@ -268,9 +269,8 @@ unsigned char CTaskSimpleFight::Func_63be90(CPed* param_2, CPed* param_3, char p
     if (iVar5 == 0) pfVar7 = &param_2->m_placement.x;
     float* pfVar6 = &param_3->m_matrix->pos.x;
     if (param_3->m_matrix == 0) pfVar6 = &param_3->m_placement.x;
-    float* m = (float*)iVar5;
-    fVar2 = m[6] * (pfVar6[2] - pfVar7[2]) + m[4] * (pfVar6[0] - pfVar7[0]) +
-            m[5] * (pfVar6[1] - pfVar7[1]);
+    fVar2 = iVar5->up.z * (pfVar6[2] - pfVar7[2]) + iVar5->up.x * (pfVar6[0] - pfVar7[0]) +
+            iVar5->up.y * (pfVar6[1] - pfVar7[1]);
     if (param_4 == 8 || param_4 == 10 || param_4 == 11 || param_4 == 12) {
         char cVar4 = param_1->m_nComboSet;
         if (cVar4 < 8 || cVar4 > 12 || cVar4 == 9) return 0;
@@ -305,23 +305,23 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
         if (fVar3 <= 0.0f) {
             if (fVar3 < 0.0f) {
                 if (iVar7 != 0) iVar7->blendAmount = 0.0f;
-                if (iVar6 == 0) iVar6 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x2a);
+                if (iVar6 == 0) iVar6 = AddAnimation(arg2->m_rwObject, 0, 0x2a);
                 iVar6->blendAmount = -fVar3;
             }
         } else {
             if (iVar6 != 0) iVar6->blendAmount = 0.0f;
-            if (iVar7 == 0) iVar7 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x2c);
+            if (iVar7 == 0) iVar7 = AddAnimation(arg2->m_rwObject, 0, 0x2c);
             iVar7->blendAmount = fVar3;
         }
         if (fVar2 >= 0.0f) {
             if (fVar2 > 0.0f) {
                 if (iVar5 != 0) iVar5->blendAmount = 0.0f;
-                if (local_8 == 0) local_8 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x2b);
+                if (local_8 == 0) local_8 = AddAnimation(arg2->m_rwObject, 0, 0x2b);
                 local_8->blendAmount = fVar2;
             }
         } else {
             if (local_8 != 0) local_8->blendAmount = 0.0f;
-            if (iVar5 == 0) iVar5 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x29);
+            if (iVar5 == 0) iVar5 = AddAnimation(arg2->m_rwObject, 0, 0x29);
             iVar5->blendAmount = -fVar2;
         }
         this->m_nComboSet =1;
@@ -345,7 +345,6 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     int param_1 = (intptr_t)this;
     CPed* param_2 = arg2;
     CPed* param_3 = arg3;
-    unsigned int* param_4 = (unsigned int*)arg4;
     unsigned int param_5 = (uintptr_t)arg5;
     short param_6 = (short)arg6;
     CPed* saved = param_2;
@@ -427,7 +426,7 @@ skip_final:
     }
     DraftCall_00853e0c();
     if (_ftol2_sse() < limit) {
-        unsigned int local_34[3] = {param_4[0], param_4[1], param_4[2]};
+        CVector local_34 = *arg4;
         CVector local_28;
         CMatrixLink* ent = arg3->m_matrix;
         float* pfVar9 = (ent == 0) ? &param_3->m_placement.x : &ent->pos.x;
@@ -453,9 +452,9 @@ skip_final:
                 local_28.z *= f;
             }
         }
-        gFx.AddBlood((CVector*)local_34, &local_28, uVar6, arg3->m_fContactSurfaceBrightness);
+        gFx.AddBlood(&local_34, &local_28, uVar6, arg3->m_fContactSurfaceBrightness);
     }
-    return (CPed*)(cStack17 ? (intptr_t)param_3 : 0);
+    return cStack17 ? param_3 : 0;
 }
 
 int RpHAnimIDGetIndex(int a, int b);                                           // 0x7f99a0

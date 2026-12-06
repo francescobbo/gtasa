@@ -1419,7 +1419,7 @@ void Func_56be00(CVector* pos, float heading) {
     float xAxis[3] = {1.0f, 0.0f, 0.0f}, zAxis[3] = {0.0f, 0.0f, 1.0f};
     RwMatrixRotate((RwMatrix *)m, (const RwV3d *)xAxis, 90.0f, (RwOpCombineType)0);
     RwMatrixRotate((RwMatrix *)m, (const RwV3d *)zAxis, (float)(heading * 180.0 / PI + 180.0), (RwOpCombineType)2);
-    RwMatrixTranslate((RwMatrix *)m, (const RwV3d *)((float*)pos), (RwOpCombineType)2);
+    RwMatrixTranslate((RwMatrix *)m, (const RwV3d *)pos, (RwOpCombineType)2);
     Func_56bb20(m, 0x20);
 }
 
@@ -2499,10 +2499,10 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
             return;
         case 0x150:
             if (FindPlayerPed(-1)) {
-                char* pd = (*(char **)&(FindPlayerPed(-1))->m_playerData); // the original keeps it in edx across the call
+                CPlayerPedData* pd = (FindPlayerPed(-1))->m_playerData; // the original keeps it in edx across the call
                 unsigned v = Func_5701b0();
-                if ((int)*(unsigned char*)(pd + 0x43) <= (int)v)
-                    v = *(unsigned char*)((*(char **)&(FindPlayerPed(-1))->m_playerData) + 0x43);
+                if ((int)pd->m_nScriptLimitToGangSize <= (int)v)
+                    v = (FindPlayerPed(-1))->m_playerData->m_nScriptLimitToGangSize;
                 Func_594e20(how,0x150, value, (float)(int)v);
             }
             return;

@@ -98,7 +98,7 @@ CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(int a0) {
 int CTaskComplexUseSwatRope::GetTaskType() { return 108; }
 
 // 0x6809f0
-CTaskComplexUseWaterCannon::CTaskComplexUseWaterCannon(CFire* a0) { field_c = (intptr_t)a0; }
+CTaskComplexUseWaterCannon::CTaskComplexUseWaterCannon(CFire* a0) { field_c = a0; }
 
 // 0x680a10
 int CTaskComplexUseWaterCannon::GetTaskType() { return 109; }
@@ -119,7 +119,7 @@ CTask* CTaskComplexExtinguishFireOnFoot::ControlSubTask(CPed* p) { return m_pSub
 CTask* CTaskComplexTreatAccident::Clone() { return new CTaskComplexTreatAccident(m_pAccident); }
 
 // 0x681040
-CTask* CTaskComplexUseWaterCannon::Clone() { return new CTaskComplexUseWaterCannon((CFire*)field_c); }
+CTask* CTaskComplexUseWaterCannon::Clone() { return new CTaskComplexUseWaterCannon(field_c); }
 
 // 0x6811f0 target: ??_GCTaskComplexTreatAccident@@UAEPAXI@Z
 
@@ -377,8 +377,8 @@ CTask* CTaskComplexUseWaterCannon::CreateFirstSubTask(CPed* ped) {
 // 0x680ab0
 bool CTaskComplexUseWaterCannon::Func_680ab0(CPed* ped) {
     CVehicle* veh = ped->m_pVehicle;
-    if (veh->m_status == 3 && (((CFire*)field_c)->field_0 & 1)) {
-        ((CAutomobile*)veh)->FireTruckControl((CFire*)field_c);
+    if (veh->m_status == 3 && ((field_c)->field_0 & 1)) {
+        ((CAutomobile*)veh)->FireTruckControl(field_c);
         return false;
     }
     return true;
@@ -590,8 +590,8 @@ CTask* CTaskComplexUseWaterCannon::ControlSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     if (sub->GetTaskType() == 0x2c5) {
         CVehicle* veh = ped->m_pVehicle;
-        if (veh->m_status == 3 && (((CFire*)field_c)->field_0 & 1))
-            ((CAutomobile*)veh)->FireTruckControl((CFire*)field_c);
+        if (veh->m_status == 3 && ((field_c)->field_0 & 1))
+            ((CAutomobile*)veh)->FireTruckControl(field_c);
         else
             return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 0);
     }

@@ -90,18 +90,18 @@ int Func_4d1980(int a0, int a1) {
 char* Func_768720(char* atomic);                            // 0x768720
 char* Func_7687e0(char* atomic);                            // 0x7687e0
 const char* GetFrameNodeName(void* frame);             // 0x763c00
-void AddUpgradeAtomicFlags(void* atomic, unsigned short flag); // 0x766940
+void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flag); // 0x766940
 // "_dam" atomics start hidden (flag 2), "_ok" ones get flag 1
 // 0x4d19a0
 RpAtomic* SetDamageFlagsCB_4d19a0(RpAtomic* atomic, void*) {
     RwFrame* frame = atomic->parent;
     if (strstr(GetFrameNodeName(frame), "_dam")) {
-        ((char*)atomic)[2] = 0;
-        AddUpgradeAtomicFlags(((char*)atomic), 2);
+        atomic->object.flags = 0;
+        AddUpgradeAtomicFlags(atomic, 2);
         return atomic;
     }
     if (strstr(GetFrameNodeName(frame), "_ok"))
-        AddUpgradeAtomicFlags(((char*)atomic), 1);
+        AddUpgradeAtomicFlags(atomic, 1);
     return atomic;
 }
 // any material with alpha < 255
@@ -303,14 +303,14 @@ extern int gComponentIds_917760[];                     // 0x917760 frame ids by 
 void CVehicleModelInfo::GetWheelPosn(int i, CVector* out, bool local) {
     RwFrame* frame = GetFrameById(m_pRwObject, gComponentIds_917760[i]);
     if (m_nVehicleType == 4 && !local) {
-        char* m = (char*)RwMatrixCreate();
+        RwMatrix* m = RwMatrixCreate();
         memcpy(m, &frame->modelling, 0x40);
         for (RwFrame* p = (RwFrame*)frame->object[1]; p; p = (RwFrame*)p->object[1])
-            RwMatrixTransform((RwMatrix *)m, &p->modelling, (RwOpCombineType)2);
-        out->x = *(float*)(m + 0x30);
-        out->y = *(float*)(m + 0x34);
-        out->z = *(float*)(m + 0x38);
-        RwMatrixDestroy((RwMatrix *)m);
+            RwMatrixTransform(m, &p->modelling, (RwOpCombineType)2);
+        out->x = m->pos.x;
+        out->y = m->pos.y;
+        out->z = m->pos.z;
+        RwMatrixDestroy(m);
         return;
     }
     out->x = frame->modelling.pos.x;
@@ -516,7 +516,7 @@ void* ClearTranslucentMaterial_4d26d0(void* material, void* data) {
 // 0x4d2700
 void* SetAtomicEditableMaterials_4d2700(void* atomic, void* data) {
     RpAtomic* bytes = (RpAtomic*)atomic;
-    if (((char*)bytes)[2] & 4) {
+    if (bytes->object.flags & 4) {
         if (GetAtomicFlags(atomic) & 0x1000)
             RpGeometryForAllMaterials(bytes->geometry, (RpMaterialCallBack)ClearTranslucentMaterial_4d26d0, data);
         RpGeometryForAllMaterials(bytes->geometry, (RpMaterialCallBack)SetEditableMaterial_4d2550, data);
@@ -805,10 +805,10 @@ class CVehicle;
 // 0x4d2fe0
 void SetupEditableMaterials_710(CVehicle* vehicle) {
     CVehicle* bytes = vehicle;
-    gEditableMaterialLights_bc5b28[1] = ((const unsigned char*)bytes)[0x584] & 1;
-    gEditableMaterialLights_bc5b28[0] = ((const unsigned char*)bytes)[0x584] >> 1 & 1;
-    gEditableMaterialLights_bc5b28[3] = ((const unsigned char*)bytes)[0x584] >> 2 & 1;
-    gEditableMaterialLights_bc5b28[2] = ((const unsigned char*)bytes)[0x584] >> 3 & 1;
+    gEditableMaterialLights_bc5b28[1] = bytes->m_nRenderLightsFlags & 1;
+    gEditableMaterialLights_bc5b28[0] = bytes->m_nRenderLightsFlags >> 1 & 1;
+    gEditableMaterialLights_bc5b28[3] = bytes->m_nRenderLightsFlags >> 2 & 1;
+    gEditableMaterialLights_bc5b28[2] = bytes->m_nRenderLightsFlags >> 3 & 1;
 }
 
 // 0x4d30c0

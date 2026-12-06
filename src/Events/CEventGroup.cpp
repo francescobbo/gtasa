@@ -55,7 +55,7 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
             b = r->ComputeResponseTaskOfType(m_pPed, 0x6a4);
             c = r->ComputeResponseTaskOfType(m_pPed, 0x12c);
             r->Func_4bd470(m_pPed, 0);
-            if (!r->WillRespond() && !(e->GetEventType() == 9 && ((char*)e)[0xc]))
+            if (!r->WillRespond() && !(e->GetEventType() == 9 && r->m_bAddToEventGroup))
                 keep = false;
         }
         if (!e->AffectsPed(m_pPed))
@@ -64,13 +64,13 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
             CEventEditableResponse* r = (CEventEditableResponse*)e;
             if (a)
                 r->InformGroup((CPed*)m_pPed);
-            if (b && !(e->GetEventType() == 9 && (((unsigned char*)e)[0x25] & 0x10)))
+            if (b && !(e->GetEventType() == 9 && ((CEventDamage*)e)->m_bStealthMode))
                 r->InformRespectedFriends(m_pPed);
             if (c)
                 r->TriggerLookAt((CPed*)m_pPed);
             r->InformVehicleOccupants((CPed*)m_pPed);
         }
-        CPedIntelligence* pi = *(CPedIntelligence**)((char*)m_pPed + 0x47c);
+        CPedIntelligence* pi = ((CPed*)m_pPed)->GetIntelligence();
         pi->RecordEventForScript(e->GetEventType(), e->GetEventPriority());
         if (!keep)
             goto reject;

@@ -1513,7 +1513,7 @@ land:
 // gets the molotov_flame effect on bone 0x18
 // 0x602290
 void CPed::AddWeaponModel(int model) {
-    if (model == -1 || *((char*)&m_weapons[m_currentWeaponSlot] + 0x15))
+    if (model == -1 || m_weapons[m_currentWeaponSlot].field_15)
         return;
     CBaseModelInfo* mi = gModelInfos[model];
     if (m_pWeaponObject)
@@ -1553,7 +1553,7 @@ int CPed::SetCurrentWeaponSlot(int slot) {
         RemoveWeaponModel(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
     m_currentWeaponSlot = (char)slot;
     if (m_playerData)
-        ((char*)m_playerData)[0x20] = (char)slot;
+        m_playerData->m_nChosenWeapon = (char)slot;
     if (m_weapons[slot].type)
         AddWeaponModel(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
     return 0;
@@ -2609,7 +2609,7 @@ void CPed::GivePendingWeapon() {
 void CPed::SetPendingWeapon(int type, int ammo) {
     if (m_pedType != 0 && m_pedType != 1) {
         CTask* t = m_intelligence->GetTaskHold(0);
-        if (t && *(int*)((char*)t + 8) && ((char*)t)[0x18] == 6)
+        if (t && ((CTaskSimpleHoldEntity*)t)->m_pEntityToHold && ((CTaskSimpleHoldEntity*)t)->m_nBoneFrameId == 6)
             ReleaseHeldEntity(1);
     }
     if (m_nDelayedWeapon == 0x37) {
@@ -2674,25 +2674,25 @@ extern unsigned char gTypedDraft_9e0ca6;       // 0x9e0ca6
 // 0x605100
 void CPed::Func_605100() {
     CPed* param_1 = this;
-    unsigned int* puVar1;
+    CWeaponInfo* pvW;
 
     if ((param_1->m_weapons[this->m_currentWeaponSlot].type == 0) &&
         (this->m_nDelayedWeapon == 0x37)) {
         if (gTypedDraft_9e0ca5 != '\0') {
             ((param_1))->SetPendingWeapon(0x1e, 200);
-            puVar1 = (unsigned int*)GetWeaponInfo_7771e0((short)(0x1e), (char)('\x01'));
-            ((param_1))->SetCurrentWeaponSlot((int)(puVar1[5]));
+            pvW = GetWeaponInfo_7771e0((short)(0x1e), (char)('\x01'));
+            ((param_1))->SetCurrentWeaponSlot((int)(pvW->slot));
             return;
         }
         if (gTypedDraft_9e0ca6 != '\0') {
             ((param_1))->SetPendingWeapon(0x23, 200);
-            puVar1 = (unsigned int*)GetWeaponInfo_7771e0((short)(0x23), (char)('\x01'));
-            ((param_1))->SetCurrentWeaponSlot((int)(puVar1[5]));
+            pvW = GetWeaponInfo_7771e0((short)(0x23), (char)('\x01'));
+            ((param_1))->SetCurrentWeaponSlot((int)(pvW->slot));
             return;
         }
         ((param_1))->SetPendingWeapon(0x16, 200);
-        puVar1 = (unsigned int*)GetWeaponInfo_7771e0((short)(0x16), (char)('\x01'));
-        ((param_1))->SetCurrentWeaponSlot((int)(puVar1[5]));
+        pvW = GetWeaponInfo_7771e0((short)(0x16), (char)('\x01'));
+        ((param_1))->SetCurrentWeaponSlot((int)(pvW->slot));
     }
     return;
 }

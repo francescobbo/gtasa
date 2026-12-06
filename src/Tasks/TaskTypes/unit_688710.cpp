@@ -331,7 +331,7 @@ CTaskGoToVehicleAndLean::~CTaskGoToVehicleAndLean() {
 // 0x6897c0
 void CTaskGoToVehicleAndLean::DoTidyUp(CPed* ped) {
     if (m_Vehicle)
-        *((unsigned char*)m_Vehicle + 0x42e) &= ~1;
+        m_Vehicle->m_vehicleLowerFlagBytes[2] &= ~1;
     if (m_pSubTask)
         m_pSubTask->MakeAbortable(ped, 2, 0);
 }
@@ -1220,7 +1220,7 @@ CTask* CTaskGoToVehicleAndLean::CreateFirstSubTask(CPed* p) {
         return (CTask*)(m ? (void*)::new (m) CTaskComplexGoToPointAndStandStill(4, &field_18, 0.05f, 2.0f, 0, 1) : 0);
     }
     if (m_Vehicle)
-        *((unsigned char*)m_Vehicle + 0x42e) &= ~1;
+        m_Vehicle->m_vehicleLowerFlagBytes[2] &= ~1;
     if (m_pSubTask)
         m_pSubTask->MakeAbortable(ped, 2, 0);
     return 0;

@@ -2352,7 +2352,7 @@ RwRaster* CRealTimeShadow::Func_7450b0(unsigned char* a) {
 void CRealTimeShadowManager::ReturnRealTimeShadow(int shadow) {
     if (initialised) {
         CRealTimeShadow* sh = (CRealTimeShadow*)(intptr_t)shadow;
-        *(int*)((char*)sh->owner + 0x134) = 0;
+        sh->owner->m_shadow = 0;
         sh->owner = 0;
     }
 }
@@ -2492,7 +2492,7 @@ void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm)
 // camera sized 1.1 x radius around it; other rw object types drop the shadow
 // 0x745c00
 bool CRealTimeShadow::SetShadowedObject(CPhysical* e) {
-    owner = (char*)e;
+    owner = e;
     RwObject* obj = e->m_rwObject;
     if (!obj)
         return false;
@@ -2664,14 +2664,14 @@ void CRealTimeShadowManager::Update() {
         sh->field_5 = (char)v;
         if (shadows[i]->field_5 == 0) {
             if (initialised) {
-                *(void**)((char*)shadows[i]->owner + 0x134) = 0;
+                shadows[i]->owner->m_shadow = 0;
                 shadows[i]->owner = 0;
             }
             continue;
         }
         shadows[i]->Update();
         int t = gTimeCycleIndex;
-        StoreRealTimeShadow_747400((CPhysical*)shadows[i]->owner, gTc_c0d0a8[t], gTc_c0d068[t], gTc[t], gTc_c0d168[t],
+        StoreRealTimeShadow_747400(shadows[i]->owner, gTc_c0d0a8[t], gTc_c0d068[t], gTc[t], gTc_c0d168[t],
                                    gTc_c0d128[t], gTc_c0d0e8[t]);
     }
     for (int i = 0; i < 16; i++)
@@ -2847,7 +2847,7 @@ static CVector* AddRtShadowTriangle_749500(CRtShadowInfo* info, const CVector* n
     return tri;
 }
 
-void ColModelGetTrianglePlanes(char* col);                               // 0x417100
+void ColModelGetTrianglePlanes(class CColModel* col);                               // 0x417100
 extern CSurfaceInfos gSurfaceInfos;                                              // 0xc0c750
 bool TestSphereTriangle(CColSphere* s, void* verts, void* tri, void* plane); // 0x414c50
 // the real-time shadow (camera at shadow->GetCam(), centre near +0x3c) on the collision triangles of
@@ -2864,7 +2864,7 @@ void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, f
     CColData* col = colModel->m_pColData;
     if (!col)
         return;
-    ColModelGetTrianglePlanes(((char*)colModel));
+    ColModelGetTrianglePlanes((colModel));
     CVector xAxis;
     xAxis.x = 1.0f;
     xAxis.y = 0.0f;
@@ -3475,7 +3475,7 @@ extern CVector gClipTexA_ce65b0[10];       // 0xce65b0
 extern CVector gClipPtsB_ce6718[10];       // 0xce6718
 extern CVector gClipTexB_ce6628[10];       // 0xce6628
 extern char* gShadowPolyFree;              // 0xcdb2e8
-void ColModelGetTrianglePlanes(char* col); // 0x417100
+void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
 // the static shadow rectangle (centre pos, front f, side s) clipped to each collision triangle of e
 // that faces up (|n.z| > 0.1) inside the rectangle's bounds and the z range [pos.z - zDist, pos.z]; the
 // pieces go straight into the shadow batch (polys 0) or into polygons on *polys; *light gets the last
@@ -3488,7 +3488,7 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
     CColData* col = colModel->m_pColData;
     if (!col || !*(short*)((char*)col + 4))
         return;
-    ColModelGetTrianglePlanes(((char*)colModel));
+    ColModelGetTrianglePlanes((colModel));
     if (!e->m_matrix) {
         e->AllocateMatrix();
         (&e->m_placement)->UpdateMatrix((CMatrix*)e->m_matrix);
@@ -3623,7 +3623,7 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
 void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* e) {
     bool player = false;
     if (((char)e->m_typeStatus & 7) == 3)
-        player = *(int*)((char*)e + 0x598) == 0;
+        player = ((CPed*)e)->m_pedType == 0;
     if (gFx.GetFxQuality() == 3 || (gFx.GetFxQuality() == 2 && player)) {
         CRealTimeShadow* sh = e->m_shadow;
         if (sh) {

@@ -569,7 +569,7 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(CPedGroup
         lead->SetTask(seq);
     else if (seq)
         delete seq;
-    int seats = *((unsigned char*)veh + 0x488); // max passengers
+    int seats = veh->m_nMaxPassengers; // max passengers
     int n = 0;
     CPedTaskPair* pair = g->intel.pairs_1ec;
     CPed** member = g->membership.members;
@@ -881,8 +881,7 @@ void CPedGroupMembership::RemoveMember(int i) {
         (*slot)->CleanUpOldReference((CEntity**)slot);
     if (!(*slot)->IsPlayer()) {
         if ((*slot)->field_474 & 0x2000) {
-            int idx = ((char*)*slot - ((char*)gPedPool->objects)) / 0x7c4;
-            ClearBlip(2, (idx << 8) + ((unsigned char*)gPedPool->flags)[idx]);
+            ClearBlip(2, gPedPool->GetRef(*slot));
             (*slot)->field_474 &= ~0x2000u;
         }
         ((*slot)->m_intelligence)->RestorePedDecisionMakerType();

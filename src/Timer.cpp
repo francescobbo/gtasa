@@ -190,8 +190,8 @@ const char* CPlaceName::GetForMap(float x, float y) {
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     const bool inVehicle = (ped->m_nPedFlags & 0x100) != 0;
     CPlaceable* entity = inVehicle ? (CPlaceable*)ped->m_pVehicle : (CPlaceable*)ped;
-    float* pos = (float*)(entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement);
-    float playerPosition[3] = {pos[0], pos[1], pos[2]};
+    CVector* pos = entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement;
+    float playerPosition[3] = {pos->x, pos->y, pos->z};
     if (!inVehicle)
         TransformEntryExitPosition(playerPosition);
     float mapPosition[3] = {x, y, playerPosition[2]};

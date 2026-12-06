@@ -177,18 +177,18 @@ void CTaskComplexTrackEntity::Func_687f50(CPed* param_2) {
     float fVar7;
     float fVar8;
     float fVar9;
-    unsigned int* puVar10;
-    float* pfVar11;
+    CVector* puVar10;
+    CVector* pfVar11;
     unsigned char bVar12;
 
     CEntity* tgt = this->m_toTrack;
     CEntity* ped = (CEntity*)(intptr_t)(intptr_t)param_2;
     if (tgt->m_matrix == 0) {
-        puVar10 = (unsigned int*)tgt->m_placement.GetPos();
+        puVar10 = tgt->m_placement.GetPos();
     } else {
-        puVar10 = (unsigned int*)&tgt->m_matrix->pos;
+        puVar10 = &tgt->m_matrix->pos;
     }
-    field_44 = *(CVector*)puVar10;
+    field_44 = *puVar10;
     if (this->field_2c == '\0') {
         field_44.x = field_10.x + field_44.x;
         field_44.y = field_10.y + field_44.y;
@@ -240,12 +240,12 @@ void CTaskComplexTrackEntity::Func_687f50(CPed* param_2) {
     field_44.z = fVar3;
 LAB_006880fd:
     if (ped->m_matrix == 0) {
-        pfVar11 = (float*)ped->m_placement.GetPos();
+        pfVar11 = ped->m_placement.GetPos();
     } else {
-        pfVar11 = (float*)&ped->m_matrix->pos;
+        pfVar11 = &ped->m_matrix->pos;
     }
-    fVar3 = field_44.x - *pfVar11;
-    fVar4 = field_44.y - pfVar11[1];
+    fVar3 = field_44.x - pfVar11->x;
+    fVar4 = field_44.y - pfVar11->y;
     field_50 = fVar4 * fVar4 + fVar3 * fVar3 + 0.0;
     return;
 }

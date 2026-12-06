@@ -2774,16 +2774,14 @@ RwCamera* Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
     if (pvVar1 != (void*)0x0) {
         uVar2 = (unsigned int)(intptr_t)RwFrameCreate();
         RwObjectSetFrame(((void*)pvVar1), (RwFrame *)((void*)(intptr_t)(uVar2)));
-        uVar2 = (unsigned int)(intptr_t)RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
-        *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x60) = uVar2;
+        pvVar1->frameBuffer = RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
         if (param_3 != 0) {
-            uVar2 = (unsigned int)(intptr_t)RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(1));
-            *(unsigned int*)((intptr_t)(void*)pvVar1 + 100) = uVar2;
+            pvVar1->zBuffer = RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(1));
         }
-        if ((((*(int*)((intptr_t)(void*)pvVar1 + 4) != 0) && (*(int**)((intptr_t)(void*)pvVar1 + 0x60) != (int*)0x0)) &&
-             (**(int**)((intptr_t)(void*)pvVar1 + 0x60) != 0)) &&
+        if ((((pvVar1->object.object.parent != 0) && (pvVar1->frameBuffer != 0)) &&
+             (pvVar1->frameBuffer->parent != 0)) &&
             ((param_3 == 0 ||
-              ((*(int**)((intptr_t)(void*)pvVar1 + 100) != (int*)0x0 && (**(int**)((intptr_t)(void*)pvVar1 + 100) != 0)))))) {
+              ((pvVar1->zBuffer != 0 && (pvVar1->zBuffer->parent != 0)))))) {
             return pvVar1;
         }
     }

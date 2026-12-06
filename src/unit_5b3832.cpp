@@ -28,7 +28,7 @@ int Func_781590(unsigned id, void* read, void* write, void* getSize);           
 void* Func_5b3860(void*, int, int);                                                  // 0x5b3860
 void* Func_5b3880(void*, int, int);                                                  // 0x5b3880
 void* BreakableRead(void* s, int, char* obj, int, int);                                                                  // 0x5b39c0
-void Func_5b38e0();                                                                  // 0x5b38e0
+RwStream* Func_5b38e0(RwStream* param_1, unsigned int param_2, char* param_3);                                                                  // 0x5b38e0
 void Func_5b3bd0();                                                                  // 0x5b3bd0
 
 // 0x5b3840
@@ -399,23 +399,23 @@ void CBreakObject::Func_5b3c70(CBreakPiece* self) {
 
 
 // 0x5b38e0
-unsigned int Func_5b38e0(unsigned int param_1, unsigned int param_2, int param_3) {
-    CBreakGeometry* iVar1; // sic: 0x5b38e0 matches only with the geometry as an int (offset form); CBreakGeometry (BreakGeometry.h) is its layout
-    int* piVar2;
+RwStream* Func_5b38e0(RwStream* param_1, unsigned int param_2, char* param_3) {
+    CBreakGeometry* iVar1; // the plugin data at gPlugin_c41300 (BreakGeometry.h)
+    CBreakGeometry** piVar2;
 
-    piVar2 = (int*)((unsigned int)gPlugin_c41300 + param_3);
-    RwStreamWrite((RwStream *)((unsigned int*)(param_1)), (unsigned int*)(piVar2), (unsigned int)(4));
-    iVar1 = (CBreakGeometry*)*piVar2;
+    piVar2 = (CBreakGeometry**)(param_3 + gPlugin_c41300);
+    RwStreamWrite(param_1, piVar2, 4);
+    iVar1 = *piVar2;
     if (iVar1 != 0) {
-        RwStreamWrite((RwStream *)((unsigned int*)(param_1)), (unsigned int*)(iVar1), (unsigned int)(0x34));
-        RwStreamWrite((RwStream *)((unsigned int*)(param_1)), (unsigned int*)((uintptr_t)iVar1->m_pVertexPos), (unsigned int)((unsigned int)iVar1->m_nNumVertices * 0xc));
-        RwStreamWrite((RwStream *)((unsigned int*)(param_1)), (unsigned int*)((uintptr_t)iVar1->m_pTexCoors), (unsigned int)((unsigned int)iVar1->m_nNumVertices * 8));
-        RwStreamWrite((RwStream *)((unsigned int*)(param_1)), (unsigned int*)((uintptr_t)iVar1->m_pVertColors), (unsigned int)((unsigned int)iVar1->m_nNumVertices * 4));
-        RwStreamWrite((RwStream *)((unsigned int*)(param_1)), (unsigned int*)((uintptr_t)iVar1->m_pFaces), (unsigned int)((unsigned int)iVar1->m_nNumFaces * 6));
-        RwStreamWrite((RwStream *)((unsigned int*)(param_1)), (unsigned int*)((uintptr_t)iVar1->m_pFaceMaterials), (unsigned int)((unsigned int)iVar1->m_nNumFaces * 2));
-        RwStreamWrite((RwStream *)((unsigned int*)(param_1)), (unsigned int*)((uintptr_t)iVar1->m_pTextureNames), (unsigned int)((unsigned int)iVar1->m_nNumMaterials << 5));
-        RwStreamWrite((RwStream *)((unsigned int*)(param_1)), (unsigned int*)((uintptr_t)iVar1->m_pMaskNames), (unsigned int)((unsigned int)iVar1->m_nNumMaterials << 5));
-        RwStreamWrite((RwStream *)((unsigned int*)(param_1)), (unsigned int*)((uintptr_t)iVar1->m_pMaterialColors), (unsigned int)((unsigned int)iVar1->m_nNumMaterials * 0xc));
+        RwStreamWrite(param_1, iVar1, 0x34);
+        RwStreamWrite(param_1, iVar1->m_pVertexPos, (unsigned int)iVar1->m_nNumVertices * 0xc);
+        RwStreamWrite(param_1, iVar1->m_pTexCoors, (unsigned int)iVar1->m_nNumVertices * 8);
+        RwStreamWrite(param_1, iVar1->m_pVertColors, (unsigned int)iVar1->m_nNumVertices * 4);
+        RwStreamWrite(param_1, iVar1->m_pFaces, (unsigned int)iVar1->m_nNumFaces * 6);
+        RwStreamWrite(param_1, iVar1->m_pFaceMaterials, (unsigned int)iVar1->m_nNumFaces * 2);
+        RwStreamWrite(param_1, iVar1->m_pTextureNames, (unsigned int)iVar1->m_nNumMaterials << 5);
+        RwStreamWrite(param_1, iVar1->m_pMaskNames, (unsigned int)iVar1->m_nNumMaterials << 5);
+        RwStreamWrite(param_1, iVar1->m_pMaterialColors, (unsigned int)iVar1->m_nNumMaterials * 0xc);
     }
     return param_1;
 }

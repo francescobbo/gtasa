@@ -23,7 +23,7 @@ public:
     // collision against the sector lists (unit_5596f8.cpp)
     bool ApplyCollision(CEntity* other, CColPoint* colPoint, float* a, float* b);                                   // 0x559700 (name from behaviour)
     bool ProcessCollisionSector(int x, int y);                                                                 // 0x55c9d0 one sector (name from behaviour)
-    bool ProcessCollisionRepeatSector(void* lists);                                                            // 0x55de60 a sector's two entity lists (name from behaviour)
+    bool ProcessCollisionRepeatSector(class CPtrListDouble* lists);                                                           // 0x55de60 a sector's two entity lists (name from behaviour)
     bool ProcessCollisionSectors();                                                                            // 0x55e750 every sector under the bound rect (name from behaviour)
     bool ProcessCollisionEntrySectors();                                                                       // 0x55e910 the entities on field_b0's list (name from behaviour)
     void RecordCollision(float a, CEntity* other, CColPoint* colPoint, float b);                                    // 0x5538b0 (name from behaviour)

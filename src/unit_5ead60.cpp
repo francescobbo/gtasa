@@ -2023,17 +2023,17 @@ bool Func_5f0880() {
     int count = 0;
     int size = gPedPool->size;
     for (int i = 0; i < size; i++) {
-        if ((((unsigned char*)gPedPool->flags)[i] & 0x80))
+        if (gPedPool->flags[i].free)
             continue;
-        CPed* p = (CPed*)(((char*)gPedPool->objects) + i * 0x7c4);
+        CPed* p = &gPedPool->objects[i];
         if (p && !(p->m_nPedFlags & 0x100) && p->m_pedType == 0)
             count++;
     }
     Func_5eccb0(&count, 4);
     for (int i = 0; i < size; i++) {
-        if ((((unsigned char*)gPedPool->flags)[i] & 0x80))
+        if (gPedPool->flags[i].free)
             continue;
-        CPed* p = (CPed*)(((char*)gPedPool->objects) + i * 0x7c4);
+        CPed* p = &gPedPool->objects[i];
         if (p && !(p->m_nPedFlags & 0x100) && p->m_pedType == 0) {
             int handle = GetPedRef(p);
             int model = p->m_modelIndex;
@@ -2084,17 +2084,17 @@ void Func_5f0980() {
     Func_5eccb0(&g_abf018, 4);
     for (int i = 0; i < 25; i++) {
         int type, index;
-        if (gScrJ_abc3a0[i][0] == 0) {
+        if (gScrJ_abc3a0[i].m_pBuilding == 0) {
             type = 0;
             index = 0;
         } else {
             type = 2;
-            index = (CBuilding*)gScrJ_abc3a0[i][0] - gBuildingPool->objects + 1;
+            index = (CBuilding*)gScrJ_abc3a0[i].m_pBuilding - gBuildingPool->objects + 1;
         }
         Func_5eccb0(&type, 4);
         Func_5eccb0(&index, 4);
-        Func_5eccb0(&gScrJ_abc3a0[i][1], 4);
-        Func_5eccb0(&gScrJ_abc3a0[i][2], 4);
+        Func_5eccb0(&gScrJ_abc3a0[i].m_nNewModelIndex, 4);
+        Func_5eccb0(&gScrJ_abc3a0[i].m_nOldModelIndex, 4);
     }
     for (int i = 0; i < 20; i++) {
         int type, index;
@@ -2181,24 +2181,24 @@ void Func_5f0d00() {
         int type, index;
         Func_5ecd30(&type, 4);
         Func_5ecd30(&index, 4);
-        Func_5ecd30(&gScrJ_abc3a0[i][1], 4);
-        Func_5ecd30(&gScrJ_abc3a0[i][2], 4);
+        Func_5ecd30(&gScrJ_abc3a0[i].m_nNewModelIndex, 4);
+        Func_5ecd30(&gScrJ_abc3a0[i].m_nOldModelIndex, 4);
         switch (type) {
             case 0:
-                gScrJ_abc3a0[i][0] = 0;
+                gScrJ_abc3a0[i].m_pBuilding = 0;
                 break;
             case 1:
                 index--;
                 break;
             case 2:
                 index--;
-                gScrJ_abc3a0[i][0] = gBuildingPool->flags[index].free ? 0 : (intptr_t)&gBuildingPool->objects[index];
+                gScrJ_abc3a0[i].m_pBuilding = gBuildingPool->flags[index].free ? 0 : &gBuildingPool->objects[index];
                 break;
         }
-        CEntity* b = (CEntity*)gScrJ_abc3a0[i][0];
+        CEntity* b = gScrJ_abc3a0[i].m_pBuilding;
         if (b) {
             WorldRemove(b);
-            b->ReplaceModelIndex((short)gScrJ_abc3a0[i][1]);
+            b->ReplaceModelIndex((short)gScrJ_abc3a0[i].m_nNewModelIndex);
             WorldAdd(b);
         }
     }

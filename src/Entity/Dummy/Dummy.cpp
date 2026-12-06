@@ -28,7 +28,7 @@ bool IsValidPoolDummy_541f10(CEntity* entity) {
     if (!entity)
         return false;
     ObjectPool<CDummy>* pool = gDummyPool;
-    int index = ((char*)entity - (char*)pool->objects) / 0x38;
+    int index = pool->GetIndex((CDummy*)entity);
     if (index >= 0 && index <= pool->size)
         return true;
     return false;
@@ -43,7 +43,7 @@ void* CDummy::operator new(size_t) { return gDummyPool->New(); }
 // 0x541ff0 target: ??3CDummy@@SAXPAX@Z
 void CDummy::operator delete(void* p) {
     ObjectPool<CDummy>* pool = gDummyPool;
-    int i = (int)((char*)p - (char*)pool->objects) / 0x38;
+    int i = pool->GetIndex((CDummy*)p);
     pool->flags[i].free = 1;
     if (i < pool->firstFree)
         pool->firstFree = i;
@@ -53,7 +53,7 @@ void CDummy::operator delete(void* p) {
 bool IsValidPoolDummy_542030(CEntity* entity) {
     if (entity) {
         ObjectPool<CDummy>* pool = gDummyPool;
-        int index = ((char*)entity - (char*)pool->objects) / 0x38;
+        int index = pool->GetIndex((CDummy*)entity);
         if (index >= 0 && index <= pool->size)
             return true;
     }

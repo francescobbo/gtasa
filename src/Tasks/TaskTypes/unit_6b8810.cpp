@@ -702,11 +702,12 @@ void CTaskSimpleArrestPed::Func_6b89e0(CPed* param_2) {
     int iVar2;
     bool bVar3;
     CAnimBlendAssociation* pvVar4;
-    int* piVar5;
+    CPlayerPedData* pPlayerData;
+    CPed** ppArrestingCop;
 
     pvVar4 = CAnimManager::BlendAnimation((void*)((void*)param_2->m_rwObject), (int)(0), (int)(0x8b), (float)(gBranchDraft_8a24b8));
     this->m_Assoc = pvVar4;
-    *(unsigned short*)((intptr_t)(void*)pvVar4 + 0x2e) = *(unsigned short*)((intptr_t)(void*)pvVar4 + 0x2e) | 1;
+    pvVar4->flags = pvVar4->flags | 1;
     this->m_Assoc->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))0x6b89c0, (CTaskSimple*)(intptr_t)(intptr_t)param_1);
     bVar3 = this->m_Ped->IsPlayer();
     if (bVar3) {
@@ -719,9 +720,9 @@ void CTaskSimpleArrestPed::Func_6b89e0(CPed* param_2) {
     if (param_2->m_pedType == 6) {
         iVar2 = this->m_Ped->m_pedType;
         if (((iVar2 == 0) || (iVar2 == 1)) &&
-            (iVar2 = (intptr_t)this->m_Ped->m_playerData, *(int*)(iVar2 + 8) == 0)) {
-            piVar5 = (int*)(iVar2 + 8);
-            *piVar5 = (intptr_t)param_2;
+            (pPlayerData = this->m_Ped->m_playerData, pPlayerData->m_pArrestingCop == 0)) {
+            ppArrestingCop = &pPlayerData->m_pArrestingCop;
+            *ppArrestingCop = param_2;
             (gta_missing_at(0x6b8a85, "unwritten call in bulk reconstruction"));
         }
     }

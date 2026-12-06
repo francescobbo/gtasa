@@ -176,7 +176,7 @@ void Func_74ebb0() {
         if (!m->placed)
             continue;
         m->mat.UpdateRW();
-        RwFrameUpdateObjects(((RpAtomic*)m->atomic)->parent);
+        RwFrameUpdateObjects((m->atomic)->parent);
         m->m_IsActive = 1; // the byte after `placed`: set once the frame is updated (0x751780 tests it)
     }
 }
@@ -469,8 +469,8 @@ void RenderScreenEffects() {
     }
     if (g_ce94eb) {
         unsigned n = ++g_ce94f0;
-        *(float*)(gCamField_bfc66c + gActiveCam * 0x238) = 0.0f;
-        *(float*)(gCamField_bfc67c + gActiveCam * 0x238) = 0.0f;
+        gCamera.m_cams[gActiveCam].m_fAlphaSpeed = 0.0f;
+        gCamera.m_cams[gActiveCam].m_fBetaSpeed = 0.0f;
         if (n > 0x14) {
             g_ce94eb = 0;
             gTimeScale = 1.0f;
@@ -1322,8 +1322,8 @@ void C3dMarker::DeleteMarkerObject() {
     id = 0;
     startTime = 0;
     *(unsigned*)&type = 0x101;
-    RwFrame* frame = ((RpAtomic*)atomic)->parent;
-    RpAtomicDestroy((RpAtomic *)atomic);
+    RwFrame* frame = atomic->parent;
+    RpAtomicDestroy(atomic);
     RwFrameDestroy(frame);
     atomic = 0;
 }
@@ -1358,8 +1358,8 @@ void ShutdownMarkers3d_74eb10() {
             m->type = 0x101; // type free; the dword write also cleared placed and m_IsActive
             m->placed = 0;
             m->m_IsActive = 0;
-            RwFrame* frame = ((RpAtomic*)m->atomic)->parent;
-            RpAtomicDestroy((RpAtomic *)m->atomic);
+            RwFrame* frame = (m->atomic)->parent;
+            RpAtomicDestroy(m->atomic);
             RwFrameDestroy(frame);
             m->atomic = 0;
         }
@@ -1398,11 +1398,11 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
         RpClumpForAllAtomics((RpClump *)(gMarkerClumps[type]), (RpAtomicCallBack)GetAtomic_74e650, &src);
     RpAtomic* at = RpAtomicClone((RpAtomic *)src);
     RpAtomicSetFrame(at, RwFrameCreate());
-    SetAtomicRenderCB(((char*)at), 0);
+    SetAtomicRenderCB(at, 0);
     RpAtomic* atp = at;
     RpGeometry* geo = atp->geometry;
     geo->flags |= 0x40; // geometry flags: modulate material colour
-    atomic = (char*)at;
+    atomic = at;
     mat.Attach(&atp->parent->modelling, false);
     material = geo->matList.materials[0];
     this->size = size;
@@ -1441,7 +1441,7 @@ void Render3dMarkers() {
             mk->placed = 0;
             mk->m_IsActive = 0;
         } else if (mk->atomic) {
-            RpAtomic* a = (RpAtomic*)mk->atomic;
+            RpAtomic* a = mk->atomic;
             mk->startTime = 0;
             mk->id = 0;
             mk->type = 0x101; // type free; the dword write also cleared placed and m_IsActive
@@ -1552,8 +1552,8 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
             m->type = 0x101; // type free, placed / +0x53 cleared
             m->placed = 0;
             m->m_IsActive = 0;
-            RwFrame* f = ((RpAtomic*)m->atomic)->parent;
-            RpAtomicDestroy((RpAtomic *)m->atomic);
+            RwFrame* f = (m->atomic)->parent;
+            RpAtomicDestroy(m->atomic);
             RwFrameDestroy(f);
             m->atomic = 0;
         }
@@ -1573,7 +1573,7 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
         SizeAndAlpha_751(m, type, dist, size, a);
     } else {
         if (type == 0 || type == 5) {
-            float radius = *(float*)(m->atomic + 0x28); // the atomic's bounding sphere radius
+            float radius = m->atomic->radius; // the atomic's bounding sphere radius
             float lenSq = m->roofTestPos.x * m->roofTestPos.x + m->roofTestPos.y * m->roofTestPos.y +
                           m->roofTestPos.z * m->roofTestPos.z;
             if (lenSq < 0.0001 || gTimeMs - m->roofTestTime >= 2000) {
@@ -1656,7 +1656,7 @@ extern unsigned char gLastMarkerAlpha_94d4a4; // 0x94d4a4
 // by its size (type 2 stretched 20 high); its alpha is nudged when equal to the last one rendered
 // 0x74e7d0
 void C3dMarker::Render() {
-        RpAtomic* atomic = (RpAtomic*)this->atomic;
+        RpAtomic* atomic = this->atomic;
     if (!atomic)
         return;
     short type = this->type;
@@ -1707,7 +1707,7 @@ void C3dMarker::Render() {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     if (this->type == 3)
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
-    RpAtomic* at = (RpAtomic*)this->atomic;
+    RpAtomic* at = this->atomic;
     at->renderCallBack(at);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     Func_762ae0();
@@ -2013,7 +2013,7 @@ void CCheckpoint::Render() {
         }
         case 3: {
             CVector t;
-            CVector* pp = (CVector*)FindPlayerCoors_560ce0((float*)&t, -1);
+            CVector* pp = (CVector*)FindPlayerCoors_560ce0(&t.x, -1);
             float dx = pp->x - m->m_Pos.x, dy = pp->y - m->m_Pos.y, dz = pp->z - m->m_Pos.z;
             float d = sqrt(dz * dz + dx * dx + dy * dy);
             if (m->m_Size + m->m_Size <= d)

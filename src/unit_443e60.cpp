@@ -50,7 +50,7 @@
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
-float* FindPlayerCoors_560ce0(float* out, int player);           // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player);           // 0x560ce0
 extern int g_9e25ec;        // 0x9e25ec
 extern float g_9e25fc;      // 0x9e25fc
 extern int g_9e2604;        // 0x9e2604
@@ -157,7 +157,7 @@ void CheckRestrictedAreas(char force) {
     if (!force && (gFrameCounter & 0x1f) != 0x12)
         return;
     CVector t;
-    if (!(((CVector*)FindPlayerCoors_560ce0((float*)&t, -1))->z <= 950.0))
+    if (!(FindPlayerCoors_560ce0(&t, -1)->z <= 950.0))
         return;
     if (((CPedIntelligence*)(*(char **)&(FindPlayerPed(-1))->m_intelligence))->GetTaskSwim())
         return;
@@ -166,7 +166,7 @@ void CheckRestrictedAreas(char force) {
     if (w->m_WantedLevel >= 4)
         return;
     if (Func_56f540(0xb5) < 1.0f) {
-        CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&t, -1));
+        CVector* p = FindPlayerCoors_560ce0(&t, -1);
         if (IsPointWithinLineArea(&gArea1_914730[0][0], 10, p->x, p->y, p->z)) {
             ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
             if (force)
@@ -174,7 +174,7 @@ void CheckRestrictedAreas(char force) {
         }
     }
     if (Func_56f540(0xb5) <= 0.0f) {
-        CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&t, -1));
+        CVector* p = FindPlayerCoors_560ce0(&t, -1);
         if (IsPointWithinLineArea(&gArea2_9146c0[0][0], 9, p->x, p->y, p->z)) {
             ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
             if (force)
@@ -245,14 +245,14 @@ int Func_4448b0(float a0, float a1, float a2) {
 // 0x4449a0
 bool IsPlayerInSpecialArea() {
     CVector t;
-    if (((CVector*)FindPlayerCoors_560ce0((float*)&t, -1))->z > 950.0 || gCurrArea)
+    if (FindPlayerCoors_560ce0(&t, -1)->z > 950.0 || gCurrArea)
         return false;
     if (g_9e0c9d_4449)
         return true;
     if (!g_bffc14)
         return false;
     CVector p;
-    ((CVector*)FindPlayerCoors_560ce0((float*)&p, -1));
+    FindPlayerCoors_560ce0(&p, -1);
     if (p.x > 1620.0 && p.x < 2824.0f && p.y > -2178.0f && p.y < -1067.0f)
         return true;
     if (p.x > 157.0f && p.x < 1630.0 && p.y > -1950.0 && p.y < -1192.0f)
@@ -337,11 +337,11 @@ void Func_568dc0();                                                // 0x568dc0
 
 static CVector* PosOf_445(CPed* e) {
     CMatrixLink* m = e->m_matrix;
-    return m ? &m->pos : (CVector*)((char*)e + 4);
+    return m ? &m->pos : e->m_placement.GetPos();
 }
 // the same with the matrix pointer read twice (a different inlined GetPosition in the original)
 static CVector* PosOfD_445(CPlayerPed* e) {
-    return (char*)e->m_matrix ? &e->m_matrix->pos : (CVector*)((char*)e + 4);
+    return (char*)e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 
 // whether the ped may move in dir under the two-player distance limit 0x9146a2 (from the asm): not the
@@ -427,7 +427,7 @@ void UpdateSkip() {
     int st = gGameLogicState;
     if (st == 1) {
         CVector t;
-        CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&t, -1));
+        CVector* p = FindPlayerCoors_560ce0(&t, -1);
         float dx = p->x - gSkipPos_9e2374.x, dy = p->y - gSkipPos_9e2374.y;
         float d = (float)sqrt(dx * dx + dy * dy);
         if (d < 25.0) {
@@ -445,7 +445,7 @@ sw:
             if (!SkipCanBeActivated())
                 return;
             CPad* pad = CPad::GetPad(0);
-            if (!*(short*)((char*)pad + 0x16) || *(short*)((char*)pad + 0x46))
+            if (!pad->field_16 || pad->field_46)
                 return;
             CPlayerPed* ped = FindPlayerPed(-1);
             if (ped->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2c0))
@@ -465,31 +465,31 @@ sw:
             LoadSceneCollision(&gSkipPos_9e2374);
             LoadScene_40fd60(&gSkipPos_9e2374);
             CVector t;
-            CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&t, -1));
+            CVector* p = FindPlayerCoors_560ce0(&t, -1);
             float dx = gSkipPos_9e2374.x - p->x, dy = gSkipPos_9e2374.y - p->y;
             float d = (float)sqrt(dx * dx + dy * dy);
             if (FindPlayerVehicle(-1, false)) {
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)FindPlayerVehicle(-1, false));
                 CVehicle* v = FindPlayerVehicle(-1, false);
-                ((void(__thiscall*)(char*, CVector, int))(*(void***)v)[0x38 / 4])(((char*)v), gSkipPos_9e2374, 0);
+                ((void(__thiscall*)(CVehicle*, CVector, int))(*(void***)v)[0x38 / 4])(v, gSkipPos_9e2374, 0);
                 float h = (float)(gSkipHeading_9e235c * PI / 180.0);
                 ((CPlaceable*)FindPlayerVehicle(-1, false))->SetHeading(h);
                 if ((FindPlayerVehicle(-1, false))->m_nVehicleType == 9)
                     ((CBike*)FindPlayerVehicle(-1, false))->PlaceOnRoadProperly();
                 else if ((FindPlayerVehicle(-1, false))->m_nVehicleType == 0)
                     ((CAutomobile*)FindPlayerVehicle(-1, false))->AutomobileSetup();
-                char* m = (*(char **)&(FindPlayerVehicle(-1, false))->m_matrix);
+                CMatrixLink* m = (FindPlayerVehicle(-1, false))->m_matrix;
                 CVector sp;
-                sp.x = *(float*)(m + 0x10) * 0.4000000059604645;
-                sp.y = *(float*)(m + 0x14) * 0.4000000059604645;
-                sp.z = 0.4000000059604645 * *(float*)(m + 0x18);
+                sp.x = m->up.x * 0.4000000059604645;
+                sp.y = m->up.y * 0.4000000059604645;
+                sp.z = 0.4000000059604645 * m->up.z;
                 (*(CVector*)&(FindPlayerVehicle(-1, false))->m_moveSpeed) = sp;
                 *(float*)gCams_bfc678[gActiveCam] =
                     (float)(((CPlaceable*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI);
             } else {
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)FindPlayerPed(-1));
                 CPlayerPed* e = FindPlayerPed(-1);
-                ((void(__thiscall*)(char*, CVector, int))(*(void***)e)[0x38 / 4])(((char*)e), gSkipPos_9e2374, 0);
+                ((void(__thiscall*)(CPlayerPed*, CVector, int))(*(void***)e)[0x38 / 4])(e, gSkipPos_9e2374, 0);
                 CVector* q = PosOf_445((CPed*)FindPlayerPed(-1));
                 q->z = (float)(FindGroundZFor2DCoord(gSkipPos_9e2374.x, gSkipPos_9e2374.y) + 1.0);
             }
@@ -824,7 +824,7 @@ void AddGangNearPosition(unsigned* mask) {
     if (!g_9e25ec)
         return;
     CVector t;
-    CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&t, -1));
+    CVector* p = FindPlayerCoors_560ce0(&t, -1);
     float dx = p->x - gAttackPos_9e2654.x;
     float dy = p->y - gAttackPos_9e2654.y;
     if (sqrt(dy * dy + dx * dx) < 150.0f)
@@ -939,7 +939,7 @@ int ReleasePedsInAttackWave(char blips, char wander) {
     for (int i = pool->size; i;) {
         i--;
         CPed* p = 0;
-        if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
+        if (!pool->flags[i].free) {
             p = (CPed*)(((char*)pool->objects) + i * 0x7c4);
             if (p && (p->field_474 & 0x1000)) {
                 p->field_474 &= ~0x1000u;
@@ -971,15 +971,13 @@ void ReleaseCarsInAttackWave() {
     ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     int i = p->size;
     if (i) {
-        int off = i * 0xa18;
         do {
             i--;
-            off -= 0xa18;
-            if (!(((unsigned char*)p->flags)[i] & 0x80)) {
-                char* v = ((char*)p->objects) + off;
-                if (v && (v[0x42d] & 8)) {
-                    v[0x42d] &= 0xf7;
-                    ((CVehicle*)v)->SetVehicleCreatedBy(1);
+            if (!p->flags[i].free) {
+                CVehiclePoolSlot* v = &p->objects[i];
+                if (v && (v->m_vehicleLowerFlagBytes[1] & 8)) {
+                    v->m_vehicleLowerFlagBytes[1] &= 0xf7;
+                    v->SetVehicleCreatedBy(1);
                 }
             }
         } while (i);
@@ -1116,13 +1114,13 @@ void UpdateGangWars() {
     if (g_9e2604 != 0) {
         // the player stays within 50 m of the zone rectangle (or indoors)
         bool inside = true;
-        if ((double)g_9e2628_4495->x1 - 50.0 > ((CVector*)FindPlayerCoors_560ce0((float*)&c1, -1))->x)
+        if ((double)g_9e2628_4495->x1 - 50.0 > FindPlayerCoors_560ce0(&c1, -1)->x)
             inside = false;
-        else if ((double)g_9e2628_4495->x2 + 50.0 < ((CVector*)FindPlayerCoors_560ce0((float*)&c2, -1))->x)
+        else if ((double)g_9e2628_4495->x2 + 50.0 < FindPlayerCoors_560ce0(&c2, -1)->x)
             inside = false;
-        else if ((double)g_9e2628_4495->y1 - 50.0 > ((CVector*)FindPlayerCoors_560ce0((float*)&c3, -1))->y)
+        else if ((double)g_9e2628_4495->y1 - 50.0 > FindPlayerCoors_560ce0(&c3, -1)->y)
             inside = false;
-        else if ((double)g_9e2628_4495->y2 + 50.0 < ((CVector*)FindPlayerCoors_560ce0((float*)&c4, -1))->y)
+        else if ((double)g_9e2628_4495->y2 + 50.0 < FindPlayerCoors_560ce0(&c4, -1)->y)
             inside = false;
         if (gCurrArea != 0 || inside)
             g_9e25f4_4495 = gTimeMs;
@@ -1141,7 +1139,7 @@ void UpdateGangWars() {
         }
     }
     bool clamp = true;
-    if (g_9e2604 == 0 && !Func_469de0() && ((CVector*)FindPlayerCoors_560ce0((float*)&c4, -1))->z <= 950.0)
+    if (g_9e2604 == 0 && !Func_469de0() && FindPlayerCoors_560ce0(&c4, -1)->z <= 950.0)
         clamp = false;
     if (clamp && g_9e25e8_449 <= 30000.0)
         g_9e25e8_449 = 30000.0f;
@@ -1162,7 +1160,7 @@ void UpdateGangWars() {
                 StartDefensiveGangWar();
             break;
         case 1: {
-            CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&c4, -1));
+            CVector* p = FindPlayerCoors_560ce0(&c4, -1);
             float dx = p->x - gAttackPos_9e2654.x, dy = p->y - gAttackPos_9e2654.y;
             if ((float)sqrt(dy * dy + dx * dx) < 70.0f) {
                 if (Func_448290_4495(0)) {
@@ -1221,12 +1219,12 @@ void UpdateGangWars() {
     }
     if (!g_9e25ec)
         return;
-    CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&c4, -1));
+    CVector* p = FindPlayerCoors_560ce0(&c4, -1);
     float dx = p->x - gAttackPos_9e2654.x, dy = p->y - gAttackPos_9e2654.y;
     if (!((float)sqrt(dx * dx + dy * dy) < 150.0f))
         g_9e2632 = 0;
     else if (!g_9e2632) {
-        StreamGangs((CVector*)FindPlayerCoors_560ce0((float*)&c4, -1));
+        StreamGangs(FindPlayerCoors_560ce0(&c4, -1));
         g_9e2632 = 1;
     }
 }
@@ -1499,7 +1497,7 @@ extern const char gStr_8a30a0_d[]; // 0x8a30a0 "CODEGW1"
 extern double gConst_8a3100_d;     // 0x8a3100
 extern float gConst_8a30fc_d;      // 0x8a30fc
 
-void WorldRemove(void*);                                                   // 0x57c480
+void WorldRemove(class CEntity* e);                                                   // 0x57c480
 void Func_5bc1d0(CPed* ped, char keepFatMuscle);                                            // 0x5bc1d0
 void StreamingDisableTimer();                                                        // 0x57a8b0
 float Func_57a4c0(CVector);                                                // 0x57a4c0
@@ -1518,7 +1516,7 @@ void __stdcall Call_573df0_d();                                              // 
 void DeleteRwObjectsNotInArea(int);                                                     // 0x409870
 void Func_44d000();                                                        // 0x44d000
 void Func_4a0db0();                                                        // 0x4a0db0
-void WorldAdd(void*);                                                   // 0x57c410
+void WorldAdd(class CEntity* e);                                                   // 0x57c410
 void Func_5951b0();                                                        // 0x5951b0
 void StreamZonePeds(CVector*);                                                   // 0x40b0e0
 void Func_578940(char);                                                    // 0x578940
@@ -1555,7 +1553,7 @@ void Func_73b830(); // 0x73b830
 void Remove2ndPlayerIfPresent() {
     if (gPlayerInfos[1].m_ped != 0) {
         gPlayerInfos[1].m_ped->GetPad()->Func_550510(1); // one expression: the 1 is pushed before the first call
-        WorldRemove((void*)gPlayerInfos[1].m_ped);
+        WorldRemove((CEntity*)gPlayerInfos[1].m_ped);
         if (gPlayerInfos[1].m_ped != 0) {
             ((void(__thiscall*)(void*, int))(*(void***)gPlayerInfos[1].m_ped)[0])((void*)gPlayerInfos[1].m_ped, 1);
         }
@@ -1708,8 +1706,8 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
     Func_44d000();
     SetStatValue(0xb0, 0.0f);
     Func_4a0db0();
-    WorldRemove(ped);
-    WorldAdd(ped);
+    WorldRemove((CEntity*)ped);
+    WorldAdd((CEntity*)ped);
     Func_5951b0();
     StreamZonePeds(&pos);
     g_cdb201_d = 0;
@@ -1848,7 +1846,7 @@ bool PickZoneToAttack() {
                                     gAttackPos_9e2654.y = (float)((int)coords[4] + (int)coords[1]) * (float)0.5;
                                     gAttackPos_9e2654.z = 1e+01f;
                                     CVector tmp;
-                                    CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&tmp, -1));
+                                    CVector* p = FindPlayerCoors_560ce0(&tmp, -1);
                                     float dx = gAttackPos_9e2654.x - p->x;
                                     float dy = gAttackPos_9e2654.y - p->y;
                                     float d = (float)sqrt(dx * dx + dy * dy);
@@ -1918,7 +1916,7 @@ void StartDefensiveGangWar() {
         SetHelpMessage(gText.Get("GW_ATK"), 1, 0, 1);
         g_9e25ec = 1;
         CVector tmp;
-        CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&tmp, -1));
+        CVector* p = FindPlayerCoors_560ce0(&tmp, -1);
         CVector d; // 12 bytes in the original frame (z unused)
         d.x = p->x - gAttackPos_9e2654.x;
         d.y = p->y - gAttackPos_9e2654.y;
@@ -1961,8 +1959,8 @@ void Func_4473c0() {
     int i = pool->size;
     while (i != 0) {
         i--;
-        if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
-            CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
+        if (!pool->flags[i].free) {
+            CPed* ped = &pool->objects[i];
             if (ped && !ped->IsPlayer()) {
                 int pedType = ped->m_pedType;
                 if (pedType == 4 || pedType == 5) {
@@ -1982,8 +1980,8 @@ void TellGangMembersTo(int mode) {
     int i = pool->size;
     while (i != 0) {
         i--;
-        if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
-            CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
+        if (!pool->flags[i].free) {
+            CPed* ped = &pool->objects[i];
             if (ped && !ped->IsPlayer()) {
                 int pedType = ped->m_pedType;
                 if (pedType < 7 || pedType > 0x10 || pedType == 8) {
@@ -2022,7 +2020,7 @@ void TellGangMembersTo(int mode) {
 // 0x4476d0
 bool CreateAttackWave(int difficulty, int wave) {
     CVector playerPos;
-    ((CVector*)FindPlayerCoors_560ce0((float*)&playerPos, -1));
+    FindPlayerCoors_560ce0(&playerPos, -1);
     CPlayerPed* playerPed = FindPlayerPed(-1);
     if (gCurrArea != 0 || playerPos.z > (float)950.0) {
         return false;
@@ -2157,7 +2155,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                         CCivilianPed* newPed = new CCivilianPed(g_9e2624_446 + 7, pedModel); // CPed::operator new (0x600990)
                         ((CPed*)newPed)->SetPosnV(&pos);
                         ((CPed*)newPed)->SetCharCreatedBy(2);
-                        WorldAdd(((char*)newPed));
+                        WorldAdd((CEntity*)newPed);
                         CTask* task = new CTaskComplexKillPedOnFoot((CPed*)playerPed, -1, 0, 0, 0, 2);
                         CEventScriptCommand ev(3, task, false);
                         newPed->m_intelligence->GetEventGroup()->Add(&ev, false);
@@ -2200,13 +2198,13 @@ bool CreateAttackWave(int difficulty, int wave) {
             int carModel = Func_632290(g_9e2624_446);
             if (carModel >= 0 && gStreamingInfo[carModel].loadState == 1) {
                 CVector p;
-                ((CVector*)FindPlayerCoors_560ce0((float*)&p, -1));
+                FindPlayerCoors_560ce0(&p, -1);
                 g_9e25c8_d = (CVehicle*)Draft_42d630(carModel, p.x, p.y, p.z);
                 if (g_9e25c8_d != 0) {
                     g_9e25c8_d->RegisterReference(&g_9e25c8_d);
                     CVector p2;
                     // sic: the original pushes only these two of the four arguments (the callee reads the other two off the caller's stack)
-                    Func_4317b0_41e((CEntity*)g_9e25c8_d, ((CVector*)FindPlayerCoors_560ce0((float*)&p2, -1)), 0, 0);
+                    Func_4317b0_41e((CEntity*)g_9e25c8_d, FindPlayerCoors_560ce0(&p2, -1), 0, 0);
                     g_9e25c8_d->m_vehicleLowerFlagBytes[1] |= 8; // +0x42d
                     *((unsigned char*)g_9e25c8_d + 0x3ba) = 0x3d;
                     *((unsigned char*)g_9e25c8_d + 0x3d0) = 10;
@@ -2273,7 +2271,7 @@ bool CreateDefendingGroup() {
     nodePos.z = (float)(int)nodePtr->field_c * scale;
 
     CVector playerPos;
-    ((CVector*)FindPlayerCoors_560ce0((float*)&playerPos, -1));
+    FindPlayerCoors_560ce0(&playerPos, -1);
     float dx = nodePos.x - playerPos.x;
     float dy = nodePos.y - playerPos.y;
     if ((float)sqrt(dx * dx + dy * dy) <= 4e+01f) {
@@ -2301,7 +2299,7 @@ bool CreateDefendingGroup() {
                 newPed->m_matrix->SetRotateZOnly(angle);
             }
             ((CPed*)newPed)->SetCharCreatedBy(2);
-            WorldAdd(((char*)newPed));
+            WorldAdd((CEntity*)newPed);
             CTask* task = new CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 2);
             CEventScriptCommand ev(3, task, false);
             newPed->m_intelligence->GetEventGroup()->Add(&ev, false);
@@ -2339,7 +2337,7 @@ bool CreateDefendingGroup() {
         cPos.y = (float)(int)cNodePtr->field_a * scale;
         cPos.z = (float)(int)cNodePtr->field_c * scale;
         CVector p;
-        ((CVector*)FindPlayerCoors_560ce0((float*)&p, -1));
+        FindPlayerCoors_560ce0(&p, -1);
         float cdx = p.x - cPos.x;
         float cdy = p.y - cPos.y;
         if ((float)sqrt(cdx * cdx + cdy * cdy) > (float)25.0) {
@@ -2380,8 +2378,8 @@ bool AttackWaveOvercome() {
     int nearCount = 0;
     while (i != 0) {
         i--;
-        if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
-            CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
+        if (!pool->flags[i].free) {
+            CPed* ped = &pool->objects[i];
             if (ped && (ped->field_474 & 0x1000)) {
                 int state = ped->m_pedState;
                 if (state == 0x37 || state == 0x36) {
@@ -2391,7 +2389,7 @@ bool AttackWaveOvercome() {
                     alive++;
                     CVector* pPos = PosOf_445(ped);
                     CVector playerPos;
-                    CVector* pp = ((CVector*)FindPlayerCoors_560ce0((float*)&playerPos, -1));
+                    CVector* pp = FindPlayerCoors_560ce0(&playerPos, -1);
                     float dist, dx, dy;
                     dx = pPos->x - pp->x;
                     dy = pPos->y - pp->y;
@@ -2467,7 +2465,7 @@ void MakeEnemyGainInfluenceInZone(int gang, char amount) {
 // 0x448f50
 void StartOffensiveGangWar() {
     CVector tmp;
-    CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&tmp, -1));
+    CVector* p = FindPlayerCoors_560ce0(&tmp, -1);
     g_9e2648_d = *p;
     CZoneInfo* info = (CZoneInfo*)GetZoneInfo(&g_9e2648_d, &g_9e2628_4495);
     g_9e2620_d = g_9e263c;

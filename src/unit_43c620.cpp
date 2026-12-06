@@ -18,6 +18,7 @@
 #include "EventGroup.h"
 #include "Pad.h"
 #include "VehicleModelInfo.h"
+#include "Wanted.h"
 #include <math.h>
 #include "Pool.h"
 #include "IkMgr.h"
@@ -353,8 +354,8 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     if (this->m_intelligence->GetTaskFighting())
         return false;
     if (checkWanted) {
-        char** d = (*(char***)&(((CPed*)FindPlayerPed(-1)))->m_playerData);
-        if (*(int*)((d ? *d : 0) + 0x2c))
+        CPlayerPedData* d = ((CPed*)FindPlayerPed(-1))->m_playerData;
+        if ((d ? d->m_pWanted : 0)->m_WantedLevel)
             return false;
     }
     int t = this->m_nMoveState;
@@ -386,7 +387,7 @@ bool RequestPlayerConversation(CPed* ped);                           // 0x4ee730
 void* TaskNew(unsigned size);                              // 0x639c00
 static CVector* PosOf_43d(CPed* e) {
     CPed* c = e;
-    return (char*)c->m_matrix ? &c->m_matrix->pos : c->m_placement.GetPos();
+    return c->m_matrix ? &c->m_matrix->pos : c->m_placement.GetPos();
 }
 
 // the partner attacks the player: stand still 2 s, then kill him on foot (a script command event)
@@ -418,7 +419,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             d.z = vp->z - pp->z;
             if (!(d.Magnitude2D() < 20.0f))
                 return false;
-            switch (((char*)gModelInfos[veh->m_modelIndex])[0x4d]) {
+            switch (((CVehicleModelInfo*)gModelInfos[veh->m_modelIndex])->m_nVehicleClass) {
                 case 1:
                 case 4:
                 case 5:

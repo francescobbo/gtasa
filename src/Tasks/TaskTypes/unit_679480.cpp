@@ -17,6 +17,7 @@
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include "AEAudioEntity.h"
+#include "ColModel.h"
 #include <math.h>
 #include "PointRoute.h"
 #include "PedIntelligence.h"
@@ -219,10 +220,11 @@ bool CTaskSimpleEvasiveDive::MakeAbortable(CPed*, int priority, CEvent* event) {
     }
     if (!event || event->GetEventType() != 9)
         return false;
-    CEntity* source = *(CEntity**)((char*)event + 0x14);
+    CEventDamage* dmg = (CEventDamage*)event; // event type 9 is the damage event
+    CEntity* source = dmg->m_pSourceEntity;
     if (!source || (source->m_typeStatus & 7) != 2)
         return false;
-    int weapon = *(int*)((char*)event + 0x1c);
+    int weapon = dmg->m_weaponType;
     return weapon == 49 || weapon == 50;
 }
 
@@ -1228,11 +1230,11 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* p) {
     float along = Dot_67d(delta, vehicle->m_matrix->up);
     float above = Dot_67d(delta, vehicle->m_matrix->at);
     float forwardSpeed = DotProductInline(*(const CVector*)vehicle->m_moveSpeed, vehicle->m_matrix->up);
-    const float* bounds = ((const float*)gModelInfos[vehicle->m_modelIndex]->m_pColModel);
-    float right = bounds[3];
-    float front = bounds[4];
-    float rear = bounds[1];
-    float roof = bounds[5];
+    CColModel* bounds = gModelInfos[vehicle->m_modelIndex]->m_pColModel;
+    float right = bounds->m_vecMax.x;
+    float front = bounds->m_vecMax.y;
+    float rear = bounds->m_vecMin.y;
+    float roof = bounds->m_vecMax.z;
 
     int damageDirection = Func_60f510(ped, m_Car);
     int weapon = 0x31;

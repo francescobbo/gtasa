@@ -29,7 +29,7 @@
 #include "PedSlots.h"
 CPedSlots* GetPedSlots(); // 0x639950
 
-char* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
+CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
 extern char gScriptedAttractorVtbl_8b76f4[];                                                                                     // 0x8b76f4 CEventScriptedAttractor vtable
 bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
 bool Func_6399d0(CTask* t);                                                                                                      // 0x6399d0 type 900 or 926
@@ -116,7 +116,7 @@ void CAttractorScanner::Func_622610(CPed* ped) {
     if (!fx || (fx == b->m_pEffectInUse && e == b->field_14))
         return;
     if (fx[0x34] == 7) {
-        if (GetAttractorPed(fx) != (char*)ped)
+        if (GetAttractorPed(fx) != ped)
             return;
         CEventAttractor ev((C2dEffect*)fx, e, 0);
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4; // a CEventScriptedAttractor (vtable stored over the base's)
@@ -324,7 +324,7 @@ void CDecisionMakers::Func_6233e0(CPed* ped, int type, int rel, bool inVehicle, 
     if (dm == -2)
         default2.decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
     else if (dm == -1) {
-        if (*((char*)ped + 0x484) == 2)
+        if (ped->m_createdBy == 2)
             default1.decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
         else
             default0.decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
@@ -337,7 +337,7 @@ void CDecisionMakers::Func_6233e0(CPed* ped, int type, int rel, bool inVehicle, 
 // 0x6234f0
 short CDecisionMakers::Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3) {
     int d = eventMap[type];
-    int dm = *(int*)((char*)group + 0x2c8);
+    int dm = ((CPedGroup*)group)->intel.field_298;
     short out1 = 200;
     short out2;
     if (dm == -1) {

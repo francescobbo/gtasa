@@ -66,7 +66,7 @@ void Func_73e870() {
             gSkinAngle_cd9f80 = gSkinAngle_cd9f80 - 360.0;
         gSkinTime_cd9f84 = gTime2;
     }
-    RwFrameTransform(frame, (const RwMatrix *)((char*)gRwCamera->object.object.parent + 0x10), (RwOpCombineType)0);
+    RwFrameTransform(frame, &gRwCamera->object.object.parent->modelling, (RwOpCombineType)0);
     RwFrameTranslate(frame, (const RwV3d *)offset, (RwOpCombineType)1);
     RwFrameRotate(frame, (const RwV3d *)axis, gSkinAngle_cd9f80, (RwOpCombineType)1);
     RwFrameUpdateObjects(frame);

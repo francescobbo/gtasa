@@ -16,8 +16,9 @@ char IsLineOfSightClear(float* a, float* b, char c, char d, char e, char f, char
 unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     CPed* self = ped;
     int perm[4] = {0, 1, 2, 3};
-    float* pfVar7;
-    float* pfVar6;
+    CMatrixLink* pm;  // the matrix (right/up rows)
+    CVector* pv7;     // the position (matrix pos, else the placeable's own)
+    CVector* pv6;
     float local_10, local_c, local_8;
     float local_1c, local_18, local_14;
     float local_2c, local_28, local_24;
@@ -34,7 +35,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     if ((ped->m_nPedFlags & 0x100) != 0) return 0;
     if ((self->m_physicalFlags & 0x100) != 0) return 0;
 
-    pfVar7 = (float*)ped->m_matrix; // the matrix as floats (rows at +0x0 and +0x10); pfVar7 is reused for the position below
+    pm = ped->m_matrix; // the matrix (right at +0x0, up at +0x10); pv7 takes the position below
 
     // shuffle the four indices with pairs of random picks
     iVar8 = 8;
@@ -52,24 +53,24 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
         *a = perm[iVar8];
         switch (perm[iVar8]) {
             case 0:
-                local_10 = pfVar7[4];
-                local_c = pfVar7[5];
-                local_8 = pfVar7[6];
+                local_10 = pm->up.x;
+                local_c = pm->up.y;
+                local_8 = pm->up.z;
                 break;
             case 1:
-                local_10 = pfVar7[0] * fVar2;
-                local_c = pfVar7[1] * fVar2;
-                local_8 = fVar2 * pfVar7[2];
+                local_10 = pm->right.x * fVar2;
+                local_c = pm->right.y * fVar2;
+                local_8 = fVar2 * pm->right.z;
                 break;
             case 2:
-                local_10 = pfVar7[4] * fVar2;
-                local_c = pfVar7[5] * fVar2;
-                local_8 = fVar2 * pfVar7[6];
+                local_10 = pm->up.x * fVar2;
+                local_c = pm->up.y * fVar2;
+                local_8 = fVar2 * pm->up.z;
                 break;
             case 3:
-                local_10 = pfVar7[0];
-                local_c = pfVar7[1];
-                local_8 = pfVar7[2];
+                local_10 = pm->right.x;
+                local_c = pm->right.y;
+                local_8 = pm->right.z;
                 break;
             default:
                 break;
@@ -77,10 +78,10 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
         local_2c = g_948de8 * local_10;
         local_28 = local_c * g_948de8;
         local_24 = g_948de8 * local_8;
-        pfVar6 = (float*)ped->GetPosition();
-        local_50 = pfVar6[0] + 0.0f;
-        local_4c = pfVar6[1] + 0.0f;
-        local_48 = pfVar6[2] + g_948df0;
+        pv6 = ped->GetPosition();
+        local_50 = pv6->x + 0.0f;
+        local_4c = pv6->y + 0.0f;
+        local_48 = pv6->z + g_948df0;
         local_44 = local_50 + local_2c;
         local_40 = local_4c + local_28;
         local_30 = local_48 + local_24;
@@ -95,28 +96,28 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
             local_94 = local_1c + local_38;
             local_90 = local_18 + local_34;
             local_8c = local_14 + local_30;
-            pfVar6 = (float*)ped->GetPosition();
-            local_84 = pfVar6[1] + 0.0f;
-            local_80 = pfVar6[2] + g_948df0;
-            local_88 = pfVar6[0] + 0.0f;
+            pv6 = ped->GetPosition();
+            local_84 = pv6->y + 0.0f;
+            local_80 = pv6->z + g_948df0;
+            local_88 = pv6->x + 0.0f;
             local_54 = local_84;
             local_20 = local_80;
             cVar3 = IsLineOfSightClear(&local_94, &local_88, 1, 1, 0, 1, 0, 0, 0);
             if (cVar3 != 0) {
-                pfVar7 = ped->m_matrix ? (float*)&ped->m_matrix->pos : (float*)&self->m_placement;
-                local_40 = pfVar7[1] - 0.0f;
-                local_3c = pfVar7[2] - g_948df4;
-                local_44 = pfVar7[0] - 0.0f;
+                pv7 = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&self->m_placement;
+                local_40 = pv7->y - 0.0f;
+                local_3c = pv7->z - g_948df4;
+                local_44 = pv7->x - 0.0f;
                 local_2c = g_948de8 * local_10;
                 local_28 = local_c * g_948de8;
                 local_24 = local_8 * g_948de8;
-                pfVar6 = ped->m_matrix ? (float*)&ped->m_matrix->pos : (float*)&self->m_placement;
+                pv6 = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&self->m_placement;
                 local_1c = local_10 * (float)g_8a2270;
                 local_18 = local_c * (float)g_8a2270;
                 local_14 = local_8 * (float)g_8a2270;
-                local_10 = local_1c + (pfVar6[0] - 0.0f) + local_2c;
-                local_c = local_18 + (pfVar6[1] - 0.0f) + local_28;
-                local_8 = local_14 + (pfVar6[2] - g_948df4) + local_24;
+                local_10 = local_1c + (pv6->x - 0.0f) + local_2c;
+                local_c = local_18 + (pv6->y - 0.0f) + local_28;
+                local_8 = local_14 + (pv6->z - g_948df4) + local_24;
                 local_20 = local_3c;
                 cVar3 = IsLineOfSightClear(&local_44, &local_10, 1, 1, 0, 1, 0, 0, 0);
                 *b = (cVar3 == 0);

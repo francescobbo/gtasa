@@ -23,6 +23,7 @@
 #include <math.h>
 #include "Timer.h"
 #include "AnimBlock.h"
+#include "Physical.h"
 #include "PlayerInfo.h"
 #include "AnimBlendAssocGroup.h"
 #include "AnimBlendHierarchy.h"
@@ -102,7 +103,7 @@ bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed* p, int priority, CEvent* e) {
         return false;
     }
 tail:
-    if (!ped->field_71c && !(((char*)ped->m_playerData)[0x34] & 8) && !gCamera.Using1stPersonWeaponMode())
+    if (!ped->field_71c && !(ped->m_playerData->m_nPlayerFlags & 8) && !gCamera.Using1stPersonWeaponMode())
         return r;
     if (!ev || (ev->GetEventType() != 9 && ev->GetEventType() != 0x42))
         return r;
@@ -151,7 +152,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
     CPedIntelligence* intel = ped->GetIntelligence();
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     CEntity* target = ped->field_71c;
-    if ((((char*)pd)[0x34] & 4) && !ped->field_71c) {
+    if ((pd->m_nPlayerFlags & 4) && !ped->field_71c) {
         gCamera.ClearPlayerWeaponMode();
         Func_775fa0(ped->m_pedType);
     }
@@ -301,7 +302,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 void* m = CTask::operator new(0xc);
                 CTask* task = m ? (CTask*)::new (m) CTaskComplexUseGoggles() : 0;
                 tm->SetTask(task, 3, 0);
-                ((char*)ped->m_playerData)[0x85] = 1;
+                ped->m_playerData->m_bDontAllowWeaponChange = 1;
             }
         }
         goto tail;
@@ -320,7 +321,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
             if (Func_63dd30(ped, ped->field_71c)) {
                 how = 5;
             } else if (ped->m_weapons[ped->m_currentWeaponSlot].state == 2) {
-                if (!pad->GetTarget() && !ped->field_71c && !(((char*)ped->m_playerData)[0x34] & 8))
+                if (!pad->GetTarget() && !ped->field_71c && !(ped->m_playerData->m_nPlayerFlags & 8))
                     goto tail;
                 how = 1;
             }
@@ -408,7 +409,7 @@ tail:
     CPlayerPedData* pdat = ped->m_playerData;
     if (pad->GetTarget() && (char)pdat->m_nChosenWeapon == ped->m_currentWeaponSlot && (ped->m_nMoveState != 7 || info->fireType == 0) && !gCamera.Using1stPersonWeaponMode()) {
         bool aimFlag = info->flags & 1;
-        if (aimFlag && !(((char*)pdat)[0x34] & 8)) {
+        if (aimFlag && !(pdat->m_nPlayerFlags & 8)) {
             if (!ped->field_71c) {
                 if (!g_bfc063) {
                     if (pad->GetEnterTargeting() || g_bfc468 || m_FrameCounter < gFrameCounter - 1)
@@ -468,7 +469,7 @@ tail:
             }
             if (!ped->field_71c)
                 ped->m_playerData->m_nPlayerFlags |= 8;
-        } else if ((((char*)pdat)[0x34] & 8) && aimFlag && (pad->Func_551280() || pad->Func_5512b0()) && !g_bfc063) {
+        } else if ((pdat->m_nPlayerFlags & 8) && aimFlag && (pad->Func_551280() || pad->Func_5512b0()) && !g_bfc063) {
             if (ped->field_71c) {
                 if (pad->Func_551280())
                     (ped)->SwitchTarget(ped->field_71c, 1);
@@ -477,9 +478,9 @@ tail:
             } else {
                 ped->SwitchTarget(0, pad->Func_551280());
             }
-        } else if (((info->flags >> 3) & 1) && !ped->field_71c && !(((char*)pdat)[0x34] & 8)) {
+        } else if (((info->flags >> 3) & 1) && !ped->field_71c && !(pdat->m_nPlayerFlags & 8)) {
             pdat->m_nPlayerFlags |= 8;
-        } else if (g_bfc063 && (((char*)pdat)[0x34] & 8)) {
+        } else if (g_bfc063 && (pdat->m_nPlayerFlags & 8)) {
             ped->UpdateAimedAtPed(info->fireType != 0);
         }
         // the aim camera
@@ -526,7 +527,7 @@ tail:
             ((CTaskSimpleUseGun*)(tm->GetTaskSecondary(0)))->Func_63db60(ped, ped->field_71c, 1);
         goto look;
     }
-    if ((ped->field_71c || (((char*)ped->m_playerData)[0x34] & 8)) && intel->GetTaskFighting())
+    if ((ped->field_71c || (ped->m_playerData->m_nPlayerFlags & 8)) && intel->GetTaskFighting())
         ((CTaskSimpleFight*)intel->GetTaskFighting())->Func_63be20(0, -0.5f > ped->m_playerData->m_vecFightMovementY ? 0x10 : 0xf);
     if (intel->GetTaskUseGun()) {
         bool moved = false;
@@ -541,7 +542,7 @@ tail:
         CCam* cam = &gCamera.m_cams[gActiveCam];
         if (!((info->flags >> 1) & 1) && cam->GetMode() == 4)
             ped->m_fAimingRotation = (float)atan2(-cam->m_vecFront.x, cam->m_vecFront.y);
-        if (ped->field_71c || (((char*)ped->m_playerData)[0x34] & 8))
+        if (ped->field_71c || (ped->m_playerData->m_nPlayerFlags & 8))
             ((CTaskSimpleUseGun*)intel->GetTaskUseGun())->AbortIK(ped);
     }
     if (ped->field_71c)
@@ -655,7 +656,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4150(CPed* p) {
     if (!in->GetTaskFighting())
         return;
     CPad* pad = ped->GetPad();
-    int wiFirst = *(int*)GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
+    int wiFirst = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType;
     float sx = g_8a1db0 * (float)pad->Func_550650();
     float sy = g_8a1db0 * (float)pad->Func_550700();
     float maxStep = gTimeStep * g_8ae548;
@@ -832,11 +833,11 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPed* p, char noJump) {
 weapon:
     if (!((GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)) {
         CEntity* v = ped->m_standingOnEntity;
-        if (!v || !(*(unsigned*)((char*)v + 0x40) & 4) || (*(unsigned*)((char*)v + 0x40) & 8)) {
+        if (!v || !(((CPhysical*)v)->m_physicalFlags & 4) || (((CPhysical*)v)->m_physicalFlags & 8)) {
             CPedIntelligence* in = ped->GetIntelligence();
             if (!in->GetTaskHold(0) || !*(int*)((char*)in->GetTaskHold(0) + 0x38)) {
                 CAnimBlendAssocGroup* g = &gAnimAssocGroups[ped->m_animGroup];
-                if (!((char*)ped->m_playerData)[0x84] && !gSurfaceInfos.Func_577010(ped->m_nContactSurface) && g->GetAnimation(1)->hier != g->GetAnimation(2)->hier) {
+                if (!ped->m_playerData->m_bPlayerSprintDisabled && !gSurfaceInfos.Func_577010(ped->m_nContactSurface) && g->GetAnimation(1)->hier != g->GetAnimation(2)->hier) {
                     if (((CPlayerPed*)ped)->Func_6272f0(0) >= g_8a1dcc)
                         ped->m_nMoveState = 7;
                 } else if (pad->GetSprint()) {

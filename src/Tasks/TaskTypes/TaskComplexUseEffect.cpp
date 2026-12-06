@@ -10,6 +10,7 @@
 #include "Ped.h"
 #include "Event.h"
 #include "Wanted.h"
+#include "events/EventClasses.h"
 
 // the attractor manager as seen from here (0x608cd0 creates it)
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
@@ -60,7 +61,7 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed* ped, int prio, CEvent* event) {
             d.z = 0.0f;
             float d2 = d.x * d.x + d.y * d.y + 0.0f * 0.0f;
             if (d2 < 2.25f) {
-                CEntity* o = *(CEntity**)((char*)event + 0x14);
+                CEntity* o = ((CEventPedCollisionWithPed*)event)->m_victim;
                 if (o) {
                     CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
                     d.x = op->x - ((CTaskComplexGoToAttractor*)sub)->m_AttractPos.x;

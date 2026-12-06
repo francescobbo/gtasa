@@ -49,7 +49,7 @@ template void CLinkNode<AlphaObjectInfo>::InsertAfter(CLinkNode<AlphaObjectInfo>
 extern float g_d1404c; // 0xd1404c
 
 // 0x767530
-void Func_767530(char* atomic, float f) {
+void Func_767530(RpAtomic* atomic, float f) {
     if (f < g_d1404c)
         ATOMICPLG(atomic)->flags &= ~0x2000;
     else
@@ -114,16 +114,15 @@ extern float g_d14040;        // 0xd14040
 extern float g_d14044;        // 0xd14044
 extern float g_d14048;        // 0xd14048
 extern float g_d1404c;        // 0xd1404c
-void AtomicDefaultRenderCB(); // 0x77d9b0 (RenderWare)
 extern int gPlugin_94d87c;    // 0x94d87c: plugin offset of the model id in an atomic
 // 0x7668b0
-void SetAtomicModelId(char* atomic, short id) {
+void SetAtomicModelId(RpAtomic* atomic, short id) {
     ATOMICPLG(atomic)->modelId = id;
 }
 
 // the atomic's model info (plugin 0x253f200 model index), 0 without one
 // 0x7668f0
-CBaseModelInfo* GetAtomicModelInfo(char* atomic) {
+CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic) {
     unsigned short id = ATOMICPLG(atomic)->modelId;
     if (id == 0xffff)
         return 0;
@@ -132,12 +131,12 @@ CBaseModelInfo* GetAtomicModelInfo(char* atomic) {
 
 // sets atomic flags
 // 0x766920
-void SetUpgradeAtomicFlags(char* atomic, short flags) {
+void SetUpgradeAtomicFlags(RpAtomic* atomic, short flags) {
     ATOMICPLG(atomic)->flags = flags;
 }
 
 // 0x766940
-void AddUpgradeAtomicFlags(char* atomic, unsigned short flag) { ATOMICPLG(atomic)->flags |= flag; }
+void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flag) { ATOMICPLG(atomic)->flags |= flag; }
 extern float g_bfc538;       // 0xbfc538
 extern float gStreamRange;   // 0xc077a4
 extern float gEvictBigScale; // 0x940134 (distance scale for entities with flag 0x100 at +0x1c)
@@ -165,13 +164,13 @@ int GetObjectFadeAlpha_766bb0(CBaseModelInfo* mi, CEntity* e, float dist) {
 
 // clears atomic flags (atomic plugin 0x94d87c, short at +2)
 // 0x7669a0
-void ClearAtomicFlags(char* atomic, unsigned flags) {
-    *(unsigned short*)(gPlugin_94d87c + atomic + 2) &= ~(unsigned short)flags;
+void ClearAtomicFlags(RpAtomic* atomic, unsigned flags) {
+    ATOMICPLG(atomic)->flags &= ~(unsigned short)flags;
 }
 
 // 0x7669c0
-void* ClearAtomicFlagCB_7669c0(char* atomic, void* flag) {
-    *(unsigned short*)(gPlugin_94d87c + atomic + 2) &= ~(unsigned short)(intptr_t)flag;
+void* ClearAtomicFlagCB_7669c0(RpAtomic* atomic, void* flag) {
+    ATOMICPLG(atomic)->flags &= ~(unsigned short)(intptr_t)flag;
     return atomic;
 }
 // 0x7669e0
@@ -179,11 +178,11 @@ void ClearClumpAtomicFlag(void* clump, int flag) {
     RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)ClearAtomicFlagCB_7669c0, (void*)flag);
 }
 // 0x766a00
-unsigned GetAtomicFlags(char* atomic) { return *(unsigned short*)(gPlugin_94d87c + atomic + 2); }
+unsigned GetAtomicFlags(RpAtomic* atomic) { return ATOMICPLG(atomic)->flags; }
 
 // the visibility-plugin flags word of an atomic (after its model id)
 // 0x766a20
-void SetAtomicFlags(char* atomic, short flags) {
+void SetAtomicFlags(RpAtomic* atomic, short flags) {
     ATOMICPLG(atomic)->flags = flags;
 }
 
@@ -192,7 +191,7 @@ unsigned short Func_766a40(void* atomic) {
     return ATOMICPLG(atomic)->flags;
 }
 
-void* AtomicDefaultRenderCB(char* atomic); // 0x77d9b0
+void* AtomicDefaultRenderCB(RpAtomic* atomic); // 0x77d9b0
 extern double g_8a22f8;                    // 0x8a22f8 (-0.3)
 
 // 0x766a90
@@ -203,15 +202,15 @@ void* Func_766a90(RpAtomic* atomic) {
     float len = RwV3dLength(&d);
     float dot = m->up.x * d.x + m->up.y * d.y + m->up.z * d.z;
     if (dot < g_8a22f8 * len && len > g_8a251c)
-        return (char*)atomic;
-    AtomicDefaultRenderCB(((char*)atomic));
-    return (char*)atomic;
+        return atomic;
+    AtomicDefaultRenderCB(atomic);
+    return atomic;
 }
 
 // renders the atomic with every material's alpha clamped to `alpha` (geometry modulate flag on)
 // 0x766b30
-void RenderAtomicWithAlpha_766b30(RwObject* atomic, int alpha) {
-    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+void RenderAtomicWithAlpha_766b30(RpAtomic* atomic, int alpha) {
+    RpGeometry* geo = atomic->geometry;
     unsigned f = geo->flags;
     geo->flags = f | 0x40;
     unsigned char saved[152];
@@ -222,7 +221,7 @@ void RenderAtomicWithAlpha_766b30(RwObject* atomic, int alpha) {
         if (alpha < (int)m->color.alpha)
             m->color.alpha = (unsigned char)alpha;
     }
-    AtomicDefaultRenderCB(((char*)atomic));
+    AtomicDefaultRenderCB(atomic);
     for (; n != 0; n--)
         geo->matList.materials[n - 1]->color.alpha = saved[n - 1];
     geo->flags = f;
@@ -244,29 +243,29 @@ void Func_766cc0(char* e) {
 
 // the same, additive (dest blend 2) for entities with flag 4 at +0x12
 // 0x766ce0
-void Func_766ce0(CBaseModelInfo* e, RwObject* atomic, int alpha) {
+void Func_766ce0(CBaseModelInfo* e, RpAtomic* atomic, int alpha) {
     typedef void (*RS)(int, int);
-    if (((char*)e)[0x12] & 4)
+    if (e->m_nFlags & 4)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(2));
     RenderAtomicWithAlpha_766b30(atomic, alpha);
-    if (((char*)e)[0x12] & 4)
+    if (e->m_nFlags & 4)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
 }
 
 // 0x766d30
-void* RenderClumpAtomicWithAlpha_766d30(char* atomic, void* data) {
-    if (atomic[2] & 4)
-        RenderAtomicWithAlpha_766b30((RwObject*)atomic, *static_cast<int*>(data));
+void* RenderClumpAtomicWithAlpha_766d30(RpAtomic* atomic, void* data) {
+    if (((RwObject*)atomic)->flags & 4)
+        RenderAtomicWithAlpha_766b30(atomic, *static_cast<int*>(data));
     return atomic;
 }
 
 // 0x766d60
 void RenderClumpWithAlpha_766d60(CBaseModelInfo* model, RwObject* clump, int alpha) {
     typedef void (*RS)(int, int);
-    if (((char*)model)[0x12] & 4)
+    if (model->m_nFlags & 4)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(2));
     RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)RenderClumpAtomicWithAlpha_766d30, &alpha);
-    if (((char*)model)[0x12] & 4)
+    if (model->m_nFlags & 4)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
 }
 
@@ -308,21 +307,21 @@ int Func_766f60(int a0, int a1) {
 extern void* gPlugin_c10254;                                            // 0xc10254: callback data for the geometry material walk
 // runs Func_766f60 over the atomic's geometry materials if the global is set, then the default render callback
 // 0x766f80
-char* Func_766f80(RpAtomic* atomic) {
+RpAtomic* Func_766f80(RpAtomic* atomic) {
     if (gPlugin_c10254)
         RpGeometryForAllMaterials(atomic->geometry,(RpMaterialCallBack)((void*)Func_766f60), gPlugin_c10254);
-    AtomicDefaultRenderCB(((char*)atomic));
-    return (char*)atomic;
+    AtomicDefaultRenderCB(atomic);
+    return atomic;
 }
 
 // 0x766fb0
-void SetAtomicRenderCB(char* atomic, void (*cb)()) {
+void SetAtomicRenderCB(RpAtomic* atomic, void (*cb)(RpAtomic*)) {
     if (!cb)
-        cb = AtomicDefaultRenderCB;
-    ((RpAtomic*)atomic)->renderCallBack = (void (*)(RpAtomic*))cb;
+        cb = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
+    atomic->renderCallBack = cb;
     if (!cb) {
-        void (*def)() = AtomicDefaultRenderCB;
-        ((RpAtomic*)atomic)->renderCallBack = (void (*)(RpAtomic*))def;
+        void (*def)(RpAtomic*) = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
+        atomic->renderCallBack = def;
     }
 }
 
@@ -347,7 +346,7 @@ void Func_766fe0(RwCamera* cam) {
 void VehicleRenderCB(int a0) { TestClumpVisibility(a0); }
 
 // 0x7671c0
-int GetAtomicHierarchyId(char* atomic) { return FRAMEPLG(((RpAtomic*)atomic)->parent)->hierarchyId; }
+int GetAtomicHierarchyId(RpAtomic* atomic) { return FRAMEPLG(atomic->parent)->hierarchyId; }
 
 // frame hierarchy id (frame plugin at 0x94d880)
 // 0x7670f0
@@ -368,7 +367,7 @@ void Func_767260(CEntity* e, float dist) {
     if (!e->m_rwObject)
         return;
     CBaseModelInfo* model = gModelInfos[static_cast<short>(e->m_modelIndex)];
-    if (((char*)model)[0x12] & 8)
+    if (model->m_nFlags & 8)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(0));
     if (e->m_flags & 0x8000) {
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(0));
@@ -378,8 +377,8 @@ void Func_767260(CEntity* e, float dist) {
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(1));
         bool lighting = e->SetupLighting();
         RwObject* object = e->m_rwObject;
-        if ((char)object->type == 1)
-            Func_766ce0(model, object, alpha);
+        if (object->type == 1)
+            Func_766ce0(model, (RpAtomic*)object, alpha);
         else
             RenderClumpWithAlpha_766d60(model, object, alpha);
         e->RemoveLighting(lighting);
@@ -387,13 +386,13 @@ void Func_767260(CEntity* e, float dist) {
         if (!(e->m_flags & 0x8000000))
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(2));
     } else {
-        if (!gCurrArea && !(((char*)model)[0x12] & 8))
+        if (!gCurrArea && !(model->m_nFlags & 8))
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(100));
         else
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(0));
         RenderOneEntity_569290(e);
     }
-    if (((char*)model)[0x12] & 8)
+    if (model->m_nFlags & 8)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(1));
 }
 // 0x767220
@@ -423,13 +422,13 @@ extern float gVehicleElevationAngle_d14028;        // 0xd14028
 extern float gVehicleCameraDistanceSquared_d1402c; // 0xd1402c
 
 // 0x766a70
-char* VehicleAtomicRenderCB_766a70(char* atomic) {
+RpAtomic* VehicleAtomicRenderCB_766a70(RpAtomic* atomic) {
     AtomicDefaultRenderCB(atomic);
     return atomic;
 }
 
 // 0x766f30
-char* RenderVehicleLoDetail_766f30(char* atomic) {
+RpAtomic* RenderVehicleLoDetail_766f30(RpAtomic* atomic) {
     if (g_d14040 <= gVehicleCameraDistanceSquared_d1402c)
         AtomicDefaultRenderCB(atomic);
     return atomic;
@@ -437,43 +436,43 @@ char* RenderVehicleLoDetail_766f30(char* atomic) {
 
 // 0x7673a0
 float DistanceFromCameraSquared_7673a0(RwFrame* frame) {
-    const float* position = (const float*)((const char*)RwFrameGetLTM(((void*)frame)) + 0x30);
-    const float* camera = (const float*)g_d14058;
-    CVector offset = {position[0] - camera[0], position[1] - camera[1], position[2] - camera[2]};
+    const RwV3d* position = &RwFrameGetLTM(frame)->pos;
+    const CVector* camera = g_d14058;
+    CVector offset = {position->x - camera->x, position->y - camera->y, position->z - camera->z};
     return offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
 }
 
 // 0x767900
 void Func_767900(RwObject* rwObject) {
     RwObject* object = rwObject;
-    if (((const char*)object)[0] == 2) {
+    if (object->type == 2) {
         RwFrame* frame = object->parent;
         gVehicleCameraDistanceSquared_d1402c = DistanceFromCameraSquared_7673a0(frame);
-        const float* camera = (const float*)g_d14058;
-        const float* position = &frame->modelling.pos.x;
-        CVector offset = {camera[0] - position[0], camera[1] - position[1], camera[2] - position[2]};
+        const CVector* camera = g_d14058;
+        const RwV3d* position = &frame->modelling.pos;
+        CVector offset = {camera->x - position->x, camera->y - position->y, camera->z - position->z};
         float horizontal = sqrtf(offset.x * offset.x + offset.y * offset.y);
         gVehicleElevationAngle_d14028 = atan2f(offset.z, horizontal);
     }
 }
 
 // 0x767980
-char* RenderVehicleLoDetailAlpha_767980(char* atomic) {
+RpAtomic* RenderVehicleLoDetailAlpha_767980(RpAtomic* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c >= g_d14048) {
         ATOMICPLG(atomic)->flags |= 0x2000;
-        RpClump* clump = ((RpAtomic*)atomic)->clump;
+        RpClump* clump = atomic->clump;
         int alpha = CLUMPPLG(clump)->alpha;
         if (alpha == 255) {
             AtomicDefaultRenderCB(atomic);
             return atomic;
         }
-        RenderAtomicWithAlpha_766b30((RwObject*)atomic, alpha);
+        RenderAtomicWithAlpha_766b30(atomic, alpha);
         return atomic;
     }
     return atomic;
 }
 
-static unsigned short VehicleHiDetailFlags_767(char* atomic, float distance) {
+static unsigned short VehicleHiDetailFlags_767(RpAtomic* atomic, float distance) {
     unsigned short& flags = ATOMICPLG(atomic)->flags;
     if (g_d1404c <= distance)
         flags |= 0x2000;
@@ -488,129 +487,129 @@ static float VehicleAtomicSortDepth_767(RpAtomic* atomic, RwFrame* clumpFrame, u
     return VehicleAtomicViewDepth_766db0(atomicMatrix, clumpMatrix, flags);
 }
 
-static char* RenderVehicleHiDetailOpaque_767(RpAtomic* atomic, float lodDistance) {
+static RpAtomic* RenderVehicleHiDetailOpaque_767(RpAtomic* atomic, float lodDistance) {
     float distance = gVehicleCameraDistanceSquared_d1402c;
     if (lodDistance <= distance)
-        return (char*)atomic;
-    unsigned short flags = VehicleHiDetailFlags_767(((char*)atomic), distance);
+        return atomic;
+    unsigned short flags = VehicleHiDetailFlags_767(atomic, distance);
     RpClump* clump = atomic->clump;
     RwFrame* clumpFrame = clump->object.parent;
     if (g_d14034 < distance && !(flags & 0x400) && gVehicleElevationAngle_d14028 < 0.20000000298023224) {
         float depth = VehicleAtomicSortDepth_767(atomic, clumpFrame, flags);
         if (0.0f < depth && ((flags & 0x80) || gVehicleCameraDistanceSquared_d1402c * 0.10000000149011612 < depth * depth))
-            return (char*)atomic;
+            return atomic;
     }
-    AtomicDefaultRenderCB(((char*)atomic));
-    return (char*)atomic;
+    AtomicDefaultRenderCB(atomic);
+    return atomic;
 }
 
 // 0x7679e0
-char* RenderVehicleHiDetail_7679e0(RpAtomic* atomic) {
+RpAtomic* RenderVehicleHiDetail_7679e0(RpAtomic* atomic) {
     return RenderVehicleHiDetailOpaque_767(atomic, g_d14048);
 }
 
 // 0x767af0
-char* RenderVehicleBigHi_767af0(RpAtomic* atomic) {
+RpAtomic* RenderVehicleBigHi_767af0(RpAtomic* atomic) {
     return RenderVehicleHiDetailOpaque_767(atomic, g_d14040);
 }
 
 // 0x767240
-void RenderQueuedVehicleAtomic_767240(char* atomic, float) {
+void RenderQueuedVehicleAtomic_767240(RpAtomic* atomic, float) {
     AtomicDefaultRenderCB(atomic);
 }
 
-static char* RenderVehicleHiDetailAlpha_768(RpAtomic* atomic, float lodDistance, double sortOffset) {
+static RpAtomic* RenderVehicleHiDetailAlpha_768(RpAtomic* atomic, float lodDistance, double sortOffset) {
     if (!(gVehicleCameraDistanceSquared_d1402c < lodDistance))
-        return (char*)atomic;
-    unsigned short flags = VehicleHiDetailFlags_767(((char*)atomic), gVehicleCameraDistanceSquared_d1402c);
+        return atomic;
+    unsigned short flags = VehicleHiDetailFlags_767(atomic, gVehicleCameraDistanceSquared_d1402c);
     RpClump* clump = atomic->clump;
     float depth = VehicleAtomicSortDepth_767(atomic, clump->object.parent, flags);
     float distance = gVehicleCameraDistanceSquared_d1402c;
     if (distance <= g_d14034 || (flags & 0x400) || 0.20000000298023224 <= gVehicleElevationAngle_d14028 || depth <= 0.0f || (!(flags & 0x80) && depth * depth <= distance * 0.10000000149011612)) {
         AlphaObjectInfo data;
-        data.obj = (char*)atomic;
+        data.obj = atomic;
         data.callback = (void*)RenderQueuedVehicleAtomic_767240;
         if (flags & 0x40)
             data.distance = (float)(distance - sortOffset);
         else
             data.distance = depth + distance;
         if (!gAlphaList.InsertSorted(&data))
-            AtomicDefaultRenderCB(((char*)atomic));
+            AtomicDefaultRenderCB(atomic);
     }
-    return (char*)atomic;
+    return atomic;
 }
 
 // 0x767ce0
-char* RenderBoatLo(char* atomic) {
+RpAtomic* RenderBoatLo(RpAtomic* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c >= g_d14048) {
         ATOMICPLG(atomic)->flags |= 0x2000;
-        RpClump* clump = ((RpAtomic*)atomic)->clump;
+        RpClump* clump = atomic->clump;
         int alpha = CLUMPPLG(clump)->alpha;
         if (alpha == 255) {
             AtomicDefaultRenderCB(atomic);
             return atomic;
         }
-        RenderAtomicWithAlpha_766b30((RwObject*)atomic, alpha);
+        RenderAtomicWithAlpha_766b30(atomic, alpha);
         return atomic;
     }
     return atomic;
 }
 
 // 0x7685e0
-char* RenderVehicleHiDetailAlpha_7685e0(RpAtomic* atomic) {
+RpAtomic* RenderVehicleHiDetailAlpha_7685e0(RpAtomic* atomic) {
     return RenderVehicleHiDetailAlpha_768(atomic, g_d14048, 0.00009999999747378752);
 }
 
 // 0x7688c0
-char* RenderVehicleBigHiAlpha_7688c0(RpAtomic* atomic) {
+RpAtomic* RenderVehicleBigHiAlpha_7688c0(RpAtomic* atomic) {
     return RenderVehicleHiDetailAlpha_768(atomic, g_d14040, 0.0);
 }
 
 // 0x767db0
-char* Fn_lit_767db0(char* atomic) {
-    RpClump* clump = ((RpAtomic*)atomic)->clump;
-    const float* position = (const float*)((const char*)RwFrameGetLTM(clump->object.parent) + 0x30);
-    const float* camera = (const float*)g_d14058;
-    float x = position[0] - camera[0];
-    float y = position[1] - camera[1];
-    float z = position[2] - camera[2];
+RpAtomic* Fn_lit_767db0(RpAtomic* atomic) {
+    RpClump* clump = atomic->clump;
+    const RwV3d* position = &RwFrameGetLTM(clump->object.parent)->pos;
+    const CVector* camera = g_d14058;
+    float x = position->x - camera->x;
+    float y = position->y - camera->y;
+    float z = position->z - camera->z;
     float distanceSquared = (x * x + y * y) + z * z;
     if (distanceSquared < g_d1403c) {
         int alpha = CLUMPPLG(clump)->alpha;
         if (alpha == 255)
             AtomicDefaultRenderCB(atomic);
         else
-            RenderAtomicWithAlpha_766b30((RwObject*)atomic, alpha);
+            RenderAtomicWithAlpha_766b30(atomic, alpha);
     }
     return atomic;
 }
 
 // 0x767e50
-char* RenderCutsceneAtomic(char* atomic) {
-    RpClump* clump = ((RpAtomic*)atomic)->clump;
+RpAtomic* RenderCutsceneAtomic(RpAtomic* atomic) {
+    RpClump* clump = atomic->clump;
     int alpha = CLUMPPLG(clump)->alpha;
     if (alpha == 255)
         AtomicDefaultRenderCB(atomic);
     else
-        RenderAtomicWithAlpha_766b30((RwObject*)atomic, alpha);
+        RenderAtomicWithAlpha_766b30(atomic, alpha);
     return atomic;
 }
 
 // 0x767e90
-char* RenderWeaponCB(RpAtomic* atomic) {
+RpAtomic* RenderWeaponCB(RpAtomic* atomic) {
     RpClump* clump = atomic->clump;
     RwFrame* frame = clump->object.parent;
-    char* model = *(char**)((char*)frame + gPlugin_94d880);
-    const float* position = (const float*)((const char*)RwFrameGetLTM(((char*)frame)) + 0x30);
-    const float* camera = (const float*)g_d14058;
-    float x = position[0] - camera[0];
-    float y = position[1] - camera[1];
-    float z = position[2] - camera[2];
-    float range = *(float*)(model + 0x18) * g_bfc538;
+    CBaseModelInfo* model = *(CBaseModelInfo**)((char*)frame + gPlugin_94d880);
+    const RwV3d* position = &RwFrameGetLTM(frame)->pos;
+    const CVector* camera = g_d14058;
+    float x = position->x - camera->x;
+    float y = position->y - camera->y;
+    float z = position->z - camera->z;
+    float range = model->m_fDrawDistance * g_bfc538;
     float distanceSquared = (x * x + y * y) + z * z;
     if (distanceSquared < range * range)
-        AtomicDefaultRenderCB(((char*)atomic));
-    return (char*)atomic;
+        AtomicDefaultRenderCB(atomic);
+    return atomic;
 }
 
 int TestVehicleSphere_767(void* camera, const void* sphere);                               // 0x822ae0
@@ -632,11 +631,11 @@ bool TestClumpVisibility(char* clump) {
 
 // 0x767f30
 bool VehicleRenderCB_767f30(char* clump) {
-    const float* pos = (const float*)((const char*)RwFrameGetLTM(((RpClump*)clump)->object.parent) + 0x30);
-    const float* camera = (const float*)g_d14058;
-    float x = pos[0] - camera[0];
-    float y = pos[1] - camera[1];
-    float z = pos[2] - camera[2];
+    const RwV3d* pos = &RwFrameGetLTM(((RpClump*)clump)->object.parent)->pos;
+    const CVector* camera = g_d14058;
+    float x = pos->x - camera->x;
+    float y = pos->y - camera->y;
+    float z = pos->z - camera->z;
     float distanceSquared = (x * x + y * y) + z * z;
     if (g_d14044 < distanceSquared)
         return false;
@@ -850,7 +849,7 @@ float g_d14060 = g_94d894 * 10.0; // 0xd14060
 
 // Draft (first pass, unit 0x7667c0 bring-up): ORs flags into the 16-bit word at the atomic's plugin slot +2.
 // 0x766960
-void* Func_766960(char* atomic, void* flags) {
+void* Func_766960(RpAtomic* atomic, void* flags) {
     ATOMICPLG(atomic)->flags |= (unsigned short)(intptr_t)flags;
     return atomic;
 }
@@ -913,7 +912,7 @@ void __fastcall Func_7674d0(char* obj) {
 
 
 // 0x767c00
-void* RenderVehicleTrainHi_767c00(char* atomic) {
+void* RenderVehicleTrainHi_767c00(RpAtomic* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c >= g_d14040)
         return atomic;
     if (gVehicleCameraDistanceSquared_d1402c >= g_d1404c)
@@ -923,8 +922,8 @@ void* RenderVehicleTrainHi_767c00(char* atomic) {
     unsigned flags = ATOMICPLG(atomic)->flags;
     if (gVehicleCameraDistanceSquared_d1402c > g_d14030 && !(flags & 0x400) &&
         g_8a1fc0 > gVehicleElevationAngle_d14028) {
-        CMatrix* atomicLtm = (CMatrix*)RwFrameGetLTM(((RpAtomic*)atomic)->parent);
-        CMatrix* clumpLtm = (CMatrix*)RwFrameGetLTM(((RpAtomic*)atomic)->clump->object.parent);
+        CMatrix* atomicLtm = (CMatrix*)RwFrameGetLTM(atomic->parent);
+        CMatrix* clumpLtm = (CMatrix*)RwFrameGetLTM(atomic->clump->object.parent);
         float depth = VehicleAtomicViewDepth_766db0(atomicLtm, clumpLtm, flags);
         if (depth > g_8a1d68)
             return atomic;
@@ -934,7 +933,7 @@ void* RenderVehicleTrainHi_767c00(char* atomic) {
 }
 
 // 0x767d40
-void* RenderBoatHi_767d40(char* atomic) {
+void* RenderBoatHi_767d40(RpAtomic* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c >= g_d14048)
         return atomic;
     if (gVehicleCameraDistanceSquared_d1402c >= g_d1404c)
@@ -1001,12 +1000,12 @@ bool Func_7684a0(int a, float key) {
 
 // Sorts the atomic into list 0 by its frame's distance along the clump's at vector (key = 20 * dot + dist).
 // 0x768720
-char* Func_768720(char* atomic) {
+RpAtomic* Func_768720(RpAtomic* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c < g_d14040) {
-        RpClump* clump = ((RpAtomic*)atomic)->clump;
+        RpClump* clump = atomic->clump;
         RwFrame* clumpFrame = (clump)->object.parent;
-        RwMatrix* pos = RwFrameGetLTM(((RpAtomic*)atomic)->parent);
-        RwMatrix* m = (RwMatrix*)RwFrameGetLTM(((char*)clumpFrame));
+        RwMatrix* pos = RwFrameGetLTM(atomic->parent);
+        RwMatrix* m = RwFrameGetLTM(clumpFrame);
         CVector* cam = g_d14058;
         AlphaObjectInfo d;
         CVector t;
@@ -1025,12 +1024,12 @@ char* Func_768720(char* atomic) {
 
 // Same as 0x768720 with the right and up vectors and the g_d14048 threshold; the key is the negated sum.
 // 0x7687e0
-char* Func_7687e0(char* atomic) {
+RpAtomic* Func_7687e0(RpAtomic* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c < g_d14048) {
-        RpClump* clump = ((RpAtomic*)atomic)->clump;
+        RpClump* clump = atomic->clump;
         RwFrame* clumpFrame = (clump)->object.parent;
-        RwMatrix* pos = RwFrameGetLTM(((RpAtomic*)atomic)->parent);
-        RwMatrix* m = (RwMatrix*)RwFrameGetLTM(((char*)clumpFrame));
+        RwMatrix* pos = RwFrameGetLTM(atomic->parent);
+        RwMatrix* m = RwFrameGetLTM(clumpFrame);
         CVector* cam = g_d14058;
         AlphaObjectInfo d;
         CVector t;
@@ -1049,27 +1048,27 @@ char* Func_7687e0(char* atomic) {
 
 // Hi-detail alpha pass with the g_d14040 threshold: the sort key is distance - 0.0001 when flag 0x40 is set.
 // 0x7689f0
-char* RenderVehicleTrainHiAlpha_7689f0(RpAtomic* atomic) {
+RpAtomic* RenderVehicleTrainHiAlpha_7689f0(RpAtomic* atomic) {
     if (!(gVehicleCameraDistanceSquared_d1402c < g_d14040))
-        return (char*)atomic;
-    unsigned short flags = VehicleHiDetailFlags_767(((char*)atomic), gVehicleCameraDistanceSquared_d1402c);
+        return atomic;
+    unsigned short flags = VehicleHiDetailFlags_767(atomic, gVehicleCameraDistanceSquared_d1402c);
     RpClump* clump = atomic->clump;
     float depth = VehicleAtomicSortDepth_767(atomic, clump->object.parent, flags);
     float distance = gVehicleCameraDistanceSquared_d1402c;
     bool queue = distance <= g_d14030 || (flags & 0x400) || !(gVehicleElevationAngle_d14028 < 0.20000000298023224) || depth <= 0.0f;
     if (!queue && ((flags & 0x80) || distance * 0.10000000149011612 < depth * depth))
-        return (char*)atomic;
+        return atomic;
     float key = (flags & 0x40) ? (float)(distance - 0.00009999999747378752) : depth + distance;
-    AlphaObjectInfo d = {(char*)atomic, (void*)RenderQueuedVehicleAtomic_767240, key};
+    AlphaObjectInfo d = {atomic, (void*)RenderQueuedVehicleAtomic_767240, key};
     if (!gAlphaList.InsertSorted(&d))
-        AtomicDefaultRenderCB(((char*)atomic));
-    return (char*)atomic;
+        AtomicDefaultRenderCB(atomic);
+    return atomic;
 }
 
 // Flags 0x2000 (set when the distance is not below g_d1404c) and 0x40 (queued into list 1) in the
 // atomic's plugin short at +2; without 0x40 the atomic is rendered directly.
 // 0x768b30
-char* RenderBoatHiAlpha(char* atomic) {
+RpAtomic* RenderBoatHiAlpha(RpAtomic* atomic) {
     float dist = gVehicleCameraDistanceSquared_d1402c;
     if (dist < g_d14048) {
         unsigned short* flags = &ATOMICPLG(atomic)->flags;

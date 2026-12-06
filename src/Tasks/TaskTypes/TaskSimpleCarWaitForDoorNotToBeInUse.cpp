@@ -52,8 +52,8 @@ bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(CPed* unused0) {
 
 // 0x66bd50
 bool CTaskSimpleCarWaitForDoorNotToBeInUse::SetPedPosition(void* a) {
-    if (field_8 != nullptr && (intptr_t)field_8 == *(int*)((char*)a + 0x58c) &&
-        (*(unsigned int*)((char*)a + 0x46c) & 0x100)) {
+    if (field_8 != nullptr && (intptr_t)field_8 == (intptr_t)((CPed*)a)->m_pVehicle &&
+        (((CPed*)a)->m_nPedFlags & 0x100)) {
         ((CPed*)a)->SetPositionInVehicle();
     }
     return true;

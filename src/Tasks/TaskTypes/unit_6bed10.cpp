@@ -388,7 +388,7 @@ CTaskComplexGoPickUpEntity::~CTaskComplexGoPickUpEntity() {
 // Position of a placeable: its matrix at +0x30 when the pointer at +0x14 is set, else the object's own +4 vector.
 static inline float* PosOf_6bed10(CEntity* o) {
     CMatrixLink* m = o->m_matrix;
-    return (float*)(m ? (char*)m + 0x30 : (char*)o + 4);
+    return m ? &m->pos.x : &o->m_placement.x;
 }
 extern float gLayoutDraft_8a1fe0;             // 0x8a1fe0
 extern float gLayoutDraft_8bbd68;             // 0x8bbd68
@@ -828,7 +828,7 @@ bool CTaskSimpleShakeFist::ProcessPed(CPed* p) {
 }
 
 // ---- 0x6c2a30 CTaskSimpleDuck::ProcessPed (process)
-void Func_6c0880(int param_1, int param_2); // 0x6c0880 anim finish callback
+void Func_6c0880(CAnimBlendAssociation* param_1, CTaskSimpleDuck* param_2); // 0x6c0880 anim finish callback
 // 0x6c2a30
 bool CTaskSimpleDuck::ProcessPed(CPed* p) {
     CPed* ped = p;
@@ -1340,11 +1340,11 @@ void TypedBulkCall_639c10(int);                  // 0x639c10
 void CTaskSimpleShakeFist::Func_6c1240(int param_2) {
     CTaskSimpleShakeFist* param_1 = this;
     unsigned short* puVar1;
-    int* piVar2;
+    CAnimBlendAssociation* piVar2;
 
-    piVar2 = (int*)CAnimManager::BlendAnimation((void*)(intptr_t)(*(int*)(param_2 + 0x18)), (int)(0), (int)(0x90), (float)(gTypedDraft_8a24b8));
-    (this->m_anim) = (CAnimBlendAssociation*)piVar2;
-    *(unsigned short*)((intptr_t)piVar2 + 0x2e) = *(unsigned short*)((intptr_t)piVar2 + 0x2e) | 8;
+    piVar2 = CAnimManager::BlendAnimation((void*)(intptr_t)(*(int*)(param_2 + 0x18)), (int)(0), (int)(0x90), (float)(gTypedDraft_8a24b8));
+    (this->m_anim) = piVar2;
+    piVar2->flags = piVar2->flags | 8;
     puVar1 = &this->m_anim->flags;
     *puVar1 = *puVar1 | 4;
     this->m_anim->SetDeleteCallback((AnimCallback)Func_6bee00, (CTaskSimple*)(intptr_t)(intptr_t)param_1);
@@ -1511,8 +1511,8 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
 // 0x6c2ce0
 bool CTaskSimpleDuckWhileShotsWhizzing::ProcessPed(CPed* p) {
     if (m_DuckAnim == 0) {
-        int* assoc = (int*)CAnimManager::BlendAnimation((void*)(intptr_t)(intptr_t)p->m_rwObject, 0, 0x8d, gTypedDraft_8a24b8);
-        m_DuckAnim = (CAnimBlendAssociation*)assoc;
+        CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t)(intptr_t)p->m_rwObject, 0, 0x8d, gTypedDraft_8a24b8);
+        m_DuckAnim = assoc;
         m_DuckAnim->SetDeleteCallback((AnimCallback)Func_6c0880, this);
     }
     return CTaskSimpleDuck::ProcessPed(p);
@@ -1616,22 +1616,22 @@ CTaskSimpleDuckWhileShotsWhizzing::CTaskSimpleDuckWhileShotsWhizzing(unsigned sh
 // 0x6c2190 target: ??_GCTaskSimpleDuckWhileShotsWhizzing@@UAEPAXI@Z
 
 // 0x6c0880
-void Func_6c0880(int param_1, int param_2) {
+void Func_6c0880(CAnimBlendAssociation* param_1, CTaskSimpleDuck* param_2) {
     if (param_2 == 0) {
         return;
     }
     if (param_1 == 0) {
         return;
     }
-    switch (*(unsigned short*)(param_1 + 0x2c)) {
+    switch ((unsigned short)param_1->animId) {
         case 0x37:
         case 0x8d:
-            *(unsigned int*)(param_2 + 0x10) = 0;
-            if (*(int*)(param_2 + 0x14) != 0) {
-                if (*(char*)(param_2 + 0x19) != '\0') {
+            param_2->m_DuckAnim = 0;
+            if (param_2->m_MoveAnim != 0) {
+                if (param_2->field_18[1] != '\0') {
                     return;
                 }
-                *(unsigned char*)(param_2 + 0x18) = 1;
+                param_2->field_18[0] = 1;
                 return;
             }
             goto LAB_006c08cd;
@@ -1640,12 +1640,12 @@ void Func_6c0880(int param_1, int param_2) {
             goto switchD_006c08a6_caseD_38;
         case 0x39:
         case 0x3b:
-            *(unsigned int*)(param_2 + 0x1c) = 0;
+            param_2->field_1c = 0;
         switchD_006c08a6_caseD_38:
-            *(unsigned int*)(param_2 + 0x14) = 0;
-            if (*(char*)(param_2 + 0x19) != '\0') {
+            param_2->m_MoveAnim = 0;
+            if (param_2->field_18[1] != '\0') {
             LAB_006c08cd:
-                *(unsigned char*)(param_2 + 0x18) = 1;
+                param_2->field_18[0] = 1;
             }
         switchD_006c08a6_caseD_3c:
             return;

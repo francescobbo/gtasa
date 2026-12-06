@@ -211,7 +211,7 @@ void* CQuadTreeNode::operator new(size_t) { return gQuadTreePool->New(); }
 // 0x568870 target: ??3CQuadTreeNode@@SAXPAX@Z
 void CQuadTreeNode::operator delete(void* p) {
     CQuadTreePool* pool = gQuadTreePool;
-    int i = ((char*)p - (char*)pool->objects) / 0x28;
+    int i = (CQuadTreeNode*)p - pool->objects; // the slots are 0x28 bytes (CQuadTreeNode_size_check)
     pool->flags[i].free = 1;
     if (i < pool->firstFree)
         pool->firstFree = i;

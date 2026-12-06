@@ -201,7 +201,7 @@ extern D3DGAMMARAMP gGammaRamp;  // 0xd19628
 
 extern float g_8a2444; // 0x8a2444
 extern float g_8a2478; // 0x8a2478
-char* Func_82f570();   // 0x82f570: object whose dword at +0xec holds a flag in bit 7 (unnamed)
+D3DCAPS9* Func_82f570();   // 0x82f570 the RenderWare device caps; DeclTypes (+0xec) holds a flag in bit 7 (d3d9caps.h)
 
 // Sets the defaults, then enabled only if the D3D caps report full-screen gamma (0x20000) or
 // gamma calibration (0x100000). The device's caps are read via GetDeviceCaps.
@@ -213,11 +213,11 @@ void CGammaControl::Init() {
     m_requested = g_8a2444;
     D3DCAPS9 caps;
     Func_82e5a0()->GetDeviceCaps(&caps);
-    char* obj = Func_82f570();
-    unsigned f = *(unsigned*)(obj + 0xec);
+    D3DCAPS9* obj = Func_82f570();
+    unsigned f = obj->DeclTypes;
     if ((signed char)f < 0) {
         f &= 0xffffff7f;
-        *(unsigned*)(obj + 0xec) = f;
+        obj->DeclTypes = f;
     }
     unsigned caps2 = caps.Caps2;
     int n = 0;

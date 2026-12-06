@@ -69,7 +69,7 @@ struct tReplayPlaneBlock : tReplayVehicleBlock {
 };
 struct tReplayTrainBlock : tReplayVehicleBlock {
     void StoreTrain(CTrain* v, int index);        // 0x461360
-    void ExtractTrainUpdateData(int param_2, float param_3); // 0x461410 (replays the record onto the vehicle) (gta-reversed, by behaviour)
+    void ExtractTrainUpdateData(CTrain* param_2, float param_3); // 0x461410 (replays the record onto the vehicle) (gta-reversed, by behaviour)
     float trainSpeed;                             // +0x34
     float currentRailDistance;                    // +0x38
     float length;                                 // +0x3c

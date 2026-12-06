@@ -891,7 +891,7 @@ void* CAEScriptAudioEntity::GetMissionAudioPosition(unsigned char slot) {
     CEntity* e = m_aMissionAudioSlots[slot].m_Entity;
     if (e) {
         CMatrix* m = e->m_matrix;
-        return m ? (float*)&m->pos : (float*)&e->m_placement;
+        return m ? &m->pos : e->m_placement.GetPos();
     }
     float* p = &m_aMissionAudioSlots[slot].m_Position.x;
     if (p[0] == g_8a8d20 && p[1] == g_8a8d20 && p[2] == g_8a8d20)

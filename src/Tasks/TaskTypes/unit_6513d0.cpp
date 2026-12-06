@@ -229,7 +229,7 @@ CTaskSimpleDrown::CTaskSimpleDrown() : CTaskSimpleDie(0, 0x8c, 4.0f, 0.0f) {
 bool CTaskSimpleDuckToggle::ProcessPed(CPed* p) {
     CPed* ped = p;
 #define IN ((CPedIntelligence*)ped->m_intelligence)
-#define MGR ((CTaskManager*)((char*)ped->m_intelligence + 4))
+#define MGR (&ped->m_intelligence->m_TaskMgr)
     if ((field_8 == 0 || field_8 == -1) && IN->GetTaskDuck(0)) {
         (IN->GetTaskDuck(0))->MakeAbortable(ped, 0, 0);
     done:
@@ -249,7 +249,7 @@ bool CTaskSimpleDuckToggle::ProcessPed(CPed* p) {
             MGR->SetTaskSecondary(new CTaskSimpleDuck(4, 0, -1), 1);
             goto done;
         } else {
-            if (*((unsigned char*)IN->GetTaskDuck(1) + 0x24) == 4)
+            if (((CTaskSimpleDuck*)IN->GetTaskDuck(1))->m_DuckControlType == 4)
                 return true;
             if (simplest)
                 ((CTaskSimpleDuck*)simplest)->AbortBecauseOfOtherDuck(ped);

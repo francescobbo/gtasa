@@ -459,10 +459,8 @@ void InitScriptPairs() {
 // remembers the pair of objects (as handles) unless already there
 // 0x4761a0
 void AddObjectPair_4761a0(CObject* a, CObject* b) {
-    int i = (int)((char*)a - ((char*)gObjectPool->objects)) / 0x19c;
-    int ha = ((unsigned char*)gObjectPool->flags)[i] + i * 0x100;
-    i = (int)((char*)b - ((char*)gObjectPool->objects)) / 0x19c;
-    int hb = ((unsigned char*)gObjectPool->flags)[i] + i * 0x100;
+    int ha = gObjectPool->GetRef((CCutsceneObject*)a);
+    int hb = gObjectPool->GetRef((CCutsceneObject*)b);
     int fr = -1;
     for (int k = 0; k < 10; k++) {
         if (ScriptConnectLodsObjects[k].a == ha && ScriptConnectLodsObjects[k].b == hb)
@@ -476,18 +474,18 @@ void AddObjectPair_4761a0(CObject* a, CObject* b) {
     }
 }
 
-void WorldRemove(char* e); // 0x57c480
-void WorldAdd(char* e);    // 0x57c410
+void WorldRemove(class CEntity* e); // 0x57c480
+void WorldAdd(class CEntity* e);    // 0x57c410
 // object b becomes the lod (+0x30) of object a (by handles; stale handles read through NULL, sic), b
 // counts it (+0x34) and is re-added to the world
 // 0x476250
 void SetObjectLod(int a, int b) {
-    char* ea = (char)((unsigned char*)gObjectPool->flags)[a >> 8] == (char)a ? ((char*)gObjectPool->objects) + (a >> 8) * 0x19c : 0;
-    char* eb = (char)((unsigned char*)gObjectPool->flags)[b >> 8] == (char)b ? ((char*)gObjectPool->objects) + (b >> 8) * 0x19c : 0;
-    *(char**)(ea + 0x30) = eb;
-    eb[0x34]++;
+    CCutsceneObject* ea = gObjectPool->GetAtRef(a);
+    CCutsceneObject* eb = gObjectPool->GetAtRef(b);
+    ea->m_lod = eb;
+    eb->m_numLodChildren++;
     WorldRemove(eb);
-    ((CEntity*)eb)->MarkAsLodEntity();
+    eb->MarkAsLodEntity();
     WorldAdd(eb);
 }
 
@@ -508,10 +506,10 @@ int GetActualScriptThingIndex(int handle, unsigned char type);        // 0x488d0
 extern CFxSystem* gScriptFx_abbaa4[][2];                        // 0xabbaa4 (8-byte records, the fx system first)
 void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 the clump's anim association of that name
 bool Func_4e0670(RwObject* clump);                                  // 0x4e0670
-void WorldRemove(char* e);                                  // 0x57c480
-void WorldAdd(char* e);                                     // 0x57c410
+void WorldRemove(class CEntity* e);                                  // 0x57c480
+void WorldAdd(class CEntity* e);                                     // 0x57c410
 static CCutsceneObject* ObjAtHandle_836(int h) {
-    return ((unsigned char*)gObjectPool->flags)[h >> 8] == (unsigned char)h ? &gObjectPool->objects[h >> 8] : 0;
+    return gObjectPool->GetAtRef(h);
 }
 void Func_578940(char a0); // 0x578940
 // commands 2100-2199; written lazily: a command not written yet stops at its original case label
@@ -1001,12 +999,12 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x83e: { // ped (handle) orientation (degrees x, y, z), re-added to the world
             CollectParameters(4);
             CPed* p = (gPedPool->GetAtRef(gScriptParams[0].iParam));
-            WorldRemove((char*)p);
+            WorldRemove(p);
             float z = (float)(gScriptParams[3].fParam * PI / 180.0);
             float y = (float)(gScriptParams[2].fParam * PI / 180.0);
             float x = (float)(gScriptParams[1].fParam * PI / 180.0);
             ((CEntity*)p)->SetOrientation(x, y, z);
-            WorldAdd((char*)p);
+            WorldAdd(p);
             return 0;
         }
         case 0x83c: // ped (handle) move speed = (x, y, z) / 50

@@ -30,8 +30,8 @@ CTask* CTaskComplexKillPedOnFootStealth::CreateFirstSubTask(CPed* param_2) {
 // Here self is an explicit first argument, so this does not match yet.
 
 // Entity position: the matrix at +0x14 (+0x30 into it) when present, else the object at +0x4.
-static float* Func_64cf70_pos(CPlaceable* o) {
-    return o->m_matrix ? (float*)&o->m_matrix->pos : (float*)&o->m_placement;
+static CVector* Func_64cf70_pos(CPlaceable* o) {
+    return o->m_matrix ? &o->m_matrix->pos : o->m_placement.GetPos();
 }
 
 extern const float g_8a2540;                                                                   // 0x8a2540
@@ -58,9 +58,9 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
         }
         reset = true;
     } else if (inRange) {
-        float* pa = Func_64cf70_pos(ped);
-        float* pp = Func_64cf70_pos(P);
-        float v[3] = {pa[0] - pp[0], pa[1] - pp[1], pa[2] - pp[2]};
+        CVector* pa = Func_64cf70_pos(ped);
+        CVector* pp = Func_64cf70_pos(P);
+        float v[3] = {pa->x - pp->x, pa->y - pp->y, pa->z - pp->z};
         CMatrix* m = P->m_matrix;
         float dot = m->up.z * v[2] + m->up.x * v[0] + m->up.y * v[1];
         Normalise(v, 0);
@@ -70,10 +70,10 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     }
     if (reset) {
         this->field_44 = -1;
-        float* pos = Func_64cf70_pos(ped);
-        this->field_38.x = pos[0];
-        this->field_38.y = pos[1];
-        this->field_38.z = pos[2];
+        CVector* pos = Func_64cf70_pos(ped);
+        this->field_38.x = pos->x;
+        this->field_38.y = pos->y;
+        this->field_38.z = pos->z;
         return 0;
     }
 

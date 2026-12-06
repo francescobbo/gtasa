@@ -405,7 +405,7 @@ void CObject::PreRender() {
     if (!m_attachedTo)
         m_fContactSurfaceBrightness = Func_5b5f80(m_nColLighting, 0.5f);
     RwObject* rw = m_rwObject;
-    if (rw && *(char*)rw == 2 && (m_objectFlags & 0x400000)) {
+    if (rw && rw->type == 2 && (m_objectFlags & 0x400000)) {
         int a = GetClumpPluginInt(((char*)rw)) - 0x10;
         if (a < 0)
             a = 0;
@@ -433,7 +433,7 @@ void CObject::PreRender() {
         if (1.0f == (float)b) // sic: always true right after setting the bit
             m_objectFlags &= ~0x20000;
     }
-    if (m_rwObject && *(char*)m_rwObject == 2)
+    if (m_rwObject && m_rwObject->type == 2)
         ((CEntity*)this)->UpdateRpHAnim();
 }
 
@@ -1249,7 +1249,7 @@ CObject::CObject(CDummyObject* d) {
     m_flagBits.bit9 = e->m_flagBits.bit9;
     RwObject* rw = m_rwObject;
     if (rw) {
-        if (*(char*)rw != 1)
+        if (rw->type != 1)
             rw = (RwObject*)GetFirstAtomic(((void*)rw));
         if (!IsBuildingAtomic((RpAtomic*)rw))
             m_flags |= 0x10000000;

@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector.h"
+#include "Quaternion.h"
 #include "BaseModelInfo.h"
 #include "Pool.h"
 // The model's vehicle structure (pool at 0xbc5bbc, element size 0x314; gta-reversed CVehicleStructure):
@@ -10,7 +11,8 @@ struct CVehicleStructure {
     static void operator delete(void* p);           // 0x4d38b0 back to the pool at 0xbc5bbc
     CVector m_avDummyPos[15];                       // +0x0 (7: engine)
     struct Upgrade {
-        int d[7];                                   // translation (3 floats), rotation quaternion (4 floats)
+        CVector position;                           // +0x0 translation
+        CQuaternion rotation;                       // +0xc rotation quaternion (0x70d6c0 Get()s it into the atomic's frame matrix)
         int parent;                                 // +0x1c frame hierarchy id, -1 when unused
     } upgrades[18];                                 // +0xb4
     void* extras[6];                                // +0x2f4 the atomics taken out as extras

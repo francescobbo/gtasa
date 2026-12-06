@@ -88,7 +88,7 @@ extern CMatrix gCamMatrix_bfcdbc;                                               
 extern unsigned char gActiveCam;                                                                    // 0xbfc4a1
 extern void* gLockTarget_d162d4;                                                                    // 0xd162d4
 extern unsigned gLockTime_d162d0;                                                                   // 0xd162d0
-extern char gPlayerInfos_c10228[];                                                                  // 0xc10228 (2 of 0x190)
+extern CPlayerInfo gPlayerInfos_c10228[];                                                                  // 0xc10228 (2 of 0x190)
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                        unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
@@ -365,7 +365,7 @@ void RenderWeaponEffects() {
         RwRenderStateSet(6, 1);
     }
     for (int i = 0; i < 2; i++)
-        ((CPlayerInfo*)(gPlayerInfos_c10228 + i * 0x190))->Func_561d40(i);
+        gPlayerInfos_c10228[i].Func_561d40(i);
 }
 
 // weapon info of a type for a skill level: 0 type+25, 1 type, 2 type+36, 3 type+47
@@ -417,6 +417,13 @@ float __fastcall Func_7772e0(CWeaponInfo* info) {
     return (float)(d * t);
 }
 
+// one 0x18-byte row of gWeaponEffects_d162e8 (DataGlobalsC.h declares it as char[21][0x18]; the row is
+// read here through this view). Four floats, then four u16 at +0x10..+0x16; names not known.
+struct WeaponEffectRecord {
+    float field_0, field_4, field_8, field_c;
+    unsigned short field_10, field_12, field_14, field_16;
+};
+typedef char WeaponEffectRecord_size_check[sizeof(WeaponEffectRecord) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 // 0x777310
 int CWeaponInfo::GetWeaponReloadTime() {
     unsigned f = flags;
@@ -424,17 +431,17 @@ int CWeaponInfo::GetWeaponReloadTime() {
         return 1000 + ((f >> 11) & 1) * 1000;
     if ((f >> 15) & 1)
         return 1000;
-    char* rec = gWeaponEffects_d162e8[m_nAimOffsetIndex];
-    int v = *(unsigned short*)(rec + 0x10);
+    WeaponEffectRecord* rec = (WeaponEffectRecord*)gWeaponEffects_d162e8[m_nAimOffsetIndex];
+    int v = rec->field_10;
     if (v + 100 > 400)
         return v + 100;
-    v = *(unsigned short*)(rec + 0x14);
+    v = rec->field_14;
     if (v + 100 > 400)
         return v + 100;
-    v = *(unsigned short*)(rec + 0x12);
+    v = rec->field_12;
     if (v + 100 > 400)
         return v + 100;
-    v = *(unsigned short*)(rec + 0x16);
+    v = rec->field_16;
     return (v + 100 > 400) ? v + 100 : 400;
 }
 

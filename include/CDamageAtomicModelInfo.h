@@ -10,6 +10,6 @@ public:
     RpClump* CreateInstanceMat(int matrix); // 0x4ce8c0
     char* CreateInstance();              // 0x4ce910
     void DeleteRwObject();               // 0x4ce980
-    char* m_pDamagedAtomic;              // +0x20 (gta-reversed name)
+    struct RpAtomic* m_pDamagedAtomic;              // +0x20 (gta-reversed name)
 };
 typedef char CDamageAtomicModelInfo_size_check[sizeof(CDamageAtomicModelInfo) == 0x24 || sizeof(void*) != 4 ? 1 : -1];

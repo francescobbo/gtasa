@@ -306,9 +306,9 @@ bool Func_720e30(CVector* p, float d, bool flag) {
     float hi = gRwCamera->nearPlane;
     float lo = gRwCamera->farPlane;
     CVector local;
-    float* view = (float*)&gRwCamera->viewMatrix;
+    RwMatrix* view = &gRwCamera->viewMatrix;
     {
-        CMatrix m((RwMatrix*)view, false);
+        CMatrix m(view, false);
         CVector tmp;
         local = *MultiplyMatrixWithVector(&tmp, &m, p);
     }
@@ -454,7 +454,6 @@ void ScanPolygon(float* pts, int n, void (*cb)(int, int));            // 0x75f18
 // 0x721380
 void MarkVisibleWater_721380() {
     gNumEdgeBlocks_cbd81c = 0;
-    char* cam = ((char*)g_bfcd9c);
     float f = g_bfcd9c->farPlane;
     CVector p[5];
     p[0].x = -g_bfcd9c->viewWindow.x * f;
@@ -704,7 +703,7 @@ void* Func_5b90b0(unsigned size);                                               
 void __fastcall SetPosnV(void* self, int, CVector* p);                         // 0x4259e0 CPlaceable::SetPosn (ret 4)
 // CSimpleTransform::UpdateRwMatrix at 0x560070: see Placeable.h                         // 0x560070 (ecx = the placement at +4; ret 4)
 // CMatrix::UpdateRwMatrix at 0x5b11d0: see Matrix.h                            // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
-void WorldAdd(void* e);                                                        // 0x57c410 WorldAdd
+void WorldAdd(class CEntity* e);                                                        // 0x57c410 WorldAdd
 extern int gWaterLightingIndex_cbbff8;                                            // 0xcbbff8
 
 // 0x722df0
@@ -1584,7 +1583,7 @@ CEntity* Func_725200(CVector* pos, int kind) {
     setup(obj, variant);
     gNumTempObjects++;
     obj[0x54] = gTimeMs + 43200000;
-    WorldAdd(obj);
+    WorldAdd((CEntity*)obj);
     return (CEntity*)obj;
 }
 

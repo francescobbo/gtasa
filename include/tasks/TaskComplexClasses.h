@@ -65,7 +65,7 @@ class CColSphere;
 class CTaskComplexAvoidEntity : public CTaskComplex { // vtable 0x8bb0b4
 public:
     ~CTaskComplexAvoidEntity();
-    CTaskComplexAvoidEntity(int, int, int*); // 0x6941c0 (move state, entity, target)
+    CTaskComplexAvoidEntity(int, CEntity*, int*); // 0x6941c0 (move state, entity, target)
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
@@ -77,7 +77,7 @@ public:
     void Func_6997f0(CColSphere* sphere, CEntity** entities); // 0x6997f0 the sphere round up to 16 entities
     void Func_699cb0(class CPed* ped, CColSphere* sphere);    // 0x699cb0 the sphere round the entity, at the ped's z
     void Func_699d20(class CPed* ped);                  // 0x699d20
-    int field_c;                                        // +0xc the entity (referenced)
+    CEntity* field_c;                                   // +0xc the entity (referenced)
     int field_10;                                       // +0x10 move state
     CVector field_14;                                   // +0x14 the ped's position at the start
     int field_20;                                       // +0x20 target (a CVector)
@@ -448,7 +448,7 @@ public:
     CTask* ControlSubTask(CPed* p);
     bool MakeAbortable(CPed*, int, CEvent*);
     CTask* CreateNextSubTask(CPed*);         // 0x653e00
-    CTaskSimple* Func_653d20(int type, void* ped); // 0x653d20
+    CTaskSimple* Func_653d20(int type, CPed* ped); // 0x653d20
     CTask* CreateFirstSubTask(CPed*);
     int m_nDuration;    // +0xc (gta-reversed, by use)
     float m_fTargetHeading; // +0x10 (gta-reversed, by use)
@@ -1445,7 +1445,8 @@ public:
     unsigned char m_bStopExactly : 1; // +0x24 (gta-reversed, by use)
     unsigned char m_bNewTarget : 1; // +0x24 (gta-reversed, by use)
     unsigned char m_bTrackingEntity : 1; // +0x24 set by CTaskComplexSeekEntity::CreateSubTask from its bit3 (gta-reversed, by use)
-    unsigned char : 4;
+    unsigned char field_24_10 : 1;     // +0x24 bit 4 (0x10): read by CTaskComplexSeekEntity::ControlSubTask (0x474f90); meaning not proved
+    unsigned char : 3;
 };
 
 class CTaskComplexGoToPointAndStandStillTimed : public CTaskComplexGoToPointAndStandStill { // vtable 0x8baf6c
@@ -2786,7 +2787,7 @@ public:
     CTask* CreateFirstSubTask(CPed*);
     CTask* ControlSubTask(CPed*);
     bool Func_680ab0(CPed* ped); // 0x680ab0
-    int field_c;                 // +0xc the fire (CFire*)
+    CFire* field_c;              // +0xc the fire
 };
 
 class CTaskComplexWaitAtAttractor : public CTaskComplex { // vtable 0x8b904c

@@ -8,7 +8,7 @@ struct C3dMarker {
     C3dMarker();  // 0x74d320 (the matrix's attached rw matrix cleared)
     ~C3dMarker(); // 0x74d330 (the matrix's destructor)
     CMatrix mat;         // +0x0
-    char* atomic;        // +0x48 (cloned from the type's clump)
+    struct RpAtomic* atomic; // +0x48 (cloned from the type's clump)
     void* material;      // +0x4c its first material
     short type;          // +0x50 0x101 = free (read as a signed short by Render)
     bool placed;         // +0x52 placed this frame

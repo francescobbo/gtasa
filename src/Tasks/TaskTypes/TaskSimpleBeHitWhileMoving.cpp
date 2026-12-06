@@ -51,9 +51,9 @@ L_63fbd0:
     if (!(DraftCall_00853e0c() & 1)) goto L_63fc3a;
     esi = (CAnimBlendAssociation*)0x25;
 L_63fc00:
-    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(pp->m_rwObject, ((intptr_t)esi)));
-    if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
-    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(pp->m_rwObject, 0, ((intptr_t)esi), g_8a251c));
+    field_14 = GetAssociation(pp->m_rwObject, ((intptr_t)esi));
+    if (field_14 != 0 && 0.0f <= field_14->blendDelta) goto L_63ff14;
+    field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, ((intptr_t)esi), g_8a251c);
     goto L_63ff14;
 L_63fc3a:
     if (!(DraftCall_00853e0c() & 1)) {
@@ -82,7 +82,7 @@ L_63fc7c:
     if (arg == 0xbf) goto L_63fcf7;
     esi = GetAssociation(pp->m_rwObject, arg);
     if (esi == 0) {
-        field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(pp->m_rwObject, 0, arg, g_8a251c));
+        field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, arg, g_8a251c);
         goto L_63fd26;
     }
     ((CAnimBlendAssociation*)(intptr_t)(intptr_t)esi)->SetCurrentTime(0.0f);
@@ -131,15 +131,15 @@ L_63feb2:
         case 3: esi = (CAnimBlendAssociation*)0x1f; break;
         default: esi = (CAnimBlendAssociation*)0x1c; break;
     }
-    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(pp->m_rwObject, ((intptr_t)esi)));
-    if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
-    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(pp->m_rwObject, 0, ((intptr_t)esi), g_8a251c));
+    field_14 = GetAssociation(pp->m_rwObject, ((intptr_t)esi));
+    if (field_14 != 0 && 0.0f <= field_14->blendDelta) goto L_63ff14;
+    field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, ((intptr_t)esi), g_8a251c);
 L_63ff14:
-    ((CAnimBlendAssociation*)field_14)->SetCurrentTime(0.0f);
-    *(unsigned short*)(((intptr_t)field_14) + 0x2e) |= 1;
-    *(unsigned short*)(((intptr_t)field_14) + 0x2e) |= 8;
+    field_14->SetCurrentTime(0.0f);
+    field_14->flags |= 1;
+    field_14->flags |= 8;
 L_63ff32:
-    ((CAnimBlendAssociation*)field_14)->SetFinishCallback((AnimCallback)Func_63fb70, this);
+    field_14->SetFinishCallback((AnimCallback)Func_63fb70, this);
 }
 
 // 0x63ff50
@@ -169,15 +169,15 @@ bool CTaskSimpleBeHitWhileMoving::MakeAbortable(CPed* param_2, int param_3, CEve
     unsigned short* puVar1;
 
     if ((param_3 != 1) && (param_3 != 2)) {
-        if (((intptr_t)this->field_14) != 0) {
-            puVar1 = (unsigned short*)(((intptr_t)this->field_14) + 0x2e);
+        if (this->field_14 != 0) {
+            puVar1 = &this->field_14->flags;
             *puVar1 = *puVar1 | 4;
-            *(unsigned int*)(((intptr_t)this->field_14) + 0x1c) = -4.0f;
+            *(unsigned int*)&this->field_14->blendDelta = -4.0f;
         }
         return 0;
     }
-    if ((this->field_14) != (void*)0x0) {
-        ((CAnimBlendAssociation*)((this->field_14)))->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if ((this->field_14) != 0) {
+        this->field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         this->field_14 = 0;
     }
     return 1;

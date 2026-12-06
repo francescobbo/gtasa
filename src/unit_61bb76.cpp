@@ -1667,14 +1667,14 @@ void CDecisionMakers::Remove(int i) {
         if (!g_c97e28[i]) {
             ObjectPool<CPed>* pool = gPedPool;
             for (int k = pool->size; k--;) {
-                if (((unsigned char*)pool->flags)[k] & 0x80)
+                if (pool->flags[k].free)
                     continue;
-                char* ped = ((char*)pool->objects) + k * 0x7c4;
+                CPed* ped = &pool->objects[k];
                 if (!ped)
                     continue;
-                CPedIntelligence* intel = *(CPedIntelligence**)(ped + 0x47c);
+                CPedIntelligence* intel = ped->m_intelligence;
                 if (intel->m_nDecisionMakerType == i)
-                    intel->SetPedDecisionMakerType(*(signed char*)(*(char**)(ped + 0x59c) + 0x32));
+                    intel->SetPedDecisionMakerType(*(signed char*)(ped->m_pedStats + 0x32));
             }
             g_c97e64[i] = 0;
             g_c97e28[i] = 0;
@@ -2036,7 +2036,7 @@ extern float g_94574c_621; // 0x94574c 50
 // 0x621a80
 float CPedIntelligence::CanSeeEntityWithLights(CEntity* e, int a) {
     CPed* other = (CPed*)e;
-    if ((*((unsigned char*)other + 0x36) & 7) != 3 || !other->IsPlayer())
+    if ((other->m_typeStatus & 7) != 3 || !other->IsPlayer())
         return g_945744_621;
     float light = other->GetTotalLighting();
     if (light > g_945744_621)
@@ -2734,9 +2734,9 @@ CPed* GetAttractorPed(char* fx) {
     int i = pool->size;
     while (i != 0) {
         i--;
-        if (((unsigned char*)pool->flags)[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
+        CPed* ped = &pool->objects[i];
         if (!ped)
             continue;
         CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
@@ -2794,9 +2794,9 @@ void Func_621da0() {
     ObjectPool<CPed>* pool = gPedPool;
     int size = pool->size;
     for (int i = 0; i < size; i++) {
-        if (((unsigned char*)pool->flags)[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
+        CPed* ped = &pool->objects[i];
         if (!ped)
             continue;
         CPedIntelligence* intel = ped->m_intelligence;

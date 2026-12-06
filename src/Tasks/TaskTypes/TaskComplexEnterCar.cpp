@@ -79,7 +79,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     CPlaceable* veh = (CPlaceable*)m_Car;
     float a;
     float h = veh->GetHeading() - HALF_PI;
-    float* right = (float*)veh->m_matrix;
+    CMatrixLink* right = veh->m_matrix;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
     CPlaceable* p = (CPlaceable*)ped;
     CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -87,7 +87,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     d.x = pp->x - vp->x;
     d.y = pp->y - vp->y;
     d.z = pp->z - vp->z;
-    float side = d.y * right[1] + d.x * right[0] + d.z * right[2];
+    float side = d.y * right->right.y + d.x * right->right.x + d.z * right->right.z;
     a = atan2(side, dist);
     a *= 0.7f;
     if (-((CVector*)((CEntity*)veh)->GetColModel())->y > dist) {

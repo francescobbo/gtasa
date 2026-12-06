@@ -483,9 +483,9 @@ CTask* CTaskComplexKillPedOnFoot::Func_646740(int type, CPed* ped) {
             return new CTaskComplexDestroyCar(m_PedToKill->m_pVehicle, 0, 0, 0);
         case 0x4ba: {
             CPed* target = m_PedToKill;
-            if ((char*)target == (char*)FindPlayerPed(0)) {
+            if (target == (CPed*)FindPlayerPed(0)) {
                 ped->Say(0x103, 0, 1.0f, 0, 0, 0);
-            } else if (!FindPedGroupOf(target) || (char*)FindPedGroupOf(m_PedToKill)->membership.GetLeader() != (char*)FindPlayerPed(0)) {
+            } else if (!FindPedGroupOf(target) || FindPedGroupOf(m_PedToKill)->membership.GetLeader() != (CPed*)FindPlayerPed(0)) {
                 ped->Say(0x102, 0, 1.0f, 0, 0, 0);
             }
             int time = RandomRange(0, 1500);
@@ -1097,10 +1097,10 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     CVector muzzle = m_pWeaponInfo->m_vecFireOffset;
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, ped->m_apBones[24]->nodeId);
-    RwV3dTransformPoints(&muzzle, &muzzle, 1, (const RwMatrix *)((const float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + bone * 0x40)));
+    RwV3dTransformPoints(&muzzle, &muzzle, 1, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + bone));
 
     CVehicle* veh = (((ped->m_pVehicle)));
-    CVector* vehPos = veh->m_matrix == nullptr ? (CVector*)(((char*)veh) + 4)
+    CVector* vehPos = veh->m_matrix == nullptr ? (CVector*)&veh->m_placement
                                                : &veh->m_matrix->pos;
     CVector dir;
     dir.x = muzzle.x - vehPos->x;
@@ -1262,13 +1262,13 @@ CTask* CTaskComplexDestroyCar::ControlSubTask(CPed* p) {
     int type = m_pSubTask->GetTaskType();
     int next;
     if (type == 0x3ec) {
-        int idx = *((signed char*)ped + 0x718);
+        int idx = ped->m_currentWeaponSlot;
         CWeapon* w = &ped->m_weapons[idx];
         if (w->Func_76dcb0())
             return m_pSubTask;
         next = 0x3ed;
     } else if (type == 0x3ed) {
-        int idx = *((signed char*)ped + 0x718);
+        int idx = ped->m_currentWeaponSlot;
         if (ped->m_weapons[idx].total != 0)
             return m_pSubTask;
         if (ped->IsPlayer())
