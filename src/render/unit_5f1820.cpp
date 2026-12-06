@@ -4065,7 +4065,7 @@ int Func_5f8bc0(int* param_1, int param_2, int param_3) {
                         boxData[3] = *(unsigned int*)(box - 0x14);
                         boxData[4] = *(unsigned int*)(box - 0x10);
                         boxData[5] = *(unsigned int*)(box - 0x0c);
-                        if ((*(int*)&entity->m_matrix) == 0) {
+                        if (entity->m_matrix == 0) {
                             entity->AllocateMatrix();
                             entity->m_placement.UpdateMatrix(entity->m_matrix);
                         }

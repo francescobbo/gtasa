@@ -261,7 +261,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     void* rwObj = veh->m_rwObject;
                     if (rwObj) {
                         float* rwMat = (float*)(*(int*)((char*)rwObj + 4) + 0x10);
-                        CMatrix* entMat = (*(CMatrix**)&veh->m_matrix);
+                        CMatrix* entMat = veh->m_matrix;
                         if (!entMat) {
                             ((CPlaceable*)veh)->m_placement.UpdateRwMatrix(rwMat); // 0x560070 reads this+0xc: the placement at +4
                         } else {
@@ -271,12 +271,13 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                     veh->m_nDoorLock = 1;
                     JoinCarWithRoadSystem((char*)veh);
-                    (*(unsigned char*)&veh->m_nVehicleLowerFlags) |= 0x40;
-                    (*(int*)&veh->m_autoPilot.m_speed) = 0;
-                    (*(unsigned char*)&veh->m_nVehicleUpperFlags) &= 0xe7;
+                    (veh->m_vehicleLowerFlagBytes[0]) |= 0x40;
+                    veh->m_autoPilot.m_speed = 0.0f;
+                    veh->m_vehicleFlagBytes[0] &= 0xe7;
                     bool onFire = false;
                     (*(unsigned short*)&veh->m_autoPilot.m_nCarMission) = 0;
-                    (*(unsigned short*)&veh->m_autoPilot.m_nCurrentLane) = 0;
+                    veh->m_autoPilot.m_nCurrentLane = 0;
+                    veh->m_autoPilot.m_nNextLane = 0;
                     veh->m_autoPilot.m_nCruiseSpeed = 0;
 
                     if (!flag) {
@@ -290,19 +291,19 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         } else {
                             typedef void(__thiscall * VfuncA8Fn)(void*, int, int, int, int);
                             ((VfuncA8Fn)(*(void***)veh)[0xa8 / 4])(veh, 1, 1, 1, 1);
-                            (*(int*)&veh->m_nTimeWhenBlowedUp) += 1000000;
+                            veh->m_nTimeWhenBlowedUp += 1000000;
                             onFire = true;
                         }
                     }
 
-                    CMatrix* vMat = (*(CMatrix**)&veh->m_matrix);
+                    CMatrix* vMat = veh->m_matrix;
                     if (vMat->at.z <= (float)g_8a35f0) {
                         delete veh;
                     } else {
                         SetClumpPluginInt(veh->m_rwObject, 0);
                         WorldAdd((CEntity*)veh);
                         veh->m_vehicleFlagBytes[2] |= 0x10;
-                        (*(unsigned int*)&veh->m_nTimeTillWeNeedThisCar) = gTimeMs + 7000;
+                        veh->m_nTimeTillWeNeedThisCar = gTimeMs + 7000;
                         veh->m_nNumPedsForRoadBlock = (numVehs < 4) ? 2 : 1;
 
                         if (!orientedPerp[i]) {
@@ -337,7 +338,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                 } else {
                     CObject* obj = new CObject(g_93fe08, true);
                     ((CMatrix*)((char*)obj + 0x14))->Func_5b1e10(&mat);
-                    CMatrix* oMat = (*(CMatrix**)&obj->m_matrix);
+                    CMatrix* oMat = obj->m_matrix;
                     if (!oMat) {
                         obj->m_placement.x = mat.pos.x;
                         obj->m_placement.y = mat.pos.y;
@@ -349,10 +350,10 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     ((Vfunc10Fn)(*(void***)obj)[0x10 / 4])(obj, 0);
                     ++gNumTempObjects;
                     obj->m_objectType = 3;
-                    (*(unsigned int*)&obj->m_removalTime) = gTimeMs + 600000;
+                    obj->m_removalTime = gTimeMs + 600000;
                     WorldAdd((CEntity*)obj);
                     gFireMgr_bc9770.StartFire((char*)obj, 0, g_8a35f8, 1, 60000, 2);
-                    char* fire = (*(char**)&obj->m_fire);
+                    char* fire = (char*)obj->m_fire;
                     if (fire) {
                         *(unsigned char*)(fire + 0x21) = 0x5c;
                     }
@@ -421,7 +422,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                 if (IsAreaClearForRoadBlock(worldMin, worldMax)) {
                     CObject* obj = new CObject(barrierModel, true);
                     ((CMatrix*)((char*)obj + 0x14))->Func_5b1e10(&mat);
-                    CMatrix* oMat = (*(CMatrix**)&obj->m_matrix);
+                    CMatrix* oMat = obj->m_matrix;
                     if (!oMat) {
                         obj->m_placement.x = mat.pos.x;
                         obj->m_placement.y = mat.pos.y;
@@ -431,7 +432,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     }
                     ++gNumTempObjects;
                     obj->m_objectType = 3;
-                    (*(unsigned int*)&obj->m_removalTime) = gTimeMs + 600000;
+                    obj->m_removalTime = gTimeMs + 600000;
                     WorldAdd((CEntity*)obj);
                 }
             }

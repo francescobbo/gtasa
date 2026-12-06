@@ -814,7 +814,7 @@ void CUpsideDownCarCheck::UpdateTimers() {
             wheels = ((CAutomobile*)v)->m_nNumContactWheels; // type 0: car
         else if (type == 9)
             wheels = ((CBike*)v)->m_nNoOfContactWheels; // type 9: bike
-        float upZ = *(float*)((*(char**)&v->m_matrix) + 0x28);
+        float upZ = v->m_matrix->at.z; // +0x28: at.z, as the original reads it
         if (((0.3f <= upZ || wheels >= 4) && 0.0f <= upZ) || !((VehPred_46a)(*(void***)v)[0xe4 / 4])(v, 0))
             e[0] = 0;
         else
@@ -887,7 +887,7 @@ void CStuckCarCheck::Process() {
             e->m_CarHandle = -1;
             e->m_LastChecked = -1;
             e->m_StuckRadius = 0.0f;
-            *(int*)&e->m_CheckTime = 0;
+            e->m_CheckTime = 0;
             *(int*)&e->m_CarStuck = 0;
             *(short*)&e->m_WarpIfInWater = 0;
         }
@@ -1123,7 +1123,7 @@ void CStuckCarCheck::AddCarToCheck(int handle, float minDist, unsigned int time,
         tStuckCar* entry = &m_aStuckCars[i];
         entry->m_CarHandle = handle;
         CVector* pos = EntityPos_46a(v);
-        *(CVector*)&entry->m_LastPos = *pos;
+        entry->m_LastPos = *pos;
         entry->m_LastChecked = gTimeMs;
         entry->m_StuckRadius = minDist;
         entry->m_CheckTime = time;

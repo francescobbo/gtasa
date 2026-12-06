@@ -38,7 +38,7 @@ void CAEPedWeaponAudioEntity::Func_4f1c70(int ev) {
 // 0x4f1d20
 void CAEPedWeaponAudioEntity::Initialise(CPed* ped) {
     char* b = (char*)this;
-    (*(void**)&this->m_ped) = ped;
+    this->m_ped = ped;
     CAEWeaponAudioEntity::Initialise();
     b[0xa0] = 1;
 }

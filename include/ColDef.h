@@ -6,7 +6,8 @@ struct CColDef {
     char pad_10[0x12];
     short minId, maxId; // +0x22: 0x7fff / -0x8000 until models are added
     short field_26;     // +0x26
-    short field_28;     // +0x28
+    char field_28;      // +0x28 flag byte (code stores it as char; AddColSlot_41bed0 clears 4 bytes from here)
+    char field_29;      // +0x29
     char procedural;    // +0x2a: procobj / proc_int*
     char interior;      // +0x2b: interior files (int_*, gen_int*, savehous, ...)
 };

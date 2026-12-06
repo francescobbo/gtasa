@@ -36,6 +36,11 @@ Rules:
                  type (the type in the cast is the one the code uses). Not counted: value casts, which convert
                  (`(float)p->m_count`, `(CPed*)p->m_entity`), and a field's address passed on without a read.
                  A pun that the original source had (a float's bits tested as an integer) gets a `// sic`.
+  no-this-offset-math  `this` is not cast to a pointer to a scalar (`(char*)this + 0x40`, `((float*)this)[3]`,
+                 `(int*)this`): inside a method every byte of the object is a field of the class or of a base.
+  no-pointer-int-cast  a pointer is not cast to an integer type other than `intptr_t` / `uintptr_t`:
+                 `(int)this`, `(unsigned)&x`, `(int)(char*)p`. First cut, lexical: it sees `this`, `&lvalue` and a
+                 nested pointer cast, not a pointer variable (that needs types).
   no-offset-field-names  no field is named after its offset (`field_5c`, `field_24_b3`): the offset is the
                  comment, the name says what the field is. Names need evidence (gta-reversed by use, a
                  string, clear behaviour). Counted: the declarations, not the uses.
@@ -304,8 +309,39 @@ def check_no_field_pun(path, lines):
     for i, c in enumerate(code_lines(lines)):
         if "&" not in c:
             continue
+        if re.search(r"//.*\bsic\b", lines[i]):
+            continue
         for m in FIELD_PUN.finditer(c):
             out.append((i + 1, "`%s`: the field's bytes are read as another type" % re.sub(r"\s+", " ", m.group(0))[:70]))
+    return out
+
+
+# ---------------------------------------------------------------- rule: no-this-offset-math / no-pointer-int-cast
+
+_SCALAR = (r"(?:(?:const|volatile)\s+)*(?:(?:unsigned|signed)\s+)?(?:char|short|int|long|float|double|bool|void|"
+           r"unsigned|signed|__int64|BYTE|WORD|DWORD|uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t)(?:\s+(?:int|long|char|short))?")
+THIS_SCALAR = re.compile(r"\(\s*" + _SCALAR + r"\s*\*+\s*(?:const\s*)?\)\s*\(?\s*this\b(?!\s*->)")
+_INT_T = (r"(?:(?:unsigned|signed)\s+)?(?:int|long|short|char|unsigned|signed|__int64|DWORD|WORD|BYTE|size_t|"
+          r"uint32_t|int32_t|uint16_t|int16_t|uint8_t|int8_t)(?:\s+(?:int|long|char|short))?")
+PTR_INT = re.compile(r"\(\s*" + _INT_T + r"\s*\)\s*(?:(?:\(\s*)?this\b(?!\s*->)|&\s*[A-Za-z_(]|\(\s*[A-Za-z_][\w:\s]*\*+\s*\)(?!\s*\())")
+
+
+def check_no_this_offset_math(path, lines):
+    out = []
+    for i, c in enumerate(code_lines(lines)):
+        if "this" in c:
+            for m in THIS_SCALAR.finditer(c):
+                out.append((i + 1, "`%s`: `this` cast to a scalar pointer" % re.sub(r"\s+", " ", m.group(0))))
+    return out
+
+
+def check_no_pointer_int_cast(path, lines):
+    out = []
+    for i, c in enumerate(code_lines(lines)):
+        if ")" not in c:
+            continue
+        for m in PTR_INT.finditer(c):
+            out.append((i + 1, "`%s`: a pointer cast to an integer type (use intptr_t / uintptr_t, or no cast)" % re.sub(r"\s+", " ", m.group(0))))
     return out
 
 
@@ -516,7 +552,9 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-global-view": (check_no_global_view, None),
          "no-pad-access": (check_no_pad_access, None),
          "no-field-pun": (check_no_field_pun, None),
-         "no-offset-field-names": (check_no_offset_field_names, None)}
+         "no-offset-field-names": (check_no_offset_field_names, None),
+         "no-this-offset-math": (check_no_this_offset_math, None),
+         "no-pointer-int-cast": (check_no_pointer_int_cast, None)}
 TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_type,
               "one-function-name": check_one_function_name}
 BASELINE = os.path.join(HERE, "lint-baseline.txt")

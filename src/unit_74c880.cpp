@@ -19,6 +19,7 @@
 #include <math.h>
 #include "RwGlobals.h"
 #include "RwCamera.h"
+#include "RwRaster.h"
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
 #include "Timer.h"
@@ -525,7 +526,7 @@ void RasterDestroy(void* r);                              // 0x82f870
 void CreateMirrorRasters_74f480() {
     if (gMirrorRaster)
         return;
-    int depth = *(int*)((*(char**)&gRwCamera->frameBuffer) + 0x14);
+    int depth = gRwCamera->frameBuffer->depth;
     if (gFx.GetFxQuality() >= 1) {
         gMirrorRaster = RwRasterCreate(0x400, 0x200, depth, 5);
         if (gMirrorRaster) {
@@ -1198,7 +1199,9 @@ void InitMarkers3d_751540() {
         p->normal.x = 0;
         p->atomic = 0;
         p->normal.y = 0;
-        *(unsigned*)&p->type = 0x101;
+        p->type = 0x101; // type free; the dword write also cleared placed and m_IsActive
+        p->placed = 0;
+        p->m_IsActive = 0;
         p->id = 0;
         p->roofZ = 65535.0f;
         p->r = 0xff;
@@ -1361,7 +1364,9 @@ void ShutdownMarkers3d_74eb10() {
         if (m->atomic) {
             m->id = 0;
             m->startTime = 0;
-            *(unsigned*)&m->type = 0x101;
+            m->type = 0x101; // type free; the dword write also cleared placed and m_IsActive
+            m->placed = 0;
+            m->m_IsActive = 0;
             void* frame = *(void**)(m->atomic + 4);
             RpAtomicDestroy(m->atomic);
             RwFrameDestroy(frame);
@@ -1451,7 +1456,9 @@ void Render3dMarkers() {
             char* a = mk->atomic;
             mk->startTime = 0;
             mk->id = 0;
-            *(int*)&mk->type = 0x101;
+            mk->type = 0x101; // type free; the dword write also cleared placed and m_IsActive
+            mk->placed = 0;
+            mk->m_IsActive = 0;
             void* f = *(void**)(a + 4);
             RpAtomicDestroy(a);
             RwFrameDestroy(f);
@@ -1554,7 +1561,9 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
         if (m->id) {
             m->id = 0;
             m->startTime = 0;
-            *(int*)&m->type = 0x101; // type free, placed / +0x53 cleared
+            m->type = 0x101; // type free, placed / +0x53 cleared
+            m->placed = 0;
+            m->m_IsActive = 0;
             void* f = *(void**)(m->atomic + 4);
             RpAtomicDestroy(m->atomic);
             RwFrameDestroy(f);
@@ -1663,7 +1672,7 @@ void C3dMarker::Render() {
         char* atomic = this->atomic;
     if (!atomic)
         return;
-    short type = (*(short*)&this->type);
+    short type = this->type;
     RwRenderStateSet(0x14, type == 1 ? 1 : 2);
     CMatrix* own = (CMatrix*)mk;
     own->UpdateRW();
@@ -1671,7 +1680,7 @@ void C3dMarker::Render() {
     m.m_attached = 0;
     m.m_ownsAttached = 0;
     m.Attach(own->m_attached, false);
-    if ((*(short*)&this->type) == 4 || (*(short*)&this->type) == 3) {
+    if (this->type == 4 || this->type == 3) {
         CMatrix rot;
         rot.m_attached = 0;
         rot.m_ownsAttached = 0;
@@ -1695,21 +1704,21 @@ void C3dMarker::Render() {
         rot.~CMatrix();
     }
     m.ScaleRotation_45db80(this->size);
-    if ((*(short*)&this->type) == 2)
+    if (this->type == 2)
         m.ScaleXYZ(1.0f, 1.0f, 20.0f);
     m.UpdateRW();
     RwFrameUpdateObjects(*(void**)(atomic + 4));
-    type = (*(short*)&this->type);
+    type = this->type;
     if (type == 0 || type == 5 || type == 6)
         mk[0x5b] = (char)0xff;
     unsigned char al = (unsigned char)mk[0x5b];
     if (al == gLastMarkerAlpha_94d4a4)
         mk[0x5b] = al > 0x7f ? al - 1 : al + 1;
-    *(int*)((*(char**)&this->material) + 4) = (*(int*)&this->r);
+    *(int*)((char*)this->material + 4) = (*(int*)&this->r);
     gLastMarkerAlpha_94d4a4 = (unsigned char)mk[0x5b];
     Func_762a80(this->brightness);
     RwRenderStateSet(8, 0);
-    if ((*(short*)&this->type) == 3)
+    if (this->type == 3)
         RwRenderStateSet(0x14, 1);
     char* at = this->atomic;
     (*(void* (**)(void*))(at + 0x48))(at);
@@ -2143,10 +2152,10 @@ void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned
 void RenderMirror() {
     if (!gMirrorsOn)
         return;
-    void* r = (*(void**)&gRwCamera->frameBuffer);
-    void* z = (*(void**)&gRwCamera->zBuffer);
-    (*(void**)&gRwCamera->frameBuffer) = gMirrorRaster;
-    (*(void**)&gRwCamera->zBuffer) = gMirrorZRaster;
+    void* r = gRwCamera->frameBuffer;
+    void* z = gRwCamera->zBuffer;
+    gRwCamera->frameBuffer = (RwRaster*)gMirrorRaster;
+    gRwCamera->zBuffer = (RwRaster*)gMirrorZRaster;
     gCamera.Func_527bf0();
     unsigned col = 0xff000000;
     RwCameraClear(((char*)gRwCamera), &col, Func_7587a0() ? 7 : 3);
@@ -2158,8 +2167,8 @@ void RenderMirror() {
         gWeaponPedsForPC.RemoveAll();
         gRenderingMirror = 0;
         RwCameraEndUpdate(((char*)gRwCamera));
-        (*(void**)&gRwCamera->frameBuffer) = r;
-        (*(void**)&gRwCamera->zBuffer) = z;
+        gRwCamera->frameBuffer = (RwRaster*)r;
+        gRwCamera->zBuffer = (RwRaster*)z;
         gCamera.Func_527c30();
     }
 }
@@ -2285,8 +2294,8 @@ static void DrawQuad_752(const CVector* q) {
 void DrawMirror() {
         if (!gMirrorsOn)
         return;
-    float w = (float)*(int*)((*(char**)&gRwCamera->frameBuffer) + 0xc);
-    float h = (float)*(int*)((*(char**)&gRwCamera->frameBuffer) + 0x10);
+    float w = (float)gRwCamera->frameBuffer->width;
+    float h = (float)gRwCamera->frameBuffer->height;
     Func_7612a0();
     RwRenderStateSet(9, 2);
     RwRenderStateSet(0xe, 0);

@@ -80,7 +80,7 @@ place:
     }
 done:
     if (sound == this->m_AmplifierWakeUpSound && pos == 0xffff) {
-        (*(void**)&this->m_AmplifierWakeUpSound) = 0;
+        this->m_AmplifierWakeUpSound = 0;
         self[0x7c] = 0;
     }
 }
@@ -262,7 +262,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
             if (!this->m_IsAmplifierWakeUpPlaying && hw.IsSoundBankLoaded(0x3b, 0)) {
                 SND(0, 8, front, 1.0f, 1.0f, 1.0f);
                 void* r = REQS(0x11f);
-                (*(unsigned int*)&this->m_AmplifierWakeUpSound) = (uintptr_t)r;
+                this->m_AmplifierWakeUpSound = (CAESound*)r;
                 this->m_IsAmplifierWakeUpPlaying = r != 0;
             }
             break;

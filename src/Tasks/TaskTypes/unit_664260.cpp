@@ -249,22 +249,22 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
                 veh = (CVehicle*)m_pTargetVehicle;
                 switch (m_nTargetDoor) {
                     case 8:
-                        if ((*(int*)&veh->m_driver) || (veh->m_nGettingInFlags & 1))
+                        if (veh->m_driver || (veh->m_nGettingInFlags & 1))
                             goto force;
                         door = 10;
                         break;
                     case 9:
-                        if ((*(int*)&veh->m_passengers[1]) || (veh->m_nGettingInFlags & 2))
+                        if (veh->m_passengers[1] || (veh->m_nGettingInFlags & 2))
                             goto force;
                         door = 11;
                         break;
                     case 10:
-                        if (veh->m_nVehicleType != 9 && !((*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) >> 9) & 1) && ((*(int*)&veh->m_passengers[0]) || (veh->m_nGettingInFlags & 4)))
+                        if (veh->m_nVehicleType != 9 && !((veh->m_pHandling->m_nModelFlags >> 9) & 1) && (veh->m_passengers[0] || (veh->m_nGettingInFlags & 4)))
                             goto force;
                         door = 8;
                         break;
                     case 11:
-                        if (veh->m_nVehicleType != 9 && !((*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) >> 9) & 1) && ((*(int*)&veh->m_passengers[2]) || (veh->m_nGettingInFlags & 8)))
+                        if (veh->m_nVehicleType != 9 && !((veh->m_pHandling->m_nModelFlags >> 9) & 1) && (veh->m_passengers[2] || (veh->m_nGettingInFlags & 8)))
                             goto force;
                         door = 9;
                         break;
@@ -272,7 +272,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
                 if (!Func_676ba0((void*)m_pTargetVehicle, door, 0))
                     goto force;
                 veh = (CVehicle*)m_pTargetVehicle;
-                if ((*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) & 0x8000) && veh->m_nVehicleType == 0 && *(int*)((char*)veh + 0x648 + door * 4) == 0) {
+                if ((veh->m_pHandling->m_nModelFlags & 0x8000) && veh->m_nVehicleType == 0 && *(int*)((char*)veh + 0x648 + door * 4) == 0) {
                     Func_65f210(ped);
                     ped->SetPedState(0);
                     ((CTaskComplexLeaveCar*)this)->Func_65f300(ped);

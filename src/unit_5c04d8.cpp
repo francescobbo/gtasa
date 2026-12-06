@@ -4053,8 +4053,8 @@ void Func_5cb4b0() {
     Func_746350(0);
     CPlayerPed* ped = (CPlayerPed*)(FindPlayerPed(-1));
     CPlayerInfo* info = gPlayerInfos + gPlayerIndex;
-    char* pd = (*(char**)&ped->m_playerData);
-    ((CWanted*)(pd ? *(char**)pd : 0))->Func_57b140();
+    CPlayerPedData* pd = ped->m_playerData;
+    ((CWanted*)(pd ? pd->m_pWanted : 0))->Func_57b140();
     ped->m_flags &= ~0x80u;
     ((CPlayerPed*)((char*)ped))->Func_6271c0();
     *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) |= 0x80;
@@ -4317,7 +4317,7 @@ void Func_5cc1d0() {
         CCutsceneObject* to = (CCutsceneObject*)g_c50f88[a->attachTo];
         int bone = a->bone;
         to->m_attachBone = RpHAnimIDGetIndex(GetAnimHierarchyFromSkinClump(o->m_rwObject), bone);
-        (*(char**)&to->m_attachTo) = (char*)o;
+        to->m_attachTo = (CObject*)o;
     }
 }
 

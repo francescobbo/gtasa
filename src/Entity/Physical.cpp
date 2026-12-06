@@ -93,7 +93,7 @@ extern CPtrListDouble gMovingList; // 0xc100cc
 // 0x553420
 CPhysical::~CPhysical() {
     if (m_shadow)
-        gRealTimeShadows.Func_745190(m_shadow);
+        gRealTimeShadows.Func_745190((int)(intptr_t)m_shadow);
 }
 
 // off every sector list (field_b0's nodes); with flag 0x100 the entity's own Remove
@@ -2949,7 +2949,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
         for (void** node = (void**)*head; node;) {
             CEntity* e = (CEntity*)node[0];
             node = (void**)node[1];
-            if (!(e->m_flags & 1) || e == this || *(unsigned short*)&e->m_ScanCode == gScanCode)
+            if (!(e->m_flags & 1) || e == this || e->m_ScanCode == gScanCode)
                 continue;
             CPhysical* pe = (CPhysical*)e;
             if (e->IsPointInBoundSphere(&centre, radius)) {
@@ -2979,7 +2979,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
 
                 if (m_flagBits.bit0 && !f19 && !D) {
                     if ((e->m_typeStatus & 7) != 1 && !(pe->m_physicalFlags & 8) && !f2a) {
-                        *(unsigned short*)&e->m_ScanCode = gScanCode;
+                        e->m_ScanCode = gScanCode;
                         int n = ProcessEntityCollision(e, (CColPoint*)cps);
                         int count = 0;
                         if (n <= 0)
@@ -3022,21 +3022,21 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 *(CVector*)&m_turnSpeed[6] = v68;
                             }
                         } else if ((bool)((e->m_flags >> 3) & 1)) {
-                            CVector v5c = *(CVector*)&pe->m_turnSpeed[3], v68 = *(CVector*)&pe->m_turnSpeed[6];
+                            CVector v5c = pe->m_vecFrictionMoveSpeed, v68 = pe->m_vecFrictionTurnSpeed;
                             e->m_flags &= ~8u;
                             {
                                 CVector zero = {0.0f, 0.0f, 0.0f};
-                                *(CVector*)&pe->m_turnSpeed[3] = zero;
+                                pe->m_vecFrictionMoveSpeed = zero;
                             }
                             {
                                 CVector zero = {0.0f, 0.0f, 0.0f};
-                                *(CVector*)&pe->m_turnSpeed[6] = zero;
+                                pe->m_vecFrictionTurnSpeed = zero;
                             }
                             CollideMoving_55c(this, e, cps, n, E, true, &a, &b, &maxA, &maxB, &count);
                             if (!(bool)((e->m_flags >> 3) & 1)) {
                                 e->m_flags |= 8;
-                                *(CVector*)&pe->m_turnSpeed[3] = v5c;
-                                *(CVector*)&pe->m_turnSpeed[6] = v68;
+                                pe->m_vecFrictionMoveSpeed = v5c;
+                                pe->m_vecFrictionTurnSpeed = v68;
                             }
                         } else
                             CollideMoving_55c(this, e, cps, n, E, false, &a, &b, &maxA, &maxB, &count);
@@ -3097,7 +3097,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                             return true;
                     } else {
                         // against a building / fixed entity: only this moves
-                        *(unsigned short*)&e->m_ScanCode = gScanCode;
+                        e->m_ScanCode = gScanCode;
                         int n = ProcessEntityCollision(e, (CColPoint*)cps);
                         if (n <= 0)
                             continue;
@@ -3192,7 +3192,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                         continue;
                     }
                 } else {
-                    *(unsigned short*)&e->m_ScanCode = gScanCode;
+                    e->m_ScanCode = gScanCode;
                     if (!D) {
                         int n = ProcessEntityCollision(e, (CColPoint*)cps);
                         if ((m_physicalFlags & 0x10000) && !f19 && n > 0)
@@ -3243,9 +3243,9 @@ bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
                 if (e->m_matrix->at.z < 0.66f)
                     skip = true;
             }
-            if (e == this || skip || *(unsigned short*)&e->m_ScanCode == gScanCode || !(e->m_flags & 1) || !e->IsPointInBoundSphere(&centre, radius))
+            if (e == this || skip || e->m_ScanCode == gScanCode || !(e->m_flags & 1) || !e->IsPointInBoundSphere(&centre, radius))
                 continue;
-            *(unsigned short*)&e->m_ScanCode = gScanCode;
+            e->m_ScanCode = gScanCode;
             int n = ProcessEntityCollision(e, colPoints);
             if (n <= 0)
                 continue;
@@ -3270,21 +3270,21 @@ bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
                     *(CVector*)&m_turnSpeed[6] = v68;
                 }
             } else if ((bool)((e->m_flags >> 3) & 1)) {
-                CVector v5c = *(CVector*)&p->m_turnSpeed[3], v68 = *(CVector*)&p->m_turnSpeed[6];
+                CVector v5c = p->m_vecFrictionMoveSpeed, v68 = p->m_vecFrictionTurnSpeed;
                 e->m_flags &= ~8u;
                 {
                     CVector zero = {0.0f, 0.0f, 0.0f};
-                    *(CVector*)&p->m_turnSpeed[3] = zero;
+                    p->m_vecFrictionMoveSpeed = zero;
                 }
                 {
                     CVector zero = {0.0f, 0.0f, 0.0f};
-                    *(CVector*)&p->m_turnSpeed[6] = zero;
+                    p->m_vecFrictionTurnSpeed = zero;
                 }
                 CollideAll_55(this, e, colPoints, n, true, &a, &b);
                 if (!(bool)((e->m_flags >> 3) & 1)) {
                     e->m_flags |= 8;
-                    *(CVector*)&p->m_turnSpeed[3] = v5c;
-                    *(CVector*)&p->m_turnSpeed[6] = v68;
+                    p->m_vecFrictionMoveSpeed = v5c;
+                    p->m_vecFrictionTurnSpeed = v68;
                 }
             } else
                 CollideAll_55(this, e, colPoints, n, true, &a, &b);
@@ -3314,8 +3314,8 @@ CPhysical* CPhysical::AttachToEntity(CPhysical* e, float ox, float oy, float oz,
     m_attachOffset[2] = *(int*)&oz;
     if ((m_physicalFlags >> 6) & 1) {
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-        m_attachOffset[3] = *(int*)&p->x;
-        m_attachOffset[4] = *(int*)&p->y;
+        m_attachOffset[3] = *(int*)&p->x; // sic: float bits copied with an int move (0x55e370 matches)
+        m_attachOffset[4] = *(int*)&p->y; // sic: float bits copied with an int move (0x55e370 matches)
         m_attachOffset[5] = *(int*)&p->z;
     } else {
         m_attachOffset[3] = *(int*)&rx;

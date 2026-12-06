@@ -93,7 +93,7 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
     // draft: the original runs an SEH frame around this (not modelled here)
     Func_6523d0((uintptr_t)p);
     if (m_nWeaponType == 0x35 && (ped->m_nPedFlags & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
-        void* veh = (*(void**)&ped->m_pVehicle);
+        void* veh = ped->m_pVehicle;
         if (!veh || (*(int*)((char*)veh + 0x594) != 4 && *(int*)((char*)veh + 0x594) != 3)) {
             return new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 0, 1);
         }
@@ -111,20 +111,19 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
         return new CTaskSimpleDie(m_nAnimGroup, m_nAnimID, m_fBlendDelta, m_fAnimSpeed);
     }
     float v[3] = {0.0f, 0.0f, 0.0f};
-    float* src = (*(float**)&ped->m_matrix);
-    char* sb = (char*)src;
+    CMatrixLink* src = ped->m_matrix;
     switch (m_nFallToDeathDir) {
         case 0:
-            for (int i = 0; i < 3; i++) v[i] = *(float*)(sb + 0x10 + 4 * i);
+            for (int i = 0; i < 3; i++) v[i] = (&src->up.x)[i];
             break;
         case 1:
-            for (int i = 0; i < 3; i++) v[i] = -*(float*)(sb + 4 * i);
+            for (int i = 0; i < 3; i++) v[i] = -(&src->right.x)[i];
             break;
         case 2:
-            for (int i = 0; i < 3; i++) v[i] = -*(float*)(sb + 0x10 + 4 * i);
+            for (int i = 0; i < 3; i++) v[i] = -(&src->up.x)[i];
             break;
         case 3:
-            for (int i = 0; i < 3; i++) v[i] = *(float*)(sb + 4 * i);
+            for (int i = 0; i < 3; i++) v[i] = (&src->right.x)[i];
             break;
     }
     return new CTaskComplexFallToDeath((unsigned char)m_nFallToDeathDir, (int*)v, (unsigned char)((m_nFlags >> 2) & 1), 0);

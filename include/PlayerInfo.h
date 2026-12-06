@@ -89,7 +89,7 @@ public:
     bool m_bCanDoDriveBy;       // +0x153 gta-reversed
     unsigned char m_nBustedAudioStatus; // +0x154 saved (0x5edf70) (gta-reversed, by use)
     char pad_155;
-    short m_nLastBustMessageNumber; // +0x156 saved (0x5edf70) (gta-reversed, by use)
+    unsigned short m_nLastBustMessageNumber; // +0x156 saved (0x5edf70) (gta-reversed, by use); unsigned: unit_443e60 takes % 28 unsigned
     char pad_158[0x164 - 0x158];
     char m_skinName[0x20]; // +0x164 gta-reversed m_szSkinName (0x5647a0 strncpy 0x20 into it)
     void* m_pSkinTexture; // +0x184 skin texture (DestroyPlayerSkinTexture / RwTextureDestroy) (gta-reversed, by use)

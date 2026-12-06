@@ -16,7 +16,7 @@
 #include "events/EventClasses.h"
 
 static const CVector& GroupPedPosition_6159(CPed* ped) {
-    return ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+    return ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
 }
 
 int RandomRange(int lo, int hi); // 0x407320

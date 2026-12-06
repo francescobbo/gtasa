@@ -45,8 +45,8 @@ void CPlayerPed::UpdatePlayerInfo() {
 // 0x626b30
 void CPed::SetWantedLevel(int param_2) {
     int param_1 = (intptr_t)this;
-    if ((*(unsigned int**)&this->m_playerData) != (unsigned int*)0x0) {
-        ((CWanted*)((unsigned int*)*(*(unsigned int**)&this->m_playerData)))->Func_57b580((int)(param_2));
+    if (this->m_playerData != 0) {
+        this->m_playerData->m_pWanted->Func_57b580((int)(param_2));
         return;
     }
     ((CWanted*)((unsigned int*)0x0))->Func_57b580((int)(param_2));
@@ -83,27 +83,26 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     unsigned int uVar6;
 
     if ((param_2 == '\0') || (gBranchDraft_9e0c96 != '\0')) {
-        fVar2 = *(float*)((*(int*)&this->m_playerData) + 0x44);
+        fVar2 = this->m_playerData->m_fBreath;
         fVar4 = (long double)GetStatModifier((int)(8));
         if ((long double)fVar2 < fVar4) {
-            *(float*)((*(int*)&this->m_playerData) + 0x44) =
-                (param_3 + param_3) * gBranchDraft_c0fd50 + *(float*)((*(int*)&this->m_playerData) + 0x44);
+            this->m_playerData->m_fBreath =
+                (param_3 + param_3) * gBranchDraft_c0fd50 + this->m_playerData->m_fBreath;
         }
-        puVar1 = (unsigned int*)((*(int*)&this->m_playerData) + 0x34);
+        puVar1 = &this->m_playerData->m_nPlayerFlags;
         *puVar1 = *puVar1 & 0xffffff7f;
         return;
     }
-    iVar3 = (*(int*)&this->m_playerData);
-    if ((0.0 < *(float*)(iVar3 + 0x44)) && ((this->field_470 & 0x100000) != 0)) {
-        fVar2 = *(float*)(iVar3 + 0x44) - gBranchDraft_c0fd50 * param_3;
+    if ((0.0f < this->m_playerData->m_fBreath) && ((this->field_470 & 0x100000) != 0)) {
+        fVar2 = this->m_playerData->m_fBreath - gBranchDraft_c0fd50 * param_3;
         if (fVar2 < (float)g_8a1dd8) {
-            *(unsigned int*)(iVar3 + 0x44) = 0;
-            puVar1 = (unsigned int*)((*(int*)&this->m_playerData) + 0x34);
+            this->m_playerData->m_fBreath = 0.0f;
+            puVar1 = &this->m_playerData->m_nPlayerFlags;
             *puVar1 = *puVar1 & 0xffffff7f;
             return;
         }
-        *(float*)(iVar3 + 0x44) = fVar2;
-        puVar1 = (unsigned int*)((*(int*)&this->m_playerData) + 0x34);
+        this->m_playerData->m_fBreath = fVar2;
+        puVar1 = &this->m_playerData->m_nPlayerFlags;
         *puVar1 = *puVar1 & 0xffffff7f;
         return;
     }
@@ -111,7 +110,7 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     uVar5 = 3;
     iVar3 = (gta_missing_at(0x6276d0, "unwritten call in bulk reconstruction"), (int)0);
     GenerateDamageEvent((char*)(intptr_t)(param_1), (char*)(intptr_t)(param_1), (int)(0x35), (int)(iVar3), (int)(uVar5), (int)(uVar6));
-    puVar1 = (unsigned int*)((*(int*)&this->m_playerData) + 0x34);
+    puVar1 = &this->m_playerData->m_nPlayerFlags;
     *puVar1 = *puVar1 & 0xffffff7f;
     return;
 }

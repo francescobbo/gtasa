@@ -39,9 +39,9 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             return;
         if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical((short)ev, this, entity))
             Func_4f7f30(0x28, 0x2c, 1, (unsigned short)ev, pos, entity, vol, speed, 0, 2.5f);
-        (*(float*)&this->field_84) = (float)gFrontendVolumes[id] + vol;
+        this->field_84 = (float)gFrontendVolumes[id] + vol;
         this->m_CraneFrequencyScaling = speed;
-        (*(unsigned int*)&this->m_LastMiniGameLoopTriggerTimeMs) = gTimeMs;
+        this->m_LastMiniGameLoopTriggerTimeMs = gTimeMs;
         return;
     }
     switch (id) {
@@ -235,7 +235,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         case 0x412:
         case 0x48f:
             Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
-            (*(unsigned int*)&this->m_LastMiniGameLoopTriggerTimeMs) = gTimeMs;
+            this->m_LastMiniGameLoopTriggerTimeMs = gTimeMs;
             return;
         case 0x413:
             check = 1;
@@ -379,7 +379,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             return;
         case 0x43e:
             Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
-            (*(unsigned int*)&this->m_LastMiniGameLoopTriggerTimeMs) = gTimeMs;
+            this->m_LastMiniGameLoopTriggerTimeMs = gTimeMs;
             d[0x7c] = 0;
             return;
         case 0x440:
@@ -441,15 +441,15 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             goto play1;
         case 0x459:
             Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, -18.0f, 2.0f, 1.0f);
-            (*(float*)&this->field_8c) = 1.0f;
+            this->field_8c = 1.0f;
             return;
         case 0x45a:
         case 0x45f:
-            (*(float*)&this->field_8c) = 2.0f;
+            this->field_8c = 2.0f;
             return;
         case 0x45e:
             Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 1, -18.0f, 2.0f, 1.0f);
-            (*(float*)&this->field_8c) = 1.0f;
+            this->field_8c = 1.0f;
             return;
         case 0x462:
             Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 1, 0.0f, 2.0f, 1.0f);
@@ -568,7 +568,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
                 return;
             Func_4f7f30(0x11, 0x4a, 7, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-            (*(unsigned int*)&this->m_LastMiniGameLoopTriggerTimeMs) = gTimeMs;
+            this->m_LastMiniGameLoopTriggerTimeMs = gTimeMs;
             return;
         case 0x47e:
             AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
@@ -671,7 +671,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             break;
         case 0x499:
             Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
-            (*(unsigned int*)&this->m_LastMiniGameLoopTriggerTimeMs) = gTimeMs;
+            this->m_LastMiniGameLoopTriggerTimeMs = gTimeMs;
             return;
         case 0x49c:
             vol2 = 0.0f;
@@ -803,7 +803,7 @@ void CAEScriptAudioEntity::Reset() {
     for (int i = 0; i < 4; i++)
         ClearMissionAudio(i); // the original inlines ClearMissionAudio here
     this->m_Crane = (void*)(intptr_t)(0);
-    (*(float*)&this->field_8c) = 2.0f;
+    this->field_8c = 2.0f;
     this->field_7c = 0;
 }
 
@@ -1055,17 +1055,17 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         float* sv = (float*)((char*)s + 0x14);
         float* ss = (float*)((char*)s + 0x1c);
         unsigned now = gTimeMs;
-        unsigned& start = (*(unsigned int*)&this->m_LastMiniGameLoopTriggerTimeMs);
+        unsigned& start = this->m_LastMiniGameLoopTriggerTimeMs;
         int ev = s->m_Event;
         switch (ev) {
             case 0x68:
                 if (now > start + 300) {
                     s->StopSoundAndForget();
                     start = 0;
-                    Func_4f7f30(0x28, 0x2c, 2, 0x3fd, (float*)((char*)s + 0x24), (*(void**)&s->m_PhysicalEntity), -12.0f, 1.0f, 0,
+                    Func_4f7f30(0x28, 0x2c, 2, 0x3fd, (float*)((char*)s + 0x24), s->m_PhysicalEntity, -12.0f, 1.0f, 0,
                                 2.5f);
                 } else {
-                    *sv = (*(float*)&this->field_84);
+                    *sv = this->field_84;
                     *ss = this->m_CraneFrequencyScaling;
                 }
                 break;
@@ -1090,7 +1090,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             case 0x459:
             case 0x45e: {
                 float target = (float)gFrontendVolumes[ev];
-                float mode = (*(float*)&this->field_8c);
+                float mode = this->field_8c;
                 if (mode == 1.0f) {
                     if (target > *sv) {
                         float n = (float)(*sv + (double)0.1f);

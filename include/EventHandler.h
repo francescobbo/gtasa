@@ -30,7 +30,8 @@ struct CEventHistory {
     int storedTime;                         // +0x10
     int storedFor;                          // +0x14
     bool field_18;                          // +0x18
-    char pad_19[3];
+    bool field_19;                          // +0x19 zeroed with field_18 by the ctor (0x4cde70)
+    char pad_1a[2];
 };
 // the ped's event handler (ped +0x0, history +0x4, response task +0x24)
 struct CEventHandler {

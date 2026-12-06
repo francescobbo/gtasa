@@ -19,7 +19,7 @@ struct tReplayVehicleBlock {
     char matrix[0x14];                          // +0x4 compressed matrix
     unsigned char angleDoorLF;                  // +0x18
     unsigned char angleDoorRF;                  // +0x19
-    unsigned short modelId;                     // +0x1a
+    short modelId;                              // +0x1a (read and written as a signed short: StoreVehicle, unit_45f3e0.cpp)
     unsigned panels;                            // +0x1c
     signed char vecMoveSpeed[3];                // +0x20
     signed char steerAngle;                     // +0x23
@@ -69,8 +69,8 @@ struct tReplayTrainBlock : tReplayVehicleBlock {
     float trainSpeed;                             // +0x34
     float currentRailDistance;                    // +0x38
     float length;                                 // +0x3c
-    unsigned prevCarriageRef;                     // +0x40
-    unsigned nextCarriageRef;                     // +0x44
+    int prevCarriageRef;                          // +0x40 (StoreTrain, which matches, stores it as int)
+    int nextCarriageRef;                          // +0x44
     unsigned char trackId;                        // +0x48
     char pad_49[3];
 };

@@ -2272,7 +2272,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     sa.Set_41aa80(sphere[3], local.start, 0, 0, 0xff);
     sb.Set_41aa80(sphere[3], local.end, 0, 0, 0xff);
     CColModel* cm = (CColModel*)(((CEntity*)e)->GetColModel());
-    CColData* data = ((CColData*)((*(char**)&cm->m_pColData)));
+    CColData* data = cm->m_pColData;
     if (!(char*)data)
         return false;
     CColBox box;
@@ -2284,8 +2284,8 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
         if (TestSphereSweepSphere_416ad0(&sa.m_center.x, &sb.m_center.x, (char*)data->m_pSpheres + i * 0x14) && !AddSweepHit_4189(list, first, e, 2, 0xa, (short)i))
             return true;
     char backFaces = g_9dd15c_4196;
-    if ((*(char**)&cm->m_pColData))
-        ColDataGetTrianglePlanes_4149b0((*(CColData**)&cm->m_pColData));
+    if (cm->m_pColData)
+        ColDataGetTrianglePlanes_4149b0(cm->m_pColData);
     char* verts = (char*)data->m_pVertices;
     char* planes = (char*)data->m_pTrianglePlanes;
     char* tris = (char*)data->m_pTriangles;
@@ -2357,7 +2357,7 @@ bool TestSphereSectorBuildings(int x, int y, int unused, const float* sphere, vo
             continue;
         if (gIgnoredEntity == e)
             continue;
-        float r = *(float*)((*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
+        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
         CVector c;
         CColSphere s;
         s.Set_41aa80(r, *((CEntity*)(char*)e)->GetBoundCentre(&c), 0, 0, 0xff);
@@ -2415,7 +2415,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphe
             if (d.MagnitudeSqrInline() >= g_914120)
                 continue;
         }
-        float r = *(float*)((*(char**)&gModelInfos[*(short*)(e + 0x22)]->m_pColModel) + 0x24);
+        float r = gModelInfos[*(short*)(e + 0x22)]->m_pColModel->m_boundSphereRadius;
         CVector c;
         CColSphere s;
         s.Set_41aa80(r, *((CEntity*)e)->GetBoundCentre(&c), 0, 0, 0xff);
@@ -2436,7 +2436,7 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
         e->m_ScanCode = gCurrentScanCode_4192;
         if (IsObjectIgnored((char*)e) || gIgnoredEntity == e)
             continue;
-        float r = *(float*)((*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
+        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
         CVector c;
         CColSphere s;
         s.Set_41aa80(r, *((CEntity*)(char*)e)->GetBoundCentre(&c), 0, 0, 0xff);
@@ -2504,8 +2504,8 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     CEntity* saved = gIgnoredEntity;
     if (!gIgnoredEntity) {
         CPed* ped = (CPed*)(FindPlayerPed(0));
-        CTask* task = ((CTaskManager*)((*(char**)&ped->m_intelligence) + 4))->FindActiveTaskByType(0x2bd);
-        if (task || (task = ((CTaskManager*)((*(char**)&ped->m_intelligence) + 4))->FindActiveTaskByType(0x2bc)))
+        CTask* task = ped->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2bd);
+        if (task || (task = ped->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2bc)))
             gIgnoredEntity = (CEntity*)((CTaskComplexEnterCar*)task)->Func_65df20();
     }
     CVector v;

@@ -574,7 +574,7 @@ void CClumpModelInfo::ConvertAnimFileIndex() {
 
 void* GetFirstAtomic_7616f0(void* clump); // 0x7616f0
 // 0x4cf770
-int CClumpModelInfo::GetBoundingBox() { return (*(int*)&this->m_pColModel); }
+int CClumpModelInfo::GetBoundingBox() { return (intptr_t)this->m_pColModel; }
 
 // anim file index (+0x20)
 // 0x4cf7a0
@@ -589,7 +589,7 @@ void RpClumpDestroy(void* c);                              // 0x77eb00
 // 0x4ceea0
 void CClumpModelInfo::DeleteRwObject() {
     char* self = (char*)this;
-    void*& clump = (*(void**)&this->m_pRwObject);
+    char*& clump = this->m_pRwObject;
     if (!clump)
         return;
     char* a = (char*)GetFirstAtomic_7616f0(clump);
@@ -630,13 +630,13 @@ int Func_4cef70(int a0);                                                        
 // 0x4cefb0
 void CClumpModelInfo::SetClump(int clumpArg) {
     char* self = (char*)this;
-    void*& clump = (*(void**)&this->m_pRwObject);
+    char*& clump = this->m_pRwObject;
     char* a;
     if (clump && (a = (char*)GetFirstAtomic_7616f0(clump)) != 0) {
         int* fx = *(int**)(g_cc60d0 + *(int*)(a + 0x18));
         self[0xd] -= fx ? (char)*fx : 0;
     }
-    clump = (void*)clumpArg;
+    clump = (char*)clumpArg;
     if (clumpArg && (a = (char*)GetFirstAtomic_7616f0((void*)clumpArg)) != 0) {
         int* fx = *(int**)(g_cc60d0 + *(int*)(a + 0x18));
         self[0xd] += fx ? (char)*fx : 0;
@@ -748,7 +748,7 @@ void CPedModelInfo::Func_4d1040(void* clump) {
         s[0x11] = (char)e.piece;
     }
     CVector c = {0.0f, 0.0f, 0.0f};
-    ((CColSphere*)&col->m_boundSphereCenter)->Set(1.5f, c);
+    col->m_boundSphere.Set(1.5f, c);
     CVector mx = {0.5f, 0.5f, 1.2f}, mn = {-0.5f, -0.5f, -1.2f};
     col->SetBox(&mn, &mx);
     col->m_colSlot = 0;
@@ -840,10 +840,10 @@ void InitClumpAnimData(void* clump);                                  // 0x4e0da
 // 0x4cf190
 char* CClumpModelInfo::CreateInstance() {
     CClumpModelInfo* self = this;
-    if (!(*(void**)&this->m_pRwObject))
+    if (!this->m_pRwObject)
         return 0;
     AddRef();
-    char* c = (char*)RpClumpClone_4cf1((*(void**)&this->m_pRwObject));
+    char* c = (char*)RpClumpClone_4cf1(this->m_pRwObject);
     char* a = (char*)GetFirstAtomic(c);
     if (a && RpSkinGeometryGetSkin(*(void**)(a + 0x18)) && !(this->m_nFlags & 0x200)) {
         int* h = (int*)GetAnimHierarchyFromClump(c);

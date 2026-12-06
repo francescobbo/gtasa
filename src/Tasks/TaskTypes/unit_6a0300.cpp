@@ -388,7 +388,7 @@ CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, int b, unsigned char c) {
 
 // 0x6a14f0
 CTask* CTaskInteriorSitAtDesk::Clone() {
-    unsigned int f8 = (*(unsigned int*)&this->m_Duration);
+    unsigned int f8 = this->m_Duration;
     unsigned int fc = (unsigned int)(intptr_t)this->m_InteriorInfo;
     unsigned char f10 = this->field_10;
     return new CTaskInteriorSitAtDesk(f8, fc, f10);
@@ -464,7 +464,7 @@ void* CTaskInteriorUseInfo::ControlSubTask(void* p) {
     if (iVar1 != 0) {
         *(int*)(param_2 + 0x128) = iVar1;
     }
-    return (*(void**)&this->m_pSubTask);
+    return this->m_pSubTask;
 }
 
 // 0x6a11e0
@@ -761,7 +761,7 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
         return false;
     }
     if (t->m_UpdatePedPos) {
-        CVector pos = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+        CVector pos = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
         float z = pos.z;
         if (cur == 0x152 || cur == 0x153)
             pos = *MultiplyMatrixWithVector(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[0]);
@@ -915,7 +915,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
         return false;
     }
     if (t->m_UpdatePedPos) {
-        CVector pos = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+        CVector pos = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
         float z = pos.z;
         if ((unsigned)(cur - 0x14a) <= 2) {
             pos = *MultiplyMatrixWithVector(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[2]);
@@ -1004,7 +1004,7 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
         goto tail;
     }
     if (t->field_28) {
-        CVector pos = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+        CVector pos = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
         float z = pos.z;
         if (cur == 0x159) {
             pos = *MultiplyMatrixWithVector(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[3]);

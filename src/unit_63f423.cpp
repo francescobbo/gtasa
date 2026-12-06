@@ -37,9 +37,6 @@ void CTaskSimpleThrowProjectile::Func_63f430(char a, int b, int c) {
         }
     }
     if (c) {
-        int* v = (int*)c;
-        (*(int*)&this->m_TargetPos.x) = v[0];
-        (*(int*)&this->m_TargetPos.y) = v[1];
-        (*(int*)&this->m_TargetPos.z) = v[2];
+        this->m_TargetPos = *(CVector*)(intptr_t)c;
     }
 }

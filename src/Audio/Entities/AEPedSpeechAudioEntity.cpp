@@ -18,6 +18,7 @@
 #include "TaskManager.h"
 #include "Task.h"
 #include "Ped.h"
+#include "Clothes.h"
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "StaticObjects.h"
@@ -172,10 +173,10 @@ void CAEPedSpeechAudioEntity::EnablePedSpeechForScriptSpeech() {
 void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
     if (!this->m_IsInitialized || !this->m_IsPlayingSpeech)
         return;
-    char* tm = *(char**)(*(char**)&this->m_Entity + 0x47c);
+    char* tm = (char*)((CPed*)this->m_Entity)->m_intelligence;
     if (tm) {
         if (((CTaskManager*)(tm + 4))->GetTaskSecondary(3))
-            ((CTaskComplexFacial*)((CTask*)((CTaskManager*)(*(char**)((*(char**)&this->m_Entity) + 0x47c) + 4))->GetTaskSecondary(3)))->StopAll();
+            ((CTaskComplexFacial*)((CTask*)((CPed*)this->m_Entity)->m_intelligence->m_TaskMgr.GetTaskSecondary(3)))->StopAll();
     }
     if (*(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) == 5) {
         if (((CAESound*)this->field_a0))
@@ -332,7 +333,8 @@ static inline void ClearSlot_4ef(CAEPedSpeechSlot* s) {
     s->Sound = 0;
     s->StartPlaybackTime = 0;
     s->GlobalContext = -1;
-    *(short*)&s->ReservedForPedConversation = 0;
+    s->ReservedForPedConversation = 0;
+    s->ReservedForPlayerConversation = 0;
     s->ForceAudible = 0;
     s->PedAudioType = -1;
 }
@@ -383,7 +385,7 @@ void CAEPedlessSpeechAudioEntity::UpdateParameters(CAESound* a0, short a1) {
 
 // 0x4efd50
 void CAEPedlessSpeechAudioEntity::Initialise() {
-    (*(int*)&this->m_Entity) = 0;
+    this->m_Entity = 0;
     this->m_EventVolume = -100.0f;
     this->field_114 = 0;
     this->field_a0 = 0;
@@ -419,7 +421,7 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity() {
     this->m_IsInitialized = 0;
     this->field_a0 = 0;
     this->m_IsSpeechForScriptsDisabled = 0;
-    (*(int*)&this->m_Entity) = 0;
+    this->m_Entity = 0;
     (*(short*)&this->m_IsPlayingSpeech) = 0;
     this->m_PedAudioType = 0;
     this->m_EventVolume = -100.0f;
@@ -567,7 +569,7 @@ void Func_4f0270() {
 void CAEPedSpeechAudioEntity::Terminate() {
     ((CAEPedSpeechAudioEntity*)this)->StopCurrentSpeech();
     // store order found by search; it only steers the scheduler
-    (*(int*)&this->m_Entity) = 0;
+    this->m_Entity = 0;
     this->m_IsInitialized = 0;
     this->field_a0 = 0;
     this->m_IsSpeechForScriptsDisabled = 0;
@@ -663,7 +665,7 @@ void CAEPedlessSpeechAudioEntity::Terminate() {
     this->m_VoiceID = -1;
     this->m_PedAudioType = -1;
     this->m_speechSlot = -1;
-    (*(int*)&this->m_Entity) = 0;
+    this->m_Entity = 0;
     this->m_IsInitialized = 0;
     (*(short*)&this->m_IsPlayingSpeech) = 0;
     this->m_IsSpeechForScriptsDisabled = 0;
@@ -918,11 +920,11 @@ bool IsCJDressedInForGangSpeech() {
     CPed* p = (CPed*)FindPlayerPed(0);
     if (!p)
         return false;
-    char* clothes = (*(char**)&p->m_playerData->m_pPedClothesDesc);
-    int torso = *(int*)(clothes + 0x28);
-    int legs = *(int*)(clothes + 0x30);
-    int hat = *(int*)(clothes + 0x68);
-    int extra = *(int*)(clothes + 0x64);
+    CClothes* clothes = p->m_playerData->m_pPedClothesDesc;
+    int torso = clothes->field_0[10];
+    int legs = clothes->field_0[12];
+    int hat = clothes->field_0[26];
+    int extra = clothes->field_0[25];
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
     if (GetCollectableArea_4448b0(*pos) != 1)
         return false;
@@ -1007,7 +1009,7 @@ short CAEPedSpeechAudioEntity::Func_4ef6b0(short s) {
 void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(int delay) {
     if (gSpeechSlots[this->m_speechSlot].Status != 0 && gSpeechSlots[this->m_speechSlot].Status != 4)
         return;
-    AEAudioHardware.LoadSound(*(unsigned short*)&this->m_BankID, *(unsigned short*)&this->m_SoundID, (unsigned short)this->m_speechSlot + 0x14);
+    AEAudioHardware.LoadSound((unsigned short)this->m_BankID,(unsigned short)this->m_SoundID, (unsigned short)this->m_speechSlot + 0x14);
     gSpeechSlots[this->m_speechSlot].Status = 1;
     gSpeechSlots[this->m_speechSlot].SoundBankID = this->m_BankID;
     gSpeechSlots[this->m_speechSlot].SoundID = this->m_SoundID;
@@ -1175,11 +1177,11 @@ short GetCurrentCJMood() {
     char fat = 0;
     if (Func_56f540(0x15) > gSpeech_9382d0 && Func_56f540(0x17) < Func_56f540(0x15) - gSpeech_9382d4)
         fat = 1;
-    int* pd = (*(int**)&player->m_playerData);
+    CPlayerPedData* pd = player->m_playerData;
     short mood;
-    if (*(int*)((char*)(pd ? *pd : 0) + 0x2c) >= 4)
+    if (*(int*)((char*)(pd ? (int)(intptr_t)pd->m_pWanted : 0) + 0x2c) >= 4)
         mood = 7;
-    else if (*(int*)((char*)(pd ? *pd : 0) + 0x2c) >= 2)
+    else if (*(int*)((char*)(pd ? (int)(intptr_t)pd->m_pWanted : 0) + 0x2c) >= 2)
         mood = 1;
     else if (g_abf018 == 0xffffffff || now < g_abf018) {
         g_abf018 = now;
@@ -1487,7 +1489,8 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, int e, int delay, 
         return -1;
     if ((this->m_IsSpeechDisabled && !(char)force) || this->m_IsPlayingSpeech || (unsigned)((short)s - 0xad) >= 3)
         return -1;
-    (*(int*)&this->m_PedAudioType) = 0xa0004;
+    this->m_PedAudioType = 4;
+    this->m_VoiceID = 0xa;
     if (!IsGlobalContextImportantForStreaming((short)s) && !flag && !frontend) {
         if (IsVeryBusy())
             return -1;
@@ -1576,7 +1579,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
             return -1;
         StopCurrentSpeech();
     }
-    char* ped = (*(char**)&this->m_Entity);
+    char* ped = (char*)this->m_Entity;
     if (!((CPed*)ped)->IsAlive() && (unsigned short)(a1 - 0x154) > 0x12)
         return -1;
     if (!IsGlobalContextImportantForStreaming(a1) && !a5 && !a6) {
@@ -1585,14 +1588,14 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
     } else if (gNumRequests > 0xf && gVehicleAudioRadioDriver)
         return -1;
     if (this->m_PedAudioType == 2) {
-        if (g_bf0a13 && !this->m_IsPlayingSpeech && (*(char**)&this->m_Entity) == (char*)FindPlayerPed(0))
+        if (g_bf0a13 && !this->m_IsPlayingSpeech && (char*)this->m_Entity == (char*)FindPlayerPed(0))
             return -1;
-        if ((*(char**)&this->m_Entity) != (char*)FindPlayerPed(0))
+        if ((char*)this->m_Entity != (char*)FindPlayerPed(0))
             return -1;
     }
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
-    ped = (*(char**)&this->m_Entity);
-    char* m = *(char**)(ped + 0x14);
+    ped = (char*)this->m_Entity;
+    char* m =*(char**)(ped + 0x14);
     CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(ped + 4);
     CVector t;
     t.x = p->x - c->x;
@@ -1618,8 +1621,8 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
     this->m_IsForcedAudible = a5;
     this->m_IsFrontend = a6;
     this->m_EventVolume = (float)gFrontendVolumes[0x34];
-    ped = (*(char**)&this->m_Entity);
-    if (*(int*)(ped + 0x58c) && (*(unsigned*)(ped + 0x46c) & 0x100) && FindVehicleOfPlayer() == *(void**)((*(char**)&this->m_Entity) + 0x58c) && a1 != 0x151)
+    ped = (char*)this->m_Entity;
+    if (*(int*)(ped + 0x58c) && (*(unsigned*)(ped + 0x46c) & 0x100) && FindVehicleOfPlayer() == (void*)((CPed*)this->m_Entity)->m_pVehicle && a1 != 0x151)
         this->m_IsFrontend = 1;
     if (this->m_PedAudioType == 2)
         this->m_EventVolume = this->m_EventVolume + gSpeech_9382b8;
@@ -1635,7 +1638,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
 
 // 0x4f1af0
 void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
-    (*(CPed**)&this->m_Entity) = ped;
+    this->m_Entity = ped;
     this->m_EventVolume = -100.0f;
     this->field_a0 = 0;
     this->m_LastGCtx = -1;

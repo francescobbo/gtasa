@@ -246,7 +246,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
         int g = pl->m_playerData->m_nPlayerGroup;
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->m_nMoveState;
-            if ((st == 5 || st == 6 || st == 7) && !(((*(unsigned short*)&ped->m_randomSeed) + gFrameCounter) & 0x3fff))
+            if ((st == 5 || st == 6 || st == 7) && !((ped->m_randomSeed + gFrameCounter) & 0x3fff))
                 ped->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }

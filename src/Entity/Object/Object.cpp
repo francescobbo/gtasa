@@ -1309,14 +1309,14 @@ static inline void ResetSpeeds_5b9(CPhysical* p) {
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    *(CVector*)&p->m_moveSpeed = a;
-    *(CVector*)&p->m_turnSpeed[3] = a;
+    p->m_vecMoveSpeed = a;
+    p->m_vecFrictionMoveSpeed = a;
     CVector b;
     b.x = 0.0f;
     b.y = 0.0f;
     b.z = 0.0f;
-    *(CVector*)&p->m_turnSpeed[0] = b;
-    *(CVector*)&p->m_turnSpeed[6] = b;
+    p->m_vecTurnSpeed = b;
+    p->m_vecFrictionTurnSpeed = b;
 }
 // per frame: pushed off a carrying vehicle hook, resting detection (static after 10 still frames),
 // the physical slot 10, forces from 0xcac938, random breaking, model g_93febc's drag, and swinging

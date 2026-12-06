@@ -22,8 +22,8 @@ public:
     unsigned char m_nMaxPassengers; // +0x50 vehicle +0x488 (gta-reversed, by use)
     char pad_51[3];
     int field_54; // +0x54 vehicle +0x494
-    int field_58; // +0x58 vehicle +0x49c
-    int field_5c; // +0x5c vehicle +0x4a0
+    float field_58; // +0x58 vehicle +0x49c (m_gasPedal, a float: Construct and Extract copy it as one)
+    float field_5c; // +0x5c vehicle +0x4a0 (m_brakePedal)
     int m_nVehicleUpperFlags; // +0x60 vehicle +0x428 (gta-reversed, by use)
     int m_nVehicleLowerFlags; // +0x64 vehicle +0x42c (gta-reversed, by use)
 };

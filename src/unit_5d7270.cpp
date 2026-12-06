@@ -1194,7 +1194,7 @@ void Func_5d95f0() {
 void CCamera::Func_5d99d0() {
     char* this_ = (char*)this;
     memset(this_ + 0x18, 0, 0xd60);
-    (*(int*)&this->m_pRwCamera) = 0;
+    this->m_pRwCamera = 0;
     gCamera.Func_519b00();
     this->m_fPositionAlongSpline = 0.0f;
     this->field_27 = 0;
@@ -1208,7 +1208,10 @@ void CCamera::Func_5d99d0() {
     m_cams[1].m_nMode = 0x4;
     m_cams[0].m_fTargetZoomGroundOne = -0.550000011920929f; // +0xdc
     m_cams[0].m_nMode = 0x4;
-    (*(int*)&this->field_41) = 0x1000000;
+    this->field_41 = 0;
+    this->field_42 = 0;
+    this->m_bCooperativeCamMode = 0;
+    this->m_bAllowShootingWith2PlayersInCar = 1; // the 0x1000000 dword (little endian: +0x44 = 1)
     m_cams[0].m_fTargetZoomGroundTwo = 1.5f; // +0xe0
     this->field_40 = 0;
     this->field_2d = 0;
@@ -1250,32 +1253,35 @@ void CCamera::Func_5d99d0() {
     this->field_b8 = 0.0f;
     this->field_820 = 0;
     this->field_d4 = 0.0f;
-    (*(short*)&this->field_25) = 0;
+    this->field_25 = 0;
+    this->m_bPlayerIsInGarage = 0;
     this->field_d0 = 0.0f;
     this->m_bJustCameOutOfGarage = 0;
     this->field_cc = 0.0f;
     (*(short*)&this->m_bDoingSpecialInterp) = 0;
     this->field_19 = 0;
     (*(int*)&this->m_nModeForTwoPlayersSeparateCars) = 0x310032;
-    (*(int*)&this->m_nModeForTwoPlayersSameCarShootingNotAllowed) = 0x300003;
+    this->m_nModeForTwoPlayersSameCarShootingNotAllowed = 3;
+    this->m_nModeForTwoPlayersNotBothInCar = 0x30;
     this->field_3d = 0;
-    (*(short*)&this->field_30) = 0;
+    this->field_30 = 0;
+    this->m_bUseNearClipScript = 0;
     this->m_nCarZoom = 0x2;
     this->field_c8 = 0x2;
-    (*(int*)&this->field_958) = 0;
+    this->field_958 = 0;
     if (!FindPlayerVehicle(-1, false))
-        (*(int*)&this->field_958) = (intptr_t)gPlayerInfos[gPlayerIndex].m_ped;
+        this->field_958 = (CEntity*)gPlayerInfos[gPlayerIndex].m_ped;
     else
-        (*(int*)&this->field_958) = (intptr_t)FindPlayerVehicle(-1, false);
-    if ((*(int*)&this->field_958))
-        ((CEntity*)(*(int*)&this->field_958))->RegisterReference((CEntity**)(this_ + 0x958));
+        this->field_958 = (CEntity*)FindPlayerVehicle(-1, false);
+    if (this->field_958)
+        this->field_958->RegisterReference((CEntity**)(this_ + 0x958));
     this->field_23 = 0;
     this->m_fScreenReductionPercentage = 0.0f;
     (*(short*)&this->field_3c) = 0;
     this->field_148 = 0.0f;
     this->field_56 = 0;
     this->field_154 = 1.0f;
-    (*(float*)&this->m_fPedOrientForBehindOrInFront) = 0.0f;
+    this->m_fPedOrientForBehindOrInFront = 0.0f;
     if (!g_c33995) {
         this->m_bFading = 0;
         g_ccef37_517 = 0;
@@ -1305,7 +1311,8 @@ void CCamera::Func_5d99d0() {
     this->field_70 = 0;
     this->field_74 = 0;
     this->field_f0 = 1.0f;
-    (*(short*)&this->m_bCamDirectlyBehind) = 0;
+    this->m_bCamDirectlyBehind = 0;
+    this->m_bCamDirectlyInFront = 0;
     this->m_nMotionBlur = 0;
     this->m_bGarageFixedCamPositionSet = 0;
     Func_5186d0(0xff, 0xff, 0xff, 0, 0);
@@ -1315,18 +1322,19 @@ void CCamera::Func_5d99d0() {
     this->field_ac = 0;
     this->m_fCameraAverageSpeed = 0.0f;
     this->m_fCameraSpeedSoFar = 0.0f;
-    (*(int*)&this->field_83c.x) = 0; // 0.0f
-    (*(int*)&this->field_83c.y) = 0;
-    (*(int*)&this->field_83c.z) = 0;
+    this->field_83c.x = 0;
+    this->field_83c.y = 0.0f;
+    this->field_83c.z = 0.0f;
     this->m_nWorkOutSpeedThisNumFrames = 0x4;
     this->m_nNumFramesSoFar = 0;
     this->field_29 = 0x1;
     this->m_bTransitionState = 0;
     this->m_nTimeTransitionStart = 0;
-    (*(short*)&this->m_bLookingAtPlayer) = 0x1;
+    this->m_bLookingAtPlayer = 0x1;
+    this->m_bLookingAtVector = 0;
     g_bfc054 = 0.5299999713897705f;
     g_bfc050 = 0.4000000059604645f;
-    (*(float*)&this->m_fAvoidTheGeometryProbsTimer) = 0.0f;
+    this->m_fAvoidTheGeometryProbsTimer = 0.0f;
     this->field_168 = 0;
     g_93ea10 = 0x1;
     m_bResetOldMatrix = 0x1;

@@ -1467,7 +1467,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
                 return;
             }
             me = (CPed*)ped;
-            if ((me->m_nPedFlags & 0x100) && me->m_pVehicle && (*(int*)&me->m_pVehicle->m_driver)) {
+            if ((me->m_nPedFlags & 0x100) && me->m_pVehicle && (me->m_pVehicle->m_driver)) {
                 m_EventResponseTask = 0;
                 return;
             }

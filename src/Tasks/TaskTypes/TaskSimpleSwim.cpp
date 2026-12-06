@@ -120,7 +120,7 @@ void CTaskSimpleSwim::Func_6b64c0(void* ped) {
     if ((this->m_fRandomMoveBlendRatio) == 0.0f)
         (this->m_fRandomMoveBlendRatio) = (float)(Func_853e0c() & 3) * (float)g_8a1dd0 + (float)g_8a22b0;
     float f = (this->m_fRandomMoveBlendRatio);
-    (*(float*)&this->field_14) = entPos[0] - f * (entPos[0] - pedPos[0]);
+    (this->field_14) = entPos[0] - f * (entPos[0] - pedPos[0]);
     (this->field_18) = entPos[1] - f * (entPos[1] - pedPos[1]);
     (this->field_1c) = entPos[2] - f * (entPos[2] - pedPos[2]);
     // Draft: the distance tests that pick states 1, 2 and 5 are not transcribed yet.
@@ -298,7 +298,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
                     (this->m_fRotationX) = (this->m_fStateChanger) * gTimeStep + (this->m_fRotationX);
                 }
             } else {
-                *(int*)&this->m_fStateChanger = 0; // int store of 0 (the field is a float elsewhere)
+                this->m_fStateChanger = 0.0f;
                 this->m_nSwimState = 0;
             }
         }
@@ -334,7 +334,7 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     char* p = (char*)ped;
     float ang[2] = {(this->m_fAimingRotation), (this->m_fUpperTorsoRotationX)};
     ped->m_member50c.Func_619d50((char*)ped->field_488[4], ang, false);
-    char* root = (*(char**)&ped->m_rwObject);
+    char* root = (char*)ped->m_rwObject;
     int frame = root ? *(int*)(root + 4) + 0x10 : 0;
     CMatrix A((float*)(intptr_t)frame, false); // the constructor at 5b2770
     CMatrix B;                                 // a stack matrix, attached 0
@@ -383,7 +383,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         *(float*)((char*)fx + 0x34) = local_30;
         *(float*)((char*)fx + 0x38) = local_2c;
         RwMatrixUpdate_8260c0(fx);
-        if ((*(void**)&this->m_pFxSystem) == 0) {
+        if (this->m_pFxSystem == 0) {
             float zero[3] = {0.0f, 0.0f, 0.0f};
             CFxSystem* ripple = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)zero, (RwMatrix_fx*)fx, false);
             this->m_pFxSystem = ripple;
@@ -392,14 +392,14 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
                 ripple->Play();
             }
         }
-        if ((*(void**)&this->m_pFxSystem) != 0) {
+        if (this->m_pFxSystem != 0) {
             this->m_pFxSystem->Func_4b1c70((float*)fx);
             this->m_pFxSystem->SetLocalParticles(1);
         }
         RwMatrixDestroy(fx);
-    } else if ((*(void**)&this->m_pFxSystem) != 0) {
+    } else if (this->m_pFxSystem != 0) {
         (this->m_pFxSystem)->Kill();
-        (*(void**)&this->m_pFxSystem) = 0;
+        this->m_pFxSystem = 0;
     }
     short state = this->m_nSwimState;
     if (state != 3)

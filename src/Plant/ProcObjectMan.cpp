@@ -57,10 +57,10 @@ void Func_5b9ef0(int model, CObject* o) {
     o->m_objectData = r;
     o->m_mass = r->mass;
     o->m_turnMass = r->turnMass;
-    *(float*)&o->m_airResistance = r->airResistance;
+    o->m_airResistance = r->airResistance;
     o->m_elasticity = r->elasticity;
     o->m_buoyancyConstant = r->buoyancy;
-    *(unsigned char*)&o->m_damageEffect = r->colDamageEffect;
+    o->m_damageEffect = r->colDamageEffect;
     if (r->mass >= 99998.0f) {
         o->m_physicalFlags = (o->m_physicalFlags & ~2) | 0xc;
         if (!r->colDamageEffect)

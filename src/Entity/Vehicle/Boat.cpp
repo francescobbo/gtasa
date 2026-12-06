@@ -846,7 +846,7 @@ void CBoat::SetModelIndex(int param_2) {
     this->m_BoatNodes[9] = 0;
     this->m_BoatNodes[10] = 0;
     this->m_BoatNodes[11] = 0;
-    BikeClumpNodes((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x5b0)));
+    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)(param_1 + 0x5b0)));
     return;
 }
 
@@ -894,24 +894,24 @@ void CBoat::PreRender() {
 void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) {
     int param_1 = (intptr_t)this;
     WorldRemove((int*)((int*)param_1));
-    if ((*(int*)&this->m_matrix) == 0) {
-        (*(unsigned int*)&this->m_placement.x) = *(unsigned int*)&param_2;
-        (*(unsigned int*)&this->m_placement.y) = *(unsigned int*)&param_3;
-        (*(unsigned int*)&this->m_placement.z) = *(unsigned int*)&param_4;
+    if (this->m_matrix == 0) {
+        m_placement.x = param_2;
+        m_placement.y = param_3;
+        m_placement.z = param_4;
     } else {
-        *(unsigned int*)((*(int*)&this->m_matrix) + 0x30) = *(unsigned int*)&param_2;
-        *(unsigned int*)((*(int*)&this->m_matrix) + 0x34) = *(unsigned int*)&param_3;
-        *(unsigned int*)((*(int*)&this->m_matrix) + 0x38) = *(unsigned int*)&param_4;
+        this->m_matrix->pos.x = param_2;
+        this->m_matrix->pos.y = param_3;
+        this->m_matrix->pos.z = param_4;
     }
     if (param_5 != '\0') {
         ((CEntity*)(param_1))->SetOrientation(0.0f, 0.0f, 0.0f);
     }
-    (*(unsigned int*)&this->m_moveSpeed[0]) = 0;
-    (*(unsigned int*)&this->m_moveSpeed[1]) = 0;
-    (*(unsigned int*)&this->m_moveSpeed[2]) = 0;
-    (*(unsigned int*)&this->m_turnSpeed[0]) = 0;
-    (*(unsigned int*)&this->m_turnSpeed[1]) = 0;
-    (*(unsigned int*)&this->m_turnSpeed[2]) = 0;
+    this->m_moveSpeed[0] = 0.0f;
+    this->m_moveSpeed[1] = 0.0f;
+    this->m_moveSpeed[2] = 0.0f;
+    this->m_turnSpeed[0] = 0.0f;
+    this->m_turnSpeed[1] = 0.0f;
+    this->m_turnSpeed[2] = 0.0f;
     WorldAdd((int*)((int*)param_1));
     return;
 }
@@ -1215,20 +1215,20 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CVehicle::SetModelIndex(model);
     for (int off = 0x5b0; off <= 0x5dc; off += 4) *(int*)((char*)p + off) = 0;
 
-    BikeClumpNodes((*(int*)&this->m_rwObject), (uintptr_t)((char*)p + 0x5b0));
+    BikeClumpNodes((intptr_t)this->m_rwObject, (uintptr_t)((char*)p + 0x5b0));
 
-    char* e = (char*)(0xcaca24u + (unsigned int)kind * 0xe0);
-    (*(char**)&p->m_pHandlingData) = e;
-    (*(int*)&this->m_nHandlingFlags) = *(int*)(e + 0xd0);
+    tHandlingData* e = &((CHandlingMgr*)0xcaca10)->m_aVehicleHandling[kind];
+    p->m_pHandling = e;
+    this->m_nHandlingFlags = e->m_nHandlingFlags;
     this->m_pFlyingHandlingData = ((CHandlingMgr*)0xcaca10)->Func_6f88f0(kind);
     this->m_BoatHandling = ((CHandlingMgr*)0xcaca10)->Func_6f8920(kind);
     ((CVehicleModelInfo*)mi)->ChooseVehicleColour((char*)p + 0x434, (char*)p + 0x435, (char*)p + 0x436, (char*)p + 0x437, 1);
 
     this->m_mass = *(float*)(e + 4);
     this->m_turnMass = (float)(*(float*)(e + 0xc) * g_8a1dd0);
-    (*(int*)&this->m_centreOfMass) = *(int*)(e + 0x14);
-    (*(int*)&this->m_centreOfMassY) = *(int*)(e + 0x18);
-    (*(int*)&this->m_centreOfMassZ) = *(int*)(e + 0x1c);
+    this->m_centreOfMass = *(float*)(e + 0x14);
+    this->m_centreOfMassY = *(float*)(e + 0x18);
+    this->m_centreOfMassZ = *(float*)(e + 0x1c);
     this->m_elasticity = g_8a2564;
     this->m_buoyancyConstant = *(float*)(e + 0x24);
     this->m_airResistance = *(float*)(e + 0x10); // approximate: the x87 divide branch is not written
@@ -1251,13 +1251,13 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_BoatDoor.m_axis = 2;
 
     float pending;
-    if ((*(unsigned short*)&this->m_modelIndex) == 0x1e4) {
+    if ((unsigned short)this->m_modelIndex == 0x1e4) {
         this->m_BoatDoor.m_openAngle = g_8bc634;
-        (*(unsigned short*)&this->m_BoatDoor.m_dirn) = 4;
+        this->m_BoatDoor.m_dirn = 4;
         pending = g_8bc630;
     } else {
         this->m_BoatDoor.m_openAngle = g_8bccdc;
-        (*(unsigned short*)&this->m_BoatDoor.m_dirn) = 3;
+        this->m_BoatDoor.m_dirn = 3;
         pending = g_8bccd8;
     }
     this->m_BoatDoor.m_closedAngle = pending;

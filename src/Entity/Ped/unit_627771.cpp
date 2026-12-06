@@ -62,7 +62,7 @@ static void DeleteAssociation_627(CAnimBlendAssociation* association) {
 // Player movement animation branches needed by the intro and ordinary on-foot movement.
 // 0x627780
 void CPlayerPed::Func_627780() {
-    void*& clump = this->m_rwObject;
+    RwObject*& clump = this->m_rwObject;
     CAnimBlendAssociation* walk = GetAssociation(clump, 0);
     CAnimBlendAssociation* run = GetAssociation(clump, 1);
     CAnimBlendAssociation* sprint = GetAssociation(clump, 2);
@@ -267,7 +267,7 @@ void CPlayerPed::Func_627780() {
         moveState = 1;
     }
 tail:
-    if ((*(unsigned char*)&pd->m_nPlayerFlags) & 2) {
+    if (pd->m_nPlayerFlags & 2) {
         float v;
         if (pd->m_nAdrenalineEndTime < gTimeMs && !g_9e0c9f_627) {
             gTimeScale = 1.0f;
@@ -344,9 +344,9 @@ void CPed::UpdateAimedAtPed(bool b) {
             field_79c = 0;
         return;
     }
-    int* rec = (int*)(self + 0x5a0 + (*(signed char*)&this->m_currentWeaponSlot) * 0x1c); // weapon slot record, stride 0x1c
+    int* rec = (int*)(self + 0x5a0 + this->m_currentWeaponSlot * 0x1c); // weapon slot record, stride 0x1c
     float range = *(float*)((char*)GetWeaponInfo_7771e0(rec[0], this->GetCurrentWeaponSkill()) + 4);
-    float* posBase = (*(char**)&this->m_matrix) ? (float*)((*(char**)&this->m_matrix) + 0x30) : (float*)(self + 4);
+    float* posBase = this->m_matrix ? &this->m_matrix->pos.x : (float*)(self + 4);
     CVector src;
     src.x = posBase[0];
     src.y = posBase[1];
@@ -393,7 +393,7 @@ void CPed::UpdateAimedAtPed(bool b) {
         return;
     if (!(*(unsigned char*)((char*)GetWeaponInfo_7771e0(rec[0], this->GetCurrentWeaponSkill()) + 0x18) & 1))
         return;
-    CPedIntelligence* tIntel = (CPedIntelligence*)((*(char**)&target->m_intelligence));
+    CPedIntelligence* tIntel = target->m_intelligence;
     if (!tIntel->IsInSeeingRange((CVector*)posBase))
         return;
     CTask* task = tIntel->m_TaskMgr.primary[0]; // the first primary task
@@ -432,7 +432,7 @@ bool IsGlassBreakable(void* e);                        // 0x4a3130
 
 // 0x628f80
 bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
-    if (!((*(unsigned char*)&target->m_flags) & 0x80)) return true;
+    if (!target->m_flagBits.bit7) return true;
     float scale = Func_76de70((char*)target, (char*)w);
     CPed* tp = (CPed*)target;
     CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
@@ -603,10 +603,10 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     p->SetMoveState(1);
     this->m_nPedFlags &= 0xfbffffff;
     this->field_474 = (this->field_474 & 0xffffffbd) | 0x4000000;
-    ((*(CPedIntelligence**)&this->m_intelligence))->FlushIntelligence();
+    this->m_intelligence->FlushIntelligence();
     RemoveAllAssociations(this->m_rwObject);
     CTask* t = new CTaskSimplePlayerOnFoot;
-    ((CTaskManager*)((*(char**)&this->m_intelligence) + 4))->SetTask(t, 4, 0);
+    this->m_intelligence->GetTaskManager()->SetTask(t, 4, 0);
     CPlayerPedData* data = this->m_playerData;
     this->m_nPedFlags &= 0xffefffff;
     this->m_animGroup = 0x36;
@@ -619,7 +619,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     this->m_attachedTo = (CEntity*)(intptr_t)(0);
     this->field_784 = 0;
     t = new CTaskComplexFacial;
-    ((CTaskManager*)((*(char**)&this->m_intelligence) + 4))->SetTaskSecondary(t, 3);
+    this->m_intelligence->GetTaskManager()->SetTaskSecondary(t, 3);
     data = this->m_playerData;
     if (!groupMember && !(data->m_nPlayerFlags & 0x400)) {
         int g = data->m_nPlayerGroup;
@@ -636,7 +636,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         }
     }
     if (this->m_playerData)
-        ((*(CPlayerData**)&this->m_playerData))->Func_562070();
+        ((CPlayerData*)this->m_playerData)->Func_562070();
 }
 
 // ---- for 0x62a550 / 0x62adb0
@@ -744,7 +744,7 @@ if (pad->Func_551c10()) {
         if (*(int*)(w + 0x2c) > 0)
             ped->m_acquaintance.SetAsAcquaintance(4, GetPedTypeBit(6));
         else
-            ((CAcquaintance*)&ped->m_acquaintance)->Func_625330(4, GetPedTypeBit(6));
+            ped->m_acquaintance.Func_625330(4, GetPedTypeBit(6));
         pool = gPedPool;
     }
 }
@@ -800,16 +800,16 @@ void SetupPlayerPed(int idx) {
     if (idx == 1)
         p->m_pedType = 1;
     p = gPlayerInfos[idx].m_ped;
-    CMatrix* mat = (*(CMatrix**)&p->m_matrix);
+    CMatrix* mat = p->m_matrix;
     if (!mat)
         p->m_placement.heading = 0.0f;
     else {
         float x = mat->pos.x, y = mat->pos.y, z = mat->pos.z;
         mat->SetRotateXYZ(0, 0, 0);
-        char* m2 = (*(char**)&p->m_matrix);
-        *(float*)(m2 + 0x30) += x;
-        *(float*)(m2 + 0x34) += y;
-        *(float*)(m2 + 0x38) = z + *(float*)(m2 + 0x38);
+        CMatrixLink* m2 = p->m_matrix;
+        m2->pos.x += x;
+        m2->pos.y += y;
+        m2->pos.z = z + m2->pos.z;
     }
     WorldAdd(gPlayerInfos[idx].m_ped);
     gPlayerInfos[idx].m_ped->m_nWeaponAccuracy = 100;
@@ -817,7 +817,7 @@ void SetupPlayerPed(int idx) {
 }
 
 static inline bool Usable_62a(CPed* ped, int i) {
-    return ped->m_weapons[i].type && ((CWeapon*)&ped->m_weapons[i])->Func_76dda0();
+    return ped->m_weapons[i].type && ped->m_weapons[i].Func_76dda0();
 }
 // the weapon switch buttons: the next / previous usable weapon slot (+0x20 of the player data); an
 // empty gun falls back to a lower slot; the change is made unless an aim task blocks it
@@ -936,7 +936,7 @@ void CPlayerPed::ProcessControl() {
     if (pd->m_nCarDangerCounter)
         (pd->m_nCarDangerCounter)--;
     if (!m_playerData->m_nCarDangerCounter)
-        (*(int*)&m_playerData->m_pDangerCar) = 0;
+        m_playerData->m_pDangerCar = 0;
     pd = m_playerData;
     if (((char*)pd)[0x41]) {
         if ((int)pd->m_nDrunkenness - 1 > 0) {
@@ -1078,7 +1078,7 @@ void CPlayerPed::ProcessControl() {
             else if (gTimeMs > t)
                 pd->m_nPlayerFlags |= 1;
         } else {
-            (*(int*)&pd->m_nStandStillTimer) = 0;
+            pd->m_nStandStillTimer = 0;
             m_playerData->m_nPlayerFlags &= ~1;
         }
     }
@@ -1296,7 +1296,7 @@ bool Func_6283b0(int param_1, int param_2); // 0x6283b0
 void CPed::Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle) {
     int self = (intptr_t)this;
     float dx0 = 0.0f, dy0 = 0.0f;
-    float* ps = (*(int*)&this->m_matrix) == 0 ? (float*)(self + 4) : (float*)((*(int*)&this->m_matrix) + 0x30);
+    float* ps = this->m_matrix == 0 ? (float*)(self + 4) : &this->m_matrix->pos.x;
     float* po = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
     dx0 = po[0] - ps[0];
     dy0 = po[1] - ps[1];
@@ -1379,7 +1379,7 @@ extern float gAngNone_8b7f58;  // 0x8b7f58 (score when the side is wrong)
 // 0x62a330
 void CPed::Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
     int self = (intptr_t)this;
-    float* ps = (*(int*)&this->m_matrix) == 0 ? (float*)(self + 4) : (float*)((*(int*)&this->m_matrix) + 0x30);
+    float* ps = this->m_matrix == 0 ? (float*)(self + 4) : &this->m_matrix->pos.x;
     float* po = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
     CSimpleTransform* camPlacement = &gCamera.m_placement;
     float* pc = gCamera.m_matrix == 0 ? (float*)camPlacement : &gCamera.m_matrix->pos.x;
@@ -1389,7 +1389,7 @@ void CPed::Func_62a330(int other, int* outIdx, float* outBest, float maxDist, fl
     float dist = sqrtf(dx0 * dx0 + dy0 * dy0 + dz0 * dz0);
     if (dist > maxDist)
         return;
-    if (((CPed*)this)->ShouldDropTarget((CEntity*)other, (CWeapon*)(self + 0x5a0 + (*(unsigned char*)&this->m_currentWeaponSlot) * 0x1c)))
+    if (((CPed*)this)->ShouldDropTarget((CEntity*)other, (CWeapon*)(self + 0x5a0 + ((unsigned char)this->m_currentWeaponSlot) * 0x1c)))
         return;
     float d = GetATanOfXY(po[0] - pc[0], po[1] - pc[1]) - angle;
     while (d > g_8a1fa8)
@@ -1432,7 +1432,7 @@ void CPed::AcquireTarget() {
     if (*slot != 0) {
         int target = *slot;
         float* tp = *(int*)(target + 0x14) == 0 ? (float*)(target + 4) : (float*)(*(int*)(target + 0x14) + 0x30);
-        float* sp = (*(int*)&this->m_matrix) == 0 ? (float*)(p + 4) : (float*)((*(int*)&this->m_matrix) + 0x30);
+        float* sp = this->m_matrix == 0 ? (float*)(p + 4) : &this->m_matrix->pos.x;
         float dx = tp[0] - sp[0];
         float dy = tp[1] - sp[1];
         float dist = sqrtf(dx * dx + dy * dy);
@@ -1490,7 +1490,7 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     (void)b;
     (void)bestScore;
     if (target != 0) {
-        float* tp = (*(int*)&arg2->m_matrix) == 0 ? (float*)(target + 4) : (float*)((*(int*)&arg2->m_matrix) + 0x30);
+        float* tp = arg2->m_matrix == 0 ? (float*)(target + 4) : &arg2->m_matrix->pos.x;
         CSimpleTransform* camPlacement = &gCamera.m_placement;
         float* cp = gCamera.m_matrix == 0 ? (float*)camPlacement : &gCamera.m_matrix->pos.x;
         dx = tp[0] - cp[0];

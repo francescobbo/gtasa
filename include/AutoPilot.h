@@ -3,6 +3,7 @@
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 #include "Vector.h"
+class CVehicle;
 struct CAutoPilotNodeAddress {
     unsigned short m_wAreaId, m_wNodeId;
     int IsEqual(const void* o);      // 0x421a90 same (area, node) shorts
@@ -22,7 +23,7 @@ public:
     CAutoPilotNodeAddress m_currentAddress;        // +0x0 (area u16, node u16; area 0xffff = none)
     CAutoPilotNodeAddress m_startingRouteNode;     // +0x4
     CAutoPilotNodeAddress m_endingRouteNode;       // +0x8
-    int field_c;                                   // +0xc  link start time
+    unsigned int field_c;                          // +0xc  link start time (gTimeMs, compared unsigned)
     int field_10;                                  // +0x10 link duration
     unsigned short m_nCurrentPathNodeInfo;         // +0x14 current path link
     unsigned short m_nNextPathNodeInfo;            // +0x16 next path link
@@ -38,7 +39,7 @@ public:
     unsigned char m_nCarDrivingStyle;              // +0x29
     unsigned char m_nCarMission;                   // +0x2a (0x3a: the swat rope task lets go, 0x681b50)
     unsigned char m_nTempAction;                   // +0x2b a temp action (0x66a250)
-    int m_nTempActionTime;                         // +0x2c its end time (0x66a250)
+    unsigned m_nTempActionTime;                    // +0x2c its end time (0x66a250); gta-reversed uint32
     unsigned m_LastUpdateTimeMs;                   // +0x30
     unsigned char m_ucTempActionMode;              // +0x34
     unsigned char m_ucCarMissionModeCounter;       // +0x35
@@ -82,7 +83,7 @@ public:
     CAutoPilotNodeAddress m_aPathFindNodesInfo[8]; // +0x68 route nodes
     short m_nPathFindNodesCount;                   // +0x88 route node count (signed: 0x41c7a0 compares it with a short)
     char field_8a[2];                              // +0x8a
-    void* m_TargetEntity;                          // +0x8c (CVehicle* in gta-reversed)
+    CVehicle* m_TargetEntity;                      // +0x8c (CVehicle* in gta-reversed)
     void* m_ObstructingEntity;                     // +0x90
     signed char m_vehicleRecordingId;              // +0x94
     char m_bPlaneDogfightSomething;                // +0x95

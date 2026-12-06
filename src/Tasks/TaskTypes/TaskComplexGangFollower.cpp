@@ -36,7 +36,7 @@ CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* g, CPed* leader, u
     if (field_10) {
         field_10->RegisterReference((CEntity**)&field_10);
         CEntity* e = (CEntity*)field_10;
-        field_14 = e->m_matrix ? e->m_matrix->pos : *(CVector*)&e->m_placement;
+        field_14 = e->m_matrix ? e->m_matrix->pos : *e->m_placement.GetPos();
     }
     bit0 = 0;
     bit1 = 0;

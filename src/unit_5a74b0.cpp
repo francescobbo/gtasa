@@ -388,10 +388,7 @@ void InteriorManager_c::SetEntryExitPtr(CEntryExit* exit) {
             this->field_4738 = 0x1010101;
         }
         this->m_EnEx = exit;
-        (*(unsigned int*)&this->m_EnExRect.left) = *(unsigned int*)&exit->m_entranceRect.left;
-        (*(unsigned int*)&this->m_EnExRect.bottom) = *(unsigned int*)&exit->m_entranceRect.bottom;
-        (*(unsigned int*)&this->m_EnExRect.right) = *(unsigned int*)&exit->m_entranceRect.right;
-        (*(unsigned int*)&this->m_EnExRect.top) = *(unsigned int*)&exit->m_entranceRect.top;
+        this->m_EnExRect = exit->m_entranceRect;
     }
     return;
 }
@@ -644,7 +641,7 @@ Interior_c* InteriorManager_c::GetVectorsInterior(CVector* param_2) {
     int iVar3;
     int* piVar4;
 
-    iVar1 = (*(int*)&this->m_InteriorGroupList.head);
+    iVar1 = (int)(intptr_t)this->m_InteriorGroupList.head;
     do {
         if (iVar1 == 0) {
             return 0;
@@ -692,7 +689,7 @@ Interior_c* InteriorManager_c::GetPedsInterior(void* param_2) {
     float fVar7;
     float fVar8;
 
-    iVar4 = (*(int*)&this->m_InteriorGroupList.head);
+    iVar4 = (int)(intptr_t)this->m_InteriorGroupList.head;
     if (iVar4 == 0) {
         return 0;
     }
@@ -1145,13 +1142,15 @@ void Interior_c::CalcExitPts() {
         cVar1 = this->field_40c;
         local_8 = (float)(int)*(char*)(iVar6 + 5) - fVar4;
         if (cVar1 < '\x03') {
-            (*(unsigned short*)&this->field_512) = 0xffff;
+            this->field_512 = (char)0xff;
+            this->field_513 = (char)0xff;
             ((Interior_c*)(param_1))->GetTileCentre((float)(local_8), (float)(0.0), (float*)(&local_1c));
         } else {
             iVar5 = 0;
             if (cVar1 < '\x01') {
             LAB_005a7ab2:
-                (*(unsigned short*)&this->field_512) = 0xff00;
+                this->field_512 = 0;
+                this->field_513 = (char)0xff;
             } else {
                 pcVar7 = (char*)(param_1 + 0x410);
                 do {
@@ -1162,7 +1161,7 @@ void Interior_c::CalcExitPts() {
                 if (iVar5 == 0) goto LAB_005a7ab2;
                 if (iVar5 == cVar1) {
                     this->field_512 = cVar1 + -2;
-                    (*(unsigned char*)&this->field_513) = 0xff;
+                    this->field_513 = 0xff;
                 } else {
                     this->field_512 = (char)iVar5;
                     this->field_513 = (char)iVar5 + -2;
@@ -1244,7 +1243,8 @@ void Interior_c::CalcExitPts() {
                (float)(int)*(char*)(iVar6 + 10)) -
               fVar4;
     if (cVar1 < '\x03') {
-        (*(unsigned short*)&this->field_552) = 0xffff;
+        this->field_552 = -1;
+        this->field_553 = -1;
         bVar2 = *(unsigned char*)(iVar6 + 2);
         local_c = (float)-(unsigned int)*(unsigned char*)(iVar6 + 3);
         local_18 = (float)(int)local_c * fVar4 + (float)(int)(*(unsigned char*)(iVar6 + 3) - 1);
@@ -1256,7 +1256,7 @@ void Interior_c::CalcExitPts() {
         LAB_005a7e4f:
             if (iVar5 == cVar1) {
                 this->field_552 = cVar1 + -1;
-                (*(unsigned char*)&this->field_553) = 0xff;
+                this->field_553 = -1;
             } else {
                 this->field_552 = (char)iVar5;
                 this->field_553 = (char)iVar5 + -2;
@@ -1269,7 +1269,8 @@ void Interior_c::CalcExitPts() {
                 pcVar7 = pcVar7 + 0x20;
             } while (iVar5 < this->field_40c);
             if (iVar5 != 0) goto LAB_005a7e4f;
-            (*(unsigned short*)&this->field_552) = 0xff01;
+            this->field_552 = 1;
+            this->field_553 = -1;
         }
         bVar2 = *(unsigned char*)(iVar6 + 2);
         local_18 = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 3) * fVar4 +
@@ -1317,11 +1318,11 @@ LAB_005a7fe3:
                     this->field_573 = cVar1 + -2;
                 } else {
                     this->field_572 = cVar1 + -1;
-                    (*(unsigned char*)&this->field_573) = 0xff;
+                    this->field_573 = 0xff;
                 }
             } else {
                 this->field_572 = cVar1 + -2;
-                (*(unsigned char*)&this->field_573) = 0xff;
+                this->field_573 = 0xff;
             }
             local_1c = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 2) * fVar4 +
                        (float)(int)*(char*)(param_1 + (iVar5 + 0x3f) * 0x10) + (float)0.25;
@@ -3362,7 +3363,7 @@ int InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t* e, int param_2) {
     for (int i = 0; i < (short)count; i++) {
         CEntity* ent = (CEntity*)((char*)found[i]);
         char* model = (char*)gModelInfos[ent->m_modelIndex];
-        if ((*(int*)&ent->m_rwObject) == 0) continue;
+        if (ent->m_rwObject == 0) continue;
         if (!(ent->m_areaCode == gCurrArea || ent->m_areaCode == 0xd)) continue;
         if (model[0xd] == 0) continue;
         int local_10 = 0;
@@ -3406,8 +3407,8 @@ void Interior_c::FurnishOffice() {
     ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(0, (int)(*(unsigned char*)((intptr_t)this->m_box + 3) - 2), 2, 2, 2, 0);
     ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((int)(*(unsigned char*)((intptr_t)this->m_box + 2) - 2), 0, 2, 2, 2, 0);
     ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((int)(*(unsigned char*)((intptr_t)this->m_box + 2) - 2), (int)(*(unsigned char*)((intptr_t)this->m_box + 3) - 2), 2, 2, 2, 0);
-    (*(unsigned char*)&this->m_furnitureId) = (unsigned char)g_furnitureMan.GetRandomId(1, 0, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
-    (*(unsigned char*)&this->field_792) = (unsigned char)g_furnitureMan.GetRandomId(1, 1, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
+    this->m_furnitureId =(unsigned char)g_furnitureMan.GetRandomId(1, 0, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
+    this->field_792 = (unsigned char)g_furnitureMan.GetRandomId(1, 1, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
     Office_FurnishEdges();
     Office_FurnishCenter();
     Shop_FurnishCeiling();
@@ -3451,7 +3452,8 @@ void Interior_c::Init(C2dEffectInterior* p) {
         }
         Func_853dfa(local_18);
     }
-    (*(unsigned short*)&this->field_40c) = 0;
+    this->field_40c = 0;
+    this->m_interiorInfosCount = 0;
     unsigned char k = *cfg;
     if (k == 0) this->FurnishShop(0);
     else if (k == 1) this->FurnishOffice();

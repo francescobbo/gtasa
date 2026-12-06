@@ -292,7 +292,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         *(CEntity**)(pedBytes + 0x128) = target;
     }
 
-    CAnimBlendAssociation*& anim = *(CAnimBlendAssociation**)&this->m_Anim;
+    CAnimBlendAssociation*& anim = this->m_Anim;
     if (!anim || self[9] != 0) {
         climb->Func_6a99f0(p);
         climb->Func_6a5a30(p);

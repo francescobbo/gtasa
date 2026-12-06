@@ -41,7 +41,8 @@ struct CWeaponInfo {
     short field_34; // +0x34 (0x63ba50)
     char pad_36[0x4];
     char field_3a; // +0x3a (0x63baa0)
-    char pad_3b[0x40 - 0x3b];
+    char pad_3b[0x1];
+    float field_3c; // +0x3c (read by 0x63df70 as a speed factor; gta-reversed names it m_fMoveSpeed, not checked here)
     float m_fAnimLoopStart; // +0x40 (gta-reversed, by use: 0x625970 duck ? +0x4c : +0x40)
     float m_fAnimLoopEnd;   // +0x44 (gta-reversed, by use: 0x6259a0 duck ? +0x50 : +0x44)
     float field_48; // +0x48 (duck ? +0x54 : +0x48, 0x63b980)

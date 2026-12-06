@@ -53,7 +53,7 @@ public:
     float m_fFrontCoord;           // +0x30
     float m_fBackCoord;           // +0x34
     float m_fDoorPosition;        // +0x38 0 closed .. 1 open
-    int m_nTimeToOpen;            // +0x3c (also 0x5eee30 loads it)
+    unsigned int m_nTimeToOpen;   // +0x3c (also 0x5eee30 loads it)
     char* m_pTargetCar;         // +0x40 the target vehicle (cleared on load, 0x5eee30)
     char m_anName[8];         // +0x44
     unsigned char m_nType;   // +0x4c

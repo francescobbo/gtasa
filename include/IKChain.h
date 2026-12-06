@@ -15,7 +15,7 @@ public:
     void Func_6355f0();                                              // 0x6355f0 Exit: frees the bones (back to the bone pool)
     void Func_635990(float f);                                       // 0x635990 SetBlend
     void Func_6359a0(int a0);                                        // 0x6359a0 sets the target bone (field_34)
-    void Func_6359b0(int a0, int a1, int a2);                        // 0x6359b0 sets the three target position dwords (field_38..field_40)
+    void Func_6359b0(int a0, int a1, int a2);                        // 0x6359b0 sets the three target position dwords (field_38; the original stores the bits; no callers)
     void Func_635b80(int entity);                                    // 0x635b80 the target entity
     void Func_635ba0(int boneId, CVector offset);                    // 0x635ba0 the target's bone and offset
     void Func_635bc0(char c);                                        // 0x635bc0
@@ -35,7 +35,7 @@ public:
     CFxListItem field_0; // +0x0 the list link (the manager's two lists chain the entries through it; gta-reversed ListItem_c)
     CPed* m_Ped;      // +0x8
     int m_BonesCount; // +0xc
-    void** m_Bones;   // +0x10 (0x98 bone entries)
+    CIKBone** m_Bones; // +0x10 (0x98 bone entries)
     void* field_14;   // +0x14 the end bone's matrix
     float m_Blend;    // +0x18
     short m_EffectorBone; // +0x1c (gta-reversed m_EffectorBone; by use in Func_636130: a4 is the effector bone)
@@ -45,9 +45,7 @@ public:
     char pad_2e[2];
     CEntity* m_Target; // +0x30
     int m_OffsetBone;  // +0x34 target bone (Func_636130 stores its a8; 0x6359a0 stores its argument) (gta-reversed, by use)
-    int field_38;  // +0x38 target position x (Func_636130 stores its CVector v2 here; 0x6359b0)
-    int field_3c;  // +0x3c target position y (0x6359b0)
-    int field_40;  // +0x40 target position z (0x6359b0)
+    CVector field_38; // +0x38 target position x, y, z (Func_636130 stores its CVector v2 here; 0x6359b0, 0x635ba0)
     float m_Speed; // +0x44
     CVector m_OffsetPosWS; // +0x48 (gta-reversed m_OffsetPosWS, world-space target; by use in Func_635630 and Func_635c90)
     char m_UpdateFlag; // +0x54

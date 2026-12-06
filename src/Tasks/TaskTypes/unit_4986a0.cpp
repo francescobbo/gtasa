@@ -492,9 +492,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x68b: { // vehicle (handle): everyone in it leaves (the driver at once, passengers staggered)
             CollectParameters(1);
             CVehicle* veh = (CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            if ((*(char**)&veh->m_driver)) {
+            if ((char*)veh->m_driver) {
                 void* t = new CTaskComplexLeaveAnyCar(0, true, false);
-                GivePedScriptedTask(PedHandle_1600((*(char**)&veh->m_driver)), t, command);
+                GivePedScriptedTask(PedHandle_1600((char*)veh->m_driver), t, command);
             }
             for (int i = 0; i < veh->m_nMaxPassengers; i++) {
                 char* p = *(char**)((char*)veh + 0x464 + i * 4);
@@ -564,7 +564,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x648: { // ped (handle) intelligence +0xcc = float
             CollectParameters(2);
             CPed* ped = (CPed*)(char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            *(float*)((*(char**)&ped->m_intelligence) + 0xcc) = gScriptParams[1].fParam;
+            ped->m_intelligence->m_FollowNodeThresholdDistance = gScriptParams[1].fParam;
             return 0;
         }
         case 0x64b: { // create script fx (name, x, y, z, flag)

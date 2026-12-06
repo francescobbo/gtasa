@@ -6,6 +6,7 @@
 class CWanted;
 class CPed;
 class CEntity;
+class CClothes;
 
 class CPlayerPedData {
 public:
@@ -15,7 +16,7 @@ public:
     void Func_460b10(const unsigned int* src); // 0x460b10 member-wise copy of src (a CPlayerPedData) into this, written as a word copy
     void ClearIntelligence();// 0x5626a0 frees its two allocations (same address as CPlayerData::ClearIntelligence in PlayerData.h: that class is this one under another name)
     CWanted* m_pWanted;                // +0x0
-    void* m_pPedClothesDesc;           // +0x4 (CClothes*, Clothes.h; gta-reversed calls the class CPedClothesDesc)
+    CClothes* m_pPedClothesDesc;       // +0x4 (Clothes.h; gta-reversed calls the class CPedClothesDesc)
     CPed* m_pArrestingCop;             // +0x8
     float m_vecFightMovementX;         // +0xc
     float m_vecFightMovementY;         // +0x10

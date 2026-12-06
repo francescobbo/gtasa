@@ -111,12 +111,12 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
     if (!other)
         return;
     char* me = ped;
-    ((CTaskManager*)((*(char**)&other->m_intelligence) + 4))->GetSimplestActiveTask(); // sic: result unused
+    other->m_intelligence->GetTaskManager()->GetSimplestActiveTask(); // sic: result unused
     CVector* pm = Pos_4c6(me);
     CVector* po = Pos_4c6((char*)other);
     CVector d = {po->x - pm->x, po->y - pm->y, po->z - pm->z};
     CMatrix* mm = *(CMatrix**)(me + 0x14);
-    CMatrix* om = (*(CMatrix**)&other->m_matrix);
+    CMatrix* om = other->m_matrix;
     float d1 = d.y * mm->up.y + d.x * mm->up.x + d.z * mm->up.z;
     bool frontal = 0.0f < d1 || 0.0f == d1;
     float d2 = d.y * om->up.y + d.x * om->up.x + d.z * om->up.z;
@@ -522,7 +522,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
             return;
         }
         case 0x3fe: {
-            if (!(*(unsigned*)(ped + 0x46c) & 0x100) || !veh || ped == (*(char**)&veh->m_driver))
+            if (!(*(unsigned*)(ped + 0x46c) & 0x100) || !veh || ped == (char*)veh->m_driver)
                 return;
             if (!((CTaskManager*)((char*)intel + 4))->FindActiveTaskByType(0x2c5))
                 return;
@@ -535,7 +535,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
                 r = range;
             CMatrix* m1 = *(CMatrix**)(ped + 0x14);
             CVector* p1 = m1 ? &m1->pos : (CVector*)(ped + 4);
-            CMatrix* m2 = (*(CMatrix**)&other->m_matrix);
+            CMatrix* m2 = other->m_matrix;
             CVector* p2 = m2 ? &m2->pos : (CVector*)((char*)other + 4);
             CVector d = {p2->x - p1->x, p2->y - p1->y, p2->z - p1->z};
             if (!(d.Magnitude() < r)) {
@@ -1004,7 +1004,8 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
 // 0x4cde70
 CEventHandler::CEventHandler(void* p) {
     ped = (char*)p;
-    *(short*)&history.field_18 = 0;
+    history.field_18 = 0;
+    history.field_19 = 0;
     history.task = 0;
     history.current = 0;
     history.temp = 0;
@@ -1399,7 +1400,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
     CTask* t;
     switch (e->field_e) {
         case 0xf4: {
-            int i = *(signed char*)((*(char**)&me->m_intelligence) + 0xd0);
+            int i = me->m_intelligence->m_NextEventResponseSequence;
             if (i < 0 || !g_ca5118_4ca[i * 16])
                 return;
             t = new CTaskComplexUseSequence(i);
@@ -1735,8 +1736,8 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent* ev, CTask* act
     CVector* pm = Pos_4c6((char*)me);
     CVector* po = Pos_4c6((char*)other);
     CVector d = {po->x - pm->x, po->y - pm->y, po->z - pm->z};
-    CMatrix* mm = (*(CMatrix**)&me->m_matrix);
-    CMatrix* om = (*(CMatrix**)&other->m_matrix);
+    CMatrix* mm = me->m_matrix;
+    CMatrix* om = other->m_matrix;
     bool frontal = d.y * mm->up.y + d.x * mm->up.x + d.z * mm->up.z >= 0.0f;
     bool behind = d.z * om->up.z + om->up.y * d.y + om->up.x * d.x <= 0.0f;
     int rank = other->m_nMoveState;
@@ -1745,12 +1746,12 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent* ev, CTask* act
     CTask* result = 0;
     bool keep = false;
     bool groupTask = false;
-    CPedIntelligence* intel = (*(CPedIntelligence**)&me->m_intelligence);
+    CPedIntelligence* intel = me->m_intelligence;
     CTask* follow = intel->Func_61d280(0x4b7);
-    CTask* walk = ((CTaskManager*)((*(char**)&me->m_intelligence) + 4))->FindActiveTaskByType(0x395);
-    CTask* t384 = ((*(CPedIntelligence**)&me->m_intelligence))->Func_61d280(0x384);
-    CTask* t38b = ((*(CPedIntelligence**)&me->m_intelligence))->Func_61d280(0x38b);
-    CTask* tf3 = ((*(CPedIntelligence**)&me->m_intelligence))->Func_61d280(0xf3);
+    CTask* walk = me->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x395);
+    CTask* t384 = me->m_intelligence->Func_61d280(0x384);
+    CTask* t38b = me->m_intelligence->Func_61d280(0x38b);
+    CTask* tf3 = me->m_intelligence->Func_61d280(0xf3);
     if (tf3 && !((CTaskComplexBeInGroup*)tf3)->m_nGroupId) {
         groupTask = true;
         if (gPedGroups[0].membership.CountMembers() <= 2)
@@ -1793,7 +1794,7 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent* ev, CTask* act
     if (((CPed*)other)->IsPlayer()) {
         m_SayTask = Say_4c6();
     } else {
-        CTaskManager* otm = (CTaskManager*)((*(char**)&other->m_intelligence) + 4);
+        CTaskManager* otm = other->m_intelligence->GetTaskManager();
         if (otm->Func_6ad8d0() && otm->Func_6ad8d0()->GetTaskType() == 0x391 && RandomFloat(0.0f, 1.0f) < 0.25f) {
             float r = RandomFloat(0.0f, 1.0f);
             if (r < 0.33f)

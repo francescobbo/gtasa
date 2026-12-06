@@ -2060,7 +2060,7 @@ void* CShadowCamera::SetFrameFrom(void* obj) {
     char* frame = *(char**)(camera + 4);
     char* src = *(char**)((char*)obj + 4);
     CVector* m = (CVector*)(frame + 0x10);
-    (*(CVector*)&m->x) = *(CVector*)(src + 0x10);
+    *m = *(CVector*)(src + 0x10);
     *(CVector*)((char*)m + 0x10) = *(CVector*)(src + 0x20);
     *(CVector*)((char*)m + 0x20) = *(CVector*)(src + 0x30);
     RwMatrixUpdate_8260c0(m);
@@ -4164,10 +4164,10 @@ void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, fl
 // 0x747400
 void StoreRealTimeShadow_747400(void* ent, float a2, float a3, float a4, float a5, float a6, float a7) {
     CPed* e = (CPed*)((char*)ent);
-    CRealTimeShadow* sh = (*(CRealTimeShadow**)&e->m_shadow);
+    CRealTimeShadow* sh = e->m_shadow;
     if (!sh)
         return;
-    CVector pos = *((*(char**)&e->m_matrix) ? (CVector*)((*(char**)&e->m_matrix) + 0x30) : (CVector*)(((char*)e) + 4));
+    CVector pos = e->m_matrix ? e->m_matrix->pos : *(CVector*)(((char*)e) + 4);
     if ((((char*)e)[0x36] & 7) == 3)
         ((CPed*)((char*)e))->GetBonePosition_600510(&pos, 0, 0);
     CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());

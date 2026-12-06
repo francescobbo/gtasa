@@ -488,7 +488,7 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
 
         if (FindPlayerVehicle(-1, false) != 0) {
             player = FindPlayerPed(-1);
-            int savedSlot = (int)*(char*)((*(int*)&player->m_playerData) + 0x20);
+            int savedSlot = (int)player->m_playerData->m_nChosenWeapon;
             ((CPed*)FindPlayerPed(-1))->SetCurrentWeaponSlot(savedSlot);
 
             player = FindPlayerPed(-1);

@@ -422,7 +422,7 @@ static CFxSystem* ExplosionFx_76a(const char* name, char* victim, float x, float
     CEntity* v = (CEntity*)victim;
     if (!v->m_rwObject)
         return 0;
-    float* m = ((RwObject*)v->m_rwObject)->parent->modelling;
+    float* m = v->m_rwObject->parent->modelling;
     if (!m) // sic: the frame's matrix address, never 0
         return 0;
     CVector* vp = v->GetPosition();
@@ -541,7 +541,7 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
                 CVector* engine = &mi->m_pVehicleStruct->m_avDummyPos[7];
                 CEntity* v = (CEntity*)victim;
                 if (v->m_rwObject) {
-                    float* m = ((RwObject*)v->m_rwObject)->parent->modelling;
+                    float* m = v->m_rwObject->parent->modelling;
                     if (m) { // sic: never 0
                         CFxSystem* s = gFxManager_b12650.CreateFxSystemByName("explosion_medium", engine, (RwMatrix_fx*)m, false);
                         if (s) {
@@ -810,7 +810,8 @@ void InitFxRecords_76ce20() {
         r->vel.y = 0;
         r->pos.x = 0;
         r->pos.y = 0;
-        *(short*)&r->active = 0;
+        r->active = 0;
+        r->flag = 0;
         r->weaponType = 0x16;
         r->pos.z = 0;
         r->vel.z = 0;
@@ -1865,7 +1866,7 @@ void CWeapon::Update(CPed* ped) {
                         char* anim = (char*)GetAssociation((char*)ped->m_rwObject, id);
                         if (!anim)
                             anim = (char*)GetAssociation((char*)ped->m_rwObject, info->Func_6b2350());
-                        bool busy = ((CPedIntelligence*)(*(char**)&ped->m_intelligence))->GetTaskUseGun() != 0;
+                        bool busy = ped->m_intelligence->GetTaskUseGun() != 0;
                         if (anim) {
                             float t = (float)(info->Func_76d590((ped->m_nPedFlags >> 26) & 1) * 0.001f);
                             if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
@@ -1927,7 +1928,7 @@ void CVehicle::Func_775260() {
     CPad* pad = ped->GetPad();
     if (!pad)
         return;
-    CWeapon* weapon = (CWeapon*)((char*)ped + 0x5a0) + (*(signed char*)&ped->m_currentWeaponSlot);
+    CWeapon* weapon = (CWeapon*)((char*)ped + 0x5a0) + ped->m_currentWeaponSlot;
     if (GetWeaponInfo_7771e0(weapon->type, 1)->slot != 4)
         return;
     if (vehicle->m_nVehicleSubType == 10) {
@@ -2112,18 +2113,18 @@ bool GenerateDamageEvent(char* ped_, char* by, int weapon, int damage, int piece
     if (!BloodOn()) goto L832;
     if (!Func_54d790()) goto L832;
     {
-        CTaskManager* intel = (CTaskManager*)((*(char**)&ped->m_intelligence) + 4);
+        CTaskManager* intel = ped->m_intelligence->GetTaskManager();
         if (!intel->GetSimplestActiveTask()) goto L832;
         CTask* task = intel->GetSimplestActiveTask();
         if (task->GetTaskType() != 0xda) goto L832;
-        clump = (*(char**)&ped->m_rwObject);
+        clump = (char*)ped->m_rwObject;
         assoc = (char*)FirstAssocWithFlag(clump, 0x800);
         anim = CAnimManager::BlendAnimation(clump, 0,assoc ? 0x27 : 0x24, g_8a251c);
         if (!anim) goto END;
         anim->SetCurrentTime(0.0f);
         {
-            short s = (*(short*)&anim->flags);
-            (*(short*)&anim->flags) = (short)((s & 0xfff7) | 1);
+            short s = anim->flags;
+            anim->flags = (unsigned short)((s & 0xfff7) | 1);
         }
         goto END;
     }
@@ -2149,7 +2150,7 @@ L832:
         evt.Func_4bb600(ped, true);
     type = evt.m_nAnimID;
     if ((unsigned)(type - 0x1c) <= 3) {
-        clump = (*(char**)&ped->m_rwObject);
+        clump = (char*)ped->m_rwObject;
         assoc = (char*)GetAssociation((char*)clump, type);
         if (!assoc) assoc = (char*)CAnimManager::AddAnimation(clump, evt.m_nAnimGroup, type);
         *(float*)(assoc + 0x18) = 0.0f;
@@ -2164,7 +2165,7 @@ L832:
         result = false;
         goto L98e;
     }
-    clump = (*(char**)&ped->m_rwObject);
+    clump = (char*)ped->m_rwObject;
     anim = CAnimManager::BlendAnimation(clump, evt.m_nAnimGroup, type, evt.m_fAnimBlend);
     anim->speed = evt.m_fAnimSpeed;
     evt.m_bAnimAdded = 1;
@@ -2182,14 +2183,14 @@ L98e:
     if (ped->m_nPedFlags & 0x100) {
         if (!(0.0f < ped->m_fHealth)) goto La22;
         {
-            CTaskManager* intel = (CTaskManager*)((*(char**)&ped->m_intelligence) + 4);
+            CTaskManager* intel = ped->m_intelligence->GetTaskManager();
             if (!intel->Func_6ad8d0()) goto La22;
             CTask* task = intel->Func_6ad8d0();
             if (task->GetTaskType() == 0x3fe) goto END;
         }
     }
 La22:
-    ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add(&evt, false);
+    ped->m_intelligence->GetEventGroup()->Add(&evt, false);
 
 END:
     return result;
@@ -3047,12 +3048,12 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
         owner->GetWeaponSkill(*weapon); // 0x5ff890; local_10 = FUN_007771e0(*weapon, skill): result not transcribed yet
     }
     if (pos == 0) {
-        if ((*(int*)&arg2->m_matrix) == 0) {
+        if (!arg2->m_matrix) {
             arg2->AllocateMatrix();                                                                             // 0x560570
-            ((CSimpleTransform*)((char*)arg2 + 4))->UpdateMatrix((CMatrix*)(intptr_t)(*(int*)&arg2->m_matrix)); // 0x5600f0
+            arg2->m_placement.UpdateMatrix(arg2->m_matrix);                                                     // 0x5600f0
         }
         float tmp[3];
-        float* m = (float*)MultiplyMatrixWithVector((CVector*)tmp, (CMatrix*)(intptr_t)(*(int*)&arg2->m_matrix), (CVector*)zero);
+        float* m = (float*)MultiplyMatrixWithVector((CVector*)tmp, arg2->m_matrix, (CVector*)zero);
         zero[0] = m[0];
         zero[1] = m[1];
         zero[2] = m[2];
@@ -3061,9 +3062,8 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
     }
     if ((char)weapon[5] != 0) {
         float heading;
-        if ((*(int*)&arg2->m_matrix) != 0) {
-            char* om = (char*)(intptr_t)(*(int*)&arg2->m_matrix);
-            heading = (float)atan2(-*(float*)(om + 0x10), *(float*)(om + 0x14)); // 0x8547ea is _CIatan2
+        if (arg2->m_matrix) {
+            heading = (float)atan2(-arg2->m_matrix->up.x, arg2->m_matrix->up.y); // 0x8547ea is _CIatan2
         } else
             heading = *(float*)((char*)arg2 + 0x10);
         float deg = (float)(heading * 180.0 / 3.1415927410125732);

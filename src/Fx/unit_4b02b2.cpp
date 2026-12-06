@@ -30,7 +30,7 @@ CFxFrustum* CFxManager::GetFrustumInfo() { return &m_frustum; }
 void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
     char* cam = (char*)camera;
     float vx = camera->viewWindow[1];
-    char* frame = (*(char**)&camera->parent);
+    char* frame = (char*)camera->parent;
     float vy = camera->viewWindow[0];
     float a = sqrt(vy * vy + vx * vx);
     float t = atan2(a, 1.0f) * 57.295826f;

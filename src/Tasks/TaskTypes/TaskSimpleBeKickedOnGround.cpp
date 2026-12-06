@@ -67,7 +67,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
 
     bVar2 = Func_54d790();
     if (bVar2 == 0) {
-        (*(unsigned char*)&this->field_8) = 1;
+        this->field_8 = 1;
         return;
     }
     puVar3 = FirstAssocWithFlag((int)(*(int*)(param_2 + 0x18)), (unsigned short)(0x800));

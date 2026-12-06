@@ -844,7 +844,7 @@ __declspec(noinline) CTask* CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(
         case 0x386: {
             CPed* ped = (CPed*)p;
             // the original inlines the matrix-or-placement position here instead of calling 0x404b30
-            const CVector& pos = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+            const CVector& pos = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
             const CVector& waypoint = ((CPointRoute*)field_c)->points[0];
             CVector direction = {waypoint.x - pos.x, waypoint.y - pos.y, waypoint.z - pos.z};
             direction.Normalise();

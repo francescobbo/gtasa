@@ -782,9 +782,9 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(2);
             CVehicle* v = (CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             float deg = gScriptParams[1].fParam;
-            float* p = (*(float**)&v->m_matrix) ? (*(float**)&v->m_matrix) + 12 : (float*)((char*)v + 4);
-            CVector pos = {p[0], p[1], p[2]};
-            CMatrix* m = (*(CMatrix**)&v->m_matrix);
+            CVector* p = v->m_matrix ? &v->m_matrix->pos : (CVector*)((char*)v + 4);
+            CVector pos = {p->x, p->y, p->z};
+            CMatrix* m = v->m_matrix;
             m->SetRotateZ(v->GetHeading());
             m->Func_5b14e0((float)(deg * 3.1415927410125732 / 180.0));
             m->Func_470200(pos);
@@ -817,12 +817,12 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 int k = v->Func_70b040();
                 if (k != 1 && k != 2)
                     continue;
-                if ((*(unsigned char*)&v->m_nVehicleUpperFlags) & 1)
+                if (v->m_vehicleFlagBytes[0] & 1)
                     continue;
                 if (v->m_modelIndex != gScriptParams[4].iParam && (gScriptParams[4].iParam >= 0 || !v->CanBeDeleted()))
                     continue;
-                float* p = (*(float**)&v->m_matrix) ? (*(float**)&v->m_matrix) + 12 : (float*)((char*)v + 4);
-                CVector d = {p[0] - px, p[1] - py, p[2] - pz};
+                CVector* p = v->m_matrix ? &v->m_matrix->pos : (CVector*)((char*)v + 4);
+                CVector d = {p->x - px, p->y - py, p->z - pz};
                 float dist = d.Magnitude();
                 if (r > dist && best > dist) {
                     best = dist;

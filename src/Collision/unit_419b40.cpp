@@ -398,9 +398,11 @@ CColPoint* CColPoint::Assign(const CColPoint* o) {
     normal.x = o->normal.x;
     normal.y = o->normal.y;
     normal.z = o->normal.z;
-    *(short*)&surfaceA = *(const short*)&o->surfaceA; // surfaceA, field_21
+    surfaceA = o->surfaceA;   // surfaceA, field_21 (the original copies both bytes as one short)
+    field_21 = o->field_21;
     field_22 = o->field_22;
-    *(short*)&surfaceB = *(const short*)&o->surfaceB; // surfaceB, field_24[0]
+    surfaceB = o->surfaceB;       // surfaceB, field_24[0] (the original copies both bytes as one short)
+    field_24[0] = o->field_24[0];
     field_24[1] = o->field_24[1];
     field_28 = o->field_28;
     return this;

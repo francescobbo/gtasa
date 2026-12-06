@@ -33,21 +33,24 @@ CCopPed::CCopPed(int copType) : CPed(6) {
             SetPendingWeapon(0x1c, 1000);
             SetCurrentWeapon(0x1c);
             sight = 50.0f;
-            (*(short*)&this->m_nWeaponShootingRate) = 0x4446;
+            this->m_nWeaponShootingRate = 0x46;
+            this->m_nWeaponAccuracy = 0x44;
             break;
         case 4:
             CPed::SetModelIndex(0x11e);
             SetPendingWeapon(0x1d, 1000);
             SetCurrentWeapon(0x1d);
             sight = 100.0f;
-            (*(short*)&this->m_nWeaponShootingRate) = 0x4c3c;
+            this->m_nWeaponShootingRate = 0x3c;
+            this->m_nWeaponAccuracy = 0x4c;
             break;
         case 5:
             CPed::SetModelIndex(0x11f);
             SetPendingWeapon(0x1f, 1000);
             SetCurrentWeapon(0x1f);
             sight = 100.0f;
-            (*(short*)&this->m_nWeaponShootingRate) = 0x5450;
+            this->m_nWeaponShootingRate = 0x50;
+            this->m_nWeaponAccuracy = 0x54;
             break;
         case 0:
             CPed::SetModelIndex(GetLoadedCopPed());
@@ -59,7 +62,8 @@ CCopPed::CCopPed(int copType) : CPed(6) {
             SetPendingWeapon(0x16, 1000);
             sight = 0.0f;
             p[0x71a] = 0x3c;
-            (*(short*)&this->m_currentWeaponSlot) = 0x1e00;
+            this->m_currentWeaponSlot = 0;
+            this->m_nWeaponShootingRate = 0x1e;
             break;
     }
     m_fArmour = sight;

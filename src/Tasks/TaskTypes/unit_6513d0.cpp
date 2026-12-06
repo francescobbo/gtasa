@@ -194,7 +194,7 @@ bool CTaskSimpleSetStayInSamePlace::ProcessPed(void* p_param_2) {
     int param_1 = (intptr_t)this;
     *(unsigned int*)(param_2 + 0x46c) =
         *(unsigned int*)(param_2 + 0x46c) ^
-        ((unsigned int)(*(unsigned char*)&this->m_StayInSamePlace) << 0x15 ^ *(unsigned int*)(param_2 + 0x46c)) & 0x200000;
+        ((unsigned int)this->m_StayInSamePlace << 0x15 ^ *(unsigned int*)(param_2 + 0x46c)) & 0x200000;
     return 1;
 }
 

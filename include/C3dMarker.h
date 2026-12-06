@@ -9,7 +9,7 @@ struct C3dMarker {
     CMatrix mat;         // +0x0
     char* atomic;        // +0x48 (cloned from the type's clump)
     void* material;      // +0x4c its first material
-    unsigned short type; // +0x50 0x101 = free
+    short type;          // +0x50 0x101 = free (read as a signed short by Render)
     bool placed;         // +0x52 placed this frame
     bool m_IsActive;     // +0x53 gta-reversed name (same offset, after placed; by use: set after the frame update, tested by the render loop, cleared with placed)
     int id;                   // +0x54

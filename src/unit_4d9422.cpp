@@ -498,7 +498,7 @@ CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* p0) {
 
 // 0x4e0a00
 CAnimBlendAssociation* NextAssocWithFlag(CAnimBlendAssociation* assoc, int flags) {
-    for (char* link = (*(char**)&assoc->link[0]); link; link = *reinterpret_cast<char**>(link)) {
+    for (char* link = (char*)assoc->link[0]; link; link = *reinterpret_cast<char**>(link)) {
         CAnimBlendAssociation* next = reinterpret_cast<CAnimBlendAssociation*>(link - 4);
         if (*reinterpret_cast<unsigned short*>(link + 0x2a) & flags)
             return next;

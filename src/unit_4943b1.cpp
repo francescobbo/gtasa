@@ -253,7 +253,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             }
             if (ped != -1) {
                 CPed* p = (CPed*)(char*)gPedPool->GetAtRef(ped);
-                ((CTaskManager*)((*(char**)&p->m_intelligence) + 4))->SetTaskSecondary((CTask*)task, slot);
+                p->m_intelligence->GetTaskManager()->SetTaskSecondary((CTask*)task, slot);
                 return 0;
             }
             void* t = new CTaskSimpleAffectSecondaryBehaviour(1, slot, (intptr_t)task);
@@ -431,18 +431,18 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(4);
             CObject* o = (CObject*)(char*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
             float* f = &gScriptParams[0].fParam;
-            CVector cur = (*(CVector*)&o->m_turnSpeed[0]);
+            CVector cur = o->m_vecTurnSpeed;
             CVector v = {(float)(f[1] / 50.0), (float)(f[2] / 50.0), (float)(f[3] / 50.0)};
             CVector r;
-            CVector* res = Multiply3x3_MV(&r, (*(CMatrix**)&o->m_matrix), &v);
+            CVector* res = Multiply3x3_MV(&r, o->m_matrix, &v);
             cur.x = cur.x + res->x;
             cur.y = cur.y + res->y;
             cur.z = cur.z + res->z;
-            if ((*(unsigned char*)&o->m_flags) & 4) {
+            if (o->m_flagBits.bit2) {
                 ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
                 ((CObject*)o)->AddToMovingList();
             }
-            (*(CVector*)&o->m_turnSpeed[0]) = cur;
+            o->m_vecTurnSpeed = cur;
             return 0;
         }
         case 0x5a2: { // object (handle): (x, y, z) * time step rotated by its matrix, applied by 0x45f520 / 50
@@ -452,8 +452,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             float ts = gTimeStep_494;
             CVector v = {ts * f[1], ts * f[2], ts * f[3]};
             CVector r;
-            v = *Multiply3x3_MV(&r, (*(CMatrix**)&o->m_matrix), &v);
-            if ((*(unsigned char*)&o->m_flags) & 4) {
+            v = *Multiply3x3_MV(&r, o->m_matrix, &v);
+            if (o->m_flagBits.bit2) {
                 ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
                 ((CObject*)o)->AddToMovingList();
             }
@@ -480,8 +480,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             v.x = (float)(v.x * 0.02);
             v.y = (float)(v.y * 0.02);
             v.z = (float)(v.z * 0.02);
-            if (!((*(unsigned char*)&o->m_flags) & 4)) {
-                CVector dir = (*(CVector*)&o->m_moveSpeed);
+            if (!(o->m_flagBits.bit2)) {
+                CVector dir = o->m_vecMoveSpeed;
                 dir.Normalise();
                 CVector dirCopy = dir;
                 if (dir.z != 1.0f) {
@@ -491,7 +491,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                     right.Normalise();
                     CVector up2 = *CrossProduct(&t2, &right, &dirCopy);
                     up2.Normalise();
-                    CVector sp = (*(CVector*)&o->m_moveSpeed);
+                    CVector sp = o->m_vecMoveSpeed;
                     float ax = v.x * right.x, ay = v.x * right.y, az = v.x * right.z;
                     sp.x = ax + sp.x;
                     sp.y = sp.y + ay;
@@ -504,11 +504,11 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                     sp.x = cx + sp.x;
                     sp.y = sp.y + cy;
                     sp.z = sp.z + cz;
-                    if ((*(unsigned char*)&o->m_flags) & 4) {
+                    if (o->m_flagBits.bit2) {
                         ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
                         ((CObject*)o)->AddToMovingList();
                     }
-                    (*(CVector*)&o->m_moveSpeed) = sp;
+                    o->m_vecMoveSpeed = sp;
                 }
             }
             return 0;
@@ -632,8 +632,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5a6: { // object (handle) turn speed in its own frame * 50 -> x, y, z
             CollectParameters(1);
             CObject* o = (CObject*)(char*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
-            CVector t = (*(CVector*)&o->m_turnSpeed[0]), r;
-            t = *Multiply3x3_VM(&r, &t, (*(void**)&o->m_matrix));
+            CVector t = o->m_vecTurnSpeed, r;
+            t = *Multiply3x3_VM(&r, &t, o->m_matrix);
             gScriptParams[0].fParam = (float)(t.x * 50.0);
             gScriptParams[1].fParam = (float)(t.y * 50.0);
             gScriptParams[2].fParam = (float)(t.z * 50.0);
@@ -1035,7 +1035,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CollectParameters(2);
             CVehicle* a = (CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             char* b = (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam);
-            (*(char**)&a->m_autoPilot.m_TargetEntity) = b;
+            a->m_autoPilot.m_TargetEntity = (CVehicle*)b;
             ((CEntity*)b)->RegisterReference((CEntity**)((char*)a + 0x41c));
             char kind = ((char*)a)[0x3ba];
             if (kind != 0x39 && kind != 0x3a)
@@ -1110,8 +1110,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             float r = gScriptParams[1].fParam;
             if (h != -1) {
                 CPed* ped = (CPed*)(char*)gPedPool->GetAtRef(h);
-                ((CPedIntelligence*)(*(char**)&ped->m_intelligence))->SetSeeingRange(r);
-                ((CPedIntelligence*)(*(char**)&ped->m_intelligence))->SetHearingRange(r);
+                ped->m_intelligence->SetSeeingRange(r);
+                ped->m_intelligence->SetHearingRange(r);
                 return 0;
             }
             for (CPtrNodeDouble* n = gMovingList_c100cc.first; n;) {
@@ -1247,7 +1247,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 if (t)
                     t = ::new (t) CTaskComplexBeInGroup(g, 1);
                 CEventScriptCommand ev(3, (CTask*)t, false);
-                ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add((CEvent*)&ev, false);
+                ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
             }
             gPedGroups[g].membership.SetLeader((CPed*)ped);
             gPedGroups[g].Process();
@@ -1263,7 +1263,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             if (t)
                 t = ::new (t) CTaskComplexBeInGroup(g, 0);
             CEventScriptCommand ev(3, (CTask*)t, false);
-            ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add((CEvent*)&ev, false);
+            ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
             CPedGroup* grp = &gPedGroups[g];
             if (grp->membership.CountFollowers() >= 7) {
                 CPed* l = grp->membership.GetLeader();
@@ -1279,7 +1279,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             if (leader->m_nPedFlags & 0x100)
                 veh = (((char*)leader->m_pVehicle));
             if (!veh) {
-                char* tk = (char*)((CPedIntelligence*)(*(char**)&leader->m_intelligence))->Func_61d280(0x2bd);
+                char* tk = (char*)leader->m_intelligence->Func_61d280(0x2bd);
                 if (!tk)
                     return 0;
                 veh = *(char**)(tk + 0xc);
@@ -1404,7 +1404,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 else
                     a->flags &= 0xfffe;
             } else {
-                ((CAnimAssoc*)a)->SetCurrentTime(*(float*)((*(char**)&a->hier) + 0x10) * gScriptParams[0].fParam);
+                ((CAnimAssoc*)a)->SetCurrentTime(a->hier->totalTime * gScriptParams[0].fParam);
             }
             return 0;
         }
@@ -1586,7 +1586,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             int dm = -1;
             if (gScriptParams[1].iParam != -1)
                 dm = GetActualScriptThingIndex(gScriptParams[1].iParam, 7);
-            ((*(CPedIntelligence**)&ped->m_intelligence))->SetPedDecisionMakerType(dm);
+            ped->m_intelligence->SetPedDecisionMakerType(dm);
             return 0;
         }
         case 0x60d: { // text draw edge (size, r, g, b, a) of the next text draw

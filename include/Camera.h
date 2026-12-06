@@ -5,6 +5,7 @@
 #include "Matrix.h"
 #include "Entity.h"
 #include "Cam.h"
+struct RwCamera; // RW SDK, only used by pointer (RwCamera.h)
 
 // 4-byte element of the camera's array at +0x960 (cleared by its ctor 0x515d10). Name and member from
 // gta-reversed (CCamPathSplines::m_pArrPathData): 0x5ca030 reads the cutscene splines into a new[] block here.
@@ -263,7 +264,7 @@ public:
     float m_fFOVSpeedAtStartInter; // +0x114 (gta-reversed name; 0x5397c0 adds it times the step)
     float m_fStartingBetaForInterPol; // +0x118
     float m_fStartingAlphaForInterPol; // +0x11c
-    int m_fPedOrientForBehindOrInFront;   // +0x120
+    float m_fPedOrientForBehindOrInFront; // +0x120 (float: the heading GetATanOfXY gives; written as float by unit_516ff4.cpp and unit_5d7270.cpp)
     float m_fCameraAverageSpeed; // +0x124 (gta-reversed name; the average over field 0x94 frames, 0x5397c0)
     float m_fCameraSpeedSoFar; // +0x128 (gta-reversed name)
     float m_fCamShakeForce; // +0x12c (gta-reversed name; CamShake 0x5397c0 and 0x517000)
@@ -278,7 +279,7 @@ public:
     float field_150; // +0x150 (0x5397c0 keeps it plus pi as a heading; not named)
     float field_154; // +0x154 (the reset 0x5d99d0 sets 1.0)
     char pad_158[0x164 - 0x158];                 // +0x158
-    unsigned int m_fAvoidTheGeometryProbsTimer; // +0x164 (reset to 0 by 0x520050) (gta-reversed, by use)
+    float m_fAvoidTheGeometryProbsTimer; // +0x164 (reset to 0 by 0x520050) (gta-reversed, by use)
     unsigned short field_168; // +0x168 (set to 1 or 0xffff by 0x520050: a sign)
     char pad_16a[2];                             // +0x16a
     float m_fWideScreenReductionAmount; // +0x16c (gta-reversed name; 1.0 while widescreen)
@@ -317,8 +318,8 @@ public:
     CVector m_vecAttachedCamOffset; // +0x938 TakeControlAttachToEntity (0x5190d0): the offset argument (gta-reversed, by use)
     CVector field_944; // +0x944 the look-at argument
     float m_fAttachedCamAngle;   // +0x950 the float argument (gta-reversed, by use)
-    void* m_pRwCamera; // +0x954 the RenderWare camera (0x518880) (gta-reversed, by use)
-    char* field_958; // +0x958 the followed entity (a registered reference)
+    RwCamera* m_pRwCamera; // +0x954 the RenderWare camera (0x518880) (gta-reversed, by use)
+    CEntity* field_958; // +0x958 the followed entity (a registered reference; uses in 0x516ff4 and 0x5d7270 are CEntity*)
     char* m_pAttachedEntity; // +0x95c a registered reference (0x5190d0: the vehicle, or the player's ped) (gta-reversed, by use)
     CCamPathSplines field_960[4]; // +0x960 (gta-reversed m_aPathArray)
     char pad_970;
@@ -348,7 +349,7 @@ public:
     short field_c30; // +0xc30 (gta-reversed m_nFadeInOutFlag; by use in 0x516ff4)
     char pad_c32[2]; // +0xc32
     int m_nModeObbeCamIsInForCar; // +0xc34 (gta-reversed, same default: 30, set in 0x516ff4)
-    unsigned short m_nModeToGoTo; // +0xc38 0x5190d0 sets 0x2f (gta-reversed, by use)
+    short m_nModeToGoTo; // +0xc38 0x5190d0 sets 0x2f (gta-reversed, by use)
     short m_nMusicFadingDirection; // +0xc3a (gta-reversed, same offset; by use in 0x516ff4)
     unsigned short m_nTypeOfSwitch; // +0xc3c the unsigned short argument of 0x5190d0 (gta-reversed, by use)
     char pad_c3e[2]; // +0xc3e
@@ -408,10 +409,10 @@ public:
 // +0x84/+0x88 push scale range, +0x8c kick period, +0x90 kick size.
 struct CCamShakeEntry_94 {
     float field_0, field_4, field_8;         // +0x0 angles
-    float field_c, field_10, field_14;       // +0xc limits
-    float field_18, field_1c, field_20;      // +0x18 random push range
+    CVector field_c;                         // +0xc limits (x, y, z: +0xc, +0x10, +0x14)
+    CVector field_18;                        // +0x18 random push range (x, y, z: +0x18, +0x1c, +0x20)
     float field_24, field_28, field_2c;      // +0x24 angular speed
-    float field_30, field_34, field_38;      // +0x30 damping
+    CVector field_30;                        // +0x30 damping (x, y, z: +0x30, +0x34, +0x38)
     char field_3c[0x48];                     // +0x3c CMatrix (kept as bytes)
     float field_84;                          // +0x84
     float field_88;                          // +0x88

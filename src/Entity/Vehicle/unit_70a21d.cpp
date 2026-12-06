@@ -232,7 +232,7 @@ void RestoreVehicleMaterials(void*);  // 0x4d2780
 // 0x70acd0
 void CVehicle::Func_70acd0() {
     typedef int(__cdecl * RenderStateSet)(int, int);
-    ((*(RenderStateSet*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x14, 2);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)2);
     CVehicle* vehicle = this;
     RestoreVehicleMaterials(vehicle->m_rwObject);
     if (vehicle->m_nVehicleType == 0)

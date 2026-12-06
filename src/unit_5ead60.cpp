@@ -972,8 +972,8 @@ void CVehicleSaveStructure::Construct(CVehicle* v) {
     m_nAlarmState = v->m_nAlarmState;
     m_nMaxPassengers = v->m_nMaxPassengers;
     field_54 = *(int*)&v->m_steerAngle;
-    field_58 = *(int*)&v->m_gasPedal;
-    field_5c = *(int*)&v->m_brakePedal;
+    field_58 = v->m_gasPedal;
+    field_5c = v->m_brakePedal;
     m_nVehicleUpperFlags = v->m_nVehicleUpperFlags;
     m_nVehicleLowerFlags = v->m_nVehicleLowerFlags;
 }
@@ -988,8 +988,8 @@ void CVehicleSaveStructure::Extract(CVehicle* v) {
     v->m_nAlarmState = m_nAlarmState;
     v->m_nMaxPassengers = m_nMaxPassengers;
     *(int*)&v->m_steerAngle = field_54;
-    *(int*)&v->m_gasPedal = field_58;
-    *(int*)&v->m_brakePedal = field_5c;
+    v->m_gasPedal = field_58;
+    v->m_brakePedal = field_5c;
     v->m_nVehicleUpperFlags = m_nVehicleUpperFlags;
     v->m_nVehicleLowerFlags = m_nVehicleLowerFlags;
 }
@@ -1837,9 +1837,9 @@ CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
 // 0x5f0190
 void CPedSaveStructure::Extract(CPed* ped) {
     if (!ped->m_matrix) {
-        ((CVector*)&ped->m_placement)->x = m_pos[0];
-        ((CVector*)&ped->m_placement)->y = m_pos[1];
-        ((CVector*)&ped->m_placement)->z = m_pos[2];
+        ped->m_placement.GetPos()->x = m_pos[0];
+        ped->m_placement.GetPos()->y = m_pos[1];
+        ped->m_placement.GetPos()->z = m_pos[2];
     } else {
         ped->m_matrix->pos.x = m_pos[0];
         ped->m_matrix->pos.y = m_pos[1];

@@ -372,7 +372,7 @@ void Func_767260(CEntity* e, float dist) {
         if (!(e->m_flags & 0x8000000))
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(1));
         bool lighting = e->SetupLighting();
-        char* object = static_cast<char*>(e->m_rwObject);
+        char* object = (char*)e->m_rwObject;
         if (object[0] == 1)
             Func_766ce0(model, object, alpha);
         else

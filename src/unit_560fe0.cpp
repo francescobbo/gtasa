@@ -178,7 +178,7 @@ void CPlayerInfo::Func_561590(char on, float radius) {
     if (on) {
         p1[0x1e] |= 4;
         Func_57fea0();
-        (*(unsigned short*)&pad->field_10e) |= 0x20;
+        pad->field_10e |= 0x20;
         Func_552b40();
         ((CPed*)d[0])->m_physicalFlags |= 0x400000;
         ((CPed*)d[0])->m_physicalFlags |= 0x40000;
@@ -204,7 +204,7 @@ void CPlayerInfo::Func_561590(char on, float radius) {
         return;
     }
     p1[0x1e] &= ~4;
-    (*(unsigned short*)&pad->field_10e) &= 0xffdf;
+    pad->field_10e &= 0xffdf;
     ((CPed*)d[0])->m_physicalFlags &= ~0x400000u;
     ((CPed*)d[0])->m_physicalFlags &= ~0x40000u;
     ((CPed*)d[0])->m_physicalFlags &= ~0x80000u;
@@ -652,7 +652,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
     CTask* t;
     if (veh->m_nVehicleType == 5) {
         // 0x56399d: boats, only without a driver
-        if ((*(int*)&veh->m_driver))
+        if (veh->m_driver)
             return;
         CTask* active = (CTask*)TaskMgr_562((CPed*)d[0])->Func_6ad8d0();
         if (active && !active->MakeAbortable((CPed*)d[0], 1, 0))

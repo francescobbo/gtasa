@@ -89,7 +89,7 @@ public:
     char field_421; // +0x421 goto point 1: y
     char pad_422[0xf0]; // +0x422
     char field_512; // +0x512 0x20-byte record (records at 0x512, 0x532, 0x552, 0x572); a short at +0 in some uses
-    char field_513; // +0x513
+    unsigned char field_513; // +0x513 (stored as 0xff by unit_5a74b0.cpp)
     float field_514; // +0x514
     float field_518; // +0x518
     float field_51c; // +0x51c
@@ -129,7 +129,7 @@ public:
     char pad_590[0x200]; // +0x590 the 16 x 0x20-byte infos (AddInteriorInfo)
     char m_furnitureGroupId; // +0x790 (gta-reversed name; by use: the group passed to GetFurniture in FurnishShop)
     char m_furnitureId; // +0x791 (gta-reversed name; by use: the id from GetRandomId(1, 0) in FurnishOffice)
-    char field_792; // +0x792 (GetRandomId(1, 1) in FurnishOffice)
+    unsigned char field_792; // +0x792 (GetRandomId(1, 1) in FurnishOffice)
     char pad_793[0x1]; // +0x793
 };
 typedef char Interior_c_size_check[sizeof(Interior_c) == 0x794 || sizeof(void*) != 4 ? 1 : -1];

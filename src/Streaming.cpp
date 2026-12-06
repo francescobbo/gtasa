@@ -22,6 +22,7 @@
 #include "PtrNode.h"
 #include "StreamingInfo_407.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 #include "VehicleModelInfo.h"
 #include "RwCamera.h"
 #include "Timer.h"
@@ -281,7 +282,7 @@ void InstanceSectorModels_4079d0(CPtrList* list) {
     for (CPtrNode* node = list->head; node;) {
         CEntity* entity = (CEntity*)node->item;
         node = node->next;
-        unsigned char area = ((unsigned char*)&entity->m_ScanCode)[3];
+        unsigned char area = entity->m_areaCode;
         if ((area == gCurrArea || area == 13) && !entity->m_rwObject)
             entity->CreateRwObject();
     }
@@ -1094,7 +1095,7 @@ bool RemoveUnusedSectorModels_409db0(CPtrList* list, int limit) {
         do {
             CEntity* entity = (CEntity*)node->item;
             node = node->next;
-            unsigned short& scanned = *(unsigned short*)&entity->m_ScanCode;
+            unsigned short& scanned = entity->m_ScanCode;
             if (scanned != code) {
                 if (entity->m_flags & 0x2400) {
                     scanned = code;
@@ -1124,7 +1125,7 @@ bool RemoveNonvisibleSectorModels_409e50(CPtrList* list, int limit) {
         do {
             CEntity* entity = (CEntity*)node->item;
             node = node->next;
-            unsigned short& scanned = *(unsigned short*)&entity->m_ScanCode;
+            unsigned short& scanned = entity->m_ScanCode;
             if (scanned != code) {
                 if (entity->m_flags & 0x2400) {
                     scanned = code;
@@ -2588,7 +2589,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         unsigned char area = *((unsigned char*)entity + 0x2f);
         if (!gLoadingScene_9dd099 && (!requireOnScreen || entity->IsOnScreen()) &&
             (area == gCurrArea || area == 0xd) && distance <= lodRange + 50.0 &&
-            distance <= *(float*)((*(char**)&model->m_pColModel) + 0x24) + farClip)
+            distance <= model->m_pColModel->m_boundSphereRadius + farClip)
             continue;
         CStreamingInfo& info = gStreamingInfo[id];
         if (info.next == -1 || (info.flags & flags))

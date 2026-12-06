@@ -6,6 +6,7 @@
 #include "RdataConsts.h"
 #include "ColSphere.h"
 #include "Buoyancy.h"
+#include "rw_min.h"
 #include "RideAnimData.h"
 #include "AnimBlendAssoc.h"
 #include "AnimBlendHierarchy.h"
@@ -221,13 +222,12 @@ void CBike::RemoveRefsToVehicle(int contact) {
         contacts[3] = 0;
 }
 
-float* RwFrameGetLTM(void* frame); // 0x8251a0
 // The world position of bike node a0 (frames at +0x5a0) is written to out; a missing node is reported.
 // 0x6e40f0
 void CBike::GetComponentWorldPosition(int a0, CVector* out) {
     void* frame = *(void**)((char*)this + 0x5a0 + a0 * 4);
     if (frame) {
-        float* ltm = RwFrameGetLTM(frame);
+        float* ltm = (float*)RwFrameGetLTM(frame);
         out->x = ltm[12];
         out->y = ltm[13];
         out->z = ltm[14];
@@ -255,7 +255,7 @@ void CBike::SetupDamageAfterLoad() {}
 // 0x6e5840
 void CBike::PlayCarHorn() {
     char* b = (char*)this;
-    unsigned short h = (*(unsigned short*)&this->m_nAlarmState);
+    unsigned short h = this->m_nAlarmState;
     if (h && h != 0xffff && (b[0x36] & 0xf8) != 0x28)
         return;
     if (this->m_hornTimer)
@@ -335,7 +335,7 @@ void CBike::SetupSuspensionLines() {
     CColModel* col = *(CColModel**)(model + 0x14);
     char* data = (char*)col->m_pColData;
     CColLine* lines = *(CColLine**)(data + 0x10);
-    char* root = *(char**)((*(char**)&this->m_rwObject) + 4);
+    char* root = (char*)this->m_rwObject->parent;
     char* handling = (char*)m_pHandlingData;
     bool firstSetup = lines[1].start.z == 99999.9921875f;
     bool buildLines = lines[0].start.z == 99999.9921875f;
@@ -540,7 +540,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
     if (impulse > 20.0f)
         bikeFlags &= ~0x10;
     CEntity* hit = (CEntity*)m_collisionEntity;
-    ApplyBikeImpact(this, m_collisionImpulse, (*(unsigned short*)&this->m_collisionPiece), hit,
+    ApplyBikeImpact(this, m_collisionImpulse, this->m_collisionPiece, hit,
                     (CVector*)((char*)bike + 0xec), (CVector*)((char*)bike + 0xe0));
     hit = (CEntity*)m_collisionEntity;
     if (hit && (hit->m_typeStatus & 7) == 2) {
@@ -549,7 +549,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
         hit->RegisterReference((CEntity**)((char*)bike + 0x50c));
     }
     if ((m_physicalFlags & 0x100000) ||
-        (hit && (hit->m_typeStatus & 7) == 1 && DotProduct((*(CVector*)&this->m_collisionNormal[0]), m_matrix->at) > 0.6f))
+        (hit && (hit->m_typeStatus & 7) == 1 && DotProduct(this->m_vecLastCollisionImpactVelocity, m_matrix->at) > 0.6f))
         return;
 
     float& health = this->m_fHealth;
@@ -560,7 +560,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
             ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() > (double)0.1f)
             FindPlayerPed(-1)->RaiseWantedLevel(1);
 
-        float damage = (impulse - 25.0f) * *(float*)((*(char**)&bike->m_pHandlingData) + 0xc8);
+        float damage = (impulse - 25.0f) * bike->m_pHandling->m_fCollisionDamageMultiplier;
         if (damage > 0.0f) {
             CPed* driver = this->m_driver;
             if (damage > 20.0f && driver && hit && (hit->m_typeStatus & 7) == 2 &&
@@ -581,7 +581,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
         }
     }
     if (health < 250.0f && !(bikeFlags & 0x40)) {
-        (*(int*)&this->m_fireTimer) = 0;
+        this->m_fireTimer = 0.0f;
         bikeFlags |= 0x40;
         this->m_fireDamageEntity = hit;
         if (hit)
@@ -791,6 +791,7 @@ static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: k
 }
 
 // file scope so the tracer's --func substring match selects ProcessControl alone
+// Only to match: the original loads x, z, y and stores z, x, y as dwords; `d = s` loses CBike::ProcessControl (0x6e7b10).
 static __forceinline void BikeDampCopy_Go(CVector& d, const CVector& s) {
     int x = *(const int*)&s.x;
     int z = *(const int*)&s.z;
@@ -1924,8 +1925,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
             float limit = (float)((ped->Func_5fb600() + 1.0) * 3.5);
             if (vehicle->m_nVehicleSubType == 2)
                 limit = limit + limit;
-            char* handling = (*(char**)&v->m_pHandlingData);
-            float mass = *(float*)(handling + 0x8c);
+            float mass = v->m_pHandling->m_transmissionData.m_MaxReverseVelocity; // +0x8c, the local's name is unverified
             if (forward < limit * mass &&
                 ((short)wheelsOnGround > 0 ||
                  (vehicle->m_matrix->at.z < -0.5f && gTimeMs - (unsigned)vehicle->m_lastCollisionTime < 100))) {
@@ -2019,7 +2019,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
             if (!(pitchTarget > (double)0.1f))
                 pitchTarget = 0.1f;
         } else if (0.5f < vehicle->m_gasPedal && pitchTarget <= 0.0f &&
-                   forward < *(float*)((*(char**)&v->m_pHandlingData) + 0x88) * (double)0.3f &&
+                   forward < v->m_pHandling->m_transmissionData.m_MaxFlatVelocity * (double)0.3f &&
                    !(-0.3f > pitchTarget))
             pitchTarget = -0.3f;
         float absSteer = fabsf(steer);
@@ -2185,7 +2185,7 @@ void CBike::Func_6e6780(CPed* ped) {
             static const int left[5] = {0x22, 0x23, 0x24, 0x21, 0x20};
             MoveArm_6e6(hier, &handlebar, grip, left, 0.75, 0.4000000059604645, 0x12e, player);
         }
-        *(short*)&m_nFixLeftHand = 0;
+        *(short*)&m_nFixLeftHand = 0; // pun kept: one 16-bit store over m_nFixLeftHand and m_nFixRightHand; CBike::ProcessControl (0x6e7b10) matches only with it
     }
     handlebar.~CMatrix();
     frame.~CMatrix();
@@ -2199,17 +2199,17 @@ void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
 void CBike::SetModelIndex(int param_2) {
     int param_1 = (intptr_t)this;
     CVehicle::SetModelIndex((int)(param_2));
-    (*(unsigned int*)&this->m_aBikeNodes[0]) = 0;
-    (*(unsigned int*)&this->m_aBikeNodes[1]) = 0;
-    (*(unsigned int*)&this->m_aBikeNodes[2]) = 0;
-    (*(unsigned int*)&this->m_aBikeNodes[3]) = 0;
-    (*(unsigned int*)&this->m_aBikeNodes[4]) = 0;
-    (*(unsigned int*)&this->m_aBikeNodes[5]) = 0;
-    (*(unsigned int*)&this->m_aBikeNodes[6]) = 0;
-    (*(unsigned int*)&this->m_aBikeNodes[7]) = 0;
-    (*(unsigned int*)&this->m_aBikeNodes[8]) = 0;
-    (*(unsigned int*)&this->m_aBikeNodes[9]) = 0;
-    BikeClumpNodes((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x5a0)));
+    this->m_aBikeNodes[0] = 0;
+    this->m_aBikeNodes[1] = 0;
+    this->m_aBikeNodes[2] = 0;
+    this->m_aBikeNodes[3] = 0;
+    this->m_aBikeNodes[4] = 0;
+    this->m_aBikeNodes[5] = 0;
+    this->m_aBikeNodes[6] = 0;
+    this->m_aBikeNodes[7] = 0;
+    this->m_aBikeNodes[8] = 0;
+    this->m_aBikeNodes[9] = 0;
+    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)(param_1 + 0x5a0)));
     return;
 }
 
@@ -2239,7 +2239,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     unsigned short* local_c;
     int local_8;
 
-    local_8 = (*(int*)&this->m_aBikeNodes[1]);
+    local_8 = (intptr_t)this->m_aBikeNodes[1];
     local_c = (unsigned short*)param_2[0xb];
     iVar1 = ((unsigned)(intptr_t)gModelInfos[this->m_modelIndex]);
     puVar4 = (unsigned int*)GetColModel();
@@ -2253,7 +2253,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     param_2[3] = puVar4[3];
     param_2[4] = puVar4[4];
     param_2[5] = puVar4[5];
-    iVar2 = (*(int*)&this->m_aBikeNodes[4]);
+    iVar2 = (intptr_t)this->m_aBikeNodes[4];
     puVar6 = (unsigned int*)(iVar2 + 0x10);
     puVar7 = local_5c;
     for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {
@@ -2272,7 +2272,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     local_10 = *(float*)(iVar1 + 0x40) * (float)g_8a1dd0;
     local_14 = local_24;
     ((CColSphere*)(*(unsigned int**)(local_c + 4)))->Set_41aa80(local_10, *(CVector*)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xd), (unsigned char)(0xff));
-    iVar2 = (*(int*)&this->m_aBikeNodes[5]);
+    iVar2 = (intptr_t)this->m_aBikeNodes[5];
     puVar6 = (unsigned int*)(iVar2 + 0x10);
     puVar7 = local_5c;
     for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {

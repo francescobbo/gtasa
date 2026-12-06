@@ -31,7 +31,7 @@ CTask* CTaskSimpleUseAtm::Clone() { return new CTaskSimpleUseAtm(); }
 // 0x4938d0 target: ??0CTaskSimpleLookAbout@@QAE@H@Z
 
 // 0x493920
-int CTaskSimpleRunTimedAnim::GetTaskType() { return (*(unsigned short*)&this->field_30); }
+int CTaskSimpleRunTimedAnim::GetTaskType() { return this->field_30; }
 
 // 0x493930
 CTask* CTaskSimpleLookAbout::Clone() { return new CTaskSimpleLookAbout(m_durationMs); }
@@ -78,10 +78,10 @@ bool CTaskSimpleSay::MakeAbortable(void* a, int b, void* c) { return true; }
 // 0x493dd0
 CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
     char* p = (char*)this;
-    (*(int*)&this->field_28.start) = 0;
-    (*(int*)&this->field_28.length) = 0;
+    this->field_28.start = 0;
+    this->field_28.length = 0;
     (*(short*)&this->field_28.set) = 0;
-    (*(int*)&this->field_34) = 0;
+    this->field_34 = 0;
 }
 
 // 0x493e20
@@ -90,7 +90,7 @@ CTask* CTaskComplexWanderStandard::Clone() {
     if (!storage)
         return 0;
     const char* bytes = (const char*)this;
-    return ::new (storage) CTaskComplexWanderStandard((*(const int*)&this->m_nMoveState),
+    return ::new (storage) CTaskComplexWanderStandard(this->m_nMoveState,
                                                       bytes[0x10], bytes[0x24] & 1);
 }
 
@@ -102,10 +102,10 @@ int CTaskComplexWanderStandard::GetWanderType() { return 0; }
 // 0x493f00
 CTaskComplexWanderCriminal::CTaskComplexWanderCriminal(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
     char* p = (char*)this;
-    (*(int*)&this->field_28.start) = 0;
-    (*(int*)&this->field_28.length) = 0;
+    this->field_28.start = 0;
+    this->field_28.length = 0;
     (*(short*)&this->field_28.set) = 0;
-    (*(int*)&this->field_34) = 0;
+    this->field_34 = 0;
 }
 
 // 0x493f50
@@ -114,7 +114,7 @@ CTask* CTaskComplexWanderCriminal::Clone() {
     if (!storage)
         return 0;
     const char* bytes = (const char*)this;
-    return ::new (storage) CTaskComplexWanderCriminal((*(const int*)&this->m_nMoveState), bytes[0x10], bytes[0x24] & 1);
+    return ::new (storage) CTaskComplexWanderCriminal(this->m_nMoveState,bytes[0x10], bytes[0x24] & 1);
 }
 
 // 0x494000 target: ??_GCTaskComplexWanderCriminal@@UAEPAXI@Z
@@ -145,17 +145,17 @@ bool CTaskSimplePause::MakeAbortable(void* p0, int a1, void* p2) {
 bool CTaskSimplePause::ProcessPed(void*) {
     char* b = (char*)this;
     if (!b[0x10]) {
-        (*(unsigned int*)&this->field_8) = gTimeMs;
+        this->field_8 = gTimeMs;
         this->field_c = this->m_PauseIntervalMs;
         b[0x10] = 1;
         if (!b[0x10])
             return false;
     }
     if (b[0x11]) {
-        (*(unsigned int*)&this->field_8) = gTimeMs;
+        this->field_8 = gTimeMs;
         b[0x11] = 0;
     }
-    return (*(unsigned int*)&this->field_c) + (*(unsigned int*)&this->field_8) <= gTimeMs;
+    return this->field_c + this->field_8 <= gTimeMs;
 }
 
 // 0x494190 target: ??_GCTaskSimplePause@@UAEPAXI@Z

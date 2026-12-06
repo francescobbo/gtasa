@@ -302,8 +302,8 @@ int Func_57b710(float x, float y, float z, float radius) {
             continue;
         if (!((CPed*)((char*)e))->IsAlive())
             continue;
-        float* v = (*(char**)&e->m_matrix) ? (float*)((*(char**)&e->m_matrix) + 0x30) : (float*)(((char*)e) + 4);
-        float dx = x - v[0], dy = y - v[1], dz = z - v[2];
+        CVector* v = e->m_matrix ? &e->m_matrix->pos : (CVector*)(((char*)e) + 4);
+        float dx = x - v->x, dy = y - v->y, dz = z - v->z;
         if (sqrtf(dx * dx + dy * dy + dz * dz) < radius)
             n++;
     }
@@ -362,13 +362,13 @@ bool CWanted::Func_57b930(void* a0, int a1) {
     }
     // the position: the matrix's +0x30 when there is one, else the entity's +4
     CPed* ref = (CPed*)(FindPlayerPed(-1));
-    float* rp = (*(char**)&ref->m_matrix) ? (float*)((*(char**)&ref->m_matrix) + 0x30) : (float*)(((char*)ref) + 4);
+    CVector* rp = ref->m_matrix ? &ref->m_matrix->pos : (CVector*)(((char*)ref) + 4);
     for (int i = 0; i < n; i++) {
         char* e = (char*)list[i];
         float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
-        float dx = rp[0] - p[0];
-        float dy = rp[1] - p[1];
-        float dz = rp[2] - p[2];
+        float dx = rp->x - p[0];
+        float dy = rp->y - p[1];
+        float dz = rp->z - p[2];
         dist[i] = dx * dx + dy * dy + dz * dz;
     }
     float big = g_8a3e6c;
@@ -556,7 +556,7 @@ void CWanted::Func_57be60() {
             do {
                 if (*(int*)(iVar1 + iVar3 * 4) == iVar2) {
                     *(unsigned int*)(iVar1 + iVar3 * 4) = 0;
-                    (*(char*)&this->m_NumCopsInPursuit) = (*(char*)&this->m_NumCopsInPursuit) + -1;
+                    this->m_NumCopsInPursuit = this->m_NumCopsInPursuit + -1;
                     break;
                 }
                 iVar3 = iVar3 + 1;

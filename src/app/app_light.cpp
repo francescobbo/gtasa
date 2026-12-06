@@ -479,8 +479,8 @@ void* CMemoryHeap::Malloc(unsigned size) {
     HeapFreeBlockDesc* p;
     for (p = (HeapFreeBlockDesc*)h[6]; (char*)p != (char*)(h + 8); p = p->m_Next) {
         if (*(unsigned*)p >= size) {
-            *(char**)((*(char**)&p->m_Next) + 0x14) = (*(char**)&p->m_Prev);
-            *(char**)((*(char**)&p->m_Prev) + 0x10) = (*(char**)&p->m_Next);
+            p->m_Next->m_Prev = p->m_Prev;
+            p->m_Prev->m_Next = p->m_Next;
             FillInBlockData(p, (HeapBlockDesc*)((char*)p + 0x10 + *(unsigned*)p), size);
             return (char*)p + 0x10;
         }
@@ -578,8 +578,8 @@ void* CMemoryHeap::Func_763890(void* p, unsigned* pOld, unsigned align) {
     int saved = m_nMemId;
     m_nMemId = *(short*)((char*)p - 0xa);
     char* newp = (char*)N + 0x10;
-    *(char**)((*(char**)&N->m_Next) + 0x14) = (*(char**)&N->m_Prev);
-    *(char**)((*(char**)&N->m_Prev) + 0x10) = (*(char**)&N->m_Next);
+    N->m_Next->m_Prev = N->m_Prev;
+    N->m_Prev->m_Next = N->m_Next;
     FillInBlockData(N, (HeapBlockDesc*)((char*)N + *(unsigned*)(char*)N + 0x10), sA);
     m_nMemId = saved;
     memmove(newp, p, old - (uintptr_t)p);

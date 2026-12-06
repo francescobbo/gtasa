@@ -882,7 +882,8 @@ bool Func_5801d0(CPtrNode** list, void* line, void* colPoint, float* dist, CEnti
             wheels = true;
             tmpModel.m_pColData = &tmpData;
             tmpData.field_6 = 0;
-            *(int*)&tmpData.m_nNumSpheres = 6;
+            tmpData.m_nNumSpheres = 6;
+            tmpData.m_nNumBoxes = 0;
             tmpData.m_nNumTriangles = 0;
         }
     }
@@ -1170,7 +1171,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             sph.Set_41aa80(dist, localCenter, 0, 0, 0xff);
             CColModel* colModel = (CColModel*)((char*)e->GetColModel());
             CColBox box;
-            box.Set(*(const CVector*)((char*)colModel), (*(const CVector*)&colModel->m_vecMax), 0, 0, 0xff);
+            box.Set(*(const CVector*)((char*)colModel), colModel->m_vecMax, 0, 0, 0xff);
             float minDistSq = 1e+05f;
             char colPoint[0x2c];
             CVector hitOff;
@@ -2046,13 +2047,13 @@ void Func_57cc50(CPtrNode** list, float x1, float y1, float x2, float y2, float 
             continue;
         if (!((v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->x > bx1 && (v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->x < bx2 && (v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->y > by1 && (v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->y < by2))
             continue;
-        if (!((*(unsigned int*)&v->m_nVehicleUpperFlags) & 1)) // CVehicle declares no fields this far (CTrain pads from 0x138)
+        if (!(v->m_nVehicleUpperFlags & 1)) // CVehicle declares no fields this far (CTrain pads from 0x138)
             continue;
         char m = ((char*)v)[0x3ba];
         if (m != 2 && m != 3 && m != 4 && m != 5 && m != 0x3d && m != 0x3c)
             continue;
         ((char*)v)[0x3bb] = 1;
-        (*(unsigned int*)&v->m_autoPilot.m_nTempActionTime) = gTimeMs + 2000;
+        v->m_autoPilot.m_nTempActionTime = gTimeMs + 2000;
         bool touches = false;
         char* col = *(char**)(v->GetColModel() + 0x2c); // the col data: +0 sphere count, +8 spheres (0x14 each)
         for (int i = 0; i < *(short*)col; i++) {
@@ -2873,7 +2874,7 @@ void Func_582bd0(CEntity* e) {
         if (2.0 > hh)
             hh = 2.0f;
         CVector c = *Pos_57e(e);
-        short* cd = *(short**)((*(char**)&mi->m_pColModel) + 0x2c); // the col data
+        short* cd = (short*)mi->m_pColModel->m_pColData; // the col data (type conflict: CColData read as short*)
         if (!cd)
             goto done;
         if (cd[1] == 1) {

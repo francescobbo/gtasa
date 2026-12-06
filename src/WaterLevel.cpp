@@ -470,7 +470,7 @@ void MarkVisibleWater_721380() {
     p[4].x = 0.0f;
     p[4].y = 0.0f;
     p[4].z = 0.0f;
-    RwV3dTransformPoints(p, p, 5, (*(char**)&g_bfcd9c->object.object.parent) + 0x10);
+    RwV3dTransformPoints(p, p, 5, g_bfcd9c->object.object.parent->modelling);
     float b[10];
     for (int i = 0; i < 5; i++) {
         b[i * 2] = p[i].x / 500.0 + 6.0;

@@ -31,7 +31,7 @@ void* FindRenderableComponentAtomic(void* atomic, void* out) {
 
 // 0x6ce140
 void CAutomobile::SetupModelNodes() {
-    void** p = m_aCarNodes;
+    RwFrame** p = m_aCarNodes;
     p[0] = 0;
     p[1] = 0;
     p[2] = 0;
@@ -78,7 +78,7 @@ void CAutomobile::Func_6ce1a0() {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
     float wr = mi->m_fWheelSizeFront * 0.5;
     unsigned char st = m_typeStatus >> 3;
-    if (st != 0 && (st != 3 || (*(char*)&this->m_nCreatedBy) != 2 || this->m_vehicleSpecialColIndex < 0))
+    if (st != 0 && (st != 3 || this->m_nCreatedBy != 2 || this->m_vehicleSpecialColIndex < 0))
         return;
     if (this->m_nHandlingFlags & 0x40000)
         return;
@@ -109,9 +109,9 @@ void CAutomobile::Func_6ce1a0() {
         CVector wp;
         mi->GetWheelPosn(0, &wp, 0);
         maxD = maxD - wp.z;
-        char* hd = (*(char**)&this->m_pHandlingData);
-        up = *(float*)(hd + 0xb8);
-        lo = *(float*)(hd + 0xbc);
+        tHandlingData* hd = this->m_pHandling;
+        up = hd->m_fSuspensionUpperLimit;
+        lo = hd->m_fSuspensionLowerLimit;
         float l = up - lo;
         if (this->m_nHandlingFlags & 0x10000)
             l = l * 1.5;
@@ -327,40 +327,40 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     short model = this->m_modelIndex;
     void* pad = 0; // the driver's pad (decomp local_20, which treated it as a float)
     if (model == 0x1bb || model == 0x1e6 || model == 0x196 || model == 0x20c || model == 0x250 || model == 0x212)
-        (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
+        this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
     if ((this->m_typeStatus & 0xf8) == 0) {
-        if ((*(void**)&this->m_driver) == 0)
+        if (this->m_driver == 0)
             return false;
         if (!this->m_driver->IsPlayer())
             return false;
         if (g_9e2307 != 0)
             return false;
         pad = this->m_driver->GetPad();
-    } else if ((*(signed char*)&this->m_nCreatedBy) != 2 || a0 < 0.0f ||
+    } else if (this->m_nCreatedBy != 2 || a0 < 0.0f ||
                (model != 0x1bb && model != 0x1e6 && model != 0x196 && model != 0x20c && model != 0x250 &&
                 model != 0x220 && model != 0x212)) {
         return false;
     }
     model = this->m_modelIndex;
     if (model == 0x20c || model == 0x220) {
-        (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
+        this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
         if (!(a0 != a0) && ((0.0f < a0) != (a0 == 0.0f))) {
-            (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef((float)g_94a404 * a0);
+            this->m_wMiscComponentAngle = (short)RoundDraft_6cef((float)g_94a404 * a0);
             return false;
         }
         if (pad != 0) {
             if ((double)GetCarGunUpDown(pad, 0) < g_8a24c0) {
                 GetCarGunUpDown(pad, 0);
                 short d = _ftol2_sse();
-                (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef(Min((float)g_94a404, (float)(int)((unsigned)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) - (unsigned)(unsigned short)d)));
+                this->m_wMiscComponentAngle = (short)RoundDraft_6cef(Min((float)g_94a404, (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)d)));
                 return false;
             }
-            if ((*(short*)&this->m_wMiscComponentAngle) != 0) {
+            if (this->m_wMiscComponentAngle != 0) {
                 GetCarGunUpDown(pad, 0);
-                float f = (float)(int)((unsigned)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) - (unsigned)(unsigned short)_ftol2_sse());
+                float f = (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)_ftol2_sse());
                 if (f < g_8a1dd8)
                     f = 0.0f;
-                (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef(f);
+                this->m_wMiscComponentAngle = (short)RoundDraft_6cef(f);
             }
         }
         return false;
@@ -376,54 +376,54 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         if (!skip && fabsf((float)(int)GetCarGunUpDown(pad, 0)) <= g_8bc368)
             skip = true;
         if (skip) {
-            (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
+            this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
             return false;
         }
     }
-    (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
+    this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
     if (a0 != a0 || ((0.0f < a0) == (a0 == 0.0f))) {
         if (model == 0x212)
             GetCarGunUpDown(pad, 0);
         GetCarGunUpDown(pad, 0);
         short t = _ftol2_sse();
-        if ((int)(t + (unsigned short)(*(short*)&this->m_wMiscComponentAngle)) < 0) {
-            (*(short*)&this->m_wMiscComponentAngle) = 0;
+        if ((int)(t + (unsigned short)this->m_wMiscComponentAngle) < 0) {
+            this->m_wMiscComponentAngle = 0;
         } else {
             GetCarGunUpDown(pad, 0);
-            (*(short*)&this->m_wMiscComponentAngle) = (short)(_ftol2_sse() + (*(short*)&this->m_wMiscComponentAngle));
+            this->m_wMiscComponentAngle = (short)(_ftol2_sse() + this->m_wMiscComponentAngle);
         }
-        if ((int)g_94a404 < (int)(unsigned short)(*(short*)&this->m_wMiscComponentAngle))
-            (*(short*)&this->m_wMiscComponentAngle) = g_94a404;
+        if ((int)g_94a404 < (int)(unsigned short)this->m_wMiscComponentAngle)
+            this->m_wMiscComponentAngle = g_94a404;
     } else {
-        (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef((float)g_94a404 * a0);
+        this->m_wMiscComponentAngle = (short)RoundDraft_6cef((float)g_94a404 * a0);
     }
     // the body matrix (decomp local_d8, filled by the CMatrix setters) and the base position it moves about
     char matBuf[0x48];
     CMatrix* mat = (CMatrix*)matBuf;
     float base[3] = {0.0f, 0.0f, 0.0f};
     if (model == 0x1e6 && this->m_aCarNodes[20] != 0) {
-        mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_8a4168);
+        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_8a4168);
         char* m = (char*)this->m_aCarNodes[20];
         base[0] = *(float*)(m + 0x40);
         base[1] = *(float*)(m + 0x44);
         base[2] = *(float*)(m + 0x48);
     } else if (model == 0x196 && this->m_nVehicleSubType == 1 && this->m_aCarNodes[22] != 0) {
-        mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_94b3a4);
+        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3a4);
         char* m = (char*)this->m_aCarNodes[22];
         base[0] = *(float*)(m + 0x40);
         base[1] = *(float*)(m + 0x44);
         base[2] = *(float*)(m + 0x48);
     } else if (model == 0x250 && this->m_aCarNodes[24] != 0) {
-        mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_94b3ec);
+        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3ec);
         char* m = (char*)this->m_aCarNodes[24];
         base[0] = *(float*)(m + 0x40);
         base[1] = *(float*)(m + 0x44);
         base[2] = *(float*)(m + 0x48);
     } else if (model != 0x1bb || this->m_aCarNodes[20] == 0) {
         if (model == 0x212 && this->m_aCarNodes[20] != 0)
-            mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_8bc478);
+            mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)this->m_wMiscComponentAngle * g_8bc478);
     } else {
-        mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_8bc480);
+        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_8bc480);
         char* m = (char*)this->m_aCarNodes[20];
         base[0] = *(float*)(m + 0x40);
         base[1] = *(float*)(m + 0x44);

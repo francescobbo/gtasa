@@ -13,10 +13,8 @@ CTaskComplexTrackEntity::CTaskComplexTrackEntity(CEntity* e, CVector offset, uns
     m_expirationInterval = 0;
     field_38 = 0;
     m_rangeMin = a7;
-    field_10 = *(int*)&offset.x;
+    field_10 = offset;
     m_rangeMax = a8;
-    field_14 = *(int*)&offset.y;
-    field_18 = *(int*)&offset.z;
     field_1c = a5;
     field_20 = a6;
     m_toTrack = e;
@@ -50,7 +48,7 @@ CTask* CTaskComplexTrackEntity::Clone() {
         offset = m_expirationInterval - gTimeMs + m_someStartTimeMs;
     else
         offset = field_20;
-    CTaskComplexTrackEntity* copy = new CTaskComplexTrackEntity(m_toTrack, *(CVector*)&field_10, field_1c, offset, m_rangeMin, m_rangeMax, field_2c);
+    CTaskComplexTrackEntity* copy = new CTaskComplexTrackEntity(m_toTrack, field_10, field_1c, offset, m_rangeMin, m_rangeMax, field_2c);
     copy->m_fMoveRatio = m_fMoveRatio; // sic: no null check, as in the original
     return copy;
 }
@@ -66,18 +64,14 @@ void* CTaskComplexTrackEntity::CreateNextSubTask(void* p) {
         return 0;
     CTask* sub = m_pSubTask;
     if (sub != 0 && ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) == 0xcb) {
-        if ((*(float*)&this->field_40[16]) < m_rangeMin * m_rangeMin) {
+        if (field_50 < m_rangeMin * m_rangeMin) {
             // the target is nearer than the fine radius: a GoToPointFine task
-            CVector vec;
-            *(int*)&vec.x = (*(int*)&this->field_40[4]);
-            *(int*)&vec.y = (*(int*)&this->field_40[8]);
-            *(int*)&vec.z = (*(int*)&this->field_40[12]);
+            CVector vec = field_44;
             return new CTaskSimpleGoToPointFine(this->m_fMoveRatio, vec, g_8a1f3c, 0);
         }
         CEntity* e = m_toTrack;
-        int r14 = (*(int*)&e->m_matrix);
-        int target = r14 != 0 ? r14 + 0x30 : (intptr_t)(((char*)e) + 4);
-        return new CTaskComplexFollowNodeRoute(6, (CVector*)target, g_8a1e20, gTrackEntityF_8a23c4, gTrackEntityF_8bae20, false, -1, true);
+        CVector* target = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+        return new CTaskComplexFollowNodeRoute(6, target,g_8a1e20, gTrackEntityF_8a23c4, gTrackEntityF_8bae20, false, -1, true);
     }
     return new CTaskSimpleStandStill(0x32, false, false, g_8a251c);
 }

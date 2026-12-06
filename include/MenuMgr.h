@@ -92,20 +92,20 @@ public:
     int m_KeyPressedCode; // +0x38 RsKeyCodes in gta-reversed, -1 = no key (the pressed key of the rebind page)
     int field_3c;   // +0x3c
     float field_40; // +0x40
-    char m_bShowSubtitles;  // +0x44 (gta-reversed, by use)
+    unsigned char m_bShowSubtitles;  // +0x44 bool in gta-reversed; the code reads it as a byte (unit_586ad0.cpp)
     char m_ShowLocationsBlips;  // +0x45 (gta-reversed, by use)
     char m_ShowContactsBlips;  // +0x46 (gta-reversed, by use)
     char m_ShowMissionBlips;  // +0x47 (gta-reversed, by use)
     char m_ShowOtherBlips;  // +0x48 (gta-reversed, by use)
     char m_ShowGangAreaBlips;  // +0x49 (gta-reversed, by use)
-    char m_bMapLegend;  // +0x4a (gta-reversed, by use)
+    unsigned char m_bMapLegend;  // +0x4a bool in gta-reversed; the code reads it as a byte (unit_586ad0.cpp)
     char m_bWidescreenOn;  // +0x4b (gta-reversed, by use)
     char m_bPrefsFrameLimiter;  // +0x4c (gta-reversed, by use)
-    char m_bRadioAutoSelect;  // +0x4d (gta-reversed, by use)
+    unsigned char m_bRadioAutoSelect; // +0x4d (gta-reversed, by use); the code reads it as unsigned char
     char m_PrefsAudioOutputMode;  // +0x4e (gta-reversed, by use)
     char m_nSfxVolume;  // +0x4f (gta-reversed, by use)
     char m_nRadioVolume;  // +0x50 (gta-reversed, by use)
-    char m_bRadioEq;  // +0x51 (gta-reversed, by use)
+    unsigned char m_bRadioEq;  // +0x51 (gta-reversed, by use; the menu reads it unsigned)
     char m_nRadioStation;  // +0x52 (gta-reversed, by use)
     char pad_53; // +0x53
     int m_nCurrentScreenItem; // +0x54 (gta-reversed m_nCurrentScreenItem, by use: the option index into gMenuPages_940a32)
@@ -138,8 +138,8 @@ public:
     char pad_94[0x14]; // +0x94
     int field_a8;     // +0xa8
     char field_ac;    // +0xac
-    char field_ad;    // +0xad
-    char field_ae;    // +0xae
+    unsigned char field_ad; // +0xad
+    unsigned char field_ae; // +0xae
     char field_af;    // +0xaf
     char field_b0;    // +0xb0
     char field_b1;    // +0xb1
@@ -149,19 +149,19 @@ public:
     char pad_b5[0x3];                   // +0xb5
     int m_nMousePosX;                   // +0xb8 gta-reversed m_nMousePosX (the menu's mouse x, clamped; read by 0x590320)
     int m_nMousePosY;                   // +0xbc gta-reversed m_nMousePosY (the menu's mouse y, clamped)
-    char field_c0;    // +0xc0
-    char field_c1;    // +0xc1
+    unsigned char field_c0;    // +0xc0 (0/1: the mipmapping toggle, the 0x2b option of the display page)
+    unsigned char field_c1;    // +0xc1 (0/1: a toggle, read and flipped by the controls/display pages)
     char pad_c2[0x2];
     int field_c4;  // +0xc4
     int field_c8;  // +0xc8
-    char field_cc; // +0xcc
+    unsigned char field_cc; // +0xcc (0/1 toggle; the pad and display pages read it unsigned)
     char pad_cd[0x3];
     int field_d0; // +0xd0
     int field_d4; // +0xd4
     int field_d8; // +0xd8
     int field_dc; // +0xdc int, mouse X before the clamp; copied to +0xb8 (unit_586ad0.cpp)
     int field_e0; // +0xe0 int, mouse Y before the clamp; copied to +0xbc (unit_586ad0.cpp)
-    char field_e4; // +0xe4
+    unsigned char field_e4; // +0xe4 (an on/off byte: read unsigned by OnOff_58d120 and the toggle)
     unsigned char field_e5; // +0xe5 (flag: 1 in the ctor 0x588010; picks the key-name set and the start page, by use)
     unsigned char m_nPlayerNumber; // +0xe6 gta-reversed name (by use: the index of every CPad::GetPad call here)
     char field_e7; // +0xe7

@@ -44,12 +44,12 @@ extern char g_946362_636;                                                       
 // 0x635630
 void IKChain_c::Func_635630() {
     char* q = (char*)this;
-    char* first = *(*(char***)&this->m_Bones);
+    char* first = (char*)m_Bones[0];
     CVector* target = (CVector*)(q + 0x48);
     if (q[0x54]) {
         CEntity* ent = this->m_Target;
         if (!ent) {
-            *target = (*(CVector*)&this->field_38);
+            *target = field_38;
         } else {
             void* m = ent->m_rwObject ? *(char**)((char*)ent->m_rwObject + 4) + 0x10 : 0;
             if (this->m_OffsetBone != -1) {
@@ -66,7 +66,7 @@ void IKChain_c::Func_635630() {
         }
     }
     for (int i = 0; i < this->m_BonesCount; i++) {
-        CIKBone* b = ((*(CIKBone***)&this->m_Bones))[i];
+        CIKBone* b = m_Bones[i];
         char* bb = (char*)b;
         CVector bpos = b->origin;
         CVector epos = *(CVector*)(first + 0x6c);
@@ -120,9 +120,9 @@ void IKChain_c::Func_6359a0(int a0) { m_OffsetBone = a0; }
 
 // 0x6359b0
 void IKChain_c::Func_6359b0(int a0, int a1, int a2) {
-    field_38 = a0;
-    field_3c = a1;
-    field_40 = a2;
+    *(int*)&field_38.x = a0; // sic: the original stores the dwords (0x6359b0 matches)
+    *(int*)&field_38.y = a1; // sic
+    *(int*)&field_38.z = a2; // sic
 }
 
 // 0x635e00
@@ -136,7 +136,7 @@ bool CIkMgr::Func_635e00() {
 // 0x635e30
 void CIkMgr::Func_635e30() {
     char* self = (char*)this;
-    for (char* c = (*(char**)&this->list_b00.head); c; c = *(char**)(c + 4)) {
+    for (char* c = (char*)this->list_b00.head; c; c = *(char**)(c + 4)) {
         for (int i = 0; i < *(int*)(c + 0xc); i++)
             gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
         operator delete[](*(void**)(c + 0x10));
@@ -159,7 +159,7 @@ void IKChain_c::Func_635990(float f) { this->m_Blend = f; }
 void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
     char* q = (char*)this;
     this->m_BonesCount = 0;
-    void* h = GetAnimHierarchyFromSkinClump(*(void**)((*(char**)&this->m_Ped) + 0x18));
+    void* h = GetAnimHierarchyFromSkinClump(this->m_Ped->m_rwObject);
     int idx = RpHAnimIDGetIndex(h, endId);
     this->field_14 = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
     this->m_PivotBone = (short)endId;
@@ -173,12 +173,12 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
         id = g_945e60[Func_634d50(id)].parent;
     }
     CIKBone** bones = new CIKBone*[this->m_BonesCount];
-    (*(CIKBone***)&this->m_Bones) = bones;
+    m_Bones = bones;
     int i;
     for (i = 0; i < this->m_BonesCount; i++)
-        ((*(CIKBone***)&this->m_Bones))[i] = tmp[i];
+        m_Bones[i] = tmp[i];
     for (i = 0; i < this->m_BonesCount; i++) {
-        CIKBone** bs = (*(CIKBone***)&this->m_Bones);
+        CIKBone** bs = m_Bones;
         int parent = g_945e60[Func_634d50(bs[i]->field_8)].parent;
         if (parent > -1) {
             for (int j = 0; j < this->m_BonesCount; j++) {
@@ -200,7 +200,7 @@ void IKChain_c::Func_635bc0(char c) { ((char*)this)[0x54] = c; }
 // true when range >= distance and the blend (+0x18) is above 0.98
 bool IKChain_c::Func_635c90(float range, float* out) {
     char* q = (char*)this;
-    char* first = *(*(char***)&this->m_Bones);
+    char* first = (char*)m_Bones[0];
     CVector d;
     d.x = this->m_OffsetPosWS.x - *(float*)(first + 0x6c);
     d.y = this->m_OffsetPosWS.y - *(float*)(first + 0x70);
@@ -224,8 +224,8 @@ void IKChain_c::Func_6355f0() {
     char* c = (char*)this;
     for (int i = 0; i < this->m_BonesCount; i++)
         gBonePool.Func_635080((this->m_Bones)[i]);
-    operator delete[]((*(void**)&this->m_Bones));
-    (*(void**)&this->m_Bones) = 0;
+    operator delete[](m_Bones);
+    m_Bones = 0;
 }
 
 // 0x635ed0
@@ -298,17 +298,17 @@ bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, 
     float* off = (float*)(*(char**)(skin + k * 24 + 0x10) + 0x10);
     if (off[0] == 0.0f && off[1] == 0.0f && off[2] == 0.0f)
         return false;
-    ((*(CEntity**)&this->m_Ped))->RegisterReference((CEntity**)(q + 8));
-    (*(int*)&this->m_Bones) = 0;
+    this->m_Ped->RegisterReference((CEntity**)(q + 8));
+    m_Bones = 0;
     Func_635a20(a4, v1, a6, skin);
     this->m_Blend = 0.0f;
     this->m_EffectorBone = (short)a4;
     this->m_EffectorPos = v1;
-    (*(int*)&this->m_Target) = a7;
+    this->m_Target = (CEntity*)(intptr_t)a7;
     if (a7)
         ((CEntity*)a7)->RegisterReference((CEntity**)(q + 0x30));
     this->m_OffsetBone = a8;
-    (*(CVector*)&this->field_38) = v2;
+    this->field_38 = v2;
     this->m_Speed = f;
     q[0x54] = 1;
     q[0x55] = (char)a2;
@@ -320,13 +320,13 @@ bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, 
 // 0x636250
 void IKChain_c::Func_636250(float t) {
     char* q = (char*)this;
-    void* h = GetAnimHierarchyFromSkinClump(*(void**)((*(char**)&this->m_Ped) + 0x18));
+    void* h = GetAnimHierarchyFromSkinClump(this->m_Ped->m_rwObject);
     int idx = RpHAnimIDGetIndex(h, this->m_PivotBone);
     this->field_14 = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
-    ((*(CIKBone***)&this->m_Bones))[this->m_BonesCount - 1]->Func_634990(this->field_14);
+    m_Bones[this->m_BonesCount - 1]->Func_634990(this->field_14);
     Func_635630();
     for (int i = 0; i < this->m_BonesCount; i++)
-        ((*(CIKBone***)&this->m_Bones))[i]->Func_634b20(this->m_Blend);
+        m_Bones[i]->Func_634b20(this->m_Blend);
 }
 
 // the bone of that id (sic: none: called on 0) gets its limits set (0x6351c0) or freed (0x635130)
@@ -335,8 +335,8 @@ void IKChain_c::Func_6362c0(int boneId, bool x, bool y, bool z, int which) {
     char* q = (char*)this;
     CIKBone* b = 0;
     for (int i = 0; i < this->m_BonesCount; i++) {
-        if ((((*(CIKBone***)&this->m_Bones))[i])->field_8 == boneId) {
-            b = ((*(CIKBone***)&this->m_Bones))[i];
+        if ((m_Bones[i])->field_8 == boneId) {
+            b = m_Bones[i];
             break;
         }
     }
@@ -360,7 +360,7 @@ void CIkMgr::Func_636460(float t) {
             code = 1;
         }
         gScanCode = code;
-        for (char* n = (*(char**)&this->list_b00.head); n; n = *(char**)(n + 4)) {
+        for (char* n = (char*)this->list_b00.head; n; n = *(char**)(n + 4)) {
             if (pass != (unsigned char)n[0x55])
                 continue;
             CEntity* e = *(CEntity**)(n + 8);
@@ -392,7 +392,7 @@ void* CIkMgr::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, in
 // or for a range of 999 and more)
 // 0x636590
 bool CIkMgr::Func_636590(CPed* ped, float range) {
-    char* rw = (*(char**)&ped->m_rwObject);
+    char* rw = (char*)ped->m_rwObject;
     if (!rw || !(*(char**)(rw + 4) + 0x10))
         return false;
     if (!((CPed*)ped)->IsAlive() || !ped->IsOnScreen())
@@ -511,7 +511,7 @@ float g_ca21d8 = g_946370 * 10.0; // 0xca21d8
 // 0x6359e0
 CIKBone* IKChain_c::Func_6359e0(int param_2) {
     int iVar1;
-    void** piVar2;
+    CIKBone** piVar2;
 
     iVar1 = 0;
     if (0 < m_BonesCount) {
@@ -529,16 +529,14 @@ CIKBone* IKChain_c::Func_6359e0(int param_2) {
 
 // 0x635ba0
 void IKChain_c::Func_635ba0(int boneId, CVector offset) {
-    field_38 = *(int*)&offset.x;
+    field_38 = offset;
     m_OffsetBone = boneId;
-    field_3c = *(int*)&offset.y;
-    field_40 = *(int*)&offset.z;
 }
 
 // 0x636320
 void IKChain_c::Func_636320(int param_2, int param_3, float* param_4, float* param_5) {
     int iVar1;
-    void** piVar2;
+    CIKBone** piVar2;
 
     iVar1 = 0;
     if (0 < m_BonesCount) {
@@ -560,7 +558,7 @@ LAB_00636348:
 // 0x636370
 void IKChain_c::Func_636370(int param_2, int param_3, float param_4, float param_5) {
     int iVar1;
-    void** piVar2;
+    CIKBone** piVar2;
 
     iVar1 = 0;
     if (0 < m_BonesCount) {
@@ -582,7 +580,7 @@ LAB_00636398:
 // 0x636410
 void IKChain_c::Func_636410(int param_2, float param_3) {
     int iVar1;
-    void** piVar2;
+    CIKBone** piVar2;
 
     iVar1 = 0;
     if (0 < m_BonesCount) {

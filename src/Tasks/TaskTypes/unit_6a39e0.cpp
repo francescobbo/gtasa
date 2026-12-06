@@ -81,7 +81,7 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
             return;
         }
         if (!a) return;
-        if (!((double)(*(float*)((char*)(*(void**)&a->hier) + 0x10)) * Data_8a1f60 < (double)a->currentTime)) return;
+        if (!((double)(a->hier->totalTime) * Data_8a1f60 < (double)a->currentTime)) return;
         unsigned short fl = a->flags;
         if ((fl >> 0xb) & 1) CAnimManager::BlendAnimation(rw, 0, 0x7d, g_8a251c);
         else CAnimManager::BlendAnimation(rw, 0, 0x7c, g_8a251c);

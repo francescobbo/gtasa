@@ -88,7 +88,7 @@ CHandObject::CHandObject(int model, CPed* ped, char left) {
     char* pedModel = ((char*)gModelInfos[ped->m_modelIndex]);
     int slot = *(short*)(pedModel + 0xa);
     CTxdPool* pool = gTxdPool;
-    void** entry = *(unsigned char*)&pool->flags[slot] & 0x80 ? 0 : (void**)&pool->objects[slot];
+    void** entry = pool->flags[slot].free ? 0 : (void**)&pool->objects[slot];
     void* dictionary = *entry;
     m_texture = FindTextureByKey(dictionary, *(unsigned*)(pedModel + 4));
     if (!m_texture)

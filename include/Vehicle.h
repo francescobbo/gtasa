@@ -282,7 +282,7 @@ public:
     unsigned char m_nGettingOutFlags; // +0x487 door bits of the peds getting out (0x70d1c0 SetGettingOutFlags, 0x70d1f0 clear; gta-reversed m_nGettingOutFlags, same name by use)
     unsigned char m_nMaxPassengers; // +0x488 the number of passenger seats
     char m_nWindowsOpenFlags; // +0x489 (Vehicle.cpp: a short store at +0x489 zeroes this byte and m_nNitroBoosts) (gta-reversed, by use)
-    unsigned char m_nNitroBoosts;         // +0x48a gta-reversed (ProcessControl sets 0x65)
+    signed char m_nNitroBoosts;           // +0x48a gta-reversed (ProcessControl sets 0x65); compared as signed (> 0, < 0x65)
     signed char m_vehicleSpecialColIndex; // +0x48b gta-reversed (an index, ProcessControl)
     CEntity* m_pEntityWeAreOn;     // +0x48c an entity (set on a collision, Automobile/Bike ProcessEntityCollision) (gta-reversed, by use)
     class CFire* m_pFire; // +0x490 a fire burning the vehicle (Func_549220 on it when the vehicle is removed) (gta-reversed, by use)
@@ -317,11 +317,11 @@ public:
     CVehicle* m_pTowingVehicle;       // +0x4c4 a vehicle linked to this one (0x4b5c60)
     CVehicle* m_pVehicleBeingTowed;   // +0x4c8 likewise
     CEntity* m_pWhoInstalledBombOnMe; // +0x4cc gta-reversed (copied to +0x4e0 when the bomb arms)
-    int m_nTimeTillWeNeedThisCar;     // +0x4d0 (CPlane 0x6ff9d0)
+    unsigned int m_nTimeTillWeNeedThisCar;     // +0x4d0 (CPlane 0x6ff9d0); a gTimeMs deadline (unsigned, by its stores)
     unsigned m_nGunFiringTime;        // +0x4d4 (gta-reversed m_nGunFiringTime, by use: 0x7712e0, 0x6dcef0; int stores are casts)
     unsigned m_nTimeWhenBlowedUp;     // +0x4d8 (gta-reversed m_nTimeWhenBlowedUp, by use in Automobile.cpp; int stores are casts)
     unsigned short m_nCopsInCarTimer; // +0x4dc (gta-reversed m_nCopsInCarTimer (int16), by use in 0x41b0e0: grows while stopped, else 0)
-    short m_wBombTimer;         // +0x4de gta-reversed (1000 / 7000 when armed, ProcessControl)
+    unsigned short m_wBombTimer; // +0x4de gta-reversed (1000 / 7000 when armed, ProcessControl)
     CEntity* m_pWhoDetonatedMe; // +0x4e0 gta-reversed
     float m_fVehicleFrontGroundZ; // +0x4e4 gta-reversed (by use: the front ground height in unit_427520; Vehicle.cpp 1789 zeroes it as an int, a cast)
     float m_fVehicleRearGroundZ;   // +0x4e8 gta-reversed (by use: the rear one, unit_427520; Vehicle.cpp 1787 zeroes it as an int, a cast)
@@ -330,7 +330,7 @@ public:
     unsigned int m_nProjectileWeaponFiringTime;           // +0x4fc gta-reversed (by use: Vehicle.cpp 4451-4486, param 1 picks it)
     unsigned int m_nAdditionalProjectileWeaponFiringTime; // +0x500 gta-reversed (by use: the other one, param 2 picks it)
     unsigned int m_nTimeForMinigunFiring;                 // +0x504 gta-reversed (zeroed by Vehicle.cpp 1807)
-    unsigned char m_nLastWeaponDamageType; // +0x508 gta-reversed (paired by offset: a weapon type, 0xff none; scripts 0x31e / 0x468)
+    signed char m_nLastWeaponDamageType; // +0x508 gta-reversed (paired by offset: a weapon type, 0xff none; scripts 0x31e / 0x468)
     char pad_509[3];
     CEntity* m_pLastDamageEntity; // +0x50c an entity (set from a collision hit, Automobile; compared by the scripts) (gta-reversed, by use)
     char pad_510;                  // +0x510 (gta-reversed field_510: no use in our code yet)

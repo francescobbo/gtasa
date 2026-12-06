@@ -244,7 +244,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     else
         ped->m_placement.heading = h;
     if (veh->m_nVehicleType == 5) {
-        if (*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) & 0x400) {
+        if (veh->m_pHandling->m_nModelFlags & 0x400) {
             CVector* at = &veh->m_matrix->at;
             float x = at->x * 0.5, y = at->y * 0.5, z = at->z * 0.5;
             CMatrixLink* m = ped->m_matrix;
@@ -380,7 +380,7 @@ CTaskSimpleCarSlowDragPedOut::CTaskSimpleCarSlowDragPedOut(CVehicle* veh, int do
     t[8] = 0;
     this->field_c = 0;
     (this->m_Vehicle) = veh;
-    (*(int*)&this->field_18) = a;
+    this->field_18 = (CLineUp*)(intptr_t)a;
     t[0x1c] = b;
     if (veh)
         veh->RegisterReference((CEntity**)(t + 0x10));
@@ -622,7 +622,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::Clone() { return new CTaskComplexGo
 // Clone reads the object's own fields by offset: the shared header's layout for this class is not the one the copy uses.
 CTask* CTaskSimpleCarOpenDoorFromOutside::Clone() {
     char* t = (char*)this;
-    return new CTaskSimpleCarOpenDoorFromOutside((this->m_veh), this->m_door, (*(int*)&this->m_lineUpTask), (*(bool*)&this->m_disallowPlayerDriverToExitCar));
+    return new CTaskSimpleCarOpenDoorFromOutside((this->m_veh), this->m_door, (int)(intptr_t)this->m_lineUpTask,this->m_disallowPlayerDriverToExitCar);
 }
 
 // 0x66ec50
@@ -1055,7 +1055,7 @@ static inline int AnimGroup_66e(char* veh, int anim) {
 CTask* CTaskSimpleCarAlign::Clone() {
     char* t = (char*)this;
     return new CTaskSimpleCarAlign(m_veh, (CVector*)(t + 0x14), this->m_door,
-                                   (*(int*)&this->m_lineUpTask));
+                                   (int)(intptr_t)this->m_lineUpTask);
 }
 
 // the align anim: 0x15f / 0x161 at doors 10 / 11, 0x160 / 0x162 at the others, the second when the door
@@ -1075,7 +1075,7 @@ void CTaskSimpleCarAlign::StartAnim_670300(CPed* ped) {
         anim = dz <= 4.4f ? 0x160 : 0x162;
     int group = AnimGroup_66e(((char*)m_veh), anim);
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 4.0f);
-    (*(CAnimBlendAssociation**)&this->m_anim) = a;
+    this->m_anim = a;
     a->SetFinishCallback(AlignAnimFinished, this);
 }
 
@@ -1137,7 +1137,7 @@ bool CTaskSimpleCarAlign::ProcessPed(void* p) {
     char* t = (char*)this;
     if (t[8] || !((int)(intptr_t)m_veh))
         return true;
-    if (!(*(int*)&this->m_anim)) {
+    if (!this->m_anim) {
         TurnPed_66ac30((CPed*)p);
         StartAnim_670300((CPed*)p);
     }
@@ -2265,12 +2265,12 @@ void CTaskSimpleCarCloseDoorFromInside::StartAnim_670850(CPed* ped) {
 // 0x6709e0
 void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     char* p = (char*)ped;
-    char* src = (*(char**)&ped->m_matrix) ? (*(char**)&ped->m_matrix) + 0x30 : p + 4;
-    float zOld = ((float*)src)[2];
-    CVector pos = *(CVector*)src;
+    CVector* src = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float zOld = src->z;
+    CVector pos = *src;
     Func_624a40(&pos);
-    src = (*(char**)&ped->m_matrix) ? (*(char**)&ped->m_matrix) + 0x30 : p + 4;
-    float zNow = (float)(((float*)src)[2] - g_8a1dc0);
+    src = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float zNow = (float)(src->z - g_8a1dc0);
     if (zOld < zNow) {
         m_animHasFinished = 1;
         return;
@@ -2372,7 +2372,7 @@ bool CTaskSimpleCarSlowBeDraggedOut::MakeAbortable(void* a, int b, void* c) {
     if (b != 2)
         return false;
     if (field_c)
-        (*(unsigned int*)&field_c->blendDelta) = g_8a2478_66c;
+        field_c->blendDelta = g_8a2478_66c;
     if (field_10) {
         int group;
         GetAnimIds_66d400(&group, &b);
@@ -2491,7 +2491,7 @@ bool CTaskSimpleCarFallOut::MakeAbortable(void* a, int b, void* c) {
     if (b != 2)
         return false;
     if (m_Anim) {
-        (*(unsigned int*)&m_Anim->blendDelta) = g_8a2478_66c;
+        m_Anim->blendDelta = g_8a2478_66c;
         m_Anim->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
         m_Anim = 0;
     }

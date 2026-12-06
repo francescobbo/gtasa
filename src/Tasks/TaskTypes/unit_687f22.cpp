@@ -13,9 +13,9 @@ extern int g_ca6484;   // 0xca6484
 
 // 0x687f30
 void CTaskComplexTrackEntity::Func_687f30(int a0, int a1, int a2) {
-    field_10 = a0;
-    field_14 = a1;
-    field_18 = a2;
+    *(int*)&field_10.x = a0; // sic: the original stores the dwords (0x687f30 matches)
+    *(int*)&field_10.y = a1; // sic
+    *(int*)&field_10.z = a2; // sic
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -24,9 +24,6 @@ void CTaskComplexTrackEntity::Func_687f30(int a0, int a1, int a2) {
 extern float g_9484c0; // 0x9484c0
 // 0x688140
 void CTaskComplexTrackEntity::Func_688140(int a0) {
-    // +0x40 and +0x50 are floats here; the header holds them in field_40[0x18] (unit_688710.cpp reads +0x44.. and +0x50 through it)
-    float& field_40 = *(float*)&this->field_40[0x0];
-    float& field_50 = *(float*)&this->field_40[0x10];
     if (!(g_ca6484 & 1)) {
         g_ca6480 = 0.04000000283122063f;
         g_ca6484 = g_ca6484 | 1;
@@ -184,18 +181,16 @@ void CTaskComplexTrackEntity::Func_687f50(int param_2) {
     float* pfVar11;
     unsigned char bVar12;
 
-    pvVar2 = (*(void**)&this->m_toTrack);
+    pvVar2 = this->m_toTrack;
     if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
         puVar10 = (unsigned int*)((intptr_t)pvVar2 + 4);
     } else {
         puVar10 = (unsigned int*)(*(int*)((intptr_t)pvVar2 + 0x14) + 0x30);
     }
-    (*(unsigned int*)&this->field_40[4]) = *puVar10;
-    (*(unsigned int*)&this->field_40[8]) = puVar10[1];
-    (*(unsigned int*)&this->field_40[12]) = puVar10[2];
-    if ((*(char*)&this->field_2c) == '\0') {
-        (*(float*)&this->field_40[4]) = (*(float*)&this->field_10) + (*(float*)&this->field_40[4]);
-        (*(float*)&this->field_40[8]) = (*(float*)&this->field_14) + (*(float*)&this->field_40[8]);
+    field_44 = *(CVector*)puVar10;
+    if (this->field_2c == '\0') {
+        field_44.x = field_10.x + field_44.x;
+        field_44.y = field_10.y + field_44.y;
     } else {
         if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
             ((CPlaceable*)(pvVar2))->AllocateMatrix();
@@ -203,53 +198,53 @@ void CTaskComplexTrackEntity::Func_687f50(int param_2) {
         }
         pfVar11 = *(float**)((intptr_t)pvVar2 + 0x14);
         fVar3 = *pfVar11;
-        pvVar2 = (*(void**)&this->m_toTrack);
+        pvVar2 = this->m_toTrack;
         fVar4 = pfVar11[1];
         fVar5 = pfVar11[2];
         if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
             ((CPlaceable*)(pvVar2))->AllocateMatrix();
             ((CSimpleTransform*)((void*)((intptr_t)pvVar2 + 4)))->UpdateMatrix((CMatrix*)(*(void**)((intptr_t)pvVar2 + 0x14)));
         }
-        fVar1 = (*(float*)&this->field_10);
+        fVar1 = field_10.x;
         iVar6 = *(int*)((intptr_t)pvVar2 + 0x14);
         fVar7 = *(float*)(iVar6 + 0x10);
         fVar8 = *(float*)(iVar6 + 0x14);
         fVar9 = *(float*)(iVar6 + 0x18);
-        (*(float*)&this->field_40[4]) = (*(float*)&this->field_40[4]) + fVar1 * fVar3;
-        (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4 * fVar1;
-        (*(float*)&this->field_40[12]) = (*(float*)&this->field_40[12]) + fVar1 * fVar5;
-        fVar3 = (*(float*)&this->field_14);
-        (*(float*)&this->field_40[4]) = (*(float*)&this->field_40[4]) + fVar3 * fVar7;
-        (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar8 * fVar3;
-        (*(float*)&this->field_40[12]) = (*(float*)&this->field_40[12]) + fVar3 * fVar9;
+        field_44.x = field_44.x + fVar1 * fVar3;
+        field_44.y = field_44.y + fVar4 * fVar1;
+        field_44.z = field_44.z + fVar1 * fVar5;
+        fVar3 = field_10.y;
+        field_44.x = field_44.x + fVar3 * fVar7;
+        field_44.y = field_44.y + fVar8 * fVar3;
+        field_44.z = field_44.z + fVar3 * fVar9;
     }
-    iVar6 = (*(int*)&this->m_toTrack);
+    iVar6 = (intptr_t)this->m_toTrack;
     bVar12 = *(unsigned char*)(iVar6 + 0x36) & 7;
     if (bVar12 == 2) {
         fVar4 = *(float*)(iVar6 + 0x48) * gNextDraft_c0fd50;
         fVar3 = gNextDraft_c0fd50 * *(float*)(iVar6 + 0x4c);
-        (*(float*)&this->field_40[4]) =
-            (*(float*)&this->field_40[4]) + gNextDraft_c0fd50 * *(float*)(iVar6 + 0x44);
-        (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4;
-        fVar3 = (*(float*)&this->field_40[12]) + fVar3;
+        field_44.x =
+            field_44.x + gNextDraft_c0fd50 * *(float*)(iVar6 + 0x44);
+        field_44.y = field_44.y + fVar4;
+        fVar3 = field_44.z + fVar3;
     } else {
         if (bVar12 != 3) goto LAB_006880fd;
         fVar4 = *(float*)(iVar6 + 0x48) * gNextDraft_c0fd50;
         fVar3 = gNextDraft_c0fd50 * *(float*)(iVar6 + 0x4c);
-        (*(float*)&this->field_40[4]) =
-            (*(float*)&this->field_40[4]) + gNextDraft_c0fd50 * *(float*)(iVar6 + 0x44);
-        (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4;
-        fVar3 = fVar3 + (*(float*)&this->field_40[12]);
+        field_44.x =
+            field_44.x + gNextDraft_c0fd50 * *(float*)(iVar6 + 0x44);
+        field_44.y = field_44.y + fVar4;
+        fVar3 = fVar3 + field_44.z;
     }
-    (*(float*)&this->field_40[12]) = fVar3;
+    field_44.z = fVar3;
 LAB_006880fd:
     if (*(int*)(param_2 + 0x14) == 0) {
         pfVar11 = (float*)(param_2 + 4);
     } else {
         pfVar11 = (float*)(*(int*)(param_2 + 0x14) + 0x30);
     }
-    fVar3 = (*(float*)&this->field_40[4]) - *pfVar11;
-    fVar4 = (*(float*)&this->field_40[8]) - pfVar11[1];
-    (*(float*)&this->field_40[16]) = fVar4 * fVar4 + fVar3 * fVar3 + 0.0;
+    fVar3 = field_44.x - *pfVar11;
+    fVar4 = field_44.y - pfVar11[1];
+    field_50 = fVar4 * fVar4 + fVar3 * fVar3 + 0.0;
     return;
 }

@@ -738,7 +738,7 @@ void RenderBirds() {
             continue;
         CCamMatrix m;
         m.SetTranslate(b->pos.x, b->pos.y, b->pos.z);
-        unsigned period = (*(unsigned int*)&b->wingPeriod);
+        unsigned period = (unsigned)b->wingPeriod;
         float size = b->size;
         if (b->flag == 1 || b->flag == 2) {
             float ph = (float)(6.28 / (float)period) * (float)((gTimeMs + toff) % period);
@@ -2133,11 +2133,11 @@ void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned 
     CVector tmp;
     CEntity* e = (CEntity*)((char*)entity);
     if (((char*)e)) {
-        if ((*(void**)&e->m_matrix) == 0) {
+        if (e->m_matrix == 0) {
             ((CEntity*)((char*)e))->AllocateMatrix();
-            ((CSimpleTransform*)(((char*)e) + 4))->UpdateMatrix((CMatrix*)(*(void**)&e->m_matrix));
+            ((CSimpleTransform*)(((char*)e) + 4))->UpdateMatrix(e->m_matrix);
         }
-        at = MultiplyMatrixWithVector(&tmp, (*(void**)&e->m_matrix), pos);
+        at = MultiplyMatrixWithVector(&tmp, e->m_matrix, pos);
     }
     CVector p = *at;
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -2321,12 +2321,12 @@ void RenderCoronaReflections() {
         CVector pos;
         CEntity* e = (CEntity*)(c->entity);
         if (((char*)e)) {
-            if (!(*(void**)&e->m_matrix)) {
+            if (!e->m_matrix) {
                 ((CEntity*)((char*)e))->AllocateMatrix();
-                ((CSimpleTransform*)(((char*)e) + 4))->UpdateMatrix((CMatrix*)(*(void**)&e->m_matrix));
+                ((CSimpleTransform*)(((char*)e) + 4))->UpdateMatrix(e->m_matrix);
             }
             CVector tmp;
-            pos = *MultiplyMatrixWithVector(&tmp, (*(void**)&e->m_matrix), &c->pos);
+            pos = *MultiplyMatrixWithVector(&tmp, e->m_matrix, &c->pos);
         } else
             pos = c->pos;
         char col[0x2c];
@@ -2519,7 +2519,7 @@ void CEntity::Func_731390() {
     if (!(f1c & 0x80))
         return;
     unsigned char et = ((char*)eb)[0x36] & 7;
-    if (et != 2 && e->m_matrix && ((float*)e->m_matrix)[10] < 0.96)
+    if (et != 2 && e->m_matrix && e->m_matrix->at.z < 0.96)
         return;
     if (et == 2 && (((CPhysical*)this)->m_physicalFlags & 0x20000000))
         return;
@@ -2528,7 +2528,7 @@ void CEntity::Func_731390() {
         C2dEffect* fe = (C2dEffect*)mi->Get2dEffect(u);
         C2dEffectLight* fx = &fe->u.light;
         float intensity = 1.0f;
-        unsigned key = (unsigned short)(gLightKeys_94cbf4[u & 7] ^ (*(unsigned short*)&this->m_randomSeed));
+        unsigned key = (unsigned short)(gLightKeys_94cbf4[u & 7] ^ this->m_randomSeed);
         CVector pos;
         if (fe->type != 0) {
             if (fe->type == 4 && gSunGlare >= 0.0f) {

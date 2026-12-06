@@ -18,7 +18,7 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* v
     (this->m_veh) = veh;
     t[0x18] = b;
     t[0x19] = 0;
-    (*(int*)&this->m_lineUpTask) = a;
+    this->m_lineUpTask = (CLineUp*)(intptr_t)a;
     if (veh)
         veh->RegisterReference((CEntity**)(t + 0x10));
 }

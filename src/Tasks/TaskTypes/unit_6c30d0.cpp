@@ -150,7 +150,7 @@ static inline CVector Sub_6c5(CVector* a, CVector* b) {
 // the leader's vehicle's bounding radius (model info +0x14 col model, +0x24)
 static inline float VehicleRadius_6c5(CPed* leader) {
     char* veh = (char*)leader->m_pVehicle;
-    return *(float*)((*(char**)&gModelInfos[*(short*)(veh + 0x22)]->m_pColModel) + 0x24);
+    return gModelInfos[*(short*)(veh + 0x22)]->m_pColModel->m_boundSphereRadius;
 }
 
 int RandomRange(int lo, int hi);                                                  // 0x407320
@@ -174,7 +174,7 @@ __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(i
             CPedGroupMembership* g = &m_Group->membership;
             CPed* m = g->GetMember(RandomRange(0, g->CountMembers()));
             if (m == ped)
-                m = ((CPedGroupMembership*)&m_Group->membership)->GetLeader();
+                m = m_Group->membership.GetLeader();
             if (m && RandomRange(0, 50) == 20) {
                 CVector d = Sub_6c5(Pos_6c5(m), Pos_6c5(ped));
                 d.Normalise();
@@ -549,7 +549,7 @@ void CVehicleSlotPoint::Func_6c4140(CPed* ped, CEntity* veh, CVector* out) {
         fwd = m->up;
         right = m->right;
     }
-    CColModel box = *(*(CColModel**)&gModelInfos[veh->m_modelIndex]->m_pColModel); // only the box is copied
+    CColModel box = *gModelInfos[veh->m_modelIndex]->m_pColModel; // only the box is copied
     float f;
     CVector p;
     if (field_4 < 3) {

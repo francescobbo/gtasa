@@ -138,7 +138,7 @@ void* SpawnVehicleCheat_43c620(int model) {
         short vehModel = *(short*)((char*)veh + 0x22);
         float dist = *(float*)(*(char**)(((char*)gModelInfos[vehModel]) + 0x14) + 0x24) + g_8a1f70;
         CPed* p = (CPed*)((char*)((CPed*)FindPlayerPed(-1)));
-        CVector* pPos = (*(char**)&p->m_matrix) ? (CVector*)((*(char**)&p->m_matrix) + 0x30) : (CVector*)(((char*)p) + 4);
+        CVector* pPos = p->m_matrix ? &p->m_matrix->pos : (CVector*)(((char*)p) + 4);
         CVector pos = *pPos;
         char* pMat = (*(char**)&(((CPed*)FindPlayerPed(-1)))->m_matrix);
         pos.x += *(float*)(pMat + 0x10) * dist;
@@ -348,7 +348,7 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     char* p = (char*)this;
     if (this->m_nPedFlags & 0x100)
         return false;
-    if (((CPedIntelligence*)(*(char**)&this->m_intelligence))->GetTaskFighting())
+    if (this->m_intelligence->GetTaskFighting())
         return false;
     if (checkWanted) {
         char** d = (*(char***)&(((CPed*)FindPlayerPed(-1)))->m_playerData);
@@ -359,9 +359,9 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     if (t == 5 || t == 6 || t == 7)
         return false;
     if (p[0x484] != 2) {
-        if (((CPedIntelligence*)(*(char**)&this->m_intelligence))->Func_61d280(0x4b4))
+        if (this->m_intelligence->Func_61d280(0x4b4))
             return false;
-        if (((CEventGroup*)((*(char**)&this->m_intelligence) + 0x68))->GetEventOfType(0x13))
+        if (this->m_intelligence->GetEventGroup()->GetEventOfType(0x13))
             return false;
     }
     return true;
@@ -402,10 +402,10 @@ static void AttackPlayer_43d(CPed* player) {
 
 // a ped's opening line (1: a question): the topic's test for the ped
 static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
-    int seed = (*(unsigned short*)&ped->m_randomSeed);
+    int seed = ped->m_randomSeed;
     switch (g_9e0ccc_43d) {
         case 0: {
-            CPed* veh = (CPed*)(g_9e1534_43d);
+            CVehicle* veh = (CVehicle*)(g_9e1534_43d); // the player's last vehicle (g_9e1534_43d)
             if (!((char*)veh))
                 return false;
             CVector d;
@@ -429,7 +429,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
                 case 2:
                 case 3:
                 case 9:
-                    if (!((*(float*)&veh->field_488[14]) > 800.0) || !RequestPlayerConversation(ped))
+                    if (!(veh->m_fHealth > 800.0) || !RequestPlayerConversation(ped))
                         return false;
                     g_9e0cc1_43d = 1;
                     *line = 0x39;
@@ -745,7 +745,7 @@ bool CConversationForPed::IsPlayerInPositionForConversation(int checkGroup) {
     CPed* partner = ped;
     CPed* partnerPed = (CPed*)partner;
     const CVector& partnerPos = partnerPed->m_matrix ? partnerPed->m_matrix->pos
-                                                     : *(CVector*)&partnerPed->m_placement;
+                                                     : *partnerPed->m_placement.GetPos();
     CVector tmp;
     const CVector& playerPos = *FindPlayerCoors_560ce0(&tmp, -1);
     float x = playerPos.x - partnerPos.x;
@@ -767,7 +767,7 @@ bool CConversationForPed::IsPlayerInPositionForConversation(int checkGroup) {
     if ((float)sqrt((double)(vx * vx + vy * vy)) > 0.01f)
         return false;
 
-    if ((partner->field_764) == ((CPed*)FindPlayerPed(-1)) && gTimeMs < (*(unsigned int*)&partner->field_768) + 6000)
+    if ((partner->field_764) == ((CPed*)FindPlayerPed(-1)) && gTimeMs < partner->field_768 + 6000)
         return false;
     if ((char)checkGroup) {
         int group = ((((CPed*)FindPlayerPed(-1)))->m_playerData)->m_nPlayerGroup;

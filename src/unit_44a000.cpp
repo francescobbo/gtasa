@@ -486,11 +486,11 @@ CVehicle* CStoredCar::RestoreCar() {
             break;
     }
     float px = *(float*)r, py = this->m_vPosn.y, pz = this->m_vPosn.z;
-    float* mat = (*(float**)&v->m_matrix);
+    CMatrixLink* mat = v->m_matrix;
     if (mat) {
-        mat[12] = px;
-        ((*(float**)&v->m_matrix))[13] = py;
-        ((*(float**)&v->m_matrix))[14] = pz;
+        mat->pos.x = px;
+        mat->pos.y = py;
+        mat->pos.z = pz;
     } else {
         v->m_placement.x = px;
         v->m_placement.y = py;
@@ -498,21 +498,21 @@ CVehicle* CStoredCar::RestoreCar() {
     }
     float fx = (float)((signed char)r[0x3c] / 100.0), fy = (float)((signed char)r[0x3d] / 100.0),
           fz = (float)((signed char)r[0x3e] / 100.0);
-    ((*(float**)&v->m_matrix))[4] = fx;
-    ((*(float**)&v->m_matrix))[5] = fy;
-    ((*(float**)&v->m_matrix))[6] = fz;
-    ((*(float**)&v->m_matrix))[0] = fy;
-    ((*(float**)&v->m_matrix))[1] = -fx;
-    ((*(float**)&v->m_matrix))[2] = 0.0f;
+    v->m_matrix->up.x = fx;
+    v->m_matrix->up.y = fy;
+    v->m_matrix->up.z = fz;
+    v->m_matrix->right.x = fy;
+    v->m_matrix->right.y = -fx;
+    v->m_matrix->right.z = 0.0f;
     ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x20;
-    ((*(float**)&v->m_matrix))[8] = 0.0f;
-    ((*(float**)&v->m_matrix))[9] = 0.0f;
-    ((*(float**)&v->m_matrix))[10] = 1.0f;
-    (*(int*)&v->m_driver) = 0;
+    v->m_matrix->at.x = 0.0f;
+    v->m_matrix->at.y = 0.0f;
+    v->m_matrix->at.z = 1.0f;
+    v->m_driver = 0;
     ((char*)v)[0x1d2] = r[0x36];
     ((char*)v)[0x428] &= 0x7f;
     ((char*)v)[0x42a] |= 2;
-    (*(int*)&v->m_nHandlingFlags) = (*(int*)&this->m_nHandlingFlags);
+    v->m_nHandlingFlags = this->m_nHandlingFlags;
     v->m_nDoorLock = 1;
     if (v->m_nVehicleType == 0)
         ((char*)v)[0x4a8] ^= (r[0x39] ^ ((char*)v)[0x4a8]) & 7;
@@ -597,14 +597,14 @@ void CGarage::NeatlyLineUpStoredCars(char* sc) {
 bool CGarage::RestoreCarsForThisHideOut(char* sc) {
     for (int i = 0; i < 4; i++) {
         CStoredCar* r = (CStoredCar*)(sc + i * 0x40);
-        if (!(*(short*)&r->m_wModelIndex))
+        if (!r->m_wModelIndex)
             continue;
         CVehicle* v = ((CStoredCar*)((char*)r))->RestoreCar();
         if (!v)
             continue;
         ((char*)v)[0x42d] &= 0xdf;
         WorldAdd(v);
-        (*(short*)&r->m_wModelIndex) = 0;
+        r->m_wModelIndex = 0;
     }
     for (int i = 0; i < 4; i++)
         if (*(short*)(sc + i * 0x40 + 0x12))
@@ -618,7 +618,7 @@ bool CGarage::RestoreCarsForThisHideOut(char* sc) {
 bool CGarage::RestoreCarsForThisImpoundingGarage(char* sc) {
     for (int i = 0; i < 3; i++) {
         CStoredCar* r = (CStoredCar*)(sc + i * 0x40);
-        if (!(*(short*)&r->m_wModelIndex))
+        if (!r->m_wModelIndex)
             continue;
         CVehicle* v = ((CStoredCar*)((char*)r))->RestoreCar();
         if (!v)
@@ -629,7 +629,7 @@ bool CGarage::RestoreCarsForThisImpoundingGarage(char* sc) {
             ((CAutomobile*)v)->AutomobileSetup();
         else if (v->m_nVehicleSubType == 9)
             ((CBike*)v)->PlaceOnRoadProperly();
-        (*(short*)&r->m_wModelIndex) = 0;
+        r->m_wModelIndex = 0;
     }
     for (int i = 0; i < 3; i++)
         if (*(short*)(sc + i * 0x40 + 0x12))
@@ -963,7 +963,7 @@ bool CGarage::IsAnyOtherCarTouchingGarage(char* except) {
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
             CVector* sp = (CVector*)(*(char**)(data + 8) + k * 0x14);
-            CMatrix* m = (*(CMatrix**)&v->m_matrix);
+            CMatrix* m = v->m_matrix;
             CVector* c = MultiplyMatrixWithVector(&t, m, sp);
             if (IsPointInsideGarage(*c, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
                 return true;
@@ -1025,7 +1025,7 @@ bool CGarage::IsAnyCarBlockingDoor() {
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
             int off = k * 0x14;
-            CVector* c = MultiplyMatrixWithVector(&t, (*(CMatrix**)&v->m_matrix), (CVector*)(*(char**)(data + 8) + off));
+            CVector* c = MultiplyMatrixWithVector(&t, v->m_matrix, (CVector*)(*(char**)(data + 8) + off));
             if (!IsPointInsideGarage(*c, *(float*)(off + *(char**)(data + 8) + 0xc)))
                 return true;
         }
@@ -1060,7 +1060,7 @@ void CGarage::RemoveCarsBlockingDoorNotInside() {
         CVehicle* v = (CVehicle*)(((char*)p->objects) + i * 0xa18);
         if (!v || !IsEntityTouching3D((char*)v))
             continue;
-        CVector* q = (*(char**)&v->m_matrix) ? (CVector*)((*(char**)&v->m_matrix) + 0x30) : (CVector*)((char*)v + 4);
+        CVector* q = v->m_matrix ? &v->m_matrix->pos : (CVector*)((char*)v + 4);
         if (IsPointInside(*q) || (((char*)v)[0x428] & 8) || !v->CanBeDeleted())
             continue;
         WorldRemove((CEntity*)v);
@@ -1081,25 +1081,25 @@ bool IsEntityEntirelyInsideGarage(short index, CEntity* entity) {
 void CStoredCar::StoreCar(char* v_) {
     CVehicle* v = (CVehicle*)v_;
     char* r = (char*)this;
-    (*(short*)&this->m_wModelIndex) = v->m_modelIndex;
-    CVector* p = (*(char**)&v->m_matrix) ? (CVector*)((*(char**)&v->m_matrix) + 0x30) : (CVector*)((char*)v + 4);
+    this->m_wModelIndex = v->m_modelIndex;
+    CVector* p = v->m_matrix ? &v->m_matrix->pos : (CVector*)((char*)v + 4);
     *(float*)r = p->x;
-    p = (*(char**)&v->m_matrix) ? (CVector*)((*(char**)&v->m_matrix) + 0x30) : (CVector*)((char*)v + 4);
+    p = v->m_matrix ? &v->m_matrix->pos : (CVector*)((char*)v + 4);
     this->m_vPosn.y = p->y;
-    p = (*(char**)&v->m_matrix) ? (CVector*)((*(char**)&v->m_matrix) + 0x30) : (CVector*)((char*)v + 4);
+    p = v->m_matrix ? &v->m_matrix->pos : (CVector*)((char*)v + 4);
     this->m_vPosn.z = p->z;
-    r[0x3c] = (char)(int)(((float*)(*(char**)&v->m_matrix))[4] * 100.0);
-    r[0x3d] = (char)(int)(((float*)(*(char**)&v->m_matrix))[5] * 100.0);
-    r[0x3e] = (char)(int)(((float*)(*(char**)&v->m_matrix))[6] * 100.0);
+    r[0x3c] = (char)(int)(v->m_matrix->up.x * 100.0);
+    r[0x3d] = (char)(int)(v->m_matrix->up.y * 100.0);
+    r[0x3e] = (char)(int)(v->m_matrix->up.z * 100.0);
     r[0x32] = ((char*)v)[0x434];
     r[0x33] = ((char*)v)[0x435];
     r[0x34] = ((char*)v)[0x436];
     r[0x35] = ((char*)v)[0x437];
     r[0x36] = ((char*)v)[0x1d2];
-    (*(int*)&this->m_nHandlingFlags) = (*(int*)&v->m_nHandlingFlags);
+    this->m_nHandlingFlags = v->m_nHandlingFlags;
     r[0x37] = ((char*)v)[0x438];
     r[0x38] = ((char*)v)[0x439];
-    unsigned short& fl = (*(unsigned short*)&this->m_nStoredCarFlags);
+    unsigned short& fl = this->m_nStoredCarFlags;
     fl = 0;
     if (v->m_physicalFlags & 0x40000)
         fl = 1;
@@ -1364,35 +1364,34 @@ void CObject::Func_44d860() {
     signed char idx = ((char*)obj)[0x147];
     if (idx < 0)
         return;
-    char* base = (*(char**)&this->m_pDummyObject);
-    CVector bpv = *(*(char**)(base + 0x14) ? (CVector*)(*(char**)(base + 0x14) + 0x30) : (CVector*)(base + 4));
+    CVector bpv = *this->m_pDummyObject->GetPosition();
     CGarage* g = &gGarages[idx];
     char* bbox = *(char**)(((char*)gModelInfos[this->m_modelIndex]) + 0x14);
     float h = (float)((*(float*)(bbox + 0x14) - *(float*)(bbox + 8)) - 0.10000000149011612);
     if (!(g->m_nFlags & 8)) {
-        float* m = (*(float**)&this->m_matrix);
+        CMatrixLink* m = this->m_matrix;
         float door = g->m_fDoorPosition;
         if (g->m_nType == 0x2c)
-            m[14] = bpv.z - door * h;
+            m->pos.z = bpv.z - door * h;
         else if (g->m_nType == 0x2d)
-            m[12] = (float)(bpv.x - door * m[0] * 14.0);
+            m->pos.x = (float)(bpv.x - door * m->right.x * 14.0);
         else
-            m[14] = (float)(door * h / 1.100000023841858 + bpv.z);
+            m->pos.z = (float)(door * h / 1.100000023841858 + bpv.z);
     } else {
-        float* m = (*(float**)&this->m_matrix);
+        CMatrixLink* m = this->m_matrix;
         float door = g->m_fDoorPosition;
-        m[14] = (float)(door * h * 0.47999998927116394 + bpv.z);
+        m->pos.z = (float)(door * h * 0.47999998927116394 + bpv.z);
         float a = (&gGarages[((char*)obj)[0x147]])->m_fDoorPosition;
         if ((&gGarages[((char*)obj)[0x147]])->m_nFlags & 0x10)
             a = -a;
         TiltDoor_44a8e0((CPlaceable*)((char*)obj), a);
     }
     obj->m_flags ^= ((unsigned)((&gGarages[((char*)obj)[0x147]])->m_nFlags >> 6) ^ obj->m_flags) & 1;
-    char* rw = (*(char**)&this->m_rwObject);
+    char* rw = (char*)this->m_rwObject;
     if (rw) {
         float* frame = (float*)(*(char**)(rw + 4) + 0x10);
-        if ((*(char**)&this->m_matrix))
-            ((CMatrix*)(*(char**)&this->m_matrix))->UpdateRwMatrix(frame);
+        if (this->m_matrix)
+            this->m_matrix->UpdateRwMatrix(frame);
         else
             ((CPlaceable*)((char*)obj))->m_placement.UpdateRwMatrix(frame);
     }
@@ -1576,7 +1575,7 @@ void CGarage::Update(int index) {
     unsigned char& state = this->m_nDoorState;
     unsigned char& flags = this->m_nFlags;
     char*& target = this->m_pTargetCar;
-    unsigned& timer = (*(unsigned int*)&this->m_nTimeToOpen);
+    unsigned& timer = this->m_nTimeToOpen;
     CVector tmp;
     char c;
     if (m_nType != 0xd &&state < 6 && ((char*)FindPlayerPed(-1)) && !(flags & 0x20)) {
@@ -1830,7 +1829,7 @@ void CGarage::Update(int index) {
                             }
                         }
                         ((char*)v)[0x42e] &= 0x7f;
-                        (*(int*)&v->m_fDirtLevel) = 0; // the int zero over the float m_fDirtLevel (0.0f's bits)
+                        v->m_fDirtLevel = 0.0f; // the float 0.0f (bits 0)
                     }
                     const char* key;
                     if (!(flags & 0x80)) {
@@ -2311,11 +2310,12 @@ void COnscreenTimer::Init() {
         *(short*)(e + 0x3a) = 0x100;
         e += sizeof(COnscreenCounterEntry);
     } while (--n);
-    *(int*)&m_Clock.m_nVarId = 0;
+    m_Clock.m_nVarId = 0;
     *(int*)&m_Clock.m_szDescriptionTextKey[0] = 0;
     *(int*)&m_Clock.m_szDescriptionTextKey[4] = 0;
     *(short*)&m_Clock.m_szDescriptionTextKey[8] = 0;
-    *(short*)&m_Clock.m_bEnabled = 0x100;
+    m_Clock.m_bEnabled = 0;
+    m_Clock.m_nTimerDirection = 1;
     m_Clock.m_nClockBeepCountdownSecs = 0xc;
 }
 
@@ -2785,13 +2785,13 @@ bool CVehicle::Func_450e40() {
     unsigned current = (*(unsigned int*)&this->m_autoPilot.m_currentAddress);
     if (!gPathNodes[current & 0xffff])
         return false;
-    unsigned short next = (*(unsigned short*)&this->m_autoPilot.m_startingRouteNode);
+    unsigned short next = this->m_autoPilot.m_startingRouteNode.m_wAreaId;
     if (!gPathNodes[next])
         return false;
     if (HasTrafficLightOnPathLink_450(current, next))
         return true;
 
-    unsigned short previous = (*(unsigned short*)&this->m_autoPilot.m_endingRouteNode);
+    unsigned short previous = this->m_autoPilot.m_endingRouteNode.m_wAreaId;
     unsigned area = previous;
     return area != 0xffff && gPathNodes[area] && HasTrafficLightOnPathLink_450(previous, current);
 }
@@ -4942,8 +4942,8 @@ void COnscreenTimerEntry::Process() {
             if (*(int*)(gD44a_ac12d0 + *param_1) < 0) {
                 *(unsigned int*)(gD44a_ac12d0 + *param_1) = 0;
                 *param_1 = 0;
-                (*(unsigned char*)&this->m_szDescriptionTextKey[0]) = 0;
-                (*(unsigned char*)&this->m_szDisplayedText[0]) = 0;
+                this->m_szDescriptionTextKey[0] = 0;
+                this->m_szDisplayedText[0] = 0;
                 return;
             }
             if (((unsigned int)(iVar2 / 1000) < (unsigned int)param_1[0xf]) && (gCameraWideScreenOn == '\0')) {
@@ -5594,7 +5594,7 @@ float* CPathFind::Func_4542d0(float* param_2, unsigned int param_3, unsigned int
 void CPathFind::Func_454930(float param_2, float param_3, float param_4, float param_5) {
     int param_1 = (intptr_t)this;
     this->m_loadAreaRequestMinX = param_2;
-    (*(unsigned char*)&this->m_loadAreaRequestPending) = 1;
+    this->m_loadAreaRequestPending = 1;
     this->m_loadAreaRequestMaxX = param_3;
     this->m_loadAreaRequestMinY = param_4;
     this->m_loadAreaRequestMaxY = param_5;

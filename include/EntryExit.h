@@ -26,7 +26,7 @@ public:
     char pad_1c[0x4];     // +0x1c
     float m_ExitPos[3];   // +0x20 gta-reversed (paired by offset: scripts 0x94c read it)
     float m_ExitAngle;    // +0x2c in degrees
-    short m_Flags; // +0x30 (saved by 0x5f16e0) (gta-reversed, by use)
+    unsigned short m_Flags; // +0x30 (saved by 0x5f16e0) (gta-reversed, by use; the code tests it unsigned)
     char field_32;  // +0x32 (tested by 0x5f00b0)
     unsigned char m_SkyColor; // +0x33 gta-reversed (scripts 0x8ad: 0 = none, else 0x5788f0 is given it minus 1)
     unsigned char m_TimeOn;   // +0x34 gta-reversed m_TimeOn (0x442b40 tests it with m_TimeOff via GetIsTimeInRange)

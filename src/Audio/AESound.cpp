@@ -260,9 +260,7 @@ void CAESound::GetRelativePosition(CVector* out) {
         GetPositionRelativeToCamera(out, &m_CurrPos);
         return;
     }
-    *(int*)&out->x = *(int*)&m_CurrPos.x;
-    *(int*)&out->y = *(int*)&m_CurrPos.y;
-    *(int*)&out->z = *(int*)&m_CurrPos.z;
+    *out = m_CurrPos;
 }
 
 // 0x4fb1d0
@@ -319,12 +317,8 @@ CAESound& CAESound::operator=(const CAESound& o) {
     m_RollOffFactor = o.m_RollOffFactor;
     m_Speed = o.m_Speed;
     m_SpeedVariance = o.m_SpeedVariance;
-    *(int*)&m_CurrPos.x = *(const int*)&o.m_CurrPos.x; // dword copies of the vectors (the original copies bits, not floats)
-    *(int*)&m_CurrPos.y = *(const int*)&o.m_CurrPos.y;
-    *(int*)&m_CurrPos.z = *(const int*)&o.m_CurrPos.z;
-    *(int*)&m_PrevPos.x = *(const int*)&o.m_PrevPos.x;
-    *(int*)&m_PrevPos.y = *(const int*)&o.m_PrevPos.y;
-    *(int*)&m_PrevPos.z = *(const int*)&o.m_PrevPos.z;
+    m_CurrPos = o.m_CurrPos;
+    m_PrevPos = o.m_PrevPos;
     m_LastFrameUpdatedAt = o.m_LastFrameUpdatedAt;
     m_CurrTimeUpdateMs = o.m_CurrTimeUpdateMs;
     m_PrevTimeUpdateMs = o.m_PrevTimeUpdateMs;
@@ -391,13 +385,8 @@ void CAESound::StopSoundAndForget() {
 // 0x4fb740
 void CAESound::SetPosition(CVector v) {
     if (!m_LastFrameUpdatedAt) {
-        int ix = *(int*)&v.x, iy = *(int*)&v.y, iz = *(int*)&v.z;
-        (int&)m_PrevPos.x = ix;
-        (int&)m_CurrPos.x = ix;
-        (int&)m_PrevPos.y = iy;
-        (int&)m_CurrPos.y = iy;
-        (int&)m_PrevPos.z = iz;
-        (int&)m_CurrPos.z = iz;
+        m_PrevPos = v;
+        m_CurrPos = v;
         m_CurrCamDist = GetSoundDistanceToCamera(v.x, v.y, v.z);
         m_PrevCamDist = m_CurrCamDist;
         m_LastFrameUpdatedAt = (int&)gFrameCounter;

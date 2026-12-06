@@ -1366,9 +1366,9 @@ void* Func_630840(float* param_1, void* param_2) {
     if (gCamera.IsSphereVisibleM((CVector*)param_1, g_8a1f38_62d, gCamMat) ||
         (g_bfcdb8_62d && gCamera.IsSphereVisibleM((CVector*)param_1, g_8a1f38_62d, gCamMatrix2))) {
         CPed* pl = (CPed*)(FindPlayerPed(-1));
-        float* pf = (*(int*)&pl->m_matrix) == 0 ? (float*)((char*)pl + 4) : (float*)((*(int*)&pl->m_matrix) + 0x30);
-        float dy = param_1[1] - pf[1];
-        float dx = param_1[0] - pf[0];
+        CVector* pf = pl->m_matrix == 0 ? (CVector*)((char*)pl + 4) : &pl->m_matrix->pos;
+        float dy = param_1[1] - pf->y;
+        float dx = param_1[0] - pf->x;
         float d = sqrtf(dx * dx + dy * dy);
         if (d < Func_62f090() * g_8b7508_62d) return 0;
     }
@@ -1762,9 +1762,9 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     if (IsPlayerInSpecialArea()) return;
     if (gCamera.IsSphereVisible((CVector*)&param_5, g_8a2000)) {
         CPed* pl = (CPed*)(FindPlayerPed(-1));
-        float* pf = ((*(int*)&pl->m_matrix) == 0) ? (float*)((char*)pl + 4) : (float*)((*(char**)&pl->m_matrix) + 0x30);
-        float dy = param_6 - pf[1];
-        float dist = (float)sqrt((param_5 - pf[0]) * (param_5 - pf[0]) + dy * dy);
+        CVector* pf = (pl->m_matrix == 0) ? (CVector*)((char*)pl + 4) : &pl->m_matrix->pos;
+        float dy = param_6 - pf->y;
+        float dist = (float)sqrt((param_5 - pf->x) * (param_5 - pf->x) + dy * dy);
         if (dist < Func_62f090() * g_8b7508_631) return;
     }
     int iVar5 = param_2;
@@ -1805,10 +1805,10 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     }
     ((CTaskManager*)((char*)(fA <= fB ? ped1 : ped2)->m_intelligence + 4))->SetTask((CTask*)t2, 3, 0);
     char* base = (char*)ped1; // iVar5 in the original is now the new ped
-    float* pf = ((*(int*)&ped1->m_matrix) == 0) ? (float*)(base + 4) : (float*)((*(char**)&ped1->m_matrix) + 0x30);
-    float x2 = pf[0] + g_ca6dc0_631;
-    float y2 = pf[1] + g_ca6dc4_631;
-    float z2 = pf[2] + g_8a1dd8;
+    CVector* pf = (ped1->m_matrix == 0) ? (CVector*)(base + 4) : &ped1->m_matrix->pos;
+    float x2 = pf->x + g_ca6dc0_631;
+    float y2 = pf->y + g_ca6dc4_631;
+    float z2 = pf->z + g_8a1dd8;
     bool f2 = false;
     float gz2 = GroundZ(x2, y2, z2 + g_8a1dc0, &f2, nullptr);
     float z3 = gz2 + g_8a1dc0;
@@ -1865,12 +1865,12 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
     intel->SetPedDecisionMakerType(mode == -1 ? 2 : mode);
     CTask* wander = GetWanderTaskByPedType(ped);
-    ((CTaskManager*)((*(char**)&ped->m_intelligence) + 4))->SetTask(wander, 4, 0);
+    ped->m_intelligence->GetTaskManager()->SetTask(wander, 4, 0);
     Func_607180(fx, e, ped, g_8a5624_631);
     ped->field_474 |= 0x200000;
     CEventAttractor ev(fx, e, true);
     ev.field_e = 0xe9;
-    ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add(&ev, 0);
+    ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
     ((CPedIntelligence*)ped->m_intelligence)->ProcessEventHandler();
     ((CPedIntelligence*)ped->m_intelligence)->Process();
     return true;
@@ -2643,7 +2643,7 @@ void CreatePopulationAround() {
     ObjectPool<CDummy>* dp = gDummyPool;
     for (int i = dp->size; i;) {
         i--;
-        if (*(unsigned char*)&dp->flags[i] & 0x80)
+        if (dp->flags[i].free)
             continue;
         CEntity* e = (CEntity*)&dp->objects[i];
         if (e)

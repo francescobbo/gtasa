@@ -447,7 +447,7 @@ bool HasIplLoaded(float* pos, int area) {
             for (; i < 0x100; ++i) {
                 pool = gIplPool;
                 if (!pool->flags[i].free && &pool->objects[i])
-                    ((char*)&pool->objects[i])[0x2e] = 0;
+                    pool->objects[i].field_2e = 0;
             }
             return false;
         }

@@ -367,7 +367,7 @@ void CIKBone::Func_635130(bool param_2, bool param_3, bool param_4) {
         }
         if (param_4 != '\0') {
             (*(unsigned int*)&this->field_90) = local_2c[3];
-            (*(unsigned int*)&this->field_84) = local_2c[3];
+            this->field_84 = *(float*)&local_2c[3]; // local_2c is the bit copy of a table row (c[2] of CIKBoneRec)
         }
     }
     return;

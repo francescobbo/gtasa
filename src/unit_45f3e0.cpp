@@ -150,11 +150,11 @@ void tReplayVehicleBlock::StoreVehicle(char* v, int index) {
         h = 1000.0f;
     b[2] = (unsigned char)(h * 0.25);
     b[3] = (unsigned char)(*(float*)(v + 0x49c) * 100.0);
-    (*(int*)&this->panels) = *(int*)(v + 0x590) == 0 ? *(int*)(v + 0x5b4) : 0;
+    this->panels = *(int*)(v + 0x590) == 0 ? *(int*)(v + 0x5b4) : 0;
     b[0x20] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x44)) * 8000.0);
     b[0x21] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x48)) * 8000.0);
     b[0x22] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x4c)) * 8000.0);
-    (*(short*)&this->modelId) = *(short*)(v + 0x22);
+    this->modelId = *(short*)(v + 0x22);
     b[0x2d] = v[0x434];
     b[0x2e] = v[0x435];
     unsigned f = *(unsigned*)(v + 0x1c);
@@ -314,7 +314,7 @@ void RecordPed_460fb0(char* p, int index) {
     b->flags.stillOnValidPoly = *(unsigned*)(p + 0x1c) >> 30;
     b->flags.usesCollision = *(unsigned*)(p + 0x1c) >> 31;
     if (p == (char*)FindPlayerPed(-1) && g_bfc060)
-        *(unsigned char*)&b->flags &= 0xfe;
+        b->flags.isTalking = 0;
     if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c)) {
         char* v = *(char**)(p + 0x58c);
         int i = (int)(v - ((char*)gVehiclePool->objects)) / 0xa18;
@@ -337,12 +337,12 @@ void tReplayTrainBlock::StoreTrain(char* v, int index) {
     this->currentRailDistance = *(float*)(v + 0x5a8);
     this->length = *(float*)(v + 0x5ac);
     rec[0x48] = v[0x5c0];
-    (*(int*)&this->prevCarriageRef) = 0;
-    (*(int*)&this->nextCarriageRef) = 0;
+    this->prevCarriageRef = 0;
+    (this->nextCarriageRef) = 0;
     if (*(char**)(v + 0x5d0))
-        (*(int*)&this->prevCarriageRef) = (*(char**)(v + 0x5d0) - (char*)((char*)gVehiclePool->objects)) / 0xa18 + 1;
+        this->prevCarriageRef = (*(char**)(v + 0x5d0) - (char*)((char*)gVehiclePool->objects)) / 0xa18 + 1;
     if (*(char**)(v + 0x5d4))
-        (*(int*)&this->nextCarriageRef) = (*(char**)(v + 0x5d4) - (char*)((char*)gVehiclePool->objects)) / 0xa18 + 1;
+        (this->nextCarriageRef) = (*(char**)(v + 0x5d4) - (char*)((char*)gVehiclePool->objects)) / 0xa18 + 1;
 }
 
 // a replay buffer was started: every ped's flag 0x2000 (+0x470) and every vehicle's flag 4 (+0x42b) cleared
@@ -471,7 +471,7 @@ void RecordThisFrame_462de0() {
     }
     for (int i = 0; i < peds->size; i++) {
         CPed* p = (CPed*)(((char*)peds->objects) + i * 0x7c4);
-        if ((((unsigned char*)peds->flags)[i] & 0x80) || !p || !(*(int*)&p->m_rwObject))
+        if ((((unsigned char*)peds->flags)[i] & 0x80) || !p || !p->m_rwObject)
             continue;
         if (!(p->field_470 & 0x2000)) {
             size += 8;
@@ -562,7 +562,7 @@ void RecordThisFrame_462de0() {
     }
     for (int i = 0; i < peds->size; i++) {
         CPed* p = (CPed*)(((char*)peds->objects) + i * 0x7c4);
-        if ((((unsigned char*)peds->flags)[i] & 0x80) || !p || !(*(int*)&p->m_rwObject))
+        if ((((unsigned char*)peds->flags)[i] & 0x80) || !p || !p->m_rwObject)
             continue;
         if (!(p->field_470 & 0x2000)) {
             char* b = g_9f7538_462 + g_9f7534_462;
@@ -574,7 +574,7 @@ void RecordThisFrame_462de0() {
             b[4] = ((char*)p)[0x598];
             g_9f7534_462 += 8;
             if (p->IsPlayer()) {
-                MakeRecord13_460db0((*(const int**)&p->m_playerData->m_pPedClothesDesc), g_9f7538_462 + g_9f7534_462);
+                MakeRecord13_460db0((const int*)p->m_playerData->m_pPedClothesDesc, g_9f7538_462 + g_9f7534_462);
                 g_9f7534_462 += 0x78;
             }
             p->field_470 |= 0x2000;
@@ -1354,25 +1354,25 @@ void tReplayTrainBlock::Func_461410(int param_2, float param_3) {
     char* rec = (char*)this;
     char* v = (char*)param_2;
     ((tReplayVehicleBlock*)this)->Func_460120((CAutomobile*)param_2, param_3);
-    *(unsigned int*)(v + 0x5a4) = (*(unsigned int*)&this->trainSpeed);
-    *(unsigned int*)(v + 0x5a8) = (*(unsigned int*)&this->currentRailDistance);
-    *(unsigned int*)(v + 0x5ac) = (*(unsigned int*)&this->length);
+    *(float*)(v + 0x5a4) = this->trainSpeed;
+    *(float*)(v + 0x5a8) = this->currentRailDistance;
+    *(float*)(v + 0x5ac) = this->length;
     v[0x5c0] = rec[0x48];
-    if ((*(int*)&this->prevCarriageRef) != 0) {
+    if (this->prevCarriageRef != 0) {
         int* ref = (int*)(v + 0x5d0);
         if (*ref != 0)
             ((CEntity*)(intptr_t)*ref)->CleanUpOldReference((CEntity**)ref);
-        int slot = g_9f7054_45f[(*(int*)&this->prevCarriageRef)];
+        int slot = g_9f7054_45f[this->prevCarriageRef];
         int veh = (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80)) ? (intptr_t)(((char*)gVehiclePool->objects) + slot * 0xa18) : 0;
         *ref = veh;
         if (veh != 0)
             ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)ref);
     }
-    if ((*(int*)&this->nextCarriageRef) != 0) {
+    if ((this->nextCarriageRef) != 0) {
         int* ref = (int*)(v + 0x5d4);
         if (*ref != 0)
             ((CEntity*)(intptr_t)*ref)->CleanUpOldReference((CEntity**)ref);
-        int slot = g_9f7054_45f[(*(int*)&this->nextCarriageRef)];
+        int slot = g_9f7054_45f[(this->nextCarriageRef)];
         int veh = (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80)) ? (intptr_t)(((char*)gVehiclePool->objects) + slot * 0xa18) : 0;
         *ref = veh;
         if (veh != 0)
@@ -1996,7 +1996,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             case 1: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
-                    short model = (*(short*)&rec->modelId);
+                    short model = rec->modelId;
                     if (gStreamingInfo[model].loadState != 1) {
                         RequestModel_408b00(model, 0);
                     } else {
@@ -2051,7 +2051,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             case 2: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
-                    short model = (*(short*)&rec->modelId);
+                    short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CBike(model, 2);
                         if (v) {
@@ -2184,7 +2184,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             case 0xf: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
-                    short model = (*(short*)&rec->modelId);
+                    short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CBmx(model, 2);
                         if (v) {
@@ -2211,7 +2211,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             case 0x10: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
-                    short model = (*(short*)&rec->modelId);
+                    short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CHeli(model, 2);
                         if (v) {
@@ -2231,7 +2231,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
                     CHeli* v = (CHeli*)(((char*)gVehiclePool->objects) + slot * 0xa18);
                     ((tReplayVehicleBlock*)((char*)rec))->Func_460120(v, param_2);
-                    (*(unsigned int*)&v->m_wheelSpeed[1]) = (*(unsigned int*)&rec->trainSpeed);
+                    v->m_wheelSpeed[1] = rec->trainSpeed;
                 }
                 param_1[0] += 0x38;
                 break;
@@ -2239,7 +2239,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             case 0x11: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
-                    short model = (*(short*)&rec->modelId);
+                    short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CPlane(model, 2);
                         if (v) {
@@ -2259,8 +2259,8 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
                     CPlane* v = (CPlane*)(((char*)gVehiclePool->objects) + slot * 0xa18);
                     ((tReplayVehicleBlock*)((char*)rec))->Func_460120(v, param_2);
-                    (*(unsigned int*)&v->field_9c8) = (*(unsigned int*)&rec->currentRailDistance);
-                    (*(unsigned int*)&v->m_fPropSpeed) = (*(unsigned int*)&rec->trainSpeed);
+                    v->field_9c8 = rec->currentRailDistance;
+                    v->m_fPropSpeed = rec->trainSpeed;
                 }
                 param_1[0] += 0x3c;
                 break;
@@ -2268,7 +2268,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             case 0x12: {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
-                    short model = (*(short*)&rec->modelId);
+                    short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CTrain(model, 2);
                         if (v) {

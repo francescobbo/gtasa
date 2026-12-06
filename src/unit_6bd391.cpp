@@ -342,7 +342,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
                     return (void*)((int*)t->Func_6b99d0(0x2d4, P));
                 }
             }
-            if (!((CTimer*)&t->field_18)->IsOutOfTime())
+            if (!t->field_18.IsOutOfTime())
                 return (void*)(piVar6);
             if (!VCall3(piVar6, 6, P, 1, 0))
                 return (void*)(piVar6);

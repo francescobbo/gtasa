@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Type-aware cast lint (libclang): what tools/lint.py cannot see without types.
+
+  tools/castlint.py                 all rules, counts vs tools/castlint-baseline.txt; exit 1 if a count rose
+  tools/castlint.py --rule NAME     list the findings of one rule
+  tools/castlint.py --update-baseline
+  tools/castlint.py FILE...         only these units (no baseline check)
+
+Rules (a C-style or reinterpret cast, written in src/ or include/):
+
+  object-as-bytes   a pointer to a class object cast to a pointer to a scalar: `(char*)ped`, `(float*)this`,
+                    `(int*)&vec`. The bytes of an object are its fields: this is offset math on a known type.
+  pointer-as-int    a pointer cast to an integer type that is not `intptr_t` / `uintptr_t` (`(int)p`, `(unsigned)p`).
+  int-as-pointer    an integer expression that is not a literal cast to a pointer: `(CPed*)handle`, `(char*)(x + 4)`.
+  bytes-as-typed    a scalar pointer with arithmetic cast to another pointer type: `*(float*)(p + 0x10)`,
+                    `(CVector*)(buf + 0x30)`: a typed read at a computed offset; the pointer has a real type.
+
+Findings are per source location; a header is counted once. Uses the compile db of tools/clangdb.py.
+"""
+import collections
+import glob
+import json
+import multiprocessing
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for sp in sorted(glob.glob("/opt/homebrew/opt/llvm/lib/python3*/site-packages"), reverse=True):
+    sys.path.insert(0, sp)
+    break
+import clang.cindex as ci  # noqa: E402
+
+ci.Config.set_library_file("/opt/homebrew/opt/llvm/lib/libclang.dylib")
+DB = os.path.join(ROOT, "build/clang/compile_commands.json")
+BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
+RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed"]
+K = ci.CursorKind
+T = ci.TypeKind
+INTS = {T.BOOL, T.CHAR_U, T.UCHAR, T.CHAR_S, T.SCHAR, T.SHORT, T.USHORT, T.INT, T.UINT, T.LONG, T.ULONG, T.LONGLONG,
+        T.ULONGLONG, T.WCHAR, T.ENUM}
+SCALARS = INTS | {T.FLOAT, T.DOUBLE, T.VOID}
+ARITH = {K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR, K.ARRAY_SUBSCRIPT_EXPR}
+SKIP = {K.UNEXPOSED_EXPR, K.PAREN_EXPR}
+PTR_INTS = ("intptr_t", "uintptr_t", "INT_PTR", "UINT_PTR", "DWORD_PTR", "ULONG_PTR", "LONG_PTR", "size_t", "ptrdiff_t")
+
+
+def strip(c):
+    while c.kind in SKIP:
+        ch = list(c.get_children())
+        if len(ch) != 1:
+            break
+        c = ch[0]
+    return c
+
+
+def has_arith(c, depth=0):
+    c = strip(c)
+    if c.kind in (K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR):
+        return True
+    if c.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR, K.CXX_STATIC_CAST_EXPR) and depth < 3:
+        ch = [x for x in c.get_children() if x.kind != K.TYPE_REF]
+        return bool(ch) and has_arith(ch[-1], depth + 1)
+    return False
+
+
+def classify(cast):
+    ch = [x for x in cast.get_children() if x.kind not in (K.TYPE_REF, K.NAMESPACE_REF, K.TEMPLATE_REF)]
+    if not ch:
+        return None
+    op = ch[-1]
+    to = cast.type.get_canonical()
+    frm = op.type.get_canonical()
+    if frm.kind == T.CONSTANTARRAY or frm.kind == T.INCOMPLETEARRAY:
+        frm_ptr, frm_pointee = True, frm.element_type.get_canonical()
+    else:
+        frm_ptr = frm.kind == T.POINTER
+        frm_pointee = frm.get_pointee().get_canonical() if frm_ptr else None
+    if to.kind == T.POINTER:
+        tp = to.get_pointee().get_canonical()
+        if frm_ptr:
+            if frm_pointee.kind == T.RECORD and tp.kind in SCALARS and tp.kind != T.VOID:
+                return "object-as-bytes"
+            if frm_pointee.kind in SCALARS and frm_pointee.kind != T.VOID and tp.kind != T.VOID \
+                    and tp.spelling != frm_pointee.spelling and has_arith(op):
+                return "bytes-as-typed"
+        elif frm.kind in INTS:
+            o = strip(op)
+            if op.type.spelling.replace("const ", "") in PTR_INTS or o.type.spelling.replace("const ", "") in PTR_INTS:
+                return None
+            if o.kind in (K.INTEGER_LITERAL, K.CXX_NULL_PTR_LITERAL_EXPR, K.CXX_BOOL_LITERAL_EXPR):
+                return None
+            return "int-as-pointer"
+    elif to.kind in INTS and frm_ptr:
+        if cast.type.spelling.replace("const ", "") in PTR_INTS or "volatile" in cast.type.spelling:  # offsetof()
+            return None
+        return "pointer-as-int"
+    return None
+
+
+def scan(entry):
+    out = set()
+    try:
+        args = [a for a in entry["arguments"][1:] if a not in ("-c",)]
+        src = args.pop()
+        tu = ci.Index.create().parse(src, args=args)
+    except Exception as e:  # noqa: BLE001
+        return [("ERROR", entry["arguments"][-1], 0, 0, str(e)[:80])]
+    pre = ROOT + "/"
+
+    def walk(c):
+        for x in c.get_children():
+            f = x.location.file
+            if f is None or not f.name.startswith(pre) or "/third_party/" in f.name or "/msvc/" in f.name \
+                    or "/build/" in f.name:
+                if x.kind != K.NAMESPACE and f is not None:
+                    continue
+            if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
+                r = classify(x)
+                if r:
+                    loc = x.location
+                    out.add((r, loc.file.name[len(pre):], loc.line, loc.column, x.type.spelling))
+            walk(x)
+
+    walk(tu.cursor)
+    return sorted(out)
+
+
+def main():
+    a = sys.argv[1:]
+    rule = a[a.index("--rule") + 1] if "--rule" in a else None
+    only = [os.path.abspath(x) for x in a if x.endswith((".cpp", ".c"))]
+    db = json.load(open(DB))
+    if only:
+        db = [e for e in db if e["arguments"][-1] in only]
+    with multiprocessing.Pool(max(2, os.cpu_count() - 2)) as p:
+        res = p.map(scan, db, chunksize=2)
+    found = set()
+    for r in res:
+        found.update(r)
+    errs = [f for f in found if f[0] == "ERROR"]
+    found = sorted(f for f in found if f[0] != "ERROR")
+    lines_cache = {}
+
+    def src_line(f, n):
+        if f not in lines_cache:
+            lines_cache[f] = open(os.path.join(ROOT, f), encoding="latin-1").read().split("\n")
+        return lines_cache[f][n - 1].strip()[:110] if n <= len(lines_cache[f]) else ""
+
+    if rule:
+        for r, f, ln, col, t in found:
+            if r == rule:
+                print(f"{f}:{ln}:{col}: {r}: ({t})  | {src_line(f, ln)}")
+    counts = collections.Counter(f[0] for f in found)
+    base = {}
+    if os.path.exists(BASELINE):
+        for l in open(BASELINE):
+            if l.strip() and not l.startswith("#"):
+                k, v = l.split()
+                base[k] = int(v)
+    if "--update-baseline" in a:
+        with open(BASELINE, "w") as o:
+            o.write("# tools/castlint.py: findings per rule; a count may only go down\n")
+            for r in RULES:
+                o.write(f"{r} {counts[r]}\n")
+        base = dict(counts)
+    bad = False
+    for r in RULES:
+        if rule and r != rule:
+            continue
+        b = base.get(r, 0)
+        note = ""
+        if not only:
+            if counts[r] > b:
+                note, bad = "  <-- MORE THAN THE BASELINE", True
+            elif counts[r] < b:
+                note = "  (lower: run --update-baseline)"
+        print(f"{r:<18}{counts[r]:>6} finding(s)  (baseline {b}){note}")
+    if errs:
+        print(f"{len(errs)} unit(s) failed to parse: {[e[1] for e in errs][:5]}")
+    sys.exit(1 if bad and not only else 0)
+
+
+if __name__ == "__main__":
+    main()

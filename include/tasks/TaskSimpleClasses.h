@@ -151,7 +151,7 @@ public:
     float m_unused1;         // +0x1c unused1 (gta-reversed, by use)
     int m_durationMs;           // +0x20 duration ms (gta-reversed, by use)
     CTimer field_24;        // +0x24 start/length/set/reset (ProcessPed 0x63b3d0)
-    short field_30;         // +0x30 task type (GetTaskType)
+    unsigned short field_30; // +0x30 task type (GetTaskType, read unsigned: movzx)
     char pad_32;
     char field_33; // +0x33
 };
@@ -350,7 +350,7 @@ public:
     CVehicle* m_veh;             // +0x10 the vehicle (ctor argument 1; referenced) (gta-reversed, by use)
     CVector m_doorPos;               // +0x14 the door position (ctor argument 2, copied) (gta-reversed, by use)
     int m_door;                   // +0x20 the door (ctor argument 3) (gta-reversed, by use)
-    void* m_lineUpTask;                 // +0x24 the line-up helper (CLineUp*, 0x677940; ctor argument 4) (gta-reversed, by use)
+    CLineUp* m_lineUpTask;              // +0x24 the line-up helper (0x677940; ctor argument 4, an int) (gta-reversed, by use)
 };
 typedef char CTaskSimpleCarAlign_size_check[sizeof(CTaskSimpleCarAlign) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -600,7 +600,7 @@ public:
     void* m_anim;         // +0xc anim (CAnimBlendAssociation) (gta-reversed, by use)
     CVehicle* m_veh;    // +0x10 vehicle (referenced) (gta-reversed, by use)
     int m_door;          // +0x14 door (gta-reversed, by use)
-    char m_disallowPlayerDriverToExitCar;         // +0x18 (gta-reversed, by use)
+    bool m_disallowPlayerDriverToExitCar;         // +0x18 (gta-reversed, by use)
     char m_hasSetPlayerCanExitCarFlag;         // +0x19 the player's flag 0x4000000 (+0x474) taken (gta-reversed, by use)
     char pad_1a[2];
     CLineUp* m_lineUpTask; // +0x1c (gta-reversed, by use)
@@ -878,7 +878,7 @@ public:
     CEntity* m_ClimbEntity; // +0x24 (gta-reversed, by use)
     short m_GetToPosCounter; // +0x28 timer (unit_6ac4b8.cpp ProcessPed adds Func_41cbe0 and tests > 1000 / > 500) (gta-reversed, by use)
     char pad_2a[0x2]; // +0x2a
-    void* m_Anim; // +0x2c anim association (CAnimBlendAssociation; the ctor stores 0, the dtor calls Func_4d8df0 on it) (gta-reversed, by use)
+    CAnimBlendAssociation* m_Anim; // +0x2c anim association (CAnimBlendAssociation; the ctor stores 0, the dtor calls Func_4d8df0 on it) (gta-reversed, by use)
 public:
     void Func_6a5aa0(char* ped, CVector* pos); // 0x6a5aa0  (from unit_516ff4.cpp)
     void Func_6a5cf0(char* ped, float* pitch, float* heading, float* ud, float* lr); // 0x6a5cf0 camera steering while climbing
@@ -1083,7 +1083,8 @@ public:
     bool ProcessPed(void*);                // 0x6c1350
     int field_8;                           // +0x8 start time
     int field_c;                           // +0xc
-    short field_10;                        // +0x10
+    char field_10;                         // +0x10 a byte flag (CTaskComplexFacial::ControlSubTask stores 1 here)
+    char pad_11;
     char pad_12[2];
     int m_Type; // +0x14 facial type (gta-reversed, by use)
     int m_Duration; // +0x18 duration (gta-reversed, by use)
@@ -1146,7 +1147,7 @@ public:
     int field_c;             // +0xc anim group (0x21 in the ctor)
     unsigned short m_nIdlePeriod; // +0x10 time (at most 60000) (gta-reversed, by use)
     short field_12;          // +0x12 (+0x12..+0x15 cleared as one dword by the ctor)
-    char field_14;           // +0x14
+    unsigned char field_14;  // +0x14 (written as a byte, 0xff, by 0x63c450)
     char field_15;           // +0x15
     char pad_16[0x2];
     CEntity* m_pTargetEntity;               // +0x18 the target (gta-reversed, by use)
@@ -1636,7 +1637,7 @@ public:
     void* m_JetPackClump; // +0x40 (a clump/frame holder: GetFrameFromName(.., "jetball1")) (gta-reversed, by use)
     int field_44; // +0x44 (ctor 0x6a6d70 stores 0)
     int m_TargetPos; // +0x48 (gta-reversed, by use)
-    float field_4c; // +0x4c (pos[1] of the handhold vector at +0x48; the ctor zeroes it as a float and stores pos[1] with an int store)
+    int field_4c; // +0x4c (pos[1] of the handhold vector at +0x48; the ctor takes pos as int* and stores its bits)
     float field_50; // +0x50 (pos[2], same)
     float m_CruiseHeight; // +0x54 (gta-reversed, by use)
     int m_HoverTime;   // +0x58 (gta-reversed, by use)
@@ -1721,10 +1722,10 @@ public:
     CTask* Clone();         // 0x494090
     bool ProcessPed(void*); // 0x494140
     bool MakeAbortable(void*, int, void*);
-    int field_8;   // +0x8
-    int field_c;   // +0xc
-    char field_10; // +0x10
-    char field_11; // +0x11 (the ctor clears +0x10 as a word)
+    unsigned int field_8; // +0x8 gTimeMs at the start of the pause (ProcessPed compares unsigned)
+    unsigned int field_c; // +0xc the pause interval (unsigned in ProcessPed)
+    char field_10;        // +0x10
+    char field_11;        // +0x11 (the ctor clears +0x10 as a word)
     char pad_12[2];
     int m_PauseIntervalMs; // +0x14 duration (gta-reversed, by use)
 };
@@ -1760,7 +1761,8 @@ public:
     CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags, float f); // 0x6bfa10
     CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, char* block, int anim, int animFlags, float f);       // 0x6bfa60
     CTask* Clone();                               // 0x6c0dc0
-    float m_fMovePedUntilAnimProgress, field_40, field_44, field_48; // +0x3c..+0x48 (0x4c bytes, Clone 0x6c0dc0 sets them)
+    float m_fMovePedUntilAnimProgress; // +0x3c (0x4c bytes, Clone 0x6c0dc0 sets them)
+    CVector field_40;                  // +0x40..+0x48 the offset from the bone (unit_6bed10.cpp reads it as one vector)
     int GetTaskType();
 };
 
@@ -2067,7 +2069,7 @@ public:
     char m_bIsFinished;        // +0x15 (gta-reversed, by use)
     char pad_16[0x2];
     CAnimBlendAssociation* m_anim; // +0x18 the anim (gta-reversed, by use)
-    int field_1c;                    // +0x1c
+    unsigned int field_1c;           // +0x1c (read unsigned by 0x6452b8)
 };
 
 class CTaskSimpleSwim : public CTaskSimple { // vtable 0x8bbbe4
@@ -2090,7 +2092,7 @@ public:
     short m_nSwimState; // +0xa state (4: the dive / climb out) (gta-reversed, by use)
     int m_AnimID;   // +0xc the anim id the swim ends with (0xbf: none) (gta-reversed, by use)
     int field_10;  // +0x10
-    int field_14;  // +0x14 (gta-reversed m_vecPos; x)
+    float field_14; // +0x14 (gta-reversed m_vecPos; x; float by use in 0x6b64c0)
     float field_18; // +0x18 (m_vecPos y, by use in 0x6b64c0)
     float field_1c; // +0x1c (m_vecPos z, by use in 0x6b64c0)
     char* m_pPed; // +0x20 (gta-reversed, by use)
@@ -2235,6 +2237,7 @@ public:
     unsigned int Func_494240(unsigned char param_2); // 0x494240 deleting dtor (vtable slot 0)
 };
 
+struct CWeaponInfo;
 class CTaskSimpleUseGun : public CTaskSimple { // vtable 0x8b853c
 public:
     CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b, char c);           // 0x63d9a0
@@ -2269,7 +2272,7 @@ public:
     CEntity* field_1c;               // +0x1c the target
     CVector field_20;                // +0x20
     CAnimBlendAssociation* field_2c; // +0x2c
-    void* field_30;                  // +0x30 the weapon info in use
+    CWeaponInfo* field_30;           // +0x30 the weapon info in use
     short field_34;                  // +0x34
     short field_36;                  // +0x36 (+0x36..+0x39 = 0xff0000 in the ctor)
     char field_38;                   // +0x38

@@ -359,15 +359,15 @@ void Func_5bc1d0(int pedArg, char keepFatMuscle) {
     if (!keepFatMuscle) {
         CPlayerPedData* pd = ((CPed*)ped)->m_playerData;
         float f = Func_56f540(21);
-        ((*(CClothes**)&pd->m_pPedClothesDesc))->field_70 = f;
+        pd->m_pPedClothesDesc->field_70 = f;
         pd = ((CPed*)ped)->m_playerData;
         f = Func_56f540(23);
-        ((*(CClothes**)&pd->m_pPedClothesDesc))->field_74 = f;
+        pd->m_pPedClothesDesc->field_74 = f;
     }
-    Func_5bc0e0(((CEntity*)ped)->m_modelIndex, (*(CClothes**)&(((CPed*)ped)->m_playerData)->m_pPedClothesDesc), &gClothesModels_c4a2a8, 0);
+    Func_5bc0e0(((CEntity*)ped)->m_modelIndex, ((CPed*)ped)->m_playerData->m_pPedClothesDesc, &gClothesModels_c4a2a8, 0);
     ((CPed*)ped)->ReloadModel();
     RpAnimBlendClumpGiveAssociations(ped->m_rwObject, assoc);
-    memcpy(&gClothesModels_c4a2a8,(*(CClothes**)&(((CPed*)ped)->m_playerData)->m_pPedClothesDesc), 0x78);
+    memcpy(&gClothesModels_c4a2a8, ((CPed*)ped)->m_playerData->m_pPedClothesDesc, 0x78);
 }
 
 // rebuilds the player when the description's fat or muscle differ from the stats

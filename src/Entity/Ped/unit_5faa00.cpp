@@ -414,12 +414,12 @@ void WorldRemove(CEntity* entity); // 0x57c480
 // Releases the held entity, optionally removing it from the world.
 // 0x5fc090
 void CPed::ReleaseHeldEntity(int remove) {
-    CTaskManager* tasks = reinterpret_cast<CTaskManager*>(static_cast<char*>(m_intelligence) + 4);
+    CTaskManager* tasks = m_intelligence->GetTaskManager();
     CTaskSimpleHoldEntity* task = static_cast<CTaskSimpleHoldEntity*>(tasks->FindActiveTaskByType(0x133));
     if (!task)
-        task = static_cast<CTaskSimpleHoldEntity*>(reinterpret_cast<CTaskManager*>(static_cast<char*>(m_intelligence) + 4)->FindActiveTaskByType(0x134));
+        task = static_cast<CTaskSimpleHoldEntity*>(m_intelligence->GetTaskManager()->FindActiveTaskByType(0x134));
     if (!task)
-        task = static_cast<CTaskSimpleHoldEntity*>(reinterpret_cast<CTaskManager*>(static_cast<char*>(m_intelligence) + 4)->FindActiveTaskByType(0x135));
+        task = static_cast<CTaskSimpleHoldEntity*>(m_intelligence->GetTaskManager()->FindActiveTaskByType(0x135));
     if (!task)
         return;
     CEntity* entity = task->m_pEntityToHold;
@@ -435,7 +435,7 @@ void CPed::ReleaseHeldEntity(int remove) {
 // 0x5fc1b0
 void CPed::StopHandSignalAnim() {
     CPed* ped = reinterpret_cast<CPed*>(this);
-    CTaskManager* tasks = reinterpret_cast<CTaskManager*>(static_cast<char*>(ped->m_intelligence) + 4);
+    CTaskManager* tasks = ped->m_intelligence->GetTaskManager();
     CTask* task = static_cast<CTask*>(tasks->FindActiveTaskByType(0x1aa));
     if (task)
         task->MakeAbortable(ped, 1, 0);

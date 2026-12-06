@@ -329,7 +329,7 @@ void CMenuMgr::Func_586f50() {
         g_lit[i] = 0;
     if (this->field_5c)
         gAudio_93c998_586.GenerateGameFilename();
-    (*(unsigned char*)&this->m_nRadioStation) = (unsigned char)RandomTrackIndex(1, 0xd);
+    this->m_nRadioStation = (unsigned char)RandomTrackIndex(1, 0xd);
     this->m_bDontDrawFrontEnd = 1;
     this->m_bStartGameLoading = 1;
     if (this->m_nTargetBlipIndex) {
@@ -506,7 +506,7 @@ void CMenuMgr::Func_587310(int pageArg) {
         gAudio_93c998_593.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
     }
     if (this->m_nCurrentScreen == 3)
-        gAudio_93c998_593.StartRadio_5140c0((*(unsigned char*)&this->m_nRadioStation), 0);
+        gAudio_93c998_593.StartRadio_5140c0(this->m_nRadioStation, 0);
     if (this->field_e5) {
         switch (this->m_nCurrentScreen) {
             case 6:
@@ -839,10 +839,10 @@ void CMenuMgr::Func_588190() {
     this->field_1b18 = 0;
     this->m_nCurrentScreenItem = 0;
     this->m_SelectedSlot = 0;
-    if ((*(unsigned char*)&this->field_1ada)) {
+    if (this->field_1ada) {
         SetMultisampleLevel_82d2e0(this->field_c4);
         Func_779cc0((void*)this->field_d0);
-        (*(unsigned char*)&this->field_1ada) = 0;
+        this->field_1ada = 0;
     }
     Func_590350();
     this->m_fMapZoom = 1100.0f;
@@ -868,7 +868,7 @@ void CMenuMgr::Func_588190() {
         this->field_1af8 = 0;
         this->m_DisplayTheMouse = 0;
     }
-    (*(unsigned char*)&this->m_nRadioStation) = gAudio_93c998_588.GetCurrentRadioStationID();
+    this->m_nRadioStation = gAudio_93c998_588.GetCurrentRadioStationID();
     this->m_nSysMenu = 0x9d;
     SetWorkDir("");
     gPcSave.PopulateSlotInfo(); // 0x636f30 is a method of the object at 0xca3da0
@@ -1050,7 +1050,7 @@ void CMenuMgr::Func_588dc0() {
                 Font_736ef0(2);
                 PrintString(right - Func_587040(30.0f), bottom - Func_587080(30.0f), zone);
             }
-            if ((*(unsigned char*)&this->m_bMapLegend)) {
+            if (this->m_bMapLegend) {
                 const int midpoint = ((int)gRadarLegendCount_5a3 - 1) / 2;
                 const float entryHeight = Func_587080(19.0f);
                 int legendBottom = (int)Func_587080(100.0f);
@@ -1205,7 +1205,8 @@ do_toggle:
         this->field_ec = 0;
         this->field_e8 = 0;
         this->field_1ae4 = 0;
-        (*(short*)&this->m_bDontDrawFrontEnd) = 0;
+        this->m_bDontDrawFrontEnd = 0;
+        this->m_bActivateMenuNextFrame = 0;
         this->field_1b05 = 0;
         this->field_5f = 0;
         Func_5882f0();
@@ -1217,7 +1218,7 @@ do_toggle:
         gGammaControl.SetBrightness((float)(this->field_3c * 0.001953125), true);
         if (this->field_f0) {
             CPed* ped = (CPed*)(FindPlayerPed(-1));
-            signed char t = (*(signed char*)&ped->m_currentWeaponSlot);
+            signed char t = ped->m_currentWeaponSlot;
             if (*(int*)(((char*)ped) + 0x5a0 + t * 0x1c) != 0x2b || *(unsigned*)(((char*)ped) + (t + 0x34) * 0x1c) <= (unsigned)gTimeMs) {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(0.0f, 0);
@@ -1271,13 +1272,15 @@ start:
         bool b = g_9e0cb4 != 0;
         this->m_nCurrentScreenItem = 0;
         if (b) {
-            (*(short*)&this->m_bDontDrawFrontEnd) = 0;
+            this->m_bDontDrawFrontEnd = 0;
+            this->m_bActivateMenuNextFrame = 0;
             this->m_nCurrentScreen = 0x16;
             return;
         }
         this->m_nCurrentScreen = 0x10;
     }
-    (*(short*)&this->m_bDontDrawFrontEnd) = 0;
+    this->m_bDontDrawFrontEnd = 0;
+    this->m_bActivateMenuNextFrame = 0;
 }
 
 // acts on the selected entry (enter, or left/right with lr = +-1)
@@ -1310,7 +1313,7 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             return;
         case 0xd:
             if ((signed char)gMenuPages_940a32[e + 9] > 0 && (signed char)gMenuPages_940a32[e + 9] < 9) {
-                signed char slot = (signed char)((*(unsigned char*)&this->m_nCurrentScreenItem) - 1);
+                signed char slot = (signed char)((unsigned char)this->m_nCurrentScreenItem - 1);
                 this->m_SelectedSlot = slot;
                 if (page == 9) {
                     if (gSaveSlotState[slot] != 1 && gSaveSlotState[slot] != 2) {
@@ -1332,7 +1335,7 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             break;
         case 0x12:
             if ((signed char)gMenuPages_940a32[e + 9] > 0 && (signed char)gMenuPages_940a32[e + 9] < 9) {
-                this->m_SelectedSlot = (*(unsigned char*)&this->m_nCurrentScreenItem) - 1;
+                this->m_SelectedSlot = (unsigned char)this->m_nCurrentScreenItem - 1;
                 Func_587310(0x11);
                 return;
             }
@@ -1385,28 +1388,28 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             this->m_DisplayControllerOnFoot = !this->m_DisplayControllerOnFoot;
             return;
         case 0x19:
-            (*(unsigned char*)&this->m_bShowSubtitles) = !(*(unsigned char*)&this->m_bShowSubtitles);
+            this->m_bShowSubtitles = !this->m_bShowSubtitles;
             Func_590490();
             return;
         case 0x1a:
-            (*(unsigned char*)&this->m_bWidescreenOn) = !(*(unsigned char*)&this->m_bWidescreenOn);
+            this->m_bWidescreenOn = !this->m_bWidescreenOn;
             Func_590490();
             return;
         case 0x1e:
-            (*(unsigned char*)&this->m_bRadioEq) = !(*(unsigned char*)&this->m_bRadioEq);
-            gAudio_93c998_58a.SetBassEnhanceOnOff((*(unsigned char*)&this->m_bRadioEq) != 0);
+            this->m_bRadioEq = !this->m_bRadioEq;
+            gAudio_93c998_58a.SetBassEnhanceOnOff((this->m_bRadioEq) != 0);
             Func_590490();
             return;
         case 0x1f:
-            (*(unsigned char*)&this->m_bRadioAutoSelect) = !(*(unsigned char*)&this->m_bRadioAutoSelect);
-            gAudio_93c998_58a.SetRadioAutoRetuneOnOff((*(unsigned char*)&this->m_bRadioAutoSelect) != 0);
+            this->m_bRadioAutoSelect = !this->m_bRadioAutoSelect;
+            gAudio_93c998_58a.SetRadioAutoRetuneOnOff(this->m_bRadioAutoSelect != 0);
             Func_590490();
             return;
         case 0x20:
             Func_587690(lr);
             return;
         case 0x21:
-            (*(unsigned char*)&this->m_bMapLegend) = !(*(unsigned char*)&this->m_bMapLegend);
+            this->m_bMapLegend = !this->m_bMapLegend;
             return;
         case 0x22:
             this->field_24 += lr;
@@ -1417,13 +1420,13 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             Func_590490();
             return;
         case 0x23:
-            (*(unsigned char*)&this->m_bHudOn) = !(*(unsigned char*)&this->m_bHudOn);
+            this->m_bHudOn = !this->m_bHudOn;
             Func_590490();
             return;
         case 0x24:
-            (*(unsigned char*)&this->field_85) = 0x9d;
+            this->field_85 = (char)0x9d;
             (*(unsigned char*)&this->field_84) = (unsigned char)(((*(unsigned char*)&this->field_84) != 0) - 1) & 4;
-            (*(unsigned char*)&this->field_e7) = 1;
+            this->field_e7 = 1;
             Func_586e80(0);
             Func_590490();
             return;
@@ -1718,7 +1721,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             } else {
                 const char* key = (const char*)E + 1;
                 if (type == 10)
-                    key = (*(unsigned char*)&this->field_cc) ? "FEJ_TIT" : "FEC_MOU";
+                    key = this->field_cc ? "FEJ_TIT" : "FEC_MOU";
                 text = gText_949960.Get(key);
             }
         } else {
@@ -1750,19 +1753,19 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         }
         char buf[96];
         switch (E[0]) {
-            case 0x18: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->m_bPrefsFrameLimiter))); break;
-            case 0x19: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->m_bShowSubtitles))); break;
-            case 0x1a: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->m_bWidescreenOn))); break;
-            case 0x1e: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->m_bRadioEq))); break;
-            case 0x1f: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->m_bRadioAutoSelect))); break;
-            case 0x20: value = gObj_93c998.RadioStationName((*(unsigned char*)&this->m_nRadioStation)); break;
-            case 0x21: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->m_bMapLegend))); break;
+            case 0x18: value = gText_949960.Get(OnOff_58d120(this->m_bPrefsFrameLimiter)); break;
+            case 0x19: value = gText_949960.Get(OnOff_58d120(this->m_bShowSubtitles)); break;
+            case 0x1a: value = gText_949960.Get(OnOff_58d120(this->m_bWidescreenOn)); break;
+            case 0x1e: value = gText_949960.Get(OnOff_58d120((this->m_bRadioEq))); break;
+            case 0x1f: value = gText_949960.Get(OnOff_58d120(this->m_bRadioAutoSelect)); break;
+            case 0x20: value = gObj_93c998.RadioStationName(this->m_nRadioStation); break;
+            case 0x21: value = gText_949960.Get(OnOff_58d120(this->m_bMapLegend)); break;
             case 0x22:
                 if (this->field_24 == 0) value = gText_949960.Get("FED_RDM");
                 else if (this->field_24 == 1) value = gText_949960.Get("FED_RDB");
                 else if (this->field_24 == 2) value = gText_949960.Get("FEM_OFF");
                 break;
-            case 0x23: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->m_bHudOn))); break;
+            case 0x23: value = gText_949960.Get(OnOff_58d120(this->m_bHudOn)); break;
             case 0x24: {
                 static const char* const langs[5] = {"FEL_ENG", "FEL_FRE", "FEL_GER", "FEL_ITA", "FEL_SPA"};
                 if ((*(unsigned char*)&this->field_84) < 5)
@@ -1777,7 +1780,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 break;
             }
             case 0x2b:
-                value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_c0)));
+                value = gText_949960.Get(OnOff_58d120(this->field_c0));
                 if (!this->field_e5)
                     FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
@@ -1795,12 +1798,12 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 break;
             }
             case 0x2e: value = gText_949960.Get(OnOff_58d120(!gMouseSettings.invert[1])); break;
-            case 0x2f: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_ad))); break;
-            case 0x30: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_ae))); break;
-            case 0x31: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_af))); break;
-            case 0x32: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_b0))); break;
-            case 0x33: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_b1))); break;
-            case 0x34: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_b2))); break;
+            case 0x2f: value = gText_949960.Get(OnOff_58d120(this->field_ad)); break;
+            case 0x30: value = gText_949960.Get(OnOff_58d120(this->field_ae)); break;
+            case 0x31: value = gText_949960.Get(OnOff_58d120(this->field_af)); break;
+            case 0x32: value = gText_949960.Get(OnOff_58d120(this->field_b0)); break;
+            case 0x33: value = gText_949960.Get(OnOff_58d120((unsigned char)this->field_b1)); break;
+            case 0x34: value = gText_949960.Get(OnOff_58d120((unsigned char)this->field_b2)); break;
             case 0x38: {
                 char** modes = GetVideoModeNames();
                 int mode = this->field_d4;
@@ -1820,26 +1823,26 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 break;
             }
             case 0x3a:
-                if ((*(unsigned char*)&this->field_cc) == 0) value = gText_949960.Get("FET_SCN");
-                else if ((*(unsigned char*)&this->field_cc) == 1) value = gText_949960.Get("FET_CCN");
+                if (this->field_cc == 0) value = gText_949960.Get("FET_SCN");
+                else if (this->field_cc == 1) value = gText_949960.Get("FET_CCN");
                 break;
             case 0x3b:
                 value = gText_949960.Get(OnOff_58d120(g_cb92d2));
-                if ((*(unsigned char*)&this->field_cc) == 1)
+                if (this->field_cc == 1)
                     FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
             case 0x3c:
                 value = gText_949960.Get(OnOff_58d120(g_cb92d3));
-                if ((*(unsigned char*)&this->field_cc) == 1)
+                if (this->field_cc == 1)
                     FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
             case 0x3f:
-                if ((*(unsigned char*)&this->field_ac) == 0) value = gText_949960.Get("FEA_PR1");
-                else if ((*(unsigned char*)&this->field_ac) == 1) value = gText_949960.Get("FEA_PR2");
-                else if ((*(unsigned char*)&this->field_ac) == 2) value = gText_949960.Get("FEA_PR3");
+                if (this->field_ac == 0) value = gText_949960.Get("FEA_PR1");
+                else if (this->field_ac == 1) value = gText_949960.Get("FEA_PR2");
+                else if (this->field_ac == 2) value = gText_949960.Get("FEA_PR3");
                 break;
-            case 0x40: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_c1))); break;
-            case 0x41: value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_e4))); break;
+            case 0x40: value = gText_949960.Get(OnOff_58d120(this->field_c1)); break;
+            case 0x41: value = gText_949960.Get(OnOff_58d120(this->field_e4)); break;
         }
         if (text) {
             float x, y;
@@ -1921,14 +1924,14 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 right = 6;
                 break;
             case 0x1c:
-                v = (float)((signed char)(*(unsigned char*)&this->m_nRadioVolume) * 0.015625);
+                v = (float)((signed char)this->m_nRadioVolume * 0.015625);
                 h = 95.0f;
                 y2 = 120.0f;
                 left = 0xb;
                 right = 10;
                 break;
             case 0x1d:
-                v = (float)((signed char)(*(unsigned char*)&this->m_nSfxVolume) * 0.015625);
+                v = (float)((signed char)this->m_nSfxVolume * 0.015625);
                 left = 0xd;
                 right = 0xc;
                 break;
@@ -2694,7 +2697,7 @@ void CMenuMgr::MapPageInput_58b040() {
     if (cursorY < -3000.0f) cursorY = -3000.0f;
 
     if ((gNewKeyState.standardKeys[76] && !gOldKeyState.standardKeys[76]) || (gNewKeyState.standardKeys[108] && !gOldKeyState.standardKeys[108]))
-        (*(unsigned char*)&this->m_bMapLegend) = !(*(unsigned char*)&this->m_bMapLegend);
+        this->m_bMapLegend = !this->m_bMapLegend;
     if (tick)
         gMapLastInput = now;
     gMapDrawing = 0;
@@ -2718,7 +2721,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             this->field_1ae7 = 1;
             return true;
         case 7:
-            Func_587310((*(unsigned char*)&this->field_cc) == 1 ? 0x28 : 0x27);
+            Func_587310(this->field_cc == 1 ? 0x28 : 0x27);
             return true;
         case 8:
         case 9:
@@ -2729,7 +2732,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
         default:
             return false;
         case 0x18:
-            (*(unsigned char*)&this->m_bPrefsFrameLimiter) = !(*(unsigned char*)&this->m_bPrefsFrameLimiter);
+            this->m_bPrefsFrameLimiter = !this->m_bPrefsFrameLimiter;
             Func_590490();
             return true;
         case 0x22:
@@ -2746,7 +2749,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             if ((*(unsigned char*)&this->field_84) == v)
                 return true;
             (*(unsigned char*)&this->field_84) = v;
-            (*(unsigned char*)&this->field_e7) = 1;
+            this->field_e7 = 1;
             Func_586e80(0);
             Func_590490();
             return true;
@@ -2761,8 +2764,8 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
         case 0x2b:
             if (!this->field_e5)
                 return true;
-            (*(unsigned char*)&this->field_c0) = !(*(unsigned char*)&this->field_c0);
-            SetMipmapping((*(unsigned char*)&this->field_c0));
+            this->field_c0 = !this->field_c0;
+            SetMipmapping(this->field_c0);
             Func_590490();
             return true;
         case 0x2c:
@@ -2855,41 +2858,41 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             return true;
         }
         case 0x3a:
-            if ((*(unsigned char*)&this->field_cc) == 1) {
-                (*(unsigned char*)&this->field_cc) = 0;
+            if (this->field_cc == 1) {
+                this->field_cc = 0;
                 g_bfc063 = 1;
             } else {
-                (*(unsigned char*)&this->field_cc) = 1;
+                this->field_cc = 1;
                 g_bfc063 = 0;
             }
             Func_590490();
             return true;
         case 0x3b:
-            if (!(*(unsigned char*)&this->field_cc)) {
+            if (!this->field_cc) {
                 g_cb92d2 = !g_cb92d2;
                 Func_590490();
             }
             return true;
         case 0x3c:
-            if (!(*(unsigned char*)&this->field_cc)) {
+            if (!this->field_cc) {
                 g_cb92d3 = !g_cb92d3;
                 Func_590490();
             }
             return true;
         case 0x3f:
-            (*(unsigned char*)&this->field_ac) += lr;
-            if ((signed char)(*(unsigned char*)&this->field_ac) < 0)
-                (*(unsigned char*)&this->field_ac) = 2;
-            if ((signed char)(*(unsigned char*)&this->field_ac) > 2)
-                (*(unsigned char*)&this->field_ac) = 0;
+            this->field_ac += lr;
+            if ((signed char)this->field_ac < 0)
+                this->field_ac = 2;
+            if ((signed char)this->field_ac > 2)
+                this->field_ac = 0;
             Func_590490();
             return true;
         case 0x40:
-            (*(unsigned char*)&this->field_c1) = !(*(unsigned char*)&this->field_c1);
+            this->field_c1 = !this->field_c1;
             Func_590490();
             return true;
         case 0x41:
-            (*(unsigned char*)&this->field_e4) = !(*(unsigned char*)&this->field_e4);
+            this->field_e4 = !this->field_e4;
             Func_590490();
             return true;
     }
@@ -2968,8 +2971,8 @@ void CMenuMgr::Func_591750(int y) {
     int rows = 0;
     int spacing = 0;
     if (this->m_RedefiningControls == 0) {
-        rows = (*(unsigned char*)&this->field_cc) == 0 ? 22 : 16;
-        spacing = (*(unsigned char*)&this->field_cc) == 0 ? 15 : 11;
+        rows = this->field_cc == 0 ? 22 : 16;
+        spacing = this->field_cc == 0 ? 15 : 11;
     } else if (this->m_RedefiningControls == 1) {
         rows = 25;
         spacing = 13;
@@ -3172,7 +3175,8 @@ bool CMenuMgr::Func_592560() {
             } else if ((this->field_1b06)) {
                 gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
                 this->field_1b10 = 0;
-                (*(short*)&this->field_1b06) = 0x100;
+                this->field_1b06 = 0;
+                this->field_1b07 = 1;
             } else {
                 if (*(int*)this->field_ec != 0x420 || this->field_1adc || joy)
                     Func_591980(kind);
@@ -3209,7 +3213,7 @@ static int BindingActionForRow(int label, bool vehicle, bool pad) {
 // 0x592790
 void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
     bool vehicle = this->m_RedefiningControls == 1;
-    bool pad = (*(unsigned char*)&this->field_cc) != 0;
+    bool pad = this->field_cc != 0;
     int rows = vehicle ? 25 : pad ? 16
                                   : 22;
     int spacing = vehicle ? 13 : pad ? 11
@@ -3284,7 +3288,7 @@ extern unsigned gBindingRepeatTime_c354a0; // 0xc354a0
 void CMenuMgr::Func_592ff0(char* enter, char* back) {
     if (this->field_1b05)
         return;
-    int rows = this->m_RedefiningControls ? 25 : (*(unsigned char*)&this->field_cc) ? 16
+    int rows = this->m_RedefiningControls ? 25 : this->field_cc ? 16
                                                                                              : 22;
     CPad* pad = CPad::GetPad(0);
     if ((((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) || (gNewKeyState.extended[33] && !gOldKeyState.extended[33])) &&(signed char)this->m_nSysMenu < 0) || PADJUST(pad, 0x20)) {
@@ -3355,7 +3359,7 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
 // 0x5933b0
 void CMenuMgr::Func_5933b0() {
     const bool vehicle = this->m_RedefiningControls == 1;
-    const bool pad = (*(unsigned char*)&this->field_cc) != 0;
+    const bool pad = this->field_cc != 0;
     const char* labels[] = {
         "FEC_FIR", "FEC_FIA", "FEC_NWE", "FEC_PWE",
         vehicle ? "FEC_ACC" : "FEC_FOR", vehicle ? "FEC_BRA" : "FEC_BAC",
@@ -6096,8 +6100,9 @@ void Func_552d70();     // 0x552d70
 // 0x588010
 CMenuMgr::CMenuMgr() {
     this->m_nPlayerNumber = 0;
-    (*(unsigned char*)&this->field_1ada) = 0;
-    (*(short*)&this->field_1b06) = 0;
+    this->field_1ada = 0;
+    this->field_1b06 = 0;
+    this->field_1b07 = 0;
     this->field_d8 = 0;
     Func_587770(0x1b);
     Func_587770(0x24);
@@ -6106,7 +6111,7 @@ CMenuMgr::CMenuMgr() {
     this->field_1ae4 = 0;
     this->field_7c = 9;
     this->field_a8 = 0;
-    (*(unsigned char*)&this->field_cc) = 0;
+    this->field_cc = 0;
     g_bfc063 = 1;
     this->m_nMousePosX = this->field_dc;
     this->field_90 = 0;
@@ -6122,11 +6127,11 @@ CMenuMgr::CMenuMgr() {
     Func_587770(4);
     char track = (char)RandomTrackIndex(1, 0xd);
     this->m_fStatsScrollSpeed = 150.0f;
-    (*(unsigned char*)&this->m_nRadioStation) = track;
+    this->m_nRadioStation = track;
     this->m_fMapZoom = 300.0f;
     (*(short*)&this->field_5a) /* sic: clears +0x5a and +0x5b together */ = 0;
     this->m_vMapOriginX = 320.0f;
-    (*(unsigned char*)&this->field_e7) = 0;
+    this->field_e7 = 0;
     this->field_80 = 0;
     (*(short*)&this->field_84) = 0;
     this->m_vMapOriginY = 224.0f;

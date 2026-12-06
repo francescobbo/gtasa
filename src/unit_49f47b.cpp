@@ -859,7 +859,7 @@ void Func_4a2820() {
             if (!g_b120c0 || info.m_nPlayerState || !(*(unsigned*)(ped + 0x46c) & 0x100) || !((char*)veh))
                 return;
             CVehicle* v = (CVehicle*)((char*)veh);
-            if (v->Func_70b040() == 4 || (*(char**)&veh->m_driver) != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
+            if (v->Func_70b040() == 4 || (char*)veh->m_driver != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
                 ((char*)veh)[0xb9])
                 return;
             float speed = ((CVector*)(((char*)veh) + 0x44))->Magnitude() * 50.0;
@@ -1810,7 +1810,7 @@ void CFx::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, 
         return;
     }
 near_camera:
-    CVector vel = (*(CVector*)&ent->m_moveSpeed);
+    CVector vel = ent->m_vecMoveSpeed;
     float speed = sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
     if (!(fabsf(speed) > g_8a1efc || submerged) || force == 0)
         return;
@@ -1835,7 +1835,7 @@ extern void* g_b1261c;  // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
 static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float brightness,
                                      float p1, float p2, float p3) {
     char* ent = (char*)vehicle;
-    if ((*(char**)&vehicle->m_driver) != (char*)FindPlayerPed(0) && (*(char**)&vehicle->m_driver) != (char*)FindPlayerPed(1))
+    if ((char*)vehicle->m_driver != (char*)FindPlayerPed(0) && (char*)vehicle->m_driver != (char*)FindPlayerPed(1))
         return;
     bool playerVehicle = FindPlayerVehicle(-1, false) != nullptr;
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
@@ -2161,9 +2161,9 @@ void FxRenderBegin(int old, int a1, int a2) {
     g_b12644 = raster;
     g_b12640 = a2;
     g_b1264c = gTempVerts;
-    ((RwRenderState_4a7)(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateGet))(1, &old);
+    ((RwRenderState_4a7)gRwEngineInstance->dOpenDevice.fpRenderStateGet)(1, &old);
     if (old != raster)
-        ((RwRenderState_4a7)(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(1, (void*)raster);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)raster);
 }
 
 // one vertex: position, colour 0xaarrggbb at +0x18 (uv at +0x1c, written by the caller below)

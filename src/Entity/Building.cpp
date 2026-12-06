@@ -98,7 +98,7 @@ bool IsBuildingPointerValid(CBuilding* p) {
 void CBuilding::operator delete(void* e) {
     ObjectPool<CBuilding>* p = gBuildingPool_403;
     int i = (int)((char*)e - (char*)p->objects) / 0x38;
-    *(unsigned char*)&p->flags[i] |= 0x80;
+    p->flags[i].free = 1;
     if (i < p->firstFree)
         p->firstFree = i;
 }

@@ -17,8 +17,7 @@ struct CDoor {
     bool ProcessImpact(class CAutomobile* automobile, struct CVector* previousMove, struct CVector* previousTurn, struct CVector* position); // 0x6f5ff0 knocked open
     float m_openAngle;             // +0x0 open angle
     float m_closedAngle;           // +0x4
-    unsigned char m_dirn;          // +0x8 direction + extra flags (low byte of gta-reversed's uint16 m_dirn)
-    char pad_9;
+    unsigned short m_dirn;         // +0x8 direction + extra flags (gta-reversed uint16 m_dirn; code stores shorts here)
     unsigned char m_axis;  // +0xa the axis of m_angle
     char m_doorState;      // +0xb door motion state
     float m_angle;         // +0xc the angle

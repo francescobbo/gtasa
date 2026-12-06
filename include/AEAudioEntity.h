@@ -17,7 +17,7 @@ public:
     void Func_449f30();                                    // 0x449f30 a second identical copy
     void Func_4b1570();                                    // 0x4b1570 a third identical copy (vtable store at +0, jmp ~CAESound at +8)
     virtual void UpdateParameters(CAESound* a0, short a1); // 0x4e2100
-    void* m_Entity;                                        // +0x4 (0 in 0x4efed0)
+    CEntity* m_Entity;                                     // +0x4 (0 in 0x4efed0); gta-reversed: CEntity* m_Entity{}
     CAESound m_Sound;                                      // +0x8 (0x74 bytes)
 };
 
@@ -589,10 +589,10 @@ public:
     short field_7c;                                                                                     // +0x7c
     char field_7e;                                                                                      // +0x7e
     char pad_7f;
-    int m_LastMiniGameLoopTriggerTimeMs;                                // +0x80 (gta-reversed, by use)
-    int field_84;                                // +0x84
+    unsigned int m_LastMiniGameLoopTriggerTimeMs;                       // +0x80 (gta-reversed, by use); gTimeMs (unsigned) is stored here
+    float field_84;                              // +0x84 (volume of the crane sound; AEScriptAudioEntity.cpp)
     float m_CraneFrequencyScaling;                              // +0x88 (gta-reversed, by use)
-    int field_8c;                                // +0x8c
+    float field_8c;                              // +0x8c (a float: the crane / mode value the script sounds set)
     CAEMissionAudioSlot m_aMissionAudioSlots[4]; // +0x90
     void* m_Crane;                             // +0x110 (gta-reversed, by use)
     CAEDoorAudioEntity m_door;                   // +0x114

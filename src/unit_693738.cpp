@@ -55,7 +55,7 @@ static float WanderNodeDistanceSquared_693(unsigned short area, unsigned short n
 
 // 0x693810
 float CTaskComplexWander::Func_693810(CPed* ped) {
-    const CVector& pos = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+    const CVector& pos = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
     float next = WanderNodeDistanceSquared_693(field_1c, (unsigned short)(node >> 16), pos);
     float previous = WanderNodeDistanceSquared_693(field_18, (unsigned short)(lastNode >> 16), pos);
     return next <= previous ? next : previous;

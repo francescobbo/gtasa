@@ -579,7 +579,7 @@ extern int gOpenSequence;       // 0x946bb8
 // as a secondary task (slot 4)
 // 0x470330
 void CEntitySeekPosCalculatorStandard::Compute(CPed* ped, CEntity* e, CVector* out) {
-    *out = e->m_matrix ? e->m_matrix->pos : *(CVector*)&e->m_placement;
+    *out = e->m_matrix ? e->m_matrix->pos : *e->m_placement.GetPos();
 }
 
 // 0x470300 target: ??_GCTaskSimpleSetCharDecisionMaker@@UAEPAXI@Z
@@ -807,7 +807,7 @@ static void SetEntityQuat_p2(char* e, int* p) {
     float rw[18];
     q.Get(rw);
     CPlaceable* pl = (CPlaceable*)e;
-    float* src = (*(char**)&pl->m_matrix) ? (float*)((*(char**)&pl->m_matrix) + 0x30) : (float*)((char*)pl + 4);
+    float* src = pl->m_matrix ? &pl->m_matrix->pos.x : (float*)((char*)pl + 4);
     float pos[3] = {src[0], src[1], src[2]};
     {
         CMatrix m(rw, false);
@@ -816,12 +816,14 @@ static void SetEntityQuat_p2(char* e, int* p) {
     pl->SetPosnV((CVector*)pos);
 }
 // 0x7c3: the quaternion of the entity's frame matrix into params 0..3
-static void GetEntityQuat_p2(char* e, int* p) {
+static void GetEntityQuat_p2(char* e, tScriptParam* p) {
     CQuaternion q;
     char* rwobj = *(char**)(e + 0x18);
     q.Func_5b2b10(rwobj ? (float*)(*(char**)(rwobj + 4) + 0x10) : 0);
-    for (int i = 0; i < 4; i++)
-        p[i] = ((int*)&q.x)[i];
+    p[0].fParam = q.x;
+    p[1].fParam = q.y;
+    p[2].fParam = q.z;
+    p[3].fParam = q.w;
 }
 // 0x4708b0
 char CRunningScript::ProcessCommands1900To1999(int command) {
@@ -1029,7 +1031,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x7c3: // object (handle) -> quaternion (4)
             CollectParameters(1);
-            GetEntityQuat_p2((char*)gObjectPool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0].iParam);
+            GetEntityQuat_p2((char*)gObjectPool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0]);
             StoreParameters(4);
             return 0;
         case 0x7c4: // object (handle) turned to quaternion (4)

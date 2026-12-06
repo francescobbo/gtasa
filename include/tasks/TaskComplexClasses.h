@@ -160,7 +160,7 @@ public:
         int node;
         unsigned short field_1c;
     }; // +0x1c next node (m_NextNode; 0xffff: none)
-    int m_nLastUpdateDirFrameCount; // +0x20 last UpdateDir frame (m_nLastUpdateDirFrameCount) (gta-reversed, by use)
+    unsigned int m_nLastUpdateDirFrameCount; // +0x20 last UpdateDir frame (m_nLastUpdateDirFrameCount) (gta-reversed, by use)
     union {
         unsigned char m_nFlags; // (gta-reversed, by use)
         unsigned char flags;
@@ -420,9 +420,7 @@ public:
     int field_10;                          // +0x10
     int field_14;                          // +0x14
     // +0x18 and +0x24 are two CTaskTimer (12 bytes each: start, interval, started/stopped), named after gta-reversed's m_Timer1 / m_Timer2 (same offsets)
-    int field_18;                  // +0x18 m_Timer1 start time, zeroed by the ctor
-    int field_1c;                  // +0x1c m_Timer1 interval, zeroed by the ctor
-    short field_20;                // +0x20 m_Timer1 started/stopped flags, zeroed as one short
+    CTimer field_18;               // +0x18 m_Timer1 (start, length = interval, set/reset = started/stopped flags); zeroed by the ctor
     int field_24;                  // +0x24 m_Timer2 start time, zeroed by the ctor
     int field_28;                  // +0x28 m_Timer2 interval, zeroed by the ctor
     short field_2c;                // +0x2c m_Timer2 started/stopped flags, zeroed as one short
@@ -461,7 +459,7 @@ public:
     CVehicle* m_VehicleToDestroy;    // +0x10 the vehicle (gta-reversed, by use)
     int field_14;          // +0x14
     int field_18;          // +0x18
-    int field_1c;          // +0x1c
+    unsigned int field_1c; // +0x1c (read unsigned by 0x64d340's sub-task calls)
 };
 
 class CTaskComplexDestroyCarArmed : public CTaskComplex { // vtable 0x8b881c
@@ -981,7 +979,7 @@ public:
     void* m_entity;          // +0xc entity (gta-reversed m_entity)
     float field_10[3];      // +0x10 position (m_pos)
     int m_time;           // +0x1c m_time (gta-reversed, by use)
-    int field_20;           // +0x20 timer start (gta-reversed CTaskTimer)
+    unsigned int field_20;  // +0x20 timer start (gta-reversed CTaskTimer; read unsigned: gTimeMs compares)
     int field_24;           // +0x24 timer interval
     unsigned char field_28; // +0x28 timer running
     float m_safeDistance;         // +0x2c m_safeDistance (gta-reversed, by use)
@@ -1004,12 +1002,12 @@ public:
     void* Func_683010(int taskType);                            // 0x683010 sub-task factory
     void Func_683380(const float* v, float t, unsigned char b); // 0x683380 set flee-from position
     void Func_683400(char* arg);                                // 0x683400 pick flee-to position
-    float field_c[3];                                           // +0xc m_fleeFromPos (gta-reversed)
+    CVector field_c;                                            // +0xc m_fleeFromPos (gta-reversed) (x, y, z: +0xc, +0x10, +0x14)
     float field_18[3];                                          // +0x18 m_fleeToPos
     int field_24;                                               // +0x24 m_durationMs
-    int field_28;                                               // +0x28 timer start (CTaskTimer)
+    unsigned field_28;                                          // +0x28 timer start (CTaskTimer); read unsigned by the code (gTimeMs)
     int field_2c;                                               // +0x2c timer interval
-    unsigned char field_30;                                     // +0x30 timer running
+    unsigned short field_30;                                    // +0x30 timer running (the ctor zeroes it as a short, +0x30..+0x31)
     float field_34;                                             // +0x34 m_safeDist
     unsigned char field_38;                                     // +0x38 m_bScream
     unsigned char field_39;                                     // +0x39 m_newFleePosWasSet
@@ -2153,7 +2151,7 @@ public:
     bool MakeAbortable(void*, int, void*);
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
-    char field_c; // +0xc
+    unsigned char field_c; // +0xc flags (bit 0, bit 1; written by Func_6b8f70)
     char pad_d[0x3];
     int field_10; // +0x10
     int field_14; // +0x14
@@ -2489,9 +2487,7 @@ public:
     void Func_687f30(int a0, int a1, int a2); // 0x687f30 sets +0x10, +0x14, +0x18
     void Func_688140(int a0);                 // 0x688140 smooths the +0x3c float toward a value from the +0x50 float (a0 unused)
     CEntity* m_toTrack;                         // +0xc (gta-reversed, by use)
-    int field_10;
-    int field_14;
-    int field_18;
+    CVector field_10; // +0x10 the offset (the ctor copies its CVector offset here; Func_687f30 stores dwords)
     unsigned char field_1c;
     int field_20;
     float m_rangeMin; // (gta-reversed, by use)
@@ -2501,7 +2497,10 @@ public:
     int m_expirationInterval; // (gta-reversed, by use)
     unsigned short field_38; // read as a byte (cmp byte [+0x38])
     float m_fMoveRatio; // (gta-reversed, by use)
-    unsigned char field_40[0x18]; // +0x40 a float, +0x44 a vector (3 floats), +0x50 a float (Func_688140, unit_688710.cpp); the object is 0x58 bytes (operator new(0x58))
+    float field_40;   // +0x40 (Func_688140 smooths it; unit_687f22.cpp)
+    CVector field_44; // +0x44 a position (copied from the tracked entity's matrix, Func_687f50)
+    float field_50;   // +0x50 squared distance to the target (Func_687f50, read by ControlSubTask); the object is 0x58 bytes (operator new(0x58))
+    char pad_54[4];
 };
 
 class CTaskComplexTreatAccident : public CTaskComplex { // vtable 0x8ba604

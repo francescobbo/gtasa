@@ -461,7 +461,7 @@ template void ObjectPool<CEntryExit>::Delete(CEntryExit*);
 
 // 0x4428b0
 void RemoveEntryExit(int i) {
-    if ((signed char)*(char*)&gEntryExits->flags[i] < 0)
+    if (gEntryExits->flags[i].free)
         return;
     CEntryExit* e = &gEntryExits->objects[i];
     gEntryExitTree->DeleteItem(e);

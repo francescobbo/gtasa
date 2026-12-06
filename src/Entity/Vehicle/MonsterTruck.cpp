@@ -478,7 +478,7 @@ void CMonsterTruck::PreRender() {
     ((CVehicleModelInfo*)mi)->GetWheelPosn(1, (CVector*)v, false);
     UpdateComponentTilt(this->m_aCarNodes[20], this->m_wheelPosition[1], this->m_wheelPosition[3],
                         *(CVector*)v, false);
-    if (this->m_modelIndex == 0x196 && (*(int*)&this->m_aCarNodes[22]) != 0) {
+    if (this->m_modelIndex == 0x196 && this->m_aCarNodes[22] != 0) {
         float angle = (float)this->m_wMiscComponentAngle * g_94b3a4;
         Func_715b80(this->m_aCarNodes[22], 0, angle, true);
     }
@@ -564,43 +564,43 @@ void CMonsterTruck::ProcessControl() {
 
     cVar2 = gTypedDraft_94b3dc;
     if (1.0 <= this->m_fWheelsSuspensionCompression[0]) {
-        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[0]) = 0x3f800000;
+        this->m_fWheelsSuspensionCompression[0] = 1.0f;
     } else {
         fVar1 = (this->m_aSuspensionSpringLength[0] - this->m_wheelPosition[0]) /
                 (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]);
         this->m_fWheelsSuspensionCompression[0] = fVar1;
         if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-            (*(unsigned int*)&this->m_fWheelsSuspensionCompression[0]) = 0;
+            this->m_fWheelsSuspensionCompression[0] = 0.0f;
         }
     }
     if (1.0 <= this->m_fWheelsSuspensionCompression[1]) {
-        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[1]) = 0x3f800000;
+        this->m_fWheelsSuspensionCompression[1] = 1.0f;
     } else {
         fVar1 = (this->m_aSuspensionSpringLength[1] - this->m_wheelPosition[1]) /
                 (this->m_aSuspensionSpringLength[1] - this->m_aSuspensionLineLength[1]);
         this->m_fWheelsSuspensionCompression[1] = fVar1;
         if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-            (*(unsigned int*)&this->m_fWheelsSuspensionCompression[1]) = 0;
+            this->m_fWheelsSuspensionCompression[1] = 0.0f;
         }
     }
     if (1.0 <= this->m_fWheelsSuspensionCompression[2]) {
-        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[2]) = 0x3f800000;
+        this->m_fWheelsSuspensionCompression[2] = 1.0f;
     } else {
         fVar1 = (this->m_aSuspensionSpringLength[2] - this->m_wheelPosition[2]) /
                 (this->m_aSuspensionSpringLength[2] - this->m_aSuspensionLineLength[2]);
         this->m_fWheelsSuspensionCompression[2] = fVar1;
         if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-            (*(unsigned int*)&this->m_fWheelsSuspensionCompression[2]) = 0;
+            this->m_fWheelsSuspensionCompression[2] = 0.0f;
         }
     }
     if (1.0 <= this->m_fWheelsSuspensionCompression[3]) {
-        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[3]) = 0x3f800000;
+        this->m_fWheelsSuspensionCompression[3] = 1.0f;
     } else {
         fVar1 = (this->m_aSuspensionSpringLength[3] - this->m_wheelPosition[3]) /
                 (this->m_aSuspensionSpringLength[3] - this->m_aSuspensionLineLength[3]);
         this->m_fWheelsSuspensionCompression[3] = fVar1;
         if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-            (*(unsigned int*)&this->m_fWheelsSuspensionCompression[3]) = 0;
+            this->m_fWheelsSuspensionCompression[3] = 0.0f;
         }
     }
     CAutomobile::ProcessControl();
@@ -661,12 +661,12 @@ static inline T& FieldAt(void* self, int off) { return *(T*)((char*)self + off);
 void CMonsterTruck::Vfunc70() {
     float rest[4][3]; // ebp-0xdc: frame offsets per wheel, scaled
     float rel[4][3];  // ebp-0x7c: wheel points relative to the centre
-    float* frame = (float*)((*(char**)&this->m_matrix) + 0x20);
+    CVector* frame = &this->m_matrix->at;
     CVector* centre = GetPosition();
     for (int i = 0; i < 4; i++) {
-        rest[i][0] = frame[0] * (float)g_8a1df8;
-        rest[i][1] = frame[1] * (float)g_8a1df8;
-        rest[i][2] = frame[2] * (float)g_8a1df8;
+        rest[i][0] = frame->x * (float)g_8a1df8;
+        rest[i][1] = frame->y * (float)g_8a1df8;
+        rest[i][2] = frame->z * (float)g_8a1df8;
         CVector* wheel = (CVector*)((char*)this + 0x72c + 0x2c * i);
         if (FieldAt<float>(this, 0x7d4 + 4 * i) < 1.0f) {
             rel[i][0] = wheel->x - centre->x;

@@ -43,10 +43,10 @@ bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(void* unused0) {
     int param_1 = (intptr_t)this;
     bool bVar1;
 
-    if ((*(void**)&this->field_8) == (void*)0x0) {
+    if (this->field_8 == nullptr) {
         return true;
     }
-    bVar1 = Func_6753b0((CVehicle*)((*(void**)&this->field_8)),(int)(this->field_c), (int)(this->field_10));
+    bVar1 = Func_6753b0(this->field_8, (int)(this->field_c), (int)(this->field_10));
     return !bVar1;
 }
 

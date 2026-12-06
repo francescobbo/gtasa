@@ -407,11 +407,11 @@ void Func_660030(void* assoc, void* data) {
     if (!veh)
         return;
     ((CVehicle*)veh)->ClearGettingOutFlags(1);
-    if (!(*(int*)&veh->m_driver))
+    if (!veh->m_driver)
         return;
-    int anim = gVehicleAnimGroups[*(unsigned char*)((*(char**)&veh->m_pHandlingData) + 0xde)].Func_71e250(0x182);
+    int anim = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(0x182);
     float one = 1.0f;
-    veh->ProcessOpenDoor((*(int*)&veh->m_driver), 10, anim, 0x182, *(int*)&one);
+    veh->ProcessOpenDoor((intptr_t)veh->m_driver, 10, anim, 0x182, *(int*)&one);
 }
 
 // 0x660110
@@ -1187,7 +1187,7 @@ CTask* CTaskComplexScreamInCarThenLeave::Clone() { return new CTaskComplexScream
 // 0x661ac0
 CTask* CTaskComplexCarDriveMission::Clone() {
     char* q = (char*)this;
-    return new CTaskComplexCarDriveMission((*(int*)&this->m_Veh), ((intptr_t)this->m_pTargetVehicle), this->m_nCarMission, this->m_CarDrivingStyle,
+    return new CTaskComplexCarDriveMission(((intptr_t)this->m_Veh), ((intptr_t)this->m_pTargetVehicle), this->m_nCarMission, this->m_CarDrivingStyle,
                                            this->m_CruiseSpeed);
 }
 

@@ -315,8 +315,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     if (gTimeMs <= m_nNextScanTime)
         return;
     char* ped = (char*)pped;
-    char* intel = (*(char**)&pped->m_intelligence);
-    CPedIntelligence* in = (CPedIntelligence*)intel;
+    CPedIntelligence* in = pped->m_intelligence;
     m_vehiclePotentialCollisionScanner.ScanForVehiclePotentialCollisionEvents(pped, in->m_vehicleScanner.m_apEntities, 16);
     CPedPotentialCollisionScanner stateless;
     stateless.Func_622b40(pped, (int)(intptr_t)in->m_pedScanner.m_pClosestEntityInRange);
@@ -329,22 +328,22 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     unsigned* f46c = (unsigned*)(ped + 0x46c);
     if (!(*f46c & 1) && ((*f46c & 0x200) || Func_60dae0(pped))) {
         CEventInAir ev;
-        ((CEventGroup*)(intel + 0x68))->Add(&ev, 0);
+        in->GetEventGroup()->Add(&ev, 0);
     } else if (*f46c & 0x200) {
-        CEvent* cur = ((CEventHandler*)(intel + 0x34))->history.GetCurrentEvent();
-        if (!cur || ((CEventHandler*)(intel + 0x34))->history.GetCurrentEvent()->GetEventType() != 0x21)
+        CEvent* cur = in->GetEventHandler()->history.GetCurrentEvent();
+        if (!cur || in->GetEventHandler()->history.GetCurrentEvent()->GetEventType() != 0x21)
             *f46c &= ~0x200u;
     }
     if (pped->field_730) {
         CEventOnFire ev;
         CTask* t;
-        if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskManager*)(intel + 4))->GetSimplestActiveTask()) || t->MakeAbortable(pped, 1, &ev))
-            ((CEventGroup*)(intel + 0x68))->Add(&ev, 0);
+        if (((CPed*)ped)->IsPlayer() || !(t = in->GetTaskManager()->GetSimplestActiveTask()) || t->MakeAbortable(pped, 1, &ev))
+            in->GetEventGroup()->Add(&ev, 0);
         else
             GenerateDamageEvent((char*)pped, (char*)(intptr_t)*(int*)((((char*)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
     }
     m_sexyPedScanner.Func_620120(pped, (CPed**)list130, 16);
-    CTaskManager* tm = (CTaskManager*)((*(char**)&pped->m_intelligence) + 4);
+    CTaskManager* tm = pped->m_intelligence->GetTaskManager();
     char* t;
     if ((t = (char*)tm->FindTaskByTypeInSlot(4, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(3, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(1, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(2, 1000))) {
         char* other = *(char**)(t + 0x10);
@@ -353,7 +352,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             char* me = (((char*)pped->m_pContactEntity));
             if (oe && me && oe[0x2f] != me[0x2f]) {
                 CEventAreaCodes ev((CPed*)other);
-                ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add(&ev, 0);
+                pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
             }
         }
     }
@@ -362,7 +361,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
         int mi = standing->m_modelIndex;
         if (gModelId_93fefc == mi || gModelId_93ff00 == mi) {
             CEventEscalator ev; // the CEvent ctor (0x4b3720) and dtor (0x4b3770) stay calls here
-            ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add(&ev, 0);
+            pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
     if ((*f46c & 0x100) && (((char*)pped->m_pVehicle)) && pped->m_pVehicle->m_nVehicleType == 5 && !((CPed*)ped)->IsPlayer()) {
@@ -370,12 +369,12 @@ void CEventScanner::ScanForEvents(CPed* pped) {
         if (*(char**)((char*)FindPlayerPed(-1) + 0x584) == veh) {
             CEventPedEnteredMyVehicle ev((CEntity*)FindPlayerPed(-1), (CEntity*)veh, 10);
             ev.field_e = 0x2c2;
-            ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add(&ev, 0);
+            pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
     if (0.0f >= pped->m_fHealth && ((CPed*)ped)->IsAlive() && gTimeMs > (unsigned)g_c97e80_623) {
         CEventDamage ev(0, 0, 0x37, 3, 0, false, false);
-        if (!((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Func_4b2d00(&ev)) {
+        if (!pped->m_intelligence->GetEventGroup()->Func_4b2d00(&ev)) {
             GenerateDamageEvent((char*)pped, 0, 0x36, 10, 3, 0);
             g_c97e80_623 = gTimeMs + 2000;
         }
@@ -601,7 +600,7 @@ void ProcessScriptedTaskRecords() {
         if (((char*)ped)) {
             if (r->m_event) {
                 r->m_status = 0;
-                if (((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Func_4b2db0(r->m_event))
+                if (ped->m_intelligence->GetEventGroup()->Func_4b2db0(r->m_event))
                     continue;
                 if (r->m_ped)
                     r->m_ped->CleanUpOldReference(&r->m_ped);
@@ -613,7 +612,7 @@ void ProcessScriptedTaskRecords() {
                         continue;
                 } else if (r->m_status == 4) {
                     CPedGroup* g = FindPedGroupOf((CPed*)((char*)ped));
-                    if (g && ((CPedGroupIntelligence*)&g->intel)->GetTaskScriptCommand((CPed*)r->m_ped) == r->m_task)
+                    if (g && g->intel.GetTaskScriptCommand((CPed*)r->m_ped) == r->m_task)
                         continue;
                 } else {
                     char* intel = (*(char**)&ped->m_intelligence);

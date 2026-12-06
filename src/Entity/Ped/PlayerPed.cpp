@@ -299,14 +299,14 @@ float CPlayerPed::Func_626a10(CPed* p) {
     float r = g_8a2564;
     switch (e->m_typeStatus & 7) {
         case 3:
-            if ((*(unsigned char*)&p->m_createdBy) == 2)
+            if (p->m_createdBy == 2)
                 r = g_8a1f3c;
             if (p->m_pedType == 8)
                 r = g_8a4078;
             if (PedsInSameGroup((CPed*)this, p))
                 r = g_8a3244;
-            if (((CTaskManager*)((*(char**)&p->m_intelligence) + 4))->FindActiveTaskByType(1000) ||
-                ((CTaskManager*)((*(char**)&p->m_intelligence) + 4))->FindActiveTaskByType(1101))
+            if (p->m_intelligence->GetTaskManager()->FindActiveTaskByType(1000) ||
+                p->m_intelligence->GetTaskManager()->FindActiveTaskByType(1101))
                 r = g_8a38d4;
             if (p->field_470 & 0x20000000)
                 r = 1.0f;
@@ -655,9 +655,9 @@ void CPlayerPed::Func_626390() {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
-    uVar1 = this->m_weapons[*(char*)((*(int*)&this->m_playerData) + 0x20)].Func_771290();
+    uVar1 = this->m_weapons[(char)this->m_playerData->m_nChosenWeapon].Func_771290();
     if ((char)uVar1 == '\0') {
-        *(unsigned char*)((*(int*)&this->m_playerData) + 0x20) = 0;
+        this->m_playerData->m_nChosenWeapon = 0;
     }
     return;
 }

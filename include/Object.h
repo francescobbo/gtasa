@@ -82,7 +82,7 @@ public:
     unsigned char m_nSpecialColResponseCase;      // +0x145 (cleared with +0x144 as one word in Init) (gta-reversed, by use)
     char pad_146;
     unsigned char m_garageIndex;    // +0x147 (0xff, set with +0x148 as one word) (name from behaviour)
-    unsigned char m_lastDamageType; // +0x148 (name from behaviour)
+    signed char m_lastDamageType; // +0x148 (name from behaviour; read as signed: CheckDamagedWeaponType ids are compared as ints)
     unsigned char m_nColLighting;        // +0x149 0x48 after init
     short m_vehicleModelIndex;      // +0x14a a model index (-1: none) (name from behaviour)
     unsigned char m_nCarColor[4];     // +0x14c (gta-reversed, by use)

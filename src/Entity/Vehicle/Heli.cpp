@@ -1010,8 +1010,8 @@ void CHeli::BlowUpCar(int a0, int a1) {
     }
     self->m_physicalFlags |= 0x20000000;
     ((char*)self)[0x36] = (char)((((char*)self)[0x36] & 7) | 0x28);
-    (*(int*)&this->m_nTimeWhenBlowedUp) = gTimeMs; // int store (the other uses are unsigned)
-    d6c_766980((void*)(intptr_t)(*(int*)&this->m_rwObject), 0x4000);
+    this->m_nTimeWhenBlowedUp = gTimeMs;
+    d6c_766980(this->m_rwObject, 0x4000);
     m_damageManager.FuckCarCompletely(false);
     short t2 = this->m_modelIndex;
     if (t2 != 0x1d1 && t2 != 0x1f5) {
@@ -1023,12 +1023,11 @@ void CHeli::BlowUpCar(int a0, int a1) {
         RwFrameForAllObjects(this->m_aCarNodes[5], (void*)FindRenderableComponentAtomic, &out);
         if (out) ((char*)out)[2] = 0;
     }
-    int base = (*(int*)&this->m_matrix);
     ((char*)self)[0x4a8] &= 0xf8;
     this->m_fHealth = 0.0f;
     this->m_wBombTimer = 0;
     // One anchor pointer (object+0x30, or self+4 when there is no object) feeds all the reads below.
-    CVector* p = (CVector*)(base ? (char*)base + 0x30 : (char*)self + 4);
+    CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)((char*)self + 4);
     gCamera.CamShake(gFlt_8a2290_6f8, *(float*)p, p->y, p->z);
     ((CVehicle*)self)->Func_70bd20();
     ((char*)self)[0x428] &= 0xaf;
@@ -1071,7 +1070,7 @@ void CHeli::ProcessControl() {
             this->m_pDustParticle = 0;
         }
     }
-    char* a460 = (*(char**)&this->m_driver);
+    char* a460 = (char*)this->m_driver;
     unsigned char arg = (a460 && *(int*)(a460 + 0x598) == 1) ? 1 : 0;
     char* r = (char*)CPad::GetPad(arg);
     if (((CPad*)r)->Func_550910()) ((char*)self)[0xa11] = (char)(((char*)self)[0xa11] == 0);
@@ -1096,7 +1095,7 @@ void CHeli::ProcessControl() {
             fl = 1;
             edi = Func_560df0_41e(-1);
         } else {
-            char* a41c = (*(char**)&this->m_autoPilot.m_TargetEntity);
+            char* a41c = (char*)this->m_autoPilot.m_TargetEntity;
             if (((char*)self)[0x3ba] == 0x27 && a41c && (((char*)self)[0x988] & 2)) {
                 bl = 1;
                 edi = a41c;

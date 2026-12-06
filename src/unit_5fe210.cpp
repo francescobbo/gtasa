@@ -14,11 +14,11 @@ void CPed::Func_604ce0(float param_2) {
 
     this->field_73c = param_2;
     this->m_nPedFlags = this->m_nPedFlags & 0xffffffdf | 0x10;
-    (*(unsigned int*)&this->field_748) = 0;
-    if ((*(void**)&this->field_738) != (void*)0x0) {
+    this->field_748 = 0;
+    if (this->field_738 != 0) {
         this->field_738->CleanUpOldReference(&this->field_738);
     }
-    (*(unsigned int*)&this->field_738) = 0;
+    this->field_738 = 0;
     if ((this->m_nPedFlags & 0x4000000) != 0) {
         this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffb;
     }
@@ -40,16 +40,16 @@ void CPed::Func_604fc0() {
 
     if ((this->m_createdBy != '\x02') &&
         (*(int*)(param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c) == 0)) {
-        switch ((*(unsigned int*)&this->m_pedType)) {
+        switch (this->m_pedType) {
             case 0x11:
             case 0x14:
             case 0x16:
-                if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 200) && (this->m_nDelayedWeapon == 0x37)) {
+                if (((this->m_randomSeed & 0x3ff) < 200) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(4, 0x32);
                     pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(4), (char)('\x01'));
                     this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
                 }
-                if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
+                if (((this->m_randomSeed & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
                     pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
                     this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
@@ -66,7 +66,7 @@ void CPed::Func_604fc0() {
             case 0xe:
             case 0xf:
             case 0x10:
-                if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
+                if (((this->m_randomSeed & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
                     pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
                     this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
@@ -95,16 +95,16 @@ void CPed::Func_603eb0(unsigned int param_2) {
           (iVar2 = this->m_pedState, iVar2 != 0x36)) &&
          (iVar2 != 0x37)) &&
         ((iVar2 != 0x3f &&
-          ((*(unsigned int*)&this->m_pedState) = 2, (*(unsigned int*)&this->field_748) < gTimeMs)))) {
+          ((this->m_pedState = 2), this->field_748 < gTimeMs)))) {
         this->m_nPedFlags = this->m_nPedFlags & 0xfffffff7 | 4;
         puVar1 = (unsigned int*)(param_1 + 0x738);
-        if ((*(void**)&this->field_738) != (void*)0x0) {
+        if (this->field_738 != 0) {
             this->field_738->CleanUpOldReference(&this->field_738);
         }
         *puVar1 = param_2;
         ((CEntity*)(uintptr_t)param_2)->RegisterReference((CEntity**)puVar1);
         this->field_73c = gBranchDraft_8a4448;
-        (*(unsigned int*)&this->field_748) = 0;
+        this->field_748 = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&
             ((this->m_nPedFlags & 0x4000000) == 0)) {
             this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffd;
@@ -146,8 +146,8 @@ void CPed::DetachFromEntity() {
             pvVar4 = (unsigned int*)GetWeaponInfo_7771e0((int)(this->m_nSavedWeapon), (char)('\x01'));
             this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar4 + 0x14));
             *(unsigned int*)(((int)(intptr_t)param_1) + 0x5ac + this->m_currentWeaponSlot * 0x1c) =
-                (*(unsigned int*)&this->field_784);
-            (*(unsigned int*)&this->m_nSavedWeapon) = 0x37;
+                this->field_784;
+            this->m_nSavedWeapon = 0x37;
         }
         if ((this->m_pedType == 0) || (this->m_pedType == 1)) {
             this->ClearWeaponTarget();

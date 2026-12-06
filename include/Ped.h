@@ -215,7 +215,7 @@ public:
     unsigned field_470;                                                           // +0x470 flags
     unsigned field_474;                                                           // +0x474 flags (0x2000: has a blip)
     unsigned field_478;                                                           // +0x478 flags
-    void* m_intelligence;                                                         // +0x47c CPedIntelligence (ctor 0x6236b0)
+    class CPedIntelligence* m_intelligence;                                       // +0x47c CPedIntelligence (ctor 0x6236b0)
     class CPedIntelligence* GetIntelligence() { return (CPedIntelligence*)m_intelligence; } // PedIntelligence.h
     CPlayerPedData* m_playerData;                                                 // +0x480
     char m_createdBy;                                                             // +0x484 1 random, 2 mission
@@ -243,16 +243,14 @@ public:
     float m_fMaxHealth;       // +0x544 100 in the ctor (gta-reversed, by use)
     float m_fArmour;       // +0x548 (gta-reversed, by use)
     int m_nTimeTillWeNeedThisPed;         // +0x54c (gta-reversed, by use)
-    int field_550;         // +0x550
-    int field_554;         // +0x554
+    float field_550;       // +0x550 (float: the ped's velocity along the ground; Ped.cpp)
+    float field_554;       // +0x554 (float: read as float by the Ped.cpp and unit_61bb76 uses)
     float m_fCurrentRotation;       // +0x558 (heading, see 0x481890 command 0x173)
     float m_fAimingRotation;       // +0x55c (heading, likewise)
     float m_fHeadingChangeRate;       // +0x560 from the ped stats (+0x20); 15 in the ctor
     float field_564;       // +0x564 0.1 in the ctor
     void* m_standingOnEntity;       // +0x568 (gta-reversed, by use)
-    int field_56c;         // +0x56c
-    int field_570;         // +0x570
-    int field_574;         // +0x574
+    CVector field_56c;     // +0x56c..+0x577: x, y, z of the contact offset (copied as a vector: Ped.cpp, unit_5fc40e.cpp)
     int field_578;         // +0x578
     int field_57c;         // +0x57c
     float field_580;       // +0x580 1 in the ctor
@@ -283,18 +281,18 @@ public:
     float field_73c;              // +0x73c
     int field_740;                // +0x740 -1 in the ctor
     int field_744;                // +0x744
-    int field_748;                // +0x748 game time (ms) of a timer
+    unsigned field_748;           // +0x748 game time (ms) of a timer
     int field_74c;                // +0x74c
     int field_750;                // +0x750
     char field_754;               // +0x754 -1 in the ctor
     char pad_755;
-    short field_756; // +0x756 random shock value
+    unsigned short field_756; // +0x756 random shock value (read as unsigned: unit_458e20, TaskComplexUseAttractor)
     float field_758; // +0x758
     float field_75c; // +0x75c (set when moving: sum of squares of field_550 / field_554 * 20 + 0.4, Ped.cpp; field_758 decays by it)
     char field_760; // +0x760 -1 in the ctor
     char pad_761[3];
     CPed* field_764;        // +0x764
-    int field_768;          // +0x768
+    unsigned int field_768; // +0x768 a game time (gTimeMs; compared unsigned in 0x43c620)
     CVector m_attachOffset; // +0x76c (0x5fbad0)
     short m_attachType;     // +0x778 1..3: heading offset of 90, 180, -90 degrees
     char pad_77a[2];

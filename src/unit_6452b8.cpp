@@ -1101,8 +1101,8 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     RwV3dTransformPoints(&muzzle, &muzzle, 1, (const float*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
 
     CVehicle* veh = (CVehicle*)((((char*)ped->m_pVehicle)));
-    CVector* vehPos = (*(void**)&veh->m_matrix) == nullptr ? (CVector*)(((char*)veh) + 4)
-                                                           : (CVector*)((*(char**)&veh->m_matrix) + 0x30);
+    CVector* vehPos = veh->m_matrix == nullptr ? (CVector*)(((char*)veh) + 4)
+                                               : &veh->m_matrix->pos;
     CVector dir;
     dir.x = muzzle.x - vehPos->x;
     dir.y = muzzle.y - vehPos->y;
@@ -1129,7 +1129,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
         aim.z = tp->z - muzzle.z;
     }
     // the vehicle-plane offset: the component of dir along the vehicle's up vector (ghidra FUN_00410150)
-    float along = DotProduct(dir, *(const CVector*)((*(char**)&veh->m_matrix) + 0x10));
+    float along = DotProduct(dir, veh->m_matrix->up);
     (void)along; // draft: the solver that consumes it is not translated yet
 
     // the arguments as the asm passes them at 0x648f9c: the muzzle twice, the target, the target offset (field_38, through the
@@ -1383,7 +1383,7 @@ void CTaskComplexDestroyCarArmed::Func_649b00(void* p) {
     field_14[8] = field_14[5] - field_14[2];
     m_PedVehDist = (float)sqrt(field_14[6] * field_14[6] + field_14[7] * field_14[7] + field_14[8] * field_14[8]);
     CPed* ped = (CPed*)p;
-    int weapon = *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c);
+    int weapon = *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
     CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, ped->GetCurrentWeaponSkill());
     float range = (float)(info->range * g_8a1dd0);
     field_14[9] = range;
@@ -1407,7 +1407,7 @@ void* CTaskComplexDestroyCarArmed::Func_649c20(int a, void* p) {
     if (a != 0x3fc)
         return 0;
     CPed* ped = (CPed*)p;
-    int weapon = *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c);
+    int weapon = *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
     CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, ped->GetCurrentWeaponSkill());
     if ((info->flags >> 8 & 1) == 0)
         return 0; // draft: the gun-control task's inline ctor (0x3c bytes, vtable 0x8b8584) is not reproduced
@@ -1575,9 +1575,9 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
     if (grp != 0 && grp->isLoaded != 0) {
         if (this->m_bKeepTargetAlive == 0) {
             if (this->m_bIsFinished == 0) {
-                (*(int*)&this->m_anim) = (intptr_t)CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15d, g_8a251c);
+                this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15d, g_8a251c);
             } else {
-                (*(int*)&this->m_anim) = (intptr_t)CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15e, g_8a251c);
+                this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15e, g_8a251c);
                 char* ent = (char*)this->m_target;
                 int weapon = *(int*)(ent + 0x5a0 + *(signed char*)(ent + 0x718) * 0x1c);
                 CDamageCalc calc((CEntity*)ent, g_9158a8, weapon, 3, false);
@@ -1595,7 +1595,7 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
                 }
             }
         } else {
-            (*(int*)&this->m_anim) = (intptr_t)CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15c, g_8a251c);
+            this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15c, g_8a251c);
         }
         m_anim->SetFinishCallback((AnimCallback)Func_642750, this);
         this->m_bIsFinished = 1;
@@ -1603,7 +1603,7 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
     }
     int step = (int)(gTimeStep / g_8a1d38 * g_8a1ee0);
     this->field_1c = this->field_1c + step;
-    if (10000 < (*(unsigned int*)&this->field_1c))
+    if (10000 < this->field_1c)
         this->field_14 = 1;
 }
 

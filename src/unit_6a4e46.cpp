@@ -34,7 +34,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     if ((ped->m_nPedFlags & 0x100) != 0) return 0;
     if ((self->m_physicalFlags & 0x100) != 0) return 0;
 
-    pfVar7 = (*(float**)&ped->m_matrix);
+    pfVar7 = (float*)ped->m_matrix; // the matrix as floats (rows at +0x0 and +0x10); pfVar7 is reused for the position below
 
     // shuffle the four indices with pairs of random picks
     iVar8 = 8;
@@ -103,17 +103,14 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
             local_20 = local_80;
             cVar3 = IsLineOfSightClear(&local_94, &local_88, 1, 1, 0, 1, 0, 0, 0);
             if (cVar3 != 0) {
-                int iVar = (*(int*)&ped->m_matrix);
-                pfVar7 = (float*)(iVar + 0x30);
-                if (iVar == 0) pfVar7 = (float*)((char*)self + 4);
+                pfVar7 = ped->m_matrix ? (float*)&ped->m_matrix->pos : (float*)&self->m_placement;
                 local_40 = pfVar7[1] - 0.0f;
                 local_3c = pfVar7[2] - g_948df4;
                 local_44 = pfVar7[0] - 0.0f;
                 local_2c = g_948de8 * local_10;
                 local_28 = local_c * g_948de8;
                 local_24 = local_8 * g_948de8;
-                pfVar6 = (float*)(iVar + 0x30);
-                if (iVar == 0) pfVar6 = (float*)((char*)self + 4);
+                pfVar6 = ped->m_matrix ? (float*)&ped->m_matrix->pos : (float*)&self->m_placement;
                 local_1c = local_10 * (float)g_8a2270;
                 local_18 = local_c * (float)g_8a2270;
                 local_14 = local_8 * (float)g_8a2270;

@@ -706,27 +706,27 @@ void CTaskSimpleArrestPed::Func_6b89e0(int param_2) {
     int* piVar5;
 
     pvVar4 = CAnimManager::BlendAnimation((void*)(*(void**)(param_2 + 0x18)), (int)(0), (int)(0x8b), (float)(gBranchDraft_8a24b8));
-    (*(void**)&this->m_Assoc) = pvVar4;
+    this->m_Assoc = (CAnimBlendAssociation*)pvVar4;
     *(unsigned short*)((intptr_t)pvVar4 + 0x2e) = *(unsigned short*)((intptr_t)pvVar4 + 0x2e) | 1;
-    ((CAnimBlendAssociation*)((*(void**)&this->m_Assoc)))->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))0x6b89c0, (void*)(intptr_t)param_1);
-    bVar3 = ((CPed*)((*(void**)&this->m_Ped)))->IsPlayer();
+    this->m_Assoc->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))0x6b89c0, (void*)(intptr_t)param_1);
+    bVar3 = this->m_Ped->IsPlayer();
     if (bVar3) {
         ((CPed*)((void*)param_2))->Say((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
     }
-    bVar3 = ((CPed*)((*(void**)&this->m_Ped)))->Func_5fb100();
+    bVar3 = this->m_Ped->Func_5fb100();
     if (bVar3) {
-        ((CPed*)((*(void**)&this->m_Ped)))->SetPedState((int)(0x3f));
+        this->m_Ped->SetPedState((int)(0x3f));
     }
     if (*(int*)(param_2 + 0x598) == 6) {
-        iVar2 = *(int*)((*(int*)&this->m_Ped) + 0x598);
+        iVar2 = this->m_Ped->m_pedType;
         if (((iVar2 == 0) || (iVar2 == 1)) &&
-            (iVar2 = *(int*)((*(int*)&this->m_Ped) + 0x480), *(int*)(iVar2 + 8) == 0)) {
+            (iVar2 = (intptr_t)this->m_Ped->m_playerData, *(int*)(iVar2 + 8) == 0)) {
             piVar5 = (int*)(iVar2 + 8);
             *piVar5 = param_2;
             (gta_missing_at(0x6b8a85, "unwritten call in bulk reconstruction"));
         }
     }
-    puVar1 = (unsigned int*)((*(int*)&this->m_Ped) + 0x474);
+    puVar1 = &this->m_Ped->field_474;
     *puVar1 = *puVar1 | 0x40;
     ((CPed*)((void*)param_2))->SetPedState((int)(0x31));
     return;
@@ -787,24 +787,24 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(void* p_param_2) {
         }
     } else {
         bVar1 = Func_760870();
-        if ((bVar1 == 0) || (((*(unsigned char*)&this->field_c) & 1) != 0)) {
-            if (((*(unsigned char*)&this->field_c) & 2) != 0) {
+        if ((bVar1 == 0) || ((this->field_c & 1) != 0)) {
+            if ((this->field_c & 2) != 0) {
                 bVar1 = Func_760870();
                 if (bVar1 == 0) {
-                    (*(unsigned char*)&this->field_c) = (*(unsigned char*)&this->field_c) & 0xfc;
+                    this->field_c = this->field_c & 0xfc;
                     goto LAB_006b8fc9;
                 }
             }
             if (((*(int*)((intptr_t)pvVar2 + 0x2c) != 0) ||
-                 (bVar1 = (*(unsigned char*)&this->field_c), (bVar1 & 1) == 0)) ||
+                 (bVar1 = this->field_c, (bVar1 & 1) == 0)) ||
                 ((bVar1 & 2) != 0))
                 goto LAB_006b9009;
             bVar1 = bVar1 & 0xfc;
         } else {
             if ((*(unsigned int*)(param_2 + 0x46c) & 0x800) == 0) goto LAB_006b9009;
-            bVar1 = (*(unsigned char*)&this->field_c) | 3;
+            bVar1 = this->field_c | 3;
         }
-        (*(unsigned char*)&this->field_c) = bVar1;
+        this->field_c = bVar1;
         (gta_missing_at(0x6b9004, "unwritten call in bulk reconstruction"));
     }
 LAB_006b9009:
@@ -839,9 +839,10 @@ CTaskComplexCopInCar::CTaskComplexCopInCar(int a, int b, int c, unsigned char d)
     field_c = a;
     field_10 = b;
     field_14 = c;
-    field_18 = 0;
-    field_1c = 0;
-    field_20 = 0;
+    field_18.start = 0;
+    field_18.length = 0;
+    field_18.set = false;
+    field_18.reset = false;
     field_24 = 0;
     field_28 = 0;
     field_2c = 0;
@@ -950,7 +951,7 @@ static float Dist2_6bc1c0(char* from, char* to) {
 void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     char* self = (char*)this;                                    // param_1
     char* ped = (char*)ped_;                                     // param_2 (iVar10)
-    unsigned int local_20 = (*(unsigned int*)&this->m_pSubTask); // the owner, returned when nothing changes
+    unsigned int local_20 = (unsigned int)(uintptr_t)this->m_pSubTask; // the owner, returned when nothing changes
     int local_14 = 200;                                          // subtask type to create, 200 = none
     char* other = 0;                                             // local_1c as a ped pointer
     float local_18 = 0.0f;
@@ -977,8 +978,8 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     // the player's record: FindPlayerPed(-1) -> *(+0x480) -> first word
     {
         CPed* pl = (CPed*)((char*)FindPlayerPed(-1));
-        int* pp = (*(int**)&pl->m_playerData);
-        iVar6 = pp ? *pp : 0;
+        CPlayerPedData* pp = pl->m_playerData;
+        iVar6 = pp ? (int)(intptr_t)pp->m_pWanted : 0;
     }
     if (*(int*)(iVar6 + 0x2c) != 0) {
         // sic: Ghidra passes ped as a second argument to FindPlayerWanted here, which is not modelled
@@ -1077,6 +1078,6 @@ LAB_006bcc0a:
     (void)fVar3;
     if (local_14 == 200) return (void*)(intptr_t)local_20;
     if (owner->MakeAbortable(ped, 1, 0) == false) return (void*)(intptr_t)local_20;
-    if (owner->GetTaskType() == local_14) return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
+    if (owner->GetTaskType() == local_14) return this->m_pSubTask;
     return 0;
 }

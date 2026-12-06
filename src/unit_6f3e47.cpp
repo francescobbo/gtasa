@@ -425,7 +425,7 @@ void CCarGenerator::Func_6f4810() {
     ((char*)vh)[0x42a] ^= ((m_nFlags >> 2) ^ ((char*)vh)[0x42a]) & 2;
     int join = -1;
     if (!night && (vh->m_modelIndex == 0x213 || vh->m_modelIndex == 0x214)) {
-        CVector* p = (*(char**)&vh->m_matrix) ? (CVector*)((*(char**)&vh->m_matrix) + 0x30) : (CVector*)(((char*)vh) + 4);
+        CVector* p = vh->m_matrix ? &vh->m_matrix->pos : (CVector*)&vh->m_placement;
         CNodeAddress n = gPaths.FindNodeClosestToCoors(*p, 0, 20.0f, false, false, false, false, true);
         if (n.m_wAreaId != 0xffff) {
             char* node = gPathNodes[n.m_wAreaId] + n.m_wNodeId * 0x1c;
@@ -440,7 +440,8 @@ void CCarGenerator::Func_6f4810() {
                     ((char*)vh)[0x3d0] = 7;
                     ((char*)vh)[0x3ba] = 1;
                     ((char*)vh)[0x36] = (((char*)vh)[0x36] & 7) | 0x18;
-                    (*(CNodeAddress*)&vh->m_autoPilot.m_currentAddress) = n;
+                    vh->m_autoPilot.m_currentAddress.m_wAreaId = n.m_wAreaId;
+                    vh->m_autoPilot.m_currentAddress.m_wNodeId = n.m_wNodeId;
                     vh->m_autoPilot.m_startingRouteNode = link;
                     vh->m_nExtendedRemovalRange = 0xff;
                     m_nFlags |= 1;
@@ -453,12 +454,12 @@ void CCarGenerator::Func_6f4810() {
     if (join != -1)
         SetUpCarOccupants(((char*)vh), join, 0, 0, 0, 99);
     if (mi == 0x24c && m_nModelId == 0x24c && g_95d5d0_6f4 == 1) {
-        float* m = (*(float**)&vh->m_matrix);
+        CMatrix* m = vh->m_matrix;
         CVector r;
-        r.x = m[0] * 3.0;
-        r.y = m[1] * 3.0;
-        r.z = 3.0 * m[2];
-        CVector* p = m ? (CVector*)(m + 12) : (CVector*)(((char*)vh) + 4);
+        r.x = m->right.x * 3.0;
+        r.y = m->right.y * 3.0;
+        r.z = 3.0 * m->right.z;
+        CVector* p = m ? &m->pos : (CVector*)&vh->m_placement;
         CVector at;
         at.y = p->y - r.y;
         at.z = p->z - r.z;
@@ -629,7 +630,7 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
     char* vehicle = (char*)automobile;
     float openLimit = *(float*)data;
     float closedLimit = door->m_closedAngle;
-    unsigned short flags = *(unsigned short*)&this->m_dirn;
+    unsigned short flags = this->m_dirn;
     float& angle = door->m_angle;
     float& speed = this->m_angVel;
     char& axisState = data[0xb];
@@ -1088,12 +1089,12 @@ void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float p
     (*(unsigned int*)&this->field_2) = *(unsigned int*)&param_4;
     *param_1 = param_2;
     param_1[1] = param_3;
-    (*(unsigned int*)&this->field_4) = 0;
-    (*(unsigned int*)&this->field_c) = 0;
-    (*(unsigned int*)&this->field_14) = 0;
-    (*(unsigned int*)&this->field_8) = 0;
-    (*(unsigned int*)&this->field_c) = 0;
-    (*(unsigned int*)&this->field_1c) = 0;
+    this->field_4 = 0.0f;
+    this->field_c = 0.0f;
+    this->field_14 = 0.0f;
+    this->field_8 = 0.0f;
+    this->field_c = 0.0f;
+    this->field_1c = 0.0f;
     return;
 }
 

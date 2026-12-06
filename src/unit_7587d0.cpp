@@ -935,7 +935,7 @@ void CAutomobile::Func_75bf90(void* fire) {
     if (self != (char*)FindPlayerVehicle(-1, false)) {
         if ((self[0x36] & 0xf8) != 0x18 || dt == 0.0f)
             return;
-        int ref = (*(int*)&this->m_matrix);
+        CMatrixLink* ref = this->m_matrix;
         float a = __CIatan2();
         float b = ref == 0 ? this->m_placement.heading : __CIatan2();
         a = WrapAngleNear(a, b) - b;
@@ -953,7 +953,7 @@ void CAutomobile::Func_75bf90(void* fire) {
         if (gCamera.m_cams[idx].m_nMode == 0x12) {
             CVector v = {fb[0], fb[1], fb[2]};
             CVector tmp;
-            CVector* pr = Multiply3x3_VM(&tmp, &v, (CMatrix*)(size_t)(*(int*)&this->m_matrix));
+            CVector* pr = Multiply3x3_VM(&tmp, &v, this->m_matrix);
             v = *pr;
             float cur = WrapAngleNear(__CIatan2(), this->m_fDoomVerticalRotation);
             float f4 = cur - this->m_fDoomVerticalRotation;
@@ -1010,13 +1010,13 @@ void CAutomobile::Func_75bf90(void* fire) {
     }
     // LAB_0075c49f: the placement / velocity part, for both branches
     CVector pos;
-    if ((*(int*)&this->m_aCarNodes[20]) == 0) {
+    if (this->m_aCarNodes[20] == 0) {
         CVector a = {0.0f, g_8a2000, c_8ad738};
         CVector b = {0.0f, g_8a2000, c_8ad738};
-        CVector* r = MultiplyMatrixWithVector(&a, (CMatrix*)(void*)(size_t)(*(int*)&this->m_matrix), &b);
+        CVector* r = MultiplyMatrixWithVector(&a, this->m_matrix, &b);
         pos = *r;
     } else {
-        char* m = (char*)RwFrameGetLTM((void*)(size_t)(*(int*)&this->m_aCarNodes[20]));
+        char* m = (char*)RwFrameGetLTM(this->m_aCarNodes[20]);
         pos.x = *(float*)(m + 0x30);
         pos.y = *(float*)(m + 0x34);
         pos.z = *(float*)(m + 0x38);
@@ -1029,14 +1029,14 @@ void CAutomobile::Func_75bf90(void* fire) {
     float z0 = Func_854480();
     CVector dir = {x0, y0, z0};
     CVector rot;
-    CVector* pr = Multiply3x3_MV(&rot, (CMatrix*)(size_t)(*(int*)&this->m_matrix), &dir);
+    CVector* pr = Multiply3x3_MV(&rot, this->m_matrix, &dir);
     CVector r = *pr;
-    if ((*(int*)&this->m_aCarNodes[20]) != 0) {
+    if (this->m_aCarNodes[20] != 0) {
         float f = this->m_modelIndex == 0x259 ? (float)g_8a1f70 : (float)g_8a1f50;
         pos.x = r.x * f + pos.x;
         pos.y = pos.y + r.y * f;
         pos.z = pos.z + f * r.z;
-        float* p = (*(int*)&this->m_matrix) == 0 ? (float*)(self + 4) : (float*)((*(int*)&this->m_matrix) + 0x30);
+        float* p = this->m_matrix == 0 ? (float*)&this->m_placement : (float*)&this->m_matrix->pos;
         CVector d0 = {pos.x - p[0], pos.y - p[1], pos.z - p[2]};
         CVector* n = this->GetSpeedAtPoint(&d0, d0); // 0x553ca0 (the result buffer is the point itself)
         pos.x = gTimeStep * n->x + pos.x;

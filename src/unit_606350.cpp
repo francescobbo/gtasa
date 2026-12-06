@@ -378,7 +378,7 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
     if (ped->m_matrix)
         ped->m_matrix->pos = pos;
     else
-        *(CVector*)&ped->m_placement = pos;
+        *ped->m_placement.GetPos() = pos;
     float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f));
     ped->m_fAimingRotation = h;
     ped->m_fCurrentRotation = h;

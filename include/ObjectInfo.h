@@ -22,7 +22,7 @@ struct CObjectInfo {
     float smashMultiplier;        // +0x34
     float breakVelocity[3];       // +0x38
     float breakVelocityRand;      // +0x44
-    int gunBreakMode;             // +0x48
+    float gunBreakMode;           // +0x48 (compared as a float by 0x5cddb0)
     int sparksOnImpact;           // +0x4c (compared as a byte by 0x5cfa50, sic)
 };
 typedef char CObjectInfo_size_check[sizeof(CObjectInfo) == 0x50 || sizeof(void*) != 4 ? 1 : -1];

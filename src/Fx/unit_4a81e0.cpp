@@ -4,6 +4,7 @@
 #include <string.h>
 #include <math.h>
 #include "Fx.h"
+#include "rw_min.h"
 #include "RwGlobals.h"
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
@@ -57,7 +58,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
     RS_4a9(10, 5);
     RS_4a9(0xb, 2);
     FxRenderBegin((intptr_t)curRaster, 0, 1);
-    float* camMat = (float*)((*(char**)&cam->parent) + 0x10);
+    float* camMat = cam->parent->modelling;
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
         CVector pos;
@@ -397,7 +398,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
     }
     RS_4a9(0xb, dst);
     FxRenderBegin((intptr_t)curRaster, 0, 1);
-    float* camMat = (float*)((*(char**)&cam->parent) + 0x10); // the camera frame's matrix
+    float* camMat = cam->parent->modelling; // the camera frame's matrix
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
         CVector pos;

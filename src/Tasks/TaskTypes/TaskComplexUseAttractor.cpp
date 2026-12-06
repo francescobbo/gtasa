@@ -25,7 +25,7 @@ void* CTaskComplexUseAttractor::CreateNextSubTask(void* p) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         ped->field_756 += (short)(int)(r * 50.0) * 20 + 20;
     } else if (t == 3) {
-        if (*(unsigned short*)&ped->field_756 > 10)
+        if (ped->field_756 > 10)
             ped->field_756 -= 10;
         else
             ped->field_756 = 0;

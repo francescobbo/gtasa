@@ -9,8 +9,7 @@ struct CStoredCar {
     void StoreCar(char* v); // 0x44c810 (the vehicle, by its address)
     CVector m_vPosn;                 // +0x0
     unsigned m_nHandlingFlags;       // +0xc
-    unsigned char m_nStoredCarFlags; // +0x10
-    unsigned char pad_11;
+    unsigned short m_nStoredCarFlags; // +0x10 16-bit flags word (the byte at +0x11 is its high half)
     unsigned short m_wModelIndex;     // +0x12
     short m_awCarMods[15];            // +0x14
     unsigned char m_nPrimaryColor;    // +0x32

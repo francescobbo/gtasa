@@ -213,7 +213,8 @@ void Func_586200() {
     memset(g_c30938_586, 0, 100);
     SetWholeMap_586(gNavigZones_c309a0[0], "SAN_AND");
     CZone* whole = &gNavigZones_c309a0[0];
-    *(short*)&whole->type = 0;
+    whole->type = 0;
+    whole->level = 0;
     g_c3099c = 0;
     for (int i = 0; i < 39; i++)
         ClearZone_586(gMapZones_c2eb10[i], 3);

@@ -6,6 +6,7 @@
 #include "BreakManager.h"
 #include "BreakPiece.h"
 #include "Object.h"
+#include "ObjectInfo.h"
 #include "StaticObjects.h"
 #include "RwGlobals.h"
 #include "Fx.h"
@@ -459,14 +460,14 @@ void CBreakObject::Func_5b3f40(unsigned int* param_2, unsigned int* param_3, flo
     unsigned int* puVar5;
     unsigned int* puVar6;
     int local_10;
-    int local_c;
+    CBreakPiece* piece;
 
     local_10 = 0;
     if (0 < this->numPieces) {
-        local_c = 0;
         do {
+            piece = &this->pieces[local_10];
             puVar5 = param_2;
-            puVar6 = (unsigned int*)((*(int*)&this->pieces) + local_c);
+            puVar6 = (unsigned int*)piece;
             for (iVar4 = 0x10; iVar4 != 0; iVar4 = iVar4 + -1) {
                 *puVar6 = *puVar5;
                 puVar5 = puVar5 + 1;
@@ -477,53 +478,44 @@ void CBreakObject::Func_5b3f40(unsigned int* param_2, unsigned int* param_3, flo
                 fVar2 = -param_4;
                 iVar4 = DraftCall_00853e0c();
                 fVar3 = param_4 - fVar2;
-                *(float*)(local_c + 0x40 + (*(int*)&this->pieces)) =
-                    fVar3 * ((float)iVar4 / (float)g_8a1f20) + fVar2;
+                piece->speed.x = fVar3 * ((float)iVar4 / (float)g_8a1f20) + fVar2;
                 iVar4 = DraftCall_00853e0c();
-                *(float*)(local_c + 0x44 + (*(int*)&this->pieces)) =
-                    ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2;
+                piece->speed.y = ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2;
                 iVar4 = DraftCall_00853e0c();
-                *(float*)(local_c + 0x48 + (*(int*)&this->pieces)) =
-                    ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2;
+                piece->speed.z = ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2;
             } else {
-                puVar5 = (unsigned int*)(local_c + 0x40 + (*(int*)&this->pieces));
+                puVar5 = (unsigned int*)&piece->speed;
                 *puVar5 = *param_3;
                 puVar5[1] = param_3[1];
                 puVar5[2] = param_3[2];
                 if (param_4 != 0.0) {
                     fVar2 = -param_4;
                     iVar4 = DraftCall_00853e0c();
-                    pfVar1 = (float*)(local_c + 0x40 + (*(int*)&this->pieces));
+                    pfVar1 = &piece->speed.x;
                     fVar3 = param_4 - fVar2;
                     *pfVar1 = fVar3 * ((float)iVar4 / (float)g_8a1f20) + fVar2 + *pfVar1;
                     iVar4 = DraftCall_00853e0c();
-                    pfVar1 = (float*)(local_c + 0x44 + (*(int*)&this->pieces));
+                    pfVar1 = &piece->speed.y;
                     *pfVar1 = ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2 + *pfVar1;
                     iVar4 = DraftCall_00853e0c();
-                    pfVar1 = (float*)(local_c + 0x48 + (*(int*)&this->pieces));
+                    pfVar1 = &piece->speed.z;
                     *pfVar1 = ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2 + *pfVar1;
                 }
             }
             iVar4 = DraftCall_00853e0c();
-            *(float*)(local_c + 0x60 + (*(int*)&this->pieces)) =
-                (float)g_8a2220 + ((float)iVar4 / (float)g_8a1f20) * (float)g_8a2220;
+            piece->spin = (float)g_8a2220 + ((float)iVar4 / (float)g_8a1f20) * (float)g_8a2220;
             iVar4 = DraftCall_00853e0c();
-            *(float*)(local_c + 100 + (*(int*)&this->pieces)) =
-                ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
+            piece->spinAxis.x = ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
                 (float)g_8a1dc0;
             iVar4 = DraftCall_00853e0c();
-            *(float*)(local_c + 0x68 + (*(int*)&this->pieces)) =
-                ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
+            piece->spinAxis.y = ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
                 (float)g_8a1dc0;
             iVar4 = DraftCall_00853e0c();
-            *(float*)(local_c + 0x6c + (*(int*)&this->pieces)) =
-                ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
+            piece->spinAxis.z = ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
                 (float)g_8a1dc0;
-            iVar4 = local_c + 100 + (*(int*)&this->pieces);
-            RwV3dNormalize((float*)(iVar4), (float*)(iVar4));
-            *(unsigned char*)(local_c + 0x4c + (*(int*)&this->pieces)) = 0;
+            RwV3dNormalize((float*)&piece->spinAxis, (float*)&piece->spinAxis);
+            piece->stopped = 0;
             local_10 = local_10 + 1;
-            local_c = local_c + 0x74;
         } while (local_10 < this->numPieces);
     }
     return;
@@ -654,24 +646,24 @@ void CBreakObject::Func_5b4850() {
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
-    int iVar3;
+    CBreakPiece* piece;
 
-    if ((*(int*)&this->pieces) != 0) {
+    if (this->pieces != 0) {
         iVar2 = 0;
         if (0 < this->numPieces) {
-            iVar3 = 0;
+            piece = this->pieces;
             do {
-                iVar1 = *(int*)(iVar3 + 0x54 + (*(int*)&this->pieces));
+                iVar1 = (intptr_t)piece->material;
                 if (iVar1 != 0) {
                     RwTextureDestroy((int*)(iVar1));
-                    *(unsigned int*)(iVar3 + 0x54 + (*(int*)&this->pieces)) = 0;
+                    piece->material = 0;
                 }
-                iVar1 = *(int*)(iVar3 + 0x50 + (*(int*)&this->pieces));
+                iVar1 = (intptr_t)piece->tris;
                 if (iVar1 != 0) {
                     (gta_missing_at(0x5b48a5, "unwritten call in bulk reconstruction"));
                 }
                 iVar2 = iVar2 + 1;
-                iVar3 = iVar3 + 0x74;
+                piece++;
             } while (iVar2 < this->numPieces);
         }
         (gta_missing_at(0x5b48a5, "unwritten call in bulk reconstruction"));
@@ -841,7 +833,7 @@ void CBreakObject::Func_5b4f20(char drawPass) {
     FxRenderEnd();
 }
 
-float* MultiplyMatrixWithVector(float* a, int b, float* c);                                                     // 0x5b3320
+float* MultiplyMatrixWithVector(float* a, void* b, float* c);                                                   // 0x5b3320
 void* RwFrameGetLTM(int a);                                                                                       // 0x8251a0
 char ProcessVerticalLine(float* a, float b, unsigned int* c, void* d, int e, int f, int g, int h, int i, int j, int k); // 0x5807f0
 extern float gFlt_8a2478;                                                                                       // 0x8a2478
@@ -890,7 +882,7 @@ void CBreakManager::Func_5b55e0() {
 
 // 0x5b5660
 bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
-    char* rw = (*(char**)&o->m_rwObject);
+    char* rw = (char*)o->m_rwObject;
     if (rw == 0 || *rw != 1)
         return false;
     int* slot = (int*)(*(int*)(rw + 0x18) + gPlugin_c41300);
@@ -901,7 +893,7 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     Func_5b3f40((unsigned int*)m, (unsigned int*)v, f);
     brightAlpha = (unsigned char)a;
     active = 1;
-    ((char*)this)[2] = *(char*)((*(char**)&o->m_objectData) + 0x4c);
+    ((char*)this)[2] = (char)((CObjectInfo*)o->m_objectData)->sparksOnImpact; // the low byte of +0x4c
     pass = (char)((o->m_flags >> 14) & 1);
     frames = 0;
 
@@ -921,7 +913,7 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
         vec[0] = (P[3] - P[0]) * t + P[0];
         vec[1] = (P[4] - P[1]) * t + P[1];
         vec[2] = (float)(P[2] + (P[5] - P[2]) * t + g_8a23f8);
-        float* r = MultiplyMatrixWithVector(P, (*(int*)&o->m_matrix), vec);
+        float* r = MultiplyMatrixWithVector(P, o->m_matrix, vec);
         vec[0] = r[0];
         vec[1] = r[1];
         vec[2] = r[2];

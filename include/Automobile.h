@@ -125,7 +125,7 @@ public:
     int Func_6d2200(int a0, int a1, int a2); // 0x6d2200
     CDamageManager m_damageManager;          // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
     CDoor m_doors[6];                  // +0x5b8 gta-reversed
-    void* m_aCarNodes[25];                   // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
+    struct RwFrame* m_aCarNodes[25];         // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
                                              // 13 rear bumper (+0x67c), 21 misc B (+0x69c; model 0x220: the ped attached follows its LTM, 0x5fbad0)
     CPanel m_panels[3]; // +0x6ac bouncing panels, stride 0x20 (name from gta-reversed's CBouncingPanel m_panels[3]; 0x6f6470 is its Set)
     CDoor m_swingingChassis; // +0x70c gta-reversed (paired by offset: its CDoor ends at m_wheelColPoint +0x724); scripts treat it as door 6
@@ -147,11 +147,11 @@ public:
     float m_fWheelBurnoutSpeed[4];               // +0x858
     unsigned char m_autoFlags;                   // +0x868 gta-reversed autoFlags (bit 6: bIsBoggedDownInSand)
     char pad_869;
-    short m_doingBurnout;                     // +0x86a gta-reversed bool m_bDoingBurnout; ProcessControl clears 16 bits
+    unsigned short m_doingBurnout;            // +0x86a gta-reversed bool m_bDoingBurnout; ProcessControl clears 16 bits
     unsigned short m_wMiscComponentAngle;     // +0x86c
     unsigned short m_wMiscComponentAnglePrev; // +0x86e
     unsigned m_nBusDoorTimerEnd;              // +0x870
-    unsigned m_nBusDoorTimerStart;            // +0x874
+    int m_nBusDoorTimerStart;                 // +0x874
     float m_aSuspensionSpringLength[4];       // +0x878
     float m_aSuspensionLineLength[4];         // +0x888 per wheel (CMonsterTruck) (gta-reversed m_aSuspensionLineLength)
     float m_fFrontHeightAboveRoad;            // +0x898

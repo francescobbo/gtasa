@@ -8,17 +8,13 @@
 // Unit 0x464ef0-0x465600 (split from unit_44ac20.cpp; start: high objmap boundary).
 extern char g_ababfb; // 0xababfb
 extern char g_ababf8; // 0xababf8
-extern int g_abadcc;  // 0xabadcc
-extern int g_abadd0;  // 0xabadd0
-extern int g_abadd4;  // 0xabadd4
+extern CVector g_abadcc;  // 0xabadcc (a position: x 0xabadcc, y 0xabadd0, z 0xabadd4; the original copies it as dwords)
 
 extern float g_abac0c_464;        // 0xabac0c
 extern float gFloat;              // 0xabac08
 extern float gFloat_abac00;       // 0xabac00
 extern char g_ababfb;             // 0xababfb
-extern int g_abada8_464;          // 0xabada8
-extern int g_abadac_464;          // 0xabadac
-extern int g_abadb0_464;          // 0xabadb0
+extern CVector g_abada8_464;      // 0xabada8 (a position: x 0xabada8, y 0xabadac, z 0xabadb0; the original copies it as dwords)
 extern char g_ababfa;             // 0xababfa
 extern char g_ababf9;             // 0xababf9
 extern char g_ababf8;             // 0xababf8
@@ -53,9 +49,9 @@ void Func_464ef0() {
     gFloat = 0;
     gFloat_abac00 = 0;
     g_ababfb = 0;
-    g_abada8_464 = 0;
-    g_abadac_464 = 0;
-    g_abadb0_464 = 0;
+    g_abada8_464.x = 0;
+    g_abada8_464.y = 0;
+    g_abada8_464.z = 0;
     g_ababfa = 1;
     g_ababf9 = 1;
     g_ababf8 = 0;
@@ -85,9 +81,7 @@ void AddToListB(const CVector* pos, float r, int v) {
 
 // 0x4650d0
 void SetInfluencePosition(const CVector* pos, float radius) {
-    g_abada8_464 = *(int*)&pos->x;
-    g_abadac_464 = *(int*)&pos->y;
-    g_abadb0_464 = *(int*)&pos->z;
+    g_abada8_464 = *pos;
     g_abac0c_464 = radius;
     g_ababfb = 1;
 }
@@ -96,11 +90,9 @@ void SetInfluencePosition(const CVector* pos, float radius) {
 void Func_465110() { g_ababfb = 0; }
 
 // 0x465120
-void Func_465120(int a0, int a1, int a2) {
+void Func_465120(CVector v) {
     g_ababf8 = 1;
-    g_abadcc = a0;
-    g_abadd0 = a1;
-    g_abadd4 = a2;
+    g_abadcc = v;
 }
 
 // 0x465150
@@ -117,17 +109,13 @@ float Func_56f540(unsigned short stat); // 0x56f540
 void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
     short bestIdx = -1;
     if (g_ababfb != 0) {
-        *(int*)&outPos->x = g_abada8_464;
-        *(int*)&outPos->y = g_abadac_464;
-        *(int*)&outPos->z = g_abadb0_464;
+        *outPos = g_abada8_464;
         *(float*)outHeading = g_abac0c_464;
         g_ababfb = 0;
         return;
     }
     if (g_ababf8 != 0) {
-        *(int*)&pos.x = g_abadcc;
-        *(int*)&pos.y = g_abadd0;
-        *(int*)&pos.z = g_abadd4;
+        pos = g_abadcc;
         g_ababf8 = 0;
     }
     float extraRadius = gFloat;
@@ -171,17 +159,13 @@ extern float g_ababfc_464;   // 0xababfc
 void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
     short bestIdx = -1;
     if (g_ababfb != 0) {
-        *(int*)&outPos->x = g_abada8_464;
-        *(int*)&outPos->y = g_abadac_464;
-        *(int*)&outPos->z = g_abadb0_464;
+        *outPos = g_abada8_464;
         *(float*)outHeading = g_abac0c_464;
         g_ababfb = 0;
         return;
     }
     if (g_ababf8 != 0) {
-        *(int*)&pos.x = g_abadcc;
-        *(int*)&pos.y = g_abadd0;
-        *(int*)&pos.z = g_abadd4;
+        pos = g_abadcc;
         g_ababf8 = 0;
     }
     float extraRadius = gFloat_abac00;

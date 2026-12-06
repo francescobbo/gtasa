@@ -408,8 +408,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6ff: { // condition: another ped within a radius of ped (handle) (param 1)
             CollectParameters(2);
             CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
-            char* m = (*(char**)&ped->m_matrix);
-            const float* pp = m ? (float*)(m + 0x30) : (float*)((char*)ped + 4);
+            const float* pp = ped->m_matrix ? (float*)&ped->m_matrix->pos : (float*)&ped->m_placement;
             float r = PF_1700(1);
             float r2 = r * r;
             CVector p = {pp[0], pp[1], pp[2]};
@@ -494,7 +493,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (c <= 1)
                 c = 1;
             ((char*)veh)[0x3d0] = c;
-            (*(unsigned int*)&veh->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
+            (veh->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
             return 0;
         }
         case 0x705: // start the recorded path param 1 on vehicle (handle) (0x45ef80)

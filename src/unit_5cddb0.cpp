@@ -632,10 +632,10 @@ static bool SameObjectData_5cf(const CObjectInfo& a, const CObjectInfo& b) {
            a.specialColResponse == b.specialColResponse && a.cameraAvoid == b.cameraAvoid &&
            a.causesExplosion == b.causesExplosion && a.fxType == b.fxType && a.fxOffset[0] == b.fxOffset[0] &&
            a.fxOffset[1] == b.fxOffset[1] && a.fxOffset[2] == b.fxOffset[2] &&
-           *(const float*)&a.fxSystem == *(const float*)&b.fxSystem && a.smashMultiplier == b.smashMultiplier &&
+           a.fxSystem == b.fxSystem && a.smashMultiplier == b.smashMultiplier &&
            a.breakVelocity[0] == b.breakVelocity[0] && a.breakVelocity[1] == b.breakVelocity[1] &&
            a.breakVelocity[2] == b.breakVelocity[2] && a.breakVelocityRand == b.breakVelocityRand &&
-           *(const float*)&a.gunBreakMode == *(const float*)&b.gunBreakMode &&
+           a.gunBreakMode == b.gunBreakMode &&
            (char)a.sparksOnImpact == (char)b.sparksOnImpact;
 }
 void IncludeModelIndex_41b5b0(int slot, int id);                                                  // 0x41b5b0

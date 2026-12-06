@@ -3,6 +3,8 @@
 #include "Placeable.h"
 #include "LinkNode.h"
 
+struct RwObject;
+
 // a registered pointer to an entity (nodes at 0xc019b8, free list 0xc07778); cleared when the entity goes
 struct CReference {
     CReference* next; // +0x0
@@ -134,12 +136,12 @@ public:
     float GetDistanceFromCentreOfMassToBase();                                       // 0x546c30 deletes the rw object, drops an unused model (0x408cd0), sets the index
     void Func_674d20(char a0);                                                       // 0x674d20 byte store to m_flags (from CarEnterExit.cpp)
     bool IsOccluded();                                                               // 0x73dda0  (from unit_568ca0.cpp) (name from behaviour)
-    void* m_rwObject;                                                                // +0x18 RpAtomic (type byte 1) or RpClump (2), from the model's CreateInstance
+    RwObject* m_rwObject;                                                            // +0x18 RpAtomic (type byte 1) or RpClump (2), from the model's CreateInstance (RwObject::type is the first byte)
     union {
         unsigned m_flags;        // +0x1c
         CEntityFlags m_flagBits; // +0x1c
     };
-    short m_randomSeed;       // +0x20 rand() in the ctor
+    unsigned short m_randomSeed; // +0x20 rand() in the ctor (read unsigned everywhere it is used)
     short m_modelIndex;       // +0x22 index into the model infos at 0xb12818
     CReference* m_references; // +0x24
     CLinkNode<CEntity*>* m_pStreamingLink; // +0x28 node of gRwObjectList (0x9dd0b8): from 0x409a30 in CreateRwObject, released through 0x409b50 (name from gta-reversed)

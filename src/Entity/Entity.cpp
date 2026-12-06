@@ -612,10 +612,10 @@ void CEntity::CreateRwObject() {
     CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
     if (m_flagBits.bit9) {
         gCreatingDamaged = 1;
-        m_rwObject = mi->CreateInstance();
+        m_rwObject = (RwObject*)mi->CreateInstance();
         gCreatingDamaged = 0;
     } else
-        m_rwObject = mi->CreateInstance();
+        m_rwObject = (RwObject*)mi->CreateInstance();
     if (!m_rwObject)
         return;
     if (m_type == 1)
@@ -670,7 +670,7 @@ void CEntity::CreateRwObject() {
 void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
     if (!m_flagBits.bit7)
         return;
-    m_rwObject = rw;
+    m_rwObject = (RwObject*)rw;
     if (!rw)
         return;
     if (updateMatrix) {
@@ -862,7 +862,7 @@ void CEntity::Render() {
     int id = m_modelIndex;
     int old = 0;
     bool set = false;
-    if (((*(unsigned char*)&gModelInfos[id]->m_nFlags) & 8) || id == gModelId_93fecc || id == gModelId_93fed0) {
+    if ((gModelInfos[id]->m_nFlags & 8) || id == gModelId_93fecc || id == gModelId_93fed0) {
         set = true;
         (gRwEngineInstance->dOpenDevice.fpRenderStateGet)(0x1e, &old);
         (gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1e, 0);
@@ -1308,7 +1308,7 @@ void CEntity::PreRender() {
         if (ami)
             SetupAtomicPipeline(*(char**)(ami + 0x1c), 0);
         else if (mi->GetModelType() == 5)
-            SetupClumpAtomicPipelines_5f2dc0((intptr_t)(*(void**)&mi->m_pRwObject), 0);
+            SetupClumpAtomicPipelines_5f2dc0((intptr_t)mi->m_pRwObject, 0);
     }
     if (!(m_flags & 0x200000))
         return;

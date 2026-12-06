@@ -18,6 +18,7 @@
 #include "Im2DVertex.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
+#include "RwRaster.h"
 #include "Im3DVertex.h"
 #include "Sprite2d.h"
 #include "FxManager.h"
@@ -579,7 +580,7 @@ void CVector::Func_758680(CVector* p0, CVector* p1) {
 
 // 0x7587a0
 bool Func_7587a0() {
-    if (gFx.GetFxQuality() < 1 || *(int*)((*(char**)&gRwCamera->frameBuffer) + 0x14) < 0x20)
+    if (gFx.GetFxQuality() < 1 || gRwCamera->frameBuffer->depth < 0x20)
         return false;
     return true;
 }

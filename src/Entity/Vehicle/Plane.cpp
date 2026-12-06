@@ -1128,7 +1128,7 @@ float g_cb9190 = g_94b428 * 10.0; // 0xcb9190
 void CPlane::Fix() {
     CPlane* param_1 = (CPlane*)(intptr_t)(intptr_t)this;
     ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Reset();
-    if ((*(unsigned int*)((*(int*)&param_1->m_pHandlingData) + 0xcc) & 0x100) != 0) {
+    if ((param_1->m_pHandling->m_nModelFlags & 0x100) != 0) {
         ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->SetDoorStatus(2, 4);
         ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->SetDoorStatus(3, 4);
         ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->SetDoorStatus(4, 4);

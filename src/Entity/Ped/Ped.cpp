@@ -176,7 +176,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                 CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 CVector off = {lp[0] - ep->x, lp[1] - ep->y, lp[2] - ep->z};
                 m_pContactEntity = (CEntity*)(intptr_t)((intptr_t)e);
-                (*(CVector*)&this->field_56c) = off;
+                this->field_56c = off;
                 e->RegisterReference((CEntity**)&m_pContactEntity);
                 if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleType == 5)
                     field_470 |= 2;
@@ -683,7 +683,7 @@ bool CPed::Func_600030() {
     int idx = (int)((char*)this - pool[0]) / 0x7c4;
     int handle = (int)((unsigned char*)pool[1])[idx] + idx * 0x100;
     bool ok = (unsigned)(handle >> 8) <= 0x8b;
-    if (ok && ((*(int*)&this->m_pCollisionList) != 0 || (char*)this == (char*)FindPlayerPed(-1)))
+    if (ok && (this->m_pCollisionList.first != 0 || (char*)this == (char*)FindPlayerPed(-1)))
         return true;
     return false;
 }
@@ -1146,7 +1146,7 @@ void CPed::UpdateHeadingAndLean() {
     if ((this->m_member50c.m_flags >> 3) & 1) {
         float k = 0.0f;
         if (m_pedState != 0x36 && !(field_474 & 0x100000)) {
-            if (m_nMoveState < 4 || gSurfaceInfos_600f.Func_576f50((*(unsigned char*)&this->m_nContactSurface)) || (field_478 & 0x4000)) {
+            if (m_nMoveState < 4 || gSurfaceInfos_600f.Func_576f50(this->m_nContactSurface) || (field_478 & 0x4000)) {
                 if (lean518 != 0.0f || lean520 != 0.0f)
                     k = (float)pow(0.9f, gTimeStep);
                 if (fabsf(lean518) <= 0.01f)
@@ -1177,20 +1177,20 @@ vel:
         float c2 = 1.0f - dR * dR;
         if (c2 < 0.0)
             c2 = 0.0f;
-        *(float*)&field_550 = 0.0f;
+        field_550 = 0.0f;
         *(float*)&field_554 = 0.0f;
         float s1 = field_4dc * sF;
-        *(float*)&field_550 = *(float*)&field_550 + s1 * m_matrix->up.x;
+        field_550 = field_550 + s1 * m_matrix->up.x;
         *(float*)&field_554 = *(float*)&field_554 + s1 * m_matrix->up.y;
         float s2 = sqrtf(c2) * field_4d8;
-        *(float*)&field_550 = *(float*)&field_550 + s2 * m_matrix->right.x;
+        field_550 = field_550 + s2 * m_matrix->right.x;
         *(float*)&field_554 = *(float*)&field_554 + s2 * m_matrix->right.y;
         if (!(gTimeStep < 0.01f) || g_c0fd7c) {
             float f = 1.0f / gTimeStep;
-            *(float*)&field_550 = *(float*)&field_550 * f;
+            field_550 = field_550 * f;
             *(float*)&field_554 = f * *(float*)&field_554;
         } else {
-            *(float*)&field_550 = (float)(*(float*)&field_550 * 0.01);
+            field_550 = (float)(field_550 * 0.01);
             *(float*)&field_554 = (float)(0.01 * *(float*)&field_554);
         }
     }
@@ -1245,7 +1245,7 @@ static void Func_5ff490(CPed* p, CVector* foot, int count) {
     if (!NearCamera_5ff(p, foot))
         return;
     CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.1f, 0.15f, 0.0f, 0.15f);
-    if (!gSurfaceInfos_5ff.Func_577050((*(unsigned char*)&p->m_nContactSurface)))
+    if (!gSurfaceInfos_5ff.Func_577050(p->m_nContactSurface))
         return;
     for (; count > 0; count--) {
         CVector pos = *foot;
@@ -1296,7 +1296,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
         } else
             field_750 -= 0x14;
     }
-    if (gSurfaceInfos_601.Func_577030((*(unsigned char*)&this->m_nContactSurface))) {
+    if (gSurfaceInfos_601.Func_577030(this->m_nContactSurface)) {
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         CPlaceable* cam = &gCamera;
         CVector* c = cam->m_matrix ? &cam->m_matrix->pos : (CVector*)&cam->m_placement;
@@ -1314,12 +1314,12 @@ void CPed::AddFootstepEffects(int foot, int moving) {
     if (moving) {
         field_758 = 6.2831855f;
         this->field_75c =
-            (float)((*(float*)&field_550 * *(float*)&field_550 + *(float*)&field_554 * *(float*)&field_554) * 20.0 + 0.4);
+            (float)((field_550 * field_550 +*(float*)&field_554 * *(float*)&field_554) * 20.0 + 0.4);
     }
     CVector* target;
     CVector q;
     if (!(m_physicalFlags & 0x100)) {
-        if (!gSurfaceInfos_601.Func_576ed0((*(unsigned char*)&this->m_nContactSurface)))
+        if (!gSurfaceInfos_601.Func_576ed0(this->m_nContactSurface))
             return;
         q.x = pos.x;
         q.y = pos.y;
@@ -1395,7 +1395,7 @@ void CPed::ProcessFootsteps() {
         if (fat) {
             float thr = *(short*)(walk + 0x2c) == 0 ? 0.53333336f : 0.33333334f;
             float k;
-            switch (gSurfaceInfos_5f7c.GetAdhesionGroup((*(unsigned char*)&this->m_nContactSurface))) {
+            switch (gSurfaceInfos_5f7c.GetAdhesionGroup(this->m_nContactSurface)) {
                 case 3:
                     if (rand() & 0x7f) {
                         field_4d8 = (float)(field_4d8 * 0.5);
@@ -1780,7 +1780,7 @@ void CPed::DoPreRender() {
     }
     this->field_474 |= 0x400;
     UpdateRpHAnim();
-    void* clump4f4 = (*(void**)&this->m_pWeaponObject);
+    void* clump4f4 = this->m_pWeaponObject;
     if (!gFlag_c0fd7d && clump4f4 && m_playerData && m_weapons[m_currentWeaponSlot].type == 0x26) {
         char* f = (char*)GetFrameFromName(clump4f4, "minigun2");
         if (f) {
@@ -1874,18 +1874,18 @@ void CPed::DoPreRender() {
     }
     bool vest = false;
     if (m_playerData) {
-        unsigned a = *(*(unsigned int**)&m_playerData->m_pPedClothesDesc);
+        unsigned a = (unsigned)m_playerData->m_pPedClothesDesc->field_0[0];
         if (a == HashKeyUpper("vest"))
             vest = true;
-        else if (*(*(unsigned int**)&m_playerData->m_pPedClothesDesc) == HashKeyUpper("torso"))
+        else if ((unsigned)m_playerData->m_pPedClothesDesc->field_0[0] == HashKeyUpper("torso"))
             vest = true;
     }
     if (!vest && (nearBlast || onBoat)) {
         float c = 0.0f;
         if (onBoat) {
             CVehicle* v = (CVehicle*)((((char*)this->m_pVehicle)));
-            float* m = (*(float**)&v->m_matrix);
-            c = v->m_moveSpeed[1] * m[5] + v->m_moveSpeed[0] * m[4] + v->m_moveSpeed[2] * m[6];
+            CMatrix* m = v->m_matrix;
+            c = v->m_moveSpeed[1] * m->up.y + v->m_moveSpeed[0] * m->up.x + v->m_moveSpeed[2] * m->up.z;
         }
         if (nearBlast) {
             float d = (float)fabs(wobble - 1.0f);
@@ -2071,7 +2071,7 @@ void CPed::Render() {
         RwV3dTransformPoints(&v, &v, 1, mats);
         *(CVector*)(frame + 0x40) = v;
         RwFrameUpdateObjects(frame);
-        RpClumpRender((*(void**)&this->m_pGogglesObject));
+        RpClumpRender(this->m_pGogglesObject);
     }
     if (((CPedIntelligence*)m_intelligence)->GetTaskJetPack())
         ((CTaskSimpleJetPack*)((CTask*)((CPedIntelligence*)m_intelligence)->GetTaskJetPack()))->Func_6ab620(this);
@@ -2130,9 +2130,9 @@ void CPed::MarkForRemoval() {
     if (!(char*)veh)
         return;
     if (veh->m_driver == this) {
-        if ((*(CEntity**)&veh->m_driver))
-            ((*(CEntity**)&veh->m_driver))->CleanUpOldReference((CEntity**)((char*)veh + 0x460));
-        (*(int*)&m_pVehicle->m_driver) = 0;
+        if (veh->m_driver)
+            veh->m_driver->CleanUpOldReference((CEntity**)((char*)veh + 0x460));
+        m_pVehicle->m_driver = 0;
         if (m_pedType == 0 || m_pedType == 1) {
             if ((((unsigned char*)m_pVehicle)[0x36] & 0xf8) != 0x28)
                 ((char*)m_pVehicle)[0x36] = ((char*)m_pVehicle)[0x36] & 7 | 0x20;
@@ -2239,7 +2239,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_74c = 0;
     field_748 = 0;
     field_750 = 0;
-    *(float*)&field_550 = 0.0f;
+    field_550 = 0.0f;
     *(float*)&field_554 = 0.0f;
     m_fCurrentRotation = 0.0f;
     m_standingOnEntity = (void*)(intptr_t)(0);
@@ -2255,7 +2255,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_738 = 0;
     {
         CVector v0 = {0.0f, 0.0f, 0.0f}; // the original's ctor builds the vector in a temporary
-        *(CVector*)&field_56c = v0;
+        field_56c = v0;
     }
     {
         CVector v1 = {0.0f, 0.0f, 1.0f};
@@ -2457,7 +2457,7 @@ void CPed::ProcessControl() {
         if (((char*)veh)) {
             void* vcol = (void*)gModelInfos[veh->m_modelIndex]->m_pColModel;
             void* mcol = (void*)gModelInfos[m_modelIndex]->m_pColModel;
-            int n = ProcessColModels_417140(m_matrix, (char*)mcol, (*(CMatrix**)&veh->m_matrix), (char*)vcol, (char*)gColPoints_c96190_605, 0, 0, false);
+            int n = ProcessColModels_417140(m_matrix, (char*)mcol, veh->m_matrix, (char*)vcol, (char*)gColPoints_c96190_605, 0, 0, false);
             if (!n) {
                 field_470 &= 0x7fffffff;
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);

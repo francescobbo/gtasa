@@ -14,6 +14,7 @@
 #include "EventEditableResponse.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 #include "AttractorScanner.h"
 #include "ColSphere.h"
 #include "EventScanner.h"
@@ -237,7 +238,7 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(CPe
             float zLo = pp->z - 1.0f;
             pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             float zHi = pp->z + 1.0f;
-            float r = *(float*)((*(char**)&gModelInfos[obj->m_modelIndex]->m_pColModel) + 0x24);
+            float r = gModelInfos[obj->m_modelIndex]->m_pColModel->m_boundSphereRadius;
             float oLo = c->z - r;
             float oHi = c->z + r;
             if (zLo <= oHi && oLo <= zHi) {

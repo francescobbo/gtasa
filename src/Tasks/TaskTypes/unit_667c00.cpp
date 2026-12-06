@@ -168,7 +168,7 @@ void* EventNew(int size);                                                  // 0x
 void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     char* t = (char*)this;
-    (*(unsigned int*)&this->m_EnterCarStartTime) = gTimeMs;
+    this->m_EnterCarStartTime = gTimeMs;
     char* veh = (char*)m_Car;
     if (!veh || *(int*)(veh + 0x490) || !Func_6755e0(veh) || !Func_675600(ped) || (!flag_10_0 && !veh[0x488]))
         return CreateSubTask(0x516, ped);
@@ -204,7 +204,7 @@ int Func_675820(void* veh, CPed* ped); // 0x675820
 // 0x6686c0
 void* CTaskComplexDragPedFromCar::CreateFirstSubTask(void* p) {
     char* t = (char*)this;
-    CPed* target = ((CPed*)((*(char**)&this->field_50)));
+    CPed* target = this->field_50;
     if ((char*)target && target->m_pVehicle && (target->m_nPedFlags & 0x100) && (((CVehicle*)target->m_pVehicle)->Func_70bc60(target) || ((CVehicle*)target->m_pVehicle)->Func_70bcd0(target))) {
         int* slot = (int*)(t + 0xc);
         if (*slot)
@@ -237,9 +237,9 @@ void* TaskNew(unsigned size); // 0x639c00 operator new (TaskNew)
 // 0x6687d0
 void* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(void* p) {
     char* t = (char*)this;
-    if (!(*(int*)&this->field_c))
+    if (!this->field_c)
         return 0;
-    void* ev_obj = (*(void**)&this->m_pSubTask);
+    void* ev_obj = this->m_pSubTask;
     int ev = ((int(__thiscall*)(void*))(*(void***)ev_obj)[4])(ev_obj);
     if (ev < 0x2d0) {
         if (ev == 0x2cf)
@@ -252,18 +252,18 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(void* p) {
             this->field_14 += 1;
             if (this->field_14 > 0xf)
                 return 0;
-            if (!(*(int*)&this->field_c))
+            if (!this->field_c)
                 return 0;
             return CreateSubTask(0xf4, (CPed*)p);
         }
     } else if (ev != 0x341) {
         if (ev != 0x387)
             return 0;
-        if (!(*(int*)&this->field_10))
+        if (!this->field_10)
             return 0;
-        return new CTaskSimpleWaitUntilPedIsInCar((CPed*)(*(void**)&this->field_10));
+        return new CTaskSimpleWaitUntilPedIsInCar(this->field_10);
     }
-    if (!(*(int*)&this->field_c))
+    if (!this->field_c)
         return 0;
     return CreateSubTask(0x2c8, (CPed*)p);
 }
@@ -275,13 +275,13 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
     char* t = (char*)this;
     char* ped = (char*)p;
     if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(void**)(ped + 0x58c) &&
-        *(void**)(ped + 0x58c) == (*(void**)&this->field_c) && ((CVehicle*)*(void**)(ped + 0x58c))->Func_70bc60((CPed*)ped)) {
-        return new CTaskSimpleCarDriveTimed((CVehicle*)(*(void**)&this->field_c), 0);
+        *(void**)(ped + 0x58c) == this->field_c && ((CVehicle*)*(void**)(ped + 0x58c))->Func_70bc60((CPed*)ped)) {
+        return new CTaskSimpleCarDriveTimed(this->field_c, 0);
     }
-    if ((*(int*)&this->field_10) == 0 && (*(void**)&this->field_c)) {
-        void* veh = (*(void**)&this->field_c);
+    if (this->field_10 == 0 && this->field_c) {
+        void* veh = this->field_c;
         CTaskComplexEnterCarAsPassengerTimed* r;
-        if ((*(char*)&this->field_18)) {
+        if (this->field_18) {
             int door = Func_6758b0((CVehicle*)veh, 0);
             r = new CTaskComplexEnterCarAsPassengerTimed((CVehicle*)veh, door, -1, true);
         } else {
@@ -292,7 +292,7 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
         r->m_MoveState = this->field_1c;
         return r;
     }
-    if (!(*(void**)&this->field_c))
+    if (!this->field_c)
         return 0;
     return CreateSubTask(0x387, (CPed*)p);
 }
@@ -361,7 +361,7 @@ void* CTaskComplexStealCar::CreateNextSubTask(void* p) {
     if (*(int*)(ped + 0x598) == 0x14) {
         ((CPed*)p)->Say(0x92, 0, 1.0f, 0, 0, 0);
     }
-    CPed* thief = (*(CPed**)&this->field_1c);
+    CPed* thief = this->field_1c;
     if (!thief || thief->IsPlayer())
         return r;
     thief->Say(0x91, 0, 1.0f, 0, 0, 0);
@@ -374,8 +374,8 @@ void* CTaskComplexStealCar::CreateFirstSubTask(void* p) {
         return new CTaskSimplePause(0);
     }
     this->m_enterTimer.start = gTimeMs;
-    (*(int*)&this->m_enterTimer.length) = 0x2710;
-    (*(char*)&this->m_enterTimer.set) = 1;
+    this->m_enterTimer.length = 0x2710;
+    this->m_enterTimer.set = true;
     CPed** slot = &field_1c;
     if (*slot)
         (*slot)->CleanUpOldReference((CEntity**)slot);

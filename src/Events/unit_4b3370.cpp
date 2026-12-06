@@ -122,11 +122,11 @@ bool QueueAcquaintanceEvent_4b3980(CEntity* ped, CEvent* event) {
         return false;
     float delayDraw = (float)((rand() & 0xffff) * 0.000030517578125);
     CDelayedEvent* slot = &gDelayedEvents[firstFree];
-    *(CEntity**)&slot->field_0 = ped;
+    slot->field_0 = ped;
     if (ped)
         ped->RegisterReference((CEntity**)&slot->field_0);
-    *(CEvent**)&slot->field_4 = event;
-    *(unsigned*)&slot->field_8 = gTimeMs + 300 + (int)(delayDraw * 500.0);
+    slot->field_4 = event;
+    slot->field_8 = gTimeMs + 300 + (int)(delayDraw * 500.0);
     return true;
 }
 // scripted ped events (8 of 0xc at 0xb12728: ped, event, id): references dropped, events deleted
@@ -2778,12 +2778,12 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
             delay = 0;
     }
     CDelayedGroupEvent* e = &gDelayedGroupEvents[slot];
-    *(void**)&e->field_0 = ped;
+    e->field_0 = (CEntity*)ped;
     if (ped)
         ((CEntity*)ped)->RegisterReference((CEntity**)&e->field_0);
-    *(CEvent**)&e->field_8 = ev;
+    e->field_8 = ev;
     e->field_c = gTimeMs + delay;
-    *(void**)&e->field_4 = group;
+    e->field_4 = group;
     return true;
 }
 
@@ -2939,10 +2939,10 @@ void CDelayedEvent::Flush() {
 
 // 0x4b38b0
 void CDelayedEvent::Set(CPed* ped, CEvent* e, int delay) {
-    field_0 = (intptr_t)ped;
+    field_0 = ped;
     if (ped)
         ped->RegisterReference((CEntity**)&field_0);
-    field_4 = (intptr_t)e;
+    field_4 = e;
     field_8 = gTimeMs + delay;
 }
 
@@ -2976,12 +2976,12 @@ void CDelayedGroupEvent::Flush() {
 }
 
 // 0x4b3ba0
-void CDelayedGroupEvent::Set(CPed* ped, int a, CEvent* e, int delay) {
-    field_0 = (intptr_t)ped;
+void CDelayedGroupEvent::Set(CPed* ped, void* a, CEvent* e, int delay) {
+    field_0 = ped;
     if (ped)
         ped->RegisterReference((CEntity**)&field_0);
     field_4 = a;
-    field_8 = (intptr_t)e;
+    field_8 = e;
     field_c = gTimeMs + delay;
 }
 
@@ -3160,7 +3160,7 @@ bool CDamageCalc::Func_4b4e20(CPed* ped, CDamageResponse* resp) {
             if (!((ped->m_nPedFlags & 0x100) && ped->m_pVehicle && !ped->IsPlayer() && !(ped->field_470 & 0x1000))) {
                 if (!ped->IsPlayer() && field_0 && field_0->m_type == 3 && ((CPed*)field_0)->IsPlayer()) {
                     CPlayerPedData* data = ((CPed*)field_0)->m_playerData;
-                    if ((*(int*)&data->m_nTargetBone) == 5 || (((char*)data)[0x34] & 8))
+                    if (data->m_nTargetBone == 5 || (((char*)data)[0x34] & 8))
                         goto headshot;
                 }
                 if (chance)
@@ -3478,8 +3478,8 @@ void CEventDamage::Func_4b5590(int* out) {
 
 // 0x4baf60 target: ??0CEventDamage@@QAE@ABV0@@Z
 CEventDamage::CEventDamage(const CEventDamage& other) {
-    *(int*)&response.field_0 = 0;
-    *(int*)&response.field_4 = 0;
+    response.field_0 = 0;
+    response.field_4 = 0.0f;
     *(int*)&response.field_8 = 0;
     From(other);
 }
@@ -4481,9 +4481,9 @@ bool CEventSeenPanickedPed::AffectsPed(void* p) {
     CEvent* cur = ((CPed*)m_ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
     if (!cur || !cur->GetSourceEntity())
         return false;
-    CMatrix* m1 = *(CMatrix**)&((CEntity*)m_ped)->m_matrix;
+    CMatrix* m1 = ((CEntity*)m_ped)->m_matrix;
     CVector* a = m1 ? &m1->pos : (CVector*)((char*)m_ped + 4);
-    CMatrix* m2 = (*(CMatrix**)&ped->m_matrix);
+    CMatrix* m2 = ped->m_matrix;
     CVector* b = m2 ? &m2->pos : (CVector*)((char*)ped + 4);
     float dx = b->x - a->x, dy = b->y - a->y, dz = b->z - a->z;
     float d2 = dz * dz + dy * dy + dx * dx;
@@ -4495,9 +4495,9 @@ bool CEventDanger::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!m_dangerFrom || (intptr_t)m_dangerFrom == ((intptr_t)ped->m_pVehicle))
         return false;
-    CMatrix* m1 = *(CMatrix**)&((CEntity*)m_dangerFrom)->m_matrix;
+    CMatrix* m1 = ((CEntity*)m_dangerFrom)->m_matrix;
     CVector* a = m1 ? &m1->pos : (CVector*)((char*)m_dangerFrom + 4);
-    CMatrix* m2 = (*(CMatrix**)&ped->m_matrix);
+    CMatrix* m2 = ped->m_matrix;
     CVector* b = m2 ? &m2->pos : (CVector*)((char*)ped + 4);
     float dx = b->x - a->x, dy = b->y - a->y;
     float d2 = dy * dy + dx * dx + 0.0f;
@@ -4517,7 +4517,7 @@ bool CEventDanger::AffectsPedGroup(void* group) {
     void* leader = ((CPedGroup*)group)->membership.GetLeader();
     if (!leader)
         return false;
-    CMatrix* m1 = *(CMatrix**)&((CEntity*)m_dangerFrom)->m_matrix;
+    CMatrix* m1 = ((CEntity*)m_dangerFrom)->m_matrix;
     CVector* a = m1 ? &m1->pos : (CVector*)((char*)m_dangerFrom + 4);
     CMatrix* m2 = *(CMatrix**)((char*)leader + 0x14);
     CVector* b = m2 ? &m2->pos : (CVector*)((char*)leader + 4);

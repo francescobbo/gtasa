@@ -55,7 +55,7 @@ void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx
 // it fires, the hit sounds at +0x80 while +0x7d
 // 0x50e5f0
 void CAEWaterCannonAudioEntity::Service() {
-    char* wc = (*(char**)&this->m_Entity);
+    char* wc = (char*)this->m_Entity;
     char on = 0;
     if (!m_bInitialised)
         return;
@@ -76,7 +76,7 @@ void CAEWaterCannonAudioEntity::Service() {
 // audio entity (0x90?): owner +4, sound state cleared
 // 0x50e570
 void CAEWaterCannonAudioEntity::Initialise(void* owner) {
-    this->m_Entity = owner;
+    this->m_Entity = (CEntity*)owner;
     CVector zero = {0.0f, 0.0f, 0.0f};
     m_SplashPosition = zero;
     m_SplashMagnitude = zero.x;

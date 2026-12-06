@@ -208,7 +208,7 @@ void Func_5166b0(CVector* p0, int a1) {
 // 0x516700
 void CIdleCam::Func_516700(bool a) {
     char* this_ = (char*)this;
-    (*(int*)&this->m_Target) = 0;
+    this->m_Target = 0;
     this->m_PositionToSlerpFrom.x = 0.0f;
     this->m_PositionToSlerpFrom.y = 0.0f;
     this->m_PositionToSlerpFrom.z = 0.0f;
@@ -225,7 +225,8 @@ void CIdleCam::Func_516700(bool a) {
     this->m_ZoomState = 0x3;
     this->field_54 = 0;
     this->m_CurFOV = 70.0f;
-    (*(short*)&this->field_78) = 0;
+    this->field_78 = 0;
+    this->m_bHasZoomedIn = 0;
     this->m_TimeLastZoomIn = -1.0f;
     this->field_24 = 1.0f;
     if (a)
@@ -381,7 +382,8 @@ void CAccidentManager::ReportAccident(CPed* ped) {
         if (freeSlot != -1) {
             CAccident* en = &m_Accidents[freeSlot];
             en->m_pPed = ped;
-            *(short*)&en->m_bIsTreated = 0;
+            en->m_bIsTreated = 0;
+            en->m_bIsRevived = 0; // the short store also cleared +0x5
             ped->RegisterReference((CEntity**)&en->m_pPed);
         }
     }
@@ -458,14 +460,12 @@ void CIdleCam::Func_516850(CEntity* target) {
     float now = (float)(unsigned)gTimeMs;
     CEntity* old = *(CEntity**)this_;
     if (old) {
-        (*(int*)&this->m_PositionToSlerpFrom.x) = (*(int*)&this->m_LastIdlePos.x); // copied as int bits
-        (*(int*)&this->m_PositionToSlerpFrom.y) = (*(int*)&this->m_LastIdlePos.y);
-        (*(int*)&this->m_PositionToSlerpFrom.z) = (*(int*)&this->m_LastIdlePos.z);
+        this->m_PositionToSlerpFrom = this->m_LastIdlePos;
     } else {
-        char* cam = (*(char**)&this->m_Cam);
-        float x = *(float*)(cam + 0x19c) + *(float*)(cam + 0x190);
-        float y = *(float*)(cam + 0x1a0) + *(float*)(cam + 0x194);
-        float z = *(float*)(cam + 0x1a4) + *(float*)(cam + 0x198);
+        CCam* cam = this->m_Cam;
+        float x = cam->m_vecSource.x + cam->m_vecFront.x;
+        float y = cam->m_vecSource.y + cam->m_vecFront.y;
+        float z = cam->m_vecSource.z + cam->m_vecFront.z;
         this->m_PositionToSlerpFrom.x = x;
         this->m_PositionToSlerpFrom.y = y;
         this->m_PositionToSlerpFrom.z = z;

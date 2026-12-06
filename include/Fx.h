@@ -20,9 +20,10 @@ struct CFxPrtMult;
 struct CFxRenderValues;
 // The start of RenderWare 3.6's RwCamera (rwcore.h of the RW SDK: RwObjectHasFrame, projection, the update callbacks, the RwMatrix
 // viewMatrix, the buffers, viewWindow ...): only the prefix the game code reads. Only ever used through a pointer: no size claimed.
+struct RwFrame;
 struct RwCamera_fx {
     unsigned char type, subType, flags, privateFlags; // RwObject +0x0
-    void* parent;                                     // +0x4 the camera's RwFrame
+    RwFrame* parent;                                  // +0x4 the camera's RwFrame
     char lFrame[8];                                   // +0x8 RwLLLink
     void* sync;                                       // +0x10
     int projectionType;                               // +0x14

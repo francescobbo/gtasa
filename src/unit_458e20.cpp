@@ -897,7 +897,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                             touch = false;
                         else if (!CPad::GetPad(0)->Func_5510a0() && g_914870_458 && !(m_nFlags & 4)) {
                             const char* key = 0;
-                            switch ((*(unsigned short*)&(CPad::GetPad(0))->Mode)) {
+                            switch (CPad::GetPad(0)->Mode) {
                                 case 0:
                                 case 1: key = "PU_CF1"; break;
                                 case 2: key = "PU_CF3"; break;
@@ -932,7 +932,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
         }
         if (((CEntity*)m_pObject)->m_modelIndex == gPickupModel_93fe5c && (Func_469de0() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
             goto done;
-        if (((CEntity*)m_pObject)->m_modelIndex == 0x172 && ((CPedIntelligence*)(*(char**)&pedp->m_intelligence))->GetTaskJetPack())
+        if (((CEntity*)m_pObject)->m_modelIndex == 0x172 && pedp->m_intelligence->GetTaskJetPack())
             goto done;
         if (m_nPickupType == 0x10 && 10.0f > revenue)
             goto done;
@@ -1603,34 +1603,19 @@ void CPed::Func_45d8f0() {
         return;
     if (this->m_nPedFlags & 0x100)
         return;
-    unsigned int n = (*(unsigned short*)&this->field_756);
+    unsigned int n = this->field_756;
     if (n < 10)
         return;
-    char* m = (*(char**)&this->m_matrix);
-    CVector* pos = m ? (CVector*)(m + 0x30) : (CVector*)(p + 4);
+    CVector* pos = this->m_matrix ? &this->m_matrix->pos : (CVector*)(p + 4);
     CPickups::CreateSomeMoney(*pos, n);
-    (*(unsigned short*)&this->field_756) = 0;
+    this->field_756 = 0;
 }
 
 // 0x45d980
 void CPed::Func_45d980(float* param_2, float* param_3, float* param_4) {
-    int param_1 = (intptr_t)this;
-    int iVar1;
-    int iVar2;
-    int iVar3;
-    unsigned int* puVar4;
-
-    iVar3 = (*(int*)&this->m_matrix);
-    iVar1 = iVar3 + 0x30;
-    if (iVar3 == 0) {
-        iVar1 = param_1 + 4;
-        iVar2 = param_1 + 4;
-        puVar4 = (unsigned int*)(param_1 + 4);
-    } else {
-        iVar2 = iVar3 + 0x30;
-        puVar4 = (unsigned int*)(iVar3 + 0x30);
-    }
-    CPickups::CreatePickupCoorsCloseToCoors((float)(*puVar4), (float)(*(unsigned int*)(iVar2 + 4)), (float)(*(unsigned int*)(iVar1 + 8)), (float*)(param_2), (float*)(param_3), (float*)(param_4));
+    // the matrix's position, or the placement's (the original loads the three floats as floats)
+    CVector* pos = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
+    CPickups::CreatePickupCoorsCloseToCoors(pos->x, pos->y, pos->z, (float*)(param_2), (float*)(param_3), (float*)(param_4));
     return;
 }
 
@@ -2170,7 +2155,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
     if (model == (short)gModel_93fe44) {
         CPlayerPedData* pdata = ped->m_playerData;
         pdata->m_nPlayerFlags |= 2;
-        (*(int*)&ped->m_playerData->m_nAdrenalineEndTime) = gTimeMs + 20000;
+        ped->m_playerData->m_nAdrenalineEndTime = gTimeMs + 20000;
         ped->Func_6271c0();
         AudioEngine.ReportFrontendAudioEvent(9, 0.0f, 1.0f);
         return 1;
@@ -2214,7 +2199,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
     if (model == 0x172) {
         void* task = new CTaskSimpleJetPack(0, 1.0f, 0, 0);
         CEventScriptCommand ev(3, (CTask*)task, false);
-        CEventGroup* evGroup = (CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68);
+        CEventGroup* evGroup = ped->m_intelligence->GetEventGroup();
         evGroup->Add(&ev, false);
         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;

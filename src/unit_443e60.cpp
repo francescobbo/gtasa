@@ -525,7 +525,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     char* ped = (char*)gPlayerInfos[0].m_ped;
     if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)) {
         CVehicle* veh = ((CVehicle*)(*(char**)(ped + 0x58c)));
-        if ((*(char**)&veh->m_driver) == ped) {
+        if ((char*)veh->m_driver == ped) {
             ClearRef_445((CEntity**)((char*)veh + 0x460));
             *(char**)(*(char**)((char*)gPlayerInfos[0].m_ped + 0x58c) + 0x460) = 0;
             CEntity* ve = (CEntity*)*(char**)((char*)gPlayerInfos[0].m_ped + 0x58c);
@@ -709,7 +709,7 @@ void UpdateGameLogic() {
             if (!Func_469de0() && !pi->m_nBustedAudioStatus) {
                 if (RandomRange(0, 4) == 0) {
                     pi->m_nBustedAudioStatus = 1;
-                    *(unsigned short*)&pi->m_nLastBustMessageNumber = *(unsigned short*)&pi->m_nLastBustMessageNumber % 28 + 1;
+                    pi->m_nLastBustMessageNumber = pi->m_nLastBustMessageNumber % 28 + 1;
                 } else
                     pi->m_nBustedAudioStatus = 2;
             }

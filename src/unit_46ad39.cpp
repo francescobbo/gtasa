@@ -272,7 +272,7 @@ void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command)
             return;
         }
         CEventScriptCommand ev(3, (CTask*)task, false);
-        char* evGroup = (*(char**)&ped->m_intelligence);
+        char* evGroup = (char*)ped->m_intelligence;
         void* e = ((CEventGroup*)(evGroup + 0x68))->Add((CEvent*)(&ev), 0);
         if (e) {
             int slot = GetScriptedTaskSlot();
@@ -680,7 +680,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             ((CVehicle*)v)->Func_41cc90(1);
             unsigned char t = (unsigned char)((char*)v)[0x3d0];
             ((char*)v)[0x3d0] = t > 1 ? t : 1;
-            (*(unsigned int*)&v->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
+            (v->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
             return 0;
         }
         case 0xa8: { // vehicle (handle): join the road system, status 1 (unless 0x39 / 0x3a), as 0xaf
@@ -692,7 +692,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             ((CVehicle*)v)->Func_41cc90(1);
             unsigned char t = (unsigned char)((char*)v)[0x3d0];
             ((char*)v)[0x3d0] = t > 1 ? t : 1;
-            (*(unsigned int*)&v->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
+            (v->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
             return 0;
         }
         case 0xad: { // vehicle (handle) +0x3d0 = param 1, then at most (float at +0x384's +0x88) * 60
@@ -1010,7 +1010,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             if (((char*)v)[0x3ba] == 0x39 || ((char*)v)[0x3ba] == 0x3a)
                 return 0;
             ((char*)v)[0x3ba] = (char)gScriptParams[1].iParam;
-            (*(unsigned int*)&v->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
+            (v->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
             ((CVehicle*)v)->Func_41cc90(1);
             return 0;
         }

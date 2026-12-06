@@ -34,7 +34,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
     if (m_target == 0) {
         return 0;
     }
-    int r = ((int(__thiscall*)(void*))((*(void***)(*(void**)&this->m_pSubTask))[4]))((*(void**)&this->m_pSubTask));
+    int r = ((int(__thiscall*)(void*))((*(void***)this->m_pSubTask)[4]))(this->m_pSubTask);
     if (r > 0x38b) {
         if (r != 0x3fb) {
             return 0; // 0x516 and others
@@ -43,8 +43,8 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
             return Func_647560(0xca, ped);
         }
         Func_640ff0(ped);
-        float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
-                                                   : (float*)((*(int*)&ped->m_matrix) + 0x30);
+        float* pf = (ped->m_matrix == 0) ? (float*)((char*)ped + 4)
+                                                   : &ped->m_matrix->pos.x;
         float dx = m_targetPos.x - pf[0], dy = m_targetPos.y - pf[1], dz = m_targetPos.z - pf[2];
         if (dx * dx + dy * dy + dz * dz <= m_arriveRange * m_arriveRange) {
             return Func_647560(0xca, ped);
@@ -66,8 +66,8 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
     }
     // r == 0xca: ped distance check
     Func_640ff0(ped);
-    float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
-                                               : (float*)((*(int*)&ped->m_matrix) + 0x30);
+    float* pf = (ped->m_matrix == 0) ? (float*)((char*)ped + 4)
+                                               : &ped->m_matrix->pos.x;
     float dx = m_targetPos.x - pf[0], dy = m_targetPos.y - pf[1], dz = m_targetPos.z - pf[2];
     if (dx * dx + dy * dy + dz * dz <= m_arriveRange * m_arriveRange) {
         return Func_647560(0x3fb, ped);
@@ -90,8 +90,8 @@ void* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(void* p) {
     GetWeaponInfo_7771e0(*(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c), 1);
     if (m_target != 0) {
         Func_640ff0(ped);
-        float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
-                                                   : (float*)((*(int*)&ped->m_matrix) + 0x30);
+        float* pf = (ped->m_matrix == 0) ? (float*)((char*)ped + 4)
+                                                   : &ped->m_matrix->pos.x;
         float dx = m_targetPos.x - pf[0], dy = m_targetPos.y - pf[1], dz = m_targetPos.z - pf[2];
         if (dx * dx + dy * dy + dz * dz <= m_arriveRange * m_arriveRange) {
             return Func_647560(0x3fb, ped);
@@ -126,10 +126,10 @@ void* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(void* p) {
         return 0;
     }
     CPed* target = m_target;
-    float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
-                                               : (float*)((*(int*)&ped->m_matrix) + 0x30);
-    float* tf = (*(int*)&target->m_matrix == 0) ? (float*)((char*)target + 4)
-                                                         : (float*)(*(int*)&target->m_matrix + 0x30);
+    float* pf = (ped->m_matrix == 0) ? (float*)((char*)ped + 4)
+                                               : &ped->m_matrix->pos.x;
+    float* tf = (target->m_matrix == 0) ? (float*)((char*)target + 4)
+                                                         : &target->m_matrix->pos.x;
     float dz = tf[2] - pf[2];
     float dist2 = dz * dz + (tf[0] - pf[0]) * (tf[0] - pf[0]) + (tf[1] - pf[1]) * (tf[1] - pf[1]);
     float dist = sqrtf(dist2); // draft: original uses __CIsqrt
@@ -216,11 +216,11 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(void* a, int b, void* c) {
     m_nNextCommand = 7;
     if (Func_648750((CPed*)a)) {
         m_nLastCommand = m_nNextCommand;
-        char* sub = (*(char**)&this->m_pAnimAssoc);
+        CAnimBlendAssociation* sub = this->m_pAnimAssoc;
         if (b == 2) {
-            *(float*)(sub + 0x1c) = g_8a2478;
-        } else if (!(sub[0x2e] & 1)) {
-            *(unsigned short*)(sub + 0x2e) |= 1;
+            sub->blendDelta = g_8a2478;
+        } else if (!(sub->flags & 1)) {
+            sub->flags |= 1;
         }
     }
     char* veh = *(char**)((char*)a + 0x480);
@@ -230,25 +230,25 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(void* a, int b, void* c) {
     if (IsPlayer(a, 0)) {                     // placeholder signature (thiscall)
         ((CPlayerPed*)a)->Func_626c50()->m_bCanDoDriveBy = 1;
     }
-    char* sub = (*(char**)&this->m_pAnimAssoc);
+    CAnimBlendAssociation* sub = this->m_pAnimAssoc;
     if (sub != 0) {
-        if (!(sub[0x2e] & 1)) {
-            float f1c = *(float*)(sub + 0x1c);
-            float f18 = *(float*)(sub + 0x18);
+        if (!(sub->flags & 1)) {
+            float f1c = sub->blendDelta;
+            float f18 = sub->blendAmount;
             if (f1c > 0.0f || (f18 > 0.0f && f1c == 0.0f)) {
-                *(float*)(sub + 0x1c) = g_8a3ed4;
+                sub->blendDelta = g_8a3ed4;
             }
         }
-        ((CAnimBlendAssociation*)sub)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-        (*(void**)&this->m_pAnimAssoc) = 0;
+        sub->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        this->m_pAnimAssoc = 0;
     }
-    (*(unsigned char*)&this->m_bIsFinished) = 1;
+    this->m_bIsFinished = 1;
     return true;
 }
 
 // 0x64f320
 void* CTaskComplexDestroyCar::CreateNextSubTask(void* p) {
-    int r = ((int(__thiscall*)(void*))((*(void***)(*(void**)&this->m_pSubTask))[4]))((*(void**)&this->m_pSubTask));
+    int r = ((int(__thiscall*)(void*))((*(void***)this->m_pSubTask)[4]))(this->m_pSubTask);
     if (r > 0x2c0) {
         return 0;
     }
@@ -259,8 +259,8 @@ void* CTaskComplexDestroyCar::CreateNextSubTask(void* p) {
             if (t == 0) {
                 return 0;
             }
-            return ::new (t) CTaskComplexDestroyCarArmed((*(unsigned int*)&this->m_VehicleToDestroy), (*(unsigned int*)&this->field_14),
-                               (*(unsigned int*)&this->field_18), (*(unsigned int*)&this->field_1c));
+            return ::new (t) CTaskComplexDestroyCarArmed((intptr_t)this->m_VehicleToDestroy, (this->field_14),
+                               this->field_18, this->field_1c);
         }
         t = Func_639c00(0x34);
     } else {
@@ -272,21 +272,21 @@ void* CTaskComplexDestroyCar::CreateNextSubTask(void* p) {
             if (t == 0) {
                 return 0;
             }
-            return ::new (t) CTaskComplexDestroyCarArmed((*(unsigned int*)&this->m_VehicleToDestroy), (*(unsigned int*)&this->field_14),
-                               (*(unsigned int*)&this->field_18), (*(unsigned int*)&this->field_1c));
+            return ::new (t) CTaskComplexDestroyCarArmed((intptr_t)this->m_VehicleToDestroy, (this->field_14),
+                               this->field_18, this->field_1c);
         }
         t = Func_639c00(0x34);
     }
     if (t == 0) {
         return 0;
     }
-    return ::new (t) CTaskComplexDestroyCarMelee((CVehicle*)(*(unsigned int*)&this->m_VehicleToDestroy));
+    return ::new (t) CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
 }
 
 // 0x64f4e0
 void* CTaskComplexDestroyCar::CreateFirstSubTask(void* p) {
     *((char*)this + 0xc) = 0;
-    if ((*(int*)&this->m_VehicleToDestroy) == 0) {
+    if (this->m_VehicleToDestroy == 0) {
         return 0;
     }
     char* ped = (char*)p;
@@ -294,13 +294,13 @@ void* CTaskComplexDestroyCar::CreateFirstSubTask(void* p) {
         if (Func_76dcb0(CurWeapon_64d340(p), 0) == 0) {
             void* t = Func_639c00(100);
             if (t != 0) {
-                return ::new (t) CTaskComplexDestroyCarArmed((*(unsigned int*)&this->m_VehicleToDestroy), (*(unsigned int*)&this->field_14),
-                                   (*(unsigned int*)&this->field_18), (*(unsigned int*)&this->field_1c));
+                return ::new (t) CTaskComplexDestroyCarArmed((intptr_t)this->m_VehicleToDestroy, (this->field_14),
+                                   this->field_18, this->field_1c);
             }
         } else {
             void* t = Func_639c00(0x34);
             if (t != 0) {
-                return ::new (t) CTaskComplexDestroyCarMelee((CVehicle*)(*(unsigned int*)&this->m_VehicleToDestroy));
+                return ::new (t) CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
             }
         }
     } else {
@@ -320,8 +320,7 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
     Func_6497b0(ped);
     int pedPos = *(int*)(ped + 0x14);
     float* pf = (float*)(pedPos == 0 ? ped + 4 : (char*)pedPos + 0x30);
-    int tgt = *(int*)((*(int*)&this->m_VehToDestroy) + 0x14);
-    float* tf = (float*)(tgt == 0 ? (*(char**)&this->m_VehToDestroy) + 4 : (char*)tgt + 0x30);
+    float* tf = (float*)this->m_VehToDestroy->GetPosition();
     float dz = tf[2] - pf[2];
     if (dz * dz + (tf[0] - pf[0]) * (tf[0] - pf[0]) + (tf[1] - pf[1]) * (tf[1] - pf[1]) <=
         this->m_MaxArriveRange * this->m_MaxArriveRange) {
@@ -329,7 +328,7 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
         *(float*)(ped + 0x55c) = ang;
         this->m_PauseTimer = -1;
         // draft: CTaskSimpleFightingControl(target, +0x24, +0x20) inlined in the original
-        return new CTaskSimpleFightingControl((CEntity*)(*(void**)&this->m_VehToDestroy),
+        return new CTaskSimpleFightingControl((CEntity*)this->m_VehToDestroy,
                                               this->m_MaxAtkAngleRad, this->m_MaxAtkRange);
     }
     if ((*(unsigned*)(ped + 0x46c) & 0x200000) != 0) {
@@ -338,7 +337,7 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
     this->m_PauseTimer = -1;
     void* t = Func_639c00(0x4c);
     if (t != 0) {
-        return Func_46fc70_on(t, 0, (*(void**)&this->m_VehToDestroy), 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
+        return Func_46fc70_on(t, 0, this->m_VehToDestroy, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
     }
     return 0;
 }
@@ -379,7 +378,7 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
     if (m_AbortAtLeisure != 0) {
         return 0;
     }
-    void* holder = (*(void**)&this->m_pSubTask);
+    void* holder = this->m_pSubTask;
     int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(holder);
     if (r == 0xca || r == 0x3fb) {
         if (*(unsigned*)(ped + 0x46c) & 0x200000) {
@@ -392,7 +391,7 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
         }
         Func_6497b0(ped);
         this->m_PauseTimer = -1;
-        return SpawnVehicleTask_64d340((*(void**)&this->m_VehToDestroy));
+        return SpawnVehicleTask_64d340(this->m_VehToDestroy);
     }
     if (r > 0x38b) {
         return 0;
@@ -406,7 +405,7 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
     Func_6497b0(ped);
     // draft: the original compares the squared distance with the range (+0x20) squared;
     // the exact branch sense is not verified yet
-    char* veh = (char*)(*(void**)&this->m_VehToDestroy);
+    char* veh = (char*)this->m_VehToDestroy;
     float d2 = DistSq_64d340(ped, veh);
     float range = this->m_MaxAtkRange;
     if (d2 < range * range) {
@@ -421,11 +420,11 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
 // 0x64fa50
 void* CTaskComplexDestroyCarMelee::ControlSubTask(void* p) {
     char* ped = (char*)p;
-    void* holder = (*(void**)&this->m_pSubTask);
+    void* holder = this->m_pSubTask;
     if (this->m_HasNewTarget != 0) {
         return CreateFirstSubTask(p);
     }
-    char* veh = (char*)(*(void**)&this->m_VehToDestroy);
+    char* veh = (char*)this->m_VehToDestroy;
     if (!(0.0f < *(float*)(veh + 0x4c0))) {
         return 0;
     }
@@ -458,7 +457,7 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
     if (veh == 0) {
         return 0;
     }
-    void* holder = (*(void**)&this->m_pSubTask);
+    void* holder = this->m_pSubTask;
     int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(holder);
     if (r > 0x38b) {
         if (r != 0x3fc && r != 0x3fd) {
@@ -533,7 +532,7 @@ void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
 // 0x6500f0
 void* CTaskComplexRoadRage::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
-    char* tgt = (*(char**)&this->m_rageWith);
+    char* tgt = (char*)this->m_rageWith;
     if (tgt == 0) {
         return 0;
     }
@@ -578,11 +577,11 @@ void* CTaskComplexRoadRage::CreateFirstSubTask(void* p) {
 void* CTaskComplexRoadRage::CreateNextSubTask(void* p) {
     char* ped = (char*)p;
     char* self = (char*)this;
-    char* tgt = (*(char**)&this->m_rageWith);
+    char* tgt = (char*)this->m_rageWith;
     if (tgt == 0) {
         return 0;
     }
-    void* holder = (*(void**)&this->m_pSubTask);
+    void* holder = this->m_pSubTask;
     int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(holder);
     if (r < 0x38c) {
         if (r != 0x38b) {

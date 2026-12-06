@@ -166,7 +166,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                 mode = 8;
             else if (t == 0x24) {
                 pd->m_nFireHSMissilePressedTime = gTimeMs;
-                (*(int*)&pd->m_LastHSMissileTarget) = 0;
+                pd->m_LastHSMissileTarget = 0;
                 mode = 0x33;
             } else if (t == 0x22)
                 mode = 7;
@@ -188,8 +188,8 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
             }
         }
     } else if (!pad->Func_5510a0() && ped->m_weapons[ped->m_currentWeaponSlot].type == 0x24) {
-        (*(int*)&pd->m_nFireHSMissilePressedTime) = 0;
-        (*(int*)&pd->m_LastHSMissileTarget) = 0;
+        pd->m_nFireHSMissilePressedTime = 0;
+        pd->m_LastHSMissileTarget = 0;
     }
 
     if (info->fireType == 0) {
@@ -387,7 +387,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                 v.z = 0.6f;
                 CVector out;
                 v = *MultiplyMatrixWithVector(&out, ped->m_matrix, &v);
-                ((CWeapon*)&ped->m_weapons[ped->m_currentWeaponSlot])->Func_775590(ped, &v, 0, 0, 0, 0);
+                ped->m_weapons[ped->m_currentWeaponSlot].Func_775590(ped, &v, 0, 0, 0, 0);
             }
             break;
     }
@@ -622,7 +622,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     if (!block->isLoaded)
         return;
     for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); a; a = GetNextAnim(a)) {
-        int i = ((*(char**)&a->hier) - ((char(*)[0x18])&gAnimations)[0]) / 0x18;
+        int i = a->hier - gAnimations;
         if (i >= block->firstAnimIdx && i < block->numAnims + block->firstAnimIdx)
             return;
     }
@@ -660,7 +660,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4150(void* p) {
     float sy = g_8a1db0 * (float)pad->Func_550700();
     float maxStep = gTimeStep * g_8ae548;
     float mag = sqrtf(sx * sx + sy * sy);
-    float* mtx = (*(float**)&ped->m_matrix); // placeholder: the ped's matrix (rows at 0, 4)
+    CMatrix* mtx = ped->m_matrix; // the ped's matrix
     CPlayerPedData* pd = ped->m_playerData;
     bool active = ped->field_71c != 0 || (g_bfc063 && pad->Func_5510a0());
     float dirX = sx, dirY = sy;
@@ -670,8 +670,8 @@ void CTaskSimplePlayerOnFoot::Func_6b4150(void* p) {
                 mag = 1.0f;
             float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0, 0, -sx, sy) - g_bfc598);
             float s = sinf(h), c = cosf(h);
-            dirX = mag * (c * mtx[1] - s * mtx[0] + mtx[2] * 0.0f);
-            dirY = -mag * (mtx[6] * 0.0f + mtx[5] * c - mtx[4] * s);
+            dirX = mag * (c * mtx->right.y - s * mtx->right.x + mtx->right.z * 0.0f);
+            dirY = -mag * (mtx->up.z * 0.0f + mtx->up.y * c - mtx->up.x * s);
         } else {
             dirX = dirY = 0.0f;
         }
@@ -684,8 +684,8 @@ void CTaskSimplePlayerOnFoot::Func_6b4150(void* p) {
         dir.z = 0.0f;
         bool clear = Func_444bb0(ped, dir, 0.0f);
         if (clear) {
-            dirX = mag * (c * mtx[1] - s * mtx[0] + mtx[2] * 0.0f);
-            dirY = -mag * (mtx[6] * 0.0f + mtx[5] * c - mtx[4] * s);
+            dirX = mag * (c * mtx->right.y - s * mtx->right.x + mtx->right.z * 0.0f);
+            dirY = -mag * (mtx->up.z * 0.0f + mtx->up.y * c - mtx->up.x * s);
         } else {
             dirX = dirY = 0.0f;
         }
@@ -734,9 +734,9 @@ void CTaskSimplePlayerOnFoot::Func_6b4900(void* p) {
                 dx = 0.0f;
                 dy = -mag;
             } else {
-                float* mtx = (*(float**)&ped->m_matrix);
-                dx = mag * (c * mtx[1] - s * mtx[0] + mtx[2] * 0.0f);
-                dy = -mag * (mtx[6] * 0.0f + mtx[5] * c - mtx[4] * s);
+                CMatrix* mtx = ped->m_matrix;
+                dx = mag * (c * mtx->right.y - s * mtx->right.x + mtx->right.z * 0.0f);
+                dy = -mag * (mtx->up.z * 0.0f + mtx->up.y * c - mtx->up.x * s);
             }
         }
     }
@@ -776,7 +776,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4c50(void* p) {
         (void)outY;
         ped->m_fAimingRotation = h;
         ((CTaskSimpleDuck*)this)->Func_6c06f0(outX, outY);
-        (*(int*)&ped->m_playerData->m_fMoveBlendRatio) = 0;
+        ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         return;
     }
     if (speed > 0.0f) {

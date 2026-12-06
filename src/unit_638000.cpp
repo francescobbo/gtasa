@@ -200,9 +200,8 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
                         goto next;
                     }
                 } else {
-                    int sub = (*(int*)&r->entity->m_matrix);
-                    float* ent = sub == 0 ? (float*)((char*)r->entity + 4)
-                                          : (float*)((char*)sub + 0x30);
+                    float* ent = r->entity->m_matrix ? (float*)&r->entity->m_matrix->pos
+                                                     : (float*)&r->entity->m_placement;
                     z = ent[2];
                 }
                 float* ref = (float*)((CEntity*)(intptr_t)param_1)->GetPosition();
@@ -256,8 +255,7 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
             float c = *(float*)(col + 0xc);
             float d = *(float*)(col + 0x10);
             float h = (c <= d ? d : c) + (float)g_8a2238;
-            char* sub = (*(char**)&e->m_matrix);
-            float* p = sub ? (float*)(sub + 0x30) : (float*)((char*)e + 4);
+            float* p = e->m_matrix ? (float*)&e->m_matrix->pos : (float*)&e->m_placement;
             float v[3] = {from[0] - p[0], from[1] - p[1], 0.0f};
             ((CVector*)v)->Normalise(); // 0x5b3380
             out[0] = p[0] - h * v[0];
@@ -276,11 +274,10 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
                 char rest[0x13c - 0x1c]; // the result is 0x13c bytes
             } rr;
             Func_6c7e40(&rr, 0);
-            Func_6c7f50(&rr.status, from[0], from[1], from[2], (*(void**)&e->m_matrix), col + 0x18,
+            Func_6c7f50(&rr.status, from[0], from[1], from[2], e->m_matrix, col + 0x18,
                         col, col + 0xc, g_8a1b10);
             if (rr.status != 2) return false;
-            char* wsub = (*(char**)&who->m_matrix);
-            float* p = wsub ? (float*)(wsub + 0x30) : (float*)((char*)who + 4);
+            float* p = who->m_matrix ? (float*)&who->m_matrix->pos : (float*)&who->m_placement;
             float dx1 = rr.p1[0] - p[0], dy1 = rr.p1[1] - p[1];
             float dx2 = rr.p2[0] - p[0], dy2 = rr.p2[1] - p[1];
             float d1 = __CIsqrt(dx1 * dx1 + dy1 * dy1);

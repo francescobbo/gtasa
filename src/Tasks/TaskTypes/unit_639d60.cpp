@@ -156,8 +156,8 @@ CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(int group, int id, float blend,
     this->m_animGrpId = group;
     this->m_animId = id;
     this->m_durationMs = time;
-    (*(int*)&this->field_24.start) = 0;
-    (*(int*)&this->field_24.length) = 0;
+    this->field_24.start = 0;
+    this->field_24.length = 0;
     (*(short*)&this->field_24.set) = 0;
     this->field_30 = type;
 }
@@ -209,7 +209,7 @@ static CEntity* CreateAnimatedHand_63a(int model, CPed* ped, char left, int anim
 void CTaskSimplePlayHandSignalAnim::Func_63a650(CPed* ped) {
     float random = (float)((rand() & 0xffff) * 0.000030517578125);
     int animation = 0x140 - (int)(random * -5.0);
-    bool both = !ped->GetHeldEntity() && !gIkMgr.HasChain(0, ped) && *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 0;
+    bool both = !ped->GetHeldEntity() && !gIkMgr.HasChain(0, ped) && *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c) == 0;
     CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, both ? 0x4d : 0x4e, animation, m_AnimBlenDelta);
     field_8 = (intptr_t)anim;
     anim->SetFinishCallback((AnimCallback)Func_639f60, this);
@@ -451,7 +451,7 @@ bool CTaskSimpleRunTimedAnim::ProcessPed(void* p) {
     }
     if (!field_8 && !GetAssociation(ped->m_rwObject, this->m_animId)) {
         this->field_24.start = gTimeMs;
-        (*(int*)&this->field_24.length) = this->m_durationMs;
+        this->field_24.length = this->m_durationMs;
         q[0x2c] = 1;
         CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, this->m_animGrpId, this->m_animId, this->m_blendDelta);
         field_8 = (intptr_t)a;
@@ -626,8 +626,8 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name,
     : CTaskSimpleAnim(flag) {
     this->field_48 = blend;
     this->field_18 = a0;
-    (*(int*)&this->field_60.start) = 0;
-    (*(int*)&this->field_60.length) = 0;
+    this->field_60.start = 0;
+    this->field_60.length = 0;
     (*(short*)&this->field_60.set) = 0;
     this->field_4c = delta;
     this->field_6c = 0x1a8;

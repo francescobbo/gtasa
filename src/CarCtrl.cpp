@@ -236,8 +236,7 @@ float Func_423730(CEntity* e) {
     float ha = pa[2];
     float* pb = GetPos(Node_4234(ib), 0, buf);
     float hb = pb[2];
-    char* q = (*(char**)&e->m_matrix);
-    float* p = q ? (float*)(q + 0x30) : (float*)(v + 4);
+    float* p = e->m_matrix ? &e->m_matrix->pos.x : (float*)(v + 4);
     pa = GetPos(Node_4234(ia), 0, buf);
     float dx = pa[0] - p[0], dy = pa[1] - p[1];
     float d1 = sqrtf(dx * dx + dy * dy);

@@ -5,6 +5,7 @@
 
 // fields from the ctor (0x5531f0, its last store is +0x134) and 0x553d70
 struct CEntity;
+struct CRealTimeShadow;
 class CColPoint;
 class CPhysical : public CEntity { // vtable 0x8ae7c4
 public:
@@ -82,7 +83,7 @@ public:
     // m_pCollisionList, m_pMovingList, m_nContactSurface, m_fContactSurfaceBrightness. m_centreOfMassY / Z are ours:
     // +0xa4..+0xac is its CVector m_vecCentreOfMass. It has field_38 unnamed too.
     float field_38;          // +0x38 100.0 in the ctor
-    int m_lastCollisionTime; // +0x3c (name from behaviour)
+    unsigned int m_lastCollisionTime; // +0x3c (name from behaviour) gTimeMs of the last collision
     union {
         unsigned m_physicalFlags; // +0x40 flags (2 in the ctor; 0x20 / 0x2000 stop ApplyMoveSpeed) (name from behaviour)
         struct {
@@ -130,7 +131,8 @@ public:
     void* m_pMovingList;                 // +0xb4 node in the moving list (0x5537f0 adds it, see CEntity::CreateRwObject)
     unsigned char m_restFrames;          // +0xb8 (name from behaviour; a byte: Object.cpp, 0x5555a0)
     unsigned char m_numCollidedEntities; // +0xb9 count of m_collidedEntities (name from behaviour)
-    short m_nContactSurface;             // +0xba
+    unsigned char m_nContactSurface;     // +0xba surface index; every use reads or writes one byte (the code never reads +0xbb)
+    unsigned char field_bb;              // +0xbb (not read by any code so far)
     int m_collidedEntities[6];           // +0xbc..+0xd0 (name from behaviour)
     float m_movedDistance;               // +0xd4 (name from behaviour)
     float m_collisionImpulse;            // +0xd8 (name from behaviour)
@@ -141,10 +143,10 @@ public:
             CVector m_vecLastCollisionImpactVelocity, m_vecLastCollisionPosn;
         }; // +0xe0, +0xec gta-reversed
     };
-    short m_collisionPiece;            // +0xf8 (name from behaviour)
+    unsigned short m_collisionPiece;   // +0xf8 (name from behaviour)
     short field_fa;                    // +0xfa
     CEntity* m_attachedTo;             // +0xfc (name from behaviour)
-    int m_attachOffset[6];             // +0x100..+0x114 (name from behaviour)
+    int m_attachOffset[6];             // +0x100..+0x114 (name from behaviour; float bits: the offset, then the rotation or the attached entity's position)
     float m_attachQuatX;               // +0x118 (name from behaviour)
     float m_attachQuatY;               // +0x11c (name from behaviour)
     float m_attachQuatZ;               // +0x120 (name from behaviour)
@@ -152,7 +154,7 @@ public:
     CEntity* m_ignoredCollisionEntity; // +0x128 (name from behaviour)
     float m_fContactSurfaceBrightness; // +0x12c 1.0
     float m_dynamicLighting;           // +0x130 (name from behaviour)
-    int m_shadow;                      // +0x134 (name from behaviour)
+    CRealTimeShadow* m_shadow;         // +0x134 (name from behaviour)
 };
 // 0x138: the CPed ctor (0x6044a0) has its first member object (ped audio entity) at +0x138
 // tuning of 0x557f10 (attached entities turned towards the heading of what they are attached to)

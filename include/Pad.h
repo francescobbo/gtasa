@@ -173,9 +173,9 @@ public:
         };
 #pragma pack(pop)
     };
-    short Mode; // +0x10a (saved with the simple variables, 0x5ed5f0) (gta-reversed, by use)
+    unsigned short Mode; // +0x10a (saved with the simple variables, 0x5ed5f0) (gta-reversed, by use)
     short ShakeDur; // +0x10c gta-reversed name (by use in StartShake 0x550480: the longer shake stays)
-    short field_10e; // +0x10e (from TaskSimplePlayerOnFoot.cpp)
+    unsigned short field_10e; // +0x10e (from TaskSimplePlayerOnFoot.cpp) flag word (bit 5 0x20, bit 0)
     unsigned char ShakeFreq;                // +0x110 gta-reversed name (by use: StartShake and StartShake_Distance store the freq next to ShakeDur)
     char pad_111[0x6];                      // +0x111 (gta-reversed bHornHistory, iCurrHornHistory: no code here touches it)
     char m_JustOutOfFrontEnd;               // +0x117 gta-reversed (paired by offset: the class ends with NoShakeFreq at +0x130)

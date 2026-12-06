@@ -12,11 +12,11 @@
 CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, int a) {
     char* t = (char*)this;
     t[8] = 0;
-    (*(int*)&this->m_anim) = 0;
+    this->m_anim = 0;
     m_veh = veh;
     m_doorPos = *doorPos;
     this->m_door = door;
-    (*(int*)&this->m_lineUpTask) = a;
+    this->m_lineUpTask = (CLineUp*)(intptr_t)a;
     if (veh)
         veh->RegisterReference((CEntity**)(t + 0x10));
 }
@@ -32,8 +32,8 @@ CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
     CVehicle*& veh = m_veh;
     if (veh)
         veh->CleanUpOldReference((CEntity**)&veh);
-    if ((*(void**)&this->m_anim))
-        ((*(CAnimBlendAssociation**)&this->m_anim))->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+    if (this->m_anim)
+        this->m_anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x66abc0
@@ -53,7 +53,7 @@ CVector Func_674f20(CVehicle* veh, int door); // 0x674f20 the door's world posit
 bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
     char* t = (char*)this;
     Func_674f20(((CVehicle*)m_veh), this->m_door);
-    ((*(CLineUp**)&this->m_lineUpTask))->Func_677940((CPed*)p, m_veh, (*(void**)&this->m_anim));
+    (this->m_lineUpTask)->Func_677940((CPed*)p, m_veh, this->m_anim);
     return true;
 }
 

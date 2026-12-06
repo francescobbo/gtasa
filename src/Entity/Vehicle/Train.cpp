@@ -1,5 +1,6 @@
 #include "Common.h"
 #include "Door.h"
+#include "ColModel.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
@@ -30,6 +31,7 @@
 #include "TrainNode.h"
 #include "AEAudioGameState.h"
 #include "Pools.h"
+#include "HandlingMgr.h"
 extern char gTrain; // 0xcb91b9
 
 // 0x705740
@@ -244,14 +246,14 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     char* mi = ((char*)gModelInfos[model]);
     this->m_nVehicleSubType = 6;
     this->m_nVehicleType = 6;
-    char* h = gHandling_caca24[*(unsigned char*)(mi + 0x4a)];
-    (*(char**)&t->m_pHandlingData) = h;
-    (*(int*)&this->m_nHandlingFlags) = *(int*)(h + 0xd0);
+    tHandlingData* h = &gHandlingMgr.m_aVehicleHandling[*(unsigned char*)(mi + 0x4a)];
+    t->m_pHandling = h;
+    this->m_nHandlingFlags = h->m_nHandlingFlags;
     CVehicle::SetModelIndex(model);
     memset(((char*)t) + 0x668, 0, 0x44);
     BikeClumpNodes(this->m_rwObject, ((char*)t) + 0x668);
     this->m_aDoors[2].m_axis = 2;
-    *(short*)&this->m_aDoors[2].m_dirn = 0x14;
+    this->m_aDoors[2].m_dirn = 0x14;
     if (this->m_modelIndex == 0x23a) {
         this->m_aDoors[2].m_openAngle = 1.25f;
         this->m_aDoors[2].m_closedAngle = 0.25f;
@@ -262,7 +264,7 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
         this->m_aDoors[3].m_closedAngle = 0.0f;
     }
     this->m_aDoors[3].m_openAngle = 1.2566370964050293f;
-    *(short*)&this->m_aDoors[3].m_dirn = 0x14;
+    this->m_aDoors[3].m_dirn = 0x14;
     this->m_aDoors[3].m_axis = 2;
     ((char*)t)[0x5b8] = ((char*)t)[0x5b8] & 0xd9 | 0x81;
     ((char*)t)[0x5b9] = ((char*)t)[0x5b9] & 0xfa | 2;
@@ -278,25 +280,25 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_nTimeWhenCreated = gTimeMs;
     this->field_5c8 = 0;
     ((char*)t)[0x5c0] = 0;
-    (*(int*)&this->m_nTimeWhenStoppedAtStation) = 0;
+    this->m_nTimeWhenStoppedAtStation = 0;
     ((CVehicleModelInfo*)mi)->ChooseVehicleColour(((char*)t) + 0x434, ((char*)t) + 0x435, ((char*)t) + 0x436, ((char*)t) + 0x437, 1);
-    h = (*(char**)&t->m_pHandlingData);
-    this->m_mass = *(float*)(h + 4);
-    this->m_turnMass = *(float*)(h + 0xc);
-    (*(int*)&this->m_centreOfMass) = *(int*)(h + 0x14);
-    (*(int*)&this->m_centreOfMassY) = *(int*)(h + 0x18);
-    (*(int*)&this->m_centreOfMassZ) = *(int*)(h + 0x1c);
+    h = t->m_pHandling;
+    this->m_mass = h->m_fMass;
+    this->m_turnMass = h->m_fTurnMass;
+    this->m_centreOfMass = h->m_vecCentreOfMass.x;
+    this->m_centreOfMassY = h->m_vecCentreOfMass.y;
+    this->m_centreOfMassZ = h->m_vecCentreOfMass.z;
     this->m_elasticity = 0.05f;
-    this->m_buoyancyConstant = *(float*)(h + 0x24);
-    float drag = *(float*)(h + 0x10);
+    this->m_buoyancyConstant = h->m_fBuoyancyConstant;
+    float drag = h->m_fDragMult;
     if (0.0099999998f < drag)
         drag = (float)(drag * 0.5 / 1000.0);
     this->m_airResistance = drag;
     t->m_flags |= 0x80000000;
     this->m_autoPilot.m_speed = 0.0f;
     t->m_physicalFlags = t->m_physicalFlags & ~8u | 4;
-    (*(int*)&this->m_pPrevCarriage) = 0;
-    (*(int*)&this->m_pNextCarriage) = 0;
+    this->m_pPrevCarriage = 0;
+    this->m_pNextCarriage = 0;
     ((char*)t)[0x36] = ((char*)t)[0x36] & 7 | 0x30;
     ((char*)t)[0x3d0] = 0;
     ((CAEVehicleAudioEntity*)(((char*)t) + 0x138))->Initialise((CVehicle*)t);
@@ -542,8 +544,8 @@ void CTrain::Func_706f90() {
                 float d1 = (float)(n1->dist / 3.0), d2 = (float)(n2->dist / 3.0);
                 float d = (d2 - d1) * f + d1;
                 this->m_fCurrentRailDistance = d;
-                char* cm = (*(char**)&gModelInfos[this->m_modelIndex]->m_pColModel);
-                d = (float)(d - (*(float*)(cm + 0x10) - *(float*)(cm + 4)) * 0.5);
+                CColModel* cm = gModelInfos[this->m_modelIndex]->m_pColModel;
+                d = (float)(d - (cm->m_vecMax.y - cm->m_vecMin.y) * 0.5);
                 this->m_fCurrentRailDistance = d;
                 if (0.0f > d)
                     this->m_fCurrentRailDistance = d + gTrackLengths[track];
@@ -701,8 +703,8 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
             }
             *(float*)(t + 0x5ac) = 0.0f;
         } else {
-            char* col = (*(char**)&gModelInfos[*(short*)((dir ? t : prev) + 0x22)]->m_pColModel);
-            float len = *(float*)(col + 0x10) - *(float*)(col + 4);
+            CColModel* col = gModelInfos[*(short*)((dir ? t : prev) + 0x22)]->m_pColModel;
+            float len = col->m_vecMax.y - col->m_vecMin.y;
             if (dir) {
                 *(float*)(t + 0x5ac) = -len;
                 dist -= len;
@@ -1137,7 +1139,7 @@ void CTrain::Func_708510() {
         if ((id == 0x2bd || (id = VCall10_708(ped), id == 0x2bc)) && *(char**)(ped + 0xc) == train)
             return;
     }
-    int mode = ((*(unsigned char*)&this->field_5b8) >> 6) & 1;
+    int mode = (this->field_5b8 >> 6) & 1;
     unsigned char b5cb = this->m_nPassengerCounts;
     if ((b5cb & 0xf) == (b5cb >> 4))
         return;
@@ -1160,9 +1162,9 @@ void CTrain::Func_708510() {
     }
 
     // train position (+0x14 points at a matrix, else the +4 vector) and distance terms
-    float* pA = (*(float**)&this->m_matrix);
-    float* pB = pA ? pA + 0xc : (float*)(train + 4);
-    float dotNeg = -(pB[2] * pA[2] + pB[0] * pA[0] + pB[1] * pA[1]);
+    CMatrix* pA = this->m_matrix;
+    CVector* pB = pA ? &pA->pos : (CVector*)(train + 4);
+    float dotNeg = -(pB->z * pA->right.z + pB->x * pA->right.x + pB->y * pA->right.y);
     float bestDist = g_8a4448;
     char* best = 0;
     float bestVec[3] = {0.0f, 0.0f, 0.0f};
@@ -1192,13 +1194,13 @@ void CTrain::Func_708510() {
         if (((CPedIntelligence*)*(void**)(e + 0x47c))->Func_61d280(700) != 0)
             continue;
         int sub = *(int*)(e + 0x14);
-        float* pC = sub ? (float*)(sub + 0x30) : (float*)(e + 4);
+        CVector* pC = sub ? (CVector*)(sub + 0x30) : (CVector*)(e + 4);
         float* pT = (float*)((CPlaceable*)train)->GetPosition();
-        float vec[3] = {pC[0] - pT[0], pC[1] - pT[1], pC[2] - pT[2]};
+        float vec[3] = {pC->x - pT[0], pC->y - pT[1], pC->z - pT[2]};
         float dist = MagnitudeSqr(vec, 0);
         if (dist > g_8bd518)
             continue;
-        float s = DotProduct(pC, pA) + dotNeg;
+        float s = DotProduct(*pC, pA->right) + dotNeg;
         bool take = mode == 0 ? s <= 0.0f : (mode != 1 || s >= 0.0f);
         if (take && dist < bestDist) {
             bestDist = dist;
@@ -1286,10 +1288,9 @@ void CTrain::ProcessControl() {
         }
         AdvanceTrainEngine_708(((char*)train));
     } else {
-        char* previous = (*(char**)&this->m_pPrevCarriage);
-        if (previous) {
-            speed = *(float*)(previous + 0x5a4);
-            distance = *(float*)(previous + 0x5a8) + this->m_fLength;
+        if (this->m_pPrevCarriage) {
+            speed = this->m_pPrevCarriage->m_fTrainSpeed;
+            distance = this->m_pPrevCarriage->m_fCurrentRailDistance + this->m_fLength;
         } else {
             speed *= (float)pow(0.9900000095367432, (double)gTimeStep);
             distance += speed * gTimeStep;
@@ -1317,8 +1318,8 @@ void CTrain::ProcessControl() {
 
     float t;
     CVector rear = TrainInterpolateNode_708(nodes, count, nodeIndex, distance, length, &t);
-    char* collision = (*(char**)&gModelInfos[m_modelIndex]->m_pColModel);
-    float frontDistance = (*(float*)(collision + 0x10) - *(float*)(collision + 4)) + distance;
+    CColModel* collision = gModelInfos[m_modelIndex]->m_pColModel;
+    float frontDistance = (collision->m_vecMax.y - collision->m_vecMin.y) + distance;
     if (length < frontDistance)
         frontDistance -= length;
     int frontNode = nodeIndex;
@@ -1334,7 +1335,7 @@ void CTrain::ProcessControl() {
     matrix->pos.x = (float)((rear.x + front.x) * 0.5);
     matrix->pos.y = (float)((rear.y + front.y) * 0.5);
     matrix->pos.z = (float)((rear.z + front.z) * 0.5);
-    float height = -*(float*)(collision + 8) + *(float*)((*(char**)&train->m_pHandlingData) + 0xbc);
+    float height = -collision->m_vecMin.z + train->m_pHandling->m_fSuspensionLowerLimit;
     matrix->pos.z += height;
     CVector forward = {front.x - rear.x, front.y - rear.y, front.z - rear.z};
     forward.Normalise();
@@ -1355,8 +1356,8 @@ void CTrain::ProcessControl() {
     float light2 = Func_5b5f80(nodes[(frontNode + 1) % count].Func_706260(), 0.5f);
     this->m_fContactSurfaceBrightness = light1 + (light2 - light1) * t;
 
-    CVector& velocity = (*(CVector*)&train->m_moveSpeed);
-    CVector& turn = (*(CVector*)&this->m_turnSpeed[0]);
+    CVector& velocity = train->m_vecMoveSpeed;
+    CVector& turn = this->m_vecTurnSpeed;
     float inverseStep = (float)(1.0 / gTimeStep);
     velocity.x = (matrix->pos.x - previousPosition.x) * inverseStep;
     velocity.y = (matrix->pos.y - previousPosition.y) * inverseStep;
@@ -1384,7 +1385,7 @@ void CTrain::ProcessControl() {
                         previousPosition.z - currentPosition.z};
     m_movedDistance = sqrtf(movement.MagnitudeSqrInline());
     if (((char*)train)[0x5b8] & 0x18) {
-        float front = *(float*)(collision + 0x10);
+        float front = collision->m_vecMax.y;
         CVector probe = {
             currentPosition.x + matrix->up.x * front + velocity.x * gTimeStep,
             currentPosition.y + matrix->up.y * front + velocity.y * gTimeStep,
@@ -1499,24 +1500,24 @@ void WorldRemove(int*);              // 0x57c480
 void CTrain::SetModelIndex(int param_2) {
     int param_1 = (intptr_t)this;
     CVehicle::SetModelIndex(param_2);
-    (*(unsigned int*)&this->m_aTrainNodes[0]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[1]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[2]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[3]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[4]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[5]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[6]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[7]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[8]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[9]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[10]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[11]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[12]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[13]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[14]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[15]) = 0;
-    (*(unsigned int*)&this->m_aTrainNodes[16]) = 0;
-    BikeClumpNodes((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x668)));
+    this->m_aTrainNodes[0] = 0;
+    this->m_aTrainNodes[1] = 0;
+    this->m_aTrainNodes[2] = 0;
+    this->m_aTrainNodes[3] = 0;
+    this->m_aTrainNodes[4] = 0;
+    this->m_aTrainNodes[5] = 0;
+    this->m_aTrainNodes[6] = 0;
+    this->m_aTrainNodes[7] = 0;
+    this->m_aTrainNodes[8] = 0;
+    this->m_aTrainNodes[9] = 0;
+    this->m_aTrainNodes[10] = 0;
+    this->m_aTrainNodes[11] = 0;
+    this->m_aTrainNodes[12] = 0;
+    this->m_aTrainNodes[13] = 0;
+    this->m_aTrainNodes[14] = 0;
+    this->m_aTrainNodes[15] = 0;
+    this->m_aTrainNodes[16] = 0;
+    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)(param_1 + 0x668)));
     return;
 }
 

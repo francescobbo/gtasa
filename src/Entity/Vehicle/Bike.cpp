@@ -48,9 +48,9 @@ void CBike::PlaceOnRoadProperly() {
     CBike* b = (CBike*)((char*)this);
     float front = *(float*)(GetColModel() + 0x10);
     float rear = -*(float*)(GetColModel() + 4);
-    float* m = (*(float**)&this->m_matrix);
-    CVector fwd = {m[4], m[5], m[6]};
-    float* pos = m ? m + 12 : (float*)((char*)b + 4);
+    CMatrixLink* m = this->m_matrix;
+    CVector fwd = {m->up.x, m->up.y, m->up.z};
+    float* pos = m ? &m->pos.x : (float*)((char*)b + 4);
     float rx = pos[0] - fwd.x * rear, ry = pos[1] - fwd.y * rear;
     float fx = pos[0] + fwd.x * front, fy = pos[1] + fwd.y * front;
     char col[0x2c];
@@ -86,26 +86,26 @@ void CBike::PlaceOnRoadProperly() {
     double len = rear + front;
     float a = (float)atan((fz - rz) / len);
     float c = (float)cos(a);
-    m[0] = (float)((fy - ry) / len);
-    m[1] = (float)-((fx - rx) / len);
-    m[2] = 0.0f;
-    m[4] = -c * m[1];
-    m[5] = c * m[0];
-    m[6] = (float)sin(a);
+    m->right.x = (float)((fy - ry) / len);
+    m->right.y = (float)-((fx - rx) / len);
+    m->right.z = 0.0f;
+    m->up.x = -c * m->right.y;
+    m->up.y = c * m->right.x;
+    m->up.z = (float)sin(a);
     CVector t;
-    CVector* at = CrossProduct(&t, (CVector*)m, (CVector*)(m + 4));
-    m[8] = at->x;
-    m[9] = at->y;
-    m[10] = at->z;
+    CVector* at = CrossProduct(&t, &m->right, &m->up);
+    m->at.x = at->x;
+    m->at.y = at->y;
+    m->at.z = at->z;
     float nx = (float)((fx + rx) * 0.5), ny = (float)((fy + ry) * 0.5);
     float nz = (float)((fz + rz) * 0.5);
     typedef float(__thiscall * HeightAboveRoad)(char*);
     nz = (*(HeightAboveRoad*)(*(char**)(char*)b + 0xd4))((char*)b) + nz;
-    float* mm = (*(float**)&this->m_matrix);
+    CMatrixLink* mm = this->m_matrix;
     if (mm) {
-        mm[12] = nx;
-        mm[13] = ny;
-        mm[14] = nz;
+        mm->pos.x = nx;
+        mm->pos.y = ny;
+        mm->pos.z = nz;
     } else {
         this->m_placement.x = nx;
         this->m_placement.y = ny;
@@ -120,15 +120,15 @@ void CBike::PlaceOnRoadProperly() {
 // 0x6ede90
 CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     char* b = (char*)this;
-    CMatrix* m = (*(CMatrix**)&this->m_matrix);
+    CMatrix* m = this->m_matrix;
     CVector z;
     z.x = 0.0f;
     z.y = 0.0f;
     z.z = 1.0f;
     CVector side, upright;
     CrossProduct(&side, &m->up, &z);
-    CrossProduct(&upright, &side, &((CMatrix*)(*(CMatrix**)&this->m_matrix))->up);
-    m = (*(CMatrix**)&this->m_matrix);
+    CrossProduct(&upright, &side, &this->m_matrix->up);
+    m = this->m_matrix;
     float k = m->at.y * side.y + m->at.x * side.x + m->at.z * side.z;
     CColModel* col = (CColModel*)(GetColModel());
     float h = 0.0f;
@@ -139,7 +139,7 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     out.y = 0.0f;
     out.z = 0.0f;
     float t = seat.y - offset.y;
-    m = (*(CMatrix**)&this->m_matrix);
+    m = this->m_matrix;
     out.x = out.x + m->up.x * t;
     out.y = out.y + m->up.y * t;
     out.z = out.z + m->up.z * t;
@@ -151,7 +151,7 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     out.x = out.x + upright.x * t;
     out.y = out.y + upright.y * t;
     out.z = out.z + upright.z * t;
-    m = (*(CMatrix**)&this->m_matrix);
+    m = this->m_matrix;
     CVector* pos = m ? &m->pos : (CVector*)(b + 4);
     out.x += pos->x;
     out.y += pos->y;
@@ -176,7 +176,7 @@ void CBike::Render() {
     gRwEngineInstance->dOpenDevice.fpRenderStateGet(0x1e, &previous);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)1);
     char* bike = (char*)this;
-    (*(unsigned int*)&this->m_nTimeTillWeNeedThisCar) = gTimeMs + 3000;
+    this->m_nTimeTillWeNeedThisCar = gTimeMs + 3000;
     CBike* rendering = (CBike*)this;
     rendering->CVehicle::Render();
     if (bike[0x584] & 1) {
@@ -199,12 +199,12 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     if ((m_typeStatus >> 3) != 2)
         bike[0x42b] |= 1;
     CColModel* col = (CColModel*)(GetColModel());
-    char* data = (*(char**)&col->m_pColData);
+    CColData* data = col->m_pColData;
     float* ratios = (float*)(bike + 0x710);
     float previous[4];
     memcpy(previous, ratios, sizeof previous);
     if (m_physicalFlags & 0x9000 || otherType == 3)
-        data[6] = 0;
+        data->field_6 = 0;
     if (!other->m_matrix) {
         other->AllocateMatrix();
         other->m_placement.UpdateMatrix(other->m_matrix);
@@ -247,8 +247,8 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     }
 
     int wheelHits = 0;
-    if (!data[6])
-        data[6] = 4;
+    if (!data->field_6)
+        data->field_6 = 4;
     else {
         for (int wheel = 0; wheel < 4; ++wheel) {
             if (!(ratios[wheel] < 1.0f && ratios[wheel] < previous[wheel]))
@@ -293,7 +293,8 @@ void* RwMalloc(unsigned size, int hint);       // 0x778660
 // 0x6ee0a0
 CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     char* bike = (char*)this;
-    (*(int*)&this->m_mLeanMatrixStorage[64]) = (*(int*)&this->m_mLeanMatrixStorage[68]) = 0;
+    this->GetLeanMatrix().m_ownsAttached = 0;
+    this->GetLeanMatrix().m_attached = 0;
     ::new (bike + 0x640) CRideAnimData();
     char* modelInfo = ((char*)gModelInfos[model]);
     unsigned char handlingId = modelInfo[0x4a];
@@ -306,34 +307,38 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_fireTimer = 0.0f;
     this->m_nVehicleSubType = this->m_nVehicleType = 9;
     this->m_nBrakesOn = 0;
-    (*(char*)&this->m_bikeFlags) = 0;
+    this->m_bikeFlags = 0;
     this->CVehicle::SetModelIndex(model);
     for (int i = 0; i < 10; ++i)
         BIKE_AT(void*, 0x5a0 + i * 4) = 0;
     BikeClumpNodes(this->m_rwObject, bike + 0x5a0);
-    char* handling = gHandling_caca24[handlingId];
-    (*(char**)&this->m_pHandlingData) = handling;
-    (*(char**)&this->m_bikeHandling) = gBikeHandling_cb5964[handlingId];
-    this->m_nHandlingFlags = *(unsigned*)(handling + 0xd0);
+    tHandlingData* handling = &gHandlingMgr.m_aVehicleHandling[handlingId];
+    this->m_pHandling = handling;
+    this->m_bikeHandling = (float*)gBikeHandling_cb5964[handlingId];
+    this->m_nHandlingFlags = handling->m_nHandlingFlags;
     this->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0(handlingId);
     this->m_fBrakeCount = 20.0f;
     ((CVehicleModelInfo*)modelInfo)->ChooseVehicleColour(bike + 0x434, bike + 0x435, bike + 0x436, bike + 0x437, 1);
     this->m_fSwingArmLength = this->m_fForkYOffset = this->m_fForkZOffset = 0.0f;
     float steeringAngle = (float)(*(float*)(modelInfo + 0x58) * 3.1415927410125732 / 180.0);
     this->m_fSteerAngleTan = tanf(steeringAngle);
-    (*(short*)&this->m_nFixLeftHand) = 0;
-    this->m_mass = *(float*)(handling + 4);
-    this->m_turnMass = *(float*)(handling + 0xc);
-    this->m_centreOfMass = *(float*)(handling + 0x14);
-    this->m_centreOfMassY = *(float*)(handling + 0x18);
+    this->m_nFixLeftHand = 0;
+    this->m_nFixRightHand = 0;
+    this->m_mass = handling->m_fMass;
+    this->m_turnMass = handling->m_fTurnMass;
+    this->m_centreOfMass = handling->m_vecCentreOfMass.x;
+    this->m_centreOfMassY = handling->m_vecCentreOfMass.y;
     this->m_centreOfMassZ = 0.1f;
-    float drag = *(float*)(handling + 0x10);
+    float drag = handling->m_fDragMult;
     this->m_airResistance = drag > 0.01f ? (float)(drag * 0.5 / 1000.0) : drag;
     this->m_elasticity = 0.05f;
-    this->m_buoyancyConstant = *(float*)(handling + 0x24);
-    (*(float*)&this->m_fireDamageEntity) = (*(float*)&this->m_pWhoInstalledBombOnMe) = 0.0f;
-    (*(int*)&this->m_steerAngle) = (*(int*)&this->m_gasPedal) = (*(int*)&this->m_brakePedal) = 0;
-    (*(int*)&this->m_GasPedalAudioRevs) = 0;
+    this->m_buoyancyConstant = handling->m_fBuoyancyConstant;
+    this->m_fireDamageEntity = 0;
+    this->m_pWhoInstalledBombOnMe = 0;
+    this->m_brakePedal = 0.0f;
+    this->m_steerAngle = 0.0f;
+    this->m_gasPedal = 0.0f;
+    this->m_GasPedalAudioRevs = 0.0f;
     this->m_burnout = 1.0f;
     this->m_fBrakingSlide = this->m_PrevSpeed = 0.0f;
     for (int i = 0; i < 2; ++i) {
@@ -350,7 +355,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     }
     (*(short*)&this->m_nNoOfContactWheels) = 0;
     this->m_fHeightAboveRoad = 0.0f;
-    (*(char*)&this->m_previousRearWheelContact) = 0;
+    this->m_previousRearWheelContact = 0;
     this->m_gripScale = 1.0f;
     char* col = *(char**)(modelInfo + 0x14);
     char* colData = *(char**)(col + 0x2c);
@@ -365,11 +370,11 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->CBike::SetupSuspensionLines();
     (*(short*)&this->m_autoPilot.m_nCarMission) = 0;
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfb;
-    (*(char*)&this->m_vehicleFlagBytes[1]) &= 0xf0;
-    (*(unsigned int*)&this->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
-    (*(char*)&this->m_typeStatus) = ((*(char*)&this->m_typeStatus) & 7) | 0x10;
-    (*(char*)&this->m_nNumPassengers) = (*(char*)&this->m_bLeanMatrixCalculated) = 0;
-    ((CMatrix*)(bike + 0x5cc))->Func_5b1e10((*(CMatrix**)&this->m_matrix));
+    this->m_vehicleFlagBytes[1] &= 0xf0;
+    (this->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
+    this->m_typeStatus = (this->m_typeStatus & 7) | 0x10;
+    this->m_nNumPassengers = this->m_bLeanMatrixCalculated = 0;
+    ((CMatrix*)(bike + 0x5cc))->Func_5b1e10(this->m_matrix);
     this->m_previousMoveSpeed.x = this->m_previousMoveSpeed.y = this->m_previousMoveSpeed.z = 0.0f;
     ((CAEVehicleAudioEntity*)(bike + 0x138))->Initialise((CVehicle*)this);
 }
@@ -387,7 +392,7 @@ extern float gTimeStep;                     // 0xc0fd50
 bool CBike::ProcessAI(int* flags) {
     CVehicle* vehicle = (CVehicle*)this;
     char* model = ((char*)gModelInfos[vehicle->m_modelIndex]);
-    unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);
+    unsigned char& input = this->m_vehicleFlagBytes[0];
     unsigned char& bikeFlags = this->m_bikeFlags;
     float& gas = this->m_gasPedal;
     float& brake = this->m_brakePedal;
@@ -410,7 +415,7 @@ bool CBike::ProcessAI(int* flags) {
             UpdateSimpleBikeAI(vehicle);
             vehicle->CPhysical::ProcessControl();
             MoveSimpleBike(vehicle);
-            (*(char*)&this->m_previousRearWheelContact) = (*(char*)&this->m_rearWheelContact);
+            this->m_previousRearWheelContact = this->m_rearWheelContact;
             (*(short*)&this->m_nNoOfContactWheels) = 0x202;
             CTransmission* transmission = (CTransmission*)(((char*)m_pHandlingData) + 0x2c);
             transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
@@ -454,7 +459,7 @@ bool CBike::ProcessAI(int* flags) {
             gas = 0.0f;
             hazardTimer = 0;
             bool immobile = (this->m_vehicleFlagBytes[2] & 8) != 0;
-            if (((*(void**)&this->m_driver) || (*(void**)&this->m_passengers[0]) || immobile) && !(bikeFlags & 0x10))
+            if (((this->m_driver) || this->m_passengers[0] || immobile) && !(bikeFlags & 0x10))
                 *flags += 2;
             bikeFlags &= 0x7f;
             this->m_animLeanLeft = this->m_animLeanFwd = 0.0f;
@@ -507,7 +512,7 @@ extern double gBikeMouseScale_8bc5f0;  // 0x8bc5f0
 void CBike::ProcessControlInputs(int a0) {
     unsigned char padIndex = (unsigned char)a0;
     CVector& speed = m_vecMoveSpeed;
-    unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);
+    unsigned char& input = this->m_vehicleFlagBytes[0];
     float& steer = this->m_fRawSteerAngle;
     float& lean = this->m_leanFwd;
     float& gas = this->m_gasPedal;
@@ -626,36 +631,36 @@ void CBike::Teleport(float x, float y, float z, char param_5) {
     unsigned int param_4 = *(unsigned int*)&z;
     int param_1 = (intptr_t)this;
     WorldRemove((int*)((int*)param_1));
-    if ((*(int*)&this->m_matrix) == 0) {
-        (*(unsigned int*)&this->m_placement.x) = param_2;
-        (*(unsigned int*)&this->m_placement.y) = param_3;
-        (*(unsigned int*)&this->m_placement.z) = param_4;
+    if (this->m_matrix == 0) {
+        m_placement.x = x;
+        m_placement.y = y;
+        m_placement.z = z;
     } else {
-        *(unsigned int*)((*(int*)&this->m_matrix) + 0x30) = param_2;
-        *(unsigned int*)((*(int*)&this->m_matrix) + 0x34) = param_3;
-        *(unsigned int*)((*(int*)&this->m_matrix) + 0x38) = param_4;
+        this->m_matrix->pos.x = x;
+        this->m_matrix->pos.y = y;
+        this->m_matrix->pos.z = z;
     }
     if (param_5 != '\0') {
         this->SetOrientation(0.0f, 0.0f, 0.0f);
     }
-    (*(unsigned int*)&this->m_moveSpeed[0]) = 0;
-    (*(unsigned int*)&this->m_moveSpeed[1]) = 0;
-    (*(unsigned int*)&this->m_moveSpeed[2]) = 0;
-    (*(unsigned int*)&this->m_turnSpeed[0]) = 0;
-    (*(unsigned int*)&this->m_turnSpeed[1]) = 0;
-    (*(unsigned int*)&this->m_turnSpeed[2]) = 0;
-    (*(unsigned int*)&this->m_wheelRotation[0]) = 0;
-    (*(unsigned int*)&this->m_wheelRotation[1]) = 0;
-    (*(unsigned int*)&this->m_wheelState[0]) = 0;
-    (*(unsigned int*)&this->m_wheelState[1]) = 0;
-    (*(unsigned int*)&this->m_suspensionCompression[0]) = 0x3f800000;
-    (*(unsigned int*)&this->m_suspensionCompression[1]) = 0x3f800000;
-    (*(unsigned int*)&this->m_suspensionCompression[2]) = 0x3f800000;
-    (*(unsigned int*)&this->m_suspensionCompression[3]) = 0x3f800000;
-    (*(unsigned int*)&this->m_contactTime[0]) = 0;
-    (*(unsigned int*)&this->m_contactTime[1]) = 0;
-    (*(unsigned int*)&this->m_contactTime[2]) = 0;
-    (*(unsigned int*)&this->m_contactTime[3]) = 0;
+    this->m_moveSpeed[0] = 0.0f;
+    this->m_moveSpeed[1] = 0.0f;
+    this->m_moveSpeed[2] = 0.0f;
+    this->m_turnSpeed[0] = 0.0f;
+    this->m_turnSpeed[1] = 0.0f;
+    this->m_turnSpeed[2] = 0.0f;
+    this->m_wheelRotation[0] = 0.0f;
+    this->m_wheelRotation[1] = 0.0f;
+    this->m_wheelState[0] = 0;
+    this->m_wheelState[1] = 0;
+    this->m_suspensionCompression[0] = 1.0f;
+    this->m_suspensionCompression[1] = 1.0f;
+    this->m_suspensionCompression[2] = 1.0f;
+    this->m_suspensionCompression[3] = 1.0f;
+    this->m_contactTime[0] = 0.0f;
+    this->m_contactTime[1] = 0.0f;
+    this->m_contactTime[2] = 0.0f;
+    this->m_contactTime[3] = 0.0f;
     WorldAdd((int*)((int*)param_1));
     return;
 }

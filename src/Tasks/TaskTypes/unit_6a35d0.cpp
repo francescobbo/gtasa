@@ -138,7 +138,7 @@ CTaskSimpleJump* Func_6a5740(int a0, CTaskSimpleJump* p1) {
 
 // 0x6a5220
 CTaskSimpleJump::~CTaskSimpleJump() {
-    void* assoc = (*(void**)&this->m_pAnim);
+    void* assoc = this->m_pAnim;
     if (assoc) {
         ((CAnimBlendAssociation*)assoc)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }

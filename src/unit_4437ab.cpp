@@ -75,7 +75,7 @@ void ShutdownEntryExitsLevel_443870() {
                 char* entry = (char*)pool[0] + off;
                 if (entry != 0) {
                     *(unsigned short*)(entry + 0x30) |= 0x4000;
-                    if ((*(unsigned short*)(entry + 0x30) & 0x8000) != 0 && *(signed char*)&gEntryExits->flags[i] >= 0) {
+                    if ((*(unsigned short*)(entry + 0x30) & 0x8000) != 0 && !gEntryExits->flags[i].free) {
                         char* item = (char*)gEntryExits->objects + off;
                         gEntryExitTree->DeleteItem(item);
                         int* p = ((int*)gEntryExits);
@@ -162,7 +162,7 @@ void UpdateEntryExits() {
     bool inside = false;
     for (CPtrNode* n = list.head; n; n = n->next) {
         CEntryExit* e = (CEntryExit*)n->item;
-        if (!e->IsInArea(&pos) || !((*(unsigned short*)&e->m_Flags) & 0x4000))
+        if (!e->IsInArea(&pos) || !((e->m_Flags) & 0x4000))
             continue;
         inside = true;
         if (!busy && e->TransitionStarted(((char*)player))) {

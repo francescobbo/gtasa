@@ -21,8 +21,8 @@ void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Func_66c000(CVector* p_pa
     float local_24;
     float local_20;
 
-    Func_674f20((float*)(&local_28), (int*)(*(unsigned int*)((*(int*)&this->m_TaskWaitForDoor) + 8)), (int)(*(unsigned int*)((*(int*)&this->m_TaskWaitForDoor) + 0xc)));
-    iVar1 = *(int*)((*(int*)&this->m_TaskWaitForDoor) + 8);
+    Func_674f20((float*)(&local_28), (int*)(this->m_TaskWaitForDoor->field_8), this->m_TaskWaitForDoor->field_c);
+    iVar1 = (int)(intptr_t)this->m_TaskWaitForDoor->field_8;
     iVar2 = *(int*)(iVar1 + 0x14);
     if (iVar2 == 0) {
         pfVar6 = (float*)(iVar1 + 4);

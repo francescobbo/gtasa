@@ -60,7 +60,7 @@ void CPed::UpdateMoveSpeed() {
     CPhysical* on = (CPhysical*)m_standingOnEntity;
     if (!on) {
         float* nrm = (float*)(self + 0x578);
-        if (!gSurfaceInfos.Func_576f10((*(unsigned char*)&this->m_nContactSurface)) || (nrm[0] == 0.0f && nrm[1] == 0.0f)) {
+        if (!gSurfaceInfos.Func_576f10(this->m_nContactSurface) || (nrm[0] == 0.0f && nrm[1] == 0.0f)) {
             d.x = want[0] - m_moveSpeed[0];
             d.y = want[1] - m_moveSpeed[1];
         } else {
@@ -83,7 +83,7 @@ void CPed::UpdateMoveSpeed() {
         CVector s;
         if (m_pedType == 0 || m_pedType == 1 || (on->m_typeStatus & 7) != 2 || ((CVehicle*)on)->m_nVehicleType != 5) {
             CVector out;
-            s = *on->GetSpeedAtPoint(&out, (*(CVector*)&this->field_56c));
+            s = *on->GetSpeedAtPoint(&out, this->field_56c);
         } else {
             CVector* p = PosOf_5fd(this);
             CVector* q = PosOf_5fd(on);
@@ -257,13 +257,13 @@ void CPed::Func_5fc410() {
     int param_1 = (intptr_t)this;
     if ((this->m_pedType != 0) && (this->m_pedType != 1)) {
         if (this->m_createdBy != '\x02') {
-            ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->SetPedDecisionMakerType((int)((int)*(char*)((*(int*)&this->m_pedStats) + 0x32)));
+            this->m_intelligence->SetPedDecisionMakerType((int)((int)*(char*)((*(int*)&this->m_pedStats) + 0x32)));
             return;
         }
-        ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->SetPedDecisionMakerType((int)(-1));
+        this->m_intelligence->SetPedDecisionMakerType((int)(-1));
         return;
     }
-    ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->SetPedDecisionMakerType((int)(-2));
+    this->m_intelligence->SetPedDecisionMakerType((int)(-2));
     return;
 }
 
@@ -327,7 +327,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     CVector vehPos, pedPos, cur, tmp;
     CVector* pp = PosOf_5fd(this);
     float* vi;
-    float* m;
+    CMatrix* m;
     float* pf;
     float param2 = (float)door;
     float t, step, lift;
@@ -343,15 +343,15 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         return true;
 
     vi = (float*)veh->GetColModel();
-    m = (*(float**)&veh->m_matrix);
+    m = veh->m_matrix;
     vehPos = *PosOf_5fd(veh);
     pedPos = *pp;
-    unsigned char keepBit = (*(unsigned char*)&this->m_flags) & 1;
-    (*(unsigned char*)&this->m_flags) &= 0xfe;
+    unsigned char keepBit = this->m_flagBits.bit0;
+    this->m_flagBits.bit0 = 0;
     self->m_physicalFlags |= 0x10000;
-    (*(int*)&this->m_moveSpeed[0]) = 0;
-    (*(int*)&this->m_moveSpeed[1]) = 0;
-    (*(int*)&this->m_moveSpeed[2]) = 0;
+    this->m_moveSpeed[0] = 0.0f;
+    this->m_moveSpeed[1] = 0.0f;
+    this->m_moveSpeed[2] = 0.0f;
 
     // the door spot: the vehicle's own door point, or the boat-special spots
     if (!((CVehicle*)veh)->IsOnItsSide() || ((CVehicle*)veh)->m_nVehicleType == 9) {
@@ -381,58 +381,58 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     if (!ok) {
         // side candidates: the ped's own offset projected on the vehicle's first axis, then the sweep
         float off = -vi[2] < vi[5] ? vi[5] : -vi[2];
-        float dist = (float)(fabs(m[2]) * off + (vi[0] - (float)gEps_8b6ef8));
+        float dist = (float)(fabs(m->right.z) * off + (vi[0] - (float)gEps_8b6ef8));
         if (door == 8 || door == 9)
             dist = (float)gEps_8b6ef8 + vi[3];
-        float dot = dist - (m[2] * (pedPos.z - vehPos.z) + m[0] * (pedPos.x - vehPos.x) +
-                            m[1] * (pedPos.y - vehPos.y));
-        cur.x = pedPos.x + dot * m[0];
-        cur.y = pedPos.y + m[1] * dot;
-        cur.z = pedPos.z + dot * m[2];
+        float dot = dist - (m->right.z * (pedPos.z - vehPos.z) + m->right.x * (pedPos.x - vehPos.x) +
+                            m->right.y * (pedPos.y - vehPos.y));
+        cur.x = pedPos.x + dot * m->right.x;
+        cur.y = pedPos.y + m->right.y * dot;
+        cur.z = pedPos.z + dot * m->right.z;
         ok = ClearAt_5fc40e(this, &vehPos, cur);
 
         if (!ok) {
             step = (vi[4] - vi[1]) / (float)g_8a2220;
             for (k = 0; k < 4 && !ok; k++) {
                 t = (float)k * step + vi[1];
-                cur.x = vehPos.x + dist * m[0] + t * m[4];
-                cur.y = vehPos.y + dist * m[1] + t * m[5];
-                cur.z = vehPos.z + dist * m[2] + t * m[6];
+                cur.x = vehPos.x + dist * m->right.x + t * m->up.x;
+                cur.y = vehPos.y + dist * m->right.y + t * m->up.y;
+                cur.z = vehPos.z + dist * m->right.z + t * m->up.z;
                 *pp = cur;
                 ok = ClearAt_5fc40e(this, &vehPos, cur);
             }
         }
         if (!ok) {
             t = vi[1] - (float)gEps_8b6ef8;
-            cur.x = vehPos.x + t * m[4];
-            cur.y = vehPos.y + t * m[5];
-            cur.z = vehPos.z + t * m[6];
+            cur.x = vehPos.x + t * m->up.x;
+            cur.y = vehPos.y + t * m->up.y;
+            cur.z = vehPos.z + t * m->up.z;
             ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok) {
             t = vi[4] + (float)gEps_8b6ef8;
-            cur.x = vehPos.x + t * m[4];
-            cur.y = vehPos.y + t * m[5];
-            cur.z = vehPos.z + t * m[6];
+            cur.x = vehPos.x + t * m->up.x;
+            cur.y = vehPos.y + t * m->up.y;
+            cur.z = vehPos.z + t * m->up.z;
             ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok) {
-            cur.x = vehPos.x - dist * m[0] + vi[1] * m[4];
-            cur.y = vehPos.y - dist * m[1] + vi[1] * m[5];
-            cur.z = vehPos.z - dist * m[2] + vi[1] * m[6];
+            cur.x = vehPos.x - dist * m->right.x + vi[1] * m->up.x;
+            cur.y = vehPos.y - dist * m->right.y + vi[1] * m->up.y;
+            cur.z = vehPos.z - dist * m->right.z + vi[1] * m->up.z;
             ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok) {
-            cur.x = vehPos.x - dist * m[0] + vi[4] * m[4];
-            cur.y = vehPos.y - dist * m[1] + vi[4] * m[5];
-            cur.z = vehPos.z - dist * m[2] + vi[4] * m[6];
+            cur.x = vehPos.x - dist * m->right.x + vi[4] * m->up.x;
+            cur.y = vehPos.y - dist * m->right.y + vi[4] * m->up.y;
+            cur.z = vehPos.z - dist * m->right.z + vi[4] * m->up.z;
             ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok && ((CVehicle*)veh)->m_nVehicleType == 0) {
             lift = vi[5];
-            cur.x = vehPos.x + lift * m[8];
-            cur.y = vehPos.y + lift * m[9];
-            cur.z = vehPos.z + lift * m[10];
+            cur.x = vehPos.x + lift * m->at.x;
+            cur.y = vehPos.y + lift * m->at.y;
+            cur.z = vehPos.z + lift * m->at.z;
             CVector c2;
             c2.x = cur.x;
             c2.y = cur.y;
@@ -442,7 +442,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     }
 
     // flags back (bit 0 of +0x1c restored, +0x40 bit 16 cleared)
-    (*(unsigned char*)&this->m_flags) = ((*(unsigned char*)&this->m_flags) & 0xfe) | keepBit;
+    this->m_flagBits.bit0 = keepBit;
     self->m_physicalFlags &= 0xfffeffff;
     if (!ok) {
         if (!b)
@@ -450,12 +450,12 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         gta_missing_at(0x5fce2b, "PlaceClearOfVehicle: fallback search (0x453020) not written");
     }
     this->field_474 |= 1;
-    (*(int*)&this->m_moveSpeed[0]) = 0;
-    (*(int*)&this->m_moveSpeed[1]) = 0;
-    (*(int*)&this->m_moveSpeed[2]) = 0;
-    (*(int*)&this->m_turnSpeed[0]) = 0;
-    (*(int*)&this->m_turnSpeed[1]) = 0;
-    (*(int*)&this->m_turnSpeed[2]) = 0;
+    this->m_moveSpeed[0] = 0.0f;
+    this->m_moveSpeed[1] = 0.0f;
+    this->m_moveSpeed[2] = 0.0f;
+    this->m_turnSpeed[0] = 0.0f;
+    this->m_turnSpeed[1] = 0.0f;
+    this->m_turnSpeed[2] = 0.0f;
     if (((CVehicle*)veh)->m_nVehicleType != 9 || b) {
         *(int*)&((CVehicle*)veh)->m_moveSpeed[0] = 0;
         *(int*)&((CVehicle*)veh)->m_moveSpeed[1] = 0;
@@ -593,7 +593,7 @@ long double CPed::Func_5fd6a0(float param_2) {
     long double fVar5;
 
     if (((this->m_pedType == 0) || (this->m_pedType == 1)) &&
-        ((*(int*)&this->m_playerData) != 0)) {
+        (this->m_playerData != 0)) {
         pvVar4 = CPad::GetPad(0);
         sVar3 = pvVar4->Func_550650();
         fVar2 = (float)(int)sVar3;
@@ -602,17 +602,16 @@ long double CPed::Func_5fd6a0(float param_2) {
         if ((float)(int)sVar3 == 0.0) {
             if (fVar2 <= 0.0) {
                 if (fVar2 < 0.0) {
-                    *(unsigned int*)((*(int*)&this->m_playerData) + 0x50) = 1.5707964f;
+                    this->m_playerData->m_fFPSMoveHeading = 1.5707964f;
                 }
             } else {
-                *(unsigned int*)((*(int*)&this->m_playerData) + 0x50) = -1.5707964f;
+                this->m_playerData->m_fFPSMoveHeading = -1.5707964f;
             }
         } else {
-            iVar1 = (*(int*)&this->m_playerData);
             fVar5 = (long double)GetRadianAngleBetweenPoints_54cae0((float)(0), (float)(0), (float)(-fVar2), (float)((float)(int)sVar3));
-            *(float*)(iVar1 + 0x50) = (float)fVar5;
+            this->m_playerData->m_fFPSMoveHeading = (float)fVar5;
         }
-        fVar5 = (long double)LimitAngle((float)(*(float*)((*(int*)&this->m_playerData) + 0x50) + param_2));
+        fVar5 = (long double)LimitAngle((float)(this->m_playerData->m_fFPSMoveHeading + param_2));
         return fVar5;
     }
     return (long double)0;

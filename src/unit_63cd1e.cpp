@@ -2,6 +2,7 @@
 #include <string.h>
 #include "DataGlobals.h"
 #include "RdataConsts.h"
+#include "PedIntelligence.h"
 #include "Vector.h"
 #include "FxManager.h"
 #include "ColSphere.h"
@@ -60,18 +61,17 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
         flags = obj->m_flags;
         if (!(flags & 4) && !(flags & 0x40000)) {
             float k = (o[0x40] & 0x80) ? g_8a2408 : g_8a22c0;
-            char* pbp = (*(char**)&obj->m_matrix) ? (*(char**)&obj->m_matrix) + 0x30 : (char*)obj + 4;
-            float* pb = (float*)pbp;
+            CVector* pb = obj->m_matrix ? &obj->m_matrix->pos : (CVector*)((char*)obj + 4);
             Func_553b20(obj, (float)(k * n.x), (float)(k * n.y), (float)(k * n.z),
-                        pos->x - pb[0], pos->y - pb[1], pos->z - pb[2], 1);
+                        pos->x - pb->x, pos->y - pb->y, pos->z - pb->z, 1);
         }
     }
-    int idx = (*(signed char*)&ped->m_currentWeaponSlot);
+    int idx = ped->m_currentWeaponSlot;
     int weapon = *(int*)((char*)ped + 0x5a0 + idx * 28);
     Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
-    idx = (*(signed char*)&ped->m_currentWeaponSlot);
+    idx = ped->m_currentWeaponSlot;
     if (*(int*)((char*)ped + 0x5a0 + idx * 28) == 9) Func_4f1c70((char*)ped + 0x394, 0x9b);
-    int sound = g_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->m_nComboSet) * 0x22];
+    int sound = g_ca4744[this->field_25 + this->m_nComboSet * 0x22];
     Func_4ed9e0((char*)ped + 0x138, sound, 0.0f, 1.0f, obj, b, 0, 0);
     gFx.Func_4a5cc0((CVector*)pos, (CVector*)&n, 4);
     (void)a;
@@ -102,7 +102,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     char* self = (char*)this;
     char* ped_c = (char*)ped;
     CVector origin = {0.0f, 0.0f, 0.0f};
-    float row = *(float*)(0xca4944 + ((*(signed char*)&this->m_nComboSet) - 4) * 0x88);
+    float row = *(float*)(0xca4944 + (this->m_nComboSet - 4) * 0x88);
     float reachLo = (float)(g_8a1fc0 + (row + g_ca5024)); // [ebp-0x18]
     float reachHi = (float)((row + g_ca5024) + g_8a2238); // [ebp-0x10]
     CEntity* target = this->m_pTargetEntity;
@@ -113,8 +113,8 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
         }
         GetBonePosition(target, &origin, 3, 0);
         if (Func_5fbea0(target)) {
-            char* p = (*(char**)&ped->m_matrix) ? (*(char**)&ped->m_matrix) + 0x30 : ped_c + 0x4;
-            if (((float*)p)[2] - (float)g_8a1fc0 > 0.0f) { // unsure: sign test on the ped's z
+            CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)(ped_c + 0x4);
+            if (p->z - (float)g_8a1fc0 > 0.0f) { // unsure: sign test on the ped's z
                 if (!(((CPed*)target)->m_nPedFlags & 0x4000000)) return false;
                 reachHi = (float)(reachHi - g_8a2238);
             }
@@ -132,11 +132,11 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     }
 
     // Candidate loop over the 16 entries of ped->0x47c->0x130 (asm 63d2a0..63d46e). Shape only.
-    char* list = (*(char**)&ped->m_intelligence) + 0x130;
+    CEntity** list = ped->m_intelligence->m_pedScanner.m_apEntities;
     char* best = nullptr;
     float bestDist = reachHi;
     for (int i = 0; i < 16; i++) {
-        char* cand = *(char**)(list + i * 4);
+        char* cand = (char*)list[i];
         if (!cand) continue;
         GetBonePosition(cand, &origin, 3, 0);
         if (cand != nullptr && reachLo < bestDist) { // unsure: the real comparisons

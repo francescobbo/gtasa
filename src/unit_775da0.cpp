@@ -41,7 +41,10 @@ void InitWeaponEffects() {
         c->m_Pos.x = 0;
         c->m_Pos.y = 0;
         c->m_Pos.z = 0;
-        *(int*)&c->m_Color = 0x7f0000ff;
+        c->m_Color.r = 0xff;
+        c->m_Color.g = 0;
+        c->m_Color.b = 0;
+        c->m_Color.a = 0x7f;
         c->m_Size = 1.0f;
         c->m_Rotation = 0;
         c->m_IsLockedOn = 0;

@@ -54,14 +54,14 @@ void CAECutsceneTrackManager::PauseTrack(unsigned char v) { m_bPaused = v; }
 // 0x4e6780
 void CAECutsceneTrackManager::StartTrackPlayback() {
     AEAudioHardware.DisableBassEq();
-    AEAudioHardware.SetChannelFlags((unsigned short&)m_nAudioChannel, 0, 0x27);
-    AEAudioHardware.SetChannelVolume((unsigned short&)m_nAudioChannel, 0, -3.0f, 0);
+    AEAudioHardware.SetChannelFlags((short)m_nAudioChannel, 0, 0x27);
+    AEAudioHardware.SetChannelVolume((short)m_nAudioChannel, 0, -3.0f, 0);
     AEAudioHardware.StartTrackPlayback();
 }
 
 // 0x4e67d0
 void CAECutsceneTrackManager::CheckForPause() {
-    AEAudioHardware.SetChannelFrequencyScalingFactor((unsigned short&)m_nAudioChannel, 0, (!gUserPause && !gCodePause && !m_bPaused) ? 1.0f : 0.0f);
+    AEAudioHardware.SetChannelFrequencyScalingFactor((short)m_nAudioChannel, 0, (!gUserPause && !gCodePause && !m_bPaused) ? 1.0f : 0.0f);
 }
 
 // 0x4e6820
@@ -95,7 +95,7 @@ void CAECutsceneTrackManager::Service(int streamState) {
             st = 7;
             return;
         case 5:
-            AEAudioHardware.StopSound((*(short*)&this->m_nAudioChannel), 0);
+            AEAudioHardware.StopSound((short)this->m_nAudioChannel, 0);
             st = 6;
             return;
         case 7: {
@@ -154,7 +154,7 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(int track, int wait) {
                 st = 7;
                 break;
             case 5:
-                AEAudioHardware.StopSound((*(short*)&this->m_nAudioChannel), 0);
+                AEAudioHardware.StopSound((short)this->m_nAudioChannel, 0);
                 this->m_nStatus = 6;
                 break;
             case 7:

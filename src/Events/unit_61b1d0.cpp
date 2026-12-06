@@ -188,7 +188,7 @@ CEventAcquaintancePedHateBadlyLit::CEventAcquaintancePedHateBadlyLit(CPed* ped, 
     m_point = *pos;
     if (time == -1) {
         m_startTimeInMs = gTimeMs;
-        m_point = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+        m_point = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
     }
 }
 
