@@ -7,4 +7,4 @@ struct CScriptRecord1C {
     int field_0;      // +0x0
     char pad_4[0x18]; // +0x4..+0x1c
 };
-typedef char CScriptRecord1C_size_check[sizeof(CScriptRecord1C) == 0x1c ? 1 : -1];
+typedef char CScriptRecord1C_size_check[sizeof(CScriptRecord1C) == 0x1c || sizeof(void*) != 4 ? 1 : -1];

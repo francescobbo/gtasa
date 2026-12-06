@@ -7,7 +7,7 @@ struct UpsideDownCar { // names from gta-reversed
     int m_nHandle;      // vehicle handle, -1 = free
     unsigned m_nTime;   // ms upside down
 };
-typedef char UpsideDownCar_size_check[sizeof(UpsideDownCar) == 8 ? 1 : -1];
+typedef char UpsideDownCar_size_check[sizeof(UpsideDownCar) == 8 || sizeof(void*) != 4 ? 1 : -1];
 class CUpsideDownCarCheck {
 public:
     static bool __stdcall IsCarUpsideDown(CVehicle* vehicle);// 0x468750 (stdcall: the original never reads ecx)

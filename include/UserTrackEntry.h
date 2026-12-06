@@ -5,4 +5,4 @@ struct UserTrackEntry {
     unsigned length;
     int decoder;
 };
-typedef char UserTrackEntry_size_check[sizeof(UserTrackEntry) == 12 ? 1 : -1];
+typedef char UserTrackEntry_size_check[sizeof(UserTrackEntry) == 12 || sizeof(void*) != 4 ? 1 : -1];

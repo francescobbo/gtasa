@@ -120,7 +120,7 @@ int Func_674d30(CVehicle* veh, int door, bool b) {
     return 0;
 }
 
-bool TestLineSphere(const float* line, const char* sphere); // 0x415ae0
+bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
 
 static inline CVector* PosOf_6749(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1039,7 +1039,7 @@ bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point) {
         sphere[1] = s->m_center.y;
         sphere[2] = line[2];
         sphere[3] = s->m_radius;
-        if (TestLineSphere(line, (const char*)sphere))
+        if (TestLineSphere(line, sphere))
             break;
     }
     bool hit = i != (short)data->m_nNumSpheres;

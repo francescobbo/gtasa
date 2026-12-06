@@ -2346,7 +2346,7 @@ void Update() {
     if (!gIplLoadingDisabled && !g_c07783) {
         if (h < 50.0f) {
             if (g_c07781)
-                AddModelsToRequestList_40e5a0((float*)CamPos_40f8(), 0);
+                AddModelsToRequestList_40e5a0(&CamPos_40f8()->x, 0);
         } else if (gCurrArea == 0)
             RequestLodsAround_40d730(CamPos_40f8(), 0);
     }

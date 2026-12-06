@@ -75,10 +75,10 @@ void Func_73e870() {
 }
 
 // 0x73e970
-char* GetPlayerSkinTexture(const char* name) {
+RwTexture* GetPlayerSkinTexture(const char* name) {
     PushCurrentTxd();
     SetCurrentTxd(gSkinTxdSlot);
-    char* t = (char *)(RwTextureRead(name, 0));
+    RwTexture* t = RwTextureRead(name, 0);
     PopCurrentTxd();
     if (t)
         return t;
@@ -93,11 +93,11 @@ char* GetPlayerSkinTexture(const char* name) {
         RwImageFindRasterFormat((RwImage *)img, 4, &w, &h, &d, &f);
         RwRaster* r = RwRasterCreate(w, h, d, f);
         RwRasterSetFromImage(r, (RwImage *)img);
-        t = (char *)(RwTextureCreate(r));
-        RwTextureSetName((RwTexture *)t, name);
-        t[0x50] = 2;
+        t = RwTextureCreate(r);
+        RwTextureSetName(t, name);
+        ((char*)t)[0x50] = 2; // sic: byte store into the unsigned filterAddressing (+0x50), kept as the original's byte write
         CTxdDef* slot = gTxdPool->flags[gSkinTxdSlot].free ? 0 : &gTxdPool->objects[gSkinTxdSlot];
-        RwTexDictionaryAddTexture((RwTexDictionary *)slot->txd, (RwTexture *)t);
+        RwTexDictionaryAddTexture((RwTexDictionary *)slot->txd, t);
         RwImageDestroy((RwImage *)img);
     }
     return t;

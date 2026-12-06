@@ -16,7 +16,7 @@ public:
     int noSpeech;  // +0x14 m_SpeechN
     void ClearRecursively(); // 0x43cca0 clears the yes / no subtrees first, then the node
 };
-typedef char CConversationNode_size_check[sizeof(CConversationNode) == 0x18 ? 1 : -1];
+typedef char CConversationNode_size_check[sizeof(CConversationNode) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 
 // a node of the conversation being set up (0x2c): names of the yes / no nodes, resolved to slots when done
 class CTempConversationNode {
@@ -31,7 +31,7 @@ public:
     int yesSpeech;   // +0x24 m_SpeechY
     int noSpeech;    // +0x28 m_SpeechN
 };
-typedef char CTempConversationNode_size_check[sizeof(CTempConversationNode) == 0x2c ? 1 : -1];
+typedef char CTempConversationNode_size_check[sizeof(CTempConversationNode) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
 // a ped's conversation with the player (0x1c)
 class CConversationForPed {

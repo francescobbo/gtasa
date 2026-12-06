@@ -1007,7 +1007,7 @@ void CPed::SetModelIndex(int id) {
     int st = m_pedState;
     if (st == 0x32 || st == 0x3a || (m_nPedFlags & 0x4000000))
         m_member50c.m_flags |= 2;
-    CAnimBlendClumpData* clumpData = *(CAnimBlendClumpData**)(gPluginAnim + (char*)m_rwObject);
+    CAnimBlendClumpData* clumpData = *RWPLUGINOFFSET(CAnimBlendClumpData*, m_rwObject, gPluginAnim);
     clumpData->pedPosition = &field_4d8;
     if (!mi->m_pHitColModel)
         mi->CreateHitColModelSkinned(m_rwObject);

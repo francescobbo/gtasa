@@ -4013,35 +4013,28 @@ void CVector2D::Func_4508c0(float param_2) {
 // 0x4512c0
 void CPathFind::Func_4512c0(float param_2, float param_3, float param_4, float param_5, int a4) {
     char param_6 = (char)a4;
-    CPathFind* param_1 = this;
     float fVar1;
     float fVar2;
-    int iVar3;
-    int* piVar4;
     int iVar5;
-    int iVar6;
+    int area = 0;
     int local_8;
 
     fVar2 = (float)0.125;
-    piVar4 = &param_1->m_anNumCarPathLinks[0];
     local_8 = 0x40;
     do {
-        if ((piVar4[-0x2c0] != 0) && (iVar5 = 0, 0 < *piVar4)) {
-            iVar6 = 0;
+        if ((this->m_pPathNodes[area] != 0) && (iVar5 = 0, 0 < this->m_anNumCarPathLinks[area])) {
+            CCarPathLink* link = this->m_pNaviNodes[area];
             do {
-                iVar3 = piVar4[-0x278] + iVar6;
-                fVar1 = (float)(int)*(short*)(piVar4[-0x278] + iVar6) * fVar2;
+                fVar1 = (float)(int)link[iVar5].x * fVar2;
                 if ((((param_2 < fVar1) && (fVar1 < param_3)) &&
-                     (fVar1 = (float)(int)*(short*)(iVar3 + 2) * fVar2, param_4 < fVar1)) &&
+                     (fVar1 = (float)(int)link[iVar5].y * fVar2, param_4 < fVar1)) &&
                     (fVar1 < param_5)) {
-                    *(unsigned char*)(iVar3 + 0xc) =
-                        *(unsigned char*)(iVar3 + 0xc) ^ (param_6 * '\x04' ^ *(unsigned char*)(iVar3 + 0xc)) & 4;
+                    link[iVar5].flags = link[iVar5].flags ^ (param_6 * '\x04' ^ link[iVar5].flags) & 4;
                 }
                 iVar5 = iVar5 + 1;
-                iVar6 = iVar6 + 0xe;
-            } while (iVar5 < *piVar4);
+            } while (iVar5 < this->m_anNumCarPathLinks[area]);
         }
-        piVar4 = piVar4 + 1;
+        area = area + 1;
         local_8 = local_8 + -1;
     } while (local_8 != 0);
     return;
@@ -4716,52 +4709,27 @@ extern float GetATanOfXY(float a0, float a1);                      // 0x54cbd0
 
 // 0x44c480
 unsigned int CGarage::IsAnyOtherPedTouchingGarage(int param_2) {
-    short* psVar1;
-    char cVar2;
-    int iVar3;
-    unsigned int* puVar4;
-    CEntity* iVar5;
-    int iVar6;
-    int iVar7;
-    int* piVar8;
-    unsigned long long uVar9;
-    unsigned char local_28[12];
-    int local_1c;
-    CEntity* local_18;
-    int local_14;
-    int* local_10;
-    int local_c;
-
-    local_10 = (int*)gPedPool;
-    iVar6 = local_10[2];
+    ObjectPool<CPed>* pool = gPedPool;
+    int iVar6 = pool->size;
     if (iVar6 != 0) {
-        local_14 = iVar6 * 0x7c4;
-        piVar8 = (int*)gPedPool;
         do {
             iVar6 = iVar6 - 1;
-            local_14 = local_14 - 0x7c4;
-            if ((((*(unsigned char*)(iVar6 + piVar8[1]) & 0x80) == 0) &&
-                 (iVar5 = (CEntity*)(*piVar8 + local_14), iVar5 != 0)) &&
-                ((intptr_t)iVar5 != param_2) &&
-                (local_1c = iVar6, local_18 = iVar5, cVar2 = this->IsEntityTouching3D(iVar5), cVar2 != '\0')) {
-                iVar3 = (int)(intptr_t)((CEntity*)(intptr_t)(intptr_t)iVar5)->GetColModel();
-                psVar1 = *(short**)(iVar3 + 0x2c);
-                local_c = 0;
-                piVar8 = local_10;
-                if (0 < *psVar1) {
-                    iVar3 = *(int*)(psVar1 + 4);
-                    iVar7 = 0;
+            CEntity* entity = &pool->objects[iVar6];
+            if (!pool->flags[iVar6].free && entity != 0 && (intptr_t)entity != param_2 &&
+                this->IsEntityTouching3D(entity)) {
+                CColData* cd = entity->GetColModel()->m_pColData;
+                if (0 < cd->m_nNumSpheres) {
+                    CColSphere* sp = cd->m_pSpheres;
+                    int k = 0;
                     do {
-                        puVar4 = (unsigned int*)MultiplyMatrixWithVector((CVector*)local_28, (CMatrix*)(intptr_t)(uintptr_t)iVar5->m_matrix, (CVector*)(intptr_t)(*(int*)(psVar1 + 4) + iVar7));
-                        if (this->IsPointInsideGarage(*(CVector*)puVar4, *(float*)(iVar7 + 0xc + *(int*)(psVar1 + 4)))) {
+                        CVector tmp;
+                        CVector* p = MultiplyMatrixWithVector(&tmp, entity->m_matrix, &sp->m_center);
+                        if (this->IsPointInsideGarage(*p, sp->m_radius)) {
                             return 1;
                         }
-                        local_c = local_c + 1;
-                        iVar7 = iVar7 + 0x14;
-                        iVar5 = local_18;
-                        iVar6 = local_1c;
-                        piVar8 = local_10;
-                    } while (local_c < *psVar1);
+                        k = k + 1;
+                        sp++;
+                    } while (k < cd->m_nNumSpheres);
                 }
             }
         } while (iVar6 != 0);
@@ -5103,28 +5071,27 @@ void CPathFind::RemoveInterior(int param_2) {
 // 0x4520f0
 void CPathFind::Func_4520f0(char param_2) {
     int local_10 = 0x40;
-    CPathFind* param_1 = this;
+    int area = 0;
     int iVar9 = 0x40;
-    int* piVar11 = &param_1->m_anNumVehicleNodes[0];
     int iVar7 = 0;
     do {
         if (param_2 == '\0') {
-            iVar9 = *piVar11;
+            iVar9 = this->m_anNumVehicleNodes[area];
             iVar7 = 0;
         } else if (param_2 == '\x01') {
-            iVar7 = *piVar11;
-            iVar9 = piVar11[-0x48];
+            iVar7 = this->m_anNumVehicleNodes[area];
+            iVar9 = this->m_anNumNodes[area];
         }
         if (iVar7 < iVar9) {
-            int iVar4 = iVar7 * 0x1c;
+            CPathNode* node = this->m_pPathNodes[area] + iVar7;
             int iVar8 = iVar9 - iVar7;
             do {
-                *(unsigned char*)(iVar4 + 0x17 + piVar11[-0x230]) = 0;
-                iVar4 = iVar4 + 0x1c;
+                node->field_17 = 0;
+                node = node + 1;
                 iVar8 = iVar8 - 1;
             } while (iVar8 != 0);
         }
-        piVar11 = piVar11 + 1;
+        area = area + 1;
         local_10 = local_10 - 1;
     } while (local_10 != 0);
 
@@ -5134,26 +5101,26 @@ void CPathFind::Func_4520f0(char param_2) {
     do {
         cVar2 = cVar2 + 1;
         int local_18 = 0;
-        piVar11 = &param_1->m_anNumVehicleNodes[0];
-        unsigned int* puVar5 = 0;
+        area = 0;
+        CPathNode* puVar5 = 0;
         while (true) {
             if (param_2 == '\0') {
-                iVar9 = *piVar11;
+                iVar9 = this->m_anNumVehicleNodes[area];
                 iVar7 = 0;
                 local_10 = iVar9;
                 local_c = iVar7;
             } else if (param_2 == '\x01') {
-                iVar7 = *piVar11;
-                iVar9 = piVar11[-0x48];
+                iVar7 = this->m_anNumVehicleNodes[area];
+                iVar9 = this->m_anNumNodes[area];
                 local_10 = iVar9;
                 local_c = iVar7;
             }
             if (iVar7 < iVar9) {
-                puVar5 = (unsigned int*)(piVar11[-0x230] + iVar7 * 0x1c);
+                puVar5 = this->m_pPathNodes[area] + iVar7;
                 int iVar4 = iVar7;
-                while (*(char*)((intptr_t)puVar5 + 0x17) != '\0') {
+                while (puVar5->field_17 != '\0') {
                     iVar4 = iVar4 + 1;
-                    puVar5 = puVar5 + 7;
+                    puVar5 = puVar5 + 1;
                     if (iVar9 <= iVar4) {
                         puVar5 = 0;
                         break;
@@ -5162,37 +5129,36 @@ void CPathFind::Func_4520f0(char param_2) {
                 if (puVar5 != 0) break;
             }
             local_18 = local_18 + 1;
-            piVar11 = piVar11 + 1;
+            area = area + 1;
             if (0x3f < local_18) {
                 return;
             }
         }
-        *puVar5 = 0;
-        *(char*)((intptr_t)puVar5 + 0x17) = cVar2;
+        puVar5->m_pNext = 0;
+        puVar5->field_17 = cVar2;
         do {
-            unsigned int* puVar12 = (unsigned int*)*puVar5;
+            CPathNode* puVar12 = puVar5->m_pNext;
             short sVar10 = 0;
-            if ((*(unsigned char*)(puVar5 + 6) & 0xf) != 0) {
+            if (puVar5->m_nNumLinks != 0) {
                 int iVar4 = 0;
                 do {
-                    unsigned int uVar3 = *(unsigned int*)((intptr_t)param_1->m_pNodeLinks[(unsigned int)*(unsigned short*)((intptr_t)puVar5 + 0x12)] +
-                                                          (*(short*)(puVar5 + 4) + iVar4) * 4);
+                    unsigned int uVar3 = ((unsigned int*)this->m_pNodeLinks[(unsigned int)(unsigned short)puVar5->field_12])[puVar5->field_10 + iVar4];
                     unsigned int uVar6 = uVar3 >> 16;
-                    CPathNode* nodeBase = param_1->m_pPathNodes[(uVar3 & 0xffff)];
-                    unsigned int* puVar1 = (unsigned int*)((char*)nodeBase + uVar6 * 0x1c);
-                    if (*(char*)((char*)nodeBase + 0x17 + uVar6 * 0x1c) == '\0') {
-                        *(char*)((intptr_t)puVar1 + 0x17) = cVar2;
+                    CPathNode* nodeBase = this->m_pPathNodes[(uVar3 & 0xffff)];
+                    CPathNode* puVar1 = nodeBase + uVar6;
+                    if (puVar1->field_17 == '\0') {
+                        puVar1->field_17 = cVar2;
                         if (cVar2 == '\0') {
-                            *(unsigned char*)((intptr_t)puVar1 + 0x17) = 0x80;
+                            puVar1->field_17 = (char)0x80;
                         }
-                        *puVar1 = (uintptr_t)puVar12;
+                        puVar1->m_pNext = puVar12;
                         puVar12 = puVar1;
                     }
                     sVar10 = sVar10 + 1;
                     iVar4 = (int)sVar10;
                     iVar7 = local_c;
                     iVar9 = local_10;
-                } while (iVar4 < (int)(*(unsigned char*)(puVar5 + 6) & 0xf));
+                } while (iVar4 < (int)puVar5->m_nNumLinks);
             }
             puVar5 = puVar12;
         } while (puVar5 != 0);

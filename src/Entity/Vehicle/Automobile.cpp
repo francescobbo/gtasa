@@ -18,6 +18,7 @@
 #include "TaskManager.h"
 #include "Bike.h"
 #include "SurfaceInfos.h"
+#include "tB13060.h"
 #include "PlayerPed.h"
 #include "EventGroup.h"
 #include "Camera.h"
@@ -2387,7 +2388,7 @@ extern float g_94a514;                                        // 0x94a514
 extern float g_94a518;                                        // 0x94a518
 extern int g_94a504[4];                                       // 0x94a504 frame nodes (0x238 / 0x1b2)
 extern int g_94a51c[3];                                       // 0x94a51c frame nodes (0x1a8)
-extern char* g_b13060;                                        // 0xb13060
+extern tB13060* g_b13060;                                     // 0xb13060
 RwFrame* GetFrameById(void* clump, int id);                      // 0x4cf420 a clump's frame by id
 
 // 0x6d8e40
@@ -2838,7 +2839,7 @@ void CAutomobile::PreRender() {
         case 0x212:
             if (this->m_aCarNodes[20]) {
                 // the fork raised from frame 0x14's position
-                CVector p = (GetFrameById(*(void**)(g_b13060 + 0x1c), 0x14))->modelling.pos;
+                CVector p = (GetFrameById(g_b13060->field_1c, 0x14))->modelling.pos;
                 p.z = (float)(this->m_wMiscComponentAngle * 0.0006000000284984708 + p.z);
                 m.Attach(&this->m_aCarNodes[20]->modelling, false);
                 m.SetTranslateOnly(p.x, p.y, p.z);
@@ -6263,7 +6264,7 @@ void CAutomobile::CloseBoot() {
 void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
     if ((this->m_nVehicleSubType != 3 || this->m_wheelSpeed[1] <= (float)d6c_8bc628) && this->m_nVehicleSubType != 4) {
         if (this->m_pDustParticle != 0) {
-            ((CFxSystem*)this->m_pDustParticle)->Kill();
+            (this->m_pDustParticle)->Kill();
             this->m_heliDustFxTimeConst = 0.0f;
             this->m_pDustParticle = 0;
         }
@@ -6292,7 +6293,7 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
     float dz = pos[2] - camPos[2];
     if (dx * dx + dy * dy + dz * dz >= d6c_8a1fdc || (pos[2] - groundZ) >= maxH) {
         if (this->m_pDustParticle != 0) {
-            ((CFxSystem*)this->m_pDustParticle)->Kill();
+            (this->m_pDustParticle)->Kill();
             this->m_heliDustFxTimeConst = 0.0f;
             this->m_pDustParticle = 0;
         }
@@ -6317,7 +6318,7 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
             fx->Play();
         }
     }
-    CFxSystem* fx = ((CFxSystem*)this->m_pDustParticle);
+    CFxSystem* fx = (this->m_pDustParticle);
     if (fx == 0) return;
     pos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
     float intensity = ((maxH - (pos[2] - groundZ)) / maxH) * param_2;

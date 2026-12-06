@@ -100,12 +100,12 @@ int Func_7297f0(C2dEffectAttractor* fx) {
 
 // 0x729820
 void* Func_729820(void* obj, int, int) {
-    *(int*)((char*)obj + (intptr_t)g_cc60d0) = 0;
+    *RWPLUGINOFFSET(int, obj, (intptr_t)g_cc60d0) = 0;
     return obj;
 }
 // 0x729840
 void* Func_729840(void* obj, int, int) {
-    *(int*)((char*)obj + (intptr_t)g_cc60d0) = 0;
+    *RWPLUGINOFFSET(int, obj, (intptr_t)g_cc60d0) = 0;
     return obj;
 }
 
@@ -313,7 +313,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
             count--;
         }
         block->count = count;
-        *(C2dEffectStore**)((char*)obj + (intptr_t)g_cc60d0) = block;
+        *RWPLUGINOFFSET(C2dEffectStore*, obj, (intptr_t)g_cc60d0) = block;
     }
     return stream;
 }
@@ -355,7 +355,7 @@ void InitScriptEffects() {
     }
 }
 
-int Func_4ce2e0(void* obj);                   // 0x4ce2e0 number of entries of the 2dfx plugin
+int Func_4ce2e0(RpGeometry* geo);             // 0x4ce2e0 number of entries of the 2dfx plugin
 extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
 extern int gScrIds_cc5f10[0x40];              // 0xcc5f10
 extern char gScrRecB_cc79d8[0x40][0x94];      // 0xcc79d8
@@ -393,8 +393,8 @@ CScriptedEffectPairs* Func_72a030(C2dEffectAttractor* fx) {
 // plugin 0x253f2f8 dtor: textures of type 0 entries, data and atomic of type 7 ones, the block
 // 0x72a070
 void* Func_72a070(void* obj, int, int) {
-    for (unsigned i = 0; i < (unsigned)Func_4ce2e0(obj); i++) {
-        C2dEffect* e = &(*(C2dEffectStore**)((char*)obj + (intptr_t)g_cc60d0))->items[i];
+    for (unsigned i = 0; i < (unsigned)Func_4ce2e0((RpGeometry*)obj); i++) {
+        C2dEffect* e = &(*RWPLUGINOFFSET(C2dEffectStore*, obj, (intptr_t)g_cc60d0))->items[i];
         if (e->type == 0) {
             if (e->u.light.coronaTex) {
                 RwTextureDestroy((RwTexture *)e->u.light.coronaTex);
@@ -421,8 +421,8 @@ void* Func_72a070(void* obj, int, int) {
             }
         }
     }
-    if (*(void**)((char*)obj + (intptr_t)g_cc60d0))
-        RwFree(*(void**)((char*)obj + (intptr_t)g_cc60d0));
+    if (*RWPLUGINOFFSET(void*, obj, (intptr_t)g_cc60d0))
+        RwFree(*RWPLUGINOFFSET(void*, obj, (intptr_t)g_cc60d0));
     return obj;
 }
 

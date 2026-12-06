@@ -38,12 +38,12 @@ extern int gPlugin_94d868;                                                      
 // 0x763c20
 void* Func_763c20(void* obj, int, int) {
     if (gPlugin_94d868 > 0)
-        *(int*)((char*)obj + gPlugin_94d868) = 0;
+        *RWPLUGINOFFSET(int, obj, gPlugin_94d868) = 0;
     return obj;
 }
 // 0x763c40
 void* Func_763c40(void* dst, const void* src, int, int) {
-    *(int*)((char*)dst + gPlugin_94d868) = *(const int*)((const char*)src + gPlugin_94d868);
+    *RWPLUGINOFFSET(int, dst, gPlugin_94d868) = *RWPLUGINOFFSET(const int, src, gPlugin_94d868);
     return dst;
 }
 
@@ -69,9 +69,9 @@ extern int gScreenH;                                       // 0xca3db4: height
 
 // atomic pipeline id (plugin at 0x94d868)
 // 0x763d10
-int GetPipelineId(RpAtomic* atomic) { return *(int*)(gPlugin_94d868 + (char*)atomic); }
+int GetPipelineId(RpAtomic* atomic) { return *RWPLUGINOFFSET(int, atomic, gPlugin_94d868); }
 // 0x763d30
-void SetPipelineId(RpAtomic* atomic, int id) { *(int*)(gPlugin_94d868 + (char*)atomic) = id; }
+void SetPipelineId(RpAtomic* atomic, int id) { *RWPLUGINOFFSET(int, atomic, gPlugin_94d868) = id; }
 
 // Resizes the camera's frame and z buffers to rect (default: the fullscreen mode's size, or the
 // frame buffer's), sets the view window (aspect fixed in fullscreen, else from the rect) and

@@ -763,8 +763,8 @@ bool Func_62f140(int model) {
 
 char __stdcall Func_6196d0(int a0, int a1, CVector* a2, int type); // 0x6196d0
 // 0x62f1c0
-char Func_62f1c0(int a0, int a1, unsigned a2) {
-    return Func_6196d0(a0, a1, (CVector*)a2, 5);
+char Func_62f1c0(int a0, int a1, CVector* a2) {
+    return Func_6196d0(a0, a1, a2, 5);
 }
 
 // requests the models (peds) a special vehicle needs
@@ -1885,7 +1885,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
 // 0x6319b0
 // Draft: only in area 4. Finds the first streamed model slot of the current level (3 or 5 levels,
 // by g_945cbc) that passes the type test, then calls 0x6196d0 with its type and a random offset.
-void Func_6319b0(unsigned param_1) {
+void Func_6319b0(CVector* param_1) {
     if (gCurrArea != 4) return;
     int n = (g_945cbc > 0x14) ? 5 : 3;
     int slot = -1;
@@ -1909,7 +1909,7 @@ void Func_6319b0(unsigned param_1) {
     unsigned type = (unsigned)((CPedModelInfo*)gModelInfos[slot])->m_nPedType;
     float rr = (float)((DraftCall_00853e0c() & 0xffff) * g_8a1cf8);
     int r = (int)((float)(g_8b734c_62d - base) * rr);
-    Func_6196d0((int)type, r + base, (CVector*)param_1, 2);
+    Func_6196d0((int)type, r + base, param_1, 2);
 }
 
 // the distance from pos to the nearest ped of the type (1e7 for none)

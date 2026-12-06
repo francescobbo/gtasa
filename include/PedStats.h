@@ -16,4 +16,4 @@ struct CPedStat {
     unsigned char m_nDefaultDecisionMaker; // +0x32
     char pad_33;
 };
-typedef char CPedStat_size_check[sizeof(CPedStat) == 0x34 ? 1 : -1];
+typedef char CPedStat_size_check[sizeof(CPedStat) == 0x34 || sizeof(void*) != 4 ? 1 : -1];

@@ -12,6 +12,7 @@
 #include <math.h>
 #include "RwPluginCB.h"
 #include "RwGlobals.h"
+#include "rw_min.h"
 
 // Unit 0x763a90-0x763c20 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
 int Func_825a70(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x825a70
@@ -35,8 +36,8 @@ void* Func_763ab0(void* obj, int, int) { return obj; }
 
 // copy (dst, src).
 // 0x763ac0
-void* Func_763ac0(void* dst, int src, int) {
-    strncpy((char*)dst + gPlugin_d13c6c, (char*)src + gPlugin_d13c6c, 0x17);
+void* Func_763ac0(void* dst, void* src, int) {
+    strncpy(RWPLUGINOFFSET(char, dst, gPlugin_d13c6c), RWPLUGINOFFSET(char, src, gPlugin_d13c6c), 0x17);
     return dst;
 }
 
@@ -68,7 +69,7 @@ int Func_763b50(void* obj) {
 // Plugin 0x253f2fe (0x18 bytes) with stream callbacks.
 // 0x763b80
 int Func_763b80() {
-    gPlugin_d13c6c = Func_825a70(0x18, 0x253f2fe, Func_763a90, Func_763ab0, Func_763ac0);
+    gPlugin_d13c6c = Func_825a70(0x18, 0x253f2fe, Func_763a90, Func_763ab0, (PluginCB)Func_763ac0);
     Func_83bdd0(0x253f2fe, Func_763b20, Func_763af0, Func_763b50);
     return gPlugin_d13c6c != -1;
 }

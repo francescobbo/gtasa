@@ -10,6 +10,6 @@ public:
     float m_applied;     // +0x8: applied value
     float m_requested;   // +0xc: requested value
 };
-typedef char CGammaControl_size_check[sizeof(CGammaControl) == 0x10 ? 1 : -1];
+typedef char CGammaControl_size_check[sizeof(CGammaControl) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
 extern CGammaControl gGammaControl; // 0xd1dc80

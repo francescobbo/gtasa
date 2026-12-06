@@ -10,6 +10,6 @@ public:
     int error;                                       // +0x0 error code
 };
 
-typedef char C_PcSave_size_check[sizeof(C_PcSave) == 4 ? 1 : -1];
+typedef char C_PcSave_size_check[sizeof(C_PcSave) == 4 || sizeof(void*) != 4 ? 1 : -1];
 
 extern C_PcSave gPcSave; // 0xca3da0

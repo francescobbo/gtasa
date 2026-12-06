@@ -1250,7 +1250,7 @@ void CPedIK::RotateTorsoForArm(CVector* target) {
 
 // 0x61a140
 void CPedIK::PitchForSlope() {
-    CAnimBlendClumpData* data = *(CAnimBlendClumpData**)((char*)m_ped->m_rwObject + gPluginAnim);
+    CAnimBlendClumpData* data = *RWPLUGINOFFSET(CAnimBlendClumpData*, m_ped->m_rwObject, gPluginAnim);
     void* hier = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     CPed* ped = m_ped;
     int st = ped->m_pedState;

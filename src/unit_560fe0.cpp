@@ -523,7 +523,7 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
 }
 
 void RwTextureDestroy(void* t);               // 0x828060
-void* GetPlayerSkinTexture(const char* name); // 0x73e970
+struct RwTexture* GetPlayerSkinTexture(const char* name); // 0x73e970
 // the player skin texture from the skin name (+0x164)
 // 0x5625d0
 void CPlayerInfo::LoadPlayerSkin() {
@@ -608,7 +608,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
     CTask* t390 = Intel_562((CPed*)m_ped)->GetTaskHold(0);
     if (simplest->GetTaskType() == 0xfe || Intel_562((CPed*)m_ped)->GetTaskFighting())
         return;
-    if (t390 && *(int*)((char*)t390 + 8))
+    if (t390 && ((CTaskComplex*)t390)->m_pSubTask)
         return;
     if (pickUp) {
         CTask* active = TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
@@ -1211,7 +1211,7 @@ CPlayerPedData::CPlayerPedData() {
     m_nLastHSMissileLOSBits = 0x80000000;
 }
 
-int GetPlayerSkinTexture(unsigned char*); // 0x73e970
+struct RwTexture* GetPlayerSkinTexture(const char* name); // 0x73e970
 
 // 0x5647a0
 void CPlayerInfo::SetPlayerSkin(char* name) {
@@ -1220,7 +1220,7 @@ void CPlayerInfo::SetPlayerSkin(char* name) {
         RwTextureDestroy((int*)m_pSkinTexture);
         m_pSkinTexture = 0;
     }
-    m_pSkinTexture = (void*)(intptr_t)GetPlayerSkinTexture((unsigned char*)m_skinName);
+    m_pSkinTexture = GetPlayerSkinTexture(m_skinName);
 }
 
 void EndGangWar(char);                           // 0x4493d0

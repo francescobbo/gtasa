@@ -280,7 +280,7 @@ bool IKChain_c::Func_636130(int a1, int a2, CPed* a3, int a4, CVector v1, int a6
     CPed* ped = a3;
     this->m_Ped = ped;
     RwObject* clump = ped->m_rwObject;
-    CAnimBlendFrameData* skin = (*(CAnimBlendClumpData**)(gPluginAnim + (char*)clump))->frames;
+    CAnimBlendFrameData* skin = (*RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim))->frames;
     if ((skin->flags & 0x20) || !(skin->flags & 0x80) || !(ped->field_474 & 0x20000000))
         return false;
     void* h = GetAnimHierarchyFromSkinClump(((void*)clump));

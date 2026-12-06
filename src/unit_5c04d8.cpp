@@ -3958,7 +3958,7 @@ void Func_5cb260(const char* anim, CCutsceneObject* object) {
     Func_407e90();
     a->SetCurrentTime(0.0f);
     a->flags = a->flags & 0xfffe | 0x40;
-    void** list = *(void***)((char*)clump + gPluginAnim);
+    void** list = *RWPLUGINOFFSET(void**, clump, gPluginAnim);
     void** l = a->link;
     if (*list)
         ((void**)*list)[1] = l;

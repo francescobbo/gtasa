@@ -1713,10 +1713,10 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
     g_cdb201_d = 0;
     Func_578940(0);
     Func_740290();
-    if (*(int*)(*(int*)(ped[0x120] + 4) + 0x24) == 0) {
+    if (((CPed*)ped)->m_playerData->m_pPedClothesDesc->field_0[9] == 0) {
         Func_5bc2b0((CPed*)ped);
     } else {
-        ((CClothes*)(intptr_t) * (int*)(ped[0x120] + 4))->Func_5bbec0(0, 0, 0x11); // this = the player data's clothes (+0x4)
+        ((CPed*)ped)->m_playerData->m_pPedClothesDesc->Func_5bbec0(0, 0, 0x11); // this = the player data's clothes (+0x4)
         Func_5bc1d0((CPed*)ped, 0);
     }
     CAudioZones::Update(1, x, y, z);

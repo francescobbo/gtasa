@@ -4,4 +4,6 @@
 // (0 = off) and the light's frame at +0x4 (object.parent). The rest of the layout is not reconstructed; the size is open.
 struct RpLight {
     RwObject object; // +0x0 type, subType, flags (+0x2), privateFlags, parent (+0x4, the light's RwFrame)
+    unsigned char field_8[0x10]; // +0x8..+0x17: not reconstructed
+    float field_18[3];           // +0x18..+0x23: read as three floats by Func_5f2190 (ambient colour); not named
 };

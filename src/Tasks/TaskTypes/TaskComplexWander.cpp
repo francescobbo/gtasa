@@ -10,6 +10,7 @@
 #include "PointRoute.h"
 #include "DraftArg.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "tasks/CFollowNodeRouteTarget.h"
 #include "IkMgr.h"
 #include "PathNode.h"
 #include "Wanted.h"
@@ -4085,44 +4086,44 @@ int CTaskComplexFollowNodeRoute::Func_69daf0(CPed* ped) {
 
 // 0x69db60
 // ABI: this in ecx, one stack argument, ret 4: __fastcall with edx unused
-void __fastcall Func_69db60(CTaskComplexFollowNodeRoute* self, int, CPed* ped) {
-    CTaskComplexFollowNodeRoute* b = self;
-    if (*(int*)((char*)b + 0x60) != 0) {
+void __fastcall Func_69db60(CFollowNodeRouteTarget* self, int, CPed* ped) {
+    CFollowNodeRouteTarget* b = self;
+    if (b->m_pTarget != 0) {
         CTask* t = (&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(0);
         if (!t) {
-            if (*(char*)((char*)b + 0x6c) != 0) {
-                if (*(char*)((char*)b + 0x6d) != 0) {
-                    *(int*)((char*)b + 0x64) = gTimeMs;
-                    *(char*)((char*)b + 0x6d) = 0;
+            if (b->timerSet != 0) {
+                if (b->timerReset != 0) {
+                    b->timerStart = gTimeMs;
+                    b->timerReset = 0;
                 }
-                if ((unsigned)(*(int*)((char*)b + 0x68) + *(int*)((char*)b + 0x64)) <= (unsigned)gTimeMs) {
+                if ((unsigned)(b->timerLength + b->timerStart) <= (unsigned)gTimeMs) {
                     int who = ped->m_weapons[ped->m_currentWeaponSlot].type;
                     CWeaponInfo* r = GetWeaponInfo_7771e0(who, (char)ped->GetCurrentWeaponSkill());
                     if (((r->flags >> 1) & 1) != 0) {
-                        *(int*)((char*)b + 0x64) = gTimeMs;
-                        *(int*)((char*)b + 0x68) = g_948810_699;
-                        *(char*)((char*)b + 0x6c) = 1;
+                        b->timerStart = gTimeMs;
+                        b->timerLength = g_948810_699;
+                        b->timerSet = 1;
                         CVector zero = {0.0f, 0.0f, 0.0f};
-                        CTask* sub = new CTaskSimpleUseGun(*(CEntity**)((char*)b + 0x60), zero, 3, 3, 0);
+                        CTask* sub = new CTaskSimpleUseGun(b->m_pTarget, zero, 3, 3, 0);
                         (&ped->m_intelligence->m_TaskMgr)->SetTaskSecondary(sub, 0);
                     }
                 }
             }
         } else if (t->GetTaskType() == 0x3f9) {
-            if (*(char*)((char*)b + 0x6c) == 0) {
-                ((CTaskSimpleUseGun*)self)->Func_63db60(ped, *(CEntity**)((char*)b + 0x60), 3);
+            if (b->timerSet == 0) {
+                ((CTaskSimpleUseGun*)self)->Func_63db60(ped, b->m_pTarget, 3);
             } else {
-                if (*(char*)((char*)b + 0x6d) != 0) {
-                    *(int*)((char*)b + 0x64) = gTimeMs;
-                    *(char*)((char*)b + 0x6d) = 0;
+                if (b->timerReset != 0) {
+                    b->timerStart = gTimeMs;
+                    b->timerReset = 0;
                 }
-                if ((unsigned)gTimeMs < (unsigned)(*(int*)((char*)b + 0x68) + *(int*)((char*)b + 0x64))) {
-                    ((CTaskSimpleUseGun*)self)->Func_63db60(ped, *(CEntity**)((char*)b + 0x60), 3);
+                if ((unsigned)gTimeMs < (unsigned)(b->timerLength + b->timerStart)) {
+                    ((CTaskSimpleUseGun*)self)->Func_63db60(ped, b->m_pTarget, 3);
                 } else if (((CTaskSimpleUseGun*)t)->field_10 == 3) {
-                    *(int*)((char*)b + 0x64) = gTimeMs;
-                    *(int*)((char*)b + 0x68) = g_948814_699;
-                    *(char*)((char*)b + 0x6c) = 1;
-                    ((CTaskSimpleUseGun*)self)->Func_63db60(ped, *(CEntity**)((char*)b + 0x60), 6);
+                    b->timerStart = gTimeMs;
+                    b->timerLength = g_948814_699;
+                    b->timerSet = 1;
+                    ((CTaskSimpleUseGun*)self)->Func_63db60(ped, b->m_pTarget, 6);
                 }
             }
         }

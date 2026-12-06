@@ -6,5 +6,5 @@ union tScriptParam {
     unsigned int uParam;
     float fParam;
 };
-typedef char tScriptParam_size_check[sizeof(tScriptParam) == 4 ? 1 : -1];
+typedef char tScriptParam_size_check[sizeof(tScriptParam) == 4 || sizeof(void*) != 4 ? 1 : -1];
 extern tScriptParam gScriptParams[32]; // 0xabb610

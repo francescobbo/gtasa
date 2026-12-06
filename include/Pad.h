@@ -170,7 +170,8 @@ public:
             unsigned short field_ca; // +0xca
             unsigned short field_cc; // +0xcc
             unsigned short field_ce; // +0xce
-            char pad_d0[0x100 - 0xd0];
+            char pad_d0[0xd8 - 0xd0];
+            short field_d8[(0x100 - 0xd8) / 2]; // +0xd8..0xff: 20 shorts, a second pad state (index (off - 0xd8) / 2; 0x540360 passes it on)
             short field_100; // +0x100 (stored 0 by 0x540990)
             char pad_102[0x2];
             short field_104; // +0x104 (stored 0 by 0x540990)

@@ -1405,8 +1405,8 @@ CVector* MultiplyMatrixWithVector(CVector* out, const CMatrix* m, const CVector*
 extern CSurfaceInfos gSurfaceInfos_415;                                                                                                        // 0xc0c750
 bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
 // 0x415ae0
-bool TestLineSphere(const float* line, const char* sphere) {
-    const float* s = reinterpret_cast<const float*>(sphere);
+bool TestLineSphere(const float* line, const float* sphere) {
+    const float* s = sphere;
     float dx = line[4] - line[0], dy = line[5] - line[1], dz = line[6] - line[2];
     float length = sqrtf(dx * dx + dy * dy + dz * dz);
     float x = s[0] - line[0], y = s[1] - line[1], z = s[2] - line[2];
@@ -1473,7 +1473,7 @@ bool TestLineOfSightColModel(const float* line, const CMatrix* m, const CColMode
         return false;
     for (int i = 0; i < (short)data->m_nNumSpheres; i++) {
         CColSphere* s = data->m_pSpheres + i;
-        if (!SkipSurface_415(seeThrough, shootThrough, s->m_Surface.m_nMaterial) && TestLineSphere(&l->start.x, (const char*)&s->m_center.x))
+        if (!SkipSurface_415(seeThrough, shootThrough, s->m_Surface.m_nMaterial) && TestLineSphere(&l->start.x, &s->m_center.x))
             return true;
     }
     for (int i = 0; i < (short)data->m_nNumBoxes; i++) {
@@ -1681,7 +1681,7 @@ bool TestSphereSweepSphere_416ad0(const float* a, const float* b, const CColSphe
     CColLine line(*(const CVector*)a, *(const CVector*)b);
     CColSphere expanded = target;
     expanded.m_radius += a[3];
-    if (TestLineSphere(&line.start.x, (const char*)&expanded))
+    if (TestLineSphere(&line.start.x, &expanded.m_center.x))
         return true;
     return false;
 }

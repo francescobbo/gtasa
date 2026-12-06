@@ -1601,3 +1601,8 @@ behaviour. Raw offset forms are not plausible retail source. Each function below
 | `0x6e7b10` | 30.4% | `src/unit_6e3ee0.cpp` |
 | `0x763530` | 12.4% | `src/app/app_light.cpp` |
 | `0x76cc60` | 57.7% | `src/unit_768cb0.cpp` |
+| `0x5f2880` | 23.1% | `src/render/unit_5f1820.cpp` |
+| `0x5f29f0` | 37.9% | `src/render/unit_5f1820.cpp` |
+| `0x5f3670` | 37.9% | `src/render/unit_5f1820.cpp` |
+| `0x5f45a0` | 37.9% | `src/render/unit_5f1820.cpp` |
+| `0x5f4700` | 34.5% | `src/render/unit_5f1820.cpp` |

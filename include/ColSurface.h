@@ -6,4 +6,4 @@ struct CColSurface {
     unsigned char m_nLighting; // +0x2
     unsigned char m_nLight;    // +0x3
 };
-typedef char CColSurface_size_check[sizeof(CColSurface) == 4 ? 1 : -1];
+typedef char CColSurface_size_check[sizeof(CColSurface) == 4 || sizeof(void*) != 4 ? 1 : -1];

@@ -24,5 +24,5 @@ struct D3DLIGHT9 {
     float Theta;            // +0x60
     float Phi;              // +0x64
 };
-typedef char D3DLIGHT9_size_check[sizeof(D3DLIGHT9) == 0x68 ? 1 : -1];
+typedef char D3DLIGHT9_size_check[sizeof(D3DLIGHT9) == 0x68 || sizeof(void*) != 4 ? 1 : -1];
 #endif

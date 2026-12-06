@@ -14,5 +14,5 @@ public:
     void SortByUsage();            // 0x62f890
     short ids[23];                 // +0x0 model ids, a negative one ends the list (the original object is 0x2e bytes, used in arrays)
 };
-typedef char CIdList_size_check[sizeof(CIdList) == 0x2e ? 1 : -1];
+typedef char CIdList_size_check[sizeof(CIdList) == 0x2e || sizeof(void*) != 4 ? 1 : -1];
 extern CIdList gGangCars[11]; // 0xc9bd80

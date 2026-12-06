@@ -205,7 +205,7 @@ public:
     unsigned int BladeColSectorList(class CPtrList* sectorList, CColModel* colModel, float* a, float b, float c); // 0x715180 collides this with the entities of one sector list (body: Vehicle.cpp; the caller 0x71d3a0 passes the scratch col model 0xcb93f8) (gta-reversed, by behaviour)
     void Func_719ba0(int a0);                                                                   // 0x719ba0
     bool GetSpecialColModel();                                                                                 // 0x719630 (gta-reversed, by behaviour)
-    int ScanAndMarkTargetForHeatSeekingMissile(CEntity* a0);                                                          // 0x71a660 (gta-reversed, by behaviour)
+    CEntity* ScanAndMarkTargetForHeatSeekingMissile(CEntity* a0);                                                         // 0x71a660 (gta-reversed, by behaviour)
     void Func_71a820(unsigned int a0, int a1, char a2);                                         // 0x71a820
     void Func_71cd90(char a0);                                                                  // 0x71cd90
     void Func_41cc90(char a0);                                                                  // 0x41cc90 engine on/off (bit 0x10 of +0x428 unless +0x42d&2)
@@ -217,7 +217,7 @@ public:
     float* Func_70e8c0(float* a0, int a1);                                                      // 0x70e8c0
     void SelectPlaneWeapon(char a0, int a1);                                                          // 0x70eb20 (gta-reversed, by behaviour)
     void Func_71aa30(int a0, char a1);                                                          // 0x71aa30
-    int Func_71daa0(unsigned char* a0, unsigned int* a1);                                       // 0x71daa0
+    CEntity* Func_71daa0(unsigned char* a0, unsigned int* a1);                                  // 0x71daa0 (returns the heat-seeking target)
     void Func_71dfd0();                                                                         // 0x71dfd0
     void ExtinguishCarFire();                                                                         // 0x70c5b0  (from World.cpp)
     int GetUpgrade(int kind);                                                                  // 0x70d7f0
@@ -364,7 +364,7 @@ public:
     int field_574;                   // +0x574 the four lighting bytes (gta-reversed m_anCollisionLighting[4]; written as one int)
     class CFxSystem* m_pOverheatParticle; // +0x578 the overheat fx (0x70cc20: "overheat_car", created below 650 health, killed above) (gta-reversed, by use)
     class CFxSystem* m_pFireParticle; // +0x57c an fx system (0x614eb0: still playing = flee)
-    void* m_pDustParticle; // +0x580 an fx system (CAutomobile Kill) (gta-reversed, by use)
+    class CFxSystem* m_pDustParticle; // +0x580 an fx system (CAutomobile Kill) (gta-reversed, by use)
     // +0x584: bit 0 right front, bit 1 left front, bit 2 right rear, bit 3 left rear light visible
     // (gta-reversed m_nRenderLightsFlags, same offset and bit order; by use: CVehicle::DoVehicleLights in Vehicle.cpp sets 1, 2, 4, 8)
     unsigned char m_nRenderLightsFlags; // +0x584

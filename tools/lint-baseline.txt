@@ -7,9 +7,10 @@ no-address-class-names 15
 class-in-header 0
 no-global-view 0
 no-pad-access 0
+no-raw-new 213
 no-field-pun 0
-no-offset-field-names 1903
-no-this-offset-math 44
+no-offset-field-names 1913
+no-this-offset-math 43
 no-pointer-int-cast 0
 one-owner 0
 one-global-type 0

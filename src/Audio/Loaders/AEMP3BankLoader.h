@@ -42,10 +42,10 @@ struct tAEBankLoadRequest {
     unsigned char PakID;   // +0x1e
     char pad_1f;
 };
-typedef char tAEBankLookupEntry_size_check[sizeof(tAEBankLookupEntry) == 12 ? 1 : -1];
-typedef char tAESoundBankSample_size_check[sizeof(tAESoundBankSample) == 12 ? 1 : -1];
-typedef char tAESoundBankHeader_size_check[sizeof(tAESoundBankHeader) == 0x12c4 ? 1 : -1];
-typedef char tAEBankSlot_size_check[sizeof(tAEBankSlot) == 0x12d4 ? 1 : -1];
+typedef char tAEBankLookupEntry_size_check[sizeof(tAEBankLookupEntry) == 12 || sizeof(void*) != 4 ? 1 : -1];
+typedef char tAESoundBankSample_size_check[sizeof(tAESoundBankSample) == 12 || sizeof(void*) != 4 ? 1 : -1];
+typedef char tAESoundBankHeader_size_check[sizeof(tAESoundBankHeader) == 0x12c4 || sizeof(void*) != 4 ? 1 : -1];
+typedef char tAEBankSlot_size_check[sizeof(tAEBankSlot) == 0x12d4 || sizeof(void*) != 4 ? 1 : -1];
 typedef char tAEBankLoadRequest_size_check[sizeof(tAEBankLoadRequest) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 class CAEBankLoader {

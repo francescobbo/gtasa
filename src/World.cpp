@@ -151,7 +151,7 @@ bool Func_57c4b0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrix* m = e->m_matrix;
-            if (ProcessLineOfSightColModel((const float*)line, m, e->GetColModel(), colPoint, &best, a5, false, stored)) {
+            if (ProcessLineOfSightColModel(&line->start.x, m, e->GetColModel(), colPoint, &best, a5, false, stored)) {
                 *hit = e;
                 gLineTests += gNumLineSphereTests;
             }
@@ -931,7 +931,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
                 GrowCol_580(col, grow);
             }
             EnsureMatrix_580(e);
-            if (ProcessLineOfSightColModel2((const float*)line, e->m_matrix, col, colPoint, &best, a5, a7)) {
+            if (ProcessLineOfSightColModel2(&line->start.x, e->m_matrix, col, colPoint, &best, a5, a7)) {
                 *hit = e;
                 gLineTests += gNumLineSphereTests;
             }
@@ -941,7 +941,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
         if (wheels && ((bool(__thiscall*)(CEntity*, void*))(*(void***)e)[43])(e, &tmpModel)) {
             EnsureMatrix_580(e);
             CColPoint cp;
-            if (ProcessLineOfSightColModel2((const float*)line, e->m_matrix, &tmpModel, &cp, &d2, false, a7)) {
+            if (ProcessLineOfSightColModel2(&line->start.x, e->m_matrix, &tmpModel, &cp, &d2, false, a7)) {
                 gLineTests += gNumLineSphereTests;
                 if (!(best <= d2)) {
                     best = d2;
@@ -1173,7 +1173,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             hitOff.x = 0.0f;
             hitOff.y = 0.0f;
             hitOff.z = 0.0f;
-            if (ProcessSphereBox((const float*)&sph.m_center,&box, &colPoint, &minDistSq)) {
+            if (ProcessSphereBox(&sph.m_center.x,&box, &colPoint, &minDistSq)) {
                 Multiply3x3_MV(&hitOff, e->m_matrix, &colPoint.point);
                 CVector negNorm;
                 negNorm.x = -colPoint.normal.x;

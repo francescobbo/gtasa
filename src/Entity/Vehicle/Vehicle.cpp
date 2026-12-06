@@ -2997,10 +2997,11 @@ CVehicle::~CVehicle() {
         gSpecialColVehicles_cb92d8[((char)v->m_vehicleSpecialColIndex)] = 0;
         v->m_vehicleSpecialColIndex = (char)0xff;
     }
+    CFxSystem** fx = &v->m_pOverheatParticle; // +0x578, +0x57c, +0x580: three fx systems in a row
     for (int k = 0; k < 3; k++)
-        if (((void**)((char*)v + 0x578))[k]) {
-            gFxManager.DestroyFxSystem((CFxSystem*)(((void**)((char*)v + 0x578))[k]));
-            ((void**)((char*)v + 0x578))[k] = 0;
+        if (fx[k]) {
+            gFxManager.DestroyFxSystem(fx[k]);
+            fx[k] = 0;
         }
     if (this->m_pCustomCarPlate) {
         RwTextureDestroy(this->m_pCustomCarPlate);
@@ -4440,7 +4441,7 @@ void CVehicle::Func_71aa30(int param_2, char param_3) {
 }
 
 // 0x71daa0
-int CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
+CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
     CVehicle* param_1 = this;
     double fVar1;
     float fVar2;
@@ -4448,6 +4449,7 @@ int CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
     short sVar4;
     unsigned short uVar5;
     int iVar6;
+    CEntity* target; // the heat-seeking target (ScanAndMarkTargetForHeatSeekingMissile's result), split from the player index iVar6
     CPad* pvVar7;
     unsigned int uVar8;
     unsigned int uVar9;
@@ -4522,8 +4524,8 @@ int CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                     if (*(int*)&((CPlane*)param_1)->m_FireMissilePressedTime == 0) {
                         *(unsigned int*)&((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
                     }
-                    iVar6 = ((param_1))->ScanAndMarkTargetForHeatSeekingMissile(((CPlane*)param_1)->m_LastMissileTarget);
-                    if ((iVar6 == 0) || (iVar6 != *(int*)&((CPlane*)param_1)->m_LastMissileTarget)) {
+                    target = ((param_1))->ScanAndMarkTargetForHeatSeekingMissile(((CPlane*)param_1)->m_LastMissileTarget);
+                    if ((target == 0) || (target != ((CPlane*)param_1)->m_LastMissileTarget)) {
                         *(unsigned int*)&((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
                     }
                     gNextDraft_d1627c = 0;
@@ -4531,13 +4533,13 @@ int CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                         gNextDraft_d1628c = 0xff;
                         gNextDraft_d1629c = 0x3f800000;
                         gNextDraft_d1628e = 0;
-                        *(int*)&((CPlane*)param_1)->m_LastMissileTarget = iVar6;
+                        ((CPlane*)param_1)->m_LastMissileTarget = target;
                         return 0;
                     }
                     gNextDraft_d1629c = 0;
                     gNextDraft_d1628c = 0xffff;
                     gNextDraft_d1628e = 0xff;
-                    *(int*)&((CPlane*)param_1)->m_LastMissileTarget = iVar6;
+                    ((CPlane*)param_1)->m_LastMissileTarget = target;
                     return 0;
                 }
                 *(unsigned int*)&((CPlane*)param_1)->m_FireMissilePressedTime = 0;
@@ -4549,15 +4551,15 @@ int CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                 *param_3 = 1;
                 return 0;
             }
-            iVar6 = ((param_1))->ScanAndMarkTargetForHeatSeekingMissile(((CPlane*)param_1)->m_LastMissileTarget);
-            if (((iVar6 != 0) && (iVar6 == *(int*)&((CPlane*)param_1)->m_LastMissileTarget)) &&
+            target = ((param_1))->ScanAndMarkTargetForHeatSeekingMissile(((CPlane*)param_1)->m_LastMissileTarget);
+            if (((target != 0) && (target == ((CPlane*)param_1)->m_LastMissileTarget)) &&
                 (0x5dc < uVar8 - *(int*)&((CPlane*)param_1)->m_FireMissilePressedTime)) {
                 *param_3 = 2;
                 gNextDraft_d1629c = 0x3f800000;
                 gNextDraft_d1628c = 0xff;
                 gNextDraft_d1628e = 0;
                 gNextDraft_d1627c = 0;
-                return iVar6;
+                return target;
             }
             *param_3 = 1;
             return 0;
@@ -8638,7 +8640,7 @@ void CVehicle::UpdateTractorLink(char param_2, char param_3) {
 }
 
 // 0x71a660
-int CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* param_2) {
+CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* param_2) {
     CVehicle* param_1 = this;
     unsigned char bVar1;
     unsigned char bVar2;
@@ -8702,11 +8704,11 @@ int CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* param_2) {
             puVar8 = iVar4->m_placement.GetPos();
         }
         Func_775f30(0, *puVar8, 0xff, 0xff, 0xff, 100, gConst_8a30e0_d, 1);
-        return (intptr_t)iVar4;
+        return iVar4;
     }
 LAB_0071a7a8:
     Func_775fd0_534(0);
-    return (intptr_t)iVar4;
+    return iVar4;
 }
 
 // 0x71a820

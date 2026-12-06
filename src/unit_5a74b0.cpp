@@ -77,7 +77,7 @@ float g_c40ee4 = g_9433f0 * 10.0; // 0xc40ee4
 extern unsigned int gLastSpawnTime_c40edc;                                                      // 0xc40edc
 void RwV3dTransformPoints(float* out, const float* in, int n, void* m);                                  // 0x8225a0
 void GenerateNewOne(float x, float y, float z, int model, int a4, int a5, int a6, int a7, int a8); // 0x45b650
-void GenerateNewOne_WeaponType(DArg x, DArg y, DArg z, int type, int a4, int a5, int a6, int a7);             // 0x45ba10
+void GenerateNewOne_WeaponType(DArg x, DArg y, DArg z, int type, int a4, int a5, int a6, const char* a7);             // 0x45ba10
 
 // 0x5a74b0
 void Interior_c::AddPickups() {

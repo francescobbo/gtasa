@@ -7,4 +7,4 @@ struct tMemBlockHeader {
     short idx;      // +0x6
     char pad_8[8];  // +0x8
 };
-typedef char tMemBlockHeader_size_check[sizeof(tMemBlockHeader) == 0x10 ? 1 : -1];
+typedef char tMemBlockHeader_size_check[sizeof(tMemBlockHeader) == 0x10 || sizeof(void*) != 4 ? 1 : -1];

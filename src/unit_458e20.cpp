@@ -1706,7 +1706,7 @@ void Func_45df80(CVehiclePoolSlot* param_1) {
     return;
 }
 
-bool TestLineSphere(const float* line, const char* sphere); // 0x415ae0
+bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
 extern float gNextDraft_8a24b8;                                                                                            // 0x8a24b8
 
 // 0x458f90
@@ -1741,12 +1741,12 @@ void ModifyStringLabelForControlSetting(char* param_1) {
 }
 
 // 0x45ba10
-void CPickups::GenerateNewOne_WeaponType(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {
+void CPickups::GenerateNewOne_WeaponType(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, const char* param_8) {
     CWeaponInfo* pvVar1;
 
     pvVar1 = GetWeaponInfo_7771e0((int)(param_4), (char)('\x01'));
     // the original call site passes every argument as a full dword (an int-typed prototype): view GenerateNewOne that way
-    ((int (*)(CVector, int, int, int, int, int, const char*))CPickups::GenerateNewOne)(*(CVector*)&param_1, (int)pvVar1->model, (int)param_5, (int)param_6, 0, (int)param_7, (const char*)param_8);
+    ((int (*)(CVector, int, int, int, int, int, const char*))CPickups::GenerateNewOne)(*(CVector*)&param_1, (int)pvVar1->model, (int)param_5, (int)param_6, 0, (int)param_7, param_8);
     return;
 }
 
@@ -1766,7 +1766,7 @@ void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
         vec[1] = puVar3->y;
         vec[2] = puVar3->z;
         vec[3] = gNextDraft_8a24b8;
-        bVar2 = TestLineSphere((const float*)&line, (const char*)vec);
+        bVar2 = TestLineSphere((const float*)&line, vec);
         if (bVar2) {
             if (m_pObject->m_matrix != 0) {
                 puVar3 = &m_pObject->m_matrix->pos;
@@ -1871,7 +1871,7 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
                 local_18.v[1] = pdVar4[1];
                 local_18.r = gLayoutDraft_8a24b8;
                 local_18.v[2] = pdVar4[2];
-                bVar2 = TestLineSphere((const float*)&line, (const char*)(&local_18));
+                bVar2 = TestLineSphere((const float*)&line, (const float*)(&local_18));
                 if (bVar2) {
                     if (obj->m_matrix == 0) {
                         pdVar4 = &obj->m_placement.x;

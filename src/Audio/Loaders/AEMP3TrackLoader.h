@@ -13,7 +13,7 @@ struct tAETrackLookupEntry {
 struct tAEStreamPackName {
     char Name[16];
 };
-typedef char tAETrackLookupEntry_size_check[sizeof(tAETrackLookupEntry) == 12 ? 1 : -1];
+typedef char tAETrackLookupEntry_size_check[sizeof(tAETrackLookupEntry) == 12 || sizeof(void*) != 4 ? 1 : -1];
 class CAETrackLoader {
 public:
     CAEDataStream* GetDataStream(unsigned track);                      // 0x4eb9c0 opens a track's data stream

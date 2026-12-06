@@ -184,6 +184,19 @@ def scan(entry):
         return [("ERROR", entry["arguments"][-1], 0, 0, str(e)[:80])]
     pre = ROOT + "/"
 
+    _src = {}
+
+    def sdk_macro(x):
+        st = x.extent.start
+        if not st.file:
+            return False
+        if st.file.name not in _src:
+            try:
+                _src[st.file.name] = open(st.file.name, "rb").read()
+            except OSError:
+                _src[st.file.name] = b""
+        return _src[st.file.name][st.offset:st.offset + 15] == b"RWPLUGINOFFSET("
+
     def walk(c):
         for x in c.get_children():
             f = x.location.file
@@ -276,6 +289,8 @@ def scan(entry):
                              f"{under_cast}@{e.start.offset},{oe.start.offset},{oe.end.offset},{e.end.offset}"))
             if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
                 r = classify(x)
+                if r and sdk_macro(x):
+                    r = None  # RWPLUGINOFFSET(type, object, offset): the RenderWare SDK's own plugin data access
                 if r:
                     loc = x.location
                     out.add((r, loc.file.name[len(pre):], loc.line, loc.column, x.type.spelling))

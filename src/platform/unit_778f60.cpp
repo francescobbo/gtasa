@@ -523,12 +523,8 @@ int Func_827560(); // 0x827560 (RenderWare): current video mode
 // 0x779d30
 void Func_779d30() {
     HWND hDlg;
-    // clang-format off (no ';': the formatter would join the next line to the instruction)
-    // clang-format off (no ';': the formatter would join the next line to the instruction)
-    __asm mov hDlg, eax
-                        // clang-format on
-                        // clang-format on
-                        HWND cbSub = GetDlgItem(hDlg, 1000);
+    __asm { mov hDlg, eax }
+    HWND cbSub = GetDlgItem(hDlg, 1000);
     HWND cbMode = GetDlgItem(hDlg, 0x3e9);
     for (int i = 0; i < gNumSubSystems; i++) {
         SendMessageA(cbSub, CB_ADDSTRING, 0, (LPARAM)(intptr_t)gSubSystems[i]);
@@ -925,12 +921,8 @@ extern int gField_d19020;     // 0xd19020: WinMain state
 // 0x779e40
 void Func_779e40() {
     HWND hDlg;
-    // clang-format off (no ';': the formatter would join the next line to the instruction)
-    // clang-format off (no ';': the formatter would join the next line to the instruction)
-    __asm mov hDlg, eax
-                        // clang-format on
-                        // clang-format on
-                        HWND cbSub = GetDlgItem(hDlg, 1000);
+    __asm { mov hDlg, eax }
+    HWND cbSub = GetDlgItem(hDlg, 1000);
     GetDlgItem(hDlg, 0x3e9);
     int sel = (int)SendMessageA(cbSub, CB_GETCURSEL, 0, 0);
     if (sel != gCurSubSystem) {

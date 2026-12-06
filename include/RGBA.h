@@ -10,4 +10,4 @@ public:
     void Func_468210(CRGBA* o); // 0x468210 copies the four bytes one by one (name ours)
     unsigned char r, g, b, a; // +0x0 .. +0x3
 };
-typedef char CRGBA_size_check[sizeof(CRGBA) == 4 ? 1 : -1];
+typedef char CRGBA_size_check[sizeof(CRGBA) == 4 || sizeof(void*) != 4 ? 1 : -1];

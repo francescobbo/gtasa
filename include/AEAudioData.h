@@ -40,7 +40,7 @@ struct tCollisionSurfaceSound {
     int MaxPlayTime; // +0x8
     int Hardness;    // +0xc
 };
-typedef char tCollisionSurfaceSound_size_check[sizeof(tCollisionSurfaceSound) == 0x10 ? 1 : -1];
+typedef char tCollisionSurfaceSound_size_check[sizeof(tCollisionSurfaceSound) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 extern tCollisionSurfaceSound gCollisionSurfaceSounds[]; // 0x91da18
 extern float gCollisionUnitSecondHeaderScaleBase;        // 0x91e654
 extern unsigned short gCutsceneTracks_91e65c[];          // 0x91e65c

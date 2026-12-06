@@ -37,7 +37,7 @@ public:
     static char GivePlayerGoodiesWithPickUpMI(short modelId, int playerId);       // 0x45ac00
     static int GenerateNewOne(CVector pos, short model, unsigned char type, int ammo, short money, bool forced, const char* name); // 0x45b650
     static void GenerateNewOne_WeaponType(unsigned int x, unsigned int y, unsigned int z, unsigned int weaponType,
-                                          unsigned int pickupType, unsigned int ammo, unsigned int isEmpty, unsigned int message); // 0x45ba10
+                                          unsigned int pickupType, unsigned int ammo, unsigned int isEmpty, const char* message); // 0x45ba10
     static void RemovePickUp(int handle);                                         // 0x45ba60
     static void RemovePickUpsInArea(float minX, float maxX, float minY, float maxY, float minZ, float maxZ); // 0x45b480
     static void Update();                                                         // 0x45d540

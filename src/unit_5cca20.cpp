@@ -62,8 +62,8 @@ void CCutsceneObject::SetModelIndex(int id) {
     RwObject* rw = m_rwObject;
     if (rw->type == 2) {
         InitClumpAnimData(rw);
-        *(float**)(*(char**)((char*)m_rwObject + gPluginAnim) + 0xc) = m_moveSpeed;
-        **(unsigned char**)(*(char**)((char*)m_rwObject + gPluginAnim) + 0x10) |= 0x10;
+        (*RWPLUGINOFFSET(CAnimBlendClumpData*, m_rwObject, gPluginAnim))->pedPosition = m_moveSpeed;
+        (*RWPLUGINOFFSET(CAnimBlendClumpData*, m_rwObject, gPluginAnim))->frames->flags |= 0x10;
         Func_5ccb00(id, m_rwObject);
     }
     gModelInfos[id]->m_nAlpha = 0xff;
@@ -141,7 +141,7 @@ void CCutsceneObject::PreRender() {
         RpAtomic* at;
         if (clump->type == 2 && (at = (RpAtomic*)GetFirstAtomic(clump)) != 0 && RpSkinGeometryGetSkin(at->geometry)) {
             RpAtomic* a = (RpAtomic*)GetFirstAtomic(clump);
-            CAnimBlendClumpData* pd = *(CAnimBlendClumpData**)((char*)clump + gPluginAnim);
+            CAnimBlendClumpData* pd = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
             RwFrame* root = (RwFrame*)pd->frames->frame;
             RpMorphTarget* sphere = a->geometry->morphTarget;
             sphere->boundingSphere[0] = root->modelling.right.x;

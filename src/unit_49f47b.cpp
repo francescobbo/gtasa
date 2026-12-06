@@ -493,12 +493,8 @@ bool Func_4a0f90(int model, CVehicle* e) {
 // 0x4a1060
 void Func_4a1060() {
     int model;
-    // clang-format off (no ';': the formatter would join the next line to the instruction)
-    // clang-format off (no ';': the formatter would join the next line to the instruction)
-    __asm mov model, edi
-                     // clang-format on
-                     // clang-format on
-                     CVehicle *veh = FindPlayerVehicle(-1, false);
+    __asm { mov model, edi }
+    CVehicle* veh = FindPlayerVehicle(-1, false);
     CBaseModelInfo* mi_model = gModelInfos[model];
     CVehicleModelInfo* mi_veh = (CVehicleModelInfo*)gModelInfos[veh->m_modelIndex];
     veh->Func_71d740(model);

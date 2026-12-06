@@ -45,7 +45,6 @@ extern float g_8a1fc8;                // 0x8a1fc8
 extern float g_8a3244;                // 0x8a3244
 
 // Byte-offset field access for the decompiled bodies (Ghidra's param_1 offsets).
-static inline short& AtS(CPlane* b, int off) { return *(short*)((char*)b + off); }
 static inline void CallVirt0(CPlane* self, int off) { (*(void (**)(void*))(*(int*)self + off))(((void*)self)); }
 
 // Constant and global placeholders (names by address; float unless noted).
@@ -696,7 +695,7 @@ void CPlane::Vfunc68() {
                 continue;
             int iVar13 = -1;
             for (int i = 0; i < 4; i++) {
-                if (AtS(s, 0x6ac + i * 0x20) == local_30) {
+                if (s->m_panels[i].field_0 == local_30) {
                     iVar13 = i;
                     break;
                 }

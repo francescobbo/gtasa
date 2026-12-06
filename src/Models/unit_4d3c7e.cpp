@@ -76,7 +76,6 @@ void* Func_8361d0(int size, int perBlock, int align, unsigned hint);            
 void Func_8335c0(int* width, int* height, unsigned typeAndFormat);                // 0x8335c0 (RenderWare): adjust size
 HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out); // 0x764610 (platform/unit_70a21d.cpp)
 
-#define EXT(r) ((CRasterExt*)((char*)(r) + gRasterExtOffset))
 #define RWALLOC(list) ((*(void* (**)(void*, unsigned)) & gRwEngineInstance->memoryAlloc)(list, 0x30411))
 
 // CWeaponModelInfo init: clump init, then no weapon info (+0x24)
@@ -170,14 +169,14 @@ void Func_4d3d30(RwResEntry* res) {
 // Plugin constructor: clears the COM pointer at +0x1c of the plugin data.
 // 0x4d3e00
 void* Func_4d3e00(void* obj, int, int) {
-    EXT(obj)->field_1c = 0;
+    RWPLUGINOFFSET(CRasterExt, obj, gRasterExtOffset)->field_1c = 0;
     return obj;
 }
 
 // Plugin destructor: releases it.
 // 0x4d3e20
 void* Func_4d3e20(void* obj, int, int) {
-    CRasterExt* ext = EXT(obj);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, obj, gRasterExtOffset);
     if (ext->field_1c) {
         ext->field_1c->Release();
         ext->field_1c = 0;
@@ -249,7 +248,7 @@ int Func_4d3e60() {
 int RasterLock(void** out, CRaster* r, unsigned flags) {
     if (r->pixels)
         return 0;
-    CRasterExt* ext = EXT(r);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     CRaster* top = r;
     do
         top = top->parent;
@@ -257,7 +256,7 @@ int RasterLock(void** out, CRaster* r, unsigned flags) {
     unsigned char level = (unsigned char)(flags >> 8);
     int write = flags & 1;
     DWORD lockFlags = write ? D3DLOCK_NOSYSLOCK : D3DLOCK_NO_DIRTY_UPDATE | D3DLOCK_NOSYSLOCK | D3DLOCK_READONLY;
-    CRasterExt* topExt = EXT(top);
+    CRasterExt* topExt = RWPLUGINOFFSET(CRasterExt, top, gRasterExtOffset);
     RECT rc;
     HRESULT hr;
     switch (r->type & 7) {
@@ -360,7 +359,7 @@ static CRaster* TopRaster(CRaster* r) {
 int RasterUnlock(void* unused, CRaster* r, int flags) {
     if (!r->pixels)
         return 0;
-    CRasterExt* ext = EXT(r);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     switch (r->type & 7) {
         case 0:
         case 4:
@@ -391,7 +390,7 @@ int RasterUnlock(void* unused, CRaster* r, int flags) {
                 return 1;
             }
             CRaster* top = TopRaster(r);
-            CRasterExt* topExt = EXT(top);
+            CRasterExt* topExt = RWPLUGINOFFSET(CRasterExt, top, gRasterExtOffset);
             IDirect3DSurface9* surf;
             HRESULT hr = S_OK;
             if ((r->type & 7) == 5) {
@@ -425,7 +424,7 @@ int RasterUnlock(void* unused, CRaster* r, int flags) {
 }
 
 static IDirect3DSurface9* RasterSurface_4d4(CRaster* top) {
-    CRasterExt* ext = (CRasterExt*)((char*)top + gRasterExtOffset);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, top, gRasterExtOffset);
     IDirect3DSurface9* s;
     if (top->type == 2)
         return ext->field_1c ? (IDirect3DSurface9*)ext->texture : gBackBuffer;
@@ -475,7 +474,7 @@ static void SetVertex_4d4(int i, float x, float y, float u, float v) {
 static void RasterRenderQuad_4d4780(CRaster* src, RwRect* rect, int scaled, int alpha) {
     int target = 0;
     CRaster* top = TopRaster_4d4(src);
-    CRasterExt* ext = (CRasterExt*)((char*)top + gRasterExtOffset);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, top, gRasterExtOffset);
     if (gDestRaster_bc60f4->type == 2 || !(target = SetRenderTargetRaster_82e6e0(0, gDestRaster_bc60f4)))
         SetRenderTarget_82a760(0, gBackBuffer);
     SetDepthStencil_82a730(0);
@@ -718,7 +717,7 @@ void FreeRasterList_4d5620() {
 void ReleaseDefaultPoolRasters() {
     for (CListNode* n = gRasterList; n;) {
         CRaster* r = n->raster;
-        CRasterExt* ext = EXT(r);
+        CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
         CListNode* next = n->next;
         if (r->parent == r) {
             switch (r->type) {
@@ -862,7 +861,7 @@ void ReleasePooledTexture_764df0(void* tex);               // 0x764df0 (platform
 // Raster destroy: unbinds it, then frees its D3D resources by type (sub-rasters own nothing).
 // 0x4d5b90
 int DestroyRaster_4d5b90(void* unused, CRaster* r) {
-    CRasterExt* ext = EXT(r);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     for (unsigned i = 0; i < 8; i++)
         if (RwD3D9GetStoredTexture_8326a0(i) == r)
             RwD3D9SetTexture_832520(0, i);
@@ -1046,7 +1045,7 @@ int SelectRasterFormat(CRaster* r, unsigned flags) {
                 }
             }
             if (!(fmt & 0x2000) && (flags & 0x9000) == 0x9000 && CheckAutoMipFormat(gFormatTable[(fmt >> 8) & 0xf].fmt))
-                SetAutoMip(EXT(r));
+                SetAutoMip(RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset));
             r->format = (unsigned char)(fmt >> 8);
             return 1;
         }
@@ -1067,7 +1066,7 @@ int SelectRasterFormat(CRaster* r, unsigned flags) {
                 r->depth = depth;
             }
             if ((flags & 0x9000) == 0x9000 && CheckAutoMipRenderTargetFormat(gFormatTable[(fmt >> 8) & 0xf].fmt))
-                SetAutoMip(EXT(r));
+                SetAutoMip(RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset));
             r->format = (unsigned char)(fmt >> 8);
             return 1;
         case 2: {
@@ -1112,7 +1111,7 @@ int RestoreDefaultPoolRasters() {
     HRESULT hr = 0;
     for (CListNode* n = gRasterList; n;) {
         CRaster* r = n->raster;
-        CRasterExt* ext = EXT(r);
+        CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
         CListNode* next = n->next;
         if (r->parent != r) {
             n = next;
@@ -1255,7 +1254,7 @@ int CreateZBufferRaster(CRaster* r, CRasterExt* ext) {
 // Raster create (RenderWare standard-function signature: unused, raster, flags).
 // 0x4d6fd0
 int RasterCreate(void* unused, CRaster* r, unsigned flags) {
-    CRasterExt* ext = EXT(r);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     r->type = flags & 7;
     r->pixels = 0;
     r->palette = 0;
@@ -1355,7 +1354,7 @@ int NativeTextureRead(void* stream, RwTexture** out, int length) {
         r = (CRaster *)(RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | 0x80 | h2.rasterFormat));
         if (!r)
             return 0;
-        ext = EXT(r);
+        ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
         levels = (r->format & 0x80) ? h2.numLevels : 1;
         if (h2.flags & 2) {
             if (!(gCubeTextureCaps & 0x30000) && levels > 1)
@@ -1383,7 +1382,7 @@ int NativeTextureRead(void* stream, RwTexture** out, int length) {
         r = (CRaster *)(RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | 0x80 | h2.rasterFormat));
         if (!r)
             return 0;
-        ext = EXT(r);
+        ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
         levels = (r->format & 0x80) ? h2.numLevels : 1;
         if (!(gCubeTextureCaps & 0x30000) && levels > 1)
             goto fail;
@@ -1399,13 +1398,13 @@ int NativeTextureRead(void* stream, RwTexture** out, int length) {
         r = (CRaster *)(RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | h2.rasterFormat));
         if (!r)
             return 0;
-        ext = EXT(r);
+        ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
         ext->autoMip &= 0xf;
     } else {
         r = Func_4d71b0(h2.width, h2.height, h2.d3dFormat, h2.rasterType | (h2.rasterFormat & 0x9000));
         if (!r)
             return 0;
-        ext = EXT(r);
+        ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     }
     if ((h2.flags & 4) && !(ext->autoMip & 0xf))
         goto fail;
@@ -1491,23 +1490,23 @@ float g_bc5e7c = g_9177b8 * 10.0; // 0xbc5e7c
 
 // ---- bulk pass (slice 3): more of the D3D9 raster driver
 // 0x4d4090
-int GetRasterAlpha_4d4090(CRaster* r) { return EXT(r)->alpha; }
+int GetRasterAlpha_4d4090(CRaster* r) { return RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset)->alpha; }
 
 // the alpha flag of a texture's raster (+0x0), 0 without one
 // 0x4d40b0
 int GetTextureAlpha_4d40b0(CRaster** texture) {
     if (*texture)
-        return EXT(*texture)->alpha;
+        return RWPLUGINOFFSET(CRasterExt, *texture, gRasterExtOffset)->alpha;
     return 0;
 }
 
 // 0x4d40d0
-void ClearRasterAlpha_4d40d0(CRaster* r) { EXT(r)->alpha = 0; }
+void ClearRasterAlpha_4d40d0(CRaster* r) { RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset)->alpha = 0; }
 
 // a managed cube texture for the raster (mipmapped only with the device's cube mipmap caps)
 // 0x4d40f0
 int CreateCubeTexture_4d40f0(CRaster* r, D3DFORMAT fmt, int levels) {
-    CRasterExt* ext = EXT(r);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     ext->cube = (ext->cube & 0xf1) | 1;
     ext->d3dFormat = fmt;
     if (!(gCubeTextureCaps & 0x30000))
@@ -1521,12 +1520,12 @@ int CreateCubeTexture_4d40f0(CRaster* r, D3DFORMAT fmt, int levels) {
 // the cube face being accessed (high nibble of +0x9)
 // 0x4d4160
 void SetCubeFace_4d4160(CRaster* r, unsigned char face) {
-    CRasterExt* ext = EXT(r);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     ext->cube = (ext->cube & 0xf) | (face << 4);
 }
 
 // 0x4d4190
-int IsCubeRaster_4d4190(CRaster* r) { return EXT(r)->cube & 0xf; }
+int IsCubeRaster_4d4190(CRaster* r) { return RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset)->cube & 0xf; }
 
 // Palette lock (RenderWare standard function): textures only; 1 in flags = for writing.
 // 0x4d46d0
@@ -1539,7 +1538,7 @@ int PaletteLock_4d46d0(void** out, CRaster* r, int flags) {
         default:
             return 0;
     }
-    void* pal = EXT(r)->palette;
+    void* pal = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset)->palette;
     r->palette = pal;
     if (flags & 1)
         r->privFlags |= 0x18;
@@ -1561,7 +1560,7 @@ int PaletteUnlock_4d4720(void* unused, CRaster* r, int flags) {
             return 0;
     }
     if (r->privFlags & 0x10) {
-        CRasterPalette* pal = EXT(r)->palette;
+        CRasterPalette* pal = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset)->palette;
         gDevice->SetPaletteEntries(pal->id, pal->entries);
     }
     r->privFlags &= 0xe7;
@@ -1584,7 +1583,7 @@ static int RasterClearRect_4d5000(RwRect* rect, unsigned colour) {
             do
                 top = top->parent;
             while (top != top->parent);
-            SetDepthStencil_82a730(EXT(top)->texture);
+            SetDepthStencil_82a730(RWPLUGINOFFSET(CRasterExt, top, gRasterExtOffset)->texture);
             dr.x1 = gDestRaster_bc60f4->offX + rect->x;
             dr.y1 = gDestRaster_bc60f4->offY + rect->y;
             dr.x2 = rect->w + dr.x1;
@@ -1624,7 +1623,7 @@ static int RasterClearRect_4d5000(RwRect* rect, unsigned colour) {
             do
                 top = top->parent;
             while (top != top->parent);
-            CRasterExt* ext = EXT(top);
+            CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, top, gRasterExtOffset);
             IDirect3DSurface9* s;
             if (ext->cube & 0xf)
                 ((IDirect3DCubeTexture9*)ext->texture)->GetCubeMapSurface((D3DCUBEMAP_FACES)(ext->cube >> 4), 0, &s);
@@ -1645,7 +1644,7 @@ static int RasterClearRect_4d5000(RwRect* rect, unsigned colour) {
         default:
             return 0;
     }
-    CRasterExt* ext = EXT(r->parent);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r->parent, gRasterExtOffset);
     D3DSURFACE_DESC desc;
     ((IDirect3DTexture9*)ext->texture)->GetLevelDesc(0, &desc);
     if (desc.Pool == D3DPOOL_DEFAULT) {
@@ -1693,7 +1692,7 @@ static int RasterClearRect_4d5000(RwRect* rect, unsigned colour) {
         do
             top = top->parent;
         while (top != top->parent);
-        PALETTEENTRY* pal = EXT(top)->palette->entries;
+        PALETTEENTRY* pal = RWPLUGINOFFSET(CRasterExt, top, gRasterExtOffset)->palette->entries;
         unsigned cr = colour & 0xff, cg = (colour >> 8) & 0xff;
         unsigned char best = 0;
         unsigned bestDist = 0xffffffff;
@@ -1750,7 +1749,7 @@ int RasterGetNumLevels_4d5d50(int* out, CRaster* r) {
             *out = 1;
             return 1;
     }
-    IDirect3DBaseTexture9* t = (IDirect3DBaseTexture9*)EXT(r)->texture;
+    IDirect3DBaseTexture9* t = (IDirect3DBaseTexture9*)RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset)->texture;
     if (!t) {
         int n = 0;
         unsigned s = (unsigned)r->width;
@@ -1958,7 +1957,7 @@ CRaster* Func_4d71b0(int w, int h, D3DFORMAT fmt, unsigned flags) {
     CRaster* r = (CRaster *)(RwRasterCreate(w, h, 0, fl | 0x80));
     if (!r)
         return 0;
-    CRasterExt* ext = EXT(r);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     if ((fl & 0x9000) == 0x9000 && CheckAutoMipFormat(fmt))
         SetAutoMip(ext);
     DWORD usage = (ext->autoMip & 0xf) ? D3DUSAGE_AUTOGENMIPMAP : 0;
@@ -2020,7 +2019,7 @@ void ConvertToMipmapped_4d73b0(CRaster* r) {
     void* image = RwImageCreate(r->width, r->height, 32);
     if (!image)
         return;
-    CRasterExt* ext = EXT(r);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     RwImageAllocatePixels((RwImage *)image);
     RwImageSetFromRaster_4d7(image, r->parent, 0);
     unsigned f;
@@ -2053,7 +2052,7 @@ int NativeTextureGetSize_4d74c0(unsigned* out, CRaster** texture) {
         size = 0xe4;
     else if (r->format & 0x20)
         size = 0x464;
-    CRasterExt* ext = EXT(r);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     D3DSURFACE_DESC desc;
     D3DLOCKED_RECT lr;
     int level;
@@ -2122,7 +2121,7 @@ int NativeTextureWrite_4d7650(void* stream, CRaster** texture) {
     h2.height = (unsigned short)r->height;
     h2.rasterFormat = r->format << 8;
     h2.depth = (unsigned char)r->depth;
-    CRasterExt* ext = EXT(r);
+    CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
     CRaster* raster = r;
     h2.numLevels = RwRasterGetNumLevels((RwRaster *)r);
     h2.rasterType = r->type;

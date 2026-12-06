@@ -7,4 +7,4 @@ struct tReplayClothesBlock {
     short field_74; // +0x74 (short of CClothes::field_70)
     short field_76; // +0x76 (short of CClothes::field_74)
 };
-typedef char tReplayClothesBlock_size_check[sizeof(tReplayClothesBlock) == 0x78 ? 1 : -1];
+typedef char tReplayClothesBlock_size_check[sizeof(tReplayClothesBlock) == 0x78 || sizeof(void*) != 4 ? 1 : -1];

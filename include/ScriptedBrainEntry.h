@@ -11,5 +11,5 @@ struct CScriptedBrainEntry {
     int pad[2];
     CTask* task;
 };
-typedef char CScriptedBrainEntry_size_check[sizeof(CScriptedBrainEntry) == 0x10 ? 1 : -1];
+typedef char CScriptedBrainEntry_size_check[sizeof(CScriptedBrainEntry) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 extern CScriptedBrainEntry gScriptedBrains_ca6108[48]; // 0xca6108

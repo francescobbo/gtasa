@@ -1,4 +1,6 @@
 #pragma once
+// RenderWare SDK (rwplcore.h): the data a plugin registered on an object, at the offset the registration returned
+#define RWPLUGINOFFSET(_type, _base, _offset) ((_type*)((unsigned char*)(_base) + (_offset)))
 // RenderWare's frame (RW SDK layout and names); only the members our code reads, the size is open.
 #include "Vector.h"
 // RwV3d: in the SDK a struct of 3 float, and the game's CVector derives from it. Here it is the same type as

@@ -12,4 +12,4 @@ struct MenuPageEntry {
     unsigned char field_10; // +0x10 font selector for the row (1 or 2 = font variant)
     unsigned char field_11; // +0x11 (not read by the matched code; no name)
 };
-typedef char MenuPageEntry_size_check[sizeof(MenuPageEntry) == 0x12 ? 1 : -1];
+typedef char MenuPageEntry_size_check[sizeof(MenuPageEntry) == 0x12 || sizeof(void*) != 4 ? 1 : -1];

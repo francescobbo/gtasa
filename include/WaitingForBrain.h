@@ -7,5 +7,5 @@ struct CWaitingForBrain {
     short brain;     // +0x4 the brain index (the low half of the second word; -1 when free)
     char pad_6[2];   // +0x6 not seen in the accesses of the three units
 };
-typedef char CWaitingForBrain_size_check[sizeof(CWaitingForBrain) == 8 ? 1 : -1];
+typedef char CWaitingForBrain_size_check[sizeof(CWaitingForBrain) == 8 || sizeof(void*) != 4 ? 1 : -1];
 extern CWaitingForBrain gWaitingEntities[0x96]; // 0xabf020

@@ -587,7 +587,7 @@ void CClumpModelInfo::DeleteRwObject() {
         return;
     RpAtomic* a = GetFirstAtomic_7616f0((RpClump*)clump);
     if (a) {
-        int* fx = *(int**)(g_cc60d0 + (intptr_t)a->geometry);
+        int* fx = *RWPLUGINOFFSET(int*, a->geometry, (intptr_t)g_cc60d0);
         this->m_n2dfxCount -= fx ? *fx : 0;
     }
     RpClumpDestroy((RpClump *)clump);
@@ -622,12 +622,12 @@ void CClumpModelInfo::SetClump(RpClump* clumpArg) {
     char*& clump = this->m_pRwObject;
     RpAtomic* a;
     if (clump && (a = GetFirstAtomic_7616f0((RpClump*)clump)) != 0) {
-        int* fx = *(int**)(g_cc60d0 + (intptr_t)a->geometry);
+        int* fx = *RWPLUGINOFFSET(int*, a->geometry, (intptr_t)g_cc60d0);
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     clump = (char*)clumpArg;
     if (clumpArg && (a = GetFirstAtomic_7616f0(clumpArg)) != 0) {
-        int* fx = *(int**)(g_cc60d0 + (intptr_t)a->geometry);
+        int* fx = *RWPLUGINOFFSET(int*, a->geometry, (intptr_t)g_cc60d0);
         m_n2dfxCount += fx ? (char)*fx : 0;
     }
     SetClumpModelInfo((RpClump*)clump, this);
@@ -885,7 +885,7 @@ void CAtomicModelInfo::DeleteRwObject() {
     char*& atomic = this->m_pRwObject;
     if (!atomic)
         return;
-    int* effects = *(int**)(g_cc60d0 + (intptr_t)((RpAtomic*)atomic)->geometry);
+    int* effects = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, (intptr_t)g_cc60d0);
     m_n2dfxCount -= effects ? *effects : 0;
     RwFrame* frame = ((RpAtomic*)atomic)->parent;
     RpAtomicSetFrame((RpAtomic *)atomic, 0);

@@ -66,7 +66,7 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd);                        
 // Plugin 0x253f2f5 ctor: clears the int.
 // 0x765c20
 void* Func_765c20(void* obj, int, int) {
-    *(int*)((char*)obj + gPlugin_d14024) = 0;
+    *RWPLUGINOFFSET(int, obj, gPlugin_d14024) = 0;
     return obj;
 }
 
@@ -77,7 +77,7 @@ void* Func_765c40(void* obj, int, int) { return obj; }
 // copy (dst, src): the int.
 // 0x765c50
 void* Func_765c50(void* dst, int src, int) {
-    *(int*)((char*)dst + gPlugin_d14024) = *(int*)((char*)src + gPlugin_d14024);
+    *RWPLUGINOFFSET(int, dst, gPlugin_d14024) = *RWPLUGINOFFSET(int, src, gPlugin_d14024);
     return dst;
 }
 
@@ -118,10 +118,10 @@ int GetClothesTxdSlot(int i) { return gTxdSlots[i]; }
 
 // Parent pointer of a texture dictionary (plugin 0x253f2f5).
 // 0x765d10
-void SetTxdParentPtr(void* txd, void* parent) { *(void**)((char*)txd + gPlugin_d14024) = parent; }
+void SetTxdParentPtr(void* txd, void* parent) { *RWPLUGINOFFSET(void*, txd, gPlugin_d14024) = parent; }
 
 // 0x765d30
-void* GetTxdParentPtr(void* txd) { return *(void**)((char*)txd + gPlugin_d14024); }
+void* GetTxdParentPtr(void* txd) { return *RWPLUGINOFFSET(void*, txd, gPlugin_d14024); }
 
 // Texture read callback: nothing.
 // 0x765d50
@@ -256,7 +256,7 @@ void SetTxdParent(int slot) {
     CTxdDef* d = gTxdPool->GetAt(slot);
     if (d->parent == -1)
         return;
-    *(void**)((char*)d->txd + gPlugin_d14024) = gTxdPool->GetAt(d->parent)->txd;
+    *RWPLUGINOFFSET(void*, d->txd, gPlugin_d14024) = gTxdPool->GetAt(d->parent)->txd;
     gTxdPool->GetAt(d->parent)->field_4++;
 }
 

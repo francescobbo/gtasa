@@ -112,7 +112,7 @@ void CAttractorScanner::Func_622610(CPed* ped) {
     }
     char* fx = 0;
     CEntity* e = 0;
-    FindBest_61c410(&fx, &e);
+    FindBest_61c410((C2dEffectAttractor**)&fx, &e); // blocker: fx should be C2dEffectAttractor*
     if (!fx || (fx == b->m_pEffectInUse && e == b->field_14))
         return;
     if (fx[0x34] == 7) {

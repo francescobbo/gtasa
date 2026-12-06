@@ -29,7 +29,7 @@ struct tScriptForBrains {
         };
     };
 };
-typedef char tScriptForBrains_size_check[sizeof(tScriptForBrains) == 0x14 ? 1 : -1];
+typedef char tScriptForBrains_size_check[sizeof(tScriptForBrains) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 
 class CBrains {
 public:

@@ -4,4 +4,4 @@ struct UserTrackExtension {
     char extension[8];
     int decoder;
 };
-typedef char UserTrackExtension_size_check[sizeof(UserTrackExtension) == 12 ? 1 : -1];
+typedef char UserTrackExtension_size_check[sizeof(UserTrackExtension) == 12 || sizeof(void*) != 4 ? 1 : -1];

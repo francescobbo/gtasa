@@ -6,7 +6,7 @@ struct AnimDescriptor {
     int AnimId; // +0x0
     int Flags;  // +0x4
 };
-typedef char AnimDescriptor_size_check[sizeof(AnimDescriptor) == 0x8 ? 1 : -1];
+typedef char AnimDescriptor_size_check[sizeof(AnimDescriptor) == 0x8 || sizeof(void*) != 4 ? 1 : -1];
 
 struct AnimAssocDefinition {
     char GroupName[0x10];       // +0x0

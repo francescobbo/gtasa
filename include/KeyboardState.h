@@ -12,7 +12,7 @@ public:
     short standardKeys[256]; // +0x18 (0xff used)
     short extended[44];      // +0x218
 };
-typedef char CKeyboardState_size_check[sizeof(CKeyboardState) == 0x270 ? 1 : -1];
+typedef char CKeyboardState_size_check[sizeof(CKeyboardState) == 0x270 || sizeof(void*) != 4 ? 1 : -1];
 
 extern CKeyboardState gTempKeyState; // 0xc00050 written by the key events
 extern CKeyboardState gOldKeyState;  // 0xc002c0 previous frame

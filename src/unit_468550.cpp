@@ -293,9 +293,9 @@ int CRunningScript::PeekIntParam() {
         }
         case 7: {
             unsigned short a = *(unsigned short*)ip;
-            unsigned short iv = *(unsigned short*)(p + 3);
+            unsigned short iv = ((unsigned short*)ip)[1]; // the short at p + 3
             int idx;
-            if (*(unsigned short*)(p + 5) & 0x8000)
+            if (((unsigned short*)ip)[2] & 0x8000)
                 idx = *(int*)(gScriptSpace + iv);
             else
                 idx = isMission ? gMissionLocals[iv] : locals[iv];
@@ -304,9 +304,9 @@ int CRunningScript::PeekIntParam() {
         }
         case 8: {
             unsigned short a = *(unsigned short*)ip;
-            unsigned short iv = *(unsigned short*)(p + 3);
+            unsigned short iv = ((unsigned short*)ip)[1]; // the short at p + 3
             int idx;
-            if (*(unsigned short*)(p + 5) & 0x8000)
+            if (((unsigned short*)ip)[2] & 0x8000)
                 idx = *(int*)(gScriptSpace + iv);
             else
                 idx = isMission ? gMissionLocals[iv] : locals[iv];

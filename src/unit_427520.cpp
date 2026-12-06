@@ -17,6 +17,7 @@
 #include "IdList.h"
 #include "Bike.h"
 #include "Boat.h"
+#include "Train.h"
 #include "Bmx.h"
 #include "Ped.h"
 #include "PlayerPed.h"
@@ -1705,7 +1706,7 @@ CVehicle* CreateCar(int model, CVector pos, bool missionCleanup) {
             ((CAutomobile*)v)->AutomobileSetup();
     }
     if (v->m_nVehicleType == 6)
-        ((char*)v)[0x5b9] |= 1;
+        ((CTrain*)v)->field_5b9 |= 1;
     ClearSpaceForMissionEntity_48bfe0(&pos, (CEntity*)v);
     v->m_vehicleFlagBytes[0] |= 8;
     v->m_typeStatus = v->m_typeStatus & 7 | 0x20;
@@ -2085,17 +2086,16 @@ void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int b, char add
         z = ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase() + z;
     veh->SetIsStatic(0);
     gStuckCars.ClearStuckFlagForCar(handle);
-    typedef void(__thiscall * V14)(CVehicle*, CVector, int);
     {
         CVector p = {x, y, z};
         if (veh->m_nVehicleType == 5) {
-            (*(V14*)(*(char**)veh + 0x38))(veh, p, b);
+            (*(void(__thiscall**)(CVehicle*, CVector, int))(*(char**)veh + 0x38))(veh, p, b);
             CVector q = {x, y, z};
             ClearSpaceForMissionEntity_48bfe0(&q, (CEntity*)veh);
             veh->m_autoPilot.m_nTempAction = 0;
             return;
         }
-        (*(V14*)(*(char**)veh + 0x38))(veh, p, b);
+        (*(void(__thiscall**)(CVehicle*, CVector, int))(*(char**)veh + 0x38))(veh, p, b);
     }
     int type = veh->m_nVehicleType;
     switch (type) {

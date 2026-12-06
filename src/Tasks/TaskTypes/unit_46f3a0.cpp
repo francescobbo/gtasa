@@ -1245,7 +1245,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             int a = -1, b = -1;
             if (GetScriptedTaskStatus(ped, 0x618)) {
                 CTask* o = ped->m_intelligence->GetTaskManager()->primary[3]; // intelligence +0x10
-                a = *(int*)((char*)o + 0x10);
+                a = ((CTaskComplexUseSequence*)o)->field_10; // slot 3 holds the 0x618 task, a CTaskComplexUseSequence (see unit_4986a0.cpp 0x646)
                 CTask* t = o->GetSubTask();
                 if (t && t->GetTaskType() == 0x113)
                     b = ((CTaskComplexUseSequence*)t)->field_10;

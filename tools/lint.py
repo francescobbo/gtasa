@@ -33,6 +33,11 @@ Rules:
   class-in-header  a class or struct is defined in a header (include/), never in a .cpp: a definition in
                  a source file is private to its unit, so the next unit that needs the class writes a copy.
                  Counted: the definitions in .cpp files.
+  no-raw-new     no allocation by a literal byte count: `operator new(0x70)`, `CTask::operator new(0x38)`,
+                 `operator new[](n * 0x34)`, `malloc(0x1c)`. The size of an object is its type: write
+                 `new CTaskX(...)` (or `new (place) CTaskX(...)`, `new T[n]`), or `sizeof(T)` where the raw call is
+                 real (a pool or a buffer). A literal for a plain byte buffer (`new char[100]`) is not this rule.
+                 Counted: every call.
   no-pad-access  no read or write of a field named `pad_...` (`p->pad_e[2]`, `pad_10 = 0`, `&x.pad_4`,
                  `sizeof(pad_8)`): padding is what no code touches. A use proves a real field at that offset:
                  declare it (type and offset from the access) and split the pad around it.
@@ -298,6 +303,24 @@ def check_no_pad_access(path, lines):
             continue
         for m in PAD_USE.findall(c):
             out.append((i + 1, "`%s` is used: a real field is at that offset" % m))
+    return out
+
+
+# ---------------------------------------------------------------- rule: no-raw-new
+
+_NUM = r"(?:0[xX][0-9a-fA-F]+|\d+)[uUlL]*"
+# a literal byte count, alone or as the stride of a count (`n * 0x34`, `0x34 * n`)
+RAW_NEW = re.compile(r"\b(?:operator\s+new(?:\s*\[\s*\])?|malloc|RwMalloc)\s*\(\s*(?:" + _NUM
+                     + r"|[^()]*?\*\s*" + _NUM + r"|" + _NUM + r"\s*\*[^()]*?)\s*\)")
+
+
+def check_no_raw_new(path, lines):
+    out = []
+    for i, c in enumerate(code_lines(lines)):
+        if "new" not in c and "alloc" not in c:
+            continue
+        for m in RAW_NEW.finditer(c):
+            out.append((i + 1, "`%s`: an allocation by a literal size; name the type (new T / sizeof(T))" % m.group(0)))
     return out
 
 
@@ -573,6 +596,7 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "class-in-header": (check_class_in_header, None),
          "no-global-view": (check_no_global_view, None),
          "no-pad-access": (check_no_pad_access, None),
+         "no-raw-new": (check_no_raw_new, None),
          "no-field-pun": (check_no_field_pun, None),
          "no-offset-field-names": (check_no_offset_field_names, None),
          "no-this-offset-math": (check_no_this_offset_math, None),

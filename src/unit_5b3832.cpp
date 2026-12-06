@@ -39,14 +39,14 @@ float Func_5b3840(float a0) { return acos(a0); }
 // 0x5b3860
 void* Func_5b3860(void* obj, int, int) {
     if (gPlugin_c41300 > 0)
-        *(int*)((char*)obj + gPlugin_c41300) = 0;
+        *RWPLUGINOFFSET(int, obj, gPlugin_c41300) = 0;
     return obj;
 }
 
 // plugin destructor: the breakable data's textures, then its block
 // 0x5b3880
 void* Func_5b3880(void* obj, int, int) {
-    CBreakGeometry* b = *(CBreakGeometry**)((char*)obj + gPlugin_c41300);
+    CBreakGeometry* b = *RWPLUGINOFFSET(CBreakGeometry*, obj, gPlugin_c41300);
     if (gPlugin_c41300 > 0 && b) {
         for (int i = 0; i < b->m_nNumMaterials; i++) {
             void** t = b->m_pTextures + i;
@@ -63,7 +63,7 @@ void* Func_5b3880(void* obj, int, int) {
 // face, per material texture / mask names (0x20 each) and colours (0xc), then the texture pointers
 // 0x5b39c0
 void* BreakableRead(void* s, int, char* obj, int, int) {
-    CBreakGeometry** slot = (CBreakGeometry**)(obj + gPlugin_c41300);
+    CBreakGeometry** slot = RWPLUGINOFFSET(CBreakGeometry*, obj, gPlugin_c41300);
     RwStreamRead((RwStream *)s, slot, 4);
     if (!*slot)
         return s;
@@ -403,7 +403,7 @@ RwStream* Func_5b38e0(RwStream* param_1, unsigned int param_2, char* param_3) {
     CBreakGeometry* iVar1; // the plugin data at gPlugin_c41300 (BreakGeometry.h)
     CBreakGeometry** piVar2;
 
-    piVar2 = (CBreakGeometry**)(param_3 + gPlugin_c41300);
+    piVar2 = RWPLUGINOFFSET(CBreakGeometry*, param_3, gPlugin_c41300);
     RwStreamWrite(param_1, piVar2, 4);
     iVar1 = *piVar2;
     if (iVar1 != 0) {
@@ -841,7 +841,7 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     if (rw == 0 || rw->type != 1)
         return false;
     // rw is an RpAtomic: its geometry (+0x18) holds the plugin's data pointer at the plugin offset (RpAtomic is not declared)
-    CBreakGeometry** slot = (CBreakGeometry**)((char*)((RpAtomic*)rw)->geometry + gPlugin_c41300);
+    CBreakGeometry** slot = RWPLUGINOFFSET(CBreakGeometry*, ((RpAtomic*)rw)->geometry, gPlugin_c41300);
     if (*slot == 0)
         return false;
     Func_5b41e0_t(*slot, a);

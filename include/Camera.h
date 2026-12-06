@@ -193,7 +193,7 @@ public:
     unsigned char m_bUseScriptZoomValuePed; // +0x38
     unsigned char m_bUseScriptZoomValueCar; // +0x39 (0x518960 sets it; gta-reversed name)
     unsigned char m_bWaitForInterpolToFinish; // +0x3a
-    char pad_3b; // +0x3b
+    unsigned char field_3b; // +0x3b (set to 0 by 0x522050)
     unsigned char field_3c; // +0x3c
     unsigned char field_3d; // +0x3d
     unsigned char field_3e; // +0x3e
@@ -217,7 +217,7 @@ public:
     unsigned char field_54; // +0x54 flag (set from Func_760840() when field_1e == 1, read by the zoom code in 0x536010; no name proved)
     unsigned char m_bFadeTargetIsSplashScreen; // +0x55
     unsigned char field_56; // +0x56 (the reset at 0x5d99d0 clears it)
-    char pad_57;
+    unsigned char field_57; // +0x57 (set to 1 by 0x522050)
     unsigned char m_bTransitionState; // +0x58 blending between the sub-cameras (start +0x78, length +0x7c)
     unsigned char m_nActiveCam; // +0x59 the active sub-camera (0 or 1)
     char pad_5a[2];                              // +0x5a
@@ -259,10 +259,12 @@ public:
     float m_fFOVDuringInter; // +0xec (gta-reversed name; StoreValuesDuringInterPol 0x518a40 stores it)
     float field_f0; // +0xf0 (70 / gFov, then scaled by g_940130)
     float field_f4; // +0xf4 (copy of field_f0 before the scaling)
-    char pad_f8[0x100 - 0xf8];                   // +0xf8
+    float field_f8; // +0xf8 (copy of the sub-camera's alpha speed, +0x40 of its CCam, by 0x522050)
+    char pad_fc[0x100 - 0xfc];                   // +0xfc
     float m_fAlphaDuringInterPol; // +0x100 (gta-reversed name; atan of the distance on the ground vs z, 0x518a40)
     float m_fBetaDuringInterPol; // +0x104 (gta-reversed name; atan(x, y), 0x518a40)
-    char pad_108[0x110 - 0x108];                 // +0x108
+    float field_108; // +0x108 (copy of the sub-camera's beta speed, +0x44 of its CCam, by 0x522050)
+    char pad_10c[0x110 - 0x10c];                 // +0x10c
     float field_110; // +0x110 the fov the interpolation starts from (passed to 0x518a40 by 0x5397c0)
     float m_fFOVSpeedAtStartInter; // +0x114 (gta-reversed name; 0x5397c0 adds it times the step)
     float m_fStartingBetaForInterPol; // +0x118
@@ -422,7 +424,9 @@ struct CCamShakeEntry_94 {
     CVector field_18;                        // +0x18 random push range (x, y, z: +0x18, +0x1c, +0x20)
     float field_24, field_28, field_2c;      // +0x24 angular speed
     CVector field_30;                        // +0x30 damping (x, y, z: +0x30, +0x34, +0x38)
-    char field_3c[0x48];                     // +0x3c CMatrix (kept as bytes)
+    char field_3c[0x40];                     // +0x3c CMatrix (kept as bytes): right, up, at, pos
+    RwMatrix* field_7c;                      // +0x7c the CMatrix's m_attached (CMatrix at +0x3c)
+    int field_80;                            // +0x80 the CMatrix's m_ownsAttached
     float field_84;                          // +0x84
     float field_88;                          // +0x88
     int field_8c;                            // +0x8c

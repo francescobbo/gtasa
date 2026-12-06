@@ -274,14 +274,14 @@ void CAttractorScanner::Func_61c250(C2dEffectAttractor* fx, CEntity* e, CPed* pe
     if (Func_606ff0(fx, &m, 0, ped)) {
         dists[t] = d2;
         field_18[t] = e;
-        field_40[t] = (char*)fx;
+        field_40[t] = fx;
     }
     m.~CMatrix();
 }
 
 // the scripted shelter (type 4) when one is held, else the nearest of all
 // 0x61c410
-void CAttractorScanner::FindBest_61c410(char** fx, CEntity** e) {
+void CAttractorScanner::FindBest_61c410(C2dEffectAttractor** fx, CEntity** e) {
     *fx = 0;
     *e = 0;
     if (field_18[4]) {

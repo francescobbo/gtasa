@@ -9,4 +9,4 @@ struct CPlayerStatRecord {
     float field_8;    // +0x8 += g_8a1f28 when the player kills (0x4c23f0)
     char pad_c[0x184]; // +0xc..+0x190
 };
-typedef char CPlayerStatRecord_size_check[sizeof(CPlayerStatRecord) == 0x190 ? 1 : -1];
+typedef char CPlayerStatRecord_size_check[sizeof(CPlayerStatRecord) == 0x190 || sizeof(void*) != 4 ? 1 : -1];

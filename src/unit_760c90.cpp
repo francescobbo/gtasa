@@ -268,24 +268,16 @@ void* GetAnimHierarchyFromClump(void* clump) {
 // 0x7619c0
 void Func_7619c0(void* dst, int index) {
     void* skin;
-    // clang-format off (no ';': the formatter would join the next line to the instruction)
-    // clang-format off (no ';': the formatter would join the next line to the instruction)
-    __asm mov skin, eax
-                        // clang-format on
-                        // clang-format on
-                        memcpy(dst, RpSkinGetSkinToBoneMatrices((RpSkin *)skin) + index, 0x40);
+    __asm { mov skin, eax }
+    memcpy(dst, RpSkinGetSkinToBoneMatrices((RpSkin*)skin) + index, 0x40);
 }
 // the same matrix, inverted into dst
 // 0x7619f0
 void Func_7619f0(void* dst, int index) {
     void* skin;
-    // clang-format off (no ';': the formatter would join the next line to the instruction)
-    // clang-format off (no ';': the formatter would join the next line to the instruction)
-    __asm mov skin, eax
-        // clang-format on
-        // clang-format on
-        float m[16];
-    memcpy(m, RpSkinGetSkinToBoneMatrices((RpSkin *)skin) + index, 0x40);
+    __asm { mov skin, eax }
+    float m[16];
+    memcpy(m, RpSkinGetSkinToBoneMatrices((RpSkin*)skin) + index, 0x40);
     RwMatrixInvert((RwMatrix *)((float*)dst), (const RwMatrix *)m);
 }
 // material callback: the texture's filter mode (+0x50) to the data's low byte
@@ -450,7 +442,7 @@ void Func_762140(void* clump) {
     RpHAnimHierarchy* h = 0;
     RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)GetSkinHierarchyCB_761870, &h);
     RwMatrix* matrices = RpHAnimHierarchyGetMatrixArray(h);
-    int n = RpSkinGetNumBones((RpSkin *)skin);
+    int n = RpSkinGetNumBones((RpSkin*)skin);
     if (n > 1) {
         for (int k = 0; k < n - 1; k++) {
             const BoneTableEntry* e = &gBoneTable_d137c0[k];
@@ -470,15 +462,15 @@ void GetSkinBonePositions(RwObject* clump, float* out) {
     RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)GetSkinHierarchyCB_761870, &h);
     out[0] = out[1] = out[2] = 0.0f;
     int parent = 0;
-    int n = RpSkinGetNumBones((RpSkin *)skin);
+    int n = RpSkinGetNumBones((RpSkin*)skin);
     int stack[32];
     int* sp = stack;
     for (int i = 1; i < n; i++) {
         float m[16], pm[16];
         RwMatrix inv;
-        memcpy(m, RpSkinGetSkinToBoneMatrices((RpSkin *)skin) + i, 0x40);
+        memcpy(m, RpSkinGetSkinToBoneMatrices((RpSkin*)skin) + i, 0x40);
         RwMatrixInvert(&inv, (const RwMatrix *)m);
-        memcpy(pm, RpSkinGetSkinToBoneMatrices((RpSkin *)skin) + parent, 0x40);
+        memcpy(pm, RpSkinGetSkinToBoneMatrices((RpSkin*)skin) + parent, 0x40);
         RwV3dTransformPoints((RwV3d *)out + i, &inv.pos, 1, (const RwMatrix *)pm);
         unsigned f = h->pNodeInfo[i].flags;
         if (f & 2)

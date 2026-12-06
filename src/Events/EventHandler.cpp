@@ -32,6 +32,8 @@
 #include "tasks/TaskComplexSeekEntity.h"
 #include "DataGlobalsC.h"
 #include "ColModel.h"
+#include "RpGeometry.h"
+#include "rw_min.h"
 extern float g_bfc538; // 0xbfc538
 
 void Func_8551a0(int); // 0x8551a0
@@ -1156,11 +1158,11 @@ int CBaseModelInfo::Func_4ce2b0(float a0) {
     }
     return 0;
 }
-// the number of 2d effects stored at plugin offset off (0 without)
+// the number of 2d effects stored in the geometry's 2dfx plugin block (0 without)
 // 0x4ce2e0
-int Func_4ce2e0(int off) {
-    if (*(int**)(g_cc60d0 + off))
-        return **(int**)(g_cc60d0 + off);
+int Func_4ce2e0(RpGeometry* geo) {
+    if (*RWPLUGINOFFSET(int*, geo, (intptr_t)g_cc60d0))
+        return **RWPLUGINOFFSET(int*, geo, (intptr_t)g_cc60d0);
     return 0;
 }
 

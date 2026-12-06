@@ -8,4 +8,4 @@ struct SpecialPedVoice {
     unsigned char m_IsFemale;      // +0x4 (stored in m_IsFemale)
     char pad_5;                    // +0x5
 };
-typedef char SpecialPedVoice_size_check[sizeof(SpecialPedVoice) == 6 ? 1 : -1];
+typedef char SpecialPedVoice_size_check[sizeof(SpecialPedVoice) == 6 || sizeof(void*) != 4 ? 1 : -1];

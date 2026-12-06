@@ -1065,7 +1065,7 @@ void CHeli::ProcessControl() {
     CHeli* self = this;
     CAutomobile::ProcessControl();
     if (!(self->m_vehicleFlagBytes[0] & 0x10)) {
-        CFxSystem* fx = (CFxSystem*)this->m_pDustParticle;
+        CFxSystem* fx = this->m_pDustParticle;
         if (fx) {
             fx->Kill();
             this->m_heliDustFxTimeConst = 0.0f;

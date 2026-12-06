@@ -474,7 +474,6 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
 
 // ---- Drafts (0x704110, 0x704290, 0x704800). Placeholders where names are unknown. ----
 
-extern "C" float g_8a1f80; // 0x8a1f80 (radius passed to 0x57dc80)
 extern float g_94b4e8;     // 0x94b4e8
 extern float g_94b4f4;     // 0x94b4f4
 extern float g_94b4f8;     // 0x94b4f8

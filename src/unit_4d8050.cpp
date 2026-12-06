@@ -56,7 +56,7 @@ void CAnimBlendStaticAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) 
         hier = h;
         return;
     }
-    CAnimBlendClumpData* data = *(CAnimBlendClumpData**)((char*)clump + gPluginAnim);
+    CAnimBlendClumpData* data = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     int n = (short)data->numFrames;
     numNodes = (short)n;
     nodes = (CAnimBlendSequence**)RwMalloc(n * 4, 0);
@@ -184,7 +184,7 @@ void CAnimBlendAssociation::ReferenceAnimBlock() {
 
 // 0x4d8fa0 target: ?Init@CAnimBlendAssociation@@QAEXPAURwObject@@PAVCAnimBlendHierarchy@@@Z
 void CAnimBlendAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) {
-    CAnimBlendClumpData* data = *(CAnimBlendClumpData**)((char*)clump + gPluginAnim);
+    CAnimBlendClumpData* data = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     int count = (short)data->numFrames;
     numNodes = (short)count;
     nodes = (CAnimBlendNode*)RwMallocAlign(((count * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);

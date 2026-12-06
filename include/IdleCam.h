@@ -15,7 +15,7 @@ public:
     void Func_516850(CEntity* target); // 0x516850 SetTarget
     void Func_5167b0();                // 0x5167b0 ProcessIdleCamTicker
     void FinaliseIdleCamera(float x, float y, float z);                     // 0x51b130 (writes m_Cam +0x190/+0x198) (gta-reversed, by behaviour)
-    void GetLookAtPositionOnTarget(CEntity* entity, unsigned int* out);                // 0x51b4e0 (thiscall, ecx unused; entity position -> out) (gta-reversed, by behaviour)
+    void GetLookAtPositionOnTarget(CEntity* entity, CVector* out);               // 0x51b4e0 (thiscall, ecx unused; entity position -> out) (gta-reversed, by behaviour)
     unsigned short IsTargetValid(CEntity* entity);                         // 0x5247d0 (gta-reversed, by behaviour)
     double ProcessSlerp(float* o1, float* o2);                       // 0x524aa0 (gta-reversed, by behaviour)
     void ProcessFOVZoom(float t);                                      // 0x524cf0 (gta-reversed, by behaviour)
