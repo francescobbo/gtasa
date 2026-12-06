@@ -208,7 +208,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
             // the per-type table row for 0x5e9 events
             if (evType == 0x5e9 && (unsigned)fieldWord < 0x40 && g_ca5118_4ca[fieldWord * 16] != 0) {
                 unsigned flag = 0;
-                if (m->CountFollowers() == 1 && ((intptr_t)src->field_590) != 9 && src->field_594 != 2) {
+                if (m->CountFollowers() == 1 && ((intptr_t)src->m_VehDeadInFrontOf) != 9 && src->field_594 != 2) {
                     CPed* pc = src->field_464;
                     flag = 1;
                     if (pc && pc != t) {
@@ -231,7 +231,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                 prev = t;
             } else {
                 unsigned flag = 0;
-                if (m->CountFollowers() == 1 && ((intptr_t)src->field_590) != 9 && src->field_594 != 2) {
+                if (m->CountFollowers() == 1 && ((intptr_t)src->m_VehDeadInFrontOf) != 9 && src->field_594 != 2) {
                     CPed* pc = src->field_464;
                     flag = 1;
                     if (pc && pc != t) {

@@ -22,15 +22,15 @@ int CTaskSimplePickUpBike::GetTaskType() { return 804; }
 CTaskSimplePickUpBike::~CTaskSimplePickUpBike() {
     if (m_veh)
         m_veh->CleanUpOldReference((CEntity**)&m_veh);
-    if (field_c)
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_anim)
+        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x66b2a0
 bool CTaskSimplePickUpBike::MakeAbortable(void* p0, int a1, void* p2) {
     if (a1 == 2) {
-        if (field_c) {
-            field_c->blendDelta = -1000.0f;
+        if (m_anim) {
+            m_anim->blendDelta = -1000.0f;
         }
         ((CBike*)m_veh)->m_bikeFlags &= 247;
         return true;
@@ -41,7 +41,7 @@ bool CTaskSimplePickUpBike::MakeAbortable(void* p0, int a1, void* p2) {
 // the line-up helper (+0x18) moves the ped with the bike
 // 0x66b2d0
 bool CTaskSimplePickUpBike::SetPedPosition(void* p) {
-    field_18->Func_677940((CPed*)p, m_veh, field_c);
+    m_lineUpUtil->Func_677940((CPed*)p, m_veh, m_anim);
     return true;
 }
 

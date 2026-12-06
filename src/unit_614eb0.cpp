@@ -38,7 +38,7 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
         CVehicle* v = (CVehicle*)m->m_pVehicle;
         if (!v || !(m->m_nPedFlags & 0x100) || v != (CVehicle*)group->membership.leader->m_pVehicle) {
             CTask* t = m->GetIntelligence()->Func_61d280(0x2ce);
-            if (!t || !(v = (CVehicle*)((CTaskComplexEnterCarAsPassengerWait*)t)->field_c) /* 0x2ce */) {
+            if (!t || !(v = (CVehicle*)((CTaskComplexEnterCarAsPassengerWait*)t)->m_Car) /* 0x2ce */) {
                 t = m->GetIntelligence()->Func_61d280(0x2bc);
                 if (!t)
                     continue;
@@ -95,7 +95,7 @@ CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* group, CPed*) {
         }
         CTask* t = m->GetIntelligence()->Func_61d280(0x2ce);
         int v;
-        if (!t || !(v = (int)((CTaskComplexEnterCarAsPassengerWait*)t)->field_c)) {
+        if (!t || !(v = (int)((CTaskComplexEnterCarAsPassengerWait*)t)->m_Car)) {
             t = m->GetIntelligence()->Func_61d280(0x2bc);
             if (!t || !(v = (int)((CTaskComplexEnterCar*)t)->m_Car))
                 continue;

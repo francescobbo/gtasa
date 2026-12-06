@@ -221,7 +221,7 @@ public:
     CPlayerPedData* m_playerData;                                                 // +0x480
     char m_createdBy;                                                             // +0x484 1 random, 2 mission
     char pad_485[3];
-    CAnimBlendFrameData* field_488[19]; // +0x488 bone frames (0x4e0c50), 19 pointers (+0x10 the RwFrame, +0x14 the node id: gta-reversed m_apBones)
+    CAnimBlendFrameData* m_apBones[19]; // +0x488 bone frames (0x4e0c50), 19 pointers (+0x10 the RwFrame, +0x14 the node id: gta-reversed m_apBones)
     int m_animGroup;                 // +0x4d4 from the model info (+0x24)
     float field_4d8;                 // +0x4d8
     float field_4dc;                 // +0x4dc
@@ -256,7 +256,7 @@ public:
     CEntity* m_pContactEntity;    // +0x584 (gta-reversed, by use)
     float field_588;       // +0x588 99999.99 in the ctor
     CVehicle* m_pVehicle;   // +0x58c (the vehicle while flag 0x100, see 0x481890) (gta-reversed, by use)
-    CVehicle* field_590;   // +0x590 (registered reference; zeroed by the ctor, set by 0x630840)
+    CVehicle* m_VehDeadInFrontOf;   // +0x590 (registered reference; zeroed by the ctor, set by 0x630840)
     int field_594;         // +0x594
     int m_pedType;         // +0x598 0 and 1: players
     char* m_pedStats;      // +0x59c 0x34-byte record at 0xc98f84

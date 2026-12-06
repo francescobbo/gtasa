@@ -22,22 +22,22 @@
 // 0x639d60
 CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
     field_c = (a0 & 1) + (a0 & 1) + ((a0 & 1) + (a0 & 1)) | field_c & 248;
-    field_8 = 0;
+    m_pAnim = 0;
 }
 
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);                   // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
 CTaskSimpleAnim* Func_639f60(int a0, CTaskSimpleAnim* p1); // 0x639f60 finish callback: the task is done
 // 0x639da0
 CTaskSimpleAnim::~CTaskSimpleAnim() {
-    if (field_8) {
-        field_8->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-        field_8->flags |= 4;
+    if (m_pAnim) {
+        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_pAnim->flags |= 4;
         if (!(field_c & 4)) {
-            CAnimBlendAssociation* a = field_8;
+            CAnimBlendAssociation* a = m_pAnim;
             if (0.0f < a->blendAmount && 0.0f <= a->blendDelta)
                 a->blendDelta = -4.0f;
         }
-        field_8 = 0;
+        m_pAnim = 0;
     }
 }
 
@@ -58,12 +58,12 @@ bool CTaskSimpleAnim::MakeAbortable(void* p, int b, void* e) {
     }
     CTask* t;
     if (ev && ev->GetEventType() == 0x20 && (t = (CTask*)((CEventScriptCommand*)ev)->m_task) != 0 && t->GetTaskType() == 0x191) {
-        if (field_8)
-            field_8->flags |= 4;
-    } else if (field_8) {
-        field_8->flags |= 4;
+        if (m_pAnim)
+            m_pAnim->flags |= 4;
+    } else if (m_pAnim) {
+        m_pAnim->flags |= 4;
         if (!(field_c & 4)) {
-            CAnimBlendAssociation* a = field_8;
+            CAnimBlendAssociation* a = m_pAnim;
             if ((unsigned char)a->flags >> 4 & 1)
                 a->blendDelta = blend;
             else
@@ -71,10 +71,10 @@ bool CTaskSimpleAnim::MakeAbortable(void* p, int b, void* e) {
         }
     }
     if (b == 1 || b == 2 || (field_c & 4)) {
-        if (field_8) {
-            field_8->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        if (m_pAnim) {
+            m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_c |= 1;
-            field_8 = 0;
+            m_pAnim = 0;
         }
         return true;
     }
@@ -84,7 +84,7 @@ bool CTaskSimpleAnim::MakeAbortable(void* p, int b, void* e) {
 // 0x639f60
 CTaskSimpleAnim* Func_639f60(int a0, CTaskSimpleAnim* p1) {
     p1->field_c |= 1;
-    p1->field_8 = 0;
+    p1->m_pAnim = 0;
     return p1;
 }
 
@@ -213,7 +213,7 @@ void CTaskSimplePlayHandSignalAnim::Func_63a650(CPed* ped) {
     int animation = 0x140 - (int)(random * -5.0);
     bool both = !ped->GetHeldEntity() && !gIkMgr.HasChain(0, ped) && *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c) == 0;
     CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, both ? 0x4d : 0x4e, animation, m_AnimBlenDelta);
-    field_8 = anim;
+    m_pAnim = anim;
     anim->SetFinishCallback((AnimCallback)Func_639f60, this);
     if (m_PlayerIdlesAnimBlockId == -1)
         return;
@@ -356,7 +356,7 @@ bool CTaskSimplePlayHandSignalAnim::ProcessPed(void* actor) {
     CPed* ped = (CPed*)actor;
     if (gIkMgr.HasChain(1, ped) || (field_c & 1))
         return true;
-    if (!field_8) {
+    if (!m_pAnim) {
         if (gNumTempObjects + 1 > 0x95)
             return true;
         Func_63a650(ped);
@@ -403,9 +403,9 @@ bool CTaskSimpleRunAnim::ProcessPed(void* p) {
     char* q = (char*)this;
     if (field_c & 1)
         return true;
-    if (!field_8 && !GetAssociation(ped->m_rwObject, m_nAnimId)) {
+    if (!m_pAnim && !GetAssociation(ped->m_rwObject, m_nAnimId)) {
         CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, m_nAnimGroup, m_nAnimId, m_fBlendDelta);
-        field_8 = a;
+        m_pAnim = a;
         a->SetFinishCallback((AnimCallback)Func_639f60, this);
     }
     return field_c & 1;
@@ -425,14 +425,14 @@ void CTaskSimpleRunNamedAnim::Func_63b300(void* p) {
     if (!(this->m_animFlags & 8))
         this->m_animFlags |= 4;
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, this->m_pAnimHierarchy, this->m_animFlags, m_fBlendDelta);
-    field_8 = a;
+    m_pAnim = a;
     if (field_c & 0x20)
         a->SetFinishCallback((AnimCallback)Func_63a180, this);
     else if ((this->m_animFlags & 8) || (field_c & 0x10))
         a->SetFinishCallback((AnimCallback)Func_639f60, this);
     else
         a->SetDeleteCallback((AnimCallback)Func_639f60, this);
-    this->m_nAnimId = field_8->animId;
+    this->m_nAnimId = m_pAnim->animId;
 }
 
 // the anim blended in (with the time at +0x20 started) unless the clump already runs it; the time
@@ -451,12 +451,12 @@ bool CTaskSimpleRunTimedAnim::ProcessPed(void* p) {
         if (this->field_24.length + this->field_24.start <= gTimeMs)
             MakeAbortable(ped, 0, 0);
     }
-    if (!field_8 && !GetAssociation(ped->m_rwObject, this->m_animId)) {
+    if (!m_pAnim && !GetAssociation(ped->m_rwObject, this->m_animId)) {
         this->field_24.start = gTimeMs;
         this->field_24.length = this->m_durationMs;
         q[0x2c] = 1;
         CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, this->m_animGrpId, this->m_animId, this->m_blendDelta);
-        field_8 = a;
+        m_pAnim = a;
         a->SetDeleteCallback((AnimCallback)Func_639f60, this);
     }
     return field_c & 1;
@@ -498,15 +498,15 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
     }
     if (q[0x4c] && ((CTimer*)(q + 0x44))->IsOutOfTime()) {
         if (!(this->m_animFlags & 8)) {
-            if (field_8)
-                field_8->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            if (m_pAnim)
+                m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_c |= 1;
-            field_8 = 0;
+            m_pAnim = 0;
             return true;
         }
         MakeAbortable(ped, 0, 0);
     }
-    if (!field_8) {
+    if (!m_pAnim) {
         CAnimBlendAssociation* a = GetAssoc(ped->m_rwObject, 1, this->m_pAnimHierarchy);
         if (a && a->callbackData)
             return true;
@@ -521,7 +521,7 @@ int CTaskSimpleRunAnimLoopedMiddle::GetTaskType() { return field_6c; }
 // 0x63a020
 void CTaskSimpleRunAnim::Func_63a020(CPed* ped) {
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, m_nAnimGroup, m_nAnimId, m_fBlendDelta);
-    field_8 = a;
+    m_pAnim = a;
     a->SetFinishCallback((AnimCallback)Func_639f60, this);
 }
 
@@ -545,7 +545,7 @@ void Func_63a180(int param_1, int param_2) {
 // 0x63a330
 void CTaskSimpleRunTimedAnim::Func_63a330(CPed* ped) {
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, m_animGrpId, m_animId, m_blendDelta);
-    field_8 = a;
+    m_pAnim = a;
     a->SetDeleteCallback((AnimCallback)Func_639f60, this);
 }
 
@@ -556,7 +556,7 @@ void CTaskSimpleRunAnimLoopedMiddle::Func_63a4e0(CPed* ped) {
         a = CAnimManager::BlendAnimation(ped->m_rwObject, field_10, field_14, field_48);
     else
         a = CAnimManager::BlendAnimation(ped->m_rwObject, (CAnimBlendHierarchy*)field_44,field_18, field_48);
-    field_8 = a;
+    m_pAnim = a;
     a->SetFinishCallback((AnimCallback)Func_639f60, this);
 }
 
@@ -602,9 +602,9 @@ bool CTaskSimpleRunAnimLoopedMiddle::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_c & 1)
         return true;
-    if (!field_8 || GetAssociation(ped->m_rwObject, field_14 == 0)) {
+    if (!m_pAnim || GetAssociation(ped->m_rwObject, field_14 == 0)) {
         Func_63a4e0(ped);
-        CAnimBlendAssociation* a = field_8;
+        CAnimBlendAssociation* a = m_pAnim;
         field_54 = field_4c * a->hier->totalTime;
         field_58 = field_50 * a->hier->totalTime;
         field_60.start = gTimeMs;
@@ -614,10 +614,10 @@ bool CTaskSimpleRunAnimLoopedMiddle::ProcessPed(void* p) {
     }
     if (field_60.set && field_60.IsOutOfTime())
         return false;
-    CAnimBlendAssociation* a = field_8;
+    CAnimBlendAssociation* a = m_pAnim;
     if (a && a->currentTime > field_58 && a->currentTime - a->timeStep <= field_58) {
         a->SetCurrentTime(field_54);
-        field_8->flags |= 1;
+        m_pAnim->flags |= 1;
     }
     return false;
 }

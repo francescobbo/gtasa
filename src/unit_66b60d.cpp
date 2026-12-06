@@ -4,7 +4,7 @@
 
 // 0x66b690
 CTaskSimpleCarCloseDoorFromOutside* Func_66b690(int a0, CTaskSimpleCarCloseDoorFromOutside* p1) {
-    p1->field_c = 0;
+    p1->m_anim = 0;
     p1->m_animHasFinished = 1;
     return p1;
 }

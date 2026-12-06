@@ -15,15 +15,15 @@ static inline CVector* EntityPos(void* e) {
 
 // 0x63f4d0
 CTaskSimpleThrowControl::CTaskSimpleThrowControl(CEntity* target, int* pos) {
-    field_c = target;
+    m_TargetEntity = target;
     CVector* tgt = (CVector*)&field_10;
     tgt->x = 0.0f;
     tgt->y = 0.0f;
     tgt->z = 0.0f;
     field_8 = 0;
     field_9 = 0;
-    if (field_c)
-        field_c->RegisterReference(&field_c);
+    if (m_TargetEntity)
+        m_TargetEntity->RegisterReference(&m_TargetEntity);
     if (pos)
         *tgt = *(CVector*)pos;
 }
@@ -33,8 +33,8 @@ int CTaskSimpleThrowControl::GetTaskType() { return 1021; }
 
 // 0x63f570
 CTaskSimpleThrowControl::~CTaskSimpleThrowControl() {
-    if (field_c) {
-        field_c->CleanUpOldReference(&field_c);
+    if (m_TargetEntity) {
+        m_TargetEntity->CleanUpOldReference(&m_TargetEntity);
         return;
     }
 }
@@ -64,15 +64,15 @@ bool CTaskSimpleThrowControl::ProcessPed(void* p) {
     } else {
         if (field_9)
             return true;
-        tm->SetTaskSecondary(new CTaskSimpleThrowProjectile(field_c, *(CVector*)&field_10), 0);
+        tm->SetTaskSecondary(new CTaskSimpleThrowProjectile(m_TargetEntity, *(CVector*)&field_10), 0);
         field_9 = 1;
     }
     CTaskSimpleThrowProjectile* thrown = (CTaskSimpleThrowProjectile*)((CPedIntelligence*)ped->m_intelligence)->GetTaskThrow();
     CVector zero = {0.0f, 0.0f, 0.0f};
     CVector* pos = VectorsDiffer((CVector*)&field_10, &zero) ? (CVector*)&field_10 : 0;
-    if (field_c || pos) {
+    if (m_TargetEntity || pos) {
         CVector* me = EntityPos(ped);
-        CVector* to = field_c ? EntityPos(field_c) : pos;
+        CVector* to = m_TargetEntity ? EntityPos(m_TargetEntity) : pos;
         CVector d;
         d.x = to->x - me->x;
         d.y = to->y - me->y;

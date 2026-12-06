@@ -100,7 +100,7 @@ void CCameraFieldAccessors::Func_4757f0(CCameraFieldAccessors* p0) {
 }
 
 // 0x475840
-int CStreamedScripts::Func_475840(int a0) { return (intptr_t)entries[a0].field_0; }
+int CStreamedScripts::Func_475840(int a0) { return (intptr_t)entries[a0].m_StreamedScriptMemory; }
 
 // 0x475850
 void CPed::Func_475850(unsigned char a0) { m_pedFlagBit22 = a0; }
@@ -305,7 +305,7 @@ bool CScriptModelList::Has(int model, int id) {
 // 0x475e50
 int CStreamedScripts::Init() {
     for (int i = 0; i < 82; i++) {
-        entries[i].field_0 = 0;
+        entries[i].m_StreamedScriptMemory = 0;
         entries[i].m_NumberOfUsers = 0;
         entries[i].m_IndexUsedByScriptFile = -1;
         entries[i].name[0] = 0;
@@ -415,7 +415,7 @@ bool CStreamedScripts::LoadStreamedScript(void* stream, int index) {
 // 0x476090
 char* CStreamedScripts::StartNewStreamedScript(int index) { // the header declares char* (unit_46f3a0.cpp); the value is a CRunningScript*
     CStreamedScriptInfo* e = &entries[index];
-    char* code = e->field_0;
+    char* code = e->m_StreamedScriptMemory;
     CRunningScript* s = 0;
     if (code) {
         s = StartNewScript_469cb0((intptr_t)code);
@@ -435,7 +435,7 @@ char* CStreamedScripts::GetName(unsigned short a0) { return entries[a0].name; }
 unsigned short CStreamedScripts::FindByBase(char* base) {
     unsigned short i;
     for (i = 0; i < 0x52; i++)
-        if (entries[i].field_0 == base)
+        if (entries[i].m_StreamedScriptMemory == base)
             return i;
     return i;
 }

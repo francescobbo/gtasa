@@ -187,7 +187,7 @@ void CEventHandler::ComputePedToFleeResponse(CEvent* ev, CTask* active, CTask* s
 // 0x4c2cb0
 void CEventHandler::ComputeAttractorResponse(CEvent* ev, CTask* active, CTask* simplest) {
     char* e = (char*)ev;
-    void* fx = (void*)((CEventAttractor*)ev)->field_14;
+    void* fx = (void*)((CEventAttractor*)ev)->m_2dEffect;
     void* entity = (void*)((CEventAttractor*)ev)->m_entity;
     if (ev->GetEventType() == 0x1b && !entity)
         return;
@@ -288,7 +288,7 @@ void CEventHandler::ComputeCreatePartnerTaskResponse(CEvent* ev, CTask* active, 
 // 0x4c4da0
 void CEventHandler::ComputeObjectCollisionPassiveResponse(CEvent* event, CTask*, CTask* simplest) {
     CEventPotentialWalkIntoObject* collision = (CEventPotentialWalkIntoObject*)event;
-    CEntity* object = collision->field_14;
+    CEntity* object = collision->m_object;
     if (!object || (*(unsigned*)(ped + 0x46c) & 0x100))
         return;
 
@@ -698,7 +698,7 @@ void CEventHandler::ComputeReviveResponse(CEvent* ev, CTask* active, CTask* simp
 
 // 0x4c2aa0
 void CEventHandler::ComputeSexyPedResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    void* other = (void*)((CEventSexyPed*)ev)->field_14;
+    void* other = (void*)((CEventSexyPed*)ev)->m_SexyPed;
     if (!other)
         return;
     short r = ((CEventSexyPed*)ev)->field_e;
@@ -786,7 +786,7 @@ void CEventHandler::ComputePedFriendResponse(CEvent* ev, CTask* active, CTask* s
 void CEventHandler::ComputeVehicleToStealResponse(CEvent* ev, CTask* active, CTask* simplest) {
     if (((CPed*)ped)->m_nPedFlags & 0x100)
         return;
-    void* veh = (void*)((CEventVehicleToSteal*)ev)->field_c;
+    void* veh = (void*)((CEventVehicleToSteal*)ev)->m_vehicle;
     if (!veh)
         return;
     CTask* t = new CTaskComplexStealCar((CVehicle *)veh);
@@ -1075,7 +1075,7 @@ void CEventHandler::ComputeInWaterResponse(CEvent* ev, CTask* active, CTask* sim
 // 0x4c4130
 void CEventHandler::ComputeInteriorUseInfoResponse(CEvent* ev, CTask* active, CTask* simplest) {
     char* e = (char*)ev;
-    CTask* t = new CTaskInteriorUseInfo((int)((CEventInteriorUseInfo*)ev)->m_InteriorInfo, (int)((CEventInteriorUseInfo*)ev)->m_Interior, (int)((CEventInteriorUseInfo*)ev)->field_14, ((CEventInteriorUseInfo*)ev)->m_LoopAction);
+    CTask* t = new CTaskInteriorUseInfo((int)((CEventInteriorUseInfo*)ev)->m_InteriorInfo, (int)((CEventInteriorUseInfo*)ev)->m_Interior, (int)((CEventInteriorUseInfo*)ev)->m_ActionAnimTime, ((CEventInteriorUseInfo*)ev)->m_LoopAction);
     if (t) {
         m_EventResponseTask = t;
         return;
@@ -1167,7 +1167,7 @@ void CEventHandler::ComputeVehicleOnFireResponse(CEvent* ev, CTask* active, CTas
 void CEventHandler::ComputeCopCarBeingStolenResponse(CEvent* ev, CTask* active, CTask* simplest) {
     void* veh = (void*)((CEventCopCarBeingStolen*)ev)->m_vehicle;
     CPed* me = (CPed*)ped;
-    if (!((CEventCopCarBeingStolen*)ev)->field_c || !veh || (void*)me->m_pVehicle != veh || !(me->m_nPedFlags & 0x100))
+    if (!((CEventCopCarBeingStolen*)ev)->m_hijacker || !veh || (void*)me->m_pVehicle != veh || !(me->m_nPedFlags & 0x100))
         return;
     CTask* r = new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 1, 0);
     m_EventResponseTask = r;

@@ -323,7 +323,7 @@ void InteriorGroup_c::Init(CEntity* p_param_2, int p_param_3) {
         puVar1 = puVar1 + 1;
         iVar2 = iVar2 + -1;
     } while (iVar2 != 0);
-    field_8 = p_param_2;
+    m_pEntity = p_param_2;
     m_groupId = param_3;
     this->m_numInteriors = 0;
     this->m_pathSetupComplete = 0;

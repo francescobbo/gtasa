@@ -54,7 +54,7 @@ static CTask* CreateSubTask_6be9c0(CTaskComplexPolicePursuit* t, int type, CPed*
 // the cop itself (+0x10); a target to arrest (+0x14): arrest it, else no subtask; none: bit 2 off
 // 0x6be9c0
 void* CTaskComplexPolicePursuit::CreateFirstSubTask(void* ped) {
-    field_10 = (CCopPed*)ped;
+    m_Pursuer = (CCopPed*)ped;
     if (Func_6b8e00(ped)) {
         return CreateSubTask_6be9c0(this, 0x44d, (CPed*)ped);
     } else {
@@ -153,7 +153,7 @@ unsigned int* CTaskComplexCopInCar::Func_6bd3c0(unsigned char param_2) {
 void* CTaskComplexCopInCar::CreateFirstSubTask(void* ped) {
     try {
         ((CPedIntelligence*)((CPed*)ped)->m_intelligence)->SetPedDecisionMakerType(6);
-        if (field_10 == 0)
+        if (m_Cop == 0)
             m_IsDriver = 1;
         if (m_IsDriver == 0) {
             return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);

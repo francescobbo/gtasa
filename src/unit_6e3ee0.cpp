@@ -2094,7 +2094,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
 
     if (forward > 0.3f) {
         float low = (float)(forward * -6.0);
-        void* frame = ped->field_488[8]->frame;
+        void* frame = ped->m_apBones[8]->frame;
         float random = (float)(rand() / 32767.0);
         float high = (float)(forward * 6.0);
         double range = high - low;

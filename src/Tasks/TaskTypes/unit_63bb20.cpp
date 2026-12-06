@@ -31,7 +31,7 @@ CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
 int CEventVehicleDamageWeapon::GetEventType() { return 41; }
 
 // 0x63bb70
-CEvent* CEventVehicleDamageWeapon::CloneEditable() { return new CEventVehicleDamageWeapon(field_14, field_18, m_weaponType); }
+CEvent* CEventVehicleDamageWeapon::CloneEditable() { return new CEventVehicleDamageWeapon(field_14, m_attacker, m_weaponType); }
 
 // 0x63bcc0
 CTaskSimpleFight::CTaskSimpleFight(CEntity* target, int a, unsigned time) {
@@ -71,8 +71,8 @@ CTaskSimpleFight::~CTaskSimpleFight() {
 // 0x63bc20
 bool CTaskSimpleDuck::Func_63bc20() {
     if ((((this->field_1c == 0.0) && (this->field_20 == 0.0)) &&
-         (this->field_10 != 0)) &&
-        (((1.0 <= this->field_10->blendAmount && (this->field_18[1] == '\0')) && (this->m_ShotWhizzingCounter < 1)))) {
+         (this->m_DuckAnim != 0)) &&
+        (((1.0 <= this->m_DuckAnim->blendAmount && (this->field_18[1] == '\0')) && (this->m_ShotWhizzingCounter < 1)))) {
         return 0;
     }
     return 1;
@@ -80,8 +80,8 @@ bool CTaskSimpleDuck::Func_63bc20() {
 
 // 0x63bc70
 bool CTaskSimpleDuck::Func_63bc70() {
-    if ((((this->field_1c == 0.0) && (this->field_10 != 0)) &&
-         (1.0 <= this->field_10->blendAmount)) &&
+    if ((((this->field_1c == 0.0) && (this->m_DuckAnim != 0)) &&
+         (1.0 <= this->m_DuckAnim->blendAmount)) &&
         ((this->field_18[1] == '\0' && (this->m_ShotWhizzingCounter < 1)))) {
         return 0;
     }

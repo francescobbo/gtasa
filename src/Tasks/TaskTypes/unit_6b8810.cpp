@@ -107,7 +107,7 @@ bool CTaskComplexArrestPed::MakeAbortable(void* a, int b, void* c) { return m_pS
 // 0x6b8c90
 CTaskComplexPolicePursuit::CTaskComplexPolicePursuit() {
     field_c = field_c & 252 | 4;
-    field_10 = 0;
+    m_Pursuer = 0;
     field_14 = 0;
 }
 
@@ -131,11 +131,11 @@ CTaskComplexCopInCar::~CTaskComplexCopInCar() {
     if (field_c) {
         ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
     }
-    if (field_10) {
-        ((CEntity*)field_10)->CleanUpOldReference((CEntity**)&field_10);
+    if (m_Cop) {
+        ((CEntity*)m_Cop)->CleanUpOldReference((CEntity**)&m_Cop);
     }
-    if (field_14) {
-        ((CEntity*)field_14)->CleanUpOldReference((CEntity**)&field_14);
+    if (m_Suspect) {
+        ((CEntity*)m_Suspect)->CleanUpOldReference((CEntity**)&m_Suspect);
         return;
     }
 }
@@ -153,7 +153,7 @@ CTask* CTaskComplexPolicePursuit::Clone() { return new CTaskComplexPolicePursuit
 CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal(((intptr_t)m_Criminal), 0); }
 
 // 0x6b9f70
-CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, (intptr_t)field_10, (intptr_t)field_14, m_IsDriver); }
+CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, (intptr_t)m_Cop, (intptr_t)m_Suspect, m_IsDriver); }
 
 // the player's wanted record (0x560f00 returns it here, see the call to 0x57be20 on it)
 // Drafts for 0x6b8cf0, 0x6b8e00, 0x6b9200. Callees that take their object in ecx are wrapped
@@ -645,7 +645,7 @@ apply:
 
 // 0x6ba9d0
 CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
-    CCopPed* cop = field_10;
+    CCopPed* cop = m_Pursuer;
     if (cop && FindPlayerPed(-1))
         ((CWanted*)FindPlayerWanted(-1))->Func_57be20((int)(intptr_t)cop);
     if (field_14)
@@ -837,8 +837,8 @@ CTaskComplexKillCriminal::CTaskComplexKillCriminal(int ped, int flag) : CTaskCom
 // 0x6b97e0
 CTaskComplexCopInCar::CTaskComplexCopInCar(int a, int b, int c, unsigned char d) : CTaskComplex() {
     field_c = a;
-    field_10 = (CPed*)(intptr_t)b;
-    field_14 = (CPed*)(intptr_t)c;
+    m_Cop = (CPed*)(intptr_t)b;
+    m_Suspect = (CPed*)(intptr_t)c;
     field_18.start = 0;
     field_18.length = 0;
     field_18.set = false;
@@ -851,10 +851,10 @@ CTaskComplexCopInCar::CTaskComplexCopInCar(int a, int b, int c, unsigned char d)
     flags = (flags & 0xfe) | (d & 1) | 4; // bit 2: unnamed flag
     if (field_c)
         ((CEntity*)field_c)->RegisterReference((CEntity**)&field_c);
-    if (field_10)
-        ((CEntity*)field_10)->RegisterReference((CEntity**)&field_10);
-    if (field_14)
-        ((CEntity*)field_14)->RegisterReference((CEntity**)&field_14);
+    if (m_Cop)
+        ((CEntity*)m_Cop)->RegisterReference((CEntity**)&m_Cop);
+    if (m_Suspect)
+        ((CEntity*)m_Suspect)->RegisterReference((CEntity**)&m_Suspect);
 }
 
 // 0x6b9920

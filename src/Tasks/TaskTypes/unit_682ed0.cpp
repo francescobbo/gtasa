@@ -519,7 +519,7 @@ CTaskComplexFleeAnyMeans::CTaskComplexFleeAnyMeans(void* e, bool a, float b, int
     m_shootWhileFleeing = a;
     m_shootTime = d;
     m_shootRecoverTime = g;
-    field_50 = 0;
+    m_stealVeh = 0;
     if (m_fleeFrom) m_fleeFrom->RegisterReference(&m_fleeFrom);
 }
 
@@ -847,16 +847,16 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
             int v = (int)((float)rnd * g_8a1cf8 * g_8a24b0 + 0.5f) & 0xff;
             return new CTaskComplexWanderFlee(7, (unsigned char)v);
         } else if (type == 0x2be) {
-            return new CTaskComplexStealCar(this->field_50);
+            return new CTaskComplexStealCar(this->m_stealVeh);
         } else if (type == 0x2d4) {
             return new CTaskComplexCarDriveMission((int)(intptr_t)*(void**)((char*)ped + 0x58c), 0, 1, 3, g_8a1bc4);
         } else if (type == 0x385) {
-            char* v = (((char*)this->field_50));
+            char* v = (((char*)this->m_stealVeh));
             int pos = (*(int*)(v + 0x14) == 0) ? (intptr_t)(v + 4) : *(int*)(v + 0x14) + 0x30;
             char* tbl = (char*)((void*)gModelInfos[*(short*)(v + 0x22)]);
             float r = *(float*)(*(char**)(tbl + 0x14) + 0x24) + g_8a1e18;
             CVector zero = {0.0f, 0.0f, 0.0f};
-            return new CTaskComplexGoToPointShooting(6, (CVector*)(intptr_t)pos, (CEntity*)this->field_50, zero, r, g_8bae0c);
+            return new CTaskComplexGoToPointShooting(6, (CVector*)(intptr_t)pos, (CEntity*)this->m_stealVeh, zero, r, g_8bae0c);
         }
     } else if (type == 0x3a0) {
         return new CTaskComplexFleeShooting(this->m_fleeFrom, this->m_pedScream, this->m_safeDistance, this->m_time, this->m_shootTime, this->m_shootRecoverTime, this->m_posCheckPeriod, this->m_posChangeTolerance);
@@ -889,12 +889,12 @@ void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
         case 0x2be:
             if ((*(unsigned*)(p + 0x46c) & 0x100) && *(void**)(p + 0x58c)) {
                 void* r = new CTaskComplexCarDriveMission((int)(intptr_t)*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
-                (this->field_50) = 0;
+                (this->m_stealVeh) = 0;
                 return r;
             }
             {
                 void* r = ((void*(__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
-                (this->field_50) = 0;
+                (this->m_stealVeh) = 0;
                 return r;
             }
         case 0x2d4:
@@ -902,11 +902,11 @@ void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
                 return ((void*(__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
             return new CTaskComplexCarDriveMission((int)(intptr_t)*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
         case 0x385:
-            if ((this->field_50) == 0) {
-                (this->field_50) = 0;
+            if ((this->m_stealVeh) == 0) {
+                (this->m_stealVeh) = 0;
                 return ((void*(__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
             }
-            return new CTaskComplexStealCar(this->field_50);
+            return new CTaskComplexStealCar(this->m_stealVeh);
         case 0x390:
         case 0x3a0:
         default:

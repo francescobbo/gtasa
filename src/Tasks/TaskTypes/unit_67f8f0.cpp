@@ -50,7 +50,7 @@ CTaskSimpleGiveCPR* Func_67fbd0(int a0, CTaskSimpleGiveCPR* p1) {
 }
 
 // 0x67fd00
-CTaskComplexTreatAccident::CTaskComplexTreatAccident(int a0) { field_c = (CAccident*)(intptr_t)a0; }
+CTaskComplexTreatAccident::CTaskComplexTreatAccident(int a0) { m_pAccident = (CAccident*)(intptr_t)a0; }
 
 // 0x67fd20
 int CTaskComplexTreatAccident::GetTaskType() { return 101; }
@@ -116,7 +116,7 @@ int CTaskComplexExtinguishFireOnFoot::GetTaskType() { return 110; }
 void* CTaskComplexExtinguishFireOnFoot::ControlSubTask(void* p) { return m_pSubTask; }
 
 // 0x680d30
-CTask* CTaskComplexTreatAccident::Clone() { return new CTaskComplexTreatAccident((intptr_t)field_c); }
+CTask* CTaskComplexTreatAccident::Clone() { return new CTaskComplexTreatAccident((intptr_t)m_pAccident); }
 
 // 0x681040
 CTask* CTaskComplexUseWaterCannon::Clone() { return new CTaskComplexUseWaterCannon(field_c); }
@@ -198,8 +198,8 @@ bool CTaskSimpleGiveCPR::MakeAbortable(void* a, int b, void* c) {
 float CTaskComplexTreatAccident::Func_67fd40(void* p) {
     CPed* ped = (CPed*)p;
     CVector a, b;
-    field_c->m_pPed->GetBonePosition_600510(&a, 5, false);
-    field_c->m_pPed->GetBonePosition_600510(&b, 1, false);
+    m_pAccident->m_pPed->GetBonePosition_600510(&a, 5, false);
+    m_pAccident->m_pPed->GetBonePosition_600510(&b, 1, false);
     float x = (b.x + a.x) * 0.5;
     float y = (b.y + a.y) * 0.5;
     CVector* pos = PosOf(ped);
@@ -456,7 +456,7 @@ CTask* CTaskComplexTreatAccident::CreateSubTask(int type, void* ped) {
             return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
         }
         case 0x66:
-            return new CTaskSimpleGiveCPR((intptr_t)field_c);
+            return new CTaskSimpleGiveCPR((intptr_t)m_pAccident);
         case 200:
             return new CTaskSimpleNone();
     }
@@ -636,11 +636,11 @@ void* CTaskComplexTreatAccident::CreateNextSubTask(void* p) {
         case 0xc8:
             return 0;
         case 0x386: {
-            CPed* victim = field_c->m_pPed;
+            CPed* victim = m_pAccident->m_pPed;
             if (!victim || (victim->field_470 & 8))
                 return 0;
             victim->field_750 = gTimeMs;
-            CTask* t = new CTaskSimpleGiveCPR((intptr_t)field_c);
+            CTask* t = new CTaskSimpleGiveCPR((intptr_t)m_pAccident);
             float heading = Func_67fd40(ped);
             ped->m_fCurrentRotation = heading;
             ped->m_fAimingRotation = heading;
@@ -653,11 +653,11 @@ void* CTaskComplexTreatAccident::CreateNextSubTask(void* p) {
 // 0x682080
 void* CTaskComplexTreatAccident::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    CPed* victim = field_c->m_pPed;
+    CPed* victim = m_pAccident->m_pPed;
     if (victim && !(victim->field_470 & 8)) {
         victim->field_750 = gTimeMs;
         ped->Say(0xe8, 0, 1.0f, 0, 0, 0);
-        gIkMgr.Func_636750("TaskTreatAccident", ped, (CEntity*)field_c->m_pPed, 5000, 5, 0, 1, 0.25f, 500, 3, 0);
+        gIkMgr.Func_636750("TaskTreatAccident", ped, (CEntity*)m_pAccident->m_pPed, 5000, 5, 0, 1, 0.25f, 500, 3, 0);
         float heading = Func_67fd40(ped);
         return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
     }

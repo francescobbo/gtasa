@@ -9,7 +9,7 @@ void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty 
 CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) {
     m_sitOnStep = a0;
     m_animFinished = 0;
-    field_c = 0;
+    m_anim = 0;
 }
 
 // 0x653100
@@ -17,31 +17,31 @@ int CTaskSimpleSitDown::GetTaskType() { return 220; }
 
 // 0x653110
 CTaskSimpleSitDown::~CTaskSimpleSitDown() {
-    if (field_c) {
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_anim) {
+        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 
 // 0x653170
 bool CTaskSimpleSitDown::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2) {
-        if (field_c) {
-            field_c->blendDelta = -1000.0f;
-            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            field_c = 0;
+        if (m_anim) {
+            m_anim->blendDelta = -1000.0f;
+            m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_anim = 0;
         }
         return true;
     }
     if (prio == 1) {
-        if (field_c) {
-            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            field_c = 0;
+        if (m_anim) {
+            m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_anim = 0;
         }
         return true;
     }
-    if (field_c) {
-        field_c->flags |= 4;
-        field_c->blendDelta = -4.0f;
+    if (m_anim) {
+        m_anim->flags |= 4;
+        m_anim->blendDelta = -4.0f;
     }
     return false;
 }

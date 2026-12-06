@@ -14,6 +14,6 @@ CEventVehicleDamageCollision::~CEventVehicleDamageCollision() {}
 int CEventVehicleDamageCollision::GetEventType() { return 73; }
 
 // 0x6ce020
-CEvent* CEventVehicleDamageCollision::CloneEditable() { return new CEventVehicleDamageCollision(field_14, field_18, m_weaponType); }
+CEvent* CEventVehicleDamageCollision::CloneEditable() { return new CEventVehicleDamageCollision(field_14, m_attacker, m_weaponType); }
 
 // 0x6ce080 target: ??_GCEventVehicleDamageCollision@@UAEPAXI@Z

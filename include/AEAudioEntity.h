@@ -107,7 +107,7 @@ public:
     bool IsPedFemaleForAudio();
     short GetAllocatedVoice();
     char pad_100[0x14]; // +0x100; +0x114 cleared by Initialise (0x4efd50)
-    CEntity* field_114; // +0x114 entity (CleanUpOldReference)
+    CEntity* m_AttachedTo; // +0x114 entity (CleanUpOldReference)
 };
 typedef char CAEPedlessSpeechAudioEntity_size_check[sizeof(CAEPedlessSpeechAudioEntity) == 0x118 || sizeof(void*) != 4 ? 1 : -1];
 

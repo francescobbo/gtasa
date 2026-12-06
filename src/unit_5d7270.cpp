@@ -1250,9 +1250,9 @@ void CCamera::Func_5d99d0() {
     this->m_fFOV_Wide_Screen = 0.0f;
     this->field_c0 = 0.0f;
     this->field_bc = 0.0f;
-    this->field_81c = 0;
+    this->m_pToGarageWeAreIn = 0;
     this->field_b8 = 0.0f;
-    this->field_820 = 0;
+    this->m_pToGarageWeAreInForHackAvoidFirstPerson = 0;
     this->field_d4 = 0.0f;
     this->field_25 = 0;
     this->m_bPlayerIsInGarage = 0;

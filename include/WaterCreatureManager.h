@@ -13,7 +13,7 @@
 struct WaterCreature_c : CFxListItem {
     WaterCreature_c();
     ~WaterCreature_c();                                                  // 0x71e590 (jmp to ~CFxListItem)
-    int field_8;                                                         // +0x8 the CObject*
+    int m_pObject;                                                         // +0x8 the CObject*
     unsigned char m_nCreatureType;                                       // +0xc eWaterCreatureType (gta-reversed, by offset; Init sets it)
     unsigned char m_bShouldBeDeleted;                                    // +0xd (gta-reversed, by offset; Init clears it)
     char m_ucTargetSwimSpeed;                                            // +0xe (gta-reversed uint8 name; this code reads it signed)
@@ -22,7 +22,7 @@ struct WaterCreature_c : CFxListItem {
     unsigned short m_wSpeedChangeTotalTime;                              // +0x12 (gta-reversed int16; this code reads it unsigned)
     float m_fDefaultSpeed;                                               // +0x14 (gta-reversed, by offset)
     float m_fCurSpeed;                                                   // +0x18 (gta-reversed, by offset)
-    WaterCreature_c* field_1c;                                           // +0x1c the followed creature (0x71e840 tests it; Init stores the leader; Update reads its +0x8 object, +0xe, +0x14, +0x18)
+    WaterCreature_c* m_pFollowedCreature;                                           // +0x1c the followed creature (0x71e840 tests it; Init stores the leader; Update reads its +0x8 object, +0xe, +0x14, +0x18)
     CVector m_vecOffsetFromFollowed;                                     // +0x20 (gta-reversed, by offset; x, y, z floats)
     float m_fHeading;                                                    // +0x2c (gta-reversed, by offset)
     unsigned char m_bChangedDir;                                         // +0x30 (gta-reversed bool, by offset)

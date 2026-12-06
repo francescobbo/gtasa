@@ -23,15 +23,15 @@ int CTaskSimpleCarGetIn::GetTaskType() { return 807; }
 CTaskSimpleCarGetIn::~CTaskSimpleCarGetIn() {
     if (m_veh)
         m_veh->CleanUpOldReference((CEntity**)&m_veh);
-    if (field_c)
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_anim)
+        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x66b7a0
 bool CTaskSimpleCarGetIn::MakeAbortable(void* p0, int a1, void* p2) {
     if (a1 == 2) {
-        if (field_c) {
-            field_c->blendDelta = -1000.0f;
+        if (m_anim) {
+            m_anim->blendDelta = -1000.0f;
         }
         return true;
     }
@@ -41,7 +41,7 @@ bool CTaskSimpleCarGetIn::MakeAbortable(void* p0, int a1, void* p2) {
 // the line-up helper (+0x20) moves the ped with the vehicle
 // 0x66b7d0
 bool CTaskSimpleCarGetIn::SetPedPosition(void* p) {
-    field_20->Func_677940((CPed*)p, m_veh, (void*)field_c);
+    m_lineUpTask->Func_677940((CPed*)p, m_veh, (void*)m_anim);
     return true;
 }
 

@@ -5,7 +5,7 @@
 // one streamed script (0x20 bytes), "Script streaming info" in unit_4756df.cpp: the name is at +8
 // (RegisterScript, FindByName), the offset at +0x1c; field_0, field_4, field_6 are not named yet
 struct CStreamedScriptInfo {
-    char* field_0;   // +0x0 the script's code (gta-reversed m_StreamedScriptMemory, a uint8*; StartNewStreamedScript, FindByBase)
+    char* m_StreamedScriptMemory;   // +0x0 the script's code (gta-reversed m_StreamedScriptMemory, a uint8*; StartNewStreamedScript, FindByBase)
     char m_NumberOfUsers;    // +0x4 (gta-reversed, by use)
     char pad_5[0x1]; // +0x5
     short m_IndexUsedByScriptFile;   // +0x6 (gta-reversed, by use)

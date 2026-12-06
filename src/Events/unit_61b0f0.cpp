@@ -14,6 +14,6 @@ CEventScriptedAttractor::~CEventScriptedAttractor() {}
 int CEventScriptedAttractor::GetEventType() { return 48; }
 
 // 0x61b140
-CEvent* CEventScriptedAttractor::CloneEditable() { return new CEventScriptedAttractor(field_14, m_entity); }
+CEvent* CEventScriptedAttractor::CloneEditable() { return new CEventScriptedAttractor(m_2dEffect, m_entity); }
 
 // 0x61b1a0 target: ??_GCEventScriptedAttractor@@UAEPAXI@Z

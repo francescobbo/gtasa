@@ -51,7 +51,7 @@ CTaskComplexWaitForBackup::~CTaskComplexWaitForBackup() {
 void* CTaskComplexWaitForBackup::ControlSubTask(void* p) { return m_pSubTask; }
 
 // 0x6c64f0
-CTaskComplexExtinguishFires::CTaskComplexExtinguishFires() { field_c = nullptr; }
+CTaskComplexExtinguishFires::CTaskComplexExtinguishFires() { m_fireToExt = nullptr; }
 
 // 0x6c6510
 int CTaskComplexExtinguishFires::GetTaskType() { return 604; }
@@ -378,7 +378,7 @@ void* CTaskComplexExtinguishFires::CreateNextSubTask(void* p) {
     if (type != 203) {
         if (type == 903) {
             CFire* fire = Func_6c6530(ped);
-            if (field_c == fire) {
+            if (m_fireToExt == fire) {
                 CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
                 if (w && w->type == 42) // the extinguisher
                     return new CTaskSimpleGunControl(0, &fire->pos, 0, 5, 1, -1);
@@ -390,9 +390,9 @@ void* CTaskComplexExtinguishFires::CreateNextSubTask(void* p) {
             return 0;
     }
     CFire* fire = Func_6c6530(ped);
-    if (fire == field_c) {
+    if (fire == m_fireToExt) {
         fire->Func_549220();
-        field_c = nullptr;
+        m_fireToExt = nullptr;
     }
     return CreateFirstSubTask(ped);
 }
@@ -401,10 +401,10 @@ void* CTaskComplexExtinguishFires::CreateNextSubTask(void* p) {
 void* CTaskComplexExtinguishFires::CreateFirstSubTask(void* p) {
     CFire* fire = Func_6c6530((CPed*)p);
     if (!fire) {
-        field_c = nullptr;
+        m_fireToExt = nullptr;
         return 0;
     }
-    field_c = fire;
+    m_fireToExt = fire;
     return new CTaskComplexGoToPointAndStandStill(6, &fire->pos, g_8a2000, g_8bae00, 0, 0);
 }
 
@@ -416,14 +416,14 @@ void* CTaskComplexExtinguishFires::ControlSubTask(void* p) {
             CFire* fire = Func_6c6530(ped);
             if (!fire)
                 return 0;
-            if (field_c != fire) {
-                field_c = fire;
+            if (m_fireToExt != fire) {
+                m_fireToExt = fire;
                 ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&fire->pos, g_8a2000, g_8bae00, 0);
             }
         }
         return m_pSubTask;
     }
-    if (Func_6c6530(ped) != field_c && m_pSubTask->MakeAbortable(ped, 1, 0))
+    if (Func_6c6530(ped) != m_fireToExt && m_pSubTask->MakeAbortable(ped, 1, 0))
         return CreateFirstSubTask(ped);
     return m_pSubTask;
 }

@@ -3131,7 +3131,7 @@ bool IsVehiclePointerValid(char* p) {
 void VehicleDelete_71d2e0(void* p) { gVehiclePool->Delete((CVehiclePoolSlot*)p); }
 // names from gta-reversed (WaterCreatureManager_c, WaterCreature_c): see include/WaterCreatureManager.h
 // 0x71e570
-WaterCreature_c::WaterCreature_c() { field_8 = 0; }
+WaterCreature_c::WaterCreature_c() { m_pObject = 0; }
 // 0x71e590 target: ??1WaterCreature_c@@QAE@XZ
 WaterCreature_c::~WaterCreature_c() {}
 
@@ -9169,13 +9169,13 @@ void __fastcall DraftFunc_70ad60_71e5a0(CListLink* e, int unused) {
     gEntryFree_cbbfc8.AddToFront(e);
     // e is a WaterCreature_c (the manager's lists link them; the ctor 0x71e570 clears +0x8)
     WaterCreature_c* n = (WaterCreature_c*)e;
-    WorldRemove((char*)n->field_8);
-    char* o = (char*)n->field_8;
+    WorldRemove((char*)n->m_pObject);
+    char* o = (char*)n->m_pObject;
     if (o) {
         char* vt = *(char**)o;
         ((void(__fastcall*)(char*, char*, int))(*(void**)vt))(o, vt, 1);
     }
-    n->field_8 = 0;
+    n->m_pObject = 0;
     unsigned short dec = 0xffff;
     gNumTempObjects += dec;
 }
@@ -9193,12 +9193,12 @@ void WaterCreatureManager_c::Exit() {
         CListLink* next = node->next;
         gEntryUsed_cbbfd4.Remove(node);
         gEntryFree_cbbfc8.AddToFront(node);
-        WorldRemove((CEntity*)((WaterCreature_c*)node)->field_8);
-        unsigned int* code = (unsigned int*)((WaterCreature_c*)node)->field_8;
+        WorldRemove((CEntity*)((WaterCreature_c*)node)->m_pObject);
+        unsigned int* code = (unsigned int*)((WaterCreature_c*)node)->m_pObject;
         if (code) {
             (*(void(__stdcall**)(int)) * code)(1); // slot 0 is stdcall (callee pops)
         }
-        ((WaterCreature_c*)node)->field_8 = 0;
+        ((WaterCreature_c*)node)->m_pObject = 0;
         gNumTempObjects += 0xffff;
         node = next;
     }
@@ -9238,14 +9238,14 @@ int WaterCreatureManager_c::TryToFreeUpWaterCreatures(int numToFree) {
     while (cur != 0) {
         next = cur->next;
         WaterCreature_c* n = (WaterCreature_c*)cur;
-        if ((*(unsigned int*)((char*)n->field_8 + 0x1c) & 0x20000) != 0 &&
-            n->field_1c != 0) {
+        if ((*(unsigned int*)((char*)n->m_pObject + 0x1c) & 0x20000) != 0 &&
+            n->m_pFollowedCreature != 0) {
             gEntryUsed_cbbfd4.Remove(cur);
             gEntryFree_cbbfc8.AddToFront(cur);
-            WorldRemove((char*)n->field_8);
-            if (n->field_8 != 0)
-                delete (CObject*)n->field_8;
-            n->field_8 = 0;
+            WorldRemove((char*)n->m_pObject);
+            if (n->m_pObject != 0)
+                delete (CObject*)n->m_pObject;
+            n->m_pObject = 0;
             gNumTempObjects += 0xffff;
             done++;
             if (done >= numToFree)
@@ -9317,34 +9317,34 @@ bool WaterCreature_c::Init(int param_2, CVector* p, void* leader, float param_5,
     gObjectPool->creating = true;
     local_8 = 0;
     uVar4 = (uintptr_t)new CObject(*local_54[0], false);
-    this->field_8 = (int)uVar4;
+    this->m_pObject = (int)uVar4;
     gObjectPool->creating = false;
     local_8 = 0xffffffff;
-    if (this->field_8 == 0) {
+    if (this->m_pObject == 0) {
         ExceptionList = local_10;
         return 0;
     }
-    *(unsigned char*)(this->field_8 + 0x2f) = (unsigned char)gCurrArea;
-    ((CEntity*)this->field_8)->SetIsStatic(1);
-    puVar1 = (unsigned int*)(this->field_8 + 0x1c);
+    *(unsigned char*)(this->m_pObject + 0x2f) = (unsigned char)gCurrArea;
+    ((CEntity*)this->m_pObject)->SetIsStatic(1);
+    puVar1 = (unsigned int*)(this->m_pObject + 0x1c);
     *puVar1 = *puVar1 | 0x100000;
-    puVar1 = (unsigned int*)(this->field_8 + 0x40);
+    puVar1 = (unsigned int*)(this->m_pObject + 0x40);
     *puVar1 = *puVar1 & 0xfffffffd;
-    puVar1 = (unsigned int*)(this->field_8 + 0x1c);
+    puVar1 = (unsigned int*)(this->m_pObject + 0x1c);
     *puVar1 = *puVar1 & 0xfffffffe;
-    *(unsigned char*)(this->field_8 + 0x13c) = 5;
+    *(unsigned char*)(this->m_pObject + 0x13c) = 5;
     if ((param_2 == 3) || (param_2 == 4)) {
-        puVar1 = (unsigned int*)(this->field_8 + 0x1c);
+        puVar1 = (unsigned int*)(this->m_pObject + 0x1c);
         *puVar1 = *puVar1 | 0x4000;
     }
     this->m_nCreatureType = (unsigned char)param_2;
-    this->field_1c = (WaterCreature_c*)(intptr_t)param_4;
+    this->m_pFollowedCreature = (WaterCreature_c*)(intptr_t)param_4;
     this->m_bShouldBeDeleted = 0;
     if (param_4 == 0) {
         this->m_vecOffsetFromFollowed.z = 0;
         this->m_vecOffsetFromFollowed.y = 0;
         this->m_vecOffsetFromFollowed.x = 0;
-        ((CPlaceable*)(this->field_8))->SetPosnV((CVector*)(param_3));
+        ((CPlaceable*)(this->m_pObject))->SetPosnV((CVector*)(param_3));
         iVar5 = rand();
         this->m_fHeading =
             ((float)iVar5 / (float)g_8a1f20) * (float)g_8a1fb0 - (float)g_8a1fa8;
@@ -9369,7 +9369,7 @@ bool WaterCreature_c::Init(int param_2, CVector* p, void* leader, float param_5,
         local_20 = local_20 - local_14;
         this->m_vecOffsetFromFollowed.y = local_24;
         this->m_vecOffsetFromFollowed.z = local_20;
-        ((CPlaceable*)(this->field_8))->SetPosnV((CVector*)(&local_1c));
+        ((CPlaceable*)(this->m_pObject))->SetPosnV((CVector*)(&local_1c));
         if (*(int*)(*(int*)(param_4 + 8) + 0x14) == 0) {
             this->m_fHeading = *(float*)(*(int*)(param_4 + 8) + 0x10);
             local_38 = *(unsigned int*)(param_4 + 0x14);
@@ -9383,22 +9383,22 @@ bool WaterCreature_c::Init(int param_2, CVector* p, void* leader, float param_5,
     this->m_fDefaultSpeed = (float)fVar8;
     this->m_ucTargetSwimSpeed = 0;
     this->m_bChangedDir = 1;
-    if (*(int*)(this->field_8 + 0x14) == 0) {
-        *(float*)(this->field_8 + 0x10) = this->m_fHeading;
+    if (*(int*)(this->m_pObject + 0x14) == 0) {
+        *(float*)(this->m_pObject + 0x10) = this->m_fHeading;
     } else {
-        ((CMatrix*)*(int*)(this->field_8 + 0x14))->SetRotateZOnly((this->m_fHeading));
+        ((CMatrix*)*(int*)(this->m_pObject + 0x14))->SetRotateZOnly((this->m_fHeading));
     }
-    iVar5 = *(int*)(this->field_8 + 0x18);
+    iVar5 = *(int*)(this->m_pObject + 0x18);
     if (iVar5 != 0) {
         iVar5 = *(int*)(iVar5 + 4) + 0x10;
-        if (*(int*)(this->field_8 + 0x14) == 0) {
-            ((CSimpleTransform*)(this->field_8 + 4))->UpdateRwMatrix((float*)(iVar5));
+        if (*(int*)(this->m_pObject + 0x14) == 0) {
+            ((CSimpleTransform*)(this->m_pObject + 4))->UpdateRwMatrix((float*)(iVar5));
         } else {
-            ((CMatrix*)*(int*)(this->field_8 + 0x14))->UpdateRwMatrix((float*)(iVar5));
+            ((CMatrix*)*(int*)(this->m_pObject + 0x14))->UpdateRwMatrix((float*)(iVar5));
         }
     }
-    ((CEntity*)(this->field_8))->UpdateRwFrame();
-    WorldAdd((CEntity*)(this->field_8));
+    ((CEntity*)(this->m_pObject))->UpdateRwFrame();
+    WorldAdd((CEntity*)(this->m_pObject));
     gNumTempObjects = gNumTempObjects + 1;
     ExceptionList = local_10;
     return 1;
@@ -9486,7 +9486,7 @@ void WaterCreature_c::Update(float param_2) {
     float local_c;
     float local_8;
 
-    iVar7 = (intptr_t)this->field_1c;
+    iVar7 = (intptr_t)this->m_pFollowedCreature;
     ppuVar11 = (unsigned char**)gEntryTypes_94bbf8[(unsigned int)(this->m_nCreatureType)];
     puVar12 = local_6c;
     for (iVar10 = 0xb; iVar10 != 0; iVar10 = iVar10 + -1) {
@@ -9505,9 +9505,9 @@ void WaterCreature_c::Update(float param_2) {
         local_1c = this->m_vecOffsetFromFollowed.x + *pfVar8;
         local_18 = this->m_vecOffsetFromFollowed.y + pfVar8[1];
         local_14 = this->m_vecOffsetFromFollowed.z + pfVar8[2];
-        iVar7 = *(int*)(this->field_8 + 0x14);
+        iVar7 = *(int*)(this->m_pObject + 0x14);
         if (iVar7 == 0) {
-            pfVar8 = (float*)(this->field_8 + 4);
+            pfVar8 = (float*)(this->m_pObject + 4);
         } else {
             pfVar8 = (float*)(iVar7 + 0x30);
         }
@@ -9523,30 +9523,30 @@ void WaterCreature_c::Update(float param_2) {
             local_c = (float)fVar13;
             fVar13 = (double)LimitAngle(local_c);
             local_c = (float)fVar13;
-            if (*(int*)(this->field_8 + 0x14) == 0) {
-                *(float*)(this->field_8 + 0x10) = local_c;
+            if (*(int*)(this->m_pObject + 0x14) == 0) {
+                *(float*)(this->m_pObject + 0x10) = local_c;
             } else {
-                ((CMatrix*)*(int*)(this->field_8 + 0x14))->SetRotateZOnly(local_c);
+                ((CMatrix*)*(int*)(this->m_pObject + 0x14))->SetRotateZOnly(local_c);
             }
         }
         uVar5 = rand();
         local_c = (float)uVar5 * (float)g_8a1cf8;
         iVar7 = _ftol2_sse();
         if (iVar7 < 5) {
-            local_8 = this->field_1c->m_fDefaultSpeed;
+            local_8 = this->m_pFollowedCreature->m_fDefaultSpeed;
             iVar7 = rand();
             this->m_fDefaultSpeed =
                 (local_8 - local_54) * ((float)iVar7 / (float)g_8a1f20) + local_54;
         }
         local_c = this->m_fDefaultSpeed;
-        if ('\0' < this->field_1c->m_ucTargetSwimSpeed) {
-            local_c = this->field_1c->m_fCurSpeed;
+        if ('\0' < this->m_pFollowedCreature->m_ucTargetSwimSpeed) {
+            local_c = this->m_pFollowedCreature->m_fCurSpeed;
         }
         if (g_8a1f38 < local_10) {
             local_8 = local_10 - (float)g_8a1f70;
             local_c = local_8 * (float)g_8a2298 * local_c;
         }
-        iVar7 = this->field_8;
+        iVar7 = this->m_pObject;
         if (*(int*)(iVar7 + 0x14) == 0) {
             pfVar8 = (float*)(iVar7 + 4);
         } else {
@@ -9564,7 +9564,7 @@ void WaterCreature_c::Update(float param_2) {
         if ((fVar2 <= param_2) && (param_2 = 0.0, 0.0 < fVar1)) {
             param_2 = fVar1;
         }
-        pfVar8 = (float*)((CPlaceable*)(intptr_t)this->field_8)->GetForward((CVector*)local_40);
+        pfVar8 = (float*)((CPlaceable*)(intptr_t)this->m_pObject)->GetForward((CVector*)local_40);
         local_28 = param_2 * *pfVar8;
         local_24 = pfVar8[1] * param_2;
         local_20 = param_2 * pfVar8[2];
@@ -9581,7 +9581,7 @@ void WaterCreature_c::Update(float param_2) {
             *(float*)(*(int*)(iVar7 + 0x14) + 0x38) = local_14;
         }
         if (local_58 * (float)g_8a1f28 < local_10) {
-            this->field_1c = 0;
+            this->m_pFollowedCreature = 0;
         }
         goto LAB_0071f629;
     }
@@ -9595,9 +9595,9 @@ void WaterCreature_c::Update(float param_2) {
             local_c = (float)CONCAT13(1, (unsigned int)local_c);
         }
     }
-    iVar7 = *(int*)(this->field_8 + 0x14);
+    iVar7 = *(int*)(this->m_pObject + 0x14);
     if (iVar7 == 0) {
-        pfVar8 = (float*)(this->field_8 + 4);
+        pfVar8 = (float*)(this->m_pObject + 4);
     } else {
         pfVar8 = (float*)(iVar7 + 0x30);
     }
@@ -9610,8 +9610,8 @@ void WaterCreature_c::Update(float param_2) {
         (((local_8 = (float)_ftol2_sse(), (float)(int)local_8 < g_8a1f80 ||
                                                            ((*(unsigned char*)((char*)&(local_c) + 3)) != '\0')) ||
           (this->m_bChangedDir != '\0')))) {
-        iVar7 = this->field_8;
-        pfVar8 = (float*)((CPlaceable*)(intptr_t)this->field_8)->GetForward((CVector*)local_40);
+        iVar7 = this->m_pObject;
+        pfVar8 = (float*)((CPlaceable*)(intptr_t)this->m_pObject)->GetForward((CVector*)local_40);
         iVar10 = *(int*)(iVar7 + 0x14);
         if (iVar10 == 0) {
             pfVar9 = (float*)(iVar7 + 4);
@@ -9634,7 +9634,7 @@ void WaterCreature_c::Update(float param_2) {
             this->m_bChangedDir = 1;
         }
     }
-    iVar7 = this->field_8;
+    iVar7 = this->m_pObject;
     if (*(int*)(iVar7 + 0x14) == 0) {
         local_c = *(float*)(iVar7 + 0x10);
     } else {
@@ -9699,10 +9699,10 @@ void WaterCreature_c::Update(float param_2) {
             this->m_fHeading = local_10;
             local_8 = local_10;
             if (((cVar4 == '\0') || (cVar4 == '\x01')) || (cVar4 == '\x02')) {
-                if (*(int*)(this->field_8 + 0x14) == 0) {
-                    *(float*)(this->field_8 + 0x10) = local_10;
+                if (*(int*)(this->m_pObject + 0x14) == 0) {
+                    *(float*)(this->m_pObject + 0x10) = local_10;
                 } else {
-                    ((CMatrix*)*(int*)(this->field_8 + 0x14))->SetRotateZOnly(local_10);
+                    ((CMatrix*)*(int*)(this->m_pObject + 0x14))->SetRotateZOnly(local_10);
                 }
             }
         }
@@ -9733,8 +9733,8 @@ void WaterCreature_c::Update(float param_2) {
         }
         this->m_fCurSpeed = local_10;
     }
-    iVar7 = this->field_8;
-    pfVar8 = (float*)((CPlaceable*)(intptr_t)this->field_8)->GetForward((CVector*)local_40);
+    iVar7 = this->m_pObject;
+    pfVar8 = (float*)((CPlaceable*)(intptr_t)this->m_pObject)->GetForward((CVector*)local_40);
     local_28 = param_2 * *pfVar8;
     local_24 = pfVar8[1] * param_2;
     local_20 = param_2 * pfVar8[2];
@@ -9757,9 +9757,9 @@ void WaterCreature_c::Update(float param_2) {
     }
 LAB_0071f629:
     if (((char)this->m_nCreatureType == '\x03') || ((char)this->m_nCreatureType == '\x04')) {
-        iVar7 = *(int*)(this->field_8 + 0x14);
+        iVar7 = *(int*)(this->m_pObject + 0x14);
         if (iVar7 == 0) {
-            pfVar8 = (float*)(this->field_8 + 4);
+            pfVar8 = (float*)(this->m_pObject + 4);
         } else {
             pfVar8 = (float*)(iVar7 + 0x30);
         }
@@ -9769,28 +9769,28 @@ LAB_0071f629:
         cVar4 = GetWaterLevel(local_1c, local_18, local_14, (float*)(&param_2), 1, (CVector*)0);
         if (cVar4 != '\0') {
             local_14 = param_2 - (float)g_8a1fc0;
-            ((CPlaceable*)(this->field_8))->SetPosnV((CVector*)(&local_1c));
+            ((CPlaceable*)(this->m_pObject))->SetPosnV((CVector*)(&local_1c));
         }
     }
-    iVar7 = *(int*)(this->field_8 + 0x18);
+    iVar7 = *(int*)(this->m_pObject + 0x18);
     if (iVar7 != 0) {
         iVar7 = *(int*)(iVar7 + 4) + 0x10;
-        if (*(int*)(this->field_8 + 0x14) == 0) {
-            ((CSimpleTransform*)(this->field_8 + 4))->UpdateRwMatrix((float*)(iVar7));
+        if (*(int*)(this->m_pObject + 0x14) == 0) {
+            ((CSimpleTransform*)(this->m_pObject + 4))->UpdateRwMatrix((float*)(iVar7));
         } else {
-            ((CMatrix*)*(int*)(this->field_8 + 0x14))->UpdateRwMatrix((float*)(iVar7));
+            ((CMatrix*)*(int*)(this->m_pObject + 0x14))->UpdateRwMatrix((float*)(iVar7));
         }
     }
-    ((CEntity*)(this->field_8))->UpdateRwFrame();
-    WorldRemove((CEntity*)(this->field_8));
-    WorldAdd((CEntity*)(this->field_8));
+    ((CEntity*)(this->m_pObject))->UpdateRwFrame();
+    WorldRemove((CEntity*)(this->m_pObject));
+    WorldAdd((CEntity*)(this->m_pObject));
     pfVar8 = (float*)(((unsigned)(uintptr_t)gCamera.m_matrix) + 0x30);
     if (((unsigned)(uintptr_t)gCamera.m_matrix) == 0) {
         pfVar8 = &gCamera.m_placement.x;
     }
-    iVar7 = *(int*)(this->field_8 + 0x14);
+    iVar7 = *(int*)(this->m_pObject + 0x14);
     if (iVar7 == 0) {
-        pfVar9 = (float*)(this->field_8 + 4);
+        pfVar9 = (float*)(this->m_pObject + 4);
     } else {
         pfVar9 = (float*)(iVar7 + 0x30);
     }

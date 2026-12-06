@@ -10,12 +10,12 @@ CTaskSimpleChoking* Func_640180(int a0, CTaskSimpleChoking* p1); // 0x640180 the
 // 0x6403d0
 void CTaskSimpleChoking::Func_6403d0(CPed* ped, int attacker, unsigned char b) {
     m_IsTeargas = b;
-    if (attacker != (int)(intptr_t)field_8) {
-        if (field_8)
-            field_8->CleanUpOldReference((CEntity**)&field_8);
-        field_8 = (CPed*)(intptr_t)attacker;
+    if (attacker != (int)(intptr_t)m_Attacker) {
+        if (m_Attacker)
+            m_Attacker->CleanUpOldReference((CEntity**)&m_Attacker);
+        m_Attacker = (CPed*)(intptr_t)attacker;
         if (attacker)
-            ((CEntity*)attacker)->RegisterReference((CEntity**)&field_8);
+            ((CEntity*)attacker)->RegisterReference((CEntity**)&m_Attacker);
     }
     if (field_19)
         field_19 = 0;

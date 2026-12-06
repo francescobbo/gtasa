@@ -28,7 +28,7 @@ public:
             unsigned char shininess;    // +0x4
             char pad_5;
             unsigned short renderFrameCount; // +0x6 (ctor 0x5f4760 stores a word there)
-            struct RwTexture* field_8;       // +0x8 (ctor 0x5f4760 zeroes it; 0x5f5d90 / 0x5f29a0 store a texture, set its +0x50 filter)
+            struct RwTexture* Texture;       // +0x8 (ctor 0x5f4760 zeroes it; 0x5f5d90 / 0x5f29a0 store a texture, set its +0x50 filter)
         };
         int dword[3];
     };

@@ -1002,7 +1002,7 @@ CustomEnvMapPipeMaterialData* Func_5f4760(CustomEnvMapPipeMaterialData* p0) {
     p0->transScaleX = 8;
     p0->transScaleY = 8;
     p0->shininess = 255;
-    p0->field_8 = nullptr;
+    p0->Texture = nullptr;
     p0->renderFrameCount = 0;
     return p0;
 }
@@ -1554,7 +1554,7 @@ void SetEnvMapTexture_5f5d90(char* mat, int tex) {
         return;
     if (!tex) {
         RwTexture* t = mat ? *(RwTexture**)(*(char**)(gPluginMatFx_d266ac + mat) + 4) : 0;
-        e->field_8 = t;
+        e->Texture = t;
         CustomEnvMapPipeMaterialDataPool* p = gEnvMatPool_5f4;
         float coef = e->shininess * 0.003921568859368563;
         if (!t || coef == 0.0f) {
@@ -1563,9 +1563,9 @@ void SetEnvMapTexture_5f5d90(char* mat, int tex) {
             e = &gDefaultEnvMat_5f4;
         }
     } else
-        e->field_8 = (RwTexture*)(intptr_t)tex;
-    if (e->field_8)
-        *(short*)((char*)e->field_8 + 0x50) = 0x1102;
+        e->Texture = (RwTexture*)(intptr_t)tex;
+    if (e->Texture)
+        *(short*)((char*)e->Texture + 0x50) = 0x1102;
 }
 
 // Plugins 0x253f2fc, 0x253f2f4, 0x253f2f6.
@@ -1580,7 +1580,7 @@ int Func_5f5ff0() {
     }
     gDefaultEnvMat_5f4.dword[0] = 0x08080808;
     gDefaultEnvMat_5f4.shininess = 0xff;
-    gDefaultEnvMat_5f4.field_8 = 0;
+    gDefaultEnvMat_5f4.Texture = 0;
     gDefaultEnvMat_5f4.renderFrameCount = 0;
     gPlugin_943ffc = Func_780590(4, 0x253f2f4, Func_5f4910, EnvAtmPluginFree, EnvAtmCopy);
     if (gPlugin_943ffc < 0)
@@ -3135,7 +3135,7 @@ void Func_5f29a0(int param_1, int param_2) {
         if (!o && param_1) {
             o = (char*)*(int*)(*(int*)((unsigned int)gPluginMatFx_d266ac + param_1) + 4);
         }
-        e->field_8 = (RwTexture*)o;
+        e->Texture = (RwTexture*)o;
         if (o) {
             (*(short*)(o + 0x50)) = 0x1102; // the texture's filter / addressing
         }

@@ -30,14 +30,14 @@ void* CTaskComplexEnterCarAsDriverTimed::CreateFirstSubTask(void* p) {
 
 // 0x664560
 void* CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(void* p) {
-    if (!field_c)
+    if (!m_TargetCar)
         return 0;
     if (m_Time >= 0) {
         m_Timer.start = gTimeMs;
         m_Timer.length = m_Time;
         m_Timer.set = true;
     }
-    CTaskComplexEnterCarAsPassenger* t = new CTaskComplexEnterCarAsPassenger(field_c, field_14, m_ShouldCarryOnAfterFallingOff);
+    CTaskComplexEnterCarAsPassenger* t = new CTaskComplexEnterCarAsPassenger(m_TargetCar, field_14, m_ShouldCarryOnAfterFallingOff);
     t->m_MoveState = m_MoveState; // sic: no null check
     return t;
 }
@@ -48,12 +48,12 @@ void* CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(void* p) {
 void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_20) {
-        if (field_10 && ((CPed*)field_10)->IsPlayer()) {
+        if (m_WaitForPed && ((CPed*)m_WaitForPed)->IsPlayer()) {
             if (ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x327)) {
                 field_20 = true;
                 ped->Say(0x23, 0, 1.0f, 0, 0, 0);
             }
-        } else if (!field_20 && !field_10) {
+        } else if (!field_20 && !m_WaitForPed) {
             CPedGroup* g = FindPedGroupOf(ped);
             if (g) {
                 CPed* leader = g->membership.GetLeader();
@@ -64,9 +64,9 @@ void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
             }
         }
     }
-    if (field_c && m_pSubTask->GetTaskType() == 0x387) {
+    if (m_Car && m_pSubTask->GetTaskType() == 0x387) {
         CVector pt;
-        bool hit = NearestObjectOutlinePointToPed((CEntity*)ped, (CEntity*)field_c, &pt);
+        bool hit = NearestObjectOutlinePointToPed((CEntity*)ped, (CEntity*)m_Car, &pt);
         CTaskComplexGoToPointAndStandStill* go = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
         CVector* tgt = (CVector*)((char*)go + 0x10); // its target
         float dx = pt.x - tgt->x;
@@ -77,7 +77,7 @@ void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
             if (d > 0.025)
                 go->SetTarget(&pt, 1.5f, 2.0f, 0);
         } else if (d > 0.025) {
-            CEntity* veh = (CEntity*)field_c;
+            CEntity* veh = (CEntity*)m_Car;
             float r = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24) + 1.5;
             CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
             go->SetTarget(pos, r, 2.0f, 0);
@@ -90,29 +90,29 @@ void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
 CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x2cf:
-            return new CTaskSimpleCarDriveTimed(field_c, 0);
+            return new CTaskSimpleCarDriveTimed(m_Car, 0);
         case 0x2c8: {
             CTaskComplexEnterCarAsPassengerTimed* t;
             if (field_18)
-                t = new CTaskComplexEnterCarAsPassengerTimed(field_c, Func_6758b0(field_c, 0), -1, true);
+                t = new CTaskComplexEnterCarAsPassengerTimed(m_Car, Func_6758b0(m_Car, 0), -1, true);
             else
-                t = new CTaskComplexEnterCarAsPassengerTimed(field_c, 0, -1, true);
+                t = new CTaskComplexEnterCarAsPassengerTimed(m_Car, 0, -1, true);
             t->m_MoveState = field_1c; // sic: no null check
             return t;
         }
         case 0xf4: {
             CTaskComplexSequence* seq = new CTaskComplexSequence();
-            seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_c, 0.5f, 0.2f));
+            seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)m_Car, 0.5f, 0.2f));
             seq->AddTask(new CTaskSimpleStandStill(1000, false, false, 8.0f));
             return seq;
         }
         case 0x341:
-            return new CTaskSimpleWaitUntilPedIsInCar(field_10);
+            return new CTaskSimpleWaitUntilPedIsInCar(m_WaitForPed);
         case 0x387: {
             CVector pt;
-            if (NearestObjectOutlinePointToPed((CEntity*)ped, (CEntity*)field_c, &pt))
+            if (NearestObjectOutlinePointToPed((CEntity*)ped, (CEntity*)m_Car, &pt))
                 return new CTaskComplexGoToPointAndStandStill(field_1c, &pt, 1.5f, 2.0f, 0, 0);
-            CEntity* veh = (CEntity*)field_c;
+            CEntity* veh = (CEntity*)m_Car;
             float r = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24) + 1.5;
             CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
             return new CTaskComplexGoToPointAndStandStill(field_1c, pos, r, 2.0f, 0, 0);

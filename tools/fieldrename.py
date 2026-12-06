@@ -93,6 +93,8 @@ def main():
         l = l.split("#")[0].split()
         if len(l) >= 2 and "::" in l[0]:
             cls, old = l[0].rsplit("::", 1)
+            if not re.fullmatch(r"[A-Za-z_]\w*", l[1]):
+                sys.exit(f"{l[0]}: `{l[1]}` is not an identifier")
             want[(cls, old)] = l[1]
     db = json.load(open(DB))
     with multiprocessing.Pool(max(2, os.cpu_count() - 2), init, (want,)) as p:

@@ -7,7 +7,7 @@
 // 0x6556f0
 CTaskComplexUseAttractorPartner::CTaskComplexUseAttractorPartner(char a0, const CScriptedEffectPair* a1) {
     m_IsLeader = a0;
-    field_10 = a1;
+    m_CurrentFxPair = a1;
 }
 
 // 0x655720

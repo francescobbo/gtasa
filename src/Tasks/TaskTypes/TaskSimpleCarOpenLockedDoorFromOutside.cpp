@@ -20,8 +20,8 @@ CTask* Emit_CTaskSimpleCarOpenLockedDoorFromOutside_ctor(CVehicle* a0, int a1, i
 CTaskSimpleCarOpenLockedDoorFromOutside::~CTaskSimpleCarOpenLockedDoorFromOutside() {
     if (m_veh)
         m_veh->CleanUpOldReference((CEntity**)&m_veh);
-    if (field_c)
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_anim)
+        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x66b0c0
@@ -30,8 +30,8 @@ int CTaskSimpleCarOpenLockedDoorFromOutside::GetTaskType() { return 803; }
 // 0x66b140
 bool CTaskSimpleCarOpenLockedDoorFromOutside::MakeAbortable(void* p0, int a1, void* p2) {
     if (a1 == 2) {
-        if (field_c) {
-            field_c->blendDelta = -1000.0f;
+        if (m_anim) {
+            m_anim->blendDelta = -1000.0f;
         }
         return true;
     }
@@ -40,7 +40,7 @@ bool CTaskSimpleCarOpenLockedDoorFromOutside::MakeAbortable(void* p0, int a1, vo
 
 // 0x66b170
 bool CTaskSimpleCarOpenLockedDoorFromOutside::SetPedPosition(void* ped) {
-    ((CLineUp*)field_18)->Func_677940((CPed*)ped, m_veh, field_c);
+    ((CLineUp*)field_18)->Func_677940((CPed*)ped, m_veh, m_anim);
     return true;
 }
 
@@ -50,7 +50,7 @@ bool CTaskSimpleCarOpenLockedDoorFromOutside::ProcessPed(void* ped) {
         return true;
     if (!m_veh)
         return true;
-    if (!field_c)
+    if (!m_anim)
         StartAnim_6705d0((CPed*)ped);
     return false;
 }

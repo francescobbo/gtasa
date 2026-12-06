@@ -450,7 +450,7 @@ class CTaskAllocator* Func_616ee0(CEvent* e, CPedGroup* g, CPed* p) {
 // 0x616fb0
 class CTaskAllocator* Func_616fb0(CEvent* e, CPedGroup* g, CPed* p) {
     int task = ((CEventSexyPed*)e)->field_e;
-    CPed* o = ((CEventSexyPed*)e)->field_14;
+    CPed* o = ((CEventSexyPed*)e)->m_SexyPed;
     if (!o || InGroup_617(g, o))
         return 0;
     if (g == PlayerGroup_617())
@@ -693,7 +693,7 @@ CTaskAllocator* Func_617ba0(CEvent* e, CPedGroup* g, CPed* p) {
 // the ped at +0x18: 0x5de attack, 0x5df kill on foot, 0x5e1 flee, 0x5e6 each alone, 0x5ec drive-by
 // 0x617cd0
 CTaskAllocator* Func_617cd0(CEvent* e, CPedGroup* g, CPed* p) {
-    CPed* src = (CPed*)((CEventVehicleDamage*)e)->field_18;
+    CPed* src = (CPed*)((CEventVehicleDamage*)e)->m_attacker;
     if (!src || (src->m_type & 7) != 3)
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
@@ -1143,7 +1143,7 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     yaw = LimitAngle(yaw - m_ped->m_fCurrentRotation);
     m_flags = (m_flags & ~1) | 2;
     void* h = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
-    int i = RpHAnimIDGetIndex(h, m_ped->field_488[16]->nodeId);
+    int i = RpHAnimIDGetIndex(h, m_ped->m_apBones[16]->nodeId);
     float* m = (float*)RwMatrixCreate();
     float* src = (float*)(RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
     for (int k = 0; k < 16; k++)
@@ -1172,7 +1172,7 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
         axis.y = -(float)sin(ang);
         axis.z = (float)cos(ang);
     }
-    void* bone = m_ped->field_488[1]->frame;
+    void* bone = m_ped->m_apBones[1]->frame;
     RwFrameRotate_81ffd0(bone, &axis, (float)(field_8 * 180.0 / (double)PI), 2);
     RwFrameRotate_81ffd0(bone, &g_9456dc, (float)(field_4 * 180.0 / (double)PI), 2);
     m_ped->field_470 |= 0x4000;
@@ -1245,10 +1245,10 @@ void CPedIK::Func_619f90(CVector* target) {
     }
     if (g_945718) {
         double h = a * 0.5;
-        RwFrameRotate_81ffd0(p->field_488[17]->frame, &g_9456dc, (float)(h * 180.0 / (double)PI), 2);
+        RwFrameRotate_81ffd0(p->m_apBones[17]->frame, &g_9456dc, (float)(h * 180.0 / (double)PI), 2);
         a = (float)h;
     }
-    RwFrameRotate_81ffd0(m_ped->field_488[1]->frame, &g_9456dc, (float)(a * 180.0 / (double)PI), 2);
+    RwFrameRotate_81ffd0(m_ped->m_apBones[1]->frame, &g_9456dc, (float)(a * 180.0 / (double)PI), 2);
 }
 
 // 0x61a140

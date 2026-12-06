@@ -35,7 +35,7 @@ CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
     m_PlayerIdlesAnimBlockId = CAnimManager::GetAnimationBlockIndex("playidles");
     m_FrameCounter = gFrameCounter;
     field_10 = 0;
-    field_18 = 0;
+    m_LookingAtEntity = 0;
 }
 
 // 0x6b2410
@@ -577,14 +577,14 @@ look:
                         int part = t->m_type == 3 ? 5 : -1;
                         gIkMgr.Func_636750("ProcPlyrWeapon", ped, t, 9999999, part, 0, 0, 0.25f, 500, 3, 0);
                     }
-                    field_18 = t;
+                    m_LookingAtEntity = t;
                     return;
                 }
             }
         }
-        if (field_18 && gIkMgr.Func_635f30(ped) && (CEntity*)gIkMgr.Func_635f70(ped) == field_18)
+        if (m_LookingAtEntity && gIkMgr.Func_635f30(ped) && (CEntity*)gIkMgr.Func_635f70(ped) == m_LookingAtEntity)
             gIkMgr.Func_636020(ped, 250);
-        field_18 = t;
+        m_LookingAtEntity = t;
     }
 }
 

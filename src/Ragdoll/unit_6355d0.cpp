@@ -95,7 +95,7 @@ void IKChain_c::Func_635630() {
         axis.z = toEnd.x * toTarget.y - toEnd.y * toTarget.x;
         char* parent = b->field_2c;
         RtQuat pq, inv;
-        RtQuatConvertFromMatrix(&pq, parent ? (void*)(parent + 0x3c) : (void*)this->field_14);
+        RtQuatConvertFromMatrix(&pq, parent ? (void*)(parent + 0x3c) : (void*)this->m_PivotBoneMatrix);
         float n = pq.x * pq.x + pq.y * pq.y + pq.z * pq.z + pq.w * pq.w;
         if (n > 0.0f) { // sic: inv stays uninitialised otherwise
             float r = 1.0f / n;
@@ -111,7 +111,7 @@ void IKChain_c::Func_635630() {
         if (g_946362_636)
             b->Func_635420(this->m_Blend);
         parent = b->field_2c;
-        b->Func_634990(parent ? (void*)(parent + 0x3c) : (void*)this->field_14);
+        b->Func_634990(parent ? (void*)(parent + 0x3c) : (void*)this->m_PivotBoneMatrix);
     }
 }
 
@@ -162,7 +162,7 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
     this->m_BonesCount = 0;
     void* h = GetAnimHierarchyFromSkinClump(this->m_Ped->m_rwObject);
     int idx = RpHAnimIDGetIndex(h, endId);
-    this->field_14 = (RwMatrix*)(intptr_t)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40);
+    this->m_PivotBoneMatrix = (RwMatrix*)(intptr_t)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40);
     this->m_PivotBone = (short)endId;
     CIKBone* tmp[33];
     int id = boneId;
@@ -323,8 +323,8 @@ void IKChain_c::Func_636250(float t) {
     char* q = (char*)this;
     void* h = GetAnimHierarchyFromSkinClump(this->m_Ped->m_rwObject);
     int idx = RpHAnimIDGetIndex(h, this->m_PivotBone);
-    this->field_14 = (RwMatrix*)(intptr_t)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40);
-    m_Bones[this->m_BonesCount - 1]->Func_634990((void*)this->field_14);
+    this->m_PivotBoneMatrix = (RwMatrix*)(intptr_t)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40);
+    m_Bones[this->m_BonesCount - 1]->Func_634990((void*)this->m_PivotBoneMatrix);
     Func_635630();
     for (int i = 0; i < this->m_BonesCount; i++)
         m_Bones[i]->Func_634b20(this->m_Blend);

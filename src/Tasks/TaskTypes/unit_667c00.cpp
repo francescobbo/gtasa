@@ -30,7 +30,7 @@ void* AllocateObjectDetourRoute(int size); // 0x4680e0
 // 0x667c00
 // the second argument is a list: a count, then 3-int items, copied into a 100-byte pool block
 CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(int a0, int list, float f0, int a1, int a2, float f1, int a3) {
-    field_c = (CVehicle*)(intptr_t)a0;
+    m_veh = (CVehicle*)(intptr_t)a0;
     int* block = (int*)AllocateObjectDetourRoute(100);
     if (block) {
         block[0] = *(int*)list;
@@ -48,7 +48,7 @@ CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(int a0, int list, float
         }
     }
     m_cruiseSpeed = f0;
-    field_10 = (CPointRoute*)block;
+    m_route = (CPointRoute*)block;
     m_targetRadius = f1;
     m_drivingStyle = a3;
     m_mode = a1;
@@ -61,8 +61,8 @@ int CTaskComplexDrivePointRoute::GetTaskType() { return 721; }
 
 // 0x667cd0
 CTaskComplexDrivePointRoute::~CTaskComplexDrivePointRoute() {
-    if (field_10) {
-        Func_4680f0((intptr_t)field_10);
+    if (m_route) {
+        Func_4680f0((intptr_t)m_route);
         return;
     }
 }
@@ -109,11 +109,11 @@ void* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(void* p) {
 
 // 0x667fc0
 void* CTaskComplexShuffleSeats::CreateFirstSubTask(void* p) {
-    if (field_c) {
-        if (Func_6755e0(field_c)) {
+    if (m_Veh) {
+        if (Func_6755e0(m_Veh)) {
             if (Func_675600(p)) {
                 Func_661020((CPed*)p);
-                return new CTaskSimpleCarShuffle(field_c, field_10, (CLineUp*)(intptr_t)field_24);
+                return new CTaskSimpleCarShuffle(m_Veh, field_10, (CLineUp*)(intptr_t)field_24);
             }
         }
     }
@@ -121,7 +121,7 @@ void* CTaskComplexShuffleSeats::CreateFirstSubTask(void* p) {
 }
 
 // 0x6682d0
-CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute((intptr_t)field_c, (intptr_t)field_10, m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle); }
+CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute((intptr_t)m_veh, (intptr_t)m_route, m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle); }
 
 // 0x668090
 CTask* CTaskComplexEnterCarAsDriver::Clone() {
@@ -237,7 +237,7 @@ void* TaskNew(unsigned size); // 0x639c00 operator new (TaskNew)
 // 0x6687d0
 void* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(void* p) {
     char* t = (char*)this;
-    if (!this->field_c)
+    if (!this->m_Car)
         return 0;
     void* ev_obj = this->m_pSubTask;
     int ev = ((int(__thiscall*)(void*))(*(void***)ev_obj)[4])(ev_obj);
@@ -252,18 +252,18 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(void* p) {
             this->field_14 += 1;
             if (this->field_14 > 0xf)
                 return 0;
-            if (!this->field_c)
+            if (!this->m_Car)
                 return 0;
             return CreateSubTask(0xf4, (CPed*)p);
         }
     } else if (ev != 0x341) {
         if (ev != 0x387)
             return 0;
-        if (!this->field_10)
+        if (!this->m_WaitForPed)
             return 0;
-        return new CTaskSimpleWaitUntilPedIsInCar(this->field_10);
+        return new CTaskSimpleWaitUntilPedIsInCar(this->m_WaitForPed);
     }
-    if (!this->field_c)
+    if (!this->m_Car)
         return 0;
     return CreateSubTask(0x2c8, (CPed*)p);
 }
@@ -275,11 +275,11 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
     char* t = (char*)this;
     char* ped = (char*)p;
     if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(void**)(ped + 0x58c) &&
-        *(void**)(ped + 0x58c) == this->field_c && ((CVehicle*)*(void**)(ped + 0x58c))->Func_70bc60((CPed*)ped)) {
-        return new CTaskSimpleCarDriveTimed(this->field_c, 0);
+        *(void**)(ped + 0x58c) == this->m_Car && ((CVehicle*)*(void**)(ped + 0x58c))->Func_70bc60((CPed*)ped)) {
+        return new CTaskSimpleCarDriveTimed(this->m_Car, 0);
     }
-    if (this->field_10 == 0 && this->field_c) {
-        void* veh = this->field_c;
+    if (this->m_WaitForPed == 0 && this->m_Car) {
+        void* veh = this->m_Car;
         CTaskComplexEnterCarAsPassengerTimed* r;
         if (this->field_18) {
             int door = Func_6758b0((CVehicle*)veh, 0);
@@ -292,7 +292,7 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
         r->m_MoveState = this->field_1c;
         return r;
     }
-    if (!this->field_c)
+    if (!this->m_Car)
         return 0;
     return CreateSubTask(0x387, (CPed*)p);
 }

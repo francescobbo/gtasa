@@ -179,11 +179,11 @@ void CProcObjectMan::Func_5bb340() {
             CProcObjectListItem* next = (CProcObjectListItem*)node->m_node.next;
             infos[i].m_list.Remove((CListLink*)node);
             g_c49928.AddToFront((CListLink*)node);
-            CObject* obj = node->field_8;
+            CObject* obj = node->m_Obj;
             obj->DeleteRwObject();
             WorldRemove(obj);
             delete obj;
-            node->field_8 = 0;
+            node->m_Obj = 0;
             node = next;
         }
     }

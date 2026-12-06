@@ -5,8 +5,8 @@
 
 // 0x6555d0
 CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor* a0) {
-    field_c = a0;
-    field_10 = 0;
+    m_Attractor = a0;
+    m_Partner = 0;
     field_14 = 0;
     field_18 = 0;
     field_1c = 0;
@@ -18,17 +18,17 @@ int CTaskComplexUsePairedAttractor::GetTaskType() { return 246; }
 
 // 0x655620
 void CTaskComplexUsePairedAttractor::Func_655620(CPed* ref, char b, int c) {
-    field_10 = ref;
-    ref->RegisterReference((CEntity**)&field_10);
+    m_Partner = ref;
+    ref->RegisterReference((CEntity**)&m_Partner);
     field_14 = b;
     field_18 = c;
 }
 
 // 0x655650
 void CTaskComplexUsePairedAttractor::Func_655650() {
-    if (field_10) {
-        field_10->CleanUpOldReference((CEntity**)&field_10);
-        field_10 = 0;
+    if (m_Partner) {
+        m_Partner->CleanUpOldReference((CEntity**)&m_Partner);
+        m_Partner = 0;
     }
     field_18 = 0;
     field_14 = 0;

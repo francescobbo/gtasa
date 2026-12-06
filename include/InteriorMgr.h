@@ -54,9 +54,9 @@ struct InteriorGroup_c {
     void SetupHousePeds();                 // 0x5ac290
     // +0x0..0xb: the list node {prev, next, entity} (the 0x4b02c0 pair): Next() / Entity() read it
     InteriorGroup_c* Next() { return (InteriorGroup_c*)m_pair.next; }
-    CEntity* Entity() { return field_8; }
+    CEntity* Entity() { return m_pEntity; }
     CFxListItem m_pair;
-    CEntity* field_8;     // +0x8 the entity
+    CEntity* m_pEntity;     // +0x8 the entity
     char m_id;            // +0xc (given to CPathFind by 0x5ab1a0 / 0x5aae60)
     char m_groupId;       // +0xd
     char m_groupType;     // +0xe 0 house, 1 shop, 2 office (gta-reversed eInteriorGroupType)

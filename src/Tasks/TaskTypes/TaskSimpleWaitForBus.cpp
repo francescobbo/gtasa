@@ -7,7 +7,7 @@
 #include "Timer.h"
 
 // 0x654dc0
-CTaskSimpleWaitForBus::CTaskSimpleWaitForBus() { field_8 = 0; }
+CTaskSimpleWaitForBus::CTaskSimpleWaitForBus() { m_bus = 0; }
 
 // 0x654de0
 int CTaskSimpleWaitForBus::GetTaskType() { return 238; }
@@ -28,7 +28,7 @@ bool CTaskSimpleWaitForBus::ProcessPed(void* p) {
             float* mv = (float*)(veh + 0x44);
             float sq = mv[1] * mv[1] + mv[0] * mv[0] + mv[2] * mv[2];
             if (sq < 0.0001 && (unsigned char)veh[0x484] < (int)(unsigned char)veh[0x488] - 1) {
-                field_8 = (CVehicle*)veh;
+                m_bus = (CVehicle*)veh;
                 return true;
             }
         }

@@ -286,8 +286,8 @@ public:
     float m_fWideScreenReductionAmount; // +0x16c (gta-reversed name; 1.0 while widescreen)
     float m_fStartingFOVForInterPol; // +0x170 (gta-reversed name)
     CCam m_cams[3]; // +0x174 (0x238 bytes each)
-    CGarage* field_81c; // +0x81c a garage the camera is in (cast to the garage record, 0x536..); zeroed by 0x5d99d0
-    CGarage* field_820; // +0x820 (zeroed by 0x5d99d0)
+    CGarage* m_pToGarageWeAreIn; // +0x81c a garage the camera is in (cast to the garage record, 0x536..); zeroed by 0x5d99d0
+    CGarage* m_pToGarageWeAreInForHackAvoidFirstPerson; // +0x820 (zeroed by 0x5d99d0)
     short field_824; // +0x824 a requested mode (0x536010 uses it when non-zero)
     char pad_826[0x830 - 0x826]; // +0x826
     short field_830; // +0x830

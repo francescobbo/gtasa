@@ -374,7 +374,7 @@ void CAEPedlessSpeechAudioEntity::UpdateParameters(CAESound* a0, short a1) {
     } else {
         *(short*)s = 5;
         if (!this->m_IsFrontend && sound->m_Event == 0x34) {
-            char* e = ((char*)this->field_114);
+            char* e = ((char*)this->m_AttachedTo);
             if (e) {
                 CVector p = *EntityPos_4ef(e);
                 sound->SetPosition(p);
@@ -387,7 +387,7 @@ void CAEPedlessSpeechAudioEntity::UpdateParameters(CAESound* a0, short a1) {
 void CAEPedlessSpeechAudioEntity::Initialise() {
     this->m_Entity = 0;
     this->m_EventVolume = -100.0f;
-    this->field_114 = 0;
+    this->m_AttachedTo = 0;
     this->field_a0 = 0;
     this->m_LastGCtx = -1;
     for (int i = 0; i < 19; i++)
@@ -672,9 +672,9 @@ void CAEPedlessSpeechAudioEntity::Terminate() {
     this->field_a0 = 0;
     this->m_SoundID = -1;
     this->m_BankID = -1;
-    if (((void*)this->field_114)) {
-        (((CEntity*)this->field_114))->CleanUpOldReference((CEntity**)&this->field_114);
-        this->field_114 = 0;
+    if (((void*)this->m_AttachedTo)) {
+        (((CEntity*)this->m_AttachedTo))->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
+        this->m_AttachedTo = 0;
     }
 }
 
@@ -686,7 +686,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     front.x = 0.0f;
     front.y = 1.0f;
     front.z = 0.0f;
-    char* e = ((char*)this->field_114);
+    char* e = ((char*)this->m_AttachedTo);
     if (!e) {
         ((CAEPedSpeechAudioEntity*)this)->StopCurrentSpeechAndClearSlot();
         return;
@@ -707,10 +707,10 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     }
     if (this->m_IsForcedAudible)
         this->m_Sound.m_Volume = gSpeech_9382bc;
-    if (((void*)this->field_114)) {
-        snd->RegisterWithPhysicalEntity(((void*)this->field_114));
-        (((CEntity*)this->field_114))->CleanUpOldReference((CEntity**)&this->field_114);
-        this->field_114 = 0;
+    if (((void*)this->m_AttachedTo)) {
+        snd->RegisterWithPhysicalEntity(((void*)this->m_AttachedTo));
+        (((CEntity*)this->m_AttachedTo))->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
+        this->m_AttachedTo = 0;
     }
     this->field_a0 = AESoundManager.RequestNewSound(snd);
     if (this->field_a0) {
@@ -1512,7 +1512,7 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, int e, int delay, 
     short n = GetSoundAndBankIDs((short)s, (char*)&force);
     if (n < 0)
         return -1;
-    CEntity** ref = &this->field_114;
+    CEntity** ref = &this->m_AttachedTo;
     if (*ref) {
         (*ref)->CleanUpOldReference((CEntity**)ref);
         *ref = 0;

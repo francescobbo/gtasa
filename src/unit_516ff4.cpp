@@ -3833,9 +3833,9 @@ void CCamera::Func_536010() {
                         m_bGarageFixedCamPositionSet = 0;
                         gMode_bfd4b8_536 = 0x12;
                     } else {
-                        if (((!m_bGarageFixedCamPositionSet && this->m_bLookingAtPlayer == 1) || this->m_nWhoIsInControlOfTheCamera == 2) && (this->field_81c || zone)) {
+                        if (((!m_bGarageFixedCamPositionSet && this->m_bLookingAtPlayer == 1) || this->m_nWhoIsInControlOfTheCamera == 2) && (this->m_pToGarageWeAreIn || zone)) {
                             // camera outside the garage door (or at the cull zone) looking at the vehicle
-                            CGarage* garage = (CGarage*)this->field_81c;
+                            CGarage* garage = (CGarage*)this->m_pToGarageWeAreIn;
                             char* d1;
                             char* d2; // sic: not initialised on the no-garage path (the original reads the stack slot)
                             CVector A, V, C, W, E, F, G, H, P;
@@ -3905,7 +3905,7 @@ void CCamera::Func_536010() {
                                         A = V;
                                 }
                             }
-                            CGarage* garage2 = (CGarage*)this->field_81c;
+                            CGarage* garage2 = (CGarage*)this->m_pToGarageWeAreIn;
                             if (garage2) {
                                 W.x = (float)((garage2->m_fRightCoord + garage2->m_fLeftCoord) * 0.5);
                                 W.y = (float)((garage2->m_fBackCoord + garage2->m_fFrontCoord) * 0.5);
@@ -3987,7 +3987,7 @@ void CCamera::Func_536010() {
                                 this->m_bPlayerIsInGarage = 0;
                             }
                             gMode_bfd4b8_536 = 0x12;
-                        } else if (this->field_81c || zone) {
+                        } else if (this->m_pToGarageWeAreIn || zone) {
                             gMode_bfd4b8_536 = 0xf;
                             this->m_bPlayerIsInGarage = 1;
                         }
@@ -4098,9 +4098,9 @@ void CCamera::Func_536010() {
                 } else {
                     if (!m_bGarageFixedCamPositionSet && this->m_bLookingAtPlayer == 1) {
                         CVector C, P; // shared by both parts
-                        if (this->field_81c || cullZone) {
+                        if (this->m_pToGarageWeAreIn || cullZone) {
                             // camera outside the garage door (or at the cull zone) looking at the ped
-                            CGarage* garage = (CGarage*)this->field_81c;
+                            CGarage* garage = (CGarage*)this->m_pToGarageWeAreIn;
                             char* d1;
                             char* d2; // sic: not initialised on the no-garage path (the original reads the stack slot)
                             CVector A, V, W, Dd, H;
@@ -4165,7 +4165,7 @@ void CCamera::Func_536010() {
                                         A = V;
                                 }
                             }
-                            CGarage* garage2 = (CGarage*)this->field_81c;
+                            CGarage* garage2 = (CGarage*)this->m_pToGarageWeAreIn;
                             if (garage2) {
                                 W.x = (float)((garage2->m_fRightCoord + garage2->m_fLeftCoord) * 0.5);
                                 W.y = (float)((garage2->m_fBackCoord + garage2->m_fFrontCoord) * 0.5);
@@ -4260,9 +4260,9 @@ void CCamera::Func_536010() {
                             Func_518640(&A.x, &V.x);
                             m_bGarageFixedCamPositionSet = 1;
                         }
-                        if (this->field_81c) {
+                        if (this->m_pToGarageWeAreIn) {
                             // the camera between the two garage doors, looking along their axis
-                            CGarage* garage = (CGarage*)this->field_81c;
+                            CGarage* garage = (CGarage*)this->m_pToGarageWeAreIn;
                             CVector P1, P2, G, A3, V, H, A4;
                             P1.x = P1.y = P1.z = 0.0f;
                             P2.x = P2.y = P2.z = 0.0f;
@@ -4317,7 +4317,7 @@ void CCamera::Func_536010() {
                             this->m_bPlayerIsInGarage = 0;
                         }
                         gMode_bfd4b8_536 = 4;
-                    } else if (this->field_81c || cullZone) {
+                    } else if (this->m_pToGarageWeAreIn || cullZone) {
                         gMode_bfd4b8_536 = 0xf;
                         this->m_bPlayerIsInGarage = 1;
                     }
@@ -4671,7 +4671,7 @@ after_37:
                 modeChange = 1;
             char b26 = this->m_bPlayerIsInGarage;
             if (b26) {
-                char* g = (char*)this->field_81c;
+                char* g = (char*)this->m_pToGarageWeAreIn;
                 if (g && (g[0x4c] == 2 || g[0x4c] == 3 || g[0x4c] == 4) && TYPE_536(TGT_536) == 2 && *(short*)(TGT_536 + 0x22) == 0x1a7 && gMode_bfd4b8_536 != cm)
                     modeChange = 1;
                 if (camTgt) {

@@ -19,7 +19,7 @@ public:
     virtual bool Vfunc66(int* flags);    // 0x703420 (slot 66; the argument is reused as a float local)
     virtual void PreRender();                                                     // 0x703b50 (slot 17)
     // m_aCarNodes: CAutomobile (Automobile.h); the fields below follow the base (0x988)
-    struct tBikeHandlingData* field_988; // +0x988 (gBikeHandling_cb5964 entry; gta-reversed m_BikeHandling)
+    struct tBikeHandlingData* m_BikeHandling; // +0x988 (gBikeHandling_cb5964 entry; gta-reversed m_BikeHandling)
     CRideAnimData m_RideAnimData; // +0x98c (0x1c bytes, see RideAnimData.h) (gta-reversed, by use)
     float field_9a8;         // +0x9a8
     float field_9ac;         // +0x9ac

@@ -102,7 +102,7 @@ public:
     int GetLifeTime();
     bool AffectsPed(void* ped);             // 0x4b6d20
     CEvent* CloneEditable();                // 0x4c0170
-    C2dEffect* field_14;                    // +0x14 the attractor's 2d effect (type byte +0x34, position at +0)
+    C2dEffect* m_2dEffect;                    // +0x14 the attractor's 2d effect (type byte +0x34, position at +0)
     CEntity* m_entity;                      // +0x18 the entity holding it (gta-reversed, by use)
     bool m_bAvoidLookingAtAttractor;                          // +0x1c (gta-reversed, by use)
 };
@@ -168,7 +168,7 @@ public:
     int GetLifeTime();
     CEvent* Clone();          // 0x4c06b0
     bool AffectsPed(void* p); // 0x4b9180
-    CPed* field_c;            // +0xc
+    CPed* m_hijacker;            // +0xc
     CVehicle* m_vehicle;       // +0x10 (gta-reversed, by use)
 };
 
@@ -333,7 +333,7 @@ public:
     bool AffectsPed(void* p); // 0x4b95a0
     void* GetSourceEntity();  // 0x4b95e0
     CEvent* CloneEditable();  // 0x4c0790
-    CVehicle* field_14;   // +0x14 the vehicle that hit the ped (registered reference; GetSourceEntity reads its driver)
+    CVehicle* m_KnockedOverByCar;   // +0x14 the vehicle that hit the ped (registered reference; GetSourceEntity reads its driver)
 };
 
 class CEventGroupEvent : public CEvent { // vtable 0x8a48ec
@@ -485,7 +485,7 @@ public:
     bool AffectsPed(void* p);
     InteriorInfo_t* m_InteriorInfo;  // +0xc (gta-reversed, by use)
     Interior_c* m_Interior; // +0x10 (gta-reversed, by use)
-    unsigned field_14; // +0x14 (gta-reversed m_ActionAnimTime, uint32)
+    unsigned m_ActionAnimTime; // +0x14 (gta-reversed m_ActionAnimTime, uint32)
     bool m_LoopAction;  // +0x18 (gta-reversed, by use)
 };
 
@@ -826,7 +826,7 @@ public:
     bool TakesPriorityOver(CEvent* other);
     bool AffectsPed(void* p); // 0x4bc4e0
     CEvent* CloneEditable();  // 0x4bfc30
-    CObject* field_14;    // +0x14
+    CObject* m_object;    // +0x14
     int moveState;            // +0x18
 };
 
@@ -930,7 +930,7 @@ public:
     void* GetSourceEntity();
     bool AffectsPed(void* p);     // 0x4b6770
     CEvent* CloneEditable();      // 0x4bff60
-    CPed* field_14;           // +0x14 (gta-reversed m_SexyPed)
+    CPed* m_SexyPed;           // +0x14 (gta-reversed m_SexyPed)
 };
 
 class CEventSexyVehicle : public CEvent { // vtable 0x8a4bbc
@@ -984,7 +984,7 @@ public:
     short m_pieceType;            // +0xc piece (gta-reversed, by use)
     short m_evadeType;            // +0xe (gta-reversed, by use)
     float m_fDamageIntensity;           // +0x10 impulse (gta-reversed, by use)
-    CVehicle* field_14;    // +0x14
+    CVehicle* m_vehicle;    // +0x14
     CVector m_impactNormal;         // +0x18 normal (gta-reversed, by use)
     CVector m_impactPos;         // +0x24 point (gta-reversed, by use)
     char m_moveState;            // +0x30 (gta-reversed, by use)
@@ -1003,7 +1003,7 @@ public:
     void ReportCriminalEvent(void* p); // 0x4bcd90
     void* GetSourceEntity();           // 0x4b93a0
     CVehicle* field_14;                // +0x14 the vehicle
-    CEntity* field_18;                 // +0x18 the attacker (a ped or a vehicle, see GetSourceEntity)
+    CEntity* m_attacker;                 // +0x18 the attacker (a ped or a vehicle, see GetSourceEntity)
     int m_weaponType;                      // +0x1c weapon type (gta-reversed, by use)
 };
 
@@ -1084,7 +1084,7 @@ public:
     int GetLifeTime();
     bool AffectsPed(void* p); // 0x4b7570
     CEvent* CloneEditable();  // 0x4c02a0
-    CEntity* field_14;    // +0x14
+    CEntity* m_Vehicle;    // +0x14
 };
 
 class CEventVehicleToSteal : public CEvent { // vtable 0x8a4cec
@@ -1096,7 +1096,7 @@ public:
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
-    CVehicle* field_c; // +0xc the vehicle (registered reference; gta-reversed m_vehicle)
+    CVehicle* m_vehicle; // +0xc the vehicle (registered reference; gta-reversed m_vehicle)
 };
 
 class CEventCreatePartnerTask : public CEvent { // vtable 0x8b7354

@@ -926,7 +926,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
         m_pAnimAssoc = anim;
         anim->SetDeleteCallback((AnimCallback)Func_641ba0, this);
         if (m_nNextCommand == 3 && m_nBurstShots < 2)
-            m_nBurstShots = (char)RandomRange(2, field_30->clipSize);
+            m_nBurstShots = (char)RandomRange(2, m_pWeaponInfo->clipSize);
         if (!prev) {
             m_nLastCommand = m_nNextCommand;
             m_nNextCommand = 0;
@@ -948,7 +948,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
 
 // 0x6481d0
 void CTaskSimpleGangDriveBy::Func_6481d0(CPed* ped) {
-    float range = field_30->range;
+    float range = m_pWeaponInfo->range;
     CVector d;
     CEntity* target = (CEntity*)m_pTargetEntity;
     if (target) {
@@ -1096,9 +1096,9 @@ extern unsigned short g_946bb0;            // 0x946bb0 the word passed to 0x5fb4
 // draft: the shot's aim point. Muzzle, target and the vehicle-plane offset are translated from the
 // original's control flow; the player-state branch (state 0x31/0x37) is a placeholder, not matching yet.
 void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
-    CVector muzzle = field_30->m_vecFireOffset;
+    CVector muzzle = m_pWeaponInfo->m_vecFireOffset;
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-    int bone = RpHAnimIDGetIndex(hier, ped->field_488[24]->nodeId);
+    int bone = RpHAnimIDGetIndex(hier, ped->m_apBones[24]->nodeId);
     RwV3dTransformPoints(&muzzle, &muzzle, 1, (const float*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
 
     CVehicle* veh = (CVehicle*)((((char*)ped->m_pVehicle)));

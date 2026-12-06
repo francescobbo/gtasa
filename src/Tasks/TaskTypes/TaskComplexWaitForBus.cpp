@@ -7,7 +7,7 @@
 #include "Vehicle.h"
 
 // 0x654c80
-CTaskComplexWaitForBus::CTaskComplexWaitForBus() { field_c = nullptr; }
+CTaskComplexWaitForBus::CTaskComplexWaitForBus() { m_BusToWaitFor = nullptr; }
 
 // 0x654ca0
 int CTaskComplexWaitForBus::GetTaskType() { return 237; }
@@ -17,13 +17,13 @@ void* CTaskComplexWaitForBus::CreateNextSubTask(void* p) {
     char* player = 0;
     int type = m_pSubTask->GetTaskType();
     if (type == 238) {
-        field_c = (CVehicle*)((CTaskComplex*)m_pSubTask)->m_pSubTask; // sic: the sub-sub-task slot holds the vehicle
-        return new CTaskComplexEnterCarAsPassenger(field_c, 0, false);
+        m_BusToWaitFor = (CVehicle*)((CTaskComplex*)m_pSubTask)->m_pSubTask; // sic: the sub-sub-task slot holds the vehicle
+        return new CTaskComplexEnterCarAsPassenger(m_BusToWaitFor, 0, false);
     } else if (type == 700) {
         ((CPed*)p)->m_nPedFlags |= 0x20000000;
         ((CPed*)p)->m_flags |= 0x800;
         player = (char*)FindPlayerPed(-1);
-        if ((player && field_c->Func_70bc60((CPed*)player)) || field_c->Func_70bcd0((CPed*)player)) {
+        if ((player && m_BusToWaitFor->Func_70bc60((CPed*)player)) || m_BusToWaitFor->Func_70bcd0((CPed*)player)) {
             (*(int*)&(((CPed*)player)->m_playerData)->m_nBusFaresCollected) += 5; // +0x80 of the player data
         }
     }

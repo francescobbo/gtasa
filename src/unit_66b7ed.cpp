@@ -9,8 +9,8 @@ float CTaskSimpleCarGetIn::Func_66b7f0() {
     if (m_finished) {
         return 1.0f;
     }
-    if (field_c) {
-        return field_c->currentTime / field_c->hier->totalTime;
+    if (m_anim) {
+        return m_anim->currentTime / m_anim->hier->totalTime;
     }
     return 0.0f;
 }
@@ -22,7 +22,7 @@ extern float g_8a2478; // 0x8a2478
 void GetInAnimFinished(void* assoc, void* data) {
     CTaskSimpleCarGetIn* task = (CTaskSimpleCarGetIn*)data;
     task->m_finished = 1;
-    if (task->field_c)
-        task->field_c->blendDelta = g_8a2478;
-    task->field_c = 0;
+    if (task->m_anim)
+        task->m_anim->blendDelta = g_8a2478;
+    task->m_anim = 0;
 }

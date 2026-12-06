@@ -25,8 +25,8 @@ int CTaskSimpleFall::GetTaskType() { return 207; }
 
 // 0x6a3a30
 CTaskSimpleFall::~CTaskSimpleFall() {
-    if (field_14) {
-        field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_pAnim) {
+        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -51,11 +51,11 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
     float v = Data_8a33e8;
     if (ev->GetEventType() == 0x42 || ev->GetEventType() == 0x5d) v = Data_8a3ed4;
     if (anim) anim->blendDelta = v;
-    if (field_14) {
-        field_14->blendDelta = v;
-        field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (m_pAnim) {
+        m_pAnim->blendDelta = v;
+        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
-    field_14 = 0;
+    m_pAnim = 0;
     m_nCurrentDownTime = 0;
     m_bIsFinished = 1;
     return true;
@@ -102,7 +102,7 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
 
 // 0x6a3de0
 CTaskSimpleFall* Func_6a3de0(int a0, CTaskSimpleFall* p1) {
-    p1->field_14 = 0;
+    p1->m_pAnim = 0;
     p1->m_bIsFinished = 1;
     return p1;
 }

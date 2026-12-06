@@ -333,7 +333,7 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     char* t = (char*)this;
     char* p = (char*)ped;
     float ang[2] = {(this->m_fAimingRotation), (this->m_fUpperTorsoRotationX)};
-    ped->m_member50c.Func_619d50((char*)ped->field_488[4], ang, false);
+    ped->m_member50c.Func_619d50((char*)ped->m_apBones[4], ang, false);
     char* root = (char*)ped->m_rwObject;
     int frame = root ? *(int*)(root + 4) + 0x10 : 0;
     CMatrix A((float*)(intptr_t)frame, false); // the constructor at 5b2770

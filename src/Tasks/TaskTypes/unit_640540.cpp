@@ -287,13 +287,13 @@ void* CTaskComplexSeekCoverUntilTargetDead::CreateNextSubTask(void* p0) {
 }
 
 // 0x6430b0
-CTask* CTaskSimpleThrowControl::Clone() { return new CTaskSimpleThrowControl(field_c, &field_10); }
+CTask* CTaskSimpleThrowControl::Clone() { return new CTaskSimpleThrowControl(m_TargetEntity, &field_10); }
 
 // 0x643190
 CTask* CTaskSimpleBeHitWhileMoving::Clone() { return new CTaskSimpleBeHitWhileMoving(field_c, field_10); }
 
 // 0x643200
-CTask* CTaskSimpleChoking::Clone() { return new CTaskSimpleChoking((int)(intptr_t)field_8, m_IsTeargas); }
+CTask* CTaskSimpleChoking::Clone() { return new CTaskSimpleChoking((int)(intptr_t)m_Attacker, m_IsTeargas); }
 
 // 0x643710
 CTask* CTaskComplexDestroyCarArmed::Clone() { return new CTaskComplexDestroyCarArmed(((intptr_t)m_VehToDestroy), field_58, field_5c, field_60); }
@@ -708,7 +708,7 @@ CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity* target, CVector* pos, fl
     m_pAnimAssoc = 0;
     m_nRequiredAnimID = 0xbf;
     m_nRequiredAnimGroup = 0;
-    field_30 = 0;
+    m_pWeaponInfo = 0;
     if (target)
         target->RegisterReference(&m_pTargetEntity);
     if (pos)
@@ -835,7 +835,7 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(void* p, int prio, void* e) {
     }
     CEvent* ev = (CEvent*)e;
     if (ev) {
-        if (ev->GetEventType() == 1 && m_VehToDestroy && ((CEventVehicleCollision*)ev)->field_14 == m_VehToDestroy) {
+        if (ev->GetEventType() == 1 && m_VehToDestroy && ((CEventVehicleCollision*)ev)->m_vehicle == m_VehToDestroy) {
             CPhysical* veh = (CPhysical*)m_VehToDestroy;
             CVector v;
             v.x = veh->m_moveSpeed[0];
@@ -1477,8 +1477,8 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
         unsigned now = gTimeMs;
         m_nLOSCheckTime = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 1000.0) + now;
     }
-    if (!field_30)
-        field_30 = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
+    if (!m_pWeaponInfo)
+        m_pWeaponInfo = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
     if (!(ped->m_nPedFlags & 0x100) || !ped->m_pVehicle || ped->m_fHealth < 1.0f) {
         MakeAbortable(ped, 1, 0);
         return true;
@@ -1543,7 +1543,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
             }
         } else {
             an->flags |= 1;
-            m_nBurstShots = (char)RandomRange(1, (int)(field_30->clipSize * 0.5));
+            m_nBurstShots = (char)RandomRange(1, (int)(m_pWeaponInfo->clipSize * 0.5));
             m_nLastCommand = m_nNextCommand;
             m_nNextCommand = 0;
         }

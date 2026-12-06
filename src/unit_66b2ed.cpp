@@ -4,7 +4,7 @@
 
 // 0x66b2f0
 CTaskSimplePickUpBike* PickUpAnimFinished(int a0, CTaskSimplePickUpBike* p1) {
-    p1->field_c = 0;
+    p1->m_anim = 0;
     p1->m_hasAnimFinished = 1;
     return p1;
 }

@@ -8,7 +8,7 @@ class-in-header 0
 no-global-view 0
 no-pad-access 0
 no-field-pun 0
-no-offset-field-names 1758
+no-offset-field-names 1658
 no-this-offset-math 1026
 no-pointer-int-cast 11
 one-owner 0

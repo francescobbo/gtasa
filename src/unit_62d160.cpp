@@ -985,7 +985,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
         int t = ped->m_pedType;
         if (t >= 7 && t <= 16)
             d = (float)(d - 30.0);
-        else if ((ped->field_470 & 0x400000) && ped->field_590)
+        else if ((ped->field_470 & 0x400000) && ped->m_VehDeadInFrontOf)
             d = 0.0f;
         if (g_bfc53c * 65.0 * Func_62f090() < (double)d)
             goto offscreen;
@@ -1388,8 +1388,8 @@ void* Func_630840(float* param_1, void* param_2) {
     ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
     ped->field_470 |= 0x400000;
     ped->field_756 = 0;
-    ped->field_590 = (CVehicle*)param_2;
-    ((CEntity*)param_2)->RegisterReference((CEntity**)&ped->field_590);
+    ped->m_VehDeadInFrontOf = (CVehicle*)param_2;
+    ((CEntity*)param_2)->RegisterReference((CEntity**)&ped->m_VehDeadInFrontOf);
 
     void* nearby[3] = {0, 0, 0};
     bool blocked = false;

@@ -305,11 +305,11 @@ void* CTaskComplexSignalAtPed::ControlSubTask(void* p) {
 
 // 0x6896d0
 CTaskGoToVehicleAndLean::CTaskGoToVehicleAndLean(CVehicle* veh, int a) {
-    field_c = veh;
+    m_Vehicle = veh;
     m_LeanAnimDurationInMs = a;
     field_14 = 0;
     if (veh)
-        veh->RegisterReference((CEntity**)&field_c);
+        veh->RegisterReference((CEntity**)&m_Vehicle);
 }
 
 // 0x689730
@@ -322,16 +322,16 @@ CTaskGoToVehicleAndLean::~CTaskGoToVehicleAndLean() {
         CAnimManager::RemoveAnimBlockRef(r0);
         field_14 = 0;
     }
-    if (field_c) {
-        field_c->CleanUpOldReference((CEntity**)&field_c);
+    if (m_Vehicle) {
+        m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
         return;
     }
 }
 
 // 0x6897c0
 void CTaskGoToVehicleAndLean::Func_6897c0(void* ped) {
-    if (field_c)
-        *((unsigned char*)field_c + 0x42e) &= ~1;
+    if (m_Vehicle)
+        *((unsigned char*)m_Vehicle + 0x42e) &= ~1;
     if (m_pSubTask)
         m_pSubTask->MakeAbortable(ped, 2, 0);
 }
@@ -707,7 +707,7 @@ bool CTaskComplexSeekEntityXYOffset::MakeAbortable(void* ped, int b, void* c) {
 CTask* CTaskComplexGangLeader::Clone() { return new CTaskComplexGangLeader(m_Gang); }
 
 // 0x68ab70
-CTask* CTaskGoToVehicleAndLean::Clone() { return new CTaskGoToVehicleAndLean(field_c, m_LeanAnimDurationInMs); }
+CTask* CTaskGoToVehicleAndLean::Clone() { return new CTaskGoToVehicleAndLean(m_Vehicle, m_LeanAnimDurationInMs); }
 
 // 0x68aaf0
 CTask* CTaskComplexSignalAtPed::Clone() { return new CTaskComplexSignalAtPed(m_PedToSignalAt, 0, m_PlayAnimAtEnd != 0); }
@@ -1060,13 +1060,13 @@ extern char g_9e0cb2_688;                                       // 0x9e0cb2 (a f
 // 0x68d3a0
 void* CTaskGoToVehicleAndLean::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    if (field_c == 0) {
+    if (m_Vehicle == 0) {
         if (m_pSubTask) m_pSubTask->MakeAbortable(ped, 2, 0);
         return 0;
     }
     int id = SlotCall4_688(m_pSubTask);
     if (id == 0x387) {
-        float* d = (float*)((CEntity*)field_c)->m_matrix;
+        float* d = (float*)((CEntity*)m_Vehicle)->m_matrix;
         float x = d[0], y = d[1];
         if (field_15 == 0) {
             x = -x;
@@ -1086,7 +1086,7 @@ void* CTaskGoToVehicleAndLean::CreateNextSubTask(void* p) {
         return 0;
     }
     void* m = CTask::operator new(0x2c);
-    if (m) return ::new (m) CTaskLeanOnVehicle(field_c, m_LeanAnimDurationInMs, 0);
+    if (m) return ::new (m) CTaskLeanOnVehicle(m_Vehicle, m_LeanAnimDurationInMs, 0);
     return 0;
 }
 
@@ -1094,7 +1094,7 @@ CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b
 // 0x68d5b0
 CVector CTaskGoToVehicleAndLean::Func_68d5b0(void* p) {
     CPed* ped = (CPed*)p;
-    CEntity* veh = (CEntity*)field_c;
+    CEntity* veh = (CEntity*)m_Vehicle;
     float* box = (float*)gModelInfos[veh->m_modelIndex]->m_pColModel;
     float bmin[3], bmax[3];
     bmin[0] = box[0];
@@ -1206,8 +1206,8 @@ CTask* CTaskComplexSeekEntityXYOffset::CreateSubTask(int type, CPed* ped) {
 // 0x68e030
 void* CTaskGoToVehicleAndLean::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    if (field_c && !(*((unsigned char*)field_c + 0x42e) & 1)) {
-        *((unsigned char*)field_c + 0x42e) |= 1;
+    if (m_Vehicle && !(*((unsigned char*)m_Vehicle + 0x42e) & 1)) {
+        *((unsigned char*)m_Vehicle + 0x42e) |= 1;
         field_18 = Func_68d5b0(ped);
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         float x = field_18.x - pp->x;
@@ -1219,8 +1219,8 @@ void* CTaskGoToVehicleAndLean::CreateFirstSubTask(void* p) {
         void* m = CTask::operator new(0x28);
         return m ? (void*)::new (m) CTaskComplexGoToPointAndStandStill(4, &field_18, 0.05f, 2.0f, 0, 1) : 0;
     }
-    if (field_c)
-        *((unsigned char*)field_c + 0x42e) &= ~1;
+    if (m_Vehicle)
+        *((unsigned char*)m_Vehicle + 0x42e) &= ~1;
     if (m_pSubTask)
         m_pSubTask->MakeAbortable(ped, 2, 0);
     return 0;
@@ -1230,7 +1230,7 @@ void RequestAnim(int i, int flags); // 0x4072c0
 // 0x68e170
 void* CTaskGoToVehicleAndLean::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    CPhysical* veh = (CPhysical*)field_c;
+    CPhysical* veh = (CPhysical*)m_Vehicle;
     if (!veh) {
         if (m_pSubTask)
             m_pSubTask->MakeAbortable(ped, 2, 0);
@@ -1250,7 +1250,7 @@ void* CTaskGoToVehicleAndLean::ControlSubTask(void* p) {
     rel.z = pp->z - vp->z;
     CVector sp;
     CVector* s = veh->GetSpeedAtPoint(&sp, rel);
-    if (((CVehicle*)field_c)->m_driver || sqrtf(s->y * s->y + s->x * s->x + s->z * s->z) > 0.01f) {
+    if (((CVehicle*)m_Vehicle)->m_driver || sqrtf(s->y * s->y + s->x * s->x + s->z * s->z) > 0.01f) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
             Func_6897c0(ped);
             return 0;

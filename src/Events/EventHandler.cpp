@@ -364,7 +364,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* ev, CTask* active, 
     if (tB) {
         ent = (char*)((CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>*)tB)->entity;
     } else if (tC) {
-        char* x = (char*)((CTaskComplexEnterCarAsPassengerWait*)tC)->field_c;
+        char* x = (char*)((CTaskComplexEnterCarAsPassengerWait*)tC)->m_Car;
         if (!x)
             return;
         ent = (char*)((CVehicle*)x)->m_driver;
@@ -1394,7 +1394,7 @@ static CTask* FleeScene_4cca(char* veh) {
 void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTask* simplest) {
     CEventVehicleDamage* e = (CEventVehicleDamage*)ev;
     CPed* me = (CPed*)(ped);
-    CPed* other = (CPed*)(e->field_18);
+    CPed* other = (CPed*)(e->m_attacker);
     if (!(((char*)me->m_pVehicle)) || (((char*)me->m_pVehicle)) != (char*)e->field_14)
         return;
     CTask* t;
@@ -1505,7 +1505,7 @@ bool Func_60d900(CPed* ped, CEntity* vehicle);                       // 0x60d900
 // 0x4c6a70
 void CEventHandler::ComputeVehicleCollisionResponse(CEvent* ev, CTask* active, CTask* simplest) {
     CEventVehicleCollision* e = (CEventVehicleCollision*)ev;
-    CPhysical* veh = (CPhysical*)e->field_14;
+    CPhysical* veh = (CPhysical*)e->m_vehicle;
     if (!veh)
         return;
     CPed* me = (CPed*)ped;
@@ -1995,7 +1995,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
                             gFx.AddBlood(&pos, &dir, 10, p->m_fContactSurfaceBrightness);
                         }
                     }
-                    char* anim = (char*)((CTaskSimpleFall*)simplest)->field_14;
+                    char* anim = (char*)((CTaskSimpleFall*)simplest)->m_pAnim;
                     if (anim && *(float*)(anim + 0x18) > 0.5f && *(float*)(anim + 0x1c) < 0.0f && *(float*)(*(char**)(anim + 0x14) + 0x10) > *(float*)(anim + 0x20)) {
                         e->m_nAnimGroup = *(short*)(anim + 0xe);
                         e->m_nAnimID = *(short*)(anim + 0x2c);

@@ -6,7 +6,7 @@
 
 // 0x654920
 CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(int a0, int a1) {
-    field_c = (CPedAttractor*)(intptr_t)a0;
+    m_attractor = (CPedAttractor*)(intptr_t)a0;
     m_slot = a1;
 }
 

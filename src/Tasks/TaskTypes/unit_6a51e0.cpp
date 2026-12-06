@@ -485,7 +485,7 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, int handle) {
     this->field_38 = 0.0f;
     this->m_JetPackClump = 0;
     this->field_3c = 0.0f;
-    this->field_44 = 0;
+    this->m_Anim = 0;
     this->m_TargetPos = 0.0f;
     this->field_4c = 0;
     this->field_50 = 0.0f;
@@ -821,7 +821,7 @@ bool CTaskSimpleFall::ProcessPed(void* p) {
         m_nCurrentDownTime = 0;
         return true;
     }
-    if (!field_14 && !m_bIsFinished)
+    if (!m_pAnim && !m_bIsFinished)
         Func_6a8690(ped);
     Func_6a3c00(ped);
     return false;
@@ -1017,14 +1017,14 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
     if (ped->m_attachedTo) return;
     CAnimBlendAssociation* a;
     if (m_nAnimId == 0xbf) {
-        field_14 = GetAssociation((char*)clump, 0x69);
-        if (!field_14) field_14 = GetAssociation((char*)clump, 0x6a);
-        a = field_14;
+        m_pAnim = GetAssociation((char*)clump, 0x69);
+        if (!m_pAnim) m_pAnim = GetAssociation((char*)clump, 0x6a);
+        a = m_pAnim;
         if (a) a->SetFinishCallback((AnimCallback)Func_6a3de0, this);
         return;
     }
-    field_14 = GetAssociation((char*)clump, m_nAnimId);
-    a = field_14;
+    m_pAnim = GetAssociation((char*)clump, m_nAnimId);
+    a = m_pAnim;
     if (a) {
         a->SetCurrentTime(0.0f);
         a->blendAmount = 0.0f;
@@ -1035,7 +1035,7 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
         return;
     }
     CAnimBlendAssociation* b = CAnimManager::BlendAnimation(clump, m_nAnimGroup, m_nAnimId, g_8a251c);
-    field_14 = b;
+    m_pAnim = b;
     b->flags |= 4;
     b->flags &= 0xfff7;
     b->SetFinishCallback((AnimCallback)Func_6a3de0, this);

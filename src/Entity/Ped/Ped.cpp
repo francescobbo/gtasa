@@ -973,7 +973,7 @@ void CPed::SetModelIndex(int id) {
     m_flags |= 0x80;
     CPhysical::SetModelIndex(id);
     InitClumpAnimData(m_rwObject);
-    GetPedNodeFrames(m_rwObject, (void*)field_488);
+    GetPedNodeFrames(m_rwObject, (void*)m_apBones);
     char* mi = ((char*)gModelInfos[m_modelIndex]);
     char* stats = (char*)(gPedStats_c98f84 + *(int*)(mi + 0x2c));
     m_pedStats = stats;
@@ -2310,7 +2310,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_756 = 0;
     field_72f = 0;
     m_nTimeTillWeNeedThisPed = 0;
-    field_590 = 0;
+    m_VehDeadInFrontOf = 0;
     for (int k = 0; k < 6; k++)
         ((int*)&m_pWeaponObject)[k] = 0; // clears the six dwords (field_4f4..field_508): a 32-bit layout assumption, see notes.md
     field_788 = 0;

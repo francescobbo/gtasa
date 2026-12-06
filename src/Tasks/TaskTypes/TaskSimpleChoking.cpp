@@ -17,12 +17,12 @@ static inline CVector* EntityPos(CPlaceable* e) { return e->m_matrix ? &e->m_mat
 
 // 0x63ff80
 CTaskSimpleChoking::CTaskSimpleChoking(int attacker, unsigned char b) {
-    field_8 = (CPed*)(intptr_t)attacker;
+    m_Attacker = (CPed*)(intptr_t)attacker;
     field_c = 0;
     m_IsTeargas = b;
     field_19 = 0;
     if (attacker)
-        ((CEntity*)attacker)->RegisterReference((CEntity**)&field_8);
+        ((CEntity*)attacker)->RegisterReference((CEntity**)&m_Attacker);
     m_TimeRemaining = (unsigned)((float)(rand() & 0xffff) * 3.0517578125e-05 * 1000.0) + 1000;
     m_TimeStarted = gTimeMs;
 }
@@ -36,8 +36,8 @@ CTaskSimpleChoking::~CTaskSimpleChoking() {
         field_c->blendDelta = -4.0f;
         field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
-    if (field_8)
-        field_8->CleanUpOldReference((CEntity**)&field_8);
+    if (m_Attacker)
+        m_Attacker->CleanUpOldReference((CEntity**)&m_Attacker);
 }
 
 // 0x6400d0
@@ -75,10 +75,10 @@ bool CTaskSimpleChoking::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_19)
         return true;
-    if (field_8 && !ped->IsPlayer() && !m_IsTeargas) {
+    if (m_Attacker && !ped->IsPlayer() && !m_IsTeargas) {
         CMatrixLink* m = ped->m_matrix;
         CVector* mine = EntityPos(ped);
-        CVector* his = EntityPos(field_8);
+        CVector* his = EntityPos(m_Attacker);
         CVector d;
         d.x = his->x - mine->x;
         d.y = his->y - mine->y;

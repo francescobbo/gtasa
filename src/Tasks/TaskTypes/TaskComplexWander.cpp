@@ -176,7 +176,7 @@ bool CTaskComplexFollowNodeRoute::MakeAbortable(void* p, int priority, void* e) 
     CEvent* ev = (CEvent*)e;
     if (ev && this->m_CurrPtIdx + 1 != this->m_PtRoute->count) {
         int t = ev->GetEventType();
-        CEntity* other = t == 1      ? (CEntity*)((CEventVehicleCollision*)ev)->field_14
+        CEntity* other = t == 1      ? (CEntity*)((CEventVehicleCollision*)ev)->m_vehicle
                          : t == 0x38 ? (CEntity*)((CEventPotentialWalkIntoVehicle*)ev)->m_vehicle
                                      : 0;
         int st = m_pSubTask->GetTaskType();
@@ -589,7 +589,7 @@ bool CTaskComplexWanderCop::Func_694b60(CPed* ped) {
         if (!o)
             continue;
         int t = o->m_pedType;
-        if (!((unsigned)(t - 7) <= 9 || (t == 0x14 && o != field_40)))
+        if (!((unsigned)(t - 7) <= 9 || (t == 0x14 && o != m_pLastCriminalPedLookedFor)))
             continue;
         if (!((CTaskManager*)((char*)o->m_intelligence + 4))->Func_6ad8d0())
             continue;
@@ -615,7 +615,7 @@ bool CTaskComplexWanderCop::Func_694b60(CPed* ped) {
         CEventPedToFlee flee(ped);
         ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&flee, 0);
         field_38 = gTimeMs + 30000;
-        field_40 = o;
+        m_pLastCriminalPedLookedFor = o;
         return true;
     }
     return false;
@@ -691,8 +691,8 @@ int CTaskComplexGoToPointAnyMeans::GetTaskType() { return 918; }
 
 // 0x6950c0
 CTaskComplexGoToPointAnyMeans::~CTaskComplexGoToPointAnyMeans() {
-    if (field_20) {
-        field_20->CleanUpOldReference((CEntity**)&field_20);
+    if (m_Vehicle) {
+        m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
         return;
     }
 }
@@ -1007,7 +1007,7 @@ CTask* CTaskComplexGoToAttractor::Clone() {
 }
 
 // 0x696cb0
-CTask* CTaskComplexGoToPointAnyMeans::Clone() { return new CTaskComplexGoToPointAnyMeans(m_MoveState, &field_c, (int)(intptr_t)field_20, m_Radius, m_ModelId); }
+CTask* CTaskComplexGoToPointAnyMeans::Clone() { return new CTaskComplexGoToPointAnyMeans(m_MoveState, &field_c, (int)(intptr_t)m_Vehicle, m_Radius, m_ModelId); }
 
 // 0x696d30
 CTask* CTaskComplexTurnToFaceEntityOrCoord::Clone() {
@@ -1825,7 +1825,7 @@ CTask* CTaskComplexGoToPointAnyMeans::CreateSubTask(int type, CPed* ped) {
         }
         if (type == 0x2bd) {
             void* m = CTask::operator new(0x50);
-            return m ? (CTask*)::new (m) CTaskComplexEnterCarAsDriver(field_20) : 0;
+            return m ? (CTask*)::new (m) CTaskComplexEnterCarAsDriver(m_Vehicle) : 0;
         }
         if (type == 0x2c0) {
             void* m = CTask::operator new(0x34);
@@ -1833,7 +1833,7 @@ CTask* CTaskComplexGoToPointAnyMeans::CreateSubTask(int type, CPed* ped) {
         }
         if (type == 0x2c6) {
             void* m = CTask::operator new(0x3c);
-            return m ? (CTask*)::new (m) CTaskComplexDriveToPoint(field_20, (CVector*)&field_c, g_8a1dc8, 0, -1, g_8a1dc8, 0) : 0;
+            return m ? (CTask*)::new (m) CTaskComplexDriveToPoint(m_Vehicle, (CVector*)&field_c, g_8a1dc8, 0, -1, g_8a1dc8, 0) : 0;
         }
         return 0;
     }
@@ -3469,7 +3469,7 @@ void* CTaskComplexAvoidEntity::CreateFirstSubTask(void* p) {
 CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(int moveState, int* target, float radius, int model) {
     *(CVector*)&field_c = *(CVector*)target;
     m_Radius = radius;
-    field_20 = 0;
+    m_Vehicle = 0;
     m_MoveState = moveState;
     m_ModelId = model;
     timerStart = 0;
@@ -3484,14 +3484,14 @@ __declspec(noinline) CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMean
     *(CVector*)&field_c = *(CVector*)target;
     m_Radius = radius;
     m_MoveState = moveState;
-    field_20 = (CVehicle*)(intptr_t)veh;
+    m_Vehicle = (CVehicle*)(intptr_t)veh;
     m_ModelId = model;
     timerStart = 0;
     timerLength = 0;
     timerSet = false;
     timerReset = false;
-    if (field_20)
-        field_20->RegisterReference((CEntity**)&field_20);
+    if (m_Vehicle)
+        m_Vehicle->RegisterReference((CEntity**)&m_Vehicle);
 }
 
 // 0x69a630 target: ??_GCTaskComplexGoToPointAnyMeans@@UAEPAXI@Z
@@ -3504,10 +3504,10 @@ void* CTaskComplexGoToPointAnyMeans::CreateNextSubTask(void* p) {
         return 0;
     if (t == 0x340) {
         if (ped->m_nPedFlags & 0x100)
-            return new CTaskComplexDriveToPoint(field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
+            return new CTaskComplexDriveToPoint(m_Vehicle, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
     } else if (t == 0x2bd) {
         if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
-            return new CTaskComplexDriveToPoint(field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
+            return new CTaskComplexDriveToPoint(m_Vehicle, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
     } else if (t == 0x2c0) {
         return new CTaskComplexGoToPointAndStandStill(m_MoveState, (CVector*)&field_c, m_Radius, 2.0f, 0, 0);
     } else if (t == 0x2c6) {
@@ -3522,13 +3522,13 @@ void* CTaskComplexGoToPointAnyMeans::CreateNextSubTask(void* p) {
 // 0x69d650
 void* CTaskComplexGoToPointAnyMeans::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    if (field_20) {
+    if (m_Vehicle) {
         if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
-            return new CTaskComplexDriveToPoint(field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
-        return new CTaskComplexEnterCarAsDriver(field_20);
+            return new CTaskComplexDriveToPoint(m_Vehicle, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
+        return new CTaskComplexEnterCarAsDriver(m_Vehicle);
     }
     if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100) && ((CVehicle*)ped->m_pVehicle)->Func_70bcd0(ped))
-        return new CTaskComplexDriveToPoint(field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0); // sic: no vehicle
+        return new CTaskComplexDriveToPoint(m_Vehicle, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0); // sic: no vehicle
     return new CTaskComplexFollowNodeRoute(m_MoveState, (CVector*)&field_c, m_Radius, 3.0f, 2.0f, 0, -1, 1);
 }
 
@@ -3564,10 +3564,10 @@ void* CTaskComplexGoToPointAnyMeans::ControlSubTask(void* p) {
     if (dz * dz + dy * dy + dx * dx <= 2500.0f)
         return sub;
     int v = (int)(intptr_t)((CPedIntelligence*)ped->m_intelligence)->m_vehicleScanner.GetClosestVehicleInRange();
-    if (v && (CVehicle*)(intptr_t)v != field_20 && Func_6776b0((CVehicle*)v, ped)) {
-        field_20 = (CVehicle*)(intptr_t)v;
-        CTask* t = new CTaskComplexEnterCarAsDriver(field_20);
-        field_20->RegisterReference((CEntity**)&field_20);
+    if (v && (CVehicle*)(intptr_t)v != m_Vehicle && Func_6776b0((CVehicle*)v, ped)) {
+        m_Vehicle = (CVehicle*)(intptr_t)v;
+        CTask* t = new CTaskComplexEnterCarAsDriver(m_Vehicle);
+        m_Vehicle->RegisterReference((CEntity**)&m_Vehicle);
         return t;
     }
     return sub;
