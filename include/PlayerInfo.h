@@ -20,7 +20,6 @@ public:
     char IsBusted();                         // 0x561260  (from TheScripts.cpp)
     char IsPlayerInRemoteMode();                      // 0x560780  (from Radar.cpp) (gta-reversed, by behaviour)
     void SetLastTargetVehicle(CVehicle* v);           // 0x560750  (from unit_661d07.cpp) (gta-reversed, by behaviour)
-    void Func_561d40(int i);                 // 0x561d40  (from unit_775da0.cpp)
     bool Func_5ef730();                      // 0x5ef730 save (0x28-byte record, 0x5edf70)
     bool Func_5ef770();                      // 0x5ef770 load (0x5ee030)
     void BlowUpRCBuggy(int a);                 // 0x5617d0 (gta-reversed, by behaviour)

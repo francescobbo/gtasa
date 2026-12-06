@@ -41,7 +41,18 @@ import clang.cindex as ci  # noqa: E402
 ci.Config.set_library_file("/opt/homebrew/opt/llvm/lib/libclang.dylib")
 DB = os.path.join(ROOT, "build/clang/compile_commands.json")
 BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
-RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset", "same-type-cast"]
+RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset", "same-type-cast",
+         "original-pun"]
+# original-pun: a finding of the first four rules that the original source has too, counted apart: a read of the
+# script image at a byte position (gScriptSpace / gScriptJump), a line marked `// sic` (on it or right above), or
+# a record taken out of raw memory at a run-time byte position, marked `// raw: <what the bytes are>` (a file
+# image, a heap block, a recording). The evidence is in that comment.
+PUN_RULES = ("object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed")
+# never an original pun, whatever the comment says: a literal byte offset from an object (`(char*)this + 0x14f`).
+# The offset is the 32-bit layout's; a pun the original has is anchored at its field: `*(int*)&m_nMaxHealth`.
+LITERAL_OFFSET = re.compile(r"\(\s*(?:(?:const|unsigned|signed)\s+)*(?:char|void)\s*\*\s*\)\s*\(?\s*[A-Za-z_][\w.>\-]*\s*\)?"
+                            r"\s*[+-]\s*(?:0[xX][0-9a-fA-F]+|\d+)\b")
+SCRIPT_SPACE = re.compile(r"\bgScript(Space|Jump)\w*")
 K = ci.CursorKind
 T = ci.TypeKind
 INTS = {T.BOOL, T.CHAR_U, T.UCHAR, T.CHAR_S, T.SCHAR, T.SHORT, T.USHORT, T.INT, T.UINT, T.LONG, T.ULONG, T.LONGLONG,
@@ -49,7 +60,8 @@ INTS = {T.BOOL, T.CHAR_U, T.UCHAR, T.CHAR_S, T.SCHAR, T.SHORT, T.USHORT, T.INT, 
 SCALARS = INTS | {T.FLOAT, T.DOUBLE, T.VOID}
 ARITH = {K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR, K.ARRAY_SUBSCRIPT_EXPR}
 SKIP = {K.UNEXPOSED_EXPR, K.PAREN_EXPR}
-PTR_INTS = ("intptr_t", "uintptr_t", "INT_PTR", "UINT_PTR", "DWORD_PTR", "ULONG_PTR", "LONG_PTR", "size_t", "ptrdiff_t")
+PTR_INTS = ("intptr_t", "uintptr_t", "INT_PTR", "UINT_PTR", "DWORD_PTR", "ULONG_PTR", "LONG_PTR", "size_t", "ptrdiff_t",
+            "LPARAM", "WPARAM", "LRESULT")  # Win32 message arguments carry pointers by design
 
 
 def strip(c):
@@ -91,6 +103,26 @@ def object_base(c, depth=0):
     return False
 
 
+def from_pointer(c, depth=0):
+    """Does this integer expression hold a pointer's own value: `(uintptr_t)p`, alone or under arithmetic
+    (`((uintptr_t)p + 3) & ~3`: an aligned or moved address)? Back to a pointer it is 64-bit clean."""
+    c = strip(c)
+    if depth > 8:
+        return False
+    if c.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR, K.CXX_STATIC_CAST_EXPR):
+        ch = [x for x in c.get_children() if x.kind not in (K.TYPE_REF, K.NAMESPACE_REF, K.TEMPLATE_REF)]
+        if not ch:
+            return False
+        ft = strip(ch[-1]).type.get_canonical()
+        if ft.kind == T.POINTER or ft.kind == T.CONSTANTARRAY:
+            return c.type.spelling.replace("const ", "") in PTR_INTS
+        return from_pointer(ch[-1], depth + 1)
+    if c.kind == K.BINARY_OPERATOR:
+        ch = list(c.get_children())
+        return bool(ch) and from_pointer(ch[0], depth + 1)
+    return False
+
+
 def classify(cast):
     ch = [x for x in cast.get_children() if x.kind not in (K.TYPE_REF, K.NAMESPACE_REF, K.TEMPLATE_REF)]
     if not ch:
@@ -115,13 +147,26 @@ def classify(cast):
             o = strip(op)
             if op.type.spelling.replace("const ", "") in PTR_INTS or o.type.spelling.replace("const ", "") in PTR_INTS:
                 return None
-            if o.kind in (K.INTEGER_LITERAL, K.CXX_NULL_PTR_LITERAL_EXPR, K.CXX_BOOL_LITERAL_EXPR):
+            if o.kind == K.INTEGER_LITERAL:
+                try:
+                    v = int("".join(t.spelling for t in o.get_tokens()).rstrip("uUlL"), 0)
+                except ValueError:
+                    v = 0
+                return "int-as-pointer" if v >= 0x10000 else None  # `(double*)0x8a2238`: an address of the exe
+            if o.kind in (K.CXX_NULL_PTR_LITERAL_EXPR, K.CXX_BOOL_LITERAL_EXPR):
+                return None
+            if o.kind == K.UNARY_OPERATOR and all(strip(k).kind == K.INTEGER_LITERAL for k in o.get_children()):
+                return None  # `(HWND)-1`: a constant handle (HWND_TOPMOST)
+            if from_pointer(op):
                 return None
             return "int-as-pointer"
     elif to.kind in INTS and frm_ptr:
         if cast.type.spelling.replace("const ", "") in PTR_INTS or "volatile" in cast.type.spelling:  # offsetof()
             return None
         return "pointer-as-int"
+    elif to.kind in INTS and to.kind not in (T.BOOL,) and frm.kind in INTS and \
+            cast.type.spelling.replace("const ", "") not in PTR_INTS and from_pointer(op):
+        return "pointer-as-int"  # `(unsigned)((intptr_t)p + 0x18)`: the pointer's value cut to 32 bits
     return None
 
 
@@ -321,6 +366,19 @@ def main():
             lines_cache[f] = open(os.path.join(ROOT, f), encoding="latin-1").read().split("\n")
         return lines_cache[f][n - 1].strip()[:110] if n <= len(lines_cache[f]) else ""
 
+    def raw_line(f, n):
+        src_line(f, 1)
+        return lines_cache[f][n - 1] if 0 < n <= len(lines_cache[f]) else ""
+
+    def original(f, n):
+        here, above = raw_line(f, n), raw_line(f, n - 1).strip()
+        if LITERAL_OFFSET.search(here.split("//")[0]) and not SCRIPT_SPACE.search(here):
+            return False
+        return bool(SCRIPT_SPACE.search(here)) or "// sic" in here or "// raw:" in here \
+            or (above.startswith("//") and ("sic" in above.split() or above.startswith("// raw:")))
+
+    found = sorted(("original-pun" if r in PUN_RULES and original(f, ln) else r, f, ln, col, t)
+                   for r, f, ln, col, t in found)
     fix_rule = "through-cast" if "--fix-through" in a else "same-type-cast"
     if "--fix-same-type" in a or "--fix-through" in a:
         # `(T*)expr` -> `expr`; `((T*)name)->` -> `name->`. Text edits from the end of each file backwards.

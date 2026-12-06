@@ -1327,7 +1327,7 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent* ev, CTask* active, 
         return;
     (ped->m_pVehicle)->IsDriver(ped);
     CTask* t;
-    if (*(unsigned char*)(veh->m_pHandlingData + 0xde) == 0xf) {
+    if (veh->m_pHandling->m_nAnimGroup == 0xf) {
         t = new CTaskComplexSmartFleeEntity(other, false, g_9484d0_4ca, g_8ba7a4, g_8ba7a8, g_9484d4);
         m_EventResponseTask = t;
         return;

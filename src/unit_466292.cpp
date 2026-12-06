@@ -381,7 +381,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
             numBarriers = 8;
         }
         float bGap = (dist - (float)numBarriers * barrierWidth) / (float)(numBarriers + 1);
-        Func_5b8ae0(mid.x, mid.y, mid.z, dist * 0.5f);
+        Func_5b8ae0(mid, dist * 0.5f);
 
         for (int i = 0; i < numBarriers; ++i) {
             float posAlong = (float)(i + 1) * bGap + ((float)i + (float)g_8a1dd0) * barrierWidth;

@@ -21,7 +21,7 @@ public:
     int GetNumFaceGroups();                           // 0x410340 with flag 2 (+7) the dword before the triangles (+0x18), else 0
     // The face groups are stored backwards before the triangles (flag 2 (+7) says they exist): the tail is the
     // 0x20 bytes right before them (group 0, then the group count).
-    CColFaceGroupTail* GetFaceGroupTail() { return (CColFaceGroupTail*)((char*)m_pTriangles - sizeof(CColFaceGroupTail)); }
+    CColFaceGroupTail* GetFaceGroupTail() { return (CColFaceGroupTail*)m_pTriangles - 1; }
     CColFaceGroup* GetFaceGroup(int k) { return &GetFaceGroupTail()->group0 - k; }
     int GetFaceGroupCountUnchecked() { return GetFaceGroupTail()->count; } // the count without the flag test
     CColData* Copy(const CColData* o);   // 0x419e70 deep copy (arrays reallocated when the counts differ)

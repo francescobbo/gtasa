@@ -341,7 +341,7 @@ short CDecisionMakers::Func_6234f0(void* group, int type, int rel, bool inVehicl
     short out1 = 200;
     short out2;
     if (dm == -1) {
-        if (*((char*)group + 0x2d0) == 1)
+        if (((CPedGroup*)group)->field_2d0 == 1)
             default4.decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, &out1, &out2);
         else
             default3.decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, &out1, &out2);

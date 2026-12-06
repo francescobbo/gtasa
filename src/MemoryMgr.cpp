@@ -50,7 +50,7 @@ void* RwMalloc(size_t size, int hint) { return malloc(size); }
 void RwFree(void* p) { free(p); }
 
 // 0x778690
-void* RwRealloc_fx1(void* p, size_t size, int hint) { return realloc(p, size); }
+void* RwRealloc(void* p, size_t size, unsigned int hint) { return realloc(p, size); }
 
 // 0x7786b0
 void* MemCalloc(size_t n, size_t size, int hint) { return calloc(n, size); }

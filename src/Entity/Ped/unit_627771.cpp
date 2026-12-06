@@ -1170,7 +1170,6 @@ char __fastcall Func_5fbea0_629(void* ped, int /* unused edx */); // 0x5fbea0
 float DistToLine(float* a, float* b, float* c);              // 0x415cd0
 // 0x629540
 CPed* CPed::Func_629540() {
-    int self = (intptr_t)this;
     CPlayerPedData* pd = this->m_playerData;
     CVector origin;
     FindPlayerCoors_560ce0(&origin, -1);

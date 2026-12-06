@@ -228,14 +228,13 @@ CTaskSimpleDrown::CTaskSimpleDrown() : CTaskSimpleDie(0, 0x8c, 4.0f, 0.0f) {
 // 0x651910
 bool CTaskSimpleDuckToggle::ProcessPed(CPed* p) {
     CPed* ped = p;
-#define IN ((CPedIntelligence*)ped->m_intelligence)
 #define MGR (&ped->m_intelligence->m_TaskMgr)
-    if ((field_8 == 0 || field_8 == -1) && IN->GetTaskDuck(0)) {
-        (IN->GetTaskDuck(0))->MakeAbortable(ped, 0, 0);
+    if ((field_8 == 0 || field_8 == -1) && ped->m_intelligence->GetTaskDuck(0)) {
+        (ped->m_intelligence->GetTaskDuck(0))->MakeAbortable(ped, 0, 0);
     done:
-        if (!IN->GetTaskUseGun())
+        if (!ped->m_intelligence->GetTaskUseGun())
             return true;
-        ((CTaskSimpleUseGun*)IN->GetTaskUseGun())->ClearAnim(ped);
+        ((CTaskSimpleUseGun*)ped->m_intelligence->GetTaskUseGun())->ClearAnim(ped);
         return true;
     } else {
         if (field_8 != 1 && field_8 != -1)
@@ -243,25 +242,24 @@ bool CTaskSimpleDuckToggle::ProcessPed(CPed* p) {
         CTask* simplest = 0;
         if (MGR->GetSimplestActiveTask() && MGR->GetSimplestActiveTask()->GetTaskType() == 0x19f)
             simplest = MGR->GetSimplestActiveTask();
-        if (!IN->GetTaskDuck(1)) {
+        if (!ped->m_intelligence->GetTaskDuck(1)) {
             if (simplest)
                 simplest->MakeAbortable(ped, 1, 0);
             MGR->SetTaskSecondary(new CTaskSimpleDuck(4, 0, -1), 1);
             goto done;
         } else {
-            if (((CTaskSimpleDuck*)IN->GetTaskDuck(1))->m_DuckControlType == 4)
+            if (((CTaskSimpleDuck*)ped->m_intelligence->GetTaskDuck(1))->m_DuckControlType == 4)
                 return true;
             if (simplest)
                 ((CTaskSimpleDuck*)simplest)->AbortBecauseOfOtherDuck(ped);
-            if (((CTaskSimpleDuck*)IN->GetTaskDuck(1))->SetControlType(4))
+            if (((CTaskSimpleDuck*)ped->m_intelligence->GetTaskDuck(1))->SetControlType(4))
                 return true;
-            ((CTaskSimpleDuck*)IN->GetTaskDuck(1))->AbortBecauseOfOtherDuck(ped);
+            ((CTaskSimpleDuck*)ped->m_intelligence->GetTaskDuck(1))->AbortBecauseOfOtherDuck(ped);
             MGR->SetTaskSecondary(new CTaskSimpleDuck(4, 0, -1), 1);
             return true;
         }
     }
 }
-#undef IN
 #undef MGR
 
 // toggles ped flag 0x400000 (+0x46c) to field_8

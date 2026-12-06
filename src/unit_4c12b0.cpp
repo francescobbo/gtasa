@@ -461,7 +461,6 @@ int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity); // 0x60fa40
 static CVector* Pos_4c1(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
-#define INTEL_4CD(p) ((CPedIntelligence*)((CPed*)(p))->m_intelligence)
 static void Look_4c1(CPed* me, CPed* other, int time) {
     gIkMgr.Func_636750("CompPlayerCollPedResp", me, (CEntity*)other, time, 5, 0, true, 0.25f, 500, 3, 0);
 }
@@ -490,7 +489,7 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* act
     int mine = e->m_movestate;
     int theirs = e->m_victimMoveState;
     CTask* task24 = 0;
-    if (INTEL_4CD(other)->m_TaskMgr.Func_6ad8d0() && INTEL_4CD(other)->m_TaskMgr.Func_6ad8d0()->GetTaskType() == 0x391) {
+    if (other->m_intelligence->m_TaskMgr.Func_6ad8d0() && other->m_intelligence->m_TaskMgr.Func_6ad8d0()->GetTaskType() == 0x391) {
         m_SayTask = new CTaskSimpleSay(0x1c, -1);
         goto done;
     }
@@ -669,7 +668,7 @@ void CEventHandler::ComputeVehiclePotentialPassiveCollisionResponse(CEvent* ev, 
         return;
     if (FindPedGroupOf(ped))
         moveState = 6;
-    bool b = INTEL_4CD(ped)->IsPedGoingForCarDoor();
+    bool b = ped->m_intelligence->IsPedGoingForCarDoor();
     m_EventResponseTask = new CTaskComplexWalkRoundCar((char)moveState, &((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint, (CVehicle*)veh, b, 0);
 }
 
@@ -691,7 +690,7 @@ void CEventHandler::ComputeReviveResponse(CEvent* ev, CTask* active, CTask* simp
     CTask* t = new CTaskComplexGetUpAndStandStill;
     m_EventResponseTask = t;
     m_SayTask = new CTaskSimpleSay(0xb3, -1);
-    CPedIntelligence* intel = INTEL_4CD(ped);
+    CPedIntelligence* intel = ped->m_intelligence;
     if (!intel->m_TaskMgr.primary[3] && !intel->m_TaskMgr.primary[4])
         intel->m_TaskMgr.SetTask(GetWanderTaskByPedType(ped), 4, 0);
 }
@@ -1031,7 +1030,7 @@ void CEventHandler::ComputeOnFireResponse(CEvent* ev, CTask* active, CTask* simp
         m_EventResponseTask = new CTaskComplexOnFire;
         return;
     }
-    if (!INTEL_4CD(ped)->m_TaskMgr.GetTaskSecondary(4))
+    if (!ped->m_intelligence->m_TaskMgr.GetTaskSecondary(4))
         m_PartialAnimTask = new CTaskSimplePlayerOnFire;
 }
 

@@ -222,7 +222,7 @@ public:
     };
     unsigned field_478;                                                           // +0x478 flags
     class CPedIntelligence* m_intelligence;                                       // +0x47c CPedIntelligence (ctor 0x6236b0)
-    class CPedIntelligence* GetIntelligence() { return (CPedIntelligence*)m_intelligence; } // PedIntelligence.h
+    class CPedIntelligence* GetIntelligence() { return m_intelligence; } // PedIntelligence.h
     CPlayerPedData* m_playerData;                                                 // +0x480
     char m_createdBy;                                                             // +0x484 1 random, 2 mission
     char pad_485[3];

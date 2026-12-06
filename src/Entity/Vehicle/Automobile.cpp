@@ -78,9 +78,6 @@ extern float g_94b3a4;                                                          
 extern float g_94b3ec;                                                                        // 0x94b3ec
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 
-// CAutomobile's ctor and dtor, written on raw offsets: CVehicle / CAutomobile declare no fields yet.
-// (fields named only by offset; the classes' layout is unknown beyond these stores)
-#define AF(T, off) (*(T*)((char*)this + (off)))
 extern void* gCAutomobileVtbl_8bc49c[]; // 0x8bc49c
 extern tHandlingData gHandling_caca24[];    // 0xcaca24 handling records (+0xcc model flags, +0xd0 handling flags)
 void* GetFirstObject(void* frame);      // 0x761730

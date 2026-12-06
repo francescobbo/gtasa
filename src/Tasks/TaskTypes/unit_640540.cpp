@@ -1726,7 +1726,7 @@ CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* p) {
         if (m_TargetPed && target->IsPlayer()) {
             target = m_TargetPed;
             if ((target->m_nPedFlags & 0x100) && target->m_pVehicle) {
-                if (target->m_pVehicle->field_1b8 == 3)
+                if (target->m_pVehicle->m_vehicleAudio.m_AuSettings.VehicleAudioType == 3)
                     gAudio.SayPedless(0x34, 0xad, ped, 0, 1.0f, 0, 0, 0);
             } else if (target->m_physicalFlags & 0x100) {
                 gAudio.SayPedless(0x34, 0xaf, ped, 0, 1.0f, 0, 0, 0);

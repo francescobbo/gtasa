@@ -8,7 +8,7 @@
 #include "AutoPilot.h"
 #include "StoredCollPoly.h"
 #include "VehicleModelInfo.h" // CVehicleStructure::Upgrade (CreateUpgradeAtomic)
-class CAEVehicleAudioEntity;
+#include "AEAudioEntity.h" // CAEVehicleAudioEntity is a member (+0x138)
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
 class CAutomobile;
@@ -224,31 +224,11 @@ public:
     int GetReplacementUpgrade(int kind);                                                                  // 0x70dc60
 
     // fields saved by 0x5eddd0 / 0x5ede60 (offsets only)
-    // Vehicle audio occupies +0x138..+0x384 (sizeof(CAEVehicleAudioEntity) == 0x24c).
-    // The audio entity is the whole +0x138..+0x384 region, so it is reached by address, not by a field (its
-    // fields are declared below as the vehicle code uses them).
-    CAEVehicleAudioEntity& GetVehicleAudio() { return reinterpret_cast<CAEVehicleAudioEntity&>(*((char*)this + 0x138)); }
     // Field names with an m_n / m_f / m_p prefix below are from gta-reversed's CVehicle, paired by offset (both layouts
     // are 0x5a0 bytes; its offsets were computed from its declarations and agree with every member we had named).
     // +0x390..+0x428 is its CAutoPilot (m_nCarMission, m_nTempAction, m_nTempActionTime are members of that there).
-    char pad_138[0x142 - 0x138];   // +0x138 CAEVehicleAudioEntity region (GetVehicleAudio)
-    char field_142;                // +0x142 char stored from a parameter in Vehicle.cpp (no name yet)
-    char pad_143;                  // +0x143
-    unsigned char field_144;       // +0x144 byte compared with 0x14 by CPhysical::ProcessCollisionSector (crush test)
-    char pad_145[0x1b8 - 0x145];   // +0x145
-    unsigned char field_1b8;       // +0x1b8 byte compared with 3 in CTaskComplexKillPedFromBoat (unit_640540, cmp byte ptr)
-    char pad_1b9[0x1be - 0x1b9];   // +0x1b9
-    unsigned char field_1be;       // +0x1be radio bass setting (passed by reference to AudioEngine.SetRadioBassSetting)
-    char pad_1bf[0x1c0 - 0x1bf];   // +0x1bf
-    float field_1c0;               // +0x1c0 float passed to AudioEngine.SetRadioBassSetting with field_1be
-    char pad_1c4[0x1d2 - 0x1c4];   // +0x1c4
-    unsigned char field_1d2;       // +0x1d2 the radio station a ped's model sets (CPed 0x5fba70 stores CPedModelInfo m_nRadio1 / m_nRadio2)
-    unsigned char field_1d3;       // +0x1d3 nonzero refuses the slot 17 upgrade (SetVehicleUpgradeFlags)
-    char field_1d4;                // +0x1d4 index below 0x2e into the police scanner's per-vehicle tables (AEPoliceScannerAudioEntity)
-    char pad_1d5[0x21b - 0x1d5];   // +0x1d5
-    char field_21b[2];             // +0x21b (no use left; the 0x71a2c0 check read as ushort was CAutomobile::m_wMiscComponentAngle, +0x86c)
-    char pad_21d[0x2fa - 0x21d];   // +0x21d
-    short field_2fa[0x45];         // +0x2fa (read by CTrailer::Func_70a910 as short[a0]; length not known, cut at +0x384)
+    CAEVehicleAudioEntity m_vehicleAudio; // +0x138 (0x24c bytes, ctor 0x501e80; gta-reversed CVehicle::m_vehicleAudio)
+    CAEVehicleAudioEntity& GetVehicleAudio() { return m_vehicleAudio; }
     union {
         unsigned char* m_pHandlingData; // +0x384 handling data (+0xde is the handling class)
         float* m_handlingData;          // numeric fields used by the suspension and transmission

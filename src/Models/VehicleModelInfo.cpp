@@ -469,7 +469,7 @@ void* SetEditableMaterial_4d2550(void* material, void* data) {
     unsigned& rgba = fields[1];
     unsigned rgb = rgba & 0xffffff;
     tRestoreEntry*& next = *(tRestoreEntry**)data;
-    if (g_bc5bb8 && texture && texture->field_10 == '#') {
+    if (g_bc5bb8 && texture && texture->name[0] == '#') {
         RecordMaterialRestore_4d27(next, texture);
         texture = g_bc5bb8;
     }
@@ -632,7 +632,7 @@ void LoadVehicleExtras() {
     SetCurrentTxd(slot);
     if (!gVehicleEnvMap_bc5b2c) {
         gVehicleEnvMap_bc5b2c = RwTextureRead("white", 0);
-        gVehicleEnvMap_bc5b2c->field_10 = 0x40;
+        gVehicleEnvMap_bc5b2c->name[0] = 0x40;
         gVehicleEnvMap_bc5b2c->filterAddressing = (gVehicleEnvMap_bc5b2c->filterAddressing & ~0xffu) | 2; // the filter byte
     }
     PopCurrentTxd();

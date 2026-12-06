@@ -96,7 +96,7 @@ int Func_822b80(void* cam, HWND wnd, int vsync); // 0x822b80 (RenderWare): camer
 extern bool gField_c33984;                       // 0xc33984: frame limiter / vsync setting?
 extern bool gLoadingInited;                      // 0xc36428
 
-int Func_637a10(int msg, int arg);    // 0x637a10: event dispatcher
+int Func_637a10(int msg, void* arg);    // 0x637a10: event dispatcher
 // begins the main camera's update (the argument is unused); on failure sends event 0x26
 // 0x7791f0
 int CameraBeginUpdate_7791f0(RwCamera* unused) {
@@ -1016,7 +1016,7 @@ int Func_77a490(int param1, int param2) {
     HWND hwnd = gp_ca3dc0->hWnd;
     gVideoMode = param2;
     gField_d1dc5c = 1;
-    if (Func_637a10(0x15, (intptr_t)hwnd) == 0) return 0;
+    if (Func_637a10(0x15, hwnd) == 0) return 0;
     int rc[4];
     int w = gScreenW;
     int h = gScreenH;
@@ -1026,7 +1026,7 @@ int Func_77a490(int param1, int param2) {
     rc[1] = 0;
     rc[2] = w;
     rc[3] = h;
-    Func_637a10(0, (intptr_t)rc);
+    Func_637a10(0, rc);
     return 1;
 }
 

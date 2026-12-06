@@ -181,8 +181,9 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
 
 
 // 0x70a910
-// sic: a short table at +0x2fa, not declared in the base classes
-int CTrailer::Func_70a910(short a0) { return field_2fa[a0]; }
+// A short table at +0x2fa of an object whose class is not identified (no caller; inside CVehicle +0x2fa is the middle of the
+// audio entity's twin loop, so it is not a CTrailer method): `this` is the first argument of a __fastcall function (ecx).
+int __fastcall Func_70a910(char* self, int, short a0) { return ((short*)(self + 0x2fa))[a0]; }
 
 // 0x70a950
 bool CTrailer::Func_70a950() {

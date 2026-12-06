@@ -280,7 +280,7 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
         return false;
     if ((((CPed*)ped)->m_nPedFlags & 0x100) || (m_victim->m_nPedFlags & 0x100))
         return false;
-    if (INTEL(m_victim)->m_AnotherStaticCounter > g_8b764c)
+    if (m_victim->GetIntelligence()->m_AnotherStaticCounter > g_8b764c)
         return false;
     if (INTEL(ped)->IsThreatenedBy(m_victim))
         return false;
@@ -295,9 +295,9 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
     if (!mine)
         mine = TASKMGR(ped)->FindActiveTaskByType(0x4b3);
     if (mine) {
-        CTask* other = TASKMGR(m_victim)->FindActiveTaskByType(0x4b2);
+        CTask* other = m_victim->GetIntelligence()->m_TaskMgr.FindActiveTaskByType(0x4b2);
         if (!other)
-            other = TASKMGR(m_victim)->FindActiveTaskByType(0x4b3);
+            other = m_victim->GetIntelligence()->m_TaskMgr.FindActiveTaskByType(0x4b3);
         if (other && other->GetTaskType() == mine->GetTaskType())
             return false;
     }
@@ -1146,7 +1146,7 @@ bool CEventAcquaintancePed::AffectsPedGroup(CPedGroup* group) {
 bool CEventAcquaintancePed::AffectsPed(void* ped) {
     if (!m_AcquaintancePed)
         return false;
-    if (((CPed*)ped)->field_730 || !ALIVE(ped) || !ALIVE(m_AcquaintancePed))
+    if (((CPed*)ped)->field_730 || !ALIVE(ped) || !m_AcquaintancePed->IsAlive())
         return false;
     return !PedsInSameGroup(ped, m_AcquaintancePed);
 }
@@ -1159,7 +1159,7 @@ bool CEventSeenCop::AffectsPed(void* ped) {
         return false;
     if (!ALIVE(ped))
         return false;
-    if (!ALIVE(m_AcquaintancePed))
+    if (!m_AcquaintancePed->IsAlive())
         return false;
     // The ternary keeps MSVC from clearing ECX before the final test.
     return PedsInSameGroup(ped, m_AcquaintancePed) ? false : true;
@@ -2668,7 +2668,7 @@ bool CEventPotentialWalkIntoFire::AffectsPed(void* p) {
         return false;
     if (m_moveState == 1)
         return false;
-    CTask* t = TASKMGR((CPed*)p)->GetSimplestActiveTask();
+    CTask* t = ((CPed*)p)->GetIntelligence()->m_TaskMgr.GetSimplestActiveTask();
     if (!t || !Func_6399d0(t))
         return false;
     CColSphere sphere;
@@ -4407,10 +4407,10 @@ void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 // 0x4bcba0
 bool CEventGunAimedAt::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (!ped->IsPlayer() && !(INTEL(ped)->m_TaskMgr.Func_6ad8d0() && INTEL(ped)->m_TaskMgr.Func_6ad8d0()->GetTaskType() == 0x259) && m_AimedBy) {
+    if (!ped->IsPlayer() && !(ped->GetIntelligence()->m_TaskMgr.Func_6ad8d0() && ped->GetIntelligence()->m_TaskMgr.Func_6ad8d0()->GetTaskType() == 0x259) && m_AimedBy) {
         CEntity* e = (CEntity*)m_AimedBy;
         CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        if (INTEL(ped)->IsInSeeingRange(pos) && ped->IsAlive() && !PedsInSameGroup(ped, m_AimedBy)) {
+        if (ped->GetIntelligence()->IsInSeeingRange(pos) && ped->IsAlive() && !PedsInSameGroup(ped, m_AimedBy)) {
             if (ped->m_nPedFlags & 0x100) {
                 if (ped->m_pVehicle && (ped->m_pVehicle)->IsPassenger(ped) && (ped->m_pVehicle)->m_driver)
                     return false;

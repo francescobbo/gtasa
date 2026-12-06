@@ -93,8 +93,12 @@ struct CAESound {                                // gta-reversed name (was CAESo
     union {
         short m_SoundId;
         short field_2;
+        char field_2_lo; // the low byte: CVehicle::VehicleDamage stores a byte at vehicle +0x142 (this sound is the vehicle audio entity's)
     }; // +0x2 sfx
-    void* m_AudioEntity;       // +0x4 the owner (CAEAudioEntity)
+    union {
+        void* m_AudioEntity; // +0x4 the owner (CAEAudioEntity)
+        unsigned char field_4_lo; // the low byte: CPhysical::ProcessCollisionSector reads a byte at vehicle +0x144 (>= 0x14)
+    };
     CEntity* m_PhysicalEntity; // +0x8 the entity (a registered reference)
     int m_Event;               // +0xc (an event id, set after Initialise)
     float m_ClientVariable;    // +0x10 (a start time: 0x50f0b0)
@@ -143,4 +147,3 @@ struct CAESound {                                // gta-reversed name (was CAESo
 typedef CAESound CAESound_4fb; // the old placeholder name, still used by src/Audio/unit_4e9ad7.cpp
 typedef char CAESound_4fb_size_check[sizeof(CAESound) == 0x74 || sizeof(void*) != 4 ? 1 : -1];
 
-#include "AESoundManager.h" // the sound manager and AESoundManager (CAESoundManager was here as CAESoundManager)

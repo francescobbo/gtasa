@@ -757,7 +757,7 @@ void CAEPedAudioEntity::Func_4edce0() {
             if (s < 0.0f)
                 s = -s;
             if (s > 0.0f) {
-                float base = veh->field_1b8 == 2 ? -17.0f : -10.0f;
+                float base = veh->m_vehicleAudio.m_AuSettings.VehicleAudioType == 2 ? -17.0f : -10.0f;
                 speed = Clamp01_4ed(s - 0.0f);
                 vol = (float)(AudioLog10(speed) * 20.0 + base);
                 speed = g_bf09fc * speed + 0.8f;

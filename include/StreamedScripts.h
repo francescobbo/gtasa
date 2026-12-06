@@ -14,6 +14,18 @@ struct CStreamedScriptInfo {
 };
 typedef char CStreamedScriptInfo_size_check[sizeof(CStreamedScriptInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
+// The streamed-script segment of the SCM image (read by 0x475f50): the largest external size, then a record
+// per streamed script (0x1c bytes: the name, one int not read, the size in bytes). No pointers: file layout.
+struct CStreamedScriptSegmentRecord {
+    char name[0x14]; // +0x0
+    int field_14;    // +0x14 not read
+    int size;        // +0x18 -> m_SizeInBytes
+};
+struct CStreamedScriptSegment {
+    int largest;     // +0x0 -> m_nLargestExternalSize
+    int field_4;     // +0x4 not read
+    CStreamedScriptSegmentRecord records[1]; // +0x8, m_count of them
+};
 struct CRunningScript;
 class CStreamedScripts {
 public:

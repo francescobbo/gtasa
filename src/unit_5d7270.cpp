@@ -66,14 +66,6 @@ void Func_5e3190(int);          // 0x5e3190
 extern short gGroupCounts[];    // 0xc9c018
 extern short gPedGroupCounts[]; // 0xc9bfd0
 
-// ---- merged from the exe bring-up (build/exe/pending) ----
-
-// Raw field access for objects whose layout isn't reconstructed yet: B/W/D/F = byte/short/int/float
-// at this_ + offset (this_ = (char*)this).
-#define B(o) (*(unsigned char*)(this_ + (o)))
-#define W(o) (*(short*)(this_ + (o)))
-#define D(o) (*(int*)(this_ + (o)))
-#define F(o) (*(float*)(this_ + (o)))
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 bool FileSeek(FILE* f, long offset, int origin);    // 0x548930
@@ -165,7 +157,7 @@ extern RwMatrix* gTmpMatrixA;                                            // 0xbf
 extern RwMatrix* gTmpMatrixB;                                            // 0xbffbf4
 extern int gField_c5d104;                                               // 0xc5d104
 
-int Func_637b20(int hWnd); // 0x637b20 (app/platform/platform.cpp)
+int Func_637b20(HWND hWnd); // 0x637b20 (app/platform/platform.cpp)
 bool Func_5dac70();        // 0x5dac70
 
 // 0x5d7360
@@ -2244,7 +2236,7 @@ extern CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
 
 // Event 0x15 (window handle): 0x637b20, then 0x5dac70.
 // 0x5dca20
-int Func_5dca20(int hWnd) {
+int Func_5dca20(HWND hWnd) {
     if (Func_637b20(hWnd))
         return Func_5dac70();
     return 0;

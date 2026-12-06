@@ -1626,7 +1626,7 @@ bool IsPointInsideAnyGarage(CVector* p);                   // 0x44b7e0 (visible 
 bool IsKeptCar(CVehicle* v);                                   // 0x425660
 void Func_44d740(CVehicle* param_1);                             // 0x44d740
 void RemoveKeptCar(CEntity* v);                               // 0x425690
-void Func_5b8ae0(float x, float y, float z, float radius); // 0x5b8ae0
+void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
 extern CFireMgr gFireManager;                              // 0xbff250
 void Func_57fba0(float x, float y, float z, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
@@ -1702,7 +1702,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
             ((CPhysical*)e)->RemoveFromMovingList();
         delete e;
     }
-    Func_5b8ae0(centre->x, centre->y, centre->z, radius);
+    Func_5b8ae0(*centre, radius);
     gFireManager.ExtinguishPoint(centre->x, centre->y, centre->z, radius);
     Func_57fba0(centre->x, centre->y, centre->z, radius);
     Func_7697b0(centre->x, centre->y, centre->z, radius);

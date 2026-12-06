@@ -19,7 +19,7 @@ struct tVehicleAudioSettings {
     char pad_1;
     short PlayerBank; // +0x2
     short DummyBank;  // +0x4
-    char BassSetting; // +0x6
+    unsigned char BassSetting; // +0x6 (CVehicle::SetVehicleUpgradeFlags / 0x44a000 pass it by reference as an unsigned char)
     char pad_7;
     float BassFactor;  // +0x8
     float EnginePitch; // +0xc

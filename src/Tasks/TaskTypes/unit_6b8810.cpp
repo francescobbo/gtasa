@@ -315,7 +315,7 @@ int CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
         bestDist = dz * dz + dy * dy + dx * dx;
         best = (void*)cur;
     }
-    void** pool = (void**)((char*)(void*)this->field_10 + 0x7ac);
+    void** pool = (void**)this->field_10->field_7ac;
     for (int i = 5; i != 0; --i, ++pool) {
         void* cand = *pool;
         if (!cand || !(0.0f < ((CPed*)cand)->m_fHealth) || cand == (void*)cur) continue;
@@ -343,7 +343,7 @@ bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
     if (owner && owner->GetTaskType() == 0x3e8) {
         if (!owner->MakeAbortable(ped, 1, 0)) return false;
     }
-    void** pool = (void**)((char*)(void*)this->field_10 + 0x7ac);
+    void** pool = (void**)this->field_10->field_7ac;
     int i = 0;
     for (; i < 5; ++i) {
         if (pool[i] == ped && 0.0f < ped->m_fHealth) break;

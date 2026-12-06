@@ -365,12 +365,13 @@ void CStreamedScripts::ReadStreamedScriptData() {
     int j1 = gScriptJump;
     int j2 = *(int*)(gScriptSpace + 3 + j1);
     int j3 = *(int*)(gScriptSpace + 3 + j2);
-    char* p = gScriptSpace + 8 + j3;
-    m_nLargestExternalSize = *(int*)p;
-    p += 8;
-    for (unsigned short k = 0; k < m_count; k++) {
+    CStreamedScriptSegment* seg = (CStreamedScriptSegment*)(gScriptSpace + 8 + j3);
+    m_nLargestExternalSize = seg->largest;
+    const CStreamedScriptSegmentRecord* r = seg->records;
+    for (unsigned short k = 0; k < m_count; k++, r++) {
         char name[0x14];
         char* d = name;
+        const char* p = r->name;
         int c = 0x14;
         do {
             *d++ = *p++;
@@ -382,9 +383,8 @@ void CStreamedScripts::ReadStreamedScriptData() {
         }
         i = -1;
     found:
-        entries[i].m_SizeInBytes = *(int*)(p + 4);
+        entries[i].m_SizeInBytes = r->size;
         entries[i].m_IndexUsedByScriptFile = (short)k;
-        p += 8;
     }
 }
 

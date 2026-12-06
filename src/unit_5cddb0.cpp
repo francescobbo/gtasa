@@ -1019,7 +1019,7 @@ void Func_5d0bb0(unsigned char r, unsigned char g, unsigned char b) {
     RwImageDestroy(img);
     RwFree(px);
     RwTexture* tex = RwTextureCreate(raster);
-    tex->field_10 = 0x40;
+    tex->name[0] = 0x40;
 }
 // DATA\CARMODS.DAT: "link" pairs of linked upgrades, "mods" per vehicle (then hydraulics and stereo),
 // "wheel" classes

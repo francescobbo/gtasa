@@ -473,9 +473,9 @@ bool Func_4a0f90(int model, CVehicle* e) {
         return false;
     }
     if (!(flags & 0x100) && (flags & 0x7c00) == 0x4400) {
-        if (e->field_1d3 != 0)
+        if (e->m_vehicleAudio.m_AuSettings.RadioType != 0)
             return false;
-        if (e->field_1be != 1)
+        if (e->m_vehicleAudio.m_AuSettings.BassSetting != 1)
             return true;
         if (e->m_vehicleLowerFlagBytes[2] & 0x10)
             return true;
@@ -3066,7 +3066,7 @@ unsigned char* Func_4a0d20(int key) {
     }
     i = -1;
 found:
-    return (unsigned char*)g_b0ff38_ent + 0x10 + i * 0x18;
+    return (unsigned char*)&g_b0ff38_ent[i * 6 + 4]; // the entry's 8-character name
 }
 
 // 0x4a0f10
@@ -3196,7 +3196,7 @@ void Func_4a1850_lb8(const char* name) {
         int cnt = g_b12014_4a2;
         int* row = &g_b0ff38_ent[cnt * 6];
         row[0] = key;
-        memcpy((char*)g_b0ff38_ent + 0x10 + cnt * 0x18, strtok(0, g_8a3de8), 8);
+        memcpy(&row[4], strtok(0, g_8a3de8), 8);
         switch ((int)gNextDraft_b12010) {
             case 4:
                 row[2] = atoi(strtok(0, g_8a3de8));

@@ -86,13 +86,6 @@ extern int g_bfd4d0;           // 0xbfd4d0
 // The original calls these two across a unit boundary: through a separate declaration of the same address the
 // compiler cannot see their bodies, which are defined in this unit (docs/matching-patterns.md, same-TU callee).
 
-// ---- merged from the exe bring-up (build/exe/pending) ----
-// Raw field access for objects whose layout isn't reconstructed yet: B/W/D/F = byte/short/int/float
-// at this_ + offset (this_ = (char*)this).
-#define B(o) (*(unsigned char*)((char*)this_ + (o)))
-#define W(o) (*(short*)((char*)this_ + (o)))
-#define D(o) (*(int*)((char*)this_ + (o)))
-#define F(o) (*(float*)((char*)this_ + (o)))
 // store from the original (layout not reconstructed), not matched.
 // 0x89aa00 target: ??__EgControls@@YAXXZ
 CControllerConfig gControls;        // 0xbfd4e0

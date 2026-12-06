@@ -18,6 +18,7 @@
 #include "RwGlobals.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+#include "RwTexDictionary.h"
 #include "RwStream.h"
 #include "BoneTableEntry.h"
 
@@ -328,15 +329,14 @@ bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, voi
 
 unsigned HashKeyUpper(const char* name); // 0x54d090
 
-// The dictionary's circular list begins at +0x8. Each texture's link is at +0x8
-// and its name at +0x10.
 // 0x761cc0
 void* FindTextureByKey(void* dictionary, unsigned key) {
-    char* head = (char*)dictionary + 8;
-    for (char* entry = *(char**)head; entry != head; entry = *(char**)entry) {
-        const char* name = entry + 8;
+    RwLLLink* head = &((RwTexDictionary*)dictionary)->texturesInDict.link;
+    for (RwLLLink* entry = head->next; entry != head; entry = entry->next) {
+        RwTexture* texture = rwLLLinkGetData(entry, RwTexture, lInDictionary);
+        const char* name = texture->name;
         if (name && HashKeyUpper(name) == key)
-            return entry - 8;
+            return texture;
     }
     return 0;
 }

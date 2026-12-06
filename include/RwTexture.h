@@ -1,12 +1,16 @@
 #pragma once
 // RenderWare RwTexture (the layout the raster / texture code reads; moved here from RwD3D9Raster.h so that units
 // which must not pull in the real d3d9.h (unit_5f1820.cpp, d3d9_min.h) can still use its fields).
+#include <stddef.h>
+#include "RwLinkList.h"
 struct RwRaster;
+struct RwTexDictionary;
 struct RwTexture {
     RwRaster* raster;           // +0x0 (RW SDK: the texture's raster; Func_743490 reads it)
-    unsigned char field_4[0xc];  // +0x4 not read yet
-    unsigned char field_10;      // +0x10 byte, set to 0x40 by Func_5d0bb0 (unit_5cddb0.cpp)
-    unsigned char field_11[0x3f]; // +0x11 not read yet
+    RwTexDictionary* dict;      // +0x4 the dictionary that holds it (RW SDK)
+    RwLLLink lInDictionary;     // +0x8 its link in that dictionary's list (0x761cc0 walks it)
+    char name[32];              // +0x10 (0x761cc0 hashes it; a first '#' marks a remap texture, 0x4d1740)
+    char mask[32];              // +0x30 the mask name (RW SDK)
     union {
         unsigned filterAddressing; // +0x50
         struct {

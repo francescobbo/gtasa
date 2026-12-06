@@ -228,7 +228,7 @@ typedef int RpMatFXMaterialFlags; // enum in the SDK (rpmatfx.h)
 // ---- memory (rwplcore.h: RwMalloc, RwFree ... are macros on the engine's function pointers in the SDK; the exe also has these thin functions)
 void* RwMalloc(size_t size, RwUInt32 hint);                            // 0x778660
 void RwFree(void* mem);                                                // 0x778680
-void* RwRealloc(void* mem, size_t newSize, RwUInt32 hint);             // 0x778690 (the tree called it RwRealloc_fx1)
+void* RwRealloc(void* mem, size_t newSize, RwUInt32 hint);             // 0x778690
 void* RwMallocAlign(RwUInt32 size, RwUInt32 align, RwUInt32 hint);     // 0x778710
 void RwFreeAlign(void* mem);                                           // 0x778740
 

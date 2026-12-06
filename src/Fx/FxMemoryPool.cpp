@@ -13,7 +13,7 @@ CFxMemoryPool::CFxMemoryPool() {}
 void Func_4b1270() {}
 
 void* RwMalloc(int size, int hint);               // 0x778660
-void* RwRealloc_fx1(void* p, int size, int hint); // 0x778690
+void* RwRealloc(void* mem, size_t newSize, unsigned int hint); // 0x778690
 // 0x4b1280 target: ?Init@CFxMemoryPool@@QAE_NXZ
 bool CFxMemoryPool::Init() {
     m_size = 0x100000;
@@ -49,7 +49,7 @@ void* CFxMemoryPool::GetMem(int size, int align) {
 
 // 0x4b1310
 void CFxMemoryPool::Optimise() {
-    m_data = (char*)RwRealloc_fx1(m_data, m_used, 0);
+    m_data = (char*)RwRealloc(m_data, m_used, 0);
     m_size = m_used;
 }
 

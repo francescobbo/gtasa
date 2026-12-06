@@ -300,7 +300,7 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
         } else {
             CVehicle* v = (ped->m_pVehicle);
             unsigned k;
-            if (v && (k = (unsigned)v->field_1d4) < 0x2e && gScannerVehSfx_938c40[k] >= 0) {
+            if (v && (k = (unsigned)v->m_vehicleAudio.m_AuSettings.VehicleAudioTypeForName) < 0x2e && gScannerVehSfx_938c40[k] >= 0) {
                 b[0][0] = 0x96;
                 b[0][1] = 7;
                 b[1][0] = 0x96;

@@ -14,13 +14,7 @@ typedef unsigned int RwUInt32;
 typedef unsigned short RwUInt16;
 typedef float RwReal;
 
-struct RwLLLink {
-    RwLLLink* next;
-    RwLLLink* prev;
-}; // RW SDK
-struct RwLinkList {
-    RwLLLink link;
-}; // RW SDK
+#include "RwLinkList.h"
 struct RwMetrics; // RW SDK, only used by pointer
 
 typedef RwBool (*RwStandardFunc)(void* pOut, void* pInOut, RwInt32 nI);

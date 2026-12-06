@@ -117,6 +117,7 @@ void SetDirectionalColour(const float* rgba) { RpLightSetColor(gDirLight, (const
 // 0x763960
 void CMemoryHeap::Init(void* mem, unsigned size, int lists) {
     m_FirstBlock = (HeapBlockDesc*)mem;
+    // raw: the end marker block is the last 0x10 bytes of the heap's memory
     HeapBlockDesc* last = (HeapBlockDesc*)((char*)mem + size) - 1;
     m_LastBlock = last;
     m_nMemId = -1;

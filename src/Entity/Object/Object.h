@@ -105,7 +105,7 @@ public:
 void Func_5b8980(int n);                                   // 0x5b8980
 void Func_5b8a00();                                        // 0x5b8a00
 void Func_5b8a70();                                        // 0x5b8a70
-void Func_5b8ae0(float x, float y, float z, float radius); // 0x5b8ae0
+void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
 bool Func_5b9d80(CObject* o);                              // 0x5b9d80 o is a used slot of the object pool
 typedef char CObject_size_check[sizeof(CObject) == 0x17c || sizeof(void*) != 4 ? 1 : -1];
 // fields from the ctor (0x5cca20) and 0x5ccbf0 / 0x5cce80 (src/unit_5cca20.cpp); 0x19c, CObject pool slot

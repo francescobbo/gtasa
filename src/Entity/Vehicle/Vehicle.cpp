@@ -940,17 +940,17 @@ bool CVehicle::SetVehicleUpgradeFlags(unsigned model, int slot, int* replaced) {
         return true;
     }
     if (slot == 17) {
-        if (field_1d3 || (m_vehicleLowerFlagBytes[2] & 0x10)) {
+        if (m_vehicleAudio.m_AuSettings.RadioType || (m_vehicleLowerFlagBytes[2] & 0x10)) {
             *replaced = model;
             return true;
         }
-        unsigned char& setting = this->field_1be;
+        unsigned char& setting = this->m_vehicleAudio.m_AuSettings.BassSetting;
         if (setting != 1) {
             if (setting == 0)
                 setting = 1;
             else if (setting == 2)
                 setting = 0;
-            AudioEngine.SetRadioBassSetting(setting, this->field_1c0);
+            AudioEngine.SetRadioBassSetting(setting, this->m_vehicleAudio.m_AuSettings.BassFactor);
             m_vehicleLowerFlagBytes[2] |= 0x10;
         }
         return true;
@@ -1725,11 +1725,10 @@ CAutoPilot::CAutoPilot() {
     m_ObstructingEntity = 0;
 }
 
-// member objects at +0x138 (audio) and +0x390 (0x710090), then the fields (layout by offset)
+// member objects m_vehicleAudio (+0x138, the implicit ctor 0x501e80) and +0x390 (0x710090), then the fields (layout by offset)
 // 0x710170
 CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     CVehicle* v = this;
-    new ((char*)this + 0x138) CAEVehicleAudioEntity; // raw: via GetVehicleAudio() the ctor scores lower (21.0% -> 17.2%): the placement new then null-checks; the original constructs a real member (ecx = this + 0x138, state 1)
     new (&m_autoPilot) CAutoPilot;
     this->m_fRawSteerAngle = 0.0f;
     this->m_steerAngle = 0.0f;
@@ -2934,7 +2933,6 @@ int FindRecord(int key);                          // 0x56c110
 extern CChain gRecords[];                         // 0xc09ae0
 extern int g_9e0be8;                              // 0x9e0be8
 extern int g_9e0bec;                              // 0x9e0bec
-extern char gVtbl_CAEVehicleAudioEntity_8ad618[]; // 0x8ad618
 // 0x70deb0
 void CVehicle::Func_70deb0() {
     int index = FindRecord((intptr_t)this + 0xa320);
@@ -3013,14 +3011,6 @@ CVehicle::~CVehicle() {
         gRecords[r].Func_56c930();
     if (!(v->m_physicalFlags & 0x20000000) && this->m_fHealth < 250.0)
         CDarkel::RegisterCarBlownUpByPlayer(this, 0);
-    // the audio entity member (+0x138): its inline dtor
-    CAEVehicleAudioEntity* a = &v->GetVehicleAudio();
-    *(char**)a = gVtbl_CAEVehicleAudioEntity_8ad618;
-    if (a->m_IsInitialised)
-        a->CAEVehicleAudioEntity::Terminate();
-    a->m_twinLoop.~CAETwinLoopSoundEntity();
-    *(void**)a = (void*)gAudioEntityVtable;
-    a->m_Sound.~CAESound();
 }
 // CVehicle's operator new: a vehicle pool slot
 // 0x71d270
@@ -5030,13 +5020,13 @@ bool CVehicle::Func_70d3a0(unsigned int param_2, int param_3) {
         return 1;
     }
     if (param_3 == 0x11) {
-        if ((field_1d3 == 0) && ((m_vehicleLowerFlagBytes[2] & 0x10) != 0)) {
-            if (field_1be == 0) {
-                field_1be = 2;
-            } else if (field_1be == 1) {
-                field_1be = 0;
+        if ((m_vehicleAudio.m_AuSettings.RadioType == 0) && ((m_vehicleLowerFlagBytes[2] & 0x10) != 0)) {
+            if (m_vehicleAudio.m_AuSettings.BassSetting == 0) {
+                m_vehicleAudio.m_AuSettings.BassSetting = 2;
+            } else if (m_vehicleAudio.m_AuSettings.BassSetting == 1) {
+                m_vehicleAudio.m_AuSettings.BassSetting = 0;
             }
-            AudioEngine.SetRadioBassSetting(field_1be, field_1c0);
+            AudioEngine.SetRadioBassSetting(m_vehicleAudio.m_AuSettings.BassSetting, m_vehicleAudio.m_AuSettings.BassFactor);
             m_vehicleLowerFlagBytes[2] = m_vehicleLowerFlagBytes[2] & 0xef;
         }
         return 1;
@@ -5666,7 +5656,7 @@ LAB_00711f18:
         param_4 = param_4 * (float)g_8a2238;
     }
     if (0.0 < m_fHealth) {
-        this->field_142 = (char)param_3;
+        this->m_vehicleAudio.m_Sound.field_2_lo = (char)param_3;
         if (param_2 != 0) {
             m_pLastDamageEntity = param_2;
             param_2->RegisterReference(&this->m_pLastDamageEntity);

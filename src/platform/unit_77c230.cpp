@@ -45,7 +45,7 @@ void InitPads();                                             // 0x77b7f0
 void Func_77bf30(int pad, XINPUT_STATE* state);              // 0x77bf30
 void SendKeyboardEvent_637400(int msg, void* arg);           // 0x637400
 BOOL IsAlreadyRunning();                                     // 0x77aab0 (unit_77aab0.cpp): single-instance guard
-int Func_637a10(int msg, int arg);                           // 0x637a10, eax
+int Func_637a10(int msg, void* arg);                           // 0x637a10, eax
 // noalias only to match: lets argc live in a register and its stack slot be shared (frame 0x1ac);
 // the original probably knew this from the callee being in the same file.
 __declspec(noalias) char** ParseCommandLine(char* cmdLine, int* argc); // 0x77a520, returns argv
@@ -143,7 +143,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             int h = r.bottom;
             int w = r.right;
             if (gField_d1dc48 && h > 0 && w > 0) {
-                Func_637a10(0, (intptr_t)&r);
+                Func_637a10(0, &r);
                 if (r.right != w && r.bottom != h) {
                     gField_d1dfb4 = 1;
                     ReleaseCapture();
@@ -168,7 +168,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                 Func_421900("Active");
                 gAudio.ResumeAllSounds();
                 ShowCursor(FALSE);
-                Func_637a10(0x26, 1);
+                Func_637a10(0x26, (void*)1);
                 gField_94db20 = 1;
             }
             CPad::GetPad(0)->Clear(0, 1);
@@ -254,7 +254,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             return 0;
         case WM_SIZING: {
             if (gField_d1dc48 && gField_d19020 == 9)
-                Func_637a10(0x1a, 1);
+                Func_637a10(0x1a, (void*)1);
             RECT* r = (RECT*)lParam;
             SetWindowPos(hWnd, NULL, 0, 0, r->right - r->left, r->bottom - r->top, SWP_NOMOVE);
             Func_7437b0();
@@ -471,7 +471,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     char* cmdLine = GetCommandLineA();
     char** argv = ParseCommandLine(cmdLine, &argc);
     for (int i = 1; i < argc; i++)
-        Func_637a10(0x25, (intptr_t)argv[i]);
+        Func_637a10(0x25, argv[i]);
 
     gp_ca3dc0->hWnd = CreateMainWindow(hInstance);
     if (!gp_ca3dc0->hWnd)
@@ -486,7 +486,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     {
         gControls.Func_53d9f0(gMouseSettings.Func_54fd90(), gField_c33a04 == 0);
     }
-    if (!Func_637a10(0x15, (intptr_t)gp_ca3dc0->hWnd)) {
+    if (!Func_637a10(0x15, gp_ca3dc0->hWnd)) {
         DestroyWindow(gp_ca3dc0->hWnd);
         Func_637a10(0x19, 0);
         return 0;
@@ -501,11 +501,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         SetWindowPos(gp_ca3dc0->hWnd, NULL, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
     }
     for (int i = 1; i < argc; i++)
-        Func_637a10(1, (intptr_t)argv[i]);
+        Func_637a10(1, argv[i]);
 
     {
         RECT rect = {0, 0, gScreenW, gScreenH};
-        Func_637a10(0, (intptr_t)&rect);
+        Func_637a10(0, &rect);
     }
     SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, FALSE, NULL, SPIF_SENDCHANGE);
     SystemParametersInfoA(SPI_SETPOWEROFFACTIVE, FALSE, NULL, SPIF_SENDCHANGE);
@@ -632,7 +632,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     case 9: {
                         float r = (float)TimerRead() / (float)TimerFreq();
                         if (gField_d1dc48 && (!(gField_c33984 || gField_abaa48 == 1 || gAudio.IsBeatInfoPresent()) || r > 1000.0 / gField_ca3db8))
-                            Func_637a10(0x1a, 1);
+                            Func_637a10(0x1a, (void*)1);
                         break;
                     }
                 }

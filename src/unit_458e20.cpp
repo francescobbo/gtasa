@@ -1370,11 +1370,12 @@ void UpdateCarRecordings() {
             gPlaybackRunningTime[i] = dt * gPlaybackSpeed[i] * 0.25 + gPlaybackRunningTime[i];
         }
         CVehicleStateEachFrame* base = gPlaybackBuffer[i];
-        // the index and the size are byte counts
+        // raw: the recording; the index and the size are byte counts
         CVehicleStateEachFrame* f = (CVehicleStateEachFrame*)((char*)base + gPlaybackIndex[i]);
         CVehicleStateEachFrame* next = f + 1;
         if (gPlaybackRunningTime[i] > (float)next->time)
             do {
+                // raw: the end of the recording, a byte count
                 if (next >= (CVehicleStateEachFrame*)((char*)base + gPlaybackBufferSize[i]))
                     break;
                 gPlaybackIndex[i] += sizeof(CVehicleStateEachFrame);
@@ -1389,6 +1390,7 @@ void UpdateCarRecordings() {
                 f--;
                 next--;
             } while (gPlaybackRunningTime[i] < (float)f->time);
+        // raw: the end of the recording, a byte count
         if (next >= (CVehicleStateEachFrame*)((char*)base + gPlaybackBufferSize[i])) {
             if (gPlaybackLooped[i]) {
                 gPlaybackIndex[i] = 0;

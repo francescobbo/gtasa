@@ -17,7 +17,7 @@
 
 // Unit 0x637310-0x638000 (split from unit_627771.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
-int Func_54f000(int msg, int arg);      // 0x54f000: game-side handler, 2 = not handled
+int Func_54f000(int msg, void* arg);      // 0x54f000: game-side handler, 2 = not handled
 int SelectVideoDevice();                // 0x77a220
 void Func_779910();                     // 0x779910
 int Func_77b340();                      // 0x77b340
@@ -32,7 +32,7 @@ int Func_8277b0(void* params);          // 0x8277b0
 int Func_8276b0();                      // 0x8276b0
 void SetMipmapping(int a);              // 0x827d70
 void Func_827da0(int a);                // 0x827da0
-int Func_637b20(int hWnd);              // 0x637b20 (below)
+int Func_637b20(HWND hWnd);             // 0x637b20 (below)
 
 // Block of globals at 0xca3dac (see unit_77aab0.cpp); names from usage only.
 extern const char* gWindowTitle; // 0xca3dac
@@ -219,7 +219,7 @@ void Func_6377a0(RwCamera* obj, float* param_1, float* outVec, float* outFloat) 
 // Dispatcher: the game-side handler first; what it leaves (2) is handled here. 0x1e also sets the
 // quit flag.
 // 0x637a10
-int Func_637a10(int msg, int arg) {
+int Func_637a10(int msg, void* arg) {
     int r = Func_54f000(msg, arg);
     if (msg == 0x1e)
         g_ca3dbc = 1;
@@ -232,7 +232,7 @@ int Func_637a10(int msg, int arg) {
         case 0x0a: return 1;
         case 0x25: return Func_637380((const char*)arg) != 0;
         case 0x16: Func_637440(); return 1;
-        case 0x15: return Func_637b20(arg) != 0;
+        case 0x15: return Func_637b20((HWND)arg) != 0;
         case 0x19: Func_779910(); return 1;
         case 0x18: return Func_637460() != 0;
     }
@@ -250,7 +250,7 @@ CPointListOwner* CPointListOwner::Func_637fd0() {
 // 0x77a220), 0x8276b0; on failure undoes with 0x827740 / 0x827970. Same shape as RenderWare's
 // skeleton RwEngineInit/Open/Start (from memory, unverified), so no names.
 // 0x637b20
-int Func_637b20(int hWnd) {
+int Func_637b20(HWND hWnd) {
     if (!Func_8279b0(Func_779510(), 0, 0x400000))
         return 0;
     Func_54f000(3, 0);
@@ -261,7 +261,7 @@ int Func_637b20(int hWnd) {
     r = Func_54f000(4, 0);
     if (r != 2 && !r)
         return 0;
-    int param = hWnd;
+    HWND param = hWnd;
     if (Func_8277b0(&param)) {
         r = Func_54f000(0x17, hWnd);
         if (r == 2)

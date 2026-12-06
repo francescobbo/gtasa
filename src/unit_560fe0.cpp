@@ -76,9 +76,8 @@ int CGameLogic_IsCoopGameGoingOn();                // 0x444000
 void SetModelIsDeletable_40a060(int id); // 0x40a060
 
 // 0x561d40
-void CPlayerInfo::Func_561d40(int) {
-    // The caller passes the aiming overlay at player-info +0x158.
-    if (*(const unsigned char*)this)
+void CCrosshair::Func_561d40(int) {
+    if (on)
         gta_missing_at(0x561d52, "draw the enabled player aiming overlay");
 }
 
@@ -380,7 +379,6 @@ void CPlayerData::Func_562070() {
 // resets the player info (ped, vehicle, money, stats, timers); a loaded parachute model goes away
 // 0x562170
 void CPlayerInfo::Clear() {
-    int* d = (int*)this;
     m_ped = 0;
     m_pRemoteVehicle = 0;
     if (field_b4) {
@@ -391,7 +389,7 @@ void CPlayerInfo::Clear() {
     m_nDisplayMoney = 0;
     m_nMoney = 0;
     m_nCarDensityForCurrentZone = 0;
-    d[0x37] = 0; // sic: the asm clears the four byte fields m_nPlayerState..m_bFadeAfterRemoteVehicleExplosion with one dword store (byte stores compile to four)
+    m_nPlayerState = m_bAfterRemoteVehicleExplosion = m_bCreateRemoteVehicleExplosion = m_bFadeAfterRemoteVehicleExplosion = 0; // the asm clears these four byte fields with one dword store
     field_d4 = field_d5 = 0;
     field_cc = 0;
     field_fc = 0;
@@ -418,7 +416,7 @@ void CPlayerInfo::Clear() {
     m_nBestBikeStoppieTimeMs = 0;
     m_bDoesNotGetTired = m_bFastReload = 0;
     m_bFireProof = 0;
-    *(int*)((char*)this + 0x14f) = 0x6464; // sic: one dword store over m_nMaxHealth, m_nMaxArmour, m_bGetOutOfJailFree, m_bFreeHealthCare (four byte stores compile to four)
+    *(int*)&m_nMaxHealth = 0x6464; // sic: one dword store over m_nMaxHealth, m_nMaxArmour, m_bGetOutOfJailFree, m_bFreeHealthCare (four byte stores compile to four)
     m_bCanDoDriveBy = 1;
     field_138 = 0;
     field_13c = 0;

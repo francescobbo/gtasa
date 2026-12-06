@@ -89,7 +89,6 @@ extern CMatrix gCamMatrix_bfcdbc;                                               
 extern unsigned char gActiveCam;                                                                    // 0xbfc4a1
 extern void* gLockTarget_d162d4;                                                                    // 0xd162d4
 extern unsigned gLockTime_d162d0;                                                                   // 0xd162d0
-extern CPlayerInfo gPlayerInfos_c10228[];                                                                  // 0xc10228 (2 of 0x190)
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                        unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
@@ -366,7 +365,7 @@ void RenderWeaponEffects() {
         RwRenderStateSet(6, 1);
     }
     for (int i = 0; i < 2; i++)
-        gPlayerInfos_c10228[i].Func_561d40(i);
+        gPlayerInfos[i].m_crosshair.Func_561d40(i);
 }
 
 // weapon info of a type for a skill level: 0 type+25, 1 type, 2 type+36, 3 type+47

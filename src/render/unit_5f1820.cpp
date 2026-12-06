@@ -1610,7 +1610,7 @@ void* SetupVehicleMaterialCB_5f60f0(RpMaterial* mat, void*) {
         float a = EnvCoef_5f60(e);
         if (a != 0.0f && e && e->Texture) {
             RwTexture* t = e->Texture;
-            f = (t->field_10 == 'x') + 1;
+            f = (t->name[0] == 'x') + 1;
         }
     }
     CustomSpecMapPipeMaterialData* s = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, mat, gPlugin_944000);
@@ -3095,7 +3095,7 @@ RwStream* Func_5f4950(RwStream* param_1, unsigned int param_2, RpMaterial* param
     if (puVar1) {
         s.f = puVar1->Specularity;
         if (puVar1->Texture) {
-            CrtMemcpy_854880(s.b, &puVar1->Texture->field_10, 0x18); // the texture's name
+            CrtMemcpy_854880(s.b, puVar1->Texture->name, 0x18); // the texture's name
         }
     }
     RwStreamWrite(param_1, &s, (unsigned int)(param_2));

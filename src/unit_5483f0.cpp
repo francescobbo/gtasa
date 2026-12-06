@@ -189,9 +189,9 @@ bool Func_54b8c0();                                       // 0x54b8c0
 void Func_54b990();                                       // 0x54b990
 int AttachPlugins();                                      // 0x54dbf0
 void Func_54dc90();                                       // 0x54dc90
-void Func_54ecc0(int arg);                                // 0x54ecc0
-int Func_5dca20(int arg);                                 // 0x5dca20
-void CameraSize(void* p, int arg, float f, float aspect); // 0x763d50
+void Func_54ecc0(void* arg);                              // 0x54ecc0
+int Func_5dca20(HWND arg);                               // 0x5dca20
+void CameraSize(void* p, void* rect, float f, float aspect); // 0x763d50
 int InstallInputHandlers();                               // 0x7780e0 (platform/unit_70a21d.cpp)
 int Func_637460();                                        // 0x637460 (unit_627771.cpp): settings defaults
 
@@ -2082,7 +2082,7 @@ extern float g_bfc58c_54ec;               // 0xbfc58c
 // Game frame (dispatcher event 0x1a): frame limiter, timers and updates; with arg, the world update
 // and render (or the menu frame while the front end or a save load is up), then the 2d layers.
 // 0x54ecc0
-void Func_54ecc0(int arg) {
+void Func_54ecc0(void* arg) {
     TimerRead();
     TimerFreq();
     while (TimerRead() / TimerFreq() - g_bfff48_54ec < g_93fd78_54ec);
@@ -2168,7 +2168,7 @@ void Func_54ecc0(int arg) {
 
 // Game-side event handler, called first by the dispatcher 0x637a10; returns 2 for events it leaves.
 // 0x54f000
-int Func_54f000(int msg, int arg) {
+int Func_54f000(int msg, void* arg) {
     switch (msg) {
         case 0x18:
             Func_54b8c0();
@@ -2178,7 +2178,7 @@ int Func_54f000(int msg, int arg) {
             CameraSize(gRwCamera, arg, tanf(gFov * (PI / 360.0f)), 4.0f / 3.0f);
         case 0x26:
             return 1;
-        case 0x15: return Func_5dca20(arg) != 0;
+        case 0x15: return Func_5dca20((HWND)arg) != 0;
         case 0x16: Func_54dc90(); return 1;
         case 0x19: Func_54b990(); return 1;
         case 0x09: return AttachPlugins() != 0;

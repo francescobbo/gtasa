@@ -38,6 +38,14 @@ Rules:
                  `new CTaskX(...)` (or `new (place) CTaskX(...)`, `new T[n]`), or `sizeof(T)` where the raw call is
                  real (a pool or a buffer). A literal for a plain byte buffer (`new char[100]`) is not this rule.
                  Counted: every call.
+  no-byte-offset  no literal byte offset from a pointer cast to bytes: `(char*)group + 0x2d0`, `(char*)this + 0x14f`,
+                 also under `// sic`. The number is the 32-bit layout's offset: a pointer field before it moves the
+                 real field on a 64-bit build. Name the field (`&group->m_x`); a pun the original has is anchored
+                 at its field (`*(int*)&m_nMaxHealth`). Script-space reads (gScriptSpace) are not this rule.
+                 Counted: every site.
+  no-address-literal  no address of the original exe's data as a number in code: `*(double*)0x8a2238`,
+                 `M_(0xabbe18)`, `(intptr_t)p < 0xc36628`, `(0xcd3595 - 0xcd21e5) / 0x70`. Declare the global with
+                 its type and `// 0x` address, and use array bounds for ends and counts. Counted: every literal.
   no-pad-access  no read or write of a field named `pad_...` (`p->pad_e[2]`, `pad_10 = 0`, `&x.pad_4`,
                  `sizeof(pad_8)`): padding is what no code touches. A use proves a real field at that offset:
                  declare it (type and offset from the access) and split the pad around it.
@@ -152,6 +160,7 @@ def scan_includes(lines):
     late = []
     guard = None  # `#ifndef X` + `#define X` at the top: the include guard, not a conditional block
     cont = False  # inside a directive continued with a backslash
+    skip_close = None
     for i, c in enumerate(code):
         s = c.strip()
         was_cont, cont = cont, False
@@ -185,6 +194,14 @@ def scan_includes(lines):
                 top_end = i + 1
             continue
         if first_code is None:
+            if re.fullmatch(r'extern\s+"[^"]*"\s*\{', s):  # the wrapper of a C library's header, closed right after
+                j = next((k for k in range(i + 1, len(code)) if code[k].strip() and not code[k].strip().startswith("#")), None)
+                if j is not None and code[j].strip() == "}":
+                    skip_close = j
+                    continue
+            if i == skip_close:
+                top_end = i + 1
+                continue
             first_code = i
         braces += s.count("{") - s.count("}")
     return top_end, late
@@ -321,6 +338,40 @@ def check_no_raw_new(path, lines):
             continue
         for m in RAW_NEW.finditer(c):
             out.append((i + 1, "`%s`: an allocation by a literal size; name the type (new T / sizeof(T))" % m.group(0)))
+    return out
+
+
+# ---------------------------------------------------------------- rule: no-byte-offset
+
+BYTE_OFFSET = re.compile(r"\(\s*(?:(?:(?:const|unsigned|signed)\s+)*(?:char|void|BYTE|uint8_t)\s*\*|u?intptr_t|size_t)\s*\)\s*(?:[A-Za-z_][\w.>\-]*|\(\s*[A-Za-z_][\w.>\-]*\s*\))"
+                         r"\s*[+-]\s*(?:0[xX][0-9a-fA-F]+|\d+)\b")
+
+
+def check_no_byte_offset(path, lines):
+    out = []
+    for i, c in enumerate(code_lines(lines)):
+        if "*)" not in c or "gScript" in c:
+            continue
+        for m in BYTE_OFFSET.finditer(c):
+            out.append((i + 1, "`%s`: a literal byte offset from a pointer; name the field" % re.sub(r"\s+", " ", m.group(0))))
+    return out
+
+
+# ---------------------------------------------------------------- rule: no-address-literal
+
+# the exe's data sections; code addresses (script dispatcher labels) and gta_missing_at() arguments are not this rule
+ADDRESS_LITERAL = re.compile(r"\b0[xX](?:8[5-9a-fA-F]|[9a-cA-C][0-9a-fA-F])[0-9a-fA-F]{4}\b")
+NOT_ADDRESS = ("0x98967f",)  # 9999999, a time
+
+
+def check_no_address_literal(path, lines):
+    out = []
+    for i, c in enumerate(code_lines(lines)):
+        if "0x" not in c and "0X" not in c or "gta_missing_at" in c:
+            continue
+        for m in ADDRESS_LITERAL.finditer(c):
+            if m.group(0).lower() not in NOT_ADDRESS:
+                out.append((i + 1, "`%s`: an address of the original exe as a number; declare the global (`extern T g; // 0x...`)" % m.group(0)))
     return out
 
 
@@ -597,6 +648,8 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-global-view": (check_no_global_view, None),
          "no-pad-access": (check_no_pad_access, None),
          "no-raw-new": (check_no_raw_new, None),
+         "no-byte-offset": (check_no_byte_offset, None),
+         "no-address-literal": (check_no_address_literal, None),
          "no-field-pun": (check_no_field_pun, None),
          "no-offset-field-names": (check_no_offset_field_names, None),
          "no-this-offset-math": (check_no_this_offset_math, None),

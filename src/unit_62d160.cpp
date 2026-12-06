@@ -2852,10 +2852,10 @@ long double Func_62e8a0(unsigned int param_1) {
 }
 
 // 0x62f520
-bool Func_62f520(int param_1) {
-    char cVar1;
+bool Func_62f520(C2dEffectAttractor* param_1) {
+    unsigned char cVar1;
 
-    cVar1 = *(char*)(param_1 + 0x34);
+    cVar1 = param_1->type; // the attractor type read from a 2d effect (+0x34)
     if ((((cVar1 != '\0') && (cVar1 != '\x01')) && (cVar1 != '\x02')) && (cVar1 != '\b')) {
         return true;
     }

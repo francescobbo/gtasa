@@ -2942,7 +2942,7 @@ void CMenuMgr::Func_5913b0() {
     strncpy(gMenuPages[this->m_nCurrentScreen].rows[0].key, g_bffbe0 ? "FESZ_MR" : "FESZ_QR", 8);
 }
 
-int Func_637a10(int event, int param); // 0x637a10
+int Func_637a10(int event, void* param); // 0x637a10
 
 // Saves settings and posts the quit event after the confirmation screen.
 // 0x5916e0

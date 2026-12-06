@@ -3,6 +3,7 @@
 #include "Common.h"
 #include "Pad.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
 #include "QuadBike.h"
 #include "AEAudioPlatform.h"
 #include "RdataConsts.h"
@@ -300,7 +301,7 @@ bool CQuadBike::Vfunc66(int* flags) {
         CPed* ped = this->m_driver;
         if (ped && IsPlayer(((void*)ped), 0)) {
             ((CEntity*)this)->PruneReferences();
-            if (FindActiveTaskByType((char*)(void*)ped->m_intelligence + 4, 0, 0x329) == 0 && FindActiveTaskByType((char*)(void*)ped->m_intelligence + 4, 0, 0x337) == 0 && FindActiveTaskByType((char*)(void*)ped->m_intelligence + 4, 0, 0x339) == 0 &&
+            if (ped->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x329) == 0 && ped->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x337) == 0 && ped->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x339) == 0 &&
                 ped->m_pedState != 0x3f) {
                 CPad* local = 0;
                 if (ped && IsPlayer(((void*)ped), 0)) {

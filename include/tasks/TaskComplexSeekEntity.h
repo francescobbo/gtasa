@@ -128,7 +128,7 @@ CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPed* ped) {
             t = (CTask*)new CTaskSimpleTired(1000);
             break;
         case 0x2cf:
-            t = new CTaskSimpleCarDriveTimed((CVehicle*)ped->m_pVehicle, 2000);
+            t = new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 2000);
             break;
         case 0x516:
             t = 0;

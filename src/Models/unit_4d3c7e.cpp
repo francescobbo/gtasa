@@ -444,7 +444,7 @@ int SetRenderTargetRaster_82e6e0(int i, CRaster* r);           // 0x82e6e0
 void SetRenderTarget_82a760(int i, void* surface);             // 0x82a760
 void SetDepthStencil_82a730(void* surface);                    // 0x82a730
 int BeginScene_82cb50();                                       // 0x82cb50
-void GetSamplerState_832060(int state, int* v);                // 0x832060
+void GetSamplerState_832060(int state, void* v);                // 0x832060
 void SetSamplerState_832c70(int state, int v);                 // 0x832c70
 void GetRenderState_830b70(int state, int* v);                 // 0x830b70
 void SetRenderState(int state, unsigned v);                    // 0x830b20
@@ -502,7 +502,8 @@ static void RasterRenderQuad_4d4780(CRaster* src, RwRect* rect, int scaled, int 
         SetVertex_4d4(3, (float)x1, (float)y1, (src->offX + src->width) / (float)top->width, (src->offY + src->height) / (float)top->height);
         (void)pw;
         (void)ph;
-        int s10, s11, s12, s14, s9, s3, s4, s1, r7, r22;
+        int s10, s11, s12, s14, s9, s3, s4, r7, r22;
+        void* s1; // state 1 is the current texture raster
         GetSamplerState_832060(10, &s10);
         GetSamplerState_832060(0xb, &s11);
         GetSamplerState_832060(0xc, &s12);
@@ -534,7 +535,7 @@ static void RasterRenderQuad_4d4780(CRaster* src, RwRect* rect, int scaled, int 
         SetSamplerState_832c70(0xc, s12);
         SetSamplerState_832c70(0xe, s14);
         SetSamplerState_832c70(9, s9);
-        RwD3D9SetTexture_832520((void*)s1, 0);
+        RwD3D9SetTexture_832520(s1, 0);
         SetSamplerState_832c70(3, s3);
         SetSamplerState_832c70(4, s4);
     }

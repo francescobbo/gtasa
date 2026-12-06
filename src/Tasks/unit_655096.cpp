@@ -66,7 +66,7 @@ void DraftCall_6551a0() {
         rec->field_24 = 0;
         rec->field_28 = 0;
         rec++;
-    } while ((intptr_t)rec < 0xca6114); // end: 64 records of 0x40 from 0xca5114
+    } while (rec < gRecords_ca5114 + 0x40);
 }
 
 // a free sequence slot (flag clear, no first task): 32..63 for a mission, else 0..31; -1 if none

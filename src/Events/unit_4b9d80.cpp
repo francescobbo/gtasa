@@ -241,7 +241,7 @@ void __stdcall Func_441d30(CPed* ped) {
             CVector target;
             bool found = false;
             for (int attempt = 0; attempt < 3; ++attempt) {
-                if (attempt > 0 && (uintptr_t)nextOffsetY > 0xca6de3) {
+                if (attempt > 0 && nextOffsetY > &g_ca6da4[15]) {
                     return;
                 }
                 float ox = gGangFollowerOffsets.xy[(posIdx + attempt) * 2];

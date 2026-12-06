@@ -7,5 +7,6 @@ extern char* g_9f7538_462; // 0x9f7538
 // the record the writer is at, as the block type T
 template <class T>
 inline T* ReplayWriteCur() {
+    // raw: the replay buffer is a byte stream of records of several types
     return (T*)(g_9f7538_462 + g_9f7534_462);
 }

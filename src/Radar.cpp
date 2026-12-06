@@ -2114,7 +2114,7 @@ void Func_5a1eb0() {
         } while ((int)uVar2 < 0xc);
         local_8 = local_8 + 4;
         piVar1 = piVar1 + 1;
-    } while ((intptr_t)piVar1 < 0xc36628);
+    } while (piVar1 < gRadarTxds_c365f8 + 12);
     return;
 }
 
@@ -2203,5 +2203,5 @@ void Func_5a2c00() {
         } while ((int)y < 12);
         local += 4;
         piVar1++;
-    } while ((intptr_t)piVar1 < 0xc36628);
+    } while (piVar1 < gRadarTxds_c365f8 + 12);
 }

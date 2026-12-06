@@ -24,14 +24,6 @@ float Func_516610(float, int);  // 0x516610
 extern float gNearClip;         // 0xccef2c
 extern char g_bfc472_516;       // 0xbfc472: camera +0x2a (a cut this frame)
 
-// ---- merged from the exe bring-up (build/exe/pending) ----
-// Raw field access for objects whose layout isn't reconstructed yet: B/W/D/F = byte/short/int/float
-// at this_ + offset (this_ = (char*)this).
-#define B(o) (*(unsigned char*)(this_ + (o)))
-#define W(o) (*(short*)(this_ + (o)))
-#define D(o) (*(int*)(this_ + (o)))
-#define F(o) (*(float*)(this_ + (o)))
-
 // entries with a ped whose +0x40 flag 0x100 is clear and both bytes 0
 // 0x515a70
 int CAccidentManager::GetNumberOfFreeAccidents() {

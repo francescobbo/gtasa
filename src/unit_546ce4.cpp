@@ -118,7 +118,7 @@ char* ReadLineFromBuffer_547070(char** buf, int* size) {
         if (*size <= 0)
             break;
     }
-    *buf = (char*)p + 1;
+    *buf = (char*)(p + 1);
     *out = 0;
     char* l = gColPluginBuf.bytes;
     if ((unsigned char)*l <= 0x20)

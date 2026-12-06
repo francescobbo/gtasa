@@ -594,10 +594,10 @@ void CPed::Func_5fba70() {
         (this->m_pVehicle->m_driver == this)) {
         iVar2 = DraftCall_00853e0c();
         if (iVar2 < 0x3fff) {
-            this->m_pVehicle->field_1d2 = iVar1->m_nRadio1;
+            this->m_pVehicle->m_vehicleAudio.m_AuSettings.RadioStation = iVar1->m_nRadio1;
             return;
         }
-        this->m_pVehicle->field_1d2 = iVar1->m_nRadio2;
+        this->m_pVehicle->m_vehicleAudio.m_AuSettings.RadioStation = iVar1->m_nRadio2;
     }
     return;
 }

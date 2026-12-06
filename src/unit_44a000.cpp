@@ -521,7 +521,7 @@ CVehicle* CStoredCar::RestoreCar() {
     v->m_matrix->at.y = 0.0f;
     v->m_matrix->at.z = 1.0f;
     v->m_driver = 0;
-    v->field_1d2 = m_nRadioStation;
+    v->m_vehicleAudio.m_AuSettings.RadioStation = m_nRadioStation;
     v->m_vehicleFlagBytes[0] &= 0x7f;
     v->m_vehicleFlagBytes[2] |= 2;
     v->m_nHandlingFlags = this->m_nHandlingFlags;
@@ -541,7 +541,7 @@ CVehicle* CStoredCar::RestoreCar() {
         v->m_physicalFlags |= 0x200000;
     if (m_nStoredCarFlags & 0x20) {
         v->m_vehicleLowerFlagBytes[2] |= 0x10;
-        v->field_1be = 1;
+        v->m_vehicleAudio.m_AuSettings.BassSetting = 1;
     }
     if (m_nStoredCarFlags & 0x40)
         v->m_nHandlingFlags |= 0x20000;
@@ -1104,7 +1104,7 @@ void CStoredCar::StoreCar(CEntity* v_) {
     m_nSecondaryColor = (char)v->m_nSecondaryColor;
     m_nTertiaryColor = (char)v->m_nTertiaryColor;
     m_nQuaternaryColor = (char)v->m_nQuaternaryColor;
-    m_nRadioStation = (char)v->field_1d2;
+    m_nRadioStation = (char)v->m_vehicleAudio.m_AuSettings.RadioStation;
     this->m_nHandlingFlags = v->m_nHandlingFlags;
     m_anCompsToUse[0] = (char)v->m_anExtras[0];
     m_anCompsToUse[1] = (char)v->m_anExtras[1];

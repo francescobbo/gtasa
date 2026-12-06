@@ -600,6 +600,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
         CIplBinaryHeader* hdr = (CIplBinaryHeader*)data;
         short n = hdr->numInstances;
         if (n > 0) {
+            // raw: the binary IPL file image, sections at the header's byte offsets
             CFileObjectInstance* instances = (CFileObjectInstance*)(data + hdr->instancesOffset);
             for (unsigned i = 0; i < (unsigned)n; i++) {
                 CEntity* e = CreateEntityForInstance(&instances[i], 0);
@@ -710,6 +711,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
     if (!strncmp(data, "bnry", 4)) {
         CIplBinaryHeader* hdr = (CIplBinaryHeader*)data;
         if (hdr->numInstances > 0) {
+            // raw: the binary IPL file image, sections at the header's byte offsets
             CFileObjectInstance* instances = (CFileObjectInstance*)(data + hdr->instancesOffset);
             for (unsigned i = 0; i < (unsigned)hdr->numInstances; i++) {
                 CEntity* e = CreateEntityForInstance(&instances[i], 0);
@@ -726,6 +728,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
             }
         }
         if (hdr->numCarGens > 0) {
+            // raw: the binary IPL file image
             CFileCarGenerator* carGens = (CFileCarGenerator*)(data + hdr->carGensOffset);
             for (unsigned i = 0; i < (unsigned)hdr->numCarGens; i++)
                 AddCarGenerator_547920(&carGens[i], slot);

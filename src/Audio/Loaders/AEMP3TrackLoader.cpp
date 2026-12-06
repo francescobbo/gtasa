@@ -6,6 +6,7 @@
 #include <string.h>
 #include "AEMP3TrackLoader.h"
 #include "AEDataStream.h"
+enum { TRACK_HEADER_SIZE = 0x1f84 }; // the header at the start of each track in a stream file
 // Out-of-line CAEDataStream setters emitted in this loader unit; GetDataStream inlines them.
 // 0x4eb6a0
 void CAEDataStream::SetTrackHeader(void* header) { m_pTrackHeader = header; }
@@ -158,10 +159,10 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned track) {
             delete s;
         return 0;
     }
-    void* hdr = operator new(0x1f84); // the track header: no struct for it yet (scalar operator new in the original)
-    s->FillBuffer(hdr, 0x1f84);
+    void* hdr = operator new(TRACK_HEADER_SIZE); // no struct for it yet (scalar operator new in the original)
+    s->FillBuffer(hdr, TRACK_HEADER_SIZE);
     s->SetTrackHeader(hdr);
-    unsigned start = m_TrackLookup[track].Offset + 0x1f84;
+    unsigned start = m_TrackLookup[track].Offset + TRACK_HEADER_SIZE;
     s->SetStartPosition(start);
     unsigned size = m_TrackLookup[track].Size;
     s->SetLength(size);

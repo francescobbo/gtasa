@@ -317,6 +317,7 @@ template int ObjectPool<CPed>::GetIndex(CPed*);
 // 0x460fb0
 void RecordPed_460fb0(CPed* p, int index) {
     // written out: through ReplayWriteCur the compiler loads the buffer first, the original the offset
+    // raw: the replay byte stream
     tReplayPedUpdateBlock* b = (tReplayPedUpdateBlock*)(g_9f7538_462 + g_9f7534_462);
     b->poolRef = (char)index;
     b->type = 4;
@@ -1092,8 +1093,7 @@ void LoadScene_40fd60(float* pos);                                              
 void Func_74e1a0();                                                                                                         // 0x74e1a0
 void Func_74e180();                                                                                                         // 0x74e180
 void Func_75a5f0();                                                                                                         // 0x75a5f0
-void Func_5b8ae0_v(CVector centre, float radius); // 0x5b8ae0 (the position by value: the call copies the CVector as the original does)
-void Func_5b8ae0(float a0, float a1, float a2, float a3);                                                                   // 0x5b8ae0
+void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
 void ClearSkidmarks();                               // 0x74c940
 void Func_775fc0_445();                                    // 0x775fc0
 void InitFxRecords_769590();                                    // 0x769590
@@ -2319,7 +2319,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     g_9f7528_462.bufIdx = cur;
     g_9f7528_462.base = g_9f7548_462 + cur * 100000;
     g_9f7528_462.off = 0;
-    Func_5b8ae0_v(pos, 999999.9f);
+    Func_5b8ae0(pos, 999999.9f);
     Func_463a40();
     Func_4637d0();
     Func_463850();

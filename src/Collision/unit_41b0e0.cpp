@@ -2000,8 +2000,7 @@ void CVehicle::Func_41cc90(char param_2) {
 
 // 0x41cd40
 unsigned int CBulkView_41b0e0::Func_41cd40(int param_2) {
-    CBulkView_41b0e0* param_1 = this;
-    return *(unsigned int*)((char*)param_1 + param_2 * 4);
+    return (&field_0)[param_2]; // an array of dwords from +0 (class not identified)
 }
 
 // 0x41ce10

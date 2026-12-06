@@ -50,7 +50,7 @@ void* ReadColPlugin(void* s, int len) {
     int* buf = gColPluginBuf.ints;
     RwStreamRead(s, buf, len);
     CColModel* col = new CColModel;
-    char* body = (char*)buf + 0x20;
+    char* body = (char*)(buf + 8); // after the chunk's file header (tag, size, name, model id)
     int size = buf[1] - 0x18;
     switch (buf[0]) {
         case 0x4c4c4f43: LoadCollisionModel(body, col, 0); break;           // "COLL"
@@ -318,6 +318,7 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
     } else
         m_pColData->field_10 = 0;
     if (boxes) {
+        // raw: the arrays sit one after the other in the one block allocated for the collision data
         m_pColData->m_pBoxes = (CColBox*)(raw + o);
         o += boxes * 28;
     } else
@@ -327,6 +328,7 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
         o = (verts * 6 + o + 3) & ~3;
     } else
         m_pColData->m_pVertices = 0;
+    // raw: the same block
     m_pColData->m_pTriangles = tris ? (CColTriangle*)(raw + o) : 0;
     m_pColData->m_pTrianglePlanes = 0;
     m_pColData->field_7 = (m_pColData->field_7 & ~1) | (disks & 1);

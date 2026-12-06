@@ -502,7 +502,7 @@ CTaskComplexFleeShooting::~CTaskComplexFleeShooting() {
 // 0x6848f0
 // Forwards (ped, a, b) to the ped's primary task when it is type 1017, then to field_8.
 bool CTaskComplexFleeShooting::MakeAbortable(CPed* ped, int a, CEvent* b) {
-    CTask* t = ((CTaskManager*)((char*)(void*)ped->m_intelligence + 4))->GetTaskSecondary(0);
+    CTask* t = ped->m_intelligence->m_TaskMgr.GetTaskSecondary(0);
     if (t && t->GetTaskType() == 1017)
         t->MakeAbortable(ped, a, b);
     return m_pSubTask->MakeAbortable(ped, a, b);
