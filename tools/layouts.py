@@ -145,7 +145,7 @@ def main():
             for name, lay in parse_dump(text).items():
                 if name not in ours:
                     continue
-                where = [p for p in defs[name] if p == cpp or p.startswith(os.path.join(ROOT, "include"))]
+                where = [p for p in defs[name] if p == cpp or p.endswith(".h")]
                 key = (name, (where or sorted(defs[name]))[0])
                 layouts.setdefault(key, lay)
     # families
@@ -179,7 +179,7 @@ def main():
         for l in open(p, encoding="latin-1"):
             if (m := gdecl.match(l)) and m.group(1) in ours:
                 for k in layouts:
-                    if k[0] == m.group(1) and (k[1] == p or "/include/" in k[1]):
+                    if k[0] == m.group(1) and (k[1] == p or k[1].endswith(".h")):
                         by[("global", m.group(4))].append(k)
     for ks in by.values():
         for k in ks[1:]:

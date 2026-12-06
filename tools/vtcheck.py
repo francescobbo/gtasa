@@ -37,7 +37,7 @@ def objects():
     """[(src, obj)] like build.compile_units, but never writing build/exe/obj."""
     srcs = [s for s in sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True)) + build.pending_sources()
             if s.endswith((".c", ".cpp"))]
-    hdr = max([os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "include", "**", "*"), recursive=True)] + [0])
+    hdr = max([os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "include", "**", "*"), recursive=True) + glob.glob(os.path.join(ROOT, "src", "**", "*.h"), recursive=True)] + [0])
     os.makedirs(SCRATCH, exist_ok=True)
     out, failed = [], []
     for src in srcs:

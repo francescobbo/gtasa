@@ -242,7 +242,7 @@ def load_libcmt():
 def _newest_header():
     """mtime of the newest file under include/ (any header can change any unit)."""
     newest = 0.0
-    for d, _, fs in os.walk(os.path.join(ROOT, "include")):
+    for d, _, fs in list(os.walk(os.path.join(ROOT, "include"))) + [(d, 0, [f for f in fs if f.endswith(".h")]) for d, _, fs in os.walk(os.path.join(ROOT, "src"))]:
         for f in fs:
             newest = max(newest, os.path.getmtime(os.path.join(d, f)))
     return newest

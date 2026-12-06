@@ -188,7 +188,8 @@ def main():
     exe = open(match.EXE, "rb").read()
     starts = sorted(int(l.split("\t")[0], 16) for l in open(os.path.join(ROOT, "build", "functions.tsv")))
     files = sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True)
-                   + glob.glob(os.path.join(ROOT, "include", "**", "*.h"), recursive=True))
+                   + glob.glob(os.path.join(ROOT, "include", "**", "*.h"), recursive=True)
+                   + glob.glob(os.path.join(ROOT, "src", "**", "*.h"), recursive=True))
     texts = {f: open(f, errors="replace").read() for f in files}
     code = [(f, strip_comments(t), t) for f, t in texts.items()]
 
@@ -202,7 +203,7 @@ def main():
         if not m:
             continue
         cls = m.group(1) or m.group(2)
-        cand = [d for d in defs.get(cls, []) if d[1] == src] or [d for d in defs.get(cls, []) if "/include/" in d[1]]
+        cand = [d for d in defs.get(cls, []) if d[1] == src] or [d for d in defs.get(cls, []) if d[1].endswith(".h")]
         if cand:
             cand[0][3].add(addr)
 
@@ -228,7 +229,7 @@ def main():
             rows.append([q, f, ln, sorted(addrs), need, None])
     probe_for = {}
     for f in want:
-        if "/include/" in f:  # probe a header through the first src file that includes it (its include path)
+        if f.endswith(".h"):  # probe a header through the first src file that includes it (its include path)
             hn = os.path.basename(f)
             inc = next((s for s in files if "/src/" in s and re.search(r'#include\s+"[^"]*\b' + re.escape(hn) + '"', texts[s])), None)
             probe_for[f] = inc or f
@@ -260,7 +261,7 @@ def main():
         if kind == "TOO SMALL":  # the first by-value use decides how bad: a member's room is the encloser's
             use = texts[bv[0]].splitlines()[bv[1] - 1]
             kind = "member" if re.search(r"//\s*\+0x", use) else "new" if re.search(r"\bnew\s+" + q.split("::")[-1] + r"\b", use) else kind
-        owner = file_owner.get(f, "shared header" if "/include/" in f else "?")
+        owner = file_owner.get(f, "shared header" if f.endswith(".h") else "?")
         out.append((ms if ms is not None else 10 ** 9, kind, q, f, ln, ours, need, wneed, addrs, bv, owner))
     order = ["TOO SMALL", "member", "new", "reads", "ptr-only"]
     out.sort(key=lambda r: (order.index(r[1]), r[0]))

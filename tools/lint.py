@@ -426,7 +426,7 @@ def check_one_global_type(files):
         types = [t for t, _, _, _ in decls]
         if len(set(types)) < 2:
             continue
-        owner = min(set(types), key=lambda t: (not any(f.startswith("include/") for t2, f, _, _ in decls if t2 == t),
+        owner = min(set(types), key=lambda t: (not any(f.endswith(".h") for t2, f, _, _ in decls if t2 == t),
                                                -types.count(t), t))
         for t, f, ln, name in decls:
             if t != owner:
@@ -455,7 +455,7 @@ def check_one_owner(files):
         if len(names) < 2:
             continue
         # the owner: a shared header's class first, then an RTTI name, then the shortest name
-        owner = min(names, key=lambda n: (not any(f.startswith("include/") for m_, f, _ in decls if m_ == n),
+        owner = min(names, key=lambda n: (not any(f.endswith(".h") for m_, f, _ in decls if m_ == n),
                                           n not in canon, len(n), n))
         for n, f, ln in decls:
             if n != owner:
@@ -503,7 +503,7 @@ def check_one_function_name(files):
     defs, decls = {}, {}
     for f in files:
         lines = open(os.path.join(ROOT, f), errors="replace").read().split("\n")
-        header = f.startswith("include/")
+        header = f.endswith(".h")
         for i, l in enumerate(lines):
             m = FN_ANNOT.match(l)
             if m:
@@ -534,7 +534,7 @@ def check_one_function_name(files):
             names = [n for n, _, _ in ds]
             if len(set(names)) < 2:
                 continue
-            owner = min(set(names), key=lambda n: (not any(f.startswith("include/") for n2, f, _ in ds if n2 == n),
+            owner = min(set(names), key=lambda n: (not any(f.endswith(".h") for n2, f, _ in ds if n2 == n),
                                                    -names.count(n), n))
             where = "not written yet"
         for n, f, ln in ds:
@@ -595,7 +595,7 @@ def unit_digest(root, unit, tag):
     obj = os.path.join(BUILD, "obj", tag + "_" + unit.replace("/", "_")[:-4] + ".obj")
     if os.path.exists(obj):
         os.remove(obj)
-    r = subprocess.run([os.path.join(ROOT, "cl"), *match.DEFAULT_FLAGS.split(), "/I" + win(os.path.join(root, "include")),
+    r = subprocess.run([os.path.join(ROOT, "cl"), *match.DEFAULT_FLAGS.split(), *["/I" + win(os.path.join(root, os.path.relpath(d, ROOT))) for d in match.include_dirs()],
                         "/Fo" + win(obj), win(os.path.join(root, unit))], capture_output=True, text=True, errors="replace")
     if not (os.path.exists(obj) and os.path.getsize(obj)):
         msg = [l for l in (r.stdout + r.stderr).splitlines() if "error" in l]
@@ -676,7 +676,7 @@ def closure(unit):
             m = INCLUDE.match(l)
             if not m:
                 continue
-            for cand in (os.path.join(os.path.dirname(f), m.group(2)), os.path.join("include", m.group(2))):
+            for cand in [os.path.join(os.path.dirname(f), m.group(2))] + [os.path.join(os.path.relpath(d, ROOT), m.group(2)) for d in match.include_dirs()]:
                 cand = os.path.normpath(cand)
                 if cand not in seen and os.path.exists(os.path.join(ROOT, cand)):
                     seen.add(cand)
