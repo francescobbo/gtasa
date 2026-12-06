@@ -654,8 +654,8 @@ int RasterRenderFast_4d4fc0(CRaster* src, RwRect* rect) { return RasterRender_4d
 int RasterRenderScaled_4d4fe0(CRaster* src, RwRect* rect) { return RasterRender_4d4ee0(1, src, rect, 1); }
 
 // 0x4d5540
-int Func_4d5540(int a0, int a1) {
-    gDestRaster_bc60f4 = (CRaster*)(intptr_t)a1;
+int Func_4d5540(int a0, CRaster* a1) {
+    gDestRaster_bc60f4 = (CRaster*)(intptr_t)(intptr_t)a1;
     return 1;
 }
 

@@ -378,13 +378,13 @@ bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
         field_5c &= ~8;
     }
     if (m_pTaskUtilityLineUpPedWithCar) {
-        void* a = 0;
+        CAnimBlendAssociation* a = 0;
         for (int* id = gCarDriveAnims_947560; id < gCarDriveAnims_947560 + 12; id++) {
             a = GetAssociation((char*)ped->m_rwObject, *id);
             if (a)
                 break;
         }
-        ((CLineUp*)m_pTaskUtilityLineUpPedWithCar)->Func_677940(ped, m_pVehicle, a); // the 0x1c drive target is the line-up object of 0x677940
+        ((CLineUp*)m_pTaskUtilityLineUpPedWithCar)->Func_677940(ped, m_pVehicle, ((void*)a)); // the 0x1c drive target is the line-up object of 0x677940
         CDriveTarget* t = m_pTaskUtilityLineUpPedWithCar;
         if (t) {
             delete t;
@@ -1008,12 +1008,12 @@ CTask* CTaskComplexShuffleSeats::CreateSubTask(int type, CPed* ped) {
             if (veh->m_driver == ped)
                 veh->RemoveDriver(1);
             else
-                veh->RemovePassenger((char*)ped);
+                veh->RemovePassenger(ped);
             return new CTaskSimpleCarSetPedInAsPassenger(m_Veh, field_14, (intptr_t)field_24);
         case 0x328:
             return new CTaskSimpleCarShuffle(m_Veh, field_10, (CLineUp*)(intptr_t)field_24);
         case 0x32c:
-            veh->RemovePassenger((char*)ped);
+            veh->RemovePassenger(ped);
             return new CTaskSimpleCarSetPedInAsDriver(m_Veh, (intptr_t)field_24);
         case 0x330: {
             int door = Func_675820(ped->m_pVehicle, ped);
@@ -1059,14 +1059,14 @@ void* CTaskComplexShuffleSeats::CreateNextSubTask(void* p) {
                 CVehicle* veh = m_Veh;
                 if (field_14 == 10) {
                     if (!veh->m_driver) {
-                        veh->RemovePassenger((char*)ped);
+                        veh->RemovePassenger(ped);
                         return new CTaskSimpleCarSetPedInAsDriver(m_Veh, (intptr_t)field_24);
                     }
                 } else if (!m_Veh->m_passengers[Func_675900(veh, field_14)]) {
                     if (m_Veh->m_driver == ped)
                         (m_Veh)->RemoveDriver(1);
                     else
-                        (m_Veh)->RemovePassenger((char*)ped);
+                        (m_Veh)->RemovePassenger(ped);
                     return new CTaskSimpleCarSetPedInAsPassenger(m_Veh, field_14, (intptr_t)field_24);
                 }
                 break;
@@ -1213,7 +1213,7 @@ CTask* CTaskComplexDragPedFromCar::Clone() {
 
 // 0x668aa0
 void* CTaskComplexLeaveCarAsPassengerWait::CreateNextSubTask(void* p) {
-    void* r = 0;
+    CTask* r = 0;
     switch (m_pSubTask->GetTaskType()) {
         case 0x2c0:
             if (field_c != 0) r = CreateSubTask(900, (CPed*)p);
@@ -1224,7 +1224,7 @@ void* CTaskComplexLeaveCarAsPassengerWait::CreateNextSubTask(void* p) {
         default:
             break;
     }
-    return r;
+    return (void*)r;
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

@@ -473,10 +473,10 @@ void* RwMalloc(unsigned size, int hint); // 0x778660
 // claims a free record for entity id (kind 1 vehicle, 2 object) and gives it a triangle buffer; the
 // shadow data of the entity supplies the triangle count. Returns this, or 0 when it cannot.
 // 0x759f90
-CStencilShadowObject* CStencilShadowObject::Init_759f90(int id, unsigned char kind) {
+CStencilShadowObject* CStencilShadowObject::Init_759f90(CEntity* id, unsigned char kind) {
     if (kind == 0 || kind > 2)
         return 0;
-    CColData* sd = ((CColModel*)((CEntity*)id)->GetColModel())->m_pColData;
+    CColData* sd = ((CColModel*)(id)->GetColModel())->m_pColData;
     if (!sd || !(sd->field_7 & 4))
         return 0;
     int n = sd->m_nNumShadowTriangles;
@@ -484,7 +484,7 @@ CStencilShadowObject* CStencilShadowObject::Init_759f90(int id, unsigned char ki
         return 0;
     numTris = (short)n;
     f8 = n * 9;
-    this->id = id;
+    this->id = (intptr_t)id;
     this->kind = (char)kind;
     fc = 0;
     data = (char*)RwMalloc(f8 * 12, 0);
@@ -2382,7 +2382,7 @@ CStencilShadowObject* FindOrTakeRec_75a570(int id, int kind, bool search) {
     CStencilShadowObject* f = gFreeRecs_d0bba0;
     if (!f)
         return 0;
-    if (!f->Init_759f90(id, kind))
+    if (!f->Init_759f90((CEntity*)id, kind))
         return 0;
     return f;
 }
@@ -2401,8 +2401,8 @@ CAEWaterCannonAudioEntity::~CAEWaterCannonAudioEntity() { Func_50e5c0(); }
 
 // the water cannon audio entity embedded at +0x32c of a 0x3cc script sound record
 // 0x75af20
-void __fastcall Func_75af20(char* r) {
-    ((CWaterCannon*)r)->m_audio.~CAEWaterCannonAudioEntity();
+void __fastcall Func_75af20(CWaterCannon* r) {
+    r->m_audio.~CAEWaterCannonAudioEntity();
 }
 
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0

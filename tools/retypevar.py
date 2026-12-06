@@ -190,6 +190,18 @@ def origin(c):
     return None
 
 
+def derives(decl, cls, depth=0):
+    """Is the class `decl` derived from the class named cls (first bases, the usual single inheritance)?"""
+    if decl is None or depth > 12:
+        return False
+    for b in decl.get_children():
+        if b.kind == K.CXX_BASE_SPECIFIER:
+            bd = b.type.get_canonical().get_declaration()
+            if bd.spelling == cls or derives(bd, cls, depth + 1):
+                return True
+    return False
+
+
 def off(loc):
     return loc.offset
 
@@ -234,6 +246,8 @@ def scan(entry):
                 k0 = kids(e2)[0].extent.start.offset
                 if e2.extent.start.offset < k0:
                     return [(e2.extent.start.offset, k0, "(" + cls + "*)", "castprefix")]
+            if o is not None and o == e2 and derives(o.type.get_canonical().get_pointee().get_declaration(), cls):
+                return []  # a derived class: the conversion is implicit
             if e2.kind in (K.DECL_REF_EXPR, K.CALL_EXPR, K.MEMBER_REF_EXPR, K.INTEGER_LITERAL, K.PAREN_EXPR,
                            K.ARRAY_SUBSCRIPT_EXPR, K.CXX_THIS_EXPR, K.UNARY_OPERATOR, K.CXX_NULL_PTR_LITERAL_EXPR):
                 return [(ee.start.offset, ee.start.offset, "(" + cls + "*)")]
@@ -491,6 +505,51 @@ def main():
         return texts[f]
 
     forcedp = {}
+    group_of = {}
+    decisions = "--decisions" in a
+    if decisions:
+        # build/typeflow/decisions.json (tools/typeflow.py): a class per local and per parameter, from the flows
+        # of the whole program. A function is one group of declarations (one address): all change or none.
+        dec = json.load(open(os.path.join(ROOT, "build/typeflow/decisions.json")))
+        for fl, ln, nm, cls in dec["locals"]:
+            forced[(fl, ln, nm)] = cls
+        with multiprocessing.Pool(max(2, os.cpu_count() - 2)) as p:
+            res1 = p.map(collect, db, chunksize=2)
+        defs, taken = {}, set()
+        usrs_of_name, names_of_usr = {}, {}
+        for d_, c_, t_, n_ in res1:
+            for d in d_:
+                defs[d["usr"]] = d
+            taken |= t_
+            for qn, u in n_:
+                usrs_of_name.setdefault(qn, set()).add(u)
+                names_of_usr.setdefault(u, set()).add(qn)
+        skipped = {}
+        for gi, g in enumerate(dec["params"]):
+            why_not = None
+            for u in g["usrs"]:
+                d = defs.get(u)
+                if u in taken:
+                    why_not = "address taken"
+                elif d is not None and (d["virtual"] or d["variadic"]):
+                    why_not = "virtual / variadic"
+                elif d is not None:
+                    src_lines = text(d["file"]).split(b"\n")
+                    if any(b"target:" in l for l in src_lines[max(0, d["line"] - 8):d["line"]]):
+                        why_not = "annotated with a mangled name (`target:`)"
+            if not any(u in defs for u in g["usrs"]):
+                why_not = "no definition"
+            gu = set(g["usrs"])
+            if any(usrs_of_name[qn] - gu for u in g["usrs"] for qn in names_of_usr.get(u, ())):
+                why_not = "an overload with the same name at another address"
+            if why_not:
+                skipped[why_not] = skipped.get(why_not, 0) + 1
+                continue
+            for u in g["usrs"]:
+                forcedp[u] = {int(i): c for i, c in g["classes"].items()}
+                group_of[u] = gi
+        print(f"{len(forced)} local(s), {len(set(group_of.values()))} function(s) with typed parameters from "
+              f"typeflow; not taken: {skipped}")
     if "--params" in a:
         import collections
         import csv
@@ -529,7 +588,7 @@ def main():
             if d["name"] in skip_names:
                 continue
             src_lines = text(d["file"]).split(b"\n")
-            if any(b"target:" in l for l in src_lines[max(0, d["line"] - 3):d["line"]]):
+            if any(b"target:" in l for l in src_lines[max(0, d["line"] - 8):d["line"]]):
                 skipped["annotated with a mangled name (`target:`)"] += 1
                 continue
             if any(len(usrs_of[qn]) > 1 for qn in usr_names.get(u, ())):
@@ -581,6 +640,8 @@ def main():
                 if len(cv) > 3 and cv[3] == "castprefix" and \
                         not re.fullmatch(rb"\(\s*[\w\s]+\*+\s*\)\s*", t[cv[0]:cv[1]]):
                     bad_usr.setdefault(v["usr"], "cast in a macro")
+                if cv[0] == cv[1] and cv[2].startswith("(") and re.match(rb"[A-Z][A-Z0-9_]+\s*\(", t[cv[0]:cv[0] + 40]):
+                    bad_usr.setdefault(v["usr"], "argument is a macro call")
                 if len(cv) > 3 and cv[3] == "type" and not OLD_TYPE.fullmatch(t[cv[0]:cv[1]].decode("latin-1").strip()):
                     bad_usr.setdefault(v["usr"], f"declaration shape in {v['file']}")
     held = {}  # usr -> [(file, edit)]: applied only if no part of that function's change failed
@@ -595,7 +656,7 @@ def main():
             reason = "type spelling"
         if not reason and not v["uses"] and not v.get("usr"):
             reason = "no use"
-        if ("--suggest" in a or "--params" in a) and not v.get("forced"):
+        if ("--suggest" in a or "--params" in a or decisions) and not v.get("forced"):
             continue
         if not reason and "--all" not in a and not v.get("forced"):
             # only variables with offset math: a use that is the base of a pointer cast, or `v + K` in general
@@ -644,7 +705,13 @@ def main():
             es.append((o, o + len(nm), rep))
         if "-v" in a:
             print(f"{f}:{v['line']}: {v['old']} {v['name']} -> {new}")
-    if "--params" in a:
+    if decisions:
+        # one bad declaration, call or use stops the whole function (every name of its address)
+        bad_groups = {group_of[u]: w for u, w in bad_usr.items() if u in group_of}
+        for u, gi in group_of.items():
+            if gi in bad_groups:
+                bad_usr.setdefault(u, bad_groups[gi])
+    if "--params" in a or decisions:
         for v in extra:
             if v["kind"] == "edit":
                 held.setdefault(v["usr"], {}).setdefault(v["file"], []).extend(

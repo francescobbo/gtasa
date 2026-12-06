@@ -86,7 +86,7 @@ extern float gBranchDraft_8b6e88;                   // 0x8b6e88
 
 // 0x603eb0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CPed::Func_603eb0(unsigned int param_2) {
+void CPed::Func_603eb0(CEntity* param_2) {
     CPed* param_1 = this;
     CEntity** puVar1;
     int iVar2;
@@ -101,8 +101,8 @@ void CPed::Func_603eb0(unsigned int param_2) {
         if (this->field_738 != 0) {
             this->field_738->CleanUpOldReference(&this->field_738);
         }
-        *puVar1 = (CEntity*)(uintptr_t)param_2;
-        ((CEntity*)(uintptr_t)param_2)->RegisterReference(puVar1);
+        *puVar1 = (CEntity*)(uintptr_t)(intptr_t)param_2;
+        ((CEntity*)(uintptr_t)(intptr_t)param_2)->RegisterReference(puVar1);
         this->field_73c = gBranchDraft_8a4448;
         this->field_748 = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&
@@ -120,18 +120,18 @@ void CPed::DetachFromEntity() {
     int iVar1;
     float fVar2;
     float fVar3;
-    void* pvVar4;
+    CEntity* pvVar4;
 
-    pvVar4 = (((void*)this->m_attachedTo));
+    pvVar4 = this->m_attachedTo;
     this->m_attachedTo = 0;
     if (this->m_pedState == 0x36) {
-        this->m_ignoredCollisionEntity = (CEntity*)pvVar4;
+        this->m_ignoredCollisionEntity = pvVar4;
         fVar2 = (float)g_8a1de8;
-        if (*(int*)((intptr_t)pvVar4 + 0x14) == 0) {
-            ((CEntity*)pvVar4)->AllocateMatrix();
-            ((CEntity*)pvVar4)->m_placement.UpdateMatrix((CMatrix*)(*(void**)((intptr_t)pvVar4 + 0x14)));
+        if (*(int*)((intptr_t)(void*)pvVar4 + 0x14) == 0) {
+            pvVar4->AllocateMatrix();
+            pvVar4->m_placement.UpdateMatrix((CMatrix*)(*(void**)((intptr_t)(void*)pvVar4 + 0x14)));
         }
-        iVar1 = *(int*)((intptr_t)pvVar4 + 0x14);
+        iVar1 = *(int*)((intptr_t)(void*)pvVar4 + 0x14);
         fVar3 = (float)gBranchDraft_8a3520;
         (gta_missing_at(0x6043c3, "unwritten call in bulk reconstruction"));
         this->m_nPedFlags = this->m_nPedFlags & 0xfffffffe;
@@ -143,8 +143,8 @@ void CPed::DetachFromEntity() {
         if (this->m_nSavedWeapon != 0x37) {
             *(unsigned int*)(((int)(intptr_t)param_1) + 0x5a8 + this->m_currentWeaponSlot * 0x1c) = 0;
             *(unsigned int*)(((int)(intptr_t)param_1) + 0x5ac + this->m_currentWeaponSlot * 0x1c) = 0;
-            pvVar4 = (unsigned int*)GetWeaponInfo_7771e0((int)(this->m_nSavedWeapon), (char)('\x01'));
-            this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar4 + 0x14));
+            pvVar4 = (CEntity*)GetWeaponInfo_7771e0((int)(this->m_nSavedWeapon), (char)('\x01'));
+            this->SetCurrentWeaponSlot(*(int*)((intptr_t)(void*)pvVar4 + 0x14));
             *(unsigned int*)(((int)(intptr_t)param_1) + 0x5ac + this->m_currentWeaponSlot * 0x1c) =
                 this->field_784;
             this->m_nSavedWeapon = 0x37;

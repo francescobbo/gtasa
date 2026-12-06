@@ -89,10 +89,10 @@ short CAESoundManager::AreSoundsPlayingInBankSlot(short slot) {
 }
 
 // 0x4fb3f0
-short CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(short event, void* owner) {
+short CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(short event, CAEAudioEntity* owner) {
     char found = 0;
     for (short i = 0; i < 300; i++) {
-        if (m_aSounds[i].m_IsInUse && m_aSounds[i].m_Event == event && m_aSounds[i].m_AudioEntity == owner) {
+        if (m_aSounds[i].m_IsInUse && m_aSounds[i].m_Event == event && m_aSounds[i].m_AudioEntity == (void*)owner) {
             if (m_aSounds[i].m_IsPhysicallyPlaying)
                 return 2;
             found = 1;
@@ -105,11 +105,11 @@ short CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(short event, voi
 }
 
 // 0x4fb460
-int CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(short event, void* owner, void* entity) {
+int CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(short event, CAEAudioEntity* owner, CEntity* entity) {
     char found = 0;
     for (short i = 0; i < 300; i++) {
-        if (m_aSounds[i].m_IsInUse && m_aSounds[i].m_Event == event && m_aSounds[i].m_AudioEntity == owner &&
-            (void*)m_aSounds[i].m_PhysicalEntity == entity) {
+        if (m_aSounds[i].m_IsInUse && m_aSounds[i].m_Event == event && m_aSounds[i].m_AudioEntity == (void*)owner &&
+            (void*)m_aSounds[i].m_PhysicalEntity == (void*)entity) {
             if (m_aSounds[i].m_IsPhysicallyPlaying)
                 return 2;
             found = 1;
@@ -165,11 +165,11 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* sound) {
 }
 
 // 0x4fbac0
-void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(short event, void* owner) {
+void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(short event, CAEAudioEntity* owner) {
     for (int i = 0; i < 300; ++i) {
         CAESound& sound = m_aSounds[i];
         void** reference = (void**)&sound.m_PhysicalEntity;
-        if (sound.m_IsInUse && sound.m_Event == event && sound.m_AudioEntity == owner) {
+        if (sound.m_IsInUse && sound.m_Event == event && sound.m_AudioEntity == (void*)owner) {
             void* phys = *reference;
             sound.m_HasRequestedStopped = 1;
             (unsigned short&)sound.m_Flags &= 0xfffb;
@@ -222,12 +222,12 @@ void CAESoundManager::CancelSoundsInBankSlot(short slot, bool stopNow) {
 }
 
 // 0x4fbc00
-void CAESoundManager::CancelSoundsOwnedByAudioEntity(void* owner, bool stopNow) {
+void CAESoundManager::CancelSoundsOwnedByAudioEntity(CAEAudioEntity* owner, bool stopNow) {
     for (int i = 0; i < 300; ++i) {
         CAESound& sound = m_aSounds[i];
         // Matching: form the reference-slot address before the predicate.
         void** entity = (void**)&sound.m_PhysicalEntity;
-        if (sound.m_IsInUse && sound.m_AudioEntity == owner) {
+        if (sound.m_IsInUse && sound.m_AudioEntity == (void*)owner) {
             if (stopNow) {
                 sound.m_HasRequestedStopped = 1;
                 (unsigned short&)sound.m_Flags &= 0xfffb;

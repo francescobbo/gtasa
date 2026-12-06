@@ -348,7 +348,7 @@ float __CIpow();                       // 0x854b20 (x87 return)
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 char* Func_560df0_41e(int player);                         // 0x560df0
 bool GetWaterLevelNoWaves_722bc0(float, float, float, float*, float*, float*); // 0x722bc0
-void d6c_766980(void* clump, int flags);                 // 0x766980
+void d6c_766980(RwObject* clump, int flags);                 // 0x766980
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 float* Multiply3x3_MV(void* out, void* a, void* b);               // 0x5b3260
 void __fastcall Normalise(void* vec, int);                      // 0x5b3380 CVector::Normalise
@@ -764,7 +764,7 @@ extern float gFlt_8b00a0;                     // 0x8b00a0
 // shortcut: draft, not matched. The x87 input to the sqrt (0x5b... __CIsqrt) and the
 // sin/cos result order are approximated; Ghidra's float10 temporaries are read as float.
 CHeli* Func_6fad60(CPlayerPed* ped, bool police) {
-    CHeli* heli = (CHeli*)0;
+    CHeli* heli = 0;
     void* mem = VehicleNew(0xa18);
     if (mem != 0) {
         heli = ::new (mem) CHeli(police ? 0x1e8 : 0x1f1, 4);
@@ -898,9 +898,9 @@ unsigned char Func_6fb110(float* from, float* to) {
         int lt = (r < 0x3fff) ? 1 : 0;
         h->m_fRotationBalance = (float)((double)lt * g_8a1d10 - g_8a1e28);
         unsigned int* vt = *(unsigned int**)h;
-        unsigned int res = (unsigned int)(intptr_t)FindPlayerPed((int)(intptr_t)(char*)h); // the draft passed h as the argument (sic)
+        CPlayerPed* res = FindPlayerPed((int)(intptr_t)(char*)h); // the draft passed h as the argument (sic)
         typedef void(__thiscall * VFn)(void*, unsigned int);
-        ((VFn)vt[0xa4 / 4])(((char*)h), res);
+        ((VFn)vt[0xa4 / 4])(((char*)h), ((intptr_t)res));
         h->field_9b9 = 0;
         hit = 1;
     }
@@ -990,8 +990,8 @@ void CHeli::BlowUpCar(int a0, int a1) {
             return;
         }
     }
-    char* p1 = (char*)FindPlayerPed(-1);
-    if ((char*)a0 == p1 || (char*)a0 == (char*)FindPlayerVehicle(-1, false)) {
+    CPlayerPed* p1 = FindPlayerPed(-1);
+    if ((char*)a0 == (char*)p1 || (char*)a0 == (char*)FindPlayerVehicle(-1, false)) {
         CPlayerInfo& player = gPlayerInfos[g_c100bc];
         player.m_nHavocCaused += 0x14;
         player.m_fCurrentChaseValue = (float)(player.m_fCurrentChaseValue + g_8a17c8);
@@ -1047,8 +1047,8 @@ void CHeli::BlowUpCar(int a0, int a1) {
         g_9e0bec--;
     }
     ((CVehicle*)self)->ChangeLawEnforcerState(0);
-    g_bff250.StartFire((char*)self, (char*)a0, g_8a38d4, 1, 0x1b58, 0);
-    CDarkel::RegisterCarBlownUpByPlayer(self, 0);
+    g_bff250.StartFire((char*)self, (CEntity*)a0, g_8a38d4, 1, 0x1b58, 0);
+    CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)self, 0);
     short t3 = this->m_modelIndex;
     int type = (t3 == 0x1d1 || t3 == 0x1f5) ? 0xc : 7;
     CVector pos = *p;
@@ -1063,9 +1063,9 @@ void CHeli::ProcessControl() {
     CHeli* self = this;
     CAutomobile::ProcessControl();
     if (!(((char*)self)[0x428] & 0x10)) {
-        void* fx = this->m_pDustParticle;
+        CFxSystem* fx = (CFxSystem*)this->m_pDustParticle;
         if (fx) {
-            ((CFxSystem*)fx)->Kill();
+            fx->Kill();
             this->m_heliDustFxTimeConst = 0.0f;
             this->m_pDustParticle = 0;
         }

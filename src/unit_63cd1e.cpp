@@ -36,7 +36,7 @@ static inline void Func_4ed9e0(void* self, int ev, float a, float b, CEntity* c,
     ((void(__thiscall*)(void*, int, float, float, void*, int, int, int))0x4ed9e0)(self, ev, a, b, ((void*)c), d, f, g);
 }
 bool Func_54d790(); // 0x54d790 (unit_5483f0.cpp; this in ecx is ignored)
-static inline void GetBonePosition(void* self, CVector* pos, int a, int b) { ((void(__thiscall*)(void*, void*, int, int))0x600510)(self, ((void*)pos), a, b); }
+static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { ((void(__thiscall*)(void*, void*, int, int))0x600510)(((void*)self), ((void*)pos), a, b); }
 static inline bool Func_5fbea0(void* self) { return ((bool(__thiscall*)(void*))0x5fbea0)(self); }
 static inline bool IsPlayer(void* self) { return ((bool(__thiscall*)(void*))0x5fb9a0)(self); }
 static inline void* GetSimplestActiveTask(void* self) { return ((void*(__thiscall*)(void*))0x6adb90)(self); }
@@ -133,14 +133,14 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
 
     // Candidate loop over the 16 entries of ped->0x47c->0x130 (asm 63d2a0..63d46e). Shape only.
     CEntity** list = ped->m_intelligence->m_pedScanner.m_apEntities;
-    char* best = nullptr;
+    CEntity* best = (CEntity*)nullptr;
     float bestDist = reachHi;
     for (int i = 0; i < 16; i++) {
-        char* cand = (char*)list[i];
+        CEntity* cand = list[i];
         if (!cand) continue;
-        GetBonePosition(cand, &origin, 3, 0);
+        GetBonePosition((CEntity*)((char*)cand), &origin, 3, 0);
         if (cand != nullptr && reachLo < bestDist) { // unsure: the real comparisons
-            best = cand;
+            best = (CEntity*)(char*)cand;
             bestDist = reachLo;
         }
     }

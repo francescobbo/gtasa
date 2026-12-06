@@ -74,7 +74,7 @@ bool GenerateDamageEvent(CPed* ped_, CEntity* by, int weapon, int damage, int pi
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     char param_2 = (char)p_param_2;
-    int param_1 = (intptr_t)this;
+    CPlayerPed* param_1 = this;
     unsigned int* puVar1;
     float fVar2;
     int iVar3;
@@ -109,7 +109,7 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     uVar6 = 0;
     uVar5 = 3;
     iVar3 = (gta_missing_at(0x6276d0, "unwritten call in bulk reconstruction"), (int)0);
-    GenerateDamageEvent((CPed*)(intptr_t)(param_1), (CEntity*)(intptr_t)(param_1), (int)(0x35), (int)(iVar3), (int)(uVar5), (int)(uVar6));
+    GenerateDamageEvent((CPed*)(intptr_t)((intptr_t)param_1), (CEntity*)(intptr_t)((intptr_t)param_1), (int)(0x35), (int)(iVar3), (int)(uVar5), (int)(uVar6));
     puVar1 = &this->m_playerData->m_nPlayerFlags;
     *puVar1 = *puVar1 & 0xffffff7f;
     return;

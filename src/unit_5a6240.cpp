@@ -528,7 +528,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 Furniture_c* FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char param_3) {
     Furniture_c* iVar1;
     int iVar0;
-    void* pvVar2;
+    CListLink* pvVar2;
     int iVar3;
     int iVar4;
 

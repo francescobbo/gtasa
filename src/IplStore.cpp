@@ -338,28 +338,28 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
     for (int k = 0; k < 0x4b; k++) {
         char* m = (char*)&MissionCleanUp.e[k];
         int h = *(int*)(m + 4);
-        char* e = 0;
+        CPhysical* e = 0;
         if (m[0] == 1) {
             if (gVehiclePool->GetFlagsByte(h >> 8) != (char)h)
                 continue;
-            e = (char*)&gVehiclePool->objects[h >> 8];
-            if (!e || *(int*)(e + 0xfc))
+            e = (CPhysical*)&gVehiclePool->objects[h >> 8];
+            if (!e || (intptr_t)e->m_attachedTo)
                 continue;
-            unsigned char st = (unsigned char)e[0x36] >> 3;
+            unsigned char st = (unsigned char)(char)e->m_typeStatus >> 3;
             if (st != 3 && st != 2 && st != 4)
                 continue;
         } else if (m[0] == 2) {
             if (gPedPool->GetFlagsByte(h >> 8) != (char)h)
                 continue;
-            e = (char*)&gPedPool->objects[h >> 8];
-            if (!e || *(int*)(e + 0xfc) || *(int*)(e + 0x530) == 0x36 || *(int*)(e + 0x530) == 0x37)
+            e = (CPhysical*)&gPedPool->objects[h >> 8];
+            if (!e || (intptr_t)e->m_attachedTo || *(int*)((char*)e + 0x530) == 0x36 || *(int*)((char*)e + 0x530) == 0x37)
                 continue;
         } else
             continue;
-        if (*(unsigned*)(e + 0x40) & 0x6000)
+        if (e->m_physicalFlags & 0x6000)
             continue;
-        gIplRequestArea_95bb08 = (unsigned char)e[0x2f];
-        float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+        gIplRequestArea_95bb08 = (unsigned char)(char)e->m_areaCode;
+        float* p = (char*)e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
         float v[2] = {p[0], p[1]};
         gIplQuadTree->ForAllMatching(v, SetIfIplIsRequiredReducedBB_4046e0);
     }

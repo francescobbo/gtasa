@@ -17,7 +17,7 @@ public:
     static unsigned int GetNewUniquePickupIndex(unsigned int pickupIndex);        // 0x45b160
     static int GetUniquePickupIndex(int pickupIndex);                             // 0x459680
     static int GetActualPickupIndex(int handle);                                  // 0x4596a0
-    static CPickup* FindPickUpForThisObject(void* object);                        // 0x459540
+    static CPickup* FindPickUpForThisObject(CEntity* object);                        // 0x459540
     static const char* FindStringForTextIndex(int index);                         // 0x459970
     static int FindTextIndexForString(const char* message);                       // 0x459920
     static void UpdateMoneyPerDay(int handle, short money);                       // 0x459ae0

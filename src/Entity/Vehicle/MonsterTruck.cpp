@@ -693,11 +693,11 @@ void CMonsterTruck::Vfunc70() {
 // 0x6fd550
 // draft: per-wheel contact update with a second entity (vtable slot 22). Not matched yet.
 int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) {
-    int flags = (intptr_t)colPoints; // sic: a draft that tests the pointer's value as a signed int
+    CColPoint* flags = colPoints; // sic: a draft that tests the pointer's value as a signed int
     if ((FieldAt<unsigned char>(this, 0x36) & 0xf8) != 0x10) {
         FieldAt<unsigned char>(this, 0x42b) |= 1;
     }
-    char* col = GetColModel();
+    CColModel* col = (CColModel*)GetColModel();
     float dist[4];
     for (int i = 0; i < 4; i++) {
         dist[i] = FieldAt<float>(this, 0x838 + 4 * i);
@@ -708,10 +708,10 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
             count++;
         }
     }
-    if (count == 0 && flags <= 0) {
+    if (count == 0 && (intptr_t)flags <= 0) {
         return 0;
     }
-    FieldAt<unsigned char>(col, 6) = 0;
+    FieldAt<unsigned char>(((char*)col), 6) = 0;
     return count;
 }
 

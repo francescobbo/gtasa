@@ -459,7 +459,7 @@ bool CTaskSimpleRunTimedAnim::ProcessPed(void* p) {
 
 // 0x63b720 target: ??_GCTaskSimpleRunNamedAnim@@UAEPAXI@Z
 
-CAnimBlendAssociation* GetAssoc(void* clump, int a, void* hier); // 0x4e07f0 the clump's anim of a hierarchy
+CAnimBlendAssociation* GetAssoc(RwObject* clump, int a, void* hier); // 0x4e07f0 the clump's anim of a hierarchy
 // 0x63b750
 bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
@@ -523,10 +523,10 @@ void CTaskSimpleRunAnim::Func_63a020(CPed* ped) {
 void Func_63a180(void* assoc, void* data) {
     CAnimBlendAssociation* param_1 = (CAnimBlendAssociation*)assoc;
     CTaskSimpleRunNamedAnim* param_2 = (CTaskSimpleRunNamedAnim*)data; // the finish callback's data: the task (0x63b300 passes this)
-    int iVar1;
+    CAnimBlendNode* iVar1;
 
-    iVar1 = (intptr_t)param_1->GetNode(0);
-    ((CAnimBlendNode*)(iVar1))->GetCurrentTranslation((float*)&param_2->m_vecOffsetAtEnd, (float)(0.0));
+    iVar1 = param_1->GetNode(0);
+    ((iVar1))->GetCurrentTranslation((float*)&param_2->m_vecOffsetAtEnd, (float)(0.0));
     param_2->field_c = param_2->field_c | 0x40;
     param_1->flags = param_1->flags | 0x2000;
     if ((((unsigned char)param_1->flags >> 3 & 1) == 0) && (param_1->callback != 2)) {

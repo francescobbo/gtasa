@@ -1,0 +1,589 @@
+#!/usr/bin/env python3
+"""Whole-program type inference for untyped pointers (libclang): which class does each `char*` / `void*` / `int`
+variable, parameter, return value, field and global really hold?
+
+    tools/typeflow.py             report: build/typeflow/slots.tsv, summary on stdout
+    tools/typeflow.py --why NAME  the evidence for the slots whose key contains NAME
+
+A SLOT is one declared place a value lives in: a local, a parameter, a function's return value, a field, a global.
+It is UNTYPED when declared `char*`, `unsigned char*`, `void*`, `int` or `unsigned`. Every unit is read once and
+gives the FLOWS: an initializer, an assignment, an argument passed to a parameter, a returned value. A flow starts
+at a class-typed expression (`ped`, `this`, `(CPed*)x`, `&obj`, a typed call) or at another untyped slot.
+
+    CPed* ped = ...; char* p = (char*)ped; Foo(p);      CPed -> p -> Foo's parameter 0
+
+The class of a slot is the nearest common base of everything that flows into it (CPed and CVehicle give
+CPhysical), computed to a fixed point over all units at once. A slot nothing flows into takes the class its uses
+name (`((CPed*)p)->...`, or the typed slot it flows into) when they name exactly one.
+
+A slot is left alone (POISONED) when the code uses it as a number: `*`, `/`, `%`, shifts, bit operations, a
+comparison with or an assignment of a nonzero literal, `++` / `--`.
+
+One function at one address is one function, whatever each unit calls it: declarations are joined by their
+`// 0x` comment (the definition's line above, a declaration's own line).
+
+The result is a decision per slot; `tools/retypevar.py --decisions` applies the locals and the parameters (it
+rewrites the declaration, every declaration of the function, the callers and the uses), `./match` decides.
+"""
+import collections
+import glob
+import json
+import multiprocessing
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for sp in sorted(glob.glob("/opt/homebrew/opt/llvm/lib/python3*/site-packages"), reverse=True):
+    sys.path.insert(0, sp)
+    break
+import clang.cindex as ci  # noqa: E402
+
+ci.Config.set_library_file("/opt/homebrew/opt/llvm/lib/libclang.dylib")
+DB = os.path.join(ROOT, "build/clang/compile_commands.json")
+OUT = os.path.join(ROOT, "build/typeflow")
+K = ci.CursorKind
+T = ci.TypeKind
+BO = ci.BinaryOperator
+FUNCS = (K.FUNCTION_DECL, K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR)
+CASTS = (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR, K.CXX_STATIC_CAST_EXPR, K.CXX_FUNCTIONAL_CAST_EXPR)
+TRANSPARENT = (K.UNEXPOSED_EXPR, K.PAREN_EXPR)
+BYTES = (T.CHAR_S, T.CHAR_U, T.UCHAR, T.SCHAR, T.VOID)
+ADDR = re.compile(r"//\s*0x([0-9a-f]{6,8})\b")
+ADDR_ALONE = re.compile(r"^\s*//\s*0x([0-9a-f]{6,8})\b")
+NUMERIC = (BO.Mul, BO.Div, BO.Rem, BO.Shl, BO.Shr, BO.And, BO.Or, BO.Xor)
+COMPARE = (BO.LT, BO.GT, BO.LE, BO.GE, BO.EQ, BO.NE)
+OTHER = "<other>"  # a source that is not an object of a class: a string, a buffer, a computed address
+NOT_A_CLASS = re.compile(r"PoolSlot$|_[0-9a-f]{5,8}$")  # raw pool memory, address-named placeholder classes
+
+
+def kids(c):
+    return list(c.get_children())
+
+
+def untyped(t):
+    ct = t.get_canonical()
+    if ct.kind == T.POINTER:
+        return ct.get_pointee().get_canonical().kind in BYTES
+    return ct.kind in (T.INT, T.UINT, T.LONG, T.ULONG)
+
+
+def class_of(t):
+    """The class name when t is a pointer to a named top-level class / struct."""
+    ct = t.get_canonical()
+    if ct.kind != T.POINTER:
+        return None
+    pt = ct.get_pointee().get_canonical()
+    if pt.kind != T.RECORD:
+        return None
+    d = pt.get_declaration()
+    if not d.spelling or d.semantic_parent is None or d.semantic_parent.kind not in (
+            K.TRANSLATION_UNIT, K.NAMESPACE, K.LINKAGE_SPEC):
+        return None
+    return d.spelling
+
+
+def strip(c):
+    while c.kind in TRANSPARENT:
+        ch = kids(c)
+        if len(ch) != 1:
+            break
+        c = ch[0]
+    return c
+
+
+def literal(c):
+    """The value of an integer literal under parens and casts, else None."""
+    for _ in range(6):
+        c = strip(c)
+        if c.kind in CASTS:
+            ch = [k for k in kids(c) if k.kind.is_expression()]
+            if len(ch) != 1:
+                return None
+            c = ch[0]
+        else:
+            break
+    if c.kind in (K.CXX_NULL_PTR_LITERAL_EXPR, K.GNU_NULL_EXPR):
+        return 0
+    if c.kind == K.INTEGER_LITERAL:
+        try:
+            return int("".join(t.spelling for t in c.get_tokens()).rstrip("uUlL"), 0)
+        except ValueError:
+            return None
+    if c.kind == K.CHARACTER_LITERAL:
+        return 1
+    return None
+
+
+def scan(entry):
+    """One unit: {'slots': {key: info}, 'flows': [(source, slot)], 'uses': [(slot, class)], 'poison': {slot: why},
+    'addr': {usr: address}, 'bases': {class: [bases]}}. A source is a slot key or ('C', class)."""
+    res = dict(slots={}, flows=set(), uses=set(), poison={}, addr={}, bases={}, rtype={}, err=None)
+    try:
+        args = [a for a in entry["arguments"][1:] if a != "-c"]
+        src = args.pop()
+        tu = ci.Index.create().parse(src, args=args)
+    except Exception as e:  # noqa: BLE001
+        res["err"] = str(e)[:100]
+        return res
+    pre = ROOT + "/"
+    lines = {}
+
+    def line_of(f, n):
+        if f not in lines:
+            try:
+                lines[f] = open(f, encoding="latin-1").read().split("\n")
+            except OSError:
+                lines[f] = []
+        return lines[f][n - 1] if 0 < n <= len(lines[f]) else ""
+
+    def rel(f):
+        return f[len(pre):] if f.startswith(pre) else f
+
+    def note_addr(d):
+        """The `// 0x` address of a declaration: on its line, or alone on the line above (a definition)."""
+        loc = d.location
+        if loc.file is None:
+            return
+        f = loc.file.name
+        m = ADDR.search(line_of(f, d.extent.end.line)) or ADDR.search(line_of(f, loc.line)) or \
+            ADDR_ALONE.match(line_of(f, d.extent.start.line - 1))
+        if m:
+            res["addr"][d.get_usr()] = m.group(1)
+        if d.kind in FUNCS:
+            res["rtype"][d.get_usr()] = d.result_type.get_canonical().spelling
+
+    def slot_of_decl(d):
+        """The key of the slot a declaration is, or None (typed, or not a slot)."""
+        if d is None:
+            return None
+        k = d.kind
+        if k == K.PARM_DECL:
+            fn = d.semantic_parent
+            if fn is None or fn.kind not in FUNCS or not untyped(d.type):
+                return None
+            try:
+                ps = list(fn.get_arguments())
+            except Exception:  # noqa: BLE001
+                return None
+            for i, p in enumerate(ps):
+                if p == d:
+                    return "P|%s|%d" % (fn.get_usr(), i)
+            return None
+        if k == K.VAR_DECL:
+            if not untyped(d.type) or d.location.file is None:
+                return None
+            sp = d.semantic_parent
+            if sp is not None and sp.kind in FUNCS and d.storage_class not in (
+                    ci.StorageClass.STATIC, ci.StorageClass.EXTERN):
+                return "L|%s|%d|%s" % (rel(d.location.file.name), d.location.line, d.spelling)
+            return "G|" + d.get_usr()
+        if k == K.FIELD_DECL:
+            if not untyped(d.type) or d.semantic_parent is None or not d.semantic_parent.spelling:
+                return None
+            return "F|%s::%s" % (d.semantic_parent.spelling, d.spelling)
+        return None
+
+    def declare(key, d, fn=None):
+        if key in res["slots"]:
+            return
+        loc = d.location
+        ct = d.type.get_canonical() if key[0] != "R" else d.result_type.get_canonical()
+        res["slots"][key] = dict(file=rel(loc.file.name) if loc.file else "", line=loc.line, name=d.spelling,
+                                 is_int=ct.kind != T.POINTER, fn=fn.spelling if fn is not None else "")
+
+    def terms(e, out, depth=0):
+        """The sources an expression's value comes from: ('C', class) and slot keys. A cast to a class is a
+        source of that class and a USE of what is under it."""
+        if depth > 12:
+            return
+        e = strip(e)
+        cls = class_of(e.type)
+        if e.kind in CASTS:
+            ch = [k for k in kids(e) if k.kind.is_expression()]
+            if len(ch) != 1:
+                return
+            if cls is not None:
+                out.append(("C", cls))
+                inner = []
+                terms(ch[0], inner, depth + 1)
+                for t in inner:
+                    if isinstance(t, str):
+                        res["uses"].add((t, cls))
+                return
+            ct = e.type.get_canonical()
+            if untyped(e.type) or ct.kind in (T.LONGLONG, T.ULONGLONG):
+                terms(ch[0], out, depth + 1)  # (char*)x, (intptr_t)x: the same value
+            return
+        if cls is not None:
+            out.append(("C", cls))
+            return
+        if e.kind == K.STRING_LITERAL:
+            out.append(("C", OTHER))
+            return
+        if e.kind in (K.BINARY_OPERATOR, K.ARRAY_SUBSCRIPT_EXPR, K.UNARY_OPERATOR, K.CXX_NEW_EXPR):
+            out.append(("C", OTHER))  # a computed address / value: not one object of a class
+            return
+        if e.kind == K.CONDITIONAL_OPERATOR:
+            ch = kids(e)
+            if len(ch) == 3:
+                terms(ch[1], out, depth + 1)
+                terms(ch[2], out, depth + 1)
+            return
+        if e.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR):
+            d = e.referenced
+            s = slot_of_decl(d)
+            if s is not None:
+                declare(s, d, d.semantic_parent if d.kind == K.PARM_DECL else None)
+                out.append(s)
+            elif d is not None and d.kind in (K.VAR_DECL, K.PARM_DECL, K.FIELD_DECL):
+                ct = d.type.get_canonical()
+                if ct.kind in (T.CONSTANTARRAY, T.INCOMPLETEARRAY, T.POINTER, T.RECORD):
+                    out.append(("C", OTHER))  # a buffer, a typed pointer of another kind (float*, char**)
+            return
+        if e.kind == K.CALL_EXPR:
+            d = e.referenced
+            if d is not None and d.kind in FUNCS and untyped(d.result_type):
+                note_addr(d)
+                key = "R|" + d.get_usr()
+                declare(key, d)
+                out.append(key)
+            return
+
+    def direct_slot(e):
+        """The slot an operand IS (no cast between), for the number tests."""
+        e = strip(e)
+        if e.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR):
+            return slot_of_decl(e.referenced)
+        return None
+
+    def poison(e, why):
+        s = direct_slot(e)
+        if s is not None:
+            res["poison"].setdefault(s, why)
+
+    def flow_into(dst, e):
+        v = literal(e)
+        if v is not None:
+            if v != 0:
+                res["poison"].setdefault(dst, "assigned a nonzero literal")
+            return
+        ts = []
+        terms(e, ts)
+        for t in ts:
+            if t != dst:
+                res["flows"].add((t, dst))
+
+    def do_func(fn):
+        note_addr(fn)
+        rkey = None
+        if fn.kind in (K.FUNCTION_DECL, K.CXX_METHOD) and untyped(fn.result_type):
+            rkey = "R|" + fn.get_usr()
+            declare(rkey, fn)
+        try:
+            for i, p in enumerate(fn.get_arguments()):
+                if untyped(p.type):
+                    key = "P|%s|%d" % (fn.get_usr(), i)
+                    declare(key, p, fn)
+                    res["slots"][key]["defined"] = True
+        except Exception:  # noqa: BLE001
+            pass
+
+        def walk(c):
+            for x in kids(c):
+                k = x.kind
+                if k == K.VAR_DECL:
+                    s = slot_of_decl(x)
+                    if s is not None:
+                        declare(s, x, fn)
+                        ini = [y for y in kids(x) if y.kind.is_expression()]
+                        if len(ini) == 1:
+                            flow_into(s, ini[0])
+                elif k == K.BINARY_OPERATOR:
+                    ch = kids(x)
+                    try:
+                        op = x.binary_operator
+                    except Exception:  # noqa: BLE001
+                        op = None
+                    if len(ch) == 2:
+                        if op == BO.Assign:
+                            s = direct_slot(ch[0])
+                            if s is not None:
+                                d = strip(ch[0]).referenced
+                                declare(s, d, d.semantic_parent if d.kind == K.PARM_DECL else None)
+                                flow_into(s, ch[1])
+                        elif op in NUMERIC:
+                            poison(ch[0], "arithmetic")
+                            poison(ch[1], "arithmetic")
+                        elif op in COMPARE:
+                            for a, b in ((ch[0], ch[1]), (ch[1], ch[0])):
+                                v = literal(b)
+                                if v is not None and v != 0:
+                                    poison(a, "compared with a number")
+                elif k == K.COMPOUND_ASSIGNMENT_OPERATOR:
+                    ch = kids(x)
+                    if ch:
+                        poison(ch[0], "compound assignment")
+                elif k == K.UNARY_OPERATOR:
+                    ch = kids(x)
+                    if ch and direct_slot(ch[0]) is not None:
+                        toks = [t.spelling for t in x.get_tokens()]
+                        if toks and (toks[0] in ("++", "--", "-", "~") or toks[-1] in ("++", "--")):
+                            poison(ch[0], "++ / -- / unary")
+                elif k == K.CALL_EXPR:
+                    d = x.referenced
+                    if d is not None and d.kind in FUNCS:
+                        note_addr(d)
+                        try:
+                            ps = list(d.get_arguments())
+                            al = list(x.get_arguments())
+                        except Exception:  # noqa: BLE001
+                            ps, al = [], []
+                        for i, a_ in enumerate(al):
+                            if i >= len(ps):
+                                break
+                            pc = class_of(ps[i].type)
+                            if untyped(ps[i].type):
+                                key = "P|%s|%d" % (d.get_usr(), i)
+                                declare(key, ps[i], d)
+                                flow_into(key, a_)
+                            elif pc is not None:
+                                ts = []
+                                terms(a_, ts)  # records the cast uses
+                elif k == K.RETURN_STMT and rkey is not None:
+                    ch = [y for y in kids(x) if y.kind.is_expression()]
+                    if len(ch) == 1:
+                        flow_into(rkey, ch[0])
+                elif k in CASTS:
+                    ts = []
+                    terms(x, ts)  # records the use `(CPed*)p`
+                walk(x)
+
+        walk(fn)
+
+    def top(c, depth=0):
+        for x in kids(c):
+            f = x.location.file
+            if f is None or not f.name.startswith(pre) or "/third_party/" in f.name or "/msvc/" in f.name \
+                    or "/build/" in f.name:
+                continue
+            k = x.kind
+            if k in FUNCS:
+                note_addr(x)
+                if x.is_definition():
+                    do_func(x)
+            elif k in (K.CLASS_DECL, K.STRUCT_DECL) and x.is_definition():
+                if x.spelling:
+                    bs = [b.type.get_canonical().get_declaration().spelling for b in kids(x)
+                          if b.kind == K.CXX_BASE_SPECIFIER]
+                    res["bases"][x.spelling] = [b for b in bs if b]
+                if depth < 3:
+                    top(x, depth + 1)
+            elif k in (K.NAMESPACE, K.LINKAGE_SPEC) and depth < 3:
+                top(x, depth + 1)
+            elif k == K.VAR_DECL:
+                note_addr(x)
+
+    top(tu.cursor)
+    res["flows"] = sorted(res["flows"], key=str)
+    res["uses"] = sorted(res["uses"])
+    return res
+
+
+def main():
+    a = sys.argv[1:]
+    db = json.load(open(DB))
+    with multiprocessing.Pool(max(2, os.cpu_count() - 2)) as p:
+        parts = p.map(scan, db, chunksize=2)
+    slots, flows, uses, poison, addr, bases, rtype = {}, set(), set(), {}, {}, {}, {}
+    errs = 0
+    for r in parts:
+        if r["err"]:
+            errs += 1
+            continue
+        addr.update(r["addr"])
+        rtype.update(r["rtype"])
+        bases.update({k: v for k, v in r["bases"].items() if v or k not in bases})
+    # one function = one address: P|usr|i and R|usr and G|usr become P|@addr|i ...
+    usrs_of = collections.defaultdict(set)  # normalised function key -> its USRs
+
+    def norm(key):
+        kind, rest = key[0], key[2:]
+        if kind == "P":
+            u, i = rest.rsplit("|", 1)
+            g = "@" + addr[u] if u in addr else u
+            usrs_of[g].add(u)
+            return "P|%s|%s" % (g, i)
+        if kind in "RG":
+            g = "@" + addr[rest] if rest in addr else rest
+            if kind == "R":
+                usrs_of[g].add(rest)
+            return "%s|%s" % (kind, g)
+        return key
+
+    for r in parts:
+        if r["err"]:
+            continue
+        for k, info in r["slots"].items():
+            n = norm(k)
+            old = slots.get(n)
+            if old is None or (info.get("defined") and not old.get("defined")):
+                slots[n] = dict(info, key=k)
+        for s, d in r["flows"]:
+            s = tuple(s) if not isinstance(s, str) else norm(s)
+            flows.add((s, norm(d)))
+        for s, c in r["uses"]:
+            uses.add((norm(s), c))
+        for s, why in r["poison"].items():
+            poison.setdefault(norm(s), why)
+
+    # class lattice
+    def ancestors(c):
+        out, todo = [], [c]
+        while todo:
+            x = todo.pop(0)
+            if x in out:
+                continue
+            out.append(x)
+            todo += bases.get(x, [])
+        return out
+
+    anc = {}
+
+    def lca(x, y):
+        if x == y:
+            return x
+        if x is TOP or y is TOP or OTHER in (x, y):
+            return TOP
+        ax = anc.setdefault(x, ancestors(x))
+        ay = set(anc.setdefault(y, ancestors(y)))
+        for c in ax:
+            if c in ay:
+                return c
+        return TOP
+
+    TOP = "<several>"
+    incoming = collections.defaultdict(list)
+    outgoing = collections.defaultdict(list)
+    for s, d in flows:
+        incoming[d].append(s)
+        if isinstance(s, str):
+            outgoing[s].append(d)
+    val = {}
+    work = collections.deque(sorted(incoming))
+    queued = set(work)
+    steps = 0
+    while work and steps < 5_000_000:
+        steps += 1
+        d = work.popleft()
+        queued.discard(d)
+        if d in poison:
+            continue
+        v = val.get(d)
+        for s in incoming[d]:
+            sv = s[1] if not isinstance(s, str) else (None if s in poison else val.get(s))
+            if sv is None:
+                continue
+            if sv == OTHER:
+                sv = TOP
+            v = sv if v is None else lca(v, sv)
+        if v != val.get(d):
+            val[d] = v
+            for n in outgoing.get(d, ()):
+                if n not in queued:
+                    work.append(n)
+                    queued.add(n)
+    # slots nothing flows into: the single class their uses (or the slots they flow into) name
+    use_of = collections.defaultdict(set)
+    for s, c in uses:
+        use_of[s].add(c)
+    how = {}
+    for s in slots:
+        if s in poison:
+            continue
+        if val.get(s) is not None:
+            how[s] = "flow"
+    changed = True
+    rounds = 0
+    while changed and rounds < 20:
+        changed = False
+        rounds += 1
+        for s in slots:
+            if s in poison or val.get(s) is not None:
+                continue
+            cs = set(use_of.get(s, ()))
+            for n in outgoing.get(s, ()):
+                if val.get(n) not in (None, TOP) and how.get(n) != "use":
+                    cs.add(val[n])
+            if len(cs) == 1:
+                val[s] = next(iter(cs))
+                how[s] = "use"
+                changed = True
+            elif len(cs) > 1:
+                # a base and its subclasses: the uses downcast, the slot is the base
+                c0 = None
+                for c in cs:
+                    c0 = c if c0 is None else lca(c0, c)
+                if c0 is not TOP and c0 in cs:
+                    val[s] = c0
+                    how[s] = "use"
+                    changed = True
+
+    os.makedirs(OUT, exist_ok=True)
+    kinds = {"L": "local", "P": "parameter", "R": "return", "F": "field", "G": "global"}
+    summary = collections.defaultdict(collections.Counter)
+    rows = []
+    for s, info in sorted(slots.items()):
+        k = kinds[s[0]]
+        if s in poison:
+            st, c = "number", ""
+        elif val.get(s) is TOP:
+            st, c = "several", ""
+        elif val.get(s) is None:
+            st, c = "unknown", ""
+        else:
+            st, c = how.get(s, "flow"), val[s]
+        summary[k][st] += 1
+        ev = sorted({(x[1] if not isinstance(x, str) else x) for x in incoming.get(s, [])})[:6]
+        rows.append((s, k, st, c, info["file"], str(info["line"]), info["name"], info.get("fn", ""),
+                     poison.get(s, ""), "; ".join(ev), "; ".join(sorted(use_of.get(s, ())))))
+    with open(os.path.join(OUT, "slots.tsv"), "w") as o:
+        o.write("key\tkind\tstatus\tclass\tfile\tline\tname\tfunction\tpoison\tflows_in\tuses\n")
+        for r in rows:
+            o.write("\t".join(r) + "\n")
+    # decisions for retypevar: locals, and parameters of functions defined in the tree
+    dec = dict(locals=[], params=[])
+    groups = {}
+    for s, info in slots.items():
+        if s in poison or val.get(s) in (None, TOP) or NOT_A_CLASS.search(val[s]):
+            continue
+        if s[0] == "L":
+            dec["locals"].append([info["file"], info["line"], info["name"], val[s]])
+        elif s[0] == "P" and info.get("defined"):
+            g, i = s[2:].rsplit("|", 1)
+            groups.setdefault(g, {})[i] = val[s]
+    for g, classes in sorted(groups.items()):
+        us = sorted(usrs_of.get(g, ()))
+        if len({rtype.get(u) for u in us if u in rtype}) > 1:
+            continue  # its declarations disagree on the return type: unify them first (tools/unifydecl.py)
+        dec["params"].append(dict(usrs=us, classes=classes))
+    json.dump(dec, open(os.path.join(OUT, "decisions.json"), "w"), indent=0)
+    if "--why" in a:
+        name = a[a.index("--why") + 1]
+        for r in rows:
+            if name in r[0] or name == r[6]:
+                print("\n".join(f"  {h}: {v}" for h, v in zip(
+                    "key kind status class file line name function poison flows_in uses".split(), r) if v))
+                print()
+        return
+    print(f"{len(db) - errs}/{len(db)} units, {len(slots)} untyped slots, {len(flows)} flows, {len(uses)} cast uses")
+    print(f"{'':<11}{'flow':>7}{'use':>7}{'several':>9}{'unknown':>9}{'number':>8}")
+    for k in ("local", "parameter", "return", "field", "global"):
+        c = summary[k]
+        print(f"{k:<11}{c['flow']:>7}{c['use']:>7}{c['several']:>9}{c['unknown']:>9}{c['number']:>8}")
+    print(f"decisions: {len(dec['locals'])} locals, {sum(len(g['classes']) for g in dec['params'])} parameters "
+          f"of {len(dec['params'])} functions defined in the tree -> build/typeflow/decisions.json")
+
+
+if __name__ == "__main__":
+    main()

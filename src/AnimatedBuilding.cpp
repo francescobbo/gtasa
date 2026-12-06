@@ -42,10 +42,10 @@ static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr
     col->m_flags ^= ((flags >> 1) ^ col->m_flags) & 1;
     if (size - hdr == 0)
         return;
-    char* data = (char*)RwMalloc(size + 0x30 - hdr, 0);
-    col->m_pColData = (CColData*)data;
-    memcpy(data + 0x30, buf + hdr, size - hdr);
-    CColData* d = (CColData*)data;
+    CColData* data = (CColData*)RwMalloc(size + 0x30 - hdr, 0);
+    col->m_pColData = data;
+    memcpy((char*)data + 0x30, buf + hdr, size - hdr);
+    CColData* d = data;
     d->m_nNumSpheres = *(const short*)(buf + 0x28);
     d->m_nNumBoxes = *(const short*)(buf + 0x2a);
     d->field_6 = *(const unsigned char*)(buf + 0x2e);
@@ -57,11 +57,11 @@ static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr
     int base = 0x30 - hdr - 0x1c;
     if (ver >= 3)
         d->m_nNumShadowTriangles = h[19];
-    d->m_pSpheres = (CColSphere*)RebaseCol_548(data, h[13], base);
-    d->m_pBoxes = (CColBox*)RebaseCol_548(data, h[14], base);
-    d->m_pLines = (CColLine*)RebaseCol_548(data, h[15], base);
-    d->m_pVertices = RebaseCol_548(data, h[16], base);
-    d->m_pTriangles = (CColTriangle*)RebaseCol_548(data, h[17], base);
+    d->m_pSpheres = (CColSphere*)RebaseCol_548(((char*)data), h[13], base);
+    d->m_pBoxes = (CColBox*)RebaseCol_548(((char*)data), h[14], base);
+    d->m_pLines = (CColLine*)RebaseCol_548(((char*)data), h[15], base);
+    d->m_pVertices = RebaseCol_548(((char*)data), h[16], base);
+    d->m_pTriangles = (CColTriangle*)RebaseCol_548(((char*)data), h[17], base);
     if (ver == 2) {
         d->m_pTrianglePlanes = 0;
         d->field_7 &= 0xfb;
@@ -69,8 +69,8 @@ static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr
         d->m_pShadowTriangles = 0;
         d->m_nNumShadowVertices = 0;
     } else {
-        d->m_pShadowVertices = RebaseCol_548(data, h[20], base);
-        d->m_pShadowTriangles = RebaseCol_548(data, h[21], base);
+        d->m_pShadowVertices = RebaseCol_548(((char*)data), h[20], base);
+        d->m_pShadowTriangles = RebaseCol_548(((char*)data), h[21], base);
         if (h[21] && h[20] && h[19] > 0)
             d->field_7 |= 4;
         else

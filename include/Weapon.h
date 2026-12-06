@@ -69,12 +69,12 @@ public:
     void Func_443e00(char a0);                                                                                           // 0x443e00 field_14b = a0
     CWeapon(int type, int ammo);                                                                                         // 0x76df20
     bool Func_772e30(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
-    void FireAreaEffect_76e050(void* owner, void* origin, void* dir, float a);                                                  // 0x76e050
+    void FireAreaEffect_76e050(CVehicle* owner, void* origin, void* dir, float a);                                                  // 0x76e050
     unsigned char Func_774610(CVehicle* owner, CVector* pos, int target, int p4, float p5);                                    // 0x774610 (from unit_768cb0.cpp)
     bool Func_76da70(CVector* out, float* outDist);                                                                     // 0x76da70 the camera's aim line hit point (from unit_768cb0.cpp)
     bool Func_76edb0(CPed* ped, int a2, int a3);                                                                        // 0x76edb0 (from unit_768cb0.cpp; ret 0xc, a2/a3 unused)
-    bool Func_76f190(int owner, char* ent);                                                                             // 0x76f190 (from unit_768cb0.cpp; ret 8, `this` unused)
-    char Func_774e80(int owner);                                                                                        // 0x774e80 (from unit_768cb0.cpp; ret 4)
+    bool Func_76f190(int owner, CVector* ent);                                                                             // 0x76f190 (from unit_768cb0.cpp; ret 8, `this` unused)
+    char Func_774e80(CEntity* owner);                                                                                        // 0x774e80 (from unit_768cb0.cpp; ret 4)
     void Shutdown();                                                                                              // 0x76d690 drops the weapon: model refs released, slot cleared
     void Reload(CPed* ped);                                                                                              // 0x76dc60 fills the clip from the total (clip size at the ped's skill)
     bool Func_76dcb0();                                                                                                  // 0x76dcb0 the weapon info (skill 1) +0 is 0

@@ -123,17 +123,17 @@ int RasterDestroy(void* raster);                  // 0x82f870
 int DestroyCamera(void* camera);              // 0x822cc0
 
 // 0x763e50
-void Func_763e50(void* camera) {
+void Func_763e50(RwCamera* camera) {
     if (!camera)
         return;
-    char* data = (char*)camera;
-    void* frame = *(void**)(data + 4);
+    RwCamera* data = camera;
+    void* frame = (void*)data->object.object.parent;
     if (frame) {
-        RwObjectSetFrame(camera, 0);
+        RwObjectSetFrame(((void*)camera), 0);
         RwFrameDestroy(frame);
     }
     for (int offset = 0x60; offset <= 0x64; offset += 4) {
-        void* raster = *(void**)(data + offset);
+        void* raster = *(void**)((char*)data + offset);
         if (raster) {
             void* parent = *(void**)raster;
             RasterDestroy(raster);
@@ -141,7 +141,7 @@ void Func_763e50(void* camera) {
                 RasterDestroy(parent);
         }
     }
-    DestroyCamera(camera);
+    DestroyCamera(((void*)camera));
 }
 
 // Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released
@@ -213,12 +213,12 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
         for (int i = 1; i < gNumTexPools; i++) {
             D3DTextureBuffer* p = &gTexPools_d13c78[i];
             if ((float)p->m_Width == fw && levels == p->m_Levels && fmt == p->m_Format) {
-                void* tex = 0;
+                IDirect3DTexture9* tex = 0;
                 if (p->m_NumTextures) {
                     p->m_NumTexturesCounter--;
-                    tex = (void*)p->m_Textures[--p->m_NumTextures];
+                    tex = p->m_Textures[--p->m_NumTextures];
                 }
-                *out = tex;
+                *out = (void*)tex;
                 if (tex)
                     return S_OK;
                 goto create;

@@ -7,7 +7,7 @@
 #include "rw_api.h"
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                 // 0x761890
-void InitClumpAnimData(void* clump);                              // 0x4e0da0
+void InitClumpAnimData(RwObject* clump);                              // 0x4e0da0
 void* FindTextureByKey(void* dictionary, unsigned key);           // 0x761cc0
 void* GetFirstTexture(void* dictionary);                          // 0x7617b0
 void* GetFirstAtomic(void* clump);                                // 0x761690
@@ -25,10 +25,10 @@ void CHandObject::ProcessControl() {
 
 // 0x5b5bb0
 void CHandObject::PreRender() {
-    char* hierarchy = (char*)GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
+    RpHAnimHierarchy* hierarchy = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     m_ped->UpdateRpHAnim();
     m_ped->m_flags |= 0x800000;
-    float* matrices = (float*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy*)hierarchy);
+    float* matrices = (float*)RpHAnimHierarchyGetMatrixArray(hierarchy);
     float* boneMatrix = matrices + m_boneIndex * 16;
     CMatrix hand((RwMatrix*)boneMatrix, false);
     m_matrix->Func_5b1e10(&hand);
@@ -37,7 +37,7 @@ void CHandObject::PreRender() {
     if (m_firstFrame) {
         m_firstFrame = false;
     } else {
-        char* nodeInfo = *(char**)(hierarchy + 0x10);
+        char* nodeInfo = *(char**)((char*)hierarchy + 0x10);
         int depth = 0;
         int index = m_boneIndex;
         do {

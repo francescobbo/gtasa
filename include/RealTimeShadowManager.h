@@ -18,8 +18,8 @@ struct CShadowCamera {
     void* DrawDebug(float* rect);     // 0x7455a0
     void* Blur(void* raster);
     void* BlurPasses(void* raster, int n);
-    void* ApplyGradient(void* raster);
-    void* SetFrameFrom(void* obj);
+    void* ApplyGradient(RwRaster* raster);
+    void* SetFrameFrom(RwObject* obj);
     void* Create(int log2Size);
     void* MakeGradientRaster();
     RwCamera* camera; // +0x0

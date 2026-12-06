@@ -1560,10 +1560,10 @@ CEntity* Func_725200(CVector* pos, int kind) {
             model = 0;
             break;
     }
-    void* mem = Func_5b90b0(0x17c);
+    CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
     int* obj = 0;
     if (mem != 0)
-        obj = (int*)(::new (mem) CObject((int)(unsigned short)model, true));
+        obj = (int*)(::new ((void*)mem) CObject((int)(unsigned short)model, true));
     if (obj == 0)
         return 0;
     SetPosnV(obj, 0, pos);

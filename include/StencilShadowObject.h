@@ -19,7 +19,7 @@ struct CStencilShadowObject {
     CStencilShadowObject* next; // +0x14
     CStencilShadowObject* prev; // +0x18
     void Release();
-    CStencilShadowObject* Init_759f90(int id, unsigned char kind); // 0x759f90
+    CStencilShadowObject* Init_759f90(CEntity* id, unsigned char kind); // 0x759f90
 };
 typedef char CStencilShadowObject_size_check[sizeof(CStencilShadowObject) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 extern CStencilShadowObject gStencilShadowObjects[64]; // 0xd0bbb8

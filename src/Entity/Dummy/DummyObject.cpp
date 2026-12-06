@@ -48,7 +48,7 @@ unsigned int* CDummyObject::Func_5b5910(CEntity* param_2) {
         *param_1 = (uintptr_t)gDraftVtable_8b1cf4;
         ((CEntity*)((intptr_t)param_1))->CEntity::SetModelIndexNoCreate((int)((int)param_2->m_modelIndex));
         if ((intptr_t)param_2->m_rwObject != 0) {
-            ((CEntity*)((int*)param_1))->AttachToRwObject((void*)(intptr_t)((intptr_t)param_2->m_rwObject), true);
+            ((CEntity*)((int*)param_1))->AttachToRwObject(param_2->m_rwObject, true);
         }
         ((param_2))->DetachFromRwObject();
         bVar1 = (unsigned char)param_2->m_IplIndex;

@@ -1812,7 +1812,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     memcpy((char*)frame + 0x10, frameMatrix, 0x40);
     RpAtomicSetFrame_780710(atomic, frame);
     SetAtomicRenderCB((char*)atomic, 0);
-    component->AttachToRwObject(atomic, true);
+    component->AttachToRwObject((RwObject*)atomic, true);
 
     component->m_mass = 10.0f;
     component->m_flags |= 0x80000;
@@ -2379,7 +2379,7 @@ void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
-              float b, char fog, char shadows, void* entity); // 0x73f180
+              float b, char fog, char shadows, CVehicle* entity); // 0x73f180
 extern float g_c0f6e4;                                        // 0xc0f6e4
 extern float g_bfc538;                                        // 0xbfc538
 extern float g_d0d074;                                        // 0xd0d074
@@ -4995,7 +4995,7 @@ void* d6c_5b90b0(unsigned int size);                                            
 int FindRenderableComponentAtomic(int a, int b);                                                                                                                                       // 0x6ce120
 char GetWaterLevel(float x, float y, float z, float* outZ, int a, int b);                                                                                              // 0x725b30
 void Func_739f50(CPhysical* veh);                                                                                                                                   // 0x739f50
-void d6c_766980(void* clump, int flags);                                                                                                                            // 0x766980
+void d6c_766980(RwObject* clump, int flags);                                                                                                                            // 0x766980
 void d6c_7701d0(void* a, void* b, void* c, void* d);                                                                                                                // 0x7701d0
 void d6c_77e360(void* clump, int (*cb)(int, int), int data);                                                                                                        // 0x77e360
 int DraftCall_00853e0c();                                                                                                                                                   // 0x853e0c (rand)
@@ -5025,7 +5025,7 @@ CVector* CAutomobile::AddMovingCollisionSpeed(int a0, int a1) {
     pivot.y = 0.0f;
     pivot.z = 0.0f;
     unsigned short model = this->m_modelIndex;
-    RwFrame* node = (RwFrame*)0;
+    RwFrame* node = 0;
     bool hasNode = false;
     if (model == 0x196 && this->m_aCarNodes[22] != 0) {
         node = this->m_aCarNodes[22];
@@ -5186,8 +5186,8 @@ void CAutomobile::SetTotalDamage(char param_2) {
 // 0x6d0bd0
 void CAutomobile::Func_6d0bd0() {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
-    void* pv = FindPlayerVehicle(-1, false);
-    if ((pv == this && gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == 0) || gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == this) {
+    CVehicle* pv = FindPlayerVehicle(-1, false);
+    if (((void*)pv == this && gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == 0) || gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == this) {
         int hIdx = (unsigned char)((char*)mi)[0x4a];
         char* h = gHandling_caca24[hIdx];
         this->m_mass = *(float*)(h + 0x04);
@@ -5379,14 +5379,14 @@ void CAutomobile::DoNitroEffect(float param_2) {
             }
         }
     }
-    void* rwMat = 0;
+    RwMatrix* rwMat = 0;
     if (this->m_rwObject != 0) {
-        rwMat = (void*)&this->m_rwObject->parent->modelling;
+        rwMat = &this->m_rwObject->parent->modelling;
     }
     CFxSystem* fx1 = this->m_exhaustNitroFxSystem[0];
     if (fx1 == 0) {
         if (!sub1 && rwMat != 0) {
-            fx1 = gFxManager.CreateFxSystemByName("nitro", &exhaust1, (RwMatrix_fx*)rwMat, 1);
+            fx1 = gFxManager.CreateFxSystemByName("nitro", &exhaust1, rwMat, 1);
             this->m_exhaustNitroFxSystem[0] = fx1;
             if (fx1 != 0) {
                 fx1->SetLocalParticles(1);
@@ -5405,7 +5405,7 @@ void CAutomobile::DoNitroEffect(float param_2) {
         CFxSystem* fx2 = this->m_exhaustNitroFxSystem[1];
         if (fx2 == 0) {
             if (!sub1 && rwMat != 0) {
-                fx2 = gFxManager.CreateFxSystemByName("nitro", &exhaust2, (RwMatrix_fx*)rwMat, 1);
+                fx2 = gFxManager.CreateFxSystemByName("nitro", &exhaust2, rwMat, 1);
                 this->m_exhaustNitroFxSystem[1] = fx2;
                 if (fx2 != 0) {
                     fx2->SetLocalParticles(1);
@@ -6017,7 +6017,7 @@ void CAutomobile::TankControl() {
         dir.x = 0.0f;
         dir.y = 0.1f;
         dir.z = 0.0f;
-        wep->FireAreaEffect_76e050(this, &pos, &dir, 0.025f);
+        wep->FireAreaEffect_76e050((CVehicle*)this, &pos, &dir, 0.025f);
         AudioEngine.ReportWeaponEvent(0x91, 0x26, (int)(intptr_t)this); // receiver 0x93c998 (the draft had this + 0x138)
         (this->m_nGunFiringTime) = gTimeMs;
         return;
@@ -6178,7 +6178,7 @@ void CAutomobile::BlowUpCarsInPath() {
 // 0x6dd960
 bool CAutomobile::GetTowBarPos(CVector* a0, bool param_3, CVehicle* a2) {
     float* param_2 = (float*)a0;
-    int param_4 = (intptr_t)a2;
+    CVehicle* param_4 = a2;
     short model = this->m_modelIndex;
     float fZ = 0.0f;
     if (model == 0x20d || model == 0x213) {
@@ -6497,8 +6497,8 @@ void CAutomobile::BlowUpCar(int a0, int a1) {
         d6c_9e0bec--;
     }
     ChangeLawEnforcerState(0);
-    gFireManager.StartFire((char*)this, (char*)a0, 0.8f, 1, 7000, 0);
-    CDarkel::RegisterCarBlownUpByPlayer(this, 0);
+    gFireManager.StartFire((char*)this, (CEntity*)a0, 0.8f, 1, 7000, 0);
+    CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)this, 0);
     CMatrix* m = m_matrix;
     pos = m ? (float*)&m->pos : (float*)&m_placement;
     float spread = (this->m_nVehicleSubType == 0 || this->m_nVehicleSubType == 2) ? 0.75f : 0.1f;
@@ -6579,7 +6579,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
     }
     ChangeLawEnforcerState(0);
     if (param_4 == 0) {
-        CDarkel::RegisterCarBlownUpByPlayer(this, 0);
+        CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)this, 0);
         gFireManager.StartFire((char*)this, 0, g_8a38d4, 1, 7000, 0);
         float* pos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
         AddExplosion((intptr_t)this, 0, 1, pos[0], pos[1], pos[2], 0, a3, g_8a1dc8, 0);
@@ -6609,8 +6609,8 @@ void CAutomobile::Func_6e28b0() {
     }
     for (int y = y0; y <= y1; ++y) {
         for (int x = x0; x <= x1; ++x) {
-            void* list = &gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)];
-            Func_6dc760(list);
+            CRepeatSector* list = &gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)];
+            Func_6dc760(((void*)list));
         }
     }
 }

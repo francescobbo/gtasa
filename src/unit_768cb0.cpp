@@ -273,7 +273,7 @@ void UpdateBullets_768e40() {
                     } else {
                         ((CVehicle*)hit)->InflictDamage(r->owner, r->weapon, (float)r->damage, cp.point);
                         if (r->weapon == 0x25)
-                            g_bff250.StartFire(hit, (char*)r->owner, 0.8f, 1, 7000, 100);
+                            g_bff250.StartFire(hit, r->owner, 0.8f, 1, 7000, 100);
                         else if (gCamera.IsSphereVisible(&cp.point, 1.0f))
                             gFx.AddBulletImpact(&cp.point, &cp.normal, cp.surfaceB, 8,
                                                 Func_5b5f80(cp.field_24[1], 0.5f));
@@ -1304,7 +1304,7 @@ void Func_76d130() {
                         r->flag = 1;
                     }
                 } else
-                    g_bff250.StartFire((char*)p, (char*)r->owner, 0.8f, 1, 7000, 100);
+                    g_bff250.StartFire((char*)p, r->owner, 0.8f, 1, 7000, 100);
             } while (k > 0);
         }
         if (r->weaponType == 0x29) {
@@ -1448,7 +1448,7 @@ extern float g_8a2564;       // 0x8a2564
 extern float g_8a2550;       // 0x8a2550
 
 // 0x76e050
-void CWeapon::FireAreaEffect_76e050(void* ownerArg, void* origin, void* dirArg, float a) {
+void CWeapon::FireAreaEffect_76e050(CVehicle* ownerArg, void* origin, void* dirArg, float a) {
     CEntity* owner = (CEntity*)ownerArg;
     float* dir = (float*)dirArg;
     if (!owner || !owner->IsOnScreen())
@@ -1574,10 +1574,10 @@ static bool ClearOrSelf_76f190(CVector& from, CVector& to, char* self) {
 // 0x76f190
 // draft: the camera-flash probe and the two pool scans; both scans test a line of sight and set a flag bit on
 // each record it reaches (the Ghidra locals are not all typed yet)
-bool CWeapon::Func_76f190(int param_1, char* ent) { // thiscall in the original (the caller loads ecx = the weapon), ret 8
+bool CWeapon::Func_76f190(int param_1, CVector* ent) { // thiscall in the original (the caller loads ecx = the weapon), ret 8
     (void)param_1;
     CFxSystem* flash;
-    if (ent && (flash = gFxManager.CreateFxSystemByName("camflash", (CVector*)ent, 0, false)) != 0) // sic: the draft's second argument is the entity pointer itself
+    if (ent && (flash = gFxManager.CreateFxSystemByName("camflash", ent, 0, false)) != 0) // sic: the draft's second argument is the entity pointer itself
         flash->PlayAndKill();                                                                       // 0x4b19f0
     if (gCamera.m_cams[gActiveCam].GetMode() != 0x2e)                                             // draft: the asm's mode read is not checked
         return 0;
@@ -2105,7 +2105,7 @@ bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int pie
     bool bl = false;
     float f540;
     int type;
-    char* clump;
+    RwObject* clump;
     CAnimBlendAssociation* assoc;
     CAnimAssoc* anim;
     CEventDamage evt(by, gTimeMs, weapon, piece, dir, 0, (ped->m_nPedFlags >> 8) & 1);
@@ -2120,9 +2120,9 @@ bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int pie
         if (!intel->GetSimplestActiveTask()) goto L832;
         CTask* task = intel->GetSimplestActiveTask();
         if (task->GetTaskType() != 0xda) goto L832;
-        clump = (char*)ped->m_rwObject;
-        assoc = (CAnimBlendAssociation*)FirstAssocWithFlag(clump, 0x800);
-        anim = CAnimManager::BlendAnimation(clump, 0,assoc ? 0x27 : 0x24, g_8a251c);
+        clump = ped->m_rwObject;
+        assoc = (CAnimBlendAssociation*)FirstAssocWithFlag(((char*)clump), 0x800);
+        anim = CAnimManager::BlendAnimation(((char*)clump), 0,assoc ? 0x27 : 0x24, g_8a251c);
         if (!anim) goto END;
         anim->SetCurrentTime(0.0f);
         {
@@ -2153,9 +2153,9 @@ L832:
         evt.ComputeDeathAnim(ped, true);
     type = evt.m_nAnimID;
     if ((unsigned)(type - 0x1c) <= 3) {
-        clump = (char*)ped->m_rwObject;
+        clump = ped->m_rwObject;
         assoc = GetAssociation((char*)clump, type);
-        if (!assoc) assoc = CAnimManager::AddAnimation(clump, evt.m_nAnimGroup, type);
+        if (!assoc) assoc = CAnimManager::AddAnimation(((char*)clump), evt.m_nAnimGroup, type);
         assoc->blendAmount = 0.0f;
         assoc->blendDelta = evt.m_fAnimBlend;
         assoc->speed = evt.m_fAnimSpeed;
@@ -2168,8 +2168,8 @@ L832:
         result = false;
         goto L98e;
     }
-    clump = (char*)ped->m_rwObject;
-    anim = CAnimManager::BlendAnimation(clump, evt.m_nAnimGroup, type, evt.m_fAnimBlend);
+    clump = ped->m_rwObject;
+    anim = CAnimManager::BlendAnimation(((char*)clump), evt.m_nAnimGroup, type, evt.m_fAnimBlend);
     anim->speed = evt.m_fAnimSpeed;
     evt.m_bAnimAdded = 1;
 
@@ -2331,7 +2331,7 @@ bool CWeapon::Func_771290() {
 
 // ---- 0x770fe0 / 0x7715e0 (draft): callees and constants not yet resolved, names are placeholders.
 // 0x73f180 (args not checked; the original's constants are placeholders below)
-void Func_73f180_770(int, float, float, float, int, int, int, float, float, float, int, int, int, int);
+void Func_73f180_770(int, float, float, float, int, int, int, float, float, float, int, int, int, CVehicle*);
 void Func_584a90_770(CVector* s, CVector* e, CColPoint* hit, char** dist, bool a, bool b, bool c, bool d, bool e2,
                      bool f, bool g, bool h);                                      // 0x584a90 (args not checked)
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);                 // 0x74fb10
@@ -2441,12 +2441,12 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
     float best = screenW / gF_8a1d60_770;
     float fx = (sx + 1.0f) * gF_8a1dd0_770 * screenW;
     float fy = gF_8a1dd0_770 * (sy + 1.0f) * screenH;
-    char* found = 0;
+    CPed* found = 0;
     int n = pool->size;
     if (n != 0) {
-        char* base = ((char*)pool->objects);
+        CPed* base = pool->objects;
         int i = n;
-        CPed* e = (CPed*)0;
+        CPed* e = 0;
         do {
             i--;
             e = (CPed*)(((char*)pool->objects) + i * 0x7c4);
@@ -2470,16 +2470,16 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
                             *outY = oy / (screenH * gF_8a1dd0_770) - 1.0f;
                         }
                         if (r2 < radius * radius) {
-                            found = (char*)e;
+                            found = e;
                             best = d;
                         }
                     }
                 }
             }
         } while (i != 0);
-        (void)base;
+        (void)(char*)base;
     }
-    return (intptr_t)found;
+    return (intptr_t)(char*)found;
 }
 
 // ---- 0x771a90 / 0x771be0 / 0x772010 (drafts). Callee and constant names with the _771 suffix are placeholders.
@@ -2506,11 +2506,11 @@ void __fastcall Func_771a90(int* rec, int /* edx */, CVector pos, CVector dir) {
         rec[6] = 0;
         return;
     }
-    void* m = RwMatrixCreate();
+    RwMatrix* m = (RwMatrix*)RwMatrixCreate();
     gFx.Func_4a4ef0((float*)m, &pos, &dir);
     if (rec[6] == 0) {
         CVector off = {0.0f, 0.0f, 0.0f};
-        CFxSystem* h = gFxManager.CreateFxSystemByName(name, &off, (RwMatrix_fx*)m, false); // 0x4b1200
+        CFxSystem* h = gFxManager.CreateFxSystemByName(name, &off, m, false); // 0x4b1200
         rec[6] = (int)(intptr_t)h;
         if (h != 0) {
             h->Func_4b1f40();
@@ -2522,7 +2522,7 @@ void __fastcall Func_771a90(int* rec, int /* edx */, CVector pos, CVector dir) {
         ((CFxSystem*)(intptr_t)rec[6])->Func_4b1c70((float*)m);
         ((CFxSystem*)(intptr_t)rec[6])->SetConstTime(1, 1.0f); // 0x4b1d00
     }
-    RwMatrixDestroy(m);
+    RwMatrixDestroy(((void*)m));
 }
 
 // 0x771be0
@@ -2955,7 +2955,7 @@ void ClearVehicleTarget(CEntity* target);                                       
 // 0x774e80
 // draft: the camera-aimed shot probe for weapon types 0x22, 0x07, 0x2e, 0x08, 0x33, 0x2a, 0x27, 0x28, 0x34, 0x2d.
 // Ghidra shows the owner argument as a float, but it is used as a pointer and later reused as a float: kept raw here.
-char CWeapon::Func_774e80(int owner) { // thiscall (ecx = the weapon), ret 4
+char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 4
     CCam& cam = gCamera.m_cams[g_bfc4a1];
     short type = (short)cam.m_nMode;
     if (type != 0x22 && type != 7 && type != 0x2e && type != 8 && type != 0x33 &&
@@ -2979,7 +2979,7 @@ char CWeapon::Func_774e80(int owner) { // thiscall (ecx = the weapon), ret 4
     g_c100b9 = 1;
     g_c100b8 = 1;
     g_c100b7 = 1;
-    gIgnoredEntity = (CEntity*)owner;
+    gIgnoredEntity = owner;
 
     Func_72b260(from, to);
     Func_746ca0(from, to);
@@ -2997,13 +2997,13 @@ char CWeapon::Func_774e80(int owner) { // thiscall (ecx = the weapon), ret 4
         dir[1] = hitp[1] - from[1];
         range = info->range;
         float dist = sqrtf(dir[0] * dir[0] + dir[1] * dir[1]); // 2D length; x87 sqrt inputs not shown
-        if (Func_76de70(hit, owner) * range < dist)
+        if (Func_76de70(hit, ((intptr_t)owner)) * range < dist)
             hit = 0;
     }
 
-    Func_76e1d0(owner, hit, from, to, hitp, 0);
+    Func_76e1d0(((intptr_t)owner), hit, from, to, hitp, 0);
 
-    int mode = *(int*)(owner + 0x598);
+    int mode = *(int*)((char*)owner + 0x598);
     if (mode == 0 || mode == 1) {
         float fp = k_8be4f0;
         if (this->type != 0x1e && this->type != 0x1f)
@@ -3025,7 +3025,7 @@ char CWeapon::Func_774e80(int owner) { // thiscall (ecx = the weapon), ret 4
         else if (t > 0.0) clamped = t;
         unsigned amp = (unsigned)(int)(k_8a1bd0 * (float)clamped + k_8be4e8 + 0.5f) & 0xff;
         unsigned period = (unsigned)(int)((gTimeStep * k_8bc650) / (float)amp + 0.5f) & 0xffff;
-        CPad::GetPad(*(int*)(owner + 0x598))->StartShake((short)period, (unsigned char)amp, 0); // 0x550530 then 0x550480
+        CPad::GetPad(*(int*)((char*)owner + 0x598))->StartShake((short)period, (unsigned char)amp, 0); // 0x550530 then 0x550480
     }
     return 1;
 }
@@ -3037,13 +3037,13 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
     CPed* owner = (CPed*)(intptr_t)((intptr_t)arg2);
     float* pos = (float*)arg3;
     float* dir = (float*)arg4;
-    int target = (intptr_t)arg5;
+    CEntity* target = arg5;
     float* aim = (float*)arg6;
-    unsigned flags = (uintptr_t)arg7;
+    CVector* flags = arg7;
     float zero[3];
-    int ownerCar = 0;
+    CPed* ownerCar = 0;
     if (((int)(intptr_t)owner) != 0 && (*(unsigned char*)(((int)(intptr_t)owner) + 0x36) & 7) == 3) {
-        ownerCar = ((int)(intptr_t)owner);
+        ownerCar = owner;
         owner->GetWeaponSkill(this->type); // 0x5ff890; local_10 = FUN_007771e0(*weapon, skill): result not transcribed yet
     }
     if (pos == 0) {
@@ -3080,10 +3080,10 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
         short cap = rec->clipSize;
         this->inClip = ((unsigned)this->total < (unsigned)(int)cap) ? this->total : (int)cap;
     }
-    (void)ownerCar;
-    (void)target;
+    (void)(intptr_t)ownerCar;
+    (void)(intptr_t)target;
     (void)aim;
-    (void)flags;
+    (void)(intptr_t)flags;
     (void)dir;
     // draft stop: the type switch (fire paths 0x10..0x2b), the timers and the sound/pad tail are not transcribed yet
     gta_missing_at(0x775590, "draft: CWeapon fire switch not transcribed");

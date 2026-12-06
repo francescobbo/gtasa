@@ -27,7 +27,7 @@ struct WaterCreature_c : CFxListItem {
     float m_fHeading;                                                    // +0x2c (gta-reversed, by offset)
     unsigned char m_bChangedDir;                                         // +0x30 (gta-reversed bool, by offset)
     char pad_31[3];                                                      // +0x31
-    bool Init(int type, CVector* p, void* leader, float a, float b);    // 0x71e8c0
+    bool Init(int type, CVector* p, CListLink* leader, float a, float b);    // 0x71e8c0
     void Update(float param_2);                                          // 0x71ee20
 };
 

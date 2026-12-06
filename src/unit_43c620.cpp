@@ -85,28 +85,28 @@ void* SpawnVehicleCheat_43c620(int model) {
         SetModelTxdIsDeletable(model);
     }
 
-    void* veh = 0;
+    CVehicle* veh = 0;
     void* mem = 0;
     switch (((CVehicleModelInfo*)gModelInfos[model])->m_nVehicleType) {
         case 1:
             mem = VehicleNew(0x99c);
             if (mem)
-                veh = ::new (mem) CMonsterTruck(model, 1);
+                veh = (CVehicle*)(::new (mem) CMonsterTruck(model, 1));
             break;
         case 2:
             mem = VehicleNew(0x9bc);
             if (mem)
-                veh = ::new (mem) CQuadBike(model, 1);
+                veh = (CVehicle*)(::new (mem) CQuadBike(model, 1));
             break;
         case 3:
             mem = VehicleNew(0xa18);
             if (mem)
-                veh = ::new (mem) CHeli(model, 1);
+                veh = (CVehicle*)(::new (mem) CHeli(model, 1));
             break;
         case 4:
             mem = VehicleNew(0xa04);
             if (mem)
-                veh = ::new (mem) CPlane(model, 1);
+                veh = (CVehicle*)(::new (mem) CPlane(model, 1));
             break;
         case 5:
             mem = VehicleNew(0x7e8);
@@ -128,17 +128,17 @@ void* SpawnVehicleCheat_43c620(int model) {
         case 11:
             mem = VehicleNew(0x9f4);
             if (mem)
-                veh = ::new (mem) CTrailer(model, 1);
+                veh = (CVehicle*)(::new (mem) CTrailer(model, 1));
             break;
         default:
             mem = VehicleNew(0x988);
             if (mem)
-                veh = ::new (mem) CAutomobile(model, 1, true);
+                veh = (CVehicle*)(::new (mem) CAutomobile(model, 1, true));
             break;
     }
 
     if (veh) {
-        short vehModel = *(short*)((char*)veh + 0x22);
+        short vehModel = veh->m_modelIndex;
         float dist = gModelInfos[vehModel]->m_pColModel->m_boundSphereRadius + g_8a1f70;
         CPed* p = (CPed*)((char*)((CPed*)FindPlayerPed(-1)));
         CVector* pPos = p->m_matrix ? &p->m_matrix->pos : p->m_placement.GetPos();
@@ -148,29 +148,29 @@ void* SpawnVehicleCheat_43c620(int model) {
         pos.y += pMat->up.y * dist;
         pos.z += pMat->up.z * dist;
 
-        ((CVehicle*)veh)->SetPosnV(&pos);
+        veh->SetPosnV(&pos);
         float heading = (((CPed*)FindPlayerPed(-1)))->m_fCurrentRotation + g_8a2448;
-        ((CVehicle*)veh)->SetOrientation(0.0f, 0.0f, heading);
+        veh->SetOrientation(0.0f, 0.0f, heading);
         *((unsigned char*)veh + 0x36) = (*((unsigned char*)veh + 0x36) & 7) | 0x20;
-        *(int*)((char*)veh + 0x4f8) = 1;
-        WorldAdd(veh);
-        ClearSpaceForMissionEntity_48bfe0(&pos, veh);
+        veh->m_nDoorLock = 1;
+        WorldAdd(((void*)veh));
+        ClearSpaceForMissionEntity_48bfe0(&pos, ((void*)veh));
 
-        int subClass = *(int*)((char*)veh + 0x590);
+        int subClass = veh->m_nVehicleType;
         if (subClass == 9) {
             ((CBike*)veh)->PlaceOnRoadProperly();
-            return veh;
+            return (void*)veh;
         }
         if (subClass != 5) {
             ((CAutomobile*)veh)->AutomobileSetup();
         }
     }
-    return veh;
+    return (void*)veh;
 }
 
 // 0x43caf0
 void SpawnTankerAndTrailerCheat_43caf0() {
-    void* cab = SpawnVehicleCheat_43c620(0x202);
+    CVehicle* cab = (CVehicle*)SpawnVehicleCheat_43c620(0x202);
     if (!cab)
         return;
 
@@ -184,8 +184,8 @@ void SpawnTankerAndTrailerCheat_43caf0() {
     if (!trailer)
         return;
 
-    CVector* cabPos = *(char**)((char*)cab + 0x14)
-                          ? (CVector*)(*(char**)((char*)cab + 0x14) + 0x30)
+    CVector* cabPos = (char*)cab->m_matrix
+                          ? &cab->m_matrix->pos
                           : (CVector*)((char*)cab + 4);
     ((CVehicle*)trailer)->SetPosnV(cabPos);
     ((CVehicle*)trailer)->SetOrientation(0.0f, 0.0f, g_8a269c);
@@ -193,7 +193,7 @@ void SpawnTankerAndTrailerCheat_43caf0() {
     WorldAdd(((void*)trailer));
     typedef void(__thiscall * SetTowLinkFn)(void*, void*, int);
     SetTowLinkFn setTowLink = *(SetTowLinkFn*)(*(char**)trailer + 0xf4);
-    setTowLink(((void*)trailer), cab, 1);
+    setTowLink(((void*)trailer), ((void*)cab), 1);
 }
 
 // 0x43cc30
@@ -306,17 +306,17 @@ bool AnyRecordInUse_43d0c0() {
 }
 
 // 0x43cfb0
-CConversationForPed* FindConversationRecord(int handle) {
+CConversationForPed* FindConversationRecord(CPed* handle) {
     CConversationForPed* entry = gConversations;
     for (int i = 0; (intptr_t)&entry->ped < (intptr_t)&gConversations[14].ped; ++entry, ++i)
-        if ((intptr_t)entry->ped == handle)
+        if ((intptr_t)entry->ped == (intptr_t)handle)
             return &gConversations[i];
     return 0;
 }
 
 // 0x43d080
-int GetConversationStatus_43d080(int ped) {
-    CConversationForPed* entry = FindConversationRecord(ped);
+int GetConversationStatus_43d080(CPed* ped) {
+    CConversationForPed* entry = FindConversationRecord((CPed*)((intptr_t)ped));
     return entry->status; // sic: dereferences null if not found
 }
 
@@ -831,8 +831,8 @@ void Func_43d3e0(int silent) {
 }
 
 // 0x43d630
-bool IsConversationAtNode(char* nodeName, int ped) {
-    CConversationForPed* entry = FindConversationRecord(ped);
+bool IsConversationAtNode(char* nodeName, CPed* ped) {
+    CConversationForPed* entry = FindConversationRecord((CPed*)((intptr_t)ped));
     if (entry->currentNode < 0 || entry->status == 1)
         return false;
     StrUpper(nodeName);

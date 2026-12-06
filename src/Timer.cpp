@@ -195,8 +195,8 @@ const char* CPlaceName::GetForMap(float x, float y) {
     if (!inVehicle)
         TransformEntryExitPosition(playerPosition);
     float mapPosition[3] = {x, y, playerPosition[2]};
-    char* zone = FindSmallestZone(mapPosition, 0);
-    return (const char*)((CZone*)zone)->Func_585a00();
+    CZone* zone = (CZone*)FindSmallestZone(mapPosition, 0);
+    return (const char*)(zone)->Func_585a00();
 }
 
 void Func_594c80(int, int); // 0x594c80

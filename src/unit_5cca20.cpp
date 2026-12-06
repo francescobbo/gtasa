@@ -7,10 +7,10 @@
 #include "TimeInfo.h"
 #include "RpAtomic.h"
 
-void Func_5f18a0(int);                                                    // 0x5f18a0
+void Func_5f18a0(RpAtomic*);                                                    // 0x5f18a0
 void* GetAnimHierarchyFromClump(void* clump);                             // 0x761960
 char* RpHAnimHierarchyGetMatrixArray(void* hier);                         // 0x7f9920 (the hierarchy's matrices)
-void InitClumpAnimData(void* clump);                                      // 0x4e0da0
+void InitClumpAnimData(RwObject* clump);                                      // 0x4e0da0
 unsigned HashKeyUpper(const char* s);                                     // 0x54d090
 void RpClumpForAllAtomics(void* c, int (*cb)(int, int), int data); // 0x77e360
 extern int gPluginAnim;                                                   // 0xbd6f4c
@@ -33,7 +33,7 @@ CCutsceneObject::CCutsceneObject() {
 // atomic callback (0x5ccb00)
 // 0x5ccae0
 int Func_5ccae0(int a0) {
-    Func_5f18a0(a0);
+    Func_5f18a0((RpAtomic*)a0);
     return a0;
 }
 
@@ -59,9 +59,9 @@ void Func_5ccb00(int model, RwObject* clump) {
 // 0x5ccb80
 void CCutsceneObject::SetModelIndex(int id) {
     CEntity::SetModelIndex(id);
-    char* rw = (char*)m_rwObject;
-    if (*rw == 2) {
-        InitClumpAnimData(rw);
+    RwObject* rw = m_rwObject;
+    if (*(char*)rw == 2) {
+        InitClumpAnimData((RwObject*)((char*)rw));
         *(float**)(*(char**)((char*)m_rwObject + gPluginAnim) + 0xc) = m_moveSpeed;
         **(unsigned char**)(*(char**)((char*)m_rwObject + gPluginAnim) + 0x10) |= 0x10;
         Func_5ccb00(id, m_rwObject);
@@ -139,8 +139,8 @@ void CCutsceneObject::PreRender() {
     if (m_attachBone) {
         FollowAttachment_5cca(this, false);
         RwObject* clump = m_rwObject;
-        void* at;
-        if (*(char*)clump == 2 && (at = GetFirstAtomic(((char*)clump))) != 0 && RpSkinGeometryGetSkin(((RpAtomic*)at)->geometry)) {
+        RpAtomic* at;
+        if (*(char*)clump == 2 && (at = (RpAtomic*)GetFirstAtomic(((char*)clump))) != 0 && RpSkinGeometryGetSkin(at->geometry)) {
             RpAtomic* a = (RpAtomic*)GetFirstAtomic(((char*)clump));
             char* root = *(char**)(*(char**)(*(char**)((char*)clump + gPluginAnim) + 0x10) + 0x10);
             RpMorphTarget* sphere = a->geometry->morphTarget;

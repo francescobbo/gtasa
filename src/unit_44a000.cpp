@@ -981,14 +981,14 @@ extern float gTimeStep; // 0xc0fd50
 // vehicles (other than except) touching the garage with a col sphere outside it are pushed away from its
 // centre (speed += dir * 0.02 * timestep)
 // 0x44c2d0
-void CGarage::ThrowCarsNearDoorOutOfGarage(char* except) {
+void CGarage::ThrowCarsNearDoorOutOfGarage(CVehicle* except) {
     ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     for (int i = p->size; i;) {
         i--;
         if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
         char* v = ((char*)p->objects) + i * 0xa18;
-        if (!v || v == except || !IsEntityTouching3D(v))
+        if (!v || v == (char*)except || !IsEntityTouching3D(v))
             continue;
         char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
         for (int k = 0; k < *(short*)data; k++) {
@@ -1083,7 +1083,7 @@ bool IsEntityEntirelyInsideGarage(short index, CEntity* entity) {
 // a stored car record (0x40): position +0, the vehicle's +0x38c flags +0xc, packed flags +0x10, model
 // +0x12, the upgrades (+0x43a, 15 shorts) +0x14, colours / extras +0x32..+0x3b, forward x/y/z * 100 +0x3c
 // 0x44c810
-void CStoredCar::StoreCar(char* v_) {
+void CStoredCar::StoreCar(CEntity* v_) {
     CVehicle* v = (CVehicle*)v_;
     this->m_wModelIndex = v->m_modelIndex;
     CVector* p = PosOf_44b(v);
@@ -1149,7 +1149,7 @@ void CGarage::StoreAndRemoveCarsForThisHideOut(char* sc, int max) {
         if (!IsPointInside(*q) || ((char*)v)[0x4a4] == 2)
             continue;
         if (n < (max < 4 ? max : 4) && !EntityHasASphereWayOutsideGarage(v, 1.0f)) {
-            ((CStoredCar*)rec)->StoreCar(((char*)v));
+            ((CStoredCar*)rec)->StoreCar(v);
             n++;
             rec += 0x40;
         }
@@ -1180,7 +1180,7 @@ void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(char* sc, int max) {
         if (!IsPointInside(*q) || ((char*)v)[0x4a4] == 2)
             continue;
         if (n < (max < 4 ? max : 4) && !EntityHasASphereWayOutsideGarage(v, 1.0f)) {
-            ((CStoredCar*)rec)->StoreCar(((char*)v));
+            ((CStoredCar*)rec)->StoreCar(v);
             n++;
             rec += 0x40;
         }
@@ -1584,9 +1584,9 @@ void CGarage::Update(int index) {
     char c;
     if (m_nType != 0xd &&state < 6 && ((char*)FindPlayerPed(-1)) && !(flags & 0x20)) {
         CVehicle* veh = (CVehicle*)((char*)FindPlayerVehicle(-1, false));
-        char* e = (char*)((char*)FindPlayerPed(-1));
+        CPhysical* e = (CPhysical*)((char*)FindPlayerPed(-1));
         if ((((CPed*)((char*)FindPlayerPed(-1)))->m_nPedFlags & 0x100) && ((char*)((CPed*)((char*)FindPlayerPed(-1)))->m_pVehicle) && (((CPed*)((char*)FindPlayerPed(-1)))->m_pVehicle)->m_modelIndex == 0x23b)
-            e = ((char*)((CPed*)((char*)FindPlayerPed(-1)))->m_pVehicle);
+            e = (CPhysical*)((char*)((CPed*)((char*)FindPlayerPed(-1)))->m_pVehicle);
         if (IsEntityEntirelyInside3D((CEntity*)e, 0.25f) == true) {
             g_9e3a74 = 1;
             gGarageInside = this;
@@ -1623,10 +1623,10 @@ void CGarage::Update(int index) {
                     goto near64;
                 case 1:
                     if (DistFromCentreSq_44d(this) <= 900.0) {
-                        char* tv = target;
-                        if (((char*)FindPlayerVehicle(-1, false)) == tv || !tv)
+                        CEntity* tv = (CEntity*)target;
+                        if (((char*)FindPlayerVehicle(-1, false)) == (char*)tv || !tv)
                             return;
-                        if (!IsEntityEntirelyInside3D((CEntity*)tv, 0.0f))
+                        if (!IsEntityEntirelyInside3D(tv, 0.0f))
                             return;
                         CEntity* e = ((char*)FindPlayerVehicle(-1, false)) ? (CEntity*)((char*)FindPlayerVehicle(-1, false)) : (CEntity*)((char*)FindPlayerPed(-1));
                         if (!IsEntityEntirelyOutside(e, 2.0f))
@@ -1641,7 +1641,7 @@ void CGarage::Update(int index) {
                     goto closeUnless;
                 case 2:
                     if (target)
-                        ThrowCarsNearDoorOutOfGarage(target);
+                        ThrowCarsNearDoorOutOfGarage((CVehicle*)target);
                     if (!SlideDoorClosed())
                         return;
                     if (flags & 1)
@@ -1681,8 +1681,8 @@ void CGarage::Update(int index) {
                     if (((char*)FindPlayerVehicle(-1, false)) && ((FindPlayerVehicle(-1, false))->m_nVehicleType == 0 || (FindPlayerVehicle(-1, false))->m_nVehicleType == 9)) {
                         CVehicle* v = FindPlayerVehicle(-1, false);
                         ((char*)v)[0x4a8] = ((char)v->m_bombFlags & 0xf8) | ((m_nType - 1) & 7);
-                        char* ped = (char*)((char*)FindPlayerPed(-1));
-                        (*(char **)&(FindPlayerVehicle(-1, false))->m_pWhoInstalledBombOnMe) = ped;
+                        CPlayerPed* ped = FindPlayerPed(-1);
+                        (*(char **)&(FindPlayerVehicle(-1, false))->m_pWhoInstalledBombOnMe) = (char*)ped;
                         if (m_nType == 4)
                             GiveDetonator_44b530();
                         IncrementStat_572cd0(0x7f, 10.0f);
@@ -1737,7 +1737,7 @@ void CGarage::Update(int index) {
                     return;
                 case 2:
                     if (((char*)FindPlayerVehicle(-1, false)))
-                        ThrowCarsNearDoorOutOfGarage(((char*)FindPlayerVehicle(-1, false)));
+                        ThrowCarsNearDoorOutOfGarage(FindPlayerVehicle(-1, false));
                     if (SlideDoorClosed()) {
                         state = 0;
                         timer = gTimeMs + 2000;
@@ -1893,7 +1893,7 @@ void CGarage::Update(int index) {
                 }
                 case 2:
                     if (((char*)FindPlayerVehicle(-1, false)))
-                        ThrowCarsNearDoorOutOfGarage(((char*)FindPlayerVehicle(-1, false)));
+                        ThrowCarsNearDoorOutOfGarage(FindPlayerVehicle(-1, false));
                     if (SlideDoorClosed()) {
                         state = 0;
                         AudioEngine.ReportFrontendAudioEvent(0x10, 0.0f, 1.0f);
@@ -1959,7 +1959,7 @@ void CGarage::Update(int index) {
                     goto closeAndKeep;
                 case 2:
                     if (target)
-                        ThrowCarsNearDoorOutOfGarage(target);
+                        ThrowCarsNearDoorOutOfGarage((CVehicle*)target);
                     if (!SlideDoorClosed())
                         return;
                     if (flags & 1)
@@ -2102,7 +2102,7 @@ void CGarage::Update(int index) {
                 case 2:
                     if (!target)
                         goto closeDone;
-                    ThrowCarsNearDoorOutOfGarage(target);
+                    ThrowCarsNearDoorOutOfGarage((CVehicle*)target);
                     goto closeDone;
                 case 3:
                     goto opening;
@@ -2241,7 +2241,7 @@ releasePlayer:
     return;
 closePlayerCar:
     if (((char*)FindPlayerVehicle(-1, false)))
-        ThrowCarsNearDoorOutOfGarage(((char*)FindPlayerVehicle(-1, false)));
+        ThrowCarsNearDoorOutOfGarage(FindPlayerVehicle(-1, false));
 closeDone:
     if (!SlideDoorClosed())
         return;
@@ -4288,10 +4288,10 @@ void CPathFind::StartNewInterior(unsigned int param_2) {
 // 0x458160
 void Func_458160(int param_1, int param_2) {
     unsigned int* puVar4;
-    int iVar3;
+    CPlayerPed* iVar3;
     unsigned int uVar5;
 
-    iVar3 = param_2;
+    iVar3 = (CPlayerPed*)param_2;
     uVar5 = 0;
     puVar4 = (unsigned int*)(param_2 + 0xc);
     param_2 = 6;
@@ -4303,23 +4303,23 @@ void Func_458160(int param_1, int param_2) {
         puVar4 = puVar4 + 1;
         param_2 = param_2 + -1;
     } while (param_2 != 0);
-    if (*(int*)(iVar3 + 0x2c) == 4) {
+    if (*(int*)((char*)iVar3 + 0x2c) == 4) {
         gGlobalDraft_9ef5f4 = (uVar5 & 0xffff) + gTimeMs;
         g_9ef5ed = 1;
-        g_9ef5f0 = iVar3;
+        g_9ef5f0 = (intptr_t)iVar3;
         gD44a_9ef5ec = 0;
-        *(unsigned int*)(iVar3 + 0x2c) = 7;
+        *(unsigned int*)((char*)iVar3 + 0x2c) = 7;
     } else {
         gGlobalDraft_9ef5f4 = (uVar5 & 0xffff) + gTimeMs;
         g_9ef5ed = 1;
-        g_9ef5f0 = iVar3;
+        g_9ef5f0 = (intptr_t)iVar3;
         gD44a_9ef5ec = 0;
-        *(unsigned int*)(iVar3 + 0x2c) = 8;
-        *(int*)(iVar3 + 0x24) = gTimeMs;
+        *(unsigned int*)((char*)iVar3 + 0x2c) = 8;
+        *(int*)((char*)iVar3 + 0x24) = gTimeMs;
     }
-    iVar3 = gD44a_9ef5e8;
+    iVar3 = (CPlayerPed*)gD44a_9ef5e8;
     *(unsigned int*)(gD44a_9ef5e8 + 0x534) = 1;
-    CAnimManager::BlendAnimation((void*)(intptr_t)(*(int*)(iVar3 + 0x18)),(int)(*(int*)(iVar3 + 0x4d4)), (int)(3), (float)(g_8a251c));
+    CAnimManager::BlendAnimation((void*)(intptr_t)((intptr_t)iVar3->m_rwObject),(int)(iVar3->m_animGroup), (int)(3), (float)(g_8a251c));
     if (g_8a1e20 < *(float*)(param_1 + 0x18)) {
         if (gD44a_9ef5e8 != 0) {
             CAnimManager::BlendAnimation((void*)(intptr_t)(*(int*)(gD44a_9ef5e8 + 0x18)),(int)(0), (int)(0x93), (float)(g_8a251c));
@@ -4732,7 +4732,7 @@ unsigned int CGarage::IsAnyOtherPedTouchingGarage(int param_2) {
     unsigned long long uVar9;
     unsigned char local_28[12];
     int local_1c;
-    int local_18;
+    CEntity* local_18;
     int local_14;
     int* local_10;
     int local_c;
@@ -4748,7 +4748,7 @@ unsigned int CGarage::IsAnyOtherPedTouchingGarage(int param_2) {
             if ((((*(unsigned char*)(iVar6 + piVar8[1]) & 0x80) == 0) &&
                  (iVar5 = (CEntity*)(*piVar8 + local_14), iVar5 != 0)) &&
                 ((intptr_t)iVar5 != param_2) &&
-                (local_1c = iVar6, local_18 = (intptr_t)iVar5, cVar2 = this->IsEntityTouching3D((char*)(intptr_t)(intptr_t)iVar5), cVar2 != '\0')) {
+                (local_1c = iVar6, local_18 = iVar5, cVar2 = this->IsEntityTouching3D((char*)(intptr_t)(intptr_t)iVar5), cVar2 != '\0')) {
                 iVar3 = (int)(intptr_t)((CEntity*)(intptr_t)(intptr_t)iVar5)->GetColModel();
                 psVar1 = *(short**)(iVar3 + 0x2c);
                 local_c = 0;
@@ -4763,7 +4763,7 @@ unsigned int CGarage::IsAnyOtherPedTouchingGarage(int param_2) {
                         }
                         local_c = local_c + 1;
                         iVar7 = iVar7 + 0x14;
-                        iVar5 = (CEntity*)local_18;
+                        iVar5 = local_18;
                         iVar6 = local_1c;
                         piVar8 = local_10;
                     } while (local_c < *psVar1);
@@ -4899,7 +4899,7 @@ void Func_44d740(CVehicle* param_1) {
         *(CStoredCar*)(slot + 0x40) = *(CStoredCar*)(slot + 0x80);
         k = 2;
     }
-    ((CStoredCar*)(slot + k * 0x40))->StoreCar((char*)param_1);
+    ((CStoredCar*)(slot + k * 0x40))->StoreCar((CEntity*)param_1);
 }
 
 // 0x450200
@@ -5188,9 +5188,9 @@ void CPathFind::Func_4520f0(char param_2) {
                     unsigned int uVar3 = *(unsigned int*)((intptr_t)param_1->m_pNodeLinks[(unsigned int)*(unsigned short*)((intptr_t)puVar5 + 0x12)] +
                                                           (*(short*)(puVar5 + 4) + iVar4) * 4);
                     unsigned int uVar6 = uVar3 >> 16;
-                    int nodeBase = (intptr_t)param_1->m_pPathNodes[(uVar3 & 0xffff)];
-                    unsigned int* puVar1 = (unsigned int*)(nodeBase + uVar6 * 0x1c);
-                    if (*(char*)(nodeBase + 0x17 + uVar6 * 0x1c) == '\0') {
+                    CPathNode* nodeBase = param_1->m_pPathNodes[(uVar3 & 0xffff)];
+                    unsigned int* puVar1 = (unsigned int*)((char*)nodeBase + uVar6 * 0x1c);
+                    if (*(char*)((char*)nodeBase + 0x17 + uVar6 * 0x1c) == '\0') {
                         *(char*)((intptr_t)puVar1 + 0x17) = cVar2;
                         if (cVar2 == '\0') {
                             *(unsigned char*)((intptr_t)puVar1 + 0x17) = 0x80;
@@ -5787,9 +5787,9 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
             int local_10 = 0;
             param_2 = (unsigned short*)gInteriorLinks_9e6520; // the dead parameter slot holds linkPtr in the original
             do {
-                int base = (intptr_t)param_1->m_pPathNodes[gD44a_9e69e0 + 64];
-                *(unsigned short*)(base + 0x10 + local_10) = (unsigned short)local_8;
-                unsigned char* pbVar1 = (unsigned char*)(base + 0x18 + local_10);
+                CPathNode* base = param_1->m_pPathNodes[gD44a_9e69e0 + 64];
+                *(unsigned short*)((char*)base + 0x10 + local_10) = (unsigned short)local_8;
+                unsigned char* pbVar1 = (unsigned char*)((char*)base + 0x18 + local_10);
                 *pbVar1 = *pbVar1 & 0xf0;
                 iVar8 = 0;
                 do {

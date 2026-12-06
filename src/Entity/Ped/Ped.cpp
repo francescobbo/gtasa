@@ -235,7 +235,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
             thrV = 0.66f;
             thrZ = -0.375f;
         }
-        void* fall = GetAssociation((char*)m_rwObject, 0x78);
+        CAnimBlendAssociation* fall = GetAssociation((char*)m_rwObject, 0x78);
         CVector rel = *(CVector*)m_moveSpeed;
         unsigned char t4 = e->m_typeStatus & 7;
         if (t4 > 1 && t4 < 5) {
@@ -413,8 +413,8 @@ void CPed::RemoveWeaponModel(int model) {
     }
     if (m_pWeaponObject) {
         if (model != -1) {
-            void* want = ((char*)gModelInfos[model]);
-            if (GetAtomicHierarchyId((void*)m_pWeaponObject) != want)
+            CBaseModelInfo* want = gModelInfos[model];
+            if (GetAtomicHierarchyId((void*)m_pWeaponObject) != (void*)want)
                 goto done;
         }
         ((CBaseModelInfo*)GetAtomicHierarchyId((void*)m_pWeaponObject))->RemoveRef();
@@ -923,7 +923,7 @@ void* TaskNew(unsigned int size); // 0x639c00
 // 0x6005e0
 CObject* CPed::CreateHeldObject(int model, char replace) {
     CTaskManager* tm = &m_intelligence->m_TaskMgr;
-    void* held = tm->FindActiveTaskByType(0x133);
+    CTask* held = tm->FindActiveTaskByType(0x133);
     bool dropped = false;
     if (this->GetHeldEntity() && replace) {
         ReleaseHeldEntity(1);
@@ -966,8 +966,8 @@ void CPed::SetPedState(int s) {
     m_pedState = s;
 }
 
-void InitClumpAnimData(void* clump);              // 0x4e0da0
-void GetPedNodeFrames(void* clump, void* frames); // 0x4e0c50
+void InitClumpAnimData(RwObject* clump);              // 0x4e0da0
+void GetPedNodeFrames(RwObject* clump, void* frames); // 0x4e0c50
 char IsModelInGroupOfType(int model, int group);  // 0x62dbf0
 extern int gPluginAnim;                           // 0xbd6f4c
 // the ped's model: entity part, anim clump data and bone frames, stats from the model info, decision
@@ -1033,9 +1033,9 @@ void CPed::Vfunc23() {
             id = 1;
         else if (ms == 7)
             id = 2;
-        char* a = (char*)GetAssociation((char*)m_rwObject, id);
+        CAnimBlendAssociation* a = GetAssociation((char*)m_rwObject, id);
         if (a && !(*((unsigned char*)&field_478 + 2) & 1)) // byte 0x47a bit 0
-            SetMoveAnimSpeed(a);
+            SetMoveAnimSpeed(((char*)a));
         return;
     }
     if (ms == 0) {
@@ -1045,34 +1045,34 @@ void CPed::Vfunc23() {
     int group = m_animGroup;
     field_538 = ms;
     if (ms == 4 || ms == 6 || ms == 7) {
-        for (char* a = (char*)FirstAssocWithFlag(m_rwObject, 0x10); a; a = (char*)NextAssocWithFlag(a, 0x10)) {
-            unsigned short fl = *(unsigned short*)(a + 0x2e);
+        for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)FirstAssocWithFlag(m_rwObject, 0x10); a; a = (CAnimBlendAssociation*)NextAssocWithFlag(((char*)a), 0x10)) {
+            unsigned short fl = a->flags;
             if (!((fl >> 3) & 1) && !((fl >> 10) & 1)) {
-                *(float*)(a + 0x1c) = -2.0f;
-                *(unsigned short*)(a + 0x2e) = fl | 4;
+                a->blendDelta = -2.0f;
+                a->flags = fl | 4;
             }
         }
         ClearAimFlag();
         ClearLookFlag();
     }
-    void* a;
+    CAnimBlendAssociation* a;
     switch (m_nMoveState) {
-        case 1: a = BlendAnimation(m_rwObject, group, 3, 4.0f); break;
-        case 2: a = BlendAnimation(m_rwObject, 0, 0x89, 16.0f); break;
-        case 3: a = BlendAnimation(m_rwObject, 0, 0x8a, 16.0f); break;
-        case 4: a = BlendAnimation(m_rwObject, group, 0, 1.0f); break;
+        case 1: a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, group, 3, 4.0f); break;
+        case 2: a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, 0, 0x89, 16.0f); break;
+        case 3: a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, 0, 0x8a, 16.0f); break;
+        case 4: a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, group, 0, 1.0f); break;
         case 6:
             if (m_pedState == 9)
-                a = BlendAnimation(m_rwObject, group, 1, 3.0f);
+                a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, group, 1, 3.0f);
             else
-                a = BlendAnimation(m_rwObject, group, 1, 1.0f);
+                a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, group, 1, 1.0f);
             break;
         case 7:
             CPed* leader;
             if (IsInPedGroup(this) && (&(FindPedGroupOf(this))->membership)->GetLeader() && (leader = (&(FindPedGroupOf(this))->membership)->GetLeader(), leader->m_nMoveState >= 6))
-                a = BlendAnimation(m_rwObject, 0x36, 2, 1.0f);
+                a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, 0x36, 2, 1.0f);
             else
-                a = BlendAnimation(m_rwObject, group, 2, 1.0f);
+                a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, group, 2, 1.0f);
             break;
         default:
             return;
@@ -1766,7 +1766,7 @@ static void RotateBone_6029(void* hier, int bone, CVector* axis, float a, int co
 // player's collision spheres when standing in shallow water, a fire's smoke and the car's lighting
 // 0x602990
 void CPed::DoPreRender() {
-    char* p = (char*)this; // only for DoShadowThisFrame(char*) (0x7462e0, unit_73eab0.cpp)
+    CPed* p = this; // only for DoShadowThisFrame(char*) (0x7462e0, unit_73eab0.cpp)
     CPedIntelligence* intel = m_intelligence;
     if (intel->GetTaskSwim()) {
         ((CTaskSimpleSwim*)(m_intelligence)->GetTaskSwim())->Func_6b7940(this);
@@ -1783,9 +1783,9 @@ void CPed::DoPreRender() {
     }
     this->field_474 |= 0x400;
     UpdateRpHAnim();
-    void* clump4f4 = this->m_pWeaponObject;
+    RwObject* clump4f4 = (RwObject*)this->m_pWeaponObject;
     if (!gFlag_c0fd7d && clump4f4 && m_playerData && m_weapons[m_currentWeaponSlot].type == 0x26) {
-        char* f = (char*)GetFrameFromName(clump4f4, "minigun2");
+        char* f = (char*)GetFrameFromName(((void*)clump4f4), "minigun2");
         if (f) {
             float a = (float)(m_playerData->m_fGunSpinSpeed * gTimeStep * 180.0 / PI);
             RwMatrixRotate(f + 0x10, &gAxisX, a, 1);
@@ -1793,7 +1793,7 @@ void CPed::DoPreRender() {
     }
     if ((m_flags & 0x80) && (short)gRtShadowIntensity) {
         char task2bd = 0, inCarTask = 0;
-        char* t2bd = 0;
+        CTask* t2bd = 0;
         CTaskManager* tm = &m_intelligence->m_TaskMgr;
         if (this->m_nPedFlags & 0x100) {
             if (tm->FindActiveTaskByType(0x2c0))
@@ -1801,7 +1801,7 @@ void CPed::DoPreRender() {
             else if ((&m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x2bf))
                 inCarTask = 1;
         } else {
-            t2bd = (char*)tm->FindActiveTaskByType(0x2bd);
+            t2bd = tm->FindActiveTaskByType(0x2bd);
             if (t2bd)
                 task2bd = 1;
         }
@@ -1827,7 +1827,7 @@ void CPed::DoPreRender() {
                 }
                 if (task2bd) {
                     bl = 0;
-                    char* v = *(char**)(t2bd + 0xc);
+                    char* v = *(char**)((char*)t2bd + 0xc);
                     if (v) {
                         int k = *(int*)(v + 0x594);
                         if (k == 10 || k == 9 || k == 2)
@@ -1843,7 +1843,7 @@ void CPed::DoPreRender() {
                 if (!sel) {
                     doStatic = false;
                 } else {
-                    gRealTimeShadows.DoShadowThisFrame(p);
+                    gRealTimeShadows.DoShadowThisFrame(((char*)p));
                     if (m_shadow)
                         doStatic = false;
                 }
@@ -2115,7 +2115,7 @@ void ClearBlip(int type, int handle);                 // 0x5a52d0
 void ClearConversationsForPed(CPed* p);               // 0x43cef0
 void PedStatsInit(CPed* ped, char remove);            // 0x62ef40
 extern int g_c9d010_604;                              // 0xc9d010 (peds with flag 0x470 bit 16)
-void PedIntelligenceDelete(void* p);                  // 0x623b00
+void PedIntelligenceDelete(CPedIntelligence* p);                  // 0x623b00
 bool IsVehiclePointerValid(char* veh); // 0x71df70
 // leaves the vehicle the ped is in (driver or passenger); mission peds (created by 2) go to state 0x37
 // 0x603f80
@@ -2140,7 +2140,7 @@ void CPed::MarkForRemoval() {
                 ((char*)m_pVehicle)[0x36] = (char)m_pVehicle->m_typeStatus & 7 | 0x20;
         }
     } else
-        ((CVehicle*)(char*)veh)->RemovePassenger((char*)(this));
+        ((CVehicle*)(char*)veh)->RemovePassenger(this);
     m_nPedFlags &= ~0x100u;
     if (IsVehiclePointerValid((char*)m_pVehicle) && m_pVehicle)
         ((CEntity*)m_pVehicle)->CleanUpOldReference((CEntity**)&m_pVehicle);
@@ -2385,7 +2385,7 @@ CPed::~CPed() {
     if (m_intelligence) {
         CPedIntelligence* in = m_intelligence;
         in->~CPedIntelligence();
-        PedIntelligenceDelete(((void*)in));
+        PedIntelligenceDelete(in);
     }
     if (field_738)
         (field_738)->CleanUpOldReference((CEntity**)&field_738);

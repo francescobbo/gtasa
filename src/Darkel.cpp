@@ -302,7 +302,7 @@ extern float gBranchDraft_8a2478;               // 0x8a2478
 // 0x440040
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
-    void* pvVar1;
+    CPhysical* pvVar1;
     int iVar2;
     char cVar3;
     unsigned int uVar4;
@@ -316,69 +316,69 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
         if (0x2e < CDarkel::WeaponType) goto LAB_0044019f;
     }
     if (CDarkel::InterruptedWeaponType != 0) {
-        pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponType), (char)('\x01'));
-        gModelInfos[*(int*)((intptr_t)pvVar1 + 0xc)]->RemoveRef();
+        pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponType), (char)('\x01'));
+        gModelInfos[*(int*)((intptr_t)(void*)pvVar1 + 0xc)]->RemoveRef();
     }
-    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
+    pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
     cVar3 = '\x01';
-    iVar5 = (unsigned int)*(unsigned char*)((intptr_t)pvVar1 + 0x14) * 0x1c;
-    pvVar1 = FindPlayerPed((int)(-1));
-    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(*(int*)((intptr_t)pvVar1 + iVar5 + 0x5a0)), (char)(cVar3));
-    iVar2 = *(int*)((intptr_t)pvVar1 + 0xc);
-    pvVar1 = FindPlayerPed((int)(-1));
+    iVar5 = (unsigned int)*(unsigned char*)((intptr_t)(void*)pvVar1 + 0x14) * 0x1c;
+    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+    pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(*(int*)((intptr_t)(void*)pvVar1 + iVar5 + 0x5a0)), (char)(cVar3));
+    iVar2 = *(int*)((intptr_t)(void*)pvVar1 + 0xc);
+    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
     ((CPed*)(pvVar1))->RemoveWeaponModel((int)(iVar2));
-    pvVar1 = FindPlayerPed((int)(-1));
-    *(unsigned int*)((intptr_t)pvVar1 + iVar5 + 0x5a0) = 0;
-    pvVar1 = FindPlayerPed((int)(-1));
-    *(unsigned int*)((intptr_t)pvVar1 + iVar5 + 0x5ac) = 0;
-    pvVar1 = FindPlayerPed((int)(-1));
-    *(unsigned int*)((intptr_t)pvVar1 + iVar5 + 0x5a8) = 0;
-    pvVar1 = FindPlayerPed((int)(-1));
+    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+    *(unsigned int*)((intptr_t)(void*)pvVar1 + iVar5 + 0x5a0) = 0;
+    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+    *(unsigned int*)((intptr_t)(void*)pvVar1 + iVar5 + 0x5ac) = 0;
+    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+    *(unsigned int*)((intptr_t)(void*)pvVar1 + iVar5 + 0x5a8) = 0;
+    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
     uVar4 = gBranchDraft_8a2478;
-    *(unsigned int*)((intptr_t)pvVar1 + iVar5 + 0x5a4) = 0;
+    *(unsigned int*)((intptr_t)(void*)pvVar1 + iVar5 + 0x5a4) = 0;
     iVar2 = iVar6;
     FindPlayerPed((int)(-1));
     (gta_missing_at(0x44011f, "unwritten call in bulk reconstruction"));
-    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
-    if (0 < gModelInfos[*(int*)((intptr_t)pvVar1 + 0xc)]->m_nRefCount) {
-        pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
-        gModelInfos[*(int*)((intptr_t)pvVar1 + 0xc)]->RemoveRef();
+    pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
+    if (0 < gModelInfos[*(int*)((intptr_t)(void*)pvVar1 + 0xc)]->m_nRefCount) {
+        pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
+        gModelInfos[*(int*)((intptr_t)(void*)pvVar1 + 0xc)]->RemoveRef();
     }
-    pvVar1 = FindPlayerPed((int)(-1));
-    iVar6 = *(int*)((intptr_t)pvVar1 + 0x480);
-    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponTypeSelected), (char)('\x01'));
-    *(unsigned char*)(iVar6 + 0x20) = *(unsigned char*)((intptr_t)pvVar1 + 0x14);
+    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+    iVar6 = *(int*)((intptr_t)(void*)pvVar1 + 0x480);
+    pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponTypeSelected), (char)('\x01'));
+    *(unsigned char*)(iVar6 + 0x20) = *(unsigned char*)((intptr_t)(void*)pvVar1 + 0x14);
     iVar5 = 1;
     iVar6 = CDarkel::InterruptedWeaponType;
     iVar2 = CDarkel::AmmoInterruptedWeapon;
-    pvVar1 = FindPlayerPed((int)(-1));
+    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
     ((CPed*)(pvVar1))->GiveWeapon((int)(iVar6), (int)(iVar2), (int)(iVar5));
 LAB_0044019f:
-    pvVar1 = FindPlayerVehicle(-1, false);
+    pvVar1 = (CPhysical*)FindPlayerVehicle(-1, false);
     if (pvVar1 != (void*)0x0) {
-        pvVar1 = FindPlayerPed((int)(-1));
-        pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(*(int*)((intptr_t)pvVar1 + *(char*)((intptr_t)pvVar1 + 0x718) * 0x1c + 0x5a0)), (char)('\x01'));
-        iVar6 = *(int*)((intptr_t)pvVar1 + 0xc);
-        pvVar1 = FindPlayerPed((int)(-1));
+        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+        pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(*(int*)((intptr_t)(void*)pvVar1 + *(char*)((intptr_t)(void*)pvVar1 + 0x718) * 0x1c + 0x5a0)), (char)('\x01'));
+        iVar6 = *(int*)((intptr_t)(void*)pvVar1 + 0xc);
+        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
         ((CPed*)(pvVar1))->RemoveWeaponModel((int)(iVar6));
-        pvVar1 = FindPlayerPed((int)(-1));
-        if (*(int*)((intptr_t)pvVar1 + 0x610) == 0) {
-            pvVar1 = FindPlayerPed((int)(-1));
-            *(unsigned char*)(*(int*)((intptr_t)pvVar1 + 0x480) + 0x20) = 0;
-            pvVar1 = FindPlayerPed((int)(-1));
-            cVar3 = *(char*)(*(int*)((intptr_t)pvVar1 + 0x480) + 0x20);
+        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+        if (*(int*)((intptr_t)(void*)pvVar1 + 0x610) == 0) {
+            pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+            *(unsigned char*)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 0x20) = 0;
+            pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+            cVar3 = *(char*)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 0x20);
         } else {
-            pvVar1 = FindPlayerPed((int)(-1));
-            *(unsigned char*)(*(int*)((intptr_t)pvVar1 + 0x480) + 0x20) = 4;
-            pvVar1 = FindPlayerPed((int)(-1));
-            cVar3 = *(char*)(*(int*)((intptr_t)pvVar1 + 0x480) + 0x20);
+            pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+            *(unsigned char*)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 0x20) = 4;
+            pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+            cVar3 = *(char*)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 0x20);
         }
         iVar6 = (int)cVar3;
-        pvVar1 = FindPlayerPed((int)(-1));
+        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
         ((CPed*)(pvVar1))->SetCurrentWeaponSlot((int)(iVar6));
-        pvVar1 = FindPlayerPed((int)(-1));
-        iVar6 = *(int*)((intptr_t)pvVar1 + *(char*)((intptr_t)pvVar1 + 0x718) * 0x1c + 0x5a0);
-        pvVar1 = FindPlayerPed((int)(-1));
+        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+        iVar6 = *(int*)((intptr_t)(void*)pvVar1 + *(char*)((intptr_t)(void*)pvVar1 + 0x718) * 0x1c + 0x5a0);
+        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
         ((CPlayerPed*)(pvVar1))->Func_628270((int)(iVar6));
     }
     return;
@@ -831,13 +831,13 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
 }
 
 // 0x4408d0
-void CDarkel::RegisterCarBlownUpByPlayer(void* vehicle, int playerIndex) {
-    if (CDarkel::ThisVehicleShouldBeKilledForFrenzy((CVehicle*)vehicle)) {
+void CDarkel::RegisterCarBlownUpByPlayer(CVehicle* vehicle, int playerIndex) {
+    if (CDarkel::ThisVehicleShouldBeKilledForFrenzy(vehicle)) {
         CDarkel::KillsNeeded -= 1;
         AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
     }
-    CDarkel::RegisteredKills[playerIndex + *(short*)((char*)vehicle + 0x22) * 2] += 1;
-    int vehType = ((CVehicle*)vehicle)->Func_70b040();
+    CDarkel::RegisteredKills[playerIndex + vehicle->m_modelIndex * 2] += 1;
+    int vehType = vehicle->Func_70b040();
     switch (vehType) {
         case 4:
             IncrementStat_572cd0(0x7b, 1.0f);
@@ -852,11 +852,11 @@ void CDarkel::RegisterCarBlownUpByPlayer(void* vehicle, int playerIndex) {
             break;
     }
     if (CDarkel::Status == 1 || CDarkel::Status == 4) {
-        if (*(short*)((char*)vehicle + 0x22) == 0x1b0) {
+        if (vehicle->m_modelIndex == 0x1b0) {
             IncrementStat_572cd0(0xd1, 1.0f);
             return;
         }
-        if (((CVehicle*)vehicle)->IsLawEnforcementVehicle()) {
+        if (vehicle->IsLawEnforcementVehicle()) {
             IncrementStat_572cd0(0xd0, 1.0f);
             return;
         }

@@ -405,11 +405,11 @@ extern unsigned char g_8b1f4c[]; // 0x8b1f4c
 extern unsigned char g_8a5f58[]; // 0x8a5f58
 
 // writes the hashes of a and b (0 for a null name) into two fields of rec
-static void SetHashPair_5bc380(char* rec, int offA, int offB, const char* a, const char* b) {
+static void SetHashPair_5bc380(CClothes* rec, int offA, int offB, const char* a, const char* b) {
     unsigned ha = a ? HashKeyUpper(a) : 0;
     unsigned hb = b ? HashKeyUpper(b) : 0;
-    *(unsigned*)(rec + offA) = ha;
-    *(unsigned*)(rec + offB) = hb;
+    *(unsigned*)((char*)rec + offA) = ha;
+    *(unsigned*)((char*)rec + offB) = hb;
 }
 
 // sets the player's clothes name pair for the part named part (the first two names are "-" = none when
@@ -420,16 +420,16 @@ void Func_5bc380(const char* a, const char* b, const char* part) {
         a = 0;
     if (!strcmp(b, "-"))
         b = 0;
-    char* rec = (char*)gPlayerInfos[0].m_ped->m_playerData->m_pPedClothesDesc;
-    if (!strcmp(part, g_8a2618)) SetHashPair_5bc380(rec, 0x28, 0x0, a, b);
-    if (!strcmp(part, g_8a2670)) SetHashPair_5bc380(rec, 0x30, 0xc, a, b);
-    if (!strcmp(part, (const char*)g_8b1f6c)) SetHashPair_5bc380(rec, 0x34, 0x10, a, b);
-    if (!strcmp(part, g_8a2634)) SetHashPair_5bc380(rec, 0x2c, 0x4, a, b);
-    if (!strcmp(part, "necklace")) SetHashPair_5bc380(rec, 0x5c, 0x14, a, b);
-    if (!strcmp(part, "watch")) SetHashPair_5bc380(rec, 0x60, 0x18, a, b);
-    if (!strcmp(part, "glasses")) SetHashPair_5bc380(rec, 0x64, 0x1c, a, b);
-    if (!strcmp(part, (const char*)g_8b1f4c)) SetHashPair_5bc380(rec, 0x68, 0x20, a, b);
-    if (!strcmp(part, (const char*)g_8a5f58)) SetHashPair_5bc380(rec, 0x6c, 0x24, a, b);
+    CClothes* rec = gPlayerInfos[0].m_ped->m_playerData->m_pPedClothesDesc;
+    if (!strcmp(part, g_8a2618)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x28, 0x0, a, b);
+    if (!strcmp(part, g_8a2670)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x30, 0xc, a, b);
+    if (!strcmp(part, (const char*)g_8b1f6c)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x34, 0x10, a, b);
+    if (!strcmp(part, g_8a2634)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x2c, 0x4, a, b);
+    if (!strcmp(part, "necklace")) SetHashPair_5bc380((CClothes*)((char*)rec), 0x5c, 0x14, a, b);
+    if (!strcmp(part, "watch")) SetHashPair_5bc380((CClothes*)((char*)rec), 0x60, 0x18, a, b);
+    if (!strcmp(part, "glasses")) SetHashPair_5bc380((CClothes*)((char*)rec), 0x64, 0x1c, a, b);
+    if (!strcmp(part, (const char*)g_8b1f4c)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x68, 0x20, a, b);
+    if (!strcmp(part, (const char*)g_8a5f58)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x6c, 0x24, a, b);
     Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 
@@ -892,14 +892,14 @@ char* RwTextureCreate(void* raster);                      // 0x828000 (RenderWar
 // 0x5be1e0
 char* CopyTexture_5be1e0(void** tex) {
     RwRaster* src = (RwRaster*)*tex;
-    void* r = RwRasterCreate(src->width, src->height, src->depth,
+    RwRaster* r = (RwRaster*)RwRasterCreate(src->width, src->height, src->depth,
                              (src->format & 0xffffff6f) << 8 | 4);
     void* from = RwRasterLock(src, 0, 2);
-    void* to = RwRasterLock(r, 0, 1);
+    void* to = RwRasterLock(((void*)r), 0, 1);
     memcpy(to, from, src->stride * src->height);
     RwRasterUnlock(src);
-    RwRasterUnlock(r);
-    char* t = RwTextureCreate(r);
+    RwRasterUnlock(((void*)r));
+    char* t = RwTextureCreate(((void*)r));
     t[0x50] = 2;
     return t;
 }
@@ -1544,9 +1544,9 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothes* old, int a4)
     }
     void* geoms[10];
     Func_5be000(geoms, (unsigned*)local.field_0, normal, fat, muscle);
-    char* atomic = (char*)GetFirstAtomic(clump);
-    void* skin = RpSkinGeometryGetSkin(((RpAtomic*)atomic)->geometry);
-    int* hier = (int*)RpSkinAtomicGetHAnimHierarchy(atomic);
+    RpAtomic* atomic = (RpAtomic*)GetFirstAtomic(clump);
+    void* skin = RpSkinGeometryGetSkin(atomic->geometry);
+    int* hier = (int*)RpSkinAtomicGetHAnimHierarchy(((char*)atomic));
     RpGeometry* geom;
     void* weights;
     void* indices;

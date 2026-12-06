@@ -126,7 +126,7 @@ template CPedAttractorSlot* ObjectPool<CPedAttractorSlot>::GetAt(int i);
 
 
 // 0x605c30
-void Func_605c30(int param_1, unsigned int param_2, unsigned int* param_3) {
+void Func_605c30(int param_1, CMatrix* param_2, unsigned int* param_3) {
     unsigned int* puVar1;
     unsigned char local_1c[12];
     unsigned int local_10;
@@ -144,7 +144,7 @@ void Func_605c30(int param_1, unsigned int param_2, unsigned int* param_3) {
 }
 
 // 0x605c80
-void Func_605c80(int param_1, unsigned int param_2, unsigned int* param_3) {
+void Func_605c80(int param_1, CMatrix* param_2, unsigned int* param_3) {
     unsigned int* puVar1;
     unsigned char local_1c[12];
     unsigned int local_10;
@@ -162,7 +162,7 @@ void Func_605c80(int param_1, unsigned int param_2, unsigned int* param_3) {
 }
 
 // 0x605cd0
-void Func_605cd0(int param_1, unsigned int param_2, unsigned int* param_3) {
+void Func_605cd0(int param_1, CMatrix* param_2, unsigned int* param_3) {
     unsigned int* puVar1;
     unsigned char local_1c[12];
     unsigned int local_10;

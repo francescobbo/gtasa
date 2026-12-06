@@ -334,7 +334,7 @@ void __fastcall SetTask(void* mgr, int, void* task, int slot, int b);           
 
 // 0x7066c0
 void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
-    void* p2 = (void*)(intptr_t)a0;
+    CEntity* p2 = (CEntity*)(intptr_t)a0;
     // slot 2 or 3 selects the +0x668 object (index 1 or 2); other slots return
     if (slot != 2 && slot != 3) return;
     int idx = slot - 1;
@@ -352,7 +352,7 @@ void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
         if (dt != 0.0f || p2 == 0) goto tail;
         off[3] = off[4] = off[5] = 0.0f;
         char ev[92];
-        ::new ((void*)ev) CEventSoundQuiet((CEntity*)p2, g_8a30c8, -1, (CVector*)&off[3]);
+        ::new ((void*)ev) CEventSoundQuiet(p2, g_8a30c8, -1, (CVector*)&off[3]);
         GetEventGlobalGroup()->Add((CEvent*)ev, false);
         ((CEventSoundQuiet*)ev)->~CEventSoundQuiet();
     } else {
@@ -362,7 +362,7 @@ void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
         if (p2 == 0) goto tail;
         off[3] = off[4] = off[5] = 0.0f;
         char ev[92];
-        ::new ((void*)ev) CEventSoundQuiet((CEntity*)p2, g_8a24f0, -1, (CVector*)&off[3]);
+        ::new ((void*)ev) CEventSoundQuiet(p2, g_8a24f0, -1, (CVector*)&off[3]);
         GetEventGlobalGroup()->Add((CEvent*)ev, false);
         ((CEventSoundQuiet*)ev)->~CEventSoundQuiet();
     }
@@ -421,10 +421,10 @@ void __fastcall Func_706b10(CTrain* train) {
             *slot = veh;
             train->m_nPassengerCounts = (unsigned char)((((unsigned char)(b - 1)) ^ b) & 0xf ^ b);
             RegisterReference(((char*)veh), 0, slot);
-            char* task = 0;
+            CTaskComplexLeaveCarAndWander* task = 0;
             void* tmem = TaskNew(0x1c);
-            if (tmem) task = (char*)::new (tmem) CTaskComplexLeaveCarAndWander((CVehicle*)train, 0, 0, true);
-            SetTask((char*)veh->m_intelligence + 4, 0, task, 3, 0);
+            if (tmem) task = ::new (tmem) CTaskComplexLeaveCarAndWander((CVehicle*)train, 0, 0, true);
+            SetTask((char*)veh->m_intelligence + 4, 0, ((char*)task), 3, 0);
         }
     }
 }
@@ -943,11 +943,11 @@ extern unsigned short gScanCode;                        // 0xc100c0
 void ClearScanCodes();                                  // 0x57c660
 
 // 0x705fa0
-void MarkEntitiesForPlayback_705fa0(CPtrNodeDouble** list, char* vehicle) {
+void MarkEntitiesForPlayback_705fa0(CPtrNodeDouble** list, CPhysical* vehicle) {
     for (CPtrNodeDouble* node = *list; node;) {
         CPhysical* entity = (CPhysical*)node->item;
         node = node->next;
-        if ((char*)entity == vehicle)
+        if ((char*)entity == (char*)vehicle)
             continue;
         entity->m_physicalFlags |= 0x800;
         if ((entity->m_typeStatus & 7) == 4 && (entity->m_flags & 0x40004)) {
@@ -963,7 +963,7 @@ void MarkEntitiesForPlayback_705fa0(CPtrNodeDouble** list, char* vehicle) {
 }
 
 // 0x706960
-void MarkPlaybackArea(CVector pos, float radius, char* vehicle, bool onlyVehicles) {
+void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles) {
     int x0 = (int)floor((float)((pos.x - radius) / 50.0 + 60.0));
     int y0 = (int)floor((float)((pos.y - radius) / 50.0 + 60.0));
     int x1 = (int)floor((float)((pos.x + radius) / 50.0 + 60.0));
@@ -980,10 +980,10 @@ void MarkPlaybackArea(CVector pos, float radius, char* vehicle, bool onlyVehicle
     for (int y = y0; y <= y1; ++y)
         for (int x = x0; x <= x1; ++x) {
             CRepeatSector& sector = gRepeatSectors[(y & 15) * 16 + (x & 15)];
-            MarkEntitiesForPlayback_705fa0(&sector.lists[0].first, vehicle);
+            MarkEntitiesForPlayback_705fa0(&sector.lists[0].first, (CPhysical*)((char*)vehicle));
             if (!onlyVehicles) {
-                MarkEntitiesForPlayback_705fa0(&sector.lists[1].first, vehicle);
-                MarkEntitiesForPlayback_705fa0(&sector.lists[2].first, vehicle);
+                MarkEntitiesForPlayback_705fa0(&sector.lists[1].first, (CPhysical*)((char*)vehicle));
+                MarkEntitiesForPlayback_705fa0(&sector.lists[2].first, (CPhysical*)((char*)vehicle));
             }
         }
 }
@@ -1387,7 +1387,7 @@ void CTrain::ProcessControl() {
             currentPosition.x + matrix->up.x * front + velocity.x * gTimeStep,
             currentPosition.y + matrix->up.y * front + velocity.y * gTimeStep,
             currentPosition.z + matrix->up.z * front + velocity.z * gTimeStep};
-        MarkPlaybackArea(probe, 3.0f, ((char*)train), false);
+        MarkPlaybackArea(probe, 3.0f, (CPhysical*)((char*)train), false);
     }
     if (!(train->m_vehicleFlagBytes[1] & 0x20))
         ScanForPedDanger(((char*)train));
@@ -1448,7 +1448,7 @@ void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {
     short sVar4;
     short sVar5;
     int iVar6;
-    int iVar7;
+    CTrainNode* iVar7;
     float fVar8;
     float fVar9;
     float fVar10;
@@ -1459,12 +1459,12 @@ void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {
     iVar6 = gNumTrackNodes_cb91c8[(intptr_t)param_2];
     iVar12 = 0;
     if (0 < iVar6) {
-        iVar7 = (intptr_t)gTrackNodes_cb91d8[(intptr_t)param_2];
-        param_2 = (unsigned short*)(iVar7 + 6);
+        iVar7 = gTrackNodes_cb91d8[(intptr_t)param_2];
+        param_2 = &iVar7->dist;
         while (true) {
             iVar13 = (iVar12 + 1) % iVar6;
             fVar9 = param_1 - (float)*param_2 / (float)3.0;
-            fVar8 = (float)*(unsigned short*)(iVar7 + 6 + iVar13 * 10) / (float)3.0 - param_1;
+            fVar8 = (float)*(unsigned short*)((char*)iVar7 + 6 + iVar13 * 10) / (float)3.0 - param_1;
             if ((0.0 <= fVar9) && (0.0 <= fVar8)) break;
             param_2 = param_2 + 5;
             iVar12 = iVar12 + 1;
@@ -1472,15 +1472,15 @@ void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {
                 return;
             }
         }
-        psVar1 = (short*)(iVar7 + iVar13 * 10);
+        psVar1 = (short*)((char*)iVar7 + iVar13 * 10);
         sVar2 = psVar1[1];
         fVar11 = (float)0.125;
         sVar3 = psVar1[2];
-        iVar6 = iVar7 + iVar12 * 10;
+        iVar6 = (intptr_t)iVar7 + iVar12 * 10;
         sVar4 = *(short*)(iVar6 + 2);
         sVar5 = *(short*)(iVar6 + 4);
         fVar10 = 1.0 / (fVar9 + fVar8);
-        *param_3 = fVar10 * ((float)(int)*(short*)(iVar7 + iVar12 * 10) * fVar11 * fVar8 +
+        *param_3 = fVar10 * ((float)(int)*(short*)((char*)iVar7 + iVar12 * 10) * fVar11 * fVar8 +
                              (float)(int)*psVar1 * fVar11 * fVar9);
         param_3[1] = ((float)(int)sVar4 * fVar11 * fVar8 + (float)(int)sVar2 * fVar11 * fVar9) * fVar10;
         param_3[2] = fVar10 * ((float)(int)sVar5 * fVar11 * fVar8 + (float)(int)sVar3 * fVar11 * fVar9);
@@ -1565,20 +1565,20 @@ bool ProcessVerticalLine(float*, float, CColPoint*, void*, bool, bool, bool, boo
 // 0x706660
 bool CTrain::IsInTunnel() {
     CTrain* param_1 = this;
-    int iVar1;
+    CMatrixLink* iVar1;
     bool bVar2;
     void* pvVar3;
     int iVar4;
     CColPoint local_34;
     float local_8;
 
-    iVar1 = (intptr_t)m_matrix;
-    iVar4 = iVar1 + 0x30;
+    iVar1 = m_matrix;
+    iVar4 = (intptr_t)iVar1 + 0x30;
     if (iVar1 == 0) {
         iVar4 = (intptr_t)param_1 + 4;
         pvVar3 = (void*)((char*)param_1 + 4);
     } else {
-        pvVar3 = (void*)(iVar1 + 0x30);
+        pvVar3 = (void*)((char*)iVar1 + 0x30);
     }
     local_8 = *(float*)(iVar4 + 8) + (float)100.0;
     bVar2 = ProcessVerticalLine((float*)(pvVar3), (float)(local_8), &local_34, (void*)(&local_8), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (void*)((void*)0x0));

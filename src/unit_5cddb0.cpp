@@ -99,8 +99,8 @@ void* Func_5cdf90(void* atomic, void* clump) {
         void* obj = ((void*(__thiscall*)(void*))(*(void***)mi)[1])(((void*)mi));
         SetAtomicRenderCB(atomic, 0);
         if (damaged) {
-            void* dmg = ((void*(__thiscall*)(void*))(*(void***)obj)[2])(obj);
-            ((CDamageAtomicModelInfo*)dmg)->SetDamagedAtomic((char*)atomic);
+            CDamageAtomicModelInfo* dmg = (CDamageAtomicModelInfo*)((void*(__thiscall*)(void*))(*(void***)obj)[2])(obj);
+            dmg->SetDamagedAtomic((char*)atomic);
         } else {
             ((void(__thiscall*)(void*, void*))(*(void***)obj)[15])(obj, atomic);
         }
@@ -186,8 +186,8 @@ void LoadClumpFile_5ce090(const char* name) {
 }
 
 // 0x5ce130
-void SetBaseModelInfoFlags(char* m, unsigned f) {
-    unsigned short* p = (unsigned short*)(m + 0x12);
+void SetBaseModelInfoFlags(CBaseModelInfo* m, unsigned f) {
+    unsigned short* p = &m->m_nFlags;
     if (f & 0xc) *p |= 2;
     else *p &= 0xfffd;
     if (f & 8) *p |= 4;
@@ -206,7 +206,7 @@ void SetBaseModelInfoFlags(char* m, unsigned f) {
 // atomic model info flags (+0x12) from the IDE flags
 // 0x5ce1b0
 void SetAtomicModelInfoFlags_5ce1b0(CBaseModelInfo* m, unsigned f) {
-    SetBaseModelInfoFlags(((char*)m), f);
+    SetBaseModelInfoFlags(m, f);
     unsigned short* p = &m->m_nFlags;
     if (f & 1) *p |= 0x100;
     else *p &= 0xfeff;
@@ -331,7 +331,7 @@ int LoadAnimatedClump_5ce740(const char* l) {
     m->SetTexDictionary(txd);
     m->m_fDrawDistance = dist;
     m->SetAnimFile((int)(intptr_t)anim);
-    SetBaseModelInfoFlags(((char*)m), flags);
+    SetBaseModelInfoFlags(m, flags);
     unsigned short* f = &m->m_nFlags;
     if (flags & 0x20)
         *f |= 0x400;
@@ -645,7 +645,7 @@ void ColAccelAdd_5cd260(int colSlot, int* col);                                 
 // name) and the slot's id range grows; the col models are kept for the cache
 // 0x5cf6a0
 bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
-    CBaseModelInfo* mi = (CBaseModelInfo*)0;
+    CBaseModelInfo* mi = 0;
     while (size > 8) {
         const int* h = (const int*)buf;
         int ver;
@@ -697,11 +697,11 @@ void Func_5cf8a0(void* extra) {
     int n = gNumInstances;
     for (int i = 0; i < n; i++) {
         CEntity* e = (CEntity*)gInstances[i];
-        int lod = (int)(intptr_t)e->m_lod; // sic: the IPL loader keeps the lod's index in the pointer field until here
-        if (lod == -1)
+        CEntity* lod = e->m_lod; // sic: the IPL loader keeps the lod's index in the pointer field until here
+        if ((intptr_t)lod == -1)
             e->m_lod = 0;
         else {
-            CEntity* l = (CEntity*)gInstances[lod];
+            CEntity* l = (CEntity*)gInstances[((intptr_t)lod)];
             e->m_lod = l;
             l->m_numLodChildren++;
         }
@@ -2097,11 +2097,11 @@ extern float g_943c30;            // 0x943c30
 // 0x89b800 target: ??__Eg_c5d0f8@@YAXXZ
 float g_c5d0f8 = g_943c30 * 10.0; // 0xc5d0f8
 
-void SetBaseModelInfoFlags(int, unsigned int); // 0x5ce130
+void SetBaseModelInfoFlags(CBaseModelInfo*, unsigned int); // 0x5ce130
 
 // 0x5ce300
 void Func_5ce300(CBaseModelInfo* param_1, unsigned int param_2) {
-    SetBaseModelInfoFlags((int)(intptr_t)(param_1), (unsigned int)(param_2));
+    SetBaseModelInfoFlags(param_1, (unsigned int)(param_2));
     if ((param_2 & 0x20) != 0) {
         param_1->m_nFlags = param_1->m_nFlags | 0x400;
         return;

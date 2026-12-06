@@ -1334,9 +1334,9 @@ void C3dMarker::DeleteMarkerObject() {
     id = 0;
     startTime = 0;
     *(unsigned*)&type = 0x101;
-    void* frame = ((RpAtomic*)atomic)->parent;
+    RwFrame* frame = ((RpAtomic*)atomic)->parent;
     RpAtomicDestroy(atomic);
-    RwFrameDestroy(frame);
+    RwFrameDestroy(((void*)frame));
     atomic = 0;
 }
 
@@ -1372,9 +1372,9 @@ void ShutdownMarkers3d_74eb10() {
             m->type = 0x101; // type free; the dword write also cleared placed and m_IsActive
             m->placed = 0;
             m->m_IsActive = 0;
-            void* frame = ((RpAtomic*)m->atomic)->parent;
+            RwFrame* frame = ((RpAtomic*)m->atomic)->parent;
             RpAtomicDestroy(m->atomic);
-            RwFrameDestroy(frame);
+            RwFrameDestroy(((void*)frame));
             m->atomic = 0;
         }
     }
@@ -1413,13 +1413,13 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
         RpClumpForAllAtomics(gMarkerClumps[0], GetAtomic_74e650, &src);
     else
         RpClumpForAllAtomics(gMarkerClumps[type], GetAtomic_74e650, &src);
-    char* at = (char*)RpAtomicClone(src);
-    RpAtomicSetFrame_780710(at, RwFrameCreate_824c20());
-    SetAtomicRenderCB(at, 0);
-    RpAtomic* atp = (RpAtomic*)at;
+    RpAtomic* at = (RpAtomic*)RpAtomicClone(src);
+    RpAtomicSetFrame_780710(((char*)at), RwFrameCreate_824c20());
+    SetAtomicRenderCB(((char*)at), 0);
+    RpAtomic* atp = at;
     RpGeometry* geo = atp->geometry;
     geo->flags |= 0x40; // geometry flags: modulate material colour
-    atomic = at;
+    atomic = (char*)at;
     mat.Attach(&atp->parent->modelling, false);
     material = geo->matList.materials[0];
     this->size = size;
@@ -1460,15 +1460,15 @@ void Render3dMarkers() {
             mk->placed = 0;
             mk->m_IsActive = 0;
         } else if (mk->atomic) {
-            char* a = mk->atomic;
+            RpAtomic* a = (RpAtomic*)mk->atomic;
             mk->startTime = 0;
             mk->id = 0;
             mk->type = 0x101; // type free; the dword write also cleared placed and m_IsActive
             mk->placed = 0;
             mk->m_IsActive = 0;
-            void* f = ((RpAtomic*)a)->parent;
-            RpAtomicDestroy(a);
-            RwFrameDestroy(f);
+            RwFrame* f = a->parent;
+            RpAtomicDestroy(((char*)a));
+            RwFrameDestroy(((void*)f));
             mk->atomic = 0;
         }
     }
@@ -1571,9 +1571,9 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
             m->type = 0x101; // type free, placed / +0x53 cleared
             m->placed = 0;
             m->m_IsActive = 0;
-            void* f = ((RpAtomic*)m->atomic)->parent;
+            RwFrame* f = ((RpAtomic*)m->atomic)->parent;
             RpAtomicDestroy(m->atomic);
-            RwFrameDestroy(f);
+            RwFrameDestroy(((void*)f));
             m->atomic = 0;
         }
         m->groundX = 30000;
@@ -1675,7 +1675,7 @@ extern unsigned char gLastMarkerAlpha_94d4a4; // 0x94d4a4
 // by its size (type 2 stretched 20 high); its alpha is nudged when equal to the last one rendered
 // 0x74e7d0
 void C3dMarker::Render() {
-        char* atomic = this->atomic;
+        RpAtomic* atomic = (RpAtomic*)this->atomic;
     if (!atomic)
         return;
     short type = this->type;
@@ -1713,7 +1713,7 @@ void C3dMarker::Render() {
     if (this->type == 2)
         m.ScaleXYZ(1.0f, 1.0f, 20.0f);
     m.UpdateRW();
-    RwFrameUpdateObjects(((RpAtomic*)atomic)->parent);
+    RwFrameUpdateObjects(atomic->parent);
     type = this->type;
     if (type == 0 || type == 5 || type == 6)
         m_colour.a = 0xff;
@@ -2109,8 +2109,8 @@ void Func_7531f0(CVector* from, CVector* to, int unused, char* shooter) {
         short mode = gCamera.m_cams[gActiveCam_753].GetMode();
         if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a || mode == 0x27 ||
             mode == 0x28 || mode == 0x34 || mode == 0x2d) {
-            char* e = (char*)FindPlayerVehicle(-1, false) ? (char*)FindPlayerVehicle(-1, false) : (char*)FindPlayerPed(-1);
-            float* v = (float*)(e + 0x44);
+            CPhysical* e = (CPhysical*)((char*)FindPlayerVehicle(-1, false) ? (char*)FindPlayerVehicle(-1, false) : (char*)FindPlayerPed(-1));
+            float* v = &e->m_moveSpeed[0];
             if (sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) < 0.05f)
                 return;
         }

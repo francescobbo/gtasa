@@ -94,13 +94,13 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
         if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0xf4 &&
             ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
             void* a = Func_639c00(0x40);
-            void* ta = a ? (void*)::new (a) CTaskComplexSequence() : 0;
+            CTaskComplexSequence* ta = (CTaskComplexSequence*)(a ? (void*)::new (a) CTaskComplexSequence() : 0);
             void* b = Func_639c00(0x20);
             void* tb = b ? CTaskSimpleStandStill(b, 0, 1000, 0, 0, g_8a251c) : 0;
-            AddTask(ta, 0, tb);
+            AddTask(((void*)ta), 0, tb);
             void* c = Func_639c00(0x20);
-            void* tc = c ? (void*)::new (c) CTaskSimpleRunAnim(4, P->m_animGroup, g_8a2540, 0) : 0;
-            AddTask(ta, 0, tc);
+            CTaskSimpleRunAnim* tc = (CTaskSimpleRunAnim*)(c ? (void*)::new (c) CTaskSimpleRunAnim(4, P->m_animGroup, g_8a2540, 0) : 0);
+            AddTask(((void*)ta), 0, ((void*)tc));
             return 0;
         }
     }

@@ -300,23 +300,23 @@ LAB_00465da0:
             do {
                 float* pfVar15;
                 unsigned char* puVar12;
-                unsigned int uVar5;
+                CMatrixLink* uVar5;
                 if (local_11 == '\0') {
                     pfVar15 = local_58;
                     local_58[0] = *(float*)((char*)local_ac + local_30) * local_40;
                     local_58[1] = *(float*)((char*)local_ac + local_30 + 4) * local_40;
                     local_58[2] = local_40 * *(float*)((char*)local_ac + local_30 + 8);
-                    uVar5 = (unsigned int)(intptr_t)veh->m_matrix;
+                    uVar5 = veh->m_matrix;
                     puVar12 = local_124;
                 } else {
                     pfVar15 = local_64;
                     local_64[0] = *(float*)((char*)local_f4 + local_30) * local_40;
                     local_64[1] = *(float*)((char*)local_f4 + local_30 + 4) * local_40;
                     local_64[2] = local_40 * *(float*)((char*)local_f4 + local_30 + 8);
-                    uVar5 = (unsigned int)(intptr_t)veh->m_matrix;
+                    uVar5 = veh->m_matrix;
                     puVar12 = local_118;
                 }
-                unsigned int* puVar4 = MultiplyMatrixWithVector(puVar12, uVar5, pfVar15);
+                unsigned int* puVar4 = MultiplyMatrixWithVector(puVar12, ((intptr_t)uVar5), pfVar15);
                 unsigned int local_3c = puVar4[0];
                 unsigned int local_38 = puVar4[1];
                 unsigned int local_34 = puVar4[2];
@@ -367,7 +367,7 @@ LAB_00465da0:
                     obj->m_intelligence->m_TaskMgr.SetTask((CTask*)task, 3, 0);
                 }
                 void* p20 = Func_639c00(0x20);
-                void* pvVar5;
+                CTaskSimpleStandStill* pvVar5;
                 if (p20 == 0) {
                     pvVar5 = 0;
                 } else {
@@ -411,13 +411,13 @@ LAB_00465da0:
                 }
                 WorldAdd((int)(intptr_t)obj);
                 void* p38 = Func_639c00(0x38);
-                unsigned int uVar5b;
+                CTaskComplexKillPedOnFoot* uVar5b;
                 if (p38 == 0) {
                     uVar5b = 0;
                 } else {
-                    uVar5b = (unsigned int)(intptr_t)::new (p38) CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 1);
+                    uVar5b = ::new (p38) CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 1);
                 }
-                CEventScriptCommand ev(3, (CTask*)(intptr_t)uVar5b, false);
+                CEventScriptCommand ev(3, (CTask*)(intptr_t)(intptr_t)uVar5b, false);
                 ((CEventGroup*)((char*)obj->m_intelligence + 0x68))->Add((CEvent*)&ev, false);
                 local_30 = local_30 + 0xc;
                 local_2c_i = local_2c_i + 1;

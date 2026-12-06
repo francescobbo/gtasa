@@ -746,7 +746,7 @@ int GangWarFightingGoingOn();             // 0x446950
 
 // 0x57b160
 int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned char policeVictim) {
-    int a3 = (intptr_t)victim;
+    CPed* a3 = victim;
     int* a4 = (int*)pos;
     char a5 = seen;
     unsigned char a6 = policeVictim;
@@ -754,7 +754,7 @@ int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned 
     int i;
 
     for (i = 0; i < 16; i++) {
-        if (recs[i].type == a2 && recs[i].key1 == a3) {
+        if (recs[i].type == a2 && recs[i].key1 == (intptr_t)a3) {
             if (recs[i].reported != 0) return 1;
             if (a5 != 0) recs[i].reported = a5;
             return 0;
@@ -764,7 +764,7 @@ int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned 
     for (i = 0; i < 16 && recs[i].type != 0; i++) {}
     if (i >= 16) return 0;
     recs[i].type = a2;
-    recs[i].key1 = a3;
+    recs[i].key1 = (intptr_t)a3;
     recs[i].startTime = gTimeMs;
     ((int*)recs[i].pos)[0] = a4[0];
     ((int*)recs[i].pos)[1] = a4[1];

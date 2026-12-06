@@ -79,14 +79,14 @@ extern float g_8a3e6c_667;                        // 0x8a3e6c initial best dista
 
 // 0x667d60
 void* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(void* p) {
-    char* ped = (char*)p;
-    CEntity* veh = ((CPed*)ped)->GetIntelligence()->m_vehicleScanner.GetClosestVehicleInRange();
+    CPed* ped = (CPed*)p;
+    CEntity* veh = ped->GetIntelligence()->m_vehicleScanner.GetClosestVehicleInRange();
     if (veh && Func_6776b0(((char*)veh), p)) {
         return new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
     }
-    CPedIntelligence* intel = ((CPed*)ped)->GetIntelligence();
+    CPedIntelligence* intel = ped->GetIntelligence();
     float best = g_8a3e6c_667;
-    char* best_veh = 0;
+    CEntity* best_veh = 0;
     for (int i = 0; i < 0x10; i++) {
         CEntity* v = intel->m_vehicleScanner.m_apEntities[i];
         if (!v)
@@ -96,7 +96,7 @@ void* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(void* p) {
         float d = (pp[2] - vp[2]) * (pp[2] - vp[2]) + (pp[0] - vp[0]) * (pp[0] - vp[0]) + (pp[1] - vp[1]) * (pp[1] - vp[1]);
         if (d < best && Func_6776b0(((char*)v), p)) {
             best = d;
-            best_veh = (char*)v;
+            best_veh = v;
         }
     }
     if (!best_veh) {
@@ -152,8 +152,8 @@ static void AddScriptCommand_669(CPed* ped, CTask* t) {
     CEventScriptCommand ev(3, t, false);
     ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
 }
-static bool PadIdle_669(char* pad) {
-    return !pad || (0.0f == (float)((CPad*)pad)->GetAccelerate() && 0.0f == (float)((CPad*)pad)->GetSteeringLeftRight() && 0.0f == (float)((CPad*)pad)->GetBrake());
+static bool PadIdle_669(CPad* pad) {
+    return !pad || (0.0f == (float)(pad)->GetAccelerate() && 0.0f == (float)(pad)->GetSteeringLeftRight() && 0.0f == (float)(pad)->GetBrake());
 }
 
 bool Func_6755e0(void* veh);                                               // 0x6755e0
@@ -496,14 +496,14 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     if (v->m_nVehicleType == 9 || v->m_nVehicleSubType == 2 || v->m_modelIndex == 0x213)
         ped->field_478 |= 0x100000;
     if (ped->IsPlayer() && (*veh)->m_driver == ped) {
-        char* pad = (char*)(((CPlayerPed*)ped)->GetPad());
+        CPad* pad = ((CPlayerPed*)ped)->GetPad();
         if (g_9e0ca1_669 && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && (*veh)->CanPedLeanOut(ped)) {
             CTask* t = new CTaskSimpleGangDriveBy(0, 0, 100.0f, 100, 8, 0);
             AddScriptCommand_669(ped, t);
         }
         CVehicle* pv = (CVehicle*)((char*)ped->m_pVehicle);
         if (pv->m_modelIndex != 0x23a && pv->m_nVehicleType == 6 && !((CDoor*)(((char*)pv) + 0x608))->IsClosed()) {
-            if (PadIdle_669(pad)) {
+            if (PadIdle_669((CPad*)((char*)pad))) {
                 int a = Func_65d7f0(*(unsigned char*)((char*)(*veh)->m_pHandlingData + 0xde), 0x182);
                 float one = 1.0f;
                 (ped->m_pVehicle)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&one);
@@ -516,7 +516,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             CVehicle* cv = (CVehicle*)((char*)ped->m_pVehicle);
             bool doorAnim = (cv->m_nGettingOutFlags & 1) || (cv->m_nGettingInFlags & 1);
             if (!doorAnim && !anim) {
-                if (PadIdle_669(pad)) {
+                if (PadIdle_669((CPad*)((char*)pad))) {
                     (ped->m_pVehicle)->SetGettingOutFlags(1);
                     field_5c |= 0x20;
                     Func_666e40(ped);
@@ -693,8 +693,8 @@ void* CTaskComplexCarDrive::ControlSubTask(void* p) {
 }
 
 // 0x66a130
-bool CTaskComplexDriveToPoint::Func_66a130(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskComplexDriveToPoint::Func_66a130(CPed* p) {
+    CPed* ped = p;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float x = pp->x - this->m_Point.x;
     float y = pp->y - this->m_Point.y;

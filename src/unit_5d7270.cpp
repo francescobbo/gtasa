@@ -160,7 +160,7 @@ void CheckVersion();                                                    // 0x5d7
 void Func_764a50();                                                     // 0x764a50
 void Func_766560();                                                     // 0x766560
 void Func_768300();                                                     // 0x768300
-void Func_763e50(void* cam);                                            // 0x763e50: camera destroy
+void Func_763e50(RwCamera* cam);                                            // 0x763e50: camera destroy
 void CameraSize(void* cam, void* rect, float viewWindow, float aspect); // 0x763d50
 void* CreateSceneLights(void* world);                                   // 0x5d7950
 void Func_761260();                                                     // 0x761260
@@ -2780,27 +2780,27 @@ void* RwRasterCreate(int w, int h, int depth, unsigned flags); // 0x82fa80
 
 // 0x5d78c0
 int Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
-    void* pvVar1;
+    RwCamera* pvVar1;
     unsigned int uVar2;
 
-    pvVar1 = (void*)RwCameraCreate();
+    pvVar1 = (RwCamera*)RwCameraCreate();
     if (pvVar1 != (void*)0x0) {
         uVar2 = (unsigned int)(intptr_t)RwFrameCreate_824c20();
-        RwObjectSetFrame(pvVar1, (void*)(intptr_t)(uVar2));
+        RwObjectSetFrame(((void*)pvVar1), (void*)(intptr_t)(uVar2));
         uVar2 = (unsigned int)(intptr_t)RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
-        *(unsigned int*)((intptr_t)pvVar1 + 0x60) = uVar2;
+        *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x60) = uVar2;
         if (param_3 != 0) {
             uVar2 = (unsigned int)(intptr_t)RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(1));
-            *(unsigned int*)((intptr_t)pvVar1 + 100) = uVar2;
+            *(unsigned int*)((intptr_t)(void*)pvVar1 + 100) = uVar2;
         }
-        if ((((*(int*)((intptr_t)pvVar1 + 4) != 0) && (*(int**)((intptr_t)pvVar1 + 0x60) != (int*)0x0)) &&
-             (**(int**)((intptr_t)pvVar1 + 0x60) != 0)) &&
+        if ((((*(int*)((intptr_t)(void*)pvVar1 + 4) != 0) && (*(int**)((intptr_t)(void*)pvVar1 + 0x60) != (int*)0x0)) &&
+             (**(int**)((intptr_t)(void*)pvVar1 + 0x60) != 0)) &&
             ((param_3 == 0 ||
-              ((*(int**)((intptr_t)pvVar1 + 100) != (int*)0x0 && (**(int**)((intptr_t)pvVar1 + 100) != 0)))))) {
-            return (intptr_t)pvVar1;
+              ((*(int**)((intptr_t)(void*)pvVar1 + 100) != (int*)0x0 && (**(int**)((intptr_t)(void*)pvVar1 + 100) != 0)))))) {
+            return (intptr_t)(void*)pvVar1;
         }
     }
-    Func_763e50(pvVar1);
+    Func_763e50((RwCamera*)((void*)pvVar1));
     return 0;
 }
 

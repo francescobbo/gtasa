@@ -680,7 +680,7 @@ void CBike::ProcessDrivingAnims(int param_2, int unused0) {
 extern double g_8a2558;                   // 0x8a2558
 extern float g_8a2290;                    // 0x8a2290
 extern float g_94a558;                    // 0x94a558
-void d6c_766980(void* clump, int flags); // 0x766980
+void d6c_766980(RwObject* clump, int flags); // 0x766980
 void SlowVehicleAtPathNode(void* v);                // 0x425790
 float __CIcos();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
@@ -781,7 +781,7 @@ void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
-              float b, char fog, char shadows, void* entity); // 0x73f180
+              float b, char fog, char shadows, CVehicle* entity); // 0x73f180
 extern float g_c0f6e4;                                        // 0xc0f6e4 (the siren lights' brightness, / 10 * 255 below)
 extern float g_8bc5e0;                                        // 0x8bc5e0 0.28
 extern float g_8bc6b0;                                        // 0x8bc6b0 0.6

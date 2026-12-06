@@ -45,9 +45,9 @@
 
 extern char g_9e0c01;        // 0x9e0c01
 
-static const CVector* MapEntityPosition(char* entity) {
-    char* matrix = *(char**)(entity + 0x14);
-    return (const CVector*)(matrix ? matrix + 0x30 : entity + 4);
+static const CVector* MapEntityPosition(CPhysical* entity) {
+    char* matrix = (char*)entity->m_matrix;
+    return (const CVector*)(matrix ? matrix + 0x30 : (char*)entity + 4);
 }
 
 extern CVector gMapFallbackPosition; // 0xc0187c
@@ -56,18 +56,18 @@ extern CVector gMapFallbackPosition; // 0xc0187c
 const CVector* FindMapPlayerPosition(int player) {
     if (g_9e0c01)
         return (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
-    char* entity = (char*)gPlayerInfos[player].m_pRemoteVehicle;
+    CVehicle* entity = gPlayerInfos[player].m_pRemoteVehicle;
     if (entity)
-        return MapEntityPosition(entity);
+        return MapEntityPosition((CPhysical*)((char*)entity));
     const int index = player < 0 ? (unsigned char)gPlayerIndex : player;
     CPlayerPed* ped = gPlayerInfos[index].m_ped;
     if (ped && (ped->m_nPedFlags & 0x100)) {
         CVehicle* vehicle = ped->m_pVehicle;
         if (vehicle)
-            return MapEntityPosition((char*)vehicle);
+            return MapEntityPosition((CPhysical*)vehicle);
     }
     ped = gPlayerInfos[player].m_ped;
-    return ped ? MapEntityPosition(((char*)ped)) : &gMapFallbackPosition;
+    return ped ? MapEntityPosition((CPhysical*)((char*)ped)) : &gMapFallbackPosition;
 }
 
 int CGameLogic_IsCoopGameGoingOn();                // 0x444000
@@ -997,10 +997,10 @@ void CPlayerPedData::Func_564830() {
     }
     m_pWanted->Func_57b490();
     if (!m_pPedClothesDesc) {
-        char* c = (char*)::operator new(0x78);
+        CClothes* c = (CClothes*)::operator new(0x78);
         if (c)
-            ::new (c) CClothes();
-        m_pPedClothesDesc = (CClothes*)c;
+            ::new ((char*)c) CClothes();
+        m_pPedClothesDesc = c;
     }
     m_pPedClothesDesc->Init();
 }
@@ -1423,10 +1423,10 @@ void CPlayerInfo::BlowUpRCBuggy(int a) {
         return;
     Func_45f3e0((unsigned char)a);
     if ((char)a) {
-        void* player = gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
+        CPlayerPed* player = gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
         ent = m_pRemoteVehicle;
         void(__thiscall * fn)(void*, int, void*) = (void(__thiscall*)(void*, int, void*))(*(void***)ent)[0xa4 / 4];
-        fn(ent, 0, player);
+        fn(ent, 0, ((void*)player));
     }
 }
 
@@ -1497,8 +1497,8 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     }
     if (Func_76cd00(obj))
         return;
-    void* mem = Func_5b90b0(0x17c);
-    CObject* dst = mem ? ::new (mem) CObject(obj->m_modelIndex, false) : 0;
+    CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
+    CObject* dst = mem ? ::new ((void*)mem) CObject(obj->m_modelIndex, false) : 0;
     WorldRemove(((char*)obj));
     memcpy(((void*)dst), ((char*)obj), 0x19c);
     WorldAdd((char*)dst);

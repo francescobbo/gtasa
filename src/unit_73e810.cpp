@@ -104,9 +104,9 @@ char* GetPlayerSkinTexture(const char* name) {
     if (img) {
         int w, h, d, f;
         RwImageFindRasterFormat(img, 4, &w, &h, &d, &f);
-        void* r = RwRasterCreate(w, h, d, f);
-        RwRasterSetFromImage(r, img);
-        t = RwTextureCreate(r);
+        RwRaster* r = (RwRaster*)RwRasterCreate(w, h, d, f);
+        RwRasterSetFromImage(((void*)r), img);
+        t = RwTextureCreate(((void*)r));
         RwTextureSetName(t, name);
         t[0x50] = 2;
         CTxdDef* slot = gTxdPool->flags[gSkinTxdSlot].free ? 0 : &gTxdPool->objects[gSkinTxdSlot];

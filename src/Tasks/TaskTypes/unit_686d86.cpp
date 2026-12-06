@@ -118,12 +118,12 @@ CPed* Func_687150(CPed* ped, CPedGroup* g) {
 // 0x687090
 void Func_687090(CPed* param_1, CPed* param_2) {
     int iVar1;
-    void* pvVar2;
+    CPlayerPed* pvVar2;
 
     if ((((param_1 != 0) && (param_2 != 0)) && (6 < param_1->m_pedType)) &&
         ((param_1->m_pedType < 0x11 &&
           (((6 < param_2->m_pedType && (param_2->m_pedType < 0x11)) ||
-            (pvVar2 = FindPlayerPed(0),(void*)param_2 == pvVar2)))))) {
+            (pvVar2 = FindPlayerPed(0),(void*)param_2 == (void*)pvVar2)))))) {
         iVar1 = param_2->m_pedType;
         if (iVar1 == 7) {
             param_1->Say((short)(0x11), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));

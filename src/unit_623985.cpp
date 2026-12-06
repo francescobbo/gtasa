@@ -83,7 +83,7 @@ void CPedIntelligence::ProcessFirst() {
 }
 
 // 0x623b00
-void PedIntelligenceDelete(void* p) { gPedIntelPool->Delete((CPedIntelligence*)p); }
+void PedIntelligenceDelete(CPedIntelligence* p) { gPedIntelPool->Delete(p); }
 
 // 0x623a90 target: ??2CPedIntelligence@@SAPAXI@Z
 void* CPedIntelligence::operator new(size_t size) { return gPedIntelPool->New(); } // cdecl(size), the size is ignored
@@ -128,7 +128,7 @@ static CDecisionMakers* GetDecisionMakers_623cd0() {
 // the first relation type (4..0, before prev) under which the ped reacts to other; raises it
 // through 0x623150 and restarts the timer at +0x0
 // 0x623b40
-void Func_623b40(void* p) { gPedIntelPool->Delete((CPedIntelligence*)p); }
+void Func_623b40(CPedIntelligence* p) { gPedIntelPool->Delete(p); }
 
 // 0x623b80
 int CPedAcquaintanceScanner::Func_623b80(CPed* ped, int type, int prev, CPed* other, int* found, int* idx) {
@@ -347,9 +347,9 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     }
     m_sexyPedScanner.Func_620120(pped, (CPed**)list130, 16);
     CTaskManager* tm = pped->m_intelligence->GetTaskManager();
-    char* t;
-    if ((t = (char*)tm->FindTaskByTypeInSlot(4, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(3, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(1, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(2, 1000))) {
-        CPed* other = (CPed*)*(char**)(t + 0x10);
+    CTask* t;
+    if ((t = tm->FindTaskByTypeInSlot(4, 1000)) || (t = tm->FindTaskByTypeInSlot(3, 1000)) || (t = tm->FindTaskByTypeInSlot(1, 1000)) || (t = tm->FindTaskByTypeInSlot(2, 1000))) {
+        CPed* other = (CPed*)*(char**)((char*)t + 0x10);
         if (other) {
             CEntity* oe = other->m_pContactEntity;
             CEntity* me = pped->m_pContactEntity;
@@ -959,9 +959,9 @@ unsigned int Func_625390(int param_1, int param_2) {
 
 // Field offsets follow the original object layout. CPedIntelligence (PedIntelligence.h): +4 task manager, +0x68 event group.
 // 0x624c90
-void CPedIntelligence::Func_624c90(void* param_2) {
+void CPedIntelligence::Func_624c90(CTask* param_2) {
     CPedIntelligence* param_1 = this;
-    ((CTaskManager*)((void*)((char*)param_1 + 4)))->HasTaskSecondary((CTask*)(intptr_t)(param_2));
+    ((CTaskManager*)((void*)((char*)param_1 + 4)))->HasTaskSecondary((CTask*)(intptr_t)((void*)param_2));
     return;
 }
 

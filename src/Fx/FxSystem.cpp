@@ -426,7 +426,7 @@ void CFxSystem::Func_4b2270(unsigned int* param_2) {
         if (((intptr_t)m_sphere) == 0) {
             iVar2 = (CFxSphere*)(gta_missing_at(0x4b2288, "unwritten call in bulk reconstruction"), (int)0);
             if (iVar2 == 0) {
-                iVar2 = (CFxSphere*)0;
+                iVar2 = 0;
             } else {
                 iVar2->m_plane = 0;
             }
@@ -458,7 +458,7 @@ void CFxSystem::Func_4b22f0() {
         if (((intptr_t)m_sphere) == 0) {
             iVar3 = (CFxSphere*)(gta_missing_at(0x4b2306, "unwritten call in bulk reconstruction"), (int)0);
             if (iVar3 == 0) {
-                iVar3 = (CFxSphere*)0;
+                iVar3 = 0;
             } else {
                 iVar3->m_plane = 0;
             }
@@ -490,9 +490,9 @@ void CFxSystem::Func_4b1d80(float m) { m_timeMult = (short)(unsigned int)(m * 10
 
 // 0x4b1f40
 void CFxSystem::Func_4b1f40() {
-    void* old = m_parent;
+    RwMatrix* old = m_parent;
     m_parent = (RwMatrix_fx*)RwMatrixCreate();
-    memcpy(m_parent, old, 0x40);
+    memcpy(m_parent, ((void*)old), 0x40);
     m_ownsParent = 1;
 }
 

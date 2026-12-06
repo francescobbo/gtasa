@@ -41,7 +41,7 @@ public:
     bool GetLookingLRBFirstPerson();                                                                             // 0x517580 the active sub-camera is in mode 16 (gta-reversed, by behaviour)
     void Func_518450(CVector* p0);                                                                  // 0x518450
     __declspec(noinline) void SetPercentAlongCutScene(float pct);                                               // 0x5187e0
-    void Func_519530(void* ped);                                                                    // 0x519530
+    void Func_519530(CEntity* ped);                                                                    // 0x519530
     void Func_5195a0(CPed* p0);                                                                     // 0x5195a0
     void ProcessScriptedCommands();                                                                             // 0x5239e0 (gta-reversed, by behaviour)
     bool ConeCastCollisionResolve(CVector* a, CVector* b, CVector* out, float r, float p, float* frac);          // 0x527c60 (gta-reversed, by behaviour)
@@ -52,7 +52,7 @@ public:
     void AddShake(float duration, int unused0, int unused1, int unused2, int unused3); // 0x523380 starts the blend 0x519a60 runs (ca0 = 1, c90 = 1.0, c94 = now, c98 = now + duration) (gta-reversed, by behaviour)
     void LerpFOV(float a, float b, float c, unsigned char d);                                  // 0x519ab0
     void Func_518500(CEntity* entity);                                                                 // 0x518500 gta-reversed SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString; 0x5185a0 is its ...InFront_... twin
-    void SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(char* ped);                                                                  // 0x5185a0 (gta-reversed, by behaviour)
+    void SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed* ped);                                                                  // 0x5185a0 (gta-reversed, by behaviour)
     float GetSourceHeightAboveGround_523a00();                                                      // 0x523a00
     CCamera();                                                                                      // 0x527ae0
     void CamShake(float strength, float x, float y, float z);                                       // 0x517080 gta-reversed name
@@ -77,8 +77,8 @@ public:
     void ProcessVectorTrackLinear(float t);                                                // 0x519b80
     void ProcessVectorMoveLinear(float t);                                                // 0x519c90
     void ProcessFOVLerp(float t);                                                // 0x519da0
-    void ResetDuckingSystem(void* ped);                                              // 0x519710 (gta-reversed, by behaviour)
-    void Func_5197b0(void* ped, CVector* a, CVector* b, bool noBlend);        // 0x5197b0
+    void ResetDuckingSystem(CEntity* ped);                                              // 0x519710 (gta-reversed, by behaviour)
+    void Func_5197b0(CEntity* ped, CVector* a, CVector* b, bool noBlend);        // 0x5197b0
     void Func_523520(float t);                                                // 0x523520
     void CopyCameraMatrixToRWCam(bool a0);                                                // 0x5176c0  (from unit_516ff4.cpp) (gta-reversed, by behaviour)
     void ProcessWideScreenOn();                                                       // 0x518000  (from unit_516ff4.cpp) (gta-reversed, by behaviour)
@@ -87,7 +87,7 @@ public:
     void CalculateDerivedValues(bool a0, bool a1);                                        // 0x521f00  (from unit_516ff4.cpp)
     void CameraPedModeSpecialCases();                                                       // 0x522b30  (from unit_516ff4.cpp) (gta-reversed, by behaviour)
     void CalculateFrustumPlanes(bool second);                                            // 0x521d00 the frustum planes
-    void ImproveNearClip(char* veh, char* ped, CVector* a, CVector* b);           // 0x523a30 near clip plane for the frame
+    void ImproveNearClip(CEntity* veh, CEntity* ped, CVector* a, CVector* b);           // 0x523a30 near clip plane for the frame
     bool Func_52d7c0(CVector* a, CVector* b);                                 // 0x52d7c0 pulls a towards b when a swept sphere hits
     void Func_5233d0();                                                       // 0x5233d0  (from unit_516ff4.cpp)
     void Func_523440();                                                       // 0x523440  (from unit_516ff4.cpp)
@@ -126,7 +126,7 @@ public:
     char Get_Just_Switched_Status();                                           // 0x517520  (from AEAudioHardware.cpp)
     void InitCameraVehicleTweaks();                                                        // 0x516990  (from unit_5154c2.cpp) (gta-reversed, by behaviour)
     void ApplyVehicleCameraTweaks(CEntity* veh);                                               // 0x516a80  (from unit_5154c2.cpp) (gta-reversed, by behaviour)
-    __declspec(noinline) void CameraVehicleModeSpecialCases(char* veh);                          // 0x5195f0  (from unit_516ff4.cpp)
+    __declspec(noinline) void CameraVehicleModeSpecialCases(CEntity* veh);                          // 0x5195f0  (from unit_516ff4.cpp)
     void RenderMotionBlur();                                                        // 0x518060  (from unit_5483f0.cpp) (gta-reversed, by behaviour)
     __declspec(noinline) void SetMotionBlurAlpha(int a);                              // 0x518710  (from unit_5483f0.cpp)
     float FindCamFOV();                                                       // 0x5173f0  (from unit_560fe0.cpp) (gta-reversed, by behaviour)

@@ -706,18 +706,18 @@ void RemoveFromWaitingForBrain(CEntity* e, short brain); // 0x46fc20
 // 0x4706b0
 void CBrains::StartNewStreamedScriptBrain(unsigned char brain, CEntity* e, bool b) {
     tScriptForBrains* r = &m_aScriptForBrains[brain];
-    char* s = gStreamedScripts.StartNewStreamedScript(r->m_StreamedScriptIndex);
-    s[0xc9] = r->m_TypeOfBrain;
+    CRunningScript* s = (CRunningScript*)gStreamedScripts.StartNewStreamedScript(r->m_StreamedScriptIndex);
+    ((char*)s)[0xc9] = r->m_TypeOfBrain;
     switch (r->m_TypeOfBrain) {
         case 0:
         case 3:
         case 5: {
             CPed* ped = (CPed*)e;
             int i = (int)((char*)e - ((char*)gPedPool->objects)) / 0x7c4;
-            *(unsigned*)(s + 0x3c) = ((unsigned char*)gPedPool->flags)[i] + i * 0x100;
+            *(unsigned*)((char*)s + 0x3c) = ((unsigned char*)gPedPool->flags)[i] + i * 0x100;
             ped->field_474 |= 0x800000;
             if (r->m_TypeOfBrain == 5)
-                *(unsigned*)(s + 0x40) = (unsigned char)b;
+                *(unsigned*)((char*)s + 0x40) = (unsigned char)b;
             ped->field_474 &= 0xfeffffff;
             RemoveFromWaitingForBrain(e, ped->field_794);
             ped->field_794 = -1;
@@ -726,7 +726,7 @@ void CBrains::StartNewStreamedScriptBrain(unsigned char brain, CEntity* e, bool 
         case 1:
         case 4: {
             int i = (int)((char*)e - ((char*)gObjectPool->objects)) / 0x19c;
-            *(unsigned*)(s + 0x3c) = ((unsigned char*)gObjectPool->flags)[i] + i * 0x100;
+            *(unsigned*)((char*)s + 0x3c) = ((unsigned char*)gObjectPool->flags)[i] + i * 0x100;
             ((CObject*)e)->m_objectFlags |= 0x300000;
             return;
         }
@@ -802,7 +802,7 @@ void Func_707480(class CTrain* param_1, float param_2, float param_3, float para
 void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
 typedef void(__thiscall* VoidThis_p2)(char*);
 // 0x7c4 / 0x7c6: the entity (object / vehicle) turned to the quaternion in params 1..4, position kept
-static void SetEntityQuat_p2(char* e, int* p) {
+static void SetEntityQuat_p2(CPhysical* e, int* p) {
     CQuaternion q;
     for (int i = 0; i < 4; i++)
         (&q.x)[i] = *(float*)&p[i + 1];
@@ -946,11 +946,11 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x7a9: { // ped (handle): 0x499420 -> value (-1 and false when none)
             CollectParameters(1);
-            char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             char ok = 0;
             gScriptParams[0].iParam = -1;
             int out;
-            if (IsEntityWithinAnySearchLight(ped, &out)) {
+            if (IsEntityWithinAnySearchLight(((char*)ped), &out)) {
                 gScriptParams[0].iParam = out;
                 ok = 1;
             }
@@ -1038,11 +1038,11 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x7c4: // object (handle) turned to quaternion (4)
             CollectParameters(5);
-            SetEntityQuat_p2((char*)gObjectPool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0].iParam);
+            SetEntityQuat_p2((CPhysical*)gObjectPool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0].iParam);
             return 0;
         case 0x7c6: // vehicle (handle) turned to quaternion (4)
             CollectParameters(5);
-            SetEntityQuat_p2((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0].iParam);
+            SetEntityQuat_p2((CPhysical*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0].iParam);
             return 0;
         case 0x7c7: { // vehicle (handle) 0x707480 (x, y, z)
             CollectParameters(4);
@@ -1332,16 +1332,16 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             int ped = gScriptParams[0].iParam;
             float a = gScriptParams[2].fParam, b = gScriptParams[3].fParam;
             CPed* other = gPedPool->GetAtRef(gScriptParams[1].iParam);
-            void* t = new CTaskComplexSeekEntityAiming((CEntity*)other, a, b);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexSeekEntityAiming* t = new CTaskComplexSeekEntityAiming((CEntity*)other, a, b);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x7a5: { // task kill char on foot (ped, target, time)
             CollectParameters(3);
             int ped = gScriptParams[0].iParam;
             CPed* other = gPedPool->GetAtRef(gScriptParams[1].iParam);
-            void* t = new CTaskComplexKillPedOnFoot(other, gScriptParams[2].iParam, 0, 0, 0, 1);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexKillPedOnFoot* t = new CTaskComplexKillPedOnFoot(other, gScriptParams[2].iParam, 0, 0, 0, 1);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x7cb: { // ped (handle) +0x474 bit 5 = !param
@@ -1359,22 +1359,22 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x798: { // object (handle): the entity 0x5b62a0 -> its handle as vehicle, ped or object (others -1)
             CollectParameters(1);
-            char* e = ((CObject*)(char*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->GetChainHeldEntity();
+            CEntity* e = (CEntity*)((CObject*)(char*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->GetChainHeldEntity();
             gScriptParams[0].iParam = gScriptParams[1].iParam = gScriptParams[2].iParam = -1;
             if (e) {
-                switch (e[0x36] & 7) {
+                switch ((char)e->m_typeStatus & 7) {
                     case 2: {
-                        int i = (e - ((char*)gVehiclePool->objects)) / 0xa18;
+                        int i = ((char*)e - ((char*)gVehiclePool->objects)) / 0xa18;
                         gScriptParams[0].iParam = (i << 8) + (unsigned char)((unsigned char*)gVehiclePool->flags)[i];
                         break;
                     }
                     case 3: {
-                        int i = (e - ((char*)gPedPool->objects)) / 0x7c4;
+                        int i = ((char*)e - ((char*)gPedPool->objects)) / 0x7c4;
                         gScriptParams[1].iParam = (i << 8) + (unsigned char)((unsigned char*)gPedPool->flags)[i];
                         break;
                     }
                     case 4: {
-                        int i = (e - ((char*)gObjectPool->objects)) / 0x19c;
+                        int i = ((char*)e - ((char*)gObjectPool->objects)) / 0x19c;
                         gScriptParams[2].iParam = (i << 8) + (unsigned char)((unsigned char*)gObjectPool->flags)[i];
                         break;
                     }

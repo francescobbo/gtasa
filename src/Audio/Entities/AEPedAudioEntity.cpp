@@ -382,7 +382,7 @@ void CAEPedAudioEntity::HandleSwimSplash(int ev) {
 
 // 0x4ed570
 void CAEPedAudioEntity::HandleSwimWake(int ev) {
-    if (!(short)AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical((short)ev, this, PED)) {
+    if (!(short)AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical((short)ev, this, (CEntity*)PED)) {
         if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2)) {
             if (AudioEngine.IsLoadingTuneActive())
                 return;

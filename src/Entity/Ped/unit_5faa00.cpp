@@ -381,17 +381,17 @@ void CPed::ReloadModel() {
 CEntity* CPed::GetHeldEntity() {
     CPed* ped = this;
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
-    char* t = (char*)tm->FindActiveTaskByType(0x133);
+    CTask* t = tm->FindActiveTaskByType(0x133);
     if (!t) {
-        t = (char*)(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x134);
+        t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x134);
         if (!t)
-            t = (char*)(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x135);
+            t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x135);
     }
     if (t)
-        return *(CEntity**)(t + 8);
-    t = (char*)(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x136);
+        return *(CEntity**)((char*)t + 8);
+    t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x136);
     if (t)
-        return *(CEntity**)(t + 0xc);
+        return *(CEntity**)((char*)t + 0xc);
     return 0;
 }
 
@@ -509,7 +509,7 @@ int Func_5fb1a0(int param_1, int param_2) {
     return param_1;
 }
 
-void PedIntelligenceDelete(int);                // 0x623b00
+void PedIntelligenceDelete(CPedIntelligence*);                // 0x623b00
 
 // 0x5fabb0
 void CPedIntelligence::Func_5fabb0(CTask* param_2) {
@@ -522,7 +522,7 @@ void CPedIntelligence::Func_5fabb0(CTask* param_2) {
 CPedIntelligence* CPedIntelligence::Func_5fac20(unsigned char param_2) {
     this->~CPedIntelligence();
     if ((param_2 & 1) != 0) {
-        PedIntelligenceDelete((int)(intptr_t)this);
+        PedIntelligenceDelete(this);
     }
     return this;
 }
@@ -608,13 +608,13 @@ int GetAnimHierarchy(int);              // 0x4dbc50
 int GetNextAnim(int);              // 0x4e09e0
 
 // 0x5fb9c0
-void Func_5fb9c0(unsigned int param_1, unsigned int param_2) {
+void Func_5fb9c0(RwObject* param_1, unsigned int param_2) {
     int iVar1;
     CAnimBlock* pbVar2;
     int iVar3;
 
     pbVar2 = CAnimManager::GetAnimationBlock((const char*)(intptr_t)param_2);
-    for (iVar3 = GetAnimHierarchy((int)(param_1)); iVar3 != 0; iVar3 = GetNextAnim((int)(iVar3))) {
+    for (iVar3 = GetAnimHierarchy((int)((intptr_t)param_1)); iVar3 != 0; iVar3 = GetNextAnim((int)(iVar3))) {
         iVar1 = (int)((CAnimBlendHierarchy*)*(int*)(iVar3 + 0x14) - gAnimations);
         if ((pbVar2->firstAnimIdx <= iVar1) &&
             (iVar1 < pbVar2->numAnims + pbVar2->firstAnimIdx)) {

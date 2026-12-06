@@ -240,11 +240,11 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
     a[0][1] = gScannerRand_9383a8[RandomTrackIndex(0, 3)];
     a[1][0] = 0x97;
     a[1][1] = gScannerCrime_9383b0[crime];
-    char* z = FindSmallestZone(pos, 1);
+    CZone* z = (CZone*)FindSmallestZone(pos, 1);
     if (!z)
         return;
-    int* label = (int*)(z + 8);
-    short* box = (short*)(z + 0x10);
+    int* label = (int*)((char*)z + 8);
+    short* box = &z->x1;
     int i;
     for (i = 0; label[0] != gScannerZoneLabels_9383e0[i][0] || label[1] != gScannerZoneLabels_9383e0[i][1] || gScannerZoneSfx_9389f0[i] < 0;) {
         if (++i > 0xc1)

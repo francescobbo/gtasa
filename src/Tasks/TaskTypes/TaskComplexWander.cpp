@@ -212,7 +212,7 @@ int Func_692ee0(int i, bool looped, int* count) {
 
 // the subtask for a type at the current route point
 // 0x692f20
-CTask* CTaskComplexFollowNodeRoute::CreateSubTask(int type, void* p) {
+CTask* CTaskComplexFollowNodeRoute::CreateSubTask(int type, CPed* p) {
     CVector* pts =&this->m_PtRoute->points[0];
     int idx = this->m_CurrPtIdx;
     int ms = this->m_MoveState;
@@ -221,7 +221,7 @@ CTask* CTaskComplexFollowNodeRoute::CreateSubTask(int type, void* p) {
             return new CTaskSimpleGoToPoint(ms, &pts[idx], 0.5f, 0, 0);
         case 0x2c0: {
             void* m = CTask::operator new(0x34);
-            return m ? (CTask*)::new (m) CTaskComplexLeaveCar(((CPed*)p)->m_pVehicle, 0, 0, 1, 0) : 0;
+            return m ? (CTask*)::new (m) CTaskComplexLeaveCar(p->m_pVehicle, 0, 0, 1, 0) : 0;
         }
         case 0xcb: {
             void* m = CTask::operator new(0x20);
@@ -252,7 +252,7 @@ static inline bool AddPoint_699(int* pts, CVector* v) {
     return true;
 }
 // 0x693180
-CVector* CTaskComplexFollowNodeRoute::GetLastWaypoint(CVector* out, void* p) {
+CVector* CTaskComplexFollowNodeRoute::GetLastWaypoint(CVector* out, CPed* p) {
     int* pts = (((int*)this->m_PtRoute));
     if (pts[0] == 1) {
         *out = *(CVector*)(pts + 1);
@@ -651,8 +651,8 @@ void CTaskComplexWanderCriminal::LookForCarsToSteal(CPed* ped) {
 }
 
 // 0x694ef0
-CTaskComplexGoToAttractor::CTaskComplexGoToAttractor(void* attractor, CVector* pos, float heading, float r, int a, int moveState) {
-    m_Attractor = (CPedAttractor*)attractor;
+CTaskComplexGoToAttractor::CTaskComplexGoToAttractor(CPedAttractor* attractor, CVector* pos, float heading, float r, int a, int moveState) {
+    m_Attractor = attractor;
     m_AttractPos = *pos;
     m_AttractHeading = heading;
     m_AttractTime = r;
@@ -726,7 +726,7 @@ CTaskComplexTurnToFaceEntityOrCoord::~CTaskComplexTurnToFaceEntityOrCoord() {
 void* CTaskComplexTurnToFaceEntityOrCoord::CreateNextSubTask(void* p) { return 0; }
 
 // 0x695250
-float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(void* p) {
+float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CEntity* p) {
     CVector t;
     if (m_bFaceEntity) {
         CEntity* e = m_EntityToFace;
@@ -734,7 +734,7 @@ float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(void* p) {
     } else {
         t = m_CoordsToFace;
     }
-    CEntity* ped = (CEntity*)p;
+    CEntity* ped = p;
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector d;
     d.x = t.x - q->x;
@@ -998,7 +998,7 @@ CTask* CTaskComplexAvoidEntity::Clone() { return new CTaskComplexAvoidEntity(fie
 
 // 0x696c10
 CTask* CTaskComplexGoToAttractor::Clone() {
-    return new CTaskComplexGoToAttractor((void*)m_Attractor, &m_AttractPos, m_AttractHeading, m_AttractTime, m_Slot, m_MoveState);
+    return new CTaskComplexGoToAttractor(m_Attractor, &m_AttractPos, m_AttractHeading, m_AttractTime, m_Slot, m_MoveState);
 }
 
 // 0x696cb0
@@ -1332,7 +1332,7 @@ int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed* p, int type) {
             return 0x384;
         CVector* cur = (CVector*)(pts + 1) + idx;
         CVector tmp;
-        CVector* prev = GetLastWaypoint(&tmp, ((void*)p));
+        CVector* prev = GetLastWaypoint(&tmp, p);
         CVector a;
         a.x = cur->x - prev->x;
         a.y = cur->y - prev->y;
@@ -1379,7 +1379,7 @@ int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed* p, int type) {
 // within the slow-down radius of the next (or the previous) point: the move ratio eased down by
 // the turn's slow-down (cosine over the distance), never below walking (state 4) + 0.75; -1 outside
 // 0x698d20
-float CTaskComplexFollowNodeRoute::CalcBlendRatio(void* p, bool toNext) {
+float CTaskComplexFollowNodeRoute::CalcBlendRatio(CPed* p, bool toNext) {
     CEntity* e = (CEntity*)p;
     float d2, r;
     if (toNext) {
@@ -1394,7 +1394,7 @@ float CTaskComplexFollowNodeRoute::CalcBlendRatio(void* p, bool toNext) {
     } else {
         CVector* pp = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         CVector tmp;
-        CVector* pr = GetLastWaypoint(&tmp, p);
+        CVector* pr = GetLastWaypoint(&tmp, (CPed*)((void*)p));
         CVector d;
         d.x = pp->x - pr->x;
         d.y = pp->y - pr->y;
@@ -1844,7 +1844,7 @@ CTask* CTaskComplexGoToPointAnyMeans::CreateSubTask(int type, CPed* ped) {
 void* CTaskComplexTurnToFaceEntityOrCoord::CreateFirstSubTask(void* ped) {
     if (m_bFaceEntity && !m_EntityToFace)
         return 0;
-    float h = ComputeTargetHeading(ped);
+    float h = ComputeTargetHeading((CEntity*)ped);
     return new CTaskSimpleAchieveHeading(h, m_fChangeRateMult, m_fMaxHeading);
 }
 
@@ -1852,7 +1852,7 @@ void* CTaskComplexTurnToFaceEntityOrCoord::CreateFirstSubTask(void* ped) {
 void* CTaskComplexTurnToFaceEntityOrCoord::ControlSubTask(void* ped) {
     if (!m_bFaceEntity)
         return m_pSubTask;
-    float h = m_EntityToFace ? ComputeTargetHeading(ped) : ((CPed*)ped)->m_fCurrentRotation;
+    float h = m_EntityToFace ? ComputeTargetHeading((CEntity*)ped) : ((CPed*)ped)->m_fCurrentRotation;
     CTaskSimpleAchieveHeading* a = (CTaskSimpleAchieveHeading*)m_pSubTask;
     if (a->m_DesiredHeadingRad != h || a->m_HeadingChangeRate != m_fChangeRateMult || a->m_HeadingToleranceRad != m_fMaxHeading) {
         a->m_DesiredHeadingRad = h;
@@ -2047,12 +2047,12 @@ void* CTaskComplexFollowNodeRoute::ControlSubTask(void* p) {
     if (!(fl & 8))
         return m_pSubTask;
     if ((fl & 0x20) && m_pSubTask->GetTaskType() == 0x39e) {
-        float f = CalcBlendRatio(p, 1);
+        float f = CalcBlendRatio((CPed*)p, 1);
         if (0.0f > f)
             f = Func_687620(this->m_MoveState);
         ((CTaskSimpleGoToPointFine*)m_pSubTask)->Func_687b10(f);
     } else if ((fl & 0x40) && m_pSubTask->GetTaskType() == 0x39e) {
-        float f = CalcBlendRatio(p, 0);
+        float f = CalcBlendRatio((CPed*)p, 0);
         if (f < 0.0f) {
             this->field_4c &= ~0x40u;
             ((CTaskSimpleGoToPointFine*)m_pSubTask)->Func_687b10(Func_687620(this->m_MoveState));
@@ -2063,7 +2063,7 @@ void* CTaskComplexFollowNodeRoute::ControlSubTask(void* p) {
     }
     fl = this->field_4c;
     if ((fl & 0x10) && !(fl & 0x20) && m_pSubTask->GetTaskType() != 0x387) {
-        float f = CalcBlendRatio(p, 1);
+        float f = CalcBlendRatio((CPed*)p, 1);
         if (!(0.0f <= f))
             return m_pSubTask;
         this->field_4c = (this->field_4c & ~0x50u) | 0x20;
@@ -2071,7 +2071,7 @@ void* CTaskComplexFollowNodeRoute::ControlSubTask(void* p) {
             ((CTaskSimpleGoToPointFine*)m_pSubTask)->Func_687b10(f);
             return m_pSubTask;
         }
-        CTask* t = CreateSubTask(0x39e, p);
+        CTask* t = CreateSubTask(0x39e, (CPed*)p);
         ((CTaskSimpleGoToPointFine*)t)->Func_687b10(f);
         return t;
     }
@@ -2360,11 +2360,11 @@ void CTaskComplexWanderProstitute::ScanForStuff(void* p) {
 }
 
 // 0x69db40
-void CFollowRouteTaskData::Func_69db40(int a0) {
+void CFollowRouteTaskData::Func_69db40(CPed* a0) {
     field_64 = gTimeMs;
     field_68 = -1;
     field_6c = 1;
-    ((CTaskComplexFollowNodeRoute*)this)->CTaskComplexFollowNodeRoute::CreateFirstSubTask((void*)(intptr_t)a0);
+    ((CTaskComplexFollowNodeRoute*)this)->CTaskComplexFollowNodeRoute::CreateFirstSubTask((void*)(intptr_t)(intptr_t)a0);
 }
 
 // 0x69dd20

@@ -331,21 +331,21 @@ void RenderWeaponEffects() {
         CPed* who = gPlayerInfos[1].m_ped;
         if (veh && veh->m_driver != (CPed*)p0)
             who = p0;
-        void* target = 0;
+        CPlaceable* target = 0;
         if (who) {
             int type = who->m_weapons[who->m_currentWeaponSlot].type;
             CWeaponInfo* info = GetWeaponInfo_7771e0(type, who->GetCurrentWeaponSkill());
             CVector* wp = EntityPos_776(who);
             float range = info->range;
-            target = FindTarget(cross[0], cross[1], range + range, *wp, 0, 0);
+            target = (CPlaceable*)FindTarget(cross[0], cross[1], range + range, *wp, 0, 0);
         }
-        if (target != gLockTarget_d162d4) {
-            gLockTarget_d162d4 = target;
+        if ((void*)target != gLockTarget_d162d4) {
+            gLockTarget_d162d4 = (void*)target;
             gLockTime_d162d0 = gTimeMs;
         }
         CVector sc;
         float w, h;
-        if (target && CalcScreenCoors(EntityPos_776((CPlaceable*)target), &sc, &w, &h, 1, 1)) {
+        if (target && CalcScreenCoors(EntityPos_776(target), &sc, &w, &h, 1, 1)) {
             float f = (float)(20.0 / h);
             if (f > 1.0f) {
                 w = f * w;

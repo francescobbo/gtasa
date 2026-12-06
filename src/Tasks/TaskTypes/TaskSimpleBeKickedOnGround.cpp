@@ -40,7 +40,7 @@ bool CTaskSimpleBeKickedOnGround::ProcessPed(void* p0) {
         return true;
     }
     if (!m_Anim) {
-        Func_63f950(p0);
+        Func_63f950((CPed*)p0);
     }
     return false;
 }
@@ -53,9 +53,9 @@ unsigned int RpHAnimHierarchyGetMatrixArray(int);                               
 unsigned int RwV3dTransformPoints(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
 
 // 0x63f950
-void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
-    CPed* param_2 = (CPed*)param_2_;
-    int param_1 = (intptr_t)this;
+void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
+    CPed* param_2 = param_2_;
+    CTaskSimpleBeKickedOnGround* param_1 = this;
     unsigned short* puVar1;
     unsigned char bVar2;
     unsigned int* puVar3;
@@ -88,7 +88,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
         iVar7 = RpHAnimHierarchyGetMatrixArray((int)(uVar5));
         RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
     }
-    this->m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_63f930, (void*)(intptr_t)param_1);
+    this->m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_63f930, (void*)(intptr_t)(intptr_t)param_1);
     return;
 }
 

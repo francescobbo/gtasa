@@ -30,7 +30,7 @@ void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
 void AddTxdRef(int);                   // 0x766060
 void RpClumpForAllAtomics(int, int, int);       // 0x77e360
 int IsMatFxAtomic(int);                  // 0x5f1910
-void Func_5f18a0(int);                 // 0x5f18a0
+void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
 void SetAtomicRenderCB(int, int);      // 0x766fb0

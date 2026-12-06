@@ -453,8 +453,8 @@ bool Func_4ee630() {
     return false;
 }
 
-static bool UsesAlternateGreeting_4ee880(void* ped) {
-    int type = *(int*)((char*)ped + 0x598);
+static bool UsesAlternateGreeting_4ee880(CPed* ped) {
+    int type = ped->m_pedType;
     return type == 0x16 || type == 5;
 }
 
@@ -463,8 +463,8 @@ void SetUpConversation() {
     short* lines = ((short*)gConversationLines);
     for (int i = 0; i < 8; ++i)
         lines[i] = 0;
-    lines[0] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa5 : 0xa6;
-    lines[1] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa5 : 0xa6;
+    lines[0] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a44) ? 0xa5 : 0xa6;
+    lines[1] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a48) ? 0xa5 : 0xa6;
     int topic = RandomTrackIndex(1, 10);
     switch (topic) {
         case 1:
@@ -478,8 +478,8 @@ void SetUpConversation() {
             lines[4] = 0xa9;
             int reply = RandomTrackIndex(0, 2);
             lines[5] = reply == 0 ? 0xa2 : (reply == 1 ? 0xa1 : 0xa3);
-            lines[6] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa7 : 0xa8;
-            lines[7] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa7 : 0xa8;
+            lines[6] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a44) ? 0xa7 : 0xa8;
+            lines[7] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a48) ? 0xa7 : 0xa8;
             break;
         }
         case 5:
@@ -491,8 +491,8 @@ void SetUpConversation() {
             lines[2] = 0xa9;
             int reply = RandomTrackIndex(0, 2);
             lines[3] = reply == 0 ? 0xa2 : (reply == 1 ? 0xa1 : 0xa3);
-            lines[4] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa7 : 0xa8;
-            lines[5] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa7 : 0xa8;
+            lines[4] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a44) ? 0xa7 : 0xa8;
+            lines[5] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a48) ? 0xa7 : 0xa8;
             break;
         }
         case 9:

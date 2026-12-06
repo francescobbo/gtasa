@@ -26,7 +26,7 @@ public:
     __declspec(noinline) bool IsEntityTouching3D(char* v);            // 0x44bf80
     bool EntityHasASphereWayOutsideGarage(CEntity* v, float margin);                   // 0x44c100
     bool IsAnyOtherCarTouchingGarage(char* except);                            // 0x44c1b0
-    void ThrowCarsNearDoorOutOfGarage(char* v);                                 // 0x44c2d0
+    void ThrowCarsNearDoorOutOfGarage(CVehicle* v);                                 // 0x44c2d0
     bool IsAnyCarBlockingDoor();                                        // 0x44c590
     int CountCarsWithCenterPointWithinGarage(CVehicle* v);                                  // 0x44c690
     void RemoveCarsBlockingDoorNotInside();                                        // 0x44c720

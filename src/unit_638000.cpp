@@ -171,7 +171,7 @@ extern const double g_8a3468;                           // 0x8a3468
 // draft: walks gCoverPoints (100 records) and keeps the one with the smallest distance that passes
 // the type tests, then registers param_1 in its slot list. The sin/cos inputs (x87 argument), the
 // 1d/2d distance split and the 0x568e60 slot call are simplified placeholders, not traced yet.
-unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
+unsigned char* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
     float best = g_8a2488;
     int bestIdx = -1;
     int slot = 0;
@@ -206,7 +206,7 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
                                                      : (float*)&r->entity->m_placement;
                     z = ent[2];
                 }
-                float* ref = (float*)((CEntity*)(intptr_t)param_1)->GetPosition();
+                float* ref = (float*)((CEntity*)(intptr_t)(intptr_t)param_1)->GetPosition();
                 float dz = ref[2] - z;
                 if (dz < 0.0f) dz = -dz;
                 if (dz < g_8a1de8) {
@@ -228,13 +228,13 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
     if (bestIdx < 0) return 0;
     CCoverPoint* out = &gCoverPoints[bestIdx];
     CPed** s = &out->m_CoveredPeds[0];
-    if (out->m_CoveredPeds[0] == (CPed*)(intptr_t)param_1) return (unsigned char*)out;
+    if (out->m_CoveredPeds[0] == (CPed*)(intptr_t)(intptr_t)param_1) return (unsigned char*)out;
     if (out->m_CoveredPeds[0] == 0) {
-        out->m_CoveredPeds[0] = (CPed*)(intptr_t)param_1;
-        ((CEntity*)(intptr_t)param_1)->RegisterReference((CEntity**)(s));
+        out->m_CoveredPeds[0] = (CPed*)(intptr_t)(intptr_t)param_1;
+        ((CEntity*)(intptr_t)(intptr_t)param_1)->RegisterReference((CEntity**)(s));
     } else if (out->m_CoveredPeds[1] == 0) {
-        out->m_CoveredPeds[1] = (CPed*)(intptr_t)param_1;
-        ((CEntity*)(intptr_t)param_1)->RegisterReference((CEntity**)(s + 1));
+        out->m_CoveredPeds[1] = (CPed*)(intptr_t)(intptr_t)param_1;
+        ((CEntity*)(intptr_t)(intptr_t)param_1)->RegisterReference((CEntity**)(s + 1));
     }
     return (unsigned char*)out;
 }
@@ -669,7 +669,7 @@ unsigned char CPedSlots::GetState(CPed* ped) {
 
 // 0x638830
 void CCoverPoint::Func_638830(CPed* ped) {
-    int param_2 = (intptr_t)ped;
+    CPed* param_2 = ped;
     CCoverPoint* param_1 = this;
     int iVar1;
     int* piVar2;
@@ -679,7 +679,7 @@ void CCoverPoint::Func_638830(CPed* ped) {
     iVar3 = 2;
     do {
         iVar1 = *piVar2;
-        if (iVar1 == param_2) {
+        if (iVar1 == (intptr_t)param_2) {
             if (iVar1 != 0) {
                 ((CEntity*)(iVar1))->CleanUpOldReference((CEntity**)piVar2);
             }

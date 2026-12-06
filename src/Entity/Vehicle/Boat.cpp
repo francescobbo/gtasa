@@ -1037,7 +1037,7 @@ extern int g_c0fd74;
 extern float g_8a1e10; // 0x8a1e10
 
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
-void d6c_766980(void* clump, int flags);                                                                                // 0x766980 (cdecl)
+void d6c_766980(RwObject* clump, int flags);                                                                                // 0x766980 (cdecl)
 void AddExplosion(int victim, int creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
 void RpAtomicSetFrame_780710(int a, int b);                                                                                // 0x780710
 void SetAtomicRenderCB(int a, int b);                                                                                // 0x766fb0
@@ -1059,7 +1059,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
     m_moveSpeed[2] = m_moveSpeed[2] + (float)g_8a2558;
     m_typeStatus = (unsigned char)((m_typeStatus & 0x7) | 0x28);
     m_physicalFlags |= 0x20000000;
-    d6c_766980((void*)(intptr_t)m_rwObject, 0x4000);
+    d6c_766980(m_rwObject, 0x4000);
     m_fHealth = 0.0f;
     m_wBombTimer = 0;
 
@@ -1080,9 +1080,9 @@ void CBoat::BlowUpCar(int a0, int a1) {
     RwFrameForAllObjects((void*)h, (void*)&Func_6f0fa0, &out);
     if (out == 0) return;
 
-    void* mem = Func_5b90b0(0x17c);
+    CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
     CObject* obj = 0;
-    if (mem) obj = ::new (mem) CObject();
+    if (mem) obj = ::new ((void*)mem) CObject();
     if (!obj) return;
 
     obj->SetModelIndexNoCreate(0x17b);
@@ -1090,13 +1090,13 @@ void CBoat::BlowUpCar(int a0, int a1) {
 
     int fr = RwFrameGetLTM((int)(intptr_t)m_BoatNodes[1]);
     int dst = RwFrameCreate_824c20();
-    int r = RpAtomicClone(a1);
+    RwObject* r = (RwObject*)RpAtomicClone(a1);
     int* d = (int*)(dst + 0x10);
     int* s = (int*)fr;
     for (int k = 0; k < 16; k++) d[k] = s[k]; // rep movsd of the 64-byte matrix
-    RpAtomicSetFrame_780710(r, dst);
-    SetAtomicRenderCB(r, 0);
-    ((CEntity*)obj)->AttachToRwObject((void*)r, true);
+    RpAtomicSetFrame_780710(((intptr_t)r), dst);
+    SetAtomicRenderCB(((intptr_t)r), 0);
+    ((CEntity*)obj)->AttachToRwObject(r, true);
 
     obj->m_mass = g_8a1f80;
     obj->m_flags |= 0x80000;

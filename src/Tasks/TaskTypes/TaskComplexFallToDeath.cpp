@@ -31,19 +31,19 @@ CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
 // 0x6a4860
 bool CTaskComplexFallToDeath::MakeAbortable(void* param_2_, int param_3, void* unused0) {
     CPed* param_2 = (CPed*)param_2_;
-    void* pvVar1;
+    CAnimBlendAssociation* pvVar1;
 
     if (param_3 == 2) {
         if (this->m_nAnimId != -1) {
             pvVar1 = GetAssociation((char*)param_2->m_rwObject, (int)(this->m_nAnimId));
             if (pvVar1 != (void*)0x0) {
-                *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
+                *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x1c) = -1e+03f;
             }
         }
         if (this->m_nAnimId1 != -1) {
             pvVar1 = GetAssociation((char*)param_2->m_rwObject, (int)(this->m_nAnimId1));
             if (pvVar1 != (void*)0x0) {
-                *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
+                *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x1c) = -1e+03f;
             }
         }
         return 1;
@@ -104,8 +104,8 @@ void* CTaskComplexFallToDeath::CreateNextSubTask(void* ped) {
         float v = esi->m_vecMoveSpeed.z;
         if (v < 0.0f) v = -v;
         if (v > gFallLimit_8a1efc) {
-            void* ped2 = ((CPed*)ped)->m_pContactEntity; // the draft read this at the task's +0x584 (wrong object: esi is the ped, 0x6a4a79)
-            (void)ped2;
+            CEntity* ped2 = ((CPed*)ped)->m_pContactEntity; // the draft read this at the task's +0x584 (wrong object: esi is the ped, 0x6a4a79)
+            (void)(void*)ped2;
         }
     }
     if (field_21_b2) {

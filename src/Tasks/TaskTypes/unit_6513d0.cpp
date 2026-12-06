@@ -148,14 +148,14 @@ CTaskSimpleDie::CTaskSimpleDie(int group, int id, float blend, float speed) {
 // 0x651d00 target: ??0CTaskSimpleDie@@QAE@PAXHMM@Z
 CTaskSimpleDie::CTaskSimpleDie(void* hier, int flags, float blend, float speed) {
     m_blendDelta = blend;
-    void* h = hier;
+    CAnimBlendHierarchy* h = (CAnimBlendHierarchy*)hier;
     int f = flags;
     m_animSpeed = speed;
     m_animGroupId = 0;
     m_animAssociation = 0;
     m_nFlags &= 0xfc;
     m_animId = 0xf;
-    m_animHierarchy = (CAnimBlendHierarchy*)h;
+    m_animHierarchy = h;
     m_animFlags = f;
 }
 
@@ -336,9 +336,9 @@ bool CTaskComplexDieInCar::MakeAbortable(void* a, int b, void* c) {
 }
 
 // 0x651f80
-void __stdcall Func_651f80(void* veh) {
-    CVehicle* p = (CVehicle*)veh;
-    if ((p->m_typeStatus & 0xf8) == 0x10) SlowVehicleAtPathNode(veh);
+void __stdcall Func_651f80(CVehicle* veh) {
+    CVehicle* p = veh;
+    if ((p->m_typeStatus & 0xf8) == 0x10) SlowVehicleAtPathNode(((void*)veh));
     p->m_autoPilot.m_nCruiseSpeed = 0;
     p->m_autoPilot.m_nCarMission = 0;
     p->m_autoPilot.m_nTempAction = 6;

@@ -229,7 +229,7 @@ CTaskInteriorSitInChair::~CTaskInteriorSitInChair() {
 }
 
 // 0x6a1000
-CTaskInteriorSitInChair::CTaskInteriorSitInChair(int a0, int a1, unsigned char a2) {
+CTaskInteriorSitInChair::CTaskInteriorSitInChair(int a0, InteriorInfo_t* a1, unsigned char a2) {
     field_1c.start = 0;
     field_1c.length = 0;
     field_1c.set = 0;
@@ -240,13 +240,13 @@ CTaskInteriorSitInChair::CTaskInteriorSitInChair(int a0, int a1, unsigned char a
     field_28 = 0;
     field_29 = 0;
     field_2a = 0;
-    m_pInteriorInfo = (InteriorInfo_t*)(intptr_t)a1;
+    m_pInteriorInfo = (InteriorInfo_t*)(intptr_t)(intptr_t)a1;
     field_18 = -1;
 }
 
 // 0x6a10c0
 CTask* CTaskInteriorSitInChair::Clone() {
-    return new CTaskInteriorSitInChair(m_getOutOfChairInterval, (int)(intptr_t)m_pInteriorInfo, m_sitInChairInstantly);
+    return new CTaskInteriorSitInChair(m_getOutOfChairInterval, m_pInteriorInfo, m_sitInChairInstantly);
 }
 
 // 0x6a1170
@@ -266,11 +266,11 @@ bool CTaskInteriorSitInChair::MakeAbortable(void* ped, int b, void* c) {
 }
 
 // 0x6a1230
-CTaskInteriorLieInBed::CTaskInteriorLieInBed(int a, int b, unsigned char c, unsigned char d) {
+CTaskInteriorLieInBed::CTaskInteriorLieInBed(int a, InteriorInfo_t* b, unsigned char c, unsigned char d) {
     field_1c = 0;
     field_20 = 0;
     field_24 = 0;
-    m_IntInfo = (InteriorInfo_t*)(intptr_t)b;
+    m_IntInfo = (InteriorInfo_t*)(intptr_t)(intptr_t)b;
     m_GetOutAfterInterval = a;
     m_Anim = 0;
     m_UpdatePedPos = 0;
@@ -292,7 +292,7 @@ CTaskInteriorLieInBed::~CTaskInteriorLieInBed() {
 }
 
 // 0x6a1300
-CTask* CTaskInteriorLieInBed::Clone() { return new CTaskInteriorLieInBed(m_GetOutAfterInterval, (intptr_t)m_IntInfo, m_bRghtHandSide, m_bDoInstantly); }
+CTask* CTaskInteriorLieInBed::Clone() { return new CTaskInteriorLieInBed(m_GetOutAfterInterval, m_IntInfo, m_bRghtHandSide, m_bDoInstantly); }
 
 // 0x6a1370
 bool CTaskInteriorLieInBed::MakeAbortable(void* ped, int b, void* c) {
@@ -367,9 +367,9 @@ void CTaskInteriorBeInHouse::Func_6a03e0(void* ped, void* ppPed) {
 }
 
 // 0x6a1420
-CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, int b, unsigned char c) {
+CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, InteriorInfo_t* b, unsigned char c) {
     m_Duration = a;
-    m_InteriorInfo = (InteriorInfo_t*)(intptr_t)b;
+    m_InteriorInfo = (InteriorInfo_t*)(intptr_t)(intptr_t)b;
     field_10 = c;
     field_14 = 0;
     m_PrevAnimId = -1;
@@ -389,9 +389,9 @@ CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, int b, unsigned char c) {
 // 0x6a14f0
 CTask* CTaskInteriorSitAtDesk::Clone() {
     unsigned int f8 = this->m_Duration;
-    unsigned int fc = (unsigned int)(intptr_t)this->m_InteriorInfo;
+    InteriorInfo_t* fc = this->m_InteriorInfo;
     unsigned char f10 = this->field_10;
-    return new CTaskInteriorSitAtDesk(f8, fc, f10);
+    return new CTaskInteriorSitAtDesk(f8, (InteriorInfo_t*)((intptr_t)fc), f10);
 }
 
 // 0x6a1670
@@ -539,8 +539,8 @@ void Func_6a15f0(CAnimBlendAssociation* param_1, CTaskInteriorSitAtDesk* param_2
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskInteriorUseInfo::CTaskInteriorUseInfo for 0x6a0e00
-CTask* Emit_CTaskInteriorUseInfo_ctor(int a0, int a1, int a2, char a3) {
-    return new CTaskInteriorUseInfo(a0, a1, a2, a3);
+CTask* Emit_CTaskInteriorUseInfo_ctor(InteriorInfo_t* a0, Interior_c* a1, int a2, char a3) {
+    return new CTaskInteriorUseInfo(((intptr_t)a0), ((intptr_t)a1), a2, a3);
 }
 #pragma inline_depth()
 
@@ -648,11 +648,11 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
     char kind = *(char*)field_c;
     if (m_pSubTask->GetTaskType() == 0x579) {
         if (kind == 3)
-            return new CTaskInteriorLieInBed(field_14, field_c, 0, m_DoInstantly);
+            return new CTaskInteriorLieInBed(field_14, (InteriorInfo_t*)field_c, 0, m_DoInstantly);
         if (kind == 4)
-            return new CTaskInteriorLieInBed(field_14, field_c, 1, m_DoInstantly);
+            return new CTaskInteriorLieInBed(field_14, (InteriorInfo_t*)field_c, 1, m_DoInstantly);
         if (kind == 1)
-            return new CTaskInteriorSitInChair(field_14, field_c, m_DoInstantly);
+            return new CTaskInteriorSitInChair(field_14, (InteriorInfo_t*)field_c, m_DoInstantly);
         if (kind == 2)
             return new CTaskSimpleStandStill(0x98967f, false, false, g_8a251c);
         if (kind == 5) {
@@ -661,7 +661,7 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
                 return new CTaskSimpleRunTimedAnim(0x54, 0x15a, blend, g_8a24b8, field_14, 0);
             }
         } else if (kind == 6) {
-            return new CTaskInteriorSitAtDesk(field_14, field_c, m_DoInstantly);
+            return new CTaskInteriorSitAtDesk(field_14, (InteriorInfo_t*)field_c, m_DoInstantly);
         } else if (kind == 7) {
             if (g_interiorMan.AreAnimsLoaded(2))
                 return new CTaskSimpleStandStill(5000, false, false, g_8a251c);

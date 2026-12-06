@@ -55,7 +55,7 @@ static CTask* CreateSubTask_6be9c0(CTaskComplexPolicePursuit* t, int type, CPed*
 // 0x6be9c0
 void* CTaskComplexPolicePursuit::CreateFirstSubTask(void* ped) {
     m_Pursuer = (CCopPed*)ped;
-    if (Func_6b8e00(ped)) {
+    if (Func_6b8e00((CPlaceable*)ped)) {
         return CreateSubTask_6be9c0(this, 0x44d, (CPed*)ped);
     } else {
         field_c &= ~4;
@@ -214,15 +214,15 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
         if (ev == 0x2c5) {
             *(unsigned char*)(T[3] + 0x3ba) = 0;
             pedP->m_intelligence->SetPedDecisionMakerType(1);
-            void* n = new CTaskComplexLeaveCar((CVehicle*)(intptr_t)T[3], 0, 0, 1, 0);
+            CTaskComplexLeaveCar* n = new CTaskComplexLeaveCar((CVehicle*)(intptr_t)T[3], 0, 0, 1, 0);
             if (n) {
-                return n;
+                return (void*)n;
             }
             return 0;
         }
         if (ev <= 0x2bb)
             return 0;
-        void* n;
+        CTaskComplexPolicePursuit* n;
         if (ev < 0x2be) {
             if ((pedP->m_nPedFlags & 0x100) != 0 && pedP->m_pVehicle != 0) {
                 pedP->m_pVehicle->ChangeLawEnforcerState(1);
@@ -237,7 +237,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
                 return 0;
             n = new CTaskComplexPolicePursuit();
         }
-        return n;
+        return (void*)n;
     }
     if (ev == 0x2d4) {
         ((unsigned char*)TB)[0x30] |= 2;
@@ -302,9 +302,9 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
                 return (void*)(piVar6);
             if (!VCall3(piVar6, 6, P, 1, 0))
                 return (void*)(piVar6);
-            void* n = new CTaskComplexPolicePursuit();
+            CTaskComplexPolicePursuit* n = new CTaskComplexPolicePursuit();
             if (n) {
-                return n;
+                return (void*)n;
             }
             return (void*)(piVar6);
         }
@@ -361,9 +361,9 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
             return (void*)(piVar6);
         if (!VCall3(piVar6, 6, P, 1, 0))
             return (void*)(piVar6);
-        void* n = new CTaskSimpleCarDrive((CVehicle*)(intptr_t)T[3], 0, 0);
+        CTaskSimpleCarDrive* n = new CTaskSimpleCarDrive((CVehicle*)(intptr_t)T[3], 0, 0);
         if (n)
-            return n;
+            return (void*)n;
         return (void*)(piVar6);
     }
     if (iVar5 != 0x44f)
@@ -395,9 +395,9 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
     if (!VCall3(piVar6, 6, P, 1, 0))
         return (void*)(piVar6);
     ((CPed*)p_P)->m_intelligence->SetPedDecisionMakerType(6);
-    void* n = new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)T[3]);
+    CTaskComplexEnterCarAsDriver* n = new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)T[3]);
     if (n)
-        return n;
+        return (void*)n;
     return (void*)(piVar6);
 }
 

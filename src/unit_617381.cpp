@@ -1514,9 +1514,9 @@ void __fastcall SetPosnV(CPed* ped, int, float* v);                  // 0x4259e0
 void __fastcall SetTask(CPed* ped, int, void* t, int slot, int b);  // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
 int DraftCall_00853e0c();                                               // 0x853e0c random int
 // the placement a ped is positioned by: its own (+4) or its attached parent's matrix (+0x30)
-static float* EntityPos_617(char* e) {
-    char* par = *(char**)(e + 0x14);
-    return par ? (float*)(par + 0x30) : (float*)(e + 4);
+static float* EntityPos_617(CPed* e) {
+    char* par = *(char**)((char*)e + 0x14);
+    return par ? (float*)(par + 0x30) : (float*)((char*)e + 4);
 }
 
 // 0x6186a0
@@ -1526,7 +1526,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
     if (g < 0)
         return 0;
     if (gCamera.IsSphereVisibleM((CVector*)p, g_8a1d44, g_bfce94) || (g_bfcdb8 && gCamera.IsSphereVisibleM((CVector*)p, g_8a1d44, g_bfcedc))) {
-        float* pp = EntityPos_617((char*)FindPlayerPed(-1));
+        float* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p[0] - pp[0], dy = p[1] - pp[1];
         if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
             return 0;
@@ -1564,7 +1564,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
         float* cam = (float*)first->GetPosition(); // ecx = the first ped in the original (ebp-0x20)
         float v[3] = {cam[0] + ox, cam[1] + oy, cam[2] + g_8a1dd8};
         SetPosnV(np, 0, v);
-        float* ep = EntityPos_617((char*)np);
+        float* ep = EntityPos_617(np);
         float ps[3] = {ep[0], ep[1], ep[2]};
         bool onGround = false;
         float gz2 = GroundZ(ps[0], ps[1], ps[2] + g_8a1dc0, &onGround, 0);
@@ -1620,7 +1620,7 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
     float r = g_8a1dd0 / (1.0f - (float)cos(0.0f /* x87 operand lost in the draft */)) /* _CIcos */;
     float len = (float)sqrt(r);
     if (gCamera.IsSphereVisible((CVector*)p, len)) {
-        float* pp = EntityPos_617((char*)FindPlayerPed(-1));
+        float* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p[0] - pp[0], dy = p[1] - pp[1];
         if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
             return 0;

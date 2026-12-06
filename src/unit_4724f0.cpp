@@ -162,7 +162,7 @@ extern CPS2Keyboard g_c019a8_lb8;                  // 0xc019a8 (script commands 
 extern const char gUsedInScript_8a3808_lb8[];      // 0x8a3808 "Used in script..."
 void Func_43cde0_lb8(CPed* ped);                   // 0x43cde0
 void Func_43d3e0(int a);                           // 0x43d3e0
-bool IsConversationAtNode(const char* name, char* ped); // 0x43d630
+bool IsConversationAtNode(const char* name, CPed* ped); // 0x43d630
 void Func_4a1850_lb8(const char* name); // 0x4a1850
 void Func_4a1b80(char* name);           // 0x4a1b80
 extern int g_b12038_lb8;                // 0xb12038
@@ -189,8 +189,8 @@ extern int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
 extern const char g_8a37fc_b2[]; // 0x8a37fc
 void* GetAnimation(const char* name, void* block);                        // 0x4de4f0
-bool Func_4e0670(void* clump);                                                // 0x4e0670
-void InitClumpAnimData(void* clump);                                          // 0x4e0da0
+bool Func_4e0670(RwObject* clump);                                                // 0x4e0670
+void InitClumpAnimData(RwObject* clump);                                          // 0x4e0da0
 extern unsigned short gNumScriptRects_b2;                                     // 0xabc4cc
 // 0x472860
 char CRunningScript::ProcessCommands1800To1899(int command) {
@@ -303,22 +303,22 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x737: { // condition: ped (handle or <0: any ped) is doing the script task whose target is the object (handle or <0: any)
             CollectParameters(2);
-            char* ped = 0;
+            CPed* ped = 0;
             if (gScriptParams[0].iParam >= 0)
-                ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char* obj = 0;
+                ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            CCutsceneObject* obj = 0;
             if (gScriptParams[1].iParam >= 0)
-                obj = (char*)gObjectPool->GetAtRef(gScriptParams[1].iParam);
+                obj = gObjectPool->GetAtRef(gScriptParams[1].iParam);
             char r = 0;
             if (ped) {
                 intptr_t target = 0;
-                if (((CPed*)ped)->GetIntelligence()->GetTaskHold(0)) {
-                    CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)((CPed*)ped)->GetIntelligence()->GetTaskHold(0);
-                    if (t->SetPedPosition(ped))
-                        target = (intptr_t)((CTaskSimpleHoldEntity*)((CPed*)ped)->GetIntelligence()->GetTaskHold(0))->m_pEntityToHold;
+                if (ped->GetIntelligence()->GetTaskHold(0)) {
+                    CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)(ped)->GetIntelligence()->GetTaskHold(0);
+                    if (t->SetPedPosition(((char*)ped)))
+                        target = (intptr_t)((CTaskSimpleHoldEntity*)(ped)->GetIntelligence()->GetTaskHold(0))->m_pEntityToHold;
                 }
                 if (obj) {
-                    if ((intptr_t)obj == target)
+                    if ((intptr_t)(char*)obj == target)
                         r = 1;
                 } else if (target)
                     r = 1;
@@ -335,7 +335,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                             target = (intptr_t)((CTaskSimpleHoldEntity*)(p)->GetIntelligence()->GetTaskHold(0))->m_pEntityToHold;
                     }
                     if (obj) {
-                        if ((intptr_t)obj == target)
+                        if ((intptr_t)(char*)obj == target)
                             r = 1;
                     } else if (target)
                         r = 1;
@@ -463,8 +463,8 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             unsigned i = GetActualScriptThingIndex(gScriptParams[1].iParam, 6);
             if (i > 0x3f)
                 return 0;
-            void* t = new CTaskComplexUseEffect(((char(*)[0x40])&gScriptAttractors)[i], 0);
-            GivePedScriptedTask(h, t, command);
+            CTaskComplexUseEffect* t = new CTaskComplexUseEffect(((char(*)[0x40])&gScriptAttractors)[i], 0);
+            GivePedScriptedTask(h, ((void*)t), command);
             return 0;
         }
         case 0x74d: { // task 0x63eff0 (ped or -1, target ped, time)
@@ -495,9 +495,9 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             int p3 = gScriptParams[3].iParam;
             int p4 = gScriptParams[4].iParam;
             int p5 = gScriptParams[5].iParam;
-            char* target = (char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
-            void* t = new CTaskComplexFleeAnyMeans(target, p4 != 0, f2, p3, p5, p6, f7, g_8ba7a8, g_9484d4);
-            GivePedScriptedTask(h, t, command);
+            CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
+            CTaskComplexFleeAnyMeans* t = new CTaskComplexFleeAnyMeans(((char*)target), p4 != 0, f2, p3, p5, p6, f7, g_8ba7a8, g_9484d4);
+            GivePedScriptedTask(h, ((void*)t), command);
             return 0;
         }
         case 0x752: // one parameter, ignored
@@ -531,16 +531,16 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             ReadTextLabel(block, 0x10);
             CollectParameters(3);
             float speed = gScriptParams[0].fParam;
-            void* hier = GetAnimation(name, CAnimManager::GetAnimationBlock(block));
+            CAnimBlendHierarchy* hier = (CAnimBlendHierarchy*)GetAnimation(name, CAnimManager::GetAnimationBlock(block));
             int flags = 0;
             if (gScriptParams[1].iParam)
                 flags = 2;
             if (!gScriptParams[2].iParam)
                 flags |= 8;
             if (o->m_rwObject) {
-                if (!Func_4e0670((char*)o->m_rwObject))
-                    InitClumpAnimData((char*)o->m_rwObject);
-                CAnimManager::BlendAnimation((char*)o->m_rwObject, (CAnimBlendHierarchy*)hier, flags, speed);
+                if (!Func_4e0670(o->m_rwObject))
+                    InitClumpAnimData(o->m_rwObject);
+                CAnimManager::BlendAnimation((char*)o->m_rwObject, hier, flags, speed);
                 UpdateCompareFlag(1);
             } else
                 UpdateCompareFlag(0);
@@ -610,11 +610,11 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             // status (0x25 / 0x27 / 0x28 unless 0x39 / 0x3a), reference +0x41c to the target, +0x9b0 = float
             CollectParameters(4);
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            char* ent = 0;
+            CPhysical* ent = 0;
             if (gScriptParams[1].iParam >= 0)
-                ent = (char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
+                ent = (CPhysical*)gPedPool->GetAtRef(gScriptParams[1].iParam);
             if (gScriptParams[2].iParam >= 0)
-                ent = (char*)gVehiclePool->GetAtRef(gScriptParams[2].iParam);
+                ent = (CPhysical*)gVehiclePool->GetAtRef(gScriptParams[2].iParam);
             float f = gScriptParams[3].fParam;
             if (v->m_autoPilot.m_nCarMission != 0x39 && v->m_autoPilot.m_nCarMission != 0x3a)
                 v->m_autoPilot.m_nCarMission = command == 0x710 ? 0x25 : command == 0x726 ? 0x27
@@ -639,16 +639,16 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             bool c8 = gScriptParams[8].iParam != 0;
             int p9 = gScriptParams[9].iParam;
             int h = gScriptParams[0].iParam;
-            char* ped = 0;
+            CPed* ped = 0;
             char* ent = 0;
             if (gScriptParams[1].iParam >= 0)
-                ent = ped = (char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
+                ent = (char*)(ped = gPedPool->GetAtRef(gScriptParams[1].iParam));
             if (gScriptParams[2].iParam >= 0)
                 ent = (char*)gVehiclePool->GetAtRef(gScriptParams[2].iParam);
             if (h != -1) {
                 CPed* me = gPedPool->GetAtRef(h);
                 CTask* cur = me->m_intelligence->m_TaskMgr.primary[3];
-                if (cur && cur->GetTaskType() == 0x3fe && (char*)((CTaskSimpleGangDriveBy*)cur)->m_pTargetEntity == ped)
+                if (cur && cur->GetTaskType() == 0x3fe && (char*)((CTaskSimpleGangDriveBy*)cur)->m_pTargetEntity == (char*)ped)
                     return 0; // already doing it
             }
             CTaskSimpleGangDriveBy* t = new CTaskSimpleGangDriveBy((CEntity*)ent, &pos, rad, (char)p9, c7, c8);
@@ -679,12 +679,12 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             int model = gScriptParams[4].iParam;
             if (model < 0)
                 model = gUsedObjects[-model].nModelIndex;
-            char* e = Func_582770(model, &pos, rad, false, false, false, false, true, true);
+            CEntity* e = (CEntity*)Func_582770(model, &pos, rad, false, false, false, false, true, true);
             char r = 0;
-            if (e && (e[0x36] & 7) == 4) {
-                if ((*(unsigned*)(e + 0x140) & 0x400) && gScriptParams[5].iParam)
+            if (e && ((char)e->m_typeStatus & 7) == 4) {
+                if ((*(unsigned*)((char*)e + 0x140) & 0x400) && gScriptParams[5].iParam)
                     r = 1;
-                if (((CEntity*)e)->Func_46f220() && gScriptParams[6].iParam)
+                if (e->Func_46f220() && gScriptParams[6].iParam)
                     r = 1;
             }
             UpdateCompareFlag(r);
@@ -856,10 +856,10 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x71a: { // condition: 0x43d630 (label, ped handle)
             CollectParameters(1);
-            char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             char s[8];
             ReadTextLabel(s, 8);
-            UpdateCompareFlag(IsConversationAtNode(s, ped));
+            UpdateCompareFlag(IsConversationAtNode(s, (CPed*)((char*)ped)));
             return 0;
         }
         case 0x72d: // (0x48df60)
@@ -929,7 +929,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 CPed* ped = gPedPool->GetAtRef(h);
                 CTask* t = (&ped->m_intelligence->m_TaskMgr)->FindTaskByTypeInSlot(3, 0x640);
                 if (t && t->GetTaskType() == 0x640)
-                    ((CTaskComplexUseMobilePhone*)t)->Func_656ee0(((char*)ped));
+                    ((CTaskComplexUseMobilePhone*)t)->Func_656ee0(ped);
             }
             return 0;
         }

@@ -6,7 +6,7 @@ class CVehicle;
 // CStoredCar (names from gta-reversed, paired by offset).
 struct CStoredCar {
     CVehicle* RestoreCar(); // 0x44ad30
-    void StoreCar(char* v); // 0x44c810 (the vehicle, by its address)
+    void StoreCar(CEntity* v); // 0x44c810 (the vehicle, by its address)
     CVector m_vPosn;                 // +0x0
     unsigned m_nHandlingFlags;       // +0xc
     unsigned short m_nStoredCarFlags; // +0x10 16-bit flags word (the byte at +0x11 is its high half)

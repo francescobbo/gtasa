@@ -130,8 +130,8 @@ void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
 // Draft, not matched. Swim anim blending for the ped, driven by the task state (+0xa).
 // The anim lookups (ids 0xe, 0x137-0x13c, 0x80) and the per-state switch are not transcribed.
 void CTaskSimpleSwim::Func_6b6900(CPed* ped) {
-    char* p = (char*)ped;
-    (void)p;
+    CPed* p = ped;
+    (void)(char*)p;
 }
 
 // Callees of 0x6b7190 / 0x6b7940 / 0x6b7ae0 (placeholders; __thiscall callees get no object here).
@@ -371,14 +371,14 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         local_2c = p->m_playerData->m_fWaterHeight;
     local_14 = local_30;
     if (this->m_nSwimState == 0) {
-        void* fx = RwMatrixCreate();
-        *(float*)((char*)fx + 0x30) = local_34;
-        *(float*)((char*)fx + 0x34) = local_30;
-        *(float*)((char*)fx + 0x38) = local_2c;
-        RwMatrixUpdate_8260c0(fx);
+        RwMatrix* fx = (RwMatrix*)RwMatrixCreate();
+        fx->pos.x = local_34;
+        fx->pos.y = local_30;
+        fx->pos.z = local_2c;
+        RwMatrixUpdate_8260c0(((void*)fx));
         if (this->m_pFxSystem == 0) {
             float zero[3] = {0.0f, 0.0f, 0.0f};
-            CFxSystem* ripple = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)zero, (RwMatrix_fx*)fx, false);
+            CFxSystem* ripple = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)zero, fx, false);
             this->m_pFxSystem = ripple;
             if (ripple) {
                 ripple->Func_4b1f40();
@@ -389,7 +389,7 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
             this->m_pFxSystem->Func_4b1c70((float*)fx);
             this->m_pFxSystem->SetLocalParticles(1);
         }
-        RwMatrixDestroy(fx);
+        RwMatrixDestroy(((void*)fx));
     } else if (this->m_pFxSystem != 0) {
         (this->m_pFxSystem)->Kill();
         this->m_pFxSystem = 0;

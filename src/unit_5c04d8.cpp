@@ -123,7 +123,7 @@ char* RpHAnimHierarchyGetMatrixArray(void* hier);      // 0x7f9920 (the hierarch
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
 void* RwFrameGetLTM(void* f);                          // 0x8251a0
 void* Func_5cb180(int model);                          // 0x5cb180 creates a cutscene object, returns it
-void Func_5cb260(const char* anim, void* object);      // 0x5cb260
+void Func_5cb260(const char* anim, CCutsceneObject* object);      // 0x5cb260
 
 extern float gSplineGap_9436e0;       // 0x9436e0 (32.0 ms)
 extern float gCutCamOffset_bfcccc[3]; // 0xbfcccc (the camera's cutscene offset)
@@ -3918,11 +3918,11 @@ void* Func_5cb000(char* atomic, void* data) {
 
 // fits the special model's col model (bounding sphere and box) to the clump, radius at most max(old, 20)
 // 0x5cb0b0
-void Func_5cb0b0(void* clump, int model) {
+void Func_5cb0b0(RwObject* clump, int model) {
     CColModel* cm = &gCutColModels[model - 300];
     float old = cm->m_boundSphereRadius;
     float r = old;
-    RpClumpForAllAtomics(clump, Func_5cb000, &r);
+    RpClumpForAllAtomics(((void*)clump), Func_5cb000, &r);
     if (old < 20.0f)
         old = 20.0f;
     if (old < r)
@@ -3942,7 +3942,7 @@ void* Func_5cb180(int model) {
         CColModel* cm = &gCutColModels[model - 300];
         gModelInfos[model]->SetColModel(cm, false);
         cm->m_boundSphereRadius = 0.0f;
-        Func_5cb0b0(gModelInfos[model]->m_pRwObject, model);
+        Func_5cb0b0((RwObject*)gModelInfos[model]->m_pRwObject, model);
     }
     CCutsceneObject* o = new CCutsceneObject; // CObject::operator new (0x5b90b0), 0x19c
     o->SetModelIndex(model);
@@ -3954,8 +3954,8 @@ void* Func_5cb180(int model) {
 extern int gPluginAnim;              // 0xbd6f4c
 // starts the animation anim on the cutscene object (added to its clump's animation list)
 // 0x5cb260
-void Func_5cb260(const char* anim, void* object) {
-    char* clump = *(char**)((char*)object + 0x18);
+void Func_5cb260(const char* anim, CCutsceneObject* object) {
+    char* clump = (char*)object->m_rwObject;
     CAnimBlendStaticAssociation* blk = gCutsceneAssocGroup.GetAnimation(anim);
     if (!blk)
         return;
@@ -4283,12 +4283,12 @@ void Func_5cc1d0() {
             return;
     }
     Func_5caa90();
-    void* obj; // sic: unset when the first model's animation is not its first
+    CCutsceneObject* obj; // sic: unset when the first model's animation is not its first
     for (int i = 0; i < gNumCutModels_c51058; i++) {
         if (!gCutAnimNotFirst_c4faa4[i])
-            obj = Func_5cb180(gCutModelIds_c50230[i]);
+            obj = (CCutsceneObject*)Func_5cb180(gCutModelIds_c50230[i]);
         if (gCutAnimNames_c502f8[i][0])
-            Func_5cb260(gCutAnimNames_c502f8[i], obj);
+            Func_5cb260(gCutAnimNames_c502f8[i], (CCutsceneObject*)((void*)obj));
     }
     for (int i = 0; i < gNumCutParticles_c5106c; i++) {
         CCutParticle* r = &gCutParticles_c4ede0[i];
@@ -4297,15 +4297,15 @@ void Func_5cc1d0() {
         void* parent = 0;
         gFx.Func_4a4ef0(m, &pos, &dir);
         if (r->object > 0 && r->object < gNumCutObjects_c51054 + 1) {
-            void* clump = ((CCutsceneObject*)g_c50f88[r->object - 1])->m_rwObject;
-            void* atomic = GetFirstAtomic(clump);
+            RwObject* clump = ((CCutsceneObject*)g_c50f88[r->object - 1])->m_rwObject;
+            void* atomic = GetFirstAtomic(((void*)clump));
             if (atomic && RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18))) {
                 int tag = atoi(r->bone);
-                void* hier = GetAnimHierarchyFromSkinClump(clump);
+                void* hier = GetAnimHierarchyFromSkinClump(((void*)clump));
                 int idx = RpHAnimIDGetIndex(hier, tag);
                 parent = RpHAnimHierarchyGetMatrixArray(hier) + idx * 0x40;
             } else {
-                void* f = GetFrameFromName(clump, r->bone);
+                void* f = GetFrameFromName(((void*)clump), r->bone);
                 if (f)
                     parent = RwFrameGetLTM(f);
             }
@@ -4429,7 +4429,7 @@ void DisableAllPedSpeech();                                                    /
 extern float gTimeStep_c0fd4c;                                                 // 0xc0fd4c
 extern CText gText;                                                            // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
-void Func_5cb0b0(void* clump, int model);                                      // 0x5cb0b0
+void Func_5cb0b0(RwObject* clump, int model);                                      // 0x5cb0b0
 extern unsigned char gActiveCam;                                               // 0xbfc4a1
 bool IsSkipPressed();                                                          // 0x4dfea0
 // per frame: finish loading (state 1), or run the cutscene (state 2): start-up steps, particle

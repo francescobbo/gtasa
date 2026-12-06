@@ -335,9 +335,9 @@ void SortOutStreamingAndMemory(CVector* pos, float heading);                    
 void Func_443ef0(int param_1, float param_2, float param_3, float param_4); // 0x443ef0
 void Func_568dc0();                                                // 0x568dc0
 
-static CVector* PosOf_445(char* e) {
-    char* m = *(char**)(e + 0x14);
-    return m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
+static CVector* PosOf_445(CPed* e) {
+    char* m = (char*)e->m_matrix;
+    return m ? (CVector*)(m + 0x30) : (CVector*)((char*)e + 4);
 }
 // the same with the matrix pointer read twice (a different inlined GetPosition in the original)
 static CVector* PosOfD_445(CPlayerPed* e) {
@@ -370,12 +370,12 @@ bool Func_444bb0(CPed* ped, CVector dir, float f) {
     }
     CPlayerPed* p1 = gPlayerInfo_444b[0].m_ped;
     CPlayerPed* p2 = gPlayerInfo_444b[1].m_ped;
-    float dist = (float)sqrt((PosOf_445(((char*)p1))->y - PosOf_445(((char*)p2))->y) * (PosOf_445(((char*)p1))->y - PosOf_445(((char*)p2))->y) +
-                             (PosOf_445(((char*)p1))->x - PosOf_445(((char*)p2))->x) * (PosOf_445(((char*)p1))->x - PosOf_445(((char*)p2))->x));
+    float dist = (float)sqrt((PosOf_445((CPed*)((char*)p1))->y - PosOf_445((CPed*)((char*)p2))->y) * (PosOf_445((CPed*)((char*)p1))->y - PosOf_445((CPed*)((char*)p2))->y) +
+                             (PosOf_445((CPed*)((char*)p1))->x - PosOf_445((CPed*)((char*)p2))->x) * (PosOf_445((CPed*)((char*)p1))->x - PosOf_445((CPed*)((char*)p2))->x));
     if (dist < g_9146a4_444 + f)
         return true;
-    CVector* a = PosOf_445(((char*)p1));
-    CVector* b = PosOf_445(((char*)p2));
+    CVector* a = PosOf_445((CPed*)((char*)p1));
+    CVector* b = PosOf_445((CPed*)((char*)p2));
     CVector d;
     d.x = a->x - b->x;
     d.y = a->y - b->y;
@@ -490,7 +490,7 @@ sw:
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)(char*)FindPlayerPed(-1));
                 CPlayerPed* e = FindPlayerPed(-1);
                 ((void(__thiscall*)(char*, CVector, int))(*(void***)e)[0x38 / 4])(((char*)e), gSkipPos_9e2374, 0);
-                CVector* q = PosOf_445((char*)FindPlayerPed(-1));
+                CVector* q = PosOf_445((CPed*)FindPlayerPed(-1));
                 q->z = (float)(FindGroundZFor2DCoord(gSkipPos_9e2374.x, gSkipPos_9e2374.y) + 1.0);
             }
             gSkipTimer_9e2354 = gTimeMs + 1500;
@@ -535,7 +535,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
             if (ve->m_status != 5)
                 ve->m_status = 4;
         } else
-            ((CVehicle*)(char*)veh)->RemovePassenger(((char*)ped));
+            ((CVehicle*)(char*)veh)->RemovePassenger((CPed*)((char*)ped));
     }
     ClearPrints(false);
     if (kind != 3)
@@ -544,7 +544,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     Func_44d3c0();
     Func_583470(gPlayerInfos[0].GetPos(&t), 4000.0f, true);
     ped = gPlayerInfos[0].m_ped;
-    pos = *PosOf_445(((char*)ped));
+    pos = *PosOf_445((CPed*)((char*)ped));
     if (ped->field_78c)
         ((CEntryExit*)ped->field_78c)->Func_441440(&pos);
     if (kind == 1)
@@ -563,7 +563,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
         gPlayerInfos[gPlayerIndex].m_nNumHoursDidntEat = 0;
     RestorePlayerStuffDuringResurrection((int*)gPlayerInfos[0].m_ped, rp.x, rp.y, rp.z, heading);
     ped = gPlayerInfos[0].m_ped;
-    CVector* p = PosOf_445(((char*)ped));
+    CVector* p = PosOf_445((CPed*)((char*)ped));
     SortOutStreamingAndMemory(p, ((CPlaceable*)ped)->GetHeading());
     g_bfc574 = 0.0f;
     gCamera.SetMotionBlur(0, 0, 0, 0, 0);
@@ -764,10 +764,10 @@ void UpdateGameLogic() {
             break;
     }
     if (g_9146a2 && gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
-        float d = (float)sqrt((PosOf_445((char*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) * (PosOf_445((char*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) +
-                              (PosOf_445((char*)gPlayerInfos[0].m_ped)->x - PosOfD_445(gPlayerInfos[1].m_ped)->x) * (PosOf_445((char*)gPlayerInfos[0].m_ped)->x - PosOfD_445(gPlayerInfos[1].m_ped)->x));
+        float d = (float)sqrt((PosOf_445((CPed*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) * (PosOf_445((CPed*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) +
+                              (PosOf_445((CPed*)gPlayerInfos[0].m_ped)->x - PosOfD_445(gPlayerInfos[1].m_ped)->x) * (PosOf_445((CPed*)gPlayerInfos[0].m_ped)->x - PosOfD_445(gPlayerInfos[1].m_ped)->x));
         if (d > g_9146a4_445) {
-            CVector* p = PosOf_445((char*)gPlayerInfos[0].m_ped);
+            CVector* p = PosOf_445((CPed*)gPlayerInfos[0].m_ped);
             CVector* q = PosOfD_445(gPlayerInfos[1].m_ped);
             CVector dir = Sub_445(*q, *p);
             dir.Normalise();
@@ -895,15 +895,15 @@ void UpdateTerritoryUnderControlPercentage() {
 // the zone info is one of the listed zones' (or the single one at 0x9147a8 with 0x9e2631); true when none
 // is listed
 // 0x446e80
-bool IsZoneInfoListed(char* zi) {
+bool IsZoneInfoListed(CZoneInfo* zi) {
     if (g_9e2631)
-        return zi == ((char(*)[0x11])&gZoneInfos)[g_9147a8_446];
+        return (char*)zi == ((char(*)[0x11])&gZoneInfos)[g_9147a8_446];
     int n = g_9e2634;
     if (n) {
         int i = 0;
         if (n > 0) {
             do {
-                if (zi == ((char(*)[0x11])&gZoneInfos)[*(unsigned short*)gZones[g_9e2608_446[i]]])
+                if ((char*)zi == ((char(*)[0x11])&gZoneInfos)[*(unsigned short*)gZones[g_9e2608_446[i]]])
                     return true;
                 i++;
             } while (i < n);
@@ -938,7 +938,7 @@ int ReleasePedsInAttackWave(char blips, char wander) {
     int count = 0;
     for (int i = pool->size; i;) {
         i--;
-        CPed* p = (CPed*)0;
+        CPed* p = 0;
         if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
             p = (CPed*)(((char*)pool->objects) + i * 0x7c4);
             if (p && (p->field_474 & 0x1000)) {
@@ -1305,7 +1305,7 @@ extern unsigned char gNextDraft_c2eff1[]; // 0xc2eff1
 void Func_443ef0(int param_1, float param_2, float param_3, float param_4) {
     CPlayerPed* iVar1;
     float fVar2;
-    void* pvVar3;
+    CTask* pvVar3;
     CPhysical* iVar4;
     CVector local;
 
@@ -1362,9 +1362,9 @@ void Func_4467b0(int param_1) {
 
 
 // 0x444a90
-void Func_444a90(int param_1) {
+void Func_444a90(CPed* param_1) {
     CWeapon* dst = gSavedWeapons;
-    CWeapon* src = ((CPed*)(intptr_t)param_1)->m_weapons;
+    CWeapon* src = ((CPed*)(intptr_t)(intptr_t)param_1)->m_weapons;
     do {
         *dst = *src; // 28-byte block copy (rep movsd)
         dst++;
@@ -1374,7 +1374,7 @@ void Func_444a90(int param_1) {
 
 // 0x4456e0
 void Func_4456e0(char param_1) {
-    void* pvVar1;
+    CPlayerPed* pvVar1;
     CWeapon* puVar2;
     int iVar3;
     CWeapon* puVar4;
@@ -1384,7 +1384,7 @@ void Func_4456e0(char param_1) {
     int iVar8;
     int iVar9;
 
-    pvVar1 = (char*)FindPlayerPed((int)(0));
+    pvVar1 = FindPlayerPed((int)(0));
     puVar2 = ((CPed*)pvVar1)->m_weapons;
     puVar4 = gSavedWeapons;
     do {
@@ -1396,24 +1396,24 @@ void Func_4456e0(char param_1) {
     if (param_1 != '\0') {
         iVar3 = 0;
         do {
-            pvVar1 = (char*)FindPlayerPed((int)(0));
-            if (*(int*)((intptr_t)pvVar1 + iVar3 + 0x5a0) != 0) {
+            pvVar1 = FindPlayerPed((int)(0));
+            if (*(int*)((intptr_t)(void*)pvVar1 + iVar3 + 0x5a0) != 0) {
                 iVar9 = 1;
-                pvVar1 = (char*)FindPlayerPed((int)(0));
-                iVar8 = *(int*)((intptr_t)pvVar1 + iVar3 + 0x5ac);
-                pvVar1 = (char*)FindPlayerPed((int)(0));
-                iVar7 = *(int*)((intptr_t)pvVar1 + iVar3 + 0x5a0);
-                pvVar1 = (char*)FindPlayerPed((int)(1));
+                pvVar1 = FindPlayerPed((int)(0));
+                iVar8 = *(int*)((intptr_t)(void*)pvVar1 + iVar3 + 0x5ac);
+                pvVar1 = FindPlayerPed((int)(0));
+                iVar7 = *(int*)((intptr_t)(void*)pvVar1 + iVar3 + 0x5a0);
+                pvVar1 = FindPlayerPed((int)(1));
                 ((CPed*)(pvVar1))->GiveWeapon((int)(iVar9), (int)(iVar7), (int)(iVar8));
             }
             iVar3 = iVar3 + 0x1c;
         } while (iVar3 < 0x16c);
-        pvVar1 = (char*)FindPlayerPed((int)(0));
-        ((CPlayerPed*)(pvVar1))->PickWeaponAllowedFor2Player();
-        pvVar1 = (char*)FindPlayerPed((int)(0));
-        iVar3 = *(int*)((intptr_t)pvVar1 + 0x480);
-        pvVar1 = (char*)FindPlayerPed((int)(1));
-        unsigned char* dst = (unsigned char*)*(int*)((intptr_t)pvVar1 + 0x480);
+        pvVar1 = FindPlayerPed((int)(0));
+        ((pvVar1))->PickWeaponAllowedFor2Player();
+        pvVar1 = FindPlayerPed((int)(0));
+        iVar3 = *(int*)((intptr_t)(void*)pvVar1 + 0x480);
+        pvVar1 = FindPlayerPed((int)(1));
+        unsigned char* dst = (unsigned char*)*(int*)((intptr_t)(void*)pvVar1 + 0x480);
         dst[0x20] = *(unsigned char*)(iVar3 + 0x20);
     }
     return;
@@ -1543,8 +1543,8 @@ void ChangeBlipColour(int, unsigned int);                                       
 void GenerateNewOne(float, float, float, unsigned short, int, int, int, int, int);                                      // 0x45b650
 int Func_632290(int);                                                                                                // 0x632290
 void* Draft_42d630(int modelIndex, float x, float y, float z);                                                                           // 0x42d630
-char Func_4317b0_41e(char*, CVector*, int, int);                                                                       // 0x4317b0
-void SetUpCarOccupants(int, int, int, int, int, int);                                                                      // 0x422980
+char Func_4317b0_41e(CEntity*, CVector*, int, int);                                                                       // 0x4317b0
+void SetUpCarOccupants(CVehicle*, int, int, int, int, int);                                                                      // 0x422980
 unsigned GetPedTypeBit(int);                                                                                           // 0x6251d0
 CVehicle* CreateCar(int, float, float, float, int);                                                                     // 0x434170
 unsigned char* GetZoneInfo(CVector*, CZone**);                                                                        // 0x585e90
@@ -1756,13 +1756,13 @@ void ResetStuffUponResurrection() {
     Func_583470(me->GetPos(&tmp), gConst_8a3010_d, true);
     CGameLogic_PassTime(0x2d0);
     CPlayerPed* ped = me->m_ped;
-    CVector* p = PosOf_445((char*)ped);
+    CVector* p = PosOf_445((CPed*)ped);
     float headingDeg = ped->m_fCurrentRotation * g_8a2b68 / g_8a1fa8;
     CVector pos = *p;
     RestorePlayerStuffDuringResurrection((int*)ped, pos.x, pos.y, pos.z, headingDeg);
     CPlayerPed* ped2 = me->m_ped;
     float h = HeadingInline_445((CPlaceable*)ped2);
-    CVector* p2 = PosOf_445((char*)ped2);
+    CVector* p2 = PosOf_445((CPed*)ped2);
     SortOutStreamingAndMemory(p2, h);
     g_bfc574 = 0.0f;
     gCamera.SetMotionBlur(0, 0, 0, 0, 0);
@@ -2206,7 +2206,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                     g_9e25c8_d->RegisterReference(&g_9e25c8_d);
                     CVector p2;
                     // sic: the original pushes only these two of the four arguments (the callee reads the other two off the caller's stack)
-                    Func_4317b0_41e((char*)g_9e25c8_d, ((CVector*)FindPlayerCoors_560ce0((float*)&p2, -1)), 0, 0);
+                    Func_4317b0_41e((CEntity*)g_9e25c8_d, ((CVector*)FindPlayerCoors_560ce0((float*)&p2, -1)), 0, 0);
                     g_9e25c8_d->m_vehicleLowerFlagBytes[1] |= 8; // +0x42d
                     *((unsigned char*)g_9e25c8_d + 0x3ba) = 0x3d;
                     *((unsigned char*)g_9e25c8_d + 0x3d0) = 10;
@@ -2215,7 +2215,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                     g_9e25c8_d->m_typeStatus = (g_9e25c8_d->m_typeStatus & 7) | 0x18;
                     g_9e25c8_d->m_vehicleLowerFlagBytes[0] |= 0x40;
                     *((unsigned char*)g_9e25c8_d + 0x3dd) = 0x1e;
-                    SetUpCarOccupants((int)(intptr_t)g_9e25c8_d, g_9e2624_446 + 0xe, 1, 0, 0, 1);
+                    SetUpCarOccupants(g_9e25c8_d, g_9e2624_446 + 0xe, 1, 0, 0, 1);
                     if (g_9e25c8_d->m_driver != 0) {
                         ((CPedIntelligence*)g_9e25c8_d->m_driver)->SetPedDecisionMakerType(-1);
                     }
@@ -2389,7 +2389,7 @@ bool AttackWaveOvercome() {
                     ped->SetCharCreatedBy(1);
                 } else {
                     alive++;
-                    CVector* pPos = PosOf_445(((char*)ped));
+                    CVector* pPos = PosOf_445(ped);
                     CVector playerPos;
                     CVector* pp = ((CVector*)FindPlayerCoors_560ce0((float*)&playerPos, -1));
                     float dist, dx, dy;
@@ -2469,10 +2469,10 @@ void StartOffensiveGangWar() {
     CVector tmp;
     CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&tmp, -1));
     g_9e2648_d = *p;
-    unsigned char* info = GetZoneInfo(&g_9e2648_d, &g_9e2628_4495);
+    CZoneInfo* info = (CZoneInfo*)GetZoneInfo(&g_9e2648_d, &g_9e2628_4495);
     g_9e2620_d = g_9e263c;
-    g_9e262c_d = info;
-    if (!IsZoneInfoListed((char*)info)) {
+    g_9e262c_d = (unsigned char*)info;
+    if (!IsZoneInfoListed(info)) {
         g_9e25fc = 0.0f;
         return;
     }
@@ -2481,7 +2481,7 @@ void StartOffensiveGangWar() {
     unsigned int best2 = 0;
     for (int i = 0; i < 10; i++) {
         if (i != 1) {
-            unsigned int val = info[i];
+            unsigned int val = ((unsigned char*)info)[i];
             totalRival += (int)val;
             if (val > best1) {
                 g_9e25f0_d = g_9e2624_446;
@@ -2515,11 +2515,11 @@ void StartOffensiveGangWar() {
             g_9e25f0_d = g_9e2624_446;
         }
         TellGangMembersTo(0);
-        info[0xf] = (info[0xf] & 0xdf) | 0x40;
-        info[0xb] = 0xff;
-        info[0xc] = 0;
-        info[0xd] = 0;
-        info[0xe] = 0xa0;
+        info->m_popFlags = (info->m_popFlags & 0xdf) | 0x40;
+        info->ZoneColor[0] = 0xff;
+        info->ZoneColor[1] = 0;
+        info->ZoneColor[2] = 0;
+        info->ZoneColor[3] = 0xa0;
         g_9e25c8_d = 0;
     }
 }

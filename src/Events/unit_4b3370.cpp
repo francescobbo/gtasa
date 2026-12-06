@@ -165,11 +165,11 @@ CEventEditableResponse::CEventEditableResponse() : m_bAddToEventGroup(true), fie
 // event may be passed on (+0xc): a copy (+0xe = 200, +0xc clear) goes to the event group of the
 // vehicle's driver (+0x460) and of each passenger (+0x464, count byte +0x488) other than the ped
 // 0x4b3ca0
-bool CEventEditableResponse::InformVehicleOccupants(void* ped) {
-    if ((((CPed*)ped)->m_nPedFlags & 0x100) && DoInformVehicleOccupants(ped) && m_bAddToEventGroup) {
-        CVehicle* veh = ((CPed*)ped)->m_pVehicle;
+bool CEventEditableResponse::InformVehicleOccupants(CPed* ped) {
+    if ((ped->m_nPedFlags & 0x100) && DoInformVehicleOccupants(((void*)ped)) && m_bAddToEventGroup) {
+        CVehicle* veh = ped->m_pVehicle;
         CPed* leader = veh->m_driver;
-        if (leader && leader != ped) {
+        if (leader && leader != (void*)ped) {
             CEventEditableResponse* e = (CEventEditableResponse*)Clone();
             e->field_e = 200;
             e->m_bAddToEventGroup = false;
@@ -178,7 +178,7 @@ bool CEventEditableResponse::InformVehicleOccupants(void* ped) {
         }
         for (int i = 0; i < veh->m_nMaxPassengers; i++) {
             CPed* m = veh->m_passengers[i];
-            if (m && m != ped) {
+            if (m && m != (void*)ped) {
                 CEventEditableResponse* e = (CEventEditableResponse*)Clone();
                 e->field_e = 200;
                 e->m_bAddToEventGroup = false;
@@ -196,11 +196,11 @@ bool CEventEditableResponse::WillRespond() { return 200 != field_e; }
 extern const char gEventEditableName_8a4610[]; // 0x8a4610 (the look-at's debug name)
 // the ped looks at the event's source entity for 2 s (at its head, bone 5, when that is a ped)
 // 0x4b3db0
-void CEventEditableResponse::TriggerLookAt(void* ped) {
-    char* src = (char*)GetSourceEntity();
+void CEventEditableResponse::TriggerLookAt(CPed* ped) {
+    CEntity* src = (CEntity*)GetSourceEntity();
     if (!src)
         return;
-    gIkMgr.Func_636750(gEventEditableName_8a4610, (CPed*)ped, (CEntity*)src, 2000, (src[0x36] & 7) == 3 ? 5 : -1, 0, 1,
+    gIkMgr.Func_636750(gEventEditableName_8a4610, ped, src, 2000, ((char)src->m_typeStatus & 7) == 3 ? 5 : -1, 0, 1,
                                 0.25f, 500, 3, 0);
 }
 
@@ -1636,8 +1636,8 @@ bool CEventFireNearby::TakesPriorityOver(CEvent* other) { return true; }
 // sound level heard at pos: Vfunc12 minus 10 log10(d^2) and d / 100 for the distance d (at least
 // 1, 1000 if unknown) to the event's position (type 62) or source entity; 0 if from another entity
 // 0x4ba280
-float CEventEditableResponse::Func_4ba280(void* entity, CVector* pos) {
-    if (entity && GetSourceEntity() != entity)
+float CEventEditableResponse::Func_4ba280(CPed* entity, CVector* pos) {
+    if (entity && GetSourceEntity() != (void*)entity)
         return 0.0f;
     if (GetLocalSoundLevel() == 0.0f)
         return 0.0f;
@@ -1737,13 +1737,13 @@ void Func_4ba570() {
 // true for a building flagged 0x400000 at +0x1c, or one whose model's bounding box (col model +0x14)
 // is low (under 2) and narrow (under 6) in x or y, or narrow in both
 // 0x4bacc0
-bool Func_4bacc0(void* building) {
-    if (((CEntity*)building)->m_flags & 0x400000)
+bool Func_4bacc0(CEntity* building) {
+    if (building->m_flags & 0x400000)
         return true;
     CVector bmin, bmax;
     CVector size;
     {
-        CColModel* bb = gModelInfos[((CEntity*)building)->m_modelIndex]->m_pColModel;
+        CColModel* bb = gModelInfos[building->m_modelIndex]->m_pColModel;
         bmin = bb->m_vecMin;
         bmax = bb->m_vecMax;
     }
@@ -1766,8 +1766,8 @@ template <class T>
 static inline T& At_4bb(void* base, int off) { return *(T*)((char*)base + off); }
 // Thiscall wrappers: the drafts pass the receiver first; these forward it as `this` (ecx).
 // 0x61d2d0 / 0x61d310 take the ped's intelligence (ped +0x47c)
-static inline void* Func_61d2d0_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetTaskFighting(); }
-static inline void* Func_61d310_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetTaskUseGun(); }
+static inline void* Func_61d2d0_4bb(CPed* ped) { return (ped)->GetIntelligence()->GetTaskFighting(); }
+static inline void* Func_61d310_4bb(CPed* ped) { return (ped)->GetIntelligence()->GetTaskUseGun(); }
 // 0x4c1cf0 on the ped's event handler (intelligence +0x38)
 static inline void* Func_4c1cf0_4bb(CPed* ped) { return (ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent(); }
 // 0x5539e0 ApplyMoveForce after a 2D push direction from `by` towards/away from `p` (0x451f20 normalises it)
@@ -1789,15 +1789,15 @@ float GetStatModifier(int which);                                               
 void* FirstAssocWithFlag(void* clump, int flags);                                                                                            // 0x4e09a0
 int RandomRange(int lo, int hi);                                                                                                             // 0x407320
 bool PedsInSameGroup(void* a, void* b);                                                                                                      // 0x613ac0
-static inline char* TaskMgrOf_4bb(char* ped) { return *(char**)(ped + 0x47c) + 4; }
+static inline char* TaskMgrOf_4bb(CPed* ped) { return (char*)ped->m_intelligence + 4; }
 
 // 0x4bb140
 bool CEventDamage::AffectsPed(void* p) {
     CEventDamage* ev = this;
     char* ped = (char*)p;
     CPlayerPed* player;
-    char* by;
-    char* r;
+    CEntity* by;
+    CTask* r;
     float d[3];
     float dot;
     unsigned char cl;
@@ -1812,10 +1812,10 @@ bool CEventDamage::AffectsPed(void* p) {
         return false;
     player = FindPlayerPed(-1);
     if (ped == (char*)player) {
-        by = At_4bb<char*>(((char*)ev), 0x14);
-        if (by && (by[0x36] & 7) == 3 && At_4bb<int>(by, 0x598) == 8 && At_4bb<int>(((char*)ev), 0x1c) >= 0x10) {
-            r = (char*)((CTaskManager*)TaskMgrOf_4bb(by))->FindActiveTaskByType(1000);
-            if (!r || At_4bb<void*>(r, 0x10) != (void*)ped)
+        by = (CEntity*)At_4bb<char*>(((char*)ev), 0x14);
+        if (by && ((char)by->m_typeStatus & 7) == 3 && At_4bb<int>(((char*)by), 0x598) == 8 && At_4bb<int>(((char*)ev), 0x1c) >= 0x10) {
+            r = ((CTaskManager*)TaskMgrOf_4bb((CPed*)((char*)by)))->FindActiveTaskByType(1000);
+            if (!r || At_4bb<void*>(((char*)r), 0x10) != (void*)ped)
                 return false;
         }
     }
@@ -1842,29 +1842,29 @@ bool CEventDamage::AffectsPed(void* p) {
     if (cl != 0)
         goto L_3d8;
     if (At_4bb<int>(((char*)ev), 0x1c) == 0x17) {
-        by = At_4bb<char*>(((char*)ev), 0x14);
-        if (!by || (by[0x36] & 7) != 3)
+        by = (CEntity*)At_4bb<char*>(((char*)ev), 0x14);
+        if (!by || ((char)by->m_typeStatus & 7) != 3)
             return false;
         if ((At_4bb<unsigned char>(((char*)ev), 0x25) & 8) == 0)
             return false;
         if ((At_4bb<unsigned>(ped, 0x46c) & 0x100) == 0)
             return false;
     }
-    by = At_4bb<char*>(((char*)ev), 0x14);
-    if (!by || (by[0x36] & 7) != 3)
+    by = (CEntity*)At_4bb<char*>(((char*)ev), 0x14);
+    if (!by || ((char)by->m_typeStatus & 7) != 3)
         goto L_3d8;
-    if (!((CTaskManager*)TaskMgrOf_4bb(by))->Func_6ad8d0())
+    if (!((CTaskManager*)TaskMgrOf_4bb((CPed*)((char*)by)))->Func_6ad8d0())
         goto L_3d8;
     {
-        CTask* t2 = ((CTaskManager*)TaskMgrOf_4bb(by))->Func_6ad8d0();
+        CTask* t2 = ((CTaskManager*)TaskMgrOf_4bb((CPed*)((char*)by)))->Func_6ad8d0();
         if (t2->GetTaskType() == 0x403) {
             float* pf6 = At_4bb<char*>(ped, 0x14) ? (float*)(At_4bb<char*>(ped, 0x14) + 0x30) : (float*)(ped + 4);
-            float* pf5 = At_4bb<char*>(by, 0x14) ? (float*)(At_4bb<char*>(by, 0x14) + 0x30) : (float*)(by + 4);
+            float* pf5 = At_4bb<char*>(((char*)by), 0x14) ? (float*)(At_4bb<char*>(((char*)by), 0x14) + 0x30) : &by->m_placement.x;
             d[0] = pf5[0] - pf6[0];
             d[1] = pf5[1] - pf6[1];
             d[2] = pf5[2] - pf6[2];
             ((CVector*)d)->Normalise();
-            float f = ((CPedIntelligence*)At_4bb<void*>(ped, 0x47c))->CanSeeEntityWithLights((CEntity*)by, 0);
+            float f = ((CPedIntelligence*)At_4bb<void*>(ped, 0x47c))->CanSeeEntityWithLights(by, 0);
             if (f <= *(float*)0x008a1d68)
                 return false;
             dot = DotProduct(*(CVector*)(At_4bb<char*>(ped, 0x14) + 0x10), *(CVector*)d);
@@ -1874,10 +1874,10 @@ bool CEventDamage::AffectsPed(void* p) {
     }
     // fall through to the common tail
 L_3d8:
-    by = At_4bb<char*>(((char*)ev), 0x14);
-    if (!by || (by[0x36] & 7) != 3 || ((CPed*)by)->IsPlayer()) {
+    by = (CEntity*)At_4bb<char*>(((char*)ev), 0x14);
+    if (!by || ((char)by->m_typeStatus & 7) != 3 || ((CPed*)by)->IsPlayer()) {
         // L_415 is reached on any of the above
-    } else if (PedsInSameGroup(ped, by) && At_4bb<int>(((char*)ev), 0x1c) != 0x33) {
+    } else if (PedsInSameGroup(ped, ((char*)by)) && At_4bb<int>(((char*)ev), 0x1c) != 0x33) {
         return false;
     }
     {
@@ -1896,55 +1896,55 @@ L_3d8:
 
 // 0x4bb600
 void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
-    char* ev = (char*)this;
+    CEventDamage* ev = this;
     CPed* p = ped;
     char flag = (char)a;
     float vec[3] = {0.0f, 0.0f, 0.0f};
     float local_8 = 0.0f;
-    char* iv7 = 0;
+    CTask* iv7 = 0;
     unsigned char cc;
     int t;
     CTask* vt;
-    At_4bb<unsigned>(ev, 0x30) = *(unsigned*)0x008a24b8;
-    At_4bb<unsigned>(ev, 0x34) = 0x3f800000u;
-    At_4bb<int>(ev, 0x28) = 0;
-    At_4bb<int>(ev, 0x2c) = 0xf;
+    At_4bb<unsigned>(((char*)ev), 0x30) = *(unsigned*)0x008a24b8;
+    At_4bb<unsigned>(((char*)ev), 0x34) = 0x3f800000u;
+    At_4bb<int>(((char*)ev), 0x28) = 0;
+    At_4bb<int>(((char*)ev), 0x2c) = 0xf;
     if (At_4bb<unsigned>(((char*)p), 0x46c) & 0x100)
         goto set_bf;
-    if (flag && ((CTaskManager*)TaskMgrOf_4bb(((char*)p)))->Func_6ad8d0()) {
-        vt = ((CTaskManager*)TaskMgrOf_4bb(((char*)p)))->Func_6ad8d0();
-        if (!vt->MakeAbortable(((char*)p), 1, ev))
+    if (flag && ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0()) {
+        vt = ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0();
+        if (!vt->MakeAbortable(((char*)p), 1, ((char*)ev)))
             goto set_bf;
     }
-    t = At_4bb<int>(ev, 0x1c);
+    t = At_4bb<int>(((char*)ev), 0x1c);
     if (t == 0x35 || ((At_4bb<unsigned>(((char*)p), 0x40) & 0x100) && (At_4bb<unsigned char>(((char*)p), 0x46c) & 1) == 0)) {
-        At_4bb<int>(ev, 0x2c) = 0x8c;
+        At_4bb<int>(((char*)ev), 0x2c) = 0x8c;
         return;
     }
-    if (At_4bb<char*>(ev, 0x14) && (At_4bb<char*>(ev, 0x14)[0x36] & 7) == 3)
-        iv7 = (char*)Func_61d2d0_4bb(At_4bb<void*>(ev, 0x14));
+    if (At_4bb<char*>(((char*)ev), 0x14) && (At_4bb<char*>(((char*)ev), 0x14)[0x36] & 7) == 3)
+        iv7 = (CTask*)Func_61d2d0_4bb((CPed*)At_4bb<void*>(((char*)ev), 0x14));
     p->GetBonePosition_600510((CVector*)vec, 5, false);
     {
         float* pp = At_4bb<char*>(((char*)p), 0x14) ? (float*)(At_4bb<char*>(((char*)p), 0x14) + 0x30) : &p->m_placement.x;
-        if (vec[2] < pp[2] - *(double*)0x008a1fc0 && ((CTaskManager*)TaskMgrOf_4bb(((char*)p)))->GetSimplestActiveTask()) {
-            CTask* tk = ((CTaskManager*)TaskMgrOf_4bb(((char*)p)))->GetSimplestActiveTask();
+        if (vec[2] < pp[2] - *(double*)0x008a1fc0 && ((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask()) {
+            CTask* tk = ((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask();
             if (tk->GetTaskType() == 0xcf || tk->GetTaskType() == 0xcd) {
-                At_4bb<unsigned char>(ev, 0x25) |= 2;
-                At_4bb<int>(ev, 0x2c) = (FirstAssocWithFlag(At_4bb<void*>(((char*)p), 0x18), 0x800) ? 3 : 0) + 0x24;
+                At_4bb<unsigned char>(((char*)ev), 0x25) |= 2;
+                At_4bb<int>(((char*)ev), 0x2c) = (FirstAssocWithFlag(At_4bb<void*>(((char*)p), 0x18), 0x800) ? 3 : 0) + 0x24;
                 return;
             }
         }
     }
-    cc = At_4bb<unsigned char>(ev, 0x24);
-    if (cc == 0 && iv7 && ((CTaskSimpleFight*)iv7)->Func_4b3510() &&At_4bb<signed char>(iv7, 0x24) > 3 &&
-        At_4bb<signed char>(iv7, 0x25) < 3) {
-        At_4bb<int>(ev, 0x28) = ((CTaskSimpleFight*)iv7)->GetComboAnimGroup();
-        At_4bb<unsigned>(ev, 0x30) = *(unsigned*)0x008a1f5c;
+    cc = At_4bb<unsigned char>(((char*)ev), 0x24);
+    if (cc == 0 && iv7 && ((CTaskSimpleFight*)iv7)->Func_4b3510() &&At_4bb<signed char>(((char*)iv7), 0x24) > 3 &&
+        At_4bb<signed char>(((char*)iv7), 0x25) < 3) {
+        At_4bb<int>(((char*)ev), 0x28) = ((CTaskSimpleFight*)iv7)->GetComboAnimGroup();
+        At_4bb<unsigned>(((char*)ev), 0x30) = *(unsigned*)0x008a1f5c;
         local_8 = 1.0f;
-        At_4bb<int>(ev, 0x2c) = (int)At_4bb<signed char>(iv7, 0x25) + 0xdb;
+        At_4bb<int>(((char*)ev), 0x2c) = (int)At_4bb<signed char>(((char*)iv7), 0x25) + 0xdb;
         goto switch_13;
     }
-    switch (At_4bb<int>(ev, 0x1c)) {
+    switch (At_4bb<int>(((char*)ev), 0x1c)) {
         case 0:
         case 1:
         case 3:
@@ -1959,20 +1959,20 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
         case 0xe:
         case 0xf:
         case_4:
-            if (At_4bb<char>(ev, 0x41) == 0) {
+            if (At_4bb<char>(((char*)ev), 0x41) == 0) {
                 switch (cc) {
-                    case 0: At_4bb<int>(ev, 0x2c) = 0x18; break;
-                    case 1: At_4bb<int>(ev, 0x2c) = 0x19; break;
-                    case 2: At_4bb<int>(ev, 0x2c) = 0x1a; break;
-                    case 3: At_4bb<int>(ev, 0x2c) = 0x1b; break;
+                    case 0: At_4bb<int>(((char*)ev), 0x2c) = 0x18; break;
+                    case 1: At_4bb<int>(((char*)ev), 0x2c) = 0x19; break;
+                    case 2: At_4bb<int>(((char*)ev), 0x2c) = 0x1a; break;
+                    case 3: At_4bb<int>(((char*)ev), 0x2c) = 0x1b; break;
                     default: break;
                 }
             } else {
-                At_4bb<int>(ev, 0x2c) = 0x13;
+                At_4bb<int>(((char*)ev), 0x2c) = 0x13;
                 local_8 = 0.0f;
             }
             {
-                char* in = At_4bb<char*>(ev, 0x14);
+                char* in = At_4bb<char*>(((char*)ev), 0x14);
                 if (in && (in[0x36] & 7) == 3 && At_4bb<char*>(in, 0x480)) {
                     char* intel = At_4bb<char*>(in, 0x480);
                     if ((intel[0x34] & 2) == 0)
@@ -1996,16 +1996,16 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
         case 0x27:
         case 0x33:
             if (cc <= 3)
-                At_4bb<int>(ev, 0x2c) = 0x18 + cc;
+                At_4bb<int>(((char*)ev), 0x2c) = 0x18 + cc;
             else
-                At_4bb<int>(ev, 0x2c) = 0xf;
+                At_4bb<int>(((char*)ev), 0x2c) = 0xf;
             break;
         case 0x11:
         case 0x12:
         case 0x25:
         case 0x29:
         case 0x2a:
-            At_4bb<int>(ev, 0x2c) = 0xf;
+            At_4bb<int>(((char*)ev), 0x2c) = 0xf;
             break;
         case 0x16:
         case 0x17:
@@ -2029,70 +2029,70 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
         case 0x1f:
             local_8 = *(float*)0x008a1e20;
         case_16:
-            if (At_4bb<char>(ev, 0x41) == 0) {
+            if (At_4bb<char>(((char*)ev), 0x41) == 0) {
                 if (local_8 <= 0.0f)
-                    At_4bb<int>(ev, 0x2c) = 0xf;
+                    At_4bb<int>(((char*)ev), 0x2c) = 0xf;
                 else if (cc <= 3)
-                    At_4bb<int>(ev, 0x2c) = 0x18 + cc;
+                    At_4bb<int>(((char*)ev), 0x2c) = 0x18 + cc;
                 else
-                    At_4bb<int>(ev, 0x2c) = 0xf;
+                    At_4bb<int>(((char*)ev), 0x2c) = 0xf;
             } else {
                 local_8 = 0.0f;
-                At_4bb<int>(ev, 0x2c) = 0xf;
+                At_4bb<int>(((char*)ev), 0x2c) = 0xf;
             }
             break;
         case 0x31:
         case 0x32:
             if (cc == 0)
-                At_4bb<int>(ev, 0x2c) = At_4bb<int>(ev, 0x20) == 5 ? 0x16 : (At_4bb<int>(ev, 0x20) != 6 ? 0x1a : 0x17);
+                At_4bb<int>(((char*)ev), 0x2c) = At_4bb<int>(((char*)ev), 0x20) == 5 ? 0x16 : (At_4bb<int>(((char*)ev), 0x20) != 6 ? 0x1a : 0x17);
             else if (cc == 1)
-                At_4bb<int>(ev, 0x2c) = 0x19;
+                At_4bb<int>(((char*)ev), 0x2c) = 0x19;
             else if (cc == 2)
-                At_4bb<int>(ev, 0x2c) = At_4bb<int>(ev, 0x20) == 5 ? 0x16 : (At_4bb<int>(ev, 0x20) != 6) + 0x17;
+                At_4bb<int>(((char*)ev), 0x2c) = At_4bb<int>(((char*)ev), 0x20) == 5 ? 0x16 : (At_4bb<int>(((char*)ev), 0x20) != 6) + 0x17;
             else if (cc == 3)
-                At_4bb<int>(ev, 0x2c) = 0x1b;
+                At_4bb<int>(((char*)ev), 0x2c) = 0x1b;
             break;
         case 0x35:
-            At_4bb<int>(ev, 0x2c) = 0x8c;
+            At_4bb<int>(((char*)ev), 0x2c) = 0x8c;
             break;
         case 0x36:
-            At_4bb<int>(ev, 0x2c) = 0x11;
+            At_4bb<int>(((char*)ev), 0x2c) = 0x11;
             break;
         default:
             break;
     }
 switch_13:
     if (*(unsigned char*)0x009e0c9b != 0) {
-        t = At_4bb<int>(ev, 0x1c);
+        t = At_4bb<int>(((char*)ev), 0x1c);
         if (t == 0 || t == 1 || t == 0x2e)
             local_8 = (float)(local_8 * *(double*)0x008a1d50);
     }
-    if (0.0f < local_8 && At_4bb<char*>(ev, 0x14)) {
-        PushAway_4bb(p, At_4bb<char*>(ev, 0x14), (float)(local_8 * *(double*)0x008a53b8));
+    if (0.0f < local_8 && At_4bb<char*>(((char*)ev), 0x14)) {
+        PushAway_4bb(p, At_4bb<char*>(((char*)ev), 0x14), (float)(local_8 * *(double*)0x008a53b8));
     }
     return;
 set_bf:
-    At_4bb<int>(ev, 0x2c) = 0xbf;
+    At_4bb<int>(((char*)ev), 0x2c) = 0xbf;
 }
 
 // 0x4bbb40
 void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
-    char* ev = (char*)this;
+    CEventDamage* ev = this;
     CPed* p = ped;
     char flag = (char)a;
     float fVal = 0.0f;
     float strength = 0.0f;
     float mult = 1.0f;
     float dx = 0.0f, dy = 0.0f;
-    char* c = 0;
-    char* tk18 = 0;
+    CTask* c = 0;
+    CTask* tk18 = 0;
     char* intel = 0;
     CEvent* piVar5 = 0;
     bool local7 = false;
     bool hi6;
     bool bVar14 = false;
     bool X;
-    int t = At_4bb<int>(ev, 0x1c);
+    int t = At_4bb<int>(((char*)ev), 0x1c);
     int hi534 = At_4bb<int>(((char*)p), 0x534);
     int iVar6 = 0;
     int iVar9 = 0;
@@ -2104,18 +2104,18 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
     if ((At_4bb<unsigned>(((char*)p), 0x46c) & 0x100) && At_4bb<int>(((char*)p), 0x58c) != 0) {
         unsigned* row = (unsigned*)GetWeaponInfo_7771e0(t, 1);
         if ((*row == 0 && t != 0 && t != 1 && t != 0x2e) || *(short*)((char*)row + 0x22) > 0x32)
-            At_4bb<unsigned char>(ev, 0x25) |= 2;
-        At_4bb<int>(ev, 0x2c) = 0xbf;
+            At_4bb<unsigned char>(((char*)ev), 0x25) |= 2;
+        At_4bb<int>(((char*)ev), 0x2c) = 0xbf;
         return;
     }
     hi6 = (t == 0x18 || t == 0x19 || t == 0x1a || t == 0x1b || t == 0x21);
     if (At_4bb<unsigned char>(((char*)p), 0x478) & 4)
         hi6 = false;
-    if (At_4bb<char*>(ev, 0x14) && (At_4bb<char*>(ev, 0x14)[0x36] & 7) == 3) {
-        c = (char*)Func_61d2d0_4bb(At_4bb<void*>(ev, 0x14));
+    if (At_4bb<char*>(((char*)ev), 0x14) && (At_4bb<char*>(((char*)ev), 0x14)[0x36] & 7) == 3) {
+        c = (CTask*)Func_61d2d0_4bb((CPed*)At_4bb<void*>(((char*)ev), 0x14));
         if (!c)
-            tk18 = (char*)Func_61d310_4bb(At_4bb<void*>(ev, 0x14));
-        intel = At_4bb<char*>(At_4bb<char*>(ev, 0x14), 0x480);
+            tk18 = (CTask*)Func_61d310_4bb((CPed*)At_4bb<void*>(((char*)ev), 0x14));
+        intel = At_4bb<char*>(At_4bb<char*>(((char*)ev), 0x14), 0x480);
         if (intel) {
             if ((intel[0x34] & 2) == 0)
                 mult = (float)(GetStatModifier(4) * *(double*)0x008a1dd0 + *(double*)0x008a1dd0);
@@ -2123,17 +2123,17 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
                 mult = *(float*)0x008a1f38;
         }
     }
-    cc = At_4bb<unsigned char>(ev, 0x24);
+    cc = At_4bb<unsigned char>(((char*)ev), 0x24);
     p->GetBonePosition_600510((CVector*)vec, 5, false);
-    CTask* piv = ((CTaskManager*)TaskMgrOf_4bb(((char*)p)))->GetSimplestActiveTask();
+    CTask* piv = ((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask();
     {
         float* pp = At_4bb<char*>(((char*)p), 0x14) ? (float*)(At_4bb<char*>(((char*)p), 0x14) + 0x30) : &p->m_placement.x;
         bool cond = pp[2] <= vec[2] || p->IsPlayer() || piv == 0 ||
                     (piv->GetTaskType() != 0xcf && piv->GetTaskType() != 0xcd);
         if (cond) {
-            if (At_4bb<int>(ev, 0x20) == 3) {
+            if (At_4bb<int>(((char*)ev), 0x20) == 3) {
                 bVar14 = false;
-                if (tk18 == 0 || tk18[0x10] != 5) {
+                if (tk18 == 0 || ((char*)tk18)[0x10] != 5) {
                     if (hi6 && !p->IsPlayer())
                         bVar14 = true;
                 } else {
@@ -2142,60 +2142,60 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
                         bVar14 = false;
                 }
                 if ((At_4bb<unsigned char>(((char*)p), 0x478) & 4) == 0 && (At_4bb<unsigned>(((char*)p), 0x46c) & 0x4000000) == 0 &&
-                    At_4bb<int>(((char*)p), 0xfc) == 0 && bVar14 && At_4bb<char*>(ev, 0x14) != 0) {
+                    At_4bb<int>(((char*)p), 0xfc) == 0 && bVar14 && At_4bb<char*>(((char*)ev), 0x14) != 0) {
                     strength = *(float*)0x008a4560;
                 } else if (t > 8 || *(double*)0x008a1d60 <= At_4bb<float>(((char*)p), 0x540)) {
-                    if ((t != 0x36 || At_4bb<char*>(ev, 0x14) == 0 || (At_4bb<char*>(ev, 0x14)[0x36] & 7) != 4) &&
-                        ((c == 0 || c[0x25] != 4) || p->IsPlayer() || hi534 < 5))
+                    if ((t != 0x36 || At_4bb<char*>(((char*)ev), 0x14) == 0 || (At_4bb<char*>(((char*)ev), 0x14)[0x36] & 7) != 4) &&
+                        ((c == 0 || ((char*)c)[0x25] != 4) || p->IsPlayer() || hi534 < 5))
                         goto L_bdcd;
                 } else {
                     strength = (float)(mult * *(double*)0x008a1f28);
                 }
-                At_4bb<unsigned char>(ev, 0x25) |= 2;
+                At_4bb<unsigned char>(((char*)ev), 0x25) |= 2;
             }
         } else {
-            At_4bb<unsigned char>(ev, 0x25) |= 2;
-            At_4bb<int>(ev, 0x2c) = (FirstAssocWithFlag(At_4bb<void*>(((char*)p), 0x18), 0x800) ? 3 : 0) + 0x24;
+            At_4bb<unsigned char>(((char*)ev), 0x25) |= 2;
+            At_4bb<int>(((char*)ev), 0x2c) = (FirstAssocWithFlag(At_4bb<void*>(((char*)p), 0x18), 0x800) ? 3 : 0) + 0x24;
         }
     }
 L_bdcd:
-    bVar13 = At_4bb<unsigned char>(ev, 0x25);
+    bVar13 = At_4bb<unsigned char>(((char*)ev), 0x25);
     local7 = false;
     {
         unsigned short tabv = 0;
         if (c) {
-            int x = (int)At_4bb<signed char>(c, 0x24) - 4;
+            int x = (int)At_4bb<signed char>(((char*)c), 0x24) - 4;
             int idx = x < 0 ? 0 : x;
             tabv = *(unsigned short*)(0x00ca498c + idx * 0x44);
         }
         if ((bVar13 & 2) && (cc != 0 || c == 0 ||
-                             ((tabv & (0x10u << (c[0x25] & 0x1f))) == 0 && !((CTaskSimpleFight*)c)->Func_4b3540()))) {
+                             ((tabv & (0x10u << (((char*)c)[0x25] & 0x1f))) == 0 && !((CTaskSimpleFight*)c)->Func_4b3540()))) {
             local7 = true;
             goto L_c28d;
         }
     }
     bVar13 &= 0xfd;
-    At_4bb<unsigned char>(ev, 0x25) = bVar13;
+    At_4bb<unsigned char>(((char*)ev), 0x25) = bVar13;
     if (cc == 0) {
-        if (c && At_4bb<signed char>(c, 0x24) > 3 && At_4bb<signed char>(c, 0x25) < 3) {
-            At_4bb<int>(ev, 0x28) = ((CTaskSimpleFight*)c)->GetComboAnimGroup();
-            At_4bb<unsigned>(ev, 0x30) = *(unsigned*)0x008a1f5c;
-            At_4bb<int>(ev, 0x2c) = (int)At_4bb<signed char>(c, 0x25) + 0xdb;
+        if (c && At_4bb<signed char>(((char*)c), 0x24) > 3 && At_4bb<signed char>(((char*)c), 0x25) < 3) {
+            At_4bb<int>(((char*)ev), 0x28) = ((CTaskSimpleFight*)c)->GetComboAnimGroup();
+            At_4bb<unsigned>(((char*)ev), 0x30) = *(unsigned*)0x008a1f5c;
+            At_4bb<int>(((char*)ev), 0x2c) = (int)At_4bb<signed char>(((char*)c), 0x25) + 0xdb;
             if (((CTaskSimpleFight*)c)->Func_4b3510())
-                At_4bb<unsigned char>(ev, 0x25) = bVar13 | 2;
+                At_4bb<unsigned char>(((char*)ev), 0x25) = bVar13 | 2;
             goto L_c28d;
         }
-        if (tk18 && tk18[0x10] == 5) {
-            At_4bb<unsigned>(ev, 0x30) = *(unsigned*)0x008a1f5c;
-            At_4bb<unsigned>(ev, 0x28) = *(unsigned*)0x00ca4908;
-            At_4bb<int>(ev, 0x2c) = 0xdc;
+        if (tk18 && ((char*)tk18)[0x10] == 5) {
+            At_4bb<unsigned>(((char*)ev), 0x30) = *(unsigned*)0x008a1f5c;
+            At_4bb<unsigned>(((char*)ev), 0x28) = *(unsigned*)0x00ca4908;
+            At_4bb<int>(((char*)ev), 0x2c) = 0xdc;
             goto L_c28d;
         }
     }
     X = t < 0x16 || t > 0x21 || (hi6 && !p->IsPlayer()) ||
         ((!p->IsPlayer() || hi6) && hi534 < 2 && (At_4bb<unsigned>(((char*)p), 0x46c) & 0x4000000) == 0 &&
          (At_4bb<unsigned char>(((char*)p), 0x478) & 4) == 0);
-    cc = At_4bb<unsigned char>(ev, 0x24);
+    cc = At_4bb<unsigned char>(((char*)ev), 0x24);
     if (X) {
         if (p->IsPlayer() && t > 0x15) {
             intel = At_4bb<char*>(((char*)p), 0x480);
@@ -2205,55 +2205,55 @@ L_bdcd:
         }
         iVar6 = t;
         if (iVar6 < 0x16 || iVar6 > 0x2f) {
-            At_4bb<int>(ev, 0x2c) = cc + 0x20;
+            At_4bb<int>(((char*)ev), 0x2c) = cc + 0x20;
             if (cc == 0) {
-                fVal = At_4bb<float>(ev, 0x3c) + At_4bb<float>(ev, 0x38);
+                fVal = At_4bb<float>(((char*)ev), 0x3c) + At_4bb<float>(((char*)ev), 0x38);
                 if (*(float*)0x008a1f7c < fVal) {
-                    At_4bb<int>(ev, 0x2c) = 0x25;
+                    At_4bb<int>(((char*)ev), 0x2c) = 0x25;
                     goto L_c28d;
                 }
             }
             if (cc == 2 && iVar6 < 0x10)
-                At_4bb<int>(ev, 0x2c) = 0x28;
+                At_4bb<int>(((char*)ev), 0x2c) = 0x28;
         } else {
             iVar6 = -1;
             piVar5 = (CEvent*)Func_4c1cf0_4bb(p);
             if (piVar5 && piVar5->GetEventType() == 9)
                 iVar6 = At_4bb<int>(piVar5, 0x2c);
-            iVar9 = At_4bb<int>(ev, 0x20);
+            iVar9 = At_4bb<int>(((char*)ev), 0x20);
             if (iVar9 == 5) {
-                At_4bb<int>(ev, 0x2c) = cc == 2 ? 0xab : (cc == 1 ? 0xad : 0xac);
-                while (At_4bb<int>(ev, 0x2c) == iVar6) {
+                At_4bb<int>(((char*)ev), 0x2c) = cc == 2 ? 0xab : (cc == 1 ? 0xad : 0xac);
+                while (At_4bb<int>(((char*)ev), 0x2c) == iVar6) {
                     float r = (float)((rand() & 0xffff) * *(double*)0x008a1cf8);
-                    At_4bb<int>(ev, 0x2c) = 0xab - (int)(r * *(double*)0x008a53c0);
+                    At_4bb<int>(((char*)ev), 0x2c) = 0xab - (int)(r * *(double*)0x008a53c0);
                 }
             } else if (iVar9 == 6) {
-                At_4bb<int>(ev, 0x2c) = cc == 2 ? 0xae : (cc == 3 ? 0xb0 : 0xaf);
-                while (At_4bb<int>(ev, 0x2c) == iVar6)
-                    At_4bb<int>(ev, 0x2c) = RandomRange(0, 3) + 0xae;
+                At_4bb<int>(((char*)ev), 0x2c) = cc == 2 ? 0xae : (cc == 3 ? 0xb0 : 0xaf);
+                while (At_4bb<int>(((char*)ev), 0x2c) == iVar6)
+                    At_4bb<int>(((char*)ev), 0x2c) = RandomRange(0, 3) + 0xae;
             } else if (iVar9 == 7) {
-                At_4bb<int>(ev, 0x2c) = cc == 2 ? 0xb1 : (cc == 1 ? 0xb3 : 0xb2);
-                while (At_4bb<int>(ev, 0x2c) == iVar6)
-                    At_4bb<int>(ev, 0x2c) = RandomRange(0, 3) + 0xb1;
+                At_4bb<int>(((char*)ev), 0x2c) = cc == 2 ? 0xb1 : (cc == 1 ? 0xb3 : 0xb2);
+                while (At_4bb<int>(((char*)ev), 0x2c) == iVar6)
+                    At_4bb<int>(((char*)ev), 0x2c) = RandomRange(0, 3) + 0xb1;
             } else if (iVar9 == 8) {
-                At_4bb<int>(ev, 0x2c) = cc == 2 ? 0xb4 : (cc == 3 ? 0xb6 : 0xb5);
-                while (At_4bb<int>(ev, 0x2c) == iVar6)
-                    At_4bb<int>(ev, 0x2c) = RandomRange(0, 3) + 0xb4;
+                At_4bb<int>(((char*)ev), 0x2c) = cc == 2 ? 0xb4 : (cc == 3 ? 0xb6 : 0xb5);
+                while (At_4bb<int>(((char*)ev), 0x2c) == iVar6)
+                    At_4bb<int>(((char*)ev), 0x2c) = RandomRange(0, 3) + 0xb4;
             } else if (iVar9 == 3 || iVar9 == 4) {
-                if (cc == 0) At_4bb<int>(ev, 0x2c) = 0xb8;
-                else if (cc == 1) At_4bb<int>(ev, 0x2c) = 0xb9;
-                else if (cc == 2) At_4bb<int>(ev, 0x2c) = 0xb7;
-                else if (cc == 3) At_4bb<int>(ev, 0x2c) = 0xba;
-                while (At_4bb<int>(ev, 0x2c) == iVar6)
-                    At_4bb<int>(ev, 0x2c) = RandomRange(0, 4) + 0xb7;
+                if (cc == 0) At_4bb<int>(((char*)ev), 0x2c) = 0xb8;
+                else if (cc == 1) At_4bb<int>(((char*)ev), 0x2c) = 0xb9;
+                else if (cc == 2) At_4bb<int>(((char*)ev), 0x2c) = 0xb7;
+                else if (cc == 3) At_4bb<int>(((char*)ev), 0x2c) = 0xba;
+                while (At_4bb<int>(((char*)ev), 0x2c) == iVar6)
+                    At_4bb<int>(((char*)ev), 0x2c) = RandomRange(0, 4) + 0xb7;
             } else {
-                At_4bb<int>(ev, 0x2c) = cc + 0x20;
+                At_4bb<int>(((char*)ev), 0x2c) = cc + 0x20;
             }
         }
     } else {
-        At_4bb<unsigned>(ev, 0x30) = *(unsigned*)0x008a251c;
-        At_4bb<int>(ev, 0x28) = 0;
-        At_4bb<int>(ev, 0x2c) = cc + 0x1c;
+        At_4bb<unsigned>(((char*)ev), 0x30) = *(unsigned*)0x008a251c;
+        At_4bb<int>(((char*)ev), 0x28) = 0;
+        At_4bb<int>(((char*)ev), 0x2c) = cc + 0x1c;
         if (!p->IsPlayer())
             goto L_c28d;
         intel = At_4bb<char*>(((char*)p), 0x480);
@@ -2263,52 +2263,52 @@ L_bdcd:
             goto L_c28d;
         }
     L_c087:
-        At_4bb<int>(ev, 0x2c) = 0xbf;
+        At_4bb<int>(((char*)ev), 0x2c) = 0xbf;
     }
 L_c28d:
-    if (flag && ((CTaskManager*)TaskMgrOf_4bb(((char*)p)))->Func_6ad8d0()) {
-        CTask* vt = ((CTaskManager*)TaskMgrOf_4bb(((char*)p)))->Func_6ad8d0();
-        if (!vt->MakeAbortable(((char*)p), 1, ev)) {
-            At_4bb<unsigned char>(ev, 0x25) &= 0xfd;
-            At_4bb<int>(ev, 0x28) = 0;
-            At_4bb<int>(ev, 0x2c) = 0xc0;
+    if (flag && ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0()) {
+        CTask* vt = ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0();
+        if (!vt->MakeAbortable(((char*)p), 1, ((char*)ev))) {
+            At_4bb<unsigned char>(((char*)ev), 0x25) &= 0xfd;
+            At_4bb<int>(((char*)ev), 0x28) = 0;
+            At_4bb<int>(((char*)ev), 0x2c) = 0xc0;
         }
     }
-    if ((At_4bb<unsigned char>(ev, 0x25) & 2) && local7) {
-        At_4bb<int>(ev, 0x2c) = cc + 0x18;
+    if ((At_4bb<unsigned char>(((char*)ev), 0x25) & 2) && local7) {
+        At_4bb<int>(((char*)ev), 0x2c) = cc + 0x18;
         if (0.0f < strength) {
-            PushAway_4bb(p, At_4bb<char*>(ev, 0x14), -strength);
+            PushAway_4bb(p, At_4bb<char*>(((char*)ev), 0x14), -strength);
         }
     }
 }
 
 // Helpers for the 0x4bc3b0 / 0x4bc750 / 0x4bce00 drafts. PosOf: an object's position is its
 // entity's matrix at +0x30 when the object has an entity at +0x14, else the object itself at +4.
-static float* PosOf_4bc(void* o) {
-    void* e = At_4bb<void*>(o, 0x14);
-    return e ? (float*)((char*)e + 0x30) : (float*)((char*)o + 4);
+static float* PosOf_4bc(CEntity* o) {
+    void* e = At_4bb<void*>(((void*)o), 0x14);
+    return e ? (float*)((char*)e + 0x30) : &o->m_placement.x;
 }
-static char CallVt34_4bc(void* obj) { // (*(code**)(*obj + 0x34))(0)
+static char CallVt34_4bc(CPed* obj) { // (*(code**)(*obj + 0x34))(0)
     typedef char(__thiscall * F)(void*, int);
-    return ((F)((void**)*(void**)obj)[13])(obj, 0);
+    return ((F)((void**)*(void**)obj)[13])(((void*)obj), 0);
 }
 
 // 0x4bc3b0
 bool CEventDeadPed::AffectsPed(void* ped) {
-    char* dead = (char*)m_ped;
-    if (!dead || dead == ped)
+    CPed* dead = m_ped;
+    if (!dead || (char*)dead == ped)
         return false;
     if (!((CPed*)ped)->IsAlive())
         return false;
-    if (gIkMgr.Func_635f30((CPed*)ped) && (void*)gIkMgr.Func_635f70((CPed*)ped) == dead)
+    if (gIkMgr.Func_635f30((CPed*)ped) && (void*)gIkMgr.Func_635f70((CPed*)ped) == (char*)dead)
         return false;
-    if (At_4bb<unsigned>(dead, 0x40) & 0x100)
+    if (At_4bb<unsigned>(((char*)dead), 0x40) & 0x100)
         return false;
-    float* pp = PosOf_4bc(ped);
-    float* dp = PosOf_4bc(dead);
+    float* pp = PosOf_4bc((CEntity*)ped);
+    float* dp = PosOf_4bc((CEntity*)((char*)dead));
     float d[3] = {dp[0] - pp[0], dp[1] - pp[1], dp[2] - pp[2]};
     float dist2 = d[2] * d[2] + d[1] * d[1] + d[0] * d[0];
-    if (!(At_4bb<unsigned>(dead, 0x474) & 0x100))
+    if (!(At_4bb<unsigned>(((char*)dead), 0x474) & 0x100))
         return dist2 < (float)*(double*)0x008a4060;
     // dead's flagged case: the ped's entity must face the dead one, then the distance band
     float dot = DotProduct(*(CVector*)(At_4bb<char*>(ped, 0x14) + 0x10), *(CVector*)d);
@@ -2358,7 +2358,7 @@ CEventKnockOffBike::CEventKnockOffBike(const CEventKnockOffBike& e) {
 
 // 0x4bc750
 bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
-    char* p = (char*)ped;
+    CPed* p = ped;
     CEntity* bike = field_38;
     if (At_4bb<int>(((char*)bike), 0x590) == 9) {
         At_4bb<float>(((char*)bike), 0x648) = 0.0f;
@@ -2373,22 +2373,22 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
         h = bh;
     else
         h = LimitAngle((float)(bh + *(double*)0x008a1fa8));
-    At_4bb<float>(p, 0x55c) = h;
-    At_4bb<float>(p, 0x558) = At_4bb<float>(p, 0x55c);
-    if (At_4bb<void*>(p, 0x14))
-        At_4bb<CMatrix*>(p, 0x14)->SetRotateZOnly(At_4bb<float>(p, 0x558));
+    At_4bb<float>(((char*)p), 0x55c) = h;
+    At_4bb<float>(((char*)p), 0x558) = At_4bb<float>(((char*)p), 0x55c);
+    if (At_4bb<void*>(((char*)p), 0x14))
+        At_4bb<CMatrix*>(((char*)p), 0x14)->SetRotateZOnly(At_4bb<float>(((char*)p), 0x558));
     else
-        At_4bb<float>(p, 0x10) = At_4bb<float>(p, 0x558);
+        At_4bb<float>(((char*)p), 0x10) = At_4bb<float>(((char*)p), 0x558);
 
     if (At_4bb<int>(((char*)bike), 0x590) == 9 && !field_35_b0) {
-        float* pm = At_4bb<float*>(p, 0x14);
+        float* pm = At_4bb<float*>(((char*)p), 0x14);
         float* bm2 = At_4bb<float*>(((char*)bike), 0x14);
         float k = (float)((1.0f - fabsf(bm2[5] * pm[5] + bm2[4] * pm[4] + bm2[6] * pm[6])) * *(double*)0x008a1f60);
         CVector off;
         off.x = pm[4] * k;
         off.y = pm[5] * k;
         off.z = k * pm[6];
-        float* pos = PosOf_4bc(p);
+        float* pos = PosOf_4bc((CEntity*)((char*)p));
         CVector s;
         s.x = pos[0] - off.x;
         s.y = pos[1] - off.y;
@@ -2396,41 +2396,41 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
         ped->SetPosnV(&s);
     }
     bool result = true;
-    bool b = !(0.0f < At_4bb<float>(p, 0x540) && field_30 == 0);
+    bool b = !(0.0f < At_4bb<float>(((char*)p), 0x540) && field_30 == 0);
     *(void**)0x00c100b0 = (char*)bike; // the bike while this runs
-    At_4bb<void*>(p, 0x128) = (char*)bike;
-    float* pedPos = PosOf_4bc(p);
+    At_4bb<void*>(((char*)p), 0x128) = (char*)bike;
+    float* pedPos = PosOf_4bc((CEntity*)((char*)p));
     CVector cur;
     cur.x = pedPos[0];
     cur.y = pedPos[1];
     cur.z = pedPos[2];
 
-    if (!CallVt34_4bc(p) &&
-        IsLineOfSightClear((CVector*)PosOf_4bc(((char*)bike)), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false)) {
+    if (!CallVt34_4bc((CPed*)((char*)p)) &&
+        IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc((CEntity*)((char*)p)), true, false, false, true, false, false, false)) {
         if (field_36 == '1') {
-            At_4bb<float*>(p, 0x14)[14] = (float)(At_4bb<float*>(p, 0x14)[14] + *(double*)0x008a1dd0);
-            if (CallVt34_4bc(p) ||
-                !IsLineOfSightClear((CVector*)PosOf_4bc(((char*)bike)), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false))
+            At_4bb<float*>(((char*)p), 0x14)[14] = (float)(At_4bb<float*>(((char*)p), 0x14)[14] + *(double*)0x008a1dd0);
+            if (CallVt34_4bc((CPed*)((char*)p)) ||
+                !IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc((CEntity*)((char*)p)), true, false, false, true, false, false, false))
                 ped->SetPosnV(&cur);
         }
         goto done;
     }
-    At_4bb<float*>(p, 0x14)[14] = (float)(At_4bb<float*>(p, 0x14)[14] + *(double*)0x008a23c8);
-    if (CallVt34_4bc(p) ||
-        !IsLineOfSightClear((CVector*)PosOf_4bc(((char*)bike)), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false)) {
-        float* pm = At_4bb<float*>(p, 0x14);
+    At_4bb<float*>(((char*)p), 0x14)[14] = (float)(At_4bb<float*>(((char*)p), 0x14)[14] + *(double*)0x008a23c8);
+    if (CallVt34_4bc((CPed*)((char*)p)) ||
+        !IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc((CEntity*)((char*)p)), true, false, false, true, false, false, false)) {
+        float* pm = At_4bb<float*>(((char*)p), 0x14);
         if (pm) {
             pm[12] = cur.x;
             pm[13] = cur.y;
             pm[14] = cur.z;
         } else {
-            At_4bb<float>(p, 4) = cur.x;
-            At_4bb<float>(p, 8) = cur.y;
-            At_4bb<float>(p, 0xc) = cur.z;
+            At_4bb<float>(((char*)p), 4) = cur.x;
+            At_4bb<float>(((char*)p), 8) = cur.y;
+            At_4bb<float>(((char*)p), 0xc) = cur.z;
         }
-        At_4bb<float*>(p, 0x14)[14] = (float)(At_4bb<float*>(p, 0x14)[14] - *(double*)0x008a23c8);
-        if (CallVt34_4bc(p) ||
-            !IsLineOfSightClear((CVector*)PosOf_4bc(((char*)bike)), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false)) {
+        At_4bb<float*>(((char*)p), 0x14)[14] = (float)(At_4bb<float*>(((char*)p), 0x14)[14] - *(double*)0x008a23c8);
+        if (CallVt34_4bc((CPed*)((char*)p)) ||
+            !IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc((CEntity*)((char*)p)), true, false, false, true, false, false, false)) {
             result = ped->PlaceClearOfVehicle((int)(signed char)field_37, (CVehicle*)bike, b);
             if (!result) {
                 *(void**)0x00c100b0 = nullptr;
@@ -2438,14 +2438,14 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
             }
         }
     }
-    At_4bb<void*>(p, 0x128) = (char*)bike;
+    At_4bb<void*>(((char*)p), 0x128) = (char*)bike;
 done:
-    At_4bb<unsigned>(p, 0x470) |= 0x80000000u;
-    if (At_4bb<void*>(p, 0x568)) {
-        At_4bb<CEntity*>(p, 0x568)->CleanUpOldReference((CEntity**)&At_4bb<void*>(p, 0x568));
-        At_4bb<void*>(p, 0x568) = nullptr;
+    At_4bb<unsigned>(((char*)p), 0x470) |= 0x80000000u;
+    if (At_4bb<void*>(((char*)p), 0x568)) {
+        At_4bb<CEntity*>(((char*)p), 0x568)->CleanUpOldReference((CEntity**)&At_4bb<void*>(((char*)p), 0x568));
+        At_4bb<void*>(((char*)p), 0x568) = nullptr;
     }
-    At_4bb<unsigned>(p, 0x46c) &= 0xfffffffcu;
+    At_4bb<unsigned>(((char*)p), 0x46c) &= 0xfffffffcu;
     *(void**)0x00c100b0 = nullptr;
     return result;
 }
@@ -2460,7 +2460,7 @@ bool CEventGunShotWhizzedBy::AffectsPed(void* ped) {
     float fz1 = At_4bb<float>(((void*)self), 0x2c);
     float fz2 = At_4bb<float>(((void*)self), 0x20);
     ((CVector*)self)->Normalise(); // receiver is ecx at the call site: not modelled here
-    float* pp = PosOf_4bc(ped);
+    float* pp = PosOf_4bc((CEntity*)ped);
     float dot = fy * (pp[1] - At_4bb<float>(((void*)self), 0x1c)) +
                 fx * (pp[0] - At_4bb<float>(((void*)self), 0x18)) +
                 (fz1 - fz2) * (pp[2] - At_4bb<float>(((void*)self), 0x20));
@@ -2805,15 +2805,15 @@ bool CEventEditableResponse::InformGroup(CPed* ped) {
 // 0x61e020 / 0x61dfb0, 1 for the player, else 0
 // 0x4c0da0
 int Func_4c0da0(CEvent* e, void* ped) {
-    char* src = (char*)e->GetSourceEntity();
-    if (!src || (src[0x36] & 7) != 3)
+    CPed* src = (CPed*)e->GetSourceEntity();
+    if (!src || ((char)src->m_typeStatus & 7) != 3)
         return 0;
     CPedIntelligence* intel = INTEL(ped);
-    if (intel->IsThreatenedBy((CPed*)src))
+    if (intel->IsThreatenedBy(src))
         return 3;
-    if (intel->IsFriendlyWith((CPed*)src))
+    if (intel->IsFriendlyWith(src))
         return 2;
-    if (((CPed*)src)->IsPlayer())
+    if (src->IsPlayer())
         return 1;
     return 0;
 }
@@ -4030,9 +4030,9 @@ bool CEventInteriorUseInfo::IsValid(void* p) {
 }
 
 // 0x4b8fa0
-int CEvent::Func_4b8fa0(void* p) {
+int CEvent::Func_4b8fa0(CPed* p) {
     if (p)
-        return ((CPed*)p)->IsAlive();
+        return (p)->IsAlive();
     if (!field_8 && GetLifeTime() < field_4)
         return 0;
     return 1;
@@ -4382,8 +4382,8 @@ bool CEventDraggedOutCar::AffectsPed(void* ped) {
 // 0x4b4bc0
 bool CEventDraggedOutCar::AffectsPedGroup(void* p) {
     CPedGroup* group = (CPedGroup*)p;
-    void* leader = group->membership.GetLeader();
-    return leader == FindPlayerPed(-1);
+    CPed* leader = group->membership.GetLeader();
+    return (void*)leader == FindPlayerPed(-1);
 }
 
 // 0x4bcb40
@@ -4469,8 +4469,8 @@ void CEventVehicleDamage::ReportCriminalEvent(void* p) {
 }
 
 // 0x4bd090
-bool CEventEditableResponse::Func_4bd090(void* p) {
-    CPed* ped = (CPed*)p;
+bool CEventEditableResponse::Func_4bd090(CPed* p) {
+    CPed* ped = p;
     if (ped->IsPlayer())
         return false;
     if (!ped->IsAlive())

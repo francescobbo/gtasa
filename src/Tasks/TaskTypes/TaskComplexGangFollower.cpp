@@ -237,9 +237,9 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         return m_pSubTask;
     CEntity* held = (ped->GetHeldEntity());
     if (held) {
-        char* a1 = (char*)GetAssociation(ped->m_rwObject, 0x12b);
+        CAnimBlendAssociation* a1 = GetAssociation(ped->m_rwObject, 0x12b);
         CAnimBlendAssociation* a2 = GetAssociation(ped->m_rwObject, 0x12c);
-        char* a3 = (char*)GetAssociation(ped->m_rwObject, 0x12d);
+        CAnimBlendAssociation* a3 = GetAssociation(ped->m_rwObject, 0x12d);
         CAnimBlendAssociation* a4 = GetAssociation(ped->m_rwObject, 0x12e);
         bool anim = a1 || a2 || a3 || a4;
         if (anim) {

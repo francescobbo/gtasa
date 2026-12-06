@@ -64,13 +64,13 @@ extern float g_8a1fdc;                                                          
 extern int gLineTests;                                                                                                                                    // 0xc100a8 line test counter (World.cpp)
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight // 0x8a240c 0.15
 
-int Func_7297f0(char* fx);                           // 0x7297f0 a script effect's index (< 0: none)
+int Func_7297f0(C2dEffectAttractor* fx);                           // 0x7297f0 a script effect's index (< 0: none)
 bool Func_4b6cd0(CEntity* entity, char* effect); // 0x4b6cd0 one of the entity's model's effects
 // ped joins the attractor of an attractor effect (type 3 at +0xc; a script one or one of e's),
 // unless it is with it already; the list by the effect's attractor type (+0x34; 0 and 1 swapped)
 // 0x60ba50
 CPedAttractor* CPedAttractorManager::RegisterPedWithAttractor(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4) {
-    if (Func_7297f0((char*)fx) < 0 && !Func_4b6cd0(e, (char*)fx))
+    if (Func_7297f0(fx) < 0 && !Func_4b6cd0(e, (char*)fx))
         return 0;
     if (Func_608060(ped, fx, e))
         return 0;
@@ -1027,13 +1027,13 @@ void Func_60e940(float z, CEntity* e, CVector* normals, float* dists) {
 // 0x60ed80
 bool Func_60ed80(CVector* a, CVector* b, CEntity* e) {
     CColLine line(*a, *b);
-    const char* col = (char*)gModelInfos[e->m_modelIndex]->m_pColModel;
+    CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
     if (!e->m_matrix) {
         e->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);
     }
     CMatrix* matrix = e->m_matrix;
-    return !TestLineOfSightColModel(&line.start.x, matrix, col, 0, 0);
+    return !TestLineOfSightColModel(&line.start.x, matrix, ((const char*)col), 0, 0);
 }
 
 // 0x60edf0
@@ -1210,7 +1210,7 @@ void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists)
 }
 
 // 0x60f590
-int Func_60f590(float a0, int a1, int a2, int a3) { return Func_60e980(a0, a1, a2, a3); }
+int Func_60f590(float a0, CEntity* a1, int a2, int a3) { return Func_60e980(a0, ((intptr_t)a1), a2, a3); }
 
 // the normal of e's outline edge 1 or 3 that ped is on the outer side of (else the nearer one)
 // 0x60f5f0
@@ -1654,7 +1654,7 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
 }
 
 // 0x611710
-unsigned char BuildObjectDetour(CPed* ped, void* obstacle, void* to, void* route, int direction) {
+unsigned char BuildObjectDetour(CPed* ped, CEntity* obstacle, void* to, void* route, int direction) {
     CEntity* entity = static_cast<CEntity*>(ped);
     CVector* from = entity->m_matrix ? &entity->m_matrix->pos : reinterpret_cast<CVector*>(&entity->m_placement);
     return Func_60fd00(entity, from, static_cast<CEntity*>(obstacle), static_cast<CVector*>(to),

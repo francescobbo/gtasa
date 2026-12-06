@@ -507,7 +507,7 @@ void* TaskNew_859(unsigned size);            // 0x639c00
 int GetActualScriptThingIndex(int handle, unsigned char type);        // 0x488d00
 extern CFxSystem* gScriptFx_abbaa4[][2];                        // 0xabbaa4 (8-byte records, the fx system first)
 void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 the clump's anim association of that name
-bool Func_4e0670(void* clump);                                  // 0x4e0670
+bool Func_4e0670(RwObject* clump);                                  // 0x4e0670
 void WorldRemove(char* e);                                  // 0x57c480
 void WorldAdd(char* e);                                     // 0x57c410
 static CCutsceneObject* ObjAtHandle_836(int h) {
@@ -761,7 +761,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             short count;
             CEntity* list[0x10];
             Func_57def0(model, &v, r, true, &count, 0x10, list, true, false, false, true, true);
-            CEntity* nearest = (CEntity*)0;
+            CEntity* nearest = 0;
             for (short i = 0; i < count; i++) {
                 CEntity* e = (CEntity*)((char*)list[i]);
                 float* p = e->m_matrix ? (float*)&e->m_matrix->pos : (float*)&e->m_placement;
@@ -825,8 +825,8 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             v.x = gScriptParams[0].fParam;
             v.y = gScriptParams[1].fParam;
             v.z = gScriptParams[2].fParam;
-            char* z = FindSmallestZone(&v.x, 1);
-            memcpy(GetPointerToScriptVariable(2), z + 8, 8);
+            CZone* z = (CZone*)FindSmallestZone(&v.x, 1);
+            memcpy(GetPointerToScriptVariable(2), (char*)z + 8, 8);
             return 0;
         }
         case 0x84d: // interior manager byte +0x4752 = param != 0
@@ -860,7 +860,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
                 return 0;
             ped->m_fHealth = 0.0f;
             void* m = TaskNew_859(0x28);
-            void* t = m ? (void*)::new (m) CTaskComplexDie(0, 0, 0xf, g_8a24b8_4762, 0.0f, 0, 0, 0, 0) : 0;
+            CTaskComplexDie* t = (CTaskComplexDie*)(m ? (void*)::new (m) CTaskComplexDie(0, 0, 0xf, g_8a24b8_4762, 0.0f, 0, 0, 0, 0) : 0);
             CEventScriptCommand ev(3, (CTask*)t, false);
             ped->m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), false);
             return 0;
@@ -954,7 +954,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             c.y = gScriptParams[1].fParam;
             c.z = gScriptParams[2].fParam;
             float r = gScriptParams[3].fParam;
-            char* found = 0;
+            CEntity* found = 0;
             float best = r + r;
             short count;
             CEntity* buf[16];
@@ -971,11 +971,11 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
                 float m = d.Magnitude();
                 if (best > m) {
                     best = m;
-                    found = (char*)o;
+                    found = o;
                 }
             }
             if (found) {
-                int idx = (int)(found - ((char*)gObjectPool->objects)) / 0x19c;
+                int idx = (int)((char*)found - ((char*)gObjectPool->objects)) / 0x19c;
                 gScriptParams[0].iParam = ((unsigned char*)gObjectPool->flags)[idx] + idx * 0x100;
             } else {
                 gScriptParams[0].iParam = -1;
@@ -1046,7 +1046,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             ReadTextLabel(name, 0x18);
             RwObject* c = o->m_rwObject;
             bool r = false;
-            if (c && (char)c->type == 2 && Func_4e0670(((char*)c)) && GetAnimAssociation_4e0780(o->m_rwObject, name))
+            if (c && (char)c->type == 2 && Func_4e0670(c) && GetAnimAssociation_4e0780(o->m_rwObject, name))
                 r = true;
             UpdateCompareFlag(r);
             return 0;
@@ -1231,7 +1231,7 @@ CVector* Multiply3x3_MV(CVector* out, void* m, CVector* v);                  // 
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 CVector operator/(const CVector& v, float f);                                // 0x4102e0
 float FindGroundZFor2DCoord(float x, float y);                               // 0x5829f0
-void MarkPlaybackArea(CVector pos, float r, char* e, int a);                 // 0x706960
+void MarkPlaybackArea(CVector pos, float r, CPhysical* e, int a);                 // 0x706960
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e);     // 0x48bfe0
 extern float gTimeStep;                                                      // 0xc0fd50
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
@@ -1809,7 +1809,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                 if (1.0f < sp[i])
                     sp[i] = 1.0f;
             }
-            MarkPlaybackArea(p, 25.0f, (char*)o, 0);
+            MarkPlaybackArea(p, 25.0f, (CPhysical*)o, 0);
             typedef void(__thiscall * SetPos)(char*, CVector, int);
             (*(SetPos*)(*(char**)(char*)o + 0x38))((char*)o, p, 0);
             ClearSpaceForMissionEntity_48bfe0(&p, (CEntity*)o);

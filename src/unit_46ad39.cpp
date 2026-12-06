@@ -577,7 +577,7 @@ static int PedHandle_46e2(CPed* ped) {
     return (i << 8) + (((unsigned char*)gPedPool->flags))[i];
 }
 // commands 100-199; written lazily: a command not written yet stops at its original case label
-char Func_4317b0_41e(char* v, CVector* destination, int, int water); // 0x4317b0
+char Func_4317b0_41e(CEntity* v, CVector* destination, int, int water); // 0x4317b0
 void JoinCarWithRoadSystem(CVehicle* v);                           // 0x4314d0
 // 0x46bcf0
 char CRunningScript::ProcessCommands100To199(int command) {
@@ -695,7 +695,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(dest.x, dest.y);
             dest.z = v->GetDistanceFromCentreOfMassToBase() + z;
-            char r = Func_4317b0_41e((char*)v, &dest, 0, 0);
+            char r = Func_4317b0_41e((CEntity*)v, &dest, 0, 0);
             char s = (char)v->m_autoPilot.m_nCarMission;
             if (r) {
                 if (s != 0x39 && s != 0x3a)
@@ -1099,8 +1099,8 @@ void ResetGameLogicState(char keep);                        // 0x4441f0
 void Func_465150();                                         // 0x465150
 void SetHelpMessage(const char* text, int a, int b, int c); // 0x594cb0
 void CleanUpThisVehicle(char* veh);                         // 0x48bba0
-void CleanUpThisPed(char* ped);                             // 0x48b840
-void ReleaseMissionObject(char* o);                         // 0x48bbe0
+void CleanUpThisPed(CPed* ped);                             // 0x48b840
+void ReleaseMissionObject(CObject* o);                         // 0x48bbe0
 int GetActualScriptThingIndex(int handle, unsigned char type);    // 0x488d00
 void Func_498980(int handle);                                   // 0x498980
 void RemoveDecisionMaker(int i);                            // 0x624030
@@ -1272,7 +1272,7 @@ void CMissionCleanup::Process() {
     CTask* t = gPlayerInfos[0].m_ped->m_intelligence->GetTaskManager()->FindTaskByTypeInSlot(3, 0x640);
     if (t) {
         if (t->GetTaskType() == 0x640)
-            ((CTaskComplexUseMobilePhone*)t)->Func_656ee0(((char*)gPlayerInfos[0].m_ped));
+            ((CTaskComplexUseMobilePhone*)t)->Func_656ee0((CPed*)((char*)gPlayerInfos[0].m_ped));
     }
     g_cb92d0 = 0;
     g_cb92d1 = 0;
@@ -1311,9 +1311,9 @@ void CMissionCleanup::Process() {
     if (!gFlag) {
         if (!gPlayerInfos[gPlayerIndex].m_pRemoteVehicle)
             gCamera.Func_5180a0();
-        char* pd = (char*)gPlayerInfos[0].m_ped->m_playerData;
+        CPlayerPedData* pd = gPlayerInfos[0].m_ped->m_playerData;
         (pd ? *(char**)pd : 0)[0x1e] &= 0xfe;
-        pd = (char*)gPlayerInfos[0].m_ped->m_playerData;
+        pd = gPlayerInfos[0].m_ped->m_playerData;
         (pd ? *(char**)pd : 0)[0x1e] &= 0xfb;
         gPlayerInfos[0].MakePlayerSafe(0, 10000.0f);
         SetHelpMessage(0, 1, 0, 0);
@@ -1331,15 +1331,15 @@ void CMissionCleanup::Process() {
                 break;
             }
             case 2: {
-                char* p = (char*)gPedPool->GetAtRef(en->handle);
+                CPed* p = gPedPool->GetAtRef(en->handle);
                 if (p)
-                    CleanUpThisPed(p);
+                    CleanUpThisPed((CPed*)((char*)p));
                 break;
             }
             case 3: {
-                char* o = (char*)gObjectPool->GetAtRef(en->handle);
+                CCutsceneObject* o = gObjectPool->GetAtRef(en->handle);
                 if (o)
-                    ReleaseMissionObject(o);
+                    ReleaseMissionObject((CObject*)((char*)o));
                 break;
             }
             case 4: // script fx: killed and freed
@@ -1409,7 +1409,7 @@ void InitScripts() {
     for (int i = 0; i < 0x400; i++)
         gScriptLocals_ac02d0[i] = 0;
     gActiveScripts = 0;
-    CRunningScript* prev = (CRunningScript*)0;
+    CRunningScript* prev = 0;
     for (char* s = gScripts_b02da0; s < gScripts_b02da0 + 0x5400; s += 0xe0) {
         CRunningScript* script = (CRunningScript*)s;
         script->Init();
@@ -1620,7 +1620,7 @@ typedef char(__thiscall* CommandFn_46e)(CRunningScript* self, int command);
 extern CommandFn_46e gCommandHandlers_914bb0[]; // 0x914bb0
 
 // commands 200-299; written lazily: a command not written yet stops at its original case label
-void RemoveKeptCar(char* v); // 0x425690
+void RemoveKeptCar(CEntity* v); // 0x425690
 // 0x46e2f0
 char CRunningScript::ProcessCommands200To299(int command) {
     static const unsigned kCases_46e2f0[100] = {
@@ -1730,13 +1730,13 @@ char CRunningScript::ProcessCommands200To299(int command) {
         case 0xd9: { // kept car (ped): the ped's vehicle becomes the kept one; the previous one is released
             CollectParameters(1);
             CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
-            char* veh = (ped->m_nPedFlags & 0x100) ? (((char*)ped->m_pVehicle)) : 0;
-            int idx = (int)(veh - ((char*)gVehiclePool->objects)) / 0xa18;
+            CVehicle* veh = (CVehicle*)((ped->m_nPedFlags & 0x100) ? (((char*)ped->m_pVehicle)) : 0);
+            int idx = (int)((char*)veh - ((char*)gVehiclePool->objects)) / 0xa18;
             int handle = ((unsigned char*)gVehiclePool->flags)[idx] + (idx << 8);
             if (handle != g_abbe44_46d3 && missionCleanup) {
                 CVehicle* old = (CVehicle*)((char*)gVehiclePool->GetAtRef(g_abbe44_46d3));
                 if ((char*)old) {
-                    RemoveKeptCar((char*)old);
+                    RemoveKeptCar((CEntity*)old);
                     if ((char)old->m_nCreatedBy == 2 && g_abbe36_46d3) {
                         old->SetVehicleCreatedBy(1);
                         ((char*)old)[0x428] &= 0xf7;
@@ -1744,10 +1744,10 @@ char CRunningScript::ProcessCommands200To299(int command) {
                     }
                 }
                 g_abbe44_46d3 = handle;
-                switch (veh[0x4a4]) {
+                switch ((char)veh->m_nCreatedBy) {
                     case 1:
                     case 3:
-                        ((CVehicle*)veh)->SetVehicleCreatedBy(2);
+                        veh->SetVehicleCreatedBy(2);
                         g_abbe36_46d3 = 1;
                         MissionCleanUp.Add(g_abbe44_46d3, 1);
                         break;
@@ -1831,12 +1831,12 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 model = gUsedObjects[-model].nModelIndex;
             CBaseModelInfo* mi = gModelInfos[model];
             mi->m_nAlpha = 0xff;
-            char* obj = CreateObject(model);
-            obj[0x13c] = !external && brainType == 0xff ? 2 : 6;
+            CEntity* obj = (CEntity*)CreateObject(model);
+            ((char*)obj)[0x13c] = !external && brainType == 0xff ? 2 : 6;
             float x = ScriptParamF(1), y = ScriptParamF(2), z = ScriptParamF(3);
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
-            CEntity* e = (CEntity*)obj;
+            CEntity* e = obj;
             z = e->GetDistanceFromCentreOfMassToBase() + z;
             e->SetPosn(x, y, z);
             e->SetOrientation(0.0f, 0.0f, 0.0f);
@@ -1845,9 +1845,9 @@ char CRunningScript::ProcessCommands200To299(int command) {
             if (mi->AsLodAtomicModelInfoPtr())
                 e->MarkAsLodEntity();
             float pos[3] = {x, y, z};
-            ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, (CEntity*)obj);
-            WorldAdd(obj);
-            int i = (obj - ((char*)gObjectPool->objects)) / 0x19c;
+            ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, obj);
+            WorldAdd(((char*)obj));
+            int i = ((char*)obj - ((char*)gObjectPool->objects)) / 0x19c;
             gScriptParams[0].iParam = (i << 8) + ((unsigned char*)gObjectPool->flags)[i];
             StoreParameters(1);
             if (missionCleanup)

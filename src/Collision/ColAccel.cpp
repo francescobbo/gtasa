@@ -204,8 +204,8 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
     if (l->m_numLodChildren == 1) {
         if (e->m_flags & 0x100000)
             what |= 1;
-        void* col = (void*)gModelInfos[model]->m_pColModel;
-        if ((void*)gModelInfos[lodModel]->m_pColModel != col && col)
+        CColModel* col = gModelInfos[model]->m_pColModel;
+        if ((void*)gModelInfos[lodModel]->m_pColModel != (void*)col && col)
             what |= 2;
     } else if (gModelInfos[model]->m_nFlags & 0x20)
         what |= 4;
@@ -393,7 +393,7 @@ void CPedModelInfo::Func_5cdd60(short a0) { m_nLastVoice = a0; }
 void CPedModelInfo::Func_5cdd70(short a0) { m_nNextVoice = a0; }
 
 // 0x5cdd80
-void Func_5cdd80(int a0) { gStreamingInfoBase = (CStreamingInfo*)(intptr_t)a0; }
+void Func_5cdd80(CStreamingInfo* a0) { gStreamingInfoBase = (CStreamingInfo*)(intptr_t)(intptr_t)a0; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

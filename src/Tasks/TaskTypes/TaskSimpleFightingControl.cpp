@@ -47,9 +47,9 @@ static int VCallInt_63d7e0(void* obj, int slot) {
 }
 
 // the object's position: its matrix's pos (+0x30) when it has one at +0x14, else its own pos at +4
-static float* PosPtr_63d7e0(void* e) {
-    char* m = *(char**)((char*)e + 0x14);
-    return m ? (float*)(m + 0x30) : (float*)((char*)e + 4);
+static float* PosPtr_63d7e0(CEntity* e) {
+    char* m = (char*)e->m_matrix;
+    return m ? (float*)(m + 0x30) : &e->m_placement.x;
 }
 
 extern float gFlt_8a2480;                                 // 0x8a2480
@@ -77,7 +77,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(void* a, int b, void* c) {
             return true;
         CVector d;
         float* t = PosPtr_63d7e0(target);
-        float* s = PosPtr_63d7e0(a);
+        float* s = PosPtr_63d7e0((CEntity*)a);
         d.x = t[0] - s[0];
         d.y = t[1] - s[1];
         d.z = t[2] - s[2];

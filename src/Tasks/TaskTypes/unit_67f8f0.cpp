@@ -195,8 +195,8 @@ bool CTaskSimpleGiveCPR::MakeAbortable(void* a, int b, void* c) {
 
 // the heading from the ped to the middle of the victim's bones 5 and 1
 // 0x67fd40
-float CTaskComplexTreatAccident::ComputeHeading(void* p) {
-    CPed* ped = (CPed*)p;
+float CTaskComplexTreatAccident::ComputeHeading(CPed* p) {
+    CPed* ped = p;
     CVector a, b;
     m_pAccident->m_pPed->GetBonePosition_600510(&a, 5, false);
     m_pAccident->m_pPed->GetBonePosition_600510(&b, 1, false);
@@ -291,7 +291,7 @@ CTaskComplexPresentIDToCop::CTaskComplexPresentIDToCop(CPed* cop) {
 }
 
 // 0x680500
-float CTaskComplexPresentIDToCop::Func_680500(void* ped) {
+float CTaskComplexPresentIDToCop::Func_680500(CPed* ped) {
     CVector* pedPos = PosOf((CEntity*)ped);
     CVector* copPos = PosOf((CEntity*)field_c);
     return LimitAngle(GetRadianAngleBetweenPoints_54cae0(copPos->x, copPos->y, pedPos->x, pedPos->y));
@@ -350,8 +350,8 @@ bool CTaskComplexUseSwatRope::MakeAbortable(void* a, int b, void* c) {
 }
 
 // 0x680890
-CTask* CTaskComplexUseSwatRope::CreateSubTask(int type, void* p) {
-    CPed* ped = (CPed*)p;
+CTask* CTaskComplexUseSwatRope::CreateSubTask(int type, CPed* p) {
+    CPed* ped = p;
     switch (type) {
         case 0x1a7:
             return new CTaskSimpleAbseil();
@@ -375,8 +375,8 @@ void* CTaskComplexUseWaterCannon::CreateFirstSubTask(void* ped) {
 }
 
 // 0x680ab0
-bool CTaskComplexUseWaterCannon::Func_680ab0(void* ped) {
-    CVehicle* veh = ((CPed*)ped)->m_pVehicle;
+bool CTaskComplexUseWaterCannon::Func_680ab0(CPed* ped) {
+    CVehicle* veh = ped->m_pVehicle;
     if (veh->m_status == 3 && (((CFire*)field_c)->field_0 & 1)) {
         ((CAutomobile*)veh)->FireTruckControl((void*)field_c);
         return false;
@@ -403,10 +403,10 @@ void* CTaskComplexExtinguishFireOnFoot::CreateNextSubTask(void* ped) {
 }
 
 // 0x680c10
-CFire* CTaskComplexExtinguishFireOnFoot::Func_680c10(void* ped) {
-    CFire* fire = g_bff250.Func_548eb0(PosOf((CEntity*)ped), false, true);
+CFire* CTaskComplexExtinguishFireOnFoot::Func_680c10(CEntity* ped) {
+    CFire* fire = g_bff250.Func_548eb0(PosOf(ped), false, true);
     if (fire) {
-        CVector* pos = PosOf((CEntity*)ped);
+        CVector* pos = PosOf(ped);
         float dx = pos->x - fire->pos.x;
         float dy = pos->y - fire->pos.y;
         float dz = pos->z - fire->pos.z;
@@ -449,10 +449,10 @@ void CTaskSimpleGiveCPR::Func_6811b0(CPed* ped) {
 }
 
 // 0x681220
-CTask* CTaskComplexTreatAccident::CreateSubTask(int type, void* ped) {
+CTask* CTaskComplexTreatAccident::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x386: {
-            float heading = ComputeHeading(ped);
+            float heading = ComputeHeading((CPed*)((void*)ped));
             return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
         }
         case 0x66:
@@ -496,10 +496,10 @@ CTask* CTaskComplexMedicTreatInjuredPed::CreateDealWithNextAccidentTask(CPed* p,
 }
 
 // 0x681670
-CTask* CTaskComplexPresentIDToCop::CreateSubTask(int type, void* ped) {
+CTask* CTaskComplexPresentIDToCop::CreateSubTask(int type, CPed* ped) {
     switch (type) { // case order = EH state order (0x682ab0's inlined copy keeps only the 0x386 `new` as state 0)
         case 0x386:
-            return new CTaskSimpleAchieveHeading(Func_680500(ped), 0.5f, 0.2f);
+            return new CTaskSimpleAchieveHeading(Func_680500((CPed*)((void*)ped)), 0.5f, 0.2f);
         case 0x19d:
             return new CTaskSimpleHandsUp(3000);
         case 0x516:
@@ -543,7 +543,7 @@ void* CTaskComplexUseSwatRope::CreateNextSubTask(void* p) {
 }
 
 // 0x681ae0
-void* CTaskComplexUseSwatRope::CreateFirstSubTask(void* ped) { return CreateSubTask(0x1a7, ped); } // CreateSubTask inlined: its other cases' EH states stay (null actions)
+void* CTaskComplexUseSwatRope::CreateFirstSubTask(void* ped) { return CreateSubTask(0x1a7, (CPed*)ped); } // CreateSubTask inlined: its other cases' EH states stay (null actions)
 
 // 0x681b50
 void* CTaskComplexUseSwatRope::ControlSubTask(void* p) {
@@ -602,7 +602,7 @@ void* CTaskComplexUseWaterCannon::ControlSubTask(void* p) {
 
 // 0x681e80
 void* CTaskComplexExtinguishFireOnFoot::CreateFirstSubTask(void* ped) {
-    CFire* fire = Func_680c10(ped);
+    CFire* fire = Func_680c10((CEntity*)ped);
     if (fire) {
         field_c.x = fire->pos.x;
         field_c.y = fire->pos.y;
@@ -819,7 +819,7 @@ void* CTaskComplexPresentIDToCop::CreateNextSubTask(void* p) {
 
 // 0x682ab0
 void* CTaskComplexPresentIDToCop::CreateFirstSubTask(void* ped) {
-    return CreateSubTask(0x386, ped); // inlined
+    return CreateSubTask(0x386, (CPed*)ped); // inlined
 }
 
 // 0x682b50

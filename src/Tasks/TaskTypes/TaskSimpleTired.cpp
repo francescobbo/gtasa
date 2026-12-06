@@ -28,8 +28,8 @@ CTaskSimpleTired::CTaskSimpleTired(int time) {
 bool CTaskSimpleTired::MakeAbortable(void* ped, int b, void* ev) {
     if (m_TiredAnim != 0) {
         CAnimBlendAssociation* pvVar1 = m_TiredAnim;
-        void* pvVar2 = GetAssociation((char*)*(void**)((char*)ped + 0x18), 10);
-        if ((void*)pvVar1 == pvVar2) {
+        CAnimBlendAssociation* pvVar2 = GetAssociation((char*)*(void**)((char*)ped + 0x18), 10);
+        if ((void*)pvVar1 == (void*)pvVar2) {
             *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x1c) = -4.0f;
         }
         return true;
@@ -38,18 +38,18 @@ bool CTaskSimpleTired::MakeAbortable(void* ped, int b, void* ev) {
 }
 
 // 0x653000
-void CTaskSimpleTired::Func_653000(void* ped) {
-    ((CPed*)ped)->SetMoveState(1);
+void CTaskSimpleTired::Func_653000(CPed* ped) {
+    ped->SetMoveState(1);
     void** vt = *(void***)ped;
-    ((void(__thiscall*)(void*))vt[23])(ped);
+    ((void(__thiscall*)(void*))vt[23])(((void*)ped));
     m_TiredDurationMs_Copy = m_TiredDurationMs;
     m_AnimStartMs = gTimeMs;
     m_AnimHasStarted = 1;
-    if (ped == (char*)FindPlayerPed(-1)) {
+    if ((void*)ped == (char*)FindPlayerPed(-1)) {
         if (Func_5bc0b0() == 0x37) {
-            m_TiredAnim = CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0x4c, 10, gFloat_8a24b8);
+            m_TiredAnim = CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0x4c, 10, gFloat_8a24b8);
             return;
         }
     }
-    m_TiredAnim = CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0, 10, gFloat_8a24b8);
+    m_TiredAnim = CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0, 10, gFloat_8a24b8);
 }

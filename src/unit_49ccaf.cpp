@@ -72,7 +72,7 @@ int GetActualBlipArrayIndex(int handle);                                        
 int SetEntityBlip(int type, int handle, int colour, int display, const char* name);                                                         // 0x5a0b70 blip for an entity
 void ChangeBlipScale(int blip, int scale);                                                                                                    // 0x5a0ea0
 void Func_45eb10(CVehiclePoolSlot* vehicle);                                                                                                          // 0x45eb10
-void AttachSearchlightToSearchlightObject(int handle, int a, int b, int c, float x, float y, float z);                                                             // 0x498f00
+void AttachSearchlightToSearchlightObject(int handle, CCutsceneObject* a, CCutsceneObject* b, CCutsceneObject* c, float x, float y, float z);                                                             // 0x498f00
 unsigned int Func_498fb0(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int); // 0x498fb0 script thing creation (type 3)
 void RemoveScriptCheckpoint(int handle);                                                                                                             // 0x4990c0 type 3 script thing freed
 void Func_706e20();                                                                                                                       // 0x706e20
@@ -83,7 +83,7 @@ void Func_45de70(CVehiclePoolSlot* vehicle, float value);                       
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b); // 0x45ef80
 void Func_4a3460(float* rect, unsigned char flag);                // 0x4a3460
 int Func_4a3530(float* rect);                                     // 0x4a3530
-char Func_4317b0_41e(char* v, CVector* pos, int a, int b);        // 0x4317b0
+char Func_4317b0_41e(CEntity* v, CVector* pos, int a, int b);        // 0x4317b0
 // 0x49ccb0
 char CRunningScript::ProcessCommands1700To1799(int command) {
     static const unsigned kCases_49ccb0[100] = {
@@ -219,10 +219,10 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6ca: { // 0x498f00 (type 2 script thing (handle), object, object, object (handles), x, y, z)
             CollectParameters(7);
             CVector pos = {PF_1700(4), PF_1700(5), PF_1700(6)};
-            int o3 = (intptr_t)(char*)gObjectPool->GetAtRef(gScriptParams[3].iParam);
-            int o2 = (intptr_t)(char*)gObjectPool->GetAtRef(gScriptParams[2].iParam);
-            int o1 = (intptr_t)(char*)gObjectPool->GetAtRef(gScriptParams[1].iParam);
-            AttachSearchlightToSearchlightObject(gScriptParams[0].iParam, o1, o2, o3, pos.x, pos.y, pos.z);
+            CCutsceneObject* o3 = gObjectPool->GetAtRef(gScriptParams[3].iParam);
+            CCutsceneObject* o2 = gObjectPool->GetAtRef(gScriptParams[2].iParam);
+            CCutsceneObject* o1 = gObjectPool->GetAtRef(gScriptParams[1].iParam);
+            AttachSearchlightToSearchlightObject(gScriptParams[0].iParam, (CCutsceneObject*)((intptr_t)o1), (CCutsceneObject*)((intptr_t)o2), (CCutsceneObject*)((intptr_t)o3), pos.x, pos.y, pos.z);
             return 0;
         }
         case 0x6d5: { // type 3 script thing 0x498fb0 (7 floats, 8 arguments with the first parameter last) -> handle
@@ -480,7 +480,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 z = FindGroundZFor2DCoord(x, y);
             z = veh->GetDistanceFromCentreOfMassToBase() + z;
             CVector pos = {x, y, z};
-            char ok = Func_4317b0_41e((char*)veh, &pos, 0, 0);
+            char ok = Func_4317b0_41e((CEntity*)veh, &pos, 0, 0);
             unsigned char s = (char)veh->m_autoPilot.m_nCarMission;
             if (ok) {
                 if (s != 0x39 && s != 0x3a)
@@ -505,8 +505,8 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6a5: { // task 0x4987d0 (ped, value)
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
-            void* t = new CTaskComplexDiveFromAttachedEntityAndGetUp(gScriptParams[1].iParam);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexDiveFromAttachedEntityAndGetUp* t = new CTaskComplexDiveFromAttachedEntityAndGetUp(gScriptParams[1].iParam);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x6a7: { // ped (handle) 0x6042b0 on vehicle (handle): offset (3 floats), heading, 2 angles in degrees, weapon
@@ -572,10 +572,10 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6ac: { // speed of ped (handle), or of its vehicle, times 50 (name from behaviour: 0x408600 is a vector's length)
             CollectParameters(1);
             CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
-            char* e = (char*)ped;
+            CPhysical* e = (CPhysical*)ped;
             if ((ped->m_nPedFlags & 0x100) && (((char*)ped->m_pVehicle)))
-                e = (((char*)ped->m_pVehicle));
-            float m = ((CVector*)(e + 0x44))->Magnitude();
+                e = (CPhysical*)(((char*)ped->m_pVehicle));
+            float m = ((CVector*)((char*)e + 0x44))->Magnitude();
             gScriptParams[0].fParam = (float)(m * 50.0);
             StoreParameters(1);
             return 0;
@@ -708,9 +708,9 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6c2: { // task go to point aiming (ped, x, y, z, move state, radius, radius2, target ped or < 0, aim x, y, z)
             CollectParameters(11);
             int ped = gScriptParams[0].iParam;
-            char* target = 0;
+            CPed* target = 0;
             if (gScriptParams[7].iParam >= 0)
-                target = (char*)gPedPool->GetAtRef(gScriptParams[7].iParam);
+                target = gPedPool->GetAtRef(gScriptParams[7].iParam);
             CVector p = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             CVector aim = {gScriptParams[8].fParam, gScriptParams[9].fParam, gScriptParams[10].fParam};
             CTaskComplexGoToPointAiming* t = new CTaskComplexGoToPointAiming(gScriptParams[4].iParam, &p, (CEntity*)target, aim, gScriptParams[5].fParam, gScriptParams[6].fParam);

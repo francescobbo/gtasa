@@ -631,8 +631,8 @@ void Func_4680f0(int route) { g_c018c8->Delete((CPointRoute*)route); }
 void* Func_468130() { return g_c018cc->New(); }
 
 // 0x468140
-void FreeRoute420(void* route) {
-    g_c018cc->Delete((CPatrolRoute*)route);
+void FreeRoute420(CPatrolRoute* route) {
+    g_c018cc->Delete(route);
 }
 
 // 0x468180

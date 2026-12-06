@@ -125,7 +125,7 @@ public:
     char* GetColModel();                                                             // 0x545010 a vehicle's own (0xcb9338) or the model's (+0x14)
     void UpdateAnim();                                                               // 0x545cf0 clump animation step (name from behaviour)
     void Remove2dEffects();                                                          // 0x5434c0 removes what 0x5430a0 set up for the 2d effects (name from behaviour)
-    void AttachToRwObject(void* rw, bool updateMatrix);                              // 0x5437b0 as CreateRwObject's setup for a given rw object
+    void AttachToRwObject(RwObject* rw, bool updateMatrix);                              // 0x5437b0 as CreateRwObject's setup for a given rw object
     void DetachFromRwObject();                                                       // 0x543890
     void RenderRoadSigns();                                                          // 0x543dc0 (2d effects of type 7, after rendering) (name from behaviour)
     void ApplyWindSway();                                                            // 0x544b50 tree sway in the wind (the rw frame's at vector) (name from behaviour)

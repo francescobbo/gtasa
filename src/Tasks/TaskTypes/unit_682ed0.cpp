@@ -191,25 +191,25 @@ bool CTaskComplexSmartFleePoint::MakeAbortable(void* ped, int priority, void* ev
     return m_pSubTask->MakeAbortable(ped, priority, ev);
 }
 
-// 0x683a90 target: ?Func_683a90@CTaskComplexSmartFleePoint@@QAEPAVCTask@@HPAX@Z
+// 0x683a90 target: ?Func_683a90@CTaskComplexSmartFleePoint@@QAEPAVCTask@@HPAVCPed@@@Z
 // Child task factory of CTaskComplexSmartFleePoint, called from Vfunc8 with 0xf4 (the 0xcb event).
 // 0x390: WanderFlee, 0x2ca: LeaveAnyCar, 0xcb: StandStill, 0xf4 (field 0x30 == 6): sequence. Others: NULL.
 // Member-like callee: ecx is the CTaskComplexSmartFleePoint (no declaration in the header), ret 8.
-CTask* CTaskComplexSmartFleePoint::Func_683a90(int type, void* ped) {
+CTask* CTaskComplexSmartFleePoint::Func_683a90(int type, CPed* ped) {
     if (type == 0x390)
         return new CTaskComplexWanderFlee(this->m_moveState, this->m_fleeDir);
     if (type == 0x2ca)
         return new CTaskComplexLeaveAnyCar(0, false, true);
     if (type == 0xcb) {
-        this->SetDefaultTaskWanderDir(ped);
+        this->SetDefaultTaskWanderDir((CPed*)((void*)ped));
         return NewStandStill_682(0);
     }
     if (type == 0xf4 && this->m_moveState == 6) {
         void* mem = CTask::operator new(0x40);
-        void* seq = mem ? Func_654f40_682(mem, 0) : 0;
-        AddTask(seq, 0, new CTaskSimpleRunAnim(0, 0xa5, g_8a24b8, 0));
-        AddTask(seq, 0, new CTaskSimpleTired(2000));
-        return (CTask*)seq;
+        CTask* seq = (CTask*)(mem ? Func_654f40_682(mem, 0) : 0);
+        AddTask(((void*)seq), 0, new CTaskSimpleRunAnim(0, 0xa5, g_8a24b8, 0));
+        AddTask(((void*)seq), 0, new CTaskSimpleTired(2000));
+        return seq;
     }
     return 0;
 }
@@ -218,7 +218,7 @@ CTask* CTaskComplexSmartFleePoint::Func_683a90(int type, void* ped) {
 void* CTaskComplexSmartFleePoint::CreateNextSubTask(void* p) {
     int type = m_pSubTask->GetTaskType();
     if (type == 0xcb)
-        return this->Func_683a90(0xf4, p);
+        return this->Func_683a90(0xf4, (CPed*)p);
     if (type == 0x2ca) {
         float* pos = PosOf_685cb0_682((CEntity*)p);
         this->m_fleeDir = GetNodeHeadingFromVector(pos[0] - this->m_fleePoint.x, pos[1] - this->m_fleePoint.y);
@@ -606,7 +606,7 @@ void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
             gIkMgr.Func_636020((CPed*)ped, 0xfa);
         return this->m_pSubTask;
     }
-    void* r = 0;
+    CTask* r = 0;
     if (this->field_38)
         ((CPed*)ped)->Say(0x15b, 0, g_8a2564, 0, 0, 0);
     if (this->field_39 == 0) {
@@ -616,20 +616,20 @@ void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
                 *(unsigned char*)((char*)self + 0x31) = 0;
             }
             if ((unsigned)(this->field_2c + this->field_28) <= gTimeMs)
-                r = this->Func_683010(0xf4);
+                r = (CTask*)this->Func_683010(0xf4);
         }
     } else {
         this->field_39 = 0;
         this->field_28 = gTimeMs;
         this->field_2c = this->field_24;
         this->field_30 = 1;
-        r = CreateFirstSubTask(ped); // vtable slot 9
+        r = (CTask*)CreateFirstSubTask(ped); // vtable slot 9
     }
     if (!gIkMgr.Func_635f30((CPed*)ped)) {
         if ((int)((float)((rand() & 0xffff) * g_8a1cf8) * g_8a2228) < 6)
             gIkMgr.Func_636750("TaskFleePoint", (CPed*)ped, 0, 2000, -1, &field_c, 0, g_8a1f3c, 500, 3, 0);
     }
-    return r;
+    return (void*)r;
 }
 
 // Owner unknown: an object with a float vector at +0xc, float at +0x34, flag bytes at +0x38/+0x39.
@@ -655,8 +655,8 @@ extern double g_8ad730; // 0x8ad730
 extern double g_8a4800; // 0x8a4800
 
 // 0x683400
-void CTaskComplexFleePoint::ComputeTargetPoint(char* arg) {
-    float* pf = PosOf_685cb0_682((CEntity*)arg);
+void CTaskComplexFleePoint::ComputeTargetPoint(CEntity* arg) {
+    float* pf = PosOf_685cb0_682(arg);
     CVector v;
     v.x = pf[0] - this->field_c.x;
     v.y = pf[1] - this->field_c.y;
@@ -680,8 +680,8 @@ void CTaskComplexFleePoint::ComputeTargetPoint(char* arg) {
 extern char gVtbl_CTaskComplexFleeEntity[]; // 0x8ba844
 
 // 0x683500
-CTaskComplexFleeEntity::CTaskComplexFleeEntity(void* e, bool a, float b, int c, int d, float f) : CTaskComplex() {
-    (this->m_entity) = (CEntity*)e;
+CTaskComplexFleeEntity::CTaskComplexFleeEntity(CEntity* e, bool a, float b, int c, int d, float f) : CTaskComplex() {
+    (this->m_entity) = e;
     this->m_time = c;
     this->field_20 = 0;
     this->field_24 =0;
@@ -696,16 +696,16 @@ CTaskComplexFleeEntity::CTaskComplexFleeEntity(void* e, bool a, float b, int c, 
 }
 
 // 0x683a00
-void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(void* ped) {
-    CTask* t = (((CPed*)ped)->m_intelligence)->m_TaskMgr.primary[4];
+void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(CPed* ped) {
+    CTask* t = (ped->m_intelligence)->m_TaskMgr.primary[4];
     if (t && t->GetTaskType() == 912) {
         ((CTaskComplexWander*)t)->SetPathNodesFrom((CTaskComplexWander*)m_pSubTask);
     }
 }
 
 // 0x683a40
-unsigned char CTaskComplexSmartFleePoint::ComputeFleeDir(void* p) {
-    CVector* w = (CVector*)PosOf_685cb0_682((CEntity*)p);
+unsigned char CTaskComplexSmartFleePoint::ComputeFleeDir(CEntity* p) {
+    CVector* w = (CVector*)PosOf_685cb0_682(p);
     return GetNodeHeadingFromVector(w->x - m_fleePoint.x, w->y - m_fleePoint.y);
 }
 
@@ -788,7 +788,7 @@ void* CTaskComplexFleePoint::CreateFirstSubTask(void* p0) {
     CPed* ped = (CPed*)p0;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
         return new CTaskComplexLeaveAnyCar(0, false, true);
-    this->ComputeTargetPoint((char*)p0); // 0x683400 (same unit, above) (gta-reversed, by behaviour)
+    this->ComputeTargetPoint((CEntity*)p0); // 0x683400 (same unit, above) (gta-reversed, by behaviour)
     return (CTask*)new CTaskSimpleGoToPoint(7, (CVector*)field_18, g_8badf0, false, false);
 }
 
@@ -803,7 +803,7 @@ void* CTaskComplexFleePoint::CreateNextSubTask(void* p0) {
         return this->Func_683010(0xf4);
     }
     if (t == 900) {
-        this->ComputeTargetPoint((char*)p0);
+        this->ComputeTargetPoint((CEntity*)p0);
         float dx = this->field_18[0] - this->field_c.x;
         float dy = this->field_18[1] - this->field_c.y;
         float dz = this->field_18[2] - this->field_c.z;
@@ -817,7 +817,7 @@ void* CTaskComplexFleePoint::CreateNextSubTask(void* p0) {
     } else if (t != 0xf4) {
         if (t != 0x2ca)
             return 0;
-        this->ComputeTargetPoint((char*)p0);
+        this->ComputeTargetPoint((CEntity*)p0);
         if (void* m = Func_639c00(0x30))
             return ::new (m) CTaskSimpleGoToPoint(7, (CVector*)field_18, g_8badf0, 0, 0);
     }
@@ -871,14 +871,14 @@ void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
     switch (type) {
         case 0x2be:
             if ((p->m_nPedFlags & 0x100) && p->m_pVehicle) {
-                void* r = new CTaskComplexCarDriveMission((int)(intptr_t)p->m_pVehicle, 0, 1, 3, g_8a1bc4);
+                CTaskComplexCarDriveMission* r = new CTaskComplexCarDriveMission((int)(intptr_t)p->m_pVehicle, 0, 1, 3, g_8a1bc4);
                 (this->m_stealVeh) = 0;
-                return r;
+                return (void*)r;
             }
             {
-                void* r = CreateFirstSubTask(ped); // vtable slot 9
+                CTaskComplex* r = (CTaskComplex*)CreateFirstSubTask(ped); // vtable slot 9
                 (this->m_stealVeh) = 0;
-                return r;
+                return (void*)r;
             }
         case 0x2d4:
             if (!((p->m_nPedFlags & 0x100) && p->m_pVehicle))
@@ -914,7 +914,7 @@ void* CTaskComplexFleeAnyMeans::CreateFirstSubTask(void* ped) {
 // 0x685cb0
 // Draft: the two threshold tests on the squared/projected distance are approximated, not transcribed.
 void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
-    char* p = (char*)ped;
+    CEntity* p = (CEntity*)ped;
     CEntity** slot = (CEntity**)&m_stealVeh;
     if (this->m_fleeFrom == 0) {
         CTask* sub = this->m_pSubTask;
@@ -931,7 +931,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
         return this->m_pSubTask;
 
     float* a = PosOf_685cb0_682(this->m_fleeFrom);
-    float* b = PosOf_685cb0_682((CEntity*)p);
+    float* b = PosOf_685cb0_682(p);
     float d[3] = {a[0] - b[0], a[1] - b[1], a[2] - b[2]};
     float k = this->m_minDistFromFleeEntityToStealCar;
     float dist = d[0] * k * d[0] + d[1] * d[1] + d[2] * d[2];

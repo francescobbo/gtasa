@@ -118,8 +118,8 @@ void* NextAssocWithFlag(void* assoc, int flags);  // 0x4e0a00
 // 0x6e46d0
 void __stdcall Func_6e46d0(CEntity* e) {
     if (e->m_type == 3) {
-        for (void* a = FirstAssocWithFlag(e->m_rwObject, 0x1000); a != 0; a = NextAssocWithFlag(a, 0x1000))
-            *(unsigned short*)((char*)a + 0x2e) |= 4;
+        for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)FirstAssocWithFlag(e->m_rwObject, 0x1000); a != 0; a = (CAnimBlendAssociation*)NextAssocWithFlag(((void*)a), 0x1000))
+            a->flags |= 4;
     }
 }
 
@@ -227,9 +227,9 @@ void CBike::RemoveRefsToVehicle(int contact) {
 // The world position of bike node a0 (frames at +0x5a0) is written to out; a missing node is reported.
 // 0x6e40f0
 void CBike::GetComponentWorldPosition(int a0, CVector* out) {
-    void* frame = m_aBikeNodes[a0];
+    RwFrame* frame = m_aBikeNodes[a0];
     if (frame) {
-        float* ltm = (float*)RwFrameGetLTM(frame);
+        float* ltm = (float*)RwFrameGetLTM(((void*)frame));
         out->x = ltm[12];
         out->y = ltm[13];
         out->z = ltm[14];
@@ -335,7 +335,7 @@ void CBike::SetupSuspensionLines() {
     CColModel* col = model->m_pColModel;
     CColData* data = col->m_pColData;
     CColLine* lines = data->m_pLines;
-    char* root = (char*)this->m_rwObject->parent;
+    RwFrame* root = this->m_rwObject->parent;
     tHandlingData* handling = m_pHandling;
     bool firstSetup = lines[1].start.z == 99999.99f;
     bool buildLines = lines[0].start.z == 99999.99f;
@@ -344,15 +344,15 @@ void CBike::SetupSuspensionLines() {
         float wheelSize = (&((CVehicleModelInfo*)model)->m_fWheelSizeFront)[wheel]; // front, then rear (+0x40, +0x44)
         CVector point;
         if (buildLines) {
-            char* frame = (char*)m_aBikeNodes[4 + wheel];
-            point = GetBikeFramePosition(frame, root);
+            RwFrame* frame = m_aBikeNodes[4 + wheel];
+            point = GetBikeFramePosition(((char*)frame), ((char*)root));
             if (!(i & 1))
                 m_aWheelOrigHeights[wheel] = point.z;
             if (i == 2) {
-                char* swingArm = (char*)this->m_aBikeNodes[3];
+                RwFrame* swingArm = this->m_aBikeNodes[3];
                 float length = 0.0f;
                 if (swingArm) {
-                    CVector pivot = GetBikeFramePosition(swingArm, root);
+                    CVector pivot = GetBikeFramePosition(((char*)swingArm), ((char*)root));
                     float y = point.y - pivot.y;
                     float z = point.z - pivot.z;
                     length = sqrtf(z * z + y * y);
@@ -2235,9 +2235,9 @@ bool CBike::SetUpWheelColModel(int a0) {
     unsigned int local_14;
     float local_10;
     unsigned short* local_c;
-    int local_8;
+    RwFrame* local_8;
 
-    local_8 = (intptr_t)this->m_aBikeNodes[1];
+    local_8 = this->m_aBikeNodes[1];
     local_c = (unsigned short*)param_2[0xb];
     iVar1 = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
     puVar4 = (unsigned int*)GetColModel();
@@ -2264,7 +2264,7 @@ bool CBike::SetUpWheelColModel(int a0) {
         if (iVar2 == 0) break;
         RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)&iVar2->modelling, (int)(2));
         iVar2 = (RwFrame*)iVar2->object[1];
-    } while ((intptr_t)iVar2 != local_8);
+    } while ((intptr_t)iVar2 != (intptr_t)local_8);
     local_1c = local_2c;
     local_18 = local_28;
     local_10 = iVar1->m_fWheelSizeFront * (float)g_8a1dd0;
@@ -2283,7 +2283,7 @@ bool CBike::SetUpWheelColModel(int a0) {
         if (iVar2 == 0) break;
         RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)&iVar2->modelling, (int)(2));
         iVar2 = (RwFrame*)iVar2->object[1];
-    } while ((intptr_t)iVar2 != local_8);
+    } while ((intptr_t)iVar2 != (intptr_t)local_8);
     puVar3 = local_c;
     local_1c = local_2c;
     local_18 = local_28;

@@ -131,7 +131,7 @@ public:
     virtual float FindWheelWidth(int a0);                                                       // 0x70dfb0
     virtual bool Save();                                                                        // 0x5f0470 save
     virtual bool Load();                                                                        // 0x5ee3e0 load
-    void RemovePassenger(char* ped);                                                            // 0x70b630  (from TheScripts.cpp)
+    void RemovePassenger(CPed* ped);                                                            // 0x70b630  (from TheScripts.cpp)
     void RemoveDriver(int a);                                                                    // 0x70b9a0  (from TheScripts.cpp)
     void ChangeLawEnforcerState(int a);                                                                    // 0x70c480  (from TheScripts.cpp)
     int Func_71d740(int a);                                                                     // 0x71d740  (from unit_427520.cpp) returns the replaced upgrade (the eax it leaves; the script 0x6e7 stores it)

@@ -678,7 +678,7 @@ void* CTaskComplexSeekEntityAnyMeans<T>::ControlSubTask(void* p) {
 template class CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset>;
 
 // 0x6c50b0
-CTask* CTaskComplexFollowLeaderAnyMeans::CreateSubTask(int type, void* p) {
+CTask* CTaskComplexFollowLeaderAnyMeans::CreateSubTask(int type, CPed* p) {
     CTask* t = 0;
     if (type > 913) {
         if (type == 922) {
@@ -696,7 +696,7 @@ CTask* CTaskComplexFollowLeaderAnyMeans::CreateSubTask(int type, void* p) {
     if (type == 203)
         return new CTaskSimpleStandStill(2000, false, false, g_8bbf68_6c5);
     if (type == 719)
-        return new CTaskSimpleCarDriveTimed(((CPed*)p)->m_pVehicle, 2000);
+        return new CTaskSimpleCarDriveTimed(p->m_pVehicle, 2000);
     return 0;
 }
 

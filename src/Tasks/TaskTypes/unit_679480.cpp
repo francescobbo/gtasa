@@ -329,8 +329,8 @@ CTaskComplexHitPedWithCar::~CTaskComplexHitPedWithCar() {
 void* CTaskComplexHitPedWithCar::ControlSubTask(void* p) { return m_pSubTask; }
 
 // 0x67a0f0
-bool CTaskComplexHitPedWithCar::Func_67a0f0(void* p0) {
-    CPed* ped = (CPed*)p0;
+bool CTaskComplexHitPedWithCar::Func_67a0f0(CPed* p0) {
+    CPed* ped = p0;
     if (m_ImpulseMag > (ped->IsPlayer() ? 20.0f : 12.0f)) {
         return true;
     }
@@ -506,7 +506,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub); 
 bool Func_60f530(float z, CVehicle* obstacle, int corners);                                             // 0x60f530
 int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity);                                     // 0x60fa40
 void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* distances);        // 0x60f550
-unsigned char BuildObjectDetour(CPed* ped, void* obstacle, void* to, void* route, int direction); // 0x611710
+unsigned char BuildObjectDetour(CPed* ped, CEntity* obstacle, void* to, void* route, int direction); // 0x611710
 
 // 0x67a8c0
 void CTaskComplexWalkRoundCar::SetCar(CVehicle* car, unsigned char side) {
@@ -613,7 +613,7 @@ float CTaskComplexWalkRoundCar::BuildRoute(CPed* ped) {
         }
     }
     int direction = (signed char)(field_e << 4) >> 4;
-    unsigned char result = BuildObjectDetour(ped, m_Veh, &m_TargetPt, m_Route, direction);
+    unsigned char result = BuildObjectDetour(ped, (CEntity*)m_Veh, &m_TargetPt, m_Route, direction);
     field_d ^= ((result << 2) ^ field_d) & 0x3c;
     return distance;
 }
@@ -1073,8 +1073,8 @@ void CTaskSimpleEvasiveStep::Func_67c860(CPed* ped) {
 // 0x67c920 target: ??_GCTaskSimpleEvasiveDive@@UAEPAXI@Z
 
 // 0x67c9a0
-void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
-    CPed* ped = (CPed*)p;
+void CTaskSimpleEvasiveDive::Func_67c9a0(CPed* p) {
+    CPed* ped = p;
     ped->Say(0x4a, 0, 1.0f, 0, 0, 0);
     CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x7f, g_8a251c);
     m_DiveAnim = anim;
@@ -1663,7 +1663,7 @@ bool CTaskSimpleEvasiveDive::ProcessPed(void* p0) {
         return true;
     }
     if (!m_DiveAnim) {
-        Func_67c9a0(p0);
+        Func_67c9a0((CPed*)p0);
     }
     return false;
 }

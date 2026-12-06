@@ -329,11 +329,11 @@ CTaskGoToVehicleAndLean::~CTaskGoToVehicleAndLean() {
 }
 
 // 0x6897c0
-void CTaskGoToVehicleAndLean::DoTidyUp(void* ped) {
+void CTaskGoToVehicleAndLean::DoTidyUp(CPed* ped) {
     if (m_Vehicle)
         *((unsigned char*)m_Vehicle + 0x42e) &= ~1;
     if (m_pSubTask)
-        m_pSubTask->MakeAbortable(ped, 2, 0);
+        m_pSubTask->MakeAbortable(((void*)ped), 2, 0);
 }
 
 // 0x689870
@@ -362,10 +362,10 @@ extern float g_8a24b8_68d; // 0x8a24b8
 // 0x68d760
 bool CTaskLeanOnVehicle::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    int veh = (intptr_t)m_Vehicle;
+    CVehicle* veh = m_Vehicle;
     if (!m_Vehicle)
         field_2a = 1;
-    ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(veh);
+    ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)veh);
     int animId = -1;
     if (field_14)
         animId = field_14->animId;
@@ -570,7 +570,7 @@ void* CTaskComplexGangJoinRespond::CreateFirstSubTask(void* p) {
 
 #pragma auto_inline(off) // the original calls it, ours inlined it
 // 0x68a340
-CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(int a) {
+CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(CPed* a) {
     // +0x1c..+0x2c are header fields now; stores in the asm order
     field_1c = 0;
     field_20 = 0;
@@ -578,7 +578,7 @@ CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(int a) {
     field_28 = 0x352;
     field_2a = 0;
     field_2c = (field_2c & 0xe2c0) | 0x2c0;
-    field_c = (CPed*)(intptr_t)a;
+    field_c = (CPed*)(intptr_t)(intptr_t)a;
     field_c->RegisterReference((CEntity**)&field_c);
 }
 #pragma auto_inline(on)
@@ -591,20 +591,20 @@ int CGameLogic_IsCoopGameGoingOn();             // 0x444000
 
 // 0x68a4a0
 bool Func_68a4a0(CPed* ped, CPed* other) {
-    char* p = (char*)ped;
-    char* b = (char*)other;
-    if ((char*)FindPlayerPed(-1) != b || b == 0 || !(other->m_nPedFlags & 0x100) ||
+    CPed* p = ped;
+    CPed* b = other;
+    if ((char*)FindPlayerPed(-1) != (char*)b || b == 0 || !(other->m_nPedFlags & 0x100) ||
         (((char*)other->m_pVehicle)) == 0 || (other->field_474 & 0x40))
         return false;
-    char* t = (char*)other->m_playerData->m_pCurrentProstitutePed;
-    if (t != 0 && t != p) return false;
+    CPed* t = other->m_playerData->m_pCurrentProstitutePed;
+    if (t != 0 && (char*)t != (char*)p) return false;
     if ((other->m_pVehicle)->Func_70b040() != 1) return false;
     CVehicle* c = (CVehicle*)((((char*)other->m_pVehicle)));
     if (c->IsUpsideDown()) return false;
     if (c->IsOnItsSide()) return false;
     CTask* ev = other->m_intelligence->GetTaskManager()->GetSimplestActiveTask();
     if (ev->GetTaskType() != 0x2c5) return false; // slot 4 of the event
-    if ((char*)c->m_driver != b) return false;
+    if ((char*)c->m_driver != (char*)b) return false;
     CVehicle* pt = ped->m_pVehicle;
     if (pt == 0) {
         if ((char)c->m_nNumPassengers != 0) return false;
@@ -713,7 +713,7 @@ CTask* CTaskGoToVehicleAndLean::Clone() { return new CTaskGoToVehicleAndLean(m_V
 CTask* CTaskComplexSignalAtPed::Clone() { return new CTaskComplexSignalAtPed(m_PedToSignalAt, 0, m_PlayAnimAtEnd != 0); }
 
 // 0x68acf0
-CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstituteSolicit((intptr_t)field_c); }
+CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstituteSolicit(field_c); }
 
 // ---- 0x68add0 CTaskComplexGangLeader::ControlSubTask (control)
 bool Func_686ed0();                                 // 0x686ed0 the gangs anim block is wanted
@@ -979,9 +979,9 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
         (&ped->m_intelligence->m_TaskMgr)->SetTaskSecondary(t, 4);
         return m_pSubTask;
     }
-    void* a12b = GetAssociation((char*)ped->m_rwObject, 0x12b);
+    CAnimBlendAssociation* a12b = GetAssociation((char*)ped->m_rwObject, 0x12b);
     CAnimBlendAssociation* a12c = GetAssociation((char*)ped->m_rwObject, 0x12c);
-    void* a12d = GetAssociation((char*)ped->m_rwObject, 0x12d);
+    CAnimBlendAssociation* a12d = GetAssociation((char*)ped->m_rwObject, 0x12d);
     CAnimBlendAssociation* a12e = GetAssociation((char*)ped->m_rwObject, 0x12e);
     if (a12b || a12c || a12d || a12e) {
         if (gIkMgr.Func_635f30(ped))
@@ -1035,11 +1035,11 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
 bool CTaskGoToVehicleAndLean::MakeAbortable(void* ped, int prio, void* ev) {
     if (prio == 2) {
         m_pSubTask->MakeAbortable(ped, 2, ev);
-        DoTidyUp(ped);
+        DoTidyUp((CPed*)ped);
         return true;
     }
     if (m_pSubTask->MakeAbortable(ped, prio, ev)) {
-        DoTidyUp(ped);
+        DoTidyUp((CPed*)ped);
         return true;
     }
     return false;
@@ -1686,7 +1686,7 @@ void* CTaskComplexGangJoinRespond::ControlSubTask(void* p_param_2) {
     int param_2 = (int)(intptr_t)p_param_2;
     int param_1 = (intptr_t)this;
     bool bVar1;
-    void* pvVar2;
+    CPlayerPed* pvVar2;
     float* pfVar3;
     int iVar4;
     float* pfVar5;
@@ -1700,10 +1700,10 @@ void* CTaskComplexGangJoinRespond::ControlSubTask(void* p_param_2) {
         pfVar5 = (float*)(param_2 + 4);
     }
     pvVar2 = FindPlayerPed((int)(-1));
-    if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
-        pfVar3 = (float*)((intptr_t)pvVar2 + 4);
+    if (*(int*)((intptr_t)(void*)pvVar2 + 0x14) == 0) {
+        pfVar3 = (float*)((intptr_t)(void*)pvVar2 + 4);
     } else {
-        pfVar3 = (float*)(*(int*)((intptr_t)pvVar2 + 0x14) + 0x30);
+        pfVar3 = (float*)(*(int*)((intptr_t)(void*)pvVar2 + 0x14) + 0x30);
     }
     local_10 = *pfVar3 - *pfVar5;
     local_c = pfVar3[1] - pfVar5[1];
@@ -1761,7 +1761,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // Draft: event 0x38b builds the seek task from the matrix and bone positions, 0x398 a look-at, 0x2d5/0xcb/700/0x2c0 the
 // other task ctors. The unchecked write into the seek task after a failed allocation is the original's (sic).
 int CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, int param_3) {
-    int iVar1 = 0;
+    CTaskComplexSeekEntityXYOffset* iVar1 = 0;
     if (param_2 > 0x2d5) {
         if (param_2 == 0x38b) {
             CEntity* obj = this->field_c->m_pVehicle;
@@ -1784,13 +1784,13 @@ int CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, int param_3) {
                 mem ? ::new (mem) CTaskComplexSeekEntityXYOffset((CEntity*)(intptr_t)obj, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 0, 0) : 0;
             seek->calc.offset = pos; // sic: unchecked when the allocation failed
             // m's dtor (0x5b1130) runs at scope exit
-            iVar1 = reinterpret_cast<intptr_t>(seek);
+            iVar1 = seek;
         } else if (param_2 == 0x398) {
             void* mem = CTask::operator new(0x28);
             if (!mem) return 0;
             return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(this->field_c, g_8badf4, g_8badf8));
         }
-        return iVar1;
+        return (intptr_t)iVar1;
     }
     if (param_2 == 0x2d5) {
         this->field_2c = (this->field_2c & 0xfffd) | 1;
@@ -1821,12 +1821,12 @@ void* CTaskComplexProstituteSolicit::CreateFirstSubTask(void* p_param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
-    unsigned int uVar3;
+    CTask* uVar3;
     float* puVar4;
-    void* pvVar5;
+    CPlayerPed* pvVar5;
 
-    uVar3 = Func_68a4a0((CPed*)(intptr_t)param_2, this->field_c);
-    if ((char)uVar3 == '\0') {
+    uVar3 = (CTask*)Func_68a4a0((CPed*)(intptr_t)param_2, this->field_c);
+    if ((char)(intptr_t)uVar3 == '\0') {
         this->field_2c = this->field_2c | 4;
         return (void*)(intptr_t)(0);
     }
@@ -1852,8 +1852,8 @@ void* CTaskComplexProstituteSolicit::CreateFirstSubTask(void* p_param_2) {
         iVar1 = (intptr_t)this->field_c->m_playerData;
         (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
     }
-    uVar3 = this->Func_68f7d0((int)(0x38b), (int)(param_2));
-    return (void*)(intptr_t)(uVar3);
+    uVar3 = (CTask*)this->Func_68f7d0((int)(0x38b), (int)(param_2));
+    return (void*)(intptr_t)((intptr_t)uVar3);
 }
 
 // 0x68fc60
@@ -1884,8 +1884,8 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
                 if (id == 700) {
                     ((CPed*)(intptr_t)param_2)->Say(0xc5, 0, 1.0f, 0, 0, 0);
                     CVehicle* obj = this->field_c->m_pVehicle;
-                    int b = (intptr_t)obj->m_matrix;
-                    float* pu = b == 0 ? &obj->m_placement.x : (float*)(b + 0x30);
+                    CMatrixLink* b = obj->m_matrix;
+                    float* pu = b == 0 ? &obj->m_placement.x : &b->pos.x;
                     this->field_10[0] = pu[0];
                     this->field_10[1] = pu[1];
                     this->field_10[2] = pu[2];
@@ -1988,9 +1988,9 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     }
 
     if (SlotCall4_688(sub) == 0x38b || SlotCall4_688(sub) == 0x2bc) {
-        int obj = (intptr_t)ped->m_pVehicle;
-        int tgt = *(int*)(obj + 0x14);
-        float* p = tgt ? (float*)(tgt + 0x30) : (float*)(obj + 4);
+        CVehicle* obj = ped->m_pVehicle;
+        int tgt = (intptr_t)obj->m_matrix;
+        float* p = tgt ? (float*)(tgt + 0x30) : &obj->m_placement.x;
         float dx = p[0] - this->field_10[0];
         float dy = p[1] - this->field_10[1];
         float dz = p[2] - this->field_10[2];
@@ -2007,12 +2007,12 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     }
 
     // far from the target: clear the 0x80 latch (the original does this on both paths when far)
-    int obj = (intptr_t)ped->m_pVehicle;
+    CVehicle* obj = ped->m_pVehicle;
     CVector v;
     double scale = g_8a1d38_68ff;
-    v.x = (float)(*(float*)(obj + 0x44) * scale);
-    v.y = (float)(*(float*)(obj + 0x48) * scale);
-    v.z = (float)(*(float*)(obj + 0x4c) * scale);
+    v.x = (float)(obj->m_moveSpeed[0] * scale);
+    v.y = (float)(obj->m_moveSpeed[1] * scale);
+    v.z = (float)(obj->m_moveSpeed[2] * scale);
     bool far = v.MagnitudeSqr() > g_8ba998_68ff;
     bool near_ = !far;
     if (far || (F & 0x80)) {
@@ -2039,13 +2039,13 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
             if (len <= g_8b7ac8_68ff) F |= 0x10;
             if (len <= g_8a4060_68ff) F |= 8;
             if (*(int*)(other + 0x598) == 6 && (F & 2) && player && player->m_WantedLevel < 1) {
-                char* o = (char*)ped->m_pVehicle;
-                unsigned char bl = (unsigned char)o[0x1c];
-                *(int*)(o + 0x1c) &= ~1;
-                int pedpos = (intptr_t)ped->m_matrix;
-                CVector* pp = pedpos ? (CVector*)(pedpos + 0x30) : (CVector*)((char*)ped + 4);
+                CVehicle* o = ped->m_pVehicle;
+                unsigned char bl = (unsigned char)((char*)o)[0x1c];
+                *(int*)((char*)o + 0x1c) &= ~1;
+                CMatrixLink* pedpos = ped->m_matrix;
+                CVector* pp = pedpos ? &pedpos->pos : (CVector*)((char*)ped + 4);
                 bool los = IsLineOfSightClear((CVector*)bp, pp, true, true, false, true, false, true, false);
-                *(int*)(o + 0x1c) = (*(int*)(o + 0x1c) & ~1) | (bl & 1);
+                *(int*)((char*)o + 0x1c) = ((int)o->m_flags & ~1) | (bl & 1);
                 if (los) F |= 0x20;
             }
         }
@@ -2135,8 +2135,8 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
 
 // Draft (batch 0x689b40/0x68a470/0x68a8e0, first pass).
 // 0x689b40
-void __stdcall Func_689b40(void* p) {
-    if (gIkMgr.HasChain(0, (CPed*)p)) gIkMgr.Func_6360a0(0, (CPed*)p, 500);
+void __stdcall Func_689b40(CPed* p) {
+    if (gIkMgr.HasChain(0, p)) gIkMgr.Func_6360a0(0, p, 500);
 }
 
 // 0x68a470

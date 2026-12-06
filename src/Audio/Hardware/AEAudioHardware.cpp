@@ -956,11 +956,11 @@ float GetPiecewiseLinear(float x, short n, float* t) {
 // the player's vehicle, else the vehicle the player ped stands on
 // 0x4e4470
 void* FindVehicleOfPlayer() {
-    void* v = FindPlayerVehicle(gPlayerIndex, true);
+    CVehicle* v = FindPlayerVehicle(gPlayerIndex, true);
     CPlayerPed* p = FindPlayerPed(-1);
     CEntity* s;
     if (v || !p || !(s = p->m_attachedTo) || (s->m_typeStatus & 7) != 2)
-        return v;
+        return (void*)v;
     return s;
 }
 

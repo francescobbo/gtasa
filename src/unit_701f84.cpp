@@ -149,11 +149,11 @@ static void CreateAircraft_702() {
             qv.x = q[0];
             qv.y = q[1];
             qv.z = q[2];
-            char* t = Func_57ff10_702(EntPos_702(h), qv);
+            CEntity* t = (CEntity*)Func_57ff10_702(EntPos_702(h), qv);
             if (t) {
-                h->m_autoPilot.m_TargetEntity = (CEntity*)t;
+                h->m_autoPilot.m_TargetEntity = t;
                 h->m_autoPilot.m_nCarMission = 0x27;
-                ((CEntity*)t)->RegisterReference(&h->m_autoPilot.m_TargetEntity);
+                t->RegisterReference(&h->m_autoPilot.m_TargetEntity);
                 ((char*)h)[0x988] |= 2;
                 h->m_autoPilot.m_nCarCtrlFlags |= 0xa0;
             }

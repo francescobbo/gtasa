@@ -1144,7 +1144,7 @@ void ColDataFreePlanes(CColData* d) {
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_914130; // 0x914130
 extern unsigned short gCurrentScanCode_4192;             // 0xc100c0
-bool TestSphereEntity_418950(void* a, void* b, char* e); // 0x418950
+bool TestSphereEntity_418950(void* a, void* b, CEntity* e); // 0x418950
 // sphere a against sphere b, if nearer than *minDistSq: col point on a towards b, normal from b, depth
 // 0x414b00
 bool ProcessSphereSphere_414b00(const float* a, const float* b, CColPoint* cp, float* minDistSq) {
@@ -1785,8 +1785,8 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
             }
             case CSphereSweepCandidate::Sphere: {
                 unsigned short index = candidate.sphere;
-                const char* spheres = (const char*)data->m_pSpheres;
-                if (!TestSphereSweepSphere_416ad0(&start.m_center.x, &end.m_center.x, spheres + index * 0x14))
+                CColSphere* spheres = data->m_pSpheres;
+                if (!TestSphereSweepSphere_416ad0(&start.m_center.x, &end.m_center.x, (const char*)spheres + index * 0x14))
                     continue;
                 int n = (*countOut)++;
                 out[n].sphere = index;
@@ -1795,8 +1795,8 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
             }
             case CSphereSweepCandidate::Box: {
                 unsigned short index = candidate.box;
-                const char* boxes = (const char*)data->m_pBoxes;
-                if (!TestSphereSweepBox_413bf0(&start.m_center.x, end.m_center, (const float*)(boxes + index * 0x1c)))
+                CColBox* boxes = data->m_pBoxes;
+                if (!TestSphereSweepBox_413bf0(&start.m_center.x, end.m_center, (const float*)((const char*)boxes + index * 0x1c)))
                     continue;
                 int n = (*countOut)++;
                 out[n].box = index;
@@ -2250,10 +2250,10 @@ static bool AddSweepHit_4189(char* list, char& first, CEntity* e, int type, int 
 // triangles (both faces when 0x9dd15c is set and the face is near vertical) and boxes hit are added to the
 // sweep list; true when the list is full or something was added
 // 0x418950
-bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
+bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
     const float* sphere = (const float*)sphere_;
     const CVector& p = *(const CVector*)p_;
-    CEntity* e = (CEntity*)ent;
+    CEntity* e = ent;
     char first = 0;
     if (!(e->m_flags & 1) || gCamera.IsExtraEntityToIgnore(e))
         return false;
@@ -2358,7 +2358,7 @@ bool TestSphereSectorBuildings(int x, int y, int unused, const float* sphere, vo
         CVector c;
         CColSphere s;
         s.Set_41aa80(r, *((CEntity*)(char*)e)->GetBoundCentre(&c), 0, 0, 0xff);
-        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, (char*)e))
+        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, e))
             hit = true;
     }
     return hit;
@@ -2375,18 +2375,18 @@ bool IsObjectIgnored(char* e);                         // 0x57d140
 bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphere, void* a, void* b, const float* pos) {
     bool hit = false;
     for (CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[0].first; n; n = n->next) {
-        char* e = (char*)n->item;
-        if (*(unsigned short*)(e + 0x2c) == gCurrentScanCode_4192)
+        CEntity* e = (CEntity*)n->item;
+        if (e->m_ScanCode == gCurrentScanCode_4192)
             continue;
-        *(unsigned short*)(e + 0x2c) = gCurrentScanCode_4192;
-        if (gIgnoredEntity == (CEntity*)e)
+        e->m_ScanCode = gCurrentScanCode_4192;
+        if (gIgnoredEntity == e)
             continue;
         if (gIgnoredEntity) {
             char** slots = 0;
-            if (*(int*)(e + 0x590) == 0)
-                slots = (char**)(e + 0x8e8);
-            else if (*(int*)(e + 0x590) == 9)
-                slots = (char**)(e + 0x7c0);
+            if (*(int*)((char*)e + 0x590) == 0)
+                slots = (char**)((char*)e + 0x8e8);
+            else if (*(int*)((char*)e + 0x590) == 9)
+                slots = (char**)((char*)e + 0x7c0);
             if (slots) {
                 int i;
                 for (i = 0; i < 4; i++)
@@ -2394,29 +2394,29 @@ bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphe
                         break;
                 if (i < 4) {
                     gSkipCount_9e053c = gSkipFrames_914138;
-                    gSkipEntity_9e0540 = e;
+                    gSkipEntity_9e0540 = (char*)e;
                     continue;
                 }
             }
         }
-        if (gSkipEntity_9e0540 == e) {
+        if (gSkipEntity_9e0540 == (char*)e) {
             if (gSkipCount_9e053c-- == 0)
                 gSkipEntity_9e0540 = 0;
             continue;
         }
         if (pos) {
             CVector d;
-            d.x = pos[0] - *(float*)(e + 0x44);
-            d.y = pos[1] - *(float*)(e + 0x48);
-            d.z = pos[2] - *(float*)(e + 0x4c);
+            d.x = pos[0] - *(float*)((char*)e + 0x44);
+            d.y = pos[1] - *(float*)((char*)e + 0x48);
+            d.z = pos[2] - *(float*)((char*)e + 0x4c);
             if (d.MagnitudeSqrInline() >= g_914120)
                 continue;
         }
-        float r = gModelInfos[*(short*)(e + 0x22)]->m_pColModel->m_boundSphereRadius;
+        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
         CVector c;
         CColSphere s;
-        s.Set_41aa80(r, *((CEntity*)e)->GetBoundCentre(&c), 0, 0, 0xff);
-        if (TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, e))
+        s.Set_41aa80(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
+        if (TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, (CEntity*)((char*)e)))
             hit = true;
     }
     return hit;
@@ -2437,7 +2437,7 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
         CVector c;
         CColSphere s;
         s.Set_41aa80(r, *((CEntity*)(char*)e)->GetBoundCentre(&c), 0, 0, 0xff);
-        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, (char*)e))
+        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.m_center.x) && TestSphereEntity_418950(a, b, e))
             hit = true;
     }
     return hit;
@@ -2945,8 +2945,8 @@ void ShutdownCollision_414960() {
 // the boxes hit), true on the first hit. sic: the sphere argument is never used, the test sphere is left
 // unset (the original builds the inverse matrix and drops it)
 // 0x418ff0
-bool TestSphereEntity_418ff0(const float* unused, char* ent) {
-    CEntity* e = (CEntity*)ent;
+bool TestSphereEntity_418ff0(const float* unused, CEntity* ent) {
+    CEntity* e = ent;
     if (!(e->m_flags & 1) || gCamera.IsExtraEntityToIgnore(e))
         return false;
     if (!e->m_matrix) {

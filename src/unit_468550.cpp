@@ -606,15 +606,15 @@ typedef void(__thiscall* TeleportFn_469)(void* e, CVector pos, char a); // vtabl
 // 0x469e60
 void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) {
     CPed* cped = ped;
-    char* veh = (cped->m_nPedFlags & 0x100) ? (char*)cped->m_pVehicle : 0;
+    CVehicle* veh = (CVehicle*)((cped->m_nPedFlags & 0x100) ? (char*)cped->m_pVehicle : 0);
     if (pos.z <= -100.0)
         pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
     if (veh) {
         pos.z += ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase();
         CVector t = pos;
-        (*(TeleportFn_469*)(*(char**)veh + 0x38))(veh, t, 0);
+        (*(TeleportFn_469*)(*(char**)veh + 0x38))(((char*)veh), t, 0);
         CVector c = pos;
-        ClearSpaceForMissionEntity_48bfe0(&c, veh);
+        ClearSpaceForMissionEntity_48bfe0(&c, ((char*)veh));
         return;
     }
     if (b)
@@ -729,23 +729,23 @@ void CMissionCleanup::CheckCollisionLoaded() {
     for (int k = 0x4b; k != 0; k--, p++) {
         unsigned char type = p->type;
         int h = p->handle;
-        char* e;
+        CPhysical* e;
         if (type == 0)
             continue;
         switch (type) {
             case 1:
-                e = PoolAt_46a3(gVehiclePool, h, 0xa18);
+                e = (CPhysical*)PoolAt_46a3(gVehiclePool, h, 0xa18);
                 break;
             case 2:
-                e = PoolAt_46a3(gPedPool, h, 0x7c4);
+                e = (CPhysical*)PoolAt_46a3(gPedPool, h, 0x7c4);
                 break;
             case 3:
-                e = PoolAt_46a3(gObjectPool, h, 0x19c);
+                e = (CPhysical*)PoolAt_46a3(gObjectPool, h, 0x19c);
                 break;
             default:
                 continue;
         }
-        CPhysical* ent = (CPhysical*)e;
+        CPhysical* ent = e;
         if (!e || !(ent->m_flags & 0x40000))
             continue;
         if (!HasCollisionLoaded(EntityPos_46a(ent), ent->m_areaCode) || !HasIplLoaded(EntityPos_46a(ent), ent->m_areaCode))

@@ -469,7 +469,7 @@ template struct ObjectPool<CPedAttractorSlot>;
 
 // CPedAttractor::operator delete, out of line
 // 0x607cb0
-void Func_607cb0(void* p) { gPedAttractorPool->Delete((CPedAttractorSlot*)p); }
+void Func_607cb0(CPedAttractorSlot* p) { gPedAttractorPool->Delete(p); }
 
 // 0x607cf0
 bool CPedAttractorManager::Func_607cf0(C2dEffectAttractor* fx) {

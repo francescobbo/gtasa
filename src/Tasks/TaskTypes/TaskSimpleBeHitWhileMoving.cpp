@@ -26,15 +26,15 @@ extern double g_8a1d70;                    // 0x8a1d70
 
 // 0x63fb90
 // Draft: goto-based, mirrors the asm blocks. x87 tails are approximated in C.
-void CTaskSimpleBeHitWhileMoving::Func_63fb90(void* p0) {
-    CPed* pp = (CPed*)p0;
-    int arg = (intptr_t)p0; // [ebp+8], reused as an int temp
-    CAnimBlendAssociation* esi = (CAnimBlendAssociation*)0;
+void CTaskSimpleBeHitWhileMoving::Func_63fb90(CPed* p0) {
+    CPed* pp = p0;
+    int arg = (intptr_t)(void*)p0; // [ebp+8], reused as an int temp
+    CAnimBlendAssociation* esi = 0;
     unsigned int r;
     float v;
 
     if (field_c != 4 && field_c != 2) goto L_63fe94;
-    if (!IsPlayer((CPed*)p0, 0)) {
+    if (!IsPlayer(p0, 0)) {
         if (DraftCall_00853e0c() & 1) goto L_63fbd0;
     }
     if (DraftCall_00853e0c() & 7) goto L_63fe94;
@@ -75,10 +75,10 @@ L_63fc5c:
 L_63fc75:
     arg = 0x19;
 L_63fc7c:
-    esi = (CAnimBlendAssociation*)0;
+    esi = 0;
     if (pp->m_attachedTo != 0) goto L_63ff32;
-    ((CPed*)p0)->ClearLookFlag();
-    ((CPed*)p0)->ClearAimFlag();
+    p0->ClearLookFlag();
+    p0->ClearAimFlag();
     if (arg == 0xbf) goto L_63fcf7;
     esi = GetAssociation(pp->m_rwObject, arg);
     if (esi == 0) {
@@ -91,35 +91,35 @@ L_63fc7c:
     esi->blendDelta = g_8a251c;
     goto L_63fd26;
 L_63fcf7:
-    if (!IsPlayer((CPed*)p0, 0)) goto L_63fd26;
+    if (!IsPlayer(p0, 0)) goto L_63fd26;
     esi = GetAssociation(pp->m_rwObject, 0x6e);
     if (esi != 0) goto L_63fd26;
     esi = GetAssociation(pp->m_rwObject, 0x6f);
 L_63fd26:
-    if (!IsPlayer((CPed*)p0, 0)) goto L_63fdf2;
+    if (!IsPlayer(p0, 0)) goto L_63fdf2;
     if (esi == 0) goto L_63fe6a;
     if ((unsigned short)esi->animId == 0x6e || (unsigned short)esi->animId == 0x6f) {
         // 63fd9c branch
         v = esi->hier->totalTime;
-        ((CPed*)p0)->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs - g_8a1ee0 * esi->currentTime + g_8a2228);
+        p0->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs - g_8a1ee0 * esi->currentTime + g_8a2228);
         goto L_63ff32;
     }
     // 63fd4d branch
     v = esi->hier->totalTime;
-    ((CPed*)p0)->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs + g_8a1d70);
+    p0->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs + g_8a1d70);
     goto L_63ff32;
 L_63fdf2:
     if (esi == 0) goto L_63fe6a;
     v = esi->hier->totalTime;
     r = ((unsigned)pp->m_randomSeed + (unsigned)gFrameCounter) % 1000u;
-    ((CPed*)p0)->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs + g_8a1d70 + (double)r);
+    p0->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs + g_8a1d70 + (double)r);
     goto L_63ff32;
 L_63fe6a:
     r = ((unsigned)pp->m_randomSeed + (unsigned)gFrameCounter) % 1000u;
-    ((CPed*)p0)->field_744 = (int)(r + gTimeMs + 1000);
+    p0->field_744 = (int)(r + gTimeMs + 1000);
     goto L_63ff32;
 L_63fe94:
-    if (!IsPlayer((CPed*)p0, 0)) {
+    if (!IsPlayer(p0, 0)) {
         if (DraftCall_00853e0c() & 1) goto L_63feb2;
         DraftCall_00853e0c();
         goto L_63ff32;
@@ -148,7 +148,7 @@ bool CTaskSimpleBeHitWhileMoving::ProcessPed(void* p0) {
         return true;
     }
     if (!field_14) {
-        Func_63fb90(p0);
+        Func_63fb90((CPed*)p0);
     }
     return false;
 }

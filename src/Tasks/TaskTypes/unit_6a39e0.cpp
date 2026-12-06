@@ -64,13 +64,13 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
 // 0x6a3c00
 void CTaskSimpleFall::ProcessFall(CPed* ped) {
     unsigned t = ped->field_470;
-    void* rw = ped->m_rwObject;
+    RwObject* rw = ped->m_rwObject;
     if (ped->IsPlayer() && ((t & 0x10) || (int)t < 0) && !(ped->m_nPedFlags & 1)) {
-        CAnimBlendAssociation* a = FirstAssocWithFlag(rw, 0x10);
+        CAnimBlendAssociation* a = FirstAssocWithFlag(((void*)rw), 0x10);
         CAnimBlendAssociation* e = 0;
         if (a && (a->animId == 0x7c || a->animId == 0x7d)) e = a;
-        else e = GetAssociation(rw, 0x7c);
-        if (!e) e = GetAssociation(rw, 0x7d);
+        else e = GetAssociation(((void*)rw), 0x7c);
+        if (!e) e = GetAssociation(((void*)rw), 0x7d);
         if (e) {
             if (!(Data_8a1e10 < e->blendAmount)) return;
             if (!(e->blendDelta >= 0.0f)) return;
@@ -83,19 +83,19 @@ void CTaskSimpleFall::ProcessFall(CPed* ped) {
         if (!a) return;
         if (!((double)(a->hier->totalTime) * Data_8a1f60 < (double)a->currentTime)) return;
         unsigned short fl = a->flags;
-        if ((fl >> 0xb) & 1) CAnimManager::BlendAnimation(rw, 0, 0x7d, g_8a251c);
-        else CAnimManager::BlendAnimation(rw, 0, 0x7c, g_8a251c);
+        if ((fl >> 0xb) & 1) CAnimManager::BlendAnimation(((void*)rw), 0, 0x7d, g_8a251c);
+        else CAnimManager::BlendAnimation(((void*)rw), 0, 0x7c, g_8a251c);
         return;
     }
     if (((t & 0x10) || (int)t < 0) && (ped->m_nPedFlags & 1) && !((ped->m_nPedFlags >> 1) & 1)) {
-        CAnimBlendAssociation* anim = GetAssociation(rw, 0x7c);
-        if (!anim) anim = GetAssociation(rw, 0x7d);
+        CAnimBlendAssociation* anim = GetAssociation(((void*)rw), 0x7c);
+        if (!anim) anim = GetAssociation(((void*)rw), 0x7d);
         if (anim) {
             ped->field_470 &= ~0x10u;
             anim->speed = Data_8a1d44;
             return;
         }
-        CAnimBlendAssociation* p = FirstAssocWithFlag(rw, 0x10);
+        CAnimBlendAssociation* p = FirstAssocWithFlag(((void*)rw), 0x10);
         if (p && !(p->flags & 1)) ped->field_470 &= ~0x10u;
     }
 }
@@ -208,13 +208,13 @@ void* CTaskComplexFallAndStayDown::ControlSubTask(void* p) { return m_pSubTask; 
 
 // 0x6a4340
 void* CTaskComplexFallAndStayDown::Func_6a4340(int taskType) {
-    void* result = 0;
+    CTaskSimpleFall* result = 0;
     if (taskType == 207) {
         result = new CTaskSimpleFall(field_c, field_10, 99999999);
     } else if (taskType == 0x516) {
         result = 0; // sic: the original tests this second value and still yields null
     }
-    return result;
+    return (void*)result;
 }
 
 // the out-of-line copy of the inline ctor in TaskSimpleClasses.h

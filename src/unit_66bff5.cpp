@@ -11,7 +11,7 @@ float* Func_674f20(float*, int*, int); // 0x674f20
 void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ComputeTarget(CVector* p_param_2) {
     float* param_2 = (float*)p_param_2;
     int param_1 = (intptr_t)this;
-    int iVar1;
+    CVehicle* iVar1;
     int iVar2;
     float fVar3;
     float fVar4;
@@ -22,10 +22,10 @@ void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ComputeTarget(CVector* p_
     float local_20;
 
     Func_674f20((float*)(&local_28), (int*)(this->m_TaskWaitForDoor->field_8), this->m_TaskWaitForDoor->field_c);
-    iVar1 = (int)(intptr_t)this->m_TaskWaitForDoor->field_8;
-    iVar2 = *(int*)(iVar1 + 0x14);
+    iVar1 = this->m_TaskWaitForDoor->field_8;
+    iVar2 = *(int*)((char*)iVar1 + 0x14);
     if (iVar2 == 0) {
-        pfVar6 = (float*)(iVar1 + 4);
+        pfVar6 = (float*)((char*)iVar1 + 4);
     } else {
         pfVar6 = (float*)(iVar2 + 0x30);
     }

@@ -166,7 +166,7 @@ extern float gNextDraft_8a3ed4; // 0x8a3ed4
 // 0x63dcc0
 void CTaskSimpleUseGun::ClearAnim(CPed* ped) {
     CTaskSimpleUseGun* param_1 = this;
-    unsigned int param_2 = (unsigned int)(uintptr_t)ped;
+    CPed* param_2 = ped;
     float fVar1;
 
     CAnimBlendAssociation* assoc = this->field_2c;
@@ -181,7 +181,7 @@ void CTaskSimpleUseGun::ClearAnim(CPed* ped) {
     if (this->field_10 < '\x06') {
         this->field_10 = 0;
     }
-    ((param_1))->AbortIK((CPed*)(uintptr_t)(param_2));
+    ((param_1))->AbortIK((CPed*)(uintptr_t)((intptr_t)param_2));
     return;
 }
 
@@ -222,9 +222,9 @@ void* AddAnimation(void* clump, int group, int id);                         // 0
 bool Func_63dd30(CPed* ped, CEntity* target);                              // 0x63dd30
 
 // the entity's reference point: its +0x14 sub-object (+0x30) or the entity itself (+4)
-static float* DraftEntityPoint(char* e) {
-    char* q = *(char**)(e + 0x14);
-    return q ? (float*)(q + 0x30) : (float*)(e + 4);
+static float* DraftEntityPoint(CEntity* e) {
+    char* q = (char*)e->m_matrix;
+    return q ? (float*)(q + 0x30) : &e->m_placement.x;
 }
 
 // 0x63dd30
@@ -232,10 +232,10 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
     CPed* p = ped;
     CPedIntelligence* intel = ped->m_intelligence;
     int slot = 0;
-    char* cand = 0;
+    CEntity* cand = 0;
     if (target && (*((unsigned char*)target + 0x36) & 7) == 3) {
         slot = 0xf;
-        cand = (char*)target;
+        cand = target;
     }
     char* t = (char*)GetTaskUseGun(((void*)intel), 0);
     if (t && t[0x10] == 5) return false;
@@ -258,17 +258,17 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
             if (r != 0xcd) continue;
         }
         CMatrix* esi = ped->m_matrix;
-        float* ep = DraftEntityPoint(((char*)c));
+        float* ep = DraftEntityPoint((CEntity*)((char*)c));
         float* r0 = (float*)((CPlaceable*)p)->GetPosition();
         float dx = ep[0] - r0[0], dy = ep[1] - r0[1], dz = ep[2] - r0[2];
         float facing = esi->up.x * dx + esi->up.y * dy + esi->up.z * dz;
         if (!(facing > 0.0f)) continue;
-        ep = DraftEntityPoint(((char*)c));
+        ep = DraftEntityPoint((CEntity*)((char*)c));
         r0 = (float*)((CPlaceable*)p)->GetPosition();
         float ex = ep[0] - r0[0], ey = ep[1] - r0[1];
         float len = __CIsqrt(ex * ex + ey * ey);
         if (!(len < (float)g_94673c)) continue;
-        ep = DraftEntityPoint(((char*)c));
+        ep = DraftEntityPoint((CEntity*)((char*)c));
         r0 = (float*)((CPlaceable*)p)->GetPosition();
         float fx = ep[0] - r0[0], fy = ep[1] - r0[1], fz = ep[2] - r0[2];
         float dot2 = esi->right.x * fx + esi->right.y * fy + esi->right.z * fz;
@@ -422,10 +422,10 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
     bool bVar3;
     short sVar4;
     void* pvVar5;
-    void* pvVar6;
-    void* pvVar7;
-    void* pvVar8;
-    void* pvVar9;
+    CAnimBlendAssociation* pvVar6;
+    CAnimBlendAssociation* pvVar7;
+    CAnimBlendAssociation* pvVar8;
+    CAnimBlendAssociation* pvVar9;
 
     pvVar5 = this->field_2c;
     if (((pvVar5 != (void*)0x0) && ((*(unsigned char*)((intptr_t)pvVar5 + 0x2e) & 1) == 0)) &&
@@ -443,19 +443,19 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
     }
     pvVar6 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x32));
     if (pvVar6 != (void*)0x0) {
-        *(unsigned short*)((intptr_t)pvVar6 + 0x2e) = *(unsigned short*)((intptr_t)pvVar6 + 0x2e) | 4;
+        *(unsigned short*)((intptr_t)(void*)pvVar6 + 0x2e) = *(unsigned short*)((intptr_t)(void*)pvVar6 + 0x2e) | 4;
     }
     pvVar7 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x33));
     if (pvVar7 != (void*)0x0) {
-        *(unsigned short*)((intptr_t)pvVar7 + 0x2e) = *(unsigned short*)((intptr_t)pvVar7 + 0x2e) | 4;
+        *(unsigned short*)((intptr_t)(void*)pvVar7 + 0x2e) = *(unsigned short*)((intptr_t)(void*)pvVar7 + 0x2e) | 4;
     }
     pvVar8 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x34));
     if (pvVar8 != (void*)0x0) {
-        *(unsigned short*)((intptr_t)pvVar8 + 0x2e) = *(unsigned short*)((intptr_t)pvVar8 + 0x2e) | 4;
+        *(unsigned short*)((intptr_t)(void*)pvVar8 + 0x2e) = *(unsigned short*)((intptr_t)(void*)pvVar8 + 0x2e) | 4;
     }
     pvVar9 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x35));
     if (pvVar9 != (void*)0x0) {
-        *(unsigned short*)((intptr_t)pvVar9 + 0x2e) = *(unsigned short*)((intptr_t)pvVar9 + 0x2e) | 4;
+        *(unsigned short*)((intptr_t)(void*)pvVar9 + 0x2e) = *(unsigned short*)((intptr_t)(void*)pvVar9 + 0x2e) | 4;
     }
     ((param_2))->SetMoveState((int)(1));
     *(unsigned int*)((intptr_t)(void*)param_2 + 0x538) = 1;
@@ -612,7 +612,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                 GetTransformedBonePosition(p480, 0, v, (int)p480->m_nTargetBone, false);
             }
         } else {
-            float* pf = DraftEntityPoint(((char*)tgt));
+            float* pf = DraftEntityPoint(tgt);
             v[0] = pf[0];
             v[1] = pf[1];
             v[2] = pf[2];
@@ -638,7 +638,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                     this->field_39 = 1;
                 }
             }
-            RotateTorsoForArm((char*)p + 0x50c, 0, DraftEntityPoint(((char*)tgt)));
+            RotateTorsoForArm((char*)p + 0x50c, 0, DraftEntityPoint(tgt));
         }
         DraftUseGunTail(this, p);
         return;

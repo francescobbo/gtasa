@@ -4227,7 +4227,7 @@ void Func_5696b0(int x, int y) {
 }
 
 // 0x56ae40
-int Func_56ae40(CEntity** outEntities, float dist, void* matrix) {
+int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix) {
     RwCamera* cam = g_bfcd9c;
     CVector pts[13];
     pts[0].x = 0.0f;
@@ -4253,15 +4253,15 @@ int Func_56ae40(CEntity** outEntities, float dist, void* matrix) {
         gScanCode = 1;
         cam = g_bfcd9c;
     }
-    void* mat = matrix ? matrix : (void*)&cam->object.object.parent->modelling;
+    RwMatrix* mat = (RwMatrix*)(matrix ? (void*)matrix : (void*)&cam->object.object.parent->modelling);
     CVector* pos = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     gStreamPos = *pos;
     gStreamRange = gF_8a2450_568d;
-    if (*(float*)((char*)mat + 0x28) > 0.0f) {
+    if (mat->at.z > 0.0f) {
         pts[1] = pts[4];
         pts[2] = pts[3];
     }
-    RwV3dTransformPoints((float*)pts, (float*)pts, 13, mat);
+    RwV3dTransformPoints((float*)pts, (float*)pts, 13, ((void*)mat));
     gEntityOut_c09aa4 = outEntities;
     float tri[6];
     tri[0] = pts[0].x / gD_8a1d38_568d + gD_8a1d30_568d;
@@ -5010,8 +5010,8 @@ int Func_571120(int targetIndex, unsigned char category) {
                 }
                 break;
             case 0x148: {
-                char* ped = (char*)FindPlayerPed(-1);
-                unsigned int w = *(unsigned short*)(ped + 0x5a0 + ped[0x718] * 0x1c);
+                CPlayerPed* ped = FindPlayerPed(-1);
+                unsigned int w = *(unsigned short*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
                 if (w == 0x20)
                     w = 0x1c;
                 else if (w < 0x16 || w > 0x20)
@@ -5023,8 +5023,8 @@ int Func_571120(int targetIndex, unsigned char category) {
                     return 0;
                 }
                 row++;
-                ped = (char*)FindPlayerPed(-1);
-                if (*(int*)(ped + 0x5a0 + ped[0x718] * 0x1c) == 0x20)
+                ped = FindPlayerPed(-1);
+                if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0x20)
                     sprintf(gStatNameBuf_bfe9b0, "STWE0%d", 11);
                 else if ((unsigned char)w < 10)
                     sprintf(gStatNameBuf_bfe9b0, "STWE00%d", w & 0xff);

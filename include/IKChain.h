@@ -29,7 +29,7 @@ public:
     bool Func_635bd0();                                              // 0x635bd0 (not written yet: a bool test on the chain; called from 0x6360e0)
     void Func_635a20(int boneId, CVector v, int endId, char* skin);  // 0x635a20 SetupBones: boneId up to endId
     void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0 ClampLimits
-    bool Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2, float f,
+    bool Func_636130(int a1, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2, float f,
                      int a10); // 0x636130 Init
 
     CFxListItem field_0; // +0x0 the list link (the manager's two lists chain the entries through it; gta-reversed ListItem_c)

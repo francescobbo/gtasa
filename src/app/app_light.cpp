@@ -405,17 +405,17 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
             nx->m_Prev->m_Next = nx->m_Next;
             nbEnd = (HeapFreeBlockDesc*)((char*)nbEnd + nx->m_nSize + 0x10);
         }
-        char* fb = (char*)nb;
+        HeapBlockDesc* fb = (HeapBlockDesc*)nb;
         HeapBlockDesc* pv = nb->m_PrevBlock;
         if (pv != 0 && pv->m_bInUse == 0) {
             HeapFreeBlockDesc* pn = (HeapFreeBlockDesc*)pv;
             pn->m_Next->m_Prev = pn->m_Prev;
             pn->m_Prev->m_Next = pn->m_Next;
-            fb = (char*)pv;
+            fb = pv;
         }
         HeapFreeBlockDesc* f = (HeapFreeBlockDesc*)fb;
-        f->m_nSize = (unsigned)((char*)nbEnd - fb - 0x10);
-        nbEnd->m_PrevBlock = (HeapBlockDesc*)fb;
+        f->m_nSize = (unsigned)((char*)nbEnd - (char*)fb - 0x10);
+        nbEnd->m_PrevBlock = fb;
         if (m_paCommonSizes != 0 && f->m_nSize <= 0x400) {
             unsigned idx = f->m_nSize >> 4;
             CommonSize* base = (CommonSize*)((char*)m_paCommonSizes + (idx * 15) * 4 - 0x3c);
@@ -765,8 +765,8 @@ void* CMemoryHeap::WhereShouldMemoryMove(void* p) {
 
 // 0x763860
 int CMemoryHeap::MoveMemory(int p) {
-    void* r = WhereShouldMemoryMove((void*)p);
+    HeapFreeBlockDesc* r = (HeapFreeBlockDesc*)WhereShouldMemoryMove((void*)p);
     if (r != 0)
-        return (intptr_t)Func_7637e0(r, (void*)(p - 0x10));
+        return (intptr_t)Func_7637e0(((void*)r), (void*)(p - 0x10));
     return p;
 }

@@ -289,7 +289,7 @@ float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
 extern char* gPathNodes[];                                           // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
 extern unsigned* gPathLinks[];                                   // 0x9e74d4
 void WorldAdd(char* e);                                               // 0x57c410
-void SetUpCarOccupants(char* veh, int a, int b, int c, int d, int e); // 0x422980
+void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
 CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
 extern unsigned gStaticGuard_cac900;        // 0xcac900
 extern CVector gStaticOffs_cac8f4;          // 0xcac8f4
@@ -341,19 +341,19 @@ void CCarGenerator::DoInternalProcessing() {
         return;
     if (mi == 0x24c && m_nModelId == 0x24c && g_95d5d0_6f4 != 1)
         return;
-    char* v;
+    CVehicle* v;
     float z;
     if (IsBoatModel(mi) || mi == 0x1cc || mi == 0x1bf || mi == 0x1a1) {
         char* mem;
         switch (((CVehicleModelInfo*)gModelInfos[mi])->m_nVehicleType) {
             case 3:
-                v = (char*)new CHeli(mi, 3);
+                v = (CVehicle*)new CHeli(mi, 3);
                 break;
             case 4:
-                v = (char*)new CPlane(mi, 3);
+                v = (CVehicle*)new CPlane(mi, 3);
                 break;
             case 5:
-                v = (char*)new CBoat(mi, 3);
+                v = (CVehicle*)new CBoat(mi, 3);
                 break;
             default:
                 gta_missing_at(0x6f4d30, "car generator: boat-path vehicle of another type (uninitialised in the original)");
@@ -361,7 +361,7 @@ void CCarGenerator::DoInternalProcessing() {
         z = (float)(this->field_8 * 0.125);
         if (z <= -100.0)
             z = FindGroundZFor2DCoord((float)(field_4 * 0.125), (float)(field_6 * 0.125));
-        *(short*)(v + 0x4a6) = 0xff;
+        v->m_nExtendedRemovalRange = 0xff;
     } else {
         CVector pt;
         float top = (float)(this->field_8 * 0.125);
@@ -380,41 +380,41 @@ void CCarGenerator::DoInternalProcessing() {
         char* mem;
         switch (((CVehicleModelInfo*)gModelInfos[mi])->m_nVehicleType) {
             case 1:
-                v = (char*)new CMonsterTruck(mi, 3);
+                v = (CVehicle*)new CMonsterTruck(mi, 3);
                 break;
             case 2:
-                v = (char*)new CQuadBike(mi, 3);
+                v = (CVehicle*)new CQuadBike(mi, 3);
                 break;
             case 3:
-                v = (char*)new CHeli(mi, 3);
+                v = (CVehicle*)new CHeli(mi, 3);
                 break;
             case 4:
-                v = (char*)new CPlane(mi, 3);
+                v = (CVehicle*)new CPlane(mi, 3);
                 break;
             case 6:
-                v = (char*)new CTrain(mi, 3);
+                v = (CVehicle*)new CTrain(mi, 3);
                 break;
             case 9:
-                v = (char*)new CBike(mi, 3);
-                v[0x614] |= 0x10; // sic: also when the pool was full
+                v = (CVehicle*)new CBike(mi, 3);
+                ((char*)v)[0x614] |= 0x10; // sic: also when the pool was full
                 break;
             case 10:
-                v = (char*)new CBmx(mi, 3);
-                v[0x614] |= 0x10; // sic
+                v = (CVehicle*)new CBmx(mi, 3);
+                ((char*)v)[0x614] |= 0x10; // sic
                 break;
             case 11:
-                v = (char*)new CTrailer(mi, 3);
+                v = (CVehicle*)new CTrailer(mi, 3);
                 break;
             default:
-                v = (char*)new CAutomobile(mi, 3, true);
+                v = (CVehicle*)new CAutomobile(mi, 3, true);
                 break;
         }
-        ((CVehicle*)v)->GetDistanceFromCentreOfMassToBase();
-        v[0x4a8] &= 0xe7;
-        v[0x428] &= 0xbf;
-        ((CVehicle*)v)->SetCollisionLighting(cp.field_24[1]);
+        v->GetDistanceFromCentreOfMassToBase();
+        ((char*)v)[0x4a8] &= 0xe7;
+        ((char*)v)[0x428] &= 0xbf;
+        v->SetCollisionLighting(cp.field_24[1]);
     }
-    CVehicle* vh = (CVehicle*)v; // typed view (v is assigned per vehicle subclass above)
+    CVehicle* vh = v; // typed view (v is assigned per vehicle subclass above)
     (*(void(__thiscall**)(void*, int))(*(char**)((char*)vh) + 0x10))(((char*)vh), 0);
     vh->m_vehicleFlagBytes[0] &= 0xef;
     float h = (vh)->GetDistanceFromCentreOfMassToBase();
@@ -453,7 +453,7 @@ void CCarGenerator::DoInternalProcessing() {
     }
     WorldAdd(((char*)vh));
     if (join != -1)
-        SetUpCarOccupants(((char*)vh), join, 0, 0, 0, 99);
+        SetUpCarOccupants(vh, join, 0, 0, 0, 99);
     if (mi == 0x24c && m_nModelId == 0x24c && g_95d5d0_6f4 == 1) {
         CMatrix* m = vh->m_matrix;
         CVector r;

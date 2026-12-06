@@ -1369,7 +1369,7 @@ static void DeletePed_62d(CPed* ped) {
 // 0x630840
 // Draft: spawns a ped at pos (param_1) for requester param_2 when the spot is free; 0 when refused.
 // The ped and its event objects are freed again on every refusal path.
-void* Func_630840(float* param_1, void* param_2) {
+void* Func_630840(float* param_1, CEntity* param_2) {
     if (gCamera.IsSphereVisibleM((CVector*)param_1, g_8a1f38_62d, gCamMat) ||
         (g_bfcdb8_62d && gCamera.IsSphereVisibleM((CVector*)param_1, g_8a1f38_62d, gCamMatrix2))) {
         CPed* pl = (CPed*)(FindPlayerPed(-1));
@@ -1395,14 +1395,14 @@ void* Func_630840(float* param_1, void* param_2) {
     ped->field_470 |= 0x400000;
     ped->field_756 = 0;
     ped->m_VehDeadInFrontOf = (CVehicle*)param_2;
-    ((CEntity*)param_2)->RegisterReference((CEntity**)&ped->m_VehDeadInFrontOf);
+    param_2->RegisterReference((CEntity**)&ped->m_VehDeadInFrontOf);
 
     void* nearby[3] = {0, 0, 0};
     bool blocked = false;
     if (!Func_624980((CVector*)param_1, g_8a1f38_62d, 3, (CEntity**)nearby, true, true, true)) {
         for (int i = 0; i < 3; i++) {
             void* e = nearby[i];
-            if (e && e != param_2 && e != (char*)ped) {
+            if (e && e != (void*)param_2 && e != (char*)ped) {
                 blocked = true;
                 break;
             }
@@ -1410,7 +1410,7 @@ void* Func_630840(float* param_1, void* param_2) {
     }
     if (!blocked) {
         CColPoint buf[32]; // 1408 bytes
-        CEntity* req = (CEntity*)param_2;
+        CEntity* req = param_2;
         CColModel* pedCol = gModelInfos[ped->m_modelIndex]->m_pColModel;
         if (ProcessColModels_417140((CMatrix*)req->m_matrix, (CColModel*)req->GetColModel(), (CMatrix*)ped->m_matrix, pedCol, buf, 0, 0, 0) == 0) {
             SetClumpPluginInt(ped->m_rwObject, 0);
@@ -1795,22 +1795,22 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     if (!(g_8a22e0_631 <= fA && g_8a22e0_631 <= fB)) return;
     if (!(fabsf(fA - fB) <= g_8b1420_631)) return;
     // the two peds swap their tasks: the slower one leaves first
-    void* t1;
-    void* t2;
+    CTask* t1;
+    CTask* t2;
     if (fA <= fB) {
         void* a = Func_639c00_62d(0x20);
         t1 = a ? (CTask*)::new (a) CTaskComplexBeInCouple(ped1, 0, 1, 1, g_8a1f80_631) : nullptr;
-        (&ped2->m_intelligence->m_TaskMgr)->SetTask((CTask*)t1, 3, 0); // each ped gets the task about the other
+        (&ped2->m_intelligence->m_TaskMgr)->SetTask(t1, 3, 0); // each ped gets the task about the other
         void* b = Func_639c00_62d(0x20);
         t2 = b ? (CTask*)::new (b) CTaskComplexBeInCouple(ped2, 1, 1, 1, g_8a1f80_631) : nullptr;
     } else {
         void* a = Func_639c00_62d(0x20);
         t1 = a ? (CTask*)::new (a) CTaskComplexBeInCouple(ped2, 0, 1, 1, g_8a1f80_631) : nullptr;
-        (&ped1->m_intelligence->m_TaskMgr)->SetTask((CTask*)t1, 3, 0);
+        (&ped1->m_intelligence->m_TaskMgr)->SetTask(t1, 3, 0);
         void* b = Func_639c00_62d(0x20);
         t2 = b ? (CTask*)::new (b) CTaskComplexBeInCouple(ped1, 1, 1, 1, g_8a1f80_631) : nullptr;
     }
-    (&((fA <= fB ? ped1 : ped2)->m_intelligence)->m_TaskMgr)->SetTask((CTask*)t2, 3, 0);
+    (&((fA <= fB ? ped1 : ped2)->m_intelligence)->m_TaskMgr)->SetTask(t2, 3, 0);
     CPed* base = ped1; // iVar5 in the original is now the new ped
     CVector* pf = (ped1->m_matrix == 0) ? base->m_placement.GetPos() : &ped1->m_matrix->pos;
     float x2 = pf->x + g_ca6dc0_631;
@@ -2431,8 +2431,8 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                     CTask* t = m ? (CTask*)::new (m) CTaskComplexWanderCriminal(6, (unsigned char)RandomRange(0, 8), 1) : 0;
                     (&ped->m_intelligence->m_TaskMgr)->SetTask(t, 4, 0);
                 } else if (type != 6) {
-                    void* m = CObject::operator new(0x17c);
-                    CEntity* obj = m ? (CEntity*)::new (m) CObject(g_93fe30, true) : 0;
+                    CCutsceneObject* m = (CCutsceneObject*)CObject::operator new(0x17c);
+                    CEntity* obj = m ? (CEntity*)::new ((void*)m) CObject(g_93fe30, true) : 0;
                     WorldAdd(obj);
                     (&ped->m_intelligence->m_TaskMgr)->SetTask(GetWanderTaskByPedType(ped), 4, 0);
                     CVector off;
@@ -2596,10 +2596,10 @@ void Func_633c40(CEntity* e, CVector* player) {
     } else if (!(dist > 54.5)) {
         if (!(dist > 25.0) || e->IsOnScreen()) {
             if (!(gTimeMs > ((CObject*)b)->m_removalTime)) {
-                char* rw = (char*)e->m_rwObject;
-                if (!rw || *rw != 2 || !(((CObject*)b)->m_objectFlags & 0x400000))
+                RwObject* rw = e->m_rwObject;
+                if (!rw || *(char*)rw != 2 || !(((CObject*)b)->m_objectFlags & 0x400000))
                     return;
-                if (GetClumpPluginInt(rw) && e->IsVisibleOnScreen())
+                if (GetClumpPluginInt(((char*)rw)) && e->IsVisibleOnScreen())
                     return;
             }
         }

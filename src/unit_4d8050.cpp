@@ -310,7 +310,7 @@ CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimationByName(const char* nam
 CBaseModelInfo* GetModelInfoByKey(unsigned key, int* id);              // 0x4cfa10
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id);             // 0x4cf9a0
 extern int g_b26098;                                                           // 0xb26098 the model search's start
-void InitClumpAnimData(void* clump);                                           // 0x4e0da0
+void InitClumpAnimData(RwObject* clump);                                           // 0x4e0da0
 void* GetFirstAtomic(void* clump);                                             // 0x761690
 void* RpSkinGeometryGetSkin(void* geo);                                        // 0x7fbd60
 void RpClumpForAllAtomics(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
@@ -328,13 +328,13 @@ static CAnimBlendStaticAssociation* NewAssocs_4d8(int n) {
 }
 // the association of anim h for a temporary instance of model mi
 static void InitFromModel_4d8(CAnimBlendStaticAssociation* a, CBaseModelInfo* mi, CAnimBlendHierarchy* h) {
-    void* clump = mi->CreateInstance();
-    InitClumpAnimData(clump);
-    a->Init(clump, h);
-    RpAtomic* at = (RpAtomic*)GetFirstAtomic(clump);
+    RwObject* clump = (RwObject*)mi->CreateInstance();
+    InitClumpAnimData((RwObject*)((void*)clump));
+    a->Init(((void*)clump), h);
+    RpAtomic* at = (RpAtomic*)GetFirstAtomic(((void*)clump));
     if (at && RpSkinGeometryGetSkin(at->geometry))
-        RpClumpForAllAtomics(clump, AtomicRemoveAnimFromSkin, 0);
-    RpClumpDestroy(clump);
+        RpClumpForAllAtomics(((void*)clump), AtomicRemoveAnimFromSkin, 0);
+    RpClumpDestroy(((void*)clump));
 }
 
 // associations for every anim of the block, each on the model keyed by the anim's name

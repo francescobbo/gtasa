@@ -78,8 +78,8 @@ void* CTaskComplexBeInGroup::CreateFirstSubTask(void* p) {
 // the group's secondary task for the ped: the old one aborted, the new one's clone set in its slot
 // (handed back to the group once that slot is empty)
 // 0x6554d0
-void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(void* p) {
-    CPed* ped = (CPed*)p;
+void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(CPed* p) {
+    CPed* ped = p;
     CPedGroupIntelligence* intel = &gPedGroups[m_nGroupId].intel;
     CTask* t = intel->Func_614270(ped);
     int slot = intel->GetTaskSecondarySlot(ped);
@@ -107,8 +107,8 @@ void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(void* p) {
 // the group's primary task for the ped: a new one (or none: type 200) replaces the subtask when
 // it can be aborted, else the subtask stays
 // 0x655420
-void* CTaskComplexBeInGroup::MonitorMainGroupTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexBeInGroup::MonitorMainGroupTask(CPed* p) {
+    CPed* ped = p;
     CTask* old = m_pSubTask;
     CTask* t = gPedGroups[m_nGroupId].intel.GetTaskMain(ped);
     if (!t) {

@@ -16,7 +16,7 @@ struct CFxSystem;
 class CTaskInteriorLieInBed : public CTaskSimple { // vtable 0x8bb53c
 public:
     ~CTaskInteriorLieInBed();
-    CTaskInteriorLieInBed(int, int, unsigned char, unsigned char); // 0x6a1230
+    CTaskInteriorLieInBed(int, InteriorInfo_t*, unsigned char, unsigned char); // 0x6a1230
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(void*, int, void*); // 0x6a1370
@@ -43,7 +43,7 @@ typedef char CTaskInteriorLieInBed_size_check[sizeof(CTaskInteriorLieInBed) == 0
 
 class CTaskInteriorSitAtDesk : public CTaskSimple { // vtable 0x8bb564
 public:
-    CTaskInteriorSitAtDesk(int a, int b, unsigned char c); // inlined in Clone 0x6a14f0
+    CTaskInteriorSitAtDesk(int a, InteriorInfo_t* b, unsigned char c); // inlined in Clone 0x6a14f0
     ~CTaskInteriorSitAtDesk();                // 0x6a1490
     CTask* Clone();                           // 0x6a14f0
     bool ProcessPed(void* ped);               // 0x6a2f50
@@ -72,7 +72,7 @@ public:
     bool ProcessPed(void* ped); // 0x6a2250
     int GetTaskType();
     ~CTaskInteriorSitInChair();
-    CTaskInteriorSitInChair(int, int, unsigned char);
+    CTaskInteriorSitInChair(int, InteriorInfo_t*, unsigned char);
     CTask* Clone();
     bool MakeAbortable(void*, int, void*); // 0x6a1170
     // layout from the ctor 0x6a1000 (Clone allocates 0x2c), the dtor and ProcessPed 0x6a2250
@@ -208,7 +208,7 @@ public:
     bool MakeAbortable(void* a, int b, void* c); // 0x691560
     bool ProcessPed(void* ped);                  // 0x691740
     void SetUpIK(CPed* ped);                 // 0x6915d0 look along the heading
-    void QuitIK(void* ped);                 // 0x691520 the look (flag 1) aborted
+    void QuitIK(CPed* ped);                 // 0x691520 the look (flag 1) aborted
     float m_DesiredHeadingRad;                               // +0x8 (gta-reversed, by use)
     float m_HeadingChangeRate;                               // +0xc (gta-reversed, by use)
     float m_HeadingToleranceRad;                              // +0x10 (gta-reversed, by use)
@@ -285,7 +285,7 @@ public:
         }
     }
     int GetTaskType();
-    void Func_63fb90(void*); // 0x63fb90
+    void Func_63fb90(CPed*); // 0x63fb90
     bool ProcessPed(void*);
     CTask* Clone();
     bool MakeAbortable(void*, int, void*); // 0x63fb10
@@ -302,7 +302,7 @@ public:
     ~CTaskSimpleBeKickedOnGround(); // 0x63f860
     CTaskSimpleBeKickedOnGround();
     int GetTaskType();
-    void Func_63f950(void*); // 0x63f950
+    void Func_63f950(CPed*); // 0x63f950
     bool ProcessPed(void*);
     bool MakeAbortable(void*, int, void*); // 0x63f8d0
     char field_8;                          // +0x8
@@ -854,9 +854,9 @@ class CTaskSimpleClimb : public CTaskSimple { // vtable 0x8bb7ec
 public:
     CTaskSimpleClimb(CEntity*, int*, float, unsigned char, unsigned char, unsigned char); // 0x6a5840
     ~CTaskSimpleClimb();                                                             // 0x6a58f0
-    void StartSpeech(void* ped);                                                     // 0x6a5a30 (gta-reversed, by behaviour)
-    bool TestForVault(void* ped, CVector* pos, float heading);                        // 0x6ac610 the spot is free to climb to (gta-reversed, by behaviour)
-    void StartAnim(void* ped);                                                     // 0x6a99f0 (receiver: CTaskSimpleClimb::ProcessPed in unit_6ac4b8.cpp)
+    void StartSpeech(CPed* ped);                                                     // 0x6a5a30 (gta-reversed, by behaviour)
+    bool TestForVault(CPed* ped, CVector* pos, float heading);                        // 0x6ac610 the spot is free to climb to (gta-reversed, by behaviour)
+    void StartAnim(CPed* ped);                                                     // 0x6a99f0 (receiver: CTaskSimpleClimb::ProcessPed in unit_6ac4b8.cpp)
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(void*, int, void*); // 0x6a59a0
@@ -936,7 +936,7 @@ public:
     CTask* Clone();                                 // 0x658320
     bool MakeAbortable(void* ped, int b, void* ev); // 0x651db0
     bool ProcessPed(void* ped);                     // 0x65cc50
-    void Func_659f30(void* ped);                    // 0x659f30 starts the death anim
+    void Func_659f30(CPed* ped);                    // 0x659f30 starts the death anim
     int m_animGroupId;                                    // +0x8 anim group (gta-reversed, by use)
     int m_animId;                                    // +0xc anim id (gta-reversed, by use)
     class CAnimBlendHierarchy* m_animHierarchy;            // +0x10 anim hierarchy (named variant), else 0 (gta-reversed, by use)
@@ -1050,7 +1050,7 @@ public:
     CTask* Clone();                              // 0x67c0a0
     ~CTaskSimpleEvasiveDive();
     int GetTaskType();
-    void Func_67c9a0(void*); // 0x67c9a0
+    void Func_67c9a0(CPed*); // 0x67c9a0
     bool ProcessPed(void*);
     class CVehicle* m_ToEvade; // +0x8 (a referenced vehicle: gta-reversed m_ToEvade)
     char field_c;         // +0xc
@@ -1665,9 +1665,9 @@ public:
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c); // 0x6a5290
     bool ProcessPed(void* ped);                  // 0x6acd70
-    void Launch(void* ped);                      // 0x6a52c0 (name from gta-reversed)
-    void CheckIfJumpBlocked(void* ped);          // 0x6a92e0 (name from gta-reversed)
-    bool StartLaunchAnim(void* ped);             // 0x6a94c0 (name from gta-reversed)
+    void Launch(CPed* ped);                      // 0x6a52c0 (name from gta-reversed)
+    void CheckIfJumpBlocked(CPed* ped);          // 0x6a92e0 (name from gta-reversed)
+    bool StartLaunchAnim(CPed* ped);             // 0x6a94c0 (name from gta-reversed)
     // layout: ctor 0x6a51e0 stores, Clone 0x6a80d0 allocates 0x2c; +0x8..0x1b from gta-reversed (climb position/angle/surface), paired by offset
     CVector field_8;                                      // +0x8 climb position
     float field_14;                                       // +0x14 climb angle
@@ -1965,7 +1965,7 @@ public:
     ~CTaskSimpleSitDown();
     CTaskSimpleSitDown(char);
     int GetTaskType();
-    void Func_65a6f0(void*); // 0x65a6f0
+    void Func_65a6f0(CPed*); // 0x65a6f0
     bool ProcessPed(void*);
     bool MakeAbortable(void*, int, void*);
     char m_sitOnStep; // +0x8 (gta-reversed, by use)
@@ -2166,7 +2166,7 @@ public:
     int GetTaskType();
     CTask* Clone();              // 0x658770
     bool ProcessPed(void* ped);  // 0x65a620
-    void Func_653000(void* ped); // 0x653000 starts the anim
+    void Func_653000(CPed* ped); // 0x653000 starts the anim
     int m_TiredDurationMs;                 // +0x8 time (gta-reversed, by use)
     int m_AnimStartMs;                 // +0xc start time (gta-reversed, by use)
     int m_TiredDurationMs_Copy;                // +0x10 duration (gta-reversed, by use)
@@ -2212,7 +2212,7 @@ public:
 class CTaskSimpleTurn180 : public CTaskSimple { // vtable 0x8b8f4c
 public:
     CTask* Clone();              // 0x658b50
-    void Func_65af00(void* ped); // 0x65af00 starts the turn anim
+    void Func_65af00(CPed* ped); // 0x65af00 starts the turn anim
     ~CTaskSimpleTurn180();
     CTaskSimpleTurn180();
     int GetTaskType();

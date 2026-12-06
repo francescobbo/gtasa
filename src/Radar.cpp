@@ -337,8 +337,8 @@ void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 void PlaceMarkerSet(int id, short type, float* pos, float size, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
-static CVector* EntPos_5a2(char* e) {
-    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+static CVector* EntPos_5a2(CEntity* e) {
+    return (char*)e->m_matrix ? &e->m_matrix->pos : (CVector*)((char*)e + 4);
 }
 // the 3d markers of the in-use blips shown in the world (display 1 / 3): above vehicles (by their col
 // height), peds (their vehicle when in one), objects and pickups; coordinate blips (type 5, unless 0x469de0)
@@ -362,7 +362,7 @@ void DrawBlipMarkers() {
                 if (!shown)
                     continue;
                 float h = *(float*)(((CEntity*)(char*)v)->GetColModel() + 0x14);
-                CVector* p = EntPos_5a2((char*)v);
+                CVector* p = EntPos_5a2(v);
                 pos.x = p->x;
                 pos.y = p->y;
                 pos.z = (float)(h * (v->m_modelIndex == 0x229 ? 0.6000000238418579 : 1.2000000476837158) + 2.0 + p->z);
@@ -375,7 +375,7 @@ void DrawBlipMarkers() {
                     p = (CPed*)(char*)p->m_pVehicle;
                 if (!shown)
                     continue;
-                CVector* q = EntPos_5a2(((char*)p));
+                CVector* q = EntPos_5a2((CEntity*)((char*)p));
                 pos.x = q->x;
                 pos.y = q->y;
                 pos.z = (float)(q->z + 2.700000047683716);
@@ -391,7 +391,7 @@ void DrawBlipMarkers() {
                 if ((d & 0x3c) == 0xc) {
                     CCutsceneObject* o = gObjectPool->GetAtRef(b->m_nEntityHandle);
                     h = gModelInfos[o->m_modelIndex]->m_pColModel->m_vecMax.z;
-                    pos = *EntPos_5a2(((char*)o));
+                    pos = *EntPos_5a2((CEntity*)((char*)o));
                 } else {
                     h = 2.0f;
                     int k = CPickups::GetActualPickupIndex(b->m_nEntityHandle);
@@ -1441,7 +1441,7 @@ void Func_5a44b0(int index, char pass) {
         entity_position:
             if (!entity)
                 return;
-            position = *EntPos_5a2((char*)entity);
+            position = *EntPos_5a2(entity);
             if ((entity->m_typeStatus & 7) == 3 && ((char*)((CPed*)entity)->field_78c))
                 (((CEntryExit*)((CPed*)entity)->field_78c))->Func_441440(&position);
             break;

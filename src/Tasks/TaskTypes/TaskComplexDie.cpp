@@ -54,7 +54,7 @@ bool BloodOn();     // 0x54d750
 void CTaskComplexDie::SayDeathSample(unsigned int param_2) {
     int param_1 = (intptr_t)this;
     bool bVar1;
-    void* pvVar2;
+    CPlayerPed* pvVar2;
 
     switch (m_nWeaponType) {
         case 0x35:
@@ -73,7 +73,7 @@ void CTaskComplexDie::SayDeathSample(unsigned int param_2) {
             bVar1 = ((CPed*)((void*)param_2))->IsPlayer();
             if (bVar1) {
                 pvVar2 = FindPlayerPed(-1);
-                if (((CPlayerPed*)(pvVar2))->GetPlayerInfoForThisPlayerPed()->field_146 != '\0') {
+                if (((pvVar2))->GetPlayerInfoForThisPlayerPed()->field_146 != '\0') {
                     return;
                 }
             }

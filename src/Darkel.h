@@ -42,5 +42,5 @@ public:
     static void ResetOnPlayerDeath();                                 // 0x4404e0
     static void FailKillFrenzy();                                     // 0x440530
     static void RegisterKillByPlayer(CPed* killedPed, int damageWeaponId, char headShotted, int playerId); // 0x4405a0
-    static void RegisterCarBlownUpByPlayer(void* vehicle, int playerId); // 0x4408d0
+    static void RegisterCarBlownUpByPlayer(CVehicle* vehicle, int playerId); // 0x4408d0
 };

@@ -326,7 +326,7 @@ static inline int RoundDraft_6cef(float f) { return (int)(f < 0.0f ? f - 0.5f : 
 // 0x6cef60
 bool CAutomobile::UpdateMovingCollision(float a0) {
     short model = this->m_modelIndex;
-    void* pad = 0; // the driver's pad (decomp local_20, which treated it as a float)
+    CPad* pad = 0; // the driver's pad (decomp local_20, which treated it as a float)
     if (model == 0x1bb || model == 0x1e6 || model == 0x196 || model == 0x20c || model == 0x250 || model == 0x212)
         this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
     if ((this->m_typeStatus & 0xf8) == 0) {
@@ -350,14 +350,14 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
             return false;
         }
         if (pad != 0) {
-            if ((double)GetCarGunUpDown(pad, 0) < g_8a24c0) {
-                GetCarGunUpDown(pad, 0);
+            if ((double)GetCarGunUpDown(((void*)pad), 0) < g_8a24c0) {
+                GetCarGunUpDown(((void*)pad), 0);
                 short d = _ftol2_sse();
                 this->m_wMiscComponentAngle = (short)RoundDraft_6cef(Min((float)g_94a404, (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)d)));
                 return false;
             }
             if (this->m_wMiscComponentAngle != 0) {
-                GetCarGunUpDown(pad, 0);
+                GetCarGunUpDown(((void*)pad), 0);
                 float f = (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)_ftol2_sse());
                 if (f < g_8a1dd8)
                     f = 0.0f;
@@ -374,7 +374,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     CColData* psVar2 = *(CColData**)((char*)gHydraulicsCol_6ce + slot * 0x30);
     if (a0 < 0.0f) {
         bool skip = pad == 0;
-        if (!skip && fabsf((float)(int)GetCarGunUpDown(pad, 0)) <= g_8bc368)
+        if (!skip && fabsf((float)(int)GetCarGunUpDown(((void*)pad), 0)) <= g_8bc368)
             skip = true;
         if (skip) {
             this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
@@ -384,13 +384,13 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
     if (a0 != a0 || ((0.0f < a0) == (a0 == 0.0f))) {
         if (model == 0x212)
-            GetCarGunUpDown(pad, 0);
-        GetCarGunUpDown(pad, 0);
+            GetCarGunUpDown(((void*)pad), 0);
+        GetCarGunUpDown(((void*)pad), 0);
         short t = _ftol2_sse();
         if ((int)(t + (unsigned short)this->m_wMiscComponentAngle) < 0) {
             this->m_wMiscComponentAngle = 0;
         } else {
-            GetCarGunUpDown(pad, 0);
+            GetCarGunUpDown(((void*)pad), 0);
             this->m_wMiscComponentAngle = (short)(_ftol2_sse() + this->m_wMiscComponentAngle);
         }
         if ((int)g_94a404 < (int)(unsigned short)this->m_wMiscComponentAngle)

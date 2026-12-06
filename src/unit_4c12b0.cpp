@@ -775,8 +775,8 @@ void CEventHandler::ComputePedFriendResponse(CEvent* ev, CTask* active, CTask* s
                 return;
             if (ped->m_nPedFlags & 0x100)
                 return;
-            int a = (intptr_t)((CEventAcquaintancePedRespect*)ev)->m_AcquaintancePed;
-            m_EventResponseTask = new CTaskComplexProstituteSolicit(a);
+            CPed* a = ((CEventAcquaintancePedRespect*)ev)->m_AcquaintancePed;
+            m_EventResponseTask = new CTaskComplexProstituteSolicit((CPed*)((intptr_t)a));
             return;
         }
     }
@@ -1404,7 +1404,7 @@ void CEventHandler::ComputeDangerResponse(CEvent* ev, CTask* active, CTask* simp
 // true unless the other ped holds a weapon with info +0 zero and the ped's current one has not
 // (mission peds: always true); the event is unused
 // 0x4c5680
-bool Func_4c5680(CPed* p, void* other, CEvent* e) {
+bool Func_4c5680(CPed* p, CEntity* other, CEvent* e) {
     if (p->m_createdBy == 2)
         return true;
     CWeapon* mine = &p->m_weapons[p->m_currentWeaponSlot];
@@ -1458,7 +1458,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
         case 1000: {
             if ((other->m_typeStatus & 7) != 3 || other->m_pedType == ped->m_pedType)
                 return;
-            if (Func_4c5680(ped, other, ev)) {
+            if (Func_4c5680(ped, (CEntity*)other, ev)) {
                 t = new CTaskComplexKillPedOnFoot(other, -1, 0, 0, 0, 1);
                 break;
             }
@@ -1485,7 +1485,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
                 m_EventResponseTask = 0;
                 return;
             }
-            if (Func_4c5680(ped, other, ev)) {
+            if (Func_4c5680(ped, (CEntity*)other, ev)) {
                 t = new CTaskComplexKillCriminal((intptr_t)other, 0);
                 break;
             }

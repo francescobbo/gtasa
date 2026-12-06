@@ -429,7 +429,7 @@ void CPlayerPed::RenderAimedAtPedMarker() {
 // Draft (0x628f80): is the aimed-at target out of reach or no longer valid. Approximate; not matched yet.
 float Func_76de70(CEntity* a, char* b);  // 0x76de70
 int Func_4a3410(CEntity* e);                     // 0x4a3410 the glass's alpha
-bool IsGlassBreakable(void* e);                        // 0x4a3130
+bool IsGlassBreakable(CEntity* e);                        // 0x4a3130
 
 // 0x628f80
 bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
@@ -509,7 +509,7 @@ void CPlayerPed::SetPlayerMoveBlendRatio(CVector* target) {
 }
 
 void Func_73b830();                      // 0x73b830
-void RemoveAllAssociations(void* clump); // 0x4e0de0
+void RemoveAllAssociations(RwObject* clump); // 0x4e0de0
 void* TaskNew(int size);                 // 0x639c00
 void* EventNew(int size);                // 0x4bd3d0
 extern float gTimeScale;                                      // 0xc0fd58
@@ -555,7 +555,7 @@ void CPed::Func_6298c0(bool on) {
         p->m_playerData->m_nPlayerFlags &= ~0x400u;
 }
 
-bool IsGlassBreakable(void* e); // 0x4a3130
+bool IsGlassBreakable(CEntity* e); // 0x4a3130
 // 0x629d70
 void CPed::Func_629d70() {
     if (gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers() < 1)
@@ -571,7 +571,7 @@ void CPed::Func_629d70() {
         target = (intptr_t)t;
     } else {
         if (t != 0) {
-            if (IsGlassBreakable((void*)t))
+            if (IsGlassBreakable((CEntity*)t))
                 return;
             if ((t->m_typeStatus & 7) == 4 &&
                 reinterpret_cast<CObject*>(t)->CanBeTargetted())
@@ -1178,7 +1178,7 @@ int CPed::Func_629540() {
                       0.0f};
     float best = g_8a2488;
     ObjectPool<CPed>* pool = gPedPool;
-    int bestPed = 0;
+    CPed* bestPed = 0;
     int count = pool->size;
     if (count == 0)
         return 0;
@@ -1204,10 +1204,10 @@ int CPed::Func_629540() {
         }
         if (dist < best) {
             best = dist;
-            bestPed = (intptr_t)(char*)ped;
+            bestPed = ped;
         }
     }
-    return bestPed;
+    return (intptr_t)bestPed;
 }
 
 // draft: the player takes over a ped's group (the CODEPLR branch) or, when the ped is not one

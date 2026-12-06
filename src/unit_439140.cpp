@@ -35,11 +35,11 @@ extern float gTimeScale; // 0xc0fd58
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle);                                              // 0x423650
 void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake); // 0x436da0
-void SteerTowardDestination(char* vehicle, char* ignore, float x, float y,
+void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y,
                                    float* steer, float* gas, float* brake, char* handbrake); // 0x435500
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                   // 0x560ce0
 void Func_434e70_4367(CVehicle* v);   // 0x434e70
-float Func_429a70_41e(char* v);   // 0x429a70
+float Func_429a70_41e(CVehicle* v);   // 0x429a70
 extern char gUseCarAI[16];         // 0x9f50c0
 extern float gTimeStep;           // 0xc0fd50
 
@@ -48,7 +48,7 @@ void Draft_42c2f0(CHeli* veh);                                                  
 void Func_424ea0(CVehicle* param_1);                                                         // 0x424ea0
 void Draft_4312e0(CHeli* veh);                                                         // 0x4312e0
 void Func_42b390(CVehicle* param_1);                                                         // 0x42b390
-void Func_424610(int obj);                                                             // 0x424610
+void Func_424610(CVehicle* obj);                                                             // 0x424610
 void Func_424f10(CVehicle* param_1);                                                         // 0x424f10
 void Func_42c410(CHeli* p0);                                                           // 0x42c410
 void Draft_42c440(CHeli* veh);                                                         // 0x42c440
@@ -98,21 +98,21 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0xd:
         case 0x18: {
             const CVector& destination = *(CVector*)((char*)bytes + 0x3ec);
-            SteerTowardDestination(((char*)bytes), 0, destination.x, destination.y, steer, gas, brake, handbrake);
+            SteerTowardDestination(bytes, 0, destination.x, destination.y, steer, gas, brake, handbrake);
             return;
         }
         case 0x10:
         case 0x37: {
             CEntity* target = *(CEntity**)((char*)bytes + 0x41c);
             const CVector& destination = *target->GetPosition();
-            SteerTowardDestination(((char*)bytes), (char*)target, destination.x, destination.y, steer, gas, brake, handbrake);
+            SteerTowardDestination(bytes, target, destination.x, destination.y, steer, gas, brake, handbrake);
             return;
         }
         case 0x19: {
             CVector playerX, playerY;
             float x = FindPlayerCoors_560ce0(&playerX, -1)->x;
             float y = FindPlayerCoors_560ce0(&playerY, -1)->y;
-            SteerTowardDestination(((char*)bytes), 0, x, y, steer, gas, brake, handbrake);
+            SteerTowardDestination(bytes, 0, x, y, steer, gas, brake, handbrake);
             return;
         }
         case 7:
@@ -125,7 +125,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0x38: Draft_4312e0((CHeli*)bytes); return;
         case 0x23:
         case 0x3b: Func_42b390(bytes); return;
-        case 0x24: Func_424610((intptr_t)(char*)bytes); return;
+        case 0x24: Func_424610(bytes); return;
         case 0x25: Func_424f10(bytes); return;
         case 0x26: Func_42c410((CHeli*)bytes); return;
         case 0x27:
@@ -352,7 +352,7 @@ void DriveBikeAI(CVehicle* vehicle) {
             case 0xd:
             case 0xe:
                 gas = -0.75f;
-                steer = Func_429a70_41e(((char*)v));
+                steer = Func_429a70_41e(v);
                 if (action == 0xe)
                     steer = -steer;
                 if (actionEnd < now) {
@@ -618,7 +618,7 @@ void Func_5bc1d0(CPed*, char);                   // 0x5bc1d0
 
 // 0x43b7f0
 void Func_43b7f0() {
-    unsigned int uVar1;
+    CPlayerPed* uVar1;
     int* piVar2;
     char cVar3;
     unsigned int local[8];
@@ -634,10 +634,10 @@ void Func_43b7f0() {
         local[6] = 0xcf;
         local[7] = 0xfffffffe;
         SetPedSlots((intptr_t)local);
-        uVar1 = (uintptr_t)FindPlayerPed(-1);
-        ((CClothes*)(*(int*)(*(int*)(uVar1 + 0x480) + 4)))->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
-        uVar1 = (uintptr_t)FindPlayerPed(-1);
-        if (*(int*)(uVar1 + 0x530) != 0x32) {
+        uVar1 = FindPlayerPed(-1);
+        ((CClothes*)(*(int*)(*(int*)((char*)uVar1 + 0x480) + 4)))->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
+        uVar1 = FindPlayerPed(-1);
+        if (*(int*)((char*)uVar1 + 0x530) != 0x32) {
             Func_5bc1d0(FindPlayerPed(-1), (char)('\0'));
         }
     }
@@ -716,7 +716,7 @@ void ResortCarLists(); // 0x40bc10
 // 0x43c4e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void Func_43c4e0() {
-    void* pvVar1;
+    CPlayerPed* pvVar1;
     char cVar2;
     unsigned int local_24[8];
 
@@ -732,13 +732,13 @@ void Func_43c4e0() {
         local_24[7] = 0xa1;
         SetPedSlots((int)((intptr_t)&local_24));
         pvVar1 = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("timberfawn", "bask1", 3);
+        ((CClothes*)(*(void**)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 4)))->Func_5bbef0("timberfawn", "bask1", 3);
         pvVar1 = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("captruck", "captruck", 0x10);
+        ((CClothes*)(*(void**)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 4)))->Func_5bbef0("captruck", "captruck", 0x10);
         pvVar1 = FindPlayerPed(-1);
-        ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("countrytr", "countrytr", 0x11);
+        ((CClothes*)(*(void**)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 4)))->Func_5bbef0("countrytr", "countrytr", 0x11);
         pvVar1 = FindPlayerPed(-1);
-        if (*(int*)((intptr_t)pvVar1 + 0x530) != 0x32) {
+        if (*(int*)((intptr_t)(void*)pvVar1 + 0x530) != 0x32) {
             Func_5bc1d0(FindPlayerPed(-1), (char)0);
         }
         if (g_9e0c81 != '\0') {
@@ -941,7 +941,7 @@ void Func_43b630() {
         models[7] = 0xfffffffe;
         SetPedSlots((intptr_t)models);
 
-        void* ped = FindPlayerPed(-1);
+        CPlayerPed* ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0(g_8a2618, (const char*)0, 0);
         ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"shortskhaki", (const char*)"shorts", 2);
@@ -995,7 +995,7 @@ void Func_43bb10() {
         models[7] = 0xfffffffe;
         SetPedSlots((intptr_t)models);
 
-        void* ped = FindPlayerPed(-1);
+        CPlayerPed* ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0(g_8a2618, g_8a2618, 0);
         ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"legsheart", g_8a2670, 2);

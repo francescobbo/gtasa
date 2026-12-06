@@ -293,7 +293,7 @@ bool CTrailer::GetTowBarPos(CVector* a0, bool param_3, CVehicle*) {
 float __CIatan2(); // 0x8547ea (x87 args: st0 = other->+0x14->+0x14, st1 = -(other->+0x14->+0x10))
 
 typedef bool(__thiscall* VSlotFn_704fa0)(void* self, void* v, int flag, void* who);
-static VSlotFn_704fa0 VSlot_704fa0(void* obj, int off) { return *(VSlotFn_704fa0*)(*(char**)obj + off); }
+static VSlotFn_704fa0 VSlot_704fa0(CEntity* obj, int off) { return *(VSlotFn_704fa0*)(*(char**)obj + off); }
 
 // 0x704fa0
 bool CTrailer::SetTowLink(int a0, int a1) {
@@ -331,7 +331,7 @@ bool CTrailer::SetTowLink(int a0, int a1) {
         }
         float vA[3] = {0.0f, 0.0f, 0.0f};
         float vB[3] = {0.0f, 0.0f, 0.0f};
-        if (!VSlot_704fa0(this, 0xec)(this, vA, 1, this)) return false;
+        if (!VSlot_704fa0((CEntity*)this, 0xec)((CEntity*)this, vA, 1, this)) return false;
         if (!VSlot_704fa0(other, 0xf0)(other, vB, 1, this)) return false;
         CVector* P = (this->m_matrix != 0) ? &this->m_matrix->pos : this->m_placement.GetPos();
         vA[0] -= P->x;

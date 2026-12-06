@@ -111,8 +111,8 @@ void* Func_761b40(void* atomic, bool* out) {
 }
 
 // 0x761a70
-bool Func_761a70(void* atomic) {
-    RpGeometry* geom = ((RpAtomic*)atomic)->geometry;
+bool Func_761a70(RpAtomic* atomic) {
+    RpGeometry* geom = atomic->geometry;
     unsigned flags = geom->flags;
     if (!(flags & 0x1000000) && !(flags & 1)) {
         geom = RpGeometryLock(geom, 0xfff);
@@ -312,8 +312,8 @@ void* Func_761bc0(void* mat, void* data) {
 void RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
 // every material texture of the atomic's geometry to that filter mode
 // 0x761be0
-bool Func_761be0(void* atomic, int filter) {
-    RpGeometryForAllMaterials(((RpAtomic*)atomic)->geometry, Func_761bc0, (void*)filter);
+bool Func_761be0(RpAtomic* atomic, int filter) {
+    RpGeometryForAllMaterials(atomic->geometry, Func_761bc0, (void*)filter);
     return true;
 }
 
@@ -322,8 +322,8 @@ int FindGeometryMaterialIndex_761(void* list, void* material); // 0x782c10
 void RpMaterialDestroy(void* material);                        // 0x782210
 
 // 0x761c50
-bool ReplaceGeometryMaterial_761c50(void* geometry, void* oldMaterial, void* newMaterial) {
-    RpGeometry* bytes = (RpGeometry*)geometry;
+bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial) {
+    RpGeometry* bytes = geometry;
     RpMeshHeader* mesh = bytes->mesh;
     int remaining = mesh->numMeshes;
     bool replaced = false;
@@ -483,14 +483,14 @@ char* RpSkinGetSkinToBoneMatrices(void* skin);                                  
 void RwV3dTransformPoints(float* out, const float* in, int n, const float* m); // 0x8225a0
 // bind-pose bone positions relative to their parents (hierarchy push / pop flags give the parents)
 // 0x7621d0
-void GetSkinBonePositions(void* clump, float* out) {
+void GetSkinBonePositions(RwObject* clump, float* out) {
     if (!out)
         return;
     char* atomic = 0;
-    RpClumpForAllAtomics(clump, GetFirstAtomicCB_761680, &atomic);
+    RpClumpForAllAtomics(((void*)clump), GetFirstAtomicCB_761680, &atomic);
     void* skin = RpSkinGeometryGetSkin(((RpAtomic*)atomic)->geometry);
     RpHAnimHierarchy* h = 0;
-    RpClumpForAllAtomics(clump, GetSkinHierarchyCB_761870, &h);
+    RpClumpForAllAtomics(((void*)clump), GetSkinHierarchyCB_761870, &h);
     out[0] = out[1] = out[2] = 0.0f;
     int parent = 0;
     int n = RpSkinGetNumBones(skin);
@@ -841,11 +841,11 @@ void Func_761230() {
 
 // 0x7fc020 returns its argument's +0xc field; the original passes eax (stale at entry) as it.
 // 0x761a30
-bool Func_761a30(void* obj) {
-    unsigned flags = ((RpAtomic*)obj)->geometry->flags;
+bool Func_761a30(RpAtomic* obj) {
+    unsigned flags = obj->geometry->flags;
     if (flags & 0x1000000 || !(flags & 1))
         return false;
-    RpGeometry* geom = RpGeometryLock(((RpAtomic*)obj)->geometry, 0xfff);
+    RpGeometry* geom = RpGeometryLock(obj->geometry, 0xfff);
     geom->flags = flags & ~1u;
     RpGeometryUnlock(geom);
     return true;

@@ -452,8 +452,8 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
         return;
     }
     CEntity* att = m_attachedTo;
-    int eatt;
-    if ((CPhysical*)att == e || (CObject*)(eatt = ((intptr_t)e->m_attachedTo)) == this || (att && (intptr_t)att == eatt)) {
+    CEntity* eatt;
+    if ((CPhysical*)att == e || (CObject*)(eatt = e->m_attachedTo) == this || (att && (intptr_t)att == (intptr_t)eatt)) {
         *ignore = true;
         goto end;
     }
@@ -1247,10 +1247,10 @@ CObject::CObject(CDummyObject* d) {
     m_IplIndex = e->m_IplIndex;
     m_areaCode = e->m_areaCode;
     m_flagBits.bit9 = e->m_flagBits.bit9;
-    void* rw = m_rwObject;
+    RwObject* rw = m_rwObject;
     if (rw) {
         if (*(char*)rw != 1)
-            rw = GetFirstAtomic(rw);
+            rw = (RwObject*)GetFirstAtomic(((void*)rw));
         if (!IsBuildingAtomic((RpAtomic*)rw))
             m_flags |= 0x10000000;
     }

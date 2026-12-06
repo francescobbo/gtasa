@@ -640,18 +640,18 @@ LAB_00441375:
 extern float gCastDraft_8a2460;           // 0x8a2460
 extern int gCastDraft_d19d28;             // 0xd19d28
 extern unsigned int gCastDraft_9e2218;    // 0x9e2218
-int Func_56ae40(CEntity** outEntities, float dist, void* matrix); // 0x56ae40
+int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix); // 0x56ae40
 
 // 0x441770
 void Func_441770() {
     void* pvVar1;
     int iVar2;
-    void* pvVar3;
+    CPlayerPed* pvVar3;
     int iVar4;
     int* piVar5;
 
     piVar5 = &gCastDraft_d19d28;
-    iVar2 = Func_56ae40((CEntity**)(piVar5), (float)(gCastDraft_8a2460), (void*)(0));
+    iVar2 = Func_56ae40((CEntity**)(piVar5), (float)(gCastDraft_8a2460), (RwMatrix*)(0));
     pvVar3 = FindPlayerPed(-1);
     iVar4 = 0;
     g_9e22b4 = 0;
@@ -661,7 +661,7 @@ void Func_441770() {
             if (iVar4 >= 0x20)
                 break;
             pvVar1 = (void*)*piVar5;
-            if ((*(unsigned char*)((intptr_t)pvVar1 + 0x2f) == gCurrArea) && (pvVar1 != pvVar3)) {
+            if ((*(unsigned char*)((intptr_t)pvVar1 + 0x2f) == gCurrArea) && (pvVar1 != (void*)pvVar3)) {
                 (&gCastDraft_9e2218)[iVar4] = reinterpret_cast<uintptr_t>(pvVar1);
                 g_9e22b4 = iVar4 + 1;
                 *(unsigned char*)((intptr_t)pvVar1 + 0x2f) = 0xd;

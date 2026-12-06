@@ -385,9 +385,9 @@ CTaskComplexGoPickUpEntity::~CTaskComplexGoPickUpEntity() {
 }
 
 // Position of a placeable: its matrix at +0x30 when the pointer at +0x14 is set, else the object's own +4 vector.
-static inline float* PosOf_6bed10(char* o) {
-    char* m = *(char**)(o + 0x14);
-    return (float*)(m ? m + 0x30 : o + 4);
+static inline float* PosOf_6bed10(CEntity* o) {
+    char* m = (char*)o->m_matrix;
+    return (float*)(m ? m + 0x30 : (char*)o + 4);
 }
 extern float gLayoutDraft_8a1fe0;             // 0x8a1fe0
 extern float gLayoutDraft_8bbd68;             // 0x8bbd68
@@ -412,13 +412,13 @@ char* __fastcall Func_545010(void* self, int /* unused edx */);                 
 
 // 0x6bfd60
 void* CTaskComplexGoPickUpEntity::CreateNextSubTask(void* p) {
-    char* ped = (char*)p;
+    CEntity* ped = (CEntity*)p;
     if (m_EntityToPickUp == nullptr)
         return nullptr;
     int type = m_pSubTask->GetTaskType();
     if (type == 0x134) {
         m_SubTaskStartTimeMs = gTimeMs;
-        CTaskManager& intel = ((CPedIntelligence*)*(char**)(ped + 0x47c))->m_TaskMgr;
+        CTaskManager& intel = ((CPedIntelligence*)*(char**)((char*)ped + 0x47c))->m_TaskMgr;
         if (intel.GetTaskSecondary(4) != nullptr)
             return nullptr;
         intel.SetTaskSecondary(new CTaskSimpleHoldEntity(m_EntityToPickUp, &m_HoldPosition, 6, 1, 0x13e, 0x51, false), 4);
@@ -427,9 +427,9 @@ void* CTaskComplexGoPickUpEntity::CreateNextSubTask(void* p) {
     if (type == 0x386) {
         float f = gLayoutDraft_8bbd68;
         if (m_AnimGroupId == 0x51) {
-            float* tp = PosOf_6bed10((char*)m_EntityToPickUp);
+            float* tp = PosOf_6bed10(m_EntityToPickUp);
             float sum = *(float*)(Func_545010(m_EntityToPickUp, 0) + 8) + tp[2];
-            float pz = PosOf_6bed10(ped)[2];
+            float pz = PosOf_6bed10((CEntity*)((char*)ped))[2];
             if (sum > pz) {
                 m_AnimGroupId = 0x53;
                 f = gLayoutDraft_8bbd88;
@@ -481,10 +481,10 @@ void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
                 m_pSubTask->MakeAbortable(p, 1, nullptr);
                 return nullptr;
             }
-            void* pad;
+            CPad* pad;
             if (ped->m_playerData != 0 && (pad = ped->GetPad()) != 0) {
-                short padX = Func_550650(pad, 0);
-                short padY = Func_550700(pad, 0);
+                short padX = Func_550650(((void*)pad), 0);
+                short padY = Func_550700(((void*)pad), 0);
                 float padXY[2] = {(float)padX, (float)padY};
                 float fVar11 = ((CVector2D*)padXY)->Magnitude();
                 float fVar3 = g_8a1db0;
@@ -496,7 +496,7 @@ void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
                 } else {
                     angle -= g_8a1fb0;
                 }
-                if (Func_5511a0(pad, 0) != 0 || SprintJustDown(pad, 0) != 0 ||
+                if (Func_5511a0(((void*)pad), 0) != 0 || SprintJustDown(((void*)pad), 0) != 0 ||
                     (gLayoutDraft_8a22e0 < fVar11 * fVar3 && gLayoutDraft_8a32e8 < angle - fVar1)) {
                     m_pSubTask->MakeAbortable(p, 1, nullptr);
                     return nullptr;
@@ -1340,7 +1340,7 @@ void TypedBulkCall_639c10(int);                  // 0x639c10
 
 // 0x6c1240
 void CTaskSimpleShakeFist::Func_6c1240(int param_2) {
-    int param_1 = (intptr_t)this;
+    CTaskSimpleShakeFist* param_1 = this;
     unsigned short* puVar1;
     int* piVar2;
 
@@ -1349,7 +1349,7 @@ void CTaskSimpleShakeFist::Func_6c1240(int param_2) {
     *(unsigned short*)((intptr_t)piVar2 + 0x2e) = *(unsigned short*)((intptr_t)piVar2 + 0x2e) | 8;
     puVar1 = &this->m_anim->flags;
     *puVar1 = *puVar1 | 4;
-    this->m_anim->SetDeleteCallback((AnimCallback)Func_6bee00, (void*)(intptr_t)param_1);
+    this->m_anim->SetDeleteCallback((AnimCallback)Func_6bee00, (void*)(intptr_t)(intptr_t)param_1);
     return;
 }
 
@@ -1473,9 +1473,9 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
             if (kind != 0x38 && kind != 0x3a) return;
             this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         }
-        void* clump = ped->m_rwObject;
+        RwObject* clump = ped->m_rwObject;
         int id = (this->field_1c <= 0.0f) ? 0x39 : 0x3b;
-        (this->m_MoveAnim) = CAnimManager::BlendAnimation(clump, 0, id, (float)*(double*)0x8a251c);
+        (this->m_MoveAnim) = CAnimManager::BlendAnimation(((void*)clump), 0, id, (float)*(double*)0x8a251c);
         this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, this);
         return;
     }
@@ -1698,7 +1698,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // 0x6c0680
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 int CTaskSimpleDuck::Func_6c0680(CPed* param_2) {
-    int param_1 = (intptr_t)this;
+    CTaskSimpleDuck* param_1 = this;
     short sVar1;
 
     if (this->field_18[2] != '\0') {
@@ -1711,5 +1711,5 @@ int CTaskSimpleDuck::Func_6c0680(CPed* param_2) {
         sVar1 = (gta_missing_at(0x6c06ce, "unwritten call in bulk reconstruction"), (short)0);
         this->m_ShotWhizzingCounter = 1000 - sVar1;
     }
-    return param_1;
+    return (intptr_t)param_1;
 }

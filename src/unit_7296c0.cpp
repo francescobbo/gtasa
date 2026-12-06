@@ -88,9 +88,9 @@ void CScriptedEffectPairs::Add(const CScriptedEffectPair* s) {
 
 // the index of a 2d effect among the 64 script ones, -1 when it is not one of them
 // 0x7297f0
-int Func_7297f0(char* fx) {
+int Func_7297f0(C2dEffectAttractor* fx) {
     for (int i = 0; i < 64; i++)
-        if (fx == gScriptAttractors[i])
+        if ((char*)fx == gScriptAttractors[i])
             return i;
     return -1;
 }
@@ -388,9 +388,9 @@ int Func_729fb0(float radius) {
 
 // the record of a script 2d effect; 0xcc7944 (just before the table) when it is not one
 // 0x72a030
-CScriptedEffectPairs* Func_72a030(char* fx) {
+CScriptedEffectPairs* Func_72a030(C2dEffectAttractor* fx) {
     for (int i = 0; i < 0x40; i++)
-        if (fx == gScriptAttractors[i])
+        if ((char*)fx == gScriptAttractors[i])
             return (CScriptedEffectPairs*)gScrRecB_cc79d8[i];
     return (CScriptedEffectPairs*)0xcc7944; // sic: an address the original returns as is
 }
@@ -414,14 +414,14 @@ void* Func_72a070(void* obj, int, int) {
                 RwFree(e->u.t7.data);
                 e->u.t7.data = 0;
             }
-            void* atomic = e->u.t7.atomic;
+            RpAtomic* atomic = (RpAtomic*)e->u.t7.atomic;
             if (atomic) {
-                RwFrame* frame = ((RpAtomic*)atomic)->parent;
+                RwFrame* frame = atomic->parent;
                 if (frame) {
-                    RpAtomicSetFrame_780710(atomic, 0);
+                    RpAtomicSetFrame_780710(((void*)atomic), 0);
                     RwFrameDestroy(frame);
                 }
-                RpAtomicDestroy(atomic);
+                RpAtomicDestroy(((void*)atomic));
                 e->u.t7.atomic = 0;
             }
         }
@@ -2129,14 +2129,14 @@ float FadeByCameraDist_730510(float x, float y, float unused, float r) {
     return (float)((d - r) / 100.0);
 }
 
-void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona_730ca0(unsigned id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x730ca0
 // registers (or refreshes) corona `id` at pos (relative to entity if given) unless beyond farClip from the
 // camera; long-distance ones closer than 35 are skipped and fade out below 50; alpha 0 frees it
 // 0x730ca0
-void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona_730ca0(unsigned id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay) {
@@ -2242,7 +2242,7 @@ void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay) {
-    RegisterCorona_730ca0(id, entity, r, g, b, a, pos, size, farClip, gCoronaTextures[texture], flare, reflection,
+    RegisterCorona_730ca0(id, (CVehicle*)entity, r, g, b, a, pos, size, farClip, gCoronaTextures[texture], flare, reflection,
                           checkObstacles, unk, angle, longDistance, nearClip, fadeState, fadeSpeed, onlyFromBelow,
                           reflectionDelay);
 }
@@ -2300,7 +2300,7 @@ extern float g_c0f6e4;                      // 0xc0f6e4
 bool IsPlayerInSpecialArea();               // 0x4449a0
 unsigned char Func_41cae0();            // 0x41cae0 (returns false)
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
-              float b, char fog, char shadows, void* entity); // 0x73f180
+              float b, char fog, char shadows, CVehicle* entity); // 0x73f180
 bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
                        float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
@@ -2995,9 +2995,9 @@ void* SetRoadSignAlpha_732fa0(void* material, unsigned char alpha);             
 void ForEachMaterial_734(void* geometry, void* (*callback)(void*, unsigned char), int data); // 0x780f80
 // atomic: every material's alpha
 // 0x732fc0
-char* Func_732fc0(char* atomic, unsigned char alpha) {
-    ForEachMaterial_734(((RpAtomic*)atomic)->geometry, SetRoadSignAlpha_732fa0, alpha);
-    return atomic;
+char* Func_732fc0(RpAtomic* atomic, unsigned char alpha) {
+    ForEachMaterial_734(atomic->geometry, SetRoadSignAlpha_732fa0, alpha);
+    return (char*)atomic;
 }
 
 __declspec(noinline) void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y); // 0x732ff0
@@ -3145,12 +3145,12 @@ bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const char* font, ch
 
 // 0x7339c0
 char* MakeRoadSignTexture_7339c0(const char* text, int count) {
-    char* raster = static_cast<char*>(RwRasterCreate(count * 8, 16, 32, 0x504));
+    RwRaster* raster = (RwRaster*)(static_cast<char*>(RwRasterCreate(count * 8, 16, 32, 0x504)));
     if (!raster)
         return 0;
     const char* font = *static_cast<char**>(gRoadSignFont_ccef0c);
-    if (font && CopyRoadSignGlyphs_7338b0(text, count, font, raster)) {
-        char* texture = RwTextureCreate(raster);
+    if (font && CopyRoadSignGlyphs_7338b0(text, count, font, ((char*)raster))) {
+        char* texture = RwTextureCreate(((char*)raster));
         if (texture) {
             char name[11] = {};
             strncpy(name, text, 10);
@@ -3159,7 +3159,7 @@ char* MakeRoadSignTexture_7339c0(const char* text, int count) {
             return texture;
         }
     }
-    RasterDestroy(raster);
+    RasterDestroy(((char*)raster));
     return 0;
 }
 
@@ -3167,13 +3167,13 @@ char* MakeRoadSignTexture_7339c0(const char* text, int count);                  
 void RpGeometryForAllMaterials_733(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
 // atomic: a road sign texture for the text on every material
 // 0x733a80
-char* Func_733a80(char* atomic, const char* text, int count) {
-    void* geometry = ((RpAtomic*)atomic)->geometry;
+char* Func_733a80(RpAtomic* atomic, const char* text, int count) {
+    RpGeometry* geometry = atomic->geometry;
     char* texture = MakeRoadSignTexture_7339c0(text, count);
     if (!texture)
         return 0;
-    RpGeometryForAllMaterials_733(geometry, Func_732f80, texture);
-    return atomic;
+    RpGeometryForAllMaterials_733(((void*)geometry), Func_732f80, texture);
+    return (char*)atomic;
 }
 
 // 0x733ac0
@@ -3181,7 +3181,7 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
                                 const char* c, const char* d, int characters, unsigned char colour) {
     const char* lines[4] = {a, b, c, d};
     char* materials[4] = {};
-    char* geometry = 0;
+    RpGeometry* geometry = 0;
     char* atomic = 0;
     for (int i = 0; i < count; ++i) {
         RpMaterial* material = (RpMaterial*)RpMaterialCreate();
@@ -3199,11 +3199,11 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
         surface[0] = surface[1] = 0.3f;
         surface[2] = 0.7f;
     }
-    geometry = RpGeometryCreate_781280(count * 4, count * 2, 0x4e);
+    geometry = (RpGeometry*)RpGeometryCreate_781280(count * 4, count * 2, 0x4e);
     if (!geometry)
         goto fail;
     {
-        RpGeometry* geo = (RpGeometry*)geometry;
+        RpGeometry* geo = geometry;
         RpMorphTarget* target = geo->morphTarget;
         CVector* vertices = (CVector*)target->verts;
         float* uv = (float*)geo->texCoords[0];
@@ -3222,10 +3222,10 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
             memcpy(uv + 2 * v, quadUv, sizeof quadUv);
             for (int j = 0; j < 4; ++j)
                 prelit[v + j] = 0xffffffff;
-            RpTriangleSetIndices(geometry, tris, v, v + 1, v + 2);
-            RpTriangleSetMaterial(geometry, tris, materials[i]);
-            RpTriangleSetIndices(geometry, tris + 8, v, v + 2, v + 3);
-            RpTriangleSetMaterial(geometry, tris + 8, materials[i]);
+            RpTriangleSetIndices(((char*)geometry), tris, v, v + 1, v + 2);
+            RpTriangleSetMaterial(((char*)geometry), tris, materials[i]);
+            RpTriangleSetIndices(((char*)geometry), tris + 8, v, v + 2, v + 3);
+            RpTriangleSetMaterial(((char*)geometry), tris + 8, materials[i]);
             RpMaterialDestroy(materials[i]);
             materials[i] = 0;
             tris += 16;
@@ -3234,11 +3234,11 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
         RpMorphTargetCalcSphere(target, sphere);
         memcpy(target->boundingSphere, sphere, sizeof sphere);
     }
-    RpGeometryUnlock(geometry);
+    RpGeometryUnlock(((char*)geometry));
     atomic = RpAtomicCreate();
-    if (!atomic || !RpAtomicSetGeometry_77e530(atomic, geometry, 0))
+    if (!atomic || !RpAtomicSetGeometry_77e530(atomic, ((char*)geometry), 0))
         goto fail;
-    RpGeometryDestroy(geometry);
+    RpGeometryDestroy(((char*)geometry));
     atomic[2] = 4;
     {
         void* frame = RwFrameCreate_824c20();
@@ -3252,7 +3252,7 @@ fail:
         if (materials[i])
             RpMaterialDestroy(materials[i]);
     if (geometry)
-        RpGeometryDestroy(geometry);
+        RpGeometryDestroy(((char*)geometry));
     if (atomic)
         RpAtomicDestroy(atomic);
     return 0;
@@ -3274,7 +3274,7 @@ void ForEachMaterial_734(void* geometry, void* (*callback)(void*, unsigned char)
 
 // 0x734130
 void* RenderRoadSign_734130(void* atomic, CVector* camera) {
-    char* rw = static_cast<char*>(atomic);
+    RpAtomic* rw = (RpAtomic*)(static_cast<char*>(atomic));
     const CVector& pos = reinterpret_cast<RpAtomic*>(rw)->parent->modelling.pos;
     CVector delta = *camera - pos;
     float distance = delta.z * delta.z + delta.y * delta.y + delta.x * delta.x;
@@ -3297,18 +3297,18 @@ void* RenderRoadSign_734130(void* atomic, CVector* camera) {
 // a 64 x 16 plate texture with the text
 // 0x732c10
 char* CreatePlateTexture(const char* text) {
-    char* r = (char*)RwRasterCreate(0x40, 0x10, 0x20, 0x604);
+    RwRaster* r = (RwRaster*)RwRasterCreate(0x40, 0x10, 0x20, 0x604);
     if (!r)
         return 0;
     if (!*(void**)gPlateCharset_cceee4) {
-        RasterDestroy(r);
+        RasterDestroy(((char*)r));
         return 0;
     }
-    if (!RenderPlateText_732b00(text, *(char**)gPlateCharset_cceee4, r)) {
-        RasterDestroy(r);
+    if (!RenderPlateText_732b00(text, *(char**)gPlateCharset_cceee4, ((char*)r))) {
+        RasterDestroy(((char*)r));
         return 0;
     }
-    char* t = RwTextureCreate(r);
+    char* t = RwTextureCreate(((char*)r));
     if (!t)
         return 0;
     RwTextureSetName(t, text);
@@ -3320,7 +3320,7 @@ extern void* gPlateMaterial_ccef04;                                             
 extern unsigned char gPlateType_ccef08;                                                    // 0xccef08
 void RpGeometryForAllMaterials_732(void* geo, void* (*cb)(char**, void*), void* data);     // 0x780f80
 void RpClumpForAllAtomics(void* c, void* (*cb)(char*, void*), void* data);          // 0x77e360
-bool ReplaceGeometryMaterial_761c50(void* geometry, void* oldMaterial, void* newMaterial); // 0x761c50
+bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial); // 0x761c50
 
 // 0x732c90
 void* ReplacePlateMaterialCB_732c90(char** material, void* geometry) {
@@ -3331,7 +3331,7 @@ void* ReplacePlateMaterialCB_732c90(char** material, void* geometry) {
     if (!name)
         return material;
     if (!_stricmp("carplate", name)) {
-        ReplaceGeometryMaterial_761c50(geometry, material, gPlateMaterial_ccef04);
+        ReplaceGeometryMaterial_761c50((RpGeometry*)geometry, material, gPlateMaterial_ccef04);
         return material;
     }
     if (!_stricmp("carpback", name))
@@ -3341,8 +3341,8 @@ void* ReplacePlateMaterialCB_732c90(char** material, void* geometry) {
 
 // 0x732d00
 void* ReplacePlateAtomicCB_732d00(char* atomic, void*) {
-    void* geometry = ((RpAtomic*)atomic)->geometry;
-    RpGeometryForAllMaterials_732(geometry, ReplacePlateMaterialCB_732c90, geometry);
+    RpGeometry* geometry = ((RpAtomic*)atomic)->geometry;
+    RpGeometryForAllMaterials_732(((void*)geometry), ReplacePlateMaterialCB_732c90, ((void*)geometry));
     return atomic;
 }
 

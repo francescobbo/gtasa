@@ -109,7 +109,7 @@ void CAudioEngine::ReportWaterSplash(CPed* p, float v, int a) { m_collisionAudio
 void CAudioEngine::ReportWaterSplashAtPosition(CVector pos, float vol) { m_collisionAudio.ReportWaterSplashAtPosition(pos, vol); }
 
 // 0x5130c0
-void CAudioEngine::ReportWeaponEvent(int ev, int a, int b) { m_globalWeaponAudio->AddAudioEvent(ev, a, b); }
+void CAudioEngine::ReportWeaponEvent(int ev, int a, int b) { m_globalWeaponAudio->AddAudioEvent(ev, a, (CEntity*)b); }
 
 // 0x5130d0
 void CAudioEngine::ReportDoorMovement(CObject* o) { m_doorAudio.AddAudioEvent(0xa3, (CEntity*)o); }
@@ -279,14 +279,14 @@ void CAudioEngine::AttachMissionAudioToObject(unsigned char slot, CVehicle* obj)
 void CAudioEngine::ReportMissionAudioEventAtPosition(int a, float* b) { m_scriptAudio.ReportMissionAudioEventAtPosition(a, b); }
 
 // 0x5134f0
-void CAudioEngine::ReportMissionAudioEventAtObject(int a, void* b) { m_scriptAudio.ReportMissionAudioEvent(a, b, 0.0f, 1.0f); }
+void CAudioEngine::ReportMissionAudioEventAtObject(int a, void* b) { m_scriptAudio.ReportMissionAudioEvent(a, (CEntity*)b, 0.0f, 1.0f); }
 
 // 0x513520
 // sfx is pushed as the whole DWORD (the header type is unsigned short; the original reads [ebp+8] as a dword)
-void CAudioEngine::ReportMissionAudioEventAtPed(unsigned short sfx, CPed* ped) { m_scriptAudio.ReportMissionAudioEvent(*(int*)&sfx, ((char*)ped), 0.0f, 1.0f); }
+void CAudioEngine::ReportMissionAudioEventAtPed(unsigned short sfx, CPed* ped) { m_scriptAudio.ReportMissionAudioEvent(*(int*)&sfx, (CEntity*)((char*)ped), 0.0f, 1.0f); }
 
 // 0x513550
-void CAudioEngine::ReportMissionAudioEventAtVehicle(int ev, void* entity) { m_scriptAudio.ReportMissionAudioEvent(ev, entity, 0.0f, 1.0f); }
+void CAudioEngine::ReportMissionAudioEventAtVehicle(int ev, void* entity) { m_scriptAudio.ReportMissionAudioEvent(ev, (CEntity*)entity, 0.0f, 1.0f); }
 
 // 0x513580
 void CAudioEngine::ReportMissionAudioEventAtEntity(int event, CEntity* e, float a, float b) { m_scriptAudio.ReportMissionAudioEvent(event, e, a, b); }

@@ -67,8 +67,8 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
             if (b && !(e->GetEventType() == 9 && (((unsigned char*)e)[0x25] & 0x10)))
                 r->InformRespectedFriends(m_pPed);
             if (c)
-                r->TriggerLookAt(m_pPed);
-            r->InformVehicleOccupants(m_pPed);
+                r->TriggerLookAt((CPed*)m_pPed);
+            r->InformVehicleOccupants((CPed*)m_pPed);
         }
         CPedIntelligence* pi = *(CPedIntelligence**)((char*)m_pPed + 0x47c);
         pi->RecordEventForScript(e->GetEventType(), e->GetEventPriority());
@@ -213,7 +213,7 @@ float CEventGroup::Func_4b3030(void* entity, CVector* pos) {
     for (int i = 0; i < m_count; i++) {
         CEvent* e = m_events[i];
         if (e->GetSourceEntity() == entity || entity == 0) {
-            float level = ((CEventEditableResponse*)e)->Func_4ba280(entity, pos);
+            float level = ((CEventEditableResponse*)e)->Func_4ba280((CPed*)entity, pos);
             if (level > 0.0f) {
                 total += Func_4b37b0(total, level);
             }

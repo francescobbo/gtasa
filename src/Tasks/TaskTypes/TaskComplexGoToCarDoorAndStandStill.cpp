@@ -281,7 +281,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(void* p) {
     if (type != 0x384)
         return 0;
     CVector door = Func_674f20((CEntity*)m_Vehicle, m_TargetDoor);
-    void* st;
+    CTask* st;
     if (!IsNearVehicle(ped)) {
         m_TargetPt = door;
         st = new CTaskSimpleStandStill(1, false, false, 8.0f);
@@ -316,5 +316,5 @@ void* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(void* p) {
         st = m_pSubTask;
     }
     ped->field_474 |= 0x80000000;
-    return st;
+    return (void*)st;
 }

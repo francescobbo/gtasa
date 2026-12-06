@@ -271,8 +271,8 @@ int Func_498940(CFxSystem* fx);                                                 
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
 float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
 // ---- commands 0x67b.. (part 2): callees and globals ----
-static int PedHandle_1600(char* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)
-    int idx = (ped - ((char*)gPedPool->objects)) / 0x7c4;
+static int PedHandle_1600(CPed* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)
+    int idx = ((char*)ped - ((char*)gPedPool->objects)) / 0x7c4;
     return ((unsigned char*)gPedPool->flags)[idx] + (idx << 8);
 }
 static float Rad_1600(float deg) { return (float)((double)deg * PI / 180.0); } // degrees -> radians as the original
@@ -393,16 +393,16 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 b.x = gScriptParams[4].fParam;
                 b.y = gScriptParams[5].fParam;
                 b.z = gScriptParams[6].fParam;
-                int ped = (intptr_t)(char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-                gCamera.TakeControlAttachToEntity(0, ped, (float*)&a, (float*)&b, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
+                CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+                gCamera.TakeControlAttachToEntity(0, ((intptr_t)ped), (float*)&a, (float*)&b, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
             } else if (command == 0x67b) {
                 int veh = (intptr_t)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-                int ped = (intptr_t)(char*)gPedPool->GetAtRef(gScriptParams[4].iParam);
-                gCamera.TakeControlAttachToEntity(ped, veh, (float*)&a, (float*)&b, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
+                CPed* ped = gPedPool->GetAtRef(gScriptParams[4].iParam);
+                gCamera.TakeControlAttachToEntity(((intptr_t)ped), veh, (float*)&a, (float*)&b, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
             } else {
-                int p0 = (intptr_t)(char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-                int p4 = (intptr_t)(char*)gPedPool->GetAtRef(gScriptParams[4].iParam);
-                gCamera.TakeControlAttachToEntity(p4, p0, (float*)&a, (float*)&b, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
+                CPed* p0 = gPedPool->GetAtRef(gScriptParams[0].iParam);
+                CPed* p4 = gPedPool->GetAtRef(gScriptParams[4].iParam);
+                gCamera.TakeControlAttachToEntity(((intptr_t)p4), ((intptr_t)p0), (float*)&a, (float*)&b, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
             }
             return 0;
         }
@@ -459,9 +459,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             int h = gScriptParams[0].iParam;
             bool a = gScriptParams[1].iParam != 0, b = gScriptParams[2].iParam != 0, c = gScriptParams[3].iParam != 0;
             if (h != -1) {
-                char* ped = (char*)gPedPool->GetAtRef(h);
+                CPed* ped = gPedPool->GetAtRef(h);
                 CTaskSimpleTogglePedThreatScanner t(a, b, c);
-                t.ProcessPed(ped);
+                t.ProcessPed(((char*)ped));
             } else {
                 CTaskSimpleTogglePedThreatScanner* t = new CTaskSimpleTogglePedThreatScanner(a, b, c);
                 gSequences[gOpenSequence].AddTask((CTask*)t);
@@ -495,15 +495,15 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(1);
             CVehicle* veh = (CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             if ((char*)veh->m_driver) {
-                void* t = new CTaskComplexLeaveAnyCar(0, true, false);
-                GivePedScriptedTask(PedHandle_1600((char*)veh->m_driver), t, command);
+                CTaskComplexLeaveAnyCar* t = new CTaskComplexLeaveAnyCar(0, true, false);
+                GivePedScriptedTask(PedHandle_1600(veh->m_driver), ((void*)t), command);
             }
             for (int i = 0; i < veh->m_nMaxPassengers; i++) {
-                char* p = (char*)veh->m_passengers[i];
+                CPed* p = veh->m_passengers[i];
                 if (p) {
                     int delay = RandomRange(-250, 250) + i * 500 + 500;
-                    void* t = new CTaskComplexLeaveAnyCar(delay, true, false);
-                    GivePedScriptedTask(PedHandle_1600(p), t, command);
+                    CTaskComplexLeaveAnyCar* t = new CTaskComplexLeaveAnyCar(delay, true, false);
+                    GivePedScriptedTask(PedHandle_1600((CPed*)((char*)p)), ((void*)t), command);
                 }
             }
             return 0;
@@ -642,7 +642,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(5);
             CVector pos = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             int h = gScriptParams[0].iParam;
-            void* t = 0;
+            CTaskSimple* t = 0;
             if (h != -1) {
                 CPed* ped = gPedPool->GetAtRef(h);
                 int type = ped->m_weapons[ped->m_currentWeaponSlot].type;
@@ -654,7 +654,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (!t) {
                 t = new CTaskSimpleGunControl(0, &pos, 0, 3, 5, gScriptParams[4].iParam);
             }
-            GivePedScriptedTask(h, t, command);
+            GivePedScriptedTask(h, ((void*)t), command);
             return 0;
         }
         case 0x669:
@@ -668,9 +668,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             bool withDir = command == 0x66a || command == 0x66c || command == 0x66e;
             CollectParameters(withDir ? 8 : 5);
             GetActualScriptThingIndex(PeekIntParam(), 1); // sic: the result is unused
-            char* e = command <= 0x66a   ? (char*)gPedPool->GetAtRef(gScriptParams[0].iParam)
+            CPhysical* e = (CPhysical*)(command <= 0x66a   ? (char*)gPedPool->GetAtRef(gScriptParams[0].iParam)
                       : command <= 0x66c ? (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam)
-                                         : (char*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
+                                         : (char*)gObjectPool->GetAtRef(gScriptParams[0].iParam));
             float x = gScriptParams[1].fParam;
             float y = gScriptParams[2].fParam;
             float z = gScriptParams[3].fParam;
@@ -678,11 +678,11 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 z = FindGroundZFor2DCoord(x, y);
             CVector pos = {x, y, z};
             CFxSystem* fx = 0;
-            if (!*(char**)(e + 0x18)) { // no rw object yet: create it (the result stays -1)
+            if (!(char*)e->m_rwObject) { // no rw object yet: create it (the result stays -1)
                 typedef void(__thiscall * CreateRwObject)(char*);
-                (*(CreateRwObject*)(*(char**)e + 0x1c))(e);
+                (*(CreateRwObject*)(*(char**)e + 0x1c))(((char*)e));
             } else {
-                char* m = *(char**)(*(char**)(e + 0x18) + 4) + 0x10;
+                char* m = (char*)e->m_rwObject->parent + 0x10;
                 if (m) {
                     if (withDir) {
                         CVector dir = {gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam};
@@ -707,8 +707,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
-            void* t = new CTaskComplexDestroyCar((CVehicle*)v, 0, 0, 0);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexDestroyCar* t = new CTaskComplexDestroyCar((CVehicle*)v, 0, 0, 0);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x673: { // task 0x679c40 (ped, x, y, side): the direction (x, y, 0) normalised
@@ -716,8 +716,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CVector dir = {gScriptParams[1].fParam, gScriptParams[2].fParam, 0.0f};
             int ped = gScriptParams[0].iParam;
             dir.Normalise();
-            void* t = new CTaskComplexEvasiveDiveAndGetUp(0, gScriptParams[3].iParam, &dir, true);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexEvasiveDiveAndGetUp* t = new CTaskComplexEvasiveDiveAndGetUp(0, gScriptParams[3].iParam, &dir, true);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x677: { // task chat with char (ped, partner ped, flag, flag)
@@ -727,8 +727,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             char f = gScriptParams[2].iParam != 0;
             int c = gScriptParams[3].iParam != 0 ? -1 : 4;
             CVector zero = {0.0f, 0.0f, 0.0f};
-            void* t = new CTaskComplexPartnerChat("COMMAND_TASK_CHAT_WITH_CHAR", partner, f, 0.5f, c, 1, 1, zero);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexPartnerChat* t = new CTaskComplexPartnerChat("COMMAND_TASK_CHAT_WITH_CHAR", partner, f, 0.5f, c, 1, 1, zero);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x679: { // camera: attach to vehicle (vehicle, offset xyz, look-at xyz, float, short)
@@ -822,15 +822,15 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(5);
             int ped = gScriptParams[0].iParam;
             float pos[3] = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
-            void* t = new CTaskSimpleGunControl(0, (CVector*)pos, 0, 0, 500, gScriptParams[4].iParam);
-            GivePedScriptedTask(ped, t, command);
+            CTaskSimpleGunControl* t = new CTaskSimpleGunControl(0, (CVector*)pos, 0, 0, 500, gScriptParams[4].iParam);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x676: { // task 0x660a30 (ped, vehicle)
             CollectParameters(2);
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
-            void* t = new CTaskComplexShuffleSeats((CVehicle*)v);
-            GivePedScriptedTask(gScriptParams[0].iParam, t, command);
+            CTaskComplexShuffleSeats* t = new CTaskComplexShuffleSeats((CVehicle*)v);
+            GivePedScriptedTask(gScriptParams[0].iParam, ((void*)t), command);
             return 0;
         }
         case 0x685:
@@ -978,7 +978,7 @@ typedef int(__thiscall* PedFn_49be20)(void* self, void* ped);
 template <>
 CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateSubTask(int type, CPed* pedPtr) {
     CPed* ped = pedPtr;
-    void* t = 0;
+    CTaskComplexSequence* t = 0;
     switch (type) {
         case 0x2cf: { // CTaskSimpleCarDriveTimed (vtable store omitted)
             void* mem = TaskNew(0x70);
@@ -989,10 +989,10 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
             t = new CTaskComplexSequence();
             if (bit1) {
                 void* m2 = TaskNew(0x28);
-                void* sub = m2 ? ::new (m2) CTaskComplexTurnToFaceEntityOrCoord(entity, gDraft_8badf4, gDraft_8badf8) : 0;
-                AddTask(t, 0, sub);
+                CTaskComplexTurnToFaceEntityOrCoord* sub = m2 ? ::new (m2) CTaskComplexTurnToFaceEntityOrCoord(entity, gDraft_8badf4, gDraft_8badf8) : 0;
+                AddTask(((void*)t), 0, ((void*)sub));
             }
-            AddTask(t, 0, new CTaskSimpleStandStill(100, false, false, g_8a251c));
+            AddTask(((void*)t), 0, new CTaskSimpleStandStill(100, false, false, g_8a251c));
             return (CTask*)(t);
         }
         case 0xcb:
@@ -1601,7 +1601,7 @@ static void SetScriptRef_498f00(CEntity** slot, CEntity* v) {
 
 // 0x498f00
 // sets the script thing's three floats, then its four reference slots: +0x44 is cleared, +0x4c/+0x50/+0x54 take the args
-void AttachSearchlightToSearchlightObject(int handle, int a, int b, int c, float x, float y, float z) {
+void AttachSearchlightToSearchlightObject(int handle, CCutsceneObject* a, CCutsceneObject* b, CCutsceneObject* c, float x, float y, float z) {
     int idx = GetActualScriptThingIndex(handle, 2);
     if (idx < 0) return;
     tScriptSearchlight& e = ScriptSearchLightArray[idx];
@@ -1610,9 +1610,9 @@ void AttachSearchlightToSearchlightObject(int handle, int a, int b, int c, float
     o[1] = y;
     o[2] = z;
     SetScriptRef_498f00(&e.m_AttachedEntity, 0);
-    SetScriptRef_498f00(&e.m_Tower, (CEntity*)(intptr_t)a);
-    SetScriptRef_498f00(&e.m_Housing, (CEntity*)(intptr_t)b);
-    SetScriptRef_498f00(&e.m_Bulb, (CEntity*)(intptr_t)c);
+    SetScriptRef_498f00(&e.m_Tower, (CEntity*)(intptr_t)(intptr_t)a);
+    SetScriptRef_498f00(&e.m_Housing, (CEntity*)(intptr_t)(intptr_t)b);
+    SetScriptRef_498f00(&e.m_Bulb, (CEntity*)(intptr_t)(intptr_t)c);
 }
 
 // Draft: CTaskComplexSeekEntity<RadiusAngleOffset> (vtable 0x8a3c4c), layout from the template.

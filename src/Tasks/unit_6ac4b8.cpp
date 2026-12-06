@@ -31,8 +31,8 @@ extern int g_948de0;                                       // 0x948de0 (10)
 struct CEntity_6ac;
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity_6ac** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10);    // 0x5807f0
-CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
-CEntity* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
+CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
+CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
 extern float g_ca66b0_6ac;             // 0xca66b0
 extern float g_948e0c_6ac;             // 0x948e0c (-0.4)
@@ -40,8 +40,8 @@ extern float g_948e0c_6ac;             // 0x948e0c (-0.4)
 // into the entity's frame and f is turned by its heading. A second search from 0.4 behind that point
 // (raised by 0xca66b0) that finds something sets *f to -9999.9 and returns 0
 // 0x6ac4c0
-CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4) {
-    CEntity* e = Func_6abe20(ped, pos, f, b, a4, 0, 0, 0);
+CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4) {
+    CEntity* e = Func_6abe20((CPed*)((void*)ped), pos, f, b, a4, 0, 0, 0);
     if (!e)
         return 0;
     CVector p = *pos;
@@ -62,7 +62,7 @@ CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4
     CVector out;
     float f2;
     unsigned char b2;
-    if (Func_6abe20(ped, &out, &f2, &b2, 0, 1, 0, &p)) {
+    if (Func_6abe20((CPed*)((void*)ped), &out, &f2, &b2, 0, 1, 0, &p)) {
         *f = -9999.9f;
         return 0;
     }
@@ -70,7 +70,7 @@ CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4
 }
 
 // 0x6ac610
-bool CTaskSimpleClimb::TestForVault(void* ped, CVector* pos, float heading) {
+bool CTaskSimpleClimb::TestForVault(CPed* ped, CVector* pos, float heading) {
     CVector p = *pos;
     p.x = p.x - sinf(heading) * g_948e0c_6ac;
     p.y = cosf(heading) * g_948e0c_6ac + p.y;
@@ -79,13 +79,13 @@ bool CTaskSimpleClimb::TestForVault(void* ped, CVector* pos, float heading) {
         CVector out;
         float f2;
         unsigned char b2;
-        if (!Func_6abe20(ped, &out, &f2, &b2, 0, 0, 1, &p))
+        if (!Func_6abe20((CPed*)((void*)ped), &out, &f2, &b2, 0, 0, 1, &p))
             return true;
     }
     return false;
 }
 // 0x6ac6c0
-bool __stdcall Func_6ac6c0(void* ped, CVector* pos, float heading) {
+bool __stdcall Func_6ac6c0(CPed* ped, CVector* pos, float heading) {
     CVector p = *pos;
     p.x = p.x - sinf(heading) * g_948e0c_6ac;
     p.y = cosf(heading) * g_948e0c_6ac + p.y;
@@ -93,7 +93,7 @@ bool __stdcall Func_6ac6c0(void* ped, CVector* pos, float heading) {
     CVector out;
     float f2;
     unsigned char b2;
-    return Func_6abe20(ped, &out, &f2, &b2, 0, 1, 0, &p) == 0;
+    return Func_6abe20((CPed*)((void*)ped), &out, &f2, &b2, 0, 1, 0, &p) == 0;
 }
 
 // 0x6ac750
@@ -231,7 +231,7 @@ bool CTaskSimpleJump::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!m_bIsFinished) {
         if (!m_pAnim) {
-            if (!StartLaunchAnim(p)) {
+            if (!StartLaunchAnim((CPed*)p)) {
                 field_23 = 0;
                 return true;
             }
@@ -240,13 +240,13 @@ bool CTaskSimpleJump::ProcessPed(void* p) {
         return m_bIsFinished != 0;
     }
     if ((ped->IsPlayer() || m_bCanClimb) && !gCurrArea) {
-        m_pClimbEntity = Func_6ac4c0(p, &field_8, &field_14, (unsigned char*)&field_18, 1);
+        m_pClimbEntity = Func_6ac4c0((CPed*)p, &field_8, &field_14, (unsigned char*)&field_18, 1);
     }
     if (!m_pClimbEntity) {
-        CheckIfJumpBlocked(p);
+        CheckIfJumpBlocked((CPed*)p);
     }
     if (!field_21) {
-        Launch(p);
+        Launch((CPed*)p);
         return true;
     }
     if (ped->IsPlayer()) {
@@ -292,8 +292,8 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
 
     CAnimBlendAssociation*& anim = this->m_Anim;
     if (!anim || m_HasToChangeAnimation != 0) {
-        climb->StartAnim(p);
-        climb->StartSpeech(p);
+        climb->StartAnim((CPed*)p);
+        climb->StartSpeech((CPed*)p);
     }
 
     float heading = this->m_HandholdHeading;
@@ -423,7 +423,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             ped->m_vecMoveSpeed.z += targetVel.z;
 
             if ((anim->flags & 1) == 0 && m_HeightForAnim == 3) {
-                if (!climb->TestForVault(p, &climbPos, heading)) {
+                if (!climb->TestForVault((CPed*)p, &climbPos, heading)) {
                     anim->flags |= 1;
                 } else {
                     m_HeightForAnim = 5;
@@ -476,11 +476,11 @@ check_finish:
                 float dur = anim->hier->totalTime;
                 if (dur <= tNext) {
                     if (!m_HasToForceClimb && (!pad || !pad->Func_551180())) {
-                        climb->StartAnim(p);
+                        climb->StartAnim((CPed*)p);
                     } else {
                         m_HeightForAnim++;
                         m_HasToChangeAnimation = 1;
-                        climb->StartAnim(p);
+                        climb->StartAnim((CPed*)p);
                     }
                 }
                 break;
@@ -519,10 +519,10 @@ check_finish:
     } else {
         signed char curState = this->m_HeightForPos;
         if ((curState == 3 || curState == 5) && anim && (anim->flags & 1)) {
-            if (!Func_6ac6c0(p, &climbPos, heading)) {
+            if (!Func_6ac6c0((CPed*)p, &climbPos, heading)) {
                 MakeAbortable(p, 1, 0);
             }
-        } else if (m_HeightForAnim == 3 && curState < 3 && climb->TestForVault(p, &climbPos, heading)) {
+        } else if (m_HeightForAnim == 3 && curState < 3 && climb->TestForVault((CPed*)p, &climbPos, heading)) {
             m_HeightForAnim = 5;
         }
     }

@@ -349,7 +349,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
             if (ped->m_pedType == 6 && (ped->m_pVehicle)->IsLawEnforcementVehicle())
                 (ped->m_pVehicle)->ChangeLawEnforcerState(0);
         } else
-            veh->RemovePassenger((char*)(ped));
+            veh->RemovePassenger(ped);
         CVector pos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
         if (Func_44b8f0(&pos)) {
             *((unsigned char*)ped->m_pVehicle + 0x4a8) &= 0xe7;
@@ -818,9 +818,9 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
         ((char*)ped->m_playerData)[0x8d] = 1;
         ((CPlayerPed*)ped)->ClearAdrenaline();
     }
-    char* v = (char*)m_pTargetVehicle;
-    if (ped->IsPlayer() && !(v[0x42a] & 2)) {
-        v[0x42a] |= 2;
+    CVehicle* v = m_pTargetVehicle;
+    if (ped->IsPlayer() && !((char)v->m_vehicleFlagBytes[2] & 2)) {
+        ((char*)v)[0x42a] |= 2;
         ReportCrime(6, m_pTargetVehicle, (CPed*)FindPlayerPed(-1));
     }
     ped->Func_5fbed0();
@@ -829,11 +829,11 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     ped->m_flags &= ~1u;
     if (m_pTargetVehicle->m_nAlarmState == 0xffff)
         (m_pTargetVehicle)->m_nAlarmState = 15000;
-    v = (char*)m_pTargetVehicle;
-    if (!(v[0x42d] & 2))
-        v[0x428] |= 0x10;
+    v = m_pTargetVehicle;
+    if (!((char)v->m_vehicleLowerFlagBytes[1] & 2))
+        ((char*)v)[0x428] |= 0x10;
     else
-        v[0x428] &= ~0x10;
+        ((char*)v)[0x428] &= ~0x10;
     ped->SetPedState(50);
     CEntity* ve = (CEntity*)m_pTargetVehicle;
     if (ped->IsPlayer()) {
@@ -1223,8 +1223,8 @@ static inline CVehicleAnimGroup* VehAnimGroup_66c(CVehicle* veh) {
     return &gVehicleAnimGroups[veh->m_pHandlingData[0xde]];
 }
 // the vehicle's door anim (slot 28): ped, door, group, anim, progress
-static inline void DoorAnim_66c(CVehicle* veh, void* ped, int door, int group, int anim, float t) {
-    veh->ProcessOpenDoor((intptr_t)ped, door, group, anim, *(int*)&t);
+static inline void DoorAnim_66c(CVehicle* veh, CPed* ped, int door, int group, int anim, float t) {
+    veh->ProcessOpenDoor((intptr_t)(void*)ped, door, group, anim, *(int*)&t);
 }
 // an automobile's door one state further when closed (0) or shut (2)
 static inline void NextDoorState_66c(CVehicle* veh, int door) {
@@ -1664,15 +1664,15 @@ CTaskSimpleSetPedAsAutoDriver::~CTaskSimpleSetPedAsAutoDriver() {
 // 0x66e1f0
 bool CTaskSimpleSetPedAsAutoDriver::ProcessPed(void* p) {
     JoinCarWithRoadSystem(field_8);
-    unsigned char* v = (unsigned char*)field_8;
-    v[0x36] = (v[0x36] & 7) | 0x18;
+    CVehicle* v = field_8;
+    v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
     field_8->m_autoPilot.m_nCarMission = 1;
     field_8->m_autoPilot.m_nCruiseSpeed = 10;
-    v = (unsigned char*)field_8;
-    if (!(v[0x42d] & 2))
-        v[0x428] |= 0x10;
+    v = field_8;
+    if (!(v->m_vehicleLowerFlagBytes[1] & 2))
+        ((unsigned char*)v)[0x428] |= 0x10;
     else
-        v[0x428] &= 0xef;
+        ((unsigned char*)v)[0x428] &= 0xef;
     return true;
 }
 
@@ -2011,7 +2011,7 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(void* p) {
     } else {
         for (int i = 0; i < *((unsigned char*)veh + 0x488); i++) {
             if (veh->m_passengers[i] == ped)
-                veh->RemovePassenger((char*)ped);
+                veh->RemovePassenger(ped);
             veh = field_8;
         }
     }
@@ -2263,7 +2263,7 @@ void CTaskSimpleCarCloseDoorFromInside::StartAnim_670850(CPed* ped) {
 
 // 0x6709e0
 void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
-    char* p = (char*)ped;
+    CPed* p = ped;
     CVector* src = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float zOld = src->z;
     CVector pos = *src;
@@ -2286,7 +2286,7 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     if (ped->IsPlayer()) {
         int sel = ped->m_pedType;
         char* padp = sel == 0 ? (char*)CPad::GetPad(0) : sel == 1 ? (char*)CPad::GetPad(1)
-                                                     : p; // sic: draft, the asm reuses the parameter slot here
+                                                     : (char*)p; // sic: draft, the asm reuses the parameter slot here
         short* pad = (short*)padp;
         unsigned char flagB = 0;
         if (veh->m_nVehicleType == 0 && ((CAutomobile*)veh)->m_damageManager.GetEngineStatus() >= 0xe1)
@@ -2337,7 +2337,7 @@ bool CTaskSimpleCarSlowDragPedOut::MakeAbortable(void* a, int b, void* c) {
     if (m_Vehicle) {
         int group;
         GetAnimIds_66d1d0(&group, &b);
-        DoorAnim_66c(m_Vehicle, a, m_TargetDoor, group, b, 1.0f);
+        DoorAnim_66c(m_Vehicle, (CPed*)a, m_TargetDoor, group, b, 1.0f);
     }
     return true;
 }
@@ -2375,7 +2375,7 @@ bool CTaskSimpleCarSlowBeDraggedOut::MakeAbortable(void* a, int b, void* c) {
     if (field_10) {
         int group;
         GetAnimIds_66d400(&group, &b);
-        DoorAnim_66c(field_10, a, m_Door, group, b, 1.0f);
+        DoorAnim_66c(field_10, (CPed*)a, m_Door, group, b, 1.0f);
     }
     return true;
 }
@@ -2497,7 +2497,7 @@ bool CTaskSimpleCarFallOut::MakeAbortable(void* a, int b, void* c) {
     if (field_10) {
         int group;
         GetAnimIds_66e050(&group, &b);
-        DoorAnim_66c(field_10, a, m_Door, group, b, 1.0f);
+        DoorAnim_66c(field_10, (CPed*)a, m_Door, group, b, 1.0f);
     }
     return true;
 }

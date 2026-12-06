@@ -40,8 +40,8 @@ int CTaskSimpleAchieveHeading::GetTaskType() { return 902; }
 // +0x10 target, +0x1c radius, +0x20 slow-down radius, +0x24 flags (bit0 a, bit1 b, bit2 new target);
 // with bit1 the radius is at least 1 (running) or 0.5 and there is no slow-down
 // 0x691520
-void CTaskSimpleAchieveHeading::QuitIK(void* p) {
-    CPed* ped = (CPed*)p;
+void CTaskSimpleAchieveHeading::QuitIK(CPed* p) {
+    CPed* ped = p;
     if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
         gIkMgr.Func_636020(ped, 250);
 }
@@ -140,8 +140,8 @@ int CTaskComplexGoToPointAndStandStill::GetTaskType() { return 903; }
 
 // walk (4) within r, run (6) within r2, else sprint (7)
 // 0x691970
-void CTaskComplexGoToPointAndStandStill::SelectMoveState(CTaskSimpleGoToPoint* t, void* p, float r, float r2) {
-    CPed* ped = (CPed*)p;
+void CTaskComplexGoToPointAndStandStill::SelectMoveState(CTaskSimpleGoToPoint* t, CPed* p, float r, float r2) {
+    CPed* ped = p;
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float dx = q->x - t->m_vecTargetPoint.x;
     float dy = q->y - t->m_vecTargetPoint.y;
@@ -219,9 +219,9 @@ void* CTaskComplexGoToPointAndStandStill::ControlSubTask(void* ped) {
     }
     if (m_pSubTask->GetTaskType() == 0x384) {
         if (m_moveState == 6)
-            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, g_8b1bd8_691);
+            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, (CPed*)ped, m_fMoveStateRadius, g_8b1bd8_691);
         else if (m_moveState == 7)
-            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, g_8a1f80_691);
+            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, (CPed*)ped, m_fMoveStateRadius, g_8a1f80_691);
     }
     return m_pSubTask;
 }

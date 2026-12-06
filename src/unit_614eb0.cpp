@@ -94,14 +94,14 @@ CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* group, CPed*) {
             continue;
         }
         CTask* t = m->GetIntelligence()->Func_61d280(0x2ce);
-        int v;
-        if (!t || !(v = (intptr_t)((CTaskComplexEnterCarAsPassengerWait*)t)->m_Car)) {
+        CVehicle* v;
+        if (!t || !(v = ((CTaskComplexEnterCarAsPassengerWait*)t)->m_Car)) {
             t = m->GetIntelligence()->Func_61d280(0x2bc);
-            if (!t || !(v = (intptr_t)((CTaskComplexEnterCar*)t)->m_Car))
+            if (!t || !(v = ((CTaskComplexEnterCar*)t)->m_Car))
                 continue;
         }
         float f = (float)((unsigned short)rand() * 3.0517578125e-05);
-        CTaskComplexLeaveCar task((CVehicle*)(intptr_t)v, 0, delay - (int)(f * -500.0) + 250, 0, 0);
+        CTaskComplexLeaveCar task((CVehicle*)(intptr_t)(intptr_t)v, 0, delay - (int)(f * -500.0) + 250, 0, 0);
         CTaskSimpleNone unused;
         intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
     }

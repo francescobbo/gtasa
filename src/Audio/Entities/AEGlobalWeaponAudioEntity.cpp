@@ -21,16 +21,16 @@
 // a finished sound (pos -1) is dropped from the four tracked sounds
 // 0x4e9a90
 void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosition) {
-    void* sound = (void*)soundAddress;
+    CAESound* sound = soundAddress;
     short pos = (short)playPosition;
     if (pos != -1)
         return;
-    if (sound == gGateSound) {
+    if ((void*)sound == gGateSound) {
         gGateSound = 0;
         return;
     }
     for (int i = 0; i < 3; i++)
-        if (sound == gPlaneSounds[i]) {
+        if ((void*)sound == gPlaneSounds[i]) {
             gPlaneSounds[i] = 0;
             return;
         }
@@ -74,7 +74,7 @@ static inline float Dist2_4e9(CVector* a, CVector* b) {
 // distant gunfire of weapon type 0x13 / 0x14 at the entity: the next of three speeds (+0xa4), bank 0x8f
 // slot 5 sfx 0x44, with the crackle (bank 0x8a slot 0x13, sfx 0x1a) when loaded
 // 0x4e9b60
-void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, int entity, int ev) {
+void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, CEntity* entity, int ev) {
     float vol = gFrontendVolumes[ev];
     switch (type) { // a switch gives the original's two separate compares
         case 0x13:
@@ -266,20 +266,20 @@ void CAEGlobalWeaponAudioEntity::Service() {
 
 // the weapon events 0x91..0x95 to their handlers (0x91 / 0x95, 0x92 / 0x93, 0x94)
 // 0x4ea6f0
-void CAEGlobalWeaponAudioEntity::AddAudioEvent(int event, int a1, int a2) {
+void CAEGlobalWeaponAudioEntity::AddAudioEvent(int event, int a1, CEntity* a2) {
     if (!a2)
         return;
     switch (event) {
         case 0x91:
         case 0x95:
-            WeaponFire(a1, (CEntity*)a2, event);
+            WeaponFire(a1, a2, event);
             return;
         case 0x92:
         case 0x93:
-            WeaponReload(a1, (CEntity*)a2, event);
+            WeaponReload(a1, a2, event);
             return;
         case 0x94:
-            ProjectileFire(a1, a2, event);
+            ProjectileFire(a1, (CEntity*)((intptr_t)a2), event);
     }
 }
 

@@ -199,8 +199,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5bb: { // task 0x6a3e40 (ped, a, b)
             CollectParameters(3);
             int ped = gScriptParams[0].iParam, a = gScriptParams[1].iParam, b = gScriptParams[2].iParam;
-            void* t = new CTaskComplexFallAndGetUp(a, b);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexFallAndGetUp* t = new CTaskComplexFallAndGetUp(a, b);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5bc: { // task jump (ped, flag): +0x10 = flag != 0, stored unchecked as in the original
@@ -216,8 +216,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5bd: { // task tired (ped, time)
             CollectParameters(2);
             int ped = gScriptParams[0].iParam, time = gScriptParams[1].iParam;
-            void* t = new CTaskSimpleTired(time);
-            GivePedScriptedTask(ped, t, command);
+            CTaskSimpleTired* t = new CTaskSimpleTired(time);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5bf:
@@ -246,7 +246,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(command == 0x5c1 ? 2 : 1);
             int ped = gScriptParams[0].iParam;
             int slot = command == 0x5c1 ? 2 : 4;
-            void* task = 0;
+            CTaskSimple* task = 0;
             if (command == 0x5c1) {
                 task = new CTaskSimpleSay(gScriptParams[1].iParam, -1);
             } else {
@@ -278,12 +278,12 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5c8: { // task run anim UseAtm / ScratchHead (ped), its vtable set
             CollectParameters(1);
             int ped = gScriptParams[0].iParam;
-            void* t;
+            CTaskSimpleRunAnim* t;
             if (command == 0x5c7)
                 t = new CTaskSimpleUseAtm();
             else
                 t = new CTaskSimpleScratchHead();
-            GivePedScriptedTask(ped, t, command);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5ca: { // task enter car as passenger timed (ped, vehicle, time; -2 -1, -1 0x8b9668, door index or -1); +0x1c from 0x945740, then 6
@@ -313,8 +313,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0].iParam;
             CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             CVector pos = {gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam};
-            void* t = new CTaskComplexLeaveCarAndFlee((CVehicle *)veh, &pos, 0, 0, 0);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexLeaveCarAndFlee* t = new CTaskComplexLeaveCarAndFlee((CVehicle *)veh, &pos, 0, 0, 0);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5da: { // task flee point (ped, x, y, z, radius, time)
@@ -322,17 +322,17 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0].iParam, time = gScriptParams[5].iParam;
             CVector pos = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             float r = gScriptParams[4].fParam;
-            void* t = new CTaskComplexFleePoint(&pos, true, r, time);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexFleePoint* t = new CTaskComplexFleePoint(&pos, true, r, time);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5db: { // task 0x683500 (ped, entity ped, float from int, c)
             CollectParameters(4);
             int ped = gScriptParams[0].iParam, c = gScriptParams[3].iParam;
             float b = (float)gScriptParams[2].iParam;
-            char* e = (char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
-            void* t = new CTaskComplexFleeEntity(e, true, b, c, g_8ba794, g_8ba798);
-            GivePedScriptedTask(ped, t, command);
+            CPed* e = gPedPool->GetAtRef(gScriptParams[1].iParam);
+            CTaskComplexFleeEntity* t = new CTaskComplexFleeEntity((CEntity*)((char*)e), true, b, c, g_8ba794, g_8ba798);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x582: // Func_570a10(param 0, param 1)
@@ -662,8 +662,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5c3: { // task run anim 0x19c / 0x8f (ped), its vtable set to 0x8a3968
             CollectParameters(1);
             int ped = gScriptParams[0].iParam;
-            void* t = new CTaskSimpleCower();
-            GivePedScriptedTask(ped, t, command);
+            CTaskSimpleCower* t = new CTaskSimpleCower();
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5c4:
@@ -674,12 +674,12 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 time = 20000;
             else if (time == -2)
                 time = 0x7fffffff;
-            void* t;
+            CTaskSimpleRunTimedAnim* t;
             if (command == 0x5c4)
                 t = new CTaskSimpleHandsUp(time);
             else
                 t = new CTaskSimpleLookAbout(time);
-            GivePedScriptedTask(ped, t, command);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5cb: { // task 0x65e5f0 (ped, vehicle, time; -2 -1, -1 0x8b9664); +0x14 from 0x945740, then 6
@@ -700,16 +700,16 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(4);
             int ped = gScriptParams[0].iParam;
             char* veh = gScriptParams[1].iParam >= 0 ? (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam) : 0;
-            void* t = new CTaskComplexCarDriveWander((CVehicle *)veh, gScriptParams[3].iParam, gScriptParams[2].fParam);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexCarDriveWander* t = new CTaskComplexCarDriveWander((CVehicle *)veh, gScriptParams[3].iParam, gScriptParams[2].fParam);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5d4: { // task achieve heading (ped, degrees)
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
             float h = (float)(gScriptParams[1].fParam * PI / 180.0);
-            void* t = new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
-            GivePedScriptedTask(ped, t, command);
+            CTaskSimpleAchieveHeading* t = new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5d6: // flush route
@@ -724,8 +724,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5d8: { // task follow point route (ped, move state, mode)
             CollectParameters(3);
             int ped = gScriptParams[0].iParam;
-            void* t = new CTaskComplexFollowPointRoute(gScriptParams[1].iParam, &gRoute_ca64a0_s0, gScriptParams[2].iParam, g_8bae10, g_8bae14, 0, 1, 1);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexFollowPointRoute* t = new CTaskComplexFollowPointRoute(gScriptParams[1].iParam, &gRoute_ca64a0_s0, gScriptParams[2].iParam, g_8bae10, g_8bae14, 0, 1, 1);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5d9: { // task 0x46fc70 (ped, target ped, time; -2 -1, -1 50 s, radius)
@@ -745,8 +745,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
             CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
-            void* t = new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 1, 0);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexLeaveCar* t = new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 1, 0);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x58c: // get float stat 0x56f8c0 -> float
@@ -792,14 +792,14 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5ba: { // task stand still (ped, time; -1 default, -2 forever)
             CollectParameters(2);
             int ped = gScriptParams[0].iParam, time = gScriptParams[1].iParam;
-            void* t;
+            CTaskSimpleStandStill* t;
             if (time == -1)
                 t = new CTaskSimpleStandStill(gStandStillTime_8b89c4, false, false, 8.0f);
             else if (time == -2)
                 t = new CTaskSimpleStandStill(999999, true, false, 8.0f);
             else
                 t = new CTaskSimpleStandStill(time, false, false, 8.0f);
-            GivePedScriptedTask(ped, t, command);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5d1: { // task car drive to coord (ped, vehicle or -1, x, y, z, speed, a, model 0: -1 / 1: 0x19f, c)
@@ -814,8 +814,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 model = -1;
             else if (model == 1)
                 model = 0x19f;
-            void* t = new CTaskComplexDriveToPoint((CVehicle*)veh, (CVector*)pos, gScriptParams[5].fParam, gScriptParams[6].iParam, model, -1.0f, gScriptParams[8].iParam);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexDriveToPoint* t = new CTaskComplexDriveToPoint((CVehicle*)veh, (CVector*)pos, gScriptParams[5].fParam, gScriptParams[6].iParam, model, -1.0f, gScriptParams[8].iParam);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5d3: { // task go straight to coord (ped, x, y, z, move state, time; -2 and stand still, -1 default)
@@ -1199,7 +1199,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 ped->m_flags |= 0x40000;
             WorldAdd((char*)ped);
             int kind = gScriptParams[3].iParam;
-            void* t = 0;
+            CTask* t = 0;
             if (kind == 0x5ba) { // stand still
                 t = new CTaskSimpleStandStill(0, true, false, g_8a251c);
             } else if (kind == 0x5e0) { // wander criminal
@@ -1208,7 +1208,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 t = new CTaskComplexWanderStandard(4, (char)RandomRange(0, 8), 1);
             }
             if (kind != 0x5df)
-                ped->m_intelligence->GetTaskManager()->SetTask((CTask*)t, 4, 0);
+                ped->m_intelligence->GetTaskManager()->SetTask(t, 4, 0);
             {
                 CTaskComplexUseEffect* u = new CTaskComplexUseEffect(fxRec, 0);
                 CEventScriptCommand ev(3, (CTask*)u, false);
@@ -1276,7 +1276,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CPed* leader = (CPed*)(char*)grp->membership.GetLeader();
             if (!leader)
                 return 0;
-            CVehicle* veh = (CVehicle*)0;
+            CVehicle* veh = 0;
             if (leader->m_nPedFlags & 0x100)
                 veh = leader->m_pVehicle;
             if (!veh) {
@@ -1321,8 +1321,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CollectParameters(3);
             int ped = gScriptParams[0].iParam;
             CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
-            void* t = new CTaskSimpleGunControl((CEntity*)target, (CVector*)0, 0, 0, 1, gScriptParams[2].iParam);
-            GivePedScriptedTask(ped, t, command);
+            CTaskSimpleGunControl* t = new CTaskSimpleGunControl((CEntity*)target, (CVector*)0, 0, 0, 1, gScriptParams[2].iParam);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x637: { // task go to point shooting (ped, x, y, z, move state, radius, radius, target ped)
@@ -1343,9 +1343,9 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CollectParameters(2);
             int h = gScriptParams[0].iParam;
             if (h != -1) {
-                char* ped = (char*)gPedPool->GetAtRef(h);
+                CPed* ped = gPedPool->GetAtRef(h);
                 CTaskSimpleSetStayInSamePlace task(gScriptParams[1].iParam != 0);
-                task.ProcessPed(ped);
+                task.ProcessPed(((char*)ped));
                 return 0;
             }
             CTaskSimpleSetStayInSamePlace* t = new CTaskSimpleSetStayInSamePlace(gScriptParams[1].iParam != 0);
@@ -1355,8 +1355,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         case 0x5de: { // task wander standard (ped)
             CollectParameters(1);
             int ped = gScriptParams[0].iParam;
-            void* t = new CTaskComplexWanderStandard(4, (char)RandomRange(0, 8), 1);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexWanderStandard* t = new CTaskComplexWanderStandard(4, (char)RandomRange(0, 8), 1);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5e2:
@@ -1364,12 +1364,12 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CollectParameters(command == 0x5e2 ? 2 : 5);
             int ped = gScriptParams[0].iParam;
             CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
-            void* t;
+            CTaskComplexKillPedOnFoot* t;
             if (command == 0x5e2)
                 t = new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1);
             else
                 t = new CTaskComplexKillPedOnFoot(target, -1, gScriptParams[2].iParam, gScriptParams[3].iParam, gScriptParams[4].iParam, 1);
-            GivePedScriptedTask(ped, t, command);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x5f6:
@@ -1523,8 +1523,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             unsigned i = GetActualScriptThingIndex(gScriptParams[1].iParam, 4);
             if (i > 0x3f)
                 return 0;
-            void* t = new CTaskComplexUseSequence(i);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexUseSequence* t = new CTaskComplexUseSequence(i);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x61b: { // clear sequence task (handle): freed now unless in use (then on completion)
@@ -1548,8 +1548,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         }
         case 0x62e: { // ped (handle) 0x625070 (param 1) -> value, 7 when -1
             CollectParameters(2);
-            char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            gScriptParams[0].iParam = GetScriptedTaskStatus((intptr_t)ped, gScriptParams[1].iParam);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            gScriptParams[0].iParam = GetScriptedTaskStatus((intptr_t)(char*)ped, gScriptParams[1].iParam);
             if (gScriptParams[0].iParam == -1)
                 gScriptParams[0].iParam = 7;
             StoreParameters(1);
@@ -1608,8 +1608,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
             CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
-            void* t = new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 0, 0);
-            GivePedScriptedTask(ped, t, command);
+            CTaskComplexLeaveCar* t = new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 0, 0);
+            GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
         case 0x623: // increment int stat

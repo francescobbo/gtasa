@@ -571,7 +571,7 @@ public:
     int GetMissionAudioEvent(unsigned char slot);                         // 0x4f7980 (a mission audio slot's state)
     int SetMissionAudioPosition(unsigned char slot, void* pos);           // 0x4f7a20 (the slot's position)
     void* GetMissionAudioPosition(unsigned char slot);                    // 0x4f7e70
-    void ReportMissionAudioEvent(int ev, void* entity, float a, float b); // 0x4fa510
+    void ReportMissionAudioEvent(int ev, CEntity* entity, float a, float b); // 0x4fa510
     // mission audio slots (4 x 0x20 at +0x90: position, +0xc the entity, +0x10 the playing sound, +0x14 the
     // id, +0x18 bank, +0x1c sound; bank slots 0x1a..) and the scripted sound events (AERadioTrackManager.cpp)
     char GetMissionAudioLoadingStatus(int slot);                         // 0x4f78b0
@@ -581,11 +581,11 @@ public:
     void Reset();                                                        // 0x4f7ab0
     void PreloadMissionAudio(int slot, int id);                          // 0x4f7b50
     void PlayLoadedMissionAudio(int slot);                               // 0x4f7c30
-    void Func_4f7f30(int bank, int sfx, int a2, unsigned short event, float* pos, void* entity,
+    void Func_4f7f30(int bank, int sfx, int a2, unsigned short event, float* pos, CEntity* entity,
                      float a6, float a7, int a8, float a9);                                             // 0x4f7f30
     void PlayMissionBankSound(int ev, float* pos, int a2, int a3, int a4, int a5, float a6, float a7, float a8); // 0x4f80c0 (gta-reversed, by behaviour)
     void Service();                                                                                     // 0x4f82c0
-    void ProcessMissionAudioEvent(int ev, float* pos, void* entity, float vol, float speed);            // 0x4f86d0 a scripted sound event
+    void ProcessMissionAudioEvent(int ev, float* pos, CEntity* entity, float vol, float speed);            // 0x4f86d0 a scripted sound event
     void ReportMissionAudioEventAtPosition(int ev, float* pos);                                         // 0x4fa4e0
     char field_7c;                                                                                      // +0x7c (UpdateParameters flag; Reset clears +0x7c/+0x7d together)
     char field_7d;                                                                                      // +0x7d the event 0x3fb loop is on

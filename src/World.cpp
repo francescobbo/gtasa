@@ -189,9 +189,9 @@ void Func_57c620() {
     if (gFlag_c0fd7d)
         return;
     for (CPtrNodeDouble* n = gListMovingEntityPtrs.first; n;) {
-        char* e = (char*)n->item;
+        CEntity* e = (CEntity*)n->item;
         n = n->next;
-        if ((e[0x36] & 7) == 3)
+        if (((char)e->m_typeStatus & 7) == 3)
             ((CPed*)e)->GetIntelligence()->ProcessAfterPreRender();
     }
 }
@@ -1631,15 +1631,15 @@ CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, b
 bool IsPointInsideAnyGarage(CVector* p);                   // 0x44b7e0 (visible on screen)
 bool IsKeptCar(CVehicle* v);                                   // 0x425660
 void Func_44d740(CVehicle* param_1);                             // 0x44d740
-void RemoveKeptCar(char* v);                               // 0x425690
+void RemoveKeptCar(CEntity* v);                               // 0x425690
 void Func_5b8ae0(float x, float y, float z, float radius); // 0x5b8ae0
 extern CFireMgr gFireManager;                              // 0xbff250
 void Func_57fba0(float x, float y, float z, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
 void Func_76cc60();                                        // 0x76cc60
 void Func_746ee0();                                        // 0x746ee0
-static inline CVector* EntPos_583(char* e) {
-    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+static inline CVector* EntPos_583(CPhysical* e) {
+    return (char*)e->m_matrix ? &e->m_matrix->pos : (CVector*)((char*)e + 4);
 }
 // clears an area: random peds (0x5fb1d0, not the player's group) and deletable, unseen vehicles
 // (with their occupants, unless one is in the player's group) within radius (2d) of centre, then the
@@ -1655,7 +1655,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         CPed* ped = &peds->objects[i];
         if (!ped || ped->IsPlayer() || !ped->CanBeRemoved())
             continue;
-        CVector p = *EntPos_583(((char*)ped));
+        CVector p = *EntPos_583((CPhysical*)((char*)ped));
         if ((p.x - centre->x) * (p.x - centre->x) + (p.y - centre->y) * (p.y - centre->y) < radius * radius) {
             CPedGroup* group = FindPedGroupOf(FindPlayerPed(-1));
             if (!group || !group->membership.IsFollower(ped))
@@ -1681,8 +1681,8 @@ void Func_583470(CVector* centre, float radius, bool a3) {
             continue;
         if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->m_pContactEntity && v->m_nVehicleType == 5)
             continue;
-        CVector p = *EntPos_583((char*)v);
-        if (!((p.y - centre->y) * (p.y - centre->y) + (p.x - centre->x) * (p.x - centre->x) < radius * radius) || (v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted() || IsPointInsideAnyGarage(EntPos_583((char*)v)))
+        CVector p = *EntPos_583((CPhysical*)v);
+        if (!((p.y - centre->y) * (p.y - centre->y) + (p.x - centre->x) * (p.x - centre->x) < radius * radius) || (v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted() || IsPointInsideAnyGarage(EntPos_583((CPhysical*)v)))
             continue;
         CPed** driver = &v->m_driver;
         if (*driver) {
@@ -1692,15 +1692,15 @@ void Func_583470(CVector* centre, float radius, bool a3) {
             *driver = 0;
         }
         for (int k = 0; k < v->m_nMaxPassengers; k++) {
-            char* occ = (char*)v->m_passengers[k];
+            CPed* occ = v->m_passengers[k];
             if (occ) {
-                v->RemovePassenger(occ);
-                RemovePed_62e8f0(occ);
+                v->RemovePassenger((CPed*)((char*)occ));
+                RemovePed_62e8f0(((char*)occ));
             }
         }
         if (IsKeptCar(v))
             Func_44d740(v);
-        RemoveKeptCar((char*)v);
+        RemoveKeptCar((CEntity*)v);
         CEntity* e = (CEntity*)v;
         e->Remove();
         unsigned char t = e->m_typeStatus & 7;
@@ -2345,7 +2345,7 @@ void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator) {
         if (p == creator)
             s = 0.5f;
         if (fabsf(Pos_57e(p)->x - x) < s * radius && fabsf(Pos_57e(p)->y - y) < s * radius && (!(p->m_physicalFlags & 0x400000) || !creator || ((creator->m_typeStatus & 7) == 3 && ((CPed*)creator)->IsPlayer())))
-            gFireManager.StartFire((char*)p, (char*)creator, 0.8f, 1, 7000, 2);
+            gFireManager.StartFire((char*)p, creator, 0.8f, 1, 7000, 2);
     }
 }
 
@@ -2389,12 +2389,12 @@ void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
         if (!((Pos_57e(v)->x - x < 0.0 ? -(Pos_57e(v)->x - x) : Pos_57e(v)->x - x) < radius))
             continue;
         if ((Pos_57e(v)->y - y < 0.0 ? -(Pos_57e(v)->y - y) : Pos_57e(v)->y - y) < radius)
-            gFireManager.StartFire((char*)v, (char*)creator, 0.8f, 1, 7000, 100);
+            gFireManager.StartFire((char*)v, creator, 0.8f, 1, 7000, 100);
     }
 }
 
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-bool IsGlassBreakable(void* e);                                                                                                                 // 0x4a3130
+bool IsGlassBreakable(CEntity* e);                                                                                                                 // 0x4a3130
 int Func_4a3410(CEntity* e);                                                                                                                        // 0x4a3410 the glass's alpha
 void Func_4a3340(CEntity* e, unsigned char a);                                                                                                      // 0x4a3340 sets it
 extern short g_9408a0;                                                                                                                              // 0x9408a0 alpha step
@@ -2495,7 +2495,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
             continue;
         if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->m_pContactEntity && v->m_nVehicleType == 5)
             continue;
-        CVector pos = *EntPos_583((char*)v);
+        CVector pos = *EntPos_583((CPhysical*)v);
         if (!(pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2))
             continue;
         if ((v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted())
@@ -2510,16 +2510,16 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
         if (v->m_nMaxPassengers) {
             CPed** occ = v->m_passengers;
             for (int k = 0; k < v->m_nMaxPassengers; k++, occ++) {
-                char* o = (char*)*occ;
+                CPed* o = *occ;
                 if (o) {
-                    v->RemovePassenger(o);
-                    RemovePed_62e8f0(o);
+                    v->RemovePassenger((CPed*)((char*)o));
+                    RemovePed_62e8f0(((char*)o));
                 }
             }
         }
         if (IsKeptCar(v))
             Func_44d740(v);
-        RemoveKeptCar((char*)v);
+        RemoveKeptCar((CEntity*)v);
         WorldRemove((CEntity*)v);
         delete (CEntity*)v;
     }
@@ -2536,7 +2536,7 @@ void Func_57fa60(float x1, float y1, float z1, float x2, float y2, float z2) {
         CPed* ped = &peds->objects[i];
         if (!ped || ped->IsPlayer() || !ped->CanBeRemoved())
             continue;
-        CVector* p = EntPos_583(((char*)ped));
+        CVector* p = EntPos_583((CPhysical*)((char*)ped));
         CVector v = *p;
         if (v.x >= x1 && v.x <= x2 && v.y >= y1 && v.y <= y2 && v.z >= z1 && v.z <= z2)
             RemovePed_62e8f0(((char*)ped));

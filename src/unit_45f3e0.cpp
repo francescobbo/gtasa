@@ -435,7 +435,7 @@ extern int g_bfc4a4_462;                                   // 0xbfc4a4
 extern float g_bfc574;                                     // 0xbfc574
 void Func_4619f0();                                        // 0x4619f0 (below)
 // the vehicle's virtual at vtable +0xbc (returns a vector; class layout of the slot not declared yet)
-static CVector* CallVfunc_bc_462(char* v) { return ((CVector * (__thiscall*)(char*))(*(void***)v)[0xbc / 4])(v); }
+static CVector* CallVfunc_bc_462(CVehicle* v) { return ((CVector * (__thiscall*)(char*))(*(void***)v)[0xbc / 4])(((char*)v)); }
 void RecordPed_460fb0(char* ped, int index); // 0x460fb0
 // one replay frame: switches to the next 100000-byte buffer when this frame would not fit, then writes
 // the camera / player (5), two state records (6, 7), the time (9), every vehicle by type, every ped (3
@@ -556,8 +556,8 @@ void RecordThisFrame_462de0() {
             case 10:
                 ((char*)b)[0] = v->m_nVehicleSubType == 9 ? 2 : 0xf;
                 rec->StoreVehicle(v, i);
-                ((char*)b)[0x34] = (char)(int)(CallVfunc_bc_462((char*)v)->z * 50.0);
-                ((char*)b)[0x35] = (char)(int)(CallVfunc_bc_462((char*)v)->y * 50.0);
+                ((char*)b)[0x34] = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->z * 50.0);
+                ((char*)b)[0x35] = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->y * 50.0);
                 g_9f7534_462 += 0x38;
                 break;
         }
@@ -818,7 +818,7 @@ void Func_45fb50(CPed* ped, unsigned short* param_2) {
     unsigned char* b = (unsigned char*)param_2;
     unsigned int uVar10 = param_2[0];
     unsigned int uVar8;
-    void* iVar11;
+    RwObject* iVar11;
     CAnimBlendAssociation* piVar9;
 
     if (uVar10 <= 3) {
@@ -832,7 +832,7 @@ void Func_45fb50(CPed* ped, unsigned short* param_2) {
             uVar8 = 0;
         }
     }
-    piVar9 = CAnimManager::BlendAnimation(iVar11, (int)uVar8, (int)uVar10, 100.0f);
+    piVar9 = CAnimManager::BlendAnimation(((void*)iVar11), (int)uVar8, (int)uVar10, 100.0f);
     piVar9->SetCurrentTime((float)(b[2] * gTypedDraft_8a3500));
     piVar9->speed = (float)(b[3] * gTypedDraft_8a34f8);
     piVar9->SetBlend(1.0f, 1.0f);
@@ -1074,7 +1074,7 @@ extern int g_bffbdc_45f;            // 0xbffbdc
 extern int g_9f748c_45f;            // 0x9f748c
 extern char g_8a1d6c_45f[];         // 0x8a1d6c
 
-void Func_5b34c0(int a0, int a1, int a2);                                                                                   // 0x5b34c0
+void Func_5b34c0(int a0, CAutomobile* a1, int a2);                                                                                   // 0x5b34c0
 void WorldRemove(void* ent);                                                                                                // 0x57c480
 void WorldAdd(void* ent);                                                                                                // 0x57c410
 void SetUserFilesWorkDir();                                                                                                         // 0x548800
@@ -1168,7 +1168,7 @@ void tReplayVehicleBlock::ExtractVehicleUpdateData(CAutomobile* v, float a1) {
     v->m_gasPedal = (float)gasPedal / 100.0f;
 
     if (v->m_nVehicleType == 0)
-        Func_5b34c0(panels, (intptr_t)v, 1);
+        Func_5b34c0(panels, v, 1);
 
     float moveScale = 1.0f / 8000.0f;
     float speed[3] = {(float)(int)vecMoveSpeed[0] * moveScale, (float)(int)vecMoveSpeed[1] * moveScale, (float)(int)vecMoveSpeed[2] * moveScale}; // the inlined SetMoveSpeed
@@ -1227,17 +1227,17 @@ void tReplayVehicleBlock::ExtractVehicleUpdateData(CAutomobile* v, float a1) {
 void tReplayBikeBlock::MakeBikeUpdateData(CBike* v, int index) {
     type = 0xf;
     StoreVehicle(v, index);
-    animLean = (char)(int)(CallVfunc_bc_462((char*)v)->z * 50.0);
-    steerAngle = (char)(int)(CallVfunc_bc_462((char*)v)->y * 50.0);
+    animLean = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->z * 50.0);
+    steerAngle = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->y * 50.0);
 }
 
 // 0x460650
 void tReplayBikeBlock::ExtractBikeUpdateData(CBike* v, float interp) {
     ExtractVehicleUpdateData((CAutomobile*)v, interp);
     float y = (float)(int)steerAngle / 50.0f;
-    CallVfunc_bc_462((char*)v)->y = y;
+    CallVfunc_bc_462((CVehicle*)v)->y = y;
     float z = (float)(int)animLean / 50.0f;
-    CallVfunc_bc_462((char*)v)->z = z;
+    CallVfunc_bc_462((CVehicle*)v)->z = z;
     v->m_bLeanMatrixCalculated = 0;
     v->CalculateLeanMatrix();
 }
@@ -1246,17 +1246,17 @@ void tReplayBikeBlock::ExtractBikeUpdateData(CBike* v, float interp) {
 void tReplayBmxBlock::MakeBmxUpdateData(CBike* v, int index) {
     type = 2;
     StoreVehicle(v, index);
-    animLean = (char)(int)(CallVfunc_bc_462((char*)v)->z * 50.0);
-    steerAngle = (char)(int)(CallVfunc_bc_462((char*)v)->y * 50.0);
+    animLean = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->z * 50.0);
+    steerAngle = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->y * 50.0);
 }
 
 // 0x460730
 void tReplayBmxBlock::ExtractBmxUpdateData(CBike* v, float interp) {
     ExtractVehicleUpdateData((CAutomobile*)v, interp);
     float y = (float)(int)steerAngle / 50.0f;
-    CallVfunc_bc_462((char*)v)->y = y;
+    CallVfunc_bc_462((CVehicle*)v)->y = y;
     float z = (float)(int)animLean / 50.0f;
-    CallVfunc_bc_462((char*)v)->z = z;
+    CallVfunc_bc_462((CVehicle*)v)->z = z;
     v->m_bLeanMatrixCalculated = 0;
     v->CalculateLeanMatrix();
 }
@@ -1397,24 +1397,24 @@ int Func_461500(int param_1, char param_2, int param_3) {
         return 0;
     }
 
-    char* ped = 0;
+    CPed* ped = 0;
     if (rec[4] == 0) {
-        ped = (char*)new (g_9f7210[(unsigned char)rec[1]] << 8) CPlayerPed(0, 1);
-        Func_460e30(*(unsigned int**)(*(char**)(ped + 0x480) + 4), param_3);
-        Func_5bc1d0((CPed*)ped, 1);
+        ped = (CPed*)new (g_9f7210[(unsigned char)rec[1]] << 8) CPlayerPed(0, 1);
+        Func_460e30(((unsigned int*)ped->m_playerData->m_pPedClothesDesc), param_3);
+        Func_5bc1d0(ped, 1);
     } else {
         if (param_2 != 0)
             return 0;
-        ped = (char*)new (g_9f7210[(unsigned char)rec[1]] << 8) CCivilianPed((unsigned char)rec[4], *(short*)(rec + 2));
+        ped = (CPed*)new (g_9f7210[(unsigned char)rec[1]] << 8) CCivilianPed((unsigned char)rec[4], *(short*)(rec + 2));
     }
 
-    *(unsigned int*)(ped + 0x478) |= 0x200000u;
-    *(unsigned char*)(ped + 0x36) = (*(unsigned char*)(ped + 0x36) & 7) | 8;
-    ((CMatrix*)*(void**)(ped + 0x14))->SetUnity();
-    ((CPed*)ped)->SetCharCreatedBy(3);
-    WorldRemove(ped);
-    WorldAdd(ped);
-    return (intptr_t)ped;
+    ped->field_478 |= 0x200000u;
+    ped->m_typeStatus = (ped->m_typeStatus & 7) | 8;
+    ((CMatrix*)(void*)ped->m_matrix)->SetUnity();
+    ped->SetCharCreatedBy(3);
+    WorldRemove(((char*)ped));
+    WorldAdd(((char*)ped));
+    return (intptr_t)(char*)ped;
 }
 
 // 0x4616c0
@@ -1542,7 +1542,7 @@ void Func_461a70() {
 
 // 0x461bd0
 int Func_461bd0() {
-    int playerPed = 0;
+    CPed* playerPed = 0;
     for (int i = 0; i < 8; i++) {
         int idx = ((unsigned char)g_9f7530_462 + i) % 8;
         if (gReplayBufferState_9f7540[idx] != 0) {
@@ -1552,15 +1552,15 @@ int Func_461bd0() {
                 char type = buf[off];
                 if (type == 3) {
                     if (playerPed == 0)
-                        playerPed = Func_461500((intptr_t)(buf + off), 1, (intptr_t)(buf + off + 8));
+                        playerPed = (CPed*)Func_461500((intptr_t)(buf + off), 1, (intptr_t)(buf + off + 8));
                 } else if (type == 4 && playerPed != 0) {
                     int slot = g_9f7210[(unsigned char)buf[off + 1]];
                     if (slot >= 0) {
                         int ped = (!(((unsigned char*)gPedPool->flags)[slot] & 0x80)) ? (intptr_t)(((char*)gPedPool->objects) + slot * 0x7c4) : 0;
-                        if (ped == playerPed) {
+                        if (ped == (intptr_t)playerPed) {
                             int cursor[2] = {off, (intptr_t)buf};
                             Func_4610f0(ped, 1.0f, cursor);
-                            return playerPed;
+                            return (intptr_t)playerPed;
                         }
                     }
                 }
@@ -2001,43 +2001,43 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     if (gStreamingInfo[model].loadState != 1) {
                         RequestModel_408b00(model, 0);
                     } else {
-                        char* v = 0;
+                        CVehicle* v = 0;
                         switch ((char)rec->vehicleSubType) {
                             case 0: {
-                                v = (char*)new (slot << 8) CAutomobile(model, 2, true);
+                                v = (CVehicle*)new (slot << 8) CAutomobile(model, 2, true);
                                 break;
                             }
                             case 1: {
-                                v = (char*)new (slot << 8) CMonsterTruck(model, 2);
+                                v = (CVehicle*)new (slot << 8) CMonsterTruck(model, 2);
                                 break;
                             }
                             case 2: {
-                                v = (char*)new (slot << 8) CQuadBike(model, 2);
+                                v = (CVehicle*)new (slot << 8) CQuadBike(model, 2);
                                 break;
                             }
                             case 5: {
-                                v = (char*)new (slot << 8) CBoat(model, 2);
+                                v = (CVehicle*)new (slot << 8) CBoat(model, 2);
                                 break;
                             }
                             case 6: {
-                                v = (char*)new (slot << 8) CTrain(model, 2);
+                                v = (CVehicle*)new (slot << 8) CTrain(model, 2);
                                 break;
                             }
                             case 0xb: {
-                                v = (char*)new (slot << 8) CTrailer(model, 2);
+                                v = (CVehicle*)new (slot << 8) CTrailer(model, 2);
                                 break;
                             }
                         }
                         if (v) {
-                            *(unsigned char*)(v + 0x42f) |= 8;
-                            *(unsigned int*)(v + 0x1c) &= ~1u;
-                            *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            (&rec->matrix)->Decompress((CMatrix*)*(void**)(v + 0x14));
-                            v[0x434] = (char)rec->primaryColor;
-                            v[0x435] = (char)rec->secondaryColor;
-                            if (*(int*)(v + 0x594) == 5)
-                                *(unsigned char*)(v + 0x5ac) &= 0xfb;
-                            WorldAdd(v);
+                            v->m_vehicleLowerFlagBytes[3] |= 8;
+                            v->m_flags &= ~1u;
+                            v->m_typeStatus = (v->m_typeStatus & 7) | 8;
+                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
+                            ((char*)v)[0x434] = (char)rec->primaryColor;
+                            ((char*)v)[0x435] = (char)rec->secondaryColor;
+                            if (v->m_nVehicleSubType == 5)
+                                *(unsigned char*)((char*)v + 0x5ac) &= 0xfb;
+                            WorldAdd(((char*)v));
                         }
                     }
                 }

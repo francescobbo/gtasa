@@ -83,7 +83,7 @@ void CQuadBike::ProcessControl() {
     double fVar5;
     float* pfVar3;
     float* pfVar4;
-    int iVar1;
+    CQuadBike* iVar1;
 
     if ((At<unsigned char>(this, 0x36) & 0xf8) == 0 && g_94b4a8 != 0) {
         local_8 = g_8bd280;
@@ -144,7 +144,7 @@ void CQuadBike::ProcessControl() {
             CVector p_ = {local_24, local_20, local_1c};
             ApplyTurnForce(f_, p_);
         }
-        iVar1 = At<int>(this, 0x14);
+        iVar1 = (CQuadBike*)At<int>(this, 0x14);
         local_24 = local_8 * At<float>((void*)iVar1, 0x20);
         local_20 = At<float>((void*)iVar1, 0x24) * local_8;
         local_1c = local_8 * At<float>((void*)iVar1, 0x28);
@@ -298,39 +298,39 @@ bool CQuadBike::Vfunc66(int* flags) {
     signed char cVar4 = At<signed char>(this, 0x424);
     At<unsigned char>(this, 0x3db) &= 0xfc;
     if (cVar4 < 0 || gUseCarAI[cVar4] != 0) {
-        void* veh = At<void*>(this, 0x384);
-        At<int>(this, 0xa4) = At<int>(veh, 0x14);
-        At<int>(this, 0xa8) = At<int>(veh, 0x18);
-        At<int>(this, 0xac) = At<int>(veh, 0x1c);
+        CQuadBike* veh = (CQuadBike*)At<void*>(this, 0x384);
+        At<int>(this, 0xa4) = At<int>(((void*)veh), 0x14);
+        At<int>(this, 0xa8) = At<int>(((void*)veh), 0x18);
+        At<int>(this, 0xac) = At<int>(((void*)veh), 0x1c);
         void* ped = At<void*>(this, 0x460);
         if (ped && IsPlayer(ped, 0)) {
             ((CEntity*)this)->PruneReferences();
             if (FindActiveTaskByType((char*)At<void*>(ped, 0x47c) + 4, 0, 0x329) == 0 && FindActiveTaskByType((char*)At<void*>(ped, 0x47c) + 4, 0, 0x337) == 0 && FindActiveTaskByType((char*)At<void*>(ped, 0x47c) + 4, 0, 0x339) == 0 &&
                 At<int>(ped, 0x530) != 0x3f) {
-                int local = 0;
+                CPad* local = 0;
                 if (ped && IsPlayer(ped, 0)) {
                     ProcessControlInputs(At<unsigned char>(ped, 0x598));
-                    local = (int)(intptr_t)((CPed*)ped)->GetPad();
+                    local = ((CPed*)ped)->GetPad();
                 }
-                void* frame = At<void*>(this, 0x14);
+                CQuadBike* frame = (CQuadBike*)At<void*>(this, 0x14);
                 param_2 = 0.0f;
-                float dot = DotProduct(&m_vecTurnSpeed, frame);
-                void* drv = At<void*>(this, 0x988); // +0x988 block (f262)
-                if (0.0f <= At<float>(this, 0x99c) || At<float>(drv, 0xc) <= dot) {
-                    if (0.0f < At<float>(this, 0x99c) && -At<float>(drv, 0x4) < dot) {
+                float dot = DotProduct(&m_vecTurnSpeed, ((void*)frame));
+                CQuadBike* drv = (CQuadBike*)At<void*>(this, 0x988); // +0x988 block (f262)
+                if (0.0f <= At<float>(this, 0x99c) || At<float>(((void*)drv), 0xc) <= dot) {
+                    if (0.0f < At<float>(this, 0x99c) && -At<float>(((void*)drv), 0x4) < dot) {
                         if (At<unsigned char>(this, 0x960) == 0)
                             param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * g_8aea70;
                         else if (0.0f < At<float>(this, 0x4a0)) {
                             double t = m_vecMoveSpeed.Magnitude();
                             t = (t <= g_8a1d10) ? m_vecMoveSpeed.Magnitude() : (double)g_8a2564;
-                            param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(drv, 0x8) * (float)t;
+                            param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(((void*)drv), 0x8) * (float)t;
                         }
                         float fVar3 = -param_2 * g_c0fd50;
-                        CVector force = {fVar3 * At<float>(frame, 0x20), At<float>(frame, 0x24) * fVar3,
-                                         fVar3 * At<float>(frame, 0x28)};
-                        CVector point = {At<float>(frame, 0x10) + At<float>(this, 0xa4),
-                                         At<float>(this, 0xa8) + At<float>(frame, 0x14),
-                                         At<float>(this, 0xac) + At<float>(frame, 0x18)};
+                        CVector force = {fVar3 * At<float>(((void*)frame), 0x20), At<float>(((void*)frame), 0x24) * fVar3,
+                                         fVar3 * At<float>(((void*)frame), 0x28)};
+                        CVector point = {At<float>(((void*)frame), 0x10) + At<float>(this, 0xa4),
+                                         At<float>(this, 0xa8) + At<float>(((void*)frame), 0x14),
+                                         At<float>(this, 0xac) + At<float>(((void*)frame), 0x18)};
                         ApplyTurnForce(force, point);
                     }
                 } else {
@@ -339,14 +339,14 @@ bool CQuadBike::Vfunc66(int* flags) {
                     else if (At<float>(this, 0x4a0) == 0.0f && (At<unsigned char>(this, 0x428) & 0x20) == 0) {
                         double t = m_vecMoveSpeed.Magnitude();
                         t = (t <= g_8a1d10) ? m_vecMoveSpeed.Magnitude() : (double)g_8a2564;
-                        param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(drv, 0x10) * (float)t;
+                        param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(((void*)drv), 0x10) * (float)t;
                     }
                     float fVar3 = -param_2 * g_c0fd50;
-                    CVector force = {fVar3 * At<float>(frame, 0x20), At<float>(frame, 0x24) * fVar3,
-                                     fVar3 * At<float>(frame, 0x28)};
-                    CVector point = {At<float>(frame, 0x10) + At<float>(this, 0xa4),
-                                     At<float>(this, 0xa8) + At<float>(frame, 0x14),
-                                     At<float>(this, 0xac) + At<float>(frame, 0x18)};
+                    CVector force = {fVar3 * At<float>(((void*)frame), 0x20), At<float>(((void*)frame), 0x24) * fVar3,
+                                     fVar3 * At<float>(((void*)frame), 0x28)};
+                    CVector point = {At<float>(((void*)frame), 0x10) + At<float>(this, 0xa4),
+                                     At<float>(this, 0xa8) + At<float>(((void*)frame), 0x14),
+                                     At<float>(this, 0xac) + At<float>(((void*)frame), 0x18)};
                     ApplyTurnForce(force, point);
                 }
                 if (At<float>(this, 0x7d4) == 1.0f && At<float>(this, 0x7d8) == 1.0f &&
@@ -368,18 +368,18 @@ bool CQuadBike::Vfunc66(int* flags) {
                     float dot2 = DotProduct(&m_vecTurnSpeed, (char*)frame + probe);
                     if ((dot2 < g_8a1cf0 && param_2 < 0.0f) || (g_8ae870 < dot2 && 0.0f < param_2)) {
                         float fVar3 = param_2 * g_c0fd50 * g_8aea70 * At<float>(this, 0x90);
-                        CVector force = {fVar3 * At<float>(frame, 0x0), At<float>(frame, 0x4) * fVar3,
-                                         fVar3 * At<float>(frame, 0x8)};
-                        CVector point = {At<float>(this, 0xa4) + At<float>(frame, probe),
-                                         At<float>(this, 0xa8) + At<float>(frame, probe + 4),
-                                         At<float>(this, 0xac) + At<float>(frame, probe + 8)};
+                        CVector force = {fVar3 * At<float>(((void*)frame), 0x0), At<float>(((void*)frame), 0x4) * fVar3,
+                                         fVar3 * At<float>(((void*)frame), 0x8)};
+                        CVector point = {At<float>(this, 0xa4) + At<float>(((void*)frame), probe),
+                                         At<float>(this, 0xa8) + At<float>(((void*)frame), probe + 4),
+                                         At<float>(this, 0xac) + At<float>(((void*)frame), probe + 8)};
                         ApplyTurnForce(force, point);
                     }
                 }
                 double k = __CIpow();
                 At<float>(this, 0x994) = (float)k * At<float>(this, 0x994) -
-                                         ((At<float>(drv, 0x18) * At<float>(this, 0x494)) /
-                                          ((At<float>(veh, 0xa0) * g_8a1fa8) / g_8a2b68)) *
+                                         ((At<float>(((void*)drv), 0x18) * At<float>(this, 0x494)) /
+                                          ((At<float>(((void*)veh), 0xa0) * g_8a1fa8) / g_8a2b68)) *
                                              (1.0f - (float)k);
                 DoDriveByShootings();
                 if (g_9e0c7a != 0) {

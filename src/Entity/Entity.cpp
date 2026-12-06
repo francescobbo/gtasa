@@ -102,8 +102,8 @@ static inline bool IsClumpSkinned_5424(RwObject* clump) {
 // 0x542480
 void CEntity::UpdateRpHAnim() {
     if (IsClumpSkinned_5424(m_rwObject) && !m_flagBits.bit23) {
-        void* clump = m_rwObject;
-        RpHAnimHierarchyUpdateMatrices_5424(GetAnimHierarchyFromSkinClump(clump));
+        RwObject* clump = m_rwObject;
+        RpHAnimHierarchyUpdateMatrices_5424(GetAnimHierarchyFromSkinClump(((void*)clump)));
     }
 }
 
@@ -518,10 +518,10 @@ void CEntity::Process2dEffects() {
                                        fx->u.t6.w2c, ((unsigned char)fx->u.t6.b3a << 8) + (unsigned char)fx->u.t6.b2e, (unsigned char)fx->u.t6.b2f, (unsigned char)fx->u.t6.b38,
                                        (unsigned char)fx->u.t6.b39, 0, fx->u.t6.name);
                 if (idx != -1) {
-                    char* e = gEntryExits->flags[idx].free ? 0 : (char*)(gEntryExits->objects + idx);
-                    char* link = *(char**)(e + 0x38);
+                    CEntryExit* e = (CEntryExit*)(gEntryExits->flags[idx].free ? 0 : (char*)(gEntryExits->objects + idx));
+                    char* link = (char*)e->m_link;
                     if (link && !(*(unsigned short*)(link + 0x30) & 0x4000))
-                        *(unsigned short*)(e + 0x30) &= 0xbfff;
+                        e->m_Flags &= 0xbfff;
                 }
                 break;
             }
@@ -556,7 +556,7 @@ extern int gNumBuildingsWithRw;                                                 
 extern CPtrListDouble gAnimatedBuildings_c100cc;                                      // 0xc100cc
 extern char gCreatingDamaged;                                                         // 0xb12810
 extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
-bool IsGlassBreakable(void* e);                                                   // 0x4a3130
+bool IsGlassBreakable(CEntity* e);                                                   // 0x4a3130
 void SetupBreakableGlass(CEntity* e);                                                    // 0x4a31c0
 void SetupAtomicPipeline(RpAtomic* atomic, int a);                                    // 0x5f2cd0
 void* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
@@ -598,9 +598,9 @@ void CEntity::Remove2dEffects() {
             float p2[2] = {p.x, p.y};
             int idx = FindNearestEntryExit(p2, 1.5f, -1);
             if (idx != -1) {
-                char* e = gEntryExits->flags[idx].free ? 0 : (char*)(gEntryExits->objects + idx);
-                if (*(unsigned short*)(e + 0x30) & 0x2000)
-                    *(unsigned short*)(e + 0x30) |= 0x8000;
+                CEntryExit* e = (CEntryExit*)(gEntryExits->flags[idx].free ? 0 : (char*)(gEntryExits->objects + idx));
+                if (e->m_Flags & 0x2000)
+                    e->m_Flags |= 0x8000;
                 else
                     RemoveEntryExit(idx);
             }
@@ -662,9 +662,9 @@ void CEntity::CreateRwObject() {
     mi->AddRef();
     m_pStreamingLink = GetLodIndex(this);
     Process2dEffects();
-    char* a = (char*)m_rwObject;
-    if (*a != 1)
-        a = GetFirstAtomic(a);
+    RwObject* a = m_rwObject;
+    if (*(char*)a != 1)
+        a = (RwObject*)GetFirstAtomic(((char*)a));
     if (!IsBuildingAtomic((RpAtomic*)a))
         m_flagBits.bit28 = 1;
 }
@@ -672,10 +672,10 @@ void CEntity::CreateRwObject() {
 // takes rw as the entity's rw object (when the entity uses one, flag 0x80): matrix from its frame,
 // animated clump setup, model ref, lod, 2d effects
 // 0x5437b0
-void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
+void CEntity::AttachToRwObject(RwObject* rw, bool updateMatrix) {
     if (!m_flagBits.bit7)
         return;
-    m_rwObject = (RwObject*)rw;
+    m_rwObject = rw;
     if (!rw)
         return;
     if (updateMatrix) {
@@ -730,9 +730,9 @@ void CEntity::DeleteRwObject() {
     if (!rw)
         return;
     if (rw->type == 1) {
-        void* frame = rw->parent;
+        RwFrame* frame = rw->parent;
         RpAtomicDestroy(((char*)rw));
-        RwFrameDestroy(frame);
+        RwFrameDestroy(((void*)frame));
     } else if (rw->type == 2) {
         char* a = (char*)GetFirstAtomic(((char*)rw));
         bool sk = false;
@@ -1263,8 +1263,8 @@ void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float 
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
-              float b, char fog, char shadows, void* entity); // 0x73f180
-void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+              float b, char fog, char shadows, CVehicle* entity); // 0x73f180
+void RegisterCorona_730ca0(unsigned id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0

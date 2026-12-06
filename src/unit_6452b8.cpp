@@ -1314,7 +1314,7 @@ extern float g_8a1f38; // 0x8a1f38
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard; // ctor 0x46fc70
 
 // 0x649840
-CTask* CTaskComplexDestroyCarMelee::Func_649840(int type, void* a) {
+CTask* CTaskComplexDestroyCarMelee::Func_649840(int type, CPed* a) {
     // m_PauseTimer (+0x30): an int, -1 until the first sub-task takes the game time
     int* timeField = &m_PauseTimer;
     switch (type) {
@@ -1324,7 +1324,7 @@ CTask* CTaskComplexDestroyCarMelee::Func_649840(int type, void* a) {
         case 0xca: {
             {
                 CTaskSimpleStandStill stand(0, false, false, g_8a251c);
-                stand.ProcessPed(a);
+                stand.ProcessPed(((void*)a));
             }
             if (*timeField == -1)
                 *timeField = (int)gTimeMs;
@@ -1349,9 +1349,9 @@ CTask* CTaskComplexDestroyCarMelee::Func_649840(int type, void* a) {
 }
 
 // 0x6497b0
-void CTaskComplexDestroyCarMelee::Func_6497b0(void* e) {
+void CTaskComplexDestroyCarMelee::Func_6497b0(CEntity* e) {
     m_VehPos = *EntityPos(m_VehToDestroy);
-    CVector* p = EntityPos(e);
+    CVector* p = EntityPos(((void*)e));
     CVector d;
     d.x = p->x - m_VehPos.x;
     d.y = p->y - m_VehPos.y;
@@ -1370,8 +1370,8 @@ extern float g_8badfc;  // 0x8badfc
 extern float g_8bae00;  // 0x8bae00
 
 // 0x649b00
-void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(void* p) {
-    CVector* a = EntityPos(p);
+void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(CPed* p) {
+    CVector* a = EntityPos(((void*)p));
     field_14[0] = a->x;
     field_14[1] = a->y;
     field_14[2] = a->z;
@@ -1383,7 +1383,7 @@ void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(void* p) {
     field_14[7] = field_14[4] - field_14[1];
     field_14[8] = field_14[5] - field_14[2];
     m_PedVehDist = (float)sqrt(field_14[6] * field_14[6] + field_14[7] * field_14[7] + field_14[8] * field_14[8]);
-    CPed* ped = (CPed*)p;
+    CPed* ped = p;
     int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
     CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, ped->GetCurrentWeaponSkill());
     float range = (float)(info->range * g_8a1dd0);
@@ -1394,7 +1394,7 @@ void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(void* p) {
 }
 
 // 0x649c20
-void* CTaskComplexDestroyCarArmed::Func_649c20(int a, void* p) {
+void* CTaskComplexDestroyCarArmed::Func_649c20(int a, CPed* p) {
     // the original takes the type first and the ped second
     if (a < 0x38c) {
         if (a == 0x38b)
@@ -1407,7 +1407,7 @@ void* CTaskComplexDestroyCarArmed::Func_649c20(int a, void* p) {
     }
     if (a != 0x3fc)
         return 0;
-    CPed* ped = (CPed*)p;
+    CPed* ped = p;
     int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
     CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, ped->GetCurrentWeaponSkill());
     if ((info->flags >> 8 & 1) == 0)
@@ -1428,18 +1428,18 @@ void* CTaskComplexDestroyCarArmed::ControlSubTask(void* p0) {
     }
     int type = res->GetTaskType();
     if (type == 0x387) {
-        CalculateSearchPositionAndRanges(p0);
+        CalculateSearchPositionAndRanges((CPed*)p0);
         if (m_PedVehDist < field_4c)
             goto hit; // sic: the original's two tests share one tail
     } else if (type == 0x38b) {
-        CalculateSearchPositionAndRanges(p0);
+        CalculateSearchPositionAndRanges((CPed*)p0);
     } else
         return res;
     if (!(m_PedVehDist < field_14[9]) && !(((CPed*)p0)->m_nPedFlags & 0x200000))
         return res;
 hit:
     ((CPed*)p0)->SetMoveState(1);
-    return Func_649c20(0x3fc, p0);
+    return Func_649c20(0x3fc, (CPed*)p0);
 }
 
 // 0x64a320
@@ -1660,7 +1660,7 @@ inline CTaskComplexKillPedGroupOnFoot::~CTaskComplexKillPedGroupOnFoot() {
     }
 }
 // reference the inline ctors so the vtables and ??_G are emitted
-CTask* Emit_CTaskComplexDestroyCarArmed(int a, int b, int c, int d) { return new CTaskComplexDestroyCarArmed(a, b, c, d); }
+CTask* Emit_CTaskComplexDestroyCarArmed(CVehicle* a, int b, int c, int d) { return new CTaskComplexDestroyCarArmed(((intptr_t)a), b, c, d); }
 CTask* Emit_CTaskComplexKillPedGroupOnFoot(int g, CPed* p) { return new CTaskComplexKillPedGroupOnFoot(g, p); }
 
 // 0x649a90 target: ??_GCTaskComplexDestroyCarArmed@@UAEPAXI@Z

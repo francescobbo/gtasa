@@ -232,7 +232,7 @@ void CAttractorScanner::Init() {
 // nearest effect (at e's place, or a script one) with space whose position the ped may use
 CPedAttractorManager* GetPedAttractorManager();                // 0x608cd0
 bool Func_606ff0(char* fx, CMatrix* m, int unused, CPed* ped); // 0x606ff0
-int Func_7297f0(char* fx);                                     // 0x7297f0 the effect's index (for the radii at 0xcc5dd0)
+int Func_7297f0(C2dEffectAttractor* fx);                                     // 0x7297f0 the effect's index (for the radii at 0xcc5dd0)
 extern float g_d0d074;                                         // 0xd0d074 rain
 // 0x61c250
 void CAttractorScanner::Func_61c250(C2dEffectAttractor* fx, CEntity* e, CPed* ped) {
@@ -254,7 +254,7 @@ void CAttractorScanner::Func_61c250(C2dEffectAttractor* fx, CEntity* e, CPed* pe
     if (!(dists[t] > d2))
         return;
     if (fx->type == 7) {
-        float r = gScrPos[Func_7297f0((char*)fx)];
+        float r = gScrPos[Func_7297f0(fx)];
         if (r >= 0.0f) {
             r = r * r;
             if (!(r > d2))
@@ -1404,11 +1404,11 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
     d.x = pp->x - vp->x;
     d.y = pp->y - vp->y;
     d.z = pp->z - vp->z;
-    char* box = veh->GetColModel();
+    CColModel* box = (CColModel*)veh->GetColModel();
     CMatrixLink* m = veh->m_matrix;
     CVector wmin, wmax;
     wmin.FromMultiply(m, (CVector*)box);
-    wmax.FromMultiply(m, (CVector*)(box + 0xc));
+    wmax.FromMultiply(m, &box->m_vecMax);
     CVector at = m->at;
     float d1 = -(at.y * wmax.y + at.x * wmax.x + at.z * wmax.z);
     CVector na;
@@ -1699,14 +1699,14 @@ void CDecisionMakers::Remove(int i) {
 // 0x61e1a0
 void CPedIntelligence::FlushIntelligence() {
     GetTaskManager()->Flush();
-    int zero = 0;
-    GetEventHandler()->m_PhysicalResponseTask = (CTask*)(intptr_t)zero;
-    GetEventHandler()->m_EventResponseTask = (CTask*)(intptr_t)zero;
-    GetEventHandler()->m_AttackTask = (CTask*)(intptr_t)zero;
-    GetEventHandler()->m_SayTask = (CTask*)(intptr_t)zero;
-    GetEventHandler()->m_PartialAnimTask = (CTask*)(intptr_t)zero;
+    CTask* zero = 0;
+    GetEventHandler()->m_PhysicalResponseTask = (CTask*)(intptr_t)(intptr_t)zero;
+    GetEventHandler()->m_EventResponseTask = (CTask*)(intptr_t)(intptr_t)zero;
+    GetEventHandler()->m_AttackTask = (CTask*)(intptr_t)(intptr_t)zero;
+    GetEventHandler()->m_SayTask = (CTask*)(intptr_t)(intptr_t)zero;
+    GetEventHandler()->m_PartialAnimTask = (CTask*)(intptr_t)(intptr_t)zero;
     GetEventHandler()->history.Flush();
-    GetEventGroup()->Flush(zero);
+    GetEventGroup()->Flush(((intptr_t)zero));
     m_vehicleScanner.Clear();
     m_pedScanner.Clear();
     m_eventScanner.m_attractorScanner.Init();
@@ -1776,7 +1776,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     if (20.0f < imp)
                         imp = 20.0f;
                     float h = e->GetHeading();
-                    char* col = e->GetColModel();
+                    CColModel* col = (CColModel*)e->GetColModel();
                     CVector mn = *(CVector*)col;
                     CVector mx = *(CVector*)(e->GetColModel() + 0xc);
                     CVector sum;
@@ -2752,7 +2752,7 @@ CPed* GetAttractorPed(char* fx) {
         float dz = ((CVector*)fx)->z - pedPos->z;
         float d2 = dz * dz + dx * dx + dy * dy;
         if (d2 < bestDist2) {
-            int idx = Func_7297f0(fx);
+            int idx = Func_7297f0((C2dEffectAttractor*)fx);
             tUserList* entry = &gScriptedUserLists[idx];
             bool allowed = false;
             if (entry->m_bUseList == 0) {

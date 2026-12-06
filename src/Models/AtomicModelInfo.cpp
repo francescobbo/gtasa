@@ -30,7 +30,7 @@ void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
 void AddTxdRef(int);                   // 0x766060
 void RpClumpForAllAtomics(int, int, int);       // 0x77e360
 int IsMatFxAtomic(int);                  // 0x5f1910
-void Func_5f18a0(int);                 // 0x5f18a0
+void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
 void SetAtomicRenderCB(int, int);      // 0x766fb0
@@ -53,20 +53,20 @@ void CAtomicModelInfo::SetAtomic(int atomicArg) {
         int* fx = *(int**)(g_cc60d0 + (intptr_t)((RpAtomic*)atomic)->geometry);
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
-    char* a = (char*)atomicArg;
-    atomic = a;
-    int* fx = *(int**)(g_cc60d0 + (intptr_t)((RpAtomic*)a)->geometry);
+    RpAtomic* a = (RpAtomic*)atomicArg;
+    atomic = (char*)a;
+    int* fx = *(int**)(g_cc60d0 + (intptr_t)(a)->geometry);
     m_n2dfxCount += fx ? (char)*fx : 0;
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
         CAnimManager::AddAnimBlockRef(GetAnimFileIndex());
-    if (IsBuildingAtomic((RpAtomic*)a))
-        SetupBuildingAtomic((RpAtomic*)a);
-    else if (IsMatFxAtomic((intptr_t)a))
-        SetupMatFxAtomic((intptr_t)a);
+    if (IsBuildingAtomic(a))
+        SetupBuildingAtomic(a);
+    else if (IsMatFxAtomic((intptr_t)(char*)a))
+        SetupMatFxAtomic((intptr_t)(char*)a);
     unsigned short f = m_nFlags;
     if (!(f & 0x8000) && (f & 0x7800) == 0x3000) {
-        SetupTagAtomic(a);
+        SetupTagAtomic(((char*)a));
         m_nFlags |= 1;
     }
 }
