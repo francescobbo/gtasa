@@ -1271,8 +1271,12 @@ void CMissionCleanup::Process() {
         r->m_LastChecked = -1;
         r->m_StuckRadius = 0.0f;
         r->m_CheckTime = zero.v;
-        *(int*)&r->m_CarStuck = zero.v;
-        *(short*)&r->m_WarpIfInWater = zero.v;
+        r->m_CarStuck = zero.v;
+        r->m_WarpCar = zero.v;
+        r->m_WarpIfStuck = zero.v;
+        r->m_WarpIfFlipped = zero.v;
+        r->m_WarpIfInWater = zero.v;
+        r->m_NumberOfNodesToCheck = zero.v;
     }
     g_940296 = 1;
     g_cb92e8 = 0;
@@ -1407,8 +1411,12 @@ void InitScripts() {
         e->m_LastPos.z = -5000.0f;
         e->m_LastChecked = -1;
         e->m_CheckTime = 0;
-        *(int*)&e->m_CarStuck = 0;
-        *(short*)&e->m_WarpIfInWater = 0;
+        e->m_CarStuck = 0;
+        e->m_WarpCar = 0;
+        e->m_WarpIfStuck = 0;
+        e->m_WarpIfFlipped = 0;
+        e->m_WarpIfInWater = 0;
+        e->m_NumberOfNodesToCheck = 0;
     }
     gBrains.Func_46f930();
     gScriptModels.Init();

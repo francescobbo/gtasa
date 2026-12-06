@@ -713,12 +713,12 @@ bool LoadIpl_406140(int slot, char* data, int size) {
             for (unsigned i = 0; i < (unsigned)*(short*)(data + 4); i++) {
                 CEntity* e = (CEntity*)(CreateEntityForInstance((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0));
                 ((char*)e)[0x2e] = (char)slot;
-                if ((*(int*)&e->m_lod) == -1)
-                    (*(int*)&e->m_lod) = 0;
+                if ((intptr_t)e->m_lod == -1) // the file holds the lod's index here
+                    e->m_lod = 0;
                 else {
-                    char* lod = lods[(*(int*)&e->m_lod)];
-                    (*(char**)&e->m_lod) = lod;
-                    lod[0x34]++;
+                    CEntity* lod = (CEntity*)lods[(intptr_t)e->m_lod];
+                    e->m_lod = lod;
+                    lod->m_numLodChildren++;
                 }
                 ((CEntity*)e)->Add();
                 AddEntityToIplRange(slot, e);
@@ -739,12 +739,12 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                 else {
                     CEntity* e = (CEntity*)(LoadObjectInstance(l));
                     ((char*)e)[0x2e] = (char)slot;
-                    if ((*(int*)&e->m_lod) == -1)
-                        (*(int*)&e->m_lod) = 0;
+                    if ((intptr_t)e->m_lod == -1) // the file holds the lod's index here
+                        e->m_lod = 0;
                     else {
-                        char* lod = lods[(*(int*)&e->m_lod)];
-                        (*(char**)&e->m_lod) = lod;
-                        lod[0x34]++;
+                        CEntity* lod = (CEntity*)lods[(intptr_t)e->m_lod];
+                        e->m_lod = lod;
+                        lod->m_numLodChildren++;
                     }
                     ((CEntity*)e)->Add();
                     AddEntityToIplRange(slot, e);

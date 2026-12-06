@@ -458,9 +458,9 @@ extern float g_9484d4; // 0x9484d4
 // 0x6290b0
 void CPed::Func_6290b0() {
     char* self = (char*)this;
-    char* group = (*(char**)&this->m_intelligence);
+    CPedIntelligence* intel = m_intelligence;
     for (int i = 0; i < 16; i++) {
-        char* ped = *(char**)(group + 0x130 + i * 4);
+        char* ped = (char*)intel->m_pedScanner.m_apEntities[i];
         if (!ped || *(unsigned char*)(ped + 0x484) != 1) continue;
         if (*(unsigned*)(ped + 0x46c) & 0x100) continue;
         if (!((CPed*)ped)->IsAlive()) continue;
@@ -1256,7 +1256,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
             gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() >= n) {
             // the ped refuses
             ped->Say(0x7d, 0x9c4, 1.0f, 1, 0, 0);
-            CEventDontJoinPlayerGroup refuse((CEntity*)this);
+            CEventDontJoinPlayerGroup refuse(this);
             ped->GetIntelligence()->GetEventGroup()->Add(&refuse, false);
             return;
         }

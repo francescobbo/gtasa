@@ -540,7 +540,7 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(void* p) {
                 }
             } else if (target->IsPlayer()) {
                 CWanted* w = m_PedToKill->m_playerData ? *(CWanted**)m_PedToKill->m_playerData : 0;
-                if (((w->m_Flags & 4) || (ped->m_pedType == 6 && *(char*)&ped->field_79c && FindPlayerWanted(-1)->m_ChanceOnRoadBlock == 0)) && m_pSubTask->GetTaskType() != 0xca) {
+                if (((w->m_Flags & 4) || (ped->m_pedType == 6 && (ped->field_79c & 0xff) && FindPlayerWanted(-1)->m_ChanceOnRoadBlock == 0)) && m_pSubTask->GetTaskType() != 0xca) {
                     next = 0xca;
                     if (field_c & 0x20) {
                         CPed* t2 = m_PedToKill;
@@ -926,7 +926,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
         m_pAnimAssoc = anim;
         anim->SetDeleteCallback((AnimCallback)Func_641ba0, this);
         if (m_nNextCommand == 3 && m_nBurstShots < 2)
-            m_nBurstShots = (char)RandomRange(2, *(short*)(field_30 + 0x20));
+            m_nBurstShots = (char)RandomRange(2, field_30->clipSize);
         if (!prev) {
             m_nLastCommand = m_nNextCommand;
             m_nNextCommand = 0;
@@ -948,7 +948,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
 
 // 0x6481d0
 void CTaskSimpleGangDriveBy::Func_6481d0(CPed* ped) {
-    float range = ((CWeaponInfo*)field_30)->range;
+    float range = field_30->range;
     CVector d;
     CEntity* target = (CEntity*)m_pTargetEntity;
     if (target) {
@@ -1096,9 +1096,9 @@ extern unsigned short g_946bb0;            // 0x946bb0 the word passed to 0x5fb4
 // draft: the shot's aim point. Muzzle, target and the vehicle-plane offset are translated from the
 // original's control flow; the player-state branch (state 0x31/0x37) is a placeholder, not matching yet.
 void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
-    CVector muzzle = *(CVector*)(field_30 + 0x24);
+    CVector muzzle = field_30->m_vecFireOffset;
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-    int bone = RpHAnimIDGetIndex(hier, *(int*)((((char*)ped->field_488[24])) + 0x14));
+    int bone = RpHAnimIDGetIndex(hier, ped->field_488[24]->nodeId);
     RwV3dTransformPoints(&muzzle, &muzzle, 1, (const float*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
 
     CVehicle* veh = (CVehicle*)((((char*)ped->m_pVehicle)));
@@ -1561,7 +1561,7 @@ void* CTaskComplexKillPedGroupOnFoot::CreateFirstSubTask(void* p) {
 // 0x64a790 target: ??_GCTaskSimpleStealthKill@@UAEPAXI@Z
 CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
     if (m_target)
-        m_target->CleanUpOldReference(&m_target);
+        m_target->CleanUpOldReference((CEntity**)&m_target);
     if (m_anim)
         m_anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
@@ -1619,7 +1619,7 @@ CTaskComplexSeekCoverUntilTargetDead::~CTaskComplexSeekCoverUntilTargetDead() {
     if (m_targetPed)
         m_targetPed->CleanUpOldReference((CEntity**)&m_targetPed);
     if (m_coverPed)
-        m_coverPed->CleanUpOldReference(&m_coverPed);
+        m_coverPed->CleanUpOldReference((CEntity**)&m_coverPed);
 }
 
 // ??_G copies of dtors whose class lives in src/Tasks/TaskTypes/unit_640540.cpp: ctor and dtor are redefined `inline`

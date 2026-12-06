@@ -30,7 +30,7 @@ void* AllocateObjectDetourRoute(int size); // 0x4680e0
 // 0x667c00
 // the second argument is a list: a count, then 3-int items, copied into a 100-byte pool block
 CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(int a0, int list, float f0, int a1, int a2, float f1, int a3) {
-    field_c = a0;
+    field_c = (CVehicle*)(intptr_t)a0;
     int* block = (int*)AllocateObjectDetourRoute(100);
     if (block) {
         block[0] = *(int*)list;
@@ -48,7 +48,7 @@ CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(int a0, int list, float
         }
     }
     m_cruiseSpeed = f0;
-    field_10 = (intptr_t)block;
+    field_10 = (CPointRoute*)block;
     m_targetRadius = f1;
     m_drivingStyle = a3;
     m_mode = a1;
@@ -62,7 +62,7 @@ int CTaskComplexDrivePointRoute::GetTaskType() { return 721; }
 // 0x667cd0
 CTaskComplexDrivePointRoute::~CTaskComplexDrivePointRoute() {
     if (field_10) {
-        Func_4680f0(field_10);
+        Func_4680f0((intptr_t)field_10);
         return;
     }
 }
@@ -113,7 +113,7 @@ void* CTaskComplexShuffleSeats::CreateFirstSubTask(void* p) {
         if (Func_6755e0(field_c)) {
             if (Func_675600(p)) {
                 Func_661020((CPed*)p);
-                return new CTaskSimpleCarShuffle(field_c, field_10, (intptr_t)field_24);
+                return new CTaskSimpleCarShuffle(field_c, field_10, (CLineUp*)(intptr_t)field_24);
             }
         }
     }
@@ -121,7 +121,7 @@ void* CTaskComplexShuffleSeats::CreateFirstSubTask(void* p) {
 }
 
 // 0x6682d0
-CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute(field_c, field_10, m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle); }
+CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute((intptr_t)field_c, (intptr_t)field_10, m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle); }
 
 // 0x668090
 CTask* CTaskComplexEnterCarAsDriver::Clone() {
@@ -481,7 +481,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             m_nTimePassedSinceCarUpSideDown += Func_41cbe0();
             if ((unsigned)m_nTimePassedSinceCarUpSideDown > 2000) {
                 char ev[0x20];
-                ((CEventCarUpsideDown*)ev)->Func_4b9600((CEntity*)*veh);
+                ((CEventCarUpsideDown*)ev)->Func_4b9600(*veh);
                 ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
                 ((CEventCarUpsideDown*)ev)->Func_4b9690();
             }

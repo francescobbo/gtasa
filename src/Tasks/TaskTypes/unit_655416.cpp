@@ -4,7 +4,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x6555d0
-CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(int a0) {
+CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor* a0) {
     field_c = a0;
     field_10 = 0;
     field_14 = 0;

@@ -625,7 +625,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 gIkMgr.Func_636750("COMMAND_TASK_LOOK_AT_OBJECT", (CPed*)(char*)gPedPool->GetAtRef(ped), (CEntity*)o, time, -1, 0, false, 0.25f, 500, 6, 1);
             } else {
                 CVector zero = {0.0f, 0.0f, 0.0f};
-                void* t = new CTaskSimpleTriggerLookAt(o, time, -1, zero, 1, 0.25f, 1000, 3);
+                void* t = new CTaskSimpleTriggerLookAt((CEntity*)o, time, -1, zero, 1, 0.25f, 1000, 3);
                 gSequences[gOpenSequence].AddTask((CTask*)t);
             }
             return 0;
@@ -749,7 +749,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CPed* ped = (CPed*)(char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
             int r = -1;
             if (GetScriptedTaskStatus((intptr_t)ped, 0x618))
-                r = *(int*)(*(char**)((*(char**)&ped->m_intelligence) + 0x10) + 0x10);
+                r = *(int*)((char*)ped->m_intelligence->m_TaskMgr.primary[3] + 0x10); // the primary task (slot 3), a field of its concrete class (unknown)
             gScriptParams[0].iParam = r;
             StoreParameters(1);
             return 0;

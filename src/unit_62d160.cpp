@@ -1388,7 +1388,7 @@ void* Func_630840(float* param_1, void* param_2) {
     ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
     ped->field_470 |= 0x400000;
     ped->field_756 = 0;
-    (ped->field_590) = param_2;
+    ped->field_590 = (CVehicle*)param_2;
     ((CEntity*)param_2)->RegisterReference((CEntity**)&ped->field_590);
 
     void* nearby[3] = {0, 0, 0};
@@ -1869,7 +1869,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     ped->m_intelligence->GetTaskManager()->SetTask(wander, 4, 0);
     Func_607180(fx, e, ped, g_8a5624_631);
     ped->field_474 |= 0x200000;
-    CEventAttractor ev(fx, e, true);
+    CEventAttractor ev((C2dEffect*)fx, e, true);
     ev.field_e = 0xe9;
     ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
     ((CPedIntelligence*)ped->m_intelligence)->ProcessEventHandler();
@@ -2408,9 +2408,9 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                                 }
                                 CTask* t;
                                 if (rand() & 3)
-                                    t = new CTaskComplexSunbathe(obj, 0);
+                                    t = new CTaskComplexSunbathe((CObject*)obj, 0);
                                 else
-                                    t = new CTaskComplexSunbathe(obj, 1);
+                                    t = new CTaskComplexSunbathe((CObject*)obj, 1);
                                 ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 3, 0);
                             }
                         }

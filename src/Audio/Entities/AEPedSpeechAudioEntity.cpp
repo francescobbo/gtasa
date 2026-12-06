@@ -179,8 +179,8 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
             ((CTaskComplexFacial*)((CTask*)((CPed*)this->m_Entity)->m_intelligence->m_TaskMgr.GetTaskSecondary(3)))->StopAll();
     }
     if (*(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) == 5) {
-        if (((CAESound*)this->field_a0))
-            (((CAESound*)this->field_a0))->StopSoundAndForget();
+        if (this->field_a0)
+            this->field_a0->StopSoundAndForget();
         this->field_a0 = 0;
     }
     char* s = ((char*)gSpeechSlots) + this->m_speechSlot * 0x1c;
@@ -392,7 +392,7 @@ void CAEPedlessSpeechAudioEntity::Initialise() {
     this->m_LastGCtx = -1;
     for (int i = 0; i < 19; i++)
         m_ContextNextPlayTimes[i] = 0;
-    (*(int*)&this->m_IsPlayingSpeech) = 0;
+    this->m_IsPlayingSpeech = 0; this->m_IsSpeechDisabled = 0; this->m_IsSpeechForScriptsDisabled = 0; this->m_IsFrontend = 0;
     this->m_IsForcedAudible = 0;
     this->m_PedAudioType = 4;
     this->m_IsFemale = 0;
@@ -405,8 +405,8 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeechAndClearSlot() {
     if (!this->m_IsInitialized || !this->m_IsPlayingSpeech)
         return;
     if (*(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) == 5) {
-        if (((CAESound*)this->field_a0))
-            (((CAESound*)this->field_a0))->StopSoundAndForget();
+        if (this->field_a0)
+            this->field_a0->StopSoundAndForget();
         this->field_a0 = 0;
     }
     ClearSlot_4ef(&gSpeechSlots[this->m_speechSlot]);
@@ -422,7 +422,7 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity() {
     this->field_a0 = 0;
     this->m_IsSpeechForScriptsDisabled = 0;
     this->m_Entity = 0;
-    (*(short*)&this->m_IsPlayingSpeech) = 0;
+    this->m_IsPlayingSpeech = 0; this->m_IsSpeechDisabled = 0;
     this->m_PedAudioType = 0;
     this->m_EventVolume = -100.0f;
     this->m_SoundID = -1;
@@ -573,7 +573,7 @@ void CAEPedSpeechAudioEntity::Terminate() {
     this->m_IsInitialized = 0;
     this->field_a0 = 0;
     this->m_IsSpeechForScriptsDisabled = 0;
-    (*(short*)&this->m_IsPlayingSpeech) = 0;
+    this->m_IsPlayingSpeech = 0; this->m_IsSpeechDisabled = 0;
     this->m_EventVolume = -100.0f;
     this->m_PedAudioType = -1;
     this->m_VoiceID = -1;
@@ -667,7 +667,7 @@ void CAEPedlessSpeechAudioEntity::Terminate() {
     this->m_speechSlot = -1;
     this->m_Entity = 0;
     this->m_IsInitialized = 0;
-    (*(short*)&this->m_IsPlayingSpeech) = 0;
+    this->m_IsPlayingSpeech = 0; this->m_IsSpeechDisabled = 0;
     this->m_IsSpeechForScriptsDisabled = 0;
     this->field_a0 = 0;
     this->m_SoundID = -1;
@@ -713,8 +713,8 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
         this->field_114 = 0;
     }
     this->field_a0 = AESoundManager.RequestNewSound(snd);
-    if (((void*)this->field_a0)) {
-        *(void**)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c + 8) = ((void*)this->field_a0);
+    if (this->field_a0) {
+        *(void**)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c + 8) = this->field_a0;
         *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 5;
         return;
     }
@@ -895,7 +895,7 @@ short CAEPedSpeechAudioEntity::GetPedType() {
 bool CAEPedSpeechAudioEntity::IsPedFemaleForAudio() {
     if (!this->m_IsInitialized)
         return false;
-    return *(bool*)&this->m_IsFemale;
+    return *(bool*)&this->m_IsFemale; // sic: byte read of the 16-bit m_IsFemale (0x4ef010 matches)
 }
 
 // 0x4ef0c0
@@ -1645,7 +1645,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     this->m_IsFemale = 0;
     for (int o = 0; o < 19; o++)
         this->m_ContextNextPlayTimes[o] = 0;
-    (*(int*)&this->m_IsPlayingSpeech) = 0;
+    this->m_IsPlayingSpeech = 0; this->m_IsSpeechDisabled = 0; this->m_IsSpeechForScriptsDisabled = 0; this->m_IsFrontend = 0;
     this->m_IsForcedAudible = 0;
     int m = ((CEntity*)ped)->m_modelIndex;
     if (m < 0)

@@ -103,11 +103,11 @@ char CAEFrontendAudioEntity::IsLoadingTuneActive() { return AESoundManager.AreSo
 bool CAEFrontendAudioEntity::IsRadioTuneSoundActive() {
     if (!gUserPause) {
         if (!gCodePause) {
-            return *(bool*)&m_twinLoop1.m_IsInUse;
+            return *(bool*)&m_twinLoop1.m_IsInUse; // sic: byte read of a short (0x4e8010 matches)
         }
-        return *(bool*)&m_twinLoop2.m_IsInUse;
+        return *(bool*)&m_twinLoop2.m_IsInUse; // sic: byte read of a short (0x4e8010 matches)
     }
-    return *(bool*)&m_twinLoop2.m_IsInUse;
+    return *(bool*)&m_twinLoop2.m_IsInUse; // sic: byte read of a short (0x4e8010 matches)
 }
 
 // 0x4e8030

@@ -154,14 +154,15 @@ void* CTaskComplexJump::ControlSubTask(void* p) { return m_pSubTask; }
 CTaskSimpleClimb::CTaskSimpleClimb(int handhold, int* pos, float heading, unsigned char surface,
                                    unsigned char height, unsigned char a) {
     char* t = (char*)this;
-    (*(short*)&this->m_HasFinished) = 0;
+    this->m_HasFinished = 0;
+    this->m_HasToChangeAnimation = 0;
     t[0xa] = 0;
     t[0xc] = 0;
     m_ClimbEntity = (CEntity*)(intptr_t)(handhold);
     this->m_Anim = 0;
     if (handhold) ((CEntity*)handhold)->RegisterReference((CEntity**)&m_ClimbEntity);
-    field_18 = pos[0];
-    (*(int*)&this->field_1c) = pos[1]; // int store of the float bits
+    field_18 = ((float*)pos)[0];
+    this->field_1c = ((float*)pos)[1];
     m_HandholdHeading = heading;
     this->field_20 = ((float*)pos)[2]; // pos holds floats (the caller's CVector); the ctor copies one
     m_SurfaceType = surface;
@@ -257,7 +258,10 @@ void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
         default:
             return;
     }
-    CVector V = (*(CVector*)&this->field_18);
+    CVector V;
+    V.x = this->field_18;
+    V.y = this->field_1c;
+    V.z = this->field_20;
     float P = this->m_HandholdHeading;
     CEntity* b = (CEntity*)((((char*)this->m_ClimbEntity)));
     if ((((char*)b)[0x36] & 7) > 1 && (((char*)b)[0x36] & 7) < 5) {
@@ -471,7 +475,10 @@ int Func_6a5ff0() {
 // 0x6a6d70
 CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, int handle) {
     char* t = (char*)this;
-    (*(int*)&this->m_bIsFinished) = 0;
+    this->m_bIsFinished = 0;
+    t[9] = 0; // +0x9..+0xb unnamed (the original clears +0x8..+0xb with one dword store)
+    t[0xa] = 0;
+    t[0xb] = 0;
     t[0xc] = 0;
     this->field_30 = 0.0f;
     this->field_34 = 0.0f;
@@ -479,13 +486,13 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, int handle) {
     this->m_JetPackClump = 0;
     this->field_3c = 0.0f;
     this->field_44 = 0;
-    (*(float*)&this->m_TargetPos) = 0.0f;
+    this->m_TargetPos = 0.0f;
     this->field_4c = 0;
     this->field_50 = 0.0f;
     m_HoverTime = a;
     m_CruiseHeight = f;
     this->field_5c = 0;
-    m_TargetEntity = handle;
+    m_TargetEntity = (CEntity*)(intptr_t)handle;
     this->m_ThrustStrafe = 0.0f;
     this->m_ThrustStop = 0;
     this->m_ThrustFwd = 0;
@@ -496,11 +503,11 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, int handle) {
     this->field_24 = 0.0f;
     this->field_28 = 0.0f;
     this->field_2c = 0.0f;
-    if (handle) ((CEntity*)handle)->RegisterReference((CEntity**)&m_TargetEntity);
+    if (handle) m_TargetEntity->RegisterReference(&m_TargetEntity);
     if (pos) {
-        m_TargetPos = pos[0];
-        this->field_4c = pos[1];
-        (*(int*)&this->field_50) = pos[2];
+        m_TargetPos = ((float*)pos)[0];
+        this->field_4c = ((float*)pos)[1];
+        this->field_50 = ((float*)pos)[2];
     }
     this->m_ThrusterFX = 0;
     this->field_68 = 0;
@@ -673,7 +680,8 @@ CTask* Func_6a7350(int taskId, CPed* ped) {
     if (taskId < 0xd4) {
         if (taskId == 0xd3) {
             ped->m_nPedFlags |= 1;
-            *(int*)((*(char**)&ped->m_intelligence) + 0x270) = 0;
+            ped->m_intelligence->m_pedStuckChecker.count = 0;
+            ped->m_intelligence->m_pedStuckChecker.state = 0;
             // shortcut: ctor arg -1 read from the original's +0xc store, 0x6a5760 not checked
             return new CTaskComplexJump(-1);
         }
@@ -685,7 +693,8 @@ CTask* Func_6a7350(int taskId, CPed* ped) {
             return 0;
         }
         if (taskId == 0xd0) {
-            *(int*)((*(char**)&ped->m_intelligence) + 0x270) = 0;
+            ped->m_intelligence->m_pedStuckChecker.count = 0;
+            ped->m_intelligence->m_pedStuckChecker.state = 0;
             return new CTaskComplexFallAndGetUp(26, 0, 1000);
         }
         return 0;
@@ -886,10 +895,10 @@ CTask* CTaskSimpleLand::Clone() { return new CTaskSimpleLand(m_nAnimId); }
 CTask* CTaskComplexFallToDeath::Clone() { return new CTaskComplexFallToDeath(m_nFallToDeathDir, &field_c, field_21_b3, field_21_b4); }
 
 // 0x6a81c0
-CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(((intptr_t)m_ClimbEntity), &field_18, m_HandholdHeading, m_SurfaceType, m_HeightForAnim, m_HasToForceClimb); }
+CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(((intptr_t)m_ClimbEntity), (int*)&field_18, m_HandholdHeading, m_SurfaceType, m_HeightForAnim, m_HasToForceClimb); }
 
 // 0x6a8240
-CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack(&m_TargetPos, m_CruiseHeight, m_HoverTime, m_TargetEntity); }
+CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack((int*)&m_TargetPos, m_CruiseHeight, m_HoverTime, (int)(intptr_t)m_TargetEntity); }
 
 // 0x6a82b0
 CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
@@ -912,8 +921,8 @@ static CTask* StandStillFor_6a75e0(char* p) {
 void* CTaskComplexStuckInAir::CreateNextSubTask(void* ped) {
     CPed* p = (CPed*)(char*)ped;
     int t = m_pSubTask->GetTaskType();
-    char* intel = (*(char**)&p->m_intelligence);
-    unsigned short w = *(unsigned short*)(intel + 0x272);
+    CPedIntelligence* intel = p->m_intelligence;
+    unsigned short w = intel->m_pedStuckChecker.state;
     CTask* r = 0;
     if (t == 0xd0) {
         if (w) r = StandStillFor_6a75e0((char*)p);
@@ -923,7 +932,8 @@ void* CTaskComplexStuckInAir::CreateNextSubTask(void* ped) {
             if (p->m_playerData) {
                 r = StandStillFor_6a75e0((char*)p);
             } else {
-                *(int*)(intel + 0x270) = 0;
+                intel->m_pedStuckChecker.count = 0;
+                intel->m_pedStuckChecker.state = 0;
                 r = new CTaskComplexJump(-1);
             }
         }
@@ -1007,14 +1017,14 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
     if (ped->m_attachedTo) return;
     CAnimBlendAssociation* a;
     if (m_nAnimId == 0xbf) {
-        field_14 = (intptr_t)GetAssociation((char*)clump, 0x69);
-        if (!field_14) field_14 = (intptr_t)GetAssociation((char*)clump, 0x6a);
-        a = (CAnimBlendAssociation*)field_14;
+        field_14 = GetAssociation((char*)clump, 0x69);
+        if (!field_14) field_14 = GetAssociation((char*)clump, 0x6a);
+        a = field_14;
         if (a) a->SetFinishCallback((AnimCallback)Func_6a3de0, this);
         return;
     }
-    field_14 = (intptr_t)GetAssociation((char*)clump, m_nAnimId);
-    a = (CAnimBlendAssociation*)field_14;
+    field_14 = GetAssociation((char*)clump, m_nAnimId);
+    a = field_14;
     if (a) {
         a->SetCurrentTime(0.0f);
         a->blendAmount = 0.0f;
@@ -1025,7 +1035,7 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
         return;
     }
     CAnimBlendAssociation* b = CAnimManager::BlendAnimation(clump, m_nAnimGroup, m_nAnimId, g_8a251c);
-    field_14 = (intptr_t)b;
+    field_14 = b;
     b->flags |= 4;
     b->flags &= 0xfff7;
     b->SetFinishCallback((AnimCallback)Func_6a3de0, this);
@@ -1304,12 +1314,12 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
             if (this->m_Anim == 0) {
                 anim = CAnimManager::BlendAnimation(clump, 0, 0x80, g_8a251c);
                 self[0xe] = 1;
-                (*(short*)&this->m_HasToChangeAnimation) = 0;
+                this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 0;
             } else {
                 ((CAnimBlendAssociation*)this->m_Anim)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
                 anim = CAnimManager::BlendAnimation(clump, 0, 0x81, g_8a24b8);
                 self[0xe] = 1;
-                (*(short*)&this->m_HasToChangeAnimation) = 0;
+                this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 0;
             }
             this->m_Anim = (CAnimBlendAssociation*)anim;
             break;
@@ -1319,20 +1329,20 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
                 this->m_HeightForPos = 0x3;
                 this->m_Anim = CAnimManager::BlendAnimation(clump, 0, 0x83, g_8a24b8);
                 *(unsigned short*)((char*)this->m_Anim + 0x2e) &= 0xfffe;
-                (*(short*)&this->m_HasToChangeAnimation) = 0;
+                this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 0;
             } else {
                 if (this->m_Anim != 0)
                     ((CAnimBlendAssociation*)this->m_Anim)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
                 this->m_Anim = CAnimManager::BlendAnimation(clump, 0, 0x82, g_8a2444);
                 self[0xe] = 2;
-                (*(short*)&this->m_HasToChangeAnimation) = 0;
+                this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 0;
             }
             break;
         case 3:
             if (this->m_Anim != 0)
                 ((CAnimBlendAssociation*)this->m_Anim)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             anim = CAnimManager::BlendAnimation(clump, 0, 0x83, g_8a2444);
-            (*(short*)&this->m_HasToChangeAnimation) = 0x100;
+            this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 1;
             this->m_Anim = (CAnimBlendAssociation*)anim;
             break;
         case 4:
@@ -1345,7 +1355,7 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
             if (this->m_Anim != 0)
                 ((CAnimBlendAssociation*)this->m_Anim)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             anim = CAnimManager::BlendAnimation(clump, 0, self[0xd] == 6 ? 0x86 : 0x84, g_8a2444);
-            (*(short*)&this->m_HasToChangeAnimation) = 0x100;
+            this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 1;
             this->m_Anim = (CAnimBlendAssociation*)anim;
             break;
         case 5:
@@ -1355,7 +1365,7 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
                                (this->m_Anim == 0 || *(short*)(((char*)this->m_Anim) + 0x2c) != 0x83)
                                    ? g_8a2444
                                    : g_8a1f5c);
-            (*(short*)&this->m_HasToChangeAnimation) = 0x100;
+            this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 1;
             this->m_Anim = (CAnimBlendAssociation*)anim;
             break;
         default:
@@ -1365,7 +1375,7 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
     if (this->m_Anim != 0) {
         CAnimBlendAssociation* a = (CAnimBlendAssociation*)this->m_Anim;
         a->SetDeleteCallback((AnimCallback)Func_6a5a90, this);
-        if (*(int*)(p + 0x480) != 0 && ((*(unsigned char*)&a->flags) & 1) != 0) {
+        if (*(int*)(p + 0x480) != 0 && (a->flags & 1) != 0) {
             short id = a->animId;
             if (id == 0x82 || id == 0x83 || id == 0x85)
                 a->speed = GetStatModifier(1);
@@ -1565,7 +1575,7 @@ CTaskSimpleJetPack::~CTaskSimpleJetPack() {
         t->field_68 = 0;
     }
     if (m_TargetEntity)
-        ((CEntity*)m_TargetEntity)->CleanUpOldReference((CEntity**)&m_TargetEntity);
+        m_TargetEntity->CleanUpOldReference(&m_TargetEntity);
 }
 
 // Vfunc6 (slot 6): ev is an event; the checks decide whether the jet pack task yields to it
@@ -1898,7 +1908,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
     unsigned char wk = ped->GetCurrentWeaponSkill();
     int* w = (int*)GetWeaponInfo_7771e0(handle, wk);
     if (*w == 1 && ((unsigned int)w[6] >> 1 & 1) != 0) {
-        char* ptr = *(char**)((*(char**)&ped->m_intelligence) + 0x14);
+        char* ptr = (char*)ped->m_intelligence->m_TaskMgr.primary[4];
         if (ptr != 0 && ((int(__thiscall*)(void*))((*(void***)ptr)[4]))(ptr) == 0)
             ((CTaskSimplePlayerOnFoot*)ptr)->Func_6b2610(ped);
     }

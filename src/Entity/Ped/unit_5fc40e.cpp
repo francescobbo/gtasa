@@ -258,7 +258,7 @@ void CPed::Func_5fc410() {
     int param_1 = (intptr_t)this;
     if ((this->m_pedType != 0) && (this->m_pedType != 1)) {
         if (this->m_createdBy != '\x02') {
-            this->m_intelligence->SetPedDecisionMakerType((int)((int)*(char*)((*(int*)&this->m_pedStats) + 0x32)));
+            this->m_intelligence->SetPedDecisionMakerType((int)((int)*(char*)(this->m_pedStats + 0x32)));
             return;
         }
         this->m_intelligence->SetPedDecisionMakerType((int)(-1));
@@ -340,7 +340,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         if (!veh)
             return false;
     }
-    if ((*(unsigned char*)&this->field_474) & 1)
+    if (this->field_474 & 1)
         return true;
 
     vi = (float*)veh->GetColModel();

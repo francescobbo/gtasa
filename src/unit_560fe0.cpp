@@ -884,7 +884,7 @@ void CPlayerInfo::Func_5626e0(int player) {
 
     CPad* padB = (CPad*)pad;
     ped = (CPed*)d[0];
-    if (!padB->Func_5510a0() && (ped->field_474 & 0x4000000) && !(*(unsigned char*)&ped->field_478 & 2) && (padB->Func_550b30() || (b[0xd5] && padB->GetExitVehicle() && (((CPed*)d[0])->m_nPedFlags & 0x100))))
+    if (!padB->Func_5510a0() && (ped->field_474 & 0x4000000) && !(ped->field_478 & 2) && (padB->Func_550b30() || (b[0xd5] && padB->GetExitVehicle() && (((CPed*)d[0])->m_nPedFlags & 0x100))))
         EnterExitButton_562((CPed*)d[0], player);
     else
         b[0xd5] = 0;

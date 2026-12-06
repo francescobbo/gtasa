@@ -24,10 +24,15 @@ def sources():
     return sorted(out)
 
 
+def match_include_dirs():
+    dirs = {r for r, _, fs in os.walk(os.path.join(ROOT, "src")) if any(f.endswith(".h") for f in fs)}
+    return [os.path.join(ROOT, "include")] + sorted(dirs)
+
+
 def flags():
     return ["clang++", "--target=i686-pc-windows-msvc", "-fms-compatibility", "-fms-compatibility-version=16.00",
             "-fms-extensions", "-Wno-everything", "-nostdlibinc", "-ferror-limit=0",
-            *[f"-isystem{d}" for d in SYS], f"-isystem{SHIM}", "-I" + os.path.join(ROOT, "include")]
+            *[f"-isystem{d}" for d in SYS], f"-isystem{SHIM}", *["-I" + d for d in match_include_dirs()]]
 
 
 def build_shim():

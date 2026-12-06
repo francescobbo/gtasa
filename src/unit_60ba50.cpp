@@ -188,7 +188,7 @@ bool GetIsOnScreenComplex(); // 0x54d7a0
 // marks bone frame a0 (+0x488) for removal (flag 0x8000, +0x754)
 // 0x60be60
 void CPed::Func_60be60(int a0, int a1) {
-    if (!*(int*)(((char*)field_488[a0]) + 0x10)) {
+    if (!field_488[a0]->frame) {
         printf("Trying to remove ped component");
         return;
     }
@@ -209,7 +209,7 @@ char CPed::Func_60bec0(CVector* p) {
     CVector v;
     v.x = v.y = v.z = 0.0f;
     void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
-    int i = RpHAnimIDGetIndex(h, *(int*)(((char*)field_488[2]) + 0x14));
+    int i = RpHAnimIDGetIndex(h, field_488[2]->nodeId);
     RwV3dTransformPoints(&v, &v, 1, RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
     if (m_pedState == 0x2a || v.z > p->z)
         return 1;
@@ -241,7 +241,7 @@ char CPed::Func_60bfd0(float a) {
     CVector v;
     v.x = v.y = v.z = 0.0f;
     void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
-    int i = RpHAnimIDGetIndex(h, *(int*)(((char*)field_488[2]) + 0x14));
+    int i = RpHAnimIDGetIndex(h, field_488[2]->nodeId);
     RwV3dTransformPoints(&v, &v, 1, RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
     CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
     return pos->z + a < v.z;

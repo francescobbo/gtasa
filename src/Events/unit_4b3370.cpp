@@ -10,6 +10,8 @@
 #include "Ped.h"
 #include "IkMgr.h"
 #include "Vehicle.h"
+#include "C2dEffect.h"
+#include "Object.h"
 #include <stdlib.h>
 // CEvent unit (units.txt row 0x4b3370-0x4b9905): the AI event classes (RTTI names).
 // Trivial virtual overrides, ctors and dtors; slot names are placeholders (see include/Event.h).
@@ -236,7 +238,7 @@ int CEventVehicleCollision::GetEventPriority() { return 58; }
 
 // 0x4b4150
 CEventVehicleCollision::~CEventVehicleCollision() {
-    if (field_14) field_14->CleanUpOldReference(&field_14);
+    if (field_14) field_14->CleanUpOldReference((CEntity**)&field_14);
 }
 
 // 0x4b41b0
@@ -253,7 +255,7 @@ int CEventPedCollisionWithPed::GetEventPriority() { return 60; }
 
 // 0x4b42a0
 CEventPedCollisionWithPed::~CEventPedCollisionWithPed() {
-    if (m_victim) m_victim->CleanUpOldReference(&m_victim);
+    if (m_victim) m_victim->CleanUpOldReference((CEntity**)&m_victim);
 }
 
 // 0x4b4300
@@ -266,25 +268,25 @@ bool CEventPedCollisionWithPed::TakesPriorityOver(CEvent* p0) {
 }
 
 // 0x4b41c0
-CEventPedCollisionWithPed::CEventPedCollisionWithPed(short a, float b, CEntity* ped, CVector* v1, CVector* v2, short c, short d)
+CEventPedCollisionWithPed::CEventPedCollisionWithPed(short a, float b, CPed* ped, CVector* v1, CVector* v2, short c, short d)
     : m_pieceType(a), m_damageIntensity(b), m_victim(ped), m_collisionImpactVelocity(*v1), m_collisionPos(*v2), m_movestate(c), m_victimMoveState(d) {
     if (m_victim)
-        m_victim->RegisterReference(&m_victim);
+        m_victim->RegisterReference((CEntity**)&m_victim);
 }
 
 // 0x4b4340
 bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
     if (!ALIVE(ped) || *(int*)((char*)ped + 0xfc) || !m_victim)
         return false;
-    if ((*(unsigned*)((char*)ped + 0x46c) & 0x100) || (((CPed*)m_victim)->m_nPedFlags & 0x100))
+    if ((*(unsigned*)((char*)ped + 0x46c) & 0x100) || (m_victim->m_nPedFlags & 0x100))
         return false;
     if (INTEL(m_victim)->m_AnotherStaticCounter > g_8b764c)
         return false;
-    if (INTEL(ped)->IsThreatenedBy((CPed*)m_victim))
+    if (INTEL(ped)->IsThreatenedBy(m_victim))
         return false;
     if (m_movestate < 4) {
         CPedGroup* g = (CPedGroup*)FindPedGroupOf(m_victim);
-        if (!g || !g->membership.Func_6120d0((CPed*)m_victim))
+        if (!g || !g->membership.Func_6120d0(m_victim))
             return false;
     }
     if (!(DotProduct(m_collisionImpactVelocity, *(CVector*)((char*)*(CMatrix**)((char*)ped + 0x14) + 0x10)) <= -0.5f))
@@ -386,7 +388,7 @@ bool CEventHighAngerAtPlayer::AffectsPed(void* ped) {
 
 // 0x4b95e0
 void* CEventGotKnockedOverByCar::GetSourceEntity() {
-    return field_14 ? ((CVehicle*)field_14)->m_driver : 0;
+    return field_14 ? field_14->m_driver : 0;
 }
 
 // 0x4bf830
@@ -487,11 +489,11 @@ typedef char CEventBuildingCollision_size_check[sizeof(CEventBuildingCollision) 
 
 // 0x4b4a40
 CEventDraggedOutCar::CEventDraggedOutCar(CEntity* veh, CEntity* ped, bool driver)
-    : m_CarJacker(ped), m_Vehicle(veh), m_IsDriverSeat(driver) {
+    : m_CarJacker((CPed*)ped), m_Vehicle((CVehicle*)veh), m_IsDriverSeat(driver) {
     if (m_Vehicle)
-        m_Vehicle->RegisterReference(&m_Vehicle);
+        m_Vehicle->RegisterReference((CEntity**)&m_Vehicle);
     if (m_CarJacker)
-        m_CarJacker->RegisterReference(&m_CarJacker);
+        m_CarJacker->RegisterReference((CEntity**)&m_CarJacker);
 }
 
 // 0x4b4ad0
@@ -511,8 +513,8 @@ int CEventDraggedOutCar::GetEventPriority() { return 40; }
 
 // 0x4b4b20
 CEventDraggedOutCar::~CEventDraggedOutCar() {
-    if (m_Vehicle) m_Vehicle->CleanUpOldReference(&m_Vehicle);
-    if (m_CarJacker) m_CarJacker->CleanUpOldReference(&m_CarJacker);
+    if (m_Vehicle) m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
+    if (m_CarJacker) m_CarJacker->CleanUpOldReference((CEntity**)&m_CarJacker);
 }
 
 // 0x4b4bf0 target: ??0CDamageCalc@@QAE@PAVCEntity@@MHH_N@Z
@@ -594,7 +596,7 @@ int CEventDeadPed::GetEventPriority() { return 15; }
 
 // 0x4b57a0
 CEventDeadPed::~CEventDeadPed() {
-    if (m_ped) m_ped->CleanUpOldReference(&m_ped);
+    if (m_ped) m_ped->CleanUpOldReference((CEntity**)&m_ped);
 }
 
 // 0x4b5800
@@ -651,7 +653,7 @@ bool CEventGroupEvent::Func_4b5930(CEvent* other) {
 CEventPotentialGetRunOver::CEventPotentialGetRunOver(CVehicle* vehicle)
     : m_RunOverBy(vehicle) {
     if (m_RunOverBy)
-        m_RunOverBy->RegisterReference(&m_RunOverBy);
+        m_RunOverBy->RegisterReference((CEntity**)&m_RunOverBy);
 }
 
 // 0x4b5a40
@@ -662,7 +664,7 @@ int CEventPotentialGetRunOver::GetLifeTime() { return 0; }
 
 // 0x4b5a60
 void* CEventPotentialGetRunOver::GetSourceEntity() {
-    return m_RunOverBy ? ((CVehicle*)m_RunOverBy)->m_driver : 0;
+    return m_RunOverBy ? m_RunOverBy->m_driver : 0;
 }
 
 // 0x4b5a80
@@ -673,7 +675,7 @@ int CEventPotentialGetRunOver::GetEventPriority() { return 51; }
 
 // 0x4b5aa0
 CEventPotentialGetRunOver::~CEventPotentialGetRunOver() {
-    if (m_RunOverBy) m_RunOverBy->CleanUpOldReference(&m_RunOverBy);
+    if (m_RunOverBy) m_RunOverBy->CleanUpOldReference((CEntity**)&m_RunOverBy);
 }
 
 // 0x4b5b00
@@ -687,15 +689,15 @@ bool CEventPotentialGetRunOver::AffectsPed(void* ped) {
     if (!m_RunOverBy)
         return false;
     // The ternary keeps MSVC from clearing ECX before the comparison.
-    return ((CVehicle*)m_RunOverBy)->m_nVehicleType == 5 ? false : true;
+    return m_RunOverBy->m_nVehicleType == 5 ? false : true;
 }
 
 // 0x4b5b50
 CEventPotentialWalkIntoVehicle::CEventPotentialWalkIntoVehicle(CEntity* veh, int mode) {
-    m_vehicle = veh;
+    m_vehicle = (CVehicle*)veh;
     m_moveState = mode;
     if (m_vehicle)
-        m_vehicle->RegisterReference(&m_vehicle);
+        m_vehicle->RegisterReference((CEntity**)&m_vehicle);
 }
 
 // 0x4b5bd0
@@ -709,17 +711,17 @@ int CEventPotentialWalkIntoVehicle::GetEventPriority() { return 29; }
 
 // 0x4b5c00
 CEventPotentialWalkIntoVehicle::~CEventPotentialWalkIntoVehicle() {
-    if (m_vehicle) m_vehicle->CleanUpOldReference(&m_vehicle);
+    if (m_vehicle) m_vehicle->CleanUpOldReference((CEntity**)&m_vehicle);
 }
 
 // 0x4b5e00
 bool CEventPotentialWalkIntoVehicle::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b5e10
-CEventPotentialWalkIntoObject::CEventPotentialWalkIntoObject(CEntity* object, int state)
+CEventPotentialWalkIntoObject::CEventPotentialWalkIntoObject(CObject* object, int state)
     : field_14(object), moveState(state) {
     if (field_14)
-        field_14->RegisterReference(&field_14);
+        field_14->RegisterReference((CEntity**)&field_14);
 }
 
 // 0x4b5e90
@@ -733,7 +735,7 @@ int CEventPotentialWalkIntoObject::GetEventPriority() { return 27; }
 
 // 0x4b5ec0
 CEventPotentialWalkIntoObject::~CEventPotentialWalkIntoObject() {
-    if (field_14) field_14->CleanUpOldReference(&field_14);
+    if (field_14) field_14->CleanUpOldReference((CEntity**)&field_14);
 }
 
 // 0x4b5f20
@@ -804,9 +806,9 @@ bool CEventPotentialWalkIntoPed::TakesPriorityOver(CEvent* p0) {
 
 // 0x4b61e0
 CEventVehicleHitAndRun::CEventVehicleHitAndRun(CEntity* ped, CEntity* vehicle)
-    : m_victim(ped), m_vehicle(vehicle) {
-    m_vehicle->RegisterReference(&m_vehicle);
-    m_victim->RegisterReference(&m_victim);
+    : m_victim((CPed*)ped), m_vehicle((CVehicle*)vehicle) {
+    m_vehicle->RegisterReference((CEntity**)&m_vehicle);
+    m_victim->RegisterReference((CEntity**)&m_victim);
 }
 
 // 0x4b6250
@@ -823,8 +825,8 @@ int CEventVehicleHitAndRun::GetEventPriority() { return 14; }
 
 // 0x4b62b0
 CEventVehicleHitAndRun::~CEventVehicleHitAndRun() {
-    if (m_vehicle) m_vehicle->CleanUpOldReference(&m_vehicle);
-    if (m_victim) m_victim->CleanUpOldReference(&m_victim);
+    if (m_vehicle) m_vehicle->CleanUpOldReference((CEntity**)&m_vehicle);
+    if (m_victim) m_victim->CleanUpOldReference((CEntity**)&m_victim);
 }
 
 // 0x4b6320
@@ -892,9 +894,9 @@ bool CEventChatPartner::AffectsPed(void* ped) {
 }
 
 // 0x4b6660
-CEventSexyPed::CEventSexyPed(CEntity* ped) : field_14(ped) {
+CEventSexyPed::CEventSexyPed(CEntity* ped) : field_14((CPed*)ped) {
     if (field_14)
-        field_14->RegisterReference(&field_14);
+        field_14->RegisterReference((CEntity**)&field_14);
 }
 
 // 0x4b66d0
@@ -911,7 +913,7 @@ int CEventSexyPed::GetEventPriority() { return 4; }
 
 // 0x4b6710
 CEventSexyPed::~CEventSexyPed() {
-    if (field_14) field_14->CleanUpOldReference(&field_14);
+    if (field_14) field_14->CleanUpOldReference((CEntity**)&field_14);
 }
 
 static __forceinline CTask* FindMatchingPedTask_4b67(void* ped) {
@@ -925,7 +927,7 @@ static __forceinline CTask* FindMatchingPedTask_4b67(void* ped) {
 
 // 0x4b6770
 bool CEventSexyPed::AffectsPed(void* ped) {
-    if (!((CPed*)ped)->IsAlive() || !field_14 || !((CPed*)field_14)->IsAlive())
+    if (!((CPed*)ped)->IsAlive() || !field_14 || !field_14->IsAlive())
         return false;
     if (gIkMgr.Func_635f30((CPed*)ped) && (CPed*)gIkMgr.Func_635f70((CPed*)ped) == field_14)
         return false;
@@ -954,9 +956,9 @@ CEventSexyVehicle::~CEventSexyVehicle() {
 }
 
 // 0x4b69a0
-CEventPedToChase::CEventPedToChase(CEntity* ped) : m_PedToChase(ped) {
+CEventPedToChase::CEventPedToChase(CPed* ped) : m_PedToChase(ped) {
     if (m_PedToChase)
-        m_PedToChase->RegisterReference(&m_PedToChase);
+        m_PedToChase->RegisterReference((CEntity**)&m_PedToChase);
 }
 
 // 0x4b6a00
@@ -970,7 +972,7 @@ int CEventPedToChase::GetEventPriority() { return 1; }
 
 // 0x4b6a30
 CEventPedToChase::~CEventPedToChase() {
-    if (m_PedToChase) m_PedToChase->CleanUpOldReference(&m_PedToChase);
+    if (m_PedToChase) m_PedToChase->CleanUpOldReference((CEntity**)&m_PedToChase);
 }
 
 // 0x4b6a90
@@ -1013,8 +1015,8 @@ CEventChatPartner::CEventChatPartner(bool leader, CEntity* partner) : m_Partner(
 }
 
 // 0x4b6bc0
-CEventAttractor::CEventAttractor(char* effect, CEntity* entity, bool b)
-    : field_14(effect), m_entity(entity), m_bAvoidLookingAtAttractor(b) {
+CEventAttractor::CEventAttractor(C2dEffect* effect, CEntity* entity, bool b)
+    : field_14((C2dEffect*)effect), m_entity(entity), m_bAvoidLookingAtAttractor(b) {
     if (m_entity)
         m_entity->RegisterReference((CEntity**)&m_entity);
 }
@@ -1051,32 +1053,32 @@ bool CEventAttractor::AffectsPed(void* ped) {
         return false;
     if (GetEventType() == 27 && !m_entity)
         return false;
-    if (GetEventType() == 27 && !Func_4b6cd0(m_entity, field_14))
+    if (GetEventType() == 27 && !Func_4b6cd0(m_entity, (char*)field_14))
         return false;
     if (INTEL(ped)->Func_61d280(0x4bf))
         return false;
     if (*(int*)((char*)ped + 0x598) == 6 && GetEventType() == 27) {
         if (*(int*)((char*)FindPlayerWanted(-1) + 0x2c))
             return false;
-        if (field_14[0x34] != 5 || !Func_62eac0(*(short*)((char*)ped + 0x22), field_14 + 0x38))
+        if (field_14->u.t3.b34 != 5 || !Func_62eac0(*(short*)((char*)ped + 0x22), field_14->u.t3.name))
             return false;
     }
     CPedIntelligence* in = INTEL(ped); // a local: `lea ecx,[ecx+0x4]` for the task manager, not `add`
     CTask* t = in->m_TaskMgr.Func_6ad8d0();
     if (t && !m_bAvoidLookingAtAttractor && t->GetTaskType() == 0xe9)
         return false;
-    if (field_14[0x34] == 4 && !(char)Func_4b36b0()) // (char): the original tests al only
+    if (field_14->u.t3.b34 == 4 && !(char)Func_4b36b0()) // (char): the original tests al only
         return false;
     if (m_bAvoidLookingAtAttractor)
         return true;
-    if (RandomRange(0, 100) >= *(unsigned char*)(field_14 + 0x35))
+    if (RandomRange(0, 100) >= (unsigned char)field_14->u.t3.b35)
         return false;
-    if (RandomRange(0, 100) >= *(unsigned char*)(field_14 + 0x36))
+    if (RandomRange(0, 100) >= (unsigned char)field_14->u.t3.b36)
         return true;
     if (!gIkMgr.Func_635f30((CPed*)ped)) {
         int time = RandomRange(2000, 4000);
         CVector pos;
-        MultiplyMatrixWithVector(&pos, ((CPlaceable*)m_entity)->GetMatrix(), (CVector*)field_14);
+        MultiplyMatrixWithVector(&pos, ((CPlaceable*)m_entity)->GetMatrix(), &field_14->pos);
         gIkMgr.Func_636750("CEventAttractor", (CPed*)ped, 0, time, -1, &pos, 0, 0.25f, 500, 3, 0);
     }
     return false;
@@ -1093,7 +1095,7 @@ int CEventVehicleToSteal::GetEventPriority() { return 7; }
 
 // 0x4b6f70
 CEventVehicleToSteal::~CEventVehicleToSteal() {
-    if (field_c) field_c->CleanUpOldReference(&field_c);
+    if (field_c) field_c->CleanUpOldReference((CEntity**)&field_c);
 }
 
 // 0x4b7090
@@ -1357,7 +1359,7 @@ int CEventVehicleDied::GetEventPriority() { return 72; }
 
 // 0x4b8690
 CEventVehicleDied::~CEventVehicleDied() {
-    if (m_vehicle) m_vehicle->CleanUpOldReference(&m_vehicle);
+    if (m_vehicle) m_vehicle->CleanUpOldReference((CEntity**)&m_vehicle);
 }
 
 // 0x4b87e0
@@ -1372,7 +1374,7 @@ bool CEventLeaderQuitEnteringCarAsDriver::TakesPriorityOver(CEvent* other) { ret
 // 0x4b89d0
 CEventVehicleOnFire::CEventVehicleOnFire(CVehicle* vehicle) : m_vehicle(vehicle) {
     if (m_vehicle)
-        m_vehicle->RegisterReference(&m_vehicle);
+        m_vehicle->RegisterReference((CEntity**)&m_vehicle);
 }
 
 // 0x4b8a40
@@ -1389,7 +1391,7 @@ int CEventVehicleOnFire::GetEventPriority() { return 54; }
 
 // 0x4b8a80
 CEventVehicleOnFire::~CEventVehicleOnFire() {
-    if (m_vehicle) m_vehicle->CleanUpOldReference(&m_vehicle);
+    if (m_vehicle) m_vehicle->CleanUpOldReference((CEntity**)&m_vehicle);
 }
 
 // 0x4b8ba0
@@ -1569,7 +1571,7 @@ int CEventGotKnockedOverByCar::GetEventPriority() { return 37; }
 
 // 0x4b9540
 CEventGotKnockedOverByCar::~CEventGotKnockedOverByCar() {
-    if (field_14) field_14->CleanUpOldReference(&field_14);
+    if (field_14) field_14->CleanUpOldReference((CEntity**)&field_14);
 }
 
 // 0x4b9660
@@ -2318,7 +2320,7 @@ bool CEventDeadPed::AffectsPed(void* ped) {
 
 // 0x4bc4e0
 bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
-    CPhysical* object = (CPhysical*)field_14;
+    CPhysical* object = field_14;
     if (((CPed*)ped)->IsPlayer() || !((CPed*)ped)->IsAlive() || !((char*)object) ||
         moveState == 1 || *(void**)((char*)ped + 0xfc) || object->m_attachedTo == ped ||
         (object->m_physicalFlags & 0x20))
@@ -2333,7 +2335,7 @@ bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
     char* taskData = (char*)task;
     if (task->GetTaskType() == 0x3ab && (CEntity*)((CTaskComplexAvoidEntity*)task)->field_c == field_14)
         return false;
-    return task->GetTaskType() != 0x1fe || (CEntity*)((CTaskComplexWalkRoundObject*)task)->field_1c != field_14;
+    return task->GetTaskType() != 0x1fe || ((CTaskComplexWalkRoundObject*)task)->field_1c != field_14;
 }
 
 // 0x4bc5e0 target: ??0CEventKnockOffBike@@QAE@ABV0@@Z
@@ -2693,7 +2695,7 @@ CEvent* CEventGroupEvent::Clone() {
 
 // 0x4bfb00
 CEvent* CEventPotentialGetRunOver::CloneEditable() {
-    return new CEventPotentialGetRunOver((CVehicle*)m_RunOverBy);
+    return new CEventPotentialGetRunOver(m_RunOverBy);
 }
 
 // 0x4bfb90
@@ -2721,7 +2723,7 @@ CEvent* CEventChatPartner::Clone() { return new CEventChatPartner(m_IsLeadSpeake
 
 // 0x4c0510
 CEvent* CEventVehicleOnFire::CloneEditable() {
-    return new CEventVehicleOnFire((CVehicle*)m_vehicle);
+    return new CEventVehicleOnFire(m_vehicle);
 }
 
 // 0x4c06b0
@@ -3028,13 +3030,13 @@ CEventVehicleCollision::CEventVehicleCollision(short piece, float impulse, CEnti
     m_fDamageIntensity = impulse;
     m_pieceType = piece;
     m_evadeType = b;
-    field_14 = e;
+    field_14 = (CVehicle*)e;
     m_impactNormal = normal;
     m_impactPos = point;
     m_moveState = a;
     m_DirectionToWalkRoundCar = 0;
     if (e)
-        field_14->RegisterReference(&field_14);
+        field_14->RegisterReference((CEntity**)&field_14);
 }
 
 extern float g_9158a8;             // 0x9158a8
@@ -3241,7 +3243,10 @@ void CDamageCalc::Func_4bdb30(CEntity* target, CDamageResponse* response, bool s
     CPed* ped = (CPed*)target;
     resp->field_0 = 0.0f;
     resp->field_4 = 0.0f;
-    *(int*)&resp->field_8 = 0x1010000; // +0x8, +0x9, +0xa clear, +0xb set
+    resp->field_8 = 0;
+    resp->field_9 = 0;
+    resp->field_a = 0;
+    resp->field_b = 1;
     Func_4b4c30(ped, resp);
     Func_4b4d60(ped, resp);
     Func_4bada0(ped, resp, speech);
@@ -3298,7 +3303,10 @@ CEventDamage::CEventDamage(CEntity* by, unsigned time, int weapon, int piece, un
     m_bStealthMode = 0;
     m_nAnimGroup = 0;
     m_nAnimID = 0xbf;
-    *(int*)&response.field_8 = 0;
+    response.field_8 = 0;
+    response.field_9 = 0;
+    response.field_a = 0;
+    response.field_b = 0;
     response.field_0 = 0.0f;
     response.field_4 = 0.0f;
     if (m_pSourceEntity)
@@ -3480,7 +3488,10 @@ void CEventDamage::Func_4b5590(int* out) {
 CEventDamage::CEventDamage(const CEventDamage& other) {
     response.field_0 = 0;
     response.field_4 = 0.0f;
-    *(int*)&response.field_8 = 0;
+    response.field_8 = 0;
+    response.field_9 = 0;
+    response.field_a = 0;
+    response.field_b = 0;
     From(other);
 }
 
@@ -3493,12 +3504,12 @@ CEvent* CEventDamage::CloneEditable() {
 }
 
 // 0x4b56d0
-CEventDeadPed::CEventDeadPed(CEntity* ped, bool b, unsigned time) {
+CEventDeadPed::CEventDeadPed(CPed* ped, bool b, unsigned time) {
     m_ped = ped;
     field_18 = b;
     m_deathTimeInMs = time;
     if (ped)
-        m_ped->RegisterReference(&m_ped);
+        m_ped->RegisterReference((CEntity**)&m_ped);
 }
 
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
@@ -3520,7 +3531,7 @@ bool CEventPotentialWalkIntoVehicle::AffectsPed(void* p) {
     CTaskComplexWalkRoundCar* walk = (CTaskComplexWalkRoundCar*)ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(508);
     if (walk) {
         CVehicle* car = (CVehicle*)walk->m_Veh;
-        CVehicle* veh = (CVehicle*)m_vehicle;
+        CVehicle* veh = m_vehicle;
         if (car == veh)
             return false;
         if (!veh->m_pVehicleBeingTowed || veh->m_pVehicleBeingTowed != car) {
@@ -3536,7 +3547,7 @@ bool CEventPotentialWalkIntoVehicle::AffectsPed(void* p) {
         return false;
     if (!m_vehicle)
         return false;
-    int kind = ((CVehicle*)m_vehicle)->m_nVehicleSubType;
+    int kind = m_vehicle->m_nVehicleSubType;
     if (kind == -1 || kind == 7 || kind == 8)
         return false;
     bool haveTarget = false;
@@ -3546,15 +3557,15 @@ bool CEventPotentialWalkIntoVehicle::AffectsPed(void* p) {
         haveTarget = true;
     }
     if (enter) {
-        if (m_vehicle == enter->m_Car && ((CVehicle*)m_vehicle)->m_nVehicleSubType == 4)
+        if (m_vehicle == enter->m_Car && m_vehicle->m_nVehicleSubType == 4)
             return false;
         target = enter->Func_65db50();
     } else if (!haveTarget) {
         return true;
     }
     CVector pos;
-    NearestObjectOutlinePointToPed(ped, (CEntity*)m_vehicle, &pos);
-    if (FindObjectOutlineSide(&pos, (CEntity*)m_vehicle) == FindObjectOutlineSide(&target, (CEntity*)m_vehicle))
+    NearestObjectOutlinePointToPed(ped, m_vehicle, &pos);
+    if (FindObjectOutlineSide(&pos, m_vehicle) == FindObjectOutlineSide(&target, m_vehicle))
         return false;
     return true;
 }
@@ -3598,7 +3609,7 @@ bool CEventSexyVehicle::AffectsPed(void* p) {
 CEventVehicleToSteal::CEventVehicleToSteal(CVehicle* v) {
     field_c = v;
     if (v)
-        field_c->RegisterReference(&field_c);
+        field_c->RegisterReference((CEntity**)&field_c);
 }
 
 // 0x4b6fd0
@@ -3899,9 +3910,9 @@ void CEventGunAimedAt::ReportCriminalEvent(void* p) {
 
 // 0x4b8600
 CEventVehicleDied::CEventVehicleDied(CEntity* veh) {
-    m_vehicle = veh;
+    m_vehicle = (CVehicle*)veh;
     m_IsOccupantLeavingCar = false;
-    m_vehicle->RegisterReference(&m_vehicle);
+    m_vehicle->RegisterReference((CEntity**)&m_vehicle);
 }
 
 // 0x4b86f0
@@ -4094,9 +4105,9 @@ bool CEventVehicleDamage::IsCriminalEvent() {
 
 // 0x4b9490
 CEventGotKnockedOverByCar::CEventGotKnockedOverByCar(CEntity* veh) {
-    field_14 = veh;
+    field_14 = (CVehicle*)veh;
     if (veh)
-        field_14->RegisterReference(&field_14);
+        field_14->RegisterReference((CEntity**)&field_14);
 }
 
 // 0x4b95a0
@@ -4110,7 +4121,7 @@ bool CEventGotKnockedOverByCar::AffectsPed(void* p) {
 }
 
 // 0x4b9600
-CEventCarUpsideDown::CEventCarUpsideDown(CEntity* veh) {
+CEventCarUpsideDown::CEventCarUpsideDown(CVehicle* veh) {
     m_vehicle = veh;
     if (veh)
         m_vehicle->RegisterReference(&m_vehicle);
@@ -4137,7 +4148,7 @@ bool CEventFireNearby::AffectsPed(void* p) {
 
 // 0x4ba1d0
 bool CEventVehicleHitAndRun::IsCriminalEvent() {
-    CPed* driver = ((CVehicle*)m_vehicle)->m_driver;
+    CPed* driver = m_vehicle->m_driver;
     if (driver && driver->IsPlayer())
         return true;
     return false;
@@ -4147,9 +4158,9 @@ bool CEventVehicleHitAndRun::IsCriminalEvent() {
 void CEventVehicleHitAndRun::ReportCriminalEvent(void* p) {
     if (!IsCriminalEvent())
         return;
-    CVehicle* veh = (CVehicle*)m_vehicle;
+    CVehicle* veh = m_vehicle;
     CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
-    int crime = ((CPed*)m_victim)->m_pedType == 6 ? 0xb : 10;
+    int crime = m_victim->m_pedType == 6 ? 0xb : 10;
     ((CWanted*)FindPlayerWanted(-1))->Func_57b520(crime, pos, veh->m_driver, false);
 }
 
@@ -4252,15 +4263,15 @@ bool CEventVehicleCollision::AffectsPed(void* p) {
         return false;
     if (ped->m_nPedFlags & 0x100)
         return false;
-    if (((CVehicle*)field_14)->m_nVehicleType == 5)
+    if (field_14->m_nVehicleType == 5)
         return false;
     if (-DotProduct(m_impactNormal, ped->m_matrix->up) < 0.35f)
         return false;
     CTask* simple = ped->GetIntelligence()->GetTaskManager()->GetSimplestActiveTask();
     if (simple && Func_6399d0(simple)) {
         CVector* target = &((CTaskSimpleGoToPoint*)simple)->m_vecTargetPoint;
-        if (FindAttachedEntitySide_67e(ped, (CPhysical*)field_14) == FindObjectOutlineSide(target, (CEntity*)field_14)) {
-            CVehicle* veh = (CVehicle*)field_14;
+        if (FindAttachedEntitySide_67e(ped, field_14) == FindObjectOutlineSide(target, field_14)) {
+            CVehicle* veh = field_14;
             if (!veh->m_pTowingVehicle && !veh->m_pVehicleBeingTowed)
                 return false;
             CVector normals[4];
@@ -4283,7 +4294,7 @@ bool CEventVehicleCollision::AffectsPed(void* p) {
         if (t->GetTaskType() == 508) {
             CTaskComplexWalkRoundCar* walk = (CTaskComplexWalkRoundCar*)t;
             CVehicle* car = (CVehicle*)walk->m_Veh;
-            CVehicle* veh = (CVehicle*)field_14;
+            CVehicle* veh = field_14;
             if (car == veh)
                 return false;
             if ((veh->m_pVehicleBeingTowed && veh->m_pVehicleBeingTowed == car) || (veh->m_pTowingVehicle && veh->m_pTowingVehicle == car))
@@ -4421,7 +4432,7 @@ bool CEventVehicleOnFire::AffectsPed(void* p) {
         return false;
     CPed* ped = (CPed*)p;
     CVehicle* veh = (CVehicle*)ped->m_pVehicle;
-    if (veh && (ped->m_nPedFlags & 0x100) && (void*)veh != (void*)m_vehicle)
+    if (veh && (ped->m_nPedFlags & 0x100) && veh != m_vehicle)
         return false;
     if (ped->IsPlayer() || !ped->IsAlive())
         return false;
@@ -4476,12 +4487,12 @@ bool CEventEditableResponse::Func_4bd090(void* p) {
 // 0x4bd100
 bool CEventSeenPanickedPed::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (ped->IsPlayer() || !m_ped || (void*)m_ped == ped)
+    if (ped->IsPlayer() || !m_ped || m_ped == ped)
         return false;
-    CEvent* cur = ((CPed*)m_ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
+    CEvent* cur = m_ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
     if (!cur || !cur->GetSourceEntity())
         return false;
-    CMatrix* m1 = ((CEntity*)m_ped)->m_matrix;
+    CMatrix* m1 = m_ped->m_matrix;
     CVector* a = m1 ? &m1->pos : (CVector*)((char*)m_ped + 4);
     CMatrix* m2 = ped->m_matrix;
     CVector* b = m2 ? &m2->pos : (CVector*)((char*)ped + 4);
@@ -4564,9 +4575,9 @@ CEvent* CEventDanger::CloneEditable() { return new CEventDanger(m_dangerFrom, m_
 // link clash with the real out-of-line one) so this TU emits the vtable and the deleting dtor with the body inlined.
 inline CEventGunShotWhizzedBy::CEventGunShotWhizzedBy(CEntity* e, const CVector& a, const CVector& b, bool c)
     : CEventGunShot(e, a, b, c) {}
-inline CEventSeenPanickedPed::CEventSeenPanickedPed(CEntity* ped) : m_ped(ped) {
+inline CEventSeenPanickedPed::CEventSeenPanickedPed(CEntity* ped) : m_ped((CPed*)ped) {
     if (m_ped)
-        m_ped->RegisterReference(&m_ped);
+        m_ped->RegisterReference((CEntity**)&m_ped);
 }
 inline CEventAreaCodes::CEventAreaCodes(CPed* ped) : field_c(ped) {
     if (field_c)
@@ -4584,7 +4595,7 @@ inline CEventDanger::CEventDanger(CEntity* entity, float f) : m_dangerFrom(entit
 inline CEventGunShotWhizzedBy::~CEventGunShotWhizzedBy() {}
 inline CEventSeenPanickedPed::~CEventSeenPanickedPed() {
     if (m_ped)
-        m_ped->CleanUpOldReference(&m_ped);
+        m_ped->CleanUpOldReference((CEntity**)&m_ped);
 }
 inline CEventAreaCodes::~CEventAreaCodes() {
     if (field_c)

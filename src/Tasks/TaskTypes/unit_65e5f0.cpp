@@ -145,7 +145,7 @@ CTaskComplexLeaveCar::CTaskComplexLeaveCar(CVehicle* veh, int a, int b, char c, 
     m_fDieAnimSpeed = 1.0f;
     m_nDelayTime = b;
     m_bSensibleLeaveCar = c;
-    m_pTargetVehicle = (intptr_t)veh;
+    m_pTargetVehicle = (CVehicle*)veh;
     m_bForceGetOut = d;
     m_bDie = 0;
     field_1c = 0;
@@ -301,13 +301,13 @@ void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0 (the callb
 CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     if (m_pVehicle)
         m_pVehicle->CleanUpOldReference((CEntity**)&m_pVehicle);
-    CDriveTarget* t = (CDriveTarget*)m_pTaskUtilityLineUpPedWithCar;
+    CDriveTarget* t = m_pTaskUtilityLineUpPedWithCar;
     if (t) {
         delete t;
         m_pTaskUtilityLineUpPedWithCar = 0;
     }
     if (field_5c & 0x20) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        field_c->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
         if (m_pVehicle)
             ((CVehicle*)m_pVehicle)->ClearGettingOutFlags(1);
     }
@@ -384,7 +384,7 @@ bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
                 break;
         }
         ((CLineUp*)m_pTaskUtilityLineUpPedWithCar)->Func_677940(ped, m_pVehicle, a); // the 0x1c drive target is the line-up object of 0x677940
-        CDriveTarget* t = (CDriveTarget*)m_pTaskUtilityLineUpPedWithCar;
+        CDriveTarget* t = m_pTaskUtilityLineUpPedWithCar;
         if (t) {
             delete t;
         }
@@ -516,29 +516,28 @@ int CTaskComplexCarDriveMission::GetTaskType() { return 724; }
 // target (+0x24)
 // 0x6605b0
 void CTaskComplexCarDriveMission::SetUpCar() {
-    char* q = (char*)this;
-    char* v = (*(char**)&this->m_Veh);
-    q[0x1d] = v[0x3b9];
-    q[0x1e] = v[0x3ba];
-    q[0x1f] = v[0x3d0];
-    q[0x20] = 1;
+    CVehicle* v = this->m_Veh;
+    this->m_OriginalDrivingStyle = v->m_autoPilot.m_nCarDrivingStyle;
+    this->field_1e = v->m_autoPilot.m_nCarMission;
+    this->field_1f = v->m_autoPilot.m_nCruiseSpeed;
+    this->m_bIsCarSetUp = 1;
     JoinCarWithRoadSystem(v);
-    v = (*(char**)&this->m_Veh);
-    v[0x36] = (v[0x36] & 7) | 0x18;
-    ((*(char**)&this->m_Veh))[0x3ba] = q[0x28];
-    ((*(char**)&this->m_Veh))[0x3d0] = (char)(int)this->m_CruiseSpeed;
-    v = (*(char**)&this->m_Veh);
-    *(float*)(v + 0x3c8) = (float)*(unsigned char*)(v + 0x3d0);
-    ((*(char**)&this->m_Veh))[0x3b9] = q[0x18];
-    *(int*)((*(char**)&this->m_Veh) + 0x41c) = ((intptr_t)this->m_pTargetVehicle);
-    *(unsigned*)((*(char**)&this->m_Veh) + 0x3ac) = gTimeMs;
+    v = this->m_Veh;
+    v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
+    this->m_Veh->m_autoPilot.m_nCarMission = (unsigned char)this->m_nCarMission;
+    this->m_Veh->m_autoPilot.m_nCruiseSpeed = (char)(int)this->m_CruiseSpeed;
+    v = this->m_Veh;
+    v->m_autoPilot.m_speed = (float)v->m_autoPilot.m_nCruiseSpeed;
+    this->m_Veh->m_autoPilot.m_nCarDrivingStyle = (unsigned char)this->m_CarDrivingStyle;
+    this->m_Veh->m_autoPilot.m_TargetEntity = this->m_pTargetVehicle;
+    this->m_Veh->m_autoPilot.m_nTimeToStartMission = gTimeMs;
     if (this->m_pTargetVehicle)
-        ((this->m_pTargetVehicle))->RegisterReference((CEntity**)((*(char**)&this->m_Veh) + 0x41c));
-    v = (*(char**)&this->m_Veh);
-    if (!(v[0x42d] & 2))
-        v[0x428] |= 0x10;
+        ((this->m_pTargetVehicle))->RegisterReference((CEntity**)&this->m_Veh->m_autoPilot.m_TargetEntity);
+    v = this->m_Veh;
+    if (!(v->m_vehicleLowerFlagBytes[1] & 2))
+        v->m_vehicleFlagBytes[0] |= 0x10;
     else
-        v[0x428] &= ~0x10;
+        v->m_vehicleFlagBytes[0] &= ~0x10;
 }
 
 // 0x6606b0
@@ -945,16 +944,15 @@ CTaskComplexCarDrive::CTaskComplexCarDrive(CVehicle* veh) {
 // 0x6604a0
 CTaskComplexCarDriveMission::CTaskComplexCarDriveMission(int veh, int target, int mission, int style, float speed)
     : CTaskComplexCarDrive((CVehicle*)(intptr_t)veh, speed, -1, style) {
-    char* q = (char*)this;
-    this->m_pTargetVehicle = (CEntity*)(intptr_t)(target);
+    this->m_pTargetVehicle = (CVehicle*)(intptr_t)(target);
     this->m_nCarMission = mission;
     if (target)
-        ((CEntity*)(intptr_t)target)->RegisterReference((CEntity**)(q + 0x24));
+        ((CEntity*)(intptr_t)target)->RegisterReference((CEntity**)&this->m_pTargetVehicle);
 }
 
 // 0x660550
 CTaskComplexCarDriveMission::~CTaskComplexCarDriveMission() {
-    CEntity** target = (CEntity**)((char*)this + 0x24);
+    CEntity** target = (CEntity**)&this->m_pTargetVehicle;
     if (*target)
         (*target)->CleanUpOldReference(target);
 }
@@ -967,17 +965,17 @@ void* CTaskComplexDriveToPoint::CreateSubTaskCannotGetInCar(void* ped) {
 // the next point of the route, 0 at its end
 // 0x660890
 void* CTaskComplexDrivePointRoute::CreateNextSubTask(void* p) {
-    CPointRoute* route = (CPointRoute*)field_10;
+    CPointRoute* route = field_10;
     if (++field_28 == route->count)
         return 0;
-    route = (CPointRoute*)field_10;
-    return new CTaskComplexDriveToPoint((CVehicle*)field_c, &route->points[field_28], m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle);
+    route = field_10;
+    return new CTaskComplexDriveToPoint(field_c, &route->points[field_28], m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle);
 }
 
 // 0x660930
 void* CTaskComplexDrivePointRoute::CreateFirstSubTask(void* p) {
-    CPointRoute* route = (CPointRoute*)field_10;
-    return new CTaskComplexDriveToPoint((CVehicle*)field_c, &route->points[field_28], m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle);
+    CPointRoute* route = field_10;
+    return new CTaskComplexDriveToPoint(field_c, &route->points[field_28], m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle);
 }
 
 // 0x660a30
@@ -1017,7 +1015,7 @@ CTask* CTaskComplexShuffleSeats::CreateSubTask(int type, CPed* ped) {
                 veh->RemovePassenger((char*)ped);
             return new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, (intptr_t)field_24);
         case 0x328:
-            return new CTaskSimpleCarShuffle(field_c, field_10, (intptr_t)field_24);
+            return new CTaskSimpleCarShuffle(field_c, field_10, (CLineUp*)(intptr_t)field_24);
         case 0x32c:
             veh->RemovePassenger((char*)ped);
             return new CTaskSimpleCarSetPedInAsDriver(field_c, (intptr_t)field_24);

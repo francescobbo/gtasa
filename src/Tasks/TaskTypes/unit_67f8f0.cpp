@@ -23,12 +23,12 @@ void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty 
 CTask* CTaskSimpleAbseil::Clone() { return new CTaskSimpleAbseil(); }
 
 // 0x67f980
-void CTaskSimpleGiveCPR::Func_67f980(int a0) { m_pAccident = a0; }
+void CTaskSimpleGiveCPR::Func_67f980(int a0) { m_pAccident = (CAccident*)(intptr_t)a0; }
 
 // 0x67faa0
 CTaskSimpleGiveCPR::CTaskSimpleGiveCPR(int a0) {
     field_8 = field_8 & 253 | 1;
-    m_pAccident = a0;
+    m_pAccident = (CAccident*)(intptr_t)a0;
     m_pAnim = 0;
 }
 
@@ -38,7 +38,7 @@ int CTaskSimpleGiveCPR::GetTaskType() { return 102; }
 // 0x67fae0
 CTaskSimpleGiveCPR::~CTaskSimpleGiveCPR() {
     if (m_pAnim) {
-        ((CAnimBlendAssociation*)m_pAnim)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        m_pAnim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -50,7 +50,7 @@ CTaskSimpleGiveCPR* Func_67fbd0(int a0, CTaskSimpleGiveCPR* p1) {
 }
 
 // 0x67fd00
-CTaskComplexTreatAccident::CTaskComplexTreatAccident(int a0) { field_c = a0; }
+CTaskComplexTreatAccident::CTaskComplexTreatAccident(int a0) { field_c = (CAccident*)(intptr_t)a0; }
 
 // 0x67fd20
 int CTaskComplexTreatAccident::GetTaskType() { return 101; }
@@ -116,7 +116,7 @@ int CTaskComplexExtinguishFireOnFoot::GetTaskType() { return 110; }
 void* CTaskComplexExtinguishFireOnFoot::ControlSubTask(void* p) { return m_pSubTask; }
 
 // 0x680d30
-CTask* CTaskComplexTreatAccident::Clone() { return new CTaskComplexTreatAccident(field_c); }
+CTask* CTaskComplexTreatAccident::Clone() { return new CTaskComplexTreatAccident((intptr_t)field_c); }
 
 // 0x681040
 CTask* CTaskComplexUseWaterCannon::Clone() { return new CTaskComplexUseWaterCannon(field_c); }
@@ -166,7 +166,7 @@ void CTaskComplexWanderMedic::ScanForStuff(void* ped) {}
 // the accident's ped revived
 // 0x67fb40
 void CTaskSimpleGiveCPR::Func_67fb40(void* ped) {
-    CAccident* acc = (CAccident*)m_pAccident;
+    CAccident* acc = m_pAccident;
     CPed* victim = acc->m_pPed;
     if (victim) {
         acc->m_bIsRevived = 1;
@@ -184,8 +184,8 @@ bool CTaskSimpleGiveCPR::MakeAbortable(void* a, int b, void* c) {
     CEvent* ev = (CEvent*)c;
     if (b == 2 || ev->GetEventType() == 10 || ev->GetEventType() == 0x34 || ev->GetEventType() == 0x3a || ev->GetEventType() == 0x42 || ev->GetEventType() == 0x40 || ev->GetEventType() == 0x29 || ev->GetEventType() == 0x49 || (ev->GetEventType() == 9 && (!(10.0f < ped->m_fHealth) || !(m_fInitialHealth - ped->m_fHealth < 40.0))) || !(0.0f < ped->m_fHealth)) {
         if (m_pAnim) {
-            ((CAnimBlendAssociation*)m_pAnim)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
-            ((CAnimBlendAssociation*)m_pAnim)->blendDelta = -1000.0f;
+            m_pAnim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+            m_pAnim->blendDelta = -1000.0f;
             m_pAnim = 0;
         }
         return true;
@@ -198,8 +198,8 @@ bool CTaskSimpleGiveCPR::MakeAbortable(void* a, int b, void* c) {
 float CTaskComplexTreatAccident::Func_67fd40(void* p) {
     CPed* ped = (CPed*)p;
     CVector a, b;
-    ((CAccident*)field_c)->m_pPed->GetBonePosition_600510(&a, 5, false);
-    ((CAccident*)field_c)->m_pPed->GetBonePosition_600510(&b, 1, false);
+    field_c->m_pPed->GetBonePosition_600510(&a, 5, false);
+    field_c->m_pPed->GetBonePosition_600510(&b, 1, false);
     float x = (b.x + a.x) * 0.5;
     float y = (b.y + a.y) * 0.5;
     CVector* pos = PosOf(ped);
@@ -417,7 +417,7 @@ CFire* CTaskComplexExtinguishFireOnFoot::Func_680c10(void* ped) {
 }
 
 // 0x680cb0
-CTask* CTaskSimpleGiveCPR::Clone() { return new CTaskSimpleGiveCPR(m_pAccident); }
+CTask* CTaskSimpleGiveCPR::Clone() { return new CTaskSimpleGiveCPR((int)(intptr_t)m_pAccident); }
 
 // 0x680d90
 CTask* CTaskComplexMedicTreatInjuredPed::Clone() { return new CTaskComplexMedicTreatInjuredPed(m_pVehicle, m_pPartnerMedic, m_bIsDriver); }
@@ -444,8 +444,8 @@ CTask* CTaskComplexExtinguishFireOnFoot::Clone() { return new CTaskComplexExting
 
 // 0x6811b0
 void CTaskSimpleGiveCPR::Func_6811b0(void* ped) {
-    m_pAnim = (intptr_t)CAnimManager::BlendAnimation(((CPed*)ped)->m_rwObject, 0x2e, 0x104, 4.0f);
-    ((CAnimBlendAssociation*)m_pAnim)->SetFinishCallback((AnimCallback)Func_67fbd0, this); // the finish callback
+    m_pAnim = CAnimManager::BlendAnimation(((CPed*)ped)->m_rwObject, 0x2e, 0x104, 4.0f);
+    m_pAnim->SetFinishCallback((AnimCallback)Func_67fbd0, this); // the finish callback
 }
 
 // 0x681220
@@ -456,7 +456,7 @@ CTask* CTaskComplexTreatAccident::CreateSubTask(int type, void* ped) {
             return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
         }
         case 0x66:
-            return new CTaskSimpleGiveCPR(field_c);
+            return new CTaskSimpleGiveCPR((intptr_t)field_c);
         case 200:
             return new CTaskSimpleNone();
     }
@@ -636,11 +636,11 @@ void* CTaskComplexTreatAccident::CreateNextSubTask(void* p) {
         case 0xc8:
             return 0;
         case 0x386: {
-            CPed* victim = ((CAccident*)field_c)->m_pPed;
+            CPed* victim = field_c->m_pPed;
             if (!victim || (victim->field_470 & 8))
                 return 0;
             victim->field_750 = gTimeMs;
-            CTask* t = new CTaskSimpleGiveCPR(field_c);
+            CTask* t = new CTaskSimpleGiveCPR((intptr_t)field_c);
             float heading = Func_67fd40(ped);
             ped->m_fCurrentRotation = heading;
             ped->m_fAimingRotation = heading;
@@ -653,11 +653,11 @@ void* CTaskComplexTreatAccident::CreateNextSubTask(void* p) {
 // 0x682080
 void* CTaskComplexTreatAccident::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    CPed* victim = ((CAccident*)field_c)->m_pPed;
+    CPed* victim = field_c->m_pPed;
     if (victim && !(victim->field_470 & 8)) {
         victim->field_750 = gTimeMs;
         ped->Say(0xe8, 0, 1.0f, 0, 0, 0);
-        gIkMgr.Func_636750("TaskTreatAccident", ped, (CEntity*)((CAccident*)field_c)->m_pPed, 5000, 5, 0, 1, 0.25f, 500, 3, 0);
+        gIkMgr.Func_636750("TaskTreatAccident", ped, (CEntity*)field_c->m_pPed, 5000, 5, 0, 1, 0.25f, 500, 3, 0);
         float heading = Func_67fd40(ped);
         return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
     }

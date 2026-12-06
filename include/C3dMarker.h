@@ -1,6 +1,7 @@
 #pragma once
 #include "Matrix.h"
 #include "Vector.h"
+#include "RGBA.h"
 // C3dMarker: a 3D marker (0xa0 bytes, 32 at 0xceab20; the name is gta-reversed's, the members ours from what
 // 0x751860 / 0x74e660 / 0x74e7d0 do).
 struct C3dMarker {
@@ -13,7 +14,7 @@ struct C3dMarker {
     bool placed;         // +0x52 placed this frame
     bool m_IsActive;     // +0x53 gta-reversed name (same offset, after placed; by use: set after the frame update, tested by the render loop, cleared with placed)
     int id;                   // +0x54
-    unsigned char r, g, b, a; // +0x58
+    CRGBA m_colour;           // +0x58 (r, g, b, a; copied whole into the material's colour at +4 by Render)
     unsigned short pulse;     // +0x5c
     short rotRate;            // +0x5e degrees per time step
     unsigned startTime;       // +0x60

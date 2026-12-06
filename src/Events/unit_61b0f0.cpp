@@ -5,7 +5,7 @@
 #include "events/EventClasses.h"
 
 // 0x61b0f0
-CEventScriptedAttractor::CEventScriptedAttractor(char* effect, CEntity* entity) : CEventAttractor(effect, entity, false) {}
+CEventScriptedAttractor::CEventScriptedAttractor(C2dEffect* effect, CEntity* entity) : CEventAttractor(effect, entity, false) {}
 
 // 0x61b120
 CEventScriptedAttractor::~CEventScriptedAttractor() {}

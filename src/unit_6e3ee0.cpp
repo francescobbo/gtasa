@@ -244,7 +244,8 @@ void CBike::Fix() {
     char* b = (char*)this;
     b[0x42a] &= ~1;
     b[0x614] &= ~0x40;
-    (*(short*)&this->m_wheelStatus) = 0;
+    this->m_wheelStatus[0] = 0;
+    this->m_wheelStatus[1] = 0;
 }
 
 // 0x6e5830
@@ -794,12 +795,12 @@ static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: k
 // file scope so the tracer's --func substring match selects ProcessControl alone
 // Only to match: the original loads x, z, y and stores z, x, y as dwords; `d = s` loses CBike::ProcessControl (0x6e7b10).
 static __forceinline void BikeDampCopy_Go(CVector& d, const CVector& s) {
-    int x = *(const int*)&s.x;
-    int z = *(const int*)&s.z;
-    int y = *(const int*)&s.y;
-    *(int*)&d.z = z;
-    *(int*)&d.x = x;
-    *(int*)&d.y = y;
+    int x = *(const int*)&s.x; // sic: float bits as dwords (0x6e7b10 matches)
+    int z = *(const int*)&s.z; // sic: float bits as dwords (0x6e7b10 matches)
+    int y = *(const int*)&s.y; // sic: float bits as dwords (0x6e7b10 matches)
+    *(int*)&d.z = z; // sic: float bits as dwords (0x6e7b10 matches)
+    *(int*)&d.x = x; // sic: float bits as dwords (0x6e7b10 matches)
+    *(int*)&d.y = y; // sic: float bits as dwords (0x6e7b10 matches)
 }
 static __forceinline CVector BikeRotAdd_R(CMatrix* m, CVector* a, const CVector& b) {
     CVector tmp;
@@ -2093,7 +2094,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
 
     if (forward > 0.3f) {
         float low = (float)(forward * -6.0);
-        void* frame = *(void**)((((char*)ped->field_488[8])) + 0x10);
+        void* frame = ped->field_488[8]->frame;
         float random = (float)(rand() / 32767.0);
         float high = (float)(forward * 6.0);
         double range = high - low;

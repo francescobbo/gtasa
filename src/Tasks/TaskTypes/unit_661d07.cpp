@@ -106,7 +106,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             sub = new CTaskSimpleCarDriveTimed(m_Car, -1);
             break;
         case 0x320:
-            sub = new CTaskComplexGoToCarDoorAndStandStill((intptr_t)m_Car, m_MoveState, flag_10_0, field_1c, 0.5f, 4.0f,
+            sub = new CTaskComplexGoToCarDoorAndStandStill(m_Car, m_MoveState, flag_10_0, field_1c, 0.5f, 4.0f,
                                                            50.0f, 30000);
             break;
         case 0x32a:
@@ -138,7 +138,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             sub = new CTaskSimpleCarCloseDoorFromInside(m_Car, m_TargetDoor, (CLineUp*)field_38);
             break;
         case 0x328:
-            sub = new CTaskSimpleCarShuffle(m_Car, m_TargetDoor, field_38);
+            sub = new CTaskSimpleCarShuffle(m_Car, m_TargetDoor, (CLineUp*)field_38);
             break;
         case 0x32c:
             sub = new CTaskSimpleCarSetPedInAsDriver(m_Car, field_38);

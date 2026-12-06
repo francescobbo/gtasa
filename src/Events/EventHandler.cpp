@@ -107,7 +107,7 @@ static bool StatsPick_4c6(char* me, char* other) {
 // 0x4c6fe0
 void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active, CTask* simplest) {
     CEventPedCollisionWithPed* e = (CEventPedCollisionWithPed*)ev;
-    CPed* other = (CPed*)(e->m_victim);
+    CPed* other = e->m_victim;
     if (!other)
         return;
     char* me = ped;
@@ -676,7 +676,7 @@ static CTask* MakeFaceVehicleTask_4ca0(char* ped, char* vehicle) {
 
 // 0x4ca0b0
 void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, CTask*) {
-    CVehicle* vehicle = (CVehicle*)((CEventPotentialGetRunOver*)e)->m_RunOverBy;
+    CVehicle* vehicle = ((CEventPotentialGetRunOver*)e)->m_RunOverBy;
     CPed* pedestrian = (CPed*)ped;
     if (!vehicle || (pedestrian->m_nPedFlags & 0x100))
         return;
@@ -1729,7 +1729,7 @@ static void KeepToLeader_4c7(char* me, CTask* follow, CTask* walk, CTask* t384, 
 // 0x4c7bd0
 void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent* ev, CTask* active, CTask* simplest) {
     CEventPedCollisionWithPlayer* e = (CEventPedCollisionWithPlayer*)ev;
-    CPed* other = (CPed*)(e->m_victim);
+    CPed* other = e->m_victim;
     if (!other)
         return;
     CPed* me = (CPed*)(ped);

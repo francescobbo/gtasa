@@ -10,12 +10,12 @@
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarShuffle::CTaskSimpleCarShuffle for 0x66b860 (the header inline; some callers inline it)
-CTask* Emit_CTaskSimpleCarShuffle_ctor(CVehicle* a0, int a1, int a2) {
+CTask* Emit_CTaskSimpleCarShuffle_ctor(CVehicle* a0, int a1, CLineUp* a2) {
     return new CTaskSimpleCarShuffle(a0, a1, a2);
 }
 #pragma inline_depth()
 
-// 0x66b860 target: ??0CTaskSimpleCarShuffle@@QAE@PAVCVehicle@@HH@Z
+// 0x66b860 target: ??0CTaskSimpleCarShuffle@@QAE@PAVCVehicle@@HPAVCLineUp@@@Z
 
 // 0x66b8d0
 int CTaskSimpleCarShuffle::GetTaskType() { return 808; }
@@ -24,7 +24,7 @@ int CTaskSimpleCarShuffle::GetTaskType() { return 808; }
 bool CTaskSimpleCarShuffle::MakeAbortable(void* p0, int a1, void* p2) {
     if (a1 == 2) {
         if (m_Anim) {
-            ((CAnimBlendAssociation*)(intptr_t)m_Anim)->blendDelta = -1000.0f; // field_c is an int in the class (its Clone only matches so)
+            m_Anim->blendDelta = -1000.0f;
         }
         return true;
     }
@@ -49,14 +49,14 @@ CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {
     if (m_Car)
         m_Car->CleanUpOldReference((CEntity**)&m_Car);
     if (m_Anim)
-        ((CAnimBlendAssociation*)m_Anim)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
 extern double gDraft_8a1e08; // 0x8a1e08, a double (fcomp QWORD)
 
 // 0x66b980
 bool CTaskSimpleCarShuffle::SetPedPosition(CPed* ped) {
-    CAnimAssoc* assoc = (CAnimAssoc*)m_Anim;
+    CAnimAssoc* assoc = (CAnimAssoc*)m_Anim; // CAnimAssoc: the same object under another declaration (AnimAssoc.h)
     if (ped->m_nPedFlags & 0x100) {
         // negated form: the original branches on ah&0x41 == 0 (ordered >), NaN falls through
         if (!assoc || !((double)assoc->blendAmount > gDraft_8a1e08)) {
@@ -64,6 +64,6 @@ bool CTaskSimpleCarShuffle::SetPedPosition(CPed* ped) {
             return true;
         }
     }
-    ((CLineUp*)m_LineUpUtility)->Func_677940(ped, m_Car, assoc);
+    m_LineUpUtility->Func_677940(ped, m_Car, assoc);
     return true;
 }

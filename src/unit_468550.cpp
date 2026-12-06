@@ -867,7 +867,7 @@ void CStuckCarCheck::Process() {
                 float heading;
                 bool found;
                 CVector t;
-                pos = *(CVector*)gPaths.Func_4542d0((float*)&t, (*(int*)&v->m_autoPilot.m_currentAddress), (*(int*)&v->m_autoPilot.m_startingRouteNode), &heading, (unsigned char*)&found);
+                pos = *(CVector*)gPaths.Func_4542d0((float*)&t, v->m_autoPilot.m_currentAddress.m_wAreaId | (v->m_autoPilot.m_currentAddress.m_wNodeId << 16), v->m_autoPilot.m_startingRouteNode.m_wAreaId | (v->m_autoPilot.m_startingRouteNode.m_wNodeId << 16), &heading, (unsigned char*)&found);
                 if (found)
                     AttemptToWarpVehicle((char*)v, &pos, heading);
                 continue;
@@ -888,8 +888,12 @@ void CStuckCarCheck::Process() {
             e->m_LastChecked = -1;
             e->m_StuckRadius = 0.0f;
             e->m_CheckTime = 0;
-            *(int*)&e->m_CarStuck = 0;
-            *(short*)&e->m_WarpIfInWater = 0;
+            e->m_CarStuck = 0;
+            e->m_WarpCar = 0;
+            e->m_WarpIfStuck = 0;
+            e->m_WarpIfFlipped = 0;
+            e->m_WarpIfInWater = 0;
+            e->m_NumberOfNodesToCheck = 0;
         }
     }
 }
@@ -971,8 +975,12 @@ tStuckCar* CStuckCarCheck::ResetArrayElement(unsigned short index) {
     e->m_CarHandle = -1;
     e->m_LastChecked = -1;
     e->m_CheckTime = 0;
-    *(int*)&e->m_CarStuck = 0;
-    *(short*)&e->m_WarpIfInWater = 0;
+    e->m_CarStuck = 0;
+    e->m_WarpCar = 0;
+    e->m_WarpIfStuck = 0;
+    e->m_WarpIfFlipped = 0;
+    e->m_WarpIfInWater = 0;
+    e->m_NumberOfNodesToCheck = 0;
     return e;
 }
 
@@ -989,8 +997,12 @@ void CStuckCarCheck::Init() {
         e->m_CarHandle = -1;
         e->m_LastChecked = -1;
         e->m_CheckTime = 0;
-        *(int*)&e->m_CarStuck = 0;
-        *(short*)&e->m_WarpIfInWater = 0;
+        e->m_CarStuck = 0;
+        e->m_WarpCar = 0;
+        e->m_WarpIfStuck = 0;
+        e->m_WarpIfFlipped = 0;
+        e->m_WarpIfInWater = 0;
+        e->m_NumberOfNodesToCheck = 0;
     }
 }
 
@@ -1008,8 +1020,12 @@ void CStuckCarCheck::RemoveCarFromCheck(int handle) {
             e->m_LastChecked = -1;
             e->m_StuckRadius = 0.0f;
             e->m_CheckTime = 0;
-            *(int*)&e->m_CarStuck = 0;
-            *(short*)&e->m_WarpIfInWater = 0;
+            e->m_CarStuck = 0;
+            e->m_WarpCar = 0;
+            e->m_WarpIfStuck = 0;
+            e->m_WarpIfFlipped = 0;
+            e->m_WarpIfInWater = 0;
+            e->m_NumberOfNodesToCheck = 0;
         }
         e++;
     } while (--n);

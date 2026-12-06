@@ -4,11 +4,12 @@
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 #include "Entity.h"
+#include "Ped.h"
 
 // 0x4b9a70
-CEventSeenPanickedPed::CEventSeenPanickedPed(CEntity* ped) : m_ped(ped) {
+CEventSeenPanickedPed::CEventSeenPanickedPed(CEntity* ped) : m_ped((CPed*)ped) {
     if (m_ped)
-        m_ped->RegisterReference(&m_ped);
+        m_ped->RegisterReference((CEntity**)&m_ped);
 }
 
 // 0x4b9ae0

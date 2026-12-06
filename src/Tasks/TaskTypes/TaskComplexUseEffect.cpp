@@ -17,7 +17,7 @@ int Func_7297f0(char* fx);          // 0x7297f0 a script effect's index (< 0: no
 
 // 0x654510
 CTaskComplexUseEffect::CTaskComplexUseEffect(char* fx, CEntity* e) {
-    m_2dFx = fx;
+    m_2dFx = (C2dEffectAttractor*)fx;
     m_Entity = e;
     m_PedAttractor = 0;
     m_Ped = 0;
@@ -33,7 +33,7 @@ int CTaskComplexUseEffect::GetTaskType() { return 233; }
 // 0x654590
 CTaskComplexUseEffect::~CTaskComplexUseEffect() {
     if (m_Ped && m_PedAttractor)
-        GetPedAttractorManager()->Func_60a630((CPed*)m_Ped, m_PedAttractor);
+        GetPedAttractorManager()->Func_60a630(m_Ped, m_PedAttractor);
     if (m_Entity)
         m_Entity->CleanUpOldReference((CEntity**)&m_Entity);
 }
@@ -81,7 +81,7 @@ void* CTaskComplexUseEffect::CreateNextSubTask(void* ped) {
     if (!m_PedAttractor)
         return 0;
     CPedAttractor* a = m_PedAttractor;
-    if (GetPedAttractorManager()->Func_608260((CPed*)ped, (C2dEffectAttractor*)m_2dFx, m_Entity) != a)
+    if (GetPedAttractorManager()->Func_608260((CPed*)ped, m_2dFx, m_Entity) != a)
         return 0;
     return ((CPedAttractor*)a)->Func_608c20((CPed*)ped);
 }
@@ -92,17 +92,17 @@ void* CTaskComplexUseEffect::CreateNextSubTask(void* ped) {
 void* CTaskComplexUseEffect::CreateFirstSubTask(void* ped) {
     if (m_Ped)
         m_Ped->CleanUpOldReference((CEntity**)&m_Ped);
-    m_Ped = (CEntity*)ped;
+    m_Ped = (CPed*)ped;
     if (ped)
         ((CEntity*)ped)->RegisterReference((CEntity**)&m_Ped);
     if (m_bAbort)
         m_PedAttractor = 0;
-    else if (!m_Entity && Func_7297f0(m_2dFx) < 0)
+    else if (!m_Entity && Func_7297f0((char*)m_2dFx) < 0)
         m_PedAttractor = 0;
     else if (m_Entity)
-        m_PedAttractor = GetPedAttractorManager()->Func_60ba50((CPed*)ped, (C2dEffectAttractor*)m_2dFx, m_Entity, m_MoveState);
+        m_PedAttractor = GetPedAttractorManager()->Func_60ba50((CPed*)ped, m_2dFx, m_Entity, m_MoveState);
     else
-        m_PedAttractor = GetPedAttractorManager()->Func_60ba50((CPed*)ped, (C2dEffectAttractor*)m_2dFx, 0, m_MoveState);
+        m_PedAttractor = GetPedAttractorManager()->Func_60ba50((CPed*)ped, m_2dFx, 0, m_MoveState);
     if (m_PedAttractor)
         return ((CPedAttractor*)m_PedAttractor)->Func_608c20((CPed*)ped);
     return new CTaskSimpleNone();

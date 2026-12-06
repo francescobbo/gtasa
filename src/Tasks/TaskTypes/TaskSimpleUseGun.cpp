@@ -39,7 +39,9 @@ CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b
     field_30 = 0;
     field_34 = b;
     field_3a = 0;
-    (*(int*)&this->field_36) = 0xff0000;
+    field_36 = 0;
+    field_38 = (char)0xff;
+    field_39 = 0;
 }
 
 // 0x63da50

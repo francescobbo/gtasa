@@ -18,7 +18,7 @@ int CTaskSimpleSitDown::GetTaskType() { return 220; }
 // 0x653110
 CTaskSimpleSitDown::~CTaskSimpleSitDown() {
     if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -26,22 +26,22 @@ CTaskSimpleSitDown::~CTaskSimpleSitDown() {
 bool CTaskSimpleSitDown::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2) {
         if (field_c) {
-            ((CAnimBlendAssociation*)field_c)->blendDelta = -1000.0f;
-            ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            field_c->blendDelta = -1000.0f;
+            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_c = 0;
         }
         return true;
     }
     if (prio == 1) {
         if (field_c) {
-            ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_c = 0;
         }
         return true;
     }
     if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->flags |= 4;
-        ((CAnimBlendAssociation*)field_c)->blendDelta = -4.0f;
+        field_c->flags |= 4;
+        field_c->blendDelta = -4.0f;
     }
     return false;
 }

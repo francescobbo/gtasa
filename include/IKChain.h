@@ -36,7 +36,7 @@ public:
     CPed* m_Ped;      // +0x8
     int m_BonesCount; // +0xc
     CIKBone** m_Bones; // +0x10 (0x98 bone entries)
-    void* field_14;   // +0x14 the end bone's matrix
+    struct RwMatrix* field_14;   // +0x14 the pivot bone's matrix (m_PivotBoneMatrix in gta-reversed): the hierarchy's matrix array at the bone's index
     float m_Blend;    // +0x18
     short m_EffectorBone; // +0x1c (gta-reversed m_EffectorBone; by use in Func_636130: a4 is the effector bone)
     char pad_1e[2];       // +0x1e

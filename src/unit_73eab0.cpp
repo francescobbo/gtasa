@@ -2643,6 +2643,7 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(char* e) {
             sh->SetShadowedObject(e);
             *(char**)(e + 0x134) = (char*)sh;
             sh->field_4 = 1;
+            sh->field_5 = 0;
         }
     }
     return sh;
@@ -2679,18 +2680,17 @@ void CRealTimeShadowManager::Update() {
         CRealTimeShadow* sh = shadows[i];
         if (!sh->owner)
             continue;
-        char* f = (char*)&sh->field_4;
         int v;
-        if (f[0]) {
-            v = f[1] + 3;
+        if (sh->field_4) {
+            v = sh->field_5 + 3;
             if (v >= 100)
                 v = 100;
         } else {
-            v = f[1] - 3;
+            v = sh->field_5 - 3;
             v = v <= 0 ? 0 : v;
         }
-        f[1] = (char)v;
-        if (((char*)&shadows[i]->field_4)[1] == 0) {
+        sh->field_5 = (char)v;
+        if (shadows[i]->field_5 == 0) {
             if (initialised) {
                 *(void**)((char*)shadows[i]->owner + 0x134) = 0;
                 shadows[i]->owner = 0;
@@ -2703,7 +2703,7 @@ void CRealTimeShadowManager::Update() {
                                    gTc_c0d128[t], gTc_c0d0e8[t]);
     }
     for (int i = 0; i < 16; i++)
-        ((char*)&shadows[i]->field_4)[0] = 0;
+        shadows[i]->field_4 = 0;
 }
 
 // static shadows (48 of 0x40 at 0xce4f30, gStaticShadows_ce4f30's records)
@@ -4184,7 +4184,7 @@ void StoreRealTimeShadow_747400(void* ent, float a2, float a3, float a4, float a
         in = (short)gRtShadowIntensity;
     else
         in = (short)(int)((1.0f - (d - half) / half) * (short)gRtShadowIntensity);
-    unsigned short i2 = (unsigned short)(int)(((char*)&sh->field_4)[1] / 100.0 * in);
+    unsigned short i2 = (unsigned short)(int)(sh->field_5 / 100.0 * in);
     void* tex = sh->GetTexture();
     unsigned char black[4] = {0, 0, 0, 0xff};
     sh->Func_7450b0(black);

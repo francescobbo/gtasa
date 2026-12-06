@@ -153,7 +153,7 @@ CTask* CTaskComplexPolicePursuit::Clone() { return new CTaskComplexPolicePursuit
 CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal(((intptr_t)m_Criminal), 0); }
 
 // 0x6b9f70
-CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, field_10, field_14, m_IsDriver); }
+CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, (intptr_t)field_10, (intptr_t)field_14, m_IsDriver); }
 
 // the player's wanted record (0x560f00 returns it here, see the call to 0x57be20 on it)
 // Drafts for 0x6b8cf0, 0x6b8e00, 0x6b9200. Callees that take their object in ecx are wrapped
@@ -645,7 +645,7 @@ apply:
 
 // 0x6ba9d0
 CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
-    void* cop = (void*)field_10;
+    CCopPed* cop = field_10;
     if (cop && FindPlayerPed(-1))
         ((CWanted*)FindPlayerWanted(-1))->Func_57be20((int)(intptr_t)cop);
     if (field_14)
@@ -664,7 +664,7 @@ void JoinCarWithRoadSystem(unsigned int*); // 0x4314d0
 // 0x6b90e0
 CTaskComplexKillCriminal::~CTaskComplexKillCriminal() {
     if (m_Criminal) {
-        ((CEntity*)m_Criminal)->CleanUpOldReference((CEntity**)&m_Criminal);
+        m_Criminal->CleanUpOldReference((CEntity**)&m_Criminal);
     }
     if (field_10) {
         field_10->m_nTimeTillWeNeedThisPed = gTimeMs;
@@ -815,7 +815,7 @@ LAB_006b9009:
 // 0x6b9020
 CTaskComplexKillCriminal::CTaskComplexKillCriminal(int ped, int flag) : CTaskComplex() {
     m_TimeToGetOutOfCar = 3.0f;
-    m_Criminal = (char*)(intptr_t)(ped);
+    m_Criminal = (CPed*)(intptr_t)(ped);
     field_10 = 0;
     m_Randomize = (char)flag;
     field_19 = 0;
@@ -830,22 +830,23 @@ CTaskComplexKillCriminal::CTaskComplexKillCriminal(int ped, int flag) : CTaskCom
                 return;
             }
         }
-        m_Criminal = (char*)(intptr_t)(0);
+        m_Criminal = 0;
     }
 }
 
 // 0x6b97e0
 CTaskComplexCopInCar::CTaskComplexCopInCar(int a, int b, int c, unsigned char d) : CTaskComplex() {
     field_c = a;
-    field_10 = b;
-    field_14 = c;
+    field_10 = (CPed*)(intptr_t)b;
+    field_14 = (CPed*)(intptr_t)c;
     field_18.start = 0;
     field_18.length = 0;
     field_18.set = false;
     field_18.reset = false;
-    field_24 = 0;
-    field_28 = 0;
-    field_2c = 0;
+    field_24.start = 0;
+    field_24.length = 0;
+    field_24.set = false;
+    field_24.reset = false;
     unsigned char& flags = *((unsigned char*)this + 0x30);
     flags = (flags & 0xfe) | (d & 1) | 4; // bit 2: unnamed flag
     if (field_c)
@@ -966,7 +967,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     CTask* owner = (CTask*)local_20;
 
     if ((this->m_Criminal) != 0) {
-        tgt = (this->m_Criminal);
+        tgt = (char*)this->m_Criminal;
         if (((CPed*)tgt)->IsPlayer()) return 0;
         iVar6 = *(int*)(tgt + 0x598);
         if (iVar6 == 6) return 0;
@@ -1032,7 +1033,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
                         local_14 = 700;
                     } else {
                         if ((*(unsigned int*)(fVar2 + 0x46c) & 0x100) != 0) {
-                            local_18 = Dist3_6bc1c0((char*)iVar6, (this->m_Criminal));
+                            local_18 = Dist3_6bc1c0((char*)iVar6, (char*)this->m_Criminal);
                             if (local_18 < g_8a1d30) {
                                 local_14 = 0x3fe;
                                 goto LAB_006bcc0a;

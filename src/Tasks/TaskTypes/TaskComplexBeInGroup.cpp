@@ -10,9 +10,9 @@ bool IsInTaskPool(void* p); // 0x639b30
 // 0x655250
 CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {
     m_nGroupId = a0;
-    m_Ped = 0;
-    m_MainTask = 0;
-    m_SecondaryTask = 0;
+    m_Ped = nullptr;
+    m_MainTask = nullptr;
+    m_SecondaryTask = nullptr;
     m_bIsLeader = a1;
     m_nMainTaskId = 200;
     m_nSecondaryTaskSlot = -1;
@@ -28,14 +28,14 @@ bool CTaskComplexBeInGroup::MakeAbortable(void* ped, int priority, void* ev) {
     if (priority == 2) {
         CPedGroupIntelligence* intel = &gPedGroups[m_nGroupId].intel;
         if (m_MainTask) {
-            if (IsInTaskPool((void*)m_MainTask))
-                intel->Func_614370((CPed*)ped, (CTask*)m_MainTask);
-            m_MainTask = 0;
+            if (IsInTaskPool(m_MainTask))
+                intel->Func_614370((CPed*)ped, m_MainTask);
+            m_MainTask = nullptr;
         }
         if (m_SecondaryTask) {
-            if (IsInTaskPool((void*)m_SecondaryTask))
-                intel->Func_614370((CPed*)ped, (CTask*)m_SecondaryTask);
-            m_SecondaryTask = 0;
+            if (IsInTaskPool(m_SecondaryTask))
+                intel->Func_614370((CPed*)ped, m_SecondaryTask);
+            m_SecondaryTask = nullptr;
         }
     }
     return m_pSubTask->MakeAbortable(ped, priority, ev);
@@ -49,11 +49,11 @@ void* CTaskComplexBeInGroup::CreateNextSubTask(void* p) {
     intel->Func_614370(ped, m_pSubTask);
     CTask* t = intel->Func_6141e0(ped);
     if (t) {
-        m_MainTask = (intptr_t)t;
+        m_MainTask = t;
         m_nMainTaskId = t->GetTaskType();
         return t->Clone();
     }
-    m_MainTask = 0;
+    m_MainTask = nullptr;
     m_nMainTaskId = 200;
     return 0;
 }
@@ -62,15 +62,15 @@ void* CTaskComplexBeInGroup::CreateNextSubTask(void* p) {
 // 0x6553b0
 void* CTaskComplexBeInGroup::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    m_Ped = (intptr_t)ped;
+    m_Ped = ped;
     ped->RegisterReference((CEntity**)&m_Ped);
     CTask* t = gPedGroups[m_nGroupId].intel.Func_6141e0(ped);
     if (t) {
-        m_MainTask = (intptr_t)t;
+        m_MainTask = t;
         m_nMainTaskId = t->GetTaskType();
         return t->Clone();
     }
-    m_MainTask = 0;
+    m_MainTask = nullptr;
     m_nMainTaskId = 200;
     return 0;
 }
@@ -85,20 +85,20 @@ void CTaskComplexBeInGroup::Func_6554d0(void* p) {
     int slot = intel->Func_6142b0(ped);
     CTask* cur = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(slot);
     if (m_SecondaryTask) {
-        if (t == (CTask*)m_SecondaryTask && !cur) {
-            intel->Func_614370(ped, (CTask*)m_SecondaryTask);
-            m_SecondaryTask = 0;
+        if (t == m_SecondaryTask && !cur) {
+            intel->Func_614370(ped, m_SecondaryTask);
+            m_SecondaryTask = nullptr;
             m_nSecondaryTaskSlot = -1;
             return;
         }
     }
-    if (t == (CTask*)m_SecondaryTask)
+    if (t == m_SecondaryTask)
         return;
     if (((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(m_nSecondaryTaskSlot))
         ((CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(m_nSecondaryTaskSlot))->MakeAbortable(ped, 0, 0);
     if (cur && !cur->MakeAbortable(ped, 1, 0))
         return;
-    m_SecondaryTask = (intptr_t)t;
+    m_SecondaryTask = t;
     m_nSecondaryTaskSlot = slot;
     if (t)
         ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t->Clone(), slot);
@@ -113,17 +113,17 @@ void* CTaskComplexBeInGroup::Func_655420(void* p) {
     CTask* t = gPedGroups[m_nGroupId].intel.Func_6141e0(ped);
     if (!t) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
-            m_MainTask = 0;
+            m_MainTask = nullptr;
             m_nMainTaskId = 200;
             return 0;
         }
         return old;
     }
-    if (t == (CTask*)m_MainTask && t->GetTaskType() == m_nMainTaskId)
+    if (t == m_MainTask && t->GetTaskType() == m_nMainTaskId)
         return old;
     if (!m_pSubTask->MakeAbortable(ped, 1, 0))
         return old;
-    m_MainTask = (intptr_t)t;
+    m_MainTask = t;
     m_nMainTaskId = t->GetTaskType();
     return t->Clone();
 }

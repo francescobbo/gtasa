@@ -625,7 +625,7 @@ bool CBmx::ProcessAI(int* flags) {
                 float lean = this->m_leanFwd;
                 float* bikeHandling = this->m_bikeHandling;
                 tHandlingData* handling = this->m_pHandling;
-                CVector& com = (*(CVector*)&this->m_centreOfMass);
+                CVector& com = this->m_vecCentreOfMass;
                 if (lean < 0.0f) {
                     com.y = bikeHandling[3] * lean + handling->m_vecCentreOfMass.y;
                     if ((brake == 0.0f && !(input & 0x20)) || !this->m_nNoOfContactWheels) {
@@ -706,7 +706,8 @@ bool CBmx::ProcessAI(int* flags) {
             CPhysical::ProcessControl();
             MoveSimpleBike(this);
             this->m_previousRearWheelContact = this->m_rearWheelContact;
-            (*(short*)&this->m_nNoOfContactWheels) = 0x202;
+            this->m_nNoOfContactWheels = 2;
+            this->m_rearWheelContact = 2;
             CTransmission* transmission = &this->m_pHandling->m_transmissionData;
             transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
             char* model = ((char*)gModelInfos[m_modelIndex]);

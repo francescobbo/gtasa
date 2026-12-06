@@ -951,8 +951,8 @@ bool CEntity::Func_544210() {
         Func_55fff0(n, 2, &t, gFrustumNormals_bfcf9c);
     }
     for (int i = 0; i < 2; i++) {
-        CVector c = {box[*(unsigned*)&n[i].x >> 31].x, box[*(unsigned*)&n[i].y >> 31].y,
-                     box[*(unsigned*)&n[i].z >> 31].z};
+        CVector c = {box[n[i].x < 0.0f].x, box[n[i].y < 0.0f].y,
+                     box[n[i].z < 0.0f].z};
         CVector w;
         c = *GetOffset_542e50(&w, &c);
         float d = gFrustumNormals_bfcf9c[i].x * c.x + gFrustumNormals_bfcf9c[i].y * c.y +

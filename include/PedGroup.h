@@ -113,7 +113,7 @@ public:
     CPed* Func_616970(CPed* ped, float* dist); // 0x616970 the nearest member (not ped), its squared distance in *dist
     float Func_616a20();                       // 0x616a20 the largest distance of a follower from the leader (asm: ecx = the group record)
     float Func_616ae0(CPed** out);             // 0x616ae0 the distance from the leader to its nearest follower
-    int field_0;                               // +0x0
+    CPed* field_0;                             // +0x0 the ped the group was last told to go along with
     char m_bMembersEnterLeadersVehicle;                              // +0x4 (gta-reversed, by use)
     char pad_5[3];
     CPedGroupMembership membership; // +0x8

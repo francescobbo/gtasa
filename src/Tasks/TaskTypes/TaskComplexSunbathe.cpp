@@ -8,11 +8,12 @@
 #include "PlayerPed.h"
 #include "Vehicle.h"
 #include "Entity.h"
+#include "Object.h"
 #include "DataGlobalsC.h"
 extern float g_8add80; // 0x8add80
 
 // 0x6542a0
-CTaskComplexSunbathe::CTaskComplexSunbathe(CEntity* t, unsigned char b) {
+CTaskComplexSunbathe::CTaskComplexSunbathe(CObject* t, unsigned char b) {
     m_bStartStanding = b;
     field_d = m_bBeachAnimsReferenced = m_bSunbatheAnimsReferenced = m_bAborted = 0;
     field_14.start = 0;
@@ -21,8 +22,8 @@ CTaskComplexSunbathe::CTaskComplexSunbathe(CEntity* t, unsigned char b) {
     field_14.reset = false;
     m_pTowel = t;
     if (t) {
-        t->RegisterReference(&m_pTowel);
-        ((char*)m_pTowel)[0x13c] = 5;
+        t->RegisterReference((CEntity**)&m_pTowel);
+        m_pTowel->m_objectType = 5;
     }
     m_pBeachAnimBlock = CAnimManager::GetAnimationBlock("beach");
     m_BeachAnimBlockIndex = CAnimManager::GetAnimationBlockIndex("beach");

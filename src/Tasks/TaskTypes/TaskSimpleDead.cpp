@@ -71,7 +71,7 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
             ped->DropWeapons_45d9e0();
             ped->Func_45d8f0();
         }
-        CEventDeadPed ev((CEntity*)ped, (field_c >> 1) & 1, m_TimeOfDeathMs);
+        CEventDeadPed ev(ped, (field_c >> 1) & 1, m_TimeOfDeathMs);
         GetEventGlobalGroup()->Add(&ev, false);
         CAccidentManager::GetInstance()->ReportAccident(ped);
     }

@@ -11,7 +11,7 @@
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 
 // 0x654a20
-CTaskComplexUseAttractor::CTaskComplexUseAttractor(int a0) { field_c = a0; }
+CTaskComplexUseAttractor::CTaskComplexUseAttractor(int a0) { field_c = (CPedAttractor*)(intptr_t)a0; }
 
 // 0x654a40
 int CTaskComplexUseAttractor::GetTaskType() { return 235; }
@@ -20,7 +20,7 @@ int CTaskComplexUseAttractor::GetTaskType() { return 235; }
 // 0x654a60
 void* CTaskComplexUseAttractor::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    int t = ((CPedAttractor*)(intptr_t)field_c)->GetType();
+    int t = field_c->GetType();
     if (t == 0) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         ped->field_756 += (short)(int)(r * 50.0) * 20 + 20;
@@ -30,7 +30,7 @@ void* CTaskComplexUseAttractor::CreateNextSubTask(void* p) {
         else
             ped->field_756 = 0;
     }
-    GetPedAttractorManager()->Func_608fa0(ped, (CPedAttractor*)field_c);
+    GetPedAttractorManager()->Func_608fa0(ped, field_c);
     return 0;
 }
 
@@ -38,7 +38,7 @@ void* CTaskComplexUseAttractor::CreateNextSubTask(void* p) {
 // 0x654b20
 void* CTaskComplexUseAttractor::ControlSubTask(void* ped) {
     if (field_c) {
-        char* e = *(char**)(field_c + 8);
+        char* e = (char*)field_c->m_Entity;
         if (e && (*(unsigned char*)(e + 0x36) & 7) == 4 && (*(unsigned*)(e + 0x140) & 0x400))
             m_pSubTask->MakeAbortable(ped, 0, 0);
     }

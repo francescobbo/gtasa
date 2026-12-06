@@ -3317,7 +3317,7 @@ CPhysical* CPhysical::AttachToEntity(CPhysical* e, float ox, float oy, float oz,
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         m_attachOffset[3] = *(int*)&p->x; // sic: float bits copied with an int move (0x55e370 matches)
         m_attachOffset[4] = *(int*)&p->y; // sic: float bits copied with an int move (0x55e370 matches)
-        m_attachOffset[5] = *(int*)&p->z;
+        m_attachOffset[5] = *(int*)&p->z; // sic: float bits copied with an int move (0x55e370 matches)
     } else {
         m_attachOffset[3] = *(int*)&rx;
         m_attachOffset[4] = *(int*)&ry;
@@ -3403,7 +3403,7 @@ bool CPhysical::ProcessCollisionSectors() {
         CPed* ped = (CPed*)this;
         if (((intptr_t)m_attachedTo) == 0 && !(m_physicalFlags & 0x19000)) {
             ped->m_standingOnEntity = (void*)(intptr_t)(0);
-            if (*(unsigned char*)&ped->m_nPedFlags & 1)
+            if (*(unsigned char*)&ped->m_nPedFlags & 1) // sic: byte read (0x55e750 matches)
                 ped->m_nPedFlags = ped->m_nPedFlags & ~1u | 2;
         }
     }

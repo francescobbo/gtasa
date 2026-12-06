@@ -217,7 +217,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                     m_matrix->pos.z = z <= lim ? z : lim;
                 }
             }
-            (*(CVector*)&this->field_578) = *(CVector*)nrm;
+            this->field_578 = *(CVector*)nrm;
             self[0xba] = lineCp[0][0x23];
             if (gSurfaceInfos_5fe.Func_576f10((unsigned char)lineCp[0][0x23]))
                 field_470 |= 0x20;
@@ -2057,7 +2057,7 @@ void CPed::Render() {
         if ((this->field_504) > 0 || (this->field_508) > 0)
             Func_5fb5d0();
     }
-    char* att = (*(char**)&this->m_pGogglesObject);
+    char* att = (char*)this->m_pGogglesObject;
     if (att) {
         void* h = GetAnimHierarchyFromSkinClump(this->m_rwObject);
         int i = RpHAnimIDGetIndex(h, 5);
@@ -2260,7 +2260,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     }
     {
         CVector v1 = {0.0f, 0.0f, 1.0f};
-        *(CVector*)&field_578 = v1;
+        field_578 = v1;
     }
     field_734 = 1.0f;
     field_73c = 0.0f;
@@ -2310,7 +2310,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_756 = 0;
     field_72f = 0;
     m_nTimeTillWeNeedThisPed = 0;
-    field_590 = (void*)(intptr_t)(0);
+    field_590 = 0;
     for (int k = 0; k < 6; k++)
         ((int*)&m_pWeaponObject)[k] = 0; // clears the six dwords (field_4f4..field_508): a 32-bit layout assumption, see notes.md
     field_788 = 0;

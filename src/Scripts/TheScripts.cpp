@@ -340,7 +340,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                 if (pool->IsFreeAt(i))
                     continue;
                 CPed* ped = &pool->objects[i];
-                if (ped->m_createdBy != 1 || (ped->m_flags & 0x800) || ((*(char*)&ped->field_470) & 8))
+                if (ped->m_createdBy != 1 || (ped->m_flags & 0x800) || (ped->field_470 & 8))
                     continue;
                 if (Func_469e00(ped))
                     continue;
@@ -453,7 +453,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                 if (pool->IsFreeAt(i))
                     continue;
                 CPed* ped = &pool->objects[i];
-                if (ped->m_createdBy != 1 || (ped->m_flags & 0x800) || ((*(char*)&ped->field_470) & 8))
+                if (ped->m_createdBy != 1 || (ped->m_flags & 0x800) || (ped->field_470 & 8))
                     continue;
                 if (Func_469e00(ped))
                     continue;
@@ -525,7 +525,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                 RemoveFromList(&gActiveScripts_8a0);
                 AddToList(&gIdleScripts_8a0);
                 Shutdown();
-                CEventAttractor ev((char*)fx, ent, true);
+                CEventAttractor ev((C2dEffect*)fx, ent, true);
                 (&ev)->field_e = 0xe9;
                 ped->GetIntelligence()->GetEventGroup()->Add(&ev, true);
                 ped->GetIntelligence()->m_eventScanner.m_attractorScanner.m_pEffectInUse = (char*)fx; // 0x61dcc0
@@ -2695,7 +2695,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
                 if (gPedPool->IsFreeAt(i))
                     continue;
                 CPed* ped = &gPedPool->objects[i];
-                if (!((char*)ped) || ped->m_createdBy != 1 || (ped->m_flags & 0x800) || ((*(char*)&ped->field_470) & 8))
+                if (!((char*)ped) || ped->m_createdBy != 1 || (ped->m_flags & 0x800) || (ped->field_470 & 8))
                     continue;
                 if (Func_469e00(ped) || (ped->m_nPedFlags & 0x100) || FindPedGroupOf(((char*)ped)))
                     continue;
@@ -5607,7 +5607,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
                 int handle = pool->GetRef(ped);
                 if (handle == g_abf014)
                     continue;
-                if (ped->m_createdBy != 1 || (ped->m_flags & 0x800) || ((*(char*)&ped->field_470) & 8))
+                if (ped->m_createdBy != 1 || (ped->m_flags & 0x800) || (ped->field_470 & 8))
                     continue;
                 if (Func_469e00(ped))
                     continue;
@@ -7652,7 +7652,7 @@ bool IsPedStopped(char* ped_) {
             GetAssociation((char*)ped->m_rwObject,0x74) || GetAssociation((char*)ped->m_rwObject,0x76))
             return false;
     }
-    if (ped->m_nMoveState < 4 && !(ped->m_nPedFlags & 0x600) && ((*(char*)&ped->m_nPedFlags) & 1) &&
+    if (ped->m_nMoveState < 4 && !(ped->m_nPedFlags & 0x600) && ((*(char*)&ped->m_nPedFlags) & 1) && // sic: byte read (0x48b640 matches)
         ped->field_4d8 == 0.0f && ped->field_4dc == 0.0f)
         return true;
     return false;
@@ -7709,7 +7709,7 @@ void CleanUpThisPed(char* ped_) {
     if (!((char*)ped) || ped->m_createdBy != 2)
         return;
     ped->SetCharCreatedBy(1);
-    if ((*(char*)&ped->field_478) & 0x10) {
+    if (ped->field_478 & 0x10) {
         gPopulationCounts[0]--;
         return;
     }

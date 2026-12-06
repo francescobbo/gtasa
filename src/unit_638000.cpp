@@ -225,13 +225,13 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
     }
     if (bestIdx < 0) return 0;
     CCoverPoint* out = &gCoverPoints[bestIdx];
-    int* s = &out->field_14;
-    if (out->field_14 == param_1) return (unsigned char*)out;
+    CPed** s = &out->field_14;
+    if (out->field_14 == (CPed*)(intptr_t)param_1) return (unsigned char*)out;
     if (out->field_14 == 0) {
-        out->field_14 = param_1;
+        out->field_14 = (CPed*)(intptr_t)param_1;
         ((CEntity*)(intptr_t)param_1)->RegisterReference((CEntity**)(s));
     } else if (out->field_18 == 0) {
-        out->field_18 = param_1;
+        out->field_18 = (CPed*)(intptr_t)param_1;
         ((CEntity*)(intptr_t)param_1)->RegisterReference((CEntity**)(s + 1));
     }
     return (unsigned char*)out;
@@ -246,7 +246,7 @@ float __CIsqrt(float x); // 0x853d40 sqrt-like (x87 argument in the original)
 // draft: for record r (owner `who`), writes the point of its entity (type 1), the nearest of two
 // candidate points (type 2) or its own position (type 3) to out. Returns false when no point fits.
 bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
-    if (r->field_18 != (intptr_t)who && r->field_14 != (intptr_t)who) return false;
+    if ((CEntity*)r->field_18 != who && (CEntity*)r->field_14 != who) return false;
     switch (r->used) {
         case 1: {
             CEntity* e = r->entity;
@@ -694,13 +694,12 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // 0x6387f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CCoverPoint::Func_6387f0(CPed* ped) {
-    int param_2 = (intptr_t)ped;
-    int param_1 = (intptr_t)this;
+    CPed* param_2 = ped;
     int iVar1;
-    int* piVar2;
+    CPed** piVar2;
 
     iVar1 = 0;
-    piVar2 = (int*)(param_1 + 0x14);
+    piVar2 = &field_14;
     while (true) {
         if (*piVar2 == param_2) {
             return;
@@ -712,7 +711,7 @@ void CCoverPoint::Func_6387f0(CPed* ped) {
             return;
         }
     }
-    piVar2 = (int*)(param_1 + 0x14 + iVar1 * 4);
+    piVar2 = &field_14 + iVar1;
     *piVar2 = param_2;
     (gta_missing_at(0x638820, "unwritten call in bulk reconstruction"));
     return;

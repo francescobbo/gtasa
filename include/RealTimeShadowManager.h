@@ -39,9 +39,11 @@ struct CRealTimeShadow {
         blur = 0;
         extraBlur = 0;
         field_4 = 0;
+        field_5 = 0;
     }
     void* owner;               // +0x0
-    short field_4;             // +0x4
+    char field_4;              // +0x4 wanted this frame (Update fades the shadow in while set, else out)
+    char field_5;              // +0x5 fade 0..100 (percent of the intensity)
     CShadowCamera cam;     // +0x8
     char blur;                 // +0x10
     CShadowCamera blurCam; // +0x14

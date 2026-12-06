@@ -72,7 +72,7 @@ CTaskSimpleFight::~CTaskSimpleFight() {
 bool CTaskSimpleDuck::Func_63bc20() {
     if ((((this->field_1c == 0.0) && (this->field_20 == 0.0)) &&
          (this->field_10 != 0)) &&
-        (((1.0 <= *(float*)(this->field_10 + 0x18) && (this->field_18[1] == '\0')) && (this->m_ShotWhizzingCounter < 1)))) {
+        (((1.0 <= this->field_10->blendAmount && (this->field_18[1] == '\0')) && (this->m_ShotWhizzingCounter < 1)))) {
         return 0;
     }
     return 1;
@@ -81,7 +81,7 @@ bool CTaskSimpleDuck::Func_63bc20() {
 // 0x63bc70
 bool CTaskSimpleDuck::Func_63bc70() {
     if ((((this->field_1c == 0.0) && (this->field_10 != 0)) &&
-         (1.0 <= *(float*)(this->field_10 + 0x18))) &&
+         (1.0 <= this->field_10->blendAmount)) &&
         ((this->field_18[1] == '\0' && (this->m_ShotWhizzingCounter < 1)))) {
         return 0;
     }
@@ -356,7 +356,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         if (r == 0xcd) return 0;
     }
     if (((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->GetTaskFighting() != 0) {
-        unsigned int uVar10 = (*(unsigned char*)&this->field_25);
+        unsigned int uVar10 = (unsigned char)this->field_25;
         unsigned int uVar5 = (unsigned char)this->m_nComboSet;
         void* fightTask = ((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->GetTaskFighting();
         if (Func_63be90((int)(intptr_t)fightTask, param_3, param_2, uVar5, uVar10)) {

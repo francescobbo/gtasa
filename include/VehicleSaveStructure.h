@@ -21,7 +21,7 @@ public:
     short m_nAlarmState;         // +0x4e vehicle +0x45c (gta-reversed, by use)
     unsigned char m_nMaxPassengers; // +0x50 vehicle +0x488 (gta-reversed, by use)
     char pad_51[3];
-    int field_54; // +0x54 vehicle +0x494
+    float field_54; // +0x54 vehicle +0x494 (m_steerAngle, a float)
     float field_58; // +0x58 vehicle +0x49c (m_gasPedal, a float: Construct and Extract copy it as one)
     float field_5c; // +0x5c vehicle +0x4a0 (m_brakePedal)
     int m_nVehicleUpperFlags; // +0x60 vehicle +0x428 (gta-reversed, by use)

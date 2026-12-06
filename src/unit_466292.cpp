@@ -275,7 +275,8 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     veh->m_autoPilot.m_speed = 0.0f;
                     veh->m_vehicleFlagBytes[0] &= 0xe7;
                     bool onFire = false;
-                    (*(unsigned short*)&veh->m_autoPilot.m_nCarMission) = 0;
+                    veh->m_autoPilot.m_nCarMission = 0;
+                    veh->m_autoPilot.m_nTempAction = 0;
                     veh->m_autoPilot.m_nCurrentLane = 0;
                     veh->m_autoPilot.m_nNextLane = 0;
                     veh->m_autoPilot.m_nCruiseSpeed = 0;

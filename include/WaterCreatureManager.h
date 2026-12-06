@@ -22,7 +22,7 @@ struct WaterCreature_c : CFxListItem {
     unsigned short m_wSpeedChangeTotalTime;                              // +0x12 (gta-reversed int16; this code reads it unsigned)
     float m_fDefaultSpeed;                                               // +0x14 (gta-reversed, by offset)
     float m_fCurSpeed;                                                   // +0x18 (gta-reversed, by offset)
-    int field_1c;                                                        // +0x1c (0x71e840 tests it)
+    WaterCreature_c* field_1c;                                           // +0x1c the followed creature (0x71e840 tests it; Init stores the leader; Update reads its +0x8 object, +0xe, +0x14, +0x18)
     CVector m_vecOffsetFromFollowed;                                     // +0x20 (gta-reversed, by offset; x, y, z floats)
     float m_fHeading;                                                    // +0x2c (gta-reversed, by offset)
     unsigned char m_bChangedDir;                                         // +0x30 (gta-reversed bool, by offset)

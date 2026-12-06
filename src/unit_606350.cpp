@@ -1205,7 +1205,7 @@ queued:
     CTask* t;
     if (IsAtHeadOfQueue((intptr_t)ped)) {
         if (GetType() == 7)
-            t = new CTaskComplexUsePairedAttractor((intptr_t)this);
+            t = new CTaskComplexUsePairedAttractor(this);
         else
             t = new CTaskComplexUseAttractor((intptr_t)this);
     } else {
@@ -1384,7 +1384,7 @@ matched:
     CTask* t;
     if (found->IsAtHeadOfQueue((intptr_t)ped)) {
         if (found->GetType() == 7)
-            t = new CTaskComplexUsePairedAttractor((intptr_t)found);
+            t = new CTaskComplexUsePairedAttractor(found);
         else
             t = new CTaskComplexUseAttractor((intptr_t)found);
     } else {

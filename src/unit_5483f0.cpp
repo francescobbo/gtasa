@@ -2295,7 +2295,7 @@ bool CMouseControllerState::HasInput() {
 CMouseControllerState CMouseSettings::Func_54fd90() {
     CMouseControllerState r;
     r.z = 0.0f;
-    *(int*)&r.lmb = 0; // bytes 0..3: buttons 1..3 present, wheel up
+    r.lmb = 0, r.rmb = 0, r.mmb = 0, r.wheelUp = 0; // buttons 1..3 present, wheel up
     r.x = 0.0f;
     r.wheelDown = 0;
     r.x1 = 0;

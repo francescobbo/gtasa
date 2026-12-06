@@ -101,7 +101,7 @@ static inline bool InGroup_617(CPedGroup* g, CPed* o) {
 class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
     CPed* leader = g->membership.leader;
     if (leader) {
-        CTaskGoToVehicleAndLean task((CVehicle*)((CEventLeanOnVehicle*)e)->m_vehicle, ((CEventLeanOnVehicle*)e)->m_leanAnimDurationInMs);
+        CTaskGoToVehicleAndLean task(((CEventLeanOnVehicle*)e)->m_vehicle, ((CEventLeanOnVehicle*)e)->m_leanAnimDurationInMs);
         {
             CTaskSimpleNone none; // unused, the original builds one here too (sic)
             g->intel.SetTask_612fe0(leader, (CTask*)&task, g->intel.pairs_c, -1, false);
@@ -225,7 +225,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
         if (q && q != best)
             gIkMgr.Func_636750(g_str_8b74e0, q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
-    g->field_0 = (intptr_t)o;
+    g->field_0 = o;
     return 0;
 }
 
@@ -279,7 +279,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
         if (q && q != best)
             gIkMgr.Func_636750(g_str_8b74f0, q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
-    g->field_0 = (intptr_t)o;
+    g->field_0 = o;
     return 0;
 }
 
@@ -436,7 +436,7 @@ class CTaskAllocator* Func_616ee0(CEvent* e, CPedGroup* g, CPed* p) {
     for (int i = 0; i < 7; i++)
         if (pm->members[i] == o)
             return 0;
-    if (pm->leader == o || o == (CPed*)g->field_0 || g->membership.IsMember(o))
+    if (pm->leader == o || o == g->field_0 || g->membership.IsMember(o))
         return 0;
     if (task == 0x5e2)
         return Func_615fd0(g, o, p);
@@ -450,7 +450,7 @@ class CTaskAllocator* Func_616ee0(CEvent* e, CPedGroup* g, CPed* p) {
 // 0x616fb0
 class CTaskAllocator* Func_616fb0(CEvent* e, CPedGroup* g, CPed* p) {
     int task = ((CEventSexyPed*)e)->field_e;
-    CPed* o = (CPed*)((CEventSexyPed*)e)->field_14;
+    CPed* o = ((CEventSexyPed*)e)->field_14;
     if (!o || InGroup_617(g, o))
         return 0;
     if (g == PlayerGroup_617())
@@ -652,7 +652,7 @@ CTaskAllocator* Func_617a20(CEvent* e, CPedGroup* g, CPed* p) {
 // attack (+0x2d0); 0x5e7 leaves the vehicles (0x614eb0)
 // 0x617aa0
 CTaskAllocator* Func_617aa0(CEvent* e, CPedGroup* g, CPed* p) {
-    CPed* src = (CPed*)((CEventDraggedOutCar*)e)->m_CarJacker;
+    CPed* src = ((CEventDraggedOutCar*)e)->m_CarJacker;
     if (!src || (src->m_type & 7) != 3)
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
@@ -1143,7 +1143,7 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     yaw = LimitAngle(yaw - m_ped->m_fCurrentRotation);
     m_flags = (m_flags & ~1) | 2;
     void* h = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
-    int i = RpHAnimIDGetIndex(h, *(int*)(((char*)m_ped->field_488[16]) + 0x14));
+    int i = RpHAnimIDGetIndex(h, m_ped->field_488[16]->nodeId);
     float* m = (float*)RwMatrixCreate();
     float* src = (float*)(RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
     for (int k = 0; k < 16; k++)
@@ -1172,7 +1172,7 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
         axis.y = -(float)sin(ang);
         axis.z = (float)cos(ang);
     }
-    void* bone = *(void**)(((char*)m_ped->field_488[1]) + 0x10);
+    void* bone = m_ped->field_488[1]->frame;
     RwFrameRotate_81ffd0(bone, &axis, (float)(field_8 * 180.0 / (double)PI), 2);
     RwFrameRotate_81ffd0(bone, &g_9456dc, (float)(field_4 * 180.0 / (double)PI), 2);
     m_ped->field_470 |= 0x4000;
@@ -1245,10 +1245,10 @@ void CPedIK::Func_619f90(CVector* target) {
     }
     if (g_945718) {
         double h = a * 0.5;
-        RwFrameRotate_81ffd0(*(void**)(((char*)p->field_488[17]) + 0x10), &g_9456dc, (float)(h * 180.0 / (double)PI), 2);
+        RwFrameRotate_81ffd0(p->field_488[17]->frame, &g_9456dc, (float)(h * 180.0 / (double)PI), 2);
         a = (float)h;
     }
-    RwFrameRotate_81ffd0(*(void**)(((char*)m_ped->field_488[1]) + 0x10), &g_9456dc, (float)(a * 180.0 / (double)PI), 2);
+    RwFrameRotate_81ffd0(m_ped->field_488[1]->frame, &g_9456dc, (float)(a * 180.0 / (double)PI), 2);
 }
 
 // 0x61a140

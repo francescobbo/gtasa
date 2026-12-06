@@ -1205,10 +1205,10 @@ void InitMarkers3d_751540() {
         p->m_IsActive = 0;
         p->id = 0;
         p->roofZ = 65535.0f;
-        p->r = 0xff;
-        p->g = 0xff;
-        p->b = 0xff;
-        p->a = 0xff;
+        p->m_colour.r = 0xff;
+        p->m_colour.g = 0xff;
+        p->m_colour.b = 0xff;
+        p->m_colour.a = 0xff;
         p->startTime = 0;
         p->roofTestPos.z = 0;
     }
@@ -1421,10 +1421,10 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
     stdSize = size;
     this->pulseFrac = pulseFrac;
     roofZ = 65535.0f;
-    this->r = r;
-    this->g = g;
-    this->b = b;
-    this->a = a;
+    this->m_colour.r = r;
+    this->m_colour.g = g;
+    this->m_colour.b = b;
+    this->m_colour.a = a;
     this->pulse = pulse;
     this->rotRate = rotRate;
     startTime = gTimeMs;
@@ -1452,7 +1452,8 @@ void Render3dMarkers() {
                 if (gCamera.IsSphereVisibleM(&mk->mat.pos, 2.0f, gCamMatInv_751))
                     mk->Render();
             gNumActiveMarkers++;
-            *(short*)&mk->placed = 0;
+            mk->placed = 0;
+            mk->m_IsActive = 0;
         } else if (mk->atomic) {
             char* a = mk->atomic;
             mk->startTime = 0;
@@ -1509,11 +1510,11 @@ static inline void SizeAndAlpha_751(C3dMarker* m, unsigned short type, float dis
     }
     if (type != 3) {
         if (12.0 + size <= dist)
-            m->a = a;
+            m->m_colour.a = a;
         else if (dist <= size + 1.0)
-            m->a = a * 0.6499999761581421;
+            m->m_colour.a = a * 0.6499999761581421;
         else
-            m->a = a * (1.0 - (12.0 + size - dist) * 0.3500000238418579 / 11.0);
+            m->m_colour.a = a * (1.0 - (12.0 + size - dist) * 0.3500000238418579 / 11.0);
     }
 }
 // places the marker `id` of `type` at pos this frame (the same one again, a free one, or for types
@@ -1715,7 +1716,7 @@ void C3dMarker::Render() {
     unsigned char al = (unsigned char)mk[0x5b];
     if (al == gLastMarkerAlpha_94d4a4)
         mk[0x5b] = al > 0x7f ? al - 1 : al + 1;
-    *(int*)((char*)this->material + 4) = (*(int*)&this->r);
+    *(CRGBA*)((char*)this->material + 4) = this->m_colour;
     gLastMarkerAlpha_94d4a4 = (unsigned char)mk[0x5b];
     Func_762a80(this->brightness);
     RwRenderStateSet(8, 0);

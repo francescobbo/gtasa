@@ -1087,14 +1087,14 @@ unsigned int CDamageManager::GetAeroplaneCompStatus(char param_2) {
 // 0x6f6470
 void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float param_4) {
     unsigned short* param_1 = (unsigned short*)this;
-    (*(unsigned int*)&this->field_2) = *(unsigned int*)&param_4;
+    this->field_4 = param_4; // the asm 0x6f6481 stores the float argument at +4 (the old +2 store was a misreading)
     *param_1 = param_2;
     param_1[1] = param_3;
-    this->field_4 = 0.0f;
-    this->field_c = 0.0f;
-    this->field_14 = 0.0f;
     this->field_8 = 0.0f;
     this->field_c = 0.0f;
+    this->field_10 = 0.0f;
+    this->field_14 = 0.0f;
+    this->field_18 = 0.0f;
     this->field_1c = 0.0f;
     return;
 }

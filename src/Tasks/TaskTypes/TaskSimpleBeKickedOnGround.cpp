@@ -8,7 +8,7 @@
 // 0x63f830
 CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
     field_8 = 0;
-    field_c = (void*)(intptr_t)(0);
+    field_c = nullptr;
 }
 
 // 0x63f850
@@ -20,8 +20,8 @@ void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
 // 0x63f860
 CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround() {
     if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->blendDelta = g_8a2590;
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_c->blendDelta = g_8a2590;
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -72,12 +72,10 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
     }
     puVar3 = FirstAssocWithFlag((int)(*(int*)(param_2 + 0x18)), (unsigned short)(0x800));
     piVar4 = (int*)CAnimManager::BlendAnimation((void*)(intptr_t)(*(int*)(param_2 + 0x18)),(int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int*)0x0) & 3) + 0x24), (float)(g_8a251c));
-    this->field_c = (void*)piVar4;
-    ((CAnimBlendAssociation*)((intptr_t)piVar4))->SetCurrentTime((float)(0.0));
-    puVar1 = (unsigned short*)(((intptr_t)this->field_c) + 0x2e);
-    *puVar1 = *puVar1 | 1;
-    puVar1 = (unsigned short*)(((intptr_t)this->field_c) + 0x2e);
-    *puVar1 = *puVar1 & 0xfff7;
+    this->field_c = (CAnimBlendAssociation*)piVar4;
+    this->field_c->SetCurrentTime((float)(0.0));
+    this->field_c->flags = this->field_c->flags | 1;
+    this->field_c->flags = this->field_c->flags & 0xfff7;
     bVar2 = Func_54d790();
     if (bVar2 != 0) {
         local_10 = 0;
@@ -88,7 +86,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
         iVar7 = RpHAnimHierarchyGetMatrixArray((int)(uVar5));
         RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
     }
-    ((CAnimBlendAssociation*)(this->field_c))->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_63f930, (void*)(intptr_t)param_1);
+    this->field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_63f930, (void*)(intptr_t)param_1);
     return;
 }
 
@@ -100,15 +98,14 @@ bool CTaskSimpleBeKickedOnGround::MakeAbortable(void* param_2, int param_3, void
     unsigned short* puVar1;
 
     if ((param_3 != 1) && (param_3 != 2)) {
-        if (((intptr_t)this->field_c) != 0) {
-            puVar1 = (unsigned short*)(((intptr_t)this->field_c) + 0x2e);
-            *puVar1 = *puVar1 | 4;
-            *(unsigned int*)(((intptr_t)this->field_c) + 0x1c) = -4.0f;
+        if (this->field_c != 0) {
+            this->field_c->flags = this->field_c->flags | 4;
+            *(unsigned int*)&this->field_c->blendDelta = -4.0f; // sic: converted to an integer
         }
         return 0;
     }
-    if ((this->field_c) != (void*)0x0) {
-        ((CAnimBlendAssociation*)(this->field_c))->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (this->field_c != nullptr) {
+        this->field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         this->field_c = 0;
     }
     return 1;

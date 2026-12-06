@@ -93,3 +93,27 @@ struct tReplayPedUpdateBlock {
     char pad_32[2];
 };
 typedef char tReplayPedUpdateBlock_size_check[sizeof(tReplayPedUpdateBlock) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
+
+// Other replay records (layouts from the cases of 0x463c50, which reads them).
+struct tReplayWeatherBlock { // type 7, 8 bytes
+    unsigned char type, oldWeather, newWeather;
+    char pad_3;
+    float interp; // +0x4
+};
+struct tReplayTimeMsBlock { // type 9, 8 bytes
+    unsigned char type;
+    char pad_1[3];
+    unsigned int timeMs; // +0x4
+};
+struct tReplayCameraBlock { // type 0xc, 0x10 bytes
+    unsigned char type;
+    char pad_1[3];
+    int field_4;   // +0x4
+    float field_8; // +0x8
+    unsigned char area, flags; // +0xc, +0xd
+};
+struct tReplayRemoveBlock { // type 0xd / 0xe, 4 bytes
+    unsigned char type;
+    char pad_1;
+    short index; // +0x2
+};

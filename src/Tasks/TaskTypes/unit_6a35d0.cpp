@@ -225,7 +225,7 @@ CTask* CTaskComplexJump::Clone() {
 // 0x6a8620 target: ??_GCTaskSimpleFall@@UAEPAXI@Z
 // (body of the deleting dtor; the ~ body is the one below)
 CTaskSimpleFall::~CTaskSimpleFall() {
-    if (field_14) ((CAnimBlendAssociation*)field_14)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (field_14) field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x6a9260 target: ??_GCTaskSimpleJump@@UAEPAXI@Z

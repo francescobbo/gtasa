@@ -53,7 +53,7 @@ int CTaskComplexFleeEntity::GetTaskType() { return 909; }
 // 0x683590
 CTaskComplexFleeEntity::~CTaskComplexFleeEntity() {
     if (m_entity) {
-        ((CEntity*)m_entity)->CleanUpOldReference((CEntity**)&m_entity);
+        m_entity->CleanUpOldReference(&m_entity);
         return;
     }
 }
@@ -89,8 +89,8 @@ void* CTaskComplexFleeEntity::CreateFirstSubTask(void* ped) {
     char* self = (char*)this;
     g_c97e88.Add(0xd, (CPed*)ped);
     if (!gIkMgr.Func_635f30((CPed*)ped)) {
-        int prio = (*(unsigned char*)((((char*)this->m_entity)) + 0x36) & 7) == 3 ? 5 : -1;
-        gIkMgr.Func_636750("TaskFleeEntity", (CPed*)ped, (CEntity*)this->m_entity, 3000, prio, 0, 1, g_8a1f3c, 500, 3, 0);
+        int prio = this->m_entity->m_type == 3 ? 5 : -1;
+        gIkMgr.Func_636750("TaskFleeEntity", (CPed*)ped, this->m_entity, 3000, prio, 0, 1, g_8a1f3c, 500, 3, 0);
     }
     this->field_20 = gTimeMs;
     this->field_24 =this->m_posCheckPeriod;
@@ -519,7 +519,7 @@ CTaskComplexFleeAnyMeans::CTaskComplexFleeAnyMeans(void* e, bool a, float b, int
     m_shootWhileFleeing = a;
     m_shootTime = d;
     m_shootRecoverTime = g;
-    field_50 = (void*)(intptr_t)(0);
+    field_50 = 0;
     if (m_fleeFrom) m_fleeFrom->RegisterReference(&m_fleeFrom);
 }
 
@@ -687,11 +687,12 @@ extern char gVtbl_CTaskComplexFleeEntity[]; // 0x8ba844
 // 0x683500
 CTaskComplexFleeEntity::CTaskComplexFleeEntity(void* e, bool a, float b, int c, int d, float f) : CTaskComplex() {
     char* self = (char*)this;
-    (this->m_entity) = e;
+    (this->m_entity) = (CEntity*)e;
     this->m_time = c;
     this->field_20 = 0;
     this->field_24 =0;
-    (*(unsigned short*)&this->field_28) = 0;
+    this->field_28 = 0;
+    this->field_29 = 0;
     this->m_safeDistance = b;
     this->m_pedScream = (unsigned char)a;
     this->m_posCheckPeriod = d;
@@ -846,7 +847,7 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
             int v = (int)((float)rnd * g_8a1cf8 * g_8a24b0 + 0.5f) & 0xff;
             return new CTaskComplexWanderFlee(7, (unsigned char)v);
         } else if (type == 0x2be) {
-            return new CTaskComplexStealCar((CVehicle*)(intptr_t)(this->field_50));
+            return new CTaskComplexStealCar(this->field_50);
         } else if (type == 0x2d4) {
             return new CTaskComplexCarDriveMission((int)(intptr_t)*(void**)((char*)ped + 0x58c), 0, 1, 3, g_8a1bc4);
         } else if (type == 0x385) {
@@ -855,7 +856,7 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
             char* tbl = (char*)((void*)gModelInfos[*(short*)(v + 0x22)]);
             float r = *(float*)(*(char**)(tbl + 0x14) + 0x24) + g_8a1e18;
             CVector zero = {0.0f, 0.0f, 0.0f};
-            return new CTaskComplexGoToPointShooting(6, (CVector*)(intptr_t)pos, (CEntity*)(intptr_t)(this->field_50), zero, r, g_8bae0c);
+            return new CTaskComplexGoToPointShooting(6, (CVector*)(intptr_t)pos, (CEntity*)this->field_50, zero, r, g_8bae0c);
         }
     } else if (type == 0x3a0) {
         return new CTaskComplexFleeShooting(this->m_fleeFrom, this->m_pedScream, this->m_safeDistance, this->m_time, this->m_shootTime, this->m_shootRecoverTime, this->m_posCheckPeriod, this->m_posChangeTolerance);
@@ -905,7 +906,7 @@ void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
                 (this->field_50) = 0;
                 return ((void*(__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
             }
-            return new CTaskComplexStealCar((CVehicle*)(intptr_t)(this->field_50));
+            return new CTaskComplexStealCar(this->field_50);
         case 0x390:
         case 0x3a0:
         default:

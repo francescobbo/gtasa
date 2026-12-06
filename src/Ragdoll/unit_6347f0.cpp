@@ -337,9 +337,7 @@ void CIKBone::Func_635130(bool param_2, bool param_3, bool param_4) {
     CIKBoneRec* psVar1;
     int iVar2;
     int iVar3;
-    unsigned int* puVar4;
-    unsigned int* puVar5;
-    unsigned int local_2c[10];
+    CIKBoneRec local_2c;
 
     if (gLayoutDraft_946360 == '\0') {
         iVar2 = 0;
@@ -351,24 +349,18 @@ void CIKBone::Func_635130(bool param_2, bool param_3, bool param_4) {
         } while ((intptr_t)psVar1 < ((uintptr_t)&gLayoutDraft_946360));
         iVar2 = -1;
     LAB_00635165:
-        puVar4 = (unsigned int*)(g_945e60 + iVar2);
-        puVar5 = local_2c;
-        for (iVar3 = 10; iVar3 != 0; iVar3 = iVar3 + -1) {
-            *puVar5 = *puVar4;
-            puVar4 = puVar4 + 1;
-            puVar5 = puVar5 + 1;
-        }
+        local_2c = g_945e60[iVar2];
         if (param_2 != '\0') {
-            (*(unsigned int*)&this->field_88) = local_2c[1];
-            (*(unsigned int*)&this->field_7c) = local_2c[1];
+            this->field_88 = local_2c.c[0];
+            this->field_7c = local_2c.c[0];
         }
         if (param_3 != '\0') {
-            (*(unsigned int*)&this->field_8c) = local_2c[2];
-            (*(unsigned int*)&this->field_80) = local_2c[2];
+            this->field_8c = local_2c.c[1];
+            this->field_80 = local_2c.c[1];
         }
         if (param_4 != '\0') {
-            (*(unsigned int*)&this->field_90) = local_2c[3];
-            this->field_84 = *(float*)&local_2c[3]; // local_2c is the bit copy of a table row (c[2] of CIKBoneRec)
+            this->field_90 = local_2c.c[2];
+            this->field_84 = local_2c.c[2];
         }
     }
     return;

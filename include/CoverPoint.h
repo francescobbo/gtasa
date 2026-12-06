@@ -17,7 +17,7 @@ struct CCoverPoint {
     char pad_3;
     CVector pos;     // +0x4 (gta-reversed m_PointOnMap)
     CEntity* entity; // +0x10 registered reference (gta-reversed m_CoverEntity)
-    int field_14;    // +0x14 (gta-reversed m_CoveredPeds[0])
-    int field_18;    // +0x18 (gta-reversed m_CoveredPeds[1])
+    CPed* field_14;  // +0x14 (gta-reversed m_CoveredPeds[0])
+    CPed* field_18;  // +0x18 (gta-reversed m_CoveredPeds[1])
 };
 typedef char CCoverPoint_size_check[sizeof(CCoverPoint) == 0x1c || sizeof(void*) != 4 ? 1 : -1];

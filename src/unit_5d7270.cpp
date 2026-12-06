@@ -1259,9 +1259,11 @@ void CCamera::Func_5d99d0() {
     this->field_d0 = 0.0f;
     this->m_bJustCameOutOfGarage = 0;
     this->field_cc = 0.0f;
-    (*(short*)&this->m_bDoingSpecialInterp) = 0;
+    this->m_bDoingSpecialInterp = 0;
+    this->field_50 = 0;
     this->field_19 = 0;
-    (*(int*)&this->m_nModeForTwoPlayersSeparateCars) = 0x310032;
+    this->m_nModeForTwoPlayersSeparateCars = 0x32;
+    this->m_nModeForTwoPlayersSameCarShootingAllowed = 0x31;
     this->m_nModeForTwoPlayersSameCarShootingNotAllowed = 3;
     this->m_nModeForTwoPlayersNotBothInCar = 0x30;
     this->field_3d = 0;
@@ -1278,7 +1280,8 @@ void CCamera::Func_5d99d0() {
         this->field_958->RegisterReference((CEntity**)(this_ + 0x958));
     this->field_23 = 0;
     this->m_fScreenReductionPercentage = 0.0f;
-    (*(short*)&this->field_3c) = 0;
+    this->field_3c = 0;
+    this->field_3d = 0;
     this->field_148 = 0.0f;
     this->field_56 = 0;
     this->field_154 = 1.0f;
@@ -1302,7 +1305,10 @@ void CCamera::Func_5d99d0() {
     this->m_nTypeOfSwitch = 0x1;
     this->m_nModeToGoTo = 0x4;
     this->m_bJust_Switched = 0;
-    (*(int*)&this->m_bUseSpecialFovTrain) = 0;
+    this->m_bUseSpecialFovTrain = 0;
+    this->field_37 = 0;
+    this->m_bUseScriptZoomValuePed = 0;
+    this->m_bUseScriptZoomValueCar = 0;
     ((CMatrix*)(this_ + 0x974))->Func_5b1320(1.0f);
     this->field_34 = 0;
     this->field_24 = 0;

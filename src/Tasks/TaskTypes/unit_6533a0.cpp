@@ -21,7 +21,7 @@ int CTaskSimpleStandUp::GetTaskType() { return 222; }
 // 0x6533e0
 CTaskSimpleStandUp::~CTaskSimpleStandUp() {
     if (m_anim) {
-        ((CAnimBlendAssociation*)m_anim)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        m_anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -31,22 +31,22 @@ CTaskSimpleStandUp::~CTaskSimpleStandUp() {
 bool CTaskSimpleStandUp::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2) {
         if (m_anim) {
-            ((CAnimBlendAssociation*)m_anim)->blendDelta = -1000.0f;
-            ((CAnimBlendAssociation*)m_anim)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
-            m_anim = 0;
+            m_anim->blendDelta = -1000.0f;
+            m_anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+            m_anim = nullptr;
         }
         return true;
     }
     if (prio == 1) {
         if (m_anim) {
-            ((CAnimBlendAssociation*)m_anim)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
-            m_anim = 0;
+            m_anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+            m_anim = nullptr;
         }
         return true;
     }
     if (m_anim) {
-        ((CAnimBlendAssociation*)m_anim)->flags |= 4;
-        ((CAnimBlendAssociation*)m_anim)->blendDelta = -4.0f;
+        m_anim->flags |= 4;
+        m_anim->blendDelta = -4.0f;
     }
     return false;
 }
@@ -63,7 +63,7 @@ CTaskSimpleStandUp* Func_6534c0(int a0, CTaskSimpleStandUp* p1) {
 void CTaskSimpleStandUp::Func_6534e0(void* ped) {
     CAnimBlendAssociation* anim = m_sitAfterStep ? CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0x35, 0x135, 4.0f)
                                           : CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0, 0x95, 4.0f);
-    m_anim = (intptr_t)anim;
+    m_anim = anim;
     anim->SetFinishCallback((AnimCallback)Func_6534c0, this);
 }
 

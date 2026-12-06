@@ -40,7 +40,7 @@ void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
     CVehicle* veh = (CVehicle*)((char*)ped->m_pVehicle);
     int group = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(0x182);
     CAnimBlendAssociation* a = CAnimManager::AddAnimation(ped->m_rwObject, group, 0x182);
-    field_c = (intptr_t)a;
+    field_c = a;
     a->SetFinishCallback(Func_660030, this);
 }
 
@@ -137,7 +137,7 @@ void CTaskSimpleCarDrive::Func_666fe0(CPed* ped, bool a, float distSq) {
     m_fHeadBoppingOrientation += x;
     if (64.0f > distSq && 0.0f < m_fHeadBoppingOrientation) {
         float ang = m_fRandomHeadBoppingMultiplier * m_fHeadBoppingOrientation;
-        void* frame = *(void**)(((char*)ped->field_488[2]) + 0x10); // +0x490 the head bone
+        void* frame = ped->field_488[2]->frame; // +0x490 the head bone
         if (field_38 >= 1)
             RwFrameRotate_81ffd0(frame, &g_8b9c0c_667, m_nBoppingCompletedTimes ? -ang : ang, 1);
         RwFrameRotate_81ffd0(frame, &g_8b9c00_667, field_38 == 2 ? ang : -ang, 1);
@@ -227,8 +227,8 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         float ang = 0.0f;
         if (!(0.75f > m_fBoppingProgress))
             ang = (float)((m_fBoppingProgress - 0.75) * 45.0);
-        char* bone = anim == 0xa2 ? ((char*)ped->field_488[5]) : ((char*)ped->field_488[6]); // +0x49c / +0x4a0
-        RwFrameRotate_81ffd0(*(void**)(bone + 0x10), &g_8b9c18_667, -ang, 1);
+        CAnimBlendFrameData* bone = anim == 0xa2 ? ped->field_488[5] : ped->field_488[6]; // +0x49c / +0x4a0
+        RwFrameRotate_81ffd0(bone->frame, &g_8b9c18_667, -ang, 1);
         ped->field_470 |= 0x4000;
     }
     if (gTimeMs - field_48 > 5000 && RandomRange(0, 1000) > 995) {

@@ -261,7 +261,7 @@ CTaskAllocator* Func_6165d0(CPedGroup* group, CEntity* target) {
         CTaskComplexWalkAlongsidePed task((CPed*)target, g_8a1f80);
         CTaskSimpleNone unused;
         group->intel.SetTask_612fe0(found, &task, group->intel.pairs_c, -1, false);
-        group->field_0 = (intptr_t)target;
+        group->field_0 = (CPed*)target;
     }
     return 0;
 }

@@ -1145,8 +1145,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 dirVec.y = dirY;
                 dirVec.z = dirZ;
                 CEventKnockOffBike ev((CEntity*)e, (CVector*)((char*)e + 0x44), &dirVec, 0.0f, 0.0f, 0x33, 0, 0, 0, true, false);
-                char* intel = (*(char**)&driver->m_intelligence);
-                ((CEventGroup*)(intel + 0x14))->Add(&ev, false);
+                driver->m_intelligence->GetEventGroup()->Add(&ev, false); // the event group at +0x68 (the asm 0x580e20)
                 float dir2d[2] = {dirX, dirY};
                 int quad = driver->GetDirectionQuadrant(dir2d);
                 GenerateDamageEvent((char*)driver, (char*)e, 0x33,(int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol

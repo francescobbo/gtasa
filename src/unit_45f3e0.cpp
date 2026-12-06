@@ -2132,13 +2132,13 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             case 7:
                 gOldWeather = (unsigned char)((char*)rec)[1];
                 gNewWeather = (unsigned char)((char*)rec)[2];
-                gInterp = (*(float*)&rec->matrix[0]);
+                gInterp = ((tReplayWeatherBlock*)rec)->interp;
                 param_1[0] += 8;
                 break;
             case 9:
                 if (param_3)
-                    *param_3 = (*(unsigned int*)&rec->matrix[0]);
-                gTimeMs = (*(unsigned int*)&rec->matrix[0]);
+                    *param_3 = ((tReplayTimeMsBlock*)rec)->timeMs;
+                gTimeMs = ((tReplayTimeMsBlock*)rec)->timeMs;
                 param_1[0] += 8;
                 break;
             case 10: {
@@ -2150,15 +2150,15 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 break;
             }
             case 0xc:
-                g_bfc4a4_462 = (*(int*)&rec->matrix[0]);
-                g_bfc574 = (*(float*)&rec->matrix[4]);
+                g_bfc4a4_462 = ((tReplayCameraBlock*)rec)->field_4;
+                g_bfc574 = ((tReplayCameraBlock*)rec)->field_8;
                 g_ce94e9 = ((char*)rec)[0xd] & 1;
                 g_ce94ea = ((unsigned char)((char*)rec)[0xd] >> 1) & 1;
                 gCurrArea = (unsigned char)((char*)rec)[0xc];
                 param_1[0] += 0x10;
                 break;
             case 0xd: {
-                int slot = g_9f7058[(*(short*)&rec->health)];
+                int slot = g_9f7058[((tReplayRemoveBlock*)rec)->index];
                 if (slot >= 0 && !(((unsigned char*)gVehiclePool->flags)[slot] & 0x80)) {
                     char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
                     if (v) {
@@ -2170,7 +2170,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 break;
             }
             case 0xe: {
-                int slot = g_9f7210[(*(short*)&rec->health)];
+                int slot = g_9f7210[((tReplayRemoveBlock*)rec)->index];
                 if (slot >= 0 && !(((unsigned char*)gPedPool->flags)[slot] & 0x80)) {
                     char* p = ((char*)gPedPool->objects) + slot * 0x7c4;
                     if (p) {

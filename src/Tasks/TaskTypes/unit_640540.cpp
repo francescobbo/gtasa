@@ -230,7 +230,7 @@ int CTaskSimpleStealthKill::GetTaskType() { return 1027; }
 // 0x642630
 CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
     if (m_target) {
-        m_target->CleanUpOldReference(&m_target);
+        m_target->CleanUpOldReference((CEntity**)&m_target);
     }
     if (m_anim) {
         m_anim->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
@@ -274,7 +274,7 @@ CTaskComplexSeekCoverUntilTargetDead::~CTaskComplexSeekCoverUntilTargetDead() {
         m_targetPed->CleanUpOldReference((CEntity**)&m_targetPed);
     }
     if (m_coverPed) {
-        m_coverPed->CleanUpOldReference(&m_coverPed);
+        m_coverPed->CleanUpOldReference((CEntity**)&m_coverPed);
     }
 }
 
@@ -293,7 +293,7 @@ CTask* CTaskSimpleThrowControl::Clone() { return new CTaskSimpleThrowControl(fie
 CTask* CTaskSimpleBeHitWhileMoving::Clone() { return new CTaskSimpleBeHitWhileMoving(field_c, field_10); }
 
 // 0x643200
-CTask* CTaskSimpleChoking::Clone() { return new CTaskSimpleChoking(field_8, m_IsTeargas); }
+CTask* CTaskSimpleChoking::Clone() { return new CTaskSimpleChoking((int)(intptr_t)field_8, m_IsTeargas); }
 
 // 0x643710
 CTask* CTaskComplexDestroyCarArmed::Clone() { return new CTaskComplexDestroyCarArmed(((intptr_t)m_VehToDestroy), field_58, field_5c, field_60); }
@@ -1478,7 +1478,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
         m_nLOSCheckTime = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 1000.0) + now;
     }
     if (!field_30)
-        field_30 = (intptr_t)GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
+        field_30 = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
     if (!(ped->m_nPedFlags & 0x100) || !ped->m_pVehicle || ped->m_fHealth < 1.0f) {
         MakeAbortable(ped, 1, 0);
         return true;
@@ -1543,7 +1543,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
             }
         } else {
             an->flags |= 1;
-            m_nBurstShots = (char)RandomRange(1, (int)(((CWeaponInfo*)field_30)->clipSize * 0.5));
+            m_nBurstShots = (char)RandomRange(1, (int)(field_30->clipSize * 0.5));
             m_nLastCommand = m_nNextCommand;
             m_nNextCommand = 0;
         }
@@ -1665,14 +1665,14 @@ bool CTaskSimpleStealthKill::ProcessPed(void* p) {
 // 0x6425b0
 CTaskSimpleStealthKill::CTaskSimpleStealthKill(char a, CEntity* target, int b) {
     m_bKeepTargetAlive = a;
-    m_target = target;
+    m_target = (CPed*)target;
     m_animGrpId = b;
     field_14 = 0;
     m_bIsFinished = 0;
     m_anim = 0;
     field_1c = 0;
     if (target)
-        target->RegisterReference(&m_target);
+        target->RegisterReference((CEntity**)&m_target);
 }
 
 // 0x6426a0

@@ -65,6 +65,8 @@ extern unsigned short* gPathCarLinks[];                                 // 0x9e7
 extern int gVehiclePathNodeCount_42d[];                                 // 0x9e7b54 (count per area, used by the directed car-link search)
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 static short FirstLink_42d(unsigned a) { return *(short*)(gPathNodes_42d[a & 0xffff] + (a >> 16) * 0x1c + 0x10); }
+static unsigned PackNode(const CAutoPilotNodeAddress& a) { return a.m_wAreaId | ((unsigned)a.m_wNodeId << 16); }
+static void UnpackNode(CAutoPilotNodeAddress& a, unsigned v) { a.m_wAreaId = (unsigned short)v; a.m_wNodeId = (unsigned short)(v >> 16); }
 static int NumLinks_42d(unsigned a) { return gPathNodes_42d[a & 0xffff][(a >> 16) * 0x1c + 0x18] & 0xf; }
 
 static CVector LinkNodePosition_42d(const char* node) {
@@ -992,9 +994,8 @@ void Func_431b80(CVehicle* vehicle) {
     FindNearbyDirectedRoadLink_42dbc0(vehicle, &from, &to);
     if ((unsigned short)from == 0xffff)
         return;
-    unsigned& current = (*(unsigned int*)&vehicle->m_autoPilot.m_currentAddress);
-    unsigned& next = (*(unsigned int*)&vehicle->m_autoPilot.m_startingRouteNode);
-    unsigned previous = (*(unsigned int*)&vehicle->m_autoPilot.m_endingRouteNode);
+    unsigned current = PackNode(vehicle->m_autoPilot.m_currentAddress);
+    unsigned previous = PackNode(vehicle->m_autoPilot.m_endingRouteNode);
     // sic-free: the original's chain of IsEqual tests reduces to these three (its 0x421a90 calls)
     if (from == current || to == current || to == previous) {
         v[0x3c5] = 0;
@@ -1021,7 +1022,8 @@ void Func_431b80(CVehicle* vehicle) {
     // A probe without a node buffer leaves count zero in the original, sic.
     if (count > 1 && distance < 90000.0f) {
         current = from;
-        next = to;
+        UnpackNode(vehicle->m_autoPilot.m_currentAddress, from);
+        UnpackNode(vehicle->m_autoPilot.m_startingRouteNode, to);
         Func_42d290(v);
         unsigned* route = (unsigned*)(v + 0x3f8);
         short* routeCount = (short*)(v + 0x418);
@@ -1281,7 +1283,8 @@ void GenerateOneRandomCar_431fb0() {
             else
                 cruise = (unsigned char)(int)RandomFloat(15.0f, 24.0f);
         }
-        (*(unsigned short*)&v->m_autoPilot.m_nCarMission) = 1;
+        v->m_autoPilot.m_nCarMission = 1;
+        v->m_autoPilot.m_nTempAction = 0;
         ((char*)v)[0x3b9] = 0;
     }
     if (v->m_modelIndex == 0x1a7)

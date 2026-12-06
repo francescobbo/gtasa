@@ -33,7 +33,7 @@ typedef char CProcSurfaceInfo_size_check[sizeof(CProcSurfaceInfo) == 0x48 || siz
 struct CProcObjectListItem {
     CProcObjectListItem();  // 0x5ba280
     CFxListItem m_node; // +0x0
-    int field_8;        // +0x8 the CObject*
+    CObject* field_8;   // +0x8 the placed object (gta-reversed m_Obj, a CEntity*)
     char pad_c[0x8];
 };
 

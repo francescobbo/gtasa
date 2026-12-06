@@ -323,7 +323,7 @@ void InteriorGroup_c::Init(CEntity* p_param_2, int p_param_3) {
         puVar1 = puVar1 + 1;
         iVar2 = iVar2 + -1;
     } while (iVar2 != 0);
-    field_8 = (int)(intptr_t)param_2;
+    field_8 = p_param_2;
     m_groupId = param_3;
     this->m_numInteriors = 0;
     this->m_pathSetupComplete = 0;
@@ -1305,7 +1305,8 @@ LAB_005a7fe3:
         local_8 = ((float)((int)*(char*)(iVar6 + 9) - (int)local_c) * fVar4 + (float)(int)local_c) -
                   fVar4;
         if (cVar1 < '\x03') {
-            (*(unsigned short*)&this->field_572) = 0xffff;
+            this->field_572 = (char)0xff;
+            this->field_573 = (char)0xff;
             local_1c = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 2) * fVar4 +
                        (float)(int)(*(unsigned char*)(iVar6 + 2) - 1);
             bVar2 = *(unsigned char*)(iVar6 + 3);

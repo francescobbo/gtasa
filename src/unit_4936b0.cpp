@@ -80,7 +80,8 @@ CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : 
     char* p = (char*)this;
     this->field_28.start = 0;
     this->field_28.length = 0;
-    (*(short*)&this->field_28.set) = 0;
+    this->field_28.set = 0;
+    this->field_28.reset = 0;
     this->field_34 = 0;
 }
 
@@ -104,7 +105,8 @@ CTaskComplexWanderCriminal::CTaskComplexWanderCriminal(int a, char b, char c) : 
     char* p = (char*)this;
     this->field_28.start = 0;
     this->field_28.length = 0;
-    (*(short*)&this->field_28.set) = 0;
+    this->field_28.set = 0;
+    this->field_28.reset = 0;
     this->field_34 = 0;
 }
 

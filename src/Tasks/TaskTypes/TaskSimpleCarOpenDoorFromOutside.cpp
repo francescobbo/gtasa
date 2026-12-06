@@ -14,7 +14,7 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* v
     this->m_doorOpenAngleRatio = 0.0f;
     this->m_door = door;
     t[8] = 0;
-    this->m_anim = (void*)(intptr_t)(0);
+    this->m_anim = 0;
     (this->m_veh) = veh;
     t[0x18] = b;
     t[0x19] = 0;
@@ -38,7 +38,7 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
     if (veh)
         veh->CleanUpOldReference((CEntity**)&veh);
     if ((this->m_anim))
-        ((CAnimBlendAssociation*)this->m_anim)->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
+        this->m_anim->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
     if (t[0x19]) {
         t[0x19] = 0;
         *(unsigned*)((char*)FindPlayerPed(-1) + 0x474) |= 0x4000000;
@@ -76,7 +76,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
             m_hasSetPlayerCanExitCarFlag = 1;
         }
     }
-    CAnimBlendAssociation* a = (CAnimBlendAssociation*)m_anim;
+    CAnimBlendAssociation* a = m_anim;
     veh = (CVehicle*)m_veh;
     float limit = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].field_20[0];
     float cur = a->currentTime;

@@ -2312,9 +2312,7 @@ void COnscreenTimer::Init() {
         e += sizeof(COnscreenCounterEntry);
     } while (--n);
     m_Clock.m_nVarId = 0;
-    *(int*)&m_Clock.m_szDescriptionTextKey[0] = 0;
-    *(int*)&m_Clock.m_szDescriptionTextKey[4] = 0;
-    *(short*)&m_Clock.m_szDescriptionTextKey[8] = 0;
+    memset(m_Clock.m_szDescriptionTextKey, 0, 10);
     m_Clock.m_bEnabled = 0;
     m_Clock.m_nTimerDirection = 1;
     m_Clock.m_nClockBeepCountdownSecs = 0xc;
@@ -2783,7 +2781,7 @@ bool CVehicle::Func_450e40() {
     if (m_status != 2 && m_status != 3)
         return false;
 
-    unsigned current = (*(unsigned int*)&this->m_autoPilot.m_currentAddress);
+    unsigned current = this->m_autoPilot.m_currentAddress.m_wAreaId | (this->m_autoPilot.m_currentAddress.m_wNodeId << 16); // the address as one dword
     if (!gPathNodes[current & 0xffff])
         return false;
     unsigned short next = this->m_autoPilot.m_startingRouteNode.m_wAreaId;
@@ -2992,7 +2990,7 @@ bool CPathFind::GeneratePedCreationCoors(float px, float py, float minR, float m
                 } else if (!(minOff < d) || !(maxOff > d) || !(rand() & 1))
                     continue;
                 *nodeA = *(int*)(node + 0x12);
-                *nodeB = *(int*)&other->field_12;
+                *nodeB = (unsigned short)other->field_12 | ((unsigned short)other->field_14 << 16); // (area, node) as one dword
                 *out = p;
                 bool found;
                 float gz = GroundZ(p.x, p.y, (float)(p.z + 2.0), &found, 0);

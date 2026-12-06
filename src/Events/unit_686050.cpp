@@ -4,10 +4,12 @@
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 #include "Entity.h"
+#include "Ped.h"
+#include "Vehicle.h"
 
 // 0x686050
 CEventLeanOnVehicle::CEventLeanOnVehicle(CEntity* veh, int time) {
-    m_vehicle = veh;
+    m_vehicle = (CVehicle*)veh;
     m_leanAnimDurationInMs = time;
     if (veh)
         veh->RegisterReference((CEntity**)&m_vehicle);
@@ -34,7 +36,7 @@ bool CEventLeanOnVehicle::AffectsPed(void* p) { return true; }
 // 0x6861c0 target: ??_GCEventLeanOnVehicle@@UAEPAXI@Z
 
 // 0x686230
-CEventPassObject::CEventPassObject(CEntity* e, bool b) {
+CEventPassObject::CEventPassObject(CPed* e, bool b) {
     m_giver = e;
     if (e)
         e->RegisterReference((CEntity**)&m_giver);

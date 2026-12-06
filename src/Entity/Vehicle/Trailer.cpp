@@ -487,7 +487,7 @@ extern float g_94b4f8;     // 0x94b4f8
 // (redeclaration of Func_545010 dropped: stubbed above)
 unsigned int RwMalloc(int size, int zero);                                                                                                       // 0x778660
 float __fastcall Func_6ce0b0(void* mi, int, int front);                                                                                             // 0x6ce0b0 the front / rear wheel size (ret 4)
-void* RwMatrixTransform(unsigned int* list, int node, int mode);                                                                                          // 0x826dc0
+void* RwMatrixTransform(float* list, int node, int mode);                                                                                         // 0x826dc0
 char IsPlaybackGoingOnForCar(void* ent);                                                                                                                        // 0x45dd80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 
@@ -543,7 +543,7 @@ void CTrailer::SetupSuspensionLines() {
     int info = ((int)(intptr_t)gModelInfos[this->m_modelIndex]);
     float* local_18 = (float*)GetColModel();
     int blk = *(int*)&local_18[11];
-    unsigned int local_74[16];
+    float local_74[16];
     float v[3];
     float* pfVar6;
     float* pfVar8;
@@ -612,14 +612,14 @@ void CTrailer::SetupSuspensionLines() {
     if (iVar11 == 0) {
         local_30 = pfVar6[4];
     } else {
-        for (int k = 0; k < 16; k++) local_74[k] = ((unsigned int*)(iVar11 + 0x10))[k];
+        for (int k = 0; k < 16; k++) local_74[k] = ((float*)(iVar11 + 0x10))[k];
         iVar7 = *(int*)(iVar11 + 4);
         do {
             if (iVar7 == 0) break;
             RwMatrixTransform(local_74, iVar7 + 0x10, 2);
             iVar7 = *(int*)(iVar7 + 4);
         } while (iVar7 != iVar11);
-        (*(unsigned int*)&this->field_9e8) = local_74[14]; // raw bits of a float, the original copies them as an int
+        this->field_9e8 = local_74[14];
         local_30 = local_18[4];
         pfVar6 = local_18;
     }

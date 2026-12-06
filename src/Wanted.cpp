@@ -250,7 +250,8 @@ void CWanted::Func_57b490() {
     this->m_Multiplier = 1.0f;
     for (int o = 0; o <= 0x10; o += 4)
         *(int*)(b + o) = 0;
-    *(short*)&this->m_NumCopsInPursuit = 0; // +0x18..+0x19 (a word store)
+    this->m_NumCopsInPursuit = 0;
+    this->m_MaxCopsInPursuit = 0;
     this->m_TimeCounting = 0;
     this->m_StoredPoliceBackOff = 0;
     this->m_WantedLevel = 0;

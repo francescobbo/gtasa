@@ -1426,7 +1426,7 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             return;
         case 0x24:
             this->field_85 = (char)0x9d;
-            (*(unsigned char*)&this->field_84) = (unsigned char)(((*(unsigned char*)&this->field_84) != 0) - 1) & 4;
+            this->field_84 = (unsigned char)((this->field_84 != 0) - 1) & 4;
             this->field_e7 = 1;
             Func_586e80(0);
             Func_590490();
@@ -1769,8 +1769,8 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             case 0x23: value = gText_949960.Get(OnOff_58d120(this->m_bHudOn)); break;
             case 0x24: {
                 static const char* const langs[5] = {"FEL_ENG", "FEL_FRE", "FEL_GER", "FEL_ITA", "FEL_SPA"};
-                if ((*(unsigned char*)&this->field_84) < 5)
-                    value = gText_949960.Get(langs[(*(unsigned char*)&this->field_84)]);
+                if ((unsigned char)this->field_84 < 5)
+                    value = gText_949960.Get(langs[(unsigned char)this->field_84]);
                 break;
             }
             case 0x2a: {
@@ -2043,7 +2043,7 @@ void CMenuMgr::Func_58f230(char down, char up, char enter, char back, char lr) {
     }
     if (enter) {
         if (this->m_nCurrentScreen == 0x26) {
-            (*(short*)&this->field_1b04) = 0x101;
+            this->field_1b04 = 1, this->field_1b05 = 1;
             this->field_ec = (intptr_t)((char*)this + 0x38);
             this->field_1afc = 0x10;
         }
@@ -2747,9 +2747,9 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
         case 0x28:
         case 0x29: {
             unsigned char v = gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + page] - 0x25;
-            if ((*(unsigned char*)&this->field_84) == v)
+            if ((unsigned char)this->field_84 == v)
                 return true;
-            (*(unsigned char*)&this->field_84) = v;
+            this->field_84 = v;
             this->field_e7 = 1;
             Func_586e80(0);
             Func_590490();
@@ -2786,7 +2786,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
         case 0x2d:
             this->field_1b10 = 1;
             this->field_1b08 = this->m_nCurrentScreenItem;
-            (*(short*)&this->field_1b04) = 0x101;
+            this->field_1b04 = 1, this->field_1b05 = 1;
             this->field_ec = (intptr_t)this + 0x38;
             return true;
         case 0x2e:
@@ -3067,7 +3067,7 @@ void CMenuMgr::Func_591980(int kind) {
     this->field_1b07 = 0;
     this->field_ec = 0;
     this->m_KeyPressedCode = -1;
-    (*(short*)&this->field_1b04) = 0;
+    this->field_1b04 = 0, this->field_1b05 = 0;
     if (!cancel)
         Func_590490();
 }
@@ -3159,7 +3159,7 @@ bool CMenuMgr::Func_592560() {
             if (g_bfd70c && joy == 0xc) {
                 this->field_ec = 0;
                 this->m_KeyPressedCode = -1;
-                (*(short*)&this->field_1b04) = 0;
+                this->field_1b04 = 0, this->field_1b05 = 0;
                 return false;
             }
             int kind = 3;
@@ -3172,7 +3172,7 @@ bool CMenuMgr::Func_592560() {
             if (!this->field_1b10) {
                 this->field_ec = 0;
                 this->m_KeyPressedCode = -1;
-                (*(short*)&this->field_1b04) = 0;
+                this->field_1b04 = 0, this->field_1b05 = 0;
             } else if ((this->field_1b06)) {
                 gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
                 this->field_1b10 = 0;
@@ -3298,7 +3298,7 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
     }
     if ((gNewKeyState.extended[30] && !gOldKeyState.extended[30]) &&!this->field_1b11) {
         this->field_1afc = 0x10;
-        (*(short*)&this->field_1b04) = 0x101;
+        this->field_1b04 = 1, this->field_1b05 = 1;
         this->field_1b06 = 1;
         this->field_ec = (intptr_t)this + 0x38;
     } else {
@@ -3403,7 +3403,7 @@ void CMenuMgr::Func_5933b0() {
             if (this->field_1afc == 5) {
                 clickedBinding = true;
                 if (row == this->field_90) {
-                    (*(short*)&this->field_1b04) = 0x101;
+                    this->field_1b04 = 1, this->field_1b05 = 1;
                     this->field_ec = (intptr_t)this + 0x38;
                     clickedBinding = false;
                 }
@@ -6130,17 +6130,17 @@ CMenuMgr::CMenuMgr() {
     this->m_fStatsScrollSpeed = 150.0f;
     this->m_nRadioStation = track;
     this->m_fMapZoom = 300.0f;
-    (*(short*)&this->field_5a) /* sic: clears +0x5a and +0x5b together */ = 0;
+    this->field_5a = 0, this->m_bAllStreamingStuffLoaded = 0;
     this->m_vMapOriginX = 320.0f;
     this->field_e7 = 0;
     this->field_80 = 0;
-    (*(short*)&this->field_84) = 0;
+    this->field_84 = 0, this->field_85 = 0;
     this->m_vMapOriginY = 224.0f;
     this->field_88 = 0;
-    (*(short*)&this->m_DisplayControllerOnFoot) = 0;
+    this->m_DisplayControllerOnFoot = 0, this->m_bDontDrawFrontEnd = 0;
     this->m_bActivateMenuNextFrame = 0;
     this->field_5c = 0;
-    (*(short*)&this->field_5f) /* clears +0x5f and +0x60 together */ = 0;
+    this->field_5f = 0, this->field_60 = 0;
     this->field_f0 = 0;
     this->m_nStatsScrollDirection = 1;
     this->m_KeyPressedCode = -1;

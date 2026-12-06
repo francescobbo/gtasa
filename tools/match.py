@@ -135,6 +135,19 @@ def mangled_prefix(line):
 _compiled = {}
 
 
+_INC = None
+
+
+def include_dirs():
+    """include/ and every folder under src/ that holds a header (a class's .h sits next to its .cpp)."""
+    global _INC
+    if _INC is None:
+        dirs = {r for r, _, fs in os.walk(os.path.join(ROOT, "src")) if any(f.endswith(".h") for f in fs)}
+        _INC = [os.path.join(ROOT, "include")] + sorted(dirs)
+    return _INC
+
+
+
 def compile_unit(src, flags, obj=None):
     """Compile src; returns (parsed COFF or None, messages). Cached unless obj is given."""
     if obj is None and src in _compiled:
@@ -147,7 +160,7 @@ def compile_unit(src, flags, obj=None):
         obj = os.path.join(build, os.path.splitext(rel)[0] + ".obj")
     if os.path.exists(obj):
         os.remove(obj)
-    cc, inc = "cl", ["/I" + win(os.path.join(ROOT, "include"))]
+    cc, inc = "cl", ["/I" + win(d) for d in include_dirs()]
     rel = os.path.relpath(src, os.path.join(ROOT, "third_party")).split(os.sep)
     if rel[0] in THIRD_PARTY_FLAGS:
         flags += " " + THIRD_PARTY_FLAGS[rel[0]]

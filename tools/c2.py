@@ -46,7 +46,7 @@ import stackmap as SM  # noqa: E402
 
 C2 = os.path.expanduser(os.environ.get("C2SCOPE", "~/Projects/c2scope"))
 EXE = os.path.expanduser(os.environ.get("GTA_EXE", "~/Projects/gta-sa/gta-sa.exe"))
-FLAGS = (M.DEFAULT_FLAGS + " /I" + os.path.join(M.ROOT, "include")).split()
+FLAGS = M.DEFAULT_FLAGS.split() + ["/I" + d for d in M.include_dirs()]
 OUT = os.path.join(M.ROOT, "build", "c2")
 
 

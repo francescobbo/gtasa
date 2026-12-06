@@ -8,6 +8,7 @@
 #include "PedIntelligence.h"
 #include "PedScriptedTaskRecord.h"
 #include "Vehicle.h"
+#include "Object.h"
 #include "TaskManager.h"
 #include "EventGroup.h"
 #include "Task.h"
@@ -258,7 +259,7 @@ void CEventHandler::ComputeObjectCollisionResponse(CEvent* event, CTask*, CTask*
 // 0x4c4230
 void CEventHandler::ComputePassObjectResponse(CEvent* ev, CTask* active, CTask* simplest) {
     char* e = (char*)ev;
-    CTask* t = new CTaskComplexPassObject((CPed*)((CEventPassObject*)ev)->m_giver, ((CEventPassObject*)ev)->m_dontPassObject);
+    CTask* t = new CTaskComplexPassObject(((CEventPassObject*)ev)->m_giver, ((CEventPassObject*)ev)->m_dontPassObject);
     m_EventResponseTask = (CTask*)t;
 }
 
@@ -470,7 +471,7 @@ static void Look_4c1(char* me, CPed* other, int time) {
 // 0x4c1d40
 void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* active, CTask* simplest) {
     CEventPedCollisionWithPed* e = (CEventPedCollisionWithPed*)ev;
-    CPed* other = (CPed*)e->m_victim;
+    CPed* other = e->m_victim;
     if (!other)
         return;
     CPed* me = (CPed*)ped;
@@ -611,7 +612,7 @@ extern int g_8ba7a8;             // 0x8ba7a8
 // 0x4c2520
 void CEventHandler::ComputeDeadPedResponse(CEvent* ev, CTask* active, CTask* simplest) {
     CEventDeadPed* e = (CEventDeadPed*)ev;
-    CPed* dead = (CPed*)e->m_ped;
+    CPed* dead = e->m_ped;
     if (!dead)
         return;
     CVector* deadPos = Pos_4c1(dead);
@@ -1108,7 +1109,7 @@ extern float g_8ba798; // 0x8ba798
 // leave the car / flee / drive away by the response
 // 0x4c4440
 void CEventHandler::ComputeVehicleOnFireResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    CVehicle* veh = (CVehicle*)((CEventVehicleOnFire*)ev)->m_vehicle;
+    CVehicle* veh = ((CEventVehicleOnFire*)ev)->m_vehicle;
     CTask* t;
     if (!veh)
         return;
@@ -1238,7 +1239,7 @@ int RandomRange(int low, int high); // 0x407320
 // 0x4c4e40
 void CEventHandler::ComputeCarUpsideDownResponse(CEvent* ev, CTask* active, CTask* simplest) {
     CPed* me = (CPed*)ped;
-    if (!(me->m_nPedFlags & 0x100) || !me->m_pVehicle || ((intptr_t)me->m_pVehicle) != (int)((CEventCarUpsideDown*)ev)->m_vehicle)
+    if (!(me->m_nPedFlags & 0x100) || !me->m_pVehicle || ((intptr_t)me->m_pVehicle) != (intptr_t)((CEventCarUpsideDown*)ev)->m_vehicle)
         return;
     CTask* r = new CTaskComplexLeaveCar(((CPed*)ped)->m_pVehicle, 0, RandomRange(100, 400), 1, 0);
     m_EventResponseTask = r;

@@ -300,7 +300,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
 
     float heading = this->m_HandholdHeading;
     CVector climbPos;
-    climbPos.x = (*(float*)&this->field_18);
+    climbPos.x = this->field_18;
     climbPos.y = this->field_1c;
     climbPos.z = this->field_20;
 

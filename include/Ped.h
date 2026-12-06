@@ -4,6 +4,7 @@
 #include "PlayerPedData.h"
 #include "CoverPoint.h"
 #include "Acquaintance.h"
+#include "AnimBlendClumpData.h" // CAnimBlendFrameData (field_488)
 #include "PedIK.h" // CPedIK: the CPed member at +0x50c (m_member50c)
 class CObject;
 // CPed (split out of Placeable.h). Conventions: see Placeable.h.
@@ -220,7 +221,7 @@ public:
     CPlayerPedData* m_playerData;                                                 // +0x480
     char m_createdBy;                                                             // +0x484 1 random, 2 mission
     char pad_485[3];
-    void* field_488[19];             // +0x488 bone frames (0x4e0c50), 19 pointers
+    CAnimBlendFrameData* field_488[19]; // +0x488 bone frames (0x4e0c50), 19 pointers (+0x10 the RwFrame, +0x14 the node id: gta-reversed m_apBones)
     int m_animGroup;                 // +0x4d4 from the model info (+0x24)
     float field_4d8;                 // +0x4d8
     float field_4dc;                 // +0x4dc
@@ -251,13 +252,11 @@ public:
     float field_564;       // +0x564 0.1 in the ctor
     void* m_standingOnEntity;       // +0x568 (gta-reversed, by use)
     CVector field_56c;     // +0x56c..+0x577: x, y, z of the contact offset (copied as a vector: Ped.cpp, unit_5fc40e.cpp)
-    int field_578;         // +0x578
-    int field_57c;         // +0x57c
-    float field_580;       // +0x580 1 in the ctor
+    CVector field_578;     // +0x578..+0x583: a vector (the ctor stores {0,0,1}; Ped.cpp copies a surface normal here)
     CEntity* m_pContactEntity;    // +0x584 (gta-reversed, by use)
     float field_588;       // +0x588 99999.99 in the ctor
     CVehicle* m_pVehicle;   // +0x58c (the vehicle while flag 0x100, see 0x481890) (gta-reversed, by use)
-    void* field_590;       // +0x590
+    CVehicle* field_590;   // +0x590 (registered reference; zeroed by the ctor, set by 0x630840)
     int field_594;         // +0x594
     int m_pedType;         // +0x598 0 and 1: players
     char* m_pedStats;      // +0x59c 0x34-byte record at 0xc98f84

@@ -10,8 +10,7 @@ float CTaskSimpleCarGetIn::Func_66b7f0() {
         return 1.0f;
     }
     if (field_c) {
-        // field_c is an int in the class (see its Clone)
-        return ((CAnimBlendAssociation*)(intptr_t)field_c)->currentTime / ((CAnimBlendAssociation*)(intptr_t)field_c)->hier->totalTime;
+        return field_c->currentTime / field_c->hier->totalTime;
     }
     return 0.0f;
 }
@@ -24,6 +23,6 @@ void GetInAnimFinished(void* assoc, void* data) {
     CTaskSimpleCarGetIn* task = (CTaskSimpleCarGetIn*)data;
     task->m_finished = 1;
     if (task->field_c)
-        ((CAnimBlendAssociation*)(intptr_t)task->field_c)->blendDelta = g_8a2478;
+        task->field_c->blendDelta = g_8a2478;
     task->field_c = 0;
 }

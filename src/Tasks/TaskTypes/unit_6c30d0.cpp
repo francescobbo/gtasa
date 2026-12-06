@@ -111,7 +111,7 @@ CTaskComplexFollowPedFootsteps::~CTaskComplexFollowPedFootsteps() {
         ((CEntity*)m_TargetPed)->CleanUpOldReference((CEntity**)&m_TargetPed);
     }
     if (field_18) {
-        Func_4680f0(field_18);
+        Func_4680f0((int)(intptr_t)field_18);
         field_18 = 0;
         return;
     }
@@ -361,7 +361,7 @@ CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(CPed* ped) {
         r->count = 0;
     else
         r = 0;
-    field_18 = (intptr_t)r;
+    field_18 = r;
     if (r)
         r->count = 0;
 }
@@ -391,7 +391,7 @@ void* CTaskComplexFollowPedFootsteps::CreateNextSubTask(void* p) {
         }
         return CreateSubTask(1302, ped);
     }
-    if (field_18 && ((CPointRoute*)field_18)->count)
+    if (field_18 && field_18->count)
         return CreateSubTask(900, ped);
     return CreateSubTask(203, ped);
 }
@@ -437,12 +437,12 @@ void* CTaskComplexFollowPedFootsteps::ControlSubTask(void* p) {
             if (dist < 1.959999918937683 && m_pSubTask->GetTaskType() != 203) {
                 if (!(m_HasLineOfSight & 1))
                     return sub;
-                ((CPointRoute*)field_18)->count = 0;
+                field_18->count = 0;
                 next = 203;
             } else if (dist > 64.0f || (dist2d < 1.0f && fabsf(d.z) > 2.0f)) {
                 next = 907;
             } else {
-                CPointRoute* route = (CPointRoute*)field_18;
+                CPointRoute* route = field_18;
                 if (m_HasLineOfSight & 1) {
                     route->count = 0;
                     route->Add_4939e0(Pos_6c3((CEntity*)m_TargetPed));
@@ -450,9 +450,9 @@ void* CTaskComplexFollowPedFootsteps::ControlSubTask(void* p) {
                     if (Func_6399d0((CTask*)Tasks_6c3(ped)->GetSimplestActiveTask()))
                         ((CTaskSimpleGoTo*)Tasks_6c3(ped)->GetSimplestActiveTask())->Func_66a600(Pos_6c3((CEntity*)m_TargetPed), 0.5f, 0);
                 }
-                route = (CPointRoute*)field_18;
+                route = field_18;
                 if ((unsigned)(gTimeMs - m_SubTaskCreateCheckTimer) < 0xa6 || route->count >= 8) {
-                    if (m_pSubTask->GetTaskType() != 203 || ((CPointRoute*)field_18)->count < 2)
+                    if (m_pSubTask->GetTaskType() != 203 || field_18->count < 2)
                         return sub;
                     next = 900;
                 } else {
@@ -470,17 +470,17 @@ void* CTaskComplexFollowPedFootsteps::ControlSubTask(void* p) {
                             d1.Normalise();
                             float dot = d2.x * d1.x + d1.y * d2.y + d2.z * d1.z;
                             if (dot >= 0.949999988079071)
-                                route->Remove_60d120(((CPointRoute*)field_18)->count - 1);
+                                route->Remove_60d120(field_18->count - 1);
                         }
-                        ((CPointRoute*)field_18)->Add_4939e0(&tp);
+                        field_18->Add_4939e0(&tp);
                     } else {
                         route->Add_4939e0(&tp);
                     }
                 counted:
-                    route = (CPointRoute*)field_18;
+                    route = field_18;
                     CVector first = route->points[0];
                     float len = 0.0f;
-                    for (int i = 1; i < ((CPointRoute*)field_18)->count; i++) {
+                    for (int i = 1; i < field_18->count; i++) {
                         CVector d3 = V3(route->points[i].x - first.x, route->points[i].y - first.y, route->points[i].z - first.z);
                         len += d3.MagnitudeSqr();
                     }
@@ -614,7 +614,7 @@ void* CTaskComplexSeekEntityAiming::CreateFirstSubTask(void* p) {
 CTask* CTaskComplexFollowPedFootsteps::CreateSubTask(int type, void* p) {
     if (!m_TargetPed || !field_18)
         return 0;
-    CPointRoute* route = (CPointRoute*)field_18;
+    CPointRoute* route = field_18;
     if (type < 901) {
         if (type == 900) {
             CVector pt = route->points[0];

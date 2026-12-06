@@ -354,7 +354,8 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
         for (int axis = 0; axis < 3; ++axis)
             BIKE_AT(float, 0x7d0 + 12 * i + 4 * axis) = 0.0f;
     }
-    (*(short*)&this->m_nNoOfContactWheels) = 0;
+    this->m_nNoOfContactWheels = 0;
+    this->m_rearWheelContact = 0;
     this->m_fHeightAboveRoad = 0.0f;
     this->m_previousRearWheelContact = 0;
     this->m_gripScale = 1.0f;
@@ -369,7 +370,8 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     }
     *(float*)(lines + 8) = uninitialisedLine;
     this->CBike::SetupSuspensionLines();
-    (*(short*)&this->m_autoPilot.m_nCarMission) = 0;
+    this->m_autoPilot.m_nCarMission = 0;
+    this->m_autoPilot.m_nTempAction = 0;
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfb;
     this->m_vehicleFlagBytes[1] &= 0xf0;
     (this->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
@@ -417,7 +419,8 @@ bool CBike::ProcessAI(int* flags) {
             vehicle->CPhysical::ProcessControl();
             MoveSimpleBike(vehicle);
             this->m_previousRearWheelContact = this->m_rearWheelContact;
-            (*(short*)&this->m_nNoOfContactWheels) = 0x202;
+            this->m_nNoOfContactWheels = 2;
+            this->m_rearWheelContact = 2;
             CTransmission* transmission = (CTransmission*)(((char*)m_pHandlingData) + 0x2c);
             transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
             for (int i = 0; i < 2; ++i) {

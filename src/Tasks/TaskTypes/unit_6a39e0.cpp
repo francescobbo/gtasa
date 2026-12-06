@@ -26,7 +26,7 @@ int CTaskSimpleFall::GetTaskType() { return 207; }
 // 0x6a3a30
 CTaskSimpleFall::~CTaskSimpleFall() {
     if (field_14) {
-        ((CAnimBlendAssociation*)field_14)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -52,8 +52,8 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
     if (ev->GetEventType() == 0x42 || ev->GetEventType() == 0x5d) v = Data_8a3ed4;
     if (anim) anim->blendDelta = v;
     if (field_14) {
-        DRAFT_AT(float, (CAnimBlendAssociation*)field_14, 0x1c) = v;
-        ((CAnimBlendAssociation*)field_14)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_14->blendDelta = v;
+        field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
     field_14 = 0;
     m_nCurrentDownTime = 0;
@@ -96,7 +96,7 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
             return;
         }
         CAnimBlendAssociation* p = FirstAssocWithFlag(rw, 0x10);
-        if (p && !((*(unsigned char*)&p->flags) & 1)) ped->field_470 &= ~0x10u;
+        if (p && !(p->flags & 1)) ped->field_470 &= ~0x10u;
     }
 }
 

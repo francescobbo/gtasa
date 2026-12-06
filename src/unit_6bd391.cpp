@@ -54,7 +54,7 @@ static CTask* CreateSubTask_6be9c0(CTaskComplexPolicePursuit* t, int type, CPed*
 // the cop itself (+0x10); a target to arrest (+0x14): arrest it, else no subtask; none: bit 2 off
 // 0x6be9c0
 void* CTaskComplexPolicePursuit::CreateFirstSubTask(void* ped) {
-    field_10 = (intptr_t)ped;
+    field_10 = (CCopPed*)ped;
     if (Func_6b8e00(ped)) {
         return CreateSubTask_6be9c0(this, 0x44d, (CPed*)ped);
     } else {
@@ -297,7 +297,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
     iVar5 = VCall0((void*)T[2], 4);
     if (iVar5 < 0x391) {
         if (iVar5 == 0x390) {
-            if (!((CTimer*)&t->field_24)->IsOutOfTime())
+            if (!t->field_24.IsOutOfTime())
                 return (void*)(piVar6);
             if (!VCall3(piVar6, 6, P, 1, 0))
                 return (void*)(piVar6);

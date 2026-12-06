@@ -231,7 +231,7 @@ public:
     char pad_1bf[0x1c0 - 0x1bf];   // +0x1bf
     float field_1c0;               // +0x1c0 float passed to AudioEngine.SetRadioBassSetting with field_1be
     char pad_1c4[0x21b - 0x1c4];   // +0x1c4
-    char field_21b[2];             // +0x21b read as unsigned short (Vehicle.cpp 0x8645 check); odd offset, so not a short field
+    char field_21b[2];             // +0x21b (no use left; the 0x71a2c0 check read as ushort was CAutomobile::m_wMiscComponentAngle, +0x86c)
     char pad_21d[0x384 - 0x21d];   // +0x21d
     union {
         unsigned char* m_pHandlingData; // +0x384 handling data (+0xde is the handling class)

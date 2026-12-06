@@ -155,7 +155,7 @@ CTaskSimpleDie::CTaskSimpleDie(void* hier, int flags, float blend, float speed) 
     m_animAssociation = 0;
     m_nFlags &= 0xfc;
     m_animId = 0xf;
-    m_animHierarchy = h;
+    m_animHierarchy = (CAnimBlendHierarchy*)h;
     m_animFlags = f;
 }
 

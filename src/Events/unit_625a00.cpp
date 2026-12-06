@@ -7,6 +7,7 @@
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 #include "Entity.h"
+#include "Ped.h"
 
 // 0x625a00
 CEventNewGangMember::CEventNewGangMember(CEntity* ref) : m_member(ref) {
@@ -27,9 +28,9 @@ CEvent* CEventNewGangMember::Clone() { return new CEventNewGangMember(m_member);
 bool CEventNewGangMember::AffectsPed(void* p) { return true; }
 
 // 0x625be0
-CEventDontJoinPlayerGroup::CEventDontJoinPlayerGroup(CEntity* ref) : m_player(ref) {
+CEventDontJoinPlayerGroup::CEventDontJoinPlayerGroup(CPed* ref) : m_player(ref) {
     if (m_player)
-        m_player->RegisterReference(&m_player);
+        m_player->RegisterReference((CEntity**)&m_player);
 }
 
 // 0x625cc0
@@ -87,7 +88,7 @@ CEventNewGangMember::~CEventNewGangMember() {
 CEventDontJoinPlayerGroup::~CEventDontJoinPlayerGroup() {
     try {
         if (m_player) {
-            m_player->CleanUpOldReference(&m_player);
+            m_player->CleanUpOldReference((CEntity**)&m_player);
         }
     } catch (...) {
         gta_missing_at(0x88b9a8, "unwritten exception cleanup for 0x625c40");

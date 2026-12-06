@@ -314,7 +314,7 @@ bool HasCollisionLoaded(float* pos, int area) {
             for (; i < 0xff; ++i) {
                 pool = gColPool_9e055c;
                 if (!pool->flags[i].free && &pool->objects[i])
-                    ((char*)&pool->objects[i])[0x29] = 0;
+                    pool->objects[i].field_29 = 0;
             }
             return false;
         }
@@ -403,7 +403,10 @@ int AddColSlot_41bed0(const char* name) {
     d->left = 1000000.0f;
     d->top = 1000000.0f;
     d->right = -1000000.0f;
-    *(int*)&d->field_28 = 0;
+    d->field_28 = 0;
+    d->field_29 = 0;
+    d->procedural = 0;
+    d->interior = 0;
     d->bottom = -1000000.0f;
     d->minId = 0x7fff;
     d->maxId = -0x8000;
@@ -1254,7 +1257,8 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     bool nine = veh->m_autoPilot.m_nCarMission == 9;
                     d = Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v));
                     if (d < (nine ? 3.0f : 1.0f)) {
-                        (*(short*)&veh->m_autoPilot.m_nCarMission) = 0;
+                        veh->m_autoPilot.m_nCarMission = 0;
+                        veh->m_autoPilot.m_nTempAction = 0;
                         if (!nine && ((veh->m_vehicleLowerFlagBytes[0]) & 4)) {
                             Func_41d610_41e(v);
                             (veh->m_vehicleLowerFlagBytes[0]) &= 0xfb;

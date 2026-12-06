@@ -29,8 +29,8 @@ void CTaskSimpleIKPointArm::Func_656830(const char* name, CEntity* entity, int b
     m_TargetTime = now + blendTime;
     m_IsBlendingOut = 0;
     if (m_IKChain) {
-        ((IKChain_c*)m_IKChain)->Func_635b80((int)m_TargetEntity);
-        ((IKChain_c*)m_IKChain)->Func_635ba0(field_2c, m_OffsetPos);
-        ((IKChain_c*)m_IKChain)->Func_635bc0(1);
+        m_IKChain->Func_635b80((int)m_TargetEntity);
+        m_IKChain->Func_635ba0(field_2c, m_OffsetPos);
+        m_IKChain->Func_635bc0(1);
     }
 }

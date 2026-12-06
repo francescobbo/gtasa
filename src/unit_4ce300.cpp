@@ -564,7 +564,7 @@ CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId) {
 // the anim file name (+0x20) becomes the anim block index
 // 0x4cf2b0
 void CClumpModelInfo::ConvertAnimFileIndex() {
-    char*& f = (*(char**)&this->m_nAnimFileIndex);
+    char*& f = this->m_animFileName;
     if ((intptr_t)f == -1)
         return;
     int i = CAnimManager::GetAnimationBlockIndex(f);
@@ -716,7 +716,7 @@ void CClumpModelInfo::SetFrameIds(void* table) {
 
 // ped hit spheres: 12 bones (bone id, body piece, offset in the bone, radius) at 0x9162f4 (PedHitSphere.h)
 extern PedHitSphere gPedHitSpheres_9162f4[12]; // 0x9162f4
-extern float* gTmpMatrixA;                          // 0xbffbf0
+extern float* gTmpMatrixA;                         // 0xbffbf0
 extern float* gTmpMatrixB;                          // 0xbffbf4
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 void* RwMatrixInvert(float* out, const float* m);                                  // 0x826890
@@ -733,7 +733,7 @@ void CPedModelInfo::Func_4d1040(void* clump) {
     float* m = gTmpMatrixB;
     col->AllocateData(0xc, 0, 0, 0, 0, false);
     RwMatrixInvert(inv, (float*)(*(char**)((char*)clump + 4) + 0x10));
-    char* s = *(char**)(*(char**)&col->m_pColData + 8);
+    char* s = *(char**)(*(char**)&col->m_pColData + 8); // sic: ->m_pColData->m_pSpheres needs ColData.h, which loses 0x4d04f0 (MATCH LOST)
     for (int i = 0; i < 12; i++, s += 0x14) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
@@ -763,7 +763,7 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
         return (char*)m_pHitColModel;
     }
     CColModel* col = m_pHitColModel;
-    char* spheres = *reinterpret_cast<char**>((*(char**)&col->m_pColData) + 8);
+    char* spheres = *reinterpret_cast<char**>((*(char**)&col->m_pColData) + 8); // sic: as above (0x4d04f0)
     void* hierarchy = GetAnimHierarchyFromSkinClump(clump);
     float* inverse = gTmpMatrixA;
     float* combined = gTmpMatrixB;
@@ -800,7 +800,7 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
 int CPedModelInfo::Func_4d13b0(int clump) {
     if (!m_pHitColModel)
         Func_4d1040((void*)(intptr_t)clump);
-    char* data = (*(char**)&m_pHitColModel->m_pColData);
+    char* data = (*(char**)&m_pHitColModel->m_pColData); // sic: as above (0x4d04f0)
     void* h = GetAnimHierarchyFromSkinClump((void*)clump);
     for (int i = 0; i < 12; i++) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];

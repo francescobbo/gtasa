@@ -21,7 +21,7 @@ CTaskSimpleCarOpenLockedDoorFromOutside::~CTaskSimpleCarOpenLockedDoorFromOutsid
     if (m_veh)
         m_veh->CleanUpOldReference((CEntity**)&m_veh);
     if (field_c)
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x66b0c0
@@ -31,7 +31,7 @@ int CTaskSimpleCarOpenLockedDoorFromOutside::GetTaskType() { return 803; }
 bool CTaskSimpleCarOpenLockedDoorFromOutside::MakeAbortable(void* p0, int a1, void* p2) {
     if (a1 == 2) {
         if (field_c) {
-            ((CAnimBlendAssociation*)(intptr_t)field_c)->blendDelta = -1000.0f; // field_c is an int in the class (its Clone only matches so)
+            field_c->blendDelta = -1000.0f;
         }
         return true;
     }
@@ -40,7 +40,7 @@ bool CTaskSimpleCarOpenLockedDoorFromOutside::MakeAbortable(void* p0, int a1, vo
 
 // 0x66b170
 bool CTaskSimpleCarOpenLockedDoorFromOutside::SetPedPosition(void* ped) {
-    ((CLineUp*)field_18)->Func_677940((CPed*)ped, m_veh, (void*)field_c);
+    ((CLineUp*)field_18)->Func_677940((CPed*)ped, m_veh, field_c);
     return true;
 }
 

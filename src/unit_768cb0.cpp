@@ -268,7 +268,7 @@ void UpdateBullets_768e40() {
                 if (!ownerInHit) {
                     if ((unsigned char)(cp.field_24[0] - 0xd) <= 3) {
                         typedef void(__thiscall * BT)(char*, int, int);
-                        (*(BT*)(*(char**)hit + 0xb0))(hit, *(int*)&cp.field_24[0], 1);
+                        (*(BT*)(*(char**)hit + 0xb0))(hit, cp.field_24[0], 1);
                         gFx.AddTyreBurst(&cp.point, &cp.normal);
                     } else {
                         ((CVehicle*)hit)->Func_711d10((CEntity*)r->owner, r->weapon, (float)r->damage, cp.point);

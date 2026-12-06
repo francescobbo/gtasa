@@ -617,7 +617,7 @@ void CRunningScript::Func_470360(int command) {
         return;
     void* s = TaskNew_4703(0x14);
     if (s)
-        ::new (s) CTaskSimpleAffectSecondaryBehaviour(1, 4, (intptr_t)t);
+        ::new (s) CTaskSimpleAffectSecondaryBehaviour(1, 4, (CTask*)t);
     gSequences[gOpenSequence].AddTask((CTask*)s);
 }
 

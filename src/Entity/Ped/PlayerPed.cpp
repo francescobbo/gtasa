@@ -9,6 +9,7 @@
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include "Camera.h"
+#include "Object.h"
 #include "Pad.h"
 #include "Task.h"
 #include "PedIntelligence.h"
@@ -312,7 +313,7 @@ float CPlayerPed::Func_626a10(CPed* p) {
                 r = 1.0f;
             return r;
         case 4: {
-            unsigned char t = (*(unsigned char*)&p->m_audio.m_Entity);
+            unsigned char t = ((CObject*)p)->m_objectType; // entity type 4 is an object: +0x13c
             return (t == 2 || t == 6) ? r : 0.0f;
         }
     }

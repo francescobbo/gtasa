@@ -128,7 +128,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
             char t = e->type;
             if (t == 0) {
                 struct {
-                    int color;
+                    unsigned char cr, cg, cb, ca; // the colour (RGBA)
                     float f[4];
                     char b14, b15, b16, b17, lo;
                     char tex0[24];
@@ -142,7 +142,10 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     e->u.light.range = d.f[1];
                     e->u.light.size = d.f[2];
                     e->u.light.shadowSize = d.f[3];
-                    *(int*)&e->u.light.r = d.color; // the colour as one dword
+                    e->u.light.r = d.cr;
+                    e->u.light.g = d.cg;
+                    e->u.light.b = d.cb;
+                    e->u.light.a = d.ca;
                     e->u.light.reflection = d.b15;
                     e->u.light.flare = d.b16;
                     e->u.light.flash = d.b14;
@@ -164,7 +167,10 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     e->u.light.size = d.f[2];
                     e->u.light.shadowSize = d.f[3];
                     e->u.light.reflection = d.b15;
-                    *(int*)&e->u.light.r = d.color; // the colour as one dword
+                    e->u.light.r = d.cr;
+                    e->u.light.g = d.cg;
+                    e->u.light.b = d.cb;
+                    e->u.light.a = d.ca;
                     e->u.light.flare = d.b16;
                     e->u.light.flash = d.b14;
                     e->u.light.shadowMul = d.b17;

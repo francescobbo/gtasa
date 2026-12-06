@@ -172,7 +172,7 @@ void CRunningScript::PlayAnimScriptCommand(int command) {
     char seq = gOpenSequence >= 0;
     CTask* t = new CTaskSimpleRunNamedAnim(anim, block, flags, blend, time > 0 ? time : -1, !b1off, seq, b5 != 0, 0);
     if (command == 0xa1a) {
-        CTask* s = new CTaskSimpleAffectSecondaryBehaviour(1, 4, (intptr_t)t);
+        CTask* s = new CTaskSimpleAffectSecondaryBehaviour(1, 4, t);
         t = s;
     }
     GivePedScriptedTask(ped, t, command);
@@ -1850,7 +1850,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             if (p->m_nPedFlags & 0x200) {
                 r = true;
             } else if (!(p->m_nPedFlags & 1)) {
-                int f = (*(int*)&p->field_470);
+                int f = (int)p->field_470;
                 if ((f & 0x10) || f < 0) {
                     CTaskManager* tm = p->m_intelligence->GetTaskManager();
                     if (tm->GetSimplestActiveTask()) {

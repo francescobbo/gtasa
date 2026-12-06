@@ -1820,7 +1820,8 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     ((char*)v)[0x56c] = 0;
     v->m_pHandling = 0;
     this->m_nHandlingFlags = 0;
-    (*(short*)&this->m_autoPilot.m_nCarMission) = 0;
+    this->m_autoPilot.m_nCarMission = 0;
+    this->m_autoPilot.m_nTempAction = 0;
     ((char*)v)[0x508] = (char)0xff;
     ((char*)v)[0x48b] = (char)0xff;
     this->m_nAlarmState = 0;
@@ -8632,7 +8633,7 @@ void CVehicle::UpdateTractorLink(char param_2, char param_3) {
             local_34 = local_28 - local_1c;
             local_30 = local_24 - local_18;
             local_2c = local_20 - local_14;
-            if (((*(short*)((intptr_t)param_1 + 0x22) != 0x20d) && (*(short*)((intptr_t)param_1 + 0x22) != 0x213)) || ((int)(unsigned int)(*(unsigned short*)&this->field_21b) <= (int)(g_94a3f4 - 100))) {
+            if (((*(short*)((intptr_t)param_1 + 0x22) != 0x20d) && (*(short*)((intptr_t)param_1 + 0x22) != 0x213)) || ((int)(unsigned int)((CAutomobile*)this)->m_wMiscComponentAngle <=(int)(g_94a3f4 - 100))) {
                 iVar1 = *(int*)(param_1[0x132] + 0x14);
                 if (iVar1 == 0) {
                     pfVar4 = (float*)(param_1[0x132] + 4);
@@ -9337,7 +9338,7 @@ bool WaterCreature_c::Init(int param_2, CVector* p, void* leader, float param_5,
         *puVar1 = *puVar1 | 0x4000;
     }
     this->m_nCreatureType = (unsigned char)param_2;
-    this->field_1c = param_4;
+    this->field_1c = (WaterCreature_c*)(intptr_t)param_4;
     this->m_bShouldBeDeleted = 0;
     if (param_4 == 0) {
         this->m_vecOffsetFromFollowed.z = 0;
@@ -9485,7 +9486,7 @@ void WaterCreature_c::Update(float param_2) {
     float local_c;
     float local_8;
 
-    iVar7 = this->field_1c;
+    iVar7 = (intptr_t)this->field_1c;
     ppuVar11 = (unsigned char**)gEntryTypes_94bbf8[(unsigned int)(this->m_nCreatureType)];
     puVar12 = local_6c;
     for (iVar10 = 0xb; iVar10 != 0; iVar10 = iVar10 + -1) {
@@ -9532,14 +9533,14 @@ void WaterCreature_c::Update(float param_2) {
         local_c = (float)uVar5 * (float)g_8a1cf8;
         iVar7 = _ftol2_sse();
         if (iVar7 < 5) {
-            local_8 = *(float*)((this->field_1c) + 0x14);
+            local_8 = this->field_1c->m_fDefaultSpeed;
             iVar7 = rand();
             this->m_fDefaultSpeed =
                 (local_8 - local_54) * ((float)iVar7 / (float)g_8a1f20) + local_54;
         }
         local_c = this->m_fDefaultSpeed;
-        if ('\0' < *(char*)((this->field_1c) + 0xe)) {
-            local_c = *(float*)((this->field_1c) + 0x18);
+        if ('\0' < this->field_1c->m_ucTargetSwimSpeed) {
+            local_c = this->field_1c->m_fCurSpeed;
         }
         if (g_8a1f38 < local_10) {
             local_8 = local_10 - (float)g_8a1f70;

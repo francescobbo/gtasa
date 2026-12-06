@@ -342,7 +342,7 @@ void CAutomobile::Render() {
             p.z = b.z + a.z;
             RwFrame* frame;
             if (i < 8) {
-                CVector fp = *(CVector*)&this->m_aCarNodes[7]->modelling[12]; // pun left: RwFrame has no CVector at modelling pos (float[16])
+                CVector fp = {this->m_aCarNodes[7]->modelling[12], this->m_aCarNodes[7]->modelling[13], this->m_aCarNodes[7]->modelling[14]}; // the frame matrix's position
                 p.x = p.x - fp.x;
                 p.y = p.y - fp.y;
                 p.z = p.z - fp.z;
@@ -351,7 +351,7 @@ void CAutomobile::Render() {
                 RENDER_FIRST_6d0(this->m_aCarNodes[7]);
                 frame = this->m_aCarNodes[7];
             } else {
-                CVector fp = *(CVector*)&this->m_aCarNodes[4]->modelling[12]; // pun left: as above
+                CVector fp = {this->m_aCarNodes[4]->modelling[12], this->m_aCarNodes[4]->modelling[13], this->m_aCarNodes[4]->modelling[14]}; // as above
                 p.x = p.x - fp.x;
                 p.y = p.y - fp.y;
                 p.z = p.z - fp.z;
@@ -2190,7 +2190,7 @@ void CAutomobile::UpdateWheelMatrix(int node, int a1) {
             side = -1.0f;
             w = 0;
             front = true;
-            if ((*(unsigned char*)&this->m_nHandlingFlags) & 0x20)
+            if (this->m_nHandlingFlags & 0x20)
                 goto pi;
             steer = this->m_steerAngle;
             goto steered;
@@ -2198,7 +2198,7 @@ void CAutomobile::UpdateWheelMatrix(int node, int a1) {
             side = 1.0f;
             w = 2;
             front = true;
-            if ((*(unsigned char*)&this->m_nHandlingFlags) & 0x20)
+            if (this->m_nHandlingFlags & 0x20)
                 goto zero;
             steer = this->m_steerAngle;
             goto steered;
@@ -3523,7 +3523,9 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
         m_swingingChassis.m_closedAngle = (float)(-v * PI);
     } else if (this->m_modelIndex == 0x220) {
         m_swingingChassis.m_openAngle = (PI / 10.0f);
-        (*(int*)&this->m_swingingChassis.m_dirn) = 0x1020184; // int store over m_dirn, m_axis and m_doorState
+        this->m_swingingChassis.m_dirn = 0x184;
+        m_swingingChassis.m_axis = 2;
+        m_swingingChassis.m_doorState = 1;
         m_swingingChassis.m_closedAngle = -(PI / 10.0f);
     }
     for (int o = 0x8b4; o <= 0x8c8; o += 4)
@@ -4351,7 +4353,7 @@ flagsDone:
                     }
                     this->m_nHandlingFlags = f;
                 }
-                if ((*(unsigned char*)&this->m_nHandlingFlags) & 4) {
+                if (this->m_nHandlingFlags & 4) {
                     hd = this->m_pHandling;
                     m_centreOfMassZ = (col->m_vecMin.z - hd->m_vecCentreOfMass.z) * 0.4 + hd->m_vecCentreOfMass.z;
                 }
@@ -5315,7 +5317,7 @@ void CAutomobile::Fix() {
     this->m_panels[0].field_0 = -1;
     this->m_panels[2].field_0 = -1;
     this->m_panels[1].field_0 = -1;
-    (*(unsigned short*)&this->m_swingingChassis.m_openAngle) = 0xffff; // the 4th panel slot id: the door's first 2 bytes
+    this->m_panels[3].field_0 = -1; // the 4th slot's id, one stride past m_panels[3] (+0x70c = m_swingingChassis's first 2 bytes), as the asm continues the sequence
 }
 
 // 0x6d12d0
@@ -5339,7 +5341,7 @@ void CAutomobile::FixPanel(int param_2, int param_3) {
     if (m_panels[0].field_0 == param_2) m_panels[0].field_0 = -1;
     if (m_panels[1].field_0 == param_2) m_panels[1].field_0 = -1;
     if (m_panels[2].field_0 == param_2) m_panels[2].field_0 = -1;
-    if ((*(short*)&this->m_swingingChassis.m_openAngle) == param_2) (*(short*)&this->m_swingingChassis.m_openAngle) = -1;
+    if (m_panels[3].field_0 == param_2) m_panels[3].field_0 = -1; // the 4th slot (+0x70c), as above
     int frame = AF(int, 0x648 + param_2 * 4);
     if (frame != 0) {
         SetComponentVisibility((void*)frame, 1);

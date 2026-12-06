@@ -94,7 +94,7 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
         case 0x2c8: {
             CTaskComplexEnterCarAsPassengerTimed* t;
             if (field_18)
-                t = new CTaskComplexEnterCarAsPassengerTimed(field_c, Func_6758b0((CVehicle*)field_c, 0), -1, true);
+                t = new CTaskComplexEnterCarAsPassengerTimed(field_c, Func_6758b0(field_c, 0), -1, true);
             else
                 t = new CTaskComplexEnterCarAsPassengerTimed(field_c, 0, -1, true);
             t->m_MoveState = field_1c; // sic: no null check

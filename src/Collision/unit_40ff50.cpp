@@ -81,7 +81,7 @@ void CColBox::Set(const CVector& mn, const CVector& mx, unsigned char m, unsigne
 CColBox* CColBox::Assign(const CColBox* o) {
     m_min = o->m_min;
     m_max = o->m_max;
-    *(short*)&m_Surface = *(const short*)&o->m_Surface; // m_nMaterial, m_nPiece
+    *(short*)&m_Surface = *(const short*)&o->m_Surface; // sic: one 16-bit move over m_nMaterial and m_nPiece (0x410080 matches)
     m_Surface.m_nLighting = o->m_Surface.m_nLighting;
     return this;
 }

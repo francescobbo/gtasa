@@ -22,7 +22,7 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(void* ped) {
     Func_66c000(&v.p);
     v.r = g_8badf0_66f;
     // inlined target setter of the go-to-point task: only touches it when the target changed
-    CTaskSimpleGoToPoint* g = (CTaskSimpleGoToPoint*)m_TaskGoToPoint;
+    CTaskSimpleGoToPoint* g = m_TaskGoToPoint;
     if (g->m_vecTargetPoint.x != v.p.x || g->m_vecTargetPoint.y != v.p.y || g->m_vecTargetPoint.z != v.p.z || g->field_18 != v.r) {
         g->field_18 = v.r;
         g->m_vecTargetPoint = v.p;
@@ -48,7 +48,7 @@ void* TaskNew(unsigned size); // 0x639c00
 CTask* CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone() {
     void* t = TaskNew(0x10);
     if (t) {
-        return (CTask*)::new (t) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse((CVehicle*)m_TaskWaitForDoor->field_8, m_TaskWaitForDoor->field_c, (CVector*)((char*)m_TaskGoToPoint + 0xc), ((CTaskSimpleGoTo*)m_TaskGoToPoint)->field_8 /* the owned go-to-point task's move state */);
+        return (CTask*)::new (t) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse((CVehicle*)m_TaskWaitForDoor->field_8, m_TaskWaitForDoor->field_c, &m_TaskGoToPoint->m_vecTargetPoint, m_TaskGoToPoint->field_8 /* the owned go-to-point task's move state */);
     }
     return 0;
 }

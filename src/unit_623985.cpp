@@ -615,19 +615,19 @@ void ProcessScriptedTaskRecords() {
                     if (g && g->intel.GetTaskScriptCommand((CPed*)r->m_ped) == r->m_task)
                         continue;
                 } else {
-                    char* intel = (*(char**)&ped->m_intelligence);
-                    if (((CTaskManager*)(intel + 4))->Func_6ad8d0() == r->m_task) {
+                    CTaskManager* tm = ped->m_intelligence->GetTaskManager();
+                    if (tm->Func_6ad8d0() == r->m_task) {
                         r->m_status = 1;
                         continue;
                     }
-                    int t = *(int*)(intel + 4);
-                    if (!t && !(t = *(int*)(intel + 8)))
-                        t = *(int*)(intel + 0xc);
-                    if (t == (intptr_t)r->m_task || *(int*)(intel + 0x10) == (intptr_t)r->m_task || *(int*)(intel + 0x14) == (intptr_t)r->m_task) {
+                    CTask* t = tm->primary[0];
+                    if (!t && !(t = tm->primary[1]))
+                        t = tm->primary[2];
+                    if (t == r->m_task || tm->primary[3] == r->m_task || tm->primary[4] == r->m_task) {
                         r->m_status = 2;
                         continue;
                     }
-                    if (((CTaskManager*)(intel + 4))->Func_6ad9e0(r->m_task)) {
+                    if (tm->Func_6ad9e0(r->m_task)) {
                         r->m_status = 6;
                         continue;
                     }

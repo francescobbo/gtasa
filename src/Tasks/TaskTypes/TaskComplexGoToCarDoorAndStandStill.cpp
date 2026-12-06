@@ -13,7 +13,7 @@
 #include "Route.h"
 
 // 0x66a6a0
-CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(int veh, int a1, unsigned char a2, int a3,
+CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(CVehicle* veh, int a1, unsigned char a2, int a3,
                                                                            float a4, float a5, float a6, int a7) {
     char* t = (char*)this;
     m_TargetRadius = a4;
@@ -34,7 +34,7 @@ CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(int v
     this->field_48 = 0;
     this->m_RouteToDoor = 0;
     if (field_c)
-        ((CEntity*)field_c)->RegisterReference((CEntity**)&field_c);
+        field_c->RegisterReference((CEntity**)&field_c);
 }
 
 // 0x66a740
@@ -58,7 +58,7 @@ void Func_4680f0(int route); // 0x4680f0 frees a route (pool 0xc018c8)
 // 0x66fb60
 CTaskComplexGoToCarDoorAndStandStill::~CTaskComplexGoToCarDoorAndStandStill() {
     if (field_c)
-        ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
+        field_c->CleanUpOldReference((CEntity**)&field_c);
     if (this->m_RouteToDoor)
         Func_4680f0((intptr_t)this->m_RouteToDoor);
 }
@@ -137,14 +137,14 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
 CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x32a:
-            return new CTaskSimpleCarWaitForDoorNotToBeInUse((CVehicle*)field_c, m_TargetDoor, 0);
+            return new CTaskSimpleCarWaitForDoorNotToBeInUse(field_c, m_TargetDoor, 0);
         case 0xcb:
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
         case 0xca:
             return new CTaskSimplePause(1);
         case 0x33c: {
             ped->field_474 |= 8;
-            return new CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse((CVehicle*)field_c, m_TargetDoor, &m_TargetPt, m_MoveState);
+            return new CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(field_c, m_TargetDoor, &m_TargetPt, m_MoveState);
         }
         case 0x389:
             return new CTaskComplexFollowPointRoute(m_MoveState, (void*)this->m_RouteToDoor, 0, 0.5f, 5.0f, false, false, false);
@@ -176,7 +176,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(void* p) {
         case 0xcb:
             return 0;
         case 0x33c:
-            return new CTaskSimpleCarWaitForDoorNotToBeInUse((CVehicle*)field_c, m_TargetDoor, 0);
+            return new CTaskSimpleCarWaitForDoorNotToBeInUse(field_c, m_TargetDoor, 0);
         case 0x389:
             m_TargetPt = Func_674f20((CEntity*)field_c, m_TargetDoor);
             ped->field_474 |= 8;

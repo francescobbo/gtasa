@@ -718,21 +718,21 @@ void Func_5cf8a0(void* extra) {
         if (((char*)e)[0x34] || *(float*)((char*)((char*)gModelInfos[e->m_modelIndex]) + 0x18) * g_bfc538 > 300.0f)
             ((CEntity*)e)->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances;
-        char* l = (*(char**)&e->m_lod);
+        CEntity* l = e->m_lod;
         if (l) {
             char* mi = (char*)((char*)gModelInfos[e->m_modelIndex]);
-            CBaseModelInfo* lmi = gModelInfos[*(short*)(l + 0x22)];
-            if (l[0x34] == 1) {
+            CBaseModelInfo* lmi = gModelInfos[l->m_modelIndex];
+            if (l->m_numLodChildren == 1) {
                 if (e->m_flags & 0x100000)
-                    *(unsigned*)(l + 0x1c) |= 0x100000;
+                    l->m_flags |= 0x100000;
                 if ((void*)lmi->m_pColModel != *(void**)(mi + 0x14) && *(void**)(mi + 0x14)) {
                     lmi->DeleteCollision();
                     lmi->SetColModel(*(void**)(mi + 0x14), false);
                     n = gNumInstances;
                 }
             } else if (!(mi[0x12] & 0x20)) {
-                l[0x34]--;
-                (*(int*)&e->m_lod) = 0;
+                l->m_numLodChildren--;
+                e->m_lod = 0;
             } else
                 *(float*)(mi + 0x18) = 400.0f;
         }

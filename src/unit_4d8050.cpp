@@ -63,7 +63,7 @@ void CAnimBlendStaticAssociation::Init(void* clump, CAnimBlendHierarchy* h) {
     hier = h;
     for (int i = 0; i < h->numSeqs; i++) {
         CAnimBlendSequence* s = &h->seqs[i];
-        char* f = (s->flags >> 4 & 1) ? FindFrameFromBoneId(clump, *(short*)&s->hash)
+        char* f = (s->flags >> 4 & 1) ? FindFrameFromBoneId(clump, (short)s->hash)
                                       : FindFrameFromNameKey(clump, s->hash);
         if (f && s->numFrames > 0)
             nodes[(f - *(char**)(data + 0x10)) / 0x18] = s;

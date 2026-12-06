@@ -23,7 +23,7 @@ public:
     char pad_988[0x58];
     float field_9e0; // +0x9e0
     float field_9e4; // +0x9e4
-    float field_9e8; // +0x9e8 (read as float; one write stores raw bits, see Trailer.cpp)
+    float field_9e8; // +0x9e8 (a float)
     float field_9ec; // +0x9ec
     float field_9f0; // +0x9f0
 };

@@ -971,7 +971,7 @@ void CVehicleSaveStructure::Construct(CVehicle* v) {
     m_nQuaternaryColor = v->m_nQuaternaryColor;
     m_nAlarmState = v->m_nAlarmState;
     m_nMaxPassengers = v->m_nMaxPassengers;
-    field_54 = *(int*)&v->m_steerAngle;
+    field_54 = v->m_steerAngle;
     field_58 = v->m_gasPedal;
     field_5c = v->m_brakePedal;
     m_nVehicleUpperFlags = v->m_nVehicleUpperFlags;
@@ -987,7 +987,7 @@ void CVehicleSaveStructure::Extract(CVehicle* v) {
     v->m_nQuaternaryColor = m_nQuaternaryColor;
     v->m_nAlarmState = m_nAlarmState;
     v->m_nMaxPassengers = m_nMaxPassengers;
-    *(int*)&v->m_steerAngle = field_54;
+    v->m_steerAngle = field_54;
     v->m_gasPedal = field_58;
     v->m_brakePedal = field_5c;
     v->m_nVehicleUpperFlags = m_nVehicleUpperFlags;

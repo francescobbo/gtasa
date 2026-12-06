@@ -5,7 +5,7 @@
 #include "events/EventClasses.h"
 
 // 0x6a01d0
-CEventInteriorUseInfo::CEventInteriorUseInfo(void* a, void* b, void* c, bool d)
+CEventInteriorUseInfo::CEventInteriorUseInfo(InteriorInfo_t* a, Interior_c* b, unsigned c, bool d)
     : m_InteriorInfo(a), m_Interior(b), field_14(c), m_LoopAction(d) {}
 
 // 0x6a0200

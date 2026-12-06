@@ -68,7 +68,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     }
     m_fArmour = sight;
     field_74c = 0;
-    (*(short*)&this->field_79c) = 0;
+    this->field_79c = 0;
     this->field_7a4 = 0;
     CEntity** ref = (CEntity**)(p + 0x71c);
     if (*ref)

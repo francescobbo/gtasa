@@ -118,7 +118,7 @@ void CAttractorScanner::Func_622610(CPed* ped) {
     if (fx[0x34] == 7) {
         if (GetAttractorPed(fx) != (char*)ped)
             return;
-        CEventAttractor ev(fx, e, 0);
+        CEventAttractor ev((C2dEffect*)fx, e, 0);
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4; // a CEventScriptedAttractor (vtable stored over the base's)
         if (((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
             b->field_14 = e;
@@ -126,7 +126,7 @@ void CAttractorScanner::Func_622610(CPed* ped) {
         }
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4;
     } else {
-        CEventAttractor ev(fx, e, 0);
+        CEventAttractor ev((C2dEffect*)fx, e, 0);
         if (((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
             b->field_14 = e;
             b->m_pEffectInUse = fx;
@@ -250,7 +250,7 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(CPe
                     from.y = pp->y - 0.0f;
                     from.z = (float)(pp->z - 0.75);
                     if (!Func_60ed80(&from, (CVector*)((char*)t + 0xc), obj)) {
-                        CEventPotentialWalkIntoObject ev(obj, move);
+                        CEventPotentialWalkIntoObject ev((CObject*)obj, move);
                         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
                     }
                 }

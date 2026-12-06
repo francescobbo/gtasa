@@ -74,7 +74,7 @@ CTaskSimpleSwim::~CTaskSimpleSwim() {
     if (m_pEntity)
         m_pEntity->CleanUpOldReference((CEntity**)&m_pEntity);
     if (m_pPed)
-        ((CEntity*)m_pPed)->CleanUpOldReference((CEntity**)&m_pPed);
+        m_pPed->CleanUpOldReference((CEntity**)&m_pPed);
 }
 
 // 0x6b57f0
@@ -112,7 +112,7 @@ void CTaskSimpleSwim::Func_6b64c0(void* ped) {
     char* t = (char*)this;
     char* p = (char*)ped;
     this->m_nSwimState = 0;
-    char* ent = (this->m_pPed);
+    char* ent = (char*)this->m_pPed;
     if (!ent)
         return;
     float* pedPos = *(char**)(p + 0x14) ? (float*)(*(char**)(p + 0x14) + 0x30) : (float*)(p + 4);
@@ -500,7 +500,7 @@ void CTaskSimpleSwim::Func_6b7ac0() {
 CTask* CTaskSimplePlayerOnFoot::Clone() { return new CTaskSimplePlayerOnFoot(); }
 
 // 0x6b8200
-CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim((CVector*)&field_14, (CPed*)m_pPed); }
+CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim((CVector*)&field_14, m_pPed); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

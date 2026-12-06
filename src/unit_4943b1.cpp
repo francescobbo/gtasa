@@ -237,7 +237,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 return 0;
             }
             CVector zero = {0.0f, 0.0f, 0.0f};
-            void* t = new CTaskSimpleTriggerLookAt((void*)target, time, how, zero, 1, g_8a1f3c, 1000, 3);
+            void* t = new CTaskSimpleTriggerLookAt(target, time, how, zero, 1, g_8a1f3c, 1000, 3);
             gSequences[gOpenSequence].AddTask((CTask*)t);
             return 0;
         }
@@ -257,7 +257,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 p->m_intelligence->GetTaskManager()->SetTaskSecondary((CTask*)task, slot);
                 return 0;
             }
-            void* t = new CTaskSimpleAffectSecondaryBehaviour(1, slot, (intptr_t)task);
+            void* t = new CTaskSimpleAffectSecondaryBehaviour(1, slot, (CTask*)task);
             gSequences[gOpenSequence].AddTask((CTask*)t);
             return 0;
         }

@@ -8,7 +8,7 @@
 #include "Ped.h"
 
 // 0x656900
-CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(void* target, int time, int b, CVector pos, bool flag, float r, int d, int e) {
+CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity* target, int time, int b, CVector pos, bool flag, float r, int d, int e) {
     m_Speed = r;
     m_Time = time;
     m_OffsetBoneTag = b;
@@ -18,7 +18,7 @@ CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(void* target, int time, int b
     m_BlendTime = d;
     m_Priority = e;
     if (target) {
-        ((CEntity*)target)->RegisterReference((CEntity**)&m_Entity);
+        target->RegisterReference((CEntity**)&m_Entity);
         m_NonNullEntity = 1;
     } else {
         m_NonNullEntity = 0;
@@ -48,7 +48,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 CTaskSimpleTriggerLookAt::~CTaskSimpleTriggerLookAt() {
     try {
         if (m_Entity != 0) {
-            ((CEntity*)m_Entity)->CleanUpOldReference((CEntity**)&m_Entity);
+            m_Entity->CleanUpOldReference((CEntity**)&m_Entity);
         }
     } catch (...) {
         gta_missing_at(0x88dfa8, "unwritten exception cleanup for 0x6569b0");
@@ -59,7 +59,7 @@ CTaskSimpleTriggerLookAt::~CTaskSimpleTriggerLookAt() {
 // 0x656ad0
 bool CTaskSimpleTriggerLookAt::ProcessPed(void* ped) {
     if (!m_NonNullEntity || m_Entity)
-        gIkMgr.Func_636750("TaskTriggerLookAt", (CPed*)ped, (CEntity*)m_Entity, m_Time, m_OffsetBoneTag, &m_OffsetPos, m_UseTorso, m_Speed,
+        gIkMgr.Func_636750("TaskTriggerLookAt", (CPed*)ped, m_Entity, m_Time, m_OffsetBoneTag, &m_OffsetPos, m_UseTorso, m_Speed,
                                m_BlendTime, m_Priority, 0);
     return true;
 }

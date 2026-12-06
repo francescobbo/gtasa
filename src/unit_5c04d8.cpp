@@ -4508,9 +4508,9 @@ void CCutsceneCamState::Func_5cc9d0(int a0) { field_c = a0; }
 // 0x5cc9e0
 void CAnimBlendStaticAssociation::Func_5cc9e0(char a0) {
     if (a0) {
-        *(char*)&hier->hash |= 16;
+        *(char*)&hier->hash |= 16; // sic: byte op on the low byte of the hash (0x5cc9e0 matches)
     } else {
-        *(char*)&hier->hash &= 239;
+        *(char*)&hier->hash &= 239; // sic: byte op on the low byte of the hash (0x5cc9e0 matches)
     }
 }
 

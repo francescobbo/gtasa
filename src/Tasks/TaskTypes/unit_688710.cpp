@@ -594,7 +594,7 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
     char* p = (char*)ped;
     char* b = (char*)other;
     if ((char*)FindPlayerPed(-1) != b || b == 0 || !(other->m_nPedFlags & 0x100) ||
-        (((char*)other->m_pVehicle)) == 0 || ((*(unsigned char*)&other->field_474) & 0x40))
+        (((char*)other->m_pVehicle)) == 0 || (other->field_474 & 0x40))
         return false;
     char* t = (char*)other->m_playerData->m_pCurrentProstitutePed;
     if (t != 0 && t != p) return false;
