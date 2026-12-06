@@ -343,6 +343,33 @@ def main():
             os.replace(tmp, path)
         print(f"{n} {fix_rule}s removed in {len(byfile)} files")
         return
+    if "--status" in a:
+        # findings by the ./match status of the function they are in: `--status <saved ./match output>`
+        import bisect
+        st = {}
+        for l in open(a[a.index("--status") + 1], errors="replace"):
+            m = re.match(r"(0x[0-9a-f]+)\s+(MATCH|[\d.]+%)", l)
+            if m:
+                st[int(m.group(1), 16)] = m.group(2)
+        ann = {}
+        cols = ["MATCH", "80-99%", "30-80%", "<30%", "other"]
+        tab = collections.defaultdict(collections.Counter)
+        for r, f, ln, col, t in found:
+            if r not in RULES:
+                continue
+            if f not in ann:
+                ann[f] = [(i, int(m.group(1), 16)) for i, l in enumerate(open(os.path.join(ROOT, f), errors="replace"), 1)
+                          for m in [re.match(r"\s*//\s*0x([0-9a-f]{6,8})\b", l)] if m]
+            i = bisect.bisect_right(ann[f], (ln, 1 << 40)) - 1
+            v = st.get(ann[f][i][1], "") if i >= 0 else ""
+            k = "MATCH" if v == "MATCH" else "other" if not v.endswith("%") else \
+                "<30%" if float(v[:-1]) < 30 else "30-80%" if float(v[:-1]) < 80 else "80-99%"
+            tab[r][k] += 1
+        print(f"{'':<18}" + "".join(f"{c:>8}" for c in cols))
+        for r in RULES:
+            print(f"{r:<18}" + "".join(f"{tab[r][c]:>8}" for c in cols))
+        print(f"{'sum':<18}" + "".join(f"{sum(tab[r][c] for r in RULES):>8}" for c in cols))
+        return
     if rule:
         for r, f, ln, col, t in found:
             if r == rule:
