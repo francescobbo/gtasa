@@ -263,7 +263,7 @@ CObject::~CObject() {
         gPaths.Func_4512c0(p.x - 12.0, p.x + 12.0, p.y - 12.0, p.y + 12.0, 0);
     }
     if (m_fire)
-        ((CFire*)m_fire)->Func_549220();
+        (m_fire)->Func_549220();
 }
 
 void Func_5b9ef0(int model, CObject* o);                                                                        // 0x5b9ef0 object data of the model into o
@@ -668,10 +668,10 @@ void CObject::ProcessSamSite() {
     float heading = GetATanOfXY(m_matrix->up.x, m_matrix->up.y);
     float diff;
     if (FindPlayerVehicle(-1, false) &&
-        ((CVehicle*)FindPlayerVehicle(-1, false))->Func_70b040() != 2 &&
-        ((CVehicle*)FindPlayerVehicle(-1, false))->Func_70b040() != 1)
+        (FindPlayerVehicle(-1, false))->Func_70b040() != 2 &&
+        (FindPlayerVehicle(-1, false))->Func_70b040() != 1)
         target = (CEntity*)FindPlayerVehicle(-1, false);
-    else if (((CPedIntelligence*)((CPed*)FindPlayerPed(-1))->m_intelligence)->GetTaskJetPack())
+    else if ((((CPed*)FindPlayerPed(-1))->m_intelligence)->GetTaskJetPack())
         target = (CEntity*)FindPlayerPed(-1);
     if (target) {
         CVector* tp = target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement;
@@ -1242,7 +1242,7 @@ CObject::CObject(CDummyObject* d) {
         }
         SetMatrix_560620(e->m_matrix);
     }
-    ((CEntity*)e)->DetachFromRwObject();
+    e->DetachFromRwObject();
     Init();
     m_IplIndex = e->m_IplIndex;
     m_areaCode = e->m_areaCode;
@@ -1334,10 +1334,10 @@ void CObject::ProcessControl() {
     if (mi->GetRwModelType() == 2 && (mi->m_nFlags & 0x100) && m_rwObject)
         animated = true;
     if (m_collisionImpulse > 0.0f && (m_objectFlags & 0x80000) && !m_attachedTo && !Func_5b5f10(m_modelIndex) && !(m_physicalFlags & 0x60)) {
-        if (m_collisionEntity && ((unsigned short)((CEntity*)m_collisionEntity)->m_modelIndex == 0x196 || ((unsigned short)((CEntity*)m_collisionEntity)->m_modelIndex == 0x212 && ((CAutomobile*)m_collisionEntity)->m_wMiscComponentAngle > 0)) &&
+        if (m_collisionEntity && ((unsigned short)(m_collisionEntity)->m_modelIndex == 0x196 || ((unsigned short)(m_collisionEntity)->m_modelIndex == 0x212 && ((CAutomobile*)m_collisionEntity)->m_wMiscComponentAngle > 0)) &&
             !Func_56c090(this)) {
             if ((unsigned char)m_damageEffect && m_collisionImpulse > 5.0f)
-                TakeDamage(m_collisionImpulse, &m_collisionNormal[3], &m_collisionNormal[0], (CEntity*)m_collisionEntity, 0x31);
+                TakeDamage(m_collisionImpulse, &m_collisionNormal[3], &m_collisionNormal[0], m_collisionEntity, 0x31);
             if (m_collisionNormal[2] > 0.3f) {
                 CPhysical* e = (CPhysical*)m_collisionEntity;
                 *(unsigned char*)&m_restFrames = 0;
@@ -1353,7 +1353,7 @@ void CObject::ProcessControl() {
                 rel.z = sp->z - m_moveSpeed[2];
                 if (rel.MagnitudeSqr() < 9.999999747378752e-05 &&
                     ((CVector*)&m_turnSpeed[0])->MagnitudeSqr() < 9.999999747378752e-05) {
-                    AttachToEntityKeeping((CPhysical*)e, 0, 0);
+                    AttachToEntityKeeping(e, 0, 0);
                     m_elasticity = 0.2f;
                 }
             }

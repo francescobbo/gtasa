@@ -1129,7 +1129,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3);
 void Func_45f3e0(unsigned char param_1) {
     CVehicle* veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
     if ((char)veh->m_nCreatedBy == 2) {
-        ((CVehicle*)veh)->SetVehicleCreatedBy(1);
+        veh->SetVehicleCreatedBy(1);
         // the original re-reads the player's vehicle after the call
         veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
         int idx = (int)((char*)veh - ((char*)gVehiclePool->objects)) / 0xa18;

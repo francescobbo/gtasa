@@ -324,7 +324,7 @@ unsigned int GlobalBulkCall_637600(int param_1, int param_2) {
     if (param_1 == 0 || gGlobalDraft_ca3dec == 0 || param_2 >= (int)gGlobalDraft_ca3dec || param_2 < 0)
         return 0;
     int count = (int)gGlobalDraft_ca3dec - param_2 - 1;
-    CViewPreset* node = (CViewPreset*)gField_ca3de8;
+    CViewPreset* node = gField_ca3de8;
     void* frame = *(void**)((char*)param_1 + 4);
     gGlobalDraft_946600 = param_2;
     // Walk to the node at index param_2 (stops early at the end of the list).

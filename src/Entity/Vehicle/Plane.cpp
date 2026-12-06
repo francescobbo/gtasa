@@ -451,10 +451,10 @@ void CPlane::ProcessControlInputs(int a0) {
     short s7;
     if (g_bfc063 == 0 || g_cb92d3 == 0) {
         g_cb92d4 = 0;
-        s7 = ((CPad*)CPad::GetPad(p2))->GetSteeringLeftRight();
+        s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
         AtF(s, 0x990) = ((float)s7 * g_8a1db0 - AtF(s, 0x990)) * g_8a1fc0 * fVar1 + AtF(s, 0x990);
         local_c = g_c0fd50;
-        s7 = ((CPad*)CPad::GetPad(p2))->Func_550590();
+        s7 = (CPad::GetPad(p2))->Func_550590();
         fVar1 = ((float)s7 * g_8a1db0 - AtF(s, 0x98c)) * g_8a1fc0 * local_c + AtF(s, 0x98c);
         AtF(s, 0x98c) = fVar1;
         goto LAB_6ffe80;
@@ -462,23 +462,23 @@ void CPlane::ProcessControlInputs(int a0) {
     CPad::GetPad(p2);
     if (g_c007c4 == 0.0f && (CPad::GetPad(p2), g_c007c8 == 0.0f)) {
         if (((0.0f < fabsf(AtF(s, 0x990))) || (0.0f < fabsf(AtF(s, 0x98c)))) && g_cb92d4 == 2) {
-            s7 = ((CPad*)CPad::GetPad(p2))->GetSteeringLeftRight();
+            s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
             if (s7 == 0) {
-                s7 = ((CPad*)CPad::GetPad(p2))->Func_550590();
+                s7 = (CPad::GetPad(p2))->Func_550590();
                 if (s7 == 0) goto LAB_6ffd16;
             }
         }
-        s7 = ((CPad*)CPad::GetPad(p2))->GetSteeringLeftRight();
+        s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
         if (s7 == 0) {
-            s7 = ((CPad*)CPad::GetPad(p2))->Func_550590();
+            s7 = (CPad::GetPad(p2))->Func_550590();
             if (s7 == 0 && g_cb92d4 == 2) goto LAB_6ffe80;
         }
         fVar1 = g_c0fd50;
         g_cb92d4 = 0;
-        s7 = ((CPad*)CPad::GetPad(p2))->GetSteeringLeftRight();
+        s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
         AtF(s, 0x990) = ((float)s7 * g_8a1db0 - AtF(s, 0x990)) * g_8a1fc0 * fVar1 + AtF(s, 0x990);
         local_c = g_c0fd50;
-        s7 = ((CPad*)CPad::GetPad(p2))->Func_550590();
+        s7 = (CPad::GetPad(p2))->Func_550590();
         fVar1 = ((float)s7 * g_8a1db0 - AtF(s, 0x98c)) * g_8a1fc0 * local_c + AtF(s, 0x98c);
         AtF(s, 0x98c) = fVar1;
         goto LAB_6ffe80;
@@ -513,16 +513,16 @@ LAB_6ffe80:
     AtF(s, 0x98c) = fVar1;
     fVar1 = g_c0fd50;
     if (AtS(s, 0x22) == 0x21b) {
-        s7 = ((CPad*)CPad::GetPad(p2))->GetSteeringLeftRight();
+        s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
         fVar3 = ((float)s7 * g_8a1db0 - AtF(s, 0x988)) * g_8a1fc0 * fVar1 + AtF(s, 0x988);
         AtF(s, 0x988) = fVar3;
         fVar1 = g_8a1dc8;
         if (g_8a1dc8 < fVar3 && (fVar1 = 1.0f, fVar3 < 1.0f))
             fVar1 = fVar3;
     } else {
-        unsigned char b5 = ((CPad*)CPad::GetPad(p2))->GetLookRight();
+        unsigned char b5 = (CPad::GetPad(p2))->GetLookRight();
         float tgt = (float)b5;
-        char c6 = ((CPad*)CPad::GetPad(p2))->GetLookLeft();
+        char c6 = (CPad::GetPad(p2))->GetLookLeft();
         fVar1 = g_8a1dc8;
         if (c6 != 0)
             tgt = g_8a1dc8;
@@ -538,15 +538,15 @@ LAB_6ffe80:
     AtF(s, 0x494) = -AtF(s, 0x988) *
                     ((AtF((char*)AtI(s, 900), 0xa0) * g_8a1fa8) / g_8a2b68) * fVar1;
     if (AtS(s, 0x22) == 0x21b) {
-        s7 = ((CPad*)CPad::GetPad(p2))->GetHandBrake();
+        s7 = (CPad::GetPad(p2))->GetHandBrake();
         if (s7 != 0) {
             fVar1 = g_8a22b0;
             AtF(s, 0x494) = AtF(s, 0x494) * fVar1;
             AtF(s, 0x988) = fVar1 * AtF(s, 0x988);
         }
     }
-    short a = ((CPad*)CPad::GetPad(p2))->GetAccelerate();
-    short b = ((CPad*)CPad::GetPad(p2))->GetBrake();
+    short a = (CPad::GetPad(p2))->GetAccelerate();
+    short b = (CPad::GetPad(p2))->GetBrake();
     AtF(s, 0x994) = (float)((int)a - (int)b) / g_8a3248;
     {
         char* pad = (char*)CPad::GetPad(p2);
@@ -559,7 +559,7 @@ LAB_6ffe80:
                     fVar1 = g_c0fd50 * g_8a2490 + AtF(s, 0x9cc);
                     AtF(s, 0x9cc) = fVar1;
                     if (1.0f <= fVar1)
-                        ((CPlane*)this)->SetGearUp();
+                        (this)->SetGearUp();
                 }
             } else {
                 fVar1 = g_c0fd50 * g_8a2490 + AtF(s, 0x9cc);
@@ -581,16 +581,16 @@ LAB_6ffe80:
         }
     }
     if (AtS(s, 0x22) == 0x208) {
-        s7 = ((CPad*)CPad::GetPad(p2))->GetCarGunUpDown();
+        s7 = (CPad::GetPad(p2))->GetCarGunUpDown();
         if (g_8a1f80 < fabsf((float)s7)) {
             AtS(s, 0x86e) = AtS(s, 0x86c);
-            ((CPad*)CPad::GetPad(p2))->GetCarGunUpDown();
+            (CPad::GetPad(p2))->GetCarGunUpDown();
             short t = _ftol2_sse();
             unsigned short u;
             if ((int)(t + (unsigned short)AtS(s, 0x86c)) < 0) {
                 u = 0;
             } else {
-                ((CPad*)CPad::GetPad(p2))->GetCarGunUpDown();
+                (CPad::GetPad(p2))->GetCarGunUpDown();
                 t = _ftol2_sse();
                 u = (unsigned short)(t + AtS(s, 0x86c));
             }
@@ -602,13 +602,13 @@ LAB_6ffe80:
     AtB(s, 0x428) = AtB(s, 0x428) & 0xdf;
     AtI(s, 0x49c) = 0;
     if (0.0f < fVar2) {
-        s7 = ((CPad*)CPad::GetPad(p2))->GetBrake();
+        s7 = (CPad::GetPad(p2))->GetBrake();
         if (s7 != 0) {
             if (fVar2 <= g_8a2b70) {
-                s7 = ((CPad*)CPad::GetPad(p2))->GetBrake();
+                s7 = (CPad::GetPad(p2))->GetBrake();
                 fVar2 = (float)s7 / g_8a3248;
             } else {
-                s7 = ((CPad*)CPad::GetPad(p2))->GetBrake();
+                s7 = (CPad::GetPad(p2))->GetBrake();
                 fVar2 = ((float)s7 * g_8a1dd0) / g_8a3248;
             }
             goto LAB_7004c1;
@@ -616,9 +616,9 @@ LAB_6ffe80:
     }
     // shortcut: the original tests the x87 st0 left by an earlier __CIsqrt; the speed length stands in for it
     if (sqrtf(AtF(s, 0x44) * AtF(s, 0x44) + AtF(s, 0x48) * AtF(s, 0x48) + AtF(s, 0x4c) * AtF(s, 0x4c)) < g_8a1d10) {
-        s7 = ((CPad*)CPad::GetPad(p2))->GetBrake();
+        s7 = (CPad::GetPad(p2))->GetBrake();
         if (s7 < 10) {
-            s7 = ((CPad*)CPad::GetPad(p2))->GetAccelerate();
+            s7 = (CPad::GetPad(p2))->GetAccelerate();
             fVar2 = g_8bd08c;
             if (s7 < 10)
                 goto LAB_7004c1;

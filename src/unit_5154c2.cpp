@@ -528,7 +528,7 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
     if (fabs(diff) > 0.34906578f && forward && !g_bfc4a0)
         m_bFixingBeta = 1;
     char look;
-    if (((CPad*)CPad::GetPad(0))->GetLookBehindForCar() || ((CPad*)CPad::GetPad(0))->Func_5508a0() || ((CPad*)CPad::GetPad(0))->GetLookLeft() || ((CPad*)CPad::GetPad(0))->GetLookRight() || m_nDirectionWasLooking == 3) {
+    if ((CPad::GetPad(0))->GetLookBehindForCar() || (CPad::GetPad(0))->Func_5508a0() || (CPad::GetPad(0))->GetLookLeft() || (CPad::GetPad(0))->GetLookRight() || m_nDirectionWasLooking == 3) {
         look = g_bfc462;
     } else {
         look = 1;

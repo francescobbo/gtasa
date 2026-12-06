@@ -66,7 +66,7 @@ CTimeInfo* CTimeInfo::FindOtherTimeModel(const char* name) {
     CTimeInfo* t;
     int i;
     for (i = 0; i < 20000; i++) {
-        CBaseModelInfo* m = (CBaseModelInfo*)gModelInfos[i];
+        CBaseModelInfo* m = gModelInfos[i];
         if (m && (t = (CTimeInfo*)m->GetTimeInfo()) != 0 && m->m_nKey == key)
             break;
     }
@@ -513,7 +513,7 @@ found:
     if (id)
         *id = i;
     g_b26098 = i;
-    return (CBaseModelInfo*)gModelInfos[i];
+    return gModelInfos[i];
 }
 
 // model id by name into *id (0 when there is no such model)
@@ -1010,7 +1010,7 @@ CBaseModelInfo* GetModelInfoByKey(unsigned key, int* id) {
     int i;
     CBaseModelInfo* m;
     for (i = 0;; i++) {
-        m = (CBaseModelInfo*)gModelInfos[i];
+        m = gModelInfos[i];
         if (m && m->m_nKey == key)
             break;
         if (i + 1 >= 20000)

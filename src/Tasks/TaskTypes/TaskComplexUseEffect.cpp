@@ -83,7 +83,7 @@ void* CTaskComplexUseEffect::CreateNextSubTask(void* ped) {
     CPedAttractor* a = m_PedAttractor;
     if (GetPedAttractorManager()->Func_608260((CPed*)ped, m_2dFx, m_Entity) != a)
         return 0;
-    return ((CPedAttractor*)a)->GetTaskForPed((CPed*)ped);
+    return (a)->GetTaskForPed((CPed*)ped);
 }
 
 // registers the ped at the effect's attractor (none when used up, or a lone effect without a script
@@ -104,7 +104,7 @@ void* CTaskComplexUseEffect::CreateFirstSubTask(void* ped) {
     else
         m_PedAttractor = GetPedAttractorManager()->RegisterPedWithAttractor((CPed*)ped, m_2dFx, 0, m_MoveState);
     if (m_PedAttractor)
-        return ((CPedAttractor*)m_PedAttractor)->GetTaskForPed((CPed*)ped);
+        return (m_PedAttractor)->GetTaskForPed((CPed*)ped);
     return new CTaskSimpleNone();
 }
 
@@ -116,7 +116,7 @@ void* CTaskComplexUseEffect::ControlSubTask(void* ped) {
         return 0;
     }
     if (m_PedAttractor)
-        return ((CPedAttractor*)m_PedAttractor)->GetTaskForPed((CPed*)ped);
+        return (m_PedAttractor)->GetTaskForPed((CPed*)ped);
     return CreateFirstSubTask(ped);
 }
 

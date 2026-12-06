@@ -607,10 +607,10 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                 LinkLod_405(e, lods);
                 if (gModelInfos[e->m_modelIndex]->m_fDrawDistance > 150.0f)
                     d->isLarge = 1;
-                ((CEntity*)e)->Add();
+                e->Add();
                 AddEntityToIplRange(slot, e);
                 CRect r;
-                CRect* b = ((CEntity*)e)->GetBoundRect(&r);
+                CRect* b = e->GetBoundRect(&r);
                 if (b->left < d->left)
                     d->left = b->left;
                 if (d->right < b->right)
@@ -635,10 +635,10 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                     LinkLod_405(e, lods);
                     if (gModelInfos[e->m_modelIndex]->m_fDrawDistance > 150.0f)
                         d->isLarge = 1;
-                    ((CEntity*)e)->Add();
+                    e->Add();
                     AddEntityToIplRange(slot, e);
                     CRect r;
-                    ((CRect*)d)->Include(((CEntity*)e)->GetBoundRect(&r));
+                    ((CRect*)d)->Include(e->GetBoundRect(&r));
                 }
             } else if (l[0] == 'i' && l[1] == 'n' && l[2] == 's' && l[3] == 't')
                 inInst = true;
@@ -723,7 +723,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                     e->m_lod = lod;
                     lod->m_numLodChildren++;
                 }
-                ((CEntity*)e)->Add();
+                e->Add();
                 AddEntityToIplRange(slot, e);
             }
         }
@@ -749,7 +749,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                         e->m_lod = lod;
                         lod->m_numLodChildren++;
                     }
-                    ((CEntity*)e)->Add();
+                    e->Add();
                     AddEntityToIplRange(slot, e);
                 }
             } else if (l[0] == 'i' && l[1] == 'n' && l[2] == 's' && l[3] == 't')

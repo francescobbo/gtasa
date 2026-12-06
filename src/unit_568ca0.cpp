@@ -795,7 +795,7 @@ static inline void EntVirt_56a(CEntity* e, int slot) { ((void(__thiscall*)(CEnti
 static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline float CamDist_56a(CVector* p) {
     CVector d = {p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z};
-    return ((CVector*)&d)->Magnitude();
+    return (&d)->Magnitude();
 }
 static inline void PushLodPair_56a(CEntity* e, float d) {
     *(CEntity**)gLodPairs_c0778c = e;
@@ -843,7 +843,7 @@ int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
         }
         if (!(e->m_flags & 0x80))
             return 0;
-        if (!e->IsOnScreen() || ((CEntity*)e)->IsOccluded()) {
+        if (!e->IsOnScreen() || e->IsOccluded()) {
             if (!(mi->m_nFlags & 1))
                 mi->m_nAlpha = 0xff;
             mi->m_nFlags &= 0xfffe;
@@ -882,7 +882,7 @@ int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
     }
     if (!(e->m_flags & 0x80))
         return 0;
-    if (!e->IsOnScreen() || ((CEntity*)e)->IsOccluded()) {
+    if (!e->IsOnScreen() || e->IsOccluded()) {
         if (!(mi->m_nFlags & 1))
             mi->m_nAlpha = 0xff;
         mi->m_nFlags &= 0xfffe;
@@ -932,9 +932,9 @@ int Func_56a350(CEntity* e, float* dist) {
                 return 0;
             if (!(e->m_flags & 0x80) && (!gMirrorsOn || e->m_modelIndex != 0))
                 return 0;
-            if (!((CEntity*)e)->IsInCurrentArea() && (e->m_typeStatus & 7) == 2)
+            if (!e->IsInCurrentArea() && (e->m_typeStatus & 7) == 2)
                 return 0;
-            if (!e->IsOnScreen() || ((CEntity*)e)->IsOccluded())
+            if (!e->IsOnScreen() || e->IsOccluded())
                 return 2;
             if (!(e->m_flags & 0x4000))
                 return 1;
@@ -958,7 +958,7 @@ int Func_56a350(CEntity* e, float* dist) {
             return 0;
         if (!(e->m_flags & 0x80) && (!gMirrorsOn || e->m_modelIndex != 0))
             return 0;
-        if (!e->IsOnScreen() || ((CEntity*)e)->IsOccluded())
+        if (!e->IsOnScreen() || e->IsOccluded())
             return 2;
         if (!(e->m_flags & 0x4000))
             return 1;
@@ -1004,7 +1004,7 @@ int Func_56a7b0(CEntity* e, float* dist) {
     } else if (MiType_56a(mi) == 6) {
         if (!e->IsVisibleOnScreen())
             return 0;
-        if (((CEntity*)e)->IsOccluded())
+        if (e->IsOccluded())
             return 0;
         return 1;
     }
@@ -1096,7 +1096,7 @@ void Func_56a9b0(int x, int y) {
                         bool req;
                         if (gStreamingInfo[e->m_modelIndex].loadState == 1)
                             req = inView || !(g_c07783 && gNumRequests > 0);
-                        else if (!((CEntity*)e)->IsOccluded() && inView) {
+                        else if (!e->IsOccluded() && inView) {
                             g_c07783 = 1;
                             req = true;
                         } else
@@ -1116,7 +1116,7 @@ void Func_56acc0(int x, int y) {
     if (x < 0 || y < 0 || x >= 0x1e || y >= 0x1e)
         return;
     bool inView = false;
-    CPtrNode* n = (CPtrNode*)gLodLists[x + y * 30].head;
+    CPtrNode* n = gLodLists[x + y * 30].head;
     float dx = (float)((x - 15) * 200.0 + 100.0) - gStreamPos.x;
     float dy = (float)(200.0 * (y - 15) + 100.0) - gStreamPos.y;
     float d2 = dx * dx + dy * dy;

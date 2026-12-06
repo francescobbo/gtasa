@@ -114,7 +114,7 @@ void CPed::StopNonPartialAnims() {
 
 // 0x5fadf0
 void CPed::Func_5fadf0() {
-    CPed* ped = (CPed*)this;
+    CPed* ped = this;
     for (char* anim = GetAnimHierarchy(ped->m_rwObject); anim; anim = GetNextAnim(anim)) {
         unsigned short& flags = *(unsigned short*)(anim + 0x2e);
         if (!(flags & 0x10))
@@ -379,7 +379,7 @@ void CPed::ReloadModel() {
 // a task's target: +8 of task 0x133/0x134/0x135, else +0xc of task 0x136 (0 without)
 // 0x5fc010
 CEntity* CPed::GetHeldEntity() {
-    CPed* ped = (CPed*)this;
+    CPed* ped = this;
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     char* t = (char*)tm->FindActiveTaskByType(0x133);
     if (!t) {
@@ -449,7 +449,7 @@ void CPed::StopHandSignalAnim() {
 // Y translation per second of the ped's walk animation (group animation 0).
 // 0x5fc1e0
 float CPed::GetWalkAnimationSpeed() {
-    CPed* ped = (CPed*)this;
+    CPed* ped = this;
     CAnimBlendHierarchy* hierarchy = CAnimManager::GetAnimAssociation(ped->m_animGroup, 0)->hier;
     CAnimBlendSequence* sequence = hierarchy->seqs;
     CAnimManager::UncompressAnimation(hierarchy);
@@ -491,7 +491,7 @@ CEvent* CEventSoundQuiet::CloneEditable() { return new CEventSoundQuiet(m_entity
 
 // 0x5fc190
 bool CPed::IsPlayingHandSignalAnim() {
-    CPed* ped = (CPed*)this;
+    CPed* ped = this;
     return (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x1aa) != 0;
 }
 
@@ -690,7 +690,7 @@ extern unsigned short g_944198;                                              // 
 extern CVector gAxisX;                                                       // 0x9456dc (1, 0, 0)
 void RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 0x8267f0
 bool CPed::Func_5fb420(int a0, char a1) {
-    CPed* ped = (CPed*)this;
+    CPed* ped = this;
     if (ped->m_pWeaponObject == 0 || ped->m_pGunflashObject == 0)
         return false;
     if (a1) {
@@ -845,7 +845,7 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
 // this: the ped. Held-entity task lookups (0x133, 0x134, 0x135 in order) through the task manager at +0x47c+4.
 // 0x5fbfc0
 void CPed::Func_5fbfc0() {
-    CPed* ped = (CPed*)this;
+    CPed* ped = this;
     if (!(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x133))
         if (!(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x134))
             (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x135);
@@ -853,7 +853,7 @@ void CPed::Func_5fbfc0() {
 
 // 0x5fc130
 bool CPed::Func_5fc130() {
-    CPed* ped = (CPed*)this;
+    CPed* ped = this;
     CTask* t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x133);
     if (!t)
         t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x134);

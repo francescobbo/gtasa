@@ -213,7 +213,7 @@ static void CreateAircraft_702() {
             ((char*)pl)[0x3ba] = 0x3b;
             pl->m_wMiscComponentAngle = 0;
         }
-        ((CPlane*)pl)->SetGearUp();
+        pl->SetGearUp();
         ((CVehicle*)pl)->Func_41cc90(1);
         SetModelIsDeletable_40a060(gPlaneModel_cb9184);
         SetModelTxdIsDeletable(gPlaneModel_cb9184);
@@ -254,10 +254,10 @@ void PlaneGeneration() {
         return;
     }
     if (FindPlayerPed(-1)->GetWantedLevel() > 3 && FindPlayerVehicle(-1, false)) {
-        int t = ((CVehicle*)FindPlayerVehicle(-1, false))->m_nVehicleSubType;
-        if ((t == 4 || ((CVehicle*)FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3) &&
-            ((CVehicle*)FindPlayerVehicle(-1, false))->m_modelIndex != 0x241 &&
-            ((CVehicle*)FindPlayerVehicle(-1, false))->m_modelIndex != 0x250 &&
+        int t = (FindPlayerVehicle(-1, false))->m_nVehicleSubType;
+        if ((t == 4 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3) &&
+            (FindPlayerVehicle(-1, false))->m_modelIndex != 0x241 &&
+            (FindPlayerVehicle(-1, false))->m_modelIndex != 0x250 &&
             gTimeMs > gLastPlaneTime + 60000) {
             int k = 0;
             for (int i = gVehiclePool->size; i != 0;) {

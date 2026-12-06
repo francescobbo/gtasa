@@ -383,14 +383,14 @@ void CHeli::ProcessControlInputs(int a0) {
     float len;
 
     pad = CPad::GetPad(param_2);
-    s = ((CPad*)pad)->GetAccelerate();
-    s7 = ((CPad*)pad)->GetBrake();
+    s = pad->GetAccelerate();
+    s7 = pad->GetBrake();
     this->m_fAccelerationBreakStatus = (float)((int)s - (int)s7) / gFlt_8a3248;
     if (g_bfc063 == 0 || g_cb92d3 == 0) {
         d6c_cb92d4 = 0;
-        s = ((CPad*)pad)->Func_550590();
+        s = pad->Func_550590();
         this->field_990 = (float)(int)s * g_8a1db0;
-        s = ((CPad*)pad)->GetSteeringLeftRight();
+        s = pad->GetSteeringLeftRight();
     } else {
         CPad::GetPad(param_2);
         if (gFlt_c007c4 != 0.0f || (CPad::GetPad(param_2), gFlt_c007c8 != 0.0f)) {
@@ -410,18 +410,18 @@ void CHeli::ProcessControlInputs(int a0) {
             goto LAB_6f93e2;
         }
         if (((0.0f < Abs_6f8(this->field_994)) || (0.0f < Abs_6f8(this->field_990))) && d6c_cb92d4 == 2) {
-            s = ((CPad*)CPad::GetPad(param_2))->GetSteeringLeftRight();
+            s = (CPad::GetPad(param_2))->GetSteeringLeftRight();
             if (s == 0) {
-                s = ((CPad*)CPad::GetPad(param_2))->Func_550590();
+                s = (CPad::GetPad(param_2))->Func_550590();
                 if (s == 0) goto LAB_6f92c5;
             }
         }
-        s = ((CPad*)pad)->GetSteeringLeftRight();
-        if (s == 0 && (s = ((CPad*)pad)->Func_550590()) == 0 && d6c_cb92d4 == 2) goto LAB_6f93e2;
+        s = pad->GetSteeringLeftRight();
+        if (s == 0 && (s = pad->Func_550590()) == 0 && d6c_cb92d4 == 2) goto LAB_6f93e2;
         d6c_cb92d4 = 0;
-        s = ((CPad*)pad)->Func_550590();
+        s = pad->Func_550590();
         this->field_990 = (float)(int)s * g_8a1db0;
-        s = ((CPad*)pad)->GetSteeringLeftRight();
+        s = pad->GetSteeringLeftRight();
     }
     this->field_994 = (float)-(int)s * g_8a1db0;
 
@@ -431,10 +431,10 @@ LAB_6f93e2:
     if (1.0f < this->field_994) this->field_994 = 1.0f;
     if (this->field_994 < g_8a1df8) this->field_994 = g_8a1dc8;
 
-    b = ((CPad*)pad)->GetLookRight();
+    b = pad->GetLookRight();
     this->field_98c = (float)b;
-    if (((CPad*)pad)->GetLookLeft() != 0) this->field_98c = g_8a1dc8;
-    if (((CPad*)pad)->GetHorn() != 0 && 0.0f < self->m_matrix->at.z) {
+    if (pad->GetLookLeft() != 0) this->field_98c = g_8a1dc8;
+    if (pad->GetHorn() != 0 && 0.0f < self->m_matrix->at.z) {
         this->field_98c = 0.0f;
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
@@ -449,7 +449,7 @@ LAB_6f93e2:
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
         vecIn[2] = 1.0f;
-        pf = (float*)CrossProduct((CVector*)vecOut2, (CVector*)&self->m_matrix->up, (CVector*)vecIn);
+        pf = (float*)CrossProduct((CVector*)vecOut2, &self->m_matrix->up, (CVector*)vecIn);
         vecOut[0] = pf[0];
         vecOut[1] = pf[1];
         vecOut[2] = pf[2];
@@ -681,13 +681,13 @@ void CHeli::PreRender() {
         } while (iVar7 < 4);
     }
 
-    ((CAutomobile*)self)->UpdateWheelMatrix(4, 1);
-    ((CAutomobile*)self)->UpdateWheelMatrix(7, 1);
-    ((CAutomobile*)self)->UpdateWheelMatrix(2, 1);
-    ((CAutomobile*)self)->UpdateWheelMatrix(5, 1);
+    self->UpdateWheelMatrix(4, 1);
+    self->UpdateWheelMatrix(7, 1);
+    self->UpdateWheelMatrix(2, 1);
+    self->UpdateWheelMatrix(5, 1);
 
     if (sh != 0x1d1 && sh != 0x1f5) {
-        ((CAutomobile*)self)->DoHeliDustEffect(1.0f, 1.0f);
+        self->DoHeliDustEffect(1.0f, 1.0f);
     }
 
     int* pi = param_1;
@@ -1051,7 +1051,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
     CDarkel::RegisterCarBlownUpByPlayer(self, 0);
     short t3 = this->m_modelIndex;
     int type = (t3 == 0x1d1 || t3 == 0x1f5) ? 0xc : 7;
-    CVector pos = *(CVector*)p;
+    CVector pos = *p;
     AddExplosion((int)(intptr_t)self, (int)(intptr_t)a0, type, pos.x, pos.y, pos.z, 0, 1, g_8a1dc8, 0);
     (void)a1;
 }
@@ -1073,7 +1073,7 @@ void CHeli::ProcessControl() {
     CPed* a460 = this->m_driver;
     unsigned char arg = (a460 && a460->m_pedType == 1) ? 1 : 0;
     CPad* r = CPad::GetPad(arg);
-    if (((CPad*)r)->HornJustDown()) ((char*)self)[0xa11] = (char)(((char*)self)[0xa11] == 0);
+    if (r->HornJustDown()) ((char*)self)[0xa11] = (char)(((char*)self)[0xa11] == 0);
 
     unsigned char bl = 0; // the register flag of the original
     unsigned char fl = 0; // [ebp-1] of the original (differs from bl on two paths)

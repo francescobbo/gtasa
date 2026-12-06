@@ -58,8 +58,8 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
 void CPedIntelligence::ProcessFirst() {
     g_bffc28.StartTimer(0);
     ProcessStaticCounter();
-    if (!m_pedStuckChecker.TestPedStuck((CPed*)m_pPed, GetEventGroup()))
-        m_collisionScanner.ScanForCollisionEvents((CPed*)m_pPed, GetEventGroup());
+    if (!m_pedStuckChecker.TestPedStuck(m_pPed, GetEventGroup()))
+        m_collisionScanner.ScanForCollisionEvents(m_pPed, GetEventGroup());
     CPed* ped = m_pPed;
     if (0.0f < ped->m_collisionImpulse) {
         CEntity* e = ped->m_collisionEntity;
@@ -211,7 +211,7 @@ void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n
     for (int k = 0; k < n;) {
         CPed* other = ((CPed**)list)[k];
         k++;
-        if (!other || !((CPed*)other)->IsAlive())
+        if (!other || !other->IsAlive())
             continue;
         CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
         CVector* pp = ped->GetPosition();
@@ -340,7 +340,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     if (pped->field_730) {
         CEventOnFire ev;
         CTask* t;
-        if (((CPed*)ped)->IsPlayer() || !(t = in->GetTaskManager()->GetSimplestActiveTask()) || t->MakeAbortable(pped, 1, &ev))
+        if (ped->IsPlayer() || !(t = in->GetTaskManager()->GetSimplestActiveTask()) || t->MakeAbortable(pped, 1, &ev))
             in->GetEventGroup()->Add(&ev, 0);
         else
             GenerateDamageEvent(pped, pped->field_730->m_EntityStartedFire, 0x25, 5, 3, 0);
@@ -354,7 +354,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             CEntity* oe = other->m_pContactEntity;
             CEntity* me = pped->m_pContactEntity;
             if (oe && me && oe->m_areaCode != me->m_areaCode) {
-                CEventAreaCodes ev((CPed*)other);
+                CEventAreaCodes ev(other);
                 pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
             }
         }
@@ -367,7 +367,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
-    if ((*f46c & 0x100) && (((char*)pped->m_pVehicle)) && pped->m_pVehicle->m_nVehicleType == 5 && !((CPed*)ped)->IsPlayer()) {
+    if ((*f46c & 0x100) && (((char*)pped->m_pVehicle)) && pped->m_pVehicle->m_nVehicleType == 5 && !ped->IsPlayer()) {
         CVehicle* veh = pped->m_pVehicle;
         if (FindPlayerPed(-1)->m_pContactEntity == (CEntity*)veh) {
             CEventPedEnteredMyVehicle ev((CEntity*)FindPlayerPed(-1), (CEntity*)veh, 10);
@@ -375,7 +375,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
-    if (0.0f >= pped->m_fHealth && ((CPed*)ped)->IsAlive() && gTimeMs > (unsigned)g_c97e80_623) {
+    if (0.0f >= pped->m_fHealth && ped->IsAlive() && gTimeMs > (unsigned)g_c97e80_623) {
         CEventDamage ev(0, 0, 0x37, 3, 0, false, false);
         if (!pped->m_intelligence->GetEventGroup()->Func_4b2d00(&ev)) {
             GenerateDamageEvent(pped, 0, 0x36, 10, 3, 0);
@@ -387,14 +387,14 @@ void CEventScanner::ScanForEvents(CPed* pped) {
 // 0x624900
 void CPedIntelligence::Process() {
     g_bffc28.StartTimer(0);
-    m_vehicleScanner.ScanForVehiclesInRange((CPed*)m_pPed);
-    CPed* ped = (CPed*)m_pPed;
-    if (((CPed*)ped)->IsAlive())
+    m_vehicleScanner.ScanForVehiclesInRange(m_pPed);
+    CPed* ped = m_pPed;
+    if (ped->IsAlive())
         m_pedScanner.CEntityScanner::ScanForEntitiesInRange(1, ped); // the inlined ScanForPedsInRange (0x61c130)
-    m_eventScanner.ScanForEvents((CPed*)m_pPed);
+    m_eventScanner.ScanForEvents(m_pPed);
     GetEventHandler()->HandleEvents();
     m_TaskMgr.ManageTasks();
-    GetPedSlots()->Update((CPed*)m_pPed);
+    GetPedSlots()->Update(m_pPed);
     LookAtInterestingEntities();
     g_bffc28.EndTimer(0);
 }

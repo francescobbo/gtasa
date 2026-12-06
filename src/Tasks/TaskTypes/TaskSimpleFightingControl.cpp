@@ -87,10 +87,10 @@ bool CTaskSimpleFightingControl::MakeAbortable(void* a, int b, void* c) {
             return false;
     }
 tail:
-    CPedIntelligence* intel = (CPedIntelligence*)((CPed*)a)->m_intelligence;
+    CPedIntelligence* intel = ((CPed*)a)->m_intelligence;
     if (!intel->GetTaskFighting())
         return true;
-    CTask* task = (CTask*)(&intel->m_TaskMgr)->GetTaskSecondary(0);
+    CTask* task = (&intel->m_TaskMgr)->GetTaskSecondary(0);
     return task->MakeAbortable(a, b, c);
 }
 
@@ -110,8 +110,8 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
     if (!tm->GetTaskSecondary(0)) {
         tm->SetTaskSecondary(new CTaskSimpleFight(m_target, 0, 60000), 0);
         field_1c = 0;
-    } else if (((CTask*)tm->GetTaskSecondary(0))->GetTaskType() != 0x3f8) {
-        ((CTask*)tm->GetTaskSecondary(0))->MakeAbortable(ped, 1, 0);
+    } else if ((tm->GetTaskSecondary(0))->GetTaskType() != 0x3f8) {
+        (tm->GetTaskSecondary(0))->MakeAbortable(ped, 1, 0);
         return false;
     } else if ((unsigned)field_1c <= gTimeMs) {
         field_1c = 0;
@@ -120,7 +120,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
             if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0)
                 move = 0xc;
         }
-    } else if (((CEntity*)m_target)->m_type == 3 && field_20 == 0 && RandomFloat(0.0f, 100.0f) < (float)(2.0f * skill / 50.0)) {
+    } else if (m_target->m_type == 3 && field_20 == 0 && RandomFloat(0.0f, 100.0f) < (float)(2.0f * skill / 50.0)) {
         field_20 = RandomRange(500, 2000);
         move = 2;
     } else if (field_20) {
@@ -146,7 +146,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
         if (m > -1)
             move = m;
     }
-    ((CTaskSimpleFight*)fight)->Func_63be20((CEntity*)m_target, move);
+    fight->Func_63be20(m_target, move);
     return false;
 }
 

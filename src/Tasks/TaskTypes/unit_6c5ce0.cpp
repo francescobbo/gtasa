@@ -143,7 +143,7 @@ CTask* CTaskComplexInvestigateDeadPed::CreateSubTask(int type, CPed* ped) {
     }
     if (type == 903) {
         Func_6c5dd0(ped, &m_targetPos);
-        return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&m_targetPos, g_8badfc, g_8bae00, 0, 0);
+        return new CTaskComplexGoToPointAndStandStill(6, &m_targetPos, g_8badfc, g_8bae00, 0, 0);
     }
     if (type != 1210)
         return 0;
@@ -235,7 +235,7 @@ void* CTaskComplexInvestigateDeadPed::CreateNextSubTask(void* p) {
         }
         if (type == 203) {
             Func_6c5dd0(ped, &m_targetPos);
-            return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&m_targetPos, g_8badfc, g_8bae00, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(6, &m_targetPos, g_8badfc, g_8bae00, 0, 0);
         }
         if (type == 400)
             return new CTaskSimpleGoToPoint(4, &m_pedInitalPos, g_8badf0, false, false);
@@ -341,7 +341,7 @@ void* CTaskComplexWaitForBackup::CreateNextSubTask(void* p) {
         if (type == 902) {
             CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
             if (GetWeaponInfo_7771e0(w->type, 1)->fireType == 1)
-                return new CTaskSimpleGunControl((CEntity*)m_aggressor, 0, 0, 1, 100, 2000);
+                return new CTaskSimpleGunControl(m_aggressor, 0, 0, 1, 100, 2000);
         } else {
             if (type == 202) {
                 if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
@@ -351,7 +351,7 @@ void* CTaskComplexWaitForBackup::CreateNextSubTask(void* p) {
             if (type == 704)
                 return CreateSubTask(902, ped);
         }
-    } else if (type == 1020 && m_backup && ((CPed*)m_backup)->IsAlive() && !m_timer.IsOutOfTime()) {
+    } else if (type == 1020 && m_backup && m_backup->IsAlive() && !m_timer.IsOutOfTime()) {
         CVector* b = Pos_6c5ce0((CEntity*)m_backup);
         CVector* pp = Pos_6c5ce0(ped);
         float dx = pp->x - b->x;

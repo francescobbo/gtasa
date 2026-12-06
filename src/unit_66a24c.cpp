@@ -19,23 +19,23 @@ float Func_41e180(CEntity* veh, CVector* target, int style, int a3); // 0x41e180
 bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!m_pVehicle) {
-        m_pVehicle = (CVehicle*)ped->m_pVehicle;
+        m_pVehicle = ped->m_pVehicle;
         if (m_pVehicle)
             m_pVehicle->RegisterReference((CEntity**)&m_pVehicle);
     }
     if (CTaskSimpleCarDrive::ProcessPed(ped) && m_pVehicle) {
-        ((CVehicle*)m_pVehicle)->m_autoPilot.m_nTempAction = 0;
-        ((CVehicle*)m_pVehicle)->m_autoPilot.m_nTempActionTime = gTimeMs;
+        m_pVehicle->m_autoPilot.m_nTempAction = 0;
+        m_pVehicle->m_autoPilot.m_nTempActionTime = gTimeMs;
         return true;
     }
     if (m_pVehicle) {
         if (m_TempAct) {
-            ((CVehicle*)m_pVehicle)->m_autoPilot.m_nTempAction = (unsigned char)m_TempAct;
-            ((CVehicle*)m_pVehicle)->m_autoPilot.m_nTempActionTime = m_DurMs + gTimeMs;
+            m_pVehicle->m_autoPilot.m_nTempAction = (unsigned char)m_TempAct;
+            m_pVehicle->m_autoPilot.m_nTempActionTime = m_DurMs + gTimeMs;
             m_TempAct = 0;
             return false;
         }
-        if (m_pVehicle && !((CVehicle*)m_pVehicle)->m_autoPilot.m_nTempAction)
+        if (m_pVehicle && !m_pVehicle->m_autoPilot.m_nTempAction)
             return true;
     }
     return false;

@@ -2736,14 +2736,14 @@ static char* NextShadowEntity_749(CPtrNode*& n, float minX, float minY, float ma
             continue;
         if (upright) {
             if (!(char*)e->m_matrix) {
-                ((CEntity*)e)->AllocateMatrix();
+                e->AllocateMatrix();
                 (&e->m_placement)->UpdateMatrix((CMatrix*)(void*)e->m_matrix);
             }
             if (!(e->m_matrix->at.z > 0.97))
                 continue;
         }
         CRect r;
-        ((CEntity*)e)->GetBoundRect(&r);
+        e->GetBoundRect(&r);
         if (!(minX < r.right) || !(r.left < maxX) || !(minY < r.bottom) || !(r.top < maxY))
             continue;
         CMatrix* m = e->m_matrix;
@@ -2955,9 +2955,9 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
         if (gSurfaceInfos.IsShootThrough(surf) || gSurfaceInfos.IsSeeThrough(surf))
             continue;
         CVector v[3];
-        ((CColData*)col)->GetVertex(&v[0], *(unsigned short*)t);
-        ((CColData*)col)->GetVertex(&v[1], *(unsigned short*)(t + 2));
-        ((CColData*)col)->GetVertex(&v[2], *(unsigned short*)(t + 4));
+        col->GetVertex(&v[0], *(unsigned short*)t);
+        col->GetVertex(&v[1], *(unsigned short*)(t + 2));
+        col->GetVertex(&v[2], *(unsigned short*)(t + 4));
         char* plane = (char*)col->m_pTrianglePlanes + i * 10;
         if (!TestSphereTriangle(&sphere, col->m_pVertices, t, plane))
             continue;
@@ -3266,7 +3266,7 @@ void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float heig
     if (m && !(0.5f <= m[10]))
         return;
     if (!m) {
-        ((CEntity*)e)->AllocateMatrix();
+        e->AllocateMatrix();
         (&e->m_placement)->UpdateMatrix((CMatrix*)(void*)e->m_matrix);
     }
     m = (float*)e->m_matrix;
@@ -3531,7 +3531,7 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
         return;
     ColModelGetTrianglePlanes(((char*)colModel));
     if (!(void*)e->m_matrix) {
-        ((CEntity*)e)->AllocateMatrix();
+        e->AllocateMatrix();
         (&e->m_placement)->UpdateMatrix((CMatrix*)(void*)e->m_matrix);
     }
     float* m = (float*)e->m_matrix;
@@ -3577,9 +3577,9 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
                 continue;
             unsigned short* tri = (unsigned short*)((char*)col->m_pTriangles + ti * 8);
             CVector a, b2, c;
-            ((CColData*)col)->GetVertex(&a, tri[0]);
-            ((CColData*)col)->GetVertex(&b2, tri[1]);
-            ((CColData*)col)->GetVertex(&c, tri[2]);
+            col->GetVertex(&a, tri[0]);
+            col->GetVertex(&b2, tri[1]);
+            col->GetVertex(&c, tri[2]);
             if (!(bx0 < a.x || bx0 < b2.x || bx0 < c.x) || !(a.x < bx1 || b2.x < bx1 || c.x < bx1) ||
                 !(by0 < a.y || by0 < b2.y || by0 < c.y) || !(a.y < by1 || b2.y < by1 || c.y < by1) ||
                 !(a.z < lz || b2.z < lz || c.z < lz))

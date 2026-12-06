@@ -352,7 +352,7 @@ LAB_00465da0:
                     float local_4c = iVar8->pos.x;
                     float local_48 = iVar8->pos.y;
                     float local_44 = iVar8->pos.z;
-                    ((CMatrix*)iVar8)->SetRotateXYZ(0.0f, 0.0f, gDraft_8a3410);
+                    iVar8->SetRotateXYZ(0.0f, 0.0f, gDraft_8a3410);
                     iVar8 = obj->m_matrix;
                     iVar8->pos.x = local_4c + iVar8->pos.x;
                     iVar8->pos.y = local_48 + iVar8->pos.y;

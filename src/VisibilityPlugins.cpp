@@ -201,7 +201,7 @@ float RwV3dLength(const CVector* v);       // 0x8222d0 (RenderWare)
 // 0x766a90
 void* Func_766a90(char* atomic) {
     CMatrix* m = (CMatrix*)RwFrameGetLTM(((RpAtomic*)atomic)->parent);
-    CVector* camera = (CVector*)g_d14058;
+    CVector* camera = g_d14058;
     CVector d = {m->pos.x - camera->x, m->pos.y - camera->y, m->pos.z - camera->z};
     float len = RwV3dLength(&d);
     float dot = m->up.x * d.x + m->up.y * d.y + m->up.z * d.z;
@@ -499,7 +499,7 @@ static char* RenderVehicleHiDetailOpaque_767(char* atomic, float lodDistance) {
         return atomic;
     unsigned short flags = VehicleHiDetailFlags_767(atomic, distance);
     RpClump* clump = ((RpAtomic*)atomic)->clump;
-    void* clumpFrame = ((RpClump*)clump)->object.parent;
+    void* clumpFrame = clump->object.parent;
     if (g_d14034 < distance && !(flags & 0x400) && gVehicleElevationAngle_d14028 < 0.20000000298023224) {
         float depth = VehicleAtomicSortDepth_767(atomic, clumpFrame, flags);
         if (0.0f < depth && ((flags & 0x80) || gVehicleCameraDistanceSquared_d1402c * 0.10000000149011612 < depth * depth))
@@ -529,7 +529,7 @@ static char* RenderVehicleHiDetailAlpha_768(char* atomic, float lodDistance, dou
         return atomic;
     unsigned short flags = VehicleHiDetailFlags_767(atomic, gVehicleCameraDistanceSquared_d1402c);
     RpClump* clump = ((RpAtomic*)atomic)->clump;
-    float depth = VehicleAtomicSortDepth_767(atomic, ((RpClump*)clump)->object.parent, flags);
+    float depth = VehicleAtomicSortDepth_767(atomic, clump->object.parent, flags);
     float distance = gVehicleCameraDistanceSquared_d1402c;
     if (distance <= g_d14034 || (flags & 0x400) || 0.20000000298023224 <= gVehicleElevationAngle_d14028 || depth <= 0.0f || (!(flags & 0x80) && depth * depth <= distance * 0.10000000149011612)) {
         AlphaObjectInfo data;
@@ -574,7 +574,7 @@ char* RenderVehicleBigHiAlpha_7688c0(char* atomic) {
 // 0x767db0
 char* Fn_lit_767db0(char* atomic) {
     RpClump* clump = ((RpAtomic*)atomic)->clump;
-    const float* position = (const float*)((const char*)RwFrameGetLTM(((RpClump*)clump)->object.parent) + 0x30);
+    const float* position = (const float*)((const char*)RwFrameGetLTM(clump->object.parent) + 0x30);
     const float* camera = (const float*)g_d14058;
     float x = position[0] - camera[0];
     float y = position[1] - camera[1];
@@ -604,7 +604,7 @@ char* RenderCutsceneAtomic(char* atomic) {
 // 0x767e90
 char* RenderWeaponCB(char* atomic) {
     RpClump* clump = ((RpAtomic*)atomic)->clump;
-    RwFrame* frame = ((RpClump*)clump)->object.parent;
+    RwFrame* frame = clump->object.parent;
     char* model = *(char**)((char*)frame + gPlugin_94d880);
     const float* position = (const float*)((const char*)RwFrameGetLTM(((char*)frame)) + 0x30);
     const float* camera = (const float*)g_d14058;
@@ -792,7 +792,7 @@ void RenderPedWeapons() {
         CPed* ped = n->data;
         if (!ped || !ped->m_pWeaponObject)
             continue;
-        ((CPed*)ped)->SetupLighting();
+        ped->SetupLighting();
         int type = ped->m_weapons[ped->m_currentWeaponSlot].type;
         char bone = type != 0x2e ? 0x18 : 3;
         void* h = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
@@ -803,20 +803,20 @@ void RenderPedWeapons() {
             RwMatrixTranslate((char*)frame + 0x10, &gParachuteOffset_94d8b4, 1);
             RwMatrixRotate((char*)frame + 0x10, &g_9456e8, 90.0f, 1);
         }
-        ((CPed*)ped)->SetGunFlashAlpha(0);
+        ped->SetGunFlashAlpha(0);
         RwFrameUpdateObjects(((char*)frame));
         RpClumpRender(ped->m_pWeaponObject);
         int t = *(int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c);
-        if ((GetWeaponInfo_7771e0(t, ((CPed*)ped)->GetCurrentWeaponSkill()))->flags >> 11 & 1) {
+        if ((GetWeaponInfo_7771e0(t, ped->GetCurrentWeaponSkill()))->flags >> 11 & 1) {
             char* l = RpHAnimHierarchyGetMatrixArray(h) + RpHAnimIDGetIndex(h, 0x22) * 0x40;
             memcpy((char*)frame + 0x10, l, 0x40);
             RwMatrixRotate((char*)frame + 0x10, &gLeftGunAxis_94d8a8, 180.0f, 1);
             RwMatrixTranslate((char*)frame + 0x10, &gLeftGunOffset_94d89c, 1);
-            ((CPed*)ped)->SetGunFlashAlpha(1);
+            ped->SetGunFlashAlpha(1);
             RwFrameUpdateObjects(((char*)frame));
             RpClumpRender(ped->m_pWeaponObject);
         }
-        ((CPed*)ped)->ResetGunFlashAlpha();
+        ped->ResetGunFlashAlpha();
     }
 }
 
@@ -1018,7 +1018,7 @@ bool Func_7684a0(int a, float key) {
 char* Func_768720(char* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c < g_d14040) {
         RpClump* clump = ((RpAtomic*)atomic)->clump;
-        char* clumpFrame = (char*)((RpClump*)clump)->object.parent;
+        char* clumpFrame = (char*)(clump)->object.parent;
         RwMatrix* pos = (RwMatrix*)RwFrameGetLTM(((RpAtomic*)atomic)->parent);
         RwMatrix* m = (RwMatrix*)RwFrameGetLTM(clumpFrame);
         CVector* cam = g_d14058;
@@ -1042,7 +1042,7 @@ char* Func_768720(char* atomic) {
 char* Func_7687e0(char* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c < g_d14048) {
         RpClump* clump = ((RpAtomic*)atomic)->clump;
-        char* clumpFrame = (char*)((RpClump*)clump)->object.parent;
+        char* clumpFrame = (char*)(clump)->object.parent;
         RwMatrix* pos = (RwMatrix*)RwFrameGetLTM(((RpAtomic*)atomic)->parent);
         RwMatrix* m = (RwMatrix*)RwFrameGetLTM(clumpFrame);
         CVector* cam = g_d14058;
@@ -1068,7 +1068,7 @@ char* RenderVehicleTrainHiAlpha_7689f0(char* atomic) {
         return atomic;
     unsigned short flags = VehicleHiDetailFlags_767(atomic, gVehicleCameraDistanceSquared_d1402c);
     RpClump* clump = ((RpAtomic*)atomic)->clump;
-    float depth = VehicleAtomicSortDepth_767(atomic, ((RpClump*)clump)->object.parent, flags);
+    float depth = VehicleAtomicSortDepth_767(atomic, clump->object.parent, flags);
     float distance = gVehicleCameraDistanceSquared_d1402c;
     bool queue = distance <= g_d14030 || (flags & 0x400) || !(gVehicleElevationAngle_d14028 < 0.20000000298023224) || depth <= 0.0f;
     if (!queue && ((flags & 0x80) || distance * 0.10000000149011612 < depth * depth))

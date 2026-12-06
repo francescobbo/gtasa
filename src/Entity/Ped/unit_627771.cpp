@@ -302,7 +302,7 @@ void Func_775fa0(int pedType);                                  // 0x775fa0
 void CPlayerPed::Func_628270(int type) {
     CWeapon* w = &m_weapons[m_currentWeaponSlot];
     if (w)
-        ((CWeapon*)w)->StopWeaponEffect();
+        (w)->StopWeaponEffect();
     if (m_pedState == 0xc)
         gCamera.ClearPlayerWeaponMode();
     ((CPed*)this)->SetCurrentWeapon(type);
@@ -445,7 +445,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     float dist = (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (dist > range * scale) return true;
     if (*(int*)other == 0x29 && (target->m_typeStatus & 7) == 1 && IsGlassBreakable(target) &&
-        Func_4a3410((CEntity*)target) == 0xff)
+        Func_4a3410(target) == 0xff)
         return true;
     CVector at = *q;
     return !((CPlayerPed*)this)->CanIKReachThisTarget(at.x, at.y, at.z, (int*)other, 0);
@@ -611,7 +611,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     this->m_animGroup = 0x36;
     if (data)
         data->m_nPlayerFlags &= ~2u;
-    ((CPlayerPed*)this)->Func_627780();
+    this->Func_627780();
     (this->m_pedStats)[0x25] = 0x32;
     if (this->m_attachedTo && !(this->m_flags & 1))
         this->m_flags |= 1;
@@ -653,10 +653,10 @@ static inline CPedGroupMembership* GroupMembers_62a5(CPlayerPedData* pd) { retur
 // follows the player's wanted level
 // 0x62a550
 void CPlayerPed::Func_62a550(CPad* p) {
-    CPad* pad = (CPad*)p;
+    CPad* pad = p;
     if (gReplayMode == 1)
         return;
-    CEntity* tgt = (CEntity*)field_71c;
+    CEntity* tgt = field_71c;
     if (g_bfc063 && !tgt)
         tgt = (CEntity*)field_79c;
     if (!FindPlayerVehicle(-1, false)) {
@@ -665,14 +665,14 @@ if (pad->Func_551bf0()) {
             pd->m_nPadUpPressedInMilliseconds += (short)(int)(gTimeStep_c0fd4c / 50.0 * 1000.0);
             pd = m_playerData;
             if (pd->m_nPadUpPressedInMilliseconds == 1200 && !(pd->m_nPlayerFlags & 0x100))
-                ((CPlayerPed*)this)->DisbandPlayerGroup();
+                (this)->DisbandPlayerGroup();
         } else {
             CPlayerPedData* pd = m_playerData;
             unsigned short t = pd->m_nPadUpPressedInMilliseconds;
             if (t && t < 1200) {
                 if (tgt && tgt->m_type == 3 && (((CPed*)tgt)->m_pedType == 8 || Func_625f00())) {
                     if (!(pd->m_nPlayerFlags & 0x100))
-                        ((CPlayerPed*)this)->Func_629930(tgt);
+                        (this)->Func_629930(tgt);
                 } else if (!(pd->m_nPlayerFlags & 0x400) && GroupMembers_62a5(pd)->CountFollowers()) {
                     ((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup][4] = 1;
                     GroupIntel_62a5(m_playerData)->SetDefaultTaskAllocatorType(5);
@@ -708,13 +708,13 @@ if (pad->Func_551c10()) {
             CPlayerPedData* pd = m_playerData;
             pd->m_nPadDownPressedInMilliseconds += GetRealFrameMilliseconds();
             if (m_playerData->m_nPadDownPressedInMilliseconds >= 1200)
-                ((CPlayerPed*)this)->DisbandPlayerGroup();
+                (this)->DisbandPlayerGroup();
         } else {
             CPlayerPedData* pd = m_playerData;
             unsigned short t = pd->m_nPadDownPressedInMilliseconds;
             if (t && t < 1200) {
                 if (tgt && tgt->m_type == 3 && ((CPed*)tgt)->m_pedType == 8) {
-                    ((CPlayerPed*)this)->Func_629930(tgt);
+                    this->Func_629930(tgt);
                 } else if (!(pd->m_nPlayerFlags & 0x200) && GroupMembers_62a5(pd)->CountFollowers()) {
                     ((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup][4] = 0;
                     GroupIntel_62a5(m_playerData)->SetDefaultTaskAllocatorType(5);
@@ -822,12 +822,12 @@ static inline bool Usable_62a(CPed* ped, int i) {
 // empty gun falls back to a lower slot; the change is made unless an aim task blocks it
 // 0x62adb0
 void CPlayerPed::Func_62adb0(CPad* p) {
-    CPad* pad = (CPad*)p;
+    CPad* pad = p;
     if (CDarkel::FrenzyOnGoing() & 0xff)
         return;
     if (m_attachedTo)
         return;
-    if (((CPedIntelligence*)m_intelligence)->GetTaskJetPack())
+    if (m_intelligence->GetTaskJetPack())
         return;
     CPlayerPedData* pd = m_playerData;
     if (!field_71c && !(pd->m_nPlayerFlags & 8) && !((char*)pd)[0x85] && !(pd->m_nPlayerFlags & 0x800)) {
@@ -839,7 +839,7 @@ void CPlayerPed::Func_62adb0(CPad* p) {
                     if (Usable_62a(this, ((char*)m_playerData)[0x20])) {
                         if (!(CGameLogic_IsCoopGameGoingOn() & 0xff))
                             goto picked;
-                        if (((CWeapon*)&m_weapons[((char*)m_playerData)[0x20]])->Func_771290())
+                        if ((&m_weapons[((char*)m_playerData)[0x20]])->Func_771290())
                             goto picked;
                     }
                 }
@@ -857,7 +857,7 @@ void CPlayerPed::Func_62adb0(CPad* p) {
                     if (Usable_62a(this, ((char*)m_playerData)[0x20])) {
                         if (!(CGameLogic_IsCoopGameGoingOn() & 0xff))
                             break;
-                        if (((CWeapon*)&m_weapons[((char*)m_playerData)[0x20]])->Func_771290())
+                        if ((&m_weapons[((char*)m_playerData)[0x20]])->Func_771290())
                             break;
                     }
                     ((char*)m_playerData)[0x20]--;
@@ -897,7 +897,7 @@ change:
     if (((char*)m_playerData)[0x20] == m_currentWeaponSlot)
         return;
     {
-        CPedIntelligence* in = (CPedIntelligence*)m_intelligence;
+        CPedIntelligence* in = m_intelligence;
         if (in->GetTaskUseGun()) {
             char b = ((char*)in->GetTaskUseGun())[0x10];
             if (b == 2 || b == 3)
@@ -910,7 +910,7 @@ change:
     Func_60bf60(m_currentWeaponSlot, -1000.0f);
     signed char s = ((char*)m_playerData)[0x20];
     if (s != -1)
-        ((CPlayerPed*)this)->Func_628270(m_weapons[s].type);
+        (this)->Func_628270(m_weapons[s].type);
 }
 
 // ---- 0x62c1a0 the player's per-frame control
@@ -930,7 +930,7 @@ extern unsigned char gActiveCam;                                                
 // camera, standing still, breath under water and remarks to the group
 // 0x62c1a0
 void CPlayerPed::ProcessControl() {
-    CPlayerPed* self = (CPlayerPed*)this;
+    CPlayerPed* self = this;
     CPlayerPedData* pd = m_playerData;
     if (pd->m_nCarDangerCounter)
         (pd->m_nCarDangerCounter)--;
@@ -973,7 +973,7 @@ void CPlayerPed::ProcessControl() {
         // weapon 0x26 (name unproven): the gun spin (player data +0x64, spins up while the fire anim of
         // the use-gun task (0x61d310 +0x2c) is before the info's +0x44, down otherwise) and its sound
         CWeaponInfo* info = GetWeaponInfo_7771e0(0x26, 1);
-        CPedIntelligence* in = (CPedIntelligence*)m_intelligence;
+        CPedIntelligence* in = m_intelligence;
         CAnimBlendAssociation* fire = 0;
         if (in->GetTaskUseGun())
             fire = *(CAnimBlendAssociation**)((char*)in->GetTaskUseGun() + 0x2c);
@@ -995,7 +995,7 @@ void CPlayerPed::ProcessControl() {
         }
     }
     if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(m_nPedFlags & 0x100))
-        ((CPedIntelligence*)m_intelligence)->GetTaskSwim();
+        (m_intelligence)->GetTaskSwim();
     if (field_71c)
         gta_missing_at(0x62c49e, "player control: a locked-on target");
     {
@@ -1009,7 +1009,7 @@ void CPlayerPed::ProcessControl() {
             self->HandleSprintEnergy(0, 1.0f);
         }
     }
-    ((CWeapon*)&m_weapons[m_currentWeaponSlot])->Update(this);
+    (&m_weapons[m_currentWeaponSlot])->Update(this);
     if (m_pedState == 0x37 || m_pedState == 0x36) {
         self->ClearWeaponTarget();
         return;
@@ -1017,7 +1017,7 @@ void CPlayerPed::ProcessControl() {
     if (pad) {
         if (pad->Func_550c60(this)) {
             int t = m_weapons[m_currentWeaponSlot].type;
-            if ((!gCamera.Using1stPersonWeaponMode() || m_weapons[m_currentWeaponSlot].state == 3) && !((CPedIntelligence*)m_intelligence)->GetTaskSwim()) {
+            if ((!gCamera.Using1stPersonWeaponMode() || m_weapons[m_currentWeaponSlot].state == 3) && !m_intelligence->GetTaskSwim()) {
                 if (t == 0x22)
                     AudioEngine.ReportFrontendAudioEvent(0x29, 0.0f, 1.0f);
                 else if (t == 0x23 || t == 0x24)
@@ -1151,7 +1151,7 @@ extern double gTypedDraft_8a1e18; // 0x8a1e18
 void CPlayerPed::Func_62a0f0(int param_2) {
     CPlayerPed* param_1 = this;
     if (param_2 != -1) {
-        ((CPlayerPed*)(param_1))->Func_628270((int)(*(unsigned int*)((char*)param_1 + 0x5a0 + param_2 * 0x1c)));
+        ((param_1))->Func_628270((int)(*(unsigned int*)((char*)param_1 + 0x5a0 + param_2 * 0x1c)));
     }
     return;
 }
@@ -1186,7 +1186,7 @@ int CPed::Func_629540() {
         CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
         if ((((unsigned char*)pool->flags)[i] & 0x80) != 0 || *(int*)ped == 0)
             continue;
-        if (Func_5fb9a0_629(((char*)ped), 0) || !Func_5fbea0_629(((char*)ped), 0) || ((CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[pd->m_nPlayerGroup] + 8))->IsMember((CPed*)ped))
+        if (Func_5fb9a0_629(((char*)ped), 0) || !Func_5fbea0_629(((char*)ped), 0) || ((CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[pd->m_nPlayerGroup] + 8))->IsMember(ped))
             continue;
         if (ped->m_pedType == 8)
             continue;
@@ -1389,7 +1389,7 @@ void CPed::Func_62a330(CEntity* other, int* outIdx, float* outBest, float maxDis
     float dist = sqrtf(dx0 * dx0 + dy0 * dy0 + dz0 * dz0);
     if (dist > maxDist)
         return;
-    if (((CPed*)this)->ShouldDropTarget(other, &this->m_weapons[(unsigned char)this->m_currentWeaponSlot]))
+    if (this->ShouldDropTarget(other, &this->m_weapons[(unsigned char)this->m_currentWeaponSlot]))
         return;
     float d = GetATanOfXY(po[0] - pc[0], po[1] - pc[1]) - angle;
     while (d > g_8a1fa8)

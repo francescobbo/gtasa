@@ -1690,7 +1690,7 @@ void RenderVolumetricClouds() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(*(int*)gCloudHighTex));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)(2));
-    CVehicle* veh = (CVehicle*)(FindPlayerVehicle(-1, false));
+    CVehicle* veh = (FindPlayerVehicle(-1, false));
     CVector pl;
     FindPlayerCoors_560ce0(&pl.x, -1);
     bool moved = false;
@@ -2521,7 +2521,7 @@ void RenderSunReflection() {
 // static light shadows; sun-glare effects (type 4) add a sun-coloured corona when facing the sun
 // 0x731390
 void CEntity::ProcessLightsForEntity() {
-    CEntity* e = (CEntity*)this;
+    CEntity* e = this;
     CEntity* eb = this;
     float night = Func_72f4d0();
     unsigned f1c = eb->m_flags;

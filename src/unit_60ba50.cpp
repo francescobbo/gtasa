@@ -271,20 +271,20 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         if (type == 0xda)
             return;
     }
-    CEntity* e584 = (CEntity*)m_pContactEntity;
+    CEntity* e584 = m_pContactEntity;
     if (e584 && (e584->m_typeStatus & 7) == 2) {
         if (((CVehicle*)e584)->m_nVehicleType == 5)
             return;
         if (IsPlayer())
             return;
-    } else if (m_pVehicle && (CVehicle*)m_pVehicle == veh) {
+    } else if (m_pVehicle && m_pVehicle == veh) {
         if (veh->m_nVehicleType == 5)
             return;
         if (veh->m_nVehicleSubType == 4)
             return;
     }
     CTask* t = GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x3ec);
-    if (t && (CVehicle*)((CTaskComplexDestroyCarMelee*)t)->m_VehToDestroy == veh) {
+    if (t && ((CTaskComplexDestroyCarMelee*)t)->m_VehToDestroy == veh) {
         CVector s;
         s.x = veh->m_moveSpeed[0];
         s.y = veh->m_moveSpeed[1];
@@ -477,10 +477,10 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)veh);
             if (hitKind == 1) {
                 field_470 |= 0x10;
-                ((CPedIntelligence*)m_intelligence)->m_collisionScanner.busy = 1;
+                m_intelligence->m_collisionScanner.busy = 1;
             } else {
                 field_470 &= ~0x10u;
-                ((CPedIntelligence*)m_intelligence)->m_collisionScanner.busy = 1;
+                m_intelligence->m_collisionScanner.busy = 1;
             }
         } else {
             field_470 &= ~0x10u;
@@ -513,7 +513,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
             if (!IsPlayer() || (m_flags & 0x1000) || veh->m_nVehicleSubType == 6 || m_collisionNormal[2] < -0.8)
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)veh);
-            ((CPedIntelligence*)m_intelligence)->m_collisionScanner.busy = 1;
+            m_intelligence->m_collisionScanner.busy = 1;
         }
         field_470 &= ~0x10u;
         if (veh->m_nVehicleSubType == 6) {
@@ -751,7 +751,7 @@ bool Func_60da60(CEntity* e, CPed* ped, char facing) {
 bool Func_60dae0(CPed* ped) {
     if (ped->m_nPedFlags & 0x100)
         return false;
-    CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
+    CPedIntelligence* intel = ped->m_intelligence;
     if ((&intel->m_TaskMgr)->Func_6ad8d0()) {
         if (intel->GetTaskSwim())
             return false;
@@ -761,8 +761,8 @@ bool Func_60dae0(CPed* ped) {
             return false;
     }
     bool special = false;
-    if ((&((CPedIntelligence*)ped->m_intelligence)->m_TaskMgr)->Func_6ad8d0()) {
-        CTask* t = (CTask*)(&((CPedIntelligence*)ped->m_intelligence)->m_TaskMgr)->Func_6ad8d0();
+    if ((&(ped->m_intelligence)->m_TaskMgr)->Func_6ad8d0()) {
+        CTask* t = (&(ped->m_intelligence)->m_TaskMgr)->Func_6ad8d0();
         if (t->GetTaskType() == 0xd3)
             special = true;
     }

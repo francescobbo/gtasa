@@ -250,7 +250,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(void* p) {
     if (!m_Vehicle)
         return 0;
     CPed* driver = m_Vehicle->m_driver;
-    if (ped->m_pedType != 6 && driver && ((CPed*)driver)->IsPlayer() && m_Vehicle->m_driver->m_pedState == 0x3f)
+    if (ped->m_pedType != 6 && driver && driver->IsPlayer() && m_Vehicle->m_driver->m_pedState == 0x3f)
         return new CTaskSimpleStandStill(1, false, false, 8.0f);
     int type = m_pSubTask->GetTaskType();
     if (type == 0x33c || type == 0xca || type == 0xcb || type == 0x32a) {

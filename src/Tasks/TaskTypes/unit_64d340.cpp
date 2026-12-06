@@ -476,7 +476,7 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
     }
     if (ped->m_nPedFlags & 0x200000) {
         int wtype = *(int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c);
-        unsigned char skill = ((CPed*)ped)->GetCurrentWeaponSkill();
+        unsigned char skill = ped->GetCurrentWeaponSkill();
         CWeaponInfo* info = GetWeaponInfo_7771e0(wtype, (char)skill);
         float range = info->m_fTargetRange;
         float d2 = DistSq_64d340(((char*)ped), veh);
@@ -504,7 +504,7 @@ void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
     }
     field_c = 0;
     int wtype = *(int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c);
-    unsigned char skill = ((CPed*)ped)->GetCurrentWeaponSkill();
+    unsigned char skill = ped->GetCurrentWeaponSkill();
     GetWeaponInfo_7771e0(wtype, (char)skill); // asm calls it, result unused
     CalculateSearchPositionAndRanges(((char*)ped));
     if (this->m_fWeaponRangeClamped < this->m_PedVehDist) {
@@ -551,18 +551,18 @@ void* CTaskComplexRoadRage::CreateFirstSubTask(void* p) {
         } else {
             int roll = RandomRange(0, 100);
             cVar3 = roll < 0x22 ? 5 : (char)(2 + (roll > 0x42) * 4);
-            ((CPed*)ped)->SetPendingWeapon(cVar3, 1);
+            ped->SetPendingWeapon(cVar3, 1);
         }
     } else {
-        ((CPed*)ped)->SetPendingWeapon(0x16, 2000);
+        ped->SetPendingWeapon(0x16, 2000);
         cVar3 = 0x16;
     }
     if (!skipAnim) {
-        ((CPed*)ped)->SetCurrentWeapon(cVar3);
+        ped->SetCurrentWeapon(cVar3);
     }
-    g_c97e88.Add(0x12, (CPed*)ped);
+    g_c97e88.Add(0x12, ped);
     if ((tgt->m_nPedFlags & 0x100) == 0) {
-        return Func_649fe0(this, 0, 1000, (CPed*)ped);
+        return Func_649fe0(this, 0, 1000, ped);
     }
     void* t = Func_639c00(0x34);
     if (t != 0) {
@@ -583,7 +583,7 @@ void* CTaskComplexRoadRage::CreateNextSubTask(void* p) {
     if (r < 0x38c) {
         if (r != 0x38b) {
             if (r == 0x12e) {
-                return Func_649fe0(this, 0, 0x38b, (CPed*)ped);
+                return Func_649fe0(this, 0, 0x38b, ped);
             }
             if (r == 0x2bd) {
                 if (ped->m_pVehicle != 0) {
@@ -596,19 +596,19 @@ void* CTaskComplexRoadRage::CreateNextSubTask(void* p) {
                 return 0;
             }
             if ((ped->m_nPedFlags & 0x100) == 0) {
-                return Func_649fe0(this, 0, 0x398, (CPed*)ped);
+                return Func_649fe0(this, 0, 0x398, ped);
             }
             return 0;
         }
         if ((tgt->m_nPedFlags & 0x100) != 0 && tgt->m_pVehicle != 0) {
             int* piVar1 = (int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c);
             if (piVar1 != 0 && *piVar1 != 0) {
-                return Func_649fe0(this, 0, 0x3eb, (CPed*)ped);
+                return Func_649fe0(this, 0, 0x3eb, ped);
             }
         }
         void* t = Func_639c00(0x38);
         if (t != 0) {
-            return ::new (t) CTaskComplexKillPedOnFoot((CPed*)tgt, -1, 0, 0, 0, 1);
+            return ::new (t) CTaskComplexKillPedOnFoot(tgt, -1, 0, 0, 0, 1);
         }
         return 0;
     }
@@ -666,7 +666,7 @@ void* CTaskComplexRoadRage::ControlSubTask(void* ped) {
         if ((tgt->m_nPedFlags & 0x100) == 0) {
             void* o = Func_639c00(0x38);
             if (o == 0) return 0;
-            return ::new (o) CTaskComplexKillPedOnFoot((CPed*)tgt, -1, 0, 0, 0, 1);
+            return ::new (o) CTaskComplexKillPedOnFoot(tgt, -1, 0, 0, 0, 1);
         }
         if (p->m_pVehicle != 0) {
             float d2 = Dist2_650420(Pos_650420(p), Pos_650420(tgt));
@@ -688,8 +688,8 @@ void* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(void* a_) {
     CEntity** ref2 = (CEntity**)&s->m_coverPed;
     if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
     if (*ref2 != 0) (*ref2)->CleanUpOldReference(ref2);
-    *ref2 = (CEntity*)((CTaskComplexSeekCoverUntilTargetDead*)self)->GetCoverPed((CPed*)a);
-    *ref1 = (CEntity*)((CTaskComplexSeekCoverUntilTargetDead*)self)->Func_642c90();
+    *ref2 = (CEntity*)(self)->GetCoverPed((CPed*)a);
+    *ref1 = (CEntity*)(self)->Func_642c90();
     void* ret = 0;
     if (*ref2 != 0 && *ref1 != 0) {
         (*ref1)->RegisterReference(ref1);
@@ -702,7 +702,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(void* a_) {
         *(float*)((char*)seq + 0x48) = g_8a3610;
         AddTask(((void*)self), 0, seq);
         void* t = Func_639c00(0x28);
-        void* v = t ? ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;
+        void* v = t ? ::new (t) CTaskComplexTurnToFaceEntityOrCoord(*ref1, g_8badf4, g_8badf8) : 0;
         AddTask(((void*)self), 0, v);
         AddTask(((void*)self), 0, new CTaskSimpleStandStill(2000, false, false, g_8a251c));
         return ret;
@@ -720,7 +720,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
     CTask* holder = s->m_pSubTask;
     if (*ref1 == 0 || !Func_5fbea0_on(*ref1, 0)) {
         if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
-        *ref1 = (CEntity*)((CTaskComplexSeekCoverUntilTargetDead*)self)->Func_642c90();
+        *ref1 = (CEntity*)(self)->Func_642c90();
         if (*ref1 != 0) (*ref1)->RegisterReference(ref1);
         if (*ref1 == 0) {
             if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(((char*)holder), p, 1, 0)) {
@@ -730,7 +730,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
     }
     if (*ref2 != 0 && Func_5fbea0_on(*ref2, 0)) return (char*)holder;
     if (*ref2 != 0) (*ref2)->CleanUpOldReference(ref2);
-    *ref2 = (CEntity*)((CTaskComplexSeekCoverUntilTargetDead*)self)->Func_642c90();
+    *ref2 = (CEntity*)(self)->Func_642c90();
     if (*ref2 != 0) (*ref2)->RegisterReference(ref2);
     if (*ref2 == 0) {
         if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(((char*)holder), p, 1, 0)) {
@@ -745,7 +745,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
         *(float*)((char*)seq + 0x48) = g_8a3610;
         AddTask(((void*)self), 0, seq);
         void* t = Func_639c00(0x28);
-        void* v = t ? (void*)::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;
+        void* v = t ? (void*)::new (t) CTaskComplexTurnToFaceEntityOrCoord(*ref1, g_8badf4, g_8badf8) : 0;
         AddTask(((void*)self), 0, v);
         AddTask(((void*)self), 0, new CTaskSimpleStandStill(2000, false, false, g_8a251c));
         return uVar5;

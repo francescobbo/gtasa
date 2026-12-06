@@ -4052,10 +4052,10 @@ void Func_5cb4b0() {
         g_c4fd30[i][0] = 0;
     gCamera.SetNearClipScript(0.1f);
     Func_746350(0);
-    CPlayerPed* ped = (CPlayerPed*)(FindPlayerPed(-1));
+    CPlayerPed* ped = (FindPlayerPed(-1));
     CPlayerInfo* info = gPlayerInfos + gPlayerIndex;
     CPlayerPedData* pd = ped->m_playerData;
-    ((CWanted*)(pd ? pd->m_pWanted : 0))->ClearQdCrimes();
+    ((pd ? pd->m_pWanted : 0))->ClearQdCrimes();
     ped->m_flags &= ~0x80u;
     ((CPlayerPed*)((char*)ped))->ResetSprintEnergy();
     (CPad::GetPad(0))->field_10e |= 0x80;
@@ -4107,7 +4107,7 @@ void Func_5cb4b0() {
                     sscanf(line + 7, "%f %f %f", &x, &y, &z);
                     CPed* pl = (CPed*)FindPlayerPed(-1);
                     if ((pl->m_nPedFlags & 0x100) && pl->m_pVehicle) {
-                        CTaskSimpleCarSetPedOut t((CVehicle*)pl->m_pVehicle, 0, true);
+                        CTaskSimpleCarSetPedOut t(pl->m_pVehicle, 0, true);
                         t.field_11 = 1;
                         t.ProcessPed(pl);
                     }

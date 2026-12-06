@@ -177,7 +177,7 @@ void CBike::Render() {
     gRwEngineInstance->dOpenDevice.fpRenderStateGet(0x1e, &previous);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)1);
     this->m_nTimeTillWeNeedThisCar = gTimeMs + 3000;
-    CBike* rendering = (CBike*)this;
+    CBike* rendering = this;
     rendering->CVehicle::Render();
     if (m_nRenderLightsFlags & 1) {
         rendering->CalculateLeanMatrix();

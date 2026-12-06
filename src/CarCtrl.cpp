@@ -377,8 +377,8 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
     float vx = spd[0], vy = spd[1], vz = spd[2];
     CPlaceable* pe = (CPlaceable*)Func_560df0_41e(-1);
     if (pe->m_matrix == 0) {
-        ((CPlaceable*)pe)->AllocateMatrix();
-        ((CPlaceable*)pe)->m_placement.UpdateMatrix(pe->m_matrix);
+        pe->AllocateMatrix();
+        pe->m_placement.UpdateMatrix(pe->m_matrix);
     }
     float k = (float)g_8a1d10;
     vx = pe->m_matrix->up.x * k + vx;
@@ -598,7 +598,7 @@ void Func_424610(int obj) {
         if (fVar7 < fVar1) fVar2 = 0.0f;
     } else {
         bVar8 = false;
-        if (v->m_LandingGearAngle != 1.0f) ((CPlane*)v)->SetGearUp();
+        if (v->m_LandingGearAngle != 1.0f) (v)->SetGearUp();
         fVar2 = v->m_moveSpeed[2];
         CVector* pp = m ? &m->pos : v->m_placement.GetPos();
         fVar9 = g_8a2228;
@@ -929,7 +929,7 @@ void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
         }
     } else if (HasCollisionLoaded(&position->x, 0)) {
         vehicle->m_typeStatus = (vehicle->m_typeStatus & 7) | 0x18;
-        CVehicle* road = (CVehicle*)vehicle;
+        CVehicle* road = vehicle;
         int type = vehicle->m_nVehicleType;
         if (type == 0)
             ((CAutomobile*)road)->AutomobileSetup();
@@ -1511,10 +1511,10 @@ static void Delete_4269(char* v) {
 // unless it is in a garage
 // 0x426990
 void RemoveDistantCar(CVehicle* v) {
-    CVehicle* veh = (CVehicle*)v; // typed view of v; the helpers below still take char*
+    CVehicle* veh = v; // typed view of v; the helpers below still take char*
     if (veh->m_nNumGettingIn || ((veh->m_vehicleFlagBytes[3] & 8) && veh->m_autoPilot.m_TargetEntity))
         return;
-    if (!(veh->m_vehicleFlagBytes[0] & 8) && ((CVehicle*)v)->CanBeDeleted() && !Func_6f5300(((char*)v))) {
+    if (!(veh->m_vehicleFlagBytes[0] & 8) && v->CanBeDeleted() && !Func_6f5300(((char*)v))) {
         if ((veh->m_vehicleFlagBytes[2] & 4) && !GetClumpPluginInt(veh->m_rwObject)) {
             Delete_4269(((char*)v));
             return;
@@ -1566,7 +1566,7 @@ void RemoveDistantCar(CVehicle* v) {
         d.x = PosOf_4269(veh)->x - c.x;
         d.y = PosOf_4269(veh)->y - c.y;
         d.z = PosOf_4269(veh)->z - c.z;
-        if (22.0f < d.Magnitude2D() && !IsKeptCar(((char*)v)) && !(veh->m_vehicleFlagBytes[0] & 8) && ((CVehicle*)v)->CanBeDeleted() && !Func_4a3b60((CVehicle*)((char*)v), 1) && !Func_4a38e0(((char*)v))) {
+        if (22.0f < d.Magnitude2D() && !IsKeptCar(((char*)v)) && !(veh->m_vehicleFlagBytes[0] & 8) && v->CanBeDeleted() && !Func_4a3b60((CVehicle*)((char*)v), 1) && !Func_4a38e0(((char*)v))) {
             CVector p = *PosOf_4269(veh);
             if (!IsPointInsideAnyGarage(&p)) {
                 Delete_4269(((char*)v));
@@ -1606,7 +1606,7 @@ void SlowCarDownForPeds(CPtrNode** list, char* vehicle, float x1, float y1, floa
     float warnDist = (float)(50.0 * absSpeed);
     bool warn;
     int t = v->m_nVehicleType;
-    if (v == (CVehicle*)FindPlayerVehicle(-1, false) || t == 6 || t == 4 || t == 3 || (v->m_autoPilot.m_nCarDrivingStyle && v->m_autoPilot.m_nCarDrivingStyle != 6))
+    if (v == FindPlayerVehicle(-1, false) || t == 6 || t == 4 || t == 3 || (v->m_autoPilot.m_nCarDrivingStyle && v->m_autoPilot.m_nCarDrivingStyle != 6))
         warn = true;
     else
         warn = (v->m_typeStatus & 0xf8) == 0x18;
@@ -1670,7 +1670,7 @@ void SlowCarDownForPeds(CPtrNode** list, char* vehicle, float x1, float y1, floa
         }
         if ((ped->m_typeStatus & 7) != 3)
             continue;
-        if (v == (CVehicle*)FindPlayerVehicle(-1, false) && v->m_hornTimer) {
+        if (v == FindPlayerVehicle(-1, false) && v->m_hornTimer) {
             CVector* q = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
             vp = v->GetPosition();
             CVector e;

@@ -236,7 +236,7 @@ void Func_636d30() {
     IncrementStat_572cd0(0x88, 1.0f);
     CGameLogic_PassTime(0x168);
     *(unsigned short*)(g_c10214 + g_c100bc * 0x190) = 0;
-    ((CPlayerPed*)FindPlayerPed(-1))->ResetSprintEnergy();
+    (FindPlayerPed(-1))->ResetSprintEnergy();
     ((CPed*)FindPlayerPed(-1))->SetWantedLevel(0);
     Func_54c2f0(1, 0);
 }

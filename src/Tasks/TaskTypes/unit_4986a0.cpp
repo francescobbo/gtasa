@@ -220,7 +220,7 @@ void ProcessAllSearchLights() {
         CVector t;
         int st = E.m_nCurrentState & 0x7f;
         if (st >= 1 && st <= 4) {
-            CVector* tgt = st == 2 ? B : st == 3 ? EntityPos_499((CEntity*)E.m_FollowingEntity)
+            CVector* tgt = st == 2 ? B : st == 3 ? EntityPos_499(E.m_FollowingEntity)
                                                  : A;
             CVector d = {tgt->x - pos->x, tgt->y - pos->y, tgt->z - pos->z};
             if (speed < (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z)) {
@@ -253,7 +253,7 @@ void ProcessAllSearchLights() {
         float pitch = (float)atan2(t.z, (float)sqrt(t.x * t.x + t.y * t.y));
         CVector at = ea->m_matrix->pos;
         Face_499(ea, pitch, heading, at);
-        Face_499((CEntity*)E.m_Housing, pitch, heading, at); // the original reuses the first entity's position
+        Face_499(E.m_Housing, pitch, heading, at); // the original reuses the first entity's position
     }
 }
 
@@ -727,7 +727,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             char f = gScriptParams[2].iParam != 0;
             int c = gScriptParams[3].iParam != 0 ? -1 : 4;
             CVector zero = {0.0f, 0.0f, 0.0f};
-            void* t = new CTaskComplexPartnerChat("COMMAND_TASK_CHAT_WITH_CHAR", (CPed*)partner, f, 0.5f, c, 1, 1, zero);
+            void* t = new CTaskComplexPartnerChat("COMMAND_TASK_CHAT_WITH_CHAR", partner, f, 0.5f, c, 1, 1, zero);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -989,7 +989,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
             t = new CTaskComplexSequence();
             if (bit1) {
                 void* m2 = TaskNew(0x28);
-                void* sub = m2 ? ::new (m2) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)entity, gDraft_8badf4, gDraft_8badf8) : 0;
+                void* sub = m2 ? ::new (m2) CTaskComplexTurnToFaceEntityOrCoord(entity, gDraft_8badf4, gDraft_8badf8) : 0;
                 AddTask(t, 0, sub);
             }
             AddTask(t, 0, new CTaskSimpleStandStill(100, false, false, g_8a251c));
@@ -1056,7 +1056,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
             }
         } else if (type == 0x2c0) {
             if ((ped->m_nPedFlags & 0x100) == 0)
-                return (void*)(intptr_t)CreateSubTask(0x2cf, (CPed*)ped);
+                return (void*)(intptr_t)CreateSubTask(0x2cf, ped);
             return 0;
         }
         return 0;
@@ -1076,7 +1076,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
             bit2 = 1;
             if (!seekFlag)
                 return 0;
-            return new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)entity, gDraft_8badf4, gDraft_8badf8);
+            return new CTaskComplexTurnToFaceEntityOrCoord(entity, gDraft_8badf4, gDraft_8badf8);
         }
         if (radius3 == 0.0f) {
             fn((char*)&calc, ((char*)ped), ((void*)entity), vec);
@@ -1137,8 +1137,8 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
     float d2 = dx * dx + dy * dy + 0.0f;
     if (d2 < radius * radius) {
         bit2 = 1;
-        ((CPed*)ped)->SetMoveState(1);
-        return (void*)(intptr_t)CreateSubTask(0xf4, (CPed*)ped);
+        ped->SetMoveState(1);
+        return (void*)(intptr_t)CreateSubTask(0xf4, ped);
     }
     float r = radius3;
     if (r == 0.0f) {
@@ -1218,7 +1218,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 float ang = GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0, 0);
                 ang = LimitAngle(ang);
                 unsigned short ai = (unsigned short)(int)(ang + 0.5f);
-                ((CPed*)ped)->Func_6040f0((CEntity*)other, off, ai, gDraft_8a23c4, ped->m_weapons[ped->m_currentWeaponSlot].type);
+                ped->Func_6040f0((CEntity*)other, off, ai, gDraft_8a23c4, ped->m_weapons[ped->m_currentWeaponSlot].type);
                 return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
             }
         } else if (other == 0) {
@@ -1294,10 +1294,10 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
     }
 LAB_cc15:
     if (((intptr_t)entity) != 0 && (((char*)((intptr_t)entity))[0x36] & 7) == 3 && ((CPed*)((intptr_t)entity))->IsPlayer()) {
-        if (gPedGroups[((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup].membership.IsMember((CPed*)ped)) {
+        if (gPedGroups[((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup].membership.IsMember(ped)) {
             int st = ped->m_nMoveState;
             if ((st == 5 || st == 6 || st == 7) && (((unsigned)ped->m_randomSeed + gFrameCounter) & 0x3fff) == 0)
-                ((CPed*)ped)->Say(0x5b, 0, 1.0f, 0, 0, 0);
+                (ped)->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }
     return (void*)(intptr_t)ret;

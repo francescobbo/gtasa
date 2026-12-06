@@ -177,18 +177,18 @@ void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
     CPedGroup* g = FindPedGroupOf(ped);
     if (flag_10_0 && !flag_10_1 && !flag_10_2 && g && g->membership.IsLeader(ped)) {
         void* m = EventNew(0x18);
-        CEvent* lev = m ? ::new (m) CEventLeaderEnteredCarAsDriver((CVehicle*)m_Car) : 0;
+        CEvent* lev = m ? ::new (m) CEventLeaderEnteredCarAsDriver(m_Car) : 0;
         CEventGroupEvent ge(ped, lev);
         g->intel.AddEvent((CEvent*)&ge);
     }
     if (ped->m_nPedFlags & 0x100)
         return CreateSubTask((char*)ped->m_pVehicle == (char*)m_Car ? 0x2cf : 0x2c0, ped);
-    if (((CVehicle*)m_Car)->m_nVehicleType == 5)
+    if (m_Car->m_nVehicleType == 5)
         return CreateSubTask(0x2cb, ped);
     CTask* st = CreateSubTask(0x320, ped);
     if (st && (ped->m_physicalFlags & 0x100) && !(ped->m_nPedFlags & 1)) {
         short model = ((CEntity*)m_Car)->m_modelIndex;
-        if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) && Func_678d90(ped, (CVehicle*)m_Car, &m_TargetDoorPos, &m_TargetDoor)) {
+        if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) && Func_678d90(ped, m_Car, &m_TargetDoorPos, &m_TargetDoor)) {
             *(int*)((char*)st + 0x34) = m_TargetDoor;
             *(CVector*)((char*)st + 0x38) = this->m_TargetDoorPos;
             *((char*)st + 0x48) = 1;
@@ -203,10 +203,10 @@ int Func_675820(void* veh, CPed* ped); // 0x675820
 // 0x6686c0
 void* CTaskComplexDragPedFromCar::CreateFirstSubTask(void* p) {
     CPed* target = this->field_50;
-    if ((char*)target && target->m_pVehicle && (target->m_nPedFlags & 0x100) && (((CVehicle*)target->m_pVehicle)->IsPassenger(target) || ((CVehicle*)target->m_pVehicle)->IsDriver(target))) {
+    if ((char*)target && target->m_pVehicle && (target->m_nPedFlags & 0x100) && ((target->m_pVehicle)->IsPassenger(target) || (target->m_pVehicle)->IsDriver(target))) {
         if (m_Car)
             ((CEntity*)m_Car)->CleanUpOldReference((CEntity**)&m_Car);
-        m_Car = (CVehicle*)target->m_pVehicle;
+        m_Car = target->m_pVehicle;
         ((CEntity*)m_Car)->RegisterReference((CEntity**)&m_Car);
         intptr_t veh = (intptr_t)m_Car;
         if (*(char**)(veh + 0x460) == (char*)target)
@@ -270,17 +270,17 @@ int Func_6758b0(CVehicle* veh, int seat); // 0x6758b0
 void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle &&
-        ped->m_pVehicle == this->m_Car && ped->m_pVehicle->IsPassenger((CPed*)ped)) {
+        ped->m_pVehicle == this->m_Car && ped->m_pVehicle->IsPassenger(ped)) {
         return new CTaskSimpleCarDriveTimed(this->m_Car, 0);
     }
     if (this->m_WaitForPed == 0 && this->m_Car) {
         CVehicle* veh = this->m_Car;
         CTaskComplexEnterCarAsPassengerTimed* r;
         if (this->field_18) {
-            int door = Func_6758b0((CVehicle*)veh, 0);
-            r = new CTaskComplexEnterCarAsPassengerTimed((CVehicle*)veh, door, -1, true);
+            int door = Func_6758b0(veh, 0);
+            r = new CTaskComplexEnterCarAsPassengerTimed(veh, door, -1, true);
         } else {
-            r = new CTaskComplexEnterCarAsPassengerTimed((CVehicle*)veh, 0, -1, true);
+            r = new CTaskComplexEnterCarAsPassengerTimed(veh, 0, -1, true);
         }
         if (!r)
             return 0;
@@ -298,9 +298,9 @@ void* CTaskComplexLeaveCarAsPassengerWait::CreateFirstSubTask(void* p) {
         return 0;
     if (GetNextPassengerToLeave() == (CPed*)p) {
         SetPedInZerothPassengerSeat((CPed*)p);
-        return new CTaskComplexLeaveCar((CVehicle*)field_c, 0, 0, 1, 0);
+        return new CTaskComplexLeaveCar(field_c, 0, 0, 1, 0);
     }
-    return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
+    return new CTaskSimpleCarDrive(field_c, 0, 0);
 }
 
 // 0x668bc0
@@ -308,7 +308,7 @@ void* CTaskComplexLeaveCarAsPassengerWait::ControlSubTask(void* p) {
     CTask* sub = m_pSubTask;
     if (sub->GetTaskType() == 0x2c5 && GetNextPassengerToLeave() == (CPed*)p && sub->MakeAbortable(p, 1, 0)) {
         SetPedInZerothPassengerSeat((CPed*)p);
-        return new CTaskComplexLeaveCar((CVehicle*)field_c, 0, 0, 1, 0);
+        return new CTaskComplexLeaveCar(field_c, 0, 0, 1, 0);
     }
     return sub;
 }
@@ -382,7 +382,7 @@ void* CTaskComplexStealCar::CreateFirstSubTask(void* p) {
             ref->RegisterReference((CEntity**)slot);
         }
     }
-    return new CTaskComplexEnterCarAsDriver((CVehicle*)field_c);
+    return new CTaskComplexEnterCarAsDriver(field_c);
 }
 
 // 0x668f60
@@ -408,7 +408,7 @@ void* CTaskComplexScreamInCarThenLeave::CreateFirstSubTask(void* p) {
     field_14.start = gTimeMs;
     field_14.length = 5000;
     field_14.set = true;
-    return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
+    return new CTaskSimpleCarDrive(field_c, 0, 0);
 }
 
 typedef char(__thiscall* VCallIntChar_669)(void* self, int a);
@@ -426,7 +426,7 @@ void* CTaskComplexScreamInCarThenLeave::ControlSubTask(void* p) {
         expired = field_14.start + field_14.length <= gTimeMs;
     }
     if (expired && m_pSubTask->GetTaskType() == 0x2c5 && field_c) {
-        if ((intptr_t)((CVehicle*)field_c)->m_driver == 0)
+        if ((intptr_t)(field_c)->m_driver == 0)
             return CreateSubTask(0x2c2, (CPed*)p);
         if (((VCallIntChar_669)(*(void***)field_c)[57])(field_c, 0))
             return CreateSubTask(0x2c2, (CPed*)p);
@@ -450,12 +450,12 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     CVehicle** veh = &m_pVehicle;
     char audio = 0;
-    if (*veh && !((CVehicle*)*veh)->m_nVehicleSubType)
+    if (*veh && !(*veh)->m_nVehicleSubType)
         audio = AudioEngine.HasRadioRetuneJustStarted();
-    if ((field_5c & 4) && (ped->m_nPedFlags & 0x100) && ped->m_pVehicle && (CVehicle*)ped->m_pVehicle != *veh) {
+    if ((field_5c & 4) && (ped->m_nPedFlags & 0x100) && ped->m_pVehicle && ped->m_pVehicle != *veh) {
         if (*veh)
             (*veh)->CleanUpOldReference((CEntity**)veh);
-        *veh = (CVehicle*)ped->m_pVehicle;
+        *veh = ped->m_pVehicle;
         if (*veh)
             (*veh)->RegisterReference((CEntity**)veh);
     }
@@ -466,7 +466,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         return true;
     }
     CVehicle* v = *veh;
-    CVehicle* vv = (CVehicle*)v;
+    CVehicle* vv = v;
     CPedGroup* group = FindPedGroupOf(ped);
     if (gScrB.IsCarUpsideDown(v)) {
         CPlayerPed* pl = FindPlayerPed(-1);
@@ -484,74 +484,74 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     } else
         m_nTimePassedSinceCarUpSideDown = 0;
     v = *veh;
-    vv = (CVehicle*)v;
+    vv = v;
     if (ped->IsPlayer() && vv->IsLawEnforcementVehicle() && (!*(char*)&field_58 || ((CTimer*)&field_50)->IsOutOfTime())) {
         field_50 = gTimeMs;
         field_54 = 2000;
         *(char*)&field_58 = 1;
-        CEventCopCarBeingStolen ev(ped, (CVehicle*)*veh);
+        CEventCopCarBeingStolen ev(ped, *veh);
         GetEventGlobalGroup()->Add(&ev, 0);
     }
     v = *veh;
     if (v->m_nVehicleType == 9 || v->m_nVehicleSubType == 2 || v->m_modelIndex == 0x213)
         ped->field_478 |= 0x100000;
-    if (ped->IsPlayer() && ((CVehicle*)*veh)->m_driver == ped) {
+    if (ped->IsPlayer() && (*veh)->m_driver == ped) {
         char* pad = (char*)(((CPlayerPed*)ped)->GetPad());
-        if (g_9e0ca1_669 && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && ((CVehicle*)*veh)->CanPedLeanOut(ped)) {
+        if (g_9e0ca1_669 && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && (*veh)->CanPedLeanOut(ped)) {
             CTask* t = new CTaskSimpleGangDriveBy(0, 0, 100.0f, 100, 8, 0);
             AddScriptCommand_669(ped, t);
         }
         CVehicle* pv = (CVehicle*)((char*)ped->m_pVehicle);
         if (pv->m_modelIndex != 0x23a && pv->m_nVehicleType == 6 && !((CDoor*)(((char*)pv) + 0x608))->IsClosed()) {
             if (PadIdle_669(pad)) {
-                int a = Func_65d7f0(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), 0x182);
+                int a = Func_65d7f0(*(unsigned char*)((char*)(*veh)->m_pHandlingData + 0xde), 0x182);
                 float one = 1.0f;
-                ((CVehicle*)ped->m_pVehicle)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&one);
+                (ped->m_pVehicle)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&one);
             }
         } else if (pv->m_nVehicleType != 0 || ((CDamageManager*)(((char*)pv) + 0x5a0))->GetDoorStatus(2) != 1) {
-            ((CVehicle*)*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
+            (*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
             ProcessBopping(ped, true);
-        } else if (!((CVehicle*)ped->m_pVehicle)->IsDoorMissing(2)) {
+        } else if (!(ped->m_pVehicle)->IsDoorMissing(2)) {
             CAnimBlendAssociation* anim = GetAssociation((char*)ped->m_rwObject, 0x182);
             CVehicle* cv = (CVehicle*)((char*)ped->m_pVehicle);
             bool doorAnim = (cv->m_nGettingOutFlags & 1) || (cv->m_nGettingInFlags & 1);
             if (!doorAnim && !anim) {
                 if (PadIdle_669(pad)) {
-                    ((CVehicle*)ped->m_pVehicle)->SetGettingOutFlags(1);
+                    (ped->m_pVehicle)->SetGettingOutFlags(1);
                     field_5c |= 0x20;
                     Func_666e40(ped);
                     return false;
                 }
             } else if (anim) {
-                int a = Func_65d7f0(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), anim->animId);
+                int a = Func_65d7f0(*(unsigned char*)((char*)(*veh)->m_pHandlingData + 0xde), anim->animId);
                 float blend = anim->currentTime;
-                ((CVehicle*)ped->m_pVehicle)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&blend);
+                (ped->m_pVehicle)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&blend);
             }
             ProcessBopping(ped, false);
         }
-    } else if (((CVehicle*)*veh)->m_driver == ped) {
-        ((CVehicle*)*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
+    } else if ((*veh)->m_driver == ped) {
+        (*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
         ProcessBopping(ped, true);
-    } else if (((CVehicle*)*veh)->IsPassenger(ped)) {
+    } else if ((*veh)->IsPassenger(ped)) {
         if (!(field_5c & 0x18)) {
-            if (((CVehicle*)*veh)->GetRideAnimData()) {
-                int* g = (int*)((CVehicle*)*veh)->GetRideAnimData();
+            if ((*veh)->GetRideAnimData()) {
+                int* g = (int*)(*veh)->GetRideAnimData();
                 CAnimManager::BlendAnimation(ped->m_rwObject, *g, 0xcd, 8.0f);
             }
             field_5c |= 0x10;
         }
         ProcessBopping(ped, true);
-        if (ped->IsPlayer() && CGameLogic_IsCoopGameGoingOn() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && ((CVehicle*)*veh)->CanPedLeanOut(ped) && gCamera.m_cams[gActiveCam].GetMode() == 0x31) {
-            bool notRear = ((CVehicle*)*veh)->m_passengers[1] != ped;
+        if (ped->IsPlayer() && CGameLogic_IsCoopGameGoingOn() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && (*veh)->CanPedLeanOut(ped) && gCamera.m_cams[gActiveCam].GetMode() == 0x31) {
+            bool notRear = (*veh)->m_passengers[1] != ped;
             CTask* t = new CTaskSimpleGangDriveBy(0, 0, 100.0f, 100, 8, notRear);
             AddScriptCommand_669(ped, t);
         }
     }
-    CEntity* held = ((CPed*)ped)->GetHeldEntity();
+    CEntity* held = ped->GetHeldEntity();
     if (((char*)held) && held->m_modelIndex == gModelId && !gIkMgr.Func_635f30(ped) && RandomRange(0, 0x3c) == 0xf) {
         CTask* f = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x133);
         if (f)
-            ((CTaskSimpleHoldEntity*)f)->PlayAnim(((CVehicle*)*veh)->IsPassenger(ped) ? 0xaa : 0xa9, 0);
+            ((CTaskSimpleHoldEntity*)f)->PlayAnim((*veh)->IsPassenger(ped) ? 0xaa : 0xa9, 0);
     }
     if (GetAssociation((char*)ped->m_rwObject, 0xa9)) {
         if (gIkMgr.Func_635f30(ped))
@@ -570,15 +570,15 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             }
             if (((CTimer*)&field_14)->IsOutOfTime()) {
                 CTaskComplexSequence* seq = new CTaskComplexSequence;
-                seq->AddTask(new CTaskComplexLeaveCar((CVehicle*)*veh, 0, 0, 1, 0));
-                seq->AddTask(new CTaskComplexCarDriveWander((CVehicle*)*veh, 0, 10.0f));
+                seq->AddTask(new CTaskComplexLeaveCar(*veh, 0, 0, 1, 0));
+                seq->AddTask(new CTaskComplexCarDriveWander(*veh, 0, 10.0f));
                 AddScriptCommand_669(ped, (CTask*)seq);
             }
         } else
             *(char*)&field_1c = 0;
     }
     if (!(((unsigned short)ped->m_randomSeed + gFrameCounter) & 0x3fff)) {
-        CPed* drv = ((CVehicle*)*veh)->m_driver;
+        CPed* drv = (*veh)->m_driver;
         if (drv && drv != ped && drv->IsPlayer()) {
             CVector* speed = &(*veh)->m_vecMoveSpeed;
             if (speed->Magnitude2D() > g_8b965c_669)

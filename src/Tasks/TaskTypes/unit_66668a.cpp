@@ -157,19 +157,19 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         return;
     CVehicle* v = ped->m_pVehicle;
     if (0.0f < g_d0d074) {
-        ((CVehicle*)v)->ClearWindowOpenFlag(10);
-        ((CVehicle*)ped->m_pVehicle)->ClearWindowOpenFlag(8);
-        ((CVehicle*)ped->m_pVehicle)->ClearWindowOpenFlag(11);
-        ((CVehicle*)ped->m_pVehicle)->ClearWindowOpenFlag(9);
+        v->ClearWindowOpenFlag(10);
+        (ped->m_pVehicle)->ClearWindowOpenFlag(8);
+        (ped->m_pVehicle)->ClearWindowOpenFlag(11);
+        (ped->m_pVehicle)->ClearWindowOpenFlag(9);
         a = false;
     } else if (v->m_driver == ped)
-        ((CVehicle*)v)->SetWindowOpenFlag(10);
+        (v)->SetWindowOpenFlag(10);
     else if (v->m_passengers[0] == ped)
-        ((CVehicle*)v)->SetWindowOpenFlag(8);
+        (v)->SetWindowOpenFlag(8);
     else if (v->m_passengers[1] == ped)
-        ((CVehicle*)v)->SetWindowOpenFlag(11);
+        (v)->SetWindowOpenFlag(11);
     else if (v->m_passengers[2] == ped)
-        ((CVehicle*)v)->SetWindowOpenFlag(9);
+        (v)->SetWindowOpenFlag(9);
     int anim = 0xa2;
     v = ped->m_pVehicle;
     if (v->m_passengers[0] == ped || v->m_passengers[2] == ped)
@@ -189,7 +189,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         bool ok = true;
         if (veh->m_nVehicleSubType == 0) {
             int door = Func_675820(((char*)veh), ped);
-            if (((CAutomobile*)m_pVehicle)->m_damageManager.GetDoorStatus_Component(door) || Func_675530(m_pVehicle, door) || !((CVehicle*)m_pVehicle)->CanPedLeanOut(ped))
+            if (((CAutomobile*)m_pVehicle)->m_damageManager.GetDoorStatus_Component(door) || Func_675530(m_pVehicle, door) || !m_pVehicle->CanPedLeanOut(ped))
                 ok = false;
             veh = m_pVehicle;
             CVehicleStructure* seats = ((CVehicleModelInfo*)gModelInfos[veh->m_modelIndex])->m_pVehicleStruct;
@@ -290,7 +290,7 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
             void* m = CTask::operator new(0x60);
             if (!m)
                 return 0;
-            return ::new (m) CTaskSimpleCarDrive((CVehicle*)this->m_Veh, 0, 0);
+            return ::new (m) CTaskSimpleCarDrive(this->m_Veh, 0, 0);
         }
         case 0x2ca: {
             void* m = CTask::operator new(0x14);
@@ -315,7 +315,7 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
 }
 // 0x667a90
 bool CTaskComplexDriveToPoint::Func_667a90(CPed* p, CEntity** list, int count) {
-    CPed* ped = (CPed*)p;
+    CPed* ped = p;
     CEntity* veh = (CEntity*)ped->m_pVehicle;
     if (!veh)
         return false;
@@ -389,7 +389,7 @@ void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(void* p) {
 // 0x666870
 void* CTaskComplexLeaveCarAndWander::CreateFirstSubTask(void* p) {
     if (((CPed*)p)->m_nPedFlags & 0x100)
-        return new CTaskComplexLeaveCar((CVehicle*)field_c, m_door, m_leaveDelayMs, m_bSensibleLeaveCar, 0);
+        return new CTaskComplexLeaveCar(field_c, m_door, m_leaveDelayMs, m_bSensibleLeaveCar, 0);
     return new CTaskSimpleNone();
 }
 
@@ -432,7 +432,7 @@ extern int g_8ba79c;   // 0x8ba79c
 static CTask* CreateSubTask_666b40(CTaskComplexLeaveCarAndFlee* t, int type) {
     switch (type) {
         case 0x2c0:
-            return new CTaskComplexLeaveCar((CVehicle*)t->field_c, t->m_door, t->m_fleeDelayMs, t->m_waitForCarToSlowDown, 1);
+            return new CTaskComplexLeaveCar(t->field_c, t->m_door, t->m_fleeDelayMs, t->m_waitForCarToSlowDown, 1);
         case 0x384:
             return new CTaskSimpleGoToPoint(6, &t->m_fleePoint, 0.5f, false, false);
         case 0x38e:
@@ -471,7 +471,7 @@ CTask* CTaskComplexScreamInCarThenLeave::CreateSubTask(int type, CPed* ped) {
             field_14.start = gTimeMs;
             field_14.length = 5000;
             field_14.set = true;
-            return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
+            return new CTaskSimpleCarDrive(field_c, 0, 0);
         case 0x516:
             ped->GetIntelligence()->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);
             return 0;

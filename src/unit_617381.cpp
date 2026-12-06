@@ -138,7 +138,7 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
             return 0;
         for (int n = 8; n; n--, m++) {
             if (*m && o->m_pVehicle->FindFreeSeat_70dd10() != -1) {
-                CTaskGangHassleVehicle task((CVehicle*)o->m_pVehicle, -1, 0, 0.25f, g_8a2318_615);
+                CTaskGangHassleVehicle task(o->m_pVehicle, -1, 0, 0.25f, g_8a2318_615);
                 {
                     CTaskSimpleNone none; // unused, sic
                     g->intel.SetTask_612fe0(*m, (CTask*)&task, g->intel.pairs_c, -1, false);
@@ -212,7 +212,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
         return 0;
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
-    CTaskComplexPartnerDeal task(g_str_8b74e0, (CPed*)o, true, 0.0f, zero);
+    CTaskComplexPartnerDeal task(g_str_8b74e0, o, true, 0.0f, zero);
     {
         CTaskSimpleNone none; // unused, sic
         g->intel.SetTask_612fe0(best, &task, g->intel.pairs_c, -1, false);
@@ -365,7 +365,7 @@ void CPedGroupMembership::Flush() {
                 ClearBlip(2, gPedPool->GetRef(p));
                 (*slot)->field_474 &= ~0x2000;
             }
-            ((CPedIntelligence*)(*slot)->m_intelligence)->RestorePedDecisionMakerType();
+            ((*slot)->m_intelligence)->RestorePedDecisionMakerType();
             if (leader && leader->m_playerData)
                 (*slot)->field_470 |= 0x100000;
         }
@@ -390,7 +390,7 @@ void CPedGroupMembership::Func_616d30(CPed* p) {
             ClearBlip(2, gPedPool->GetRef(*slot));
             (*slot)->field_474 &= ~0x2000u;
         }
-        ((CPedIntelligence*)(*slot)->m_intelligence)->RestorePedDecisionMakerType();
+        ((*slot)->m_intelligence)->RestorePedDecisionMakerType();
         if (leader && leader->m_playerData)
             (*slot)->field_470 |= 0x100000;
     }
@@ -420,14 +420,14 @@ void CPedGroupMembership::PromoteFollower() {
                 break;
     }
     if (!leader->IsPlayer())
-        ((CPedIntelligence*)leader->m_intelligence)->SetPedDecisionMakerType(0);
+        (leader->m_intelligence)->SetPedDecisionMakerType(0);
 }
 
 // a respect/like event (0x26/0x27): about a ped outside the player's group and this one
 // 0x616ee0
 class CTaskAllocator* Func_616ee0(CEvent* e, CPedGroup* g, CPed* p) {
     int task = ((CEventAcquaintancePed*)e)->field_e;
-    CPed* o = (CPed*)((CEventAcquaintancePed*)e)->m_AcquaintancePed;
+    CPed* o = ((CEventAcquaintancePed*)e)->m_AcquaintancePed;
     if (!o)
         return 0;
     if (g == PlayerGroup_617())
@@ -586,7 +586,7 @@ void CPedGroupMembership::Process() {
 // a hate/dislike event (0x24/0x25): about a ped outside the group
 // 0x6177b0
 class CTaskAllocator* Func_6177b0(CEvent* e, CPedGroup* g, CPed* p) {
-    CPed* o = (CPed*)((CEventAcquaintancePed*)e)->m_AcquaintancePed;
+    CPed* o = ((CEventAcquaintancePed*)e)->m_AcquaintancePed;
     if (!o || InGroup_617(g, o))
         return 0;
     switch (((CEventAcquaintancePed*)e)->field_e) {
@@ -604,7 +604,7 @@ class CTaskAllocator* Func_6177b0(CEvent* e, CPedGroup* g, CPed* p) {
 // event 0x48
 // 0x6178d0
 class CTaskAllocator* Func_6178d0(CEvent* e, CPedGroup* g, CPed* p) {
-    CPed* o = (CPed*)((CEventSeenCop*)e)->m_AcquaintancePed;
+    CPed* o = ((CEventSeenCop*)e)->m_AcquaintancePed;
     switch (((CEventSeenCop*)e)->field_e) {
         case 0x5de: return Func_6171a0(g, o, p, 0);
         case 0x5e1: return Func_615e70(g, o, p, 0);
@@ -637,7 +637,7 @@ CTaskAllocator* Func_617930(CEvent* e, CPedGroup* g, CPed* p) {
 // the event's ped (+0x14): 0x5de attack, 0x5e1 flee, 0x5e6 each alone
 // 0x617a20
 CTaskAllocator* Func_617a20(CEvent* e, CPedGroup* g, CPed* p) {
-    CEntity* src = (CEntity*)((CEventGunShot*)e)->m_firedBy;
+    CEntity* src = ((CEventGunShot*)e)->m_firedBy;
     if (!src || (src->m_type & 7) != 3)
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
@@ -777,8 +777,8 @@ void CPedGroupIntelligence::Process() {
     if (field_8) {
         bool replace = !m_CurrentEvent;
         if (!replace) {
-            CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->m_GroupEvent;
-            CEvent* in4 = (CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
+            CEvent* in8 = ((CEventGroupEvent*)field_8)->m_GroupEvent;
+            CEvent* in4 = ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
             int t8 = in8->GetEventType();
             if ((t8 != in4->GetEventType() || in8->CanBeInterruptedBySameEvent()) && ((CEventGroupEvent*)field_8)->BaseEventTakesPriorityOverBaseEvent(m_CurrentEvent))
                 replace = true;
@@ -793,10 +793,10 @@ void CPedGroupIntelligence::Process() {
             m_EventResponseTaskAllocator = 0;
             m_EventResponseTaskAllocator = ComputeEventResponseTasks();
         } else {
-            CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->m_GroupEvent;
-            CEvent* in4 = (CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
+            CEvent* in8 = ((CEventGroupEvent*)field_8)->m_GroupEvent;
+            CEvent* in4 = ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
             int t8 = in8->GetEventType();
-            if (t8 == in4->GetEventType() && ((CEvent*)((CEventGroupEvent*)field_8)->m_GroupEvent)->CanBeInterruptedBySameEvent())
+            if (t8 == in4->GetEventType() && (((CEventGroupEvent*)field_8)->m_GroupEvent)->CanBeInterruptedBySameEvent())
                 repeat = field_8->Clone();
         }
     }
@@ -1299,8 +1299,8 @@ void CPedIK::PitchForSlope() {
     } else {
         if (m_fSlopePitch > 0.01f || m_fSlopePitch < -0.01f) {
             void* frame = BONE_FRAME_61A(data, hier, 2);
-            CTask* task = (CTask*)((CTaskManager*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0();
-            if (task && ((CTask*)((CTaskManager*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0())->GetTaskType() == 0x403) {
+            CTask* task = ((CTaskManager*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0();
+            if (task && (((CTaskManager*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0())->GetTaskType() == 0x403) {
                 RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(m_fSlopePitch * 180.0 / (double)PI), 1);
                 m_ped->field_470 |= 0x4000;
             } else {
@@ -1473,8 +1473,8 @@ CPedGroup::~CPedGroup() {
 // the group's task allocator for a group event (+0xc the ped, +0x10 the event)
 // 0x617e50
 class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
-    CPed* p = (CPed*)((CEventGroupEvent*)ge)->field_c;
-    CEvent* e = (CEvent*)((CEventGroupEvent*)ge)->m_GroupEvent;
+    CPed* p = ((CEventGroupEvent*)ge)->field_c;
+    CEvent* e = ((CEventGroupEvent*)ge)->m_GroupEvent;
     switch (e->GetEventType()) {
         case 0x07: return Func_617aa0(e, g, p);
         case 0x09: return Func_617ba0(e, g, p);

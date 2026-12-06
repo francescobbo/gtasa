@@ -345,7 +345,7 @@ int FindObjectOutlineSide(const CVector* point, CEntity* entity); // 0x60f970
 
 // 0x67a130
 bool CTaskComplexHitPedWithCar::Func_67a130(CPed* p) {
-    CPed* ped = (CPed*)p;
+    CPed* ped = p;
     float threshold = ped->IsPlayer() ? 1e+01f : 6.0f;
     if (threshold < m_ImpulseMag)
         return true;
@@ -401,7 +401,7 @@ CTaskSimpleKillPedWithCar::~CTaskSimpleKillPedWithCar() {
 
 // 0x67a330
 void CTaskSimpleKillPedWithCar::ApplyWheelDetachImpulse(CPed* ped) {
-    if (((CVehicle*)m_Car)->m_nVehicleSubType)
+    if (m_Car->m_nVehicleSubType)
         return;
     CPhysical* component = ((CAutomobile*)m_Car)->DetachBonnet();
     if (!component)
@@ -1199,7 +1199,7 @@ static CVector VehicleSpeed_67d(CVehicle* vehicle) {
 
 // 0x67d190
 void CTaskSimpleKillPedWithCar::RumblePlayerPad() {
-    CVehicle* vehicle = (CVehicle*)m_Car;
+    CVehicle* vehicle = m_Car;
     if (FindPlayerVehicle(-1, false) != vehicle)
         return;
     CVector speed = VehicleSpeed_67d(vehicle);
@@ -1221,7 +1221,7 @@ static inline float Dot_67d(const CVector& a, const CVector& b) { return a.x * b
 bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     const CVector* position = ped->m_matrix ? &ped->m_matrix->pos : (const CVector*)&ped->m_placement;
-    CVehicle* vehicle = (CVehicle*)m_Car;
+    CVehicle* vehicle = m_Car;
     const CVector* origin = vehicle->m_matrix ? &vehicle->m_matrix->pos : (const CVector*)&vehicle->m_placement;
     CVector delta = {position->x - origin->x, position->y - origin->y, position->z - origin->z};
     float side = Dot_67d(delta, vehicle->m_matrix->right);
@@ -1242,7 +1242,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
         impact = side > 0.0f ? 3 : 1;
         float end = forwardSpeed > 0.0f ? front : rear;
         if (fabs(along) < (float)fabs((double)(float)(end * g_8ad750))) { // rounding as in the original
-            vehicle = (CVehicle*)m_Car;
+            vehicle = m_Car;
             weapon = 0x32;
             float sx = (float)(vehicle->m_moveSpeed[0] * g_8a1e08);
             float sy = (float)(vehicle->m_moveSpeed[1] * g_8a1e08);
@@ -1258,7 +1258,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
     } else if (above > g_8a1d10) {
         weapon = 0x31; // sic: stored again here
         impact = 4;
-        vehicle = (CVehicle*)m_Car;
+        vehicle = m_Car;
         const CMatrix& launchMatrix = *vehicle->m_matrix;
         float top;
         float travel;
@@ -1282,7 +1282,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
         float travelTime = travel / sqrt(magnitudeSquared);
         position = ped->m_matrix ? &ped->m_matrix->pos : (const CVector*)&ped->m_placement;
         float lift = (top - position->z) / travelTime;
-        CVector speed = *(CVector*)((CVehicle*)m_Car)->m_moveSpeed;
+        CVector speed = *(CVector*)(m_Car)->m_moveSpeed;
         speed.Normalise();
         speed.x *= lift;
         speed.y *= lift;
@@ -1290,7 +1290,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
         *(CVector*)ped->m_moveSpeed = speed;
         ApplyWheelDetachImpulse(ped);
     } else {
-        vehicle = (CVehicle*)m_Car;
+        vehicle = m_Car;
         impact = 5;
         weapon = 0x32;
         float sx = (float)(vehicle->m_moveSpeed[0] * g_8a1e08);
@@ -1330,7 +1330,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
 
     CVector impulse = delta;
     impulse.Normalise();
-    vehicle = (CVehicle*)m_Car;
+    vehicle = m_Car;
     double massRatio = vehicle->m_mass / g_8afc00;
     if (massRatio > 1.0)
         massRatio = 1.0;
@@ -1648,7 +1648,7 @@ bool CTaskSimpleEvasiveStep::ProcessPed(void* p) {
         return true;
     if (!m_Assoc) {
         CPed* ped = (CPed*)p;
-        if ((((CEntity*)m_Entity)->m_typeStatus & 7) == 2)
+        if ((m_Entity->m_typeStatus & 7) == 2)
             ped->Say(0x4a, 0, 1.0f, 0, 0, 0);
         m_Assoc = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x7e, g_8a251c);
         m_Assoc->flags &= ~4;
@@ -1723,7 +1723,7 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(CPed* p) {
         int side = 1;
         CVector forwardOffset = {m_normal.x * 2.0f, m_normal.y * 2.0f, m_normal.z * 2.0f};
         do {
-            CPed* ped = (CPed*)p;
+            CPed* ped = p;
             CVector out;
             Func_67b1c0(ped, &out);
             CVector lateral = out;
@@ -1786,7 +1786,7 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(CPed* p) {
             field_4a = 20;
     } else {
         if (!field_49_3)
-            ComputeCrapRoute((CPed*)p);
+            ComputeCrapRoute(p);
         CPointRoute* route = m_route;
         CPointRoute* fallback = m_crapRoute;
         route->count = fallback->count;

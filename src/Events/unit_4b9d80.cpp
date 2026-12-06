@@ -348,7 +348,7 @@ void Func_442910(CEntryExit* entryExit) {
         g_9e22e0 = pos[0];
         g_9e22e4 = pos[1];
         g_9e22e8 = pos[2];
-        g_9e229c = (CEntryExit*)entryExit;
+        g_9e229c = entryExit;
         g_9e2298 = 0;
         g_9e2211 = 1;
         g_9e22f2 = (unsigned char)gCurrArea;
@@ -495,7 +495,7 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
         if (g_9e2211 != 0) {
             g_c07783 = 0;
             AddModelsToRequestList_40e5a0(destPos, 0x20);
-            ((CEntryExit*)g_9e229c)->RequestObjectsInFrustum();
+            g_9e229c->RequestObjectsInFrustum();
             gPaths.SetPathsNeededAtPosition(destPos);
         }
         if (g_9e22a4 == 0) {
@@ -602,7 +602,7 @@ finish_transition:
         float waterLvl = Func_57a4c0(destPos[0], destPos[1], destPos[2]);
         RwCameraSetFarClipPlane(((int)(intptr_t)g_bfcd9c), waterLvl);
     }
-    ((CEntryExit*)g_9e229c)->RequestObjectsInFrustum();
+    g_9e229c->RequestObjectsInFrustum();
     LoadScene_40fd60(destPos);
     LoadAllRequestedModels_40fc00(0);
     this->Func_4412c0(destPos);

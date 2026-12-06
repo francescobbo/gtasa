@@ -440,7 +440,7 @@ __declspec(noinline) void CFire::Func_549220() {
         else if (t == 2)
             ((CVehicle*)e)->m_pFire = 0;
         if (field_10)
-            ((CEntity*)field_10)->CleanUpOldReference((CEntity**)&field_10);
+            (field_10)->CleanUpOldReference((CEntity**)&field_10);
         field_10 = 0;
     }
 }
@@ -618,7 +618,7 @@ void CFire::ProcessFire() {
             if (sqrtf(dz * dz + dy * dy + dx * dx) < 2.0f) {
                 if (v->m_nVehicleSubType == 10) {
                     SetOnFireFromPlayerNear_54a2(this);
-                    unsigned char w = ((CVehicle*)v)->Func_711c40(pos.x, pos.y);
+                    unsigned char w = v->Func_711c40(pos.x, pos.y);
                     typedef void(__thiscall * BurstFn)(void*, int, int);
                     (*(BurstFn*)(*(char**)v + 0xb0))(((char*)v), (unsigned char)(w + 13), 0);
                 } else
@@ -638,7 +638,7 @@ void CFire::ProcessFire() {
             CVector* op = EntityPos_54a2((CPlaceable*)o);
             float dx = op->x - pos.x, dy = op->y - pos.y, dz = op->z - pos.z;
             if (sqrtf(dz * dz + dy * dy + dx * dx) < 3.0f)
-                ((CObject*)o)->ObjectFireDamage((float)(gTimeStep * 8.0), (CEntity*)m_EntityStartedFire);
+                ((CObject*)o)->ObjectFireDamage((float)(gTimeStep * 8.0), m_EntityStartedFire);
         }
     }
     if ((signed char)field_20 > 0 && !(rand() & 0x7f)) {
@@ -4049,11 +4049,11 @@ static __forceinline void StartFx_5499e0(CFire* f, CVector* pos) {
     int fx;
     if (1.0f < f->field_1c) {
         if (gDraft_8a1f38 < f->field_1c)
-            fx = (intptr_t)gFxManager.CreateFxSystemByName("fire_large", (CVector*)pos, (RwMatrix_fx*)0, 1);
+            fx = (intptr_t)gFxManager.CreateFxSystemByName("fire_large", pos, (RwMatrix_fx*)0, 1);
         else
-            fx = (intptr_t)gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, (RwMatrix_fx*)0, 1);
+            fx = (intptr_t)gFxManager.CreateFxSystemByName("fire_med", pos, (RwMatrix_fx*)0, 1);
     } else {
-        fx = (intptr_t)gFxManager.CreateFxSystemByName("fire", (CVector*)pos, (RwMatrix_fx*)0, 1);
+        fx = (intptr_t)gFxManager.CreateFxSystemByName("fire", pos, (RwMatrix_fx*)0, 1);
     }
     f->field_24 = fx;
     if (fx != 0)
@@ -4178,7 +4178,7 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, int creatorRef, in
             p->field_1c = 1.0f;
             if (creator != 0)
                 ((CEntity*)creator)->RegisterReference(&p->m_EntityStartedFire);
-            ((CFire*)p)->Draft_5491a0((char*)p + 4, 0);
+            p->Draft_5491a0((char*)p + 4, 0);
             return p;
         }
     }
@@ -4258,7 +4258,7 @@ CFire* CFireMgr::StartFire(char* entityP, char* creatorP, float size, int a4, in
     if (gDraft_bffbb0 <= (char)gen)
         gen = (unsigned char)gDraft_bffbb0;
     ((unsigned char*)p)[0x20] = gen;
-    ((CFire*)p)->Draft_5491a0((char*)p + 4, 0);
+    p->Draft_5491a0((char*)p + 4, 0);
     return p;
 }
 
@@ -4279,7 +4279,7 @@ int CFireMgr::StartScriptFire(CVector* posV, char* entityP, DArg a3, int a4, uns
             CFire* f = ((CVehicle*)entity)->m_pFire;
             if (f != 0) {
                 *(unsigned char*)f &= 0xfd;
-                ((CFire*)f)->Func_549220();
+                f->Func_549220();
             }
             if (((CVehicle*)entity)->m_nVehicleType == 0 && (unsigned int)((CAutomobile*)entity)->m_damageManager.GetEngineStatus() > 0xe0)
                 ((CAutomobile*)entity)->m_damageManager.SetEngineStatus(0xd7);
@@ -4330,7 +4330,7 @@ int CFireMgr::StartScriptFire(CVector* posV, char* entityP, DArg a3, int a4, uns
         }
     }
     if (createFx)
-        ((CFire*)p)->Draft_5491a0(fxPos, 0);
+        (p)->Draft_5491a0(fxPos, 0);
     return GetScriptThingHandle_488ad0(((intptr_t)p - (intptr_t)this) / 0x28, 5);
 }
 

@@ -17,7 +17,7 @@ void CCivilianPed::ProcessControl() {
         return;
     CPed::ProcessControl();
     if (!(m_flags >> 6 & 1) && m_pedState != 0x37)
-        ((CWeapon*)&m_weapons[m_currentWeaponSlot])->Update(this);
+        (&m_weapons[m_currentWeaponSlot])->Update(this);
 }
 
 // 0x5f9c10 target: ??_GCCivilianPed@@UAEPAXI@Z

@@ -477,7 +477,7 @@ void Func_706d60() {
                 } while (*piVar1 != 0);
                 if (!bVar2) {
                     WorldRemove(((char*)puVar8));
-                    delete (CVehicle*)puVar8;
+                    delete puVar8;
                 }
             }
         } while (iVar4 != 0);
@@ -697,7 +697,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
             if (b) {
                 CVector* pos = t->m_matrix ? &t->m_matrix->pos : (CVector*)&t->m_placement;
                 *pos = p;
-                ((CTrain*)t)->Func_706f90();
+                t->Func_706f90();
             }
             t->m_fLength = 0.0f;
         } else {
@@ -1028,7 +1028,7 @@ static void AdvanceTrainEngine_708(CTrain* train) {
             UpdateTrainStationStop_708(train, 0xfd, 0, 4);
     } else if ((unsigned char)train->field_5b8 & 0x80) {
         float stationSpeed;
-        if (((CTrain*)train)->Func_705e30(&stationSpeed)) {
+        if (train->Func_705e30(&stationSpeed)) {
             stopTime = gTimeMs;
             wanted = 0.0f;
         } else if (stationSpeed <= wanted) {
@@ -1211,7 +1211,7 @@ void CTrain::Func_708510() {
 
     float* pos = bestVec;
     float door = 0.0f;
-    Func_678d90((CPed*)best, (CVehicle*)train, (CVector*)pos, (int*)&door);
+    Func_678d90(best, (CVehicle*)train, (CVector*)pos, (int*)&door);
     float m[16];
     InvertMatrix(best->m_matrix, (CMatrix*)m);
     float rel[3];

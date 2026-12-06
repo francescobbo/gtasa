@@ -652,7 +652,7 @@ void UpdateGameLogic() {
         ped = pi->m_ped;
         int st = ped->m_pedState;
         if (st == 0x37 || (st == 0x36 && (((char*)ped)[0x478] & 0x20))) {
-            ((CPlayerPed*)ped)->ClearAdrenaline();
+            ped->ClearAdrenaline();
             pi->KillPlayer();
             g_9e2307 = 1;
             g_9e2360 = gTimeMs;
@@ -660,7 +660,7 @@ void UpdateGameLogic() {
         ped = pi->m_ped;
         st = ped->m_pedState;
         if (st == 0x3f) {
-            ((CPlayerPed*)ped)->ClearAdrenaline();
+            ped->ClearAdrenaline();
             pi->ArrestPlayer();
             ((CPed*)pi->m_ped)->Say(0xf, 0x8fc, 1.0f, 1, 1, 1);
             g_9e2307 = 2;
@@ -943,7 +943,7 @@ int ReleasePedsInAttackWave(char blips, char wander) {
             p = (CPed*)(((char*)pool->objects) + i * 0x7c4);
             if (p && (p->field_474 & 0x1000)) {
                 p->field_474 &= ~0x1000u;
-                ((CPed*)p)->SetCharCreatedBy(1);
+                p->SetCharCreatedBy(1);
                 count++;
                 int idx = (int)((char*)p - ((char*)gPedPool->objects)) / 0x7c4;
                 ClearBlip(2, ((unsigned char*)gPedPool->flags)[idx] + (idx << 8));
@@ -1609,7 +1609,7 @@ void CGameLogic_PassTime(int minutes) {
 
 // 0x444ac0
 void RestorePedsWeapons(CPlayerPed* ped) {
-    ((CPlayerPed*)ped)->RemoveAllWeapons();
+    ped->RemoveAllWeapons();
     CWeapon* slot = gSavedWeapons;
     do {
         CWeaponInfo* info1 = GetWeaponInfo_7771e0(slot->type, 1);
@@ -1665,7 +1665,7 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
     CPlayerPedData* playerData = ((CPed*)ped)->m_playerData;
     (playerData ? playerData->m_pWanted : 0)->Func_57b510();
     ((CPed*)ped)->Func_5fadf0();
-    ((CPlayerInfo*)info)->MakePlayerSafe(0, 1e+04f);
+    info->MakePlayerSafe(0, 1e+04f);
     ped[7] &= 0xfffff7ff;
     ((CPlayerPed*)ped)->ClearWeaponTarget();
     ((CPlayerPed*)ped)->SetInitialState(0);
@@ -1771,7 +1771,7 @@ void ResetStuffUponResurrection() {
     g_9e0c00 = 10;
     g_c9bd1f = 10;
     (CPad::GetPad(gPlayerIndex))->field_10e = 0;
-    ((CPlayerPed*)ped2)->RemoveAllWeapons();
+    ped2->RemoveAllWeapons();
     g_9e2307 = 0;
     g_9e2360 = 0;
 }
@@ -1963,10 +1963,10 @@ void Func_4473c0() {
         i--;
         if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
             CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
-            if (ped && !((CPed*)ped)->IsPlayer()) {
+            if (ped && !ped->IsPlayer()) {
                 int pedType = ped->m_pedType;
                 if (pedType == 4 || pedType == 5) {
-                    CTask* task = ((CPed*)ped)->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x390);
+                    CTask* task = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x390);
                     if (task != 0) {
                         *(int*)((char*)task + 0xc) = 7;
                     }
@@ -1984,7 +1984,7 @@ void TellGangMembersTo(int mode) {
         i--;
         if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
             CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
-            if (ped && !((CPed*)ped)->IsPlayer()) {
+            if (ped && !ped->IsPlayer()) {
                 int pedType = ped->m_pedType;
                 if (pedType < 7 || pedType > 0x10 || pedType == 8) {
                     continue;
@@ -1997,14 +1997,14 @@ void TellGangMembersTo(int mode) {
                 } else if (mode == 1) {
                     if ((ped->m_nPedFlags & 0x100) != 0) {
                         CVehicle* veh = ped->m_pVehicle;
-                        if (veh->IsDriver((CPed*)ped)) {
-                            CTask* task = new CTaskComplexCarDriveWander((CVehicle*)veh, 0, gConst_8a1f80_d);
+                        if (veh->IsDriver(ped)) {
+                            CTask* task = new CTaskComplexCarDriveWander(veh, 0, gConst_8a1f80_d);
                             CEventScriptCommand ev(3, task, false);
                             ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
                             continue;
                         }
                         if ((ped->m_nPedFlags & 0x100) != 0) {
-                            CTask* task = new CTaskSimpleCarDrive((CVehicle*)veh, 0, 0);
+                            CTask* task = new CTaskSimpleCarDrive(veh, 0, 0);
                             CEventScriptCommand ev(3, task, false);
                             ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
                             continue;
@@ -2222,8 +2222,8 @@ bool CreateAttackWave(int difficulty, int wave) {
                     for (int seat = 0; seat < 8; seat++) {
                         CPed* pass = g_9e25c8_d->m_passengers[seat];
                         if (pass != 0) {
-                            ((CPed*)pass)->SetPendingWeapon(0x1c, 0x5dc);
-                            ((CPed*)pass)->SetCurrentWeapon(0x1c);
+                            pass->SetPendingWeapon(0x1c, 0x5dc);
+                            pass->SetCurrentWeapon(0x1c);
                             CTask* task = new CTaskSimpleGangDriveBy((CEntity*)(char*)FindPlayerPed(-1), 0, 1e+02f, 0x32, 8, (char)(~seat & 1));
                             CEventScriptCommand ev(3, task, false);
                             pass->m_intelligence->GetEventGroup()->Add(&ev, false);
@@ -2386,7 +2386,7 @@ bool AttackWaveOvercome() {
                 int state = ped->m_pedState;
                 if (state == 0x37 || state == 0x36) {
                     ped->field_474 &= 0xffffefffu;
-                    ((CPed*)ped)->SetCharCreatedBy(1);
+                    ped->SetCharCreatedBy(1);
                 } else {
                     alive++;
                     CVector* pPos = PosOf_445(((char*)ped));

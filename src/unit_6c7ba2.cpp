@@ -262,7 +262,7 @@ void CPedList::Func_6c8230(CPedGroupMembership* m) {
     count = 0;
     for (int i = 0; i < 7; i++) {
         CPed* p = m->GetMember(i);
-        if (p && !((CPedIntelligence*)p->m_intelligence)->Func_61e0c0()) {
+        if (p && !(p->m_intelligence)->Func_61e0c0()) {
             p = m->GetMember(i);
             if (count < 30) {
                 peds[count] = p;
@@ -303,7 +303,7 @@ void CPedList::RemovePedsThatDontListenToPlayer() {
 void CPedList::Func_6c83b0(int pedType) {
     int n = count;
     for (int i = 0; i < n; i++) {
-        CTask* t = ((CPedIntelligence*)peds[i]->m_intelligence)->Func_61d280(1000);
+        CTask* t = (peds[i]->m_intelligence)->Func_61d280(1000);
         if (!t || !((CTaskComplexKillPedOnFoot*)t)->m_PedToKill || ((CTaskComplexKillPedOnFoot*)t)->m_PedToKill->m_pedType != pedType) {
             peds[i] = 0;
             count--;
@@ -391,7 +391,7 @@ void CFormation::GenerateGatherDestinations(CPedList* list, CPed* ped) {
 // points along both sides of a vehicle
 // 0x6c8750
 void CFormation::GenerateGatherDestinations_AroundCar(CPedList* list, CEntity* veh) {
-    CColModel* col = (CColModel*)gModelInfos[veh->m_modelIndex]->m_pColModel;
+    CColModel* col = gModelInfos[veh->m_modelIndex]->m_pColModel;
     float side = col->m_vecMax.x + g_8a22b0;
     float len = col->m_vecMax.y - col->m_vecMin.y;
     CVector right = veh->m_matrix->right;
@@ -614,11 +614,11 @@ void CFormation::FindCoverPoints(float x, float y, float z, float maxDist) {
         CVehicle* v = gVehiclePool->GetAt(i);
         if (v && v->m_nVehicleType == 0) { // the vehicle's type (0: automobile)
             float speed = sqrtf(v->m_moveSpeed[2] * v->m_moveSpeed[2] + v->m_moveSpeed[0] * v->m_moveSpeed[0] + v->m_moveSpeed[1] * v->m_moveSpeed[1]);
-            CColModel* col = (CColModel*)gModelInfos[v->m_modelIndex]->m_pColModel;
+            CColModel* col = gModelInfos[v->m_modelIndex]->m_pColModel;
             if (speed < 0.005f && col->m_vecMax.z < 1.5f) {
                 CPointList pts;
                 pts.count = 0;
-                col = (CColModel*)gModelInfos[v->m_modelIndex]->m_pColModel;
+                col = gModelInfos[v->m_modelIndex]->m_pColModel;
                 FindCoverPointsBehindBox(&pts, x, y, z, v->m_matrix, &col->m_boundSphereCenter, &col->m_vecMin, &col->m_vecMax, maxDist);
                 for (int k = 0; k < pts.count; k++)
                     Add_6c7(pts.points[k]);

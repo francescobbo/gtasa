@@ -43,7 +43,7 @@ bool CTaskSimpleCarCloseDoorFromInside::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_8)
         return true;
-    CVehicle* veh = (CVehicle*)field_10;
+    CVehicle* veh = field_10;
     if (!veh)
         return true;
     unsigned char fl = ~(gVehicleAnimGroups[veh->m_pHandlingData[0xde]].flags >> 1);
@@ -60,7 +60,7 @@ bool CTaskSimpleCarCloseDoorFromInside::ProcessPed(void* p) {
             return true;
         StartAnim_670850(ped);
     }
-    CVehicleAnimGroup* ag = &gVehicleAnimGroups[((CVehicle*)field_10)->m_pHandlingData[0xde]];
+    CVehicleAnimGroup* ag = &gVehicleAnimGroups[field_10->m_pHandlingData[0xde]];
     int group = ag->Func_71e250(((CAnimBlendAssociation*)field_c)->animId);
     typedef void(__thiscall * Vfunc28Float)(CVehicle*, CPed*, int, int, int, float);
     ((Vfunc28Float)(*(void***)field_10)[28])(field_10, ped, field_14, group, ((CAnimBlendAssociation*)field_c)->animId, ((CAnimBlendAssociation*)field_c)->currentTime);

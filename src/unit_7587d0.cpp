@@ -826,7 +826,7 @@ void InitScriptSounds() {
         gSoundIdx_d0c470[6] = 0x90008;
         gSoundIdx_d0c470[7] = 0x9000a;
         gSoundIdx_d0c470[8] = 0xa000b;
-        ((CWaterCannon*)r)->m_audio.Initialise(((char*)r));
+        r->m_audio.Initialise(((char*)r));
     }
 }
 // 0x75b160
@@ -1093,7 +1093,7 @@ void CWaterCannon::Func_75c770(int frame) {
 void Func_75c8c0() {
     for (int i = 0; i < 3; i++) {
         CWaterCannon* r = (CWaterCannon*)gScriptSounds_d0c498[i];
-        ((CWaterCannon*)r)->m_audio.Service();
+        r->m_audio.Service();
         if (*(int*)r == 0)
             continue;
         if ((unsigned)gTimeMs > (unsigned int)r->m_nCreationTime + 150) {
@@ -1117,7 +1117,7 @@ void Func_75c8c0() {
             if (((char*)r)[0x30c + k])
                 g_bff250.Extinguish(*(CVector*)((char*)r + 0xc + k * 12), 2.0f, 0.5f);
         if (!((i + gFrameCounter) & 3))
-            ((CWaterCannon*)r)->Func_75ba00();
+            (r)->Func_75ba00();
         short k;
         for (k = 0; k < 32; k++)
             if (((char*)r)[0x30c + k])
@@ -1305,7 +1305,7 @@ void Func_75d000() {
         return;
     if (gCamera.GetLookingLRBFirstPerson()) {
         CVehicle* v = FindPlayerVehicle(-1, false);
-        if (v && ((CVehicle*)v)->CarHasRoof())
+        if (v && v->CarHasRoof())
             return;
     }
     if (g_d0d074 > 0.0f) {

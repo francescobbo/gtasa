@@ -49,7 +49,7 @@ void* CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(void* p) {
 void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_20) {
-        if (m_WaitForPed && ((CPed*)m_WaitForPed)->IsPlayer()) {
+        if (m_WaitForPed && m_WaitForPed->IsPlayer()) {
             if (ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x327)) {
                 field_20 = true;
                 ped->Say(0x23, 0, 1.0f, 0, 0, 0);
@@ -128,10 +128,10 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
 CTask* CTaskComplexLeaveCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x2c5:
-            return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
+            return new CTaskSimpleCarDrive(field_c, 0, 0);
         case 0x2c0:
             SetPedInZerothPassengerSeat(ped);
-            return new CTaskComplexLeaveCar((CVehicle*)field_c, 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar(field_c, 0, 0, 1, 0);
         case 0x384: {
             // a random point beside the vehicle: 1..2 along its up row (either side), 1..2 along its right row
             CEntity* veh = (CEntity*)field_c;

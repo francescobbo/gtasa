@@ -699,8 +699,8 @@ void StrUpper(char* key);                                   // 0x735d70
 
 // 0x43cde0
 void Func_43cde0_lb8(CPed* ped) {
-    gSettingUpConversationPed = (CPed*)ped;
-    ((CPed*)ped)->RegisterReference(&gSettingUpConversationPed);
+    gSettingUpConversationPed = ped;
+    ped->RegisterReference(&gSettingUpConversationPed);
     gSettingUpConversationNumNodes = 0;
     g_9e0cc2_43c = 1;
 }
@@ -738,14 +738,14 @@ static CConversationForPed* FindConversation_43d(CPed* ped) {
 
 // 0x43d030
 void Func_43d030_89c(CPed* ped, int enabled) {
-    FindConversation_43d((CPed*)ped)->enabled = (char)enabled; // sic: requires a registered ped
+    FindConversation_43d(ped)->enabled = (char)enabled; // sic: requires a registered ped
 }
 
 
 // 0x43d240
 bool CConversationForPed::IsPlayerInPositionForConversation(int checkGroup) {
     CPed* partner = ped;
-    CPed* partnerPed = (CPed*)partner;
+    CPed* partnerPed = partner;
     const CVector& partnerPos = partnerPed->m_matrix ? partnerPed->m_matrix->pos
                                                      : *partnerPed->m_placement.GetPos();
     CVector tmp;
@@ -841,7 +841,7 @@ bool IsConversationAtNode(char* nodeName, int ped) {
 
 // 0x43d6d0
 char Func_43d6d0_89b(CPed* ped, int checkGroup) {
-    return FindConversation_43d((CPed*)ped)->IsPlayerInPositionForConversation(checkGroup);
+    return FindConversation_43d(ped)->IsPlayerInPositionForConversation(checkGroup);
 }
 
 extern char g_bfe9b0[];                                                // 0xbfe9b0

@@ -19,10 +19,13 @@ Rules (a C-style or reinterpret cast, written in src/ or include/):
                     Pointer arithmetic scales by sizeof(class): this is what is left when a `char*` variable gets
                     its class type and a use (often in a macro) still adds a byte offset. It compiles, and reads
                     far outside the object. `./match` sees it only in a function that matched before.
+  same-type-cast    a cast of a pointer to the type it already has: `((CPed*)ped)->SetupLighting()` with `ped` a
+                    `CPed*`. Left over when a variable gets its class type. `--fix-same-type` removes them.
 
 Findings are per source location; a header is counted once. Uses the compile db of tools/clangdb.py.
 """
 import collections
+import re
 import glob
 import json
 import multiprocessing
@@ -38,7 +41,7 @@ import clang.cindex as ci  # noqa: E402
 ci.Config.set_library_file("/opt/homebrew/opt/llvm/lib/libclang.dylib")
 DB = os.path.join(ROOT, "build/clang/compile_commands.json")
 BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
-RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset"]
+RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset", "same-type-cast"]
 K = ci.CursorKind
 T = ci.TypeKind
 INTS = {T.BOOL, T.CHAR_U, T.UCHAR, T.CHAR_S, T.SCHAR, T.SHORT, T.USHORT, T.INT, T.UINT, T.LONG, T.ULONG, T.LONGLONG,
@@ -168,6 +171,17 @@ def scan(entry):
                             loc = op.location
                             if loc.file is not None:
                                 out.add(("scaled-offset", loc.file.name[len(pre):], loc.line, loc.column, at.spelling))
+            if x.kind == K.CSTYLE_CAST_EXPR:
+                ch = list(x.get_children())
+                op = ch[-1] if ch else None
+                xt = x.type.get_canonical()
+                # strip(): clang puts an implicit derived-to-base node of the cast's type under `(CEntity*)veh`
+                if op is not None and xt.kind == T.POINTER and strip(op).type.get_canonical() == xt and \
+                        xt.get_pointee().get_canonical().kind == T.RECORD:
+                    e, oe = x.extent, op.extent
+                    if e.start.file and oe.start.file and e.start.file.name == oe.start.file.name == f.name:
+                        out.add(("same-type-cast", f.name[len(pre):], x.location.line, x.location.column,
+                                 f"{x.type.spelling}@{e.start.offset},{oe.start.offset},{oe.end.offset},{e.end.offset}"))
             if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
                 r = classify(x)
                 if r:
@@ -200,6 +214,39 @@ def main():
             lines_cache[f] = open(os.path.join(ROOT, f), encoding="latin-1").read().split("\n")
         return lines_cache[f][n - 1].strip()[:110] if n <= len(lines_cache[f]) else ""
 
+    if "--fix-same-type" in a:
+        # `(T*)expr` -> `expr`; `((T*)name)->` -> `name->`. Text edits from the end of each file backwards.
+        byfile = collections.defaultdict(set)
+        for r, f, ln, col, t in found:
+            if r == "same-type-cast":
+                byfile[f].add(tuple(int(v) for v in t.rsplit("@", 1)[1].split(",")))
+        n = 0
+        for f, spans in byfile.items():
+            path = os.path.join(ROOT, f)
+            data = open(path, "rb").read()
+            spans = sorted(spans, reverse=True)
+            last = len(data) + 1
+            if f.endswith(".h"):
+                continue  # a header is seen by units with other complete types: a cast there can be needed
+            for cs, os_, oe, ce in spans:
+                if ce > last or data[cs:cs + 1] != b"(" or oe != ce:
+                    continue  # nested in one already done (next run), a macro, or not a plain prefix cast
+                inner = data[os_:oe]
+                simple = re.fullmatch(rb"[A-Za-z_]\w*", inner) is not None
+                before = data[max(0, cs - 40):cs - 1].rstrip()[-1:]
+                kw = re.search(rb"\b(if|while|for|switch|return|sizeof)\s*$", data[max(0, cs - 40):cs - 1])
+                # `((T*)name)` -> `name`, but not a call's or a statement's own parentheses: `f((T*)name)`, `if ((T*)p)`
+                if simple and data[cs - 1:cs] == b"(" and data[ce:ce + 1] == b")" and not kw and \
+                        not re.match(rb"[\w)\]>]", before or b"x"):
+                    cs, ce = cs - 1, ce + 1  # `((T*)name)` -> `name`
+                data = data[:cs] + inner + data[ce:]
+                last = cs
+                n += 1
+            tmp = path + ".tmp"
+            open(tmp, "wb").write(data)
+            os.replace(tmp, path)
+        print(f"{n} same-type casts removed in {len(byfile)} files")
+        return
     if rule:
         for r, f, ln, col, t in found:
             if r == rule:

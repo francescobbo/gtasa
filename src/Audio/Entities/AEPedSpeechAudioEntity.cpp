@@ -177,7 +177,7 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
     CPedIntelligence* tm = ((CPed*)this->m_Entity)->m_intelligence;
     if (tm) {
         if ((&tm->m_TaskMgr)->GetTaskSecondary(3))
-            ((CTaskComplexFacial*)((CTask*)((CPed*)this->m_Entity)->m_intelligence->m_TaskMgr.GetTaskSecondary(3)))->StopAll();
+            ((CTaskComplexFacial*)(((CPed*)this->m_Entity)->m_intelligence->m_TaskMgr.GetTaskSecondary(3)))->StopAll();
     }
     if (*(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) == 5) {
         if (this->field_a0)
@@ -200,11 +200,11 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
         *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 4;
     } else {
         if (((char*)s)[0x1a]) {
-            ((CAEPedSpeechSlot*)s)->Reset();
+            s->Reset();
             (((char*)gSpeechSlots) + this->m_speechSlot * 0x1c)[0x1a] = 1;
             *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 4;
         } else
-            ((CAEPedSpeechSlot*)s)->Reset();
+            (s)->Reset();
     }
     this->m_IsPlayingSpeech = 0;
     if (this->m_PedAudioType == 2)
@@ -566,7 +566,7 @@ void Func_4f0270() {
 // the entity's speech stopped and its voice cleared (vtable slot 2)
 // 0x4f0680
 void CAEPedSpeechAudioEntity::Terminate() {
-    ((CAEPedSpeechAudioEntity*)this)->StopCurrentSpeech();
+    this->StopCurrentSpeech();
     // store order found by search; it only steers the scheduler
     this->m_Entity = 0;
     this->m_IsInitialized = 0;
@@ -672,7 +672,7 @@ void CAEPedlessSpeechAudioEntity::Terminate() {
     this->m_SoundID = -1;
     this->m_BankID = -1;
     if (((void*)this->m_AttachedTo)) {
-        (((CEntity*)this->m_AttachedTo))->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
+        ((this->m_AttachedTo))->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
         this->m_AttachedTo = 0;
     }
 }
@@ -708,7 +708,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
         this->m_Sound.m_Volume = gSpeech_9382bc;
     if (((void*)this->m_AttachedTo)) {
         snd->RegisterWithPhysicalEntity(((void*)this->m_AttachedTo));
-        (((CEntity*)this->m_AttachedTo))->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
+        ((this->m_AttachedTo))->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
         this->m_AttachedTo = 0;
     }
     this->field_a0 = AESoundManager.RequestNewSound(snd);
@@ -795,7 +795,7 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
         if (ped->m_intelligence) {
             CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
             if (tm->GetTaskSecondary(3))
-                ((CTaskComplexFacial*)((CTask*)tm->GetTaskSecondary(3)))->StopAll();
+                ((CTaskComplexFacial*)(tm->GetTaskSecondary(3)))->StopAll();
         }
         return;
     }
@@ -1404,7 +1404,7 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
         gSpeechSlots[this->m_speechSlot].Status = 5;
         if (this->m_LastGCtx != 0x152 && this->m_LastGCtx != 0x151) {
             CTaskManager* tm = &(((CPed*)ped)->m_intelligence)->m_TaskMgr;
-            ((CTaskComplexFacial*)((CTask*)tm->GetTaskSecondary(3)))->SetRequest(7, 0xaf0, -1, 0);
+            ((CTaskComplexFacial*)(tm->GetTaskSecondary(3)))->SetRequest(7, 0xaf0, -1, 0);
         }
     }
 }
@@ -1579,7 +1579,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
         StopCurrentSpeech();
     }
     CPed* ped = (CPed*)this->m_Entity;
-    if (!((CPed*)ped)->IsAlive() && (unsigned short)(a1 - 0x154) > 0x12)
+    if (!ped->IsAlive() && (unsigned short)(a1 - 0x154) > 0x12)
         return -1;
     if (!IsGlobalContextImportantForStreaming(a1) && !a5 && !a6) {
         if (IsVeryBusy())
@@ -1661,7 +1661,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
         this->m_VoiceID = v;
         if (v < 0)
             return;
-        ((CPedModelInfo*)mi)->IncrementVoice();
+        mi->IncrementVoice();
     }
     mi = (CPedModelInfo*)((char*)gModelInfos[m]);
     unsigned short t = (unsigned short)mi->m_nAudioPedType;

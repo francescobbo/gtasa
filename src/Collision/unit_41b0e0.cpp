@@ -535,8 +535,8 @@ void CAutoPilot::ModifySpeed(float s) {
     float k = (float)0.009999999776482582;
     float d1x = (signed char)((char*)n1)[8] * k * (signed char)field_25, d1y = (signed char)((char*)n1)[9] * k * (signed char)field_25;
     float d2x = (signed char)((char*)n2)[8] * k * (signed char)field_26, d2y = (signed char)field_26 * (signed char)((char*)n2)[9] * k;
-    float l1 = (float)(((signed char)m_nCurrentLane + ((CCarPathLink*)n1)->OneWayLaneOffset()) * 5.400000095367432);
-    float l2 = (float)(((signed char)m_nNextLane + ((CCarPathLink*)n2)->OneWayLaneOffset()) * 5.400000095367432);
+    float l1 = (float)(((signed char)m_nCurrentLane + n1->OneWayLaneOffset()) * 5.400000095367432);
+    float l2 = (float)(((signed char)m_nNextLane + n2->OneWayLaneOffset()) * 5.400000095367432);
     float p2[3], p1[3];
     p2[0] = l2 * d2y + (float)(*(short*)n2 * 0.125);
     p2[1] = (float)(n2->y * 0.125) - d2x * l2;
@@ -666,7 +666,7 @@ static float SpeedMag_41e(CVehicle* e) { return ((CPhysical*)e)->m_vecMoveSpeed.
 // stops the car: cruise speed 0, mission 0; the siren flag (+0x42d bit 7) goes below wanted level 2
 static void StopCar_41e(CVehicle* v) {
     Func_41d610_41e(((char*)v));
-    CVehicle* cv = (CVehicle*)v;
+    CVehicle* cv = v;
     cv->m_autoPilot.m_nCruiseSpeed = 0;
     cv->m_autoPilot.m_nCarMission = 0;
     if (WantedLevel_41e() < 2)
@@ -728,10 +728,10 @@ void Func_41cf20_41b(char* v, bool flag) {
                     else if (RandomFloat(0.0f, 1.0f) < g_8a1f3c)
                         pass->SetPendingWeapon(0x19, 1000);
                 }
-                ((CPedIntelligence*)driver->m_intelligence)->ClearTasks(true, true);
+                (driver->m_intelligence)->ClearTasks(true, true);
                 CTask* t = new CTaskComplexCopInCar((intptr_t)v, pass, (intptr_t)FindPlayerPed(-1), 1);
                 (&driver->m_intelligence->m_TaskMgr)->SetTask(t, 3, 1); // sic: the driver gets the passenger's task
-                ((CPedIntelligence*)pass->m_intelligence)->ClearTasks(true, true);
+                (pass->m_intelligence)->ClearTasks(true, true);
                 t = new CTaskComplexCopInCar((intptr_t)v, driver, (intptr_t)FindPlayerPed(-1), 0);
                 (&pass->m_intelligence->m_TaskMgr)->SetTask(t, 3, 1);
                 return;
@@ -797,7 +797,7 @@ void Func_41d610_41e(char* v) {
     char* ped = (char*)cv->m_driver;
     if (ped) {
         CPedIntelligence* mgr = cv->m_driver->m_intelligence;
-        CTask* t = ((CPedIntelligence*)mgr)->Func_61d280(0x452);
+        CTask* t = mgr->Func_61d280(0x452);
         if (t) {
             ((char*)t)[0x30] |= 2;
         } else {
@@ -812,7 +812,7 @@ void Func_41d610_41e(char* v) {
         if (!slot)
             continue;
         CPedIntelligence* mgr = cv->m_passengers[i]->m_intelligence;
-        CTask* t = ((CPedIntelligence*)mgr)->Func_61d280(0x452);
+        CTask* t = mgr->Func_61d280(0x452);
         if (t) {
             ((char*)t)[0x30] |= 2;
         } else {
@@ -892,7 +892,7 @@ char Func_41dc50_41e(char* e, char* v) {
 // 0x41dd60
 float Func_41dd60(void* vehicle, CVector* target, int style, int setCruiseSpeed) {
     CVehicle* v = (CVehicle*)vehicle;
-    CVehicle* cv = (CVehicle*)v;
+    CVehicle* cv = v;
     signed char mission = cv->m_autoPilot.m_nCarMission;
     switch (mission) {
         case 0x2d:
@@ -1026,7 +1026,7 @@ float Func_41e2d0(CVehicle* v, CVector* p) {
 // Sets the vehicle's +0x3d0 (cruise speed) from the distance to the player for missions 1 and 2, then
 // clamps it to 10 when the player is moving slowly and close. Field meanings not yet known.
 void Func_41e360_41e(CVehicle* v) {
-    CVehicle* cv = (CVehicle*)v;
+    CVehicle* cv = v;
     CVector tmp;
     CVector* q;
     int mode = (FindPlayerWanted(-1))->m_WantedLevel;
@@ -1227,7 +1227,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                             veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
                         }
                     } else {
-                        if (!five && (char*)FindPlayerVehicle(-1, false) && ((CVehicle*)v)->HasCollidedWith((CEntity*)FindPlayerVehicle(-1, false)) && veh->m_autoPilot.m_nTempAction != 7 && veh->m_autoPilot.m_nTempAction != 8) {
+                        if (!five && (char*)FindPlayerVehicle(-1, false) && v->HasCollidedWith((CEntity*)FindPlayerVehicle(-1, false)) && veh->m_autoPilot.m_nTempAction != 7 && veh->m_autoPilot.m_nTempAction != 8) {
                             float sp = SpeedMag_41e(FindPlayerVehicle(-1, false));
                             veh->m_autoPilot.m_nTempAction = 3;
                             veh->m_autoPilot.m_nTempActionTime = sp < 0.05 ? gTimeMs + 800 : gTimeMs + 50;
@@ -1291,7 +1291,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     if (Dist2D_41e(Pos_41e(e), Pos_41e(((char*)v))) < (float)veh->m_autoPilot.m_nStraightLineDistance) {
                         char m = veh->m_autoPilot.m_nCarMission;
                         veh->m_autoPilot.m_nCarMission = m == 0x3d ? 0x3c : m + 1;
-                        if (m == 0x11 && ((CVehicle*)v)->UsesSiren())
+                        if (m == 0x11 && v->UsesSiren())
                             veh->m_vehicleLowerFlagBytes[1] |= 0x80;
                     }
                     break;
@@ -1307,7 +1307,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     if (Dist2D_41e(Pos_41e(((char*)e)), Pos_41e(((char*)v))) > (float)Func_41ce30(v)) {
                         veh->m_autoPilot.m_nCarMission = 0xf;
                         JoinCarWithRoadSystem(v);
-                    } else if (((CVehicle*)v)->HasCollidedWith((CEntity*)e) && SpeedMag_41e(v) < 0.04f) {
+                    } else if (v->HasCollidedWith(e) && SpeedMag_41e(v) < 0.04f) {
                         veh->m_autoPilot.m_nTempAction = 3;
                         veh->m_autoPilot.m_nTempActionTime = gTimeMs + 800;
                     }
@@ -1415,7 +1415,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                             CTask* task = drv->m_intelligence->m_TaskMgr.primary[3];
                             if (!task || ((int(__thiscall*)(char*))(*(void***)task)[4])(((char*)task)) != 0xf4 || (!((CTaskComplexSequence*)task)->Func_41cdd0(0x2bd) && !((CTaskComplexSequence*)task)->Func_41cdd0(0x3fe))) {
                                 CTaskComplexSequence* seq = new CTaskComplexSequence();
-                                seq->AddTask(new CTaskComplexEnterCarAsDriver((CVehicle*)v));
+                                seq->AddTask(new CTaskComplexEnterCarAsDriver(v));
                                 seq->AddTask(new CTaskSimpleGangDriveBy((CEntity*)FindPlayerPed(-1), 0, 50.0f, 0x32, 8, 0));
                                 CEventScriptCommand ev(3, (CTask*)seq, false);
                                 veh->m_driver->GetIntelligence()->GetEventGroup()->Add(&ev, false);
@@ -1471,9 +1471,9 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     if ((veh->m_typeStatus & 0xf8) != 0x60)
                         veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x18;
                     unsigned char m;
-                    if (((CVehicle*)v)->Func_70b040() == 4)
+                    if (v->Func_70b040() == 4)
                         m = Func_41d900();
-                    else if (((CVehicle*)v)->Func_70b040() == 2) {
+                    else if (v->Func_70b040() == 2) {
                         veh->m_autoPilot.m_nCarMission = 0x2b;
                         veh->m_autoPilot.m_nTempAction = 0;
                         veh->m_autoPilot.m_nCarDrivingStyle = 2;
@@ -1486,7 +1486,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     break;
                 }
                 siren:
-                    if (((CVehicle*)v)->UsesSiren())
+                    if (v->UsesSiren())
                         veh->m_vehicleLowerFlagBytes[1] |= 0x80;
                 think:
                     Func_41ce70(v);
@@ -1588,7 +1588,7 @@ common:
                 pf.z = 0.0f;
                 pf.Normalise();
                 CVector vf;
-                ((CVehicle*)v)->GetForward(&vf);
+                v->GetForward(&vf);
                 vf.z = 0.0f;
                 vf.Normalise();
                 CMatrix* vm = veh->m_matrix;
@@ -1690,12 +1690,12 @@ common:
         else
             air = true;
         if (air) {
-            if (((CVehicle*)v)->Func_70b040() == 4) {
+            if (v->Func_70b040() == 4) {
                 veh->m_autoPilot.m_nTempAction = 1;
                 veh->m_autoPilot.m_nTempActionTime = gTimeMs + 1000;
             }
         } else if (boat) {
-            if (((CVehicle*)v)->Func_70b040() == 1 || ((CVehicle*)v)->Func_70b040() == 2) {
+            if (v->Func_70b040() == 1 || v->Func_70b040() == 2) {
                 veh->m_autoPilot.m_nTempAction = 1;
                 veh->m_autoPilot.m_nTempActionTime = gTimeMs + 1000;
             }

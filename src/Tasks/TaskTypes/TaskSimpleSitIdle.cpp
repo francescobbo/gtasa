@@ -40,7 +40,7 @@ void CTaskSimpleSitIdle::Func_653270(int a0) {
 bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
     CTaskSimpleSitIdle* t = this;
     if (prio == 2) {
-        CAnimBlendAssociation* anim = (CAnimBlendAssociation*)t->m_anim;
+        CAnimBlendAssociation* anim = t->m_anim;
         if (anim) {
             anim->blendDelta = -1000.0f;
             t->m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
@@ -71,7 +71,7 @@ bool CTaskSimpleSitIdle::ProcessPed(void* p) {
     if (!gIkMgr.Func_635f30(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 5) {
-            CEntity* other = ((CPedIntelligence*)ped->m_intelligence)->m_pedScanner.GetClosestPedInRange();
+            CEntity* other = (ped->m_intelligence)->m_pedScanner.GetClosestPedInRange();
             r = (float)((rand() & 0xffff) * 3.0517578125e-05);
             float time = (float)(3000 - (int)(r * -5000.0));
             bool done = false;
@@ -86,7 +86,7 @@ bool CTaskSimpleSitIdle::ProcessPed(void* p) {
                 CVector* f = ((CPlaceable*)ped)->GetForward(&fo);
                 float dot = f->y * d.y + f->x * d.x + f->z * d.z;
                 if (dot > 0.2 && RandomRange(0, 100) < 0x19) {
-                    gIkMgr.Func_636750("TaskSitIdle", ped, (CEntity*)other, (int)time, 5, 0, 0, 0.25f, 0x2ee, 3, 0);
+                    gIkMgr.Func_636750("TaskSitIdle", ped, other, (int)time, 5, 0, 0, 0.25f, 0x2ee, 3, 0);
                     done = true;
                 }
             }

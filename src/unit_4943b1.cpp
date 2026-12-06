@@ -360,19 +360,19 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(2);
             CPed* v = (CPed*)(char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
             if (gScriptParams[1].iParam) {
-                ((CPed*)v)->m_physicalFlags &= ~0x4000u;
+                v->m_physicalFlags &= ~0x4000u;
                 if (missionCleanup) {
                     WorldRemove((char*)v);
-                    ((CPed*)v)->m_flags |= 0x40000;
+                    v->m_flags |= 0x40000;
                     WorldAdd((char*)v);
                 }
             } else {
-                ((CPed*)v)->m_physicalFlags |= 0x4000;
-                unsigned f = ((CPed*)v)->m_flags;
+                v->m_physicalFlags |= 0x4000;
+                unsigned f = v->m_flags;
                 if (f & 0x40000) {
-                    ((CPed*)v)->m_flags = f & ~0x40000u;
-                    if (!((CPed*)v)->IsStaticOrWaitingForCollision())
-                        ((CPed*)v)->AddToMovingList();
+                    v->m_flags = f & ~0x40000u;
+                    if (!v->IsStaticOrWaitingForCollision())
+                        (v)->AddToMovingList();
                 }
             }
             return 0;
@@ -392,7 +392,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x594: { // vehicle (handle) clump plugin int = param 1
             CollectParameters(2);
             CVehicle* v = (CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            SetClumpPluginInt(((CVehicle*)v)->m_rwObject, gScriptParams[1].iParam);
+            SetClumpPluginInt(v->m_rwObject, gScriptParams[1].iParam);
             return 0;
         }
         case 0x597: { // ped (handle) flag +0x46c bit 26
@@ -441,7 +441,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             cur.z = cur.z + res->z;
             if (o->m_flagBits.bit2) {
                 ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
-                ((CObject*)o)->AddToMovingList();
+                o->AddToMovingList();
             }
             o->m_vecTurnSpeed = cur;
             return 0;
@@ -456,7 +456,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             v = *Multiply3x3_MV(&r, o->m_matrix, &v);
             if (o->m_flagBits.bit2) {
                 ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
-                ((CObject*)o)->AddToMovingList();
+                o->AddToMovingList();
             }
             o->SetTurnSpeed((float)(v.x / 50.0), (float)(v.y / 50.0), (float)(v.z / 50.0));
             return 0;
@@ -507,7 +507,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                     sp.z = sp.z + cz;
                     if (o->m_flagBits.bit2) {
                         ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
-                        ((CObject*)o)->AddToMovingList();
+                        o->AddToMovingList();
                     }
                     o->m_vecMoveSpeed = sp;
                 }
@@ -588,19 +588,19 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(2);
             CVehicle* v = (CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             if (gScriptParams[1].iParam) {
-                ((CVehicle*)v)->m_physicalFlags &= ~0x4000u;
+                v->m_physicalFlags &= ~0x4000u;
                 if (missionCleanup) {
                     WorldRemove((char*)v);
-                    ((CVehicle*)v)->m_flags |= 0x40000;
+                    v->m_flags |= 0x40000;
                     WorldAdd((char*)v);
                 }
             } else {
-                ((CVehicle*)v)->m_physicalFlags |= 0x4000;
-                unsigned f = ((CVehicle*)v)->m_flags;
+                v->m_physicalFlags |= 0x4000;
+                unsigned f = v->m_flags;
                 if (f & 0x40000) {
-                    ((CVehicle*)v)->m_flags = f & ~0x40000u;
-                    if (!((CVehicle*)v)->IsStaticOrWaitingForCollision())
-                        ((CVehicle*)v)->AddToMovingList();
+                    v->m_flags = f & ~0x40000u;
+                    if (!v->IsStaticOrWaitingForCollision())
+                        (v)->AddToMovingList();
                 }
             }
             return 0;
@@ -1214,7 +1214,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 CEventScriptCommand ev(3, (CTask*)u, false);
                 CEvent* e = ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
                 int slot = GetScriptedTaskSlot();
-                ms_scriptedTasks[slot].SetEvent((CEntity*)ped, command, (CEvent*)e);
+                ms_scriptedTasks[slot].SetEvent((CEntity*)ped, command, e);
                 gPopulationCounts[0]++;
                 int i = (int)((char*)ped - *(char**)gPedPool) / 0x7c4;
                 gScriptParams[0].iParam = (i << 8) + (((unsigned char*)gPedPool->flags))[i];
@@ -1243,14 +1243,14 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CPed* ped = (CPed*)(char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
             if (g > 7)
                 return 0;
-            if (!((CPed*)ped)->IsPlayer()) {
+            if (!ped->IsPlayer()) {
                 void* t = TaskNew(0x28);
                 if (t)
                     t = ::new (t) CTaskComplexBeInGroup(g, 1);
                 CEventScriptCommand ev(3, (CTask*)t, false);
                 ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
             }
-            gPedGroups[g].membership.SetLeader((CPed*)ped);
+            gPedGroups[g].membership.SetLeader(ped);
             gPedGroups[g].Process();
             return 0;
         }
@@ -1271,7 +1271,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 if (l && l->IsPlayer())
                     grp->membership.RemoveFollowers_616ce0(1);
             }
-            grp->membership.AddFollower((CPed*)ped);
+            grp->membership.AddFollower(ped);
             grp->Process();
             CPed* leader = (CPed*)(char*)grp->membership.GetLeader();
             if (!leader)
@@ -1295,24 +1295,24 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 if (++s >= seats)
                     return 0; // no free seat
             }
-            CEventLeaderEnteredCarAsDriver ev2((CVehicle*)veh);
+            CEventLeaderEnteredCarAsDriver ev2(veh);
             ev2.Func_4bd620(grp);
             if (ev2.field_e == 0x5e9) {
-                CEventLeaderEnteredCarAsDriver* e = new CEventLeaderEnteredCarAsDriver((CVehicle*)veh);
+                CEventLeaderEnteredCarAsDriver* e = new CEventLeaderEnteredCarAsDriver(veh);
                 CEventGroupEvent ge(leader, (CEvent*)e);
                 grp->intel.AddEvent((CEvent*)&ge);
             } else if (ev2.field_e == 0x5e8) {
-                CTaskComplexEnterCarAsPassenger enter((CVehicle*)veh, 0, true);
-                grp->intel.SetScriptCommandTask((CPed*)ped, &enter);
+                CTaskComplexEnterCarAsPassenger enter(veh, 0, true);
+                grp->intel.SetScriptCommandTask(ped, &enter);
                 if (!(ped->field_474 & 0x2000000)) {
                     ped->field_474 |= 0x2000000;
                     CTaskComplexSequence seq;
-                    CTaskSimpleCarDrive* d = new CTaskSimpleCarDrive((CVehicle*)veh, 0, 1);
+                    CTaskSimpleCarDrive* d = new CTaskSimpleCarDrive(veh, 0, 1);
                     seq.AddTask((CTask*)d);
-                    CTask* def = grp->intel.GetDefaultTask((CPed*)ped);
+                    CTask* def = grp->intel.GetDefaultTask(ped);
                     if (def)
                         seq.AddTask(def->Clone());
-                    grp->intel.SetDefaultTask((CPed*)ped, &seq);
+                    grp->intel.SetDefaultTask(ped, &seq);
                 }
             }
             return 0;
@@ -1366,9 +1366,9 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
             void* t;
             if (command == 0x5e2)
-                t = new CTaskComplexKillPedOnFoot((CPed*)target, -1, 0, 0, 0, 1);
+                t = new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1);
             else
-                t = new CTaskComplexKillPedOnFoot((CPed*)target, -1, gScriptParams[2].iParam, gScriptParams[3].iParam, gScriptParams[4].iParam, 1);
+                t = new CTaskComplexKillPedOnFoot(target, -1, gScriptParams[2].iParam, gScriptParams[3].iParam, gScriptParams[4].iParam, 1);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -1405,7 +1405,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 else
                     a->flags &= 0xfffe;
             } else {
-                ((CAnimAssoc*)a)->SetCurrentTime(a->hier->totalTime * gScriptParams[0].fParam);
+                a->SetCurrentTime(a->hier->totalTime * gScriptParams[0].fParam);
             }
             return 0;
         }

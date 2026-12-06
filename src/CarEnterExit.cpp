@@ -71,7 +71,7 @@ extern float g_8add80;                                                          
 // 0x674b00
 void* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(void* p0) {
     if (((CPed*)p0)->IsPlayer() && m_Vehicle != 0) {
-        if (Func_675960((CPed*)p0, (CVehicle*)m_Vehicle, m_FirstSubTaskStartTime, m_pSubTask)) {
+        if (Func_675960((CPed*)p0, m_Vehicle, m_FirstSubTaskStartTime, m_pSubTask)) {
             return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
         }
     }
@@ -228,7 +228,7 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
         if (vehicle->m_nVehicleType == 9) {
             if (door == 9 || door == 8)
                 off.x = (float)(e.x * -1.0);
-            return ((CBike*)veh)->GetCorrectedWorldDoorPosition(off, seat);
+            return (veh)->GetCorrectedWorldDoorPosition(off, seat);
         }
         float add = veh->m_pHandling->m_fSeatOffsetDistance;
         if (door == 9 || door == 8) {
@@ -318,7 +318,7 @@ static inline bool VehSlot_6754(CVehicle* veh, int offset, int door) {
 // door 10: slot 37 (+0x94) clear, slot 35 (+0x8c), then 0x70bec0(ped)
 // 0x675620
 bool Func_675620(CVehicle* veh, int door, CPed* ped) {
-    if (door == 10 && veh->m_nVehicleType == 0 && !VehSlot_6754(veh, 0x94, 10) && VehSlot_6754(veh, 0x8c, 10) && ((CVehicle*)veh)->CanPedOpenLocks(ped))
+    if (door == 10 && veh->m_nVehicleType == 0 && !VehSlot_6754(veh, 0x94, 10) && VehSlot_6754(veh, 0x8c, 10) && veh->CanPedOpenLocks(ped))
         (void)(veh->m_driver);
     return false;
 }
@@ -483,7 +483,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 // 0x675960
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
     CVehicle* v = vehicle;
-    CPad* pad = (CPad*)((CPlayerPed*)ped)->GetPad();
+    CPad* pad = ((CPlayerPed*)ped)->GetPad();
     float heading = ped->m_fCurrentRotation;
     bool instant = false;
     if (sub) {
@@ -749,7 +749,7 @@ CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
         out.z = seat.z - e.z;
     }
     if (vehicle->m_nVehicleType == 9 && door != 0x12) {
-        out = ((CBike*)veh)->GetCorrectedWorldDoorPosition(e, seat);
+        out = veh->GetCorrectedWorldDoorPosition(e, seat);
         CVector* vp = PosOf_6749((char*)veh);
         out.x -= vp->x;
         out.y -= vp->y;
@@ -814,7 +814,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     CVehicle* v = veh;
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     if (driver) {
-        CTaskSimpleCarSetPedInAsDriver t((CVehicle*)veh, 0);
+        CTaskSimpleCarSetPedInAsDriver t(veh, 0);
         t.m_bWarpingInToCar = 1;
         t.ProcessPed(ped);
         CTask* d = new CTaskComplexCarDriveWander(veh, ((char*)v)[0x3b9], (float)veh->m_autoPilot.m_nCruiseSpeed);
@@ -823,7 +823,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
         return true;
     }
     int n = Func_675900(veh, door);
-    CTaskSimpleCarSetPedInAsPassenger t((CVehicle*)veh, door, 0);
+    CTaskSimpleCarSetPedInAsPassenger t(veh, door, 0);
     t.m_WarpingInToCar = 1;
     t.ProcessPed(ped);
     if (veh->m_nVehicleType == 9) {
@@ -988,13 +988,13 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     if (k != 0 && k != 9)
         return false;
     char st = ((char*)v)[0x4a4];
-    if (st != 1 && st != 3 && (CVehicle*)ped->m_pVehicle != veh)
+    if (st != 1 && st != 3 && ped->m_pVehicle != veh)
         return false;
     if (CUpsideDownCarCheck::IsCarUpsideDown(veh) || !veh->Func_70f710() || veh->IsLawEnforcementVehicle())
         return false;
     CPed* drv = veh->m_driver;
     if (drv) {
-        if (drv->m_createdBy == 2 || drv->IsPlayer() || ((CPedIntelligence*)ped->m_intelligence)->IsFriendlyWith(veh->m_driver) || PedsInSameGroup(ped, veh->m_driver))
+        if (drv->m_createdBy == 2 || drv->IsPlayer() || (ped->m_intelligence)->IsFriendlyWith(veh->m_driver) || PedsInSameGroup(ped, veh->m_driver))
             return false;
     }
     CPedGroup* g = FindPedGroupOf(ped);
@@ -1221,10 +1221,10 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
     if (!(vehicle->m_physicalFlags & 0x100)) {
         CVector* vp = PosOf_6749((char*)veh);
         float dx = target.x - vp->x, dy = target.y - vp->y, dz = target.z - vp->z;
-        CVector r = ((CPlaceable*)veh)->GetRight();
+        CVector r = veh->GetRight();
         float side = r.y * dy + dx * r.x + r.z * dz;
         double base = (double)PosOf_6749((char*)veh)->z - vehicle->GetHeightAboveRoad();
-        float limit = (float)(((CPlaceable*)veh)->GetRight().z * side + base + 1.0);
+        float limit = (float)(veh->GetRight().z * side + base + 1.0);
         float saved = target.z;
         Func_624a40(&target);
         if (!(limit - 0.5 <= target.z))
@@ -1361,7 +1361,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
     if ((vehicle->m_nVehicleType == 9 && vehicle->m_nVehicleSubType != 10) || vehicle->m_nVehicleSubType == 2) {
         driverSeat = 0;
         passengerSeat = 0;
-        CTask* active = (CTask*)ped->m_intelligence->GetTaskManager()->Func_6ad8d0();
+        CTask* active = ped->m_intelligence->GetTaskManager()->Func_6ad8d0();
         if (active->GetTaskType() != 0x2bc && fabsf(vehicle->m_matrix->right.z) < 0.1) {
             CVector* vp = PosOf_6749(((char*)veh));
             CVector* pp = PosOf_6749(p);
@@ -1433,7 +1433,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
     }
     CPed* driver = vehicle->m_driver;
     if (driver) {
-        if (PedsInSameGroup((CPed*)driver, (CPed*)ped) || (vehicle->m_driver->m_nPedFlags & 0x20000000))
+        if (PedsInSameGroup(driver, ped) || (vehicle->m_driver->m_nPedFlags & 0x20000000))
             return false;
     }
     if (!(vehicle->m_vehicleFlagBytes[1] & 2)) {
@@ -1442,7 +1442,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
         if (s8 <= s10) {
             if (Func_676ba0(vehicle, 8, passengerSeat)) {
                 CPed* passenger = vehicle->m_passengers[0];
-                if (passenger && vehicle->m_nVehicleType != 9 && !((veh->m_pHandling->m_nModelFlags >> 9) & 1) && (PedsInSameGroup((CPed*)passenger, (CPed*)ped) || (vehicle->m_passengers[0]->m_nPedFlags & 0x20000000) || vehicle->m_nCreatedBy == 2) && Func_676ba0(vehicle, 10, driverSeat))
+                if (passenger && vehicle->m_nVehicleType != 9 && !((veh->m_pHandling->m_nModelFlags >> 9) & 1) && (PedsInSameGroup(passenger, ped) || (vehicle->m_passengers[0]->m_nPedFlags & 0x20000000) || vehicle->m_nCreatedBy == 2) && Func_676ba0(vehicle, 10, driverSeat))
                     return Door_6749(vehicle, 10, &p10, outPos, outDoor);
                 if ((vehicle->m_nGettingInFlags & 4) && Func_676ba0(vehicle, 10, driverSeat))
                     return Door_6749(vehicle, 10, &p10, outPos, outDoor);
@@ -1488,7 +1488,7 @@ void TypedBulkCall_639c10(int); // 0x639c10
 // 0x674c60
 unsigned int CTaskSimpleCreateCarAndGetIn::Func_674c60(unsigned char param_2) {
     CTaskSimpleCreateCarAndGetIn* param_1 = this;
-    ((CTaskSimpleCreateCarAndGetIn*)param_1)->CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn();
+    param_1->CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_639c10((int)((intptr_t)param_1));
     }

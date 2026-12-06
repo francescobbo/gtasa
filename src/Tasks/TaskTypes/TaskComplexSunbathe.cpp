@@ -64,7 +64,7 @@ int Func_654450() {
 // True unless the player is in a vehicle moving faster than the threshold (sum of squared move speed).
 bool CTaskComplexSunbathe::Func_6544a0() {
     CPlayerPed* p = gPlayerInfos[gPlayerIndex].m_ped;
-    CVehicle* v = (CVehicle*)p->m_pVehicle;
+    CVehicle* v = p->m_pVehicle;
     if (!(p->m_nPedFlags & 0x100) || !v) return true;
     float s = v->m_moveSpeed[1] * v->m_moveSpeed[1] + v->m_moveSpeed[0] * v->m_moveSpeed[0] +
               v->m_moveSpeed[2] * v->m_moveSpeed[2];

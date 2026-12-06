@@ -100,7 +100,7 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
                 seq.AddTask(new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 2));
                 kill = NewLookAbout_6c9();
             } else {
-                kill = new CTaskComplexKillPedGroupOnFoot(m_GroupTargetID, (CPed*)target);
+                kill = new CTaskComplexKillPedGroupOnFoot(m_GroupTargetID, target);
             }
             seq.AddTask(kill);
             CTaskSimpleNone none;
@@ -119,7 +119,7 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
         if (m_GroupTargetID == -1)
             kill = new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1);
         else
-            kill = new CTaskComplexKillPedGroupOnFoot(m_GroupTargetID, (CPed*)target);
+            kill = new CTaskComplexKillPedGroupOnFoot(m_GroupTargetID, target);
         seq.AddTask(kill);
         intel->SetTask_612fe0(ped, &seq, intel->pairs_c, -1, false);
     }
@@ -431,14 +431,14 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(int a0) {
         for (int i = 0; i < 8; i++) {
             CPed* ped = m->GetMember(i);
             if (ped && !ped->IsPlayer()) {
-                CTaskComplexKillPedGroupOnFoot kill(g, (CPed*)victims[i]);
+                CTaskComplexKillPedGroupOnFoot kill(g, victims[i]);
                 CTaskSimpleNone none;
                 intel->SetTask_614150(ped, true, &kill, false, &none, -1);
             }
         }
         what = 24;
     }
-    g_c97e88.Add(what, (CPed*)m->GetLeader());
+    g_c97e88.Add(what, m->GetLeader());
 }
 
 // the same, but armed members whose weapon 0x76dcb0 fails seek cover until the target is dead
@@ -488,14 +488,14 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(int a0) {
                     intel->SetTask_614150(ped, true, &cover, false, &none, -1);
                     continue;
                 }
-                CTaskComplexKillPedGroupOnFoot kill(g, (CPed*)victims[i]);
+                CTaskComplexKillPedGroupOnFoot kill(g, victims[i]);
                 CTaskSimpleNone none;
                 intel->SetTask_614150(ped, true, &kill, false, &none, -1);
             }
         }
         what = 24;
     }
-    g_c97e88.Add(what, (CPed*)m->GetLeader());
+    g_c97e88.Add(what, m->GetLeader());
 }
 
 template struct ObjectPool<CTaskAllocatorPoolSlot>;

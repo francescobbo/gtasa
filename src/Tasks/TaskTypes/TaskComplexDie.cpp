@@ -95,11 +95,11 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
     if (m_nWeaponType == 0x35 && (ped->m_nPedFlags & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
         CVehicle* veh = ped->m_pVehicle;
         if (!veh || (veh->m_nVehicleSubType != 4 && veh->m_nVehicleSubType != 3)) {
-            return new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 0, 1);
+            return new CTaskComplexLeaveCar(veh, 0, 0, 0, 1);
         }
     }
     ((CPed*)((char*)ped))->SetPedState(0x36);
-    ((CPedIntelligence*)ped->m_intelligence)->ClearTasks(false, true);
+    (ped->m_intelligence)->ClearTasks(false, true);
     if (ped->m_nPedFlags & 0x100) {
         // draft: the original inlines the ctor body (vtable 0x8b8ce4); 0x651f00 is the real ctor
         return new CTaskComplexDieInCar(m_nWeaponType);

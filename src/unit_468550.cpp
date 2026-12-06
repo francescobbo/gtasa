@@ -605,7 +605,7 @@ typedef void(__thiscall* TeleportFn_469)(void* e, CVector pos, char a); // vtabl
 // a: a group led by the ped is moved along
 // 0x469e60
 void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) {
-    CPed* cped = (CPed*)ped;
+    CPed* cped = ped;
     char* veh = (cped->m_nPedFlags & 0x100) ? (char*)cped->m_pVehicle : 0;
     if (pos.z <= -100.0)
         pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
@@ -844,7 +844,7 @@ void CStuckCarCheck::Process() {
                 continue;
             }
             if (now > e->m_CheckTime + e->m_LastChecked) {
-                CVector* p = (CVector*)EntityPos_46a(v);
+                CVector* p = EntityPos_46a(v);
                 float dx = p->x - last->x, dy = p->y - last->y, dz = p->z - last->z;
                 float d = (float)sqrt(dz * dz + dx * dx + dy * dy);
                 e->m_CarStuck = e->m_StuckRadius <= d ? 0 : 1;
@@ -1041,8 +1041,8 @@ void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6
 
 // 0x468960
 bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle* v,CVector* pos, float heading) {
-    if (!gCamera.IsSphereVisibleM((CVector*)pos, g_8a24b8, g_bfce94)) {
-        if (g_bfcdb8 != 0 && gCamera.IsSphereVisibleM((CVector*)pos, g_8a24b8, g_bfcedc))
+    if (!gCamera.IsSphereVisibleM(pos, g_8a24b8, g_bfce94)) {
+        if (g_bfcdb8 != 0 && gCamera.IsSphereVisibleM(pos, g_8a24b8, g_bfcedc))
             return false;
         CVector maxPos;
         maxPos.x = pos->x + g_8a1de8;

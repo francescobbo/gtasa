@@ -245,7 +245,7 @@ void CPhysical::RecordCollision(float a, CEntity* other, void* colPoint, float b
         m_collisionPiece = cp->field_21;
         m_collisionImpulse = a;
         if (m_collisionEntity)
-            ((CEntity*)m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
+            (m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
         m_collisionEntity = (CEntity*)(intptr_t)((intptr_t)other);
         other->RegisterReference((CEntity**)&m_collisionEntity);
         CVector n = {b * cp->normal.x, cp->normal.y * b, b * cp->normal.z};
@@ -545,7 +545,7 @@ void CPhysical::SkipPhysics() {
     m_numCollidedEntities = 0;
     m_collisionPiece = 0;
     if (m_collisionEntity)
-        ((CEntity*)m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
+        (m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
     CVector zero = {0.0f, 0.0f, 0.0f};
     *(CVector*)&m_turnSpeed[6] = zero;
     CVector zero2 = {0.0f, 0.0f, 0.0f};
@@ -899,7 +899,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
 // mass under 99998 take it and lose flag 4)
 // 0x555210
 void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool push) {
-    CEntity* to = (CEntity*)m_attachedTo;
+    CEntity* to = m_attachedTo;
     CCamMatrix rot;
     CCamMatrix m;
     if (m_type == 2 && to && to->m_type == 2) {
@@ -1214,7 +1214,7 @@ CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / 
 // 0x555cd0
 bool CPhysical::ApplyBuildingCollision(CEntity* other, void* colPoint, float* impulse, CVector* moveOut, CVector* turnOut) {
     CColPoint* cp = (CColPoint*)colPoint;
-    CEntity* att = (CEntity*)m_attachedTo;
+    CEntity* att = m_attachedTo;
     if (att && att->m_type > 1 && att->m_type < 5 && att->m_type != 3) {
         float dummy = 0.0f;
         ((CPhysical*)att)->ApplySoftCollision(other, colPoint, &dummy); // receiver is the attachment (ecx = [esi+0xfc])
@@ -1631,7 +1631,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
                 skipCol = 0;
                 if ((fl & 4) && !((m_typeStatus & 7) == 2 && ((CVehicle*)this)->m_nVehicleSubType != 6))
                     skip = 1;
-                else if (m_attachedTo && (((CEntity*)m_attachedTo)->m_typeStatus & 7) > 1 && (((CEntity*)m_attachedTo)->m_typeStatus & 7) < 5 && (((char*)m_attachedTo)[0x40] & 4))
+                else if (m_attachedTo && (m_attachedTo->m_typeStatus & 7) > 1 && (m_attachedTo->m_typeStatus & 7) < 5 && (((char*)m_attachedTo)[0x40] & 4))
                     skip = 1;
                 else if ((this->m_ignoredCollisionEntity) == e)
                     skip = 1;
@@ -1820,12 +1820,12 @@ void CPhysical::UpdateAttachedPosition() {
             if (mi == 0x196) {
                 if (pair[0] != 0 && pair[0] != pair[1])
                     goto drop;
-                if (0.0f < Impulse_558(this) && m_collisionEntity && ((CEntity*)m_collisionEntity)->m_type == 1)
+                if (0.0f < Impulse_558(this) && m_collisionEntity && m_collisionEntity->m_type == 1)
                     goto drop;
             } else if (mi == 0x212) {
                 if (pair[0] == 0 && pair[1] != 0)
                     goto drop;
-                if (Impulse_558(this) > m_mass * 0.1 && m_collisionEntity && ((CEntity*)m_collisionEntity)->m_type == 1)
+                if (Impulse_558(this) > m_mass * 0.1 && m_collisionEntity && m_collisionEntity->m_type == 1)
                     goto drop;
             }
             if (0.0f < Impulse_558(to) && to->m_matrix->at.z < 0.1)
@@ -2219,7 +2219,7 @@ void CPhysical::ProcessControl() {
     m_numCollidedEntities = 0;
     m_collisionPiece = 0;
     if (m_collisionEntity)
-        ((CEntity*)m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
+        (m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
     m_collisionEntity = (CEntity*)(intptr_t)(0);
     ApplyFrictionSpeeds();
     if (!m_attachedTo || (m_physicalFlags & 0x40)) {
@@ -3409,8 +3409,8 @@ bool CPhysical::ProcessCollisionSectors() {
                 ped->m_nPedFlags = ped->m_nPedFlags & ~1u | 2;
         }
     }
-    if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && ((CPedIntelligence*)((CPed*)this)->m_intelligence)->GetTaskClimb()) {
-        char t = ((char*)((CPedIntelligence*)((CPed*)this)->m_intelligence)->GetTaskClimb())[0xe];
+    if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && (((CPed*)this)->m_intelligence)->GetTaskClimb()) {
+        char t = ((char*)(((CPed*)this)->m_intelligence)->GetTaskClimb())[0xe];
         if (t == 1 || t == 2 || t == 3 || t == 5)
             m_physicalFlags |= 0x1000;
     }

@@ -329,10 +329,10 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                     if (!p)
                         continue;
                     intptr_t target = 0;
-                    if (((CPed*)p)->GetIntelligence()->GetTaskHold(0)) {
-                        CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)((CPed*)p)->GetIntelligence()->GetTaskHold(0);
+                    if (p->GetIntelligence()->GetTaskHold(0)) {
+                        CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)(p)->GetIntelligence()->GetTaskHold(0);
                         if (t->SetPedPosition(((char*)p)))
-                            target = (intptr_t)((CTaskSimpleHoldEntity*)((CPed*)p)->GetIntelligence()->GetTaskHold(0))->m_pEntityToHold;
+                            target = (intptr_t)((CTaskSimpleHoldEntity*)(p)->GetIntelligence()->GetTaskHold(0))->m_pEntityToHold;
                     }
                     if (obj) {
                         if ((intptr_t)obj == target)
@@ -361,7 +361,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 CPed* p = gPedPool->GetAt(n);
                 if (!p || (unsigned char)((char*)p)[0x484] != 1 || (p->m_flags & 0x800) || (((char*)p)[0x470] & 8))
                     continue;
-                if (((CRunningScript*)this)->Func_469e00((CPed*)p))
+                if (this->Func_469e00(p))
                     continue;
                 if (!Func_48edb0(p->m_pedType, gScriptParams[4].iParam, gScriptParams[5].iParam, gScriptParams[6].iParam))
                     continue;
@@ -843,8 +843,8 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(2);
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             char f = gScriptParams[1].iParam != 0;
-            if (((CPed*)ped)->GetIntelligence()->GetTaskHold(0))
-                ((CTaskSimpleHoldEntity*)((CPed*)ped)->GetIntelligence()->GetTaskHold(0))->DropEntity((CPed*)ped, f);
+            if (ped->GetIntelligence()->GetTaskHold(0))
+                ((CTaskSimpleHoldEntity*)(ped)->GetIntelligence()->GetTaskHold(0))->DropEntity(ped, f);
             return 0;
         }
         case 0x717: // 0x43cde0 (ped handle)

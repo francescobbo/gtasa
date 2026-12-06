@@ -93,7 +93,7 @@ void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
     m_Vehicle->Func_70dd60(m_nHasslePosId, true);
     CalcTargetOffset();
     field_31 = 0;
-    ((CPed*)ped)->ReleaseHeldEntity(1);
+    ped->ReleaseHeldEntity(1);
     unsigned now = gTimeMs;
     int t = RandomRange(150000, 250000);
     m_nTime = now;

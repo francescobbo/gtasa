@@ -74,7 +74,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     if (*(int*)((char*)ped + 0x5a0 + idx * 28) == 9) Func_4f1c70((char*)ped + 0x394, 0x9b);
     int sound = g_ca4744[this->field_25 + this->m_nComboSet * 0x22];
     Func_4ed9e0((char*)ped + 0x138, sound, 0.0f, 1.0f, obj, b, 0, 0);
-    gFx.Func_4a5cc0((CVector*)pos, (CVector*)&n, 4);
+    gFx.Func_4a5cc0(pos, &n, 4);
     (void)a;
 }
 
@@ -109,7 +109,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
 
     if (target) {
         if ((*((unsigned char*)target + 0x36) & 7) != 3) { // 3: a ped; the rest of the use is CPed fields
-            return target == (((CEntity*)ped->m_standingOnEntity));
+            return target == ((ped->m_standingOnEntity));
         }
         GetBonePosition(target, &origin, 3, 0);
         if (Func_5fbea0(target)) {

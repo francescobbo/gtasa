@@ -14,7 +14,7 @@ extern float g_8ba984;                  // 0x8ba984
 
 // 0x687420
 CVector CTaskComplexGangFollower::Func_687420() {
-    CPed* leader = (CPed*)field_10;
+    CPed* leader = field_10;
     bool inCar = leader->m_nMoveState == 4 || leader->m_nMoveState == 6 || leader->m_nMoveState == 7;
     CVector* pos = leader->m_matrix ? &leader->m_matrix->pos : (CVector*)&leader->m_placement;
     CVector d;

@@ -1299,7 +1299,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x784: // player (index) data +8: 0x5bbec0 (texture, model, slot)
             CollectParameters(4);
-            ((CClothes*)gPlayerInfos[gScriptParams[0].iParam].m_PlayerData.m_pPedClothesDesc)->Func_5bbec0(gScriptParams[1].iParam, gScriptParams[2].iParam, gScriptParams[3].iParam);
+            (gPlayerInfos[gScriptParams[0].iParam].m_PlayerData.m_pPedClothesDesc)->Func_5bbec0(gScriptParams[1].iParam, gScriptParams[2].iParam, gScriptParams[3].iParam);
             return 0;
         case 0x78c: { // string var = 0x4a0d20 (param) (8 chars)
             CollectParameters(1);
@@ -1340,7 +1340,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(3);
             int ped = gScriptParams[0].iParam;
             CPed* other = gPedPool->GetAtRef(gScriptParams[1].iParam);
-            void* t = new CTaskComplexKillPedOnFoot((CPed *)other, gScriptParams[2].iParam, 0, 0, 0, 1);
+            void* t = new CTaskComplexKillPedOnFoot(other, gScriptParams[2].iParam, 0, 0, 0, 1);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

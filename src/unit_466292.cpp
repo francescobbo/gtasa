@@ -111,12 +111,12 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
     int modelId;
     if (!flag) {
-        CWanted* wanted = (CWanted*)FindPlayerWanted(-1);
+        CWanted* wanted = FindPlayerWanted(-1);
         if (wanted->AreArmyRequired()) {
             modelId = 433; // barracks
-        } else if (((CWanted*)FindPlayerWanted(-1))->AreFbiRequired()) {
+        } else if ((FindPlayerWanted(-1))->AreFbiRequired()) {
             modelId = 490; // fbiranch
-        } else if (((CWanted*)FindPlayerWanted(-1))->AreSwatRequired()) {
+        } else if ((FindPlayerWanted(-1))->AreSwatRequired()) {
             modelId = 427; // enforcer
         } else {
             modelId = GetLoadedCopCar(0);
@@ -256,13 +256,13 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     mat.pos.z += (float)(heightAboveRoad - g_8a23c8);
 
                     ((CMatrix*)((char*)veh + 0x14))->Func_5b1e10(&mat);
-                    ((CAutomobile*)veh)->AutomobileSetup();
+                    veh->AutomobileSetup();
                     typedef void(__thiscall * Vfunc10Fn)(void*, int);
                     ((Vfunc10Fn)(*(void***)veh)[0x10 / 4])(veh, 0);
 
                     RwObject* rwObj = veh->m_rwObject;
                     if (rwObj) {
-                        float* rwMat = ((RwFrame*)rwObj->parent)->modelling;
+                        float* rwMat = (rwObj->parent)->modelling;
                         CMatrix* entMat = veh->m_matrix;
                         if (!entMat) {
                             ((CPlaceable*)veh)->m_placement.UpdateRwMatrix(rwMat); // 0x560070 reads this+0xc: the placement at +4

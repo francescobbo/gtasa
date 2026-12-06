@@ -510,7 +510,7 @@ void CAutomobile::BoostJumpControl() {
     CPed* d = this->m_driver;
     if (!d || !d->IsPlayer() || !((CPlayerPed*)this->m_driver)->GetPad())
         return;
-    if (!((CPad*)((CPlayerPed*)this->m_driver)->GetPad())->HornJustDown())
+    if (!(((CPlayerPed*)this->m_driver)->GetPad())->HornJustDown())
         return;
     // sic: the same wheel four times
     if (!(this->m_fWheelsSuspensionCompression[0] < 1.0f && this->m_fWheelsSuspensionCompression[0] < 1.0f && this->m_fWheelsSuspensionCompression[0] < 1.0f && this->m_fWheelsSuspensionCompression[0] < 1.0f))
@@ -538,11 +538,11 @@ void CAutomobile::BoostJumpControl() {
 // 0x6d1be0
 void CAutomobile::StopNitroEffect() {
     if (m_exhaustNitroFxSystem[0]) {
-        ((CFxSystem*)m_exhaustNitroFxSystem[0])->Kill();
+        (m_exhaustNitroFxSystem[0])->Kill();
         m_exhaustNitroFxSystem[0] = 0;
     }
     if (m_exhaustNitroFxSystem[1]) {
-        ((CFxSystem*)m_exhaustNitroFxSystem[1])->Kill();
+        (m_exhaustNitroFxSystem[1])->Kill();
         m_exhaustNitroFxSystem[1] = 0;
         return;
     }
@@ -554,7 +554,7 @@ void CAutomobile::NitrousControl(int a0) {
     signed char n = (signed char)a0;
     CPad* pad = 0;
     if (!(m_typeStatus & 0xf8) && this->m_driver->IsPlayer())
-        pad = (CPad*)((CPlayerPed*)this->m_driver)->GetPad();
+        pad = ((CPlayerPed*)this->m_driver)->GetPad();
     if (n > 0) {
         this->m_nHandlingFlags |= 0x80000;
         this->m_fTireTemperature = 1.0f;
@@ -603,11 +603,11 @@ void CAutomobile::NitrousControl(int a0) {
     }
 killFx:
     if (this->m_exhaustNitroFxSystem[0]) {
-        ((CFxSystem*)this->m_exhaustNitroFxSystem[0])->Kill();
+        (this->m_exhaustNitroFxSystem[0])->Kill();
         this->m_exhaustNitroFxSystem[0] = 0;
     }
     if (this->m_exhaustNitroFxSystem[1]) {
-        ((CFxSystem*)this->m_exhaustNitroFxSystem[1])->Kill();
+        (this->m_exhaustNitroFxSystem[1])->Kill();
         this->m_exhaustNitroFxSystem[1] = 0;
     }
 }
@@ -618,7 +618,7 @@ killFx:
 void CAutomobile::TowTruckControl() {
     if ((m_typeStatus & 0xf8) || !this->m_driver || !this->m_driver->IsPlayer())
         return;
-    CPad* p = (CPad*)((CPlayerPed*)this->m_driver)->GetPad();
+    CPad* p = ((CPlayerPed*)this->m_driver)->GetPad();
     if (!p)
         return;
     if (fabsf((float)p->GetCarGunUpDown()) > 10.0f) {
@@ -677,7 +677,7 @@ extern float g_8a33e8; // 0x8a33e8
 // 0x6d2210
 void CAutomobile::PopBootUsingPhysics() {
     CDamageManager* damage = &m_damageManager;
-    switch (((CDamageManager*)damage)->GetDoorStatus(1)) {
+    switch (damage->GetDoorStatus(1)) {
         case 0:
             damage->SetDoorStatus(1, 1);
             // Fall through to advance the door state again.
@@ -1009,11 +1009,11 @@ CAutomobile::~CAutomobile() {
         m_pFireParticle = 0;
     }
     if (this->m_exhaustNitroFxSystem[0]) {
-        ((CFxSystem*)this->m_exhaustNitroFxSystem[0])->Kill();
+        (this->m_exhaustNitroFxSystem[0])->Kill();
         this->m_exhaustNitroFxSystem[0] = 0;
     }
     if (this->m_exhaustNitroFxSystem[1]) {
-        ((CFxSystem*)this->m_exhaustNitroFxSystem[1])->Kill();
+        (this->m_exhaustNitroFxSystem[1])->Kill();
         this->m_exhaustNitroFxSystem[1] = 0;
     }
     GetVehicleAudio().Terminate();
@@ -1093,7 +1093,7 @@ void CAutomobile::SetupSuspensionLines() {
     tHandlingData* hd = this->m_pHandling;
     for (short i = 0; i < 4; i++) {
         CVector pos;
-        ((CVehicleModelInfo*)mi)->GetWheelPosn(i, &pos, 0);
+        mi->GetWheelPosn(i, &pos, 0);
         if (this->m_nVehicleSubType == 2) {
             if (pos.x > 0.0f)
                 pos.x = (float)(pos.x + 0.15000000596046448);
@@ -1216,9 +1216,9 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
     } else if (a3 == 0.0f) {
         CDamageManager* dm = &m_damageManager;
         if (dm->GetDoorStatus(a2) == 1)
-            ((CDamageManager*)dm)->SetDoorStatus(a2, 0);
+            (dm)->SetDoorStatus(a2, 0);
         else if (dm->GetDoorStatus(a2) == 3)
-            ((CDamageManager*)dm)->SetDoorStatus(a2, 2);
+            (dm)->SetDoorStatus(a2, 2);
         if ((char)a4) {
             GetVehicleAudio().AddAudioEvent(a2 + 0x54, 0.0f);
             if (a0) {
@@ -1499,7 +1499,7 @@ notBuilding:
             float a = ((CVector*)m_moveSpeed)->Magnitude();
             if (a <= ((CVector*)pv->m_moveSpeed)->Magnitude() &&
                 ((CVector*)((CPhysical*)FindPlayerVehicle(-1, false))->m_moveSpeed)->Magnitude() > 0.1)
-                ((CPlayerPed*)FindPlayerPed(-1))->RaiseWantedLevel(1);
+                (FindPlayerPed(-1))->RaiseWantedLevel(1);
         }
         if (!(m_typeStatus & 0xf8) && imp > 50.0) {
             float f = imp * 0.4 * 2000.0 / m_mass + 100.0;
@@ -2080,7 +2080,7 @@ void CAutomobile::ProcessSwingingDoor(int node, int door) {
         Multiply3x3_MV(&w, m_matrix, &pos);
         if (d->ProcessImpact(this, &this->m_moveForce, &this->m_turnForce, &w)) {
             st++;
-            ((CDamageManager*)dm)->SetDoorStatus(door, st);
+            dm->SetDoorStatus(door, st);
         }
     }
     if (st == 1 || st == 3) {
@@ -2103,7 +2103,7 @@ void CAutomobile::ProcessSwingingDoor(int node, int door) {
         Multiply3x3_MV(&w, m_matrix, &pos2);
         if (d->Process(this, &this->m_moveForce, &this->m_turnForce, &w)) {
             st--;
-            ((CDamageManager*)dm)->SetDoorStatus(door, st);
+            dm->SetDoorStatus(door, st);
             GetVehicleAudio().AddAudioEvent(door + 0x54, 0.0f);
         }
         CDoor* dd = &m_doors[door];
@@ -2121,7 +2121,7 @@ void CAutomobile::ProcessSwingingDoor(int node, int door) {
                 CPhysical* obj = SpawnFlyingComponent(0x10, 2);
                 GetVehicleAudio().AddFlyingComponentEvent(0x5d, obj);
                 this->SetComponentVisibility(this->m_aCarNodes[16], 0);
-                ((CDamageManager*)dm)->SetDoorStatus(0, 4);
+                dm->SetDoorStatus(0, 4);
                 if (obj) {
                     CMatrixLink* mm = m_matrix;
                     CVector v;
@@ -2137,13 +2137,13 @@ void CAutomobile::ProcessSwingingDoor(int node, int door) {
                     v.x = v.x + (float)(mm->at.x * 0.5);
                     v.y = v.y + (float)(mm->at.y * 0.5);
                     v.z = v.z + (float)(mm->at.z * 0.5);
-                    *(CVector*)((CPhysical*)obj)->m_moveSpeed = v;
+                    *(CVector*)(obj)->m_moveSpeed = v;
                     CMatrixLink* m3 = m_matrix;
                     CVector t;
                     t.x = (float)(m3->at.x * 10.0);
                     t.y = (float)(m3->at.y * 10.0);
                     t.z = (float)(m3->at.z * 10.0);
-                    ((CPhysical*)obj)->ApplyTurnForce(t, m3->up);
+                    obj->ApplyTurnForce(t, m3->up);
                 }
             }
         }
@@ -2159,7 +2159,7 @@ CPhysical* CAutomobile::DetachBonnet() {
         CPhysical* bonnet = SpawnFlyingComponent(0x10, 2);
         GetVehicleAudio().AddFlyingComponentEvent(0x5d, bonnet);
         SetComponentVisibility(this->m_aCarNodes[16], 0);
-        ((CDamageManager*)damage)->SetDoorStatus(0, 4);
+        damage->SetDoorStatus(0, 4);
         return bonnet;
     }
     return 0;
@@ -2352,7 +2352,7 @@ steered:
     } else if (!(a1 & 1) && !(front && (mf & 0x10000)) && !(rear && (mf & 0x100000))) {
         // camber
         double h = this->m_fFrontHeightAboveRoad + pos.z;
-        float d = (float)(h - ((CVehicleModelInfo*)mi)->Func_6ce0b0(front) * 0.5);
+        float d = (float)(h - mi->Func_6ce0b0(front) * 0.5);
         float v = (float)(side * -1.0) * d;
         if (v < -1.0)
             v = -1.0f;
@@ -2786,7 +2786,7 @@ void CAutomobile::PreRender() {
                 }
             }
             CVector p;
-            ((CVehicleModelInfo*)mi)->GetWheelPosn(1, &p, false);
+            mi->GetWheelPosn(1, &p, false);
             UpdateComponentTilt(this->m_aCarNodes[23], this->m_wheelPosition[1], this->m_wheelPosition[3], p, false);
             break;
         }
@@ -2860,7 +2860,7 @@ void CAutomobile::PreRender() {
             this->m_fPropRotate = this->m_fPropRotate - w * gTimeStep;
             veh->SetComponentRotation(m_aCarNodes[21], 0, this->m_fPropRotate, true);
             CVector q;
-            ((CVehicleModelInfo*)mi)->GetWheelPosn(0, &q, false);
+            mi->GetWheelPosn(0, &q, false);
             m.Attach(this->m_aCarNodes[20]->modelling, false);
             float h = (float)((this->m_wheelPosition[2] + this->m_wheelPosition[0]) * 0.5);
             float d = this->m_wheelPosition[0] - this->m_wheelPosition[2];
@@ -2918,9 +2918,9 @@ void CAutomobile::PreRender() {
     }
     if (m_modelIndex == 0x1ef || ((this->m_nHandlingFlags & 0x10000) && (this->m_nHandlingFlags & 0x20000) && this->m_nVehicleSubType == 0)) {
         CVector p;
-        ((CVehicleModelInfo*)mi)->GetWheelPosn(0, &p, false);
+        mi->GetWheelPosn(0, &p, false);
         UpdateComponentTilt(this->m_aCarNodes[20], this->m_wheelPosition[0], this->m_wheelPosition[2], p, true);
-        ((CVehicleModelInfo*)mi)->GetWheelPosn(1, &p, false);
+        mi->GetWheelPosn(1, &p, false);
         UpdateComponentTilt(m_aCarNodes[21], this->m_wheelPosition[1], this->m_wheelPosition[3], p, false);
     }
     m.~CMatrix();
@@ -3078,7 +3078,7 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
 // 0x6dc560
 void CAutomobile::PopDoor(int node, int door, bool detach) {
     CDamageManager* damage = &m_damageManager;
-    if ((unsigned char)((CDamageManager*)damage)->GetDoorStatus(door) != 4) {
+    if ((unsigned char)(damage)->GetDoorStatus(door) != 4) {
         if (detach) {
             switch (node) {
                 case 0: {
@@ -3418,7 +3418,7 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     this->m_fIntertiaValue1 = 0.0f;
     this->m_pFlyingHandlingData = fh;
     this->m_fIntertiaValue2 = 0.0f;
-    ((CVehicleModelInfo*)mi)->ChooseVehicleColour((char*)&m_nPrimaryColor, (char*)&m_nSecondaryColor, (char*)&m_nTertiaryColor, (char*)&m_nQuaternaryColor, 1);
+    mi->ChooseVehicleColour((char*)&m_nPrimaryColor, (char*)&m_nSecondaryColor, (char*)&m_nTertiaryColor, (char*)&m_nQuaternaryColor, 1);
     // door / panel setup (angles from the model flags at handling +0xcc)
     this->m_vehicleFlagBytes[1] &= 0xf0;
     unsigned mf = this->m_pHandling->m_nModelFlags;
@@ -3675,7 +3675,7 @@ void CAutomobile::ProcessControl() {
             forceStop = 1;
         float moveLimit, turnLimit, forceLimit;
         if (m_nVehicleSubType == 4) {
-            CEntity* g = ((CEntity*)m_collisionEntity);
+            CEntity* g = m_collisionEntity;
             if (m_collisionImpulse > 0.0f && g && (g->m_typeStatus & 7) == 2)
                 moveLimit = 0.003f;
             else
@@ -3704,7 +3704,7 @@ void CAutomobile::ProcessControl() {
         if (m_vecForce.MagnitudeSqrInline() <= SqCar(gTimeStep * moveLimit) &&
             m_vecTorque.MagnitudeSqrInline() <= SqCar(gTimeStep * turnLimit) &&
             m_movedDistance < forceLimit) {
-            CEntity* g = ((CEntity*)m_collisionEntity);
+            CEntity* g = m_collisionEntity;
             if (!(m_collisionImpulse > 0.0f && g && (g->m_typeStatus & 7) == 3)) {
                 still = true;
                 if (m_physicalFlags & 0x100) {
@@ -3784,11 +3784,11 @@ void CAutomobile::ProcessControl() {
         NitrousControl(0);
     } else {
         if (m_exhaustNitroFxSystem[0]) {
-            ((CFxSystem*)m_exhaustNitroFxSystem[0])->Kill();
+            (m_exhaustNitroFxSystem[0])->Kill();
             m_exhaustNitroFxSystem[0] = 0;
         }
         if (m_exhaustNitroFxSystem[1]) {
-            ((CFxSystem*)m_exhaustNitroFxSystem[1])->Kill();
+            (m_exhaustNitroFxSystem[1])->Kill();
             m_exhaustNitroFxSystem[1] = 0;
         }
     }
@@ -4093,7 +4093,7 @@ void CAutomobile::ProcessControl() {
             if (!apply && st == 0) {
                 CPed* driver = m_driver;
                 if (driver && driver->IsPlayer()) {
-                    CPad* pad = (CPad*)((CPlayerPed*)m_driver)->GetPad();
+                    CPad* pad = ((CPlayerPed*)m_driver)->GetPad();
                     if (fabsf((float)pad->GetCarGunLeftRight()) > 50.0 && fabsf((float)pad->GetCarGunUpDown()) < 50.0)
                         apply = true;
                 }
@@ -4170,7 +4170,7 @@ void CAutomobile::ProcessControl() {
         m_vecFrictionTurnSpeed = MakeVector(0.0f, 0.0f, 0.0f);
     } else if (!stopped && (m_gasPedal == 0.0f || (m_typeStatus & 0xf8) == 0x28) &&
                fabsf(m_moveSpeed[0]) < 0.005f && fabsf(m_moveSpeed[1]) < 0.005f && fabsf(m_moveSpeed[2]) < 0.005f &&
-               !(m_collisionImpulse > 0.0f && ((CEntity*)m_collisionEntity) == (CEntity*)FindPlayerPed(-1)) &&
+               !(m_collisionImpulse > 0.0f && m_collisionEntity == (CEntity*)FindPlayerPed(-1)) &&
                !(m_nVehicleSubType == 4 && ((CPlane*)this)->m_fAccelerationBreakStatus != 0.0f) &&
                !(m_nVehicleSubType == 3 && ((CHeli*)this)->m_fAccelerationBreakStatus != 0.0f) &&
                ((float)m_wMiscComponentAngle == 0.0f || m_wMiscComponentAngle == m_wMiscComponentAnglePrev) &&
@@ -4424,7 +4424,7 @@ flagsDone:
             {
                 CPad* pad = 0;
                 if (this->m_driver)
-                    pad = (CPad*)((CPlayerPed*)this->m_driver)->GetPad();
+                    pad = ((CPlayerPed*)this->m_driver)->GetPad();
                 PruneReferences();
                 int mode;
                 if (remote) {
@@ -4712,7 +4712,7 @@ void CAutomobile::PopPanel(int param_2, unsigned int param_3, char param_4) {
             } else {
                 iVar2 = 0;
             }
-            ((CAutomobile*)(param_1))->SpawnFlyingComponent((int)(param_2), (int)(iVar2));
+            ((param_1))->SpawnFlyingComponent((int)(param_2), (int)(iVar2));
         }
         (&param_1->m_damageManager)->SetPanelStatus((char)((char)param_3), (int)(3));
         ((CVehicle*)(param_1))->SetComponentVisibility((void*)(intptr_t)(*(int*)((char*)param_1 + 0x648 + param_2 * 4)), (int)(0));
@@ -4727,31 +4727,31 @@ void CAutomobile::SetupDamageAfterLoad() {
         SetBumperDamage(5, 0);
     }
     if (this->m_aCarNodes[16] != 0) {
-        ((CAutomobile*)(param_1))->SetDoorDamage((int)(0), (char)('\0'));
+        ((param_1))->SetDoorDamage((int)(0), (char)('\0'));
     }
     if (this->m_aCarNodes[13] != 0) {
         SetBumperDamage(6, 0);
     }
     if (this->m_aCarNodes[17] != 0) {
-        ((CAutomobile*)(param_1))->SetDoorDamage((int)(1), (char)('\0'));
+        ((param_1))->SetDoorDamage((int)(1), (char)('\0'));
     }
     if (this->m_aCarNodes[10] != 0) {
-        ((CAutomobile*)(param_1))->SetDoorDamage((int)(2), (char)('\0'));
+        ((param_1))->SetDoorDamage((int)(2), (char)('\0'));
     }
     if (this->m_aCarNodes[8] != 0) {
-        ((CAutomobile*)(param_1))->SetDoorDamage((int)(3), (char)('\0'));
+        ((param_1))->SetDoorDamage((int)(3), (char)('\0'));
     }
     if (this->m_aCarNodes[11] != 0) {
-        ((CAutomobile*)(param_1))->SetDoorDamage((int)(4), (char)('\0'));
+        ((param_1))->SetDoorDamage((int)(4), (char)('\0'));
     }
     if (this->m_aCarNodes[9] != 0) {
-        ((CAutomobile*)(param_1))->SetDoorDamage((int)(5), (char)('\0'));
+        ((param_1))->SetDoorDamage((int)(5), (char)('\0'));
     }
     if (this->m_aCarNodes[15] != 0) {
-        ((CAutomobile*)(param_1))->SetPanelDamage((int)(0), (char)('\0'));
+        ((param_1))->SetPanelDamage((int)(0), (char)('\0'));
     }
     if (this->m_aCarNodes[14] != 0) {
-        ((CAutomobile*)(param_1))->SetPanelDamage((int)(1), (char)('\0'));
+        ((param_1))->SetPanelDamage((int)(1), (char)('\0'));
     }
     return;
 }
@@ -4802,7 +4802,7 @@ void CAutomobile::SetBumperDamage(int param_2_, char param_3) {
             }
             if (cVar1 == '\x03') {
                 if (param_3 == '\0') {
-                    ((CAutomobile*)(param_1))->SpawnFlyingComponent((int)(uVar2), (int)(0));
+                    ((param_1))->SpawnFlyingComponent((int)(uVar2), (int)(0));
                 }
                 ((CVehicle*)(param_1))->SetComponentVisibility((void*)(intptr_t)(*(int*)((char*)param_1 + 0x648 + uVar2 * 4)), (int)(0));
             }
@@ -5573,7 +5573,7 @@ void CAutomobile::ProcessHarvester() {
                                     if (right < d6c_8a24b8) {
                                         float up = (float)fabs(DotProduct(&diff, &m->at));
                                         if (up < d6c_8a24b8) {
-                                            ((CObject*)obj)->TakeDamage(d6c_8b1e68, 0, 0, this, 0x32);
+                                            (obj)->TakeDamage(d6c_8b1e68, 0, 0, this, 0x32);
                                         }
                                     }
                                 }
@@ -6431,7 +6431,7 @@ void CAutomobile::SetDoorDamage(int door, char param_3) {
         if (param_3 == 0) {
             if (door == 0) {
                 CPhysical* comp = SpawnFlyingComponent(node, 3);
-                GetVehicleAudio().AddFlyingComponentEvent(0x5d, (CPhysical*)comp);
+                GetVehicleAudio().AddFlyingComponentEvent(0x5d, comp);
             } else {
                 SpawnFlyingComponent(node, door == 1 ? 4 : 2);
             }

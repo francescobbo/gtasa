@@ -267,7 +267,7 @@ void* CTaskComplexSignalAtPed::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (!m_PedToSignalAt || !Func_686ed0())
         return 0;
-    ((CPed*)ped)->StopHandSignalAnim();
+    ped->StopHandSignalAnim();
     gIkMgr.Func_636750("TaskSignalAtPed", ped, m_PedToSignalAt, 5000, 5, 0, 1, g_8a240c_689, 500, 3, 0);
     void* m = CTask::operator new(0x28);
     return m ? (void*)::new (m) CTaskComplexTurnToFaceEntityOrCoord(m_PedToSignalAt, g_8badf4, g_8badf8) : 0;
@@ -598,7 +598,7 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
         return false;
     char* t = (char*)other->m_playerData->m_pCurrentProstitutePed;
     if (t != 0 && t != p) return false;
-    if (((CVehicle*)other->m_pVehicle)->Func_70b040() != 1) return false;
+    if ((other->m_pVehicle)->Func_70b040() != 1) return false;
     CVehicle* c = (CVehicle*)((((char*)other->m_pVehicle)));
     if (c->IsUpsideDown()) return false;
     if (c->IsOnItsSide()) return false;
@@ -860,7 +860,7 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
         m_animsReferenced = 0;
     }
 
-    CPed* target = (CPed*)m_pPed;
+    CPed* target = m_pPed;
     if (target && !expired) {
         StareAtPedSpeech_688(ped, target);
         if (!m_lookInitialised || gIkMgr.Func_635f70(ped) != (intptr_t)target) {
@@ -869,7 +869,7 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
             m_lookInitialised = 1;
         }
         if (m_animsReferenced && m_pPed && group && group->membership.leader) {
-            CVector distance = *((CPed*)m_pPed)->GetPosition() - *group->membership.leader->GetPosition();
+            CVector distance = *m_pPed->GetPosition() - *group->membership.leader->GetPosition();
             if (distance.MagnitudeSqr() < 64.0f) {
                 CTaskManager* manager = &ped->m_intelligence->m_TaskMgr;
                 if (!manager->GetTaskSecondary(4) && RandomRange(0, 100) == 50) {
@@ -962,9 +962,9 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
     }
     if (!m_AnimsReferenced || ped->m_nMoveState >= 6)
         return m_pSubTask;
-    CEntity* held = (CEntity*)((CPed*)ped)->GetHeldEntity();
+    CEntity* held = (ped)->GetHeldEntity();
     if (!held) {
-        if (((CPed*)ped)->IsPlayingHandSignalAnim() || (&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(4))
+        if (ped->IsPlayingHandSignalAnim() || (&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(4))
             return m_pSubTask;
         int r = RandomRange(0, 500);
         CTask* t;
@@ -1011,7 +1011,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
     if (a12b || a12c || a12d || a12e)
         return m_pSubTask;
     CPed* partner = Func_687150(ped, m_Gang);
-    if (!partner || ((CPed*)partner)->GetHeldEntity() || *(int*)((char*)partner + 0x5a0 + partner->m_currentWeaponSlot * 0x1c))
+    if (!partner || partner->GetHeldEntity() || *(int*)((char*)partner + 0x5a0 + partner->m_currentWeaponSlot * 0x1c))
         return m_pSubTask;
     if (model == (short)gModelId_93ffb0)
         partner->Say(0x18, 0, 1.0f, 0, 0, 0);
@@ -1093,7 +1093,7 @@ void* CTaskGoToVehicleAndLean::CreateNextSubTask(void* p) {
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // 0x68d5b0
 CVector CTaskGoToVehicleAndLean::CalcTargetPos(CPed* p) {
-    CPed* ped = (CPed*)p;
+    CPed* ped = p;
     CEntity* veh = (CEntity*)m_Vehicle;
     float* box = (float*)gModelInfos[veh->m_modelIndex]->m_pColModel;
     float bmin[3], bmax[3];
@@ -1250,7 +1250,7 @@ void* CTaskGoToVehicleAndLean::ControlSubTask(void* p) {
     rel.z = pp->z - vp->z;
     CVector sp;
     CVector* s = veh->GetSpeedAtPoint(&sp, rel);
-    if (((CVehicle*)m_Vehicle)->m_driver || sqrtf(s->y * s->y + s->x * s->x + s->z * s->z) > 0.01f) {
+    if (m_Vehicle->m_driver || sqrtf(s->y * s->y + s->x * s->x + s->z * s->z) > 0.01f) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
             DoTidyUp(ped);
             return 0;
@@ -1411,13 +1411,13 @@ void* CTaskComplexSeekEntityXYOffset::ControlSubTask(void* p) {
         CEntity* veh = 0;
         CPed* eped = (CPed*)e; // m_type 3 is a ped
         if (!(eped->m_physicalFlags & 0x100)) {
-            CEntity* v = ((CEntity*)eped->m_standingOnEntity);
-            if (v && v->m_type == 2 && ((((CEntity*)ped->m_standingOnEntity)) == v || (ped->m_pContactEntity) == v)) {
+            CEntity* v = (eped->m_standingOnEntity);
+            if (v && v->m_type == 2 && (((ped->m_standingOnEntity)) == v || (ped->m_pContactEntity) == v)) {
                 if (((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             } else {
                 v = eped->m_pContactEntity;
-                if (v && v->m_type == 2 && ((((CEntity*)ped->m_standingOnEntity)) == v || (ped->m_pContactEntity) == v) && ((CVehicle*)v)->m_nVehicleType == 5)
+                if (v && v->m_type == 2 && (((ped->m_standingOnEntity)) == v || (ped->m_pContactEntity) == v) && ((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             }
         }
@@ -1536,7 +1536,7 @@ void* CTaskComplexGangFollower::CreateNextSubTask(void* p) {
         ped->field_478 &= ~0x10000u;
         return 0;
     }
-    if (!far && !(m_pSubTask->GetTaskType() == 0x38b && ((CPed*)field_10)->m_nMoveState < 4)) {
+    if (!far && !(m_pSubTask->GetTaskType() == 0x38b && field_10->m_nMoveState < 4)) {
         if (m_pSubTask->GetTaskType() == 0xcb || m_pSubTask->GetTaskType() == 0x1aa) {
             if (bit1) {
                 void* m = CTask::operator new(0x18);
@@ -1562,7 +1562,7 @@ void* CTaskComplexGangFollower::CreateNextSubTask(void* p) {
             t->moveState = 7;
             return t;
         }
-    } else if (field_10 && ((CPed*)field_10)->IsPlayer())
+    } else if (field_10 && field_10->IsPlayer())
         ped->Say(0x5a, 0, g_8a1e10_68f, 0, 0, 0);
     void* m = CTask::operator new(0x20);
     return m ? (CTask*)::new (m) CTaskSimpleStandStill(500, 0, 0, g_8a251c) : 0;
@@ -1579,7 +1579,7 @@ void* CTaskComplexGangFollower::CreateFirstSubTask(void* p) {
     }
     bool inCar = (ped->m_nPedFlags >> 8) & 1;
     void* m;
-    if (inCar && ped->m_pVehicle && ((intptr_t)((CPed*)field_10)->m_pVehicle) == ((intptr_t)ped->m_pVehicle)) {
+    if (inCar && ped->m_pVehicle && ((intptr_t)(field_10)->m_pVehicle) == ((intptr_t)ped->m_pVehicle)) {
         m = CTask::operator new(0x60);
         return m ? (CTask*)::new (m) CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0) : 0;
     }
@@ -1869,7 +1869,7 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
             if (id == 0xcb) {
                 if (this->field_2c & 0x400) {
                     if (g_9e0cb2_688 == 0) {
-                        if (((CPlayerPed*)FindPlayerPed(-1))->GetPlayerInfoForThisPlayerPed()->m_nMoney < 0x14) {
+                        if ((FindPlayerPed(-1))->GetPlayerInfoForThisPlayerPed()->m_nMoney < 0x14) {
                             ClearPrints(0);
                             PrintMessageNow(gText_688.Get("PROS_06"), 2000, 1, 1);
                             PrintMessageNow(gText_688.Get("PROS_09"), 3000, 1, 1);
@@ -2076,7 +2076,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     unsigned t = DraftCall_00853e0c();
     bool los_hit = false;
     if ((F & 0x20) && player && player->m_WantedLevel < 1) {
-        ((CWanted*)FindPlayerWanted(-1))->Func_57b580(1);
+        (FindPlayerWanted(-1))->Func_57b580(1);
         los_hit = true;
     }
     if (pad || (F & 0x10) || los_hit) {

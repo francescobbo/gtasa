@@ -58,7 +58,7 @@ bool CTaskSimpleAnim::MakeAbortable(void* p, int b, void* e) {
             return false;
     }
     CTask* t;
-    if (ev && ev->GetEventType() == 0x20 && (t = (CTask*)((CEventScriptCommand*)ev)->m_task) != 0 && t->GetTaskType() == 0x191) {
+    if (ev && ev->GetEventType() == 0x20 && (t = ((CEventScriptCommand*)ev)->m_task) != 0 && t->GetTaskType() == 0x191) {
         if (m_pAnim)
             m_pAnim->flags |= 4;
     } else if (m_pAnim) {
@@ -135,7 +135,7 @@ int CTaskSimpleRunNamedAnim::GetTaskType() { return 401; }
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 // 0x63a1f0
 void CTaskSimpleRunNamedAnim::OffsetPedPosition(CPed* p) {
-    CPed* ped = (CPed*)p;
+    CPed* ped = p;
     ((CEntity*)ped)->UpdateRpHAnim();
     ped->m_flags |= 0x800000;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -411,7 +411,7 @@ bool CTaskSimpleRunAnim::ProcessPed(void* p) {
 void Func_63a180(void* assoc, void* data);                                                     // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
 // 0x63b300
 void CTaskSimpleRunNamedAnim::Func_63b300(CPed* p) {
-    CPed* ped = (CPed*)p;
+    CPed* ped = p;
     int t = this->m_Time;
     if (t >= 0) {
         this->m_Timer.start = gTimeMs;
@@ -471,7 +471,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
             CAnimBlendAssociation* a = GetAssoc(ped->m_rwObject, 1, this->m_pAnimHierarchy);
             CVector bone;
             bone.x = bone.y = bone.z = 0.0f;
-            ((CPed*)ped)->GetBonePosition_600510(&bone, 3, 0);
+            ped->GetBonePosition_600510(&bone, 3, 0);
             if (m_fBlendDelta > 100.0 && a) {
                 CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 float dx = pos->x - bone.x, dy = pos->y - bone.y, dz = pos->z - bone.z;

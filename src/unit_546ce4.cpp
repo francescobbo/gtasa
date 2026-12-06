@@ -57,7 +57,7 @@ void CEntryInfoList::Flush() {
             n->prev->next = n->next;
         if (n->next)
             n->next->prev = n->prev;
-        gEntryInfoPool_546->Delete((CEntryInfoNode*)n);
+        gEntryInfoPool_546->Delete(n);
         n = next;
     }
 }

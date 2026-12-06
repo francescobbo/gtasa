@@ -57,7 +57,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (m_finished)
         return true;
-    CVehicle* veh = (CVehicle*)m_veh;
+    CVehicle* veh = m_veh;
     if (!veh)
         return true;
     unsigned char fl = ~(gVehicleAnimGroups[veh->m_pHandlingData[0xde]].flags >> 6);
@@ -70,13 +70,13 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     if (!m_anim) {
         m_doorOpenAngleRatio = veh->GetDooorAngleOpenRatioU32(m_door);
         StartAnim_6704b0(ped);
-        if (m_veh && ((CVehicle*)m_veh)->m_driver && ((CVehicle*)m_veh)->m_driver->IsPlayer() && m_disallowPlayerDriverToExitCar && ped && ped->m_pedType == 6) {
-            ((CVehicle*)m_veh)->m_driver->field_474 &= ~0x4000000u;
+        if (m_veh && m_veh->m_driver && m_veh->m_driver->IsPlayer() && m_disallowPlayerDriverToExitCar && ped && ped->m_pedType == 6) {
+            m_veh->m_driver->field_474 &= ~0x4000000u;
             m_hasSetPlayerCanExitCarFlag = 1;
         }
     }
     CAnimBlendAssociation* a = m_anim;
-    veh = (CVehicle*)m_veh;
+    veh = m_veh;
     float limit = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].field_20[0];
     float cur = a->currentTime;
     if (limit > cur && !veh->m_nVehicleType) {

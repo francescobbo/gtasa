@@ -894,7 +894,7 @@ void Func_5a3cd0() {
         for (int dx = -1; dx <= 1; ++dx)
             DrawRadarTile_5a3570(x + dx, y + dy);
     DrawRadarTerritories_5a3a80(0);
-    CVehicle* vehicle = (CVehicle*)FindPlayerVehicle(-1, false);
+    CVehicle* vehicle = FindPlayerVehicle(-1, false);
     if (vehicle && vehicle->m_nVehicleSubType == 4 && vehicle->m_modelIndex != 0x21b)
         gta_missing_at(0x5a3e95, "draw the aircraft radar horizon");
     RadarRenderState(6, 0);
@@ -914,7 +914,7 @@ void Func_5a1ac0(CSprite2d* sprite, float x, float y, float angle, int w, int h,
         points[i].x = x + (float)(unsigned)w * sinf(theta);
         points[i].y = y + (float)(unsigned)h * cosf(theta);
     }
-    ((CSprite2d*)sprite)->Func_7580c0(points[3].x, points[3].y, points[2].x, points[2].y, points[0].x, points[0].y, points[1].x, points[1].y, color);
+    sprite->Func_7580c0(points[3].x, points[3].y, points[2].x, points[2].y, points[0].x, points[0].y, points[1].x, points[1].y, color);
 }
 
 static bool RadarSpriteAllowedInside(int sprite) {
@@ -1652,7 +1652,7 @@ void Func_5a44b0(int index, char pass) {
 
 // 0x5a55a0
 void Func_5a55a0() {
-    CVehicle* vehicle = (CVehicle*)FindPlayerVehicle(-1, false);
+    CVehicle* vehicle = FindPlayerVehicle(-1, false);
     if (!vehicle || vehicle->m_nVehicleSubType != 4 || vehicle->m_modelIndex == 0x21b) {
         if (g_c36484_5a5) {
             Func_5a5520(g_c36484_5a5);

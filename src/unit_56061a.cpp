@@ -221,7 +221,7 @@ CVehicle* FindPlayerVehicle(int i, bool b) {
     if (!ped || !(ped->m_nPedFlags & 0x100))
         return 0;
     if (b && gPlayerInfos[i].m_pRemoteVehicle)
-        return (CVehicle*)gPlayerInfos[i].m_pRemoteVehicle;
+        return gPlayerInfos[i].m_pRemoteVehicle;
     return ped->m_pVehicle;
 }
 

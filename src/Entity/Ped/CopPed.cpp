@@ -122,7 +122,7 @@ bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** h
 // 0x5fa110
 void CCopPed::ProcessControl() {
     if ((FindPlayerWanted(-1))->m_WantedLevel && m_intelligence->m_nDecisionMakerType == 7)
-        ((CPedIntelligence*)m_intelligence)->SetPedDecisionMakerType(1);
+        (m_intelligence)->SetPedDecisionMakerType(1);
     CPed::ProcessControl();
     if (m_flags >> 6 & 1)
         return;
@@ -199,7 +199,7 @@ int CCopPed::AddCriminalToKill(CPed* ped) {
         ped->m_nTimeTillWeNeedThisPed = gTimeMs + 300000;
         ped->field_470 |= 0x40;
         if (ped->m_pVehicle) {
-            CVehicle* v = (CVehicle*)ped->m_pVehicle;
+            CVehicle* v = ped->m_pVehicle;
             v->m_nExtendedRemovalRange = 0xff;
             v->m_nVehicleLowerFlags |= 0x40;
         }

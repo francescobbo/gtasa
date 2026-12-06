@@ -261,7 +261,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
             if (!this->m_IsAmplifierWakeUpPlaying && hw.IsSoundBankLoaded(0x3b, 0)) {
                 SND(0, 8, front, 1.0f, 1.0f, 1.0f);
                 CAESound* r = REQS(0x11f);
-                this->m_AmplifierWakeUpSound = (CAESound*)r;
+                this->m_AmplifierWakeUpSound = r;
                 this->m_IsAmplifierWakeUpPlaying = r != 0;
             }
             break;

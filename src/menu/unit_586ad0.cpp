@@ -3898,7 +3898,7 @@ void Func_5951d0(int player, int x, int y) {
         DrawBarChart_595((float)x, (float)y, (unsigned short)(SW / 640.0 * 62.0), (unsigned char)(SH / 448.0 * 9.0),
                          (float)(gPlayerInfos[player].m_ped->m_fArmour /
                                  (unsigned char)gPlayerInfos[player].m_nMaxArmour * 100.0),
-                         0, 0, 1, *gHudColours.GetRGBA((CRGBA*)&c, 4), CRGBA(0, 0, 0, 0));
+                         0, 0, 1, *gHudColours.GetRGBA(&c, 4), CRGBA(0, 0, 0, 0));
     }
 }
 
@@ -3915,7 +3915,7 @@ void Func_595410(int player, int x, int y) {
             float progress = gPlayerInfos[player].m_ped->m_fHealth * 100.0 /
                              (unsigned char)gPlayerInfos[player].m_nMaxHealth;
             DrawBarChart_595(SW / 640.0 * 109.0 - w + x, (float)y, w, (unsigned char)(SH / 448.0 * 9.0), progress, 0, 0,
-                             1, *gHudColours.GetRGBA((CRGBA*)&c, 0), CRGBA(0, 0, 0, 0));
+                             1, *gHudColours.GetRGBA(&c, 0), CRGBA(0, 0, 0, 0));
         }
     }
 }
@@ -3929,7 +3929,7 @@ extern char g_bfe9b0[];                               // 0xbfe9b0
 // 0x595580
 void Func_595580(CPed* ped, int x, int y, float alpha) {
     int type = WSLOT_595(ped)->type;
-    int clipSize = (GetWeaponInfo_7771e0(type, ((CPed*)ped)->GetCurrentWeaponSkill()))->clipSize;
+    int clipSize = (GetWeaponInfo_7771e0(type, ped->GetCurrentWeaponSkill()))->clipSize;
     int total = WSLOT_595(ped)->total;
     if (clipSize >= 2 && clipSize < 1000) {
         if (WSLOT_595(ped)->type == 0x25) {
@@ -3961,7 +3961,7 @@ void Func_595580(CPed* ped, int x, int y, float alpha) {
         if (t != 0 && t != 0x28 && (unsigned)(t - 10) > 5 && t != 0x2e && *(int*)GetWeaponInfo_7771e0(t, 1) != 5 &&
             (GetWeaponInfo_7771e0(WSLOT_595(ped)->type, 1))->slot > 1) {
             CRGBA c;
-            FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 3, (unsigned char)alpha));
+            FontSetColor(*gHudColours.GetRGB(&c, 3, (unsigned char)alpha));
             PrintString((float)x, (float)y, gGxtBuf);
         }
     }
@@ -5325,7 +5325,7 @@ void Func_59b2f0() {
         sprintf(str, "%02d:%02d", gClockHours, gClockMinutes);
         GxtStrcpy(str, (char*)gxt);
         CRGBA c;
-        FontSetColor(*gHudColours.GetRGBA((CRGBA*)&c, 4));
+        FontSetColor(*gHudColours.GetRGBA(&c, 4));
         PrintString(SW - SW / 640.0 * 32.0, SH / 448.0 * 22.0, (const char*)gxt);
         Font_736e60(0);
     }
@@ -5403,12 +5403,12 @@ void Func_59b2f0() {
         CRGBA c;
         if (money >= 0) {
             a = (unsigned char)alpha;
-            FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 1, a));
+            FontSetColor(*gHudColours.GetRGB(&c, 1, a));
             int m = gPlayerInfos[gPlayerIndex].m_nDisplayMoney;
             sprintf(str, "$%08d", m < 0 ? -m : m);
         } else {
             a = (unsigned char)alpha;
-            FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 0, a));
+            FontSetColor(*gHudColours.GetRGB(&c, 0, a));
             int m = gPlayerInfos[gPlayerIndex].m_nDisplayMoney;
             sprintf(str, "-$%07d", m < 0 ? -m : m);
         }

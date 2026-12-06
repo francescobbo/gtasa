@@ -94,7 +94,7 @@ bool CPed::Func_626110() {
         return false;
     if (!IsPedInControl() && m_pedState != 0x32)
         return false;
-    CPedIntelligence* intel = (CPedIntelligence*)m_intelligence;
+    CPedIntelligence* intel = m_intelligence;
     if (intel->m_TaskMgr.primary[0] || intel->m_TaskMgr.primary[2])
         return false;
     CTask* t = intel->m_TaskMgr.primary[3];
@@ -140,7 +140,7 @@ char CPed::CanPickUpWeapon(int wt, int b) {
         return 1;
     if ((char)b)
         return 0;
-    CPedIntelligence* intel = (CPedIntelligence*)m_intelligence;
+    CPedIntelligence* intel = m_intelligence;
     if (intel->GetTaskJetPack() && m_currentWeaponSlot == slot) {
         if (((*(int*)&(GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur)))->flags) >> 1) & 1) {
             if (!(((*(int*)&(GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur)))->flags) >> 1) & 1))
@@ -181,7 +181,7 @@ void CPlayerPed::Func_6264a0() {
             }
         }
     }
-    if (((CPedIntelligence*)m_intelligence)->GetTaskJetPack()) {
+    if (m_intelligence->GetTaskJetPack()) {
         group = 0x46;
         goto set;
     }
@@ -197,7 +197,7 @@ void CPlayerPed::Func_6264a0() {
         group = 0x3c;
         goto add;
     }
-    if (((CClothes*)m_playerData->m_pPedClothesDesc)->Func_5bb690()) {
+    if ((m_playerData->m_pPedClothesDesc)->Func_5bb690()) {
         group = 0x45;
         goto set;
     }

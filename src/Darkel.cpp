@@ -460,7 +460,7 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
     if (actualWeapon < 0x2f) {
         CPed* player = FindPlayerPed(-1);
         CDarkel::InterruptedWeaponTypeSelected = *(unsigned int*)((char*)player + 0x5a0 + player->m_currentWeaponSlot * 0x1c);
-        ((CPlayerPed*)FindPlayerPed(-1))->Func_60bf60((int)CDarkel::InterruptedWeaponTypeSelected, gBranchDraft_8a2478);
+        (FindPlayerPed(-1))->Func_60bf60((int)CDarkel::InterruptedWeaponTypeSelected, gBranchDraft_8a2478);
 
         unsigned int* wInfo = (unsigned int*)GetWeaponInfo_7771e0(actualWeapon, 1);
         int slot = *(int*)((char*)wInfo + 0x14);
@@ -482,7 +482,7 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
             if (p != 0) {
                 ((CPed*)FindPlayerPed(i))->GiveWeapon(actualWeapon, 30000, 1);
                 FindPlayerPed(i)->SetCurrentWeapon(actualWeapon);
-                ((CPlayerPed*)FindPlayerPed(i))->Func_628270(actualWeapon);
+                (FindPlayerPed(i))->Func_628270(actualWeapon);
             }
         }
 

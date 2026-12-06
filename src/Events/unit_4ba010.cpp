@@ -30,7 +30,7 @@ CEventDanger::~CEventDanger() {
 
 // 0x4ba110
 void* CEventDanger::GetSourceEntity() {
-    CEntity* e = (CEntity*)m_dangerFrom;
+    CEntity* e = m_dangerFrom;
     if (!e)
         return e;
     unsigned char t = e->m_typeStatus & 7;

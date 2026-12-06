@@ -128,8 +128,8 @@ bool CEntity::HasPreRenderEffects() {
         m_modelIndex == g_93fdac)
         return true;
     mi = gModelInfos[m_modelIndex];
-    for (int i = 0; i < ((CBaseModelInfo*)mi)->m_n2dfxCount; i++)
-        if (!((CBaseModelInfo*)mi)->Get2dEffect(i)[0xc])
+    for (int i = 0; i < mi->m_n2dfxCount; i++)
+        if (!mi->Get2dEffect(i)[0xc])
             return true;
     return false;
 }
@@ -339,7 +339,7 @@ char* CEntity::Get2dEffect(unsigned type, bool check) {
         C2dEffectAttractor* fx = (C2dEffectAttractor*)mi->Get2dEffect(i);
         if (fx->m_Type != type)
             continue;
-        if (check && !GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, this))
+        if (check && !GetPedAttractorManager()->HasSpace(fx, this))
             continue;
         if (n < 32)
             found[n++] = (char*)fx;
@@ -441,7 +441,7 @@ void CEntity::SetModelIndexNoCreate(int id) {
         m_flagBits.bit14 = 1;
     if (!(((char*)mi)[0x12] & 0x40))
         m_flagBits.bit27 = 0;
-    CBaseModelInfo* v = (CBaseModelInfo*)mi;
+    CBaseModelInfo* v = mi;
     if (((char*)v->AsAtomicModelInfoPtr()) && !(*(short*)(((char*)v->AsAtomicModelInfoPtr()) + 0x12) & 0x8000) &&
         (*(short*)(((char*)v->AsAtomicModelInfoPtr()) + 0x12) & 0x7800) == 0x3000)
         AddPreRenderEntity_4a30d0(this);
@@ -715,7 +715,7 @@ void CEntity::DetachFromRwObject() {
         RemoveTxdRef_409b50(m_pStreamingLink);
         m_pStreamingLink = 0;
         CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
-        if (((CBaseModelInfo*)mi)->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
+        if (mi->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
             (m_typeStatus & 7) != 4)
             gAnimatedBuildings_c100cc.DeleteItem(this);
         Remove2dEffects();
@@ -749,7 +749,7 @@ void CEntity::DeleteRwObject() {
     if ((m_typeStatus & 7) == 1)
         gNumBuildingsWithRw--;
     CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
-    if (((CBaseModelInfo*)mi)->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
+    if (mi->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
         (m_typeStatus & 7) != 4)
         gAnimatedBuildings_c100cc.DeleteItem(this);
     Remove2dEffects();
@@ -1411,28 +1411,28 @@ void CEntity::PreRender() {
     CEntity* e = this;
     if (id == g_93fd7c) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090((CEntity*)e, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd80)
         Func_4a4050(this);
     else if (id == g_93fd84) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090((CEntity*)e, 4.81f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 4.81f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd8c) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090((CEntity*)e, 7.503f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 7.503f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd90 || id == g_93fd94 || id == g_93fd9c || id == g_93fd98)
         Func_4a4050(this);
     else if (id == g_93fda0)
-        StoreShadowForPole_74c090((CEntity*)e, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fda4)
-        StoreShadowForPole_74c090((CEntity*)e, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fda8)
-        StoreShadowForPole_74c090((CEntity*)e, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fdac)
-        StoreShadowForPole_74c090((CEntity*)e, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fd88) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090((CEntity*)e, 7.5f, 0.2f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 7.5f, 0.2f, 0.0f, 16.0f, 0.4f, 0);
     }
 }
 

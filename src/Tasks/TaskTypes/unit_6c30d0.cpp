@@ -168,7 +168,7 @@ __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(i
         case 203:
             return new CTaskSimpleStandStill(500, false, false, g_8bbf68_6c5);
         case 700:
-            return new CTaskComplexEnterCarAsPassenger((CVehicle*)((CPed*)m_Leader)->m_pVehicle, 0, false);
+            return new CTaskComplexEnterCarAsPassenger((m_Leader)->m_pVehicle, 0, false);
         case 902: {
             // face a random other member (the leader when the pick is ped) one time in 50, else keep the heading
             CPedGroupMembership* g = &m_Group->membership;
@@ -188,7 +188,7 @@ __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(i
         case 704:
             return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
         case 709:
-            return new CTaskSimpleCarDrive((CVehicle*)ped->m_pVehicle, 0, 0);
+            return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
         case 1302:
             return 0;
     }
@@ -197,7 +197,7 @@ __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(i
 
 // 0x6c5250
 void* CTaskComplexFollowLeaderInFormation::CreateNextSubTask(void* p) {
-    int state = ((CPed*)m_Leader)->m_nMoveState;
+    int state = m_Leader->m_nMoveState;
     CTask* t = 0;
     switch (m_pSubTask->GetTaskType()) {
         case 907:
@@ -229,9 +229,9 @@ void* CTaskComplexFollowLeaderInFormation::CreateNextSubTask(void* p) {
 void* CTaskComplexFollowLeaderInFormation::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
-        CPed* leader = (CPed*)m_Leader;
+        CPed* leader = m_Leader;
         if ((leader->m_nPedFlags & 0x100) && ((intptr_t)leader->m_pVehicle) == ((intptr_t)ped->m_pVehicle))
-            return new CTaskSimpleCarDrive((CVehicle*)ped->m_pVehicle, 0, 0);
+            return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
         return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     }
     return NewSeek_6c5(this);
@@ -245,11 +245,11 @@ void* CTaskComplexFollowLeaderInFormation::ControlSubTask(void* p) {
     if (sub->GetTaskType() == 709)
         return sub;
     CPed* ped = (CPed*)p;
-    if ((((CPed*)m_Leader)->m_nPedFlags & 0x100) && ((CPed*)m_Leader)->m_pVehicle) {
+    if ((m_Leader->m_nPedFlags & 0x100) && m_Leader->m_pVehicle) {
         if (m_pSubTask->GetTaskType() == 907) {
-            ((CTaskComplexSeekEntityStandard*)m_pSubTask)->Func_6c3d10(VehicleRadius_6c5((CPed*)m_Leader));
+            ((CTaskComplexSeekEntityStandard*)m_pSubTask)->Func_6c3d10(VehicleRadius_6c5(m_Leader));
             if (m_MaxDist > 0.0f) {
-                CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5((CPed*)m_Leader));
+                CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5(m_Leader));
                 if (d.MagnitudeSqr() > m_MaxDist * m_MaxDist && m_pSubTask->MakeAbortable(ped, 0, 0)) {
                     CTaskSimpleStandStill s(0, false, false, g_8bbf68_6c5);
                     s.ProcessPed(ped);
@@ -257,15 +257,15 @@ void* CTaskComplexFollowLeaderInFormation::ControlSubTask(void* p) {
                 }
             }
         } else if (m_pSubTask->GetTaskType() == 203 && !FindPedGroupOf(ped)) {
-            float rad = VehicleRadius_6c5((CPed*)m_Leader);
+            float rad = VehicleRadius_6c5(m_Leader);
             float r2 = rad * rad;
-            CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5((CPed*)m_Leader));
+            CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5(m_Leader));
             float distSq = d.MagnitudeSqr();
             if (r2 > distSq) {
-                CVehicle* veh = ((CPed*)m_Leader)->m_pVehicle;
+                CVehicle* veh = m_Leader->m_pVehicle;
                 if (veh->m_nNumPassengers < veh->m_nMaxPassengers // passengers < max
                     && m_pSubTask->MakeAbortable(ped, 0, 0))
-                    sub = new CTaskComplexEnterCarAsPassenger((CVehicle*)((CPed*)m_Leader)->m_pVehicle, 0, false);
+                    sub = new CTaskComplexEnterCarAsPassenger((m_Leader)->m_pVehicle, 0, false);
             } else if (m_MaxDist * m_MaxDist > distSq && m_pSubTask->MakeAbortable(ped, 0, 0)) {
                 sub = CreateSubTask(907, ped);
             }
@@ -274,7 +274,7 @@ void* CTaskComplexFollowLeaderInFormation::ControlSubTask(void* p) {
         if (m_pSubTask->MakeAbortable(ped, 0, 0))
             sub = (CTask*)CreateFirstSubTask(ped);
     } else if (m_pSubTask->GetTaskType() == 202 || m_pSubTask->GetTaskType() == 203) {
-        CVector d = Sub_6c5(Pos_6c5((CPed*)p), Pos_6c5((CPed*)m_Leader));
+        CVector d = Sub_6c5(Pos_6c5((CPed*)p), Pos_6c5(m_Leader));
         if (d.MagnitudeSqrInline() < m_MaxDist * m_MaxDist)
             sub = NewSeek_6c5(this);
     }
@@ -414,12 +414,12 @@ void* CTaskComplexFollowPedFootsteps::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CTask* sub = m_pSubTask;
     int next;
-    if (!m_TargetPed || !m_PointRoute || !((CPed*)m_TargetPed)->IsAlive()) {
+    if (!m_TargetPed || !m_PointRoute || !m_TargetPed->IsAlive()) {
         next = 1302;
     } else {
         if (m_pSubTask->GetTaskType() == 907)
             return m_pSubTask;
-        CPed* target = (CPed*)m_TargetPed;
+        CPed* target = m_TargetPed;
         if (target->m_nPedFlags & 0x100) {
             next = 907;
         } else if (ped->m_intelligence->m_AnotherStaticCounter > g_8b764c) { // intelligence +0x274
@@ -447,7 +447,7 @@ void* CTaskComplexFollowPedFootsteps::ControlSubTask(void* p) {
                     route->count = 0;
                     route->Add_4939e0(Pos_6c3((CEntity*)m_TargetPed));
                     m_SubTaskCreateCheckTimer = gTimeMs - 0x14c;
-                    if (Func_6399d0((CTask*)Tasks_6c3(ped)->GetSimplestActiveTask()))
+                    if (Func_6399d0(Tasks_6c3(ped)->GetSimplestActiveTask()))
                         ((CTaskSimpleGoTo*)Tasks_6c3(ped)->GetSimplestActiveTask())->Func_66a600(Pos_6c3((CEntity*)m_TargetPed), 0.5f, 0);
                 }
                 route = m_PointRoute;
@@ -595,7 +595,7 @@ void* CTaskComplexSeekEntityAiming::CreateNextSubTask(void* p) {
     int type = m_pSubTask->GetTaskType();
     if (type == 203) {
         if (m_ToSeek)
-            return new CSeekStandard((CEntity*)m_ToSeek, 50000, 1000, m_SeekRadius, g_8a1f38, g_8a1f38, true, true);
+            return new CSeekStandard(m_ToSeek, 50000, 1000, m_SeekRadius, g_8a1f38, g_8a1f38, true, true);
     } else if (type == 907) {
         if (m_ToSeek)
             return new CTaskSimpleStandStill(2000, false, false, g_8bbf68_6c5);
@@ -606,7 +606,7 @@ void* CTaskComplexSeekEntityAiming::CreateNextSubTask(void* p) {
 // 0x6c46b0
 void* CTaskComplexSeekEntityAiming::CreateFirstSubTask(void* p) {
     if (m_ToSeek)
-        return new CSeekStandard((CEntity*)m_ToSeek, 50000, 1000, m_SeekRadius, g_8a1f38, g_8a1f38, true, true);
+        return new CSeekStandard(m_ToSeek, 50000, 1000, m_SeekRadius, g_8a1f38, g_8a1f38, true, true);
     return 0;
 }
 
@@ -626,7 +626,7 @@ CTask* CTaskComplexFollowPedFootsteps::CreateSubTask(int type, void* p) {
         if (type == 500)
             return new CTaskSimpleHitHead();
     } else if (type == 907) {
-        float r = (((CPed*)m_TargetPed)->m_nPedFlags & 0x100) ? (float)g_8a1de8 : 1.0f;
+        float r = (m_TargetPed->m_nPedFlags & 0x100) ? (float)g_8a1de8 : 1.0f;
         return new CSeekStandard((CEntity*)m_TargetPed, 50000, 1000, r, g_8a1f38, g_8a1f38, true, true);
     }
     return 0;
@@ -696,7 +696,7 @@ CTask* CTaskComplexFollowLeaderAnyMeans::CreateSubTask(int type, void* p) {
     if (type == 203)
         return new CTaskSimpleStandStill(2000, false, false, g_8bbf68_6c5);
     if (type == 719)
-        return new CTaskSimpleCarDriveTimed((CVehicle*)((CPed*)p)->m_pVehicle, 2000);
+        return new CTaskSimpleCarDriveTimed(((CPed*)p)->m_pVehicle, 2000);
     return 0;
 }
 
@@ -709,7 +709,7 @@ void* CTaskComplexFollowLeaderAnyMeans::CreateNextSubTask(void* p) {
             return 0;
         if (type != 203 && type != 719)
             return 0;
-        if (((CPed*)m_ped)->m_nPedFlags & 0x100) {
+        if (m_ped->m_nPedFlags & 0x100) {
             CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, g_8bbf68_6c5);
             s->calc.offset = m_pos;
             *(int*)((char*)s + 0x50) = 7; // sic: past the end of the 0x34-byte task
@@ -721,7 +721,7 @@ void* CTaskComplexFollowLeaderAnyMeans::CreateNextSubTask(void* p) {
         return 0;
     if (!(ped->m_nPedFlags & 0x100))
         return new CTaskSimpleStandStill(2000, false, false, g_8bbf68_6c5);
-    return new CTaskSimpleCarDriveTimed((CVehicle*)ped->m_pVehicle, 2000);
+    return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 2000);
 }
 
 // 0x6c5ba0
@@ -734,7 +734,7 @@ void* CTaskComplexFollowLeaderAnyMeans::ControlSubTask(void* p) {
     if (!m_ped)
         return 0;
     CTask* sub = m_pSubTask;
-    if (sub->GetTaskType() == 913 && (((CPed*)m_ped)->m_nPedFlags & 0x100)) {
+    if (sub->GetTaskType() == 913 && (m_ped->m_nPedFlags & 0x100)) {
         CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, g_8bbf68_6c5);
         s->calc.offset = m_pos;
         *(int*)((char*)s + 0x50) = 7; // sic: past the end of the 0x34-byte task

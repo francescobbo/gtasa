@@ -47,7 +47,7 @@ void CAECollisionAudioEntity::SetLastCollisionSound(unsigned char a0, short a1) 
 // 0x4e6280
 void CAECollisionAudioEntity::ReportCollision(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, void* cp, CVector* normal,
                                               float impulse, float vol, bool x, bool y) {
-    CVector* n = (CVector*)normal;
+    CVector* n = normal;
     if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2) || this->m_NumActiveCollisionSounds == 300 || vol <= 0.0f)
         return;
     for (int i = 0; i < 2; i++) {
@@ -483,7 +483,7 @@ void CAECollisionAudioEntity::ReportWaterSplash(CEntity* e, float vol, char forc
     if (type == 3) {
         if (!force)
             return;
-        if (((CPedIntelligence*)((CPed*)e)->m_intelligence)->GetTaskSwim())
+        if ((((CPed*)e)->m_intelligence)->GetTaskSwim())
             return;
         speed = 1.26f;
         base = (float)(base - 6.0);

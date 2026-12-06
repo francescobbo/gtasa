@@ -29,7 +29,7 @@ extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 static inline CVector* PosOf_5fd(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
-static inline CPedIntelligence* Intel_5fd(CPed* p) { return (CPedIntelligence*)p->m_intelligence; }
+static inline CPedIntelligence* Intel_5fd(CPed* p) { return p->m_intelligence; }
 static inline CTaskManager* Tasks_5fd(CPed* p) { return &p->m_intelligence->m_TaskMgr; }
 
 // the move speed towards the wanted one (+0x550), relative to what the ped stands on (+0x568), with a

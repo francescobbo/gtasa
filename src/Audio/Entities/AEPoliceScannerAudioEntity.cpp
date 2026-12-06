@@ -284,7 +284,7 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
             ped = (CPed*)FindPlayerPed(p);
     if (ped) {
         if (!(ped->m_nPedFlags & 0x100)) {
-            CPedIntelligence* in = (CPedIntelligence*)ped->m_intelligence;
+            CPedIntelligence* in = ped->m_intelligence;
             if (in->GetTaskSwim()) {
                 b[4][0] = 0x96;
                 b[4][1] = 2;

@@ -1085,8 +1085,8 @@ void CBoat::BlowUpCar(int a0, int a1) {
     if (mem) obj = ::new (mem) CObject();
     if (!obj) return;
 
-    ((CObject*)obj)->SetModelIndexNoCreate(0x17b);
-    ((CObject*)obj)->RefModelInfo(m_modelIndex);
+    obj->SetModelIndexNoCreate(0x17b);
+    obj->RefModelInfo(m_modelIndex);
 
     int fr = RwFrameGetLTM((int)(intptr_t)m_BoatNodes[1]);
     int dst = RwFrameCreate_824c20();
@@ -1106,7 +1106,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
     *(float*)((char*)obj + 0xa0) = g_8bc5c0;
     (*(unsigned short*)0xc41b10)++;
     *((char*)obj + 0x13c) = 3;
-    ((CObject*)obj)->SetIsStatic(0);
+    obj->SetIsStatic(0);
     *(unsigned int*)((char*)obj + 0x140) &= 0xfffffffeu;
     *(int*)((char*)obj + 0x150) = g_c0fd74 + 0x4e20;
     *(int*)((char*)obj + 0x44) = *(int*)&m_moveSpeed[0];
@@ -1213,7 +1213,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_nHandlingFlags = e->m_nHandlingFlags;
     this->m_pFlyingHandlingData = ((CHandlingMgr*)0xcaca10)->Func_6f88f0(kind);
     this->m_BoatHandling = ((CHandlingMgr*)0xcaca10)->Func_6f8920(kind);
-    ((CVehicleModelInfo*)mi)->ChooseVehicleColour((char*)p + 0x434, (char*)p + 0x435, (char*)p + 0x436, (char*)p + 0x437, 1);
+    mi->ChooseVehicleColour((char*)p + 0x434, (char*)p + 0x435, (char*)p + 0x436, (char*)p + 0x437, 1);
 
     this->m_mass = e->m_fMass;
     this->m_turnMass = (float)(e->m_fTurnMass * g_8a1dd0);

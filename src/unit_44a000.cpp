@@ -275,7 +275,7 @@ void PrintGarageMessages() {
 // 0x1a0, 0x1af, 0x1b5 (and -2)
 // 0x44a890
 bool CanBeResprayed_44a890(CVehicle* v_) {
-    CVehicle* v = (CVehicle*)v_;
+    CVehicle* v = v_;
     if (v->IsLawEnforcementVehicle() || v->m_nVehicleSubType == 10)
         return false;
     switch ((unsigned)v->m_modelIndex) {
@@ -870,7 +870,7 @@ void InitGarages() {
 bool CGarage::IsEntityEntirelyInside3D(CEntity* e, float margin) {
     if (!(m_fLeftCoord - margin <= PosOf_44b(e)->x) || !(PosOf_44b(e)->x <= m_fRightCoord + margin) || !(m_fFrontCoord - margin <= PosOf_44b(e)->y) || !(PosOf_44b(e)->y <= m_fBackCoord + margin) || !(m_vPosn.z - margin <= PosOf_44b(e)->z) || !(PosOf_44b(e)->z <= m_fTopZ + margin))
         return false;
-    char* data = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
+    char* data = *(char**)(e->GetColModel() + 0x2c);
     if (data)
         for (short i = 0; i < *(short*)data; i++) {
             CVector t;
@@ -887,7 +887,7 @@ bool CGarage::IsEntityEntirelyInside3D(CEntity* e, float margin) {
 bool CGarage::IsEntityEntirelyOutside(CEntity* e, float margin) {
     if (m_fLeftCoord - margin < PosOf_44b(e)->x && PosOf_44b(e)->x < m_fRightCoord + margin && m_fFrontCoord - margin < PosOf_44b(e)->y && PosOf_44b(e)->y < m_fBackCoord + margin)
         return false;
-    char* data = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
+    char* data = *(char**)(e->GetColModel() + 0x2c);
     if (data)
         for (short i = 0; i < *(short*)data; i++) {
             char* s = *(char**)(data + 8);
@@ -1154,7 +1154,7 @@ void CGarage::StoreAndRemoveCarsForThisHideOut(char* sc, int max) {
             rec += 0x40;
         }
         gPlayerInfos[gPlayerIndex_44c9].Func_561580(v);
-        WorldRemove((CEntity*)v);
+        WorldRemove(v);
         ((void(__thiscall*)(char*, int))(**(void***)v))(((char*)v), 1);
     }
     for (; n < 4; n++)
@@ -1185,7 +1185,7 @@ void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(char* sc, int max) {
             rec += 0x40;
         }
         gPlayerInfos[gPlayerIndex_44c9].Func_561580(v);
-        WorldRemove((CEntity*)v);
+        WorldRemove(v);
         ((void(__thiscall*)(char*, int))(**(void***)v))(((char*)v), 1);
     }
     for (; n < 4; n++)
@@ -5557,25 +5557,25 @@ float* CPathFind::Func_4542d0(float* param_2, unsigned int param_3, unsigned int
         *param_6 = 1;
     CPathNode* node1 = (CPathNode*)((char*)(intptr_t)*(int*)((char*)pf + 0x804 + (param_3 & 0xffff) * 4) + (param_3 >> 16) * 0x1c);
     char* node2 = (char*)(intptr_t)*(int*)((char*)pf + 0x804 + (param_4 & 0xffff) * 4) + (param_4 >> 16) * 0x1c;
-    float dx = -(((CPathNode*)node2)->GetPos().x - ((CPathNode*)node1)->GetPos().x);
-    float dy = ((CPathNode*)node2)->GetPos().y - ((CPathNode*)node1)->GetPos().y;
+    float dx = -(((CPathNode*)node2)->GetPos().x - node1->GetPos().x);
+    float dy = ((CPathNode*)node2)->GetPos().y - node1->GetPos().y;
     float ang = (float)atan2(dx, dy);
     *param_5 = (float)(ang * g_8a2b68 / g_8a1fa8);
     unsigned char width = node1->field_16;
     if (width == 0) {
-        *(CVector*)param_2 = ((CPathNode*)node1)->GetPos();
+        *(CVector*)param_2 = node1->GetPos();
         return param_2;
     }
     CVector n; // sic: the original normalises with an uninitialised z
-    n.x = ((CPathNode*)node2)->GetPos().x - ((CPathNode*)node1)->GetPos().x;
-    n.y = ((CPathNode*)node2)->GetPos().y - ((CPathNode*)node1)->GetPos().y;
+    n.x = ((CPathNode*)node2)->GetPos().x - node1->GetPos().x;
+    n.y = ((CPathNode*)node2)->GetPos().y - node1->GetPos().y;
     n.Normalise();
     float nx = -n.x;
     float scale = (float)(width * gD44a_8a32d0 + gD44a_8a32c8);
     float ox = scale * n.y;
     float oy = nx * scale;
     float oz = (float)(scale * g_8a1dd8);
-    CVector p = ((CPathNode*)node1)->GetPos();
+    CVector p = node1->GetPos();
     param_2[0] = ox + p.x;
     param_2[1] = p.y + oy;
     param_2[2] = p.z + oz;
@@ -5911,7 +5911,7 @@ void Func_457140(unsigned int* param_1, char* param_2, float* param_3) {
             float local_14 = *param_3 - mat[12];
             float local_18 = param_3[1] - mat[13];
             float fVar1 = gModelInfos[*(short*)(((int)(intptr_t)iVar6) + 0x22)]->m_pColModel->m_boundSphereRadius;
-            float* pfVar5 = ((float*)((CEntity*)iVar6)->GetBoundCentre((CVector*)local_4c));
+            float* pfVar5 = ((float*)(iVar6)->GetBoundCentre((CVector*)local_4c));
             if ((*param_3 <= *pfVar5 + fVar1) &&
                 (param_3[1] <= pfVar5[1] + fVar1) &&
                 (*pfVar5 - fVar1 <= *param_3 + gD44a_8a3318) &&
@@ -6047,7 +6047,7 @@ void Func_457720(unsigned int* param_1, char* param_2, float* param_3) {
                 float local_14 = *param_3 - mat[12];
                 float local_18 = param_3[1] - mat[13];
                 float fVar1 = gModelInfos[*(short*)(((int)(intptr_t)iVar6) + 0x22)]->m_pColModel->m_boundSphereRadius;
-                float* pfVar5 = ((float*)((CEntity*)iVar6)->GetBoundCentre((CVector*)local_4c));
+                float* pfVar5 = ((float*)(iVar6)->GetBoundCentre((CVector*)local_4c));
                 if ((*param_3 <= *pfVar5 + fVar1) &&
                     (param_3[1] <= pfVar5[1] + fVar1) &&
                     (*pfVar5 - fVar1 <= *param_3 + 28.0) &&

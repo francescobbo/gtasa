@@ -696,7 +696,7 @@ int Func_62ef30(int a0) { return a0; }
 
 // 0x62ef40
 void PedStatsInit(CPed* pedBytes, char remove) {
-    CPed* ped = (CPed*)pedBytes; // typed view (callers pass char*)
+    CPed* ped = pedBytes; // typed view (callers pass char*)
     unsigned& flags = ped->field_474;
     int type = ped->m_pedType;
     int d;
@@ -970,7 +970,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
     char* b = (char*)ped;
     if (ped->IsPlayer())
         return;
-    if (!((CPed*)ped)->CanBeRemoved())
+    if (!ped->CanBeRemoved())
         return;
     if (ped->m_nPedFlags & 0x100)
         return;
@@ -1034,8 +1034,8 @@ int RandomRange(int lo, int hi);                  // 0x407320
 extern char g_9e0c66_630, g_9e0c68_630; // 0x9e0c66 0x9e0c68 0x9e0c84 0x9e0c85 cheats
 extern int g_c960ec[][4];                                    // 0xc960ec three weapons per gang (0x10 each)
 static void GiveWeapon_630(CPed* ped, int w) {
-    ((CPed*)ped)->SetPendingWeapon(w, 25001);
-    ((CPed*)ped)->SetCurrentWeaponSlot((GetWeaponInfo_7771e0(w, 1))->slot);
+    ped->SetPendingWeapon(w, 25001);
+    ped->SetCurrentWeaponSlot((GetWeaponInfo_7771e0(w, 1))->slot);
 }
 // ---- 0x62fe50
 extern unsigned short gScanCode;                                                                                    // 0xc100c0
@@ -1243,8 +1243,8 @@ placed:
         ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         int w = 10 - (int)(r * -4.0);
-        ((CPed*)ped)->SetPendingWeapon(w, 0);
-        ((CPed*)ped)->SetCurrentWeapon(w);
+        ped->SetPendingWeapon(w, 0);
+        ped->SetCurrentWeapon(w);
     }
     if (g_9e0c66_630) {
         ObjectPool<CPed>* pool = gPedPool;
@@ -1559,7 +1559,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                 vm->right.x = -rel.y;
                 vm->right.y = rel.x;
                 vm->right.z = 0.0f;
-                ((CAutomobile*)veh)->AutomobileSetup();                      // 0x6ddb50
+                veh->AutomobileSetup();                      // 0x6ddb50
                 ((void(__thiscall*)(void*, int))(*(void***)veh)[4])(((char*)veh), 0); // vtable +0x10
                 RwObject* rw = veh->m_rwObject;
                 if (rw) {
@@ -1632,7 +1632,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                         *((unsigned char*)kt + 0xc) |= 0x30;
                         CEventScriptCommand ev(3, kt, false);
                         p->m_intelligence->GetEventGroup()->Add(&ev, false);
-                        ((CPedIntelligence*)p->m_intelligence)->Process();
+                        (p->m_intelligence)->Process();
                         lvl--;
                     }
                 }
@@ -1869,7 +1869,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     if (!ped)
         return false;
     ped->SetCharCreatedBy(1);
-    CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
+    CPedIntelligence* intel = ped->m_intelligence;
     intel->SetPedDecisionMakerType(mode == -1 ? 2 : mode);
     CTask* wander = GetWanderTaskByPedType(ped);
     ped->m_intelligence->GetTaskManager()->SetTask(wander, 4, 0);
@@ -1878,8 +1878,8 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     CEventAttractor ev((C2dEffect*)fx, e, true);
     ev.field_e = 0xe9;
     ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
-    ((CPedIntelligence*)ped->m_intelligence)->ProcessEventHandler();
-    ((CPedIntelligence*)ped->m_intelligence)->Process();
+    (ped->m_intelligence)->ProcessEventHandler();
+    (ped->m_intelligence)->Process();
     return true;
 }
 
@@ -2203,8 +2203,8 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         CPed* b = AddPed(5, model2, &at, 1);
         if (!b)
             return underBudget;
-        float fb = ((CPed*)b)->GetWalkAnimationSpeed();
-        float fa = ((CPed*)a)->GetWalkAnimationSpeed();
+        float fb = b->GetWalkAnimationSpeed();
+        float fa = a->GetWalkAnimationSpeed();
         if (fb < 0.75f || fa < 0.75f)
             return underBudget;
         float diff = fabsf(fb - fa);
@@ -2478,7 +2478,7 @@ int Func_6337f0(CVector pos, float seenLo, float seenHi, float lo, float hi, int
             CEntity* e = list[i];
             if (!e->m_rwObject || gCurrArea != ((unsigned char*)e)[0x2f])
                 continue;
-            char* fx = ((CEntity*)e)->Get2dEffect(3, 1);
+            char* fx = e->Get2dEffect(3, 1);
             if (!fx)
                 continue;
             char t = fx[0x34];
@@ -2705,7 +2705,7 @@ void Func_634220() {
         if ((((unsigned char*)pool->flags)[i] & 0x80))
             continue;
         CPed* p = (CPed*)&((char*)pool->objects)[i];
-        if (!p || !((CPed*)p)->CanBeRemoved())
+        if (!p || !p->CanBeRemoved())
             continue;
         CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
         CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -2758,7 +2758,7 @@ void Func_6343d0(int count, float x, float y, float z) {
         pos.z += (float)g_8a1e08_643;
         CPed* ped = AddPed(type, model, &pos, true);
         count -= 1;
-        ((CPedIntelligence*)ped->m_intelligence)->SetPedDecisionMakerType(7);
+        (ped->m_intelligence)->SetPedDecisionMakerType(7);
         // a "jogger" model becomes a "man" when the ped's model is the jogger slot
         int idx = 0;
         bool hit = false;

@@ -48,7 +48,7 @@ void* TaskNew(unsigned size); // 0x639c00
 CTask* CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone() {
     void* t = TaskNew(0x10);
     if (t) {
-        return (CTask*)::new (t) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse((CVehicle*)m_TaskWaitForDoor->field_8, m_TaskWaitForDoor->field_c, &m_TaskGoToPoint->m_vecTargetPoint, m_TaskGoToPoint->field_8 /* the owned go-to-point task's move state */);
+        return (CTask*)::new (t) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(m_TaskWaitForDoor->field_8, m_TaskWaitForDoor->field_c, &m_TaskGoToPoint->m_vecTargetPoint, m_TaskGoToPoint->field_8 /* the owned go-to-point task's move state */);
     }
     return 0;
 }

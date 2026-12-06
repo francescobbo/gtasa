@@ -1291,7 +1291,7 @@ void* SpecMatPluginFree(char* mat, int, int) {
             RwTextureDestroy(e->Texture);
             e->Texture = 0;
         }
-        ((CustomSpecMapPipeMaterialDataPool*)g_c8fc90_5f)->Delete((CustomSpecMapPipeMaterialData*)e);
+        ((CustomSpecMapPipeMaterialDataPool*)g_c8fc90_5f)->Delete(e);
         *(void**)(off + mat) = 0;
     }
     return mat;
@@ -1996,7 +1996,7 @@ extern CPlantColEntEntry g_c95d98[40];        // 0xc95d98 (defined below)
 
 // 0x5f7270
 CPlantColEntEntry* FindPlantRecordForEntity(CEntity* entity) {
-    for (CPlantColEntEntry* record = (CPlantColEntEntry*)g_c908ec_5f; record; record = record->m_next) {
+    for (CPlantColEntEntry* record = g_c908ec_5f; record; record = record->m_next) {
         if (record->m_entity == entity)
             return record;
     }
@@ -2102,7 +2102,7 @@ void CPlantLocTri::Func_5f7440() {
 CPlantColEntEntry* CPlantColEntEntry::AddEntry(CEntity* e) {
     m_entity = e;
     e->RegisterReference((CEntity**)this);
-    char* tris = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
+    char* tris = *(char**)(e->GetColModel() + 0x2c);
     if (!tris)
         return 0;
     short n = *(short*)(tris + 4);
@@ -2284,7 +2284,7 @@ void Func_5f7860() {
 // 0x5f7be0
 float Func_5f7be0(CEntity* e, CVector* p) {
     CVector c;
-    float* col = (float*)((CEntity*)e)->GetColModel();
+    float* col = (float*)(e)->GetColModel();
     if (e->m_matrix) {
         CVector local;
         local.x = col[6];
@@ -2317,7 +2317,7 @@ static __forceinline float DistSqr_5f7(const CVector* a, float x, float y, float
 // centre and edge midpoints are all at least 100 from cam; flags pending object records first
 // 0x5f7d40
 void Func_5f7d40(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last) {
-    ((CEntity*)r->m_entity)->GetColModel();
+    (r->m_entity)->GetColModel();
     for (int i = first; i <= last; i++) {
         CPlantLocTri* t = r->m_tris[i];
         if (t && (t->m_flags & 2) && !(t->m_flags & 4) && g_c44d20.Func_5bb3e0(t))
@@ -2425,7 +2425,7 @@ void ClearScanCodes();           // 0x57c660
 // 0x5f83d0
 bool Func_5f83d0(CVector* cam, char unloadAll) {
     if (unloadAll) {
-        for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r;) {
+        for (CPlantColEntEntry* r = g_c908ec_5f; r;) {
             CPlantColEntEntry* next = r->m_next;
             if (!r->m_entity)
                 r->ReleaseEntry();
@@ -2433,14 +2433,14 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
         }
         return true;
     }
-    for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r;) {
+    for (CPlantColEntEntry* r = g_c908ec_5f; r;) {
         CPlantColEntEntry* next = r->m_next;
         if (!r->m_entity || Func_5f7be0(r->m_entity, cam) > 115600.0 ||
             (r->m_entity->m_areaCode != gCurrArea && r->m_entity->m_areaCode != 13))
             r->ReleaseEntry();
         r = next;
     }
-    if (!(CPlantColEntEntry*)g_c908e8_5f)
+    if (!g_c908e8_5f)
         return true;
     float x = cam->x, y = cam->y;
     int x0 = (int)(float)floor((float)((x - 340.0) / 50.0 + 60.0));
@@ -2484,16 +2484,16 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
                 if (mi->GetModelType() != 1 || !(mi->m_nFlags & 0x200))
                     continue;
                 CPlantColEntEntry* r;
-                for (r = (CPlantColEntEntry*)g_c908ec_5f; r; r = r->m_next)
+                for (r = g_c908ec_5f; r; r = r->m_next)
                     if (r->m_entity == e)
                         break;
                 if (r)
                     continue;
                 if (Func_5f7be0(e, cam) <= 115600.0) {
-                    if (!(CPlantColEntEntry*)g_c908e8_5f)
+                    if (!g_c908e8_5f)
                         return false;
-                    ((CPlantColEntEntry*)g_c908e8_5f)->AddEntry(e);
-                    if (!(CPlantColEntEntry*)g_c908e8_5f)
+                    g_c908e8_5f->AddEntry(e);
+                    if (!g_c908e8_5f)
                         return false;
                 }
             }
@@ -2511,7 +2511,7 @@ void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
 // 0x5f86e0
 void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last) {
     CEntity* e = r->m_entity;
-    CColData* data = (CColData*)*(char**)(((CEntity*)e)->GetColModel() + 0x2c);
+    CColData* data = (CColData*)*(char**)(e->GetColModel() + 0x2c);
     if (!data)
         return;
     for (int i = first; i <= last; i++) {
@@ -2519,9 +2519,9 @@ void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
             continue;
         unsigned short* tri = (unsigned short*)((char*)data->m_pTriangles + i * 8);
         CVector in[3];
-        ((CColData*)data)->GetVertex(&in[0], tri[0]);
-        ((CColData*)data)->GetVertex(&in[1], tri[1]);
-        ((CColData*)data)->GetVertex(&in[2], tri[2]);
+        data->GetVertex(&in[0], tri[0]);
+        data->GetVertex(&in[1], tri[1]);
+        data->GetVertex(&in[2], tri[2]);
         if (!e->m_matrix) {
             e->AllocateMatrix();
             e->m_placement.UpdateMatrix(e->m_matrix);
@@ -2584,9 +2584,9 @@ void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
 // (flag 2 of +7) only the ranges whose box is within 100 of cam
 // 0x5f8d20
 bool Func_5f8d20(CVector* cam, int a2) {
-    for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r; r = r->m_next) {
+    for (CPlantColEntEntry* r = g_c908ec_5f; r; r = r->m_next) {
         CEntity* e = r->m_entity;
-        char* data = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
+        char* data = *(char**)(e->GetColModel() + 0x2c);
         if (!data || *(short*)(data + 4) != r->m_numTris)
             continue;
         int last = r->m_numTris - 1;
@@ -2651,7 +2651,7 @@ bool Func_5f8f00(CVector* cam) {
     if ((++g_c960c1 & 0x1f) == 0) {
         Func_5f83d0(cam, 0);
     } else {
-        for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r;) {
+        for (CPlantColEntEntry* r = g_c908ec_5f; r;) {
             CPlantColEntEntry* next = r->m_next;
             if (!r->m_entity)
                 r->ReleaseEntry();
@@ -3983,7 +3983,7 @@ void RemoveTxdSlot(int);      // 0x766310
 
 // 0x5f76c0
 void Func_5f76c0() {
-    CPlantColEntEntry* node = (CPlantColEntEntry*)g_c908ec_5f;
+    CPlantColEntEntry* node = g_c908ec_5f;
     while (node != 0) {
         CPlantColEntEntry* next = node->m_next;
         node->ReleaseEntry();
@@ -4037,7 +4037,7 @@ void __fastcall Func_5f7610_node(CPlantColEntEntry* r); // 0x5f7610 (alias: keep
 
 // 0x5f7d10
 void Func_5f7d10(CEntity* e) {
-    for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r != 0; r = r->m_next) {
+    for (CPlantColEntEntry* r = g_c908ec_5f; r != 0; r = r->m_next) {
         if (r->m_entity == e) {
             Func_5f7610_node(r);
             return;

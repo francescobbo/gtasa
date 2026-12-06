@@ -4,3 +4,4 @@ pointer-as-int 0
 int-as-pointer 3248
 bytes-as-typed 3084
 scaled-offset 0
+same-type-cast 29

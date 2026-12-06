@@ -1353,11 +1353,11 @@ void CAERadioTrackManager::CheckForStationRetune() {
                 m_StationsListed = m_RadioStationScriptRequest - m_RequestedSettings.StationID;
                 m_RadioStationScriptRequest = -1;
                 m_TimeRadioStationRetuned = gTimeMs;
-            } else if (((CPad*)CPad::GetPad(0))->NextStationJustUp()) {
+            } else if ((CPad::GetPad(0))->NextStationJustUp()) {
                 m_StationsListDown = m_StationsListed;
                 m_StationsListed += 1;
                 m_TimeRadioStationRetuned = gTimeMs;
-            } else if (((CPad*)CPad::GetPad(0))->LastStationJustUp()) {
+            } else if ((CPad::GetPad(0))->LastStationJustUp()) {
                 m_StationsListDown = m_StationsListed;
                 m_StationsListed -= 1;
                 m_TimeRadioStationRetuned = gTimeMs;
@@ -1519,7 +1519,7 @@ service:
                 m_ActiveSettings.CurrTrackIdx = m_ActiveSettings.PrevTrackIdx;
             }
             if (m_ActiveSettings.StationID == 0xc && (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER || !CUserTracks::GetPlayMode())) {
-                if (((CPad*)CPad::GetPad(0))->IsRadioTrackSkipPressed()) {
+                if ((CPad::GetPad(0))->IsRadioTrackSkipPressed()) {
                     StopRadio(0, 1);
                     while (IsRadioOn()) {
                         Service(AEAudioHardware.GetTrackPlayTime());

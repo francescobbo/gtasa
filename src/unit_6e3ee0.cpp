@@ -294,7 +294,7 @@ void CBike::PlayHornIfNecessary() {
 void CBike::CalculateLeanMatrix() {
     if (m_bLeanMatrixCalculated)
         return;
-    CBike* vehicle = (CBike*)this;
+    CBike* vehicle = this;
     float lean = this->m_leanAngle;
     CMatrix rotation;
     rotation.m_attached = 0;
@@ -444,7 +444,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
     if (!(1e+01f < damage))
         return false;
     CTaskManager* tasks = driver->m_intelligence->GetTaskManager();
-    if (tasks->Func_6ad8d0() && ((CTask*)tasks->Func_6ad8d0())->GetTaskType() == 0x3fe &&
+    if (tasks->Func_6ad8d0() && (tasks->Func_6ad8d0())->GetTaskType() == 0x3fe &&
         driver->m_pedType != 6)
         return false;
 
@@ -539,10 +539,10 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
     unsigned char& bikeFlags = this->m_bikeFlags;
     if (impulse > 20.0f)
         bikeFlags &= ~0x10;
-    CEntity* hit = (CEntity*)m_collisionEntity;
+    CEntity* hit = m_collisionEntity;
     ApplyBikeImpact(this, m_collisionImpulse, this->m_collisionPiece, hit,
                     &bike->m_vecLastCollisionPosn, &bike->m_vecLastCollisionImpactVelocity);
-    hit = (CEntity*)m_collisionEntity;
+    hit = m_collisionEntity;
     if (hit && (hit->m_typeStatus & 7) == 2) {
         ((char*)bike)[0x508] = 0x31;
         this->m_pLastDamageEntity = hit;
@@ -2062,12 +2062,12 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
             pitchBack = CAnimManager::AddAnimation(ped->m_rwObject, anims->animGroup,0xc6);
         if (0.0f <= anims->animLeanFwd) {
             pitchForward->blendAmount = pitchWeight;
-            pitchForward->SetCurrentTime(((CAnimBlendHierarchy*)pitchForward->hier)->totalTime * anims->animLeanFwd);
+            pitchForward->SetCurrentTime((pitchForward->hier)->totalTime * anims->animLeanFwd);
             pitchForward->flags &= 0xfffe;
             pitchBack->blendAmount = 0.0f;
         } else {
             pitchBack->blendAmount = pitchWeight;
-            pitchBack->SetCurrentTime(((CAnimBlendHierarchy*)pitchBack->hier)->totalTime * -anims->animLeanFwd);
+            pitchBack->SetCurrentTime((pitchBack->hier)->totalTime * -anims->animLeanFwd);
             pitchBack->flags &= 0xfffe;
             pitchForward->blendAmount = 0.0f;
         }
@@ -2078,12 +2078,12 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
         leanRight = CAnimManager::AddAnimation(ped->m_rwObject, anims->animGroup,0xc5);
     if (0.0f <= anims->animLeanLeft) {
         leanRight->blendAmount = leanWeight;
-        leanRight->SetCurrentTime(((CAnimBlendHierarchy*)leanRight->hier)->totalTime * anims->animLeanLeft);
+        leanRight->SetCurrentTime((leanRight->hier)->totalTime * anims->animLeanLeft);
         leanRight->flags &= 0xfffe;
         leanLeft->blendAmount = 0.0f;
     } else {
         leanLeft->blendAmount = leanWeight;
-        leanLeft->SetCurrentTime(((CAnimBlendHierarchy*)leanLeft->hier)->totalTime * -anims->animLeanLeft);
+        leanLeft->SetCurrentTime((leanLeft->hier)->totalTime * -anims->animLeanLeft);
         leanLeft->flags &= 0xfffe;
         leanRight->blendAmount = 0.0f;
     }

@@ -41,15 +41,15 @@ bool CAESmoothFadeThread::Fade(IDirectSoundBuffer* buffer, float volume, int fad
     if (!m_bInitialised || m_bSmoothFadesDisabled)
         return false;
     DWORD status;
-    ((IDirectSoundBuffer*)buffer)->GetStatus(&status);
+    buffer->GetStatus(&status);
     if (!(status & DSBSTATUS_PLAYING))
         return false;
     LONG v;
-    ((IDirectSoundBuffer*)buffer)->GetVolume(&v);
+    buffer->GetVolume(&v);
     float now = (float)(v / 100.0);
     if (now == volume || AreAudioFloatsEqual(now, volume, 0.1f)) {
         if ((char)stopAtEnd)
-            ((IDirectSoundBuffer*)buffer)->Stop();
+            (buffer)->Stop();
         return true;
     }
     short duration = (short)fadeTimeMs;
@@ -77,8 +77,8 @@ bool CAESmoothFadeThread::Fade(IDirectSoundBuffer* buffer, float volume, int fad
             return true;
     } else {
         gNumSoundChannelsUsed++;
-        ((IDirectSoundBuffer*)buffer)->AddRef();
-        f->buffer = (IDirectSoundBuffer*)buffer;
+        buffer->AddRef();
+        f->buffer = buffer;
     }
     f->current = now;
     f->start = now;
@@ -125,7 +125,7 @@ void CAESmoothFadeThread::SetVolume(IDirectSoundBuffer* buffer, float volume) {
             }
         }
     }
-    ((IDirectSoundBuffer*)buffer)->SetVolume((LONG)(volume * 100.0));
+    buffer->SetVolume((LONG)(volume * 100.0));
 }
 
 // one pass of the fade thread's loop (0x4faab0) without the sleep

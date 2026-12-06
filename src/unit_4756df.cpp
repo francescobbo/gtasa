@@ -801,7 +801,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CollectParameters(2);
             CVehicle* v = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             CCutsceneObject* o = ObjAtHandle_836(gScriptParams[1].iParam);
-            UpdateCompareFlag(v && ((CVehicle*)v)->HasCollidedWith((CEntity*)o));
+            UpdateCompareFlag(v && v->HasCollidedWith((CEntity*)o));
             return 0;
         }
         case 0x834: // the active cam: DoCamBump(param 0, param 1) (floats)
@@ -1191,7 +1191,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             ReadTextLabel(tex, 0x10);
             ReadTextLabel(model, 0x10);
             CollectParameters(1);
-            ((CClothes*)player->m_PlayerData.m_pPedClothesDesc)->Func_5bbef0(tex, model, gScriptParams[0].iParam);
+            (player->m_PlayerData.m_pPedClothesDesc)->Func_5bbef0(tex, model, gScriptParams[0].iParam);
             Func_4a15a0(HashKeyUpper(tex));
             return 0;
         }
@@ -1613,9 +1613,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             if (handle != -1) {
                 CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(handle));
                 if ((char*)ped) {
-                    CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
+                    CPedIntelligence* intel = ped->m_intelligence;
                     if (intel->GetTaskSwim()) {
-                        float* tp = (float*)((char*)((CPedIntelligence*)ped->m_intelligence)->GetTaskSwim() + 0x14);
+                        float* tp = (float*)((char*)(ped->m_intelligence)->GetTaskSwim() + 0x14);
                         tp[0] = pos.x;
                         tp[1] = pos.y;
                         tp[2] = pos.z;
@@ -1700,7 +1700,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CPlayerPed* ped = rec->m_ped;
             bool r = false;
             if (ped->m_nPedFlags & 0x100) {
-                if (((CVehicle*)ped->m_pVehicle)->Func_70b040() == 2 &&
+                if ((ped->m_pVehicle)->Func_70b040() == 2 &&
                     (command == 0x7f1 ? rec->field_104 : rec->field_10c) > 0)
                     r = true;
             }
@@ -2033,7 +2033,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             if (gScriptParams[0].iParam != -1)
                 from = GetActualScriptThingIndex(gScriptParams[0].iParam, 7);
             GetActualScriptThingIndex(PeekIntParam(), 7); // result unused, as in the original
-            int h = ((CDecisionMakers*)GetDecisionMakers())->Func_623650(from, 0, missionCleanup);
+            int h = (GetDecisionMakers())->Func_623650(from, 0, missionCleanup);
             gScriptParams[0].iParam = GetScriptThingHandle_488ad0(h, 7);
             StoreParameters(1);
             if (missionCleanup)

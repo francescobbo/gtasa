@@ -1115,11 +1115,11 @@ void CPickups::Update() {
         g_9f5058_45d = g_9f5058_45d - 1 >= 0 ? g_9f5058_45d - 1 : 0;
     if (CPad::GetPad(0)->GetTarget())
         g_9f505c_45d = 0;
-    CPedIntelligence* tm = (CPedIntelligence*)gPlayerInfos[0].m_ped->m_intelligence;
+    CPedIntelligence* tm = gPlayerInfos[0].m_ped->m_intelligence;
     bool two = false;
-    bool one = !tm->Func_61d280(0x2bd) && !((CPedIntelligence*)gPlayerInfos[0].m_ped->m_intelligence)->Func_61d280(0x640);
+    bool one = !tm->Func_61d280(0x2bd) && !(gPlayerInfos[0].m_ped->m_intelligence)->Func_61d280(0x640);
     if (gPlayerInfos[1].m_ped) // sic: the tasks are checked on player 1's ped again
-        two = !((CPedIntelligence*)gPlayerInfos[0].m_ped->m_intelligence)->Func_61d280(0x2bd) && !((CPedIntelligence*)gPlayerInfos[0].m_ped->m_intelligence)->Func_61d280(0x640);
+        two = !(gPlayerInfos[0].m_ped->m_intelligence)->Func_61d280(0x2bd) && !(gPlayerInfos[0].m_ped->m_intelligence)->Func_61d280(0x640);
     k = (int)(gFrameCounter % 6) * 0x26c;
     for (int i = k / 6; i < (k + 0x26c) / 6; i++) {
         CPickup* p = &gPickups[i];
@@ -2498,7 +2498,7 @@ void Func_45eb10(CVehiclePoolSlot* vehicle) {
         CVehicle* v = gVehicleForPlayback[idx];
         v->m_physicalFlags &= ~4u;
         RestoreFrame_45e0c0(v, gPlaybackBuffer[idx] + gPlaybackBufferSize[idx] - 0x20, false);
-        ((CVehicle*)v)->ProcessControlCollisionCheck(0); // vtable slot 23
+        v->ProcessControlCollisionCheck(0); // vtable slot 23
         gVehicleForPlayback[idx] = 0;
         gPlaybackBuffer[idx] = 0;
         gPlaybackBufferSize[idx] = 0;
@@ -2565,7 +2565,7 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
     if (curVeh)
         curVeh->m_typeStatus = (curVeh->m_typeStatus & 7) | 0x48;
     unsigned int pIdx = gCurrentPlayer_45b;
-    gPlayerInfos[pIdx].m_pRemoteVehicle = (CVehicle*)veh;
+    gPlayerInfos[pIdx].m_pRemoteVehicle = veh;
     veh->RegisterReference(&gPlayerInfos[pIdx].m_pRemoteVehicle);
     gCamera.TakeControl(veh, 0x12, 1, 1);
     gCamera.Func_518960(1);

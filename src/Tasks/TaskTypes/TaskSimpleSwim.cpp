@@ -81,17 +81,17 @@ CTaskSimpleSwim::~CTaskSimpleSwim() {
 // Draft, not matched: the ped-side swim movement. Only the setup, the state (+0xa) choice and
 // the state 3 damping are transcribed; the stroke and dive arithmetic is not written yet.
 void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
-    CPed* p = (CPed*)ped;
+    CPed* p = ped;
     if (!field_8 || !m_bAnimBlockRefAdded) {
         p->m_playerData->m_fMoveBlendRatio = 0.0f;
         return;
     }
     short& state = this->m_nSwimState;
-    CPad* pad = ((CPed*)ped)->GetPad();
+    CPad* pad = ped->GetPad();
     if (state < 2) {
         if (pad->Func_5511a0()) {
             state = 5;
-        } else if (pad->Func_550c60((CPed*)ped)) {
+        } else if (pad->Func_550c60(ped)) {
             state = 3;
             p->m_playerData->m_fMoveBlendRatio = 0.0f;
         }
@@ -108,7 +108,7 @@ extern double g_8a22b0;     // 0x8a22b0
 // Draft, not matched. Places the swim target (+0x14..+0x1c) between the ped and its entity
 // (+0x20) using a per-task factor (+0x50, random on first use).
 void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
-    CPed* p = (CPed*)ped;
+    CPed* p = ped;
     this->m_nSwimState = 0;
     CPed* ent = this->m_pPed;
     if (!ent)
@@ -178,7 +178,7 @@ static float Abs6b(float f) { return f < 0.0f ? -f : f; }
 // speeds and its frame) is blended into the ped's +0x44..+0x4c, and the ped is kept on the water
 // surface. The state (+0xa) picks the vector; the water-surface and climb logic follows.
 void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
-    CPed* p = (CPed*)ped;
+    CPed* p = ped;
     float vx = 0.0f, vy = 0.0f, vz = 0.0f;
     float k = (float)g_8a1dc8;
     switch (this->m_nSwimState) {
@@ -347,7 +347,7 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
 // speed), the water_swim bone effects while the ped is in state 2, the climb-out splash (state 4) and
 // the splash event (state 3). The per-state bone lookups and the random splash roll are transcribed.
 void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
-    CPed* p = (CPed*)ped;
+    CPed* p = ped;
     float local_34, local_30, local_2c, local_18, local_14;
     CMatrix* mat = p->m_matrix;
     if (!mat) {
@@ -431,7 +431,7 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         }
         if ((float)g_8a1e28 <= Abs6b(b2b->z - wz))
             return;
-        CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", (CVector*)b2b, 0, false);
+        CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", b2b, 0, false);
         if (!fx)
             return;
         PlayAndKill(fx, 0);
@@ -441,7 +441,7 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
             if (state != 4)
                 return;
             int chance = 5;
-            if (((CPed*)p)->IsPlayer()) {
+            if (p->IsPlayer()) {
                 GetStatModifier(8);
                 chance = _ftol2_sse();
             }

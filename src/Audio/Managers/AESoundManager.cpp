@@ -346,7 +346,7 @@ void CAESoundManager::Service() {
     }
     for (i = 0; i < 300; i++)
         if (m_aSounds[i].m_IsInUse)
-            ((CAESound*)(&m_aSounds[i]))->CalculateVolume();
+            ((&m_aSounds[i]))->CalculateVolume();
     // the sounds keeping their channels first
     int locked = 0;
     for (short c = 0; c < (int)numCh; c++) {

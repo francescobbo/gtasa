@@ -50,7 +50,7 @@ unsigned int* CDummyObject::Func_5b5910(CEntity* param_2) {
         if ((intptr_t)param_2->m_rwObject != 0) {
             ((CEntity*)((int*)param_1))->AttachToRwObject((void*)(intptr_t)((intptr_t)param_2->m_rwObject), true);
         }
-        ((CEntity*)(param_2))->DetachFromRwObject();
+        ((param_2))->DetachFromRwObject();
         bVar1 = (unsigned char)param_2->m_IplIndex;
         m_IplIndex = bVar1;
         m_areaCode = param_2->m_areaCode;

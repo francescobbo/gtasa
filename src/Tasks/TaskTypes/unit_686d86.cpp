@@ -110,7 +110,7 @@ void StareAtPedSpeech_688(CPed* ped, CPed* target) {
 CPed* Func_687150(CPed* ped, CPedGroup* g) {
     float d;
     CPed* p = g->GetClosestGroupPed(ped, &d);
-    if (p && 4.0f > d && !((CPed*)ped)->IsPlayer())
+    if (p && 4.0f > d && !ped->IsPlayer())
         return p;
     return 0;
 }

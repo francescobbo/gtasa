@@ -172,9 +172,9 @@ float LimitAngle(float a);                                                      
 void* CTaskInteriorGoToInfo::CreateNextSubTask(void* ped) {
     if (m_IntInfo == 0) return 0;
     CTask* sub = m_pSubTask;
-    int type = ((CTask*)sub)->GetTaskType();
+    int type = sub->GetTaskType();
     if (type != 0x38a) {
-        if (((CTask*)sub)->GetTaskType() != 0x384) return 0;
+        if (sub->GetTaskType() != 0x384) return 0;
     }
     int* src = (int*)m_IntInfo;
     float tuple[3] = {*(float*)&src[1], *(float*)&src[2], *(float*)&src[3]};
@@ -646,7 +646,7 @@ void __fastcall AddTask(void* self, int, void* task); // 0x6550a0 sequence add
 void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
     if (field_c == 0) return 0;
     char kind = *(char*)field_c;
-    if (((CTask*)m_pSubTask)->GetTaskType() == 0x579) {
+    if (m_pSubTask->GetTaskType() == 0x579) {
         if (kind == 3)
             return new CTaskInteriorLieInBed(field_14, field_c, 0, m_DoInstantly);
         if (kind == 4)
@@ -893,7 +893,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
                     t->field_1c.length = t->m_Duration;
                     t->field_1c.set = 1;
                 }
-                ((CTaskInteriorSitAtDesk*)this)->Func_6a2d90(ped, g_8a2444);
+                this->Func_6a2d90(ped, g_8a2444);
                 t->m_UpdatePedPos = 1;
                 return false;
             }
@@ -907,12 +907,12 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
                 t->field_1c.length = t->m_Duration;
                 t->field_1c.set = 1;
             }
-            ((CTaskInteriorSitAtDesk*)this)->Func_6a2d90(ped, g_8a2444);
+            this->Func_6a2d90(ped, g_8a2444);
             t->m_UpdatePedPos = 1;
             return false;
         }
         if (t->m_PrevAnimId >= 0x14d && t->m_PrevAnimId <= 0x150)
-            ((CTaskInteriorSitAtDesk*)this)->Func_6a2d90(ped, g_8a24b8);
+            (this)->Func_6a2d90(ped, g_8a24b8);
         return false;
     }
     if (t->m_UpdatePedPos) {
@@ -942,9 +942,9 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
         if (t->m_AnimTimer.IsOutOfTime()) {
             t->m_AnimTimer.set = 0;
             if (rand() < 0x3fff)
-                ((CTaskInteriorSitAtDesk*)this)->StartRandomOneOffAnim(ped);
+                (this)->StartRandomOneOffAnim(ped);
             else
-                ((CTaskInteriorSitAtDesk*)this)->Func_6a2d90(ped, g_8a24b8);
+                (this)->Func_6a2d90(ped, g_8a24b8);
         }
     }
     if ((short)t->field_14->animId == 0x148)

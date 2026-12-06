@@ -587,7 +587,7 @@ void CVehicleModelInfo::ChooseVehicleColour(char* c1, char* c2, char* c3, char* 
     *c3 = m_anTertiaryColours[m_nLastColorVariation];
     *c4 = m_anQuaternaryColours[m_nLastColorVariation];
     if (m_nNumColorVariations > 1) {
-        CVehicle* v = (CVehicle*)(FindPlayerVehicle(-1, false));
+        CVehicle* v = (FindPlayerVehicle(-1, false));
         if (v && ((char*)gModelInfos[v->m_modelIndex]) == (char*)(CBaseModelInfo*)this &&((char*)v)[0x434] == *c1 && ((char*)v)[0x435] == *c2 && ((char*)v)[0x436] == *c3 && ((char*)v)[0x437] == *c4) {
             m_nLastColorVariation = (unsigned char)((int)(m_nLastColorVariation + inc) % (int)m_nNumColorVariations);
             *c1 = m_anPrimaryColours[m_nLastColorVariation];
@@ -903,7 +903,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
             void* d[2] = {(void*)t[i].m_pName, 0};
             RwFrameForAllChildren_4d3(clumpFrame, (int (*)(int, int))FindFrameByNameCB, d);
             RwFrame* fr = (RwFrame*)d[1];
-            RwFrame* rf = (RwFrame*)fr;
+            RwFrame* rf = fr;
             if (fr) {
                 if (!(f & 8)) {
                     if (!(f & 0x20000)) {

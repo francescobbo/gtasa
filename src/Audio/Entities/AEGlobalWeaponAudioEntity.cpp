@@ -201,7 +201,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
             CVector* p = FindPlayerCoors_560ce0(&pc, -1);
             CVector* q = PlPos_4e9(PLANE);
             CVector d = {p->x - q->x, p->y - q->y, p->z - q->z};
-            if (24.0f < ((CVector*)&d)->Magnitude()) {
+            if (24.0f < (&d)->Magnitude()) {
                 ((unsigned char*)PLANE)[0x36] = ((unsigned char*)PLANE)[0x36] & 0xfe | 6;
                 AudioEngine.ReportWeaponEvent(0x91, gType_bf0984, (intptr_t)PLANE);
                 if (--gCount_bf0980) {
@@ -225,7 +225,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
         case 2:
             if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeMs) {
                 if (gGateSound)
-                    ((CAESound*)gGateSound)->StopSound();
+                    (gGateSound)->StopSound();
                 gState_bf098c = 3;
                 break;
             }
@@ -244,7 +244,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
         case 4:
             if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeMs) {
                 if (gGateSound)
-                    ((CAESound*)gGateSound)->StopSound();
+                    (gGateSound)->StopSound();
                 gState_bf098c = 0;
                 break;
             }
@@ -257,7 +257,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 break;
             for (int i = 0; i < 3; i++)
                 if (gPlaneSounds[i])
-                    ((CAESound*)gPlaneSounds[i])->StopSound();
+                    (gPlaneSounds[i])->StopSound();
             gState_bf098c = 0;
             break;
     }

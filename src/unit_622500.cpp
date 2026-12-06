@@ -51,7 +51,7 @@ void CAttractorScanner::Func_622610(CPed* ped) {
     CAttractorScanner* b = this;
     if (!b->m_bActive || (ped->m_nPedFlags & 0x100))
         return;
-    CTask* t = (CTask*)(&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
+    CTask* t = (&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
     if (t && t->GetTaskType() == 0xe9) {
         b->m_timer.start = gTimeMs;
         b->m_timer.length = 3000;
@@ -140,9 +140,9 @@ void CAttractorScanner::Func_622610(CPed* ped) {
 void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
     if (!a || !(ped->m_flags & 1))
         return;
-    CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
+    CPedIntelligence* intel = ped->m_intelligence;
     CTask* t = (&intel->m_TaskMgr)->GetSimplestActiveTask();
-    if (!t || !Func_6399d0(t) || ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask() == 1)
+    if (!t || !Func_6399d0(t) || (ped->m_intelligence)->GetMoveStateFromGoToTask() == 1)
         return;
     CVector* target = &((CTaskSimpleGoTo*)t)->m_vecTargetPoint; // Func_6399d0: task type 900 or 926 (go-to family)
     float best = g_8b7ac0;
@@ -189,7 +189,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
                 return;
         }
     }
-    CEventPotentialWalkIntoPed ev((CEntity*)closest, target, ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask());
+    CEventPotentialWalkIntoPed ev((CEntity*)closest, target, (ped->m_intelligence)->GetMoveStateFromGoToTask());
     ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
 }
 
@@ -286,7 +286,7 @@ bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
             return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
         }
         case 4: {
-            float f = ((CPedIntelligence*)ped->m_intelligence)->CanSeeEntityWithLights(other, 0);
+            float f = (ped->m_intelligence)->CanSeeEntityWithLights(other, 0);
             if (!(f > 0.0f)) {
                 if (!(f < 0.0f))
                     return false;

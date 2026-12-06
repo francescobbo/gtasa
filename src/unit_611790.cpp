@@ -284,10 +284,10 @@ bool CPedGroup::IsAnyoneUsingCar(CVehicle* v) {
         if (m->m_pVehicle && (m->m_nPedFlags & 0x100) && ((intptr_t)m->m_pVehicle) == (intptr_t)v)
             return true;
         CTask* t = m->GetIntelligence()->Func_61d280(0x2bd);
-        if (t && (CVehicle*)((CTaskComplexEnterCar*)t)->m_Car == v)
+        if (t && ((CTaskComplexEnterCar*)t)->m_Car == v)
             return true;
         t = m->GetIntelligence()->Func_61d280(0x2bc);
-        if (t && (CVehicle*)((CTaskComplexEnterCar*)t)->m_Car == v)
+        if (t && ((CTaskComplexEnterCar*)t)->m_Car == v)
             return true;
     }
     return false;
@@ -472,7 +472,7 @@ void CPedGroupMembership::SetMember(CPed* p, int i) {
                 break;
     }
     if (!(*slot)->IsPlayer())
-        ((CPedIntelligence*)(*slot)->m_intelligence)->SetPedDecisionMakerType(0);
+        ((*slot)->m_intelligence)->SetPedDecisionMakerType(0);
 }
 
 // one follow-leader-any-means task per follower (all, or only ped's), a gang wander for the leader
@@ -483,7 +483,7 @@ void CPedGroupDefaultTaskAllocatorFollowAnyMeans::AllocateDefaultTasks(int a0, i
     CPedTaskPair* pair = g->intel.pairs_1ec;
     for (float* off = ((float(*)[2])&gGangFollowerOffsets)[0]; off < ((float(*)[2])&gGangFollowerOffsets)[7]; off += 2, pair++) {
         if (pair->ped && (!ped || pair->ped == ped)) {
-            pair->SetTask(new CTaskComplexFollowLeaderAnyMeans(g, (CPed*)g->membership.leader, Vec_611(off[0], off[1], 0.0f)));
+            pair->SetTask(new CTaskComplexFollowLeaderAnyMeans(g, g->membership.leader, Vec_611(off[0], off[1], 0.0f)));
         }
     }
     CPedTaskPair* lead = &g->intel.pairs_1ec[7];
@@ -499,7 +499,7 @@ void CPedGroupDefaultTaskAllocatorFollowLimited::AllocateDefaultTasks(int a0, in
     CPedTaskPair* pair = g->intel.pairs_1ec;
     for (float* off = ((float(*)[2])&gGangFollowerOffsets)[0]; off < ((float(*)[2])&gGangFollowerOffsets)[7]; off += 2, pair++) {
         if (pair->ped && (!ped || pair->ped == ped)) {
-            pair->SetTask(new CTaskComplexFollowLeaderInFormation(g, (CPed*)g->membership.leader, Vec_611(off[0], off[1], 0.0f), 10.0f));
+            pair->SetTask(new CTaskComplexFollowLeaderInFormation(g, g->membership.leader, Vec_611(off[0], off[1], 0.0f), 10.0f));
         }
     }
     CPedTaskPair* lead = &g->intel.pairs_1ec[7];
@@ -558,12 +558,12 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(int a0, i
     CPed* leader = g->membership.leader;
     if (!leader)
         return;
-    CVehicle* veh = (CVehicle*)leader->m_pVehicle;
+    CVehicle* veh = leader->m_pVehicle;
     if (!veh)
         return;
     CTaskComplexSequence* seq = new CTaskComplexSequence();
-    seq->AddTask(new CTaskComplexEnterCarAsDriver((CVehicle*)veh));
-    seq->AddTask(new CTaskSimpleCarDrive((CVehicle*)veh, 0, 0));
+    seq->AddTask(new CTaskComplexEnterCarAsDriver(veh));
+    seq->AddTask(new CTaskSimpleCarDrive(veh, 0, 0));
     CPedTaskPair* lead = &g->intel.pairs_1ec[7];
     if (lead->ped && (!ped || lead->ped == ped))
         lead->SetTask(seq);
@@ -577,8 +577,8 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(int a0, i
         if (*member && n < seats) {
             int seat = Func_6758b0(veh, n);
             seq = new CTaskComplexSequence();
-            seq->AddTask(new CTaskComplexEnterCarAsPassenger((CVehicle*)veh, seat, false));
-            seq->AddTask(new CTaskSimpleCarDrive((CVehicle*)veh, 0, 0));
+            seq->AddTask(new CTaskComplexEnterCarAsPassenger(veh, seat, false));
+            seq->AddTask(new CTaskSimpleCarDrive(veh, 0, 0));
             if (pair->ped && (!ped || pair->ped == ped))
                 pair->SetTask(seq);
             else if (seq)
@@ -645,13 +645,13 @@ int CPedGroupIntelligence::AddEvent(CEvent* e) {
         return false;
     if (!e->AffectsPedGroup(group))
         return false;
-    CEvent* inner = (CEvent*)((CEventGroupEvent*)e)->m_GroupEvent;
+    CEvent* inner = ((CEventGroupEvent*)e)->m_GroupEvent;
     if (!inner->AffectsPedGroup(group))
         return false;
     CEntity* src = (CEntity*)inner->GetSourceEntity();
     if (src && src->m_type == 3 && group->membership.IsMember((CPed*)src))
         return false;
-    CEvent* in = (CEvent*)((CEventGroupEvent*)e)->m_GroupEvent;
+    CEvent* in = ((CEventGroupEvent*)e)->m_GroupEvent;
     if (in->HasEditableResponse()) {
         ((CEventEditableResponse*)in)->Func_4bd620(group);
         if (!((CEventEditableResponse*)in)->WillRespond())
@@ -720,8 +720,8 @@ bool CPedGroupIntelligence::IsGroupResponding() {
 // false when the group event (type 0x47) comes from one of the group's own members
 // 0x613280
 bool CPedGroupIntelligence::IsCurrentEventValid() {
-    if (m_CurrentEvent && ((CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x47) {
-        CEvent* in = (CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
+    if (m_CurrentEvent && (((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x47) {
+        CEvent* in = ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
         if (in->GetSourceEntity() && ((CEntity*)in->GetSourceEntity())->m_type == 3 && group->membership.IsMember((CPed*)in->GetSourceEntity()))
             return false;
     }
@@ -780,14 +780,14 @@ void CPedGroup::Teleport_613630(CVector* pos) {
     CPed* l = membership.leader;
     if (l && l->IsAlive())
         l->Teleport(pos->x, pos->y, pos->z, 0);
-    if (intel.m_CurrentEvent && ((CEvent*)((CEventGroupEvent*)intel.m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x4d)
+    if (intel.m_CurrentEvent && (((CEventGroupEvent*)intel.m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x4d)
         return;
     if (l && !(l->m_nPedFlags & 0x100)) {
         CPed** m = membership.members;
         for (int n = 7; n; n--, m++) {
             CPed* p = *m;
             if (p && (p->m_nPedFlags & 0x100) && p->m_createdBy != 2 && p->IsAlive()) {
-                CTaskSimpleCarSetPedOut t((CVehicle*)p->m_pVehicle, Func_675820((void*)p->m_pVehicle, p), false);
+                CTaskSimpleCarSetPedOut t(p->m_pVehicle, Func_675820((void*)p->m_pVehicle, p), false);
                 t.field_11 = 1;
                 t.ProcessPed(p);
             }
@@ -802,7 +802,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
         float y = pos->y + ((float(*)[2])&gGangFollowerOffsets)[i][1];
         float z = (float)(pos->z + g_8a1dd8);
         p->Teleport(x, y, z, 0);
-        ((CPed*)p)->MoveToNearbyFreeSpot();
+        p->MoveToNearbyFreeSpot();
         CPedIntelligence* intelp = p->m_intelligence;
         CTask** prim = (CTask**)((char*)intelp + 4);
         if (prim[0] || prim[1] || prim[2]) {
@@ -885,7 +885,7 @@ void CPedGroupMembership::RemoveMember(int i) {
             ClearBlip(2, (idx << 8) + ((unsigned char*)gPedPool->flags)[idx]);
             (*slot)->field_474 &= ~0x2000u;
         }
-        ((CPedIntelligence*)(*slot)->m_intelligence)->RestorePedDecisionMakerType();
+        ((*slot)->m_intelligence)->RestorePedDecisionMakerType();
         if (leader && leader->m_playerData)
             (*slot)->field_470 |= 0x100000;
     }
@@ -920,7 +920,7 @@ void CPedGroupMembership::AddFollower(CPed* p) {
                 break;
     }
     if (!(*slot)->IsPlayer())
-        ((CPedIntelligence*)(*slot)->m_intelligence)->SetPedDecisionMakerType(0);
+        ((*slot)->m_intelligence)->SetPedDecisionMakerType(0);
     if (!group->field_2d0 && p->m_weapons[p->m_currentWeaponSlot].type == 0) {
         int model = Func_612050();
         if (model != -1)

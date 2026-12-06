@@ -89,7 +89,7 @@ void* CTaskComplexPartner::CreateFirstSubTask(void* p) {
         else
             q->m_conversationEnabled = r;
     }
-    ((CPed*)ped)->StopHandSignalAnim();
+    ped->StopHandSignalAnim();
     void* m = CTask::operator new(0x20);
     return m ? (void*)::new (m) CTaskSimpleStandStill(50, 0, 0, 8.0f) : 0;
 }
@@ -375,14 +375,14 @@ void* CTaskComplexChat::ControlSubTask(void* p) {
         return 0;
     if (field_1a && m_pSubTask->MakeAbortable(ped, 1, 0))
         return 0;
-    CTaskComplexChat* t = (CTaskComplexChat*)((CPedIntelligence*)((CPed*)m_ChatPartner)->m_intelligence)->Func_61d280(0x4c2);
+    CTaskComplexChat* t = (CTaskComplexChat*)((m_ChatPartner)->m_intelligence)->Func_61d280(0x4c2);
     if (t) {
         if (t->m_Stage < m_Stage)
             field_1a = 1;
         if (!t->field_1a && m_IsChatter == t->m_IsChatter)
             field_1a = 1;
     }
-    if (m_IsChatter && !((CPed*)ped)->IsSpeaking()) {
+    if (m_IsChatter && !ped->IsSpeaking()) {
         if (t && !t->field_1a && !t->m_IsChatter) {
             field_1a = 1;
             t->field_1a = 1;
@@ -499,7 +499,7 @@ void* CTaskComplexWaitForPed::ControlSubTask(void* p) {
             return 0;
     }
     CVector d;
-    CTask* t = ((CPedIntelligence*)m_WaitForPed->m_intelligence)->Func_61d280(0x4b8);
+    CTask* t = (m_WaitForPed->m_intelligence)->Func_61d280(0x4b8);
     if (t) {
         CVector off = *(CVector*)((char*)t + 0x14);
         CVector target;
@@ -558,7 +558,7 @@ bool CTaskComplexBeInCouple::MakeAbortable(void* a, int b, void* c) {
         char saved = ((char*)eb)[0xc];
         ((char*)eb)[0xc] = 0;
         if (e->GetEventType() == 9 || e->GetEventType() == 0x1f || e->GetEventType() == 0xf)
-            ((CPed*)m_Partner)->m_intelligence->GetEventGroup()->Add(e, false);
+            (m_Partner)->m_intelligence->GetEventGroup()->Add(e, false);
         ((char*)eb)[0xc] = saved;
     }
     AbortArmIK((CPed*)a);
@@ -649,8 +649,8 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
                 CTask* cur = ped->m_intelligence->m_TaskMgr.primary[4];
                 if (cur && cur->GetTaskType() == 0x390 && !cur->GetSubTask()) {
                     CVector a, b;
-                    CVector* f1 = ((CPed*)ped)->GetForward(&a);
-                    CVector* f2 = ((CPed*)ped)->GetForward(&b);
+                    CVector* f1 = ped->GetForward(&a);
+                    CVector* f2 = ped->GetForward(&b);
                     unsigned char dir = GetNodeHeadingFromVector(-f1->x, -f2->y);
                     void* m = CTask::operator new(0x38);
                     CTaskComplexWanderStandard* w = m ? ::new (m) CTaskComplexWanderStandard(4, dir, 1) : 0;
@@ -760,7 +760,7 @@ void* CTaskComplexPartner::ControlSubTask(void* p) {
         if (++this->field_70 > 150 && m_pSubTask->MakeAbortable(ped, 1, 0))
             return 0;
     }
-    ((CPed*)ped)->ReleaseHeldEntity(1);
+    ped->ReleaseHeldEntity(1);
     StreamRequiredAnims();
     if (gIkMgr.Func_635f30(ped))
         gIkMgr.Func_636020(ped, 500);
@@ -824,7 +824,7 @@ void* CTaskComplexPartnerChat::GetPartnerSequence() {
     int t0 = (int)(f * 3000.0 + 3500.0);
     int t1 = (int)(g * 3000.0 + 3500.0);
     if (!m_leadSpeaker)
-        m_conversationEnabled = ((CTaskComplexPartnerChat*)((CPedIntelligence*)m_partner->m_intelligence)->Func_61d280(0x4b4))->m_conversationEnabled;
+        m_conversationEnabled = ((CTaskComplexPartnerChat*)(m_partner->m_intelligence)->Func_61d280(0x4b4))->m_conversationEnabled;
     if (m_conversationEnabled) {
         int k = m_updateDirectionCount;
         int l0 = (unsigned short)gConversationLines[3 - k][0];
@@ -877,7 +877,7 @@ void* CTaskComplexBeInCouple::CreateNextSubTask(void* p) {
             4, (unsigned char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 8.0), 1);
     }
     v->AbortArmIK(ped);
-    return new CTaskComplexWalkAlongsidePed((CPed*)m_Partner, m_GiveUpDist);
+    return new CTaskComplexWalkAlongsidePed(m_Partner, m_GiveUpDist);
 }
 
 int RandomRange(int lo, int hi); // 0x407320
@@ -888,12 +888,12 @@ int RandomRange(int lo, int hi); // 0x407320
 void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CTaskComplexBeInCouple* v = this;
-    CPed* partner = (CPed*)v->m_Partner;
+    CPed* partner = v->m_Partner;
     if (!partner || !partner->IsAlive()) {
         v->AbortArmIK(ped);
         return 0;
     }
-    CTask* t = ((CPedIntelligence*)partner->m_intelligence)->Func_61d280(0x4bf);
+    CTask* t = (partner->m_intelligence)->Func_61d280(0x4bf);
     if (v->m_IsLeader) {
         if (!t || ((char*)t)[0x14])
             goto stop;
@@ -905,10 +905,10 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
         goto stop;
     {
         CTask* mine = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x4bf);
-        CTask* theirs = (&(((CPed*)v->m_Partner)->m_intelligence)->m_TaskMgr)->FindActiveTaskByType(0x4bf);
+        CTask* theirs = (&((v->m_Partner)->m_intelligence)->m_TaskMgr)->FindActiveTaskByType(0x4bf);
         int side = v->GetPartnerSide(ped);
         if (!v->m_IsLeader) {
-            CTask* w = ((CPedIntelligence*)ped->m_intelligence)->Func_61d280(0x4b8);
+            CTask* w = (ped->m_intelligence)->Func_61d280(0x4b8);
             if (w) {
                 *(float*)((char*)w + 0x14) = side == 2 ? -1.05f : 1.05f;
                 *(float*)((char*)w + 0x18) = 0.0f;
@@ -925,7 +925,7 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
             goto stop;
         if (d2 > 4.0f && v->m_IsLeader) {
             v->AbortArmIK(ped);
-            if (!((CPedIntelligence*)ped->m_intelligence)->Func_61d280(0x4bd)) {
+            if (!(ped->m_intelligence)->Func_61d280(0x4bd)) {
                 void* m = CTask::operator new(0x2c);
                 return m ? ::new (m) CTaskComplexWaitForPed(v->m_Partner, 0.75f, 20000, 0) : 0;
             }
@@ -953,8 +953,8 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
         if (v->field_16) {
             if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 100) > 80)
                 gIkMgr.Func_636750("TaskBeInCouple", ped, (CEntity*)v->m_Partner, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
-            if (!gIkMgr.Func_635f30((CPed*)v->m_Partner) && RandomRange(0, 100) > 80)
-                gIkMgr.Func_636750("TaskBeInCouple", (CPed*)v->m_Partner, ped, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
+            if (!gIkMgr.Func_635f30(v->m_Partner) && RandomRange(0, 100) > 80)
+                gIkMgr.Func_636750("TaskBeInCouple", v->m_Partner, ped, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
         }
         return v->m_pSubTask;
     }
@@ -1044,10 +1044,10 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
             return 0;
         return m_pSubTask;
     }
-    CPed* other = (CPed*)m_TargetPed;
+    CPed* other = m_TargetPed;
     CAnimBlendAssociation* animA = GetAssociation((char*)ped->m_rwObject, 0);
     CAnimBlendAssociation* animB = GetAssociation((char*)other->m_rwObject, 0);
-    int ms = ((CPedIntelligence*)other->m_intelligence)->GetMoveStateFromGoToTask();
+    int ms = (other->m_intelligence)->GetMoveStateFromGoToTask();
     bool moving = ms == 4 || ms == 6 || ms == 7;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
@@ -1069,14 +1069,14 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
         CTask* go = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x384);
         if (go && !t38a) {
             CVector target;
-            MultiplyMatrixWithVector(&target, ((CPed*)m_TargetPed)->m_matrix, &field_14);
+            MultiplyMatrixWithVector(&target, m_TargetPed->m_matrix, &field_14);
             pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             CVector t2;
             t2.x = target.x - pp->x;
             t2.y = target.y - pp->y;
             t2.z = 0.0f;
             if (moving) {
-                CMatrixLink* m = ((CPed*)m_TargetPed)->m_matrix;
+                CMatrixLink* m = m_TargetPed->m_matrix;
                 float s = -DotProduct(target, m->up);
                 pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 s = DotProduct(*pp, m->up) + s;
@@ -1107,7 +1107,7 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
                             StepAnimSpeed_6b1(ped, animA);
                             spedA = true;
                             if (animB) {
-                                StepAnimSpeed_6b1((CPed*)m_TargetPed, animB);
+                                StepAnimSpeed_6b1(m_TargetPed, animB);
                                 spedB = true;
                             }
                         }
@@ -1123,7 +1123,7 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
         }
     }
     ped->field_478 ^= ((unsigned)spedA << 16 ^ ped->field_478) & 0x10000;
-    ((CPed*)m_TargetPed)->field_478 ^= ((unsigned)spedB << 16 ^ ((CPed*)m_TargetPed)->field_478) & 0x10000;
+    m_TargetPed->field_478 ^= ((unsigned)spedB << 16 ^ m_TargetPed->field_478) & 0x10000;
     return m_pSubTask;
 }
 

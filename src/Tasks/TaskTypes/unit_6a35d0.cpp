@@ -140,7 +140,7 @@ CTaskSimpleJump* Func_6a5740(int a0, CTaskSimpleJump* p1) {
 CTaskSimpleJump::~CTaskSimpleJump() {
     CAnimBlendAssociation* assoc = this->m_pAnim;
     if (assoc) {
-        ((CAnimBlendAssociation*)assoc)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
     CEntity* ref = this->m_pClimbEntity;
     if (ref) {

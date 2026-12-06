@@ -65,17 +65,17 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
         if (!(ped->m_nPedFlags & 0x100)) {
             ped->SetMoveState(1);
             ped->field_538 = 1;
-            CPedIntelligence* in = (CPedIntelligence*)ped->m_intelligence;
+            CPedIntelligence* in = ped->m_intelligence;
             if ((ped->m_nPedFlags & 0x4000000) && in->GetTaskDuck(0))
-                ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
+                ((CTaskSimpleDuck*)(ped->m_intelligence)->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
             else
                 CAnimManager::BlendAnimation(ped->m_rwObject,ped->m_animGroup, 3, field_1c);
             if (ped->m_playerData)
                 ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         }
     }
-    if ((ped->m_nPedFlags & 0x4000000) && ((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))
-        ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
+    if ((ped->m_nPedFlags & 0x4000000) && (ped->m_intelligence)->GetTaskDuck(0))
+        ((CTaskSimpleDuck*)(ped->m_intelligence)->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
     else
         ped->SetMoveState(1);
     if (field_19) {
@@ -231,7 +231,7 @@ bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
 #define IN ((CPedIntelligence*)ped->m_intelligence)
 #define MGR ((CTaskManager*)((char*)ped->m_intelligence + 4))
     if ((field_8 == 0 || field_8 == -1) && IN->GetTaskDuck(0)) {
-        ((CTask*)IN->GetTaskDuck(0))->MakeAbortable(ped, 0, 0);
+        (IN->GetTaskDuck(0))->MakeAbortable(ped, 0, 0);
     done:
         if (!IN->GetTaskUseGun())
             return true;
@@ -355,12 +355,12 @@ void* CTaskComplexDieInCar::Func_651fd0(int type, CPed* ped) {
     }
     CVehicle* veh = ped->m_pVehicle;
     if (type == 0xd6) {
-        bool isMoving = reinterpret_cast<CVehicle*>(veh)->IsDriver((CPed*)ped);
+        bool isMoving = reinterpret_cast<CVehicle*>(veh)->IsDriver(ped);
         return new CTaskSimpleDieInCar(0, isMoving ? 0xbb : 0xbc);
     }
     if (type == 0x2c1) {
         // the ctor is the inline one in TaskComplexClasses.h (veh, 0, 0)
-        return new CTaskComplexLeaveCarAndDie((CVehicle*)veh, 0, 0);
+        return new CTaskComplexLeaveCarAndDie(veh, 0, 0);
     }
     return nullptr;
 }

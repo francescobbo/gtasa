@@ -163,7 +163,7 @@ void CAutomobile::HydraulicControl() {
     }
     float old[4];
     char* lines = *(char**)(data + 0x10);
-    if (ped && ((CPad*)((CPlayerPed*)ped)->GetPad())->HornJustDown()) {
+    if (ped && (((CPlayerPed*)ped)->GetPad())->HornJustDown()) {
         // the hop button: all wheels raised (or back to normal)
         if (this->m_wMiscComponentAngle < 500)
             this->m_wMiscComponentAngle = 500;
@@ -206,7 +206,7 @@ void CAutomobile::HydraulicControl() {
             p[2] = H[8];
             p[3] = H[9];
         } else if (ped) {
-            CPad* pad = (CPad*)((CPlayerPed*)ped)->GetPad();
+            CPad* pad = ((CPlayerPed*)ped)->GetPad();
             if (!pad->Func_550980()) {
                 float x = pad->GetCarGunLeftRight();
                 float y = pad->GetCarGunUpDown();

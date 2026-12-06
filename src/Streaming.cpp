@@ -501,7 +501,7 @@ extern CIdList gLoadedVehicles_4083;                // 0x95c80c
 // the player's vehicle is of type 4, or of type 3 and faster than 0x8a1d10 (2D)
 // 0x408210
 bool IsPlayerVehicleFast() {
-    CVehicle* v = (CVehicle*)(FindPlayerVehicle(-1, false));
+    CVehicle* v = (FindPlayerVehicle(-1, false));
     if (((char*)v)) {
         int t = v->m_nVehicleSubType;
         if (t == 4)
@@ -1053,7 +1053,7 @@ CLinkNode<CEntity*>* GetLodIndex(CEntity* e) {
     for (; l != &gRwObjectList.usedHead; l = l->prev) {
         CEntity* o = l->data;
         if (!(o->m_flags & 0x2400)) {
-            ((CEntity*)o)->DeleteRwObject();
+            o->DeleteRwObject();
             break;
         }
     }
@@ -1407,7 +1407,7 @@ static __forceinline CBaseModelInfo* WantedModel_40d(CEntity* e) {
 }
 static void RequestEntityModel_40d(CEntity* e, CBaseModelInfo* mi, int flags) {
     if (mi->m_pRwObject && !(intptr_t)e->m_rwObject)
-        ((CEntity*)e)->CreateRwObject();
+        (e)->CreateRwObject();
     RequestModel_408b00(e->m_modelIndex, flags);
 }
 bool IsPlayerVehicleFast();                         // 0x408210
@@ -1761,7 +1761,7 @@ extern unsigned short gModelId_93ff78; // 0x93ff78
 // 0x40c670
 void StreamWantedAndZoneModels_40c670() {
     StreamCopModels_40a5e0(g_c3099c);
-    if (((CWanted*)FindPlayerWanted(-1))->AreSwatRequired()) {
+    if ((FindPlayerWanted(-1))->AreSwatRequired()) {
         RequestModel_408b00(0x1ab, 2);
         RequestModel_408b00(0x11d, 2);
     } else {
@@ -1769,7 +1769,7 @@ void StreamWantedAndZoneModels_40c670() {
         if (gStreamingInfo[427].loadState != 1)
             SetModelIsDeletable_40a060(0x11d);
     }
-    if (((CWanted*)FindPlayerWanted(-1))->AreFbiRequired()) {
+    if ((FindPlayerWanted(-1))->AreFbiRequired()) {
         RequestModel_408b00(0x1ea, 2);
         RequestModel_408b00(0x11e, 2);
     } else {
@@ -1777,7 +1777,7 @@ void StreamWantedAndZoneModels_40c670() {
         if (gStreamingInfo[490].loadState != 1)
             SetModelIsDeletable_40a060(0x11e);
     }
-    if (((CWanted*)FindPlayerWanted(-1))->AreArmyRequired()) {
+    if ((FindPlayerWanted(-1))->AreArmyRequired()) {
         RequestModel_408b00(0x1b0, 2);
         RequestModel_408b00(0x1b1, 2);
         RequestModel_408b00(0x11f, 2);
@@ -1787,9 +1787,9 @@ void StreamWantedAndZoneModels_40c670() {
         if (gStreamingInfo[433].loadState != 1 && gStreamingInfo[432].loadState != 1)
             SetModelIsDeletable_40a060(0x11f);
     }
-    if (((CWanted*)FindPlayerWanted(-1))->NumOfHelisRequired() > 0) {
+    if ((FindPlayerWanted(-1))->NumOfHelisRequired() > 0) {
         RequestModel_408b00(0x1f1, 2);
-        if (((CWanted*)FindPlayerWanted(-1))->NumOfHelisRequired() > 1 && g_c0fee4)
+        if ((FindPlayerWanted(-1))->NumOfHelisRequired() > 1 && g_c0fee4)
             RequestModel_408b00(0x1e8, 2);
         else
             SetModelIsDeletable_40a060(0x1e8);
@@ -1890,7 +1890,7 @@ void ProcessEntitiesInSectorList_40d470(CPtrList* list, float x, float y, float 
             d2max = r2;
         float* p = (char*)e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
         if (minX < p[0] && p[0] < maxX && minY < p[1] && p[1] < maxY && (x - p[0]) * (x - p[0]) + (y - p[1]) * (y - p[1]) < d2max)
-            RequestEntityModel_40d((CEntity*)e, mi, flags);
+            RequestEntityModel_40d(e, mi, flags);
     }
 }
 // the same for every entity of the list
@@ -1912,7 +1912,7 @@ void ProcessAllEntitiesInSectorList_40d660(CPtrList* list, int flags) {
         unsigned char* t = (unsigned char*)mi->GetTimeInfo();
         if (t && !GetIsTimeInRange(t[0], t[1]))
             continue;
-        RequestEntityModel_40d((CEntity*)e, mi, flags);
+        RequestEntityModel_40d(e, mi, flags);
     }
 }
 

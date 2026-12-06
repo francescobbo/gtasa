@@ -916,7 +916,7 @@ short CHandlingMgr::GetHandlingId(const char* name) {
 // derived car handling values
 // 0x6f85b0
 void CHandlingMgr::Func_6f85b0(tHandlingData* p) {
-    tHandlingData* car = (tHandlingData*)p;
+    tHandlingData* car = p;
     int gears = car->m_nPercentSubmerged & 0xff; // sic: the name of the local is Ghidra's; +0x20 is the percent submerged
     float a = car->m_transmissionData.m_EngineAcceleration * 0.0004f;
     car->m_transmissionData.m_EngineAcceleration = a;
@@ -1857,7 +1857,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
     at.x = local_2c[0];
     at.y = local_2c[1];
     at.z = local_2c[2];
-    ((CPhysical*)p2)->GetSpeedAtPoint((CVector*)local_38, at);
+    p2->GetSpeedAtPoint((CVector*)local_38, at);
     pf = (float*)CrossProduct((CVector*)local_44, (CVector*)vin, (CVector*)local_2c);
     r[0] = local_38[0] - (va.x + pf[0]);
     r[1] = local_38[1] - (pf[1] + va.y);

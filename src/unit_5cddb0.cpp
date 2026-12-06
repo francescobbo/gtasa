@@ -245,7 +245,7 @@ int LoadObject_5ce340(const char* l) {
     CBaseModelInfo* m = (CBaseModelInfo*)((flags & 0x1000) ? AddDamageAtomicModel_4d0850(id) : AddAtomicModel_4d0810(id));
     m->m_fDrawDistance = dist;
     m->m_nKey = HashKeyUpper(model);
-    ((CBaseModelInfo*)m)->SetTexDictionary(txd);
+    m->SetTexDictionary(txd);
     SetAtomicModelInfoFlags_5ce1b0(m, flags);
     return id;
 }
@@ -271,10 +271,10 @@ int LoadTimeObject_5ce4a0(const char* l) {
                    &off);
     }
     CBaseModelInfo* m = (CBaseModelInfo*)AddTimeModel_4d08d0(id);
-    CTimeInfo* t = (CTimeInfo*)((CBaseModelInfo*)m)->GetTimeInfo();
+    CTimeInfo* t = (CTimeInfo*)(m)->GetTimeInfo();
     m->m_fDrawDistance = dist;
     m->m_nKey = HashKeyUpper(model);
-    ((CBaseModelInfo*)m)->SetTexDictionary(txd);
+    m->SetTexDictionary(txd);
     t->on = (unsigned char)on;
     t->off = (unsigned char)off;
     SetAtomicModelInfoFlags_5ce1b0(m, flags);
@@ -294,9 +294,9 @@ int LoadWeaponObject_5ce640(const char* l) {
     CBaseModelInfo* m = (CBaseModelInfo*)AddWeaponModel_4d0950(id);
     m->m_nKey = HashKeyUpper(model);
     m->m_fDrawDistance = dist;
-    ((CBaseModelInfo*)m)->SetTexDictionary(txd);
-    ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anim);
-    ((CBaseModelInfo*)m)->SetColModel(&gColModel_9e0b50, false);
+    m->SetTexDictionary(txd);
+    m->SetAnimFile((int)(intptr_t)anim);
+    m->SetColModel(&gColModel_9e0b50, false);
     return id;
 }
 
@@ -310,8 +310,8 @@ int LoadClumpObject_5ce6c0(const char* l) {
         return -1;
     CBaseModelInfo* m = (CBaseModelInfo*)AddClumpModel_4d0990(id);
     m->m_nKey = HashKeyUpper(model);
-    ((CBaseModelInfo*)m)->SetTexDictionary(txd);
-    ((CBaseModelInfo*)m)->SetColModel(&gColModel_9e057c, false);
+    m->SetTexDictionary(txd);
+    m->SetColModel(&gColModel_9e057c, false);
     return id;
 }
 
@@ -328,9 +328,9 @@ int LoadAnimatedClump_5ce740(const char* l) {
         return -1;
     CBaseModelInfo* m = (CBaseModelInfo*)AddClumpModel_4d0990(id);
     m->m_nKey = HashKeyUpper(model);
-    ((CBaseModelInfo*)m)->SetTexDictionary(txd);
+    m->SetTexDictionary(txd);
     m->m_fDrawDistance = dist;
-    ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anim);
+    m->SetAnimFile((int)(intptr_t)anim);
     SetBaseModelInfoFlags(((char*)m), flags);
     unsigned short* f = &m->m_nFlags;
     if (flags & 0x20)
@@ -591,7 +591,7 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
                 col = m->m_pColModel;
             else {
                 CColModel* n = new CColModel;
-                ((CBaseModelInfo*)m)->SetColModel(n, true);
+                m->SetColModel(n, true);
             }
             switch (ver) {
                 case 0: LoadCollisionModel(gColBuffer_c510f0, col, name); break;
@@ -674,7 +674,7 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
                     case 3: LoadCollisionModelVer4(body, len - 0x18, col, name); break;
                 }
                 col->m_colSlot = (char)slot;
-                ((CBaseModelInfo*)mi)->SetColModel(col, true);
+                mi->SetColModel(col, true);
                 ColAccelAdd_5cd260(id, (int*)col);
             }
         }
@@ -717,7 +717,7 @@ void Func_5cf8a0(void* extra) {
         }
         CEntity* e = (CEntity*)(gInstances[i]);
         if (((char*)e)[0x34] || *(float*)((char*)((char*)gModelInfos[e->m_modelIndex]) + 0x18) * g_bfc538 > 300.0f)
-            ((CEntity*)e)->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
+            (e)->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances;
         CEntity* l = e->m_lod;
         if (l) {
@@ -997,7 +997,7 @@ extern CUpgradeLinks gUpgradeLinks;                // 0xbc5e00
 void AddWheelUpgrade_4d29e0(int cls, short model); // 0x4d29e0
 extern short gWheelUpgradeCount_bc5bb0[4];         // 0xbc5bb0
 static CBaseModelInfo* ModelByName_5d0(const char* name, int* id) {
-    return (CBaseModelInfo*)GetModelInfoByName(name, id);
+    return GetModelInfoByName(name, id);
 }
 
 void* RwMalloc(size_t size, int hint);                                                    // 0x778660
@@ -1402,7 +1402,7 @@ void Load2dEffect_5d2050(const char* l) {
     CBaseModelInfo* mi = gModelInfos[id];
     C2dEffectStore* st = Get2dEffectStore();
     C2dEffect* fx = &st->items[st->count++];
-    ((CBaseModelInfo*)mi)->Add2dEffect(((char*)fx));
+    mi->Add2dEffect(((char*)fx));
     fx->pos.x = x;
     fx->pos.y = y;
     fx->pos.z = z;
@@ -1572,7 +1572,7 @@ void LoadEntryExit_5d2980(const char* l) {
     }
     int i = AddEntryExit(x, y, z, angle, w, h, unused, ex, ey, ez, eangle, (char)area, flags, (char)c1,
                          (char)c2, c3, (char)c4, n);
-    CEntryExit* e = gEntryExits->flags[i].free ? 0 : (CEntryExit*)gEntryExits->objects + i;
+    CEntryExit* e = gEntryExits->flags[i].free ? 0 : gEntryExits->objects + i;
     for (unsigned bit = 1; bit <= 0x80; bit <<= 1)
         if (flags & bit)
             e->m_Flags |= bit;

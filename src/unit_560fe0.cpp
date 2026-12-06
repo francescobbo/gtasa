@@ -170,7 +170,7 @@ static inline CVector* PlayerPos_561(CPed* p) {
 // flag names unknown, the bit pattern is the asm's
 // 0x561590
 void CPlayerInfo::MakePlayerSafe(char on, float radius) {
-    CPlayerPed* ped = (CPlayerPed*)m_ped;
+    CPlayerPed* ped = m_ped;
     CPad* pad = ped->GetPad();
     CWanted* p1 = m_PlayerData.m_pWanted;
     if (on) {
@@ -185,10 +185,10 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
         ((CPed*)m_ped)->m_physicalFlags |= 0x100000;
         ((CPed*)m_ped)->m_physicalFlags |= 0x200000;
         (((CPed*)m_ped)->m_playerData)->m_nPlayerFlags &= ~0x10u;
-        ((CPlayerPed*)m_ped)->ClearAdrenaline();
+        m_ped->ClearAdrenaline();
         if (m_PlayerData.m_fTimeCanRun < 0.0f)
             m_PlayerData.m_fTimeCanRun = 0.0f;
-        ((CPedIntelligence*)((CPed*)m_ped)->m_intelligence)->ClearTasks(1, 0);
+        (((CPed*)m_ped)->m_intelligence)->ClearTasks(1, 0);
         CVector* v = PlayerPos_561((CPed*)m_ped);
         gFireManager.ExtinguishPoint(v->x, v->y, v->z, radius);
         v = PlayerPos_561((CPed*)m_ped);
@@ -198,7 +198,7 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
         v = PlayerPos_561((CPed*)m_ped);
         Func_57fba0(v->x, v->y, v->z, radius);
         Func_45f6b0();
-        ((CPlayerPed*)m_ped)->ClearWeaponTarget();
+        m_ped->ClearWeaponTarget();
         return;
     }
     ((char*)p1)[0x1e] &= ~4;
@@ -512,7 +512,7 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
             continue;
         if (Func_6f52f0())
             continue;
-        ((CPlayerInfo*)this)->EvaluateCarPosition((CVehicle*)veh, ped, dist, bestScore, best);
+        this->EvaluateCarPosition((CVehicle*)veh, ped, dist, bestScore, best);
     }
 }
 
@@ -548,7 +548,7 @@ void UpdateBikeStat_562(CVehicle* vehicle);            // 0x573b00
 bool Func_41cb00(int model);                           // 0x41cb00 (always false)
 extern char g_9e2366_562;                              // 0x9e2366
 static inline CTaskManager* TaskMgr_562(CPed* ped) { return &ped->m_intelligence->m_TaskMgr; }
-static inline CPedIntelligence* Intel_562(CPed* ped) { return (CPedIntelligence*)ped->m_intelligence; }
+static inline CPedIntelligence* Intel_562(CPed* ped) { return ped->m_intelligence; }
 typedef bool(__thiscall* VehPedTest_562)(CVehicle* veh, CPed* ped);
 typedef bool(__thiscall* VehIntTest_562)(CVehicle* veh, int a);
 // The enter/exit vehicle button part of 0x5626e0 (0x563249..0x563a10; every return rejoins at 0x563a17),
@@ -567,12 +567,12 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
         unsigned char status = (unsigned char)((char*)veh)[0x36] >> 3;
         if (status == 5 || status == 6 || veh->m_nDoorLock == 4)
             return;
-        CTask* active = (CTask*)TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
+        CTask* active = TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
         if (active && !active->MakeAbortable((CPed*)m_ped, 1, 0)) {
             field_d5 = 1;
             return;
         }
-        CVehicle* car = (CVehicle*)((CPed*)m_ped)->m_pVehicle;
+        CVehicle* car = ((CPed*)m_ped)->m_pVehicle;
         if (car->m_nVehicleType == 5) {
             CTask* t = new CTaskComplexLeaveCar(((CPed*)m_ped)->m_pVehicle, 0, 0, 1, 0);
             TaskMgr_562((CPed*)m_ped)->SetTask(t, 3, 0);
@@ -580,7 +580,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
             return;
         }
         if (!((VehIntTest_562)(*(void***)car)[0xe4 / 4])(car, 0)) {
-            car = (CVehicle*)((CPed*)m_ped)->m_pVehicle;
+            car = ((CPed*)m_ped)->m_pVehicle;
             if (!((VehPedTest_562)(*(void***)car)[0xe8 / 4])(car, (CPed*)m_ped)) {
                 if (!(*((unsigned char*)((CPed*)m_ped)->m_pVehicle + 0x36) & 0xf8))
                     field_d5 = 1;
@@ -597,7 +597,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
     // 0x563409: on foot
     if (ped->m_attachedTo)
         return;
-    CEntity* pickUp = ((CPlayerInfo*)this)->Func_5608f0(ped);
+    CEntity* pickUp = this->Func_5608f0(ped);
     CTask* simplest = TaskMgr_562((CPed*)m_ped)->GetSimplestActiveTask();
     CTask* t390 = Intel_562((CPed*)m_ped)->GetTaskHold(0);
     if (simplest->GetTaskType() == 0xfe || Intel_562((CPed*)m_ped)->GetTaskFighting())
@@ -605,7 +605,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
     if (t390 && *(int*)((char*)t390 + 8))
         return;
     if (pickUp) {
-        CTask* active = (CTask*)TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
+        CTask* active = TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
         if (active && !active->MakeAbortable((CPed*)m_ped, 1, 0))
             return;
         CTask* t = new CTaskComplexGoPickUpEntity(pickUp, 0x51);
@@ -648,12 +648,12 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
         // 0x56399d: boats, only without a driver
         if (veh->m_driver)
             return;
-        CTask* active = (CTask*)TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
+        CTask* active = TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
         if (active && !active->MakeAbortable((CPed*)m_ped, 1, 0))
             return;
-        t = new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
+        t = new CTaskComplexEnterCarAsDriver(veh);
     } else {
-        CTask* active = (CTask*)TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
+        CTask* active = TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
         if (active) {
             bool redirected = false;
             if (active->GetTaskType() == 0x10c && Intel_562((CPed*)m_ped)->GetTaskSwim()) {
@@ -674,7 +674,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
         }
         // 0x5637ff
         if (!gPlayerInfos[1].m_ped || g_9e2366_562) {
-            t = new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
+            t = new CTaskComplexEnterCarAsDriver(veh);
         } else {
             // two players: drive what the other one is entering / driving as passenger, and the reverse
             CPlayerInfo* otherPed = gPlayerInfos + (player + 1) % 2;
@@ -702,11 +702,11 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
             if (type10 == 0x2bc)
                 passenger = (char*)((CTaskComplexEnterCarAsPassenger*)t10)->m_Car; // task type 700
             if (driving == (char*)veh) {
-                t = new CTaskComplexEnterCarAsPassenger((CVehicle*)veh, 0, 0);
+                t = new CTaskComplexEnterCarAsPassenger(veh, 0, 0);
             } else {
                 if (passenger != (char*)veh && (driving || passenger))
                     return;
-                t = new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
+                t = new CTaskComplexEnterCarAsDriver(veh);
             }
         }
     }
@@ -874,7 +874,7 @@ void CPlayerInfo::Func_5626e0(int player) {
         m_fRoadDensityAroundPlayer = f;
     }
 
-    CPad* padB = (CPad*)pad;
+    CPad* padB = pad;
     ped = (CPed*)m_ped;
     if (!padB->GetTarget() && (ped->field_474 & 0x4000000) && !(ped->field_478 & 2) && (padB->ExitVehicleJustDown() || (field_d5 && padB->GetExitVehicle() && (((CPed*)m_ped)->m_nPedFlags & 0x100))))
         EnterExitButton_562((CPed*)m_ped, player);
@@ -937,11 +937,11 @@ void CPlayerInfo::Func_5626e0(int player) {
             }
         }
     } else if (0.0f < cur->m_movedDistance) {
-        CPedIntelligence* in = (CPedIntelligence*)((CPed*)m_ped)->m_intelligence;
+        CPedIntelligence* in = ((CPed*)m_ped)->m_intelligence;
         if (in->GetTaskSwim()) {
-            if (((CPad*)CPad::GetPad(0))->Func_550650() || ((CPad*)CPad::GetPad(0))->GetAccelerate())
+            if ((CPad::GetPad(0))->Func_550650() || (CPad::GetPad(0))->GetAccelerate())
                 IncrementStat_572cd0(0x1a, gPlayerInfos[(unsigned char)gPlayerIndex].m_ped->m_movedDistance);
-        } else if (((CPedIntelligence*)((CPed*)m_ped)->m_intelligence)->GetTaskJetPack())
+        } else if ((((CPed*)m_ped)->m_intelligence)->GetTaskJetPack())
             IncrementStat_572cd0(0xad, (float)(gTimeStep * 16.0));
         else
             IncrementStat_572cd0(3, gPlayerInfos[(unsigned char)gPlayerIndex].m_ped->m_movedDistance);
@@ -993,7 +993,7 @@ void CPlayerPedData::Func_564830() {
             *(int*)((char*)w + 0x22c) = 0;
             *(char**)((char*)w + 0x21c) = gPoliceScannerVtbl_8a9000;
         }
-        m_pWanted = (CWanted*)w;
+        m_pWanted = w;
     }
     m_pWanted->Func_57b490();
     if (!m_pPedClothesDesc) {
@@ -1002,7 +1002,7 @@ void CPlayerPedData::Func_564830() {
             ::new (c) CClothes();
         m_pPedClothesDesc = (CClothes*)c;
     }
-    ((CClothes*)m_pPedClothesDesc)->Init();
+    m_pPedClothesDesc->Init();
 }
 
 // the player info ctor: its ped data (+4, the CPlayerPedData ctor 0x562610, inlined in the original) then a few own fields
@@ -1492,7 +1492,7 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     CObject* obj = (CObject*)(pool[0] + slot * 0x19c);
     if (obj->m_objectType == 3) {
         WorldRemove(((char*)obj));
-        delete (CObject*)obj;
+        delete obj;
         return;
     }
     if (Func_76cd00(obj))
@@ -1502,9 +1502,9 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     WorldRemove(((char*)obj));
     memcpy(((void*)dst), ((char*)obj), 0x19c);
     WorldAdd((char*)dst);
-    ((CObject*)obj)->m_rwObject = 0;
-    delete (CObject*)obj;
-    ((CObject*)dst)->m_references = 0;
+    obj->m_rwObject = 0;
+    delete obj;
+    dst->m_references = 0;
 }
 
 // 0x565380

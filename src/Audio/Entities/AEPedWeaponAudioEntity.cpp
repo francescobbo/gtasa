@@ -51,11 +51,11 @@ void CAEPedWeaponAudioEntity::Terminate() {
 
 // 0x4f1d60
 void CAEPedWeaponAudioEntity::Service() {
-    if (m_ped && !(m_ped->m_nPedFlags & 0x100) && !((CPedIntelligence*)m_ped->m_intelligence)->GetTaskSwim()) {
+    if (m_ped && !(m_ped->m_nPedFlags & 0x100) && !(m_ped->m_intelligence)->GetTaskSwim()) {
         CPed* ped = m_ped; // reloaded after the call, as the original does
         int* w = (int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
         if (w && *w == 0x25) {
-            PlayFlameThrowerIdleGasLoop((CPed*)ped);
+            PlayFlameThrowerIdleGasLoop(ped);
             return;
         }
     }

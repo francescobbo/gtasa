@@ -563,7 +563,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             break;
         case 5:
             if (field_84[3] + 300U < gTimeMs)
-                PlayMiniGunStopSound((CEntity*)s->m_PhysicalEntity);
+                PlayMiniGunStopSound(s->m_PhysicalEntity);
             if (m_MiniGunState != 0 && m_MiniGunState != 1) {
                 s->StopSoundAndForget();
                 *(char*)&field_7c = 0; // +0x7c used as a byte here
@@ -572,7 +572,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             break;
         case 6:
             if (field_84[3] + 300U < gTimeMs)
-                PlayMiniGunStopSound((CEntity*)s->m_PhysicalEntity);
+                PlayMiniGunStopSound(s->m_PhysicalEntity);
             if (m_MiniGunState != 1) {
                 s->StopSoundAndForget();
                 ((char*)&field_7c)[1] = 0; // +0x7d
@@ -635,7 +635,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                         s->m_Speed = v;
                 }
                 if (field_84[4] + 300U < now) {
-                    PlayChainsawStopSound((CEntity*)s->m_PhysicalEntity);
+                    PlayChainsawStopSound(s->m_PhysicalEntity);
                     return;
                 }
             }

@@ -506,7 +506,7 @@ void CAESound::Initialise(short slot, short sfx, void* owner, CVector position, 
 void CAESound::UpdateParameters(int playPos) {
     if (m_Flags & 0x80) {
         if (m_PhysicalEntity) {
-            CEntity* e = (CEntity*)m_PhysicalEntity;
+            CEntity* e = m_PhysicalEntity;
             CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             SetPosition(*p);
         } else

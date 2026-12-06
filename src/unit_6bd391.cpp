@@ -111,7 +111,7 @@ chosen:
     if (!m_pSubTask->MakeAbortable(ped, 1, 0))
         return sub;
     if (type == 0x2bd) {
-        CEventVehicleToSteal ev((CVehicle*)ped->m_pVehicle);
+        CEventVehicleToSteal ev(ped->m_pVehicle);
         ped->m_intelligence->GetEventGroup()->Add(&ev, false);
         return new CTaskSimpleScratchHead();
     }
@@ -152,7 +152,7 @@ unsigned int* CTaskComplexCopInCar::Func_6bd3c0(unsigned char param_2) {
 // it sets (8 or 0) on the frame, which is not reproduced here.
 void* CTaskComplexCopInCar::CreateFirstSubTask(void* ped) {
     try {
-        ((CPedIntelligence*)((CPed*)ped)->m_intelligence)->SetPedDecisionMakerType(6);
+        (((CPed*)ped)->m_intelligence)->SetPedDecisionMakerType(6);
         if (m_Cop == 0)
             m_IsDriver = 1;
         if (m_IsDriver == 0) {
@@ -248,7 +248,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
     CWanted* w = FindPlayerWanted(-1);
     if (w->m_WantedLevel == 0)
         return 0;
-    if (((CWanted*)w)->CanCopJoinPursuit((CPed*)(intptr_t)P) == 0 || (*(unsigned char*)(T[2] + 0xc) & 4) == 0) {
+    if (w->CanCopJoinPursuit((CPed*)(intptr_t)P) == 0 || (*(unsigned char*)(T[2] + 0xc) & 4) == 0) {
         HoldSub_6bd510(T, TB);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
@@ -550,8 +550,8 @@ void* CTaskComplexArrestPed::CreateFirstSubTask(void* p) {
             }
             return Tail20_6be(t);
         }
-        if (!((CVehicle*)X)->IsUpsideDown()) {
-            if (!((CVehicle*)X)->IsOnItsSide())
+        if (!X->IsUpsideDown()) {
+            if (!X->IsOnItsSide())
                 return (void*)t->Func_6ba090(0x2d2, P);
         }
         return Tail20_6be(t);

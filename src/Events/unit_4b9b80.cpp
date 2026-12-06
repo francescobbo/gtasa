@@ -34,20 +34,20 @@ bool CEventAreaCodes::AffectsPed(void* p) {
     CPed* target = 0;
     CTask* t = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(1000);
     if (t) {
-        target = (CPed*)((CTaskComplexKillPedOnFoot*)t)->m_PedToKill;
+        target = ((CTaskComplexKillPedOnFoot*)t)->m_PedToKill;
         if (target != field_c) {
             t = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x44d);
             if (t)
-                target = (CPed*)((CTaskComplexArrestPed*)t)->m_PedToArrest;
+                target = ((CTaskComplexArrestPed*)t)->m_PedToArrest;
         }
     }
     if (target != field_c)
         return false;
     if (field_c->GetIntelligence()->Func_61d280(0x3a4))
         return true;
-    CEntity* v = (CEntity*)ped->m_pContactEntity;
+    CEntity* v = ped->m_pContactEntity;
     if (v) {
-        CEntity* v2 = (CEntity*)field_c->m_pContactEntity;
+        CEntity* v2 = field_c->m_pContactEntity;
         if (v2 && v->m_areaCode == v2->m_areaCode)
             return false;
     }
@@ -55,10 +55,10 @@ bool CEventAreaCodes::AffectsPed(void* p) {
         return false;
     if (!ped->IsAlive())
         return false;
-    v = (CEntity*)ped->m_pContactEntity;
+    v = ped->m_pContactEntity;
     if (v && v->m_areaCode == 13)
         return false;
-    v = (CEntity*)field_c->m_pContactEntity;
+    v = field_c->m_pContactEntity;
     if (v && v->m_areaCode == 13)
         return false;
     return true;

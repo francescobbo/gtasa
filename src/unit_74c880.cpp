@@ -1481,7 +1481,7 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a5
 // (px, py) and the collision there is loaded
 // 0x751420
 void C3dMarker::FixGroundZ(float px, float py, float pz, float size) {
-    CVector* p = (CVector*)&mat.pos;
+    CVector* p = &mat.pos;
     if (groundX == (short)p->x && groundY == (short)mat.pos.y)
         return;
     float dy = py - mat.pos.y;
@@ -2173,8 +2173,8 @@ void RenderMirror() {
         gWeaponPedsForPC.RemoveAll();
         gRenderingMirror = 0;
         RwCameraEndUpdate(((char*)gRwCamera));
-        gRwCamera->frameBuffer = (RwRaster*)r;
-        gRwCamera->zBuffer = (RwRaster*)z;
+        gRwCamera->frameBuffer = r;
+        gRwCamera->zBuffer = z;
         gCamera.RestoreCameraAfterMirror();
     }
 }
@@ -2214,7 +2214,7 @@ void SetupMirrors() {
         gMirrorsInit = false;
         FreeMirrorRasters_753();
     }
-    CVehicle* veh = (CVehicle*)(FindPlayerVehicle(-1, false));
+    CVehicle* veh = (FindPlayerVehicle(-1, false));
     CMirrorZone* z;
     if (veh && (veh->m_nVehicleSubType == 3 || veh->m_nVehicleSubType == 4))
         goto none;

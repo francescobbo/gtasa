@@ -41,17 +41,17 @@ bool CTaskSimpleCarWaitToSlowDown::ProcessPed(void* ped) {
     if (!v || m_SlowType == 2)
         return true;
     CPed* driver = v->m_driver;
-    if (driver && !driver->IsPlayer() && ped == ((CVehicle*)m_TargetVehicle)->m_driver) {
+    if (driver && !driver->IsPlayer() && ped == m_TargetVehicle->m_driver) {
         ((char*)m_TargetVehicle)[0x3d0] = 0;
         ((char*)m_TargetVehicle)[0x3ba] = 0;
     }
     switch (m_SlowType) {
         case 0:
-            if (((CVehicle*)m_TargetVehicle)->CanPedStepOutCar(0))
+            if (m_TargetVehicle->CanPedStepOutCar(0))
                 return true;
-            return ((CVehicle*)m_TargetVehicle)->CanPedJumpOutCar((intptr_t)ped);
+            return (m_TargetVehicle)->CanPedJumpOutCar((intptr_t)ped);
         case 1:
-            return ((CVehicle*)m_TargetVehicle)->CanPedStepOutCar(0);
+            return (m_TargetVehicle)->CanPedStepOutCar(0);
     }
     return false;
 }

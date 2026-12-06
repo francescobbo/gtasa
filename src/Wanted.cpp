@@ -66,7 +66,7 @@ void CPlaceName::Process() {
     }
     CZone* zone = (CZone*)FindSmallestZone(pos, 0);
     if (!zone) {
-        m_pZone = (CZone*)zone;
+        m_pZone = zone;
         m_nAdditionalTimer = 0;
     }
     CZone* cur = m_pZone;
@@ -74,7 +74,7 @@ void CPlaceName::Process() {
         if (m_nAdditionalTimer)
             m_nAdditionalTimer -= 1;
     } else {
-        m_pZone = (CZone*)zone;
+        m_pZone = zone;
         m_nAdditionalTimer = 250;
     }
     if (m_pZone)
@@ -660,7 +660,7 @@ CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2) {
     do {
         iVar1 = param_2[iVar6];
         if (iVar1 != 0) {
-            bool alive = ((CPed*)(iVar1))->IsAlive();
+            bool alive = ((iVar1))->IsAlive();
             iVar1 = param_2[iVar6];
             if (!alive) {
                 return iVar1;

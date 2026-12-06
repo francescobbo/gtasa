@@ -65,7 +65,7 @@ bool CTaskSimpleAchieveHeading::MakeAbortable(void* p, int priority, void* ev) {
 // slot 5 has a task or the parent is 0x395 / 0x3ab)
 // 0x6915d0
 void CTaskSimpleAchieveHeading::SetUpIK(CPed* p) {
-    CPed* ped = (CPed*)p;
+    CPed* ped = p;
     CPad* pad = CPad::GetPad(0);
     if ((char*)ped == (char*)FindPlayerPed(-1) &&!*(short*)((char*)pad + 0x10e))
         return;
@@ -160,7 +160,7 @@ void CTaskComplexGoToPointAndStandStill::SelectMoveState(CTaskSimpleGoToPoint* t
 // at most 16); 0xca: pause; 0x2c0: leave the car; 0x384: go to the point
 // 0x691a00
 CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
-    CPed* ped = (CPed*)p;
+    CPed* ped = p;
     if (type == 0xcb) {
         if (m_bStopExactly && m_pSubTask && m_pSubTask->GetTaskType() == 0x384) {
             CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -292,11 +292,11 @@ CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming() {
 CTask* CTaskComplexGoToPointAiming::CreateSubTask(int type) {
     switch (type) {
         case 0x387:
-            return new CTaskComplexGoToPointAndStandStill(m_moveState, (CVector*)&m_movePos, m_moveTargetRadius, m_slowDownDistance, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(m_moveState, &m_movePos, m_moveTargetRadius, m_slowDownDistance, 0, 0);
         case 0x3fc:
             if (GetTaskType() == 0x385)
-                return new CTaskSimpleGunControl((CEntity*)m_aimAtEntity, &m_aimPos, 0, 3, 1, 600000);
-            return new CTaskSimpleGunControl((CEntity*)m_aimAtEntity, &m_aimPos, 0, 0, 1, 600000);
+                return new CTaskSimpleGunControl(m_aimAtEntity, &m_aimPos, 0, 3, 1, 600000);
+            return new CTaskSimpleGunControl(m_aimAtEntity, &m_aimPos, 0, 0, 1, 600000);
     }
     return 0;
 }
@@ -311,7 +311,7 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
                                              ped->GetCurrentWeaponSkill());
     if (m_newTargetSet & 1)
         return CreateFirstSubTask(ped);
-    CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
+    CPedIntelligence* intel = ped->m_intelligence;
     CTaskManager* mgr = &ped->m_intelligence->m_TaskMgr;
     switch (m_pSubTask->GetTaskType()) {
         case 0x3fc:
@@ -342,12 +342,12 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
             ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&m_movePos, 0.5f, 2.0f, 0);
             if ((info->flags >> 1) & 1) {
                 if (!mgr->GetTaskSecondary(0)) {
-                    mgr->SetTaskSecondary(new CTaskSimpleUseGun((CEntity*)m_aimAtEntity, m_aimPos, 1, 1, 0), 0);
+                    mgr->SetTaskSecondary(new CTaskSimpleUseGun(m_aimAtEntity, m_aimPos, 1, 1, 0), 0);
                 } else if (intel->GetTaskUseGun()) {
                     if (GetTaskType() == 0x385 && (rand() & 0x3f) == 0)
-                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, (CEntity*)m_aimAtEntity, 2);
+                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, m_aimAtEntity, 2);
                     else
-                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, (CEntity*)m_aimAtEntity, 1);
+                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, m_aimAtEntity, 1);
                 } else {
                     mgr->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
                 }

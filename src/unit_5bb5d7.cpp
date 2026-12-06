@@ -1494,7 +1494,7 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothes* old, int a4)
     gPlayerImgDir.ReadDirFile("MODELS\\PLAYER.IMG");
     for (int s = 0; s < 5; s++)
         if (!desc->field_0[s])
-            ((CClothes*)desc)->Func_5bb660(gDefaultClothes_943634[s], s);
+            (desc)->Func_5bb660(gDefaultClothes_943634[s], s);
     gOldDesc_c4ece0 = old;
     if (!old) {
         gRebuildFatMuscle_9436a0 = 1;

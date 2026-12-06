@@ -206,7 +206,7 @@ void CPlaceName::Func_57ab70() {
     int iVar1;
 
     if (m_pZone != (CZone*)0x0) {
-        iVar1 = ((CZone*)m_pZone)->Func_585a00();
+        iVar1 = m_pZone->Func_585a00();
         Func_594c80((int)(iVar1), (int)(0));
         return;
     }

@@ -609,7 +609,7 @@ bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, 
 bool DiskTriangleHit_4123f0(CColPoint* tmp, CMatrix* m, const char* disk, CColPoint* cp, char* lineHit, float* lineDist, CColPoint* linePoint) {
     const float* d = (const float*)disk;
     CVector t;
-    CVector p = *MultiplyMatrixWithVector(&t, m, (CVector*)&tmp->point);
+    CVector p = *MultiplyMatrixWithVector(&t, m, &tmp->point);
     CVector n = *Multiply3x3_MV(&t, m, &tmp->normal);
     if (fabs(d[6] * n.y + d[5] * n.x + d[7] * n.z) < 0.77f) {
         CVector r;
@@ -1816,7 +1816,7 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
 // 0x417100
 void ColModelGetTrianglePlanes(CColModel* m) {
     if (m->m_pColData)
-        ColDataGetTrianglePlanes_4149b0((CColData*)m->m_pColData);
+        ColDataGetTrianglePlanes_4149b0(m->m_pColData);
 }
 
 // ProcessColModels scratch (statics of 0x417140; names from use). Sphere records are 0x14 bytes
@@ -1870,7 +1870,7 @@ static void SetSurfaceA_417(CColPoint* cp, const char* s) {
 // 0x417120
 void Func_417120(CColModel* p0) {
     if (p0->m_pColData) {
-        ColDataFreePlanes((CColData*)p0->m_pColData);
+        ColDataFreePlanes(p0->m_pColData);
     }
 }
 
@@ -2268,7 +2268,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     CColSphere sa, sb;
     sa.Set_41aa80(sphere[3], local.start, 0, 0, 0xff);
     sb.Set_41aa80(sphere[3], local.end, 0, 0, 0xff);
-    CColModel* cm = (CColModel*)(((CEntity*)e)->GetColModel());
+    CColModel* cm = (CColModel*)(e->GetColModel());
     CColData* data = cm->m_pColData;
     if (!(char*)data)
         return false;

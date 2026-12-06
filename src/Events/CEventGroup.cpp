@@ -21,7 +21,7 @@ void CEventGroup::Flush(bool keep) {
         for (int i = 0; i < m_count; i++) {
             CEvent* e = m_events[i];
             if (e->GetEventType() == 0x20) {
-                CTask* t = (CTask*)((CEventScriptCommand*)e)->m_task; // type 0x20 is CEventScriptCommand
+                CTask* t = ((CEventScriptCommand*)e)->m_task; // type 0x20 is CEventScriptCommand
                 if (t && t->GetTaskType() == 0xf3) {
                     kept = m_events[i];
                     m_events[i] = 0;
@@ -106,7 +106,7 @@ bool CEventGroup::Func_4b2d00(CEvent* e) {
     if (!e)
         return true;
     for (int i = 0; i < m_count; i++) {
-        CEvent* c = (CEvent*)m_events[i];
+        CEvent* c = m_events[i];
         if (e->GetEventType() == c->GetEventType())
             return true;
     }
@@ -117,8 +117,8 @@ bool CEventGroup::Func_4b2d00(CEvent* e) {
 CEvent* CEventGroup::GetEventOfType(int type) {
     CEvent* r = 0;
     for (int i = 0; i < m_count; i++) {
-        if (type == ((CEvent*)m_events[i])->GetEventType()) {
-            r = (CEvent*)m_events[i];
+        if (type == (m_events[i])->GetEventType()) {
+            r = m_events[i];
             break;
         }
     }
@@ -128,7 +128,7 @@ CEvent* CEventGroup::GetEventOfType(int type) {
 // 0x4b2de0
 void CEventGroup::TickEvents() {
     for (int i = 0; i < m_count; i++)
-        ((CEvent*)m_events[i])->field_4++;
+        (m_events[i])->field_4++;
 }
 
 // 0x4b2e00
@@ -149,7 +149,7 @@ void CEventGroup::Compact() {
 // 0x4b2e60
 void CEventGroup::RemoveInvalidEvents(bool onlyScript) {
     for (int i = 0; i < m_count; i++) {
-        CEvent* e = (CEvent*)m_events[i];
+        CEvent* e = m_events[i];
         if (e && (!(char)e->IsValid(m_pPed) || (onlyScript && e->GetEventType() != 0x20))) {
             delete e;
             m_events[i] = 0;
@@ -163,14 +163,14 @@ CEvent* CEventGroup::GetHighestPriorityEvent() {
     CEvent* best = 0;
     int bestPri = -1;
     for (int i = 0; i < m_count; i++) {
-        CEvent* e = (CEvent*)m_events[i];
+        CEvent* e = m_events[i];
         int pri = e->GetEventPriority();
         if (e->GetEventType() == 0x20) {
-            if (pri > bestPri && ((CEvent*)m_events[i])->AffectsPed(m_pPed)) {
+            if (pri > bestPri && (m_events[i])->AffectsPed(m_pPed)) {
                 best = e;
                 bestPri = pri;
             }
-        } else if (pri >= bestPri && ((CEvent*)m_events[i])->AffectsPed(m_pPed)) {
+        } else if (pri >= bestPri && (m_events[i])->AffectsPed(m_pPed)) {
             bestPri = pri;
             best = e;
         }
@@ -183,8 +183,8 @@ CEvent* CEventGroup::GetHighestPriorityEvent() {
 bool CEventGroup::HasScriptCommandOfTaskType(int taskType) {
     bool found = false;
     for (int i = 0; i < m_count; i++) {
-        if (m_events[i] && ((CEvent*)m_events[i])->GetEventType() == 0x20) {
-            CTask* t = (CTask*)((CEventScriptCommand*)m_events[i])->m_task;
+        if (m_events[i] && (m_events[i])->GetEventType() == 0x20) {
+            CTask* t = ((CEventScriptCommand*)m_events[i])->m_task;
             if (t && t->GetTaskType() == taskType) {
                 found = true;
                 break;
@@ -198,7 +198,7 @@ bool CEventGroup::HasScriptCommandOfTaskType(int taskType) {
 void CEventGroup::AddToEventHandler(char* group) {
     CPedGroupIntelligence* h = (CPedGroupIntelligence*)(group + 0x30);
     for (int i = 0; i < m_count; i++) {
-        CEvent* c = ((CEvent*)m_events[i])->Clone();
+        CEvent* c = (m_events[i])->Clone();
         h->AddEvent(c);
         if (c)
             delete c;
@@ -211,7 +211,7 @@ extern float Func_4b37b0(float a, float b); // 0x4b37b0
 float CEventGroup::Func_4b3030(void* entity, CVector* pos) {
     float total = 0.0f;
     for (int i = 0; i < m_count; i++) {
-        CEvent* e = (CEvent*)m_events[i];
+        CEvent* e = m_events[i];
         if (e->GetSourceEntity() == entity || entity == 0) {
             float level = ((CEventEditableResponse*)e)->Func_4ba280(entity, pos);
             if (level > 0.0f) {
@@ -229,7 +229,7 @@ CEventGroup::~CEventGroup() { Flush(false); }
 void CEventGroup::CopyToPed(char* ped) {
     CEventGroup* g = ((CPed*)ped)->m_intelligence->GetEventGroup();
     for (int i = 0; i < m_count; i++) {
-        CEvent* c = ((CEvent*)m_events[i])->Clone();
+        CEvent* c = (m_events[i])->Clone();
         g->Add(c, false);
         if (c)
             delete c;

@@ -75,7 +75,7 @@ bool CTaskComplexGangFollower::MakeAbortable(void* ped, int priority, void* ev) 
 
 // 0x687390
 CTask* CTaskComplexGangFollower::Clone() {
-    CTaskComplexGangFollower* t = new CTaskComplexGangFollower(field_c, (CPed*)field_10, field_3c, field_20, field_38);
+    CTaskComplexGangFollower* t = new CTaskComplexGangFollower(field_c, field_10, field_3c, field_20, field_38);
     t->bit2 = bit2;
     return t;
 }
@@ -111,8 +111,8 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
     if (m_pSubTask->GetTaskType() == 0x2c5)
         return m_pSubTask;
     CAnimBlendAssociation* walk = GetAssociation(ped->m_rwObject, 0);
-    CPed* leader = (CPed*)field_10;
-    int m = ((CPedIntelligence*)leader->m_intelligence)->GetMoveStateFromGoToTask();
+    CPed* leader = field_10;
+    int m = (leader->m_intelligence)->GetMoveStateFromGoToTask();
     bool running = m == 4 || m == 6 || m == 7;
     field_20 = Func_687420();
     CVector* lp = Pos_687(leader);
@@ -229,13 +229,13 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         float fi = (float)RandomRange(0, 8);
         CPed* who = field_c->membership.members[(int)fi]; // 0x6120c0 inlined: index 7 is the leader
         if (who == ped)
-            who = (CPed*)field_10;
+            who = field_10;
         if (who)
             gIkMgr.Func_636750("TaskGangFollower", ped, who, (int)t, 5, 0, 1, 0.15f, 500, 3, 0);
     }
     if (!bit0 || ped->m_nMoveState >= 6)
         return m_pSubTask;
-    CEntity* held = (CEntity*)(((CPed*)ped)->GetHeldEntity());
+    CEntity* held = (ped->GetHeldEntity());
     if (held) {
         char* a1 = (char*)GetAssociation(ped->m_rwObject, 0x12b);
         CAnimBlendAssociation* a2 = GetAssociation(ped->m_rwObject, 0x12c);
@@ -260,7 +260,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
             if (anim)
                 return m_pSubTask;
             CPed* partner = Func_687150(ped, field_c);
-            if (!partner || ((CPed*)partner)->GetHeldEntity() || partner->m_weapons[partner->m_currentWeaponSlot].type)
+            if (!partner || partner->GetHeldEntity() || partner->m_weapons[partner->m_currentWeaponSlot].type)
                 return m_pSubTask;
             int model = held->m_modelIndex;
             if (model == gModelId_93ffb0) {
@@ -289,7 +289,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         }
         return m_pSubTask;
     }
-    if (((CPed*)ped)->IsPlayingHandSignalAnim() || tm->GetTaskSecondary(4))
+    if (ped->IsPlayingHandSignalAnim() || tm->GetTaskSecondary(4))
         return m_pSubTask;
     int r = RandomRange(0, 500);
     if ((unsigned)(r - 0x33) <= 4) {

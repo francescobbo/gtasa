@@ -192,7 +192,7 @@ long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
 
     bVar1 = gMeleeCombos[this->m_nComboSet - 4].damage[this->field_25];
     local_8 = (float)bVar1;
-    bVar3 = ((CPed*)(param_2))->IsPlayer();
+    bVar3 = ((param_2))->IsPlayer();
     if (!bVar3) {
         iVar2 = *(int*)((intptr_t)(void*)param_2 + *(char*)((intptr_t)(void*)param_2 + 0x718) * 0x1c + 0x5a0);
         if (iVar2 == 1) {

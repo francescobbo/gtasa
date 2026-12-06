@@ -35,14 +35,14 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
         CPed* m = *slot;
         if (!m)
             continue;
-        CVehicle* v = (CVehicle*)m->m_pVehicle;
-        if (!v || !(m->m_nPedFlags & 0x100) || v != (CVehicle*)group->membership.leader->m_pVehicle) {
+        CVehicle* v = m->m_pVehicle;
+        if (!v || !(m->m_nPedFlags & 0x100) || v != group->membership.leader->m_pVehicle) {
             CTask* t = m->GetIntelligence()->Func_61d280(0x2ce);
-            if (!t || !(v = (CVehicle*)((CTaskComplexEnterCarAsPassengerWait*)t)->m_Car) /* 0x2ce */) {
+            if (!t || !(v = ((CTaskComplexEnterCarAsPassengerWait*)t)->m_Car) /* 0x2ce */) {
                 t = m->GetIntelligence()->Func_61d280(0x2bc);
                 if (!t)
                     continue;
-                v = (CVehicle*)((CTaskComplexEnterCar*)t)->m_Car; // 0x2bc: as passenger
+                v = ((CTaskComplexEnterCar*)t)->m_Car; // 0x2bc: as passenger
             }
         }
         if (!v)
@@ -375,7 +375,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // 0x617090
 CTaskAllocator* Func_617090(CEvent* e, CPedGroup* group, CPed* p) {
     CEventPlayerCommandToGroup* c = (CEventPlayerCommandToGroup*)e;
-    CPed* target = (CPed*)c->field_18;
+    CPed* target = c->field_18;
     switch (c->field_14) {
         case 2:
             return Func_615730(e, group, p);

@@ -305,7 +305,7 @@ bool CTrailer::SetTowLink(int a0, int a1) {
     m_typeStatus = (m_typeStatus & 7) | 0x50;
     CVehicle** slot = &m_pTowingVehicle;
     *slot = (CVehicle*)other;
-    ((CEntity*)other)->RegisterReference((CEntity**)slot);
+    other->RegisterReference((CEntity**)slot);
     int* slot2 = (int*)((char*)other + 0x4c8);
     *slot2 = (intptr_t)this;
     ((CEntity*)this)->RegisterReference((CEntity**)slot2);
@@ -389,22 +389,22 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     if (this->m_pTowingVehicle == other || this->m_pVehicleBeingTowed == other) {
         sVar12 = local_8->m_nNumTriangles;
         local_8->m_nNumTriangles = 0;
-        CColModel* o = (CColModel*)((CEntity*)other)->GetColModel();
+        CColModel* o = (CColModel*)(other)->GetColModel();
         sVar5 = o->m_pColData->m_nNumTriangles;
-        o = (CColModel*)((CEntity*)other)->GetColModel();
+        o = (CColModel*)(other)->GetColModel();
         o->m_pColData->m_nNumTriangles = 0;
     }
     if (other->m_matrix == 0) {
-        ((CEntity*)other)->AllocateMatrix();
+        other->AllocateMatrix();
         ((CSimpleTransform*)((char*)other + 0x4))->UpdateMatrix((CMatrix*)other->m_matrix);
     }
     CMatrix* local_18 = this->m_matrix;
     int local_c;
     CColPoint local_144[6]; // 4 contact points then 2 more
     local_c = ProcessColModels_417140(local_18, local_10, other->m_matrix,
-                                      (CColModel*)((CEntity*)other)->GetColModel(), param3, local_144, local_3c, false);
+                                      (CColModel*)(other)->GetColModel(), param3, local_144, local_3c, false);
     if (sVar12 > -1) local_8->m_nNumTriangles = sVar12;
-    if (sVar5 > -1) ((CColModel*)((CEntity*)other)->GetColModel())->m_pColData->m_nNumTriangles = sVar5;
+    if (sVar5 > -1) ((CColModel*)(other)->GetColModel())->m_pColData->m_nNumTriangles = sVar5;
 
     if (local_8->field_6 == 0) {
         local_8->field_6 = 6;
@@ -424,8 +424,8 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
                 ((unsigned char*)&field_574)[i] = src[0x1d]; // the four lighting bytes of CVehicle::field_574 (an int in the header)
                 bVar6 = *((unsigned char*)other + 0x36) & 7;
                 if (bVar6 == 2 || bVar6 == 4) {
-                    slot[0] = (CEntity*)other;
-                    ((CEntity*)other)->RegisterReference(slot);
+                    slot[0] = other;
+                    other->RegisterReference(slot);
                     float* pos = (float*)((CPlaceable*)other)->GetPosition();
                     local_2c[2] = *(float*)(src - 0x8) - pos[0];
                     float fVar1 = *(float*)(src - 0x4);
@@ -440,7 +440,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
                 }
                 m_nContactSurface = src[0x1b];
                 if ((*((unsigned char*)other + 0x36) & 7) == 1) {
-                    this->m_pEntityWeAreOn = (CEntity*)other;
+                    this->m_pEntityWeAreOn = other;
                     unsigned int* f1c = &m_flags;
                     unsigned int o1c = other->m_flags;
                     *f1c = *f1c ^ ((*f1c ^ o1c) & 0x40000000);

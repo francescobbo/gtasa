@@ -145,7 +145,7 @@ CTaskComplexCopInCar::~CTaskComplexCopInCar() {
 CTask* CTaskSimpleArrestPed::Clone() { return new CTaskSimpleArrestPed(m_Ped); }
 
 // 0x6b9df0
-CTask* CTaskComplexArrestPed::Clone() { return new CTaskComplexArrestPed((CPed*)m_PedToArrest); }
+CTask* CTaskComplexArrestPed::Clone() { return new CTaskComplexArrestPed(m_PedToArrest); }
 
 // 0x6b9e80
 CTask* CTaskComplexPolicePursuit::Clone() { return new CTaskComplexPolicePursuit(); }
@@ -174,23 +174,23 @@ static inline int CurrentSlot_6b8810(void* ped) {
 // 0x6b8cf0
 // __stdcall in the original (ret 4): the ped is its one argument, which the header's member form cannot express.
 void CTaskComplexPolicePursuit::Func_6b8cf0(CPed* ped) {
-    CWanted* wanted = (CWanted*)FindPlayerWanted(-1);
+    CWanted* wanted = FindPlayerWanted(-1);
     if (wanted->m_WantedLevel < 2 || CurrentSlot_6b8810(((void*)ped)) != 0) {
         if (wanted->m_WantedLevel != 1) return;
         if (At_6b8810(FindPlayerPed(-1), 0x568) != 0) return;
         if (At_6b8810(((void*)ped), 0x530) == 0x31) return;
-        if (((CPed*)ped)->Func_5fb3e0(3)) {
+        if (ped->Func_5fb3e0(3)) {
             if (GetWeaponInfo_7771e0(CurrentSlot_6b8810(FindPlayerPed(-1)), 1)->fireType != 1 &&
                 GetWeaponInfo_7771e0(CurrentSlot_6b8810(FindPlayerPed(-1)), 1)->fireType != 2) {
-                ((CPed*)ped)->SetCurrentWeapon(3);
+                ped->SetCurrentWeapon(3);
                 return;
             }
         }
     }
-    if (((CPed*)ped)->Func_5fb3e0(0x19))
-        ((CPed*)ped)->SetCurrentWeapon(0x19);
+    if (ped->Func_5fb3e0(0x19))
+        (ped)->SetCurrentWeapon(0x19);
     else
-        ((CPed*)ped)->SetCurrentWeapon(0x16);
+        (ped)->SetCurrentWeapon(0x16);
 }
 
 // 0x6b8e00
@@ -223,8 +223,8 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(void* ped) {
     }
     CPed** slot = &field_14;
     if (*slot) ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
-    CWanted* wanted = (CWanted*)FindPlayerWanted(-1);
-    if (best &&((CWanted*)wanted)->SetPursuitCop(ped)) {
+    CWanted* wanted = FindPlayerWanted(-1);
+    if (best &&wanted->SetPursuitCop(ped)) {
         *slot = (CPed*)best;
         ((CEntity*)best)->RegisterReference((CEntity**)slot);
         return true;
@@ -240,7 +240,7 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(void* ped) {
 unsigned int CTaskComplexCopInCar::Func_6b9200(int taskType, void* ent, char force) {
     if (!force && m_pSubTask) {
         CTask* sub = m_pSubTask;
-        if (((CTask*)sub)->GetTaskType() == taskType) return (unsigned int)(uintptr_t)m_pSubTask;
+        if (sub->GetTaskType() == taskType) return (unsigned int)(uintptr_t)m_pSubTask;
     }
     void* owner = (void*)(intptr_t)field_c;
     void* tgt = *(void**)((char*)ent + 0x58c);
@@ -443,7 +443,7 @@ static inline bool CurWeapon_76dcb0(CPed* ped) {
 // plus a margin (read in the asm from the ped's vehicle's model info).
 CTask* CTaskComplexPolicePursuit::CreateSubTask(int type, CPed* ped) {
     if (type == 0x38b) {
-        CVehicle* veh = ((CPed*)ped)->m_pVehicle;
+        CVehicle* veh = ped->m_pVehicle;
         float radius = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphereRadius;
         radius = (float)(radius + g_8a1dc0);
         return new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)veh, 50000, 1000, radius, g_8a37f8, g_8a37f8, true, true);
@@ -459,7 +459,7 @@ CTask* CTaskComplexPolicePursuit::CreateSubTask(int type, CPed* ped) {
 
 // 0x6ba090
 unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
-    CTaskComplexArrestPed* self = (CTaskComplexArrestPed*)this;
+    CTaskComplexArrestPed* self = this;
     CPed* ped = self->m_PedToArrest;
     float* pfVar3;
     float* pfVar6;
@@ -568,7 +568,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
                 }
             L716:
                 if (CurWeapon_76dcb0(ped) != 0) {
-                    pedc = (CPed*)ped;
+                    pedc = ped;
                     pedc->SetCurrentWeapon(pedc->Func_5fb3e0(0x19) ? 0x19 : 0x16);
                 }
                 goto L93d;
@@ -610,7 +610,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     if (b->m_nVehicleType == 5 || b->m_nVehicleSubType == 4 || b->m_nVehicleSubType == 3)
         goto L716;
     if (CurWeapon_76dcb0(ped) == 0) {
-        if (((CWanted*)FindPlayerWanted(-1))->IsClosestCop(p, 2) != 0)
+        if ((FindPlayerWanted(-1))->IsClosestCop(p, 2) != 0)
             goto L8a9;
     } else {
     L8a9:
@@ -646,7 +646,7 @@ apply:
 CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
     CCopPed* cop = m_Pursuer;
     if (cop && FindPlayerPed(-1))
-        ((CWanted*)FindPlayerWanted(-1))->RemovePursuitCop((int)(intptr_t)cop);
+        (FindPlayerWanted(-1))->RemovePursuitCop((int)(intptr_t)cop);
     if (field_14)
         ((CEntity*)field_14)->CleanUpOldReference((CEntity**)&field_14);
 }
@@ -740,7 +740,7 @@ bool CTaskSimpleArrestPed::ProcessPed(void* p) {
         return false;
     if (!m_Assoc) {
         if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
-            ((CPed*)ped)->GiveWeapon(0x16, 10, 0);
+            ped->GiveWeapon(0x16, 10, 0);
             ped->SetCurrentWeapon(0x16);
         }
         Func_6b89e0(ped);
@@ -762,7 +762,7 @@ bool CTaskSimpleArrestPed::ProcessPed(void* p) {
 // Callers not identified yet. __stdcall: the original pops its one argument (ret 4).
 void __stdcall Func_6b8f40(void* cop) {
     if (FindPlayerPed(-1)) {
-        CWanted* wanted = (CWanted*)FindPlayerWanted(-1);
+        CWanted* wanted = FindPlayerWanted(-1);
         wanted->RemovePursuitCop((int)(intptr_t)cop);
     }
 }
@@ -963,11 +963,11 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     float fVar3 = 0.0f, f12 = 0.0f;
     bool bVar4 = false;
     char cVar5 = 0;
-    CTask* owner = (CTask*)local_20;
+    CTask* owner = local_20;
 
     if ((this->m_Criminal) != 0) {
         tgt = this->m_Criminal;
-        if (((CPed*)tgt)->IsPlayer()) return 0;
+        if (tgt->IsPlayer()) return 0;
         iVar6 = tgt->m_pedType;
         if (iVar6 == 6) return 0;
         if (iVar6 == 0x12) return 0;
@@ -983,7 +983,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     }
     if (*(int*)(iVar6 + 0x2c) != 0) {
         // sic: Ghidra passes ped as a second argument to FindPlayerWanted here, which is not modelled
-        CWanted* w = (CWanted*)FindPlayerWanted(-1);
+        CWanted* w = FindPlayerWanted(-1);
         cVar5 = w->CanCopJoinPursuit((void*)(intptr_t)(char*)ped);
         if (cVar5 != 0 && (owner->MakeAbortable(((char*)ped), 1, 0)) != false) return 0;
     }
@@ -1002,7 +1002,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
         if (((intptr_t)this->m_Criminal) == 0 || this->m_Criminal->m_fHealth <= 0.0f) {
             iVar6 = owner->GetTaskType();
             if (iVar6 == 1000 ||
-                ((iVar6 = Func_6b9570((CPed*)ped, 1)) != 0 && Func_6b96c0((CPed*)(intptr_t)iVar6)) ||
+                ((iVar6 = Func_6b9570(ped, 1)) != 0 && Func_6b96c0((CPed*)(intptr_t)iVar6)) ||
                 owner->GetTaskType() == 700 || owner->GetTaskType() == 0x2bd)
                 goto LAB_006bceec;
             if (ped->m_pVehicle == 0) {

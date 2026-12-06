@@ -192,7 +192,7 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
         ((DeleteFn_49f)(*(void***)veh)[0])(((char*)veh), 1);
         return 0;
     }
-    ((CVehicle*)veh)->ChangeLawEnforcerState(1);
+    veh->ChangeLawEnforcerState(1);
     WorldAdd(((char*)veh));
     return (char*)veh;
 }
@@ -207,7 +207,7 @@ extern float g_8bae00;                                 // 0x8bae00 (2.0)
 
 // a car set to drive to (tx, ty): mission / cruise state at +0x3b9.., driving style +0x3d0, timers
 static void SetupCar_49f(CVehicle* veh, char speed, unsigned short mission, float tx, float ty) {
-    CVehicle* v = (CVehicle*)veh;
+    CVehicle* v = veh;
     v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
     v->m_autoPilot.m_nCruiseSpeed = speed;
     *(unsigned short*)((char*)veh + 0x3b9) = mission; // sic: one 16-bit store over m_nCarDrivingStyle (low) and m_nCarMission (high)
@@ -221,7 +221,7 @@ static void SetupCar_49f(CVehicle* veh, char speed, unsigned short mission, floa
 
 // a car sent off along its heading at 2/3 of its forward vector
 static void LaunchCar_49f(CVehicle* veh, unsigned short mission) {
-    CVehicle* v = (CVehicle*)veh;
+    CVehicle* v = veh;
     v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
     v->m_autoPilot.m_nCruiseSpeed = 0x10;
     *(unsigned short*)((char*)veh + 0x3b9) = mission; // sic: one 16-bit store over m_nCarDrivingStyle (low) and m_nCarMission (high)
@@ -492,7 +492,7 @@ void Func_4a1060() {
     __asm mov model, edi
                      // clang-format on
                      // clang-format on
-                     CVehicle *veh = (CVehicle*)FindPlayerVehicle(-1, false);
+                     CVehicle *veh = FindPlayerVehicle(-1, false);
     CBaseModelInfo* mi_model = gModelInfos[model];
     CBaseModelInfo* mi_veh = gModelInfos[veh->m_modelIndex];
     veh->Func_71d740(model);
@@ -559,13 +559,13 @@ void Func_4a1350_96c() {
     for (int i = 0; i < 15; i++) {
         short* slot = &v->m_anUpgrades[0] + i;
         if (*slot != -1)
-            ((CVehicle*)v)->Func_719ba0(*slot);
+            (v)->Func_719ba0(*slot);
         *slot = g_b0eac4[i];
         if (g_b0eac4[i] != -1)
             RequestVehicleUpgrade(g_b0eac4[i], 10);
     }
     LoadAllRequestedModels_40fc00(false);
-    ((CVehicle*)v)->Func_71d8c0();
+    v->Func_71d8c0();
     for (int i = 0; i < 15; i++)
         if (g_b0eac4[i] != -1)
             SetModelIsDeletable_40a060(g_b0eac4[i]);
@@ -925,7 +925,7 @@ void Func_4a2820() {
             }
             gUSJTimer_b120c4 = before + Func_41cbe0();
             if (gUSJTimer_b120c4 > 1000 && before <= 1000 && FindPlayerVehicle(-1, false)) {
-                CPed* p = ((CVehicle*)FindPlayerVehicle(-1, false))->PickRandomPassenger();
+                CPed* p = (FindPlayerVehicle(-1, false))->PickRandomPassenger();
                 if (p)
                     p->Say(0x25, 0, 1.0f, 0, 0, 0);
             }
@@ -1023,7 +1023,7 @@ void Func_4a3090() {
 
 // 0x4a30d0
 void AddPreRenderEntity_4a30d0(CEntity* e) {
-    gTagDesc[gPreRenderCount].Entity = (CEntity*)e;
+    gTagDesc[gPreRenderCount].Entity = e;
     gTagDesc[gPreRenderCount].Alpha = 0;
     gPreRenderCount++;
 }
@@ -1261,7 +1261,7 @@ static inline int StopAtLink_4a3(char* v, unsigned short addr, int nodeOff, int 
 // (behavioural: the original repeats the block three times; vehicle kinds 3/5 never stop)
 // 0x4a3b60
 char Func_4a3b60(CVehicle* v, char force) {
-    if (((CVehicle*)v)->Func_70b040() == 3 || ((CVehicle*)v)->Func_70b040() == 5)
+    if (v->Func_70b040() == 3 || v->Func_70b040() == 5)
         return false;
     int r = StopAtLink_4a3(((char*)v), v->m_autoPilot.m_nCurrentPathNodeInfo, 0x390, 0x3b5, 12.0f, force, false);
     if (!r)
@@ -1879,7 +1879,7 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
         pos.x += (float)(r5 * g_8a2238 - g_8a1fc0);
         float r6 = (float)(rand() / g_8a1f20);
         pos.y += (float)(r6 * g_8a2238 - g_8a1fc0);
-        ((CFxSystem*)g_b1261c)->AddParticle(&pos, (CVector*)vel, 0.0f, (CFxPrtMult*)buf, g_8a1dc8, brightness, g_8a1fc8, false);
+        ((CFxSystem*)g_b1261c)->AddParticle(&pos, vel, 0.0f, (CFxPrtMult*)buf, g_8a1dc8, brightness, g_8a1fc8, false);
     }
 }
 
@@ -2057,7 +2057,7 @@ void CFx::AddTankFire(CVector* param_1, CVector* param_2) {
     d[2] = camera.z - param_1->z;
     if (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] <= g_8a4000) {
         RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
-        Func_4a4ef0((float*)m, param_1, (CVector*)param_2);
+        Func_4a4ef0((float*)m, param_1, param_2);
         d[0] = 0.0f;
         d[1] = 0.0f;
         d[2] = 0.0f;

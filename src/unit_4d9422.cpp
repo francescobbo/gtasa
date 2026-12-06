@@ -2607,7 +2607,7 @@ static void SetMatrixRotation_4dc(float* m, CQuaternion* q) {
     m[4] = m[2] = m[1] = m[9] = m[8] = m[6] = 0.0f;
     m[14] = m[13] = m[12] = 0.0f;
     q->Normalise();
-    ((CQuaternion*)q)->Get(m);
+    q->Get(m);
 }
 
 // 0x4dbd20 with all three axes moving the root (frames flag 0x10; partial ones flagged 0x400 not
@@ -2709,7 +2709,7 @@ void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* frame, void* list) {
         m[4] = m[2] = m[1] = m[9] = m[8] = m[6] = 0.0f;
         m[14] = m[13] = m[12] = 0.0f;
         acc.Normalise();
-        ((CQuaternion*)&acc)->Get(m);
+        (&acc)->Get(m);
     }
     if (!(frame->flags & 4)) {
         float r = 1.0f - transBlend;
@@ -2831,7 +2831,7 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(void* clump_, CAnimBlendHier
     CAnimBlendAssociation* existing = 0;
     for (void** link = (void**)*list; link; link = (void**)*link) {
         CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)link - 4);
-        if (a->hier && (CAnimBlendHierarchy*)a->hier == hier) {
+        if (a->hier && a->hier == hier) {
             existing = a;
         } else if (((a->flags & 0x10) != 0) == partial) {
             if (!(a->blendAmount > 0.0f)) {
@@ -3333,7 +3333,7 @@ void Func_4dfc70() {
     SetModelIsDeletable_40a060(0x159);
     SetModelTxdIsDeletable(0x159);
     CPlayerPed* ped = FindPlayerPed(-1);
-    ((CPlayerPed*)ped)->Func_60bf60(0, g_8a2478);
+    ped->Func_60bf60(0, g_8a2478);
     int n = 0;
     g_bd6248 = n;
     int* slot = &ped->m_weapons[0].type;

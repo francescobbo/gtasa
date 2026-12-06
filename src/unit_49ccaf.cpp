@@ -298,7 +298,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CollectParameters(2);
             CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
             int ped = gScriptParams[0].iParam;
-            CTaskComplexArrestPed* t = new CTaskComplexArrestPed((CPed*)target);
+            CTaskComplexArrestPed* t = new CTaskComplexArrestPed(target);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -478,7 +478,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             float x = PF_1700(1), y = PF_1700(2), z = PF_1700(3);
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
-            z = ((CVehicle*)veh)->GetDistanceFromCentreOfMassToBase() + z;
+            z = veh->GetDistanceFromCentreOfMassToBase() + z;
             CVector pos = {x, y, z};
             char ok = Func_4317b0_41e((char*)veh, &pos, 0, 0);
             unsigned char s = ((char*)veh)[0x3ba];
@@ -490,7 +490,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                     ((char*)veh)[0x3ba] = 0x21;
             }
             ((char*)veh)[0x36] = (((char*)veh)[0x36] & 7) | 0x18;
-            ((CVehicle*)veh)->Func_41cc90(1);
+            veh->Func_41cc90(1);
             unsigned char c = ((char*)veh)[0x3d0];
             if (c <= 1)
                 c = 1;
@@ -546,7 +546,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CVector pos = {x, y, z};
             if (ped != -1) {
                 CPed* p = gPedPool->GetAtRef(ped);
-                gIkMgr.Func_636750("COMMAND_TASK_LOOK_AT_COORD", (CPed*)p, 0, time, -1, &pos, 0, 0.25f, 500, 6, 1);
+                gIkMgr.Func_636750("COMMAND_TASK_LOOK_AT_COORD", p, 0, time, -1, &pos, 0, 0.25f, 500, 6, 1);
             } else {
                 CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt(0, time, -1, pos, 1, 0.25f, 1000, 3);
                 gSequences[gOpenSequence_lb8].AddTask(t);
@@ -785,9 +785,9 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (i <= 7) {
                 CPedGroup* g = &gPedGroups[i];
                 if (command == 0x6ee)
-                    r = gPedGroupActive[i] && g->membership.IsMember((CPed*)ped);
+                    r = gPedGroupActive[i] && g->membership.IsMember(ped);
                 else
-                    r = g->membership.IsLeader((CPed*)ped) != 0;
+                    r = g->membership.IsLeader(ped) != 0;
             }
             UpdateCompareFlag(r);
             return 0;

@@ -508,7 +508,7 @@ bool CPedIntelligence::FindRespectedFriendInInformRange() {
         i++;
         if (o && (hated & GetPedTypeBit(o->m_pedType))) {
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-            CPed* me = (CPed*)m_pPed;
+            CPed* me = m_pPed;
             CVector* mp = me->m_matrix ? &me->m_matrix->pos : (CVector*)&me->m_placement;
             CVector d;
             d.x = mp->x - op->x;
@@ -539,9 +539,9 @@ void CPedIntelligence::AddTaskEventResponseNonTemp(CTask* t, int a) { (&m_TaskMg
 // (3, t, b) into the event group
 // 0x61d1c0
 void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask* t, bool b) {
-    CPedGroup* g = FindPedGroupOf((CPed*)m_pPed);
-    if (!((CPed*)m_pPed)->IsPlayer() && g) {
-        g->intel.SetScriptCommandTask((CPed*)m_pPed, t);
+    CPedGroup* g = FindPedGroupOf(m_pPed);
+    if (!m_pPed->IsPlayer() && g) {
+        g->intel.SetScriptCommandTask(m_pPed, t);
         delete t;
         return;
     }
@@ -567,24 +567,24 @@ CTask* CPedIntelligence::Func_61d280(int type) {
 // 0x61d2d0
 CTask* CPedIntelligence::GetTaskFighting() {
     CTaskManager* tm = (&m_TaskMgr);
-    if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f8)
-        return (CTask*)tm->GetTaskSecondary(0);
+    if (tm->GetTaskSecondary(0) && (tm->GetTaskSecondary(0))->GetTaskType() == 0x3f8)
+        return tm->GetTaskSecondary(0);
     return 0;
 }
 
 // 0x61d310
 CTask* CPedIntelligence::GetTaskUseGun() {
     CTaskManager* tm = (&m_TaskMgr);
-    if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
-        return (CTask*)tm->GetTaskSecondary(0);
+    if (tm->GetTaskSecondary(0) && (tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
+        return tm->GetTaskSecondary(0);
     return 0;
 }
 
 // 0x61d390
 CTask* CPedIntelligence::GetTaskHold(char a) {
     CTaskManager* tm = (&m_TaskMgr);
-    if (tm->GetTaskSecondary(4) && ((CTask*)tm->GetTaskSecondary(4))->GetTaskType() == 0x133)
-        return (CTask*)tm->GetTaskSecondary(4);
+    if (tm->GetTaskSecondary(4) && (tm->GetTaskSecondary(4))->GetTaskType() == 0x133)
+        return tm->GetTaskSecondary(4);
     if (!a) {
         CTask* t = tm->GetSimplestActiveTask();
         if (t && (t->GetTaskType() == 0x134 || t->GetTaskType() == 0x135))
@@ -604,8 +604,8 @@ CTask* CPedIntelligence::GetTaskSwim() {
 // 0x61d440
 CTask* CPedIntelligence::GetTaskDuck(char a) {
     CTaskManager* tm = (&m_TaskMgr);
-    if (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f)
-        return (CTask*)tm->GetTaskSecondary(1);
+    if (tm->GetTaskSecondary(1) && (tm->GetTaskSecondary(1))->GetTaskType() == 0x19f)
+        return tm->GetTaskSecondary(1);
     if (!a) {
         CTask* t = tm->GetSimplestActiveTask();
         if (t && t->GetTaskType() == 0x19f)
@@ -616,7 +616,7 @@ CTask* CPedIntelligence::GetTaskDuck(char a) {
 
 // 0x61d4b0
 CTask* CPedIntelligence::GetTaskJetPack() {
-    if (((CPed*)m_pPed)->IsPlayer()) {
+    if (m_pPed->IsPlayer()) {
         CTask* t = (&m_TaskMgr)->GetSimplestActiveTask();
         if (t && t->GetTaskType() == 0x517)
             return t;
@@ -644,7 +644,7 @@ void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0 first anim associa
 void* GetNextAnim(void* assoc);                   // 0x4e09e0 the next one
 // 0x61d550
 bool CPedIntelligence::GetUsingParachute() {
-    CPed* p = (CPed*)m_pPed;
+    CPed* p = m_pPed;
     if (p->m_weapons[p->m_currentWeaponSlot].type == 0x2e && !(p->m_nPedFlags & 1) && !(p->m_physicalFlags & 0x100)) {
         for (char* a = (char*)FirstAssocWithFlag(p->m_rwObject, 0x10); a; a = (char*)GetNextAnim(a)) {
             char* name = ((char(*)[0x20])&gAnimBlocks)[*(int*)(*(char**)(a + 0x14) + 0xc)];
@@ -663,25 +663,25 @@ void ProcessScriptedTaskRecords(); // 0x624f50
 // 0x61d810
 void CPedIntelligence::ClearTasks(bool primary, bool secondary) {
     if (primary) {
-        CPed* ped = (CPed*)m_pPed;
+        CPed* ped = m_pPed;
         CEventGroup* events = GetEventGroup();
         if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
             if (!events->HasScriptCommandOfTaskType(0x2c5)) {
                 CTask* t;
                 if (this->m_TaskMgr.primary[4]->GetTaskType() == 0x2c5) {
                     void* m = CTask::operator new(0x70);
-                    t = m ? (CTask*)::new (m) CTaskSimpleCarDriveTimed((CVehicle*)((CPed*)m_pPed)->m_pVehicle, 0) : 0;
+                    t = m ? (CTask*)::new (m) CTaskSimpleCarDriveTimed((m_pPed)->m_pVehicle, 0) : 0;
                 } else {
                     void* m = CTask::operator new(0x60);
-                    t = m ? (CTask*)::new (m) CTaskSimpleCarDrive((CVehicle*)((CPed*)m_pPed)->m_pVehicle, 0, 0) : 0;
+                    t = m ? (CTask*)::new (m) CTaskSimpleCarDrive((m_pPed)->m_pVehicle, 0, 0) : 0;
                 }
                 CEventScriptCommand ev(3, t, false);
-                ((CEventGroup*)events)->Add(&ev, 0);
+                events->Add(&ev, 0);
             }
         } else if (!events->HasScriptCommandOfTaskType(0xcb)) {
             CTask* t = new CTaskSimpleStandStill(0, false, false, 8.0f);
             CEventScriptCommand ev(3, t, false);
-            ((CEventGroup*)events)->Add(&ev, 0);
+            events->Add(&ev, 0);
         }
         GetEventHandler()->HandleEvents();
         (&m_TaskMgr)->ManageTasks();
@@ -692,7 +692,7 @@ void CPedIntelligence::ClearTasks(bool primary, bool secondary) {
         for (int i = 0; i < 6; i++) {
             if (i == 3)
                 continue;
-            CTask* t = (CTask*)tm->GetTaskSecondary(i);
+            CTask* t = tm->GetTaskSecondary(i);
             if (!t)
                 continue;
             if (t->MakeAbortable((void*)m_pPed, 1, 0))
@@ -717,7 +717,7 @@ void CPedIntelligence::FlushImmediately(bool setDefault) {
     if (t && t->GetTaskType() == 0xf3)
         group = t->Clone();
     CTask* attack = 0;
-    t = tm->GetTaskSecondary(4) && ((CTask*)tm->GetTaskSecondary(4))->GetTaskType() == 0x133 ? (CTask*)tm->GetTaskSecondary(4) : 0;
+    t = tm->GetTaskSecondary(4) && (tm->GetTaskSecondary(4))->GetTaskType() == 0x133 ? tm->GetTaskSecondary(4) : 0;
     int saved = -1;
     unsigned char flag;
     if (t && t->GetTaskType() == 0x133) {
@@ -730,15 +730,15 @@ void CPedIntelligence::FlushImmediately(bool setDefault) {
             attack = t->Clone();
         }
     }
-    t = (CTask*)tm->GetTaskSecondary(3);
+    t = tm->GetTaskSecondary(3);
     CTask* sec3 = 0;
     if (t && t->GetTaskType() == 0x131)
         sec3 = t->Clone();
     GetEventGroup()->Flush(true);
     GetEventHandler()->Flush_4cd400();
-    ((CTaskManager*)tm)->Func_6ada60();
+    tm->Func_6ada60();
     ProcessScriptedTaskRecords();
-    CPed* ped = (CPed*)m_pPed;
+    CPed* ped = m_pPed;
     if (group) {
         CPedGroup* g = FindPedGroupOf(ped);
         if (g && !ped->IsPlayer()) {
@@ -803,7 +803,7 @@ void CPedIntelligence::ProcessAfterProcCol() {
         ((CEntity*)m_pPed)->UpdateRwFrame();
     }
 out:
-    ((CPed*)m_pPed)->field_474 &= ~0x400;
+    m_pPed->field_474 &= ~0x400;
     g_bffc28.EndTimer(0);
 }
 
@@ -821,10 +821,10 @@ extern float g_8b7a7c_61d; // 0x8b7a7c 0.14
 void CPedIntelligence::ProcessAfterPreRender() {
     g_bffc28.StartTimer(0);
     CTaskManager* tm = &m_TaskMgr;
-    if (tm->GetTaskSecondary(4) && ((CTask*)tm->GetTaskSecondary(4))->IsSimple() && ((CTaskSimple*)tm->GetTaskSecondary(4))->SetPedPosition((void*)m_pPed) && tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x133)
+    if (tm->GetTaskSecondary(4) && (tm->GetTaskSecondary(4))->IsSimple() && ((CTaskSimple*)tm->GetTaskSecondary(4))->SetPedPosition((void*)m_pPed) && tm->GetTaskSecondary(0) && (tm->GetTaskSecondary(0))->GetTaskType() == 0x133)
         ((CTaskSimple*)tm->GetTaskSecondary(0))->SetPedPosition((void*)m_pPed);
-    if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
-        CTask* t = tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 ? (CTask*)tm->GetTaskSecondary(0) : 0;
+    if (tm->GetTaskSecondary(0) && (tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
+        CTask* t = tm->GetTaskSecondary(0) && (tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 ? tm->GetTaskSecondary(0) : 0;
         ((CTaskSimple*)t)->SetPedPosition((void*)m_pPed);
     }
     CWeapon* slot = &m_pPed->m_weapons[m_pPed->m_currentWeaponSlot];
@@ -849,7 +849,7 @@ void CPedIntelligence::ProcessAfterPreRender() {
         RwMatrixUpdate_8260c0(m);
         slot->m_pFxSystem->Func_4b1c70(m);
     }
-    CPed* p = (CPed*)m_pPed;
+    CPed* p = m_pPed;
     if ((p->m_nPedFlags & 0x100) && p->m_pVehicle && p->m_pVehicle->m_nVehicleType == 9)
         ((CBike*)p->m_pVehicle)->Func_6e6780(p);
     g_bffc28.EndTimer(0);
@@ -860,19 +860,19 @@ void CPedIntelligence::ProcessEventHandler() { GetEventHandler()->HandleEvents()
 
 // 0x61dfb0
 int CPedIntelligence::IsFriendlyWith(CPed* p) {
-    CPed* me = (CPed*)m_pPed;
+    CPed* me = m_pPed;
     int respect = me->m_acquaintance.GetAcquaintances(0);
-    int like = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(1);
+    int like = m_pPed->m_acquaintance.GetAcquaintances(1);
     int bit = GetPedTypeBit(p->m_pedType);
-    if (((CPed*)m_pPed)->m_pedType == p->m_pedType || (respect & bit) || (like & bit))
+    if (m_pPed->m_pedType == p->m_pedType || (respect & bit) || (like & bit))
         return 1;
     return 0;
 }
 
 // 0x61e020
 int CPedIntelligence::IsThreatenedBy(CPed* p) {
-    int dislike = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(3);
-    int hate = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(4);
+    int dislike = m_pPed->m_acquaintance.GetAcquaintances(3);
+    int hate = m_pPed->m_acquaintance.GetAcquaintances(4);
     int ty = p->m_pedType; // named temp: only to get the original's scratch register
     int bit = GetPedTypeBit(ty);
     if ((dislike & bit) || (hate & bit))
@@ -883,8 +883,8 @@ int CPedIntelligence::IsThreatenedBy(CPed* p) {
 // either ped respects / likes the other
 // 0x61e110
 int Func_61e110(CPed* a, CPed* b) {
-    CPedIntelligence* ua = (CPedIntelligence*)a->m_intelligence;
-    if ((char)ua->IsFriendlyWith(b) || (char)((CPedIntelligence*)b->m_intelligence)->IsFriendlyWith(a))
+    CPedIntelligence* ua = a->m_intelligence;
+    if ((char)ua->IsFriendlyWith(b) || (char)(b->m_intelligence)->IsFriendlyWith(a))
         return 1;
     return 0;
 }
@@ -926,7 +926,7 @@ extern float g_8a250c;                                                          
 // now and then (1 in 100) a look at one of the interesting entities (+0x288) within 15
 // 0x61e4c0
 void CPedIntelligence::LookAtInterestingEntities() {
-    CPed* ped = (CPed*)m_pPed;
+    CPed* ped = m_pPed;
     if (ped->field_474 & 0x400000)
         return;
     for (int i = 0; i < 3; i++)
@@ -934,7 +934,7 @@ void CPedIntelligence::LookAtInterestingEntities() {
             goto busy;
     return;
 busy:
-    if (gIkMgr.Func_635f30((CPed*)m_pPed))
+    if (gIkMgr.Func_635f30(m_pPed))
         return;
     if (!((CEntity*)m_pPed)->IsOnScreen())
         return;
@@ -960,7 +960,7 @@ busy:
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    gIkMgr.Func_636750("InterestingEntities", (CPed*)m_pPed, (CEntity*)picks[pick], t, -1, &zero, 0, g_8a1f3c, 500, 3, 0);
+    gIkMgr.Func_636750("InterestingEntities", m_pPed, picks[pick], t, -1, &zero, 0, g_8a1f3c, 500, 3, 0);
 }
 
 // 0x61e7b0
@@ -1160,8 +1160,8 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
             goto reset;
     }
     {
-        CPedIntelligence* in = (CPedIntelligence*)ped->m_intelligence;
-        if (in->GetTaskSwim() || ((CPedIntelligence*)ped->m_intelligence)->GetTaskJetPack() || ((CPedIntelligence*)ped->m_intelligence)->GetTaskClimb())
+        CPedIntelligence* in = ped->m_intelligence;
+        if (in->GetTaskSwim() || (ped->m_intelligence)->GetTaskJetPack() || (ped->m_intelligence)->GetTaskClimb())
             goto reset;
     }
     {
@@ -1314,7 +1314,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
                 h = LimitAngle(h);
                 ped->m_fCurrentRotation = h;
                 ped->m_fAimingRotation = h;
-                ((CPed*)ped)->SetOrientation(0.0f, 0.0f, h);
+                ped->SetOrientation(0.0f, 0.0f, h);
             }
             state = 2;
         }
@@ -1363,7 +1363,7 @@ void CAttractorScanner::ScanList_61fa00(CPtrList* list, CPed* ped) {
         }
         CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
         for (int i = 0; i < mi->m_n2dfxCount; i++) {
-            C2dEffectAttractor* fx = (C2dEffectAttractor*)((CBaseModelInfo*)mi)->Get2dEffect(i);
+            C2dEffectAttractor* fx = (C2dEffectAttractor*)(mi)->Get2dEffect(i);
             if (fx->m_Type == 3 && (!(fx->field_37 & 1) || flag))
                 Func_61c250(fx, e, ped);
         }
@@ -1395,7 +1395,7 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
     CTask* t = (&ped->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
     if (!t || !Func_6399d0(t))
         return;
-    CEntity* veh = ((CPedIntelligence*)ped->m_intelligence)->m_vehicleScanner.m_pClosestEntityInRange;
+    CEntity* veh = (ped->m_intelligence)->m_vehicleScanner.m_pClosestEntityInRange;
     if (!veh)
         return;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
@@ -1438,8 +1438,8 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
         return;
     if (!(0.5f < len))
         return;
-    int mode = ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask();
-    CEventPotentialWalkIntoVehicle ev((CEntity*)veh, mode);
+    int mode = (ped->m_intelligence)->GetMoveStateFromGoToTask();
+    CEventPotentialWalkIntoVehicle ev(veh, mode);
     ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, 0);
 }
 
@@ -1469,9 +1469,9 @@ bool CPedAcquaintanceScanner::Func_61ff50(CPed* ped) {
     if (r) {
         CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
         if (ev && ev->GetEventType() == 0x24) {
-            if (!((CPedIntelligence*)ped->m_intelligence)->m_nDmNumPedsToScan || !((CEventEditableResponse*)ev)->ComputeResponseTaskOfType(ped, 0x6a4))
+            if (!(ped->m_intelligence)->m_nDmNumPedsToScan || !((CEventEditableResponse*)ev)->ComputeResponseTaskOfType(ped, 0x6a4))
                 return false;
-            if (!((CPedIntelligence*)ped->m_intelligence)->FindRespectedFriendInInformRange())
+            if (!(ped->m_intelligence)->FindRespectedFriendInInformRange())
                 return false;
         }
     }
@@ -1554,7 +1554,7 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     CTask* t = tm->GetSimplestActiveTask();
     int move = !t || !Func_6399d0(t) ? 1 : ((CTaskSimpleGoTo*)t)->field_8;
-    CTask* active = (CTask*)(&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
+    CTask* active = (&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
     CFire* fire = (CFire*)((char*)g_bff250.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false));
     float d2;
     float dz;
@@ -1568,7 +1568,7 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
         dz = d.z;
         d2 = d.x * d.x + d.y * d.y + d.z * d.z;
         if (d2 < 400.0 && fabsf(dz) < 2.0f) {
-            CEventFireNearby ev(*(CVector*)fp);
+            CEventFireNearby ev(*fp);
             ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
@@ -1761,8 +1761,8 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             CVector* ms = (CVector*)((char*)e + 0x44);
             float vm2 = ms->MagnitudeSqr();
             if (((CVehicle*)e)->m_nVehicleSubType == 6 && (((CVehicle*)e)->m_physicalFlags & 4) && ((ped->m_flags >> 4) & 1) && (ped->m_nPedFlags & 1) && !ped->m_standingOnEntity && vm2 > 0.0001)
-                ((CPed*)ped)->HandleHitByVehicle(e, 15.0f, 0);
-            CEntity* fc = (CEntity*)ped->m_attachedTo;
+                (ped)->HandleHitByVehicle(e, 15.0f, 0);
+            CEntity* fc = ped->m_attachedTo;
             if (0.0025f < vm2) {
                 float imp = d8;
                 if (ped->m_nPedFlags & 1) {
@@ -1775,10 +1775,10 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 if (ped->IsPlayer()) {
                     if (20.0f < imp)
                         imp = 20.0f;
-                    float h = ((CEntity*)e)->GetHeading();
-                    char* col = ((CEntity*)e)->GetColModel();
+                    float h = e->GetHeading();
+                    char* col = e->GetColModel();
                     CVector mn = *(CVector*)col;
-                    CVector mx = *(CVector*)(((CEntity*)e)->GetColModel() + 0xc);
+                    CVector mx = *(CVector*)(e->GetColModel() + 0xc);
                     CVector sum;
                     sum.x = mn.x + mx.x;
                     sum.y = mn.y + mx.y;
@@ -1816,7 +1816,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     }
                     if (!(dot > 0.1))
                         break;
-                    ((CPed*)ped)->HandleHitByVehicle(e, imp, 0);
+                    ped->HandleHitByVehicle(e, imp, 0);
                     break;
                 }
                 if (fc && fc->m_type == 2) {
@@ -1824,12 +1824,12 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     float dmg = d8;
                     CDamageResponse resp;
                     CDamageCalc calc(e, dmg, 0x31, 3, false);
-                    CEventDamage ev((CEntity*)e, gTimeMs, 0x31, 3, (unsigned char)r, false, ((ped->m_nPedFlags >> 8) & 1) != 0);
+                    CEventDamage ev(e, gTimeMs, 0x31, 3, (unsigned char)r, false, ((ped->m_nPedFlags >> 8) & 1) != 0);
                     if (ev.AffectsPed(ped))
                         calc.Func_4bdb30(ped, &resp, true);
                     break;
                 }
-                ((CPed*)ped)->HandleHitByVehicle(e, d8, 0);
+                ped->HandleHitByVehicle(e, d8, 0);
                 break;
             }
             if (fc && fc->m_type == 2) {
@@ -1837,7 +1837,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 float dmg = d8;
                 CDamageResponse resp;
                 CDamageCalc calc(e, dmg, 0x31, 3, false);
-                CEventDamage ev((CEntity*)e, gTimeMs, 0x31, 3, (unsigned char)r, false, ((ped->m_nPedFlags >> 8) & 1) != 0);
+                CEventDamage ev(e, gTimeMs, 0x31, 3, (unsigned char)r, false, ((ped->m_nPedFlags >> 8) & 1) != 0);
                 if (ev.AffectsPed(ped))
                     calc.Func_4bdb30(ped, &resp, true);
                 break;
@@ -1845,7 +1845,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             if (ped->IsPlayer())
                 break;
             {
-                int r = ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask();
+                int r = (ped->m_intelligence)->GetMoveStateFromGoToTask();
                 char ev[0x40];
                 ((CEventVehicleCollision*)ev)->Func_4b4070(ped->m_collisionPiece, d8, e, normal, point, r, 0);
                 events->Add((CEvent*)ev, 0);
@@ -1855,7 +1855,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
         }
         case 3: { // a ped
             CPed* op = (CPed*)e;
-            int r = ((CPedIntelligence*)op->m_intelligence)->GetMoveStateFromGoToTask();
+            int r = (op->m_intelligence)->GetMoveStateFromGoToTask();
             if (ped->IsPlayer()) {
                 CEventPlayerCollisionWithPed ev(ped->m_collisionPiece, d8, (CPed*)e, normal, point, (short)mode, (short)r);
                 events->Add(&ev, 0);
@@ -1863,7 +1863,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             } else if (op->IsPlayer()) {
                 CEventPedCollisionWithPlayer ev(ped->m_collisionPiece, d8, (CPed*)e, normal, point, (short)mode, (short)r);
                 events->Add(&ev, 0);
-                ((CPedIntelligence*)ped->m_intelligence)->IncrementAngerAtPlayer(1);
+                (ped->m_intelligence)->IncrementAngerAtPlayer(1);
                 ped->Say(0x1c, 0, 1.0f, 0, 0, 0);
                 if (ped->m_acquaintance.GetAcquaintances(4) & GetPedTypeBit(op->m_pedType)) {
                     char h[0x20];
@@ -1891,7 +1891,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             } else if (ped->IsPlayer()) {
                 CEventPedCollisionWithPlayer ev(ped->m_collisionPiece, d8, ped, &n, point, (short)mode, (short)r);
                 oe->Add(&ev, 0);
-                ((CPedIntelligence*)op->m_intelligence)->IncrementAngerAtPlayer(1);
+                (op->m_intelligence)->IncrementAngerAtPlayer(1);
                 if (op->m_acquaintance.GetAcquaintances(4) & GetPedTypeBit(ped->m_pedType)) {
                     // kept: the real CEventAcquaintancePedHate here makes Func_620a50 worse (24.4% -> 22.3%)
                     char h[0x20];
@@ -1910,7 +1910,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
         case 4: { // an object
             bool moving = ped->m_nPedFlags & 1;
             float imp = d8;
-            if (moving && !((CEntity*)e)->IsStaticOrWaitingForCollision()) {
+            if (moving && !e->IsStaticOrWaitingForCollision()) {
                 float dot = ped->field_554 * normal->y + normal->x * ped->field_550;
                 if (dot < 0.0f) {
                     float v = dot * ped->m_mass + imp;
@@ -1918,13 +1918,13 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 }
             }
             float limit = ped->m_playerData ? g_9459c0 : g_9459c4;
-            if (limit < imp && !((CEntity*)e)->IsStaticOrWaitingForCollision() && moving && e != (ped->m_pContactEntity) && !(((CPhysical*)e)->m_attachedTo && (intptr_t)e == ((intptr_t)((CPhysical*)e)->m_attachedTo))) {
+            if (limit < imp && !e->IsStaticOrWaitingForCollision() && moving && e != (ped->m_pContactEntity) && !(((CPhysical*)e)->m_attachedTo && (intptr_t)e == ((intptr_t)((CPhysical*)e)->m_attachedTo))) {
                 imp = g_9459bc / limit * imp;
                 float dir[2];
                 dir[0] = -normal->x;
                 dir[1] = -normal->y;
-                int dirIdx = ((CPed*)ped)->GetDirectionQuadrant(dir);
-                GenerateDamageEvent((CPed*)ped, (CEntity*)e, 0x36, (int)imp, 3, dirIdx);
+                int dirIdx = ped->GetDirectionQuadrant(dir);
+                GenerateDamageEvent(ped, e, 0x36, (int)imp, 3, dirIdx);
                 (ped->m_ignoredCollisionEntity) = e;
                 break;
             }
@@ -1944,7 +1944,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
     CPlayerPedData* pd = ped->m_playerData;
     if (pd) {
         CEntity* dc = (ped->m_collisionEntity);
-        if ((dc->m_type == 1 || dc->m_type == 4) && ((CClothes*)pd->m_pPedClothesDesc)->Func_5bb690()) {
+        if ((dc->m_type == 1 || dc->m_type == 4) && (pd->m_pPedClothesDesc)->Func_5bb690()) {
             dc = (ped->m_collisionEntity);
             unsigned char t = dc->m_type;
             float level;
@@ -2044,7 +2044,7 @@ float CPedIntelligence::CanSeeEntityWithLights(CEntity* e, int a) {
     float light = other->GetTotalLighting();
     if (light > g_945744_621)
         return g_945744_621;
-    CPed* ped = (CPed*)m_pPed;
+    CPed* ped = m_pPed;
     CVector* mp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
     CVector d;
@@ -2070,11 +2070,11 @@ void CPedIntelligence::ProcessStaticCounter() {
     CVector& last = m_vecLastPedPosDuringDamageEntity;
     CTask* t = (&m_TaskMgr)->GetSimplestActiveTask();
     if (t && Func_6399d0(t)) {
-        t = (&(((CPed*)m_pPed)->m_intelligence)->m_TaskMgr)->GetSimplestActiveTask();
+        t = (&(m_pPed->m_intelligence)->m_TaskMgr)->GetSimplestActiveTask();
         if (t && Func_6399d0(t)) {
             int mode = ((CTaskSimpleGoTo*)t)->field_8;
             if (mode == 4 || mode == 6 || mode == 7) {
-                CPed* ped = (CPed*)m_pPed;
+                CPed* ped = m_pPed;
                 if (!ped->m_collisionEntity) {
                     since++;
                     if (since == (unsigned)-1)
@@ -2306,7 +2306,7 @@ bool CPedIntelligence::Respects(CPed* param_2) {
     unsigned int uVar1;
     unsigned int uVar2;
 
-    uVar1 = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(0);
+    uVar1 = m_pPed->m_acquaintance.GetAcquaintances(0);
     int ty = param_2->m_pedType;
     uVar2 = GetPedTypeBit(ty);
     if (uVar1 & uVar2)
@@ -2483,10 +2483,10 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
         if (modelId == -1 || modelId == ent->m_modelIndex) {
             CBaseModelInfo* mi = gModelInfos[ent->m_modelIndex];
             for (int j = 0; j < mi->m_n2dfxCount; j++) {
-                C2dEffectAttractor* fx = (C2dEffectAttractor*)((CBaseModelInfo*)mi)->Get2dEffect(j);
+                C2dEffectAttractor* fx = (C2dEffectAttractor*)(mi)->Get2dEffect(j);
                 if ((ignoreFx == 0 || ignoreFx != (char*)fx) && fx->m_Type == 3 && fx->type == attrType && (scriptName == 0 || _stricmp(scriptName, (char*)fx + 0x38) == 0)) {
                     if (checkSpace != 0) {
-                        if (!GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, ent))
+                        if (!GetPedAttractorManager()->HasSpace(fx, ent))
                             continue;
                     }
                     CVector worldPos;
@@ -2525,25 +2525,25 @@ bool __stdcall Func_61c7f0(CPed* ped) {
 // 0x61d350
 CTask* CPedIntelligence::GetTaskThrow() {
     CTaskManager* tm = GetTaskManager();
-    if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3fa)
-        return (CTask*)tm->GetTaskSecondary(0);
+    if (tm->GetTaskSecondary(0) && (tm->GetTaskSecondary(0))->GetTaskType() == 0x3fa)
+        return tm->GetTaskSecondary(0);
     return 0;
 }
 
 // 0x61d5d0
 void CPedIntelligence::SetTaskDuckSecondary(int param_2) {
     CTaskManager* tm = GetTaskManager();
-    if (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f && tm->GetTaskSecondary(1)) {
-        CTask* t = (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f)
-                       ? (CTask*)tm->GetTaskSecondary(1)
+    if (tm->GetTaskSecondary(1) && (tm->GetTaskSecondary(1))->GetTaskType() == 0x19f && tm->GetTaskSecondary(1)) {
+        CTask* t = (tm->GetTaskSecondary(1) && (tm->GetTaskSecondary(1))->GetTaskType() == 0x19f)
+                       ? tm->GetTaskSecondary(1)
                        : 0;
         if (((CTaskSimpleDuck*)t)->m_DuckControlType == 4)
             return;
     }
     CTask* task = (CTask*)new CTaskSimpleDuck(2, param_2, -1);
     tm->SetTaskSecondary(task, 1);
-    if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
-        CTaskSimpleUseGun* c = (CTaskSimpleUseGun*)((tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
+    if (tm->GetTaskSecondary(0) && (tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
+        CTaskSimpleUseGun* c = (CTaskSimpleUseGun*)((tm->GetTaskSecondary(0) && (tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
                                                       ? tm->GetTaskSecondary(0)
                                                       : 0);
         c->ClearAnim(*(CPed**)this);
@@ -2555,15 +2555,15 @@ void CPedIntelligence::SetTaskDuckSecondary(int param_2) {
 void CPedIntelligence::ClearTaskDuckSecondary() {
     CTaskManager* tm = GetTaskManager();
     if (tm->GetTaskSecondary(1)) {
-        ((CTask*)tm->GetTaskSecondary(1))->MakeAbortable(*(CPed**)this, 0, 0);
-        CPlayerPedData* playerData = ((CPed*)m_pPed)->m_playerData;
+        (tm->GetTaskSecondary(1))->MakeAbortable(*(CPed**)this, 0, 0);
+        CPlayerPedData* playerData = m_pPed->m_playerData;
         if (playerData) {
             playerData->m_fMoveBlendRatio = 0.0f;
         } else {
             (*(CPed**)this)->SetMoveState(1);
         }
-        if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
-            CTaskSimpleUseGun* c = (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
+        if (tm->GetTaskSecondary(0) && (tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
+            CTaskSimpleUseGun* c = (tm->GetTaskSecondary(0) && (tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
                                       ? (CTaskSimpleUseGun*)tm->GetTaskSecondary(0)
                                       : 0;
             c->ClearAnim(*(CPed**)this);
@@ -2611,7 +2611,7 @@ bool CPedIntelligence::TestForStealthKill(CEntity* e, bool flag) {
                 double maxDist = (double)g_94575c;
                 if (delta.MagnitudeSqr() <= maxDist * maxDist && DotProduct(delta, ped->m_matrix->up) >= 0.0f) {
                     CTaskManager* pedTm = &ped->m_intelligence->m_TaskMgr;
-                    CTask* active = (CTask*)pedTm->Func_6ad8d0();
+                    CTask* active = pedTm->Func_6ad8d0();
                     if (active && active->GetTaskType() == 1000 && ((CTaskComplexKillPedOnFoot*)active)->m_PedToKill == me)
                         return false;
                     CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
@@ -2743,7 +2743,7 @@ CPed* GetAttractorPed(char* fx) {
         if (!ped)
             continue;
         CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
-        CTask* active = (CTask*)tm->Func_6ad8d0();
+        CTask* active = tm->Func_6ad8d0();
         if (active && active->GetTaskType() == 0xe9)
             continue;
         CVector* pedPos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;

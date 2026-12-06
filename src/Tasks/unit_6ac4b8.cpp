@@ -41,7 +41,7 @@ extern float g_948e0c_6ac;             // 0x948e0c (-0.4)
 // (raised by 0xca66b0) that finds something sets *f to -9999.9 and returns 0
 // 0x6ac4c0
 CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4) {
-    CEntity* e = (CEntity*)Func_6abe20(ped, pos, f, b, a4, 0, 0, 0);
+    CEntity* e = Func_6abe20(ped, pos, f, b, a4, 0, 0, 0);
     if (!e)
         return 0;
     CVector p = *pos;
@@ -66,7 +66,7 @@ CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4
         *f = -9999.9f;
         return 0;
     }
-    return (CEntity*)e;
+    return e;
 }
 
 // 0x6ac610

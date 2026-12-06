@@ -171,7 +171,7 @@ void CBaseModelInfo::DeleteCollision() {
         c->~CColModel();
         CColModel::operator delete(c);
     }
-    ((CBaseModelInfo*)this)->m_pColModel = 0;
+    this->m_pColModel = 0;
 }
 
 // 2d effect i of the model: first the geometry's own (from the rw object), then the store's
@@ -180,7 +180,7 @@ char* CBaseModelInfo::Get2dEffect(int i) {
     CBaseModelInfo* m = this;
     unsigned n = m_n2dfxCount;
     int geo = 0;
-    char* rw = ((CBaseModelInfo*)this)->m_pRwObject;
+    char* rw = this->m_pRwObject;
     void* atomic = 0;
     if ((m->GetRwModelType() == 1 && (atomic = rw) != 0) ||
         (m->GetRwModelType() == 2 && rw && (atomic = GetFirstAtomic_7616f0(rw)) != 0)) {
@@ -189,7 +189,7 @@ char* CBaseModelInfo::Get2dEffect(int i) {
             n -= **(int**)(g_cc60d0 + geo);
     }
     if (i < (int)n)
-        return (char*)Get2dEffectStore() + (((CBaseModelInfo*)this)->m_n2dEffectIndex + i) * 0x40 + 4;
+        return (char*)Get2dEffectStore() + (this->m_n2dEffectIndex + i) * 0x40 + 4;
     return (i - n) * 0x40 + 4 + *(char**)(g_cc60d0 + geo);
 }
 

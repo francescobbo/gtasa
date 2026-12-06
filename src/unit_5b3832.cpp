@@ -167,7 +167,7 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
                     }
                 }
                 if (grp->pos.z - grp->height < param_1->groundZ) {
-                    ((CBreakObject*)(intptr_t)(intptr_t)param_1)->Func_5b48c0((CBreakPiece*)grp, dt, &param_1->normal, param_1->groundZ);
+                    ((CBreakObject*)(intptr_t)(intptr_t)param_1)->Func_5b48c0(grp, dt, &param_1->normal, param_1->groundZ);
                 }
             }
             int* piVar2 = &grp->life;
@@ -875,7 +875,7 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     Func_5b3f40((unsigned int*)m, (unsigned int*)v, f);
     brightAlpha = (unsigned char)a;
     active = 1;
-    field_2 = (char)((CObjectInfo*)o->m_objectData)->sparksOnImpact; // the low byte of +0x4c
+    field_2 = (char)(o->m_objectData)->sparksOnImpact; // the low byte of +0x4c
     pass = (char)((o->m_flags >> 14) & 1);
     frames = 0;
 

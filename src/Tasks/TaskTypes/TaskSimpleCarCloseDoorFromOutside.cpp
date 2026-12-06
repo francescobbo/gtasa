@@ -48,7 +48,7 @@ void CTaskSimpleCarCloseDoorFromOutside::GetAnimIds_66b610(int* group, int* anim
         case 10: *anim = 0x17c; break;
         case 11: *anim = 0x17e; break;
     }
-    tHandlingData* handling = ((CVehicle*)m_veh)->m_pHandling;
+    tHandlingData* handling = m_veh->m_pHandling;
     *group = gVehicleAnimGroups[handling->m_nAnimGroup].Func_71e250(*anim);
 }
 
@@ -58,7 +58,7 @@ bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(void* ped) {
         return true;
     if (!m_veh)
         return true;
-    unsigned char f = (unsigned char)gVehicleAnimGroups[((CVehicle*)m_veh)->m_pHandlingData[0xde]].flags;
+    unsigned char f = (unsigned char)gVehicleAnimGroups[m_veh->m_pHandlingData[0xde]].flags;
     unsigned char n = ~f;
     if (!(n & 1))
         return true;
