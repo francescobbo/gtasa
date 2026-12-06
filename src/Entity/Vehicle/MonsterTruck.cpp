@@ -681,7 +681,7 @@ void CMonsterTruck::Vfunc70() {
     }
     for (int i = 0; i < 4; i++) {
         if (FieldAt<float>(this, 0x7d4 + 4 * i) < 1.0f) {
-            float push = (float)(FieldAt<float>(this, 0x998) * g_94b3e0);
+            float push = (float)(this->field_998 * g_94b3e0);
             CVector* c = GetPosition();
             float* spring = &this->m_wheelColPoint[i].point.z;
             ApplySpringCollision(push, (CVector*)rest[i], (CVector*)rel[i], push, 0.0f, (CVector*)spring, rest[i]);
@@ -694,8 +694,8 @@ void CMonsterTruck::Vfunc70() {
 // draft: per-wheel contact update with a second entity (vtable slot 22). Not matched yet.
 int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) {
     CColPoint* flags = colPoints; // sic: a draft that tests the pointer's value as a signed int
-    if ((FieldAt<unsigned char>(this, 0x36) & 0xf8) != 0x10) {
-        FieldAt<unsigned char>(this, 0x42b) |= 1;
+    if ((this->m_typeStatus & 0xf8) != 0x10) {
+        this->m_vehicleFlagBytes[3] |= 1;
     }
     CColModel* col = (CColModel*)GetColModel();
     float dist[4];
@@ -711,16 +711,16 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
     if (count == 0 && (intptr_t)flags <= 0) {
         return 0;
     }
-    FieldAt<unsigned char>(((char*)col), 6) = 0;
+    *(unsigned char*)((char*)col + 6) = 0;
     return count;
 }
 
 // 0x6fd7a0
 // draft: CMonsterTruck constructor (CAutomobile base with setupSuspension = false).
 CMonsterTruck::CMonsterTruck(int model, int createdBy) : CAutomobile(model, createdBy, false) {
-    FieldAt<float>(this, 0x988) = 1.0f;
-    FieldAt<float>(this, 0x98c) = 1.0f;
-    FieldAt<float>(this, 0x990) = 1.0f;
-    FieldAt<float>(this, 0x994) = 1.0f;
-    FieldAt<float>(this, 0x998) = (float)(FieldAt<float>(this, 0x40) * g_8a1dd0);
+    this->field_988 = 1.0f;
+    this->field_98c = 1.0f;
+    this->field_990 = 1.0f;
+    this->field_994 = 1.0f;
+    this->field_998 = (float)(*(float*)((char*)this + 0x40) * g_8a1dd0);
 }

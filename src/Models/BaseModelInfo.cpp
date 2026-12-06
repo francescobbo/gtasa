@@ -180,11 +180,11 @@ char* CBaseModelInfo::Get2dEffect(int i) {
     CBaseModelInfo* m = this;
     unsigned n = m_n2dfxCount;
     int geo = 0;
-    char* rw = this->m_pRwObject;
-    void* atomic = 0;
+    RpAtomic* rw = (RpAtomic*)this->m_pRwObject;
+    RpAtomic* atomic = (RpAtomic*)0;
     if ((m->GetRwModelType() == 1 && (atomic = rw) != 0) ||
-        (m->GetRwModelType() == 2 && rw && (atomic = (void*)GetFirstAtomic_7616f0(rw)) != 0)) {
-        geo = *(int*)((char*)atomic + 0x18);
+        (m->GetRwModelType() == 2 && rw && (atomic = GetFirstAtomic_7616f0(((char*)rw))) != 0)) {
+        geo = (intptr_t)atomic->geometry;
         if (*(int**)(g_cc60d0 + geo))
             n -= **(int**)(g_cc60d0 + geo);
     }

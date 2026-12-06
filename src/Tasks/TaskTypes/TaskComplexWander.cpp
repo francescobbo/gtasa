@@ -4072,13 +4072,13 @@ CTask* __fastcall Func_69b7e0(void* self, int, int type, CPed* ped) {
 
 // 0x69daf0
 int CTaskComplexFollowNodeRoute::Func_69daf0(CPed* ped) {
-    int r = (intptr_t)CTaskComplexFollowNodeRoute::CreateNextSubTask(ped);
+    CTask* r = CTaskComplexFollowNodeRoute::CreateNextSubTask(ped);
     if (r == 0) {
         CTask* t = (&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(0);
         if (t && t->GetTaskType() == 0x3f9)
             t->MakeAbortable(ped, 1, 0);
     }
-    return r;
+    return (intptr_t)r;
 }
 
 // 0x69db60

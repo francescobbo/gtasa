@@ -46,9 +46,7 @@ extern float g_8a3244;                // 0x8a3244
 
 // Byte-offset field access for the decompiled bodies (Ghidra's param_1 offsets).
 static inline int& AtI(CPlane* b, int off) { return *(int*)((char*)b + off); }
-static inline short& AtS(void* b, int off) { return *(short*)((char*)b + off); }
-static inline unsigned char& AtB(CPlane* b, int off) { return *(unsigned char*)((char*)b + off); }
-static inline float& AtF(CPlane* b, int off) { return *(float*)((char*)b + off); }
+static inline short& AtS(CPlane* b, int off) { return *(short*)((char*)b + off); }
 static inline void CallVirt0(CPlane* self, int off) { (*(void (**)(void*))(*(int*)self + off))(((void*)self)); }
 
 // Constant and global placeholders (names by address; float unless noted).
@@ -111,7 +109,7 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
     p[0x26c] = g_8a1f7c;
     p[0x26f] = 0;
     p[0x267] = 0;
-    if (AtS(this, 0x22) != 0x21b) {
+    if (this->m_modelIndex != 0x21b) {
         p[0x10] |= 0x1000000;
     }
     ((unsigned char*)b)[0x42c] |= 0x40;
@@ -184,7 +182,7 @@ LAB_6fdd77:
     p[0x27c] = 0;
     p[0x27d] = 0;
     p[0x27e] = 0;
-    if (AtS(this, 0x22) == 0x208) {
+    if (this->m_modelIndex == 0x208) {
         *(unsigned short*)&p[0x21b] = g_94b3f0;
     }
     ((unsigned char*)b)[0xa00] = 0;
@@ -228,59 +226,59 @@ CPlane::~CPlane() {
 // 0x6fdf40
 void CPlane::ProcessControl() {
     CPlane* b = this;
-    if ((AtB(b, 0x36) & 0xf8) == 0 && (AtS(((char*)b), 0x22) == 0x200 || AtS(((char*)b), 0x22) == 0x201)) {
+    if ((b->m_typeStatus & 0xf8) == 0 && (b->m_modelIndex == 0x200 || b->m_modelIndex == 0x201)) {
         unsigned int uVar2 = 0;
-        CPed* o = (CPed*)AtI(b, 0x460); // m_driver
+        CPed* o = (CPed*)(intptr_t)b->m_driver; // m_driver
         if (o != 0 && o->m_pedType == 1) {
             uVar2 = 1;
         }
         CPad* e = CPad::GetPad(uVar2);
         if (e->field_26 != 0 && e->field_56 == 0) {
-            AtB(b, 0xa00) = AtB(b, 0xa00) == 0;
+            *(unsigned char*)((char*)b + 0xa00) = *(unsigned char*)((char*)b + 0xa00) == 0;
         }
     }
     int iVar1 = 0;
-    if (AtB(b, 0xa00) != 0 &&
-        ((AtB(b, 0x428) & 0x10) == 0 || (AtB(b, 0x42b) & 0x40) != 0 || AtI(b, 0x460) == 0)) {
-        AtB(b, 0xa00) = 0;
+    if (*(unsigned char*)((char*)b + 0xa00) != 0 &&
+        ((*(unsigned char*)((char*)b + 0x428) & 0x10) == 0 || (b->m_vehicleFlagBytes[3] & 0x40) != 0 || (intptr_t)b->m_driver == 0)) {
+        *(unsigned char*)((char*)b + 0xa00) = 0;
     }
-    if (AtS(((char*)b), 0x22) == 0x1cc) {
+    if (b->m_modelIndex == 0x1cc) {
         do {
             this->m_damageManager.SetWheelStatus(iVar1, 2);
             iVar1 = iVar1 + 1;
         } while (iVar1 < 4);
     }
     CAutomobile::ProcessControl();
-    if (AtI(b, 0x9a0) == 0) {
-        AtS(((char*)b), 0x1b4) = (short)AtI(b, 0x9a0);
+    if ((int)b->m_StallCounter == 0) {
+        *(short*)((char*)b + 0x1b4) = (short)(int)b->m_StallCounter;
     } else {
-        AtS(((char*)b), 0x1b4) = (short)AtI(b, 0x9a0);
-        AtI(b, 0x9a0) = 0;
+        *(short*)((char*)b + 0x1b4) = (short)(int)b->m_StallCounter;
+        *(int*)((char*)b + 0x9a0) = 0;
     }
     CVehicle::Func_71dfd0();
-    if (AtS(((char*)b), 0x22) == 0x21b) {
-        AtI(b, 0x968) = 0;
-        AtI(b, 0x96c) = 0;
-        AtI(b, 0x970) = 0;
-        AtI(b, 0x974) = 0;
+    if (b->m_modelIndex == 0x21b) {
+        b->m_WheelStates[0] = 0;
+        b->m_WheelStates[1] = 0;
+        b->m_WheelStates[2] = 0;
+        b->m_WheelStates[3] = 0;
     }
-    if (AtI(b, 0x9f8) != 0) {
+    if ((intptr_t)b->m_pSmokeParticle != 0) {
         long long local_10 = (long long)((g_c0fd50 / g_8a1d38) * g_8a1ee0);
-        AtI(b, 0x9fc) = AtI(b, 0x9fc) - (int)local_10;
+        *(int*)((char*)b + 0x9fc) = *(int*)((char*)b + 0x9fc) - (int)local_10;
         RwMatrix_fx local_78; // the composite matrix; its position row (+0x30) is the particle position
-        ((CFxSystem*)AtI(b, 0x9f8))->GetCompositeMatrix(&local_78);
-        float local_14 = -AtF(b, 0x44);
+        ((CFxSystem*)(intptr_t)b->m_pSmokeParticle)->GetCompositeMatrix(&local_78);
+        float local_14 = -b->m_moveSpeed[0];
         float local_18 = g_8a1f28;
         float vel[3];
         vel[0] = local_14 * local_18;
-        vel[1] = -AtF(b, 0x48) * local_18;
-        vel[2] = local_18 * -AtF(b, 0x4c);
+        vel[1] = -b->m_moveSpeed[1] * local_18;
+        vel[2] = local_18 * -b->m_moveSpeed[2];
         CFxPrtMult mult(0, 0, 0, g_8a23c4, 1.0f, 1.0f, g_8a2564);
         gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, 0,&mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
         gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, g_8a3244,&mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
-        if (AtI(b, 0x9fc) < 1 || (AtB(b, 0x42b) & 0x40) != 0) {
-            ((CFxSystem*)AtI(b, 0x9f8))->Kill();
-            AtI(b, 0x9f8) = 0;
+        if (*(int*)((char*)b + 0x9fc) < 1 || (b->m_vehicleFlagBytes[3] & 0x40) != 0) {
+            ((CFxSystem*)(intptr_t)b->m_pSmokeParticle)->Kill();
+            *(int*)((char*)b + 0x9f8) = 0;
         }
     }
 }
@@ -291,14 +289,14 @@ void CPlane::ProcessControl() {
 void CPlane::PreRender() {
     CPlane* b = this;
     int* p = (int*)this;
-    CVehicleModelInfo* local_40 = (CVehicleModelInfo*)gModelInfos[AtS(((char*)b), 0x22)];
+    CVehicleModelInfo* local_40 = (CVehicleModelInfo*)gModelInfos[b->m_modelIndex];
     CColModel* local_1c = (CColModel*)GetColModel();
     (void)(char*)local_1c;
     CVehicle::PreRender();
-    if (AtS(((char*)b), 0x22) == 0x21b) {
+    if (b->m_modelIndex == 0x21b) {
         CallVirt0(this, 0x114);
     }
-    if (AtB(b, 0x42b) & 1) {
+    if (b->m_vehicleFlagBytes[3] & 1) {
         CallVirt0(this, 0xd0);
         float* local_24 = (float*)&p[0x1cf];
         float* pfVar7 = (float*)&p[0x20e];
@@ -316,7 +314,7 @@ void CPlane::PreRender() {
                 pf = (local_1c - *pfVar7) * g_8a30c0 + *pfVar7;
             }
             *pfVar7 = pf;
-            if (AtS(((char*)b), 0x22) == 0x250) {
+            if (b->m_modelIndex == 0x250) {
                 if (1.0f <= pfVar7[-0x19]) {
                     fVar9 = pfVar7[-4] * g_8a2258;
                 } else {
@@ -340,7 +338,7 @@ void CPlane::PreRender() {
     UpdateWheelMatrix(4, 1);
     UpdateWheelMatrix(7, 1);
     UpdateWheelMatrix(2, 1);
-    if (AtS(((char*)b), 0x22) == 0x208) {
+    if (b->m_modelIndex == 0x208) {
         uVar10 = 3;
     }
     UpdateWheelMatrix(5, uVar10);
@@ -446,22 +444,22 @@ void CPlane::ProcessControlInputs(int a0) {
     CPlane* s = this;
     float fVar1 = g_c0fd50;
     float fVar2, fVar3, local_c;
-    CPlane* m = (CPlane*)AtI(s, 0x14);
-    fVar2 = AtF(m, 0x18) * AtF(s, 0x4c) + AtF(m, 0x10) * AtF(s, 0x44) + AtF(m, 0x14) * AtF(s, 0x48);
+    CPlane* m = (CPlane*)(intptr_t)s->m_matrix;
+    fVar2 = *(float*)((char*)m + 0x18) * s->m_moveSpeed[2] + m->m_placement.heading * s->m_moveSpeed[0] + *(float*)((char*)m + 0x14) * s->m_moveSpeed[1];
     short s7;
     if (g_bfc063 == 0 || g_cb92d3 == 0) {
         g_cb92d4 = 0;
         s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
-        AtF(s, 0x990) = ((float)s7 * g_8a1db0 - AtF(s, 0x990)) * g_8a1fc0 * fVar1 + AtF(s, 0x990);
+        s->field_990 = ((float)s7 * g_8a1db0 - s->field_990) * g_8a1fc0 * fVar1 + s->field_990;
         local_c = g_c0fd50;
         s7 = (CPad::GetPad(p2))->Func_550590();
-        fVar1 = ((float)s7 * g_8a1db0 - AtF(s, 0x98c)) * g_8a1fc0 * local_c + AtF(s, 0x98c);
-        AtF(s, 0x98c) = fVar1;
+        fVar1 = ((float)s7 * g_8a1db0 - s->field_98c) * g_8a1fc0 * local_c + s->field_98c;
+        s->field_98c = fVar1;
         goto LAB_6ffe80;
     }
     CPad::GetPad(p2);
     if (g_c007c4 == 0.0f && (CPad::GetPad(p2), g_c007c8 == 0.0f)) {
-        if (((0.0f < fabsf(AtF(s, 0x990))) || (0.0f < fabsf(AtF(s, 0x98c)))) && g_cb92d4 == 2) {
+        if (((0.0f < fabsf(s->field_990)) || (0.0f < fabsf(s->field_98c))) && g_cb92d4 == 2) {
             s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
             if (s7 == 0) {
                 s7 = (CPad::GetPad(p2))->Func_550590();
@@ -476,46 +474,46 @@ void CPlane::ProcessControlInputs(int a0) {
         fVar1 = g_c0fd50;
         g_cb92d4 = 0;
         s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
-        AtF(s, 0x990) = ((float)s7 * g_8a1db0 - AtF(s, 0x990)) * g_8a1fc0 * fVar1 + AtF(s, 0x990);
+        s->field_990 = ((float)s7 * g_8a1db0 - s->field_990) * g_8a1fc0 * fVar1 + s->field_990;
         local_c = g_c0fd50;
         s7 = (CPad::GetPad(p2))->Func_550590();
-        fVar1 = ((float)s7 * g_8a1db0 - AtF(s, 0x98c)) * g_8a1fc0 * local_c + AtF(s, 0x98c);
-        AtF(s, 0x98c) = fVar1;
+        fVar1 = ((float)s7 * g_8a1db0 - s->field_98c) * g_8a1fc0 * local_c + s->field_98c;
+        s->field_98c = fVar1;
         goto LAB_6ffe80;
     }
 LAB_6ffd16:
     g_cb92d4 = 2;
     {
         CPad* pad = CPad::GetPad(p2);
-        if (AtS(((char*)pad), 0x2c) == 0) {
+        if (*(short*)((char*)pad + 0x2c) == 0) {
             CPad::GetPad(p2);
-            AtF(s, 0x990) = g_c007c4 * g_8aea70 + AtF(s, 0x990);
+            s->field_990 = g_c007c4 * g_8aea70 + s->field_990;
             CPad::GetPad(p2);
-            AtF(s, 0x98c) = g_c007c8 * g_8aea70 + AtF(s, 0x98c);
+            s->field_98c = g_c007c8 * g_8aea70 + s->field_98c;
         }
     }
-    if (fabsf(AtF(s, 0x990)) < g_8bd078)
-        AtF(s, 0x990) = (float)__CIpow() * AtF(s, 0x990);
-    if (fabsf(AtF(s, 0x98c)) < g_8bd078) {
-        fVar1 = (float)__CIpow() * AtF(s, 0x98c);
-        AtF(s, 0x98c) = fVar1;
+    if (fabsf(s->field_990) < g_8bd078)
+        s->field_990 = (float)__CIpow() * s->field_990;
+    if (fabsf(s->field_98c) < g_8bd078) {
+        fVar1 = (float)__CIpow() * s->field_98c;
+        s->field_98c = fVar1;
     }
 LAB_6ffe80:
     fVar3 = g_8a1dc8;
     fVar1 = 1.0f;
-    if (AtF(s, 0x990) <= g_8a1dc8 || AtF(s, 0x990) < 1.0f) {
-        AtF(s, 0x990) = AtF(s, 0x990) <= g_8a1dc8 ? g_8a1dc8 : AtF(s, 0x990);
+    if (s->field_990 <= g_8a1dc8 || s->field_990 < 1.0f) {
+        s->field_990 = s->field_990 <= g_8a1dc8 ? g_8a1dc8 : s->field_990;
     } else {
-        AtF(s, 0x990) = 1.0f;
+        s->field_990 = 1.0f;
     }
-    if ((AtF(s, 0x98c) <= fVar3 || AtF(s, 0x98c) < 1.0f) && (fVar1 = fVar3, fVar3 < AtF(s, 0x98c)))
-        fVar1 = AtF(s, 0x98c);
-    AtF(s, 0x98c) = fVar1;
+    if ((s->field_98c <= fVar3 || s->field_98c < 1.0f) && (fVar1 = fVar3, fVar3 < s->field_98c))
+        fVar1 = s->field_98c;
+    s->field_98c = fVar1;
     fVar1 = g_c0fd50;
-    if (AtS(((char*)s), 0x22) == 0x21b) {
+    if (s->m_modelIndex == 0x21b) {
         s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
-        fVar3 = ((float)s7 * g_8a1db0 - AtF(s, 0x988)) * g_8a1fc0 * fVar1 + AtF(s, 0x988);
-        AtF(s, 0x988) = fVar3;
+        fVar3 = ((float)s7 * g_8a1db0 - s->m_fLeftRightSkid) * g_8a1fc0 * fVar1 + s->m_fLeftRightSkid;
+        s->m_fLeftRightSkid = fVar3;
         fVar1 = g_8a1dc8;
         if (g_8a1dc8 < fVar3 && (fVar1 = 1.0f, fVar3 < 1.0f))
             fVar1 = fVar3;
@@ -526,81 +524,81 @@ LAB_6ffe80:
         fVar1 = g_8a1dc8;
         if (c6 != 0)
             tgt = g_8a1dc8;
-        fVar3 = (tgt - AtF(s, 0x988)) * g_8a1fc0 * g_c0fd50 + AtF(s, 0x988);
-        AtF(s, 0x988) = fVar3;
+        fVar3 = (tgt - s->m_fLeftRightSkid) * g_8a1fc0 * g_c0fd50 + s->m_fLeftRightSkid;
+        s->m_fLeftRightSkid = fVar3;
         if (fVar1 < fVar3 && (fVar1 = fVar3, 1.0f <= fVar3))
             fVar1 = 1.0f;
     }
-    AtF(s, 0x988) = fVar1;
+    s->m_fLeftRightSkid = fVar1;
     fVar1 = 1.0f - fVar2;
     if (fVar1 < g_8a1d10)
         fVar1 = g_8a1d10;
-    AtF(s, 0x494) = -AtF(s, 0x988) *
-                    ((AtF((CPlane*)AtI(s, 900), 0xa0) * g_8a1fa8) / g_8a2b68) * fVar1;
-    if (AtS(((char*)s), 0x22) == 0x21b) {
+    s->m_steerAngle = -s->m_fLeftRightSkid *
+                    ((((CPlane*)(intptr_t)s->m_pHandlingData)->m_buoyancyConstant * g_8a1fa8) / g_8a2b68) * fVar1;
+    if (s->m_modelIndex == 0x21b) {
         s7 = (CPad::GetPad(p2))->GetHandBrake();
         if (s7 != 0) {
             fVar1 = g_8a22b0;
-            AtF(s, 0x494) = AtF(s, 0x494) * fVar1;
-            AtF(s, 0x988) = fVar1 * AtF(s, 0x988);
+            s->m_steerAngle = s->m_steerAngle * fVar1;
+            s->m_fLeftRightSkid = fVar1 * s->m_fLeftRightSkid;
         }
     }
     short a = (CPad::GetPad(p2))->GetAccelerate();
     short b = (CPad::GetPad(p2))->GetBrake();
-    AtF(s, 0x994) = (float)((int)a - (int)b) / g_8a3248;
+    s->m_fAccelerationBreakStatus = (float)((int)a - (int)b) / g_8a3248;
     {
         CPad* pad = CPad::GetPad(p2);
         fVar1 = g_c0fd50;
-        if (AtS(((char*)pad), 0x26) == 0 || AtS(((char*)pad), 0x56) != 0 || AtF(s, 0x7d4) != 1.0f ||
-            AtF(s, 0x7d8) != 1.0f || AtF(s, 0x7dc) != 1.0f || AtF(s, 0x7e0) != 1.0f ||
-            1.0f <= ((CVehicle*)s)->m_pFlyingHandlingData->m_fGearUpR || AtS(((char*)s), 0x22) == 0x1d0) {
-            if (0.0f <= AtF(s, 0x9cc)) {
-                if (0.0f < AtF(s, 0x9cc) && AtF(s, 0x9cc) < 1.0f) {
-                    fVar1 = g_c0fd50 * g_8a2490 + AtF(s, 0x9cc);
-                    AtF(s, 0x9cc) = fVar1;
+        if (*(short*)((char*)pad + 0x26) == 0 || *(short*)((char*)pad + 0x56) != 0 || s->m_fWheelsSuspensionCompression[0] != 1.0f ||
+            s->m_fWheelsSuspensionCompression[1] != 1.0f || s->m_fWheelsSuspensionCompression[2] != 1.0f || s->m_fWheelsSuspensionCompression[3] != 1.0f ||
+            1.0f <= ((CVehicle*)s)->m_pFlyingHandlingData->m_fGearUpR || s->m_modelIndex == 0x1d0) {
+            if (0.0f <= s->m_LandingGearAngle) {
+                if (0.0f < s->m_LandingGearAngle && s->m_LandingGearAngle < 1.0f) {
+                    fVar1 = g_c0fd50 * g_8a2490 + s->m_LandingGearAngle;
+                    s->m_LandingGearAngle = fVar1;
                     if (1.0f <= fVar1)
                         (this)->SetGearUp();
                 }
             } else {
-                fVar1 = g_c0fd50 * g_8a2490 + AtF(s, 0x9cc);
-                AtF(s, 0x9cc) = fVar1;
+                fVar1 = g_c0fd50 * g_8a2490 + s->m_LandingGearAngle;
+                s->m_LandingGearAngle = fVar1;
                 if (0.0f <= fVar1) {
-                    AtI(s, 0x9cc) = 0;
-                    fVar1 = AtF((CPlane*)AtI(s, 900), 0x10);
-                    AtI(s, 0x5a5) = 0;
-                    AtF(s, 0x98) = (fVar1 * g_8a1dd0) / g_8a1ee0;
+                    *(int*)((char*)s + 0x9cc) = 0;
+                    fVar1 = ((CPlane*)(intptr_t)s->m_pHandlingData)->m_placement.heading;
+                    *(int*)((char*)s + 0x5a5) = 0;
+                    s->m_airResistance = (fVar1 * g_8a1dd0) / g_8a1ee0;
                 }
             }
-        } else if (AtF(s, 0x9cc) == 0.0f) {
-            AtI(s, 0x5a5) = 0x2020202;
-            AtF(s, 0x9cc) = fVar1 * g_8a2490 + AtF(s, 0x9cc);
-        } else if (AtF(s, 0x9cc) == 1.0f) {
-            AtF(s, 0x9cc) = g_c0fd50 * g_8a2490 - g_8a1dc0;
+        } else if (s->m_LandingGearAngle == 0.0f) {
+            *(int*)((char*)s + 0x5a5) = 0x2020202;
+            s->m_LandingGearAngle = fVar1 * g_8a2490 + s->m_LandingGearAngle;
+        } else if (s->m_LandingGearAngle == 1.0f) {
+            s->m_LandingGearAngle = g_c0fd50 * g_8a2490 - g_8a1dc0;
         } else {
-            AtF(s, 0x9cc) = AtF(s, 0x9cc) * g_8a1df8;
+            s->m_LandingGearAngle = s->m_LandingGearAngle * g_8a1df8;
         }
     }
-    if (AtS(((char*)s), 0x22) == 0x208) {
+    if (s->m_modelIndex == 0x208) {
         s7 = (CPad::GetPad(p2))->GetCarGunUpDown();
         if (g_8a1f80 < fabsf((float)s7)) {
-            AtS(((char*)s), 0x86e) = AtS(((char*)s), 0x86c);
+            *(short*)((char*)s + 0x86e) = (short)s->m_wMiscComponentAngle;
             (CPad::GetPad(p2))->GetCarGunUpDown();
             short t = _ftol2_sse();
             unsigned short u;
-            if ((int)(t + (unsigned short)AtS(((char*)s), 0x86c)) < 0) {
+            if ((int)(t + (unsigned short)(short)s->m_wMiscComponentAngle) < 0) {
                 u = 0;
             } else {
                 (CPad::GetPad(p2))->GetCarGunUpDown();
                 t = _ftol2_sse();
-                u = (unsigned short)(t + AtS(((char*)s), 0x86c));
+                u = (unsigned short)(t + (short)s->m_wMiscComponentAngle);
             }
-            AtS(((char*)s), 0x86c) = (short)u;
+            *(short*)((char*)s + 0x86c) = (short)u;
             if ((int)g_94b3f0 < (int)(unsigned int)u)
-                AtS(((char*)s), 0x86c) = (short)g_94b3f0;
+                *(short*)((char*)s + 0x86c) = (short)g_94b3f0;
         }
     }
-    AtB(s, 0x428) = AtB(s, 0x428) & 0xdf;
-    AtI(s, 0x49c) = 0;
+    *(unsigned char*)((char*)s + 0x428) = *(unsigned char*)((char*)s + 0x428) & 0xdf;
+    *(int*)((char*)s + 0x49c) = 0;
     if (0.0f < fVar2) {
         s7 = (CPad::GetPad(p2))->GetBrake();
         if (s7 != 0) {
@@ -615,7 +613,7 @@ LAB_6ffe80:
         }
     }
     // shortcut: the original tests the x87 st0 left by an earlier __CIsqrt; the speed length stands in for it
-    if (sqrtf(AtF(s, 0x44) * AtF(s, 0x44) + AtF(s, 0x48) * AtF(s, 0x48) + AtF(s, 0x4c) * AtF(s, 0x4c)) < g_8a1d10) {
+    if (sqrtf(s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[2] * s->m_moveSpeed[2]) < g_8a1d10) {
         s7 = (CPad::GetPad(p2))->GetBrake();
         if (s7 < 10) {
             s7 = (CPad::GetPad(p2))->GetAccelerate();
@@ -626,21 +624,21 @@ LAB_6ffe80:
     }
     fVar2 = 0.0f;
 LAB_7004c1:
-    AtF(s, 0x4a0) = fVar2;
+    s->m_brakePedal = fVar2;
     {
         CPad* pad = CPad::GetPad(p2);
-        if (AtS(((char*)pad), 0x10e) != 0) {
-            AtB(s, 0x428) = AtB(s, 0x428) | 0x20;
-            AtF(s, 0x4a0) = 1.0f;
-            AtI(s, 0x49c) = 0;
+        if (*(short*)((char*)pad + 0x10e) != 0) {
+            *(unsigned char*)((char*)s + 0x428) = *(unsigned char*)((char*)s + 0x428) | 0x20;
+            s->m_brakePedal = 1.0f;
+            *(int*)((char*)s + 0x49c) = 0;
             ((CPed*)FindPlayerPed(-1))->Func_6290b0();
             // the length test of the speed vector against g_8bc5e0 (__CIsqrt in the original)
-            float len = sqrtf(AtF(s, 0x44) * AtF(s, 0x44) + AtF(s, 0x48) * AtF(s, 0x48) + AtF(s, 0x4c) * AtF(s, 0x4c));
+            float len = sqrtf(s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[2] * s->m_moveSpeed[2]);
             if (g_8bc5e0 < len) {
                 fVar2 = g_8bc5d8 / len;
-                AtF(s, 0x44) = fVar2 * AtF(s, 0x44);
-                AtF(s, 0x48) = fVar2 * AtF(s, 0x48);
-                AtF(s, 0x4c) = fVar2 * AtF(s, 0x4c);
+                s->m_moveSpeed[0] = fVar2 * s->m_moveSpeed[0];
+                s->m_moveSpeed[1] = fVar2 * s->m_moveSpeed[1];
+                s->m_moveSpeed[2] = fVar2 * s->m_moveSpeed[2];
                 return;
             }
         }
@@ -675,15 +673,15 @@ void CPlane::Vfunc68() {
     float fVar3 = (float)iVar7;
     if (iVar7 < 0)
         fVar3 += g_8a1ef8;
-    AtI(s, 0x9d0) += (int)floorf(fVar3 * (lo + ((float)iVar6 / g_8a1f20) * (hi - lo)) + 0.5f);
+    s->m_planeDamageWave += (int)floorf(fVar3 * (lo + ((float)iVar6 / g_8a1f20) * (hi - lo)) + 0.5f);
 
-    float speed2 = AtF(s, 0x44) * AtF(s, 0x44) + AtF(s, 0x48) * AtF(s, 0x48) + AtF(s, 0x4c) * AtF(s, 0x4c);
+    float speed2 = s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[2] * s->m_moveSpeed[2];
     float local_10 = 1.0f;
     if (sqrtf(speed2) * g_8a2220 <= 1.0f)
         local_10 = sqrtf(speed2) * g_8a2220;
 
-    float fx = AtF(s, 0x988), fy = AtF(s, 0x98c), fz = AtF(s, 0x990);
-    if (AtF(s, 0x4c0) < g_8a3940 && (AtB(s, 0x36) & 0xf8) == 0) {
+    float fx = s->m_fLeftRightSkid, fy = s->field_98c, fz = s->field_990;
+    if (s->m_fHealth < g_8a3940 && (s->m_typeStatus & 0xf8) == 0) {
         (&s->m_damageManager)->SetAeroplaneCompStatus(0xc, 2);
         (&s->m_damageManager)->SetAeroplaneCompStatus(0xd, 2);
         fx = fx + g_8a1dd0;
@@ -693,14 +691,14 @@ void CPlane::Vfunc68() {
             fy = fy + g_8a1dd0;
     }
 
-    if (AtS(((char*)s), 0x22) != 0x1d0) {
+    if (s->m_modelIndex != 0x1d0) {
         for (int local_30 = 0xc; local_30 < 0x19; local_30++) {
             int cnt = (&s->m_damageManager)->GetAeroplaneCompStatus(local_30);
             if (AtI(s, 0x648 + local_30 * 4) == 0 || cnt <= 0)
                 continue;
             int iVar13 = -1;
             for (int i = 0; i < 4; i++) {
-                if (AtS(((char*)s), 0x6ac + i * 0x20) == local_30) {
+                if (AtS(s, 0x6ac + i * 0x20) == local_30) {
                     iVar13 = i;
                     break;
                 }
@@ -713,12 +711,12 @@ void CPlane::Vfunc68() {
                 case 0xd:
                 case 0xe:
                 case 0xf: {
-                    if (0.0f < AtF(s, 0x994)) {
+                    if (0.0f < s->m_fAccelerationBreakStatus) {
                         float lo2 = 1.0f - g_94b4a4;
                         float hi2 = g_94b4a4 + 1.0f;
                         int t7 = DraftCall_00853e0c();
-                        float a = (float)AtI(s, 0x9d0);
-                        if (AtI(s, 0x9d0) < 0)
+                        float a = (float)s->m_planeDamageWave;
+                        if (s->m_planeDamageWave < 0)
                             a += g_8a1ef8;
                         float b = (float)g_94b4a0;
                         if (g_94b4a0 < 0)
@@ -727,72 +725,72 @@ void CPlane::Vfunc68() {
                         float t = (float)t7 / g_8a1f20;
                         float w = lo2 + t * (hi2 - lo2);
                         float sn = Func_854480();
-                        AtF(s, 0x994) = (float)cnt * g_94b49c * (float)cnt * ang * w * (sn - g_8a1dc0) + AtF(s, 0x994);
+                        s->m_fAccelerationBreakStatus = (float)cnt * g_94b49c * (float)cnt * ang * w * (sn - g_8a1dc0) + s->m_fAccelerationBreakStatus;
                     }
                     local_14 = (float)cnt * g_8a1dd0;
                     break;
                 }
                 case 0x10: {
-                    AtF(s, 0x988) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x988);
+                    s->m_fLeftRightSkid = (1.0f - (float)cnt * g_8a1fc0) * s->m_fLeftRightSkid;
                     float lo3 = -g_94b498;
                     float hi3 = g_94b498;
                     float t = (float)DraftCall_00853e0c() / g_8a1f20;
-                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (hi3 - lo3)) * g_c0fd50 + AtF(s, 0x988);
-                    AtF(s, 0x988) = cur;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (hi3 - lo3)) * g_c0fd50 + s->m_fLeftRightSkid;
+                    s->m_fLeftRightSkid = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b494;
                         float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b494 - lo4);
                         char* slot = (char*)s + iVar13 * 0x20;
-                        AtF((CPlane*)slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF((CPlane*)slot, 0x6c4);
+                        ((CPlane*)slot)->m_panels[0].field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + ((CPlane*)slot)->m_panels[0].field_18;
                         if (local_30 == 0x13) {
-                            fx = AtF((CPlane*)slot, 0x6b8) * g_94b490 + fx;
+                            fx = ((CPlane*)slot)->m_panels[0].field_c * g_94b490 + fx;
                             local_14 = (float)cnt;
                             break;
                         }
-                        fx = fx - AtF((CPlane*)slot, 0x6b8) * g_94b490;
+                        fx = fx - ((CPlane*)slot)->m_panels[0].field_c * g_94b490;
                     }
                     local_14 = (float)cnt;
                     break;
                 }
                 case 0x11:
                 case 0x12: {
-                    AtF(s, 0x98c) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x98c);
+                    s->field_98c = (1.0f - (float)cnt * g_8a1fc0) * s->field_98c;
                     float lo3 = -g_94b48c;
                     float t = (float)DraftCall_00853e0c() / g_8a1f20;
-                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b48c - lo3)) * g_c0fd50 + AtF(s, 0x98c);
-                    AtF(s, 0x98c) = cur;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b48c - lo3)) * g_c0fd50 + s->field_98c;
+                    s->field_98c = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b488;
                         float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b488 - lo4);
                         char* slot = (char*)s + iVar13 * 0x20;
-                        AtF((CPlane*)slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF((CPlane*)slot, 0x6c4);
+                        ((CPlane*)slot)->m_panels[0].field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + ((CPlane*)slot)->m_panels[0].field_18;
                         if (local_30 == 0x13)
-                            fy = AtF((CPlane*)slot, 0x6b8) * g_94b484 + fy;
+                            fy = ((CPlane*)slot)->m_panels[0].field_c * g_94b484 + fy;
                         else
-                            fy = fy - AtF((CPlane*)slot, 0x6b8) * g_94b484;
+                            fy = fy - ((CPlane*)slot)->m_panels[0].field_c * g_94b484;
                     }
                     local_14 = (float)cnt * g_8a4058;
                     break;
                 }
                 case 0x13:
                 case 0x14: {
-                    AtF(s, 0x990) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x990);
+                    s->field_990 = (1.0f - (float)cnt * g_8a1fc0) * s->field_990;
                     float lo3 = -g_94b480;
                     float t = (float)DraftCall_00853e0c() / g_8a1f20;
-                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b480 - lo3)) * g_c0fd50 + AtF(s, 0x990);
-                    AtF(s, 0x990) = cur;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b480 - lo3)) * g_c0fd50 + s->field_990;
+                    s->field_990 = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b47c;
                         float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b47c - lo4);
                         char* slot = (char*)s + iVar13 * 0x20;
-                        AtF((CPlane*)slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF((CPlane*)slot, 0x6c4);
+                        ((CPlane*)slot)->m_panels[0].field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + ((CPlane*)slot)->m_panels[0].field_18;
                         if (local_30 == 0x13)
-                            fz = AtF((CPlane*)slot, 0x6b8) * g_94b478 + fz;
+                            fz = ((CPlane*)slot)->m_panels[0].field_c * g_94b478 + fz;
                         else
-                            fz = fz - AtF((CPlane*)slot, 0x6b8) * g_94b478;
+                            fz = fz - ((CPlane*)slot)->m_panels[0].field_c * g_94b478;
                     }
                     local_14 = (float)cnt * g_8a23f8;
                     break;
@@ -806,76 +804,76 @@ void CPlane::Vfunc68() {
     }
 
     // tail: water/ground surface state and the speed-based drag
-    unsigned char bVar5 = AtB(s, 0x36);
+    unsigned char bVar5 = s->m_typeStatus;
     unsigned char bVar11 = bVar5 >> 3;
     if (bVar11 != 0 && bVar11 != 8 && bVar11 != 3) {
         float fVar4 = g_8a1fe8 * g_c0fd50;
-        if (AtF(s, 0x9c4) <= fVar4) {
-            AtB(s, 0x428) = AtB(s, 0x428) & 0xef;
-            AtF(s, 0x9c4) = 0.0f;
+        if (s->m_fPropSpeed <= fVar4) {
+            *(unsigned char*)((char*)s + 0x428) = *(unsigned char*)((char*)s + 0x428) & 0xef;
+            s->m_fPropSpeed = 0.0f;
             return;
         }
-        if (g_94b3fc < AtF(s, 0x9c4)) {
-            AtB(s, 0xb8) = 0;
-            AtF(s, 0x9c4) = AtF(s, 0x9c4) - g_c0fd50 * g_8a3600;
+        if (g_94b3fc < s->m_fPropSpeed) {
+            s->m_restFrames = 0;
+            s->m_fPropSpeed = s->m_fPropSpeed - g_c0fd50 * g_8a3600;
             return;
         }
-        AtB(s, 0xb8) = 0;
-        AtF(s, 0x9c4) = AtF(s, 0x9c4) - fVar4;
+        s->m_restFrames = 0;
+        s->m_fPropSpeed = s->m_fPropSpeed - fVar4;
         return;
     }
     float target = g_94b3fc;
-    if (AtF(s, 0x994) > 0.0f)
-        target = (g_94b400 - g_94b3fc) * AtF(s, 0x994) + g_94b3fc;
-    else if (AtF(s, 0x994) < 0.0f)
-        target = (g_94b3fc - g_94b3f8) * AtF(s, 0x994) + g_94b3fc;
+    if (s->m_fAccelerationBreakStatus > 0.0f)
+        target = (g_94b400 - g_94b3fc) * s->m_fAccelerationBreakStatus + g_94b3fc;
+    else if (s->m_fAccelerationBreakStatus < 0.0f)
+        target = (g_94b3fc - g_94b3f8) * s->m_fAccelerationBreakStatus + g_94b3fc;
     if (bVar11 == 0 || bVar11 == 8) {
-        char cVar1 = (AtS(((char*)s), 0x22) != 0x1d0) * 2 + 1;
-        char* base = AtI(s, 0x14) == 0 ? (char*)s + 4 : (char*)AtI(s, 0x14) + 0x30;
-        float fVar15 = DraftFunc_70ad60_70c760(AtF((CPlane*)base, 8), cVar1);
+        char cVar1 = (s->m_modelIndex != 0x1d0) * 2 + 1;
+        char* base = (intptr_t)s->m_matrix == 0 ? (char*)s + 4 : (char*)(intptr_t)s->m_matrix + 0x30;
+        float fVar15 = DraftFunc_70ad60_70c760(((CPlane*)base)->m_placement.y, cVar1);
         if (g_8a1d68 < fVar15) {
-            base = AtI(s, 0x14) == 0 ? (char*)s + 4 : (char*)AtI(s, 0x14) + 0x30;
+            base = (intptr_t)s->m_matrix == 0 ? (char*)s + 4 : (char*)(intptr_t)s->m_matrix + 0x30;
             float k = fVar15 / g_8a1d38;
             if (k < g_8a1dd8)
                 k = 0.0f;
             target = k * target;
-            base = AtI(s, 0x14) == 0 ? (char*)s + 4 : (char*)AtI(s, 0x14) + 0x30;
-            fVar15 = DraftFunc_70ad60_70c760(AtF((CPlane*)base, 8), cVar1);
-            AtF(s, 0x994) = AtF(s, 0x994) - fVar15 / g_8a2458;
-            if (AtF(s, 0x994) < g_8a1df8)
-                AtF(s, 0x994) = g_8a1dc8;
+            base = (intptr_t)s->m_matrix == 0 ? (char*)s + 4 : (char*)(intptr_t)s->m_matrix + 0x30;
+            fVar15 = DraftFunc_70ad60_70c760(((CPlane*)base)->m_placement.y, cVar1);
+            s->m_fAccelerationBreakStatus = s->m_fAccelerationBreakStatus - fVar15 / g_8a2458;
+            if (s->m_fAccelerationBreakStatus < g_8a1df8)
+                s->m_fAccelerationBreakStatus = g_8a1dc8;
         }
     }
-    bVar5 = (AtB(s, 0x42b) >> 6) & 1;
-    AtF(s, 0x9c4) = (target - AtF(s, 0x9c4)) * g_94b404 * g_c0fd50 + AtF(s, 0x9c4);
+    bVar5 = (s->m_vehicleFlagBytes[3] >> 6) & 1;
+    s->m_fPropSpeed = (target - s->m_fPropSpeed) * g_94b404 * g_c0fd50 + s->m_fPropSpeed;
     if (bVar5 != 0) {
-        AtB(s, 0x428) = AtB(s, 0x428) & 0xef;
-        AtF(s, 0x9c4) = 0.0f;
-        AtF(s, 0x994) = 0.0f;
+        *(unsigned char*)((char*)s + 0x428) = *(unsigned char*)((char*)s + 0x428) & 0xef;
+        s->m_fPropSpeed = 0.0f;
+        s->m_fAccelerationBreakStatus = 0.0f;
     }
-    if (AtS(((char*)s), 0x22) == 0x1d0) {
-        if (bVar5 == 0 && (AtB(s, 0x428) & 0x10) != 0) {
-            ((CVehicle*)s)->Func_712740(1, fx, fy, fz, AtF(s, 0x994));
+    if (s->m_modelIndex == 0x1d0) {
+        if (bVar5 == 0 && (*(unsigned char*)((char*)s + 0x428) & 0x10) != 0) {
+            ((CVehicle*)s)->Func_712740(1, fx, fy, fz, s->m_fAccelerationBreakStatus);
             return;
         }
-    } else if ((AtB(s, 0x428) & 0x10) != 0) {
-        if (AtF(s, 0x9c4) <= g_94b3f8) {
-            float fVar3 = AtF(s, 0x48) * AtF(s, 0x48) + AtF(s, 0x44) * AtF(s, 0x44) + AtF(s, 0x4c) * AtF(s, 0x4c);
+    } else if ((*(unsigned char*)((char*)s + 0x428) & 0x10) != 0) {
+        if (s->m_fPropSpeed <= g_94b3f8) {
+            float fVar3 = s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[2] * s->m_moveSpeed[2];
             if (fVar3 <= g_8a25a8)
                 return;
         }
-        if (AtS(((char*)s), 0x22) == 0x208 && (AtB(s, 0x36) & 0xf8) == 0 &&
-            (int)g_94b3f4 <= (int)(unsigned short)AtS(((char*)s), 0x86c)) {
+        if (s->m_modelIndex == 0x208 && (s->m_typeStatus & 0xf8) == 0 &&
+            (int)g_94b3f4 <= (int)(unsigned short)(short)s->m_wMiscComponentAngle) {
             tFlyingHandlingData* saved = ((CVehicle*)s)->m_pFlyingHandlingData;
             ((CVehicle*)s)->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0((unsigned char)*(short*)(g_b12ebc + 0x4a));
-            if (AtF(s, 0x994) > 0.0f || (AtB(s, 0x960) < 4 && (AtI(s, 0x40) & 0x8000000) == 0)) {
-                float fVar3 = AtF(s, 0x994) * g_94b474;
+            if (s->m_fAccelerationBreakStatus > 0.0f || (s->m_nNumContactWheels < 4 && ((int)s->m_physicalFlags & 0x8000000) == 0)) {
+                float fVar3 = s->m_fAccelerationBreakStatus * g_94b474;
                 ((CVehicle*)s)->Func_712740(6, fx, fy, -fz, fVar3);
             }
             ((CVehicle*)s)->m_pFlyingHandlingData = saved;
             return;
         }
-        ((CVehicle*)s)->Func_712740(3, fx, fy, fz, AtF(s, 0x994));
+        ((CVehicle*)s)->Func_712740(3, fx, fy, fz, s->m_fAccelerationBreakStatus);
     }
 }
 
@@ -890,18 +888,18 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
     char local_5 = 0;
     float local_c = g_94b418;
     (void)p3;
-    if (AtS(((char*)s), 0x22) == 0x21b) {
+    if (s->m_modelIndex == 0x21b) {
         ((CAutomobile*)this)->CAutomobile::VehicleDamage(p2, p3, damager, position, normal, p7);
         return;
     }
-    if ((AtB(s, 0x42a) & 0x20) != 0 &&
-        (((AtB(s, 0x36) & 0xf8) == 0 || (AtI(s, 0x40) & 0x400000) == 0) ||
-         AtI(s, 0xdc) == (intptr_t)FindPlayerPed(-1) || AtI(s, 0xdc) == (intptr_t)FindPlayerVehicle(-1, false))) {
+    if ((s->m_vehicleFlagBytes[2] & 0x20) != 0 &&
+        (((s->m_typeStatus & 0xf8) == 0 || ((int)s->m_physicalFlags & 0x400000) == 0) ||
+         (intptr_t)s->m_collisionEntity == (intptr_t)FindPlayerPed(-1) || (intptr_t)s->m_collisionEntity == (intptr_t)FindPlayerVehicle(-1, false))) {
         float fVar1;
         if (p2 == 0.0f) {
-            p2 = (float)AtI(s, 0xd8);
+            p2 = (float)*(int*)((char*)s + 0xd8);
             local_14 = 1.0f;
-            float fVar3 = (float)AtI(s, 0x8c) / g_94b414;
+            float fVar3 = (float)*(int*)((char*)s + 0x8c) / g_94b414;
             fVar1 = fVar3;
             if (fVar3 < g_8a1dc0)
                 fVar1 = 1.0f;
@@ -910,10 +908,10 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             local_c = fVar3 * local_c;
             if (p2 <= 0.0f)
                 return;
-            if ((AtI(s, 0x40) & 0x100000) != 0)
+            if (((int)s->m_physicalFlags & 0x100000) != 0)
                 return;
             fVar1 = 1.0f;
-            if (AtI(s, 0xdc) != 0 && (fVar1 = local_14, (AtB((CPlane*)AtI(s, 0xdc), 0x36) & 7) == 3))
+            if ((intptr_t)s->m_collisionEntity != 0 && (fVar1 = local_14, (((CPlane*)(intptr_t)s->m_collisionEntity)->m_typeStatus & 7) == 3))
                 return;
         } else {
             unsigned int u = (unsigned int)p2 & 0xffffff; // shortcut: Ghidra masks the float's bits
@@ -928,18 +926,18 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             fVar1 = local_14;
         }
         local_14 = fVar1;
-        float fv = AtF((CPlane*)AtI(s, 0x384), 200) * p2;
+        float fv = *(float*)((char*)((CPlane*)(intptr_t)s->m_pHandlingData) + 200) * p2;
         int iv = (int)fv;
-        p6 = (float)AtI(s, 0x4c0);
-        float fVar1b = (float)AtI(s, 0x4c0);
+        p6 = (float)*(int*)((char*)s + 0x4c0);
+        float fVar1b = (float)*(int*)((char*)s + 0x4c0);
         float fVar3;
         if (FindPlayerVehicle(-1, false) == s) {
-            if ((AtB(s, 0x429) & 0x80) == 0)
+            if ((s->m_vehicleFlagBytes[1] & 0x80) == 0)
                 fVar3 = (float)iv * g_8a1dd0;
             else
                 fVar3 = (float)iv / g_8a1d58;
-        } else if ((AtB(s, 0x429) & 0x80) == 0) {
-            int iVar10 = AtI(s, 0xdc);
+        } else if ((s->m_vehicleFlagBytes[1] & 0x80) == 0) {
+            int iVar10 = (intptr_t)s->m_collisionEntity;
             if (iVar10 == 0 || iVar10 != (intptr_t)FindPlayerVehicle(-1, false))
                 fVar3 = (float)iv * g_8a23f8;
             else
@@ -947,13 +945,13 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         } else {
             fVar3 = (float)iv / g_8a2548;
         }
-        AtI(s, 0x4c0) = (int)(fVar1b - fVar3);
-        if ((float)AtI(s, 0x4c0) <= 0.0f && 0.0f < p6)
-            AtI(s, 0x4c0) = 0x3f800000;
-        if (local_c < p2 || ((float)AtI(s, 0x4c0) <= 1.0f && 0.0f < p6)) {
+        *(int*)((char*)s + 0x4c0) = (int)(fVar1b - fVar3);
+        if ((float)*(int*)((char*)s + 0x4c0) <= 0.0f && 0.0f < p6)
+            *(int*)((char*)s + 0x4c0) = 0x3f800000;
+        if (local_c < p2 || ((float)*(int*)((char*)s + 0x4c0) <= 1.0f && 0.0f < p6)) {
             (*(void(__thiscall**)(void*, int))(*(char**)s + 0xa4))(((char*)s), 0);
-        } else if ((((local_10 < p2) || (local_5 != 0)) && ((AtB(s, 0x36) & 0xf8) != 0x28)) &&
-                   (g_8a1ee0 < (float)AtI(s, 0x8c))) {
+        } else if ((((local_10 < p2) || (local_5 != 0)) && ((s->m_typeStatus & 0xf8) != 0x28)) &&
+                   (g_8a1ee0 < (float)*(int*)((char*)s + 0x8c))) {
             // shortcut: the nearest-target search (0x5b32c0, 0x406f30), the 0x6f5780 weapon-slot logic and the
             // "fire_med" effect (0x4b1200) are not drafted; the rest of the tail is omitted
         }
@@ -1035,11 +1033,11 @@ extern int g_9e0bec;                                                            
 // 0x701bb0
 void CPlane::BlowUpCar(int param_2, int) {
     CPlane* p = this;
-    if (!(AtB(p, 0x42a) & 0x20))
+    if (!(p->m_vehicleFlagBytes[2] & 0x20))
         return;
-    if ((AtB(p, 0x36) & 0xf8) != 0 && AtB(p, 0x3ba) != 0x39 && AtS(((char*)p), 0x22) != 0x1d0) {
-        AtB(p, 0x3ba) = 0x39;
-        AtF(p, 0x4c0) = 0.0f;
+    if ((p->m_typeStatus & 0xf8) != 0 && p->m_autoPilot.m_nCarMission != 0x39 && p->m_modelIndex != 0x1d0) {
+        p->m_autoPilot.m_nCarMission = 0x39;
+        p->m_fHealth = 0.0f;
         return;
     }
     int iVar5 = (intptr_t)FindPlayerPed(-1);
@@ -1052,26 +1050,26 @@ void CPlane::BlowUpCar(int param_2, int) {
         param_2 = r % 6000 + 4000;
         IncrementStat_572cd0(0x7d,(float)param_2);
     }
-    if ((AtB(p, 0x36) & 0xf8) == 0) {
+    if ((p->m_typeStatus & 0xf8) == 0) {
         for (int i = 0; i < 9; i++) {
             CPlane* h = (CPlane*)AtI(p, 0x460 + 4 * i);
             if (h)
-                AtI(h, 0x474) |= 2;
+                *(int*)((char*)h + 0x474) |= 2;
         }
-        AtI(p, 0x1c) &= 0xffffff7e;
-        AtF(p, 0x4c) = 0.0f;
-        AtF(p, 0x48) = 0.0f;
-        AtF(p, 0x44) = 0.0f;
-        AtF(p, 0x58) = 0.0f;
-        AtF(p, 0x54) = 0.0f;
-        AtF(p, 0x50) = 0.0f;
+        *(int*)((char*)p + 0x1c) &= 0xffffff7e;
+        p->m_moveSpeed[2] = 0.0f;
+        p->m_moveSpeed[1] = 0.0f;
+        p->m_moveSpeed[0] = 0.0f;
+        p->m_turnSpeed[2] = 0.0f;
+        p->m_turnSpeed[1] = 0.0f;
+        p->m_turnSpeed[0] = 0.0f;
     }
-    AtI(p, 0x40) |= 0x20000000;
-    AtB(p, 0x36) = (AtB(p, 0x36) & 7) | 0x28;
-    AtI(p, 0x4d8) = gTimeMs;
-    d6c_766980((RwObject*)AtI(p, 0x18), 0x4000);
+    *(int*)((char*)p + 0x40) |= 0x20000000;
+    p->m_typeStatus = (p->m_typeStatus & 7) | 0x28;
+    *(int*)((char*)p + 0x4d8) = gTimeMs;
+    d6c_766980((RwObject*)(intptr_t)p->m_rwObject, 0x4000);
     (&p->m_damageManager)->FuckCarCompletely(false);
-    if (AtS(((char*)p), 0x22) != 0x1d0) {
+    if (p->m_modelIndex != 0x1d0) {
         SetBumperDamage(5, 0);
         SetBumperDamage(6, 0);
         SetDoorDamage(0, 0);
@@ -1081,39 +1079,39 @@ void CPlane::BlowUpCar(int param_2, int) {
         SetDoorDamage(4, 0);
         SetDoorDamage(5, 0);
         SpawnFlyingComponent(5, 1);
-        if (AtI(p, 0x65c) != 0) {
+        if ((intptr_t)p->m_aCarNodes[5] != 0) {
             param_2 = 0;
-            RwFrameForAllObjects((void*)AtI(p, 0x65c), (void*)FindRenderableComponentAtomic, &param_2);
+            RwFrameForAllObjects((void*)(intptr_t)p->m_aCarNodes[5], (void*)FindRenderableComponentAtomic, &param_2);
             if (param_2 != 0)
-                AtB((CPlane*)param_2, 2) = 0;
+                *(unsigned char*)((char*)((CPlane*)param_2) + 2) = 0;
         }
     }
-    int iVar3 = AtI(p, 0x14);
-    AtB(p, 0x4a8) &= 0xf8;
-    AtF(p, 0x4c0) = 0.0f;
-    AtS(((char*)p), 0x4de) = 0;
+    int iVar3 = (intptr_t)p->m_matrix;
+    p->m_bombFlags &= 0xf8;
+    p->m_fHealth = 0.0f;
+    *(short*)((char*)p + 0x4de) = 0;
     int* v = (int*)(iVar3 != 0 ? (char*)(iVar3 + 0x30) : (char*)p + 4);
     gCamera.CamShake(g_8a2290, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2]);
     Func_70bd20();
-    AtB(p, 0x428) &= 0xaf;
-    AtB(p, 0x4a8) &= 0xe7;
-    AtB(p, 0x42d) &= 0x7f;
-    AtB(p, 0x868) &= 0xfe;
-    AtB(p, 0xa00) = 0;
-    if (AtB(p, 0x428) & 2) {
-        AtB(p, 0x428) &= 0xfd;
+    *(unsigned char*)((char*)p + 0x428) &= 0xaf;
+    p->m_bombFlags &= 0xe7;
+    p->m_vehicleLowerFlagBytes[1] &= 0x7f;
+    p->m_autoFlags &= 0xfe;
+    *(unsigned char*)((char*)p + 0xa00) = 0;
+    if (*(unsigned char*)((char*)p + 0x428) & 2) {
+        *(unsigned char*)((char*)p + 0x428) &= 0xfd;
         g_9e0be8--;
     }
-    if (AtB(p, 0x428) & 4) {
-        AtB(p, 0x428) &= 0xfb;
+    if (*(unsigned char*)((char*)p + 0x428) & 4) {
+        *(unsigned char*)((char*)p + 0x428) &= 0xfb;
         g_9e0bec--;
     }
     ChangeLawEnforcerState(0);
     g_bff250.StartFire((CPhysical*)iVar4, (CEntity*)this, g_8a38d4, 1, 7000, 0);
     CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)this, 0);
-    iVar5 = AtI(p, 0x14);
+    iVar5 = (intptr_t)p->m_matrix;
     v = (int*)(iVar5 != 0 ? (char*)(iVar5 + 0x30) : (char*)p + 4);
-    unsigned int uVar7 = (AtS(((char*)p), 0x22) == 0x1d0) ? 0xc : 7;
+    unsigned int uVar7 = (p->m_modelIndex == 0x1d0) ? 0xc : 7;
     AddExplosion((CEntity*)(intptr_t)this, (CEntity*)(intptr_t)(intptr_t)iVar4, (int)uVar7, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2], 0, 1, g_8a1dc8, 0);
 }
 

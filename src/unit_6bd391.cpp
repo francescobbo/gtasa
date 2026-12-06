@@ -492,8 +492,8 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
         return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
     CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(T, 0xd0);
     if (a != 0 && a->IsFalling()) {
-        int ga = (intptr_t)P->m_matrix;
-        float* pa = (float*)(ga ? ga + 0x30 : (intptr_t)P + 4);
+        CMatrixLink* ga = P->m_matrix;
+        float* pa = (float*)(ga ? (intptr_t)ga + 0x30 : (intptr_t)P + 4);
         int gb = *(int*)(T[4] + 0x14);
         float* pb = (float*)(gb ? gb + 0x30 : T[4] + 4);
         float gap = pb[2] - pa[2];

@@ -899,17 +899,17 @@ void CVehicle::ClearGettingOutFlags(int mask) {
 // the callback 0x4d1e90 (data 0x1000) on the objects of the clump frame with that id
 // 0x70d210
 void CVehicle::SetWindowOpenFlag(int id) {
-    void* f = (void*)GetFrameById(this->m_rwObject, (unsigned char)id);
+    RwFrame* f = GetFrameById(this->m_rwObject, (unsigned char)id);
     if (f)
-        RwFrameForAllObjects(f, Func_4d1e90, (void*)0x1000);
+        RwFrameForAllObjects(((void*)f), Func_4d1e90, (void*)0x1000);
 }
 
 void* Func_4d1eb0(void* object, void* data); // 0x4d1eb0
 // 0x70d240
 void CVehicle::ClearWindowOpenFlag(int window) {
-    void* frame = (void*)GetFrameById(m_rwObject, (unsigned char)window);
+    RwFrame* frame = GetFrameById(m_rwObject, (unsigned char)window);
     if (frame)
-        RwFrameForAllObjects(frame, Func_4d1eb0, (void*)0x1000);
+        RwFrameForAllObjects(((void*)frame), Func_4d1eb0, (void*)0x1000);
 }
 
 CBaseModelInfo* GetAtomicModelInfo(void* atomic); // 0x7668f0 the atomic's model info
@@ -1127,7 +1127,7 @@ static void SetUpgradeRender_70d(RpAtomic* atomic, bool alphaFlag) {
 }
 
 // 0x70d6c0
-RpAtomic* CVehicle::CreateUpgradeAtomic(CBaseModelInfo* model, char* attachment, void* parent, bool damaged) {
+RpAtomic* CVehicle::CreateUpgradeAtomic(CBaseModelInfo* model, char* attachment, RwFrame* parent, bool damaged) {
     if (damaged)
         gCreatingDamaged = 1;
     RpAtomic* atomic = (RpAtomic*)CreateUpgradeAtomic_70d(model);
@@ -1137,7 +1137,7 @@ RpAtomic* CVehicle::CreateUpgradeAtomic(CBaseModelInfo* model, char* attachment,
     *(CVector*)(mat + 0x30) = *(CVector*)attachment;
     RwMatrixUpdate_8260c0(mat);
     RpClumpAddAtomic(this->m_rwObject, ((char*)atomic));
-    RwFrameAddChild(parent, frame);
+    RwFrameAddChild(((void*)parent), frame);
     model->AddRef();
     if (!damaged)
         SetUpgradeAtomicFlags(((char*)atomic), 1);
@@ -1156,7 +1156,7 @@ void CVehicle::RemoveUpgrade(int slot) {
 }
 
 // 0x70d8a0
-RpAtomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* model, void* parent, unsigned flags, bool damaged, bool keepFrame) {
+RpAtomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* model, RwFrame* parent, unsigned flags, bool damaged, bool keepFrame) {
     if (damaged)
         gCreatingDamaged = 1;
     RpAtomic* atomic = (RpAtomic*)CreateUpgradeAtomic_70d(model);
@@ -1171,9 +1171,9 @@ RpAtomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* model, void* parent,
         matrix[12] = matrix[13] = matrix[14] = 0.0f;
         RwMatrixUpdate_8260c0(matrix);
         SetFrameHierarchyId(frame, 0);
-        RwFrameAddChild(parent, frame);
+        RwFrameAddChild(((void*)parent), frame);
     } else {
-        RpAtomicSetFrame_780710(((char*)atomic), parent);
+        RpAtomicSetFrame_780710(((char*)atomic), ((void*)parent));
         RwFrameDestroy(frame);
     }
     SetUpgradeAtomicFlags(((char*)atomic), flags & ~3u);
@@ -1189,10 +1189,10 @@ RpAtomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* model, void* parent,
 // 0x70d9c0
 void CVehicle::AddReplacementUpgrade(int model, int node) {
     CVehicle* vehicle = this;
-    char* parent = (char*)GetFrameById(this->m_rwObject, node);
+    RwFrame* parent = GetFrameById(this->m_rwObject, node);
     unsigned flags = 0;
-    RwFrameForAllObjects(parent, RemoveUpgradeAtomic_70d, &flags);
-    RwFrameForAllChildren(parent, RemoveUpgradeFrame_70d, &flags);
+    RwFrameForAllObjects(((char*)parent), RemoveUpgradeAtomic_70d, &flags);
+    RwFrameForAllChildren(((char*)parent), RemoveUpgradeFrame_70d, &flags);
     CBaseModelInfo* modelInfo = gModelInfos[model];
     unsigned copy = flags;
     typedef void*(__thiscall * CreateAtomic)(void*);
@@ -1201,7 +1201,7 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
     char* oldFrame;
     oldFrame = *(char**)((char*)atomic + 4);
     RpClumpAddAtomic(this->m_rwObject, ((char*)atomic));
-    RpAtomicSetFrame_780710(((char*)atomic), parent);
+    RpAtomicSetFrame_780710(((char*)atomic), ((char*)parent));
     RwFrameDestroy(oldFrame);
     SetUpgradeAtomicFlags(((char*)atomic), copy & 0xfffffffc);
     AddUpgradeAtomicFlags(((char*)atomic), 1);
@@ -1214,7 +1214,7 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
         if (vehicle->m_pHandling->m_nModelFlags & 0x2000) {
             RpAtomic* atomic2 = CreateReplacementAtomic(modelInfo, parent, flags, false, true);
             char* frame = *(char**)((char*)atomic2 + 4);
-            *(float*)(frame + 0x40) = (float)(*(float*)(parent + 0x40) * -2.0);
+            *(float*)(frame + 0x40) = (float)(parent->modelling.pos.x * -2.0);
             RwMatrixUpdate_8260c0(frame + 0x10);
         }
     } else if (node == 12 || node == 13) {
@@ -1229,7 +1229,7 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
         modelInfo->AddRef();
         oldFrame = *(char**)((char*)atomic + 4);
         RpClumpAddAtomic(this->m_rwObject, ((char*)atomic));
-        RpAtomicSetFrame_780710(((char*)atomic), parent);
+        RpAtomicSetFrame_780710(((char*)atomic), ((char*)parent));
         RwFrameDestroy(oldFrame);
         SetUpgradeAtomicFlags(((char*)atomic), model & 0xfffffffc);
         AddUpgradeAtomicFlags(((char*)atomic), 2);
@@ -1239,8 +1239,8 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
         Func_4d2be0(atomic, 0);
         gCreatingDamaged = 0;
         if (parent) {
-            RwFrameForAllObjects(parent, SetUpgradeObjectVisibility_70c, (void*)1);
-            RwFrameForAllChildren(parent, SetUpgradeFrameVisibility_70c, (void*)1);
+            RwFrameForAllObjects(((char*)parent), SetUpgradeObjectVisibility_70c, (void*)1);
+            RwFrameForAllChildren(((char*)parent), SetUpgradeFrameVisibility_70c, (void*)1);
         }
     }
 }
@@ -1252,7 +1252,7 @@ void CVehicle::AddUpgrade(int model, int node) {
     CVehicleStructure* modelData = vehicleModel->m_pVehicleStruct;
     CVehicleStructure::Upgrade* attachment = &modelData->upgrades[node];
     RwObject* clump = this->m_rwObject;
-    void* parent = (void*)GetFrameById(((void*)clump), attachment->parent);
+    RwFrame* parent = GetFrameById(((void*)clump), attachment->parent);
     RpClumpForAllAtomics(((void*)clump), RemoveUpgradeAtSlot_70d, (void*)node);
     CreateUpgradeAtomic(upgradeModel, (char*)attachment, parent, false);
     if (attachment->parent != 1) {
@@ -1268,8 +1268,8 @@ void CVehicle::AddUpgrade(int model, int node) {
             attachment = alternate;
         CreateUpgradeAtomic(upgradeModel, (char*)attachment, parent, true);
         if (parent) {
-            RwFrameForAllObjects(parent, SetUpgradeObjectVisibility_70c, (void*)1);
-            RwFrameForAllChildren(parent, SetUpgradeFrameVisibility_70c, (void*)1);
+            RwFrameForAllObjects(((void*)parent), SetUpgradeObjectVisibility_70c, (void*)1);
+            RwFrameForAllChildren(((void*)parent), SetUpgradeFrameVisibility_70c, (void*)1);
         }
         vehicleModel = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
         ReplaceClumpPlates_732d20(this->m_rwObject, vehicleModel->m_pPlateMaterial,
@@ -1333,11 +1333,11 @@ int CVehicle::GetUpgrade(int kind) {
 // the model of the (non-upgrade) atomic on the vehicle's frame with id kind; -1 none
 // 0x70dc60
 int CVehicle::GetReplacementUpgrade(int kind) {
-    void* frame = (void*)GetFrameById(this->m_rwObject, kind);
+    RwFrame* frame = GetFrameById(this->m_rwObject, kind);
     FindUpgradeAtomicData f;
     f.kind = kind;
     f.found = 0;
-    RwFrameForAllObjects(frame, Func_70d640, &f);
+    RwFrameForAllObjects(((void*)frame), Func_70d640, &f);
     if (f.found)
         return GetAtomicModel(f.found);
     return -1;
@@ -5128,12 +5128,12 @@ bool CVehicle::Func_70d3a0(unsigned int param_2, int param_3) {
 
 // 0x70dbf0
 void CVehicle::RemoveReplacementUpgrade(unsigned int param_2) {
-    unsigned int uVar1 = (uintptr_t)GetFrameById((void*)this->m_rwObject, param_2);
+    RwFrame* uVar1 = GetFrameById((void*)this->m_rwObject, param_2);
     unsigned int arg = param_2;
     param_2 = 0;
     RwFrameForAllObjects((void*)uVar1, RemoveUpgradeAtomic_70d, &param_2);
     RwFrameForAllChildren((void*)uVar1, RemoveUpgradeFrame_70d, &param_2);
-    unsigned int uVar2 = (uintptr_t)GetFrameById((void*)((uintptr_t)gModelInfos[this->m_modelIndex]->m_pRwObject), arg);
+    RwFrame* uVar2 = GetFrameById((void*)((uintptr_t)gModelInfos[this->m_modelIndex]->m_pRwObject), arg);
     g_cb9228 = (uintptr_t)this->m_rwObject;
     RwFrameForAllObjects((void*)uVar2, CloneAtomicOntoFrame_70d600, (void*)uVar1);
 }
@@ -9021,7 +9021,7 @@ void CVehicle::Func_71d8c0() {
     char cVar1;
     short sVar2;
     unsigned short uVar3;
-    unsigned int uVar4;
+    RwFrame* uVar4;
     short* psVar5;
     CBaseModelInfo* iVar6;
     unsigned int uVar7;
@@ -9052,7 +9052,7 @@ void CVehicle::Func_71d8c0() {
                     local_8 = param_1->GetUpgrade(uVar8);
                     ((CVehicle*)((int)(intptr_t)param_1))->AddUpgrade(uVar7, uVar8);
                 } else {
-                    uVar4 = (uintptr_t)GetFrameById(((void*)param_1->m_rwObject), uVar8);
+                    uVar4 = GetFrameById(((void*)param_1->m_rwObject), uVar8);
                     local_1c = 0;
                     local_20 = uVar8;
                     RwFrameForAllObjects((void*)uVar4, Func_70d640, &local_20);

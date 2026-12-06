@@ -2194,10 +2194,10 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
             continue;
         if (p) {
             int tries = 0;
-            char* data = (char*)(((CPedModelInfo*)(gModelInfos[p->m_modelIndex]))->AnimatePedColModelSkinnedWorld(p->m_rwObject))->m_pColData;
+            CColData* data = (((CPedModelInfo*)(gModelInfos[p->m_modelIndex]))->AnimatePedColModelSkinnedWorld(p->m_rwObject))->m_pColData;
             for (;;) {
                 short n = *(short*)data;
-                char* sph = *(char**)(data + 8);
+                char* sph = *(char**)((char*)data + 8);
                 bool hit = false;
                 CVector d;
                 for (int j = 0; j < n; j++, sph += 0x14) {

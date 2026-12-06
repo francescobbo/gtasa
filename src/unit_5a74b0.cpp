@@ -2668,7 +2668,7 @@ int Interior_c::PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int
     int limit = 100;
     int local_8 = 0;
     int iVar4 = 0, iVar5 = 0;
-    int r = 0;
+    CEntity* r = (CEntity*)0;
     float f14 = 0.0f, f18 = 0.0f;
 
     if (p7 != -1 && p8 != -1) limit = 1;
@@ -2697,7 +2697,7 @@ int Interior_c::PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int
             iVar5 = p9;
             if (p7 != 2) iVar5 = ((int)cfg->m_depth - (int)(unsigned char)ob->m_nWidthY) - p9;
         }
-        r = (intptr_t)Func_5a82c0(obj, iVar4, iVar5, *(float*)&p5, p6, *(float*)&p7, &f14, &f18, 0);
+        r = Func_5a82c0(obj, iVar4, iVar5, *(float*)&p5, p6, *(float*)&p7, &f14, &f18, 0);
         if (r != 0) break;
         local_8++;
         if (limit <= local_8) return 0;
@@ -2708,7 +2708,7 @@ int Interior_c::PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int
     if (p13) *p13 = iVar5;
     if (p14) *p14 = *(unsigned int*)&f14;
     if (p15) *p15 = *(unsigned int*)&f18;
-    return r;
+    return (intptr_t)r;
 }
 
 // callees of 0x5a8c20 that no other unit in this file declares yet
