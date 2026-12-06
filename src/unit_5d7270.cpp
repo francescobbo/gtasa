@@ -1193,8 +1193,7 @@ void Func_5d95f0() {
 // 0xc100d0[0xc100bc]. Transcribed store by store, not matched.
 // 0x5d99d0
 void CCamera::Func_5d99d0() {
-    char* this_ = (char*)this;
-    memset(this_ + 0x18, 0, 0xd60);
+    memset(&field_18, 0, 0xd60);
     this->m_pRwCamera = 0;
     gCamera.InitialiseScriptableComponents();
     this->m_fPositionAlongSpline = 0.0f;
@@ -1277,7 +1276,7 @@ void CCamera::Func_5d99d0() {
     else
         this->field_958 = (CEntity*)FindPlayerVehicle(-1, false);
     if (this->field_958)
-        this->field_958->RegisterReference((CEntity**)(this_ + 0x958));
+        this->field_958->RegisterReference(&field_958);
     this->field_23 = 0;
     this->m_fScreenReductionPercentage = 0.0f;
     this->field_3c = 0;
@@ -1309,7 +1308,7 @@ void CCamera::Func_5d99d0() {
     this->field_37 = 0;
     this->m_bUseScriptZoomValuePed = 0;
     this->m_bUseScriptZoomValueCar = 0;
-    ((CMatrix*)(this_ + 0x974))->Func_5b1320(1.0f);
+    field_974.Func_5b1320(1.0f);
     this->field_34 = 0;
     this->field_24 = 0;
     this->m_nLongestTimeInMill = 0x1388;
@@ -1874,7 +1873,7 @@ void CHandlingMgr::Func_5daeb0() {
                 switch (k) {
                     case 0: {
                         int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
-                        car = self + 0x14 + i * 0xe0;
+                        car = (char*)&m_aVehicleHandling[i];
                         *(int*)car = i;
                         break;
                     }
@@ -2657,7 +2656,7 @@ void FurnitureManager_c::Init() {
 bool InteriorManager_c::Init() {
     char* self = (char*)this;
     this->field_4750 = 0x100;
-    self[0x4752] = 1;
+    m_ArePedsEnabled = 1;
     char* p = self;
     for (int i = 8; i != 0; i--) {
         g_interiorMan.ReturnInteriorToPool((CListLink*)p);

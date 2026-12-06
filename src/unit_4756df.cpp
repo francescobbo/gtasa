@@ -330,9 +330,8 @@ void CStreamedScripts::ReInitialise() {
 // next script slot gets the name; returns its index
 // 0x475eb0
 int CStreamedScripts::RegisterScript(const char* name) {
-    char* p = (char*)this;
     unsigned short& n = this->m_count;
-    char* d = p + n * 0x20 + 8;
+    char* d = entries[n].name;
     strcpy(d, name);
     n++;
     return n - 1;
@@ -341,9 +340,8 @@ int CStreamedScripts::RegisterScript(const char* name) {
 // the index of the script named name (case-insensitive), -1 when none
 // 0x475ef0
 int CStreamedScripts::FindByName(const char* name) {
-    char* p = (char*)this;
     for (int i = 0; i < this->m_count; i++)
-        if (!_stricmp(p + 8 + i * 0x20, name))
+        if (!_stricmp(entries[i].name, name))
             return i;
     return -1;
 }
@@ -390,7 +388,7 @@ void CStreamedScripts::ReadStreamedScriptData() {
 // 0x476010
 short CStreamedScripts::Find(short id) {
     for (short i = 0; i < 0x52; i++)
-        if (*(short*)((char*)this + i * 0x20 + 6) == id)
+        if (entries[i].m_IndexUsedByScriptFile == id)
             return i;
     return -1;
 }
@@ -405,9 +403,9 @@ void ClearModelFlag4(int model);                     // 0x40a130
 bool CStreamedScripts::LoadStreamedScript(void* stream, int index) {
     if (!FindChunk(stream, "UnKown"))
         return false;
-    void* code = operator_new(*(int*)((char*)this + index * 0x20 + 0x1c));
-    *(void**)((char*)this + index * 0x20) = code;
-    RwStreamRead(stream, code, *(int*)((char*)this + index * 0x20 + 0x1c));
+    void* code = operator_new(entries[index].m_SizeInBytes);
+    entries[index].m_StreamedScriptMemory = (char*)code;
+    RwStreamRead(stream, code, entries[index].m_SizeInBytes);
     return true;
 }
 
@@ -2140,7 +2138,7 @@ void DeleteStreamedScriptBuffer_476(void* buffer); // 0x8533b5
 
 // 0x4760e0
 void CStreamedScripts::Remove(int index) {
-    void*& buffer = *(void**)((char*)this + index * 0x20);
+    char*& buffer = entries[index].m_StreamedScriptMemory;
     DeleteStreamedScriptBuffer_476(buffer);
     buffer = 0;
 }

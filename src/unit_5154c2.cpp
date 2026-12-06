@@ -208,7 +208,6 @@ void Func_5166b0(CVector* p0, int a1) {
 // Resets the object; with a set, stamps pad 0's +0x120 with 0xc0fd74.
 // 0x516700
 void CIdleCam::Func_516700(bool a) {
-    char* this_ = (char*)this;
     this->m_Target = 0;
     this->m_PositionToSlerpFrom.x = 0.0f;
     this->m_PositionToSlerpFrom.y = 0.0f;
@@ -238,7 +237,6 @@ extern float gTimeStep; // 0xc0fd50
 // +0x94 counts the ms since pad 0's +0x120 stamp last changed (latched in +0x90)
 // 0x5167b0
 void CIdleCam::Func_5167b0() {
-    char* this_ = (char*)this;
     if (this->m_LastTimePadTouched == *(int*)((char*)CPad::GetPad(0) + 0x120)) {
         this->m_IdleTickerFrames += (int)(gTimeStep / 50.0 * 1000.0);
         return;
@@ -251,7 +249,6 @@ void CIdleCam::Func_5167b0() {
 // +0xd44) and the current one +0xd48..+0xd50 for model +0xd54
 // 0x516990
 void CCamera::InitCameraVehicleTweaks() {
-    char* this_ = (char*)this;
     this->field_d48 = 1.0f;
     this->field_d4c = 1.0f;
     this->field_d54 = -1;
@@ -259,10 +256,10 @@ void CCamera::InitCameraVehicleTweaks() {
     if (this->field_d44)
         return;
     for (int i = 0; i < 5; i++) {
-        D(0xcf4 + i * 0x10) = -1;
-        F(0xcf8 + i * 0x10) = 1.0f;
-        F(0xcfc + i * 0x10) = 1.0f;
-        F(0xd00 + i * 0x10) = 0.0f;
+        field_cf4[i].ModelID = -1;
+        field_cf4[i].Dist = 1.0f;
+        field_cf4[i].Alt = 1.0f;
+        field_cf4[i].Angle = 0.0f;
     }
     this->field_cf4[0].ModelID = 0x1f5;
     this->field_cf4[0].Dist = 1.0f;
@@ -274,17 +271,16 @@ void CCamera::InitCameraVehicleTweaks() {
 // selects the entry for the vehicle's model (+0x22) when it changed
 // 0x516a80
 void CCamera::ApplyVehicleCameraTweaks(char* veh) {
-    char* this_ = (char*)this;
     if (*(short*)(veh + 0x22) == this->field_d54)
         return;
     InitCameraVehicleTweaks();
     for (int i = 0; i < 5; i++) {
-        int* e = (int*)(this_ + 0xcf4 + i * 0x10);
-        if (e[0] >= 0 && e[0] == *(short*)(veh + 0x22)) {
-            this->field_d48 = ((float*)e)[1];
-            this->field_d54 = e[0];
-            this->field_d4c = ((float*)e)[2];
-            this->field_d50 = ((float*)e)[3];
+        CamTweak* e = &field_cf4[i];
+        if (e->ModelID >= 0 && e->ModelID == *(short*)(veh + 0x22)) {
+            this->field_d48 = e->Dist;
+            this->field_d54 = e->ModelID;
+            this->field_d4c = e->Alt;
+            this->field_d50 = e->Angle;
             return;
         }
     }
@@ -457,9 +453,8 @@ bool CCam::Func_516350() {
 
 // 0x516850
 void CIdleCam::Func_516850(CEntity* target) {
-    char* this_ = (char*)this;
     float now = (float)(unsigned)gTimeMs;
-    CEntity* old = *(CEntity**)this_;
+    CEntity* old = m_Target;
     if (old) {
         this->m_PositionToSlerpFrom = this->m_LastIdlePos;
     } else {
@@ -473,12 +468,12 @@ void CIdleCam::Func_516850(CEntity* target) {
     }
     if (target) {
         if (old)
-            old->CleanUpOldReference((CEntity**)this_);
-        *(CEntity**)this_ = target;
-        target->RegisterReference((CEntity**)this_);
+            old->CleanUpOldReference(&m_Target);
+        m_Target = target;
+        target->RegisterReference(&m_Target);
     } else if (old) {
-        old->CleanUpOldReference((CEntity**)this_);
-        *(CEntity**)this_ = 0;
+        old->CleanUpOldReference(&m_Target);
+        m_Target = 0;
     }
     this->m_TimeSlerpStarted = now;
     this->field_54 = 0;
@@ -542,15 +537,15 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
     if (!m_bFixingBeta && !g_bfc47f && !look && !back)
         return false;
     bool active = false;
-    if ((look == 1 || back == 1 || g_bfc47f == 1) && (char*)gCamera.m_cams + g_bfc4a1 * 0x238 == (char*)this)
+    if ((look == 1 || back == 1 || g_bfc47f == 1) && &gCamera.m_cams[g_bfc4a1] == this)
         active = true;
     if (m_bFixingBeta || active) {
         Func_516050(heading, h, &m_fBetaSpeed, 0.1f, 0.003f, 1);
-        if (g_bfc462 == 1 && (char*)gCamera.m_cams + g_bfc4a1 * 0x238 == (char*)this)
+        if (g_bfc462 == 1 && &gCamera.m_cams[g_bfc4a1] == this)
             *h = heading;
-        if (g_bfc463 == 1 && (char*)gCamera.m_cams + g_bfc4a1 * 0x238 == (char*)this)
+        if (g_bfc463 == 1 && &gCamera.m_cams[g_bfc4a1] == this)
             *h = (float)(heading + PI);
-        if (g_bfc47f && (char*)gCamera.m_cams + g_bfc4a1 * 0x238 == (char*)this)
+        if (g_bfc47f && &gCamera.m_cams[g_bfc4a1] == this)
             *h = m_fTransitionBeta;
         float ox = -(float)cos(*h) * dist;
         float oy = -(float)sin(*h) * dist;

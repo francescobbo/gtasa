@@ -44,10 +44,9 @@ extern char g_946362_636;                                                       
 // (by acos of the dot, scaled by +0x44 and the bone's weight; skipped when nearly aligned)
 // 0x635630
 void IKChain_c::Func_635630() {
-    char* q = (char*)this;
     char* first = (char*)m_Bones[0];
-    CVector* target = (CVector*)(q + 0x48);
-    if (q[0x54]) {
+    CVector* target = &m_OffsetPosWS;
+    if (m_UpdateFlag) {
         CEntity* ent = this->m_Target;
         if (!ent) {
             *target = field_38;
@@ -57,13 +56,13 @@ void IKChain_c::Func_635630() {
                 ((CPed*)ent)->GetBonePosition_600510(target, this->m_OffsetBone, false);
                 if (m) {
                     CVector v;
-                    RwV3dTransformVector(&v, (CVector*)(q + 0x38), m);
+                    RwV3dTransformVector(&v, &field_38, m);
                     target->x += v.x;
                     target->y += v.y;
                     target->z += v.z;
                 }
             } else if (m)
-                RwV3dTransformPoint(target, (CVector*)(q + 0x38), m);
+                RwV3dTransformPoint(target, &field_38, m);
         }
     }
     for (int i = 0; i < this->m_BonesCount; i++) {
@@ -72,7 +71,7 @@ void IKChain_c::Func_635630() {
         CVector bpos = b->origin;
         CVector epos = *(CVector*)(first + 0x6c);
         CVector off;
-        RwV3dTransformVector(&off, (CVector*)(q + 0x20), first + 0x3c);
+        RwV3dTransformVector(&off, &m_EffectorPos, first + 0x3c);
         epos.x += off.x;
         epos.y += off.y;
         epos.z += off.z;
@@ -128,15 +127,13 @@ void IKChain_c::Func_6359b0(int a0, int a1, int a2) {
 
 // 0x635e00
 bool CIkMgr::Func_635e00() {
-    char* self = (char*)this;
     for (int i = 0; i < 0x20; i++)
-        ((CList*)(self + 0xb0c))->AddToFront((CListLink*)(self + i * 0x58));
+        list_b0c.AddToFront((CListLink*)&entries[i]);
     return true;
 }
 
 // 0x635e30
 void CIkMgr::Func_635e30() {
-    char* self = (char*)this;
     for (char* c = (char*)this->list_b00.head; c; c = *(char**)(c + 4)) {
         for (int i = 0; i < *(int*)(c + 0xc); i++)
             gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
@@ -158,7 +155,6 @@ void IKChain_c::Func_635990(float f) { this->m_Blend = f; }
 
 // 0x635a20
 void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
-    char* q = (char*)this;
     this->m_BonesCount = 0;
     void* h = GetAnimHierarchyFromSkinClump(this->m_Ped->m_rwObject);
     int idx = RpHAnimIDGetIndex(h, endId);
@@ -194,13 +190,12 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
 }
 
 // 0x635bc0
-void IKChain_c::UpdateTarget(char c) { ((char*)this)[0x54] = c; }
+void IKChain_c::UpdateTarget(char c) { m_UpdateFlag = c; }
 
 // 0x635c90
 // distance from the first bone's origin (+0x6c..+0x74) to the target (+0x48); stored to *out when given.
 // true when range >= distance and the blend (+0x18) is above 0.98
 bool IKChain_c::Func_635c90(float range, float* out) {
-    char* q = (char*)this;
     char* first = (char*)m_Bones[0];
     CVector d;
     d.x = this->m_OffsetPosWS.x - *(float*)(first + 0x6c);
@@ -222,7 +217,6 @@ CIkMgr::~CIkMgr() {}
 
 // 0x6355f0
 void IKChain_c::Func_6355f0() {
-    char* c = (char*)this;
     for (int i = 0; i < this->m_BonesCount; i++)
         gBonePool.Func_635080((this->m_Bones)[i]);
     operator delete[](m_Bones);
@@ -236,8 +230,8 @@ void CIkMgr::Func_635ed0(void* chain) {
         gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
     operator delete[](*(void**)(c + 0x10));
     *(void**)(c + 0x10) = 0;
-    ((CList*)((char*)this + 0xb00))->Remove((CListLink*)chain);
-    ((CList*)((char*)this + 0xb0c))->AddToFront((CListLink*)chain);
+    list_b00.Remove((CListLink*)chain);
+    list_b0c.AddToFront((CListLink*)chain);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -307,20 +301,19 @@ bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, 
     this->m_EffectorPos = v1;
     this->m_Target = (CEntity*)(intptr_t)a7;
     if (a7)
-        ((CEntity*)a7)->RegisterReference((CEntity**)(q + 0x30));
+        ((CEntity*)a7)->RegisterReference(&m_Target);
     this->m_OffsetBone = a8;
     this->field_38 = v2;
     this->m_Speed = f;
-    q[0x54] = 1;
-    q[0x55] = (char)a2;
-    q[0x56] = (char)a10;
+    m_UpdateFlag = 1;
+    field_55 = (char)a2;
+    field_56 = (char)a10;
     return true;
 }
 
 // the end bone's matrix from the ped's hierarchy, then the chain solved (0x635630) and blended
 // 0x636250
 void IKChain_c::Func_636250(float t) {
-    char* q = (char*)this;
     void* h = GetAnimHierarchyFromSkinClump(this->m_Ped->m_rwObject);
     int idx = RpHAnimIDGetIndex(h, this->m_PivotBone);
     this->m_PivotBoneMatrix = (RwMatrix*)(intptr_t)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40);
@@ -333,7 +326,6 @@ void IKChain_c::Func_636250(float t) {
 // the bone of that id (sic: none: called on 0) gets its limits set (0x6351c0) or freed (0x635130)
 // 0x6362c0
 void IKChain_c::Func_6362c0(int boneId, bool x, bool y, bool z, int which) {
-    char* q = (char*)this;
     CIKBone* b = 0;
     for (int i = 0; i < this->m_BonesCount; i++) {
         if ((m_Bones[i])->field_8 == boneId) {
@@ -351,7 +343,6 @@ void IKChain_c::Func_6362c0(int boneId, bool x, bool y, bool z, int which) {
 // (scan code), then the chain
 // 0x636460
 void CIkMgr::Func_636460(float t) {
-    char* self = (char*)this;
     for (int pass = 0; pass < 4; pass++) {
         unsigned short code;
         if (gScanCode < 0xffff) {
@@ -378,14 +369,14 @@ void CIkMgr::Func_636460(float t) {
 // 0x6364f0
 void* CIkMgr::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2,
                                  float f, int a10) {
-    CListLink* c = ((CList*)((char*)this + 0xb0c))->RemoveHead();
+    CListLink* c = list_b0c.RemoveHead();
     if (!c)
         return 0;
     if (((IKChain_c*)c)->Func_636130(a1, a2, a3, a4, v1, a6, a7, a8, v2, f, a10)) {
-        ((CList*)((char*)this + 0xb00))->AddToFront(c);
+        list_b00.AddToFront(c);
         return c;
     }
-    ((CList*)((char*)this + 0xb0c))->AddToFront(c);
+    list_b0c.AddToFront(c);
     return 0;
 }
 

@@ -12,7 +12,8 @@ public:
     void Func_422030(unsigned short param_2);
     void Func_4219c0(unsigned int param_2, unsigned int param_3);
     void Func_421fe0(unsigned int param_2, unsigned int param_3);
-    char pad_0[0x8];
+    unsigned int field_0; // +0x0 (written by Func_4219c0 and Func_421fe0)
+    unsigned int field_4; // +0x4
     unsigned char field_8; // +0x8
     char pad_9[0x5];
     unsigned short field_e; // +0xe

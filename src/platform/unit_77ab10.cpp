@@ -3,6 +3,7 @@
 #include "RdataConsts.h"
 #include "Text.h"
 #include <math.h>
+#include <stddef.h> // intptr_t
 #include <d3d9.h>
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
@@ -424,7 +425,7 @@ void Func_77b5d0(int, const char* movie) {
         return;
     }
     // put_WindowStyle 0x46000000 = WS_CHILD|WS_CLIPSIBLINGS|WS_CLIPCHILDREN
-    hr = gMovie_d1dc40->put_Owner((OAHWND)gp_ca3dc0->hWnd);
+    hr = gMovie_d1dc40->put_Owner((OAHWND)(intptr_t)gp_ca3dc0->hWnd);
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pVW->put_Owner((OAHWND) PSGLOBAL", hr);
         return;
@@ -435,7 +436,7 @@ void Func_77b5d0(int, const char* movie) {
         return;
     }
     // notify message 0x40d
-    hr = gMovie_d1dc3c->SetNotifyWindow((OAHWND)gp_ca3dc0->hWnd, 0x40d, 0);
+    hr = gMovie_d1dc3c->SetNotifyWindow((OAHWND)(intptr_t)gp_ca3dc0->hWnd, 0x40d, 0);
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pME->SetNotifyWindow((OAHWND)", hr);
         return;

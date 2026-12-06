@@ -346,7 +346,6 @@ void EndConversation_43d110() {
 // with checkWanted, the player not wanted); ped +0x484 == 2 skips the task / event checks
 // 0x43d1a0
 bool CPed::CanTalkToPlayer(char checkWanted) {
-    char* p = (char*)this;
     if (this->m_nPedFlags & 0x100)
         return false;
     if (this->m_intelligence->GetTaskFighting())
@@ -359,7 +358,7 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     int t = this->m_nMoveState;
     if (t == 5 || t == 6 || t == 7)
         return false;
-    if (p[0x484] != 2) {
+    if (m_createdBy != 2) {
         if (this->m_intelligence->Func_61d280(0x4b4))
             return false;
         if (this->m_intelligence->GetEventGroup()->GetEventOfType(0x13))

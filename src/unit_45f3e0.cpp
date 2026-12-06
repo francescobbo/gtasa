@@ -142,53 +142,52 @@ void StorePedAnimation_45f6d0(char* ped, char* out) {
 // model, colours, flags, steering / wheel values, doors (type 0 only), vehicle type
 // 0x45fdc0
 void tReplayVehicleBlock::StoreVehicle(char* v, int index) {
-    char* b = (char*)this;
-    b[1] = (char)index;
-    ((CCompressedMatrix*)(b + 4))->Compress((CMatrix*)*(void**)(v + 0x14));
+    poolRef = (char)index;
+    ((CCompressedMatrix*)matrix)->Compress((CMatrix*)*(void**)(v + 0x14));
     float h = *(float*)(v + 0x4c0);
     if (h > 1000.0)
         h = 1000.0f;
-    b[2] = (unsigned char)(h * 0.25);
-    b[3] = (unsigned char)(*(float*)(v + 0x49c) * 100.0);
+    health = (unsigned char)(h * 0.25);
+    gasPedal = (unsigned char)(*(float*)(v + 0x49c) * 100.0);
     this->panels = *(int*)(v + 0x590) == 0 ? *(int*)(v + 0x5b4) : 0;
-    b[0x20] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x44)) * 8000.0);
-    b[0x21] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x48)) * 8000.0);
-    b[0x22] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x4c)) * 8000.0);
+    vecMoveSpeed[0] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x44)) * 8000.0);
+    vecMoveSpeed[1] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x48)) * 8000.0);
+    vecMoveSpeed[2] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x4c)) * 8000.0);
     this->modelId = *(short*)(v + 0x22);
-    b[0x2d] = v[0x434];
-    b[0x2e] = v[0x435];
+    primaryColor = v[0x434];
+    secondaryColor = v[0x435];
     unsigned f = *(unsigned*)(v + 0x1c);
-    b[0x2f] ^= ((char)(f >> 7) * 2 ^ b[0x2f]) & 2;
-    b[0x2f] ^= ((char)(f >> 30) * 4 ^ b[0x2f]) & 4;
-    b[0x2f] ^= ((char)(f >> 31) * 8 ^ b[0x2f]) & 8;
+    physicalFlags ^= ((char)(f >> 7) * 2 ^ physicalFlags) & 2;
+    physicalFlags ^= ((char)(f >> 30) * 4 ^ physicalFlags) & 4;
+    physicalFlags ^= ((char)(f >> 31) * 8 ^ physicalFlags) & 8;
     if (v == (char*)FindPlayerVehicle(-1, false) && g_bfc060)
-        b[0x2f] &= 0xfd;
+        physicalFlags &= 0xfd;
     if (*(short*)(v + 0x22) == 0x1b0)
-        b[0x23] = (char)(int)(*(float*)(v + 0x94c) * 40.764328002929688);
+        steerAngle = (char)(int)(*(float*)(v + 0x94c) * 40.764328002929688);
     else
-        b[0x23] = (char)(int)(*(float*)(v + 0x494) * 50.0);
+        steerAngle = (char)(int)(*(float*)(v + 0x494) * 50.0);
     if (*(int*)(v + 0x590) == 0) {
         for (int k = 0; k < 4; k++) {
-            b[0x24 + k] = (char)(int)(*(float*)(v + 0x7d4 + k * 4) * 50.0);
-            b[0x28 + k] = (char)(int)(*(float*)(v + 0x828 + k * 4) * 40.764328002929688);
+            wheelsSuspensionCompression[k] = (char)(int)(*(float*)(v + 0x7d4 + k * 4) * 50.0);
+            wheelRotation[k] = (char)(int)(*(float*)(v + 0x828 + k * 4) * 40.764328002929688);
         }
-        b[0x18] = (char)(int)(*(float*)(v + 0x5f4) * 20.222929000854492);
-        b[0x19] = (char)(int)(20.222929000854492 * *(float*)(v + 0x60c));
-        b[0x2c] = 0;
-        if (v[0x5a9] == 4) b[0x2c] = 1;
-        if (v[0x5aa] == 4) b[0x2c] |= 2;
-        if (v[0x5ab] == 4) b[0x2c] |= 4;
-        if (v[0x5ac] == 4) b[0x2c] |= 8;
-        if (v[0x5ad] == 4) b[0x2c] |= 0x10;
-        if (v[0x5ae] == 4) b[0x2c] |= 0x20;
+        angleDoorLF = (char)(int)(*(float*)(v + 0x5f4) * 20.222929000854492);
+        angleDoorRF = (char)(int)(20.222929000854492 * *(float*)(v + 0x60c));
+        doorStatus = 0;
+        if (v[0x5a9] == 4) doorStatus = 1;
+        if (v[0x5aa] == 4) doorStatus |= 2;
+        if (v[0x5ab] == 4) doorStatus |= 4;
+        if (v[0x5ac] == 4) doorStatus |= 8;
+        if (v[0x5ad] == 4) doorStatus |= 0x10;
+        if (v[0x5ae] == 4) doorStatus |= 0x20;
     }
-    b[0x2f] ^= ((char)(*(unsigned*)(v + 0x40) >> 29) ^ b[0x2f]) & 1;
-    b[0x30] = v[0x594];
+    physicalFlags ^= ((char)(*(unsigned*)(v + 0x40) >> 29) ^ physicalFlags) & 1;
+    vehicleSubType = v[0x594];
 }
 
 // 0x4605c0
 void tReplayVehicleBlock::StoreAutomobile(char* v, int index) {
-    ((char*)this)[0] = 1;
+    type = 1;
     StoreVehicle(v, index);
 }
 
@@ -215,7 +214,7 @@ void tReplayPlaneBlock::Func_4607e0(CPlane* p0, float a1) {
 
 // 0x4607b0
 void tReplayPlaneBlock::Func_4607b0(char* v, int index) {
-    ((char*)this)[0] = 0x11;
+    type = 0x11;
     StoreVehicle(v, index);
     this->field_38 = *(float*)(v + 0x9c8);
     this->propSpeed = *(float*)(v + 0x9c4);
@@ -223,7 +222,7 @@ void tReplayPlaneBlock::Func_4607b0(char* v, int index) {
 
 // 0x460810
 void tReplayHeliBlock::Func_460810(char* v, int index) {
-    ((char*)this)[0] = 0x10;
+    type = 0x10;
     StoreVehicle(v, index);
     this->rotorSpeed = *(float*)(v + 0x84c);
 }
@@ -330,13 +329,12 @@ void RecordPed_460fb0(char* p, int index) {
 // the pool index + 1 (0 = none) of the carriages at +0x5d0 / +0x5d4 (0xa18 per vehicle)
 // 0x461360
 void tReplayTrainBlock::StoreTrain(char* v, int index) {
-    char* rec = (char*)this;
-    rec[0] = 0x12;
+    type = 0x12;
     StoreVehicle(v, index);
     this->trainSpeed = *(float*)(v + 0x5a4);
     this->currentRailDistance = *(float*)(v + 0x5a8);
     this->length = *(float*)(v + 0x5ac);
-    rec[0x48] = v[0x5c0];
+    trackId = v[0x5c0];
     this->prevCarriageRef = 0;
     (this->nextCarriageRef) = 0;
     if (*(char**)(v + 0x5d0))
@@ -1351,13 +1349,12 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
 
 // 0x461410
 void tReplayTrainBlock::ExtractTrainUpdateData(int param_2, float param_3) {
-    char* rec = (char*)this;
     char* v = (char*)param_2;
     ((tReplayVehicleBlock*)this)->ExtractVehicleUpdateData((CAutomobile*)param_2, param_3);
     *(float*)(v + 0x5a4) = this->trainSpeed;
     *(float*)(v + 0x5a8) = this->currentRailDistance;
     *(float*)(v + 0x5ac) = this->length;
-    v[0x5c0] = rec[0x48];
+    v[0x5c0] = trackId;
     if (this->prevCarriageRef != 0) {
         int* ref = (int*)(v + 0x5d0);
         if (*ref != 0)

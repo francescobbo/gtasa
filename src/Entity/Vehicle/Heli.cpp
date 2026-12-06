@@ -70,7 +70,7 @@ CHeli::~CHeli() {
         operator delete[](this->m_ppGunflashFx);
         this->m_ppGunflashFx = 0;
     }
-    ((CAEVehicleAudioEntity*)((char*)this + 0x138))->Terminate();
+    GetVehicleAudio().Terminate();
 }
 
 // Draft helpers and callees for 0x6f8cb0 / 0x6f9160 / 0x6f9710 (conventions not verified).

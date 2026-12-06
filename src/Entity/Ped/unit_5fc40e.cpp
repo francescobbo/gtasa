@@ -35,7 +35,6 @@ static inline CTaskManager* Tasks_5fd(CPed* p) { return (CTaskManager*)((char*)p
 // per-step limit; the heading from +0x558
 // 0x5fd7b0
 void CPed::UpdateMoveSpeed() {
-    char* self = (char*)this;
     if (gReplayMode == 1)
         return;
     if (!(m_nPedFlags & 1)) {
@@ -56,24 +55,22 @@ void CPed::UpdateMoveSpeed() {
         m_matrix->SetRotateZOnly(m_fCurrentRotation);
     else
         m_placement.heading = m_fCurrentRotation;
-    float* want = (float*)(self + 0x550);
     CVector2D d;
     CPhysical* on = (CPhysical*)m_standingOnEntity;
     if (!on) {
-        float* nrm = (float*)(self + 0x578);
-        if (!gSurfaceInfos.Func_576f10(this->m_nContactSurface) || (nrm[0] == 0.0f && nrm[1] == 0.0f)) {
-            d.x = want[0] - m_moveSpeed[0];
-            d.y = want[1] - m_moveSpeed[1];
+        if (!gSurfaceInfos.Func_576f10(this->m_nContactSurface) || (field_578.x == 0.0f && field_578.y == 0.0f)) {
+            d.x = field_550 - m_moveSpeed[0];
+            d.y = field_554 - m_moveSpeed[1];
         } else {
             CVector2D n;
-            n.x = nrm[0];
-            n.y = nrm[1];
+            n.x = field_578.x;
+            n.y = field_578.y;
             n.Normalise();
             m_moveSpeed[0] = 0.0f;
             m_moveSpeed[1] = 0.0f;
             m_moveSpeed[2] = -0.001f;
-            d.x = (float)(n.x * 0.02 + want[0]);
-            d.y = (float)(want[1] + n.y * 0.02);
+            d.x = (float)(n.x * 0.02 + field_550);
+            d.y = (float)(field_554 + n.y * 0.02);
             float dot = d.y * n.y + d.x * n.x;
             if (dot < 0.0f) {
                 d.x -= dot * n.x;
@@ -100,8 +97,8 @@ void CPed::UpdateMoveSpeed() {
             s.z = gTimeStep * (k * r.z) + s.z;
             m_moveSpeed[2] = s.z;
         }
-        d.x = want[0] + s.x - m_moveSpeed[0];
-        d.y = want[1] + s.y - m_moveSpeed[1];
+        d.x = field_550 + s.x - m_moveSpeed[0];
+        d.y = field_554 + s.y - m_moveSpeed[1];
         m_fCurrentRotation = ((CPhysical*)m_standingOnEntity)->m_turnSpeed[2] * gTimeStep + m_fCurrentRotation;
         m_fAimingRotation = ((CPhysical*)m_standingOnEntity)->m_turnSpeed[2] * gTimeStep + m_fAimingRotation;
     }
@@ -151,7 +148,6 @@ extern CAudioEngine gAudio; // 0x93c998
 // in water: buoyancy force, splash on entering, the in-water event or the swim task's timer
 // 0x5fdc70
 void CPed::ProcessBuoyancy() {
-    char* self = (char*)this;
     float k = 1.1f;
     if (m_nPedFlags & 0x100)
         return;
@@ -293,9 +289,8 @@ static float Wrap_5fc40e(float v, float pi) {
 // Is the bearing from this ped to `other` out of the window `limit` around the heading (+0x558)?
 // Draft: the x87 compare flags packed into the original's return value are reduced to a bool.
 bool CPed::Func_5fc460(CEntity* other, float limit) {
-    char* self = (char*)this;
     CVector* a = PosOf_5fd(other);
-    CVector* b = PosOf_5fd((CEntity*)self);
+    CVector* b = PosOf_5fd(this);
     float pi = (float)g_8a1fb0;
     float t = (float)(Draft_54ced0(a->x, a->y, b->x, b->y) * g_8a1fa8 / g_8a2b68);
     t = Wrap_5fc40e(t, pi);
@@ -323,7 +318,7 @@ static bool ClearAt_5fc40e(CPed* ped, CVector* vehPos, CVector p) {
 // Not reproduced: the fallback search (b set, nothing clear) and the flag/x87 details; the ped's
 // position is written only where the original writes it (the side candidates).
 bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
-    CPed* self = (CPed*)((char*)this);
+    CPed* self = this;
     CEntity* veh = (CEntity*)v;
     CVector vehPos, pedPos, cur, tmp;
     CVector* pp = PosOf_5fd(this);

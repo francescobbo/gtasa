@@ -230,9 +230,12 @@ public:
     unsigned char field_1be;       // +0x1be radio bass setting (passed by reference to AudioEngine.SetRadioBassSetting)
     char pad_1bf[0x1c0 - 0x1bf];   // +0x1bf
     float field_1c0;               // +0x1c0 float passed to AudioEngine.SetRadioBassSetting with field_1be
-    char pad_1c4[0x21b - 0x1c4];   // +0x1c4
+    char pad_1c4[0x1d3 - 0x1c4];   // +0x1c4
+    unsigned char field_1d3;       // +0x1d3 nonzero refuses the slot 17 upgrade (SetVehicleUpgradeFlags)
+    char pad_1d4[0x21b - 0x1d4];   // +0x1d4
     char field_21b[2];             // +0x21b (no use left; the 0x71a2c0 check read as ushort was CAutomobile::m_wMiscComponentAngle, +0x86c)
-    char pad_21d[0x384 - 0x21d];   // +0x21d
+    char pad_21d[0x2fa - 0x21d];   // +0x21d
+    short field_2fa[0x45];         // +0x2fa (read by CTrailer::Func_70a910 as short[a0]; length not known, cut at +0x384)
     union {
         unsigned char* m_pHandlingData; // +0x384 handling data (+0xde is the handling class)
         float* m_handlingData;          // numeric fields used by the suspension and transmission
@@ -270,7 +273,7 @@ public:
     unsigned char m_nTertiaryColor;   // +0x436
     unsigned char m_nQuaternaryColor; // +0x437
     unsigned char m_anExtras[2]; // +0x438 extras flags (gta-reversed m_anExtras, paired by offset); tested in Automobile.cpp for models 0x1e0 / 0x1b7
-    char pad_43a[0x458 - 0x43a]; // +0x43a, gta-reversed m_anUpgrades[15] (shorts), nobody here touches it
+    short m_anUpgrades[15];      // +0x43a the upgrade slots (shorts, -1 = none; gta-reversed m_anUpgrades; RemoveAllUpgrades)
     float m_fWheelScale;         // +0x458 (gta-reversed m_fWheelScale, paired by offset; set from modelinfo +0x40 in Vehicle.cpp)
     unsigned short m_nAlarmState; // +0x45c
     short m_nForcedRandomRouteSeed; // +0x45e (gta-reversed name, same offset; script 0x48b sets it, the ctor zeroes it; non-zero = deterministic random wander)
@@ -341,7 +344,7 @@ public:
     char m_nHornPattern; // +0x518, horn pattern index
     unsigned char m_nCarHornTimer; // +0x519 (gta-reversed name, same offset; by use: PlayCarHorn counts it down)
     char m_comedyControlState;     // +0x51a (gta-reversed name, same offset; by use: Automobile.cpp 5844, 0 off / 1 steer right / 2 steer left)
-    char pad_51b[0x1];             // +0x51b (gta-reversed m_nHasslePosId; only a raw store, Vehicle.cpp)
+    unsigned char field_51b;       // +0x51b bit mask of seats (bit i tested by FindFreeSeat_70dd10, set/toggled by Func_70dd60; gta-reversed m_nHasslePosId)
     CStoredCollPoly m_FrontCollPoly; // +0x51c (gta-reversed name, 0x2c bytes; its lighting at +0x28 is the int at +0x544)
     CStoredCollPoly m_RearCollPoly;  // +0x548 (gta-reversed name; its lighting at +0x28 is the int at +0x570)
     int field_574;                   // +0x574 the four lighting bytes (gta-reversed m_anCollisionLighting[4]; written as one int)

@@ -66,7 +66,6 @@ void CAECutsceneTrackManager::CheckForPause() {
 
 // 0x4e6820
 void CAECutsceneTrackManager::Service(int streamState) {
-    char* d = (char*)this;
     int& st = this->m_nStatus;
     int oldPlayTime = this->m_nTrackPlayTime;
     this->m_nTrackPlayTime = streamState;
@@ -75,7 +74,7 @@ void CAECutsceneTrackManager::Service(int streamState) {
     this->m_nPlayingTrackId = AEAudioHardware.GetPlayingTrackID();
     switch (st) {
         case 0:
-            AEAudioHardware.PlayTrack(this->m_nTrackId, -1, this->m_nStartPosition, d[0x1c], 0, 0);
+            AEAudioHardware.PlayTrack(this->m_nTrackId, -1, this->m_nStartPosition, this->m_bIsUserTrack, 0, 0);
             st = 1;
             return;
         case 1:
@@ -83,10 +82,10 @@ void CAECutsceneTrackManager::Service(int streamState) {
                 st = 2;
             return;
         case 2:
-            if (d[0]) {
+            if (this->m_bPlayRequest) {
                 StartTrackPlayback();
                 st = 3;
-                d[0] = 0;
+                this->m_bPlayRequest = 0;
             }
             return;
         case 4:
@@ -134,7 +133,7 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(int track, int wait) {
         this->m_nPlayingTrackId = AEAudioHardware.GetPlayingTrackID();
         switch (st) {
             case 0:
-                AEAudioHardware.PlayTrack(this->m_nTrackId, -1, this->m_nStartPosition, ((char*)this)[0x1c], 0, 0);
+                AEAudioHardware.PlayTrack(this->m_nTrackId, -1, this->m_nStartPosition, this->m_bIsUserTrack, 0, 0);
                 this->m_nStatus = 1;
                 break;
             case 1:
@@ -142,10 +141,10 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(int track, int wait) {
                     this->m_nStatus = 2;
                 break;
             case 2:
-                if (((char*)this)[0]) {
+                if (this->m_bPlayRequest) {
                     StartTrackPlayback();
                     this->m_nStatus = 3;
-                    ((char*)this)[0] = 0;
+                    this->m_bPlayRequest = 0;
                 }
                 break;
             case 4:

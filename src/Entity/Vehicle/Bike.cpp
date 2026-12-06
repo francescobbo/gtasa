@@ -46,7 +46,7 @@ CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);        
 // vtable's height above road (slot 53)
 // 0x6edb00
 void CBike::PlaceOnRoadProperly() {
-    CBike* b = (CBike*)((char*)this);
+    CBike* b = this;
     float front = *(float*)(GetColModel() + 0x10);
     float rear = -*(float*)(GetColModel() + 4);
     CMatrixLink* m = this->m_matrix;
@@ -120,7 +120,6 @@ void CBike::PlaceOnRoadProperly() {
 // entry-point offset and the seat position)
 // 0x6ede90
 CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
-    char* b = (char*)this;
     CMatrix* m = this->m_matrix;
     CVector z;
     z.x = 0.0f;
@@ -153,7 +152,7 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     out.y = out.y + upright.y * t;
     out.z = out.z + upright.z * t;
     m = this->m_matrix;
-    CVector* pos = m ? &m->pos : (CVector*)(b + 4);
+    CVector* pos = m ? &m->pos : m_placement.GetPos();
     out.x += pos->x;
     out.y += pos->y;
     out.z += pos->z;
@@ -176,13 +175,12 @@ void CBike::Render() {
     int previous = 0;
     gRwEngineInstance->dOpenDevice.fpRenderStateGet(0x1e, &previous);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)1);
-    char* bike = (char*)this;
     this->m_nTimeTillWeNeedThisCar = gTimeMs + 3000;
     CBike* rendering = (CBike*)this;
     rendering->CVehicle::Render();
-    if (bike[0x584] & 1) {
+    if (m_nRenderLightsFlags & 1) {
         rendering->CalculateLeanMatrix();
-        rendering->RenderLights(0, (CMatrix*)(bike + 0x5cc), 1);
+        rendering->RenderLights(0, &GetLeanMatrix(), 1);
     }
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)previous);
 }
@@ -673,10 +671,8 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
 
 // 0x6ee060
 void CBike::ProcessDrivingAnims(int param_2, int unused0) {
-    void* param_1 = (void*)this;
-    if (((*(unsigned int*)((intptr_t)param_1 + 0x1c) & 0x20000) == 0) ||
-        ((*(unsigned char*)((intptr_t)param_1 + 0x36) & 0xf8) == 0)) {
-        Func_6e5ab0((CPed*)(intptr_t)(param_2), (CVehicle*)(param_1), (CRideAnimData*)((void*)((intptr_t)param_1 + 0x640)), (float*)(*(void**)((intptr_t)param_1 + 0x63c)), (int)(0));
+    if (((m_flags & 0x20000) == 0) || ((m_typeStatus & 0xf8) == 0)) {
+        Func_6e5ab0((CPed*)(intptr_t)(param_2), (CVehicle*)this, (CRideAnimData*)&m_rideAnimGroup, m_bikeHandling, (int)(0));
     }
     return;
 }
@@ -876,12 +872,12 @@ void CBike::PreRender() {
             red = (unsigned char)t;
             blue -= red;
             // the corona ids are the bike's address plus 0x15 / 0x16, as in the original
-            RegisterCorona((unsigned)this + 0x15, this, level, 0, 0, 0xff, &redAt, g_8a2290, g_8a1bc4, 0, 0, 0, 0, 0, 0.0f,
+            RegisterCorona((uintptr_t)this + 0x15, this, level, 0, 0, 0xff, &redAt, g_8a2290, g_8a1bc4, 0, 0, 0, 0, 0, 0.0f,
                            0, g_8bc6bc, 0, g_8a3120, 0, 1);
         } else {
             red = (unsigned char)-(int)t;
             blue -= red;
-            RegisterCorona((unsigned)this + 0x16, this, 0, 0, level, 0xff, &blueAt, g_8a2290, g_8a1bc4, 0, 0, 0, 0, 0, 0.0f,
+            RegisterCorona((uintptr_t)this + 0x16, this, 0, 0, level, 0xff, &blueAt, g_8a2290, g_8a1bc4, 0, 0, 0, 0, 0, 0.0f,
                            0, g_8bc6bc, 0, g_8a3120, 0, 1);
         }
         const CVector& p = *GetPosition();

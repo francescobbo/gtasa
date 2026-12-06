@@ -52,7 +52,7 @@ unsigned int RwV3dTransformPoints(unsigned int, unsigned int, unsigned int, unsi
 
 // 0x63f950
 void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
-    int param_2 = (int)param_2_;
+    int param_2 = (intptr_t)param_2_;
     int param_1 = (intptr_t)this;
     unsigned short* puVar1;
     unsigned char bVar2;

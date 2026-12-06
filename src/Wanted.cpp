@@ -216,10 +216,10 @@ int CWanted::NumOfHelisRequired() {
 // clears the 16 crime records (0x1c each from +0x34)
 // 0x57b140
 void CWanted::ClearQdCrimes() {
-    int* p = (int*)((char*)this + 0x34);
+    CCrimeBeingQd* p = m_crimes;
     for (int i = 16; i; i--) {
-        *p = 0;
-        p += 7;
+        p->type = 0;
+        p++;
     }
 }
 
@@ -334,17 +334,17 @@ int Func_57b710(float x, float y, float z, float radius) {
 // crime records: reported after 500 ms (0x57b240), forgotten after 10 s
 // 0x57b8c0
 void CWanted::UpdateCrimesQ() {
-    char* r = (char*)this + 0x4c;
-    for (int i = 16; i; i--, r += 0x1c) {
-        int type = *(int*)(r - 0x18);
+    for (int i = 0; i < 16; i++) {
+        CCrimeBeingQd* r = &m_crimes[i];
+        int type = r->type;
         if (!type)
             continue;
-        if (gTimeMs > *(unsigned*)(r - 0x10) + 500 && !r[0]) {
-            ReportCrimeNow(type, (float*)(r - 0xc), r[1]);
-            r[0] = 1;
+        if (gTimeMs > r->startTime + 500 && !r->reported) {
+            ReportCrimeNow(type, r->pos, (char)r->flag2);
+            r->reported = 1;
         }
-        if (gTimeMs > *(unsigned*)(r - 0x10) + 10000)
-            *(int*)(r - 0x18) = 0;
+        if (gTimeMs > r->startTime + 10000)
+            r->type = 0;
     }
 }
 
@@ -397,11 +397,11 @@ bool CWanted::IsClosestCop(void* a0, int a1) {
 
 // 0x57be20
 void CWanted::RemovePursuitCop(int cop) {
-    int* list = (int*)((char*)this + 0x1f4);
+    CPed** list = m_CopsInPursuit;
     for (int i = 0; i < 10; i++)
-        if (list[i] == cop) {
+        if ((intptr_t)list[i] == cop) {
             list[i] = 0;
-            ((char*)this)[0x18]--;
+            m_NumCopsInPursuit--;
             return;
         }
 }
@@ -414,7 +414,6 @@ void Func_572f40(unsigned short stat, float v);        // 0x572f40
 // per-frame update of the wanted state (behavioural)
 // 0x57beb0
 void CWanted::Func_57beb0() {
-    char* b = (char*)this;
     if (this->m_WantedLevel >= 5) {
         if (!this->m_TimeCounting) {
             this->m_CurrentChaseTime = 0;
@@ -445,10 +444,10 @@ void CWanted::Func_57beb0() {
                 if (!Func_57b710(p[0], p[1], p[2], 18.0f)) {
                     this->m_LastTimeWantedDecreased = gTimeMs;
                     if (calm)
-                        *(int*)b -= 2;
+                        m_ChaosLevel -= 2;
                     else
-                        *(int*)b -= 1;
-                    *(int*)b &= (*(int*)b < 0) - 1;
+                        m_ChaosLevel -= 1;
+                    m_ChaosLevel &= (m_ChaosLevel < 0) - 1;
                     UpdateWantedLevel();
                     CheckRestrictedAreas(1);
                 }
@@ -459,7 +458,7 @@ void CWanted::Func_57beb0() {
         UpdateCrimesQ();
         unsigned char count = 0;
         bool gap = false, broken = false;
-        int* list = (int*)(b + 0x1f4);
+        CPed** list = m_CopsInPursuit;
         for (int i = 0; i < 10; i++) {
             if (!list[i])
                 gap = true;
@@ -469,9 +468,9 @@ void CWanted::Func_57beb0() {
                     broken = true;
             }
         }
-        if (count != (unsigned char)b[0x18]) {
+        if (count != m_NumCopsInPursuit) {
             printf("CopPursuit total messed up: re-setting\n");
-            b[0x18] = count;
+            m_NumCopsInPursuit = count;
         }
         if (broken) {
             printf("CopPursuit pointer list messed up: re-sorting\n");
@@ -492,10 +491,10 @@ void CWanted::Func_57beb0() {
             }
         }
     }
-    char hasFlags = (b[0x1e] & 7) != 0;
+    char hasFlags = (m_Flags & 7) != 0;
     if (this->m_StoredPoliceBackOff != hasFlags) {
         UpdateWantedLevel();
-        this->m_StoredPoliceBackOff = (b[0x1e] & 7) != 0;
+        this->m_StoredPoliceBackOff = (m_Flags & 7) != 0;
     }
 }
 
@@ -527,18 +526,17 @@ void Func_57b400(int param_1, int param_2, char* param_3); // 0x57b400
 
 // 0x57b6c0
 void CWanted::ClearWantedLevelAndGoOnParole() {
-    unsigned int* param_1 = (unsigned int*)this;
     unsigned int* puVar1;
     int iVar2;
 
-    IncrementStat_572cd0((unsigned int)(0x84),(float)((float)(int)param_1[0xb]));
+    IncrementStat_572cd0((unsigned int)(0x84),(float)((float)(int)m_WantedLevel));
     puVar1 = (unsigned int*)FindPlayerWanted(-1);
-    param_1[1] = *puVar1;
+    m_ChaosLevelBeforeParole = *puVar1;
     iVar2 = (int)(intptr_t)FindPlayerWanted(-1);
-    param_1[0xc] = *(unsigned int*)(iVar2 + 0x2c);
-    param_1[4] = gTimeMs;
-    *param_1 = 0;
-    param_1[0xb] = 0;
+    m_WantedLevelBeforeParole = *(unsigned int*)(iVar2 + 0x2c);
+    m_TimeOfParole = gTimeMs;
+    m_ChaosLevel = 0;
+    m_WantedLevel = 0;
     return;
 }
 
@@ -588,38 +586,36 @@ unsigned int Func_57c160(unsigned int param_1, unsigned char param_2, unsigned i
 // Fields of CWanted used here: +0x18 count, +0x19 limit, +0x1e flags, +0x1f4 int[10] (see Wanted.h).
 // 0x57c1b0
 bool CWanted::CanCopJoinPursuit(void* ped) {
-    unsigned char* w = (unsigned char*)this;
     unsigned int copy[10];
     unsigned char flag;
     int i;
 
-    if (w[0x1e] & 7) return false;
-    for (i = 0; i < 10; i++) copy[i] = ((unsigned int*)(w + 0x1f4))[i];
-    flag = w[0x18];
-    return Func_57c160((uintptr_t)ped, w[0x19], (uintptr_t)copy, &flag) != 0;
+    if (m_Flags & 7) return false;
+    for (i = 0; i < 10; i++) copy[i] = (unsigned int)(intptr_t)m_CopsInPursuit[i];
+    flag = m_NumCopsInPursuit;
+    return Func_57c160((uintptr_t)ped, m_MaxCopsInPursuit, (uintptr_t)copy, &flag) != 0;
 }
 
 // 0x57c250
 bool CWanted::SetPursuitCop(void* ped) {
-    unsigned char* w = (unsigned char*)this;
-    int* arr = (int*)(w + 0x1f4);
+    CPed** arr = m_CopsInPursuit;
     int i;
 
     if (!CanCopJoinPursuit(ped)) return false;
-    while (w[0x19] <= w[0x18]) {
+    while (m_MaxCopsInPursuit <= m_NumCopsInPursuit) {
         int victim = Func_57bce0((intptr_t)ped, (intptr_t)arr);
         for (i = 0; i < 10; i++) {
-            if (arr[i] == victim) {
+            if ((intptr_t)arr[i] == victim) {
                 arr[i] = 0;
-                w[0x18]--;
+                m_NumCopsInPursuit--;
                 break;
             }
         }
     }
     for (i = 0; i < 10; i++) {
         if (arr[i] == 0) {
-            w[0x18]++;
-            arr[i] = (intptr_t)ped;
+            m_NumCopsInPursuit++;
+            arr[i] = (CPed*)ped;
             return true;
         }
     }
@@ -694,47 +690,46 @@ extern unsigned char gNextDraft_9e0c99; // 0x9e0c99
 
 // 0x57b580
 void CWanted::Func_57b580(int param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    unsigned int* puVar1;
+    CCrimeBeingQd* puVar1;
     int iVar2;
 
     if (gNextDraft_9e0c99 == '\0') {
         if (g_940880 < param_2) {
             param_2 = g_940880;
         }
-        puVar1 = param_1 + 0xd;
+        puVar1 = m_crimes;
         iVar2 = 0x10;
         do {
-            *puVar1 = 0;
-            puVar1 = puVar1 + 7;
+            puVar1->type = 0;
+            puVar1++;
             iVar2 = iVar2 + -1;
         } while (iVar2 != 0);
         switch (param_2) {
             case 0:
-                *param_1 = 0;
+                m_ChaosLevel = 0;
                 break;
             case 1:
-                *param_1 = 0x46;
+                m_ChaosLevel =0x46;
                 UpdateWantedLevel();
                 return;
             case 2:
-                *param_1 = 200;
+                m_ChaosLevel =200;
                 UpdateWantedLevel();
                 return;
             case 3:
-                *param_1 = 0x23a;
+                m_ChaosLevel =0x23a;
                 UpdateWantedLevel();
                 return;
             case 4:
-                *param_1 = 0x4c4;
+                m_ChaosLevel =0x4c4;
                 UpdateWantedLevel();
                 return;
             case 5:
-                *param_1 = 0x974;
+                m_ChaosLevel =0x974;
                 UpdateWantedLevel();
                 return;
             case 6:
-                *param_1 = 0x120c;
+                m_ChaosLevel =0x120c;
                 UpdateWantedLevel();
                 return;
         }
@@ -783,11 +778,10 @@ int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned 
 // 0x57b240
 void CWanted::ReportCrimeNow(int crime_, float* pos, int seenOnly) {
     unsigned int crime = crime_;
-    int* w = (int*)this;
-    int oldLevel = w[0xb];
+    int oldLevel = m_WantedLevel;
     if (gBranchDraft_9e0c99)
         return;
-    float base = *(float*)&w[5];
+    float base = m_Multiplier;
     if (CDarkel::Status == 1) // (1: crimes count 0.3 of the base)
         base = (float)(base * 0.30000001192092896);
     if (!(base > 0.0))
@@ -823,12 +817,13 @@ void CWanted::ReportCrimeNow(int crime_, float* pos, int seenOnly) {
         case 0x16: k = 2.0; break;
         default: goto clamp;
     }
-    w[0] = (int)(base * k + w[0]);
+    m_ChaosLevel = (int)(base * k + m_ChaosLevel);
 clamp:
-    if (w[0] <= w[1])
-        w[0] = w[1];
-    ((CWanted*)w)->UpdateWantedLevel();
-    if (w[0xb] > oldLevel)
+    if (m_ChaosLevel <= m_ChaosLevelBeforeParole)
+        m_ChaosLevel = m_ChaosLevelBeforeParole;
+    UpdateWantedLevel();
+    char* w = (char*)this; // +0x87: not a CWanted field, kept as a raw offset
+    if (m_WantedLevel > oldLevel)
         ((CAEPoliceScannerAudioEntity*)(w + 0x87))->AddAudioEvent_4f2460(0xa4, crime, (CVector*)pos);
 }
 

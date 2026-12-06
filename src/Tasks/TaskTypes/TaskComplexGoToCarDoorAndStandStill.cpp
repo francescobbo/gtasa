@@ -15,7 +15,6 @@
 // 0x66a6a0
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(CVehicle* veh, int a1, unsigned char a2, int a3,
                                                                            float a4, float a5, float a6, int a7) {
-    char* t = (char*)this;
     m_TargetRadius = a4;
     m_Vehicle = veh;
     m_SlowDownDist = a5;

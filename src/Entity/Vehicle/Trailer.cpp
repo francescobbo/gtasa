@@ -45,14 +45,14 @@ bool CTrailer::GetTowHitchPos(CVector* out, bool flag, CVehicle* other) {
 
 // 0x704090
 bool CTrailer::BreakTowLink() {
-    int* slot = (int*)((char*)this + 0x4c4);
+    CVehicle** slot = &m_pTowingVehicle;
     if (*slot != 0) {
-        ((CAEVehicleAudioEntity*)(*slot + 0x138))->AddAudioEvent(0x72, 0.0f);
+        ((CAEVehicleAudioEntity*)((char*)*slot + 0x138))->AddAudioEvent(0x72, 0.0f);
     }
     if (*slot != 0) {
-        if (*(int*)(*slot + 0x4c8) != 0) {
-            ((CEntity*)*(int*)(*slot + 0x4c8))->CleanUpOldReference((CEntity**)(*slot + 0x4c8));
-            *(int*)(*slot + 0x4c8) = 0;
+        if (*(int*)((char*)*slot + 0x4c8) != 0) {
+            ((CEntity*)*(int*)((char*)*slot + 0x4c8))->CleanUpOldReference((CEntity**)((char*)*slot + 0x4c8));
+            *(int*)((char*)*slot + 0x4c8) = 0;
         }
         ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
         *slot = 0;
@@ -300,8 +300,8 @@ bool CTrailer::SetTowLink(int a0, int a1) {
     unsigned char type = m_typeStatus >> 3;
     if (type != 3 && type != 10 && type != 4) return false;
     m_typeStatus = (m_typeStatus & 7) | 0x50;
-    int* slot = (int*)((char*)this + 0x4c4);
-    *slot = (intptr_t)other;
+    CVehicle** slot = &m_pTowingVehicle;
+    *slot = (CVehicle*)other;
     ((CEntity*)other)->RegisterReference((CEntity**)slot);
     int* slot2 = (int*)((char*)other + 0x4c8);
     *slot2 = (intptr_t)this;
@@ -373,7 +373,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     float local_3c[4];
     float local_2c[4];
     float local_1c;
-    for (int k = 0; k < 4; k++) local_3c[k] = *(float*)((char*)this + 0x7d4 + 4 * k);
+    for (int k = 0; k < 4; k++) local_3c[k] = m_fWheelsSuspensionCompression[k];
     local_2c[0] = this->field_9e0;
     local_2c[1] = this->field_9e4;
     int local_14 = 0;
@@ -407,11 +407,11 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
         local_8[6] = 6;
     } else {
         // first loop: the four contact points against this->+0x7d4..0x7e0
-        float* f7d4 = (float*)((char*)this + 0x7d4);
+        float* f7d4 = m_fWheelsSuspensionCompression;
         char* cp = local_144;                       // 0x2c per contact point
-        char* src = (char*)this + 0x72c;            // 0x2c per source point
-        float* dst = (float*)((char*)this + 0x8f8); // 3 floats per point
-        int* slot = (int*)((char*)this + 0x8e8);    // one slot per point
+        char* src = (char*)&m_wheelColPoint[0] + 8; // 0x2c per source point (src - 8 is m_wheelColPoint[i])
+        float* dst = &m_vWheelCollisionPos[0].x;    // 3 floats per point
+        CEntity** slot = m_apWheelCollisionEntity;  // one slot per point
         for (int i = 0; i < 4; i++) {
             float v = local_3c[i];
             if (v < 1.0f && v < f7d4[i]) {
@@ -421,8 +421,8 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
                 *((unsigned char*)this + 0x574 + i) = src[0x1d];
                 bVar6 = *((unsigned char*)other + 0x36) & 7;
                 if (bVar6 == 2 || bVar6 == 4) {
-                    slot[0] = (intptr_t)other;
-                    ((CEntity*)other)->RegisterReference((CEntity**)slot);
+                    slot[0] = (CEntity*)other;
+                    ((CEntity*)other)->RegisterReference(slot);
                     float* pos = (float*)((CPlaceable*)other)->GetPosition();
                     local_2c[2] = *(float*)(src - 0x8) - pos[0];
                     float fVar1 = *(float*)(src - 0x4);
@@ -435,10 +435,10 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
                     local_1c = fVar3 - fVar4;
                     dst[2] = fVar3 - fVar4;
                 }
-                *((unsigned char*)this + 0xba) = src[0x1b];
+                m_nContactSurface = src[0x1b];
                 if ((*((unsigned char*)other + 0x36) & 7) == 1) {
                     this->m_pEntityWeAreOn = (CEntity*)other;
-                    unsigned int* f1c = (unsigned int*)((char*)this + 0x1c);
+                    unsigned int* f1c = &m_flags;
                     unsigned int o1c = other->m_flags;
                     *f1c = *f1c ^ ((*f1c ^ o1c) & 0x40000000);
                     *f1c = ((o1c ^ *f1c) & 0x7fffffff) ^ o1c;
@@ -450,9 +450,9 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
             src += 0x2c;
         }
         // second loop: the two entries at this->+0x9e0 / +0x9e4
-        float* f9e0 = (float*)((char*)this + 0x9e0);
+        float* f9e0 = &field_9e0;
         char* cp2 = local_144 + 0xb0;
-        char* dst2 = (char*)this + 0x988;
+        char* dst2 = (char*)field_988;
         for (int i = 0; i < 2; i++) {
             float v = local_2c[i];
             if (v < 1.0f && v < f9e0[i]) {
@@ -493,7 +493,7 @@ void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short
 
 // 0x704110
 void CTrailer::ScanForTowLink() {
-    int* param_1 = (int*)this;
+    int* param_1 = (int*)(intptr_t)this; // the object's address for the vtable calls below
     CVector a;
     CVector b;
     CVector d;
@@ -503,10 +503,10 @@ void CTrailer::ScanForTowLink() {
     short sVar3;
     char cVar2;
 
-    if (param_1[0x131] != 0) return;
+    if (m_pTowingVehicle != 0) return;
     cVar2 = IsPlaybackGoingOnForCar(param_1);
     if (cVar2 != 0) return;
-    if (*(short*)((char*)param_1 + 0x22) == 0x262) return;
+    if (m_modelIndex == 0x262) return;
 
     a.x = a.y = a.z = 0.0f;
     b.x = b.y = b.z = 0.0f;

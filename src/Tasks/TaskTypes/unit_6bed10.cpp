@@ -786,23 +786,22 @@ bool CTaskSimpleFacial::ProcessPed(void* p) {
         }
         return true;
     }
-    char* b = (char*)this;
-    if (!b[0x10]) {
+    if (!field_10) {
         if (a)
             return true;
         CAnimManager::BlendAnimation(ped->m_rwObject, 0, anim, 4.0f);
         field_c = m_Duration;
         field_8 = gTimeMs;
-        b[0x10] = 1;
+        field_10 = 1;
         return false;
     }
     if (!a)
         return true;
-    if (!b[0x10])
+    if (!field_10)
         return false;
-    if (b[0x11]) {
+    if (field_11) {
         field_8 = gTimeMs;
-        b[0x11] = 0;
+        field_11 = 0;
     }
     if ((unsigned)(field_c + field_8) <= (unsigned)gTimeMs) {
         a->blendDelta = -4.0f;
@@ -1041,7 +1040,6 @@ extern float gTaskDraftHold_8bbd70;                                             
 // 0x6c1a40
 void CTaskSimpleHoldEntity::Func_6c1a40(CPed* ped) {
     typedef int(__thiscall * GetTypeFn)(void*);
-    char* self = (char*)this;
     CMatrix* m = ped->m_matrix;
     float k = (float)*(double*)0x8add88;
     CVector* p = m ? &m->pos : (CVector*)&ped->m_placement;
@@ -1064,8 +1062,7 @@ void CTaskSimpleHoldEntity::Func_6c1a40(CPed* ped) {
         }
     }
     this->m_nAnimGroupId = state;
-    void** vt = *(void***)self;
-    int r = ((GetTypeFn)vt[4])(self);
+    int r = GetTaskType();
     if (r == 0x135) {
         if (state == 0x53) {
             ((CTaskSimplePutDownEntity*)this)->m_fPutDownHeightZ = gTaskDraftHold_8bbd70;
@@ -1359,7 +1356,6 @@ void CTaskSimpleShakeFist::Func_6c1240(int param_2) {
 
 // 0x6c1c20
 void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
-    char* self = (char*)this;
     char* ped = (char*)p;
     char* e = ((char*)this->m_EntityToPickUp);
     if (e == 0) return 0;
@@ -1436,7 +1432,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     float* mm = (float*)this->m_EntityToPickUp->m_matrix;
     float fv1 = mm[6] * d[2] + mm[4] * d[0] + mm[5] * d[1];
     float fv2 = fv1 < 0.0f ? -fv1 : fv1;
-    float* pf1c = (float*)(self + 0x1c);
+    float* pf1c = &m_PickUpPosition.x;
     if (local18 <= fv2) {
         if (-fv2 <= local18) {
             *pf1c = 0.0f;
@@ -1467,7 +1463,6 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
 
 // 0x6c1fe0
 void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
-    char* self = (char*)this;
     char* pd = (char*)ped;
     if (this->field_1c != 0.0f) {
         char* e = (((char*)this->m_MoveAnim));
@@ -1479,7 +1474,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         void* clump = ped->m_rwObject;
         int id = (this->field_1c <= 0.0f) ? 0x39 : 0x3b;
         (this->m_MoveAnim) = CAnimManager::BlendAnimation(clump, 0, id, (float)*(double*)0x8a251c);
-        this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, self);
+        this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, this);
         return;
     }
     float v20 = this->field_20;
@@ -1497,7 +1492,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         if (e == 0 || *(short*)(e + 0x2c) == 0x3a) {
             if (e != 0) this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             (this->m_MoveAnim) = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x38, (float)*(double*)0x8a251c);
-            this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, self);
+            this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, this);
         }
         fv1 = -v20;
     } else {
@@ -1505,7 +1500,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         if (e == 0 || *(short*)(e + 0x2c) == 0x38) {
             if (e != 0) this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             (this->m_MoveAnim) = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3a, (float)*(double*)0x8a251c);
-            this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, self);
+            this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, this);
         }
         fv1 = v20;
     }

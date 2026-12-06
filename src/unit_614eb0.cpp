@@ -95,9 +95,9 @@ CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* group, CPed*) {
         }
         CTask* t = m->GetIntelligence()->Func_61d280(0x2ce);
         int v;
-        if (!t || !(v = (int)((CTaskComplexEnterCarAsPassengerWait*)t)->m_Car)) {
+        if (!t || !(v = (intptr_t)((CTaskComplexEnterCarAsPassengerWait*)t)->m_Car)) {
             t = m->GetIntelligence()->Func_61d280(0x2bc);
-            if (!t || !(v = (int)((CTaskComplexEnterCar*)t)->m_Car))
+            if (!t || !(v = (intptr_t)((CTaskComplexEnterCar*)t)->m_Car))
                 continue;
         }
         float f = (float)((unsigned short)rand() * 3.0517578125e-05);

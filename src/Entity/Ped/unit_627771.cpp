@@ -338,16 +338,15 @@ extern char g_c100b7_627;                                                       
 
 // 0x6284a0
 void CPed::UpdateAimedAtPed(bool b) {
-    char* self = (char*)this;
     CPed* target = nullptr;
     if (!g_bfc063) {
         if (field_79c && (unsigned)field_7a0 < gTimeMs)
             field_79c = 0;
         return;
     }
-    int* rec = (int*)(self + 0x5a0 + this->m_currentWeaponSlot * 0x1c); // weapon slot record, stride 0x1c
+    int* rec = (int*)&m_weapons[m_currentWeaponSlot]; // weapon slot record, stride 0x1c
     float range = (GetWeaponInfo_7771e0(rec[0], this->GetCurrentWeaponSkill()))->m_fTargetRange;
-    float* posBase = this->m_matrix ? &this->m_matrix->pos.x : (float*)(self + 4);
+    float* posBase = this->m_matrix ? &this->m_matrix->pos.x : &m_placement.x;
     CVector src;
     src.x = posBase[0];
     src.y = posBase[1];
@@ -457,7 +456,6 @@ extern float g_9484d4; // 0x9484d4
 
 // 0x6290b0
 void CPed::Func_6290b0() {
-    char* self = (char*)this;
     CPedIntelligence* intel = m_intelligence;
     for (int i = 0; i < 16; i++) {
         char* ped = (char*)intel->m_pedScanner.m_apEntities[i];
@@ -473,7 +471,7 @@ void CPed::Func_6290b0() {
         if (*(unsigned char*)(ped + 0x478) & 0x10) continue;
         char* pedGroup = *(char**)(ped + 0x47c);
         char* task = (char*)((CPedIntelligence*)pedGroup)->Func_61d280(0x38f);
-        if (task && *(char**)(task + 0xc) == (char*)self) continue;
+        if (task && *(CPed**)(task + 0xc) == this) continue;
         char* ev = (char*)((CEventGroup*)(pedGroup + 0x68))->GetEventOfType(0x20);
         if (ev) {
             void** vt = *(void***)ev;
@@ -522,7 +520,6 @@ extern char gGroupUsed_c96784[];                              // 0xc96784 (strid
 // behavioural (the original has an EH frame)
 // 0x629740
 void CPed::Func_629740(bool on) {
-    char* b = (char*)this;
     if (!on) {
         this->m_playerData->m_nPlayerFlags &= ~0x200u;
         return;
@@ -1294,7 +1291,8 @@ float GetATanOfXY(float x, float y);    // 0x54cbd0 (atan2-like)
 bool Func_6283b0(int param_1, int param_2); // 0x6283b0
 
 // 0x62a120
-void CPed::Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle) {
+void CPed::Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle, int unused) { // ret 0x18: the caller pushes a sixth argument (0), never read
+    (void)unused;
     int self = (intptr_t)this;
     float dx0 = 0.0f, dy0 = 0.0f;
     float* ps = this->m_matrix == 0 ? (float*)(self + 4) : &this->m_matrix->pos.x;

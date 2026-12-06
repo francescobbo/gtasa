@@ -286,7 +286,7 @@ static const float g_8a3718 = 5.0f; // Separate constant at 0x8a3718.
 // 0x46f930
 void CBrains::Func_46f930() {
     // Start at the second short to reproduce the target's addressing.
-    char* e = (char*)this + 0xe;
+    char* e = (char*)&m_aScriptForBrains[0] + 0xe;
     for (int i = 0; i < 0x46; ++i, e += 0x14) {
         *(float*)(e - 6) = g_8a3718;
         *(short*)(e - 0xe) = -1;
@@ -321,14 +321,14 @@ void CBrains::AddNewScriptBrain(short id, short a, short b, char c, char d, floa
     do {
         if (found)
             break;
-        if (*(short*)((char*)this + i * 0x14) == -1)
+        if (m_aScriptForBrains[i].m_StreamedScriptIndex == -1)
             found = true;
         else
             i++;
     } while (i < 0x46);
     if (!found)
         return;
-    char* r = (char*)this + i * 0x14;
+    char* r = (char*)&m_aScriptForBrains[i];
     *(short*)r = id;
     *(short*)(r + 0xe) = b;
     r[3] = d;
@@ -345,14 +345,14 @@ void CBrains::AddNewStreamedScriptBrainForCodeUse(short id, const char* name, ch
     do {
         if (found)
             break;
-        if (*(short*)((char*)this + i * 0x14) == -1)
+        if (m_aScriptForBrains[i].m_StreamedScriptIndex == -1)
             found = true;
         else
             i++;
     } while (i < 0x46);
     if (!found)
         return;
-    char* r = (char*)this + i * 0x14;
+    char* r = (char*)&m_aScriptForBrains[i];
     *(short*)r = id;
     char* dst = r + 0xc;
     strcpy(dst, name);
@@ -428,13 +428,12 @@ bool VectorsDiffer(const CVector* a, const CVector* b) {
 // the go-to target (+0x10), radius +0x1c / +0x20; flag 4 of +0x24 marks it new (unless unchanged and not forced)
 // 0x46fdd0
 void CTaskComplexGoToPointAndStandStill::SetTarget(CVector* p, float r, float r2, char force) {
-    char* b = (char*)this;
     // the self-compare of +0x1c is in the original (a NaN-aware test); kept for the match
     if (!force && this->m_vecTargetPoint.x == p->x && this->m_vecTargetPoint.y == p->y && this->m_vecTargetPoint.z == p->z && this->m_fRadius == this->m_fRadius && this->m_fMoveStateRadius == r2)
         return;
     this->m_vecTargetPoint = *p;
     this->m_fRadius = r;
-    b[0x24] |= 4;
+    m_bNewTarget = 1;
     this->m_fMoveStateRadius = r2;
 }
 

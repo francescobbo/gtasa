@@ -677,7 +677,7 @@ bool CPed::Func_5fb3e0(int param_2) {
     if (idx == -1) {
         return false;
     }
-    return *(int*)((char*)this + 0x5a0 + idx * 28) == param_2;
+    return m_weapons[idx].type == param_2;
 }
 
 // 0x5fb420 target: ?Func_5fb420@CPed@@QAE_NHD@Z
@@ -788,10 +788,9 @@ void CPed::PositionOnAttachedEntity() {
     unsigned char bVar6 = a2->m_typeStatus & 7;
     if (bVar6 == 2 || bVar6 == 4) {
         // copies the attached entity's +0x44..0x58 into the ped (six dwords)
-        int* src = (int*)(((char*)a2) + 0x44);
-        int* dst = (int*)((char*)this + 0x44);
-        for (int i = 0; i < 6; i++)
-            dst[i] = src[i];
+        CPhysical* att = (CPhysical*)a2;
+        this->m_vecMoveSpeed = att->m_vecMoveSpeed;
+        this->m_vecTurnSpeed = att->m_vecTurnSpeed;
     }
     m_nPedFlags |= 1;
     m_standingOnEntity = (void*)(intptr_t)(0);
@@ -802,10 +801,9 @@ void CPed::PositionOnAttachedEntity() {
 // 0x5fbe10
 // Partial reconstruction: the 0x40a1a0 call and the virtual 0x20 slot are kept as calls.
 void CPed::Func_5fbe10(int param_2) {
-    int* param_1 = (int*)this;
-    int iVar1 = (int)*(short*)((intptr_t)param_1 + 0x22);
-    (**(void(__thiscall**)(void*))(*param_1 + 0x20))(param_1);
-    if ((param_1[0x166] == 0) || (param_1[0x166] == 1)) {
+    int iVar1 = (int)m_modelIndex;
+    DeleteRwObject();
+    if ((m_pedType == 0) || (m_pedType == 1)) {
         iVar1 = 0;
     }
     void RequestSpecialModel(int id, const char* name, int flags); // 0x40a1a0

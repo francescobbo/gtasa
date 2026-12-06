@@ -239,10 +239,9 @@ void CPlayerInfo::DestroyTexture() {
 
 // 0x5618d0
 void CPlayerInfo::StreamParachuteWeapon(int a) {
-    int* d = (int*)this;
     if (!CGameLogic_IsCoopGameGoingOn()) {
         if ((char)a) {
-            char* p = (char*)d[0];
+            char* p = (char*)m_ped;
             char* v;
             if (p && (*(unsigned*)(p + 0x46c) & 0x100) && (v = *(char**)(p + 0x58c)) != 0 && (*(int*)(v + 0x594) == 4 || *(int*)(v + 0x594) == 3)) {
                 unsigned dt = Func_41cbe0();
@@ -259,15 +258,15 @@ void CPlayerInfo::StreamParachuteWeapon(int a) {
             }
             if (m_nRequireParachuteTimer) {
                 RequestModel_408b00(0x173, 4);
-                *((char*)this + 0x188) = 1;
+                m_bParachuteReferenced = 1;
                 return;
             }
         }
     } else if ((char)a)
         return;
-    if (*((char*)this + 0x188)) {
+    if (m_bParachuteReferenced) {
         SetModelIsDeletable_40a060(0x173);
-        *((char*)this + 0x188) = 0;
+        m_bParachuteReferenced = 0;
         m_nRequireParachuteTimer = 0;
     }
 }
@@ -276,11 +275,10 @@ extern char g_95e5ac_561; // 0x95e5ac
 // with the +0x18c field set and 0x95e5ac == 1: weapon 0x2e (1 round) for the ped, also stored at ped +0x70c
 // 0x5619e0
 void CPlayerInfo::GivePlayerParachute() {
-    int* d = (int*)this;
     if ((unsigned)m_nRequireParachuteTimer > 0 && g_95e5ac_561 == 1) {
-        CPed* ped = (CPed*)d[0];
+        CPed* ped = (CPed*)m_ped;
         ped->GiveWeapon(0x2e, 1, 1);
-        ((CPed*)d[0])->m_nSavedWeapon = 0x2e;
+        ((CPed*)m_ped)->m_nSavedWeapon = 0x2e;
     }
 }
 
@@ -412,15 +410,15 @@ void CPlayerInfo::Clear() {
     d[0x48] = 0;
     d[0x4a] = 0;
     *(short*)&d[0x53] = 0;
-    *((char*)this + 0x14e) = 0;
+    m_bFireProof = 0;
     *(int*)((char*)this + 0x14f) = 0x6464;
-    *((char*)this + 0x153) = 1;
+    m_bCanDoDriveBy = 1;
     d[0x4e] = 0;
     d[0x4f] = 0;
     d[0x50] = 0;
     gPlayerInfos[(unsigned char)gPlayerIndex].m_nNumHoursDidntEat = 0;
     d[0x52] = 0;
-    *(short*)((char*)this + 0x156) = 1;
+    m_nLastBustMessageNumber = 1;
     *(char*)&d[0x55] = 0;
     *(char*)&d[0x56] = 0;
     m_nRequireParachuteTimer = 0;
@@ -530,7 +528,7 @@ void CPlayerInfo::LoadPlayerSkin() {
         RwTextureDestroy(t);
         t = 0;
     }
-    t = GetPlayerSkinTexture((char*)this + 0x164);
+    t = GetPlayerSkinTexture(m_skinName);
 }
 
 extern char gPoliceScannerVtbl_8a9000[]; // 0x8a9000: CAEPoliceScannerAudioEntity (RTTI)
@@ -1414,10 +1412,9 @@ int GetPedRef(CPed* ped) {
 
 // 0x561280
 void CPlayerInfo::KillPlayer() {
-    char* self = (char*)this;
-    if (self[0xdc])
+    if (m_nPlayerState)
         return;
-    self[0xdc] = 1;
+    m_nPlayerState = 1;
     CDarkel::ResetOnPlayerDeath();
     char* text = gText.Get(gStr_8ae8bc);
     PrintBig(text, 4000, 2);

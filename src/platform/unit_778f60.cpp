@@ -406,7 +406,7 @@ void Func_779990(HWND combo) {
                 const char* suffix = aspect == gFloat_8a22e0 ? "(FULLSCREEN)" : "(WIDESCREEN)";
                 (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(buf, "%lu x %lu x %lu %s",
                                                                                                  vm.width, vm.height, vm.depth, suffix);
-                WPARAM idx = SendMessageA(combo, CB_ADDSTRING, 0, (LPARAM)buf);
+                WPARAM idx = SendMessageA(combo, CB_ADDSTRING, 0, (LPARAM)(intptr_t)buf);
                 SendMessageA(combo, CB_SETITEMDATA, idx, i);
             }
         }
@@ -533,7 +533,7 @@ void Func_779d30() {
                         HWND cbSub = GetDlgItem(hDlg, 1000);
     HWND cbMode = GetDlgItem(hDlg, 0x3e9);
     for (int i = 0; i < gNumSubSystems; i++) {
-        SendMessageA(cbSub, CB_ADDSTRING, 0, (LPARAM)gSubSystems[i]);
+        SendMessageA(cbSub, CB_ADDSTRING, 0, (LPARAM)(intptr_t)gSubSystems[i]);
         SendMessageA(cbSub, CB_SETITEMDATA, i, i);
     }
     SendMessageA(cbSub, CB_SETCURSEL, gCurSubSystem, 0);
@@ -1049,7 +1049,7 @@ int Func_77a820() {
         Func_421900("pVW->SetWindowPosition() failed/n");
         return hr;
     }
-    hr = gMovie_d1dc40->put_MessageDrain((OAHWND)gp_ca3dc0->hWnd);
+    hr = gMovie_d1dc40->put_MessageDrain((OAHWND)(intptr_t)gp_ca3dc0->hWnd);
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in (pVW->put_MessageDrain((OAHWND) PSGLOBAL(window)))\n", hr);
     }

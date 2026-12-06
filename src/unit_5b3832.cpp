@@ -116,13 +116,13 @@ extern float gFlt_8a1efc;                                                    // 
 void RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 0x8267f0 (RenderWare)
 float RwV3dNormalize(CVector* out, const CVector* in);                       // 0x8221c0 (RenderWare)
 // 0x5b4cc0
-void Func_5b4cc0(int param_1, float* param_2) {
-    float dt = *(float*)&param_2;
+void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4; dead (no caller)
+    int param_1 = (intptr_t)this;
     int count = *(int*)(param_1 + 4);
     int off = 0;
     int idx = 0;
     bool allDead = true;
-    float* pfVar9 = param_2;
+    float* pfVar9 = 0; // draft: Ghidra's carried register (the step's bits); only read when the axis byte is not 0..2
     if (count > 0) {
         do {
             char* base = (char*)*(int*)(param_1 + 8);
@@ -340,7 +340,7 @@ struct CVector* RwV3dTransformVector(float* out, const float* in, void* m); // 0
 extern float gFlt_8b1cd4;                                          // 0x8b1cd4 (box min start)
 extern float gFlt_8b1cd0;                                          // 0x8b1cd0 (box max start)
 // 0x5b3c70
-void Func_5b3c70(int param_1) {
+void CBreakObject::Func_5b3c70(int param_1) {
     char* self = (char*)param_1;
     float minX = gFlt_8b1cd4, minY = gFlt_8b1cd4, minZ = gFlt_8b1cd4;
     float maxX = gFlt_8b1cd0, maxY = gFlt_8b1cd0, maxZ = gFlt_8b1cd0;
@@ -676,7 +676,6 @@ void CBreakObject::Func_5b4850() {
 // 0x5b48c0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* normalArg, float param_5) {
-    char* param_1 = (char*)this;
     int param_2 = (intptr_t)piece;
     float* param_4 = (float*)normalArg;
     float fVar1;
@@ -707,7 +706,6 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     float local_14;
     float local_10;
     float local_c;
-    char* local_8;
 
     fVar1 = piece->speed.x * *param_4 + piece->speed.y * param_4[1] +
             piece->speed.z * param_4[2];
@@ -715,7 +713,6 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     local_14 = piece->speed.x - fVar1 * *param_4;
     local_10 = piece->speed.y - param_4[1] * fVar1;
     local_c = piece->speed.z - fVar1 * param_4[2];
-    local_8 = param_1;
     iVar3 = DraftCall_00853e0c();
     local_20 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
@@ -747,12 +744,12 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     *(unsigned int*)(param_2 + 0x60) = 0;
     if (fVar1 < (float)0.05000000074505806) {
         piece->stopped = 1;
-        if (*param_1 == '\0') goto LAB_005b4a9c;
+        if (brightAlpha == '\0') goto LAB_005b4a9c;
         DraftCall_00853e0c();
         iVar3 = (gta_missing_at(0x5b4c46, "unwritten call in bulk reconstruction"), (int)0);
         piece->life = 0x20 - iVar3;
     }
-    if (*param_1 != '\0') {
+    if (brightAlpha != '\0') {
         return;
     }
 LAB_005b4a9c:
@@ -774,7 +771,7 @@ LAB_005b4a9c:
         ((CFxSystem*)(intptr_t)((unsigned int)(intptr_t)gFx.prt_smokeII_3_expand))->AddParticle((CVector*)(&local_2c), (CVector*)(&local_38), (float)(0.0), (CFxPrtMult*)(local_60), (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
         iVar3 = iVar3 + -1;
     } while (iVar3 != 0);
-    if (local_8[2] != '\0') {
+    if (field_2 != '\0') {
         RwV3dLength((float*)((float*)(param_2 + 0x40)));
         local_44 = *(unsigned int*)(param_2 + 0x30);
         local_3c = *(unsigned int*)(param_2 + 0x38);
@@ -894,7 +891,7 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     Func_5b3f40((unsigned int*)m, (unsigned int*)v, f);
     brightAlpha = (unsigned char)a;
     active = 1;
-    ((char*)this)[2] = (char)((CObjectInfo*)o->m_objectData)->sparksOnImpact; // the low byte of +0x4c
+    field_2 = (char)((CObjectInfo*)o->m_objectData)->sparksOnImpact; // the low byte of +0x4c
     pass = (char)((o->m_flags >> 14) & 1);
     frames = 0;
 
@@ -945,10 +942,10 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
 // 0x5b58a0
 bool CBreakManager::Func_5b58a0(CObject* o, CVector* v, float f, int a) {
     int i = 0;
-    char* p = (char*)this + 1;
+    unsigned char* p = &groups[0].active;
     do {
         if (*p == 0) {
-            CBreakObject* g = (CBreakObject*)((char*)this + i * 0x20);
+            CBreakObject* g = &groups[i];
             if (!g)
                 return false;
             if (g->Func_5b5660(o, v, f, a))

@@ -588,7 +588,6 @@ void RpClumpDestroy(void* c);                              // 0x77eb00
 // with flag 0x800, the collision
 // 0x4ceea0
 void CClumpModelInfo::DeleteRwObject() {
-    char* self = (char*)this;
     char*& clump = this->m_pRwObject;
     if (!clump)
         return;
@@ -629,17 +628,16 @@ int Func_4cef70(int a0);                                                        
 // atomic setup; skinned peds get one hierarchy (bounding sphere * 1.2, bone weights normalised)
 // 0x4cefb0
 void CClumpModelInfo::SetClump(int clumpArg) {
-    char* self = (char*)this;
     char*& clump = this->m_pRwObject;
     char* a;
     if (clump && (a = (char*)GetFirstAtomic_7616f0(clump)) != 0) {
         int* fx = *(int**)(g_cc60d0 + *(int*)(a + 0x18));
-        self[0xd] -= fx ? (char)*fx : 0;
+        m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     clump = (char*)clumpArg;
     if (clumpArg && (a = (char*)GetFirstAtomic_7616f0((void*)clumpArg)) != 0) {
         int* fx = *(int**)(g_cc60d0 + *(int*)(a + 0x18));
-        self[0xd] += fx ? (char)*fx : 0;
+        m_n2dfxCount += fx ? (char)*fx : 0;
     }
     SetClumpModelInfo(clump, this);
     AddTexDictionaryRef();
@@ -903,12 +901,11 @@ int RwFrameDestroy(void* frame);   // 0x824db0
 
 // 0x4ce3e0
 void CAtomicModelInfo::DeleteRwObject() {
-    char* self = (char*)this;
     char*& atomic = this->m_pRwObject;
     if (!atomic)
         return;
     int* effects = *(int**)(g_cc60d0 + *(int*)(atomic + 0x18));
-    self[0xd] -= effects ? *effects : 0;
+    m_n2dfxCount -= effects ? *effects : 0;
     char* frame = *(char**)(atomic + 4);
     RpAtomicSetFrame_780710(atomic, 0);
     RpAtomicDestroy(atomic);

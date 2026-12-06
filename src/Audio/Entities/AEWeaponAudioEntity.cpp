@@ -389,21 +389,20 @@ void CAEWeaponAudioEntity::PlayCameraSound(CEntity* e, int ev, float vol) {
 // of the last one at +0x90
 // 0x50fdd0
 void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CEntity* e, int ev) {
-    char* d = (char*)this;
     if (ev == 0x96 || ev == 0x91) {
-        if (!d[0x7d]) {
+        if (!field_7d) {
             PlayGunSounds(e, 0xf, 0x10, 0xb, 0xc, 0xd, 0x96, 0.0f, 1.0f, 1.0f);
-            d[0x7d] = 1;
+            field_7d = 1;
         }
-        d[0x7f] = 1;
+        m_MiniGunState = 1;
     } else if (ev == 0x95) {
-        if (!d[0x7d]) {
+        if (!field_7d) {
             PlayGunSounds(e, 0xf, 0x10, 0xb, 0xc, 0xd, 0x98, 0.0f, 1.0f, 1.0f);
-            d[0x7d] = 1;
+            field_7d = 1;
         }
-        d[0x7f] = 1;
+        m_MiniGunState = 1;
     } else if (ev == 0x97) {
-        if (!d[0x7c]) {
+        if (!field_7c) {
             BANK_OR_LOAD_50F();
             float vol = (float)gFrontendVolumes[0x97];
             CVector* p = EPOS_50F(e);
@@ -411,9 +410,9 @@ void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CEntity* e, int ev) {
             m_Sound.RegisterWithPhysicalEntity(e);
             m_Sound.m_Event = 5;
             AESoundManager.RequestNewSound(&m_Sound);
-            d[0x7c] = 1;
+            field_7c = 1;
         }
-        d[0x7f] = 0;
+        m_MiniGunState = 0;
     }
     field_84[3] = gTimeMs;
 }

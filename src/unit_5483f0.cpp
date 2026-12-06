@@ -547,7 +547,6 @@ static void SetOnFireFromPlayerNear_54a2(CFire* f) {
 // timed; goes out when its time is up and it is out of sight (script fires keep burning)
 // 0x54a290
 void CFire::ProcessFire() {
-    unsigned char* b = (unsigned char*)this;
     float old = field_1c;
     float nw = gTimeStep * 0.0020000000949949026 + field_1c > 3.0 ? 3.0 : gTimeStep * 0.0020000000949949026 + field_1c;
     field_1c = nw;
@@ -639,7 +638,7 @@ void CFire::ProcessFire() {
                 ((CObject*)o)->ObjectFireDamage((float)(gTimeStep * 8.0), (CEntity*)m_EntityStartedFire);
         }
     }
-    if ((signed char)b[0x20] > 0 && !(rand() & 0x7f)) {
+    if ((signed char)field_20 > 0 && !(rand() & 0x7f)) {
         int n = 0;
         for (int i = 0; i < 60; i++)
             if (g_bff250.records[i].field_0 & 1)
@@ -651,10 +650,10 @@ void CFire::ProcessFire() {
             d.Normalise();
             float dist = (float)((float)(rand() / 32767.0) + 2.0);
             CVector p = {pos.x + d.x * dist, pos.y + d.y * dist, (float)(pos.z + dist * d.z + 2.0)};
-            StartFireAt(p, (unsigned char)(b[0x20] - 1), 0, field_0 >> 1 & 1, 10.0f);
+            StartFireAt(p, (unsigned char)(field_20 - 1), 0, field_0 >> 1 & 1, 10.0f);
         }
     }
-    if (field_1c <= 2.0f && b[0x20] && !(rand() & 0xf)) {
+    if (field_1c <= 2.0f && field_20 && !(rand() & 0xf)) {
         float u = (float)((unsigned short)rand() * 3.0517578125e-05);
         CFire* o = &g_bff250.records[(int)(u * 60.0)];
         if (o != this && (o->field_0 & 1) && !(o->field_0 & 2) && o->field_1c <= 1.0f) {
@@ -671,10 +670,10 @@ void CFire::ProcessFire() {
                     t = field_18;
                 field_18 = t;
                 this->Draft_5491a0(&pos, 0);
-                signed char g = (signed char)b[0x20];
+                signed char g = (signed char)field_20;
                 if (g >= ((signed char*)o)[0x20])
                     g = ((signed char*)o)[0x20];
-                b[0x20] = g;
+                field_20 = g;
                 o->Func_549220();
             }
         }
@@ -689,7 +688,7 @@ void CFire::ProcessFire() {
         float* c = ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix) + 12 : (&gCamera.m_placement.x);
         float dx = c[0] - pos.x, dy = c[1] - pos.y;
         float dist = sqrtf(dx * dx + dy * dy);
-        light = (float)b[0x21] > dist || (field_0 & 2);
+        light = (float)field_21 > dist || (field_0 & 2);
     } else
         light = (field_0 & 2) != 0;
     if (!light) {
@@ -2194,7 +2193,6 @@ int Func_54f000(int msg, int arg) {
 // 0x54f140
 void Func_54f140() {}
 
-#define PW2(o) (*(short*)(data + (o)))
 // 0x54f8e0
 void Func_54f8e0(char value) { g_c007a0 = value; }
 
@@ -2203,38 +2201,32 @@ void Func_54f8f0(char value) { gField_c007a1 = value; }
 
 // 0x54f930 target: ?Func_54f930@CPad@@QAE_NXZ
 __declspec(noinline) bool CPad::Func_54f930() {
-    unsigned char* data = (unsigned char*)this;
     return this->m_NewLeftShoulder1 && !this->m_OldLeftShoulder1;
 }
 
 // 0x54f990
 bool CPad::Func_54f990() {
-    unsigned char* data = (unsigned char*)this;
     return this->m_NewRightShoulder1 && !this->m_OldRightShoulder1;
 }
 
 // 0x54f9d0
 bool CPad::Func_54f9d0() {
-    unsigned char* data = (unsigned char*)this;
     return this->field_10 && !this->m_OldDPadUp;
 }
 
 // 0x54faf0
 bool CPad::Func_54faf0() {
-    unsigned char* data = (unsigned char*)this;
-    return PW2(0x22) && !PW2(0x52);
+    return this->field_22 && !this->field_52;
 }
 
 // 0x54fce0
 void CPad::SetTouched() {
-    unsigned char* data = (unsigned char*)this;
-    *(int*)(data + 0x120) = gTimeMs;
+    this->field_120 = gTimeMs;
 }
 
 // 0x54fcf0
 int CPad::GetTouchedTimeDelta() {
-    unsigned char* data = (unsigned char*)this;
-    return gTimeMs - *(int*)(data + 0x120);
+    return gTimeMs - this->field_120;
 }
 
 // any stick, button or d-pad input?
@@ -2337,7 +2329,6 @@ HRESULT GetMouseState(DIMOUSESTATE2* st);         // 0x77ad30
 // reads the mouse into 0xc007a4 and shifts the current/old states; +0x120: time of last mouse input
 // 0x54fe60
 void CPad::UpdateMouse() {
-    unsigned char* data = (unsigned char*)this;
     if (!IsForegroundApp())
         return;
     if (!gMouseDevice_d18b04) {
@@ -2375,7 +2366,7 @@ void CPad::UpdateMouse() {
     gMouseOld = gMouseCur;
     gMouseCur = gMouseNew;
     if (gMouseCur.HasInput())
-        *(int*)(data + 0x120) = gTimeMs;
+        this->field_120 = gTimeMs;
 }
 
 extern CControllerState gReconciled_c00a50; // 0xc00a50
@@ -2393,7 +2384,6 @@ static short CombineAxis_550010(short a, short b) {
 // a d-pad direction against the stick cancels both
 // 0x550010
 CControllerState* CPad::Reconcile(CControllerState* out, CControllerState* a, CControllerState* b) {
-    unsigned char* data = (unsigned char*)this;
     CControllerState& r = gReconciled_c00a50;
     for (int i = 0; i < 24; i++)
         r.w[i] = 0;
@@ -2427,21 +2417,20 @@ extern char g_bd6f3d;               // 0xbd6f3d
 // frequency (+0x10c / +0x110), the frequency and end time (+0x130 / +0x12c) of this one
 // 0x550480
 void CPad::StartShake(int dur, unsigned char freq, int time) { // dur is an int: CBike::ProcessControl passes one (the stored value is the short)
-    char* p = (char*)this;
     if (!gVibration_c33958_5504 || g_bd6f3d)
         return;
     if (!freq) {
         this->ShakeDur = 0;
-        p[0x110] = 0;
+        this->ShakeFreq = 0;
         return;
     }
     if (gTimeMs < this->field_12c && freq <= this->NoShakeFreq)
         return;
     if ((short)dur > this->ShakeDur) {
         this->ShakeDur = (short)dur;
-        p[0x110] = freq;
+        this->ShakeFreq = freq;
     }
-    p[0x130] = freq;
+    this->NoShakeFreq = freq;
     this->field_12c = gTimeMs + time;
 }
 
@@ -2456,8 +2445,7 @@ __declspec(noinline) CPad* GetPad(int i) { return &gPads[i]; }
 // the left stick x (+0x0) stored as the newest +0x60 entry; returns the entry the +0x74 index picks
 // 0x550550
 short CPad::GetSteeringLeftRight() {
-    unsigned char* data = (unsigned char*)this;
-    if (*(short*)(data + 0x10e))
+    if (this->field_10e)
         return 0;
     switch (this->Mode) {
         case 0: break;
@@ -2466,15 +2454,14 @@ short CPad::GetSteeringLeftRight() {
         case 3: break;
         default: return 0;
     }
-    *(short*)(data + 0x60) = *(short*)data;
-    return *(short*)(data + 0x60 + this->DrunkDrivingBufferUsed * 2);
+    this->field_60[0] = this->field_0;
+    return this->field_60[this->DrunkDrivingBufferUsed];
 }
 
 // the left stick y (+0x2) in pad modes 0-3
 // 0x550590
 short CPad::Func_550590() {
-    unsigned char* data = (unsigned char*)this;
-    if (*(short*)(data + 0x10e))
+    if (this->field_10e)
         return 0;
     switch (this->Mode) {
         case 0: return this->field_2;
@@ -2487,19 +2474,18 @@ short CPad::Func_550590() {
 
 // 0x550650
 short CPad::Func_550650() {
-    unsigned char* data = (unsigned char*)this;
-    if (*(short*)(data + 0x10e))
+    if (this->field_10e)
         return 0;
     // four separate case bodies: identical bodies fold to a non-table switch, the original keeps a jump table
     switch (this->Mode) {
         case 0:
-            return *(short*)data;
+            return this->field_0;
         case 1:
-            return *(short*)data;
+            return this->field_0;
         case 2:
-            return *(short*)data;
+            return this->field_0;
         case 3:
-            return *(short*)data;
+            return this->field_0;
         default:
             return 0;
     }
@@ -2510,15 +2496,11 @@ extern short g_c00a84;             // 0xc00a84
 extern short g_c00a88;             // 0xc00a88
 extern short g_c00a8c;             // 0xc00a8c
 // pad state words: new state +0x0, old +0x30 (shorts), mode +0x10a, disabled +0x10e
-#define PW(o) (*(short*)(data + (o)))
-#define PMODE (*(unsigned short*)(data + 0x10a))
-#define PDISABLED (*(short*)(data + 0x10e))
 // 0x550700
 short CPad::Func_550700() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return 0;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0: return this->field_2;
         case 1: return this->field_2;
         case 2: return this->field_2;
@@ -2530,8 +2512,7 @@ short CPad::Func_550700() {
 // button +0xa held (now and last frame) and +0xe not (now nor last frame)
 // 0x5507b0
 bool CPad::GetLookLeft() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
     if (this->m_NewLeftShoulder2 && !this->m_OldLeftShoulder2)
         return false;
@@ -2543,8 +2524,7 @@ bool CPad::GetLookLeft() {
 // the same with +0xe and +0xa swapped
 // 0x5507f0
 bool CPad::GetLookRight() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
     if (this->m_NewRightShoulder2 && !this->m_OldRightShoulder2)
         return false;
@@ -2556,8 +2536,7 @@ bool CPad::GetLookRight() {
 // both buttons +0xa and +0xe held, now or last frame (+0x3a, +0x3e)
 // 0x550850
 bool CPad::GetLookBehindForCar() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
     bool a = this->m_NewLeftShoulder2 || this->m_OldLeftShoulder2;
     bool b = this->m_NewRightShoulder2 || this->m_OldRightShoulder2;
@@ -2566,17 +2545,15 @@ bool CPad::GetLookBehindForCar() {
 
 // 0x5508a0
 bool CPad::Func_5508a0() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
     return this->field_26 ? true : false;
 }
 
 // 0x5508c0
 bool CPad::GetHorn() {
-    unsigned char* data = (unsigned char*)this;
-    if (!PDISABLED) {
-        switch (PMODE) {
+    if (!this->field_10e) {
+        switch (this->Mode) {
             case 0:
             case 3:
                 return this->field_24 ? true : false;
@@ -2598,15 +2575,14 @@ bool CPad::Func_550980() {
 
 // 0x5509f0
 short CPad::GetCarGunFired() {
-    unsigned char* data = (unsigned char*)this;
-    if (!PDISABLED) {
-        switch (PMODE) {
+    if (!this->field_10e) {
+        switch (this->Mode) {
             case 0:
             case 1:
             case 2:
-                if (PW(0x22) && !PW(0x52))
+                if (this->field_22 && !this->field_52)
                     return 1;
-                if (!data[0x11c] && Func_54f930())
+                if (!this->m_bDisablePlayerFireWeaponWithL1 && Func_54f930())
                     return 2;
                 break;
             case 3:
@@ -2620,10 +2596,9 @@ short CPad::GetCarGunFired() {
 
 // 0x550a50
 short CPad::GetHandBrake() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return 0;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0:
         case 1:
             return this->m_NewRightShoulder1;
@@ -2638,10 +2613,9 @@ short CPad::GetHandBrake() {
 // the button at +0x1e (mode 2: +0x8) held; false while the pad is disabled (+0x10e) or +0x119 is set
 // 0x550ae0
 bool CPad::GetExitVehicle() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED || data[0x119])
+    if (this->field_10e || this->m_bDisablePlayerEnterCar)
         return false;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0:
         case 1:
         case 3:
@@ -2654,16 +2628,15 @@ bool CPad::GetExitVehicle() {
 
 // 0x550b30
 bool CPad::ExitVehicleJustDown() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
-    if (data[0x119])
+    if (this->m_bDisablePlayerEnterCar)
         return false;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0:
         case 1:
         case 3:
-            return PW(0x1e) && !PW(0x4e);
+            return this->field_1e && !this->field_4e;
         case 2:
             return Func_54f930();
     }
@@ -2674,10 +2647,9 @@ bool CPad::ExitVehicleJustDown() {
 // something, also 0x54f930; 2: 0x4dfb60; 3: 0x54f990); none while disabled or flagged +0x11b
 // 0x550c60
 bool CPad::Func_550c60(CPed* ped) {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
-    if (data[0x11b])
+    if (this->m_bDisablePlayerFireWeapon)
         return false;
     bool alt = false;
     if (ped) {
@@ -2692,9 +2664,9 @@ bool CPad::Func_550c60(CPed* ped) {
                 alt = true;
         }
     }
-    if (data[0x11c])
+    if (this->m_bDisablePlayerFireWeaponWithL1)
         alt = false;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0:
         case 1:
             if (Func_54faf0() || (alt && Func_54f930()))
@@ -2710,15 +2682,14 @@ bool CPad::Func_550c60(CPed* ped) {
 
 // 0x550a90
 short CPad::GetBrake() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return 0;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0: return this->field_1c;
         case 1: return this->field_1c;
         case 2: return this->field_1c;
         case 3: {
-            int v = PW(6) * 2;
+            int v = (short)this->m_NewRightStickY * 2;
             return (short)(v < 0 ? 0 : v);
         }
     }
@@ -2728,9 +2699,8 @@ short CPad::GetBrake() {
 // 1..4 by which of four buttons was pressed (2..4 only with b), else 0
 // 0x550db0
 char CPad::MeleeAttackJustDown(bool b) {
-    unsigned char* data = (unsigned char*)this;
-    if (!PDISABLED) {
-        if (PW(0x22) && !PW(0x52))
+    if (!this->field_10e) {
+        if (this->field_22 && !this->field_52)
             return 1;
         if (b) {
             if (this->field_20 && !this->field_50)
@@ -2746,21 +2716,19 @@ char CPad::MeleeAttackJustDown(bool b) {
 
 // 0x54fad0
 bool CPad::Func_54fad0() {
-    unsigned char* data = (unsigned char*)this;
-    return PW2(0x1e) && !PW2(0x4e);
+    return this->field_1e && !this->field_4e;
 }
 
 // 0x550e10
 short CPad::GetAccelerate() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return 0;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0: return this->field_20;
         case 1: return this->field_20;
         case 2: return this->field_20;
         case 3: {
-            int v = -PW(6) * 2;
+            int v = -(short)this->m_NewRightStickY * 2;
             return (short)(v < 0 ? 0 : v);
         }
     }
@@ -2769,15 +2737,14 @@ short CPad::GetAccelerate() {
 
 // 0x550e60
 bool CPad::GetAccelerateJustDown() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0: return this->field_20 && !this->field_50 ? 1 : 0;
         case 1: return this->field_20 && !this->field_50 ? 1 : 0;
         case 2: return this->field_20 && !this->field_50 ? 1 : 0;
         case 3:
-            return PW(6) && !PW(0x36) ? 1 : 0;
+            return this->m_NewRightStickY && !this->field_36 ? 1 : 0;
     }
     return false;
 }
@@ -2785,12 +2752,11 @@ bool CPad::GetAccelerateJustDown() {
 // just pressed: +0x1a (mode 1: +0x10)
 // 0x550ec0
 bool CPad::Func_550ec0() {
-    unsigned char* data = (unsigned char*)this;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0:
         case 2:
         case 3:
-            return PW(0x1a) && !PW(0x4a);
+            return this->field_1a && !this->field_4a;
         case 1:
             return this->field_10 && !this->m_OldDPadUp;
     }
@@ -2800,8 +2766,7 @@ bool CPad::Func_550ec0() {
 // just pressed: +0x12 in mode 1
 // 0x550f20
 bool CPad::Func_550f20() {
-    unsigned char* data = (unsigned char*)this;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0:
         case 2:
         case 3:
@@ -2815,7 +2780,6 @@ bool CPad::Func_550f20() {
 // either of the two above
 // 0x550f60
 bool CPad::Func_550f60() {
-    unsigned char* data = (unsigned char*)this;
     return Func_550ec0() || Func_550f20();
 }
 
@@ -2835,29 +2799,26 @@ bool CPad::LastStationJustUp() {
 
 // 0x551040
 bool CPad::CycleWeaponLeftJustDown() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
-    if (data[0x11d])
+    if (this->m_bDisablePlayerCycleWeapon)
         return false;
     return this->m_NewLeftShoulder2 && !this->m_OldLeftShoulder2;
 }
 
 // 0x551070
 bool CPad::CycleWeaponRightJustDown() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
-    if (data[0x11d])
+    if (this->m_bDisablePlayerCycleWeapon)
         return false;
     return this->m_NewRightShoulder2 && !this->m_OldRightShoulder2;
 }
 
 // 0x5510a0
 bool CPad::GetTarget() {
-    unsigned char* data = (unsigned char*)this;
-    if (!PDISABLED) {
-        int m = PMODE;
+    if (!this->field_10e) {
+        int m = this->Mode;
         if (m >= 0) {
             if (m > 2) {
                 if (m == 3)
@@ -2871,30 +2832,27 @@ bool CPad::GetTarget() {
 
 // 0x551150
 bool CPad::Func_551150() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
-    if (data[0x11a])
+    if (this->m_bDisablePlayerDuck)
         return false;
     return this->field_24 && !this->field_54;
 }
 
 // 0x5511a0
 bool CPad::Func_5511a0() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
-    if (data[0x11e])
+    if (this->m_bDisablePlayerJump)
         return false;
-    return PW(0x1c) && !PW(0x4c);
+    return this->field_1c && !this->field_4c;
 }
 
 // 0x5511d0
 bool CPad::GetSprint() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0:
         case 1:
         case 3:
@@ -2908,16 +2866,15 @@ bool CPad::GetSprint() {
 // as 0x5511d0, on the press only (not held in the old state)
 // 0x551220
 bool CPad::SprintJustDown() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0:
         case 1:
         case 3:
             return this->field_20 && !this->field_50;
         case 2:
-            return PW(0x22) && !PW(0x52);
+            return this->field_22 && !this->field_52;
     }
     return false;
 }
@@ -2940,10 +2897,9 @@ bool CPad::Func_5512b0() {
 
 // 0x5512e0
 short CPad::GetDisplayVitalStats(char* ped) {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return 0;
-    if (data[0x11f])
+    if (this->m_bDisablePlayerDisplayVitalStats)
         return 0;
     bool busy = false;
     if (ped) {
@@ -2956,7 +2912,7 @@ short CPad::GetDisplayVitalStats(char* ped) {
                 busy = true;
         }
     }
-    if (PMODE > 3 || busy)
+    if (this->Mode > 3 || busy)
         return 0;
     return 0 != this->m_NewLeftShoulder1;
 }
@@ -2964,7 +2920,6 @@ short CPad::GetDisplayVitalStats(char* ped) {
 // edge detectors on pad 1's left stick (past +-15 after being within +-5); `this` is unused
 // 0x551380
 bool CPad::Func_551380() {
-    unsigned char* data = (unsigned char*)this;
     short v = gPads[0].field_2;
     if (v < -15 && g_c00a80 >= -5) {
         g_c00a80 = v;
@@ -2976,7 +2931,6 @@ bool CPad::Func_551380() {
 
 // 0x5513b0
 bool CPad::Func_5513b0() {
-    unsigned char* data = (unsigned char*)this;
     short v = gPads[0].field_2;
     if (v > 15 && g_c00a84 <= 5) {
         g_c00a84 = v;
@@ -2988,7 +2942,6 @@ bool CPad::Func_5513b0() {
 
 // 0x5513e0
 bool CPad::Func_5513e0() {
-    unsigned char* data = (unsigned char*)this;
     short v = gPads[0].field_0;
     if (v < -15 && g_c00a88 >= -5) {
         g_c00a88 = v;
@@ -3000,7 +2953,6 @@ bool CPad::Func_5513e0() {
 
 // 0x551410
 bool CPad::Func_551410() {
-    unsigned char* data = (unsigned char*)this;
     short v = gPads[0].field_0;
     if (v > 15 && g_c00a8c <= 5) {
         g_c00a8c = v;
@@ -3012,17 +2964,16 @@ bool CPad::Func_551410() {
 
 // 0x5514a0
 bool CPad::CollectPickupJustDown() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
-    switch (PMODE) {
+    switch (this->Mode) {
         case 0:
         case 1:
             return this->m_NewLeftShoulder1 && !this->m_OldLeftShoulder1;
         case 2:
-            return PW(0x1e) && !PW(0x4e);
+            return this->field_1e && !this->field_4e;
         case 3:
-            return PW(0x22) && !PW(0x52);
+            return this->field_22 && !this->field_52;
     }
     return false;
 }
@@ -3030,7 +2981,6 @@ bool CPad::CollectPickupJustDown() {
 // a pad button by control mode (+0x10a: 0/1 +0x8, 2 +0x1e, 3 +0x22); none while disabled (+0x10e)
 // 0x551510
 bool CPad::Func_551510() {
-    unsigned char* data = (unsigned char*)this;
     if (this->field_10e)
         return false;
     switch ((unsigned short)this->Mode) {
@@ -3066,10 +3016,9 @@ static bool UsesBothSticks_551(char* ped) {
 // right stick x (+0x4), or the left one (+0x0) when larger for such a ped
 // 0x551a80
 short CPad::AimWeaponLeftRight(void* ped) {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return 0;
-    short r = PW(0x4), l = PW(0x0);
+    short r = (short)this->m_NewRightStickX, l = this->field_0;
     if (UsesBothSticks_551((char*)ped) && fabs((float)l) > fabs((float)r))
         r = l;
     return r;
@@ -3078,10 +3027,9 @@ short CPad::AimWeaponLeftRight(void* ped) {
 // right stick y (+0x6) the same way (+0x2), negated with 0xc007a2
 // 0x551b10
 short CPad::Func_551b10(void* ped) {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return 0;
-    short r = PW(0x6), l = PW(0x2);
+    short r = (short)this->m_NewRightStickY, l = this->field_2;
     if (UsesBothSticks_551((char*)ped) && fabs((float)l) > fabs((float)r))
         r = l;
     if (g_c007a2)
@@ -3091,16 +3039,14 @@ short CPad::Func_551b10(void* ped) {
 
 // 0x551bf0
 bool CPad::Func_551bf0() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
     return this->field_10 ? true : false;
 }
 
 // 0x551c10
 bool CPad::Func_551c10() {
-    unsigned char* data = (unsigned char*)this;
-    if (PDISABLED)
+    if (this->field_10e)
         return false;
     return this->field_12 ? true : false;
 }
@@ -3174,9 +3120,8 @@ int* Func_551ef0(int* key) {
 
 // 0x5524d0
 void CPad::Clear(bool a, bool b) {
-    unsigned char* data = (unsigned char*)this;
-    memset(data, 0, 0x60);
-    memset(data + 0x60, 0, 0xa8);
+    memset(this, 0, 0x60);
+    memset(&this->field_60, 0, 0xa8);
     gNewKeyState.Clear();
     gOldKeyState.Clear();
     gTempKeyState.Clear();
@@ -3184,16 +3129,16 @@ void CPad::Clear(bool a, bool b) {
     gMouseOld.ClearButtons();
     gMouseNew.ClearButtons();
     if (b)
-        data[0x108] = 0;
+        this->field_108 = 0;
     this->ShakeDur = 0;
-    data[0x110] = 0;
+    this->ShakeFreq = 0;
     if (a) {
-        *(short*)(data + 0x10e) = 0;
-        memset(data + 0x119, 0, 7);
+        this->field_10e = 0;
+        memset(&this->m_bDisablePlayerEnterCar, 0, 7);
     }
-    memset(data + 0x111, 0, 8); // bytes +0x111..+0x118
-    memset(data + 0x120, 0, 0x10);
-    data[0x130] = 0;
+    memset(&this->field_111, 0, 8); // bytes +0x111..+0x118
+    memset(&this->field_120, 0, 0x10);
+    this->NoShakeFreq = 0;
 }
 
 // mouse states (new, current, old): buttons cleared, axes kept
@@ -3268,7 +3213,6 @@ void Func_552b60() {
 HRESULT Func_77c950(int pad); // 0x77c950: poll joystick
 // 0x551c30
 bool CPad::Func_551c30() {
-    const char* self = (const char*)this;
     if (field_10e)
         return false;
     return !(this->field_16) && this->field_46;
@@ -3276,7 +3220,6 @@ bool CPad::Func_551c30() {
 
 // 0x551c60
 bool CPad::Func_551c60() {
-    const char* self = (const char*)this;
     if (field_10e)
         return false;
     return !(this->field_14) && this->field_44;
@@ -3302,10 +3245,9 @@ void UpdatePads_552df0() { Func_552d70(); }
 
 // 0x552e30
 int CColData::GetLineCount() {
-    const char* self = (const char*)this;
-    if (self[7] & 1)
+    if (this->field_7 & 1)
         return 0;
-    return (signed char)self[6];
+    return this->field_6;
 }
 
 // 0x552eb0
@@ -3444,17 +3386,16 @@ int CVehicleModelInfo::Func_548ae0(int param_2) {
 
 // 0x548b00
 void CFire::Func_548b00() {
-    unsigned char* param_1 = (unsigned char*)this;
     CVector zero = {0.0f, 0.0f, 0.0f};
     this->field_2 = 1;
     this->pos = zero;
     this->field_1c = 1.0f;
-    unsigned char flags = *param_1 & 0xf4 | 0x14; // the ctor's flags store (+0x0)
+    unsigned char flags = this->field_0 & 0xf4 | 0x14; // the ctor's flags store (+0x0)
     int z = 0;
     this->field_18 = z;
     this->field_10 = (CEntity*)(intptr_t)z;
     this->m_EntityStartedFire = (CEntity*)(intptr_t)z;
-    *param_1 = flags;
+    this->field_0 = flags;
     this->field_24 = z;
     // two byte stores: matches the original's single imm16 store
     this->field_20 = 0x64;
@@ -4008,7 +3949,6 @@ void Func_541b60(const char* str);         // 0x541b60
 
 // 0x5491a0
 void CFire::Draft_5491a0(void* pos, void* mat) {
-    char* self = (char*)this;
     if (this->field_24 != 0) {
         ((CFxSystem*)(this->field_24))->Kill();
         this->field_24 = 0;
@@ -4030,35 +3970,34 @@ void CFire::Draft_5491a0(void* pos, void* mat) {
 
 // 0x549520
 bool CFireMgr::IsScriptFireExtinguished(short slot) {
-    unsigned char* self = (unsigned char*)this;
-    return (self[slot * 0x28] & 1) ? false : true;
+    return (records[slot].field_0 & 1) ? false : true;
 }
 
 // 0x549560
 void CFireMgr::RemoveAllScriptFires() {
-    unsigned char* p = (unsigned char*)this;
-    for (int i = 0; i < 0x3c; i++, p += 0x28) {
-        unsigned char flags = *p;
+    CFire* p = records;
+    for (int i = 0; i < 0x3c; i++, p++) {
+        unsigned char flags = p->field_0;
         if (flags & 2) {
             flags &= 0xfd;
-            *p = flags;
+            p->field_0 = flags;
             if (flags & 1) {
-                *(int*)(p + 0x18) = 0;
-                *p = (flags & 0xf6) | 0x10;
-                if (*(int*)(p + 0x24) != 0) {
-                    ((CFxSystem*)(*(int*)(p + 0x24)))->Kill();
-                    *(int*)(p + 0x24) = 0;
+                p->field_18 = 0;
+                p->field_0 = (flags & 0xf6) | 0x10;
+                if (p->field_24 != 0) {
+                    ((CFxSystem*)(p->field_24))->Kill();
+                    p->field_24 = 0;
                 }
-                int ent = *(int*)(p + 0x10);
+                int ent = (intptr_t)p->field_10;
                 if (ent != 0) {
                     unsigned char t = *(unsigned char*)(ent + 0x36) & 7;
                     if (t == 3)
                         *(int*)(ent + 0x730) = 0;
                     else if (t == 2)
                         *(int*)(ent + 0x490) = 0;
-                    if (*(int*)(p + 0x10) != 0)
-                        ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((CEntity**)(p + 0x10));
-                    *(int*)(p + 0x10) = 0;
+                    if (p->field_10 != 0)
+                        p->field_10->CleanUpOldReference(&p->field_10);
+                    p->field_10 = 0;
                 }
             }
         }
@@ -4067,32 +4006,32 @@ void CFireMgr::RemoveAllScriptFires() {
 
 // 0x549640
 int CFireMgr::GetNumFiresInRange(CVector* pos, float radius) {
-    unsigned char* p = (unsigned char*)this;
+    CFire* p = records;
     int count = 0;
     int i = 0x3c;
     do {
-        if ((*p & 1) && !(*p & 2)) {
+        if ((p->field_0 & 1) && !(p->field_0 & 2)) {
             volatile float px = pos->x;
             volatile float py = pos->y;
-            volatile float ex = *(float*)(p + 4);
-            volatile float ey = *(float*)(p + 8);
+            volatile float ex = p->pos.x;
+            volatile float ey = p->pos.y;
             float dx = ex - px;
             float dy = ey - py;
             if (sqrtf(dx * dx + dy * dy) <= radius)
                 count++;
         }
-        p += 0x28;
+        p++;
     } while (--i != 0);
     return count;
 }
 
 // 0x5499a0
 void CFireMgr::DestroyAllFxSystems() {
-    unsigned char* p = (unsigned char*)this;
-    for (int i = 0; i < 0x3c; i++, p += 0x28) {
-        if ((*p & 1) && *(int*)(p + 0x24) != 0) {
-            gFxManager.DestroyFxSystem((CFxSystem*)(*(int*)(p + 0x24)));
-            *(int*)(p + 0x24) = 0;
+    CFire* p = records;
+    for (int i = 0; i < 0x3c; i++, p++) {
+        if ((p->field_0 & 1) && p->field_24 != 0) {
+            gFxManager.DestroyFxSystem((CFxSystem*)(p->field_24));
+            p->field_24 = 0;
         }
     }
 }
@@ -4161,36 +4100,35 @@ void CFireMgr::Shutdown() { // name from gta-reversed: clears the script flag an
 
 // 0x549b70
 CFire* CFireMgr::GetNextFreeFire(bool force) {
-    unsigned char* base = (unsigned char*)this;
     for (int i = 0; i < 0x3c; i++) {
-        if ((base[i * 0x28] & 3) == 0)
-            return (CFire*)(base + i * 0x28);
+        if ((records[i].field_0 & 3) == 0)
+            return &records[i];
     }
     if (force) {
         for (int i = 0; i < 0x3c; i++) {
-            unsigned char* p = base + i * 0x28;
-            if (((base[i * 0x28] & 2) == 0) || ((base[i * 0x28] & 0x10) == 0)) {
-                base[i * 0x28] &= 0xfd;
-                if (base[i * 0x28] & 1) {
-                    *(int*)(p + 0x18) = 0;
-                    base[i * 0x28] = (base[i * 0x28] & 0xf6) | 0x10;
-                    if (*(int*)(p + 0x24) != 0) {
-                        ((CFxSystem*)(*(int*)(p + 0x24)))->Kill();
-                        *(int*)(p + 0x24) = 0;
+            CFire* p = &records[i];
+            if (((p->field_0 & 2) == 0) || ((p->field_0 & 0x10) == 0)) {
+                p->field_0 &= 0xfd;
+                if (p->field_0 & 1) {
+                    p->field_18 = 0;
+                    p->field_0 = (p->field_0 & 0xf6) | 0x10;
+                    if (p->field_24 != 0) {
+                        ((CFxSystem*)(p->field_24))->Kill();
+                        p->field_24 = 0;
                     }
-                    int ent = *(int*)(p + 0x10);
+                    int ent = (intptr_t)p->field_10;
                     if (ent != 0) {
                         unsigned char t = *(unsigned char*)(ent + 0x36) & 7;
                         if (t == 3)
                             *(int*)(ent + 0x730) = 0;
                         else if (t == 2)
                             *(int*)(ent + 0x490) = 0;
-                        if (*(int*)(p + 0x10) != 0)
-                            ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((CEntity**)(p + 0x10));
-                        *(int*)(p + 0x10) = 0;
+                        if (p->field_10 != 0)
+                            p->field_10->CleanUpOldReference(&p->field_10);
+                        p->field_10 = 0;
                     }
                 }
-                return (CFire*)p;
+                return p;
             }
         }
     }
@@ -4205,10 +4143,9 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, int creatorRef, in
     float waterZ = 0.0f;
     if (GetWaterLevelNoWaves_722bc0(x, y, z, &waterZ, 0, 0) && z < waterZ)
         return 0;
-    unsigned char* base = (unsigned char*)this;
     for (int i = 0; i < 0x3c; i++) {
-        if ((base[i * 0x28] & 3) == 0) {
-            CFire* p = (CFire*)(base + i * 0x28);
+        if ((records[i].field_0 & 3) == 0) {
+            CFire* p = &records[i];
             *(unsigned char*)p = (*(unsigned char*)p & 0xfd) | 0x15;
             p->pos.x = x;
             p->pos.y = y;
@@ -4266,14 +4203,13 @@ CFire* CFireMgr::StartFire(char* entityP, char* creatorP, float size, int a4, in
     } else if (t == 4 && *(int*)(entity + 0x164) != 0) {
         return 0;
     }
-    unsigned char* base = (unsigned char*)this;
     int i = 0;
-    while ((base[i * 0x28] & 3) != 0) {
+    while ((records[i].field_0 & 3) != 0) {
         i++;
         if (i >= 0x3c)
             return 0;
     }
-    CFire* p = (CFire*)(base + i * 0x28);
+    CFire* p = &records[i];
     t = *(unsigned char*)(entity + 0x36) & 7;
     if (t == 3) {
         *(unsigned char**)(entity + 0x730) = (unsigned char*)p;
@@ -5016,7 +4952,6 @@ void Draft_54f6a0(int param_1, int param_2, int param_3, int param_4, int param_
 
 // 0x550910
 bool CPad::HornJustDown() {
-    char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
     switch (this->Mode) {
@@ -5034,7 +4969,6 @@ bool CPad::HornJustDown() {
 
 // 0x5509a0
 short CPad::Func_5509a0() {
-    char* self = (char*)this;
     if (this->field_10e == 0) {
         int mode = this->Mode;
         if (mode >= 0) {
@@ -5054,7 +4988,7 @@ short CPad::Func_5509a0() {
 
 // 0x550b90
 int CPad::GetWeapon(CPed* ped_) {
-    int ped = (int)ped_;
+    int ped = (intptr_t)ped_;
     if (this->field_10e != 0)
         return 0;
     if (this->m_bDisablePlayerFireWeapon != 0)
@@ -5095,7 +5029,6 @@ int CPad::GetWeapon(CPed* ped_) {
 
 // 0x5510e0
 bool CPad::GetEnterTargeting() {
-    char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
     int mode = this->Mode;
@@ -5112,7 +5045,6 @@ bool CPad::GetEnterTargeting() {
 
 // 0x551560
 bool CPad::SniperZoomIn() {
-    char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
     switch (this->Mode) {
@@ -5129,7 +5061,6 @@ bool CPad::SniperZoomIn() {
 
 // 0x5515b0
 bool CPad::SniperZoomOut() {
-    char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
     switch (this->Mode) {
@@ -5147,15 +5078,14 @@ bool CPad::SniperZoomOut() {
 // 0x551600
 unsigned short CPad::LookAroundLeftRight(void* pedP) {
     int ped = (int)(intptr_t)pedP;
-    short* self = (short*)this;
-    if (self[0x87] == 0) {
+    if (this->field_10e == 0) {
         short s3, s2;
         if (gDraft_940014 != 0) {
-            s3 = self[2];
-            s2 = self[0];
+            s3 = (short)this->m_NewRightStickX;
+            s2 = this->field_0;
         } else {
-            s3 = self[0];
-            s2 = self[2];
+            s3 = this->field_0;
+            s2 = (short)this->m_NewRightStickX;
         }
         // the original compares in both branches (the condition is not merged)
         if (g_bfc063 == 0) {
@@ -5181,15 +5111,14 @@ unsigned short CPad::LookAroundLeftRight(void* pedP) {
 // 0x551700
 short CPad::LookAroundUpDown(void* pedP) {
     int ped = (int)(intptr_t)pedP;
-    short* self = (short*)this;
-    if (self[0x87] == 0) {
+    if (this->field_10e == 0) {
         short s3, s2;
         if (gDraft_940014 != 0) {
-            s3 = self[3];
-            s2 = self[1];
+            s3 = (short)this->m_NewRightStickY;
+            s2 = this->field_2;
         } else {
-            s3 = self[1];
-            s2 = self[3];
+            s3 = this->field_2;
+            s2 = (short)this->m_NewRightStickY;
         }
         // the original compares in both branches (the condition is not merged)
         if (g_bfc063 == 0) {
@@ -5218,7 +5147,6 @@ static inline bool Draft_5518b0_nz(short v) { return v != 0; } // bool temp, mat
 
 // 0x5518b0
 short CPad::Func_5518b0() {
-    char* self = (char*)this;
     float f = (float)(int)gDraft_c007ec;
     float af = f < 0.0f ? -f : f;
     if (g_8a2228 < af && !(this->field_10e == 0 ? Draft_5518b0_nz(this->field_26) : false)) {
@@ -5232,17 +5160,14 @@ short CPad::Func_5518b0() {
     return 0;
 }
 
-static __forceinline bool Draft_5519c0_nz(char* p) { return *(short*)(p + 0x26) != 0; }
-
 // 0x5519c0
 int CPad::Func_5519c0() {
-    char* self = (char*)this;
     short s = gDraft_c007ee;
     if (gDraft_c007a2 != 0)
         s = -s;
     int absS = s < 0 ? -s : s;
     if (absS > 100) {
-        if (this->field_10e != 0 || !Draft_5519c0_nz(self)) {
+        if (this->field_10e != 0 || this->field_26 == 0) {
             if (s > 0)
                 return s - 0x32;
             return s + 0x32;
@@ -5292,7 +5217,6 @@ char* Draft_551d90(char* param_1, int param_2) {
 
 // 0x552730
 void CPad::StartShake_Distance(short param_2, unsigned char param_3, float x, float y, float z) {
-    char* self = (char*)this;
     if (gDraft_c33958 != 0 && gDraft_bd6f3d == 0) {
         CVector* cam = CameraPos_54b();
         float dy = cam->y - y;

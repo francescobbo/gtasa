@@ -88,7 +88,7 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, int entity, int ev) {
                 return;
             }
             CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-            CAESound_4fb* sound = (CAESound_4fb*)((char*)this + 8);
+            CAESound_4fb* sound = &m_Sound;
             sound->Initialise(5, 0x44, this, *p, (float)(vol - 8.0), 3.0f, gSpeeds_91e754[i], 1.0f, false,
                               0x80, 0.02f, 0);
             sound->RegisterWithPhysicalEntity(e);

@@ -644,7 +644,7 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
             p.z = GroundZ(p.x, p.y, p.z + 3.0, &found, 0);
             if (found && fabsf(p.z - e->pos.z) < 10.0f) {
                 int t = (int)(((float)DraftCall_00853e0c() / 32767.0f * 0.4000000357627869 + 0.800000011920929) * 7000.0);
-                g_bff250.StartFireAt(p, 0.8f, k != 0, (int)e->creator, t, 3, 1);
+                g_bff250.StartFireAt(p, 0.8f, k != 0, (int)(intptr_t)e->creator, t, 3, 1);
             }
         }
         if (creator && (((CEntity*)creator)->m_typeStatus & 7) == 3 && ((CPed*)creator)->m_pedType == 0)
@@ -1490,7 +1490,9 @@ CEventGroup* GetEventGlobalGroup();               // 0x4b31c0
 
 // 0x76edb0
 // draft: the SEH frame and the destructor order of the two local objects are not modelled
-int CWeapon::Func_76edb0(char* ped) {
+bool CWeapon::Func_76edb0(char* ped, int a2, int a3) { // a2, a3: unused (ret 0xc; the caller passes its own arguments 0x14, 0x18)
+    (void)a2;
+    (void)a3;
     if ((char*)FindPlayerPed(-1) != ped)
         return 0;
     short mode = gCamera.m_cams[gActiveCam].GetMode();
@@ -1571,7 +1573,7 @@ static bool ClearOrSelf_76f190(CVector& from, CVector& to, char* self) {
 // 0x76f190
 // draft: the camera-flash probe and the two pool scans; both scans test a line of sight and set a flag bit on
 // each record it reaches (the Ghidra locals are not all typed yet)
-int Func_76f190(int param_1, char* ent) {
+bool CWeapon::Func_76f190(int param_1, char* ent) { // thiscall in the original (the caller loads ecx = the weapon), ret 8
     (void)param_1;
     CFxSystem* flash;
     if (ent && (flash = gFxManager.CreateFxSystemByName("camflash", (CVector*)ent, 0, false)) != 0) // sic: the draft's second argument is the entity pointer itself
@@ -1641,7 +1643,7 @@ int Func_76f190(int param_1, char* ent) {
 // 0x76f6f0
 // draft: only the entry test and the stored camera-state globals are modelled; the random arc and the
 // basis tail are not written yet
-void Func_76f6f0(int param_1, int param_2, int param_3, float* param_4, float* param_5, unsigned* param_6) {
+void __stdcall Func_76f6f0(int param_1, int param_2, int param_3, float* param_4, float* param_5, unsigned* param_6) { // ret 0x18; ecx unused (class unknown)
     (void)param_1;
     (void)param_2;
     (void)param_3;
@@ -2949,21 +2951,20 @@ void Func_746ca0(float* a, float* b);                                           
 float Func_76de70(int hit, int owner);                                                                                  // 0x76de70
 void Func_76e1d0(int owner, int hit, float* a, float* b, float* c, int d);                                              // 0x76e1d0
 int _ftol2_sse();                                                                                               // 0x853e30
-char Func_76f190_768(int owner, float* p);                                                                              // 0x76f190
 char Func_771be0_768(int owner, float* a, int target, float* p);                                                        // 0x771be0
 void ClearVehicleTarget(CEntity* target);                                                                                        // 0x57f360
 
 // 0x774e80
 // draft: the camera-aimed shot probe for weapon types 0x22, 0x07, 0x2e, 0x08, 0x33, 0x2a, 0x27, 0x28, 0x34, 0x2d.
 // Ghidra shows the owner argument as a float, but it is used as a pointer and later reused as a float: kept raw here.
-char Func_774e80_768(int* weapon, int owner) {
+char CWeapon::Func_774e80(int owner) { // thiscall (ecx = the weapon), ret 4
     CCam& cam = gCamera.m_cams[g_bfc4a1];
     short type = (short)cam.m_nMode;
     if (type != 0x22 && type != 7 && type != 0x2e && type != 8 && type != 0x33 &&
         type != 0x2a && type != 0x27 && type != 0x28 && type != 0x34 && type != 0x2d)
         return 0;
 
-    char* info = (char*)GetWeaponInfo_7771e0(*weapon, 1);
+    char* info = (char*)GetWeaponInfo_7771e0(this->type, 1);
     float from[3], to[3], dir[3], hitp[3];
     from[0] = cam.m_vecSource.x;
     from[1] = cam.m_vecSource.y;
@@ -2986,7 +2987,7 @@ char Func_774e80_768(int* weapon, int owner) {
     Func_746ca0(from, to);
     bool got = ProcessLineOfSight((CVector*)from, (CVector*)to, (CColPoint*)hitp, (char**)&hit, true, true, true, true, true, false, false, true);
     if (got)
-        CheckForShootingVehicleOccupant_768((char**)&hit, (CColPoint*)hitp, *weapon, (CVector*)from, (CVector*)to);
+        CheckForShootingVehicleOccupant_768((char**)&hit, (CColPoint*)hitp, this->type, (CVector*)from, (CVector*)to);
 
     g_c100b9 = 0;
     g_c100b8 = 0;
@@ -3007,9 +3008,9 @@ char Func_774e80_768(int* weapon, int owner) {
     int mode = *(int*)(owner + 0x598);
     if (mode == 0 || mode == 1) {
         float fp = k_8be4f0;
-        if (weapon[0] != 0x1e && weapon[0] != 0x1f)
+        if (this->type != 0x1e && this->type != 0x1f)
             fp = k_8adcb0;
-        else if (weapon[0] == 0x1f)
+        else if (this->type == 0x1f)
             fp = k_8be4f4;
         CPed* pl = (CPed*)((char*)FindPlayerPed(-1));
         if ((pl->m_nPedFlags & 0x4000000) != 0 || (*(int*)&(FindPlayerPed(-1))->m_attachedTo) != 0)
@@ -3035,7 +3036,6 @@ char Func_774e80_768(int* weapon, int owner) {
 // draft: the fire step of weapon `weapon` (thiscall in the original, ecx = weapon) by owner aimed at target.
 // Most branches call the helpers above; the ped-camera and bullet tails are transcribed as in the Ghidra draft.
 char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVector* arg6, CVector* arg7) {
-    int* weapon = (int*)this;
     CPed* owner = (CPed*)(intptr_t)((intptr_t)arg2);
     float* pos = (float*)arg3;
     float* dir = (float*)arg4;
@@ -3046,7 +3046,7 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
     int ownerCar = 0;
     if (((int)(intptr_t)owner) != 0 && (*(unsigned char*)(((int)(intptr_t)owner) + 0x36) & 7) == 3) {
         ownerCar = ((int)(intptr_t)owner);
-        owner->GetWeaponSkill(*weapon); // 0x5ff890; local_10 = FUN_007771e0(*weapon, skill): result not transcribed yet
+        owner->GetWeaponSkill(this->type); // 0x5ff890; local_10 = FUN_007771e0(*weapon, skill): result not transcribed yet
     }
     if (pos == 0) {
         if (!arg2->m_matrix) {
@@ -3061,7 +3061,7 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
         pos = zero;
         dir = zero;
     }
-    if ((char)weapon[5] != 0) {
+    if (this->field_14b != 0) {
         float heading;
         if (arg2->m_matrix) {
             heading = (float)atan2(-arg2->m_matrix->up.x, arg2->m_matrix->up.y); // 0x8547ea is _CIatan2
@@ -3073,14 +3073,14 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
         pos[0] = (float)(px - (float)sin(rad) * g_8a4058);     // 0x854480
         pos[1] = (float)((float)cos(rad) * g_8a4058 + pos[1]); // 0x854350
     }
-    int st = weapon[1];
+    int st = this->state;
     if (st != 0 && st != 1) return 0;
-    if (weapon[2] < 1) {
-        if (weapon[3] < 1) return 0;
+    if (this->inClip < 1) {
+        if (this->total < 1) return 0;
         if (st == 2) return 0;
-        char* rec = (char*)GetWeaponInfo_7771e0(*weapon, 1);
+        char* rec = (char*)GetWeaponInfo_7771e0(this->type, 1);
         short cap = *(short*)(rec + 0x20);
-        weapon[2] = ((unsigned)weapon[3] < (unsigned)(int)cap) ? weapon[3] : (int)cap;
+        this->inClip = ((unsigned)this->total < (unsigned)(int)cap) ? this->total : (int)cap;
     }
     (void)ownerCar;
     (void)target;

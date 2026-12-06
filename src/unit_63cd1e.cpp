@@ -99,7 +99,6 @@ void CTaskSimpleFight::Func_63cf50(float radius) {
 // "unsure" are read from the asm but not checked against the original's float order yet.
 bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     if (!Func_54d790()) return false;
-    char* self = (char*)this;
     char* ped_c = (char*)ped;
     CVector origin = {0.0f, 0.0f, 0.0f};
     float row = *(float*)(0xca4944 + (this->m_nComboSet - 4) * 0x88);

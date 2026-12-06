@@ -1259,7 +1259,7 @@ void* CTaskComplexDestroyCar::ControlSubTask(void* p) {
     // the vehicle's float at +0x4c0 must be positive
     if (!m_VehicleToDestroy || !(0.0f < ((CVehicle*)m_VehicleToDestroy)->m_fHealth)) // DestroyCar: field_10 is the vehicle
         return 0;
-    if (*((char*)this + 0xc))
+    if (field_c)
         return CreateFirstSubTask(p);
     int type = m_pSubTask->GetTaskType();
     int next;
@@ -1420,7 +1420,7 @@ void* CTaskComplexDestroyCarArmed::ControlSubTask(void* p0) {
     if (!m_VehToDestroy)
         return 0;
     CTask* res = m_pSubTask;
-    if (*((char*)this + 0xc)) // +0xc is pad_c[0] in the header, a bool
+    if (field_c) // +0xc a bool
         return CreateFirstSubTask(p0);
     if (((CVehicle*)m_VehToDestroy)->m_fHealth <= 0.0f) {
         res = 0;

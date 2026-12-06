@@ -508,19 +508,16 @@ float CTrainNode::Func_41c730() { return y * 0.125; }
 
 // 0x41c7a0
 void CAutoPilot::AdvanceRoute() {
-    char* pilot = (char*)this;
     short& count = this->m_nPathFindNodesCount;
-    unsigned* nodes = (unsigned*)(pilot + 0x68);
     --count;
     for (short i = 0; i < count; ++i)
-        nodes[i] = nodes[i + 1];
+        m_aPathFindNodesInfo[i] = m_aPathFindNodesInfo[i + 1];
 }
 
 // a new cruise speed (+0x38, at least 0.01) keeps the progress along the current link: the link time (+0x10)
 // is recomputed from the lane positions on the two navi nodes (+0x14 / +0x16) and the start (+0xc) moved
 // 0x41c7d0
 void CAutoPilot::ModifySpeed(float s) {
-    char* a = (char*)this;
     if (s <= 0.0099999998f)
         s = 0.0099999998f;
     float progress = (float)(unsigned)(gTimeMs - this->field_c) / (float)this->field_10;
@@ -534,10 +531,10 @@ void CAutoPilot::ModifySpeed(float s) {
     char* n1 = (char*)(gCarPathLinks[n1a >> 10] + (n1a & 0x3ff));
     char* n2 = (char*)(gCarPathLinks[n2a >> 10] + (n2a & 0x3ff));
     float k = (float)0.009999999776482582;
-    float d1x = (signed char)n1[8] * k * (signed char)a[0x25], d1y = (signed char)n1[9] * k * (signed char)a[0x25];
-    float d2x = (signed char)n2[8] * k * (signed char)a[0x26], d2y = (signed char)a[0x26] * (signed char)n2[9] * k;
-    float l1 = (float)(((signed char)a[0x27] + ((CCarPathLink*)n1)->OneWayLaneOffset()) * 5.400000095367432);
-    float l2 = (float)(((signed char)a[0x28] + ((CCarPathLink*)n2)->OneWayLaneOffset()) * 5.400000095367432);
+    float d1x = (signed char)n1[8] * k * (signed char)field_25, d1y = (signed char)n1[9] * k * (signed char)field_25;
+    float d2x = (signed char)n2[8] * k * (signed char)field_26, d2y = (signed char)field_26 * (signed char)n2[9] * k;
+    float l1 = (float)(((signed char)m_nCurrentLane + ((CCarPathLink*)n1)->OneWayLaneOffset()) * 5.400000095367432);
+    float l2 = (float)(((signed char)m_nNextLane + ((CCarPathLink*)n2)->OneWayLaneOffset()) * 5.400000095367432);
     float p2[3], p1[3];
     p2[0] = l2 * d2y + (float)(*(short*)n2 * 0.125);
     p2[1] = (float)(*(short*)(n2 + 2) * 0.125) - d2x * l2;
@@ -545,8 +542,8 @@ void CAutoPilot::ModifySpeed(float s) {
     p1[0] = l1 * d1y + (float)(*(short*)n1 * 0.125);
     p1[1] = (float)(*(short*)(n1 + 2) * 0.125) - d1x * l1;
     p1[2] = 0.0f;
-    float len = PathLengthEstimate(p1, p2, (signed char)a[0x25] * (signed char)n1[8] * k, (signed char)n1[9] * k * (signed char)a[0x25],
-                                   (signed char)n2[8] * k * (signed char)a[0x26], (signed char)n2[9] * k * (signed char)a[0x26]);
+    float len = PathLengthEstimate(p1, p2, (signed char)field_25 * (signed char)n1[8] * k, (signed char)n1[9] * k * (signed char)field_25,
+                                   (signed char)n2[8] * k * (signed char)field_26, (signed char)n2[9] * k * (signed char)field_26);
     int t = (int)(1000.0 / this->m_speed * len);
     this->field_10 = t;
     this->field_c = (int)((float)gTimeMs - (float)t * progress);
@@ -733,10 +730,10 @@ void Func_41cf20_41b(char* v, bool flag) {
                         pass->SetPendingWeapon(0x19, 1000);
                 }
                 ((CPedIntelligence*)driver->m_intelligence)->ClearTasks(true, true);
-                CTask* t = new CTaskComplexCopInCar((int)v, (int)pass, (int)FindPlayerPed(-1), 1);
+                CTask* t = new CTaskComplexCopInCar((intptr_t)v, (intptr_t)pass, (intptr_t)FindPlayerPed(-1), 1);
                 ((CTaskManager*)((char*)driver->m_intelligence + 4))->SetTask(t, 3, 1); // sic: the driver gets the passenger's task
                 ((CPedIntelligence*)pass->m_intelligence)->ClearTasks(true, true);
-                t = new CTaskComplexCopInCar((int)v, (int)driver, (int)FindPlayerPed(-1), 0);
+                t = new CTaskComplexCopInCar((intptr_t)v, (intptr_t)driver, (intptr_t)FindPlayerPed(-1), 0);
                 ((CTaskManager*)((char*)pass->m_intelligence + 4))->SetTask(t, 3, 1);
                 return;
             }
@@ -1819,7 +1816,7 @@ bool CCamera::IsSphereVisibleM(CVector* c, float r, void* m) {
     RwV3dTransformPoints(&p, &p, 1, m);
     if (!(gNearClip <= p.y + r) || !(gFarClip >= p.y - r))
         return false;
-    float* n = (float*)((char*)this + 0xb24);
+    float* n = &m_avecFrustumNormals[0].x;
     if (n[1] * p.y + p.x * n[0] > r)
         return false;
     if (!(n[4] * p.y + p.x * n[3] <= r))
@@ -1835,10 +1832,10 @@ bool CCamera::IsSphereVisibleM(CVector* c, float r, void* m) {
 // second one (+0xa94)
 // 0x421f00
 bool CCamera::IsSphereVisible(CVector* c, float r) {
-    if (IsSphereVisibleM(c, r, (char*)this + 0xa4c))
+    if (IsSphereVisibleM(c, r, &field_a4c))
         return true;
-    if (((char*)this)[0x970])
-        return IsSphereVisibleM(c, r, (char*)this + 0xa94);
+    if (field_970)
+        return IsSphereVisibleM(c, r, &field_a94);
     return false;
 }
 
@@ -2039,9 +2036,8 @@ void Func_421990(float* param_1, float* param_2) {
 
 // 0x4219c0
 void CBulkView_41b0e0::Func_4219c0(unsigned int param_2, unsigned int param_3) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = param_2;
-    param_1[1] = param_3;
+    field_0 = param_2;
+    field_4 = param_3;
     return;
 }
 
@@ -2082,9 +2078,8 @@ void CVehicle::Func_421fd0(float v) { m_brakePedal = v; }
 
 // 0x421fe0
 void CBulkView_41b0e0::Func_421fe0(unsigned int param_2, unsigned int param_3) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = param_2;
-    param_1[1] = param_3;
+    field_0 = param_2;
+    field_4 = param_3;
     this->field_8 = 1;
     return;
 }
@@ -2103,19 +2098,19 @@ void Func_41ce70(int param_1) {
     int iVar2;
 
     if ((*(unsigned char*)(param_1 + 0x428) & 1) != 0) {
-        iVar2 = (int)FindPlayerWanted((int)(0xffffffff));
+        iVar2 = (intptr_t)FindPlayerWanted((int)(0xffffffff));
         if ((*(unsigned char*)(iVar2 + 0x1e) & 4) == 0) {
             if ((*(unsigned char*)(param_1 + 0x428) & 1) == 0) {
                 return;
             }
-            iVar2 = (int)FindPlayerPed(-1);
+            iVar2 = (intptr_t)FindPlayerPed(-1);
             if (*(int**)(iVar2 + 0x480) == (int*)0x0) {
                 iVar2 = 0;
             } else {
                 iVar2 = **(int**)(iVar2 + 0x480);
             }
             if (((*(int*)(iVar2 + 0x2c) != 0) &&
-                 (iVar2 = (int)FindPlayerWanted((int)(0xffffffff)),(*(unsigned char*)(iVar2 + 0x1e) & 7) == 0)) &&
+                 (iVar2 = (intptr_t)FindPlayerWanted((int)(0xffffffff)),(*(unsigned char*)(iVar2 + 0x1e) & 7) == 0)) &&
                 (cVar1 = Func_760870(), cVar1 == '\0')) {
                 return;
             }
@@ -2133,16 +2128,12 @@ void Func_41ce70(int param_1) {
 
 // 0x421b40
 unsigned short CAutoPilotNodeAddress::Func_421b40(const CAutoPilotNodeAddress* o) {
-    short* param_1 = (short*)this;
-    short* param_2 = (short*)o;
-    return ((unsigned short)(((unsigned short)(unsigned char)((char)((unsigned short)*param_1 >> 8)) << 8) | (unsigned char)(*param_1 == *param_2)));
+    return ((unsigned short)(((unsigned short)(unsigned char)((char)((unsigned short)m_wAreaId >> 8)) << 8) | (unsigned char)(m_wAreaId == o->m_wAreaId)));
 }
 
 // 0x421b60
 unsigned short CAutoPilotNodeAddress::Func_421b60(const CAutoPilotNodeAddress* o) {
-    short* param_1 = (short*)this;
-    short* param_2 = (short*)o;
-    return ((unsigned short)(((unsigned short)(unsigned char)((char)((unsigned short)*param_1 >> 8)) << 8) | (unsigned char)(*param_1 != *param_2)));
+    return ((unsigned short)(((unsigned short)(unsigned char)((char)((unsigned short)m_wAreaId >> 8)) << 8) | (unsigned char)(m_wAreaId != o->m_wAreaId)));
 }
 
 // copies the three floats of a position into gColExtraPos_9e0568

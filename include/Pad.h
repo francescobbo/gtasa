@@ -120,7 +120,8 @@ public:
     short field_2a; // +0x2a (from TaskSimplePlayerOnFoot.cpp)
     short field_2c; // +0x2c (short; read by unit_516ff4, Automobile.cpp, Boat.cpp; no name by use)
     short m_NewRadioTrackSkip; // +0x2e
-    char pad_30[8]; // +0x30 (OldState sticks, no use yet)
+    char pad_30[6]; // +0x30 (OldState sticks, no use yet)
+    short field_36; // +0x36 (OldState stick, read as a short by 0x550e60; no name by use)
     short m_OldLeftShoulder1; // +0x38 OldState, gta-reversed name (0x6ee540: new held and old not held)
     short m_OldLeftShoulder2; // +0x3a OldState, gta-reversed name (by group index, same test as 0x5512b0)
     short m_OldRightShoulder1; // +0x3c OldState, gta-reversed name (by group index, same test as 0x5483f0 case 2)
@@ -129,16 +130,19 @@ public:
     short field_42; // +0x42 (from unit_627771.cpp)
     short field_44; // +0x44 (read as a short by 0x551c60; no name by use)
     short field_46; // +0x46 (0x443d40: with field_16 the same test as field_14 / +0x44 in 0x5483f0)
-    char pad_48[8];
+    char pad_48[2];
+    short field_4a; // +0x4a (read as a short by 0x550ec0; no name by use)
+    short field_4c; // +0x4c (read as a short by 0x5511a0; no name by use)
+    short field_4e; // +0x4e (read as a short by 0x550b30, 0x5514a0 and 0x54fad0; no name by use)
     short field_50; // +0x50 (0x4dfb60: the same button in the old state, +0x30 after +0x20)
-    char pad_52[2]; // +0x52
+    short field_52; // +0x52 (read as a short by 0x54faf0 next to field_22; no name by use)
     short field_54; // +0x54 (read as a short by 0x550910; no name by use)
     char pad_56[8]; // +0x56
     short m_OldRadioTrackSkip; // +0x5e
     union {
 #pragma pack(push, 2) // the union keeps the 0xaa bytes (a dword member would round it up to 0xac)
         struct {
-            char pad_60a[0x74 - 0x60];
+            short field_60[(0x74 - 0x60) / 2]; // +0x60..0x73 stick history: field_60[0] = the newest left stick x (0x550550, 0x552920 shifts it)
             int DrunkDrivingBufferUsed; // +0x74 (0x550470 stores its argument here) (gta-reversed, by use)
             char pad_78[0xa0 - 0x78];
             short field_a0; // +0xa0 (stored 0 by 0x540600 under the key test)
@@ -169,7 +173,9 @@ public:
             short field_100; // +0x100 (stored 0 by 0x540990)
             char pad_102[0x2];
             short field_104; // +0x104 (stored 0 by 0x540990)
-            char pad_106[0x4];
+            char pad_106[0x2];
+            unsigned char field_108; // +0x108 (0x5524d0 Clear stores 0 here when its second argument is set)
+            char pad_109[0x1];
         };
 #pragma pack(pop)
     };
@@ -177,7 +183,8 @@ public:
     short ShakeDur; // +0x10c gta-reversed name (by use in StartShake 0x550480: the longer shake stays)
     unsigned short field_10e; // +0x10e (from TaskSimplePlayerOnFoot.cpp) flag word (bit 5 0x20, bit 0)
     unsigned char ShakeFreq;                // +0x110 gta-reversed name (by use: StartShake and StartShake_Distance store the freq next to ShakeDur)
-    char pad_111[0x6];                      // +0x111 (gta-reversed bHornHistory, iCurrHornHistory: no code here touches it)
+    unsigned char field_111[0x5];           // +0x111 five entries, one per frame (0x552920 writes the entry field_116 picks; gta-reversed bHornHistory)
+    unsigned char field_116;                // +0x116 index into field_111, wrapped at 5 by 0x552920 (gta-reversed iCurrHornHistory)
     char m_JustOutOfFrontEnd;               // +0x117 gta-reversed (paired by offset: the class ends with NoShakeFreq at +0x130)
     bool m_bApplyBrakes;                    // +0x118
     bool m_bDisablePlayerEnterCar;          // +0x119
@@ -187,7 +194,8 @@ public:
     bool m_bDisablePlayerCycleWeapon;       // +0x11d
     bool m_bDisablePlayerJump;              // +0x11e
     bool m_bDisablePlayerDisplayVitalStats; // +0x11f
-    char pad_120[0xc];                      // +0x120 (no code here touches it)
+    int field_120;                          // +0x120 time of the last touch: SetTouched stores gTimeMs, GetTouchedTimeDelta subtracts it (0x54fce0, 0x54fcf0, UpdateMouse 0x54fe60)
+    char pad_124[0x8];                      // +0x124
     unsigned int field_12c;                 // +0x12c a time: StartShake keeps the end of the shake and compares it with gTimeMs (gta-reversed NoShakeBeforeThis is a float; the code uses an integer compare)
     unsigned char NoShakeFreq;              // +0x130 gta-reversed (by use: StartShake keeps the freq it compares with)
     char pad_131[0x3];                      // +0x131

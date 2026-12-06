@@ -58,7 +58,7 @@ CTaskSimpleSwim::CTaskSimpleSwim(CVector* position, CPed* entity) {
     w[22] = 0;
     w[20] = 0;
     w[23] = 0;
-    *((char*)this + 0x60) = 0;
+    m_bTriggerWaterSplash = 0;
     if (entity)
         ((CEntity*)entity)->RegisterReference((CEntity**)&w[8]);
 }
@@ -81,9 +81,8 @@ CTaskSimpleSwim::~CTaskSimpleSwim() {
 // Draft, not matched: the ped-side swim movement. Only the setup, the state (+0xa) choice and
 // the state 3 damping are transcribed; the stroke and dive arithmetic is not written yet.
 void CTaskSimpleSwim::Func_6b57f0(void* ped) {
-    char* t = (char*)this;
     char* p = (char*)ped;
-    if (!t[8] || !t[9]) {
+    if (!field_8 || !m_bAnimBlockRefAdded) {
         *(float*)(*(char**)(p + 0x480) + 0x14) = 0.0f;
         return;
     }
@@ -109,7 +108,6 @@ extern double g_8a22b0;     // 0x8a22b0
 // Draft, not matched. Places the swim target (+0x14..+0x1c) between the ped and its entity
 // (+0x20) using a per-task factor (+0x50, random on first use).
 void CTaskSimpleSwim::Func_6b64c0(void* ped) {
-    char* t = (char*)this;
     char* p = (char*)ped;
     this->m_nSwimState = 0;
     char* ent = (char*)this->m_pPed;
@@ -132,9 +130,7 @@ void CTaskSimpleSwim::Func_6b64c0(void* ped) {
 // Draft, not matched. Swim anim blending for the ped, driven by the task state (+0xa).
 // The anim lookups (ids 0xe, 0x137-0x13c, 0x80) and the per-state switch are not transcribed.
 void CTaskSimpleSwim::Func_6b6900(void* ped) {
-    char* t = (char*)this;
     char* p = (char*)ped;
-    (void)t;
     (void)p;
 }
 
@@ -182,7 +178,6 @@ static float Abs6b(float f) { return f < 0.0f ? -f : f; }
 // speeds and its frame) is blended into the ped's +0x44..+0x4c, and the ped is kept on the water
 // surface. The state (+0xa) picks the vector; the water-surface and climb logic follows.
 void CTaskSimpleSwim::Func_6b7190(void* ped) {
-    char* t = (char*)this;
     char* p = (char*)ped;
     float vx = 0.0f, vy = 0.0f, vz = 0.0f;
     float k = (float)g_8a1dc8;
@@ -330,7 +325,6 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
 // heading (+0x24, +0x28, +0x2c, +0x30) go to the ped's frame (+0x48c), then the view starts (0x5b1xxx matrix work).
 // The CMatrix temporaries and their destructor calls are not tied to objects here.
 void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
-    char* t = (char*)this;
     char* p = (char*)ped;
     float ang[2] = {(this->m_fAimingRotation), (this->m_fUpperTorsoRotationX)};
     ped->m_member50c.Func_619d50((char*)ped->m_apBones[4], ang, false);
@@ -353,7 +347,6 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
 // speed), the water_swim bone effects while the ped is in state 2, the climb-out splash (state 4) and
 // the splash event (state 3). The per-state bone lookups and the random splash roll are transcribed.
 void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
-    char* t = (char*)this;
     char* p = (char*)ped;
     float local_34, local_30, local_2c, local_18, local_14;
     char* mat = *(char**)(p + 0x14);

@@ -81,7 +81,7 @@ extern float gTrackEntityF_8a1d44; // 0x8a1d44
 
 // 0x687eb0
 void* CTaskComplexTrackEntity::CreateFirstSubTask(void* p) {
-    float* f = (float*)((char*)this + 0x3c);
+    float* f = &m_fMoveRatio;
     if (!(*f < 0.0f)) {
         return CreateNextSubTask(p);
     }

@@ -122,14 +122,14 @@ extern float gCastDraft_945c54;               // 0x945c54
 
 // 0x6268d0
 float CPed::GetCrosshairScale() {
-    void* param_1 = (void*)this;
+    CPed* param_1 = this;
     int iVar1;
     float fVar2;
     unsigned char bVar3;
     int* piVar4;
     float local_8;
 
-    iVar1 = *(int*)((intptr_t)param_1 + *(char*)((intptr_t)param_1 + 0x718) * 0x1c + 0x5a0);
+    iVar1 = m_weapons[m_currentWeaponSlot].type;
     bVar3 = ((CPed*)(param_1))->GetCurrentWeaponSkill();
     piVar4 = reinterpret_cast<int*>(GetWeaponInfo_7771e0((int)(iVar1), (char)(bVar3)));
     local_8 = (float)g_8a1dd0 / (float)piVar4[0xe];

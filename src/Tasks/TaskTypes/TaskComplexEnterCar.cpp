@@ -59,7 +59,6 @@ extern float gEnterCarCamPitch_9475fc;   // 0x9475fc (-0.1745 = -10 degrees)
 // (offset by the ped's side, by pi for mode 1), clamped to the mode's maximum, and lower *ud above the pitch limit.
 // 0x65dbc0
 void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, float* heading, float* ud, float* lr) {
-    char* this_ = (char*)this;
     if (!m_Car || ((CVehicle*)m_Car)->m_nVehicleSubType == 3)
         return;
     CPad* pad = CPad::GetPad(0);
@@ -70,12 +69,12 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     if (GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x324 && GetSubTask()->GetTaskType() != 0x334 && GetSubTask()->GetTaskType() != 0x327 && GetSubTask()->GetTaskType() != 0x328)
         return;
     if (fabs((float)pad->AimWeaponLeftRight(ped)) > 20.0f || fabs((float)pad->Func_551b10(ped)) > 20.0f)
-        this_[0x29] = 3;
+        field_29 = 3;
     else if (pad->GetAccelerate())
-        this_[0x29] = 2;
+        field_29 = 2;
     else if (pad->GetBrake())
-        this_[0x29] = 1;
-    if (this_[0x29] == 3)
+        field_29 = 1;
+    if (field_29 == 3)
         return;
     CPlaceable* veh = (CPlaceable*)m_Car;
     float a;
@@ -97,7 +96,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
         else
             a = gEnterCarCamAngle_8b9660;
     }
-    unsigned char mode = this_[0x29];
+    unsigned char mode = field_29;
     if (mode == 1) {
         h += PI;
         h += a;
@@ -131,7 +130,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
         h = -gEnterCarCamMax_8b9650[mode];
     *lr += h * gEnterCarCamStep_8b9644[mode];
     if (*pitch > gEnterCarCamPitch_9475fc)
-        *ud -= gEnterCarCamStep_8b9644[(unsigned char)this_[0x29]] * gEnterCarCamMax_8b9650[(unsigned char)this_[0x29]];
+        *ud -= gEnterCarCamStep_8b9644[(unsigned char)field_29] * gEnterCarCamMax_8b9650[(unsigned char)field_29];
 }
 
 // the vehicle while the subtask is one of 0x2c0, 0x321..0x325, 0x327, 0x328, 0x32b, 0x32c, 0x330,

@@ -374,7 +374,7 @@ void CAESound::RegisterWithPhysicalEntity(void* e) {
 void CAESound::StopSoundAndForget() {
     m_HasRequestedStopped = 1;
     (unsigned short&)m_Flags &= 0xfffb;
-    (int&)m_AudioEntity = 0;
+    m_AudioEntity = 0;
     void** e = (void**)&m_PhysicalEntity;
     if (*e) {
         ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);

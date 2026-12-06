@@ -423,7 +423,7 @@ void CEntity::Func_407160(short a0) { m_ScanCode = a0; }
 
 // 0x4071a0
 bool CEntity::IsInCurrentArea() {
-    if (((unsigned char*)this)[0x2f] != gCurrArea && ((unsigned char*)this)[0x2f] != 13)
+    if (m_areaCode != gCurrArea && m_areaCode != 13)
         return false;
     return true;
 }

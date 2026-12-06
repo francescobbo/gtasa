@@ -265,7 +265,7 @@ void CTaskSimpleIKLookAt::Func_6564b0(int unused0, CPed* ped, CEntity* entity, i
     m_IsBlendingOut = 0;
     if (m_IKChain) {
         IKChain_c* chain = m_IKChain;
-        chain->UpdateEntity((int)m_TargetEntity);
+        chain->UpdateEntity((int)(intptr_t)m_TargetEntity);
         chain->UpdateOffset(field_2c, m_OffsetPos);
         chain->UpdateTarget(1);
     }

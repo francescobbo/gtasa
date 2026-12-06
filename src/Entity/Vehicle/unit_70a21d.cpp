@@ -32,17 +32,15 @@
 CTransmission::CTransmission() {}
 extern float* gGearCur_cb9210;  // 0xcb9210
 extern float* gGearPrev_cb920c; // 0xcb920c
-#define TF(o) (*(float*)(self + (o)))
 // 0x70a230
 void CTransmission::InitGears() {
-    char* self = (char*)this;
     memset(this, 0, 0x48);
-    unsigned char n = (unsigned char)self[0x4a];
+    unsigned char n = m_nNumberOfGears;
     float inv = 1.0f / (int)n;
     float t1 = 0.5f * inv * this->m_MaxVelocity;
     float t2 = this->m_MaxVelocity - t1;
     for (unsigned char i = 1; i <= n; i++) {
-        float* g = (float*)(self + i * 12);
+        float* g = &m_aGears[i].MaxVelocity;
         float* prev = g - 3;
         gGearCur_cb9210 = g;
         gGearPrev_cb920c = prev;
@@ -65,13 +63,12 @@ void CTransmission::InitGears() {
 // one down below its +8 speed (at least 0)
 // 0x70a320
 void CTransmission::CalcGear(float speed, unsigned char& gear) {
-    char* self = (char*)this;
     this->m_Velocity = speed;
-    float* g = (float*)(self + gear * 12);
-    if (g[1] < speed) {
-        int n = (unsigned char)self[0x4a];
+    tTransmissionGear* g = &m_aGears[gear];
+    if (g->ChangeUpVelocity < speed) {
+        int n = m_nNumberOfGears;
         gear = gear + 1 <= n ? gear + 1 : n;
-    } else if (g[2] > speed) {
+    } else if (g->ChangeDownVelocity > speed) {
         int d = gear - 1;
         gear = d < 0 ? 0 : d;
     }
@@ -92,12 +89,11 @@ extern float gTimeStep;                    // 0xc0fd50
 // 0x70a3d0
 float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, float*, float* speed,
                                            float* shiftProgress, float* shiftDamping, unsigned char driveWheels, unsigned char driveMode) {
-    char* self = (char*)this;
     gDriveSpeed_cb921c = *speed;
     while (this->m_MaxReverseVelocity <= gDriveSpeed_cb921c && gDriveSpeed_cb921c <= this->m_MaxVelocity) {
         this->m_Velocity = gDriveSpeed_cb921c;
         unsigned char current = *gear;
-        float* range = (float*)(self + current * 0xc);
+        float* range = &m_aGears[current].MaxVelocity;
         if (gDriveSpeed_cb921c <= range[1]) {
             if (range[2] <= gDriveSpeed_cb921c || current == 0 || (current == 1 && *gas >= 0.0f))
                 break;
@@ -115,7 +111,7 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
     if (!(this->m_MaxReverseVelocity <= gDriveSpeed_cb921c && gDriveSpeed_cb921c <= this->m_MaxVelocity))
         return 0.0f;
 
-    unsigned char gearCount = (unsigned char)self[0x4a];
+    unsigned char gearCount = m_nNumberOfGears;
     float multiplier;
     if (gearCount == 1)
         multiplier = 1.0f;
@@ -147,7 +143,7 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
                 progress = *gear == 0 ? step - gDriveSpeed_cb921c : step + gDriveSpeed_cb921c;
                 interval = *gear == 0 ? step - this->m_aGears[0].ChangeDownVelocity : step + this->m_aGears[1].ChangeUpVelocity;
             } else {
-                float* range = (float*)(self + *gear * 0xc);
+                float* range = &m_aGears[*gear].MaxVelocity;
                 progress = gDriveSpeed_cb921c - range[2];
                 interval = range[1] - range[2];
             }
@@ -167,7 +163,7 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
         }
     }
 
-    float gearSpeed = TF(*gear * 0xc);
+    float gearSpeed = m_aGears[*gear].MaxVelocity;
     float limit = gearSpeed * speedMultiplier;
     float excess = 0.0f;
     if (gearSpeed < 0.0f && gDriveSpeed_cb921c < limit)
@@ -186,7 +182,7 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
 
 // 0x70a910
 // sic: a short table at +0x2fa, not declared in the base classes
-int CTrailer::Func_70a910(short a0) { return ((short*)((char*)this + 0x2fa))[a0]; }
+int CTrailer::Func_70a910(short a0) { return field_2fa[a0]; }
 
 // 0x70a950
 bool CTrailer::Func_70a950() {
@@ -215,7 +211,7 @@ extern float g_943ff0; // 0x943ff0
 // 0x70ab50
 void CVehicle::UpdateFromWheels() {
     CPhysical* vehicle = this;
-    const unsigned char* wheels = (const unsigned char*)this + 0x574;
+    const unsigned char* wheels = (const unsigned char*)&field_574;
     float blend = g_943ff0;
     double total = 0.0;
     for (int i = 3; i >= 0; --i) {
@@ -225,7 +221,6 @@ void CVehicle::UpdateFromWheels() {
     }
     vehicle->m_fContactSurfaceBrightness = (float)(total * 0.25);
 }
-#undef TF
 
 void RestoreVehicleMaterials(void*);  // 0x4d2780
 
@@ -275,7 +270,6 @@ void CVehicle::SetRemapTexDictionary(int param_2) {
 
 // 0x70aa60
 void CVehicle::SetRemap(int a) {
-    char* self = (char*)this;
     if (a == -1) {
         short cur = this->m_nPreviousRemapTxd;
         if ((short)-1 == cur)
@@ -344,13 +338,12 @@ void Func_70a9a0() {
 
 // 0x70a9c0
 int CVehicle::GetRemapIndex() {
-    short* self = (short*)this;
-    CVehicleModelInfo* m = (CVehicleModelInfo*)gModelInfos[self[0x11]];
+    CVehicleModelInfo* m = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
     int n = m->GetNumRemaps();
     int i = 0;
     if (n > 0) {
         do {
-            if (m->m_anRemapTxds[i] == self[0x2cc])
+            if (m->m_anRemapTxds[i] == m_nPreviousRemapTxd)
                 return i;
             i++;
             n = m->GetNumRemaps();

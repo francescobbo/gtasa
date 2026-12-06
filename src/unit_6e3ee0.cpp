@@ -37,7 +37,7 @@
 float CBike::GetHeightAboveRoad() { return this->m_fHeightAboveRoad; }
 
 // 0x6e4000
-void* CBike::GetRideAnimData() { return (char*)this + 0x640; }
+void* CBike::GetRideAnimData() { return &m_rideAnimGroup; }
 
 // 0x6e3ee0
 CBike::~CBike() {
@@ -65,7 +65,7 @@ CVector* CVehicle::AddMovingCollisionSpeed(int a0, int a1) {
 }
 
 // 0x6e3fe0
-int CBike::GetNumContactWheels() { return *((unsigned char*)this + 0x804); }
+int CBike::GetNumContactWheels() { return m_nNoOfContactWheels; }
 
 // 0x6e3f80
 bool CVehicle::IsOpenTopCar() { return false; }
@@ -188,7 +188,7 @@ void CBike::ProcessControlCollisionCheck(int applyVelocity) {
     SkipPhysics();
     m_physicalFlags &= 0xffff6fff;
     m_movedDistance = 0.0f;
-    float* suspension = (float*)((char*)this + 0x710);
+    float* suspension = m_suspensionCompression;
     suspension[0] = 1.0f;
     suspension[1] = 1.0f;
     suspension[2] = 1.0f;
@@ -212,7 +212,7 @@ void CBike::ProcessControlCollisionCheck(int applyVelocity) {
 
 // 0x6e4ec0
 void CBike::RemoveRefsToVehicle(int contact) {
-    int* contacts = (int*)((char*)this + 0x7c0);
+    int* contacts = (int*)m_aGroundPhysicalPtrs;
     if (contacts[0] == contact)
         contacts[0] = 0;
     if (contacts[1] == contact)
@@ -226,7 +226,7 @@ void CBike::RemoveRefsToVehicle(int contact) {
 // The world position of bike node a0 (frames at +0x5a0) is written to out; a missing node is reported.
 // 0x6e40f0
 void CBike::GetComponentWorldPosition(int a0, CVector* out) {
-    void* frame = *(void**)((char*)this + 0x5a0 + a0 * 4);
+    void* frame = m_aBikeNodes[a0];
     if (frame) {
         float* ltm = (float*)RwFrameGetLTM(frame);
         out->x = ltm[12];
@@ -237,7 +237,7 @@ void CBike::GetComponentWorldPosition(int a0, CVector* out) {
 }
 
 // 0x6e4140
-bool CBike::IsComponentPresent(int a0) { return *(void**)((char*)this + 0x5a0 + a0 * 4) != 0; }
+bool CBike::IsComponentPresent(int a0) { return m_aBikeNodes[a0] != 0; }
 
 // 0x6e5810
 void CBike::Fix() {
@@ -530,7 +530,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
 
 // 0x6e7780
 void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVector*, int) {
-    CBike* bike = (CBike*)((char*)this);
+    CBike* bike = this;
     if (!(impulse <= 0.0f && 1.0f <= m_collisionImpulse) || !(((char*)bike)[0x42a] & 0x20))
         return;
 

@@ -247,10 +247,9 @@ char CProcObjectMan::Func_5bb3e0(CPlantLocTri* r) {
 // 0x5bb430
 void CProcObjectMan::Func_5bb430(CPlantLocTri* r) {
     // shape of the original: a walk over the table with a pointer at each entry's list head (+0x44) and an int count
-    int* param_1 = (int*)this;
     int local_8 = 0;
     if (0 < numInfos) {
-        int* piVar3 = param_1 + 0x11; // table entries 0x48 bytes apart, list head at +0x44
+        int* piVar3 = (int*)&infos[0].m_list; // table entries 0x48 bytes apart, list head at +0x44
         do {
             if ((char)piVar3[-0xf] == *((char*)r + 0x46)) {
                 int* node = (int*)piVar3[0];
@@ -272,7 +271,7 @@ void CProcObjectMan::Func_5bb430(CPlantLocTri* r) {
                         }
                         node[2] = 0;
                         if (*((char*)node + 0x10) != 0) {
-                            param_1[0] = param_1[0] - 1;
+                            m_numAllocatedMatrices = m_numAllocatedMatrices - 1;
                             *((char*)node + 0x10) = 0;
                         }
                     }
@@ -281,7 +280,7 @@ void CProcObjectMan::Func_5bb430(CPlantLocTri* r) {
             }
             local_8 = local_8 + 1;
             piVar3 = piVar3 + 0x12;
-        } while (local_8 < param_1[1]);
+        } while (local_8 < numInfos);
     }
 }
 

@@ -2,6 +2,7 @@
 // big slots). Class names from RTTI; slot names are placeholders (see the base headers).
 // Bring-up code (behavioural, by raw offsets).
 #include "Common.h"
+#include <stddef.h>
 #include "Task.h"
 #include "IkMgr.h"
 #include "DriveTarget.h"
@@ -62,7 +63,6 @@ CTaskComplexEnterCar::~CTaskComplexEnterCar() {
 // abandoned entry are undone (cop car stolen / leader quit events, the vehicle's +0x3d0 from +0x48)
 // 0x661df0
 CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
-    char* t = (char*)this;
     CTask* sub = 0;
     switch (type) {
         case 0xd0: { // fall out of the doorway
@@ -113,7 +113,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             sub = new CTaskSimpleCarWaitForDoorNotToBeInUse(m_Car, m_TargetDoor, field_18);
             break;
         case 0x321:
-            sub = new CTaskSimpleCarAlign(m_Car, (CVector*)(t + 0x2c), m_TargetDoor, field_38);
+            sub = new CTaskSimpleCarAlign(m_Car, &m_TargetDoorPos, m_TargetDoor, field_38);
             break;
         case 0x322:
             sub = new CTaskSimpleCarOpenDoorFromOutside(m_Car, m_TargetDoor, field_38, flag_10_1);
@@ -184,7 +184,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
                     g->intel.AddEvent(&ge);
                 }
             }
-            if (ped->IsPlayer() && !(ped->m_nPedFlags & 0x100) && m_Car && (int)((CVehicle*)m_Car)->m_driver && !flag_10_1) {
+            if (ped->IsPlayer() && !(ped->m_nPedFlags & 0x100) && m_Car && (intptr_t)((CVehicle*)m_Car)->m_driver && !flag_10_1) {
                 if (0.0f <= m_CruiseSpeed)
                     *((char*)m_Car + 0x3d0) = (char)(int)m_CruiseSpeed;
             } else if (!ped->IsPlayer() && (ped->m_nPedFlags & 0x100) && m_Car && 0.0f <= m_CruiseSpeed)
@@ -557,7 +557,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
         if (Func_6754f0(veh, m_TargetDoor)) {
             if (!Func_675570(m_Car, m_TargetDoor, ped))
                 res = CreateSubTask(0x323, ped);
-            else if (!flag_10_1 && !flag_10_2 && *(unsigned char*)((char*)((CVehicle*)m_Car)->m_pHandlingData + 0xde) + 0x58 == 0x6b && m_TargetDoor == 10 && !(int)((CVehicle*)m_Car)->m_driver)
+            else if (!flag_10_1 && !flag_10_2 && *(unsigned char*)((char*)((CVehicle*)m_Car)->m_pHandlingData + 0xde) + 0x58 == 0x6b && m_TargetDoor == 10 && !(intptr_t)((CVehicle*)m_Car)->m_driver)
                 res = CreateSubTask(0x327, ped);
             else
                 res = CreateSubTask(0x322, ped);
@@ -621,7 +621,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
             return res; // sic: no look-at here
         }
         res = CreateSubTask(!flag_10_2 && m_TargetDoor == 0x12 ? 0x327 : 0x334, ped);
-        int door = m_TargetDoor == 0x12 && !(int)((CVehicle*)m_Car)->m_passengers[0] ? 11 : 10;
+        int door = m_TargetDoor == 0x12 && !(intptr_t)((CVehicle*)m_Car)->m_passengers[0] ? 11 : 10;
         CTask* t = new CTaskSimpleBikeJacked(m_Car, door, field_20, (CPed*)ped, true);
         ((CPedIntelligence*)occupant->m_intelligence)->AddTaskPrimaryMaybeInGroup(t, true);
         veh = (char*)m_Car;

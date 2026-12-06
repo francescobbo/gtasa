@@ -290,7 +290,7 @@ void CPickups::UpdateMoneyPerDay(int a0, short a1) {
 
 // 0x459b20
 void CPickup::Remove() {
-    unsigned i = (unsigned)(this - gPickups);
+    unsigned i = this - gPickups;
     ClearBlip(7, (unsigned)gPickups[i].m_nReferenceIndex << 16 | i);
     if (m_pObject) {
         WorldRemove((CEntity*)m_pObject);
@@ -1594,7 +1594,6 @@ bool Func_54d7d0();                                            // 0x54d7d0
 
 // 0x45d8f0
 void CPed::Func_45d8f0() {
-    char* p = (char*)this;
     if (!Func_54d7d0())
         return;
     int v = this->m_pedType;
@@ -1607,7 +1606,7 @@ void CPed::Func_45d8f0() {
     unsigned int n = this->field_756;
     if (n < 10)
         return;
-    CVector* pos = this->m_matrix ? &this->m_matrix->pos : (CVector*)(p + 4);
+    CVector* pos = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
     CPickups::CreateSomeMoney(*pos, n);
     this->field_756 = 0;
 }
@@ -2349,10 +2348,9 @@ void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* o
 
 // 0x45d9e0
 void CPed::DropWeapons_45d9e0() {
-    char* ped = (char*)this;
     if ((this->m_nPedFlags & 0x100) != 0 || (this->field_474 & 0x200) != 0)
         return;
-    int* slot = (int*)(ped + 0x5a0);
+    int* slot = (int*)m_weapons;
     for (int i = 0; i < 13; i++, slot += 7) {
         int wt = slot[0];
         if (wt != 0 && wt != 0x28 && (slot[3] != 0 || ((CWeapon*)slot)->Func_76dcb0() != 0)) {

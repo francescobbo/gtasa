@@ -1650,10 +1650,10 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 CTaskComplexProstituteSolicit::~CTaskComplexProstituteSolicit() {
     try {
         int iVar1;
-        unsigned int uVar2;
+        uintptr_t uVar2;
         unsigned int* puVar3;
 
-        uVar2 = (unsigned int)FindPlayerPed((int)(0xffffffff));
+        uVar2 = (uintptr_t)FindPlayerPed((int)(0xffffffff));
         if (uVar2 != 0) {
             iVar1 = *(int*)(*(int*)(uVar2 + 0x480) + 0xa4);
             puVar3 = (unsigned int*)(*(int*)(uVar2 + 0x480) + 0xa4);
@@ -1761,7 +1761,6 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // Draft: event 0x38b builds the seek task from the matrix and bone positions, 0x398 a look-at, 0x2d5/0xcb/700/0x2c0 the
 // other task ctors. The unchecked write into the seek task after a failed allocation is the original's (sic).
 int CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, int param_3) {
-    char* self = (char*)this;
     int iVar1 = 0;
     if (param_2 > 0x2d5) {
         if (param_2 == 0x38b) {
@@ -1862,7 +1861,6 @@ void* CTaskComplexProstituteSolicit::CreateFirstSubTask(void* p_param_2) {
 // the bulk-call `this` for 0x68f7d0 is assumed to be the view itself (Ghidra shows it as an argument).
 void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
     int param_2 = (int)(intptr_t)p_param_2;
-    char* self = (char*)this;
     if (this->field_c == 0) return (void*)(intptr_t)(0);
     if ((char)Func_68a4a0((CPed*)(intptr_t)param_2, (CPed*)(intptr_t)this->field_c) == 0) this->field_2c |= 4;
     int id = SlotCall4_688(this->m_pSubTask);
@@ -1945,7 +1943,7 @@ void IncrementStat_572cd0(unsigned short stat, float v);                        
 // The 0x6904d2-0x6906da timer chain is left as gta_missing_at (its x87 and 0x685fd0/0x501ec0 calls are not written yet).
 void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     int param_2 = (int)(intptr_t)p_param_2;
-    char* self = (char*)this;
+    void* self = this;
     unsigned short& F = this->field_2c;
     unsigned short& TM = this->field_2a;
     void* sub = this->m_pSubTask;
@@ -2168,8 +2166,7 @@ CTask* CTaskComplexPassObject::Clone() { return new CTaskComplexPassObject(field
 // 0x68ac90
 CTask* CTaskComplexGangJoinRespond::Clone() { return new CTaskComplexGangJoinRespond(m_JoinResponse); }
 
-// 0x68c010
-CTaskSimpleGoToPointFine::~CTaskSimpleGoToPointFine() { CTaskSimpleGoTo::~CTaskSimpleGoTo(); }
+// 0x68c010 target: ??_GCTaskSimpleGoToPointFine@@UAEPAXI@Z
 
 // 0x68c040
 bool CTaskSimpleGoToPointFine::MakeAbortable(void* a, int b, void* c) {

@@ -396,18 +396,18 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x91);
             return;
         case 0x44c:
-            if (!d[0x7e])
+            if (!this->field_7e)
                 Func_4f7f30(2, 0x27, 0x46, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x3e, 1.0f);
             else
                 Func_4f7f30(2, 0x27, 0x45, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x3f, 1.0f);
-            d[0x7e] = (char)((d[0x7e] + 1) % 2);
+            this->field_7e = (char)((this->field_7e + 1) % 2);
             return;
         case 0x44d:
-            if (!d[0x7e])
+            if (!this->field_7e)
                 Func_4f7f30(2, 0x27, 0x46, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x19, 1.0f);
             else
                 Func_4f7f30(2, 0x27, 0x45, (unsigned short)ev, pos, entity, 0.0f, 0.94f, 0x21, 1.0f);
-            d[0x7e] = (char)((d[0x7e] + 1) % 2);
+            this->field_7e = (char)((this->field_7e + 1) % 2);
             return;
         case 0x44f:
         case 0x450:
@@ -743,16 +743,16 @@ char CAEScriptAudioEntity::GetMissionAudioLoadingStatus(int slot) {
     unsigned char i = (unsigned char)slot;
     char r = 1;
     if (i < 4) {
-        char* b = (char*)this + (i << 5); // the original keeps this + i * 0x20 and reads the fields at +0xa8 / +0xac
-        if (*(int*)(b + 0xa8) >= 0) {
-            if (*(int*)(b + 0xac) >= 0) {
+        CAEMissionAudioSlot* b = &m_aMissionAudioSlots[i]; // the original keeps this + i * 0x20 and reads the fields at +0xa8 / +0xac
+        if (b->m_Bank >= 0) {
+            if (b->m_SoundId >= 0) {
                 unsigned short sid = i;
                 sid += 0x1a;
-                r = AEAudioHardware.GetSoundLoadingStatus((unsigned short)*(unsigned short*)(b + 0xa8), (unsigned short)*(unsigned short*)(b + 0xac), sid);
+                r = AEAudioHardware.GetSoundLoadingStatus((unsigned short)b->m_Bank, (unsigned short)b->m_SoundId, sid);
             } else {
                 unsigned short sid = i;
                 sid += 0x1a;
-                r = AEAudioHardware.GetSoundBankLoadingStatus((unsigned short)*(unsigned short*)(b + 0xa8), sid);
+                r = AEAudioHardware.GetSoundBankLoadingStatus((unsigned short)b->m_Bank, sid);
             }
         }
     }
@@ -906,7 +906,6 @@ void* CAEScriptAudioEntity::GetMissionAudioPosition(unsigned char slot) {
 // 0x4f7f30
 void CAEScriptAudioEntity::Func_4f7f30(int bank, int sfx, int a2, unsigned short event, float* pos, void* entity,
                                        float a6, float a7, int a8, float a9) {
-    char* d = (char*)this;
     bool frontEnd = false;
     if (!AEAudioHardware.IsSoundBankLoaded(sfx, bank))
         return;
@@ -935,7 +934,7 @@ void CAEScriptAudioEntity::Func_4f7f30(int bank, int sfx, int a2, unsigned short
             z = pos[2];
         }
     }
-    CAESound* s = (CAESound*)(d + 8);
+    CAESound* s = &this->m_Sound;
     s->Initialise((short)bank, (short)a2, this, x, y, z, vol, a9, a7, 1.0f, false, 0, 0.0f, 0);
     s->m_PlayTime = (short)a8;
     s->m_Flags = 0x26;
@@ -953,7 +952,6 @@ void CAEScriptAudioEntity::Func_4f7f30(int bank, int sfx, int a2, unsigned short
 // this event is already playing
 // 0x4f80c0
 void CAEScriptAudioEntity::PlayMissionBankSound(int ev, float* pos, int a2, int a3, int a4, int a5, float a6, float a7, float a8) {
-    char* d = (char*)this;
     bool frontEnd = false;
     unsigned char slot = (unsigned char)a4;
     if ((unsigned char)(slot - 2) > 1)
@@ -1009,7 +1007,7 @@ void CAEScriptAudioEntity::PlayMissionBankSound(int ev, float* pos, int a2, int 
         }
     }
 play:
-    CAESound* s = (CAESound*)(d + 8);
+    CAESound* s = &this->m_Sound;
     s->Initialise(bankSlot, (short)a3, this, x, y, z, vol, a7, a8, 1.0f, false, 0, 0.0f, 0);
     s->m_Flags = 6;
     s->SetFlags(1, frontEnd);

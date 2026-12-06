@@ -262,7 +262,7 @@ void CFxManager::Func_4b1020() {
     RwMatrix_fx** matrix = m_matrices;
     int n = 8;
     do {
-        RwMatrixDestroy((unsigned int)*matrix);
+        RwMatrixDestroy((uintptr_t)*matrix);
         matrix = matrix + 1;
         n = n + -1;
     } while (n != 0);

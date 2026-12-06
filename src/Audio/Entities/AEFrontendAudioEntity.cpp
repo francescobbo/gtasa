@@ -23,7 +23,6 @@
 // 0x4e98a0
 void CAEFrontendAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosition) {
     CAESound* sound = soundAddress;
-    char* self = (char*)this;
     if (!sound)
         return;
     unsigned short pos = (unsigned short)playPosition;
@@ -81,7 +80,7 @@ place:
 done:
     if (sound == this->m_AmplifierWakeUpSound && pos == 0xffff) {
         this->m_AmplifierWakeUpSound = 0;
-        self[0x7c] = 0;
+        this->m_IsAmplifierWakeUpPlaying = 0;
     }
 }
 

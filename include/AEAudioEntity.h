@@ -142,7 +142,8 @@ public:
     void PlayMiniGunStopSound(CEntity* e);                                                                    // 0x50ff80 (state +0x7f) (gta-reversed, by behaviour)
     void PlayChainsawStopSound(CEntity* e);                                                                    // 0x5100c0 (state +0x80) (gta-reversed, by behaviour)
     void StopFlameThrowerIdleGasLoop();                                                              // 0x50ea50  (from AEPoliceScannerAudioEntity.cpp)
-    short field_7c;                                                                                  // +0x7c
+    char field_7c;                                                                                   // +0x7c (a byte flag: 0x50fdd0)
+    char field_7d;                                                                                   // +0x7d (a byte flag: 0x50fdd0)
     char m_LastWeaponPlaneFrequencyIndex;                                                            // +0x7e
     char m_MiniGunState;                                                                             // +0x7f (0x50ff80: 2 / 3)
     char m_ChainsawState;                                                                            // +0x80 (a byte: 0x50ee90, 0x5100c0)

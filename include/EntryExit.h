@@ -23,7 +23,7 @@ public:
     char m_Name[8];       // +0x0 gta-reversed m_Name (0x441080 tests byte 0 and returns the object as the text key)
     CRect m_entranceRect; // +0x8 (0x440a50 reads the four sides; layout as gta-reversed m_EntranceRect)
     float m_entranceZ;    // +0x18 (0x440a50)
-    char pad_1c[0x4];     // +0x1c
+    float m_rotation;     // +0x1c the rect's rotation about Z (IsInArea: SetRotateZ about the centre; 0 = not rotated)
     float m_ExitPos[3];   // +0x20 gta-reversed (paired by offset: scripts 0x94c read it)
     float m_ExitAngle;    // +0x2c in degrees
     unsigned short m_Flags; // +0x30 (saved by 0x5f16e0) (gta-reversed, by use; the code tests it unsigned)
@@ -31,7 +31,8 @@ public:
     unsigned char m_SkyColor; // +0x33 gta-reversed (scripts 0x8ad: 0 = none, else 0x5788f0 is given it minus 1)
     unsigned char m_TimeOn;   // +0x34 gta-reversed m_TimeOn (0x442b40 tests it with m_TimeOff via GetIsTimeInRange)
     unsigned char m_TimeOff;  // +0x35 gta-reversed m_TimeOff
-    char pad_36[0x2];         // +0x36 (gta-reversed m_NumberOfPeds at +0x36: no code of ours reads it)
+    char field_36;            // +0x36 (Func_4412c0 reads it; gta-reversed m_NumberOfPeds at +0x36)
+    char pad_37;              // +0x37
     CEntryExit* m_link; // +0x38 (0x5f00b0 tests the linked one's +0x32 when set)
 };
 typedef char CEntryExit_size_check[sizeof(CEntryExit) == 0x3c || sizeof(void*) != 4 ? 1 : -1]; // 0x3c-byte pool slots (0x5f00b0)

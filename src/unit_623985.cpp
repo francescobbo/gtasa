@@ -52,12 +52,11 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 // 0x623990
 void CPedIntelligence::ProcessFirst() {
-    char* intel = (char*)this;
     g_bffc28.StartTimer(0);
     ProcessStaticCounter();
-    if (!m_pedStuckChecker.TestPedStuck(*(CPed**)intel, (CEventGroup*)(intel + 0x68)))
-        m_collisionScanner.ScanForCollisionEvents(*(CPed**)intel, (CEventGroup*)(intel + 0x68));
-    char* ped = *(char**)intel;
+    if (!m_pedStuckChecker.TestPedStuck((CPed*)m_pPed, GetEventGroup()))
+        m_collisionScanner.ScanForCollisionEvents((CPed*)m_pPed, GetEventGroup());
+    char* ped = (char*)m_pPed;
     if (0.0f < *(float*)(ped + 0xd8)) {
         char* e = *(char**)(ped + 0xdc);
         if (e && (e[0x36] & 7) != 3) {
@@ -67,15 +66,15 @@ void CPedIntelligence::ProcessFirst() {
                 *(unsigned*)(ped + 0x478) |= 0x4000;
         }
     }
-    ped = *(char**)intel;
+    ped = (char*)m_pPed;
     if (*(unsigned*)(ped + 0x46c) & 0x100) {
         char* v = *(char**)(ped + 0x58c);
         if (v && *(int*)(v + 0x590) == 9) {
             v[0x7b4] = 0;
-            (*(char**)(*(char**)intel + 0x58c))[0x7b5] = 0;
+            (*(char**)((char*)m_pPed + 0x58c))[0x7b5] = 0;
         }
     }
-    *(unsigned*)(*(char**)intel + 0x478) &= ~0x10000u;
+    *(unsigned*)((char*)m_pPed + 0x478) &= ~0x10000u;
     g_bffc28.EndTimer(0);
 }
 
@@ -383,17 +382,16 @@ void CEventScanner::ScanForEvents(CPed* pped) {
 
 // 0x624900
 void CPedIntelligence::Process() {
-    char* intel = (char*)this;
     g_bffc28.StartTimer(0);
-    m_vehicleScanner.ScanForVehiclesInRange(*(CPed**)intel);
-    CPed* ped = *(CPed**)intel;
+    m_vehicleScanner.ScanForVehiclesInRange((CPed*)m_pPed);
+    CPed* ped = (CPed*)m_pPed;
     if (((CPed*)ped)->IsAlive())
         m_pedScanner.CEntityScanner::ScanForEntitiesInRange(1, ped); // the inlined ScanForPedsInRange (0x61c130)
-    m_eventScanner.ScanForEvents(*(CPed**)intel);
-    ((CEventHandler*)(intel + 0x34))->HandleEvents();
-    ((CTaskManager*)(intel + 4))->ManageTasks();
-    GetPedSlots()->Update(*(CPed**)intel);
-    ((CPedIntelligence*)intel)->LookAtInterestingEntities();
+    m_eventScanner.ScanForEvents((CPed*)m_pPed);
+    GetEventHandler()->HandleEvents();
+    m_TaskMgr.ManageTasks();
+    GetPedSlots()->Update((CPed*)m_pPed);
+    LookAtInterestingEntities();
     g_bffc28.EndTimer(0);
 }
 

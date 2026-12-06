@@ -192,7 +192,7 @@ ddad:
 // the original's switch (0x64e8f5, 0x64e9xx) is not yet written.
 void* CTaskComplexKillPedOnFootArmed::ControlSubTask(void* p) {
     if (field_34 != 0) {
-        return ((void*(__thiscall*)(void*, void*))((*(void***)this)[9]))(this, p);
+        return CreateFirstSubTask(p);
     }
     return 0; // draft: remaining branches (0x64e6xx..0x64eb7x) not written
 }
@@ -285,7 +285,7 @@ void* CTaskComplexDestroyCar::CreateNextSubTask(void* p) {
 
 // 0x64f4e0
 void* CTaskComplexDestroyCar::CreateFirstSubTask(void* p) {
-    *((char*)this + 0xc) = 0;
+    field_c = 0;
     if (this->m_VehicleToDestroy == 0) {
         return 0;
     }
@@ -315,7 +315,7 @@ void* CTaskComplexDestroyCar::CreateFirstSubTask(void* p) {
 // 0x64f610
 void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
-    *((char*)this + 0xd) = 0;
+    m_HasNewTarget = 0;
     GetWeaponInfo_7771e0(*(int*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c), 1);
     Func_6497b0(ped);
     int pedPos = *(int*)(ped + 0x14);
@@ -382,7 +382,7 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
     int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(holder);
     if (r == 0xca || r == 0x3fb) {
         if (*(unsigned*)(ped + 0x46c) & 0x200000) {
-            int* t = (int*)((char*)this + 0x30);
+            int* t = &m_PauseTimer;
             if (*t != -1 && (unsigned)(gTimeMs - *t) > 3000) {
                 *t = -1;
                 return 0;
@@ -500,11 +500,10 @@ extern float g_8badfc;                                                          
 // 0x64fee0
 void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
-    char* self = (char*)this;
     if ((((void*)this->m_VehToDestroy)) == 0) {
         return 0;
     }
-    self[0xc] = 0;
+    field_c = 0;
     int wtype = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
     unsigned char skill = ((CPed*)ped)->GetCurrentWeaponSkill();
     GetWeaponInfo_7771e0(wtype, (char)skill); // asm calls it, result unused
@@ -513,14 +512,14 @@ void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
         if (*(unsigned*)(ped + 0x46c) & 0x200000) {
             return NewTaskSimple18_64d340();
         }
-        if (self[0x50] == 0) {
+        if (m_bGotoPointAndStandStill == 0) {
             return SpawnVehicleTask_64d340((((void*)this->m_VehToDestroy)));
         }
         void* obj = Func_639c00(0x28);
         if (obj == 0) {
             return 0;
         }
-        ::new (obj) CTaskComplexGoToPointAndStandStill(6, (CVector*)(self + 0x20), g_8badfc, g_8bae00, 0, 0);
+        ::new (obj) CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_14[3], g_8badfc, g_8bae00, 0, 0);
         return obj;
     }
     float ang = GetRadianAngleBetweenPoints_54cae0(this->field_14[3], this->field_14[4],
@@ -576,7 +575,6 @@ void* CTaskComplexRoadRage::CreateFirstSubTask(void* p) {
 // 0x650250
 void* CTaskComplexRoadRage::CreateNextSubTask(void* p) {
     char* ped = (char*)p;
-    char* self = (char*)this;
     char* tgt = (char*)this->m_rageWith;
     if (tgt == 0) {
         return 0;

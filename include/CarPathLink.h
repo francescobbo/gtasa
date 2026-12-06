@@ -11,8 +11,8 @@ public:
     CAutoPilotNodeAddress node;     // +0x4
     signed char dirX;               // +0x8 (x 100)
     signed char dirY;               // +0x9
-    char pad_a;
-    unsigned char field_b;          // +0xb bit 6: the light faces the link's node
+    unsigned char field_a;          // +0xa the width byte (OneWayLaneOffset)
+    unsigned char field_b;         // +0xb bit 6: the light faces the link's node
     unsigned char flags;            // +0xc bits 0-1: light kind (1 / 2: which of 0x4a3790 / 0x4a37d0)
     char pad_d;
 };

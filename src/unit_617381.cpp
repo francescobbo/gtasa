@@ -1424,15 +1424,14 @@ int CDecisionMakers::Func_61ae00(int a0) { return eventMap[a0]; }
 // the default task allocator: old default tasks deleted, new ones allocated
 // 0x616e80
 void CPedGroupIntelligence::SetDefaultTaskAllocator(CPedGroupDefaultTaskAllocator* a_) {
-    char* b = (char*)this;
     this->defaultAllocator = a_;
-    CTask** t = (CTask**)(b + 0x1f0);
+    CTask** t = &pairs_1ec[0].task;
     for (int i = 0; i < 8; i++, t = (CTask**)((char*)t + 0x14)) {
         if (*t)
             delete *t;
         *t = 0;
     }
-    this->defaultAllocator->AllocateDefaultTasks(*(int*)b, 0);
+    this->defaultAllocator->AllocateDefaultTasks((int)(intptr_t)group, 0);
 }
 
 extern CPedGroupDefaultTaskAllocator gDefaultAllocators_94564c[6]; // 0x94564c: FollowAnyMeans, FollowLimited, ..., (by type; one vtable pointer each, 4 bytes)

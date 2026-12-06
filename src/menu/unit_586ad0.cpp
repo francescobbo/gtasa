@@ -93,11 +93,7 @@ extern char g_cb92d2;                     // 0xcb92d2
 extern float g_940130;                    // 0x940130
 
 #define MB(o) (*(unsigned char*)((char*)this + (o)))
-#define MW(o) (*(short*)((char*)this + (o)))
-#define MD(o) (*(int*)((char*)this + (o)))
-#define MF(o) (*(float*)((char*)this + (o)))
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
-#define SPR(off) ((CSprite2d*)((char*)this + (off)))
 extern CText gText_949960;      // 0x949960
 extern int gSaveSlots_ca3c50[]; // 0xca3c50
 #define gTime2 gTime2
@@ -271,16 +267,16 @@ void CMenuMgr::Func_586ad0() {
     MakeSpaceFor(0x21000);
     Func_407e80();
     Func_54c2f0(0, true);
-    LoadSprites_586ad0("frontend1", "MODELS\\FRONTEN1.TXD", gFrontendSprites1_9408e0, 13, (CSprite2d*)((char*)this + 0xf4));
+    LoadSprites_586ad0("frontend1", "MODELS\\FRONTEN1.TXD", gFrontendSprites1_9408e0, 13, sprites);
     Func_407e90();
     MakeSpaceFor(0x3000);
     Func_407e80();
     Func_54c2f0(0, true);
-    LoadSprites_586ad0("frontend_pc", "MODELS/FRONTEN_pc.TXD", gFrontendSpritesPc_940998, 2, (CSprite2d*)((char*)this + 0x150));
+    LoadSprites_586ad0("frontend_pc", "MODELS/FRONTEN_pc.TXD", gFrontendSpritesPc_940998, 2, &sprites[23]);
     Func_407e90();
     MakeSpaceFor(0x4c000);
     Func_407e80();
-    LoadSprites_586ad0("frontend2", "MODELS\\FRONTEN2.TXD", gFrontendSprites2_940948, 8, (CSprite2d*)((char*)this + 0x128));
+    LoadSprites_586ad0("frontend2", "MODELS\\FRONTEN2.TXD", gFrontendSprites2_940948, 8, &sprites[13]);
     Func_407e90();
     this->m_bTexturesLoaded = 1;
     StreamingEnableTimer();
@@ -305,21 +301,21 @@ void CMenuMgr::Func_586cb0(char second) {
     if (!second && FindTxdSlot("frontend3")) {
         int slot = FindTxdSlot("frontend3");
         for (int i = 0; i < 2; i++)
-            ((CSprite2d*)((char*)this + 0x148))[i].DeleteTexture();
+            sprites[21 + i].DeleteTexture();
         RemoveTxd(slot);
         MakeSpaceFor(0x4c000);
         Func_407e80();
-        LoadSprites_586ad0("frontend2", "MODELS/FRONTEN2.TXD", gFrontendSprites2_940948, 8, (CSprite2d*)((char*)this + 0x128));
+        LoadSprites_586ad0("frontend2", "MODELS/FRONTEN2.TXD", gFrontendSprites2_940948, 8, &sprites[13]);
         Func_407e90();
         return;
     }
     int slot = FindTxdSlot("frontend2");
     for (int i = 0; i < 8; i++)
-        ((CSprite2d*)((char*)this + 0x128))[i].DeleteTexture();
+        sprites[13 + i].DeleteTexture();
     RemoveTxd(slot);
     MakeSpaceFor(0x6800);
     Func_407e80();
-    LoadSprites_586ad0("frontend3", "MODELS/FRONTEN3.TXD", gFrontendSprites3_940988, 2, (CSprite2d*)((char*)this + 0x148));
+    LoadSprites_586ad0("frontend3", "MODELS/FRONTEN3.TXD", gFrontendSprites3_940988, 2, &sprites[21]);
     Func_407e90();
 }
 
@@ -884,15 +880,15 @@ void CMenuMgr::Func_5882f0() {
     Func_586cb0(0);
     int slot = FindTxdSlot("frontend1");
     for (int i = 0; i < 13; i++)
-        ((CSprite2d*)((char*)this + 0xf4))[i].DeleteTexture();
+        sprites[i].DeleteTexture();
     RemoveTxd(slot);
     slot = FindTxdSlot("frontend_pc");
     for (int i = 0; i < 2; i++)
-        ((CSprite2d*)((char*)this + 0x150))[i].DeleteTexture();
+        sprites[23 + i].DeleteTexture();
     RemoveTxd(slot);
     slot = FindTxdSlot("frontend2");
     for (int i = 0; i < 8; i++)
-        ((CSprite2d*)((char*)this + 0x128))[i].DeleteTexture();
+        sprites[13 + i].DeleteTexture();
     RemoveTxd(slot);
     this->m_bTexturesLoaded = 0;
 }
@@ -978,7 +974,7 @@ void CMenuMgr::Func_588dc0() {
             const CRect rect = {Func_587040(this->m_vMapOriginX - radius), Func_587080(this->m_vMapOriginY + radius),
                                 Func_587040(this->m_vMapOriginX + radius), Func_587080(this->m_vMapOriginY - radius)};
             if (i == 3)
-                SPR(0x144)->Func_757ee0(rect, colors[i]);
+                sprites[20].Func_757ee0(rect, colors[i]);
             else
                 DrawRect(rect, colors[i]);
         }
@@ -1095,16 +1091,16 @@ void CMenuMgr::Func_588dc0() {
 // 0x5883c0
 void CMenuMgr::Func_5883c0() {
     int slotX = 44;
-    char* slot = (char*)this + 0xf8;
+    CSprite2d* slot = &sprites[1];
     int station = 1;
     int count = 12;
     do {
         if (m_nRadioStation != station) {
             float x = Func_587040((float)slotX);
-            ((CSprite2d*)slot)->Draw(x, Func_587080(300.0f), Func_587040(35.0f), Func_587080(35.0f), CRGBA(255, 255, 255, 30));
+            slot->Draw(x, Func_587080(300.0f), Func_587040(35.0f), Func_587080(35.0f), CRGBA(255, 255, 255, 30));
         }
         slotX += 47;
-        slot += 4;
+        slot++;
         station++;
     } while (--count);
     if (m_nRadioStation > 0 && m_nRadioStation < 13) {
@@ -1112,7 +1108,7 @@ void CMenuMgr::Func_5883c0() {
         float width = gScreenW == 640 ? 60.0f : (float)(gScreenW * 0.09375);
         float height = gScreenH == 448 ? 60.0f : (float)(gScreenH * 0.1339285671710968);
         float x = Func_587040((float)(m_nRadioStation * 47 - 15));
-        SPR(0xf4 + m_nRadioStation * 4)->Draw(x, y, width, height, CRGBA(255, 255, 255, 255));
+        sprites[m_nRadioStation].Draw(x, y, width, height, CRGBA(255, 255, 255, 255));
     }
 }
 
@@ -1895,7 +1891,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 hl.top = (float)(y - Func_587040(5.0f));
                 hl.right = Func_587040(32.0f) + highlightX;
                 hl.bottom = (float)(Func_587040(47.0f) + y);
-                SPR(0xf4)->Func_757ee0(hl, CRGBA(0xff, 0xff, 0xff, 0xff));
+                sprites[0].Func_757ee0(hl, CRGBA(0xff, 0xff, 0xff, 0xff));
             }
         }
         const char* cur = (const char*)P + this->m_nCurrentScreenItem * 0x12 + 1;
@@ -2044,7 +2040,7 @@ void CMenuMgr::Func_58f230(char down, char up, char enter, char back, char lr) {
     if (enter) {
         if (this->m_nCurrentScreen == 0x26) {
             this->field_1b04 = 1, this->field_1b05 = 1;
-            this->field_ec = (intptr_t)((char*)this + 0x38);
+            this->field_ec = (intptr_t)&this->m_KeyPressedCode;
             this->field_1afc = 0x10;
         }
         Func_58ac40(0, &back, enter);
@@ -2140,7 +2136,7 @@ void CMenuMgr::Func_58f510() {
     CRect r = {-5.0f, (float)(gScreenH + 5), (float)(w + 5), -5.0f};
     DrawRect(r, CRGBA(0, 0, 0, 0xff));
     if (g_c3548c)
-        SPR(0xf4 + g_c3548c * 4)->Func_757ee0(bg, CRGBA(0xff, 0xff, 0xff, 0xff));
+        sprites[g_c3548c].Func_757ee0(bg, CRGBA(0xff, 0xff, 0xff, 0xff));
     if (this->m_nCurrentScreen == 5) {
         float z = this->m_fMapZoom, x = this->m_vMapOriginX, y = this->m_vMapOriginY;
         Func_588dc0();
@@ -2194,12 +2190,12 @@ void CMenuMgr::Func_58f510() {
         int x1 = (int)((float)gScreenW - Func_587040(60.0f));
         bool drag = this->m_nCurrentScreen == 5 && (CPad::GetPad(this->m_nPlayerNumber), gMouseCur.lmb) &&
                     y0 < this->m_nMousePosY && this->m_nMousePosY < (int)((float)gScreenH - y1 + 0) && x0 < this->m_nMousePosX && this->m_nMousePosX < x1;
-        int spr = drag ? 0x154 : 0x150;
+        CSprite2d* spr = drag ? &sprites[24] : &sprites[23];
         float mx = (float)this->m_nMousePosX, my = (float)this->m_nMousePosY;
         CRect sh = {Func_587040(6.0f) + mx, Func_587080(21.0f) + my, Func_587040(24.0f) + mx, Func_587080(3.0f) + my};
-        SPR(spr)->Func_757ee0(sh, CRGBA(100, 100, 100, 0x32));
+        spr->Func_757ee0(sh, CRGBA(100, 100, 100, 0x32));
         CRect cur = {mx, Func_587080(18.0f) + my, Func_587040(18.0f) + mx, my};
-        SPR(spr)->Func_757ee0(cur, CRGBA(0xff, 0xff, 0xff, 0xff));
+        spr->Func_757ee0(cur, CRGBA(0xff, 0xff, 0xff, 0xff));
         return;
     }
     if (!(g_c35488 & 2)) {
@@ -5547,14 +5543,14 @@ void Func_59c440() {
 // colour i as 0xRRGGBBFF (the original sums three alpha-ored parts, so b gains 2: kept)
 // 0x59c6c0
 unsigned CHudColours::GetIntColour(unsigned char i) {
-    unsigned char* e = (unsigned char*)this + i * 4;
+    unsigned char* e = (unsigned char*)&m_colours[i];
     return (e[1] << 16 | 0xff) + (e[2] << 8 | 0xff) + (e[0] << 24 | 0xff);
 }
 
 // HUD colour table at 0xc3633c: 4-byte RGBA entries
 // 0x59c7a0
 CRGBA* CHudColours::GetRGBA(CRGBA* out, unsigned char i) {
-    unsigned char* e = (unsigned char*)this + i * 4;
+    unsigned char* e = (unsigned char*)&m_colours[i];
     out->CRGBA::CRGBA(e[0], e[1], e[2], e[3]);
     return out;
 }
@@ -5562,14 +5558,14 @@ CRGBA* CHudColours::GetRGBA(CRGBA* out, unsigned char i) {
 // colour i with the given alpha
 // 0x59c7d0
 CRGBA* CHudColours::GetRGB(CRGBA* out, unsigned char i, unsigned char a) {
-    unsigned char* e = (unsigned char*)this + i * 4;
+    unsigned char* e = (unsigned char*)&m_colours[i];
     out->CRGBA::CRGBA(e[0], e[1], e[2], a);
     return out;
 }
 
 // 0x59c690
 CRGBA* CHudColours::Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4) {
-    CRGBA* e = (CRGBA*)((unsigned char*)this + a0 * 4);
+    CRGBA* e = (CRGBA*)&m_colours[a0];
     e->r = a1;
     e->g = a2;
     e->b = a3;

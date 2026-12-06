@@ -375,15 +375,14 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
 
 // 0x66d0c0
 CTaskSimpleCarSlowDragPedOut::CTaskSimpleCarSlowDragPedOut(CVehicle* veh, int door, int a, bool b) {
-    char* t = (char*)this;
     this->m_TargetDoor = door;
-    t[8] = 0;
+    m_bAnimFinished = 0;
     this->m_AnimAssoc = nullptr;
     (this->m_Vehicle) = veh;
     this->field_18 = (CLineUp*)(intptr_t)a;
-    t[0x1c] = b;
+    m_bWasPedStatic = b;
     if (veh)
-        veh->RegisterReference((CEntity**)(t + 0x10));
+        veh->RegisterReference((CEntity**)&m_Vehicle);
 }
 
 // 0x66d130
@@ -488,7 +487,7 @@ CTaskSimpleBikeJacked::CTaskSimpleBikeJacked(CVehicle* veh, int door, int a2, CP
     m_isVictimDriver = a4;
     m_taskUtilityLineUpPedWithCar = 0;
     if (veh)
-        veh->RegisterReference((CEntity**)((char*)this + 0x14));
+        veh->RegisterReference((CEntity**)&m_vehicle);
     if (m_jacker)
         m_jacker->RegisterReference((CEntity**)&m_jacker);
 }
@@ -579,9 +578,8 @@ bool CTaskSimpleCreateCarAndGetIn::MakeAbortable(void* a, int b, void* c) { retu
 
 // 0x66e610
 CTaskSimpleWaitUntilPedIsOutCar::CTaskSimpleWaitUntilPedIsOutCar(CPed* ped, CVector* pos) {
-    char* t = (char*)this;
     m_PedToWaitFor = ped;
-    t[0xc] = 1;
+    field_c = 1;
     this->m_Pos = *pos;
     if (ped)
         ped->RegisterReference((CEntity**)&m_PedToWaitFor);
@@ -621,7 +619,6 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::Clone() { return new CTaskComplexGo
 // 0x66eba0
 // Clone reads the object's own fields by offset: the shared header's layout for this class is not the one the copy uses.
 CTask* CTaskSimpleCarOpenDoorFromOutside::Clone() {
-    char* t = (char*)this;
     return new CTaskSimpleCarOpenDoorFromOutside((this->m_veh), this->m_door, (int)(intptr_t)this->m_lineUpTask,this->m_disallowPlayerDriverToExitCar);
 }
 
@@ -1053,8 +1050,7 @@ static inline int AnimGroup_66e(char* veh, int anim) {
 // a copy (the ctor inlined)
 // 0x66eaf0
 CTask* CTaskSimpleCarAlign::Clone() {
-    char* t = (char*)this;
-    return new CTaskSimpleCarAlign(m_veh, (CVector*)(t + 0x14), this->m_door,
+    return new CTaskSimpleCarAlign(m_veh, &m_doorPos, this->m_door,
                                    (int)(intptr_t)this->m_lineUpTask);
 }
 
@@ -1062,7 +1058,6 @@ CTask* CTaskSimpleCarAlign::Clone() {
 // is more than 4.4 above the ped (blend 4.0); its end calls 0x66adc0
 // 0x670300
 void CTaskSimpleCarAlign::StartAnim_670300(CPed* ped) {
-    char* t = (char*)this;
     char* veh = ((char*)m_veh);
     CVector door = Func_674f20((CVehicle*)veh, this->m_door);
     float dz = door.z - ((CPlaceable*)ped)->GetPosition()->z;
@@ -1134,8 +1129,7 @@ CTask* CTaskSimpleCarSetPedInAsDriver::Clone() {
 // started
 // 0x673d00
 bool CTaskSimpleCarAlign::ProcessPed(void* p) {
-    char* t = (char*)this;
-    if (t[8] || !((int)(intptr_t)m_veh))
+    if (field_8 || !((int)(intptr_t)m_veh))
         return true;
     if (!this->m_anim) {
         TurnPed_66ac30((CPed*)p);
@@ -2226,20 +2220,21 @@ void CTaskSimpleCarOpenLockedDoorFromOutside::StartAnim_6705d0(CPed* ped) {
 extern float g_8a2478_66c; // 0x8a2478 (bit pattern of a float)
 
 // 0x6707f0
-unsigned int CTaskSimpleCarCloseDoorFromInside::MakeAbortable(int a2, int a3) {
-    unsigned int eax = 0;
+bool CTaskSimpleCarCloseDoorFromInside::MakeAbortable(void* a2, int a3, void* a4) { // (ped, priority, event): ret 0xc, a4 unused
+    (void)a4;
     if (a3 == 2) {
         if (field_c) {
-            *(unsigned int*)(field_c + 0x1c) = g_8a2478_66c;
+            *(float*)(field_c + 0x1c) = g_8a2478_66c;
         }
         if (field_10) {
-            int self = (intptr_t)this;
-            GetAnimIds_66b420((int*)&self, &a3);
-            typedef int(__thiscall * Slot70)(void*, int, int, int, int);
-            eax = (*(Slot70*)(*(int*)field_10 + 0x70))(field_10, a2, field_14, self, 0x3f800000);
+            int group;
+            GetAnimIds_66b420(&group, &a3);
+            // the vehicle's vtable slot 0x70 (gta-reversed: ProcessOpenDoor(ped, door, anim group, anim, time))
+            typedef int(__thiscall * Slot70)(void*, void*, int, int, int, float);
+            (*(Slot70*)(*(int*)field_10 + 0x70))(field_10, a2, field_14, group, a3, 1.0f);
         }
     }
-    return eax & 0xffffff00;
+    return false;
 }
 
 // the close-door anim by door (8: 0x170, 9: 0x172, 10: 0x16f, 0xb: 0x171); blend 1000.0, its end calls 0x66b4a0

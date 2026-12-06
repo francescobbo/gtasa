@@ -313,7 +313,6 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
 // 0x667a90
 bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
     CPed* ped = (CPed*)p;
-    char* q = (char*)this;
     CEntity* veh = (CEntity*)ped->m_pVehicle;
     if (!veh)
         return false;

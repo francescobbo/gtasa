@@ -18,22 +18,21 @@ void ThrowAnimFinishCB(int a0, CTaskSimpleThrowProjectile* p1) {
 // 0x63f430 target: ?Func_63f430@CTaskSimpleThrowProjectile@@QAEXDHH@Z
 // Original returns bool in al (header says void). Layout from asm: +0x8 done, +0xa set-once, +0x10 ref slot, +0x14 vec, +0x20 time.
 void CTaskSimpleThrowProjectile::Func_63f430(char a, int b, int c) {
-    char* self = (char*)this;
-    if (*(self + 0x8)) {
+    if (m_bIsFinished) {
         return;
     }
-    if (a && !*(self + 0xa)) {
+    if (a && !m_bButtonReleased) {
         this->m_ButtonCounter = gTimeMs - this->m_ButtonCounter;
-        *(self + 0xa) = 1;
+        m_bButtonReleased = 1;
     }
     if (b) {
-        int* slot = (int*)(self + 0x10);
-        if (b != *slot) {
+        CEntity** slot = &m_TargetEntity;
+        if (b != (int)(intptr_t)*slot) {
             if (*slot) {
-                ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
+                (*slot)->CleanUpOldReference(slot);
             }
-            *slot = b;
-            ((CEntity*)b)->RegisterReference((CEntity**)slot);
+            *slot = (CEntity*)(intptr_t)b;
+            ((CEntity*)b)->RegisterReference(slot);
         }
     }
     if (c) {

@@ -385,10 +385,9 @@ int CDecisionMakers::Func_623650(int a0, int a1, int a2) {
 // behavioural (the original also sets up an EH frame for the sub-objects)
 // 0x6236b0
 CPedIntelligence::CPedIntelligence(CPed* ped) : m_TaskMgr(ped) {
-    char* b = (char*)this;
     this->m_pPed = (intptr_t)ped;
-    ::new (b + 0x34) CEventHandler(ped);
-    ::new (b + 0x68) CEventGroup(ped);
+    ::new (GetEventHandler()) CEventHandler(ped);
+    ::new (GetEventGroup()) CEventGroup(ped);
     this->m_fHearingRange = 15.0f;
     this->m_nDmNumPedsToScan = 3;
     this->m_fSeeingRange = 15.0f;
@@ -425,12 +424,11 @@ CPedIntelligence::CPedIntelligence(CPed* ped) : m_TaskMgr(ped) {
 // event handler and task manager destroyed
 // 0x6238f0
 CPedIntelligence::~CPedIntelligence() {
-    char* b = (char*)this;
-    GetPedSlots()->Remove(*(CPed**)b);
+    GetPedSlots()->Remove((CPed*)(intptr_t)m_pPed);
     // the original clears the ped scanner, then the vehicle scanner here; our members' dtors run after this body
-    ((CEventGroup*)(b + 0x68))->CEventGroup::~CEventGroup();
-    ((CEventHandler*)(b + 0x34))->~CEventHandler();
-    ((CTaskManager*)(b + 4))->Func_6ad880();
+    GetEventGroup()->CEventGroup::~CEventGroup();
+    GetEventHandler()->~CEventHandler();
+    GetTaskManager()->Func_6ad880();
 }
 
 // the receiver is the decisions array: this + i * 0x3c = &decisions[i]

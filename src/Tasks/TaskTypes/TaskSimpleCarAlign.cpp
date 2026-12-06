@@ -10,15 +10,14 @@
 
 // 0x66aab0
 CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, int a) {
-    char* t = (char*)this;
-    t[8] = 0;
+    field_8 = 0;
     this->m_anim = 0;
     m_veh = veh;
     m_doorPos = *doorPos;
     this->m_door = door;
     this->m_lineUpTask = (CLineUp*)(intptr_t)a;
     if (veh)
-        veh->RegisterReference((CEntity**)(t + 0x10));
+        veh->RegisterReference((CEntity**)&m_veh);
 }
 
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
@@ -28,7 +27,6 @@ int CTaskSimpleCarAlign::GetTaskType() { return 801; }
 // drops the vehicle reference; a running anim (+0xc) gets the delete callback
 // 0x66ab50
 CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
-    char* t = (char*)this;
     CVehicle*& veh = m_veh;
     if (veh)
         veh->CleanUpOldReference((CEntity**)&veh);
@@ -51,7 +49,6 @@ CVector Func_674f20(CVehicle* veh, int door); // 0x674f20 the door's world posit
 // the line-up helper (+0x24) moves the ped with the vehicle; the door position is computed and unused (sic)
 // 0x66abf0
 bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
-    char* t = (char*)this;
     Func_674f20(((CVehicle*)m_veh), this->m_door);
     (this->m_lineUpTask)->Func_677940((CPed*)p, m_veh, this->m_anim);
     return true;
@@ -64,7 +61,6 @@ float LimitAngle(float a);                                                      
 // becomes the current and the target heading (+0x55c, +0x558)
 // 0x66ac30
 void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
-    char* t = (char*)this;
     char* veh = ((char*)m_veh);
     if (!veh || *(int*)(veh + 0x590) != 0)
         return;

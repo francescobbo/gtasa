@@ -80,31 +80,30 @@ char Func_440df0() { return g_9e22a4 != 0; }
 // within 1 m of z (+0x18)
 // 0x440e50
 bool CEntryExit::IsInArea(const CVector* p) {
-    float* f = (float*)this;
-    if (f[7] == 0.0f) {
+    if (m_rotation == 0.0f) {
         float x = p->x;
         float y = p->y;
-        if (f[2] <= x && x <= f[4] && f[5] <= y && y <= f[3] && fabs(p->z - f[6]) < 1.0f)
+        if (m_entranceRect.left <= x && x <= m_entranceRect.right && m_entranceRect.top <= y && y <= m_entranceRect.bottom && fabs(p->z - m_entranceZ) < 1.0f)
             return true;
         return false;
     }
     CMatrix m;
     m.m_attached = 0;
     m.m_ownsAttached = 0;
-    float cx = f[2] + (f[4] - f[2]) * 0.5;
-    float cy = (f[3] - f[5]) * 0.5 + f[5];
+    float cx = m_entranceRect.left + (m_entranceRect.right - m_entranceRect.left) * 0.5;
+    float cy = (m_entranceRect.bottom - m_entranceRect.top) * 0.5 + m_entranceRect.top;
     CVector d;
     d.x = p->x - cx;
     d.y = p->y - cy;
     d.z = p->z - 0.0;
-    m.SetRotateZ(f[7]);
+    m.SetRotateZ(m_rotation);
     CVector t;
     CVector* r = MultiplyMatrixWithVector(&t, &m, &d);
     CVector q;
     q.x = r->x + cx;
     q.y = r->y + cy;
     q.z = r->z + 0.0;
-    return f[2] <= q.x && q.x <= f[4] && f[5] <= q.y && q.y <= f[3] && fabs(p->z - f[6]) < 1.0f;
+    return m_entranceRect.left <= q.x && q.x <= m_entranceRect.right && m_entranceRect.top <= q.y && q.y <= m_entranceRect.bottom && fabs(p->z - m_entranceZ) < 1.0f;
 }
 
 // 0x441080
@@ -124,22 +123,21 @@ char* CEntryExit::GetEntryExitToDisplayNameOf() {
 
 // 0x441440
 void CEntryExit::Func_441440(CVector* pos) {
-    float* f = (float*)this;
     CVector v;
-    v.x = (float)((f[4] + f[2]) * 0.5);
-    v.y = (float)((f[5] + f[3]) * 0.5);
-    v.z = f[6];
-    float* e = this->m_link ? (float*)this->m_link : f; // m_link = f[14] (+0x38)
-    if (((char*)e)[0x32]) {
+    v.x = (float)((m_entranceRect.right + m_entranceRect.left) * 0.5);
+    v.y = (float)((m_entranceRect.top + m_entranceRect.bottom) * 0.5);
+    v.z = m_entranceZ;
+    CEntryExit* e = this->m_link ? this->m_link : this;
+    if (e->field_32) {
         float x = pos->x + v.x;
         pos->x = x;
         float y = pos->y + v.y;
         pos->y = y;
         float z = v.z + pos->z;
         pos->z = z;
-        v.x = e[8];
-        v.y = e[9];
-        v.z = e[10];
+        v.x = e->m_ExitPos[0];
+        v.y = e->m_ExitPos[1];
+        v.z = e->m_ExitPos[2];
         pos->x = x - v.x;
         pos->y = y - v.y;
         pos->z = z - v.z;
@@ -528,7 +526,7 @@ void ReleaseSomePedSlots();            // 0x40cfd0
 
 // 0x441110
 void CEntryExit::RequestAmbientPeds() {
-    char* param_1 = (char*)this;
+    char* param_1 = m_Name;
     int iVar1;
     unsigned int blk[8]; // the callee reads all eight entries
 
@@ -607,7 +605,7 @@ void Func_6343d0(int c, CVector v);   // 0x6343d0
 // 0x4412c0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CEntryExit::Func_4412c0(float* param_2) {
-    char* param_1 = (char*)this;
+    char* param_1 = m_Name;
     int cVar1;
     int iVar2;
 
@@ -633,7 +631,7 @@ LAB_00441375:
     if (m_link != 0) {
         cVar1 = *(char*)((char*)m_link + 0x36);
     } else {
-        cVar1 = param_1[0x36];
+        cVar1 = field_36;
     }
     gBranchDraft_945cbc = (int)cVar1;
     Func_6343d0((int)cVar1, *(CVector*)param_2);

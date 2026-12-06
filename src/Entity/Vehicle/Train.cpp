@@ -242,7 +242,7 @@ int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
 // the train state (+0x5b8..)
 // 0x706300
 CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
-    CTrain* t = (CTrain*)((char*)this);
+    CTrain* t = this;
     memset(((char*)t) + 0x5d8, 0, 0x90);
     char* mi = ((char*)gModelInfos[model]);
     this->m_nVehicleSubType = 6;
@@ -307,7 +307,7 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
 
 // 0x7056e0
 CTrain::~CTrain() {
-    ((CAEVehicleAudioEntity*)((char*)this + 0x138))->Terminate();
+    GetVehicleAudio().Terminate();
 }
 
 // 0x7065f0 target: ??_GCTrain@@UAEPAXI@Z
@@ -337,16 +337,15 @@ void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
     // slot 2 or 3 selects the +0x668 object (index 1 or 2); other slots return
     if (slot != 2 && slot != 3) return;
     int idx = slot - 1;
-    char* obj = *(char**)((char*)this + 0x668 + idx * 4);
+    char* obj = (char*)m_aTrainNodes[idx];
     if (!obj) return;
     CMatrix m((float*)(obj + 0x10), false);
     float off[7] = {0, 0, 0, 0, 0, 0, 0};
-    CDoor* door = (CDoor*)((char*)this + slot * 0x18 + 0x5d8);
-    char* seat = (char*)this + slot * 0x18;
+    CDoor* door = &m_aDoors[slot];
     float sx = m.pos.x, sy = m.pos.y, sz = m.pos.z;
     off[6] = sx;
     bool lockedVeh = door->IsClosed();
-    if (lockedVeh) RwFrameForAllObjects(*(void**)((char*)this + 0x668 + idx * 4), (void*)Func_4d1eb0, (void*)0x400);
+    if (lockedVeh) RwFrameForAllObjects(m_aTrainNodes[idx], (void*)Func_4d1eb0, (void*)0x400);
     door->Open(dt);
     if (!lockedVeh) {
         if (dt != 0.0f || p2 == 0) goto tail;
@@ -356,9 +355,9 @@ void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
         GetEventGlobalGroup()->Add((CEvent*)ev, false);
         ((CEventSoundQuiet*)ev)->~CEventSoundQuiet();
     } else {
-        float cur = *(float*)(seat + 0x5dc);
-        if (cur == *(float*)(seat + 0x5e4)) goto tail;
-        RwFrameForAllObjects(*(void**)((char*)this + 0x668 + idx * 4), (void*)Func_4d1e90, (void*)0x400);
+        float cur = door->m_closedAngle;
+        if (cur == door->m_angle) goto tail;
+        RwFrameForAllObjects(m_aTrainNodes[idx], (void*)Func_4d1e90, (void*)0x400);
         if (p2 == 0) goto tail;
         off[3] = off[4] = off[5] = 0.0f;
         char ev[92];
@@ -368,10 +367,10 @@ void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
     }
 tail:
     if (this->m_modelIndex == 0x23a) {
-        float z = (*(float*)(seat + 0x5d8) - *(float*)(seat + 0x5dc)) * dt + *(float*)(seat + 0x5dc);
+        float z = (door->m_openAngle - door->m_closedAngle) * dt + door->m_closedAngle;
         m.SetTranslate(sx, z, sz);
     } else {
-        off[(unsigned char)seat[0x5e2]] = *(float*)(seat + 0x5e4);
+        off[(unsigned char)door->m_axis] = door->m_angle;
         m.SetRotateXYZ(off[0], off[1], off[2]);
         m.pos.x += sx;
         m.pos.y += sy;
@@ -524,9 +523,8 @@ float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
 // +0x5b8); a segment farther away only sets the lighting (+0x12c) from its nodes
 // 0x706f90
 void CTrain::Func_706f90() {
-    char* t = (char*)this;
     int track = (unsigned char)this->m_nTrackId;
-    for (int i = 0; i < gNumTrackNodes_cb91c8[t[0x5c0] & 0xff];) {
+    for (int i = 0; i < gNumTrackNodes_cb91c8[(unsigned char)m_nTrackId];) {
         int next = i + 1;
         track = (unsigned char)this->m_nTrackId;
         int j = next % gNumTrackNodes_cb91c8[track];
@@ -534,7 +532,7 @@ void CTrain::Func_706f90() {
         CTrainNode* n2 = &gTrackNodes_cb91d8[track][j];
         float x1 = (float)(n1->x * 0.125), y1 = (float)(n1->y * 0.125);
         float x2 = (float)(n2->x * 0.125), y2 = (float)(n2->y * 0.125);
-        CVector pos = *((CPlaceable*)t)->GetPosition();
+        CVector pos = *((CPlaceable*)this)->GetPosition();
         float dx = x2 - x1, dy = y2 - y1;
         float len = (float)sqrt(dx * dx + dy * dy + 0.0f * 0.0f);
         float f = ((pos.x - x1) * dx + (pos.y - y1) * dy + 0.0f * 0.0f) / (len * len);
@@ -550,11 +548,11 @@ void CTrain::Func_706f90() {
                 this->m_fCurrentRailDistance = d;
                 if (0.0f > d)
                     this->m_fCurrentRailDistance = d + gTrackLengths[track];
-                float* ms = (float*)(t + 0x44);
+                float* ms = &m_vecMoveSpeed.x;
                 float sp = (float)sqrt(ms[1] * ms[1] + ms[0] * ms[0] + ms[2] * ms[2]);
                 this->m_fTrainSpeed = sp;
                 bool fwd = dx * ms[0] + ms[1] * dy + ms[2] * 0.0f > 0.0f;
-                if ((t[0x5b8] >> 6 & 1) == fwd)
+                if ((field_5b8 >> 6 & 1) == fwd)
                     this->m_fTrainSpeed = -sp;
                 return;
             }
@@ -646,11 +644,10 @@ int CullZoneAttribs(CVector p);                   // 0x760270
 // The usable speed decreases as the train approaches a station on track 0.
 // 0x705e30
 bool CTrain::Func_705e30(float* maxSpeed) {
-    char* train = (char*)this;
     *maxSpeed = 50.0f;
-    if (train[0x5c0] != 0)
+    if (m_nTrackId != 0)
         return false;
-    bool forward = (train[0x5b8] & 0x40) != 0;
+    bool forward = (field_5b8 & 0x40) != 0;
     float length = gTrackLengths[0];
     float nearest = 10000.0f;
     float position = this->m_fCurrentRailDistance;
@@ -1130,7 +1127,7 @@ void RemovePed_62e8f0(char* ped);                                               
 
 // 0x708510
 void CTrain::Func_708510() {
-    char* train = (char*)this;
+    char* train = (char*)(intptr_t)this; // the raw address: compared with the pointers in the other entities
     CPed* player = (CPed*)(char*)FindPlayerPed(-1);
     if (*(char**)(((char*)player) + 0x58c) == train)
         return;
@@ -1262,7 +1259,7 @@ void CTrain::Func_708510() {
 
 // 0x708a20
 void CTrain::ProcessControl() {
-    CTrain* train = (CTrain*)((char*)this);
+    CTrain* train = this;
     ((char*)train)[0x429] &= ~0x20;
     CAEVehicleAudioEntity* audio = (CAEVehicleAudioEntity*)(((char*)train) + 0x138);
     audio->Service();

@@ -234,7 +234,7 @@ int Func_762e60(HeapBlockDesc* p0) { return p0->m_nSize + (intptr_t)p0 + 16; }
 
 // 0x762ea0
 void CommonSize::Init(unsigned sz) {
-    m_ListStart.m_Next = (HeapFreeBlockDesc*)((char*)this + 0x18);
+    m_ListStart.m_Next = &m_ListEnd;
     m_ListEnd.m_Prev = (HeapFreeBlockDesc*)this;
     m_BlockSize = sz;
     m_NumFails = 0;
@@ -761,7 +761,7 @@ void* CMemoryHeap::WhereShouldMemoryMove(void* p) {
     esi -= 0x10;
     if (size >= esi)
         return 0;
-    if (*((char*)this + 0x3c) == 0)
+    if (m_bMovingRestricted == 0)
         return node;
     double lhs = (double)a * 1.25 + 16.0; // constants from 0x8a1f48 and 0x8add38
     if (!(lhs > (double)size))

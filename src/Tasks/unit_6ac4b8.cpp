@@ -259,13 +259,12 @@ bool CTaskSimpleJump::ProcessPed(void* p) {
 
 // 0x6aced0
 bool CTaskSimpleClimb::ProcessPed(void* p) {
-    unsigned char* self = (unsigned char*)this;
     unsigned char* pedBytes = (unsigned char*)p;
     CPed* ped = (CPed*)p;
     CPhysical* phys = (CPhysical*)p;
     CTaskSimpleClimb* climb = this;
 
-    if (self[8] != 0) {
+    if (m_HasFinished != 0) {
         if (*(void**)(pedBytes + 0x128) == (((void*)this->m_ClimbEntity))) {
             *(void**)(pedBytes + 0x128) = 0;
         }
@@ -293,7 +292,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
     }
 
     CAnimBlendAssociation*& anim = this->m_Anim;
-    if (!anim || self[9] != 0) {
+    if (!anim || m_HasToChangeAnimation != 0) {
         climb->StartAnim(p);
         climb->StartSpeech(p);
     }
@@ -320,10 +319,10 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
     }
 
     bool blendDone = false;
-    if (self[10] != 0 && anim && anim->blendAmount == 1.0f) {
+    if (m_HasToChangePosition != 0 && anim && anim->blendAmount == 1.0f) {
         blendDone = true;
-        self[10] = 0;
-        self[0xe] = self[0xd];
+        m_HasToChangePosition = 0;
+        m_HeightForPos = m_HeightForAnim;
     }
 
     signed char state = this->m_HeightForPos;
@@ -407,7 +406,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
                 short& timer = this->m_GetToPosCounter;
                 timer = (short)(timer + (short)Func_41cbe0());
                 if (timer > 1000 || (anim->animId == 0x81 && timer > 500)) {
-                    self[0xc] = 1;
+                    field_c = 1;
                     MakeAbortable(p, 1, 0);
                     float f = ped->m_mass * g_8a8cc8_6ac;
                     CVector impulse;
@@ -424,23 +423,23 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             ped->m_vecMoveSpeed.y += targetVel.y;
             ped->m_vecMoveSpeed.z += targetVel.z;
 
-            if ((anim->flags & 1) == 0 && self[0xd] == 3) {
+            if ((anim->flags & 1) == 0 && m_HeightForAnim == 3) {
                 if (!climb->TestForVault(p, &climbPos, heading)) {
                     anim->flags |= 1;
                 } else {
-                    self[0xd] = 5;
-                    self[9] = 1;
+                    m_HeightForAnim = 5;
+                    m_HasToChangeAnimation = 1;
                 }
             }
         }
     }
 
 check_finish:
-    if (blendDone && (self[0xe] == 4 || self[0xe] == 6)) {
-        self[8] = 1;
+    if (blendDone && (m_HeightForPos == 4 || m_HeightForPos == 6)) {
+        m_HasFinished = 1;
         ped->m_nPedFlags &= ~0x600u;
         CMatrix* m = ped->m_matrix;
-        if (self[0xe] == 6) {
+        if (m_HeightForPos == 6) {
             ped->m_nPedFlags = (ped->m_nPedFlags & ~1u) | 2u;
             ped->m_vecMoveSpeed.x = m->up.x * g_94906c_6ac;
             ped->m_vecMoveSpeed.y = m->up.y * g_94906c_6ac;
@@ -477,18 +476,18 @@ check_finish:
                 float tNext = anim->timeStep + anim->currentTime;
                 float dur = anim->hier->totalTime;
                 if (dur <= tNext) {
-                    if (!self[0xb] && (!pad || !pad->Func_551180())) {
+                    if (!m_HasToForceClimb && (!pad || !pad->Func_551180())) {
                         climb->StartAnim(p);
                     } else {
-                        self[0xd]++;
-                        self[9] = 1;
+                        m_HeightForAnim++;
+                        m_HasToChangeAnimation = 1;
                         climb->StartAnim(p);
                     }
                 }
                 break;
             }
             case 0x81:
-                if (self[0xb] || !pad || pad->Func_551180())
+                if (m_HasToForceClimb || !pad || pad->Func_551180())
                     advance = true;
                 break;
             case 0x82:
@@ -505,14 +504,14 @@ check_finish:
             }
             default:
                 if (anim->hier->totalTime == anim->currentTime) {
-                    if ((pad && pad->Func_5511a0()) || self[0xb])
+                    if ((pad && pad->Func_5511a0()) || m_HasToForceClimb)
                         advance = true;
                 }
                 break;
         }
         if (advance) {
-            self[0xd]++;
-            self[9] = 1;
+            m_HeightForAnim++;
+            m_HasToChangeAnimation = 1;
         }
     }
 
@@ -524,8 +523,8 @@ check_finish:
             if (!Func_6ac6c0(p, &climbPos, heading)) {
                 MakeAbortable(p, 1, 0);
             }
-        } else if (self[0xd] == 3 && curState < 3 && climb->TestForVault(p, &climbPos, heading)) {
-            self[0xd] = 5;
+        } else if (m_HeightForAnim == 3 && curState < 3 && climb->TestForVault(p, &climbPos, heading)) {
+            m_HeightForAnim = 5;
         }
     }
 

@@ -82,9 +82,8 @@ unsigned char Interior_c::GetTileStatus(int param_2, int param_3) {
 // or taken; grid is info->m_width x info->m_depth with 0x1e-byte columns at +0x68; dir 0 -y, 1 +x, 2 +y, 3 -x
 // 0x5a6de0
 int Interior_c::GetNumEmptyTiles(int x, int y, int dir, int run) {
-    char* self = (char*)this;
     const tEffectInterior* info = this->m_box;
-    const char* grid = self + 0x68;
+    const char* grid = m_tiles;
     int step = (dir == 0 || dir == 3) ? -1 : 1;
     int count = 0;
     if (dir == 1 || dir == 3) {
@@ -145,10 +144,10 @@ void Interior_c::Func_5a6f00(int param_2, int param_3, int param_4) {
 int FurnitureSubGroup_c::GetRandomId(unsigned char c) {
     char* head = (char*)m_list.head;
     if (c == 0xff) {
-        int n = ((CList*)((char*)this + 0xc))->Func_4b03d0();
+        int n = m_list.Func_4b03d0();
         float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
         int k = (int)((float)n * t);
-        CListLink* node = ((CList*)((char*)this + 0xc))->GetAt(true, k);
+        CListLink* node = m_list.GetAt(true, k);
         return (int)*(short*)((char*)node + 0xa);
     }
     int total = 0;
@@ -180,7 +179,7 @@ void Interior_c::GetRandomTile(unsigned int want, int* outX, int* outY) {
         t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
         y = (int)(t * (float)info->m_depth);
         if (x < (int)info->m_width && y < (int)info->m_depth && x >= 0 && y >= 0)
-            cell = *((unsigned char*)this + 0x68 + x * 0x1e + y);
+            cell = (unsigned char)m_tiles[x * 0x1e + y];
         else
             cell = 1;
     } while (cell != want);
@@ -190,11 +189,10 @@ void Interior_c::GetRandomTile(unsigned int want, int* outX, int* outY) {
 
 // 0x5a65c0
 unsigned int FurnitureGroup_c::GetFurniture(int param_2, unsigned int param_3, unsigned int param_4) {
-    int* param_1 = (int*)this;
     int iVar1;
     unsigned int uVar2;
 
-    iVar1 = *param_1;
+    iVar1 = (intptr_t)m_list.head;
     while (true) {
         if (iVar1 == 0) {
             return 0;
@@ -208,11 +206,10 @@ unsigned int FurnitureGroup_c::GetFurniture(int param_2, unsigned int param_3, u
 
 // 0x5a6600
 unsigned int FurnitureGroup_c::GetRandomId(int param_2, unsigned int param_3) {
-    int* param_1 = (int*)this;
     int iVar1;
     unsigned int uVar2;
 
-    iVar1 = *param_1;
+    iVar1 = (intptr_t)m_list.head;
     while (true) {
         if (iVar1 == 0) {
             return 0xffffffff;
@@ -265,7 +262,7 @@ bool Interior_c::CheckTilesEmpty(int x, int y, int w, int h, char skipTab) {
     if (x >= 0 && y >= 0) {
         tEffectInterior* info = m_box;
         if (x + w <= (int)info->m_width && y + h <= (int)info->m_depth) {
-            char* col = (char*)this + 0x68 + x * 0x1e + y;
+            char* col = m_tiles + x * 0x1e + y;
             for (int i = 0; i < w; i++, col += 0x1e) {
                 for (int j = 0; j < h; j++) {
                     if (col[j] != 0 && (skipTab == 0 || col[j] != 9)) return false;
@@ -281,7 +278,7 @@ bool Interior_c::CheckTilesEmpty(int x, int y, int w, int h, char skipTab) {
 void Interior_c::SetTilesStatus(int x, int y, int w, int h, int v, char flag) {
     tEffectInterior* info = m_box;
     if (x < 0 || y < 0 || x + w > (int)info->m_width || y + h > (int)info->m_depth) return;
-    char* col = (char*)this + 0x68 + x * 0x1e + y;
+    char* col = m_tiles + x * 0x1e + y;
     for (int i = 0; i < w; i++, col += 0x1e) {
         for (int j = 0; j < h; j++) {
             char c = col[j];
@@ -517,13 +514,12 @@ int FurnitureGroup_c::Init() { return 1; }
 
 // 0x5a6530
 void FurnitureGroup_c::Exit() {
-    int* param_1 = (int*)this;
     int iVar1;
 
-    for (iVar1 = *param_1; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
+    for (iVar1 = (intptr_t)m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
         ((CList*)((void*)(iVar1 + 0xc)))->Func_4b03c0();
     }
-    ((CList*)(param_1))->Func_4b03c0();
+    m_list.Func_4b03c0();
     return;
 }
 
@@ -580,15 +576,15 @@ FurnitureManager_c::FurnitureManager_c() {}
 // clears the list at +0x206c, then for each of the 9 entries walks its node list (payload +0xc) and clears the entry
 // 0x5a6630
 void FurnitureManager_c::Exit() {
-    int* param_1 = (int*)this;
+    FurnitureGroup_c* param_1 = m_groups;
     int iVar2 = 9;
-    ((CList*)((char*)this + 0x206c))->Func_4b03c0();
+    m_freeList.Func_4b03c0();
     do {
-        for (int iVar1 = *param_1; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
+        for (int iVar1 = (intptr_t)param_1->m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
             ((CList*)((char*)iVar1 + 0xc))->Func_4b03c0();
         }
-        ((CList*)(param_1))->Func_4b03c0();
-        param_1 += 3;
+        param_1->m_list.Func_4b03c0();
+        param_1++;
         iVar2--;
     } while (iVar2 != 0);
 }

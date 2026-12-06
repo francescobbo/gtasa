@@ -145,7 +145,7 @@ float Func_74d290(float x) { return (float)sin(x); }
 
 // 0x74d2b0
 bool CCamera::Func_74d2b0(CVector* c, float r) {
-    return IsSphereVisibleM(c, r, (char*)this + 0xa4c) != 0;
+    return IsSphereVisibleM(c, r, &field_a4c) != 0;
 }
 
 extern char g_ce94eb;    // 0xce94eb
@@ -1670,13 +1670,12 @@ extern unsigned char gLastMarkerAlpha_94d4a4; // 0x94d4a4
 // by its size (type 2 stretched 20 high); its alpha is nudged when equal to the last one rendered
 // 0x74e7d0
 void C3dMarker::Render() {
-    char* mk = (char*)this;
         char* atomic = this->atomic;
     if (!atomic)
         return;
     short type = this->type;
     RwRenderStateSet(0x14, type == 1 ? 1 : 2);
-    CMatrix* own = (CMatrix*)mk;
+    CMatrix* own = &this->mat;
     own->UpdateRW();
     CMatrix m;
     m.m_attached = 0;
@@ -1687,7 +1686,7 @@ void C3dMarker::Render() {
         rot.m_attached = 0;
         rot.m_ownsAttached = 0;
         rot.SetUnity();
-        CVector* n = (CVector*)(mk + 0x78);
+        CVector* n = &this->normal;
         if (n->x != 0.0f || n->y != 0.0f || n->z != 1.0f) {
             CVector up;
             up.x = 0.0f;
@@ -1712,12 +1711,12 @@ void C3dMarker::Render() {
     RwFrameUpdateObjects(*(void**)(atomic + 4));
     type = this->type;
     if (type == 0 || type == 5 || type == 6)
-        mk[0x5b] = (char)0xff;
-    unsigned char al = (unsigned char)mk[0x5b];
+        m_colour.a = 0xff;
+    unsigned char al = m_colour.a;
     if (al == gLastMarkerAlpha_94d4a4)
-        mk[0x5b] = al > 0x7f ? al - 1 : al + 1;
+        m_colour.a = al > 0x7f ? al - 1 : al + 1;
     *(CRGBA*)((char*)this->material + 4) = this->m_colour;
-    gLastMarkerAlpha_94d4a4 = (unsigned char)mk[0x5b];
+    gLastMarkerAlpha_94d4a4 = m_colour.a;
     Func_762a80(this->brightness);
     RwRenderStateSet(8, 0);
     if (this->type == 3)

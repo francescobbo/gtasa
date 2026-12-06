@@ -61,7 +61,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
             GiveWeapon(3, 1000, 1);
             SetPendingWeapon(0x16, 1000);
             sight = 0.0f;
-            p[0x71a] = 0x3c;
+            this->m_nWeaponAccuracy = 0x3c;
             this->m_currentWeaponSlot = 0;
             this->m_nWeaponShootingRate = 0x1e;
             break;
@@ -78,9 +78,10 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     char* intel = (char*)m_intelligence;
     *(float*)(intel + 0xc8) = 60.0f;
     *(int*)(intel + 0xc4) = 8;
-    for (int i = 0; i < 6; i++)
-        *(int*)(p + 0x7a8 + i * 4) = 0;
-    p[0x7c0] = 0;
+    field_7a8 = 0;
+    for (int i = 0; i < 5; i++)
+        field_7ac[i] = 0;
+    field_7c0 = 0;
 }
 
 // 0x5fa260 target: ??_GCCopPed@@UAEPAXI@Z

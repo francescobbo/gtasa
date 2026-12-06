@@ -17,6 +17,7 @@
 #include "Vehicle.h"
 #include "Common.h"
 #include <math.h>
+#include <stddef.h>
 #include "BaseModelInfo.h"
 #include "Speech.h"
 #include <stdlib.h>
@@ -1383,7 +1384,7 @@ leave:
 }
 
 static CTask* FleeScene_4cca(char* veh) {
-    CTask* t = new CTaskComplexCarDriveMission((int)veh, 0, 1, 2, 40.0f);
+    CTask* t = new CTaskComplexCarDriveMission((intptr_t)veh, 0, 1, 2, 40.0f);
     if (t) {
         *(void**)t = gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca;
     }

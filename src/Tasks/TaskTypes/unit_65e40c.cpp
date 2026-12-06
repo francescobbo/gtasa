@@ -17,11 +17,10 @@ int CTaskComplexEnterCar::ComputeTargetDoorOppositeToFlag() { return flag_10_0 &
 
 // 0x65e430
 void CTaskComplexEnterCar::SetVehicleFlags(CPed* ped) {
-    char* t = (char*)this;
     unsigned char f = (unsigned char)Func_674d30(m_Car, m_TargetDoor, true);
     ((CVehicle*)m_Car)->SetGettingInFlags(f);
     m_DoorFlagsSet = f;
-    t[0x28] = 1;
+    field_28 = 1;
     ((unsigned char*)m_Car)[0x485]++;
     if (field_18) {
         unsigned char g = (unsigned char)Func_674d30(m_Car, field_18, true);

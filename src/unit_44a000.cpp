@@ -436,22 +436,21 @@ void* VehicleNew(unsigned size);               // 0x71d270
 // by the model's vehicle type, position, forward, flags, upgrades and colours from the record
 // 0x44ad30
 CVehicle* CStoredCar::RestoreCar() {
-    char* r = (char*)this;
     RequestModel_408b00(this->m_wModelIndex, 8);
     for (int i = 0; i < 15; i++) {
-        short u = *(short*)(r + 0x14 + i * 2);
+        short u = m_awCarMods[i];
         if ((unsigned short)u != 0xffff)
             RequestVehicleUpgrade(u, 0);
     }
     if (gStreamingInfo[this->m_wModelIndex].loadState != 1)
         return 0;
     for (int i = 0; i < 15; i++) {
-        short u = *(short*)(r + 0x14 + i * 2);
+        short u = m_awCarMods[i];
         if ((unsigned short)u != 0xffff && !HasVehicleUpgradeLoaded(u))
             return 0;
     }
-    g_916449 = r[0x38];
-    g_916448 = r[0x37];
+    g_916449 = m_anCompsToUse[1];
+    g_916448 = m_anCompsToUse[0];
     int model = this->m_wModelIndex;
     void* m;
     CVehicle* v;
@@ -486,7 +485,7 @@ CVehicle* CStoredCar::RestoreCar() {
             v = new CAutomobile(model, 1, true);
             break;
     }
-    float px = *(float*)r, py = this->m_vPosn.y, pz = this->m_vPosn.z;
+    float px = this->m_vPosn.x, py = this->m_vPosn.y, pz = this->m_vPosn.z;
     CMatrixLink* mat = v->m_matrix;
     if (mat) {
         mat->pos.x = px;
@@ -497,8 +496,8 @@ CVehicle* CStoredCar::RestoreCar() {
         v->m_placement.y = py;
         v->m_placement.z = pz;
     }
-    float fx = (float)((signed char)r[0x3c] / 100.0), fy = (float)((signed char)r[0x3d] / 100.0),
-          fz = (float)((signed char)r[0x3e] / 100.0);
+    float fx = (float)((signed char)m_nPackedForwardX / 100.0), fy = (float)((signed char)m_nPackedForwardY / 100.0),
+          fz = (float)((signed char)m_nPackedForwardZ / 100.0);
     v->m_matrix->up.x = fx;
     v->m_matrix->up.y = fy;
     v->m_matrix->up.z = fz;
@@ -510,43 +509,43 @@ CVehicle* CStoredCar::RestoreCar() {
     v->m_matrix->at.y = 0.0f;
     v->m_matrix->at.z = 1.0f;
     v->m_driver = 0;
-    ((char*)v)[0x1d2] = r[0x36];
+    ((char*)v)[0x1d2] = m_nRadioStation;
     ((char*)v)[0x428] &= 0x7f;
     ((char*)v)[0x42a] |= 2;
     v->m_nHandlingFlags = this->m_nHandlingFlags;
     v->m_nDoorLock = 1;
     if (v->m_nVehicleType == 0)
-        ((char*)v)[0x4a8] ^= (r[0x39] ^ ((char*)v)[0x4a8]) & 7;
-    unsigned char f = r[0x10];
+        ((char*)v)[0x4a8] ^= (m_nBombType ^ ((char*)v)[0x4a8]) & 7;
+    unsigned char f = m_nStoredCarFlags;
     if (f & 1)
         v->m_physicalFlags |= 0x40000;
-    if (r[0x10] & 2)
+    if (m_nStoredCarFlags & 2)
         v->m_physicalFlags |= 0x80000;
-    if (r[0x10] & 4)
+    if (m_nStoredCarFlags & 4)
         v->m_physicalFlags |= 0x800000;
-    if (r[0x10] & 8)
+    if (m_nStoredCarFlags & 8)
         v->m_physicalFlags |= 0x100000;
-    if (r[0x10] & 0x10)
+    if (m_nStoredCarFlags & 0x10)
         v->m_physicalFlags |= 0x200000;
-    if (r[0x10] & 0x20) {
+    if (m_nStoredCarFlags & 0x20) {
         ((char*)v)[0x42e] |= 0x10;
         ((char*)v)[0x1be] = 1;
     }
-    if (r[0x10] & 0x40)
+    if (m_nStoredCarFlags & 0x40)
         v->m_nHandlingFlags |= 0x20000;
-    if (r[0x10] & 0x80)
+    if (m_nStoredCarFlags & 0x80)
         v->m_nHandlingFlags |= 0x80000;
     for (int i = 0; i < 15; i++)
-        *(short*)((char*)v + 0x43a + i * 2) = *(short*)(r + 0x14 + i * 2);
+        *(short*)((char*)v + 0x43a + i * 2) = m_awCarMods[i];
     v->Func_71d8c0();
-    v->SetRemap((signed char)r[0x3a]);
+    v->SetRemap((signed char)m_nPaintJob);
     ((char*)v)[0x428] &= 0xef;
-    ((char*)v)[0x48a] = r[0x3b];
-    ((char*)v)[0x434] = r[0x32];
-    ((char*)v)[0x435] = r[0x33];
-    ((char*)v)[0x436] = r[0x34];
+    ((char*)v)[0x48a] = m_nNitroBoosts;
+    ((char*)v)[0x434] = m_nPrimaryColor;
+    ((char*)v)[0x435] = m_nSecondaryColor;
+    ((char*)v)[0x436] = m_nTertiaryColor;
     ((char*)v)[0x42f] |= 4;
-    ((char*)v)[0x437] = r[0x35];
+    ((char*)v)[0x437] = m_nQuaternaryColor;
     (void)f;
     return v;
 }
@@ -1359,7 +1358,7 @@ int FindGarageForObject_44d5a0(char* obj); // 0x44d5a0 (alias against same-unit 
 // (type 0x2d), or tilted (flag 8; 0x10 the other way); +0x147 caches the garage, +0x170 the closed door
 // 0x44d860
 void CObject::ProcessGarageDoorBehaviour() {
-    CEntity* obj = (CEntity*)((char*)this);
+    CEntity* obj = this;
     if (((char*)obj)[0x147] < 0)
         ((char*)obj)[0x147] = (char)FindGarageForObject_44d5a0(((char*)obj));
     signed char idx = ((char*)obj)[0x147];
@@ -2328,21 +2327,20 @@ extern char gScriptSpace_4503[]; // 0xac12d0
 // +0x14, shown +0x3e); +0x150 something is shown
 // 0x4503a0
 void COnscreenTimer::ProcessForDisplay() {
-    char* t = (char*)this;
     int max;
     int n;
     if (!gHudOn)
         return;
-    t[0x150] = 0;
-    t[0x38] = 0;
-    if (*(int*)t) {
-        int ms = *(int*)(gScriptSpace_4503 + *(int*)t);
+    m_bDisplay = 0;
+    m_Clock.m_bEnabled = 0;
+    if (m_Clock.m_nVarId) {
+        int ms = *(int*)(gScriptSpace_4503 + m_Clock.m_nVarId);
         int s = ms / 1000;
-        sprintf(t + 0xe, "%02d:%02d", s / 60 % 100, s % 60);
-        t[0x38] = 1;
-        t[0x150] = 1;
+        sprintf(m_Clock.m_szDisplayedText, "%02d:%02d", s / 60 % 100, s % 60);
+        m_Clock.m_bEnabled = 1;
+        m_bDisplay = 1;
     }
-    char* c = t + 0x40;
+    char* c = (char*)m_aCounters;
     for (n = 4; n; n--, c += 0x44) {
         c[0x3e] = 0;
         if (!*(int*)c)
@@ -2362,31 +2360,30 @@ void COnscreenTimer::ProcessForDisplay() {
                 break;
         }
         c[0x3e] = 1;
-        t[0x150] = 1;
+        m_bDisplay = 1;
     }
 }
 
 // 0x4504d0
 void COnscreenTimer::Process() {
-    char* b = (char*)this;
-    if (gReplayMode == 1 || b[0x151])
+    if (gReplayMode == 1 || m_bPaused)
         return;
-    int off = *(int*)b;
+    int off = m_Clock.m_nVarId;
     if (!off)
         return;
     int old = *(int*)(gScriptSpace_ac12d0 + off);
     int dt = (int)(gTimeStep / 50.0 * 1000.0);
     unsigned secs = old / 1000;
-    if (!b[0x39]) {
+    if (!m_Clock.m_nTimerDirection) {
         *(int*)(gScriptSpace_ac12d0 + off) = old + dt;
         return;
     }
     *(int*)(gScriptSpace_ac12d0 + off) = old - dt;
-    if (*(int*)(gScriptSpace_ac12d0 + *(int*)b) < 0) {
-        *(int*)(gScriptSpace_ac12d0 + *(int*)b) = 0;
-        *(int*)b = 0;
-        b[4] = 0;
-        b[0x38] = 0;
+    if (*(int*)(gScriptSpace_ac12d0 + m_Clock.m_nVarId) < 0) {
+        *(int*)(gScriptSpace_ac12d0 + m_Clock.m_nVarId) = 0;
+        m_Clock.m_nVarId = 0;
+        m_Clock.m_szDescriptionTextKey[0] = 0;
+        m_Clock.m_bEnabled = 0;
         return;
     }
     if (secs < this->m_Clock.m_nClockBeepCountdownSecs && !gCameraWideScreenOn)
@@ -2543,19 +2540,18 @@ void RwFree(void* p); // 0x778680
 // +0xb64, link flags +0xc84)
 // 0x4509e0
 void CPathFind::UnLoadNodes(int area) {
-    char* s = (char*)this;
-    if (*(void**)(s + 0x804 + area * 4)) RwFree(*(void**)(s + 0x804 + area * 4));
-    if (*(void**)(s + 0x924 + area * 4)) RwFree(*(void**)(s + 0x924 + area * 4));
-    if (*(void**)(s + 0xa44 + area * 4)) RwFree(*(void**)(s + 0xa44 + area * 4));
-    if (*(void**)(s + 0xda4 + area * 4)) RwFree(*(void**)(s + 0xda4 + area * 4));
-    if (*(void**)(s + 0xb64 + area * 4)) RwFree(*(void**)(s + 0xb64 + area * 4));
-    if (*(void**)(s + 0xc84 + area * 4)) RwFree(*(void**)(s + 0xc84 + area * 4));
-    *(void**)(s + 0x804 + area * 4) = 0;
-    *(void**)(s + 0x924 + area * 4) = 0;
-    *(void**)(s + 0xa44 + area * 4) = 0;
-    *(void**)(s + 0xda4 + area * 4) = 0;
-    *(void**)(s + 0xb64 + area * 4) = 0;
-    *(void**)(s + 0xc84 + area * 4) = 0;
+    if (m_pPathNodes[area]) RwFree(m_pPathNodes[area]);
+    if (m_pNaviNodes[area]) RwFree(m_pNaviNodes[area]);
+    if (m_pNodeLinks[area]) RwFree(m_pNodeLinks[area]);
+    if (m_pNaviLinks[area]) RwFree(m_pNaviLinks[area]);
+    if (m_pLinkLengths[area]) RwFree(m_pLinkLengths[area]);
+    if (m_pPathIntersections[area]) RwFree(m_pPathIntersections[area]);
+    m_pPathNodes[area] = 0;
+    m_pNaviNodes[area] = 0;
+    m_pNodeLinks[area] = 0;
+    m_pNaviLinks[area] = 0;
+    m_pLinkLengths[area] = 0;
+    m_pPathIntersections[area] = 0;
 }
 
 // 0x450aa0
@@ -2612,15 +2608,14 @@ void CPathFind::UnMarkAllRoadNodesAsDontWander() {
 // or there is no such link)
 // 0x450d70
 bool CPathFind::LinkFlag2_450d70(unsigned a, unsigned b) {
-    char* self = (char*)this;
-    char** nodes = (char**)(self + 0x804);
+    char** nodes = m_pPathNodes;
     if (!nodes[a & 0xffff] || !nodes[b & 0xffff])
         return false;
     char* n = nodes[a & 0xffff] + (a >> 16) * 0x1c;
     for (short k = 0; k < (n[0x18] & 0xf); k++) {
-        short* l = (short*)(*(char**)(self + 0xa44 + (a & 0xffff) * 4) + (k + *(short*)(n + 0x10)) * 4);
+        short* l = (short*)(m_pNodeLinks[a & 0xffff] + (k + *(short*)(n + 0x10)) * 4);
         if (l[0] == (short)b && l[1] == (short)(b >> 16))
-            return (*(unsigned char*)(*(char**)(self + 0xc84 + (a & 0xffff) * 4) + *(short*)(n + 0x10) + k) >> 1) & 1;
+            return (*(unsigned char*)(m_pPathIntersections[a & 0xffff] + *(short*)(n + 0x10) + k) >> 1) & 1;
     }
     return false;
 }
@@ -2628,15 +2623,14 @@ bool CPathFind::LinkFlag2_450d70(unsigned a, unsigned b) {
 // bit 0 of the link flags (+0xc84) of the link from node a to node b
 // 0x4510d0
 bool CPathFind::LinkFlag1_4510d0(unsigned a, unsigned b) {
-    char* self = (char*)this;
-    char** nodes = (char**)(self + 0x804);
+    char** nodes = m_pPathNodes;
     if (!nodes[a & 0xffff] || !nodes[b & 0xffff])
         return false;
     char* n = nodes[a & 0xffff] + (a >> 16) * 0x1c;
     for (short k = 0; k < (n[0x18] & 0xf); k++) {
-        short* l = (short*)(*(char**)(self + 0xa44 + (a & 0xffff) * 4) + (k + *(short*)(n + 0x10)) * 4);
+        short* l = (short*)(m_pNodeLinks[a & 0xffff] + (k + *(short*)(n + 0x10)) * 4);
         if (l[0] == (short)b && l[1] == (short)(b >> 16))
-            return *(unsigned char*)(*(char**)(self + 0xc84 + (a & 0xffff) * 4) + *(short*)(n + 0x10) + k) & 1;
+            return *(unsigned char*)(m_pPathIntersections[a & 0xffff] + *(short*)(n + 0x10) + k) & 1;
     }
     return false;
 }
@@ -2666,12 +2660,12 @@ void CPathFind::AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, flo
     unsigned short ia = (unsigned short)a, ib = (unsigned short)b;
     if (ia == 0xffff)
         return;
-    char** sa = (char**)((char*)this + 0x804) + ia;
+    char** sa = m_pPathNodes + ia;
     if (!*(int*)sa)
         return;
     if (ib == 0xffff)
         return;
-    char** sb = (char**)((char*)this + 0x804) + ib;
+    char** sb = m_pPathNodes + ib;
     if (!*(int*)sb)
         return;
     unsigned char* na = (unsigned char*)*sa + (a >> 16) * 0x1c;
@@ -2685,12 +2679,12 @@ void CPathFind::AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, flo
 // a car path link's lane width from its lane counts (+0xb bits 0-2 / 3-5) or its width byte (+0xa)
 // 0x451470
 float CCarPathLink::OneWayLaneOffset() {
-    unsigned char f = ((unsigned char*)this)[0xb];
+    unsigned char f = field_b;
     if (!(f & 7))
         return 0.5 - ((f >> 3) & 7) * 0.5;
     if (!(f & 0x38))
         return 0.5 - (f & 7) * 0.5;
-    return ((unsigned char*)this)[0xa] / 86.4000015258789 + 0.5;
+    return field_a / 86.4000015258789 + 0.5;
 }
 
 // marks the path node areas (750 m squares from -3000) within r of (x, y)
@@ -2882,7 +2876,7 @@ void CPathFind::Func_451fa0() {
 void CPathFind::TrimRouteStart(CVector position, unsigned* route, short* count) {
     if (*count < 2)
         return;
-    char** areas = (char**)((char*)this + 0x804);
+    char** areas = m_pPathNodes;
     if (!areas[route[0] & 0xffff])
         return;
     if (!areas[route[1] & 0xffff])
@@ -2917,7 +2911,6 @@ float GroundZ(float x, float y, float z, bool* found, void* e);                 
 bool CPathFind::GeneratePedCreationCoors(float px, float py, float minR, float maxR, float minOff,
                                          float maxOff, CVector* out, int* nodeA, int* nodeB, float* t,
                                          bool anyNodes, int cam) {
-    char* self = (char*)this;
     float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
     int density = (int)(r * 15.0);
     float farDist = (float)(maxR + 30.0);
@@ -2931,11 +2924,11 @@ bool CPathFind::GeneratePedCreationCoors(float px, float py, float minR, float m
     if (ay >= 7)
         ay = 7;
     int area = ax + ay * 8;
-    char** nodes = (char**)(self + 0x804);
-    int* numPed = (int*)(self + 0x11e4);
-    int* firstPed = (int*)(self + 0x10c4);
-    char** linkFlags = (char**)(self + 0xc84);
-    unsigned** links = (unsigned**)(self + 0xa44);
+    char** nodes = m_pPathNodes;
+    int* numPed = m_anNumPedNodes;
+    int* firstPed = m_anNumVehicleNodes;
+    char** linkFlags = m_pPathIntersections;
+    unsigned** links = (unsigned**)m_pNodeLinks;
     for (int tries = 0; tries < 300; tries++) {
         if (!nodes[area] || !numPed[area])
             continue;
@@ -3056,7 +3049,7 @@ float CPathFind::CalcRoadDensity(float x, float y) {
 float CPathFind::DistToNodeLinks(const char* node, CVector pos) {
     float best = 999999.875f;
     for (int i = 0; i < ((unsigned char)node[0x18] & 0xf); i++) {
-        unsigned l = (*(unsigned**)((char*)this + 0xa44 + *(unsigned short*)(node + 0x12) * 4))[*(short*)(node + 0x10) + i];
+        unsigned l = ((unsigned**)m_pNodeLinks)[*(unsigned short*)(node + 0x12)][*(short*)(node + 0x10) + i];
         char* nodes = NodesOf((unsigned short)l);
         if (!nodes)
             continue;
@@ -3252,14 +3245,13 @@ CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector pos, int t
 // the node's loaded links to nodes whose +0x1a type (high nibble) is not 1 or 2
 // 0x454000
 int CPathFind::CountNeighboursToBeSwitchedOff(char* node) {
-    char* self = (char*)this;
     int n = 0;
     int cnt = (unsigned char)node[0x18] & 0xf;
     if (cnt > 0) {
-        unsigned* l = &(*(unsigned**)(self + 0xa44 + *(unsigned short*)(node + 0x12) * 4))[*(short*)(node + 0x10)];
+        unsigned* l = &((unsigned**)m_pNodeLinks)[*(unsigned short*)(node + 0x12)][*(short*)(node + 0x10)];
         do {
             unsigned v = *l;
-            char** tab = (char**)(self + 0x804);
+            char** tab = m_pPathNodes;
             if (!tab[(unsigned short)v])
                 continue;
             unsigned char t = (unsigned char)tab[(unsigned short)v][(v >> 16) * 0x1c + 0x1a] >> 4;
@@ -3294,7 +3286,7 @@ CVector* CPathFind::TakeWidthIntoAccountForWandering(CVector* out, unsigned addr
 // priority; areas no longer needed are removed
 // 0x4544d0
 void CPathFind::UnloadAll() {
-    void** nodes = (void**)((char*)this + 0x804);
+    void** nodes = (void**)m_pPathNodes;
     for (int x = 0; x < 8; ++x) {
         for (int y = 0; y < 8; ++y) {
             int area = y * 8 + x;
@@ -3331,9 +3323,8 @@ void CPathFind::UpdateStreaming(char force) {
         CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
         MarkRegionsForCoors_4514f0(p->x, p->y, p->z, 300.0f);
     }
-    char* b = (char*)this;
-    if (b[0x3c6c]) {
-        float* r = (float*)(b + 0x3c70);
+    if (m_loadAreaRequestPending) {
+        float* r = &m_loadAreaRequestMinX;
         int x0 = PathAreaD_4514((r[0] - -3000.0) / 750.0);
         int x1 = PathAreaD_4514((r[1] - -3000.0) / 750.0);
         int y0 = PathAreaD_4514((r[2] - -3000.0) / 750.0);
@@ -3358,12 +3349,11 @@ void CPathFind::UpdateStreaming(char force) {
 // a vehicle node with flag 0x80 (+0x18) within radius (2D) of pos
 // 0x4549a0
 bool CPathFind::IsWaterNodeNearby(CVector pos, float radius) {
-    char* self = (char*)this;
     for (int area = 0; area < 0x40; area++) {
-        char* nodes = *(char**)(self + 0x804 + area * 4);
+        char* nodes = m_pPathNodes[area];
         if (!nodes)
             continue;
-        int count = *(int*)(self + 0x10c4 + area * 4);
+        int count = m_anNumVehicleNodes[area];
         for (int i = 0; i < count; i++) {
             char* n = nodes + i * 0x1c;
             if (!(n[0x18] & 0x80))
@@ -3390,9 +3380,8 @@ extern CNodeAddress g_9ea710[5000]; // 0x9ea710 (defined below) nodes whose dist
 void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes,
                              short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode,
                              float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water) {
-    char* self = (char*)this;
-    char** nodes = (char**)(self + 0x804);
-    char** buckets = (char**)(self + 4);
+    char** nodes = m_pPathNodes;
+    char** buckets = (char**)m_pathFindHashTable;
     int& count = this->m_totalNumNodesInPathFindHashTable;
     count = 0;
     unsigned sAddr;
@@ -3439,17 +3428,17 @@ void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, uns
                         for (int k = 0; k < (n[0x18] & 0xf); k++) {
                             unsigned short area = *(unsigned short*)(n + 0x12);
                             int li = *(short*)(n + 0x10) + k;
-                            unsigned la = (*(unsigned**)(self + 0xa44 + area * 4))[li];
+                            unsigned la = ((unsigned**)m_pNodeLinks)[area][li];
                             if (!nodes[la & 0xffff])
                                 continue;
                             char* o = nodes[la & 0xffff] + (la >> 16) * 0x1c;
                             bool blocked = false;
                             short hi = (short)(la >> 16);
                             if (checkLanes) {
-                                unsigned short navi = (*(unsigned short**)(self + 0xda4 + area * 4))[li];
+                                unsigned short navi = ((unsigned short**)m_pNaviLinks)[area][li];
                                 unsigned na = navi >> 10;
                                 if (nodes[na]) {
-                                    char* nn = *(char**)(self + 0x924 + na * 4) + (navi & 0x3ff) * 0xe;
+                                    char* nn = m_pNaviNodes[na] + (navi & 0x3ff) * 0xe;
                                     unsigned char lanes;
                                     if (*(short*)(nn + 4) == (short)la && *(short*)(nn + 6) == hi)
                                         lanes = (unsigned char)nn[0xb] >> 3;
@@ -3462,7 +3451,7 @@ void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, uns
                             if ((short)forbidden == (short)la && (short)(forbidden >> 16) == hi)
                                 blocked = true;
                             if (((signed char)(o[0x18] ^ n[0x18]) >= 0 || anyDir) && !blocked) {
-                                int d = *(unsigned char*)(*(char**)(self + 0xb64 + area * 4) + li) + *(short*)(n + 0xe);
+                                int d = *(unsigned char*)(m_pLinkLengths[area] + li) + *(short*)(n + 0xe);
                                 if (d < *(short*)(o + 0xe)) {
                                     if (*(short*)(o + 0xe) != 0x7ffe) {
                                         **(char***)(o + 4) = *(char**)o;
@@ -3503,11 +3492,11 @@ void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, uns
                             for (int k = 0; k < (t[0x18] & 0xf); k++) {
                                 unsigned short area = *(unsigned short*)(t + 0x12);
                                 int li = *(short*)(t + 0x10) + k;
-                                unsigned la = (*(unsigned**)(self + 0xa44 + area * 4))[li];
+                                unsigned la = ((unsigned**)m_pNodeLinks)[area][li];
                                 if (!nodes[la & 0xffff])
                                     continue;
                                 char* o = nodes[la & 0xffff] + (la >> 16) * 0x1c;
-                                if (*(short*)(t + 0xe) - *(unsigned char*)(*(char**)(self + 0xb64 + area * 4) + li) == *(short*)(o + 0xe)) {
+                                if (*(short*)(t + 0xe) - *(unsigned char*)(m_pLinkLengths[area] + li) == *(short*)(o + 0xe)) {
                                     outNodes[(*outCount)++] = *(unsigned*)(o + 0x12);
                                     t = o;
                                     break;
@@ -3541,9 +3530,8 @@ void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, uns
 // 0x4557c0
 void CPathFind::FindNextNodeWandering(unsigned type, float x, float y, float z, unsigned* cur, unsigned* next,
                                       unsigned char heading, char* dir) {
-    char* self = (char*)this;
-    char** nodes = (char**)(self + 0x804);
-    unsigned** links = (unsigned**)(self + 0xa44);
+    char** nodes = m_pPathNodes;
+    unsigned** links = (unsigned**)m_pNodeLinks;
     unsigned orig = 0xffff;
     unsigned addr;
     if (!cur || (unsigned short)(orig = addr = *cur) == 0xffff) {
@@ -3661,7 +3649,7 @@ void CPathFind::FindNodePairClosestToCoors(CVector pos, CNodeAddress* first, CNo
             continue;
         unsigned char* n0 = (unsigned char*)NodesOf(n[0] & 0xffff) + (n[0] >> 16) * 0x1c;
         int cnt = n0[0x18] & 0xf;
-        short* l = (short*)(*(char**)((char*)this + 0xa44 + (n[0] & 0xffff) * 4) + *(short*)(n0 + 0x10) * 4);
+        short* l = (short*)(m_pNodeLinks[n[0] & 0xffff] + *(short*)(n0 + 0x10) * 4);
         int i;
         for (i = 0; i < cnt; i++, l += 2)
             if (l[0] == (short)n[k] && l[1] == (short)(n[k] >> 16))
@@ -3686,10 +3674,9 @@ void CPathFind::SwitchOffNodeAndNeighbours(char* node, char** next1, char** next
         *next2 = 0;
     if (CountNeighboursToBeSwitchedOff(node) >= 3)
         return;
-    char* self = (char*)this;
     for (int k = 0; k < (node[0x18] & 0xf); k++) {
-        unsigned la = (*(unsigned**)(self + 0xa44 + *(unsigned short*)(node + 0x12) * 4))[*(short*)(node + 0x10) + k];
-        char* a = *(char**)(self + 0x804 + (la & 0xffff) * 4);
+        unsigned la = ((unsigned**)m_pNodeLinks)[*(unsigned short*)(node + 0x12)][*(short*)(node + 0x10) + k];
+        char* a = m_pPathNodes[la & 0xffff];
         if (!a)
             continue;
         char* o = a + (la >> 16) * 0x1c;
@@ -3780,22 +3767,22 @@ void CPathFind::LoadNodes(void* stream, int area) {
     RwStreamRead(stream, &Count(0x11e4, area), 4);
     RwStreamRead(stream, &Count(0x1304, area), 4);
     RwStreamRead(stream, &Count(0x1424, area), 4);
-    char** nodes = (char**)((char*)this + 0x804 + area * 4);
+    char** nodes = &m_pPathNodes[area];
     if (Count(0xfa4, area)) {
         *nodes = (char*)RwMalloc(Count(0xfa4, area) * 0x1c, 0);
         RwStreamRead(stream, *nodes, Count(0xfa4, area) * 0x1c);
     } else
         *nodes = (char*)RwMalloc(0x1c, 0);
-    void** navi = (void**)((char*)this + 0x924 + area * 4);
+    void** navi = (void**)&m_pNaviNodes[area];
     if (Count(0x1304, area)) {
         *navi = RwMalloc(Count(0x1304, area) * 0xe, 0);
         RwStreamRead(stream, *navi, Count(0x1304, area) * 0xe);
     } else
         *navi = 0;
-    void** links = (void**)((char*)this + 0xa44 + area * 4);
-    void** l2 = (void**)((char*)this + 0xda4 + area * 4);
-    void** l3 = (void**)((char*)this + 0xb64 + area * 4);
-    void** l4 = (void**)((char*)this + 0xc84 + area * 4);
+    void** links = (void**)&m_pNodeLinks[area];
+    void** l2 = (void**)&m_pNaviLinks[area];
+    void** l3 = (void**)&m_pLinkLengths[area];
+    void** l4 = (void**)&m_pPathIntersections[area];
     int nl = Count(0x1424, area);
     if (nl) {
         *links = RwMalloc(nl * 4 + 0x300, 0);
@@ -3818,12 +3805,12 @@ void CPathFind::LoadNodes(void* stream, int area) {
     }
 
     for (int i = 0; i < this->m_nNumNodeSwitches; i++) {
-        float* b = (float*)((char*)this + 0x356c + i * 0x1c);
+        float* b = (float*)&m_aNodeSwitches[i];
         unsigned char* f = (unsigned char*)(b + 6);
         SwitchNodesInBox(b[0], b[1], b[2], b[3], b[4], b[5], f[0], f[1], area, 0);
     }
 
-    int* p = (int*)((char*)this + 0x1544 + area * 0x40);
+    int* p = &field_1544[area * 16];
     for (int i = 0; i < 16; i++, p++) {
         p[0x400] = -1;
         *p = -1;
@@ -3838,7 +3825,7 @@ void CPathFind::SwitchRoadsInArea(float x0, float x1, float y0, float y1, float 
     for (int a = 0; a < 0x40; a++)
         SwitchNodesInBox(x0, x1, y0, y1, z0, z1, off, vehicleNodes, a, c);
     int& n = this->m_nNumNodeSwitches;
-    float (*r)[7] = (float (*)[7])((char*)this + 0x356c);
+    float (*r)[7] = (float (*)[7])m_aNodeSwitches;
     for (int i = 0; i < n; i++)
         if (x0 <= r[i][0] && y0 <= r[i][2] && z0 <= r[i][4] && r[i][1] <= x1 && r[i][3] <= y1 && r[i][5] <= z1) {
             for (int k = i; k < n - 1; k++)
@@ -4908,44 +4895,42 @@ void Func_44d740(unsigned int param_1) {
 
 // 0x450200
 void COnscreenCounterEntry::ProcessForDisplayCounter(unsigned int param_2) {
-    int* param_1 = (int*)this;
-    int val = *(int*)(gD44a_ac12d0 + *param_1);
+    int val = *(int*)(gD44a_ac12d0 + m_nVarId);
     unsigned int uVar1 = (val < 0) ? 0u : (unsigned int)val;
     unsigned short hw = (unsigned short)param_2;
     unsigned int uVar2;
     if (hw == 2) {
-        uVar2 = *(unsigned int*)(gD44a_ac12d0 + param_1[1]);
+        uVar2 = *(unsigned int*)(gD44a_ac12d0 + m_nMaxVarValue);
     } else {
         uVar2 = param_2;
     }
     int w = hw;
     if (w < 0) return;
     if (w > 1) {
-        if (w == 2) sprintf((char*)(param_1 + 5), "%d / %d", uVar1, uVar2);
+        if (w == 2) sprintf(m_szDisplayedText, "%d / %d", uVar1, uVar2);
     } else {
-        sprintf((char*)(param_1 + 5), "%d", uVar1);
+        sprintf(m_szDisplayedText, "%d", uVar1);
     }
 }
 
 // 0x450280
 void COnscreenTimerEntry::Process() {
-    int* param_1 = (int*)this;
-    int iVar1 = *param_1;
+    int iVar1 = m_nVarId;
     if (iVar1 != 0) {
         int iVar2 = *(int*)(gD44a_ac12d0 + iVar1);
         int local_10 = (int)(long long)(gD44a_c0fd50 / gD44a_8a1d38 * gD44a_8a1ee0);
-        if (*(char*)((intptr_t)param_1 + 0x39) == '\0') {
+        if (m_nTimerDirection == '\0') {
             *(int*)(gD44a_ac12d0 + iVar1) = iVar2 + local_10;
         } else {
             *(int*)(gD44a_ac12d0 + iVar1) = iVar2 - local_10;
-            if (*(int*)(gD44a_ac12d0 + *param_1) < 0) {
-                *(unsigned int*)(gD44a_ac12d0 + *param_1) = 0;
-                *param_1 = 0;
+            if (*(int*)(gD44a_ac12d0 + m_nVarId) < 0) {
+                *(unsigned int*)(gD44a_ac12d0 + m_nVarId) = 0;
+                m_nVarId = 0;
                 this->m_szDescriptionTextKey[0] = 0;
                 this->m_szDisplayedText[0] = 0;
                 return;
             }
-            if (((unsigned int)(iVar2 / 1000) < (unsigned int)param_1[0xf]) && (gCameraWideScreenOn == '\0')) {
+            if (((unsigned int)(iVar2 / 1000) < (unsigned int)m_nClockBeepCountdownSecs) && (gCameraWideScreenOn == '\0')) {
                 AudioEngine.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
                 return;
             }

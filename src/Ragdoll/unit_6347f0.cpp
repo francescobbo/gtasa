@@ -14,8 +14,8 @@
 
 // Unit 0x6347f0-0x6355d0 (split from unit_627771.cpp; start: medium objmap boundary).
 // an entry of the 128 x 0x98 array at 0xc9d5c8 (built by the vector ctor iterator, dtor 0x634840)
-void Func_634d80(void* src, CVector* out);      // 0x634d80
-void Func_635230(CVector* angles, float* quat); // 0x635230
+void Func_634d80(RtQuat* src, CVector* out);      // 0x634d80
+void Func_635230(CVector* angles, RtQuat* quat); // 0x635230
 extern char g_946361_635;                       // 0x946361
 // 0x6347f0
 CIKBone::CIKBone() {}
@@ -65,38 +65,36 @@ void CIKBone::Func_634980(float a0) { field_94 = a0; }
 
 // 0x634990
 void CIKBone::Func_634990(void* parent) {
-    char* q = (char*)this;
-    float* qt = (float*)(q + 0x10);
-    float s = 2.0 / (qt[1] * qt[1] + qt[0] * qt[0] + qt[2] * qt[2] + qt[3] * qt[3]);
-    float xs = qt[0] * s;
-    float ys = s * qt[1];
-    float zs = s * qt[2];
-    float wx = qt[3] * xs;
-    float wy = qt[3] * ys;
-    float wz = qt[3] * zs;
-    float xx = qt[0] * xs;
-    float yy = ys * qt[1];
-    float zz = qt[2] * zs;
-    float yz = zs * qt[1];
-    float xz = xs * qt[2];
-    float xy = ys * qt[0];
+    float s = 2.0 / (quat.y * quat.y + quat.x * quat.x + quat.z * quat.z + quat.w * quat.w);
+    float xs = quat.x * s;
+    float ys = s * quat.y;
+    float zs = s * quat.z;
+    float wx = quat.w * xs;
+    float wy = quat.w * ys;
+    float wz = quat.w * zs;
+    float xx = quat.x * xs;
+    float yy = ys * quat.y;
+    float zz = quat.z * zs;
+    float yz = zs * quat.y;
+    float xz = xs * quat.z;
+    float xy = ys * quat.x;
     RwMatrix m;
     m.right.x = 1.0f - (yy + zz);
     m.right.y = xy + wz;
-    m.pos.x = qt[4];
-    m.pos.y = qt[5];
+    m.pos.x = pos[0];
+    m.pos.y = pos[1];
     m.right.z = xz - wy;
     m.up.x = xy - wz;
     m.flags = 3;
-    m.pos.z = qt[6];
+    m.pos.z = pos[2];
     m.up.y = 1.0f - (zz + xx);
     m.up.z = yz + wx;
     m.at.x = xz + wy;
     m.at.y = yz - wx;
     m.at.z = 1.0f - (xx + yy);
-    RwMatrixMultiply(q + 0x3c, &m, parent);
+    RwMatrixMultiply(matrix, &m, parent);
     for (CIKBone* c = (CIKBone*)field_30.head; c; c = (((CIKBone*)c->field_0.next)))
-        c->Func_634990(q + 0x3c);
+        c->Func_634990(matrix);
 }
 
 void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
@@ -114,7 +112,6 @@ float Func_634b00(float a0, float a1) { return atan2(a0, a1); }
 
 // 0x634b20
 void CIKBone::Func_634b20(float blend) {
-    char* q = (char*)this;
     if (blend >= 1.0f) {
         *this->field_c = this->quat;
         return;
@@ -157,13 +154,12 @@ int Func_634d50(int id) {
 // a quaternion (x, y, z, w) to Euler angles in degrees (x, y, z); at y = +-90 degrees x from the other
 // terms and z 0
 // 0x634d80
-void Func_634d80(void* src, CVector* out) {
-    float* qt = (float*)src;
-    float m00 = 1.0f - 2.0f * qt[1] * qt[1] - 2.0f * qt[2] * qt[2];
-    float m01 = 2.0f * qt[0] * qt[1] + 2.0f * qt[3] * qt[2];
-    float m02 = 2.0f * qt[0] * qt[2] - 2.0f * qt[3] * qt[1];
-    float m12 = 2.0f * qt[1] * qt[2] + 2.0f * qt[3] * qt[0];
-    float m22 = 1.0f - 2.0f * qt[0] * qt[0] - 2.0f * qt[1] * qt[1];
+void Func_634d80(RtQuat* src, CVector* out) {
+    float m00 = 1.0f - 2.0f * src->y * src->y - 2.0f * src->z * src->z;
+    float m01 = 2.0f * src->x * src->y + 2.0f * src->w * src->z;
+    float m02 = 2.0f * src->x * src->z - 2.0f * src->w * src->y;
+    float m12 = 2.0f * src->y * src->z + 2.0f * src->w * src->x;
+    float m22 = 1.0f - 2.0f * src->x * src->x - 2.0f * src->y * src->y;
     float s = -m02;
     float c = (float)sqrt(1.0f - s * s);
     out->y = (float)RAD2DEG_634((float)atan2(s, c));
@@ -171,8 +167,8 @@ void Func_634d80(void* src, CVector* out) {
         out->x = (float)RAD2DEG_634((float)atan2((float)(m12 / c), (float)(m22 / c)));
         out->z = (float)RAD2DEG_634((float)atan2((float)(m01 / c), (float)(m00 / c)));
     } else {
-        float a = 1.0f - 2.0f * qt[0] * qt[0] - 2.0f * qt[2] * qt[2];
-        float b = 2.0f * qt[1] * qt[2] - 2.0f * qt[3] * qt[0];
+        float a = 1.0f - 2.0f * src->x * src->x - 2.0f * src->z * src->z;
+        float b = 2.0f * src->y * src->z - 2.0f * src->w * src->x;
         out->x = (float)RAD2DEG_634((float)atan2(-b, a));
         out->z = (float)RAD2DEG_634((float)atan2(0.0f, 1.0f));
     }
@@ -203,13 +199,12 @@ void CIKBone::Func_6350a0() {
     if (r >= g_945e60 + 32)
         i = -1;
     CIKBoneRec rec = g_945e60[i];
-    float* f = (float*)((char*)this + 0x7c);
-    f[0] = rec.c[0] - rec.lo0;
-    f[1] = rec.c[1] - rec.lo1;
-    f[2] = rec.c[2] - rec.lo2;
-    f[3] = rec.c[0] + rec.hi0;
-    f[4] = rec.c[1] + rec.hi1;
-    f[5] = rec.c[2] + rec.hi2;
+    field_7c = rec.c[0] - rec.lo0;
+    field_80 = rec.c[1] - rec.lo1;
+    field_84 = rec.c[2] - rec.lo2;
+    field_88 = rec.c[0] + rec.hi0;
+    field_8c = rec.c[1] + rec.hi1;
+    field_90 = rec.c[2] + rec.hi2;
 }
 
 // unless 0x946361: the angles of the +0x10 data (0x634d80) become both limits (+0x7c.. / +0x88..) of the
@@ -219,8 +214,7 @@ void CIKBone::Func_6351c0(bool x, bool y, bool z) {
     if (g_946361_635)
         return;
     CVector v;
-    char* q = (char*)this;
-    Func_634d80(q + 0x10, &v);
+    Func_634d80(&quat, &v);
     if (x) {
         this->field_88 = v.x;
         this->field_7c = v.x;
@@ -237,7 +231,7 @@ void CIKBone::Func_6351c0(bool x, bool y, bool z) {
 
 // Euler angles in degrees to a quaternion (x, y, z, w), divided by its squared length (sic: no sqrt)
 // 0x635230
-void Func_635230(CVector* angles, float* quat) {
+void Func_635230(CVector* angles, RtQuat* quat) {
     float hx = (float)(angles->x * PI * 0.0055555556900799274);
     hx = (float)(hx * 0.5);
     float hy = (float)(angles->y * PI * 0.0055555556900799274);
@@ -252,10 +246,10 @@ void Func_635230(CVector* angles, float* quat) {
     float z = cy * b - sy * c;
     float w = cy * a + sy * d;
     float n = x * x + y * y + z * z + w * w;
-    quat[0] = x / n;
-    quat[1] = y / n;
-    quat[2] = z / n;
-    quat[3] = w / n;
+    quat->x = x / n;
+    quat->y = y / n;
+    quat->z = z / n;
+    quat->w = w / n;
 }
 
 // 0x6353c0
@@ -276,16 +270,13 @@ bool CIKBone::Func_6353c0(int id, int* src) {
 // towards the record's centre as |x| nears 45 degrees; back into the quaternion (0x635230)
 // 0x635420
 void CIKBone::Func_635420(float unused) {
-    char* q = (char*)this;
     CVector v;
-    Func_634d80(q + 0x10, &v);
-    float* lo = (float*)(q + 0x7c);
-    float* hi = (float*)(q + 0x88);
-    if (lo[0] > v.x) v.x = lo[0];
-    if (v.x > hi[0]) v.x = hi[0];
-    if (lo[1] > v.y) v.y = lo[1];
-    if (v.y > hi[1]) v.y = hi[1];
-    float zlo = lo[2], zhi = hi[2];
+    Func_634d80(&quat, &v);
+    if (field_7c > v.x) v.x = field_7c;
+    if (v.x > field_88) v.x = field_88;
+    if (field_80 > v.y) v.y = field_80;
+    if (v.y > field_8c) v.y = field_8c;
+    float zlo = field_84, zhi = field_90;
     if (this->field_8 == 5) {
         int i = 0;
         CIKBoneRec* r;
@@ -304,7 +295,7 @@ void CIKBone::Func_635420(float unused) {
     }
     if (zlo > v.z) v.z = zlo;
     if (v.z > zhi) v.z = zhi;
-    Func_635230(&v, (float*)(q + 0x10));
+    Func_635230(&v, &quat);
 }
 
 // 0x634890

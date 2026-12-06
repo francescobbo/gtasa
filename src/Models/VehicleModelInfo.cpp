@@ -278,7 +278,7 @@ void RwFrameForAllObjects_4d1(void* frame, int (*cb)(int, int), int data); // 0x
 // atomic flags of a vehicle component from its frame-table flags (and the handling model flags)
 // 0x4d1f10
 void CVehicleModelInfo::SetComponentFlags_4d1f10(void* frame, unsigned f) {
-    unsigned hf = *(unsigned*)(gHandling_caca24[*((unsigned char*)this + 0x4a)] + 0xcc);
+    unsigned hf = *(unsigned*)(gHandling_caca24[(unsigned char)m_nHandlingId] + 0xcc);
     if (f & 0x1000)
         RwFrameForAllObjects_4d1(frame, Func_4d1e90, 0x80);
     if (f & 0x400000)
@@ -587,7 +587,7 @@ void CVehicleModelInfo::ChooseVehicleColour(char* c1, char* c2, char* c3, char* 
     *c4 = m_anQuaternaryColours[m_nLastColorVariation];
     if (m_nNumColorVariations > 1) {
         CVehicle* v = (CVehicle*)(FindPlayerVehicle(-1, false));
-        if (v && ((char*)gModelInfos[v->m_modelIndex]) == (char*)this && ((char*)v)[0x434] == *c1 && ((char*)v)[0x435] == *c2 && ((char*)v)[0x436] == *c3 && ((char*)v)[0x437] == *c4) {
+        if (v && ((char*)gModelInfos[v->m_modelIndex]) == (char*)(CBaseModelInfo*)this &&((char*)v)[0x434] == *c1 && ((char*)v)[0x435] == *c2 && ((char*)v)[0x436] == *c3 && ((char*)v)[0x437] == *c4) {
             m_nLastColorVariation = (unsigned char)((int)(m_nLastColorVariation + inc) % (int)m_nNumColorVariations);
             *c1 = m_anPrimaryColours[m_nLastColorVariation];
             *c2 = m_anSecondaryColours[m_nLastColorVariation];
@@ -646,7 +646,7 @@ void LoadVehicleExtras() {
 // 0x4d2ab0
 void Func_4d2ab0() {
     g_bc5dc1 = 0;
-    RwTextureDestroy((int)gVehicleEnvMap_bc5b2c);
+    RwTextureDestroy((intptr_t)gVehicleEnvMap_bc5b2c);
     gVehicleEnvMap_bc5b2c = 0;
     if (g_bc5df4) {
         RwFrameDestroy(g_bc5df4);
@@ -679,7 +679,7 @@ int* Func_4d2b20(int* mat, int data) {
     if (RpMatFXMaterialGetEffects((intptr_t)mat) == 2) {
         Func_846de0_4d2(mat, g_bc5df4);
         if (!*mat)
-            RpMaterialSetTexture_7823b0(mat, (int)gVehicleEnvMap_bc5b2c);
+            RpMaterialSetTexture_7823b0(mat, (intptr_t)gVehicleEnvMap_bc5b2c);
         Func_846eb0_4d2(mat, g_9177a4_4d2);
     }
     return mat;
@@ -795,7 +795,6 @@ void RpClumpForAllAtomics_4d2(void* c, void* (*cb)(char*, void*), void* data); /
 // times it), then clears flag 0x2000 on the clump's atomics
 // 0x4d2ed0
 void CVehicleModelInfo::SetupMaterials_4d2ed0() {
-    char* self = (char*)this;
     void* clump = m_pRwObject;
     Func_7786f0();
     Func_7786d0();
@@ -889,8 +888,7 @@ extern float gWheelMirrorOffset_9177a8;                                         
 // counted, damage atomics paired, wheels cloned onto the wheel frames (mirrored ones for some)
 // 0x4d31e0
 void CVehicleModelInfo::SetupComponents_4d31e0() {
-    char* self = (char*)this;
-    unsigned hflags = *(unsigned*)(gHandling_caca24[(unsigned char)m_nHandlingId] + 0xcc);
+    unsigned hflags =*(unsigned*)(gHandling_caca24[(unsigned char)m_nHandlingId] + 0xcc);
     RwObjectNameIdAssocation* t = (RwObjectNameIdAssocation*)gVehicleFrameIds_917730[m_nVehicleType];
     CVehicleStructure* vs = this->m_pVehicleStruct;
     char* clump = m_pRwObject;
@@ -1074,7 +1072,6 @@ void* SetupClumpPlates(void* clump, const char* text, unsigned char type); // 0x
 // hierarchy and materials, a random plate
 // 0x4d38f0
 void CVehicleModelInfo::SetClump(int clump) {
-    char* self = (char*)this;
     AddRef();
     CVehicleStructure* vs = gVehicleStructPool->New();
     if (vs)
@@ -1224,7 +1221,6 @@ int AppendMaterial_4d2e20(RpMaterialList* list, void* material) {
 // a new random plate on the clump (+0x24 its material, +0x31 plate type)
 // 0x4d37b0
 void CVehicleModelInfo::SetupPlate_4d37b0() {
-    char* self = (char*)this;
     m_pPlateMaterial = 0;
     m_szPlateText[0] = 0;
     m_nPlateType = 0xff;

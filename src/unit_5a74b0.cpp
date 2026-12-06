@@ -146,7 +146,7 @@ bool InteriorManager_c::IsGroupActive(int id) {
 
 // 0x5ae220
 bool InteriorManager_c::HasInteriorHadStealDataSetup(void* p) {
-    int* ids = (int*)((char*)this + 0x42a8);
+    int* ids = field_42a8;
     int n = this->m_InteriorCount;
     int id = *(int*)((char*)p + 8);
     unsigned i = 0;
@@ -729,7 +729,7 @@ Interior_c* InteriorManager_c::GetPedsInterior(void* param_2) {
 
 // ---- drafts 0x5af210, 0x5af3d0, 0x5af580 (draft: callee roles and the float/int split of the
 // stack arguments are guessed from Ghidra; the asm reads most of them as ints, so they go through bit casts) ----
-unsigned int Func_5a82c0(int, int, int, float, int, float, float*, float*, char); // 0x5a82c0
+// (Func_5a82c0 is now a method of Interior_c: Interior.h)
 int RandomRange(int lo, int hi);                                                  // 0x407320
 extern double gDraft_8a1d08;                                                      // 0x8a1d08
 extern double gDraft_8a4080;                                                      // 0x8a4080
@@ -755,7 +755,6 @@ static float BitsFloat(int i) {
 
 // 0x5af210
 unsigned int Interior_c::Office_PlaceEdgeFillers(int p1, int p2, int p3, int p4, int p5) {
-    unsigned char* self = (unsigned char*)this;
     (void)p1;
     (void)p4;
     float rnd = (float)DraftCall_00853e0c() * (float)g_8a1cf8;
@@ -797,7 +796,6 @@ unsigned int Interior_c::Office_PlaceEdgeFillers(int p1, int p2, int p3, int p4,
 
 // 0x5af3d0
 unsigned int Interior_c::Office_PlaceDesk(int p1, float p2, float p3, unsigned int p4, unsigned int p5, int p6) {
-    unsigned char* self = (unsigned char*)this;
     int x = p1;
     int y = FloatBits(p2);
     int mode = FloatBits(p3);
@@ -1621,7 +1619,7 @@ extern float gD_8b1bb8;           // 0x8b1bb8
 extern float gD_8a3628;           // 0x8a3628
 extern unsigned int gD_8b02b8;    // 0x8b02b8
 // (redeclaration of Func_5a6670 dropped: stubbed above)
-unsigned int Func_5a82c0(int, int, int, float, int, float, float*, float*, char); // 0x5a82c0
+// (Func_5a82c0 is now a method of Interior_c: Interior.h)
 // (redeclaration of Func_5a6ba0 dropped: stubbed above)
 // (redeclaration of Func_5a7330 dropped: stubbed above)
 // (redeclaration of Func_5a71b0 dropped: stubbed above)
@@ -2227,7 +2225,7 @@ bool InteriorGroup_c::FindClosestInteriorInfo(int kind, float x, float y, float 
     float best = g_8a4448;
     char* bestEntry = 0;
     int bestObj = 0;
-    int* slot = (int*)((char*)this + 0x10);
+    int* slot = (int*)m_interiors;
     int s;
     for (s = 0; s < 8; s++) {
         char* obj = (char*)slot[s];
@@ -2290,7 +2288,7 @@ void InteriorGroup_c::SetupShopPeds() {
 
     StreamSpecialPeds(1);
     LoadAllRequestedModels_40fc00(false);
-    *((char*)this + 0x36) = 0;
+    m_numPeds = 0;
     (void)DraftCall_00853e0c();
     count = (2 - _ftol2_sse()) * (int)this->m_numInteriors + 1;
     for (i = 0; i < count; i++) {
@@ -2310,11 +2308,11 @@ void InteriorGroup_c::SetupShopPeds() {
         rec->GetTileCentre((float)lo, (float)hi, pos);
         pos[2] = pos[2] + (float)g_8a1dc0;
         {
-            char slot = *((char*)this + 0x36);
+            char slot = m_numPeds;
             int obj = AddPed(radius, model, pos, 0);
-            *(int*)((char*)this + 0x38 + slot * 4) = obj;
+            m_peds[slot] = obj;
             if (obj != 0) {
-                *((char*)this + 0x36) = *((char*)this + 0x36) + 1;
+                m_numPeds = m_numPeds + 1;
                 ((CPed*)(intptr_t)obj)->SetCharCreatedBy(2);
                 ((CPedIntelligence*)(intptr_t)*(int*)(obj + 0x47c))->SetPedDecisionMakerType(7);
                 void* mem;
@@ -2335,11 +2333,10 @@ void InteriorGroup_c::SetupShopPeds() {
 // 0x5aaab0
 // Draft: clears the slots on the release flag, otherwise rolls up to 16 new peds.
 void InteriorGroup_c::UpdateOfficePeds() {
-    char* self = (char*)this;
-    if (*(self + 0x34) == 0) {
+    if (m_isVisible == 0) {
         goto clear;
     }
-    if (*(self + 0x35) != 0) return;
+    if (m_lastIsVisible != 0) return;
 
     {
         int* inner = (int*)Entity();
@@ -2374,11 +2371,11 @@ void InteriorGroup_c::UpdateOfficePeds() {
             mdl = _ftol2_sse();
             mdl = GetLoadedPedModel(mdl);
             {
-                char slot = *(self + 0x36);
+                char slot = m_numPeds;
                 int obj = AddPed(*(float*)(((char*)gModelInfos[mdl]) + 0x28), mdl, (float*)posBuf, 0);
-                *(int*)(self + 0x38 + slot * 4) = obj;
+                m_peds[slot] = obj;
                 if (obj != 0) {
-                    *(self + 0x36) = *(self + 0x36) + 1;
+                    m_numPeds = m_numPeds + 1;
                     ((CPed*)(intptr_t)obj)->SetCharCreatedBy(2);
                     ((CPedIntelligence*)(intptr_t)*(int*)(obj + 0x47c))->SetPedDecisionMakerType(7);
                     void* mem = Func_639c00(0x18);
@@ -2392,8 +2389,8 @@ void InteriorGroup_c::UpdateOfficePeds() {
     return;
 
 clear:
-    if (*(self + 0x35) != 0) {
-        int* piVar = (int*)(self + 0x38);
+    if (m_lastIsVisible != 0) {
+        int* piVar = m_peds;
         int k;
         for (k = 0; k < 16; k++, piVar++) {
             if (*piVar != 0) {
@@ -2403,7 +2400,7 @@ clear:
                 *piVar = 0;
             }
         }
-        *(self + 0x36) = 0;
+        m_numPeds = 0;
     }
 }
 
@@ -2429,7 +2426,7 @@ void InteriorGroup_c::DereferenceAnims() {
 bool InteriorGroup_c::ContainsInteriorType(unsigned int a) {
     int* p;
     int i;
-    for (i = 0, p = (int*)((char*)this + 0x10); i < 8; i++, p++) {
+    for (i = 0, p = (int*)m_interiors; i < 8; i++, p++) {
         if (*p && *(unsigned char*)*(int*)(*p + 0x14) == a) {
             return true;
         }
@@ -2547,8 +2544,8 @@ extern float gDraft_8a22bc;   // 0x8a22bc
 extern double gDraft_8adc20;  // 0x8adc20
 
 // 0x5a82c0
-unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, int param_5,
-                         float param_6, float* param_7, float* param_8, char param_9) {
+unsigned int Interior_c::Func_5a82c0(int param_1, int param_2, int param_3, float param_4, int param_5,
+                         float param_6, float* param_7, float* param_8, char param_9) { // thiscall (ecx = the interior), ret 0x24
     unsigned char* cfg = *(unsigned char**)(param_1 + 0x14);
     unsigned char m1[72], m2[72], m3[72], m4[72], m5[72], m6[72], m7[72], m8[72], m9[72], m10[72]; // CMatrix is 0x48 bytes
     int entry, cell_x;
@@ -2570,7 +2567,7 @@ unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, i
     local_18 = (float)cfg[0xc];
     local_20 = (float)cfg[0xd];
     local_1c = fVar7;
-    if (param_5 == 1 && param_9 == 0 && !((Interior_c*)(intptr_t)param_1)->CheckTilesEmpty(param_2, param_3, (int)fVar7, (int)fVar8, cfg[0x10]))
+    if (param_5 == 1 && param_9 == 0 && !this->CheckTilesEmpty(param_2, param_3, (int)fVar7, (int)fVar8, cfg[0x10]))
         goto fail;
 
     fVar3 = (float)g_8a1dd0;
@@ -2641,9 +2638,9 @@ unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, i
     WorldAdd(obj);
     *(unsigned short*)(entry + 0xc) = (unsigned short)param_2;
     *(unsigned short*)(entry + 0xe) = (unsigned short)param_3;
-    ((CList*)(intptr_t)(param_1 + 0x5c))->AddToFront((CListLink*)(intptr_t)entry);
+    ((CList*)((char*)this + 0x5c))->AddToFront((CListLink*)(intptr_t)entry);
     if (param_5 == 1) {
-        ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(param_2, param_3, (int)local_1c, (int)fVar8, cfg[0x11] == 0 ? 5 : 6, 1);
+        this->SetTilesStatus(param_2, param_3, (int)local_1c, (int)fVar8, cfg[0x11] == 0 ? 5 : 6, 1);
     }
     *param_7 = local_1c;
     *param_8 = fVar8;
@@ -2988,7 +2985,7 @@ bool InteriorGroup_c::FindInteriorInfo(int id, int* outEntry, int* outObj) {
     int entries[64];
     int owners[64];
     int n = 0;
-    int* slot = (int*)((char*)this + 0x10);
+    int* slot = (int*)m_interiors;
     for (int i = 0; i < 8; ++i) {
         int obj = slot[i];
         if (obj == 0) continue;
@@ -3471,7 +3468,6 @@ void Interior_c::Init(C2dEffectInterior* p) {
 
 // 0x5a95f0
 unsigned char Interior_c::GetBoundingBox(int r, int corners) {
-    unsigned char* base = (unsigned char*)this;
     unsigned char cVar1 = this->m_box->m_type;
     if (cVar1 != 0 && cVar1 != 1 && cVar1 != 6) return 0;
     unsigned short* rec = (unsigned short*)r;
@@ -3489,19 +3485,19 @@ unsigned char Interior_c::GetBoundingBox(int r, int corners) {
     out[0] = (float)local_14 * fVar5 + (((float)local_18 - fVar5) - fVar6) + fVar5;
     out[1] = (float)(-(int)cfg[3]) * fVar5 + (float)local_c + fVar5 + fVar6 + fVar5;
     out[2] = fVar5 * (float)(-(int)cfg[4]);
-    RwV3dTransformPoints(out, out, 1, base + 0x18);
+    RwV3dTransformPoints(out, out, 1, &m_matrix);
     out[3] = (float)(-(int)cfg[2]) * fVar5 + (((float)local_18 - fVar5) - fVar6) + fVar5;
     out[4] = (float)(-(int)cfg[3]) * fVar5 + (((float)local_10 - fVar5) - fVar6) + fVar5;
     out[5] = fVar5 * (float)(-(int)cfg[4]);
-    RwV3dTransformPoints(out + 3, out + 3, 1, base + 0x18);
+    RwV3dTransformPoints(out + 3, out + 3, 1, &m_matrix);
     out[6] = (float)(-(int)cfg[2]) * fVar5 + fVar6 + (float)local_8 + fVar5 + fVar5;
     out[7] = (float)(-(int)cfg[3]) * fVar5 + (((float)local_10 - fVar5) - fVar6) + fVar5;
     out[8] = fVar5 * (float)(-(int)cfg[4]);
-    RwV3dTransformPoints(out + 6, out + 6, 1, base + 0x18);
+    RwV3dTransformPoints(out + 6, out + 6, 1, &m_matrix);
     out[9] = (float)(-(int)cfg[2]) * fVar5 + fVar6 + (float)local_8 + fVar5 + fVar5;
     out[10] = (float)(-(int)cfg[3]) * fVar5 + (float)local_c + fVar5 + fVar6 + fVar5;
     out[11] = fVar5 * (float)(-(int)cfg[4]);
-    RwV3dTransformPoints(out + 9, out + 9, 1, base + 0x18);
+    RwV3dTransformPoints(out + 9, out + 9, 1, &m_matrix);
     return 1;
 }
 

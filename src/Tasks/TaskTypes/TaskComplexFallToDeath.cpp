@@ -64,14 +64,13 @@ void ClearTasks(void* self, int a, int b);                              // 0x61d
 
 // 0x6a48d0
 void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
-    unsigned char* self = (unsigned char*)this;
     unsigned char* edi = (unsigned char*)ped;
     float x = this->field_c * gFallScale_948e00;
     float y = this->field_10 * gFallScale_948e00;
-    float z = (self[0x21] & 0x8) ? gFallZPos_948dfc : gFallZNeg_948df8;
+    float z = field_21_b3 ? gFallZPos_948dfc : gFallZNeg_948df8;
     *(unsigned int*)(edi + 0x46c) &= ~1u;
     ApplyMoveForce(edi, 0, x, y, z);
-    switch (self[0x20]) {
+    switch (m_nFallToDeathDir) {
         case 0: this->m_nAnimId = 0x18; break;
         case 1: this->m_nAnimId = 0x19; break;
         case 2: this->m_nAnimId = 0x1a; break;
@@ -101,8 +100,7 @@ void* CTaskComplexFallToDeath::CreateNextSubTask(void* ped) {
         return 0;
     }
     if (r != 0xf2) return result;
-    unsigned char flags = edi[0x21];
-    if (!(flags & 1)) {
+    if (!field_21_b0) {
         float v = *(float*)(esi + 0x4c);
         if (v < 0.0f) v = -v;
         if (v > gFallLimit_8a1efc) {
@@ -110,7 +108,7 @@ void* CTaskComplexFallToDeath::CreateNextSubTask(void* ped) {
             (void)ped2;
         }
     }
-    if (flags & 4) {
+    if (field_21_b2) {
         (void)0;
     }
     return result;
@@ -119,10 +117,9 @@ void* CTaskComplexFallToDeath::CreateNextSubTask(void* ped) {
 // 0x6a4c90
 void* CTaskComplexFallToDeath::ControlSubTask(void* ped) {
     unsigned char* edi = (unsigned char*)ped;
-    unsigned char* esi = (unsigned char*)this;
     if (!(*(unsigned int*)(edi + 0x40) & 0x100)) return 0;
-    if (esi[0x21] & 0x2) return 0;
-    esi[0x21] |= 0x2;
+    if (field_21_b1) return 0;
+    field_21_b1 = 1;
     *(unsigned int*)(edi + 0x470) |= 0x80000;
     void* obj = TaskNew(0x28);
     if (obj == 0) return 0;

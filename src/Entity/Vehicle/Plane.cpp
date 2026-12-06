@@ -138,7 +138,7 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
         if (model != 0x229) {
             if (model == 0x21b) {
                 if (*(short*)&p[0x1ab] == -1) {
-                    ((CPanel*)((char*)this + 0x6ac))->Func_6f6470(0x15, 1, g_8a25b0);
+                    m_panels[0].Func_6f6470(0x15, 1, g_8a25b0);
                 }
             } else if (model == 0x201) {
                 this->m_damageManager.SetDoorStatus(2, 0);
@@ -210,7 +210,7 @@ CPlane::~CPlane() {
         delete[] fx;
         this->m_pGunParticles = 0;
     }
-    CFxSystem** slots = (CFxSystem**)((char*)this + 0x9e8);
+    CFxSystem** slots = m_apJettrusParticles;
     for (int i = 0; i < 4; i++) {
         if (slots[i] != 0) {
             slots[i]->Kill();

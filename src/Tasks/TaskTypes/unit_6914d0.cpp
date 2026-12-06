@@ -161,11 +161,10 @@ void CTaskComplexGoToPointAndStandStill::SelectMoveState(CTaskSimpleGoToPoint* t
 // 0x691a00
 CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, void* p) {
     CPed* ped = (CPed*)p;
-    unsigned char fl = *((unsigned char*)this + 0x24);
     if (type == 0xcb) {
-        if ((fl & 2) && m_pSubTask && m_pSubTask->GetTaskType() == 0x384) {
+        if (m_bStopExactly && m_pSubTask && m_pSubTask->GetTaskType() == 0x384) {
             CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-            CVector* target = (CVector*)((char*)this + 0x10);
+            CVector* target = &m_vecTargetPoint;
             CVector d;
             d.x = target->x - q->x;
             d.y = target->y - q->y;
@@ -198,8 +197,8 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, void* p) {
         return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0) : 0;
     }
     if (type == 0x384) {
-        CTaskSimpleGoToPoint* t = new CTaskSimpleGoToPoint(m_moveState, (CVector*)((char*)this + 0x10), m_fRadius, 0, fl & 1);
-        if (fl & 8)
+        CTaskSimpleGoToPoint* t = new CTaskSimpleGoToPoint(m_moveState, &m_vecTargetPoint, m_fRadius, 0, m_bMustOverShootTarget);
+        if (m_bTrackingEntity)
             *((unsigned char*)t + 0x20) |= 0x10;
         if (m_moveState == 6)
             SelectMoveState(t, ped, m_fMoveStateRadius, g_8b1bd8_691);
@@ -213,8 +212,7 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, void* p) {
 // a new target restarts the subtask; a running / sprinting go-to adjusts its move state
 // 0x691d00
 void* CTaskComplexGoToPointAndStandStill::ControlSubTask(void* ped) {
-    unsigned char fl = *((unsigned char*)this + 0x24);
-    if (fl & 4) {
+    if (m_bNewTarget) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0))
             return CreateFirstSubTask(ped);
         return m_pSubTask;

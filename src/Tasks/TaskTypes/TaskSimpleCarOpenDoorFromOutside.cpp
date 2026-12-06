@@ -10,17 +10,16 @@
 
 // 0x66ade0
 CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* veh, int door, int a, bool b) {
-    char* t = (char*)this;
     this->m_doorOpenAngleRatio = 0.0f;
     this->m_door = door;
-    t[8] = 0;
+    this->m_finished = 0;
     this->m_anim = 0;
     (this->m_veh) = veh;
-    t[0x18] = b;
-    t[0x19] = 0;
+    this->m_disallowPlayerDriverToExitCar = b;
+    this->m_hasSetPlayerCanExitCarFlag = 0;
     this->m_lineUpTask = (CLineUp*)(intptr_t)a;
     if (veh)
-        veh->RegisterReference((CEntity**)(t + 0x10));
+        veh->RegisterReference((CEntity**)&m_veh);
 }
 
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
@@ -33,14 +32,13 @@ int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 
 // 0x66ae70
 CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
-    char* t = (char*)this;
     CVehicle*& veh = (this->m_veh);
     if (veh)
         veh->CleanUpOldReference((CEntity**)&veh);
     if ((this->m_anim))
         this->m_anim->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
-    if (t[0x19]) {
-        t[0x19] = 0;
+    if (this->m_hasSetPlayerCanExitCarFlag) {
+        this->m_hasSetPlayerCanExitCarFlag = 0;
         *(unsigned*)((char*)FindPlayerPed(-1) + 0x474) |= 0x4000000;
     }
 }

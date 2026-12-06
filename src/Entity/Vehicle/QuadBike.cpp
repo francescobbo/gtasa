@@ -91,7 +91,7 @@ void CQuadBike::ProcessControl() {
         local_18 = g_94b4c4;
         local_14 = g_94b4c8;
         local_10 = g_94b4cc;
-        Multiply3x3_VM(local_30, (char*)this + 0x50, At<int>(this, 0x14));
+        Multiply3x3_VM(local_30, &m_vecTurnSpeed, At<int>(this, 0x14));
         if (At<float>(this, 0x7d4) == 1.0f && At<float>(this, 0x7dc) == 1.0f) {
             local_8 = g_8bd27c;
             fVar2 = local_18;
@@ -136,7 +136,7 @@ void CQuadBike::ProcessControl() {
         local_18 = local_c * local_24;
         local_14 = local_20 * local_c;
         local_10 = local_c * local_1c;
-        pfVar3 = (float*)Multiply3x3_MV(local_3c, pfVar4, (char*)this + 0xa4);
+        pfVar3 = (float*)Multiply3x3_MV(local_3c, pfVar4, &m_vecCentreOfMass);
         local_24 = pfVar4[0] + pfVar3[0];
         local_20 = pfVar3[1] + pfVar4[1];
         local_1c = pfVar3[2] + pfVar4[2];
@@ -153,7 +153,7 @@ void CQuadBike::ProcessControl() {
         local_18 = local_c * local_24;
         local_14 = local_20 * local_c;
         local_10 = local_c * local_1c;
-        pfVar4 = (float*)Multiply3x3_MV(local_3c, (void*)iVar1, (char*)this + 0xa4);
+        pfVar4 = (float*)Multiply3x3_MV(local_3c, (void*)iVar1, &m_vecCentreOfMass);
         local_24 = At<float>((void*)iVar1, 0x10) + pfVar4[0];
         local_20 = At<float>((void*)iVar1, 0x14) + pfVar4[1];
         local_1c = At<float>((void*)iVar1, 0x18) + pfVar4[2];
@@ -316,15 +316,15 @@ bool CQuadBike::Vfunc66(int* flags) {
                 }
                 void* frame = At<void*>(this, 0x14);
                 param_2 = 0.0f;
-                float dot = DotProduct((char*)this + 0x50, frame);
+                float dot = DotProduct(&m_vecTurnSpeed, frame);
                 void* drv = At<void*>(this, 0x988); // +0x988 block (f262)
                 if (0.0f <= At<float>(this, 0x99c) || At<float>(drv, 0xc) <= dot) {
                     if (0.0f < At<float>(this, 0x99c) && -At<float>(drv, 0x4) < dot) {
                         if (At<unsigned char>(this, 0x960) == 0)
                             param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * g_8aea70;
                         else if (0.0f < At<float>(this, 0x4a0)) {
-                            double t = ((CVector*)((char*)this + 0x44))->Magnitude();
-                            t = (t <= g_8a1d10) ? ((CVector*)((char*)this + 0x44))->Magnitude() : (double)g_8a2564;
+                            double t = m_vecMoveSpeed.Magnitude();
+                            t = (t <= g_8a1d10) ? m_vecMoveSpeed.Magnitude() : (double)g_8a2564;
                             param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(drv, 0x8) * (float)t;
                         }
                         float fVar3 = -param_2 * g_c0fd50;
@@ -339,8 +339,8 @@ bool CQuadBike::Vfunc66(int* flags) {
                     if (At<unsigned char>(this, 0x960) == 0)
                         param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * g_8aea70;
                     else if (At<float>(this, 0x4a0) == 0.0f && (At<unsigned char>(this, 0x428) & 0x20) == 0) {
-                        double t = ((CVector*)((char*)this + 0x44))->Magnitude();
-                        t = (t <= g_8a1d10) ? ((CVector*)((char*)this + 0x44))->Magnitude() : (double)g_8a2564;
+                        double t = m_vecMoveSpeed.Magnitude();
+                        t = (t <= g_8a1d10) ? m_vecMoveSpeed.Magnitude() : (double)g_8a2564;
                         param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(drv, 0x10) * (float)t;
                     }
                     float fVar3 = -param_2 * g_c0fd50;
@@ -367,7 +367,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                 if ((At<unsigned char>(this, 0x428) & 0x20) == 0 && GetAccelerate((char*)local, 0) != 0) {
                     // steering-lock branch: no lateral force
                 } else {
-                    float dot2 = DotProduct((char*)this + 0x50, (char*)frame + probe);
+                    float dot2 = DotProduct(&m_vecTurnSpeed, (char*)frame + probe);
                     if ((dot2 < g_8a1cf0 && param_2 < 0.0f) || (g_8ae870 < dot2 && 0.0f < param_2)) {
                         float fVar3 = param_2 * g_c0fd50 * g_8aea70 * At<float>(this, 0x90);
                         CVector force = {fVar3 * At<float>(frame, 0x0), At<float>(frame, 0x4) * fVar3,

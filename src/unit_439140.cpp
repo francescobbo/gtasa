@@ -119,18 +119,18 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0x1c:
             return;
         case 0x14: Draft_42c2f0(bytes); return;
-        case 0x16: Func_424ea0((int)bytes); return;
+        case 0x16: Func_424ea0((intptr_t)bytes); return;
         case 0x17:
         case 0x38: Draft_4312e0(bytes); return;
         case 0x23:
-        case 0x3b: Func_42b390((int)bytes); return;
-        case 0x24: Func_424610((int)bytes); return;
-        case 0x25: Func_424f10((int)bytes); return;
+        case 0x3b: Func_42b390((intptr_t)bytes); return;
+        case 0x24: Func_424610((intptr_t)bytes); return;
+        case 0x25: Func_424f10((intptr_t)bytes); return;
         case 0x26: Func_42c410((CHeli*)bytes); return;
         case 0x27:
         case 0x29: Draft_42c440(bytes); return;
         case 0x28: Draft_42c820(bytes); return;
-        case 0x2a: Func_42ca30((int)bytes); return;
+        case 0x2a: Func_42ca30((intptr_t)bytes); return;
         case 0x2d:
         case 0x31: Draft_4362e0(bytes, steer, gas, brake, handbrake); return;
         case 0x2e:
@@ -141,7 +141,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0x39: Func_424fb0((CPlane*)bytes); return;
         case 0x3a: Func_425020((CHeli*)bytes); return;
         case 0x3e: Draft_42b4a0(bytes); return;
-        case 0x3f: Func_431280((int)bytes); return;
+        case 0x3f: Func_431280((intptr_t)bytes); return;
         default: {
             static const unsigned labels[] = {
                 0x4399e4,
@@ -633,9 +633,9 @@ void Func_43b7f0() {
         local[6] = 0xcf;
         local[7] = 0xfffffffe;
         SetPedSlots((intptr_t)local);
-        uVar1 = (unsigned int)FindPlayerPed(-1);
+        uVar1 = (uintptr_t)FindPlayerPed(-1);
         ((CClothes*)(*(int*)(*(int*)(uVar1 + 0x480) + 4)))->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
-        uVar1 = (unsigned int)FindPlayerPed(-1);
+        uVar1 = (uintptr_t)FindPlayerPed(-1);
         if (*(int*)(uVar1 + 0x530) != 0x32) {
             Func_5bc1d0((intptr_t)FindPlayerPed(-1), (char)('\0'));
         }

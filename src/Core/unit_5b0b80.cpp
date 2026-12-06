@@ -1077,29 +1077,27 @@ void CMatrix::ForceUpVector(CVector v) {
     float param_2 = v.x;
     float param_3 = v.y;
     float param_4 = v.z;
-    float* param_1 = (float*)this;
     float fVar1;
     float fVar2;
     float fVar3;
 
-    fVar3 = param_4 * param_1[5] - param_3 * param_1[6];
-    fVar2 = param_2 * param_1[6] - param_4 * param_1[4];
-    fVar1 = param_3 * param_1[4] - param_2 * param_1[5];
-    *param_1 = fVar3;
-    param_1[1] = fVar2;
-    param_1[2] = fVar1;
-    param_1[4] = fVar1 * param_3 - fVar2 * param_4;
-    param_1[5] = fVar3 * param_4 - fVar1 * param_2;
-    param_1[6] = fVar2 * param_2 - fVar3 * param_3;
-    param_1[8] = param_2;
-    param_1[9] = param_3;
-    param_1[10] = param_4;
+    fVar3 = param_4 * up.y - param_3 * up.z;
+    fVar2 = param_2 * up.z - param_4 * up.x;
+    fVar1 = param_3 * up.x - param_2 * up.y;
+    right.x = fVar3;
+    right.y = fVar2;
+    right.z = fVar1;
+    up.x = fVar1 * param_3 - fVar2 * param_4;
+    up.y = fVar3 * param_4 - fVar1 * param_2;
+    up.z = fVar2 * param_2 - fVar3 * param_3;
+    at.x = param_2;
+    at.y = param_3;
+    at.z = param_4;
     return;
 }
 
 // 0x5b22d0
 void CMatrix::Func_5b22d0(float* param_2) {
-    float* param_1 = (float*)this;
     float fVar1;
     float fVar2;
     float fVar3;
@@ -1117,15 +1115,15 @@ void CMatrix::Func_5b22d0(float* param_2) {
     fVar8 = fVar3 + fVar3;
     fVar5 = (fVar1 + fVar1) * fVar1;
     fVar7 = fVar4 * (fVar1 + fVar1);
-    *param_1 = 1.0 - (fVar6 * fVar2 + fVar8 * fVar3);
-    param_1[1] = fVar6 * fVar1 + fVar4 * fVar8;
-    param_1[2] = fVar8 * fVar1 - fVar4 * fVar6;
-    param_1[4] = fVar6 * fVar1 - fVar4 * fVar8;
-    param_1[5] = 1.0 - (fVar5 + fVar8 * fVar3);
-    param_1[6] = fVar8 * fVar2 + fVar7;
-    param_1[8] = fVar4 * fVar6 + fVar8 * fVar1;
-    param_1[9] = fVar8 * fVar2 - fVar7;
-    param_1[10] = 1.0 - (fVar6 * fVar2 + fVar5);
+    right.x = 1.0 - (fVar6 * fVar2 + fVar8 * fVar3);
+    right.y = fVar6 * fVar1 + fVar4 * fVar8;
+    right.z = fVar8 * fVar1 - fVar4 * fVar6;
+    up.x = fVar6 * fVar1 - fVar4 * fVar8;
+    up.y = 1.0 - (fVar5 + fVar8 * fVar3);
+    up.z = fVar8 * fVar2 + fVar7;
+    at.x = fVar4 * fVar6 + fVar8 * fVar1;
+    at.y = fVar8 * fVar2 - fVar7;
+    at.z = 1.0 - (fVar6 * fVar2 + fVar5);
     return;
 }
 
@@ -1177,7 +1175,6 @@ void* CrossProduct(float*, float*, float*); // 0x5b3220
 // 0x5b1c60
 void CCompressedMatrix::Decompress(CMatrix* m) {
     float* param_2 = (float*)m;
-    float* param_1 = (float*)this;
     float* pfVar2;
     unsigned char local_20[12];
     float local_14;
@@ -1187,11 +1184,11 @@ void CCompressedMatrix::Decompress(CMatrix* m) {
 
     local_8 = (int)this->right[0];
     *param_2 = (float)local_8 / 127.0;
-    param_2[1] = (float)(int)*(char*)((intptr_t)param_1 + 0xd) / 127.0;
-    param_2[2] = (float)(int)*(char*)((intptr_t)param_1 + 0xe) / 127.0;
-    param_2[4] = (float)(int)*(char*)((intptr_t)param_1 + 0xf) / 127.0;
+    param_2[1] = (float)(int)this->right[1] / 127.0;
+    param_2[2] = (float)(int)this->right[2] / 127.0;
+    param_2[4] = (float)(int)this->up[0] / 127.0;
     param_2[5] = (float)(int)this->up[1] / 127.0;
-    param_2[6] = (float)(int)*(char*)((intptr_t)param_1 + 0x11) / 127.0;
+    param_2[6] = (float)(int)this->up[2] / 127.0;
     pfVar2 = reinterpret_cast<float*>(CrossProduct((float*)(local_20), (float*)(param_2), (float*)(param_2 + 4)));
     local_14 = *pfVar2;
     local_10 = pfVar2[1];
@@ -1199,9 +1196,9 @@ void CCompressedMatrix::Decompress(CMatrix* m) {
     param_2[8] = local_14;
     param_2[9] = local_10;
     param_2[10] = local_c;
-    param_2[0xc] = *param_1;
-    param_2[0xd] = param_1[1];
-    param_2[0xe] = param_1[2];
+    param_2[0xc] = pos.x;
+    param_2[0xd] = pos.y;
+    param_2[0xe] = pos.z;
     ((CMatrix*)(param_2))->Reorthogonalise();
     return;
 }

@@ -156,7 +156,7 @@ LAB_0063c148:
         }
     } else {
         if (this->field_a != '\0') {
-            RemoveAnimBlockRef((int)((int)gAnimAssocGroups[this->field_c].block + -((uintptr_t)((unsigned char*)gAnimBlocks)) >> 5));
+            RemoveAnimBlockRef((int)((intptr_t)gAnimAssocGroups[this->field_c].block +-((uintptr_t)((unsigned char*)gAnimBlocks)) >> 5));
             this->field_a = 0;
         }
         this->field_c = gMeleeCombos[iVar3 - 4].animGroup;
@@ -253,9 +253,9 @@ char GenerateDamageEvent(int a, int b, unsigned int c, int d, int e, unsigned in
 CEventGroup* GetEventGlobalGroup();                                                   // 0x4b31c0 (the global event group; thiscall callee of Add takes the event + flag)
 
 // 0x63be90
-// Object is ecx in the original; passed as param_1 here. Args 4-5 are the call site's
-// three stack values, not reconciled (see Func_63c450).
-unsigned char Func_63be90(int param_1, int param_2, int param_3, char param_4, char param_5) {
+// thiscall (ecx = the fight task), four stack arguments (ret 0x10): the two peds and the opponent's combo / hit counter.
+unsigned char CTaskSimpleFight::Func_63be90(int param_2, int param_3, char param_4, char param_5) {
+    int param_1 = (intptr_t)this;
     if (*(char*)(param_1 + 0x27) != 2) return 0;
     int obj = *(int*)(param_1 + 0x1c);
     if (obj == 0 || (*(unsigned char*)(obj + 0x2e) & 1)) return 0;
@@ -359,7 +359,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         unsigned int uVar10 = (unsigned char)this->field_25;
         unsigned int uVar5 = (unsigned char)this->m_nComboSet;
         void* fightTask = ((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->GetTaskFighting();
-        if (Func_63be90((int)(intptr_t)fightTask, param_3, param_2, uVar5, uVar10)) {
+        if (((CTaskSimpleFight*)fightTask)->Func_63be90(param_3, param_2, uVar5, uVar10)) {
             int idx = this->m_nComboSet - 4;
             arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], gDraft_8a8e58, 1.0f, arg3, 0, 0, 0);
             if (this->m_nComboSet != 5) return 0;

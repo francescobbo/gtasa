@@ -769,11 +769,10 @@ bool UpdateStencilShadows(CVector* p) {
 // the body of the record's init (what InitScriptSounds does per record, once): zeroes the state,
 // sets the reference +8, the gSoundIdx table, then inits the audio entity at +0x32c with this
 void CWaterCannon::Func_75af80() {
-    char* self = (char*)this;
-    *(int*)self = 0;
+    this->m_nId = 0;
     this->m_nSectionsCount = 0;
     this->m_nCreationTime = gTimeMs;
-    int* z = (int*)(self + 0x30c);
+    int* z = field_30c;
     z[0] = 0;
     z[1] = 0;
     z[2] = 0;
@@ -796,17 +795,16 @@ void CWaterCannon::Func_75af80() {
 
 // 0x75b030
 void CWaterCannon::Update_NewInput(const int* a, const int* b) {
-    char* self = (char*)this;
     short n = this->m_nSectionsCount;
-    int* p = (int*)(self + (n * 3 + 3) * 4);
+    int* p = &field_c[n * 3];
     p[0] = a[0];
     p[1] = a[1];
     p[2] = a[2];
-    int* q = (int*)(self + (n * 3 + 99) * 4);
+    int* q = &field_c[n * 3 + 96];
     q[0] = b[0];
     q[1] = b[1];
     q[2] = b[2];
-    self[n + 0x30c] = 1;
+    ((char*)field_30c)[n] = 1;
 }
 
 // 0x75b090
@@ -931,10 +929,9 @@ static float WrapAngleNear(float a, float ref) {
 void CAutomobile::FireTruckControl(void* fire) {
     // ret 0x4: one stack argument, written before it is read (the original reuses the slot as a float scratch).
     // The draft below still reads it as its first-pass `dt`.
-    char* self = (char*)this;
     float dt = *(float*)&fire;
-    if (self != (char*)FindPlayerVehicle(-1, false)) {
-        if ((self[0x36] & 0xf8) != 0x18 || dt == 0.0f)
+    if (this != FindPlayerVehicle(-1, false)) {
+        if ((m_typeStatus & 0xf8) != 0x18 || dt == 0.0f)
             return;
         CMatrixLink* ref = this->m_matrix;
         float a = __CIatan2();
@@ -1051,13 +1048,14 @@ void CAutomobile::FireTruckControl(void* fire) {
     r.x = bx + fr * r.x;
     r.y = by + r.y * fr;
     r.z = bz + fr * ((float)(DraftCall_00853e0c() & 0xf) * g_8a1fe8 + r.z);
-    Func_75b160((int)(size_t)self, (const int*)&pos, (const int*)&r);
+    Func_75b160((intptr_t)this, (const int*)&pos, (const int*)&r);
 }
 
 // 0x75c770 draft: one of the three 0xd0c498 records, particle step (same records as Func_75c8c0 above).
 // Returns nothing; the record's active flag (+0) is cleared once no particle is alive.
 // 0x75c770
-void Func_75c770(char* rec, int frame) {
+void CWaterCannon::Func_75c770(int frame) {
+    char* rec = (char*)this;
     if (*(unsigned*)(rec + 8) + 0x96 < (unsigned)gTimeMs) {
         short& k = *(short*)(rec + 4);
         k = (k + 1) & 31;
@@ -2161,15 +2159,14 @@ void CCullZone::Func_75ff20(CVector* lo, CVector* hi) {
 // draft: is (x, y, z) inside the parallelogram of the short-coded zone (b[0..1] origin, b[2..3] and
 // b[4..5] edge vectors, b[6] / b[7] z range); the original returns a bool in al, the upper bytes are junk
 bool CCullZone::Func_760010(float x, float y, float z) {
-    short* b = (short*)this;
-    if ((float)b[6] >= z || (float)b[7] <= z) return false;
-    float u = x - (float)b[0];
-    float v = y - (float)b[1];
-    int e0 = b[2], e1 = b[3];
+    if ((float)zBottom >= z || (float)zTop <= z) return false;
+    float u = x - (float)this->x;
+    float v = y - (float)this->y;
+    int e0 = ax, e1 = ay;
     float d = u * (float)e0 + v * (float)e1;
     if (d < 0.0f) return false;
     if ((float)(e0 * e0 + e1 * e1) < d) return false;
-    int f0 = b[4], f1 = b[5];
+    int f0 = bx, f1 = by;
     float g = (float)f0 * u + (float)f1 * v;
     if (g < 0.0f) return false;
     if ((float)(f0 * f0 + f1 * f1) < g) return false;

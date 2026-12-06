@@ -540,7 +540,7 @@ void CPhysical::SkipPhysics() {
         return;
     m_physicalFlags &= 0xfffffdff;
     m_collisionImpulse = 0.0f;
-    *((unsigned char*)this + 0xb9) = 0;
+    m_numCollidedEntities = 0;
     m_collisionPiece = 0;
     if (m_collisionEntity)
         ((CEntity*)m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
@@ -565,13 +565,13 @@ void CPhysical::AddCollidedEntity(CEntity* e) {
     }
     if (!(bool)((m_physicalFlags >> 28) & 1))
         return;
-    unsigned char n = *((unsigned char*)this + 0xb9);
-    for (int i = 0; i < *((unsigned char*)this + 0xb9); i++)
+    unsigned char n = m_numCollidedEntities;
+    for (int i = 0; i < m_numCollidedEntities; i++)
         if (m_collidedEntities[i] == (intptr_t)e)
             return;
     if (n < 6) {
         m_collidedEntities[n] = (intptr_t)e;
-        (*((unsigned char*)this + 0xb9))++;
+        m_numCollidedEntities++;
     }
 }
 
@@ -580,7 +580,7 @@ void CPhysical::AddCollidedEntity(CEntity* e) {
 bool CPhysical::HasCollidedWith(CEntity* e) {
     if (!(bool)((m_physicalFlags >> 28) & 1)) // bool: shr/test as in the original
         return false;
-    for (int i = 0; i < *((unsigned char*)this + 0xb9); i++)
+    for (int i = 0; i < m_numCollidedEntities; i++)
         if (m_collidedEntities[i] == (intptr_t)e)
             return true;
     return false;
@@ -591,7 +591,7 @@ bool CPhysical::HasCollidedWith(CEntity* e) {
 bool CPhysical::HasCollidedWithObject() {
     if (!(bool)((m_physicalFlags >> 28) & 1))
         return false;
-    for (int i = 0; i < *((unsigned char*)this + 0xb9); i++)
+    for (int i = 0; i < m_numCollidedEntities; i++)
         if (m_collidedEntities[i] && ((CEntity*)m_collidedEntities[i])->m_type == 4)
             return true;
     return false;
@@ -877,11 +877,11 @@ bool CPhysical::Func_554ff0(float damping, float unused, CVector* normal, CVecto
 // e taken out of the collided-entity list (+0xbc, count +0xb9), the later ones moved down
 // 0x5551a0
 void CPhysical::RemoveCollidedEntity(CEntity* e) {
-    for (short i = 0; i < *((unsigned char*)this + 0xb9);) {
+    for (short i = 0; i < m_numCollidedEntities;) {
         if (m_collidedEntities[i] == (intptr_t)e) {
-            for (short j = i; j < *((unsigned char*)this + 0xb9) - 1; j++)
+            for (short j = i; j < m_numCollidedEntities - 1; j++)
                 m_collidedEntities[j] = m_collidedEntities[j + 1];
-            (*((unsigned char*)this + 0xb9))--;
+            m_numCollidedEntities--;
         } else {
             i++;
         }
@@ -1031,7 +1031,7 @@ float CPhysical::GetLighting(bool interior) {
 // 0x555750
 float CPhysical::GetTotalLighting() {
     bool interior = false;
-    if (*((char*)this + 0x2f)) // area
+    if (m_areaCode) // area
         interior = true;
     else if (m_type == 3) {
         CPlayerPedData* pd = ((CPed*)this)->m_playerData;
@@ -2214,7 +2214,7 @@ void CPhysical::ProcessControl() {
         return;
     m_physicalFlags &= 0xbffffdff;
     m_collisionImpulse = 0.0f;
-    *((unsigned char*)this + 0xb9) = 0;
+    m_numCollidedEntities = 0;
     m_collisionPiece = 0;
     if (m_collisionEntity)
         ((CEntity*)m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);

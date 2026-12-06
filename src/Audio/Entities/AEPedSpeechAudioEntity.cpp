@@ -786,9 +786,9 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
         this->m_SoundID = m1;
         this->m_BankID = m1;
         if (g_bf0a1a) {
-            if ((char*)this == (char*)g_bf0a48 + 0x294 && this->m_speechSlot == gConversationSlotFirst_bf0a40 || (char*)this == (char*)g_bf0a44 + 0x294 && this->m_speechSlot == gConversationSlotSecond_bf0a3c)
+            if (this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a48 + 0x294) && this->m_speechSlot == gConversationSlotFirst_bf0a40 || this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a44 + 0x294) && this->m_speechSlot == gConversationSlotSecond_bf0a3c)
                 gSpeechSlots[this->m_speechSlot].Status = 4;
-        } else if (g_bf0a17 && (char*)this == (char*)g_bf0a38 + 0x294 && gConversationSlotFirst_bf0a40 == this->m_speechSlot)
+        } else if (g_bf0a17 && this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a38 + 0x294) && gConversationSlotFirst_bf0a40 == this->m_speechSlot)
             gSpeechSlots[this->m_speechSlot].Status = 4;
         this->m_speechSlot = -1;
         this->m_IsForcedAudible = 0;
@@ -1425,9 +1425,9 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
                 break;
             default:
                 if ((unsigned short)(s - 0x154) > 0x12) {
-                    if ((char*)this == (char*)g_bf0a48 + 0x294)
+                    if (this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a48 + 0x294))
                         slot = gConversationSlotFirst_bf0a40;
-                    else if ((char*)this == (char*)g_bf0a44 + 0x294)
+                    else if (this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a44 + 0x294))
                         slot = gConversationSlotSecond_bf0a3c;
                     if (slot != -1)
                         goto reserved;
@@ -1444,7 +1444,7 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
                 break;
             default:
                 if ((unsigned short)(s - 0x154) > 0x12) {
-                    if ((char*)this == (char*)g_bf0a38 + 0x294)
+                    if (this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a38 + 0x294))
                         slot = gConversationSlotFirst_bf0a40;
                     if (slot != -1)
                         goto reserved;

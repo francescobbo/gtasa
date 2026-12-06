@@ -61,7 +61,6 @@ void CAutomobile::SetupModelNodes() {
 }
 
 // --- 0x6ce1a0: hydraulics ---
-#define AF6(T, off) (*(T*)((char*)this + (off)))
 extern float gHydraulics_6ce[][10];   // 0xcb9230 per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
                                       // lowered) then four pump values
 extern char* gHydraulicsCol_6ce[];    // 0xcb9364 (+0x30 per slot: the slot's col data)
@@ -173,7 +172,7 @@ void CAutomobile::HydraulicControl() {
         float kf = (float)k;
         for (int i = 0; i < 4; i++) {
             float* l = (float*)(lines + i * 0x20);
-            old[i] = l[2] - AF6(float, 0x888 + 4 * i) * AF6(float, 0x7d4 + 4 * i);
+            old[i] = l[2] - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
             CVector wp;
             mi->GetWheelPosn(i, &wp, 0);
             wp.z = (raise ? rU : up) + wp.z;
@@ -184,13 +183,13 @@ void CAutomobile::HydraulicControl() {
             l[4] = wp.x;
             l[5] = wp.y;
             l[6] = wp.z;
-            AF6(float, 0x878 + 4 * i) = raise ? rLen : len;
-            AF6(float, 0x888 + 4 * i) = kf;
-            if (AF6(float, 0x7d4 + 4 * i) < 1.0f) {
+            m_aSuspensionSpringLength[i] = raise ? rLen : len;
+            m_aSuspensionLineLength[i] = kf;
+            if (m_fWheelsSuspensionCompression[i] < 1.0f) {
                 float r = (l[2] - old[i]) / kf;
-                AF6(float, 0x7d4 + 4 * i) = r;
+                m_fWheelsSuspensionCompression[i] = r;
                 if (!(r <= 1.0f))
-                    AF6(float, 0x7d4 + 4 * i) = 1.0f;
+                    m_fWheelsSuspensionCompression[i] = 1.0f;
             }
         }
         audio->AddAudioEvent(raise ? 0x6d : 0x6b, 0.0f);
@@ -249,7 +248,7 @@ void CAutomobile::HydraulicControl() {
                 p[i] = 1.0f;
             float* l = (float*)(lines + i * 0x20);
             float q = (float)(p[i] * (double)dLen + base);
-            old[i] = l[2] - AF6(float, 0x888 + 4 * i) * AF6(float, 0x7d4 + 4 * i);
+            old[i] = l[2] - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
             CVector wp;
             mi->GetWheelPosn(i, &wp, 0);
             float t = (float)(p[i] * (double)dUp + baseUp);
@@ -265,13 +264,13 @@ void CAutomobile::HydraulicControl() {
             l[4] = wp.x;
             l[5] = wp.y;
             l[6] = wp.z;
-            AF6(float, 0x878 + 4 * i) = q;
-            AF6(float, 0x888 + 4 * i) = k;
-            if (AF6(float, 0x7d4 + 4 * i) < 1.0f) {
+            m_aSuspensionSpringLength[i] = q;
+            m_aSuspensionLineLength[i] = k;
+            if (m_fWheelsSuspensionCompression[i] < 1.0f) {
                 float r = (l[2] - old[i]) / k;
-                AF6(float, 0x7d4 + 4 * i) = r;
+                m_fWheelsSuspensionCompression[i] = r;
                 if (!(r <= 1.0f))
-                    AF6(float, 0x7d4 + 4 * i) = 1.0f;
+                    m_fWheelsSuspensionCompression[i] = 1.0f;
             }
         }
         // how far the lines moved (relative to the raise height): the pump sounds and a bounce
@@ -294,8 +293,8 @@ void CAutomobile::HydraulicControl() {
     }
     if (bounce) {
         for (int i = 0; i < 4; i++) {
-            float k = 1.0f - AF6(float, 0x878 + 4 * i) / AF6(float, 0x888 + 4 * i);
-            AF6(float, 0x7e4 + 4 * i) = (AF6(float, 0x7d4 + 4 * i) - k) / (1.0f - k);
+            float k = 1.0f - m_aSuspensionSpringLength[i] / m_aSuspensionLineLength[i];
+            m_fWheelsSuspensionCompressionPrev[i] = (m_fWheelsSuspensionCompression[i] - k) / (1.0f - k);
         }
     }
     H[6] = H[7] = H[8] = H[9] = 0.0f;

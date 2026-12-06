@@ -65,7 +65,6 @@ bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
 int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 // 0x65a780
 bool CTaskSimpleSitIdle::ProcessPed(void* p) {
-    char* b = (char*)this;
     CPed* ped = (CPed*)p;
     if (!this->m_anim)
         this->Func_653310((char*)ped);
@@ -109,10 +108,10 @@ bool CTaskSimpleSitIdle::ProcessPed(void* p) {
             }
         }
     }
-    if (b[0x1c]) {
-        if (b[0x1d]) {
+    if (this->field_1c) {
+        if (this->field_1d) {
             this->field_14 = gTimeMs;
-            b[0x1d] = 0;
+            this->field_1d = 0;
         }
         if ((unsigned)(this->field_18 + this->field_14) <= (unsigned)gTimeMs) {
             if (gIkMgr.Func_635f30(ped))

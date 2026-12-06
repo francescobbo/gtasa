@@ -2517,7 +2517,7 @@ void RenderSunReflection() {
 // 0x731390
 void CEntity::ProcessLightsForEntity() {
     CEntity* e = (CEntity*)this;
-    CEntity* eb = (CEntity*)((char*)this);
+    CEntity* eb = this;
     float night = Func_72f4d0();
     unsigned f1c = eb->m_flags;
     if (f1c & 0x200)

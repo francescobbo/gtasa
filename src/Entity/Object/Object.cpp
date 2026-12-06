@@ -316,7 +316,7 @@ void CObject::Init() {
         m_objectFlags &= ~0x100;
     m_objectFlags &= ~0x200;
     m_physicalFlags &= ~0x2000000;
-    ((unsigned char*)this)[0x2f] = 0xd;
+    m_areaCode = 0xd;
     m_vehicleTxd = -1;
     m_vehicleTexture = 0;
     m_listNode = 0;
@@ -1239,8 +1239,8 @@ CObject::CObject(CDummyObject* d) {
     }
     ((CEntity*)e)->DetachFromRwObject();
     Init();
-    ((unsigned char*)this)[0x2e] = ((unsigned char*)e)[0x2e];
-    ((unsigned char*)this)[0x2f] = ((unsigned char*)e)[0x2f];
+    m_IplIndex = e->m_IplIndex;
+    m_areaCode = e->m_areaCode;
     m_flagBits.bit9 = e->m_flagBits.bit9;
     void* rw = m_rwObject;
     if (rw) {

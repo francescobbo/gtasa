@@ -39,7 +39,8 @@ public:
     CTask* Clone();                              // 0x6b9df0
     ~CTaskComplexArrestPed();
     int GetTaskType();
-    char pad_c[0x4];
+    unsigned char field_c; // +0xc (read as a flag byte by ControlSubTask, 0x6ba470)
+    char pad_d[0x3];
     CPed* m_PedToArrest; // +0x10 (gta-reversed, by use)
     char pad_14[0xc];
     int field_20; // +0x20 (set to 0 by the ctor 0x6b8bb0)
@@ -456,7 +457,8 @@ public:
     ~CTaskComplexDestroyCar();
     int GetTaskType();
     CTaskComplexDestroyCar(CVehicle* veh, int a, int b, int c); // 0x641bc0
-    char pad_c[0x4];
+    char field_c;                    // +0xc set to 0 by CreateFirstSubTask (0x64f4e0)
+    char pad_d[0x3];
     CVehicle* m_VehicleToDestroy;    // +0x10 the vehicle (gta-reversed, by use)
     int field_14;          // +0x14
     int field_18;          // +0x18
@@ -476,7 +478,8 @@ public:
     void CalculateSearchPositionAndRanges(void* p);         // 0x649b00
     void* Func_649c20(int a, void* p); // 0x649c20
     CTask* Func_649840(int type, void* a); // 0x649840 the sub-task of a type
-    char pad_c[0x4];
+    char field_c;                // +0xc set to 0 by CreateFirstSubTask (0x64fee0)
+    char pad_d[0x3];
     CVehicle* m_VehToDestroy;    // +0x10 the vehicle (gta-reversed, by use)
     float field_14[10];    // +0x14..+0x38
     int field_3c;          // +0x3c
@@ -611,7 +614,8 @@ public:
     char pad_11[3];
     int m_TargetDoor, field_18, field_1c, field_20; // +0x14..+0x20
     int m_MoveState;                               // +0x24 6 (gta-reversed, by use)
-    short field_28;                             // +0x28
+    char field_28;                              // +0x28 (flag byte: set to 1 by SetVehicleFlags, read as (char) by 0x661d07 and 0x664260)
+    char field_29;      // +0x29 camera steering mode (3 beyond a 20 stick, 2 accelerating, 1 otherwise; Func_65dbc0 in TaskComplexEnterCar.cpp)
     char pad_2a[2];
     CVector m_TargetDoorPos; // +0x2c door position (copied from a 0x320 subtask's +0x38 in ControlSubTask) (gta-reversed, by use)
     int field_38;     // +0x38
@@ -917,7 +921,9 @@ public:
     int m_nAnimId; // +0x18 (-1 none; 0x6a48d0 sets 0x18..0x1b by field_20) (gta-reversed, by use)
     int m_nAnimId1; // +0x1c (-1 none) (gta-reversed, by use)
     unsigned char m_nFallToDeathDir; // +0x20
-    unsigned char : 3;
+    unsigned char field_21_b0 : 1; // +0x21
+    unsigned char field_21_b1 : 1; // +0x21
+    unsigned char field_21_b2 : 1; // +0x21
     unsigned char field_21_b3 : 1; // +0x21
     unsigned char field_21_b4 : 1; // +0x21
     unsigned char : 3;
@@ -2156,7 +2162,7 @@ public:
     unsigned char field_c; // +0xc flags (bit 0, bit 1; written by Func_6b8f70)
     char pad_d[0x3];
     CCopPed* m_Pursuer; // +0x10 the cop itself
-    int field_14; // +0x14
+    CPed* field_14; // +0x14 the ped to arrest (retyped from int: the factory and 0x6b8e00 use it as a pointer)
 public:
 };
 
@@ -2363,6 +2369,7 @@ public:
     void* CreateNextSubTask(void*);
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
+    void* Func_653640(int id); // 0x653640 the sub task by id (not virtual)
     int m_durationMs;   // +0xc (gta-reversed, by use)
     char m_sitOnStep; // +0x10 (gta-reversed, by use)
     char m_doInstantly; // +0x11 (gta-reversed, by use)
@@ -2445,6 +2452,7 @@ public:
     void* CreateNextSubTask(void*); // 0x6a75e0
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
+    CTask* Func_6a7350(int taskId, CPed* ped); // 0x6a7350 the sub task of a task type (thiscall, ret 8; called from 0x6a75e0 with 0x38c)
 };
 
 class CTaskComplexSunbathe : public CTaskComplex { // vtable 0x8b8fe8

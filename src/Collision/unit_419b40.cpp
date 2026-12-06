@@ -104,19 +104,25 @@ CColData::CColData() {
 // frees the arrays of separately allocated collision data
 // 0x419dc0
 void CColData::RemoveVolumes() {
-    void** p = (void**)this;
-    if (p[2]) RwFree(p[2]);
-    if (p[4]) RwFree(p[4]);
-    if (p[3]) RwFree(p[3]);
-    if (p[5]) RwFree(p[5]);
-    if (p[6]) RwFree(p[6]);
-    if (p[0xb]) RwFree(p[0xb]);
-    if (p[10]) RwFree(p[10]);
+    if (m_pSpheres) RwFree(m_pSpheres);
+    if (m_pLines) RwFree(m_pLines);
+    if (m_pBoxes) RwFree(m_pBoxes);
+    if (m_pVertices) RwFree(m_pVertices);
+    if (m_pTriangles) RwFree(m_pTriangles);
+    if (m_pShadowTriangles) RwFree(m_pShadowTriangles);
+    if (m_pShadowVertices) RwFree(m_pShadowVertices);
     ColDataFreePlanes_414ab0(this);
     field_6 = 0;
-    p[2] = p[4] = p[3] = p[5] = p[6] = p[0xb] = p[10] = 0;
-    p[0] = 0;
-    *(short*)(p + 1) = 0;
+    m_pSpheres = 0;
+    m_pLines = 0;
+    m_pBoxes = 0;
+    m_pVertices = 0;
+    m_pTriangles = 0;
+    m_pShadowTriangles = 0;
+    m_pShadowVertices = 0;
+    m_nNumSpheres = 0;
+    m_nNumBoxes = 0;
+    m_nNumTriangles = 0;
 }
 
 static int MaxIndex_419(const void* tris, int n) {

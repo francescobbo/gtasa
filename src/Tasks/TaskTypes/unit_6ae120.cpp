@@ -79,7 +79,7 @@ bool Func_4f00a0(CPed* a, CPed* b); // 0x4f00a0 the two start a conversation
 void* CTaskComplexPartner::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     char* q = (char*)this;
-    if (q[0x58] && this->m_taskId == 0x4b4 && q[0x74]) {
+    if (m_leadSpeaker && this->m_taskId == 0x4b4 && q[0x74]) {
         bool r = Func_4f00a0(ped, m_partner);
         if (r)
             q[0x76] = 1;
@@ -97,7 +97,6 @@ void* CTaskComplexPartner::CreateFirstSubTask(void* p) {
 // the partner, pushed apart (at most 11 tries, else field_5c set) until both are at least 0.7 away
 // 0x6ae300
 void CTaskComplexPartner::Func_6ae300(CPed* ped, CVector* out1, CVector* out2) {
-    char* q = (char*)this;
     CVector pp = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
     CPed* partner = m_partner;
     CVector qp = *(partner->m_matrix ? &partner->m_matrix->pos : (CVector*)&partner->m_placement);
@@ -116,7 +115,7 @@ void CTaskComplexPartner::Func_6ae300(CPed* ped, CVector* out1, CVector* out2) {
         int i = 0;
         do {
             if (i > 10) {
-                q[0x5c] = 1;
+                m_taskCompleted = 1;
                 return;
             }
             bool moved = false;
@@ -165,28 +164,26 @@ extern char g_8a1d6c[];                  // 0x8a1d6c ""
 void RequestModel_408b00(int id, int flags); // 0x408b00
 // 0x6ae680
 void CTaskComplexPartner::StreamRequiredAnims() {
-    char* q = (char*)this;
-    if (q[0x6e])
+    if (m_requiredAnimsStreamedIn)
         return;
-    if (strcmp(q + 0x5e, g_8a1d6c)) {
-        int i = CAnimManager::GetAnimationBlockIndex(q + 0x5e);
+    if (strcmp(m_animBlockName, g_8a1d6c)) {
+        int i = CAnimManager::GetAnimationBlockIndex(m_animBlockName);
         if (gAnimBlocks[i].isLoaded != 1) {
             RequestModel_408b00(i + 0x63e7, 8);
             return;
         }
         CAnimManager::AddAnimBlockRef(i);
     }
-    q[0x6e] = 1;
+    m_requiredAnimsStreamedIn = 1;
 }
 
 // 0x6ae700
 void CTaskComplexPartner::RemoveStreamedAnims() {
-    char* q = (char*)this;
-    if (!q[0x6e])
+    if (!m_requiredAnimsStreamedIn)
         return;
-    if (strcmp(q + 0x5e, g_8a1d6c))
-        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(q + 0x5e));
-    q[0x6e] = 0;
+    if (strcmp(m_animBlockName, g_8a1d6c))
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(m_animBlockName));
+    m_requiredAnimsStreamedIn = 0;
 }
 
 // 0x6ae760
@@ -615,11 +612,10 @@ CTask* CTaskComplexBeInCouple::Clone() { return new CTaskComplexBeInCouple(m_Par
 CTaskComplexPartner::~CTaskComplexPartner() {
     if (m_partner)
         m_partner->CleanUpOldReference((CEntity**)&m_partner);
-    char* q = (char*)this;
-    if (q[0x6e]) {
-        if (strcmp(q + 0x5e, g_8a1d6c))
-            CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(q + 0x5e));
-        q[0x6e] = 0;
+    if (m_requiredAnimsStreamedIn) {
+        if (strcmp(m_animBlockName, g_8a1d6c))
+            CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(m_animBlockName));
+        m_requiredAnimsStreamedIn = 0;
     }
 }
 
@@ -635,20 +631,19 @@ static inline void* StandStill_6b0() {
 // 0x6b0050
 void* CTaskComplexPartner::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    char* q = (char*)this;
     CPed* partner = m_partner;
     CTask* t;
     if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(m_taskId)) || ((CTaskComplexPartner*)t)->m_partner != ped)
         return 0;
-    char st = q[0x59];
+    char st = m_partnerState;
     if (st == 6) {
-        if (!q[0x6e] || !q[0x5b])
+        if (!m_requiredAnimsStreamedIn || !m_updateDirectionCount)
             return 0;
-        q[0x5b]--;
+        m_updateDirectionCount--;
         return GetPartnerSequence();
     }
     if (st == 5) {
-        if (!q[0x5d]) {
+        if (!m_makePedAlwaysFacePartner) {
             if (GetPartnerState() >= 5) {
                 CTask* cur = ped->m_intelligence->m_TaskMgr.primary[4];
                 if (cur && cur->GetTaskType() == 0x390 && !cur->GetSubTask()) {
@@ -661,13 +656,13 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
                     w->Func_694980(gTimeMs + g_8bae54_6b0);
                     ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(w, 4, 0);
                 }
-                q[0x59] = 6;
+                m_partnerState = 6;
             }
             return StandStill_6b0();
         }
-        if (q[0x5a] == 1) {
+        if (m_firstToTargetFlag == 1) {
             if (GetPartnerState() == 6)
-                q[0x59] = 6;
+                m_partnerState = 6;
             return StandStill_6b0();
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -679,7 +674,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
         d.y = py - qy;
         float len = d.Magnitude();
         if (len > (double)0.99f && len < 1.01f) {
-            q[0x59] = 6;
+            m_partnerState = 6;
             return StandStill_6b0();
         }
         d.Normalise();
@@ -699,15 +694,15 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
     if (st == 4) {
         int ps = GetPartnerState();
         if (ps == 4 || ps == 5) {
-            if (q[0x5a] == -1)
-                q[0x5a] = 0;
+            if (m_firstToTargetFlag == -1)
+                m_firstToTargetFlag = 0;
             char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(m_taskId);
             if (pt[0x5a] == -1)
                 pt[0x5a] = 1;
-            q[0x59] = 5;
+            m_partnerState = 5;
         } else {
-            if (q[0x5a] == -1)
-                q[0x5a] = 1;
+            if (m_firstToTargetFlag == -1)
+                m_firstToTargetFlag = 1;
             char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(m_taskId);
             if (pt[0x5a] == -1)
                 pt[0x5a] = 0;
@@ -722,7 +717,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
         }
         if (m_pSubTask->GetTaskType() != 0x398)
             return 0;
-        q[0x59] = 4;
+        m_partnerState = 4;
         return StandStill_6b0();
     }
     if (st == 2) {
@@ -730,7 +725,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
             return 0;
         if (m_point.x == 0.0f && m_point.y == 0.0f)
             return StandStill_6b0();
-        q[0x59] = 3;
+        m_partnerState = 3;
         field_70 = 0;
         void* m = CTask::operator new(0x28);
         return m ? (void*)::new (m) CTaskComplexGoToPointAndStandStill(4, &m_point, 0.1f, 0.0f, 0, 1) : 0;
@@ -738,12 +733,12 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
     if (st == 1) {
         if (m_pSubTask->GetTaskType() != 0xcb)
             return 0;
-        if (q[0x58]) {
-            Func_6ae300(ped, &m_point, (CVector*)(q + 0x4c));
+        if (m_leadSpeaker) {
+            Func_6ae300(ped, &m_point, &m_targetPoint);
             char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(m_taskId);
             *(CVector*)(pt + 0x40) = (this->m_targetPoint);
         }
-        q[0x59] = 2;
+        m_partnerState = 2;
         return StandStill_6b0();
     }
     return 0;
@@ -752,11 +747,10 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
 // 0x6b0670
 void* CTaskComplexPartner::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    char* q = (char*)this;
     CPed* partner = m_partner;
-    if (q[0x59] > 1 || !partner || q[0x5c]) {
+    if (m_partnerState > 1 || !partner || m_taskCompleted) {
         CTask* t;
-        if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(this->m_taskId)) || ((CTaskComplexPartner*)t)->m_partner != ped || q[0x5c]) {
+        if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(this->m_taskId)) || ((CTaskComplexPartner*)t)->m_partner != ped || m_taskCompleted) {
             if (m_pSubTask->MakeAbortable(ped, 1, 0))
                 return 0;
         }

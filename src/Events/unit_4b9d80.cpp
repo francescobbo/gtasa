@@ -533,7 +533,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
             gCamera.Fade(1.0f, 0);
             g_9e22a4 = 2;
         }
-        textKey = ((CEntryExit*)self)->GetEntryExitToDisplayNameOf();
+        textKey = this->GetEntryExitToDisplayNameOf();
     } else {
         if (g_9e22a4 != 0) {
             if (g_9e22a4 == 2) {
@@ -560,11 +560,11 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
             CEventGroupEvent evg((CPed*)ped, (CEvent*)ev);
             ((CPedGroupIntelligence*)((char*)(intptr_t)h + 0x30))->AddEvent(&evg);
         }
-        if (g_9e229c->field_32 == 0 || *self == 0) {
+        if (g_9e229c->field_32 == 0 || this->m_Name[0] == 0) {
             return false;
         }
         // the original indexes the entry/exit stack at 0x9e2200 as [n + 0x9e21fc] / [n + 0x9e21f8] (= [n-1] / [n-2])
-        if (self[0x32] != 0 && g_9e22a0 > 1 && gEntryExitStack_9e2200[g_9e22a0 - 1] == g_9e229c) {
+        if (this->field_32 != 0 && g_9e22a0 > 1 && gEntryExitStack_9e2200[g_9e22a0 - 1] == g_9e229c) {
             textKey = (char*)gEntryExitStack_9e2200[g_9e22a0 - 2];
         }
     }
@@ -579,7 +579,7 @@ finish_transition:
     if (ped[0x163] != 0 && ((unsigned int)ped[0x11b] & 0x100u) != 0) {
         *(unsigned char*)(ped[0x163] + 0x2f) = (unsigned char)gCurrArea;
     }
-    ped[0x1e3] = (gCurrArea != 0) ? (intptr_t)self : 0;
+    ped[0x1e3] = (gCurrArea != 0) ? (intptr_t)this : 0;
     Func_440e00(self);
     ped[0x11d] |= 0x4000000;
     char* playerInfo = (char*)CPad::GetPad(0);
@@ -595,9 +595,9 @@ finish_transition:
     Func_724300();
     Func_44d3c0();
     Func_441810();
-    g_interiorMan.SetEntryExitPtr((CEntryExit*)self);
+    g_interiorMan.SetEntryExitPtr(this);
     Func_62fd70();
-    ((CEntryExit*)self)->RequestAmbientPeds();
+    this->RequestAmbientPeds();
     LoadAllRequestedModels_40fc00(0);
     SuspendCounter();
     if (gCurrArea == 0) {
@@ -607,7 +607,7 @@ finish_transition:
     ((CEntryExit*)g_9e229c)->RequestObjectsInFrustum();
     LoadScene_40fd60(destPos);
     LoadAllRequestedModels_40fc00(0);
-    ((CEntryExit*)self)->Func_4412c0(destPos);
+    this->Func_4412c0(destPos);
     if (g_interiorMan.Update()) {
         SetPopulationEnabled(0);
         LoadScene_40fd60(destPos);

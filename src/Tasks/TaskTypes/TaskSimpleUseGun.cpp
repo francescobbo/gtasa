@@ -280,7 +280,6 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
 
 // 0x63df70
 void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
-    char* self = (char*)this;
     char* p = (char*)ped;
     void* clump = ped->m_rwObject;
     char* h31 = (char*)GetAssociation((char*)clump, 0x31);
@@ -573,15 +572,14 @@ LAB_0063e819:
 }
 
 // shared tail of the use-gun update (the decomp's LAB_0063ef4d)
-static void DraftUseGunTail(char* self, char* p) {
-    if (((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 0xb) & 1) &&
+static void DraftUseGunTail(CTaskSimpleUseGun* self, char* p) {
+    if (((*(unsigned int*)((char*)self->field_30 + 0x18) >> 0xb) & 1) &&
         (*(unsigned int*)(p + 0x474) & 0x20000) && gIkMgr.HasChain(1, (CPed*)p))
         gIkMgr.Func_6360a0(1, (CPed*)p, 0xfa);
 }
 
 // 0x63e8d0
 void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
-    char* self = (char*)this;
     char* p = (char*)ped;
     unsigned int dflt = g_946744; // float 1.0f when the reset flag is set
     unsigned int dflt2 = g_946748;
@@ -642,7 +640,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             }
             RotateTorsoForArm(p + 0x50c, 0, DraftEntityPoint(((char*)tgt)));
         }
-        DraftUseGunTail(self, p);
+        DraftUseGunTail(this, p);
         return;
     }
     if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
@@ -653,9 +651,9 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                 ped->m_member50c.Func_619b30(ped->m_fCurrentRotation, ped->m_playerData->m_fLookPitch, false,
                                              this->field_2c->blendAmount);
         } else {
-            ped->m_member50c.Func_619de0((CVector*)(self + 0x20), this->field_2c->blendAmount);
+            ped->m_member50c.Func_619de0(&this->field_20, this->field_2c->blendAmount);
         }
-        DraftUseGunTail(self, p);
+        DraftUseGunTail(this, p);
         return;
     }
     if (ped->m_playerData != 0 && (ped->m_playerData->m_nPlayerFlags & 8) &&
@@ -678,14 +676,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
         this->field_39 = 1;
         RotateTorsoForArm(p + 0x50c, 0, lv);
-        DraftUseGunTail(self, p);
+        DraftUseGunTail(this, p);
         return;
     }
     if (this->field_39 != 0 && this->field_3a != 0) {
-        DraftUseGunTail(self, p);
+        DraftUseGunTail(this, p);
         return;
     }
-    float* vec = (float*)(self + 0x20);
+    float* vec = &this->field_20.x;
     if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
         float lv[3] = {0.0f, g_8a1f38, 0.0f};
         if (g_8ae878 < this->field_2c->blendAmount && this->field_3a == 0) {
@@ -705,7 +703,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)vec, dflt_f, (int)dflt2, g_8a24c8);
     }
     this->field_39 = 1;
-    DraftUseGunTail(self, p);
+    DraftUseGunTail(this, p);
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

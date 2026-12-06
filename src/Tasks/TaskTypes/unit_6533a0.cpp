@@ -98,21 +98,20 @@ bool CTaskComplexSitDownThenIdleThenStandUp::MakeAbortable(void* ped, int prio, 
 }
 
 // the next sub task by id: 0xdc SitDown, 0xdd SitIdle (time +0xc, flag +0x10), 0xde StandUp (flag
-// +0x10), else null. Draft: the original is a thiscall member; no declaration in the header yet,
-// so it is a free function taking the object.
+// +0x10), else null. A thiscall member (ecx = the task, ret 4), not virtual; nothing calls it.
 // 0x653640
-void* Func_653640(CTaskComplexSitDownThenIdleThenStandUp* self, int id) {
+void* CTaskComplexSitDownThenIdleThenStandUp::Func_653640(int id) {
     if (id == 0xdc) {
         void* m = CTask::operator new(0x10);
-        return m ? ::new (m) CTaskSimpleSitDown(self->m_sitOnStep) : 0;
+        return m ? ::new (m) CTaskSimpleSitDown(this->m_sitOnStep) : 0;
     }
     if (id == 0xdd) {
         void* m = CTask::operator new(0x20);
-        return m ? ::new (m) CTaskSimpleSitIdle(self->m_durationMs, self->m_sitOnStep != 0) : 0;
+        return m ? ::new (m) CTaskSimpleSitIdle(this->m_durationMs, this->m_sitOnStep != 0) : 0;
     }
     if (id == 0xde) {
         void* m = CTask::operator new(0x10);
-        return m ? ::new (m) CTaskSimpleStandUp(self->m_sitOnStep) : 0;
+        return m ? ::new (m) CTaskSimpleStandUp(this->m_sitOnStep) : 0;
     }
     return 0;
 }

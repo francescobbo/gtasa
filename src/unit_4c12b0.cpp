@@ -774,7 +774,7 @@ void CEventHandler::ComputePedFriendResponse(CEvent* ev, CTask* active, CTask* s
                 return;
             if (((CPed*)ped)->m_nPedFlags & 0x100)
                 return;
-            int a = (int)((CEventAcquaintancePedRespect*)ev)->m_AcquaintancePed;
+            int a = (intptr_t)((CEventAcquaintancePedRespect*)ev)->m_AcquaintancePed;
             m_EventResponseTask = new CTaskComplexProstituteSolicit(a);
             return;
         }
@@ -1075,7 +1075,7 @@ void CEventHandler::ComputeInWaterResponse(CEvent* ev, CTask* active, CTask* sim
 // 0x4c4130
 void CEventHandler::ComputeInteriorUseInfoResponse(CEvent* ev, CTask* active, CTask* simplest) {
     char* e = (char*)ev;
-    CTask* t = new CTaskInteriorUseInfo((int)((CEventInteriorUseInfo*)ev)->m_InteriorInfo, (int)((CEventInteriorUseInfo*)ev)->m_Interior, (int)((CEventInteriorUseInfo*)ev)->m_ActionAnimTime, ((CEventInteriorUseInfo*)ev)->m_LoopAction);
+    CTask* t = new CTaskInteriorUseInfo((intptr_t)((CEventInteriorUseInfo*)ev)->m_InteriorInfo, (intptr_t)((CEventInteriorUseInfo*)ev)->m_Interior, (int)((CEventInteriorUseInfo*)ev)->m_ActionAnimTime, ((CEventInteriorUseInfo*)ev)->m_LoopAction);
     if (t) {
         m_EventResponseTask = t;
         return;
@@ -1144,7 +1144,7 @@ void CEventHandler::ComputeVehicleOnFireResponse(CEvent* ev, CTask* active, CTas
         case 0x2d6: {
             CVehicle* mine = (CVehicle*)me->m_pVehicle;
             if (mine && mine->IsDriver(me)) {
-                m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene((int)me->m_pVehicle);
+                m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene((intptr_t)me->m_pVehicle);
                 return;
             }
             t = new CTaskComplexSmartFleeEntity((CEntity*)me->m_pVehicle, false, g_9484d0_4c2, g_8ba7a4, g_8ba7a8, g_9484d4);

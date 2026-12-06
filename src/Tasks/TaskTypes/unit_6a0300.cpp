@@ -307,7 +307,7 @@ bool CTaskInteriorLieInBed::MakeAbortable(void* ped, int b, void* c) {
         *(unsigned char*)(intel + 0x246) = 0;
         return true;
     }
-    *((unsigned char*)this + 0x2a) = 1; // +0x2a is in the header's pad
+    m_TaskAborting = 1;
     return false;
 }
 
@@ -453,7 +453,7 @@ int CTaskInteriorBeInShop::GetWanderType() {
 
 // 0x6a0fd0
 void* CTaskInteriorUseInfo::ControlSubTask(void* p) {
-    int param_2 = (int)p;
+    int param_2 = (intptr_t)p;
     int param_1 = (intptr_t)this;
     int iVar1;
 

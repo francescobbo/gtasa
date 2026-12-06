@@ -9,10 +9,9 @@
 // 0/0x96) blended in at 256, its speed 0.9..1.5 at random
 // 0x653310
 void CTaskSimpleSitIdle::Func_653310(char* ped) {
-    char* b = (char*)this;
     field_14 = gTimeMs;
     field_18 = m_durationMs;
-    b[0x1c] = 1; // a byte store (the header has a short at +0x1c)
+    field_1c = 1; // a byte store
     CAnimBlendAssociation* anim = m_bSitAfterStep ? CAnimManager::BlendAnimation(*(void**)(ped + 0x18), 0x35, 0x136, 256.0f)
                                           : CAnimManager::BlendAnimation(*(void**)(ped + 0x18), 0, 0x96, 256.0f);
     m_anim = (CAnimBlendAssociation*)(anim);

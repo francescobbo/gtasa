@@ -627,14 +627,13 @@ void gta_missing_at(unsigned address, const char* reason);
 bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
                     CVector* position) {
     CDoor* door = this;
-    char* data = (char*)this;
     char* vehicle = (char*)automobile;
-    float openLimit = *(float*)data;
+    float openLimit = m_openAngle;
     float closedLimit = door->m_closedAngle;
     unsigned short flags = this->m_dirn;
     float& angle = door->m_angle;
     float& speed = this->m_angVel;
-    char& axisState = data[0xb];
+    char& axisState = m_doorState;
     unsigned char axis = door->m_axis;
 
     CVector movement;
@@ -732,7 +731,6 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
 // 0x6f5ff0
 bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
                           CVector* position) {
-    char* data = (char*)this;
     CDoor* door = this;
     CVector movement;
     automobile->GetSpeedAtPoint(&movement, *position);
@@ -741,7 +739,7 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
     CVector delta = movement - (turning + *previousMove);
     CMatrix matrix(*automobile->m_matrix);
 
-    unsigned directionFlag = data[8] & 0xf;
+    unsigned directionFlag = m_dirn & 0xf;
     float impulse = delta.x;
     if (directionFlag <= 5) {
         CVector direction;
@@ -767,7 +765,7 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
     float randomized = (float)(0.75 + chance * 0.75);
     float threshold = randomized * gDoorOpenThreshold_6f5;
     bool opened;
-    if (*(float*)data < door->m_closedAngle)
+    if (m_openAngle < door->m_closedAngle)
         opened = !(impulse >= -threshold);
     else
         opened = !(impulse <= threshold);
@@ -1051,7 +1049,7 @@ void CSpecialPlateHandler::Remove(int index) {
 
 // 0x6f53f0
 void CDamageManager::SetLightStatus(char param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     this->m_nLightsStatus =
         ~(3 << (param_2 * '\x02' & 0x1fU)) & this->m_nLightsStatus |
         param_3 << (param_2 * '\x02' & 0x1fU);
@@ -1060,7 +1058,7 @@ void CDamageManager::SetLightStatus(char param_2, int param_3) {
 
 // 0x6f5440
 void CDamageManager::SetPanelStatus(char param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     this->m_nPanelsStatus =
         ~(0xf << (param_2 * '\x04' & 0x1fU)) & this->m_nPanelsStatus |
         param_3 << (param_2 * '\x04' & 0x1fU);
@@ -1069,7 +1067,7 @@ void CDamageManager::SetPanelStatus(char param_2, int param_3) {
 
 // 0x6f55d0
 void CDamageManager::SetAeroplaneCompStatus(char param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned char bVar1;
 
     bVar1 = (param_2 + -0xc) * '\x02';
@@ -1080,16 +1078,15 @@ void CDamageManager::SetAeroplaneCompStatus(char param_2, int param_3) {
 
 // 0x6f5600
 unsigned int CDamageManager::GetAeroplaneCompStatus(char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return this->m_nPanelsStatus >> ((param_2 + -0xc) * '\x02' & 0x1fU) & 3;
 }
 
 // 0x6f6470
 void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float param_4) {
-    unsigned short* param_1 = (unsigned short*)this;
     this->field_4 = param_4; // the asm 0x6f6481 stores the float argument at +4 (the old +2 store was a misreading)
-    *param_1 = param_2;
-    param_1[1] = param_3;
+    this->field_0 = param_2;
+    this->field_2 = param_3;
     this->field_8 = 0.0f;
     this->field_c = 0.0f;
     this->field_10 = 0.0f;
@@ -1105,7 +1102,7 @@ tHandlingData::tHandlingData() {}
 
 // 0x6f5620
 unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int uVar1;
     char cVar2;
     unsigned int uVar3;
@@ -1490,9 +1487,9 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
     unsigned int* puVar5;
 
     if (((entity->m_typeStatus & 7) == 2) && (*(int*)(param_2 + 0x590) == 5)) {
-        *(unsigned char*)((int)param_1 + 0xba) = 1;
+        *(unsigned char*)((intptr_t)param_1 + 0xba) = 1;
     } else {
-        *(unsigned char*)((int)param_1 + 0xba) = 0;
+        *(unsigned char*)((intptr_t)param_1 + 0xba) = 0;
     }
     puVar5 = reinterpret_cast<unsigned int*>(((CBike*)((void*)param_2))->GetColModel());
     param_1[0x1f] = *puVar5;
@@ -1501,7 +1498,7 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
     param_1[0x1c] = puVar5[3];
     param_1[0x1d] = puVar5[4];
     param_1[0x1e] = puVar5[5];
-    if (*(char*)((int)param_1 + 0xba) == '\0') {
+    if (*(char*)((intptr_t)param_1 + 0xba) == '\0') {
         if (entity->m_modelIndex == 0x1a1) {
             param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.149999976158142);
             param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.4000000059604645);
@@ -1678,7 +1675,7 @@ void CDoor::Func_6f6400(float ratio) {
         m_angle = m * ratio;
         return;
     }
-    ((unsigned char*)this)[9] = 1; // sic: pad_9 set when the ratio reaches 1
+    m_dirn = (m_dirn & 0xff) | 0x100; // sic: the high byte of m_dirn (pad_9) set to 1 when the ratio reaches 1
     m_angle = m;
 }
 
@@ -1852,7 +1849,6 @@ static float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : 
 // 0x6f64d0
 // shortcut: EH frame (ExceptionList) of the original not reproduced, draft only
 void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, float a9) {
-    char* self = (char*)this;
     char* p2 = (char*)a2;
     float vin[3] = {vv.x, vv.y, vv.z};
     float local_2c[3], local_38[3], local_44[3];

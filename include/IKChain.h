@@ -49,6 +49,8 @@ public:
     float m_Speed; // +0x44
     CVector m_OffsetPosWS; // +0x48 (gta-reversed m_OffsetPosWS, world-space target; by use in Func_635630 and Func_635c90)
     char m_UpdateFlag; // +0x54
-    char pad_55[3];
+    char field_55; // +0x55 (the pass index of the chain: Func_636460 compares it with its pass, n[0x55]; set by Func_636130)
+    char field_56; // +0x56 (set by Func_636130 from its a10)
+    char pad_57;
 };
 typedef char IKChain_c_size_check[sizeof(IKChain_c) == 0x58 || sizeof(void*) != 4 ? 1 : -1];

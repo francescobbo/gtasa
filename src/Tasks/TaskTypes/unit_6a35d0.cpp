@@ -57,7 +57,7 @@ bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
         }
     }
     if (field_c == 0 || bVar3) {
-        if (((char*)this)[8] == 0 && !bVar4) return false;
+        if ((field_8 & 0xff) == 0 && !bVar4) return false;
     } else {
         ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         field_c = 0;
@@ -144,7 +144,7 @@ CTaskSimpleJump::~CTaskSimpleJump() {
     }
     CEntity* ref = this->m_pClimbEntity;
     if (ref) {
-        ref->CleanUpOldReference((CEntity**)((char*)this + 0x1c));
+        ref->CleanUpOldReference(&m_pClimbEntity);
     }
 }
 
@@ -173,10 +173,9 @@ ok:
 // 0x6a58f0
 CTaskSimpleClimb::~CTaskSimpleClimb() {
     if (m_ClimbEntity) m_ClimbEntity->CleanUpOldReference(&m_ClimbEntity);
-    void** f2c = (void**)((char*)this + 0x2c);
-    if (*f2c) {
-        ((CAnimBlendAssociation*)*f2c)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-        *f2c = 0;
+    if (m_Anim) {
+        m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Anim = 0;
     }
 }
 
@@ -236,6 +235,6 @@ void* CTaskComplexJump::CreateFirstSubTask(void* p) {
     CTaskSimpleJump* r = 0;
     void* m = CTask::operator new(0x2c);
     if (m) r = ::new (m) CTaskSimpleJump(m_ForceClimb == 1);
-    if (((char*)this)[0x10] != 0 || IsInPedGroup((CPed*)p)) ((char*)r)[0x25] = 1;
+    if (m_UsePlayerLaunchForce != 0 || IsInPedGroup((CPed*)p)) ((char*)r)[0x25] = 1;
     return r;
 }

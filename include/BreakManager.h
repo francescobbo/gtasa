@@ -10,7 +10,9 @@ struct CBreakPiece;
 struct CBreakObject {
     CBreakObject();                                                  // 0x5b3c50 clears active and the pieces
     ~CBreakObject();                                                 // 0x5b3c60 empty
-    void Func_5b4850();                                               // 0x5b4850 (all pieces done)
+    void Func_5b3c70(int piece);                                      // 0x5b3c70 (thiscall, ret 4; the caller 0x5b3f40 passes this in ecx and the piece (pieces + k * size) on the stack; this unused)
+    void Func_5b4cc0(float dt);                                       // 0x5b4cc0 (thiscall, ret 4; the pieces' step; no caller)
+    void Func_5b4850();                                           // 0x5b4850 (all pieces done)
     void Func_5b3f40(unsigned int* m, unsigned int* v, float f);        // 0x5b3f40 (called by Func_5b5660 on this; +0x4 / +0x8 are numPieces / pieces)
     bool Func_5b5660(CObject* o, CVector* v, float f, int a);           // 0x5b5660 (set up for o)
     void Func_5b48c0(CBreakPiece* p, float t, CVector* n, float z); // 0x5b48c0 (piece below z)
@@ -19,8 +21,8 @@ struct CBreakObject {
     void Func_5b41e0_t(int frame, int a);                               // 0x5b41e0 (__thiscall, this in ecx)
     unsigned char brightAlpha;                                          // +0x0
     unsigned char active;                                               // +0x1
-    char pad_2;
-    char pass;               // +0x3 drawn by the call with this pass
+    char field_2;            // +0x2 low byte of the +0x4c sparks flag (set by Func_5b5660; read by Func_5b48c0)
+    char pass;              // +0x3 drawn by the call with this pass
     int numPieces;           // +0x4
     CBreakPiece* pieces; // +0x8
     int frames;              // +0xc

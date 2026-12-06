@@ -423,15 +423,14 @@ void CTaskSimpleCarDrive::UpdateBopping() {
 
 // 0x660150 target: ??0CTaskComplexCarDrive@@QAE@PAVCVehicle@@MHH@Z
 CTaskComplexCarDrive::CTaskComplexCarDrive(CVehicle* veh, float speed, int a, int style) {
-    char* q = (char*)this;
     this->m_CruiseSpeed = speed;
     this->m_Veh = veh;
     this->m_DesiredCarModel = a;
     this->m_CarDrivingStyle = style;
-    q[0x1c] = 1;
-    q[0x20] = 0;
+    field_1c = 1;
+    m_bIsCarSetUp = 0;
     if (veh)
-        veh->RegisterReference((CEntity**)(q + 0xc));
+        veh->RegisterReference((CEntity**)&m_Veh);
 }
 
 // 0x6601c0
@@ -544,11 +543,10 @@ void CTaskComplexCarDriveMission::SetUpCar() {
 CTaskComplexDriveToPoint::CTaskComplexDriveToPoint(CVehicle* veh, CVector* target, float speed, int mode, int a,
                                                    float radius, int style)
     : CTaskComplexCarDrive(veh, speed, a, style) {
-    char* q = (char*)this;
     this->m_Point = *target;
     this->m_Radius = radius;
     this->field_30 = mode;
-    q[0x38] = 0;
+    field_38 = 0;
 }
 
 // 0x660750
@@ -556,15 +554,14 @@ int CTaskComplexDriveToPoint::GetTaskType() { return 710; }
 
 // 0x6607f0
 void CTaskComplexDriveToPoint::SetUpCar() {
-    char* q = (char*)this;
     char* v = ((char*)m_Veh);
-    q[0x1d] = v[0x3b9];
-    q[0x1e] = v[0x3ba];
-    q[0x1f] = v[0x3d0];
-    q[0x20] = 1;
+    m_OriginalDrivingStyle = v[0x3b9];
+    field_1e = v[0x3ba];
+    field_1f = v[0x3d0];
+    m_bIsCarSetUp = 1;
     if (0.0f < m_CruiseSpeed)
         v[0x3d0] = (char)(int)m_CruiseSpeed;
-    (((char*)m_Veh))[0x3b9] = q[0x18];
+    (((char*)m_Veh))[0x3b9] = (char)m_CarDrivingStyle;
     m_Veh->m_autoPilot.m_nTimeToStartMission = gTimeMs; // +0x3ac
 }
 
@@ -609,9 +606,8 @@ CTask* CTaskSimpleCarDrive::Clone() {
 
 // 0x661970
 CTask* CTaskComplexCarDrive::Clone() {
-    char* q = (char*)this;
     CTaskComplexCarDrive* t = new CTaskComplexCarDrive(this->m_Veh, this->m_CruiseSpeed, this->m_DesiredCarModel, this->m_CarDrivingStyle);
-    ((char*)t)[0x1c] = q[0x1c]; // sic: no null check
+    t->field_1c = field_1c; // sic: no null check
     return t;
 }
 
@@ -620,8 +616,7 @@ CTask* CTaskComplexCarDriveWander::Clone() { return new CTaskComplexCarDriveWand
 
 // 0x661b40
 CTask* CTaskComplexDriveToPoint::Clone() {
-    char* q = (char*)this;
-    return new CTaskComplexDriveToPoint(m_Veh, (CVector*)(q + 0x24), m_CruiseSpeed,
+    return new CTaskComplexDriveToPoint(m_Veh, &m_Point, m_CruiseSpeed,
                                         this->field_30, m_DesiredCarModel, this->m_Radius, m_CarDrivingStyle);
 }
 
@@ -1184,7 +1179,6 @@ CTask* CTaskComplexScreamInCarThenLeave::Clone() { return new CTaskComplexScream
 
 // 0x661ac0
 CTask* CTaskComplexCarDriveMission::Clone() {
-    char* q = (char*)this;
     return new CTaskComplexCarDriveMission(((intptr_t)this->m_Veh), ((intptr_t)this->m_pTargetVehicle), this->m_nCarMission, this->m_CarDrivingStyle,
                                            this->m_CruiseSpeed);
 }
@@ -1213,7 +1207,6 @@ CTask* CTaskComplexOpenPassengerDoor::Clone() {
 
 // 0x668260
 CTask* CTaskComplexDragPedFromCar::Clone() {
-    char* q = (char*)this;
     return new CTaskComplexDragPedFromCar(field_50, this->field_20);
 }
 

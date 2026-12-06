@@ -43,28 +43,27 @@ bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
 
 // 0x66a300
 void* CTaskComplexDriveToPoint::Drive(void* ped) {
-    char* q = (char*)this;
     void* ret = m_pSubTask;
     CEntity* veh = m_Veh;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement.x;
-    CVector* target = (CVector*)(q + 0x24);
+    CVector* target = &m_Point;
     float x = target->x - vp->x;
     float y = target->y - vp->y;
     float z = target->z - vp->z;
     float dist = sqrtf(y * y + x * x + z * z);
     if (this->m_Radius > dist) {
         ((char*)veh)[0x3ba] = 0;
-        q[0x38] = 1;
+        field_38 = 1;
         return 0;
     }
     if (dist < 3.0f && !((char*)veh)[0x3ba]) {
-        q[0x38] = 1;
+        field_38 = 1;
         return 0;
     }
     if (!((char*)veh)[0x3d0])
         ((char*)veh)[0x3d0] = (char)(int)m_CruiseSpeed;
     if (Func_66a130(ped)) {
-        q[0x38] = 1;
+        field_38 = 1;
         return 0;
     }
     switch (this->field_30) {

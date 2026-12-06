@@ -1637,17 +1637,11 @@ CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CTaskComplexS
 
 // 0x499210 target: ??1?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAE@XZ
 
-// 0x4992d0
-// scalar deleting dtor: the template's dtor, then operator delete when flags & 1
-void* Func_4992d0(CSeekRadiusAngle_4986* t, int flags) {
-    t->~CSeekRadiusAngle_4986();
-    if (flags & 1) CTask::operator delete(t);
-    return t;
-}
+// 0x4992d0 target: ??_G?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXI@Z
 
-// 0x499390
-// GetSeekPos (hidden return buffer, ped): the calculator's Compute on the entity
-CVector Func_499390(CSeekRadiusAngle_4986* t, CPed* ped) { return t->GetSeekPos(ped); }
+// 0x499390 target: ?GetSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAE?AUCVector@@PAVCPed@@@Z
+// (a header inline of the template; nothing in this unit calls it, so instantiate it explicitly)
+template CVector CSeekRadiusAngle_4986::GetSeekPos(CPed*);
 
 // 0x498d60
 // script thing: stores the two points and the flag, then drops the reference in slot +0x48;

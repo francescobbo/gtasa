@@ -116,7 +116,7 @@ public:
     CList m_InteriorGroupList; // +0x428c
     CList m_InteriorGroupPool; // +0x4298
     int m_InteriorCount;          // +0x42a4
-    char pad_42a8[0x100];
+    int field_42a8[0x40]; // +0x42a8 the ids (m_InteriorCount of them are read by 0x5ae220)
     int m_ObjectCount; // +0x43a8
     char pad_43ac[0x380];
     int field_472c; // +0x472c

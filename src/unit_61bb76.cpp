@@ -497,7 +497,7 @@ int GetPedTypeBit(int pedType); // 0x6251d0 its bit
 // 0x61d070
 bool CPedIntelligence::FindRespectedFriendInInformRange() {
     int hated = ((CAcquaintance*)((char*)m_pPed + 0x4e0))->GetAcquaintances(0);
-    CPed** peds = (CPed**)((char*)this + 0x130);
+    CPed** peds = (CPed**)m_pedScanner.m_apEntities;
     int i = 0;
     do {
         if (i >= m_nDmNumPedsToScan)
@@ -544,7 +544,7 @@ void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask* t, bool b) {
         return;
     }
     CEventScriptCommand ev(3, t, b);
-    ((CEventGroup*)((char*)this + 0x68))->Add(&ev, 0);
+    GetEventGroup()->Add(&ev, 0);
 }
 
 // 0x61d280
@@ -662,7 +662,7 @@ void ProcessScriptedTaskRecords(); // 0x624f50
 void CPedIntelligence::ClearTasks(bool primary, bool secondary) {
     if (primary) {
         CPed* ped = (CPed*)m_pPed;
-        CEventGroup* events = (CEventGroup*)((char*)this + 0x68);
+        CEventGroup* events = GetEventGroup();
         if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
             if (!events->HasScriptCommandOfTaskType(0x2c5)) {
                 CTask* t;
@@ -732,7 +732,7 @@ void CPedIntelligence::FlushImmediately(bool setDefault) {
     CTask* sec3 = 0;
     if (t && t->GetTaskType() == 0x131)
         sec3 = t->Clone();
-    ((CEventGroup*)((char*)this + 0x68))->Flush(true);
+    GetEventGroup()->Flush(true);
     GetEventHandler()->Flush_4cd400();
     ((CTaskManager*)tm)->Func_6ada60();
     ProcessScriptedTaskRecords();
@@ -1696,8 +1696,7 @@ void CDecisionMakers::Remove(int i) {
 // CPedIntelligence: tasks, events, scanners and the +0x18c sub-object reset
 // 0x61e1a0
 void CPedIntelligence::FlushIntelligence() {
-    char* b = (char*)this;
-    ((CTaskManager*)(b + 4))->Flush();
+    GetTaskManager()->Flush();
     int zero = 0;
     GetEventHandler()->m_PhysicalResponseTask = (CTask*)(intptr_t)zero;
     GetEventHandler()->m_EventResponseTask = (CTask*)(intptr_t)zero;
@@ -1705,7 +1704,7 @@ void CPedIntelligence::FlushIntelligence() {
     GetEventHandler()->m_SayTask = (CTask*)(intptr_t)zero;
     GetEventHandler()->m_PartialAnimTask = (CTask*)(intptr_t)zero;
     GetEventHandler()->history.Flush();
-    ((CEventGroup*)(b + 0x68))->Flush(zero);
+    GetEventGroup()->Flush(zero);
     m_vehicleScanner.Clear();
     m_pedScanner.Clear();
     m_eventScanner.m_attractorScanner.Init();
@@ -1917,7 +1916,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 }
             }
             float limit = ped->m_playerData ? g_9459c0 : g_9459c4;
-            if (limit < imp && !((CEntity*)e)->IsStaticOrWaitingForCollision() && moving && e != (ped->m_pContactEntity) && !(((CPhysical*)e)->m_attachedTo && (int)e == ((intptr_t)((CPhysical*)e)->m_attachedTo))) {
+            if (limit < imp && !((CEntity*)e)->IsStaticOrWaitingForCollision() && moving && e != (ped->m_pContactEntity) && !(((CPhysical*)e)->m_attachedTo && (intptr_t)e == ((intptr_t)((CPhysical*)e)->m_attachedTo))) {
                 imp = g_9459bc / limit * imp;
                 float dir[2];
                 dir[0] = -normal->x;
@@ -2064,7 +2063,6 @@ float CPedIntelligence::CanSeeEntityWithLights(CEntity* e, int a) {
 
 // 0x621bd0
 void CPedIntelligence::ProcessStaticCounter() {
-    char* q = (char*)this;
     int& stuck = m_AnotherStaticCounter;
     unsigned& since = m_StaticCounter;
     CVector& last = m_vecLastPedPosDuringDamageEntity;
@@ -2530,7 +2528,7 @@ bool __stdcall Func_61c7f0(CPed* ped) {
 
 // 0x61d350
 CTask* CPedIntelligence::GetTaskThrow() {
-    CTaskManager* tm = (CTaskManager*)((char*)this + 4);
+    CTaskManager* tm = GetTaskManager();
     if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3fa)
         return (CTask*)tm->GetTaskSecondary(0);
     return 0;
@@ -2538,7 +2536,7 @@ CTask* CPedIntelligence::GetTaskThrow() {
 
 // 0x61d5d0
 void CPedIntelligence::SetTaskDuckSecondary(int param_2) {
-    CTaskManager* tm = (CTaskManager*)((char*)this + 4);
+    CTaskManager* tm = GetTaskManager();
     if (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f && tm->GetTaskSecondary(1)) {
         CTask* t = (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f)
                        ? (CTask*)tm->GetTaskSecondary(1)
@@ -2559,10 +2557,10 @@ void CPedIntelligence::SetTaskDuckSecondary(int param_2) {
 
 // 0x61d740
 void CPedIntelligence::ClearTaskDuckSecondary() {
-    CTaskManager* tm = (CTaskManager*)((char*)this + 4);
+    CTaskManager* tm = GetTaskManager();
     if (tm->GetTaskSecondary(1)) {
         ((CTask*)tm->GetTaskSecondary(1))->MakeAbortable(*(CPed**)this, 0, 0);
-        char* playerData = *(char**)(*(char**)this + 0x480);
+        char* playerData = (char*)((CPed*)m_pPed)->m_playerData;
         if (playerData) {
             *(float*)(playerData + 0x14) = 0.0f;
         } else {
@@ -2582,13 +2580,13 @@ int CPedIntelligence::Func_61e0c0() {
     CTaskManager* tm = &m_TaskMgr;
     CTask* t = tm->FindActiveTaskByType(0x2bd);
     if (t)
-        return (int)((CTaskComplexEnterCar*)t)->m_Car; // 0x2bd: as driver
+        return (intptr_t)((CTaskComplexEnterCar*)t)->m_Car; // 0x2bd: as driver
     t = tm->FindActiveTaskByType(700);
     if (t)
-        return (int)((CTaskComplexEnterCar*)t)->m_Car; // as passenger
+        return (intptr_t)((CTaskComplexEnterCar*)t)->m_Car; // as passenger
     t = tm->FindActiveTaskByType(0x2c5);
     if (t)
-        return (int)((CTaskSimpleCarDrive*)t)->m_pVehicle; // car drive
+        return (intptr_t)((CTaskSimpleCarDrive*)t)->m_pVehicle; // car drive
     return 0;
 }
 
@@ -2672,16 +2670,16 @@ void CPedIntelligence::Func_61e620(CEntity* ent) {
 // 0x61e690
 bool CPedIntelligence::Func_61e690(CEntity* ent) {
     for (int i = 0; i < 3; i++) {
-        if (((CEntity**)((char*)this + 0x288))[i] == ent) {
+        if (m_apInterestingEntities[i] == ent) {
             for (int j = i; j < 2; j++) {
-                CEntity** s = (CEntity**)((char*)this + 0x288 + j * 4);
+                CEntity** s = &m_apInterestingEntities[j];
                 if (s[0])
                     s[0]->CleanUpOldReference((CEntity**)s);
                 s[0] = s[1];
                 if (s[0])
                     s[0]->RegisterReference((CEntity**)s);
             }
-            CEntity** last = (CEntity**)((char*)this + 0x290);
+            CEntity** last = &m_apInterestingEntities[2];
             if (*last)
                 (*last)->CleanUpOldReference((CEntity**)last);
             *last = 0;
@@ -2693,7 +2691,7 @@ bool CPedIntelligence::Func_61e690(CEntity* ent) {
 
 // 0x61e750
 bool CPedIntelligence::IsPedGoingForCarDoor() {
-    CTaskManager* tm = (CTaskManager*)((char*)this + 4);
+    CTaskManager* tm = GetTaskManager();
     CTask* t = tm->GetSimplestActiveTask();
     if (t) {
         if (t->GetTaskType() == 800)

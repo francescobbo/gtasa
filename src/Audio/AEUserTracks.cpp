@@ -68,8 +68,7 @@ void CUserTracks::SetScanState(int a0) { m_scanState = a0; }
 
 // 0x4ff3d0
 void CUserTracks::Shutdown() {
-    char* tracks = (char*)this;
-    if (tracks[0x18] && this->m_pTracks)
+    if (field_18 && this->m_pTracks)
         RwFree(this->m_pTracks);
     CAEWMADecoder::Shutdown();
     CAEQTDecoder::Shutdown();
@@ -380,7 +379,7 @@ void CUserTrackEntryVector::Reserve(unsigned int count) {
     }
     unsigned int cap = (unsigned int)(end - first);
     if (cap < count) {
-        UserTrackEntry** dst = (UserTrackEntry**)((CUserTrackStorageAllocator*)((char*)this + 0xc))->Allocate(count);
+        UserTrackEntry** dst = (UserTrackEntry**)((CUserTrackStorageAllocator*)&field_c)->Allocate(count);
         // sic: the original calls memmove with a null source when the vector is empty.
         memmove(dst, first, (last - first) * sizeof(UserTrackEntry*));
         int size = last - first;

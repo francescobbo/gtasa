@@ -180,7 +180,7 @@ static inline void PrunePool_568(P* pool) {
 // stale references of peds, vehicles and objects are pruned first
 // 0x568e60
 void CEntity::RegisterReference(CEntity** ptr) {
-    if (m_type == 1 && !(m_flags & 0x4400000) && !((unsigned char*)this)[0x2e])
+    if (m_type == 1 && !(m_flags & 0x4400000) && !m_IplIndex)
         return;
     for (CReference* r = m_references; r; r = r->next)
         if (r->ptr == ptr)

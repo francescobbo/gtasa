@@ -299,7 +299,7 @@ bool CPedGroup::IsAnyoneUsingCar(CVehicle* v) {
 void CPedGroupMembership::Assign_613b80(const CPedGroupMembership& o) {
     CPed** dst = members;
     for (int i = 0; i < 8; i++, dst++) { // the 7 followers and the leader
-        CPed* p = *(CPed**)((char*)dst + ((char*)&o - (char*)this));
+        CPed* p = o.members[i];
         *dst = p;
         p->RegisterReference((CEntity**)dst);
         if (this != &gPedGroups[0].membership && p) {

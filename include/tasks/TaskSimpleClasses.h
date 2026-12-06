@@ -367,7 +367,6 @@ public:
     } // inline: rebuilt from the copy in Vfunc1
     void GetAnimIds_66b420(int* group, int* anim); // 0x66b420
     void StartAnim_670850(CPed* ped);              // 0x670850
-    unsigned int MakeAbortable(int a2, int a3);      // 0x6707f0 (virtual, vtable slot 6)
     int GetTaskType();
     bool SetPedPosition(void*);
     CTask* Clone();
@@ -822,7 +821,7 @@ public:
     CTask* Clone();
     virtual bool IsInterruptable(int a0); // 0x611cf0 (false)
 };
-typedef char CTaskSimpleChat_field_33_check[(size_t)&((CTaskSimpleChat*)0)->field_33 == 0x33 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CTaskSimpleChat_field_33_check[(intptr_t)&((CTaskSimpleChat*)0)->field_33 == 0x33 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleChoking : public CTaskSimple { // vtable 0x8b864c
 public:
@@ -866,7 +865,7 @@ public:
     char m_HasToChangeAnimation;  // +0x9 (StartAnim stores a short at +0x9: 0 or 0x100, so +0xa is 0 or 1) (gta-reversed, by use)
     char m_HasToChangePosition;  // +0xa (ctor 0) (gta-reversed, by use)
     unsigned char m_HasToForceClimb; // +0xb (gta-reversed, by use)
-    char pad_c[0x1];
+    unsigned char field_c; // +0xc (ProcessPed in unit_6ac4b8.cpp sets it to 1)
     unsigned char m_HeightForAnim; // +0xd (gta-reversed, by use)
     signed char m_HeightForPos; // +0xe (climb state: ProcessPed copies +0xd here, then tests it as signed (>= 1, 3, 5); no gta-reversed name fits)
     unsigned char m_SurfaceType; // +0xf (gta-reversed, by use)
@@ -891,7 +890,7 @@ public:
     bool Func_493720(int arg0); // 0x493720 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
     unsigned int Func_4941e0(unsigned char param_2); // 0x4941e0 deleting dtor (vtable slot 0)
 };
-typedef char CTaskSimpleCower_field_1f_check[(size_t)&((CTaskSimpleCower*)0)->field_1f == 0x1f || sizeof(void*) != 4 ? 1 : -1];
+typedef char CTaskSimpleCower_field_1f_check[(intptr_t)&((CTaskSimpleCower*)0)->field_1f == 0x1f || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleCreateCarAndGetIn : public CTaskSimple { // vtable 0x8ba134
 public:
@@ -1084,7 +1083,7 @@ public:
     int field_8;                           // +0x8 start time
     int field_c;                           // +0xc
     char field_10;                         // +0x10 a byte flag (CTaskComplexFacial::ControlSubTask stores 1 here)
-    char pad_11;
+    char field_11;                         // +0x11 a byte flag (ProcessPed: set when the blend is started, cleared once the timer is run)
     char pad_12[2];
     int m_Type; // +0x14 facial type (gta-reversed, by use)
     int m_Duration; // +0x18 duration (gta-reversed, by use)
@@ -1125,7 +1124,8 @@ public:
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c);                                                                // 0x643ba0
     bool ProcessPed(void* p);                                                                                   // 0x64ab10
-    void Func_63c220(CPed* ped);                                                                                // 0x63c220
+    unsigned char Func_63be90(int ped, int opponent, char combo, char hit);                                      // 0x63be90 (thiscall, ret 0x10)
+    void Func_63c220(CPed* ped);                                                                              // 0x63c220
     static void Func_63d4c0(void* assoc, void* task);                                                           // 0x63d4c0 the fight anims' finish callback
     void Func_643cd0(CPed* ped, char move);                                                                     // 0x643cd0 starts a move (+0x26 the pending state)
     bool Func_6442c0(CPed* ped, CVector* pos);                                                                  // 0x6442c0 the strike: hits what is in range of pos (always false)
@@ -1304,8 +1304,8 @@ typedef char CTaskSimpleGoToPoint_size_check[sizeof(CTaskSimpleGoToPoint) == 0x3
 
 class CTaskSimpleGoToPointFine : public CTaskSimpleGoTo { // vtable 0x8baacc
 public:
-    CTaskSimpleGoToPointFine(float moveSpeed, CVector target, float radius, int unused); // 0x687590
-    ~CTaskSimpleGoToPointFine();                                                         // 0x68c010
+    CTaskSimpleGoToPointFine(float moveSpeed, CVector target, float radius, int unused); // inline, defined below (out-of-line copy 0x687590)
+    ~CTaskSimpleGoToPointFine() {}                                                       // inlined into the deleting dtor 0x68c010
     CTask* Clone();                                                                      // 0x68a9a0
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c); // 0x68c040
@@ -1315,6 +1315,9 @@ public:
     void SetBlendedMoveAnim(class CPed* ped);           // 0x687670 sets up the walk anims (blend by the move speed) (gta-reversed, by behaviour)
     float m_fMoveRatio;                              // +0x20 move speed (from Func_687620(moveState) at the callers) (gta-reversed, by use)
 };
+#pragma inline_depth(0) // the original calls the base ctor's out-of-line copy (0x691060) from this ctor, also where Clone 0x68a9a0 inlines it
+inline CTaskSimpleGoToPointFine::CTaskSimpleGoToPointFine(float moveSpeed, CVector target, float radius, int unused) : CTaskSimpleGoTo(4, &target, radius) { m_fMoveRatio = moveSpeed; } // out-of-line copy 0x687590; Clone inlines it and so emits the vtable
+#pragma inline_depth()
 
 class CTaskSimpleGunControl : public CTaskSimple { // vtable 0x8b8584
 public:

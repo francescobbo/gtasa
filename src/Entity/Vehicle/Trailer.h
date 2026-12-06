@@ -20,7 +20,7 @@ public:
     int Func_70a910(short a0);                                 // 0x70a910 (unit_70a21d.cpp)
     bool Func_70a950();                                        // 0x70a950 (unit_70a21d.cpp)
     // CAutomobile (0x988 bytes) covers +0x4c4, +0x594 and +0x898: those are reached through this + offset
-    char pad_988[0x58];
+    CColPoint field_988[2]; // +0x988 two colpoints (the second loop of ProcessEntityCollision; Trailer.cpp)
     float field_9e0; // +0x9e0
     float field_9e4; // +0x9e4
     float field_9e8; // +0x9e8 (a float)
