@@ -750,14 +750,14 @@ void CPedGroupIntelligence::Process() {
     }
     if (changed) {
         if (m_PrimaryTaskAllocator) {
-            m_PrimaryTaskAllocator->AllocateTasks((intptr_t)this);
+            m_PrimaryTaskAllocator->AllocateTasks(this);
         } else {
             for (int i = 0; i < 8; i++) {
                 if (pairs_1ec[i].task)
                     delete pairs_1ec[i].task;
                 pairs_1ec[i].task = 0;
             }
-            defaultAllocator->AllocateDefaultTasks((intptr_t)group, 0);
+            defaultAllocator->AllocateDefaultTasks(group, 0);
             Func_6132f0();
             if (m_CurrentEvent) {
                 if (m_EventResponseTaskAllocator) {
@@ -766,7 +766,7 @@ void CPedGroupIntelligence::Process() {
                             delete pairs_c[i].task;
                         pairs_c[i].task = 0;
                     }
-                    m_EventResponseTaskAllocator->AllocateTasks((intptr_t)this);
+                    m_EventResponseTaskAllocator->AllocateTasks(this);
                 } else {
                     m_EventResponseTaskAllocator = ComputeEventResponseTasks();
                 }
@@ -800,7 +800,7 @@ void CPedGroupIntelligence::Process() {
                 repeat = field_8->Clone();
         }
     }
-    if (m_PrimaryTaskAllocator && !m_PrimaryTaskAllocator->ProcessGroup((intptr_t)this)) {
+    if (m_PrimaryTaskAllocator && !m_PrimaryTaskAllocator->ProcessGroup(this)) {
         if (m_PrimaryTaskAllocator)
             delete m_PrimaryTaskAllocator;
         m_PrimaryTaskAllocator = 0;
@@ -810,7 +810,7 @@ void CPedGroupIntelligence::Process() {
         field_8 = 0;
     }
     if (!m_PrimaryTaskAllocator && m_CurrentEvent && m_EventResponseTaskAllocator)
-        m_EventResponseTaskAllocator->ProcessGroup((intptr_t)this);
+        m_EventResponseTaskAllocator->ProcessGroup(this);
     if (repeat) {
         AddEvent(repeat);
         delete repeat;
@@ -1431,7 +1431,7 @@ void CPedGroupIntelligence::SetDefaultTaskAllocator(CPedGroupDefaultTaskAllocato
             delete *t;
         *t = 0;
     }
-    this->defaultAllocator->AllocateDefaultTasks((int)(intptr_t)group, 0);
+    this->defaultAllocator->AllocateDefaultTasks(group, 0);
 }
 
 extern CPedGroupDefaultTaskAllocator gDefaultAllocators_94564c[6]; // 0x94564c: FollowAnyMeans, FollowLimited, ..., (by type; one vtable pointer each, 4 bytes)

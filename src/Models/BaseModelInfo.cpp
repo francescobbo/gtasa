@@ -29,17 +29,17 @@ extern float g_bfc538;                 // 0xbfc538
 void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
 void AddTxdRef(int);                   // 0x766060
 void RpClumpForAllAtomics(int, int, int);       // 0x77e360
-int IsMatFxAtomic(int);                  // 0x5f1910
+int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
 void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
 void SetAtomicRenderCB(int, int);      // 0x766fb0
 int RwFrameForAllChildren(int, int, int);        // 0x8255d0
 
-int IsMatFxAtomic(int atomic);            // 0x5f1910
-int SetupMatFxAtomic(int atomic);             // 0x5f18f0
-int SetupMatFxAtomic(int atomic, int unused); // 0x5f18f0
-void SetupTagAtomic(char* atomic); // 0x4a3290
+int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910
+int SetupMatFxAtomic(RpAtomic* atomic);             // 0x5f18f0
+int SetupMatFxAtomic(RpAtomic* atomic, int unused); // 0x5f18f0
+void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 int FindTxdSlot(const char* name);          // 0x765ea0
 int AddTxdSlot(const char* name);           // 0x7662c0
 void* GetFirstAtomic_7616f0(void* clump);   // 0x7616f0
@@ -196,7 +196,7 @@ char* CBaseModelInfo::Get2dEffect(int i) {
 // 2d effects are kept in one store (0xbc3a20: count, then 0x40-byte effects); a model refers to its
 // first one (+0xe) and counts them (+0xd)
 // 0x4ced30
-void CBaseModelInfo::Add2dEffect(void* fx) {
+void CBaseModelInfo::Add2dEffect(C2dEffect* fx) {
     if (m_n2dEffectIndex < 0) {
         m_n2dEffectIndex = (short)(((char*)fx - (char*)Get2dEffectStore()) - 4 >> 6);
         m_n2dfxCount = 1;

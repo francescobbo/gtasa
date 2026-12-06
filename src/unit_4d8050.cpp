@@ -50,7 +50,7 @@ CAnimBlendStaticAssociation::~CAnimBlendStaticAssociation() {
 }
 // one node per clump frame: the sequence animating it (by bone tag or name)
 // 0x4d8e50
-void CAnimBlendStaticAssociation::Init(void* clump, CAnimBlendHierarchy* h) {
+void CAnimBlendStaticAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) {
     if (!clump) {
         hier = h;
         return;
@@ -64,14 +64,14 @@ void CAnimBlendStaticAssociation::Init(void* clump, CAnimBlendHierarchy* h) {
     hier = h;
     for (int i = 0; i < h->numSeqs; i++) {
         CAnimBlendSequence* s = &h->seqs[i];
-        char* f = (s->flags >> 4 & 1) ? FindFrameFromBoneId(clump, (short)s->hash)
-                                      : FindFrameFromNameKey(clump, s->hash);
+        char* f = (s->flags >> 4 & 1) ? FindFrameFromBoneId(((void*)clump), (short)s->hash)
+                                      : FindFrameFromNameKey(((void*)clump), s->hash);
         if (f && s->numFrames > 0)
             nodes[(f - *(char**)(data + 0x10)) / 0x18] = s;
     }
 }
 // 0x4d8720
-void CAnimBlendAssocGroup::Func_4d8720(const char* blockName, void* clump) {
+void CAnimBlendAssocGroup::Func_4d8720(const char* blockName, RwObject* clump) {
     if (assocs) {
         delete[] assocs;
         assocs = 0;
@@ -80,7 +80,7 @@ void CAnimBlendAssocGroup::Func_4d8720(const char* blockName, void* clump) {
     block = CAnimManager::GetAnimationBlock(blockName);
     assocs = new CAnimBlendStaticAssociation[block->numAnims];
     for (int i = 0; i < block->numAnims; i++) {
-        assocs[i].Init(clump, &gAnimations[block->firstAnimIdx + i]);
+        assocs[i].Init((RwObject*)((void*)clump), &gAnimations[block->firstAnimIdx + i]);
         assocs[i].animId = (short)(idOffset + i);
         assocs[i].groupId = (short)groupId;
         numAssocs++;
@@ -90,7 +90,7 @@ void CAnimBlendAssocGroup::Func_4d8720(const char* blockName, void* clump) {
 
 // associations for the named anims of a block (empty names: unused slots)
 // 0x4d8850
-void CAnimBlendAssocGroup::CreateAssociations(const char* blockName, void* clump, char** names, int n) {
+void CAnimBlendAssocGroup::CreateAssociations(const char* blockName, RwObject* clump, char** names, int n) {
     if (assocs) {
         delete[] assocs;
         assocs = 0;
@@ -112,7 +112,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* blockName, void* clump
         if (!*names[i])
             id = -1;
         else {
-            a[i].Init(clump, CAnimManager::GetAnimation(names[i], block));
+            a[i].Init((RwObject*)((void*)clump), CAnimManager::GetAnimation(names[i], block));
             id = (short)(idOffset + i);
         }
         assocs[i].animId = id;
@@ -161,17 +161,17 @@ void CAnimBlendAssociation::SetBlend(float amount, float delta) {
 }
 
 // 0x4d8df0
-void CAnimBlendAssociation::SetDeleteCallback(void (*cb)(CAnimBlendAssociation*, void*), void* data) {
+void CAnimBlendAssociation::SetDeleteCallback(void (*cb)(CAnimBlendAssociation*, void*), CTaskSimple* data) {
     callback = 2;
     callbackFn = cb;
-    callbackData = data;
+    callbackData = (void*)data;
 }
 
 // 0x4d8e10
-void CAnimBlendAssociation::SetFinishCallback(void (*cb)(CAnimBlendAssociation*, void*), void* data) {
+void CAnimBlendAssociation::SetFinishCallback(void (*cb)(CAnimBlendAssociation*, void*), CTaskSimple* data) {
     callback = 1;
     callbackFn = cb;
-    callbackData = data;
+    callbackData = (void*)data;
 }
 
 // 0x4d8c40
@@ -182,8 +182,8 @@ void CAnimBlendAssociation::ReferenceAnimBlock() {
     }
 }
 
-// 0x4d8fa0 target: ?Init@CAnimBlendAssociation@@QAEXPAXPAVCAnimBlendHierarchy@@@Z
-void CAnimBlendAssociation::Init(void* clump, CAnimBlendHierarchy* h) {
+// 0x4d8fa0 target: ?Init@CAnimBlendAssociation@@QAEXPAURwObject@@PAVCAnimBlendHierarchy@@@Z
+void CAnimBlendAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) {
     char* data = *(char**)(gPluginAnim + (char*)clump);
     int count = (short)*(int*)(data + 8);
     numNodes = (short)count;
@@ -195,14 +195,14 @@ void CAnimBlendAssociation::Init(void* clump, CAnimBlendHierarchy* h) {
     hier = h;
     for (int i = 0; i < h->numSeqs; ++i) {
         CAnimBlendSequence* seq = &h->seqs[i];
-        char* frame = seq->flags & 0x10 ? FindFrameFromBoneId(clump, (short)seq->hash) : FindFrameFromNameKey(clump, seq->hash);
+        char* frame = seq->flags & 0x10 ? FindFrameFromBoneId(((void*)clump), (short)seq->hash) : FindFrameFromNameKey(((void*)clump), seq->hash);
         if (frame && seq->numFrames > 0)
             nodes[(frame - *(char**)(data + 0x10)) / 0x18].seq = seq;
     }
 }
 
-// 0x4d92f0 target: ??0CAnimBlendAssociation@@QAE@PAXPAVCAnimBlendHierarchy@@@Z
-CAnimBlendAssociation::CAnimBlendAssociation(void* clump, CAnimBlendHierarchy* h) {
+// 0x4d92f0 target: ??0CAnimBlendAssociation@@QAE@PAURwObject@@PAVCAnimBlendHierarchy@@@Z
+CAnimBlendAssociation::CAnimBlendAssociation(RwObject* clump, CAnimBlendHierarchy* h) {
     blendAmount = 1.0f;
     blendDelta = 0.0f;
     groupId = -1;
@@ -215,7 +215,7 @@ CAnimBlendAssociation::CAnimBlendAssociation(void* clump, CAnimBlendHierarchy* h
     flags = 0;
     link[0] = 0;
     link[1] = 0;
-    Init(clump, h);
+    Init((RwObject*)((void*)clump), h);
 }
 
 // a new association for the group's anim id (0 if none); the anim is uncompressed first
@@ -330,7 +330,7 @@ static CAnimBlendStaticAssociation* NewAssocs_4d8(int n) {
 static void InitFromModel_4d8(CAnimBlendStaticAssociation* a, CBaseModelInfo* mi, CAnimBlendHierarchy* h) {
     RwObject* clump = (RwObject*)mi->CreateInstance();
     InitClumpAnimData((RwObject*)((void*)clump));
-    a->Init(((void*)clump), h);
+    a->Init(clump, h);
     RpAtomic* at = (RpAtomic*)GetFirstAtomic(((void*)clump));
     if (at && RpSkinGeometryGetSkin(at->geometry))
         RpClumpForAllAtomics(((void*)clump), AtomicRemoveAnimFromSkin, 0);
@@ -394,10 +394,10 @@ void CAnimBlendAssocGroup::CreateAssociations_4d8520(const char* blockName, cons
 // ---- bulk pass (slice 3)
 // associations without nodes yet get them for the clump
 // 0x4d80b0
-void CAnimBlendAssocGroup::InitMissingNodes(void* clump) {
+void CAnimBlendAssocGroup::InitMissingNodes(RwObject* clump) {
     for (int i = 0; i < numAssocs; i++)
         if (!assocs[i].nodes)
-            assocs[i].Init(clump, assocs[i].hier);
+            assocs[i].Init((RwObject*)((void*)clump), assocs[i].hier);
 }
 
 // the anim id of the named anim, -1 if none
@@ -469,13 +469,13 @@ void* CAnimBlendStaticAssociation::Func_4d9240(unsigned f) {
 // 0x4d92c0 target: ??_GCAnimBlendAssociation@@UAEPAXI@Z
 
 // CAnimBlendStaticAssociation(clump, hierarchy)
-// 0x4d9280 target: ??0CAnimBlendStaticAssociation@@QAE@PAXPAVCAnimBlendHierarchy@@@Z
-CAnimBlendStaticAssociation::CAnimBlendStaticAssociation(void* clump, CAnimBlendHierarchy* h) {
+// 0x4d9280 target: ??0CAnimBlendStaticAssociation@@QAE@PAURwObject@@PAVCAnimBlendHierarchy@@@Z
+CAnimBlendStaticAssociation::CAnimBlendStaticAssociation(RwObject* clump, CAnimBlendHierarchy* h) {
     animId = -1;
     groupId = -1;
     flags = 0;
     nodes = 0;
-    Init(clump, h);
+    Init((RwObject*)((void*)clump), h);
 }
 
 // CAnimBlendAssociation(CAnimBlendAssociation&): a copy that references the anim block

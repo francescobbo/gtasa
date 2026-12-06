@@ -695,10 +695,10 @@ void CPedIntelligence::ClearTasks(bool primary, bool secondary) {
             CTask* t = tm->GetTaskSecondary(i);
             if (!t)
                 continue;
-            if (t->MakeAbortable((void*)m_pPed, 1, 0))
+            if (t->MakeAbortable(m_pPed, 1, 0))
                 tm->SetTaskSecondary(0, i);
             else
-                t->MakeAbortable((void*)m_pPed, 0, 0);
+                t->MakeAbortable(m_pPed, 0, 0);
         }
     }
 }
@@ -1717,7 +1717,7 @@ void CPedIntelligence::FlushIntelligence() {
 CVector operator/(const CVector& v, float f);                                                 // 0x4102e0
 float DotProduct(const CVector& a, const CVector& b);                                         // 0x410150
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                               // 0x5b3320
-int Func_60f510(int a0, void* p1);                                                            // 0x60f510
+int Func_60f510(CPed* a0, void* p1);                                                            // 0x60f510
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 extern char gVtbl_CEventAcquaintancePedHate[];                                                // 0x8a2194
 CEventGroup* GetEventGlobalGroup();                                                           // 0x4b31c0
@@ -1820,7 +1820,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     break;
                 }
                 if (fc && fc->m_type == 2) {
-                    int r = Func_60f510((intptr_t)ped, e);
+                    int r = Func_60f510(ped, e);
                     float dmg = d8;
                     CDamageResponse resp;
                     CDamageCalc calc(e, dmg, 0x31, 3, false);
@@ -1833,7 +1833,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 break;
             }
             if (fc && fc->m_type == 2) {
-                int r = Func_60f510((intptr_t)ped, e);
+                int r = Func_60f510(ped, e);
                 float dmg = d8;
                 CDamageResponse resp;
                 CDamageCalc calc(e, dmg, 0x31, 3, false);

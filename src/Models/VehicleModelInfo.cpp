@@ -546,7 +546,7 @@ void SetupVehicleClumpMaterials_710(RwObject* clump) {
 }
 
 // 0x4d2780
-void RestoreVehicleMaterials(void*) {
+void RestoreVehicleMaterials(RwObject*) {
     for (tRestoreEntry* restore = gMaterialRestores_bc5328; restore->m_pAddress; ++restore)
         *(unsigned*)restore->m_pAddress = (unsigned)(uintptr_t)restore->m_pValue;
 }
@@ -694,7 +694,7 @@ int* Func_4d2b90(int* mat, unsigned brightness) {
 }
 
 // 0x4d2be0
-int Func_4d2be0(int a0, int) { return a0; }
+int Func_4d2be0(RpAtomic* a0, int) { return (intptr_t)a0; }
 
 void SetVehicleAtomicRender(void* clump);                                   // 0x5f18d0
 void* RwFrameCreate_824c20();                                                  // 0x824c20

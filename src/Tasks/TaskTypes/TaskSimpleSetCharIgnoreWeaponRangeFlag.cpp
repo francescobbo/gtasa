@@ -18,7 +18,7 @@ CTask* CTaskSimpleSetCharIgnoreWeaponRangeFlag::Clone() { return new CTaskSimple
 int CTaskSimpleSetCharIgnoreWeaponRangeFlag::GetTaskType() { return 1033; }
 
 // 0x479f40
-bool CTaskSimpleSetCharIgnoreWeaponRangeFlag::MakeAbortable(void* a, int b, void* c) { return false; }
+bool CTaskSimpleSetCharIgnoreWeaponRangeFlag::MakeAbortable(CPed* a, int b, CEvent* c) { return false; }
 
 // 0x479fb0
 int Func_479fb0(unsigned short a0) {

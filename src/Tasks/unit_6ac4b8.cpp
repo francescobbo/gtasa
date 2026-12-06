@@ -97,8 +97,8 @@ bool __stdcall Func_6ac6c0(CPed* ped, CVector* pos, float heading) {
 }
 
 // 0x6ac750
-bool CTaskSimpleInAir::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleInAir::ProcessPed(CPed* p) {
+    CPed* ped = p;
     CVector pos;
     float y = ped->m_matrix->pos.y;
     float z = ped->m_matrix->pos.z;
@@ -227,11 +227,11 @@ CEventGroup* GetEventGlobalGroup();                       // 0x4b31c0
 CVector* DivideVector(CVector* out, CVector* in, float d); // 0x4102e0
 
 // 0x6acd70
-bool CTaskSimpleJump::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleJump::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (!m_bIsFinished) {
         if (!m_pAnim) {
-            if (!StartLaunchAnim((CPed*)p)) {
+            if (!StartLaunchAnim(p)) {
                 field_23 = 0;
                 return true;
             }
@@ -240,13 +240,13 @@ bool CTaskSimpleJump::ProcessPed(void* p) {
         return m_bIsFinished != 0;
     }
     if ((ped->IsPlayer() || m_bCanClimb) && !gCurrArea) {
-        m_pClimbEntity = Func_6ac4c0((CPed*)p, &field_8, &field_14, (unsigned char*)&field_18, 1);
+        m_pClimbEntity = Func_6ac4c0(p, &field_8, &field_14, (unsigned char*)&field_18, 1);
     }
     if (!m_pClimbEntity) {
-        CheckIfJumpBlocked((CPed*)p);
+        CheckIfJumpBlocked(p);
     }
     if (!field_21) {
-        Launch((CPed*)p);
+        Launch(p);
         return true;
     }
     if (ped->IsPlayer()) {
@@ -258,8 +258,8 @@ bool CTaskSimpleJump::ProcessPed(void* p) {
 }
 
 // 0x6aced0
-bool CTaskSimpleClimb::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleClimb::ProcessPed(CPed* p) {
+    CPed* ped = p;
     CPhysical* phys = (CPhysical*)p;
     CTaskSimpleClimb* climb = this;
 
@@ -277,14 +277,14 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
          (target->m_flags & targetType) == 0 &&
          (target->m_flags & 0x40000) == 0 &&
          (*(unsigned char*)&((CPhysical*)target)->m_physicalFlags & targetType) == 0)) {
-        MakeAbortable(p, 1, 0);
+        MakeAbortable((CPed*)((void*)p), 1, 0);
         return true;
     }
 
     if (targetType == 2) {
         if (((CVehicle*)target)->m_nVehicleSubType == 6 &&
             ((CPhysical*)target)->m_vecMoveSpeed.Magnitude() > g_8a1d10) {
-            MakeAbortable(p, 1, 0);
+            MakeAbortable((CPed*)((void*)p), 1, 0);
             return true;
         }
         phys->m_ignoredCollisionEntity = target;
@@ -292,8 +292,8 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
 
     CAnimBlendAssociation*& anim = this->m_Anim;
     if (!anim || m_HasToChangeAnimation != 0) {
-        climb->StartAnim((CPed*)p);
-        climb->StartSpeech((CPed*)p);
+        climb->StartAnim(p);
+        climb->StartSpeech(p);
     }
 
     float heading = this->m_HandholdHeading;
@@ -406,7 +406,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
                 timer = (short)(timer + (short)Func_41cbe0());
                 if (timer > 1000 || (anim->animId == 0x81 && timer > 500)) {
                     field_c = 1;
-                    MakeAbortable(p, 1, 0);
+                    MakeAbortable((CPed*)((void*)p), 1, 0);
                     float f = ped->m_mass * g_8a8cc8_6ac;
                     CVector impulse;
                     impulse.x = ped->m_matrix->up.x * f;
@@ -423,7 +423,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             ped->m_vecMoveSpeed.z += targetVel.z;
 
             if ((anim->flags & 1) == 0 && m_HeightForAnim == 3) {
-                if (!climb->TestForVault((CPed*)p, &climbPos, heading)) {
+                if (!climb->TestForVault(p, &climbPos, heading)) {
                     anim->flags |= 1;
                 } else {
                     m_HeightForAnim = 5;
@@ -476,11 +476,11 @@ check_finish:
                 float dur = anim->hier->totalTime;
                 if (dur <= tNext) {
                     if (!m_HasToForceClimb && (!pad || !pad->Func_551180())) {
-                        climb->StartAnim((CPed*)p);
+                        climb->StartAnim(p);
                     } else {
                         m_HeightForAnim++;
                         m_HasToChangeAnimation = 1;
-                        climb->StartAnim((CPed*)p);
+                        climb->StartAnim(p);
                     }
                 }
                 break;
@@ -515,14 +515,14 @@ check_finish:
     }
 
     if (pad && pad->GetExitVehicle()) {
-        MakeAbortable(p, 1, 0);
+        MakeAbortable((CPed*)((void*)p), 1, 0);
     } else {
         signed char curState = this->m_HeightForPos;
         if ((curState == 3 || curState == 5) && anim && (anim->flags & 1)) {
-            if (!Func_6ac6c0((CPed*)p, &climbPos, heading)) {
-                MakeAbortable(p, 1, 0);
+            if (!Func_6ac6c0(p, &climbPos, heading)) {
+                MakeAbortable((CPed*)((void*)p), 1, 0);
             }
-        } else if (m_HeightForAnim == 3 && curState < 3 && climb->TestForVault((CPed*)p, &climbPos, heading)) {
+        } else if (m_HeightForAnim == 3 && curState < 3 && climb->TestForVault(p, &climbPos, heading)) {
             m_HeightForAnim = 5;
         }
     }
@@ -683,11 +683,11 @@ CTask* Func_6adb30(CTask* t) {
 
 // the chain of first sub tasks down to a simple task
 // 0x6adb60
-void CTaskManager::StopTimers(void* p) {
+void CTaskManager::StopTimers(CEvent* p) {
     for (int i = 0; i < 5; i++) {
         CTask* t = primary[i];
         if (t)
-            t->StopTimer(p);
+            t->StopTimer((CEvent*)((void*)p));
     }
 }
 

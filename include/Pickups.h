@@ -22,7 +22,7 @@ public:
     static int FindTextIndexForString(const char* message);                       // 0x459920
     static void UpdateMoneyPerDay(int handle, short money);                       // 0x459ae0
     static void DoMoneyEffects(CEntity* entity);                                  // 0x459220
-    static void DoPickUpEffects(void* object);                                    // 0x459c10
+    static void DoPickUpEffects(CEntity* object);                                    // 0x459c10
     static void DoCollectableEffects(CEntity* entity);                            // 0x45a3a0
     static void DoMineEffects(CEntity* entity);                                   // 0x45a6f0
     static void RemoveUnnecessaryPickups(const CVector* posn, float radius);      // 0x45aa40

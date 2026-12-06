@@ -315,8 +315,8 @@ extern unsigned char g_c97e28[20]; // 0xc97e28: type of each maker
 // a ped's response to an event type: from its decision maker (intelligence +0xb4, or +0xb8 when
 // a is set): -2 the third default, -1 the mission (createdBy 2) or random-ped default
 // 0x6233e0
-void CDecisionMakers::Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2) {
-    CPedIntelligence* intel = ((CPed*)ped)->m_intelligence;
+void CDecisionMakers::Func_6233e0(CPed* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2) {
+    CPedIntelligence* intel = ped->m_intelligence;
     int dm = (char)a ? intel->m_nDecisionMakerTypeInGroup : intel->m_nDecisionMakerType;
     int d = eventMap[type];
     *out1 = 200;

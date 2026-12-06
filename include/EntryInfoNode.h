@@ -5,7 +5,8 @@
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 void* EntryInfoNodeNew(unsigned size); // 0x546e60 the node pool's new
-void EntryInfoNodeDelete(void* p);     // 0x546e70 the node pool's delete
+class CEntryInfoNode;
+void EntryInfoNodeDelete(CEntryInfoNode* p);     // 0x546e70 the node pool's delete
 class CEntryInfoNode {
 public:
     CEntryInfoNode(CPtrListDouble* list, CPtrNodeDouble* node, void* sector) { // inline (in CPhysical::Add)
@@ -19,7 +20,7 @@ public:
     void InsertAtHead(CEntryInfoNode** head);                                 // 0x553130
     void RemoveFromList(CEntryInfoNode** head);                               // 0x546d00 unlinks it
     static void* operator new(size_t size) { return EntryInfoNodeNew(size); }
-    static void operator delete(void* p) { EntryInfoNodeDelete(p); }
+    static void operator delete(void* p) { EntryInfoNodeDelete((CEntryInfoNode*)p); }
     CPtrListDouble* list; // +0x0 the sector list the entity is on  (from Physical.cpp)
     CPtrNodeDouble* node; // +0x4 its node in that list
     void* sector;         // +0x8

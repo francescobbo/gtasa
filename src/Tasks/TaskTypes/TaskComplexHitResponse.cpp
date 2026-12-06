@@ -10,10 +10,10 @@ CTaskComplexHitResponse::CTaskComplexHitResponse(int a0) { m_HitSide = a0; }
 int CTaskComplexHitResponse::GetTaskType() { return 230; }
 
 // 0x654040
-void* CTaskComplexHitResponse::CreateNextSubTask(void* p) { return 0; }
+void* CTaskComplexHitResponse::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x654050
-void* CTaskComplexHitResponse::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexHitResponse::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // deleting dtor: annotated here because this unit emits the class's vtable
 // 0x65af40 target: ??_GCTaskComplexHitResponse@@UAEPAXI@Z

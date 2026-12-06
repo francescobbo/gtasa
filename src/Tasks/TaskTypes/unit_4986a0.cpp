@@ -61,7 +61,7 @@ CTask* CTaskSimpleTogglePedThreatScanner::Clone() { return new CTaskSimpleToggle
 int CTaskSimpleTogglePedThreatScanner::GetTaskType() { return 1301; }
 
 // 0x498770
-bool CTaskSimpleTogglePedThreatScanner::MakeAbortable(void* a, int b, void* c) { return false; }
+bool CTaskSimpleTogglePedThreatScanner::MakeAbortable(CPed* a, int b, CEvent* c) { return false; }
 
 // 0x498780 target: ??_GCTaskSimpleTogglePedThreatScanner@@UAEPAXI@Z
 
@@ -263,7 +263,7 @@ void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8
 void Func_498980(int handle);        // 0x498980
 extern unsigned char gActiveCam;       // 0xbfc4a1
-int GetScriptedTaskStatus(int ped, int a1);      // 0x625070
+int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
 void* TaskNew(unsigned size);          // 0x639c00
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // ---- commands 0x642.. (part 1): callees and globals ----
@@ -461,7 +461,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (h != -1) {
                 CPed* ped = gPedPool->GetAtRef(h);
                 CTaskSimpleTogglePedThreatScanner t(a, b, c);
-                t.ProcessPed(((char*)ped));
+                t.ProcessPed(ped);
             } else {
                 CTaskSimpleTogglePedThreatScanner* t = new CTaskSimpleTogglePedThreatScanner(a, b, c);
                 gSequences[gOpenSequence].AddTask((CTask*)t);
@@ -749,7 +749,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(1);
             CPed* ped = (CPed*)(char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
             int r = -1;
-            if (GetScriptedTaskStatus((intptr_t)ped, 0x618))
+            if (GetScriptedTaskStatus(ped, 0x618))
                 r = *(int*)((char*)ped->m_intelligence->m_TaskMgr.primary[3] + 0x10); // the primary task (slot 3), a field of its concrete class (unknown)
             gScriptParams[0].iParam = r;
             StoreParameters(1);
@@ -910,7 +910,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(1);
             int h = gScriptParams[0].iParam;
             int i = GetActualScriptThingIndex(h, 7);
-            if ((unsigned)i <= 0x13 && gScriptModels.Remove(h, 3, (intptr_t)this))
+            if ((unsigned)i <= 0x13 && gScriptModels.Remove(h, 3, this))
                 RemoveDecisionMaker(i);
             if (missionCleanup)
                 MissionCleanUp.Remove(h, 9);
@@ -1026,13 +1026,13 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
     }
 }
 
-// 0x49be20 target: ?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAX@Z
+// 0x49be20 target: ?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAVCPed@@@Z
 // per-frame check of a ped against this object's region. Type 0x2cf (or a ped with no flag 0x100) makes the
 // 0x2cf task through 0x49ba80, the 0x387/0x38a branch picks a task from the ped's distance to this object.
 // Draft: the object's own vtable (slot 9, slot 4 on the +8 object) and SEH frame are reproduced by cast.
 template <>
-void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateNextSubTask(void* pedPtr) {
-    CPed* ped = (CPed*)pedPtr;
+void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateNextSubTask(CPed* pedPtr) {
+    CPed* ped = pedPtr;
     if (((void*)entity) == 0)
         return 0;
     void* self = this;
@@ -1051,7 +1051,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
             }
             if (type == 0xdb) {
                 CTaskSimpleStandStill st(-1, false, false, g_8a251c);
-                st.ProcessPed(((char*)ped));
+                st.ProcessPed(ped);
                 return 0;
             }
         } else if (type == 0x2c0) {
@@ -1109,12 +1109,12 @@ CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);                  // 0x5b1b70
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float x);                            // 0x54ca40
 
-// 0x49c220 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAX@Z
+// 0x49c220 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAVCPed@@@Z
 // draft: same object family as 0x49ba80 (this+0x8 sub-object with slots 4/6, this+0x40 object with slot 0),
 // timers at +0x28/+0x34, flags at +0x30/+0x3c. SEH frame and exact arg order not reproduced.
 template <>
-void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(void* pedPtr) {
-    CPed* ped = (CPed*)pedPtr;
+void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(CPed* pedPtr) {
+    CPed* ped = pedPtr;
     retargetTimer.start = gTimeMs;
     retargetTimer.length = retargetTime;
     retargetTimer.set = 1;
@@ -1158,12 +1158,12 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
     return new CTaskComplexFollowNodeRoute(moveState, (CVector*)out, radius, radius2, field_24, 0, -1, 1);
 }
 
-// 0x49c560 target: ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAX@Z
+// 0x49c560 target: ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAVCPed@@@Z
 // draft: Ghidra's control flow with gotos at the joins. Result is the float bits kept at +0x8 (ret).
 // x87 arithmetic, SEH frame and exact argument order are not checked against the asm yet.
 template <>
-void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::ControlSubTask(void* pedPtr) {
-    CPed* ped = (CPed*)pedPtr;
+void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::ControlSubTask(CPed* pedPtr) {
+    CPed* ped = pedPtr;
     int ret =((int)(intptr_t)m_pSubTask);
     CEntity* target = entity;
     CPed* targetPed = (CPed*)target; // the entity type 3 (ped) test below proves it
@@ -1515,10 +1515,10 @@ void Func_499910() {
     return;
 }
 
-// 0x499270 target: ?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAE_NPAXH0@Z
+// 0x499270 target: ?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAE_NPAVCPed@@HPAVCEvent@@@Z
 // the same body as the template's (0x470070, Standard calculator; defined in unit_46f3a0.cpp)
 template <>
-bool CSeekRadiusAngle_4986::MakeAbortable(void* ped, int b, void* c) {
+bool CSeekRadiusAngle_4986::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (!b) {
         time = -1;
         limitTimer.start = gTimeMs;
@@ -1535,8 +1535,8 @@ bool CSeekRadiusAngle_4986::MakeAbortable(void* ped, int b, void* c) {
 }
 
 // 0x655bd0
-bool CTaskSimpleTogglePedThreatScanner::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleTogglePedThreatScanner::ProcessPed(CPed* p) {
+    CPed* ped = p;
     char c = m_bScanAllowedScriptedTask;
     CPedIntelligence* intel = ped->m_intelligence;
     char a = m_bScanAllowedScriptPed;

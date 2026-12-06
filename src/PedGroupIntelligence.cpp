@@ -162,7 +162,7 @@ void CPedGroupIntelligence::ComputeDefaultTasks(CPed* p) {
                 delete pairs_1ec[i].task;
             pairs_1ec[i].task = 0;
         }
-    defaultAllocator->AllocateDefaultTasks((intptr_t)group, (intptr_t)p);
+    defaultAllocator->AllocateDefaultTasks(group, p);
 }
 
 // draft stand-ins for the original's thiscall callees (ecx = this): free functions until their classes are named

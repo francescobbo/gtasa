@@ -53,13 +53,13 @@ CTask* CTaskComplexSeekEntity<T>::Clone() {
 
 // the next subtask: after the go-to, look at the entity when near (bit1) or go on (any means
 // beyond radius3); a stand still again while +0xfc; a tired one has the ped stand for good
-// 0x474850 target: ?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAX@Z
+// 0x474850 target: ?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAVCPed@@@Z
 template <class T>
-void* CTaskComplexSeekEntity<T>::CreateNextSubTask(void* p) {
-    CPed* ped = (CPed*)p;
-    void* r = 0;
+void* CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed* p) {
+    CPed* ped = p;
+    CTask* r = 0;
     if (!entity)
-        return r;
+        return (void*)r;
     switch (m_pSubTask->GetTaskType()) {
         case 0x387:
         case 0x38a: {
@@ -78,38 +78,38 @@ void* CTaskComplexSeekEntity<T>::CreateNextSubTask(void* p) {
                 return CreateSubTask(0x398, ped);
             }
             bit2 = 1;
-            return r;
+            return (void*)r;
         }
         case 0xf4:
         case 0x398:
-            return r;
+            return (void*)r;
         case 0xdb: {
             CTaskSimpleStandStill still(-1, false, false, 8.0f);
             still.ProcessPed(ped);
-            return r;
+            return (void*)r;
         }
         case 0x2c0:
             if (ped->m_nPedFlags & 0x100)
-                return r;
+                return (void*)r;
             return CreateSubTask(0x2cf, ped);
         case 0x2cf:
-            r = CreateFirstSubTask(ped);
-            return r;
+            r = (CTask*)CreateFirstSubTask(ped);
+            return (void*)r;
         case 0xcb:
             if (ped->m_attachedTo)
                 return CreateSubTask(0xcb, ped);
-            r = CreateFirstSubTask(ped);
-            return r;
+            r = (CTask*)CreateFirstSubTask(ped);
+            return (void*)r;
     }
-    return r;
+    return (void*)r;
 }
 
 // the first subtask: tired without an entity, leave the car, a look-at-and-stand when near,
 // else go to it (stand still within radius3, any means beyond or without radius3)
-// 0x474c50 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAX@Z
+// 0x474c50 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAVCPed@@@Z
 template <class T>
-void* CTaskComplexSeekEntity<T>::CreateFirstSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed* p) {
+    CPed* ped = p;
     int rt = retargetTime;
     retargetTimer.start = gTimeMs;
     retargetTimer.length = rt;
@@ -142,10 +142,10 @@ void* CTaskComplexSeekEntity<T>::CreateFirstSubTask(void* p) {
 // drives one, +0x590 == 5) beside it; stop at the time limit (tired when bit0); retarget the
 // go-to every retargetTime ms (switching between stand-still and any means at radius3 -/+ 1);
 // followers of the player say something now and then
-// 0x474f90 target: ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAX@Z
+// 0x474f90 target: ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAVCPed@@@Z
 template <class T>
-void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexSeekEntity<T>::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     CTask* result = m_pSubTask;
     CEntity* e = entity;
     if (e && e->m_type == 3 && PedsInSameGroup(ped, (CPed*)e)) {

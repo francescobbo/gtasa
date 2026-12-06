@@ -59,17 +59,17 @@ CTaskComplexGangFollower::~CTaskComplexGangFollower() {
 }
 
 // 0x687320
-bool CTaskComplexGangFollower::MakeAbortable(void* ped, int priority, void* ev) {
+bool CTaskComplexGangFollower::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
     if (m_pSubTask) {
-        if (m_pSubTask->MakeAbortable(ped, priority, ev)) {
-            ((CPed*)ped)->field_478 &= ~0x10000u;
-            ((CPed*)ped)->field_474 &= ~0x400000u;
+        if (m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)ev))) {
+            ped->field_478 &= ~0x10000u;
+            ped->field_474 &= ~0x400000u;
             return true;
         }
         return false;
     }
-    ((CPed*)ped)->field_478 &= ~0x10000u;
-    ((CPed*)ped)->field_474 &= ~0x400000u;
+    ped->field_478 &= ~0x10000u;
+    ped->field_474 &= ~0x400000u;
     return true;
 }
 
@@ -98,8 +98,8 @@ static void Chat_687(CPed* ped, int r) {
 // following the leader: keeps the follow-the-leader subtask's offset / target and anim speed in
 // step, streams the "gangs" anims, and now and then looks at, chats with or shares with others
 // 0x68b4e0
-void* CTaskComplexGangFollower::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     ped->field_474 &= ~0x400000u;
     if (!field_10) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
@@ -162,7 +162,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
                             }
                         } else if (walk) {
                             float sp = walk->speed;
-                            ped->SetMoveAnimSpeed(((char*)walk));
+                            ped->SetMoveAnimSpeed(walk);
                             float want = walk->speed;
                             if (!AreAudioFloatsEqual(sp, want, 0.013f)) {
                                 if (want < sp)

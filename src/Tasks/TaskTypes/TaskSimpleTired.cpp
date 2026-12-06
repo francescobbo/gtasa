@@ -13,7 +13,7 @@ int Func_5bc0b0();               // 0x5bc0b0
 // 0x652fe0
 int CTaskSimpleTired::GetTaskType() { return 219; }
 
-CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 
 // 0x652fb0
 CTaskSimpleTired::CTaskSimpleTired(int time) {
@@ -25,10 +25,10 @@ CTaskSimpleTired::CTaskSimpleTired(int time) {
 }
 
 // 0x653090
-bool CTaskSimpleTired::MakeAbortable(void* ped, int b, void* ev) {
+bool CTaskSimpleTired::MakeAbortable(CPed* ped, int b, CEvent* ev) {
     if (m_TiredAnim != 0) {
         CAnimBlendAssociation* pvVar1 = m_TiredAnim;
-        CAnimBlendAssociation* pvVar2 = GetAssociation((char*)*(void**)((char*)ped + 0x18), 10);
+        CAnimBlendAssociation* pvVar2 = GetAssociation((RwObject*)(void*)ped->m_rwObject, 10);
         if ((void*)pvVar1 == (void*)pvVar2) {
             *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x1c) = -4.0f;
         }

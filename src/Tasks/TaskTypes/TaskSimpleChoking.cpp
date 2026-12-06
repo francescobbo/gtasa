@@ -41,7 +41,7 @@ CTaskSimpleChoking::~CTaskSimpleChoking() {
 }
 
 // 0x6400d0
-bool CTaskSimpleChoking::MakeAbortable(void* ped, int prio, void* e) {
+bool CTaskSimpleChoking::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio != 1 && prio != 2) {
         if (field_c) {
             field_c->flags |= 4;
@@ -51,7 +51,7 @@ bool CTaskSimpleChoking::MakeAbortable(void* ped, int prio, void* e) {
         }
         return true;
     }
-    CEvent* ev = (CEvent*)e;
+    CEvent* ev = e;
     if (ev && ev->GetEventType() != 0x20 && ev->GetEventPriority() < 0x39)
         return false;
     if (field_c) {
@@ -71,8 +71,8 @@ CTaskSimpleChoking* Func_640180(int a0, CTaskSimpleChoking* p1) {
 }
 
 // 0x6401a0
-bool CTaskSimpleChoking::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleChoking::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (field_19)
         return true;
     if (m_Attacker && !ped->IsPlayer() && !m_IsTeargas) {

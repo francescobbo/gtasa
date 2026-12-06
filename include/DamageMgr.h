@@ -1,4 +1,5 @@
 #pragma once
+class CAutomobile;
 // CDamageManager inferred from damage behaviour/reference names. v3.0 reset/getters and
 // the 0x18-byte save/load copy prove the fields below; the leading word remains unnamed.
 class CDamageManager {
@@ -14,10 +15,10 @@ public:
     int GetDoorStatus_Component(int door);                   // 0x6f5550 door ids 8..11, else 4
     void SetEngineStatus(int state);                 // 0x6f55a0 m_nEngineStatus, capped at 250
     bool ProgressWheelDamage(unsigned char wheel);       // 0x6f5750 wheel status + 1 unless it is 2
-    unsigned int ApplyDamage(void* vehicle, int component, float damage, float mult); // 0x6f57d0 (vehicle = the CAutomobile address)
+    unsigned int ApplyDamage(CAutomobile* vehicle, int component, float damage, float mult); // 0x6f57d0 (vehicle = the CAutomobile address)
     int GetWheelStatus(int wheel);               // 0x6f54b0, zero-extends the byte at +5+wheel
     void FuckCarCompletely(bool skip);           // 0x6f5910 (name from gta-reversed)
-    unsigned int ProgressDoorDamage(unsigned char door, int vehicle); // 0x6f5620 door status step (gta-reversed ProgressDoorDamage); vehicle = the CAutomobile address
+    unsigned int ProgressDoorDamage(unsigned char door, CAutomobile* vehicle); // 0x6f5620 door status step (gta-reversed ProgressDoorDamage); vehicle = the CAutomobile address
     unsigned int ProgressPanelDamage(char panel);        // 0x6f56d0 panel status step
     bool ProgressAeroplaneDamage(char light);                // 0x6f5780 light status step
     static unsigned int GetCarNodeIndexFromPanel(unsigned int panel); // 0x6f59e0 (cdecl; name from gta-reversed)

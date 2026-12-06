@@ -20,14 +20,14 @@ CTaskComplexObserveTrafficLights::CTaskComplexObserveTrafficLights() {
 int CTaskComplexObserveTrafficLights::GetTaskType() { return 224; }
 
 // 0x6538a0
-bool CTaskComplexObserveTrafficLights::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskComplexObserveTrafficLights::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 // a look-around anim (the ped's anim group, 4) first and after a stand-still; after it a stand-still
 // of 3..5 s
 // 0x6538b0
-void* CTaskComplexObserveTrafficLights::CreateNextSubTask(void* ped) {
+void* CTaskComplexObserveTrafficLights::CreateNextSubTask(CPed* ped) {
     if (!m_pSubTask || m_pSubTask->GetTaskType() == 0xcb) {
-        return new CTaskSimpleRunAnim(*(int*)((char*)ped + 0x4d4), 4, 4.0f, 0);
+        return new CTaskSimpleRunAnim(ped->m_animGroup, 4, 4.0f, 0);
     }
     if (m_pSubTask->GetTaskType() != 0x190)
         return 0;
@@ -37,12 +37,12 @@ void* CTaskComplexObserveTrafficLights::CreateNextSubTask(void* ped) {
 }
 
 // 0x6539d0
-void* CTaskComplexObserveTrafficLights::CreateFirstSubTask(void* ped) { return CreateNextSubTask(ped); }
+void* CTaskComplexObserveTrafficLights::CreateFirstSubTask(CPed* ped) { return CreateNextSubTask((CPed*)((void*)ped)); }
 
 // 0x6539e0
-void* CTaskComplexObserveTrafficLights::ControlSubTask(void* p0) {
+void* CTaskComplexObserveTrafficLights::ControlSubTask(CPed* p0) {
     if (!Func_4a38c0()) {
-        if (m_pSubTask->MakeAbortable(p0, 0, 0)) {
+        if (m_pSubTask->MakeAbortable((CPed*)((void*)p0), 0, 0)) {
             return 0;
         }
         return m_pSubTask;
@@ -60,9 +60,9 @@ CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLig
 int CTaskComplexObserveTrafficLightsAndAchieveHeading::GetTaskType() { return 225; }
 
 // 0x653a60
-bool CTaskComplexObserveTrafficLightsAndAchieveHeading::MakeAbortable(void* a, int b, void* c) {
+bool CTaskComplexObserveTrafficLightsAndAchieveHeading::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 1 || b == 2)
-        return m_pSubTask->MakeAbortable(a, b, c);
+        return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
     return false;
 }
 
@@ -76,7 +76,7 @@ CTask* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateSubTask(int type
 }
 
 // 0x653b80
-void* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateNextSubTask(void* p) {
+void* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateNextSubTask(CPed* p) {
     int t = m_pSubTask->GetTaskType();
     if (t == 0xe0)
         return 0;
@@ -95,12 +95,12 @@ static CTask* CreateSubTask_653c10(CTaskComplexObserveTrafficLightsAndAchieveHea
     return 0;
 }
 // 0x653c10
-void* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateFirstSubTask(void* p) {
+void* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateFirstSubTask(CPed* p) {
     return CreateSubTask_653c10(this, 0x386);
 }
 
 // 0x653c90
-void* CTaskComplexObserveTrafficLightsAndAchieveHeading::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexObserveTrafficLightsAndAchieveHeading::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // the deleting dtor (emitted with the vtable in this file)
 // 0x65ae00 target: ??_GCTaskComplexObserveTrafficLights@@UAEPAXI@Z

@@ -175,7 +175,7 @@ void RemoveTxdRef_766090(int slot);                    // 0x766090
 // list node {object, next, prev} of the object list headed at 0xc2e000
 extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (the list head is its first word)
 void* PtrNodeDoubleAlloc(size_t);       // 0x567e70
-void PtrNodeDoubleFree(void* n);        // 0x567e80
+void PtrNodeDoubleFree(CPtrNodeDouble* n);        // 0x567e80
 
 // 0x5b62e0
 void CObject::AddToControlCodeList() {
@@ -202,7 +202,7 @@ void CObject::RemoveFromControlCodeList() {
             n->prev->next = n->next;
         if (n->next)
             n->next->prev = n->prev;
-        PtrNodeDoubleFree(m_listNode);
+        PtrNodeDoubleFree((CPtrNodeDouble*)m_listNode);
         m_listNode = 0;
     }
 }
@@ -285,9 +285,9 @@ void CObject::Init() {
             AddColRef((unsigned char)col->m_colSlot);
             m_objectFlags |= 0x10000;
         }
-        char* ami = (char*)gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr();
+        CAtomicModelInfo* ami = (CAtomicModelInfo*)gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr();
         if (ami) {
-            unsigned short f = *(unsigned short*)(ami + 0x12) & 0x7800;
+            unsigned short f = ami->m_nFlags & 0x7800;
             if ((f == 0x800 || f == 0x1000) && !(m_physicalFlags & 4))
                 m_centreOfMassZ = (col->m_vecMax.z - col->m_vecMin.z) * 0.20000000298023224 + col->m_vecMin.z;
         }
@@ -440,7 +440,7 @@ void CObject::PreRender() {
 // how this object and other should treat their collision (a0 other, a1 a bool, then four bool outputs:
 // a2 ignore, a3 skip (also: other kept in field_128), a4, a5)
 // 0x5b6e30
-void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
+void CObject::GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, int a5) {
     CPhysical* e = (CPhysical*)a0;
     char flag = (char)a1;
     bool* ignore = (bool*)a2;

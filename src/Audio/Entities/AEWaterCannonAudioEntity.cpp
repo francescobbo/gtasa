@@ -76,7 +76,7 @@ void CAEWaterCannonAudioEntity::Service() {
 
 // audio entity (0x90?): owner +4, sound state cleared
 // 0x50e570
-void CAEWaterCannonAudioEntity::Initialise(void* owner) {
+void CAEWaterCannonAudioEntity::Initialise(CWaterCannon* owner) {
     this->m_Entity = (CEntity*)owner;
     CVector zero = {0.0f, 0.0f, 0.0f};
     m_SplashPosition = zero;

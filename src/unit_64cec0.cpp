@@ -9,20 +9,20 @@
 #include "Timer.h"
 
 // 0x64cec0
-void* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(void* p) {
+void* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed* p) {
     if (m_pSubTask && (m_pSubTask->GetTaskType() == 0xf4 || m_pSubTask->GetTaskType() == 0x3a7) && field_44 == -1)
-        return CTaskComplexKillPedOnFoot::CreateFirstSubTask(p);
+        return CTaskComplexKillPedOnFoot::CreateFirstSubTask((CPed*)((void*)p));
     if (m_PedToKill)
         (void)(1.0f > m_PedToKill->m_fHealth); // sic: the compare result is dropped (fld1/fcomp/fnstsw only)
-    ((CPed*)p)->field_474 &= 0xffbfffff;
+    (p)->field_474 &= 0xffbfffff;
     return 0;
 }
 
 
 // 0x64cf30
-void* CTaskComplexKillPedOnFootStealth::CreateFirstSubTask(void* param_2) {
-    ((CPed*)(param_2))->Say(0xcd, 0, 1.0f, 0, 0, 0);
-    return CTaskComplexKillPedOnFoot::CreateFirstSubTask(param_2);
+void* CTaskComplexKillPedOnFootStealth::CreateFirstSubTask(CPed* param_2) {
+    ((param_2))->Say(0xcd, 0, 1.0f, 0, 0, 0);
+    return CTaskComplexKillPedOnFoot::CreateFirstSubTask((CPed*)((void*)param_2));
 }
 
 // Draft. Probably a thiscall member of CTaskComplexKillPedOnFootStealth (this = ecx, ret 4).
@@ -44,12 +44,12 @@ void* __fastcall CTaskSimpleStandStill(void* self, int, int time, char a, char b
 void __fastcall AddTask(void* self, int, void* task);                                      // 0x6550a0 (ecx = the task made by 0x654f40; ret 4)
 
 // 0x64cf70
-void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
-    CPed* P = (CPed*)p;
+void* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
+    CPed* P = p;
     CPed* ped = m_PedToKill;
-    if (!ped) return CTaskComplexKillPedOnFoot::ControlSubTask(p);
+    if (!ped) return CTaskComplexKillPedOnFoot::ControlSubTask((CPed*)((void*)p));
 
-    char inRange = Func_60da60(p, ((char*)ped), 1);
+    char inRange = Func_60da60(((void*)p), ((char*)ped), 1);
     bool reset = false;
     if (this->field_44 == -1) {
         if (!inRange) {
@@ -79,12 +79,12 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
 
     int t = this->field_44;
     if (t == -1 || gTimeMs - t <= 5000) return 0;
-    ((CPed*)p)->Say(0xce, 0, 1.0f, 0, 0, 0);
+    p->Say(0xce, 0, 1.0f, 0, 0, 0);
 
     void** sub = (void**)m_pSubTask;
     if (g_8a2540 < this->field_38.z && sub) {
         if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0x3a7 &&
-            ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
+            ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, ((void*)p), 1, 0)) {
             void* n = Func_639c00(0x1c);
             if (n) ::new (&field_38) CTaskComplexInvestigateDisturbance((CVector*)ped, (CEntity*)n);
             return 0;
@@ -92,7 +92,7 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
     }
     if (this->field_38.z <= g_8a2540 && sub) {
         if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0xf4 &&
-            ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
+            ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, ((void*)p), 1, 0)) {
             void* a = Func_639c00(0x40);
             CTaskComplexSequence* ta = (CTaskComplexSequence*)(a ? (void*)::new (a) CTaskComplexSequence() : 0);
             void* b = Func_639c00(0x20);

@@ -327,10 +327,10 @@ void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
                     float nearClip, char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 
 // 0x459c10
-void CPickups::DoPickUpEffects(void* object) {
-    CEntity* entity = (CEntity*)object;
-    CEntity* data = (CEntity*)object;
-    CPickup* pickup = CPickups::FindPickUpForThisObject((CEntity*)object);
+void CPickups::DoPickUpEffects(CEntity* object) {
+    CEntity* entity = object;
+    CEntity* data = object;
+    CPickup* pickup = CPickups::FindPickUpForThisObject(object);
     int model = entity->m_modelIndex;
     if (model == gModelId_93fe60) {
         if (gCamera.m_cams[gActiveCam].GetMode() == 0x2e)
@@ -356,7 +356,7 @@ void CPickups::DoPickUpEffects(void* object) {
     if (*(unsigned*)((char*)data + 0x140) & 0x2000000)
         return;
 
-    short colourIndex = (short)(uintptr_t)object; // sic: several original model branches keep the input word
+    short colourIndex = (short)(uintptr_t)(void*)object; // sic: several original model branches keep the input word
     if (model == gModel_93fe44 || model == gModel_93fe50 || model == gModel_93fe54 ||
         model == gPickupModel || model == gModel_93fe78)
         colourIndex = 0x2f;
@@ -394,7 +394,7 @@ void CPickups::DoPickUpEffects(void* object) {
                 entry.Bonus = (unsigned char)((char*)data)[0x13d];
                 entry.Price = *(unsigned short*)((char*)data + 0x13e) * 5;
                 if (model == gModelId_93fe70 || model == gPickupModel) {
-                    unsigned property = CPickups::FindPickUpForThisObject((CEntity*)object)->m_nFlags >> 4 & 7;
+                    unsigned property = CPickups::FindPickUpForThisObject(object)->m_nFlags >> 4 & 7;
                     entry.Text = gText_45b.Get(CPickups::FindStringForTextIndex(property));
                 } else
                     entry.Text = 0;
@@ -685,7 +685,7 @@ static inline CVector* PosOf_45b(CPlayerPed* e) {
 // is away; mine / bomb types (9..14) run their own states; otherwise a ped (or the vehicle for model
 // 0x93fe58) touching the object collects it by type. True when collected this call.
 // 0x45baa0
-bool CPickup::Update(char* ped, char* vehicle, int player) {
+bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
     CPed* pedp = (CPed*)ped;
     bool collected = false;
     CEntity* obj = (CEntity*)m_pObject;
@@ -760,7 +760,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
         float gz;
         switch (m_nPickupType) {
             case 9: // waiting for the vehicle that dropped it to leave
-                if (vehicle && !((CVehicle*)vehicle)->IsSphereTouchingVehicle(op->x, op->y, op->z, 2.0f)) {
+                if (vehicle && !vehicle->IsSphereTouchingVehicle(op->x, op->y, op->z, 2.0f)) {
                     m_nPickupType = 10;
                     m_nRegenerationTime = gTimeMs + 10000;
                 }
@@ -833,7 +833,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                 obj->UpdateRwFrame();
                 if (vehicle) {
                     CVector* q = PosOf_45b((CPlayerPed*)m_pObject);
-                    if (((CVehicle*)vehicle)->IsSphereTouchingVehicle(q->x, q->y, q->z, 2.0f)) {
+                    if (vehicle->IsSphereTouchingVehicle(q->x, q->y, q->z, 2.0f)) {
                         Remove();
                         collected = true;
                         AudioEngine.ReportFrontendAudioEvent(0xc, 0.0f, 1.0f);
@@ -849,7 +849,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
         bool pedTest = false;
         if (m == gPickupModel_93fe58) {
             if (vehicle)
-                touch = ((CVehicle*)vehicle)->IsSphereTouchingVehicle(op->x, op->y, op->z, 2.0f) != 0;
+                touch = vehicle->IsSphereTouchingVehicle(op->x, op->y, op->z, 2.0f) != 0;
             else
                 pedTest = true;
         } else if (m == gPickupModel_93fe60)
@@ -857,7 +857,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
         else if ((m != gPickupModel_93fe6c && m != gPickupModel_93fe7c && m != gPickupModel_93fe80) || pedp->Func_626110())
             pedTest = !vehicle && pedp->IsAlive();
         if (pedTest) {
-            CVector* pp = PosOf_45b((CPlayerPed*)ped);
+            CVector* pp = PosOf_45b(ped);
             float dz = pp->z - op->z;
             if (dz < 0.0)
                 dz = -dz;
@@ -1126,7 +1126,7 @@ void CPickups::Update() {
         if (!p->m_nPickupType || !(p->m_nFlags & 8))
             continue;
         if (one) {
-            if (p->Update((char*)FindPlayerPed(-1), (char*)FindPlayerVehicle(-1, false), gCurrentPlayer_45d)) {
+            if (p->Update(FindPlayerPed(-1), FindPlayerVehicle(-1, false), gCurrentPlayer_45d)) {
                 int v = p->m_nReferenceIndex << 16 | i;
                 ms_PickUpsCollected[ms_CollectedPickUpIndex++] = v;
                 if (ms_CollectedPickUpIndex >= 20)
@@ -1135,7 +1135,7 @@ void CPickups::Update() {
             }
         }
         if (two && p->m_nPickupType && (p->m_nFlags & 8)) {
-            if (p->Update((char*)FindPlayerPed(1), (char*)FindPlayerVehicle(1, false), 1))
+            if (p->Update(FindPlayerPed(1), FindPlayerVehicle(1, false), 1))
                 CPickups::AddToCollectedPickupsArray(i);
         }
     }
@@ -2604,6 +2604,6 @@ void Func_45f2b0(CVehiclePoolSlot* vehicle) {
         gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle->CleanUpOldReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
     gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle = (CVehicle*)vehicle;
     ((CVehicle*)vehicle)->RegisterReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
-    gCamera.TakeControl(((void*)vehicle), 0x12, hadOther ? 2 : 1, 1);
+    gCamera.TakeControl((CPhysical*)((void*)vehicle), 0x12, hadOther ? 2 : 1, 1);
     gCamera.Func_518960(1);
 }

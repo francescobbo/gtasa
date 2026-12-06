@@ -231,7 +231,7 @@ void CPhysical::RemoveFromMovingList() {
         n->prev->next = n->next;
     if (n->next)
         n->next->prev = n->prev;
-    PtrNodeDoubleFree(m_pMovingList);
+    PtrNodeDoubleFree((CPtrNodeDouble*)m_pMovingList);
     m_pMovingList = 0;
 }
 
@@ -1640,7 +1640,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
                 else if ((fl & 0x1000000) && m_status != 0 && m_status != 8 && e->Func_5426b0())
                     skip = 1;
             } else
-                GetCollisionFlags((intptr_t)e, 1, (intptr_t)&skip, (intptr_t)&skipCol, (intptr_t)&b1d, (intptr_t)&b25);
+                GetCollisionFlags(e, 1, (intptr_t)&skip, (intptr_t)&skipCol, (intptr_t)&b1d, (intptr_t)&b25);
             if ((m_typeStatus & 7) == 3)
                 m_physicalFlags |= 0x1000;
             if (skipCol || skip)
@@ -2670,8 +2670,8 @@ static float ContactMass_55b(CPhysical* body, const CVector& offset, CColPoint* 
 }
 
 static void ContactSound_55b(CPhysical* first, CPhysical* second, CColPoint* contact, bool reverse, float speed) {
-    unsigned char* surface = (unsigned char*)contact;
-    gAudio.ReportCollision(first, second, surface[reverse ? 0x23 : 0x20], surface[reverse ? 0x20 : 0x23],
+    CColPoint* surface = contact;
+    gAudio.ReportCollision(first, second, ((unsigned char*)surface)[reverse ? 0x23 : 0x20], ((unsigned char*)surface)[reverse ? 0x20 : 0x23],
                            ((void*)contact), CpNormal_559((CColPoint*)((void*)contact)), speed, 1.0f, false, false);
 }
 
@@ -2978,7 +2978,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                     else if ((f40 & 0x1000000) && m_status != 0 && m_status != 8 && e->Func_5426b0())
                         D = 1;
                 } else
-                    GetCollisionFlags((intptr_t)e, 0, (intptr_t)&D, (intptr_t)&f19, (intptr_t)&f2a, (intptr_t)&E);
+                    GetCollisionFlags(e, 0, (intptr_t)&D, (intptr_t)&f19, (intptr_t)&f2a, (intptr_t)&E);
 
                 if (m_flagBits.bit0 && !f19 && !D) {
                     if ((e->m_typeStatus & 7) != 1 && !(pe->m_physicalFlags & 8) && !f2a) {

@@ -230,9 +230,9 @@ LAB_0070314a:
 void CQuadBike::Vfunc70() { CAutomobile::Vfunc70(); }
 
 // 0x7031d0
-void CQuadBike::ProcessDrivingAnims(int a0, int a1) {
+void CQuadBike::ProcessDrivingAnims(CPed* a0, int a1) {
     if (!(m_flags & 0x20000)) {
-        Func_6e5ab0(a0, this, (int*)&m_RideAnimData, (int)(intptr_t)m_BikeHandling, 0);
+        Func_6e5ab0(((intptr_t)a0), this, (int*)&m_RideAnimData, (int)(intptr_t)m_BikeHandling, 0);
         return;
     }
 }
@@ -405,7 +405,7 @@ void CQuadBike::PreRender() {
     CBaseModelInfo* mi = gModelInfos[At<short>(this, 0x22)];
     float vec[3] = {0.0f, 0.0f, 0.0f};
     ((CVehicleModelInfo*)mi)->GetWheelPosn(1, (CVector*)vec, false);
-    UpdateComponentTilt(At<void*>(this, 0x688), At<float>(this, 0x83c), At<float>(this, 0x844), *(CVector*)vec, false);
+    UpdateComponentTilt((RwFrame*)At<void*>(this, 0x688), At<float>(this, 0x83c), At<float>(this, 0x844), *(CVector*)vec, false);
     ((CVehicleModelInfo*)mi)->GetWheelPosn(0, (CVector*)vec, false);
 }
 

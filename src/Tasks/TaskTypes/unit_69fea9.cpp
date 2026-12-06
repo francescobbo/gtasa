@@ -13,7 +13,7 @@ extern float g_8bae8c; // 0x8bae8c
 extern int g_8b764c;   // 0x8b764c
 
 // 0x69feb0
-void* CTaskComplexWander::ControlSubTask(void* ped) {
+void* CTaskComplexWander::ControlSubTask(CPed* ped) {
     CTaskComplexWander* self = this;
     if (m_pSubTask->GetTaskType() == 704 || m_pSubTask->GetTaskType() == 719)
         return m_pSubTask;
@@ -27,20 +27,20 @@ void* CTaskComplexWander::ControlSubTask(void* ped) {
     if ((self->flags & 4) && m_pSubTask->GetTaskType() == 900) {
         self->flags &= ~4;
         CVector target;
-        self->ComputeTargetPos((CPed*)ped, &target, &self->node);
+        self->ComputeTargetPos(ped, &target, &self->node);
         ((CTaskSimpleGoTo*)m_pSubTask)->Func_66a600(&target, g_8a1e20, 0);
         sub = m_pSubTask;
     } else {
-        self->ScanForBlockedNodes((CPed*)ped);
-        self->ScanForStuff(ped);
+        self->ScanForBlockedNodes(ped);
+        self->ScanForStuff((CPed*)((void*)ped));
     }
     if (m_pSubTask->GetTaskType() == 900) {
         ((CTaskSimpleGoTo*)m_pSubTask)->field_8 = self->m_nMoveState;
         if (self->m_nMoveState <= 4)
-            ((CPed*)ped)->Say(45, 0, g_8bae8c, 0, 0, 0);
+            (ped)->Say(45, 0, g_8bae8c, 0, 0, 0);
     }
-    if (((CPed*)ped)->m_intelligence->m_AnotherStaticCounter > g_8b764c) {
-        if (m_pSubTask->MakeAbortable(ped, 1, 0))
+    if (ped->m_intelligence->m_AnotherStaticCounter > g_8b764c) {
+        if (m_pSubTask->MakeAbortable((CPed*)((void*)ped), 1, 0))
             return new CTaskSimpleScratchHead();
     }
     return sub;
@@ -49,8 +49,8 @@ void* CTaskComplexWander::ControlSubTask(void* ped) {
 // a cop: a wanted player starts a pursuit (once the +0x44 timer ran out and the subtask aborts);
 // keeps a 0x44f subtask; without a +0x28 task the wander's control
 // 0x6a0090
-void* CTaskComplexWanderCop::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexWanderCop::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     CTask* sub = m_pSubTask;
     if (ped->m_pedType != 6)
         return CTaskComplexWander::ControlSubTask(ped);

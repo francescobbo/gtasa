@@ -955,14 +955,14 @@ bool CGarage::EntityHasASphereWayOutsideGarage(CEntity* v, float margin) {
 
 // another (not wrecked) vehicle than except has a col sphere inside the garage
 // 0x44c1b0
-bool CGarage::IsAnyOtherCarTouchingGarage(char* except) {
+bool CGarage::IsAnyOtherCarTouchingGarage(CPhysical* except) {
     ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     for (int i = p->size; i;) {
         i--;
         if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
         CEntity* v = (CEntity*)(((char*)p->objects) + i * 0xa18);
-        if (!v || (char*)v == except || ((char)v->m_typeStatus & 0xf8) == 0x28 || !IsEntityTouching3D((char*)v))
+        if (!v || (char*)v == (char*)except || ((char)v->m_typeStatus & 0xf8) == 0x28 || !IsEntityTouching3D((char*)v))
             continue;
         char* data = *(char**)(v->GetColModel() + 0x2c);
         for (int k = 0; k < *(short*)data; k++) {
@@ -2574,16 +2574,16 @@ void CPathFind::RemoveNodeFromList(CPathNode* node) {
 void Func_450b90() {}
 
 // 0x450ba0
-void CPathFind::Func_450ba0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
+void CPathFind::Func_450ba0(CPathFind* a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
 
 // 0x450bb0
-void CPathFind::Func_450bb0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11) {}
+void CPathFind::Func_450bb0(CPathFind* a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11) {}
 
 // 0x450bc0
-void CPathFind::Func_450bc0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13) {}
+void CPathFind::Func_450bc0(CPathFind* a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13) {}
 
 // 0x450bd0
-void CPathFind::Func_450bd0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
+void CPathFind::Func_450bd0(CPathFind* a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
 
 // 0x450cb0
 void CPathFind::TidyUpNodeSwitchesAfterMission() { m_nNumNodeSwitches = m_nNumNodeSwitches >= 54 ? 54 : m_nNumNodeSwitches; }
@@ -4714,7 +4714,7 @@ void ResumeCounter();                                                // 0x57a810
 void ClearScanCodes();                                                // 0x57c660
 extern double d6c_853c10(double a0);                              // 0x853c10
 extern void FuncD44a_456e00(void* a0, int a1, void* a2);               // 0x456e00
-CAnimBlendAssociation* GetAssociation(char* clump, int id);            // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);            // 0x4e07c0
 void Func_458260(int param_1, int param_2);                            // 0x458260
 void Func_458160(int param_1, int param_2);                            // 0x458160
 extern float GetATanOfXY(float a0, float a1);                      // 0x54cbd0
@@ -4775,7 +4775,7 @@ unsigned int CGarage::IsAnyOtherPedTouchingGarage(int param_2) {
 }
 
 // 0x44d0a0
-void CGarage::CenterCarInGarage(int param_2) {
+void CGarage::CenterCarInGarage(CPlaceable* param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
     float fVar2;
@@ -4794,15 +4794,15 @@ void CGarage::CenterCarInGarage(int param_2) {
     float local_8;
 
     uVar4 = (unsigned int)(intptr_t)FindPlayerVehicle(-1, false);
-    cVar3 = this->IsAnyOtherCarTouchingGarage((char*)(intptr_t)uVar4);
+    cVar3 = this->IsAnyOtherCarTouchingGarage((CPhysical*)(intptr_t)uVar4);
     if (cVar3 == '\0') {
         uVar4 = (unsigned int)(intptr_t)((char*)FindPlayerPed(-1));
         cVar3 = (char)this->IsAnyOtherPedTouchingGarage((int)uVar4);
         if (cVar3 == '\0') {
-            iVar1 = *(int*)(param_2 + 0x14);
+            iVar1 = (intptr_t)param_2->m_matrix;
             puVar6 = (unsigned int*)(iVar1 + 0x30);
             if (iVar1 == 0) {
-                puVar6 = (unsigned int*)(param_2 + 4);
+                puVar6 = (unsigned int*)((char*)param_2 + 4);
             }
             local_28[0] = *puVar6;
             local_28[1] = puVar6[1];
@@ -4811,11 +4811,11 @@ void CGarage::CenterCarInGarage(int param_2) {
             local_c = (this->m_fBackCoord + this->m_fFrontCoord) * (float)g_8a1dd0;
             iVar7 = iVar1 + 0x30;
             if (iVar1 == 0) {
-                iVar7 = param_2 + 4;
+                iVar7 = (intptr_t)param_2 + 4;
             }
             local_8 = *(float*)(iVar7 + 8);
             if (iVar1 == 0) {
-                pfVar5 = (float*)(param_2 + 4);
+                pfVar5 = &param_2->m_placement.x;
             } else {
                 pfVar5 = (float*)(iVar1 + 0x30);
             }
@@ -4823,19 +4823,19 @@ void CGarage::CenterCarInGarage(int param_2) {
             local_18 = local_c - pfVar5[1];
             local_14 = local_8 - pfVar5[2];
             fVar8 = sqrtf(local_1c * local_1c + local_18 * local_18 + local_14 * local_14);
-            iVar1 = *(int*)(param_2 + 0x14);
+            iVar1 = (intptr_t)param_2->m_matrix;
             if ((float)g_8a2238 <= fVar8) {
                 fVar2 = (float)g_8a2238 / fVar8;
                 *(float*)(iVar1 + 0x30) = local_1c * fVar2 + *(float*)(iVar1 + 0x30);
-                *(float*)(*(int*)(param_2 + 0x14) + 0x34) =
-                    fVar2 * local_18 + *(float*)(*(int*)(param_2 + 0x14) + 0x34);
+                param_2->m_matrix->pos.y =
+                    fVar2 * local_18 + param_2->m_matrix->pos.y;
             } else {
                 *(float*)(iVar1 + 0x30) = local_10;
-                *(float*)(*(int*)(param_2 + 0x14) + 0x34) = local_c;
+                param_2->m_matrix->pos.y = local_c;
             }
-            cVar3 = this->IsEntityEntirelyInside3D((CEntity*)(intptr_t)param_2, gD44a_8a1e10);
+            cVar3 = this->IsEntityEntirelyInside3D((CEntity*)(intptr_t)(intptr_t)param_2, gD44a_8a1e10);
             if (cVar3 == '\0') {
-                ((CPlaceable*)(intptr_t)param_2)->SetPosnV((CVector*)local_28);
+                ((CPlaceable*)(intptr_t)(intptr_t)param_2)->SetPosnV((CVector*)local_28);
             }
         }
     }
@@ -6298,7 +6298,7 @@ void CPhoneBoothList::Func_4586d0() {
         gCamera.Func_5188d0();
         g_9ef5ed = '\0';
         g_9ef5f0 = 0;
-        int iVar9 = (int)(intptr_t)GetAssociation((char*)(intptr_t)(uintptr_t)iVar8->m_rwObject, 0x93);
+        int iVar9 = (int)(intptr_t)GetAssociation(iVar8->m_rwObject, 0x93);
         if ((iVar9 == 0) || (*(float*)(iVar9 + 0x18) <= 0.5f)) {
             iVar9 = (int)(intptr_t)CPad::GetPad(0);
             *(unsigned short*)(iVar9 + 0x10e) = *(unsigned short*)(iVar9 + 0x10e) & 0xffbf;
@@ -6308,7 +6308,7 @@ void CPhoneBoothList::Func_4586d0() {
         } else {
             CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) (uintptr_t)iVar8->m_rwObject, 0, 0x92, 8.0f);
             assoc->flags = assoc->flags & 0xfffb;
-            assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_458260, (void*)(intptr_t)(intptr_t)iVar8);
+            assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_458260, (CTaskSimple*)(intptr_t)(intptr_t)iVar8);
         }
     }
     CVehicle* iVar9 = FindPlayerVehicle(-1, false);
@@ -6404,7 +6404,7 @@ void CPhoneBoothList::Func_4586d0() {
                                         gCamera.SetWideScreenOn();
                                         curPlayer->MakePlayerSafe(1, 1e+04f);
                                         CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) (uintptr_t)iVar8->m_rwObject, 0, 0x91, 4.0f);
-                                        assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_458160, (void*)(piVar12 - 10));
+                                        assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_458160, (CTaskSimple*)(piVar12 - 10));
                                         gD44a_9ef5ec = '\x01';
                                         gD44a_9ef5e8 = (intptr_t)iVar8;
                                     }

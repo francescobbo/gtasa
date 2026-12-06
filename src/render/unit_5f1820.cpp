@@ -44,7 +44,7 @@
 void Func_8326c0(int, int);                      // 0x8326c0
 void Func_830b90(int, int, int);                 // 0x830b90
 extern CPPTriPlantBuffer g_c8fd38;               // 0xc8fd38
-int GetPipelineId(char* atomic);                   // 0x763d10
+int GetPipelineId(RpAtomic* atomic);                   // 0x763d10
 void Func_82e840(int);                           // 0x82e840
 void Func_82e800(int);                           // 0x82e800
 int Func_82eb70(int, int, int, int, int, int);   // 0x82eb70
@@ -152,13 +152,13 @@ int SetVehicleAtomicRender(int a0) {
 }
 
 // 0x5f18f0
-int SetupMatFxAtomic(int a0) {
-    SetVehiclePipeline_5f61c0((RpAtomic*)(intptr_t)a0);
-    return a0;
+int SetupMatFxAtomic(RpAtomic* a0) {
+    SetVehiclePipeline_5f61c0((RpAtomic*)(intptr_t)(intptr_t)a0);
+    return (intptr_t)a0;
 }
 
 // 0x5f1910
-int IsMatFxAtomic(int a0) { return GetPipelineId((char*)(intptr_t)a0) == 0x53f2009a; }
+int IsMatFxAtomic(RpAtomic* a0) { return GetPipelineId((RpAtomic*)(intptr_t)(intptr_t)a0) == 0x53f2009a; }
 
 // 0x5f1930
 void Func_5f1930(float a0) { g_944004 = a0; }
@@ -442,7 +442,7 @@ void* Func_5f27a0(void* obj, int, int) {
 extern CustomEnvMapPipeMaterialDataPool* gEnvMatPool_5f4;                                            // 0xc8fc88
 extern int g_c8fb80;                                                                 // 0xc8fb80
 extern int gPipeBuilding;                                                            // 0xc8fbc8
-void SetPipelineId(void* atomic, int id);                                            // 0x763d30
+void SetPipelineId(RpAtomic* atomic, int id);                                            // 0x763d30
 int RpMatFXMaterialGetEffects(void* mat);                                            // 0x846970
 void RpGeometryForAllMaterials_5f(void* geo, void* (*cb)(char*, void*), void* data); // 0x780f80
 void RpGeometryLockUnlock_5f(void* geo, int flags);                                  // 0x78d0b0
@@ -702,7 +702,7 @@ void SetupBuildingAtomic(RpAtomic* atomic) {
 // a building atomic: already on a building pipeline, or has extra colours and prelit colours
 // 0x5f3a10
 int IsBuildingAtomic(RpAtomic* atomic) {
-    int id = GetPipelineId((char*)atomic);
+    int id = GetPipelineId(atomic);
     RpGeometry* geo = atomic->geometry;
     if (id == 0x53f2009c || id == 0x53f20098)
         return 1;
@@ -2737,11 +2737,11 @@ bool Func_5f91b0(void** out, const char** names) {
         }
         white = colour;
         Func_780f80_5f9(a->geometry, Func_5f9030, &white);
-        void* c = RpAtomicClone(((void*)a));
+        RpAtomic* c = (RpAtomic*)RpAtomicClone(((void*)a));
         RpClumpDestroy(clump);
-        Func_761be0((RpAtomic*)c, 2);
-        RpAtomicSetFrame_780710(c, RwFrameCreate_824c20());
-        *out++ = c;
+        Func_761be0(c, 2);
+        RpAtomicSetFrame_780710(((void*)c), RwFrameCreate_824c20());
+        *out++ = (void*)c;
     }
     return true;
 }

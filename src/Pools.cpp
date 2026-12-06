@@ -410,9 +410,9 @@ bool CPS2Keyboard::Func_567bf0(int a0, int a1, int a2) { return false; }
 bool CPS2Keyboard::Func_567c00(int a0, int a1, int a2) { return false; }
 
 // 0x567cb0
-bool CPtrList::IsMember(void* item) {
+bool CPtrList::IsMember(CEntity* item) {
     for (CPtrNode* n = head; n; n = n->next)
-        if (item == n->item)
+        if ((void*)item == n->item)
             return true;
     return false;
 }
@@ -453,7 +453,7 @@ void* PtrNodeDoubleAlloc(size_t) { return ((ObjectPool<CPtrNodeDouble>*)gPools_c
 
 // double-linked list node free (operator delete in the original)
 // 0x567e80
-void PtrNodeDoubleFree(void* p) {
+void PtrNodeDoubleFree(CPtrNodeDouble* p) {
     CUntypedPool* pool = gPools_c0189c[1];
     int i = (int)((char*)p - (char*)((char*)pool->objects)) / 12;
     ((unsigned char*)pool->flags)[i] |= 0x80;

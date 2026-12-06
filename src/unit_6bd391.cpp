@@ -53,22 +53,22 @@ static CTask* CreateSubTask_6be9c0(CTaskComplexPolicePursuit* t, int type, CPed*
 }
 // the cop itself (+0x10); a target to arrest (+0x14): arrest it, else no subtask; none: bit 2 off
 // 0x6be9c0
-void* CTaskComplexPolicePursuit::CreateFirstSubTask(void* ped) {
+void* CTaskComplexPolicePursuit::CreateFirstSubTask(CPed* ped) {
     m_Pursuer = (CCopPed*)ped;
     if (Func_6b8e00((CPlaceable*)ped)) {
-        return CreateSubTask_6be9c0(this, 0x44d, (CPed*)ped);
+        return CreateSubTask_6be9c0(this, 0x44d, ped);
     } else {
         field_c &= ~4;
     }
-    return CreateSubTask_6be9c0(this, 0x516, (CPed*)ped);
+    return CreateSubTask_6be9c0(this, 0x516, ped);
 }
 
 // the next choice: 0x44d (draw the weapon type 0x16 first when bit 0), then by the cop's car:
 // on foot 0xcb, a stealable one (wanted +0x2c clear) the steal event and a scratch-head, within 5
 // of it 0x38b, else 0xcb; in a car 0x516; 200 keeps the subtask
 // 0x6bea40
-void* CTaskComplexPolicePursuit::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexPolicePursuit::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     int type = 200;
     CWanted* wanted = FindPlayerWanted(-1);
     if (!Func_6b8f70(ped)) {
@@ -150,9 +150,9 @@ unsigned int* CTaskComplexCopInCar::Func_6bd3c0(unsigned char param_2) {
 // 0x6bd450
 // Both arms build the same CTaskSimpleCarDrive(field_c, 0, 0); the original differs only in the EH state
 // it sets (8 or 0) on the frame, which is not reproduced here.
-void* CTaskComplexCopInCar::CreateFirstSubTask(void* ped) {
+void* CTaskComplexCopInCar::CreateFirstSubTask(CPed* ped) {
     try {
-        (((CPed*)ped)->m_intelligence)->SetPedDecisionMakerType(6);
+        (ped->m_intelligence)->SetPedDecisionMakerType(6);
         if (m_Cop == 0)
             m_IsDriver = 1;
         if (m_IsDriver == 0) {
@@ -178,8 +178,8 @@ typedef int(__thiscall* VCall1Fn)(void*, int);
 typedef int(__thiscall* VCall3Fn)(void*, int, int, int);
 // virtual call through the vtable slot (idx = offset / 4)
 static int VCall0(void* o, int idx) { return ((VCall0Fn)((*(void***)o)[idx]))(o); }
-static int VCall1(CTaskComplexCopInCar* o, int idx, int a) { return ((VCall1Fn)((*(void***)o)[idx]))(((void*)o), a); }
-static int VCall3(void* o, int idx, int a, int b, int c) { return ((VCall3Fn)((*(void***)o)[idx]))(o, a, b, c); }
+static int VCall1(CTaskComplexCopInCar* o, int idx, CPed* a) { return ((VCall1Fn)((*(void***)o)[idx]))(((void*)o), ((intptr_t)a)); }
+static int VCall3(void* o, int idx, CPed* a, int b, int c) { return ((VCall3Fn)((*(void***)o)[idx]))(o, ((intptr_t)a), b, c); }
 
 // the entity's position as the original reads it inline: the matrix's, else the placement's
 static CVector* Pos_6bd391(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -201,10 +201,10 @@ static void HoldSub_6bd510(int* T, CTaskComplexCopInCar* TB) {
 
 // 0x6bd510
 // Draft: the original's EH state writes (the local_8 frame slot) are not reproduced.
-void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
+void* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
     CTaskComplexCopInCar* t = this;
-    int P = (int)(intptr_t)p;
-    CPed* pedP = (CPed*)p;
+    int P = (int)(intptr_t)(void*)p;
+    CPed* pedP = p;
     int* T = (int*)t;
     CTaskComplexCopInCar* TB = t;
     if (T[5] == 0 || *(int*)(T[5] + 0x530) == 0x37)
@@ -229,7 +229,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
                 ((unsigned char*)TB)[0x30] &= 0xfb;
                 unsigned x = *(unsigned*)(T[5] + 0x46c);
                 ((unsigned char*)TB)[0x30] = (unsigned char)(((((x >> 8) & 0xff) << 3) ^ ((unsigned char*)TB)[0x30]) & 8 ^ ((unsigned char*)TB)[0x30]);
-                return (void*)(intptr_t)(t->Func_6b99d0(0x2d4, P));
+                return (void*)(intptr_t)(t->Func_6b99d0(0x2d4, (CPed*)P));
             }
             n = new CTaskComplexPolicePursuit();
         } else {
@@ -282,8 +282,8 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
 // 0x6bda60
 // Draft: the EH state writes are not reproduced. `piVar6` is the subtask (+0x8) unless a branch
 // replaces it; the virtual calls take the vtable slots of the original (+0x10, +0x18, +0x20).
-void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
-    int P = (int)(intptr_t)p_P;
+void* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
+    CPed* P = p_P;
     CTaskComplexCopInCar* t = this;
     int* T = (int*)t;
     CTaskComplexCopInCar* TB = t;
@@ -328,7 +328,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
             int veh = (*(int*)(T[5] + 0x46c) & 0x100) != 0 ? *(int*)(T[5] + 0x58c) : 0;
             if (veh != 0 && veh != T[3]) {
                 CVehicle* x = (CVehicle*)(intptr_t)veh;
-                CVector gap = Diff_6bd391(Pos_6bd391(x), Pos_6bd391((CPlaceable*)(intptr_t)P));
+                CVector gap = Diff_6bd391(Pos_6bd391(x), Pos_6bd391((CPlaceable*)(intptr_t)(intptr_t)P));
                 CVector speed = x->m_vecMoveSpeed;
                 float f = speed.MagnitudeSqr();
                 bool far = g_8a1dcc < f * g_c0fd50 * g_8a1d38;
@@ -380,7 +380,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
     CVehicle* cv = (CVehicle*)(intptr_t)T[3];
     if (cv->IsUpsideDown() || cv->IsOnItsSide())
         return (void*)(piVar6);
-    CPlaceable* pl = (CPlaceable*)(intptr_t)P;
+    CPlaceable* pl = (CPlaceable*)(intptr_t)(intptr_t)P;
     CVehicle* x = (CVehicle*)(intptr_t)iVar5;
     CVector d7 = Diff_6bd391(Pos_6bd391((CPlaceable*)cv), Pos_6bd391(pl));
     float f7 = d7.MagnitudeSqr();
@@ -394,7 +394,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
         return (void*)(piVar6);
     if (!VCall3(piVar6, 6, P, 1, 0))
         return (void*)(piVar6);
-    ((CPed*)p_P)->m_intelligence->SetPedDecisionMakerType(6);
+    p_P->m_intelligence->SetPedDecisionMakerType(6);
     CTaskComplexEnterCarAsDriver* n = new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)T[3]);
     if (n)
         return (void*)n;
@@ -404,9 +404,9 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
 // Draft: the EH state writes are not reproduced. `Near_6be` is the distance test of the original
 // (the height gap within 0x8a37f8, the flattened squared distance within 0x8a34c8), and
 // `Tail_6be` is its new-subtask tail (640c70 on the new object).
-static bool Near_6be(CTaskComplexArrestPed* t, int* T, int P) {
-    int a = *(int*)(P + 0x14);
-    float* pa = (float*)(a ? a + 0x30 : P + 4);
+static bool Near_6be(CTaskComplexArrestPed* t, int* T, CPed* P) {
+    int a = (intptr_t)P->m_matrix;
+    float* pa = (float*)(a ? a + 0x30 : (intptr_t)P + 4);
     int b = *(int*)(T[4] + 0x14);
     float* pb = (float*)(b ? b + 0x30 : T[4] + 4);
     float gap = pb[2] - pa[2];
@@ -427,18 +427,18 @@ __declspec(noinline) static CTask* FindTask_6be(int* T, int type) {
 }
 
 // 0x6be070
-void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
+void* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
     CTaskComplexArrestPed* t = this;
-    int P = (int)(intptr_t)p;
+    int P = (int)(intptr_t)(void*)p;
     int* T = (int*)t;
     if (T[4] == 0)
         return 0;
     if ((*(unsigned char*)(T[4] + 0x474) & 0x40) != 0 && VCall0((void*)T[2], 4) != 0x44c) {
         if (VCall0((void*)T[2], 4) != 0x38b)
-            return (void*)(intptr_t)(t->Func_6ba090(0x38b, P));
+            return (void*)(intptr_t)(t->Func_6ba090(0x38b, (CPed*)P));
         if ((*(unsigned char*)(T[2] + 0x48) & 4) == 0)
-            return (void*)(intptr_t)(t->Func_6ba090(0x38b, P));
-        return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
+            return (void*)(intptr_t)(t->Func_6ba090(0x38b, (CPed*)P));
+        return (void*)(intptr_t)(t->Func_6ba090(0x44c, (CPed*)P));
     }
     int ev = VCall0((void*)T[2], 4);
     if (ev < 0x38c) {
@@ -446,9 +446,9 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
             CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(T, 0xd0);
             if (a == 0 || !a->IsFalling() || (*(unsigned char*)(T[2] + 0x48) & 4) == 0)
                 return (void*)(intptr_t)(Tail_6be(t));
-            if (Near_6be(t, T, P)) {
+            if (Near_6be(t, T, (CPed*)P)) {
                 a->SetDownTime(100000);
-                return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
+                return (void*)(intptr_t)(t->Func_6ba090(0x44c, (CPed*)P));
             }
             return (void*)(intptr_t)(Tail_6be(t));
         }
@@ -457,9 +457,9 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
                 CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(T, 0xd0);
                 if (a == 0 || !a->IsFalling() || (*(unsigned char*)(T[2] + 0x10) & 4) != 0)
                     return (void*)(intptr_t)(Tail_6be(t));
-                if (Near_6be(t, T, P)) {
+                if (Near_6be(t, T, (CPed*)P)) {
                     a->SetDownTime(100000);
-                    return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
+                    return (void*)(intptr_t)(t->Func_6ba090(0x44c, (CPed*)P));
                 }
                 return (void*)(intptr_t)(Tail_6be(t));
             }
@@ -472,10 +472,10 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
                 }
                 CPed* ped4 = (CPed*)(intptr_t)T[4];
                 if (!ped4->IsAlive())
-                    return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
+                    return (void*)(intptr_t)(t->Func_6ba090(0x44c, (CPed*)P));
                 if ((*(unsigned*)(T[4] + 0x46c) & 0x100) != 0 && (*(unsigned char*)(T[2] + 0x10) & 2) == 0) {
                     if (FindTask_6be(T, 0x2c0) == 0)
-                        return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
+                        return (void*)(intptr_t)(t->Func_6ba090(0x44c, (CPed*)P));
                     return (void*)(intptr_t)(Tail_6be(t));
                 }
                 return (void*)(intptr_t)(Tail_6be(t));
@@ -489,7 +489,7 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
     if (ev != 1000)
         return 0;
     if (*(float*)(T[4] + 0x540) <= 0.0f)
-        return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
+        return (void*)(intptr_t)(t->Func_6ba090(0x44c, (CPed*)P));
     CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(T, 0xd0);
     if (a != 0 && a->IsFalling()) {
         int ga = *(int*)(P + 0x14);
@@ -500,9 +500,9 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
         if (gap < 0.0f)
             gap = -gap;
         if (gap > g_8a37f8 || ((CVector*)t)->MagnitudeSqr() > g_8a34c8) // stand-in receiver, as in Near_6be
-            return (void*)(intptr_t)t->Func_6ba090(0x38b, P);
+            return (void*)(intptr_t)t->Func_6ba090(0x38b, (CPed*)P);
         a->SetDownTime(100000);
-        return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
+        return (void*)(intptr_t)(t->Func_6ba090(0x44c, (CPed*)P));
     }
     if (((CPed*)P)->m_pedType != 6 && ((CPed*)P)->IsPlayer()) {
         int* piVar3 = *(int**)(T[4] + 0x480);
@@ -520,9 +520,9 @@ static void* Tail20_6be(CTaskComplexArrestPed* t) {
 
 // 0x6be720
 // Draft: the EH state writes (the local_8 frame slot) are not reproduced; the cleanup is the catch-all.
-void* CTaskComplexArrestPed::CreateFirstSubTask(void* p) {
+void* CTaskComplexArrestPed::CreateFirstSubTask(CPed* p) {
     CTaskComplexArrestPed* t = this;
-    int P = (intptr_t)p;
+    int P = (intptr_t)(void*)p;
     try {
         CPed* ped = m_PedToArrest;
         if (ped == 0)
@@ -532,27 +532,27 @@ void* CTaskComplexArrestPed::CreateFirstSubTask(void* p) {
             return (void*)Tail_6be(t);
         CVehicle* X = (CVehicle*)(intptr_t)ped->m_pVehicle;
         if (X->m_nVehicleType == 9 || X->m_nVehicleSubType == 2)
-            return (void*)t->Func_6ba090(0x2bf, P);
+            return (void*)t->Func_6ba090(0x2bf, (CPed*)P);
         if (X->m_nVehicleSubType == 5) {
-            CPed* pc = (CPed*)p;
+            CPed* pc = p;
             CWeapon* slot = &pc->m_weapons[pc->m_currentWeaponSlot];
             if (slot->Func_76dcb0()) {
-                CPed* pt = (CPed*)p;
+                CPed* pt = p;
                 int a;
                 if (pt->Func_5fb3e0(0x19)) {
                     a = 0x19;
                 } else {
                     if (!pt->Func_5fb3e0(0x16))
-                        ((CPed*)p)->GiveWeapon(0x16, 10, 0);
+                        (p)->GiveWeapon(0x16, 10, 0);
                     a = 0x16;
                 }
-                ((CPed*)p)->SetCurrentWeapon(a);
+                p->SetCurrentWeapon(a);
             }
             return Tail20_6be(t);
         }
         if (!X->IsUpsideDown()) {
             if (!X->IsOnItsSide())
-                return (void*)t->Func_6ba090(0x2d2, P);
+                return (void*)t->Func_6ba090(0x2d2, (CPed*)P);
         }
         return Tail20_6be(t);
     } catch (...) {

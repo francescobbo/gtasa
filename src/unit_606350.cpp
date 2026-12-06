@@ -138,10 +138,10 @@ bool CPedAttractor::IsRegisteredWithPed(CPed* ped) {
 // the ped's place a1 (a CVector*) in the queue: slot a0 steps of +0x40 back along the queue
 // direction from the effect, jittered by +0x54 across (not for the head)
 // 0x6069e0
-void CPedAttractor::ComputeAttractPos(int a0, int a1) {
+void CPedAttractor::ComputeAttractPos(int a0, CVector* a1) {
     if (!m_Fx)
         return;
-    CVector* out = (CVector*)a1;
+    CVector* out = a1;
     float s = (float)a0;
     CVector d;
     d.x = m_QueueDir.x * s;
@@ -180,7 +180,7 @@ void CPedAttractor::ComputeAttractHeading(int a0, int a1) {
 }
 
 // 0x606bb0
-bool CPedAttractor::IsAtHeadOfQueue(int a0) { return (intptr_t)field_1c[0] == a0; }
+bool CPedAttractor::IsAtHeadOfQueue(CPed* a0) { return (intptr_t)field_1c[0] == (intptr_t)a0; }
 
 // 0x606bd0
 int CPedAttractor::Func_606bd0(CPed* ped) {
@@ -765,7 +765,7 @@ bool CPedAttractorManager::Func_608d00(CPed* ped, CPedAttractor* a, std::vector<
 matched:
     if (!found)
         return false;
-    found->BroadcastDeparture((intptr_t)ped);
+    found->BroadcastDeparture(ped);
     if (Vec_0c(found).size() + Vec_1c(found).size() == 0) {
         for (std::vector<CPedAttractor*>::iterator it = list->begin(); it != list->end(); ++it) {
             if (*it == found) {
@@ -893,8 +893,8 @@ CPedAttractor::~CPedAttractor() {
 // 0x6098d0 target: ??_GCPedAttractor@@UAEPAXI@Z
 
 // 0x609920
-CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f40, float f44, float f48, float f4c, float f50, float f54, float f58) {
-    m_Fx = fx;
+CPedAttractor::CPedAttractor(C2dEffectAttractor* fx, CEntity* e, int a3, int maxPeds, float f40, float f44, float f48, float f4c, float f50, float f54, float f58) {
+    m_Fx = (void*)fx;
     m_Entity = e;
     field_c = 0;
     field_10 = 0;
@@ -930,9 +930,9 @@ CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f4
         m.Func_5b1320(1.0f);
     m_Pos.FromMultiply(&m, (CVector*)fx);
     CVector v, tmp;
-    v = *(CVector*)((char*)fx + 0x10);
+    v = fx->m_vecQueueDir;
     m_QueueDir = *Multiply3x3_MV(&tmp, &m, &v);
-    v = *(CVector*)((char*)fx + 0x1c);
+    v = fx->m_vecUseDir;
     m_UseDir = *Multiply3x3_MV(&tmp, &m, &v);
     sprintf(field_84, (char*)fx + 0x38);
 }
@@ -954,7 +954,7 @@ bool CPedAttractor::DeRegisterPed(CPed* ped) {
             return true;
         }
     }
-    return BroadcastDeparture((intptr_t)ped);
+    return BroadcastDeparture(ped);
 }
 
 // as 0x608d00 with 0x609ac0 for the ped
@@ -1000,16 +1000,16 @@ extern float g_8b705c; // 0x8b705c 0.15
 extern float g_8b70dc; // 0x8b70dc 0.5
 extern float g_8b70e0; // 0x8b70e0 6.28
 // 0x609d40
-CPedAtmAttractor::CPedAtmAttractor(void* fx, CEntity* e, int a3)
-    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b705c, g_8b7064, g_8b7064) {}
+CPedAtmAttractor::CPedAtmAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
+    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b705c, g_8b7064, g_8b7064) {}
 
 // 0x609db0 target: ??$_Val_type@PAPAVCPed@@@std@@YAPAPAVCPed@@PAPAV1@@Z
 
 // 0x609dd0 target: ??_GCPedAtmAttractor@@UAEPAXI@Z
 
 // 0x609e30
-CPedSeatAttractor::CPedSeatAttractor(void* fx, CEntity* e, int a3)
-    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+CPedSeatAttractor::CPedSeatAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
+    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x609e90
 int CPedSeatAttractor::GetType() { return 1; }
@@ -1017,8 +1017,8 @@ int CPedSeatAttractor::GetType() { return 1; }
 // 0x609eb0 target: ??_GCPedSeatAttractor@@UAEPAXI@Z
 
 // 0x609f10
-CPedStopAttractor::CPedStopAttractor(void* fx, CEntity* e, int a3)
-    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b7064, g_8b7064, g_8b7064) {}
+CPedStopAttractor::CPedStopAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
+    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x609f70
 int CPedStopAttractor::GetType() { return 2; }
@@ -1026,8 +1026,8 @@ int CPedStopAttractor::GetType() { return 2; }
 // 0x609f90 target: ??_GCPedStopAttractor@@UAEPAXI@Z
 
 // 0x609ff0
-CPedPizzaAttractor::CPedPizzaAttractor(void* fx, CEntity* e, int a3)
-    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b7064, g_8b7064, g_8b7064) {}
+CPedPizzaAttractor::CPedPizzaAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
+    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a050
 int CPedPizzaAttractor::GetType() { return 3; }
@@ -1038,8 +1038,8 @@ float CPedPizzaAttractor::Vfunc6() { return 2000.0f; }
 // 0x60a080 target: ??_GCPedPizzaAttractor@@UAEPAXI@Z
 
 // 0x60a0e0
-CPedShelterAttractor::CPedShelterAttractor(void* fx, CEntity* e, int a3)
-    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b70dc, g_8b70e0, g_8b7064, g_8b7064) {}
+CPedShelterAttractor::CPedShelterAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
+    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b70dc, g_8b70e0, g_8b7064, g_8b7064) {}
 
 // 0x60a150
 int CPedShelterAttractor::GetType() { return 4; }
@@ -1047,8 +1047,8 @@ int CPedShelterAttractor::GetType() { return 4; }
 // 0x60a170 target: ??_GCPedShelterAttractor@@UAEPAXI@Z
 
 // 0x60a1d0
-CPedTriggerScriptAttractor::CPedTriggerScriptAttractor(void* fx, CEntity* e, int a3)
-    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+CPedTriggerScriptAttractor::CPedTriggerScriptAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
+    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a230
 int CPedTriggerScriptAttractor::GetType() { return 5; }
@@ -1056,8 +1056,8 @@ int CPedTriggerScriptAttractor::GetType() { return 5; }
 // 0x60a250 target: ??_GCPedTriggerScriptAttractor@@UAEPAXI@Z
 
 // 0x60a2b0
-CPedLookAtAttractor::CPedLookAtAttractor(void* fx, CEntity* e, int a3)
-    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+CPedLookAtAttractor::CPedLookAtAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
+    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a310
 int CPedLookAtAttractor::GetType() { return 6; }
@@ -1065,8 +1065,8 @@ int CPedLookAtAttractor::GetType() { return 6; }
 // 0x60a330 target: ??_GCPedLookAtAttractor@@UAEPAXI@Z
 
 // 0x60a390
-CPedScriptedAttractor::CPedScriptedAttractor(void* fx, CEntity* e, int a3)
-    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+CPedScriptedAttractor::CPedScriptedAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
+    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a3f0
 int CPedScriptedAttractor::GetType() { return 7; }
@@ -1074,8 +1074,8 @@ int CPedScriptedAttractor::GetType() { return 7; }
 // 0x60a410 target: ??_GCPedScriptedAttractor@@UAEPAXI@Z
 
 // 0x60a470
-CPedParkAttractor::CPedParkAttractor(void* fx, CEntity* e, int a3)
-    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+CPedParkAttractor::CPedParkAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
+    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a4d0
 int CPedParkAttractor::GetType() { return 8; }
@@ -1083,8 +1083,8 @@ int CPedParkAttractor::GetType() { return 8; }
 // 0x60a4f0 target: ??_GCPedParkAttractor@@UAEPAXI@Z
 
 // 0x60a550
-CPedStepAttractor::CPedStepAttractor(void* fx, CEntity* e, int a3)
-    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+CPedStepAttractor::CPedStepAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
+    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a5b0
 int CPedStepAttractor::GetType() { return 9; }
@@ -1164,7 +1164,7 @@ bool CPedAttractor::RegisterPed(CPed* ped) {
     ((PedPtrVectorCalls*)&Vec_0c(this))->push_back(&ped);
     int slot = field_20 - field_1c;
     CVector pos;
-    ComputeAttractPos(slot, (intptr_t)&pos);
+    ComputeAttractPos(slot, &pos);
     float heading;
     ComputeAttractHeading(slot, (intptr_t)&heading);
     float f = m_AchieveQueueTime;
@@ -1195,7 +1195,7 @@ bool CPedAttractor::Func_60ace0(CPed* ped) {
         CPed* p = *it++;
         int slot = field_20 - field_1c;
         CVector pos;
-        ComputeAttractPos(slot, (intptr_t)&pos);
+        ComputeAttractPos(slot, &pos);
         float heading;
         ComputeAttractHeading(slot, (intptr_t)&heading);
         float f = m_AchieveQueueTime;
@@ -1203,7 +1203,7 @@ bool CPedAttractor::Func_60ace0(CPed* ped) {
     }
 queued:
     CTask* t;
-    if (IsAtHeadOfQueue((intptr_t)ped)) {
+    if (IsAtHeadOfQueue(ped)) {
         if (GetType() == 7)
             t = new CTaskComplexUsePairedAttractor(this);
         else
@@ -1216,8 +1216,8 @@ queued:
 }
 
 // 0x60aee0
-bool CPedAttractor::BroadcastDeparture(int a0) {
-    CPed* ped = (CPed*)a0;
+bool CPedAttractor::BroadcastDeparture(CPed* a0) {
+    CPed* ped = a0;
     int n = field_20 - field_1c;
     int idx;
     for (idx = 0; idx < n; idx++)
@@ -1230,7 +1230,7 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
     for (int k = idx + 1; k < n; k++) {
         CPed* p = field_1c[k];
         CVector pos;
-        ComputeAttractPos(k - 1, (intptr_t)&pos);
+        ComputeAttractPos(k - 1, &pos);
         float heading;
         ComputeAttractHeading(k - 1, (intptr_t)&heading);
         float f = m_AchieveQueueShuffleTime;
@@ -1256,7 +1256,7 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
         CPed* p = field_c[j];
         int slot = field_20 - field_1c;
         CVector pos;
-        ComputeAttractPos(slot, (intptr_t)&pos);
+        ComputeAttractPos(slot, &pos);
         float heading;
         ComputeAttractHeading(slot, (intptr_t)&heading);
         float f = m_AchieveQueueTime;
@@ -1302,8 +1302,8 @@ CVector* Func_60b1c0(int i) {
 
 // the ped leaves the queue (+0x1c); the peds waiting in +0xc get their places again
 // 0x60b350
-bool CPedShelterAttractor::BroadcastDeparture(int a0) {
-    CPed* ped = (CPed*)a0;
+bool CPedShelterAttractor::BroadcastDeparture(CPed* a0) {
+    CPed* ped = a0;
     int n = field_20 - field_1c;
     int idx;
     for (idx = 0; idx < n; idx++)
@@ -1330,7 +1330,7 @@ bool CPedShelterAttractor::BroadcastDeparture(int a0) {
         CPed* p = field_c[i];
         int slot = field_20 - field_1c;
         CVector pos;
-        ComputeAttractPos(slot, (intptr_t)&pos);
+        ComputeAttractPos(slot, &pos);
         float heading;
         ComputeAttractHeading(slot, (intptr_t)&heading);
         float f = m_AchieveQueueTime;
@@ -1373,7 +1373,7 @@ matched:
             int slot = found->field_20 - found->field_1c;
             CPed* p = *it++;
             CVector pos;
-            found->ComputeAttractPos(slot, (intptr_t)&pos);
+            found->ComputeAttractPos(slot, &pos);
             float heading;
             found->ComputeAttractHeading(slot, (intptr_t)&heading);
             float f = found->m_AchieveQueueTime;
@@ -1382,7 +1382,7 @@ matched:
         }
     }
     CTask* t;
-    if (found->IsAtHeadOfQueue((intptr_t)ped)) {
+    if (found->IsAtHeadOfQueue(ped)) {
         if (found->GetType() == 7)
             t = new CTaskComplexUsePairedAttractor(found);
         else
@@ -1443,7 +1443,7 @@ CPedAttractor* CPedAttractorManager::Func_60b760(CPed* ped, C2dEffectAttractor* 
 extern float g_94522c; // 0x94522c
 // place a0: the shelter's point a0 (0x60b1c0) around the effect
 // 0x60ba00
-void CPedShelterAttractor::ComputeAttractPos(int a0, int a1) {
+void CPedShelterAttractor::ComputeAttractPos(int a0, CVector* a1) {
     if (!m_Fx)
         return;
     CVector* d = Func_60b1c0(a0);
@@ -1451,7 +1451,7 @@ void CPedShelterAttractor::ComputeAttractPos(int a0, int a1) {
     v.x = d->x + m_Pos.x;
     v.y = d->y + m_Pos.y;
     v.z = d->z + m_Pos.z;
-    *(CVector*)a1 = v;
+    *a1 = v;
 }
 
 // 0x89ba90 target: ??__Eg_c96718@@YAXXZ

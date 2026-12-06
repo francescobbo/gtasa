@@ -14,6 +14,8 @@ struct CCrimeBeingQd {
     char pad_1a[2];
 };
 typedef char CCrimeBeingQd_size_check[sizeof(CCrimeBeingQd) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
+class CEntity;
+class CPlaceable;
 class CWanted {
 public:
     CWanted* Func_562650(unsigned char flags);                                        // 0x562650 scalar deleting destructor (flag bit 0: delete)
@@ -38,10 +40,10 @@ public:
     int NumOfHelisRequired();                                                                // 0x57b100  (from unit_6fc28b.cpp) (gta-reversed, by behaviour)
     void RegisterCrime(int type, struct CVector* pos, CPed* victim, bool policeVictim); // 0x57b520 a crime reported (gta-reversed, by behaviour)
     void Func_57b580(int level);                                                      // 0x57b580 (sets the level; called by 0x57b660, 0x57b690)
-    bool IsClosestCop(void* a0, int a1);                                               // 0x57b930 is the entity (a0) among the a1 pursuit cops nearest the player (gta-reversed, by behaviour)
+    bool IsClosestCop(CPed* a0, int a1);                                               // 0x57b930 is the entity (a0) among the a1 pursuit cops nearest the player (gta-reversed, by behaviour)
     void RemovePursuitCop(int cop);                                                        // 0x57be20 a cop taken off the pursuit list (+0x1f4) (gta-reversed, by behaviour)
     bool CanCopJoinPursuit(void* ped);                                                      // 0x57c1b0 (from Wanted.cpp) (gta-reversed, by behaviour)
-    bool SetPursuitCop(void* ped);                                                      // 0x57c250 (from Wanted.cpp) (gta-reversed, by behaviour)
+    bool SetPursuitCop(CPlaceable* ped);                                                      // 0x57c250 (from Wanted.cpp) (gta-reversed, by behaviour)
     int m_ChaosLevel;                                                                      // +0x0 (saved with the player, 0x5edef0) (gta-reversed, by use)
     union {
         char pad_4[0x14]; // other units still index it

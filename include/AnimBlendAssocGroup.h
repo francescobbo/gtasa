@@ -18,14 +18,14 @@ public:
     CAnimBlendStaticAssociation* GetAnimation(const char* name); // 0x4d8140 (the association whose anim has that name)
     CAnimBlendStaticAssociation* GetAnimation(int id);           // 0x4d8190 assocs[id - idOffset]
     void DestroyAssociations();                                                   // 0x4d80f0
-    void InitMissingNodes(void* clump);                                           // 0x4d80b0
+    void InitMissingNodes(RwObject* clump);                                           // 0x4d80b0
     CAnimBlendAssociation* CopyAnimationByName(const char* name);                 // 0x4d81b0 (a new association for the named anim, uncompressed first)
     CAnimBlendAssociation* CopyAnimation(int id);                                 // 0x4d8260
     int GetAnimationId(const char* name);                                         // 0x4d82e0
     void CreateAssociations_4d8380(const char* block);                            // 0x4d8380
     void CreateAssociations_4d8520(const char* block, const char* anims, const char* models, int stride); // 0x4d8520 (associations for the named anims, each on the model named at the same index)
-    void Func_4d8720(const char* blockName, void* clump);                         // 0x4d8720
-    void CreateAssociations(const char* block, void* clump, char** names, int n); // 0x4d8850
+    void Func_4d8720(const char* blockName, RwObject* clump);                         // 0x4d8720
+    void CreateAssociations(const char* block, RwObject* clump, char** names, int n); // 0x4d8850
 };
 typedef char CAnimBlendAssocGroup_size_check[sizeof(CAnimBlendAssocGroup) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 extern CAnimBlendAssocGroup* gAnimAssocGroups; // 0xbc612c

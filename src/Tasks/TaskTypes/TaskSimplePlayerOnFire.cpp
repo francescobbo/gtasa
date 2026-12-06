@@ -16,7 +16,7 @@ void Func_655800(CPed* ped, float* out); // 0x655800 out: two floats and a flag 
 int CTaskSimplePlayerOnFire::GetTaskType() { return 255; }
 
 // 0x6559f0
-bool CTaskSimplePlayerOnFire::MakeAbortable(void* a, int b, void* c) { return false; }
+bool CTaskSimplePlayerOnFire::MakeAbortable(CPed* a, int b, CEvent* c) { return false; }
 
 // 0x6559b0
 // not a MATCH yet: the original stores the vtable right after the base ctor call (before the members); ours last
@@ -25,8 +25,8 @@ CTaskSimplePlayerOnFire::CTaskSimplePlayerOnFire() : field_8(0), field_c(0), fie
 // burns for 5 s (or until the intelligence has its 0x518 task); the player's ped hurt by the fire
 // gets one CEventDamage (weapon 0x25) at the spot 0x655800 finds; done = true puts the fire out
 // 0x655a10
-bool CTaskSimplePlayerOnFire::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimplePlayerOnFire::ProcessPed(CPed* p) {
+    CPed* ped = p;
     int r = 0;
     if (field_10 == r) {
         field_8 = gTimeMs;

@@ -72,14 +72,14 @@ struct CAESound {                                // gta-reversed name (was CAESo
         CVector p = {x, y, z};
         SetPosition(p);
     }
-    void RegisterWithPhysicalEntity(void* entity); // 0x4fb6d0 (registers the entity)
-    void Initialise(short bankSlot, short sfx, void* entity, CVector pos, float volume, float a6, float a7, float a8,
+    void RegisterWithPhysicalEntity(CEntity* entity); // 0x4fb6d0 (registers the entity)
+    void Initialise(short bankSlot, short sfx, CAEAudioEntity* entity, CVector pos, float volume, float a6, float a7, float a8,
                     bool a9, unsigned short flags, float a11, short a12); // 0x4fbd90 (the position by value)
     // transitional: older call sites still pass x, y, z (the original builds the CVector there too)
-    void Initialise(short bankSlot, short sfx, void* entity, float x, float y, float z, float volume, float a6,
+    void Initialise(short bankSlot, short sfx, CAEAudioEntity* entity, float x, float y, float z, float volume, float a6,
                     float a7, float a8, bool a9, unsigned short flags, float a11, short a12) {
         CVector p = {x, y, z};
-        Initialise(bankSlot, sfx, entity, p, volume, a6, a7, a8, a9, flags, a11, a12);
+        Initialise(bankSlot, sfx, (CAEAudioEntity*)((void*)entity), p, volume, a6, a7, a8, a9, flags, a11, a12);
     }
     // fields +0x0..+0x70 as the ctor 0x4fbcc0 / copy ctor 0x4fae80 set them
     CAESound(short bankSlot, short sfx, CAEAudioEntity* owner, CVector pos, float volume, float a6,

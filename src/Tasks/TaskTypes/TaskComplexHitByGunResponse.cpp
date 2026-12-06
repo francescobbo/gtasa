@@ -11,19 +11,19 @@ CTaskComplexHitByGunResponse::CTaskComplexHitByGunResponse(int a0) { m_HitSide =
 int CTaskComplexHitByGunResponse::GetTaskType() { return 231; }
 
 // 0x6540d0
-void* CTaskComplexHitByGunResponse::CreateNextSubTask(void* p) { return 0; }
+void* CTaskComplexHitByGunResponse::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x654090
-bool CTaskComplexHitByGunResponse::MakeAbortable(void* a, int b, void* c) {
+bool CTaskComplexHitByGunResponse::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b != 1 && b != 2) return false;
-    return m_pSubTask->MakeAbortable(a, b, c);
+    return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
 }
 
 // 0x654290
-void* CTaskComplexHitByGunResponse::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexHitByGunResponse::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6540e0
-void* CTaskComplexHitByGunResponse::CreateFirstSubTask(void* p) {
+void* CTaskComplexHitByGunResponse::CreateFirstSubTask(CPed* p) {
     switch (m_HitSide) {
         case 0: return new CTaskSimpleHitByGunFromFront();
         case 1: return new CTaskSimpleHitByGunFromLeft();

@@ -543,7 +543,7 @@ void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g
 static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static void SetOnFireFromPlayerNear_54a2(CFire* f) {
     ((CPed*)(char*)FindPlayerPed(-1))->Func_626c80();
-    g_bff250.StartFire((char*)FindPlayerPed(-1), f->m_EntityStartedFire, 0.8f, 1, 7000, 100);
+    g_bff250.StartFire((CPhysical*)FindPlayerPed(-1), f->m_EntityStartedFire, 0.8f, 1, 7000, 100);
 }
 // burns on: follows its entity (and sets it alight), spreads to the player, vehicles and objects
 // near it, now and then starts new fires around it or merges with a weak one, keeps its fx
@@ -622,7 +622,7 @@ void CFire::ProcessFire() {
                     typedef void(__thiscall * BurstFn)(void*, int, int);
                     (*(BurstFn*)(*(char**)v + 0xb0))(((char*)v), (unsigned char)(w + 13), 0);
                 } else
-                    g_bff250.StartFire(((char*)v), m_EntityStartedFire, 0.8f, 1, 7000, 0);
+                    g_bff250.StartFire((CPhysical*)((char*)v), m_EntityStartedFire, 0.8f, 1, 7000, 0);
             }
         }
     }
@@ -3952,19 +3952,19 @@ void RenderPlaneTrails();           // 0x734590
 void Func_541b60(const char* str);         // 0x541b60
 
 // 0x5491a0
-void CFire::Draft_5491a0(void* pos, void* mat) {
+void CFire::Draft_5491a0(void* pos, RwMatrix* mat) {
     if (this->field_24 != 0) {
         ((CFxSystem*)(this->field_24))->Kill();
         this->field_24 = 0;
     }
     CFxSystem* fx;
     if (this->field_1c <= 1.0f) {
-        fx = gFxManager.CreateFxSystemByName("fire", (CVector*)pos, (RwMatrix_fx*)mat, 1);
+        fx = gFxManager.CreateFxSystemByName("fire", (CVector*)pos, mat, 1);
     } else {
         if (2.0f < this->field_1c)
-            fx = gFxManager.CreateFxSystemByName("fire_large", (CVector*)pos, (RwMatrix_fx*)mat, 1);
+            fx = gFxManager.CreateFxSystemByName("fire_large", (CVector*)pos, mat, 1);
         else
-            fx = gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, (RwMatrix_fx*)mat, 1);
+            fx = gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, mat, 1);
     }
     this->field_24 = (intptr_t)fx;
     if (fx != 0) {
@@ -4186,9 +4186,9 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRe
 }
 
 // 0x549da0
-CFire* CFireMgr::StartFire(char* entityP, CEntity* creatorP, float size, int a4, int time, int genArg) {
+CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, int a4, int time, int genArg) {
     CEntity* entity = (CEntity*)entityP;
-    int creator = (int)(intptr_t)(char*)creatorP;
+    CEntity* creator = creatorP;
     unsigned char gen = (unsigned char)genArg;
     unsigned char t = entity->m_typeStatus & 7;
     if (t == 3) {
@@ -4251,9 +4251,9 @@ CFire* CFireMgr::StartFire(char* entityP, CEntity* creatorP, float size, int a4,
     (entity)->RegisterReference(&p->field_10);
     if (p->m_EntityStartedFire != 0)
         p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
-    p->m_EntityStartedFire = (CEntity*)(intptr_t)creator;
+    p->m_EntityStartedFire = (CEntity*)(intptr_t)(intptr_t)creator;
     if (creator != 0)
-        ((CEntity*)creator)->RegisterReference(&p->m_EntityStartedFire);
+        (creator)->RegisterReference(&p->m_EntityStartedFire);
     *(unsigned char*)p |= 4;
     if (gDraft_bffbb0 <= (char)gen)
         gen = (unsigned char)gDraft_bffbb0;
@@ -4263,7 +4263,7 @@ CFire* CFireMgr::StartFire(char* entityP, CEntity* creatorP, float size, int a4,
 }
 
 // 0x549fb0
-int CFireMgr::StartScriptFire(CVector* posV, char* entityP, DArg a3, int a4, unsigned char genU, int size) {
+int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, DArg a3, int a4, unsigned char genU, int size) {
     float* pos = (float*)posV;
     CEntity* entity = (CEntity*)entityP;
     char gen = (char)genU;

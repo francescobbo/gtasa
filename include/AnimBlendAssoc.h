@@ -8,9 +8,11 @@
 #include "AnimBlendNode.h"
 #include "AnimBlendHierarchy.h"
 class CAnimBlendStaticAssociation;
+class CTaskSimple;
+struct RwObject;
 class CAnimBlendAssociation {
 public:
-    CAnimBlendAssociation(void* clump, CAnimBlendHierarchy* h);        // 0x4d92f0
+    CAnimBlendAssociation(RwObject* clump, CAnimBlendHierarchy* h);        // 0x4d92f0
     CAnimBlendAssociation(CAnimBlendAssociation& o);         // 0x4d9350
     explicit CAnimBlendAssociation(CAnimBlendStaticAssociation& s); // 0x4d93c0
     virtual ~CAnimBlendAssociation();                        // 0x4d8f40 (deleting: 0x4d92c0)
@@ -30,9 +32,9 @@ public:
     bool UpdateTime(float ts, float ratio);                                        // 0x4dba30
     bool UpdateBlend(float ts);                                                    // 0x4dbb00
     void UpdateTimeStep(float timeStep, float timeScale);                          // 0x4db9f0
-    void SetDeleteCallback(void (*cb)(CAnimBlendAssociation*, void*), void* data); // 0x4d8df0
-    void SetFinishCallback(void (*cb)(CAnimBlendAssociation*, void*), void* data); // 0x4d8e10
-    void Init(void* clump, CAnimBlendHierarchy* h);                                          // 0x4d8fa0
+    void SetDeleteCallback(void (*cb)(CAnimBlendAssociation*, void*), CTaskSimple* data); // 0x4d8df0
+    void SetFinishCallback(void (*cb)(CAnimBlendAssociation*, void*), CTaskSimple* data); // 0x4d8e10
+    void Init(RwObject* clump, CAnimBlendHierarchy* h);                                          // 0x4d8fa0
     void Init(CAnimBlendAssociation& o);                                           // 0x4d90c0
     void Init(CAnimBlendStaticAssociation& s);                                     // 0x4d9190
     void AllocateAnimBlendNodeArray(int n);                                        // 0x4d8be0

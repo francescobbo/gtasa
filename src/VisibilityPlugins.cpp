@@ -510,13 +510,13 @@ static char* RenderVehicleHiDetailOpaque_767(RpAtomic* atomic, float lodDistance
 }
 
 // 0x7679e0
-char* RenderVehicleHiDetail_7679e0(char* atomic) {
-    return RenderVehicleHiDetailOpaque_767((RpAtomic*)atomic, g_d14048);
+char* RenderVehicleHiDetail_7679e0(RpAtomic* atomic) {
+    return RenderVehicleHiDetailOpaque_767(atomic, g_d14048);
 }
 
 // 0x767af0
-char* RenderVehicleBigHi_767af0(char* atomic) {
-    return RenderVehicleHiDetailOpaque_767((RpAtomic*)atomic, g_d14040);
+char* RenderVehicleBigHi_767af0(RpAtomic* atomic) {
+    return RenderVehicleHiDetailOpaque_767(atomic, g_d14040);
 }
 
 // 0x767240
@@ -562,13 +562,13 @@ char* RenderBoatLo(char* atomic) {
 }
 
 // 0x7685e0
-char* RenderVehicleHiDetailAlpha_7685e0(char* atomic) {
-    return RenderVehicleHiDetailAlpha_768((RpAtomic*)atomic, g_d14048, 0.00009999999747378752);
+char* RenderVehicleHiDetailAlpha_7685e0(RpAtomic* atomic) {
+    return RenderVehicleHiDetailAlpha_768(atomic, g_d14048, 0.00009999999747378752);
 }
 
 // 0x7688c0
-char* RenderVehicleBigHiAlpha_7688c0(char* atomic) {
-    return RenderVehicleHiDetailAlpha_768((RpAtomic*)atomic, g_d14040, 0.0);
+char* RenderVehicleBigHiAlpha_7688c0(RpAtomic* atomic) {
+    return RenderVehicleHiDetailAlpha_768(atomic, g_d14040, 0.0);
 }
 
 // 0x767db0
@@ -602,8 +602,8 @@ char* RenderCutsceneAtomic(char* atomic) {
 }
 
 // 0x767e90
-char* RenderWeaponCB(char* atomic) {
-    RpClump* clump = ((RpAtomic*)atomic)->clump;
+char* RenderWeaponCB(RpAtomic* atomic) {
+    RpClump* clump = atomic->clump;
     RwFrame* frame = clump->object.parent;
     char* model = *(char**)((char*)frame + gPlugin_94d880);
     const float* position = (const float*)((const char*)RwFrameGetLTM(((char*)frame)) + 0x30);
@@ -614,8 +614,8 @@ char* RenderWeaponCB(char* atomic) {
     float range = *(float*)(model + 0x18) * g_bfc538;
     float distanceSquared = (x * x + y * y) + z * z;
     if (distanceSquared < range * range)
-        AtomicDefaultRenderCB(atomic);
-    return atomic;
+        AtomicDefaultRenderCB(((char*)atomic));
+    return (char*)atomic;
 }
 
 void RwV3dTransformPoints(CVector* out, const CVector* in, int count, const void* matrix); // 0x8225a0
@@ -1063,21 +1063,21 @@ char* Func_7687e0(char* atomic) {
 
 // Hi-detail alpha pass with the g_d14040 threshold: the sort key is distance - 0.0001 when flag 0x40 is set.
 // 0x7689f0
-char* RenderVehicleTrainHiAlpha_7689f0(char* atomic) {
+char* RenderVehicleTrainHiAlpha_7689f0(RpAtomic* atomic) {
     if (!(gVehicleCameraDistanceSquared_d1402c < g_d14040))
-        return atomic;
-    unsigned short flags = VehicleHiDetailFlags_767(atomic, gVehicleCameraDistanceSquared_d1402c);
-    RpClump* clump = ((RpAtomic*)atomic)->clump;
-    float depth = VehicleAtomicSortDepth_767((RpAtomic*)atomic, clump->object.parent, flags);
+        return (char*)atomic;
+    unsigned short flags = VehicleHiDetailFlags_767(((char*)atomic), gVehicleCameraDistanceSquared_d1402c);
+    RpClump* clump = atomic->clump;
+    float depth = VehicleAtomicSortDepth_767(atomic, clump->object.parent, flags);
     float distance = gVehicleCameraDistanceSquared_d1402c;
     bool queue = distance <= g_d14030 || (flags & 0x400) || !(gVehicleElevationAngle_d14028 < 0.20000000298023224) || depth <= 0.0f;
     if (!queue && ((flags & 0x80) || distance * 0.10000000149011612 < depth * depth))
-        return atomic;
+        return (char*)atomic;
     float key = (flags & 0x40) ? (float)(distance - 0.00009999999747378752) : depth + distance;
-    AlphaObjectInfo d = {atomic, (void*)RenderQueuedVehicleAtomic_767240, key};
+    AlphaObjectInfo d = {(char*)atomic, (void*)RenderQueuedVehicleAtomic_767240, key};
     if (!gAlphaList.InsertSorted(&d))
-        AtomicDefaultRenderCB(atomic);
-    return atomic;
+        AtomicDefaultRenderCB(((char*)atomic));
+    return (char*)atomic;
 }
 
 // Flags 0x2000 (set when the distance is not below g_d1404c) and 0x40 (queued into list 1) in the

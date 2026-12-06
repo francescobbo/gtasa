@@ -3955,7 +3955,7 @@ extern int gPluginAnim;              // 0xbd6f4c
 // starts the animation anim on the cutscene object (added to its clump's animation list)
 // 0x5cb260
 void Func_5cb260(const char* anim, CCutsceneObject* object) {
-    char* clump = (char*)object->m_rwObject;
+    RwObject* clump = object->m_rwObject;
     CAnimBlendStaticAssociation* blk = gCutsceneAssocGroup.GetAnimation(anim);
     if (!blk)
         return;
@@ -3966,7 +3966,7 @@ void Func_5cb260(const char* anim, CCutsceneObject* object) {
     Func_407e90();
     a->SetCurrentTime(0.0f);
     a->flags = a->flags & 0xfffe | 0x40;
-    void** list = *(void***)(clump + gPluginAnim);
+    void** list = *(void***)((char*)clump + gPluginAnim);
     void** l = a->link;
     if (*list)
         ((void**)*list)[1] = l;

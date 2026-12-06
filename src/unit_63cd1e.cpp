@@ -37,8 +37,8 @@ static inline void Func_4ed9e0(void* self, int ev, float a, float b, CEntity* c,
 }
 bool Func_54d790(); // 0x54d790 (unit_5483f0.cpp; this in ecx is ignored)
 static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { ((void(__thiscall*)(void*, void*, int, int))0x600510)(((void*)self), ((void*)pos), a, b); }
-static inline bool Func_5fbea0(void* self) { return ((bool(__thiscall*)(void*))0x5fbea0)(self); }
-static inline bool IsPlayer(void* self) { return ((bool(__thiscall*)(void*))0x5fb9a0)(self); }
+static inline bool Func_5fbea0(CEntity* self) { return ((bool(__thiscall*)(void*))0x5fbea0)(((void*)self)); }
+static inline bool IsPlayer(CPed* self) { return ((bool(__thiscall*)(void*))0x5fb9a0)(((void*)self)); }
 static inline void* GetSimplestActiveTask(void* self) { return ((void*(__thiscall*)(void*))0x6adb90)(self); }
 extern float g_8a23dc;  // 0x8a23dc
 extern float g_ca5024;  // 0xca5024

@@ -356,7 +356,7 @@ void Func_5bc1d0(CPed* ped, char keepFatMuscle) {
     void* assoc = Func_4e0b10(ped->m_rwObject);
     CTask* t = ped->m_intelligence->m_TaskMgr.GetTaskSecondary(5); // MakeAbortable is CTask's slot 6
     if (t)
-        t->MakeAbortable((char*)ped, 2, 0);
+        t->MakeAbortable(ped, 2, 0);
     ped->DeleteRwObject();
     WorldRemove(ped);
     if (!keepFatMuscle) {
@@ -1559,16 +1559,16 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothes* old, int a4)
     void* newHier = Func_7f96d0_5bf(hier, hier[0], *(int*)((char*)hier[8] + 0x20));
     void* frame = RwFrameCreate_824c20();
     Func_7f9930_5bf(frame, newHier);
-    void* newAtomic = RpAtomicCreate();
-    RpAtomicSetGeometry_77e530(newAtomic, geom, 0);
-    RpSkinAtomicSetHAnimHierarchy(newAtomic, newHier);
-    RpAtomicSetFrame_780710(newAtomic, frame);
-    Func_7fc040_5bf(newAtomic, 1);
+    RpAtomic* newAtomic = (RpAtomic*)RpAtomicCreate();
+    RpAtomicSetGeometry_77e530(((void*)newAtomic), geom, 0);
+    RpSkinAtomicSetHAnimHierarchy(((void*)newAtomic), newHier);
+    RpAtomicSetFrame_780710(((void*)newAtomic), frame);
+    Func_7fc040_5bf(((void*)newAtomic), 1);
     void* root = RwFrameCreate_824c20();
     RwFrameAddChild(root, frame);
     char* newClump = RpClumpCreate();
     *(void**)(newClump + 4) = root;
-    RpClumpAddAtomic(newClump, newAtomic);
+    RpClumpAddAtomic(newClump, ((void*)newAtomic));
     RpGeometryDestroy(geom);
     geom->flags |= 2;
     RwTexDictionarySetCurrent(txd);

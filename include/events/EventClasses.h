@@ -23,7 +23,7 @@ public:
     void* Func_4b7090(CPed* ped);
     void Func_4b7100();
     bool AffectsPed(void* ped);            // 0x4b72b0
-    bool AffectsPedGroup(void* group);     // 0x4b71e0
+    bool AffectsPedGroup(CPedGroup* group);     // 0x4b71e0
     bool TakesPriorityOver(CEvent* other); // 0x4b7160
     int GetLifeTime();
     void* GetSourceEntity();
@@ -191,15 +191,15 @@ public:
     float GetLocalSoundLevel();
     bool CanBeInterruptedBySameEvent();
     bool AffectsPed(void* p);               // 0x4bb140
-    bool AffectsPedGroup(void* p);          // 0x4bb470
+    bool AffectsPedGroup(CPedGroup* p);          // 0x4bb470
     bool IsCriminalEvent();                 // 0x4b52c0
-    void ReportCriminalEvent(void* p);      // 0x4baff0
+    void ReportCriminalEvent(CPed* p);      // 0x4baff0
     void* GetSourceEntity();                // 0x4b52a0
     bool TakesPriorityOver(CEvent* other);  // 0x4b5330
     float Func_4b3420();                    // 0x4b3420 health lost + armour lost (response +0x38, +0x3c)
     __declspec(noinline) int Func_4b33e0(); // 0x4b33e0 the response's field_8 and the editable response's flag (see unit_4b3370.cpp)
     void Func_4c1060(int group, int id, float a, float b); // 0x4c1060 stores +0x28, +0x2c, +0x30, +0x34 (no caller)
-    bool DoInformVehicleOccupants(void* p); // 0x4b5310
+    bool DoInformVehicleOccupants(CPed* p); // 0x4b5310
     CEvent* CloneEditable();                // 0x4bde10
     CEntity* m_pSourceEntity;                  // +0x14 (gta-reversed, by use)
     unsigned m_nStartTime;                      // +0x18 time (gta-reversed, by use)
@@ -232,7 +232,7 @@ public:
     CEntity* m_dangerFrom;             // +0x14 a ped or a vehicle (see GetSourceEntity) (gta-reversed, by use)
     float m_dangerRadius;                // +0x18 (gta-reversed, by use)
     bool AffectsPed(void* ped);          // 0x4bd1e0
-    bool AffectsPedGroup(void* group);   // 0x4bd280
+    bool AffectsPedGroup(CPedGroup* group);   // 0x4bd280
 };
 
 class CEventDeadPed : public CEventEditableResponse { // vtable 0x8a48a4
@@ -290,7 +290,7 @@ public:
     void* GetSourceEntity();
     float GetLocalSoundLevel();
     bool AffectsPed(void* p);      // 0x4b4b90
-    bool AffectsPedGroup(void* p); // 0x4b4bc0
+    bool AffectsPedGroup(CPedGroup* p); // 0x4b4bc0
     CEvent* CloneEditable();       // 0x4bf930
     CPed* m_CarJacker;            // +0x14 ped (gta-reversed, by use)
     CVehicle* m_Vehicle;          // +0x18 vehicle (gta-reversed, by use)
@@ -345,7 +345,7 @@ public:
     int GetLifeTime();
     bool AffectsPed(void* p);
     CEvent* Clone();                   // 0x4bfa70
-    bool AffectsPedGroup(void* group); // 0x4b5910
+    bool AffectsPedGroup(CPedGroup* group); // 0x4b5910
     float GetLocalSoundLevel();
     bool BaseEventTakesPriorityOverBaseEvent(CEvent* other); // 0x4b5930 (inner event type checks) (gta-reversed, by behaviour)
     CPed* field_c;                   // +0xc
@@ -363,7 +363,7 @@ public:
     void* GetSourceEntity();
     bool AffectsPed(void* p);              // 0x4bcba0
     bool IsCriminalEvent();                // 0x4b8280
-    void ReportCriminalEvent(void* p);     // 0x4b82a0
+    void ReportCriminalEvent(CPed* p);     // 0x4b82a0
     bool TakesPriorityOver(CEvent* other); // 0x4b8070
     CEvent* CloneEditable();               // 0x4c03d0
     CPed* m_AimedBy;                        // +0x14 (gta-reversed, by use)
@@ -376,7 +376,7 @@ public:
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
-    void ReportCriminalEvent(void* p);
+    void ReportCriminalEvent(CPed* p);
     void* GetSourceEntity();
     bool CanBeInterruptedBySameEvent();
     bool AffectsPed(void* p);              // 0x4ba880
@@ -477,7 +477,7 @@ class CEventInteriorUseInfo : public CEvent { // vtable 0x8bb384
 public:
     CEventInteriorUseInfo(InteriorInfo_t* a, Interior_c* b, unsigned c, bool d); // 0x6a01d0
     ~CEventInteriorUseInfo();                                 // 0x6a0200
-    bool IsValid(void* p);                                     // 0x4b8f60
+    bool IsValid(CPed* p);                                     // 0x4b8f60
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -523,7 +523,7 @@ public:
     int field_2c;                                                                           // +0x2c
     CEvent* Clone();                                                                        // 0x4c0330
     bool AffectsPed(void* p);                                                               // 0x4b77d0
-    void ReportCriminalEvent(void* p);                                                      // 0x4bcb40
+    void ReportCriminalEvent(CPed* p);                                                      // 0x4bcb40
     CEntity* field_30;                                                                  // +0x30
     unsigned char field_34;                                                                 // +0x34
     unsigned char field_35_b0 : 1, field_35_b1 : 1;                                         // +0x35
@@ -541,7 +541,7 @@ public:
     bool TakesPriorityOver(CEvent* other);
     bool CanBeInterruptedBySameEvent();
     CEventLeaderEnteredCarAsDriver(CVehicle* v); // 0x493a30
-    bool AffectsPedGroup(void* group); // 0x4b87f0
+    bool AffectsPedGroup(CPedGroup* group); // 0x4b87f0
     CEvent* CloneEditable();           // 0x493b10
     ~CEventLeaderEnteredCarAsDriver(); // 0x493a90 reference cleanup, base dtor 0x4b3c80 (deleting dtor 0x493bb0: bit 0 frees the slot, CEvent::operator delete)
     CEntity* m_vehicle;             // +0x14 the vehicle (gta-reversed, by use)
@@ -558,7 +558,7 @@ public:
     int GetEventType();
     int GetLifeTime();
     CEvent* Clone();                   // 0x440c00
-    bool AffectsPedGroup(void* group); // 0x4b9d90
+    bool AffectsPedGroup(CPedGroup* group); // 0x4b9d90
     bool TakesPriorityOver(CEvent* other);
     bool CanBeInterruptedBySameEvent();
 };
@@ -567,7 +567,7 @@ class CEventLeaderExitedCarAsDriver : public CEventEditableResponse { // vtable 
 public:
     CEventLeaderExitedCarAsDriver() {} // 0x4c12b0
     CEvent* CloneEditable();           // 0x4c1300
-    bool AffectsPedGroup(void* p);     // 0x4b8880
+    bool AffectsPedGroup(CPedGroup* p);     // 0x4b8880
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -580,7 +580,7 @@ public:
     CEventLeaderQuitEnteringCarAsDriver();    // 0x65d940
     ~CEventLeaderQuitEnteringCarAsDriver() {} // inline: 0x65d9f0 (??_G) has it inlined
     CEvent* Clone();                          // 0x65d990
-    bool AffectsPedGroup(void* p);            // 0x4b8910
+    bool AffectsPedGroup(CPedGroup* p);            // 0x4b8910
     bool TakesPriorityOver(CEvent* other);
     int GetEventType();
     int GetEventPriority();
@@ -593,7 +593,7 @@ public:
     CEventLeanOnVehicle(class CEntity* veh, int time); // 0x686050
     ~CEventLeanOnVehicle();                            // 0x6860b0
     CEvent* Clone();                                   // 0x686130
-    bool IsValid(void* p);                              // 0x4b8fe0
+    bool IsValid(CPed* p);                              // 0x4b8fe0
     class CVehicle* m_vehicle;                           // +0xc the vehicle (gta-reversed, by use)
     int m_leanAnimDurationInMs;                                     // +0x10 time (gta-reversed, by use)
     int GetEventType();
@@ -666,7 +666,7 @@ public:
     void* Func_686230(CPed* ped, int a);
     void Func_6862b0();
     CEvent* Clone();                            // 0x686330
-    bool IsValid(void* p);                       // 0x4b9020
+    bool IsValid(CPed* p);                       // 0x4b9020
     CPed* m_giver;                // +0xc (gta-reversed, by use)
     bool m_dontPassObject;                              // +0x10 (gta-reversed, by use)
     int GetEventType();
@@ -756,7 +756,7 @@ public:
     ~CEventPlayerCommandToGroup();                     // 0x4b9e60
     int GetLifeTime();
     bool AffectsPed(void* p);
-    bool AffectsPedGroup(void* group); // 0x4b9ec0
+    bool AffectsPedGroup(CPedGroup* group); // 0x4b9ec0
     void* GetSourceEntity();
     bool TakesPriorityOver(CEvent* other);
     int field_14;  // +0x14 the command
@@ -768,7 +768,7 @@ public:
     CEventPlayerCommandToGroupAttack(CPed* target); // 0x6119b0 (command 0)
     ~CEventPlayerCommandToGroupAttack();                   // 0x6119d0
     CEvent* CloneEditable();                               // 0x6119f0
-    bool AffectsPedGroup(void* group);                     // 0x4b9f30
+    bool AffectsPedGroup(CPedGroup* group);                     // 0x4b9f30
     int GetEventType();
     int GetEventPriority();
 };
@@ -881,7 +881,7 @@ public:
     CEvent* Clone();                       // 0x4bec10
     bool AffectsPed(void* ped);            // 0x4b83d0
     bool TakesPriorityOver(CEvent* other); // 0x4b8490
-    bool IsValid(void* p);                  // 0x4b8390
+    bool IsValid(CPed* p);                  // 0x4b8390
     virtual CTask* CloneScriptTask();      // 0x4b8370 slot 16: a copy of the task (or 0)
     int m_primaryTaskIndex;                           // +0xc (gta-reversed, by use)
     CTask* m_task;                       // +0x10 the task, deleted in the dtor (gta-reversed, by use)
@@ -999,7 +999,7 @@ public:
     float GetLocalSoundLevel();
     bool AffectsPed(void* p);          // 0x4b9320
     bool IsCriminalEvent();            // 0x4b93c0
-    void ReportCriminalEvent(void* p); // 0x4bcd90
+    void ReportCriminalEvent(CPed* p); // 0x4bcd90
     void* GetSourceEntity();           // 0x4b93a0
     CVehicle* field_14;                // +0x14 the vehicle
     CEntity* m_attacker;                 // +0x18 the attacker (a ped or a vehicle, see GetSourceEntity)
@@ -1055,7 +1055,7 @@ public:
     CEvent* Clone();                   // 0x4bfd70
     bool AffectsPed(void* p);          // 0x4b6270
     bool IsCriminalEvent();            // 0x4ba1d0
-    void ReportCriminalEvent(void* p); // 0x4ba200
+    void ReportCriminalEvent(CPed* p); // 0x4ba200
     CPed* m_victim;                 // +0xc (gta-reversed, by use)
     CVehicle* m_vehicle;            // +0x10 (gta-reversed, by use)
 };

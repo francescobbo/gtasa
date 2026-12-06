@@ -48,7 +48,7 @@ CTaskComplexWaitForBackup::~CTaskComplexWaitForBackup() {
 }
 
 // 0x6c62c0
-void* CTaskComplexWaitForBackup::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexWaitForBackup::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6c64f0
 CTaskComplexExtinguishFires::CTaskComplexExtinguishFires() { m_fireToExt = nullptr; }
@@ -225,8 +225,8 @@ CTask* CTaskComplexReactToGunAimedAt::Clone() { return new CTaskComplexReactToGu
 CTask* CTaskComplexWaitForBackup::Clone() { return new CTaskComplexWaitForBackup(m_aggressor, m_backup, m_waitDistance); }
 
 // 0x6c68b0
-void* CTaskComplexInvestigateDeadPed::CreateNextSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexInvestigateDeadPed::CreateNextSubTask(CPed* p) {
+    CPed* ped = p;
     int type = m_pSubTask->GetTaskType();
     if (type < 903) {
         if (type == 902) {
@@ -253,8 +253,8 @@ void* CTaskComplexInvestigateDeadPed::CreateNextSubTask(void* p) {
 }
 
 // 0x6c6b60
-void* CTaskComplexInvestigateDeadPed::CreateFirstSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexInvestigateDeadPed::CreateFirstSubTask(CPed* p) {
+    CPed* ped = p;
     m_pedInitalPos = *Pos_6c5ce0(ped);
     m_lookDurMs = 5000 - (int)((float)(rand() & 0xffff) * g_8a1cf8 * g_8b8ee0);
     CTask* t = new CTaskSimpleStandStill(1000, false, false, g_8a251c);
@@ -263,8 +263,8 @@ void* CTaskComplexInvestigateDeadPed::CreateFirstSubTask(void* p) {
 }
 
 // 0x6c6c50
-void* CTaskComplexInvestigateDeadPed::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexInvestigateDeadPed::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     if (!m_deadPed)
         return 0;
     if (m_pSubTask->GetTaskType() == 903) {
@@ -334,8 +334,8 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
 }
 
 // 0x6c7270
-void* CTaskComplexWaitForBackup::CreateNextSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexWaitForBackup::CreateNextSubTask(CPed* p) {
+    CPed* ped = p;
     int type = m_pSubTask->GetTaskType();
     if (type < 903) {
         if (type == 902) {
@@ -363,8 +363,8 @@ void* CTaskComplexWaitForBackup::CreateNextSubTask(void* p) {
 }
 
 // 0x6c74d0
-void* CTaskComplexWaitForBackup::CreateFirstSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexWaitForBackup::CreateFirstSubTask(CPed* p) {
+    CPed* ped = p;
     m_timer.start = gTimeMs;
     m_timer.length = 20000;
     m_timer.set = true;
@@ -372,8 +372,8 @@ void* CTaskComplexWaitForBackup::CreateFirstSubTask(void* p) {
 }
 
 // 0x6c75a0
-void* CTaskComplexExtinguishFires::CreateNextSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexExtinguishFires::CreateNextSubTask(CPed* p) {
+    CPed* ped = p;
     int type = m_pSubTask->GetTaskType();
     if (type != 203) {
         if (type == 903) {
@@ -398,8 +398,8 @@ void* CTaskComplexExtinguishFires::CreateNextSubTask(void* p) {
 }
 
 // 0x6c7710
-void* CTaskComplexExtinguishFires::CreateFirstSubTask(void* p) {
-    CFire* fire = Func_6c6530((CPed*)p);
+void* CTaskComplexExtinguishFires::CreateFirstSubTask(CPed* p) {
+    CFire* fire = Func_6c6530(p);
     if (!fire) {
         m_fireToExt = nullptr;
         return 0;
@@ -409,8 +409,8 @@ void* CTaskComplexExtinguishFires::CreateFirstSubTask(void* p) {
 }
 
 // 0x6c77b0
-void* CTaskComplexExtinguishFires::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexExtinguishFires::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     if (m_pSubTask->GetTaskType() != 1020) {
         if (m_pSubTask->GetTaskType() == 903) {
             CFire* fire = Func_6c6530(ped);
@@ -429,8 +429,8 @@ void* CTaskComplexExtinguishFires::ControlSubTask(void* p) {
 }
 
 // 0x6c7860
-void* CTaskComplexReactToGunAimedAt::CreateNextSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexReactToGunAimedAt::CreateNextSubTask(CPed* p) {
+    CPed* ped = p;
     int type = m_pSubTask->GetTaskType();
     if (type < 705) {
         if (type == 704)
@@ -460,12 +460,12 @@ void* CTaskComplexReactToGunAimedAt::CreateNextSubTask(void* p) {
 }
 
 // 0x6c7aa0
-void* CTaskComplexReactToGunAimedAt::CreateFirstSubTask(void* p) {
-    return CreateSubTask(202, (CPed*)p); // inlined: the other cases' EH states stay with null actions
+void* CTaskComplexReactToGunAimedAt::CreateFirstSubTask(CPed* p) {
+    return CreateSubTask(202, p); // inlined: the other cases' EH states stay with null actions
 }
 
 // 0x6c7b30
-void* CTaskComplexReactToGunAimedAt::ControlSubTask(void* p) {
+void* CTaskComplexReactToGunAimedAt::ControlSubTask(CPed* p) {
     if (!m_aimedBy)
         return 0;
     CTask* sub = m_pSubTask;
@@ -474,7 +474,7 @@ void* CTaskComplexReactToGunAimedAt::ControlSubTask(void* p) {
             field_10.start = gTimeMs;
             field_10.reset = false;
         }
-        if (field_10.length + field_10.start <= (unsigned)gTimeMs && m_pSubTask->MakeAbortable(p, 1, 0))
+        if (field_10.length + field_10.start <= (unsigned)gTimeMs && m_pSubTask->MakeAbortable((CPed*)((void*)p), 1, 0))
             sub = 0;
     }
     return sub;

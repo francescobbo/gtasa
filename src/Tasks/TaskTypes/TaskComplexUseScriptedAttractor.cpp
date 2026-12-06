@@ -10,10 +10,10 @@ CTaskComplexUseScriptedAttractor::CTaskComplexUseScriptedAttractor(CPedAttractor
 int CTaskComplexUseScriptedAttractor::GetTaskType() { return 249; }
 
 // 0x6557a0
-void* CTaskComplexUseScriptedAttractor::CreateNextSubTask(void* p) { return 0; }
+void* CTaskComplexUseScriptedAttractor::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x6557b0
-void* CTaskComplexUseScriptedAttractor::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexUseScriptedAttractor::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // deleting dtor: annotated here because this unit emits the class's vtable
 // 0x65c1f0 target: ??_GCTaskComplexUseScriptedAttractor@@UAEPAXI@Z

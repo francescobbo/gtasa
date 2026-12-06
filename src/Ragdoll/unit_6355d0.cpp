@@ -30,7 +30,7 @@ char* RpHAnimHierarchyGetMatrixArray(void* h);    // 0x7f9920
 extern unsigned short gScanCode;                  // 0xc100c0
 void ClearScanCodes();                            // 0x57c660
 extern char g_ca21d4_636;                         // 0xca21d4
-CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 CVector* RwV3dTransformVector(CVector* out, const CVector* in, const void* m); // 0x8225d0 (RenderWare)
 CVector* RwV3dTransformPoint(CVector* out, const CVector* in, const void* m);  // 0x822570 (RenderWare)
 float RwV3dLength(const CVector* v);                                           // 0x8222d0 (RenderWare)
@@ -366,12 +366,12 @@ void CIkMgr::Func_636460(float t) {
 }
 
 // 0x6364f0
-void* CIkMgr::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2,
+void* CIkMgr::Func_6364f0(int a1, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2,
                                  float f, int a10) {
     CListLink* c = list_b0c.RemoveHead();
     if (!c)
         return 0;
-    if (((IKChain_c*)c)->Func_636130(a1, a2, (CPed*)a3, a4, v1, a6, a7, a8, v2, f, a10)) {
+    if (((IKChain_c*)c)->Func_636130(a1, a2, a3, a4, v1, a6, a7, a8, v2, f, a10)) {
         list_b00.AddToFront(c);
         return c;
     }
@@ -422,9 +422,9 @@ bool CIkMgr::Func_636670(CPed* ped) {
     if ((ped->m_member50c.m_flags >> 4) & 1)
         return false;
     RwObject* clump = ped->m_rwObject;
-    if (GetAssociation((char*)clump, 0x12b) || GetAssociation((char*)clump, 0x12c) || GetAssociation((char*)clump, 0x12d))
+    if (GetAssociation(clump, 0x12b) || GetAssociation(clump, 0x12c) || GetAssociation(clump, 0x12d))
         return false;
-    return GetAssociation((char*)ped->m_rwObject, 0x12e) == 0;
+    return GetAssociation(ped->m_rwObject, 0x12e) == 0;
 }
 
 // starts (or updates) the ped's IK task: the secondary slot 5 task is created when missing, its

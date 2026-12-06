@@ -123,7 +123,7 @@ play:
     CVector* pos = PedPos_4ec(PED);
     m_Sound.Initialise(slot, (unsigned short)sfx, this, *pos, vol, 1.0f, speed, 1.0f, false,
                        0xa0, 0.0588f, a12);
-    m_Sound.RegisterWithPhysicalEntity(PED);
+    m_Sound.RegisterWithPhysicalEntity((CEntity*)PED);
     AESoundManager.RequestNewSound(&m_Sound);
 }
 
@@ -140,7 +140,7 @@ void CAEPedAudioEntity::HandleSkateEvent(int ev, float vol, float speed) {
     CVector* pos = PedPos_4ec(PED);
     m_Sound.Initialise(0x29, (short)((ev != 0x38) + 7), this, *pos, vol, 1.0f, speed, 1.0f,
                        false, 0x80, 0.0588f, 0);
-    m_Sound.RegisterWithPhysicalEntity(PED);
+    m_Sound.RegisterWithPhysicalEntity((CEntity*)PED);
     AESoundManager.RequestNewSound(&m_Sound);
 }
 
@@ -171,7 +171,7 @@ void CAEPedAudioEntity::HandleLandingEvent(int ev) {
     CVector* pos = PedPos_4ec(PED);
     m_Sound.Initialise(slot, (unsigned short)sfx, this, *pos, vol, 1.0f, 1.0f, 1.0f, false,
                        0xa0, 0.0588f, a12);
-    m_Sound.RegisterWithPhysicalEntity(PED);
+    m_Sound.RegisterWithPhysicalEntity((CEntity*)PED);
     AESoundManager.RequestNewSound(&m_Sound);
 }
 
@@ -275,7 +275,7 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     CVector* pos = PedPos_4ec(PED);
     vol = vol + volOfs;
     m_Sound.Initialise(5, sfx, this, *pos, vol, 1.0f, pitch, 1.0f, false, 0x80, 0.04f, 0);
-    m_Sound.RegisterWithPhysicalEntity(PED);
+    m_Sound.RegisterWithPhysicalEntity((CEntity*)PED);
     if (b) {
         this->m_Sound.m_SpeedVariance = 0.0f;
         this->m_Sound.m_Speed = 0.0f;
@@ -340,7 +340,7 @@ void CAEPedAudioEntity::HandlePedJacked(int ev) {
             CVector* pos = PedPos_4ec(PED);
             m_Sound.Initialise(5, (short)sfx, this, *pos, vol, 2.0f, 0.0f, 1.0f, false, 0x84,
                                0.0f, 0);
-            m_Sound.RegisterWithPhysicalEntity(PED);
+            m_Sound.RegisterWithPhysicalEntity((CEntity*)PED);
             this->m_Sound.m_Event = ev;
             this->m_Sound.m_ClientVariable = (float)t;
             AESoundManager.RequestNewSound(&m_Sound);
@@ -352,7 +352,7 @@ void CAEPedAudioEntity::HandlePedJacked(int ev) {
     }
     CVector* pos = PedPos_4ec(PED);
     m_Sound.Initialise(0x29, 0, this, *pos, vol, 2.0f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
-    m_Sound.RegisterWithPhysicalEntity(PED);
+    m_Sound.RegisterWithPhysicalEntity((CEntity*)PED);
     this->m_Sound.m_Event = ev;
     this->m_Sound.m_ClientVariable = (float)t3;
     AESoundManager.RequestNewSound(&m_Sound);
@@ -376,7 +376,7 @@ void CAEPedAudioEntity::HandleSwimSplash(int ev) {
     m_Sound.Initialise(0x20, sfx, this, *pos, vol, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     this->m_Sound.m_SpeedVariance = 0.0588f;
     m_Sound.SetFlags(0x80, 1);
-    m_Sound.RegisterWithPhysicalEntity(PED);
+    m_Sound.RegisterWithPhysicalEntity((CEntity*)PED);
     AESoundManager.RequestNewSound(&m_Sound);
 }
 
@@ -395,7 +395,7 @@ void CAEPedAudioEntity::HandleSwimWake(int ev) {
         this->m_Sound.m_Speed = 0.75f;
         this->m_Sound.m_Flags = 0x84;
         this->m_Sound.m_Event = ev;
-        m_Sound.RegisterWithPhysicalEntity(PED);
+        m_Sound.RegisterWithPhysicalEntity((CEntity*)PED);
         AESoundManager.RequestNewSound(&m_Sound);
     }
     this->m_LastSwimWakeTriggerTimeMs = gTimeMs;
@@ -578,7 +578,7 @@ check1:
     play1:
         CVector* p = PedPos_4ec(PED);
         m_Sound.Initialise(5, sfx1, this, *p, v + add1, 1.0f, 1.0f, 1.0f, false, 0x80, var1, 0);
-        m_Sound.RegisterWithPhysicalEntity(PED);
+        m_Sound.RegisterWithPhysicalEntity((CEntity*)PED);
         if (time) {
             m_Sound.m_SpeedVariance = 0.0f;
             m_Sound.m_Speed = 0.0f;
@@ -593,7 +593,7 @@ check2:
     play2:
         CVector* p = PedPos_4ec(PED);
         m_Sound.Initialise(bank2, sfx2, this, *p, v + add2, 1.0f, 1.0f, 1.0f, false, 0x80, 0.0588f, 0);
-        m_Sound.RegisterWithPhysicalEntity(PED);
+        m_Sound.RegisterWithPhysicalEntity((CEntity*)PED);
         if (time) {
             m_Sound.m_SpeedVariance = 0.0f;
             m_Sound.m_Speed = 0.0f;

@@ -56,7 +56,7 @@ static CTask* Flee_4ca(CEntity* other) {
     return t;
 }
 static CTask* FleeCop_4ca(CEntity* other) {
-    CTask* t = new CTaskComplexFleeAnyMeans(((void*)other), true, g_9484d0_4ca, g_8ba7a4, g_8ba7b4_4ca, g_8ba7b8_4ca, g_8ba7bc_4ca, g_8ba7a8, g_9484d4);
+    CTask* t = new CTaskComplexFleeAnyMeans(other, true, g_9484d0_4ca, g_8ba7a4, g_8ba7b4_4ca, g_8ba7b8_4ca, g_8ba7bc_4ca, g_8ba7a8, g_9484d4);
     return t;
 }
 static CTask* Task_640c70_4ca(CEntity* other, int time) {
@@ -303,7 +303,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* ev, CTask* active, 
     if (Func_4bacc0((CEntity*)((void*)building))) {
         if (!Func_6399d0(simplest))
             return;
-        m_EventResponseTask = new CTaskComplexWalkRoundObject(mode, (int*)((char*)simplest + 0xc), (int)(intptr_t)(void*)building);
+        m_EventResponseTask = new CTaskComplexWalkRoundObject(mode, (int*)((char*)simplest + 0xc), building);
         return;
     }
     bool rare = (RandomRange(0, 0x400) & 0xf) == 0xf;
@@ -1230,10 +1230,10 @@ void CEventHandler::ComputeGotKnockedOverByCarResponse(CEvent* ev, CTask* active
 // intel +0x40 / +0x3c), by the response task (+0xe)
 // 0x4cd1b0
 void CEventHandler::ComputeSeenPanickedPedResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    char* src = (char*)ev->GetSourceEntity();
+    CEntity* src = (CEntity*)ev->GetSourceEntity();
     if (!src)
         return;
-    char* intel = *(char**)(src + 0x47c);
+    char* intel = *(char**)((char*)src + 0x47c);
     CEvent* other = *(CEvent**)(intel + 0x40);
     if (!other) {
         other = *(CEvent**)(intel + 0x3c);
@@ -1435,8 +1435,8 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
             unsigned char type = other->m_typeStatus & 7;
             if (type != 3 && type != 2)
                 return;
-            void* src = ev->GetSourceEntity();
-            if ((char*)FindPlayerPed(-1) == src && Func_469de0() && ped->m_createdBy == 1 && e->m_weaponType == 0x31) {
+            CEntity* src = (CEntity*)ev->GetSourceEntity();
+            if ((char*)FindPlayerPed(-1) == (void*)src && Func_469de0() && ped->m_createdBy == 1 && e->m_weaponType == 0x31) {
                 m_EventResponseTask = FleeScene_4cca(ped->m_pVehicle);
                 return;
             }
@@ -1942,7 +1942,7 @@ void CEventHandler::Response_4c8db0(CEvent* ev, CEntity* other) {
 }
 
 void* FirstAssocWithFlag(void* clump, int flags);                    // 0x4e09a0 first anim association with the flags
-CAnimBlendAssociation* GetAssociation(char* clump, int id);         // 0x4e07c0 the clump's anim by id
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's anim by id
 unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b);      // 0x6a4e50
 void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b);         // 0x4c23f0 (unit_4c12b0.cpp)
 // the current damage event (temp, else current) is a damage event (9) that 0x4b5430 accepts
@@ -2110,7 +2110,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
                             a->SetCurrentTime(0.0f);
                             e->m_bAnimAdded = 1;
                         } else {
-                            CAnimBlendAssociation* a = (GetAssociation((char*)(void*)ped->m_rwObject, e->m_nAnimID));
+                            CAnimBlendAssociation* a = (GetAssociation(ped->m_rwObject, e->m_nAnimID));
                             if (!a)
                                 a = CAnimManager::AddAnimation((void*)ped->m_rwObject, e->m_nAnimGroup, e->m_nAnimID);
                             a->blendAmount = 0.0f;

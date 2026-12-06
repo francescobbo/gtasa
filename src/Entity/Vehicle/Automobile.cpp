@@ -663,7 +663,7 @@ void CAutomobile::TowTruckControl() {
         d.y = bar.y - hitch.y;
         d.z = bar.z - hitch.z;
         if (d.Magnitude2D() < 0.5f && fabsf(d.z) < 1.0f) {
-            v->SetTowLink((intptr_t)this, 0);
+            v->SetTowLink(this, 0);
             this->m_wMiscComponentAngle += 0xff9c; // -100
             return;
         }
@@ -4223,7 +4223,7 @@ void CAutomobile::ProcessControl() {
 }
 // a vehicle on the list whose wheel (touching, or any for status 2) lies inside this car's bounding box
 // 0x6e2640
-short CAutomobile::RcbanditCheck1CarWheels(void* list) {
+short CAutomobile::RcbanditCheck1CarWheels(CRepeatSector* list) {
     static CMatrix inv; // 0xca82b0 in the original (guarded static)
     CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
     for (char* node = *(char**)list; node;) {
@@ -5002,7 +5002,7 @@ int DraftCall_00853e0c();                                                       
 double d6c_853c10(double x);                                                                                                                                        // 0x853c10 (floor)
 
 // 0x6cfae0
-CVector* CAutomobile::AddMovingCollisionSpeed(int a0, int a1) {
+CVector* CAutomobile::AddMovingCollisionSpeed(CVector* a0, int a1) {
     float* param_2 = (float*)a0;
     float* param_3 = (float*)a1;
     param_2[0] = 0.0f;
@@ -5874,7 +5874,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
 }
 
 // 0x6dc760
-void CAutomobile::Func_6dc760(void* a0) {
+void CAutomobile::Func_6dc760(CRepeatSector* a0) {
     int* node = *(int**)a0;
     CAutomobile* car = 0;
     CBike* bike = 0;
@@ -6497,7 +6497,7 @@ void CAutomobile::BlowUpCar(int a0, int a1) {
         d6c_9e0bec--;
     }
     ChangeLawEnforcerState(0);
-    gFireManager.StartFire((char*)this, (CEntity*)a0, 0.8f, 1, 7000, 0);
+    gFireManager.StartFire((CPhysical*)this, (CEntity*)a0, 0.8f, 1, 7000, 0);
     CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)this, 0);
     CMatrix* m = m_matrix;
     pos = m ? (float*)&m->pos : (float*)&m_placement;
@@ -6580,7 +6580,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
     ChangeLawEnforcerState(0);
     if (param_4 == 0) {
         CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)this, 0);
-        gFireManager.StartFire((char*)this, 0, g_8a38d4, 1, 7000, 0);
+        gFireManager.StartFire((CPhysical*)this, 0, g_8a38d4, 1, 7000, 0);
         float* pos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
         AddExplosion((intptr_t)this, 0, 1, pos[0], pos[1], pos[2], 0, a3, g_8a1dc8, 0);
     }
@@ -6610,14 +6610,14 @@ void CAutomobile::Func_6e28b0() {
     for (int y = y0; y <= y1; ++y) {
         for (int x = x0; x <= x1; ++x) {
             CRepeatSector* list = &gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)];
-            Func_6dc760(((void*)list));
+            Func_6dc760(list);
         }
     }
 }
 
 // 0x6e2a70
-bool CAutomobile::SetTowLink(int a0, int a1) {
-    CVehicle* towed = (CVehicle*)(intptr_t)a0;
+bool CAutomobile::SetTowLink(CAutomobile* a0, int a1) {
+    CVehicle* towed = (CVehicle*)(intptr_t)(intptr_t)a0;
     CVehicle** pTow = &m_pTowingVehicle;
     char param_3 = (char)a1;
     if (towed == 0) return false;

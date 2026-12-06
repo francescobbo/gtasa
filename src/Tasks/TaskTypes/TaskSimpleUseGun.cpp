@@ -187,7 +187,7 @@ void CTaskSimpleUseGun::ClearAnim(CPed* ped) {
 
 extern double gLayoutDraft_8a1d38;                  // 0x8a1d38
 extern double gLayoutDraft_8a33d8;                  // 0x8a33d8
-CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 
 
 // Drafts (0x63dd30, 0x63df70, 0x63e8d0): structure from ./decomp and the asm, not matched yet.
@@ -223,8 +223,8 @@ bool Func_63dd30(CPed* ped, CEntity* target);                              // 0x
 
 // the entity's reference point: its +0x14 sub-object (+0x30) or the entity itself (+4)
 static float* DraftEntityPoint(CEntity* e) {
-    char* q = (char*)e->m_matrix;
-    return q ? (float*)(q + 0x30) : &e->m_placement.x;
+    CMatrixLink* q = e->m_matrix;
+    return q ? &q->pos.x : &e->m_placement.x;
 }
 
 // 0x63dd30
@@ -282,11 +282,11 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
 void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
     CPed* p = ped;
     RwObject* clump = ped->m_rwObject;
-    CAnimBlendAssociation* h31 = GetAssociation((char*)clump, 0x31);
-    CAnimBlendAssociation* h32 = GetAssociation((char*)clump, 0x32);
-    CAnimBlendAssociation* h33 = GetAssociation((char*)clump, 0x33);
-    CAnimBlendAssociation* h34 = GetAssociation((char*)clump, 0x34);
-    CAnimBlendAssociation* h35 = GetAssociation((char*)clump, 0x35);
+    CAnimBlendAssociation* h31 = GetAssociation(clump, 0x31);
+    CAnimBlendAssociation* h32 = GetAssociation(clump, 0x32);
+    CAnimBlendAssociation* h33 = GetAssociation(clump, 0x33);
+    CAnimBlendAssociation* h34 = GetAssociation(clump, 0x34);
+    CAnimBlendAssociation* h35 = GetAssociation(clump, 0x35);
     if (ped->m_nPedFlags & 0x4000000) {
         char* intel = (char*)GetTaskDuck(ped->m_intelligence, 0, 1);
         char kind = this->field_10;
@@ -437,23 +437,23 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
         puVar1 = &this->field_2c->flags;
         *puVar1 = *puVar1 | 1;
     }
-    pvVar5 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x31));
+    pvVar5 = GetAssociation((RwObject*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x31));
     if (pvVar5 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar5 + 0x2e) = *(unsigned short*)((intptr_t)pvVar5 + 0x2e) | 4;
     }
-    pvVar6 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x32));
+    pvVar6 = GetAssociation((RwObject*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x32));
     if (pvVar6 != (void*)0x0) {
         *(unsigned short*)((intptr_t)(void*)pvVar6 + 0x2e) = *(unsigned short*)((intptr_t)(void*)pvVar6 + 0x2e) | 4;
     }
-    pvVar7 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x33));
+    pvVar7 = GetAssociation((RwObject*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x33));
     if (pvVar7 != (void*)0x0) {
         *(unsigned short*)((intptr_t)(void*)pvVar7 + 0x2e) = *(unsigned short*)((intptr_t)(void*)pvVar7 + 0x2e) | 4;
     }
-    pvVar8 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x34));
+    pvVar8 = GetAssociation((RwObject*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x34));
     if (pvVar8 != (void*)0x0) {
         *(unsigned short*)((intptr_t)(void*)pvVar8 + 0x2e) = *(unsigned short*)((intptr_t)(void*)pvVar8 + 0x2e) | 4;
     }
-    pvVar9 = GetAssociation((char*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x35));
+    pvVar9 = GetAssociation((RwObject*)(*(void**)((intptr_t)(void*)param_2 + 0x18)), (int)(0x35));
     if (pvVar9 != (void*)0x0) {
         *(unsigned short*)((intptr_t)(void*)pvVar9 + 0x2e) = *(unsigned short*)((intptr_t)(void*)pvVar9 + 0x2e) | 4;
     }

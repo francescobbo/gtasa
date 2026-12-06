@@ -358,15 +358,15 @@ void CAESound::NewVPSLEntry() {
 }
 
 // 0x4fb6d0
-void CAESound::RegisterWithPhysicalEntity(void* e) {
+void CAESound::RegisterWithPhysicalEntity(CEntity* e) {
     void** r = (void**)&m_PhysicalEntity;
     if (*r) {
         ((CEntity*)*r)->CleanUpOldReference((CEntity**)r);
         *r = 0;
     }
     if (e) {
-        *r = e;
-        ((CEntity*)e)->RegisterReference((CEntity**)r);
+        *r = (void*)e;
+        e->RegisterReference((CEntity**)r);
     }
 }
 
@@ -465,12 +465,12 @@ CAESound::CAESound(short bankSlot, short sfx, CAEAudioEntity* owner, CVector pos
 }
 
 // 0x4fbd90
-void CAESound::Initialise(short slot, short sfx, void* owner, CVector position, float volume,
+void CAESound::Initialise(short slot, short sfx, CAEAudioEntity* owner, CVector position, float volume,
                           float rollOff, float speed, float dopplerScale, bool frameDelay, unsigned short flags,
                           float speedVar, short playTime) {
     m_BankSlotId = slot;
     m_SoundId = sfx;
-    m_AudioEntity = owner;
+    m_AudioEntity = (void*)owner;
     void** e = (void**)&m_PhysicalEntity;
     if (*e) {
         ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);

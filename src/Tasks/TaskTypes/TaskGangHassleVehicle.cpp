@@ -56,7 +56,7 @@ extern int g_8ba7a8;   // 0x8ba7a8 (1000)
 // slot 8: none while fleeing (0x38f) or without the vehicle; the vehicle's health (+0x4c0) under 250:
 // flee it; else track it at +0x24 unless already at 0x4bc / 0x39d
 // 0x6884c0
-void* CTaskGangHassleVehicle::CreateNextSubTask(void* p) {
+void* CTaskGangHassleVehicle::CreateNextSubTask(CPed* p) {
     if (!m_Vehicle)
         return 0;
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x38f)
@@ -73,8 +73,8 @@ int RandomRange(int lo, int hi);      // 0x407320
 // slot 9: notes the driver (+0x460); only for vehicles at most 4 x 8 (the col model's box), with a free
 // seat (taken); a timer of 150-250 s; a leave car first when in one, else slot 8
 // 0x68dea0
-void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
+    CPed* ped = p;
     if (!m_Vehicle)
         return 0;
     field_34 = m_Vehicle->m_driver;

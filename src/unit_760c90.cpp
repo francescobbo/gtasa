@@ -693,25 +693,25 @@ void* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms) {
         return nullptr;
     if (RwStreamRead(stream, buf, size) != size)
         return nullptr;
-    char* atomic = RpAtomicCreate();
+    RpAtomic* atomic = (RpAtomic*)RpAtomicCreate();
     if (atomic == nullptr)
         return nullptr;
-    atomic[2] = (char)((unsigned char*)buf)[8];
+    ((char*)atomic)[2] = (char)((unsigned char*)buf)[8];
     if (frames->count != 0)
-        RpAtomicSetFrame_780710(atomic, (char*)frames->data[buf[0]]);
+        RpAtomicSetFrame_780710(((char*)atomic), (char*)frames->data[buf[0]]);
     if (geoms->count != 0) {
-        RpAtomicSetGeometry_77e530(atomic, (char*)geoms->data[buf[1]], 0);
-        return atomic;
+        RpAtomicSetGeometry_77e530(((char*)atomic), (char*)geoms->data[buf[1]], 0);
+        return (char*)atomic;
     }
     if (RwStreamFindChunk_821ae0(stream, 0xf, 0, &version) != 0) {
         int geom = Func_781980(stream);
         if (geom != 0) {
-            RpAtomicSetGeometry_77e530(atomic, (char*)geom, 0);
+            RpAtomicSetGeometry_77e530(((char*)atomic), (char*)geom, 0);
             RpGeometryDestroy(geom);
-            return atomic;
+            return (char*)atomic;
         }
     }
-    RpAtomicDestroy(atomic);
+    RpAtomicDestroy(((char*)atomic));
     return nullptr;
 }
 
@@ -766,14 +766,14 @@ void* Func_760ee0(void* stream) {
             return nullptr;
         }
         // draft: the original's second array argument is not recovered; geoms passed as the global
-        void* atomic = Func_760db0(stream, &lock, &gIntArr_d137a4);
+        RpAtomic* atomic = (RpAtomic*)Func_760db0(stream, &lock, &gIntArr_d137a4);
         if (atomic == nullptr) {
             Func_760e90(&gIntArr_d137a4);
             Func_83bf70((int*)&lock);
             RpClumpDestroy(clump);
             return nullptr;
         }
-        RpClumpAddAtomic(clump, atomic);
+        RpClumpAddAtomic(clump, ((void*)atomic));
     }
     Func_760e90(&gIntArr_d137a4);
     Func_83bf70((int*)&lock);
@@ -817,10 +817,10 @@ void* Func_761120(void* stream) {
         int sz;
         if (RwStreamFindChunk_821ae0(stream, 0x14, 0, &sz) == 0)
             goto fail;
-        void* atomic = Func_760db0(stream, lock, &gIntArr_d137a4);
+        RpAtomic* atomic = (RpAtomic*)Func_760db0(stream, lock, &gIntArr_d137a4);
         if (atomic == nullptr)
             goto fail;
-        RpClumpAddAtomic(clump, atomic);
+        RpClumpAddAtomic(clump, ((void*)atomic));
     }
     Func_760e90(&gIntArr_d137a4);
     Func_83bf70((int*)lock);

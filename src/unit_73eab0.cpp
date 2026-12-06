@@ -1496,7 +1496,7 @@ void ResumeCounter();                       // 0x57a810
 void RenderPedWeapons();                    // 0x7676a0
 void SetUserFilesWorkDir();                 // 0x548800
 void SetWorkDir(const char* dir);           // 0x548760
-void SaveScreenJpeg(void* cam, char* path); // 0x5ec1a0
+void SaveScreenJpeg(RwCamera* cam, char* path); // 0x5ec1a0
 extern char g_8a1d6c[];                     // 0x8a1d6c
 static inline unsigned char ClampByte_pfx(float v) {
     if (!(v >= 255.0) && !(v > 0.0f))
@@ -1712,7 +1712,7 @@ ripples:
                 fclose(f);
                 f = fopen(g_bfe9b0, "r");
             }
-            SaveScreenJpeg(((char*)g_bfcd9c), g_bfe9b0);
+            SaveScreenJpeg(g_bfcd9c, g_bfe9b0);
             SetWorkDir(g_8a1d6c);
         }
         ResumeCounter();
@@ -2528,9 +2528,9 @@ void* RwV3dTransformPoints(CVector* out, const CVector* in, int n, const void* m
 // the shadowed entity: bounding sphere of its atomic (1) or clump (2) in object and world space,
 // camera sized 1.1 x radius around it; other rw object types drop the shadow
 // 0x745c00
-bool CRealTimeShadow::SetShadowedObject(char* e) {
-    owner = e;
-    char* obj = *(char**)(e + 0x18);
+bool CRealTimeShadow::SetShadowedObject(CPhysical* e) {
+    owner = (char*)e;
+    char* obj = (char*)e->m_rwObject;
     if (!obj)
         return false;
     m_nRwObjectType = (unsigned char)obj[0];
@@ -2628,11 +2628,11 @@ void CRealTimeShadowManager::Func_745f70() {
 }
 
 // 0x746070
-CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(char* e) {
+CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* e) {
     CRealTimeShadow* sh = 0;
     bool player = false;
     bool ok = true;
-    if ((e[0x36] & 7) != 3 || !(player = *(int*)(e + 0x598) == 0)) {
+    if (((char)e->m_typeStatus & 7) != 3 || !(player = *(int*)((char*)e + 0x598) == 0)) {
         CPlayerPed* pp = gPlayerInfos[gPlayerIndex].m_ped;
         CVehicle* veh = pp->m_pVehicle;
         if ((pp->m_nPedFlags & 0x100) && veh) {
@@ -2649,8 +2649,8 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(char* e) {
                 if (shadows[i]->owner == 0)
                     sh = shadows[i];
         if (sh) {
-            sh->SetShadowedObject(e);
-            *(char**)(e + 0x134) = (char*)sh;
+            sh->SetShadowedObject((CPhysical*)((char*)e));
+            *(char**)((char*)e + 0x134) = (char*)sh;
             sh->field_4 = 1;
             sh->field_5 = 0;
         }
@@ -3661,17 +3661,17 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
 // with shadow quality 3 (or 2 for the player ped): marks the entity's real-time shadow (+0x134)
 // for this frame, or gets it one
 // 0x7462e0
-void CRealTimeShadowManager::DoShadowThisFrame(char* e) {
+void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* e) {
     bool player = false;
-    if ((e[0x36] & 7) == 3)
-        player = *(int*)(e + 0x598) == 0;
+    if (((char)e->m_typeStatus & 7) == 3)
+        player = *(int*)((char*)e + 0x598) == 0;
     if (gFx.GetFxQuality() == 3 || (gFx.GetFxQuality() == 2 && player)) {
-        char* sh = *(char**)(e + 0x134);
+        char* sh = (char*)e->m_shadow;
         if (sh) {
             sh[4] = 1;
             return;
         }
-        GetRealTimeShadow(e);
+        GetRealTimeShadow((CPhysical*)((char*)e));
     }
 }
 // 0x746350

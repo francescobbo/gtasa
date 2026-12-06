@@ -11,17 +11,19 @@ struct CPedAttractorSlot {
 };
 extern ObjectPool<CPedAttractorSlot>* gPedAttractorPool; // 0xc018dc
 
+class CPed;
+struct C2dEffectAttractor;
 class CPedAttractor { // vtable 0x8b719c
 public:
-    CPedAttractor(void* fx, class CEntity* e, int a3, int maxPeds, float f40, float f44, float f48, float f4c, float f50, float f54, float f58); // 0x609920
+    CPedAttractor(C2dEffectAttractor* fx, class CEntity* e, int a3, int maxPeds, float f40, float f44, float f48, float f4c, float f50, float f54, float f58); // 0x609920
     static void* operator new(size_t size) { return gPedAttractorPool->New(); }
     static void operator delete(void* p) { gPedAttractorPool->Delete((CPedAttractorSlot*)p); }
     virtual int GetType() = 0;
     virtual ~CPedAttractor();                             // 0x609830 (deleting: 0x6098d0)
-    virtual bool IsAtHeadOfQueue(int a0);                 // 0x606bb0
-    virtual void ComputeAttractPos(int a0, int a1);       // 0x6069e0
+    virtual bool IsAtHeadOfQueue(CPed* a0);                 // 0x606bb0
+    virtual void ComputeAttractPos(int a0, CVector* a1);       // 0x6069e0
     virtual void ComputeAttractHeading(int a0, int a1);   // 0x606b00
-    virtual bool BroadcastDeparture(int a0);              // 0x60aee0 the ped leaves the queue (+0x1c); the others move up
+    virtual bool BroadcastDeparture(CPed* a0);              // 0x60aee0 the ped leaves the queue (+0x1c); the others move up
     void ComputeAttractTime(int a0, char a1, float* out);        // 0x605af0 *out = a1 ? field_48 : field_44 (+0x44/+0x48/+0x54/+0x58 are the ctor args f44/f48/f54/f58) (gta-reversed, by behaviour)
     float ComputeDeltaPos();                                  // 0x605b20 rand() in [-field_54, field_54] (gta-reversed, by behaviour)
     float ComputeDeltaHeading();                                  // 0x605b70 rand() in [-field_58, field_58] (gta-reversed, by behaviour)

@@ -1099,7 +1099,7 @@ tHandlingData::tHandlingData() {}
 
 
 // 0x6f5620
-unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, int param_3) {
+unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, CAutomobile* param_3) {
     CDamageManager* param_1 = this;
     unsigned int uVar1;
     char cVar2;
@@ -1110,7 +1110,7 @@ unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, int param
         switch (cVar2) {
             case '\0':
             case '\x01':
-                ((CDoor*)((void*)(param_3 + (uVar3 * 3 + 0xb7) * 8)))->Open((float)(0.0));
+                ((CDoor*)((void*)((char*)param_3 + (uVar3 * 3 + 0xb7) * 8)))->Open((float)(0.0));
                 *(unsigned char*)(uVar3 + 9 + (char*)param_1) = 2;
                 return 1;
             case '\x02':
@@ -1234,9 +1234,9 @@ bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2); // 0x6f5330
 // component 0xf also by 0x8a23c8): nothing unless the vehicle takes damage (+0x868 & 0x10) and it exceeds
 // 0x8bcd04, then the component's group (0x6f5330) decides what breaks; returns whether it did
 // 0x6f57d0
-unsigned int CDamageManager::ApplyDamage(void* vehicle, int comp, float param_4, float unused0) {
-    int param_2 = (intptr_t)vehicle;
-    if (!(*(unsigned char*)(param_2 + 0x868) & 0x10))
+unsigned int CDamageManager::ApplyDamage(CAutomobile* vehicle, int comp, float param_4, float unused0) {
+    CAutomobile* param_2 = vehicle;
+    if (!(param_2->m_autoFlags & 0x10))
         return 0;
     int part = comp;
     char sub;
@@ -1255,7 +1255,7 @@ unsigned int CDamageManager::ApplyDamage(void* vehicle, int comp, float param_4,
         case 3:
         case 4:
             if (this->ProgressDoorDamage((unsigned char)sub, param_2) & 0xff)
-                ((CAutomobile*)param_2)->SetDoorDamage((unsigned char)sub, 0);
+                (param_2)->SetDoorDamage((unsigned char)sub, 0);
             return 1;
         case 5:
             this->m_nLightsStatus =
@@ -1264,9 +1264,9 @@ unsigned int CDamageManager::ApplyDamage(void* vehicle, int comp, float param_4,
         case 0:
             if (this->ProgressPanelDamage(sub) & 0xff) {
                 if (group == 0)
-                    ((CAutomobile*)param_2)->SetBumperDamage((unsigned char)sub, 0);
+                    (param_2)->SetBumperDamage((unsigned char)sub, 0);
                 else
-                    ((CAutomobile*)param_2)->SetPanelDamage((unsigned char)sub, 0);
+                    (param_2)->SetPanelDamage((unsigned char)sub, 0);
             }
     }
     return 1;
@@ -1843,7 +1843,7 @@ static float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : 
 
 // 0x6f64d0
 // shortcut: EH frame (ExceptionList) of the original not reproduced, draft only
-void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, float a9) {
+void CPanel::Func_6f64d0(CAutomobile* a2, void* a3, CVector va, CVector vv, float a8, float a9) {
     CPhysical* p2 = (CPhysical*)a2;
     float vin[3] = {vv.x, vv.y, vv.z};
     float local_2c[3], local_38[3], local_44[3];

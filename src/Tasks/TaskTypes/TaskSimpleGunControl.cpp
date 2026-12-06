@@ -45,14 +45,14 @@ CTaskSimpleGunControl::~CTaskSimpleGunControl() {
 }
 
 // 0x63f120
-bool CTaskSimpleGunControl::MakeAbortable(void* a, int b, void* c) {
+bool CTaskSimpleGunControl::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 1 && c) {
-        if (((CEvent*)c)->GetEventPriority() < 0x16)
+        if (c->GetEventPriority() < 0x16)
             return false;
-        if (((CEvent*)c)->GetEventType() >= b && ((CEvent*)c)->GetEventType() <= 6)
+        if (c->GetEventType() >= b && c->GetEventType() <= 6)
             return false;
     }
-    CPed* ped = (CPed*)a;
+    CPed* ped = a;
     CPedIntelligence* intel = ped->GetIntelligence();
     if (intel->GetTaskUseGun()) {
         unsigned char bl = (b == 1) ? 2 : 10;

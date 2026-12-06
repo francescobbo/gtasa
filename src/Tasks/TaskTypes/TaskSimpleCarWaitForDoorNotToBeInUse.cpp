@@ -18,7 +18,7 @@ CTask* Emit_CTaskSimpleCarWaitForDoorNotToBeInUse_ctor(CVehicle* a0, int a1, int
 int CTaskSimpleCarWaitForDoorNotToBeInUse::GetTaskType() { return 810; }
 
 // 0x66bc80
-bool CTaskSimpleCarWaitForDoorNotToBeInUse::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskSimpleCarWaitForDoorNotToBeInUse::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 // 0x66bcf0
 int Func_66bcf0(int a0) {
@@ -39,7 +39,7 @@ CTaskSimpleCarWaitForDoorNotToBeInUse::~CTaskSimpleCarWaitForDoorNotToBeInUse() 
 bool Func_6753b0(CVehicle* veh, int doorA, int doorB); // 0x6753b0
 
 // 0x66bd20
-bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(void* unused0) {
+bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(CPed* unused0) {
     int param_1 = (intptr_t)this;
     bool bVar1;
 

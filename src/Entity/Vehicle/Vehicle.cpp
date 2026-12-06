@@ -228,18 +228,18 @@ char* CreatePlateTexture(const char* text, char type); // 0x732c10
 // the vehicle's plate texture (+0x588): a new one from the model's plate text (then cleared), else the
 // model's dictionary texture referenced; false without a model dictionary (+0x24)
 // 0x70b0a0
-bool CVehicle::CustomCarPlate_TextureCreate(char* mi) {
+bool CVehicle::CustomCarPlate_TextureCreate(CBaseModelInfo* mi) {
     this->m_pCustomCarPlate = 0;
-    if (*(void**)(mi + 0x24) != 0) {
+    if (*(void**)((char*)mi + 0x24) != 0) {
         char* text = ((CVehicleModelInfo*)mi)->GetCustomCarPlateText();
         if (text) {
-            char type = mi[0x31];
+            char type = ((char*)mi)[0x31];
             this->m_pCustomCarPlate = CreatePlateTexture(text, type);
             ((CVehicleModelInfo*)mi)->SetCustomCarPlateText(0);
-            mi[0x31] = (char)0xff;
+            ((char*)mi)[0x31] = (char)0xff;
             return true;
         }
-        char* t = **(char***)(mi + 0x24);
+        char* t = **(char***)((char*)mi + 0x24);
         (*(int*)(t + 0x54))++;
         this->m_pCustomCarPlate = t;
         return true;
@@ -835,14 +835,14 @@ extern float gTimeStep;      // 0xc0fd50
 // true while the vehicle moves too fast (2d speed) to be got into / out of by ped (a bike, type 9:
 // only its passenger or nobody, from 0.07); slow, overturned (or type 3 / 4) ones are braked to a stop
 // 0x70c130
-bool CVehicle::CanPedJumpOutCar(int a0) {
+bool CVehicle::CanPedJumpOutCar(CPed* a0) {
     float* move = m_moveSpeed;
     int type = this->m_nVehicleType;
     // the speed-squared lives in the a0 slot (the original reuses it)
     float& speedSquared = *(float*)&a0;
     if (type == 9) {
         CPed* passenger = this->m_passengers[0];
-        if (passenger && a0 != (intptr_t)passenger)
+        if (passenger && (intptr_t)a0 != (intptr_t)passenger)
             return false;
         speedSquared = move[1] * move[1] + move[0] * move[0];
         if (speedSquared < 0.07f)
@@ -1023,7 +1023,7 @@ void ForEachUpgradeMaterial_70d(void* geo, void* (*callback)(char*, void*), void
 void SetAtomicRenderCB(void* a, void (*cb)());                                           // 0x766fb0
 void RenderVehicleHiDetail_7679e0();                                                     // 0x7679e0
 void RenderVehicleHiDetailAlpha_7685e0();                                                // 0x7685e0
-int Func_4d2be0(int atomic, int);                                                        // 0x4d2be0 (second argument: callers push 0, never read)
+int Func_4d2be0(RpAtomic* atomic, int);                                                        // 0x4d2be0 (second argument: callers push 0, never read)
 bool ReplaceClumpPlates_732d20(RwObject* clump, void* material, unsigned char type);         // 0x732d20
 extern char gCreatingDamaged;                                                            // 0xb12810
 
@@ -1112,42 +1112,42 @@ static char* CreateUpgradeAtomic_70d(CBaseModelInfo* model) {
     return (*(Create*)(*(char**)model + 0x2c))(((char*)model));
 }
 
-static void SetUpgradeRender_70d(char* atomic, bool alphaFlag) {
+static void SetUpgradeRender_70d(RpAtomic* atomic, bool alphaFlag) {
     char alpha = 0;
-    void* geometry = *(void**)(atomic + 0x18);
+    void* geometry = *(void**)((char*)atomic + 0x18);
     ForEachUpgradeMaterial_70d(geometry, HasAlphaMaterialCB_4d1a40, &alpha);
     if (alpha) {
-        SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha_7685e0);
+        SetAtomicRenderCB(((char*)atomic), RenderVehicleHiDetailAlpha_7685e0);
         if (alphaFlag)
-            AddUpgradeAtomicFlags(atomic, 0x40);
+            AddUpgradeAtomicFlags(((char*)atomic), 0x40);
     } else {
-        SetAtomicRenderCB(atomic, RenderVehicleHiDetail_7679e0);
+        SetAtomicRenderCB(((char*)atomic), RenderVehicleHiDetail_7679e0);
     }
-    Func_4d2be0((intptr_t)atomic, 0);
+    Func_4d2be0(atomic, 0);
 }
 
 // 0x70d6c0
-void* CVehicle::CreateUpgradeAtomic(char* model, char* attachment, void* parent, bool damaged) {
+void* CVehicle::CreateUpgradeAtomic(CBaseModelInfo* model, char* attachment, void* parent, bool damaged) {
     if (damaged)
         gCreatingDamaged = 1;
-    char* atomic = CreateUpgradeAtomic_70d((CBaseModelInfo*)model);
-    char* frame = *(char**)(atomic + 4);
+    RpAtomic* atomic = (RpAtomic*)CreateUpgradeAtomic_70d(model);
+    char* frame = *(char**)((char*)atomic + 4);
     char* mat = frame + 0x10;
     ((CQuaternion*)(attachment + 0xc))->Get((float*)mat);
     *(CVector*)(mat + 0x30) = *(CVector*)attachment;
     RwMatrixUpdate_8260c0(mat);
-    RpClumpAddAtomic(this->m_rwObject, atomic);
+    RpClumpAddAtomic(this->m_rwObject, ((char*)atomic));
     RwFrameAddChild(parent, frame);
-    ((CBaseModelInfo*)model)->AddRef();
+    model->AddRef();
     if (!damaged)
-        SetUpgradeAtomicFlags(atomic, 1);
+        SetUpgradeAtomicFlags(((char*)atomic), 1);
     else
-        SetUpgradeAtomicFlags(atomic, 2);
-    AddUpgradeAtomicFlags(atomic, 0x800);
-    AddUpgradeAtomicFlags(atomic, 0x400);
-    SetUpgradeRender_70d(atomic, true);
+        SetUpgradeAtomicFlags(((char*)atomic), 2);
+    AddUpgradeAtomicFlags(((char*)atomic), 0x800);
+    AddUpgradeAtomicFlags(((char*)atomic), 0x400);
+    SetUpgradeRender_70d((RpAtomic*)((char*)atomic), true);
     gCreatingDamaged = 0;
-    return atomic;
+    return (char*)atomic;
 }
 
 // 0x70d7d0
@@ -1156,13 +1156,13 @@ void CVehicle::RemoveUpgrade(int slot) {
 }
 
 // 0x70d8a0
-void* CVehicle::CreateReplacementAtomic(char* model, void* parent, unsigned flags, bool damaged, bool keepFrame) {
+void* CVehicle::CreateReplacementAtomic(CBaseModelInfo* model, void* parent, unsigned flags, bool damaged, bool keepFrame) {
     if (damaged)
         gCreatingDamaged = 1;
-    char* atomic = CreateUpgradeAtomic_70d((CBaseModelInfo*)model);
-    ((CBaseModelInfo*)model)->AddRef();
-    char* frame = *(char**)(atomic + 4);
-    RpClumpAddAtomic(this->m_rwObject, atomic);
+    RpAtomic* atomic = (RpAtomic*)CreateUpgradeAtomic_70d(model);
+    model->AddRef();
+    char* frame = *(char**)((char*)atomic + 4);
+    RpClumpAddAtomic(this->m_rwObject, ((char*)atomic));
     if (keepFrame) {
         float* matrix = (float*)(frame + 0x10);
         *(unsigned*)(frame + 0x1c) |= 0x20003;
@@ -1173,17 +1173,17 @@ void* CVehicle::CreateReplacementAtomic(char* model, void* parent, unsigned flag
         SetFrameHierarchyId(frame, 0);
         RwFrameAddChild(parent, frame);
     } else {
-        RpAtomicSetFrame_780710(atomic, parent);
+        RpAtomicSetFrame_780710(((char*)atomic), parent);
         RwFrameDestroy(frame);
     }
-    SetUpgradeAtomicFlags(atomic, flags & ~3u);
+    SetUpgradeAtomicFlags(((char*)atomic), flags & ~3u);
     if (damaged)
-        AddUpgradeAtomicFlags(atomic, 2);
+        AddUpgradeAtomicFlags(((char*)atomic), 2);
     else
-        AddUpgradeAtomicFlags(atomic, 1);
-    SetUpgradeRender_70d(atomic, false);
+        AddUpgradeAtomicFlags(((char*)atomic), 1);
+    SetUpgradeRender_70d((RpAtomic*)((char*)atomic), false);
     gCreatingDamaged = 0;
-    return atomic;
+    return (char*)atomic;
 }
 
 // 0x70d9c0
@@ -1196,24 +1196,24 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
     CBaseModelInfo* modelInfo = gModelInfos[model];
     unsigned copy = flags;
     typedef void*(__thiscall * CreateAtomic)(void*);
-    char* atomic = (char*)(*(CreateAtomic*)(*(char**)modelInfo + 0x2c))(((char*)modelInfo));
+    RpAtomic* atomic = (RpAtomic*)(*(CreateAtomic*)(*(char**)modelInfo + 0x2c))(((char*)modelInfo));
     modelInfo->AddRef();
     char* oldFrame;
-    oldFrame = *(char**)(atomic + 4);
-    RpClumpAddAtomic(this->m_rwObject, atomic);
-    RpAtomicSetFrame_780710(atomic, parent);
+    oldFrame = *(char**)((char*)atomic + 4);
+    RpClumpAddAtomic(this->m_rwObject, ((char*)atomic));
+    RpAtomicSetFrame_780710(((char*)atomic), parent);
     RwFrameDestroy(oldFrame);
-    SetUpgradeAtomicFlags(atomic, copy & 0xfffffffc);
-    AddUpgradeAtomicFlags(atomic, 1);
+    SetUpgradeAtomicFlags(((char*)atomic), copy & 0xfffffffc);
+    AddUpgradeAtomicFlags(((char*)atomic), 1);
     unsigned char alpha = 0;
-    ForEachUpgradeMaterial_70d(*(void**)(atomic + 0x18), HasAlphaMaterialCB_4d1a40, &alpha);
-    SetAtomicRenderCB(atomic, alpha ? RenderVehicleHiDetailAlpha_7685e0 : RenderVehicleHiDetail_7679e0);
-    Func_4d2be0((intptr_t)atomic, 0);
+    ForEachUpgradeMaterial_70d(*(void**)((char*)atomic + 0x18), HasAlphaMaterialCB_4d1a40, &alpha);
+    SetAtomicRenderCB(((char*)atomic), alpha ? RenderVehicleHiDetailAlpha_7685e0 : RenderVehicleHiDetail_7679e0);
+    Func_4d2be0(atomic, 0);
     gCreatingDamaged = 0;
     if (node == 19) {
         if (vehicle->m_pHandling->m_nModelFlags & 0x2000) {
-            char* atomic2 = (char*)CreateReplacementAtomic(((char*)modelInfo), parent, flags, false, true);
-            char* frame = *(char**)(atomic2 + 4);
+            RpAtomic* atomic2 = (RpAtomic*)CreateReplacementAtomic(modelInfo, parent, flags, false, true);
+            char* frame = *(char**)((char*)atomic2 + 4);
             *(float*)(frame + 0x40) = (float)(*(float*)(parent + 0x40) * -2.0);
             RwMatrixUpdate_8260c0(frame + 0x10);
         }
@@ -1225,18 +1225,18 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
     if ((*(GetDamaged*)(*(char**)modelInfo + 8))(((char*)modelInfo))) {
         model = (int)flags;
         gCreatingDamaged = 1;
-        atomic = (char*)(*(CreateAtomic*)(*(char**)modelInfo + 0x2c))(((char*)modelInfo));
+        atomic = (RpAtomic*)(*(CreateAtomic*)(*(char**)modelInfo + 0x2c))(((char*)modelInfo));
         modelInfo->AddRef();
-        oldFrame = *(char**)(atomic + 4);
-        RpClumpAddAtomic(this->m_rwObject, atomic);
-        RpAtomicSetFrame_780710(atomic, parent);
+        oldFrame = *(char**)((char*)atomic + 4);
+        RpClumpAddAtomic(this->m_rwObject, ((char*)atomic));
+        RpAtomicSetFrame_780710(((char*)atomic), parent);
         RwFrameDestroy(oldFrame);
-        SetUpgradeAtomicFlags(atomic, model & 0xfffffffc);
-        AddUpgradeAtomicFlags(atomic, 2);
+        SetUpgradeAtomicFlags(((char*)atomic), model & 0xfffffffc);
+        AddUpgradeAtomicFlags(((char*)atomic), 2);
         alpha = 0;
-        ForEachUpgradeMaterial_70d(*(void**)(atomic + 0x18), HasAlphaMaterialCB_4d1a40, &alpha);
-        SetAtomicRenderCB(atomic, alpha ? RenderVehicleHiDetailAlpha_7685e0 : RenderVehicleHiDetail_7679e0);
-        Func_4d2be0((intptr_t)atomic, 0);
+        ForEachUpgradeMaterial_70d(*(void**)((char*)atomic + 0x18), HasAlphaMaterialCB_4d1a40, &alpha);
+        SetAtomicRenderCB(((char*)atomic), alpha ? RenderVehicleHiDetailAlpha_7685e0 : RenderVehicleHiDetail_7679e0);
+        Func_4d2be0(atomic, 0);
         gCreatingDamaged = 0;
         if (parent) {
             RwFrameForAllObjects(parent, SetUpgradeObjectVisibility_70c, (void*)1);
@@ -1254,7 +1254,7 @@ void CVehicle::AddUpgrade(int model, int node) {
     RwObject* clump = this->m_rwObject;
     void* parent = GetFrameById(((void*)clump), attachment->parent);
     RpClumpForAllAtomics(((void*)clump), RemoveUpgradeAtSlot_70d, (void*)node);
-    CreateUpgradeAtomic(((char*)upgradeModel), (char*)attachment, parent, false);
+    CreateUpgradeAtomic(upgradeModel, (char*)attachment, parent, false);
     if (attachment->parent != 1) {
         CVehicleStructure::Upgrade* alternate = 0;
         switch (node) {
@@ -1266,7 +1266,7 @@ void CVehicle::AddUpgrade(int model, int node) {
         }
         if (alternate && alternate->parent != -1)
             attachment = alternate;
-        CreateUpgradeAtomic(((char*)upgradeModel), (char*)attachment, parent, true);
+        CreateUpgradeAtomic(upgradeModel, (char*)attachment, parent, true);
         if (parent) {
             RwFrameForAllObjects(parent, SetUpgradeObjectVisibility_70c, (void*)1);
             RwFrameForAllChildren(parent, SetUpgradeFrameVisibility_70c, (void*)1);
@@ -1495,8 +1495,8 @@ bool CVehicle::Func_70f900() {
 }
 
 // 0x70fa00
-void CVehicle::ProcessOpenDoor(int ped, int component, int group, int animation, int progressBits) {
-    int door = ped;
+void CVehicle::ProcessOpenDoor(CPed* ped, int component, int group, int animation, int progressBits) {
+    int door = (intptr_t)ped;
     switch (component) {
         case 8: door = 3; break;
         case 9: door = 5; break;
@@ -1599,7 +1599,7 @@ void CVehicle::ProcessOpenDoor(int ped, int component, int group, int animation,
             return;
     } else if (animation >= 0x180 && animation <= 0x182) {
         // Unrecognized groups reuse incoming stack words for the original thresholds.
-        int vehicleBits = (intptr_t)this;
+        CVehicle* vehicleBits = this;
         float begin = *(float*)&group;
         float end = *(float*)&component;
         float closeBegin = *(float*)&animation;
@@ -1651,7 +1651,7 @@ void CVehicle::ProcessOpenDoor(int ped, int component, int group, int animation,
     } else {
         return;
     }
-    OpenDoor(ped, component, door, amount, sound);
+    OpenDoor(((intptr_t)ped), component, door, amount, sound);
 }
 
 void UpdateCarCount(CVehicle* v, int a); // 0x4257d0
@@ -1890,9 +1890,9 @@ CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b
 // which collision handling the pair (this, e) gets: *skip (a2), *skipOther (a3), *a4 (e's flag 4
 // at +0x1c), *a5 (no response); a1: e counts as touchable
 // 0x7106a0
-void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
+void CVehicle::GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, int a5) {
     CVehicle* v = this;
-    CEntity* e = (CEntity*)a0;
+    CEntity* e = a0;
     char* p4 = (char*)a2;
     char* p5 = (char*)a3;
     char* p6 = (char*)a4;
@@ -2005,7 +2005,7 @@ char Func_4d2ca0(int id);       // 0x4d2ca0
 // 0x710b50
 void CVehicle::SetModelIndex(int id) {
     CEntity::SetModelIndex(id);
-    this->CustomCarPlate_TextureCreate((char*)((void*)gModelInfos[id]));
+    this->CustomCarPlate_TextureCreate(gModelInfos[id]);
     m_anExtras[0] = gChosenExtras[0];
     m_anExtras[1] = g_bc5b35_710;
     m_nMaxPassengers = Func_4d2ca0(id);
@@ -2422,14 +2422,14 @@ char CVehicle::IsSphereTouchingVehicle(float x, float y, float z, float radius) 
 }
 
 // 0x715cf0
-void CVehicle::UpdateComponentTilt(void* frame, float heightA, float heightB, CVector anchor, bool flip) {
+void CVehicle::UpdateComponentTilt(RwFrame* frame, float heightA, float heightB, CVector anchor, bool flip) {
     if (!frame)
         return;
 
     CMatrix matrix;
     matrix.m_attached = 0;
     matrix.m_ownsAttached = 0;
-    matrix.Attach(&((RwFrame*)frame)->modelling, false);
+    matrix.Attach(&frame->modelling, false);
     CVector position = matrix.pos;
     float middleHeight = (float)((heightA + heightB) * 0.5);
     float heightDifference = heightA - heightB;
@@ -2788,13 +2788,13 @@ int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, v
 }
 
 // ---- the driver's steering / idle anims (0x719710)
-char* GetAssociation(void* clump, int id);                         // 0x4e07c0
+char* GetAssociation(RwObject* clump, int id);                         // 0x4e07c0
 char* BlendAnimation(void* clump, int group, int id, float delta); // 0x4de870
 float Func_56f540(unsigned short a0);                              // 0x56f540
 extern int gDriveAnimSets_94ba54[][4];                             // 0x94ba54 (sets of 4 anim ids, 0x10 each)
 extern unsigned char gActiveCam;                                   // 0xbfc4a1
 // 0x719710
-void CVehicle::ProcessDrivingAnims(int a0, int a1) {
+void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
     CVehicle* v = this;
     CPed* ped = (CPed*)((char*)a0);
     if (v->m_flags & 0x20000)
@@ -2802,7 +2802,7 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
     if (!((CPed*)((char*)ped))->IsPlayer())
         return;
     RwObject* clump = ped->m_rwObject;
-    char* a = GetAssociation(((void*)clump), 0xbd);
+    char* a = GetAssociation(clump, 0xbd);
     if ((char)a1)
         a = BlendAnimation(ped->m_rwObject, 0, 0xbd, 4.0f);
     if (a)
@@ -6912,7 +6912,7 @@ LAB_00714c95:
 }
 
 // 0x715180
-unsigned int CVehicle::BladeColSectorList(CPtrList* sectorList, int param_3, float* param_4, float param_5, float param_6) {
+unsigned int CVehicle::BladeColSectorList(CPtrList* sectorList, CColModel* param_3, float* param_4, float param_5, float param_6) {
     CVehicle* param_1 = this;
     unsigned int* param_2; // the draft reuses the sector list's argument slot as a scratch value below
     void* ExceptionList = 0;
@@ -7061,9 +7061,9 @@ unsigned int CVehicle::BladeColSectorList(CPtrList* sectorList, int param_3, flo
     local_58 = *puVar7;
     local_54 = puVar7[1];
     local_50 = puVar7[2];
-    local_4c = *(float*)(param_3 + 0x18);
-    local_48 = *(float*)(param_3 + 0x1c);
-    local_44 = *(float*)(param_3 + 0x20);
+    local_4c = param_3->m_boundSphere.m_center.x;
+    local_48 = param_3->m_boundSphere.m_center.y;
+    local_44 = param_3->m_boundSphere.m_center.z;
     pfVar8 = (float*)MultiplyMatrixWithVector((CVector*)(&local_e0), (CMatrix*)(pfVar8), (CVector*)(&local_4c));
     local_4c = *pfVar8;
     local_48 = pfVar8[1];
@@ -7099,7 +7099,7 @@ unsigned int CVehicle::BladeColSectorList(CPtrList* sectorList, int param_3, flo
                         ((CPlaceable*)iVar14)->AllocateMatrix();
                         ((CSimpleTransform*)((int)((intptr_t)iVar14) + 4))->UpdateMatrix(iVar14->m_matrix);
                     }
-                    fVar10 = (float)ProcessColModels_417140((CMatrix*)(param_4), (CColModel*)(param_3), iVar14->m_matrix, (CColModel*)(iVar9), g_c2e008, 0, (float*)(0), 0);
+                    fVar10 = (float)ProcessColModels_417140((CMatrix*)(param_4), (param_3), iVar14->m_matrix, (CColModel*)(iVar9), g_c2e008, 0, (float*)(0), 0);
                     fVar13 = fVar10;
                     local_88 = fVar10;
                 } while ((int)fVar10 < 1);
@@ -8884,8 +8884,8 @@ int DraftFunc_70ad60_71d280(unsigned int param_1, int param_2) {
 }
 
 // 0x71d3a0
-unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float param_1, float param_2, float param_3, unsigned int param_4, int param_5, float param_6, float param_7) {
-    CHeli* selfSpill = (CHeli*)self;
+unsigned int __fastcall DraftFunc_70ad60_71d3a0(CHeli* self, int /*edx*/, float param_1, float param_2, float param_3, CMatrixLink* param_4, int param_5, float param_6, float param_7) {
+    CHeli* selfSpill = self;
     float local_10;
     int yMax;
     int xMax;
@@ -8935,7 +8935,7 @@ unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float par
     gColModel_cb93f8.m_boundSphere.Set(param_6, *(CVector*)&param_1); // 0xcb9410
     gColModel_cb93f8.m_pColData = &gColData_cb9428; // 0xcb9424
     gColSphere_cb9324.Set_41aa80(param_6, *(CVector*)&param_1, 0, 0, 0xff);
-    uVar1 = (CMatrixLink*)param_4;
+    uVar1 = param_4;
     gColData_cb9428.m_pSpheres = &gColSphere_cb9324; // 0xcb9430
     gColData_cb9428.m_nNumSpheres = 1;
     MultiplyMatrixWithVector((CVector*)(o), (CMatrix*)(param_4), (CVector*)(&param_1));
@@ -8986,19 +8986,19 @@ unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float par
                         uVar6 = 0x77;
                     }
                     iVar5 = (x & 0xf) + rowOff;
-                    cVar2 = (char)((CVehicle*)selfSpill)->BladeColSectorList(&gSectors[uVar4 + uVar6 * 0x78].buildings, (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
+                    cVar2 = (char)((CVehicle*)selfSpill)->BladeColSectorList(&gSectors[uVar4 + uVar6 * 0x78].buildings, &gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }
-                    cVar2 = (char)((CVehicle*)selfSpill)->BladeColSectorList(gRepeatSectors[iVar5].lists[0].AsPtrList(), (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
+                    cVar2 = (char)((CVehicle*)selfSpill)->BladeColSectorList(gRepeatSectors[iVar5].lists[0].AsPtrList(), &gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }
-                    cVar2 = (char)((CVehicle*)selfSpill)->BladeColSectorList(gRepeatSectors[iVar5].lists[1].AsPtrList(), (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), 0.0f);
+                    cVar2 = (char)((CVehicle*)selfSpill)->BladeColSectorList(gRepeatSectors[iVar5].lists[1].AsPtrList(), &gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), 0.0f);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }
-                    cVar2 = (char)((CVehicle*)selfSpill)->BladeColSectorList(gRepeatSectors[iVar5].lists[2].AsPtrList(), (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
+                    cVar2 = (char)((CVehicle*)selfSpill)->BladeColSectorList(gRepeatSectors[iVar5].lists[2].AsPtrList(), &gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }
@@ -9223,7 +9223,7 @@ int WaterCreatureManager_c::TryToFreeUpWaterCreatures(int numToFree) {
 // 0x71e8c0
 bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float param_5, float param_6) {
     float* param_3 = (float*)p;
-    int param_4 = (intptr_t)(void*)leader;
+    CListLink* param_4 = leader;
     int param_1 = (intptr_t)this;
     void* ExceptionList = 0;
     unsigned int* puVar1;
@@ -9302,7 +9302,7 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
         *puVar1 = *puVar1 | 0x4000;
     }
     this->m_nCreatureType = (unsigned char)param_2;
-    this->m_pFollowedCreature = (WaterCreature_c*)(intptr_t)param_4;
+    this->m_pFollowedCreature = (WaterCreature_c*)(intptr_t)(intptr_t)param_4;
     this->m_bShouldBeDeleted = 0;
     if (param_4 == 0) {
         this->m_vecOffsetFromFollowed.z = 0;
@@ -9334,13 +9334,13 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
         this->m_vecOffsetFromFollowed.y = local_24;
         this->m_vecOffsetFromFollowed.z = local_20;
         ((CPlaceable*)(this->m_pObject))->SetPosnV((CVector*)(&local_1c));
-        if (*(int*)(*(int*)(param_4 + 8) + 0x14) == 0) {
-            this->m_fHeading = *(float*)(*(int*)(param_4 + 8) + 0x10);
-            local_38 = *(unsigned int*)(param_4 + 0x14);
+        if (*(int*)(*(int*)((char*)param_4 + 8) + 0x14) == 0) {
+            this->m_fHeading = *(float*)(*(int*)((char*)param_4 + 8) + 0x10);
+            local_38 = *(unsigned int*)((char*)param_4 + 0x14);
         } else {
             fVar8 = (double)__CIatan2();
             this->m_fHeading = (float)fVar8;
-            local_38 = *(unsigned int*)(param_4 + 0x14);
+            local_38 = *(unsigned int*)((char*)param_4 + 0x14);
         }
     }
     fVar8 = (double)RandomFloat(*(float*)&local_3c, *(float*)&local_38);

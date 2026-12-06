@@ -37,7 +37,7 @@ void CTaskSimpleSitIdle::Func_653270(int a0) {
 // urgent: the anim blended out fast (-1000) and dropped, the look-at ended within 750 ms, true;
 // else the timer made endless and restarted, false
 // 0x653290
-bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
+bool CTaskSimpleSitIdle::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     CTaskSimpleSitIdle* t = this;
     if (prio == 2) {
         CAnimBlendAssociation* anim = t->m_anim;
@@ -46,8 +46,8 @@ bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
             t->m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             t->m_anim = (CAnimBlendAssociation*)(intptr_t)(0);
         }
-        if (gIkMgr.Func_635f30((CPed*)(ped)))
-            gIkMgr.Func_636020((CPed*)(ped), 0x2ee);
+        if (gIkMgr.Func_635f30((ped)))
+            gIkMgr.Func_636020((ped), 0x2ee);
         return true;
     }
     t->m_durationMs = -1;
@@ -64,8 +64,8 @@ bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
 // when the timer runs out (the look-at ended)
 int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 // 0x65a780
-bool CTaskSimpleSitIdle::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleSitIdle::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (!this->m_anim)
         this->Func_653310(ped);
     if (!gIkMgr.Func_635f30(ped)) {

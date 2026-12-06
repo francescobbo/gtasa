@@ -11,6 +11,7 @@ class CObject;
 
 class CPed;
 struct CVehicle;
+class CAnimBlendAssociation;
 class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
     void Func_4b3320(unsigned char a0);                                                                       // 0x4b3320 sets bit 0 of the flags at +0x46c
@@ -64,7 +65,7 @@ public:
     virtual void DeleteRwObject();                                                  // 0x5fac90
     virtual void ProcessControl();                                                  // 0x605200 (name from behaviour)
     virtual void Teleport(float x, float y, float z, char a3);                      // 0x5fff30 (name from behaviour)
-    virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5); // 0x5ff960 (name from behaviour)
+    virtual void GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, int a5); // 0x5ff960 (name from behaviour)
     virtual unsigned char GetCollisionSubSteps(int a0, int a1);                     // 0x5ffbd0 (name from behaviour)
     virtual void PreRender();                                                       // 0x604f20 (name from behaviour)
     virtual void Render();                                                          // 0x603ae0 (name from behaviour)
@@ -81,7 +82,7 @@ public:
     bool IsPedInControl();                                                                                      // 0x5ff670 (gta-reversed, by behaviour)
     void HandleHitByVehicle(CEntity* by, float impulse, bool blend);                                         // 0x60c060 (hit by a vehicle, from 0x55c9d0) (name from behaviour)
     void Func_5fbed0();                                                                                      // 0x5fbed0
-    void SetMoveAnimSpeed(char* out);                                                                        // 0x5facb0 out+0x24 from field_518 (clamped to +-0.3) (name from behaviour)
+    void SetMoveAnimSpeed(CAnimBlendAssociation* out);                                                                        // 0x5facb0 out+0x24 from field_518 (clamped to +-0.3) (name from behaviour)
     void StopNonPartialAnims();                                                                              // 0x5fadb0 (name from behaviour)
     bool CanBeRemoved();                                                                                     // 0x5fb1d0 (name from behaviour)
     void ReloadModel();                                                                                      // 0x5fbe50 (name from behaviour)

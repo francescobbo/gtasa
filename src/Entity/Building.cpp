@@ -32,7 +32,7 @@ bool CEntity::TestCollision(int a0) { return false; }
 void CEntity::Teleport(float x, float y, float z, char a3) {}
 
 // 0x403e90
-void CEntity::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {}
+void CEntity::GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, int a5) {}
 
 // 0x403ea0
 unsigned char CEntity::GetCollisionSubSteps(int a0, int a1) { return 1; }

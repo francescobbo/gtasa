@@ -1391,6 +1391,7 @@ void StreamCopModels_40a5e0(int level) {
 extern char gStreamingLoaded_95c8b0[][0x14];                // 0x95c8b0: load state (1 = loaded) per model
 extern float g_bfc538;                                      // 0xbfc538
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
+class CTimeInfo;
 // an entity of a sector list wanted now (not yet loaded, streamed, this area, visible at this hour)
 static __forceinline CBaseModelInfo* WantedModel_40d(CEntity* e) {
     if (e->m_ScanCode == gScanCode_c100c0)
@@ -1400,8 +1401,8 @@ static __forceinline CBaseModelInfo* WantedModel_40d(CEntity* e) {
     if (gStreamingLoaded_95c8b0[e->m_modelIndex][0] == 1 || (f & 0x400) || (e->m_areaCode != gCurrArea && e->m_areaCode != 0xd) || (f & 0x80000) || !((char)f < 0))
         return 0;
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
-    unsigned char* t = (unsigned char*)mi->GetTimeInfo();
-    if (t && !GetIsTimeInRange(t[0], t[1]))
+    CTimeInfo* t = (CTimeInfo*)mi->GetTimeInfo();
+    if (t && !GetIsTimeInRange(((unsigned char*)t)[0], ((unsigned char*)t)[1]))
         return 0;
     return mi;
 }
@@ -1412,7 +1413,7 @@ static void RequestEntityModel_40d(CEntity* e, CBaseModelInfo* mi, int flags) {
 }
 bool IsPlayerVehicleFast();                         // 0x408210
 void Func_40c4a0();                                      // 0x40c4a0
-void StreamGangs(int unused);                            // 0x40b630
+void StreamGangs(CVector* unused);                            // 0x40b630
 void ResortCarLists();                            // 0x40bc10
 extern CIdList gAppropriateCars_40c6;                    // 0xc9bd50
 extern int gLastZoneType_9dd0f4;                         // 0x9dd0f4
@@ -1529,7 +1530,7 @@ void StreamZonePeds(CVector*) { // the caller passes the player position (0x40f9
 // gangs of the current zone (density bytes 0..9): two ped models and one car model requested for new
 // ones, the models of gangs that left made deletable (cars only when no other loaded gang uses them)
 // 0x40b630
-void StreamGangs(int) { // the caller passes an argument (0x40c62c)
+void StreamGangs(CVector*) { // the caller passes an argument (0x40c62c)
     CZoneInfo* zone = gCurrentZoneInfo;
     if (!zone)
         return;
@@ -1734,7 +1735,7 @@ void StreamVehiclesAndPeds_40c600(int a) {
         return;
     if (!(gFrameCounter & 0x3f) && gAppropriateCars_40c6.CountMembers() < 3)
         Func_40c4a0();
-    StreamGangs(a);
+    StreamGangs((CVector*)a);
     if (gCurrentZoneInfo && (gCurrentZoneInfo->m_popFlags & 0x1f) != gLastZoneType_9dd0f4) {
         ResortCarLists();
         gLastZoneType_9dd0f4 = gCurrentZoneInfo->m_popFlags & 0x1f;
@@ -1909,8 +1910,8 @@ void ProcessAllEntitiesInSectorList_40d660(CPtrList* list, int flags) {
         if ((f & 0x400) || ((unsigned char)(char)e->m_areaCode != gCurrArea && (unsigned char)(char)e->m_areaCode != 0xd) || (f & 0x80000) || !((char)f < 0))
             continue;
         CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
-        unsigned char* t = (unsigned char*)mi->GetTimeInfo();
-        if (t && !GetIsTimeInRange(t[0], t[1]))
+        CTimeInfo* t = (CTimeInfo*)mi->GetTimeInfo();
+        if (t && !GetIsTimeInRange(((unsigned char*)t)[0], ((unsigned char*)t)[1]))
             continue;
         RequestEntityModel_40d(e, mi, flags);
     }
@@ -2009,9 +2010,9 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
     if (id < 20000) {
         if (m->GetModelType() == 6 || m->GetModelType() == 7)
             goto done;
-        char* a = (char*)m->AsAtomicModelInfoPtr();
+        CAtomicModelInfo* a = (CAtomicModelInfo*)m->AsAtomicModelInfoPtr();
         if (a)
-            a[0xc] = -((s.flags & 0x24) != 0);
+            ((char*)a)[0xc] = -((s.flags & 0x24) != 0);
     } else if (id >= 25000 && (id < 0x63e7 || id > 0x649a) && id < 0x6676)
         goto done;
     if (!(s.flags & 6))

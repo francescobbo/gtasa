@@ -669,9 +669,9 @@ void CBike::Teleport(float x, float y, float z, char param_5) {
 void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bikeHandling, int a4); // 0x6e5ab0
 
 // 0x6ee060
-void CBike::ProcessDrivingAnims(int param_2, int unused0) {
+void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
     if (((m_flags & 0x20000) == 0) || ((m_typeStatus & 0xf8) == 0)) {
-        Func_6e5ab0((CPed*)(intptr_t)(param_2), (CVehicle*)this, (CRideAnimData*)&m_rideAnimGroup, m_bikeHandling, (int)(0));
+        Func_6e5ab0((CPed*)(intptr_t)((intptr_t)param_2), (CVehicle*)this, (CRideAnimData*)&m_rideAnimGroup, m_bikeHandling, (int)(0));
     }
     return;
 }

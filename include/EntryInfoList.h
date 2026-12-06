@@ -9,8 +9,8 @@ public:
     ~CEntryInfoList() { Flush(); }  // inline: part of CPhysical's dtor, see Physical.h
     void Flush();                   // 0x546eb0 every node freed
     // a new entry for item on the sector list (inline in 0x555980)
-    CEntryInfoNode* InsertItem(CPtrListDouble* list, void* item, void* sector) {
-        CEntryInfoNode* e = new CEntryInfoNode(list, list->InsertItem(item), sector);
+    CEntryInfoNode* InsertItem(CPtrListDouble* list, CPhysical* item, void* sector) {
+        CEntryInfoNode* e = new CEntryInfoNode(list, list->InsertItem((CPhysical*)((void*)item)), sector);
         e->prev = 0;
         e->next = first;
         if (first)

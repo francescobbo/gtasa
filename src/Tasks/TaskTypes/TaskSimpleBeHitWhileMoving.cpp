@@ -143,12 +143,12 @@ L_63ff32:
 }
 
 // 0x63ff50
-bool CTaskSimpleBeHitWhileMoving::ProcessPed(void* p0) {
+bool CTaskSimpleBeHitWhileMoving::ProcessPed(CPed* p0) {
     if (field_8) {
         return true;
     }
     if (!field_14) {
-        Func_63fb90((CPed*)p0);
+        Func_63fb90(p0);
     }
     return false;
 }
@@ -164,7 +164,7 @@ void gta_emit_CTaskSimpleBeHitWhileMoving_dtor(CTaskSimpleBeHitWhileMoving* t) {
 
 // Field offsets follow the original object layout.
 // 0x63fb10
-bool CTaskSimpleBeHitWhileMoving::MakeAbortable(void* param_2, int param_3, void* unused0) {
+bool CTaskSimpleBeHitWhileMoving::MakeAbortable(CPed* param_2, int param_3, CEvent* unused0) {
     int param_1 = (intptr_t)this;
     unsigned short* puVar1;
 

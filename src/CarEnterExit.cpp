@@ -40,7 +40,7 @@ bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** h
                         bool b4, bool b5, bool b6, bool b7, bool b8); // 0x584a90 line of sight
 
 // 0x674a40
-void* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(void* p0) {
+void* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(CPed* p0) {
     int r0 = m_pSubTask->GetTaskType();
     if (r0 != 203 && r0 == 903) {
         m_bAchievedPoint = 1;
@@ -61,7 +61,7 @@ static inline void* CreateSubTask_674(CTaskComplexGoToBoatSteeringWheel* t, int 
     return 0;
 }
 // 0x674a70
-void* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(void* p0) {
+void* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(CPed* p0) {
     m_FirstSubTaskStartTime = gTimeMs;
     return CreateSubTask_674(this, 0x387);
 }
@@ -69,9 +69,9 @@ void* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(void* p0) {
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub); // 0x675960
 extern float g_8add80;                                                          // 0x8add80
 // 0x674b00
-void* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(void* p0) {
-    if (((CPed*)p0)->IsPlayer() && m_Vehicle != 0) {
-        if (Func_675960((CPed*)p0, m_Vehicle, m_FirstSubTaskStartTime, m_pSubTask)) {
+void* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed* p0) {
+    if (p0->IsPlayer() && m_Vehicle != 0) {
+        if (Func_675960(p0, m_Vehicle, m_FirstSubTaskStartTime, m_pSubTask)) {
             return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
         }
     }
@@ -668,7 +668,7 @@ CDriveTarget::~CDriveTarget() {}
 // anim's blend for 0x185 / 0x186 with group flag 0x20); bikes (doors but 0x12) through 0x6ede90, back
 // in the bike's space
 // 0x676350
-CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
+CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, CAnimBlendAssociation* assoc) {
     CBike* veh = (CBike*)(char*)vehicle;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
     CVector out;
@@ -678,7 +678,7 @@ CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
     if (!assoc)
         index = 0;
     else {
-        short id = ((CAnimBlendAssociation*)assoc)->animId;
+        short id = assoc->animId;
         if (id == 0x6c || id == 0x6d || (id >= 0x175 && id <= 0x178) || (id >= 0x17c && id <= 0x17f) || id == 0x183 || id == 0x184)
             index = 3;
         else if ((id >= 0x15f && id <= 0x174) || id == 0x185 || id == 0x186)
@@ -699,11 +699,11 @@ CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
         index = 0;
     unsigned char g = veh->m_pHandling->m_nAnimGroup;
     CVector e;
-    if (assoc && (((CAnimBlendAssociation*)assoc)->animId == 0x185 || ((CAnimBlendAssociation*)assoc)->animId == 0x186) && ((gVehicleAnimGroups[g].flags >> 5) & 1)) {
+    if (assoc && (assoc->animId == 0x185 || assoc->animId == 0x186) && ((gVehicleAnimGroups[g].flags >> 5) & 1)) {
         CVector a = gVehicleAnimGroups[g].GetEntryPoint_71e460(index);
-        float k = 1.0f - ((CAnimBlendAssociation*)assoc)->blendAmount;
+        float k = 1.0f - assoc->blendAmount;
         CVector b = gVehicleAnimGroups[0].GetEntryPoint_71e460(index); // sic: group 0
-        float t = ((CAnimBlendAssociation*)assoc)->blendAmount;
+        float t = assoc->blendAmount;
         e.x = b.x * t + a.x * k;
         e.y = b.y * t + a.y * k;
         e.z = b.z * t + a.z * k;
@@ -760,7 +760,7 @@ CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
     return out;
 }
 
-CAnimBlendAssociation* GetAssociation(char* clump, int id);          // 0x4e07c0 the clump's anim by id
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
 // 0x6767e0
 // the anim flag set (associations with flag 0x10 get +0x2e |= 4 and +0x1c = 8a2478), then per door type
 // the vehicle's counter and its 0x70d1d0 call (types 8-11, or the ones for the bike/other handling)
@@ -772,7 +772,7 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
         assoc = (CAnimBlendAssociation*)NextAssocWithFlag(((void*)assoc), 0x10);
     }
     ped->Func_5fadf0();
-    if (GetAssociation((char*)ped->m_rwObject, 3) == 0) {
+    if (GetAssociation(ped->m_rwObject, 3) == 0) {
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, g_8a2444);
     }
     if (b) {
@@ -965,10 +965,10 @@ bool Func_677030(CVehicle* veh) {
 
 // the offset of 0x676350 in the world: rotated by the vehicle's matrix, plus its position
 // 0x677100
-CVector CLineUp::Func_677100(CVehicle* vehicle, float scale, char* assoc) {
+CVector CLineUp::Func_677100(CVehicle* vehicle, float scale, CAnimBlendAssociation* assoc) {
     CVehicle* veh = vehicle;
     CMatrix m(*vehicle->m_matrix);
-    CVector out = Func_676350(vehicle, scale, assoc);
+    CVector out = Func_676350(vehicle, scale, (CAnimBlendAssociation*)((char*)assoc));
     CVector r;
     out = *Multiply3x3_MV(&r, &m, &out);
     CVector pos = *PosOf_6749((CPlaceable*)((char*)veh));
@@ -1214,10 +1214,10 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
     if (mode == 2)
         pos = *PosOf_6749((CPlaceable*)((char*)p));
     else
-        pos = Func_677100(vehicle, progress, ((char*)assoc));
+        pos = Func_677100(vehicle, progress, assoc);
     target = pos;
     if (vehicle->m_nVehicleType != 9 && mode != 2)
-        target = Func_677100(vehicle, 1.0f, ((char*)assoc));
+        target = Func_677100(vehicle, 1.0f, assoc);
     if (!(vehicle->m_physicalFlags & 0x100)) {
         CVector* vp = PosOf_6749(veh);
         float dx = target.x - vp->x, dy = target.y - vp->y, dz = target.z - vp->z;
@@ -1336,7 +1336,7 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
         ((CPlaceable*)ped)->SetOrientation(0.0f, 0.0f, ped->m_fCurrentRotation);
     } else {
         CMatrix m(*vehicle->m_matrix);
-        CVector off = Func_676350(vehicle, 0.0f, ((char*)assoc));
+        CVector off = Func_676350(vehicle, 0.0f, assoc);
         CVector r;
         CVector w = *Multiply3x3_MV(&r, &m, &off);
         m.pos.x += w.x;

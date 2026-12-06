@@ -8,13 +8,13 @@
 bool CEvent::IsCriminalEvent() { return false; }
 
 // 0x422070
-void CEvent::ReportCriminalEvent(void* p0) {}
+void CEvent::ReportCriminalEvent(CPed* p0) {}
 
 // 0x422080
 float CEvent::GetLocalSoundLevel() { return 0.0f; }
 
 // 0x422090
-bool CEvent::DoInformVehicleOccupants(void* p0) { return false; }
+bool CEvent::DoInformVehicleOccupants(CPed* p0) { return false; }
 
 // 0x4220a0
 CEvent* CEventEditableResponse::Clone() {

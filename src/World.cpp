@@ -1334,7 +1334,7 @@ void Func_581770() {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         if ((e->m_typeStatus & 7) == 3)
-            GetEventGlobalGroup()->CopyToPed((char*)e);
+            GetEventGlobalGroup()->CopyToPed(e);
     }
     for (int i = 0; i < 8; i++)
         if (gPedGroupActive[i])
@@ -2345,7 +2345,7 @@ void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator) {
         if (p == creator)
             s = 0.5f;
         if (fabsf(Pos_57e(p)->x - x) < s * radius && fabsf(Pos_57e(p)->y - y) < s * radius && (!(p->m_physicalFlags & 0x400000) || !creator || ((creator->m_typeStatus & 7) == 3 && ((CPed*)creator)->IsPlayer())))
-            gFireManager.StartFire((char*)p, creator, 0.8f, 1, 7000, 2);
+            gFireManager.StartFire((CPhysical*)p, creator, 0.8f, 1, 7000, 2);
     }
 }
 
@@ -2389,7 +2389,7 @@ void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
         if (!((Pos_57e(v)->x - x < 0.0 ? -(Pos_57e(v)->x - x) : Pos_57e(v)->x - x) < radius))
             continue;
         if ((Pos_57e(v)->y - y < 0.0 ? -(Pos_57e(v)->y - y) : Pos_57e(v)->y - y) < radius)
-            gFireManager.StartFire((char*)v, creator, 0.8f, 1, 7000, 100);
+            gFireManager.StartFire((CPhysical*)v, creator, 0.8f, 1, 7000, 100);
     }
 }
 

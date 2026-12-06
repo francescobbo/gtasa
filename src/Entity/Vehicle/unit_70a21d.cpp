@@ -224,7 +224,7 @@ void CVehicle::UpdateFromWheels() {
     vehicle->m_fContactSurfaceBrightness = (float)(total * 0.25);
 }
 
-void RestoreVehicleMaterials(void*);  // 0x4d2780
+void RestoreVehicleMaterials(RwObject*);  // 0x4d2780
 
 // 0x70acd0
 void CVehicle::ResetAfterRender() {

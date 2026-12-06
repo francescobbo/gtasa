@@ -54,11 +54,13 @@ PRIMARY = None
 
 
 FORCEDP = {}  # function USR -> {parameter index: class}: --params
+KINDS = {}  # class name -> "class" / "struct": --decisions may add a forward declaration
 
 
-def init_worker(forced, forcedp=None):
+def init_worker(forced, forcedp=None, kinds=None):
     FORCED.update(forced)
     FORCEDP.update(forcedp or {})
+    KINDS.update(kinds or {})
 
 
 def okt_type(t):
@@ -144,8 +146,12 @@ def collect(entry):
                     continue
             if x.kind in FUNCS:
                 sp = x.semantic_parent
+                try:
+                    argc = len(list(x.get_arguments()))
+                except Exception:  # noqa: BLE001
+                    argc = 0
                 names.add(((sp.spelling if sp is not None and sp.kind != K.TRANSLATION_UNIT else "") + "::" + x.spelling,
-                           x.get_usr()))
+                           x.get_usr(), argc))
             if x.kind in FUNCS and x.kind != K.FUNCTION_TEMPLATE and x.is_definition():
                 try:
                     ps = list(x.get_arguments())
@@ -194,9 +200,11 @@ def derives(decl, cls, depth=0):
     """Is the class `decl` derived from the class named cls (first bases, the usual single inheritance)?"""
     if decl is None or depth > 12:
         return False
+    decl = decl.get_definition() or decl
     for b in decl.get_children():
         if b.kind == K.CXX_BASE_SPECIFIER:
             bd = b.type.get_canonical().get_declaration()
+            bd = bd.get_definition() or bd
             if bd.spelling == cls or derives(bd, cls, depth + 1):
                 return True
     return False
@@ -262,6 +270,16 @@ def scan(entry):
             for i, p_ in enumerate(fps):
                 cls = FORCEDP[fusr].get(i)
                 if cls is None:
+                    continue
+                pt_ = p_.type.get_canonical()
+                if pt_.kind == T.POINTER and pt_.get_pointee().get_declaration().spelling == cls:
+                    continue  # this override already has the class
+                pe_ = p_.extent
+                if not p_.spelling and okt_type(p_.type) and cls in toplevel and pe_.start.file is not None \
+                        and pe_.start.file.name == f:
+                    # an unnamed parameter: only its type
+                    out.append(dict(kind="edit", usr=fusr, file=f[len(pre):],
+                                    edits=[(pe_.start.offset, pe_.end.offset, cls + "*", "type")]))
                     continue
                 info = dict(decl=p_, init=None, org=None, is_int=p_.type.get_canonical().kind in (T.INT, T.UINT),
                             bad=None, forced=cls, conv=[], usr=fusr)
@@ -351,7 +369,12 @@ def scan(entry):
                                 info["bad"] = "written (=)"
                         elif par.kind == K.UNARY_OPERATOR:
                             toks = [t.spelling for t in par.get_tokens()]
-                            if "++" in toks or "--" in toks or (toks and toks[0] == "&"):
+                            j = i - 1
+                            while j >= 0 and chain[j].kind in TRANSPARENT:
+                                j -= 1
+                            if toks and toks[0] == "&" and info.get("forced") and j >= 0 and chain[j].kind in CASTS:
+                                kind = "bare"  # `(int*)&p`: the cast gives the address its type either way
+                            elif "++" in toks or "--" in toks or (toks and toks[0] == "&"):
                                 info["bad"] = "written (++/--/&)"
                             elif toks and toks[0] == "!":
                                 kind = "bare"
@@ -424,9 +447,23 @@ def scan(entry):
             order.setdefault(x_.spelling, i_)
     cur = [0]
 
+    tops = list(tu.cursor.get_children())
+
     class Visible:
         def __contains__(self, name):
-            return name in order and order[name] < cur[0]
+            if name in order and order[name] < cur[0]:
+                return True
+            if name in KINDS and cur[0] < len(tops):
+                # not declared yet at this top-level declaration: a forward declaration before it is enough for
+                # a pointer (--decisions)
+                d = tops[cur[0]]
+                st = d.extent.start
+                if st.file is not None and st.file.name.startswith(pre) and "/third_party/" not in st.file.name:
+                    out.append(dict(kind="fwd", file=st.file.name[len(pre):], line=st.line,
+                                    text=f"{KINDS[name]} {name};"))
+                    order[name] = cur[0] - 0.5
+                    return True
+            return False
 
     toplevel = Visible()
 
@@ -446,6 +483,9 @@ def scan(entry):
             if cls is None:
                 continue
             e = p_.extent
+            pt_ = p_.type.get_canonical()
+            if pt_.kind == T.POINTER and pt_.get_pointee().get_declaration().spelling == cls:
+                continue  # already declared with the class
             if cls not in toplevel or e.start.file is None or e.start.file.name != fl.name:
                 out.append(dict(kind="bad", usr=u, why=f"declaration at {fl.name[len(pre):]}:{x.location.line}"))
                 return
@@ -521,7 +561,8 @@ def main():
             for d in d_:
                 defs[d["usr"]] = d
             taken |= t_
-            for qn, u in n_:
+            for qn, u, argc in n_:
+                qn = "%s/%d" % (qn, argc)  # an overload with another parameter count cannot collide
                 usrs_of_name.setdefault(qn, set()).add(u)
                 names_of_usr.setdefault(u, set()).add(qn)
         skipped = {}
@@ -531,19 +572,24 @@ def main():
                 d = defs.get(u)
                 if u in taken:
                     why_not = "address taken"
-                elif d is not None and (d["virtual"] or d["variadic"]):
+                elif d is not None and (d["variadic"] or (d["virtual"] and not g.get("family"))):
                     why_not = "virtual / variadic"
-                elif d is not None:
-                    src_lines = text(d["file"]).split(b"\n")
-                    if any(b"target:" in l for l in src_lines[max(0, d["line"] - 8):d["line"]]):
-                        why_not = "annotated with a mangled name (`target:`)"
-            if not any(u in defs for u in g["usrs"]):
+            # a `target:` annotation above a definition names the old mangled name: tools/retarget.py fixes it
+            # from the compiled object after the change
+            if not g.get("family") and not any(u in defs for u in g["usrs"]):
                 why_not = "no definition"
             gu = set(g["usrs"])
-            if any(usrs_of_name[qn] - gu for u in g["usrs"] for qn in names_of_usr.get(u, ())):
+            # (a template's instances have their own USRs; the template's one declaration is in the group)
+            outside = sorted({o for u in g["usrs"] for qn in names_of_usr.get(u, ()) for o in usrs_of_name[qn] - gu
+                              if ">#" not in o})
+            if outside:
                 why_not = "an overload with the same name at another address"
+                if g.get("family") and "-v" in a:
+                    print(f"    outside {g['family']}: {outside[:4]}")
             if why_not:
                 skipped[why_not] = skipped.get(why_not, 0) + 1
+                if g.get("family") and "-v" in a:
+                    print(f"  NOT {g['family']} ({len(g['usrs'])} methods): {why_not}")
                 continue
             for u in g["usrs"]:
                 forcedp[u] = {int(i): c for i, c in g["classes"].items()}
@@ -561,7 +607,7 @@ def main():
         if "--skip" in a:
             skip_names = set(a[a.index("--skip") + 1].split(","))
         for d_, c_, t_, n_ in res1:
-            for qn, u in n_:
+            for qn, u, _argc in n_:
                 usrs_of[qn].add(u)
             for d in d_:
                 defs[d["usr"]] = d
@@ -615,7 +661,8 @@ def main():
                     forcedp.setdefault(u, {})[i] = cls
         print(f"{sum(len(v) for v in forcedp.values())} parameter(s) of {len(forcedp)} function(s) have one class; "
               f"not decided: {dict(skipped)}")
-    with multiprocessing.Pool(max(2, os.cpu_count() - 2), init_worker, (forced, forcedp)) as p:
+    kinds = dec.get("kinds", {}) if decisions else {}
+    with multiprocessing.Pool(max(2, os.cpu_count() - 2), init_worker, (forced, forcedp, kinds)) as p:
         res = p.map(scan, db, chunksize=2)
     seen = {}
     extra = []  # --params: edits outside the definition (declarations, call sites), and vetoes
@@ -631,6 +678,8 @@ def main():
     n = 0
     why = {}
     bad_usr = {}
+    fwd = {(v["file"], v["line"], v["text"]) for v in extra if v["kind"] == "fwd"}
+    extra = [v for v in extra if v["kind"] != "fwd"]
     for v in extra:
         if v["kind"] == "bad":
             bad_usr.setdefault(v["usr"], v["why"])
@@ -682,7 +731,7 @@ def main():
         if reason:
             why[reason] = why.get(reason, 0) + 1
             if v.get("usr"):
-                bad_usr.setdefault(v["usr"], reason)
+                bad_usr.setdefault(v["usr"], f"{reason} ({f}:{v['line']} {v['name']})")
             continue
         n += 1
         es = edits.setdefault(f, []) if not v.get("usr") else held.setdefault(v["usr"], {}).setdefault(f, [])
@@ -708,6 +757,10 @@ def main():
     if decisions:
         # one bad declaration, call or use stops the whole function (every name of its address)
         bad_groups = {group_of[u]: w for u, w in bad_usr.items() if u in group_of}
+        if "-v" in a:
+            for gi, w in sorted(bad_groups.items()):
+                g = dec["params"][gi]
+                print(f"  CAUSE {g.get('family') or g['usrs'][0]} ({len(g['usrs'])}): {w}")
         for u, gi in group_of.items():
             if gi in bad_groups:
                 bad_usr.setdefault(u, bad_groups[gi])
@@ -731,6 +784,21 @@ def main():
         print(f"{n} function(s) get typed parameters; {len(bad_usr)} left (a declaration, call or use cannot be changed)")
         for f in edits:
             edits[f] = sorted(set(edits[f]))
+        # forward declarations: before the top-level declaration that needs the name, once per file and class,
+        # at the earliest line asked for; only in files that change anyway or declare a changed function
+        first = {}
+        for f, ln, tx in fwd:
+            if (f, tx) not in first or ln < first[(f, tx)]:
+                first[(f, tx)] = ln
+        for (f, tx), ln in first.items():
+            t = text(f)
+            # the start of the line; a comment block right above belongs to the declaration: go above it
+            ls = t.split(b"\n")
+            i = ln - 1
+            while i > 0 and ls[i - 1].lstrip().startswith(b"//"):
+                i -= 1
+            o = sum(len(x) + 1 for x in ls[:i])
+            edits.setdefault(f, []).append((o, o, (tx + "\n").encode()))
     print(f"{n} variable(s) can be retyped in {len(edits)} file(s); left: {why}")
     if "--apply" in a:
         for f, es in edits.items():

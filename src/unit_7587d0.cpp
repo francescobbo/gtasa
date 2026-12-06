@@ -826,7 +826,7 @@ void InitScriptSounds() {
         gSoundIdx_d0c470[6] = 0x90008;
         gSoundIdx_d0c470[7] = 0x9000a;
         gSoundIdx_d0c470[8] = 0xa000b;
-        r->m_audio.Initialise(((char*)r));
+        r->m_audio.Initialise(r);
     }
 }
 // 0x75b160
@@ -927,7 +927,7 @@ static float WrapAngleNear(float a, float ref) {
 // handed to Func_75b160. Player vehicle branch and other-entity branch; constants by address.
 // Not matched yet: float ops and the order of the RNG calls are a first pass only.
 // 0x75bf90
-void CAutomobile::FireTruckControl(void* fire) {
+void CAutomobile::FireTruckControl(CFire* fire) {
     // ret 0x4: one stack argument, written before it is read (the original reuses the slot as a float scratch).
     // The draft below still reads it as its first-pass `dt`.
     float dt = *(float*)&fire;
@@ -2374,15 +2374,15 @@ bool SetNormalisedDir_7597b0(int* a) {
 }
 
 // 0x75a570
-CStencilShadowObject* FindOrTakeRec_75a570(int id, int kind, bool search) {
+CStencilShadowObject* FindOrTakeRec_75a570(CEntity* id, int kind, bool search) {
     if (search)
         for (CStencilShadowObject* r = gRecUsed_d0bba4; r; r = r->next)
-            if (r->id == id)
+            if (r->id == (intptr_t)id)
                 return r;
     CStencilShadowObject* f = gFreeRecs_d0bba0;
     if (!f)
         return 0;
-    if (!f->Init_759f90((CEntity*)id, kind))
+    if (!f->Init_759f90(id, kind))
         return 0;
     return f;
 }

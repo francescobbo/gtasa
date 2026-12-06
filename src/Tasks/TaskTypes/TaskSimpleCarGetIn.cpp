@@ -28,7 +28,7 @@ CTaskSimpleCarGetIn::~CTaskSimpleCarGetIn() {
 }
 
 // 0x66b7a0
-bool CTaskSimpleCarGetIn::MakeAbortable(void* p0, int a1, void* p2) {
+bool CTaskSimpleCarGetIn::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     if (a1 == 2) {
         if (m_anim) {
             m_anim->blendDelta = -1000.0f;

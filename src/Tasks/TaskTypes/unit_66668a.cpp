@@ -346,7 +346,7 @@ bool CTaskComplexDriveToPoint::Func_667a90(CPed* p, CEntity** list, int count) {
 }
 
 // 0x6679d0
-void* CTaskComplexCarDriveWander::CreateSubTaskCannotGetInCar(void* ped) { return GetWanderTaskByPedType((CPed*)ped); }
+void* CTaskComplexCarDriveWander::CreateSubTaskCannotGetInCar(CPed* ped) { return GetWanderTaskByPedType(ped); }
 
 bool Func_469de0(); // 0x469de0
 
@@ -360,21 +360,21 @@ void* EmitLeaveBoat(void* p, CVehicle* veh) { // not in the original: only makes
 // 0x666690 target: ??_GCTaskComplexLeaveBoat@@UAEPAXI@Z
 
 // 0x666700
-void* CTaskComplexLeaveBoat::CreateFirstSubTask(void* p) { return new CTaskSimpleCarSetPedOut(field_c, 0, true); }
+void* CTaskComplexLeaveBoat::CreateFirstSubTask(CPed* p) { return new CTaskSimpleCarSetPedOut(field_c, 0, true); }
 
 // ped state 0x36 (dying in the car), then CTaskComplexLeaveCar's first subtask
 // 0x666770
-void* CTaskComplexLeaveCarAndDie::CreateFirstSubTask(void* p) {
-    ((CPed*)p)->m_pedState = 0x36;
-    return CTaskComplexLeaveCar::CreateFirstSubTask(p);
+void* CTaskComplexLeaveCarAndDie::CreateFirstSubTask(CPed* p) {
+    p->m_pedState = 0x36;
+    return CTaskComplexLeaveCar::CreateFirstSubTask((CPed*)((void*)p));
 }
 
 // out of the car (0xc8 / 0x2c0 done): a wander task in primary slot 4 unless one (0x390) is there
 // 0x666800
-void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(void* p) {
+void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(CPed* p) {
     int type = m_pSubTask->GetTaskType();
     if (type == 0xc8 || type == 0x2c0) {
-        CPed* ped = (CPed*)p;
+        CPed* ped = p;
         CPedIntelligence* intel = ped->GetIntelligence();
         CTask* t = intel->m_TaskMgr.primary[4]; // the task manager's primary task 4
         if (!t || t->GetTaskType() != 0x390) {
@@ -387,16 +387,16 @@ void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(void* p) {
 }
 
 // 0x666870
-void* CTaskComplexLeaveCarAndWander::CreateFirstSubTask(void* p) {
-    if (((CPed*)p)->m_nPedFlags & 0x100)
+void* CTaskComplexLeaveCarAndWander::CreateFirstSubTask(CPed* p) {
+    if (p->m_nPedFlags & 0x100)
         return new CTaskComplexLeaveCar(field_c, m_door, m_leaveDelayMs, m_bSensibleLeaveCar, 0);
     return new CTaskSimpleNone();
 }
 
 // out of a boat (+0x590 5): first a go-to-point (6) to beside it (its up row times -2 bounding radii)
 // 0x6669a0
-void* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(CPed* p) {
+    CPed* ped = p;
     switch (m_pSubTask->GetTaskType()) {
         case 0x38e:
             ped->GetIntelligence()->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);
@@ -447,8 +447,8 @@ static CTask* CreateSubTask_666b40(CTaskComplexLeaveCarAndFlee* t, int type) {
 }
 
 // 0x666b40
-void* CTaskComplexLeaveCarAndFlee::CreateFirstSubTask(void* p) {
-    if (((CPed*)p)->m_nPedFlags & 0x100)
+void* CTaskComplexLeaveCarAndFlee::CreateFirstSubTask(CPed* p) {
+    if (p->m_nPedFlags & 0x100)
         return CreateSubTask_666b40(this, 0x2c0);
     return CreateSubTask(0x38e);
 }
@@ -480,4 +480,4 @@ CTask* CTaskComplexScreamInCarThenLeave::CreateSubTask(int type, CPed* ped) {
 }
 
 // 0x667990
-void* CTaskComplexCarDrive::CreateSubTaskCannotGetInCar(void* ped) { return 0; }
+void* CTaskComplexCarDrive::CreateSubTaskCannotGetInCar(CPed* ped) { return 0; }

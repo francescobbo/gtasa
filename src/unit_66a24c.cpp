@@ -16,8 +16,8 @@ float Func_41df00(CEntity* veh, CVector* target, int style, int a3); // 0x41df00
 float Func_41e040(CEntity* veh, CVector* target, int style, int a3); // 0x41e040
 float Func_41e180(CEntity* veh, CVector* target, int style, int a3); // 0x41e180
 // 0x66a250
-bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleCarSetTempAction::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (!m_pVehicle) {
         m_pVehicle = ped->m_pVehicle;
         if (m_pVehicle)
@@ -42,7 +42,7 @@ bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
 }
 
 // 0x66a300
-void* CTaskComplexDriveToPoint::Drive(void* ped) {
+void* CTaskComplexDriveToPoint::Drive(CPed* ped) {
     CTask* ret = m_pSubTask;
     CEntity* veh = m_Veh;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement.x;
@@ -62,7 +62,7 @@ void* CTaskComplexDriveToPoint::Drive(void* ped) {
     }
     if (!((char*)veh)[0x3d0])
         ((char*)veh)[0x3d0] = (char)(int)m_CruiseSpeed;
-    if (Func_66a130((CPed*)ped)) {
+    if (Func_66a130(ped)) {
         field_38 = 1;
         return 0;
     }

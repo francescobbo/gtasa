@@ -60,7 +60,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 extern CSurfaceInfos gSurfaceInfos_5f7c;         // 0xc0c750
 extern float gTimeStep;                          // 0xc0fd50
-CAnimBlendAssociation* GetAssociation(char* clump, int id);     // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);     // 0x4e07c0
 class CPed;
 
 extern unsigned char gActiveCam; // 0xbfc4a1
@@ -235,7 +235,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
             thrV = 0.66f;
             thrZ = -0.375f;
         }
-        CAnimBlendAssociation* fall = GetAssociation((char*)m_rwObject, 0x78);
+        CAnimBlendAssociation* fall = GetAssociation(m_rwObject, 0x78);
         CVector rel = *(CVector*)m_moveSpeed;
         unsigned char t4 = e->m_typeStatus & 7;
         if (t4 > 1 && t4 < 5) {
@@ -503,7 +503,7 @@ void CPed::Func_5ff940(int a0, char a1) {
 
 // collision flags for the pair (this, e): out flags D / f19 / f2a / E as read by 0x55c9d0
 // 0x5ff960
-void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
+void CPed::GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, int a5) {
     CPhysical* e = (CPhysical*)a0;
     char quiet = (char)a1;
     char* pD = (char*)a2;
@@ -1012,7 +1012,7 @@ void CPed::SetModelIndex(int id) {
     UpdateRpHAnim();
 }
 
-CAnimBlendAssociation* GetAssociation(char* clump, int id);                       // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                       // 0x4e07c0
 void* BlendAnimation(void* clump, int group, int id, float delta); // 0x4de870
 void* FirstAssocWithFlag(void* clump, int flags);                  // 0x4e09a0
 void* NextAssocWithFlag(void* assoc, int flags);                   // 0x4e0a00
@@ -1033,9 +1033,9 @@ void CPed::Vfunc23() {
             id = 1;
         else if (ms == 7)
             id = 2;
-        CAnimBlendAssociation* a = GetAssociation((char*)m_rwObject, id);
+        CAnimBlendAssociation* a = GetAssociation(m_rwObject, id);
         if (a && !(*((unsigned char*)&field_478 + 2) & 1)) // byte 0x47a bit 0
-            SetMoveAnimSpeed(((char*)a));
+            SetMoveAnimSpeed(a);
         return;
     }
     if (ms == 0) {
@@ -1078,7 +1078,7 @@ void CPed::Vfunc23() {
             return;
     }
     if (a && !(*((unsigned char*)&field_478 + 2) & 1)) // byte 0x47a bit 0
-        SetMoveAnimSpeed((char*)a);
+        SetMoveAnimSpeed(a);
 }
 
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460 frame by name
@@ -1725,7 +1725,7 @@ bool WheelEffectsInterior();                                                    
 unsigned HashKeyUpper(const char* s);                                                // 0x54d090
 CVector* FindPlayerSpeed(int player);                                                // 0x560d60
 float RandomFloat(float lo, float hi);                                               // 0x41cc40
-CAnimBlendAssociation* GetAssociation(char* clump, int id);                                        // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                        // 0x4e07c0
 extern char gFlag_c0fd7d;                                                            // 0xc0fd7d
 extern float gTimeStep;                                                              // 0xc0fd50
 extern int gRtShadowIntensity;                                                       // 0xc0f6e8 (the original tests its low word)
@@ -1843,7 +1843,7 @@ void CPed::DoPreRender() {
                 if (!sel) {
                     doStatic = false;
                 } else {
-                    gRealTimeShadows.DoShadowThisFrame(((char*)p));
+                    gRealTimeShadows.DoShadowThisFrame((CPhysical*)((char*)p));
                     if (m_shadow)
                         doStatic = false;
                 }
@@ -1960,7 +1960,7 @@ void CPed::DoPreRender() {
             CColModel* col = ((CPedModelInfo*)mi)->m_pHitColModel;
             bool still = true;
             CVector sp = *FindPlayerSpeed(-1);
-            if (fabs(sp.x) > 0.05000000074505806 || fabs(sp.y) > 0.05000000074505806 || m_pedState == 0x2a || m_pedState == 0x36 || m_pedState == 0x37 || m_pedState == 0x10 || m_pedState == 0x11 || !this->Func_60bfd0(0.3f) || GetAssociation((char*)m_rwObject, 10))
+            if (fabs(sp.x) > 0.05000000074505806 || fabs(sp.y) > 0.05000000074505806 || m_pedState == 0x2a || m_pedState == 0x36 || m_pedState == 0x37 || m_pedState == 0x10 || m_pedState == 0x11 || !this->Func_60bfd0(0.3f) || GetAssociation(m_rwObject, 10))
                 still = false;
             short* cd = (short*)col->m_pColData;
             if (still && *cd > 0) {

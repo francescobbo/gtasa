@@ -51,7 +51,7 @@ CTaskSimpleArrestPed::~CTaskSimpleArrestPed() {
 }
 
 // 0x6b8930
-bool CTaskSimpleArrestPed::MakeAbortable(void* a, int b, void* c) {
+bool CTaskSimpleArrestPed::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2) {
         if (m_Assoc) {
             m_Assoc->blendDelta = g_8a2478;
@@ -61,7 +61,7 @@ bool CTaskSimpleArrestPed::MakeAbortable(void* a, int b, void* c) {
         return true;
     }
     if (c) {
-        CEvent* e = (CEvent*)c;
+        CEvent* e = c;
         if (e->GetEventType() == 9) {
             if (((char*)e)[0x40] && ((char*)e)[0xc]) {
                 if (m_Ped->m_nPedFlags & 0x100)
@@ -103,7 +103,7 @@ CTaskComplexArrestPed::~CTaskComplexArrestPed() {
 }
 
 // 0x6b8c80
-bool CTaskComplexArrestPed::MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c); }
+bool CTaskComplexArrestPed::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
 
 // 0x6b8c90
 CTaskComplexPolicePursuit::CTaskComplexPolicePursuit() {
@@ -116,10 +116,10 @@ CTaskComplexPolicePursuit::CTaskComplexPolicePursuit() {
 int CTaskComplexPolicePursuit::GetTaskType() { return 1103; }
 
 // 0x6b8cd0
-bool CTaskComplexPolicePursuit::MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c); }
+bool CTaskComplexPolicePursuit::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
 
 // 0x6b8ce0
-void* CTaskComplexPolicePursuit::CreateNextSubTask(void* p) { return 0; }
+void* CTaskComplexPolicePursuit::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x6b90d0
 int CTaskComplexKillCriminal::GetTaskType() { return 1105; }
@@ -224,7 +224,7 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(CPlaceable* ped) {
     CPed** slot = &field_14;
     if (*slot) ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
     CWanted* wanted = FindPlayerWanted(-1);
-    if (best &&wanted->SetPursuitCop(((void*)ped))) {
+    if (best &&wanted->SetPursuitCop(ped)) {
         *slot = (CPed*)best;
         ((CEntity*)best)->RegisterReference((CEntity**)slot);
         return true;
@@ -368,17 +368,17 @@ bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
 // Builds the task for `ev` (a switch on the task-type code) for the ped `ped`. Each case allocates its object
 // with Func_639c00 and runs the constructor-like call on it. The original's SEH frame is not reproduced.
 // Draft: the 0x2d4 case is only partly written (its subtask branch is not reconstructed).
-int CTaskComplexCopInCar::Func_6b99d0(int ev, int ped) {
+int CTaskComplexCopInCar::Func_6b99d0(int ev, CPed* ped) {
     void* myPed = PtrAt_6b8810(this, 0xc);
-    void* pedPtr = (void*)ped;
+    CPed* pedPtr = ped;
     switch (ev) {
         case 0x2bc: {
-            ((CPedIntelligence*)PtrAt_6b8810(pedPtr, 0x47c))->SetPedDecisionMakerType(6);
+            ((CPedIntelligence*)PtrAt_6b8810(((void*)pedPtr), 0x47c))->SetPedDecisionMakerType(6);
             new CTaskComplexEnterCarAsPassenger((CVehicle*)myPed, 0, false);
             return 0;
         }
         case 0x2bd: {
-            ((CPedIntelligence*)PtrAt_6b8810(pedPtr, 0x47c))->SetPedDecisionMakerType(6);
+            ((CPedIntelligence*)PtrAt_6b8810(((void*)pedPtr), 0x47c))->SetPedDecisionMakerType(6);
             new CTaskComplexEnterCarAsDriver((CVehicle*)myPed);
             return 0;
         }
@@ -416,9 +416,9 @@ static int CallSlot0_6b8810(CTask* obj, int off) { // obj->vtable[off / 4]()
     void** vt = *(void***)obj;
     return ((int(__thiscall*)(void*))vt[off / 4])(((void*)obj));
 }
-static int CallSlot3_6b8810(CTask* obj, int off, void* a, int b, int c) { // obj->vtable[off / 4](a, b, c)
+static int CallSlot3_6b8810(CTask* obj, int off, CPed* a, int b, int c) { // obj->vtable[off / 4](a, b, c)
     void** vt = *(void***)obj;
-    return ((int(__thiscall*)(void*, void*, int, int))vt[off / 4])(((void*)obj), a, b, c);
+    return ((int(__thiscall*)(void*, void*, int, int))vt[off / 4])(((void*)obj), ((void*)a), b, c);
 }
 extern float g_8a1d44;                        // 0x8a1d44
 extern float g_8a24b8;                        // 0x8a24b8
@@ -426,9 +426,9 @@ extern float g_8a37f8;                        // 0x8a37f8
 extern float g_8a34c8;                        // 0x8a34c8
 float __fastcall MagnitudeSqr(float* v, int); // 0x406f30 (2D length of v, ecx = v)
 static inline int FindTask_6b8810(CPed* ped, int type) { return (int)(intptr_t)(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(type); }
-static float DistXY_6b8810(CPed* a, int b) { // the asm builds pos(a) - pos(b) and takes its 2D length
+static float DistXY_6b8810(CPed* a, CPed* b) { // the asm builds pos(a) - pos(b) and takes its 2D length
     float* pa = (intptr_t)a->m_matrix == 0 ? &a->m_placement.x : &a->m_matrix->pos.x;
-    float* pb = *(int*)(b + 0x14) == 0 ? (float*)(b + 4) : (float*)(*(int*)(b + 0x14) + 0x30);
+    float* pb = (intptr_t)b->m_matrix == 0 ? &b->m_placement.x : &b->m_matrix->pos.x;
     float d[3] = {pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]};
     return MagnitudeSqr(d, 0);
 }
@@ -458,7 +458,7 @@ CTask* CTaskComplexPolicePursuit::CreateSubTask(int type, CPed* ped) {
 }
 
 // 0x6ba090
-unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
+unsigned int CTaskComplexArrestPed::Func_6ba090(int type, CPed* other) {
     CTaskComplexArrestPed* self = this;
     CPed* ped = self->m_PedToArrest;
     float* pfVar3;
@@ -476,7 +476,7 @@ unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
         } else if (type == 0x2d8) {
             return (unsigned)(uintptr_t) new CTaskComplexOpenPassengerDoor(ped->m_pVehicle, 8);
         } else if (type == 0x33d) {
-            pfVar6 = (*(int*)(other + 0x14) == 0) ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
+            pfVar6 = ((intptr_t)other->m_matrix == 0) ? &other->m_placement.x : &other->m_matrix->pos.x;
             pfVar3 = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
             vec[0] = pfVar3[0] - pfVar6[0];
             vec[1] = pfVar3[1] - pfVar6[1];
@@ -503,7 +503,7 @@ unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
 // 0x6ba470
 // Per-frame state picker. Stores the chosen state in a local and returns the current sub-task, or the
 // factory result (CArrestSubtasks_6b8810::Func_6ba090) when the state changes.
-void* CTaskComplexArrestPed::ControlSubTask(void* p) {
+void* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
     CPed* ped = m_PedToArrest;  // +0x10
     CTask* next = m_pSubTask;    // +0x8, current sub-task
     int state = 200;
@@ -520,7 +520,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
         goto apply;
     }
     if (field_c != 0) {
-        if (CallSlot3_6b8810(next, 0x18, p, 1, 0))
+        if (CallSlot3_6b8810(next, 0x18, (CPed*)((void*)p), 1, 0))
             ret = (intptr_t)CreateFirstSubTask(p);
         goto apply;
     }
@@ -546,7 +546,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
                     goto apply;
                 }
             } else if ((ped->m_nPedFlags & 0x100) != 0) {
-                if (DistXY_6b8810(ped, (intptr_t)p) < g_8a2458) {
+                if (DistXY_6b8810(ped, p) < g_8a2458) {
                     state = 0x33d;
                     goto apply;
                 }
@@ -574,7 +574,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
                 goto L93d;
             }
         } else if ((ped->m_nPedFlags & 0x100) != 0) {
-            if (DistXY_6b8810(ped, (intptr_t)p) < g_8a2458) {
+            if (DistXY_6b8810(ped, p) < g_8a2458) {
                 state = 0x33d;
                 goto apply;
             }
@@ -595,8 +595,8 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     a = (CTask*)FindTask_6b8810(ped, 0xd0);
     if (a != 0 && ((CTaskComplexFallAndGetUp*)(intptr_t)(intptr_t)a)->IsFalling() != 0) {
         pa = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
-        pb = (*(int*)((intptr_t)p + 0x14) == 0) ? (float*)((intptr_t)p + 4) : (float*)(*(int*)((intptr_t)p + 0x14) + 0x30);
-        if ((pb[2] - pa[2] < 0 ? pa[2] - pb[2] : pb[2] - pa[2]) <= g_8a37f8 && DistXY_6b8810(ped, (intptr_t)p) <= g_8a34c8) {
+        pb = (*(int*)((intptr_t)(void*)p + 0x14) == 0) ? (float*)((intptr_t)(void*)p + 4) : (float*)(*(int*)((intptr_t)(void*)p + 0x14) + 0x30);
+        if ((pb[2] - pa[2] < 0 ? pa[2] - pb[2] : pb[2] - pa[2]) <= g_8a37f8 && DistXY_6b8810(ped, p) <= g_8a34c8) {
             ((CTaskComplexFallAndGetUp*)(intptr_t)(intptr_t)a)->SetDownTime(100000);
             state = 0x44c;
             goto apply;
@@ -610,7 +610,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     if (b->m_nVehicleType == 5 || b->m_nVehicleSubType == 4 || b->m_nVehicleSubType == 3)
         goto L716;
     if (CurWeapon_76dcb0(ped) == 0) {
-        if ((FindPlayerWanted(-1))->IsClosestCop(p, 2) != 0)
+        if ((FindPlayerWanted(-1))->IsClosestCop((CPed*)((void*)p), 2) != 0)
             goto L8a9;
     } else {
     L8a9:
@@ -633,12 +633,12 @@ apply:
     if (ped != 0 && ((CPed*)(intptr_t)(intptr_t)ped)->IsPlayer() != 0) {
         // sic: the original calls 0x560f00 twice here; the 2nd call's result is unused
         if (*((char*)FindPlayerWanted(-1) + 0x18) == 1)
-            ((CPed*)p)->Say(199, 0, 1.0f, 0, 0, 0);
+            (p)->Say(199, 0, 1.0f, 0, 0, 0);
         else
             ((void (*)(int, int, int))FindPlayerWanted)(-1, 0, 0); // 0x560f00 with three arguments (sic)
     }
-    if (state != 200 && CallSlot3_6b8810(next, 0x18, p, 1, 0) != 0)
-        return (void*)Func_6ba090(state, (intptr_t)p);
+    if (state != 200 && CallSlot3_6b8810(next, 0x18, (CPed*)((void*)p), 1, 0) != 0)
+        return (void*)Func_6ba090(state, p);
     return (void*)ret;
 }
 
@@ -707,7 +707,7 @@ void CTaskSimpleArrestPed::Func_6b89e0(CPed* param_2) {
     pvVar4 = CAnimManager::BlendAnimation((void*)((void*)param_2->m_rwObject), (int)(0), (int)(0x8b), (float)(gBranchDraft_8a24b8));
     this->m_Assoc = pvVar4;
     *(unsigned short*)((intptr_t)(void*)pvVar4 + 0x2e) = *(unsigned short*)((intptr_t)(void*)pvVar4 + 0x2e) | 1;
-    this->m_Assoc->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))0x6b89c0, (void*)(intptr_t)(intptr_t)param_1);
+    this->m_Assoc->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))0x6b89c0, (CTaskSimple*)(intptr_t)(intptr_t)param_1);
     bVar3 = this->m_Ped->IsPlayer();
     if (bVar3) {
         ((CPed*)((void*)param_2))->Say((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
@@ -734,8 +734,8 @@ void CTaskSimpleArrestPed::Func_6b89e0(CPed* param_2) {
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // 0x6b8ab0
-bool CTaskSimpleArrestPed::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleArrestPed::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (m_bFinished)
         return false;
     if (!m_Assoc) {
@@ -858,16 +858,16 @@ CTaskComplexCopInCar::CTaskComplexCopInCar(int a, CPed* b, int c, unsigned char 
 }
 
 // 0x6b9920
-bool CTaskComplexCopInCar::MakeAbortable(void* a1, int a2, void* a3) {
+bool CTaskComplexCopInCar::MakeAbortable(CPed* a1, int a2, CEvent* a3) {
     if (!m_pSubTask)
         return true;
-    bool r = m_pSubTask->MakeAbortable(a1, a2, a3);
+    bool r = m_pSubTask->MakeAbortable((CPed*)((void*)a1), a2, (CEvent*)((void*)a3));
     if (r && a3) {
         // a3 is a CEvent: GetEventType (slot 1) must be 9
-        if (((CEvent*)a3)->GetEventType() == 9 && *((char*)a3 + 0x40) != 0 &&
-            *((char*)a3 + 0xc) != 0 && (((CPed*)a1)->m_nPedFlags & 0x100) != 0 &&
-            ((intptr_t)((CPed*)a1)->m_pVehicle) == field_c && field_c != 0 &&
-            ((CVehicle*)field_c)->IsDriver((CPed*)a1)) {
+        if (a3->GetEventType() == 9 && *((char*)a3 + 0x40) != 0 &&
+            *((char*)a3 + 0xc) != 0 && (a1->m_nPedFlags & 0x100) != 0 &&
+            ((intptr_t)(a1)->m_pVehicle) == field_c && field_c != 0 &&
+            ((CVehicle*)field_c)->IsDriver(a1)) {
             CVehicle* veh = (CVehicle*)field_c;
             veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
             veh->m_autoPilot.m_nCarMission = 0;
@@ -877,11 +877,11 @@ bool CTaskComplexCopInCar::MakeAbortable(void* a1, int a2, void* a3) {
     return r;
 }
 
-// 0x6bac60 target: ?MakeAbortable@CTaskComplexKillCriminal@@UAE_NPAXH0@Z
+// 0x6bac60 target: ?MakeAbortable@CTaskComplexKillCriminal@@UAE_NPAVCPed@@HPAVCEvent@@@Z
 extern float g_8a4000;                                     // 0x8a4000
-bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
+bool CTaskComplexKillCriminal::MakeAbortable(CPed* a1, int a2, CEvent* ev) {
     if (ev == 0) {
-        return m_pSubTask->MakeAbortable(a1, a2, ev);
+        return m_pSubTask->MakeAbortable((CPed*)((void*)a1), a2, (CEvent*)((void*)ev));
     }
     int type = CallSlot0_6b8810((CTask*)ev, 4); // event GetEventType
     CPed* owner = m_Criminal;
@@ -889,10 +889,10 @@ bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
     bool ret = false;
     if (evOwner == (intptr_t)owner && owner != 0) {
         if (type != 9 && type != 0x24 && type != 0x29 && type != 0x49 && type != 0x1f && type != 0xf)
-            return m_pSubTask->MakeAbortable(a1, a2, ev);
+            return m_pSubTask->MakeAbortable((CPed*)((void*)a1), a2, (CEvent*)((void*)ev));
     } else if (type != 0x24 && type != 0x49) {
         if (type != 9 && type != 0x29 && type != 0x1f && type != 0xf)
-            return m_pSubTask->MakeAbortable(a1, a2, ev);
+            return m_pSubTask->MakeAbortable((CPed*)((void*)a1), a2, (CEvent*)((void*)ev));
         if (CallSlot0_6b8810((CTask*)ev, 0x28) != 0) {
             int ev28 = CallSlot0_6b8810((CTask*)ev, 0x28);
             if ((*(unsigned char*)(ev28 + 0x36) & 7) == 3) {
@@ -900,7 +900,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
                     unsigned int r = field_10->AddCriminalToKill((CPed*)(intptr_t)CallSlot0_6b8810((CTask*)ev, 0x28));
                     if (r != 0 && (type == 9 || type == 0x29)) {
                         bool skip = false;
-                        if (((intptr_t)m_Criminal) != 0 && DistXY_6b8810(m_Criminal, (intptr_t)a1) >= g_8a4000)
+                        if (((intptr_t)m_Criminal) != 0 && DistXY_6b8810(m_Criminal, a1) >= g_8a4000)
                             skip = true;
                         if (!skip)
                             Func_6b96c0((CPed*)(intptr_t)CallSlot0_6b8810((CTask*)ev, 0x28));
@@ -949,8 +949,8 @@ static float Dist2_6bc1c0(char* from, char* to) {
 }
 
 // 0x6bc1c0
-void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
-    CPed* ped = (CPed*)ped_;                                     // param_2 (iVar10)
+void* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
+    CPed* ped = ped_;                                     // param_2 (iVar10)
     CTask* local_20 = this->m_pSubTask; // the owner, returned when nothing changes
     int local_14 = 200;                                          // subtask type to create, 200 = none
     CPed* other = 0;                                             // local_1c as a ped pointer
@@ -985,7 +985,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
         // sic: Ghidra passes ped as a second argument to FindPlayerWanted here, which is not modelled
         CWanted* w = FindPlayerWanted(-1);
         cVar5 = w->CanCopJoinPursuit((void*)(intptr_t)(char*)ped);
-        if (cVar5 != 0 && (owner->MakeAbortable(((char*)ped), 1, 0)) != false) return 0;
+        if (cVar5 != 0 && (owner->MakeAbortable(ped, 1, 0)) != false) return 0;
     }
     if (g_bffc44 == 0) return 0;
 
@@ -1077,7 +1077,7 @@ LAB_006bcc0a:
     (void)local_18;
     (void)fVar3;
     if (local_14 == 200) return (void*)(intptr_t)(intptr_t)local_20;
-    if (owner->MakeAbortable(((char*)ped), 1, 0) == false) return (void*)(intptr_t)(intptr_t)local_20;
+    if (owner->MakeAbortable(ped, 1, 0) == false) return (void*)(intptr_t)(intptr_t)local_20;
     if (owner->GetTaskType() == local_14) return this->m_pSubTask;
     return 0;
 }

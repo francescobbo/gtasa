@@ -246,13 +246,13 @@ void CScriptModelList::Init() {
 
 // adds the entry unless already there (the last free slot)
 // 0x475cb0
-void CScriptModelList::Add(int model, int id, int a) {
+void CScriptModelList::Add(int model, int id, CRunningScript* a) {
     int fr;
     int i = 0;
     fr = -1;
     for (; i < 0x4b; i++) {
         Entry* e = &entries[i];
-        if (e->model == model && (unsigned short)e->id == id && e->a == a)
+        if (e->model == model && (unsigned short)e->id == id && e->a == (intptr_t)a)
             return;
         if (!(unsigned short)e->id)
             fr = i;
@@ -261,20 +261,20 @@ void CScriptModelList::Add(int model, int id, int a) {
         Entry* e = &entries[fr];
         e->model = model;
         e->id = id;
-        e->a = a;
+        e->a = (intptr_t)a;
     }
 }
 
 // clears the (last) entry of (model, id, a); true when no other entry has (model, id) with another a
 // 0x475d10
-bool CScriptModelList::Remove(int model, int id, int a) {
+bool CScriptModelList::Remove(int model, int id, CRunningScript* a) {
     int found = -1, others = 0;
     Entry* e = entries;
     int i = 0;
     for (int n = 0xf; n != 0; n--) {
         for (int j = 0; j < 5; j++, i++, e++) {
             if (e->model == model && (unsigned short)e->id == id) {
-                if (e->a == a)
+                if (e->a == (intptr_t)a)
                     found = i;
                 else
                     others++;
@@ -883,7 +883,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             v.x = gScriptParams[1].fParam;
             v.y = gScriptParams[2].fParam;
             v.z = gScriptParams[3].fParam;
-            gScriptParams[0].fParam = GetEventGlobalGroup()->Func_4b3030((char*)ped, &v);
+            gScriptParams[0].fParam = GetEventGlobalGroup()->Func_4b3030(ped, &v);
             StoreParameters(1);
             return 0;
         }
@@ -916,7 +916,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             }
             CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
             CTaskSimpleSetKindaStayInSamePlace t(gScriptParams[1].iParam != 0);
-            t.CTaskSimpleSetKindaStayInSamePlace::ProcessPed((char*)ped);
+            t.CTaskSimpleSetKindaStayInSamePlace::ProcessPed(ped);
             return 0;
         }
         case 0x85e: // vehicle (handle): start the recorded path param 1 (0x45ef80)

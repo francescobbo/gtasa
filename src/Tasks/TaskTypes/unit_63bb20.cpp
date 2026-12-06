@@ -232,7 +232,7 @@ void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
 }
 
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).
-CAnimBlendAssociation* GetAssociation(char* clump, int id);                    // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
 int AddAnimation(void* obj, int a, int id);                                    // 0x4ddc10
 float Func_CIsqrt();                                                          // CRT __CIsqrt (argument not recovered)
 extern int gSounds_ca4744[];                                                  // 0xca4744 sounds by (+0x24, +0x25)

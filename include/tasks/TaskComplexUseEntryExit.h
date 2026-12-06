@@ -10,7 +10,7 @@ class CTaskSimpleGoToPoint;
 class CTaskComplexUseEntryExit : public CTaskComplex {
 public:
     CTaskSimpleGoToPoint* Func_695bb0(void* unused); // 0x695bb0 the GoToPoint task to the middle of the entrance (radius 0.5f); one stack arg (ret 4), never read
-    bool Func_695c70(void* a, int b, void* c);       // 0x695c70 only priority 2 reaches the sub-task's MakeAbortable
+    bool Func_695c70(CPed* a, int b, CEvent* c);       // 0x695c70 only priority 2 reaches the sub-task's MakeAbortable
     void Func_695ca0(CPed* ped);                     // 0x695ca0 puts the ped at the exit (position, heading, area code, ped +0x78c = the entry/exit), re-adds it to the world
     CTask* Func_69b5c0(CPed* ped);                   // 0x69b5c0 first call: picks the linked exit and the door task; later calls: Func_695ca0
     CEntryExit* entryExit; // +0xc

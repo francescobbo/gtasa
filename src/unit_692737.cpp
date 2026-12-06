@@ -10,7 +10,7 @@ char Func_4c5610(CEvent* e);   // 0x4c5610 event types that are stored separatel
 void Func_468190(CNodeRoute*); // 0x468190
 
 // 0x692740
-void* CTaskComplexGoToPointAndStandStillAndAchieveHeading::ControlSubTask(void* ped) {
+void* CTaskComplexGoToPointAndStandStillAndAchieveHeading::ControlSubTask(CPed* ped) {
     if (m_HasNewTarget & 1)
         return CreateFirstSubTask(ped);
     if (m_pSubTask->GetTaskType() == 0x384)
@@ -28,8 +28,8 @@ CNodeRoute* CNodeRoute::Func_692d60(char a0) {
 
 // a temporary event pauses the time limit
 // 0x692d80
-void CTaskComplexFollowNodeRoute::StopTimer(void* ev) {
-    if (!Func_4c5610((CEvent*)ev) && timerSet) {
+void CTaskComplexFollowNodeRoute::StopTimer(CEvent* ev) {
+    if (!Func_4c5610(ev) && timerSet) {
         timerReset = true;
         timerLength -= gTimeMs - timerStart;
     }

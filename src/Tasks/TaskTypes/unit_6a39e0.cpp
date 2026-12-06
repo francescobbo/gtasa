@@ -31,8 +31,8 @@ CTaskSimpleFall::~CTaskSimpleFall() {
 }
 
 // 0x6a3a90
-bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
-    CPed* ped = (CPed*)a;
+bool CTaskSimpleFall::MakeAbortable(CPed* a, int b, CEvent* c) {
+    CPed* ped = a;
     CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject, 0x7d);
     if (!anim) anim = GetAssociation(ped->m_rwObject, 0x7c);
     if (b == 2) {
@@ -44,7 +44,7 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
         return true;
     }
     if (b != 1 || c == 0) return false;
-    CEvent* ev = (CEvent*)c;
+    CEvent* ev = c;
     if ((ev->GetEventType() != 9 || 1.0f <= ped->m_fHealth) &&
         ev->GetEventType() != 0x42 && ev->GetEventPriority() != 0x47 && ev->GetEventType() != 0x5d)
         return false;
@@ -69,8 +69,8 @@ void CTaskSimpleFall::ProcessFall(CPed* ped) {
         CAnimBlendAssociation* a = FirstAssocWithFlag(((void*)rw), 0x10);
         CAnimBlendAssociation* e = 0;
         if (a && (a->animId == 0x7c || a->animId == 0x7d)) e = a;
-        else e = GetAssociation(((void*)rw), 0x7c);
-        if (!e) e = GetAssociation(((void*)rw), 0x7d);
+        else e = GetAssociation(rw, 0x7c);
+        if (!e) e = GetAssociation(rw, 0x7d);
         if (e) {
             if (!(Data_8a1e10 < e->blendAmount)) return;
             if (!(e->blendDelta >= 0.0f)) return;
@@ -88,8 +88,8 @@ void CTaskSimpleFall::ProcessFall(CPed* ped) {
         return;
     }
     if (((t & 0x10) || (int)t < 0) && (ped->m_nPedFlags & 1) && !((ped->m_nPedFlags >> 1) & 1)) {
-        CAnimBlendAssociation* anim = GetAssociation(((void*)rw), 0x7c);
-        if (!anim) anim = GetAssociation(((void*)rw), 0x7d);
+        CAnimBlendAssociation* anim = GetAssociation(rw, 0x7c);
+        if (!anim) anim = GetAssociation(rw, 0x7d);
         if (anim) {
             ped->field_470 &= ~0x10u;
             anim->speed = Data_8a1d44;
@@ -137,21 +137,21 @@ int CTaskComplexFallAndGetUp::IsFalling() {
 }
 
 // 0x6a3f30
-bool CTaskComplexFallAndGetUp::MakeAbortable(void* a, int b, void* c) {
-    if (b == 2) return m_pSubTask->MakeAbortable(a, 2, c);
-    CPed* ped = (CPed*)a;
+bool CTaskComplexFallAndGetUp::MakeAbortable(CPed* a, int b, CEvent* c) {
+    if (b == 2) return m_pSubTask->MakeAbortable((CPed*)((void*)a), 2, (CEvent*)((void*)c));
+    CPed* ped = a;
     if (ped->m_pedState != 0x3f && !(ped->field_474 & 0x40)) {
-        if (b == 1) return m_pSubTask->MakeAbortable(a, 1, c);
+        if (b == 1) return m_pSubTask->MakeAbortable((CPed*)((void*)a), 1, (CEvent*)((void*)c));
         if (m_pSubTask->GetTaskType() != 0xcf) {
             m_nFallDownTime = 0;
-            m_pSubTask->MakeAbortable(a, b, c);
+            m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
         }
     }
     return false;
 }
 
 // 0x6a3fc0
-void* CTaskComplexFallAndGetUp::CreateFirstSubTask(void* p) { return new CTaskSimpleFall(m_nFallAnimId, m_nFallAnimGroup, m_nFallDownTime); }
+void* CTaskComplexFallAndGetUp::CreateFirstSubTask(CPed* p) { return new CTaskSimpleFall(m_nFallAnimId, m_nFallAnimGroup, m_nFallDownTime); }
 
 // 0x6a4050
 CTask* CTaskComplexFallAndGetUp::Func_6a4050(int type) {
@@ -166,7 +166,7 @@ CTask* CTaskComplexFallAndGetUp::Func_6a4050(int type) {
 }
 
 // 0x6a4040
-void* CTaskComplexFallAndGetUp::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexFallAndGetUp::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a4140 target: ??0CTaskComplexFallAndStayDown@@QAE@HH@Z
 CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(int a0, int a1) {
@@ -189,22 +189,22 @@ CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(int a0) {
 }
 
 // 0x6a4220
-bool CTaskComplexFallAndStayDown::MakeAbortable(void* a, int b, void* c) {
-    if (b == 2) return m_pSubTask->MakeAbortable(a, 2, c);
+bool CTaskComplexFallAndStayDown::MakeAbortable(CPed* a, int b, CEvent* c) {
+    if (b == 2) return m_pSubTask->MakeAbortable((CPed*)((void*)a), 2, (CEvent*)((void*)c));
     if (b == 1) {
         bool r = false;
-        if (m_pSubTask->GetTaskType() != 0xcf) r = m_pSubTask->MakeAbortable(a, 1, c);
+        if (m_pSubTask->GetTaskType() != 0xcf) r = m_pSubTask->MakeAbortable((CPed*)((void*)a), 1, (CEvent*)((void*)c));
         return r;
     }
-    if (m_pSubTask->GetTaskType() != 0xcf) m_pSubTask->MakeAbortable(a, b, c);
+    if (m_pSubTask->GetTaskType() != 0xcf) m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
     return false;
 }
 
 // 0x6a42b0
-void* CTaskComplexFallAndStayDown::CreateFirstSubTask(void* p) { return new CTaskSimpleFall(field_c, field_10, 99999999); }
+void* CTaskComplexFallAndStayDown::CreateFirstSubTask(CPed* p) { return new CTaskSimpleFall(field_c, field_10, 99999999); }
 
 // 0x6a4330
-void* CTaskComplexFallAndStayDown::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexFallAndStayDown::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a4340
 void* CTaskComplexFallAndStayDown::Func_6a4340(int taskType) {

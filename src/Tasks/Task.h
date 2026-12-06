@@ -22,6 +22,7 @@ struct CTaskPoolSlot {
 }; // index = offset >> 7 (0x639be0)
 extern ObjectPool<CTaskPoolSlot>* g_taskPool; // 0xc018c0
 
+class CEvent;
 class CTask {
 public:
     void Func_639990(CTask* a0); // 0x639990 sets m_Parent (no caller)
@@ -31,8 +32,8 @@ public:
     virtual CTask* GetSubTask() = 0;   // CTaskComplex: m_pSubTask, CTaskSimple: NULL
     virtual bool IsSimple() = 0;       // CTaskSimple: true, CTaskComplex: false (see CTaskSimple::IsSimple and CTaskComplex::IsSimple)
     virtual int GetTaskType() = 0;     // a per-class constant
-    virtual void StopTimer(void* p) {} // 0x422370
-    virtual bool MakeAbortable(void* a, int b, void* c) = 0;
+    virtual void StopTimer(CEvent* p) {} // 0x422370
+    virtual bool MakeAbortable(CPed* a, int b, CEvent* c) = 0;
 
     static void* operator new(size_t size); // 0x639c00
     static void operator delete(void* p);   // 0x639c10
@@ -46,7 +47,7 @@ public:
     ~CTaskSimple();                   // 0x639a20
     CTask* GetSubTask() { return 0; } // 0x440ce0
     bool IsSimple() { return true; }  // 0x440cf0
-    virtual bool ProcessPed(void* p) = 0;
+    virtual bool ProcessPed(CPed* p) = 0;
     virtual bool SetPedPosition(void* p) { return false; } // 0x440d00
 };
 
@@ -56,11 +57,11 @@ public:
     ~CTaskComplex();                                                                           // 0x639a50
     CTask* GetSubTask() { return m_pSubTask; }                                                 // 0x422380
     bool IsSimple() { return false; }                                                          // 0x422390
-    bool MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c); } // 0x4223a0
+    bool MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); } // 0x4223a0
     virtual void SetSubTask(CTask* t);                                                         // 0x639ab0: replaces (deletes) m_pSubTask, sets t->parent
-    virtual void* CreateNextSubTask(void* p) = 0;
-    virtual void* CreateFirstSubTask(void* p) = 0;
-    virtual void* ControlSubTask(void* p) = 0;
+    virtual void* CreateNextSubTask(CPed* p) = 0;
+    virtual void* CreateFirstSubTask(CPed* p) = 0;
+    virtual void* ControlSubTask(CPed* p) = 0;
 
     CTask* m_pSubTask; // +0x8, owned (deleted by the dtor and SetSubTask)
 };

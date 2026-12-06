@@ -16,14 +16,14 @@ CTaskSimpleDrownInCar::CTaskSimpleDrownInCar() {}
 int CTaskSimpleDrownInCar::GetTaskType() { return 216; }
 
 // 0x652230
-bool CTaskSimpleDrownInCar::MakeAbortable(void* a, int b, void* c) { return false; }
+bool CTaskSimpleDrownInCar::MakeAbortable(CPed* a, int b, CEvent* c) { return false; }
 
 // 0x65a560 target: ??_GCTaskSimpleDrownInCar@@UAEPAXI@Z
 
 // the ped drowns: state 0x36, flag 0x200 off, a stat for the player, the player's vehicle flagged, a death event
 // 0x652250
-bool CTaskSimpleDrownInCar::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleDrownInCar::ProcessPed(CPed* p) {
+    CPed* ped = p;
     ped->SetPedState(0x36);
     ped->m_nPedFlags &= ~0x200u;
     if (ped == (CPed*)(char*)FindPlayerPed(-1))

@@ -73,7 +73,7 @@ void CPedGroup::Func_493c30(char a0) { field_2d0 = a0; }
 int CTaskSimpleSay::GetTaskType() { return 301; }
 
 // 0x493d20
-bool CTaskSimpleSay::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskSimpleSay::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 // 0x493dd0
 CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
@@ -129,7 +129,7 @@ CTaskSimplePause::CTaskSimplePause(int duration) {
 int CTaskSimplePause::GetTaskType() { return 202; }
 
 // 0x494120
-bool CTaskSimplePause::MakeAbortable(void* p0, int a1, void* p2) {
+bool CTaskSimplePause::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     field_8 = gTimeMs;
     field_c = -1;
     field_10 = 1;
@@ -140,7 +140,7 @@ bool CTaskSimplePause::MakeAbortable(void* p0, int a1, void* p2) {
 // interval at +0x14; true once it ran out. CTaskSimplePause's ProcessPed (vtable 0x8a3b34 slot 7):
 // the ped argument is unused but popped (ret 4)
 // 0x494140
-bool CTaskSimplePause::ProcessPed(void*) {
+bool CTaskSimplePause::ProcessPed(CPed*) {
     if (!field_10) {
         this->field_8 = gTimeMs;
         this->field_c = this->m_PauseIntervalMs;
@@ -174,8 +174,8 @@ CTask* CTaskSimpleHandsUp::Clone() { return new CTaskSimpleHandsUp(m_durationMs)
 CTask* CTaskSimpleSay::Clone() { return new CTaskSimpleSay(m_GlobalSpeechContext, m_Duration); }
 
 // 0x493d30
-bool CTaskSimpleSay::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleSay::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (!m_Timer.set) {
         m_Timer.start = (unsigned)gTimeMs;
         m_Timer.length = m_Duration;

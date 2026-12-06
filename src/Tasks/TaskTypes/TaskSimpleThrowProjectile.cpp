@@ -50,7 +50,7 @@ CTaskSimpleThrowProjectile::~CTaskSimpleThrowProjectile() {
 }
 
 // 0x63f390
-bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
+bool CTaskSimpleThrowProjectile::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2) {
         if (m_Anim) {
             m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
@@ -60,9 +60,9 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
         return true;
     }
     if (c) {
-        unsigned char* o = (unsigned char*)c;
-        int r = ((int(__thiscall*)(void*))(*(void***)c)[1])(c);
-        if (r == 9 && ((o[0x40] && o[0xc]) || (o[0x25] & 2))) {
+        CEvent* o = c;
+        int r = ((int(__thiscall*)(void*))(*(void***)c)[1])(((void*)c));
+        if (r == 9 && ((((unsigned char*)o)[0x40] && ((unsigned char*)o)[0xc]) || (((unsigned char*)o)[0x25] & 2))) {
             if (m_Anim) {
                 m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
                 m_Anim->blendDelta = g_8a2590;
@@ -75,8 +75,8 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
 }
 
 // 0x64c2b0
-bool CTaskSimpleThrowProjectile::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleThrowProjectile::ProcessPed(CPed* p) {
+    CPed* ped = p;
     CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
     if (m_bIsFinished || !((wi->flags >> 8) & 1))
         return true;

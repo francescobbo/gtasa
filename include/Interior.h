@@ -26,6 +26,8 @@ struct CInteriorGotoPt {
 };
 typedef char CInteriorGotoPt_size_check[sizeof(CInteriorGotoPt) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
+class CEntity;
+struct FurnitureItem;
 // Interior_c (size 0x794, 8 of them at the start of InteriorManager_c, see InteriorMgr.h); names from gta-reversed
 // (Interior/Interior_c.h) wherever the behaviour agrees, the layout from the accesses of the units 0x5a6240 and 0x5a74b0.
 // +0xc the group, +0x14 the interior effect's tEffectInterior (width / depth / height at +2/+3/+4), +0x18 matrix,
@@ -46,8 +48,8 @@ public:
     void FindBoundingBox(int param_2, int param_3, int* param_4, int* param_5, int* param_6, int* param_7, int param_8);                                         // 0x5a7870
     int PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int* p10, int* p11, int* p12, int* p13, unsigned int* p14, unsigned int* p15); // 0x5a8890
     int PlaceFurnitureInCorner(int p2, int p3, int p4, float p5, int p6, int p7, int p8, int* o1, int* o2, int* o3, unsigned int* o4, unsigned int* o5);                // 0x5a8aa0
-    void Lounge_AddChairInfo(int param_2, int param_3, unsigned int param_4);                                                                                        // 0x5ad370
-    void Lounge_AddSofaInfo(int param_2, int param_3, unsigned int param_4);                                                                                        // 0x5ad470
+    void Lounge_AddChairInfo(int param_2, int param_3, CEntity* param_4);                                                                                        // 0x5ad370
+    void Lounge_AddSofaInfo(int param_2, int param_3, CEntity* param_4);                                                                                        // 0x5ad470
     unsigned int Office_PlaceEdgeFillers(int, int, int, int, int);                                                                                                       // 0x5af210
     void Office_FurnishEdges();                                                                                                                                      // 0x5af740
     void Office_FurnishCenter();                                                                                                                                      // 0x5afc30
@@ -55,7 +57,7 @@ public:
     unsigned int Shop_Place3PieceUnit(int, int, int, int, int);                                                                                                       // 0x5afe70
     void CalcExitPts();                                                                                                                                      // 0x5a7a40
     // methods the units 0x5a6240 / 0x5a74b0 wrote as per-unit views (ecx = the interior at every call site)
-    int GetFurnitureEntity(int e);                                                                                                                      // 0x5a6830 the list node (m_list) whose +8 is e, or 0
+    int GetFurnitureEntity(CEntity* e);                                                                                                                      // 0x5a6830 the list node (m_list) whose +8 is e, or 0
     unsigned char GetTileStatus(int x, int y);                                                                                                                 // 0x5a6d90 the tile (1 outside the grid)
     int GetNumEmptyTiles(int x, int y, int dir, int run);                                                                                                         // 0x5a6de0 free steps in a direction
     void Func_5a6f00(int param_2, int param_3, int param_4);                                                                                                 // 0x5a6f00
@@ -66,7 +68,7 @@ public:
     bool FindEmptyTiles(int param_1, int param_2, int* param_3, int* param_4);                                                                                  // 0x5a70f0
     unsigned int AddInteriorInfo(unsigned char, float, float, int, unsigned int);                                                                                // 0x5a7330
     int IsPtInside(float*, float, float, float);                                                                                                            // 0x5a6860 point inside the box
-    unsigned char GetBoundingBox(int r, CVector* corners);                                                                                                           // 0x5a95f0 the world corners of the cells a record covers
+    unsigned char GetBoundingBox(FurnitureItem* r, CVector* corners);                                                                                                           // 0x5a95f0 the world corners of the cells a record covers
     unsigned int Office_PlaceDesk(int, float, float, unsigned int, unsigned int, int);                                                                            // 0x5af3d0
     unsigned int IsVisible();                                                                                                                              // 0x5a8200
     unsigned int Office_PlaceDeskQuad(unsigned int param_2, int param_3, float param_4, int param_5);                                                                 // 0x5afb50

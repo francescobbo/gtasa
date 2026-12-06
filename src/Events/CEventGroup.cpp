@@ -8,7 +8,7 @@
 // units.txt row 0x4b2a30-0x4b31b9: CEventGroup (RTTI, vtable 0x8a4500).
 
 // 0x4b2a30
-CEventGroup::CEventGroup(void* ped) : m_pPed(ped), m_count(0) {
+CEventGroup::CEventGroup(CPed* ped) : m_pPed((void*)ped), m_count(0) {
     for (int i = 0; i < 16; i++)
         m_events[i] = 0;
 }
@@ -79,7 +79,7 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
         CEvent* n = e->Clone();
         n->field_8 = flag;
         if (m_pPed)
-            n->ReportCriminalEvent(m_pPed);
+            n->ReportCriminalEvent((CPed*)m_pPed);
         m_events[m_count] = n;
         m_count++;
         return n;
@@ -150,7 +150,7 @@ void CEventGroup::Compact() {
 void CEventGroup::RemoveInvalidEvents(bool onlyScript) {
     for (int i = 0; i < m_count; i++) {
         CEvent* e = m_events[i];
-        if (e && (!(char)e->IsValid(m_pPed) || (onlyScript && e->GetEventType() != 0x20))) {
+        if (e && (!(char)e->IsValid((CPed*)m_pPed) || (onlyScript && e->GetEventType() != 0x20))) {
             delete e;
             m_events[i] = 0;
         }
@@ -208,12 +208,12 @@ void CEventGroup::AddToEventHandler(char* group) {
 extern float Func_4b37b0(float a, float b); // 0x4b37b0
 
 // 0x4b3030
-float CEventGroup::Func_4b3030(void* entity, CVector* pos) {
+float CEventGroup::Func_4b3030(CPed* entity, CVector* pos) {
     float total = 0.0f;
     for (int i = 0; i < m_count; i++) {
         CEvent* e = m_events[i];
-        if (e->GetSourceEntity() == entity || entity == 0) {
-            float level = ((CEventEditableResponse*)e)->Func_4ba280((CPed*)entity, pos);
+        if (e->GetSourceEntity() == (void*)entity || entity == 0) {
+            float level = ((CEventEditableResponse*)e)->Func_4ba280(entity, pos);
             if (level > 0.0f) {
                 total += Func_4b37b0(total, level);
             }
@@ -226,7 +226,7 @@ float CEventGroup::Func_4b3030(void* entity, CVector* pos) {
 CEventGroup::~CEventGroup() { Flush(false); }
 
 // 0x4b3130
-void CEventGroup::CopyToPed(char* ped) {
+void CEventGroup::CopyToPed(CEntity* ped) {
     CEventGroup* g = ((CPed*)ped)->m_intelligence->GetEventGroup();
     for (int i = 0; i < m_count; i++) {
         CEvent* c = (m_events[i])->Clone();

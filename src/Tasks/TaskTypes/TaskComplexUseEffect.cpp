@@ -42,15 +42,15 @@ CTaskComplexUseEffect::~CTaskComplexUseEffect() {
 // into a running sub task 0x393 within 2.25 of its point, its other ped near too and in state 1,
 // keeps the effect from being used again
 // 0x654610
-bool CTaskComplexUseEffect::MakeAbortable(void* ped, int prio, void* event) {
-    if (!m_pSubTask->MakeAbortable(ped, prio, event))
+bool CTaskComplexUseEffect::MakeAbortable(CPed* ped, int prio, CEvent* event) {
+    if (!m_pSubTask->MakeAbortable((CPed*)((void*)ped), prio, (CEvent*)((void*)event)))
         return false;
-    GetPedAttractorManager()->Func_60a630((CPed*)ped, m_PedAttractor);
+    GetPedAttractorManager()->Func_60a630(ped, m_PedAttractor);
     m_PedAttractor = 0;
     m_Ped = 0;
     if (event && m_pSubTask->GetTaskType() == 0x393) {
         CTask* sub = m_pSubTask;
-        int t = ((CEvent*)event)->GetEventType();
+        int t = event->GetEventType();
         if (t == 2 || t == 3) {
             CEntity* p = (CEntity*)ped;
             CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -77,22 +77,22 @@ bool CTaskComplexUseEffect::MakeAbortable(void* ped, int prio, void* event) {
 
 // the attractor's next task while the ped still holds it
 // 0x654750
-void* CTaskComplexUseEffect::CreateNextSubTask(void* ped) {
+void* CTaskComplexUseEffect::CreateNextSubTask(CPed* ped) {
     if (!m_PedAttractor)
         return 0;
     CPedAttractor* a = m_PedAttractor;
-    if (GetPedAttractorManager()->Func_608260((CPed*)ped, m_2dFx, m_Entity) != a)
+    if (GetPedAttractorManager()->Func_608260(ped, m_2dFx, m_Entity) != a)
         return 0;
-    return (a)->GetTaskForPed((CPed*)ped);
+    return (a)->GetTaskForPed(ped);
 }
 
 // registers the ped at the effect's attractor (none when used up, or a lone effect without a script
 // index): its task, else a CTaskSimpleNone
 // 0x654790
-void* CTaskComplexUseEffect::CreateFirstSubTask(void* ped) {
+void* CTaskComplexUseEffect::CreateFirstSubTask(CPed* ped) {
     if (m_Ped)
         m_Ped->CleanUpOldReference((CEntity**)&m_Ped);
-    m_Ped = (CPed*)ped;
+    m_Ped = ped;
     if (ped)
         ((CEntity*)ped)->RegisterReference((CEntity**)&m_Ped);
     if (m_bAbort)
@@ -100,23 +100,23 @@ void* CTaskComplexUseEffect::CreateFirstSubTask(void* ped) {
     else if (!m_Entity && Func_7297f0(m_2dFx) < 0)
         m_PedAttractor = 0;
     else if (m_Entity)
-        m_PedAttractor = GetPedAttractorManager()->RegisterPedWithAttractor((CPed*)ped, m_2dFx, m_Entity, m_MoveState);
+        m_PedAttractor = GetPedAttractorManager()->RegisterPedWithAttractor(ped, m_2dFx, m_Entity, m_MoveState);
     else
-        m_PedAttractor = GetPedAttractorManager()->RegisterPedWithAttractor((CPed*)ped, m_2dFx, 0, m_MoveState);
+        m_PedAttractor = GetPedAttractorManager()->RegisterPedWithAttractor(ped, m_2dFx, 0, m_MoveState);
     if (m_PedAttractor)
-        return (m_PedAttractor)->GetTaskForPed((CPed*)ped);
+        return (m_PedAttractor)->GetTaskForPed(ped);
     return new CTaskSimpleNone();
 }
 
 // cops drop the effect when the player is wanted and 0x57c1b0 agrees (and the sub task aborts)
 // 0x654890
-void* CTaskComplexUseEffect::ControlSubTask(void* ped) {
-    if (*(int*)((char*)ped + 0x598) == 6 && FindPlayerWanted(-1)->m_WantedLevel && FindPlayerWanted(-1)->CanCopJoinPursuit(ped) && m_pSubTask->MakeAbortable(ped, 1, 0)) {
-        GetPedAttractorManager()->Func_60a630((CPed*)ped, m_PedAttractor);
+void* CTaskComplexUseEffect::ControlSubTask(CPed* ped) {
+    if (ped->m_pedType == 6 && FindPlayerWanted(-1)->m_WantedLevel && FindPlayerWanted(-1)->CanCopJoinPursuit(((void*)ped)) && m_pSubTask->MakeAbortable((CPed*)((void*)ped), 1, 0)) {
+        GetPedAttractorManager()->Func_60a630(ped, m_PedAttractor);
         return 0;
     }
     if (m_PedAttractor)
-        return (m_PedAttractor)->GetTaskForPed((CPed*)ped);
+        return (m_PedAttractor)->GetTaskForPed(ped);
     return CreateFirstSubTask(ped);
 }
 

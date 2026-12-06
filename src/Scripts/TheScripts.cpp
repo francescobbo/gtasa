@@ -2095,7 +2095,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         }
         case 0x97c: // audio 0x5134c0 (slot param 0 - 1, object handle param 1)
             CollectParameters(2);
-            gAudio3_97c.AttachMissionAudioToPhysical((unsigned char)(gScriptParams[0].iParam - 1), (char*)gObjectPool->GetAtRef(gScriptParams[1].iParam));
+            gAudio3_97c.AttachMissionAudioToPhysical((unsigned char)(gScriptParams[0].iParam - 1), gObjectPool->GetAtRef(gScriptParams[1].iParam));
             return 0;
         case 0x96f: { // condition: vehicle (handle) model info +0x4a record bit 26 of 0xcacaf4
             CollectParameters(1);
@@ -2231,7 +2231,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
                 return 0;
             t = tm->GetTaskSecondary(0);
             ((CTaskSimpleHoldEntity*)t)->DropEntity(p, flag != 0);
-            t->MakeAbortable((char*)p, 1, 0);
+            t->MakeAbortable(p, 1, 0);
             return 0;
         }
         case 0x96b: // 0x4a1210
@@ -2399,7 +2399,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
                 gScriptParams[0].iParam = GetScriptThingHandle_488ad0(h, 7);
                 if (missionCleanup) {
                     MissionCleanUp.Add(gScriptParams[0].iParam, 9);
-                    gScriptModels.Add(gScriptParams[0].iParam, 3, (intptr_t)this);
+                    gScriptModels.Add(gScriptParams[0].iParam, 3, this);
                 }
             }
             StoreParameters(1);
@@ -3632,8 +3632,8 @@ void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n
                  int n6); // 0x6cc080
 void Func_6cbfa0(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6,
                  char flag);                                          // 0x6cbfa0
-bool IsVehicleStopped(char* veh);                                       // 0x48b730
-__declspec(noinline) bool IsVehicleStopped(char* veh);                     // 0x48b730
+bool IsVehicleStopped(CVehicle* veh);                                       // 0x48b730
+__declspec(noinline) bool IsVehicleStopped(CVehicle* veh);                     // 0x48b730
 short FindGarageIndex(const char* name);                              // 0x44a550
 void ClearGarageFlag2(short garage);                                  // 0x44abc0
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
@@ -4084,7 +4084,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
                 if (((CPed*)((char*)p))->IsPlayer())
                     gCamera.TakeControl(0, (unsigned short)gScriptParams[1].iParam, (unsigned short)gScriptParams[2].iParam, 1);
                 else
-                    gCamera.TakeControl(((char*)p), (unsigned short)gScriptParams[1].iParam, (unsigned short)gScriptParams[2].iParam, 1);
+                    gCamera.TakeControl((CPhysical*)((char*)p), (unsigned short)gScriptParams[1].iParam, (unsigned short)gScriptParams[2].iParam, 1);
             }
             return 0;
         }
@@ -4111,7 +4111,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
             CollectParameters(3);
             CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             if (((char*)v))
-                gCamera.TakeControl(((char*)v), (unsigned short)gScriptParams[1].iParam, (unsigned short)gScriptParams[2].iParam, 1);
+                gCamera.TakeControl((CPhysical*)((char*)v), (unsigned short)gScriptParams[1].iParam, (unsigned short)gScriptParams[2].iParam, 1);
             return 0;
         }
         case 0x18d: // 4 parameters read, the first stored back unchanged
@@ -4505,7 +4505,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
         }
         case 0x1c1: // condition: vehicle (handle) 0x48b730 (stopped)
             CollectParameters(1);
-            UpdateCompareFlag(IsVehicleStopped((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam)));
+            UpdateCompareFlag(IsVehicleStopped((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam)));
             return 0;
         case 0x1e3: { // big message with a number (text, number param 0, time param 1, style param 2 - 1)
             char key[8];
@@ -4888,7 +4888,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
                 if (name[i] >= 'A' && name[i] <= 'Z')
                     name[i] += 0x20;
             RequestSpecialChar(gScriptParams[0].iParam, name, 0xc);
-            gScriptModels.Add(gScriptParams[0].iParam + 0x122, 2, (intptr_t)this);
+            gScriptModels.Add(gScriptParams[0].iParam + 0x122, 2, this);
             return 0;
         }
         case 0x23d: // has special character loaded (slot)
@@ -4900,7 +4900,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
             CollectParameters(1);
             int m = ModelParam_b3(gScriptParams[0].iParam);
             RequestModel_408b00(m, 0xc);
-            gScriptModels.Add(m, 2, (intptr_t)this);
+            gScriptModels.Add(m, 2, this);
             return 0;
         }
         case 0x248: // has model loaded
@@ -4910,7 +4910,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
         case 0x249: { // mark model as no longer needed
             CollectParameters(1);
             int m = ModelParam_b3(gScriptParams[0].iParam);
-            if (gScriptModels.Remove(m, 2, (intptr_t)this))
+            if (gScriptModels.Remove(m, 2, this))
                 ClearModelFlag4(m);
             return 0;
         }
@@ -5141,7 +5141,7 @@ char CRunningScript::ProcessCommands600To699(int command) {
         case 0x296: // unload special character (slot)
             CollectParameters(1);
             gScriptParams[0].iParam--;
-            if (gScriptModels.Remove(gScriptParams[0].iParam + 0x122, 2, (intptr_t)this))
+            if (gScriptModels.Remove(gScriptParams[0].iParam + 0x122, 2, this))
                 SetSpecialCharDeletable(gScriptParams[0].iParam);
             return 0;
         case 0x29b: { // create object no offset (model, x, y, z) -> object handle
@@ -6138,7 +6138,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
             CEntity* e = (CEntity*)ent;
             float* cur = e->m_matrix ? (float*)&e->m_matrix->pos : (float*)&e->m_placement;
             float pos[3] = {cur[0], cur[1], cur[2]};
-            gScriptParams[0].iParam = g_bff250.StartScriptFire((CVector*)pos, ((char*)ent), 0.8f, 1, 0, 1);
+            gScriptParams[0].iParam = g_bff250.StartScriptFire((CVector*)pos, ent, 0.8f, 1, 0, 1);
             StoreParameters(1);
             return 0;
         }
@@ -7636,7 +7636,7 @@ void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, floa
 }
 
 extern float gTimeStep;                       // 0xc0fd50
-CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 // a ped (or the vehicle it is in) standing still
 // 0x48b640
 bool IsPedStopped(CPed* ped_) {
@@ -7647,8 +7647,8 @@ bool IsPedStopped(CPed* ped_) {
         return false;
     }
     if (ped->IsPlayer()) {
-        if (GetAssociation((char*)ped->m_rwObject,6) || GetAssociation((char*)ped->m_rwObject,7) ||
-            GetAssociation((char*)ped->m_rwObject,0x74) || GetAssociation((char*)ped->m_rwObject,0x76))
+        if (GetAssociation(ped->m_rwObject,6) || GetAssociation(ped->m_rwObject,7) ||
+            GetAssociation(ped->m_rwObject,0x74) || GetAssociation(ped->m_rwObject,0x76))
             return false;
     }
     if (ped->m_nMoveState < 4 && !(ped->m_nPedFlags & 0x600) && ((*(char*)&ped->m_nPedFlags) & 1) && // sic: byte read (0x48b640 matches)
@@ -7663,7 +7663,7 @@ extern float gTimeStep;                                    // 0xc0fd50
 extern float gTimeStepMin;                                 // 0xc0fd48
 // a vehicle is stopped: its speed (+0xd4) at most 0.01 of the (smaller of the two) time steps
 // 0x48b730
-bool IsVehicleStopped(char* veh) {
+bool IsVehicleStopped(CVehicle* veh) {
     float s = ((CPhysical*)veh)->m_movedDistance;
     *(float*)&veh = gTimeStepMin < gTimeStep ? gTimeStepMin : gTimeStep; // the original reuses the parameter's slot
     return s <= *(float*)&veh * 0.009999999776482582;
@@ -9942,14 +9942,14 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
             ReadTextLabel(name, 0x10);
             int b = CAnimManager::GetAnimationBlockIndex(name);
             RequestAnim(b, 4);
-            gScriptModels.Add(b, 1, (intptr_t)this);
+            gScriptModels.Add(b, 1, this);
             return 0;
         }
         case 0x4ef: { // remove animation (block name)
             char name[16];
             ReadTextLabel(name, 0x10);
             int b = CAnimManager::GetAnimationBlockIndex(name);
-            if (b != -1 && gScriptModels.Remove(b, 1, (intptr_t)this))
+            if (b != -1 && gScriptModels.Remove(b, 1, this))
                 Func_490ed0(b);
             return 0;
         }
@@ -11302,7 +11302,7 @@ void CRunningScript::CarInAreaCheckCommand(int command) {
     bool is3d = (command == 0xb1 || command == 0x1ac);
     CollectParameters(is3d ? 8 : 6);
     CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-    bool stoppedFail = (command == 0x1ab || command == 0x1ac) && !IsVehicleStopped((char*)veh);
+    bool stoppedFail = (command == 0x1ab || command == 0x1ac) && !IsVehicleStopped(veh);
 
     float x1 = gScriptParams[1].fParam;
     float y1 = gScriptParams[2].fParam;

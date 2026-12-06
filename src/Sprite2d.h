@@ -24,7 +24,7 @@ public:
     void DrawWithBilinearOffset(const CRect& rc, const CRGBA& c); // 0x757f40 (gta-reversed, by behaviour)
     void Func_758050(const CRect& rc, const CRGBA& bl, const CRGBA& br,
                      const CRGBA& tl, const CRGBA& tr); // 0x758050
-    void Func_757fb0(int p0, CRGBA c, float x1, float y1, float x2, float y2,
+    void Func_757fb0(CRect* p0, CRGBA c, float x1, float y1, float x2, float y2,
                      float x3, float y3, float x4, float y4); // 0x757fb0
 };
 typedef char CSprite2d_size_check[sizeof(CSprite2d) == 0x4 || sizeof(void*) != 4 ? 1 : -1];

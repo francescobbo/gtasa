@@ -28,8 +28,8 @@ CEventPlayerCommandToGroup::~CEventPlayerCommandToGroup() {
 }
 
 // 0x4b9ec0
-bool CEventPlayerCommandToGroup::AffectsPedGroup(void* group) {
-    CPedGroupMembership* m = &((CPedGroup*)group)->membership;
+bool CEventPlayerCommandToGroup::AffectsPedGroup(CPedGroup* group) {
+    CPedGroupMembership* m = &group->membership;
     CPed* leader = m->GetLeader();
     if (!leader || !leader->IsPlayer())
         return false;

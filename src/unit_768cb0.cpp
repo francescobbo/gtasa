@@ -273,7 +273,7 @@ void UpdateBullets_768e40() {
                     } else {
                         ((CVehicle*)hit)->InflictDamage(r->owner, r->weapon, (float)r->damage, cp.point);
                         if (r->weapon == 0x25)
-                            g_bff250.StartFire(hit, r->owner, 0.8f, 1, 7000, 100);
+                            g_bff250.StartFire((CPhysical*)hit, r->owner, 0.8f, 1, 7000, 100);
                         else if (gCamera.IsSphereVisible(&cp.point, 1.0f))
                             gFx.AddBulletImpact(&cp.point, &cp.normal, cp.surfaceB, 8,
                                                 Func_5b5f80(cp.field_24[1], 0.5f));
@@ -1304,7 +1304,7 @@ void Func_76d130() {
                         r->flag = 1;
                     }
                 } else
-                    g_bff250.StartFire((char*)p, r->owner, 0.8f, 1, 7000, 100);
+                    g_bff250.StartFire((CPhysical*)p, r->owner, 0.8f, 1, 7000, 100);
             } while (k > 0);
         }
         if (r->weaponType == 0x29) {
@@ -1831,7 +1831,7 @@ float EvaluateTargetForHeatSeekingMissile_76b(CEntity* e, CVector* pos, CVector*
 }
 
 // ---- CWeapon::Update (callees by address; owner / info layouts by offset)
-CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 extern unsigned char gPlayerIndex;                             // 0xc100bc
 static inline void ReloadSound_770(CPed* owner, unsigned t, int ev) {
     if (t && gPrevTimeInMs < t && t <= gTimeMs)
@@ -1867,9 +1867,9 @@ void CWeapon::Update(CPed* ped) {
                     if (!(gPlayerInfos[gPlayerIndex].m_bFastReload &&owner->IsPlayer())) {
                         viaAnim = true;
                         int id = ((info->flags >> 12) & 1) ? 0xe2 : 0;
-                        CAnimBlendAssociation* anim = GetAssociation((char*)ped->m_rwObject, id);
+                        CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject, id);
                         if (!anim)
-                            anim = GetAssociation((char*)ped->m_rwObject, info->GetCrouchReloadAnimationID());
+                            anim = GetAssociation(ped->m_rwObject, info->GetCrouchReloadAnimationID());
                         bool busy = ped->m_intelligence->GetTaskUseGun() != 0;
                         if (anim) {
                             float t = (float)(info->Func_76d590((ped->m_nPedFlags >> 26) & 1) * 0.001f);
@@ -1984,7 +1984,7 @@ void CVehicle::DoDriveByShootings() {
         else
             id = -1;
         if (id >= 0) {
-            CAnimBlendAssociation* anim = GetAssociation((char*)ped->m_rwObject, id);
+            CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject, id);
             if (!anim || !(0.0f <= anim->blendDelta))
                 anim = CAnimManager::BlendAnimation(ped->m_rwObject, group, id, 16.0f);
             if (anim && ((anim->flags & 1) || !(anim->blendAmount > 0.9900000095367432)))
@@ -2004,14 +2004,14 @@ void CVehicle::DoDriveByShootings() {
         else
             weapon->inClip = clip;
     }
-    CAnimBlendAssociation* anim = GetAssociation((char*)ped->m_rwObject, leftAnim);
+    CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject, leftAnim);
     if (anim)
         anim->blendDelta = -8.0f;
-    anim = GetAssociation((char*)ped->m_rwObject, rightAnim);
+    anim = GetAssociation(ped->m_rwObject, rightAnim);
     if (anim)
         anim->blendDelta = -8.0f;
     if (ownAnims)
-        anim = GetAssociation((char*)ped->m_rwObject, backAnim);
+        anim = GetAssociation(ped->m_rwObject, backAnim);
     if (anim)
         anim->blendDelta = -8.0f;
 }
@@ -2154,7 +2154,7 @@ L832:
     type = evt.m_nAnimID;
     if ((unsigned)(type - 0x1c) <= 3) {
         clump = ped->m_rwObject;
-        assoc = GetAssociation((char*)clump, type);
+        assoc = GetAssociation(clump, type);
         if (!assoc) assoc = CAnimManager::AddAnimation(((char*)clump), evt.m_nAnimGroup, type);
         assoc->blendAmount = 0.0f;
         assoc->blendDelta = evt.m_fAnimBlend;

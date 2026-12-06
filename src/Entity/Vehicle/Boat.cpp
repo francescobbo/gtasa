@@ -87,7 +87,7 @@ int CVehicle::GetNumContactWheels() { return 4; }
 void CVehicle::VehicleDamage(float impulse, unsigned short piece, CEntity* damager, CVector* position, CVector* normal, int weapon) {}
 
 // 0x6f11a0
-void CBoat::ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4) {}
+void CBoat::ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, int a4) {}
 
 // 0x6f1220
 bool CBoat::IsComponentPresent(int a0) { return true; }

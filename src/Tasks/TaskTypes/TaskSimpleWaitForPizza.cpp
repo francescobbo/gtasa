@@ -8,7 +8,7 @@
 int CTaskSimpleWaitForPizza::GetTaskType() { return 239; }
 
 // 0x654ed0
-bool CTaskSimpleWaitForPizza::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskSimpleWaitForPizza::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleWaitForPizza::CTaskSimpleWaitForPizza for 0x654ea0
@@ -21,7 +21,7 @@ CTask* Emit_CTaskSimpleWaitForPizza_ctor() {
 
 // starts a 2000 ms wait on the first call; field_11 restarts it; done when the time is up
 // 0x654ef0
-bool CTaskSimpleWaitForPizza::ProcessPed(void* ped) {
+bool CTaskSimpleWaitForPizza::ProcessPed(CPed* ped) {
     bool r = false;
     if (!field_10) {
         field_8 = gTimeMs;

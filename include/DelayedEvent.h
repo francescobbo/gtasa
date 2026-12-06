@@ -20,7 +20,7 @@ struct CDelayedGroupEvent {                                                   //
     CDelayedGroupEvent();                                                     // 0x4b3b40
     ~CDelayedGroupEvent();                                                    // 0x4ba440
     void Flush();                                                             // 0x4b3b60 the same as the dtor
-    void Set(class CPed* ped, void* a, class CEvent* e, int delay);           // 0x4b3ba0
+    void Set(class CPed* ped, CPedGroup* a, class CEvent* e, int delay);           // 0x4b3ba0
     void Process();                                                           // 0x4ba480 a group event with a clone of the event for the ped's group once due
     class CEntity* field_0;                                                   // +0x0 ped (a counted reference; Set stores its CPed*)
     void* field_4;                                                            // +0x4 the group (Func_4c0c00 stores its void* group; 0x4b3ba0)

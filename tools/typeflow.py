@@ -77,6 +77,8 @@ def class_of(t):
     if pt.kind != T.RECORD:
         return None
     d = pt.get_declaration()
+    if pt.get_num_template_arguments() > 0:
+        return None  # a template instance has no plain name to declare a variable with
     if not d.spelling or d.semantic_parent is None or d.semantic_parent.kind not in (
             K.TRANSLATION_UNIT, K.NAMESPACE, K.LINKAGE_SPEC):
         return None
@@ -118,7 +120,7 @@ def literal(c):
 def scan(entry):
     """One unit: {'slots': {key: info}, 'flows': [(source, slot)], 'uses': [(slot, class)], 'poison': {slot: why},
     'addr': {usr: address}, 'bases': {class: [bases]}}. A source is a slot key or ('C', class)."""
-    res = dict(slots={}, flows=set(), uses=set(), poison={}, addr={}, bases={}, rtype={}, err=None)
+    res = dict(slots={}, flows=collections.Counter(), uses=set(), poison={}, addr={}, bases={}, rtype={}, family={}, kinds={}, err=None)
     try:
         args = [a for a in entry["arguments"][1:] if a != "-c"]
         src = args.pop()
@@ -152,6 +154,44 @@ def scan(entry):
             res["addr"][d.get_usr()] = m.group(1)
         if d.kind in FUNCS:
             res["rtype"][d.get_usr()] = d.result_type.get_canonical().spelling
+        if d.kind in (K.CXX_METHOD, K.DESTRUCTOR) and d.is_virtual_method():
+            fam = family_of(d)
+            if fam:
+                res["family"][d.get_usr()] = fam
+
+    fam_cache = {}
+
+    def family_of(m):
+        """A virtual method and its overrides are one function for the types: `V:<root class>::<name>/<n>`,
+        the root being the furthest base that declares a virtual method of that name and parameter count."""
+        u = m.get_usr()
+        if u in fam_cache:
+            return fam_cache[u]
+        try:
+            n = len(list(m.get_arguments()))
+        except Exception:  # noqa: BLE001
+            n = 0
+        root, cls, depth = None, m.semantic_parent, 0
+        if cls is not None:
+            cls = cls.get_definition() or cls
+        while cls is not None and depth < 16:
+            depth += 1
+            for c in cls.get_children():
+                if c.kind == m.kind and c.spelling == m.spelling and c.is_virtual_method():
+                    try:
+                        if len(list(c.get_arguments())) == n:
+                            root = cls.spelling
+                    except Exception:  # noqa: BLE001
+                        pass
+            nxt = None
+            for b in cls.get_children():
+                if b.kind == K.CXX_BASE_SPECIFIER:
+                    nxt = b.type.get_canonical().get_declaration()
+                    nxt = nxt.get_definition() or nxt  # the declaration can be a forward one: no members
+                    break
+            cls = nxt
+        fam_cache[u] = "V:%s::%s/%d" % (root, m.spelling, n) if root else None
+        return fam_cache[u]
 
     def slot_of_decl(d):
         """The key of the slot a declaration is, or None (typed, or not a slot)."""
@@ -272,7 +312,7 @@ def scan(entry):
         terms(e, ts)
         for t in ts:
             if t != dst:
-                res["flows"].add((t, dst))
+                res["flows"][(t, dst)] += 1
 
     def do_func(fn):
         note_addr(fn)
@@ -372,11 +412,20 @@ def scan(entry):
                 note_addr(x)
                 if x.is_definition():
                     do_func(x)
+            elif k == K.CLASS_TEMPLATE:
+                for m_ in kids(x):
+                    if m_.kind in FUNCS:
+                        note_addr(m_)
             elif k in (K.CLASS_DECL, K.STRUCT_DECL) and x.is_definition():
+                if x.spelling and depth == 0:
+                    res["kinds"][x.spelling] = "class" if k == K.CLASS_DECL else "struct"
                 if x.spelling:
                     bs = [b.type.get_canonical().get_declaration().spelling for b in kids(x)
                           if b.kind == K.CXX_BASE_SPECIFIER]
                     res["bases"][x.spelling] = [b for b in bs if b]
+                for m_ in kids(x):
+                    if m_.kind in FUNCS:
+                        note_addr(m_)
                 if depth < 3:
                     top(x, depth + 1)
             elif k in (K.NAMESPACE, K.LINKAGE_SPEC) and depth < 3:
@@ -385,7 +434,7 @@ def scan(entry):
                 note_addr(x)
 
     top(tu.cursor)
-    res["flows"] = sorted(res["flows"], key=str)
+    res["flows"] = sorted(res["flows"].items(), key=str)
     res["uses"] = sorted(res["uses"])
     return res
 
@@ -395,7 +444,9 @@ def main():
     db = json.load(open(DB))
     with multiprocessing.Pool(max(2, os.cpu_count() - 2)) as p:
         parts = p.map(scan, db, chunksize=2)
-    slots, flows, uses, poison, addr, bases, rtype = {}, set(), set(), {}, {}, {}, {}
+    slots, flows, uses, poison, addr, bases, rtype = {}, collections.Counter(), set(), {}, {}, {}, {}
+    family = {}
+    kinds_all = {}
     errs = 0
     for r in parts:
         if r["err"]:
@@ -403,6 +454,8 @@ def main():
             continue
         addr.update(r["addr"])
         rtype.update(r["rtype"])
+        family.update(r["family"])
+        kinds_all.update(r["kinds"])
         bases.update({k: v for k, v in r["bases"].items() if v or k not in bases})
     # one function = one address: P|usr|i and R|usr and G|usr become P|@addr|i ...
     usrs_of = collections.defaultdict(set)  # normalised function key -> its USRs
@@ -411,11 +464,13 @@ def main():
         kind, rest = key[0], key[2:]
         if kind == "P":
             u, i = rest.rsplit("|", 1)
-            g = "@" + addr[u] if u in addr else u
+            g = family[u] if u in family else ("@" + addr[u] if u in addr else u)
             usrs_of[g].add(u)
             return "P|%s|%s" % (g, i)
         if kind in "RG":
             g = "@" + addr[rest] if rest in addr else rest
+            if kind == "R" and rest in family:
+                g = family[rest]
             if kind == "R":
                 usrs_of[g].add(rest)
             return "%s|%s" % (kind, g)
@@ -429,9 +484,10 @@ def main():
             old = slots.get(n)
             if old is None or (info.get("defined") and not old.get("defined")):
                 slots[n] = dict(info, key=k)
-        for s, d in r["flows"]:
+        for (s, d), n in r["flows"]:
             s = tuple(s) if not isinstance(s, str) else norm(s)
-            flows.add((s, norm(d)))
+            if s != norm(d):
+                flows[(s, norm(d))] += n
         for s, c in r["uses"]:
             uses.add((norm(s), c))
         for s, why in r["poison"].items():
@@ -465,34 +521,56 @@ def main():
     TOP = "<several>"
     incoming = collections.defaultdict(list)
     outgoing = collections.defaultdict(list)
-    for s, d in flows:
-        incoming[d].append(s)
+    for (s, d), n in flows.items():
+        incoming[d].append((s, n))
         if isinstance(s, str):
             outgoing[s].append(d)
-    val = {}
-    work = collections.deque(sorted(incoming))
-    queued = set(work)
-    steps = 0
-    while work and steps < 5_000_000:
-        steps += 1
-        d = work.popleft()
-        queued.discard(d)
-        if d in poison:
-            continue
-        v = val.get(d)
-        for s in incoming[d]:
+
+    def is_a(c, base):
+        return base in anc.setdefault(c, ancestors(c))
+
+    def decide(d):
+        """The class of slot d from what flows in, by weight: the most specific class that covers at least 90 %
+        of the flows (itself and its subclasses), with at most max(1, 10 %) flows of anything else. A few odd
+        calls (a wrong declaration somewhere, a computed pointer) do not stop 300 others; they get a cast."""
+        tally = collections.Counter()
+        for s, n in incoming[d]:
             sv = s[1] if not isinstance(s, str) else (None if s in poison else val.get(s))
             if sv is None:
                 continue
-            if sv == OTHER:
-                sv = TOP
-            v = sv if v is None else lca(v, sv)
-        if v != val.get(d):
-            val[d] = v
-            for n in outgoing.get(d, ()):
-                if n not in queued:
-                    work.append(n)
-                    queued.add(n)
+            tally[TOP if sv == OTHER else sv] += n
+        total = sum(tally.values())
+        if not total:
+            return None, 0
+        cands = set()
+        for c in tally:
+            if c is not TOP:
+                cands.update(anc.setdefault(c, ancestors(c)))
+        best = None
+        for c in cands:
+            cov = sum(n for k, n in tally.items() if k is not TOP and is_a(k, c))
+            odd = total - cov
+            if cov * 10 >= total * 9 and (odd == 0 or (odd <= max(1, total // 10) and cov >= 5)):
+                depth = len(anc.setdefault(c, ancestors(c)))
+                if best is None or depth > best[0]:
+                    best = (depth, c, odd)
+        if best is None:
+            return TOP, 0
+        return best[1], best[2]
+
+    val, odd_of = {}, {}
+    for _ in range(40):
+        changed = 0
+        for d in incoming:
+            if d in poison:
+                continue
+            v, odd = decide(d)
+            if v != val.get(d):
+                val[d] = v
+                changed += 1
+            odd_of[d] = odd
+        if not changed:
+            break
     # slots nothing flows into: the single class their uses (or the slots they flow into) name
     use_of = collections.defaultdict(set)
     for s, c in uses:
@@ -544,7 +622,10 @@ def main():
         else:
             st, c = how.get(s, "flow"), val[s]
         summary[k][st] += 1
-        ev = sorted({(x[1] if not isinstance(x, str) else x) for x in incoming.get(s, [])})[:6]
+        tl = collections.Counter()
+        for x, n_ in incoming.get(s, []):
+            tl[x[1] if not isinstance(x, str) else x] += n_
+        ev = ["%s x%d" % (k_, n_) for k_, n_ in tl.most_common(6)]
         rows.append((s, k, st, c, info["file"], str(info["line"]), info["name"], info.get("fn", ""),
                      poison.get(s, ""), "; ".join(ev), "; ".join(sorted(use_of.get(s, ())))))
     with open(os.path.join(OUT, "slots.tsv"), "w") as o:
@@ -552,6 +633,8 @@ def main():
         for r in rows:
             o.write("\t".join(r) + "\n")
     # decisions for retypevar: locals, and parameters of functions defined in the tree
+    for u, fam in family.items():
+        usrs_of[fam].add(u)
     dec = dict(locals=[], params=[])
     groups = {}
     for s, info in slots.items():
@@ -566,7 +649,8 @@ def main():
         us = sorted(usrs_of.get(g, ()))
         if len({rtype.get(u) for u in us if u in rtype}) > 1:
             continue  # its declarations disagree on the return type: unify them first (tools/unifydecl.py)
-        dec["params"].append(dict(usrs=us, classes=classes))
+        dec["params"].append(dict(usrs=us, classes=classes, family=g if g.startswith("V:") else ""))
+    dec["kinds"] = kinds_all
     json.dump(dec, open(os.path.join(OUT, "decisions.json"), "w"), indent=0)
     if "--why" in a:
         name = a[a.index("--why") + 1]

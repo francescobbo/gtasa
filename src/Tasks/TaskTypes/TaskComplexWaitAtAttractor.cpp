@@ -14,14 +14,14 @@ CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(CPedAttractor* a0, int 
 int CTaskComplexWaitAtAttractor::GetTaskType() { return 234; }
 
 // 0x654970
-void* CTaskComplexWaitAtAttractor::CreateNextSubTask(void* p) { return 0; }
+void* CTaskComplexWaitAtAttractor::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x654980
 // Builds a 10 s CTaskSimpleStandStill (0x20 bytes) and returns it; null if the allocation fails.
-void* CTaskComplexWaitAtAttractor::CreateFirstSubTask(void*) { return new CTaskSimpleStandStill(10000, false, false, 8.0f); }
+void* CTaskComplexWaitAtAttractor::CreateFirstSubTask(CPed*) { return new CTaskSimpleStandStill(10000, false, false, 8.0f); }
 
 // 0x654a10
-void* CTaskComplexWaitAtAttractor::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexWaitAtAttractor::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // deleting dtor: annotated here because this unit emits the class's vtable
 // 0x65b5e0 target: ??_GCTaskComplexWaitAtAttractor@@UAEPAXI@Z

@@ -97,8 +97,8 @@ int CTaskSimpleGoToPoint::GetTaskType() { return 900; }
 // 0x691400 target: ??1CTaskSimpleGoTo@@UAE@XZ
 
 // 0x691410
-bool CTaskSimpleGoToPoint::MakeAbortable(void* a, int b, void* c) {
-    CPed* ped = (CPed*)a;
+bool CTaskSimpleGoToPoint::MakeAbortable(CPed* a, int b, CEvent* c) {
+    CPed* ped = a;
     Func_691350(ped);
     if (b != 1) {
         if (b != 2) {

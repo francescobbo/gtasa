@@ -50,8 +50,8 @@ CTaskComplexPartner::CTaskComplexPartner(const char* name, CPed* partner, bool b
 }
 
 // 0x6af070
-bool CTaskComplexPartnerChat::MakeAbortable(void* ped, int priority, void* event) {
-    if (!m_pSubTask->MakeAbortable(ped, priority, event))
+bool CTaskComplexPartnerChat::MakeAbortable(CPed* ped, int priority, CEvent* event) {
+    if (!m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)event)))
         return false;
     if (m_conversationEnabled && m_pedConversationLoaded) {
         Func_4f0270();
@@ -76,8 +76,8 @@ int CTaskComplexPartner::GetTaskType() { return 256; }
 
 bool Func_4f00a0(CPed* a, CPed* b); // 0x4f00a0 the two start a conversation
 // 0x6ae250
-void* CTaskComplexPartner::CreateFirstSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexPartner::CreateFirstSubTask(CPed* p) {
+    CPed* ped = p;
     // the +0x74.. fields are the chat subclass's (task id 0x4b4 = CTaskComplexPartnerChat)
     CTaskComplexPartnerChat* q = (CTaskComplexPartnerChat*)this;
     if (m_leadSpeaker && this->m_taskId == 0x4b4 && q->m_conversationEnabled) {
@@ -188,7 +188,7 @@ void CTaskComplexPartner::RemoveStreamedAnims() {
 }
 
 // 0x6ae760
-void* CTaskComplexPartnerDeal::CreateFirstSubTask(void* p0) { return CTaskComplexPartner::CreateFirstSubTask(p0); }
+void* CTaskComplexPartnerDeal::CreateFirstSubTask(CPed* p0) { return CTaskComplexPartner::CreateFirstSubTask((CPed*)((void*)p0)); }
 
 bool Func_686ed0(); // 0x686ed0 the gangs anim block is wanted
 
@@ -219,7 +219,7 @@ void* CTaskComplexPartnerDeal::GetPartnerSequence() {
 }
 
 // 0x6ae950
-void* CTaskComplexPartnerGreet::CreateFirstSubTask(void* p0) { return CTaskComplexPartner::CreateFirstSubTask(p0); }
+void* CTaskComplexPartnerGreet::CreateFirstSubTask(CPed* p0) { return CTaskComplexPartner::CreateFirstSubTask((CPed*)((void*)p0)); }
 
 // 0x6ae960
 void CTaskComplexPartnerGreet::StreamRequiredAnims() {
@@ -331,13 +331,13 @@ CTask* CTaskComplexChat::Clone() {
 }
 
 // 0x6af260
-void* CTaskComplexChat::CreateNextSubTask(void* p) { return 0; }
+void* CTaskComplexChat::CreateNextSubTask(CPed* p) { return 0; }
 
 // slot 9: the speaker says its line (+0x18) and, for the lines 0xa4, 0xa7, 0xa8, plays one of the
 // anims 0xa6-0xa8 (or a chat anim for 4 s), else a chat anim; the listener stands still
 // 0x6af270
-void* CTaskComplexChat::CreateFirstSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexChat::CreateFirstSubTask(CPed* p) {
+    CPed* ped = p;
     if (!m_ChatPartner)
         return 0;
     if (m_IsChatter) {
@@ -369,8 +369,8 @@ void* CTaskComplexChat::CreateFirstSubTask(void* p) {
 // slot 10: done (+0x1a, then the sub task aborted) when the partner's chat is further on (+0x14) or
 // both say the same side is done; the speaker is done once silent, and after 50 frames either way
 // 0x6af4f0
-void* CTaskComplexChat::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexChat::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     if (!m_ChatPartner)
         return 0;
     if (field_1a && m_pSubTask->MakeAbortable(ped, 1, 0))
@@ -430,7 +430,7 @@ CTaskComplexWalkAlongsidePed::~CTaskComplexWalkAlongsidePed() {
 }
 
 // 0x6af7b0
-bool CTaskComplexWalkAlongsidePed::MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c) != 0; }
+bool CTaskComplexWalkAlongsidePed::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)) != 0; }
 
 // 0x6af7e0
 CTaskComplexWaitForPed::CTaskComplexWaitForPed(CPed* ped, float r, int time, char a) {
@@ -457,13 +457,13 @@ CTaskComplexWaitForPed::~CTaskComplexWaitForPed() {
 }
 
 // 0x6af8c0
-bool CTaskComplexWaitForPed::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskComplexWaitForPed::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 // 0x6af8d0
-void* CTaskComplexWaitForPed::CreateNextSubTask(void* p) { return 0; }
+void* CTaskComplexWaitForPed::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x6af8e0
-void* CTaskComplexWaitForPed::CreateFirstSubTask(void* p) {
+void* CTaskComplexWaitForPed::CreateFirstSubTask(CPed* p) {
     if (!m_WaitForPed)
         return 0;
     int interval = m_Timeout;
@@ -480,8 +480,8 @@ float LimitAngle(float a);                                                      
 // the timer (+0x1c) run out: 0; the ped within +0x10 of the other (or of its walk-alongside offset,
 // sic: taken through this ped's matrix): 0; else, with +0x18, the heading towards it every 11th call
 // 0x6af970
-void* CTaskComplexWaitForPed::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexWaitForPed::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     if (!m_WaitForPed)
         return 0;
     if (!m_WaitForPed->IsAlive()) {
@@ -551,8 +551,8 @@ CTaskComplexBeInCouple::CTaskComplexBeInCouple(CPed* p, char a, char b, char c, 
 // 0x6b1000
 // Events of types 9, 0x1f and 0xf reach the partner's event group too (with the byte at +0xc
 // cleared for the add, then restored); the ped's IK chains 0 and 1 stop either way.
-bool CTaskComplexBeInCouple::MakeAbortable(void* a, int b, void* c) {
-    CEvent* e = (CEvent*)c;
+bool CTaskComplexBeInCouple::MakeAbortable(CPed* a, int b, CEvent* c) {
+    CEvent* e = c;
     if (m_Partner && e && e->HasEditableResponse()) {
         CEvent* eb = e;
         char saved = ((char*)eb)[0xc];
@@ -561,7 +561,7 @@ bool CTaskComplexBeInCouple::MakeAbortable(void* a, int b, void* c) {
             (m_Partner)->m_intelligence->GetEventGroup()->Add(e, false);
         ((char*)eb)[0xc] = saved;
     }
-    AbortArmIK((CPed*)a);
+    AbortArmIK(a);
     return true;
 }
 
@@ -577,7 +577,7 @@ CTaskComplexBeInCouple::~CTaskComplexBeInCouple() {
 }
 
 // 0x6afca0
-void* CTaskComplexBeInCouple::CreateFirstSubTask(void* p) { return CreateNextSubTask(p); }
+void* CTaskComplexBeInCouple::CreateFirstSubTask(CPed* p) { return CreateNextSubTask((CPed*)((void*)p)); }
 
 // 0x6afcb0
 void CTaskComplexBeInCouple::AbortArmIK(CPed* ped) {
@@ -630,8 +630,8 @@ static inline void* StandStill_6b0() {
 // turn to the partner, 4/5 wait for the partner (5 lines the two up 1 apart, or with !field_5d puts the
 // ped on a wander when the partner is done), 6 the derived class's next sub task (field_5b times)
 // 0x6b0050
-void* CTaskComplexPartner::CreateNextSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
+    CPed* ped = p;
     CPed* partner = m_partner;
     CTask* t;
     if (!partner || !(t = (&partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(m_taskId)) || ((CTaskComplexPartner*)t)->m_partner != ped)
@@ -746,8 +746,8 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
 }
 
 // 0x6b0670
-void* CTaskComplexPartner::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexPartner::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     CPed* partner = m_partner;
     if (m_partnerState > 1 || !partner || m_taskCompleted) {
         CTask* t;
@@ -864,8 +864,8 @@ CTaskComplexPartnerShove::CTaskComplexPartnerShove(const char* name, CPed* partn
 // no partner: the IK chains stopped; else a standard wander (CTaskComplexWanderStandard's ctor
 // inlined) when +0x14, or a walk alongside the partner
 // 0x6b10c0
-void* CTaskComplexBeInCouple::CreateNextSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexBeInCouple::CreateNextSubTask(CPed* p) {
+    CPed* ped = p;
     CTaskComplexBeInCouple* v = this;
     if (!m_Partner) {
         v->AbortArmIK(ped);
@@ -885,8 +885,8 @@ int RandomRange(int lo, int hi); // 0x407320
 // both a 0x4bf; within +0x18 the arm of the ped's side points at the midpoint (+0x15, under 1.5 m),
 // the follower waits (0x6af7e0) beyond 2 m, and (+0x16) both look at each other now and then
 // 0x6b1230
-void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexBeInCouple::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     CTaskComplexBeInCouple* v = this;
     CPed* partner = v->m_Partner;
     if (!partner || !partner->IsAlive()) {
@@ -1003,9 +1003,9 @@ static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
     return (CTask*)s;
 }
 
-// 0x6b1a60 target: ?Func_6b1a60@CTaskComplexWalkAlongsidePed@@QAEPAVCTask@@HPAX@Z
-__declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, void* p) {
-    CPed* ped = (CPed*)p;
+// 0x6b1a60 target: ?Func_6b1a60@CTaskComplexWalkAlongsidePed@@QAEPAVCTask@@HPAVCPed@@@Z
+__declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, CPed* p) {
+    CPed* ped = p;
     void* m;
     switch (type) {
         case 0x2c0:
@@ -1020,14 +1020,14 @@ __declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, 
     return 0;
 }
 
-CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0 the clump's anim by id
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's anim by id
 float Max(float a, float b);                           // 0x421950 (the larger)
 float Min(float a, float b);                           // 0x404350 (the smaller)
 bool AreAudioFloatsEqual(float a, float b, float tol); // 0x4fa550 |a - b| within tol
 // the anim speed (+0x24) stepped by 0.0125 towards what 0x5facb0 wants for the ped
 static inline void StepAnimSpeed_6b1(CPed* ped, CAnimBlendAssociation* a) {
     float old = a->speed;
-    ped->SetMoveAnimSpeed(((char*)a));
+    ped->SetMoveAnimSpeed(a);
     float want = a->speed;
     if (!AreAudioFloatsEqual(old, want, 0.013f))
         old = want < old ? old - 0.0125 : old + 0.0125;
@@ -1037,16 +1037,16 @@ static inline void StepAnimSpeed_6b1(CPed* ped, CAnimBlendAssociation* a) {
 // (+0x14), the go-to (0x384) target ahead / behind adjusted, the two walk anims sped up / slowed down to
 // keep level (flag 0x10000 of +0x478 while so), and a stand still once close enough
 // 0x6b1bc0
-void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     if (!m_TargetPed) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0))
             return 0;
         return m_pSubTask;
     }
     CPed* other = m_TargetPed;
-    CAnimBlendAssociation* animA = GetAssociation((char*)ped->m_rwObject, 0);
-    CAnimBlendAssociation* animB = GetAssociation((char*)other->m_rwObject, 0);
+    CAnimBlendAssociation* animA = GetAssociation(ped->m_rwObject, 0);
+    CAnimBlendAssociation* animB = GetAssociation(other->m_rwObject, 0);
     int ms = (other->m_intelligence)->GetMoveStateFromGoToTask();
     bool moving = ms == 4 || ms == 6 || ms == 7;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1128,8 +1128,8 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
 }
 
 // 0x6b2190
-void* CTaskComplexWalkAlongsidePed::CreateFirstSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexWalkAlongsidePed::CreateFirstSubTask(CPed* p) {
+    CPed* ped = p;
     if (!m_TargetPed)
         return 0;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
@@ -1138,7 +1138,7 @@ void* CTaskComplexWalkAlongsidePed::CreateFirstSubTask(void* p) {
 }
 
 // 0x6b2280
-void* CTaskComplexWalkAlongsidePed::CreateNextSubTask(void* p) {
+void* CTaskComplexWalkAlongsidePed::CreateNextSubTask(CPed* p) {
     if (!m_TargetPed)
         return 0;
     switch (m_pSubTask->GetTaskType()) {

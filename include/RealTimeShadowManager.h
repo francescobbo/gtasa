@@ -27,6 +27,7 @@ struct CShadowCamera {
     CShadowCamera() : camera(0), texture(0) {}
 };
 
+class CPhysical;
 struct CRealTimeShadow {
     void Destroy(); // 0x745040
     __declspec(noinline) CShadowCamera* GetCam();
@@ -59,7 +60,7 @@ struct CRealTimeShadow {
     float worldRadius;         // +0x48
     void* SetLightAngle(float angle, float unused, char update);
     void DrawDebug(int slot, int); // 0x745da0 ret 8: second arg never read
-    bool SetShadowedObject(char* e);
+    bool SetShadowedObject(CPhysical* e);
     void* Update();
     void Func_745ae0();                        // 0x745ae0 the body of the scalar dtor: Destroy, then both cameras
     CRealTimeShadow* Func_745f40(char a0); // 0x745f40 scalar deleting dtor
@@ -70,8 +71,8 @@ class CRealTimeShadowManager {
 public:
     void ReturnRealTimeShadow(int shadow);     // 0x745190 (ecx = the manager): shadow = a CRealTimeShadow (gta-reversed, by behaviour)
     void Init();                      // 0x745ea0
-    CRealTimeShadow* GetRealTimeShadow(char* e); // 0x746070
-    void DoShadowThisFrame(char* e);                 // 0x7462e0
+    CRealTimeShadow* GetRealTimeShadow(CPhysical* e); // 0x746070
+    void DoShadowThisFrame(CPhysical* e);                 // 0x7462e0
     void Update();                                   // 0x7461d0
     void Func_745f70();               // 0x745f70
     void Shutdown();                  // 0x746170

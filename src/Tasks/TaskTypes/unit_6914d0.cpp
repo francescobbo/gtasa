@@ -47,8 +47,8 @@ void CTaskSimpleAchieveHeading::QuitIK(CPed* p) {
 }
 
 // 0x691560
-bool CTaskSimpleAchieveHeading::MakeAbortable(void* p, int priority, void* ev) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleAchieveHeading::MakeAbortable(CPed* p, int priority, CEvent* ev) {
+    CPed* ped = p;
     if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
         gIkMgr.Func_636020(ped, 250);
     if (priority == 2) {
@@ -88,8 +88,8 @@ void CTaskSimpleAchieveHeading::SetUpIK(CPed* p) {
 
 // turns towards the heading; done once within field_10
 // 0x691740
-bool CTaskSimpleAchieveHeading::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleAchieveHeading::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (ped->m_nPedFlags & 0x100)
         return true;
     ped->ResetTurnSpeed();
@@ -211,17 +211,17 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
 
 // a new target restarts the subtask; a running / sprinting go-to adjusts its move state
 // 0x691d00
-void* CTaskComplexGoToPointAndStandStill::ControlSubTask(void* ped) {
+void* CTaskComplexGoToPointAndStandStill::ControlSubTask(CPed* ped) {
     if (m_bNewTarget) {
-        if (m_pSubTask->MakeAbortable(ped, 1, 0))
+        if (m_pSubTask->MakeAbortable((CPed*)((void*)ped), 1, 0))
             return CreateFirstSubTask(ped);
         return m_pSubTask;
     }
     if (m_pSubTask->GetTaskType() == 0x384) {
         if (m_moveState == 6)
-            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, (CPed*)ped, m_fMoveStateRadius, g_8b1bd8_691);
+            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, g_8b1bd8_691);
         else if (m_moveState == 7)
-            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, (CPed*)ped, m_fMoveStateRadius, g_8a1f80_691);
+            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, g_8a1f80_691);
     }
     return m_pSubTask;
 }
@@ -230,9 +230,9 @@ void* CTaskComplexGoToPointAndStandStill::ControlSubTask(void* ped) {
 
 // a temporary event does not pause the time limit
 // 0x691e10
-bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(void* a, int b, void* c) {
-    bool r = m_pSubTask->MakeAbortable(a, b, c);
-    if (r && b == 1 && (!c || !Func_4c5610((CEvent*)c)) && timerSet) {
+bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed* a, int b, CEvent* c) {
+    bool r = m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    if (r && b == 1 && (!c || !Func_4c5610(c)) && timerSet) {
         timerReset = true;
         timerLength -= gTimeMs - timerStart;
     }
@@ -240,8 +240,8 @@ bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(void* a, int b, void
 }
 
 // 0x691e70
-void CTaskComplexGoToPointAndStandStillTimed::StopTimer(void* ev) {
-    if (!Func_4c5610((CEvent*)ev) && timerSet) {
+void CTaskComplexGoToPointAndStandStillTimed::StopTimer(CEvent* ev) {
+    if (!Func_4c5610(ev) && timerSet) {
         timerReset = true;
         timerLength -= gTimeMs - timerStart;
     }
@@ -249,17 +249,17 @@ void CTaskComplexGoToPointAndStandStillTimed::StopTimer(void* ev) {
 
 // event types 1, 5 and 6 abort the subtask non-urgently and are refused
 // 0x691ea0
-bool CTaskComplexGoToPointAiming::Func_691ea0(void* ped, int priority, void* ev) {
+bool CTaskComplexGoToPointAiming::Func_691ea0(CPed* ped, int priority, CEvent* ev) {
     if (ev) {
-        switch (((CEvent*)ev)->GetEventType()) {
+        switch (ev->GetEventType()) {
             case 1:
             case 5:
             case 6:
-                m_pSubTask->MakeAbortable(ped, 0, ev);
+                m_pSubTask->MakeAbortable((CPed*)((void*)ped), 0, (CEvent*)((void*)ev));
                 return false;
         }
     }
-    return m_pSubTask->MakeAbortable(ped, priority, ev);
+    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)ev));
 }
 
 // 0x691f50
@@ -304,8 +304,8 @@ CTask* CTaskComplexGoToPointAiming::CreateSubTask(int type) {
 // the go-to follows a new target; walking with a gun that aims (weapon flag 2) the use-gun secondary
 // task is started / kept aiming (shooting: a burst one time in 64), else the gun control turns the ped
 // 0x6921d0
-void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexGoToPointAiming::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     CTask* sub = m_pSubTask;
     CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type,
                                              ped->GetCurrentWeaponSkill());

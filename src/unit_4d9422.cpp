@@ -1246,7 +1246,7 @@ void CreateAnimAssocGroups() {
                 ag.groupId = g;
                 AnimDescriptor* descs = d.AnimDescr;
                 ag.idOffset = descs[0].AnimId;
-                ag.CreateAssociations(d.BlockName, ((char*)clump), d.AnimNames, d.NumAnims);
+                ag.CreateAssociations(d.BlockName, clump, d.AnimNames, d.NumAnims);
                 for (unsigned k = 0; k < (unsigned)ag.numAssocs; k++)
                     (ag.GetAnimation(descs[k].AnimId))->flags |= (unsigned short)descs[k].Flags;
                 if (clump) {
@@ -2792,7 +2792,7 @@ extern int gPluginAnim; // 0xbd6f4c
 // 0x4de540 target: ?AddAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAXPAVCAnimBlendHierarchy@@H@Z
 CAnimBlendAssociation* CAnimManager::AddAnimation(void* clump_, CAnimBlendHierarchy* h, int flags) {
     RwObject* clump = (RwObject*)clump_;
-    CAnimBlendAssociation* a = new CAnimBlendAssociation(((char*)clump), h);
+    CAnimBlendAssociation* a = new CAnimBlendAssociation(clump, h);
     a->flags = flags;
     a->ReferenceAnimBlock();
     UncompressAnimation(h);
@@ -2850,7 +2850,7 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(void* clump_, CAnimBlendHier
         if (existing->hier->totalTime == existing->currentTime)
             existing->Start(0.0f);
     } else {
-        existing = new CAnimBlendAssociation(((char*)clump), hier);
+        existing = new CAnimBlendAssociation(clump, hier);
         existing->flags = (unsigned short)flags;
         existing->ReferenceAnimBlock();
         UncompressAnimation(hier);
@@ -2876,9 +2876,9 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(void* clump_, CAnimBlendHier
 // one, else it starts at 0; linked at the head of the clump's list
 // 0x4ddc10 target: ?AddAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAXHH@Z
 CAnimBlendAssociation* CAnimManager::AddAnimation(void* clump_, int group, int id) {
-    char* clump = (char*)clump_;
+    RwObject* clump = (RwObject*)clump_;
     CAnimBlendAssociation* a = gAnimAssocGroups[group].CopyAnimation(id);
-    void** list = *(void***)(gPluginAnim + clump);
+    void** list = *(void***)(gPluginAnim + (char*)clump);
     CAnimBlendAssociation* sync = 0;
     if ((a->flags >> 5 & 1)) {
         for (void** l = (void**)*list; l; l = (void**)*l) {
@@ -2983,8 +2983,8 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name) {
 
 // the clump's association with the anim id (0 if none)
 // 0x4e07c0
-CAnimBlendAssociation* GetAssociation(char* clump, int id) {
-    for (void** l = (void**)**(void***)(gPluginAnim + clump); l; l = (void**)*l)
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id) {
+    for (void** l = (void**)**(void***)(gPluginAnim + (char*)clump); l; l = (void**)*l)
         if (((CAnimBlendAssociation*)((char*)l - 4))->animId == id)
             return (CAnimBlendAssociation*)((char*)l - 4);
     return 0;
@@ -3020,10 +3020,10 @@ CAnimBlendAssociation* GetAssoc(RwObject* clump, int, CAnimBlendHierarchy* hier)
 
 // like 0x4ddc10, synced to the given association (if movement)
 // 0x4ddca0
-CAnimBlendAssociation* CAnimManager::AddAnimationAndSync(void* clump_, CAnimBlendAssociation* sync, int group, int id) {
-    char* clump = (char*)clump_;
+CAnimBlendAssociation* CAnimManager::AddAnimationAndSync(RwObject* clump_, CAnimBlendAssociation* sync, int group, int id) {
+    RwObject* clump = clump_;
     CAnimBlendAssociation* a = gAnimAssocGroups[group].CopyAnimation(id);
-    void** list = *(void***)(gPluginAnim + clump);
+    void** list = *(void***)(gPluginAnim + (char*)clump);
     bool isMove = (a->flags >> 5) & 1;
     if (isMove && sync) {
         a->SyncAnimation(sync);
@@ -3044,12 +3044,12 @@ CAnimBlendAssociation* CAnimManager::AddAnimationAndSync(void* clump_, CAnimBlen
 // behavioural
 // 0x4de870 target: ?BlendAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAXHHM@Z
 CAnimBlendAssociation* CAnimManager::BlendAnimation(void* clump_, int group, int id, float delta) {
-    char* clump = (char*)clump_;
+    RwObject* clump = (RwObject*)clump_;
     CAnimBlendStaticAssociation* s = gAnimAssocGroups[group].GetAnimation(id);
     bool isMove = (s->flags >> 5) & 1, isPartial = (s->flags >> 4) & 1, isKeep = (s->flags >> 15) & 1;
     CAnimBlendAssociation *found = 0, *moveSync = 0;
     bool fading = false;
-    void** list = *(void***)(gPluginAnim + clump);
+    void** list = *(void***)(gPluginAnim + (char*)clump);
     for (void** l = (void**)*list; l; l = (void**)*l) {
         CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)l - 4);
         if (isMove && (a->flags & 0x20))
@@ -3078,7 +3078,7 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(void* clump_, int group, int
         UncompressAnimation(found->hier);
         return found;
     }
-    CAnimBlendAssociation* a = AddAnimationAndSync(clump, moveSync, group, id);
+    CAnimBlendAssociation* a = AddAnimationAndSync((RwObject*)((char*)clump), moveSync, group, id);
     if (!fading && !isPartial) {
         a->blendAmount = 1.0f;
         return a;

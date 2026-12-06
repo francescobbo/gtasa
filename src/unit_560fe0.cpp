@@ -46,8 +46,8 @@
 extern char g_9e0c01;        // 0x9e0c01
 
 static const CVector* MapEntityPosition(CPhysical* entity) {
-    char* matrix = (char*)entity->m_matrix;
-    return (const CVector*)(matrix ? matrix + 0x30 : (char*)entity + 4);
+    CMatrixLink* matrix = entity->m_matrix;
+    return (const CVector*)(matrix ? (char*)matrix + 0x30 : (char*)entity + 4);
 }
 
 extern CVector gMapFallbackPosition; // 0xc0187c

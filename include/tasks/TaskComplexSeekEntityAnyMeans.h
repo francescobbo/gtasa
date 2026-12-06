@@ -13,9 +13,9 @@ public:
     ~CTaskComplexSeekEntityAnyMeans();                                          // 0x6c3df0
     CTask* Clone();                                                             // 0x6c4990
     int GetTaskType();                                                          // 0x6c3de0
-    void* CreateNextSubTask(void* ped);                                         // 0x6c3e50
-    void* CreateFirstSubTask(void* ped);                                        // 0x6c4a50
-    void* ControlSubTask(void* ped);                                            // 0x6c4b00
+    void* CreateNextSubTask(CPed* ped);                                         // 0x6c3e50
+    void* CreateFirstSubTask(CPed* ped);                                        // 0x6c4a50
+    void* ControlSubTask(CPed* ped);                                            // 0x6c4b00
     void GetSeekPos(CPed* ped, CVector* out);                                   // 0x6c3ee0
 
     CEntity* entity;        // +0xc (referenced)

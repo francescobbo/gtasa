@@ -45,6 +45,7 @@ struct CDecisionMakerDefaults {
     void Func_5d7450(const CDecisionMakerDefaults* src); // 0x5d7450 Set of every decision
 };
 
+class CPed;
 class CDecisionMakers {
 public:
     CDecisionMakers(); // 0x46a180 (the defaults are built inline)
@@ -61,7 +62,7 @@ public:
     int Add(const CDecision* src, unsigned char type, unsigned char group);                                                   // 0x6235b0  (from unit_622500.cpp)
     int Func_623650(int a0, int a1, int a2);                                                                                         // 0x623650  (from unit_4756df.cpp)
     short Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3);                               // 0x6234f0  (from unit_4b3370.cpp)
-    void Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0  (from unit_4b3370.cpp)
+    void Func_6233e0(CPed* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0  (from unit_4b3370.cpp)
     void Func_6209c0(int index, int a);                                                                                              // 0x6209c0  (from unit_4724f0.cpp)
     void Func_620a10(int index, int a, int b, float* chances, int* tasks);                                                           // 0x620a10  (from unit_4724f0.cpp)
     int field_0;                                                                                                                     // +0x0: count

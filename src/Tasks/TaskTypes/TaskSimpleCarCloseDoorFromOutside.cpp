@@ -53,7 +53,7 @@ void CTaskSimpleCarCloseDoorFromOutside::GetAnimIds_66b610(int* group, int* anim
 }
 
 // 0x6740e0
-bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(void* ped) {
+bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(CPed* ped) {
     if (m_animHasFinished)
         return true;
     if (!m_veh)
@@ -63,15 +63,15 @@ bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(void* ped) {
     if (!(n & 1))
         return true;
     if (!m_anim) {
-        StartAnim_6709e0((CPed*)ped);
+        StartAnim_6709e0(ped);
         if (!m_anim)
             return true;
     }
-    CPed* p = (CPed*)ped;
+    CPed* p = ped;
     int group;
     GetAnimIds_66b610(&group, (int*)&ped); // the anim id lands in the argument's slot
     // slot 28's last argument is a float; Vehicle.h declares it int
     typedef void(__thiscall * Vfunc28Float)(CVehicle*, CPed*, int, int, int, float);
-    ((Vfunc28Float)(*(void***)m_veh)[28])(m_veh, p, m_door, group, (intptr_t)ped, m_anim->currentTime);
+    ((Vfunc28Float)(*(void***)m_veh)[28])(m_veh, p, m_door, group, (intptr_t)(void*)ped, m_anim->currentTime);
     return false;
 }

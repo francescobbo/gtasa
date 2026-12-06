@@ -21,7 +21,7 @@ CTask* Emit_CTaskSimpleCarShuffle_ctor(CVehicle* a0, int a1, CLineUp* a2) {
 int CTaskSimpleCarShuffle::GetTaskType() { return 808; }
 
 // 0x66b950
-bool CTaskSimpleCarShuffle::MakeAbortable(void* p0, int a1, void* p2) {
+bool CTaskSimpleCarShuffle::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     if (a1 == 2) {
         if (m_Anim) {
             m_Anim->blendDelta = -1000.0f;
@@ -32,13 +32,13 @@ bool CTaskSimpleCarShuffle::MakeAbortable(void* p0, int a1, void* p2) {
 }
 
 // 0x6742c0
-bool CTaskSimpleCarShuffle::ProcessPed(void* ped) {
+bool CTaskSimpleCarShuffle::ProcessPed(CPed* ped) {
     if (m_IsFinished)
         return true;
     if (!m_Car)
         return true;
     if (!m_Anim)
-        StartAnim_670e00((CPed*)ped);
+        StartAnim_670e00(ped);
     return false;
 }
 

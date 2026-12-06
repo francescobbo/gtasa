@@ -35,12 +35,12 @@ CTaskComplexSunbathe::CTaskComplexSunbathe(CObject* t, unsigned char b) {
 int CTaskComplexSunbathe::GetTaskType() { return 417; }
 
 // 0x6543f0
-bool CTaskComplexSunbathe::MakeAbortable(void* a, int b, void* c) {
+bool CTaskComplexSunbathe::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (c) {
-        if (((CEvent*)c)->GetEventType() == 2) return false;
-        if (((CEvent*)c)->GetEventType() == 3) return false;
+        if (c->GetEventType() == 2) return false;
+        if (c->GetEventType() == 3) return false;
     }
-    if (m_pSubTask->MakeAbortable(a, b, c)) {
+    if (m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c))) {
         m_bAborted = 1;
         return true;
     }

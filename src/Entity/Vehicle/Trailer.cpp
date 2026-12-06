@@ -296,8 +296,8 @@ typedef bool(__thiscall* VSlotFn_704fa0)(void* self, void* v, int flag, void* wh
 static VSlotFn_704fa0 VSlot_704fa0(CEntity* obj, int off) { return *(VSlotFn_704fa0*)(*(char**)obj + off); }
 
 // 0x704fa0
-bool CTrailer::SetTowLink(int a0, int a1) {
-    CEntity* other = (CEntity*)(intptr_t)a0;
+bool CTrailer::SetTowLink(CAutomobile* a0, int a1) {
+    CEntity* other = (CEntity*)(intptr_t)(intptr_t)a0;
     char flag = (char)a1;
     if (other == 0) return false;
     unsigned char type = m_typeStatus >> 3;

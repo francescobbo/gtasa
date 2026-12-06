@@ -88,7 +88,7 @@ CTaskComplexReactToAttack::~CTaskComplexReactToAttack() {
 }
 
 // 0x640c40
-void* CTaskComplexReactToAttack::ControlSubTask(void* p0) {
+void* CTaskComplexReactToAttack::ControlSubTask(CPed* p0) {
     if (field_c) {
         return CreateFirstSubTask(p0);
     }
@@ -208,7 +208,7 @@ CTaskComplexKillAllThreats::CTaskComplexKillAllThreats(int a0, int a1, int a2) {
 int CTaskComplexKillAllThreats::GetTaskType() { return 1014; }
 
 // 0x6421f0
-void* CTaskComplexKillAllThreats::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexKillAllThreats::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x642260
 int CTaskComplexKillPedGroupOnFoot::GetTaskType() { return 1015; }
@@ -222,7 +222,7 @@ CTaskComplexKillPedGroupOnFoot::~CTaskComplexKillPedGroupOnFoot() {
 }
 
 // 0x6422d0
-void* CTaskComplexKillPedGroupOnFoot::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexKillPedGroupOnFoot::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x642620
 int CTaskSimpleStealthKill::GetTaskType() { return 1027; }
@@ -279,11 +279,11 @@ CTaskComplexSeekCoverUntilTargetDead::~CTaskComplexSeekCoverUntilTargetDead() {
 }
 
 // 0x642c60
-void* CTaskComplexSeekCoverUntilTargetDead::CreateNextSubTask(void* p0) {
+void* CTaskComplexSeekCoverUntilTargetDead::CreateNextSubTask(CPed* p0) {
     if (m_pSubTask->GetTaskType() == 203) {
         return 0;
     }
-    return CreateFirstSubTask(p0);
+    return CreateFirstSubTask((CPed*)((void*)p0));
 }
 
 // 0x6430b0
@@ -296,7 +296,7 @@ CTask* CTaskSimpleBeHitWhileMoving::Clone() { return new CTaskSimpleBeHitWhileMo
 CTask* CTaskSimpleChoking::Clone() { return new CTaskSimpleChoking(m_Attacker, m_IsTeargas); }
 
 // 0x643710
-CTask* CTaskComplexDestroyCarArmed::Clone() { return new CTaskComplexDestroyCarArmed(((intptr_t)m_VehToDestroy), field_58, field_5c, field_60); }
+CTask* CTaskComplexDestroyCarArmed::Clone() { return new CTaskComplexDestroyCarArmed(m_VehToDestroy, field_58, field_5c, field_60); }
 
 // 0x643880
 CTask* CTaskComplexKillAllThreats::Clone() { return new CTaskComplexKillAllThreats(field_c, field_10, field_14); }
@@ -336,9 +336,9 @@ CTaskSimpleBeHit::~CTaskSimpleBeHit() {
 }
 
 // 0x640650
-bool CTaskSimpleBeHit::MakeAbortable(void* ped, int prio, void* e) {
+bool CTaskSimpleBeHit::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio == 1 || prio == 2) {
-        if (!e || ((CEvent*)e)->GetEventPriority() >= 0x3e) {
+        if (!e || e->GetEventPriority() >= 0x3e) {
             if (m_Anim) {
                 m_Anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
                 m_Anim = 0;
@@ -386,8 +386,8 @@ void CTaskSimpleBeHit::Func_6406e0(CPed* ped) {
 }
 
 // 0x640800
-bool CTaskSimpleBeHit::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleBeHit::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (m_bIsFinished)
         return true;
     if (m_nDirn == 0 && m_Attacker && !ped->IsPlayer()) {
@@ -419,12 +419,12 @@ CTaskComplexReactToAttack::CTaskComplexReactToAttack(int a, CEntity* attacker, f
 }
 
 // 0x6409f0
-bool CTaskComplexReactToAttack::MakeAbortable(void* ped, int prio, void* e) {
+bool CTaskComplexReactToAttack::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (field_d)
         return true;
     if (prio != 1 && prio != 2)
         return false;
-    field_d = m_pSubTask->MakeAbortable(ped, prio, e);
+    field_d = m_pSubTask->MakeAbortable((CPed*)((void*)ped), prio, (CEvent*)((void*)e));
     return field_d;
 }
 
@@ -496,7 +496,7 @@ CTaskComplexKillPedOnFootMelee::CTaskComplexKillPedOnFootMelee(CPed* target) {
 }
 
 // 0x640fe0
-bool CTaskComplexKillPedOnFootMelee::MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c); }
+bool CTaskComplexKillPedOnFootMelee::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
 
 // 0x640ff0
 void CTaskComplexKillPedOnFootMelee::Func_640ff0(CPed* ped) {
@@ -544,14 +544,14 @@ CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed* target, int
 }
 
 // 0x6411a0
-bool CTaskComplexKillPedOnFootArmed::MakeAbortable(void* ped, int prio, void* e) {
+bool CTaskComplexKillPedOnFootArmed::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio == 1) {
-        if (e && ((CEvent*)e)->GetEventType() == 0x1f && *(CEntity**)((char*)e + 0x14) == m_target)
+        if (e && e->GetEventType() == 0x1f && *(CEntity**)((char*)e + 0x14) == m_target)
             return false;
     } else if (prio != 2) {
         return false;
     }
-    return m_pSubTask->MakeAbortable(ped, prio, e);
+    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), prio, (CEvent*)((void*)e));
 }
 
 // 0x641200
@@ -803,10 +803,10 @@ CTaskComplexDestroyCar::CTaskComplexDestroyCar(CVehicle* veh, int a, int b, int 
 }
 
 // 0x641c40
-bool CTaskComplexDestroyCar::MakeAbortable(void* ped, int prio, void* e) {
+bool CTaskComplexDestroyCar::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio != 1 && prio != 2)
         return false;
-    return m_pSubTask->MakeAbortable(ped, prio, e);
+    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), prio, (CEvent*)((void*)e));
 }
 
 // 0x641cd0
@@ -826,14 +826,14 @@ CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee(CVehicle* veh) {
 }
 
 // 0x641dc0
-bool CTaskComplexDestroyCarMelee::MakeAbortable(void* p, int prio, void* e) {
+bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed* p, int prio, CEvent* e) {
     if (prio == 2)
-        return m_pSubTask->MakeAbortable(p, 2, e);
+        return m_pSubTask->MakeAbortable((CPed*)((void*)p), 2, (CEvent*)((void*)e));
     if (prio != 1) {
         m_AbortAtLeisure = 1;
         return false;
     }
-    CEvent* ev = (CEvent*)e;
+    CEvent* ev = e;
     if (ev) {
         if (ev->GetEventType() == 1 && m_VehToDestroy && ((CEventVehicleCollision*)ev)->m_vehicle == m_VehToDestroy) {
             CPhysical* veh = (CPhysical*)m_VehToDestroy;
@@ -847,7 +847,7 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(void* p, int prio, void* e) {
             if (m < 0.0225f) {
                 v.Normalise();
                 CVector* vp = EntityPos(m_VehToDestroy);
-                CVector* pp = EntityPos(p);
+                CVector* pp = EntityPos(((void*)p));
                 CVector d;
                 d.x = pp->x - vp->x;
                 d.y = pp->y - vp->y;
@@ -859,12 +859,12 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(void* p, int prio, void* e) {
         if (ev->GetEventType() == 0x38 && m_VehToDestroy && ((CEventPotentialWalkIntoVehicle*)ev)->m_vehicle == m_VehToDestroy)
             return false;
     }
-    return m_pSubTask->MakeAbortable(p, 1, e);
+    return m_pSubTask->MakeAbortable((CPed*)((void*)p), 1, (CEvent*)((void*)e));
 }
 
 // 0x641f30
-CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(int veh, int a, int b, int c) {
-    m_VehToDestroy = (CVehicle*)(intptr_t)(veh);
+CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle* veh, int a, int b, int c) {
+    m_VehToDestroy = (CVehicle*)(intptr_t)((intptr_t)veh);
     for (int i = 0; i < 10; i++)
         field_14[i] = 0.0f;
     field_58 = a;
@@ -878,14 +878,14 @@ CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(int veh, int a, int b, 
     field_54 = -1;
     field_60 = c;
     if (veh)
-        ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)&veh); // sic: registers the argument, not field_10
+        ((CEntity*)(intptr_t)(intptr_t)veh)->RegisterReference((CEntity**)&veh); // sic: registers the argument, not field_10
 }
 
 // 0x642040
-bool CTaskComplexDestroyCarArmed::MakeAbortable(void* ped, int prio, void* e) {
+bool CTaskComplexDestroyCarArmed::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio != 1 && prio != 2)
         return false;
-    return m_pSubTask->MakeAbortable(ped, prio, e);
+    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), prio, (CEvent*)((void*)e));
 }
 
 // 0x642070
@@ -896,7 +896,7 @@ CTaskComplexRoadRage::CTaskComplexRoadRage(CPed* target) {
 }
 
 // 0x642140
-bool CTaskComplexRoadRage::MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c); }
+bool CTaskComplexRoadRage::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
 
 // 0x6421a0
 CPed* CTaskComplexKillAllThreats::Func_6421a0(CPed* ped) {
@@ -979,8 +979,8 @@ CPed* CTaskComplexKillPedGroupOnFoot::ComputeNearestLivingGroupPed(CPed* ped, ch
 }
 
 // 0x64ab10
-bool CTaskSimpleFight::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleFight::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (field_8) {
         if (field_20) {
             field_20->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
@@ -1179,8 +1179,8 @@ done:
 }
 
 // 0x64b640
-bool CTaskSimpleUseGun::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (field_3a && !gIkMgr.Func_635f30(ped))
         field_3a = 0;
     if (field_39 && !gIkMgr.HasChain(0, ped))
@@ -1467,8 +1467,8 @@ finish:
 }
 
 // 0x64eca0
-bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
+    CPed* ped = p;
     CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
     CVehicle* veh = ped->m_pVehicle;
     if ((wi && wi->fireType != 1) || (veh && !veh->CanPedLeanOut(ped)) || m_bIsFinished)
@@ -1625,8 +1625,8 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
 }
 
 // 0x650690
-bool CTaskSimpleStealthKill::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleStealthKill::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (field_14 || !m_target)
         return true;
     if (!m_anim) {
@@ -1676,7 +1676,7 @@ CTaskSimpleStealthKill::CTaskSimpleStealthKill(char a, CEntity* target, int b) {
 }
 
 // 0x6426a0
-bool CTaskSimpleStealthKill::MakeAbortable(void* ped, int prio, void* e) {
+bool CTaskSimpleStealthKill::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio == 2) {
         if (m_anim) {
             m_anim->blendDelta = -1000.0f;
@@ -1686,7 +1686,7 @@ bool CTaskSimpleStealthKill::MakeAbortable(void* ped, int prio, void* e) {
         field_14 = 1;
         return true;
     }
-    if (prio == 1 && !m_bKeepTargetAlive && m_anim && m_anim->animId == 0x15e && e && ((CEvent*)e)->GetEventType() == 9 && *(CEntity**)((char*)e + 0x14) == m_target) {
+    if (prio == 1 && !m_bKeepTargetAlive && m_anim && m_anim->animId == 0x15e && e && e->GetEventType() == 9 && *(CEntity**)((char*)e + 0x14) == m_target) {
         field_14 = 1;
         m_anim->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
         m_anim = 0;
@@ -1703,17 +1703,17 @@ CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(CPed* target) {
 }
 
 // 0x642860
-void* CTaskComplexKillPedFromBoat::CreateNextSubTask(void* p) { return new CTaskSimpleStandStill(0, true, false, 8.0f); }
+void* CTaskComplexKillPedFromBoat::CreateNextSubTask(CPed* p) { return new CTaskSimpleStandStill(0, true, false, 8.0f); }
 
 // 0x6428d0
-void* CTaskComplexKillPedFromBoat::CreateFirstSubTask(void* p) {
-    ((CPed*)p)->m_nPedFlags |= 0x200000;
+void* CTaskComplexKillPedFromBoat::CreateFirstSubTask(CPed* p) {
+    p->m_nPedFlags |= 0x200000;
     return new CTaskSimpleStandStill(0, true, false, 8.0f);
 }
 
 // 0x642950
-void* CTaskComplexKillPedFromBoat::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     CTask* sub = m_pSubTask;
     int type = sub->GetTaskType();
     CPed* target = m_TargetPed;
@@ -1737,8 +1737,8 @@ void* CTaskComplexKillPedFromBoat::ControlSubTask(void* p) {
 }
 
 // 0x642b20
-bool CTaskSimpleSetCharIgnoreWeaponRangeFlag::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleSetCharIgnoreWeaponRangeFlag::ProcessPed(CPed* p) {
+    CPed* ped = p;
     ped->field_478 ^= ((unsigned)(unsigned char)field_8 << 9 ^ ped->field_478) & 0x200;
     return true;
 }
@@ -1892,13 +1892,13 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::Clone() {
 // 0x643b70 target: ??_GCTaskSimpleFight@@UAEPAXI@Z
 
 // 0x643ba0
-bool CTaskSimpleFight::MakeAbortable(void* p, int prio, void* e) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleFight::MakeAbortable(CPed* p, int prio, CEvent* e) {
+    CPed* ped = p;
     if (prio != 1 && prio != 2) {
         field_26 = 1;
         return false;
     }
-    CEvent* ev = (CEvent*)e;
+    CEvent* ev = e;
     if (ev && (ev->GetEventPriority() <= 0x1f || ev->GetEventPriority() == 0x3c))
         return false;
     if (field_1c) {
@@ -2444,8 +2444,8 @@ void CTaskSimpleUseGun::Func_645130(CPed* ped, CEntity* target, CVector v, int u
 }
 
 // 0x6451a0
-bool CTaskSimpleUseGun::MakeAbortable(void* p, int prio, void* e) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleUseGun::MakeAbortable(CPed* p, int prio, CEvent* e) {
+    CPed* ped = p;
     if (prio != 1 && prio != 2) {
         field_f = 6;
         return false;

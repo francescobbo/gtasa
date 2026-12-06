@@ -151,7 +151,7 @@ void CCutsceneObject::PreRender() {
     }
     if (*(char*)m_rwObject == 2)
         UpdateRpHAnim();
-    gRealTimeShadows.DoShadowThisFrame((char*)this);
+    gRealTimeShadows.DoShadowThisFrame((CPhysical*)this);
     if (m_shadow == 0) {
         int i = gTimeCycleIndex;
         Func_747290(this, gTc_c0d0a8[i], gTc_c0d068[i], gTc[i], gTc_c0d168[i], gTc_c0d128[i], gTc_c0d0e8[i]);

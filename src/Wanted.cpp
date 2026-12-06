@@ -355,7 +355,7 @@ extern float g_8a3e6c;           // 0x8a3e6c FLT_MAX
 // the a1 slots (+0x1f4..) nearest to the player whose entity is at a0 (up to 10 slots):
 // bool: a0 is among those a1 nearest (the squared distance is from the player's position)
 // 0x57b930
-bool CWanted::IsClosestCop(void* a0, int a1) {
+bool CWanted::IsClosestCop(CPed* a0, int a1) {
     CPed* list[10];
     CPed* result[10] = {0};
     float dist[10];
@@ -392,7 +392,7 @@ bool CWanted::IsClosestCop(void* a0, int a1) {
         }
     }
     for (int k = 0; k < a1; k++) {
-        if (result[k] == a0)
+        if (result[k] == (void*)a0)
             return true;
     }
     return false;
@@ -599,13 +599,13 @@ bool CWanted::CanCopJoinPursuit(void* ped) {
 }
 
 // 0x57c250
-bool CWanted::SetPursuitCop(void* ped) {
+bool CWanted::SetPursuitCop(CPlaceable* ped) {
     CPed** arr = m_CopsInPursuit;
     int i;
 
-    if (!CanCopJoinPursuit(ped)) return false;
+    if (!CanCopJoinPursuit(((void*)ped))) return false;
     while (m_MaxCopsInPursuit <= m_NumCopsInPursuit) {
-        CPed* victim = Func_57bce0((CPlaceable*)ped, arr);
+        CPed* victim = Func_57bce0(ped, arr);
         for (i = 0; i < 10; i++) {
             if (arr[i] == victim) {
                 arr[i] = 0;

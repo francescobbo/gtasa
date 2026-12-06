@@ -53,7 +53,7 @@ bool FurnitureGroup_c::AddSubGroup(int a0, int a1, int a2, int a3, int a4, unsig
 Interior_c::~Interior_c() {}
 
 // 0x5a6830
-int Interior_c::GetFurnitureEntity(int param_2) {
+int Interior_c::GetFurnitureEntity(CEntity* param_2) {
     FurnitureItem* iVar1;
 
     iVar1 = (FurnitureItem*)m_list.head;
@@ -61,7 +61,7 @@ int Interior_c::GetFurnitureEntity(int param_2) {
         if (iVar1 == 0) {
             return 0;
         }
-        if ((int)(intptr_t)iVar1->m_pObject == param_2) break;
+        if ((int)(intptr_t)iVar1->m_pObject == (intptr_t)param_2) break;
         iVar1 = (FurnitureItem*)iVar1->m_pair.next;
     }
     return (int)(intptr_t)iVar1;

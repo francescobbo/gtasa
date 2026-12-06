@@ -1,6 +1,7 @@
 #pragma once
 class CTask;
 class CPed;
+class CEvent;
 // The ped's task manager (CPedIntelligence +0x4; layout from the ctor 0x6ad840 and the loops of src/Tasks/unit_6ac4b8.cpp).
 // Name: CTaskManager is in the RTTI-less family of copies named by the units' authors; the method names marked
 // "gta-reversed" are CTaskManager members of gta-reversed with the same behaviour.
@@ -17,7 +18,7 @@ public:
     void Flush();                                    // 0x6ada10 deletes every primary and secondary task
     void Func_6ada60();                              // 0x6ada60 aborts (priority 2) and deletes every task that agrees
     void ParentTaskUpdated(CTask* t);                // 0x6adae0 a finished sub task: the next one of the nearest parent that has one
-    void StopTimers(void* p);                       // 0x6adb60 slot 5 on every primary task (gta-reversed, by behaviour)
+    void StopTimers(CEvent* p);                       // 0x6adb60 slot 5 on every primary task (gta-reversed, by behaviour)
     CTask* GetSimplestActiveTask();                  // 0x6adb90 deepest task of the first primary
     CTask* GetSimplestTask(int slot);                // 0x6adbc0
     void AddSubTasks(CTask* t);                      // 0x6adbf0

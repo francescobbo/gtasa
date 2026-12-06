@@ -331,7 +331,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         }
 
                         if (onFire) {
-                            gFireMgr_bc9770.StartFire((char*)veh, 0, g_8a35f8, 1, 60000, 2);
+                            gFireMgr_bc9770.StartFire((CPhysical*)veh, 0, g_8a35f8, 1, 60000, 2);
                             CFire* fire = veh->m_pFire;
                             if (fire) {
                                 fire->field_21 = 0x5c;
@@ -355,7 +355,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     obj->m_objectType = 3;
                     obj->m_removalTime = gTimeMs + 600000;
                     WorldAdd((CEntity*)obj);
-                    gFireMgr_bc9770.StartFire((char*)obj, 0, g_8a35f8, 1, 60000, 2);
+                    gFireMgr_bc9770.StartFire((CPhysical*)obj, 0, g_8a35f8, 1, 60000, 2);
                     CFire* fire = obj->m_fire;
                     if (fire) {
                         fire->field_21 = 0x5c;
@@ -755,10 +755,10 @@ CTask* CTaskSimpleNone::Clone() { return new CTaskSimpleNone(); }
 int CTaskSimpleNone::GetTaskType() { return 200; }
 
 // 0x4684d0
-bool CTaskSimpleNone::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskSimpleNone::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 // 0x4684e0
-bool CTaskSimpleNone::ProcessPed(void* p) { return true; }
+bool CTaskSimpleNone::ProcessPed(CPed* p) { return true; }
 
 // 0x4684f0 target: ??_GCTaskSimpleNone@@UAEPAXI@Z
 

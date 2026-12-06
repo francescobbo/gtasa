@@ -6,7 +6,7 @@
 #include "Weapon.h"
 
 extern float gNextDraft_8a2478;                // 0x8a2478
-unsigned int* GetAssociation(void*, int); // 0x4e07c0
+unsigned int* GetAssociation(RwObject*, int); // 0x4e07c0
 void* GetAnimAssociation(int, int);           // 0x4ddbd0
 void* AddAnimation(void*, int, int);    // 0x4ddc10
 
@@ -26,7 +26,7 @@ void CPlayerPed::UpdatePlayerInfo() {
     local_1c[5] = 0;
     do {
         iVar1 = local_1c[local_1c[5]];
-        pvVar2 = GetAssociation((void*)(this->m_rwObject), (int)(iVar1));
+        pvVar2 = GetAssociation(this->m_rwObject, (int)(iVar1));
         if (pvVar2 != (void*)0x0) {
             pvVar3 = GetAnimAssociation((int)(this->m_animGroup), (int)(iVar1));
             if (**(int**)((intptr_t)pvVar2 + 0x14) != **(int**)((intptr_t)pvVar3 + 0x10)) {

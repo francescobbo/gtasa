@@ -35,7 +35,7 @@ CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
 }
 
 // 0x66abc0
-bool CTaskSimpleCarAlign::MakeAbortable(void* p0, int a1, void* p2) {
+bool CTaskSimpleCarAlign::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     if (a1 == 2) {
         if (m_anim) {
             m_anim->blendDelta = -1000.0f;

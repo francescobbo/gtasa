@@ -29,7 +29,7 @@ extern float g_bfc538;                 // 0xbfc538
 void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
 void AddTxdRef(int);                   // 0x766060
 void RpClumpForAllAtomics(int, int, int);       // 0x77e360
-int IsMatFxAtomic(int);                  // 0x5f1910
+int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
 void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
@@ -38,10 +38,10 @@ int RwFrameForAllChildren(int, int, int);        // 0x8255d0
 
 int IsBuildingAtomic(RpAtomic* atomic);       // 0x5f3a10
 void SetupBuildingAtomic(RpAtomic* atomic);   // 0x5f39d0
-int IsMatFxAtomic(int atomic);            // 0x5f1910
-int SetupMatFxAtomic(int atomic);             // 0x5f18f0
-int SetupMatFxAtomic(int atomic, int unused); // 0x5f18f0
-void SetupTagAtomic(char* atomic); // 0x4a3290
+int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910
+int SetupMatFxAtomic(RpAtomic* atomic);             // 0x5f18f0
+int SetupMatFxAtomic(RpAtomic* atomic, int unused); // 0x5f18f0
+void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 unsigned HashKeyUpper(const char* s); // 0x54d090
 char* RpAtomicClone(char* a);                   // 0x77e650
 char* RwFrameCreate_824c20();                   // 0x824c20
@@ -83,12 +83,12 @@ void CDamageAtomicModelInfo::Init() {
 }
 
 // 0x4ce870
-void CDamageAtomicModelInfo::SetDamagedAtomic(char* atomic) {
-    m_pDamagedAtomic = atomic;
-    if (IsBuildingAtomic((RpAtomic*)atomic))
-        SetupBuildingAtomic((RpAtomic*)atomic);
-    else if (IsMatFxAtomic((intptr_t)atomic))
-        SetupMatFxAtomic((intptr_t)atomic, 0);
+void CDamageAtomicModelInfo::SetDamagedAtomic(RpAtomic* atomic) {
+    m_pDamagedAtomic = (char*)atomic;
+    if (IsBuildingAtomic(atomic))
+        SetupBuildingAtomic(atomic);
+    else if (IsMatFxAtomic(atomic))
+        SetupMatFxAtomic(atomic, 0);
 }
 
 // 0x4cee00
@@ -115,7 +115,7 @@ int Func_4cef70(int a0) {
     if (IsBuildingAtomic((RpAtomic*)(intptr_t)a0)) { // RpClumpForAllAtomics callback: the atomic arrives as an int
         SetupBuildingAtomic((RpAtomic*)(intptr_t)a0);
     } else {
-        if (IsMatFxAtomic(a0)) {
+        if (IsMatFxAtomic((RpAtomic*)a0)) {
             Func_5f18a0((RpAtomic*)a0);
         }
     }
@@ -922,11 +922,11 @@ void* CDamageAtomicModelInfo::CreateInstanceMat(int matrix) {
     if (gCreatingDamaged) {
         if (!m_pDamagedAtomic)
             return 0;
-        char* a = RpAtomicClone(m_pDamagedAtomic);
+        RpClump* a = (RpClump*)RpAtomicClone(m_pDamagedAtomic);
         char* f = RwFrameCreate_824c20();
         memcpy(f + 0x10, (void*)matrix, 0x40);
-        RpAtomicSetFrame_780710(a, f);
-        return a;
+        RpAtomicSetFrame_780710(((char*)a), f);
+        return (char*)a;
     }
     return CAtomicModelInfo::CreateInstanceMat(matrix);
 }

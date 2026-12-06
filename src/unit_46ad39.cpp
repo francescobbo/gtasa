@@ -579,6 +579,7 @@ static int PedHandle_46e2(CPed* ped) {
 // commands 100-199; written lazily: a command not written yet stops at its original case label
 char Func_4317b0_41e(CEntity* v, CVector* destination, int, int water); // 0x4317b0
 void JoinCarWithRoadSystem(CVehicle* v);                           // 0x4314d0
+class CBoat;
 // 0x46bcf0
 char CRunningScript::ProcessCommands100To199(int command) {
     static const unsigned kCases_46bcf0[100] = {
@@ -948,9 +949,9 @@ char CRunningScript::ProcessCommands100To199(int command) {
         case 0xa5: { // create car (model, x, y, z) -> handle
             CollectParameters(4);
             CVec_46e2 pos = {ScriptParamF(1), ScriptParamF(2), ScriptParamF(3)};
-            char* veh = CreateCar(gScriptParams[0].iParam, pos, missionCleanup != 0);
+            CBoat* veh = (CBoat*)CreateCar(gScriptParams[0].iParam, pos, missionCleanup != 0);
             ObjectPool<CVehiclePoolSlot>* vp = gVehiclePool;
-            int i = (veh - ((char*)vp->objects)) / 0xa18;
+            int i = ((char*)veh - ((char*)vp->objects)) / 0xa18;
             gScriptParams[0].iParam = (i << 8) + ((unsigned char*)vp->flags)[i];
             StoreParameters(1);
             return 0;
@@ -1872,7 +1873,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             {
                 CTaskSimpleCarSetPedInAsDriver task(veh, 0);
                 task.m_bWarpingInToCar = 1;
-                task.ProcessPed(((char*)ped));
+                task.ProcessPed(ped);
             }
             WorldAdd(((char*)ped));
             gPopulationCounts[0]++;

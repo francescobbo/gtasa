@@ -731,16 +731,17 @@ void Func_569b30() {
     RwCameraBeginUpdate(((char*)gRwCamera));
 }
 
+class CTimeInfo;
 // 0x56b070
 bool IsEntityInRange(CEntity* e, float* pos, float range) {
     unsigned char area = e->m_areaCode;
     if (area != gCurrArea && area != 0xd)
         return false;
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
-    unsigned char* t = (unsigned char*)mi->GetTimeInfo();
+    CTimeInfo* t = (CTimeInfo*)mi->GetTimeInfo();
     if (t) {
-        unsigned b = t[1];
-        unsigned a = t[0];
+        unsigned b = ((unsigned char*)t)[1];
+        unsigned a = ((unsigned char*)t)[0];
         if (!GetIsTimeInRange(a, b))
             return false;
     }
@@ -1248,10 +1249,10 @@ void RequestModelsInList_56b730(CPtrNode** list) {
         if (area != gCurrArea && area != 0xd)
             continue;
         CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
-        unsigned char* t = (unsigned char*)mi->GetTimeInfo();
+        CTimeInfo* t = (CTimeInfo*)mi->GetTimeInfo();
         if (t) {
-            unsigned b = t[1];
-            unsigned a = t[0];
+            unsigned b = ((unsigned char*)t)[1];
+            unsigned a = ((unsigned char*)t)[0];
             if (!GetIsTimeInRange(a, b))
                 continue;
         }

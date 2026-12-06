@@ -30,10 +30,10 @@ CTaskSimpleGetUp::~CTaskSimpleGetUp() {
 
 unsigned Func_41cbe0();  // 0x41cbe0
 // 0x6a3660
-bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
+bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (b == 2) {
         if (field_c) ((CAnimBlendAssociation*)field_c)->blendDelta = -1000.0f;
-        *(unsigned*)((char*)ped + 0x478) &= 0xfffffff7;
+        ped->field_478 &= 0xfffffff7;
         return true;
     }
     if (b != 1) return false;
@@ -41,7 +41,7 @@ bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
     bool bVar4 = false; // the event says the ped is already down
     if (c) {
         typedef int(__thiscall * SlotFn)(void*);
-        if (((SlotFn)(*(void***)c)[1])(c) == 9) {
+        if (((SlotFn)(*(void***)c)[1])(((void*)c)) == 9) {
             if (((char*)c)[0x40] && ((char*)c)[0xc]) {
                 bVar4 = true;
             } else {
@@ -52,7 +52,7 @@ bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
                 if (t2 * *(double*)0x8a2220 < t1) bVar3 = true;
             }
         } else {
-            int s = ((SlotFn)(*(void***)c)[2])(c);
+            int s = ((SlotFn)(*(void***)c)[2])(((void*)c));
             if (s < 0x3d) return false;
         }
     }
@@ -63,7 +63,7 @@ bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
         field_c = 0;
         field_8 = 0x101;
     }
-    *(unsigned*)((char*)ped + 0x478) &= 0xfffffff7;
+    ped->field_478 &= 0xfffffff7;
     return true;
 }
 
@@ -105,7 +105,7 @@ void* __stdcall Func_6a37e0(int type) {
 
 // after a finished get-up (its +0x8): a stand-still
 // 0x6a38b0
-void* CTaskComplexGetUpAndStandStill::CreateNextSubTask(void* p) {
+void* CTaskComplexGetUpAndStandStill::CreateNextSubTask(CPed* p) {
     switch (m_pSubTask->GetTaskType()) {
         case 0xcb:
             return 0;
@@ -120,10 +120,10 @@ void* CTaskComplexGetUpAndStandStill::CreateNextSubTask(void* p) {
 }
 
 // 0x6a3960
-void* CTaskComplexGetUpAndStandStill::CreateFirstSubTask(void* p) { return new CTaskSimpleGetUp(); }
+void* CTaskComplexGetUpAndStandStill::CreateFirstSubTask(CPed* p) { return new CTaskSimpleGetUp(); }
 
 // 0x6a39d0
-void* CTaskComplexGetUpAndStandStill::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexGetUpAndStandStill::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a5740
 CTaskSimpleJump* Func_6a5740(int a0, CTaskSimpleJump* p1) {
@@ -149,9 +149,9 @@ CTaskSimpleJump::~CTaskSimpleJump() {
 }
 
 // 0x6a57b0
-bool CTaskComplexJump::MakeAbortable(void* a, int b, void* c) {
+bool CTaskComplexJump::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 1 && c) {
-        CEvent* ev = (CEvent*)c;
+        CEvent* ev = c;
         if (ev->GetEventType() == 9) {
             if (!(((int*)c)[7] == 0x36 && ((char*)c)[0x40] && ((char*)c)[0xc])) goto dflt;
         } else {
@@ -161,12 +161,12 @@ bool CTaskComplexJump::MakeAbortable(void* a, int b, void* c) {
     }
 dflt:
     {
-        bool r = m_pSubTask->MakeAbortable(a, b, c);
+        bool r = m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
         if (r == 1) goto ok;
         return r;
     }
 ok:
-    *(unsigned*)((char*)a + 0x46c) &= 0xfffff9ff;
+    a->m_nPedFlags &= 0xfffff9ff;
     return true;
 }
 
@@ -231,10 +231,10 @@ CTaskSimpleFall::~CTaskSimpleFall() {
 // (deleting dtor: compiler-generated from ~CTaskSimpleJump; no body here)
 
 // 0x6abda0
-void* CTaskComplexJump::CreateFirstSubTask(void* p) {
+void* CTaskComplexJump::CreateFirstSubTask(CPed* p) {
     CTaskSimpleJump* r = 0;
     void* m = CTask::operator new(0x2c);
     if (m) r = ::new (m) CTaskSimpleJump(m_ForceClimb == 1);
-    if (m_UsePlayerLaunchForce != 0 || IsInPedGroup((CPed*)p)) r->m_bHighJump = 1;
+    if (m_UsePlayerLaunchForce != 0 || IsInPedGroup(p)) r->m_bHighJump = 1;
     return r;
 }

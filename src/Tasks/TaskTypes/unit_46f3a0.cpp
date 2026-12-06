@@ -121,7 +121,7 @@ CTask* CTaskSimpleSetCharDecisionMaker::Clone() { return new CTaskSimpleSetCharD
 int CTaskSimpleSetCharDecisionMaker::GetTaskType() { return 271; }
 
 // 0x46f430
-bool CTaskSimpleSetCharDecisionMaker::MakeAbortable(void* a, int b, void* c) { return false; }
+bool CTaskSimpleSetCharDecisionMaker::MakeAbortable(CPed* a, int b, CEvent* c) { return false; }
 
 // 0x46f460
 void CIntPairRecord_46f3a0::Func_46f460(int a0, int a1) {
@@ -458,7 +458,7 @@ int CTaskSimpleCarDriveTimed::GetTaskType() { return 719; }
 
 
 // 0x46ff70
-bool CTaskSimpleCarDriveTimed::ProcessPed(void* ped) {
+bool CTaskSimpleCarDriveTimed::ProcessPed(CPed* ped) {
     if (!timerStarted) {
         interval = duration;
         startTime = gTimeMs;
@@ -474,7 +474,7 @@ bool CTaskSimpleCarDriveTimed::ProcessPed(void* ped) {
     }
     if (out)
         return true;
-    return CTaskSimpleCarDrive::ProcessPed(ped);
+    return CTaskSimpleCarDrive::ProcessPed((CPed*)((void*)ped));
 }
 
 // 0x46ffd0 target: ??_GCTaskSimpleCarDriveTimed@@UAEPAXI@Z
@@ -486,16 +486,16 @@ int CTaskComplexSeekEntity<T>::GetTaskType() { return 0x38b; }
 // 0x470010 target: ??1?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAE@XZ
 
 // abort: a non-urgent one drops the time limit; when the subtask gives in, retarget at once
-// 0x470070 target: ?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAE_NPAXH0@Z
+// 0x470070 target: ?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAE_NPAVCPed@@HPAVCEvent@@@Z
 template <class T>
-bool CTaskComplexSeekEntity<T>::MakeAbortable(void* ped, int b, void* c) {
+bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (!b) {
         time = -1;
         limitTimer.start = gTimeMs;
         limitTimer.length = (unsigned)-1;
         limitTimer.set = true;
     }
-    bool aborted = m_pSubTask->MakeAbortable(ped, b, c);
+    bool aborted = m_pSubTask->MakeAbortable((CPed*)((void*)ped), b, (CEvent*)((void*)c));
     if (aborted) {
         retargetTimer.start = gTimeMs;
         retargetTimer.length = 0;
@@ -788,7 +788,7 @@ void RemoveIplAndIgnore(int slot);   // 0x405990
 void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
 int Func_706190(int veh, unsigned char b);               // 0x706190
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
-int GetScriptedTaskStatus(int ped, int a1);                        // 0x625070
+int GetScriptedTaskStatus(CPed* ped, int a1);                        // 0x625070
 class CEntity* Func_4a35e0(float* pos);                  // 0x4a35e0
 // declarations for commands 0x7a7-0x7cd (part 2)
 extern float g_8a1f80_p2;                                                                        // 0x8a1f80
@@ -1244,7 +1244,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(1);
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             int a = -1, b = -1;
-            if (GetScriptedTaskStatus((intptr_t)(char*)ped, 0x618)) {
+            if (GetScriptedTaskStatus(ped, 0x618)) {
                 CTask* o = ped->m_intelligence->GetTaskManager()->primary[3]; // intelligence +0x10
                 a = *(int*)((char*)o + 0x10);
                 char* t = ((PtrThis_h0)(*(char***)o)[2])(((char*)o));

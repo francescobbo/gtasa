@@ -6,6 +6,7 @@
 // offset pairing from gta-reversed (BaseModelInfo.h). Sizes: the model stores' element sizes (unit_4ce300.cpp).
 class CColModel;
 
+class C2dEffect;
 class CBaseModelInfo { // vtable 0x8a5714
 public:
     CBaseModelInfo();      // 0x4cea20 (the derived constructors call it, never inline it)
@@ -38,7 +39,7 @@ public:
     void ClearTexDictionary();                   // 0x4ceb60 (gta-reversed name)
     void SetTexDictionary(const char* name); // 0x4ceb30
     void SetColModel(CColModel* col, bool owns); // 0x4cebb0 (gta-reversed name; a CColModel*; owns = flag 0x80, passed on to the day/night twin)
-    void Add2dEffect(void* fx);                  // 0x4ced30 (gta-reversed name)
+    void Add2dEffect(C2dEffect* fx);                  // 0x4ced30 (gta-reversed name)
     void SetupVehicleUpgradeFlags(const char* name); // 0x4ce530 flags +0x12 from the name prefix (bumpers, wheels, ...)
     void DeleteCollision();                      // 0x4cec50 (inlined into Shutdown 0x4ced70) frees the col model when flag 0x80 says it is owned
     void AddTexDictionaryRef();                  // 0x4ceb70 (gta-reversed name)
@@ -85,6 +86,7 @@ public:
     void RemoveRef(); // 0x4ceba0 (Entity.cpp: DeleteRwObject)
 };
 
+struct RpAtomic;
 class CAtomicModelInfo : public CBaseModelInfo { // vtable 0x8a576c
 public:
     CAtomicModelInfo();                      // 0x4cf570
@@ -101,6 +103,7 @@ public:
 };
 typedef char CAtomicModelInfo_size_check[sizeof(CAtomicModelInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
+struct RwObject;
 class CClumpModelInfo : public CBaseModelInfo { // vtable 0x8a58d4
 public:
     CClumpModelInfo() {}                     // 0x4cf750 out-of-line copy (unit_4ce300.cpp, for the store's initializer); the vehicle ctor 0x4d1810 inlines it

@@ -14,7 +14,7 @@ CTaskSimpleTurn180::CTaskSimpleTurn180() {
 int CTaskSimpleTurn180::GetTaskType() { return 228; }
 
 // 0x653f70
-bool CTaskSimpleTurn180::MakeAbortable(void* a, int b, void* c) { return false; }
+bool CTaskSimpleTurn180::MakeAbortable(CPed* a, int b, CEvent* c) { return false; }
 
 // 0x653f80
 CTaskSimpleTurn180::~CTaskSimpleTurn180() {

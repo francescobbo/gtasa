@@ -40,7 +40,7 @@ CTask* CTaskSimpleTriggerLookAt::Clone() {
 }
 
 // 0x656ac0
-bool CTaskSimpleTriggerLookAt::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskSimpleTriggerLookAt::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
@@ -57,9 +57,9 @@ CTaskSimpleTriggerLookAt::~CTaskSimpleTriggerLookAt() {
 
 // starts the IK look unless it is flagged (+0x2c) and has no target; always done
 // 0x656ad0
-bool CTaskSimpleTriggerLookAt::ProcessPed(void* ped) {
+bool CTaskSimpleTriggerLookAt::ProcessPed(CPed* ped) {
     if (!m_NonNullEntity || m_Entity)
-        gIkMgr.Func_636750("TaskTriggerLookAt", (CPed*)ped, m_Entity, m_Time, m_OffsetBoneTag, &m_OffsetPos, m_UseTorso, m_Speed,
+        gIkMgr.Func_636750("TaskTriggerLookAt", ped, m_Entity, m_Time, m_OffsetBoneTag, &m_OffsetPos, m_UseTorso, m_Speed,
                                m_BlendTime, m_Priority, 0);
     return true;
 }

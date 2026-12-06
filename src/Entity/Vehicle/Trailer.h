@@ -15,7 +15,7 @@ public:
     virtual bool GetTowBarPos(CVector* outPos, bool checkModelInfo, CVehicle* towedBy);   // 0x704f10 (slot 60)
     virtual void SetupSuspensionLines();                       // 0x704290 (slot 48)
     virtual void Vfunc70();                                    // 0x704800 (slot 70)
-    virtual bool SetTowLink(int a0, int a1);                   // 0x704fa0 (slot 61; other, flag)
+    virtual bool SetTowLink(CAutomobile* a0, int a1);                   // 0x704fa0 (slot 61; other, flag)
     virtual int ProcessEntityCollision(CEntity* other, CColPoint* colPoints);     // 0x705160 (slot 22)
     int Func_70a910(short a0);                                 // 0x70a910 (unit_70a21d.cpp)
     bool Func_70a950();                                        // 0x70a950 (unit_70a21d.cpp)

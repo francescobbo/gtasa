@@ -4,6 +4,7 @@
 #include "Event.h"
 #include "Vector.h"
 
+class CPlaceable;
 class CEventEditableResponse : public CEvent {
 public:
     CEventEditableResponse();

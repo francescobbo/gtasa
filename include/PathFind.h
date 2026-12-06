@@ -12,6 +12,7 @@ struct CNodesSwitchedOnOrOff {
     char isCars;                              // +0x19 (the 'vehicleNodes' argument)
     char pad_1a[2];
 };
+class CPathFind;
 class CPathFind {
 public:
     bool ArePathsLoaded(float minX, float maxX, float minY, float maxY); // 0x451690 (from unit_439140.cpp)
@@ -44,10 +45,10 @@ public:
     void MakeRequestForNodesToBeLoaded(float param_2, float param_3, float param_4, float param_5); // 0x454930 (gta-reversed, by behaviour)
     void UnloadAll();
     void SwitchNodesInBox(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int area, int c);                                           // 0x4565b0
-    void Func_450ba0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16);       // 0x450ba0 empty (ret 0x44): the original's debug node storers
-    void Func_450bb0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11);                                                    // 0x450bb0 empty (ret 0x30)
-    void Func_450bc0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);                            // 0x450bc0 empty (ret 0x38)
-    void Func_450bd0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16); // 0x450bd0 empty
+    void Func_450ba0(CPathFind* a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16);       // 0x450ba0 empty (ret 0x44): the original's debug node storers
+    void Func_450bb0(CPathFind* a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11);                                                    // 0x450bb0 empty (ret 0x30)
+    void Func_450bc0(CPathFind* a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);                            // 0x450bc0 empty (ret 0x38)
+    void Func_450bd0(CPathFind* a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16); // 0x450bd0 empty
     void AddInteriorLinkToExternalNode(int a0, int a1);                                                                                                                                        // 0x4519e0 appends (a0, a1) to two parallel lists (0x9e64f8 / 0x9ef5bc, count 0x9e6518) (gta-reversed, by behaviour)
     void TidyUpNodeSwitchesAfterMission();                                                                                                                                                      // 0x450cb0 clamp the switch count to 54 (gta-reversed, by behaviour)
     void UnMarkAllRoadNodesAsDontWander();                                                                                                                                                      // 0x450d00 clear flag bit 2 of every loaded vehicle node (gta-reversed, by behaviour)

@@ -206,10 +206,11 @@ public:
 };
 
 struct CAESound;
+class CWaterCannon;
 // the water cannon's audio entity (src/unit_50e3e0.cpp, unit_50e40c.cpp)
 class CAEWaterCannonAudioEntity : public CAEAudioEntity { // vtable 0x8be25c
 public:
-    void Initialise(void* owner);                                                                                                                 // 0x50e570
+    void Initialise(CWaterCannon* owner);                                                                                                                 // 0x50e570
     void ClearSplashInfo();                                                                                                                       // 0x50e410
     void SetSplashInfo(CVector position, float magnitude);                                                                                        // 0x50e450
     void UpdateGenericWaterCannonSound(char on, short index, short bank, short sfx, float speed, float volume, CVector position, float distance); // 0x50e480
@@ -560,6 +561,7 @@ struct CAEMissionAudioSlot {
 };
 typedef char CAEMissionAudioSlot_size_check[sizeof(CAEMissionAudioSlot) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
+class CPhysical;
 // the script (mission) audio entity: the audio engine's +0x2a0
 class CAEScriptAudioEntity : public CAEAudioEntity { // vtable 0x8ad81c
 public:
@@ -577,13 +579,13 @@ public:
     char GetMissionAudioLoadingStatus(int slot);                         // 0x4f78b0
     bool IsMissionAudioSampleFinished(int slot);                         // 0x4f7930
     void ClearMissionAudio(int slot);                                    // 0x4f79a0
-    void AttachMissionAudioToPhysical(unsigned char slot, void* entity); // 0x4f7a60
+    void AttachMissionAudioToPhysical(unsigned char slot, CPhysical* entity); // 0x4f7a60
     void Reset();                                                        // 0x4f7ab0
     void PreloadMissionAudio(int slot, int id);                          // 0x4f7b50
     void PlayLoadedMissionAudio(int slot);                               // 0x4f7c30
     void Func_4f7f30(int bank, int sfx, int a2, unsigned short event, float* pos, CEntity* entity,
                      float a6, float a7, int a8, float a9);                                             // 0x4f7f30
-    void PlayMissionBankSound(int ev, float* pos, int a2, int a3, int a4, int a5, float a6, float a7, float a8); // 0x4f80c0 (gta-reversed, by behaviour)
+    void PlayMissionBankSound(int ev, float* pos, CEntity* a2, int a3, int a4, int a5, float a6, float a7, float a8); // 0x4f80c0 (gta-reversed, by behaviour)
     void Service();                                                                                     // 0x4f82c0
     void ProcessMissionAudioEvent(int ev, float* pos, CEntity* entity, float vol, float speed);            // 0x4f86d0 a scripted sound event
     void ReportMissionAudioEventAtPosition(int ev, float* pos);                                         // 0x4fa4e0

@@ -89,7 +89,7 @@ void SetAtomicModelId(void* atomic, int id);                        // 0x7668b0
 
 // clump atomic callback (RpClumpForAllAtomics): sets the atomic's model info, frame and id
 // 0x5cdf90
-void* Func_5cdf90(void* atomic, void* clump) {
+void* Func_5cdf90(RpAtomic* atomic, void* clump) {
     char name[24];
     int id;
     bool damaged;
@@ -97,18 +97,18 @@ void* Func_5cdf90(void* atomic, void* clump) {
     CBaseModelInfo* mi = GetModelInfoByName(name, &id);
     if (mi) {
         void* obj = ((void*(__thiscall*)(void*))(*(void***)mi)[1])(((void*)mi));
-        SetAtomicRenderCB(atomic, 0);
+        SetAtomicRenderCB(((void*)atomic), 0);
         if (damaged) {
             CDamageAtomicModelInfo* dmg = (CDamageAtomicModelInfo*)((void*(__thiscall*)(void*))(*(void***)obj)[2])(obj);
-            dmg->SetDamagedAtomic((char*)atomic);
+            dmg->SetDamagedAtomic(atomic);
         } else {
-            ((void(__thiscall*)(void*, void*))(*(void***)obj)[15])(obj, atomic);
+            ((void(__thiscall*)(void*, void*))(*(void***)obj)[15])(obj, ((void*)atomic));
         }
-        RpClumpRemoveAtomic(clump, atomic);
-        RpAtomicSetFrame_780710(atomic, RwFrameCreate_824c20());
-        SetAtomicModelId(atomic, id);
+        RpClumpRemoveAtomic(clump, ((void*)atomic));
+        RpAtomicSetFrame_780710(((void*)atomic), RwFrameCreate_824c20());
+        SetAtomicModelId(((void*)atomic), id);
     }
-    return atomic;
+    return (void*)atomic;
 }
 void* RwTexDictionaryGetCurrent();                                          // 0x8282d0 (RenderWare)
 void* RwTexDictionaryCreate();                                              // 0x827e40 (RenderWare)
@@ -353,13 +353,13 @@ unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2
 // grge line: "x1 y1 z1 x2 y2 x3 y3 ztop flags type name"
 // 0x450ba0..0x450bd0 are empty functions (`ret N`) of the object at 0x9e6a90: the path node storers of the
 // original's debug build; the loaders still compute and push their arguments (thiscall, ecx = 0x9e6a90).
-void __fastcall Func_450ba0_5ce(void* paths, int, int id, int i, int a0, int a1, unsigned x, unsigned y, unsigned z,
+void __fastcall Func_450ba0_5ce(CPathFind* paths, int, int id, int i, int a0, int a1, unsigned x, unsigned y, unsigned z,
                                 float r, int a3, int a4, int b0, int b2, int a5, int b1, int water, int q, int flag); // 0x450ba0 ret 0x44
-void __fastcall Func_450bb0_5ce(void* paths, int, int id, int i, int a0, int a1, unsigned x, unsigned y, unsigned z,
+void __fastcall Func_450bb0_5ce(CPathFind* paths, int, int id, int i, int a0, int a1, unsigned x, unsigned y, unsigned z,
                                 float r, int a2nz, int q, int flagnz, int zero); // 0x450bb0 ret 0x30
-void __fastcall Func_450bc0_5ce(void* paths, int, int i, int a0, int a1, float x, float y, float z, float r, int a2nz,
+void __fastcall Func_450bc0_5ce(CPathFind* paths, int, int i, int a0, int a1, float x, float y, float z, float r, int a2nz,
                                 int b0, int b2, int q, int b11, int flag, int zero); // 0x450bc0 ret 0x38
-void __fastcall Func_450bd0_5ce(void* paths, int, int i, int a0, int a1, float x, float y, float z, float r, int a3,
+void __fastcall Func_450bd0_5ce(CPathFind* paths, int, int i, int a0, int a1, float x, float y, float z, float r, int a3,
                                 int a4, int b0, int b2, int a5, int b1, int water, int q, int zero, int flag); // 0x450bd0 ret 0x44
 
 // ped path node line: "a b c x y z r f f f f rad flag" (the 4 ints after r are flags/ids)
@@ -1009,6 +1009,7 @@ void RwImageDestroy(void* img);                                                 
 void RwFree(void* p);                                                              // 0x778680
 void* RwTextureCreate(void* raster);                                               // 0x828000
 
+struct RwRaster;
 // 2x2 RGBA texture of one colour (alpha 255), 4 bytes per pixel
 // 0x5d0bb0
 void Func_5d0bb0(unsigned char r, unsigned char g, unsigned char b) {
@@ -1035,11 +1036,11 @@ void Func_5d0bb0(unsigned char r, unsigned char g, unsigned char b) {
     *(int*)((char*)img + 0x10) = 8;
     int w, h, d, f;
     RwImageFindRasterFormat(img, 4, &w, &h, &d, &f);
-    void* raster = RwRasterCreate(w, h, d, f);
-    RwRasterSetFromImage(raster, img);
+    RwRaster* raster = (RwRaster*)RwRasterCreate(w, h, d, f);
+    RwRasterSetFromImage(((void*)raster), img);
     RwImageDestroy(img);
     RwFree(px);
-    unsigned char* tex = (unsigned char*)RwTextureCreate(raster);
+    unsigned char* tex = (unsigned char*)RwTextureCreate(((void*)raster));
     tex[0x10] = 0x40;
 }
 // DATA\CARMODS.DAT: "link" pairs of linked upgrades, "mods" per vehicle (then hydraulics and stereo),
@@ -1402,7 +1403,7 @@ void Load2dEffect_5d2050(const char* l) {
     CBaseModelInfo* mi = gModelInfos[id];
     C2dEffectStore* st = Get2dEffectStore();
     C2dEffect* fx = &st->items[st->count++];
-    mi->Add2dEffect(((char*)fx));
+    mi->Add2dEffect(fx);
     fx->pos.x = x;
     fx->pos.y = y;
     fx->pos.z = z;
@@ -1920,12 +1921,12 @@ void Func_5d3740() {
     for (int i = 0; i < 20000; i++) {
         CBaseModelInfo* m = gModelInfos[i];
         if (m && m->m_pRwObject) { // the table holds model infos; +0x1c is their rw object
-            char* a = (char*)m->AsAtomicModelInfoPtr();
+            CAtomicModelInfo* a = (CAtomicModelInfo*)m->AsAtomicModelInfoPtr();
             gStreamingInfo[i].flags = 0;
             gStreamingInfo[i].flags |= 2;
             gStreamingInfo[i].loadState = 1;
             if (a)
-                a[0xc] = (char)0xff;
+                ((char*)a)[0xc] = (char)0xff;
         }
     }
     for (int i = 0; i < 5000; i++) {

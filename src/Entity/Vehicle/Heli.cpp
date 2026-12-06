@@ -76,7 +76,7 @@ CHeli::~CHeli() {
 
 // Draft helpers and callees for 0x6f8cb0 / 0x6f9160 / 0x6f9710 (conventions not verified).
 class CBaseModelInfo;
-unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float param_1, float param_2, float param_3, unsigned int param_4, int param_5, float param_6, float param_7); // 0x71d3a0
+unsigned int __fastcall DraftFunc_70ad60_71d3a0(CHeli* self, int /*edx*/, float param_1, float param_2, float param_3, CMatrixLink* param_4, int param_5, float param_6, float param_7); // 0x71d3a0
 void RwFrameForAllObjects(void* obj, void* fn, void* out);                                                                                                                                     // 0x825a10
 void SetAtomicAlpha(void* obj, int flag);                                                                                                                                                // 0x70caf0
 static float Abs_6f8(float f) { return f < 0.0f ? -f : f; }
@@ -565,7 +565,7 @@ LAB_6f9915:
             b5 = (unsigned char)(char)self->m_typeStatus >> 3;
             if (b5 == 0 || b5 == 8)
                 // sic: the original passes an uninitialised stack CVector here (the draft saw zeros)
-                DraftFunc_70ad60_71d3a0((int)(intptr_t)(char*)self, 0, 0.0f, 0.0f, 0.0f, (unsigned int)(intptr_t)self->m_matrix, -3, fv, local_18);
+                DraftFunc_70ad60_71d3a0(self, 0, 0.0f, 0.0f, 0.0f, self->m_matrix, -3, fv, local_18);
         }
         b5 = (unsigned char)(char)self->m_typeStatus >> 3;
         if ((b5 != 0 && b5 != 3) || this->m_wheelSpeed[1] <= gFlt_8bcee8) {
@@ -1047,7 +1047,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
         g_9e0bec--;
     }
     ((CVehicle*)self)->ChangeLawEnforcerState(0);
-    g_bff250.StartFire((char*)self, (CEntity*)a0, g_8a38d4, 1, 0x1b58, 0);
+    g_bff250.StartFire((CPhysical*)self, (CEntity*)a0, g_8a38d4, 1, 0x1b58, 0);
     CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)self, 0);
     short t3 = this->m_modelIndex;
     int type = (t3 == 0x1d1 || t3 == 0x1f5) ? 0xc : 7;

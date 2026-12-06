@@ -91,7 +91,7 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, CEntity* entity, int e
             CAESound_4fb* sound = &m_Sound;
             sound->Initialise(5, 0x44, this, *p, (float)(vol - 8.0), 3.0f, gSpeeds_91e754[i], 1.0f, false,
                               0x80, 0.02f, 0);
-            sound->RegisterWithPhysicalEntity(e);
+            sound->RegisterWithPhysicalEntity((CEntity*)e);
             AESoundManager.RequestNewSound(sound);
             if (!AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13)) {
                 AEAudioHardware.LoadSoundBank(0x8a, 0x13);
@@ -100,7 +100,7 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, CEntity* entity, int e
             p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             sound->Initialise(0x13, 0x1a, this, *p, (float)vol, 3.0f, (float)(gSpeeds_91e754[i] * 1.25),
                               1.0f, false, 0x80, 0.02f, 0);
-            sound->RegisterWithPhysicalEntity(e);
+            sound->RegisterWithPhysicalEntity((CEntity*)e);
             AESoundManager.RequestNewSound(sound);
         }
     }

@@ -89,7 +89,7 @@ void CPed::SetMoveState(int a0) { m_nMoveState = a0; }
 // out+0x24 = field_518 clamped to -0.3..0.3, plus 1.0 for mission peds (created by 2), else plus 1.2
 // less 0.4 x the random seed / 32767
 // 0x5facb0
-void CPed::SetMoveAnimSpeed(char* out) {
+void CPed::SetMoveAnimSpeed(CAnimBlendAssociation* out) {
     float v = this->m_member50c.m_fSlopePitch;
     float c = v <= 0.3 ? v : 0.3f;
     if (c >= -0.3)
@@ -97,9 +97,9 @@ void CPed::SetMoveAnimSpeed(char* out) {
     else
         c = -0.3f;
     if (m_createdBy == 2)
-        *(float*)(out + 0x24) = c + 1.0;
+        out->speed = c + 1.0;
     else
-        *(float*)(out + 0x24) = c + 1.2 - (unsigned short)m_randomSeed * 0.4 / 32767.0;
+        out->speed = c + 1.2 - (unsigned short)m_randomSeed * 0.4 / 32767.0;
 }
 
 char* GetAnimHierarchy(void* clump); // 0x4dbc50

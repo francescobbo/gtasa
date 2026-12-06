@@ -23,8 +23,8 @@ extern float gDraft_8a2478;                        // 0x8a2478
 void* TaskNew_6a14f0(unsigned size);               // 0x639c00
 
 // 0x6a0300
-CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(int a0) {
-    m_IntGrp = (InteriorGroup_c*)(intptr_t)a0;
+CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(InteriorGroup_c* a0) {
+    m_IntGrp = (InteriorGroup_c*)(intptr_t)(intptr_t)a0;
     m_Int = 0;
     m_IntInfo = 0;
 }
@@ -33,10 +33,10 @@ CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(int a0) {
 int CTaskInteriorBeInHouse::GetTaskType() { return 1402; }
 
 // 0x6a0350
-CTask* CTaskInteriorBeInHouse::Clone() { return new CTaskInteriorBeInHouse((intptr_t)m_IntGrp); }
+CTask* CTaskInteriorBeInHouse::Clone() { return new CTaskInteriorBeInHouse(m_IntGrp); }
 
 // 0x6a03d0
-void* CTaskInteriorBeInHouse::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskInteriorBeInHouse::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a0560
 CTaskInteriorBeInOffice::CTaskInteriorBeInOffice(int a0) {
@@ -52,7 +52,7 @@ int CTaskInteriorBeInOffice::GetTaskType() { return 1403; }
 CTask* CTaskInteriorBeInOffice::Clone() { return new CTaskInteriorBeInOffice((intptr_t)m_IntGrp); }
 
 // 0x6a0630
-void* CTaskInteriorBeInOffice::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskInteriorBeInOffice::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 static float RandScaled_6a0300() { return (float)(rand() & 0xffff) * 3.0517578125e-05; }
 // 0x6a0640
@@ -81,8 +81,8 @@ static unsigned char ShopDir_6a0730() {
     return (unsigned char)(r * 8.0);
 }
 // 0x6a0730
-CTaskInteriorBeInShop::CTaskInteriorBeInShop(int a0) : CTaskComplexWander(4, ShopDir_6a0730(), 1, 0.2f) {
-    m_CurrIntGrp = (InteriorGroup_c*)(intptr_t)a0;
+CTaskInteriorBeInShop::CTaskInteriorBeInShop(InteriorGroup_c* a0) : CTaskComplexWander(4, ShopDir_6a0730(), 1, 0.2f) {
+    m_CurrIntGrp = (InteriorGroup_c*)(intptr_t)(intptr_t)a0;
     m_CurrIntInfo = 0;
     m_bScanForStuff = 1;
 }
@@ -90,15 +90,15 @@ CTaskInteriorBeInShop::CTaskInteriorBeInShop(int a0) : CTaskComplexWander(4, Sho
 // 0x6a07c0
 int CTaskInteriorBeInShop::GetTaskType() { return 1404; }
 // 0x6a07e0
-CTask* CTaskInteriorBeInShop::Clone() { return new CTaskInteriorBeInShop((int)(intptr_t)m_CurrIntGrp); }
+CTask* CTaskInteriorBeInShop::Clone() { return new CTaskInteriorBeInShop(m_CurrIntGrp); }
 int RandomRange(int lo, int hi); // 0x407320
 
 // 0x6a0840
 // Draft: the probe and the final field_2c store follow the asm; the event/task construction is approximate.
-void CTaskInteriorBeInShop::ScanForStuff(void* ped) {
+void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
     if (!m_bScanForStuff) return;
-    CMatrixLink* tgt = ((CPed*)ped)->m_matrix;
-    char* src = tgt ? (char*)&tgt->pos : (char*)&((CPed*)ped)->m_placement;
+    CMatrixLink* tgt = ped->m_matrix;
+    char* src = tgt ? (char*)&tgt->pos : (char*)&ped->m_placement;
     int ptrA = 0, ptrB = 0;
     float d = 0.0f;
     bool ok = m_CurrIntGrp->FindClosestInteriorInfo(-1, *(float*)src, *(float*)(src + 4), *(float*)(src + 8), 2.0f, (char**)&ptrA, &ptrB, &d);
@@ -107,7 +107,7 @@ void CTaskInteriorBeInShop::ScanForStuff(void* ped) {
     if (kind == 8) {
         if (RandomRange(0, 100) > 50) {
             CEventInteriorUseInfo e((InteriorInfo_t*)(intptr_t)ptrA, (Interior_c*)(intptr_t)ptrB, 0, false);
-            ((CPed*)ped)->GetIntelligence()->GetEventGroup()->Add(&e, false);
+            ped->GetIntelligence()->GetEventGroup()->Add(&e, false);
         } else {
             void* t = TaskNew_6a14f0(0x60);
             (void)t;
@@ -115,7 +115,7 @@ void CTaskInteriorBeInShop::ScanForStuff(void* ped) {
     } else if (kind == 9) {
         if (RandomRange(0, 100) > 80) {
             CEventInteriorUseInfo e((InteriorInfo_t*)(intptr_t)ptrA, (Interior_c*)(intptr_t)ptrB, 0, false);
-            ((CPed*)ped)->GetIntelligence()->GetEventGroup()->Add(&e, false);
+            ped->GetIntelligence()->GetEventGroup()->Add(&e, false);
         }
     }
     m_CurrIntInfo = (InteriorInfo_t*)(intptr_t)ptrA;
@@ -143,7 +143,7 @@ CTask* CTaskInteriorShopKeeper::Clone() {
 
 extern float gDraft__DAT_008a24b8; // 0x8a24b8 (4.0f)
 // 0x6a0ac0
-void* CTaskInteriorShopKeeper::ControlSubTask(void* p) {
+void* CTaskInteriorShopKeeper::ControlSubTask(CPed* p) {
     if (field_c) {
         field_c = 0;
         return new CTaskSimpleRunAnim(0x56, 0x147, gDraft__DAT_008a24b8, 0);
@@ -152,9 +152,9 @@ void* CTaskInteriorShopKeeper::ControlSubTask(void* p) {
 }
 
 // 0x6a0b50
-CTaskInteriorGoToInfo::CTaskInteriorGoToInfo(int a0, int a1, char a2) {
-    m_IntInfo = (InteriorInfo_t*)(intptr_t)a0;
-    m_Int = (Interior_c*)(intptr_t)a1;
+CTaskInteriorGoToInfo::CTaskInteriorGoToInfo(InteriorInfo_t* a0, Interior_c* a1, char a2) {
+    m_IntInfo = (InteriorInfo_t*)(intptr_t)(intptr_t)a0;
+    m_Int = (Interior_c*)(intptr_t)(intptr_t)a1;
     m_bDoInstantly = a2;
 }
 
@@ -162,14 +162,14 @@ CTaskInteriorGoToInfo::CTaskInteriorGoToInfo(int a0, int a1, char a2) {
 int CTaskInteriorGoToInfo::GetTaskType() { return 1401; }
 
 // 0x6a0ba0
-CTask* CTaskInteriorGoToInfo::Clone() { return new CTaskInteriorGoToInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, m_bDoInstantly); }
+CTask* CTaskInteriorGoToInfo::Clone() { return new CTaskInteriorGoToInfo(m_IntInfo, m_Int, m_bDoInstantly); }
 
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 
 // 0x6a0c10
 // Draft: the probe and the near/far branch shape follow the asm; the task constructors are placeholders.
-void* CTaskInteriorGoToInfo::CreateNextSubTask(void* ped) {
+void* CTaskInteriorGoToInfo::CreateNextSubTask(CPed* ped) {
     if (m_IntInfo == 0) return 0;
     CTask* sub = m_pSubTask;
     int type = sub->GetTaskType();
@@ -178,7 +178,7 @@ void* CTaskInteriorGoToInfo::CreateNextSubTask(void* ped) {
     }
     int* src = (int*)m_IntInfo;
     float tuple[3] = {*(float*)&src[1], *(float*)&src[2], *(float*)&src[3]};
-    char* p = ((CPed*)ped)->m_matrix ? (char*)&((CPed*)ped)->m_matrix->pos : (char*)&((CPed*)ped)->m_placement;
+    char* p = ped->m_matrix ? (char*)&ped->m_matrix->pos : (char*)&ped->m_placement;
     float dx = *(float*)p - tuple[0];
     float dy = *(float*)(p + 4) - tuple[1];
     float dist2 = dx * dx + dy * dy;
@@ -191,7 +191,7 @@ void* CTaskInteriorGoToInfo::CreateNextSubTask(void* ped) {
 }
 
 // 0x6a0de0
-void* CTaskInteriorGoToInfo::ControlSubTask(void* p0) {
+void* CTaskInteriorGoToInfo::ControlSubTask(CPed* p0) {
     if (!m_IntInfo) {
         return 0;
     }
@@ -205,18 +205,18 @@ int CTaskInteriorUseInfo::GetTaskType() { return 1400; }
 CTask* CTaskInteriorUseInfo::Clone() { return new CTaskInteriorUseInfo(field_c, field_10, field_14, m_DoInstantly); }
 
 // 0x6a0ee0
-bool CTaskInteriorUseInfo::MakeAbortable(void* p0, int a1, void* p2) {
+bool CTaskInteriorUseInfo::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     if (*(int*)(field_c + 0x1c) != 0)
         *(int*)((char*)p0 + 0x128) = 0;
-    return m_pSubTask->MakeAbortable(p0, a1, p2);
+    return m_pSubTask->MakeAbortable((CPed*)((void*)p0), a1, (CEvent*)((void*)p2));
 }
 
 // 0x6a0f20
-void* CTaskInteriorUseInfo::CreateFirstSubTask(void* p) {
+void* CTaskInteriorUseInfo::CreateFirstSubTask(CPed* p) {
     if (!field_c)
         return 0;
     ((char*)field_c)[1] = 1;
-    return new CTaskInteriorGoToInfo(field_c, field_10, m_DoInstantly);
+    return new CTaskInteriorGoToInfo((InteriorInfo_t*)field_c, (Interior_c*)field_10, m_DoInstantly);
 }
 
 // 0x6a1050
@@ -229,12 +229,12 @@ CTaskInteriorSitInChair::~CTaskInteriorSitInChair() {
 }
 
 // 0x6a1000
-CTaskInteriorSitInChair::CTaskInteriorSitInChair(int a0, InteriorInfo_t* a1, unsigned char a2) {
+CTaskInteriorSitInChair::CTaskInteriorSitInChair(CPed* a0, InteriorInfo_t* a1, unsigned char a2) {
     field_1c.start = 0;
     field_1c.length = 0;
     field_1c.set = 0;
     field_1c.reset = 0;
-    m_getOutOfChairInterval = a0;
+    m_getOutOfChairInterval = (intptr_t)a0;
     m_sitInChairInstantly = a2;
     m_pAnim = 0;
     field_28 = 0;
@@ -246,14 +246,14 @@ CTaskInteriorSitInChair::CTaskInteriorSitInChair(int a0, InteriorInfo_t* a1, uns
 
 // 0x6a10c0
 CTask* CTaskInteriorSitInChair::Clone() {
-    return new CTaskInteriorSitInChair(m_getOutOfChairInterval, m_pInteriorInfo, m_sitInChairInstantly);
+    return new CTaskInteriorSitInChair((CPed*)m_getOutOfChairInterval, m_pInteriorInfo, m_sitInChairInstantly);
 }
 
 // 0x6a1170
-bool CTaskInteriorSitInChair::MakeAbortable(void* ped, int b, void* c) {
+bool CTaskInteriorSitInChair::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (b == 2) {
-        if (gIkMgr.Func_635f30((CPed*)ped))
-            gIkMgr.Func_636020((CPed*)ped, 0xfa);
+        if (gIkMgr.Func_635f30(ped))
+            gIkMgr.Func_636020(ped, 0xfa);
         if (m_pAnim) {
             m_pAnim->blendDelta = gDraft_8a2478;
             m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
@@ -266,12 +266,12 @@ bool CTaskInteriorSitInChair::MakeAbortable(void* ped, int b, void* c) {
 }
 
 // 0x6a1230
-CTaskInteriorLieInBed::CTaskInteriorLieInBed(int a, InteriorInfo_t* b, unsigned char c, unsigned char d) {
+CTaskInteriorLieInBed::CTaskInteriorLieInBed(CPed* a, InteriorInfo_t* b, unsigned char c, unsigned char d) {
     field_1c = 0;
     field_20 = 0;
     field_24 = 0;
     m_IntInfo = (InteriorInfo_t*)(intptr_t)(intptr_t)b;
-    m_GetOutAfterInterval = a;
+    m_GetOutAfterInterval = (intptr_t)a;
     m_Anim = 0;
     m_UpdatePedPos = 0;
     m_TaskAborting = 0;
@@ -292,17 +292,17 @@ CTaskInteriorLieInBed::~CTaskInteriorLieInBed() {
 }
 
 // 0x6a1300
-CTask* CTaskInteriorLieInBed::Clone() { return new CTaskInteriorLieInBed(m_GetOutAfterInterval, m_IntInfo, m_bRghtHandSide, m_bDoInstantly); }
+CTask* CTaskInteriorLieInBed::Clone() { return new CTaskInteriorLieInBed((CPed*)m_GetOutAfterInterval, m_IntInfo, m_bRghtHandSide, m_bDoInstantly); }
 
 // 0x6a1370
-bool CTaskInteriorLieInBed::MakeAbortable(void* ped, int b, void* c) {
+bool CTaskInteriorLieInBed::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (b == 2) {
         if (m_Anim) {
             m_Anim->blendDelta = gDraft_8a2478;
             m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             m_Anim = 0;
         }
-        char* intel = (char*)*(void**)((char*)ped + 0x47c); // CPed::m_intelligence
+        char* intel = (char*)(void*)ped->m_intelligence; // CPed::m_intelligence
         *(unsigned short*)(intel + 0x244) = 1;
         *(unsigned char*)(intel + 0x246) = 0;
         return true;
@@ -325,8 +325,8 @@ void* TaskNew_6a14f0(unsigned size); // 0x639c00
 
 // 0x6a03e0
 // Draft: the roll and branch order follow the asm; the callee's flags are placeholders.
-void CTaskInteriorBeInHouse::Func_6a03e0(void* ped, void* ppPed) {
-    int state = *(int*)((char*)ped + 0x598);
+void CTaskInteriorBeInHouse::Func_6a03e0(CPed* ped, void* ppPed) {
+    int state = ped->m_pedType;
     int lo, span;
     if (state >= 7 && state <= 0x10) {
         lo = 0;
@@ -367,8 +367,8 @@ void CTaskInteriorBeInHouse::Func_6a03e0(void* ped, void* ppPed) {
 }
 
 // 0x6a1420
-CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, InteriorInfo_t* b, unsigned char c) {
-    m_Duration = a;
+CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(CPed* a, InteriorInfo_t* b, unsigned char c) {
+    m_Duration = (intptr_t)a;
     m_InteriorInfo = (InteriorInfo_t*)(intptr_t)(intptr_t)b;
     field_10 = c;
     field_14 = 0;
@@ -388,44 +388,44 @@ CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, InteriorInfo_t* b, unsigne
 
 // 0x6a14f0
 CTask* CTaskInteriorSitAtDesk::Clone() {
-    unsigned int f8 = this->m_Duration;
+    CPed* f8 = (CPed*)this->m_Duration;
     InteriorInfo_t* fc = this->m_InteriorInfo;
     unsigned char f10 = this->field_10;
-    return new CTaskInteriorSitAtDesk(f8, (InteriorInfo_t*)((intptr_t)fc), f10);
+    return new CTaskInteriorSitAtDesk((CPed*)((intptr_t)f8), (InteriorInfo_t*)((intptr_t)fc), f10);
 }
 
 // 0x6a1670
-void* CTaskInteriorBeInHouse::CreateNextSubTask(void* ped) {
-    *(unsigned int*)((char*)ped + 0x474) |= 0x80;
-    Func_6a03e0(ped, &ped);
-    return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, (intptr_t)ped, 0);
+void* CTaskInteriorBeInHouse::CreateNextSubTask(CPed* ped) {
+    ped->field_474 |= 0x80;
+    Func_6a03e0(ped, (void*)&ped);
+    return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, (intptr_t)(void*)ped, 0);
 }
 
 // 0x6a1700
-void* CTaskInteriorBeInHouse::CreateFirstSubTask(void* ped) {
-    Func_6a03e0(ped, &ped);
-    return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, (intptr_t)ped, 1);
+void* CTaskInteriorBeInHouse::CreateFirstSubTask(CPed* ped) {
+    Func_6a03e0(ped, (void*)&ped);
+    return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, (intptr_t)(void*)ped, 1);
 }
 
 // 0x6a17b0
-void* CTaskInteriorBeInOffice::CreateNextSubTask(void* ped) {
-    *(unsigned int*)((char*)ped + 0x474) |= 0x80;
+void* CTaskInteriorBeInOffice::CreateNextSubTask(CPed* ped) {
+    ped->field_474 |= 0x80;
     GetInfoForPedToUse((int*)&ped);
-    return new CTaskInteriorUseInfo((intptr_t)m_CurrIntInfo, (intptr_t)m_CurrInt, (intptr_t)ped, 0);
+    return new CTaskInteriorUseInfo((intptr_t)m_CurrIntInfo, (intptr_t)m_CurrInt, (intptr_t)(void*)ped, 0);
 }
 
 // 0x6a1840
-void* CTaskInteriorBeInOffice::CreateFirstSubTask(void*) {
+void* CTaskInteriorBeInOffice::CreateFirstSubTask(CPed*) {
     int ped;
     GetInfoForPedToUse(&ped);
     return new CTaskInteriorUseInfo((intptr_t)m_CurrIntInfo, (intptr_t)m_CurrInt, ped, 1);
 }
 
 // 0x6a1930
-void* CTaskInteriorShopKeeper::CreateNextSubTask(void* p) { return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, 0, 0); }
+void* CTaskInteriorShopKeeper::CreateNextSubTask(CPed* p) { return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, 0, 0); }
 
 // 0x6a19a0
-void* CTaskInteriorShopKeeper::CreateFirstSubTask(void* p) {
+void* CTaskInteriorShopKeeper::CreateFirstSubTask(CPed* p) {
     if (m_IntInfo == 0) ((InteriorGroup_c*)field_10)->FindInteriorInfo(10, (int*)&m_IntInfo, (int*)&m_Int);
     m_IntInfo->inUse = true;
     if (m_bIsSetup != 0) return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, 0, 0);
@@ -452,8 +452,8 @@ int CTaskInteriorBeInShop::GetWanderType() {
 }
 
 // 0x6a0fd0
-void* CTaskInteriorUseInfo::ControlSubTask(void* p) {
-    int param_2 = (intptr_t)p;
+void* CTaskInteriorUseInfo::ControlSubTask(CPed* p) {
+    CPed* param_2 = p;
     int param_1 = (intptr_t)this;
     int iVar1;
 
@@ -462,7 +462,7 @@ void* CTaskInteriorUseInfo::ControlSubTask(void* p) {
     }
     iVar1 = *(int*)(this->field_c + 0x1c);
     if (iVar1 != 0) {
-        *(int*)(param_2 + 0x128) = iVar1;
+        *(int*)((char*)param_2 + 0x128) = iVar1;
     }
     return this->m_pSubTask;
 }
@@ -539,8 +539,8 @@ void Func_6a15f0(CAnimBlendAssociation* param_1, CTaskInteriorSitAtDesk* param_2
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskInteriorUseInfo::CTaskInteriorUseInfo for 0x6a0e00
-CTask* Emit_CTaskInteriorUseInfo_ctor(InteriorInfo_t* a0, Interior_c* a1, int a2, char a3) {
-    return new CTaskInteriorUseInfo(((intptr_t)a0), ((intptr_t)a1), a2, a3);
+CTask* Emit_CTaskInteriorUseInfo_ctor(InteriorInfo_t* a0, Interior_c* a1, CPed* a2, char a3) {
+    return new CTaskInteriorUseInfo(((intptr_t)a0), ((intptr_t)a1), ((intptr_t)a2), a3);
 }
 #pragma inline_depth()
 
@@ -555,7 +555,7 @@ extern float gLayoutDraft_8a2478; // 0x8a2478
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x6a15a0
-bool CTaskInteriorSitAtDesk::MakeAbortable(void* ped, int priority, void* event) {
+bool CTaskInteriorSitAtDesk::MakeAbortable(CPed* ped, int priority, CEvent* event) {
     if (priority == 2) {
         if (field_14 != 0) {
             field_14->blendDelta = gLayoutDraft_8a2478;
@@ -605,11 +605,11 @@ static __forceinline void AlignToInfo_6a2850(CPed* ped, InteriorInfo_t* info) {
     ped->field_4dc = d.x * fwd.x + d.y * fwd.y + d.z * fwd.z;
     ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(info->dir.x, info->dir.y, 0.0f, 0.0f));
 }
-// 0x6a1ad0 target: ?CreateFirstSubTask@CTaskInteriorGoToInfo@@UAEPAXPAX@Z
+// 0x6a1ad0 target: ?CreateFirstSubTask@CTaskInteriorGoToInfo@@UAEPAXPAVCPed@@@Z
 // Draft: receivers of the ctors (ecx) are taken from the asm.
 extern char* gPathNodes[]; // 0x9e7294 (ThePaths +0x804): the path nodes per area (index in the low word of a node address, record size 0x1c)
 extern double g_8a1ed8;         // 0x8a1ed8 the node coordinate scale
-void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
+void* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
     if (m_IntInfo == 0) return 0;
     int* src = (int*)m_IntInfo;
     if (m_bDoInstantly == 0) {
@@ -630,29 +630,29 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
     float angle = GetRadianAngleBetweenPoints_54cae0(*(float*)&src[4], *(float*)&src[5], 0.0f, 0.0f);
     ((CPlaceable*)p)->SetPosnV((CVector*)pos);
     float heading = LimitAngle(angle);
-    ((CPed*)p)->m_fAimingRotation = heading;
-    ((CPed*)p)->m_fCurrentRotation = heading;
-    if (((CPed*)p)->m_matrix != 0) {
-        ((CMatrix*)((CPed*)p)->m_matrix)->SetRotateZOnly(heading);
+    p->m_fAimingRotation = heading;
+    p->m_fCurrentRotation = heading;
+    if (p->m_matrix != 0) {
+        ((CMatrix*)(p)->m_matrix)->SetRotateZOnly(heading);
         return 0;
     }
-    ((CPed*)p)->m_placement.heading = heading;
+    p->m_placement.heading = heading;
     return 0;
 }
 
-// 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAXPAX@Z
+// 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAXPAVCPed@@@Z
 // Draft: each TaskNew'd object is the receiver of its ctor; the callee structs are placeholders.
 void __fastcall AddTask(void* self, int, void* task); // 0x6550a0 sequence add
-void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
+void* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
     if (field_c == 0) return 0;
     char kind = *(char*)field_c;
     if (m_pSubTask->GetTaskType() == 0x579) {
         if (kind == 3)
-            return new CTaskInteriorLieInBed(field_14, (InteriorInfo_t*)field_c, 0, m_DoInstantly);
+            return new CTaskInteriorLieInBed((CPed*)field_14, (InteriorInfo_t*)field_c, 0, m_DoInstantly);
         if (kind == 4)
-            return new CTaskInteriorLieInBed(field_14, (InteriorInfo_t*)field_c, 1, m_DoInstantly);
+            return new CTaskInteriorLieInBed((CPed*)field_14, (InteriorInfo_t*)field_c, 1, m_DoInstantly);
         if (kind == 1)
-            return new CTaskInteriorSitInChair(field_14, (InteriorInfo_t*)field_c, m_DoInstantly);
+            return new CTaskInteriorSitInChair((CPed*)field_14, (InteriorInfo_t*)field_c, m_DoInstantly);
         if (kind == 2)
             return new CTaskSimpleStandStill(0x98967f, false, false, g_8a251c);
         if (kind == 5) {
@@ -661,13 +661,13 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
                 return new CTaskSimpleRunTimedAnim(0x54, 0x15a, blend, g_8a24b8, field_14, 0);
             }
         } else if (kind == 6) {
-            return new CTaskInteriorSitAtDesk(field_14, (InteriorInfo_t*)field_c, m_DoInstantly);
+            return new CTaskInteriorSitAtDesk((CPed*)field_14, (InteriorInfo_t*)field_c, m_DoInstantly);
         } else if (kind == 7) {
             if (g_interiorMan.AreAnimsLoaded(2))
                 return new CTaskSimpleStandStill(5000, false, false, g_8a251c);
         } else if (kind == 8) {
             if (g_interiorMan.AreAnimsLoaded(1)) {
-                ((CPed*)p)->Say(0xbc, 0, 1.0f, 0, 0, 0);
+                p->Say(0xbc, 0, 1.0f, 0, 0, 0);
                 return new CTaskSimpleRunAnim(0x56, 0x145, g_8a24b8, 0);
             }
         } else if (kind == 9) {
@@ -678,7 +678,7 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
                 int* task = *(int**)(*(int*)(ped + 0x47c) + 0x14);
                 if (((CTask*)task)->GetTaskType() == 0x57d) {
                     ((char*)task)[0xc] = 1;
-                    ((CPed*)p)->Say(0xbd, 0, 1.0f, 0, 0, 0);
+                    p->Say(0xbd, 0, 1.0f, 0, 0, 0);
                     CTaskComplexSequence* seq = new CTaskComplexSequence();
                     seq->AddTask(new CTaskSimpleRunAnim(0x56, 0x146, g_8a24b8, 0));
                     return seq;
@@ -694,8 +694,8 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
 }
 
 // 0x6a2850
-bool CTaskInteriorLieInBed::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
+    CPed* ped = p;
     CTaskInteriorLieInBed* t = this;
     int cur = -1;
     if (t->m_Anim)
@@ -849,8 +849,8 @@ void CTaskInteriorSitAtDesk::StartRandomOneOffAnim(CPed* ped) {
 }
 
 // 0x6a2f50
-bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
+    CPed* ped = p;
     CTaskInteriorSitAtDesk* t = this;
     int cur = -1;
     if (t->field_14)
@@ -956,8 +956,8 @@ int RandomRange(int lo, int hi); // 0x407320
 extern float g_8a1f80;           // 0x8a1f80
 // ---- 0x6a2250 CTaskInteriorSitInChair::ProcessPed (process)
 // 0x6a2250
-bool CTaskInteriorSitInChair::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {
+    CPed* ped = p;
     CTaskInteriorSitInChair* t = this;
     int cur = -1;
     if (t->m_pAnim)
@@ -1041,7 +1041,7 @@ tail:
     // sitting (0x159): now and then the ped says something to a nearby object (speech through the IK manager)
     if (t->m_pAnim && (short)t->m_pAnim->animId == 0x159) {
         if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 1000) > 0x3d4) {
-            InteriorGroup_c* node = g_interiorMan.GetPedsInteriorGroup((int)(intptr_t)ped);
+            InteriorGroup_c* node = g_interiorMan.GetPedsInteriorGroup(ped);
             if (node) {
                 char* found = 0;
                 int a = 0;

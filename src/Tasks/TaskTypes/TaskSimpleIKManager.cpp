@@ -27,7 +27,7 @@ CTaskSimpleIKManager::~CTaskSimpleIKManager() {
 
 // every chain processed, the finished ones deleted; true once all are done (or when flagged)
 // 0x655d10
-bool CTaskSimpleIKManager::ProcessPed(void* ped) {
+bool CTaskSimpleIKManager::ProcessPed(CPed* ped) {
     if (m_IsAborting)
         return true;
     bool all = true;
@@ -35,7 +35,7 @@ bool CTaskSimpleIKManager::ProcessPed(void* ped) {
     for (int i = 4; i; i--, t++) {
         if (!*t)
             continue;
-        if ((*t)->ProcessPed(ped)) {
+        if ((*t)->ProcessPed((CPed*)((void*)ped))) {
             delete *t;
             *t = 0;
         } else
@@ -46,7 +46,7 @@ bool CTaskSimpleIKManager::ProcessPed(void* ped) {
 
 // with event 2 releases the four chain tasks and succeeds; any other event just flags the task done
 // 0x655cd0
-bool CTaskSimpleIKManager::MakeAbortable(void* ped, int b, void* ev) {
+bool CTaskSimpleIKManager::MakeAbortable(CPed* ped, int b, CEvent* ev) {
     if (b == 2) {
         CTaskSimpleIKChain** t = m_IKChainTasks;
         for (int i = 4; i; i--, t++) {

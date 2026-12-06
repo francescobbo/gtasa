@@ -3,6 +3,7 @@
 #include "Vector2D.h"
 #include "AEAudioEntity.h"
 class CEntity;
+class CPlaceable;
 // CGarage: one garage (0xd8 bytes, 50 at 0x9e3ac0, count at 0x9e3ab4). Name from the code's own strings
 // (garage names "+0x44") and behaviour. Field and method names from gta-reversed (Garage.h), whose layout
 // is the same offset for offset (checked against this unit's accesses); methods matched by behaviour.
@@ -25,7 +26,7 @@ public:
     bool RestoreCarsForThisImpoundingGarage(char* storedCars);                        // 0x44b490
     __declspec(noinline) bool IsEntityTouching3D(char* v);            // 0x44bf80
     bool EntityHasASphereWayOutsideGarage(CEntity* v, float margin);                   // 0x44c100
-    bool IsAnyOtherCarTouchingGarage(char* except);                            // 0x44c1b0
+    bool IsAnyOtherCarTouchingGarage(CPhysical* except);                            // 0x44c1b0
     void ThrowCarsNearDoorOutOfGarage(CVehicle* v);                                 // 0x44c2d0
     bool IsAnyCarBlockingDoor();                                        // 0x44c590
     int CountCarsWithCenterPointWithinGarage(CVehicle* v);                                  // 0x44c690
@@ -36,7 +37,7 @@ public:
     bool SlideDoorOpen();                                        // 0x44da00
     bool SlideDoorClosed();                                        // 0x44daf0
     bool IsGarageEmpty();                                        // 0x44dd90
-    void CenterCarInGarage(int param_2);                             // 0x44d0a0 (reads the bounds +0x28..+0x34)
+    void CenterCarInGarage(CPlaceable* param_2);                             // 0x44d0a0 (reads the bounds +0x28..+0x34)
     unsigned int IsAnyOtherPedTouchingGarage(int param_2);                     // 0x44c480
     void OpenThisGarage();                                        // 0x44ac40 door state 0, 2 or 5 becomes 3
     void CloseThisGarage();                                        // 0x44ac60 door state 1 or 3 becomes 2

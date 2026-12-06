@@ -6,10 +6,10 @@
 // 0x422340
 CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : m_nDelayTime(delay), m_sensibleLeaveCar(a), m_forceGetOut(b) {}
 
-// 0x422370 target: ?StopTimer@CTask@@UAEXPAX@Z
+// 0x422370 target: ?StopTimer@CTask@@UAEXPAVCEvent@@@Z
 // 0x422380 target: ?GetSubTask@CTaskComplex@@UAEPAVCTask@@XZ
 // 0x422390 target: ?IsSimple@CTaskComplex@@UAE_NXZ
-// 0x4223a0 target: ?MakeAbortable@CTaskComplex@@UAE_NPAXH0@Z
+// 0x4223a0 target: ?MakeAbortable@CTaskComplex@@UAE_NPAVCPed@@HPAVCEvent@@@Z
 
 // 0x4223b0
 CTaskComplexLeaveAnyCar::~CTaskComplexLeaveAnyCar() {}

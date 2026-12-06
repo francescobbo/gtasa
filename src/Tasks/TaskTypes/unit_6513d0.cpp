@@ -10,7 +10,7 @@
 #include "PedIntelligence.h"
 #include "Vehicle.h"
 #include "Timer.h"
-CAnimBlendAssociation* GetAssociation(char* clump, int id);         // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0
 
 // 0x651410
 CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie((CVehicle*)(intptr_t)m_pTargetVehicle, m_nTargetDoor, m_nDelayTime); }
@@ -56,8 +56,8 @@ int CTaskSimpleStandStill::GetTaskType() { return 203; }
 CTaskSimpleStandStill::~CTaskSimpleStandStill() {}
 
 // 0x6515b0
-bool CTaskSimpleStandStill::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleStandStill::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (!field_14 && field_8 >= 0) {
         field_c = gTimeMs;
         field_10 = field_8;
@@ -79,7 +79,7 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
     else
         ped->SetMoveState(1);
     if (field_19) {
-        CAnimBlendAssociation* a = GetAssociation((char*)ped->m_rwObject, 3);
+        CAnimBlendAssociation* a = GetAssociation(ped->m_rwObject, 3);
         if (a && a->blendAmount > 0.99000001f)
             return true;
     }
@@ -101,7 +101,7 @@ CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(char a0) { m_StayIn
 int CTaskSimpleSetStayInSamePlace::GetTaskType() { return 204; }
 
 // 0x6517f0
-bool CTaskSimpleSetStayInSamePlace::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskSimpleSetStayInSamePlace::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 // 0x651800 target: ??1CTaskSimpleSetStayInSamePlace@@UAE@XZ
 
@@ -112,7 +112,7 @@ CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(char a0) 
 int CTaskSimpleSetKindaStayInSamePlace::GetTaskType() { return 276; }
 
 // 0x651870
-bool CTaskSimpleSetKindaStayInSamePlace::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskSimpleSetKindaStayInSamePlace::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 // 0x651880 target: ??1CTaskSimpleSetKindaStayInSamePlace@@UAE@XZ
 
@@ -123,10 +123,10 @@ CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int a0) { field_8 = a0; }
 int CTaskSimpleDuckToggle::GetTaskType() { return 1306; }
 
 // 0x6518f0
-bool CTaskSimpleDuckToggle::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskSimpleDuckToggle::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 // 0x651c10
-void* CTaskComplexBeStill::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexBeStill::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x651c60
 int CTaskSimpleDie::GetTaskType() { return 212; }
@@ -189,8 +189,8 @@ int CTaskComplexDieInCar::GetTaskType() { return 215; }
 int CTaskSimpleDrown::GetTaskType() { return 213; }
 
 // 0x651810
-bool CTaskSimpleSetStayInSamePlace::ProcessPed(void* p_param_2) {
-    CPed* param_2 = (CPed*)p_param_2;
+bool CTaskSimpleSetStayInSamePlace::ProcessPed(CPed* p_param_2) {
+    CPed* param_2 = p_param_2;
     int param_1 = (intptr_t)this;
     param_2->m_nPedFlags =
         param_2->m_nPedFlags ^
@@ -226,8 +226,8 @@ CTaskSimpleDrown::CTaskSimpleDrown() : CTaskSimpleDie(0, 0x8c, 4.0f, 0.0f) {
 // field_8: 0 / -1 stands up (aborts the intelligence's 0x61d440(0) task), 1 / -1 ducks (sets a
 // CTaskSimpleDuck as the secondary task 1, or updates the one running)
 // 0x651910
-bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleDuckToggle::ProcessPed(CPed* p) {
+    CPed* ped = p;
 #define IN ((CPedIntelligence*)ped->m_intelligence)
 #define MGR ((CTaskManager*)((char*)ped->m_intelligence + 4))
     if ((field_8 == 0 || field_8 == -1) && IN->GetTaskDuck(0)) {
@@ -266,24 +266,24 @@ bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
 
 // toggles ped flag 0x400000 (+0x46c) to field_8
 // 0x651890
-bool CTaskSimpleSetKindaStayInSamePlace::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleSetKindaStayInSamePlace::ProcessPed(CPed* p) {
+    CPed* ped = p;
     ped->m_nPedFlags = (ped->m_nPedFlags & ~0x400000u) | ((unsigned)(unsigned char)m_bKindaStayInSamePlace << 22 & 0x400000u);
     return true;
 }
 
 // 0x651b00
-void* CTaskComplexBeStill::CreateNextSubTask(void* p) {
+void* CTaskComplexBeStill::CreateNextSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     int type = sub->GetTaskType();
     if (type != 203 && type != 709) return 0;
-    return CreateFirstSubTask(p);
+    return CreateFirstSubTask((CPed*)((void*)p));
 }
 
 // 0x651b40
-void* CTaskComplexBeStill::CreateFirstSubTask(void* p) {
-    if (*(unsigned*)((char*)p + 0x46c) & 0x100) {
-        return new CTaskSimpleCarDrive(*(CVehicle**)((char*)p + 0x58c), 0, 0);
+void* CTaskComplexBeStill::CreateFirstSubTask(CPed* p) {
+    if (p->m_nPedFlags & 0x100) {
+        return new CTaskSimpleCarDrive(p->m_pVehicle, 0, 0);
     }
     return new CTaskSimpleStandStill(0, true, false, 8.0f);
 }
@@ -297,18 +297,18 @@ CTaskSimpleDie::~CTaskSimpleDie() {
 }
 
 // 0x651db0
-bool CTaskSimpleDie::MakeAbortable(void* ped, int b, void* ev) {
-    CPed* p = (CPed*)ped;
+bool CTaskSimpleDie::MakeAbortable(CPed* ped, int b, CEvent* ev) {
+    CPed* p = ped;
     if (b == 2) {
         if (m_animAssociation) m_animAssociation->blendDelta = gDieAnimSpeed_8a2478;
         p->SetPedState(1);
         p->SetMoveState(1);
         void* vt = *(void**)ped;
-        ((void(__thiscall*)(void*))(((void**)vt)[23]))(ped);
+        ((void(__thiscall*)(void*))(((void**)vt)[23]))(((void*)ped));
         p->field_478 &= 0xffffffdf;
         return true;
     }
-    if (ev && ((CEvent*)ev)->GetEventType() == 10) {
+    if (ev && ev->GetEventType() == 10) {
         p->field_478 &= 0xffffffdf;
         return true;
     }
@@ -326,13 +326,13 @@ void __fastcall Func_651ea0(CTaskSimpleDie* self) {
 }
 
 // 0x651f40
-bool CTaskComplexDieInCar::MakeAbortable(void* a, int b, void* c) {
+bool CTaskComplexDieInCar::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b != 1 && b != 2) {
         unsigned r = (unsigned)b;
         ((unsigned char*)&r)[0] = 0; // sic: only al is cleared
         return *(bool*)&r;
     }
-    return m_pSubTask->MakeAbortable(a, b, c);
+    return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
 }
 
 // 0x651f80

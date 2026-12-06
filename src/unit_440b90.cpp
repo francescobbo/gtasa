@@ -58,14 +58,14 @@ CTask* CTaskSimpleUninterruptable::Clone() { return new CTaskSimpleUninterruptab
 int CTaskSimpleUninterruptable::GetTaskType() { return 201; }
 
 // 0x440d80
-bool CTaskSimpleUninterruptable::MakeAbortable(void*, int priority, void*) {
+bool CTaskSimpleUninterruptable::MakeAbortable(CPed*, int priority, CEvent*) {
     // The original writes the comparison into AL without clearing the upper bytes.
     char abort = priority == 2;
     return *(bool*)&abort;
 }
 
 // 0x440d90
-bool CTaskSimpleUninterruptable::ProcessPed(void* p) { return false; }
+bool CTaskSimpleUninterruptable::ProcessPed(CPed* p) { return false; }
 
 // 0x440da0 target: ??_GCTaskSimpleUninterruptable@@UAEPAXI@Z
 

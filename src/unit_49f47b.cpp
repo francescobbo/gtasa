@@ -892,7 +892,7 @@ void Func_4a2820() {
                     CVector zero;
                     zero.x = zero.y = zero.z = 0.0f;
                     gCamera.SetCamPositionForFixedMode(&gUSJCurrent_b120bc->camera, &zero);
-                    gCamera.TakeControl(((char*)veh), 0xf, 2, 1);
+                    gCamera.TakeControl((CPhysical*)((char*)veh), 0xf, 2, 1);
                     pool = gPool_b120b8;
                 }
             }
@@ -1098,11 +1098,11 @@ extern int gTagMaterialColour_b12590;               // 0xb12590
 void SetAtomicFlags(char* atomic, short flags); // 0x766a20
 // graffiti tag atomic: first material colour from the tag state, geometry flag 0x40 (modulate colour)
 // 0x4a3290
-void SetupTagAtomic(char* atomic) {
-    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+void SetupTagAtomic(RpAtomic* atomic) {
+    RpGeometry* geo = atomic->geometry;
     geo->matList.materials[1]->pipeline = (void*)(intptr_t)gTagMaterialColour_b12590; // sic: the colour goes into the +8 slot (RW: pipeline)
     geo->flags |= 0x40;
-    SetAtomicFlags(atomic, 0);
+    SetAtomicFlags(((char*)atomic), 0);
 }
 
 // 0x4a32c0
@@ -2002,12 +2002,12 @@ void CFx::Func_4a7570(CVector* param_1) {
 }
 
 // 0x4a7600
-void CFx::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, char param_4) {
+void CFx::Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, char param_4) {
     const CVector& cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *param_2;
     if (rel.x * rel.x + rel.y * rel.y + rel.z * rel.z > g_8a4000) return;
 
-    CPlaceable* entity = (CPlaceable*)param_1;
+    CPlaceable* entity = param_1;
     RwMatrix_fx* parent = nullptr; // 0x4b09e0 matrix when param_1 == 0, else the entity's child matrix
     CVector offset;
     bool ownMatrix = false;

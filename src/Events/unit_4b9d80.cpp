@@ -674,8 +674,8 @@ finish_transition:
 bool CEventLeaderEntryExit::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b9d90
-bool CEventLeaderEntryExit::AffectsPedGroup(void* group) {
-    if (field_c && ((CPedGroup*)group)->membership.GetLeader() == field_c)
+bool CEventLeaderEntryExit::AffectsPedGroup(CPedGroup* group) {
+    if (field_c && group->membership.GetLeader() == field_c)
         return true;
     return false;
 }

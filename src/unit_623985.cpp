@@ -648,9 +648,9 @@ void ProcessScriptedTaskRecords() {
 
 // the state (+0x10) of ped's record with id a1 (-1: any id), -1 if none
 // 0x625070
-int GetScriptedTaskStatus(int ped, int a1) {
+int GetScriptedTaskStatus(CPed* ped, int a1) {
     for (int i = 0; i < 128; i++)
-        if ((a1 == -1 || ms_scriptedTasks[i].m_opcode == a1) && (intptr_t)ms_scriptedTasks[i].m_ped == ped)
+        if ((a1 == -1 || ms_scriptedTasks[i].m_opcode == a1) && (intptr_t)ms_scriptedTasks[i].m_ped == (intptr_t)ped)
             return ms_scriptedTasks[i].m_status;
     return -1;
 }
@@ -966,9 +966,9 @@ void CPedIntelligence::Func_624c90(CTask* param_2) {
 }
 
 // 0x624ca0
-void CPedIntelligence::Func_624ca0(int param_2) {
+void CPedIntelligence::Func_624ca0(CEvent* param_2) {
     CPedIntelligence* param_1 = this;
-    ((CEventGroup*)((void*)((char*)param_1 + 0x68)))->HasEvent((CEvent*)(intptr_t)(param_2));
+    ((CEventGroup*)((void*)((char*)param_1 + 0x68)))->HasEvent((CEvent*)(intptr_t)((intptr_t)param_2));
     return;
 }
 

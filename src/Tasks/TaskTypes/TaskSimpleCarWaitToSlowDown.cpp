@@ -19,10 +19,10 @@ CTaskSimpleCarWaitToSlowDown::~CTaskSimpleCarWaitToSlowDown() {
 
 // priority 2 (and 1 for an event of type 9 with +0x40 and +0xc set) aborts; else stops (+0x10 = 2)
 // 0x66bad0
-bool CTaskSimpleCarWaitToSlowDown::MakeAbortable(void* ped, int prio, void* ev) {
+bool CTaskSimpleCarWaitToSlowDown::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
     if (prio == 2)
         return true;
-    if (prio == 1 && ev && ((CEvent*)ev)->GetEventType() == 9 && ((char*)ev)[0x40] && ((char*)ev)[0xc])
+    if (prio == 1 && ev && ev->GetEventType() == 9 && ((char*)ev)[0x40] && ((char*)ev)[0xc])
         return true;
     m_SlowType = 2;
     return false;
@@ -36,12 +36,12 @@ bool CTaskSimpleCarWaitToSlowDown::SetPedPosition(void* ped) {
 }
 
 // 0x66bb50
-bool CTaskSimpleCarWaitToSlowDown::ProcessPed(void* ped) {
+bool CTaskSimpleCarWaitToSlowDown::ProcessPed(CPed* ped) {
     CVehicle* v = m_TargetVehicle;
     if (!v || m_SlowType == 2)
         return true;
     CPed* driver = v->m_driver;
-    if (driver && !driver->IsPlayer() && ped == m_TargetVehicle->m_driver) {
+    if (driver && !driver->IsPlayer() && (void*)ped == m_TargetVehicle->m_driver) {
         ((char*)m_TargetVehicle)[0x3d0] = 0;
         ((char*)m_TargetVehicle)[0x3ba] = 0;
     }
@@ -49,7 +49,7 @@ bool CTaskSimpleCarWaitToSlowDown::ProcessPed(void* ped) {
         case 0:
             if (m_TargetVehicle->CanPedStepOutCar(0))
                 return true;
-            return (m_TargetVehicle)->CanPedJumpOutCar((intptr_t)ped);
+            return (m_TargetVehicle)->CanPedJumpOutCar(ped);
         case 1:
             return (m_TargetVehicle)->CanPedStepOutCar(0);
     }

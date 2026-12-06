@@ -856,7 +856,7 @@ extern float gPedRadius_93f208;                                        // 0x93f2
 extern int g_9dd108_4139, g_9dd10c_4139, g_9dd110_4139, g_9dd114_4139; // 0x9dd108, 0x9dd10c, 0x9dd110, 0x9dd114
 extern unsigned short gCurrentScanCode_4139;           // 0xc100c0
 extern CEntity* gIgnoredEntity_4139;                   // 0xc100b0
-double Draft_519e30(int param_1); // 0x519e30
+double Draft_519e30(CEntity* param_1); // 0x519e30
 // peds (flag 0x80 of +0x1c) in the sectors of the last sweep (0x419630) within 0x93f208 (2D) of pos are
 // taken off the collision (flag cleared, kept in the temp list 0x9dd118 for 0x413b90), with an entity of
 // their intelligence (0x61d390 +8)
@@ -887,7 +887,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                 float dx = pos[0] - bc->x;
                 float dy = pos[1] - bc->y;
                 float dd = dx * dx + dy * dy;
-                if (!(r2 > dd) || !(Draft_519e30((int)(intptr_t)e) <= 0.0f))
+                if (!(r2 > dd) || !(Draft_519e30(e) <= 0.0f))
                     continue;
                 gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
                 e->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);
@@ -1714,6 +1714,7 @@ void ProjectPointOntoTriangleEdges_416d10(const void*, const CVector* corners, C
 }
 
 
+struct CColTriangle;
 // 0x416d60
 bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
                                 int count, const CSphereSweepCandidate* in, int* countOut,
@@ -1730,7 +1731,7 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
     CColSphere baseEnd = end;
     const CColData* data; // sic: unset while the list starts with a continuation record
     const char* vertices;
-    const char* triangles;
+    CColTriangle* triangles;
     const char* planes;
 
     const CSphereSweepCandidate* c = in;
@@ -1745,7 +1746,7 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
             if (!data)
                 continue;
             vertices = (const char*)data->m_pVertices;
-            triangles = (const char*)data->m_pTriangles;
+            triangles = data->m_pTriangles;
             planes = (const char*)data->m_pTrianglePlanes;
             CMatrix inverse;
             inverse.m_attached = 0;
@@ -1765,7 +1766,7 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
             case CSphereSweepCandidate::Triangle: {
                 unsigned short index = candidate.triangle;
                 if (index < 0x7fff) {
-                    if (!TestSphereSweepTriangle_4143c0(&start.m_center.x, &end.m_center.x, triangles + index * 8,
+                    if (!TestSphereSweepTriangle_4143c0(&start.m_center.x, &end.m_center.x, (const char*)triangles + index * 8,
                                                         planes + index * 10, vertices))
                         continue;
                     int n = (*countOut)++;
@@ -1774,7 +1775,7 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
                 } else {
                     index = 0xffff - index;
                     // the reverse direction: the sweep from the end back to the start
-                    if (!TestSphereSweepTriangle_4143c0(&end.m_center.x, &start.m_center.x, triangles + index * 8,
+                    if (!TestSphereSweepTriangle_4143c0(&end.m_center.x, &start.m_center.x, (const char*)triangles + index * 8,
                                                         planes + index * 10, vertices))
                         continue;
                     int n = (*countOut)++;
@@ -2884,7 +2885,7 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVec
         CVector* bc = ((CPed*)e)->GetBoundCentre(&c);
         float dx = pos[0] - bc->x;
         float dy = pos[1] - bc->y;
-        if (!(dx * dx + dy * dy < r2) || !(Draft_519e30((int)(intptr_t)e) <= 0.0f))
+        if (!(dx * dx + dy * dy < r2) || !(Draft_519e30(e) <= 0.0f))
             continue;
         gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
         e->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);

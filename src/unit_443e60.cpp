@@ -336,8 +336,8 @@ void Func_443ef0(int param_1, float param_2, float param_3, float param_4); // 0
 void Func_568dc0();                                                // 0x568dc0
 
 static CVector* PosOf_445(CPed* e) {
-    char* m = (char*)e->m_matrix;
-    return m ? (CVector*)(m + 0x30) : (CVector*)((char*)e + 4);
+    CMatrixLink* m = e->m_matrix;
+    return m ? &m->pos : (CVector*)((char*)e + 4);
 }
 // the same with the matrix pointer read twice (a different inlined GetPosition in the original)
 static CVector* PosOfD_445(CPlayerPed* e) {
@@ -1033,7 +1033,7 @@ void DecrementStat(int stat, float v);                                          
 unsigned Func_41cbe0();                                                                  // 0x41cbe0 the frame time in ms
 void ChangeBlipDisplay(int blip, int a);                                                                // 0x5a0f00
 void Func_5a5520(int blip);                                                                       // 0x5a5520
-void StreamGangs(int);                                                                            // 0x40b630
+void StreamGangs(CVector*);                                                                            // 0x40b630
 void PrintMessageNow(const char* t, int time, int a, int b);                                      // 0x6ccaa0
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 
@@ -1226,7 +1226,7 @@ void UpdateGangWars() {
     if (!((float)sqrt(dx * dx + dy * dy) < 150.0f))
         g_9e2632 = 0;
     else if (!g_9e2632) {
-        StreamGangs((intptr_t)((CVector*)FindPlayerCoors_560ce0((float*)&c4, -1)));
+        StreamGangs((CVector*)FindPlayerCoors_560ce0((float*)&c4, -1));
         g_9e2632 = 1;
     }
 }

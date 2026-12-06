@@ -14,14 +14,14 @@ CTaskSimpleWaitForBus::CTaskSimpleWaitForBus() { m_bus = 0; }
 int CTaskSimpleWaitForBus::GetTaskType() { return 238; }
 
 // 0x654df0
-bool CTaskSimpleWaitForBus::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskSimpleWaitForBus::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 
 // done (and field_8 = the vehicle) once one of the 16 vehicles the ped's intelligence (+0xe0) lists is
 // scanned (+0x429 bit 1), nearly stopped and has a passenger seat free
 // 0x654e10
-bool CTaskSimpleWaitForBus::ProcessPed(void* p) {
-    CPedIntelligence* intel = ((CPed*)p)->GetIntelligence();
+bool CTaskSimpleWaitForBus::ProcessPed(CPed* p) {
+    CPedIntelligence* intel = p->GetIntelligence();
     int i = 0;
     do {
         CVehicle* veh = (CVehicle*)intel->m_vehicleScanner.m_apEntities[i]; // the vehicle scanner finds vehicles

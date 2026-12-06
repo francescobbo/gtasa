@@ -29,7 +29,7 @@ extern float g_bfc538;                 // 0xbfc538
 void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
 void AddTxdRef(int);                   // 0x766060
 void RpClumpForAllAtomics(int, int, int);       // 0x77e360
-int IsMatFxAtomic(int);                  // 0x5f1910
+int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
 void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
@@ -40,10 +40,10 @@ int RwFrameForAllChildren(int, int, int);        // 0x8255d0
 
 int IsBuildingAtomic(RpAtomic* atomic);       // 0x5f3a10
 void SetupBuildingAtomic(RpAtomic* atomic);   // 0x5f39d0
-int IsMatFxAtomic(int atomic);            // 0x5f1910
-int SetupMatFxAtomic(int atomic);             // 0x5f18f0
-int SetupMatFxAtomic(int atomic, int unused); // 0x5f18f0
-void SetupTagAtomic(char* atomic); // 0x4a3290
+int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910
+int SetupMatFxAtomic(RpAtomic* atomic);             // 0x5f18f0
+int SetupMatFxAtomic(RpAtomic* atomic, int unused); // 0x5f18f0
+void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 // takes the atomic: 2d effect count follows the geometry, txd / anim block refs, pipeline setup;
 // graffiti-tag models (flags 0x3000) get their tag setup
 // 0x4ce300
@@ -62,11 +62,11 @@ void CAtomicModelInfo::SetAtomic(int atomicArg) {
         CAnimManager::AddAnimBlockRef(GetAnimFileIndex());
     if (IsBuildingAtomic(a))
         SetupBuildingAtomic(a);
-    else if (IsMatFxAtomic((intptr_t)(char*)a))
-        SetupMatFxAtomic((intptr_t)(char*)a);
+    else if (IsMatFxAtomic(a))
+        SetupMatFxAtomic(a);
     unsigned short f = m_nFlags;
     if (!(f & 0x8000) && (f & 0x7800) == 0x3000) {
-        SetupTagAtomic(((char*)a));
+        SetupTagAtomic(a);
         m_nFlags |= 1;
     }
 }
@@ -93,12 +93,12 @@ void* CAtomicModelInfo::CreateInstanceMat(int matrix) {
     if (!m_pRwObject)
         return 0;
     AddRef();
-    char* a = RpAtomicClone(m_pRwObject);
+    RpClump* a = (RpClump*)RpAtomicClone(m_pRwObject);
     char* f = RwFrameCreate_824c20();
     memcpy(f + 0x10, (void*)matrix, 0x40);
-    RpAtomicSetFrame_780710(a, f);
+    RpAtomicSetFrame_780710(((char*)a), f);
     RemoveRef();
-    return a;
+    return (char*)a;
 }
 // an instance: the atomic cloned on a new frame
 // 0x4ce4f0

@@ -23,7 +23,7 @@ CTaskSimpleSitDown::~CTaskSimpleSitDown() {
 }
 
 // 0x653170
-bool CTaskSimpleSitDown::MakeAbortable(void* ped, int prio, void* e) {
+bool CTaskSimpleSitDown::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio == 2) {
         if (m_anim) {
             m_anim->blendDelta = -1000.0f;

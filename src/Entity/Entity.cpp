@@ -373,11 +373,11 @@ CVector* CEntity::GetOffset_542e50(CVector* out, CVector* v) {
 }
 
 // 0x542ec0
-void CPtrList::AddItem(void* item) {
+void CPtrList::AddItem(CEntity* item) {
     CPtrNode* p = (CPtrNode*)PtrNodeSingleAlloc(8);
     CPtrNode* n;
     if (p) {
-        p->item = item;
+        p->item = (void*)item;
         n = p;
     } else
         n = 0;
@@ -399,13 +399,13 @@ void CPtrList::DeleteItem(void* item) {
         }
 }
 
-void PtrNodeDoubleFree(void* n); // 0x567e80
+void PtrNodeDoubleFree(CPtrNodeDouble* n); // 0x567e80
 // 0x542f60
-void CPtrListDouble::AddItem(void* item) {
+void CPtrListDouble::AddItem(CEntity* item) {
     CPtrNodeDouble* p = (CPtrNodeDouble*)PtrNodeDoubleAlloc(12);
     CPtrNodeDouble* n;
     if (p) {
-        p->item = item;
+        p->item = (void*)item;
         n = p;
     } else
         n = 0;
@@ -417,9 +417,9 @@ void CPtrListDouble::AddItem(void* item) {
 }
 
 // 0x542fa0
-void CPtrListDouble::DeleteItem(void* item) {
+void CPtrListDouble::DeleteItem(CEntity* item) {
     for (CPtrNodeDouble* n = first; n; n = n->next)
-        if (n->item == item) {
+        if (n->item == (void*)item) {
             if (first == n)
                 first = n->next;
             if (n->prev)
@@ -483,11 +483,11 @@ void CEntity::Process2dEffects() {
             case 7: {
                 m_flagBits.bit24 = 1;
                 char* lines = (char*)fx->u.t7.data;
-                char* atomic = Func_7340b0(fx->u.t7.f[0], fx->u.t7.f[1],
+                RpAtomic* atomic = (RpAtomic*)Func_7340b0(fx->u.t7.f[0], fx->u.t7.f[1],
                                            Func_729d80((unsigned short)fx->u.t7.w24), lines, lines + 0x10,
                                            lines + 0x20, lines + 0x30, Func_729db0((unsigned short)fx->u.t7.w24),
                                            Func_729df0((unsigned short)fx->u.t7.w24));
-                void* frame = *(void**)(atomic + 4);
+                void* frame = (void*)atomic->parent;
                 RwFrameSetIdentity(frame);
                 float ax[3] = {1.0f, 0.0f, 0.0f}, ay[3] = {0.0f, 1.0f, 0.0f}, az[3] = {0.0f, 0.0f, 1.0f};
                 RwFrameRotate_825820(frame, az, fx->u.t7.f[4], 0);
@@ -496,7 +496,7 @@ void CEntity::Process2dEffects() {
                 float pos[3] = {fx->pos.x, fx->pos.y, fx->pos.z};
                 RwFrameTranslate(frame, pos, 2);
                 RwFrameUpdateObjects(frame);
-                fx->u.t7.atomic = atomic;
+                fx->u.t7.atomic = (char*)atomic;
                 break;
             }
             case 6: {
@@ -519,8 +519,8 @@ void CEntity::Process2dEffects() {
                                        (unsigned char)fx->u.t6.b39, 0, fx->u.t6.name);
                 if (idx != -1) {
                     CEntryExit* e = (CEntryExit*)(gEntryExits->flags[idx].free ? 0 : (char*)(gEntryExits->objects + idx));
-                    char* link = (char*)e->m_link;
-                    if (link && !(*(unsigned short*)(link + 0x30) & 0x4000))
+                    CEntryExit* link = e->m_link;
+                    if (link && !(link->m_Flags & 0x4000))
                         e->m_Flags &= 0xbfff;
                 }
                 break;
@@ -582,14 +582,14 @@ void CEntity::Remove2dEffects() {
         } else if (type == 1) {
             gFx.Func_4a7b10(this);
         } else if (type == 7) {
-            char* atomic = (char*)fx->u.t7.atomic;
+            RpAtomic* atomic = (RpAtomic*)fx->u.t7.atomic;
             if (atomic) {
-                void* frame = *(void**)(atomic + 4);
+                void* frame = (void*)atomic->parent;
                 if (frame) {
-                    RpAtomicSetFrame_780710(atomic, 0);
+                    RpAtomicSetFrame_780710(((char*)atomic), 0);
                     RwFrameDestroy(frame);
                 }
-                RpAtomicDestroy(atomic);
+                RpAtomicDestroy(((char*)atomic));
                 fx->u.t7.atomic = 0;
             }
         } else if (type == 6) {
@@ -833,7 +833,7 @@ void CEntity::GetBoundCentreNoReturn(CVector* out) {
     GetOffset_542de0(out, &gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_center);
 }
 
-void* RenderRoadSign_734130(void* fx, CVector* cam); // 0x734130 (2d effect type 7)
+void* RenderRoadSign_734130(RpAtomic* fx, CVector* cam); // 0x734130 (2d effect type 7)
 // the model's 2d effects of type 7 (flag 0x1000000 set) against the camera position
 // 0x543dc0
 void CEntity::RenderRoadSigns() {
@@ -846,7 +846,7 @@ void CEntity::RenderRoadSigns() {
     for (int i = 0; i < n; i++) {
         C2dEffect* fx = (C2dEffect*)mi->Get2dEffect(i);
         if (fx->type == 7)
-            RenderRoadSign_734130(fx->u.t7.atomic, ((float*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+            RenderRoadSign_734130((RpAtomic*)fx->u.t7.atomic, ((float*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     }
 }
 
@@ -1297,28 +1297,28 @@ static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsi
 void CEntity::PreRender() {
     CVector d1, p1, d2, p2, d, a, b;
     CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
-    char* ami = (char*)mi->AsAtomicModelInfoPtr();
+    CAtomicModelInfo* ami = (CAtomicModelInfo*)mi->AsAtomicModelInfoPtr();
     CBaseModelInfo* mb = mi;
     if ((char)mb->m_n2dfxCount)
         ProcessLightsForEntity();
     if (!(mi->m_nFlags & 1)) {
         mi->m_nFlags |= 1;
         char* atomic;
-        if (ami && (atomic = *(char**)(ami + 0x1c)) != 0 && Func_846460_545(atomic) && *(void**)(atomic + 0x18))
+        if (ami && (atomic = ami->m_pRwObject) != 0 && Func_846460_545(atomic) && *(void**)(atomic + 0x18))
             RpGeometryForAllMaterials(*(void**)(atomic + 0x18), Func_5426f0_545, 0);
         if (mi->m_nAlpha < 0xef)
             mi->m_nAlpha += 0x10;
         else
             mi->m_nAlpha = 0xff;
         if (ami)
-            SetupAtomicPipeline(*(RpAtomic**)(ami + 0x1c), 0);
+            SetupAtomicPipeline(((RpAtomic*)ami->m_pRwObject), 0);
         else if (mi->GetModelType() == 5)
             SetupClumpAtomicPipelines_5f2dc0((intptr_t)mi->m_pRwObject, 0);
     }
     if (!(m_flags & 0x200000))
         return;
     if (ami) {
-        unsigned short k = *(unsigned short*)(ami + 0x12) & 0x7800;
+        unsigned short k = ami->m_nFlags & 0x7800;
         if ((k == 0x800 || k == 0x1000) && ((m_typeStatus & 7) != 4 || !(((CObject*)this)->m_objectFlags & 0x40))) {
             float d = sqrtf((CamPos_545()->y - EntPos_545(this)->y) * (CamPos_545()->y - EntPos_545(this)->y) +
                             (CamPos_545()->x - EntPos_545(this)->x) * (CamPos_545()->x - EntPos_545(this)->x));
@@ -1329,7 +1329,7 @@ void CEntity::PreRender() {
     }
     int type = m_typeStatus & 7;
     if (type == 1) {
-        if (ami && (*(unsigned short*)(ami + 0x12) & 0x7800) == 0x4800)
+        if (ami && (ami->m_nFlags & 0x7800) == 0x4800)
             ModifyMatrixForCrane();
         return;
     }

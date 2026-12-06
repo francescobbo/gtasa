@@ -2917,11 +2917,11 @@ bool Func_732970(const char* name, unsigned* out) {
 
 // draws the 8 plate characters (32 x 16 cells of the locked charset) into the raster
 // 0x732b00
-bool RenderPlateText_732b00(const char* text, char* charset, char* raster) {
-    unsigned char* dst = (unsigned char*)RwRasterLock(raster, 0, 5);
+bool RenderPlateText_732b00(const char* text, char* charset, RwRaster* raster) {
+    unsigned char* dst = (unsigned char*)RwRasterLock(((char*)raster), 0, 5);
     if (!dst || !gPlateCharsetPixels_ccef00)
         return false;
-    int sstride = *(int*)(charset + 0x18), dstride = *(int*)(raster + 0x18);
+    int sstride = *(int*)(charset + 0x18), dstride = raster->stride;
     if (!sstride || !dstride)
         return false;
     for (int i = 0; i < 8; i++) {
@@ -2934,7 +2934,7 @@ bool RenderPlateText_732b00(const char* text, char* charset, char* raster) {
                 d[k] = src[k];
         dst += 0x20;
     }
-    RwRasterUnlock(raster);
+    RwRasterUnlock(((char*)raster));
     return true;
 }
 
@@ -3120,12 +3120,12 @@ void RwFrameSetIdentity(void* frame);                                           
 void RpAtomicSetFrame_780710(void* atomic, void* frame);                                                           // 0x780710
 
 // 0x7338b0
-bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const char* font, char* raster) {
-    char* pixels = static_cast<char*>(RwRasterLock(raster, 0, 5));
+bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const char* font, RwRaster* raster) {
+    char* pixels = static_cast<char*>(RwRasterLock(((char*)raster), 0, 5));
     if (!pixels || !gRoadSignFontPixels_ccef10)
         return false;
     int srcStride = *reinterpret_cast<const int*>(font + 0x18);
-    int dstStride = *reinterpret_cast<const int*>(raster + 0x18);
+    int dstStride = (const int)raster->stride;
     if (!srcStride || !dstStride)
         return false;
     for (int i = 0; i < count; ++i) {
@@ -3139,7 +3139,7 @@ bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const char* font, ch
             dst += dstStride;
         }
     }
-    RwRasterUnlock(raster);
+    RwRasterUnlock(((char*)raster));
     return true;
 }
 
@@ -3149,7 +3149,7 @@ char* MakeRoadSignTexture_7339c0(const char* text, int count) {
     if (!raster)
         return 0;
     const char* font = *static_cast<char**>(gRoadSignFont_ccef0c);
-    if (font && CopyRoadSignGlyphs_7338b0(text, count, font, ((char*)raster))) {
+    if (font && CopyRoadSignGlyphs_7338b0(text, count, font, raster)) {
         char* texture = RwTextureCreate(((char*)raster));
         if (texture) {
             char name[11] = {};
@@ -3182,7 +3182,7 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
     const char* lines[4] = {a, b, c, d};
     char* materials[4] = {};
     RpGeometry* geometry = 0;
-    char* atomic = 0;
+    RpAtomic* atomic = 0;
     for (int i = 0; i < count; ++i) {
         RpMaterial* material = (RpMaterial*)RpMaterialCreate();
         if (!material)
@@ -3235,17 +3235,17 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
         memcpy(target->boundingSphere, sphere, sizeof sphere);
     }
     RpGeometryUnlock(((char*)geometry));
-    atomic = RpAtomicCreate();
-    if (!atomic || !RpAtomicSetGeometry_77e530(atomic, ((char*)geometry), 0))
+    atomic = (RpAtomic*)RpAtomicCreate();
+    if (!atomic || !RpAtomicSetGeometry_77e530(((char*)atomic), ((char*)geometry), 0))
         goto fail;
     RpGeometryDestroy(((char*)geometry));
-    atomic[2] = 4;
+    ((char*)atomic)[2] = 4;
     {
         void* frame = RwFrameCreate_824c20();
         RwFrameSetIdentity(frame);
-        RpAtomicSetFrame_780710(atomic, frame);
+        RpAtomicSetFrame_780710(((char*)atomic), frame);
     }
-    return atomic;
+    return (char*)atomic;
 
 fail:
     for (int i = 0; i < 4; ++i)
@@ -3254,7 +3254,7 @@ fail:
     if (geometry)
         RpGeometryDestroy(((char*)geometry));
     if (atomic)
-        RpAtomicDestroy(atomic);
+        RpAtomicDestroy(((char*)atomic));
     return 0;
 }
 
@@ -3273,13 +3273,13 @@ extern double gRoadSignFadeSq_8bdcd8;                                           
 void ForEachMaterial_734(void* geometry, void* (*callback)(void*, unsigned char), int data); // 0x780f80
 
 // 0x734130
-void* RenderRoadSign_734130(void* atomic, CVector* camera) {
-    RpAtomic* rw = (RpAtomic*)(static_cast<char*>(atomic));
+void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
+    RpAtomic* rw = atomic;
     const CVector& pos = reinterpret_cast<RpAtomic*>(rw)->parent->modelling.pos;
     CVector delta = *camera - pos;
     float distance = delta.z * delta.z + delta.y * delta.y + delta.x * delta.x;
     if (distance > gRoadSignFarSq_8bdce0)
-        return atomic;
+        return (void*)atomic;
     unsigned char alpha;
     if (distance >= gRoadSignNearSq_8a2b78) {
         alpha = static_cast<unsigned char>(static_cast<int>(
@@ -3290,8 +3290,8 @@ void* RenderRoadSign_734130(void* atomic, CVector* camera) {
         alpha = 255;
     }
     ForEachMaterial_734(reinterpret_cast<RpAtomic*>(rw)->geometry, SetRoadSignAlpha_732fa0, alpha);
-    reinterpret_cast<void* (*)(void*)>(reinterpret_cast<RpAtomic*>(rw)->renderCallBack)(atomic);
-    return atomic;
+    reinterpret_cast<void* (*)(void*)>(reinterpret_cast<RpAtomic*>(rw)->renderCallBack)(((void*)atomic));
+    return (void*)atomic;
 }
 
 // a 64 x 16 plate texture with the text
@@ -3304,7 +3304,7 @@ char* CreatePlateTexture(const char* text) {
         RasterDestroy(((char*)r));
         return 0;
     }
-    if (!RenderPlateText_732b00(text, *(char**)gPlateCharset_cceee4, ((char*)r))) {
+    if (!RenderPlateText_732b00(text, *(char**)gPlateCharset_cceee4, r)) {
         RasterDestroy(((char*)r));
         return 0;
     }

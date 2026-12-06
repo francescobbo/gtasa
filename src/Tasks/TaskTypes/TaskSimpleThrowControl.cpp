@@ -40,18 +40,18 @@ CTaskSimpleThrowControl::~CTaskSimpleThrowControl() {
 }
 
 // 0x63f5d0
-bool CTaskSimpleThrowControl::MakeAbortable(void* p, int a, void* b) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleThrowControl::MakeAbortable(CPed* p, int a, CEvent* b) {
+    CPed* ped = p;
     if ((ped->m_intelligence)->GetTaskThrow()) {
         CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
-        return (tm->GetTaskSecondary(0))->MakeAbortable(ped, a, b);
+        return (tm->GetTaskSecondary(0))->MakeAbortable(ped, a, (CEvent*)((void*)b));
     }
     return true;
 }
 
 // 0x63f620
-bool CTaskSimpleThrowControl::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleThrowControl::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (field_8)
         return true;
     ped->SetMoveState(1);

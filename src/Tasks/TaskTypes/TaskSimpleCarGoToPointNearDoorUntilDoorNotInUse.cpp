@@ -9,12 +9,12 @@
 int CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::GetTaskType() { return 828; }
 
 // 0x66bf00
-bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 extern float g_8badf0_66f; // 0x8badf0
 
 // 0x670fc0
-bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(void* ped) {
+bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(CPed* ped) {
     struct {
         CVector p;
         float r;
@@ -28,12 +28,12 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(void* ped) {
         g->m_vecTargetPoint = v.p;
         g->m_GoToFlags = (g->m_GoToFlags & 0xf0) | 0x20;
     }
-    if (((bool(__thiscall*)(CTask*, void*))(*(void***)m_TaskGoToPoint)[7])(m_TaskGoToPoint, ped)) {
+    if (((bool(__thiscall*)(CTask*, void*))(*(void***)m_TaskGoToPoint)[7])(m_TaskGoToPoint, ((void*)ped))) {
         CTaskSimpleStandStill s(-1, false, false, g_8a251c);
-        s.ProcessPed(ped);
+        s.ProcessPed((CPed*)((void*)ped));
         return true;
     }
-    return ((bool(__thiscall*)(void*, void*))(*(void***)m_TaskWaitForDoor)[7])(m_TaskWaitForDoor, ped) != 0;
+    return ((bool(__thiscall*)(void*, void*))(*(void***)m_TaskWaitForDoor)[7])(m_TaskWaitForDoor, ((void*)ped)) != 0;
 }
 
 // 0x66bf10

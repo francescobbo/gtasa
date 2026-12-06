@@ -74,7 +74,7 @@ public:
     virtual bool TestCollision(int a0);                                              // 0x403e70 (name from behaviour)
     bool Func_650ec0(int a0);                                                        // 0x650ec0 TestCollision called directly (CEntity::)
     virtual void Teleport(float x, float y, float z, char a3);                       // 0x403e80 (name from behaviour)
-    virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5);  // 0x403e90 (name from behaviour)
+    virtual void GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, int a5);  // 0x403e90 (name from behaviour)
     virtual unsigned char GetCollisionSubSteps(int a0, int a1);                      // 0x403ea0 collision sub-steps for this frame (a count, 1 by default) (name from behaviour)
     virtual void PreRender();                                                        // 0x545dc0 (name from behaviour)
     virtual void Render();                                                           // 0x543e20 (name from behaviour)

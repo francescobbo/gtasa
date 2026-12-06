@@ -9,12 +9,12 @@
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarOpenLockedDoorFromOutside::CTaskSimpleCarOpenLockedDoorFromOutside for 0x66b050
-CTask* Emit_CTaskSimpleCarOpenLockedDoorFromOutside_ctor(CVehicle* a0, int a1, int a2) {
-    return new CTaskSimpleCarOpenLockedDoorFromOutside(a0, a1, a2);
+CTask* Emit_CTaskSimpleCarOpenLockedDoorFromOutside_ctor(CVehicle* a0, int a1, CDriveTarget* a2) {
+    return new CTaskSimpleCarOpenLockedDoorFromOutside(a0, a1, (CDriveTarget*)((intptr_t)a2));
 }
 #pragma inline_depth()
 
-// 0x66b050 target: ??0CTaskSimpleCarOpenLockedDoorFromOutside@@QAE@PAVCVehicle@@HH@Z
+// 0x66b050 target: ??0CTaskSimpleCarOpenLockedDoorFromOutside@@QAE@PAVCVehicle@@HPAVCDriveTarget@@@Z
 
 // 0x66b0d0
 CTaskSimpleCarOpenLockedDoorFromOutside::~CTaskSimpleCarOpenLockedDoorFromOutside() {
@@ -28,7 +28,7 @@ CTaskSimpleCarOpenLockedDoorFromOutside::~CTaskSimpleCarOpenLockedDoorFromOutsid
 int CTaskSimpleCarOpenLockedDoorFromOutside::GetTaskType() { return 803; }
 
 // 0x66b140
-bool CTaskSimpleCarOpenLockedDoorFromOutside::MakeAbortable(void* p0, int a1, void* p2) {
+bool CTaskSimpleCarOpenLockedDoorFromOutside::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     if (a1 == 2) {
         if (m_anim) {
             m_anim->blendDelta = -1000.0f;
@@ -45,12 +45,12 @@ bool CTaskSimpleCarOpenLockedDoorFromOutside::SetPedPosition(void* ped) {
 }
 
 // 0x673f10
-bool CTaskSimpleCarOpenLockedDoorFromOutside::ProcessPed(void* ped) {
+bool CTaskSimpleCarOpenLockedDoorFromOutside::ProcessPed(CPed* ped) {
     if (m_hasAnimFinished)
         return true;
     if (!m_veh)
         return true;
     if (!m_anim)
-        StartAnim_6705d0((CPed*)ped);
+        StartAnim_6705d0(ped);
     return false;
 }

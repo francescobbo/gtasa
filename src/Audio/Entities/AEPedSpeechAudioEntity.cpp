@@ -707,7 +707,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     if (this->m_IsForcedAudible)
         this->m_Sound.m_Volume = gSpeech_9382bc;
     if (((void*)this->m_AttachedTo)) {
-        snd->RegisterWithPhysicalEntity(((void*)this->m_AttachedTo));
+        snd->RegisterWithPhysicalEntity(this->m_AttachedTo);
         ((this->m_AttachedTo))->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
         this->m_AttachedTo = 0;
     }

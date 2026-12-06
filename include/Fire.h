@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector.h"
+struct RwMatrix;
 // CFire: shared class of the units' copies CFire_71c, CFire_738 and the former placeholders of the fire manager and the ped (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is a copy's size check.
@@ -11,7 +12,7 @@ public:
     void ProcessFire();                      // 0x54a290 per-frame update of an active record (flags bit 0) (gta-reversed, by behaviour)
     void Func_549220();                      // 0x549220 puts it out: inactive, its fx stopped, unlinked from its entity
     void Func_548b00();                      // 0x548b00 Initialise (gta-reversed CFire::Initialise: defaults, fx system cleared)
-    void Draft_5491a0(void* pos, void* mat); // 0x5491a0 CreateFxSysForStrength: "fire"/"fire_med"/"fire_large" by +0x1c
+    void Draft_5491a0(void* pos, RwMatrix* mat); // 0x5491a0 CreateFxSysForStrength: "fire"/"fire_med"/"fire_large" by +0x1c
     unsigned char field_0;                   // +0x0 flag bits (gta-reversed: active/script/noise/extinguished/firstgen); bits 2, 4 set by the ctor; 0, 1, 3 cleared
     char pad_1;
     unsigned short field_2;  // +0x2 script reference index (gta-reversed m_ScriptReferenceIndex); the ctor stores 1

@@ -40,7 +40,7 @@ CTaskSimpleInAir::~CTaskSimpleInAir() {
 }
 
 // 0x6a4530
-bool CTaskSimpleInAir::MakeAbortable(void* p, int priority, void* cause) {
+bool CTaskSimpleInAir::MakeAbortable(CPed* p, int priority, CEvent* cause) {
     CPed* ped = static_cast<CPed*>(p);
     CEvent* event = static_cast<CEvent*>(cause);
     if (priority == 1) {

@@ -28,7 +28,7 @@ CTaskSimpleStandUp::~CTaskSimpleStandUp() {
 // urgent: the anim blended out fast and dropped; asked (1): dropped; else it is made to blend out
 // (-4, flag 4 at +0x2e) and the task goes on
 // 0x653440
-bool CTaskSimpleStandUp::MakeAbortable(void* ped, int prio, void* e) {
+bool CTaskSimpleStandUp::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio == 2) {
         if (m_anim) {
             m_anim->blendDelta = -1000.0f;
@@ -60,9 +60,9 @@ CTaskSimpleStandUp* Func_6534c0(int a0, CTaskSimpleStandUp* p1) {
 
 // the stand-up anim (0x35/0x135 with the flag, else 0/0x95) blended in at 4, 0x6534c0 when done
 // 0x6534e0
-void CTaskSimpleStandUp::Func_6534e0(void* ped) {
-    CAnimBlendAssociation* anim = m_sitAfterStep ? CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0x35, 0x135, 4.0f)
-                                          : CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0, 0x95, 4.0f);
+void CTaskSimpleStandUp::Func_6534e0(CPed* ped) {
+    CAnimBlendAssociation* anim = m_sitAfterStep ? CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0x35, 0x135, 4.0f)
+                                          : CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0, 0x95, 4.0f);
     m_anim = anim;
     anim->SetFinishCallback((AnimCallback)Func_6534c0, this);
 }
@@ -89,11 +89,11 @@ CTaskComplexSitDownThenIdleThenStandUp::~CTaskComplexSitDownThenIdleThenStandUp(
 
 // urgent: up to the sub task; else the time ends (0) and the sub task is asked to stop, false
 // 0x6535f0
-bool CTaskComplexSitDownThenIdleThenStandUp::MakeAbortable(void* ped, int prio, void* e) {
+bool CTaskComplexSitDownThenIdleThenStandUp::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio == 2)
-        return m_pSubTask->MakeAbortable(ped, 2, e);
+        return m_pSubTask->MakeAbortable((CPed*)((void*)ped), 2, (CEvent*)((void*)e));
     m_durationMs = 0;
-    m_pSubTask->MakeAbortable(ped, 0, e);
+    m_pSubTask->MakeAbortable((CPed*)((void*)ped), 0, (CEvent*)((void*)e));
     return false;
 }
 
@@ -118,7 +118,7 @@ void* CTaskComplexSitDownThenIdleThenStandUp::Func_653640(int id) {
 
 // a stand-still of 100 ms (blend 8) first
 // 0x653770
-void* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(void* ped) {
+void* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(CPed* ped) {
     return new CTaskSimpleStandStill(100, false, false, 8.0f);
 }
 
@@ -126,7 +126,7 @@ void* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(void* ped) {
 // requested (model 0x63e7 + block)
 void RequestModel_408b00(int id, int flags);        // 0x408b00
 // 0x653800
-void* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(void* ped) {
+void* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed* ped) {
     if (!m_animBlockRefAdded && m_sitOnStep) {
         int i = CAnimManager::GetAnimationBlockIndex("attractors");
         if (gAnimBlocks[i].isLoaded == 1) {

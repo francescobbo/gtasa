@@ -23,7 +23,7 @@ void CTaskComplexTrackEntity::SetOffsetPos(int a0, int a1, int a2) {
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_9484c0; // 0x9484c0
 // 0x688140
-void CTaskComplexTrackEntity::Func_688140(int a0) {
+void CTaskComplexTrackEntity::Func_688140(CPed* a0) {
     if (!(g_ca6484 & 1)) {
         g_ca6480 = 0.040000003f;
         g_ca6484 = g_ca6484 | 1;
@@ -166,7 +166,7 @@ extern float gNextDraft_c0fd50; // 0xc0fd50
 
 // Field offsets follow the original object layout.
 // 0x687f50
-void CTaskComplexTrackEntity::Func_687f50(int param_2) {
+void CTaskComplexTrackEntity::Func_687f50(CPed* param_2) {
     int param_1 = (intptr_t)this;
     float fVar1;
     void* pvVar2;
@@ -182,7 +182,7 @@ void CTaskComplexTrackEntity::Func_687f50(int param_2) {
     unsigned char bVar12;
 
     CEntity* tgt = this->m_toTrack;
-    CEntity* ped = (CEntity*)(intptr_t)param_2;
+    CEntity* ped = (CEntity*)(intptr_t)(intptr_t)param_2;
     if (tgt->m_matrix == 0) {
         puVar10 = (unsigned int*)tgt->m_placement.GetPos();
     } else {

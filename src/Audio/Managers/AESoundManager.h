@@ -1,6 +1,7 @@
 #pragma once
 #include "AESound.h" // CAESound
 class CAEAudioEntity;
+class CAEScriptAudioEntity;
 // gta-reversed's CAESoundManager: the object at 0xbf2278 (300 sounds, the channels). One class for what were
 // CAESoundManager (AESound.h), CAESoundManager here and the units' copies.
 class CAESoundManager {
@@ -9,7 +10,7 @@ public:
     CAESound* RequestNewSound(CAESound* s);                                                              // 0x4fba20 (returns the manager's copy)
     void CancelSoundsOfThisEventPlayingForThisEntity(short event, CAEAudioEntity* owner);                          // 0x4fbac0 stops the owner's sounds of the event
     int AreSoundsOfThisEventPlayingForThisEntityAndPhysical(short event, CAEAudioEntity* owner, CEntity* entity);     // 0x4fb460 0 none, 1 such a sound, 2 one is playing
-    void CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(short event, void* owner, void* entity); // 0x4fbb20 stops such sounds
+    void CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(short event, CAEScriptAudioEntity* owner, CEntity* entity); // 0x4fbb20 stops such sounds
     short AreSoundsPlayingInBankSlot(short slot);                                                        // 0x4fb390
     void CancelSoundsInBankSlot(short slot, bool stopNow);                                               // 0x4fbb90 (stops the slot's sounds)
     void CancelSoundsOwnedByAudioEntity(CAEAudioEntity* entity, bool stopNow);                                     // 0x4fbc00 (cancels the entity's sounds)

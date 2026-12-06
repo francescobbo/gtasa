@@ -54,20 +54,20 @@ CTaskComplexGangLeader::~CTaskComplexGangLeader() {
 }
 
 // 0x6865c0
-bool CTaskComplexGangLeader::MakeAbortable(void* ped, int priority, void* ev) {
+bool CTaskComplexGangLeader::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
     if (m_pSubTask) {
-        if (m_pSubTask->MakeAbortable(ped, priority, ev)) {
-            ((CPed*)ped)->field_474 &= ~0x400000u;
+        if (m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)ev))) {
+            ped->field_474 &= ~0x400000u;
             return true;
         }
         return false;
     }
-    ((CPed*)ped)->field_474 &= ~0x400000u;
+    ped->field_474 &= ~0x400000u;
     return true;
 }
 
 // 0x686610
-void* CTaskComplexGangLeader::CreateNextSubTask(void* p) {
+void* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
     int n = m_Gang->membership.CountMembers();
     if (m_pSubTask && (m_pSubTask->GetTaskType() == 203 || m_pSubTask->GetTaskType() == 426)) {
         float f = Rand01_686();
@@ -96,7 +96,7 @@ void* CTaskComplexGangLeader::CreateNextSubTask(void* p) {
 }
 
 // 0x686850
-void* CTaskComplexGangLeader::CreateFirstSubTask(void* p) { return CreateNextSubTask(p); }
+void* CTaskComplexGangLeader::CreateFirstSubTask(CPed* p) { return CreateNextSubTask((CPed*)((void*)p)); }
 
 // ---- 0x686860
 int RandomRange(int lo, int hi); // 0x407320
@@ -106,8 +106,8 @@ int RandomRange(int lo, int hi); // 0x407320
 // 0x6937d0) is recruited while the group has < 7 followers, and chats with the nearest member
 // (4..10 away)
 // 0x686860
-void CTaskComplexGangLeader::ScanForStuff(void* p) {
-    CPed* ped = (CPed*)p;
+void CTaskComplexGangLeader::ScanForStuff(CPed* p) {
+    CPed* ped = p;
     if (field_24) {
         if (field_25) {
             field_1c = gTimeMs;

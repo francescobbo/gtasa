@@ -13,6 +13,7 @@ struct CEventPoolSlot {
 };
 extern ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 
+class CPedGroup;
 class CEvent {
 public:
 #ifdef CEVENT_CTOR_OUT_OF_LINE
@@ -45,15 +46,15 @@ public:
     virtual int GetLifeTime() = 0;                                                                    // compared with field_4 by IsValid (0x4b3780)
     virtual CEvent* Clone() = 0;                                                                      // returns a new event (CEventEditableResponse::Clone, declared there)
     virtual bool AffectsPed(void* p);                                                                 // 0x4b3740
-    virtual bool AffectsPedGroup(void* p);                                                            // 0x4b3750
+    virtual bool AffectsPedGroup(CPedGroup* p);                                                            // 0x4b3750
     virtual bool IsCriminalEvent();                                                                   // 0x422060
-    virtual void ReportCriminalEvent(void* p);                                                        // 0x422070
+    virtual void ReportCriminalEvent(CPed* p);                                                        // 0x422070
     virtual bool HasEditableResponse();                                                               // 0x440bb0
     virtual void* GetSourceEntity();                                                                  // 0x440bc0
     virtual bool TakesPriorityOver(CEvent* other);                                                    // 0x4b3370
     virtual float GetLocalSoundLevel();                                                               // 0x422080
-    virtual bool DoInformVehicleOccupants(void* p);                                                   // 0x422090
-    virtual bool IsValid(void* p);                                                                     // 0x4b3780
+    virtual bool DoInformVehicleOccupants(CPed* p);                                                   // 0x422090
+    virtual bool IsValid(CPed* p);                                                                     // 0x4b3780
     virtual bool CanBeInterruptedBySameEvent();                                                       // 0x4b3760
     int Func_4b8fa0(CPed* p);                                                                         // 0x4b8fa0 unreferenced; the same body as the IsValid overrides 0x4b8f60 / 0x4b8fe0
 

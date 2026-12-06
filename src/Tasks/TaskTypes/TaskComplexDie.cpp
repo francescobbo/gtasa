@@ -26,26 +26,26 @@ CTaskComplexDie::CTaskComplexDie(int a0, int a1, int a2, float a3, float a4, uns
 int CTaskComplexDie::GetTaskType() { return 217; }
 
 // 0x652890
-void* CTaskComplexDie::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexDie::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6523a0
-bool CTaskComplexDie::MakeAbortable(void* a, int b, void* c) {
+bool CTaskComplexDie::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b != 1 && b != 2) return false;
-    return m_pSubTask->MakeAbortable(a, b, c);
+    return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
 }
 
 // 0x6524e0
-void* CTaskComplexDie::CreateNextSubTask(void* p) {
+void* CTaskComplexDie::CreateNextSubTask(CPed* p) {
     int t = m_pSubTask->GetTaskType();
     if (t <= 0xd8) {
         if (t < 0xd7 && (unsigned int)(t - 0xd4) > 1) return 0;
-        *(unsigned int*)((char*)p + 0x474) |= 0x100;
+        p->field_474 |= 0x100;
         return 0;
     }
     if (t != 0x2c0) return 0;
-    if ((*(unsigned int*)((char*)p + 0x46c) & 0x100) == 0) return CreateFirstSubTask(p);
-    p = new CTaskSimpleDrownInCar();
-    return p;
+    if ((p->m_nPedFlags & 0x100) == 0) return CreateFirstSubTask((CPed*)((void*)p));
+    p = (CPed*)(new CTaskSimpleDrownInCar());
+    return (void*)p;
 }
 
 bool BloodOn();     // 0x54d750
@@ -88,10 +88,10 @@ void CTaskComplexDie::SayDeathSample(unsigned int param_2) {
 }
 
 // 0x6525d0
-void* CTaskComplexDie::CreateFirstSubTask(void* p) {
+void* CTaskComplexDie::CreateFirstSubTask(CPed* p) {
     CPed* ped = (CPed*)((char*)p);
     // draft: the original runs an SEH frame around this (not modelled here)
-    SayDeathSample((uintptr_t)p);
+    SayDeathSample((uintptr_t)(void*)p);
     if (m_nWeaponType == 0x35 && (ped->m_nPedFlags & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
         CVehicle* veh = ped->m_pVehicle;
         if (!veh || (veh->m_nVehicleSubType != 4 && veh->m_nVehicleSubType != 3)) {

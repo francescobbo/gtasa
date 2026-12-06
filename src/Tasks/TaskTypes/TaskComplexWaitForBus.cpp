@@ -13,15 +13,15 @@ CTaskComplexWaitForBus::CTaskComplexWaitForBus() { m_BusToWaitFor = nullptr; }
 int CTaskComplexWaitForBus::GetTaskType() { return 237; }
 
 // 0x654cc0
-void* CTaskComplexWaitForBus::CreateNextSubTask(void* p) {
+void* CTaskComplexWaitForBus::CreateNextSubTask(CPed* p) {
     CPlayerPed* player = 0;
     int type = m_pSubTask->GetTaskType();
     if (type == 238) {
         m_BusToWaitFor = (CVehicle*)((CTaskComplex*)m_pSubTask)->m_pSubTask; // sic: the sub-sub-task slot holds the vehicle
         return new CTaskComplexEnterCarAsPassenger(m_BusToWaitFor, 0, false);
     } else if (type == 700) {
-        ((CPed*)p)->m_nPedFlags |= 0x20000000;
-        ((CPed*)p)->m_flags |= 0x800;
+        p->m_nPedFlags |= 0x20000000;
+        p->m_flags |= 0x800;
         player = FindPlayerPed(-1);
         if ((player && m_BusToWaitFor->IsPassenger((CPed*)player)) || m_BusToWaitFor->IsDriver((CPed*)player)) {
             (*(int*)&(((CPed*)player)->m_playerData)->m_nBusFaresCollected) += 5; // +0x80 of the player data
@@ -31,7 +31,7 @@ void* CTaskComplexWaitForBus::CreateNextSubTask(void* p) {
 }
 
 // 0x654db0
-void* CTaskComplexWaitForBus::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexWaitForBus::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // deleting dtor: annotated here because this unit emits the class's vtable
 // 0x65b9d0 target: ??_GCTaskComplexWaitForBus@@UAEPAXI@Z

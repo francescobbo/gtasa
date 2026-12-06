@@ -35,15 +35,15 @@ CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) {
 int CTaskSimpleDead::GetTaskType() { return 218; }
 
 // 0x6528f0
-bool CTaskSimpleDead::MakeAbortable(void* a, int b, void* c) { return true; }
+bool CTaskSimpleDead::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 // field_c: bit 0 just died (first call), bit 1 falls on its own legs / stays, bit 2 blood pool made.
 // First call: the death anim, ped state 0x37, the weapon model dropped, the dead-ped event;
 // then (when it came to rest) the body's lean angles are set (+0x518 / +0x520), after 2 s a blood
 // pool grows under it (not in water) and peds nearby (within a growing radius) are scared
 // 0x652910
-bool CTaskSimpleDead::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleDead::ProcessPed(CPed* p) {
+    CPed* ped = p;
     bool isPlayer = false;
     bool fallen = false;
     if (field_c & 1) {

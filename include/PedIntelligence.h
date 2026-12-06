@@ -26,7 +26,7 @@ public:
     CTask* Func_468400(int type);                // 0x468400
     void Func_6355b0(CTask* t);                  // 0x6355b0 the task manager's (+4) secondary slot 5
     void Func_624c90(CTask* t);                   // 0x624c90 the task manager's (+4) HasTaskSecondary of the argument
-    void Func_624ca0(int e);                     // 0x624ca0 the event group's (+0x68) HasEvent of the argument
+    void Func_624ca0(CEvent* e);                     // 0x624ca0 the event group's (+0x68) HasEvent of the argument
     CTask* FindTaskByType_410760(int type);      // 0x410760 the task manager's (+4) FindTaskByType
     void SetSecondaryTask0(CTask* task);         // 0x46f350
     void SetSecondaryTask4(CTask* task);         // 0x46f370
@@ -122,7 +122,7 @@ public:
     void Func_651390(int a0);                                                                               // 0x651390 GetTaskSecondary(a0) on the task manager (+0x4)
     void Func_41cd50(CTask* task, int a);                                                                    // 0x41cd50 the task manager's SetTask(task, 3, a)
     void Func_41cd70(CTask* task, int a);                                                                    // 0x41cd70 the task manager's SetTask(task, 4, a)
-    void Func_41cda0(void* event, bool a);                                                                  // 0x41cda0 the event group's Add(event, a)
+    void Func_41cda0(CEvent* event, bool a);                                                                  // 0x41cda0 the event group's Add(event, a)
     CPedIntelligence(CPed* ped);                                                                            // 0x6236b0
     static void* operator new(size_t size);                                                                 // 0x623a90 takes the next slot of the pool (0xc018d8), the size is ignored
     ~CPedIntelligence();                                                                                    // 0x6238f0

@@ -45,13 +45,13 @@ int CTaskComplexGoToCarDoorAndStandStill::GetTaskType() { return 800; }
 // MakeAbortable: not while +0x48 is set, the subtask is of type 0xca and the event is of type 0x42 or
 // 0x21; else the subtask decides
 // 0x66a750
-bool CTaskComplexGoToCarDoorAndStandStill::MakeAbortable(void* ped, int priority, void* event) {
+bool CTaskComplexGoToCarDoorAndStandStill::MakeAbortable(CPed* ped, int priority, CEvent* event) {
     if (field_48 &&m_pSubTask && m_pSubTask->GetTaskType() == 0xca && event) {
-        int type = ((CEvent*)event)->GetEventType();
-        if (type == 0x42 || ((CEvent*)event)->GetEventType() == 0x21)
+        int type = event->GetEventType();
+        if (type == 0x42 || event->GetEventType() == 0x21)
             return false;
     }
-    return m_pSubTask->MakeAbortable(ped, priority, event);
+    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)event));
 }
 
 void Func_4680f0(int route); // 0x4680f0 frees a route (pool 0xc018c8)
@@ -155,8 +155,8 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) 
 // 0x389 (route) -> go to the door, which is recomputed (ped flag 8); 0x384 (walk) -> arrived when
 // within 3 in height (subtask +0x20 bit 2); 0xca (pause, +0x48) -> arrived within 0.5 (2D); else done
 // 0x673630
-void* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
+    CPed* ped = p;
     switch (m_pSubTask->GetTaskType()) {
         case 0x32a:
             return CreateFirstSubTask(ped);
@@ -194,8 +194,8 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(void* p) {
 // route round the vehicle (0x389) when the straight line hits it, else walked to (0x384); a passenger
 // door in use: 0x33c; a given passenger seat held by a ped with +0x46c bit 29: stand still
 // 0x673850
-void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
+    CPed* ped = p;
     if (!IsNearVehicle(ped))
         return new CTaskSimpleStandStill(1, false, false, 8.0f);
     if (field_48)
@@ -245,8 +245,8 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(void* p) {
 // door moved over 0.1 -> start again; walk (0x384): far -> stand still, else the door again (searched
 // when +0x44 is 0; none: stand still / passenger 0x33c) and the walk retargeted; ped +0x474 bit 31
 // 0x66fdf0
-void* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     if (!m_Vehicle)
         return 0;
     CPed* driver = m_Vehicle->m_driver;

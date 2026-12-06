@@ -3357,7 +3357,7 @@ void CCam::Process() {
                 CVector pos = *Pos_534(((char*)FindPlayerPed(-1)));
                 if (((FindPlayerPed(-1))->m_intelligence)->GetTaskClimb()) {
                     CPedIntelligence* in = (FindPlayerPed(-1))->m_intelligence;
-                    ((CTaskSimpleClimb*)in->GetTaskClimb())->GetCameraTargetPos(((char*)FindPlayerPed(-1)), &pos);
+                    ((CTaskSimpleClimb*)in->GetTaskClimb())->GetCameraTargetPos(FindPlayerPed(-1), &pos);
                 }
                 CVector* sm = &g_93f36c_530;
                 CVector* vel = &g_bfc0b0_530;
@@ -8173,8 +8173,8 @@ void CCamera::SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed* en
         SLOT_5185a0 = (CEntity*)entity;
         SLOT_5185a0->RegisterReference(&SLOT_5185a0);
         this->m_bCamDirectlyInFront = 1;
-        int p = (intptr_t)entity->m_matrix;
-        this->m_fPedOrientForBehindOrInFront = GetATanOfXY(*(float*)(p + 0x10), *(float*)(p + 0x14));
+        CMatrixLink* p = entity->m_matrix;
+        this->m_fPedOrientForBehindOrInFront = GetATanOfXY(p->up.x, p->up.y);
     }
 #undef SLOT_5185a0
 }
@@ -8345,7 +8345,7 @@ bool Draft_517f90() {
 }
 
 // 0x518f70
-void CCamera::TakeControl(void* param_2, short param_3, unsigned short param_4, int param_5) {
+void CCamera::TakeControl(CPhysical* param_2, short param_3, unsigned short param_4, int param_5) {
     CCamera* param_1 = this;
     int* piVar1;
     bool bVar2;
@@ -8361,9 +8361,9 @@ void CCamera::TakeControl(void* param_2, short param_3, unsigned short param_4, 
         if (param_2 == 0) {
             iVar4 = FindPlayerVehicle(0xffffffff, 0);
             if (iVar4 != 0) {
-                param_2 = ((void*)FindPlayerVehicle(0xffffffff, 0));
+                param_2 = (CPhysical*)((void*)FindPlayerVehicle(0xffffffff, 0));
             } else {
-                param_2 = (void*)gPlayerInfos[gPlayerIndex].m_ped;
+                param_2 = (CPhysical*)gPlayerInfos[gPlayerIndex].m_ped;
             }
         } else if (param_3 == 0) {
             bVar3 = this->field_958->m_typeStatus & 7;
@@ -8379,7 +8379,7 @@ void CCamera::TakeControl(void* param_2, short param_3, unsigned short param_4, 
         if (old != 0) {
             old->CleanUpOldReference((CEntity**)piVar1);
         }
-        *piVar1 = (int)(intptr_t)param_2;
+        *piVar1 = (int)(intptr_t)(void*)param_2;
         ((CEntity*)param_2)->RegisterReference((CEntity**)piVar1);
         this->m_nModeToGoTo =param_3;
         this->m_nTypeOfSwitch =param_4;
@@ -8436,11 +8436,11 @@ unsigned int __stdcall Draft_5196d0(int param_1) {
 }
 
 // 0x519e30
-double Draft_519e30(int param_1) {
+double Draft_519e30(CEntity* param_1) {
     float& slot = *(float*)&param_1; // [ebp+8]: the original's temp lives in the parameter slot
     float local_8 = gDraft__DAT_008a4448;
-    CPedModelInfo* iVar2 = (CPedModelInfo*)((unsigned)(intptr_t)gModelInfos[*(short*)(param_1 + 0x22)]);
-    iVar2->AnimatePedColModelSkinnedWorld(*(int*)(param_1 + 0x18));
+    CPedModelInfo* iVar2 = (CPedModelInfo*)((unsigned)(intptr_t)gModelInfos[param_1->m_modelIndex]);
+    iVar2->AnimatePedColModelSkinnedWorld(((intptr_t)param_1->m_rwObject));
     CCam& cb = gCamera.m_cams[gActiveCam];
     RwCamera* ca3da8 = gRwCamera;
     iVar2 = (CPedModelInfo*)iVar2->m_pHitColModel->m_pColData->field_8;
@@ -13994,7 +13994,7 @@ LAB_00525971:
     float local_74;
     float local_70;
     float local_6c;
-    unsigned int local_68;
+    CEntity* local_68;
     float local_64;
     float local_60;
     float local_5c;
@@ -14109,7 +14109,7 @@ LAB_00525971:
                 iVar8 = TestSphereAgainstWorld(*pfVar1, *(unsigned int*)(iVar7 + 0xbfd248),
                                            *(unsigned int*)(iVar7 + 0xbfd24c), *(unsigned int*)(iVar7 + 0xbfd2b0), 0, 1, 1, 0, 0, 0, 0);
                 if (iVar8 == 0) {
-                    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(local_68);
+                    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)((intptr_t)local_68);
                     cVar5 = (int)(ProcessLineOfSight((CVector*)(&local_2c), (CVector*)(pfVar1), (CColPoint*)(local_f8), (CEntity**)(local_94), 1, 1, 0, 0, 0, 0, 0, 0));
                     gDraft_DAT_00c100b0 = 0;
                     if (cVar5 == '\0') {
@@ -14235,7 +14235,7 @@ LAB_00528218:
         local_10 = local_34;
     }
     if (*(char*)(iVar7 + 0xbfd278) == '\0') {
-        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(local_68);
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)((intptr_t)local_68);
         cVar5 = (int)(ProcessLineOfSight((CVector*)(&local_2c), (CVector*)(&local_3c), (CColPoint*)(local_f8), (CEntity**)(local_94), 1, 1, 0, 0, 0, 0, 0, 0));
         gDraft_DAT_00c100b0 = 0;
         if (cVar5 == '\0') {
@@ -14579,7 +14579,7 @@ LAB_005287ba:
     float local_9c;
     float local_98;
     float local_94;
-    unsigned int local_90;
+    CEntity* local_90;
     CCam* local_8c;
     float local_88;
     float local_84;
@@ -14849,7 +14849,7 @@ LAB_00529602:
     }
     cVar1 = this->IsTimeToExitThisDWCineyCamMode(0x16, &local_78, &local_68, local_38, 0);
     if (cVar1 == '\0') {
-        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(local_90);
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)((intptr_t)local_90);
         cVar1 = (int)(ProcessLineOfSight((CVector*)(&local_68), (CVector*)(&local_78), (CColPoint*)(local_f8), (CEntity**)(local_ac), 1, 1, 0, 0, 0, 0, 0, 0));
         gDraft_DAT_00c100b0 = 0;
         if (cVar1 == '\0') {
@@ -16023,7 +16023,7 @@ switchD_0052ae58_caseD_9:
                 }
                 cVar1 = (int)(IsLineOfSightClear((CVector*)(iVar2), (CVector*)(&local_40), 1, 0, 0, 0, 0, 0, 0));
                 if (cVar1 != '\0') {
-                    ((CCamera*)((intptr_t)this))->TakeControl((void*)iVar7, 0xe, 2, 2);
+                    ((CCamera*)((intptr_t)this))->TakeControl((CPhysical*)iVar7, 0xe, 2, 2);
                     return true;
                 }
             }
@@ -16090,7 +16090,7 @@ switchD_0052ae58_caseD_9:
                     uVar13 = 2;
                     uVar12 = 2;
                     uVar11 = (intptr_t)(Func_560df0_41e(0xffffffff));
-                    ((CCamera*)((intptr_t)this))->TakeControl((void*)uVar11, uVar8, 2, 2);
+                    ((CCamera*)((intptr_t)this))->TakeControl((CPhysical*)uVar11, uVar8, 2, 2);
                     cVar1 = Draft_517f90();
                     return cVar1 == '\0';
                 }
@@ -16157,7 +16157,7 @@ switchD_0052ae58_caseD_9:
                     uVar12 = 2;
                     uVar11 = 0xf;
                     uVar8 = (intptr_t)(Func_560df0_41e(0xffffffff));
-                    ((CCamera*)((intptr_t)this))->TakeControl((void*)uVar8, 0xf, 2, 2);
+                    ((CCamera*)((intptr_t)this))->TakeControl((CPhysical*)uVar8, 0xf, 2, 2);
                     RwCameraSetNearClipPlane(gRwCamera, gDraft__DAT_008ada7c);
                     cVar1 = Draft_517f90();
                     return cVar1 == '\0';
@@ -16193,7 +16193,7 @@ switchD_0052ae58_caseD_9:
                 uVar12 = 2;
                 uVar11 = 0xf;
                 uVar8 = (intptr_t)(Func_560df0_41e(0xffffffff));
-                ((CCamera*)((intptr_t)this))->TakeControl((void*)uVar8, 0xf, 2, 2);
+                ((CCamera*)((intptr_t)this))->TakeControl((CPhysical*)uVar8, 0xf, 2, 2);
                 cVar1 = Draft_517f90();
                 if (cVar1 == '\0') {
                     RwCameraSetNearClipPlane(gRwCamera, gDraft__DAT_008ada7c);
@@ -16241,7 +16241,7 @@ switchD_0052ae58_caseD_9:
                 uVar12 = 2;
                 uVar11 = 0xf;
                 uVar8 = (intptr_t)(Func_560df0_41e(0xffffffff));
-                ((CCamera*)((intptr_t)this))->TakeControl((void*)uVar8, 0xf, 2, 2);
+                ((CCamera*)((intptr_t)this))->TakeControl((CPhysical*)uVar8, 0xf, 2, 2);
                 cVar1 = Draft_517f90();
                 return cVar1 == '\0';
             }
@@ -16251,7 +16251,7 @@ switchD_0052ae58_caseD_9:
             uVar12 = 2;
             uVar11 = 0x10;
             uVar8 = (intptr_t)(Func_560df0_41e(0xffffffff));
-            ((CCamera*)((intptr_t)this))->TakeControl((void*)uVar8, 0x10, 2, 2);
+            ((CCamera*)((intptr_t)this))->TakeControl((CPhysical*)uVar8, 0x10, 2, 2);
             return true;
         case 7:
 
@@ -16312,7 +16312,7 @@ switchD_0052ae58_caseD_9:
                                         *_to_fptr((intptr_t)iVar4 + 0x10) * *_to_fptr(iVar2 + 0x10) +
                                             *_to_fptr(((intptr_t)iVar5->m_matrix) + 0x14) *
                                                 *_to_fptr((int)(*(unsigned int*)((char*)&(local_3c) + 4)) + 0x14)) {
-                                        ((CCamera*)(intptr_t)((this)))->TakeControl((void*)iVar7, 0x12, 2, 2);
+                                        ((CCamera*)(intptr_t)((this)))->TakeControl((CPhysical*)iVar7, 0x12, 2, 2);
                                         cVar1 = Draft_517f90();
                                         fVar9 = local_14;
                                         if (cVar1 == '\0') {
@@ -16406,7 +16406,7 @@ switchD_0052ae58_caseD_9:
                                         if (cVar1 == '\0') {
                                             return false;
                                         }
-                                        ((CCamera*)(intptr_t)((this)))->TakeControl((void*)iVar7, 0xe, 2, 2);
+                                        ((CCamera*)(intptr_t)((this)))->TakeControl((CPhysical*)iVar7, 0xe, 2, 2);
                                         cVar1 = Draft_517f90();
                                         if (cVar1 == '\0') {
                                             return true;
@@ -16481,7 +16481,7 @@ switchD_0052ae58_caseD_9:
                     uVar12 = 2;
                     uVar11 = 0xf;
                     uVar8 = (intptr_t)(Func_560df0_41e(0xffffffff));
-                    ((CCamera*)((intptr_t)this))->TakeControl((void*)uVar8, 0xf, 2, 2);
+                    ((CCamera*)((intptr_t)this))->TakeControl((CPhysical*)uVar8, 0xf, 2, 2);
                     cVar1 = Draft_517f90();
                     return cVar1 == '\0';
                 }
@@ -16710,7 +16710,7 @@ switchD_0052ae58_caseD_9:
                     uVar12 = 2;
                     uVar11 = 0xf;
                     uVar8 = (intptr_t)(Func_560df0_41e(0xffffffff));
-                    ((CCamera*)((intptr_t)this))->TakeControl((void*)uVar8, 0xf, 2, 2);
+                    ((CCamera*)((intptr_t)this))->TakeControl((CPhysical*)uVar8, 0xf, 2, 2);
                     cVar1 = Draft_517f90();
                     return cVar1 == '\0';
                 }
@@ -16850,7 +16850,7 @@ switchD_0052ae58_caseD_9:
             uVar12 = 2;
             uVar11 = 0x12;
             uVar8 = (intptr_t)(Func_560df0_41e(0xffffffff));
-            ((CCamera*)((intptr_t)this))->TakeControl((void*)uVar8, 0x12, 2, 2);
+            ((CCamera*)((intptr_t)this))->TakeControl((CPhysical*)uVar8, 0x12, 2, 2);
             return true;
     }
     return false;
@@ -17426,7 +17426,7 @@ LAB_0052e64a:
     float fVar1;
     float fVar2;
     CEntity* iVar3;
-    int iVar4;
+    CMatrixLink* iVar4;
     float fVar5;
     float fVar6;
     int* piVar7;
@@ -17551,8 +17551,8 @@ LAB_0052e64a:
                     gDraft__DAT_00bfd470 = g_c0fd50 + gDraft__DAT_00bfd470;
                     goto LAB_0052ef54;
                 }
-                iVar4 = (intptr_t)iVar3->m_matrix;
-                pfVar12 = _to_fptr(iVar4 + 0x30);
+                iVar4 = iVar3->m_matrix;
+                pfVar12 = _to_fptr((intptr_t)iVar4 + 0x30);
                 if (iVar4 == 0) {
                     pfVar12 = _to_fptr((intptr_t)iVar3 + 4);
                 }
@@ -17564,7 +17564,7 @@ LAB_0052e64a:
                 if (iVar4 == 0) {
                     pfVar12 = _to_fptr((intptr_t)iVar3 + 4);
                 } else {
-                    pfVar12 = _to_fptr(iVar4 + 0x30);
+                    pfVar12 = _to_fptr((intptr_t)iVar4 + 0x30);
                 }
                 if (*(int*)(iVar11 + 0x14) == 0) {
                     pfVar14 = _to_fptr(iVar11 + 4);

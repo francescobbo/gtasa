@@ -28,7 +28,7 @@ public:
     static CAnimBlendStaticAssociation* GetAnimAssociation(int groupId, const char* animName); // 0x4ddbf0
     static CAnimBlendAssociation* CreateAnimAssociation(int groupId, int animId);      // 0x4ddbb0
     static CAnimBlendAssociation* AddAnimation(void* clump, int groupId, int animId);  // 0x4ddc10
-    static CAnimBlendAssociation* AddAnimationAndSync(void* clump, CAnimBlendAssociation* syncWith, int groupId, int animId); // 0x4ddca0
+    static CAnimBlendAssociation* AddAnimationAndSync(RwObject* clump, CAnimBlendAssociation* syncWith, int groupId, int animId); // 0x4ddca0
     static CAnimBlendAssociation* AddAnimation(void* clump, CAnimBlendHierarchy* hier, int clumpAssocFlag);                    // 0x4de540
     static CAnimBlendAssociation* BlendAnimation(void* clump, CAnimBlendHierarchy* hier, int flags, float blendDelta);         // 0x4de620
     static CAnimBlendAssociation* BlendAnimation(void* clump, int groupId, int animId, float blendDelta);                      // 0x4de870

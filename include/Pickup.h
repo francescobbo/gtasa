@@ -37,6 +37,8 @@ enum ePickupType {
 struct CompressedLargeVector {
     short x, y, z;
 };
+class CPlayerPed;
+class CVehicle;
 class CPickup {
 public:
     CVector* GetPosn(CVector* out);                    // 0x458d50 position (shorts of 1/8 unit)
@@ -51,7 +53,7 @@ public:
     bool IsVisible();                                  // 0x459b80
     void GiveUsAPickUpObject(void** obj, int slot);    // 0x45af10
     void ProcessGunShot(const CVector& origin, const CVector& target); // 0x45d000
-    bool Update(char* ped, char* vehicle, int player); // 0x45baa0
+    bool Update(CPlayerPed* ped, CVehicle* vehicle, int player); // 0x45baa0
 
     float m_fRevenueValue;         // +0x0 (a float: 0x45baa0 adds money per day * time / 1440000 to it)
     void* m_pObject;          // +0x4 the CObject shown for the pickup

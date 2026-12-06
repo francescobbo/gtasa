@@ -15,7 +15,7 @@ CTaskComplexSequence::CTaskComplexSequence() {
 }
 
 // 0x654f80
-bool CTaskComplexSequence::MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c); }
+bool CTaskComplexSequence::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
 
 // 0x654f90
 void CTaskComplexSequence::Func_654f90() {
@@ -33,7 +33,7 @@ void CTaskComplexSequence::Func_654f90() {
 int CTaskComplexSequence::GetTaskType() { return 244; }
 
 // 0x654fe0
-void* CTaskComplexSequence::Func_654fe0(void* ped, int* progress, int* repeats) {
+void* CTaskComplexSequence::Func_654fe0(CPed* ped, int* progress, int* repeats) {
     ++*progress;
     if (m_RepeatMode == 0) {
         if (*progress == 8 || !tasks[*progress])
@@ -52,7 +52,7 @@ void* CTaskComplexSequence::Func_654fe0(void* ped, int* progress, int* repeats) 
 }
 
 // 0x655090
-void* CTaskComplexSequence::ControlSubTask(void* p) { return m_pSubTask; }
+void* CTaskComplexSequence::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x655060
 void* CTaskComplexSequence::Func_655060(void* a, int* idx, void* c) {

@@ -13,7 +13,7 @@ public:
     void SetupSuspensionLines();
     void Fix();
     void SetupDamageAfterLoad();
-    void ProcessDrivingAnims(int, int);
+    void ProcessDrivingAnims(CPed*, int);
     virtual void ProcessControl();       // 0x702bf0 (slot 10)
     virtual void ProcessControlInputs(int param_2); // 0x702f70 (slot 24)
     virtual bool Vfunc66(int* flags);    // 0x703420 (slot 66; the argument is reused as a float local)

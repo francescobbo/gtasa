@@ -41,36 +41,36 @@ CTaskSimpleFightingControl::~CTaskSimpleFightingControl() {
 }
 
 // the vtable call helpers below: thiscall through slot `slot` (byte offset / 4)
-static int VCallInt_63d7e0(void* obj, int slot) {
+static int VCallInt_63d7e0(CEvent* obj, int slot) {
     typedef int(__thiscall * Fn)(void*);
-    return ((Fn)(*(void***)obj)[slot])(obj);
+    return ((Fn)(*(void***)obj)[slot])(((void*)obj));
 }
 
 // the object's position: its matrix's pos (+0x30) when it has one at +0x14, else its own pos at +4
 static float* PosPtr_63d7e0(CEntity* e) {
-    char* m = (char*)e->m_matrix;
-    return m ? (float*)(m + 0x30) : &e->m_placement.x;
+    CMatrixLink* m = e->m_matrix;
+    return m ? &m->pos.x : &e->m_placement.x;
 }
 
 extern float gFlt_8a2480;                                 // 0x8a2480
 float DotProduct(const CVector* a, const CVector* b); // 0x410150
 
 // 0x63d7e0
-bool CTaskSimpleFightingControl::MakeAbortable(void* a, int b, void* c) {
+bool CTaskSimpleFightingControl::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 0)
         return false;
     if (b == 2)
         return true;
     if (b == 1 && c) {
-        if (VCallInt_63d7e0(c, 2) < 0x16)
+        if (VCallInt_63d7e0((CEvent*)((void*)c), 2) < 0x16)
             return false;
-        if (VCallInt_63d7e0(c, 1) == 2)
+        if (VCallInt_63d7e0((CEvent*)((void*)c), 1) == 2)
             return false;
-        if (VCallInt_63d7e0(c, 1) == 3)
+        if (VCallInt_63d7e0((CEvent*)((void*)c), 1) == 3)
             return false;
-        if (VCallInt_63d7e0(c, 1) == 4)
+        if (VCallInt_63d7e0((CEvent*)((void*)c), 1) == 4)
             return false;
-        if (VCallInt_63d7e0(c, 1) != 1 && VCallInt_63d7e0(c, 1) != 5 && VCallInt_63d7e0(c, 1) != 6)
+        if (VCallInt_63d7e0((CEvent*)((void*)c), 1) != 1 && VCallInt_63d7e0((CEvent*)((void*)c), 1) != 5 && VCallInt_63d7e0((CEvent*)((void*)c), 1) != 6)
             goto tail;
         CEntity* target = m_target;
         if (!target)
@@ -87,16 +87,16 @@ bool CTaskSimpleFightingControl::MakeAbortable(void* a, int b, void* c) {
             return false;
     }
 tail:
-    CPedIntelligence* intel = ((CPed*)a)->m_intelligence;
+    CPedIntelligence* intel = a->m_intelligence;
     if (!intel->GetTaskFighting())
         return true;
     CTask* task = (&intel->m_TaskMgr)->GetTaskSecondary(0);
-    return task->MakeAbortable(a, b, c);
+    return task->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
 }
 
 // 0x64b320
-bool CTaskSimpleFightingControl::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleFightingControl::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (!m_target)
         return true;
     int move = 0;

@@ -26,22 +26,22 @@ CTaskComplexFallToDeath::CTaskComplexFallToDeath(unsigned char param_2, int* par
 }
 
 extern float gLayoutDraft_8a2478;                // 0x8a2478
-CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 
 // 0x6a4860
-bool CTaskComplexFallToDeath::MakeAbortable(void* param_2_, int param_3, void* unused0) {
-    CPed* param_2 = (CPed*)param_2_;
+bool CTaskComplexFallToDeath::MakeAbortable(CPed* param_2_, int param_3, CEvent* unused0) {
+    CPed* param_2 = param_2_;
     CAnimBlendAssociation* pvVar1;
 
     if (param_3 == 2) {
         if (this->m_nAnimId != -1) {
-            pvVar1 = GetAssociation((char*)param_2->m_rwObject, (int)(this->m_nAnimId));
+            pvVar1 = GetAssociation(param_2->m_rwObject, (int)(this->m_nAnimId));
             if (pvVar1 != (void*)0x0) {
                 *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x1c) = -1e+03f;
             }
         }
         if (this->m_nAnimId1 != -1) {
-            pvVar1 = GetAssociation((char*)param_2->m_rwObject, (int)(this->m_nAnimId1));
+            pvVar1 = GetAssociation(param_2->m_rwObject, (int)(this->m_nAnimId1));
             if (pvVar1 != (void*)0x0) {
                 *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x1c) = -1e+03f;
             }
@@ -64,8 +64,8 @@ void __fastcall ApplyMoveForce(void* self, int, float x, float y, float z); // 0
 void ClearTasks(void* self, int a, int b);                              // 0x61d810
 
 // 0x6a48d0
-void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
-    CPed* edi = (CPed*)ped;
+void* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* ped) {
+    CPed* edi = ped;
     float x = this->field_c * gFallScale_948e00;
     float y = this->field_10 * gFallScale_948e00;
     float z = field_21_b3 ? gFallZPos_948dfc : gFallZNeg_948df8;
@@ -91,32 +91,32 @@ void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
 }
 
 // 0x6a4a10
-void* CTaskComplexFallToDeath::CreateNextSubTask(void* ped) {
-    CPed* esi = (CPed*)ped;
-    void* result = 0;
+void* CTaskComplexFallToDeath::CreateNextSubTask(CPed* ped) {
+    CPed* esi = ped;
+    CTask* result = 0;
     int r = this->m_pSubTask->GetTaskType();
     if (r == 0xf1) {
         // falls through to the 0x6a4b72 branch in the original; draft keeps the result 0
         return 0;
     }
-    if (r != 0xf2) return result;
+    if (r != 0xf2) return (void*)result;
     if (!field_21_b0) {
         float v = esi->m_vecMoveSpeed.z;
         if (v < 0.0f) v = -v;
         if (v > gFallLimit_8a1efc) {
-            CEntity* ped2 = ((CPed*)ped)->m_pContactEntity; // the draft read this at the task's +0x584 (wrong object: esi is the ped, 0x6a4a79)
+            CEntity* ped2 = ped->m_pContactEntity; // the draft read this at the task's +0x584 (wrong object: esi is the ped, 0x6a4a79)
             (void)(void*)ped2;
         }
     }
     if (field_21_b2) {
         (void)0;
     }
-    return result;
+    return (void*)result;
 }
 
 // 0x6a4c90
-void* CTaskComplexFallToDeath::ControlSubTask(void* ped) {
-    CPed* edi = (CPed*)ped;
+void* CTaskComplexFallToDeath::ControlSubTask(CPed* ped) {
+    CPed* edi = ped;
     if (!(edi->m_physicalFlags & 0x100)) return 0;
     if (field_21_b1) return 0;
     field_21_b1 = 1;

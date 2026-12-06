@@ -859,7 +859,7 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name);   // 0x4e078
 int GetScriptThingHandle_488ad0(int index, unsigned char type);          // 0x488ad0
 int FindFreeSequence(char missionCleanup);                        // 0x655200
 extern int gOpenSequence;                                         // 0x946bb8
-int GetScriptedTaskStatus(int ped, int a1);                                 // 0x625070
+int GetScriptedTaskStatus(CPed* ped, int a1);                                 // 0x625070
 int RandomRange(int lo, int hi);                                  // 0x407320
 void DisplayStatUpdate(int how, int stat, float v);               // 0x572370
 void DecrementStat(int stat, float v);                            // 0x570810
@@ -1345,7 +1345,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             if (h != -1) {
                 CPed* ped = gPedPool->GetAtRef(h);
                 CTaskSimpleSetStayInSamePlace task(gScriptParams[1].iParam != 0);
-                task.ProcessPed(((char*)ped));
+                task.ProcessPed(ped);
                 return 0;
             }
             CTaskSimpleSetStayInSamePlace* t = new CTaskSimpleSetStayInSamePlace(gScriptParams[1].iParam != 0);
@@ -1549,7 +1549,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         case 0x62e: { // ped (handle) 0x625070 (param 1) -> value, 7 when -1
             CollectParameters(2);
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            gScriptParams[0].iParam = GetScriptedTaskStatus((intptr_t)(char*)ped, gScriptParams[1].iParam);
+            gScriptParams[0].iParam = GetScriptedTaskStatus(ped, gScriptParams[1].iParam);
             if (gScriptParams[0].iParam == -1)
                 gScriptParams[0].iParam = 7;
             StoreParameters(1);

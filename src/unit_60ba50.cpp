@@ -1196,7 +1196,7 @@ CPed* Func_60f450(CVector* p) {
 }
 
 // 0x60f510
-int Func_60f510(int a0, CPhysical* p1) { return Func_60dca0((CPhysical*)a0, &p1->m_vecMoveSpeed); }
+int Func_60f510(CPed* a0, CPhysical* p1) { return Func_60dca0((CPhysical*)a0, &p1->m_vecMoveSpeed); }
 
 // 0x60f530
 bool Func_60f530(float a0, CVehicle* a1, int a2) { return Func_60ddc0(a0, (CEntity*)a1, (CVector*)a2); }

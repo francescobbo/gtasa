@@ -24,7 +24,7 @@ public:
     virtual void ProcessControlInputs(int a0);                                                                 // 0x6ecef0
     virtual void GetComponentWorldPosition(int component, CVector* out);                                       // 0x6e40f0
     virtual bool IsComponentPresent(int a0);                                                                   // 0x6e4140
-    virtual void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4);                                      // 0x6e4010
+    virtual void ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, int a4);                                      // 0x6e4010
     virtual bool IsDoorReadyU32(int a0);                                                                       // 0x6e4060
     virtual bool IsDoorReady(int a0);                                                                          // 0x6e4020
     virtual bool IsDoorFullyOpenU32(int a0);                                                                   // 0x6e4070
@@ -38,7 +38,7 @@ public:
     virtual bool SetUpWheelColModel(int a0);                                                                   // 0x6e4f10
     virtual bool BurstTyre(int a0, int a1);                                                                    // 0x6ed710
     virtual bool IsRoomForPedToLeaveCar(int a0, int a1);                                                       // 0x6e5aa0
-    virtual void ProcessDrivingAnims(int a0, int a1);                                                          // 0x6ee060
+    virtual void ProcessDrivingAnims(CPed* a0, int a1);                                                          // 0x6ee060
     virtual void* GetRideAnimData();                                                                           // 0x6e4000
     virtual void SetupSuspensionLines();                                                                       // 0x6e7210
     virtual void Fix();                                                                                        // 0x6e5810

@@ -15,9 +15,9 @@ void ThrowAnimFinishCB(int a0, CTaskSimpleThrowProjectile* p1) {
     }
 }
 
-// 0x63f430 target: ?Func_63f430@CTaskSimpleThrowProjectile@@QAEXDHH@Z
+// 0x63f430 target: ?Func_63f430@CTaskSimpleThrowProjectile@@QAEXDPAVCEntity@@PAUCVector@@@Z
 // Original returns bool in al (header says void). Layout from asm: +0x8 done, +0xa set-once, +0x10 ref slot, +0x14 vec, +0x20 time.
-void CTaskSimpleThrowProjectile::Func_63f430(char a, int b, int c) {
+void CTaskSimpleThrowProjectile::Func_63f430(char a, CEntity* b, CVector* c) {
     if (m_bIsFinished) {
         return;
     }
@@ -27,15 +27,15 @@ void CTaskSimpleThrowProjectile::Func_63f430(char a, int b, int c) {
     }
     if (b) {
         CEntity** slot = &m_TargetEntity;
-        if (b != (int)(intptr_t)*slot) {
+        if ((intptr_t)b != (int)(intptr_t)*slot) {
             if (*slot) {
                 (*slot)->CleanUpOldReference(slot);
             }
-            *slot = (CEntity*)(intptr_t)b;
-            ((CEntity*)b)->RegisterReference(slot);
+            *slot = (CEntity*)(intptr_t)(intptr_t)b;
+            b->RegisterReference(slot);
         }
     }
     if (c) {
-        this->m_TargetPos = *(CVector*)(intptr_t)c;
+        this->m_TargetPos = *(CVector*)(intptr_t)(intptr_t)c;
     }
 }

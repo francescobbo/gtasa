@@ -70,9 +70,9 @@ extern int gScreenH;                                       // 0xca3db4: height
 
 // atomic pipeline id (plugin at 0x94d868)
 // 0x763d10
-int GetPipelineId(char* atomic) { return *(int*)(gPlugin_94d868 + atomic); }
+int GetPipelineId(RpAtomic* atomic) { return *(int*)(gPlugin_94d868 + (char*)atomic); }
 // 0x763d30
-void SetPipelineId(char* atomic, int id) { *(int*)(gPlugin_94d868 + atomic) = id; }
+void SetPipelineId(RpAtomic* atomic, int id) { *(int*)(gPlugin_94d868 + (char*)atomic) = id; }
 
 // Resizes the camera's frame and z buffers to rect (default: the fullscreen mode's size, or the
 // frame buffer's), sets the view window (aspect fixed in fullscreen, else from the rect) and
@@ -127,10 +127,10 @@ void Func_763e50(RwCamera* camera) {
     if (!camera)
         return;
     RwCamera* data = camera;
-    void* frame = (void*)data->object.object.parent;
+    RwFrame* frame = data->object.object.parent;
     if (frame) {
         RwObjectSetFrame(((void*)camera), 0);
-        RwFrameDestroy(frame);
+        RwFrameDestroy(((void*)frame));
     }
     for (int offset = 0x60; offset <= 0x64; offset += 4) {
         void* raster = *(void**)((char*)data + offset);

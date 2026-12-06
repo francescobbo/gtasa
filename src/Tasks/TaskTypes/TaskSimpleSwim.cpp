@@ -23,7 +23,7 @@
 #include "AnimBlock.h"
 #include "AnimBlendAssocGroup.h"
 #include "ControllerCameraDrafts.h"
-CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0 the clump's anim by id
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's anim by id
 extern float g_949224;            // 0x949224 (15.0)
 extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
 float GetStatModifier(int which); // 0x570260
@@ -185,8 +185,8 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
         case 0:
         case 1:
         case 2: {
-            CAnimBlendAssociation* a = GetAssociation((char*)p->m_rwObject,0x137);
-            CAnimBlendAssociation* b = GetAssociation((char*)p->m_rwObject,0x138);
+            CAnimBlendAssociation* a = GetAssociation(p->m_rwObject,0x137);
+            CAnimBlendAssociation* b = GetAssociation(p->m_rwObject,0x138);
             float w = 1.0f;
             k = 0.0f;
             if (a) {
@@ -214,7 +214,7 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
             vx = sy * m->up.x + sx * m->right.x;
             vy = m->up.y * sy + m->right.y * sx;
             vz = sy * m->up.z + sx * m->right.z;
-            CAnimBlendAssociation* a = GetAssociation((char*)p->m_rwObject,0x139);
+            CAnimBlendAssociation* a = GetAssociation(p->m_rwObject,0x139);
             if (a)
                 vz = (a->currentTime * (float)g_8a8cc8) / a->hier->totalTime;
             break;
@@ -231,9 +231,9 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
             break;
         }
         case 5: {
-            CAnimBlendAssociation* a = GetAssociation((char*)p->m_rwObject,0x80);
+            CAnimBlendAssociation* a = GetAssociation(p->m_rwObject,0x80);
             if (!a)
-                a = GetAssociation((char*)p->m_rwObject,0x13c);
+                a = GetAssociation(p->m_rwObject,0x13c);
             if (!a)
                 return;
             if (a->hier->totalTime <= a->currentTime)
@@ -513,20 +513,20 @@ float g_ca6d8c = g_94937c * 10.0; // 0xca6d8c
 // 0x6b82d0
 // Priority 2 (urgent): the ped is put in the swim-end anim (anim 0x..., field_c unless 0xbf), then the fx stops.
 // Otherwise the event ends the swim when its priority is 0x47 or more, or it is a type 9 event flagged at +0x40 and +0xc.
-bool CTaskSimpleSwim::MakeAbortable(void* p, int priority, void* event) {
+bool CTaskSimpleSwim::MakeAbortable(CPed* p, int priority, CEvent* event) {
     if (priority == 2) {
-        CPed* ped = (CPed*)p;
+        CPed* ped = p;
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
         ped->m_nMoveState = 1;
         ped->field_538 = 1;
         if (m_AnimID != 0xbf) {
-            CAnimBlendAssociation* anim = GetAssociation((char*)ped->m_rwObject,m_AnimID);
+            CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject,m_AnimID);
             if (anim)
                 anim->blendDelta = -4.0f;
         }
         ped->ResetTurnSpeed();
     } else {
-        CEvent* ev = (CEvent*)event;
+        CEvent* ev = event;
         if (!ev)
             return false;
         if (ev->GetEventPriority() < 0x47) {
@@ -549,8 +549,8 @@ bool CTaskSimpleSwim::MakeAbortable(void* p, int priority, void* event) {
 // vehicle: the end anim plays and the fx stops), or swimming on: the player's dive timer / heading,
 // anim speed and breath speech; other peds are hurt once (weapon 0x35) when diving
 // 0x6b8390
-bool CTaskSimpleSwim::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleSwim::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (m_pEntity) {
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
         ped->m_nMoveState = 1;
@@ -558,7 +558,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
     } else if (m_fSwimStopTime > g_949224 || (ped->m_nPedFlags & 0x100)) {
         CAnimBlendAssociation* anim = 0;
         if (m_AnimID != 0xbf)
-            anim = GetAssociation((char*)ped->m_rwObject,m_AnimID);
+            anim = GetAssociation(ped->m_rwObject,m_AnimID);
         ped->field_538 = 1;
         ped->m_nMoveState = 1;
         int id = 3;
@@ -614,7 +614,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
             char flag = 0;
             if (m_nSwimState == 4) {
                 flag = 1;
-                CAnimBlendAssociation* a = GetAssociation((char*)ped->m_rwObject,0x13a);
+                CAnimBlendAssociation* a = GetAssociation(ped->m_rwObject,0x13a);
                 if (a)
                     v = (float)(a->speed * a->blendAmount + 1.0);
             }

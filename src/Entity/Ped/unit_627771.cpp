@@ -46,7 +46,7 @@ extern int gPlayerIdleAnimBlock_c98f94;                                         
 int AddPedGroup();                                                                            // 0x6173e0
 float GetStatModifier(int stat);                                                       // 0x570260 (from stat 9)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
-CAnimBlendAssociation* GetAssociation(void* clump, int id);                                                                                                         // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                                                                                         // 0x4e07c0
 void UpdateRunningStats_627();                                                                                                                             // 0x5732c0
 CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta);                                                                                   // 0x4de870
 extern char g_9e0c9f_627;                                                                                                                                  // 0x9e0c9f
@@ -162,7 +162,7 @@ void CPlayerPed::Func_627780() {
                     int stopId = sprint->currentTime / sprint->hier->totalTime < 0.5 ? 6 : 7;
                     CAnimBlendAssociation* stop = CAnimManager::AddAnimation(clump, 0, stopId);
                     stop->blendAmount = 1.0f;
-                    stop->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_5fba50, this); // 0x4d8df0 is the delete-callback setter (the view called it SetFinishCallback)
+                    stop->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_5fba50, (CTaskSimple*)this); // 0x4d8df0 is the delete-callback setter (the view called it SetFinishCallback)
                     this->m_fHeadingChangeRate = 0.0f;
                     sprint->flags |= 4;
                     sprint->blendDelta = -1000.0f;

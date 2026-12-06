@@ -68,9 +68,9 @@ static inline CTask* Secondary_6b2(CPed* ped) {
 }
 
 // 0x6b2430
-bool CTaskSimplePlayerOnFoot::MakeAbortable(void* p, int priority, void* e) {
-    CPed* ped = (CPed*)p;
-    CEvent* ev = (CEvent*)e;
+bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed* p, int priority, CEvent* e) {
+    CPed* ped = p;
+    CEvent* ev = e;
     bool r = false;
     if (priority == 2) {
         ped->m_playerData->m_fMoveBlendRatio = 0.0f;
@@ -127,7 +127,7 @@ tail:
 // kept: the real CDamageCalc / CEventDamage as locals cost match in 0x6b2610 (dtor order), so they are built on raw buffers
 // (placement new, explicit dtors) with the real classes
 void* EventNew(unsigned size);                                       // 0x4bd3d0 the event pool
-CAnimBlendAssociation* GetAssociation(char* clump, int id);         // 0x4e07c0 the clump's association
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's association
 bool Func_63dd30(CPed* ped, CEntity* target);                        // 0x63dd30
 int CGameLogic_IsCoopGameGoingOn();                                                   // 0x444000
 bool Func_6269c0(CEntity* e);                                        // 0x6269c0
@@ -201,7 +201,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
         if (!ped->field_71c && !pad->GetTarget() && !tm->GetTaskSecondary(0)) {
             if (pad->MeleeAttackJustDown(0))
                 mode = 0xb;
-            assoc = GetAssociation((char*)ped->m_rwObject, 0x15b);
+            assoc = GetAssociation(ped->m_rwObject, 0x15b);
             if (assoc)
                 *(float*)((char*)assoc + 0x18) = -2.0f;
             if (!mode)
@@ -223,7 +223,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
             else
                 assoc = CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, 0x15b, 8.0f);
         } else {
-            assoc = GetAssociation((char*)ped->m_rwObject, 0x15b);
+            assoc = GetAssociation(ped->m_rwObject, 0x15b);
             if (assoc)
                 *(float*)((char*)assoc + 0x18) = -2.0f;
         }
@@ -397,11 +397,11 @@ tail:
         if (intel->GetTaskUseGun()) {
             ((CTaskSimpleUseGun*)(tm->GetTaskSecondary(0)))->Func_63db60(ped, ped->field_71c, 4);
         } else if (ped->m_nPedFlags & 0x4000000) {
-            if (info->GetCrouchReloadAnimationID() && g_949286 && intel->GetTaskDuck(1) && !((CTaskSimpleDuck*)intel->GetTaskDuck(1))->IsTaskInUseByOtherTasks() && !GetAssociation((char*)ped->m_rwObject, info->GetCrouchReloadAnimationID()))
+            if (info->GetCrouchReloadAnimationID() && g_949286 && intel->GetTaskDuck(1) && !((CTaskSimpleDuck*)intel->GetTaskDuck(1))->IsTaskInUseByOtherTasks() && !GetAssociation(ped->m_rwObject, info->GetCrouchReloadAnimationID()))
                 CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, info->GetCrouchReloadAnimationID(), 4.0f);
         } else {
             int id = ((info->flags >> 12) & 1) ? 0xe2 : 0;
-            if (!GetAssociation((char*)ped->m_rwObject, id))
+            if (!GetAssociation(ped->m_rwObject, id))
                 CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, ((info->flags >> 12) & 1) ? 0xe2 : 0, 4.0f);
         }
     }
@@ -870,8 +870,8 @@ idle:
 }
 
 // 0x6b5570
-bool CTaskSimplePlayerOnFoot::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimplePlayerOnFoot::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (!ped->GetPad()) {
         m_FrameCounter = gFrameCounter;
         return false;

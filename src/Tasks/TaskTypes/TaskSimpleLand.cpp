@@ -24,7 +24,7 @@ CTaskSimpleLand::~CTaskSimpleLand() {
 // an urgent abort (2): the land anim blends out fast (-1000), flag 4 (+0x2e), its callbacks are removed;
 // the ped's flag 0x400 (+0x46c) is cleared
 // 0x6a46b0
-bool CTaskSimpleLand::MakeAbortable(void* ped, int priority, void* event) {
+bool CTaskSimpleLand::MakeAbortable(CPed* ped, int priority, CEvent* event) {
     if (priority == 2) {
         if (m_pAnim) {
             m_pAnim->blendDelta = -1000.0f;

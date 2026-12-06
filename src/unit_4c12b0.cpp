@@ -79,7 +79,7 @@ CTask* CPedIntelligence::GetActivePrimaryTask() {
 }
 
 // 0x4c1670
-bool CTaskSimpleStandStill::MakeAbortable(void* p0, int a1, void* p2) {
+bool CTaskSimpleStandStill::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     if (!a1) {
         field_c = gTimeMs;
         field_10 = -1;
@@ -254,7 +254,7 @@ void CEventHandler::ComputeObjectCollisionResponse(CEvent* event, CTask*, CTask*
     CEntity* object = collision->m_object;
     collision->IsHeadOnFor(ped);
     if (object)
-        m_EventResponseTask = new CTaskComplexWalkRoundObject(mode, (int*)((char*)simplest + 0xc), (intptr_t)object);
+        m_EventResponseTask = new CTaskComplexWalkRoundObject(mode, (int*)((char*)simplest + 0xc), object);
 }
 
 // 0x4c4230
@@ -297,7 +297,7 @@ void CEventHandler::ComputeObjectCollisionPassiveResponse(CEvent* event, CTask*,
     if (moveState == 1 || !simplest || !Func_6399d0(simplest))
         return;
 
-    m_EventResponseTask = new CTaskComplexWalkRoundObject(moveState, (int*)((char*)simplest + 0xc), (intptr_t)object);
+    m_EventResponseTask = new CTaskComplexWalkRoundObject(moveState, (int*)((char*)simplest + 0xc), object);
 }
 
 // event types after which a temporary event (0x4c5770) is stored separately
@@ -433,7 +433,7 @@ CTask* CTaskSimpleOnEscalator::Clone() { return new CTaskSimpleOnEscalator; }
 
 // 0x4c19f0 target: ??_GCTaskComplexCarDriveMissionFleeScene@@UAEPAXI@Z
 
-// 0x4c1a20 target: ??0CTaskComplexCarDriveMissionKillPed@@QAE@HH@Z
+// 0x4c1a20 target: ??0CTaskComplexCarDriveMissionKillPed@@QAE@PAVCVehicle@@H@Z
 
 // 0x4c1ae0 target: ??_GCTaskComplexCarDriveMissionKillPed@@UAEPAXI@Z
 
@@ -1505,9 +1505,9 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 
 // the stand-still, then while the ped stands on an escalator (model +0x22) it faces the way the ground moves
 // 0x651740
-bool CTaskSimpleOnEscalator::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
-    CTaskSimpleStandStill::ProcessPed(p);
+bool CTaskSimpleOnEscalator::ProcessPed(CPed* p) {
+    CPed* ped = p;
+    CTaskSimpleStandStill::ProcessPed((CPed*)((void*)p));
     CEntity* ground = ped->m_pContactEntity;
     if (ground && (ground->m_modelIndex == gModelId_93fefc || ground->m_modelIndex == gModelId_93ff00)) {
         float a = GetRadianAngleBetweenPoints_54cae0(((CPhysical*)ground)->m_moveSpeed[0], ((CPhysical*)ground)->m_moveSpeed[1], 0.0f, 0.0f); // the escalator is an object

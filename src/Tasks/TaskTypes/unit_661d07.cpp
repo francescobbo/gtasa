@@ -120,7 +120,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             sub = new CTaskSimpleCarOpenDoorFromOutside(m_Car, m_TargetDoor, field_38, flag_10_1);
             break;
         case 0x323:
-            sub = new CTaskSimpleCarOpenLockedDoorFromOutside(m_Car, m_TargetDoor, field_38);
+            sub = new CTaskSimpleCarOpenLockedDoorFromOutside(m_Car, m_TargetDoor, (CDriveTarget*)field_38);
             break;
         case 0x324:
             sub = new CTaskSimplePickUpBike(m_Car, m_TargetDoor, field_38);
@@ -224,8 +224,8 @@ static inline CEventGroup* Events_6627(CPed* ped) {
 // (0x334), 0x326 / 0x327; 0x327 -> 0x325 (door usable) / 0x328 / 0x32c / 0x32b; 0x325 -> 0x328 /
 // 0x32c / 0x32b; 0x334 -> 0x33d / 0x327; 0x331 -> 0x32c; 0x323 -> 0xcb; 0x328 -> 0x32c; the rest 0x516
 // 0x662780
-void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
+    CPed* ped = p;
     CVehicle* veh;
     if (m_bAborting) {
         int type = m_pSubTask->GetTaskType();
@@ -528,8 +528,8 @@ static void LookAt_6637(CPed* occupant, CPed* ped) {
 // a free one lying on its side is picked up (0x324), else get on (0x327; +0x614 bit 3 when upright
 // but abandoned). Unless +0x429 bit 1, the occupants then look at the ped.
 // 0x663770
-void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
+    CPed* ped = p;
     CVehicle* veh;
     CTask* res = 0;
     CPed*& occupant = (this->field_40);

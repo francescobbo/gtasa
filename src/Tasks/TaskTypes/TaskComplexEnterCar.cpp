@@ -152,25 +152,25 @@ bool Func_675530(void* veh, int door); // 0x675530 the door is usable
 // urgent (priority 2): the subtask aborts urgently and the ped is put out at the door (stand still,
 // 0x66c9a0 set out, the door closed when usable); otherwise only a 0x320 subtask decides
 // 0x65dfd0
-bool CTaskComplexEnterCar::MakeAbortable(void* ped, int priority, void* event) {
+bool CTaskComplexEnterCar::MakeAbortable(CPed* ped, int priority, CEvent* event) {
     if (!m_Car)
         return true;
     if (priority == 2) {
-        m_pSubTask->MakeAbortable(ped, 2, event);
+        m_pSubTask->MakeAbortable((CPed*)((void*)ped), 2, (CEvent*)((void*)event));
         CTaskSimpleStandStill still(-1, false, false, 8.0f);
-        still.ProcessPed(ped);
+        still.ProcessPed((CPed*)((void*)ped));
         if (m_TargetDoor) {
             CTaskSimpleCarSetPedOut out(m_Car, m_TargetDoor, false);
-            out.ProcessPed(ped);
+            out.ProcessPed((CPed*)((void*)ped));
         }
         if (m_TargetDoor && Func_675530(m_Car, m_TargetDoor)) {
             CTaskSimpleCarCloseDoorFromOutside close(m_Car, m_TargetDoor, 0);
-            close.MakeAbortable(ped, 2, event);
+            close.MakeAbortable((CPed*)((void*)ped), 2, (CEvent*)((void*)event));
         }
         return true;
     }
     if (m_pSubTask->GetTaskType() == 0x320)
-        return m_pSubTask->MakeAbortable(ped, priority, event);
+        return m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)event));
     return false;
 }
 
@@ -192,8 +192,8 @@ static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
 // aborted (+0x3c set); a player giving up during 0x320 / 0xc8 / 0x2cb / 0x32a ends the task. A 0x320
 // subtask's door position (+0x38, when +0x34) is copied to +0x2c.
 // 0x65e130
-void* CTaskComplexEnterCar::ControlSubTask(void* p) {
-    CPed* ped = (CPed*)p;
+void* CTaskComplexEnterCar::ControlSubTask(CPed* p) {
+    CPed* ped = p;
     CTask* result = m_pSubTask;
     if (ped->IsPlayer() && !flag_10_2 && m_Car && Func_675960(ped, m_Car, this->m_EnterCarStartTime, m_pSubTask)) {
         if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped) && m_pSubTask->GetTaskType() != 0x327)

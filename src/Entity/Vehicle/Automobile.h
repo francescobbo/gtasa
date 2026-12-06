@@ -7,6 +7,8 @@
 #include "DamageMgr.h"
 #include "Panel.h"
 
+class CFire;
+class CRepeatSector;
 class CAutomobile : public CVehicle { // vtable 0x8bc49c
 public:
     CAutomobile(int model, int createdBy, bool setupSuspension);                                 // 0x6def80
@@ -16,7 +18,7 @@ public:
     void TellHeliToGoToCoors(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6cff90 the heli go-to call (car mission 0x14)
     void TellPlaneToGoToCoors(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6d0070 the plane go-to call (car mission 0x16)
     void FixTyre(int wheel);                                                                 // 0x6d12b0
-    void FireTruckControl(void* fire);                                                                // 0x75bf90 fire truck / SWAT van water cannon turret (+0x94c/+0x950; a fire truck at a fire, 0x681d90) (gta-reversed, by behaviour)
+    void FireTruckControl(CFire* fire);                                                                // 0x75bf90 fire truck / SWAT van water cannon turret (+0x94c/+0x950; a fire truck at a fire, 0x681d90) (gta-reversed, by behaviour)
     void PopBootUsingPhysics();                                                                          // 0x6d2210
     float GetCarRoll();                                                                         // 0x6d3e80
     float GetCarPitch();                                                                         // 0x6d3ef0
@@ -51,7 +53,7 @@ public:
     virtual bool BurstTyre(int a0, int a1);                                            // 0x6d0f80
     virtual bool IsRoomForPedToLeaveCar(int a0, int a1);                               // 0x6d15d0
     virtual void SetupSuspensionLines();                                               // 0x6d44d0
-    virtual CVector* AddMovingCollisionSpeed(int a0, int a1);                          // 0x6cfae0
+    virtual CVector* AddMovingCollisionSpeed(CVector* a0, int a1);                          // 0x6cfae0
     virtual void Fix();                                                                // 0x6d1140
     virtual void SetupDamageAfterLoad();                                               // 0x6e2570
     virtual void DoBurstAndSoftGroundRatios();                                         // 0x6d2550
@@ -61,7 +63,7 @@ public:
     virtual void VehicleDamage(float impulse, unsigned short piece, CEntity* damager, CVector* position, CVector* normal, int weapon); // 0x6d5600
     virtual bool GetTowHitchPos(CVector* outPos, bool checkModelInfo, CVehicle* towedBy); // 0x6dd8f0
     virtual bool GetTowBarPos(CVector* outPos, bool checkModelInfo, CVehicle* towedBy);   // 0x6dd960
-    virtual bool SetTowLink(int a0, int a1);                                           // 0x6e2a70
+    virtual bool SetTowLink(CAutomobile* a0, int a1);                                           // 0x6e2a70
     virtual bool BreakTowLink();                                                       // 0x6d2150
     virtual float FindWheelWidth(int a0);                                              // 0x6d3f50
     virtual bool Save();                                                               // 0x5f04e0 save
@@ -94,7 +96,7 @@ public:
     // called from slot 66 (0x6e2e00)
     void DoSoftGroundResistance(int* flags);         // 0x6d2890
     void ScanForCrimes();                   // 0x6dc660
-    short RcbanditCheck1CarWheels(void* list);        // 0x6e2640
+    short RcbanditCheck1CarWheels(CRepeatSector* list);        // 0x6e2640
     short RcbanditCheckHitWheels();                  // 0x6e2c30
     void SetRandomDamage(char a0);            // 0x6d0130
     void SetTotalDamage(char a0);            // 0x6d03f0
@@ -102,7 +104,7 @@ public:
     void FixDoor(int a0, int a1);     // 0x6d12d0
     void FixPanel(int a0, int a1);     // 0x6d13b0
     void CloseAllDoors();                   // 0x6d2270
-    void Func_6dc760(void* a0);           // 0x6dc760
+    void Func_6dc760(CRepeatSector* a0);           // 0x6dc760
     void Func_6e28b0();                   // 0x6e28b0
     void BlowUpCarsInPath();                   // 0x6dd820
     void PopBoot();                   // 0x6de070

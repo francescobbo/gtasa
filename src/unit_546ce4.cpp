@@ -43,7 +43,7 @@ void* EntryInfoNodeNew(unsigned size) { return gEntryInfoPool_546->New(); } // o
 
 // the node back to the pool (operator delete)
 // 0x546e70
-void EntryInfoNodeDelete(void* p) { gEntryInfoPool_546->Delete((CEntryInfoNode*)p); }
+void EntryInfoNodeDelete(CEntryInfoNode* p) { gEntryInfoPool_546->Delete(p); }
 
 // the entry info list (+0x0 first node; node +0xc prev, +0x10 next): every node freed
 // 0x546eb0
@@ -172,7 +172,7 @@ char* SetAtomicModelCB_5471e0(char* atomic, void* clump) {
     GetNameAndDamage_547130(GetFrameNodeName(*(void**)(atomic + 4)), name, &damaged);
     SetAtomicRenderCB(atomic, 0);
     if (damaged)
-        ((CDamageAtomicModelInfo*)mi->AsDamageAtomicModelInfoPtr())->SetDamagedAtomic(atomic);
+        ((CDamageAtomicModelInfo*)mi->AsDamageAtomicModelInfoPtr())->SetDamagedAtomic((RpAtomic*)atomic);
     else
         mi->SetAtomic((int)(intptr_t)atomic);
     RpClumpRemoveAtomic(clump, atomic);

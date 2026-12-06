@@ -7,4 +7,4 @@
 
 // An animation callback as the exe stores it (CAnimBlendAssociation +0x34): called with the association and the data pointer.
 typedef void (*AnimCallback)(CAnimBlendAssociation*, void*);
-CAnimBlendAssociation* GetAssociation(void* clump, int id);                      // 0x4e07c0 the clump's anim by id
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                      // 0x4e07c0 the clump's anim by id

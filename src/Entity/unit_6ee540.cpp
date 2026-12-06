@@ -48,7 +48,7 @@ void CBmx::GetFrameOffset(float* a0, float* a1) {
 }
 
 extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac
-CVector GetBikeFramePosition(char* frame, char* root);
+CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root);
 
 // 0x6ee540
 CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
@@ -66,17 +66,17 @@ CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
         control[i] = 0.0f;
     m_bIsFreewheeling = 0;
 
-    char* front = (char*)this->m_aBikeNodes[4];
-    char* rear = (char*)this->m_aBikeNodes[5];
-    float frontY = GetBikeFramePosition(front, front).y;
-    float rearY = GetBikeFramePosition(rear, rear).y;
+    RwFrame* front = this->m_aBikeNodes[4];
+    RwFrame* rear = this->m_aBikeNodes[5];
+    float frontY = GetBikeFramePosition((RwFrame*)((char*)front), (RwFrame*)((char*)front)).y;
+    float rearY = GetBikeFramePosition((RwFrame*)((char*)rear), (RwFrame*)((char*)rear)).y;
     float wheelbase = frontY - rearY;
     this->m_fMidWheelDistY = wheelbase;
     this->m_fMidWheelFracY = frontY / wheelbase;
 }
 
 class CAnimBlendAssociation;
-CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 extern float gBmxHopPhase_94a5e0;                // 0x94a5e0
 extern float gBmxHop_94a5e4;                     // 0x94a5e4
 extern float gBmxLean_94a5e8;                    // 0x94a5e8
@@ -98,14 +98,14 @@ void CBmx::ProcessControl() {
     if ((bmx->m_flags & 0x40) || (bmx->m_typeStatus & 0xf8) || !driver)
         return;
     bool model510 = this->m_modelIndex == 510;
-    CAnimBlendAssociation* hop = GetAssociation((char*)(void*)driver->m_rwObject, 0xd0);
+    CAnimBlendAssociation* hop = GetAssociation(driver->m_rwObject, 0xd0);
     float& hopAmount = this->m_fSprintLeanAngle;
     if (hop && hop->blendAmount > 0.01f) {
         float amount = model510 ? gBmxHop510_94a5ec : gBmxHop_94a5e4;
         hopAmount = hop->blendAmount * amount * BmxAnimationSine_6ee(hop, gBmxHopPhase_94a5e0);
         return;
     }
-    CAnimBlendAssociation* lean = GetAssociation((char*)(void*)driver->m_rwObject, 0xcf);
+    CAnimBlendAssociation* lean = GetAssociation(driver->m_rwObject, 0xcf);
     if (lean && lean->blendAmount > 0.01f) {
         float amount = model510 ? gBmxLean510_94a5f0 : gBmxLean_94a5e8;
         this->m_leanAngle += lean->blendAmount * amount * BmxAnimationSine_6ee(lean, gBmxLeanPhase_ca889c);
@@ -134,8 +134,8 @@ static float BmxAnimPhase_6ee(CAnimBlendAssociation* anim) {
 // the rider's pedalling (0xcf), sprint (0xd0), lean / jump (0xc4 / 0xc5 / 0xc7) and get-off
 // (0xca..0xcc) anims drive the pedal crank angle (+0x820, the pedals +0x824 / +0x828)
 // 0x6ee880
-void CBmx::ProcessDrivingAnims(int a0, int a1) {
-    CPed* ped = (CPed*)a0;
+void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
+    CPed* ped = a0;
     if ((m_flags & 0x20000) && (!ped || !ped->IsPlayer()))
         return;
     float& crank = this->m_fCrankAngle;
@@ -371,7 +371,7 @@ void CBmx::Func_6ef340() {
                 }
                 hop->flags |= 1;
                 hop->speed = gBmxHopSpeed_8bc968;
-                hop->SetFinishCallback((AnimCallback)BmxHopFinished_6ef, this);
+                hop->SetFinishCallback((AnimCallback)BmxHopFinished_6ef, (CTaskSimple*)this);
             }
         } else
             charge = 0.0f;
@@ -661,7 +661,7 @@ bool CBmx::ProcessAI(int* flags) {
                     }
                 }
                 Func_6ef340();
-                CAnimBlendAssociation* hop = GetAssociation((char*)this->m_driver->m_rwObject, 0xd0);
+                CAnimBlendAssociation* hop = GetAssociation(this->m_driver->m_rwObject, 0xd0);
                 if (player->Func_6272f0(1) > 1.2f ||
                     (player->GetButtonSprintResults(1) > 1.0f && hop && hop->blendAmount > 0.5f)) {
                     bikeFlags |= 0x20;
@@ -780,14 +780,14 @@ bool CBmx::ProcessAI(int* flags) {
 
     driver = this->m_driver;
     if (driver) {
-        CAnimBlendAssociation* enter = GetAssociation((char*)driver->m_rwObject, 0xc7);
+        CAnimBlendAssociation* enter = GetAssociation(driver->m_rwObject, 0xc7);
         if (!enter || enter->blendAmount < 0.5f)
-            enter = GetAssociation((char*)driver->m_rwObject, 0xc6);
-        CAnimBlendAssociation* exit = GetAssociation((char*)driver->m_rwObject, 0xca);
+            enter = GetAssociation(driver->m_rwObject, 0xc6);
+        CAnimBlendAssociation* exit = GetAssociation(driver->m_rwObject, 0xca);
         if (!exit || exit->blendAmount < 0.5f)
-            exit = GetAssociation((char*)driver->m_rwObject, 0xcb);
+            exit = GetAssociation(driver->m_rwObject, 0xcb);
         if (!exit || exit->blendAmount < 0.5f)
-            exit = GetAssociation((char*)driver->m_rwObject, 0xcc);
+            exit = GetAssociation(driver->m_rwObject, 0xcc);
         if ((enter && enter->blendAmount > 0.5f) ||
             (exit && exit->blendAmount > 0.5f)) {
             gas = 0.0f;

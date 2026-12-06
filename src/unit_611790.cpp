@@ -316,9 +316,9 @@ void CPedGroupMembership::Assign_613b80(const CPedGroupMembership& o) {
 }
 
 // 0x613dc0
-void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(int a0, int a1) {
-    CPedGroup* g = (CPedGroup*)a0;
-    CPed* ped = (CPed*)a1;
+void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(CPedGroup* a0, CPed* a1) {
+    CPedGroup* g = a0;
+    CPed* ped = a1;
     CPed** members = g->membership.members; // [7] is the leader
     int idx[8];
     int n = 0;
@@ -477,9 +477,9 @@ void CPedGroupMembership::SetMember(CPed* p, int i) {
 
 // one follow-leader-any-means task per follower (all, or only ped's), a gang wander for the leader
 // 0x612240
-void CPedGroupDefaultTaskAllocatorFollowAnyMeans::AllocateDefaultTasks(int a0, int a1) {
-    CPedGroup* g = (CPedGroup*)a0;
-    CPed* ped = (CPed*)a1;
+void CPedGroupDefaultTaskAllocatorFollowAnyMeans::AllocateDefaultTasks(CPedGroup* a0, CPed* a1) {
+    CPedGroup* g = a0;
+    CPed* ped = a1;
     CPedTaskPair* pair = g->intel.pairs_1ec;
     for (float* off = ((float(*)[2])&gGangFollowerOffsets)[0]; off < ((float(*)[2])&gGangFollowerOffsets)[7]; off += 2, pair++) {
         if (pair->ped && (!ped || pair->ped == ped)) {
@@ -493,9 +493,9 @@ void CPedGroupDefaultTaskAllocatorFollowAnyMeans::AllocateDefaultTasks(int a0, i
 
 // one formation task per follower (all, or only ped's), a gang wander for the leader
 // 0x6123b0
-void CPedGroupDefaultTaskAllocatorFollowLimited::AllocateDefaultTasks(int a0, int a1) {
-    CPedGroup* g = (CPedGroup*)a0;
-    CPed* ped = (CPed*)a1;
+void CPedGroupDefaultTaskAllocatorFollowLimited::AllocateDefaultTasks(CPedGroup* a0, CPed* a1) {
+    CPedGroup* g = a0;
+    CPed* ped = a1;
     CPedTaskPair* pair = g->intel.pairs_1ec;
     for (float* off = ((float(*)[2])&gGangFollowerOffsets)[0]; off < ((float(*)[2])&gGangFollowerOffsets)[7]; off += 2, pair++) {
         if (pair->ped && (!ped || pair->ped == ped)) {
@@ -509,9 +509,9 @@ void CPedGroupDefaultTaskAllocatorFollowLimited::AllocateDefaultTasks(int a0, in
 
 // everyone (or only ped) stands still
 // 0x612520
-void CPedGroupDefaultTaskAllocatorStandStill::AllocateDefaultTasks(int a0, int a1) {
-    CPedGroup* g = (CPedGroup*)a0;
-    CPed* ped = (CPed*)a1;
+void CPedGroupDefaultTaskAllocatorStandStill::AllocateDefaultTasks(CPedGroup* a0, CPed* a1) {
+    CPedGroup* g = a0;
+    CPed* ped = a1;
     CPedTaskPair* pair = g->intel.pairs_1ec;
     for (int i = 7; i; i--, pair++)
         if (pair->ped && (!ped || pair->ped == ped))
@@ -523,9 +523,9 @@ void CPedGroupDefaultTaskAllocatorStandStill::AllocateDefaultTasks(int a0, int a
 
 // one gang follower task per follower (all, or only ped's), and a gang leader task for the leader
 // 0x612610
-void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(int a0, int a1) {
-    CPedGroup* g = (CPedGroup*)a0;
-    CPed* ped = (CPed*)a1;
+void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(CPedGroup* a0, CPed* a1) {
+    CPedGroup* g = a0;
+    CPed* ped = a1;
     CPedTaskPair* pair = g->intel.pairs_1ec;
     for (int i = 0; i < 7; i++, pair++) {
         if (pair->ped && (!ped || pair->ped == ped)) {
@@ -552,9 +552,9 @@ void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(int a0, int a1) {
 
 // the leader (re)enters his vehicle as driver, the followers as passengers while seats last
 // 0x612760
-void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(int a0, int a1) {
-    CPedGroup* g = (CPedGroup*)a0;
-    CPed* ped = (CPed*)a1;
+void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(CPedGroup* a0, CPed* a1) {
+    CPedGroup* g = a0;
+    CPed* ped = a1;
     CPed* leader = g->membership.leader;
     if (!leader)
         return;

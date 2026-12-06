@@ -53,8 +53,8 @@ bool CTaskSimpleCarOpenDoorFromOutside::SetPedPosition(void* p0) {
 // slot 28's last argument is a float; Vehicle.h declares it int
 typedef void(__thiscall* Vfunc28Float_673)(CVehicle*, CPed*, int, int, int, float);
 // 0x673d40
-bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (m_finished)
         return true;
     CVehicle* veh = m_veh;

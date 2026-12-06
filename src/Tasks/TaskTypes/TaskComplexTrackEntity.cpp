@@ -36,9 +36,9 @@ CTaskComplexTrackEntity::~CTaskComplexTrackEntity() {
 
 // 0x68c190 target: ??_GCTaskComplexTrackEntity@@UAEPAXI@Z
 // 0x687c30
-bool CTaskComplexTrackEntity::MakeAbortable(void* arg0, int arg1, void* arg2) {
+bool CTaskComplexTrackEntity::MakeAbortable(CPed* arg0, int arg1, CEvent* arg2) {
     // The original instruction stream and referenced addresses are the same at 0x6af7b0.
-    return ((CTaskComplexWalkAlongsidePed*)this)->CTaskComplexWalkAlongsidePed::MakeAbortable(arg0, arg1, arg2);
+    return ((CTaskComplexWalkAlongsidePed*)this)->CTaskComplexWalkAlongsidePed::MakeAbortable((CPed*)((void*)arg0), arg1, (CEvent*)((void*)arg2));
 }
 
 // 0x687c60
@@ -59,7 +59,7 @@ extern float gTrackEntityF_8bae20; // 0x8bae20
 
 // shortcut: the original's SEH frame (fs:0 push, state in [ebp-4]) is not reproduced, it only matters for unwinding.
 // 0x687d10
-void* CTaskComplexTrackEntity::CreateNextSubTask(void* p) {
+void* CTaskComplexTrackEntity::CreateNextSubTask(CPed* p) {
     if (m_toTrack == 0)
         return 0;
     CTask* sub = m_pSubTask;
@@ -80,12 +80,12 @@ extern float gTrackEntityF_8a1f38; // 0x8a1f38
 extern float gTrackEntityF_8a1d44; // 0x8a1d44
 
 // 0x687eb0
-void* CTaskComplexTrackEntity::CreateFirstSubTask(void* p) {
+void* CTaskComplexTrackEntity::CreateFirstSubTask(CPed* p) {
     float* f = &m_fMoveRatio;
     if (!(*f < 0.0f)) {
-        return CreateNextSubTask(p);
+        return CreateNextSubTask((CPed*)((void*)p));
     }
-    int t = *(int*)((char*)p + 0x534);
+    int t = p->m_nMoveState;
     if (t == 1) {
         *f = 0.0f;
     } else if (t == 4) {
@@ -95,5 +95,5 @@ void* CTaskComplexTrackEntity::CreateFirstSubTask(void* p) {
     } else {
         *f = gTrackEntityF_8a1d44;
     }
-    return CreateNextSubTask(p);
+    return CreateNextSubTask((CPed*)((void*)p));
 }

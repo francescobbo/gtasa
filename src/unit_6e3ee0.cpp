@@ -58,8 +58,8 @@ void CVehicle::OpenDoor(int a0, int a1, int a2, float a3, int a4) {}
 float CVehicle::GetDooorAngleOpenRatioU32(int a0) { return 0.0f; }
 
 // 0x6e3fa0
-CVector* CVehicle::AddMovingCollisionSpeed(int a0, int a1) {
-    CVector* out = (CVector*)a0;
+CVector* CVehicle::AddMovingCollisionSpeed(CVector* a0, int a1) {
+    CVector* out = a0;
     out->x = 0.0f;
     out->y = 0.0f;
     out->z = 0.0f;
@@ -76,13 +76,13 @@ bool CVehicle::IsOpenTopCar() { return false; }
 void CVehicle::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {}
 
 // 0x6e3fc0
-bool CVehicle::SetTowLink(int a0, int a1) { return false; }
+bool CVehicle::SetTowLink(CAutomobile* a0, int a1) { return false; }
 
 // 0x6e3fd0
 bool CVehicle::BreakTowLink() { return false; }
 
 // 0x6e4010
-void CBike::ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4) {}
+void CBike::ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, int a4) {}
 
 // 0x6e4020
 bool CBike::IsDoorReady(int a0) { return true; }
@@ -319,10 +319,10 @@ float CBike::FindWheelWidth(int a0) { return 0.15f; }
 
 void RwMatrixTransform(void* matrix, const void* transform, int combine); // 0x826dc0
 
-CVector GetBikeFramePosition(char* frame, char* root) {
+CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root) {
     float matrix[16];
-    memcpy(matrix, frame + 0x10, sizeof(matrix));
-    for (char* parent = *(char**)(frame + 4); parent && parent != root; parent = *(char**)(parent + 4))
+    memcpy(matrix, (char*)frame + 0x10, sizeof(matrix));
+    for (char* parent = (char*)frame->object[1]; parent && parent != (char*)root; parent = *(char**)(parent + 4))
         RwMatrixTransform(matrix, parent + 0x10, 2);
     CVector position = {matrix[12], matrix[13], matrix[14]};
     return position;
@@ -345,14 +345,14 @@ void CBike::SetupSuspensionLines() {
         CVector point;
         if (buildLines) {
             RwFrame* frame = m_aBikeNodes[4 + wheel];
-            point = GetBikeFramePosition(((char*)frame), ((char*)root));
+            point = GetBikeFramePosition(frame, root);
             if (!(i & 1))
                 m_aWheelOrigHeights[wheel] = point.z;
             if (i == 2) {
                 RwFrame* swingArm = this->m_aBikeNodes[3];
                 float length = 0.0f;
                 if (swingArm) {
-                    CVector pivot = GetBikeFramePosition(((char*)swingArm), ((char*)root));
+                    CVector pivot = GetBikeFramePosition(swingArm, root);
                     float y = point.y - pivot.y;
                     float z = point.z - pivot.z;
                     length = sqrtf(z * z + y * y);
@@ -374,7 +374,7 @@ void CBike::SetupSuspensionLines() {
         m_lineLength[i] = lines[i].start.z - lines[i].end.z;
     }
     if (buildLines) {
-        CVector fork = GetBikeFramePosition((char*)this->m_aBikeNodes[2], (char*)this->m_aBikeNodes[2]);
+        CVector fork = GetBikeFramePosition(this->m_aBikeNodes[2], this->m_aBikeNodes[2]);
         this->m_fForkYOffset = fork.y;
         this->m_fForkZOffset = fork.z;
     }
@@ -1061,9 +1061,9 @@ void CBike::ProcessControl() {
     steeringDone:
         float savedResistance = m_airResistance;
         if ((m_typeStatus & 0xf8) == 0 && m_driver) {
-            CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
+            CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
             RwObject* rw = m_driver->m_rwObject;
-            CAnimBlendAssociation* animation = GetAssociation((char*)rw, 0xc7);
+            CAnimBlendAssociation* animation = GetAssociation(rw, 0xc7);
             if (animation && IdBike(animation->blendAmount) > 0.5f) {
                 if (IdBike(animation->currentTime) > (double)0.06f && IdBike(animation->currentTime) < 0.14f) {
                     bool DoExtraAirResistanceForPlayer(); // 0x7608f0
@@ -1535,8 +1535,8 @@ void CBike::ProcessControl() {
         memset(m_aGroundPhysicalPtrs, 0, sizeof(m_aGroundPhysicalPtrs));
         float adjustment = 0.0f;
         if (m_driver) {
-            CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
-            CAnimBlendAssociation* animation = GetAssociation((char*)m_driver->m_rwObject, 0xc3);
+            CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
+            CAnimBlendAssociation* animation = GetAssociation(m_driver->m_rwObject, 0xc3);
             if (animation)
                 adjustment = (float)(IdBike(animation->blendAmount) * (double)(PI / 18.0f));
         }
@@ -1834,7 +1834,7 @@ void CBike::DoSoftGroundResistance(int* flags) {
     }
 }
 
-CAnimBlendAssociation* GetAssociation(void* clump, int id);                                        // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                        // 0x4e07c0
 CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta);             // 0x4de870
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0
 extern CVector gAxisX;                                                                  // 0x9456dc

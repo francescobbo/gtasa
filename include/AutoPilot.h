@@ -6,13 +6,14 @@
 #include <string.h>
 class CVehicle;
 class CEntity;
+struct CAutoPilotNodeAddress;
 struct CAutoPilotNodeAddress {
     unsigned short m_wAreaId, m_wNodeId;
     unsigned Raw() const { unsigned v; memcpy(&v, this, 4); return v; }  // the address as the one dword the original copies and compares (area | node << 16), no pun
     void SetRaw(unsigned v) { memcpy(this, &v, 4); }
     int IsEqual(const void* o);      // 0x421a90 same (area, node) shorts
     int IsNotEqual(const void* o);   // 0x421ac0
-    int IsLess(const void* o);       // 0x421af0
+    int IsLess(CAutoPilotNodeAddress* o);       // 0x421af0
     CVector* ToVector(CVector* out); // 0x421bd0
     unsigned short Func_421b40(const CAutoPilotNodeAddress* o); // 0x421b40 compares m_wAreaId only (high byte of the area, low byte = equal)
     unsigned short Func_421b60(const CAutoPilotNodeAddress* o); // 0x421b60 the same, not equal

@@ -57,7 +57,7 @@ float CPedAttractor::ComputeDeltaHeading() {
 }
 
 // 0x605bc0
-bool CPedShelterAttractor::IsAtHeadOfQueue(int a0) { return true; }
+bool CPedShelterAttractor::IsAtHeadOfQueue(CPed* a0) { return true; }
 
 // 0x605bd0
 void CPedShelterAttractor::ComputeAttractHeading(int a0, int a1) {

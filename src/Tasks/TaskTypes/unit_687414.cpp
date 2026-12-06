@@ -82,7 +82,7 @@ float Func_687620(int a0) {
     }
 }
 
-CAnimBlendAssociation* GetAssociation(void* clump, int id);                         // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                         // 0x4e07c0
 CAnimBlendAssociation* AddAnimation(void* clump, int group, int id);                  // 0x4ddc10
 extern float g_8a24b8;                                                                  // 0x8a24b8 4.0f
 extern float g_8a2590;                                                                  // 0x8a2590
@@ -222,8 +222,8 @@ float LimitAngle(float a);                                                      
 // walk to the target at a fine pace: arrived within the radius (or once circled) = stand, then the
 // move state again; otherwise the walk anims are set up, the ped faces the target and looks past it
 // 0x68c080
-bool CTaskSimpleGoToPointFine::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleGoToPointFine::ProcessPed(CPed* p) {
+    CPed* ped = p;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector d;
     d.x = m_vecTargetPoint.x - pos->x;

@@ -11,7 +11,7 @@ public:
     void BlowUpCar(int a0, int a1);
     bool SetUpWheelColModel(int a0);
     bool BurstTyre(int a0, int a1);
-    void ProcessDrivingAnims(int a0, int a1); // 0x6ee880
+    void ProcessDrivingAnims(CPed* a0, int a1); // 0x6ee880
     float FindWheelWidth(int a0);
     bool ProcessAI(int* flags);
     void GetFrameOffset(float* a0, float* a1); // 0x6ef240 (gta-reversed, by behaviour)

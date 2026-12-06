@@ -163,7 +163,7 @@ bool Func_638bc0(CEntity* e) {
 }
 
 static void AddToListHead_639(CEntity* e) {
-    gList_ca3e04_638.InsertItem(e);
+    gList_ca3e04_638.InsertItem((CPhysical*)e);
 }
 
 extern const double g_8a3468;                           // 0x8a3468

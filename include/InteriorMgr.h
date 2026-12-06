@@ -88,6 +88,7 @@ struct InteriorGroup_c {
 };
 typedef char InteriorGroup_c_size_check[sizeof(InteriorGroup_c) == 0xbc || sizeof(void*) != 4 ? 1 : -1]; // 0x5ae470 allocates 0xbc-byte nodes
 
+class CPed;
 // InteriorManager_c (gta-reversed name and layout; field and method names from there where the behaviour agrees):
 // the one object at 0xc3c788 (g_interiorMan there). Its parts are listed at the member offsets below; the static
 // destructor 0x5ae530 and constructor 0x5ae470 build the lists.
@@ -103,7 +104,7 @@ public:
     void ActivatePeds(char v);                                                               // 0x5adfe0 sets +0x4752
     void Exit();                                                                     // 0x5adf70
     void SetEntryExitPtr(CEntryExit* exit);                                                     // 0x5ae0e0
-    InteriorGroup_c* GetPedsInteriorGroup(int id);                                                      // 0x5ae1b0
+    InteriorGroup_c* GetPedsInteriorGroup(CPed* id);                                                      // 0x5ae1b0
     bool IsGroupActive(int id);                                                               // 0x5ae1f0
     bool HasInteriorHadStealDataSetup(Interior_c* p);                                                              // 0x5ae220
     int FindStealableObjectIdAt(int param_2, int param_3, float param_4, float param_5, float param_6); // 0x5ae260
@@ -117,7 +118,7 @@ public:
     bool IsInteriorEffectVisible(C2dEffectInterior* effect, CEntity* entity);
     void ReturnInteriorToPool(CListLink* node); // 0x5ae460
     // 0x5ae5d0 ret 4: the argument is an object (ped) with 0x404b30 (its position) called on it; compared against the node's ids
-    Interior_c* GetPedsInterior(void* ped);                            // 0x5ae5d0
+    Interior_c* GetPedsInterior(CPed* ped);                            // 0x5ae5d0
     void PruneVisibleEffects(InteriorEffectInfo_t* e, int n, int max, float radius); // 0x5ae9d0
     int GetVisibleEffects(InteriorEffectInfo_t* e, int max);                       // 0x5aedc0
     bool Update();                                               // 0x5aef60

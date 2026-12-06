@@ -183,11 +183,11 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(short event, C
 }
 
 // 0x4fbb20
-void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(short event, void* owner, void* entity) {
+void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(short event, CAEScriptAudioEntity* owner, CEntity* entity) {
     for (int i = 0; i < 300; ++i) {
         CAESound& sound = m_aSounds[i];
         void** reference = (void**)&sound.m_PhysicalEntity;
-        if (sound.m_IsInUse && sound.m_Event == event && sound.m_AudioEntity == owner && *reference == entity) {
+        if (sound.m_IsInUse && sound.m_Event == event && sound.m_AudioEntity == (void*)owner && *reference == (void*)entity) {
             (unsigned short&)sound.m_Flags &= 0xfffb;
             void* phys = *reference;
             sound.m_HasRequestedStopped = 1;

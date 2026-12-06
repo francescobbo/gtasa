@@ -122,7 +122,7 @@ public:
     __declspec(noinline) void SetMotionBlur(int a, int b, int c, int d, int e);  // 0x5186d0  (from unit_443e60.cpp)
     void SetCameraDirectlyBehindForFollowPed();                                // 0x518480  (from TheScripts.cpp)
     __declspec(noinline) void SetCamPositionForFixedMode(void* pos, void* zero);              // 0x518640  (from unit_49f47b.cpp)
-    void TakeControl(void* entity, short mode, unsigned short a2, int a3);     // 0x518f70  (from unit_49f47b.cpp) (gta-reversed, by behaviour)
+    void TakeControl(CPhysical* entity, short mode, unsigned short a2, int a3);     // 0x518f70  (from unit_49f47b.cpp) (gta-reversed, by behaviour)
     char Get_Just_Switched_Status();                                           // 0x517520  (from AEAudioHardware.cpp)
     void InitCameraVehicleTweaks();                                                        // 0x516990  (from unit_5154c2.cpp) (gta-reversed, by behaviour)
     void ApplyVehicleCameraTweaks(CEntity* veh);                                               // 0x516a80  (from unit_5154c2.cpp) (gta-reversed, by behaviour)

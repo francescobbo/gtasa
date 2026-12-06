@@ -109,11 +109,12 @@ void Func_5ebda0(j_compress_ptr cinfo) {
         FileWrite(g_c5d118, g_c5db20, n);
 }
 
+struct RwCamera;
 // 0x5ebdd0
-void Func_5ebdd0(void* camera, jpeg_destination_mgr* dest) {
+void Func_5ebdd0(RwCamera* camera, jpeg_destination_mgr* dest) {
     struct jpeg_compress_struct cinfo;
     struct jpeg_error_mgr jerr;
-    RwImage* image = Func_637980(camera);
+    RwImage* image = Func_637980(((void*)camera));
     cinfo.err = jpeg_std_error(&jerr);
     jpeg_create_compress(&cinfo);
     cinfo.in_color_space = JCS_RGB;
@@ -187,7 +188,7 @@ bool Func_5ebf60(RwRaster* raster, jpeg_source_mgr* src) {
 }
 
 // 0x5ec0c0
-void Func_5ec0c0(void* camera, char** buffer, unsigned int* size) {
+void Func_5ec0c0(RwCamera* camera, char** buffer, unsigned int* size) {
     struct jpeg_destination_mgr dest;
     g_c8fb20 = buffer;
     g_c8fb24 = *size;
@@ -195,7 +196,7 @@ void Func_5ec0c0(void* camera, char** buffer, unsigned int* size) {
     dest.init_destination = Func_5ebbb0;
     dest.empty_output_buffer = Func_5ebbd0;
     dest.term_destination = Func_5ebc30;
-    Func_5ebdd0(camera, &dest);
+    Func_5ebdd0((RwCamera*)((void*)camera), &dest);
     *size = g_c8fb28;
 }
 
@@ -217,14 +218,14 @@ bool Func_5ec120(RwRaster* raster, char* buffer) {
 }
 
 // 0x5ec1a0
-void SaveScreenJpeg(void* camera, const char* path) {
+void SaveScreenJpeg(RwCamera* camera, const char* path) {
     struct jpeg_destination_mgr dest;
     g_c5d118 = FileOpen(path, "wb");
     if (g_c5d118 > 0) {
         dest.init_destination = Func_5ebd40;
         dest.empty_output_buffer = Func_5ebd60;
         dest.term_destination = Func_5ebda0;
-        Func_5ebdd0(camera, &dest);
+        Func_5ebdd0((RwCamera*)((void*)camera), &dest);
         FileClose(g_c5d118);
     }
 }

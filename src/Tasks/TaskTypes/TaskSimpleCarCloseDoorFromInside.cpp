@@ -39,8 +39,8 @@ bool CTaskSimpleCarCloseDoorFromInside::SetPedPosition(void* p0) {
 }
 
 // 0x673ff0
-bool CTaskSimpleCarCloseDoorFromInside::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleCarCloseDoorFromInside::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (field_8)
         return true;
     CVehicle* veh = field_10;

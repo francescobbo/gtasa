@@ -11,10 +11,10 @@ public:
     ~CTaskComplexSeekEntityXYOffset();                                                                                                    // 0x68a7a0
     CTask* Clone();                                                                                                                     // 0x68da70
     int GetTaskType();                                                                                                                  // 0x68a790
-    bool MakeAbortable(void* a, int b, void* c);                                                                                        // 0x68a800
-    void* CreateNextSubTask(void* ped);                                                                                                 // 0x68e3a0
-    void* CreateFirstSubTask(void* ped);                                                                                                // 0x68e7a0
-    void* ControlSubTask(void* ped);                                                                                                    // 0x68eae0
+    bool MakeAbortable(CPed* a, int b, CEvent* c);                                                                                        // 0x68a800
+    void* CreateNextSubTask(CPed* ped);                                                                                                 // 0x68e3a0
+    void* CreateFirstSubTask(CPed* ped);                                                                                                // 0x68e7a0
+    void* ControlSubTask(CPed* ped);                                                                                                    // 0x68eae0
     __declspec(noinline) CTask* CreateSubTask(int type, CPed* ped);                                                                     // 0x68db20
     void Func_68a680(char a0);                                                                                                          // 0x68a680 flags bit 3 (8)
     void Func_68a6a0(int a0);                                                                                                           // 0x68a6a0 moveState

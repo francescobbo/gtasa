@@ -46,9 +46,9 @@ CTaskSimpleAnim::~CTaskSimpleAnim() {
 // task only ends when +0xc bit 2 is set. Kept (bit 1 set) for everything but an event 0x20 (whose
 // task, +0x10, of type 0x191 lets the anim run on)
 // 0x639e50
-bool CTaskSimpleAnim::MakeAbortable(void* p, int b, void* e) {
-    CPed* ped = (CPed*)p;
-    CEvent* ev = (CEvent*)e;
+bool CTaskSimpleAnim::MakeAbortable(CPed* p, int b, CEvent* e) {
+    CPed* ped = p;
+    CEvent* ev = e;
     float blend = -4.0f;
     if (b == 2) {
         field_c &= ~4;
@@ -191,8 +191,8 @@ CTaskSimplePlayHandSignalAnim::~CTaskSimplePlayHandSignalAnim() {
 }
 
 // 0x63a640
-bool CTaskSimplePlayHandSignalAnim::MakeAbortable(void* ped, int priority, void* event) {
-    return CTaskSimpleAnim::MakeAbortable(ped, priority, event);
+bool CTaskSimplePlayHandSignalAnim::MakeAbortable(CPed* ped, int priority, CEvent* event) {
+    return CTaskSimpleAnim::MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)event));
 }
 
 static CEntity* CreateAnimatedHand_63a(int model, CPed* ped, char left, int animGroup, int animId) {
@@ -260,8 +260,8 @@ bool CTaskComplexPlayHandSignalAnim::AlternateModels(CPed* ped) {
 
 // Stand still while the animation and hand models stream in.
 // 0x63ac00
-void* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(void* actor) {
-    CPed* ped = (CPed*)actor;
+void* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(CPed* actor) {
+    CPed* ped = actor;
     if (gIkMgr.HasChain(1, ped))
         return 0;
     if (m_AnimationId == -1) {
@@ -278,7 +278,7 @@ void* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(void* actor) {
 }
 
 // 0x63acc0
-void* CTaskComplexPlayHandSignalAnim::CreateNextSubTask(void* p) { return 0; }
+void* CTaskComplexPlayHandSignalAnim::CreateNextSubTask(CPed* p) { return 0; }
 
 extern int gHandSignalAnimBlock_946644;      // 0x946644
 void RequestModel_408b00(int model, int flags); // 0x408b00
@@ -300,7 +300,7 @@ CTask* CTaskComplexPlayHandSignalAnim::CreateSubTask(int type) {
 }
 
 // 0x63acd0
-void* CTaskComplexPlayHandSignalAnim::ControlSubTask(void*) {
+void* CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed*) {
     CTask* previous = m_pSubTask;
     int firstModel = field_14 & 8 ? 0x18c : 0x18a;
     for (int i = 0; i < 2; ++i) {
@@ -351,8 +351,8 @@ CTask* CTaskComplexPlayHandSignalAnim::Clone() {
 // 0x63b590 target: ??_GCTaskSimplePlayHandSignalAnim@@UAEPAXI@Z
 
 // 0x63b5c0
-bool CTaskSimplePlayHandSignalAnim::ProcessPed(void* actor) {
-    CPed* ped = (CPed*)actor;
+bool CTaskSimplePlayHandSignalAnim::ProcessPed(CPed* actor) {
+    CPed* ped = actor;
     if (gIkMgr.HasChain(1, ped) || (field_c & 1))
         return true;
     if (!m_pAnim) {
@@ -396,8 +396,8 @@ CTask* CTaskSimpleRunNamedAnim::Clone() {
 // the anim (+0x10 group, +0x14 id) blended in unless the clump already runs it; done (+0xc bit 0) by
 // its finish callback (0x639f60)
 // 0x63b290
-bool CTaskSimpleRunAnim::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleRunAnim::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (field_c & 1)
         return true;
     if (!m_pAnim && !GetAssociation(ped->m_rwObject, m_nAnimId)) {
@@ -434,8 +434,8 @@ void CTaskSimpleRunNamedAnim::Func_63b300(CPed* p) {
 // the anim blended in (with the time at +0x20 started) unless the clump already runs it; the time
 // out (+0x2c running, +0x2d restart, +0x24 start, +0x28 duration) aborts it through Vfunc6
 // 0x63b3d0
-bool CTaskSimpleRunTimedAnim::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleRunTimedAnim::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (field_c & 1)
         return true;
     if (this->field_24.set) {
@@ -461,8 +461,8 @@ bool CTaskSimpleRunTimedAnim::ProcessPed(void* p) {
 
 CAnimBlendAssociation* GetAssoc(RwObject* clump, int a, void* hier); // 0x4e07f0 the clump's anim of a hierarchy
 // 0x63b750
-bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleRunNamedAnim::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (field_c & 0x40)
         OffsetPedPosition(ped);
     char c = field_c;
@@ -594,8 +594,8 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(int group, int id
 // the anim (re)started unless it runs (sic: when the clump's lookup by "id == 0" finds one it
 // restarts too); then the window (+0x58 .. time-0x28) moves the anim to +0x54 and flags it
 // 0x63b4c0
-bool CTaskSimpleRunAnimLoopedMiddle::ProcessPed(void* p) {
-    CPed* ped = (CPed*)p;
+bool CTaskSimpleRunAnimLoopedMiddle::ProcessPed(CPed* p) {
+    CPed* ped = p;
     if (field_c & 1)
         return true;
     if (!m_pAnim || GetAssociation(ped->m_rwObject, field_14 == 0)) {

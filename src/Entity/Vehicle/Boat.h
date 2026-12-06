@@ -40,7 +40,7 @@ public:
     virtual void SetModelIndex(int id);                        // 0x6f2220 (slot 5)
     virtual void Teleport(float x, float y, float z, char a3); // 0x6f31d0 (slot 14)
     bool IsComponentPresent(int a0);
-    void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4);
+    void ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, int a4);
     virtual void PreRender();                                      // 0x6f2270 (slot 17)
     virtual void Render();                                         // 0x6f1230 (slot 18)
     void AddWakePoint(float a0, float a1, float a2);                // 0x6f3640 (wake sample; called from 0x71659f, not a vtable slot) (gta-reversed, by behaviour)
