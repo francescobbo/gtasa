@@ -320,7 +320,7 @@ int CStreamedScripts::Init() {
 
 // clears the byte +4 of each entry
 // 0x475e90
-void CStreamedScripts::Func_475e90() {
+void CStreamedScripts::ReInitialise() {
     int i;
     for (i = 0; i < 82; i++) {
         entries[i].m_NumberOfUsers = 0;
@@ -805,9 +805,9 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             UpdateCompareFlag(v && ((CVehicle*)v)->HasCollidedWith((CEntity*)o));
             return 0;
         }
-        case 0x834: // the active cam: Func_5192e0(param 0, param 1) (floats)
+        case 0x834: // the active cam: DoCamBump(param 0, param 1) (floats)
             CollectParameters(2);
-            gCamera.m_cams[gActiveCam].Func_5192e0(gScriptParams[0].fParam, gScriptParams[1].fParam);
+            gCamera.m_cams[gActiveCam].DoCamBump(gScriptParams[0].fParam, gScriptParams[1].fParam);
             return 0;
         case 0x83f: { // vehicle (handle) matrix word +0x28 -> param
             CollectParameters(1);
@@ -1996,7 +1996,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(5);
             CVehicle* v = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             if (((signed char*)v)[0x48b] < 0)
-                v->Func_719630();
+                v->GetSpecialColModel();
             signed char i = ((signed char*)v)[0x48b];
             if (i <= -1)
                 return 0;

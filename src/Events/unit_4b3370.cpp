@@ -165,7 +165,7 @@ CEventEditableResponse::CEventEditableResponse() : m_bAddToEventGroup(true), fie
 // event may be passed on (+0xc): a copy (+0xe = 200, +0xc clear) goes to the event group of the
 // vehicle's driver (+0x460) and of each passenger (+0x464, count byte +0x488) other than the ped
 // 0x4b3ca0
-bool CEventEditableResponse::Func_4b3ca0(void* ped) {
+bool CEventEditableResponse::InformVehicleOccupants(void* ped) {
     if ((*(unsigned*)((char*)ped + 0x46c) & 0x100) && DoInformVehicleOccupants(ped) && m_bAddToEventGroup) {
         char* veh = *(char**)((char*)ped + 0x58c);
         char* leader = *(char**)(veh + 0x460);
@@ -191,12 +191,12 @@ bool CEventEditableResponse::Func_4b3ca0(void* ped) {
 }
 
 // 0x4b3c90
-bool CEventEditableResponse::Func_4b3c90() { return 200 != field_e; }
+bool CEventEditableResponse::WillRespond() { return 200 != field_e; }
 
 extern const char gEventEditableName_8a4610[]; // 0x8a4610 (the look-at's debug name)
 // the ped looks at the event's source entity for 2 s (at its head, bone 5, when that is a ped)
 // 0x4b3db0
-void CEventEditableResponse::Func_4b3db0(void* ped) {
+void CEventEditableResponse::TriggerLookAt(void* ped) {
     char* src = (char*)GetSourceEntity();
     if (!src)
         return;
@@ -286,7 +286,7 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
         return false;
     if (m_movestate < 4) {
         CPedGroup* g = (CPedGroup*)FindPedGroupOf(m_victim);
-        if (!g || !g->membership.Func_6120d0(m_victim))
+        if (!g || !g->membership.IsLeader(m_victim))
             return false;
     }
     if (!(DotProduct(m_collisionImpactVelocity, *(CVector*)((char*)*(CMatrix**)((char*)ped + 0x14) + 0x10)) <= -0.5f))
@@ -637,7 +637,7 @@ static __forceinline bool IsPreferredGroupEvent_4b59(int type) {
 }
 
 // 0x4b5930
-bool CEventGroupEvent::Func_4b5930(CEvent* other) {
+bool CEventGroupEvent::BaseEventTakesPriorityOverBaseEvent(CEvent* other) {
     CEvent* mine = (CEvent*)m_GroupEvent;
     CEvent* theirs = (CEvent*)((CEventGroupEvent*)other)->m_GroupEvent;
     bool minePreferred = IsPreferredGroupEvent_4b59(mine->GetEventType());
@@ -1672,7 +1672,7 @@ void Func_4ba560() { Func_4b3c00(); }
 int GetPedTypeBit(int type); // 0x6251d0
 
 // 0x4ba6b0
-bool CEventEditableResponse::Func_4ba6b0(void* ped) {
+bool CEventEditableResponse::InformRespectedFriends(void* ped) {
     if (!m_bAddToEventGroup)
         return false;
     CPedIntelligence* intelligence = INTEL(ped);
@@ -1883,7 +1883,7 @@ L_3d8:
     }
     {
         int t = At_4bb<int>(ev, 0x1c);
-        bool bl = ((CPhysical*)ped)->Func_5557b0(t, nullptr);
+        bool bl = ((CPhysical*)ped)->CanPhysicalBeDamaged(t, nullptr);
         if (t == 0x36) {
             if ((At_4bb<unsigned>(ped, 0x40) & 0x100000) || At_4bb<int>(ped, 0xfc) != 0) {
                 bl = false;
@@ -1896,7 +1896,7 @@ L_3d8:
 }
 
 // 0x4bb600
-void CEventDamage::Func_4bb600(CPed* ped, int a) {
+void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
     char* ev = (char*)this;
     char* p = (char*)ped;
     char flag = (char)a;
@@ -2077,7 +2077,7 @@ set_bf:
 }
 
 // 0x4bbb40
-void CEventDamage::Func_4bbb40(CPed* ped, int a) {
+void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
     char* ev = (char*)this;
     char* p = (char*)ped;
     char flag = (char)a;
@@ -2358,7 +2358,7 @@ CEventKnockOffBike::CEventKnockOffBike(const CEventKnockOffBike& e) {
 }
 
 // 0x4bc750
-bool CEventKnockOffBike::Func_4bc750(CPed* ped) {
+bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
     char* p = (char*)ped;
     char* bike = (char*)field_38;
     if (At_4bb<int>(bike, 0x590) == 9) {
@@ -2548,7 +2548,7 @@ void CEventEditableResponse::Func_4bd470(void* ped, int a) {
 }
 
 // 0x4bd550
-bool CEventEditableResponse::Func_4bd550(void* ped, int b) {
+bool CEventEditableResponse::ComputeResponseTaskOfType(void* ped, int b) {
     int type = GetEventType();
     int rel = Func_4c0da0(this, ped);
     bool inVehicle = IN_VEHICLE(ped);
@@ -2790,7 +2790,7 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
 }
 
 // 0x4c0d40
-bool CEventEditableResponse::Func_4c0d40(void* ped) {
+bool CEventEditableResponse::InformGroup(void* ped) {
     void* g = FindPedGroupOf(ped);
     if (!g)
         return false;
@@ -3261,7 +3261,7 @@ void CDamageCalc::Func_4bdb30(CEntity* target, CDamageResponse* response, bool s
         ((CPed*)FindPlayerPed(-1))->Func_626ca0(false);
     if (ped->IsPlayer() && field_0 && field_0->m_type == 3) {
         CEventDamage ev(field_0, 0, field_c, field_8, 0, false, (ped->m_nPedFlags >> 8) & 1);
-        ((CPlayerPed*)ped)->Func_626d70(&ev);
+        ((CPlayerPed*)ped)->MakeGroupRespondToPlayerTakingDamage(&ev);
     }
     if (resp->field_0 + resp->field_4 > 0.0) {
         if (!ped->IsPlayer() && (field_c == 4 || field_c == 8 || field_c == 9))
@@ -3559,7 +3559,7 @@ bool CEventPotentialWalkIntoVehicle::AffectsPed(void* p) {
     if (enter) {
         if (m_vehicle == enter->m_Car && m_vehicle->m_nVehicleSubType == 4)
             return false;
-        target = enter->Func_65db50();
+        target = enter->GetTargetPos();
     } else if (!haveTarget) {
         return true;
     }
@@ -3693,7 +3693,7 @@ void CEventKnockOffBike::Func_4b76d0(const CEventKnockOffBike* e) {
 void Func_675dc0(CPed* ped); // 0x675dc0
 
 // 0x4b7850
-void CEventKnockOffBike::Func_4b7850(CPed* ped) {
+void CEventKnockOffBike::SetPedOutCar(CPed* ped) {
     CVehicle* veh = (CVehicle*)field_38;
     field_37 = 10;
     if (veh->m_driver == ped)
@@ -3745,7 +3745,7 @@ static void PushOffVehicle(CPed* ped, CVehicle* veh, double right, double at) {
 }
 
 // 0x4b7910
-int CEventKnockOffBike::Func_4b7910(CPed* ped) {
+int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
     CVehicle* veh = (CVehicle*)field_38;
     float massRatio = ped->m_mass / veh->m_mass;
     int anim = 0xf;
@@ -4075,7 +4075,7 @@ bool CEventVehicleDamage::AffectsPed(void* p) {
         return false;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
         CVehicle* v = (CVehicle*)ped->m_pVehicle;
-        if (v->Func_70bc60(ped) && ((CVehicle*)ped->m_pVehicle)->m_driver)
+        if (v->IsPassenger(ped) && ((CVehicle*)ped->m_pVehicle)->m_driver)
             return false;
     }
     if (field_14 && ((intptr_t)ped->m_pVehicle) == (intptr_t)field_14)
@@ -4161,7 +4161,7 @@ void CEventVehicleHitAndRun::ReportCriminalEvent(void* p) {
     CVehicle* veh = m_vehicle;
     CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
     int crime = m_victim->m_pedType == 6 ? 0xb : 10;
-    ((CWanted*)FindPlayerWanted(-1))->Func_57b520(crime, pos, veh->m_driver, false);
+    ((CWanted*)FindPlayerWanted(-1))->RegisterCrime(crime, pos, veh->m_driver, false);
 }
 
 // 0x4ba480
@@ -4203,10 +4203,10 @@ bool CEventGunShot::AffectsPed(void* p) {
         return false;
     if (src->m_type == 3 && PedsInSameGroup(ped, (CPed*)src))
         return false;
-    if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle && ((CVehicle*)ped->m_pVehicle)->Func_70bc60(ped) && ((CVehicle*)ped->m_pVehicle)->m_driver)
+    if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle && ((CVehicle*)ped->m_pVehicle)->IsPassenger(ped) && ((CVehicle*)ped->m_pVehicle)->m_driver)
         return false;
     if (ped->m_pedType == 6 && (int)((CWanted*)FindPlayerWanted(-1))->m_WantedLevel > 0) {
-        if (((CWanted*)FindPlayerWanted(-1))->Func_57b430(ped) || ((CWanted*)FindPlayerWanted(-1))->Func_57c1b0(ped)) {
+        if (((CWanted*)FindPlayerWanted(-1))->IsInPursuit(ped) || ((CWanted*)FindPlayerWanted(-1))->CanCopJoinPursuit(ped)) {
             if ((char*)m_firedBy != (char*)FindPlayerPed(-1))
                 return false;
         }
@@ -4326,7 +4326,7 @@ void CEventDamage::ReportCriminalEvent(void* p) {
         pos = EntityPos((CEntity*)m_pSourceEntity);
         crime = ped->m_pedType == 6 ? 0xb : 10;
     }
-    ((CWanted*)FindPlayerWanted(-1))->Func_57b520(crime, pos, ped, police);
+    ((CWanted*)FindPlayerWanted(-1))->RegisterCrime(crime, pos, ped, police);
 }
 
 extern float g_c97e7c; // 0xc97e7c (a facing threshold)
@@ -4370,7 +4370,7 @@ void CEventDamage::Func_4bb5c0(CPed* ped) {
     int anim;
     Func_4b5460(&anim);
     if (anim)
-        ped->Func_60be60(anim, m_ucDirection);
+        ped->RemoveBodyPart(anim, m_ucDirection);
 }
 
 // 0x4b4b90
@@ -4401,7 +4401,7 @@ void CEventKnockOffBike::ReportCriminalEvent(void* p) {
         pos = &ped->m_matrix->pos;
     else
         pos = (CVector*)&ped->m_placement; // x, y, z lead the transform
-    ((CWanted*)FindPlayerWanted(-1))->Func_57b520(5, pos, ped, false);
+    ((CWanted*)FindPlayerWanted(-1))->RegisterCrime(5, pos, ped, false);
 }
 
 
@@ -4415,7 +4415,7 @@ bool CEventGunAimedAt::AffectsPed(void* p) {
         CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         if (INTEL(ped)->IsInSeeingRange(pos) && ped->IsAlive() && !PedsInSameGroup(ped, m_AimedBy)) {
             if (ped->m_nPedFlags & 0x100) {
-                if (ped->m_pVehicle && ((CVehicle*)ped->m_pVehicle)->Func_70bc60(ped) && ((CVehicle*)ped->m_pVehicle)->m_driver)
+                if (ped->m_pVehicle && ((CVehicle*)ped->m_pVehicle)->IsPassenger(ped) && ((CVehicle*)ped->m_pVehicle)->m_driver)
                     return false;
             }
             if (ped->m_pedType == 6)
@@ -4437,7 +4437,7 @@ bool CEventVehicleOnFire::AffectsPed(void* p) {
     if (ped->IsPlayer() || !ped->IsAlive())
         return false;
     void* grp = FindPedGroupOf(ped);
-    if (!grp || ((CPedGroup*)grp)->membership.Func_6120d0(ped)) {
+    if (!grp || ((CPedGroup*)grp)->membership.IsLeader(ped)) {
         if (ped->m_nPedFlags & 0x100)
             return true;
     } else if (ped->m_nPedFlags & 0x100) {
@@ -4466,7 +4466,7 @@ void CEventVehicleDamage::ReportCriminalEvent(void* p) {
         return;
     CEntity* e = (CEntity*)m_attacker;
     CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-    ((CWanted*)FindPlayerWanted(-1))->Func_57b520(8, pos, ped, police);
+    ((CWanted*)FindPlayerWanted(-1))->RegisterCrime(8, pos, ped, police);
 }
 
 // 0x4bd090

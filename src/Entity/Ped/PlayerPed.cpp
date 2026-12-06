@@ -91,7 +91,7 @@ CPad* CPed::GetPad() {
 bool CPed::Func_626110() {
     if (g_9e2307 || CGameLogic_IsCoopGameGoingOn())
         return false;
-    if (!Func_5ff670() && m_pedState != 0x32)
+    if (!IsPedInControl() && m_pedState != 0x32)
         return false;
     CPedIntelligence* intel = (CPedIntelligence*)m_intelligence;
     if (intel->m_TaskMgr.primary[0] || intel->m_TaskMgr.primary[2])
@@ -107,7 +107,7 @@ bool CPed::Func_626110() {
 }
 
 // 0x6261a0
-bool CPlayerPed::Func_6261a0() {
+bool CPlayerPed::IsHidden() {
     return !(m_nPedFlags & 0x100) && GetTotalLighting() <= (double)0.05f;
 }
 
@@ -163,7 +163,7 @@ void CPlayerPed::Func_6264a0() {
     if (f50 > -0.8726646304130554 && f50 < 0.8726646304130554)
         cameraPath = false;
     else
-        cameraPath = ((CCam*)gCamera.m_cams)[gActiveCam].Func_516ee0() && Func_5fb160();
+        cameraPath = ((CCam*)gCamera.m_cams)[gActiveCam].Using3rdPersonMouseCam() && Func_5fb160();
     if (cameraPath) {
         if (group == 0x36)
             goto player1;
@@ -276,7 +276,7 @@ void CPed::ClearWeaponTarget() {
             ((CEntity*)(intptr_t)field_71c)->CleanUpOldReference((CEntity**)&field_71c); // field_71c is int in Ped.h
         }
         field_71c = 0;
-        gCamera.Func_5171e0();
+        gCamera.ClearPlayerWeaponMode();
         Func_775fa0(m_pedType);
     }
 }
@@ -295,7 +295,7 @@ extern float g_8a4078; // 0x8a4078
 extern float g_8a3244; // 0x8a3244
 
 // 0x626a10
-float CPlayerPed::Func_626a10(CPed* p) {
+float CPlayerPed::FindTargetPriority(CPed* p) {
     CPed* e = ((CPed*)((char*)p));
     float r = g_8a2564;
     switch (e->m_typeStatus & 7) {
@@ -323,11 +323,11 @@ float CPlayerPed::Func_626a10(CPed* p) {
 // 0x626b90
 void CPlayerPed::Func_626b90(int level) {
     CWanted* w = m_playerData ? m_playerData->m_pWanted : 0;
-    w->Func_57b660(level);
+    w->CheatWantedLevel(level);
 }
 
 // 0x626bd0
-bool CPlayerPed::Func_626bd0(float x, float y, float z, int* p, int a5) {
+bool CPlayerPed::CanIKReachThisTarget(float x, float y, float z, int* p, int a5) {
     int type = *p;
     CWeaponInfo* info = GetWeaponInfo_7771e0(type, (char)GetWeaponSkill(type));
     if (info->flags & 2)
@@ -343,7 +343,7 @@ bool CPlayerPed::Func_626bd0(float x, float y, float z, int* p, int a5) {
 }
 
 // 0x626c50
-CPlayerInfo* CPlayerPed::Func_626c50() {
+CPlayerInfo* CPlayerPed::GetPlayerInfoForThisPlayerPed() {
     for (int i = 0; i < 2; i++)
         if (gPlayerInfos[i].m_ped == this)
             return &gPlayerInfos[i];
@@ -353,13 +353,13 @@ CPlayerInfo* CPlayerPed::Func_626c50() {
 // 0x626c80
 void CPed::Func_626c80() {
     if (m_pedState == 12) {
-        gCamera.Func_5171e0();
+        gCamera.ClearPlayerWeaponMode();
         return;
     }
 }
 
 // 0x626cd0
-void CPlayerPed::Func_626cd0() {
+void CPlayerPed::ClearAdrenaline() {
     if ((m_playerData->m_nPlayerFlags & 2)) {
         if (m_playerData->m_nAdrenalineEndTime) {
             m_playerData->m_nAdrenalineEndTime = 0;
@@ -374,7 +374,7 @@ void CPlayerPed::Func_626cd0() {
 extern unsigned char g_c98f8c_627[8]; // 0xc98f8c (one byte per group member slot)
 
 // 0x626d00
-void CPlayerPed::Func_626d00() {
+void CPlayerPed::DisbandPlayerGroup() {
     int n = gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers();
     if (n > 0) {
         if (n <= 1)
@@ -386,7 +386,7 @@ void CPlayerPed::Func_626d00() {
 }
 
 // 0x626d70
-void CPlayerPed::Func_626d70(CEventDamage* e) {
+void CPlayerPed::MakeGroupRespondToPlayerTakingDamage(CEventDamage* e) {
     CEntity* by = e->m_pSourceEntity;
     if (!by)
         return;
@@ -400,7 +400,7 @@ void CPlayerPed::Func_626d70(CEventDamage* e) {
 }
 
 // 0x6270d0
-void CPlayerPed::Func_6270d0() {
+void CPlayerPed::MakePlayerGroupDisappear() {
     for (int i = 0; i < 7; i++) { // the leader (7) is not visited
         CPedGroupMembership* g = &gPedGroups[m_playerData->m_nPlayerGroup].membership;
         CPed* m = g->GetMember(i);
@@ -431,7 +431,7 @@ void CPed::Func_627140() {
 extern float g_8a1d44; // 0x8a1d44
 extern float g_8a1f80; // 0x8a1f80
 // 0x626e40
-void CPlayerPed::Func_626e40(bool a1, bool a2, bool a3) {
+void CPlayerPed::TellGroupToStartFollowingPlayer(bool a1, bool a2, bool a3) {
     CPlayerPedData* pd = m_playerData;
     if ((pd->m_nPlayerFlags & 0x200) && !a1)
         return;
@@ -446,7 +446,7 @@ void CPlayerPed::Func_626e40(bool a1, bool a2, bool a3) {
         short local32 = 0; // sic: the original reads an uninitialised stack word here
         CEventPlayerCommandToGroupAttack oa(0); // ctor 0x6119b0 (base 0x4b9dc0 inlined; the asm stores the vtable 0x8b739c), dtor 0x4b9e60
         oa.Func_4bd620(&gPedGroups[idx]);      // 0xc96780 + idx * 0x2d4 (asm: the event is the receiver)
-        if (oa.Func_4b3c90()) {
+        if (oa.WillRespond()) {
             CEventPlayerCommandToGroupGather* ev = new CEventPlayerCommandToGroupGather(0);
             ev->field_e = local32;
             CEventGroupEvent ge(this, ev);     // ctor 0x4b5800, dtor 0x4b58a0
@@ -454,7 +454,7 @@ void CPlayerPed::Func_626e40(bool a1, bool a2, bool a3) {
         }
     }
     if (a2 && gPedGroups[idx].membership.CountFollowers() > 0) {
-        float f = gPedGroups[idx].Func_616a20();
+        float f = gPedGroups[idx].FindDistanceToFurthestMember();
         int n = gPedGroups[idx].membership.CountFollowers();
         int id;
         if (!a1) {
@@ -469,14 +469,14 @@ void CPlayerPed::Func_626e40(bool a1, bool a2, bool a3) {
 }
 
 // 0x6271c0
-void CPlayerPed::Func_6271c0() {
+void CPlayerPed::ResetSprintEnergy() {
     CPlayerPedData* pd = m_playerData;
     pd->m_fTimeCanRun = GetStatModifier(7);
 }
 
 // the player data's +0x18 energy: used (rate per step, down to -150) or regained up to stat 7
 // 0x6271e0
-bool CPlayerPed::Func_6271e0(bool use, float rate) {
+bool CPlayerPed::HandleSprintEnergy(bool use, float rate) {
     if (!use) {
         double cur = m_playerData->m_fTimeCanRun;
         if (GetStatModifier(7) > cur) {
@@ -525,10 +525,10 @@ float CPlayerPed::Func_6272f0(int type) {
     bool tapped;
     if (type == 1) {
         held = pad->GetAccelerate() != 0;
-        tapped = pad->Func_550e60();
+        tapped = pad->GetAccelerateJustDown();
     } else {
-        held = pad->Func_5511d0();
-        tapped = pad->Func_551220();
+        held = pad->GetSprint();
+        tapped = pad->SprintJustDown();
     }
     float* t = g_945b20_626[type];
     if (tapped && ok) {
@@ -568,7 +568,7 @@ float CPlayerPed::Func_6272f0(int type) {
         r = 1.0f;
         cost = t[5];
     }
-    if (!Func_6271e0(true, cost)) {
+    if (!HandleSprintEnergy(true, cost)) {
         m_playerData->m_fMoveSpeed = 0.0f;
         return 0.0f;
     }
@@ -579,7 +579,7 @@ float CPlayerPed::Func_6272f0(int type) {
 }
 
 // 0x627570
-float CPlayerPed::Func_627570(int a0) {
+float CPlayerPed::GetButtonSprintResults(int a0) {
     if (m_playerData->m_fMoveSpeed > g_945b18) {
         return (float)(1.0f + g_945b20_626[a0][7] * (0.0 > (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f) ? 0.0f : (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f)));
     }
@@ -652,7 +652,7 @@ CPlayerPed::~CPlayerPed() {
         RemoveGroup(m_playerData->m_nPlayerGroup);
 }
 // 0x626390
-void CPlayerPed::Func_626390() {
+void CPlayerPed::PickWeaponAllowedFor2Player() {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 

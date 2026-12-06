@@ -94,7 +94,7 @@ extern CPtrListDouble gMovingList; // 0xc100cc
 // 0x553420
 CPhysical::~CPhysical() {
     if (m_shadow)
-        gRealTimeShadows.Func_745190((int)(intptr_t)m_shadow);
+        gRealTimeShadows.ReturnRealTimeShadow((int)(intptr_t)m_shadow);
 }
 
 // off every sector list (field_b0's nodes); with flag 0x100 the entity's own Remove
@@ -923,9 +923,9 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
             m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
     } else
         m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)to);
-    rot.Func_5b1300();
+    rot.ResetOrientation();
     rot.RotateZ(b);
-    rot.Func_5b13f0(a);
+    rot.RotateX(a);
     if (!to->m_matrix) {
         to->AllocateMatrix();
         to->m_placement.UpdateMatrix(to->m_matrix);
@@ -1047,7 +1047,7 @@ float CPhysical::GetTotalLighting() {
 // the type's group (0x200000, bit 23, 0x80000, 0x40000, 0x100000) is set; for some groups
 // *flag (cleared first) is set to 1
 // 0x5557b0
-bool CPhysical::Func_5557b0(int type, bool* flag) {
+bool CPhysical::CanPhysicalBeDamaged(int type, bool* flag) {
     if (flag)
         *flag = false;
     switch (type) {
@@ -1765,7 +1765,7 @@ void CPhysical::UpdateAttachedPosition() {
         if (m_physicalFlags & 0x40)
             newMat.Func_5b1e10(m_matrix);
         else {
-            rot.Func_5b1300();
+            rot.ResetOrientation();
             rot.RotateByVector((CVector*)&m_attachOffset[3]);
             newMat.Func_5b1e10(&m);
             newMat.Func_4105d0(&rot);
@@ -3376,7 +3376,7 @@ CPhysical* CPhysical::AttachToEntityKeeping(CPhysical* e, CVector* offset, float
         static_cast<CMatrix&>(inv) = inv * *m_matrix;
 
         float rw[16];
-        inv.Func_5b23e0(rw);
+        inv.CopyToRwMatrix(rw);
         RtQuatConvertFromMatrix(&m_attachQuatX, rw);
     }
     if (m_physicalFlags & 4)
@@ -3476,7 +3476,7 @@ void CPhysical::ProcessShift() {
     }
     CMatrix saved(*m_matrix);
     ApplySpeed();
-    m_matrix->Func_5b1920();
+    m_matrix->Reorthogonalise();
     IncrementScanCode();
     bool hit = false;
     if ((m_typeStatus & 7) == 2)
@@ -3612,11 +3612,11 @@ void CPhysical::ProcessCollision() {
         m_flagBits.bit4 = 0;
         m_flagBits.bit5 = 1;
         CVector up = {0.0f, 0.0f, 1.0f};
-        m_matrix->Func_5b1ab0(up);
+        m_matrix->ForceUpVector(up);
         CMatrix* m = m_matrix;
         m->pos.z = ((CVehicle*)this)->GetHeightAboveRoad() + Func_423730(this);
         ApplySpeed();
-        m_matrix->Func_5b1920();
+        m_matrix->Reorthogonalise();
         UpdateSectorEntries();
         *((char*)this + 0x42b) |= 1;
         return;
@@ -3631,7 +3631,7 @@ void CPhysical::ProcessCollision() {
     float subStep = step / steps;
     if (flagA) {
         ApplySpeed();
-        m_matrix->Func_5b1920();
+        m_matrix->Reorthogonalise();
         unsigned char usesCol = m_flagBits.bit0;
         m_flagBits.bit0 = 0;
         m_physicalFlags = m_physicalFlags & ~0x9000u | 0x10000;
@@ -3689,7 +3689,7 @@ void CPhysical::ProcessCollision() {
         }
     }
     ApplySpeed();
-    m_matrix->Func_5b1920();
+    m_matrix->Reorthogonalise();
     m_physicalFlags &= ~0x9000u;
     if (m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f && m_turnSpeed[0] == 0.0f && m_turnSpeed[1] == 0.0f && m_turnSpeed[2] == 0.0f && !(m_physicalFlags & 0x800) && m_status != 0 && !(m_type == 2 && (self[0x42c] & 2)) && !(m_type == 3 && (((CPed*)this)->IsPlayer() || (((CPed*)this)->field_474 & 0x8000) || !(((CPed*)this)->m_nPedFlags & 1)))) {
         if (m_type == 3)
@@ -3764,7 +3764,7 @@ void Func_55fa40(char* out) {
 // n points through the matrix's rw copy (0x8225d0), out[i] from in[i]
 // 0x55fac0
 void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in) {
-    m->Func_5b23e0(gTmpMatrixA);
+    m->CopyToRwMatrix(gTmpMatrixA);
     RwMatrixUpdate_8260c0(gTmpMatrixA);
     for (; n; n--, in++)
         RwV3dTransformVector(out++, in, gTmpMatrixA);
@@ -3773,7 +3773,7 @@ void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in) {
 // the same through 0x822570
 // 0x55fb20
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in) {
-    m->Func_5b23e0(gTmpMatrixA);
+    m->CopyToRwMatrix(gTmpMatrixA);
     RwMatrixUpdate_8260c0(gTmpMatrixA);
     for (; n; n--, in++)
         RwV3dTransformPoint(out++, in, gTmpMatrixA);
@@ -3877,7 +3877,7 @@ void CMatrixLinkList::Func_55f730(CMatrixLink* param_2) {
 }
 
 // 0x55f8a0
-void CMatrixLinkList::Func_55f8a0(CMatrixLink* param_2) {
+void CMatrixLinkList::MoveToList1(CMatrixLink* param_2) {
     param_2->next->prev = param_2->prev;
     param_2->prev->next = param_2->next;
     param_2->next = usedHead.next;
@@ -3888,7 +3888,7 @@ void CMatrixLinkList::Func_55f8a0(CMatrixLink* param_2) {
 }
 
 // 0x55f8d0
-void CMatrixLinkList::Func_55f8d0(CMatrixLink* param_2) {
+void CMatrixLinkList::MoveToList2(CMatrixLink* param_2) {
     param_2->next->prev = param_2->prev;
     param_2->prev->next = param_2->next;
     param_2->next = keepHead.next;
@@ -3899,7 +3899,7 @@ void CMatrixLinkList::Func_55f8d0(CMatrixLink* param_2) {
 }
 
 // 0x55f910
-void CMatrixLinkList::Func_55f910(CMatrixLink* param_2) {
+void CMatrixLinkList::MoveToFreeList(CMatrixLink* param_2) {
     param_2->next->prev = param_2->prev;
     param_2->prev->next = param_2->next;
     param_2->next = freeHead.next;

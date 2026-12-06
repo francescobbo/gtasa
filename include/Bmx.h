@@ -14,7 +14,7 @@ public:
     void ProcessDrivingAnims(int a0, int a1); // 0x6ee880
     float FindWheelWidth(int a0);
     bool ProcessAI(int* flags);
-    void Func_6ef240(float* a0, float* a1); // 0x6ef240
+    void GetFrameOffset(float* a0, float* a1); // 0x6ef240 (gta-reversed, by behaviour)
     void Func_6ef340();                     // 0x6ef340
     // Fields: the ctor 0x6ee540 zeroes +0x814..+0x828, sets +0x82c/+0x830 from the front/rear fork frames, +0x834 = 0;
     // names after gta-reversed Bmx.h (paired by offset).

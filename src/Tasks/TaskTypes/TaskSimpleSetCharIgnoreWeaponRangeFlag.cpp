@@ -76,7 +76,7 @@ void SwapScriptFloats(float* left, float* right) {
 }
 
 // 0x47a110
-int CCamera::Func_47a110() {
+int CCamera::VectorTrackRunning() {
     if ((float)(unsigned)gTimeMs <= m_fTrackLinearEndTime) {
         return 1;
     }
@@ -84,7 +84,7 @@ int CCamera::Func_47a110() {
 }
 
 // 0x47a150
-int CCamera::Func_47a150() {
+int CCamera::VectorMoveRunning() {
     if ((float)(unsigned)gTimeMs <= m_fMoveLinearEndTime) {
         return 1;
     }

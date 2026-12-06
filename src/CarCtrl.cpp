@@ -594,7 +594,7 @@ void Func_424610(int obj) {
         if (fVar7 < fVar1) fVar2 = 0.0f;
     } else {
         bVar8 = false;
-        if (*(float*)(v + 0x9cc) != 1.0f) ((CPlane*)v)->Func_6ff9d0();
+        if (*(float*)(v + 0x9cc) != 1.0f) ((CPlane*)v)->SetGearUp();
         fVar2 = *(float*)(v + 0x4c);
         char* pp = m ? m + 0x30 : v + 4;
         fVar9 = g_8a2228;
@@ -842,15 +842,15 @@ int GetLoadedCopCar(int noFifth); // 0x407ef0
 // when loaded, else a normal cop car
 // 0x422b70
 int ChoosePoliceCarModel(int noFifth) {
-    if (FindPlayerWanted(-1)->Func_57b0a0() && g_95ea0c_422 == 1 && g_95def4_422 == 1) {
+    if (FindPlayerWanted(-1)->AreSwatRequired() && g_95ea0c_422 == 1 && g_95def4_422 == 1) {
         float r = (rand() & 0xffff) * 3.0517578125e-05;
         if ((int)(r * 3.0) == 2)
             return 0x1ab;
         return GetLoadedCopCar(noFifth);
     }
-    if (FindPlayerWanted(-1)->Func_57b0c0() && g_95eef8_422 == 1 && g_95df08_422 == 1)
+    if (FindPlayerWanted(-1)->AreFbiRequired() && g_95eef8_422 == 1 && g_95df08_422 == 1)
         return 0x1ea;
-    if (FindPlayerWanted(-1)->Func_57b0e0() && g_95ea70_422 == 1 && g_95ea84_422 == 1 && g_95df1c_422 == 1)
+    if (FindPlayerWanted(-1)->AreArmyRequired() && g_95ea70_422 == 1 && g_95ea84_422 == 1 && g_95df1c_422 == 1)
         return (rand() < 0x3fff) + 0x1b0;
     return GetLoadedCopCar(noFifth);
 }
@@ -1690,7 +1690,7 @@ void SlowCarDownForPeds(CPtrNode** list, char* veh, float x1, float y1, float x2
         CEventPotentialGetRunOver ev((CVehicle*)veh);
         ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
         if (*(char**)(veh + 0x460) && ((CPed*)*(char**)(veh + 0x460))->IsPlayer())
-            ((CPedIntelligence*)*(char**)(ped + 0x47c))->Func_422240(2);
+            ((CPedIntelligence*)*(char**)(ped + 0x47c))->IncrementAngerAtPlayer(2);
     }
 }
 

@@ -383,7 +383,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                                          ((At<float>(drv, 0x18) * At<float>(this, 0x494)) /
                                           ((At<float>(veh, 0xa0) * g_8a1fa8) / g_8a2b68)) *
                                              (1.0f - (float)k);
-                Func_775260();
+                DoDriveByShootings();
                 if (g_9e0c7a != 0) {
                     void** vt = *(void***)this;
                     ret = ((VSlot114Fn)vt[0x114 / 4])(this);

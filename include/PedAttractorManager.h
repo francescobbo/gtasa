@@ -28,7 +28,7 @@ public:
     CPed* Func_606ef0(C2dEffectAttractor* fx, CEntity* e, std::vector<CPedAttractor*>* list);                             // 0x606ef0 the queue head of (fx, e)
     bool Func_607cf0(C2dEffectAttractor* fx);                                                                             // 0x607cf0 0x606cc0 on fx's list
     bool HasSpace(C2dEffectAttractor* fx, CEntity* e);                                                                    // 0x607dd0
-    bool Func_607e90(C2dEffectAttractor* fx, CEntity* e);                                                                 // 0x607e90
+    bool HasQueueTailArrivedAtSlot(C2dEffectAttractor* fx, CEntity* e);                                                                 // 0x607e90 (gta-reversed, by behaviour)
     bool Func_607fa0(CPed* ped);                                                                                              // 0x607fa0
     bool Func_608060(CPed* ped, C2dEffectAttractor* fx, CEntity* e);                                                      // 0x608060
     CPed* Func_608160(C2dEffectAttractor* fx, CEntity* e);                                                                // 0x608160 0x606ef0 on fx's list
@@ -40,8 +40,8 @@ public:
     bool Func_60a630(CPed* ped, CPedAttractor* a);                                                                            // 0x60a630
     bool Func_60b4f0(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list);                                         // 0x60b4f0
     CPedAttractor* Func_60b760(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4, std::vector<CPedAttractor*>* list); // 0x60b760
-    CPedAttractor* Func_60ba50(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4);                                       // 0x60ba50 registers the ped (unit_60ba50.cpp)
-    bool Func_60bb30(CPed* ped, CPedAttractor* a);                                                                           // 0x60bb30 the ped arrived at a (unit_60ba50.cpp)
+    CPedAttractor* RegisterPedWithAttractor(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4);                                       // 0x60ba50 registers the ped (unit_60ba50.cpp) (gta-reversed, by behaviour)
+    bool BroadcastArrival(CPed* ped, CPedAttractor* a);                                                                           // 0x60bb30 the ped arrived at a (unit_60ba50.cpp)
     // Ten members as the original has them (its constructor stores the zeros one by one; named by offset);
     // which attractor type uses which list is in 0x608fa0.
     std::vector<CPedAttractor*> list_00, list_10, list_20, list_30, list_40, list_50, list_60, list_70, list_80, list_90;

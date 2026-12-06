@@ -19,7 +19,7 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(void* ped) {
         CVector p;
         float r;
     } v; // go-to target (x, y, z, radius) as one 16-byte value
-    Func_66c000(&v.p);
+    ComputeTarget(&v.p);
     v.r = g_8badf0_66f;
     // inlined target setter of the go-to-point task: only touches it when the target changed
     CTaskSimpleGoToPoint* g = m_TaskGoToPoint;

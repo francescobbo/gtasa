@@ -403,7 +403,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x745: { // vehicle (handle): 0x6ff930; model 0x208 -> +0x86c = 0
             CollectParameters(1);
             char* v = (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            ((CPlane*)v)->Func_6ff930();
+            ((CPlane*)v)->IsAlreadyFlying();
             if (*(short*)(v + 0x22) == 0x208)
                 *(short*)(v + 0x86c) = 0;
             return 0;
@@ -557,7 +557,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             if (missionCleanup) {
                 unsigned char c = (unsigned char)v[0x4a4];
                 if (c == 1 || c == 3) {
-                    ((CVehicle*)v)->Func_70ffe0(2);
+                    ((CVehicle*)v)->SetVehicleCreatedBy(2);
                     MissionCleanUp.Add(handle, 1);
                 }
             }
@@ -787,7 +787,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CVector pos = {p->x, p->y, p->z};
             CMatrix* m = v->m_matrix;
             m->SetRotateZ(v->GetHeading());
-            m->Func_5b14e0((float)(deg * PI / 180.0));
+            m->RotateY((float)(deg * PI / 180.0));
             m->Func_470200(pos);
             return 0;
         }
@@ -842,7 +842,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
             char f = gScriptParams[1].iParam != 0;
             if (((CPed*)ped)->GetIntelligence()->GetTaskHold(0))
-                ((CTaskSimpleHoldEntity*)((CPed*)ped)->GetIntelligence()->GetTaskHold(0))->Func_6c16e0((CPed*)ped, f);
+                ((CTaskSimpleHoldEntity*)((CPed*)ped)->GetIntelligence()->GetTaskHold(0))->DropEntity((CPed*)ped, f);
             return 0;
         }
         case 0x717: // 0x43cde0 (ped handle)

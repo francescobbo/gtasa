@@ -14,11 +14,11 @@ public:
     void Func_516700(bool a);        // 0x516700 Reset(resetControls)
     void Func_516850(CEntity* target); // 0x516850 SetTarget
     void Func_5167b0();                // 0x5167b0 ProcessIdleCamTicker
-    void Func_51b130(float x, float y, float z);                     // 0x51b130 (writes m_Cam +0x190/+0x198)
-    void Func_51b4e0(int entity, unsigned int* out);                // 0x51b4e0 (thiscall, ecx unused; entity position -> out)
-    unsigned short Func_5247d0(int entity);                         // 0x5247d0
-    double Func_524aa0(float* o1, float* o2);                       // 0x524aa0
-    void Func_524cf0(float t);                                      // 0x524cf0
+    void FinaliseIdleCamera(float x, float y, float z);                     // 0x51b130 (writes m_Cam +0x190/+0x198) (gta-reversed, by behaviour)
+    void GetLookAtPositionOnTarget(int entity, unsigned int* out);                // 0x51b4e0 (thiscall, ecx unused; entity position -> out) (gta-reversed, by behaviour)
+    unsigned short IsTargetValid(int entity);                         // 0x5247d0 (gta-reversed, by behaviour)
+    double ProcessSlerp(float* o1, float* o2);                       // 0x524aa0 (gta-reversed, by behaviour)
+    void ProcessFOVZoom(float t);                                      // 0x524cf0 (gta-reversed, by behaviour)
     void Func_52aa20();                                             // 0x52aa20 (ecx = 0x93f2d0 at 0x530765)
     bool Func_5306d0();                                             // 0x5306d0 resets (0x516700), stamps +0x2c, restarts with the player (0x516850); true if it ran
 

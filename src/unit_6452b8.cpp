@@ -88,17 +88,17 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
             if (field_f == 1) {
                 bool ready;
                 if (field_14 == 0.0f && field_18 == 0.0f)
-                    ready = !duck || !((CTaskSimpleDuck*)duck)->Func_63bc20();
+                    ready = !duck || !((CTaskSimpleDuck*)duck)->IsTaskInUseByOtherTasks();
                 else if (!(info->flags & 0x20))
                     ready = false;
                 else
-                    ready = !duck || !((CTaskSimpleDuck*)duck)->Func_63bc20();
+                    ready = !duck || !((CTaskSimpleDuck*)duck)->IsTaskInUseByOtherTasks();
                 if (!ready) {
                     if (field_10 == 2 || field_10 == 3)
                         field_10 = 1;
                     return;
                 }
-            } else if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc70()) {
+            } else if (duck && ((CTaskSimpleDuck*)duck)->StopFireGun()) {
                 return;
             }
             if (field_f == 3)
@@ -113,7 +113,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
             break;
         }
         case 4: {
-            if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc70())
+            if (duck && ((CTaskSimpleDuck*)duck)->StopFireGun())
                 return;
             if (field_10 != 4)
                 field_36 = (info->flags & 0x800) ? 2 : 1;
@@ -129,18 +129,18 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
             break;
         }
         case 5:
-            if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc20())
+            if (duck && ((CTaskSimpleDuck*)duck)->IsTaskInUseByOtherTasks())
                 return;
             field_2c = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[12][0], ((ped->m_nPedFlags >> 26) & 1) | 0xd6, 8.0f);
             field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB, this);
             break;
         case 0:
         case 6:
-            Func_63e4a0(ped, 4.0f);
+            RemoveStanceAnims(ped, 4.0f);
             m_IsFinished = 1;
             break;
         case 7:
-            Func_63e4a0(ped, 8.0f);
+            RemoveStanceAnims(ped, 8.0f);
             m_IsFinished = 1;
             break;
     }
@@ -163,7 +163,7 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
             ug->m_HasFiredGun = 0;
         }
         if ((ped->m_nPedFlags & 0x4000000) && intel->GetTaskDuck(1))
-            ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->Func_6c07e0();
+            ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->ForceStopMove();
         return true;
     }
     ped->SetMoveState(1);
@@ -285,7 +285,7 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
         }
         if (field_8) {
             if ((ped->m_nPedFlags & 0x4000000) && intel->GetTaskDuck(1))
-                ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->Func_6c07e0();
+                ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->ForceStopMove();
             return true;
         }
         if (m_leisureDurMs == 0 && ug) {
@@ -339,7 +339,7 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
             CVector2D v;
             v.x = 0.0f;
             v.y = 1.0f;
-            ug->Func_63dbe0(&v);
+            ug->ControlGunMove(&v);
             return false;
         }
     }
@@ -403,7 +403,7 @@ void* CTaskComplexReactToAttack::CreateFirstSubTask(void* p) {
     field_c = 0;
     if (ped->IsPlayer() && field_10 > 9) {
         CPad* pad = CPad::GetPad(0);
-        if (pad->field_10e == 0 && (pad->Func_5510a0() || pad->field_0 || pad->field_2 || pad->field_10 || pad->field_12 || pad->field_14 || pad->field_16))
+        if (pad->field_10e == 0 && (pad->GetTarget() || pad->field_0 || pad->field_2 || pad->field_10 || pad->field_12 || pad->field_14 || pad->field_16))
             return new CTaskSimpleNone;
     }
     if (field_20 == 3) {
@@ -499,7 +499,7 @@ CTask* CTaskComplexKillPedOnFoot::Func_646740(int type, CPed* ped) {
 
 static inline bool HoldsVehicle(CPed* target) {
     CVehicle* veh = (CVehicle*)target->m_pVehicle;
-    return (target->m_nPedFlags & 0x100) && veh && (veh->Func_70bcd0(target) || veh->Func_70bc60(target));
+    return (target->m_nPedFlags & 0x100) && veh && (veh->IsDriver(target) || veh->IsPassenger(target));
 }
 
 // 0x646b90
@@ -588,7 +588,7 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(void* p) {
                 if (((CTimer*)&field_2c)->IsOutOfTime() && m_PedToKill->m_pVehicle) {
                     t = m_PedToKill;
                     veh = (CVehicle*)t->m_pVehicle;
-                    if (veh->Func_70bc60(t) || veh->Func_70bcd0(t)) {
+                    if (veh->IsPassenger(t) || veh->IsDriver(t)) {
                         bool open = Func_676ba0((void*)t->m_pVehicle, Func_675820((CVehicle*)t->m_pVehicle, t), 0);
                         field_c ^= ((open << 2) ^ field_c) & 4;
                         if (!(field_c & 4))
@@ -859,7 +859,7 @@ CTask* CTaskComplexKillPedOnFootArmed::Func_647ae0(int type, CPed* ped) {
                 task = new CTaskSimpleThrowControl(m_target, 0);
             } else {
                 char cmd = 3;
-                if (!Func_641460(ped))
+                if (!LineOfSightClearForAttack(ped))
                     cmd = 0;
                 CTaskSimpleGunControl* gc = new CTaskSimpleGunControl(m_target, 0, 0, cmd, 5, -1);
                 gc->field_3a = m_aimImmediate != 0; // sic: also when the allocation failed
@@ -947,7 +947,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
 }
 
 // 0x6481d0
-void CTaskSimpleGangDriveBy::Func_6481d0(CPed* ped) {
+void CTaskSimpleGangDriveBy::SetupStaticAnimForNPC(CPed* ped) {
     float range = m_pWeaponInfo->range;
     CVector d;
     CEntity* target = (CEntity*)m_pTargetEntity;
@@ -1000,7 +1000,7 @@ void CTaskSimpleGangDriveBy::Func_6481d0(CPed* ped) {
     at.x = mine->x + d.x;
     at.y = mine->y + d.y;
     at.z = mine->z + d.z;
-    if (!Func_641aa0(ped, &at)) {
+    if (!CheckIfThereNoObstaclesForFiring(ped, &at)) {
         m_bInRangeToShoot = 0;
         return;
     }
@@ -1370,7 +1370,7 @@ extern float g_8badfc;  // 0x8badfc
 extern float g_8bae00;  // 0x8bae00
 
 // 0x649b00
-void CTaskComplexDestroyCarArmed::Func_649b00(void* p) {
+void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(void* p) {
     CVector* a = EntityPos(p);
     field_14[0] = a->x;
     field_14[1] = a->y;
@@ -1428,11 +1428,11 @@ void* CTaskComplexDestroyCarArmed::ControlSubTask(void* p0) {
     }
     int type = res->GetTaskType();
     if (type == 0x387) {
-        Func_649b00(p0);
+        CalculateSearchPositionAndRanges(p0);
         if (m_PedVehDist < field_4c)
             goto hit; // sic: the original's two tests share one tail
     } else if (type == 0x38b) {
-        Func_649b00(p0);
+        CalculateSearchPositionAndRanges(p0);
     } else
         return res;
     if (!(m_PedVehDist < field_14[9]) && !(((CPed*)p0)->m_nPedFlags & 0x200000))
@@ -1534,7 +1534,7 @@ void* CTaskComplexKillPedGroupOnFoot::CreateNextSubTask(void* p) {
     if (type != 0xc8 && type != 0x1a6) {
         if (type != 1000)
             return 0;
-        m_currPedToKill = Func_642410((CPed*)p, 0);
+        m_currPedToKill = ComputeNearestLivingGroupPed((CPed*)p, 0);
         if (!m_currPedToKill)
             return new CTaskSimpleLookAbout(RandomRange(3000, 4000));
         m_currPedToKill->RegisterReference((CEntity**)&m_currPedToKill);
@@ -1547,7 +1547,7 @@ void* CTaskComplexKillPedGroupOnFoot::CreateNextSubTask(void* p) {
 void* CTaskComplexKillPedGroupOnFoot::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (m_currPedToKill == 0) {
-        m_currPedToKill = Func_642410(ped, 0);
+        m_currPedToKill = ComputeNearestLivingGroupPed(ped, 0);
         if (m_currPedToKill) {
             m_currPedToKill->RegisterReference((CEntity**)&m_currPedToKill);
             return new CTaskComplexKillPedOnFoot(m_currPedToKill, -1, 0, 0, 0, 1);

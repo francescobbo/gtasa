@@ -17,7 +17,7 @@ CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor* a0
 int CTaskComplexUsePairedAttractor::GetTaskType() { return 246; }
 
 // 0x655620
-void CTaskComplexUsePairedAttractor::Func_655620(CPed* ref, char b, int c) {
+void CTaskComplexUsePairedAttractor::SetPartnership(CPed* ref, char b, int c) {
     m_Partner = ref;
     ref->RegisterReference((CEntity**)&m_Partner);
     field_14 = b;
@@ -25,7 +25,7 @@ void CTaskComplexUsePairedAttractor::Func_655620(CPed* ref, char b, int c) {
 }
 
 // 0x655650
-void CTaskComplexUsePairedAttractor::Func_655650() {
+void CTaskComplexUsePairedAttractor::ClearPartnership() {
     if (m_Partner) {
         m_Partner->CleanUpOldReference((CEntity**)&m_Partner);
         m_Partner = 0;

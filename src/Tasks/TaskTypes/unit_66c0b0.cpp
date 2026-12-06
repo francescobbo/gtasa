@@ -155,7 +155,7 @@ bool CTaskSimpleCarJumpOut::SetPedPosition(void* p) {
 }
 
 // 0x66c770
-void CTaskSimpleCarJumpOut::Func_66c770(int* group, int* anim) {
+void CTaskSimpleCarJumpOut::ComputeAnimID(int* group, int* anim) {
     switch (m_door) {
         case 8:
         case 9:
@@ -710,7 +710,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(void* p) {
     ped->m_fAimingRotation = h;
     if (ped->IsPlayer()) {
         ((char*)ped->m_playerData)[0x8d] = 1;
-        ((CPlayerPed*)ped)->Func_626cd0();
+        ((CPlayerPed*)ped)->ClearAdrenaline();
     }
     char* v = (char*)m_TargetVehicle;
     if (ped->IsPlayer() && !(v[0x42a] & 2)) {
@@ -806,7 +806,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
         }
     }
     CPedGroup* g = FindPedGroupOf(ped);
-    if (g && g->membership.Func_6120d0(ped) && !g->intel.m_CurrentEvent) {
+    if (g && g->membership.IsLeader(ped) && !g->intel.m_CurrentEvent) {
         CEvent* lev = new CEventLeaderEnteredCarAsDriver((CVehicle*)m_pTargetVehicle);
         CEventGroupEvent ge(ped, lev);
         g->intel.AddEvent(&ge);
@@ -815,7 +815,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     ped->m_nPedFlags |= 0x100;
     if (ped->IsPlayer()) {
         ((char*)ped->m_playerData)[0x8d] = 1;
-        ((CPlayerPed*)ped)->Func_626cd0();
+        ((CPlayerPed*)ped)->ClearAdrenaline();
     }
     char* v = (char*)m_pTargetVehicle;
     if (ped->IsPlayer() && !(v[0x42a] & 2)) {
@@ -1013,7 +1013,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(void* p) {
     }
     if (type == 0) {
         int group, anim;
-        Func_66c770(&group, &anim);
+        ComputeAnimID(&group, &anim);
         float at = field_c->currentTime;
         ((CVehicle*)field_10)->ProcessOpenDoor((intptr_t)ped, m_door, group, anim, *(int*)&at);
     }
@@ -1377,7 +1377,7 @@ bool CTaskSimpleCarForcePedOut::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!m_Veh)
         return true;
-    if (((CVehicle*)m_Veh)->Func_70bcd0(ped)) {
+    if (((CVehicle*)m_Veh)->IsDriver(ped)) {
         ped->PlaceClearOfVehicle(m_Door, (CVehicle*)m_Veh, true);
         return true;
     }
@@ -2100,7 +2100,7 @@ bool CTaskSimpleBikeJacked::ProcessPed(void* p) {
         m_secondAnimId = 0xbf;
         return false;
     }
-    if (!ped->IsPlayer() && ((CVehicle*)m_vehicle)->Func_70bcd0(ped))
+    if (!ped->IsPlayer() && ((CVehicle*)m_vehicle)->IsDriver(ped))
         ped->Func_5fba70();
     if (ped->IsPlayer() && ped->m_pVehicle)
         ((CAEVehicleAudioEntity*)((char*)ped->m_pVehicle + 0x138))->PlayerAboutToExitVehicleAsDriver();
@@ -2294,7 +2294,7 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
             flagB = 1;
         bool stick = pad[0] != 0 || pad[1] != 0 || pad[8] != 0 || pad[9] != 0 || pad[10] != 0;
         bool c1 = pad[0x87] == 0 && *(int*)(veh + 0x4f8) != 6 &&
-                  (((CPad*)padp)->Func_5510a0() || stick || pad[0xb] != 0);
+                  (((CPad*)padp)->GetTarget() || stick || pad[0xb] != 0);
         if (c1 || *(int*)(veh + 0x490) != 0 || flagB) {
             if (*(int*)(veh + 0x590) == 0) {
                 CDamageManager* h = (CDamageManager*)(veh + 0x5a0);

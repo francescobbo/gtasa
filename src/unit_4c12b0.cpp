@@ -407,7 +407,7 @@ CEvent* CEventLeaderExitedCarAsDriver::CloneEditable() { return new CEventLeader
 // 0x4c1360 target: ??_GCEventLeaderExitedCarAsDriver@@UAEPAXI@Z
 
 // 0x4c1560
-void CPedIntelligence::Func_4c1560(CEvent* e) { m_TaskMgr.Func_6adb60(e); }
+void CPedIntelligence::Func_4c1560(CEvent* e) { m_TaskMgr.StopTimers(e); }
 
 // 0x4c15f0
 void CPedIntelligence::Func_4c15f0(CEvent* e) { GetEventGroup()->Remove(e); }
@@ -870,13 +870,13 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
     if (*(CPed**)(bike + 0x460) != me && *(CPed**)(bike + 0x464) != me && *(CPed**)(bike + 0x468) != me && *(CPed**)(bike + 0x46c) != me)
         return;
     g_c97e88.Add(0x10, (CPed*)me);
-    if (!kob->Func_4bc750(me)) {
+    if (!kob->SetPedSafePosition(me)) {
         if (me->m_nPedFlags & 0x100)
             ((CEntity*)me)->m_flags &= ~1;
         return;
     }
-    kob->Func_4b7850(me);
-    int anim = kob->Func_4b7910(me);
+    kob->SetPedOutCar(me);
+    int anim = kob->CalcForcesAndAnims(me);
     if (kob->field_36 == 0x35) {
         me->m_nPedFlags &= ~1;
         me->m_nPedFlags &= ~2;
@@ -911,7 +911,7 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
         CPedGroup* group = FindPedGroupOf(me);
         if (group) {
             CPedGroupMembership* members = &group->membership;
-            if (!members->Func_6120d0(me) && !kob->field_35_b0) {
+            if (!members->IsLeader(me) && !kob->field_35_b0) {
                 CPed* leader = members->GetLeader();
                 if (leader && (leader->m_nPedFlags & 0x100) && !((CPedIntelligence*)leader->m_intelligence)->GetEventGroup()->GetEventOfType(8)) {
                     CTaskComplexSequence* seq = new CTaskComplexSequence;
@@ -919,7 +919,7 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
                     seq->AddTask(new CTaskComplexEnterCarAsPassenger((CVehicle*)bike, 0, true));
                     m_EventResponseTask = seq;
                 }
-            } else if (members->Func_6120d0(me)) {
+            } else if (members->IsLeader(me)) {
                 CEventGroupEvent ge(me, new CEventLeaderExitedCarAsDriver);
                 group->intel.AddEvent(&ge);
             }
@@ -1143,7 +1143,7 @@ void CEventHandler::ComputeVehicleOnFireResponse(CEvent* ev, CTask* active, CTas
         }
         case 0x2d6: {
             CVehicle* mine = (CVehicle*)me->m_pVehicle;
-            if (mine && mine->Func_70bcd0(me)) {
+            if (mine && mine->IsDriver(me)) {
                 m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene((int)me->m_pVehicle);
                 return;
             }
@@ -1173,7 +1173,7 @@ void CEventHandler::ComputeCopCarBeingStolenResponse(CEvent* ev, CTask* active, 
     m_EventResponseTask = r;
     if (me->IsPlayer()) {
         CPlayerData* pd = (CPlayerData*)me->m_playerData;
-        (pd ? pd->m_wanted : 0)->Func_57b690(1);
+        (pd ? pd->m_wanted : 0)->SetWantedLevelNoDrop(1);
     }
 }
 
@@ -1385,7 +1385,7 @@ void CEventHandler::ComputeDangerResponse(CEvent* ev, CTask* active, CTask* simp
     short r = ((CEventDanger*)ev)->field_e;
     if (r == 0x2d6) {
         if (me->m_nPedFlags & 0x100) {
-            if (!((CVehicle*)me->m_pVehicle)->Func_70bcd0(me)) {
+            if (!((CVehicle*)me->m_pVehicle)->IsDriver(me)) {
                 m_EventResponseTask = 0;
                 return;
             }
@@ -1445,7 +1445,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
             break;
         case 0x2d6: {
             CPed* me = (CPed*)ped;
-            if (me->m_pVehicle && ((CVehicle*)me->m_pVehicle)->Func_70bcd0(me)) {
+            if (me->m_pVehicle && ((CVehicle*)me->m_pVehicle)->IsDriver(me)) {
                 m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(((intptr_t)((CPed*)ped)->m_pVehicle));
                 return;
             }
@@ -1463,7 +1463,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
                 break;
             }
             CPed* me = (CPed*)ped;
-            if ((me->m_nPedFlags & 0x100) && me->m_pVehicle && ((CVehicle*)me->m_pVehicle)->Func_70bcd0(me)) {
+            if ((me->m_nPedFlags & 0x100) && me->m_pVehicle && ((CVehicle*)me->m_pVehicle)->IsDriver(me)) {
                 m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(((intptr_t)((CPed*)ped)->m_pVehicle));
                 return;
             }

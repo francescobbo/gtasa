@@ -57,10 +57,10 @@ void CPed::SetWantedLevel(int param_2) {
 void CPed::RaiseWantedLevel(int param_2) {
     int param_1 = (intptr_t)this;
     if (this->m_playerData != 0) {
-        this->m_playerData->m_pWanted->Func_57b690((int)(param_2));
+        this->m_playerData->m_pWanted->SetWantedLevelNoDrop((int)(param_2));
         return;
     }
-    ((CWanted*)((void*)0x0))->Func_57b690((int)(param_2));
+    ((CWanted*)((void*)0x0))->SetWantedLevelNoDrop((int)(param_2));
     return;
 }
 

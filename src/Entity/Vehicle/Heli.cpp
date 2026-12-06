@@ -432,10 +432,10 @@ LAB_6f93e2:
     if (1.0f < *(float*)(self + 0x994)) *(float*)(self + 0x994) = 1.0f;
     if (*(float*)(self + 0x994) < g_8a1df8) *(float*)(self + 0x994) = g_8a1dc8;
 
-    b = ((CPad*)pad)->Func_5507f0();
+    b = ((CPad*)pad)->GetLookRight();
     *(float*)(self + 0x98c) = (float)b;
-    if (((CPad*)pad)->Func_5507b0() != 0) *(float*)(self + 0x98c) = g_8a1dc8;
-    if (((CPad*)pad)->Func_5508c0() != 0 && 0.0f < *(float*)(*(char**)(self + 0x14) + 0x28)) {
+    if (((CPad*)pad)->GetLookLeft() != 0) *(float*)(self + 0x98c) = g_8a1dc8;
+    if (((CPad*)pad)->GetHorn() != 0 && 0.0f < *(float*)(*(char**)(self + 0x14) + 0x28)) {
         *(float*)(self + 0x98c) = 0.0f;
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
@@ -1073,7 +1073,7 @@ void CHeli::ProcessControl() {
     char* a460 = (char*)this->m_driver;
     unsigned char arg = (a460 && *(int*)(a460 + 0x598) == 1) ? 1 : 0;
     char* r = (char*)CPad::GetPad(arg);
-    if (((CPad*)r)->Func_550910()) ((char*)self)[0xa11] = (char)(((char*)self)[0xa11] == 0);
+    if (((CPad*)r)->HornJustDown()) ((char*)self)[0xa11] = (char)(((char*)self)[0xa11] == 0);
 
     unsigned char bl = 0; // the register flag of the original
     unsigned char fl = 0; // [ebp-1] of the original (differs from bl on two paths)

@@ -16,7 +16,7 @@ void Func_6a4720(CAnimBlendAssociation* anim, char* data) {
 }
 
 // 0x6a4760
-bool CTaskSimpleLand::Func_6a4760() {
+bool CTaskSimpleLand::RightFootLanded() {
     if (m_pAnim && m_pAnim->currentTime >= 0.1f) {
         if (m_pAnim->currentTime - m_pAnim->timeStep < 0.1f)
             return true;
@@ -25,7 +25,7 @@ bool CTaskSimpleLand::Func_6a4760() {
 }
 
 // 0x6a47a0
-bool CTaskSimpleLand::Func_6a47a0() {
+bool CTaskSimpleLand::LeftFootLanded() {
     if (m_pAnim && m_pAnim->currentTime >= 0.2f) {
         if (m_pAnim->currentTime - m_pAnim->timeStep < 0.2f)
             return true;

@@ -365,13 +365,13 @@ void CPlane::Render() {
 }
 
 // 0x6ff930
-void CPlane::Func_6ff930() { m_nStartedFlyingTime = gTimeMs + -20000; }
+void CPlane::IsAlreadyFlying() { m_nStartedFlyingTime = gTimeMs + -20000; }
 
 // 0x6ff9c0
 void CPlane::SetupDamageAfterLoad() { m_vehicleFlagBytes[2] &= 0xfe; }
 
 // 0x6ff9d0
-void CPlane::Func_6ff9d0() {
+void CPlane::SetGearUp() {
     m_LandingGearAngle = 1.0f;
     // one dword store over the four wheel bytes of m_damageManager (+0x5a5..+0x5a8), as the original does
     *(int*)m_damageManager.m_anWheelsStatus = 0x2020202;
@@ -379,7 +379,7 @@ void CPlane::Func_6ff9d0() {
 }
 
 // 0x6ffa10
-void CPlane::Func_6ffa10() {
+void CPlane::SetGearDown() {
     m_LandingGearAngle = 0.0f;
     *(int*)m_damageManager.m_anWheelsStatus = 0;        // one dword store, as above
     m_airResistance = m_handlingData[4] * 0.5 / 1000.0; // +0x10 of the handling
@@ -520,9 +520,9 @@ LAB_6ffe80:
         if (g_8a1dc8 < fVar3 && (fVar1 = 1.0f, fVar3 < 1.0f))
             fVar1 = fVar3;
     } else {
-        unsigned char b5 = ((CPad*)CPad::GetPad(p2))->Func_5507f0();
+        unsigned char b5 = ((CPad*)CPad::GetPad(p2))->GetLookRight();
         float tgt = (float)b5;
-        char c6 = ((CPad*)CPad::GetPad(p2))->Func_5507b0();
+        char c6 = ((CPad*)CPad::GetPad(p2))->GetLookLeft();
         fVar1 = g_8a1dc8;
         if (c6 != 0)
             tgt = g_8a1dc8;
@@ -559,7 +559,7 @@ LAB_6ffe80:
                     fVar1 = g_c0fd50 * g_8a2490 + AtF(s, 0x9cc);
                     AtF(s, 0x9cc) = fVar1;
                     if (1.0f <= fVar1)
-                        ((CPlane*)this)->Func_6ff9d0();
+                        ((CPlane*)this)->SetGearUp();
                 }
             } else {
                 fVar1 = g_c0fd50 * g_8a2490 + AtF(s, 0x9cc);
@@ -918,7 +918,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         } else {
             unsigned int u = (unsigned int)p2 & 0xffffff; // shortcut: Ghidra masks the float's bits
             p2 = (float)u;
-            char c = ((CVehicle*)this)->Func_70b260((CEntity*)p4, p7, (char*)&p2 + 3);
+            char c = ((CVehicle*)this)->CanVehicleBeDamaged((CEntity*)p4, p7, (char*)&p2 + 3);
             if (c == 0)
                 return;
             if (p7 != 0x13 && p7 != 0x14 && p7 != 0x15 && p7 != 0x33)

@@ -23,7 +23,7 @@ void* CTaskComplexWaitForBus::CreateNextSubTask(void* p) {
         ((CPed*)p)->m_nPedFlags |= 0x20000000;
         ((CPed*)p)->m_flags |= 0x800;
         player = (char*)FindPlayerPed(-1);
-        if ((player && m_BusToWaitFor->Func_70bc60((CPed*)player)) || m_BusToWaitFor->Func_70bcd0((CPed*)player)) {
+        if ((player && m_BusToWaitFor->IsPassenger((CPed*)player)) || m_BusToWaitFor->IsDriver((CPed*)player)) {
             (*(int*)&(((CPed*)player)->m_playerData)->m_nBusFaresCollected) += 5; // +0x80 of the player data
         }
     }

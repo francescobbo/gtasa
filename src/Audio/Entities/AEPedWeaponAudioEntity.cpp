@@ -18,14 +18,14 @@ void CAEPedWeaponAudioEntity::Func_4f1c70(int ev) {
         case 0x91:
         case 0x96:
         case 0x97:
-            Func_510610(w->type, (CEntity*)m_ped, ev);
+            WeaponFire(w->type, (CEntity*)m_ped, ev);
             return;
         case 0x9c:
             ReportStealthKill(w->type, (CEntity*)m_ped, ev);
             return;
         case 0x92:
         case 0x93:
-            Func_50ebf0(w->type, (CEntity*)m_ped, ev);
+            WeaponReload(w->type, (CEntity*)m_ped, ev);
             return;
         case 0x99:
         case 0x9a:

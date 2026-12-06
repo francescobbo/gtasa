@@ -602,7 +602,7 @@ meaningless until the structure lines up; track mnemonic alignment (difflib over
 - **`switch (zoom) { case 1: ..; case 3: ..; default: .. }` with one `char* ac = AC(0)` base** gives `dec eax; je; sub eax,2; je`
   and a single `imul` for the base; a nested `?:` re-derives the base per arm (0x537000).
 - **Two `call; jmp done` tails with the same argument are merged by cl** (`0x539293`/`0x5392a1`, `0x53939f`/`0x5393d4`:
-  the original keeps four `Func_522050` call sites, ours merges to two). Not solved; try a different argument expression per site.
+  the original keeps four `StartTransition` call sites, ours merges to two). Not solved; try a different argument expression per site.
 - Constants: `qword` operands holding widened floats are `(double)0.7f`, `(double)2.1f`, `(double)3.1f`, `(double)0.2f`;
   exact doubles `3.75`, `13.0`, `0.5` stay plain.
 - **Round 2 (0x536010)**: an abs of fields re-read at each use (`#define ZABS(i) (((short*)zone)[i] < 0 ? -((short*)zone)[i] : ((short*)zone)[i])`,

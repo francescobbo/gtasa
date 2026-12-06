@@ -47,7 +47,7 @@ void CPedGroupIntelligence::SetDefaultTask(CPed* p, CTask* t) { SetTask_612fe0(p
 
 // p's task: from the +0x14c pairs, else +0xc, else the default (+0x1ec) pairs
 // 0x6141e0
-CTask* CPedGroupIntelligence::Func_6141e0(CPed* p) {
+CTask* CPedGroupIntelligence::GetTaskMain(CPed* p) {
     CTask* t = FindTask_614(pairs_14c, p);
     if (t)
         return t;
@@ -61,7 +61,7 @@ CTask* CPedGroupIntelligence::Func_6141e0(CPed* p) {
 CTask* CPedGroupIntelligence::Func_614270(CPed* p) { return FindTask_614(pairs_ac, p); }
 
 // 0x6142b0
-int CPedGroupIntelligence::Func_6142b0(CPed* p) {
+int CPedGroupIntelligence::GetTaskSecondarySlot(CPed* p) {
     return FindField8_614(pairs_ac, p);
 }
 
@@ -115,7 +115,7 @@ void CPedGroupIntelligence::FlushTasks_614450() {
 // the event, its response and the +0xc / +0xac tasks dropped when the player can command the
 // group: its leader is the player, or the event's source is in a group the player leads
 // 0x6144b0
-void CPedGroupIntelligence::Func_6144b0() {
+void CPedGroupIntelligence::ProcessIgnorePlayerGroup() {
     if (!(((char*)FindPlayerWanted(-1))[0x1e] & 4)) // +0x1e flags
         return;
     CPedGroup* g = group;
@@ -155,7 +155,7 @@ void CPedGroupIntelligence::Func_6144b0() {
 }
 
 // 0x6145e0
-void CPedGroupIntelligence::Func_6145e0(CPed* p) {
+void CPedGroupIntelligence::ComputeDefaultTasks(CPed* p) {
     for (int i = 0; i < 8; i++)
         if (!p || pairs_1ec[i].ped == p) {
             if (pairs_1ec[i].task)

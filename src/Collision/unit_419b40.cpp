@@ -426,14 +426,14 @@ void CColSphere::Set_41aa80(float r, const CVector& c, unsigned char m, unsigned
 bool SolveQuadratic(float a, float b, float c, float* t1, float* t2); // 0x54ce50
 // where the ray from + t * dir meets the sphere (both roots)
 // 0x41ab10
-void CVector::Func_41ab10(CVector* p0, CVector* p1) {
+void CVector::Sum(CVector* p0, CVector* p1) {
     x = p0->x + p1->x;
     y = p0->y + p1->y;
     z = p0->z + p1->z;
 }
 
 // 0x41ab40
-void CVector::Func_41ab40(CVector* p0, CVector* p1) {
+void CVector::Difference(CVector* p0, CVector* p1) {
     x = p0->x - p1->x;
     y = p0->y - p1->y;
     z = p0->z - p1->z;

@@ -83,7 +83,7 @@ void* CTaskComplexUseEffect::CreateNextSubTask(void* ped) {
     CPedAttractor* a = m_PedAttractor;
     if (GetPedAttractorManager()->Func_608260((CPed*)ped, m_2dFx, m_Entity) != a)
         return 0;
-    return ((CPedAttractor*)a)->Func_608c20((CPed*)ped);
+    return ((CPedAttractor*)a)->GetTaskForPed((CPed*)ped);
 }
 
 // registers the ped at the effect's attractor (none when used up, or a lone effect without a script
@@ -100,23 +100,23 @@ void* CTaskComplexUseEffect::CreateFirstSubTask(void* ped) {
     else if (!m_Entity && Func_7297f0((char*)m_2dFx) < 0)
         m_PedAttractor = 0;
     else if (m_Entity)
-        m_PedAttractor = GetPedAttractorManager()->Func_60ba50((CPed*)ped, m_2dFx, m_Entity, m_MoveState);
+        m_PedAttractor = GetPedAttractorManager()->RegisterPedWithAttractor((CPed*)ped, m_2dFx, m_Entity, m_MoveState);
     else
-        m_PedAttractor = GetPedAttractorManager()->Func_60ba50((CPed*)ped, m_2dFx, 0, m_MoveState);
+        m_PedAttractor = GetPedAttractorManager()->RegisterPedWithAttractor((CPed*)ped, m_2dFx, 0, m_MoveState);
     if (m_PedAttractor)
-        return ((CPedAttractor*)m_PedAttractor)->Func_608c20((CPed*)ped);
+        return ((CPedAttractor*)m_PedAttractor)->GetTaskForPed((CPed*)ped);
     return new CTaskSimpleNone();
 }
 
 // cops drop the effect when the player is wanted and 0x57c1b0 agrees (and the sub task aborts)
 // 0x654890
 void* CTaskComplexUseEffect::ControlSubTask(void* ped) {
-    if (*(int*)((char*)ped + 0x598) == 6 && FindPlayerWanted(-1)->m_WantedLevel && FindPlayerWanted(-1)->Func_57c1b0(ped) && m_pSubTask->MakeAbortable(ped, 1, 0)) {
+    if (*(int*)((char*)ped + 0x598) == 6 && FindPlayerWanted(-1)->m_WantedLevel && FindPlayerWanted(-1)->CanCopJoinPursuit(ped) && m_pSubTask->MakeAbortable(ped, 1, 0)) {
         GetPedAttractorManager()->Func_60a630((CPed*)ped, m_PedAttractor);
         return 0;
     }
     if (m_PedAttractor)
-        return ((CPedAttractor*)m_PedAttractor)->Func_608c20((CPed*)ped);
+        return ((CPedAttractor*)m_PedAttractor)->GetTaskForPed((CPed*)ped);
     return CreateFirstSubTask(ped);
 }
 

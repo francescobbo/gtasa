@@ -62,7 +62,7 @@ bool CTaskSimpleGunControl::MakeAbortable(void* a, int b, void* c) {
     }
     if (ped->m_nPedFlags & 0x4000000) {
         if (intel->GetTaskDuck(1))
-            ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->Func_6c07e0();
+            ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->ForceStopMove();
     }
     return true;
 }

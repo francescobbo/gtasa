@@ -39,7 +39,7 @@ struct WaterCreatureManager_c {
     bool CanAddWaterCreatureAtPos(int id, CVector p); // 0x71ec60
     int TryToFreeUpWaterCreatures(int numToFree); // 0x71e840
     void Update(float t);                         // 0x71f760
-    void Func_71ed30(int creature);               // 0x71ed30 (ret 4) flags the used-list entries of a creature (or whose +0x1c leader it is) for removal, unless one is near the camera
+    void TryToExitGroup(int creature);               // 0x71ed30 (ret 4) flags the used-list entries of a creature (or whose +0x1c leader it is) for removal, unless one is near the camera (gta-reversed, by behaviour)
     void Exit();                                  // 0x71e710 (defined in Vehicle.cpp as a __fastcall function on the manager)
     WaterCreature_c entries[128]; // +0x0 (gta-reversed m_waterCreatureItems)
     CList freeList;        // +0x1a00 (m_waterCreaturePool)

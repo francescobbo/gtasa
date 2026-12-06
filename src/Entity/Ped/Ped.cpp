@@ -379,7 +379,7 @@ points:
 }
 
 // 0x5ff670
-bool CPed::Func_5ff670() {
+bool CPed::IsPedInControl() {
     if (!(m_nPedFlags & 1536) && m_pedState != 54 && m_pedState != 55 && m_pedState != 63) {
         return true;
     }
@@ -648,7 +648,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 float LimitAngle(float a);                                           // 0x54ca40
 
 // 0x5ffde0
-bool CPed::Func_5ffde0() {
+bool CPed::TurnBody() {
     if (field_738) {
         CEntity* target = (CEntity*)field_738;
         CVector* selfPos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
@@ -679,7 +679,7 @@ bool CPed::Func_5ffde0() {
 
 
 // 0x600030
-bool CPed::Func_600030() {
+bool CPed::IsPointerValid() {
     char** pool = (char**)gPedPool;
     int idx = (int)((char*)this - pool[0]) / 0x7c4;
     int handle = (int)((unsigned char*)pool[1])[idx] + idx * 0x100;
@@ -759,7 +759,7 @@ void CPed::SetCharCreatedBy(char by) {
 
 // clears ped flag 0x10 (sets 0x20) with its state; the player's +0x54 value zeroed
 // 0x5fafd0
-void CPed::Func_5fafd0() {
+void CPed::ClearAimFlag() {
     unsigned f = m_nPedFlags;
     if (f & 0x10) {
         m_nPedFlags = (f & ~0x10u) | 0x20;
@@ -773,7 +773,7 @@ void CPed::Func_5fafd0() {
 
 // clears ped flag 4 (sets 8) with a 2 s (players) / 4 s timer; repeated while the state is 2 or 3
 // 0x5fd600
-void CPed::Func_5fd600() {
+void CPed::ClearLookFlag() {
     while (m_nPedFlags & 4) {
         field_470 &= ~0x800u;
         unsigned f = (m_nPedFlags & ~4u) | 8;
@@ -837,10 +837,10 @@ void CPed::SetPositionInVehicle() {
         if (*(char**)(v + 0x64c)) {
             tmp.Attach((float*)(*(char**)(v + 0x64c) + 0x10), false);
             h = tmp.pos.z;
-            tmp.Func_5b1150();
+            tmp.Detach();
         }
         tmp.SetTranslate(0.0f, 0.0f, -h);
-        tmp.Func_5b14e0(*(float*)(v + 0x94c));
+        tmp.RotateY(*(float*)(v + 0x94c));
         tmp.pos.x = tmp.pos.x + 0.0f;
         tmp.pos.y = tmp.pos.y + 0.0f;
         tmp.pos.z = tmp.pos.z + h;
@@ -1003,7 +1003,7 @@ void CPed::SetModelIndex(int id) {
         m_member50c.m_flags |= 2;
     *(char**)(*(char**)(gPluginAnim + (char*)m_rwObject) + 0xc) = (char*)this + 0x4d8;
     if (!*(int*)(mi + 0x34))
-        ((CPedModelInfo*)mi)->Func_4d1040(m_rwObject);
+        ((CPedModelInfo*)mi)->CreateHitColModelSkinned(m_rwObject);
     UpdateRpHAnim();
 }
 
@@ -1048,8 +1048,8 @@ void CPed::Vfunc23() {
                 *(unsigned short*)(a + 0x2e) = fl | 4;
             }
         }
-        Func_5fafd0();
-        Func_5fd600();
+        ClearAimFlag();
+        ClearLookFlag();
     }
     void* a;
     switch (m_nMoveState) {
@@ -1499,9 +1499,9 @@ land:
     if (m_nPedFlags & 0x400) {
         CTask* t = ((CTaskManager*)((char*)m_intelligence + 4))->GetSimplestActiveTask();
         if (t->GetTaskType() == 0xf2) {
-            if (((CTaskSimpleLand*)t)->Func_6a4760())
+            if (((CTaskSimpleLand*)t)->RightFootLanded())
                 AddFootstepEffects(0, 1);
-            else if (((CTaskSimpleLand*)t)->Func_6a47a0())
+            else if (((CTaskSimpleLand*)t)->LeftFootLanded())
                 AddFootstepEffects(1, 1);
         }
     }
@@ -1651,7 +1651,7 @@ void CPed::SelectWeaponForVehicle(int a0) {
     if (m_nSavedWeapon != 0x37)
         return;
     int slot;
-    if ((m_pedType == 0 || m_pedType == 1) && ((CPlayerPed*)this)->Func_626c50()->m_bCanDoDriveBy) {
+    if ((m_pedType == 0 || m_pedType == 1) && ((CPlayerPed*)this)->GetPlayerInfoForThisPlayerPed()->m_bCanDoDriveBy) {
         int t = m_weapons[4].type;
         if (t == 0x1c || t == 0x20 || (a0 != 1 && t == 0x1d)) {
             if (m_weapons[4].total > 0) {
@@ -1777,7 +1777,7 @@ void CPed::DoPreRender() {
         ((CTaskSimpleInAir*)((CPedIntelligence*)m_intelligence)->GetTaskInAir())->Func_6a45f0((intptr_t)this);
         this->m_member50c.m_flags &= ~8u;
     } else if ((this->m_member50c.m_flags >> 3 & 1) || (this->m_pedType != 0 && this->m_pedType != 1 && this->m_member50c.m_fSlopePitch != 0.0f)) {
-        ((CPedIK*)(p + 0x50c))->Func_61a140();
+        ((CPedIK*)(p + 0x50c))->PitchForSlope();
     }
     this->field_474 |= 0x400;
     UpdateRpHAnim();
@@ -1954,7 +1954,7 @@ void CPed::DoPreRender() {
         CVector d = {c->x - me->x, c->y - me->y, c->z - me->z};
         if (d.Magnitude() < 25.0) {
             char* mi = ((char*)gModelInfos[this->m_modelIndex]);
-            ((CPedModelInfo*)mi)->Func_4d13b0((intptr_t)m_rwObject);
+            ((CPedModelInfo*)mi)->AnimatePedColModelSkinnedWorld((intptr_t)m_rwObject);
             char* col = *(char**)(mi + 0x34);
             bool still = true;
             CVector sp = *FindPlayerSpeed(-1);
@@ -2055,7 +2055,7 @@ void CPed::Render() {
     if (m_pWeaponObject && showWeapon && (!(m_physicalFlags & 0x100) || !((CPedIntelligence*)m_intelligence)->GetTaskSwim()) && !((CPedIntelligence*)m_intelligence)->GetTaskHold(0)) {
         Func_600940(this);
         if ((this->field_504) > 0 || (this->field_508) > 0)
-            Func_5fb5d0();
+            ResetGunFlashAlpha();
     }
     char* att = (char*)this->m_pGogglesObject;
     if (att) {
@@ -2075,7 +2075,7 @@ void CPed::Render() {
         RpClumpRender(this->m_pGogglesObject);
     }
     if (((CPedIntelligence*)m_intelligence)->GetTaskJetPack())
-        ((CTaskSimpleJetPack*)((CTask*)((CPedIntelligence*)m_intelligence)->GetTaskJetPack()))->Func_6ab620(this);
+        ((CTaskSimpleJetPack*)((CTask*)((CPedIntelligence*)m_intelligence)->GetTaskJetPack()))->RenderJetPack(this);
     field_474 |= 0x20000000;
     type = this->m_pedType;
     if (type == 0 || type == 1)
@@ -2083,7 +2083,7 @@ void CPed::Render() {
 }
 
 // 0x603e00
-void CPed::Func_603e00(float a0) {
+void CPed::SetLook(float a0) {
     if (!(m_nPedFlags & 1536) && m_pedState != 54 && m_pedState != 55 && m_pedState != 63) {
         m_pedState = 3;
         if ((unsigned)field_748 < gTimeMs) {
@@ -2206,7 +2206,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
         if (entity->m_modelIndex == 0x152) {
             CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, 1);
             if (((info->flags >> 2) & 1) == 0) {
-                gCamera.Func_518740(0x41, 0, 0);
+                gCamera.SetNewPlayerWeaponMode(0x41, 0, 0);
                 m_playerData->m_nPlayerFlags |= 8u;
                 m_pedState = 0xc;
                 PositionOnAttachedEntity();
@@ -2215,7 +2215,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
         }
         camMode = 0x2d;
     }
-    gCamera.Func_518740(camMode, 0, 0);
+    gCamera.SetNewPlayerWeaponMode(camMode, 0, 0);
     m_pedState = 0xc;
     PositionOnAttachedEntity();
     return entity;
@@ -2581,7 +2581,7 @@ said:
 }
 
 // 0x604db0
-bool CPed::Func_604db0() {
+bool CPed::CanWeRunAndFireWithWeapon() {
     int type = m_weapons[(int)m_currentWeaponSlot].type;
     unsigned char skill = GetWeaponSkill(type);
     int type2 = m_weapons[(int)m_currentWeaponSlot].type;

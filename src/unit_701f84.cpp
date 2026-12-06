@@ -213,7 +213,7 @@ static void CreateAircraft_702() {
             pl[0x3ba] = 0x3b;
             *(short*)(pl + 0x86c) = 0;
         }
-        ((CPlane*)pl)->Func_6ff9d0();
+        ((CPlane*)pl)->SetGearUp();
         ((CVehicle*)pl)->Func_41cc90(1);
         SetModelIsDeletable_40a060(gPlaneModel_cb9184);
         SetModelTxdIsDeletable(gPlaneModel_cb9184);

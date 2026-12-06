@@ -13,10 +13,10 @@ char Func_675570(void* veh, int door, CPed* ped); // 0x675570
 CVector Func_674f20(CVehicle* veh, int door);     // 0x674f20 door position
 
 // 0x65e410
-int CTaskComplexEnterCar::Func_65e410() { return flag_10_0 && m_TargetDoor == 8 ? 10 : 0; }
+int CTaskComplexEnterCar::ComputeTargetDoorOppositeToFlag() { return flag_10_0 && m_TargetDoor == 8 ? 10 : 0; }
 
 // 0x65e430
-void CTaskComplexEnterCar::Func_65e430(CPed* ped) {
+void CTaskComplexEnterCar::SetVehicleFlags(CPed* ped) {
     char* t = (char*)this;
     unsigned char f = (unsigned char)Func_674d30(m_Car, m_TargetDoor, true);
     ((CVehicle*)m_Car)->SetGettingInFlags(f);
@@ -33,7 +33,7 @@ void CTaskComplexEnterCar::Func_65e430(CPed* ped) {
 }
 
 // 0x65e4a0
-void CTaskComplexEnterCar::Func_65e4a0(CPed* ped) {
+void CTaskComplexEnterCar::PrepareVehicleForPedEnter(CPed* ped) {
     unsigned char v = ((unsigned char*)m_Car)[0x3d0];
     if (v)
         m_CruiseSpeed = (float)v;
@@ -42,7 +42,7 @@ void CTaskComplexEnterCar::Func_65e4a0(CPed* ped) {
 }
 
 // 0x65e510
-void CTaskComplexEnterCar::Func_65e510(CPed* ped) {
+void CTaskComplexEnterCar::PreparePedForVehicleEnter(CPed* ped) {
     ped->m_flags &= ~1u;
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
     if (intel->GetTaskDuck(1))
@@ -50,7 +50,7 @@ void CTaskComplexEnterCar::Func_65e510(CPed* ped) {
 }
 
 // 0x65e550
-void CTaskComplexEnterCar::Func_65e550(CPed* ped) {
+void CTaskComplexEnterCar::CreateTaskUtilityLineUpPedWithCar(CPed* ped) {
     CVector* p = ped->GetPosition();
     CVector door = Func_674f20((CVehicle*)m_Car, m_TargetDoor);
     CVector d;

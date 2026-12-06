@@ -299,8 +299,8 @@ void RenderOneEntity_569290(CEntity* e) {
     if (e->m_type == 2) {
         Func_767900(e->m_rwObject);
         Func_768bd0();
-        ((CVehicle*)e)->Func_70dfc0();
-        ((CVehicle*)e)->Func_710560();
+        ((CVehicle*)e)->RenderDriverAndPassengers();
+        ((CVehicle*)e)->SetupRender();
     } else if (!(e->m_flags & 0x8000000)) {
         RwRenderStateSet(0x14, 1);
     }
@@ -319,7 +319,7 @@ void RenderOneEntity_569290(CEntity* e) {
         e->m_flags |= 0x2000;
         RenderQueuedVehicleAtomics();
         e->m_flags &= 0xffffdfff;
-        ((CVehicle*)e)->Func_70acd0();
+        ((CVehicle*)e)->ResetAfterRender();
         e->RemoveLighting(r);
         return;
     }
@@ -1293,8 +1293,8 @@ void Func_56b890() {
     g_c09aa0 = 0;
     char* ped = (char*)FindPlayerPed(-1);
     if (ped && !ped[0x2f]) {
-        float h0 = gCamera.Func_521af0(0);
-        float h2 = gCamera.Func_521af0(2);
+        float h0 = gCamera.CalculateGroundHeight(0);
+        float h2 = gCamera.CalculateGroundHeight(2);
         CVector* pp = *(char**)(ped + 0x14) ? (CVector*)(*(char**)(ped + 0x14) + 0x30) : (CVector*)(ped + 4);
         if (pp->z - h0 > 50.0) {
             pp = *(char**)(ped + 0x14) ? (CVector*)(*(char**)(ped + 0x14) + 0x30) : (CVector*)(ped + 4);
@@ -1849,7 +1849,7 @@ void CChain::Func_56da80() {
                 back.z = -dir.z;
                 if (c->held) {
                     CMatrix before(*e->m_matrix);
-                    e->m_matrix->Func_5b1ab0(back);
+                    e->m_matrix->ForceUpVector(back);
                     CMatrix after(*e->m_matrix);
                     CMatrix* m = e->m_matrix;
                     m->right.x = before.right.x * 0.9f + after.right.x * 0.1f;
@@ -1862,7 +1862,7 @@ void CChain::Func_56da80() {
                     m->at.y = before.at.y * 0.9f + after.at.y * 0.1f;
                     m->at.z = before.at.z * 0.9f + after.at.z * 0.1f;
                 } else {
-                    e->m_matrix->Func_5b1ab0(back);
+                    e->m_matrix->ForceUpVector(back);
                 }
             }
             if (c->held) {

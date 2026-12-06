@@ -62,7 +62,7 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
 }
 
 // 0x6a3c00
-void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
+void CTaskSimpleFall::ProcessFall(CPed* ped) {
     unsigned t = ped->field_470;
     void* rw = ped->m_rwObject;
     if (ped->IsPlayer() && ((t & 0x10) || (int)t < 0) && !(ped->m_nPedFlags & 1)) {
@@ -118,7 +118,7 @@ CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) {
 int CTaskComplexFallAndGetUp::GetTaskType() { return 208; }
 
 // 0x6a3ee0
-void CTaskComplexFallAndGetUp::Func_6a3ee0(int a) {
+void CTaskComplexFallAndGetUp::SetDownTime(int a) {
     m_nFallDownTime = a;
     if (m_pSubTask->GetTaskType() == 207) {
         ((CTaskSimpleFall*)m_pSubTask)->m_nCurrentDownTime = m_nFallDownTime;
@@ -127,7 +127,7 @@ void CTaskComplexFallAndGetUp::Func_6a3ee0(int a) {
 }
 
 // 0x6a3f10
-int CTaskComplexFallAndGetUp::Func_6a3f10() {
+int CTaskComplexFallAndGetUp::IsFalling() {
     if (m_pSubTask != 0) {
         if (m_pSubTask->GetTaskType() == 207) {
             return 1;

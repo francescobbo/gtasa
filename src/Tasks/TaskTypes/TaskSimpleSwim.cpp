@@ -341,8 +341,8 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     B.m_attached = 0;
     B.m_ownsAttached = 0;
     B.SetTranslate(0.0f, 0.0f, 0.0f);
-    B.Func_5b14e0((this->m_fTurningRotationY));
-    B.Func_5b13f0((this->m_fRotationX));
+    B.RotateY((this->m_fTurningRotationY));
+    B.RotateX((this->m_fRotationX));
     A = A * B;
     A.UpdateRW();
     ped->UpdateRwFrame();

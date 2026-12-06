@@ -2,7 +2,7 @@
 #include "Weapon.h"
 
 // 0x6b2350
-int CWeaponInfo::Func_6b2350() {
+int CWeaponInfo::GetCrouchReloadAnimationID() {
     if ((flags >> 13) & 1 && (flags >> 12) & 1)
         return 0xe3;
     return 0;

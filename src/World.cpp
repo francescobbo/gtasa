@@ -918,7 +918,7 @@ bool Func_5801d0(CPtrNode** list, void* line, void* colPoint, float* dist, CEnti
         char* col = 0;
         if ((e->m_typeStatus & 7) == 3) {
             if ((e->m_flags & 1) || ((CPhysical*)e)->m_attachedTo || (deadPeds && !((CPed*)e)->IsAlive()) || (flaggedPeds && (((CPed*)e)->field_478 & 0x100000)))
-                col = ((CPedModelInfo*)((char*)gModelInfos[e->m_modelIndex]))->Func_4d11f0(e->m_rwObject);
+                col = ((CPedModelInfo*)((char*)gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned(e->m_rwObject);
         } else if (e->m_flags & 1)
             col = (char*)e->GetColModel();
         if (col && *(char**)(col + 0x2c)) {
@@ -1072,7 +1072,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             continue;
         unsigned char type = e->m_typeStatus & 7;
         if (type == 4)
-            ((CObject*)e)->Func_5b61b0();
+            ((CObject*)e)->TryToExplode();
         if (((((CPhysical*)e)->m_physicalFlags >> 23) & 1) != 0)
             continue;
         type = e->m_typeStatus & 7;
@@ -1156,7 +1156,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             zero.x = 0.0f;
             zero.y = 0.0f;
             zero.z = 0.0f;
-            ((CVehicle*)e)->Func_711d10(creator, 0x33, scale * 0.0f * a7, zero);
+            ((CVehicle*)e)->InflictDamage(creator, 0x33, scale * 0.0f * a7, zero);
             if (a6 && (unsigned short)((CVehicle*)e)->m_wBombTimer != 0)
                 ((CVehicle*)e)->m_wBombTimer = (unsigned short)((unsigned short)((CVehicle*)e)->m_wBombTimer / 10 + 1);
 
@@ -2106,7 +2106,7 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
         if (!ped->IsAlive())
             continue;
         if (ped->m_pedType == 6)
-            FindPlayerWanted(-1)->Func_57be20((intptr_t)ped);
+            FindPlayerWanted(-1)->RemovePursuitCop((intptr_t)ped);
         CEventScriptCommand ev(3, new CTaskSimpleStandStill(0, true, false, 8.0f), false);
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
     }

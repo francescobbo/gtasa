@@ -7,7 +7,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x693740
-int CTaskComplexWander::Func_693740() {
+int CTaskComplexWander::ValidNodes() {
     if (field_1c != 65535) {
         if (field_18 != 65535) {
             if (field_1c == field_18 && (short)(node >> 16) == (short)(lastNode >> 16)) {
@@ -21,7 +21,7 @@ int CTaskComplexWander::Func_693740() {
 
 // the point at the node, 1 above (CTaskComplexWander; this unused)
 // 0x693780
-void CTaskComplexWander::Func_693780(CPed* ped, CVector* out, int* node) {
+void CTaskComplexWander::ComputeTargetPos(CPed* ped, CVector* out, int* node) {
     CVector tmp;
     *out = *gPaths.TakeWidthIntoAccountForWandering(&tmp, *node, ped->m_randomSeed);
     out->z = out->z + 1.0;
@@ -54,7 +54,7 @@ static float WanderNodeDistanceSquared_693(unsigned short area, unsigned short n
 }
 
 // 0x693810
-float CTaskComplexWander::Func_693810(CPed* ped) {
+float CTaskComplexWander::GetDistSqOfClosestPathNodeToPed(CPed* ped) {
     const CVector& pos = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
     float next = WanderNodeDistanceSquared_693(field_1c, (unsigned short)(node >> 16), pos);
     float previous = WanderNodeDistanceSquared_693(field_18, (unsigned short)(lastNode >> 16), pos);

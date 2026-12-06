@@ -31,7 +31,7 @@ extern unsigned char gEulSafe_8b1c00[4]; // 0x8b1c00 {0, 1, 2, 0}
 extern unsigned char gEulNext_8b1bf8[4]; // 0x8b1bf8 {1, 2, 0, 1}
 // angles from the rotation part
 // 0x5b0b80
-void CMatrix::Func_5b0b80(float* x, float* y, float* z, unsigned order) {
+void CMatrix::ConvertToEulerAngles(float* x, float* y, float* z, unsigned order) {
     float M[3][3];
     M[0][0] = right.x;
     M[0][1] = right.y;
@@ -85,7 +85,7 @@ void CMatrix::Func_5b0b80(float* x, float* y, float* z, unsigned order) {
 
 // rotation part from angles (inverse of 0x5b0b80)
 // 0x5b0e10
-void CMatrix::Func_5b0e10(float x, float y, float z, unsigned order) {
+void CMatrix::ConvertFromEulerAngles(float x, float y, float z, unsigned order) {
     float M[3][3];
     int f = order & 1;
     unsigned o1 = order >> 1;
@@ -155,7 +155,7 @@ CMatrix::~CMatrix() {
 }
 
 // 0x5b1150
-void CMatrix::Func_5b1150() {
+void CMatrix::Detach() {
     if (m_attached && m_ownsAttached)
         RwMatrixDestroy(m_attached);
     m_attached = 0;
@@ -199,7 +199,7 @@ void CMatrix::UpdateRwMatrix(float* rw) {
 
 // copies the rows and the two words after them (0x40 bytes)
 // 0x5b1230
-void CMatrix::Func_5b1230(CMatrix* m) { memcpy(this, m, 0x40); }
+void CMatrix::CopyOnlyMatrix(CMatrix* m) { memcpy(this, m, 0x40); }
 
 // 0x5b1250
 CMatrix* CMatrix::Func_5b1250(CMatrix* p0) {
@@ -235,7 +235,7 @@ void CMatrix::SetUnity() {
 }
 
 // 0x5b1300
-void CMatrix::Func_5b1300() {
+void CMatrix::ResetOrientation() {
     right.x = 1.0f;
     right.y = 0.0f;
     right.z = 0.0f;
@@ -304,7 +304,7 @@ void CMatrix::SetTranslateOnly(float a0, float a1, float a2) {
 
 // Every row, including translation, is rotated about Y.
 // 0x5b14e0
-void CMatrix::Func_5b14e0(float a) {
+void CMatrix::RotateY(float a) {
     float c = (float)cos(a);
     float s = (float)sin(a);
     struct {
@@ -349,7 +349,7 @@ void CMatrix::RotateZ(float a) {
 
 // Rotates all four vectors using the same Euler basis as SetRotateXYZ.
 // 0x5b16b0
-void CMatrix::Func_5b16b0(float x, float y, float z) {
+void CMatrix::Rotate(float x, float y, float z) {
     float sx = sinf(x), cx = cosf(x);
     float sy = sinf(y), cy = cosf(y);
     float sz = sinf(z), cz = cosf(z);
@@ -388,7 +388,7 @@ void CMatrix::Func_5b16b0(float x, float y, float z) {
 
 // re-orthonormalises the rotation: at = |right x up|, right = |up x at|, up = at x right
 // 0x5b1920
-void CMatrix::Func_5b1920() {
+void CMatrix::Reorthogonalise() {
     float k;
     CVector a, r, u;
     a.x = up.z * right.y - up.y * right.z;
@@ -641,7 +641,7 @@ void CMatrix::SetRotate(const float* q) {
 
 // rows into the rw matrix, then RwMatrixUpdate; returns rw
 // 0x5b23e0
-float* CMatrix::Func_5b23e0(float* rw) {
+float* CMatrix::CopyToRwMatrix(float* rw) {
     *(CVector*)&rw[0] = right;
     *(CVector*)&rw[4] = up;
     *(CVector*)&rw[8] = at;
@@ -954,14 +954,14 @@ void CQuaternion::SlerpWithComputedTheta(const CQuaternion* a, const CQuaternion
 }
 
 // 0x5b3160
-void CVector::Func_5b3160(CMatrix* p0, CVector* p1) {
+void CVector::FromMultiply(CMatrix* p0, CVector* p1) {
     x = p0->right.x * p1->x + p0->pos.x + p0->up.x * p1->y + p0->at.x * p1->z;
     y = p0->right.y * p1->x + p0->pos.y + p0->up.y * p1->y + p0->at.y * p1->z;
     z = p0->right.z * p1->x + p0->pos.z + p0->up.z * p1->y + p0->at.z * p1->z;
 }
 
 // 0x5b31c0
-void CVector::Func_5b31c0(CMatrix* p0, CVector* p1) {
+void CVector::FromMultiply3x3(CMatrix* p0, CVector* p1) {
     x = p0->up.x * p1->y + p0->right.x * p1->x + p0->at.x * p1->z;
     y = p0->right.y * p1->x + p0->up.y * p1->y + p0->at.y * p1->z;
     z = p0->right.z * p1->x + p0->up.z * p1->y + p0->at.z * p1->z;
@@ -1050,7 +1050,7 @@ extern float g_9434d0;            // 0x9434d0
 float g_c412f0 = g_9434d0 * 10.0; // 0xc412f0
 
 // 0x5b13f0
-void CMatrix::Func_5b13f0(float angle) {
+void CMatrix::RotateX(float angle) {
     float c = (float)cos(angle);
     float s = (float)sin(angle);
     float t[8];
@@ -1073,7 +1073,7 @@ void CMatrix::Func_5b13f0(float angle) {
 }
 
 // 0x5b1ab0
-void CMatrix::Func_5b1ab0(CVector v) {
+void CMatrix::ForceUpVector(CVector v) {
     float param_2 = v.x;
     float param_3 = v.y;
     float param_4 = v.z;
@@ -1202,6 +1202,6 @@ void CCompressedMatrix::Decompress(CMatrix* m) {
     param_2[0xc] = *param_1;
     param_2[0xd] = param_1[1];
     param_2[0xe] = param_1[2];
-    ((CMatrix*)(param_2))->Func_5b1920();
+    ((CMatrix*)(param_2))->Reorthogonalise();
     return;
 }

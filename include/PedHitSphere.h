@@ -1,6 +1,6 @@
 #pragma once
 // name inferred from behaviour (gta-reversed has no name for it): one entry per hit bone of a ped, used to build
-// the ped's hit col model (CPedModelInfo::Func_4d1040, src/unit_4ce300.cpp). The table is gPedHitSpheres_9162f4[12].
+// the ped's hit col model (CPedModelInfo::CreateHitColModelSkinned, src/unit_4ce300.cpp). The table is gPedHitSpheres_9162f4[12].
 struct PedHitSphere {
     int bone;   // +0x0 hierarchy bone id
     int piece;  // +0x4 body piece

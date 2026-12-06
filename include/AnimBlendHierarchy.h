@@ -18,7 +18,7 @@ public:
     bool MoveMemory_4d9cc0();
     void Func_4d9d70();
     __declspec(noinline) void Func_4d9e50(); // 0x4d9e50
-    void Func_4d9db0();                      // 0x4d9db0
+    void RemoveAnimSequences();                      // 0x4d9db0 (gta-reversed, by behaviour)
     CAnimBlendSequence* Func_4d8aa0(int a0); // 0x4d8aa0 &seqs[a0]
     void Func_4dd8c0(int a0);                // 0x4dd8c0
     void Func_4dd920(int a0);                // 0x4dd920

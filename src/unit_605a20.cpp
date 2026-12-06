@@ -38,7 +38,7 @@ void CPedTaskPair::Flush() {
 }
 
 // 0x605af0
-void CPedAttractor::Func_605af0(int a0, char a1, float* out) {
+void CPedAttractor::ComputeAttractTime(int a0, char a1, float* out) {
     if (a1) {
         *out = m_AchieveQueueShuffleTime;
         return;
@@ -47,12 +47,12 @@ void CPedAttractor::Func_605af0(int a0, char a1, float* out) {
 }
 
 // 0x605b20
-float CPedAttractor::Func_605b20() {
+float CPedAttractor::ComputeDeltaPos() {
     return (float)((float)(-m_DeltaPos) + (m_DeltaPos - (float)(-m_DeltaPos)) * (float)(rand() / 32767.0));
 }
 
 // 0x605b70
-float CPedAttractor::Func_605b70() {
+float CPedAttractor::ComputeDeltaHeading() {
     return (float)((float)(-m_DeltaHeading) + (m_DeltaHeading - (float)(-m_DeltaHeading)) * (float)(rand() / 32767.0));
 }
 
@@ -67,7 +67,7 @@ void CPedShelterAttractor::ComputeAttractHeading(int a0, int a1) {
 }
 
 // 0x605c10
-void Func_605c10(CVector* v, CMatrix* m, CVector* out) { out->Func_5b3160(m, v); }
+void Func_605c10(CVector* v, CMatrix* m, CVector* out) { out->FromMultiply(m, v); }
 
 // 0x605d30 target: ??A?$vector@PAVCPed@@V?$allocator@PAVCPed@@@std@@@std@@QAEAAPAVCPed@@I@Z
 

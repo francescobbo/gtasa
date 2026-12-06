@@ -740,7 +740,7 @@ void CPedIntelligence::FlushImmediately(bool setDefault) {
     if (group) {
         CPedGroup* g = FindPedGroupOf(ped);
         if (g && !ped->IsPlayer()) {
-            g->intel.Func_6145e0(ped);
+            g->intel.ComputeDefaultTasks(ped);
             tm->SetTask(group, 3, 0);
         } else
             delete group;
@@ -1405,8 +1405,8 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
     char* box = veh->GetColModel();
     CMatrixLink* m = veh->m_matrix;
     CVector wmin, wmax;
-    wmin.Func_5b3160(m, (CVector*)box);
-    wmax.Func_5b3160(m, (CVector*)(box + 0xc));
+    wmin.FromMultiply(m, (CVector*)box);
+    wmax.FromMultiply(m, (CVector*)(box + 0xc));
     CVector at = m->at;
     float d1 = -(at.y * wmax.y + at.x * wmax.x + at.z * wmax.z);
     CVector na;
@@ -1467,7 +1467,7 @@ bool CPedAcquaintanceScanner::Func_61ff50(CPed* ped) {
     if (r) {
         CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
         if (ev && ev->GetEventType() == 0x24) {
-            if (!((CPedIntelligence*)ped->m_intelligence)->m_nDmNumPedsToScan || !((CEventEditableResponse*)ev)->Func_4bd550(ped, 0x6a4))
+            if (!((CPedIntelligence*)ped->m_intelligence)->m_nDmNumPedsToScan || !((CEventEditableResponse*)ev)->ComputeResponseTaskOfType(ped, 0x6a4))
                 return false;
             if (!((CPedIntelligence*)ped->m_intelligence)->FindRespectedFriendInInformRange())
                 return false;
@@ -1862,7 +1862,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             } else if (op->IsPlayer()) {
                 CEventPedCollisionWithPlayer ev(ped->m_collisionPiece, d8, (CPed*)e, normal, point, (short)mode, (short)r);
                 events->Add(&ev, 0);
-                ((CPedIntelligence*)ped->m_intelligence)->Func_422240(1);
+                ((CPedIntelligence*)ped->m_intelligence)->IncrementAngerAtPlayer(1);
                 ped->Say(0x1c, 0, 1.0f, 0, 0, 0);
                 if (ped->m_acquaintance.GetAcquaintances(4) & GetPedTypeBit(op->m_pedType)) {
                     char h[0x20];
@@ -1890,7 +1890,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             } else if (ped->IsPlayer()) {
                 CEventPedCollisionWithPlayer ev(ped->m_collisionPiece, d8, ped, &n, point, (short)mode, (short)r);
                 oe->Add(&ev, 0);
-                ((CPedIntelligence*)op->m_intelligence)->Func_422240(1);
+                ((CPedIntelligence*)op->m_intelligence)->IncrementAngerAtPlayer(1);
                 if (op->m_acquaintance.GetAcquaintances(4) & GetPedTypeBit(ped->m_pedType)) {
                     // kept: the real CEventAcquaintancePedHate here makes Func_620a50 worse (24.4% -> 22.3%)
                     char h[0x20];
@@ -2552,7 +2552,7 @@ void CPedIntelligence::SetTaskDuckSecondary(int param_2) {
         CTaskSimpleUseGun* c = (CTaskSimpleUseGun*)((tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
                                                       ? tm->GetTaskSecondary(0)
                                                       : 0);
-        c->Func_63dcc0(*(CPed**)this);
+        c->ClearAnim(*(CPed**)this);
     }
     ((CTaskSimple*)tm->GetTaskSecondary(1))->ProcessPed(*(CPed**)this);
 }
@@ -2572,7 +2572,7 @@ void CPedIntelligence::ClearTaskDuckSecondary() {
             CTaskSimpleUseGun* c = (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
                                       ? (CTaskSimpleUseGun*)tm->GetTaskSecondary(0)
                                       : 0;
-            c->Func_63dcc0(*(CPed**)this);
+            c->ClearAnim(*(CPed**)this);
         }
     }
 }

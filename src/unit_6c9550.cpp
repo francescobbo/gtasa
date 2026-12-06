@@ -78,9 +78,9 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
     members.Empty();
     placed.Empty();
     CFormation::m_Destinations.Func_6c7e40();
-    members.Func_6c7d40(&intel->group->membership);
+    members.BuildListFromGroup_NoLeader(&intel->group->membership);
     if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
-        members.Func_6c8310();
+        members.RemovePedsThatDontListenToPlayer();
     if (g_ca70b4 || (target && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0())) {
         placed.Func_6c8480(&members);
         CVector* p = Pos_6c9(target);
@@ -189,9 +189,9 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(int a0) {
     timer.start = gTimeMs;
     timer.length = 3000;
     timer.set = true;
-    members.Func_6c7d40(&intel->group->membership);
+    members.BuildListFromGroup_NoLeader(&intel->group->membership);
     if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
-        members.Func_6c8310();
+        members.RemovePedsThatDontListenToPlayer();
     members.Func_6c83b0(m_PedTypeToAttack);
     CFormation::m_DestinationPeds.BuildListOfPedsOfPedType(m_PedTypeToAttack);
     CFormation::DistributeDestinations_PedsToAttack(&members);

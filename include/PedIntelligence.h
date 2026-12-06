@@ -21,12 +21,12 @@ public:
     void ProcessFirst();                      // 0x623990 stuck counter, stuck check and collision events (name from gta-reversed, same behaviour)
     void Process();                              // 0x624900 the scanners, the event handler and the task manager each frame (name from gta-reversed)
     void Func_6513a0(char a0, char a1, char a2); // 0x6513a0
-    void Func_422240(char a);                    // 0x422240 the +0x174 block's 0x4221e0
+    void IncrementAngerAtPlayer(char a);                    // 0x422240 the +0x174 block's 0x4221e0 (gta-reversed, by behaviour)
     void FlushIntelligence();                     // 0x61e1a0 tasks, events and scanners reset at once
     CTask* Func_468400(int type);                // 0x468400
     void Func_6355b0(CTask* t);                  // 0x6355b0 the task manager's (+4) secondary slot 5
-    void Func_624c90(void* t);                   // 0x624c90 the task manager's (+4) Func_6ad9e0 of the argument
-    void Func_624ca0(int e);                     // 0x624ca0 the event group's (+0x68) Func_4b2db0 of the argument
+    void Func_624c90(void* t);                   // 0x624c90 the task manager's (+4) HasTaskSecondary of the argument
+    void Func_624ca0(int e);                     // 0x624ca0 the event group's (+0x68) HasEvent of the argument
     CTask* FindTaskByType_410760(int type);      // 0x410760 the task manager's (+4) FindTaskByType
     void SetSecondaryTask0(CTask* task);         // 0x46f350
     void SetSecondaryTask4(CTask* task);         // 0x46f370
@@ -56,7 +56,7 @@ public:
     CTask* GetTaskUseGun();               // 0x61d310 primary slot 0 if type 0x3f9
     CTask* GetTaskHold(char a);         // 0x61d390
     CTask* GetTaskThrow();               // 0x61d350
-    void Func_4c1560(class CEvent* e);  // 0x4c1560 slot 5 on every primary task (the task manager's Func_6adb60)
+    void Func_4c1560(class CEvent* e);  // 0x4c1560 slot 5 on every primary task (the task manager's StopTimers)
     void Func_4c15f0(class CEvent* e);  // 0x4c15f0 the event group's Remove
     void Func_4c1610(bool onlyScript);  // 0x4c1610 the event group's RemoveInvalidEvents
     void ClearTaskDuckSecondary();                 // 0x61d740

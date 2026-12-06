@@ -26,11 +26,11 @@ void* CTaskComplexWander::ControlSubTask(void* ped) {
     if ((self->flags & 4) && m_pSubTask->GetTaskType() == 900) {
         self->flags &= ~4;
         CVector target;
-        self->Func_693780((CPed*)ped, &target, &self->node);
+        self->ComputeTargetPos((CPed*)ped, &target, &self->node);
         ((CTaskSimpleGoTo*)m_pSubTask)->Func_66a600(&target, g_8a1e20, 0);
         sub = m_pSubTask;
     } else {
-        self->Func_69f7d0((CPed*)ped);
+        self->ScanForBlockedNodes((CPed*)ped);
         self->ScanForStuff(ped);
     }
     if (m_pSubTask->GetTaskType() == 900) {
@@ -53,7 +53,7 @@ void* CTaskComplexWanderCop::ControlSubTask(void* p) {
     CTask* sub = m_pSubTask;
     if (ped->m_pedType != 6)
         return CTaskComplexWander::ControlSubTask(ped);
-    if (Func_694990(ped)) {
+    if (ShouldPursuePlayer(ped)) {
         if (field_4c) {
             if (field_4d) {
                 field_44 = gTimeMs;

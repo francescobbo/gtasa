@@ -377,7 +377,7 @@ void CAutomobile::Render() {
 }
 
 // 0x6d0b50
-void CAutomobile::Func_6d0b50(CAutomobile* p0) {
+void CAutomobile::CustomCarPlate_BeforeRenderingStart(CAutomobile* p0) {
     // sic: p0's m_references (+0x24) is read as an RW object (the asm does the same)
     int* a = (int*)p0->m_references;
     if (a) {
@@ -510,7 +510,7 @@ void CAutomobile::BoostJumpControl() {
     CPed* d = this->m_driver;
     if (!d || !d->IsPlayer() || !((CPlayerPed*)this->m_driver)->GetPad())
         return;
-    if (!((CPad*)((CPlayerPed*)this->m_driver)->GetPad())->Func_550910())
+    if (!((CPad*)((CPlayerPed*)this->m_driver)->GetPad())->HornJustDown())
         return;
     // sic: the same wheel four times
     if (!(this->m_fWheelsSuspensionCompression[0] < 1.0f && this->m_fWheelsSuspensionCompression[0] < 1.0f && this->m_fWheelsSuspensionCompression[0] < 1.0f && this->m_fWheelsSuspensionCompression[0] < 1.0f))
@@ -565,7 +565,7 @@ void CAutomobile::NitrousControl(int a0) {
         this->m_nNitroBoosts = 0;
     } else if (this->m_fTireTemperature == 1.0f && this->m_nNitroBoosts > 0) {
         if ((m_typeStatus & 0xf8) != 0x18 &&
-            (!pad || !pad->Func_5509a0() || pad->Func_5507b0() || pad->Func_5507f0() || pad->Func_550850()))
+            (!pad || !pad->Func_5509a0() || pad->GetLookLeft() || pad->GetLookRight() || pad->GetLookBehindForCar()))
             goto killFx;
         {
             signed char c = this->m_nNitroBoosts;
@@ -890,10 +890,10 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
             int state = AF(int, 0x968 + 4 * w);
             CVehicle* vw = this;
             if (((CDamageManager*)((char*)this + 0x5a0))->GetWheelStatus(w) == 1)
-                vw->Func_710d00(&fwd, &right, &speeds[w], &points[w], this->m_nNumContactWheels, thrust, brake * brakeBias,
+                vw->ProcessWheel(&fwd, &right, &speeds[w], &points[w], this->m_nNumContactWheels, thrust, brake * brakeBias,
                                 adh * this->m_damageManager.m_fWheelDamageEffect * tracBias, (unsigned char)w, &AF(float, 0x858 + 4 * w), &state, 1);
             else
-                vw->Func_710d00(&fwd, &right, &speeds[w], &points[w], this->m_nNumContactWheels, thrust, brake * brakeBias,
+                vw->ProcessWheel(&fwd, &right, &speeds[w], &points[w], this->m_nNumContactWheels, thrust, brake * brakeBias,
                                 adh * tracBias, (unsigned char)w, &AF(float, 0x858 + 4 * w), &state, 0);
             if (!driven || 0.0 <= this->m_gasPedal || state != 1)
                 AF(int, 0x968 + 4 * w) = state;
@@ -1472,7 +1472,7 @@ void CAutomobile::VehicleDamage(float imp, unsigned short piece, CEntity* by, CV
         }
     } else {
         char out = 0;
-        if (!((CVehicle*)this)->Func_70b260(by, weapon, &out))
+        if (!((CVehicle*)this)->CanVehicleBeDamaged(by, weapon, &out))
             return;
     }
     if (by && (by->m_typeStatus & 7) == 1) {
@@ -1638,7 +1638,7 @@ notBuilding:
                 CEventVehicleDamageCollision ev(a, b, 0x31);
                 char* intel = (char*)a->m_driver->m_intelligence;
                 ((CEventGroup*)(intel + 0x68))->Add((CEvent*)(&ev), 0);
-                ((CVehicle*)this)->Func_70f7b0(a->m_driver);
+                ((CVehicle*)this)->ReactToVehicleDamage(a->m_driver);
             }
             if (imp > 5.0f) {
                 CEntity* o = (this->m_collisionEntity);
@@ -1805,7 +1805,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
                 break;
         }
     }
-    component->Func_5b6210(m_modelIndex);
+    component->RefModelInfo(m_modelIndex);
 
     void* frame = RwFrameCreate_824c20();
     atomic = RpAtomicClone(atomic);
@@ -1825,7 +1825,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     component->m_objectFlags = (component->m_objectFlags & ~1u) | 0x80;
     component->m_nCarColor[0] = this->m_nPrimaryColor;
     component->m_nCarColor[1] = this->m_nSecondaryColor;
-    component->Func_5b6230((int)(intptr_t)this->m_pRemapTexture, this->m_nPreviousRemapTxd);
+    component->SetRemapTexture((int)(intptr_t)this->m_pRemapTexture, this->m_nPreviousRemapTxd);
 
     ++gNumTempObjects;
     if (gNumTempObjects > 20)
@@ -2301,13 +2301,13 @@ steered:
         scale = scale * 3.0;
     m.Func_5b1350(size * scale, size, size);
     if (this->m_nVehicleSubType == 3) {
-        m.Func_5b16b0(0.0f, 0.0f, steer);
+        m.Rotate(0.0f, 0.0f, steer);
     } else if (((CDamageManager*)((char*)this + 0x5a0))->GetWheelStatus(w) == 1) {
         float spin = AF(float, 0x828 + w * 4) * side;
         float wobble = (float)sin(spin) * 0.30000001192092896 + steer;
-        m.Func_5b16b0(spin, 0.0f, wobble);
+        m.Rotate(spin, 0.0f, wobble);
     } else {
-        m.Func_5b16b0(AF(float, 0x828 + w * 4) * side, 0.0f, steer);
+        m.Rotate(AF(float, 0x828 + w * 4) * side, 0.0f, steer);
     }
     unsigned mf;
     if ((this->m_autoFlags & 0x80) || (this->m_nHandlingFlags & 0x20000) || ((mf = this->m_pHandling->m_nModelFlags) & 0x20000) && front || (mf & 0x200000) && rear) {
@@ -2317,11 +2317,11 @@ steered:
         float dz = AF(float, 0x838 + w * 4) - AF(float, 0x838 + other * 4);
         float t = dz * (side * -1.0);
         float ang = atan2(t, half + half);
-        m.Func_5b14e0(ang);
+        m.RotateY(ang);
     } else if ((gCheat_9e0c7a || m_modelIndex == 0x21b) && AF(float, 0x7e4 + w * 4) < 1.0f && !(this->m_vehicleFlagBytes[3] & 0x40)) {
         // wheels on water: tilted flat, with a splash
         if (!(a1 & 4))
-            m.Func_5b14e0(side * -HALF_PI);
+            m.RotateY(side * -HALF_PI);
         if (!(a1 & 8)) {
             CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.2f, 0.5f, 0.0f, 0.05f);
             CVector cp = AF(CVector, 0x724 + w * 0x2c);
@@ -2359,9 +2359,9 @@ steered:
         else if (v > 1.0f)
             v = 1.0f;
         if ((front && (mf & 0x80000)) || (rear && (mf & 0x800000)))
-            m.Func_5b14e0(-(float)asin(v));
+            m.RotateY(-(float)asin(v));
         else
-            m.Func_5b14e0((float)asin(v));
+            m.RotateY((float)asin(v));
     }
     m.pos.x += pos.x;
     m.pos.y += pos.y;
@@ -2651,14 +2651,14 @@ void CAutomobile::PreRender() {
     id = m_modelIndex;
     if (id != 0x1b9 && id != 0xfffe && id != 0x1b0 && !((this->m_vehicleLowerFlagBytes[0]) & 0x80) && Func_70b040() != 3)
         veh->DoVehicleLights(m_matrix, (m_modelIndex == 0x214 || m_modelIndex == 0x1d7) ? 0 : 3);
-    if ((CAutomobile*)FindPlayerVehicle(-1, false) != this || !gCamera.Func_5175f0())
+    if ((CAutomobile*)FindPlayerVehicle(-1, false) != this || !gCamera.GetLookingForwardFirstPerson())
         UpdateBmxVehicleShadow(this, (((this->m_vehicleLowerFlagBytes[0]) & 0x80) && this->m_nVehicleSubType != 0) ? 4 : 0);
     CMatrix m;
     m.m_attached = 0;
     m.m_ownsAttached = 0;
     char* mi = ((char*)gModelInfos[m_modelIndex]);
     if (m_modelIndex == 0x1b0)
-        veh->Func_715b80(this->m_aCarNodes[16], 2, this->m_fDoomVerticalRotation, true);
+        veh->SetComponentRotation(this->m_aCarNodes[16], 2, this->m_fDoomVerticalRotation, true);
     bool rearOnly = (this->m_pHandling->m_nModelFlags & 0x2000000) != 0;
     // the rolling directions of the front (steered) and rear wheels
     float c = cos(this->m_steerAngle);
@@ -2711,7 +2711,7 @@ void CAutomobile::PreRender() {
                 dir = &rearDir;
                 r = *(float*)(mi + 0x44) * 0.5;
             }
-            AF(float, 0x848 + 4 * i) = this->Func_70b200(AF(int, 0x968 + 4 * i), dir, &wheelSpeed[i], r);
+            AF(float, 0x848 + 4 * i) = this->ProcessWheelRotation(AF(int, 0x968 + 4 * i), dir, &wheelSpeed[i], r);
             AF(float, 0x828 + 4 * i) = AF(float, 0x848 + 4 * i) * gTimeStep + AF(float, 0x828 + 4 * i);
         }
     }
@@ -2750,7 +2750,7 @@ void CAutomobile::PreRender() {
             rot[m_swingingChassis.m_axis] = a;
             m.SetRotateXYZ(rot[0], rot[1], rot[2]);
             if (m_modelIndex == 0x220)
-                m.Func_5b13f0((float)this->m_wMiscComponentAngle * -9.999999747378752e-05);
+                m.RotateX((float)this->m_wMiscComponentAngle * -9.999999747378752e-05);
             m.pos.x += pos.x;
             m.pos.y += pos.y;
             m.pos.z += pos.z;
@@ -2770,8 +2770,8 @@ void CAutomobile::PreRender() {
     switch (m_modelIndex) {
         case 0x1a8: {
             float f = fabs(this->m_gasPedal) > 0.0f ? (float)(gTimeStep * 0.5) : (float)(gTimeStep * 0.30000001192092896);
-            veh->Func_715b80(this->m_aCarNodes[20], 1, f, false);
-            veh->Func_715b80(this->m_aCarNodes[24], 1, (float)(f * 1.5), false);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 1, f, false);
+            veh->SetComponentRotation(this->m_aCarNodes[24], 1, (float)(f * 1.5), false);
             GetColModel(); // sic: unused
             char* lines = *(char**)(col + 0x10);
             // nodes 21 / 22 tilted to the suspension heights
@@ -2791,22 +2791,22 @@ void CAutomobile::PreRender() {
             break;
         }
         case 0x1e6:
-            veh->Func_715b80(this->m_aCarNodes[20], 0, (float)this->m_wMiscComponentAngle * 0.00019999999494757503, true);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 0, (float)this->m_wMiscComponentAngle * 0.00019999999494757503, true);
             break;
         case 0x20c:
             if ((this->m_typeStatus & 0xf8) == 0x28)
                 break;
-            veh->Func_715b80(this->m_aCarNodes[20], 0, -(PI / 18.0f), true);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 0, -(PI / 18.0f), true);
             this->m_fPropRotate = ((float)this->m_wMiscComponentAngle / (float)g_94a404 + 0.5) * 0.019999999552965164 * gTimeStep + this->m_fPropRotate;
-            veh->Func_715b80(m_aCarNodes[21], 1, this->m_fPropRotate, true);
-            veh->Func_715b80(m_aCarNodes[21], 0, -(PI / 18.0f), false);
+            veh->SetComponentRotation(m_aCarNodes[21], 1, this->m_fPropRotate, true);
+            veh->SetComponentRotation(m_aCarNodes[21], 0, -(PI / 18.0f), false);
             break;
         case 0x1bb:
-            veh->Func_715b80(this->m_aCarNodes[20], 0, (float)this->m_wMiscComponentAngle * -9.999999747378752e-05, true);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 0, (float)this->m_wMiscComponentAngle * -9.999999747378752e-05, true);
             break;
         case 0x20d: {
             float a = (float)this->m_wMiscComponentAngle * g_94a3fc / (float)g_94a3f4;
-            veh->Func_715b80(this->m_aCarNodes[20], 0, a, true);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 0, a, true);
             CAutomobile* tw = (CAutomobile*)this->m_pVehicleBeingTowed;
             if (tw) {
                 // the tow arm aimed at the towed vehicle's hitch
@@ -2821,12 +2821,12 @@ void CAutomobile::PreRender() {
                 p1.z = p1.z - p2.z;
                 CMatrixLink* tm = m_matrix;
                 float u = (tm->up.y * p1.y + tm->up.x * p1.x + tm->up.z * p1.z) / g_94a400;
-                veh->Func_715b80(m_aCarNodes[21], 0, (float)asin(u) + a, true);
+                veh->SetComponentRotation(m_aCarNodes[21], 0, (float)asin(u) + a, true);
                 tm = m_matrix;
                 float r = -(tm->right.y * p1.y + tm->right.x * p1.x + tm->right.z * p1.z) / g_94a400;
-                veh->Func_715b80(m_aCarNodes[21], 1, (float)asin(r), false);
+                veh->SetComponentRotation(m_aCarNodes[21], 1, (float)asin(r), false);
             } else {
-                veh->Func_715b80(m_aCarNodes[21], 0, -a, true);
+                veh->SetComponentRotation(m_aCarNodes[21], 0, -a, true);
                 if (m_panels[0].field_0 == 0x15) {
                     m.Attach(this->m_aCarNodes[21]->modelling, false);
                     m.at.y = m_panels[0].field_8 + m.at.y;
@@ -2837,7 +2837,7 @@ void CAutomobile::PreRender() {
             break;
         }
         case 0x213:
-            veh->Func_715b80(this->m_aCarNodes[20], 0, (float)this->m_wMiscComponentAngle * g_94a3fc / (float)g_94a3f4, true);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 0, (float)this->m_wMiscComponentAngle * g_94a3fc / (float)g_94a3f4, true);
             break;
         case 0x212:
             if (this->m_aCarNodes[20]) {
@@ -2858,7 +2858,7 @@ void CAutomobile::PreRender() {
             if (w < 0.0)
                 w = 0.0f;
             this->m_fPropRotate = this->m_fPropRotate - w * gTimeStep;
-            veh->Func_715b80(m_aCarNodes[21], 0, this->m_fPropRotate, true);
+            veh->SetComponentRotation(m_aCarNodes[21], 0, this->m_fPropRotate, true);
             CVector q;
             ((CVehicleModelInfo*)mi)->GetWheelPosn(0, &q, false);
             m.Attach(this->m_aCarNodes[20]->modelling, false);
@@ -2869,8 +2869,8 @@ void CAutomobile::PreRender() {
             float pitch = -(float)atan2(h, y);
             float qx = fabs(q.x);
             float roll = (float)atan2(d, qx + qx);
-            veh->Func_715b80(this->m_aCarNodes[20], 0, (float)(pitch + PI), true);
-            veh->Func_715b80(this->m_aCarNodes[20], 1, roll, false);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 0, (float)(pitch + PI), true);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 1, roll, false);
             float s = 0.0f;
             cm = m_matrix;
             if (0.0f < cm->at.z && !this->m_nGettingInFlags && !this->m_nGettingOutFlags) {
@@ -2882,7 +2882,7 @@ void CAutomobile::PreRender() {
             }
             float k = (float)pow(g_94a514, gTimeStep);
             this->m_fDoomVerticalRotation = (1.0f - k) * s + this->m_fDoomVerticalRotation * k;
-            veh->Func_715b80(this->m_aCarNodes[1], 1, this->m_fDoomVerticalRotation, true);
+            veh->SetComponentRotation(this->m_aCarNodes[1], 1, this->m_fDoomVerticalRotation, true);
             break;
         }
         case 0x238:
@@ -2900,20 +2900,20 @@ void CAutomobile::PreRender() {
                 }
             }
             float f = fabs(this->m_gasPedal) > 0.0f ? (float)(gTimeStep * 0.5) : (float)(gTimeStep * 0.30000001192092896);
-            veh->Func_715b80(this->m_aCarNodes[24], 1, f, false);
+            veh->SetComponentRotation(this->m_aCarNodes[24], 1, f, false);
             break;
         }
         case 0x1b0:
         case 0x259:
-            veh->Func_715b80(this->m_aCarNodes[20], 2, this->m_fDoomVerticalRotation, true);
-            veh->Func_715b80(m_aCarNodes[21], 0, this->m_fDoomHorizontalRotation, true);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 2, this->m_fDoomVerticalRotation, true);
+            veh->SetComponentRotation(m_aCarNodes[21], 0, this->m_fDoomHorizontalRotation, true);
             break;
         case 0x197:
-            veh->Func_715b80(this->m_aCarNodes[20], 0, this->m_fDoomHorizontalRotation, true);
-            veh->Func_715b80(this->m_aCarNodes[20], 2, this->m_fDoomVerticalRotation, false);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 0, this->m_fDoomHorizontalRotation, true);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 2, this->m_fDoomVerticalRotation, false);
             break;
         case 0x1dd:
-            veh->Func_715b80(this->m_aCarNodes[20], 0, this->m_fPropRotate, true);
+            veh->SetComponentRotation(this->m_aCarNodes[20], 0, this->m_fPropRotate, true);
             break;
     }
     if (m_modelIndex == 0x1ef || ((this->m_nHandlingFlags & 0x10000) && (this->m_nHandlingFlags & 0x20000) && this->m_nVehicleSubType == 0)) {
@@ -3766,7 +3766,7 @@ void CAutomobile::ProcessControl() {
     VehicleDamage(0.0f, 0, 0, 0, 0, 0x31);
     status = m_typeStatus >> 3;
     if (status == 0 && (m_modelIndex == 0x197 || m_modelIndex == 0x259)) {
-        Func_75bf90(0);
+        FireTruckControl(0);
     } else if (m_modelIndex == 0x1b0 || m_modelIndex == 0x234) {
         TankControl();
     } else if (m_modelIndex == 0x1bb || m_modelIndex == 0x1e6 || m_modelIndex == 0x196 || m_modelIndex == 0x20c || m_modelIndex == 0x250 || m_modelIndex == 0x212) {
@@ -3775,7 +3775,7 @@ void CAutomobile::ProcessControl() {
     } else if (m_modelIndex == 0x20d || m_modelIndex == 0x213) {
         TowTruckControl();
     } else if (m_nHandlingFlags & 0x20000) {
-        Func_6ce1a0();
+        HydraulicControl();
     } else if ((gCheat || (flags & 0x10)) && status == 0 &&
                ((CVector*)m_moveSpeed)->MagnitudeSqr() > 0.2f * 0.2f) {
         BoostJumpControl();
@@ -4439,7 +4439,7 @@ flagsDone:
                 short m = m_modelIndex;
                 int type = this->m_nVehicleSubType;
                 if ((m_typeStatus & 0xf8) == 0 && type != 3 && (m == 0x21b || type != 4) && m != 0x259 && m != 0x1b0)
-                    this->Func_775260();
+                    this->DoDriveByShootings();
                 // centre of mass height: shifted by the pad after a while in the air
                 unsigned airTime = gPlayerInfos[gPlayerIndex].m_nCarLess3WheelCounter;
                 tHandlingData* hd = this->m_pHandling;
@@ -4540,7 +4540,7 @@ flagsDone:
             this->m_NumDriveWheelsOnGroundLastFrame = this->m_NumDriveWheelsOnGround;
             this->m_wheelCountPair = 0x404;
             this->m_pHandling->m_transmissionData.CalcGear(speed, this->m_currentGear);
-            float v = this->Func_70b200(0, &m_matrix->up, (CVector*)m_moveSpeed, 0.35f);
+            float v = this->ProcessWheelRotation(0, &m_matrix->up, (CVector*)m_moveSpeed, 0.35f);
             this->m_wheelRotation[0] = v + this->m_wheelRotation[0];
             this->m_wheelRotation[1] = v + this->m_wheelRotation[1];
             this->m_wheelRotation[2] = v + this->m_wheelRotation[2];

@@ -2515,7 +2515,7 @@ void RenderSunReflection() {
 // the entity's light 2d effects: coronas (with flashing patterns, day/night flags), point lights and
 // static light shadows; sun-glare effects (type 4) add a sun-coloured corona when facing the sun
 // 0x731390
-void CEntity::Func_731390() {
+void CEntity::ProcessLightsForEntity() {
     CEntity* e = (CEntity*)this;
     CEntity* eb = (CEntity*)((char*)this);
     float night = Func_72f4d0();

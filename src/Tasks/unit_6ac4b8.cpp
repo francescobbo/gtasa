@@ -70,7 +70,7 @@ CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4
 }
 
 // 0x6ac610
-bool CTaskSimpleClimb::Func_6ac610(void* ped, CVector* pos, float heading) {
+bool CTaskSimpleClimb::TestForVault(void* ped, CVector* pos, float heading) {
     CVector p = *pos;
     p.x = p.x - sinf(heading) * g_948e0c_6ac;
     p.y = cosf(heading) * g_948e0c_6ac + p.y;
@@ -294,8 +294,8 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
 
     CAnimBlendAssociation*& anim = this->m_Anim;
     if (!anim || self[9] != 0) {
-        climb->Func_6a99f0(p);
-        climb->Func_6a5a30(p);
+        climb->StartAnim(p);
+        climb->StartSpeech(p);
     }
 
     float heading = this->m_HandholdHeading;
@@ -425,7 +425,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             ped->m_vecMoveSpeed.z += targetVel.z;
 
             if ((anim->flags & 1) == 0 && self[0xd] == 3) {
-                if (!climb->Func_6ac610(p, &climbPos, heading)) {
+                if (!climb->TestForVault(p, &climbPos, heading)) {
                     anim->flags |= 1;
                 } else {
                     self[0xd] = 5;
@@ -478,11 +478,11 @@ check_finish:
                 float dur = anim->hier->totalTime;
                 if (dur <= tNext) {
                     if (!self[0xb] && (!pad || !pad->Func_551180())) {
-                        climb->Func_6a99f0(p);
+                        climb->StartAnim(p);
                     } else {
                         self[0xd]++;
                         self[9] = 1;
-                        climb->Func_6a99f0(p);
+                        climb->StartAnim(p);
                     }
                 }
                 break;
@@ -524,7 +524,7 @@ check_finish:
             if (!Func_6ac6c0(p, &climbPos, heading)) {
                 MakeAbortable(p, 1, 0);
             }
-        } else if (self[0xd] == 3 && curState < 3 && climb->Func_6ac610(p, &climbPos, heading)) {
+        } else if (self[0xd] == 3 && curState < 3 && climb->TestForVault(p, &climbPos, heading)) {
             self[0xd] = 5;
         }
     }
@@ -618,7 +618,7 @@ CTask* CTaskManager::FindTaskByTypeInSlot(int slot, int type) {
 CTask* CTaskManager::GetTaskSecondary(int slot) { return secondary[slot]; }
 
 // 0x6ad9e0
-bool CTaskManager::Func_6ad9e0(CTask* t) {
+bool CTaskManager::HasTaskSecondary(CTask* t) {
     bool found = false;
     for (int i = 0; i < 6; i++)
         if (t == secondary[i]) {
@@ -685,7 +685,7 @@ CTask* Func_6adb30(CTask* t) {
 
 // the chain of first sub tasks down to a simple task
 // 0x6adb60
-void CTaskManager::Func_6adb60(void* p) {
+void CTaskManager::StopTimers(void* p) {
     for (int i = 0; i < 5; i++) {
         CTask* t = primary[i];
         if (t)

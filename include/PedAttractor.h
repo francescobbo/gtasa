@@ -22,18 +22,18 @@ public:
     virtual void ComputeAttractPos(int a0, int a1);       // 0x6069e0
     virtual void ComputeAttractHeading(int a0, int a1);   // 0x606b00
     virtual bool BroadcastDeparture(int a0);              // 0x60aee0 the ped leaves the queue (+0x1c); the others move up
-    void Func_605af0(int a0, char a1, float* out);        // 0x605af0 *out = a1 ? field_48 : field_44 (+0x44/+0x48/+0x54/+0x58 are the ctor args f44/f48/f54/f58)
-    float Func_605b20();                                  // 0x605b20 rand() in [-field_54, field_54]
-    float Func_605b70();                                  // 0x605b70 rand() in [-field_58, field_58]
-    bool Func_606980(class CPed* ped);                    // 0x606980 ped is in +0xc or the queue (+0x1c)
+    void ComputeAttractTime(int a0, char a1, float* out);        // 0x605af0 *out = a1 ? field_48 : field_44 (+0x44/+0x48/+0x54/+0x58 are the ctor args f44/f48/f54/f58) (gta-reversed, by behaviour)
+    float ComputeDeltaPos();                                  // 0x605b20 rand() in [-field_54, field_54] (gta-reversed, by behaviour)
+    float ComputeDeltaHeading();                                  // 0x605b70 rand() in [-field_58, field_58] (gta-reversed, by behaviour)
+    bool IsRegisteredWithPed(class CPed* ped);                    // 0x606980 ped is in +0xc or the queue (+0x1c) (gta-reversed, by behaviour)
     int Func_606bd0(class CPed* ped);                     // 0x606bd0 ped's index in the queue (+0x1c), -1
-    class CPed* Func_606c10();                            // 0x606c10 the queue's head (+0x1c), 0 when empty
-    void Func_606c50();                                   // 0x606c50 clears every +0x2c entry (deletes its task)
+    class CPed* GetHeadOfQueue();                            // 0x606c10 the queue's head (+0x1c), 0 when empty (gta-reversed, by behaviour)
+    void AbortPedTasks();                                   // 0x606c50 clears every +0x2c entry (deletes its task) (gta-reversed, by behaviour)
     bool Func_60ace0(class CPed* ped);                    // 0x60ace0 the ped joins the queue (+0x1c) and uses the attractor
-    class CTask* Func_608c20(class CPed* ped);            // 0x608c20 the ped's task (taken off 0xc9671c)
-    bool Func_609ac0(class CPed* ped);                    // 0x609ac0 the ped leaves (+0x2c entry, +0xc or the queue)
-    void Func_60a8b0(class CPed* ped, class CTask* task); // 0x60a8b0 the ped's task (+0x2c entry, 0xc9671c)
-    bool Func_60abb0(class CPed* ped);                    // 0x60abb0 the ped joins +0xc and goes to its place
+    class CTask* GetTaskForPed(class CPed* ped);            // 0x608c20 the ped's task (taken off 0xc9671c) (gta-reversed, by behaviour)
+    bool DeRegisterPed(class CPed* ped);                    // 0x609ac0 the ped leaves (+0x2c entry, +0xc or the queue) (gta-reversed, by behaviour)
+    void SetTaskForPed(class CPed* ped, class CTask* task); // 0x60a8b0 the ped's task (+0x2c entry, 0xc9671c) (gta-reversed, by behaviour)
+    bool RegisterPed(class CPed* ped);                    // 0x60abb0 the ped joins +0xc and goes to its place (gta-reversed, by behaviour)
     void* m_Fx;                                        // +0x4 the 2d effect (0x606eb0) (gta-reversed, by use)
     class CEntity* m_Entity;                               // +0x8 its entity (gta-reversed, by use)
     class CPed** field_c;                                 // +0xc a ped list (first, last, end, allocator)

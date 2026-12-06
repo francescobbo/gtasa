@@ -13,11 +13,11 @@ public:
     CTask* FindActiveTaskByType(int type);           // 0x6ad8f0 in the first primary chain, else the secondaries
     CTask* FindTaskByTypeInSlot(int slot, int type); // 0x6ad990 in one primary chain
     CTask* GetTaskSecondary(int slot);               // 0x6ad9d0 secondary[slot]
-    bool Func_6ad9e0(CTask* t);                      // 0x6ad9e0 t is one of the secondary tasks
+    bool HasTaskSecondary(CTask* t);                      // 0x6ad9e0 t is one of the secondary tasks (gta-reversed, by behaviour)
     void Flush();                                    // 0x6ada10 deletes every primary and secondary task
     void Func_6ada60();                              // 0x6ada60 aborts (priority 2) and deletes every task that agrees
     void ParentTaskUpdated(CTask* t);                // 0x6adae0 a finished sub task: the next one of the nearest parent that has one
-    void Func_6adb60(void* p);                       // 0x6adb60 slot 5 on every primary task
+    void StopTimers(void* p);                       // 0x6adb60 slot 5 on every primary task (gta-reversed, by behaviour)
     CTask* GetSimplestActiveTask();                  // 0x6adb90 deepest task of the first primary
     CTask* GetSimplestTask(int slot);                // 0x6adbc0
     void AddSubTasks(CTask* t);                      // 0x6adbf0

@@ -2258,7 +2258,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     const CVector& p = *(const CVector*)p_;
     CEntity* e = (CEntity*)ent;
     char first = 0;
-    if (!(e->m_flags & 1) || gCamera.Func_519690(e))
+    if (!(e->m_flags & 1) || gCamera.IsExtraEntityToIgnore(e))
         return false;
     CMatrix inv;
     inv.m_attached = 0;
@@ -2506,7 +2506,7 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
         CPed* ped = (CPed*)(FindPlayerPed(0));
         CTask* task = ped->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2bd);
         if (task || (task = ped->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2bc)))
-            gIgnoredEntity = (CEntity*)((CTaskComplexEnterCar*)task)->Func_65df20();
+            gIgnoredEntity = (CEntity*)((CTaskComplexEnterCar*)task)->GetCameraAvoidVehicle();
     }
     CVector v;
     CVector* pv = 0;
@@ -2950,7 +2950,7 @@ void ShutdownCollision_414960() {
 // 0x418ff0
 bool TestSphereEntity_418ff0(const float* unused, char* ent) {
     CEntity* e = (CEntity*)ent;
-    if (!(e->m_flags & 1) || gCamera.Func_519690(e))
+    if (!(e->m_flags & 1) || gCamera.IsExtraEntityToIgnore(e))
         return false;
     if (!e->m_matrix) {
         e->AllocateMatrix();

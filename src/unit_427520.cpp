@@ -797,7 +797,7 @@ void Func_430be0(char* v, CVector* target) {
     p.y = (ty + by) * 0.5f;
     float mz = (zr + zf) * 0.5f;
     p.z = ((float(__thiscall*)(char*))(*(void***)(char*)v_t)[0xd4 / 4])((char*)v_t) + mz;
-    ((CVehicle*)(char*)v_t)->Func_70ab20();
+    ((CVehicle*)(char*)v_t)->UpdateLightingFromStoredPolys();
     if (v_t->m_matrix)
         v_t->m_matrix->pos = p;
     else
@@ -4843,7 +4843,7 @@ void Draft_437e00(char* veh, float* steer, float* gas, float* brake, char* handb
         if (i < *(short*)(veh + 0x418) && (short)cand != -1) {
             nodes[i + 1] = cand;
             unsigned short outL = 0xffff;
-            gPaths.Func_454fc0(&outL, nodes[i], cand);
+            gPaths.FindLinkBetweenNodes(&outL, nodes[i], cand);
             links[i + 2] = outL;
             unsigned a0 = nodes[i], a1 = cand;
             if ((unsigned short)a0 < (unsigned short)a1 ||

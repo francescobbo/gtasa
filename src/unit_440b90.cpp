@@ -108,7 +108,7 @@ bool CEntryExit::IsInArea(const CVector* p) {
 }
 
 // 0x441080
-char* CEntryExit::Func_441080() {
+char* CEntryExit::GetEntryExitToDisplayNameOf() {
     CEntryExit* p = this;
     if (g_9e229c->field_32 == 0 || p->m_Name[0] == 0)
         return 0;
@@ -502,7 +502,7 @@ extern unsigned int gGlobalDraft_9e2218;              // 0x9e2218
 void Func_56be00(unsigned int, float, int); // 0x56be00 (the original also pushes a third int, 0x20)
 
 // 0x4410c0
-void CEntryExit::Func_4410c0() {
+void CEntryExit::RequestObjectsInFrustum() {
     char* g = (char*)g_9e229c;
     float t1 = *(float*)(g + 0x24);
     float t2 = *(float*)(g + 0x28);
@@ -527,7 +527,7 @@ void SetPedSlots(int);         // 0x40ce10
 void ReleaseSomePedSlots();            // 0x40cfd0
 
 // 0x441110
-void CEntryExit::Func_441110() {
+void CEntryExit::RequestAmbientPeds() {
     char* param_1 = (char*)this;
     int iVar1;
     unsigned int blk[8]; // the callee reads all eight entries

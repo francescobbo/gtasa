@@ -51,7 +51,7 @@ void* CTaskComplexDie::CreateNextSubTask(void* p) {
 bool BloodOn();     // 0x54d750
 
 // 0x6523d0
-void CTaskComplexDie::Func_6523d0(unsigned int param_2) {
+void CTaskComplexDie::SayDeathSample(unsigned int param_2) {
     int param_1 = (intptr_t)this;
     bool bVar1;
     void* pvVar2;
@@ -73,7 +73,7 @@ void CTaskComplexDie::Func_6523d0(unsigned int param_2) {
             bVar1 = ((CPed*)((void*)param_2))->IsPlayer();
             if (bVar1) {
                 pvVar2 = FindPlayerPed(-1);
-                if (((CPlayerPed*)(pvVar2))->Func_626c50()->field_146 != '\0') {
+                if (((CPlayerPed*)(pvVar2))->GetPlayerInfoForThisPlayerPed()->field_146 != '\0') {
                     return;
                 }
             }
@@ -91,7 +91,7 @@ void CTaskComplexDie::Func_6523d0(unsigned int param_2) {
 void* CTaskComplexDie::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)((char*)p);
     // draft: the original runs an SEH frame around this (not modelled here)
-    Func_6523d0((uintptr_t)p);
+    SayDeathSample((uintptr_t)p);
     if (m_nWeaponType == 0x35 && (ped->m_nPedFlags & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
         void* veh = ped->m_pVehicle;
         if (!veh || (*(int*)((char*)veh + 0x594) != 4 && *(int*)((char*)veh + 0x594) != 3)) {

@@ -129,7 +129,7 @@ CTask* CTaskComplexLeaveCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
         case 0x2c5:
             return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
         case 0x2c0:
-            Func_65ed60(ped);
+            SetPedInZerothPassengerSeat(ped);
             return new CTaskComplexLeaveCar((CVehicle*)field_c, 0, 0, 1, 0);
         case 0x384: {
             // a random point beside the vehicle: 1..2 along its up row (either side), 1..2 along its right row

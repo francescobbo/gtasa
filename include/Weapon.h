@@ -20,11 +20,11 @@ struct CWeaponInfo {
     int animGroup;                               // +0x1c
     float Func_625970(bool duck);                // 0x625970 duck ? +0x4c : +0x40
     float Func_6259a0(bool duck);                // 0x6259a0 duck ? +0x50 : +0x44 (CWeaponInfoView_625970 in unit_640540.cpp calls it on a weapon info)
-    int Func_6b2350();                           // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0
+    int GetCrouchReloadAnimationID();                           // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0 (gta-reversed, by behaviour)
     unsigned short Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)  (from unit_768cb0.cpp)
     unsigned short Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2  (from unit_768cb0.cpp)
     void Func_76d5f0(char v);                    // 0x76d5f0 bit 4 of the byte at +0x25 (byte 1 of m_vecFireOffset.x) set from v (no caller)
-    int Func_777310();                           // 0x777310 reload time  (from unit_768cb0.cpp)
+    int GetWeaponReloadTime();                           // 0x777310 reload time  (from unit_768cb0.cpp) (gta-reversed, by behaviour)
     float Func_619750(bool duck);                // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
     float Func_619790(bool duck);                // 0x619790 the same for +0xc / +0x4
     float Func_63b980(char duck);                // 0x63b980 duck ? +0x54 : +0x48 (char argument, as the original)
@@ -80,8 +80,8 @@ public:
     void Update(CPed* owner);                                                                                            // 0x770c00 fire / reload state, reload sounds, the effect
     bool Func_772010(CVehicle* vehicle, bool left, bool right);                                                          // 0x772010 the shot's origin and direction, spawns it (from unit_768cb0.cpp)
     bool Func_772d40(CVehicle* vehicle, bool left, bool right);                                                       // 0x772d40  (from unit_768cb0.cpp)
-    void Func_76de50();                                                                                                  // 0x76de50  (from unit_627771.cpp)
-    bool Func_76dda0();                                                                                                  // 0x76dda0  (from unit_627771.cpp)
+    void StopWeaponEffect();                                                                                                  // 0x76de50  (from unit_627771.cpp) (gta-reversed, by behaviour)
+    bool HasWeaponAmmoToBeUsed();                                                                                                  // 0x76dda0  (from unit_627771.cpp) (gta-reversed, by behaviour)
     bool Func_771290();                                                                                                  // 0x771290  (from unit_627771.cpp)
     char Func_775590(CPed* ped, CVector* a, CVector* b, CEntity* c, CVector* d, CVector* e);                             // 0x775590 (returns al: the draft's 0/1)  (from TaskSimplePlayerOnFoot.cpp)
     int type;                                                                                                            // +0x0

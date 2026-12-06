@@ -11,10 +11,10 @@ public:
     ~COctTree() { Func_5bfd30(); }           // inlined at its callers (0x5c0230, 0x5c0280, 0x5bfd30)
     COctTree* Func_5c0230(unsigned char f);  // 0x5c0230 the scalar deleting destructor (the vtable has no destructor slot, the callers pass the flag)
     __declspec(noinline) int Func_5bfd30();  // 0x5bfd30 the children released
-    int Func_5bfb40();                       // 0x5bfb40 the number of children (the shorts at +0xa that are >= 0)
-    void Func_5c0280();                      // 0x5c0280
-    void Func_5bfdb0();                      // 0x5bfdb0 finds the node to merge (sets g_c4ed2c)
-    int Func_5bff90(unsigned char a0, unsigned char a1, unsigned char a2); // 0x5bff90
+    int NoOfChildren();                       // 0x5bfb40 the number of children (the shorts at +0xa that are >= 0) (gta-reversed, by behaviour)
+    void RemoveChildren();                      // 0x5c0280 (gta-reversed, by behaviour)
+    void ReduceTree();                      // 0x5bfdb0 finds the node to merge (sets g_c4ed2c) (gta-reversed, by behaviour)
+    int FindNearestColour(unsigned char a0, unsigned char a1, unsigned char a2); // 0x5bff90 (gta-reversed, by behaviour)
     virtual bool InsertTree(int a0, int a1, int a2); // 0x5c0350 slot 0 (the arguments are colour bytes)
     virtual void FillPalette(int a0);                // 0x5bfe60 slot 1: a0 is the palette (4 bytes per entry)
     static void* operator new(size_t);               // the pool's New (0x5c00d0), defined below
@@ -34,7 +34,7 @@ public:
     COctTreeBase();                                      // 0x5c0300
     int Func_5c0000(int a0);                             // 0x5c0000
     bool Func_5c04e0(int a0, int a1, int a2);            // 0x5c04e0
-    void Func_5c05c0(int a0);                            // 0x5c05c0
+    void ReduceBranches(int a0);                            // 0x5c05c0 (gta-reversed, by behaviour)
     bool InsertTree(int a0, int a1, int a2);             // 0x5c04a0
     void FillPalette(int a0);                            // 0x5c0020 (returns nothing: ret 4 after a call, eax not set)
     int m_nNumBranches;                                        // +0x28 (gta-reversed, by use)

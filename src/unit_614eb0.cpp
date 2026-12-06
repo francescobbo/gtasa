@@ -297,7 +297,7 @@ extern float g_8a37f8;                         // 0x8a37f8
 // the members (those 0x61e0c0 gives no vehicle) are spread over points around p or p's vehicle
 // (0x6c8750 / 0x6c85e0) and walk there
 // 0x616820
-void CPedGroup::Func_616820(CPed* p) {
+void CPedGroup::PlayerGaveCommand_Gather(CPed* p) {
     CPedGroupMembership* m = &membership;
     CPedGroupIntelligence* in = &intel;
     CPedList list;
@@ -321,7 +321,7 @@ void CPedGroup::Func_616820(CPed* p) {
 
 // the largest distance of a follower from the leader
 // 0x616a20
-float CPedGroup::Func_616a20() {
+float CPedGroup::FindDistanceToFurthestMember() {
     float best = 0.0f;
     CPed* l = membership.leader;
     if (!l)

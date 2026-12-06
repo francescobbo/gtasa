@@ -35,7 +35,7 @@ CVector CTaskComplexGangFollower::Func_687420() {
         off.x = gGangOffsets_ca6de0[field_3c][0];
         off.y = gGangOffsets_ca6de0[field_3c][1];
         off.z = 0.0f;
-        field_20.Func_5b31c0((CMatrix*)leader->m_matrix, &off);
+        field_20.FromMultiply3x3((CMatrix*)leader->m_matrix, &off);
         bit4 = 0;
     }
     return field_20;
@@ -56,7 +56,7 @@ CTaskSimpleGoToPointFine::CTaskSimpleGoToPointFine(float moveSpeed, CVector targ
 int CTaskSimpleGoToPointFine::GetTaskType() { return 926; }
 
 // 0x6875e0
-void CTaskSimpleGoToPointFine::Func_6875e0(CPed* ped) {
+void CTaskSimpleGoToPointFine::Finish(CPed* ped) {
     ped->SetMoveState(1);
     ped->Vfunc23();
     ped->SetMoveState(field_8);
@@ -93,7 +93,7 @@ extern float g_8a1d44;                                                          
 inline float Arg_687670(float a) { return a; }
 
 // 0x687670
-void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
+void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
     CAnimBlendAssociation* a3 = GetAssociation(ped->m_rwObject, 3);
     CAnimBlendAssociation* a0 = GetAssociation(ped->m_rwObject, 0);
     CAnimBlendAssociation* a1 = GetAssociation(ped->m_rwObject, 1);
@@ -104,7 +104,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         if (v > 1.0f)
             v = 1.0f;
         v = -v;
-        ((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(0))->Func_6c06f0(Arg_687670(0.0f), Arg_687670(v));
+        ((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(0))->ControlDuckMove(Arg_687670(0.0f), Arg_687670(v));
         return;
     }
     if (ped->field_470 & 1) {
@@ -247,7 +247,7 @@ bool CTaskSimpleGoToPointFine::ProcessPed(void* p) {
         ped->MarkForRemoval();
         return true;
     }
-    Func_687670(ped);
+    SetBlendedMoveAnim(ped);
     ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(d.x, d.y, 0.0f, 0.0f));
     Func_691170(ped);
     return false;

@@ -223,7 +223,7 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(void* ped) {
     void** slot = (void**)((char*)this + 0x14);
     if (*slot) ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
     CWanted* wanted = (CWanted*)FindPlayerWanted(-1);
-    if (best &&((CWanted*)wanted)->Func_57c250(ped)) {
+    if (best &&((CWanted*)wanted)->SetPursuitCop(ped)) {
         *slot = best;
         ((CEntity*)best)->RegisterReference((CEntity**)slot);
         return true;
@@ -278,7 +278,7 @@ unsigned int CTaskComplexCopInCar::Func_6b9200(int taskType, void* ent, char for
         result = (unsigned)(uintptr_t) new CTaskComplexKillPedOnFoot((CPed*)owner, -1, 0, 0, 0, 1);
     } else {
         if (taskType != 0x3fe) {
-            if (taskType == 0x516 && owner) ((CPed*)owner)->Func_5fc410();
+            if (taskType == 0x516 && owner) ((CPed*)owner)->SetPedDefaultDecisionMaker();
             return 0;
         }
         result = (unsigned)(uintptr_t) new CTaskSimpleGangDriveBy((CEntity*)owner, 0, g_8a1ff0, 0x46, 8, 0);
@@ -485,7 +485,7 @@ unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
         }
     } else if (type < 0x44d) {
         if (type == 0x44c) {
-            if (*(int*)(ped + 0x58c) != 0 && ((CVehicle*)(intptr_t)*(int*)(ped + 0x58c))->Func_70bcd0((CPed*)(intptr_t)ped)) {
+            if (*(int*)(ped + 0x58c) != 0 && ((CVehicle*)(intptr_t)*(int*)(ped + 0x58c))->IsDriver((CPed*)(intptr_t)ped)) {
                 int obj = *(int*)(ped + 0x58c);
                 *(unsigned char*)(obj + 0x428) |= 0x20;
                 *(unsigned char*)(obj + 0x36) = (unsigned char)((*(unsigned char*)(obj + 0x36) & 7) | 0x48);
@@ -594,11 +594,11 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     }
     // cur == 1000
     a = FindTask_6b8810(self[4], 0xd0);
-    if (a != 0 && ((CTaskComplexFallAndGetUp*)(intptr_t)a)->Func_6a3f10() != 0) {
+    if (a != 0 && ((CTaskComplexFallAndGetUp*)(intptr_t)a)->IsFalling() != 0) {
         pa = (*(int*)(self[4] + 0x14) == 0) ? (float*)(self[4] + 4) : (float*)(*(int*)(self[4] + 0x14) + 0x30);
         pb = (*(int*)((intptr_t)p + 0x14) == 0) ? (float*)((intptr_t)p + 4) : (float*)(*(int*)((intptr_t)p + 0x14) + 0x30);
         if ((pb[2] - pa[2] < 0 ? pa[2] - pb[2] : pb[2] - pa[2]) <= g_8a37f8 && DistXY_6b8810(self[4], (intptr_t)p) <= g_8a34c8) {
-            ((CTaskComplexFallAndGetUp*)(intptr_t)a)->Func_6a3ee0(100000);
+            ((CTaskComplexFallAndGetUp*)(intptr_t)a)->SetDownTime(100000);
             state = 0x44c;
             goto apply;
         }
@@ -611,7 +611,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     if (*(int*)(b + 0x590) == 5 || *(int*)(b + 0x594) == 4 || *(int*)(b + 0x594) == 3)
         goto L716;
     if (CurWeapon_76dcb0(self[4]) == 0) {
-        if (((CWanted*)FindPlayerWanted(-1))->Func_57b930(p, 2) != 0)
+        if (((CWanted*)FindPlayerWanted(-1))->IsClosestCop(p, 2) != 0)
             goto L8a9;
     } else {
     L8a9:
@@ -647,7 +647,7 @@ apply:
 CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
     CCopPed* cop = m_Pursuer;
     if (cop && FindPlayerPed(-1))
-        ((CWanted*)FindPlayerWanted(-1))->Func_57be20((int)(intptr_t)cop);
+        ((CWanted*)FindPlayerWanted(-1))->RemovePursuitCop((int)(intptr_t)cop);
     if (field_14)
         ((CEntity*)field_14)->CleanUpOldReference((CEntity**)&field_14);
 }
@@ -713,7 +713,7 @@ void CTaskSimpleArrestPed::Func_6b89e0(int param_2) {
     if (bVar3) {
         ((CPed*)((void*)param_2))->Say((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
     }
-    bVar3 = this->m_Ped->Func_5fb100();
+    bVar3 = this->m_Ped->CanSetPedState();
     if (bVar3) {
         this->m_Ped->SetPedState((int)(0x3f));
     }
@@ -764,7 +764,7 @@ bool CTaskSimpleArrestPed::ProcessPed(void* p) {
 void __stdcall Func_6b8f40(void* cop) {
     if (FindPlayerPed(-1)) {
         CWanted* wanted = (CWanted*)FindPlayerWanted(-1);
-        wanted->Func_57be20((int)(intptr_t)cop);
+        wanted->RemovePursuitCop((int)(intptr_t)cop);
     }
 }
 
@@ -783,7 +783,7 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(void* p_param_2) {
         pvVar3 = FindPlayerPed(-1);
         if (pvVar3 != (void*)0x0) {
             pvVar3 = FindPlayerWanted(-1);
-            ((CWanted*)(pvVar3))->Func_57be20((int)(param_2));
+            ((CWanted*)(pvVar3))->RemovePursuitCop((int)(param_2));
         }
     } else {
         bVar1 = Func_760870();
@@ -808,8 +808,8 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(void* p_param_2) {
         (gta_missing_at(0x6b9004, "unwritten call in bulk reconstruction"));
     }
 LAB_006b9009:
-    ((CWanted*)(pvVar2))->Func_57be60();
-    return ((CWanted*)(pvVar2))->Func_57b430((CPed*)(intptr_t)(param_2)); // eax of the last call is the result
+    ((CWanted*)(pvVar2))->RemoveExcessPursuitCops();
+    return ((CWanted*)(pvVar2))->IsInPursuit((CPed*)(intptr_t)(param_2)); // eax of the last call is the result
 }
 
 // 0x6b9020
@@ -867,7 +867,7 @@ bool CTaskComplexCopInCar::MakeAbortable(void* a1, int a2, void* a3) {
         if (((CEvent*)a3)->GetEventType() == 9 && *((char*)a3 + 0x40) != 0 &&
             *((char*)a3 + 0xc) != 0 && (((CPed*)a1)->m_nPedFlags & 0x100) != 0 &&
             ((intptr_t)((CPed*)a1)->m_pVehicle) == field_c && field_c != 0 &&
-            ((CVehicle*)field_c)->Func_70bcd0((CPed*)a1)) {
+            ((CVehicle*)field_c)->IsDriver((CPed*)a1)) {
             CVehicle* veh = (CVehicle*)field_c;
             veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
             veh->m_autoPilot.m_nCarMission = 0;
@@ -897,7 +897,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
             int ev28 = CallSlot0_6b8810(ev, 0x28);
             if ((*(unsigned char*)(ev28 + 0x36) & 7) == 3) {
                 if (((CPed*)(intptr_t)CallSlot0_6b8810(ev, 0x28))->IsPlayer() == 0 && field_10 != 0) {
-                    unsigned int r = field_10->Func_5f9e80((CPed*)(intptr_t)CallSlot0_6b8810(ev, 0x28));
+                    unsigned int r = field_10->AddCriminalToKill((CPed*)(intptr_t)CallSlot0_6b8810(ev, 0x28));
                     if (r != 0 && (type == 9 || type == 0x29)) {
                         bool skip = false;
                         if (((intptr_t)m_Criminal) != 0 && DistXY_6b8810((intptr_t)m_Criminal, (intptr_t)a1) >= g_8a4000)
@@ -985,7 +985,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     if (*(int*)(iVar6 + 0x2c) != 0) {
         // sic: Ghidra passes ped as a second argument to FindPlayerWanted here, which is not modelled
         CWanted* w = (CWanted*)FindPlayerWanted(-1);
-        cVar5 = w->Func_57c1b0((void*)(intptr_t)ped);
+        cVar5 = w->CanCopJoinPursuit((void*)(intptr_t)ped);
         if (cVar5 != 0 && (owner->MakeAbortable(ped, 1, 0)) != false) return 0;
     }
     if (g_bffc44 == 0) return 0;
@@ -994,7 +994,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     other = fVar2;
     if (field_10->field_7c0 == 0 && (fVar2 == 0 || *(float*)(fVar2 + 0x540) <= 0.0f)) {
         field_10->field_7c0 = 1;
-        field_10->Func_5f9e50(0);
+        field_10->SetPartner(0);
         if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0 && *(int*)(ped + 0x58c) != 0)
             local_14 = 0x2c0;
     }

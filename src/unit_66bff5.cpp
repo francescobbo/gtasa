@@ -8,7 +8,7 @@
 float* Func_674f20(float*, int*, int); // 0x674f20
 
 // 0x66c000
-void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Func_66c000(CVector* p_param_2) {
+void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ComputeTarget(CVector* p_param_2) {
     float* param_2 = (float*)p_param_2;
     int param_1 = (intptr_t)this;
     int iVar1;

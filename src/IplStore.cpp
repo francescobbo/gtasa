@@ -402,7 +402,7 @@ void LoadIplsNow(float* pos) {
         float v[2] = {pos[0], pos[1]};
         if (((CRect*)d)->IsPointInside(v, gIplLoadMargin_8a1be0) && gStreamingInfo[i + 0x62a7].loadState != 1) {
             RequestModel_408b00(i + 0x62a7, 0x18);
-            if (!gCamera.Func_517530())
+            if (!gCamera.GetScreenFadeStatus())
                 gMenu.ShowMessage("LOADCOL", 0, 0);
             SuspendCounter();
             LoadAllRequestedModels_40fc00(true);

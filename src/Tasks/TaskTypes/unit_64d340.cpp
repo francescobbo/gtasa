@@ -155,7 +155,7 @@ void* CTaskComplexKillPedOnFootArmed::CreateNextSubTask(void* p) {
         }
         if (r < 0x385) {
             if (r == 0x384) {
-                if (Func_641460(ped) == 0) {
+                if (LineOfSightClearForAttack(ped) == 0) {
                     return Func_647ae0(0xca, ped);
                 }
                 return Func_647ae0(0x3fc, ped);
@@ -175,7 +175,7 @@ void* CTaskComplexKillPedOnFootArmed::CreateNextSubTask(void* p) {
     }
     return 0; // draft: 0x3fc/0x3fd distance branches not written
 ddad:
-    if (Func_641460(ped) == 0) {
+    if (LineOfSightClearForAttack(ped) == 0) {
         void* t = Func_647ae0(0xca, ped);
         if (field_58 == 0) {
             field_58 = gTimeMs;
@@ -228,7 +228,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(void* a, int b, void* c) {
         *(unsigned*)(veh + 0x34) |= 8;
     }
     if (IsPlayer(a, 0)) {                     // placeholder signature (thiscall)
-        ((CPlayerPed*)a)->Func_626c50()->m_bCanDoDriveBy = 1;
+        ((CPlayerPed*)a)->GetPlayerInfoForThisPlayerPed()->m_bCanDoDriveBy = 1;
     }
     CAnimBlendAssociation* sub = this->m_pAnimAssoc;
     if (sub != 0) {
@@ -466,7 +466,7 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
         if (*(unsigned*)(ped + 0x46c) & 0x200000) {
             return NewTaskSimple18_64d340();
         }
-        Func_649b00(ped);
+        CalculateSearchPositionAndRanges(ped);
         return SpawnVehicleTask_64d340(veh);
     }
     if (r == 0x38b || r == 0x387) {
@@ -486,7 +486,7 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
         }
         return this->Func_649c20(0x3fc, ped);
     }
-    Func_649b00(ped);
+    CalculateSearchPositionAndRanges(ped);
     return SpawnVehicleTask_64d340(veh);
 }
 
@@ -508,7 +508,7 @@ void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
     int wtype = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
     unsigned char skill = ((CPed*)ped)->GetCurrentWeaponSkill();
     GetWeaponInfo_7771e0(wtype, (char)skill); // asm calls it, result unused
-    Func_649b00(ped);
+    CalculateSearchPositionAndRanges(ped);
     if (this->m_fWeaponRangeClamped < this->m_PedVehDist) {
         if (*(unsigned*)(ped + 0x46c) & 0x200000) {
             return NewTaskSimple18_64d340();
@@ -692,7 +692,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(void* a_) {
     CEntity** ref2 = (CEntity**)(s + 0x14);
     if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
     if (*ref2 != 0) (*ref2)->CleanUpOldReference(ref2);
-    *ref2 = (CEntity*)((CTaskComplexSeekCoverUntilTargetDead*)self)->Func_642d20((CPed*)a);
+    *ref2 = (CEntity*)((CTaskComplexSeekCoverUntilTargetDead*)self)->GetCoverPed((CPed*)a);
     *ref1 = (CEntity*)((CTaskComplexSeekCoverUntilTargetDead*)self)->Func_642c90();
     void* ret = 0;
     if (*ref2 != 0 && *ref1 != 0) {

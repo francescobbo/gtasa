@@ -34,7 +34,7 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c
 }
 
 // 0x65db50
-CVector CTaskComplexEnterCar::Func_65db50() {
+CVector CTaskComplexEnterCar::GetTargetPos() {
     CVector r;
     if (m_TargetDoor)
         r = m_TargetDoorPos;
@@ -69,7 +69,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
         return;
     if (GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x324 && GetSubTask()->GetTaskType() != 0x334 && GetSubTask()->GetTaskType() != 0x327 && GetSubTask()->GetTaskType() != 0x328)
         return;
-    if (fabs((float)pad->Func_551a80(ped)) > 20.0f || fabs((float)pad->Func_551b10(ped)) > 20.0f)
+    if (fabs((float)pad->AimWeaponLeftRight(ped)) > 20.0f || fabs((float)pad->Func_551b10(ped)) > 20.0f)
         this_[0x29] = 3;
     else if (pad->GetAccelerate())
         this_[0x29] = 2;
@@ -137,7 +137,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
 // the vehicle while the subtask is one of 0x2c0, 0x321..0x325, 0x327, 0x328, 0x32b, 0x32c, 0x330,
 // types 0x331, 0x334, 0xcb, 0x2cb, 0x2cf; else 0
 // 0x65df20
-CVehicle* CTaskComplexEnterCar::Func_65df20() {
+CVehicle* CTaskComplexEnterCar::GetCameraAvoidVehicle() {
     if (!m_Car)
         return 0;
     if (!GetSubTask())
@@ -183,7 +183,7 @@ int Func_675600(void* ped);                                               // 0x6
 // the group of a leader entering as driver hears that the leader quit (CEventLeaderQuitEnteringCarAsDriver)
 static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
     CPedGroup* g = FindPedGroupOf(ped);
-    if (g && g->membership.Func_6120d0(ped)) {
+    if (g && g->membership.IsLeader(ped)) {
         CEventGroupEvent ge(ped, new CEventLeaderQuitEnteringCarAsDriver);
         g->intel.AddEvent(&ge);
     }

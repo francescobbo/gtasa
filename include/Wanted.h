@@ -17,31 +17,31 @@ typedef char CCrimeBeingQd_size_check[sizeof(CCrimeBeingQd) == 0x1c || sizeof(vo
 class CWanted {
 public:
     CWanted* Func_562650(unsigned char flags);                                        // 0x562650 scalar deleting destructor (flag bit 0: delete)
-    void Func_57adf0();                                                           // 0x57adf0 wanted level from the chaos value
+    void UpdateWantedLevel();                                                           // 0x57adf0 wanted level from the chaos value (gta-reversed, by behaviour)
     void Func_57b490();                                                               // 0x57b490 reset
     void Func_57b510();                                                               // 0x57b510 (same as 0x57b490)
-    void Func_57b8c0();                                                               // 0x57b8c0 reports and forgets the crime records
+    void UpdateCrimesQ();                                                               // 0x57b8c0 reports and forgets the crime records (gta-reversed, by behaviour)
     void Func_57beb0();                                                               // 0x57beb0 per-frame update
-    int Func_57b160(int type, CPed* victim, struct CVector* pos, int seen, unsigned char policeVictim); // 0x57b160 (last arg read as a byte)
-    void Func_57b240(int type, float* pos, int seen);                                 // 0x57b240
+    int AddCrimeToQ(int type, CPed* victim, struct CVector* pos, int seen, unsigned char policeVictim); // 0x57b160 (last arg read as a byte) (gta-reversed, by behaviour)
+    void ReportCrimeNow(int type, float* pos, int seen);                                 // 0x57b240 (gta-reversed, by behaviour)
     void Func_57b540(int type, int* pos, int victim, unsigned seen);                  // 0x57b540
-    int Func_57b0a0();                                                                // 0x57b0a0 level 4 or flag 8  (from CarCtrl.cpp)
-    int Func_57b0c0();                                                                // 0x57b0c0 level 5 or flag 0x10  (from CarCtrl.cpp)
-    int Func_57b0e0();                                                                // 0x57b0e0 level 6 or flag 0x20  (from CarCtrl.cpp)
-    void Func_57b6c0();                                                               // 0x57b6c0  (from unit_44a000.cpp)
-    void Func_57be60();                                                               // 0x57be60 drops cops from the pursuit list (+0x1f4, 10 entries) while +0x19 < +0x18 (called on the player's wanted record by unit_6b8810.cpp)
-    void Func_57b690(int level);                                                      // 0x57b690 at least this wanted level  (from unit_4c12b0.cpp)
-    void Func_57b660(int level);                                                      // 0x57b660 (ret 4) sets the level, then 0x57b580 and 0x57adf0 (from PlayerPed.cpp)
-    void Func_57b140();                                                               // 0x57b140  (from unit_5c04d8.cpp)
-    bool Func_57c1b0(CPed* cop);                                                      // 0x57c1b0  (from unit_6939c0.cpp)
-    bool Func_57b430(CPed* cop);                                                      // 0x57b430
-    int Func_57b100();                                                                // 0x57b100  (from unit_6fc28b.cpp)
-    void Func_57b520(int type, struct CVector* pos, CPed* victim, bool policeVictim); // 0x57b520 a crime reported
+    int AreSwatRequired();                                                                // 0x57b0a0 level 4 or flag 8  (from CarCtrl.cpp) (gta-reversed, by behaviour)
+    int AreFbiRequired();                                                                // 0x57b0c0 level 5 or flag 0x10  (from CarCtrl.cpp) (gta-reversed, by behaviour)
+    int AreArmyRequired();                                                                // 0x57b0e0 level 6 or flag 0x20  (from CarCtrl.cpp) (gta-reversed, by behaviour)
+    void ClearWantedLevelAndGoOnParole();                                                               // 0x57b6c0  (from unit_44a000.cpp) (gta-reversed, by behaviour)
+    void RemoveExcessPursuitCops();                                                               // 0x57be60 drops cops from the pursuit list (+0x1f4, 10 entries) while +0x19 < +0x18 (called on the player's wanted record by unit_6b8810.cpp) (gta-reversed, by behaviour)
+    void SetWantedLevelNoDrop(int level);                                                      // 0x57b690 at least this wanted level  (from unit_4c12b0.cpp) (gta-reversed, by behaviour)
+    void CheatWantedLevel(int level);                                                      // 0x57b660 (ret 4) sets the level, then 0x57b580 and 0x57adf0 (from PlayerPed.cpp) (gta-reversed, by behaviour)
+    void ClearQdCrimes();                                                               // 0x57b140  (from unit_5c04d8.cpp) (gta-reversed, by behaviour)
+    bool CanCopJoinPursuit(CPed* cop);                                                      // 0x57c1b0  (from unit_6939c0.cpp) (gta-reversed, by behaviour)
+    bool IsInPursuit(CPed* cop);                                                      // 0x57b430 (gta-reversed, by behaviour)
+    int NumOfHelisRequired();                                                                // 0x57b100  (from unit_6fc28b.cpp) (gta-reversed, by behaviour)
+    void RegisterCrime(int type, struct CVector* pos, CPed* victim, bool policeVictim); // 0x57b520 a crime reported (gta-reversed, by behaviour)
     void Func_57b580(int level);                                                      // 0x57b580 (sets the level; called by 0x57b660, 0x57b690)
-    bool Func_57b930(void* a0, int a1);                                               // 0x57b930 is the entity (a0) among the a1 pursuit cops nearest the player
-    void Func_57be20(int cop);                                                        // 0x57be20 a cop taken off the pursuit list (+0x1f4)
-    bool Func_57c1b0(void* ped);                                                      // 0x57c1b0 (from Wanted.cpp)
-    bool Func_57c250(void* ped);                                                      // 0x57c250 (from Wanted.cpp)
+    bool IsClosestCop(void* a0, int a1);                                               // 0x57b930 is the entity (a0) among the a1 pursuit cops nearest the player (gta-reversed, by behaviour)
+    void RemovePursuitCop(int cop);                                                        // 0x57be20 a cop taken off the pursuit list (+0x1f4) (gta-reversed, by behaviour)
+    bool CanCopJoinPursuit(void* ped);                                                      // 0x57c1b0 (from Wanted.cpp) (gta-reversed, by behaviour)
+    bool SetPursuitCop(void* ped);                                                      // 0x57c250 (from Wanted.cpp) (gta-reversed, by behaviour)
     int m_ChaosLevel;                                                                      // +0x0 (saved with the player, 0x5edef0) (gta-reversed, by use)
     union {
         char pad_4[0x14]; // other units still index it

@@ -254,7 +254,7 @@ void CPed::ProcessBuoyancy() {
 
 
 // 0x5fc410
-void CPed::Func_5fc410() {
+void CPed::SetPedDefaultDecisionMaker() {
     int param_1 = (intptr_t)this;
     if ((this->m_pedType != 0) && (this->m_pedType != 1)) {
         if (this->m_createdBy != '\x02') {

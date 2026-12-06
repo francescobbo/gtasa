@@ -1087,11 +1087,11 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 y0 = y1;
                 y1 = t;
             }
-            gPaths.Func_454930(x0, x1, y0, y1);
+            gPaths.MakeRequestForNodesToBeLoaded(x0, x1, y0, y1);
             return 0;
         }
         case 0x607: // (0x451680)
-            gPaths.Func_451680();
+            gPaths.ReleaseRequestedNodes();
             return 0;
         case 0x60a: { // create a decision maker from a name (index) -> handle
             CollectParameters(1);

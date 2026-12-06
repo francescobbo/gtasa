@@ -304,7 +304,7 @@ class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p) {
 
 // the member (followers and leader, not ped) nearest to ped, its squared distance in *dist (if given)
 // 0x616970
-CPed* CPedGroup::Func_616970(CPed* ped, float* dist) {
+CPed* CPedGroup::GetClosestGroupPed(CPed* ped, float* dist) {
     float best = 100000000.0f;
     CPed* r = 0;
     CPed** m = membership.members;
@@ -329,7 +329,7 @@ CPed* CPedGroup::Func_616970(CPed* ped, float* dist) {
 // the distance from the leader to its nearest follower (1e10 without a leader or followers); *out (when
 // given) is set to the last follower looked at, not the nearest (as in the original)
 // 0x616ae0
-float CPedGroup::Func_616ae0(CPed** out) {
+float CPedGroup::FindDistanceToNearestMember(CPed** out) {
     CPedGroup* g = this;
     float best = 10000000000.0f;
     CPed* leader = g->membership.leader;
@@ -708,7 +708,7 @@ CTaskAllocator* Func_617cd0(CEvent* e, CPedGroup* g, CPed* p) {
 
 // the +0xc / +0xac tasks dropped; the task allocator for the group event
 // 0x618090
-CTaskAllocator* CPedGroupIntelligence::Func_618090() {
+CTaskAllocator* CPedGroupIntelligence::ComputeEventResponseTasks() {
     for (int i = 0; i < 8; i++) {
         if (pairs_c[i].task)
             delete pairs_c[i].task;
@@ -726,10 +726,10 @@ CTaskAllocator* CPedGroupIntelligence::Func_618090() {
 // event and its task allocator processed
 // 0x618100
 void CPedGroupIntelligence::Process() {
-    Func_6144b0();
+    ProcessIgnorePlayerGroup();
     CPedGroup* g = group;
     if (m_CurrentEvent && !m_PrimaryTaskAllocator) {
-        if (!Func_613240() || !Func_613280()) {
+        if (!IsGroupResponding() || !IsCurrentEventValid()) {
             if (m_CurrentEvent)
                 delete m_CurrentEvent;
             m_CurrentEvent = 0;
@@ -768,7 +768,7 @@ void CPedGroupIntelligence::Process() {
                     }
                     m_EventResponseTaskAllocator->AllocateTasks((intptr_t)this);
                 } else {
-                    m_EventResponseTaskAllocator = Func_618090();
+                    m_EventResponseTaskAllocator = ComputeEventResponseTasks();
                 }
             }
         }
@@ -780,7 +780,7 @@ void CPedGroupIntelligence::Process() {
             CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->m_GroupEvent;
             CEvent* in4 = (CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
             int t8 = in8->GetEventType();
-            if ((t8 != in4->GetEventType() || in8->CanBeInterruptedBySameEvent()) && ((CEventGroupEvent*)field_8)->Func_4b5930(m_CurrentEvent))
+            if ((t8 != in4->GetEventType() || in8->CanBeInterruptedBySameEvent()) && ((CEventGroupEvent*)field_8)->BaseEventTakesPriorityOverBaseEvent(m_CurrentEvent))
                 replace = true;
         }
         if (replace) {
@@ -791,7 +791,7 @@ void CPedGroupIntelligence::Process() {
             if (m_EventResponseTaskAllocator)
                 delete m_EventResponseTaskAllocator;
             m_EventResponseTaskAllocator = 0;
-            m_EventResponseTaskAllocator = Func_618090();
+            m_EventResponseTaskAllocator = ComputeEventResponseTasks();
         } else {
             CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->m_GroupEvent;
             CEvent* in4 = (CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
@@ -1219,7 +1219,7 @@ extern float g_8b7528;  // 0x8b7528
 extern double g_8b7568; // 0x8b7568
 extern char g_945718;   // 0x945718
 // 0x619f90
-void CPedIK::Func_619f90(CVector* target) {
+void CPedIK::RotateTorsoForArm(CVector* target) {
     CPed* p = m_ped;
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
     float a = (float)atan2(-(target->x - pos->x), target->y - pos->y);
@@ -1252,7 +1252,7 @@ void CPedIK::Func_619f90(CVector* target) {
 }
 
 // 0x61a140
-void CPedIK::Func_61a140() {
+void CPedIK::PitchForSlope() {
     char* data = *(char**)((char*)m_ped->m_rwObject + gPluginAnim);
     void* hier = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     CPed* ped = m_ped;
@@ -1288,8 +1288,8 @@ void CPedIK::Func_61a140() {
         CMatrix m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
         CCamMatrix r;
         r.SetTranslate(0.0f, 0.0f, 1.0f);
-        r.Func_5b13f0(-m_fSlopePitch);
-        r.Func_5b14e0(m_fSlopeRoll);
+        r.RotateX(-m_fSlopePitch);
+        r.RotateY(m_fSlopeRoll);
         m = m * r;
         m.pos.x += 0.0f;
         m.pos.y += 0.0f;
@@ -1327,7 +1327,7 @@ void CPedIK::Func_61a140() {
                 CMatrix m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
                 CCamMatrix r;
                 r.SetTranslate(0.0f, 0.0f, 0.0f);
-                r.Func_5b13f0((float)(-m_fSlopePitch * 0.5));
+                r.RotateX((float)(-m_fSlopePitch * 0.5));
                 m = m * r;
                 float s = (float)((float)sin(m_fSlopePitch) * 0.75);
                 CMatrixLink* pm = m_ped->m_matrix;

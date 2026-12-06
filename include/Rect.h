@@ -11,7 +11,7 @@ struct CRect {
     void Func_404260(float dx, float dy);               // 0x404260 grows the rect by dx / dy on each side
     CRect* Func_542100(float x, float y);               // 0x542100 stretches the rect to include the point (gta-reversed StretchToPoint: same behaviour; returns this)
     bool Func_404290(const float* p);                   // 0x404290 the point (x, y) is inside (borders included)
-    bool Func_567f90(CRect* p0);                    // 0x567f90 true when the two rectangles overlap (Pools.cpp)
+    bool OverlapsWith(CRect* p0);                    // 0x567f90 true when the two rectangles overlap (Pools.cpp) (gta-reversed, by behaviour)
     bool Func_568a40(float x, float y);                            // 0x568a40 point strictly inside (left < x < right, bottom < y < top)
     CRect* Func_568a90(float l, float b, float r, float t);        // 0x568a90 sets the four sides (returns this)
     float* Func_568ab0(float* out);                                // 0x568ab0 random point inside the rect via rand() % int size

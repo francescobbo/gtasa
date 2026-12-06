@@ -193,7 +193,7 @@ void tReplayVehicleBlock::StoreAutomobile(char* v, int index) {
 }
 
 // 0x4605d0
-void tReplayVehicleBlock::Func_4605d0(CAutomobile* v, float a1) { Func_460120(v, a1); }
+void tReplayVehicleBlock::Func_4605d0(CAutomobile* v, float a1) { ExtractVehicleUpdateData(v, a1); }
 
 extern unsigned int g_ababf0_460;                            // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
 void FontSetScale(float w, float h);                         // 0x736c00
@@ -208,7 +208,7 @@ extern CText gText; // 0x949960
 // the blinking "REPLAY" text while a replay plays
 // 0x4607e0
 void tReplayPlaneBlock::Func_4607e0(CPlane* p0, float a1) {
-    Func_460120(p0, a1);
+    ExtractVehicleUpdateData(p0, a1);
     p0->field_9c8 = field_38;
     p0->m_fPropSpeed = propSpeed;
 }
@@ -230,7 +230,7 @@ void tReplayHeliBlock::Func_460810(char* v, int index) {
 
 // 0x460840
 void tReplayHeliBlock::Func_460840(CHeli* p0, float a1) {
-    Func_460120(p0, a1);
+    ExtractVehicleUpdateData(p0, a1);
     p0->m_wheelSpeed[1] = rotorSpeed; // sic: the heli's rotor speed lives in the automobile's wheel speed slot +0x84c
 }
 
@@ -495,7 +495,7 @@ void RecordThisFrame_462de0() {
     }
     char* r = g_9f7538_462 + g_9f7534_462;
     r[0] = 5;
-    ((CMatrix*)(r + 4))->Func_5b1230(&gCamMatrix_bfcdbc);
+    ((CMatrix*)(r + 4))->CopyOnlyMatrix(&gCamMatrix_bfcdbc);
     CVector t;
     *(float*)(r + 0x4c) = FindPlayerCoors_560ce0(&t, -1)->x;
     *(float*)(r + 0x50) = FindPlayerCoors_560ce0(&t, -1)->y;
@@ -1127,7 +1127,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3);
 void Func_45f3e0(unsigned char param_1) {
     char* veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
     if (*(char*)(veh + 0x4a4) == 2) {
-        ((CVehicle*)veh)->Func_70ffe0(1);
+        ((CVehicle*)veh)->SetVehicleCreatedBy(1);
         // the original re-reads the player's vehicle after the call
         veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
         int idx = (int)(veh - ((char*)gVehiclePool->objects)) / 0xa18;
@@ -1148,7 +1148,7 @@ void __stdcall Func_45f500(unsigned int* param_1) {
 }
 
 // 0x460120
-void tReplayVehicleBlock::Func_460120(CAutomobile* v, float a1) {
+void tReplayVehicleBlock::ExtractVehicleUpdateData(CAutomobile* v, float a1) {
     if (!v)
         return;
 
@@ -1231,7 +1231,7 @@ void tReplayBikeBlock::MakeBikeUpdateData(char* v, int index) {
 
 // 0x460650
 void tReplayBikeBlock::ExtractBikeUpdateData(CBike* v, float interp) {
-    Func_460120((CAutomobile*)v, interp);
+    ExtractVehicleUpdateData((CAutomobile*)v, interp);
     float y = (float)(int)steerAngle / 50.0f;
     CallVfunc_bc_462((char*)v)->y = y;
     float z = (float)(int)animLean / 50.0f;
@@ -1250,7 +1250,7 @@ void tReplayBmxBlock::MakeBmxUpdateData(char* v, int index) {
 
 // 0x460730
 void tReplayBmxBlock::ExtractBmxUpdateData(CBike* v, float interp) {
-    Func_460120((CAutomobile*)v, interp);
+    ExtractVehicleUpdateData((CAutomobile*)v, interp);
     float y = (float)(int)steerAngle / 50.0f;
     CallVfunc_bc_462((char*)v)->y = y;
     float z = (float)(int)animLean / 50.0f;
@@ -1350,10 +1350,10 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
 }
 
 // 0x461410
-void tReplayTrainBlock::Func_461410(int param_2, float param_3) {
+void tReplayTrainBlock::ExtractTrainUpdateData(int param_2, float param_3) {
     char* rec = (char*)this;
     char* v = (char*)param_2;
-    ((tReplayVehicleBlock*)this)->Func_460120((CAutomobile*)param_2, param_3);
+    ((tReplayVehicleBlock*)this)->ExtractVehicleUpdateData((CAutomobile*)param_2, param_3);
     *(float*)(v + 0x5a4) = this->trainSpeed;
     *(float*)(v + 0x5a8) = this->currentRailDistance;
     *(float*)(v + 0x5ac) = this->length;
@@ -1506,7 +1506,7 @@ void Func_461940() {
             if (p) {
                 WorldRemove(p);
                 if (*(int*)(p + 0x134) != 0)
-                    gRealTimeShadows.Func_745190(*(int*)(p + 0x134));
+                    gRealTimeShadows.ReturnRealTimeShadow(*(int*)(p + 0x134));
             }
         }
     }
@@ -2043,7 +2043,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
                     char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
-                    ((tReplayVehicleBlock*)((char*)rec))->Func_460120((CAutomobile*)v, param_2);
+                    ((tReplayVehicleBlock*)((char*)rec))->ExtractVehicleUpdateData((CAutomobile*)v, param_2);
                 }
                 param_1[0] += 0x34;
                 break;
@@ -2230,7 +2230,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
                     CHeli* v = (CHeli*)(((char*)gVehiclePool->objects) + slot * 0xa18);
-                    ((tReplayVehicleBlock*)((char*)rec))->Func_460120(v, param_2);
+                    ((tReplayVehicleBlock*)((char*)rec))->ExtractVehicleUpdateData(v, param_2);
                     v->m_wheelSpeed[1] = rec->trainSpeed;
                 }
                 param_1[0] += 0x38;
@@ -2258,7 +2258,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
                     CPlane* v = (CPlane*)(((char*)gVehiclePool->objects) + slot * 0xa18);
-                    ((tReplayVehicleBlock*)((char*)rec))->Func_460120(v, param_2);
+                    ((tReplayVehicleBlock*)((char*)rec))->ExtractVehicleUpdateData(v, param_2);
                     v->field_9c8 = rec->currentRailDistance;
                     v->m_fPropSpeed = rec->trainSpeed;
                 }
@@ -2287,7 +2287,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
                     char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
-                    ((tReplayTrainBlock*)((char*)rec))->Func_461410((intptr_t)v, param_2);
+                    ((tReplayTrainBlock*)((char*)rec))->ExtractTrainUpdateData((intptr_t)v, param_2);
                 }
                 param_1[0] += 0x4c;
                 break;

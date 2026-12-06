@@ -109,30 +109,30 @@ void SetTilt_5b60d0(CMatrix* m, float angle) {
 }
 
 // 0x5b61b0
-bool CObject::Func_5b61b0() {
+bool CObject::TryToExplode() {
     if (((char*)m_objectData)[0x1f] && !(m_objectFlags & 0x40)) {
         m_objectFlags |= 0x40;
-        Func_5b8490();
+        Explode();
         return true;
     }
     return false;
 }
 
 // 0x5b61e0
-void CObject::Func_5b61e0(unsigned char b) { m_objectFlagBits.bit9 = b; }
+void CObject::SetObjectTargettable(unsigned char b) { m_objectFlagBits.bit9 = b; }
 
 // 0x5b6200
-bool CObject::Func_5b6200() { return m_objectFlagBits.bit9 ? true : false; }
+bool CObject::CanBeTargetted() { return m_objectFlagBits.bit9 ? true : false; }
 
 // 0x5b6210
-void CObject::Func_5b6210(int model) {
+void CObject::RefModelInfo(int model) {
     m_vehicleModelIndex = model;
     gModelInfos[model]->AddRef();
 }
 
 void AddTxdRef(int slot); // 0x766060
 // 0x5b6230
-void CObject::Func_5b6230(int texture, int txd) {
+void CObject::SetRemapTexture(int texture, int txd) {
     m_vehicleTexture = texture;
     m_vehicleTxd = txd;
     if (txd != -1)
@@ -143,7 +143,7 @@ void CObject::Func_5b6230(int texture, int txd) {
 int FindRecord(int key); // 0x56c110
 extern CChain gChains_5b9[8]; // 0xc09ae0
 // 0x5b6260
-float CObject::Func_5b6260() { return gChains_5b9[FindRecord((intptr_t)this)].field_31c; }
+float CObject::GetRopeHeight() { return gChains_5b9[FindRecord((intptr_t)this)].field_31c; }
 
 // 0x5b6280
 void CObject::SetChainLength(float f) { gChains_5b9[FindRecord((intptr_t)this)].field_31c = f; }
@@ -155,10 +155,10 @@ char* CObject::GetChainHeldEntity() { return (char*)gChains_5b9[FindRecord((intp
 void CObject::ReleaseChainHeldEntity() { gChains_5b9[FindRecord((intptr_t)this)].Func_56c140(); }
 
 // 0x5b6470
-void CObject::Func_5b6470() {
+void CObject::LockDoor() {
     m_physicalFlags |= 12;
     m_objectFlags &= 0xffff7fff;
-    Func_5b6390();
+    ResetDoorAngle();
 }
 
 void ClearModelFlag4(int id);                          // 0x40a130
@@ -173,7 +173,7 @@ void* PtrNodeDoubleAlloc(size_t);       // 0x567e70
 void PtrNodeDoubleFree(void* n);        // 0x567e80
 
 // 0x5b62e0
-void CObject::Func_5b62e0() {
+void CObject::AddToControlCodeList() {
     CPtrNodeDouble* n = (CPtrNodeDouble*)PtrNodeDoubleAlloc(0xc);
     if (n)
         n->item = this;
@@ -188,7 +188,7 @@ void CObject::Func_5b62e0() {
 }
 
 // 0x5b6330
-void CObject::Func_5b6330() {
+void CObject::RemoveFromControlCodeList() {
     CPtrNodeDouble* n = (CPtrNodeDouble*)m_listNode;
     if (n) {
         if (gListObjectsWithControlCode.first == n)
@@ -203,7 +203,7 @@ void CObject::Func_5b6330() {
 }
 
 // 0x5b6390
-void CObject::Func_5b6390() {
+void CObject::ResetDoorAngle() {
     if ((m_physicalFlags & 0x20) && !(m_restHeading <= -1000.0)) {
         float h = m_restHeading;
         if (m_matrix)
@@ -251,7 +251,7 @@ CObject::~CObject() {
         RemoveTxdRef_766090(m_vehicleTxd);
     if (m_objectType == 3 && gNumTempObjects > 0)
         gNumTempObjects--;
-    Func_5b6330();
+    RemoveFromControlCodeList();
     if (m_modelIndex == g_93ff40) {
         CEntity* e = m_pDummyObject;
         CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
@@ -381,7 +381,7 @@ void CObject::EmitParticles() {
 }
 
 // 0x5b6c20
-void CObject::Func_5b6c20() {
+void CObject::GetLightingFromCollisionBelow() {
     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
     char colPoint[0x2c];
     CEntity* hit;
@@ -394,7 +394,7 @@ void CObject::Func_5b6c20() {
 // 0x5b6c80
 void CObject::PreRender() {
     if (m_objectFlags & 0x800000)
-        Func_5b6c20();
+        GetLightingFromCollisionBelow();
     if ((unsigned)m_nBurnTime > (unsigned)gTimeMs)
         EmitParticles();
     if (!m_attachedTo)
@@ -805,7 +805,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         return;
     if (type == 0x37 && by && by->m_type == 2)
         type = 0x32;
-    if (!Func_5557b0(type, 0))
+    if (!CanPhysicalBeDamaged(type, 0))
         return;
     float h = m_health - ((float*)m_objectData)[6] * damage;
     m_health = h;
@@ -911,7 +911,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
     }
     bool exploded = false;
     if (broke == 1) {
-        if (Func_5b61b0())
+        if (TryToExplode())
             exploded = true;
         gAudio.ReportObjectDestruction(this);
         if (exploded)
@@ -961,7 +961,7 @@ void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int 
 // an explosion (type 9) half a metre above the object (from the player); then damage effects 200 / 202 take
 // 10000 damage, others not static get a random push up; object data +0x20 == 2: its effect (+0x30) at +0x24
 // 0x5b8490
-void CObject::Func_5b8490() {
+void CObject::Explode() {
     CVector* pp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
     CVector p = *pp;
     p.z += 0.5;
@@ -1003,7 +1003,7 @@ void CObject::Func_5b8490() {
 // flag 0x400000 only from the player or the player's vehicle; at 0 the m_damageEffect: 1 hides it with a
 // particle, 200 / 202 break it (0xc41308) and make it static
 // 0x5b86b0
-void CObject::Func_5b86b0(float damage, CEntity* creator) {
+void CObject::ObjectFireDamage(float damage, CEntity* creator) {
     if (m_modelIndex != gModelId_93ff80 && m_modelIndex != gModelC)
         return;
     float h = m_health - damage;
@@ -1159,7 +1159,7 @@ static inline void SetPosnInline(CPlaceable* e, float x, float y, float z) {
 }
 float ColTop_56d(CEntity* e); // 0x56c910 e's col model box top (max z)
 // 0x5b8c10
-void CObject::Func_5b8c10(CEntity* e) {
+void CObject::GrabObjectToCarryWithRope(CEntity* e) {
     int i = FindRecord((intptr_t)this);
     gChains_5b9[i].Func_56c140();
     CEntity** held = &gChains_5b9[i].held;
@@ -1180,7 +1180,7 @@ void CObject::Func_5b8c10(CEntity* e) {
 // false for type-2 objects; true for model g_93fe1c, else for an upright (at.z > 0.9) object whose col
 // model is between 0.75 and 1.25 high, unless its atomic flags say 0x5800
 // 0x5b8cf0
-bool CObject::Func_5b8cf0() {
+bool CObject::CanBeUsedToTakeCoverBehind() {
     if (m_objectType == 2)
         return false;
     if (m_modelIndex == g_93fe1c)
@@ -1452,7 +1452,7 @@ void CObject::ProcessControl() {
             SetIsStatic(1);
             ResetSpeeds_5b9(this);
             if ((m_objectFlags & 0x4000) && (m_objectFlags & 0x8000))
-                Func_5b6470();
+                LockDoor();
         }
     }
 }
@@ -1506,7 +1506,7 @@ void CObject::ProcessSpecialObject() {
         SetupChain((intptr_t)this, type, p, 0, count, 1, this, 20000);
     }
     if (IsModelGarageDoor(m_modelIndex))
-        Func_44d860();
+        ProcessGarageDoorBehaviour();
 }
 
 // 0x5b9d80

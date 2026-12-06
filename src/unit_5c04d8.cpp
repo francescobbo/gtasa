@@ -143,37 +143,37 @@ bool COctTreeBase::Func_5c04e0(int a0, int a1, int a2) {
         if (InsertTree(a0, a1, a2)) {
             if (m_nNumBranches <= 0) {
                 g_c4ed2c = 0;
-                Func_5bfdb0();
-                m_nNumBranches += g_c4ed2c->Func_5bfb40() - 1;
+                ReduceTree();
+                m_nNumBranches += g_c4ed2c->NoOfChildren() - 1;
                 g_c4ed2c->m_bLastStep = 1;
-                g_c4ed2c->Func_5c0280();
+                g_c4ed2c->RemoveChildren();
             }
             return true;
         }
         if (g_c4ed30 == 0)
             return false;
         g_c4ed2c = 0;
-        Func_5bfdb0();
+        ReduceTree();
         COctTreeBase* e = g_c4ed2c;
         m_nNumBranches += NonNeg8(e) - 1;
         e->m_bLastStep = 1;
-        e->Func_5c0280();
+        e->RemoveChildren();
         if (g_c4ed30 == 0)
             return false;
     }
 }
 
 // 0x5c05c0
-void COctTreeBase::Func_5c05c0(int a0) {
+void COctTreeBase::ReduceBranches(int a0) {
     if (m_bHasTransparentPixels != 0)
         a0++;
     while (m_nNumBranches < a0) {
         g_c4ed2c = 0;
-        Func_5bfdb0();
+        ReduceTree();
         COctTreeBase* e = g_c4ed2c;
         m_nNumBranches += NonNeg8(e) - 1;
         e->m_bLastStep = 1;
-        e->Func_5c0280();
+        e->RemoveChildren();
     }
 }
 
@@ -3527,7 +3527,7 @@ void Func_5c9e50(float* out, float* spl, float t, unsigned* idx) {
 }
 
 // 0x5ca000
-void CCamera::Func_5ca000() {
+void CCamera::DeleteCutSceneCamDataMemory() {
     for (int i = 0; i < 4; i++) {
         if (field_960[i].m_pArrPathData) {
             operator delete((void*)field_960[i].m_pArrPathData);
@@ -3771,7 +3771,7 @@ void Func_5caa90() {
     gCutsceneTime_c50f78 = 0.0f;
     g_bd6f38 = 2;
     char* pd = *(char**)((char*)FindPlayerPed(-1) + 0x480);
-    ((CWanted*)(pd ? *(char**)pd : 0))->Func_57b140();
+    ((CWanted*)(pd ? *(char**)pd : 0))->ClearQdCrimes();
 }
 
 void ClearPrints(bool keep);  // 0x6cb810
@@ -3844,14 +3844,14 @@ void Func_5cac20() {
     if (gCutCamLoaded) {
         gCamera.Func_518230();
         gCamera.Func_5188d0();
-        gCamera.Func_5ca000();
+        gCamera.DeleteCutSceneCamDataMemory();
     }
     ClearIplExtraPos();
     g_bd6f38 = 0;
     g_bd6f3d = 0;
     *(unsigned*)((char*)FindPlayerPed(-1) + 0x1c) |= 0x80;
     *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xff7f;
-    gPlayerInfos[gPlayerIndex].Func_561590(0, 10000.0f);
+    gPlayerInfos[gPlayerIndex].MakePlayerSafe(0, 10000.0f);
     if (_stricmp(gCutsceneName_c50f7c, "finale")) {
         AudioEngine.StopCutsceneTrack(1);
         AudioEngine.EnableEffectsLoading();
@@ -3860,7 +3860,7 @@ void Func_5cac20() {
     gIplLoadingDisabled = 0;
     g_c100b5 = 0;
     if (gCutCamLoaded)
-        Func_54c670(gCamera.Func_517530() == 2);
+        Func_54c670(gCamera.GetScreenFadeStatus() == 2);
     CPad::GetPad(0)->Clear(false, false);
     if (g_c51075) {
         Func_40e580();
@@ -3993,11 +3993,11 @@ void Func_5cb390(CCutsceneCamState* p0, CCutsceneCamState* p1) {
 // 0x5cb3c0
 void Func_5cb3c0() {
     if (gCutCamLoaded) {
-        gCutsceneTime_c50f78 = (float)(gCamera.Func_5174a0() / 1000.0);
-        gCamera.Func_521860();
+        gCutsceneTime_c50f78 = (float)(gCamera.GetCutSceneFinishTime() / 1000.0);
+        gCamera.FinishCutscene();
     }
     *(unsigned*)((char*)FindPlayerPed(-1) + 0x1c) |= 0x80;
-    gPlayerInfos[gPlayerIndex].Func_561590(0, 10000.0f);
+    gPlayerInfos[gPlayerIndex].MakePlayerSafe(0, 10000.0f);
 }
 
 // gCutsceneTime_c50f78 * 1000, truncated (unsigned: the original inlines the fistp)
@@ -4011,7 +4011,7 @@ unsigned int Func_5cb440() {
 bool Func_5cb480() {
     if (!gCutCamLoaded)
         return true;
-    return 1.0f == gCamera.Func_5176a0();
+    return 1.0f == gCamera.GetPositionAlongSpline();
 }
 
 // loads <name>.CUT from ANIM\CUTS.IMG: models, animations, texts, attachments, removals, particle
@@ -4050,16 +4050,16 @@ void Func_5cb4b0() {
     g_c4ed68 = 0;
     for (int i = 0; i < 8; i++)
         g_c4fd30[i][0] = 0;
-    gCamera.Func_518720(0.1f);
+    gCamera.SetNearClipScript(0.1f);
     Func_746350(0);
     CPlayerPed* ped = (CPlayerPed*)(FindPlayerPed(-1));
     CPlayerInfo* info = gPlayerInfos + gPlayerIndex;
     CPlayerPedData* pd = ped->m_playerData;
-    ((CWanted*)(pd ? pd->m_pWanted : 0))->Func_57b140();
+    ((CWanted*)(pd ? pd->m_pWanted : 0))->ClearQdCrimes();
     ped->m_flags &= ~0x80u;
-    ((CPlayerPed*)((char*)ped))->Func_6271c0();
+    ((CPlayerPed*)((char*)ped))->ResetSprintEnergy();
     *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) |= 0x80;
-    info->Func_561590(1, 10000.0f);
+    info->MakePlayerSafe(1, 10000.0f);
     sprintf(g_bfe9b0, "%s.CUT", gCutsceneName_c50f7c);
     unsigned offset, size;
     if (!gCutDir_bd62b4->FindItem(g_bfe9b0, &offset, &size)) {
@@ -4355,8 +4355,8 @@ void Func_5cc460() {
     if (!gCutCamLoaded)
         return;
     gCamera.Func_518450(&g_c51090_la);
-    gCamera.Func_519280(2);
-    gCamera.Func_5188c0();
+    gCamera.TakeControlWithSpline(2);
+    gCamera.SetWideScreenOn();
     SetHelpMessage(0, 1, 0, 0);
     Func_5f8ea0(gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.x);
     Func_552b40();
@@ -4490,7 +4490,7 @@ void Func_5cc740() {
             Func_5cb0b0(o->m_rwObject, mi);
     }
     if (gCutCamLoaded && _stricmp(gCutsceneName_c50f7c, "finale") && gCamera.m_cams[gActiveCam].GetMode() == 0x11 && g_bd6f38 == 2) {
-        if (ms + 1000 > gCamera.Func_5174a0() && !g_c4ed68) {
+        if (ms + 1000 > gCamera.GetCutSceneFinishTime() && !g_c4ed68) {
             g_c4ed68 = 1;
             gCamera.Fade(1.0f, 0);
         }

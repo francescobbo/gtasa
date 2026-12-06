@@ -329,7 +329,7 @@ CTaskGoToVehicleAndLean::~CTaskGoToVehicleAndLean() {
 }
 
 // 0x6897c0
-void CTaskGoToVehicleAndLean::Func_6897c0(void* ped) {
+void CTaskGoToVehicleAndLean::DoTidyUp(void* ped) {
     if (m_Vehicle)
         *((unsigned char*)m_Vehicle + 0x42e) &= ~1;
     if (m_pSubTask)
@@ -505,7 +505,7 @@ void* CTaskComplexPassObject::ControlSubTask(void* p) {
             CTaskSimpleHoldEntity* h = (CTaskSimpleHoldEntity*)((CTaskManager*)((char*)field_c->m_intelligence + 4))->FindActiveTaskByType(0x133);
             if (h) {
                 CEntity* e = h->m_pEntityToHold;
-                h->Func_6c16e0(field_c, false);
+                h->DropEntity(field_c, false);
                 CVector zero;
                 zero.x = 0.0f;
                 zero.y = 0.0f;
@@ -919,7 +919,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
             field_10 = gTimeMs;
             field_19 = 0;
         }
-        if ((unsigned)(field_14 + field_10) <= gTimeMs && ((CTaskComplexWander*)m_pSubTask)->Func_693810(ped) < 2.0f) {
+        if ((unsigned)(field_14 + field_10) <= gTimeMs && ((CTaskComplexWander*)m_pSubTask)->GetDistSqOfClosestPathNodeToPed(ped) < 2.0f) {
             m_Gang->intel.SetDefaultTaskAllocatorType(5);
             void* m = CTask::operator new(0x20);
             return m ? (CTask*)::new (m) CTaskSimpleStandStill(500, 0, 0, 8.0f) : 0;
@@ -1004,7 +1004,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
         if (RandomRange(0, 100) == 0x32) {
             CTask* f = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133);
             if (f)
-                ((CTaskSimpleHoldEntity*)f)->Func_6bf910(ChooseStareGesture(ped, held), 0x34);
+                ((CTaskSimpleHoldEntity*)f)->PlayAnim(ChooseStareGesture(ped, held), 0x34);
         }
         return m_pSubTask;
     }
@@ -1035,11 +1035,11 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
 bool CTaskGoToVehicleAndLean::MakeAbortable(void* ped, int prio, void* ev) {
     if (prio == 2) {
         m_pSubTask->MakeAbortable(ped, 2, ev);
-        Func_6897c0(ped);
+        DoTidyUp(ped);
         return true;
     }
     if (m_pSubTask->MakeAbortable(ped, prio, ev)) {
-        Func_6897c0(ped);
+        DoTidyUp(ped);
         return true;
     }
     return false;
@@ -1077,7 +1077,7 @@ void* CTaskGoToVehicleAndLean::CreateNextSubTask(void* p) {
         return new CTaskSimpleAchieveHeading(ang, g_8badf4, g_8badf8);
     }
     if (id != 0x386 && SlotCall4_688(m_pSubTask) != 0xcb) {
-        Func_6897c0(ped);
+        DoTidyUp(ped);
         return 0;
     }
     if (field_14 == 0) {
@@ -1092,7 +1092,7 @@ void* CTaskGoToVehicleAndLean::CreateNextSubTask(void* p) {
 
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // 0x68d5b0
-CVector CTaskGoToVehicleAndLean::Func_68d5b0(void* p) {
+CVector CTaskGoToVehicleAndLean::CalcTargetPos(void* p) {
     CPed* ped = (CPed*)p;
     CEntity* veh = (CEntity*)m_Vehicle;
     float* box = (float*)gModelInfos[veh->m_modelIndex]->m_pColModel;
@@ -1208,7 +1208,7 @@ void* CTaskGoToVehicleAndLean::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (m_Vehicle && !(*((unsigned char*)m_Vehicle + 0x42e) & 1)) {
         *((unsigned char*)m_Vehicle + 0x42e) |= 1;
-        field_18 = Func_68d5b0(ped);
+        field_18 = CalcTargetPos(ped);
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         float x = field_18.x - pp->x;
         float y = field_18.y - pp->y;
@@ -1252,16 +1252,16 @@ void* CTaskGoToVehicleAndLean::ControlSubTask(void* p) {
     CVector* s = veh->GetSpeedAtPoint(&sp, rel);
     if (((CVehicle*)m_Vehicle)->m_driver || sqrtf(s->y * s->y + s->x * s->x + s->z * s->z) > 0.01f) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
-            Func_6897c0(ped);
+            DoTidyUp(ped);
             return 0;
         }
     }
-    CVector lp = Func_68d5b0(ped);
+    CVector lp = CalcTargetPos(ped);
     float x = lp.x - field_18.x;
     float y = lp.y - field_18.y;
     float z = lp.z - field_18.z;
     if (y * y + x * x + z * z > 0.0100000007f && m_pSubTask->MakeAbortable(ped, 1, 0)) {
-        Func_6897c0(ped);
+        DoTidyUp(ped);
         return 0;
     }
     if (!field_14) {
@@ -1600,7 +1600,7 @@ void* CTaskComplexGangFollower::CreateFirstSubTask(void* p) {
 
 
 // 0x68cdc0
-void CTaskGangHassleVehicle::Func_68cdc0() {
+void CTaskGangHassleVehicle::CalcTargetOffset() {
     int param_1 = (intptr_t)this;
     float* pfVar1;
     float fVar2;
@@ -1871,7 +1871,7 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
             if (id == 0xcb) {
                 if (this->field_2c & 0x400) {
                     if (g_9e0cb2_688 == 0) {
-                        if (((CPlayerPed*)FindPlayerPed(-1))->Func_626c50()->m_nMoney < 0x14) {
+                        if (((CPlayerPed*)FindPlayerPed(-1))->GetPlayerInfoForThisPlayerPed()->m_nMoney < 0x14) {
                             ClearPrints(0);
                             PrintMessageNow(gText_688.Get("PROS_06"), 2000, 1, 1);
                             PrintMessageNow(gText_688.Get("PROS_09"), 3000, 1, 1);
@@ -2116,7 +2116,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     }
     if ((unsigned)(now - this->field_24) <= 0x3e8) return this->m_pSubTask;
     this->field_24 = now;
-    CPlayerInfo* b = ((CPlayerPed*)(intptr_t)ped)->Func_626c50();
+    CPlayerInfo* b = ((CPlayerPed*)(intptr_t)ped)->GetPlayerInfoForThisPlayerPed();
     if (g_9e0cb2_688) {
         b->m_nMoney += 2;
     } else if (b->m_nMoney >= 2) {
@@ -2131,7 +2131,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
         PrintMessageNow(gText_688.Get(reinterpret_cast<const char*>(0x8badbc)), 0x7d0, 1, 1);
         PrintMessageNow(gText_688.Get(reinterpret_cast<const char*>(0x8badb4)), 0xbb8, 1, 1);
     }
-    if (!(F & 0x800)) b->Func_561860(2);
+    if (!(F & 0x800)) b->AddHealth(2);
     return this->m_pSubTask;
 }
 

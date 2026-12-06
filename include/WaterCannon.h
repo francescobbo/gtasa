@@ -8,7 +8,7 @@
 class CWaterCannon {
 public:
     void Func_75af80();                            // 0x75af80 resets the state, inits the audio entity
-    void Func_75b030(const int* a, const int* b);  // 0x75b030
+    void Update_NewInput(const int* a, const int* b);  // 0x75b030 (gta-reversed, by behaviour)
     void Func_75b290();                            // 0x75b290
     void Func_75ba00();                            // 0x75ba00
     int m_nId;                // +0x0 gta-reversed name (by use: Func_75b160 stores the script sound id here, 0 = free)

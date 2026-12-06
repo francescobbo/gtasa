@@ -10,7 +10,7 @@ class CBike;
 struct tReplayVehicleBlock {
     void StoreVehicle(char* v, int index);      // 0x45fdc0
     void StoreAutomobile(char* v, int index);   // 0x4605c0
-    void Func_460120(CAutomobile* v, float a1); // 0x460120 restores the vehicle from this record, blended by a1 (v may be any vehicle type)
+    void ExtractVehicleUpdateData(CAutomobile* v, float a1); // 0x460120 restores the vehicle from this record, blended by a1 (v may be any vehicle type) (gta-reversed, by behaviour)
     void Func_4605d0(CAutomobile* v, float a1); // 0x4605d0
     unsigned char type;                         // +0x0
     unsigned char poolRef;                      // +0x1
@@ -65,7 +65,7 @@ struct tReplayPlaneBlock : tReplayVehicleBlock {
 };
 struct tReplayTrainBlock : tReplayVehicleBlock {
     void StoreTrain(char* v, int index);          // 0x461360
-    void Func_461410(int param_2, float param_3); // 0x461410 (replays the record onto the vehicle)
+    void ExtractTrainUpdateData(int param_2, float param_3); // 0x461410 (replays the record onto the vehicle) (gta-reversed, by behaviour)
     float trainSpeed;                             // +0x34
     float currentRailDistance;                    // +0x38
     float length;                                 // +0x3c

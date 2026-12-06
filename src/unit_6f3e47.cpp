@@ -116,7 +116,7 @@ bool Func_73e3d0(CVector p, float r);      // 0x73e3d0
 // whether the generator may create its vehicle now: player in range (and not looking at a vehicle
 // model's spot), area matches (z >= 950 = interior), and the player not heading towards it when near
 // 0x6f41c0
-bool CCarGenerator::Func_6f41c0() {
+bool CCarGenerator::CheckIfWithinRangeOfAnyPlayers() {
     CVector* pp = FindPlayerCoors_560f20(gPlayerIndex);
     float gx = field_4 * 0.125;
     float dx = pp->x - gx;
@@ -240,7 +240,7 @@ static inline CVector* EntityPos_6f4(char* e) {
 
 // whether a vehicle or ped overlaps the spot (vertically, within the model's bounds); sets flag 1 then
 // 0x6f4650
-bool CCarGenerator::Func_6f4650(int modelId) {
+bool CCarGenerator::CheckForBlockage(int modelId) {
     CColModel* col = gModelInfos[modelId]->m_pColModel;
     float radius = col ? col->m_boundSphereRadius : 2.0f;
     CVector pos;
@@ -297,7 +297,7 @@ int RandomRange(int lo, int hi);            // 0x407320
 void SetClumpPluginInt(void* clump, int a); // 0x767200
 
 // 0x6f4810
-void CCarGenerator::Func_6f4810() {
+void CCarGenerator::DoInternalProcessing() {
     bool night = gClockHours > 21 || gClockHours < 7;
     if (!(m_nFlags & 0x10) && (night ? gNumParkedCars_9e0be0 >= 10 : gNumParkedCars_9e0be0 >= 5))
         return;
@@ -323,12 +323,12 @@ void CCarGenerator::Func_6f4810() {
             m_nModelId = (short)-mi;
             m_nPrimaryColor = m_nSecondaryColor = 0xff;
         }
-        if (Func_6f4650(mi)) {
+        if (CheckForBlockage(mi)) {
             m_nNextGenTime += 4;
             return;
         }
     } else {
-        if (Func_6f4650(m_nModelId)) {
+        if (CheckForBlockage(m_nModelId)) {
             m_nNextGenTime += 4;
             return;
         }
@@ -412,7 +412,7 @@ void CCarGenerator::Func_6f4810() {
         ((CVehicle*)v)->GetDistanceFromCentreOfMassToBase();
         v[0x4a8] &= 0xe7;
         v[0x428] &= 0xbf;
-        ((CVehicle*)v)->Func_70ab00(cp[0x25]);
+        ((CVehicle*)v)->SetCollisionLighting(cp[0x25]);
     }
     CVehicle* vh = (CVehicle*)v; // typed view (v is assigned per vehicle subclass above)
     (*(void(__thiscall**)(void*, int))(*(char**)((char*)vh) + 0x10))(((char*)vh), 0);
@@ -436,7 +436,7 @@ void CCarGenerator::Func_6f4810() {
                 link.m_wAreaId = (unsigned short)linkBits;
                 link.m_wNodeId = (unsigned short)(linkBits >> 16);
                 if (gPathNodes[link.m_wAreaId]) {
-                    (vh)->Func_70ffe0(1);
+                    (vh)->SetVehicleCreatedBy(1);
                     ((char*)vh)[0x42c] |= 0x40;
                     ((char*)vh)[0x3d0] = 7;
                     ((char*)vh)[0x3ba] = 1;
@@ -502,8 +502,8 @@ extern char g_bd6f3e;                         // 0xbd6f3e
 // 0x6f51a0
 void CCarGenerator::Process() {
     if (m_nVehicleHandle == -1 && (gGeneratorsForced > 0 || (unsigned)gTimeMs >= (unsigned)m_nNextGenTime) && count != 0 &&
-        Func_6f41c0())
-        Func_6f4810();
+        CheckIfWithinRangeOfAnyPlayers())
+        DoInternalProcessing();
     if (m_nVehicleHandle == -1)
         return;
     int idx = m_nVehicleHandle >> 8;

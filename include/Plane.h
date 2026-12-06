@@ -21,9 +21,9 @@ public:
     void Render();
     void Fix();                                              // 0x6ff950 (vtable slot 50; the CAutomobile one is 0x6d1140)
     void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6ffa40 (slot 27: calls CAutomobile's 0x6d4a20)
-    void Func_6ff930();                                      // 0x6ff930 (sets field_9c0 = gTimeMs - 20000)
-    void Func_6ff9d0();                                      // 0x6ff9d0 (landing gear up; wheel bytes; m_airResistance from the handling)
-    void Func_6ffa10();                                      // 0x6ffa10 (landing gear down; the same as 0x6ff9d0 with 0)
+    void IsAlreadyFlying();                                      // 0x6ff930 (sets field_9c0 = gTimeMs - 20000) (gta-reversed, by behaviour)
+    void SetGearUp();                                      // 0x6ff9d0 (landing gear up; wheel bytes; m_airResistance from the handling) (gta-reversed, by behaviour)
+    void SetGearDown();                                      // 0x6ffa10 (landing gear down; the same as 0x6ff9d0 with 0) (gta-reversed, by behaviour)
     float m_fLeftRightSkid;                                  // +0x988 gta-reversed (paired by offset); audio ProcessDummyHovercraft reads it (Vortex)
     float field_98c; // +0x98c: set to -0.3f by 0x424fb0
     float field_990;  // +0x990: set to +-1.0f by 0x424fb0 (by bit 0 of m_randomSeed)

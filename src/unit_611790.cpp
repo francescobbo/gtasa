@@ -265,7 +265,7 @@ bool Func_6135b0(CPedGroup* g, CPed* leader) {
 }
 
 // 0x613820
-void CPedGroup::Func_613820(CPed* ped, CPed* target) {
+void CPedGroup::PlayerGaveCommand_Attack(CPed* ped, CPed* target) {
     CEventGroupEvent ev(ped, new CEventPlayerCommandToGroupAttack(target));
     if (intel.AddEvent(&ev) && target && target->m_pedType != 8) {
         if (target->m_pedType >= 7 && target->m_pedType <= 16)
@@ -276,7 +276,7 @@ void CPedGroup::Func_613820(CPed* ped, CPed* target) {
 }
 
 // 0x613910
-bool CPedGroup::Func_613910(CVehicle* v) {
+bool CPedGroup::IsAnyoneUsingCar(CVehicle* v) {
     for (int i = 0; i < 8; i++) {
         CPed* m = membership.members[i];
         if (!m)
@@ -401,7 +401,7 @@ CPed* CPedGroupMembership::GetLeader() { return leader; }
 CPed* CPedGroupMembership::GetMember(int i) { return members[i]; }
 
 // 0x6120d0
-int CPedGroupMembership::Func_6120d0(CPed* p) {
+int CPedGroupMembership::IsLeader(CPed* p) {
     if (p && leader == p) {
         return 1;
     }
@@ -654,14 +654,14 @@ int CPedGroupIntelligence::AddEvent(CEvent* e) {
     CEvent* in = (CEvent*)((CEventGroupEvent*)e)->m_GroupEvent;
     if (in->HasEditableResponse()) {
         ((CEventEditableResponse*)in)->Func_4bd620(group);
-        if (!((CEventEditableResponse*)in)->Func_4b3c90())
+        if (!((CEventEditableResponse*)in)->WillRespond())
             return false;
     }
     if (!field_8) {
         field_8 = e->Clone();
         return true;
     }
-    if (!((CEventGroupEvent*)e)->Func_4b5930(field_8))
+    if (!((CEventGroupEvent*)e)->BaseEventTakesPriorityOverBaseEvent(field_8))
         return false;
     if (field_8)
         delete field_8;
@@ -707,7 +707,7 @@ bool CPedGroupIntelligence::Func_613190(CPed* p, CTask* t, CPedTaskPair* pairs) 
 // the pairs at +0x14c re-ordered to the membership (followers, then the leader); tasks of
 // peds no longer listed are deleted
 // 0x613240
-bool CPedGroupIntelligence::Func_613240() {
+bool CPedGroupIntelligence::IsGroupResponding() {
     for (int i = 0; i < 8; i++) {
         if (pairs_c[i].ped && pairs_c[i].task)
             return true;
@@ -719,7 +719,7 @@ bool CPedGroupIntelligence::Func_613240() {
 
 // false when the group event (type 0x47) comes from one of the group's own members
 // 0x613280
-bool CPedGroupIntelligence::Func_613280() {
+bool CPedGroupIntelligence::IsCurrentEventValid() {
     if (m_CurrentEvent && ((CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x47) {
         CEvent* in = (CEvent*)((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
         if (in->GetSourceEntity() && ((CEntity*)in->GetSourceEntity())->m_type == 3 && group->membership.IsMember((CPed*)in->GetSourceEntity()))

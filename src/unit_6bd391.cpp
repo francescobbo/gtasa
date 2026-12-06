@@ -247,7 +247,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
     CWanted* w = FindPlayerWanted(-1);
     if (w->m_WantedLevel == 0)
         return 0;
-    if (((CWanted*)w)->Func_57c1b0((CPed*)(intptr_t)P) == 0 || (*(unsigned char*)(T[2] + 0xc) & 4) == 0) {
+    if (((CWanted*)w)->CanCopJoinPursuit((CPed*)(intptr_t)P) == 0 || (*(unsigned char*)(T[2] + 0xc) & 4) == 0) {
         HoldSub_6bd510(T, TB);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
@@ -443,10 +443,10 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
     if (ev < 0x38c) {
         if (ev == 0x38b) {
             CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(T, 0xd0);
-            if (a == 0 || !a->Func_6a3f10() || (*(unsigned char*)(T[2] + 0x48) & 4) == 0)
+            if (a == 0 || !a->IsFalling() || (*(unsigned char*)(T[2] + 0x48) & 4) == 0)
                 return (void*)(intptr_t)(Tail_6be(T));
             if (Near_6be(t, T, P)) {
-                a->Func_6a3ee0(100000);
+                a->SetDownTime(100000);
                 return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
             }
             return (void*)(intptr_t)(Tail_6be(T));
@@ -454,10 +454,10 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
         switch (ev) {
             case 0x2bf: {
                 CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(T, 0xd0);
-                if (a == 0 || !a->Func_6a3f10() || (*(unsigned char*)(T[2] + 0x10) & 4) != 0)
+                if (a == 0 || !a->IsFalling() || (*(unsigned char*)(T[2] + 0x10) & 4) != 0)
                     return (void*)(intptr_t)(Tail_6be(T));
                 if (Near_6be(t, T, P)) {
-                    a->Func_6a3ee0(100000);
+                    a->SetDownTime(100000);
                     return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
                 }
                 return (void*)(intptr_t)(Tail_6be(T));
@@ -490,7 +490,7 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
     if (*(float*)(T[4] + 0x540) <= 0.0f)
         return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
     CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(T, 0xd0);
-    if (a != 0 && a->Func_6a3f10()) {
+    if (a != 0 && a->IsFalling()) {
         int ga = *(int*)(P + 0x14);
         float* pa = (float*)(ga ? ga + 0x30 : P + 4);
         int gb = *(int*)(T[4] + 0x14);
@@ -500,7 +500,7 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
             gap = -gap;
         if (gap > g_8a37f8 || ((CVector*)t)->MagnitudeSqr() > g_8a34c8) // stand-in receiver, as in Near_6be
             return (void*)(intptr_t)t->Func_6ba090(0x38b, P);
-        a->Func_6a3ee0(100000);
+        a->SetDownTime(100000);
         return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
     }
     if (*(int*)(P + 0x598) != 6 && ((CPed*)P)->IsPlayer()) {

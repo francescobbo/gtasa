@@ -272,7 +272,7 @@ void LoadCollisionNow(CVector* pos) {
         float w[2] = {pos->x, pos->y};
         if (((CRect*)d)->IsPointInside(w, -110.0f) && gStreamingInfo[i + 25000].loadState != 1) {
             RequestModel_408b00(i + 25000, 0x18);
-            if (!gCamera.Func_517530())
+            if (!gCamera.GetScreenFadeStatus())
                 gMenu.ShowMessage("LOADCOL", 0, 0);
             SuspendCounter();
             LoadAllRequestedModels_40fc00(true);

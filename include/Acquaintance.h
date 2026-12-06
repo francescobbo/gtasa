@@ -10,8 +10,8 @@ public:
     unsigned GetAcquaintances(int how);            // 0x625320 the bits of relation how (respect, like, neutral, dislike, hate)
     void SetAcquaintances(int how, unsigned bits);  // 0x625310
     void SetAsAcquaintance(int how, unsigned bits); // 0x625800
-    void Func_625330(int a0, int a1);               // 0x625330 clears the bits a1 of m_bits[a0]
-    int Func_625350(int a0);                        // 0x625350 m_bits[a0] = 0, returns a0
+    void ClearAsAcquaintance(int a0, int a1);               // 0x625330 clears the bits a1 of m_bits[a0] (gta-reversed, by behaviour)
+    int ClearAcquaintances(int a0);                        // 0x625350 m_bits[a0] = 0, returns a0 (gta-reversed, by behaviour)
     unsigned m_bits[5];                             // +0x0 (0x14 per ped type at *0xc98f80)
 };
 typedef char CAcquaintance_size_check[sizeof(CAcquaintance) == 0x14 || sizeof(void*) != 4 ? 1 : -1];

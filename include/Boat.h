@@ -32,11 +32,11 @@ public:
     float m_PrevVolume;             // +0x640
     unsigned short m_NumWakeCoords; // +0x644
     char pad_646[0x2];
-    float field_648; // +0x648 (wake sample x, set by Func_6f3640)
-    float field_64c; // +0x64c (wake sample y, set by Func_6f3640)
+    float field_648; // +0x648 (wake sample x, set by AddWakePoint)
+    float field_64c; // +0x64c (wake sample y, set by AddWakePoint)
     char pad_650[0x748 - 0x650];
     float m_WakePtCounters[32];                                // +0x748..0x7c8 zeroed in the ctor, read as float (Func_6f1e60)
-    unsigned char field_7c8;                                   // +0x7c8 flag byte of the wake sample (set by Func_6f3640)
+    unsigned char field_7c8;                                   // +0x7c8 flag byte of the wake sample (set by AddWakePoint)
     CBoat(int model, int createdBy);                           // 0x6f3a90
     ~CBoat();                                                  // 0x6f0fc0 (deleting destructor 0x6f21f0)
     virtual void SetModelIndex(int id);                        // 0x6f2220 (slot 5)
@@ -45,12 +45,12 @@ public:
     void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4);
     virtual void PreRender();                                      // 0x6f2270 (slot 17)
     virtual void Render();                                         // 0x6f1230 (slot 18)
-    void Func_6f3640(float a0, float a1, float a2);                // 0x6f3640 (wake sample; called from 0x71659f, not a vtable slot)
+    void AddWakePoint(float a0, float a1, float a2);                // 0x6f3640 (wake sample; called from 0x71659f, not a vtable slot) (gta-reversed, by behaviour)
     virtual void ProcessControlInputs(int a0);                     // 0x6f1a00 (slot 24)
     virtual void ProcessControl();                                 // 0x6f2860 (slot 10)
     void Func_6f1dc0(CBoat* p0);                                   // 0x6f1dc0
-    void Func_6f1d60();                                            // 0x6f1d60 (debug text: thrust and rudder angle)
-    void Func_6f1e00();                                         // 0x6f1e00 (the wake point counters: first free slot, the others counted down)
+    void DisplayHandlingData();                                            // 0x6f1d60 (debug text: thrust and rudder angle) (gta-reversed, by behaviour)
+    void PruneWakeTrail();                                         // 0x6f1e00 (the wake point counters: first free slot, the others counted down) (gta-reversed, by behaviour)
     virtual void GetComponentWorldPosition(int node, CVector* out); // 0x6f11f0 (slot 25; the position of a boat node's frame)
     virtual void BlowUpCar(int a0, int a1);                        // 0x6f3290 (slot 41; draft: the explode / bomb path)
 };

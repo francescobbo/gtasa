@@ -99,7 +99,7 @@ void DisplayStatUpdate(int how, int stat, float v);   // 0x572370
 // once per hour change while the player walks free: a counter (+0x144); past 48 it burns fat (stat 0x15)
 // or muscle (0x17), else health (ped +0x540), with a one-time "NOTEAT" message
 // 0x561310
-void CPlayerInfo::Func_561310() {
+void CPlayerInfo::WorkOutEnergyFromHunger() {
     int* d = (int*)this;
     if (g_9e0c9c)
         return;
@@ -170,7 +170,7 @@ static inline CVector* PlayerPos_561(CPed* p) {
 // switches the player's control mode on (clears the area around the player within radius) or off;
 // flag names unknown, the bit pattern is the asm's
 // 0x561590
-void CPlayerInfo::Func_561590(char on, float radius) {
+void CPlayerInfo::MakePlayerSafe(char on, float radius) {
     int* d = (int*)this;
     CPlayerPed* ped = (CPlayerPed*)d[0];
     CPad* pad = ped->GetPad();
@@ -187,7 +187,7 @@ void CPlayerInfo::Func_561590(char on, float radius) {
         ((CPed*)d[0])->m_physicalFlags |= 0x100000;
         ((CPed*)d[0])->m_physicalFlags |= 0x200000;
         (((CPed*)d[0])->m_playerData)->m_nPlayerFlags &= ~0x10u;
-        ((CPlayerPed*)d[0])->Func_626cd0();
+        ((CPlayerPed*)d[0])->ClearAdrenaline();
         if (*(float*)&d[7] < 0.0f)
             *(float*)&d[7] = 0.0f;
         ((CPedIntelligence*)((CPed*)d[0])->m_intelligence)->ClearTasks(1, 0);
@@ -238,7 +238,7 @@ void CPlayerInfo::DestroyTexture() {
 }
 
 // 0x5618d0
-void CPlayerInfo::Func_5618d0(int a) {
+void CPlayerInfo::StreamParachuteWeapon(int a) {
     int* d = (int*)this;
     if (!CGameLogic_IsCoopGameGoingOn()) {
         if ((char)a) {
@@ -251,7 +251,7 @@ void CPlayerInfo::Func_5618d0(int a) {
                 else {
                     float* pos = *(char**)(v + 0x14) ? (float*)(*(char**)(v + 0x14) + 0x30) : (float*)(v + 4);
                     double z = pos[2];
-                    if (z - gCamera.Func_521af0(0) <= 50.0)
+                    if (z - gCamera.CalculateGroundHeight(0) <= 50.0)
                         m_nRequireParachuteTimer = 0;
                     else
                         m_nRequireParachuteTimer = 5000;
@@ -275,7 +275,7 @@ void CPlayerInfo::Func_5618d0(int a) {
 extern char g_95e5ac_561; // 0x95e5ac
 // with the +0x18c field set and 0x95e5ac == 1: weapon 0x2e (1 round) for the ped, also stored at ped +0x70c
 // 0x5619e0
-void CPlayerInfo::Func_5619e0() {
+void CPlayerInfo::GivePlayerParachute() {
     int* d = (int*)this;
     if ((unsigned)m_nRequireParachuteTimer > 0 && g_95e5ac_561 == 1) {
         CPed* ped = (CPed*)d[0];
@@ -308,10 +308,10 @@ void CCrosshair::Func_561a10(int player, CPad* pad) {
     if (!pad->Func_5509a0())
         return;
     Func_517000(&gCamera, 0.2f);
-    float t = tanf((float)(gCamera.Func_5173f0() * 0.0174532924 * 0.5));
+    float t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924 * 0.5));
     float s = t * y / g_ccef30;
     CVector up = {s * gAudioCameraMatrix.at.x, gAudioCameraMatrix.at.y * s, s * gAudioCameraMatrix.at.z};
-    t = tanf((float)(gCamera.Func_5173f0() * 0.0174532924 * 0.5));
+    t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924 * 0.5));
     float xx = x;
     CVector r = {xx * gAudioCameraMatrix.right.x, gAudioCameraMatrix.right.y * xx, xx * gAudioCameraMatrix.right.z};
     CVector r2 = {r.x * t, r.y * t, t * r.z};
@@ -516,7 +516,7 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
             continue;
         if (Func_6f52f0())
             continue;
-        ((CPlayerInfo*)this)->Func_5607a0((CVehicle*)veh, ped, dist, bestScore, best);
+        ((CPlayerInfo*)this)->EvaluateCarPosition((CVehicle*)veh, ped, dist, bestScore, best);
     }
 }
 
@@ -596,7 +596,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
         CTask* t = new CTaskComplexLeaveCar(((CPed*)d[0])->m_pVehicle, 0, 0, 1, 0);
         TaskMgr_562((CPed*)d[0])->SetTask(t, 3, 0);
         b[0xd5] = 1;
-        Func_5619e0();
+        GivePlayerParachute();
         return;
     }
 
@@ -837,7 +837,7 @@ void CPlayerInfo::Func_5626e0(int player) {
             d[0x3e] = d[0x40] = d[0x41] = d[0x43] = d[0x45] = 0;
     }
 
-    Func_561310();
+    WorkOutEnergyFromHunger();
     if (d[0x2f] != d[0x2e]) {
         int diff = d[0x2e] - d[0x2f];
         int a = diff < 0 ? -diff : diff;
@@ -855,7 +855,7 @@ void CPlayerInfo::Func_5626e0(int player) {
     ((CPed*)d[0])->m_fMaxHealth = GetStatModifier(9);
     b[0x14f] = (char)(int)((CPed*)d[0])->m_fMaxHealth;
     if ((((CPed*)d[0])->m_nPedFlags & 0x100) && !(Func_56f540(0xdf) < 400.0))
-        Func_5618d0(1);
+        StreamParachuteWeapon(1);
     else if (b[0x188]) {
         CGameLogic_IsCoopGameGoingOn();
         if (b[0x188]) {
@@ -884,7 +884,7 @@ void CPlayerInfo::Func_5626e0(int player) {
 
     CPad* padB = (CPad*)pad;
     ped = (CPed*)d[0];
-    if (!padB->Func_5510a0() && (ped->field_474 & 0x4000000) && !(ped->field_478 & 2) && (padB->Func_550b30() || (b[0xd5] && padB->GetExitVehicle() && (((CPed*)d[0])->m_nPedFlags & 0x100))))
+    if (!padB->GetTarget() && (ped->field_474 & 0x4000000) && !(ped->field_478 & 2) && (padB->ExitVehicleJustDown() || (b[0xd5] && padB->GetExitVehicle() && (((CPed*)d[0])->m_nPedFlags & 0x100))))
         EnterExitButton_562((CPed*)d[0], player);
     else
         b[0xd5] = 0;
@@ -1172,7 +1172,7 @@ struct PoolSlot_565840;
 template void ObjectPool<PoolSlot_565840>::Flush();
 
 // 0x561860
-void CPlayerInfo::Func_561860(int a) {
+void CPlayerInfo::AddHealth(int a) {
     CPed* ped = (CPed*)m_ped;
     float health = (float)a + ped->m_fHealth;
     float max = (float)m_nMaxHealth;
@@ -1219,7 +1219,7 @@ void CPlayerInfo::SetPlayerSkin(char* name) {
 void EndGangWar(char);                           // 0x4493d0
 
 // 0x5612d0
-void CPlayerInfo::Func_5612d0() {
+void CPlayerInfo::ArrestPlayer() {
     if (m_nPlayerState == 0) {
         m_nPlayerState = 2;
         m_nBustedAudioStatus = 0;
@@ -1413,7 +1413,7 @@ int GetPedRef(CPed* ped) {
 }
 
 // 0x561280
-void CPlayerInfo::Func_561280() {
+void CPlayerInfo::KillPlayer() {
     char* self = (char*)this;
     if (self[0xdc])
         return;
@@ -1426,7 +1426,7 @@ void CPlayerInfo::Func_561280() {
 }
 
 // 0x5617d0
-void CPlayerInfo::Func_5617d0(int a) {
+void CPlayerInfo::BlowUpRCBuggy(int a) {
     CEntity* ent = m_pRemoteVehicle;
     if (!ent || (ent->m_flags & 0x800))
         return;

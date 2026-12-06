@@ -716,7 +716,7 @@ void Func_4a1fe0(int id) {
             ((CClothes*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
             if (Func_5bbd20(slot[3]) == 0 || Func_5bbd20(slot[3]) == 3 || Func_5bbd20(slot[3]) == 1 ||
                 Func_5bbd20(slot[3]) == 7 || Func_5bbd20(slot[3]) == 8) {
-                FindPlayerWanted(-1)->Func_57b6c0();
+                FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
                 return;
             }
             return;
@@ -725,7 +725,7 @@ void Func_4a1fe0(int id) {
             if (block[slot[3] + 10] != 0)
                 Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
             ((CClothes*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
-            FindPlayerWanted(-1)->Func_57b6c0();
+            FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
             return;
         case 6:
             AddSignedStatDelta(0x1e, (float)price);
@@ -883,8 +883,8 @@ void Func_4a2820() {
                     gTimeScale = 0.3f;
                     CVector zero;
                     zero.x = zero.y = zero.z = 0.0f;
-                    gCamera.Func_518640(&gUSJCurrent_b120bc->camera, &zero);
-                    gCamera.Func_518f70(((char*)veh), 0xf, 2, 1);
+                    gCamera.SetCamPositionForFixedMode(&gUSJCurrent_b120bc->camera, &zero);
+                    gCamera.TakeControl(((char*)veh), 0xf, 2, 1);
                     pool = gPool_b120b8;
                 }
             }

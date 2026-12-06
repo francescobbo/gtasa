@@ -1857,7 +1857,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     }
     if (!(best > 0.1225))
         return false;
-    if (!GetPedAttractorManager()->Func_607e90((C2dEffectAttractor*)fx, e))
+    if (!GetPedAttractorManager()->HasQueueTailArrivedAtSlot((C2dEffectAttractor*)fx, e))
         return false;
     CPed* ped = AddPed(*(int*)(((char*)gModelInfos[model]) + 0x28), model, &pos, 0);
     if (!ped)
@@ -2049,7 +2049,7 @@ void Func_632470(CEntity* obj) {
         if (!Func_62fde0(obj))
             return;
         dummy->m_flags |= 0x80;
-        ((CDummyObject*)((char*)dummy))->Func_5b5a60(obj);
+        ((CDummyObject*)((char*)dummy))->UpdateFromObject(obj);
     }
     if (IsGlassModel(obj) && (*(unsigned short*)(((char*)gModelInfos[obj->m_modelIndex]) + 0x12) & 0x7800) != 0x2800)
         dummy->m_flags &= ~0x80u;

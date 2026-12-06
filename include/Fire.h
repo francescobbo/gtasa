@@ -8,7 +8,7 @@ class CFire {
 public:
     CFire();                                 // 0x549a70 (the same stores as Func_548b00)
     ~CFire();                                // 0x548b60 (empty; defined out of line in unit_5483f0.cpp)
-    void Func_54a290();                      // 0x54a290 per-frame update of an active record (flags bit 0)
+    void ProcessFire();                      // 0x54a290 per-frame update of an active record (flags bit 0) (gta-reversed, by behaviour)
     void Func_549220();                      // 0x549220 puts it out: inactive, its fx stopped, unlinked from its entity
     void Func_548b00();                      // 0x548b00 Initialise (gta-reversed CFire::Initialise: defaults, fx system cleared)
     void Draft_5491a0(void* pos, void* mat); // 0x5491a0 CreateFxSysForStrength: "fire"/"fire_med"/"fire_large" by +0x1c

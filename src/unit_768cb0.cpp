@@ -62,7 +62,7 @@
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // clears an owner reference (ped, type 3) once that ped is no longer alive
 static inline void ForgetDeadOwner_76(char*& owner) {
-    if (owner && (*(unsigned char*)(owner + 0x36) & 7) == 3 && !((CPed*)owner)->Func_600030())
+    if (owner && (*(unsigned char*)(owner + 0x36) & 7) == 3 && !((CPed*)owner)->IsPointerValid())
         owner = 0;
 }
 // Unit 0x768cb0-0x775da0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): fx records, CWeapon
@@ -141,7 +141,7 @@ bool Func_76cee0(char* p1, int p2, float p3, float p4, float p5, float p6, float
 }
 
 // 0x76de50
-void CWeapon::Func_76de50() {
+void CWeapon::StopWeaponEffect() {
     if (field_18 && type != 18) {
         ((CFxSystem*)field_18)->Kill();
         field_18 = 0;
@@ -271,7 +271,7 @@ void UpdateBullets_768e40() {
                         (*(BT*)(*(char**)hit + 0xb0))(hit, cp.field_24[0], 1);
                         gFx.AddTyreBurst(&cp.point, &cp.normal);
                     } else {
-                        ((CVehicle*)hit)->Func_711d10((CEntity*)r->owner, r->weapon, (float)r->damage, cp.point);
+                        ((CVehicle*)hit)->InflictDamage((CEntity*)r->owner, r->weapon, (float)r->damage, cp.point);
                         if (r->weapon == 0x25)
                             g_bff250.StartFire(hit, r->owner, 0.8f, 1, 7000, 100);
                         else if (gCamera.IsSphereVisible(&cp.point, 1.0f))
@@ -1279,14 +1279,14 @@ void Func_76d130() {
             do {
                 CPed* p = (CPed*)peds[k]; // sic: entries 16..1
                 k--;
-                if (!p || !((CPed*)(char*)p)->Func_600030() || (p->m_nPedFlags & 0x100))
+                if (!p || !((CPed*)(char*)p)->IsPointerValid() || (p->m_nPedFlags & 0x100))
                     continue;
                 CVector* pp = EntPos_76d((char*)p);
                 CVector d;
                 d.x = pp->x - r->pos.x;
                 d.y = pp->y - r->pos.y;
                 d.z = pp->z - r->pos.z;
-                if ((p->m_physicalFlags & 0x80000) || !p->Func_5ff670())
+                if ((p->m_physicalFlags & 0x80000) || !p->IsPedInControl())
                     continue;
                 float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
                 if (!(lim > d2))
@@ -1866,7 +1866,7 @@ void CWeapon::Update(CPed* ped) {
                         int id = ((info->flags >> 12) & 1) ? 0xe2 : 0;
                         char* anim = (char*)GetAssociation((char*)ped->m_rwObject, id);
                         if (!anim)
-                            anim = (char*)GetAssociation((char*)ped->m_rwObject, info->Func_6b2350());
+                            anim = (char*)GetAssociation((char*)ped->m_rwObject, info->GetCrouchReloadAnimationID());
                         bool busy = ped->m_intelligence->GetTaskUseGun() != 0;
                         if (anim) {
                             float t = (float)(info->Func_76d590((ped->m_nPedFlags >> 26) & 1) * 0.001f);
@@ -1886,7 +1886,7 @@ void CWeapon::Update(CPed* ped) {
                     }
                 }
                 if (!viaAnim) {
-                    unsigned d = field_10 - info->Func_777310();
+                    unsigned d = field_10 - info->GetWeaponReloadTime();
                     unsigned short t = info->Func_76d590((ped->m_nPedFlags >> 26) & 1);
                     if (t)
                         ReloadSound_770(owner, d + t, 0x92);
@@ -1916,14 +1916,14 @@ extern char g_bfc477_775;                                                       
 // left / right (or, with the vehicle's own ride anims, slot 47, the fire button) aim anims, firing
 // every 70 ms
 // 0x775260
-void CVehicle::Func_775260() {
+void CVehicle::DoDriveByShootings() {
     CVehicle* vehicle = this;
     char* v = (char*)vehicle;
     bool left = false, right = false, ownAnims = false, fire = false;
     CPlayerPed* ped = (CPlayerPed*)vehicle->m_driver;
     if (!ped)
         return;
-    CPlayerInfo* info = ped->Func_626c50();
+    CPlayerInfo* info = ped->GetPlayerInfoForThisPlayerPed();
     if (!info || !info->m_bCanDoDriveBy)
         return;
     CPad* pad = ped->GetPad();
@@ -1959,9 +1959,9 @@ void CVehicle::Func_775260() {
     CCam& cam = gCamera.m_cams[gActiveCam];
     unsigned short mode = cam.m_nMode;
     if (mode == 1 || g_bfc477_775 || mode == 0x31) {
-        if (pad->Func_5507b0())
+        if (pad->GetLookLeft())
             left = true;
-        if (pad->Func_5507f0())
+        if (pad->GetLookRight())
             right = true;
     } else {
         if (cam.m_bLookingLeft)
@@ -2146,9 +2146,9 @@ L832:
     // (asm 0x76d8d5)
     if (ped->m_nPedFlags & 0x100) goto L98e;
     if (0.0f < ped->m_fHealth)
-        evt.Func_4bbb40(ped, true);
+        evt.ComputeDamageAnim(ped, true);
     else
-        evt.Func_4bb600(ped, true);
+        evt.ComputeDeathAnim(ped, true);
     type = evt.m_nAnimID;
     if ((unsigned)(type - 0x1c) <= 3) {
         clump = (char*)ped->m_rwObject;
@@ -2262,7 +2262,7 @@ char Func_76dd30(int a) {
 }
 
 // 0x76dda0
-bool CWeapon::Func_76dda0() {
+bool CWeapon::HasWeaponAmmoToBeUsed() {
     switch (type) {
         case 0:
         case 1:
@@ -2413,7 +2413,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
                 GenerateDamageEvent(ent, 0, 0x34, c, 0, quad);
             }
         } else if (kind == 2) {
-            ((CVehicle*)hitEnt)->Func_711d10(0, 0x1c, (float)c, zero);
+            ((CVehicle*)hitEnt)->InflictDamage(0, 0x1c, (float)c, zero);
         }
         // 0x771189: the angle between the shot and the surface normal
         CVector dir;
@@ -2566,7 +2566,7 @@ int __fastcall Func_771be0(int* weapon, int /* edx */, char* owner, float* from,
             deg = FL_771(owner, 0x10);
         deg = (float)(deg * 180.0 / PI);
         char* player = (char*)FindPlayerPed(-1);
-        if (owner == player && gCamera.m_cams[0].Func_516ee0()) {
+        if (owner == player && gCamera.m_cams[0].Using3rdPersonMouseCam()) {
             CVector a = {0.0f, 0.0f, 0.0f};
             CVector b = {0.0f, 0.0f, 0.0f};
             CVector org0 = {ox, oy, oz};
@@ -2902,7 +2902,7 @@ bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
             w->state = 2;
             unsigned t = gTimeMs;
             CWeaponInfo* info = GetWeaponInfo_7771e0(w->type, 1);
-            w->field_10 = info->Func_777310() + t;
+            w->field_10 = info->GetWeaponReloadTime() + t;
         }
     } else {
         w->field_10 = gTimeMs + 1000;

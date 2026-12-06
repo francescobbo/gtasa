@@ -650,7 +650,7 @@ void CAnimBlendHierarchy::Func_4dd970(char a0) { field_b = a0; }
 void CAnimBlendHierarchy::Func_4dd990(void* a0) { field_14 = a0; }
 // 0x4d9e50
 void CAnimBlendHierarchy::Func_4d9e50() {
-    Func_4d9db0();
+    RemoveAnimSequences();
     compressed = 0;
 }
 // 0x4dd9e0
@@ -1584,7 +1584,7 @@ void CAnimManager::RemoveFromUncompressedCache(CAnimBlendHierarchy* h) {
 // ~sequences: out of the cache, the sequences freed (and the block of their frames when they share
 // one, flag 8)
 // 0x4d9db0
-void CAnimBlendHierarchy::Func_4d9db0() {
+void CAnimBlendHierarchy::RemoveAnimSequences() {
     CAnimBlendSequence* s = seqs;
     void* frameBlock = 0;
     if (s && (s->flags & 8))
@@ -3163,7 +3163,7 @@ void* CAnimBlendSequence::GetCompressedFrame_4d9570(int i) {
     return frames + i * 5 * 2;
 }
 
-// the compiler's vector deleting destructor, emitted for the `delete[] seqs` in CAnimBlendHierarchy::Func_4d9db0
+// the compiler's vector deleting destructor, emitted for the `delete[] seqs` in CAnimBlendHierarchy::RemoveAnimSequences
 // 0x4d9a30 target: ??_ECAnimBlendSequence@@QAEPAXI@Z
 
 // 0x4d9b70

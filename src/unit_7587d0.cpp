@@ -795,7 +795,7 @@ void CWaterCannon::Func_75af80() {
 }
 
 // 0x75b030
-void CWaterCannon::Func_75b030(const int* a, const int* b) {
+void CWaterCannon::Update_NewInput(const int* a, const int* b) {
     char* self = (char*)this;
     short n = this->m_nSectionsCount;
     int* p = (int*)(self + (n * 3 + 3) * 4);
@@ -832,7 +832,7 @@ void InitScriptSounds() {
 }
 // 0x75b160
 // a record for sound id `id`: the one already holding it, else the first free one (reset, then id set);
-// the entry pair goes in as in Func_75b030 (inlined in the original, hence the repeated stores)
+// the entry pair goes in as in Update_NewInput (inlined in the original, hence the repeated stores)
 void Func_75b160(int id, const int* a, const int* b) {
     short i = 0;
     do {
@@ -928,7 +928,7 @@ static float WrapAngleNear(float a, float ref) {
 // handed to Func_75b160. Player vehicle branch and other-entity branch; constants by address.
 // Not matched yet: float ops and the order of the RNG calls are a first pass only.
 // 0x75bf90
-void CAutomobile::Func_75bf90(void* fire) {
+void CAutomobile::FireTruckControl(void* fire) {
     // ret 0x4: one stack argument, written before it is read (the original reuses the slot as a float scratch).
     // The draft below still reads it as its first-pass `dt`.
     char* self = (char*)this;
@@ -1304,7 +1304,7 @@ void Func_75d000() {
         return;
     if (CamPos_75d()->z > 900.0)
         return;
-    if (gCamera.Func_517580()) {
+    if (gCamera.GetLookingLRBFirstPerson()) {
         char* v = (char*)FindPlayerVehicle(-1, false);
         if (v && ((CVehicle*)v)->CarHasRoof())
             return;

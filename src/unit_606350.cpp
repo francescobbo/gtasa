@@ -123,7 +123,7 @@ unsigned char CMaskedByteArray::Func_606530(int a0) { return field_4[a0] & 127; 
 
 static inline float RandRange_606(float lo, float hi) { return (hi - lo) * (float)(rand() / 32767.0) + lo; }
 // 0x606980
-bool CPedAttractor::Func_606980(CPed* ped) {
+bool CPedAttractor::IsRegisteredWithPed(CPed* ped) {
     int n = field_10 - field_c;
     for (int i = 0; i < n; i++)
         if (ped == field_c[i])
@@ -196,14 +196,14 @@ int CPedAttractor::Func_606bd0(CPed* ped) {
 }
 
 // 0x606c10
-CPed* CPedAttractor::Func_606c10() {
+CPed* CPedAttractor::GetHeadOfQueue() {
     if ((unsigned)(field_20 - field_1c) < 1)
         return 0;
     return field_1c[0];
 }
 
 // 0x606c50
-void CPedAttractor::Func_606c50() {
+void CPedAttractor::AbortPedTasks() {
     std::vector<CPedTaskPair>* l = &Vec_2c(this);
     int n = l->size();
     for (int i = 0; i < n; i++) {
@@ -223,7 +223,7 @@ bool CPedAttractorManager::Func_606cc0(C2dEffectAttractor* fx, std::vector<CPedA
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
         if ((C2dEffectAttractor*)a->m_Fx == fx)
-            a->Func_606c50();
+            a->AbortPedTasks();
     }
     return false;
 }
@@ -283,7 +283,7 @@ CPed* CPedAttractorManager::Func_606ef0(C2dEffectAttractor* fx, CEntity* e, std:
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
         if (a->m_Fx == fx && a->m_Entity == e)
-            return a->Func_606c10();
+            return a->GetHeadOfQueue();
     }
     return 0;
 }
@@ -312,7 +312,7 @@ CPedAttractor* CPedAttractorManager::Func_606f50(CPed* ped, C2dEffectAttractor* 
 bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped) {
     CVector fxPos;
     if (fx->type == 4) {
-        fxPos.Func_5b3160(m, &fx->pos);
+        fxPos.FromMultiply(m, &fx->pos);
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         return IsLineOfSightClear(pp, &fxPos, 1, 0, 0, 0, 0, 0, 0);
     }
@@ -320,7 +320,7 @@ bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped) {
     fxPos = fx->dir;
     CVector dir = *Multiply3x3_MV(&tmp, m, &fxPos);
     CVector pos;
-    pos.Func_5b3160(m, &fx->pos);
+    pos.FromMultiply(m, &fx->pos);
     float t = dir.z * pos.z + dir.y * pos.y + dir.x * pos.x;
     float d = -t;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -358,7 +358,7 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
         m.Func_5b1e10(e->m_matrix);
     }
     CVector wpos;
-    wpos.Func_5b3160(&m, &fx->pos);
+    wpos.FromMultiply(&m, &fx->pos);
     CVector v, tmp;
     v = fx->m_vecUseDir;
     CVector queue = *Multiply3x3_MV(&tmp, &m, &v);
@@ -515,7 +515,7 @@ bool CPedAttractorManager::HasSpace(C2dEffectAttractor* fx, CEntity* e) {
 // whether the attractor for (fx, e) may take another ped: none yet, an empty queue, or its last
 // queued ped already at the head using it (task 0xeb) or waiting in the last place (0xea +0x10)
 // 0x607e90
-bool CPedAttractorManager::Func_607e90(C2dEffectAttractor* fx, CEntity* e) {
+bool CPedAttractorManager::HasQueueTailArrivedAtSlot(C2dEffectAttractor* fx, CEntity* e) {
     if (!fx || ((char*)fx)[0xc] != 3)
         return false;
     std::vector<CPedAttractor*>* list;
@@ -718,7 +718,7 @@ CPedAttractor* CPedAttractorManager::Func_608260(CPed* ped, C2dEffectAttractor* 
 CPedAttractorManager::CPedAttractorManager() {}
 
 // 0x608c20
-CTask* CPedAttractor::Func_608c20(CPed* ped) {
+CTask* CPedAttractor::GetTaskForPed(CPed* ped) {
     CTask* t = 0;
     std::vector<CPedTaskPair>* l = &Vec_2c(this);
     int n = l->size();
@@ -928,7 +928,7 @@ CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f4
         m.Func_5b1e10(ent->m_matrix);
     } else
         m.Func_5b1320(1.0f);
-    m_Pos.Func_5b3160(&m, (CVector*)fx);
+    m_Pos.FromMultiply(&m, (CVector*)fx);
     CVector v, tmp;
     v = *(CVector*)((char*)fx + 0x10);
     m_QueueDir = *Multiply3x3_MV(&tmp, &m, &v);
@@ -938,7 +938,7 @@ CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f4
 }
 
 // 0x609ac0
-bool CPedAttractor::Func_609ac0(CPed* ped) {
+bool CPedAttractor::DeRegisterPed(CPed* ped) {
     std::vector<CPedTaskPair>* l = &Vec_2c(this);
     for (std::vector<CPedTaskPair>::iterator p = l->begin(); p != l->end(); ++p) {
         if (p->ped == ped) {
@@ -972,7 +972,7 @@ bool CPedAttractorManager::Func_609b40(CPed* ped, CPedAttractor* a, std::vector<
     }
     if (!found)
         return false;
-    found->Func_609ac0(ped);
+    found->DeRegisterPed(ped);
     if ((found->field_10 - found->field_c) + (found->field_20 - found->field_1c) == 0) {
         for (std::vector<CPedAttractor*>::iterator it = list->begin(); it != list->end(); ++it) {
             if (*it == found) {
@@ -1118,7 +1118,7 @@ bool CPedAttractorManager::Func_60a630(CPed* ped, CPedAttractor* a) {
 // 0x60a820 target: ?push_back@?$vector@UCVector@@V?$allocator@UCVector@@@std@@@std@@QAEX$$QAUCVector@@@Z
 
 // 0x60a8b0
-void CPedAttractor::Func_60a8b0(CPed* ped, CTask* task) {
+void CPedAttractor::SetTaskForPed(CPed* ped, CTask* task) {
     std::vector<CPedTaskPair>* l = &Vec_2c(this);
     int n = l->size();
     for (int i = 0; i < n; i++) {
@@ -1151,7 +1151,7 @@ void CPedAttractor::Func_60a8b0(CPed* ped, CTask* task) {
 }
 
 // 0x60abb0
-bool CPedAttractor::Func_60abb0(CPed* ped) {
+bool CPedAttractor::RegisterPed(CPed* ped) {
     std::vector<CPed*>& waiting = Vec_0c(this);
     for (std::vector<CPed*>::iterator it = waiting.begin(); it != waiting.end(); ++it) {
         if (*it == ped) {
@@ -1169,7 +1169,7 @@ bool CPedAttractor::Func_60abb0(CPed* ped) {
     ComputeAttractHeading(slot, (intptr_t)&heading);
     float f = m_AchieveQueueTime;
     CTask* t = new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, m_MoveState);
-    Func_60a8b0(ped, t);
+    SetTaskForPed(ped, t);
     return true;
 }
 
@@ -1199,7 +1199,7 @@ bool CPedAttractor::Func_60ace0(CPed* ped) {
         float heading;
         ComputeAttractHeading(slot, (intptr_t)&heading);
         float f = m_AchieveQueueTime;
-        Func_60a8b0(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
+        SetTaskForPed(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
     }
 queued:
     CTask* t;
@@ -1211,7 +1211,7 @@ queued:
     } else {
         t = new CTaskComplexWaitAtAttractor((intptr_t)this, Func_606bd0(ped));
     }
-    Func_60a8b0(ped, t);
+    SetTaskForPed(ped, t);
     return true;
 }
 
@@ -1237,7 +1237,7 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
         CTaskComplexSequence* seq = new CTaskComplexSequence();
         seq->AddTask(new CTaskSimpleStandStill(k * 2000, false, false, g_8a251c));
         seq->AddTask(new CTaskComplexGoToAttractor(this, &pos, heading, f, k - 1, 4));
-        Func_60a8b0(p, seq);
+        SetTaskForPed(p, seq);
     }
     // the inlined erases, written out (the real members compile with other registers here)
     for (CPedTaskPair* p = (CPedTaskPair*)field_2c; p != (CPedTaskPair*)field_30; p++) {
@@ -1261,7 +1261,7 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
         ComputeAttractHeading(slot, (intptr_t)&heading);
         float f = m_AchieveQueueTime;
         CTask* t = new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4);
-        Func_60a8b0(p, t);
+        SetTaskForPed(p, t);
     }
     return true;
 }
@@ -1334,7 +1334,7 @@ bool CPedShelterAttractor::BroadcastDeparture(int a0) {
         float heading;
         ComputeAttractHeading(slot, (intptr_t)&heading);
         float f = m_AchieveQueueTime;
-        Func_60a8b0(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
+        SetTaskForPed(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
     }
     return true;
 }
@@ -1378,7 +1378,7 @@ matched:
             found->ComputeAttractHeading(slot, (intptr_t)&heading);
             float f = found->m_AchieveQueueTime;
             CTask* t = new CTaskComplexGoToAttractor(found, &pos, heading, f, slot, 4);
-            found->Func_60a8b0(p, t);
+            found->SetTaskForPed(p, t);
         }
     }
     CTask* t;
@@ -1398,7 +1398,7 @@ matched:
         }
         t = new CTaskComplexWaitAtAttractor((intptr_t)found, slot);
     }
-    found->Func_60a8b0(ped, t);
+    found->SetTaskForPed(ped, t);
     return true;
 }
 
@@ -1433,7 +1433,7 @@ CPedAttractor* CPedAttractorManager::Func_60b760(CPed* ped, C2dEffectAttractor* 
         if (!a)
             return a;
     }
-    a->Func_60abb0(ped);
+    a->RegisterPed(ped);
     return a;
 }
 

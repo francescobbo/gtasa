@@ -302,7 +302,7 @@ void CBike::CalculateLeanMatrix() {
     rotation.m_attached = 0;
     rotation.m_ownsAttached = 0;
     rotation.SetRotateX((float)(fabsf(lean) * (double)-0.05f));
-    rotation.Func_5b14e0(lean);
+    rotation.RotateY(lean);
     CMatrix* leanMatrix = (CMatrix*)(bike + 0x5cc);
     *leanMatrix = *vehicle->m_matrix;
     *leanMatrix = *leanMatrix * rotation;
@@ -437,9 +437,9 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
     if (!(bike->m_typeStatus & 0xf8)) {
         damage = (float)(damage * 0.75);
         if (driver)
-            damage = (float)((1.0 - driver->Func_5fb600() * 0.5) * damage);
+            damage = (float)((1.0 - driver->GetBikeRidingSkill() * 0.5) * damage);
     } else if (driver && (driver->field_474 & 0x18000000) != 0x10000000)
-        damage = (float)((1.0 - driver->Func_5fb600() * (double)0.6f) * damage);
+        damage = (float)((1.0 - driver->GetBikeRidingSkill() * (double)0.6f) * damage);
     driver = bike->m_driver;
     if (!driver || driver->m_pedState != 0x32)
         return false;
@@ -480,7 +480,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
     if (bike->m_driver) {
         float up = m->up.y * dir.y + m->up.x * dir.x + m->up.z * dir.z;
         if (up > 0.0f)
-            k = (float)((1.0 - (bike->m_driver)->Func_5fb600() * (double)0.6f) * k);
+            k = (float)((1.0 - (bike->m_driver)->GetBikeRidingSkill() * (double)0.6f) * k);
     }
     m = bike->m_matrix;
     float along = m->at.y * dir.y + dir.x * m->at.x + m->at.z * dir.z;
@@ -1908,7 +1908,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
     if (vehicle->m_nVehicleSubType == 10 && (reverse || getOff))
         ((char*)v)[0x7b5] = 0;
 
-    float spinLimit = (float)((ped->Func_5fb600() + 1.0) * (double)0.3f);
+    float spinLimit = (float)((ped->GetBikeRidingSkill() + 1.0) * (double)0.3f);
     float* turn = vehicle->m_turnSpeed;
     float spin = turn[1] * turn[1] + turn[0] * turn[0] + turn[2] * turn[2];
     if (spin > spinLimit * spinLimit) {
@@ -1924,7 +1924,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
     } else {
         bool fade = true;
         if (forward < 0.0f) {
-            float limit = (float)((ped->Func_5fb600() + 1.0) * 3.5);
+            float limit = (float)((ped->GetBikeRidingSkill() + 1.0) * 3.5);
             if (vehicle->m_nVehicleSubType == 2)
                 limit = limit + limit;
             float mass = v->m_pHandling->m_transmissionData.m_MaxReverseVelocity; // +0x8c, the local's name is unverified

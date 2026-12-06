@@ -2376,7 +2376,7 @@ void* CRealTimeShadow::Func_7450b0(unsigned char* a) {
 
 // when initialised, clears the owner's shadow pointer (+0x134) and the shadow's owner
 // 0x745190
-void CRealTimeShadowManager::Func_745190(int shadow) {
+void CRealTimeShadowManager::ReturnRealTimeShadow(int shadow) {
     if (initialised) {
         CRealTimeShadow* sh = (CRealTimeShadow*)(intptr_t)shadow;
         *(int*)((char*)sh->owner + 0x134) = 0;
@@ -2909,7 +2909,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
         ((CEntity*)e)->AllocateMatrix();
         ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
     }
-    ((CMatrix*)*(char**)(e + 0x14))->Func_5b23e0(info.world);
+    ((CMatrix*)*(char**)(e + 0x14))->CopyToRwMatrix(info.world);
     RwMatrixInvert(info.proj, camM);
     float vw = *(float*)(cam->camera + 0x68);
     CVector sc;
@@ -2929,7 +2929,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
         ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
     }
     float rw[16], inv[16];
-    ((CMatrix*)*(char**)(e + 0x14))->Func_5b23e0(rw);
+    ((CMatrix*)*(char**)(e + 0x14))->CopyToRwMatrix(rw);
     RwMatrixInvert(inv, rw);
     CVector c = rts->worldCentre;
     c.x += -fx * 1.1;

@@ -6,16 +6,16 @@ class CPlayerPed : public CPed { // vtable 0x8b7eb4
 public:
     CPlayerPed(int playerIndex, bool groupMember); // 0x62aad0
     ~CPlayerPed();                                 // 0x625f30 (deleting form 0x627750)
-    void Func_626390();                            // 0x626390 the current weapon slot (player data +0x480 byte +0x20) emptied when 0x771290 is false on its weapon
-    class CPlayerInfo* Func_626c50();                        // 0x626c50 the player info (0xc100d0, 2 x 0x190) whose ped (+0) is this, or 0
+    void PickWeaponAllowedFor2Player();                            // 0x626390 the current weapon slot (player data +0x480 byte +0x20) emptied when 0x771290 is false on its weapon (gta-reversed, by behaviour)
+    class CPlayerInfo* GetPlayerInfoForThisPlayerPed();                        // 0x626c50 the player info (0xc100d0, 2 x 0x190) whose ped (+0) is this, or 0 (gta-reversed, by behaviour)
     virtual void ProcessControl();                 // 0x62c1a0 (ProcessControl-like; name unproven) (name from behaviour)
     virtual bool Vfunc24();                        // 0x5f1500 save
     virtual bool Vfunc25();                        // 0x5f03f0 load
     virtual void Vfunc23();                        // 0x626010
     void SetInitialState(bool groupMember);        // 0x629e50
-    void Func_626cd0();                            // 0x626cd0
-    void Func_626d70(class CEventDamage* e);       // 0x626d70 (a damage event the player took from a ped)
-    bool Func_6261a0();
+    void ClearAdrenaline();                            // 0x626cd0 (gta-reversed, by behaviour)
+    void MakeGroupRespondToPlayerTakingDamage(class CEventDamage* e);       // 0x626d70 (a damage event the player took from a ped) (gta-reversed, by behaviour)
+    bool IsHidden();
     void RenderAimedAtPedMarker();
     void ResetPlayerBreath();                                    // 0x6275f0 name: gta-reversed CPlayerPed::ResetPlayerBreath (player data +0x44 = air-in-lung stat 8, clears flag bit 7 at +0x34)
     void Func_62a550(void* pad);                                 // 0x62a550 the group recruit / disband buttons
@@ -24,18 +24,18 @@ public:
     void Func_62a0f0(int slot);                                  // 0x62a0f0 Func_628270 for the type of weapon slot (-1: none)
     void Func_627620(char a, float f);                           // 0x627620  (from Automobile.cpp)
     void UpdatePlayerInfo();                                          // 0x6261d0 (unit_45f3e0.cpp calls it on the player ped after its anim group changed)
-    float Func_627570(int a);                                    // 0x627570  (from unit_627771.cpp)
+    float GetButtonSprintResults(int a);                                    // 0x627570  (from unit_627771.cpp) (gta-reversed, by behaviour)
     void Func_627780();                                          // 0x627780  (from unit_627771.cpp)
-    void Func_629410(CVector* target);                           // 0x629410  (from unit_627771.cpp)
+    void SetPlayerMoveBlendRatio(CVector* target);                           // 0x629410  (from unit_627771.cpp) (gta-reversed, by behaviour)
     float Func_6272f0(int type);                                 // 0x6272f0  (from unit_6939c0.cpp)
-    void Func_626d00();                                          // 0x626d00  (from unit_627771.cpp)
+    void DisbandPlayerGroup();                                          // 0x626d00  (from unit_627771.cpp) (gta-reversed, by behaviour)
     void Func_629930(CEntity* e);                                // 0x629930  (from unit_627771.cpp)
-    void Func_6271c0();                                          // 0x6271c0  (from unit_5c04d8.cpp)
+    void ResetSprintEnergy();                                          // 0x6271c0  (from unit_5c04d8.cpp) (gta-reversed, by behaviour)
     void Func_6264a0();                                          // 0x6264a0  (from unit_627771.cpp)
-    bool Func_6271e0(bool use, float rate);                      // 0x6271e0  (from unit_627771.cpp)
-    float Func_626a10(class CPed* p);                            // 0x626a10 (PlayerPed.cpp: a weight for the ped p by its type, group and tasks)
+    bool HandleSprintEnergy(bool use, float rate);                      // 0x6271e0  (from unit_627771.cpp) (gta-reversed, by behaviour)
+    float FindTargetPriority(class CPed* p);                            // 0x626a10 (PlayerPed.cpp: a weight for the ped p by its type, group and tasks) (gta-reversed, by behaviour)
     void Func_626b90(int level);                                 // 0x626b90 the player's wanted record (player data +0x0) 0x57b660
-    bool Func_626bd0(float x, float y, float z, int* p, int a5); // 0x626bd0
-    void Func_626e40(bool a1, bool a2, bool a3);                 // 0x626e40 the group gather / disband command
-    void Func_6270d0();                                          // 0x6270d0 the player group's members' flags saved and changed
+    bool CanIKReachThisTarget(float x, float y, float z, int* p, int a5); // 0x626bd0 (gta-reversed, by behaviour)
+    void TellGroupToStartFollowingPlayer(bool a1, bool a2, bool a3);                 // 0x626e40 the group gather / disband command (gta-reversed, by behaviour)
+    void MakePlayerGroupDisappear();                                          // 0x6270d0 the player group's members' flags saved and changed (gta-reversed, by behaviour)
 };

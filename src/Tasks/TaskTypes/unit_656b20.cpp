@@ -321,8 +321,8 @@ void* CTaskComplexSequence::CreateFirstSubTask(void* p) {
 
 // 0x65bbc0
 void* CTaskComplexBeInGroup::ControlSubTask(void* p0) {
-    Func_6554d0(p0);
-    return Func_655420(p0);
+    MonitorSecondaryGroupTask(p0);
+    return MonitorMainGroupTask(p0);
 }
 
 // 0x65c4f0 target: ??_GCTaskSimpleIKManager@@UAEPAXI@Z
@@ -530,7 +530,7 @@ void* CTaskComplexUseMobilePhone::CreateFirstSubTask(void* p) {
     if (ped->m_playerData)
         ((char*)ped->m_playerData)[0x85] = 1;
     if (ped->IsPlayer())
-        gCamera.Func_5171e0();
+        gCamera.ClearPlayerWeaponMode();
     CTaskSimpleStandStill stand(0, false, false, 8.0f);
     stand.ProcessPed(p);
     t = new CTaskSimpleRunAnim(0, 0x91, 4.0f, 0x642, "PhoneIn", 0);
@@ -567,7 +567,7 @@ void* CTaskComplexUseMobilePhone::ControlSubTask(void* p) {
             ped->m_playerData->m_fTimeCanRun = 0.0f;
         CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)((CPedIntelligence*)ped->m_intelligence)->Func_61d280(0);
         if (onFoot)
-            onFoot->Func_6b50f0(ped, 1);
+            onFoot->PlayerControlZelda(ped, 1);
         ((char*)ped->m_playerData)[0x84] = 0;
     }
     return t;
@@ -614,7 +614,7 @@ void* CTaskComplexUseGoggles::ControlSubTask(void* p) {
             ped->m_playerData->m_fTimeCanRun = 0.0f;
         CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)((CPedIntelligence*)ped->m_intelligence)->Func_61d280(0);
         if (onFoot)
-            onFoot->Func_6b50f0(ped, 1);
+            onFoot->PlayerControlZelda(ped, 1);
         ((char*)ped->m_playerData)[0x84] = 0;
     }
     return t;
@@ -1089,7 +1089,7 @@ void* CTaskComplexDieInCar::CreateFirstSubTask(void* p) {
         m_bPreparedForDeath = 1;
         return new CTaskSimpleCarDrive((CVehicle*)ped->m_pVehicle, 0, 0);
     }
-    if (veh->Func_70bcd0(ped))
+    if (veh->IsDriver(ped))
         return new CTaskSimpleDieInCar(0, 0xbb);
     return new CTaskSimpleDieInCar(0, 0xbc);
 }
@@ -1387,7 +1387,7 @@ extern int gScrIds_cc5f10[0x40];    // 0xcc5f10
 static CTaskManager* TaskMgrOf(CPed* ped) { return &((CPedIntelligence*)ped->m_intelligence)->m_TaskMgr; }
 
 // 0x65bc10
-void CTaskComplexUsePairedAttractor::Func_65bc10(void* ped) {
+void CTaskComplexUsePairedAttractor::SeekPartnership(void* ped) {
     int* recs = Func_72a030((char*)m_Attractor->m_Fx);
     if (*recs > 0) {
         int i = 0;
@@ -1436,7 +1436,7 @@ void* CTaskComplexUsePairedAttractor::ControlSubTask(void* ped) {
             field_18 = 0;
         } else {
             if (!TaskMgrOf(m_Partner)->FindActiveTaskByType(0xf6)) {
-                Func_655650();
+                ClearPartnership();
                 goto abort;
             }
             if (!TaskMgrOf(m_Partner)->FindActiveTaskByType(field_14 ? 0xf8 : 0xf7))
@@ -1446,7 +1446,7 @@ void* CTaskComplexUsePairedAttractor::ControlSubTask(void* ped) {
         if (type != 0xf9)
             return sub;
         if (!m_Partner) {
-            Func_65bc10(ped);
+            SeekPartnership(ped);
             if (!m_Partner)
                 return sub;
         }

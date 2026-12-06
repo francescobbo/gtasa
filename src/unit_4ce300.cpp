@@ -289,7 +289,7 @@ extern char g_lit_916250[]; // 0x916250
 void Fn_lit_767db0();       // 0x767db0
 // steps the index +0x42 through [+0x3e, +0x40] (wrapping); -1 when the range is unset
 // 0x4d1510
-void CPedModelInfo::Func_4d1510() {
+void CPedModelInfo::IncrementVoice() {
     short& cur = m_nNextVoice;
     short lo = m_nFirstVoice;
     if (lo >= 0) {
@@ -309,7 +309,7 @@ void CPedModelInfo::SetClump(int a0) {
     CClumpModelInfo::SetClump(a0);
     CClumpModelInfo::SetFrameIds((void*)(intptr_t)g_lit_916250);
     if (!m_pHitColModel) {
-        Func_4d1040((void*)(intptr_t)a0);
+        CreateHitColModelSkinned((void*)(intptr_t)a0);
     }
     RpClumpForAllAtomics((intptr_t)m_pRwObject, (intptr_t)Fn_lit, (intptr_t)Fn_lit_767db0);
     GetAnimHierarchyFromClump(a0);
@@ -726,7 +726,7 @@ void RwMatrixTransform(float* m, const void* t, int combine);                   
 void RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m); // 0x8225a0
 // the ped's hit col model: one sphere per hit bone, positioned from the skinned pose of the clump
 // 0x4d1040
-void CPedModelInfo::Func_4d1040(void* clump) {
+void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
     void* h = GetAnimHierarchyFromSkinClump((void*)clump);
     CColModel* col = new CColModel;
     float* inv = gTmpMatrixA;
@@ -757,9 +757,9 @@ void CPedModelInfo::Func_4d1040(void* clump) {
 
 // Updates the hit model in clump-local coordinates.
 // 0x4d11f0
-char* CPedModelInfo::Func_4d11f0(void* clump) {
+char* CPedModelInfo::AnimatePedColModelSkinned(void* clump) {
     if (!m_pHitColModel) {
-        Func_4d1040(clump);
+        CreateHitColModelSkinned(clump);
         return (char*)m_pHitColModel;
     }
     CColModel* col = m_pHitColModel;
@@ -797,9 +797,9 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
 // the hit col model (made first if missing) moved to the clump's current skinned pose: sphere
 // centres from the bones, bound sphere and box around the spine (bone 3)
 // 0x4d13b0
-int CPedModelInfo::Func_4d13b0(int clump) {
+int CPedModelInfo::AnimatePedColModelSkinnedWorld(int clump) {
     if (!m_pHitColModel)
-        Func_4d1040((void*)(intptr_t)clump);
+        CreateHitColModelSkinned((void*)(intptr_t)clump);
     char* data = (*(char**)&m_pHitColModel->m_pColData); // sic: as above (0x4d04f0)
     void* h = GetAnimHierarchyFromSkinClump((void*)clump);
     for (int i = 0; i < 12; i++) {

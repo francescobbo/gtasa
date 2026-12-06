@@ -67,7 +67,7 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
             ped->field_538 = 1;
             CPedIntelligence* in = (CPedIntelligence*)ped->m_intelligence;
             if ((ped->m_nPedFlags & 0x4000000) && in->GetTaskDuck(0))
-                ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))->Func_6c06f0(0.0f, 0.0f);
+                ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
             else
                 CAnimManager::BlendAnimation(ped->m_rwObject,ped->m_animGroup, 3, field_1c);
             if (ped->m_playerData)
@@ -75,7 +75,7 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
         }
     }
     if ((ped->m_nPedFlags & 0x4000000) && ((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))
-        ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))->Func_6c06f0(0.0f, 0.0f);
+        ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
     else
         ped->SetMoveState(1);
     if (field_19) {
@@ -235,7 +235,7 @@ bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
     done:
         if (!IN->GetTaskUseGun())
             return true;
-        ((CTaskSimpleUseGun*)IN->GetTaskUseGun())->Func_63dcc0(ped);
+        ((CTaskSimpleUseGun*)IN->GetTaskUseGun())->ClearAnim(ped);
         return true;
     } else {
         if (field_8 != 1 && field_8 != -1)
@@ -252,10 +252,10 @@ bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
             if (*((unsigned char*)IN->GetTaskDuck(1) + 0x24) == 4)
                 return true;
             if (simplest)
-                ((CTaskSimpleDuck*)simplest)->Func_6c0630(ped);
-            if (((CTaskSimpleDuck*)IN->GetTaskDuck(1))->Func_6c0820(4))
+                ((CTaskSimpleDuck*)simplest)->AbortBecauseOfOtherDuck(ped);
+            if (((CTaskSimpleDuck*)IN->GetTaskDuck(1))->SetControlType(4))
                 return true;
-            ((CTaskSimpleDuck*)IN->GetTaskDuck(1))->Func_6c0630(ped);
+            ((CTaskSimpleDuck*)IN->GetTaskDuck(1))->AbortBecauseOfOtherDuck(ped);
             MGR->SetTaskSecondary(new CTaskSimpleDuck(4, 0, -1), 1);
             return true;
         }
@@ -354,7 +354,7 @@ void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {
     }
     void* veh = *(void**)((char*)ped + 0x58c);
     if (type == 0xd6) {
-        bool isMoving = reinterpret_cast<CVehicle*>(veh)->Func_70bcd0((CPed*)ped);
+        bool isMoving = reinterpret_cast<CVehicle*>(veh)->IsDriver((CPed*)ped);
         return new CTaskSimpleDieInCar(0, isMoving ? 0xbb : 0xbc);
     }
     if (type == 0x2c1) {

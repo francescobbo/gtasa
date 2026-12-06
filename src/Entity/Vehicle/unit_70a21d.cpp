@@ -200,10 +200,10 @@ bool CTrailer::Func_70a950() {
 CRideAnimData::~CRideAnimData() {}
 
 // 0x70ab00
-void CVehicle::Func_70ab00(unsigned char a) { this->field_574 = a * 0x1010101; }
+void CVehicle::SetCollisionLighting(unsigned char a) { this->field_574 = a * 0x1010101; }
 // +0x574..+0x577 from the bytes at +0x544 and +0x570
 // 0x70ab20
-void CVehicle::Func_70ab20() {
+void CVehicle::UpdateLightingFromStoredPolys() {
     char* v = (char*)this;
     v[0x574] = v[0x544];
     v[0x575] = v[0x544];
@@ -230,7 +230,7 @@ void CVehicle::UpdateFromWheels() {
 void RestoreVehicleMaterials(void*);  // 0x4d2780
 
 // 0x70acd0
-void CVehicle::Func_70acd0() {
+void CVehicle::ResetAfterRender() {
     typedef int(__cdecl * RenderStateSet)(int, int);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)2);
     CVehicle* vehicle = this;
@@ -261,7 +261,7 @@ void Func_70a930(unsigned char* param_1, unsigned char* param_2) {
 void RemoveTxdRef_766090(int slot); // 0x766090
 
 // 0x70aa10
-void CVehicle::Func_70aa10(int param_2) {
+void CVehicle::SetRemapTexDictionary(int param_2) {
     if (param_2 != this->m_nPreviousRemapTxd) {
         if (param_2 == -1) {
             this->m_pRemapTexture = 0;
@@ -274,7 +274,7 @@ void CVehicle::Func_70aa10(int param_2) {
 }
 
 // 0x70aa60
-void CVehicle::Func_70aa60(int a) {
+void CVehicle::SetRemap(int a) {
     char* self = (char*)this;
     if (a == -1) {
         short cur = this->m_nPreviousRemapTxd;

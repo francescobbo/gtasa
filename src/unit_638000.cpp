@@ -370,7 +370,7 @@ void Func_6391f0() {
             if (pool->flags[i].free)
                 continue;
             CEntity* o = &pool->objects[i];
-            if (!o || !(o->m_matrix->at.z > 0.95f) || !((CObject*)o)->Func_5b8cf0())
+            if (!o || !(o->m_matrix->at.z > 0.95f) || !((CObject*)o)->CanBeUsedToTakeCoverBehind())
                 continue;
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
             CVector tmp;

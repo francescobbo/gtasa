@@ -198,7 +198,7 @@ CTask* CTaskComplexSmartFleePoint::Func_683a90(int type, void* ped) {
     if (type == 0x2ca)
         return new CTaskComplexLeaveAnyCar(0, false, true);
     if (type == 0xcb) {
-        ((CTaskComplexSmartFleePoint*)this)->Func_683a00(ped);
+        ((CTaskComplexSmartFleePoint*)this)->SetDefaultTaskWanderDir(ped);
         return NewStandStill_682(0);
     }
     if (type == 0xf4 && this->m_moveState == 6) {
@@ -276,7 +276,7 @@ void* CTaskComplexSmartFleePoint::ControlSubTask(void* p) {
                 field_3d = 0;
             }
             if ((unsigned)(field_38 + field_34) <= gTimeMs) {
-                Func_683a00(ped);
+                SetDefaultTaskWanderDir(ped);
                 r = NewStandStill_682(0);
                 goto done;
             }
@@ -292,7 +292,7 @@ void* CTaskComplexSmartFleePoint::ControlSubTask(void* p) {
                 float sx = m_initalPos.x - pos->x, sy = m_initalPos.y - pos->y, sz = m_initalPos.z - pos->z;
                 float s2 = sy * sy + sx * sx + sz * sz;
                 if (s2 > r2) {
-                    Func_683a00(ped);
+                    SetDefaultTaskWanderDir(ped);
                     r = NewStandStill_682(0);
                 }
             }
@@ -306,7 +306,7 @@ done:
 
 // a new point / radius: stored and flagged (+0x41); the +0x24 flag always
 // 0x684240
-void CTaskComplexSmartFleePoint::Func_684240(CVector* pos, float r, bool b) {
+void CTaskComplexSmartFleePoint::SetFleePosition(CVector* pos, float r, bool b) {
     if (pos->x != m_fleePoint.x || pos->y != m_fleePoint.y || pos->z != m_fleePoint.z || r != m_safeDist) {
         m_fleePoint = *pos;
         m_safeDist = r;
@@ -465,7 +465,7 @@ void* CTaskComplexSmartFleeEntity::ControlSubTask(void* ped) {
                     field_3c = 1;
                     e = (CEntity*)m_fleeFrom;
                     m_pos = e->m_matrix ? e->m_matrix->pos : *e->m_placement.GetPos();
-                    sub->Func_684240(&m_pos, m_safeDistance, m_pedScream);
+                    sub->SetFleePosition(&m_pos, m_safeDistance, m_pedScream);
                     if (m_moveState > 4) {
                         CEventSeenPanickedPed ev((CEntity*)ped);
                         GetEventGlobalGroup()->Add((CEvent*)(&ev), 0);
@@ -659,7 +659,7 @@ extern double g_8ad730; // 0x8ad730
 extern double g_8a4800; // 0x8a4800
 
 // 0x683400
-void CTaskComplexFleePoint::Func_683400(char* arg) {
+void CTaskComplexFleePoint::ComputeTargetPoint(char* arg) {
     char* self = (char*)this;
     float* pf = *(int*)(arg + 0x14) ? (float*)(*(int*)(arg + 0x14) + 0x30) : (float*)(arg + 4);
     CVector v;
@@ -702,15 +702,15 @@ CTaskComplexFleeEntity::CTaskComplexFleeEntity(void* e, bool a, float b, int c, 
 }
 
 // 0x683a00
-void CTaskComplexSmartFleePoint::Func_683a00(void* ped) {
+void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(void* ped) {
     CTask* t = *(CTask**)((char*)((CPed*)ped)->m_intelligence + 0x14);
     if (t && t->GetTaskType() == 912) {
-        ((CTaskComplexWander*)t)->Func_693560((CTaskComplexWander*)m_pSubTask);
+        ((CTaskComplexWander*)t)->SetPathNodesFrom((CTaskComplexWander*)m_pSubTask);
     }
 }
 
 // 0x683a40
-unsigned char CTaskComplexSmartFleePoint::Func_683a40(void* p) {
+unsigned char CTaskComplexSmartFleePoint::ComputeFleeDir(void* p) {
     char* a = (char*)p;
     void* n = *(void**)(a + 0x14);
     CVector* w = n ? (CVector*)((char*)n + 0x30) : (CVector*)(a + 4);
@@ -796,7 +796,7 @@ void* CTaskComplexFleePoint::CreateFirstSubTask(void* p0) {
     CPed* ped = (CPed*)p0;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
         return new CTaskComplexLeaveAnyCar(0, false, true);
-    this->Func_683400((char*)p0); // 0x683400 (same unit, above)
+    this->ComputeTargetPoint((char*)p0); // 0x683400 (same unit, above) (gta-reversed, by behaviour)
     return (CTask*)new CTaskSimpleGoToPoint(7, (CVector*)((char*)this + 0x18), g_8badf0, false, false);
 }
 
@@ -812,7 +812,7 @@ void* CTaskComplexFleePoint::CreateNextSubTask(void* p0) {
         return this->Func_683010(0xf4);
     }
     if (t == 900) {
-        this->Func_683400((char*)p0);
+        this->ComputeTargetPoint((char*)p0);
         float dx = this->field_18[0] - this->field_c.x;
         float dy = this->field_18[1] - this->field_c.y;
         float dz = this->field_18[2] - this->field_c.z;
@@ -826,7 +826,7 @@ void* CTaskComplexFleePoint::CreateNextSubTask(void* p0) {
     } else if (t != 0xf4) {
         if (t != 0x2ca)
             return 0;
-        this->Func_683400((char*)p0);
+        this->ComputeTargetPoint((char*)p0);
         if (void* m = Func_639c00(0x30))
             return ::new (m) CTaskSimpleGoToPoint(7, (CVector*)(self + 0x18), g_8badf0, 0, 0);
     }

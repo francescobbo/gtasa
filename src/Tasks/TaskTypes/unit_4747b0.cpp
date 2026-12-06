@@ -188,7 +188,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
                 CCamMatrix inv; // not a plain CMatrix: that changes ControlSubTask's frame (0x94 vs 0x98)
                 InvertMatrix(veh->m_matrix, &inv);
                 CVector local;
-                local.Func_5b31c0(&inv, &off);
+                local.FromMultiply3x3(&inv, &off);
                 float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
                 ped->Func_6040f0(veh, local, (unsigned short)heading, 0.2f,
                                  ped->m_weapons[ped->m_currentWeaponSlot].type);

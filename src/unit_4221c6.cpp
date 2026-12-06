@@ -30,7 +30,7 @@ void CMentalState::IncrementAnger(char a0) {
 }
 
 // 0x422240
-void CPedIntelligence::Func_422240(char a0) {
+void CPedIntelligence::IncrementAngerAtPlayer(char a0) {
     if (m_mentalState.timer.set) {
         if (m_mentalState.timer.reset) {
             m_mentalState.timer.start = gTimeMs;

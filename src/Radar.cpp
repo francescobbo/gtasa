@@ -438,7 +438,7 @@ extern float gRadarRange_c36494;               // 0xc36494
 void Func_5a3fb0() {
     Func_5a0810();
     float r;
-    if (!FindPlayerVehicle(-1, false) || gPlayerInfos[gPlayerIndex].Func_560780()) {
+    if (!FindPlayerVehicle(-1, false) || gPlayerInfos[gPlayerIndex].IsPlayerInRemoteMode()) {
         r = g_abbe23 ? (float)(int)(180 - g_abbe23) : 180.0f;
     } else if (FindPlayerVehicle(-1, false) && *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 4 &&
                *(short*)((char*)FindPlayerVehicle(-1, false) + 0x22) != 0x21b) {
@@ -1901,7 +1901,7 @@ void Func_5a59f0() {
         Func_5610d0(p, 0); // player 0 for both (as the original)
         WorldToScreen_5a5(scr, p);
         float h = Func_561100(i);
-        CRGBA c = ((CPed*)gPlayerInfos[i].m_ped)->Func_6261a0()
+        CRGBA c = ((CPed*)gPlayerInfos[i].m_ped)->IsHidden()
                              ? CRGBA(0x32, 0x32, 0x50, 0xff)
                              : CRGBA(0xff, 0xff, 0xff, 0xff);
         int sz = (int)(gScreenW / 640.0 * 8.0);

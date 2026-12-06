@@ -69,7 +69,7 @@ bool CTaskSimpleUseGun::Func_63db60(CPed* ped, CEntity* target, char mode) {
         if (target) {
             field_1c->RegisterReference(&field_1c);
         }
-        Func_63dad0(ped);
+        AbortIK(ped);
         field_39 = 0;
         field_3a = 0;
     }
@@ -80,7 +80,7 @@ bool CTaskSimpleUseGun::Func_63db60(CPed* ped, CEntity* target, char mode) {
 }
 
 // 0x63dad0
-void CTaskSimpleUseGun::Func_63dad0(CPed* ped) {
+void CTaskSimpleUseGun::AbortIK(CPed* ped) {
     if (field_39) {
         if (gIkMgr.HasChain(0, ped))
             gIkMgr.Func_6360a0(0, ped, 250);
@@ -110,7 +110,7 @@ bool CTaskSimpleUseGun::Func_63dbc0() {
 }
 
 // 0x63dbe0
-bool CTaskSimpleUseGun::Func_63dbe0(CVector2D* p0) {
+bool CTaskSimpleUseGun::ControlGunMove(CVector2D* p0) {
     if (!((float)(p0->y - field_18) > (float)(g_c0fd50 * 0.07000000029802322))) {
     }
     field_18 = (float)(p0->y - field_18) > (float)(g_c0fd50 * 0.07000000029802322) ? field_18 + (float)(g_c0fd50 * 0.07000000029802322) : (float)(p0->y - field_18) < -(float)(g_c0fd50 * 0.07000000029802322) ? field_18 - (float)(g_c0fd50 * 0.07000000029802322)
@@ -131,7 +131,7 @@ bool CTaskSimpleUseGun::Func_63dbe0(CVector2D* p0) {
 }
 
 // 0x63dc90
-void CTaskSimpleUseGun::Func_63dc90(char a0, char a1) {
+void CTaskSimpleUseGun::StartCountDown(char a0, char a1) {
     if (a1) {
         if ((unsigned)field_38 >= a0) {
             m_HasFiredGun = 0;
@@ -164,7 +164,7 @@ extern float gNextDraft_8a3ed4; // 0x8a3ed4
 
 // Field offsets follow the original object layout.
 // 0x63dcc0
-void CTaskSimpleUseGun::Func_63dcc0(CPed* ped) {
+void CTaskSimpleUseGun::ClearAnim(CPed* ped) {
     int param_1 = (intptr_t)this;
     unsigned int param_2 = (unsigned int)(uintptr_t)ped;
     float fVar1;
@@ -181,7 +181,7 @@ void CTaskSimpleUseGun::Func_63dcc0(CPed* ped) {
     if (this->field_10 < '\x06') {
         this->field_10 = 0;
     }
-    ((CTaskSimpleUseGun*)(param_1))->Func_63dad0((CPed*)(uintptr_t)(param_2));
+    ((CTaskSimpleUseGun*)(param_1))->AbortIK((CPed*)(uintptr_t)(param_2));
     return;
 }
 
@@ -210,13 +210,13 @@ extern float g_8a1f38;        // 0x8a1f38
 
 void* __fastcall GetTaskUseGun(void* self, int);                             // 0x61d310
 void* __fastcall GetTaskDuck(void* self, int, int a);                      // 0x61d440
-void __fastcall Func_6c07e0(void* self, int);                              // 0x6c07e0
+void __fastcall ForceStopMove(void* self, int);                              // 0x6c07e0 (gta-reversed, by behaviour)
 bool __fastcall Func_5fbea0(void* self, int /* unused edx */);             // 0x5fbea0
 void* __fastcall GetSimplestActiveTask(void* self, int);                             // 0x6adb90
 char __fastcall IsPlayer(void* self, int);                              // 0x5fb9a0
 void __fastcall GetTransformedBonePosition(void* self, int, void* pos, int bone, bool b); // 0x5fbef0
 void __fastcall SetCurrentTime(void* self, int, float v);                     // 0x4d8c70
-void __fastcall Func_619f90(void* self, int, void* pos);                   // 0x619f90
+void __fastcall RotateTorsoForArm(void* self, int, void* pos);                   // 0x619f90 (gta-reversed, by behaviour)
 float __CIsqrt(float x);                                                // 0x853d40 (CRT sqrt-like, x87 in and out)
 void* AddAnimation(void* clump, int group, int id);                         // 0x4ddc10
 bool Func_63dd30(CPed* ped, CEntity* target);                              // 0x63dd30
@@ -279,7 +279,7 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
 }
 
 // 0x63df70
-void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
+void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
     char* self = (char*)this;
     char* p = (char*)ped;
     void* clump = ped->m_rwObject;
@@ -291,7 +291,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     if (ped->m_nPedFlags & 0x4000000) {
         char* intel = (char*)GetTaskDuck(ped->m_intelligence, 0, 1);
         char kind = this->field_10;
-        if (intel && (kind == 2 || kind == 3 || kind == 4)) ::Func_6c07e0(intel, 0);
+        if (intel && (kind == 2 || kind == 3 || kind == 4)) ::ForceStopMove(intel, 0);
         field_14 = 0.0f;
         field_18 = 0.0f;
         m_HasMoveControl = 0;
@@ -385,7 +385,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
             return;
         }
         // blended branch: the LAB_0063e232 path is not transcribed yet (see ./decomp 0x63df70)
-        gta_missing_at(0x63df70, "unwritten blended branch in CTaskSimpleUseGun::Func_63df70");
+        gta_missing_at(0x63df70, "unwritten blended branch in CTaskSimpleUseGun::SetMoveAnim");
     } else {
         int* r;
         if ((this->field_30->flags >> 1 & 1) == 0) {
@@ -414,7 +414,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     this->m_HasMoveControl = 0;
 }
 // 0x63e4a0
-void CTaskSimpleUseGun::Func_63e4a0(CPed* ped, float unused0_f) {
+void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
     void* param_2 = ped;
     int unused0 = *(int*)&unused0_f;
     int param_1 = (intptr_t)this;
@@ -596,7 +596,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         ped->m_member50c.m_flags |= 4;
         ped->m_member50c.m_flags &= 0xffffffef;
     } else {
-        if (!((ped->m_member50c.m_flags >> 4) & 1)) Func_63dad0(ped);
+        if (!((ped->m_member50c.m_flags >> 4) & 1)) AbortIK(ped);
         ped->m_member50c.m_flags &= 0xfffffffb;
         ped->m_member50c.m_flags |= 0x10;
     }
@@ -640,7 +640,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                     this->field_39 = 1;
                 }
             }
-            Func_619f90(p + 0x50c, 0, DraftEntityPoint(((char*)tgt)));
+            RotateTorsoForArm(p + 0x50c, 0, DraftEntityPoint(((char*)tgt)));
         }
         DraftUseGunTail(self, p);
         return;
@@ -677,7 +677,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             !(ped->field_474 & 0x20000))
             gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
         this->field_39 = 1;
-        Func_619f90(p + 0x50c, 0, lv);
+        RotateTorsoForArm(p + 0x50c, 0, lv);
         DraftUseGunTail(self, p);
         return;
     }

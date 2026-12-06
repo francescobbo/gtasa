@@ -739,7 +739,7 @@ void* CTaskComplexWalkRoundBuildingAttempt::CreateFirstSubTask(void* p) {
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CMatrixLink* m = e->m_matrix; // a local: the matrix reuses e's register (edi), not edx
-        m_targetPos.Func_5b3160(m, &m_offset);
+        m_targetPos.FromMultiply(m, &m_offset);
     }
     ped->field_478 |= 0x40;
     CTask* t = 0;
@@ -1469,7 +1469,7 @@ static inline CVector Scale_67d(const CVector& v, float f) {
 }
 
 // 0x67de80
-void CTaskComplexWalkRoundBuildingAttempt::Func_67de80(CPed* ped) {
+void CTaskComplexWalkRoundBuildingAttempt::ComputeCrapRoute(CPed* ped) {
     // inline random float in [0, 1] (min + (max - min) * r)
     float r = (float)(rand() / g_8a1f20);
     float lo = 0.0f, hi = 1.0f;
@@ -1786,7 +1786,7 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(void* p) {
             field_4a = 20;
     } else {
         if (!field_49_3)
-            Func_67de80((CPed*)p);
+            ComputeCrapRoute((CPed*)p);
         CPointRoute* route = m_route;
         CPointRoute* fallback = m_crapRoute;
         route->count = fallback->count;
@@ -1813,7 +1813,7 @@ void* CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(void* p) {
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CVector pos;
-        pos.Func_5b3160(e->m_matrix, &m_offset);
+        pos.FromMultiply(e->m_matrix, &m_offset);
         CVector d;
         d.x = pos.x - m_targetPos.x;
         d.y = pos.y - m_targetPos.y;

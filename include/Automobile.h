@@ -16,7 +16,7 @@ public:
     void TellHeliToGoToCoors(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6cff90 the heli go-to call (car mission 0x14)
     void TellPlaneToGoToCoors(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6d0070 the plane go-to call (car mission 0x16)
     void FixTyre(int wheel);                                                                 // 0x6d12b0
-    void Func_75bf90(void* fire);                                                                // 0x75bf90 fire truck / SWAT van water cannon turret (+0x94c/+0x950; a fire truck at a fire, 0x681d90)
+    void FireTruckControl(void* fire);                                                                // 0x75bf90 fire truck / SWAT van water cannon turret (+0x94c/+0x950; a fire truck at a fire, 0x681d90) (gta-reversed, by behaviour)
     void PopBootUsingPhysics();                                                                          // 0x6d2210
     float GetCarRoll();                                                                         // 0x6d3e80
     float GetCarPitch();                                                                         // 0x6d3ef0
@@ -73,7 +73,7 @@ public:
     virtual void Vfunc70();                                                            // 0x6de250
     void Func_6d15a0();                                                                // 0x6d15a0 slot 54 when +0x3db & 3 and not 0x450e40
     // called from ProcessControl (0x6dfe40)
-    void Func_6ce1a0();                                                                                                                 // 0x6ce1a0
+    void HydraulicControl();                                                                                                                 // 0x6ce1a0 (gta-reversed, by behaviour)
     bool UpdateMovingCollision(float a0);                                                                                                         // 0x6cef60
     void ProcessAutoBusDoors();                                                                                                                 // 0x6d1620
     void BoostJumpControl();                                                                                                                 // 0x6d17f0
@@ -117,7 +117,7 @@ public:
     void SetupModelNodes();                      // 0x6ce140 clears the 25 component dwords at +0x648, then fills them from the clump (src/Entity/Vehicle/unit_6ce0a7.cpp)
     void SetHeliOrientation(float a0);              // 0x6d0050
     void ClearHeliOrientation();                      // 0x6d0060
-    void Func_6d0b50(CAutomobile* p0);       // 0x6d0b50 sic: p0's m_references (+0x24) is read as an RW object
+    void CustomCarPlate_BeforeRenderingStart(CAutomobile* p0);       // 0x6d0b50 sic: p0's m_references (+0x24) is read as an RW object (gta-reversed, by behaviour)
     void CustomCarPlate_AfterRenderingStop(class CVehicleModelInfo* model); // 0x6d0b80 (name from gta-reversed by behaviour: puts the saved texture back on the plate material (+0x24) and destroys it; ecx unused)
     void SetTaxiLight(char a0);               // 0x6d14b0 sets m_autoFlags bit 0
     void SetBusDoorTimer(int a0, char a1);       // 0x6d15e0 bus door timers (+0x870, +0x874)

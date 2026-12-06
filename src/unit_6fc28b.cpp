@@ -30,7 +30,7 @@ void UpdateHelis() {
     int count = 0;
     bool police = false;
     g_cb9044 = 0;
-    int allowed = FindPlayerWanted(-1)->Func_57b100();
+    int allowed = FindPlayerWanted(-1)->NumOfHelisRequired();
     if (gHelis[0]) {
         count = 1;
         if (gHelis[0]->m_modelIndex == 0x1f1 && !HeliGone_6fc(gHelis[0]))

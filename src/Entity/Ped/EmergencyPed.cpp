@@ -26,7 +26,7 @@ void CEmergencyPed::ProcessControl() {
         case 0x12:
             return;
         case 0x13:
-            Func_5ff670();
+            IsPedInControl();
             return;
     }
 }

@@ -110,11 +110,11 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
     int modelId;
     if (!flag) {
         CWanted* wanted = (CWanted*)FindPlayerWanted(-1);
-        if (wanted->Func_57b0e0()) {
+        if (wanted->AreArmyRequired()) {
             modelId = 433; // barracks
-        } else if (((CWanted*)FindPlayerWanted(-1))->Func_57b0c0()) {
+        } else if (((CWanted*)FindPlayerWanted(-1))->AreFbiRequired()) {
             modelId = 490; // fbiranch
-        } else if (((CWanted*)FindPlayerWanted(-1))->Func_57b0a0()) {
+        } else if (((CWanted*)FindPlayerWanted(-1))->AreSwatRequired()) {
             modelId = 427; // enforcer
         } else {
             modelId = GetLoadedCopCar(0);
@@ -198,7 +198,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                 }
                 if (rand() & 1) {
                     if (flipped) {
-                        mat.Func_5b14e0(g_8a3610);
+                        mat.RotateY(g_8a3610);
                     } else {
                         mat.RotateZ(g_8a3610);
                     }

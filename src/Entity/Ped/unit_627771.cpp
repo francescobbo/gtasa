@@ -227,10 +227,10 @@ void CPlayerPed::Func_627780() {
         }
     } else {
         // no move input, no sprint: the pad turn anims (0x89 / 0x8a), then the idle / aim-less anims
-        if (GetPad()->Func_551510() && GetPad()->Func_551a80(0) &&
+        if (GetPad()->Func_551510() && GetPad()->AimWeaponLeftRight(0) &&
             (unsigned short)gCamera.m_cams[gActiveCam].GetMode() == 4) {
             CAnimBlendAssociation* turn;
-            if ((double)GetPad()->Func_551a80(0) < 0.0) {
+            if ((double)GetPad()->AimWeaponLeftRight(0) < 0.0) {
                 turn = a89;
                 if (!a89 || a89->blendDelta < 0.0f ||
                     (a89->blendAmount < 1.0f && !(a89->blendDelta > 0.0f)))
@@ -241,7 +241,7 @@ void CPlayerPed::Func_627780() {
                     (a8a->blendAmount < 1.0f && !(a8a->blendDelta > 0.0f)))
                     turn = a8a = BlendAnimation(clump, 0, 0x8a, 16.0f);
             }
-            turn->speed = (float)(fabsf((float)GetPad()->Func_551a80(0)) * g_945c58_627 * 0.0078125);
+            turn->speed = (float)(fabsf((float)GetPad()->AimWeaponLeftRight(0)) * g_945c58_627 * 0.0078125);
             if (idle && idle->blendAmount <= 0.01f)
                 DeleteAssociation_627(idle);
         } else if (!idle)
@@ -288,7 +288,7 @@ tail:
             sprint->speed = 0.7f;
             return;
         }
-        float s = this->Func_627570(0);
+        float s = this->GetButtonSprintResults(0);
         if (s < 1.0) s = 1.0f;
         sprint->speed = s;
     }
@@ -301,9 +301,9 @@ void Func_775fa0(int pedType);                                  // 0x775fa0
 void CPlayerPed::Func_628270(int type) {
     CWeapon* w = &m_weapons[m_currentWeaponSlot];
     if (w)
-        ((CWeapon*)w)->Func_76de50();
+        ((CWeapon*)w)->StopWeaponEffect();
     if (m_pedState == 0xc)
-        gCamera.Func_5171e0();
+        gCamera.ClearPlayerWeaponMode();
     ((CPed*)this)->SetCurrentWeapon(type);
     ((char*)m_playerData)[0x20] = m_currentWeaponSlot;
     m_playerData->m_fAttackButtonCounter = 0.0f;
@@ -316,7 +316,7 @@ void CPlayerPed::Func_628270(int type) {
         if (field_71c)
             ((CEntity*)field_71c)->CleanUpOldReference((CEntity**)&field_71c);
         field_71c = 0;
-        gCamera.Func_5171e0();
+        gCamera.ClearPlayerWeaponMode();
         Func_775fa0(m_pedType);
     }
     if (!((*(unsigned*)(info + 0x18) >> 3) & 1))
@@ -324,7 +324,7 @@ void CPlayerPed::Func_628270(int type) {
     CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)GetAssociation(m_rwObject, 0xe0));
     if (((char*)a))
         a->flags |= 9;
-    gCamera.Func_5171e0();
+    gCamera.ClearPlayerWeaponMode();
 }
 
 // Aim-at-ped target tracking: a line test (peds only, ignoring this ped) along the aim; a living ped hit
@@ -448,7 +448,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
         Func_4a3410((CEntity*)target) == 0xff)
         return true;
     CVector at = *q;
-    return !((CPlayerPed*)this)->Func_626bd0(at.x, at.y, at.z, (int*)other, 0);
+    return !((CPlayerPed*)this)->CanIKReachThisTarget(at.x, at.y, at.z, (int*)other, 0);
 }
 
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
@@ -488,7 +488,7 @@ void CPed::Func_6290b0() {
 }
 
 // 0x629410
-void CPlayerPed::Func_629410(CVector* target) {
+void CPlayerPed::SetPlayerMoveBlendRatio(CVector* target) {
     CPed* ped = (CPed*)this;
     if (target) {
         CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -535,7 +535,7 @@ void CPed::Func_629740(bool on) {
     ((CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroups)[this->m_playerData->m_nPlayerGroup] + 0x30))->SetDefaultTaskAllocatorType(5);
     CEventPlayerCommandToGroupAttack ev(0);
     ev.Func_4bd620(((char(*)[0x2d4])&gPedGroups)[this->m_playerData->m_nPlayerGroup]);
-    if (ev.Func_4b3c90()) {
+    if (ev.WillRespond()) {
         CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
         e->field_e = ev.field_e;
         CEventGroupEvent ge(this, e);
@@ -576,13 +576,13 @@ void CPed::Func_629d70() {
             if (IsGlassBreakable((void*)t))
                 return;
             if ((*(unsigned char*)(t + 0x36) & 7) == 4 &&
-                reinterpret_cast<CObject*>(t)->Func_5b6200())
+                reinterpret_cast<CObject*>(t)->CanBeTargetted())
                 return;
         }
         target = Func_629540();
     }
     if (target != 0)
-        gPedGroups[m_playerData->m_nPlayerGroup].Func_613820(this, (CPed*)target);
+        gPedGroups[m_playerData->m_nPlayerGroup].PlayerGaveCommand_Attack(this, (CPed*)target);
 }
 
 // player ped initial state: flags, ped state 1, player on-foot task, secondary task 3, and (not
@@ -595,8 +595,8 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     gTimeScale = 1.0f;
     this->m_flags |= 1;
     this->m_physicalFlags |= 2;
-    p->Func_5fafd0();
-    p->Func_5fd600();
+    p->ClearAimFlag();
+    p->ClearLookFlag();
     this->m_nPedFlags |= 0x2000;
     if ((this->field_730))
         ((CFire*)this->field_730)->Func_549220();
@@ -629,7 +629,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         ((CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroups)[g] + 0x30))->SetDefaultTaskAllocatorType(5);
         CEventPlayerCommandToGroupAttack ev(0);
         ev.Func_4bd620(((char(*)[0x2d4])&gPedGroups)[this->m_playerData->m_nPlayerGroup]);
-        if (ev.Func_4b3c90()) {
+        if (ev.WillRespond()) {
             CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
             e->field_e = ev.field_e;
             CEventGroupEvent ge(this, e);
@@ -667,7 +667,7 @@ if (pad->Func_551bf0()) {
             pd->m_nPadUpPressedInMilliseconds += (short)(int)(gTimeStep_c0fd4c / 50.0 * 1000.0);
             pd = m_playerData;
             if (pd->m_nPadUpPressedInMilliseconds == 1200 && !(pd->m_nPlayerFlags & 0x100))
-                ((CPlayerPed*)this)->Func_626d00();
+                ((CPlayerPed*)this)->DisbandPlayerGroup();
         } else {
             CPlayerPedData* pd = m_playerData;
             unsigned short t = pd->m_nPadUpPressedInMilliseconds;
@@ -680,7 +680,7 @@ if (pad->Func_551bf0()) {
                     GroupIntel_62a5((char*)m_playerData)->SetDefaultTaskAllocatorType(5);
                     CEventPlayerCommandToGroupAttack ev(0);
                     ev.Func_4bd620(((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup]);
-                    if (ev.Func_4b3c90()) {
+                    if (ev.WillRespond()) {
                         CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
                         e->field_e = ev.field_e;
                         CEventGroupEvent ge(this, e);
@@ -688,7 +688,7 @@ if (pad->Func_551bf0()) {
                     }
                     int n = GroupMembers_62a5((char*)m_playerData)->CountFollowers();
                     if (n > 0) {
-                        float d = gPedGroups[m_playerData->m_nPlayerGroup].Func_616a20();
+                        float d = gPedGroups[m_playerData->m_nPlayerGroup].FindDistanceToFurthestMember();
                         int id;
                         if (n <= 1)
                             id = d < 3.0f ? 0x9c : d < 10.0f ? 0x9a
@@ -710,7 +710,7 @@ if (pad->Func_551c10()) {
             CPlayerPedData* pd = m_playerData;
             pd->m_nPadDownPressedInMilliseconds += GetRealFrameMilliseconds();
             if (m_playerData->m_nPadDownPressedInMilliseconds >= 1200)
-                ((CPlayerPed*)this)->Func_626d00();
+                ((CPlayerPed*)this)->DisbandPlayerGroup();
         } else {
             CPlayerPedData* pd = m_playerData;
             unsigned short t = pd->m_nPadDownPressedInMilliseconds;
@@ -722,7 +722,7 @@ if (pad->Func_551c10()) {
                     GroupIntel_62a5((char*)m_playerData)->SetDefaultTaskAllocatorType(5);
                     int n = GroupMembers_62a5((char*)m_playerData)->CountFollowers();
                     if (n > 0) {
-                        gPedGroups[m_playerData->m_nPlayerGroup].Func_616a20();
+                        gPedGroups[m_playerData->m_nPlayerGroup].FindDistanceToFurthestMember();
                         Say(n <= 1 ? 0xa0 : 0x9f, 0, 1.0f, 0, 0, 0);
                     }
                 }
@@ -745,7 +745,7 @@ if (pad->Func_551c10()) {
         if (*(int*)(w + 0x2c) > 0)
             ped->m_acquaintance.SetAsAcquaintance(4, GetPedTypeBit(6));
         else
-            ped->m_acquaintance.Func_625330(4, GetPedTypeBit(6));
+            ped->m_acquaintance.ClearAsAcquaintance(4, GetPedTypeBit(6));
         pool = gPedPool;
     }
 }
@@ -818,7 +818,7 @@ void SetupPlayerPed(int idx) {
 }
 
 static inline bool Usable_62a(CPed* ped, int i) {
-    return ped->m_weapons[i].type && ped->m_weapons[i].Func_76dda0();
+    return ped->m_weapons[i].type && ped->m_weapons[i].HasWeaponAmmoToBeUsed();
 }
 // the weapon switch buttons: the next / previous usable weapon slot (+0x20 of the player data); an
 // empty gun falls back to a lower slot; the change is made unless an aim task blocks it
@@ -833,7 +833,7 @@ void CPlayerPed::Func_62adb0(void* p) {
         return;
     CPlayerPedData* pd = m_playerData;
     if (!field_71c && !(pd->m_nPlayerFlags & 8) && !((char*)pd)[0x85] && !(pd->m_nPlayerFlags & 0x800)) {
-        if (pad->Func_551070()) {
+        if (pad->CycleWeaponRightJustDown()) {
             short m = g_bfcc78;
             if (m != 0x22 && m != 0x2a && m != 7 && m != 0x27 && m != 8 && m != 0x28 && m != 0x33 && m != 0x34 && m != 0x2e) {
                 ((char*)m_playerData)[0x20] = m_currentWeaponSlot + 1;
@@ -847,7 +847,7 @@ void CPlayerPed::Func_62adb0(void* p) {
                 }
                 ((char*)m_playerData)[0x20] = 0;
             }
-        } else if (pad->Func_551040()) {
+        } else if (pad->CycleWeaponLeftJustDown()) {
             short m = g_bfcc78;
             if (m != 0x22 && m != 7 && m != 8 && m != 0x33 && m != 0x2e) {
                 ((char*)m_playerData)[0x20] = m_currentWeaponSlot - 1;
@@ -870,7 +870,7 @@ void CPlayerPed::Func_62adb0(void* p) {
 picked:
     if (!GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->fireType)
         goto change;
-    if (pad->Func_550b90(this) && m_weapons[m_currentWeaponSlot].type == 0x26)
+    if (pad->GetWeapon(this) && m_weapons[m_currentWeaponSlot].type == 0x26)
         goto change;
     if (m_weapons[m_currentWeaponSlot].total > 0)
         goto change;
@@ -985,7 +985,7 @@ void CPlayerPed::ProcessControl() {
                 if (m_playerData->m_fGunSpinSpeed > 0.45)
                     m_playerData->m_fGunSpinSpeed = 0.45f;
             }
-            if (pad->Func_550b90(this) && m_weapons[m_currentWeaponSlot].total > 0 &&
+            if (pad->GetWeapon(this) && m_weapons[m_currentWeaponSlot].total > 0 &&
                 !(*(float*)(info + 0x40) > fire->currentTime))
                 m_weaponAudio.Func_4f1c70(0x96);
             else
@@ -1003,12 +1003,12 @@ void CPlayerPed::ProcessControl() {
     {
         int s = m_nMoveState;
         if (s == 6) {
-            self->Func_6271e0(0, 0.3f);
+            self->HandleSprintEnergy(0, 0.3f);
         } else if (s == 0) {
             if ((m_nPedFlags & 0x100) && m_pVehicle && m_pVehicle->m_nVehicleSubType != 0xa)
-                self->Func_6271e0(0, 1.0f);
+                self->HandleSprintEnergy(0, 1.0f);
         } else if (s != 7) {
-            self->Func_6271e0(0, 1.0f);
+            self->HandleSprintEnergy(0, 1.0f);
         }
     }
     ((CWeapon*)&m_weapons[m_currentWeaponSlot])->Update(this);
@@ -1019,14 +1019,14 @@ void CPlayerPed::ProcessControl() {
     if (pad) {
         if (pad->Func_550c60(this)) {
             int t = m_weapons[m_currentWeaponSlot].type;
-            if ((!gCamera.Func_518770() || m_weapons[m_currentWeaponSlot].state == 3) && !((CPedIntelligence*)m_intelligence)->GetTaskSwim()) {
+            if ((!gCamera.Using1stPersonWeaponMode() || m_weapons[m_currentWeaponSlot].state == 3) && !((CPedIntelligence*)m_intelligence)->GetTaskSwim()) {
                 if (t == 0x22)
                     AudioEngine.ReportFrontendAudioEvent(0x29, 0.0f, 1.0f);
                 else if (t == 0x23 || t == 0x24)
                     AudioEngine.ReportFrontendAudioEvent(0x2a, 0.0f, 1.0f);
             }
         }
-        if (self->Func_5fb0a0() && m_pedState != 0x24 && !gPlayerInfos[Func_57d1a0(this)].m_pRemoteVehicle)
+        if (self->IsPedShootable() && m_pedState != 0x24 && !gPlayerInfos[Func_57d1a0(this)].m_pRemoteVehicle)
             self->Func_62adb0(pad);
     }
     self->Func_6264a0();
@@ -1041,9 +1041,9 @@ void CPlayerPed::ProcessControl() {
             float want = LimitAngle(h);
             float diff = fabsf(want - m_fCurrentRotation);
             if (m_pedState == 0x10) {
-                self->Func_5fd600();
+                self->ClearLookFlag();
             } else if (!(diff > (PI / 6.0f)) || !(5.759587f > diff)) {
-                self->Func_5fd600();
+                self->ClearLookFlag();
             } else {
                 float h2 = want;
                 if (2.617994f < diff && diff < (PI * 7.0f / 6.0f)) {
@@ -1059,13 +1059,13 @@ void CPlayerPed::ProcessControl() {
                 }
                 self->Func_5fae60(h2, 1, 0);
                 double r = Func_41cbe0();
-                self->Func_5fb980((int)(__int64)(r * 5.0));
+                self->SetLookTimer((int)(__int64)(r * 5.0));
             }
         }
     }
     if (m_nMoveState == 7 && (m_nPedFlags & 4)) {
-        self->Func_5fd600();
-        self->Func_5fb980(0xfa);
+        self->ClearLookFlag();
+        self->SetLookTimer(0xfa);
     }
     {
         float mx = this->m_moveSpeed[0];
@@ -1083,7 +1083,7 @@ void CPlayerPed::ProcessControl() {
             m_playerData->m_nPlayerFlags &= ~1;
         }
     }
-    if (((char*)m_playerData)[0x85] && IsPlayer() && !CPad::GetPad(0)->Func_5510a0())
+    if (((char*)m_playerData)[0x85] && IsPlayer() && !CPad::GetPad(0)->GetTarget())
         ((char*)m_playerData)[0x85] = 0;
     if (m_pedState != 0xc && m_weapons[m_currentWeaponSlot].state == 1)
         m_playerData->m_nLastTimeFiring = gTimeMs;
@@ -1128,9 +1128,9 @@ void CPlayerPed::ProcessControl() {
         if (((char(*)[0x2d4])&gPedGroups)[g][4]) {
             int n = ((CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[g] + 8))->CountFollowers();
             if (n > 0) {
-                float a = gPedGroups[m_playerData->m_nPlayerGroup].Func_616ae0(0);
+                float a = gPedGroups[m_playerData->m_nPlayerGroup].FindDistanceToNearestMember(0);
                 if (a > 20.0f) {
-                    float b = gPedGroups[m_playerData->m_nPlayerGroup].Func_616ae0(0);
+                    float b = gPedGroups[m_playerData->m_nPlayerGroup].FindDistanceToNearestMember(0);
                     if (b < 100.0 && !gCurrArea) {
                         Say(n == 1 ? 0x9e : 0x9d, 0, 1.0f, 0, 0, 0);
                         for (int i = 0; i < 7; i++) {
@@ -1318,7 +1318,7 @@ void CPed::Func_62a120(int other, int* outIdx, float* outBest, float maxDist, fl
     float weight = 1.0f - d / gAngNorm_945afc;
     if (dist > 1.0f)
         weight = (1.0f / sqrtf(dist)) * weight;
-    float score = ((CPlayerPed*)this)->Func_626a10((CPed*)(intptr_t)other) * weight;
+    float score = ((CPlayerPed*)this)->FindTargetPriority((CPed*)(intptr_t)other) * weight;
     if (*outBest < score && !Func_6283b0(self, other)) {
         *outBest = score;
         *outIdx = other;

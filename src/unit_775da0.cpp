@@ -417,7 +417,7 @@ float __fastcall Func_7772e0(CWeaponInfo* info) {
 }
 
 // 0x777310
-int CWeaponInfo::Func_777310() {
+int CWeaponInfo::GetWeaponReloadTime() {
     unsigned f = flags;
     if ((f >> 12) & 1)
         return 1000 + ((f >> 11) & 1) * 1000;

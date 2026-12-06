@@ -727,7 +727,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CollectParameters(1);
             char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
             char* g = FindPedGroupOf(ped);
-            if (g && !((CPedGroup*)g)->membership.Func_6120d0((CPed*)ped)) {
+            if (g && !((CPedGroup*)g)->membership.IsLeader((CPed*)ped)) {
                 ((CPedGroup*)g)->membership.Func_616d30((CPed*)ped);
                 ((CPedGroup*)g)->Process();
             }
@@ -773,7 +773,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             return 0;
         case 0x6ed: // vehicle (handle) 0x70aa60 (param 1)
             CollectParameters(2);
-            ((CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->Func_70aa60(gScriptParams[1].iParam);
+            ((CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->SetRemap(gScriptParams[1].iParam);
             return 0;
         case 0x6ee:
         case 0x6ef: { // condition: ped (handle) member / leader of group (handle)
@@ -786,7 +786,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 if (command == 0x6ee)
                     r = gPedGroupActive[i] && g->membership.IsMember((CPed*)ped);
                 else
-                    r = g->membership.Func_6120d0((CPed*)ped) != 0;
+                    r = g->membership.IsLeader((CPed*)ped) != 0;
             }
             UpdateCompareFlag(r);
             return 0;

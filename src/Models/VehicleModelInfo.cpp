@@ -404,7 +404,7 @@ int Func_4d2170(unsigned rules, int numExtras, int* out) {
 
 // the first extra for a new instance (forced by 0x916448 once, else by the rules in +0x54)
 // 0x4d2360
-int CVehicleModelInfo::Func_4d2360() {
+int CVehicleModelInfo::ChooseComponent() {
     int r = -1;
     if (g_916448 != -2) {
         r = g_916448;
@@ -426,7 +426,7 @@ int CVehicleModelInfo::Func_4d2360() {
 
 // the second extra (forced by 0x916449 once, else by the second rule, else the first rule's set)
 // 0x4d2440
-int CVehicleModelInfo::Func_4d2440() {
+int CVehicleModelInfo::ChooseSecondComponent() {
     int r = -1;
     if (g_916449 != -2) {
         r = g_916449;
@@ -1122,7 +1122,7 @@ char* CVehicleModelInfo::CreateInstance() {
         if (!parent)
             parent = *(void**)(clump + 4);
         for (int k = 0; k < 2; k++) {
-            int e = k == 0 ? Func_4d2360() : Func_4d2440();
+            int e = k == 0 ? ChooseComponent() : ChooseSecondComponent();
             void* src = e != -1 ? st->extras[e] : 0;
             if (src) {
                 void* a = RpAtomicClone(src);

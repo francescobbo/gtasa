@@ -37,9 +37,9 @@ public:
     void Func_5cdd40(short a0); // 0x5cdd40
     void Func_5cdd60(short a0); // 0x5cdd60
     void Func_5cdd70(short a0); // 0x5cdd70
-    void Func_4d1510();                 // 0x4d1510  (from AEPoliceScannerAudioEntity.cpp)
-    char* Func_4d11f0(void* clump);     // 0x4d11f0  (from World.cpp)
-    void Func_4d1040(void* clump);      // 0x4d1040  (from Ped.cpp)
-    int Func_4d13b0(int clump);         // 0x4d13b0  (from Ped.cpp)
+    void IncrementVoice();                 // 0x4d1510  (from AEPoliceScannerAudioEntity.cpp) (gta-reversed, by behaviour)
+    char* AnimatePedColModelSkinned(void* clump);     // 0x4d11f0  (from World.cpp) (gta-reversed, by behaviour)
+    void CreateHitColModelSkinned(void* clump);      // 0x4d1040  (from Ped.cpp) (gta-reversed, by behaviour)
+    int AnimatePedColModelSkinnedWorld(int clump);         // 0x4d13b0  (from Ped.cpp) (gta-reversed, by behaviour)
 };
 typedef char CPedModelInfo_size_check[sizeof(CPedModelInfo) == 0x44 || sizeof(void*) != 4 ? 1 : -1];

@@ -509,7 +509,7 @@ void CPtrListDouble::Flush() {
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_9400fc; // 0x9400fc
 // 0x567f90
-bool CRect::Func_567f90(CRect* p0) {
+bool CRect::OverlapsWith(CRect* p0) {
     if (!(left > p0->right) && !(right < p0->left) && !(top > p0->bottom) && !(bottom < p0->top)) {
         return true;
     }

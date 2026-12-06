@@ -87,18 +87,18 @@ public:
     bool IsPointInBoundSphere(CVector* centre, float radius);                        // 0x544060 (name from behaviour)
     bool Func_5426b0();                                                              // 0x5426b0
     bool Func_552ee0();                                                              // 0x552ee0 m_status is 0
-    void Func_542730();                                                              // 0x542730 the matrix leans against the wind
-    void Func_542a60();                                                              // 0x542a60 the rw frame turns about z with the time
+    void BuildWindSockMatrix();                                                              // 0x542730 the matrix leans against the wind (gta-reversed, by behaviour)
+    void ModifyMatrixForCrane();                                                              // 0x542a60 the rw frame turns about z with the time (gta-reversed, by behaviour)
     void Func_542b30();                                                              // 0x542b30 0x738740 unless the model kind is 5, clears bit7
-    void* Func_46f200();                                                             // 0x46f200 the rw object's frame matrix (+0x10)
+    void* GetModellingMatrix();                                                             // 0x46f200 the rw object's frame matrix (+0x10) (gta-reversed, by behaviour)
     void Func_734b90();                                                              // 0x734b90 deactivates the object groups this entity owns (unit_734240.cpp)
-    void Func_731390();                                                              // 0x731390 (lights of the model's 2d effects)
-    bool Func_5429a0(int x, int y);                                                  // 0x5429a0 the bound rect's centre is in sector (x, y)
-    bool Func_544210();                                                              // 0x544210 the col box is not beyond the frustum planes
-    void Func_544d30();                                                              // 0x544d30 the matrix sways (wind table walk)
-    void Func_545050(CVector* o1, CVector* o2, CVector* o3, CVector* o4);            // 0x545050 the col box's ground corners
-    void Func_542bb0(int a);                                                         // 0x542bb0 0x542b70 on every material of the rw object
-    bool Func_543f10(CEntity* e);                                                    // 0x543f10 the col models' bounding spheres overlap
+    void ProcessLightsForEntity();                                                              // 0x731390 (lights of the model's 2d effects) (gta-reversed, by behaviour)
+    bool LivesInThisNonOverlapSector(int x, int y);                                                  // 0x5429a0 the bound rect's centre is in sector (x, y) (gta-reversed, by behaviour)
+    bool GetIsBoundingBoxOnScreen();                                                              // 0x544210 the col box is not beyond the frustum planes (gta-reversed, by behaviour)
+    void ModifyMatrixForBannerInWind();                                                              // 0x544d30 the matrix sways (wind table walk) (gta-reversed, by behaviour)
+    void CalculateBBProjection(CVector* o1, CVector* o2, CVector* o3, CVector* o4);            // 0x545050 the col box's ground corners (gta-reversed, by behaviour)
+    void SetRwObjectAlpha(int a);                                                         // 0x542bb0 0x542b70 on every material of the rw object (gta-reversed, by behaviour)
+    bool GetIsTouching(CEntity* e);                                                    // 0x543f10 the col models' bounding spheres overlap (gta-reversed, by behaviour)
     int IsStaticOrWaitingForCollision();                                             // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)
     char Func_46f220();                                                              // 0x46f220
     bool HasPreRenderEffects();                                                      // 0x5424d0
@@ -169,6 +169,6 @@ public:
 bool Func_75efd0(CVector pos, float* dx, float* dy); // 0x75efd0 the wind sources' push added to *dx / *dy (unit_7587d0.cpp)
 void Func_738740(CEntity* e);                        // 0x738740 (CEntity::Func_542b30)
 extern float gWindTable_93f6f8[];                    // 0x93f6f8 wind sway table (16 + 1; CEntity::ApplyWindSway)
-extern float gWindTable_93f738[];                    // 0x93f738 wind sway table (32; CEntity::Func_544d30)
+extern float gWindTable_93f738[];                    // 0x93f738 wind sway table (32; CEntity::ModifyMatrixForBannerInWind)
 // size check: pool slot sizes (buildings and dummies 0x38, see Building.cpp / Dummy.cpp)
 typedef char CEntity_size_check[sizeof(CEntity) == 0x38 || sizeof(void*) != 4 ? 1 : -1];

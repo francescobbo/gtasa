@@ -56,7 +56,7 @@ void* CTaskInteriorBeInOffice::ControlSubTask(void* p) { return m_pSubTask; }
 
 static float RandScaled_6a0300() { return (float)(rand() & 0xffff) * 3.0517578125e-05; }
 // 0x6a0640
-void CTaskInteriorBeInOffice::Func_6a0640(int* out) {
+void CTaskInteriorBeInOffice::GetInfoForPedToUse(int* out) {
     do {
         int state = (m_CurrIntInfo && m_CurrIntInfo->type == 6) ? 7 : 6;
         m_IntGrp->FindInteriorInfo(state, (int*)&m_CurrIntInfo, (int*)&m_CurrInt);
@@ -410,14 +410,14 @@ void* CTaskInteriorBeInHouse::CreateFirstSubTask(void* ped) {
 // 0x6a17b0
 void* CTaskInteriorBeInOffice::CreateNextSubTask(void* ped) {
     *(unsigned int*)((char*)ped + 0x474) |= 0x80;
-    Func_6a0640((int*)&ped);
+    GetInfoForPedToUse((int*)&ped);
     return new CTaskInteriorUseInfo((intptr_t)m_CurrIntInfo, (intptr_t)m_CurrInt, (intptr_t)ped, 0);
 }
 
 // 0x6a1840
 void* CTaskInteriorBeInOffice::CreateFirstSubTask(void*) {
     int ped;
-    Func_6a0640(&ped);
+    GetInfoForPedToUse(&ped);
     return new CTaskInteriorUseInfo((intptr_t)m_CurrIntInfo, (intptr_t)m_CurrInt, ped, 1);
 }
 
@@ -830,7 +830,7 @@ void CTaskInteriorSitAtDesk::Func_6a2d90(CPed* ped, float blend) {
 }
 
 // 0x6a2eb0
-void CTaskInteriorSitAtDesk::Func_6a2eb0(CPed* ped) {
+void CTaskInteriorSitAtDesk::StartRandomOneOffAnim(CPed* ped) {
     CTaskInteriorSitAtDesk* t = this;
     if (t->field_14)
         t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
@@ -941,7 +941,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
         if (t->m_AnimTimer.IsOutOfTime()) {
             t->m_AnimTimer.set = 0;
             if (rand() < 0x3fff)
-                ((CTaskInteriorSitAtDesk*)this)->Func_6a2eb0(ped);
+                ((CTaskInteriorSitAtDesk*)this)->StartRandomOneOffAnim(ped);
             else
                 ((CTaskInteriorSitAtDesk*)this)->Func_6a2d90(ped, g_8a24b8);
         }

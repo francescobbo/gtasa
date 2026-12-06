@@ -69,7 +69,7 @@ CTaskSimpleFight::~CTaskSimpleFight() {
 }
 
 // 0x63bc20
-bool CTaskSimpleDuck::Func_63bc20() {
+bool CTaskSimpleDuck::IsTaskInUseByOtherTasks() {
     if ((((this->field_1c == 0.0) && (this->field_20 == 0.0)) &&
          (this->m_DuckAnim != 0)) &&
         (((1.0 <= this->m_DuckAnim->blendAmount && (this->field_18[1] == '\0')) && (this->m_ShotWhizzingCounter < 1)))) {
@@ -79,7 +79,7 @@ bool CTaskSimpleDuck::Func_63bc20() {
 }
 
 // 0x63bc70
-bool CTaskSimpleDuck::Func_63bc70() {
+bool CTaskSimpleDuck::StopFireGun() {
     if ((((this->field_1c == 0.0) && (this->m_DuckAnim != 0)) &&
          (1.0 <= this->m_DuckAnim->blendAmount)) &&
         ((this->field_18[1] == '\0' && (this->m_ShotWhizzingCounter < 1)))) {

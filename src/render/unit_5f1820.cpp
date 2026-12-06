@@ -2094,7 +2094,7 @@ void CPlantLocTri::Func_5f7440() {
 }
 
 // 0x5f7540
-CPlantColEntEntry* CPlantColEntEntry::Func_5f7540(CEntity* e) {
+CPlantColEntEntry* CPlantColEntEntry::AddEntry(CEntity* e) {
     m_entity = e;
     e->RegisterReference((CEntity**)this);
     char* tris = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
@@ -2113,7 +2113,7 @@ CPlantColEntEntry* CPlantColEntEntry::Func_5f7540(CEntity* e) {
 }
 
 // 0x5f7610
-void CPlantColEntEntry::Func_5f7610() {
+void CPlantColEntEntry::ReleaseEntry() {
     if (m_tris) {
         for (int i = 0; i < m_numTris; i++) {
             CPlantLocTri* t = m_tris[i];
@@ -2423,7 +2423,7 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
         for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r;) {
             CPlantColEntEntry* next = r->m_next;
             if (!r->m_entity)
-                r->Func_5f7610();
+                r->ReleaseEntry();
             r = next;
         }
         return true;
@@ -2432,7 +2432,7 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
         CPlantColEntEntry* next = r->m_next;
         if (!r->m_entity || Func_5f7be0(r->m_entity, cam) > 115600.0 ||
             (r->m_entity->m_areaCode != gCurrArea && r->m_entity->m_areaCode != 13))
-            r->Func_5f7610();
+            r->ReleaseEntry();
         r = next;
     }
     if (!(CPlantColEntEntry*)g_c908e8_5f)
@@ -2487,7 +2487,7 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
                 if (Func_5f7be0(e, cam) <= 115600.0) {
                     if (!(CPlantColEntEntry*)g_c908e8_5f)
                         return false;
-                    ((CPlantColEntEntry*)g_c908e8_5f)->Func_5f7540(e);
+                    ((CPlantColEntEntry*)g_c908e8_5f)->AddEntry(e);
                     if (!(CPlantColEntEntry*)g_c908e8_5f)
                         return false;
                 }
@@ -2649,7 +2649,7 @@ bool Func_5f8f00(CVector* cam) {
         for (CPlantColEntEntry* r = (CPlantColEntEntry*)g_c908ec_5f; r;) {
             CPlantColEntEntry* next = r->m_next;
             if (!r->m_entity)
-                r->Func_5f7610();
+                r->ReleaseEntry();
             r = next;
         }
     }
@@ -3981,7 +3981,7 @@ void Func_5f76c0() {
     CPlantColEntEntry* node = (CPlantColEntEntry*)g_c908ec_5f;
     while (node != 0) {
         CPlantColEntEntry* next = node->m_next;
-        node->Func_5f7610();
+        node->ReleaseEntry();
         node = next;
     }
     for (int i = 0; i < 4; i++) {
@@ -4021,8 +4021,8 @@ int* Func_5f7cc0(int id, char searchActive) {
         }
     }
     CPlantColEntEntry* freeHead = g_c908e8_5f;
-    // the id is passed to CPlantColEntEntry::Func_5f7540 as the entity pointer (same bits)
-    if (freeHead != 0 && freeHead->Func_5f7540((CEntity*)id) != 0)
+    // the id is passed to CPlantColEntEntry::AddEntry as the entity pointer (same bits)
+    if (freeHead != 0 && freeHead->AddEntry((CEntity*)id) != 0)
         return (int*)freeHead;
     return 0;
 }

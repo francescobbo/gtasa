@@ -4135,26 +4135,26 @@ void Func_596e00() {
             }
             goto draw;
         case 2:
-            if (!gCamera.Func_5174f0() && gCamera.Func_517530() != 2)
+            if (!gCamera.GetFading() && gCamera.GetScreenFadeStatus() != 2)
                 g_c35a5c_596 += Func_41cbe0();
             if ((double)g_c35a5c_596 > 1000.0) {
                 g_c35a5c_596 = 1000;
                 g_c35a58 = 1;
             }
-            if (gCamera.Func_517530() == 2) {
+            if (gCamera.GetScreenFadeStatus() == 2) {
                 g_c35a58 = 3;
                 g_c35a5c_596 = 1000;
                 goto draw;
             }
             break;
         case 3:
-            if (!gCamera.Func_5174f0() && gCamera.Func_517530() != 2)
+            if (!gCamera.GetFading() && gCamera.GetScreenFadeStatus() != 2)
                 g_c35a5c_596 -= Func_41cbe0();
             if ((float)g_c35a5c_596 < 0.0f) {
                 g_c35a5c_596 = 0;
                 g_c35a58 = 0;
             }
-            if (gCamera.Func_517530() == 2) {
+            if (gCamera.GetScreenFadeStatus() == 2) {
                 g_c35a5c_596 = 1000;
                 goto draw;
             }
@@ -5511,7 +5511,7 @@ void Func_59c440() {
         Func_597560();
     }
     if (!g_c35528 && !gCameraWideScreenOn) {
-        if (CPad::GetPad(0)->Func_5512e0((char*)FindPlayerPed(-1)) &&!FindPlayerVehicle(-1, false)) {
+        if (CPad::GetPad(0)->GetDisplayVitalStats((char*)FindPlayerPed(-1)) &&!FindPlayerVehicle(-1, false)) {
             g_c36302 = 1;
             Func_595890();
         } else {

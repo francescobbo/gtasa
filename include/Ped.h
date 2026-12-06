@@ -24,13 +24,13 @@ public:
     float Func_5fac00(float a0);                                                                              // 0x5fac00 m_vecTurnSpeed.y += a0, returns it (no caller)
     void Func_5fac60(int a0);                                                                                 // 0x5fac60 m_pedStats = record a0 of the table at 0xc98f84 (no caller)
     void Func_5fae60(float a0, int a1, char a2);                                                              // 0x5fae60
-    char Func_5fb0a0();                                                                                       // 0x5fb0a0 m_pedState <= 46 (returns al only)
-    bool Func_5fb100();                                                                                       // 0x5fb100
+    char IsPedShootable();                                                                                       // 0x5fb0a0 m_pedState <= 46 (returns al only) (gta-reversed, by behaviour)
+    bool CanSetPedState();                                                                                       // 0x5fb100 (gta-reversed, by behaviour)
     bool Func_5fb160();                                                                                       // 0x5fb160
-    void Func_5fb980(int a0);                                                                                 // 0x5fb980
-    void Func_5fb4e0(char left);                                                                              // 0x5fb4e0 the muzzle flash atomic's alpha from the time left
-    void Func_5fb5d0();                                                                                       // 0x5fb5d0 the muzzle flash atomic hidden
-    float Func_5fb600();                                                                                      // 0x5fb600 the bike skill 0..1
+    void SetLookTimer(int a0);                                                                                 // 0x5fb980 (gta-reversed, by behaviour)
+    void SetGunFlashAlpha(char left);                                                                              // 0x5fb4e0 the muzzle flash atomic's alpha from the time left (gta-reversed, by behaviour)
+    void ResetGunFlashAlpha();                                                                                       // 0x5fb5d0 the muzzle flash atomic hidden (gta-reversed, by behaviour)
+    float GetBikeRidingSkill();                                                                                      // 0x5fb600 the bike skill 0..1 (gta-reversed, by behaviour)
     void Func_5faef0(int e, unsigned int a, char force);                                                      // 0x5faef0 (partial)
     void Func_5faf80(int e);                                                                                  // 0x5faf80 (partial)
     void Func_5fbe10(int name);                                                                               // 0x5fbe10
@@ -45,8 +45,8 @@ public:
     int Func_6b87c0(int a0);                                                                                  // 0x6b87c0 returns field_7ac[a0] (no caller)
     void AttachHeadClump_5ff7b0(int model, char* visible);                                                    // 0x5ff7b0
     void Func_5ff800();                                                                                       // 0x5ff800
-    bool Func_5ffde0();                                                                                       // 0x5ffde0
-    bool Func_600030();                                                                                       // 0x600030
+    bool TurnBody();                                                                                       // 0x5ffde0 (gta-reversed, by behaviour)
+    bool IsPointerValid();                                                                                       // 0x600030 (gta-reversed, by behaviour)
     void Func_6023d0();                                                                                       // 0x6023d0
     bool Func_5fd2b0(CEntity* other, bool flag);                                                              // 0x5fd2b0 
     void Func_5fd430(CEntity** arr, int lo, int hi);                                                          // 0x5fd430 sorts entities by distance from this (quicksort)
@@ -76,9 +76,9 @@ public:
     virtual bool Vfunc24();                                                         // 0x5f1450 save
     virtual bool Vfunc25();                                                         // 0x5f0350 load
     // non-virtual members (Ped.cpp); names only where behaviour shows them
-    void Func_5fafd0();                                                                                      // 0x5fafd0 clears flag 0x10 (sets 0x20)
-    void Func_5fd600();                                                                                      // 0x5fd600 clears flag 4 (sets 8) with a timer
-    bool Func_5ff670();                                                                                      // 0x5ff670
+    void ClearAimFlag();                                                                                      // 0x5fafd0 clears flag 0x10 (sets 0x20) (gta-reversed, by behaviour)
+    void ClearLookFlag();                                                                                      // 0x5fd600 clears flag 4 (sets 8) with a timer (gta-reversed, by behaviour)
+    bool IsPedInControl();                                                                                      // 0x5ff670 (gta-reversed, by behaviour)
     void HandleHitByVehicle(CEntity* by, float impulse, bool blend);                                         // 0x60c060 (hit by a vehicle, from 0x55c9d0) (name from behaviour)
     void Func_5fbed0();                                                                                      // 0x5fbed0
     void SetMoveAnimSpeed(char* out);                                                                        // 0x5facb0 out+0x24 from field_518 (clamped to +-0.3) (name from behaviour)
@@ -115,7 +115,7 @@ public:
     int SaveWeaponAndSelectUnarmed();                                                                        // 0x602910 (name from behaviour)
     unsigned char GetCurrentWeaponSkill();                                                                   // 0x602970 the current weapon's skill (name from behaviour)
     void Func_6909e0(float v);                                                                               // 0x6909e0 sets field_560 (unreferenced)
-    void Func_603e00(float a0);                                                                              // 0x603e00
+    void SetLook(float a0);                                                                              // 0x603e00 (gta-reversed, by behaviour)
     bool Func_5fb3e0(int a);                                                                                 // 0x5fb3e0
     bool IsAlive();                                                                                          // 0x5fbea0 (members failing it leave their group) (name from behaviour)
     void ResetTurnSpeed();                                                                                   // 0x5fba40 (after a heading change) (name from behaviour)
@@ -147,12 +147,12 @@ public:
     void Func_629740(bool on);                                                                               // 0x629740  (from unit_46ad39.cpp)
     void Func_6298c0(bool on);                                                                               // 0x6298c0  (from unit_46ad39.cpp)
     char IsSpeaking();                                                                                       // 0x60bc70  (from TheScripts.cpp) (name from behaviour)
-    bool Func_604db0();                                                                                      // 0x604db0  (from unit_516ff4.cpp)
+    bool CanWeRunAndFireWithWeapon();                                                                                      // 0x604db0  (from unit_516ff4.cpp) (gta-reversed, by behaviour)
     void PositionOnAttachedEntity();                                                                         // 0x5fbad0  (from World.cpp) (name from behaviour)
     float GetCrosshairScale();                                                                               // 0x6268d0  (from unit_586ad0.cpp) (name from behaviour)
-    bool Func_6261a0();                                                                                      // 0x6261a0  (from Radar.cpp)
-    void Func_60bcd0(int a, unsigned char b, unsigned char c, unsigned char d);                              // 0x60bcd0  (from TheScripts.cpp)
-    void Func_60be60(int a0, int a1);                                                                        // 0x60be60 marks bone frame a0 for removal
+    bool IsHidden();                                                                                      // 0x6261a0  (from Radar.cpp) (gta-reversed, by behaviour)
+    void SayScript(int a, unsigned char b, unsigned char c, unsigned char d);                              // 0x60bcd0  (from TheScripts.cpp) (gta-reversed, by behaviour)
+    void RemoveBodyPart(int a0, int a1);                                                                        // 0x60be60 marks bone frame a0 for removal (gta-reversed, by behaviour)
     char Func_60bec0(struct CVector* p);                                                                     // 0x60bec0 the head bone against p's height
     void RemoveWeapon(int a);                                                                                // 0x602690  (from TheScripts.cpp) (name from behaviour)
     void RenderAimedAtPedMarker();                                                                           // 0x628900  (from unit_5483f0.cpp) (name from behaviour)
@@ -177,14 +177,14 @@ public:
     bool IsPlayingHandSignalAnim();                                                                          // 0x5fc190  (from unit_688710.cpp) (name from behaviour)
     void Func_629d70();                                                                                      // 0x629d70  (from unit_627771.cpp)
     void Func_45d8f0();                                                                                      // 0x45d8f0
-    void Func_45d980(float* outX, float* outY, float* outZ);                                                 // 0x45d980
+    void CreateDeadPedPickupCoors(float* outX, float* outY, float* outZ);                                                 // 0x45d980 (gta-reversed, by behaviour)
     void DropWeapons_45d9e0();                                                                               // 0x45d9e0
     void Func_6290b0();                                                                                      // 0x6290b0 group-member loop (draft)
     int Func_629540();                                                                                       // 0x629540 the ped to command; 0 when none
     void Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle);                    // 0x62a120
     void Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative); // 0x62a330
     void Func_605100();                                                                                      // 0x605100 pending +0x710 == 0x37 and the current slot empty: takes out the weapon (0x604eb0, 0x6025c0)
-    void Func_5fc410();                                                                                      // 0x5fc410 0x61ce70 on the intelligence with -2 (players), -1 (mission ped) or the ped stats' byte +0x32
+    void SetPedDefaultDecisionMaker();                                                                                      // 0x5fc410 0x61ce70 on the intelligence with -2 (players), -1 (mission ped) or the ped stats' byte +0x32 (gta-reversed, by behaviour)
     void Func_446750(char a0);                                                                               // 0x446750 field_71a = a0
     void Func_446760(float a0);                                                                              // 0x446760 field_55c = a0
     void Func_446770(float a0);                                                                              // 0x446770 field_558 = a0

@@ -3,7 +3,7 @@
 #include "IplPool.h"
 
 // 0x5b5a60
-void CDummyObject::Func_5b5a60(CEntity* object) {
+void CDummyObject::UpdateFromObject(CEntity* object) {
     m_flags |= 0x81;
     object->m_flags |= 0x2000;
     AttachToRwObject(object->m_rwObject, false);

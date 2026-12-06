@@ -1214,7 +1214,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 CMatrix mat; // its dtor (0x5b1130) runs at scope exit
                 InvertMatrix((CMatrix*)(intptr_t)*(int*)(other + 0x14), &mat);
                 CVector off;
-                off.Func_5b31c0(&mat, (CVector*)v);
+                off.FromMultiply3x3(&mat, (CVector*)v);
                 float ang = GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0, 0);
                 ang = LimitAngle(ang);
                 unsigned short ai = (unsigned short)(int)(ang + 0.5f);

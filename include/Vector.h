@@ -8,11 +8,11 @@ struct CVector {
     void Func_421c80(float x, float y, float z);    // 0x421c80 plain setter (out-of-line copy in the collision unit)
     void Func_4681d0(float x, float y, float z);    // 0x4681d0 plain setter (out-of-line copy in the route unit)
     void Func_674cf0(float x, float y, float z);    // 0x674cf0 plain setter (out-of-line copy in src/CarEnterExit.cpp)
-    void Func_41ab10(CVector* a, CVector* b);       // 0x41ab10 this = a + b (out-of-line copy of operator+)
-    void Func_41ab40(CVector* a, CVector* b);       // 0x41ab40 this = a - b (out-of-line copy of operator-)
-    void Func_758680(CVector* a, CVector* b);       // 0x758680 this = a x b (cross product)
-    void Func_5b3160(CMatrix* m, CVector* v);       // 0x5b3160 m * v plus m's translation
-    void Func_5b31c0(CMatrix* m, CVector* v);       // 0x5b31c0 m * v, rotation only
+    void Sum(CVector* a, CVector* b);       // 0x41ab10 this = a + b (out-of-line copy of operator+) (gta-reversed, by behaviour)
+    void Difference(CVector* a, CVector* b);       // 0x41ab40 this = a - b (out-of-line copy of operator-) (gta-reversed, by behaviour)
+    void Cross_OG(CVector* a, CVector* b);       // 0x758680 this = a x b (cross product) (gta-reversed, by behaviour)
+    void FromMultiply(CMatrix* m, CVector* v);       // 0x5b3160 m * v plus m's translation (gta-reversed, by behaviour)
+    void FromMultiply3x3(CMatrix* m, CVector* v);       // 0x5b31c0 m * v, rotation only (gta-reversed, by behaviour)
     void Normalise();                               // 0x5b3380 to unit length (1, 0, 0 when zero)
     float NormaliseAndMag();                        // 0x5b33f0 the same, returning the old length (1 when zero)
     float Magnitude2D();                            // 0x406ec0 sqrt(x*x + y*y)

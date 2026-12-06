@@ -539,7 +539,7 @@ CVehicle* CStoredCar::RestoreCar() {
     for (int i = 0; i < 15; i++)
         *(short*)((char*)v + 0x43a + i * 2) = *(short*)(r + 0x14 + i * 2);
     v->Func_71d8c0();
-    v->Func_70aa60((signed char)r[0x3a]);
+    v->SetRemap((signed char)r[0x3a]);
     ((char*)v)[0x428] &= 0xef;
     ((char*)v)[0x48a] = r[0x3b];
     ((char*)v)[0x434] = r[0x32];
@@ -1358,7 +1358,7 @@ int FindGarageForObject_44d5a0(char* obj); // 0x44d5a0 (alias against same-unit 
 // a garage door object follows its garage's door position (+0x38): raised by the door height, slid sideways
 // (type 0x2d), or tilted (flag 8; 0x10 the other way); +0x147 caches the garage, +0x170 the closed door
 // 0x44d860
-void CObject::Func_44d860() {
+void CObject::ProcessGarageDoorBehaviour() {
     CEntity* obj = (CEntity*)((char*)this);
     if (((char*)obj)[0x147] < 0)
         ((char*)obj)[0x147] = (char)FindGarageForObject_44d5a0(((char*)obj));
@@ -1770,7 +1770,7 @@ void CGarage::Update(int index) {
                     bool hadWanted = *(int*)(((char*)FindPlayerWanted(-1)) + 0x2c) != 0;
                     if (hadWanted) {
                         repaired = true;
-                        ((CWanted*)((char*)FindPlayerWanted(-1)))->Func_57b6c0();
+                        ((CWanted*)((char*)FindPlayerWanted(-1)))->ClearWantedLevelAndGoOnParole();
                     }
                     char changed = 0; // the original leaves this unset (stack garbage) when there is no vehicle
                     if (((char*)FindPlayerVehicle(-1, false)) && (*(int*)(((char*)FindPlayerVehicle(-1, false)) + 0x590) == 0 || *(int*)(((char*)FindPlayerVehicle(-1, false)) + 0x590) == 9)) {
@@ -1808,7 +1808,7 @@ void CGarage::Update(int index) {
                             ((char*)v)[0x435] = c2;
                             ((char*)v)[0x436] = c3;
                             ((char*)v)[0x437] = c4;
-                            v->Func_70aa60(-1);
+                            v->SetRemap(-1);
                             if (changed) {
                                 CFxPrtMult prt(1.0f, 0.0f, 0.0f, 0.6f, 0.7f, 1.0f, 0.4f);
                                 unsigned col = gCarColours[(unsigned char)((char*)v)[0x434]];
@@ -2559,7 +2559,7 @@ void CPathFind::UnLoadNodes(int area) {
 }
 
 // 0x450aa0
-void CPathFind::Func_450aa0(char* node) {
+void CPathFind::RemoveNodeFromList(char* node) {
     char* previous = *(char**)(node + 4);
     *(char**)previous = *(char**)node;
     char* next = *(char**)node;
@@ -2584,11 +2584,11 @@ void CPathFind::Func_450bc0(int a0, int a1, int a2, float a3, float a4, float a5
 void CPathFind::Func_450bd0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
 
 // 0x450cb0
-void CPathFind::Func_450cb0() { m_nNumNodeSwitches = m_nNumNodeSwitches >= 54 ? 54 : m_nNumNodeSwitches; }
+void CPathFind::TidyUpNodeSwitchesAfterMission() { m_nNumNodeSwitches = m_nNumNodeSwitches >= 54 ? 54 : m_nNumNodeSwitches; }
 
 // ecx unused: a static test on the node's behaviour type
 // 0x450ce0
-bool CPathFind::Func_450ce0(CPathNode* p0) {
+bool CPathFind::ThisNodeHasToBeSwitchedOff(CPathNode* p0) {
     if (p0->f1a_hi != 1 && p0->f1a_hi != 2) {
         return true;
     }
@@ -2597,7 +2597,7 @@ bool CPathFind::Func_450ce0(CPathNode* p0) {
 
 // every loaded area's vehicle nodes (+0x804, count +0x10c4): node flag bit 2 (+0x19) cleared
 // 0x450d00
-void CPathFind::Func_450d00() {
+void CPathFind::UnMarkAllRoadNodesAsDontWander() {
     for (int a = 0; a < 64; a++) {
         char* nodes = m_pPathNodes[a];
         if (!nodes)
@@ -2648,7 +2648,7 @@ float CPathFind::ColumnMin(int a0) { return a0 * 750.0 - 3000.0; }
 float CPathFind::RowMin(int a0) { return a0 * 750.0 - 3000.0; }
 
 // 0x451290
-void CPathFind::Func_451290(int xi, int yi, float* x, float* y) {
+void CPathFind::FindStartPointOfRegion(int xi, int yi, float* x, float* y) {
     *x = (float)(xi * 750.0 - 3000.0);
     *y = (float)(yi * 750.0 - 3000.0);
 }
@@ -2710,7 +2710,7 @@ void __stdcall MarkRegionsForCoors_4514f0(float x, float y, float, float r) { //
 }
 
 // 0x451650
-void CPathFind::Func_451650(float* p0) {
+void CPathFind::SetPathsNeededAtPosition(float* p0) {
     // the original copies the three words as integers
     memcpy(&gPathExtraPos_9ef5b0[0], &p0[0], 4);
     memcpy(&gPathExtraPos_9ef5b0[1], &p0[1], 4);
@@ -2719,7 +2719,7 @@ void CPathFind::Func_451650(float* p0) {
 }
 
 // 0x451680
-void CPathFind::Func_451680() { m_loadAreaRequestPending = 0; }
+void CPathFind::ReleaseRequestedNodes() { m_loadAreaRequestPending = 0; }
 
 extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
 void RequestModel_408b00(int id, int flags);    // 0x408b00
@@ -2831,7 +2831,7 @@ void CPathFind::LoadSceneForPathNodes(float x, float y, float) {
 }
 
 // 0x4519e0
-void CPathFind::Func_4519e0(int a0, int a1) {
+void CPathFind::AddInteriorLinkToExternalNode(int a0, int a1) {
     g_9e64f8[g_9e6518] = a0;
     gS_9ef5bc[g_9e6518] = *(CNodeAddress*)&a1;
     g_9e6518 = g_9e6518 + 1;
@@ -3251,7 +3251,7 @@ CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector pos, int t
 
 // the node's loaded links to nodes whose +0x1a type (high nibble) is not 1 or 2
 // 0x454000
-int CPathFind::Func_454000(char* node) {
+int CPathFind::CountNeighboursToBeSwitchedOff(char* node) {
     char* self = (char*)this;
     int n = 0;
     int cnt = (unsigned char)node[0x18] & 0xf;
@@ -3357,7 +3357,7 @@ void CPathFind::UpdateStreaming(char force) {
 
 // a vehicle node with flag 0x80 (+0x18) within radius (2D) of pos
 // 0x4549a0
-bool CPathFind::Func_4549a0(CVector pos, float radius) {
+bool CPathFind::IsWaterNodeNearby(CVector pos, float radius) {
     char* self = (char*)this;
     for (int area = 0; area < 0x40; area++) {
         char* nodes = *(char**)(self + 0x804 + area * 4);
@@ -3676,7 +3676,7 @@ void CPathFind::FindNodePairClosestToCoors(CVector pos, CNodeAddress* first, CNo
 // switches the node (bit 5 of +0x18: off, or with restore its original +0x19 bit 0) and returns up to two
 // neighbours along a road (fewer than 3 such links) still to switch
 // 0x455ef0
-void CPathFind::Func_455ef0(char* node, char** next1, char** next2, int off, int restore) {
+void CPathFind::SwitchOffNodeAndNeighbours(char* node, char** next1, char** next2, int off, int restore) {
     if ((char)restore)
         node[0x18] ^= ((node[0x19] << 5) ^ node[0x18]) & 0x20;
     else
@@ -3684,7 +3684,7 @@ void CPathFind::Func_455ef0(char* node, char** next1, char** next2, int off, int
     *next1 = 0;
     if (next2)
         *next2 = 0;
-    if (Func_454000(node) >= 3)
+    if (CountNeighboursToBeSwitchedOff(node) >= 3)
         return;
     char* self = (char*)this;
     for (int k = 0; k < (node[0x18] & 0xf); k++) {
@@ -3701,7 +3701,7 @@ void CPathFind::Func_455ef0(char* node, char** next1, char** next2, int off, int
                 continue;
         } else if ((((unsigned char)o[0x18] >> 5) & 1) == (char)off)
             continue;
-        if (Func_454000(o) >= 3)
+        if (CountNeighboursToBeSwitchedOff(o) >= 3)
             continue;
         if (!*next1)
             *next1 = o;
@@ -3749,18 +3749,18 @@ void CPathFind::SwitchNodesInBox(float x0, float x1, float y0, float y1, float z
                 float y = (float)(nd->field_a * 0.125);
                 if (y0 <= y && y <= y1) {
                     float z = (float)(nd->field_c * 0.125);
-                    if (z0 <= z && ((CPathNode*)((char*)nd))->GetPos().z <= z1 && Func_450ce0(nd)) {
+                    if (z0 <= z && ((CPathNode*)((char*)nd))->GetPos().z <= z1 && ThisNodeHasToBeSwitchedOff(nd)) {
                         bool same;
                         if ((char)c)
                             same = !(((((char*)nd)[0x18] >> 5) ^ ((char*)nd)[0x19]) & 1);
                         else
                             same = ((((char*)nd)[0x18] >> 5) & 1) == offv;
                         if (!same) {
-                            Func_455ef0(((char*)nd), (char**)&vehicleNodes, (char**)&off, offv, c);
+                            SwitchOffNodeAndNeighbours(((char*)nd), (char**)&vehicleNodes, (char**)&off, offv, c);
                             while (vehicleNodes)
-                                Func_455ef0((char*)vehicleNodes, (char**)&vehicleNodes, 0, offv, c);
+                                SwitchOffNodeAndNeighbours((char*)vehicleNodes, (char**)&vehicleNodes, 0, offv, c);
                             while (off)
-                                Func_455ef0((char*)off, (char**)&off, 0, offv, c);
+                                SwitchOffNodeAndNeighbours((char*)off, (char**)&off, 0, offv, c);
                         }
                     }
                 }
@@ -4045,7 +4045,7 @@ void CPathFind::Func_4512c0(float param_2, float param_3, float param_4, float p
 }
 
 // 0x451aa0
-void CPathFind::Func_451aa0(unsigned int param_2, unsigned int param_3) {
+void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(unsigned int param_2, unsigned int param_3) {
     int param_1 = (intptr_t)this;
     int iVar1;
     unsigned char bVar2;
@@ -4118,7 +4118,7 @@ void CPathFind::Func_451aa0(unsigned int param_2, unsigned int param_3) {
 }
 
 // 0x454f70
-void CPathFind::Func_454f70(short* param_2, int param_3, short param_4) {
+void CPathFind::ReturnInteriorNodeIndex(short* param_2, int param_3, short param_4) {
     int param_1 = (intptr_t)this;
     int* piVar1;
     int iVar2;
@@ -4227,8 +4227,8 @@ extern float gTypedDraft_8a2478;           // 0x8a2478
 
 // 0x454f40
 void CPathFind::Func_454f40(unsigned int param_2, unsigned int param_3) {
-    this->Func_451aa0((unsigned int)(param_2), (unsigned int)(param_3));
-    this->Func_451aa0((unsigned int)(param_3), (unsigned int)(param_2));
+    this->AddDynamicLinkBetween2Nodes_For1Node((unsigned int)(param_2), (unsigned int)(param_3));
+    this->AddDynamicLinkBetween2Nodes_For1Node((unsigned int)(param_3), (unsigned int)(param_2));
     return;
 }
 
@@ -4250,7 +4250,7 @@ void Func_458260(int param_1, int param_2) {
 }
 
 // 0x450ad0
-void CPathFind::Func_450ad0(unsigned int* param_2, unsigned short param_3) {
+void CPathFind::AddNodeToList(unsigned int* param_2, unsigned short param_3) {
     int param_1 = (intptr_t)this;
     int* piVar1;
     short idx = (short)(param_3 & 0x1ff);
@@ -4272,7 +4272,7 @@ extern unsigned int gGlobalDraft_9ef5f4;                                      //
 void PrintMessageNow(const char* text, int time, short style, char brief); // 0x6ccaa0
 
 // 0x451930
-void CPathFind::Func_451930(unsigned int param_2) {
+void CPathFind::StartNewInterior(unsigned int param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
 
@@ -5018,7 +5018,7 @@ void __stdcall Func_451a10(int param_1) {
 }
 
 // 0x451c30
-void CPathFind::Func_451c30(int param_2) {
+void CPathFind::RemoveInterior(int param_2) {
     int param_1 = (intptr_t)this;
     unsigned int* puVar11 = (unsigned int*)(param_1 + 0x904);
     int local_14 = 0;
@@ -5484,7 +5484,7 @@ void CPathFind::Func_453a60(float param_2, float param_3, float param_4, char pa
 }
 
 // 0x454080
-unsigned int CPathFind::Func_454080(unsigned int x, unsigned int y, unsigned int z) {
+unsigned int CPathFind::MarkRoadNodeAsDontWander(unsigned int x, unsigned int y, unsigned int z) {
     // the three arguments are float bits; the result is written over the first one (the out pointer)
     CVector pos = {*(float*)&x, *(float*)&y, *(float*)&z};
     CNodeAddress na = FindNodeClosestToCoors(pos, 0, gD44a_8a23c0, false, false, false, false, false);
@@ -5590,7 +5590,7 @@ float* CPathFind::Func_4542d0(float* param_2, unsigned int param_3, unsigned int
 }
 
 // 0x454930
-void CPathFind::Func_454930(float param_2, float param_3, float param_4, float param_5) {
+void CPathFind::MakeRequestForNodesToBeLoaded(float param_2, float param_3, float param_4, float param_5) {
     int param_1 = (intptr_t)this;
     this->m_loadAreaRequestMinX = param_2;
     this->m_loadAreaRequestPending = 1;
@@ -5652,7 +5652,7 @@ void Func_454b80(unsigned int param_1, char param_2, unsigned short param_3, uns
 }
 
 // 0x454fc0
-void CPathFind::Func_454fc0(unsigned short* param_2, unsigned int param_3, unsigned int param_4) {
+void CPathFind::FindLinkBetweenNodes(unsigned short* param_2, unsigned int param_3, unsigned int param_4) {
     int param_1 = (intptr_t)this;
     *param_2 = 0xffff;
     unsigned int uVar2 = param_3 & 0xffff;
@@ -5826,8 +5826,8 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
                 CNodeAddress node = gS_9ef5bc[iVar8];
                 unsigned int uVarA = *(unsigned int*)&node;
                 unsigned int uVarB = ((unsigned int)(unsigned short)g_9e64f8[iVar8] << 16) | (unsigned short)(gD44a_9e69e0 + 0x40);
-                this->Func_451aa0(uVarB, uVarA);
-                this->Func_451aa0(uVarA, uVarB);
+                this->AddDynamicLinkBetween2Nodes_For1Node(uVarB, uVarA);
+                this->AddDynamicLinkBetween2Nodes_For1Node(uVarA, uVarB);
                 iVar8 = iVar8 + 1;
             } while (iVar8 < g_9e6518);
         }
@@ -5836,7 +5836,7 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
 }
 
 // 0x456d30
-void CPathFind::Func_456d30(int area) {
+void CPathFind::LoadPathFindData(int area) {
     SuspendCounter();
     sprintf(gD44a_bfe9b0, "data\\paths\\nodes%d.dat", area);
     unsigned int uVar1 = RwStreamOpen(2, 1, gD44a_bfe9b0);
@@ -6303,7 +6303,7 @@ void CPhoneBoothList::Func_4586d0() {
     int iVar8 = (int)(intptr_t)((char*)FindPlayerPed(-1));
     CPlayerInfo* curPlayer = &gPlayerInfos[gPlayerIndex_44c9];
     if ((g_9ef5ed != '\0') && (gD44a_9ef5f4 < gTimeMs)) {
-        curPlayer->Func_561590(0, 1e+04f);
+        curPlayer->MakePlayerSafe(0, 1e+04f);
         gCamera.Func_5188d0();
         g_9ef5ed = '\0';
         g_9ef5f0 = 0;
@@ -6383,7 +6383,7 @@ void CPhoneBoothList::Func_4586d0() {
                             }
                         }
                         ((CEntity*)(intptr_t)*piVar12)->UpdateRwFrame();
-                        if (bVar6 && (gD44a_9ef5ec == '\0') && (((CPed*)(intptr_t)iVar8)->Func_5ff670() != '\0')) {
+                        if (bVar6 && (gD44a_9ef5ec == '\0') && (((CPed*)(intptr_t)iVar8)->IsPedInControl() != '\0')) {
                             float fVar4 = local_10 - *(float*)&piVar12[-10];
                             if (fabsf(fVar4) < 1.0f) {
                                 float fVar5 = fVar1 - *(float*)&piVar12[-9];
@@ -6410,8 +6410,8 @@ void CPhoneBoothList::Func_4586d0() {
                                         ((CPed*)(intptr_t)iVar8)->SetPedState(0x13);
                                         int pad = (int)(intptr_t)CPad::GetPad(0);
                                         *(unsigned short*)(pad + 0x10e) = *(unsigned short*)(pad + 0x10e) | 0x40;
-                                        gCamera.Func_5188c0();
-                                        curPlayer->Func_561590(1, 1e+04f);
+                                        gCamera.SetWideScreenOn();
+                                        curPlayer->MakePlayerSafe(1, 1e+04f);
                                         CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) * (unsigned int*)(iVar8 + 0x18), 0, 0x91, 4.0f);
                                         assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_458160, (void*)(piVar12 - 10));
                                         gD44a_9ef5ec = '\x01';

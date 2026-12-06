@@ -151,10 +151,10 @@ int CPed::GetDirectionQuadrant(float* dir) {
 }
 
 // 0x5fb0a0
-char CPed::Func_5fb0a0() { return m_pedState <= 46; }
+char CPed::IsPedShootable() { return m_pedState <= 46; }
 
 // 0x5fb100
-bool CPed::Func_5fb100() {
+bool CPed::CanSetPedState() {
     if (m_pedState != 54 && m_pedState != 55 && m_pedState != 63 && m_pedState != 59 && m_pedState != 57 && m_pedState != 60) {
         return true;
     }
@@ -234,7 +234,7 @@ extern int g_94507c_5fb4;                     // 0x94507c flash alpha scale
 // the muzzle flash atomic (+0x4f8) for the left (+0x508) or right (+0x504) hand: alpha from the time
 // left (scaled, at most 255; 0 when none), render flag 4; a used-up time (0) becomes -1
 // 0x5fb4e0
-void CPed::Func_5fb4e0(char left) {
+void CPed::SetGunFlashAlpha(char left) {
     short t = left ? this->field_508 : this->field_504;
     void* fr = this->m_pGunflashObject;
     if (!fr)
@@ -262,7 +262,7 @@ void CPed::Func_5fb4e0(char left) {
 
 // the muzzle flash atomic hidden again (render flags 0, alpha 0)
 // 0x5fb5d0
-void CPed::Func_5fb5d0() {
+void CPed::ResetGunFlashAlpha() {
     void* fr = this->m_pGunflashObject;
     if (!fr)
         return;
@@ -276,7 +276,7 @@ void CPed::Func_5fb5d0() {
 float Func_56f540(unsigned short a0); // 0x56f540
 // the ped's bike skill 0..1: a player's stat 0xe5 / 1000 (at most 1), else 1 for ped type +0x484 2
 // 0x5fb600
-float CPed::Func_5fb600() {
+float CPed::GetBikeRidingSkill() {
     float skill = 0.0f;
     if (this->m_playerData) {
         skill = (float)(Func_56f540(0xe5) / 1000.0);
@@ -300,10 +300,10 @@ static inline float* BoneMatrix_5fb(void* hier, int tag) {
 static inline void TwistPass_5fb(CMatrix& a, CMatrix& ref, CMatrix& refInv) {
     a = refInv * a;
     float x, y, z;
-    a.Func_5b0b80(&x, &y, &z, 0x15);
+    a.ConvertToEulerAngles(&x, &y, &z, 0x15);
     if (g_945080)
         x = (float)(x * 0.5);
-    a.Func_5b0e10(x, y, z, 0x15);
+    a.ConvertFromEulerAngles(x, y, z, 0x15);
     a = ref * a;
     a.UpdateRW();
 }
@@ -336,7 +336,7 @@ void Func_5fb660(void* clump) {
 }
 
 // 0x5fb980
-void CPed::Func_5fb980(int a0) {
+void CPed::SetLookTimer(int a0) {
     if ((unsigned)gTimeMs > field_748) {
         field_748 = gTimeMs + a0;
         return;
@@ -424,7 +424,7 @@ void CPed::ReleaseHeldEntity(int remove) {
     if (!task)
         return;
     CEntity* entity = task->m_pEntityToHold;
-    task->Func_6c16e0(this, true);
+    task->DropEntity(this, true);
     if (entity && static_cast<unsigned char>(remove) &&
         (entity->m_type != 4 || reinterpret_cast<unsigned char*>(entity)[0x13c] != 2)) {
         entity->DeleteRwObject();
@@ -735,7 +735,7 @@ void CPed::PositionOnAttachedEntity() {
         off[2] = m_attachOffset.z;
     } else {
         ((CMatrix*)mat)->Attach((float*)RwFrameGetLTM(*(void**)(att + 0x69c), 0), false);
-        ((CMatrix*)mat)->Func_5b1150();
+        ((CMatrix*)mat)->Detach();
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;
         off[2] = (float)(m_attachOffset.z + g_8a1ee0);
@@ -858,6 +858,6 @@ bool CPed::Func_5fc130() {
     if (!t)
         t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x135);
     if (t)
-        return ((CTaskSimpleHoldEntity*)t)->Func_6bf8f0();
+        return ((CTaskSimpleHoldEntity*)t)->CanThrowEntity();
     return false;
 }

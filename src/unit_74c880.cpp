@@ -2158,7 +2158,7 @@ void RenderMirror() {
     void* z = gRwCamera->zBuffer;
     gRwCamera->frameBuffer = (RwRaster*)gMirrorRaster;
     gRwCamera->zBuffer = (RwRaster*)gMirrorZRaster;
-    gCamera.Func_527bf0();
+    gCamera.SetCameraUpForMirror();
     unsigned col = 0xff000000;
     RwCameraClear(((char*)gRwCamera), &col, Func_7587a0() ? 7 : 3);
     if (RsCameraBeginUpdate(((char*)gRwCamera))) {
@@ -2171,7 +2171,7 @@ void RenderMirror() {
         RwCameraEndUpdate(((char*)gRwCamera));
         gRwCamera->frameBuffer = (RwRaster*)r;
         gRwCamera->zBuffer = (RwRaster*)z;
-        gCamera.Func_527c30();
+        gCamera.RestoreCameraAfterMirror();
     }
 }
 
@@ -2250,7 +2250,7 @@ none:
     FreeMirrorRasters_753();
 set:
     if (!(gMirrorFlags & 2) && !gMirrorMatrix_ce9506) {
-        gCamera.Func_517c50(visible, gMirrorNormal_ced1a0.x, gMirrorNormal_ced1a0.y, gMirrorNormal_ced1a0.z,
+        gCamera.DealWithMirrorBeforeConstructRenderList(visible, gMirrorNormal_ced1a0.x, gMirrorNormal_ced1a0.y, gMirrorNormal_ced1a0.z,
                                    gMirrorDist_ce9404, 0);
         return;
     }
@@ -2258,7 +2258,7 @@ set:
     m.m_attached = 0;
     m.m_ownsAttached = 0;
     Func_752dd0(&m);
-    gCamera.Func_517c50(visible, gMirrorNormal_ced1a0.x, gMirrorNormal_ced1a0.y, gMirrorNormal_ced1a0.z,
+    gCamera.DealWithMirrorBeforeConstructRenderList(visible, gMirrorNormal_ced1a0.x, gMirrorNormal_ced1a0.y, gMirrorNormal_ced1a0.z,
                                gMirrorDist_ce9404, &m);
 }
 

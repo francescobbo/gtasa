@@ -142,7 +142,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
         field_1c = (int)(t * (float)(unsigned)field_1c) + gTimeMs;
     }
     if (fight->m_nComboSet <= 1) {
-        short m = Func_644e20(ped);
+        short m = CalcMoveCommand(ped);
         if (m > -1)
             move = m;
     }

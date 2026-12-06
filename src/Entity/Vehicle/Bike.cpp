@@ -426,7 +426,7 @@ bool CBike::ProcessAI(int* flags) {
             for (int i = 0; i < 2; ++i) {
                 float step = gTimeStep;
                 float radius = (float)(*(float*)(model + 0x40 + i * 4) * 0.5);
-                float rotation = this->Func_70b200(0, &vehicle->m_matrix->up, &m_vecMoveSpeed, radius);
+                float rotation = this->ProcessWheelRotation(0, &vehicle->m_matrix->up, &m_vecMoveSpeed, radius);
                 m_wheelRotation[i] += rotation * step;
             }
             if (this->m_autoPilot.m_nCarCtrlFlags & 3)
@@ -914,7 +914,7 @@ void CBike::PreRender() {
                        : m_previousCompression[0];
         at.z = lines[0].start.z - m_springLength[0] * lo - (float)(mi->m_fWheelSizeFront * g_8a1dd0);
         wheelSpeed = *GetSpeedAtPoint(&wheelSpeed, at);
-        float spin = Func_70b200(0, &steerDir, &wheelSpeed, (float)(mi->m_fWheelSizeFront * g_8a1dd0));
+        float spin = ProcessWheelRotation(0, &steerDir, &wheelSpeed, (float)(mi->m_fWheelSizeFront * g_8a1dd0));
         m_wheelSpeed[0] = spin;
         m_wheelRotation[0] = spin * g_c0fd50 + m_wheelRotation[0];
     }
@@ -926,7 +926,7 @@ void CBike::PreRender() {
                        : m_previousCompression[2];
         at.z = lines[2].start.z - m_springLength[2] * lo - (float)(mi->m_fWheelSizeFront * g_8a1dd0); // sic: the front size
         wheelSpeed = *GetSpeedAtPoint(&wheelSpeed, at);
-        float spin = Func_70b200(m_wheelState[1], &rearDir, &wheelSpeed, (float)(mi->m_fWheelSizeRear * g_8a1dd0));
+        float spin = ProcessWheelRotation(m_wheelState[1], &rearDir, &wheelSpeed, (float)(mi->m_fWheelSizeRear * g_8a1dd0));
         m_wheelSpeed[1] = spin;
         m_wheelRotation[1] = spin * g_c0fd50 + m_wheelRotation[1];
     }
@@ -1022,7 +1022,7 @@ void CBike::PreRender() {
         float c = (float)cos(m_leanAngle);
         saved.z = (float)(colModel->m_vecMin.z * 0.8999999761581421) * (1.0f - c);
         mat.SetRotateX((float)(fabs(m_leanAngle) * -0.05000000074505806));
-        mat.Func_5b14e0(m_leanAngle);
+        mat.RotateY(m_leanAngle);
         mat.pos.x += saved.x;
         mat.pos.y += saved.y;
         mat.pos.z += saved.z;

@@ -122,7 +122,7 @@ static inline void ClearRest_6c7(CPedList* l) {
 }
 
 // 0x6c7d40
-void CPedList::Func_6c7d40(CPedGroupMembership* m) {
+void CPedList::BuildListFromGroup_NoLeader(CPedGroupMembership* m) {
     count = 0;
     for (int i = 0; i < 7; i++) {
         if (m->GetMember(i)) {
@@ -288,7 +288,7 @@ void CPedList::BuildListOfPedsOfPedType(int pedType) {
 }
 
 // 0x6c8310
-void CPedList::Func_6c8310() {
+void CPedList::RemovePedsThatDontListenToPlayer() {
     int n = count;
     for (int i = 0; i < n; i++) {
         if (peds[i]->field_474 & 0x20) {
@@ -628,7 +628,7 @@ void CFormation::FindCoverPoints(float x, float y, float z, float maxDist) {
     for (int i = gObjectPool->size; i;) {
         i--;
         CObject* o = gObjectPool->GetAt(i);
-        if (o && 0.949999988079071 < o->m_matrix->up.z && o->Func_5b8cf0()) {
+        if (o && 0.949999988079071 < o->m_matrix->up.z && o->CanBeUsedToTakeCoverBehind()) {
             CVector p = *Pos_6c7(o);
             float dx = p.x - x;
             float dy = p.y - y;

@@ -1479,7 +1479,7 @@ void InteriorGroup_c::SetupPaths() {
     if (!ArePathsLoaded()) {
         return;
     }
-    gPaths.Func_451930((int)m_id);
+    gPaths.StartNewInterior((int)m_id);
     gta_missing_at(0x5ab1a0, "Func_5ab1a0 remainder (slot pass 2 and path build)");
 }
 
@@ -2397,7 +2397,7 @@ clear:
         int k;
         for (k = 0; k < 16; k++, piVar++) {
             if (*piVar != 0) {
-                if (((CPed*)*piVar)->Func_600030()) {
+                if (((CPed*)*piVar)->IsPointerValid()) {
                     RemovePed_62e8f0((CEntity*)(intptr_t)*piVar);
                 }
                 *piVar = 0;
@@ -2448,7 +2448,7 @@ void InteriorGroup_c::UpdatePeds() {
         piVar = (int*)((char*)param_1 + 0x78);
         for (i = 0x10; i != 0; i--) {
             if (*piVar) {
-                if (((CPed*)*piVar)->Func_600030()) {
+                if (((CPed*)*piVar)->IsPointerValid()) {
                     this->RemovePed(*piVar);
                 }
                 *piVar = 0;
@@ -3058,7 +3058,7 @@ void InteriorGroup_c::Exit() {
     piVar2 = (int*)((char*)param_1 + 0x38);
     do {
         if (*piVar2 != 0) {
-            if (!((CPed*)*piVar2)->Func_600030()) {
+            if (!((CPed*)*piVar2)->IsPointerValid()) {
                 gPedFlags_c40eb4[iVar3] = 0;
             } else {
                 if (!((CPed*)*piVar2)->IsAlive()) {
@@ -3072,7 +3072,7 @@ void InteriorGroup_c::Exit() {
         piVar2 = piVar2 + 1;
     } while (iVar3 < 0x10);
     this->m_numPeds = 0;
-    gPaths.Func_451c30(this->m_id);
+    gPaths.RemoveInterior(this->m_id);
     if (this->m_animBlockReferenced != 0) {
         char cVar1 = this->m_groupType;
         int iVar4;

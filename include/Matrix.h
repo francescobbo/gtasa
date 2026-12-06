@@ -10,14 +10,14 @@ public:
     CMatrix(float* rw, bool owns);                                  // 0x5b2770 (attached = 0, then Attach)
     CMatrix(const CMatrix& m);                                      // 0x5b2440 the copy ctor (attached 0)
     ~CMatrix();                                                     // 0x5b1130 destroys the attached rw matrix it owns
-    void Func_5b0b80(float* x, float* y, float* z, unsigned order); // 0x5b0b80 Euler angles (Shoemake order code)
-    void Func_5b0e10(float x, float y, float z, unsigned order);    // 0x5b0e10 rotation from Euler angles
+    void ConvertToEulerAngles(float* x, float* y, float* z, unsigned order); // 0x5b0b80 Euler angles (Shoemake order code) (gta-reversed, by behaviour)
+    void ConvertFromEulerAngles(float x, float y, float z, unsigned order);    // 0x5b0e10 rotation from Euler angles (gta-reversed, by behaviour)
     CMatrix* Func_5b1180(CMatrix* m);                               // 0x5b1180 copies m's rows, returns m
     void UpdateRwMatrix(float* rw);                                 // 0x5b11d0 rows into the rw matrix
     CMatrix* Func_5b1250(CMatrix* m);                               // 0x5b1250 adds m's rows
     void Func_43a7b0(float x, float y, float z);                    // 0x43a7b0 adds (x, y, z) to pos
     void SetUnity();                                                // 0x5b12d0 identity, translation cleared
-    void Func_5b1300();                                             // 0x5b1300 identity rotation, translation kept
+    void ResetOrientation();                                             // 0x5b1300 identity rotation, translation kept (gta-reversed, by behaviour)
     void Func_5b1320(float s);                                      // 0x5b1320 uniform scale, translation cleared
     void Func_5b1350(float x, float y, float z);                    // 0x5b1350 scale per axis, translation cleared
     void SetTranslate(float x, float y, float z);                   // 0x5b1390 identity rotation plus translation
@@ -35,24 +35,24 @@ public:
     void SetRotate(const float* quat);                              // 0x5b21c0 (x, y, z, w)
     void AttachAndUpdateRwMatrix(float* rw, bool owns);             // 0x5b24f0 attaches and writes our rows to rw
     void Attach(float* rw, bool owns);                              // 0x5b2470 (destroys an owned previous one), copies its rows
-    float* Func_5b23e0(float* rw);                                  // 0x5b23e0 rows into rw, then 0x8260c0 on it; returns rw
-    void Func_5b1150();                                             // 0x5b1150 drops the attached rw matrix (destroyed when owned)
-    void Func_5b14e0(float a);                                      // 0x5b14e0 rotate about Y, including translation
-    void Func_5b16b0(float x, float y, float z);                    // 0x5b16b0 rotated by the angles x, y, z (sin / cos of each)
-    void Func_5b13f0(float a);                                      // 0x5b13f0 rotated by the angle a (sin / cos, multiplied in)
+    float* CopyToRwMatrix(float* rw);                                  // 0x5b23e0 rows into rw, then 0x8260c0 on it; returns rw (gta-reversed, by behaviour)
+    void Detach();                                             // 0x5b1150 drops the attached rw matrix (destroyed when owned) (gta-reversed, by behaviour)
+    void RotateY(float a);                                      // 0x5b14e0 rotate about Y, including translation (gta-reversed, by behaviour)
+    void Rotate(float x, float y, float z);                    // 0x5b16b0 rotated by the angles x, y, z (sin / cos of each) (gta-reversed, by behaviour)
+    void RotateX(float a);                                      // 0x5b13f0 rotated by the angle a (sin / cos, multiplied in) (gta-reversed, by behaviour)
     void RotateZ(float a);                                          // 0x5b15d0 a rotation about another axis, likewise
     void Func_4105d0(CMatrix* m);                                   // 0x4105d0 this = this * m (through a temporary)
     void ScaleRotation_45db80(float s);                             // 0x45db80 right, up, at scaled by s (unit_458e20.cpp)
     void ScaleXYZ(float x, float y, float z);                       // 0x5ba060 right, up, at: x, y, z scaled by the three factors (name from gta-reversed)
-    void Func_5b1920();                                          // 0x5b1920 (two sqrt: re-orthonormalises the rows)
+    void Reorthogonalise();                                          // 0x5b1920 (two sqrt: re-orthonormalises the rows) (gta-reversed, by behaviour)
     CVector* Func_41cb90();                                         // 0x41cb90 &right (this + 0), out-of-line copy used by 0x6d2c90
     CVector* Func_41cba0();                                         // 0x41cba0 &up (this + 0x10), out-of-line copy used by 0x6d2c90
     CMatrix* Func_5b1e10(CMatrix* m);                               // 0x5b1e10 declaration only: the placeholder spelling of operator= that callers still use
     CMatrix& operator=(const CMatrix& m);                           // 0x5b1e10 the definition; the original declared it operator= (gta-reversed)
     CMatrix& operator*=(const CMatrix& m);                          // 0x4105d0 this = this * m (0x5b2590, 0x5b1e10)
     void RotateByVector(CVector* v);                                   // 0x552eb0 0x5b16b0 with v's x, y, z (unit_5483f0.cpp)
-    void Func_5b1230(CMatrix* m);                                   // 0x5b1230 copies the first 0x40 bytes
-    void Func_5b1ab0(CVector v);                                    // 0x5b1ab0 (0x55ee80 passes (0, 0, 1))
+    void CopyOnlyMatrix(CMatrix* m);                                   // 0x5b1230 copies the first 0x40 bytes (gta-reversed, by behaviour)
+    void ForceUpVector(CVector v);                                    // 0x5b1ab0 (0x55ee80 passes (0, 0, 1)) (gta-reversed, by behaviour)
     void Func_5b22d0(float* q);                                     // 0x5b22d0 rotation rows from the quaternion q (x, y, z, w; src/Core/unit_5b0b80.cpp)
     void Func_470200(const CVector& v);                             // 0x470200 pos += v
     void Func_45f4a0(float scale);                                  // 0x45f4a0 x, y and z of right, up, at and pos each times scale (the 0x45f3e0 replay blends)

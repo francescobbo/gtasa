@@ -1196,7 +1196,7 @@ void CCamera::Func_5d99d0() {
     char* this_ = (char*)this;
     memset(this_ + 0x18, 0, 0xd60);
     this->m_pRwCamera = 0;
-    gCamera.Func_519b00();
+    gCamera.InitialiseScriptableComponents();
     this->m_fPositionAlongSpline = 0.0f;
     this->field_27 = 0;
     this->field_3e = 0;
@@ -1222,7 +1222,7 @@ void CCamera::Func_5d99d0() {
     m_cams[0].m_fTargetZoomTwoInteriorZExtra = 0.0f; // +0xf0
     m_cams[0].m_fTargetZoomThreeZExtra = -0.07f; // +0xf4
     m_cams[0].m_fTargetZoomZCloseIn = 0.900407f; // +0xf8
-    Func_5171e0();
+    ClearPlayerWeaponMode();
     m_cams[0].m_fCamBufferedHeight = 0.0f;
     this->field_22 = 0;
     m_cams[0].m_fCamBufferedHeightSpeed = 0.0f;
@@ -1322,7 +1322,7 @@ void CCamera::Func_5d99d0() {
     this->m_bCamDirectlyInFront = 0;
     this->m_nMotionBlur = 0;
     this->m_bGarageFixedCamPositionSet = 0;
-    Func_5186d0(0xff, 0xff, 0xff, 0, 0);
+    SetMotionBlur(0xff, 0xff, 0xff, 0, 0);
     this->field_1e = 0;
     this->field_54 = 0;
     this->field_a8 = 0x6;
@@ -1739,7 +1739,7 @@ bool Func_5dac70() {
     if (!cam)
         return false;
     gCamera.Func_5d99d0();
-    gCamera.Func_518880(gRwCamera);
+    gCamera.SetRwCamera(gRwCamera);
     RwCameraSetFarClipPlane(gRwCamera, 2000.0f);
     RwCameraSetNearClipPlane(gRwCamera, 0.9f);
     CameraSize(gRwCamera, 0, 0.7f, 4.0f / 3.0f);

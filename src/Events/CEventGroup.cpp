@@ -50,11 +50,11 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
         bool a = false, b = false, c = false;
         if (e->HasEditableResponse()) {
             CEventEditableResponse* r = (CEventEditableResponse*)e;
-            a = r->Func_4bd550(m_pPed, 0x4b0);
-            b = r->Func_4bd550(m_pPed, 0x6a4);
-            c = r->Func_4bd550(m_pPed, 0x12c);
+            a = r->ComputeResponseTaskOfType(m_pPed, 0x4b0);
+            b = r->ComputeResponseTaskOfType(m_pPed, 0x6a4);
+            c = r->ComputeResponseTaskOfType(m_pPed, 0x12c);
             r->Func_4bd470(m_pPed, 0);
-            if (!r->Func_4b3c90() && !(e->GetEventType() == 9 && ((char*)e)[0xc]))
+            if (!r->WillRespond() && !(e->GetEventType() == 9 && ((char*)e)[0xc]))
                 keep = false;
         }
         if (!e->AffectsPed(m_pPed))
@@ -62,12 +62,12 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
         if (e->HasEditableResponse()) {
             CEventEditableResponse* r = (CEventEditableResponse*)e;
             if (a)
-                r->Func_4c0d40(m_pPed);
+                r->InformGroup(m_pPed);
             if (b && !(e->GetEventType() == 9 && (((unsigned char*)e)[0x25] & 0x10)))
-                r->Func_4ba6b0(m_pPed);
+                r->InformRespectedFriends(m_pPed);
             if (c)
-                r->Func_4b3db0(m_pPed);
-            r->Func_4b3ca0(m_pPed);
+                r->TriggerLookAt(m_pPed);
+            r->InformVehicleOccupants(m_pPed);
         }
         CPedIntelligence* pi = *(CPedIntelligence**)((char*)m_pPed + 0x47c);
         pi->RecordEventForScript(e->GetEventType(), e->GetEventPriority());
@@ -239,7 +239,7 @@ void CEventGroup::CopyToPed(char* ped) {
 // 0x4b3190 target: ??_GCEventGroup@@UAEPAXI@Z
 
 // 0x4b2db0
-bool CEventGroup::Func_4b2db0(CEvent* e) {
+bool CEventGroup::HasEvent(CEvent* e) {
     int n = m_count;
     for (int i = 0; i < n; i++) {
         if (m_events[i] == e) {

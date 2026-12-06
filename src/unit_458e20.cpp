@@ -896,7 +896,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                         }
                         if (!CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(wt))
                             touch = false;
-                        else if (!CPad::GetPad(0)->Func_5510a0() && g_914870_458 && !(m_nFlags & 4)) {
+                        else if (!CPad::GetPad(0)->GetTarget() && g_914870_458 && !(m_nFlags & 4)) {
                             const char* key = 0;
                             switch (CPad::GetPad(0)->Mode) {
                                 case 0:
@@ -1048,7 +1048,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                 goto message;
             }
             case 0x15:
-                if (CPad::GetPad(1)->Func_54fcf0() < 500) {
+                if (CPad::GetPad(1)->GetTouchedTimeDelta() < 500) {
                     gHudOn = 1;
                     AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
                     collected = true;
@@ -1104,13 +1104,13 @@ void CPickups::Update() {
             }
         }
     }
-    if (CPad::GetPad(0)->Func_5514a0())
+    if (CPad::GetPad(0)->CollectPickupJustDown())
         g_9f505c_45d = 6;
     else
         g_9f505c_45d = g_9f505c_45d - 1 >= 0 ? g_9f505c_45d - 1 : 0;
     if (g_9f5058_45d)
         g_9f5058_45d = g_9f5058_45d - 1 >= 0 ? g_9f5058_45d - 1 : 0;
-    if (CPad::GetPad(0)->Func_5510a0())
+    if (CPad::GetPad(0)->GetTarget())
         g_9f505c_45d = 0;
     CPedIntelligence* tm = (CPedIntelligence*)gPlayerInfos[0].m_ped->m_intelligence;
     bool two = false;
@@ -1613,7 +1613,7 @@ void CPed::Func_45d8f0() {
 }
 
 // 0x45d980
-void CPed::Func_45d980(float* param_2, float* param_3, float* param_4) {
+void CPed::CreateDeadPedPickupCoors(float* param_2, float* param_3, float* param_4) {
     // the matrix's position, or the placement's (the original loads the three floats as floats)
     CVector* pos = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
     CPickups::CreatePickupCoorsCloseToCoors(pos->x, pos->y, pos->z, (float*)(param_2), (float*)(param_3), (float*)(param_4));
@@ -2157,7 +2157,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
         CPlayerPedData* pdata = ped->m_playerData;
         pdata->m_nPlayerFlags |= 2;
         ped->m_playerData->m_nAdrenalineEndTime = gTimeMs + 20000;
-        ped->Func_6271c0();
+        ped->ResetSprintEnergy();
         AudioEngine.ReportFrontendAudioEvent(9, 0.0f, 1.0f);
         return 1;
     }
@@ -2233,7 +2233,7 @@ void CPickups::PictureTaken() {
         float dy = pos.y - cam.y;
         float dz = pos.z - cam.z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        if (dist < (70.0 / gCamera.Func_5173f0()) * 40.0) {
+        if (dist < (70.0 / gCamera.FindCamFOV()) * 40.0) {
             if (gCamera.IsSphereVisibleM(&pos, 0.5f, gCamMat) ||
                 (g_bfcdb8 && gCamera.IsSphereVisibleM(&pos, 0.5f, gCamMatrix2))) {
                 if (dist < bestDist) {
@@ -2357,7 +2357,7 @@ void CPed::DropWeapons_45d9e0() {
         int wt = slot[0];
         if (wt != 0 && wt != 0x28 && (slot[3] != 0 || ((CWeapon*)slot)->Func_76dcb0() != 0)) {
             float x, y, z;
-            Func_45d980(&x, &y, &z);
+            CreateDeadPedPickupCoors(&x, &y, &z);
             z += 0.5;
             int maxAmmo = (int)(gDefaultAmmo_914878[wt] >> 1);
             int ammo = slot[3] < maxAmmo ? slot[3] : maxAmmo;
@@ -2563,7 +2563,7 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
     unsigned int pIdx = gCurrentPlayer_45b;
     gPlayerInfos[pIdx].m_pRemoteVehicle = (CVehicle*)veh;
     veh->RegisterReference(&gPlayerInfos[pIdx].m_pRemoteVehicle);
-    gCamera.Func_518f70(veh, 0x12, 1, 1);
+    gCamera.TakeControl(veh, 0x12, 1, 1);
     gCamera.Func_518960(1);
 }
 
@@ -2598,6 +2598,6 @@ void Func_45f2b0(void* vehicle) {
         gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle->CleanUpOldReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
     gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle = (CVehicle*)vehicle;
     ((CVehicle*)vehicle)->RegisterReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
-    gCamera.Func_518f70(vehicle, 0x12, hadOther ? 2 : 1, 1);
+    gCamera.TakeControl(vehicle, 0x12, hadOther ? 2 : 1, 1);
     gCamera.Func_518960(1);
 }

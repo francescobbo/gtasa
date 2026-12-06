@@ -1115,12 +1115,12 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(3);
             int how = gScriptParams[1].iParam, type = gScriptParams[2].iParam;
             char* ped = (char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            ((CAcquaintance*)(ped + 0x4e0))->Func_625330(how, GetPedTypeBit(type));
+            ((CAcquaintance*)(ped + 0x4e0))->ClearAsAcquaintance(how, GetPedTypeBit(type));
             return 0;
         }
         case 0x77c: // ped (handle) acquaintance (how) reset
             CollectParameters(2);
-            ((CAcquaintance*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x4e0))->Func_625350(gScriptParams[1].iParam);
+            ((CAcquaintance*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x4e0))->ClearAcquaintances(gScriptParams[1].iParam);
             return 0;
         case 0x77d: { // vehicle (handle) pitch in degrees (0..360)
             CollectParameters(1);
@@ -1177,7 +1177,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x789: // vehicle (handle) 0x70def0
             CollectParameters(1);
-            ((CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->Func_70def0();
+            ((CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->ReleasePickedUpEntityWithWinch();
             return 0;
         case 0x78a: { // vehicle (handle) 0x706190 (vehicle, byte) -> vehicle handle or -1
             CollectParameters(2);
@@ -1193,7 +1193,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x78b: { // vehicle (handle) 0x70df40 -> its handle as vehicle, ped or object (others -1)
             CollectParameters(1);
-            CEntity* e = ((CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->Func_70df40();
+            CEntity* e = ((CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->QueryPickedUpEntityWithWinch();
             gScriptParams[0].iParam = gScriptParams[1].iParam = gScriptParams[2].iParam = -1;
             if (e) {
                 switch (((char*)e)[0x36] & 7) {
@@ -1316,7 +1316,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x796: // object (handle) 0x5b6260 -> float
             CollectParameters(1);
-            gScriptParams[0].fParam = ((CObject*)(char*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->Func_5b6260();
+            gScriptParams[0].fParam = ((CObject*)(char*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->GetRopeHeight();
             StoreParameters(1);
             return 0;
         case 0x79d:

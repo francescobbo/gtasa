@@ -88,7 +88,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
 // the 5 criminals this cop deals with (+0x7ac..): each gets the time (+0x54c), loses flag 0x40 of
 // +0x470 and +0x790 = 1, and the reference is dropped
 // 0x5fa030
-void CCopPed::Func_5fa030() {
+void CCopPed::ClearCriminalsToKill() {
     CEntity** r = (CEntity**)((char*)this + 0x7ac);
     for (int i = 5; i; i--, r++) {
         char* c = (char*)*r;
@@ -106,11 +106,11 @@ void CCopPed::Func_5fa030() {
 // 0x5fa080
 CCopPed::~CCopPed() {
     if (FindPlayerPed(-1))
-        FindPlayerWanted(-1)->Func_57be20((intptr_t)this);
+        FindPlayerWanted(-1)->RemovePursuitCop((intptr_t)this);
     CEntity** r = (CEntity**)((char*)this + 0x7a8);
     if (*r)
         (*r)->CleanUpOldReference((CEntity**)(r));
-    Func_5fa030();
+    ClearCriminalsToKill();
 }
 
 bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d,
@@ -157,7 +157,7 @@ static CCopPed*& Partner_5f9(CCopPed* c) { return (CCopPed*&)c->field_7a8; } // 
 static CPed** Criminals_5f9(CCopPed* c) { return (CPed**)((char*)c + 0x7ac); }
 
 // 0x5f9e50
-void CCopPed::Func_5f9e50(CCopPed* partner) {
+void CCopPed::SetPartner(CCopPed* partner) {
     CCopPed*& slot = Partner_5f9(this);
     if (slot)
         slot->CleanUpOldReference((CEntity**)&slot);
@@ -169,7 +169,7 @@ void CCopPed::Func_5f9e50(CCopPed* partner) {
 extern float g_8a1e10_68f; // 0x8a1e10 0.3
 // adds ped to the criminals (dead ones dropped first); its slot, or -1
 // 0x5f9e80
-int CCopPed::Func_5f9e80(CPed* ped) {
+int CCopPed::AddCriminalToKill(CPed* ped) {
     int freeSlot = -1;
     if (!ped || ped->IsPlayer() || ped->m_pedType == 6 || ped->m_pedType == 0x12 || ped->m_pedType == 0x13 || ped->m_pedType >= 0x18 || ped->m_createdBy == 2)
         return -1;
@@ -203,13 +203,13 @@ int CCopPed::Func_5f9e80(CPed* ped) {
             v->m_nVehicleLowerFlags |= 0x40;
         }
         if (Partner_5f9(this))
-            Partner_5f9(this)->Func_5f9e80(ped);
+            Partner_5f9(this)->AddCriminalToKill(ped);
     }
     return freeSlot;
 }
 
 // 0x5fa000
-void CCopPed::Func_5fa000(CPed* unused, int slot) {
+void CCopPed::RemoveCriminalToKill(CPed* unused, int slot) {
     CPed** c = &Criminals_5f9(this)[slot];
     if (*c) {
         (*c)->CleanUpOldReference((CEntity**)c);

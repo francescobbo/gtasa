@@ -153,7 +153,7 @@ bool CTrailer::Vfunc66(int* param_2) {
     if ((bVar4 == 4) &&
         ((g_8a1e20 < this->field_9ec ||
           (gBranchDraft_8a8d20 == (double)this->field_9ec)))) {
-        Func_704110();
+        ScanForTowLink();
         return bVar3;
     }
     if ((bVar4 == 10) && (this->m_pTowingVehicle != 0)) {
@@ -492,7 +492,7 @@ char IsPlaybackGoingOnForCar(void* ent);                                        
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 
 // 0x704110
-void CTrailer::Func_704110() {
+void CTrailer::ScanForTowLink() {
     int* param_1 = (int*)this;
     CVector a;
     CVector b;

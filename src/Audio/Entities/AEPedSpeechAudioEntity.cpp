@@ -899,7 +899,7 @@ bool CAEPedSpeechAudioEntity::IsPedFemaleForAudio() {
 }
 
 // 0x4ef0c0
-bool CAEPedSpeechAudioEntity::Func_4ef0c0(int model) {
+bool CAEPedSpeechAudioEntity::GetSexFromModel(int model) {
     char* mi = (char*)gModelInfos[model];
     unsigned short type = *(unsigned short*)(mi + 0x3c);
     if (type > 5)
@@ -989,7 +989,7 @@ short CAEPedSpeechAudioEntity::GetVoiceForMood(short mood) {
 }
 
 // 0x4ef6b0
-short CAEPedSpeechAudioEntity::Func_4ef6b0(short s) {
+short CAEPedSpeechAudioEntity::GetRepeatTime(short s) {
     if ((unsigned short)s <= 0x167) {
         short i = 0;
         short key = gSpeechRows_936c38[0][0];
@@ -1037,7 +1037,7 @@ short __fastcall CanWePlayScriptedSpeech(void* self) {
 }
 
 // 0x4ef8c0
-int CAEPedSpeechAudioEntity::Func_4ef8c0(short s) {
+int CAEPedSpeechAudioEntity::GetNumSlotsPlayingContext(short s) {
     int n = 0;
     char* p = ((char*)gSpeechSlots) + 0x14;
     for (int i = 5; i != 0; i--, p += 0x1c)
@@ -1236,7 +1236,7 @@ bool CAEPedSpeechAudioEntity::WillPedChatAboutTopic(int n) {
 }
 
 // 0x4f08f0
-bool CAEPedSpeechAudioEntity::Func_4f08f0(int model) {
+bool CAEPedSpeechAudioEntity::GetVoiceAndTypeFromModel(int model) {
     char* mi = (char*)((char*)gModelInfos[model]);
     short type = *(short*)(mi + 0x3c);
     this->m_PedAudioType = type;
@@ -1250,7 +1250,7 @@ bool CAEPedSpeechAudioEntity::Func_4f08f0(int model) {
     this->m_VoiceID = voice;
     if (voice < 0)
         return false;
-    ((CPedModelInfo*)mi)->Func_4d1510();
+    ((CPedModelInfo*)mi)->IncrementVoice();
     return true;
 }
 
@@ -1663,7 +1663,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
         this->m_VoiceID = v;
         if (v < 0)
             return;
-        ((CPedModelInfo*)mi)->Func_4d1510();
+        ((CPedModelInfo*)mi)->IncrementVoice();
     }
     mi = ((char*)gModelInfos[m]);
     unsigned short t = *(unsigned short*)(mi + 0x3c);

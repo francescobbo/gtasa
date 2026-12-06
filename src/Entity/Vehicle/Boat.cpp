@@ -732,7 +732,7 @@ float g_ca88a0 = g_94a600 * 10.0; // 0xca88a0
 extern float gDraft_c0fd50; // 0xc0fd50
 
 // 0x6f1e00
-void CBoat::Func_6f1e00() {
+void CBoat::PruneWakeTrail() {
     int param_1 = (intptr_t)this;
     float* pfVar1;
     unsigned short uVar2;
@@ -867,9 +867,9 @@ void CBoat::PreRender() {
     ((CVehicle*)this)->CVehicle::PreRender();
     this->m_fContactSurfaceBrightness = g_8bcaa4;
     float negf494 = -this->m_steerAngle;
-    ((CVehicle*)this)->Func_715b80(this->m_BoatNodes[3], 2, negf494, true);
-    ((CVehicle*)this)->Func_715b80(this->m_BoatNodes[6], 2, negf494, true);
-    ((CVehicle*)this)->Func_715b80(this->m_BoatNodes[7], 2, negf494, true);
+    ((CVehicle*)this)->SetComponentRotation(this->m_BoatNodes[3], 2, negf494, true);
+    ((CVehicle*)this)->SetComponentRotation(this->m_BoatNodes[6], 2, negf494, true);
+    ((CVehicle*)this)->SetComponentRotation(this->m_BoatNodes[7], 2, negf494, true);
 
     // speed-like ramp of +0x5a4, wrapped into [0, 1) (branch shape approximate)
     float ramp = (this->m_EngineSpeed * 2.0f) / (float)g_8a3908;
@@ -879,7 +879,7 @@ void CBoat::PreRender() {
     // slot list at +0x5b0: each non-null entry gets a 0x715b80 update (argument mapping approximate)
     for (int slot = 8; slot < 10; slot++) {
         void* obj = this->m_BoatNodes[slot];
-        if (obj) ((CVehicle*)this)->Func_715b80(obj, 1, this->m_PropellerAngle, true);
+        if (obj) ((CVehicle*)this)->SetComponentRotation(obj, 1, this->m_PropellerAngle, true);
     }
 
     // the 0x1e4 vehicle-kind branch (+0x22) with the local matrix temp (0x5b2470 / 0x5b3260 /
@@ -887,7 +887,7 @@ void CBoat::PreRender() {
 
     float local44[3] = {0.0f, 0.0f, 0.0f}; // matrix-temp output, not computed in this draft
     m_BoatDoor.Process(this, p + 0x610, p + 0x61c, local44);
-    ((CVehicle*)this)->Func_717310(this->m_fContactSurfaceBrightness);
+    ((CVehicle*)this)->DoBoatSplashes(this->m_fContactSurfaceBrightness);
 }
 
 // 0x6f31d0
@@ -966,7 +966,7 @@ CBoat::~CBoat() {
 }
 
 // 0x6f1d60
-void CBoat::Func_6f1d60() {
+void CBoat::DisplayHandlingData() {
     int param_1 = (intptr_t)this;
     char local_44[64];
 
@@ -984,7 +984,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 void CBoat::ProcessControl() {
     char* p = (char*)this;
     ((CAEVehicleAudioEntity*)(p + 0x138))->Service();
-    Func_6f1e00();
+    PruneWakeTrail();
     ((CVehicle*)this)->ProcessDelayedExplosion();
 
     if (this->m_physicalFlags & 0x20000000) {
@@ -1089,7 +1089,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
     if (!obj) return;
 
     ((CObject*)obj)->SetModelIndexNoCreate(0x17b);
-    ((CObject*)obj)->Func_5b6210(m_modelIndex);
+    ((CObject*)obj)->RefModelInfo(m_modelIndex);
 
     int fr = RwFrameGetLTM((int)(intptr_t)m_BoatNodes[1]);
     int dst = RwFrameCreate_824c20();
@@ -1145,7 +1145,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
 }
 
 // 0x6f3640
-void CBoat::Func_6f3640(float a0, float a1, float a2) {
+void CBoat::AddWakePoint(float a0, float a1, float a2) {
     char* p = (char*)this;
     (void)a2; // third argument of the ret 0xc, not read
     float A = this->m_vecMoveSpeed.y;

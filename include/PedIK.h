@@ -8,14 +8,14 @@ struct CVector;
 class CPedIK {
 public:
     CPedIK(CPed* ped);                                                  // 0x6197d0 (unit_617381.cpp)
-    void Func_61a140();                                                 // 0x61a140 (unit_617381.cpp) rotates bones 2, 0x29-0x2b, 0x33-0x35 by +0xc / +0x14 (clamped)
+    void PitchForSlope();                                                 // 0x61a140 (unit_617381.cpp) rotates bones 2, 0x29-0x2b, 0x33-0x35 by +0xc / +0x14 (clamped) (gta-reversed, by behaviour)
     void Func_619840(float* m, float* a, float* b);                     // 0x619840 the matrix's angles about x and z (acos, signed)
     int Func_619950(float* cur, float x, float y, float* lim);          // 0x619950 cur steps towards (x, y), clamped to lim
     int Func_619a70(float* out, float x, float y, float* lim, float s); // 0x619a70 out = (x, y) * s clamped to lim
     char Func_619b30(float yaw, float pitch, bool b, float s);          // 0x619b30 points the arm (frame 16) at yaw / pitch
     void Func_619d50(char* frame, float* ang, bool replace);            // 0x619d50 rotates a bone frame by the two angles
     void Func_619de0(CVector* target, float s);                         // 0x619de0 aims the current weapon at target (0x619b30)
-    void Func_619f90(CVector* target);                                  // 0x619f90 turns the head (frame 1) towards target
+    void RotateTorsoForArm(CVector* target);                                  // 0x619f90 turns the head (frame 1) towards target (gta-reversed, by behaviour)
     CPed* m_ped;                                                        // +0x0
     float field_4;                                                      // +0x4
     float field_8;                                                      // +0x8

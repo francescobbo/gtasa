@@ -11,7 +11,7 @@ public:
     virtual bool Vfunc66(int* flags);                          // 0x7046e0 (slot 66; was CBranchBulkView_703db0::Func_7046e0)
     virtual bool GetTowHitchPos(CVector* outPos, bool checkModelInfo, CVehicle* towedBy); // 0x703f90 (slot 59)
     virtual bool BreakTowLink();                               // 0x704090 (slot 62)
-    void Func_704110();                                        // 0x704110 (was CBranchBulkCall_704110::Call)
+    void ScanForTowLink();                                        // 0x704110 (was CBranchBulkCall_704110::Call) (gta-reversed, by behaviour)
     virtual bool GetTowBarPos(CVector* outPos, bool checkModelInfo, CVehicle* towedBy);   // 0x704f10 (slot 60)
     virtual void SetupSuspensionLines();                       // 0x704290 (slot 48)
     virtual void Vfunc70();                                    // 0x704800 (slot 70)

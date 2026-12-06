@@ -47,7 +47,7 @@ void* CTaskComplexBeInGroup::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CPedGroupIntelligence* intel = &gPedGroups[m_nGroupId].intel;
     intel->Func_614370(ped, m_pSubTask);
-    CTask* t = intel->Func_6141e0(ped);
+    CTask* t = intel->GetTaskMain(ped);
     if (t) {
         m_MainTask = t;
         m_nMainTaskId = t->GetTaskType();
@@ -64,7 +64,7 @@ void* CTaskComplexBeInGroup::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     m_Ped = ped;
     ped->RegisterReference((CEntity**)&m_Ped);
-    CTask* t = gPedGroups[m_nGroupId].intel.Func_6141e0(ped);
+    CTask* t = gPedGroups[m_nGroupId].intel.GetTaskMain(ped);
     if (t) {
         m_MainTask = t;
         m_nMainTaskId = t->GetTaskType();
@@ -78,11 +78,11 @@ void* CTaskComplexBeInGroup::CreateFirstSubTask(void* p) {
 // the group's secondary task for the ped: the old one aborted, the new one's clone set in its slot
 // (handed back to the group once that slot is empty)
 // 0x6554d0
-void CTaskComplexBeInGroup::Func_6554d0(void* p) {
+void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(void* p) {
     CPed* ped = (CPed*)p;
     CPedGroupIntelligence* intel = &gPedGroups[m_nGroupId].intel;
     CTask* t = intel->Func_614270(ped);
-    int slot = intel->Func_6142b0(ped);
+    int slot = intel->GetTaskSecondarySlot(ped);
     CTask* cur = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(slot);
     if (m_SecondaryTask) {
         if (t == m_SecondaryTask && !cur) {
@@ -107,10 +107,10 @@ void CTaskComplexBeInGroup::Func_6554d0(void* p) {
 // the group's primary task for the ped: a new one (or none: type 200) replaces the subtask when
 // it can be aborted, else the subtask stays
 // 0x655420
-void* CTaskComplexBeInGroup::Func_655420(void* p) {
+void* CTaskComplexBeInGroup::MonitorMainGroupTask(void* p) {
     CPed* ped = (CPed*)p;
     CTask* old = m_pSubTask;
-    CTask* t = gPedGroups[m_nGroupId].intel.Func_6141e0(ped);
+    CTask* t = gPedGroups[m_nGroupId].intel.GetTaskMain(ped);
     if (!t) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
             m_MainTask = nullptr;

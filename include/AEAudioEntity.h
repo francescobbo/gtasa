@@ -50,14 +50,14 @@ public:
     void SetNextPlayTime(short s);                                          // 0x4ef940
     float GetSpeechContextVolumeOffset(short s);                            // 0x4efa00
     void LoadAndPlaySpeech(int delay);                                      // 0x4ef710
-    bool Func_4ef0c0(int model);                                            // 0x4ef0c0 +0x96 from the ped model (voice type 5 keeps it)
+    bool GetSexFromModel(int model);                                            // 0x4ef0c0 +0x96 from the ped model (voice type 5 keeps it) (gta-reversed, by behaviour)
     bool GetSoundAndBankIDsForScriptedSpeech(int id);                       // 0x4ef2c0 bank / sound (+0xa6 / +0xa4) of a mission audio id
     bool Func_4ef3b0(short s);                                              // 0x4ef3b0 s is one of the 0x13 per-entity sounds (0x154..0x166)
     short GetNextMoodToUse(short mood);                                     // 0x4ef5c0 the next mood to try (0x4f0950)
     short GetVoiceForMood(short mood);                                      // 0x4ef620 a random column of the mood
-    short Func_4ef6b0(short s);                                             // 0x4ef6b0 the sound's repeat delay (0x936c38 table)
-    int Func_4ef8c0(short s);                                               // 0x4ef8c0 busy speech slots saying s
-    bool Func_4f08f0(int model);                                            // 0x4f08f0 voice type (+0x92) / voice (+0x94) from the ped model
+    short GetRepeatTime(short s);                                             // 0x4ef6b0 the sound's repeat delay (0x936c38 table) (gta-reversed, by behaviour)
+    int GetNumSlotsPlayingContext(short s);                                               // 0x4ef8c0 busy speech slots saying s (gta-reversed, by behaviour)
+    bool GetVoiceAndTypeFromModel(int model);                                            // 0x4f08f0 voice type (+0x92) / voice (+0x94) from the ped model (gta-reversed, by behaviour)
     virtual void UpdateParameters(CAESound* a0, short a1);                  // 0x4ee340
     virtual void AddScriptSayEvent(int a0, int a1, int a2, int a3, int a4); // 0x4eff40
     virtual void Terminate();                                               // 0x4f0680
@@ -132,15 +132,15 @@ public:
     void PlayWeaponLoopSound(CEntity* e, short sfx, int ev, float vol, float speed, int a5);         // 0x50fc10
     void PlayCameraSound(CEntity* e, int ev, float vol);                                             // 0x50fcf0
     void PlayMiniGunFireSounds(CEntity* e, int ev);                                                  // 0x50fdd0
-    void Func_510610(int weapon, CEntity* e, int ev);                                                // 0x510610 (by weapon type)
+    void WeaponFire(int weapon, CEntity* e, int ev);                                                // 0x510610 (by weapon type) (gta-reversed, by behaviour)
     void Initialise();                                                                               // 0x50e9c0
     void Reset();                                                                                    // 0x50ea00 (cancels its sounds, clears the state)
-    void Func_50ebf0(int weapon, CEntity* e, int ev);                                                // 0x50ebf0 (by weapon type 0x16..0x22)
+    void WeaponReload(int weapon, CEntity* e, int ev);                                                // 0x50ebf0 (by weapon type 0x16..0x22) (gta-reversed, by behaviour)
     void PlayFlameThrowerIdleGasLoop(CEntity* e);                                                    // 0x50ede0 (the looped sfx 10, kept at +0x9c)
     void ReportChainsawEvent(CEntity* e, int ev);                                                    // 0x50ee90 (events 0x99..0x9b, state +0x80)
     void ReportStealthKill(int type, CEntity* e, int ev);                                            // 0x50f0b0
-    void Func_50ff80(CEntity* e);                                                                    // 0x50ff80 (state +0x7f)
-    void Func_5100c0(CEntity* e);                                                                    // 0x5100c0 (state +0x80)
+    void PlayMiniGunStopSound(CEntity* e);                                                                    // 0x50ff80 (state +0x7f) (gta-reversed, by behaviour)
+    void PlayChainsawStopSound(CEntity* e);                                                                    // 0x5100c0 (state +0x80) (gta-reversed, by behaviour)
     void StopFlameThrowerIdleGasLoop();                                                              // 0x50ea50  (from AEPoliceScannerAudioEntity.cpp)
     short field_7c;                                                                                  // +0x7c
     char m_LastWeaponPlaneFrequencyIndex;                                                            // +0x7e
@@ -250,20 +250,20 @@ public:
     }
     int Initialise(CPed* ped);                                     // 0x4ebb80 (sets m_ped at +0x94)
     ~CAEPedAudioEntity();                                          // 0x5fa920 (the twin loop at +0xa8, then the base's)
-    void Func_4ebbe0(float a, float angle);                        // 0x4ebbe0 the three loops (+0x9c..+0xa4) eased up (a > 0.5) or down
-    void Func_4ebe40();                                            // 0x4ebe40 stops and forgets the three loops
-    void Func_4ed690();                                            // 0x4ed690 starts the three loops
+    void UpdateJetPack(float a, float angle);                        // 0x4ebbe0 the three loops (+0x9c..+0xa4) eased up (a > 0.5) or down (gta-reversed, by behaviour)
+    void StopJetPackSound();                                            // 0x4ebe40 stops and forgets the three loops (gta-reversed, by behaviour)
+    void TurnOnJetPack();                                            // 0x4ed690 starts the three loops (gta-reversed, by behaviour)
     virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4ebea0 sound update callback
     // AEPedAudioEntity.cpp; the one-shot sounds are built in the base's sound at +0x8
     void Terminate();                                                        // 0x4ec0d0
-    void Func_4ec150(int ev, float vol, float speed, unsigned char surface); // 0x4ec150 (footstep, by surface)
-    void Func_4ec590(int ev, float vol, float speed);                        // 0x4ec590
-    void Func_4ec6a0(int ev);                                                // 0x4ec6a0 (by surface)
+    void HandleFootstepEvent(int ev, float vol, float speed, unsigned char surface); // 0x4ec150 (footstep, by surface) (gta-reversed, by behaviour)
+    void HandleSkateEvent(int ev, float vol, float speed);                        // 0x4ec590 (gta-reversed, by behaviour)
+    void HandleLandingEvent(int ev);                                                // 0x4ec6a0 (by surface) (gta-reversed, by behaviour)
     void Func_4ec820(int ev, int a, int b);                                  // 0x4ec820
     void Func_4ecaa0(int ev, CEntity* e, int a, float vol, int b);           // 0x4ecaa0
-    void Func_4ed120(int ev);                                                // 0x4ed120
-    void Func_4ed480(int ev);                                                // 0x4ed480
-    void Func_4ed570(int ev);                                                // 0x4ed570
+    void HandlePedJacked(int ev);                                                // 0x4ed120 (gta-reversed, by behaviour)
+    void HandleSwimSplash(int ev);                                                // 0x4ed480 (gta-reversed, by behaviour)
+    void HandleSwimWake(int ev);                                                // 0x4ed570 (gta-reversed, by behaviour)
     void PlayShirtFlap(float vol, float speed);                              // 0x4ed8d0 (the wind loop)
     void Func_4ed9e0(int ev, float a, float b, CEntity* c, int d, int f, int g); // 0x4ed9e0 (event dispatch)
     void Func_4edce0();                                                      // 0x4edce0 (wind loop volume, per frame)
@@ -582,7 +582,7 @@ public:
     void PlayLoadedMissionAudio(int slot);                               // 0x4f7c30
     void Func_4f7f30(int bank, int sfx, int a2, unsigned short event, float* pos, void* entity,
                      float a6, float a7, int a8, float a9);                                             // 0x4f7f30
-    void Func_4f80c0(int ev, float* pos, int a2, int a3, int a4, int a5, float a6, float a7, float a8); // 0x4f80c0
+    void PlayMissionBankSound(int ev, float* pos, int a2, int a3, int a4, int a5, float a6, float a7, float a8); // 0x4f80c0 (gta-reversed, by behaviour)
     void Service();                                                                                     // 0x4f82c0
     void ProcessMissionAudioEvent(int ev, float* pos, void* entity, float vol, float speed);            // 0x4f86d0 a scripted sound event
     void ReportMissionAudioEventAtPosition(int ev, float* pos);                                         // 0x4fa4e0

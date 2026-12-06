@@ -68,7 +68,7 @@ bool Func_4b6cd0(CEntity* entity, char* effect); // 0x4b6cd0 one of the entity's
 // ped joins the attractor of an attractor effect (type 3 at +0xc; a script one or one of e's),
 // unless it is with it already; the list by the effect's attractor type (+0x34; 0 and 1 swapped)
 // 0x60ba50
-CPedAttractor* CPedAttractorManager::Func_60ba50(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4) {
+CPedAttractor* CPedAttractorManager::RegisterPedWithAttractor(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4) {
     if (Func_7297f0((char*)fx) < 0 && !Func_4b6cd0(e, (char*)fx))
         return 0;
     if (Func_608060(ped, fx, e))
@@ -92,7 +92,7 @@ CPedAttractor* CPedAttractorManager::Func_60ba50(CPed* ped, C2dEffectAttractor* 
 
 // the ped arrived at a: 0x60b4f0 on a's list (by its type)
 // 0x60bb30
-bool CPedAttractorManager::Func_60bb30(CPed* ped, CPedAttractor* a) {
+bool CPedAttractorManager::BroadcastArrival(CPed* ped, CPedAttractor* a) {
     if (!a)
         return false;
     if (!Func_607fa0(ped))
@@ -133,7 +133,7 @@ bool CPed::CanPedHoldConversation_60bcc0() { return m_speechAudio.CanPedHoldConv
 
 // says sound 0x35 through the speech entity's slot 1
 // 0x60bcd0
-void CPed::Func_60bcd0(int a, unsigned char b, unsigned char c, unsigned char d) {
+void CPed::SayScript(int a, unsigned char b, unsigned char c, unsigned char d) {
     CAEPedSpeechAudioEntity* s = &m_speechAudio;
     s->AddScriptSayEvent(0x35, a, b, c, d);
 }
@@ -187,7 +187,7 @@ void* Func_60be10(char* frame, void* parent) {
 bool GetIsOnScreenComplex(); // 0x54d7a0
 // marks bone frame a0 (+0x488) for removal (flag 0x8000, +0x754)
 // 0x60be60
-void CPed::Func_60be60(int a0, int a1) {
+void CPed::RemoveBodyPart(int a0, int a1) {
     if (!m_apBones[a0]->frame) {
         printf("Trying to remove ped component");
         return;
@@ -877,8 +877,8 @@ bool Func_60ddc0(float z, CEntity* e, CVector* corners) {
         CVector wLo, wHi;
         for (int i = 0; i < data->m_nNumBoxes; i++) {
             CColBox* b = &data->m_pBoxes[i];
-            wLo.Func_5b3160(m, &b->m_min);
-            wHi.Func_5b3160(m, &b->m_max);
+            wLo.FromMultiply(m, &b->m_min);
+            wHi.FromMultiply(m, &b->m_max);
             if ((zLo <= wLo.z || zLo <= wHi.z) && (wLo.z <= zHi || wHi.z <= zHi))
                 Grow_60ddc0(&mn, &mx, &b->m_min, &b->m_max);
         }
@@ -893,8 +893,8 @@ bool Func_60ddc0(float z, CEntity* e, CVector* corners) {
             hi.x = r + c->x;
             hi.y = r + c->y;
             hi.z = r + c->z;
-            wLo.Func_5b3160(m, &lo);
-            wHi.Func_5b3160(m, &hi);
+            wLo.FromMultiply(m, &lo);
+            wHi.FromMultiply(m, &hi);
             if ((zLo <= wLo.z || zLo <= wHi.z) && (wLo.z <= zHi || wHi.z <= zHi))
                 Grow_60ddc0(&mn, &mx, &lo, &hi);
         }
@@ -920,7 +920,7 @@ bool Func_60ddc0(float z, CEntity* e, CVector* corners) {
     mid.y = (mx.y + mn.y) * 0.5;
     mid.z = (mx.z + mn.z) * 0.5;
     CVector c;
-    c.Func_5b3160(m, &mid);
+    c.FromMultiply(m, &mid);
     float ex = hx * r2 * 2.0;
     float ey = hy * u2 * 2.0;
     float ez = hz * a2 * 2.0;

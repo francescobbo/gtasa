@@ -564,7 +564,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     CVector* p = PosOf_445(ped);
     SortOutStreamingAndMemory(p, ((CPlaceable*)ped)->GetHeading());
     g_bfc574 = 0.0f;
-    gCamera.Func_5186d0(0, 0, 0, 0, 0);
+    gCamera.SetMotionBlur(0, 0, 0, 0, 0);
     ((CPad*)(char*)CPad::GetPad(0))->Func_550510(0);
     Func_568dc0();
     g_9e0c00 = 10;
@@ -650,16 +650,16 @@ void UpdateGameLogic() {
         ped = (char*)pi->m_ped;
         int st = *(int*)(ped + 0x530);
         if (st == 0x37 || (st == 0x36 && (ped[0x478] & 0x20))) {
-            ((CPlayerPed*)ped)->Func_626cd0();
-            pi->Func_561280();
+            ((CPlayerPed*)ped)->ClearAdrenaline();
+            pi->KillPlayer();
             g_9e2307 = 1;
             g_9e2360 = gTimeMs;
         }
         ped = (char*)pi->m_ped;
         st = *(int*)(ped + 0x530);
         if (st == 0x3f) {
-            ((CPlayerPed*)ped)->Func_626cd0();
-            pi->Func_5612d0();
+            ((CPlayerPed*)ped)->ClearAdrenaline();
+            pi->ArrestPlayer();
             ((CPed*)pi->m_ped)->Say(0xf, 0x8fc, 1.0f, 1, 1, 1);
             g_9e2307 = 2;
             g_9e2360 = gTimeMs;
@@ -977,7 +977,7 @@ void ReleaseCarsInAttackWave() {
                 char* v = ((char*)p->objects) + off;
                 if (v && (v[0x42d] & 8)) {
                     v[0x42d] &= 0xf7;
-                    ((CVehicle*)v)->Func_70ffe0(1);
+                    ((CVehicle*)v)->SetVehicleCreatedBy(1);
                 }
             }
         } while (i);
@@ -1407,7 +1407,7 @@ void Func_4456e0(char param_1) {
             iVar3 = iVar3 + 0x1c;
         } while (iVar3 < 0x16c);
         pvVar1 = (char*)FindPlayerPed((int)(0));
-        ((CPlayerPed*)(pvVar1))->Func_626390();
+        ((CPlayerPed*)(pvVar1))->PickWeaponAllowedFor2Player();
         pvVar1 = (char*)FindPlayerPed((int)(0));
         iVar3 = *(int*)((intptr_t)pvVar1 + 0x480);
         pvVar1 = (char*)FindPlayerPed((int)(1));
@@ -1634,7 +1634,7 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
     if (*(float*)&ped[0x150] <= 0.0f) {
         Call_573df0_d();
     }
-    CPlayerInfo* info = ((CPlayerPed*)ped)->Func_626c50();
+    CPlayerInfo* info = ((CPlayerPed*)ped)->GetPlayerInfoForThisPlayerPed();
     unsigned char maxHealth = info->m_nMaxHealth;
     ped[7] |= 0x80;
     ped[0x11b] &= 0xefffffff;
@@ -1646,8 +1646,8 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
     *(unsigned char*)(ped[0x120] + 0x41) = 0;
     Func_73b830(); // a free function (no this): the view only left the ped in ecx
     *(unsigned char*)(ped[0x120] + 0x42) = 0;
-    ((CPlayerPed*)ped)->Func_626cd0();
-    ((CPlayerPed*)ped)->Func_6271c0();
+    ((CPlayerPed*)ped)->ClearAdrenaline();
+    ((CPlayerPed*)ped)->ResetSprintEnergy();
     unsigned char* fire = (unsigned char*)ped[0x1cc];
     if (fire != 0) {
         *fire &= 0xfd;
@@ -1664,7 +1664,7 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
     CPlayerPedData* playerData = ((CPed*)ped)->m_playerData;
     (playerData ? playerData->m_pWanted : 0)->Func_57b510();
     ((CPed*)ped)->Func_5fadf0();
-    ((CPlayerInfo*)info)->Func_561590(0, 1e+04f);
+    ((CPlayerInfo*)info)->MakePlayerSafe(0, 1e+04f);
     ped[7] &= 0xfffff7ff;
     ((CPlayerPed*)ped)->ClearWeaponTarget();
     ((CPlayerPed*)ped)->SetInitialState(0);
@@ -1764,7 +1764,7 @@ void ResetStuffUponResurrection() {
     CVector* p2 = PosOf_445((char*)ped2);
     SortOutStreamingAndMemory(p2, h);
     g_bfc574 = 0.0f;
-    gCamera.Func_5186d0(0, 0, 0, 0, 0);
+    gCamera.SetMotionBlur(0, 0, 0, 0, 0);
     ((CPad*)(char*)CPad::GetPad(0))->Func_550510(0);
     Func_568dc0();
     g_9e0c00 = 10;
@@ -1880,7 +1880,7 @@ void CheerVictory() {
     CPed* flag = 0;
     CPed* ped = (CPed*)(char*)FindPlayerPed(-1);
     // the ped's group record (ped->m_playerData->group index) gives the out-param ped
-    gPedGroups[ped->m_playerData->m_nPlayerGroup].Func_616ae0(&flag);
+    gPedGroups[ped->m_playerData->m_nPlayerGroup].FindDistanceToNearestMember(&flag);
     if (flag != 0) {
         if (_stricmp(g_9e2628_4495->name, "CHC") == 0) {
             flag->Say(0xd0, 0, 1.0f, 0, 0, 0);
@@ -1996,7 +1996,7 @@ void TellGangMembersTo(int mode) {
                 } else if (mode == 1) {
                     if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0) {
                         char* veh = *(char**)(ped + 0x58c);
-                        if (((CVehicle*)veh)->Func_70bcd0((CPed*)ped)) {
+                        if (((CVehicle*)veh)->IsDriver((CPed*)ped)) {
                             CTask* task = new CTaskComplexCarDriveWander((CVehicle*)veh, 0, gConst_8a1f80_d);
                             CEventScriptCommand ev(3, task, false);
                             ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
@@ -2356,7 +2356,7 @@ bool CreateDefendingGroup() {
                 mat[2] = 0.0f;
                 ((CAutomobile*)(intptr_t)veh)->AutomobileSetup();
                 *(unsigned char*)(veh + 0x428) &= 0xf7;
-                ((CVehicle*)(intptr_t)veh)->Func_70ffe0(2);
+                ((CVehicle*)(intptr_t)veh)->SetVehicleCreatedBy(2);
                 *(unsigned char*)(veh + 0x42d) |= 8;
             }
         }

@@ -44,9 +44,9 @@ struct CMatrixLinkList {
     void Init(int n);               // 0x55fcc0 (name from behaviour)
     CMatrixLink* AddToList();       // 0x55f850
     void Func_55f730(CMatrixLink* link); // 0x55f730 links link at the front of the used list (no unlink)
-    void Func_55f8a0(CMatrixLink* link); // 0x55f8a0 moves link to the front of the used list
-    void Func_55f8d0(CMatrixLink* link); // 0x55f8d0 moves link to the front of the keep list
-    void Func_55f910(CMatrixLink* link); // 0x55f910 moves link to the front of the free list
+    void MoveToList1(CMatrixLink* link); // 0x55f8a0 moves link to the front of the used list (gta-reversed, by behaviour)
+    void MoveToList2(CMatrixLink* link); // 0x55f8d0 moves link to the front of the keep list (gta-reversed, by behaviour)
+    void MoveToFreeList(CMatrixLink* link); // 0x55f910 moves link to the front of the free list (gta-reversed, by behaviour)
     CMatrixLink usedHead, usedTail; // +0x0, +0x54
     CMatrixLink keepHead, keepTail; // +0xa8, +0xfc
     CMatrixLink freeHead, freeTail; // +0x150, +0x1a4

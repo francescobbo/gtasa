@@ -128,7 +128,7 @@ void CCam::Func_516200() {
 // up (+0x1b4) = z, front (+0x190) normalised (nudged off the vertical), up re-derived from
 // front x (front x z)
 // 0x516290
-void CCam::Func_516290() {
+void CCam::GetVectorsReadyForRW() {
     CVector& up = this->m_vecUp;
     CVector& front = this->m_vecFront;
     up.x = 0.0f;
@@ -148,7 +148,7 @@ void CCam::Func_516290() {
 // per-frame deltas against the previous call (function statics, latched on first use and reset on a
 // cut, camera +0x2a): position +0x124, target +0x130, up +0x13c, fov +0x74, heading +0x44, elev +0x40
 // 0x516380
-void CCam::Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov) {
+void CCam::KeepTrackOfTheSpeed(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov) {
     char* this_ = (char*)this; // only for F(0x12c), see the note there
     static CVector prevPos = *pos;
     static CVector prevTarget = *target;
@@ -250,7 +250,7 @@ void CIdleCam::Func_5167b0() {
 // the camera's per-model vehicle settings: 5 entries at +0xcf4 (model, three floats; filled once,
 // +0xd44) and the current one +0xd48..+0xd50 for model +0xd54
 // 0x516990
-void CCamera::Func_516990() {
+void CCamera::InitCameraVehicleTweaks() {
     char* this_ = (char*)this;
     this->field_d48 = 1.0f;
     this->field_d4c = 1.0f;
@@ -273,11 +273,11 @@ void CCamera::Func_516990() {
 
 // selects the entry for the vehicle's model (+0x22) when it changed
 // 0x516a80
-void CCamera::Func_516a80(char* veh) {
+void CCamera::ApplyVehicleCameraTweaks(char* veh) {
     char* this_ = (char*)this;
     if (*(short*)(veh + 0x22) == this->field_d54)
         return;
-    Func_516990();
+    InitCameraVehicleTweaks();
     for (int i = 0; i < 5; i++) {
         int* e = (int*)(this_ + 0xcf4 + i * 0x10);
         if (e[0] >= 0 && e[0] == *(short*)(veh + 0x22)) {
@@ -291,7 +291,7 @@ void CCamera::Func_516a80(char* veh) {
 }
 
 // 0x516ee0
-bool CCam::Func_516ee0() {
+bool CCam::Using3rdPersonMouseCam() {
     if (g_bfc063 && m_nMode == 4) {
         return true;
     }
@@ -503,7 +503,7 @@ void Func_516050(float target, float* cur, float* speed, float accel, float damp
 // behind a vehicle target: the heading eased towards the target's (its move direction when moving), the
 // source pulled along on the circle of the current distance
 // 0x516af0
-bool CCam::Func_516af0(CVector* pos, float heading) {
+bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
     CEntity* t = m_pCamTargetEntity;
     if (t->m_type != 2)
         return false;
@@ -532,7 +532,7 @@ bool CCam::Func_516af0(CVector* pos, float heading) {
     if (fabs(diff) > 0.34906578f && forward && !g_bfc4a0)
         m_bFixingBeta = 1;
     char look;
-    if (((CPad*)CPad::GetPad(0))->Func_550850() || ((CPad*)CPad::GetPad(0))->Func_5508a0() || ((CPad*)CPad::GetPad(0))->Func_5507b0() || ((CPad*)CPad::GetPad(0))->Func_5507f0() || m_nDirectionWasLooking == 3) {
+    if (((CPad*)CPad::GetPad(0))->GetLookBehindForCar() || ((CPad*)CPad::GetPad(0))->Func_5508a0() || ((CPad*)CPad::GetPad(0))->GetLookLeft() || ((CPad*)CPad::GetPad(0))->GetLookRight() || m_nDirectionWasLooking == 3) {
         look = g_bfc462;
     } else {
         look = 1;

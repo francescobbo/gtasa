@@ -83,8 +83,8 @@ extern void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e);  
 extern void Func_4a0db0();                                                                                                                                 // 0x4a0db0
 extern void Func_4a1b80(char* ee);                                                                                                                         // 0x4a1b80
 extern void* Func_4bd3d0(unsigned int size);                                                                                                               // 0x4bd3d0
-extern void Func_518640(void* pos, void* look);                                                                                                            // 0x518640
-extern void Func_519060(void* pos, int a, int b);                                                                                                          // 0x519060
+extern void SetCamPositionForFixedMode(void* pos, void* look);                                                                                                            // 0x518640 (gta-reversed, by behaviour)
+extern void TakeControlNoEntity(void* pos, int a, int b);                                                                                                          // 0x519060 (gta-reversed, by behaviour)
 extern char GetIsTimeInRange(unsigned char a, unsigned char b);                                                                                                 // 0x53aff0
 extern void Func_54c2f0(int a, int b);                                                                                                                     // 0x54c2f0
 extern float LimitAngle(float angle);                                                                                                                     // 0x54ca40
@@ -228,7 +228,7 @@ void Func_441cc0(char flag) {
 void __stdcall Func_441d30(int* ped) {
     int groupIdx = *(int*)(ped[0x120] + 0x38);
     CPedGroupMembership* rec = &gPedGroups[groupIdx].membership; // membership of the group (+8 in CPedGroup, stride 0x2d4)
-    if (gPedGroupActive[groupIdx] == 0 || rec->Func_6120d0((CPed*)ped) == 0) {
+    if (gPedGroupActive[groupIdx] == 0 || rec->IsLeader((CPed*)ped) == 0) {
         return;
     }
     int posIdx = 0;
@@ -461,8 +461,8 @@ bool CEntryExit::TransitionStarted(char* ped) {
         lookAt[1] = g_914680 * diff[1] + center[1];
         lookAt[2] = center[2] + g_914680 * diff[2];
         float zero[3] = {0.0f, 0.0f, 0.0f};
-        gCamera.Func_518640(camPos, zero);
-        gCamera.Func_519060((CVector*)lookAt, 2, 1);
+        gCamera.SetCamPositionForFixedMode(camPos, zero);
+        gCamera.TakeControlNoEntity((CVector*)lookAt, 2, 1);
     } else {
         if (g_8a1f80 < ((CVector*)diff)->Magnitude()) {
             g_9e2211 = 1;
@@ -497,8 +497,8 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
         if (g_9e2211 != 0) {
             g_c07783 = 0;
             AddModelsToRequestList_40e5a0(destPos, 0x20);
-            ((CEntryExit*)g_9e229c)->Func_4410c0();
-            gPaths.Func_451650(destPos);
+            ((CEntryExit*)g_9e229c)->RequestObjectsInFrustum();
+            gPaths.SetPathsNeededAtPosition(destPos);
         }
         if (g_9e22a4 == 0) {
             Func_441770();
@@ -519,7 +519,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
         }
         if (g_9e22a4 != 1) {
             if (g_9e22a4 == 2) {
-                if (gCamera.Func_5174f0() != 0) {
+                if (gCamera.GetFading() != 0) {
                     return false;
                 }
                 g_9e22a4 = 3;
@@ -533,11 +533,11 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
             gCamera.Fade(1.0f, 0);
             g_9e22a4 = 2;
         }
-        textKey = ((CEntryExit*)self)->Func_441080();
+        textKey = ((CEntryExit*)self)->GetEntryExitToDisplayNameOf();
     } else {
         if (g_9e22a4 != 0) {
             if (g_9e22a4 == 2) {
-                if (gCamera.Func_5174f0() != 0) {
+                if (gCamera.GetFading() != 0) {
                     return false;
                 }
                 g_9e22a4 = 3;
@@ -597,14 +597,14 @@ finish_transition:
     Func_441810();
     g_interiorMan.SetEntryExitPtr((CEntryExit*)self);
     Func_62fd70();
-    ((CEntryExit*)self)->Func_441110();
+    ((CEntryExit*)self)->RequestAmbientPeds();
     LoadAllRequestedModels_40fc00(0);
     SuspendCounter();
     if (gCurrArea == 0) {
         float waterLvl = Func_57a4c0(destPos[0], destPos[1], destPos[2]);
         RwCameraSetFarClipPlane(((int)(intptr_t)g_bfcd9c), waterLvl);
     }
-    ((CEntryExit*)g_9e229c)->Func_4410c0();
+    ((CEntryExit*)g_9e229c)->RequestObjectsInFrustum();
     LoadScene_40fd60(destPos);
     LoadAllRequestedModels_40fc00(0);
     ((CEntryExit*)self)->Func_4412c0(destPos);

@@ -186,7 +186,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         bool ok = true;
         if (*(int*)(veh + 0x594) == 0) {
             int door = Func_675820(veh, ped);
-            if (((CDamageManager*)((char*)m_pVehicle + 0x5a0))->GetDoorStatus_Component(door) || Func_675530(m_pVehicle, door) || !((CVehicle*)m_pVehicle)->Func_70ff60(ped))
+            if (((CDamageManager*)((char*)m_pVehicle + 0x5a0))->GetDoorStatus_Component(door) || Func_675530(m_pVehicle, door) || !((CVehicle*)m_pVehicle)->CanPedLeanOut(ped))
                 ok = false;
             veh = (char*)m_pVehicle;
             char* seats = *(char**)(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x5c);
@@ -240,7 +240,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
 // the idle anims and head turn of a random (not mission) driver of an automobile, unless the
 // player drives it, the ped is a cop or has a 0x338 task
 // 0x6675d0
-void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
+void CTaskSimpleCarDrive::ProcessBopping(CPed* ped, bool a) {
     CPed* player = (CPed*)FindPlayerPed(0);
     if (ped->m_pVehicle->m_driver == player)
         return;
@@ -252,7 +252,7 @@ void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
     if (v->m_nVehicleType != 0 || v->m_nVehicleSubType == 2 || ped->m_createdBy == 2)
         return;
     if (m_nBoppingStartTime != -1)
-        Func_660110();
+        UpdateBopping();
     CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector d;

@@ -284,7 +284,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         if (RandomRange(0, 100) == 50) {
             CTask* hs = tm->FindActiveTaskByType(0x133);
             if (hs)
-                ((CTaskSimpleHoldEntity*)hs)->Func_6bf910(ChooseStareGesture(ped, held), 0x34);
+                ((CTaskSimpleHoldEntity*)hs)->PlayAnim(ChooseStareGesture(ped, held), 0x34);
         }
         return m_pSubTask;
     }

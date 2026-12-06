@@ -73,7 +73,7 @@ void CPositionTargetSetter::Func_560710(CPositionTargetSetter* p0, int a1) {
 }
 
 // 0x560750
-void CPlayerInfo::Func_560750(CVehicle* e) {
+void CPlayerInfo::SetLastTargetVehicle(CVehicle* e) {
     CVehicle** slot = &m_pLastTargetVehicle;
     if (*slot)
         (*slot)->CleanUpOldReference((CEntity**)slot);
@@ -83,7 +83,7 @@ void CPlayerInfo::Func_560750(CVehicle* e) {
 }
 
 // 0x560780
-char CPlayerInfo::Func_560780() {
+char CPlayerInfo::IsPlayerInRemoteMode() {
     if (m_pRemoteVehicle) {
         return 1;
     }
@@ -94,7 +94,7 @@ float GetATanOfXY(float x, float y); // 0x54cbd0
 // keeps the vehicle with the best score: facing it (ped heading vs direction to it) times
 // closeness (10 - dist); ties go to the later one
 // 0x5607a0
-void CPlayerInfo::Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best) {
+void CPlayerInfo::EvaluateCarPosition(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best) {
     CMatrix* pm = ped->m_matrix;
     float heading = GetATanOfXY(pm->up.x, pm->up.y);
     float diff = (double)heading - GetATanOfXY(PosOf_560a((char*)veh)->x - PosOf_560a((char*)ped)->x, PosOf_560a((char*)veh)->y - PosOf_560a((char*)ped)->y);
@@ -334,7 +334,7 @@ void CPed::Func_5606d0(unsigned char param_2) {
 }
 
 // 0x560c30
-void CPlayerInfo::Func_560c30(unsigned int* param_2) {
+void CPlayerInfo::GetSpeed_Hook(unsigned int* param_2) {
     char* ped = (char*)m_ped;
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0) {
         char* veh = *(char**)(ped + 0x58c);

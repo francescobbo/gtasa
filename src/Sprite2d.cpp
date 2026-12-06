@@ -289,7 +289,7 @@ void SetSpriteVertices_757b50(const float* rc, const CRGBA& bl, const CRGBA& br,
 void Func_757ce0(float a0, float a1); // 0x757ce0 (below)
 // textured rectangle: texel scale from the raster size, the texture's raster as the render state
 // 0x757f40
-void CSprite2d::Func_757f40(const CRect& rc, const CRGBA& c) {
+void CSprite2d::DrawWithBilinearOffset(const CRect& rc, const CRGBA& c) {
     int raster = *(int*)m_pTexture;
     SetSpriteVertices(rc, c, c, c, c);
     Func_757ce0((float)*(int*)(raster + 0xc), (float)*(int*)(raster + 0x10));
@@ -573,7 +573,7 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
 
 // effects quality above 0 and a raster of at least 32 bits depth
 // 0x758680
-void CVector::Func_758680(CVector* p0, CVector* p1) {
+void CVector::Cross_OG(CVector* p0, CVector* p1) {
     x = p0->y * p1->z - p0->z * p1->y;
     y = p0->z * p1->x - p0->x * p1->z;
     z = p0->x * p1->y - p1->x * p0->y;

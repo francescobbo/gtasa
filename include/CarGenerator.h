@@ -7,9 +7,9 @@
 class CCarGenerator {
 public:
     void Func_6f40a0();                                                                                                                                                                                                         // 0x6f40a0 sets count to zero
-    bool Func_6f41c0();                                  // 0x6f41c0 whether the generator may create its vehicle now
-    bool Func_6f4650(int modelId);                       // 0x6f4650 whether something overlaps the spot; sets flag 1 then
-    void Func_6f4810();                                  // 0x6f4810 creates the generator's vehicle
+    bool CheckIfWithinRangeOfAnyPlayers();                                  // 0x6f41c0 whether the generator may create its vehicle now (gta-reversed, by behaviour)
+    bool CheckForBlockage(int modelId);                       // 0x6f4650 whether something overlaps the spot; sets flag 1 then (gta-reversed, by behaviour)
+    void DoInternalProcessing();                                  // 0x6f4810 creates the generator's vehicle (gta-reversed, by behaviour)
     void Process();                                      // 0x6f51a0 creates the vehicle when due and allowed
     void SwitchOn();                                                                                                                                                                       // 0x6f4630
     void SwitchOnWithCount(unsigned short count);                                                                                                                                                                               // 0x481870

@@ -134,7 +134,7 @@ int CTaskSimpleRunNamedAnim::GetTaskType() { return 401; }
 
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 // 0x63a1f0
-void CTaskSimpleRunNamedAnim::Func_63a1f0(void* p) {
+void CTaskSimpleRunNamedAnim::OffsetPedPosition(void* p) {
     CPed* ped = (CPed*)p;
     ((CEntity*)ped)->UpdateRpHAnim();
     ped->m_flags |= 0x800000;
@@ -470,7 +470,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     char* q = (char*)this;
     if (field_c & 0x40)
-        Func_63a1f0(ped);
+        OffsetPedPosition(ped);
     char c = field_c;
     if (c & 1) {
         if (!(c & 0x20)) {

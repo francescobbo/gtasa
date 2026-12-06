@@ -15,11 +15,11 @@ public:
     short GetMode() { return (short)m_nMode; } // +0xc the camera mode (gta-reversed CCam::m_nMode)
     CVector* GetSource() { return &m_vecSource; } // +0x19c
     void Func_51a0c0();  // 0x51a0c0 (the view/clip globals from the up, front, source and fov)
-    __declspec(noinline) void Func_5192e0(float horz, float vert); // 0x5192e0 sets m_fCamBumpedHorz / Vert and the time (script 0x834: the call's ecx is the active CCam, 0x476316)
-    void Func_516290();                                                                                                                                                                                                                                        // 0x516290  (from unit_516ff4.cpp)
+    __declspec(noinline) void DoCamBump(float horz, float vert); // 0x5192e0 sets m_fCamBumpedHorz / Vert and the time (script 0x834: the call's ecx is the active CCam, 0x476316)
+    void GetVectorsReadyForRW();                                                                                                                                                                                                                                        // 0x516290  (from unit_516ff4.cpp) (gta-reversed, by behaviour)
     void Process_Fixed(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x52aac0  (from unit_516ff4.cpp)
-    void Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov);                                                                                                                                                      // 0x516380  (from unit_516ff4.cpp)
-    bool Func_516ee0();                                                                                                                                                                                                                                         // 0x516ee0  (from unit_516ff4.cpp)
+    void KeepTrackOfTheSpeed(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov);                                                                                                                                                      // 0x516380  (from unit_516ff4.cpp) (gta-reversed, by behaviour)
+    bool Using3rdPersonMouseCam();                                                                                                                                                                                                                                         // 0x516ee0  (from unit_516ff4.cpp) (gta-reversed, by behaviour)
     void Func_515ed0(int a0, char a1);                                                                                                                                                                                                                          // 0x515ed0
     void Func_515ef0(char a0);                                                                                                                                                                                                                                  // 0x515ef0
     void Func_516200();                                                                                                                                                                                                                                         // 0x516200
@@ -59,14 +59,14 @@ public:
     void Func_51ad90(CVector* p0);          // 0x51ad90 (this unused): out = (0, 0, 1)
     bool Func_516350();                                                                                                                                                                                                                                         // 0x516350  (from unit_516ff4.cpp)
     unsigned char Func_51fca0(float param_2, char param_3);                                                                                                                                                                                                     // 0x51fca0  (CCam body calls; was Draft_51fca0 in the camera placeholder)
-    void Func_51a6c0(float* param_2, float* param_3, float param_4, float param_5, float param_6, float param_7);                                                                                                                                               // 0x51a6c0  (CCam body calls; was Draft_51a6c0 in the camera placeholder)
+    void Finalise_DW_CineyCams(float* param_2, float* param_3, float param_4, float param_5, float param_6, float param_7);                                                                                                                                               // 0x51a6c0  (CCam body calls; was Draft_51a6c0 in the camera placeholder) (gta-reversed, by behaviour)
     void Func_524170(int* param_2, int* param_3, unsigned int* param_4, unsigned int* param_5, unsigned int* param_6, float* param_7, float* param_8, unsigned int* param_9, float* param_10, unsigned int* param_11, float* param_12, unsigned int* param_13); // 0x524170  (CCam body calls; was Draft_524170 in the camera placeholder)
-    unsigned int Func_524430(int param_1, float* param_2, float* param_3, unsigned int param_4, char param_5);                                                                                                                                                  // 0x524430  (CCam body calls; was Draft_524430 in the camera placeholder)
+    unsigned int IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, float* param_3, unsigned int param_4, char param_5);                                                                                                                                                  // 0x524430  (CCam body calls; was Draft_524430 in the camera placeholder) (gta-reversed, by behaviour)
     void Func_520050(float param_1, float* param_2, float* param_3, float* param_4);                                                                                                                                                                            // 0x520050  (CCam body calls; was Draft_520050 in the camera placeholder)
     bool Func_51ffa0(CVector pos);                                                                                                                                                                                                                        // 0x51ffa0  (CCam body calls; was Draft_51ffa0 in the camera placeholder)
     // src/unit_5154c2.cpp (one of the camera's three CCams, 0x238 bytes, at CCamera +0x174)
     bool Func_516250(float* out);                  // 0x516250 the target's flying handling's +0x20 (false: none)
-    bool Func_516af0(CVector* pos, float heading); // 0x516af0 eases the heading (+0xbc) behind a vehicle target
+    bool RotCamIfInFrontCar(CVector* pos, float heading); // 0x516af0 eases the heading (+0xbc) behind a vehicle target (gta-reversed, by behaviour)
     // fields by offset, only what the functions above touch
     // The constructor 0x51ae10 (Func_51ae10) and the CCamera constructor 0x527ae0 write the defaults of
     // every field named here; the 12 flag bytes (+0x0..+0xb) are separate bytes.
@@ -100,8 +100,8 @@ public:
     float m_fRollSpeed; // +0x34
     float m_fSyphonModeTargetZOffSet; // +0x38
     float m_fAmountFractionObscured; // +0x3c
-    float m_fAlphaSpeedOverOneFrame; // +0x40 elevation delta (Func_516380)
-    float m_fBetaSpeedOverOneFrame; // +0x44 heading delta, wrapped into [-pi, pi) by Func_516190 (Func_516380)
+    float m_fAlphaSpeedOverOneFrame; // +0x40 elevation delta (KeepTrackOfTheSpeed)
+    float m_fBetaSpeedOverOneFrame; // +0x44 heading delta, wrapped into [-pi, pi) by Func_516190 (KeepTrackOfTheSpeed)
     float m_fBufferedTargetBeta; // +0x48
     float m_fBufferedTargetOrientation; // +0x4c
     float m_fBufferedTargetOrientationSpeed; // +0x50
@@ -113,7 +113,7 @@ public:
     float m_fCloseInCarHeightOffsetSpeed; // +0x68
     float m_fDimensionOfHighestNearCar; // +0x6c
     float m_fDistanceBeforeChanges; // +0x70
-    float m_fFovSpeedOverOneFrame; // +0x74 fov delta (Func_516380)
+    float m_fFovSpeedOverOneFrame; // +0x74 fov delta (KeepTrackOfTheSpeed)
     float m_fMinDistAwayFromCamWhenInterPolating; // +0x78
     float m_fPedBetweenCameraHeightOffset; // +0x7c
     float m_fPlayerInFrontSyphonAngleOffSet; // +0x80
@@ -160,13 +160,13 @@ public:
     float m_fCamBumpedHorz; // +0x118 (ctor 1.0)
     float m_fCamBumpedVert; // +0x11c
     int m_nCamBumpedTime; // +0x120
-    float field_124; // +0x124 position delta x (Func_516380)
-    float field_128; // +0x128 position delta y (Func_516380)
-    // +0x12c: the bit below (Func_515ef0) and the float z position delta of Func_516380 share these bytes (sic: a conflict, see unit_5154c2.cpp)
+    float field_124; // +0x124 position delta x (KeepTrackOfTheSpeed)
+    float field_128; // +0x128 position delta y (KeepTrackOfTheSpeed)
+    // +0x12c: the bit below (Func_515ef0) and the float z position delta of KeepTrackOfTheSpeed share these bytes (sic: a conflict, see unit_5154c2.cpp)
     unsigned char field_12c_b0 : 1; // +0x12c
     unsigned char : 7;
     char pad_12d[0x130 - 0x12d];
-    float field_130; // +0x130 target delta x (Func_516380)
+    float field_130; // +0x130 target delta x (KeepTrackOfTheSpeed)
     float field_134; // +0x134 target delta y
     float field_138; // +0x138 target delta z
     float field_13c; // +0x13c up delta x
@@ -178,10 +178,10 @@ public:
     CVector m_vecCamFixedModeUpOffSet; // +0x16c
     CVector m_vecLastAboveWaterCamPosition; // +0x178
     CVector m_vecBufferedPlayerBodyOffset; // +0x184
-    CVector m_vecFront; // +0x190 front (Func_516290)
+    CVector m_vecFront; // +0x190 front (GetVectorsReadyForRW)
     CVector m_vecSource; // +0x19c the source position
     CVector m_vecSourceBeforeLookBehind; // +0x1a8
-    CVector m_vecUp; // +0x1b4 up (Func_516290)
+    CVector m_vecUp; // +0x1b4 up (GetVectorsReadyForRW)
     CVector m_avecPreviousVectors[2]; // +0x1c0
     CVector m_avecTargetHistoryPos[4]; // +0x1d8 the look-from points (ctor 0x51ae10 clears them)
     unsigned int m_anTargetHistoryTime[4]; // +0x208

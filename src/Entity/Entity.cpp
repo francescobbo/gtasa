@@ -171,7 +171,7 @@ void CEntity::Add() {
 
 // turns the matrix to lean against the wind: up = -(wind + 0.01) with z 0.1, normalised
 // 0x542730
-void CEntity::Func_542730() {
+void CEntity::BuildWindSockMatrix() {
     CVector up = gWindDir;
     up.x += 0.01f;
     up.y += 0.01f;
@@ -206,7 +206,7 @@ void CEntity::Func_542730() {
 
 // whether the centre of the bound rect lies in sector (x, y) (50 units each, 0 at -3000)
 // 0x5429a0
-bool CEntity::Func_5429a0(int x, int y) {
+bool CEntity::LivesInThisNonOverlapSector(int x, int y) {
     CRect r;
     GetBoundRect(&r);
     return x == (int)floor((float)((r.left + r.right) * 0.5 / 50.0 + 60.0)) &&
@@ -221,7 +221,7 @@ void CEntity::MarkAsLodEntity() {
 
 // turns the rw frame about z with the time (a full turn every 1024 ms)
 // 0x542a60
-void CEntity::Func_542a60() {
+void CEntity::ModifyMatrixForCrane() {
     if (!gUserPause && !gCodePause && m_rwObject && (float*)(*(char**)((char*)m_rwObject + 4) + 0x10)) {
         CMatrix m((float*)(*(char**)((char*)m_rwObject + 4) + 0x10), false);
         m.SetRotateZOnly((float)(gTimeMs & 0x3ff) * 0.0061328127f);
@@ -258,7 +258,7 @@ void* Func_542b80(void* atomic, void* data) {
 
 // 0x542b70 (through 0x542b80) on the rw object's atomics: type 1 atomic, 2 clump
 // 0x542bb0
-void CEntity::Func_542bb0(int a) {
+void CEntity::SetRwObjectAlpha(int a) {
     if (!m_rwObject)
         return;
     switch (*(unsigned char*)m_rwObject) {
@@ -473,7 +473,7 @@ void CEntity::Process2dEffects() {
                     gBrains.RequestAttractorScriptBrainWithThisName(fx + 0x38);
                 break;
             case 1:
-                gFx.Func_4a7a70(this, fx + 0x10, (CVector*)fx, (RwMatrix_fx*)Func_46f200());
+                gFx.Func_4a7a70(this, fx + 0x10, (CVector*)fx, (RwMatrix_fx*)GetModellingMatrix());
                 break;
             case 7: {
                 m_flagBits.bit24 = 1;
@@ -884,7 +884,7 @@ void CEntity::Render() {
 // does the bounding sphere, grown by r, contain p?
 // whether the col models' bounding spheres (centre +0x18, radius +0x24) of this and e overlap
 // 0x543f10
-bool CEntity::Func_543f10(CEntity* e) {
+bool CEntity::GetIsTouching(CEntity* e) {
     CVector c1, c2;
     GetOffset_542de0(&c1, (CVector*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x18));
     e->GetOffset_542de0(&c2, (CVector*)(((char*)gModelInfos[e->m_modelIndex]->m_pColModel) + 0x18));
@@ -934,7 +934,7 @@ extern float gFrustumDist_bfcffc[8];       // 0xbfcffc (the second matrix's from
 extern int gNumCulled_bfeb20;              // 0xbfeb20
 // false (and 0xbfeb20 counted) when the col box lies wholly beyond one of the two planes
 // 0x544210
-bool CEntity::Func_544210() {
+bool CEntity::GetIsBoundingBoxOnScreen() {
     char* mi = ((char*)gModelInfos[m_modelIndex]);
     CVector box[2];
     box[0] = *(CVector*)*(char**)(mi + 0x14);
@@ -1085,7 +1085,7 @@ void CEntity::ApplyWindSway() {
 
 // leans the matrix's at vector: a table walk over (x + y, time) scaled by the wind strength
 // 0x544d30
-void CEntity::Func_544d30() {
+void CEntity::ModifyMatrixForBannerInWind() {
     if (gUserPause || gCodePause)
         return;
     unsigned short t = (unsigned short)(((unsigned short)((short)((m_matrix ? m_matrix->pos : *(CVector*)&m_placement).x +
@@ -1155,7 +1155,7 @@ static inline CVector VecScale_545(float f, const CVector& v) {
 // the four ground corners (z = the position's) of the col box's projection: the longest of the
 // matrix rows' xy extents gives the long axis, the other two the width
 // 0x545050
-void CEntity::Func_545050(CVector* o1, CVector* o2, CVector* o3, CVector* o4) {
+void CEntity::CalculateBBProjection(CVector* o1, CVector* o2, CVector* o3, CVector* o4) {
     float mx = sqrtf(GetMatrixInl_542(this)->right.x * GetMatrixInl_542(this)->right.x +
                      GetMatrixInl_542(this)->right.y * GetMatrixInl_542(this)->right.y);
     float my = sqrtf(GetMatrixInl_542(this)->up.x * GetMatrixInl_542(this)->up.x +
@@ -1296,7 +1296,7 @@ void CEntity::PreRender() {
     char* ami = (char*)mi->AsAtomicModelInfoPtr();
     char* mb = (char*)mi;
     if (mb[0xd])
-        Func_731390();
+        ProcessLightsForEntity();
     if (!(mi->m_nFlags & 1)) {
         mi->m_nFlags |= 1;
         char* atomic;
@@ -1326,7 +1326,7 @@ void CEntity::PreRender() {
     int type = m_typeStatus & 7;
     if (type == 1) {
         if (ami && (*(unsigned short*)(ami + 0x12) & 0x7800) == 0x4800)
-            Func_542a60();
+            ModifyMatrixForCrane();
         return;
     }
     if (type != 4 && type != 5)
@@ -1401,7 +1401,7 @@ void CEntity::PreRender() {
                                         50.0f, 0, 1.0f, 0, 0);
             }
         } else if (id == gMI_93ffa0_545)
-            Func_542730();
+            BuildWindSockMatrix();
     }
     // pole shadows (and the 0x4a4050 effect) of some models
     char* e = (char*)this;

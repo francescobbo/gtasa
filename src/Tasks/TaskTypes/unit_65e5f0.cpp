@@ -196,7 +196,7 @@ void CTaskComplexLeaveCar::Func_65f210(void* ped) {
 void __stdcall Func_65f2b0(CPed* p0) { p0->SetPedState(0); }
 
 // 0x65f2d0
-void CTaskComplexLeaveCar::Func_65f2d0(CPed* a0) {
+void CTaskComplexLeaveCar::ComputeTargetDoor(CPed* a0) {
     if (!m_nTargetDoor) {
         m_nTargetDoor = Func_675820((CVehicle*)(intptr_t)m_pTargetVehicle, a0);
         return;
@@ -318,7 +318,7 @@ CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0 the clum
 // on missions 2..6 (5%) the driver looks at the player; on 0xf / 0x10 (5%) at the target car's
 // driver (bone 5), or the car, when the target car is driven (status 2)
 // 0x65fcf0
-void CTaskSimpleCarDrive::Func_65fcf0(CPed* ped) {
+void CTaskSimpleCarDrive::TriggerIK(CPed* ped) {
     char* v = (char*)m_pVehicle;
     if (!v)
         return;
@@ -415,7 +415,7 @@ void Func_660030(void* assoc, void* data) {
 }
 
 // 0x660110
-void CTaskSimpleCarDrive::Func_660110() {
+void CTaskSimpleCarDrive::UpdateBopping() {
     int t = (int)(gTimeMs - m_nBoppingStartTime);
     m_fBoppingProgress = (float)(t % m_nBoppingEndTime) / m_nBoppingEndTime;
     m_nBoppingCompletedTimes = t / m_nBoppingEndTime % 2;
@@ -777,7 +777,7 @@ CTaskComplexLeaveCarAsPassengerWait::CTaskComplexLeaveCarAsPassengerWait(CVehicl
 }
 
 // 0x65ed20
-CPed* CTaskComplexLeaveCarAsPassengerWait::Func_65ed20() {
+CPed* CTaskComplexLeaveCarAsPassengerWait::GetNextPassengerToLeave() {
     CVehicle* veh = (CVehicle*)field_c;
     for (int i = 0; i < veh->m_nMaxPassengers; i++)
         if (veh->m_passengers[i])
@@ -786,7 +786,7 @@ CPed* CTaskComplexLeaveCarAsPassengerWait::Func_65ed20() {
 }
 
 // 0x65ed60
-void CTaskComplexLeaveCarAsPassengerWait::Func_65ed60(CPed* ped) {
+void CTaskComplexLeaveCarAsPassengerWait::SetPedInZerothPassengerSeat(CPed* ped) {
     CTaskSimpleCarSetPedOut out(field_c, 8, true);
     out.field_11 = 1;
     out.ProcessPed(ped);

@@ -600,7 +600,7 @@ void ProcessScriptedTaskRecords() {
         if (((char*)ped)) {
             if (r->m_event) {
                 r->m_status = 0;
-                if (ped->m_intelligence->GetEventGroup()->Func_4b2db0(r->m_event))
+                if (ped->m_intelligence->GetEventGroup()->HasEvent(r->m_event))
                     continue;
                 if (r->m_ped)
                     r->m_ped->CleanUpOldReference(&r->m_ped);
@@ -627,7 +627,7 @@ void ProcessScriptedTaskRecords() {
                         r->m_status = 2;
                         continue;
                     }
-                    if (tm->Func_6ad9e0(r->m_task)) {
+                    if (tm->HasTaskSecondary(r->m_task)) {
                         r->m_status = 6;
                         continue;
                     }
@@ -706,7 +706,7 @@ void CAcquaintance::SetAcquaintances(int how, unsigned bits) { m_bits[how] = bit
 unsigned CAcquaintance::GetAcquaintances(int how) { return m_bits[how]; }
 
 // 0x625330
-void CAcquaintance::Func_625330(int a0, int a1) {
+void CAcquaintance::ClearAsAcquaintance(int a0, int a1) {
     if ((a1 & m_bits[a0])) {
         m_bits[a0] = ~a1 & m_bits[a0];
         return;
@@ -714,7 +714,7 @@ void CAcquaintance::Func_625330(int a0, int a1) {
 }
 
 // 0x625350
-int CAcquaintance::Func_625350(int a0) {
+int CAcquaintance::ClearAcquaintances(int a0) {
     m_bits[a0] = 0;
     return a0;
 }
@@ -959,14 +959,14 @@ unsigned int Func_625390(int param_1, int param_2) {
 // 0x624c90
 void CPedIntelligence::Func_624c90(void* param_2) {
     int param_1 = (intptr_t)this;
-    ((CTaskManager*)((void*)(param_1 + 4)))->Func_6ad9e0((CTask*)(intptr_t)(param_2));
+    ((CTaskManager*)((void*)(param_1 + 4)))->HasTaskSecondary((CTask*)(intptr_t)(param_2));
     return;
 }
 
 // 0x624ca0
 void CPedIntelligence::Func_624ca0(int param_2) {
     int param_1 = (intptr_t)this;
-    ((CEventGroup*)((void*)(param_1 + 0x68)))->Func_4b2db0((CEvent*)(intptr_t)(param_2));
+    ((CEventGroup*)((void*)(param_1 + 0x68)))->HasEvent((CEvent*)(intptr_t)(param_2));
     return;
 }
 

@@ -66,7 +66,7 @@ typedef char CRealTimeShadow_745_size_check[sizeof(CRealTimeShadow) == 0x4c || s
 
 class CRealTimeShadowManager {
 public:
-    void Func_745190(int shadow);     // 0x745190 (ecx = the manager): shadow = a CRealTimeShadow
+    void ReturnRealTimeShadow(int shadow);     // 0x745190 (ecx = the manager): shadow = a CRealTimeShadow (gta-reversed, by behaviour)
     void Init();                      // 0x745ea0
     CRealTimeShadow* GetRealTimeShadow(char* e); // 0x746070
     void DoShadowThisFrame(char* e);                 // 0x7462e0

@@ -217,11 +217,11 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
             if (!(ped->m_nPedFlags & 0x100))
                 return 0;
             CVehicle* v = (CVehicle*)ped->m_pVehicle;
-            if (!v->Func_70bc60(ped) && !((CVehicle*)ped->m_pVehicle)->Func_70bcd0(ped)) {
+            if (!v->IsPassenger(ped) && !((CVehicle*)ped->m_pVehicle)->IsDriver(ped)) {
                 ped->m_nPedFlags &= ~0x100u;
                 return 0;
             }
-            ((CTaskComplexLeaveCar*)this)->Func_65f2d0(ped);
+            ((CTaskComplexLeaveCar*)this)->ComputeTargetDoor(ped);
             char a = 0, b = 0;
             Func_66bd80((void*)m_pTargetVehicle, m_nTargetDoor, &a, &b);
             if (!m_bForceGetOut) {
@@ -361,7 +361,7 @@ void* CTaskComplexLeaveCar::CreateFirstSubTask(void* p) {
     }
     if (*(CPed**)((char*)m_pTargetVehicle + 0x460) == ped) {
         CPedGroup* g = FindPedGroupOf(ped);
-        if (g && g->membership.Func_6120d0(ped)) {
+        if (g && g->membership.IsLeader(ped)) {
             CEvent* ev = new CEventLeaderExitedCarAsDriver;
             CEventGroupEvent ge(ped, ev);
             g->intel.AddEvent(&ge);

@@ -794,7 +794,7 @@ void RenderPedWeapons() {
             RwMatrixTranslate(frame + 0x10, &gParachuteOffset_94d8b4, 1);
             RwMatrixRotate(frame + 0x10, &g_9456e8, 90.0f, 1);
         }
-        ((CPed*)ped)->Func_5fb4e0(0);
+        ((CPed*)ped)->SetGunFlashAlpha(0);
         RwFrameUpdateObjects(frame);
         RpClumpRender(*(void**)(ped + 0x4f4));
         int t = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
@@ -803,11 +803,11 @@ void RenderPedWeapons() {
             memcpy(frame + 0x10, l, 0x40);
             RwMatrixRotate(frame + 0x10, &gLeftGunAxis_94d8a8, 180.0f, 1);
             RwMatrixTranslate(frame + 0x10, &gLeftGunOffset_94d89c, 1);
-            ((CPed*)ped)->Func_5fb4e0(1);
+            ((CPed*)ped)->SetGunFlashAlpha(1);
             RwFrameUpdateObjects(frame);
             RpClumpRender(*(void**)(ped + 0x4f4));
         }
-        ((CPed*)ped)->Func_5fb5d0();
+        ((CPed*)ped)->ResetGunFlashAlpha();
     }
 }
 

@@ -67,7 +67,7 @@ void CTaskSimpleIKChain::StartBlendOut(int time) {
 }
 
 // 0x656090
-int CTaskSimpleIKChain::Func_656090() { return (int)(intptr_t)m_IKChain; }
+int CTaskSimpleIKChain::GetIKChain() { return (int)(intptr_t)m_IKChain; }
 
 // the chain's blend: started through slot 9 when there is none; blends field_44 towards field_4c
 // over the blend time, lets go after the time (-1: never) or when the entity (+0x28) is gone
@@ -98,7 +98,7 @@ bool CTaskSimpleIKChain::ProcessPed(void* ped) {
         }
         if (m_TargetEntityExisted && !m_TargetEntity) {
             m_TargetEntityExisted = 0;
-            m_IKChain->Func_635bc0(0);
+            m_IKChain->UpdateTarget(0);
             if (!m_IsBlendingOut) {
                 if (m_Duration == -1)
                     m_Duration = 0;
@@ -265,9 +265,9 @@ void CTaskSimpleIKLookAt::Func_6564b0(int unused0, CPed* ped, CEntity* entity, i
     m_IsBlendingOut = 0;
     if (m_IKChain) {
         IKChain_c* chain = m_IKChain;
-        chain->Func_635b80((int)m_TargetEntity);
-        chain->Func_635ba0(field_2c, m_OffsetPos);
-        chain->Func_635bc0(1);
+        chain->UpdateEntity((int)m_TargetEntity);
+        chain->UpdateOffset(field_2c, m_OffsetPos);
+        chain->UpdateTarget(1);
     }
 }
 

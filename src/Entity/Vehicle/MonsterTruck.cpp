@@ -480,7 +480,7 @@ void CMonsterTruck::PreRender() {
                         *(CVector*)v, false);
     if (this->m_modelIndex == 0x196 && this->m_aCarNodes[22] != 0) {
         float angle = (float)this->m_wMiscComponentAngle * g_94b3a4;
-        Func_715b80(this->m_aCarNodes[22], 0, angle, true);
+        SetComponentRotation(this->m_aCarNodes[22], 0, angle, true);
     }
     // shortcut: trailing call to 0x5b1130 (dtor of an unidentified local with an EH frame) omitted
 }

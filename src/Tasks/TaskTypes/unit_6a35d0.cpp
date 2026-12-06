@@ -181,7 +181,7 @@ CTaskSimpleClimb::~CTaskSimpleClimb() {
 }
 
 // 0x6a5a30
-void CTaskSimpleClimb::Func_6a5a30(void* ped) {
+void CTaskSimpleClimb::StartSpeech(void* ped) {
     if (((CPed*)ped)->IsPlayer()) {
         int t = (signed char)m_HeightForAnim;
         if (t == 3) ((CPed*)ped)->Say((short)0x163, 0, 1.0f, 0, 0, 0);

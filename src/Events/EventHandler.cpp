@@ -258,7 +258,7 @@ rest:
 done:
     m_EventResponseTask = result;
     if (result && ((CPed*)other)->IsPlayer())
-        (*(CPedIntelligence**)(me + 0x47c))->Func_422240(1);
+        (*(CPedIntelligence**)(me + 0x47c))->IncrementAngerAtPlayer(1);
 }
 
 char Func_6c7c70(CTask* t);                                                            // 0x6c7c70 (a move state from the task's type)
@@ -507,7 +507,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
                 m_EventResponseTask = FleeCop_4ca(other);
                 return;
             }
-            if ((*(unsigned*)(ped + 0x46c) & 0x100) && veh && ((CVehicle*)veh)->Func_70bcd0((CPed*)(ped))) {
+            if ((*(unsigned*)(ped + 0x46c) & 0x100) && veh && ((CVehicle*)veh)->IsDriver((CPed*)(ped))) {
                 CTask* t = new CTaskComplexCarDriveMission((int)(intptr_t)veh, 0, 1, 2, 40.0f);
                 *(void**)t = gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca;
                 m_EventResponseTask = (CTask*)t;
@@ -1099,7 +1099,7 @@ void CEventHandler::HandleEvents() {
         if (t && !t->MakeAbortable(ped, 1, ev))
             ok = false;
         else
-            tm->Func_6adb60(ev);
+            tm->StopTimers(ev);
         bool responded = false;
         if (!active) {
             if (!oldTask) {
@@ -1324,7 +1324,7 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent* ev, CTask* active, 
     char* other = (char*)e->m_PedThatEntered;
     if (!other || !(*(unsigned*)(ped + 0x46c) & 0x100))
         return;
-    (*(CVehicle**)(ped + 0x58c))->Func_70bcd0((CPed*)ped);
+    (*(CVehicle**)(ped + 0x58c))->IsDriver((CPed*)ped);
     CTask* t;
     if (*(unsigned char*)(veh->m_pHandlingData + 0xde) == 0xf) {
         t = new CTaskComplexSmartFleeEntity((CEntity *)other, false, g_9484d0_4ca, g_8ba7a4, g_8ba7a8, g_9484d4);
@@ -1416,7 +1416,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
             m_EventResponseTask = t;
             return;
         case 0x2d6:
-            if (((me->m_pVehicle))->Func_70bcd0((CPed*)me)) {
+            if (((me->m_pVehicle))->IsDriver((CPed*)me)) {
                 m_EventResponseTask = FleeScene_4cca(*(char**)(ped + 0x58c));
                 return;
             }
@@ -1441,7 +1441,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
             if (!other)
                 return;
             if ((other->m_typeStatus & 7) == 3 && !Func_4c5680(me, other, ev)) {
-                if (*(char**)(ped + 0x58c) && (*(CVehicle**)(ped + 0x58c))->Func_70bcd0((CPed*)ped)) {
+                if (*(char**)(ped + 0x58c) && (*(CVehicle**)(ped + 0x58c))->IsDriver((CPed*)ped)) {
                     m_EventResponseTask = FleeScene_4cca(*(char**)(ped + 0x58c));
                     return;
                 }
@@ -1573,7 +1573,7 @@ void CEventHandler::ComputeVehicleCollisionResponse(CEvent* ev, CTask* active, C
     }
 done:
     if (m_EventResponseTask && m_EventResponseTask->GetTaskType() == 0x1f9 && ((CVehicle*)veh)->m_driver && ((CVehicle*)veh)->m_driver->IsPlayer())
-        (*(CPedIntelligence**)(ped + 0x47c))->Func_422240(2);
+        (*(CPedIntelligence**)(ped + 0x47c))->IncrementAngerAtPlayer(2);
 }
 
 // half the time a pause of 0.5..1.5 s, else face the other entity and shake a fist (0x4c5fe0)
@@ -1869,7 +1869,7 @@ void CEventHandler::Response_4c8db0(CEvent* ev, char* other) {
             return;
         }
         case 0x2d6:
-            if (*(CVehicle**)(ped + 0x58c) && (*(CVehicle**)(ped + 0x58c))->Func_70bcd0((CPed*)ped)) {
+            if (*(CVehicle**)(ped + 0x58c) && (*(CVehicle**)(ped + 0x58c))->IsDriver((CPed*)ped)) {
                 m_EventResponseTask = FleeScene_4cca(*(char**)(ped + 0x58c));
                 return;
             }
@@ -1907,7 +1907,7 @@ void CEventHandler::Response_4c8db0(CEvent* ev, char* other) {
                 m_EventResponseTask = FleeCop_4ca(other);
                 return;
             }
-            if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(CVehicle**)(ped + 0x58c) && (*(CVehicle**)(ped + 0x58c))->Func_70bcd0((CPed*)ped)) {
+            if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(CVehicle**)(ped + 0x58c) && (*(CVehicle**)(ped + 0x58c))->IsDriver((CPed*)ped)) {
                 m_EventResponseTask = FleeScene_4cca(*(char**)(ped + 0x58c));
                 return;
             }
@@ -2025,7 +2025,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
                     }
                 }
                 if (e->m_nAnimID == 0xbf || e->m_nAnimID == 0xc0)
-                    e->Func_4bb600(me, 0);
+                    e->ComputeDeathAnim(me, 0);
                 bool melee = (e->m_weaponType >= 0x16 && e->m_weaponType <= 0x21) || e->m_weaponType == 0x26;
                 if (!me->IsPlayer() && by && melee && (by->m_typeStatus & 7) == 3 && (((CPed*)by)->IsPlayer() || *((char*)by + 0x484) == 2))
                     animChosen = Func_6a4e50(me, &i18, &b14);
@@ -2082,7 +2082,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
                 }
             }
             if (e->m_nAnimID == 0xbf)
-                e->Func_4bbb40(me, 0);
+                e->ComputeDamageAnim(me, 0);
             if ((weapon == 0x29 || weapon == 0x2a || weapon == 0x11) && (!(*(CPedIntelligence**)(ped + 0x47c))->GetTaskUseGun() || *((char*)(*(CPedIntelligence**)(ped + 0x47c))->GetTaskUseGun() + 0x10) != 5)) {
                 CTask* t0 = *(CTask**)(*(char**)(ped + 0x47c) + 4);
                 if (t0 && t0->GetTaskType() == 0x107) {
@@ -2208,7 +2208,7 @@ void CEventHandler::ComputeGunAimedAtResponse(CEvent* ev, CTask* active, CTask* 
             m_EventResponseTask = new CTaskComplexReactToGunAimedAt((CPed*)other);
             return;
         case 0x2d6:
-            if (*(CVehicle**)(ped + 0x58c) && (*(CVehicle**)(ped + 0x58c))->Func_70bcd0(me)) {
+            if (*(CVehicle**)(ped + 0x58c) && (*(CVehicle**)(ped + 0x58c))->IsDriver(me)) {
                 m_EventResponseTask = FleeScene_4cca(*(char**)(ped + 0x58c));
                 return;
             }

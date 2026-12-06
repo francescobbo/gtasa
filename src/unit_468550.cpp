@@ -620,7 +620,7 @@ void CRunningScript::SetCharCoordinates(char* ped, CVector pos, bool a, bool b) 
         pos.z += ((CEntity*)ped)->GetDistanceFromCentreOfMassToBase();
     ClearSpaceForMissionEntity_48bfe0(&pos, ped);
     CPedGroup_469* g = FindPedGroupOf(ped);
-    if (g && (char)((CPedGroupMembership*)((char*)g + 8))->Func_6120d0((CPed*)ped) && a) {
+    if (g && (char)((CPedGroupMembership*)((char*)g + 8))->IsLeader((CPed*)ped) && a) {
         ((CPedGroup*)g)->Teleport_613630(&pos);
         return;
     }

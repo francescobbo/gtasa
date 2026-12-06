@@ -50,8 +50,8 @@ public:
     char* GetCustomCarPlateText();                       // 0x4d2c60 the 8-char plate text at +0x28, 0 when empty (name from gta-reversed)
     int Func_4d1e10();                                   // 0x4d1e10 (m_pRwObject is the clump)
     void GetWheelPosn(int i, CVector* out, bool local);   // 0x4d2040 the position of wheel i (the model's, or the world's)
-    int Func_4d2360();                                   // 0x4d2360
-    int Func_4d2440();                                   // 0x4d2440
+    int ChooseComponent();                                   // 0x4d2360 (gta-reversed, by behaviour)
+    int ChooseSecondComponent();                                   // 0x4d2440 (gta-reversed, by behaviour)
     void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int inc); // 0x4d2800 the next colour set, stepping by inc (name from gta-reversed)
     void SetColours(unsigned char a, unsigned char b, unsigned char c, unsigned char d); // 0x4d27b0 (from Object.cpp)
     void SetCustomCarPlateText(const char* name);        // 0x4d2c70 (name from gta-reversed)
@@ -97,7 +97,7 @@ public:
     char field_50;                                       // +0x50 incremented, capped at 120, by 0x422310
     char pad_51[1];
     short field_52;                                      // +0x52 set by 0x5cdc50
-    unsigned field_54;                                   // +0x54 set by 0x5cdc70; the extras rules (Func_4d2360 / Func_4d2440)
+    unsigned field_54;                                   // +0x54 set by 0x5cdc70; the extras rules (ChooseComponent / ChooseSecondComponent)
     float m_fBikeSteerAngle;                             // +0x58 gta-reversed (999.99 until set, Init)
     CVehicleStructure* m_pVehicleStruct;                 // +0x5c gta-reversed
     char pad_60[0x228 - 0x60];

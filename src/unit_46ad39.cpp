@@ -1174,17 +1174,17 @@ void CMissionCleanup::Process() {
     g_bffc44_46d3 = 1;
     g_c41b12_p2 = zero.v;
     g_9435be = 1;
-    gPaths.Func_451680();
-    gPaths.Func_450d00();
-    gPaths.Func_450cb0();
+    gPaths.ReleaseRequestedNodes();
+    gPaths.UnMarkAllRoadNodesAsDontWander();
+    gPaths.TidyUpNodeSwitchesAfterMission();
     Func_45e7a0();
     gCamera.Func_5188d0();
     g_bfc48e_46d3 = 0x310032;
     g_bfc492_46d3 = 0x300003;
     g_bfc48d_46d3 = 0;
     g_bfd138 = 0;
-    gCamera.Func_519b00();
-    gCamera.Func_519710(0);
+    gCamera.InitialiseScriptableComponents();
+    gCamera.ResetDuckingSystem(0);
     g_93f200 = 1.0f;
     g_bfc061 = 0;
     g_9e2306 = 0;
@@ -1289,7 +1289,7 @@ void CMissionCleanup::Process() {
         (pd ? *(char**)pd : 0)[0x1e] &= 0xfe;
         pd = *(char**)(((char*)gPlayerInfos[0].m_ped) + 0x480);
         (pd ? *(char**)pd : 0)[0x1e] &= 0xfb;
-        gPlayerInfos[0].Func_561590(0, 10000.0f);
+        gPlayerInfos[0].MakePlayerSafe(0, 10000.0f);
         SetHelpMessage(0, 1, 0, 0);
     }
     for (int n = 0; n < 0x4b; n++) {
@@ -1731,7 +1731,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 if ((char*)old) {
                     RemoveKeptCar((char*)old);
                     if (((char*)old)[0x4a4] == 2 && g_abbe36_46d3) {
-                        ((CVehicle*)old)->Func_70ffe0(1);
+                        ((CVehicle*)old)->SetVehicleCreatedBy(1);
                         ((char*)old)[0x428] &= 0xf7;
                         MissionCleanUp.Remove(g_abbe44_46d3, 1);
                     }
@@ -1740,7 +1740,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 switch (veh[0x4a4]) {
                     case 1:
                     case 3:
-                        ((CVehicle*)veh)->Func_70ffe0(2);
+                        ((CVehicle*)veh)->SetVehicleCreatedBy(2);
                         g_abbe36_46d3 = 1;
                         MissionCleanUp.Add(g_abbe44_46d3, 1);
                         break;
@@ -1767,7 +1767,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             int p = gScriptParams[0].iParam;
             bool r = false;
             if (*(int*)((char*)gPlayerInfos[p].m_ped + 0x530) == 0x32)
-                r = CPad::GetPad(p)->Func_5508c0();
+                r = CPad::GetPad(p)->GetHorn();
             UpdateCompareFlag(r);
             return 0;
         }
@@ -2066,7 +2066,7 @@ void CPlacedSlotParams::Func_46f1d0(float a0, float a1, float a2, float a3) {
 }
 
 // 0x46f200
-void* CEntity::Func_46f200() {
+void* CEntity::GetModellingMatrix() {
     if (m_rwObject) {
         return *(char**)((char*)m_rwObject + 4) + 0x10;
     }

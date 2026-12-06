@@ -219,7 +219,7 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hi
 // the collision lighting byte of the ground below the node (0x48 when nothing is hit), cached in +8
 // with +9 set
 // 0x706260
-unsigned char CTrainNode::Func_706260() {
+unsigned char CTrainNode::GetLightingFromCollision() {
     if (flags)
         return light;
     CVector p;
@@ -558,8 +558,8 @@ void CTrain::Func_706f90() {
                     this->m_fTrainSpeed = -sp;
                 return;
             }
-            float l1 = Func_5b5f80(n1->Func_706260(), 0.5f);
-            float l2 = Func_5b5f80(n2->Func_706260(), 0.5f);
+            float l1 = Func_5b5f80(n1->GetLightingFromCollision(), 0.5f);
+            float l2 = Func_5b5f80(n2->GetLightingFromCollision(), 0.5f);
             this->m_fContactSurfaceBrightness = (l2 - l1) * f + l1;
         }
         i = next;
@@ -1353,8 +1353,8 @@ void CTrain::ProcessControl() {
     matrix->right = right;
     matrix->up = forward;
     matrix->at = vertical;
-    float light1 = Func_5b5f80(nodes[frontNode].Func_706260(), 0.5f);
-    float light2 = Func_5b5f80(nodes[(frontNode + 1) % count].Func_706260(), 0.5f);
+    float light1 = Func_5b5f80(nodes[frontNode].GetLightingFromCollision(), 0.5f);
+    float light2 = Func_5b5f80(nodes[(frontNode + 1) % count].GetLightingFromCollision(), 0.5f);
     this->m_fContactSurfaceBrightness = light1 + (light2 - light1) * t;
 
     CVector& velocity = train->m_vecMoveSpeed;
@@ -1567,7 +1567,7 @@ void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5)
 bool ProcessVerticalLine(float*, float, void*, void*, bool, bool, bool, bool, bool, bool, void*); // 0x5807f0
 
 // 0x706660
-bool CTrain::Func_706660() {
+bool CTrain::IsInTunnel() {
     int param_1 = (intptr_t)this;
     int iVar1;
     bool bVar2;

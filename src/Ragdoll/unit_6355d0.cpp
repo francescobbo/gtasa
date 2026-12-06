@@ -117,7 +117,7 @@ void IKChain_c::Func_635630() {
 
 // puts the 32 entries (0x58 bytes) on the free list at +0xb0c
 // 0x6359a0
-void IKChain_c::Func_6359a0(int a0) { m_OffsetBone = a0; }
+void IKChain_c::SetOffsetBoneTag(int a0) { m_OffsetBone = a0; }
 
 // 0x6359b0
 void IKChain_c::Func_6359b0(int a0, int a1, int a2) {
@@ -194,7 +194,7 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
 }
 
 // 0x635bc0
-void IKChain_c::Func_635bc0(char c) { ((char*)this)[0x54] = c; }
+void IKChain_c::UpdateTarget(char c) { ((char*)this)[0x54] = c; }
 
 // 0x635c90
 // distance from the first bone's origin (+0x6c..+0x74) to the target (+0x48); stored to *out when given.
@@ -510,7 +510,7 @@ extern float g_946370;            // 0x946370
 float g_ca21d8 = g_946370 * 10.0; // 0xca21d8
 
 // 0x6359e0
-CIKBone* IKChain_c::Func_6359e0(int param_2) {
+CIKBone* IKChain_c::GetBoneNodeFromTag(int param_2) {
     int iVar1;
     CIKBone** piVar2;
 
@@ -529,13 +529,13 @@ CIKBone* IKChain_c::Func_6359e0(int param_2) {
 }
 
 // 0x635ba0
-void IKChain_c::Func_635ba0(int boneId, CVector offset) {
+void IKChain_c::UpdateOffset(int boneId, CVector offset) {
     field_38 = offset;
     m_OffsetBone = boneId;
 }
 
 // 0x636320
-void IKChain_c::Func_636320(int param_2, int param_3, float* param_4, float* param_5) {
+void IKChain_c::GetLimits(int param_2, int param_3, float* param_4, float* param_5) {
     int iVar1;
     CIKBone** piVar2;
 
@@ -557,7 +557,7 @@ LAB_00636348:
 }
 
 // 0x636370
-void IKChain_c::Func_636370(int param_2, int param_3, float param_4, float param_5) {
+void IKChain_c::SetLimits(int param_2, int param_3, float param_4, float param_5) {
     int iVar1;
     CIKBone** piVar2;
 
@@ -579,7 +579,7 @@ LAB_00636398:
 }
 
 // 0x636410
-void IKChain_c::Func_636410(int param_2, float param_3) {
+void IKChain_c::SetBoneSpeed(int param_2, float param_3) {
     int iVar1;
     CIKBone** piVar2;
 
@@ -604,7 +604,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 
 // the chain's target entity (registered as a reference)
 // 0x635b80
-void IKChain_c::Func_635b80(int param_2) {
+void IKChain_c::UpdateEntity(int param_2) {
     m_Target = (CEntity*)param_2;
     if (param_2)
         m_Target->RegisterReference(&m_Target);
@@ -638,7 +638,7 @@ bool CIkMgr::Func_6360e0(CPed* ped, int chain) {
     if (manager) {
         CTaskSimpleIKChain* c = (CTaskSimpleIKChain*)manager->GetTaskAtSlot(chain);
         if (c)
-            return ((IKChain_c*)(intptr_t)c->Func_656090())->Func_635bd0();
+            return ((IKChain_c*)(intptr_t)c->GetIKChain())->Func_635bd0();
     }
     return false;
 }

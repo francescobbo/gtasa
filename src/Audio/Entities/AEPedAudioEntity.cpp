@@ -59,7 +59,7 @@ void CAEPedAudioEntity::Terminate() {
 }
 
 // 0x4ec150
-void CAEPedAudioEntity::Func_4ec150(int ev, float vol, float speed, unsigned char surface) {
+void CAEPedAudioEntity::HandleFootstepEvent(int ev, float vol, float speed, unsigned char surface) {
     short a12 = 0;
     if (PED->m_nPedFlags & 0x200)
         return;
@@ -128,7 +128,7 @@ play:
 }
 
 // 0x4ec590
-void CAEPedAudioEntity::Func_4ec590(int ev, float vol, float speed) {
+void CAEPedAudioEntity::HandleSkateEvent(int ev, float vol, float speed) {
     if (PED->m_nPedFlags & 0x200)
         return;
     vol = (float)gFrontendVolumes[ev] + vol;
@@ -145,7 +145,7 @@ void CAEPedAudioEntity::Func_4ec590(int ev, float vol, float speed) {
 }
 
 // 0x4ec6a0
-void CAEPedAudioEntity::Func_4ec6a0(int ev) {
+void CAEPedAudioEntity::HandleLandingEvent(int ev) {
     short a12 = 0;
     if (PED->m_nPedFlags & 0x200)
         return;
@@ -288,7 +288,7 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
 
 // a weapon reload (bank 0x8f in slot 5): up to two sounds at a delay by event, then a bank 0 one later
 // 0x4ed120
-void CAEPedAudioEntity::Func_4ed120(int ev) {
+void CAEPedAudioEntity::HandlePedJacked(int ev) {
     if (!AEAudioHardware.IsSoundBankLoaded(0x8f, 5)) {
         if (AudioEngine.IsLoadingTuneActive())
             return;
@@ -360,7 +360,7 @@ void CAEPedAudioEntity::Func_4ed120(int ev) {
 
 // the next of five sounds in turn (counter at +0x7e)
 // 0x4ed480
-void CAEPedAudioEntity::Func_4ed480(int ev) {
+void CAEPedAudioEntity::HandleSwimSplash(int ev) {
     if (!AEAudioHardware.IsSoundBankLoaded(0x80, 0x20)) {
         AEAudioHardware.LoadSoundBank(0x80, 0x20);
         return;
@@ -381,7 +381,7 @@ void CAEPedAudioEntity::Func_4ed480(int ev) {
 }
 
 // 0x4ed570
-void CAEPedAudioEntity::Func_4ed570(int ev) {
+void CAEPedAudioEntity::HandleSwimWake(int ev) {
     if (!(short)AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical((short)ev, this, PED)) {
         if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2)) {
             if (AudioEngine.IsLoadingTuneActive())
@@ -607,7 +607,7 @@ check2:
 
 // the three loops (+0x9c..+0xa4) started at the ped (bank slots 0x13, 5, 0) at their lower limits
 // 0x4ed690
-void CAEPedAudioEntity::Func_4ed690() {
+void CAEPedAudioEntity::TurnOnJetPack() {
     if (!PED || m_bJetPackPlaying || m_JetPackSound1 || m_JetPackSound0 || m_JetPackSound2)
         return;
     m_fVolume2 = g_91e7c0; // sits before the field_98 store: the original loads it first
@@ -669,15 +669,15 @@ void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, CEntity* c, int d,
     switch (ev) {
         case 54:
         case 55:
-            Func_4ec150(ev, a, b, (unsigned char)d);
+            HandleFootstepEvent(ev, a, b, (unsigned char)d);
             break;
         case 56:
         case 57:
-            Func_4ec590(ev, a, b);
+            HandleSkateEvent(ev, a, b);
             break;
         case 58:
         case 59:
-            Func_4ec6a0(ev);
+            HandleLandingEvent(ev);
             break;
         case 60:
             Func_4ec820(ev, f, g);
@@ -697,14 +697,14 @@ void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, CEntity* c, int d,
         case 71:
         case 72:
         case 73:
-            Func_4ed120(ev);
+            HandlePedJacked(ev);
             break;
         case 74:
         case 75:
-            Func_4ed480(ev);
+            HandleSwimSplash(ev);
             break;
         case 76:
-            Func_4ed570(ev);
+            HandleSwimWake(ev);
             break;
         case 119: {
             a = (float)gFrontendVolumes[0x77] + a;
@@ -927,7 +927,7 @@ int CAEPedAudioEntity::Initialise(CPed* ped) {
 // the three loops (+0x9c, +0xa0, +0xa4) eased toward their upper (a > 0.5) or lower limits; their speeds
 // from |sin(angle)|
 // 0x4ebbe0
-void CAEPedAudioEntity::Func_4ebbe0(float a, float angle) {
+void CAEPedAudioEntity::UpdateJetPack(float a, float angle) {
     if (!m_bJetPackPlaying || !m_JetPackSound1)
         return;
     CAESound_4fb* s0 = (CAESound_4fb*)m_JetPackSound0;
@@ -956,7 +956,7 @@ void CAEPedAudioEntity::Func_4ebbe0(float a, float angle) {
 }
 
 // 0x4ebe40
-void CAEPedAudioEntity::Func_4ebe40() {
+void CAEPedAudioEntity::StopJetPackSound() {
     if (m_JetPackSound0) {
         ((CAESound_4fb*)m_JetPackSound0)->StopSoundAndForget();
         m_JetPackSound0 = 0;

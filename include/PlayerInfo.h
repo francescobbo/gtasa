@@ -10,34 +10,34 @@ struct CVector;
 class CPlayerInfo {
 public:
     CVector* GetPos(CVector* out);           // 0x560c80  (from unit_443e60.cpp)
-    void Func_560c30(unsigned int* out);     // 0x560c30 out = the +0x44 vector of the player's vehicle (ped driving) or of the ped (no caller; m_ped is read at +0)
-    void Func_561280();                      // 0x561280  (from unit_443e60.cpp)
-    void Func_5612d0();                      // 0x5612d0  (from unit_443e60.cpp)
+    void GetSpeed_Hook(unsigned int* out);     // 0x560c30 out = the +0x44 vector of the player's vehicle (ped driving) or of the ped (no caller; m_ped is read at +0) (gta-reversed, by behaviour)
+    void KillPlayer();                      // 0x561280  (from unit_443e60.cpp) (gta-reversed, by behaviour)
+    void ArrestPlayer();                      // 0x5612d0  (from unit_443e60.cpp) (gta-reversed, by behaviour)
     void Func_561580(char* v);               // 0x561580  (from unit_44a000.cpp)
-    void Func_561590(char on, float radius); // 0x561590  (from unit_46ad39.cpp)
+    void MakePlayerSafe(char on, float radius); // 0x561590  (from unit_46ad39.cpp) (gta-reversed, by behaviour)
     char IsWasted();                         // 0x561250  (from TheScripts.cpp) char: no zero-extension of a bool result
     char IsBusted();                         // 0x561260  (from TheScripts.cpp)
-    char Func_560780();                      // 0x560780  (from Radar.cpp)
-    void Func_560750(CVehicle* v);           // 0x560750  (from unit_661d07.cpp)
+    char IsPlayerInRemoteMode();                      // 0x560780  (from Radar.cpp) (gta-reversed, by behaviour)
+    void SetLastTargetVehicle(CVehicle* v);           // 0x560750  (from unit_661d07.cpp) (gta-reversed, by behaviour)
     void Func_561d40(int i);                 // 0x561d40  (from unit_775da0.cpp)
     bool Func_5ef730();                      // 0x5ef730 save (0x28-byte record, 0x5edf70)
     bool Func_5ef770();                      // 0x5ef770 load (0x5ee030)
-    void Func_5617d0(int a);                 // 0x5617d0
-    void Func_561860(int a);                 // 0x561860
+    void BlowUpRCBuggy(int a);                 // 0x5617d0 (gta-reversed, by behaviour)
+    void AddHealth(int a);                 // 0x561860 (gta-reversed, by behaviour)
     void SetPlayerSkin(char* name);          // 0x5647a0 name from gta-reversed: copies the skin name, drops the old skin texture, loads the new
     void Clear();                            // 0x562170 (from unit_5d7270.cpp)
     unsigned int* Func_462910(const CPlayerInfo* src); // 0x462910 member-wise copy of src (a CPlayerInfo) into this, written as a word copy (src.m_PlayerData: 0x460b10)
     void Func_5626e0(int player);            // 0x5626e0 (from unit_560fe0.cpp, World.cpp 0x57da00)
     CPlayerInfo();                           // 0x5648d0 (from unit_560fe0.cpp)
-    void Func_561310();                      // 0x561310
+    void WorkOutEnergyFromHunger();                      // 0x561310 (gta-reversed, by behaviour)
     void DestroyTexture();                   // 0x561830
-    void Func_5618d0(int a);                 // 0x5618d0
-    __declspec(noinline) void Func_5619e0(); // 0x5619e0
+    void StreamParachuteWeapon(int a);                 // 0x5618d0 (gta-reversed, by behaviour)
+    __declspec(noinline) void GivePlayerParachute(); // 0x5619e0
     __declspec(noinline) void Func_5622f0(class CPtrNode** list, CPed* ped, float x0, float y0, float x1, float y1,
                                           float* bestScore, CVehicle** best); // 0x5622f0
     void EnterExitButton_562(CPed* ped, int player);
     void LoadPlayerSkin();                   // 0x5625d0 (from unit_5d7270.cpp)
-    void Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best); // 0x5607a0
+    void EvaluateCarPosition(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best); // 0x5607a0 (gta-reversed, by behaviour)
     CEntity* Func_5608f0(CPed* ped);                                                           // 0x5608f0 object to pick up in front of the ped
     class CPlayerPed* m_ped;                 // +0x0 (0x5ee890 stores the loaded player ped here)
     CPlayerPedData m_PlayerData;             // +0x4 (0xac bytes; gta-reversed CPlayerInfo::m_PlayerData: the layout up to m_nPlayerState and from m_fCurrentChaseValue on matches 0x190)

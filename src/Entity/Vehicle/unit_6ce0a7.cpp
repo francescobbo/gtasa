@@ -74,7 +74,7 @@ extern float g_94a4b4;  // 0x94a4b4
 // hydraulics: the suspension lines of the slot's col data moved between the normal, raised and per-wheel pumped
 // heights (pad: hop button / stick), with the pump sounds
 // 0x6ce1a0
-void CAutomobile::Func_6ce1a0() {
+void CAutomobile::HydraulicControl() {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
     float wr = mi->m_fWheelSizeFront * 0.5;
     unsigned char st = m_typeStatus >> 3;
@@ -89,7 +89,7 @@ void CAutomobile::Func_6ce1a0() {
         if (g_9e2307)
             return;
     }
-    if (!this->Func_719630())
+    if (!this->GetSpecialColModel())
         return;
     int idx = this->m_vehicleSpecialColIndex;
     char* data = *(char**)((char*)gHydraulicsCol_6ce + idx * 0x30);
@@ -162,7 +162,7 @@ void CAutomobile::Func_6ce1a0() {
     }
     float old[4];
     char* lines = *(char**)(data + 0x10);
-    if (ped && ((CPad*)((CPlayerPed*)ped)->GetPad())->Func_550910()) {
+    if (ped && ((CPad*)((CPlayerPed*)ped)->GetPad())->HornJustDown()) {
         // the hop button: all wheels raised (or back to normal)
         if (this->m_wMiscComponentAngle < 500)
             this->m_wMiscComponentAngle = 500;
@@ -367,7 +367,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     }
     char* colModel = (char*)gModelInfos[model]->m_pColModel; // decomp local_18
     char* cd = *(char**)(colModel + 0x2c);                        // decomp iVar1: vertex and triangle tables
-    if (!this->Func_719630())
+    if (!this->GetSpecialColModel())
         return false;
     int slot = this->m_vehicleSpecialColIndex;
     short* psVar2 = *(short**)((char*)gHydraulicsCol_6ce + slot * 0x30);

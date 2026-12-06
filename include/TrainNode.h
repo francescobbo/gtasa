@@ -4,7 +4,7 @@
 // 5 shorts). The name is gta-reversed's (CTrainNode, the same accessors by behaviour). This was two headers and two
 // names (CTrainNode here, CTrainNode_705 in TrainNode_705.h): one class.
 struct CTrainNode {
-    unsigned char Func_706260();        // 0x706260 lighting below the node (cached)
+    unsigned char GetLightingFromCollision();        // 0x706260 lighting below the node (cached) (gta-reversed, by behaviour)
     void SetX(float v);                 // 0x705580
     void SetY(float v);                 // 0x7055a0
     void SetZ(float v);                 // 0x7055c0

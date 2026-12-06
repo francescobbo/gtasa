@@ -538,7 +538,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
     if (pad->field_10e)
         return false;
     if (instant) {
-        if (pad->Func_550db0(false))
+        if (pad->MeleeAttackJustDown(false))
             return true;
     } else if (!(500.0f < (float)(gTimeMs - startTime)))
         return false;
@@ -995,7 +995,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
             return false;
     }
     CPedGroup* g = FindPedGroupOf(ped);
-    if (g && g->Func_613910(veh))
+    if (g && g->IsAnyoneUsingCar(veh))
         return false;
     if (veh->m_pFire == 0 && veh->m_fHealth > 6e+02f && !veh->IsUpsideDown() && !veh->IsOnItsSide() && Func_677030(veh))
         return true;
@@ -1015,8 +1015,8 @@ bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point) {
     inv.m_ownsAttached = 0;
     InvertMatrix(entity->m_matrix, &inv);
     CVector a, b;
-    a.Func_5b3160(&inv, PosOf_6749((char*)ped));
-    b.Func_5b3160(&inv, point);
+    a.FromMultiply(&inv, PosOf_6749((char*)ped));
+    b.FromMultiply(&inv, point);
     float line[8];
     line[0] = a.x;
     line[1] = a.y;
@@ -1298,10 +1298,10 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
             }
             float rw1[16], rw2[16];
             RtQuat qv, qp, q;
-            vmat.Func_5b23e0(rw1);
+            vmat.CopyToRwMatrix(rw1);
             RtQuatConvertFromMatrix(&qv, rw1);
             CMatrix pmat(*ped->m_matrix);
-            pmat.Func_5b23e0(rw2);
+            pmat.CopyToRwMatrix(rw2);
             RtQuatConvertFromMatrix(&qp, rw2);
             float t = AnimRatio_6749(assoc);
             RtQuatSlerpCache c;
@@ -1314,11 +1314,11 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
             CMatrix vmat(*vehicle->m_matrix);
             float rw1[16], rw2[16];
             RtQuat qv, qp, q;
-            vmat.Func_5b23e0(rw1);
+            vmat.CopyToRwMatrix(rw1);
             RtQuatConvertFromMatrix(&qv, rw1);
             CMatrix pmat(*ped->m_matrix);
             pmat.SetRotateZOnly(ped->m_fCurrentRotation);
-            pmat.Func_5b23e0(rw2);
+            pmat.CopyToRwMatrix(rw2);
             RtQuatConvertFromMatrix(&qp, rw2);
             float t = AnimRatio_6749(assoc);
             RtQuatSlerpCache c;

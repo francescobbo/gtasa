@@ -304,7 +304,7 @@ CTaskSimpleHoldEntity::~CTaskSimpleHoldEntity() {
 }
 
 // 0x6bf8d0
-void CTaskSimpleHoldEntity::Func_6bf8d0() {
+void CTaskSimpleHoldEntity::ReleaseEntity() {
     if (m_pEntityToHold) {
         m_pEntityToHold->CleanUpOldReference((CEntity**)&m_pEntityToHold); // 0x568cf0
         m_pEntityToHold = 0;
@@ -313,7 +313,7 @@ void CTaskSimpleHoldEntity::Func_6bf8d0() {
 }
 
 // 0x6bf8f0
-bool CTaskSimpleHoldEntity::Func_6bf8f0() {
+bool CTaskSimpleHoldEntity::CanThrowEntity() {
     if (m_pEntityToHold && m_bBoneFlags == 16 && m_nBoneFrameId == 6) {
         return true;
     }
@@ -321,7 +321,7 @@ bool CTaskSimpleHoldEntity::Func_6bf8f0() {
 }
 
 // 0x6bf910
-void CTaskSimpleHoldEntity::Func_6bf910(int a0, int a1) {
+void CTaskSimpleHoldEntity::PlayAnim(int a0, int a1) {
     m_nAnimId = a0;
     m_nAnimGroupId = a1;
 }
@@ -405,7 +405,7 @@ short __fastcall Func_550650(void* pad, int); // 0x550650 CPad member
 short __fastcall Func_550700(void* pad, int); // 0x550700 CPad member
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 char __fastcall Func_5511a0(void* pad, int);                                      // 0x5511a0 CPad member
-char __fastcall Func_551220(void* pad, int);                                      // 0x551220 CPad member
+char __fastcall SprintJustDown(void* pad, int);                                      // 0x551220 CPad member (gta-reversed, by behaviour)
 char* __fastcall Func_545010(void* self, int /* unused edx */);                   // 0x545010 (thiscall on the entity)
 
 // 0x6bfd60
@@ -494,7 +494,7 @@ void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
                 } else {
                     angle -= g_8a1fb0;
                 }
-                if (Func_5511a0(pad, 0) != 0 || Func_551220(pad, 0) != 0 ||
+                if (Func_5511a0(pad, 0) != 0 || SprintJustDown(pad, 0) != 0 ||
                     (gLayoutDraft_8a22e0 < fVar11 * fVar3 && gLayoutDraft_8a32e8 < angle - fVar1)) {
                     m_pSubTask->MakeAbortable(p, 1, nullptr);
                     return nullptr;
@@ -587,7 +587,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
             }
         }
         if (ped->GetIntelligence()->GetTaskUseGun() != 0)
-            ((CTaskSimpleUseGun*)(ped->GetIntelligence()->GetTaskUseGun()))->Func_63dcc0(ped);
+            ((CTaskSimpleUseGun*)(ped->GetIntelligence()->GetTaskUseGun()))->ClearAnim(ped);
         if (b == 1) {
             field_18[0] = 1;
             return finish();
@@ -600,7 +600,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
 extern float gTimeStep; // 0xc0fd50 frame time step (declared again below)
 
 // 0x6c06f0
-bool CTaskSimpleDuck::Func_6c06f0(float a, float b) {
+bool CTaskSimpleDuck::ControlDuckMove(float a, float b) {
     field_18[3] = 1;
     if (field_1c != 1.0f && field_1c != -1.0f) {
         float limit = gTimeStep * 0.07000000029802322;
@@ -624,7 +624,7 @@ bool CTaskSimpleDuck::Func_6c06f0(float a, float b) {
 }
 
 // 0x6c07e0
-void CTaskSimpleDuck::Func_6c07e0() {
+void CTaskSimpleDuck::ForceStopMove() {
     field_18[3] = 1;
     field_20 = 0.0f;
 }
@@ -846,13 +846,13 @@ bool CTaskSimpleDuck::ProcessPed(void* p) {
         if (b && b->GetTaskType() != 0x19f)
             b = 0;
         if (b == this && a) {
-            ((CTaskSimpleDuck*)a)->Func_6c0630(ped);
+            ((CTaskSimpleDuck*)a)->AbortBecauseOfOtherDuck(ped);
         } else if (a == this && b) {
             MakeAbortable(ped, 1, 0);
             return false;
         }
         if (ped->GetIntelligence()->GetTaskUseGun())
-            ((CTaskSimpleUseGun*)(ped->GetIntelligence()->GetTaskUseGun()))->Func_63dcc0(ped);
+            ((CTaskSimpleUseGun*)(ped->GetIntelligence()->GetTaskUseGun()))->ClearAnim(ped);
         ped->m_nPedFlags |= 0x4000000;
         field_18[2] = 0;
     } else if (!(ped->m_nPedFlags & 0x4000000)) {
@@ -943,7 +943,7 @@ CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 // or for fixed objects) or just put down; a player's drop of a +0x140 0x2000 object makes a quiet
 // sound (60)
 // 0x6c16e0
-void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
+void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
     if (!m_pEntityToHold)
         return;
     m_pEntityToHold->m_flags |= 1;
@@ -1089,7 +1089,7 @@ bool CTaskSimpleHoldEntity::MakeAbortable(void* ped, int prio, void* ev) {
             m_pAnimBlendAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             m_pAnimBlendAssociation = 0;
         }
-        Func_6c16e0((CPed*)ped, true);
+        DropEntity((CPed*)ped, true);
         m_bEntityDropped = 1;
         return true;
     }
@@ -1120,7 +1120,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
                 m_nAnimId = 0x13f;
                 m_nAnimGroupId = h->m_nAnimGroupId;
                 Func_6c1a40(ped);
-                h->Func_6bf8d0();
+                h->ReleaseEntity();
             } else
                 m_bEntityDropped = 1;
         }
@@ -1149,14 +1149,14 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
         if (!m_pAnimBlendAssociation)
             Func_6c15d0(ped);
         else if (m_pAnimBlendAssociation->blendDelta < 0.0f && !m_bDisallowDroppingOnAnimEnd)
-            Func_6c16e0(ped, true);
+            DropEntity(ped, true);
     }
     if (!m_pEntityToHold)
         return false;
     switch (GetTaskType()) {
         case 0x133: {
             int a = m_nAnimGroupId;
-            if ((a == 0x51 || a == 0x52 || a == 0x53) && ped->IsPlayer() && ((CPad*)((CPlayerPed*)ped)->GetPad())->Func_550b30()) {
+            if ((a == 0x51 || a == 0x52 || a == 0x53) && ped->IsPlayer() && ((CPad*)((CPlayerPed*)ped)->GetPad())->ExitVehicleJustDown()) {
                 void* m = CTask::operator new(0x40);
                 CTask* t = m ? (CTask*)((CTaskSimplePutDownEntity*)m)->Func_6bfb90() : 0;
                 CEventScriptCommand ev(3, t, false);
@@ -1220,7 +1220,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
     } else if (GetTaskType() == 0x135 && !m_bEntityRequiresProcessing) {
         if (!m_pAnimBlendAssociation || f3c < m_pAnimBlendAssociation->currentTime) {
             if (m_pEntityToHold)
-                Func_6c16e0(ped, false);
+                DropEntity(ped, false);
             return false;
         }
     }
@@ -1318,7 +1318,7 @@ void CTaskSimpleDuck::Func_6c07f0(unsigned char param_2, char param_3) {
 }
 
 // 0x6c0820
-unsigned char CTaskSimpleDuck::Func_6c0820(char param_2) {
+unsigned char CTaskSimpleDuck::SetControlType(char param_2) {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
@@ -1680,7 +1680,7 @@ bool CTaskSimpleShakeFist::MakeAbortable(void* param_2, int param_3, void* unuse
 }
 
 // 0x6c0630
-void CTaskSimpleDuck::Func_6c0630(CPed* unused0) {
+void CTaskSimpleDuck::AbortBecauseOfOtherDuck(CPed* unused0) {
     int param_1 = (intptr_t)this;
     if (this->m_DuckAnim != 0) {
         this->m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);

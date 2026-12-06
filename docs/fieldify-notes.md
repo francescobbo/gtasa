@@ -20,7 +20,7 @@ fieldify --retyped: 82 fields / 522 sites -> 0 pointer fields declared int, exce
 Commits a00194c (40 scalar fields, tools/retype_fields.py), 0fca3ba (pad/array pointer slots), and the CPed arrays below.
 - CVehicle::m_hornTimer is NOT a pointer (decremented: a counter); the tool now skips any field with ++/--/compound use.
 - CPed::field_460 is a one-byte char; the EventHandler.cpp reads were CVehicle::m_driver through `other` (a vehicle).
-- CPed::field_488 -> void* field_488[19] (19 bone-frame pointers), CPed::field_4f4 -> field_4f4/4f8/4fc/500 (pointers),
+- CPed::field_488 -> void* field_488[19] (19 bone-frame pointers), CPed::m_pWeaponObject -> field_4f4/4f8/4fc/500 (pointers),
   field_504/508 (shorts): sizes unchanged on 32-bit.
 - Ped.cpp: `for (k < 6) ((int*)&field_4f4)[k] = 0;` clears the six dwords: a 32-bit layout assumption (on 64-bit the pointer
   fields are 8 bytes). Left in loop form because the byte-identical codegen needs it.

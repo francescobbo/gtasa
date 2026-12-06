@@ -1761,7 +1761,7 @@ extern unsigned short gModelId_93ff78; // 0x93ff78
 // 0x40c670
 void StreamWantedAndZoneModels_40c670() {
     StreamCopModels_40a5e0(g_c3099c);
-    if (((CWanted*)FindPlayerWanted(-1))->Func_57b0a0()) {
+    if (((CWanted*)FindPlayerWanted(-1))->AreSwatRequired()) {
         RequestModel_408b00(0x1ab, 2);
         RequestModel_408b00(0x11d, 2);
     } else {
@@ -1769,7 +1769,7 @@ void StreamWantedAndZoneModels_40c670() {
         if (gStreamingInfo[427].loadState != 1)
             SetModelIsDeletable_40a060(0x11d);
     }
-    if (((CWanted*)FindPlayerWanted(-1))->Func_57b0c0()) {
+    if (((CWanted*)FindPlayerWanted(-1))->AreFbiRequired()) {
         RequestModel_408b00(0x1ea, 2);
         RequestModel_408b00(0x11e, 2);
     } else {
@@ -1777,7 +1777,7 @@ void StreamWantedAndZoneModels_40c670() {
         if (gStreamingInfo[490].loadState != 1)
             SetModelIsDeletable_40a060(0x11e);
     }
-    if (((CWanted*)FindPlayerWanted(-1))->Func_57b0e0()) {
+    if (((CWanted*)FindPlayerWanted(-1))->AreArmyRequired()) {
         RequestModel_408b00(0x1b0, 2);
         RequestModel_408b00(0x1b1, 2);
         RequestModel_408b00(0x11f, 2);
@@ -1787,9 +1787,9 @@ void StreamWantedAndZoneModels_40c670() {
         if (gStreamingInfo[433].loadState != 1 && gStreamingInfo[432].loadState != 1)
             SetModelIsDeletable_40a060(0x11f);
     }
-    if (((CWanted*)FindPlayerWanted(-1))->Func_57b100() > 0) {
+    if (((CWanted*)FindPlayerWanted(-1))->NumOfHelisRequired() > 0) {
         RequestModel_408b00(0x1f1, 2);
-        if (((CWanted*)FindPlayerWanted(-1))->Func_57b100() > 1 && g_c0fee4)
+        if (((CWanted*)FindPlayerWanted(-1))->NumOfHelisRequired() > 1 && g_c0fee4)
             RequestModel_408b00(0x1e8, 2);
         else
             SetModelIsDeletable_40a060(0x1e8);
@@ -2345,7 +2345,7 @@ void Update() {
     gNumRequests_40f8_copy = gNumRequests;
     if (gUserPause || gCodePause)
         return;
-    float h = gCamera.Func_521af0(0);
+    float h = gCamera.CalculateGroundHeight(0);
     h = CamPos_40f8()->z - h;
     if (!gIplLoadingDisabled && !g_c07783) {
         if (h < 50.0f) {
@@ -2357,7 +2357,7 @@ void Update() {
     if ((gFrameCounter & 0x7f) == 0x6a) {
         g_9dd098 = 0;
         if (CamPos_40f8()->z < 500.0f)
-            g_9dd098 = gPaths.Func_4549a0(*CamPos_40f8(), 80.0f);
+            g_9dd098 = gPaths.IsWaterNodeNearby(*CamPos_40f8(), 80.0f);
     }
     CVector tmp;
     if (!gIplLoadingDisabled && !g_bd6f3e_40f8 && gCurrArea == 0 && gReplayMode != 1 && h < 50.0f) {
@@ -2643,7 +2643,7 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
             return true;
         }
     }
-    if (CamPos_40f8()->z - gCamera.Func_521af0(0) > 50.0) {
+    if (CamPos_40f8()->z - gCamera.CalculateGroundHeight(0) > 50.0) {
         if (gNumPedModels >= 5 && RemoveLoadedPed_40c1c0())
             return true;
         if (gLoadedVehicles_95c80c.CountMembers() >= 5 && RemoveLoadedVehicle_40d220())
@@ -2736,7 +2736,7 @@ void DeleteRwObjectsInList_407d10(CPtrNode** list, int x, int y) {
     for (CPtrNode* n = *list; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
-        if ((x < 0 || e->Func_5429a0(x, y)) && !(e->m_flags & 0x2400))
+        if ((x < 0 || e->LivesInThisNonOverlapSector(x, y)) && !(e->m_flags & 0x2400))
             e->DeleteRwObject();
     }
 }
@@ -3095,7 +3095,7 @@ extern char g_9dd09b_40f7; // 0x9dd09b
 // (their names cleared)
 // 0x40f760
 void RemoveAllStreamedModels_40f760() {
-    gStreamedScripts_407.Func_475e90();
+    gStreamedScripts_407.ReInitialise();
     RemoveRequestedModels();
     DeleteAllRwObjects_409450();
     RemoveUnusedModels_40e150();

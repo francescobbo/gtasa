@@ -272,11 +272,11 @@ void CAEGlobalWeaponAudioEntity::AddAudioEvent(int event, int a1, int a2) {
     switch (event) {
         case 0x91:
         case 0x95:
-            Func_510610(a1, (CEntity*)a2, event);
+            WeaponFire(a1, (CEntity*)a2, event);
             return;
         case 0x92:
         case 0x93:
-            Func_50ebf0(a1, (CEntity*)a2, event);
+            WeaponReload(a1, (CEntity*)a2, event);
             return;
         case 0x94:
             ProjectileFire(a1, a2, event);

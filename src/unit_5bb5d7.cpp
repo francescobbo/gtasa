@@ -1010,7 +1010,7 @@ void Func_5bea30(int a0) {
 }
 
 // 0x5bea70
-void Func_5bea70(int a0) { g_c4ece4.Func_5c05c0(a0); }
+void Func_5bea70(int a0) { g_c4ece4.ReduceBranches(a0); }
 
 extern int g_c4ed10; // 0xc4ed10
 
@@ -1451,7 +1451,7 @@ void Func_5bf5e0(int* param_1, int param_2) {
             pbVar7 = pbVar7 + 1;
         } while (iVar6 < *(int*)(iVar2 + 0x10) * *(int*)(iVar2 + 0x18));
     }
-    g_c4ece4.Func_5c05c0(0x100 - param_2);
+    g_c4ece4.ReduceBranches(0x100 - param_2);
     g_c4ece4.FillPalette((intptr_t)gColPluginBuf.bytes);
     iVar6 = 0;
     if (0 < *(int*)(iVar2 + 0x10) * *(int*)(iVar2 + 0x18)) {
@@ -1460,7 +1460,7 @@ void Func_5bf5e0(int* param_1, int param_2) {
             if (((unsigned char*)puVar4)[(unsigned)*local_8 * 4 + 3] == 0)
                 bVar3 = 0;
             else
-                bVar3 = (unsigned char)g_c4ece4.Func_5bff90(((unsigned char*)puVar1)[0],
+                bVar3 = (unsigned char)g_c4ece4.FindNearestColour(((unsigned char*)puVar1)[0],
                                                             ((unsigned char*)puVar1)[1],
                                                             ((unsigned char*)puVar1)[2]);
             *local_8 = bVar3;

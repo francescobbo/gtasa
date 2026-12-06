@@ -9,7 +9,7 @@ extern int g_c4ed28;                 // 0xc4ed28 the smallest colour count of a 
 extern COctTreeBase* g_c4ed2c;       // 0xc4ed2c the merge candidate
 
 // the octree node pool is gOctTreePool (OctTree.h; 0x28-byte slots whose objects get the COctTree vtable
-// 0x8b20ac, see Func_5c0280); a second Flush instance of another pool type also frees its arrays with the
+// 0x8b20ac, see RemoveChildren); a second Flush instance of another pool type also frees its arrays with the
 // scalar operator delete (see Pool.h).
 struct PoolSlot_5c0050;
 template <>
@@ -18,7 +18,7 @@ struct PoolFreesScalar<PoolSlot_5c0050> {
 };
 
 // 0x5bfb40
-int COctTree::Func_5bfb40() {
+int COctTree::NoOfChildren() {
     if (m_aChildrens[7] >= 0) {
         return (m_aChildrens[6] >= 0   ? (m_aChildrens[5] >= 0   ? (m_aChildrens[4] >= 0   ? (m_aChildrens[3] >= 0   ? (m_aChildrens[2] >= 0   ? (m_aChildrens[1] >= 0 ? (m_aChildrens[0] >= 0 ? 1 : 0) + 1 : m_aChildrens[0] >= 0 ? 1
                                                                                                                                                                                            : 0) +
@@ -285,7 +285,7 @@ int COctTreeBase::Func_5c0000(int a0) {
 template void ObjectPool<PoolSlot_5c0050>::Flush();
 
 // 0x5c0280
-void COctTree::Func_5c0280() {
+void COctTree::RemoveChildren() {
     short* psVar5 = m_aChildrens;
     int iVar4 = 8;
     do {
@@ -344,7 +344,7 @@ COctTree* COctTree::Func_5c0230(unsigned char f) {
 }
 
 // 0x5bfdb0
-void COctTree::Func_5bfdb0() {
+void COctTree::ReduceTree() {
     short sVar1;
     int iVar2;
     COctTree* node;
@@ -363,7 +363,7 @@ void COctTree::Func_5bfdb0() {
             if (-1 < sVar1) {
                 iVar2 = iVar2 + 1;
                 node = gOctTreePool.GetAt(sVar1);
-                node->Func_5bfdb0(); // sic: a null node (a free slot) is dereferenced
+                node->ReduceTree(); // sic: a null node (a free slot) is dereferenced
                 local_8 = local_8 + node->m_nLevel;
             }
             psVar4 = psVar4 + 1;
@@ -456,7 +456,7 @@ bool COctTree::InsertTree(int p0, int p1, int p2) {
     if (g_c4ed34 == 8 || m_bLastStep == 1) {
         g_c4ed34 = 0;
         m_bLastStep = 1;
-        Func_5c0280();
+        RemoveChildren();
         return m_nLevel == 1;
     }
     COctTree* obj;
@@ -480,7 +480,7 @@ bool COctTree::InsertTree(int p0, int p1, int p2) {
 }
 
 // 0x5bff90
-int COctTree::Func_5bff90(unsigned char a0, unsigned char a1, unsigned char a2) {
+int COctTree::FindNearestColour(unsigned char a0, unsigned char a1, unsigned char a2) {
     COctTree* node = this;
     while (node->m_bLastStep == 0) {
         int i = ((a0 >> 5) & 4) + ((a1 >> 6) & 2) + (a2 >> 7);

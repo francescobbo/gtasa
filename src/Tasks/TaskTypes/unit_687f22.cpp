@@ -12,7 +12,7 @@ extern float g_ca6480; // 0xca6480
 extern int g_ca6484;   // 0xca6484
 
 // 0x687f30
-void CTaskComplexTrackEntity::Func_687f30(int a0, int a1, int a2) {
+void CTaskComplexTrackEntity::SetOffsetPos(int a0, int a1, int a2) {
     *(int*)&field_10.x = a0; // sic: the original stores the dwords (0x687f30 matches)
     *(int*)&field_10.y = a1; // sic
     *(int*)&field_10.z = a2; // sic

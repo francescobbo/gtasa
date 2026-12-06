@@ -31,11 +31,11 @@ public:
     void SetComponentVisibility(void* frame, int variant);                                                     // 0x70c870
     void SetRopeType(unsigned char value);                                                          // 0x70dd90 (name from the field it sets, gta-reversed m_ropeType)
     void Func_70deb0();                                                                             // 0x70deb0
-    void Func_70def0();                                                                             // 0x70def0
-    void Func_70df10(CEntity* entity); // 0x70df10 (this: the record for key this + 0x1d, handed the entity)
-    CEntity* Func_70df40();                                                                         // 0x70df40
-    void Func_70df80(float value);                                                                  // 0x70df80
-    float Func_70e070();                                                                            // 0x70e070
+    void ReleasePickedUpEntityWithWinch();                                                                             // 0x70def0 (gta-reversed, by behaviour)
+    void PickUpEntityWithWinch(CEntity* entity); // 0x70df10 (this: the record for key this + 0x1d, handed the entity) (gta-reversed, by behaviour)
+    CEntity* QueryPickedUpEntityWithWinch();                                                                         // 0x70df40 (gta-reversed, by behaviour)
+    void SetRopeHeightForHeli(float value);                                                                  // 0x70df80 (gta-reversed, by behaviour)
+    float GetPlaneGunsAutoAimAngle();                                                                            // 0x70e070 (gta-reversed, by behaviour)
     bool PassengerMatchesModel_70bc90(int model);                                                   // 0x70bc90
     CVehicle(unsigned char createdBy);                                                              // 0x710170
     bool Func_70b3a0(CPed* p);                                                                      // 0x70b3a0
@@ -51,12 +51,12 @@ public:
     void ProcessSirenAndHorn(bool enabled);                                                         // 0x71ab90
     void Func_70bd20();                                                                             // 0x70bd20 (Boat's call on this; Bike, Heli, Plane declare it too)
     void KillPedsGettingInVehicle();                                                                // 0x712320 peds walking up to enter this vehicle (tasks 0x2bc / 0x2bd) get a damage event 0x33; name from gta-reversed CVehicle::KillPedsGettingInVehicle (same pool loop); defined as DraftFunc_70ad60_712320 in Vehicle.cpp
-    void Func_715b80(void* frame, int axis, float angle, bool a3);                                  // 0x715b80 a component's rotation (Boat's call on this)
+    void SetComponentRotation(void* frame, int axis, float angle, bool a3);                                  // 0x715b80 a component's rotation (Boat's call on this) (gta-reversed, by behaviour)
     void ProcessDelayedExplosion();                                                                 // 0x70b320 (name from Bike.h; CVehicle member: bomb timer +0x4de)
     void UpdateClumpAlpha();                                                                        // 0x70cb20
     void UpdatePassengerList();                                                                             // 0x70cb80
     int HasActiveAlarm();                                                                           // 0x5005e0
-    float Func_70b200(int type, CVector* a, CVector* b, float c);                                   // 0x70b200 (from Automobile.cpp)
+    float ProcessWheelRotation(int type, CVector* a, CVector* b, float c);                                   // 0x70b200 (from Automobile.cpp) (gta-reversed, by behaviour)
     int Func_718b30(int a0, int dmgState, float a2, float speed, void* colPoint, CVector* pos, float side, int wheel, int a8, char* a9, int state); // 0x718b30 a wheel's skid marks / smoke (from Automobile.cpp)
     void Func_7181a0();                                                                             // 0x7181a0 (from Automobile.cpp)
     void Func_718490();                                                                             // 0x718490 (from Automobile.cpp)
@@ -136,19 +136,19 @@ public:
     void ChangeLawEnforcerState(int a);                                                                    // 0x70c480  (from TheScripts.cpp)
     int Func_71d740(int a);                                                                     // 0x71d740  (from unit_427520.cpp) returns the replaced upgrade (the eax it leaves; the script 0x6e7 stores it)
     int GetRemapIndex();                                                                        // 0x70a9c0  (from unit_44a000.cpp)
-    void Func_70aa60(int a);                                                                    // 0x70aa60  (from unit_44a000.cpp)
-    void Func_70aa10(int a);                                                                    // 0x70aa10  (from unit_70a21d.cpp)
+    void SetRemap(int a);                                                                    // 0x70aa60  (from unit_44a000.cpp) (gta-reversed, by behaviour)
+    void SetRemapTexDictionary(int a);                                                                    // 0x70aa10  (from unit_70a21d.cpp) (gta-reversed, by behaviour)
     char CanBeDeleted();                                                                        // 0x70b150  (from TheScripts.cpp)
-    bool Func_70b0a0(char* modelInfo);                                                          // 0x70b0a0  (from Vehicle.cpp)
-    void Func_70dcb0();                                                                         // 0x70dcb0  (from Vehicle.cpp)
+    bool CustomCarPlate_TextureCreate(char* modelInfo);                                                          // 0x70b0a0  (from Vehicle.cpp) (gta-reversed, by behaviour)
+    void RemoveAllUpgrades();                                                                         // 0x70dcb0  (from Vehicle.cpp) (gta-reversed, by behaviour)
     void UpdatePreviousDriver();                                                                // 0x70c6d0
-    void Func_710560();                                                                        // 0x710560  (from Vehicle.cpp)
-    void Func_710d00(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels, float thrust, float brake, float adhesion, unsigned char wheel, float* unused, int* state, short surface); // 0x710d00  (from Vehicle.cpp)
+    void SetupRender();                                                                        // 0x710560  (from Vehicle.cpp) (gta-reversed, by behaviour)
+    void ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels, float thrust, float brake, float adhesion, unsigned char wheel, float* unused, int* state, short surface); // 0x710d00  (from Vehicle.cpp) (gta-reversed, by behaviour)
     void ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels, float thrust, float brake, float adhesion, float sideGrip, char flag, float* rotationSpeed, int* state, int wheelMode, short surface); // 0x711490  (from Vehicle.cpp)
     void UpdateDirt(void* point);                                                               // 0x70cd90  (from Vehicle.cpp)
     int AddSurfaceParticles(void* point, int slow, int force, bool wet);                        // 0x70cf00  (from Vehicle.cpp)
     void PreRenderOccupants();                                                                  // 0x70e020  (from Vehicle.cpp)
-    void Func_70dfc0();                                                                         // 0x70dfc0  (from Vehicle.cpp)
+    void RenderDriverAndPassengers();                                                                         // 0x70dfc0  (from Vehicle.cpp) (gta-reversed, by behaviour)
     bool Func_70f900();                                                                         // 0x70f900  (from Vehicle.cpp)
     int Func_70a8b0();                                                                          // 0x70a8b0 (no caller: m_fDirtLevel truncated, & 0xf)
     void Func_449f00(float v);                                                                  // 0x449f00 (no caller: sets m_fDirtLevel)
@@ -158,47 +158,47 @@ public:
     void* CreateReplacementAtomic(char* model, void* parent, unsigned flags, bool damaged, bool keepFrame); // 0x70d8a0  (from Vehicle.cpp)
     void AddReplacementUpgrade(int model, int node);                                                      // 0x70d9c0  (from Vehicle.cpp)
     void AddUpgrade(int model, int node);                                                      // 0x719c90  (from Vehicle.cpp)
-    bool Func_70bc60(CPed* ped);                                                                // 0x70bc60 ped is one of the passengers  (from unit_664260.cpp)
-    bool Func_70bcd0(CPed* ped);                                                                // 0x70bcd0  (from unit_664260.cpp)
+    bool IsPassenger(CPed* ped);                                                                // 0x70bc60 ped is one of the passengers  (from unit_664260.cpp) (gta-reversed, by behaviour)
+    bool IsDriver(CPed* ped);                                                                // 0x70bcd0  (from unit_664260.cpp) (gta-reversed, by behaviour)
     void ClearGettingOutFlags(int door);                                                                 // 0x70d1f0  (from unit_664260.cpp)
     void SetWindowOpenFlag(int window);                                                               // 0x70d210  (from unit_66668a.cpp)
     void ClearWindowOpenFlag(int window);                                                               // 0x70d240  (from unit_66668a.cpp)
-    bool Func_70ff60(CPed* ped);                                                                // 0x70ff60  (from unit_66668a.cpp)
+    bool CanPedLeanOut(CPed* ped);                                                                // 0x70ff60  (from unit_66668a.cpp) (gta-reversed, by behaviour)
     void* SetUpDriver(int pedType, int a, int b);                                               // 0x70bab0  (from CarCtrl.cpp)
     CPed* SetupPassenger(int seat, int pedType, int a, int b);                                  // 0x70bb00  (from CarCtrl.cpp)
-    void Func_70ab20();                                                                         // 0x70ab20  (from unit_427520.cpp)
+    void UpdateLightingFromStoredPolys();                                                                         // 0x70ab20  (from unit_427520.cpp) (gta-reversed, by behaviour)
     void UpdateFromWheels();                                                                    // 0x70ab50  (from unit_70a21d.cpp)
-    void Func_70acd0();                                                                         // 0x70acd0  (from unit_70a21d.cpp)
-    void Func_70ffe0(int a);                                                                    // 0x70ffe0  (from unit_443e60.cpp)
+    void ResetAfterRender();                                                                         // 0x70acd0  (from unit_70a21d.cpp) (gta-reversed, by behaviour)
+    void SetVehicleCreatedBy(int a);                                                                    // 0x70ffe0  (from unit_443e60.cpp) (gta-reversed, by behaviour)
     void Func_71d8c0();                                                                         // 0x71d8c0  (from unit_44a000.cpp)
     char IsSphereTouchingVehicle(float x, float y, float z, float r);                           // 0x7125c0  (from unit_458e20.cpp)
     CPed* PickRandomPassenger();                                                                        // 0x70cbb0  (from TheScripts.cpp)
     void SetGettingInFlags(unsigned char mask);                                                       // 0x70d1b0  (from Vehicle.cpp)
     void SetGettingOutFlags(int mask);                                                                 // 0x70d1c0  (from Vehicle.cpp)
-    void Func_70ab00(unsigned char a);                                                          // 0x70ab00  (from unit_6f3e47.cpp)
-    bool Func_70b260(CEntity* by, int weapon, char* out);                                       // 0x70b260  (from Automobile.cpp)
-    void Func_70f7b0(CPed* p);                                                                  // 0x70f7b0  (from Automobile.cpp)
+    void SetCollisionLighting(unsigned char a);                                                          // 0x70ab00  (from unit_6f3e47.cpp) (gta-reversed, by behaviour)
+    bool CanVehicleBeDamaged(CEntity* by, int weapon, char* out);                                       // 0x70b260  (from Automobile.cpp) (gta-reversed, by behaviour)
+    void ReactToVehicleDamage(CPed* p);                                                                  // 0x70f7b0  (from Automobile.cpp) (gta-reversed, by behaviour)
     bool Func_70d3a0(unsigned int param_2, int param_3);                                        // 0x70d3a0 (moved from the CDraft_70ad60 bucket: its caller 0x719ba0 is a CVehicle method, it calls CVehicle::SetupSuspensionLines on this and reads +0x48b)
-    void Func_70dbf0(unsigned int param_2);                                                     // 0x70dbf0 (moved from the bucket: the same caller 0x719ba0; reads the clump +0x18 and model +0x22 only)
-    void Func_717310(float param_2);                                                            // 0x717310 (moved from the bucket: CBoat's 0x6f3a90 family calls it on this; reads +0x3ba, +0x44..0x4c)
+    void RemoveReplacementUpgrade(unsigned int param_2);                                                     // 0x70dbf0 (moved from the bucket: the same caller 0x719ba0; reads the clump +0x18 and model +0x22 only) (gta-reversed, by behaviour)
+    void DoBoatSplashes(float param_2);                                                            // 0x717310 (moved from the bucket: CBoat's 0x6f3a90 family calls it on this; reads +0x3ba, +0x44..0x4c) (gta-reversed, by behaviour)
     int Func_71df20(unsigned char param_2);                                                     // 0x71df20 (moved from the bucket: CVehicle vtable slot 0, the scalar deleting destructor; calls ~CVehicle and frees the pool slot)
     void ProcessBoatControl(void* flyingHandling, float* a, bool b, bool c);                    // 0x715e30 (both flags tested as bytes); name: gta-reversed CVehicle::ProcessBoatControl(tBoatHandlingData*, float* lastWaterImmersionDepth, bool collidedWithWorld, bool postCollision); a CVehicle member (E0: same unit, +0x388/+0x494../+0x460)
     void UpdateTrailerLink(char a0, char a1);                                                   // 0x719ed0  name: gta-reversed CVehicle::UpdateTrailerLink(bool applyFullVelocityAtHookUp, bool applyDistToSpeed); the towed vehicle's side
     void UpdateTractorLink(char a0, char a1);                                                   // 0x71a2c0  name: gta-reversed CVehicle::UpdateTractorLink(bool, bool); the towing vehicle's side
-    void Func_70e250(float a0);                                                                 // 0x70e250
-    long double Func_70e300();                                                                  // 0x70e300 the firing multiplier of a plane or heli (1 for other types)
-    unsigned int Func_70e790(int a0);                                                           // 0x70e790
-    void Func_70ecb0(void* a0, void* a1, unsigned int* a2, int a3);                             // 0x70ecb0
+    void SetFiringRateMultiplier(float a0);                                                                 // 0x70e250 (gta-reversed, by behaviour)
+    long double GetFiringRateMultiplier();                                                                  // 0x70e300 the firing multiplier of a plane or heli (1 for other types) (gta-reversed, by behaviour)
+    unsigned int GetPlaneOrdnanceRateOfFire(int a0);                                                           // 0x70e790 (gta-reversed, by behaviour)
+    void DoPlaneGunFireFX(void* a0, void* a1, unsigned int* a2, int a3);                             // 0x70ecb0 (gta-reversed, by behaviour)
     void Func_70f430(int a0, char a1);                                                          // 0x70f430
-    void Func_711d10(CEntity* a0, int a1, float a2, CVector at);              // 0x711d10
-    void Func_775260();                                                       // 0x775260 the drive-by of the player driver (from unit_768cb0.cpp)
+    void InflictDamage(CEntity* a0, int a1, float a2, CVector at);              // 0x711d10 (gta-reversed, by behaviour)
+    void DoDriveByShootings();                                                       // 0x775260 the drive-by of the player driver (from unit_768cb0.cpp) (gta-reversed, by behaviour)
     void Func_7712e0();                                                       // 0x7712e0 (fires the vehicle's weapon: from unit_768cb0.cpp)
     void Func_772770();                                                       // 0x772770 the fire button while the camera is in mode 3 (from unit_768cb0.cpp)
     unsigned char Func_711c40(float x, float y);                                                // 0x711c40 the wheel nearest (x, y)
-    unsigned int Func_715180(class CPtrList* sectorList, int colModel, float* a, float b, float c); // 0x715180 collides this with the entities of one sector list (body: Vehicle.cpp; the caller 0x71d3a0 passes the scratch col model 0xcb93f8)
+    unsigned int BladeColSectorList(class CPtrList* sectorList, int colModel, float* a, float b, float c); // 0x715180 collides this with the entities of one sector list (body: Vehicle.cpp; the caller 0x71d3a0 passes the scratch col model 0xcb93f8) (gta-reversed, by behaviour)
     void Func_719ba0(int a0);                                                                   // 0x719ba0
-    bool Func_719630();                                                                                 // 0x719630
-    int Func_71a660(unsigned int a0);                                                           // 0x71a660
+    bool GetSpecialColModel();                                                                                 // 0x719630 (gta-reversed, by behaviour)
+    int ScanAndMarkTargetForHeatSeekingMissile(unsigned int a0);                                                           // 0x71a660 (gta-reversed, by behaviour)
     void Func_71a820(unsigned int a0, int a1, char a2);                                         // 0x71a820
     void Func_71cd90(char a0);                                                                  // 0x71cd90
     void Func_41cc90(char a0);                                                                  // 0x41cc90 engine on/off (bit 0x10 of +0x428 unless +0x42d&2)
@@ -208,7 +208,7 @@ public:
     void Func_421f90(char v);                                                                   // 0x421f90 bit 5 of the flag byte at +0x428 = v
     float* Func_70e4d0(float* a0, int a1);                                                      // 0x70e4d0
     float* Func_70e8c0(float* a0, int a1);                                                      // 0x70e8c0
-    void Func_70eb20(char a0, int a1);                                                          // 0x70eb20
+    void SelectPlaneWeapon(char a0, int a1);                                                          // 0x70eb20 (gta-reversed, by behaviour)
     void Func_71aa30(int a0, char a1);                                                          // 0x71aa30
     int Func_71daa0(unsigned char* a0, unsigned int* a1);                                       // 0x71daa0
     void Func_71dfd0();                                                                         // 0x71dfd0

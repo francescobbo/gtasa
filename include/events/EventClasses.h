@@ -182,8 +182,8 @@ public:
     void Func_4b5590(int* out);                                                                             // 0x4b5590
     bool Func_4b5430(CEvent* other);                                                                        // 0x4b5430 (4c95e0: other is the handler's current damage event)
     void Func_4bb5c0(CPed* ped);                                                                            // 0x4bb5c0
-    void Func_4bb600(CPed* ped, int a);                                                                     // 0x4bb600
-    void Func_4bbb40(CPed* ped, int a);                                                                     // 0x4bbb40
+    void ComputeDeathAnim(CPed* ped, int a);                                                                     // 0x4bb600 (gta-reversed, by behaviour)
+    void ComputeDamageAnim(CPed* ped, int a);                                                                     // 0x4bbb40 (gta-reversed, by behaviour)
     ~CEventDamage();
     int GetEventType();
     int GetEventPriority();
@@ -347,7 +347,7 @@ public:
     CEvent* Clone();                   // 0x4bfa70
     bool AffectsPedGroup(void* group); // 0x4b5910
     float GetLocalSoundLevel();
-    bool Func_4b5930(CEvent* other); // 0x4b5930 (inner event type checks)
+    bool BaseEventTakesPriorityOverBaseEvent(CEvent* other); // 0x4b5930 (inner event type checks) (gta-reversed, by behaviour)
     CPed* field_c;                   // +0xc
     CEvent* m_GroupEvent;                // +0x10, deleted in the dtor (gta-reversed, by use)
 };
@@ -505,9 +505,9 @@ public:
     CEventKnockOffBike(const CEventKnockOffBike& e);             // 0x4bc5e0 copy ctor
     CEventKnockOffBike* Set_4bc6b0(const CEventKnockOffBike* e); // 0x4bc6b0 copies e, returns this
     void Func_4b76d0(const CEventKnockOffBike* e);               // 0x4b76d0 copies e (the references taken last)
-    bool Func_4bc750(CPed* ped);                                 // 0x4bc750
-    void Func_4b7850(CPed* ped);                                 // 0x4b7850
-    int Func_4b7910(CPed* ped);                                  // 0x4b7910 an anim id
+    bool SetPedSafePosition(CPed* ped);                                 // 0x4bc750 (gta-reversed, by behaviour)
+    void SetPedOutCar(CPed* ped);                                 // 0x4b7850 (gta-reversed, by behaviour)
+    int CalcForcesAndAnims(CPed* ped);                                  // 0x4b7910 an anim id (gta-reversed, by behaviour)
     ~CEventKnockOffBike();
     int GetEventType();
     int GetEventPriority();

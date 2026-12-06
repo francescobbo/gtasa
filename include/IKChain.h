@@ -14,18 +14,18 @@ public:
     __declspec(noinline) void Func_636250(float t);                 // 0x636250 Update (not inlined into 0x636460)
     void Func_6355f0();                                              // 0x6355f0 Exit: frees the bones (back to the bone pool)
     void Func_635990(float f);                                       // 0x635990 SetBlend
-    void Func_6359a0(int a0);                                        // 0x6359a0 sets the target bone (field_34)
+    void SetOffsetBoneTag(int a0);                                        // 0x6359a0 sets the target bone (field_34) (gta-reversed, by behaviour)
     void Func_6359b0(int a0, int a1, int a2);                        // 0x6359b0 sets the three target position dwords (field_38; the original stores the bits; no callers)
-    void Func_635b80(int entity);                                    // 0x635b80 the target entity
-    void Func_635ba0(int boneId, CVector offset);                    // 0x635ba0 the target's bone and offset
-    void Func_635bc0(char c);                                        // 0x635bc0
+    void UpdateEntity(int entity);                                    // 0x635b80 the target entity (gta-reversed, by behaviour)
+    void UpdateOffset(int boneId, CVector offset);                    // 0x635ba0 the target's bone and offset (gta-reversed, by behaviour)
+    void UpdateTarget(char c);                                        // 0x635bc0 (gta-reversed, by behaviour)
     bool Func_635c90(float range, float* out);                       // 0x635c90 IsAtTarget
     void Func_635630();                                              // 0x635630 MoveBonesToTarget
-    CIKBone* Func_6359e0(int boneId);                                // 0x6359e0 the chain's bone of that id (0: none)
+    CIKBone* GetBoneNodeFromTag(int boneId);                                // 0x6359e0 the chain's bone of that id (0: none) (gta-reversed, by behaviour)
     float Func_6363c0(int boneId);                                   // 0x6363c0 the weight of the bone of that id
-    void Func_636320(int boneId, int a, float* p1, float* p2);       // 0x636320 the bone's channel a (CIKBone::Func_6348b0)
-    void Func_636370(int boneId, int a, float v1, float v2);         // 0x636370 sets the bone's channel a (CIKBone::Func_634910)
-    void Func_636410(int boneId, float weight);                      // 0x636410 sets the bone's weight (CIKBone::Func_634980)
+    void GetLimits(int boneId, int a, float* p1, float* p2);       // 0x636320 the bone's channel a (CIKBone::Func_6348b0) (gta-reversed, by behaviour)
+    void SetLimits(int boneId, int a, float v1, float v2);         // 0x636370 sets the bone's channel a (CIKBone::Func_634910) (gta-reversed, by behaviour)
+    void SetBoneSpeed(int boneId, float weight);                      // 0x636410 sets the bone's weight (CIKBone::Func_634980) (gta-reversed, by behaviour)
     bool Func_635bd0();                                              // 0x635bd0 (not written yet: a bool test on the chain; called from 0x6360e0)
     void Func_635a20(int boneId, CVector v, int endId, char* skin);  // 0x635a20 SetupBones: boneId up to endId
     void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0 ClampLimits

@@ -77,8 +77,8 @@ L_63fc75:
 L_63fc7c:
     esi = 0;
     if (*(int*)(pp + 0xfc) != 0) goto L_63ff32;
-    ((CPed*)p0)->Func_5fd600();
-    ((CPed*)p0)->Func_5fafd0();
+    ((CPed*)p0)->ClearLookFlag();
+    ((CPed*)p0)->ClearAimFlag();
     if (arg == 0xbf) goto L_63fcf7;
     esi = (intptr_t)GetAssociation(*(void**)(pp + 0x18), arg);
     if (esi == 0) {

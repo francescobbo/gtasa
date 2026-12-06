@@ -546,7 +546,7 @@ static void SetOnFireFromPlayerNear_54a2(CFire* f) {
 // near it, now and then starts new fires around it or merges with a weak one, keeps its fx
 // timed; goes out when its time is up and it is out of sight (script fires keep burning)
 // 0x54a290
-void CFire::Func_54a290() {
+void CFire::ProcessFire() {
     unsigned char* b = (unsigned char*)this;
     float old = field_1c;
     float nw = gTimeStep * 0.0020000000949949026 + field_1c > 3.0 ? 3.0 : gTimeStep * 0.0020000000949949026 + field_1c;
@@ -578,7 +578,7 @@ void CFire::Func_54a290() {
             }
             if (!(field_0 & 2)) {
                 CVector z = {0.0f, 0.0f, 0.0f};
-                ((CVehicle*)e)->Func_711d10(m_EntityStartedFire, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
+                ((CVehicle*)e)->InflictDamage(m_EntityStartedFire, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
             }
             char* v = (char*)field_10;
             if (!*(int*)(v + 0x590)) {
@@ -636,7 +636,7 @@ void CFire::Func_54a290() {
             CVector* op = EntityPos_54a2(o);
             float dx = op->x - pos.x, dy = op->y - pos.y, dz = op->z - pos.z;
             if (sqrtf(dz * dz + dy * dy + dx * dx) < 3.0f)
-                ((CObject*)o)->Func_5b86b0((float)(gTimeStep * 8.0), (CEntity*)m_EntityStartedFire);
+                ((CObject*)o)->ObjectFireDamage((float)(gTimeStep * 8.0), (CEntity*)m_EntityStartedFire);
         }
     }
     if ((signed char)b[0x20] > 0 && !(rand() & 0x7f)) {
@@ -739,7 +739,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
         return;
     for (int i = 0; i < 60; i++)
         if (records[i].field_0 & 1)
-            records[i].Func_54a290();
+            records[i].ProcessFire();
     if (IsPlayerInSpecialArea() && gTimeMs / 500 != gPrevTimeInMs / 500) {
         bool found;
         CVector p;
@@ -2101,7 +2101,7 @@ void Func_54ecc0(int arg) {
     if (!g_c33998_54e && !g_c33995) {
         bool menuFrame = true;
         if (!g_c33994) {
-            if (gCamera.Func_517530() != 2) {
+            if (gCamera.GetScreenFadeStatus() != 2) {
                 CVector2D v;
                 v.x = gScreenW * 0.5f;
                 v.y = (float)(0.5 * gScreenH);
@@ -2130,8 +2130,8 @@ void Func_54ecc0(int arg) {
                 gWeaponPedsForPC.RemoveAll();
                 Func_54e510();
                 if ((g_bfc4d8_54ec == 0 || g_bfc4d8_54ec == 2) && !(0.0f >= g_bfc58c_54ec))
-                    gCamera.Func_518710(150);
-                gCamera.Func_518060();
+                    gCamera.SetMotionBlurAlpha(150);
+                gCamera.RenderMotionBlur();
                 Func_54e5d0();
                 menuFrame = false;
             } else if (g_c33998_54e || g_c33995)
@@ -2226,13 +2226,13 @@ bool CPad::Func_54faf0() {
 }
 
 // 0x54fce0
-void CPad::Func_54fce0() {
+void CPad::SetTouched() {
     unsigned char* data = (unsigned char*)this;
     *(int*)(data + 0x120) = gTimeMs;
 }
 
 // 0x54fcf0
-int CPad::Func_54fcf0() {
+int CPad::GetTouchedTimeDelta() {
     unsigned char* data = (unsigned char*)this;
     return gTimeMs - *(int*)(data + 0x120);
 }
@@ -2529,7 +2529,7 @@ short CPad::Func_550700() {
 
 // button +0xa held (now and last frame) and +0xe not (now nor last frame)
 // 0x5507b0
-bool CPad::Func_5507b0() {
+bool CPad::GetLookLeft() {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
@@ -2542,7 +2542,7 @@ bool CPad::Func_5507b0() {
 
 // the same with +0xe and +0xa swapped
 // 0x5507f0
-bool CPad::Func_5507f0() {
+bool CPad::GetLookRight() {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
@@ -2555,7 +2555,7 @@ bool CPad::Func_5507f0() {
 
 // both buttons +0xa and +0xe held, now or last frame (+0x3a, +0x3e)
 // 0x550850
-bool CPad::Func_550850() {
+bool CPad::GetLookBehindForCar() {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
@@ -2573,7 +2573,7 @@ bool CPad::Func_5508a0() {
 }
 
 // 0x5508c0
-bool CPad::Func_5508c0() {
+bool CPad::GetHorn() {
     unsigned char* data = (unsigned char*)this;
     if (!PDISABLED) {
         switch (PMODE) {
@@ -2653,7 +2653,7 @@ bool CPad::GetExitVehicle() {
 }
 
 // 0x550b30
-bool CPad::Func_550b30() {
+bool CPad::ExitVehicleJustDown() {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
@@ -2727,7 +2727,7 @@ short CPad::GetBrake() {
 
 // 1..4 by which of four buttons was pressed (2..4 only with b), else 0
 // 0x550db0
-char CPad::Func_550db0(bool b) {
+char CPad::MeleeAttackJustDown(bool b) {
     unsigned char* data = (unsigned char*)this;
     if (!PDISABLED) {
         if (PW(0x22) && !PW(0x52))
@@ -2768,7 +2768,7 @@ short CPad::GetAccelerate() {
 }
 
 // 0x550e60
-bool CPad::Func_550e60() {
+bool CPad::GetAccelerateJustDown() {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
@@ -2834,7 +2834,7 @@ bool CPad::LastStationJustUp() {
 }
 
 // 0x551040
-bool CPad::Func_551040() {
+bool CPad::CycleWeaponLeftJustDown() {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
@@ -2844,7 +2844,7 @@ bool CPad::Func_551040() {
 }
 
 // 0x551070
-bool CPad::Func_551070() {
+bool CPad::CycleWeaponRightJustDown() {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
@@ -2854,7 +2854,7 @@ bool CPad::Func_551070() {
 }
 
 // 0x5510a0
-bool CPad::Func_5510a0() {
+bool CPad::GetTarget() {
     unsigned char* data = (unsigned char*)this;
     if (!PDISABLED) {
         int m = PMODE;
@@ -2890,7 +2890,7 @@ bool CPad::Func_5511a0() {
 }
 
 // 0x5511d0
-bool CPad::Func_5511d0() {
+bool CPad::GetSprint() {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
@@ -2907,7 +2907,7 @@ bool CPad::Func_5511d0() {
 
 // as 0x5511d0, on the press only (not held in the old state)
 // 0x551220
-bool CPad::Func_551220() {
+bool CPad::SprintJustDown() {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
@@ -2939,7 +2939,7 @@ bool CPad::Func_5512b0() {
 }
 
 // 0x5512e0
-short CPad::Func_5512e0(char* ped) {
+short CPad::GetDisplayVitalStats(char* ped) {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return 0;
@@ -3011,7 +3011,7 @@ bool CPad::Func_551410() {
 }
 
 // 0x5514a0
-bool CPad::Func_5514a0() {
+bool CPad::CollectPickupJustDown() {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
@@ -3065,7 +3065,7 @@ static bool UsesBothSticks_551(char* ped) {
 }
 // right stick x (+0x4), or the left one (+0x0) when larger for such a ped
 // 0x551a80
-short CPad::Func_551a80(void* ped) {
+short CPad::AimWeaponLeftRight(void* ped) {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return 0;
@@ -3310,7 +3310,7 @@ int CColData::GetLineCount() {
 
 // 0x552eb0
 void CMatrix::RotateByVector(const CVector* angles) {
-    Func_5b16b0(angles->x, angles->y, angles->z);
+    Rotate(angles->x, angles->y, angles->z);
 }
 
 // is the entity's status (+0x36 bits 3..7) 0, i.e. the player?
@@ -3563,7 +3563,7 @@ short CPad::GetCarGunLeftRight() {
 }
 
 // 0x550d60
-unsigned char CPad::Func_550d60(char param_2) {
+unsigned char CPad::GetMeleeAttack(char param_2) {
     int param_1 = (intptr_t)this;
     if (this->field_10e == 0) {
         if (this->field_22 != 0) {
@@ -3619,7 +3619,7 @@ unsigned short CPad::Func_551810(CPed* ped) {
 }
 
 // 0x551860
-unsigned short CPad::Func_551860(CPed* ped) {
+unsigned short CPad::GetPedWalkUpDown(CPed* ped) {
     unsigned short uVar1;
 
     uVar1 = 0;
@@ -4252,7 +4252,7 @@ CFire* CFireMgr::StartFire(char* entityP, char* creatorP, float size, int a4, in
     if (t == 3) {
         if (*(int*)(entity + 0x730) != 0)
             return 0;
-        if (!((CPed*)entity)->Func_5ff670())
+        if (!((CPed*)entity)->IsPedInControl())
             return 0;
         if (*(unsigned int*)(entity + 0x40) & 0x80000)
             return 0;
@@ -4428,7 +4428,7 @@ void Draft_54ba50() {
     Func_446780();
     Func_57add0();
     gCamera.Func_5d99d0();
-    gCamera.Func_518880(gRwCamera);
+    gCamera.SetRwCamera(gRwCamera);
     ClearSkidmarks();
     Func_75cad0();
     Func_638000();
@@ -5015,7 +5015,7 @@ void Draft_54f6a0(int param_1, int param_2, int param_3, int param_4, int param_
 }
 
 // 0x550910
-bool CPad::Func_550910() {
+bool CPad::HornJustDown() {
     char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
@@ -5053,7 +5053,7 @@ short CPad::Func_5509a0() {
 }
 
 // 0x550b90
-int CPad::Func_550b90(CPed* ped_) {
+int CPad::GetWeapon(CPed* ped_) {
     int ped = (int)ped_;
     if (this->field_10e != 0)
         return 0;
@@ -5094,7 +5094,7 @@ int CPad::Func_550b90(CPed* ped_) {
 }
 
 // 0x5510e0
-bool CPad::Func_5510e0() {
+bool CPad::GetEnterTargeting() {
     char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
@@ -5111,7 +5111,7 @@ bool CPad::Func_5510e0() {
 }
 
 // 0x551560
-bool CPad::Func_551560() {
+bool CPad::SniperZoomIn() {
     char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
@@ -5128,7 +5128,7 @@ bool CPad::Func_551560() {
 }
 
 // 0x5515b0
-bool CPad::Func_5515b0() {
+bool CPad::SniperZoomOut() {
     char* self = (char*)this;
     if (this->field_10e != 0)
         return false;
@@ -5145,7 +5145,7 @@ bool CPad::Func_5515b0() {
 }
 
 // 0x551600
-unsigned short CPad::Func_551600(void* pedP) {
+unsigned short CPad::LookAroundLeftRight(void* pedP) {
     int ped = (int)(intptr_t)pedP;
     short* self = (short*)this;
     if (self[0x87] == 0) {
@@ -5179,7 +5179,7 @@ unsigned short CPad::Func_551600(void* pedP) {
 }
 
 // 0x551700
-short CPad::Func_551700(void* pedP) {
+short CPad::LookAroundUpDown(void* pedP) {
     int ped = (int)(intptr_t)pedP;
     short* self = (short*)this;
     if (self[0x87] == 0) {
@@ -5224,7 +5224,7 @@ short CPad::Func_5518b0() {
     if (g_8a2228 < af && !(this->field_10e == 0 ? Draft_5518b0_nz(this->field_26) : false)) {
         return (int)(f > 0.0f ? (f - g_8a2228) + gDraft_8a1d38 : (g_8a2228 + f) - gDraft_8a1d38);
     }
-    if (gCamera.m_cams[0].Func_516ee0() != 0) {
+    if (gCamera.m_cams[0].Using3rdPersonMouseCam() != 0) {
         float af2 = f < 0.0f ? -f : f;
         if (gDraft_8a1d38 < af2)
             return (int)((f > 0.0f ? f - gDraft_8a1d38 : gDraft_8a1d38 + f) * g_8a1dd0);
@@ -5248,7 +5248,7 @@ int CPad::Func_5519c0() {
             return s + 0x32;
         }
     }
-    if (gCamera.m_cams[0].Func_516ee0() != 0 && absS > 0x32) {
+    if (gCamera.m_cams[0].Using3rdPersonMouseCam() != 0 && absS > 0x32) {
         if (s > 0)
             return (int)((double)(s - 0x32) * g_8a1dd0); // (int) of st0 = _ftol2_sse
         return (int)((double)(s + 0x32) * g_8a1dd0);
@@ -5319,7 +5319,7 @@ static __forceinline float Draft_552810_Dist2(const float* a, const float* b, co
 }
 
 // 0x552810
-void CPad::Func_552810(float param_2, float param_3) {
+void CPad::StartShake_Train(float param_2, float param_3) {
     if (gDraft_c33958 != 0 && gDraft_bd6f3d == 0) {
         if ((char*)FindPlayerVehicle(-1, false) == 0 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) != 6) {
             float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : (&gCamera.m_placement.x);

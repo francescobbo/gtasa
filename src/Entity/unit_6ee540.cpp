@@ -35,7 +35,7 @@ float CBmx::FindWheelWidth(int a0) { return 0.07f; }
 void CBmx::BlowUpCar(int a0, int a1) {}
 
 // 0x6ef240
-void CBmx::Func_6ef240(float* a0, float* a1) {
+void CBmx::GetFrameOffset(float* a0, float* a1) {
     char* bike = (char*)this;
     float dx = this->m_aWheelSuspensionHeights[0] - this->m_aWheelOrigHeights[0];
     float dy = this->m_aWheelSuspensionHeights[1] - this->m_aWheelOrigHeights[1];
@@ -485,7 +485,7 @@ void CBmx::PreRender() {
                          (float)(lines[i * 8 + 2] - springLength[i] * fraction - model[0x10] * 0.5)};
         CVector speed;
         GetSpeedAtPoint(&speed, point);
-        wheelTurn[wheel] = ((CVehicle*)this)->Func_70b200(wheel == 0 ? 0 : this->m_wheelState[1],
+        wheelTurn[wheel] = ((CVehicle*)this)->ProcessWheelRotation(wheel == 0 ? 0 : this->m_wheelState[1],
                                                  wheel == 0 ? &frontDirection : &rearDirection, &speed, radius);
         wheelAngle[wheel] += wheelTurn[wheel] * gTimeStep;
     }
@@ -575,7 +575,7 @@ void CBmx::PreRender() {
         CVector position = frame.pos;
         position.z = (float)(colModel->m_vecMin.z * (double)0.9f * (1.0 - cosf(lean)) + height);
         frame.SetRotateX((float)(slope - fabsf(lean) * (double)0.05f));
-        frame.Func_5b14e0(this->m_fSprintLeanAngle + lean);
+        frame.RotateY(this->m_fSprintLeanAngle + lean);
         frame.pos = position + frame.pos;
         frame.UpdateRW();
     }
@@ -651,7 +651,7 @@ bool CBmx::ProcessAI(int* flags) {
                 }
                 PruneReferences();
                 if (!(m_typeStatus & 0xf8))
-                    this->Func_775260();
+                    this->DoDriveByShootings();
                 DoSoftGroundResistance(flags);
                 float* suspension = &this->m_suspensionCompression[0];
                 if (suspension[0] == 1.0f && suspension[1] == 1.0f && suspension[2] == 1.0f && suspension[3] == 1.0f) {
@@ -669,20 +669,20 @@ bool CBmx::ProcessAI(int* flags) {
                 Func_6ef340();
                 char* hop = (char*)GetAssociation((char*)this->m_driver->m_rwObject, 0xd0);
                 if (player->Func_6272f0(1) > 1.2f ||
-                    (player->Func_627570(1) > 1.0f && hop && *(float*)(hop + 0x18) > 0.5f)) {
+                    (player->GetButtonSprintResults(1) > 1.0f && hop && *(float*)(hop + 0x18) > 0.5f)) {
                     bikeFlags |= 0x20;
                     sprint = player->m_playerData->m_fMoveSpeed;
                 } else {
                     float rate = (float)(1.0 - pad->GetAccelerate() / 255.0 * 0.5);
                     if (rate < 0.5f)
                         rate = 0.5f;
-                    player->Func_6271e0(false, rate);
-                    if (player->Func_627570(1) > 0.0f) {
+                    player->HandleSprintEnergy(false, rate);
+                    if (player->GetButtonSprintResults(1) > 0.0f) {
                         sprint = 4.9f;
                         if (gas == 0.0f && brake == 0.0f)
                             gas = 1.0f;
                     } else if (player->m_playerData->m_fTimeCanRun < 0.0f) {
-                        if (pad->Func_550e60())
+                        if (pad->GetAccelerateJustDown())
                             sprint = 4.9f;
                         else {
                             float decayed = (float)(sprint - 0.4000000059604645);
@@ -714,7 +714,7 @@ bool CBmx::ProcessAI(int* flags) {
             for (int wheel = 0; wheel < 2; ++wheel) {
                 float radius = (float)(*(float*)(model + 0x40 + wheel * 4) * 0.5);
                 BMX_FIELD(float, 0x750 + wheel * 4) +=
-                    ((CVehicle*)this)->Func_70b200(0, &m_matrix->up, &speed, radius);
+                    ((CVehicle*)this)->ProcessWheelRotation(0, &m_matrix->up, &speed, radius);
             }
             ((CBike*)this)->PlayHornIfNecessary();
             ((CBike*)this)->ReduceHornCounter();

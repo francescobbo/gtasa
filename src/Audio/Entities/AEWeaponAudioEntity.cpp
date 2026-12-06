@@ -86,7 +86,7 @@ void CAEWeaponAudioEntity::Reset() {
 }
 
 // 0x50ebf0
-void CAEWeaponAudioEntity::Func_50ebf0(int weapon, CEntity* e, int ev) {
+void CAEWeaponAudioEntity::WeaponReload(int weapon, CEntity* e, int ev) {
     CAESound& s = this->m_Sound;
     float add = 0.0f;
     if (!e)
@@ -418,7 +418,7 @@ void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CEntity* e, int ev) {
     field_84[3] = gTimeMs;
 }
 // 0x50ff80
-void CAEWeaponAudioEntity::Func_50ff80(CEntity* e) {
+void CAEWeaponAudioEntity::PlayMiniGunStopSound(CEntity* e) {
     float k = 1.0f;
     float speed = 1.0f;
     if (!e) {
@@ -443,7 +443,7 @@ void CAEWeaponAudioEntity::Func_50ff80(CEntity* e) {
 }
 
 // 0x5100c0
-void CAEWeaponAudioEntity::Func_5100c0(CEntity* e) {
+void CAEWeaponAudioEntity::PlayChainsawStopSound(CEntity* e) {
     if (!e) {
         m_ChainsawState = 4;
         return;
@@ -564,7 +564,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             break;
         case 5:
             if (field_84[3] + 300U < gTimeMs)
-                Func_50ff80((CEntity*)s->m_PhysicalEntity);
+                PlayMiniGunStopSound((CEntity*)s->m_PhysicalEntity);
             if (m_MiniGunState != 0 && m_MiniGunState != 1) {
                 s->StopSoundAndForget();
                 *(char*)&field_7c = 0; // +0x7c used as a byte here
@@ -573,7 +573,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             break;
         case 6:
             if (field_84[3] + 300U < gTimeMs)
-                Func_50ff80((CEntity*)s->m_PhysicalEntity);
+                PlayMiniGunStopSound((CEntity*)s->m_PhysicalEntity);
             if (m_MiniGunState != 1) {
                 s->StopSoundAndForget();
                 ((char*)&field_7c)[1] = 0; // +0x7d
@@ -636,7 +636,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                         s->m_Speed = v;
                 }
                 if (field_84[4] + 300U < now) {
-                    Func_5100c0((CEntity*)s->m_PhysicalEntity);
+                    PlayChainsawStopSound((CEntity*)s->m_PhysicalEntity);
                     return;
                 }
             }
@@ -663,7 +663,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
 }
 
 // 0x510610
-void CAEWeaponAudioEntity::Func_510610(int weapon, CEntity* e, int ev) {
+void CAEWeaponAudioEntity::WeaponFire(int weapon, CEntity* e, int ev) {
     if (!e)
         return;
     float speed;
