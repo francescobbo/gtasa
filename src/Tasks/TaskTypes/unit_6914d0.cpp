@@ -64,7 +64,7 @@ bool CTaskSimpleAchieveHeading::MakeAbortable(void* p, int priority, void* ev) {
 // a look 2 ahead in the wanted heading (not while the player's pad is idle, an IK look runs,
 // slot 5 has a task or the parent is 0x395 / 0x3ab)
 // 0x6915d0
-void CTaskSimpleAchieveHeading::SetUpIK(void* p) {
+void CTaskSimpleAchieveHeading::SetUpIK(CPed* p) {
     CPed* ped = (CPed*)p;
     CPad* pad = CPad::GetPad(0);
     if ((char*)ped == (char*)FindPlayerPed(-1) &&!*(short*)((char*)pad + 0x10e))
@@ -159,7 +159,7 @@ void CTaskComplexGoToPointAndStandStill::SelectMoveState(CTaskSimpleGoToPoint* t
 // 0xcb: stand still (with flag 2 after a go-to: for as long as stopping from the ped's speed takes,
 // at most 16); 0xca: pause; 0x2c0: leave the car; 0x384: go to the point
 // 0x691a00
-CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, void* p) {
+CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
     CPed* ped = (CPed*)p;
     if (type == 0xcb) {
         if (m_bStopExactly && m_pSubTask && m_pSubTask->GetTaskType() == 0x384) {

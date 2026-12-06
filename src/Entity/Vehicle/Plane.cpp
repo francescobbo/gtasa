@@ -49,7 +49,7 @@ static inline int& AtI(void* b, int off) { return *(int*)((char*)b + off); }
 static inline short& AtS(void* b, int off) { return *(short*)((char*)b + off); }
 static inline unsigned char& AtB(void* b, int off) { return *(unsigned char*)((char*)b + off); }
 static inline float& AtF(void* b, int off) { return *(float*)((char*)b + off); }
-static inline void CallVirt0(void* self, int off) { (*(void (**)(void*))(*(int*)self + off))(self); }
+static inline void CallVirt0(CPlane* self, int off) { (*(void (**)(void*))(*(int*)self + off))(((void*)self)); }
 
 // Constant and global placeholders (names by address; float unless noted).
 extern float g_8a250c;  // 0x8a250c

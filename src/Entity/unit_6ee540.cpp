@@ -82,9 +82,9 @@ extern float gBmxHop510_94a5ec;                  // 0x94a5ec
 extern float gBmxLean510_94a5f0;                 // 0x94a5f0
 extern float gBmxLeanPhase_ca889c;               // 0xca889c
 
-static float BmxAnimationSine_6ee(const char* animation, float phase) {
-    float time = *(const float*)(animation + 0x20);
-    float duration = *(const float*)(*(const char* const*)(animation + 0x14) + 0x10);
+static float BmxAnimationSine_6ee(CAnimBlendAssociation* animation, float phase) {
+    float time = *(const float*)((const char*)animation + 0x20);
+    float duration = *(const float*)((const char*const)animation->hier + 0x10);
     return sinf((float)(time * TWO_PI / duration + phase));
 }
 
@@ -96,17 +96,17 @@ void CBmx::ProcessControl() {
     if ((bmx->m_flags & 0x40) || (bmx->m_typeStatus & 0xf8) || !driver)
         return;
     bool model510 = this->m_modelIndex == 510;
-    CAnimBlendAssociation* hop = GetAssociation((char*)*(void**)((char*)driver + 0x18), 0xd0);
+    CAnimBlendAssociation* hop = GetAssociation((char*)(void*)driver->m_rwObject, 0xd0);
     float& hopAmount = this->m_fSprintLeanAngle;
     if (hop && hop->blendAmount > 0.01f) {
         float amount = model510 ? gBmxHop510_94a5ec : gBmxHop_94a5e4;
-        hopAmount = hop->blendAmount * amount * BmxAnimationSine_6ee(((char*)hop), gBmxHopPhase_94a5e0);
+        hopAmount = hop->blendAmount * amount * BmxAnimationSine_6ee(hop, gBmxHopPhase_94a5e0);
         return;
     }
-    CAnimBlendAssociation* lean = GetAssociation((char*)*(void**)((char*)driver + 0x18), 0xcf);
+    CAnimBlendAssociation* lean = GetAssociation((char*)(void*)driver->m_rwObject, 0xcf);
     if (lean && lean->blendAmount > 0.01f) {
         float amount = model510 ? gBmxLean510_94a5f0 : gBmxLean_94a5e8;
-        this->m_leanAngle += lean->blendAmount * amount * BmxAnimationSine_6ee(((char*)lean), gBmxLeanPhase_ca889c);
+        this->m_leanAngle += lean->blendAmount * amount * BmxAnimationSine_6ee(lean, gBmxLeanPhase_ca889c);
     }
     hopAmount *= 0.949999988079071;
 }

@@ -493,7 +493,7 @@ CStencilShadowObject* CStencilShadowObject::Init_759f90(int id, unsigned char ki
 }
 // 0x75a140
 bool RenderStencilShadows() {
-    if (gFx.GetFxQuality() < 1 || *(int*)(*(char**)((char*)gRwCamera + 0x60) + 0x14) < 0x20)
+    if (gFx.GetFxQuality() < 1 || *(int*)((char*)gRwCamera->frameBuffer + 0x14) < 0x20)
         return false;
     RwRenderStateSet(8, 0);
     RwRenderStateSet(0x15, 1);
@@ -736,7 +736,7 @@ extern unsigned char gShadowObjTurn_d0c2b8; // 0xd0c2b8
 // every 8th frame), vehicle volumes every frame, object volumes a quarter per frame
 // 0x75ad60
 bool UpdateStencilShadows(CVector* p) {
-    if (gFx.GetFxQuality() < 1 || *(int*)(*(char**)((char*)gRwCamera + 0x60) + 0x14) < 0x20)
+    if (gFx.GetFxQuality() < 1 || *(int*)((char*)gRwCamera->frameBuffer + 0x14) < 0x20)
         return false;
     gShadowFrame_d0c2b9++;
     UpdateShadowRecs_75a600(p, (gShadowFrame_d0c2b9 & 7) != 0);
@@ -831,11 +831,11 @@ void InitScriptSounds() {
 // 0x75b160
 // a record for sound id `id`: the one already holding it, else the first free one (reset, then id set);
 // the entry pair goes in as in Update_NewInput (inlined in the original, hence the repeated stores)
-void Func_75b160(int id, const int* a, const int* b) {
+void Func_75b160(CAutomobile* id, const int* a, const int* b) {
     short i = 0;
     do {
         char* r = (char*)gScriptSounds_d0c498 + (int)i * 0x3cc;
-        if (*(int*)r == id) {
+        if (*(int*)r == (intptr_t)id) {
             short n = *(short*)(r + 4);
             int* p = (int*)(r + (n * 3 + 3) * 4);
             p[0] = a[0];
@@ -855,7 +855,7 @@ void Func_75b160(int id, const int* a, const int* b) {
         CWaterCannon* r = (CWaterCannon*)((char*)gScriptSounds_d0c498 + (int)i * 0x3cc);
         if (*(int*)r == 0) {
             r->Func_75af80();
-            *(int*)r = id;
+            *(int*)r = (intptr_t)id;
             CWaterCannon* c = r;
             short n = r->m_nSectionsCount;
             int* p = (int*)((char*)c + (n * 3 + 3) * 4);
@@ -1048,7 +1048,7 @@ void CAutomobile::FireTruckControl(void* fire) {
     r.x = bx + fr * r.x;
     r.y = by + r.y * fr;
     r.z = bz + fr * ((float)(DraftCall_00853e0c() & 0xf) * g_8a1fe8 + r.z);
-    Func_75b160((intptr_t)this, (const int*)&pos, (const int*)&r);
+    Func_75b160(this, (const int*)&pos, (const int*)&r);
 }
 
 // 0x75c770 draft: one of the three 0xd0c498 records, particle step (same records as Func_75c8c0 above).
@@ -1095,7 +1095,7 @@ void Func_75c8c0() {
         ((CWaterCannon*)r)->m_audio.Service();
         if (*(int*)r == 0)
             continue;
-        if ((unsigned)gTimeMs > *(unsigned*)((char*)r + 8) + 150) {
+        if ((unsigned)gTimeMs > (unsigned int)r->m_nCreationTime + 150) {
             short& k = r->m_nSectionsCount;
             k = (k + 1) % 32;
             ((char*)r)[0x30c + k] = 0;

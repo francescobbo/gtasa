@@ -644,14 +644,14 @@ unsigned GetRealFrameMilliseconds();                                         // 
 int CGameLogic_IsCoopGameGoingOn();                                              // 0x444000
 int GetPedTypeBit(int pedType);                                 // 0x6251d0 the ped type's bit
 extern float gTimeStep_c0fd4c;  // 0xc0fd4c
-static inline CPedGroupIntelligence* GroupIntel_62a5(char* pd) { return (CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroups)[*(int*)(((char*)pd + 0x38))] + 0x30); }
-static inline CPedGroupMembership* GroupMembers_62a5(char* pd) { return (CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[*(int*)(((char*)pd + 0x38))] + 8); }
+static inline CPedGroupIntelligence* GroupIntel_62a5(CPlayerPedData* pd) { return (CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroups)[pd->m_nPlayerGroup] + 0x30); }
+static inline CPedGroupMembership* GroupMembers_62a5(CPlayerPedData* pd) { return (CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[pd->m_nPlayerGroup] + 8); }
 
 // the group buttons: held to the end (1.2 s) 0x626d00; tapped, a recruit / follow-me command (with
 // a remark by distance), or the disband; every 32 frames the gang (type 8) acquaintance to type 6
 // follows the player's wanted level
 // 0x62a550
-void CPlayerPed::Func_62a550(void* p) {
+void CPlayerPed::Func_62a550(CPad* p) {
     CPad* pad = (CPad*)p;
     if (gReplayMode == 1)
         return;
@@ -672,9 +672,9 @@ if (pad->Func_551bf0()) {
                 if (tgt && tgt->m_type == 3 && (((CPed*)tgt)->m_pedType == 8 || Func_625f00())) {
                     if (!(pd->m_nPlayerFlags & 0x100))
                         ((CPlayerPed*)this)->Func_629930(tgt);
-                } else if (!(pd->m_nPlayerFlags & 0x400) && GroupMembers_62a5((char*)pd)->CountFollowers()) {
+                } else if (!(pd->m_nPlayerFlags & 0x400) && GroupMembers_62a5(pd)->CountFollowers()) {
                     ((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup][4] = 1;
-                    GroupIntel_62a5((char*)m_playerData)->SetDefaultTaskAllocatorType(5);
+                    GroupIntel_62a5(m_playerData)->SetDefaultTaskAllocatorType(5);
                     CEventPlayerCommandToGroupAttack ev(0);
                     ev.Func_4bd620(((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup]);
                     if (ev.WillRespond()) {
@@ -683,7 +683,7 @@ if (pad->Func_551bf0()) {
                         CEventGroupEvent ge(this, e);
                         ((CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup] + 0x30))->AddEvent((CEvent*)&ge);
                     }
-                    int n = GroupMembers_62a5((char*)m_playerData)->CountFollowers();
+                    int n = GroupMembers_62a5(m_playerData)->CountFollowers();
                     if (n > 0) {
                         float d = gPedGroups[m_playerData->m_nPlayerGroup].FindDistanceToFurthestMember();
                         int id;
@@ -714,10 +714,10 @@ if (pad->Func_551c10()) {
             if (t && t < 1200) {
                 if (tgt && tgt->m_type == 3 && ((CPed*)tgt)->m_pedType == 8) {
                     ((CPlayerPed*)this)->Func_629930(tgt);
-                } else if (!(pd->m_nPlayerFlags & 0x200) && GroupMembers_62a5((char*)pd)->CountFollowers()) {
+                } else if (!(pd->m_nPlayerFlags & 0x200) && GroupMembers_62a5(pd)->CountFollowers()) {
                     ((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup][4] = 0;
-                    GroupIntel_62a5((char*)m_playerData)->SetDefaultTaskAllocatorType(5);
-                    int n = GroupMembers_62a5((char*)m_playerData)->CountFollowers();
+                    GroupIntel_62a5(m_playerData)->SetDefaultTaskAllocatorType(5);
+                    int n = GroupMembers_62a5(m_playerData)->CountFollowers();
                     if (n > 0) {
                         gPedGroups[m_playerData->m_nPlayerGroup].FindDistanceToFurthestMember();
                         Say(n <= 1 ? 0xa0 : 0x9f, 0, 1.0f, 0, 0, 0);
@@ -820,7 +820,7 @@ static inline bool Usable_62a(CPed* ped, int i) {
 // the weapon switch buttons: the next / previous usable weapon slot (+0x20 of the player data); an
 // empty gun falls back to a lower slot; the change is made unless an aim task blocks it
 // 0x62adb0
-void CPlayerPed::Func_62adb0(void* p) {
+void CPlayerPed::Func_62adb0(CPad* p) {
     CPad* pad = (CPad*)p;
     if (CDarkel::FrenzyOnGoing() & 0xff)
         return;
@@ -917,7 +917,7 @@ void Func_73b830();                                                             
 void Func_73b7e0(float f);                                                       // 0x73b7e0
 float GetStatModifier(int stat);                                                     // 0x570260
 int Func_57d1a0(CPed* ped);                                                      // 0x57d1a0 the player index
-void Func_4255a0(int veh);                                                       // 0x4255a0
+void Func_4255a0(CVehicle* veh);                                                       // 0x4255a0
 bool GetWaterLevel(float x, float y, float z, float* level, bool a, CVector* n); // 0x725b30
 float RandomFloat(float lo, float hi);                                           // 0x41cc40 random float
 int RandomRange(int lo, int hi);                                                 // 0x407320
@@ -1086,7 +1086,7 @@ void CPlayerPed::ProcessControl() {
         m_playerData->m_nLastTimeFiring = gTimeMs;
     self->Func_62a550(pad);
     if (m_nPedFlags & 0x100)
-        Func_4255a0(((intptr_t)m_pVehicle));
+        Func_4255a0(m_pVehicle);
     if (!(m_flags & 0x80))
         self->UpdateRpHAnim();
     if (m_nPedFlags & 0x100) {

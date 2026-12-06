@@ -29,7 +29,7 @@ void CTaskSimpleIKPointArm::Func_656830(const char* name, CEntity* entity, int b
     m_TargetTime = now + blendTime;
     m_IsBlendingOut = 0;
     if (m_IKChain) {
-        m_IKChain->UpdateEntity((intptr_t)m_TargetEntity);
+        m_IKChain->UpdateEntity(m_TargetEntity);
         m_IKChain->UpdateOffset(field_2c, m_OffsetPos);
         m_IKChain->UpdateTarget(1);
     }

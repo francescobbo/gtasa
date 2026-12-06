@@ -67,7 +67,7 @@ int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 bool CTaskSimpleSitIdle::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!this->m_anim)
-        this->Func_653310((char*)ped);
+        this->Func_653310(ped);
     if (!gIkMgr.Func_635f30(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 5) {

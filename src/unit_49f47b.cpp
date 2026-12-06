@@ -204,25 +204,25 @@ extern float g_8badfc;                                 // 0x8badfc (0.5)
 extern float g_8bae00;                                 // 0x8bae00 (2.0)
 
 // a car set to drive to (tx, ty): mission / cruise state at +0x3b9.., driving style +0x3d0, timers
-static void SetupCar_49f(char* veh, char speed, unsigned short mission, float tx, float ty) {
+static void SetupCar_49f(CVehicle* veh, char speed, unsigned short mission, float tx, float ty) {
     CVehicle* v = (CVehicle*)veh;
     v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
     v->m_autoPilot.m_nCruiseSpeed = speed;
-    *(unsigned short*)(veh + 0x3b9) = mission; // sic: one 16-bit store over m_nCarDrivingStyle (low) and m_nCarMission (high)
+    *(unsigned short*)((char*)veh + 0x3b9) = mission; // sic: one 16-bit store over m_nCarDrivingStyle (low) and m_nCarMission (high)
     v->m_autoPilot.m_speed = (float)v->m_autoPilot.m_nCruiseSpeed;
     v->m_autoPilot.m_vecDestinationCoors.x = tx;
     v->m_autoPilot.m_vecDestinationCoors.y = ty;
     v->m_autoPilot.m_vecDestinationCoors.z = 0.0f;
     v->m_nTimeTillWeNeedThisCar = gTimeMs + 25000;
-    Func_41cf20_41b(veh, false);
+    Func_41cf20_41b(((char*)veh), false);
 }
 
 // a car sent off along its heading at 2/3 of its forward vector
-static void LaunchCar_49f(char* veh, unsigned short mission) {
+static void LaunchCar_49f(CVehicle* veh, unsigned short mission) {
     CVehicle* v = (CVehicle*)veh;
     v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
     v->m_autoPilot.m_nCruiseSpeed = 0x10;
-    *(unsigned short*)(veh + 0x3b9) = mission; // sic: one 16-bit store over m_nCarDrivingStyle (low) and m_nCarMission (high)
+    *(unsigned short*)((char*)veh + 0x3b9) = mission; // sic: one 16-bit store over m_nCarDrivingStyle (low) and m_nCarMission (high)
     v->m_autoPilot.m_nTempAction = 9;
     v->m_autoPilot.m_nTempActionTime = gTimeMs + 100;
     v->m_nTimeTillWeNeedThisCar = gTimeMs + 10000;
@@ -230,7 +230,7 @@ static void LaunchCar_49f(char* veh, unsigned short mission) {
     v->m_moveSpeed[0] = m->up.x * 0.6666667f;
     v->m_moveSpeed[1] = m->up.y * 0.6666667f;
     v->m_moveSpeed[2] = 0.6666667f * m->up.z;
-    Func_41cf20_41b(veh, false);
+    Func_41cf20_41b(((char*)veh), false);
 }
 
 // a cop walking to (tx, ty) at the ground height of (zx, zy), then being a cop
@@ -295,8 +295,8 @@ void CSetPiece::Update() {
                 return;
             }
             char speed = m_nType == 8 ? 0x18 : 4;
-            SetupCar_49f(v1, speed, 0x1801, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25);
-            SetupCar_49f(v2, speed, 0x1801, m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25);
+            SetupCar_49f((CVehicle*)v1, speed, 0x1801, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25);
+            SetupCar_49f((CVehicle*)v2, speed, 0x1801, m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25);
             m_nLastGenerationTime = gTimeMs;
             return;
         }
@@ -312,7 +312,7 @@ void CSetPiece::Update() {
             veh = TryToGenerateCopCar(a.x, a.y, c.x, c.y);
             if (!veh)
                 return;
-            LaunchCar_49f(veh, m_nType == 2 ? 0x1a03 : 0x302);
+            LaunchCar_49f((CVehicle*)veh, m_nType == 2 ? 0x1a03 : 0x302);
             m_nLastGenerationTime = gTimeMs;
             return;
         }
@@ -351,7 +351,7 @@ void CSetPiece::Update() {
                 CVector2D c = GetTargetCoord1(), a = GetSpawnCoord1();
                 veh = TryToGenerateCopCar(a.x, a.y, c.x, c.y);
                 if (veh) {
-                    LaunchCar_49f(veh, mission);
+                    LaunchCar_49f((CVehicle*)veh, mission);
                     m_nLastGenerationTime = gTimeMs;
                 }
             }
@@ -361,7 +361,7 @@ void CSetPiece::Update() {
             veh = TryToGenerateCopCar(b.x, b.y, d.x, d.y);
             if (!veh)
                 return;
-            LaunchCar_49f(veh, mission);
+            LaunchCar_49f((CVehicle*)veh, mission);
             m_nLastGenerationTime = gTimeMs;
             return;
         }
@@ -537,8 +537,8 @@ extern CClothes g_b12040;          // 0xb12040 (the player's clothes saved befor
 // 0x4a1190
 void Func_4a1190() {
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
-    char* p = (char*)ped->m_playerData;
-    g_b12040 = **(CClothes**)(p + 4);
+    CPlayerPedData* p = ped->m_playerData;
+    g_b12040 = *p->m_pPedClothesDesc;
     g_b0eac1_4a2 = 1;
 }
 
@@ -1020,7 +1020,7 @@ void Func_4a3090() {
 }
 
 // 0x4a30d0
-void AddPreRenderEntity_4a30d0(void* e) {
+void AddPreRenderEntity_4a30d0(CEntity* e) {
     gTagDesc[gPreRenderCount].Entity = (CEntity*)e;
     gTagDesc[gPreRenderCount].Alpha = 0;
     gPreRenderCount++;
@@ -1082,11 +1082,11 @@ static inline tTagDesc* FindPreRender_4a31(void* e) {
 }
 // the entity's atomic gets the flags saved for it in the pre-render list
 // 0x4a31c0
-void SetupBreakableGlass(void* e) {
-    void* atomic = *(void**)((char*)e + 0x18);
+void SetupBreakableGlass(CEntity* e) {
+    void* atomic = (void*)e->m_rwObject;
     if (!atomic)
         return;
-    SetAtomicFlags(atomic, FindPreRender_4a31(e)->Alpha); // sic: null when the entity isn't listed
+    SetAtomicFlags(atomic, FindPreRender_4a31(((void*)e))->Alpha); // sic: null when the entity isn't listed
 }
 
 // 0x4a3220
@@ -1104,17 +1104,17 @@ void SetupTagAtomic(char* atomic) {
 }
 
 // 0x4a32c0
-void RenderBreakableGlass_543(void* atomic) {
-    char* rwAtomic = (char*)atomic;
-    char* geometry = *(char**)(rwAtomic + 0x18);
+void RenderBreakableGlass_543(RwObject* atomic) {
+    RwObject* rwAtomic = atomic;
+    char* geometry = *(char**)((char*)rwAtomic + 0x18);
     char* material = *(char**)(*(char**)(geometry + 0x20) + 4);
     int colour = *(int*)(material + 4);
-    unsigned char alpha = (unsigned char)Func_766a40(atomic);
-    unsigned short factor = Func_766a40(atomic);
+    unsigned char alpha = (unsigned char)Func_766a40(((void*)atomic));
+    unsigned short factor = Func_766a40(((void*)atomic));
     ((unsigned char*)&colour)[3] = (unsigned char)(alpha * factor / 255);
     *(int*)(material + 4) = colour;
     typedef void*(__cdecl * AtomicRender)(void*);
-    (*(AtomicRender*)(rwAtomic + 0x48))(atomic);
+    (*(AtomicRender*)((char*)rwAtomic + 0x48))(((void*)atomic));
 }
 
 // 0x4a3680
@@ -1258,14 +1258,14 @@ static inline int StopAtLink_4a3(char* v, unsigned short addr, int nodeOff, int 
 // whether the vehicle must stop for a traffic light on its current, next or old link
 // (behavioural: the original repeats the block three times; vehicle kinds 3/5 never stop)
 // 0x4a3b60
-char Func_4a3b60(char* v, char force) {
+char Func_4a3b60(CVehicle* v, char force) {
     if (((CVehicle*)v)->Func_70b040() == 3 || ((CVehicle*)v)->Func_70b040() == 5)
         return false;
-    int r = StopAtLink_4a3(v, *(unsigned short*)(v + 0x3a4), 0x390, 0x3b5, 12.0f, force, false);
+    int r = StopAtLink_4a3(((char*)v), v->m_autoPilot.m_nCurrentPathNodeInfo, 0x390, 0x3b5, 12.0f, force, false);
     if (!r)
-        r = StopAtLink_4a3(v, *(unsigned short*)(v + 0x3a6), 0x394, 0x3b6, 12.0f, force, false);
+        r = StopAtLink_4a3(((char*)v), v->m_autoPilot.m_nNextPathNodeInfo, 0x394, 0x3b6, 12.0f, force, false);
     if (!r)
-        r = StopAtLink_4a3(v, *(unsigned short*)(v + 0x3a8), 0x398, 0x3b4, 6.0f, force, true);
+        r = StopAtLink_4a3(((char*)v), v->m_autoPilot.m_nPreviousPathNodeInfo, 0x398, 0x3b4, 6.0f, force, true);
     return r == 1;
 }
 
@@ -2047,7 +2047,7 @@ void CFx::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, char para
 }
 
 // 0x4a77c0
-void CFx::AddTankFire(CVector* param_1, void* param_2) {
+void CFx::AddTankFire(CVector* param_1, CVector* param_2) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
@@ -2121,24 +2121,24 @@ FxEntitySystem* FxEntitySystem::DeleteSelf(char flags) {
 
 // a particle system for an entity (2d effect), kept in the entity list and played
 // 0x4a7a70
-void CFx::Func_4a7a70(void* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix) {
+void CFx::Func_4a7a70(CEntity* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix) {
     CFxSystem* sys = gFxManager.CreateFxSystemByName(name, offset, rwMatrix, true);
     if (!sys)
         return;
     FxEntitySystem* node = new FxEntitySystem;
     node->m_System = sys;
-    node->m_Entity = entity;
+    node->m_Entity = (void*)entity;
     m_entityFx.AddToFront((CListLink*)node);
     node->m_System->Play();
 }
 
 // kills and frees every particle system of that entity
 // 0x4a7b10
-void CFx::Func_4a7b10(void* entity) {
+void CFx::Func_4a7b10(CEntity* entity) {
     FxEntitySystem* next;
     for (FxEntitySystem* n = (FxEntitySystem*)m_entityFx.head; n; n = next) {
         next = (FxEntitySystem*)n->next;
-        if (n->m_Entity == entity) {
+        if (n->m_Entity == (void*)entity) {
             m_entityFx.Remove((CListLink*)n);
             n->m_System->Kill();
             delete n;
@@ -2485,8 +2485,8 @@ int Func_4a3530(float* rect) {
             i--;
             tTagDesc* ent = &gTagDesc[i];
             CEntity* e = ent->Entity;
-            char* m = (char*)e->m_matrix;
-            float* p = m ? (float*)(m + 0x30) : &e->m_placement.x;
+            CMatrixLink* m = e->m_matrix;
+            float* p = m ? &m->pos.x : &e->m_placement.x;
             if (rect[0] <= p[0] && p[0] <= rect[2] && rect[3] <= p[1] && p[1] <= rect[1]) {
                 inside++;
                 if (ent->Alpha > 0xe4)

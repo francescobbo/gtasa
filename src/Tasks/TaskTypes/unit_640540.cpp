@@ -293,7 +293,7 @@ CTask* CTaskSimpleThrowControl::Clone() { return new CTaskSimpleThrowControl(m_T
 CTask* CTaskSimpleBeHitWhileMoving::Clone() { return new CTaskSimpleBeHitWhileMoving(field_c, field_10); }
 
 // 0x643200
-CTask* CTaskSimpleChoking::Clone() { return new CTaskSimpleChoking((int)(intptr_t)m_Attacker, m_IsTeargas); }
+CTask* CTaskSimpleChoking::Clone() { return new CTaskSimpleChoking(m_Attacker, m_IsTeargas); }
 
 // 0x643710
 CTask* CTaskComplexDestroyCarArmed::Clone() { return new CTaskComplexDestroyCarArmed(((intptr_t)m_VehToDestroy), field_58, field_5c, field_60); }
@@ -1391,7 +1391,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                     }
                 }
                 an = field_2c;
-                if (((CWeaponInfo*)field_30 != 0) && *(float*)((char*)field_30 + 0x58) < an->currentTime && field_f == 7) {
+                if (((CWeaponInfo*)field_30 != 0) && field_30->field_58 < an->currentTime && field_f == 7) {
                     m_IsFinished = 1;
                     if (!((an->flags >> 10) & 1))
                         an->blendDelta = -4.0f;
@@ -1725,9 +1725,9 @@ void* CTaskComplexKillPedFromBoat::ControlSubTask(void* p) {
             target = (CPed*)m_TargetPed;
             if ((target->m_nPedFlags & 0x100) && target->m_pVehicle) {
                 if (((char*)target->m_pVehicle)[0x1b8] == 3) // the vehicle's +0x1b8
-                    gAudio.SayPedless(0x34, 0xad, (intptr_t)ped, 0, 1.0f, 0, 0, 0);
+                    gAudio.SayPedless(0x34, 0xad, ped, 0, 1.0f, 0, 0, 0);
             } else if (target->m_physicalFlags & 0x100) {
-                gAudio.SayPedless(0x34, 0xaf, (intptr_t)ped, 0, 1.0f, 0, 0, 0);
+                gAudio.SayPedless(0x34, 0xaf, ped, 0, 1.0f, 0, 0, 0);
             }
         }
         if (ped->m_pedType == 6 && m_TargetPed && ((CPed*)m_TargetPed)->IsPlayer() && FindPlayerWanted(-1)->m_WantedLevel == 0 && m_pSubTask->MakeAbortable(ped, 1, 0))

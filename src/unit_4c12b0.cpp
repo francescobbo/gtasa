@@ -103,13 +103,13 @@ CTask* CTaskComplexUseClosestFreeScriptedAttractorSprint::Clone() { return new C
 int CTaskComplexUseClosestFreeScriptedAttractorSprint::GetTaskType() { return 262; }
 
 // 0x4c1970
-CTask* CTaskComplexCarDriveMissionFleeScene::Clone() { return new CTaskComplexCarDriveMissionFleeScene((int)(intptr_t)m_Veh); }
+CTask* CTaskComplexCarDriveMissionFleeScene::Clone() { return new CTaskComplexCarDriveMissionFleeScene(m_Veh); }
 
 // 0x4c19e0
 int CTaskComplexCarDriveMissionFleeScene::GetTaskType() { return 726; }
 
 // 0x4c1a60
-CTask* CTaskComplexCarDriveMissionKillPed::Clone() { return new CTaskComplexCarDriveMissionKillPed((int)(intptr_t)m_Veh, ((intptr_t)m_pTargetVehicle)); }
+CTask* CTaskComplexCarDriveMissionKillPed::Clone() { return new CTaskComplexCarDriveMissionKillPed(m_Veh, ((intptr_t)m_pTargetVehicle)); }
 
 // 0x4c1ad0
 int CTaskComplexCarDriveMissionKillPed::GetTaskType() { return 729; }
@@ -428,7 +428,7 @@ CTask* CTaskSimpleOnEscalator::Clone() { return new CTaskSimpleOnEscalator; }
 
 // 0x4c18f0 target: ??_GCTaskComplexUseClosestFreeScriptedAttractorSprint@@UAEPAXI@Z
 
-// 0x4c1930 target: ??0CTaskComplexCarDriveMissionFleeScene@@QAE@H@Z
+// 0x4c1930 target: ??0CTaskComplexCarDriveMissionFleeScene@@QAE@PAVCVehicle@@@Z
 
 // 0x4c19f0 target: ??_GCTaskComplexCarDriveMissionFleeScene@@UAEPAXI@Z
 
@@ -1144,7 +1144,7 @@ void CEventHandler::ComputeVehicleOnFireResponse(CEvent* ev, CTask* active, CTas
         case 0x2d6: {
             CVehicle* mine = (CVehicle*)me->m_pVehicle;
             if (mine && mine->IsDriver(me)) {
-                m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene((intptr_t)me->m_pVehicle);
+                m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(me->m_pVehicle);
                 return;
             }
             t = new CTaskComplexSmartFleeEntity((CEntity*)me->m_pVehicle, false, g_9484d0_4c2, g_8ba7a4, g_8ba7a8, g_9484d4);
@@ -1389,7 +1389,7 @@ void CEventHandler::ComputeDangerResponse(CEvent* ev, CTask* active, CTask* simp
                 m_EventResponseTask = 0;
                 return;
             }
-            m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(((intptr_t)((CPed*)ped)->m_pVehicle));
+            m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(((CPed*)ped)->m_pVehicle);
             return;
         }
         t = new CTaskComplexSmartFleeEntity((CEntity*)other, true, g_8a2260, g_8ba7a4, g_8ba7a8, g_9484d4);
@@ -1446,7 +1446,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
         case 0x2d6: {
             CPed* me = (CPed*)ped;
             if (me->m_pVehicle && ((CVehicle*)me->m_pVehicle)->IsDriver(me)) {
-                m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(((intptr_t)((CPed*)ped)->m_pVehicle));
+                m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(((CPed*)ped)->m_pVehicle);
                 return;
             }
             t = new CTaskComplexSmartFleeEntity((CEntity*)((CPed*)ped)->m_pVehicle, false, g_9484d0_4c2, g_8ba7a4, g_8ba7a8, g_9484d4);
@@ -1464,7 +1464,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
             }
             CPed* me = (CPed*)ped;
             if ((me->m_nPedFlags & 0x100) && me->m_pVehicle && ((CVehicle*)me->m_pVehicle)->IsDriver(me)) {
-                m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(((intptr_t)((CPed*)ped)->m_pVehicle));
+                m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(((CPed*)ped)->m_pVehicle);
                 return;
             }
             me = (CPed*)ped;

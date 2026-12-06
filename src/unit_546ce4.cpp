@@ -136,7 +136,7 @@ void* RwFrameCloneHierarchy_547(void* f);                                       
 void RwFrameAddChild(void* parent, void* child);                                  // 0x825310
 void RpClumpForAllAtomics(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
 void RpClumpDestroy(void* c);                                                     // 0x77eb00
-void SetColModelInfo(void* mi);                                                   // 0x419d40
+void SetColModelInfo(CClumpModelInfo* mi);                                                   // 0x419d40
 void UseVehicleTextures();                                                        // 0x4d17d0
 void StopVehicleTextures();                                                       // 0x4d17f0
 // model name of a node: "<name>_dam" (damaged: true) and "<name>_L0" stripped

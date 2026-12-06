@@ -1007,7 +1007,7 @@ void DeleteRwObjectsNotInArea(int area) {
     for (int i = p->size; i;) {
         i--;
         CBuilding* e;
-        if (!p->flags[i].free && (e = &p->objects[i]) && *(int*)((char*)e + 0x18)) {
+        if (!p->flags[i].free && (e = &p->objects[i]) && (intptr_t)e->m_rwObject) {
             unsigned char a = ((char*)e)[0x2f];
             if (a != area && a != 13 && !(e->m_flags & 0x2100))
                 ((CEntity*)e)->DeleteRwObject();
@@ -1017,7 +1017,7 @@ void DeleteRwObjectsNotInArea(int area) {
     for (int i = op->size; i;) {
         i--;
         CCutsceneObject* e;
-        if (!op->flags[i].free && (e = &op->objects[i]) && *(int*)((char*)e + 0x18)) {
+        if (!op->flags[i].free && (e = &op->objects[i]) && (intptr_t)e->m_rwObject) {
             unsigned char a = ((char*)e)[0x2f];
             if (a != area && a != 13 && !(e->m_flags & 0x2000) && ((char*)e)[0x13c] == 1)
                 ((CEntity*)e)->DeleteRwObject();
@@ -1027,7 +1027,7 @@ void DeleteRwObjectsNotInArea(int area) {
     for (int i = dp->size; i;) {
         i--;
         CDummy* e;
-        if (!dp->flags[i].free && (e = &dp->objects[i]) && *(int*)((char*)e + 0x18)) {
+        if (!dp->flags[i].free && (e = &dp->objects[i]) && (intptr_t)e->m_rwObject) {
             unsigned char a = ((char*)e)[0x2f];
             if (a != area && a != 13 && !(e->m_flags & 0x2000))
                 ((CEntity*)e)->DeleteRwObject();
@@ -1229,7 +1229,7 @@ void SetModelTxdIsDeletable(int id) {
 }
 
 unsigned HashKeyUpper(const char* s);          // 0x54d090
-void RemoveThisPed(char* ped);                 // 0x48b780
+void RemoveThisPed(CPed* ped);                 // 0x48b780
 void WorldRemove(void* e);                     // 0x57c480
 void RemoveReferencesToDeletedObject(void* e); // 0x57e7e0
 void AddTxdRef(int slot);                  // 0x766060
@@ -1272,7 +1272,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
                 break;
             CPed* p = &gPedPool->objects[i];
             if (!gPedPool->flags[i].free && ((char*)p) && p->m_modelIndex == id && !((CPed*)((char*)p))->IsPlayer() && ((CPed*)((char*)p))->CanBeDeleted())
-                RemoveThisPed(((char*)p));
+                RemoveThisPed(p);
         }
         for (int i = gObjectPool->size; i;) {
             i--;
@@ -1405,10 +1405,10 @@ static __forceinline CBaseModelInfo* WantedModel_40d(char* e) {
         return 0;
     return mi;
 }
-static void RequestEntityModel_40d(char* e, CBaseModelInfo* mi, int flags) {
-    if (mi->m_pRwObject && !*(int*)(e + 0x18))
+static void RequestEntityModel_40d(CEntity* e, CBaseModelInfo* mi, int flags) {
+    if (mi->m_pRwObject && !(intptr_t)e->m_rwObject)
         ((CEntity*)e)->CreateRwObject();
-    RequestModel_408b00(*(short*)(e + 0x22), flags);
+    RequestModel_408b00(e->m_modelIndex, flags);
 }
 bool IsPlayerVehicleFast();                         // 0x408210
 void Func_40c4a0();                                      // 0x40c4a0
@@ -1879,40 +1879,40 @@ void ProcessEntitiesInSectorList_40d470(CPtrList* list, float x, float y, float 
                                         float maxX, float maxY, float radius, int flags) {
     float r2 = radius * radius;
     for (CPtrNode* n = list->head; n;) {
-        char* e = (char*)n->item;
+        CEntity* e = (CEntity*)n->item;
         n = n->next;
-        CBaseModelInfo* mi = WantedModel_40d(e);
+        CBaseModelInfo* mi = WantedModel_40d(((char*)e));
         if (!mi)
             continue;
         float lod = mi->m_fDrawDistance * g_bfc538;
         float d2max = lod * lod;
         if (r2 < d2max)
             d2max = r2;
-        float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+        float* p = (char*)e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
         if (minX < p[0] && p[0] < maxX && minY < p[1] && p[1] < maxY && (x - p[0]) * (x - p[0]) + (y - p[1]) * (y - p[1]) < d2max)
-            RequestEntityModel_40d(e, mi, flags);
+            RequestEntityModel_40d((CEntity*)e, mi, flags);
     }
 }
 // the same for every entity of the list
 // 0x40d660
 void ProcessAllEntitiesInSectorList_40d660(CPtrList* list, int flags) {
     for (CPtrNode* n = list->head; n;) {
-        char* e = (char*)n->item;
+        CEntity* e = (CEntity*)n->item;
         n = n->next;
         // WantedModel_40d inlined (the original's loop body)
-        if (*(unsigned short*)(e + 0x2c) == gScanCode_c100c0)
+        if (e->m_ScanCode == gScanCode_c100c0)
             continue;
-        *(short*)(e + 0x2c) = gScanCode_c100c0;
-        if (gStreamingLoaded_95c8b0[*(short*)(e + 0x22)][0] == 1)
+        *(short*)((char*)e + 0x2c) = gScanCode_c100c0;
+        if (gStreamingLoaded_95c8b0[e->m_modelIndex][0] == 1)
             continue;
-        unsigned f = *(unsigned*)(e + 0x1c);
-        if ((f & 0x400) || ((unsigned char)e[0x2f] != gCurrArea && (unsigned char)e[0x2f] != 0xd) || (f & 0x80000) || !((char)f < 0))
+        unsigned f = e->m_flags;
+        if ((f & 0x400) || ((unsigned char)((char*)e)[0x2f] != gCurrArea && (unsigned char)((char*)e)[0x2f] != 0xd) || (f & 0x80000) || !((char)f < 0))
             continue;
-        CBaseModelInfo* mi = gModelInfos[*(short*)(e + 0x22)];
+        CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
         unsigned char* t = (unsigned char*)mi->GetTimeInfo();
         if (t && !GetIsTimeInRange(t[0], t[1]))
             continue;
-        RequestEntityModel_40d(e, mi, flags);
+        RequestEntityModel_40d((CEntity*)e, mi, flags);
     }
 }
 

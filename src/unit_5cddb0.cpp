@@ -205,9 +205,9 @@ void SetBaseModelInfoFlags(char* m, unsigned f) {
 
 // atomic model info flags (+0x12) from the IDE flags
 // 0x5ce1b0
-void SetAtomicModelInfoFlags_5ce1b0(char* m, unsigned f) {
-    SetBaseModelInfoFlags(m, f);
-    unsigned short* p = (unsigned short*)(m + 0x12);
+void SetAtomicModelInfoFlags_5ce1b0(CBaseModelInfo* m, unsigned f) {
+    SetBaseModelInfoFlags(((char*)m), f);
+    unsigned short* p = &m->m_nFlags;
     if (f & 1) *p |= 0x100;
     else *p &= 0xfeff;
     if (f & 0x200) *p = (*p & 0xa7ff) | 0x2000;
@@ -246,7 +246,7 @@ int LoadObject_5ce340(const char* l) {
     m->m_fDrawDistance = dist;
     m->m_nKey = HashKeyUpper(model);
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
-    SetAtomicModelInfoFlags_5ce1b0(((char*)m), flags);
+    SetAtomicModelInfoFlags_5ce1b0(m, flags);
     return id;
 }
 
@@ -277,7 +277,7 @@ int LoadTimeObject_5ce4a0(const char* l) {
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
     t->on = (unsigned char)on;
     t->off = (unsigned char)off;
-    SetAtomicModelInfoFlags_5ce1b0(((char*)m), flags);
+    SetAtomicModelInfoFlags_5ce1b0(m, flags);
     CTimeInfo* other = t->FindOtherTimeModel(model);
     if (other)
         other->otherModel = (short)id;

@@ -184,13 +184,13 @@ static inline CVector* CamPos_511() {
     CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
 }
-static inline CVector* EntPos_511(char* e) {
-    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+static inline CVector* EntPos_511(CPlayerPed* e) {
+    return *(char**)((char*)e + 0x14) ? (CVector*)(*(char**)((char*)e + 0x14) + 0x30) : (CVector*)((char*)e + 4);
 }
 
 // the wind past an obstacle on one side (a line from the camera point sideways): louder and faster with the
 // relative speed of the player's vehicle (type 10) and the obstacle across the view
-static void WindSide_511(char* snd, float base, CVector P, CVector F, float side, CEntity** lastHit, float* lastAdd) {
+static void WindSide_511(CAESound* snd, float base, CVector P, CVector F, float side, CEntity** lastHit, float* lastAdd) {
     float add = 0.0f, speed = 1.0f;
     CEntity* hit = 0;
     CVector start = {P.x + F.x * side, P.y + F.y * side, P.z + F.z * side};
@@ -221,22 +221,22 @@ static void WindSide_511(char* snd, float base, CVector P, CVector F, float side
             speed = (float)(k * 1.75 + 1.75);
         }
     }
-    float v = *(float*)(snd + 0x14), target = base + add;
+    float v = snd->m_Volume, target = base + add;
     *lastHit = hit;
     if (v < target) {
         float x = (float)(v + 0.3) + add;
-        *(float*)(snd + 0x14) = x < target ? x : target;
+        snd->m_Volume = x < target ? x : target;
         *lastAdd = add;
     } else if (!(v <= target)) {
         float w = (float)(v - 0.3);
         if (0.0f < *lastAdd) {
             float c = *lastAdd <= 1.3 ? *lastAdd : 1.3f;
-            *(float*)(snd + 0x14) = w - c <= base - c ? base - c : w - c;
+            snd->m_Volume = w - c <= base - c ? base - c : w - c;
             *lastAdd = 1.3 < *lastAdd ? *lastAdd - 1.3f : *lastAdd - *lastAdd;
         } else
-            *(float*)(snd + 0x14) = base < w ? w : base;
+            snd->m_Volume = base < w ? w : base;
     }
-    *(float*)(snd + 0x1c) = speed;
+    snd->m_Speed = speed;
 }
 
 // the update of the weather sounds, by the event id at sound +0xc: 1 thunder (volume falling with the
@@ -311,15 +311,15 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         CVector P = *CamPos_511();
         CPlayerPed* ped = FindPlayerPed(-1);
         if (ped)
-            P.z = EntPos_511(((char*)ped))->z;
+            P.z = EntPos_511(ped)->z;
         CVector F;
         F = gCamera.CPlaceable::GetRight();
         F.Normalise();
         CVector a = {-0.906f, 0.423f, 0.0f};
         if (Func_46fd30(&snd->m_CurrPos, &a))
-            WindSide_511(((char*)snd), base, P, F, 1.0f, &gWindHitA_bfb094, &gWindAddA_bfb090);
+            WindSide_511(snd, base, P, F, 1.0f, &gWindHitA_bfb094, &gWindAddA_bfb090);
         else
-            WindSide_511(((char*)snd), base, P, F, -1.0f, &gWindHitB_bfb08c, &gWindAddB_bfb088);
+            WindSide_511(snd, base, P, F, -1.0f, &gWindHitB_bfb08c, &gWindAddB_bfb088);
         return;
     }
 fade:

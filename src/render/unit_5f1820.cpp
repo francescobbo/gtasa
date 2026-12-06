@@ -203,7 +203,7 @@ RpAtomic* Func_5f1b10(RpAtomic* atomic, int a1) {
 void RpMaterialSetTexture_7823b0(void* material, void* texture); // 0x7823b0
 
 // 0x5f1b40
-void SetVehicleDirtLevel_5f1b40(void* model, int level) {
+void SetVehicleDirtLevel_5f1b40(CBaseModelInfo* model, int level) {
     void** material = (void**)((char*)model + 0x230);
     for (int i = 32; i != 0; --i, ++material) {
         if (*material)
@@ -2136,9 +2136,9 @@ void CPlantColEntEntry::ReleaseEntry() {
 
 // flag 0x200 (+0x12) when a collision face has a surface with procedural objects
 // 0x5f7390
-bool SetProcObjFlag(char* mi) {
-    *(unsigned short*)(mi + 0x12) &= 0xfdff;
-    char* data = *(char**)(*(char**)(mi + 0x14) + 0x2c);
+bool SetProcObjFlag(CBaseModelInfo* mi) {
+    mi->m_nFlags &= 0xfdff;
+    char* data = *(char**)((char*)mi->m_pColModel + 0x2c);
     if (!data)
         return false;
     short n = *(short*)(data + 4);
@@ -2148,11 +2148,11 @@ bool SetProcObjFlag(char* mi) {
         char* face = *(char**)(data + 0x18) + i * 8;
         // the calls return bool in al (header declares int): test the low byte
         if ((unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface1((unsigned char)face[6])) {
-            *(unsigned short*)(mi + 0x12) |= 0x200;
+            mi->m_nFlags |= 0x200;
             return true;
         }
         if ((unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface2((unsigned char)face[6])) {
-            *(unsigned short*)(mi + 0x12) |= 0x200;
+            mi->m_nFlags |= 0x200;
             return true;
         }
     }

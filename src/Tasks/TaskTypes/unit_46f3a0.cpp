@@ -816,10 +816,10 @@ static void SetEntityQuat_p2(char* e, int* p) {
     pl->SetPosnV((CVector*)pos);
 }
 // 0x7c3: the quaternion of the entity's frame matrix into params 0..3
-static void GetEntityQuat_p2(char* e, tScriptParam* p) {
+static void GetEntityQuat_p2(CCutsceneObject* e, tScriptParam* p) {
     CQuaternion q;
-    char* rwobj = *(char**)(e + 0x18);
-    q.Func_5b2b10(rwobj ? (float*)(*(char**)(rwobj + 4) + 0x10) : 0);
+    RwObject* rwobj = e->m_rwObject;
+    q.Func_5b2b10(rwobj ? (float*)(*(char**)((char*)rwobj + 4) + 0x10) : 0);
     p[0].fParam = q.x;
     p[1].fParam = q.y;
     p[2].fParam = q.z;
@@ -1031,7 +1031,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x7c3: // object (handle) -> quaternion (4)
             CollectParameters(1);
-            GetEntityQuat_p2((char*)gObjectPool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0]);
+            GetEntityQuat_p2(gObjectPool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0]);
             StoreParameters(4);
             return 0;
         case 0x7c4: // object (handle) turned to quaternion (4)

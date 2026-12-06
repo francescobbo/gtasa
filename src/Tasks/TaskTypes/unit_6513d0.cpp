@@ -347,12 +347,12 @@ void __stdcall Func_651f80(void* veh) {
 void* Func_639c00_651(unsigned size); // 0x639c00 TaskNew
 
 // 0x651fd0
-void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {
+void* CTaskComplexDieInCar::Func_651fd0(int type, CPed* ped) {
     if (type > 0x2c5) return nullptr;
     if (type == 0x2c5) {
-        return new CTaskSimpleCarDrive(*(CVehicle**)((char*)ped + 0x58c), 0, 0);
+        return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
     }
-    void* veh = *(void**)((char*)ped + 0x58c);
+    CVehicle* veh = ped->m_pVehicle;
     if (type == 0xd6) {
         bool isMoving = reinterpret_cast<CVehicle*>(veh)->IsDriver((CPed*)ped);
         return new CTaskSimpleDieInCar(0, isMoving ? 0xbb : 0xbc);

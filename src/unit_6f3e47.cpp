@@ -915,7 +915,7 @@ short CHandlingMgr::GetHandlingId(const char* name) {
 
 // derived car handling values
 // 0x6f85b0
-void CHandlingMgr::Func_6f85b0(void* p) {
+void CHandlingMgr::Func_6f85b0(tHandlingData* p) {
     tHandlingData* car = (tHandlingData*)p;
     int gears = car->m_nPercentSubmerged & 0xff; // sic: the name of the local is Ghidra's; +0x20 is the percent submerged
     float a = car->m_transmissionData.m_EngineAcceleration * 0.0004f;

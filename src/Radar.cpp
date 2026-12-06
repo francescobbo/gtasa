@@ -371,7 +371,7 @@ void DrawBlipMarkers() {
             case 2: {
                 CPed* p = gPedPool->GetAtRef(b->m_nEntityHandle);
                 if (p && (p->m_nPedFlags & 0x100))
-                    p = (CPed*)*(char**)((char*)p + 0x58c);
+                    p = (CPed*)(char*)p->m_pVehicle;
                 if (!shown)
                     continue;
                 CVector* q = EntPos_5a2(((char*)p));
@@ -1432,7 +1432,7 @@ void Func_5a44b0(int index, char pass) {
                 return;
             entity = (CEntity*)ped;
             if (ped->m_nPedFlags & 0x100)
-                entity = *(CEntity**)((char*)ped + 0x58c);
+                entity = (CEntity*)ped->m_pVehicle;
             goto entity_position;
         }
         case 3:

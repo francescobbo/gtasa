@@ -98,19 +98,19 @@ L_63fcf7:
 L_63fd26:
     if (!IsPlayer((CPed*)p0, 0)) goto L_63fdf2;
     if (esi == 0) goto L_63fe6a;
-    if (*(unsigned short*)((char*)esi + 0x2c) == 0x6e || *(unsigned short*)((char*)esi + 0x2c) == 0x6f) {
+    if ((unsigned short)esi->animId == 0x6e || (unsigned short)esi->animId == 0x6f) {
         // 63fd9c branch
-        v = *(float*)(*(int*)((char*)esi + 0x14) + 0x10);
+        v = esi->hier->totalTime;
         ((CPed*)p0)->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs - g_8a1ee0 * esi->currentTime + g_8a2228);
         goto L_63ff32;
     }
     // 63fd4d branch
-    v = *(float*)(*(int*)((char*)esi + 0x14) + 0x10);
+    v = esi->hier->totalTime;
     ((CPed*)p0)->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs + g_8a1d70);
     goto L_63ff32;
 L_63fdf2:
     if (esi == 0) goto L_63fe6a;
-    v = *(float*)(*(int*)((char*)esi + 0x14) + 0x10);
+    v = esi->hier->totalTime;
     r = ((unsigned)*(unsigned short*)(pp + 0x20) + (unsigned)gFrameCounter) % 1000u;
     ((CPed*)p0)->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs + g_8a1d70 + (double)r);
     goto L_63ff32;

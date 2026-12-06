@@ -508,7 +508,7 @@ CAnimBlendAssociation* NextAssocWithFlag(CAnimBlendAssociation* assoc, int flags
 
 // unlinks the whole association list, returning its first association
 // 0x4e0b10
-void* Func_4e0b10(void* clump) {
+void* Func_4e0b10(RwObject* clump) {
     char** data = *(char***)((char*)clump + gPluginAnim);
     char* l = *data;
     *data = 0;
@@ -1159,7 +1159,7 @@ void InitClumpAnimData(char* clump) {
 // clump association list walks: links at assoc +4, blend amount +0x18, flags +0x2e (0x10 partial)
 // the two non-partial associations with the highest blend (second and its blend optional)
 // 0x4e0820
-char* RpAnimBlendClumpGetMainAssociation(void* clump, char** second, float* blend) {
+char* RpAnimBlendClumpGetMainAssociation(RwObject* clump, char** second, float* blend) {
     float best = 0.0f, next = 0.0f;
     char* main = 0;
     char* sec = 0;
@@ -1186,7 +1186,7 @@ char* RpAnimBlendClumpGetMainAssociation(void* clump, char** second, float* blen
 }
 // the partial association with the highest blend
 // 0x4e08b0
-char* RpAnimBlendClumpGetMainPartialAssociation(void* clump) {
+char* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump) {
     float best = 0.0f;
     char* main = 0;
     char* l = **(char***)(gPluginAnim + (char*)clump);
@@ -1204,7 +1204,7 @@ char* RpAnimBlendClumpGetMainPartialAssociation(void* clump) {
 }
 // deletes the clump's associations and gives it the list headed by assoc (its link at +4)
 // 0x4e0e10
-void RpAnimBlendClumpGiveAssociations(void* clump, void* assoc) {
+void RpAnimBlendClumpGiveAssociations(RwObject* clump, void* assoc) {
     char** head = *(char***)(gPluginAnim + (char*)clump);
     char* l = *head;
     if (l) {
@@ -2454,7 +2454,7 @@ static bool IsSkinned_4dd(void* clump) {
 // every frame updated by the callback for its kind (only root motion when off screen) and the
 // times advanced
 // 0x4dd630
-void UpdateClumpAnim(void* clump, float ts, bool onScreen) {
+void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
     CAnimBlendClumpData* data = *(CAnimBlendClumpData**)(gPluginAnim + (char*)clump);
     gCurrentClumpData = data;
     void** link = *(void***)data;
@@ -2496,14 +2496,14 @@ void UpdateClumpAnim(void* clump, float ts, bool onScreen) {
     f0->flags |= 0x80;
     bool resetKeys = (f0->flags >> 5) & 1;
     if (f0->flags & 0x40) {
-        if (IsSkinned_4dd(clump))
+        if (IsSkinned_4dd(((void*)clump)))
             data->ForAllFrames((void (*)(CAnimBlendFrameData*, void*))FrameUpdateCompressedCB_4dd0a0, list);
         else
             data->ForAllFrames(FrameUpdateCompressedCB_4dd470, list);
     } else if (onScreen) {
         if (resetKeys)
             ResetKeyFrames_4dbbe0(list, f0, data->numFrames);
-        if (IsSkinned_4dd(clump))
+        if (IsSkinned_4dd(((void*)clump)))
             data->ForAllFrames((void (*)(CAnimBlendFrameData*, void*))FrameUpdateCB_4dce50, list);
         else
             data->ForAllFrames(FrameUpdateCB_4dd2a0, list);
@@ -2959,8 +2959,8 @@ void SetClumpBlendDelta(char* clump, int flags, float delta) {
 }
 
 // 0x4e0730
-void DeleteClumpAssociationsByFlags(char* clump, int flags) {
-    for (char* link = **(char***)(gPluginAnim + clump); link;) {
+void DeleteClumpAssociationsByFlags(RwObject* clump, int flags) {
+    for (char* link = **(char***)(gPluginAnim + (char*)clump); link;) {
         char* next = *(char**)link;
         CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)(link - 4);
         if ((!flags || (flags & assoc->flags)) && assoc)
@@ -2970,7 +2970,7 @@ void DeleteClumpAssociationsByFlags(char* clump, int flags) {
 }
 
 // 0x4e0780
-void* GetAnimAssociation_4e0780(void* clump, const char* name) {
+void* GetAnimAssociation_4e0780(RwObject* clump, const char* name) {
     char** head = *(char***)((char*)clump + gPluginAnim);
     unsigned key = HashKeyUpper(name);
     for (char* link = *head; link; link = *(char**)link)

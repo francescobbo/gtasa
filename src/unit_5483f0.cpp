@@ -196,7 +196,7 @@ extern float gFov;      // 0x94cc04, an angle in degrees (times pi/360, then tan
 extern CColPool* gColPool;                 // 0x9e055c
 unsigned HashKeyUpper(const char* s);                                            // 0x54d090
 char* GetModelInfoInRange(const char* name, int minId, int maxId);                   // 0x4cfa80
-bool SetProcObjFlag(char* mi);                                                       // 0x5f7390
+bool SetProcObjFlag(CBaseModelInfo* mi);                                                       // 0x5f7390
 // a streamed .col (after the first time): each entry reloads the col model of its model (found by
 // id, else by name within the slot's id range)
 // 0x5483f0
@@ -238,7 +238,7 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
             }
             col->m_colSlot = (char)slot;
             if (mi->GetModelType() == 1)
-                SetProcObjFlag((char*)mi);
+                SetProcObjFlag(mi);
         }
         buf += len + 8;
         size -= len;
@@ -1564,7 +1564,7 @@ extern float g_ccef30;                                 // 0xccef30
 void Func_766fe0(void* cam);                           // 0x766fe0
 void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
 void* RwCameraEndUpdate(void* cam);             // 0x822990 (RenderWare)
-int RsCameraBeginUpdate(void* cam);                    // 0x6372a0
+int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 // 0x54d740
 bool IsMetric() { return gLanguage ? true : false; }
 
@@ -1595,7 +1595,7 @@ bool Func_54d7f0() { return gFlag_bffed8 ? true : false; }
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
-void Func_637290(void* cam);                                           // 0x637290
+void Func_637290(RwCamera* cam);                                           // 0x637290
 void Func_757730(float* rect, void* c0, void* c1, void* c2, void* c3); // 0x757730: draw a filled rect
 extern int gScreenH;                                                   // 0xca3db4
 // begins a frame cleared to (r, g, b) and, with alpha, covered by a rectangle of (r2, g2, b2, a)
@@ -1697,7 +1697,7 @@ void Func_552d70();          // 0x552d70
 extern CAudioEngine gAudioEngine_93c998;               // 0x93c998
 void Func_766fe0(void* cam);                           // 0x766fe0
 void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
-int RsCameraBeginUpdate(void* cam);                    // 0x6372a0: begin frame
+int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
 void Func_7612a0();                                    // 0x7612a0
 void Func_7782d0();                                    // 0x7782d0
 void Func_54e9a0();                                    // 0x54e9a0
@@ -1707,7 +1707,7 @@ void FontRender();                                     // 0x737b80
 void Func_5c0870();                                    // 0x5c0870
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
-void Func_637290(void* cam);                           // 0x637290: show raster
+void Func_637290(RwCamera* cam);                           // 0x637290: show raster
 extern char g_c3396b;                                  // 0xc3396b
 extern int g_ca3dbc;                                   // 0xca3dbc
 extern float g_ccef30;                                 // 0xccef30: aspect ratio
@@ -4041,7 +4041,7 @@ void CFireMgr::DestroyAllFxSystems() {
 }
 
 // the inlined start of CFire::Draft_5491a0 (CreateFxSysForStrength)
-static __forceinline void StartFx_5499e0(CFire* f, void* pos) {
+static __forceinline void StartFx_5499e0(CFire* f, CVector* pos) {
     if (f->field_24 != 0) {
         ((CFxSystem*)f->field_24)->Kill();
         f->field_24 = 0;
@@ -4740,7 +4740,7 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
     RpWorldAddCamera((int)(intptr_t)gWorld, gRwCamera);
     Func_766fe0((void*)gRwCamera);
     RwCameraClear((void*)gRwCamera, g_bfff40, 6);
-    RsCameraBeginUpdate((void*)gRwCamera);
+    RsCameraBeginUpdate(gRwCamera);
     gDraft_bfff24 = Func_755250();
     float rect[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     g_bfff40[3] = 0xff;

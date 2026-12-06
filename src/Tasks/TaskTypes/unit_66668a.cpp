@@ -197,7 +197,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
             float h = seat.z - other.z;
             if (((char*)veh)[0x429] & 8)
                 return;
-            CVehicleAnimGroup* rec = &gVehicleAnimGroups[*(unsigned char*)(*(char**)((char*)veh + 0x384) + 0xde)];
+            CVehicleAnimGroup* rec = &gVehicleAnimGroups[*(unsigned char*)((char*)veh->m_pHandlingData + 0xde)];
             if ((rec->flags >> 3) & 1) {
                 if (h < 0.4 || h > 0.44)
                     return;
@@ -311,7 +311,7 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
     return 0;
 }
 // 0x667a90
-bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
+bool CTaskComplexDriveToPoint::Func_667a90(CPed* p, CEntity** list, int count) {
     CPed* ped = (CPed*)p;
     CEntity* veh = (CEntity*)ped->m_pVehicle;
     if (!veh)

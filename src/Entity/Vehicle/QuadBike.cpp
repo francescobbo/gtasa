@@ -221,7 +221,7 @@ LAB_0070314a:
     }
     At<float>(this, 0x99c) = fVar1;
     iVar3 = CPad::GetPad(param_2 & 0xff);
-    if (*(short*)((char*)iVar3 + 0x10e) != 0) {
+    if ((short)iVar3->field_10e != 0) {
         At<int>(this, 0x99c) = 0;
     }
 }

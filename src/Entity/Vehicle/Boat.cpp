@@ -230,7 +230,7 @@ void CBoat::Render()
         gD_00ca8938 = 0x20000;
         gD_00ca893c = 0x10001;
         gD_00ca8940 = 0x30002;
-        switch (*(unsigned short*)((char*)param_1 + 0x22)) {
+        switch ((unsigned short)param_1->m_modelIndex) {
             case 0x1ae:
                 gD_00ca88a8 = gD_008bcc5c;
                 gD_00ca88cc = gD_008ae8f8;
@@ -514,7 +514,7 @@ void CBoat::Render()
         DraftVirtCall(gRwEngineInstance, 0x20, 10, 1);
         DraftVirtCall(gRwEngineInstance, 0x20, 0xb, 2);
         if (gD_009e0c73 == '\0') {
-            ((CMatrix*)*(void**)((char*)param_1 + 0x14))->UpdateRwMatrix((float*)local_44);
+            ((CMatrix*)(void*)param_1->m_matrix)->UpdateRwMatrix((float*)local_44);
             iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
             if (iVar1 != 0) {
                 Fn_823d60(3, &gD_00ca8938, 6);
@@ -543,7 +543,7 @@ void CBoat::Render()
             gD_00ca88ec = 0;
             gD_00ca890c = 0;
             if (gD_009e0c73 == '\0') {
-                ((CMatrix*)*(void**)((char*)param_1 + 0x14))->UpdateRwMatrix((float*)local_44);
+                ((CMatrix*)(void*)param_1->m_matrix)->UpdateRwMatrix((float*)local_44);
                 iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
                 if (iVar1 != 0) {
                     Fn_823d60(3, &gD_00ca8938, 6);
@@ -821,7 +821,7 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char
 // 0x6f21c0
 float CVehicle::GetHeightAboveRoad() {
     int param_1 = (intptr_t)this;
-    return (float)(*(float*)(*(int*)(((char*)gModelInfos[this->m_modelIndex]) + 0x14) + 8) * g_8a1df8);
+    return (float)(*(float*)((intptr_t)gModelInfos[this->m_modelIndex]->m_pColModel + 8) * g_8a1df8);
 }
 
 void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
@@ -993,7 +993,7 @@ void CBoat::ProcessControl() {
     }
 
     CPed* player = (CPed*)(FindPlayerPed(-1));
-    void* pv = ((char*)player) ? *(void**)(((char*)player) + 0x480) : nullptr;
+    void* pv = ((char*)player) ? (void*)player->m_playerData : nullptr;
 
     ((CVehicle*)this)->UpdateClumpAlpha();
     ((CVehicle*)this)->ProcessCarAlarm();
@@ -1194,7 +1194,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     for (int off = 0x5e0; off <= 0x5f4; off += 4) *(int*)((char*)p + off) = 0;
 
     CVehicleModelInfo* mi = (CVehicleModelInfo*)*(char**)(0xb12818u + (unsigned int)model * 4);
-    unsigned char kind = (unsigned char)*(short*)((char*)mi + 0x4a);
+    unsigned char kind = (unsigned char)(short)mi->m_nHandlingId;
     this->m_Scan = 0.0f;
     this->m_EngineSpeed = 0.0f;
     this->m_PropellerAngle = 0.0f;

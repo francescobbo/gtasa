@@ -142,7 +142,7 @@ static inline CVector* PosOf_6b26(CEntity* e) { return e->m_matrix ? &e->m_matri
 
 // the player's weapon on foot: aiming, melee and fire tasks, the aim camera, looking at the target
 // 0x6b2610
-void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(void* p) {
+void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
     CPed* ped = (CPed*)p;
     CPad* pad = ((CPed*)ped)->GetPad();
     CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
@@ -297,7 +297,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(void* p) {
             if (cw->type == 0x28) {
                 CVector* pos = PosOf_6b26(ped);
                 ((CWeapon*)cw)->Func_775590(ped, pos, pos, 0, 0, 0);
-            } else if ((unsigned)(cw->type - 0x2c) <= 1 && !*(int*)((char*)ped->m_intelligence + 0x10)) {
+            } else if ((unsigned)(cw->type - 0x2c) <= 1 && !(intptr_t)ped->m_intelligence->m_TaskMgr.primary[3]) {
                 void* m = CTask::operator new(0xc);
                 CTask* task = m ? (CTask*)::new (m) CTaskComplexUseGoggles() : 0;
                 tm->SetTask(task, 3, 0);
@@ -590,7 +590,7 @@ look:
 
 // idle anims: after 10 s without input one of 4 random "playidles" anims (block streamed in)
 // 0x6b3ee0
-void CTaskSimplePlayerOnFoot::PlayIdleAnimations(void* p) {
+void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
     CPed* ped = (CPed*)p;
     CPad* pad = ((CPed*)ped)->GetPad();
     if (gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped)
@@ -649,7 +649,7 @@ unsigned Func_41cbe0(); // 0x41cbe0
 // draft (not matched): ground move from the stick while a primary task (0x61d2d0) is active
 // shape follows ./decomp of 0x6b4150; the exact float ops are not verified
 // 0x6b4150
-void CTaskSimplePlayerOnFoot::Func_6b4150(void* p) {
+void CTaskSimplePlayerOnFoot::Func_6b4150(CPed* p) {
     CPed* ped = (CPed*)p;
     CPedIntelligence* in = ped->GetIntelligence();
     if (!in->GetTaskFighting())
@@ -701,7 +701,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4150(void* p) {
 }
 
 // 0x6b4900
-void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(void* p) {
+void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPed* p) {
     CPed* ped = (CPed*)p;
     CPedIntelligence* in = ped->GetIntelligence();
     CTask* t = in->GetTaskUseGun();
@@ -751,7 +751,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(void* p) {
 }
 
 // 0x6b4c50
-void CTaskSimplePlayerOnFoot::PlayerControlDucked(void* p) {
+void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
     CPed* ped = (CPed*)p;
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     CTask* sec = tm->GetTaskSecondary(1);
@@ -787,7 +787,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(void* p) {
 }
 
 // 0x6b50f0
-void CTaskSimplePlayerOnFoot::PlayerControlZelda(void* p, char noJump) {
+void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPed* p, char noJump) {
     CPed* ped = (CPed*)p;
     float camHeading = g_bfc598;
     CPlayerPedData* pd = ped->m_playerData;

@@ -12,9 +12,9 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 float Func_41dd60(void* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)
-float Func_41df00(void* veh, CVector* target, int style, int a3); // 0x41df00
-float Func_41e040(void* veh, CVector* target, int style, int a3); // 0x41e040
-float Func_41e180(void* veh, CVector* target, int style, int a3); // 0x41e180
+float Func_41df00(CEntity* veh, CVector* target, int style, int a3); // 0x41df00
+float Func_41e040(CEntity* veh, CVector* target, int style, int a3); // 0x41e040
+float Func_41e180(CEntity* veh, CVector* target, int style, int a3); // 0x41e180
 // 0x66a250
 bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
@@ -68,9 +68,9 @@ void* CTaskComplexDriveToPoint::Drive(void* ped) {
     }
     switch (this->field_30) {
         case 0: Func_41dd60(((char*)veh), target, m_CarDrivingStyle, 0); break;
-        case 1: Func_41df00(((char*)veh), target, m_CarDrivingStyle, 0); break;
-        case 2: Func_41e040(((char*)veh), target, m_CarDrivingStyle, 0); break;
-        case 3: Func_41e180(((char*)veh), target, m_CarDrivingStyle, 0); break;
+        case 1: Func_41df00(veh, target, m_CarDrivingStyle, 0); break;
+        case 2: Func_41e040(veh, target, m_CarDrivingStyle, 0); break;
+        case 3: Func_41e180(veh, target, m_CarDrivingStyle, 0); break;
     }
     return ret;
 }

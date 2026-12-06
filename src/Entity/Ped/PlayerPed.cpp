@@ -55,11 +55,11 @@ void Func_626020(int a0) {
     CPlayerPed* ped = *slot;
     if (!ped)
         return;
-    char* t = *(char**)((char*)ped + 0x58c);
-    if (t && *(int*)(t + 0x460) == (intptr_t)(char*)ped) {
-        *(unsigned char*)(t + 0x36) = (*(unsigned char*)(t + 0x36) & 7) | 0x18;
-        *(float*)(*(char**)((char*)ped + 0x58c) + 0x49c) = 0.0f;
-        *(float*)(*(char**)((char*)ped + 0x58c) + 0x4a0) = g_8a2564;
+    CVehicle* t = ped->m_pVehicle;
+    if (t && *(int*)((char*)t + 0x460) == (intptr_t)(char*)ped) {
+        *(unsigned char*)((char*)t + 0x36) = (*(unsigned char*)((char*)t + 0x36) & 7) | 0x18;
+        *(float*)((char*)ped->m_pVehicle + 0x49c) = 0.0f;
+        *(float*)((char*)ped->m_pVehicle + 0x4a0) = g_8a2564;
     }
     WorldRemove((intptr_t)*slot);
     CPlayerPed* obj = *slot;

@@ -83,10 +83,10 @@ static float Abs_6f8(float f) { return f < 0.0f ? -f : f; }
 // 0x6f8cb0
 // Writes four colour bytes and the 0xbb8 offset of a global, then frees four object slots
 // (+0x678/+0x680 with flag 0xff, +0x67c/+0x684 with flag 0) and runs the base-class part (0x543e20).
-static void Release_6f8cb0_slot(void* obj, int flag) {
+static void Release_6f8cb0_slot(RwFrame* obj, int flag) {
     if (obj != 0) {
         void* out = 0;
-        RwFrameForAllObjects(obj, (void*)FindRenderableComponentAtomic, &out);
+        RwFrameForAllObjects(((void*)obj), (void*)FindRenderableComponentAtomic, &out);
         if (out != 0) SetAtomicAlpha(out, flag);
     }
 }
@@ -762,7 +762,7 @@ extern float gFlt_8b00a0;                     // 0x8b00a0
 // 0x6fad60
 // shortcut: draft, not matched. The x87 input to the sqrt (0x5b... __CIsqrt) and the
 // sin/cos result order are approximated; Ghidra's float10 temporaries are read as float.
-char* Func_6fad60(char* ped, bool police) {
+char* Func_6fad60(CPlayerPed* ped, bool police) {
     CHeli* heli = (CHeli*)0;
     void* mem = VehicleNew(0xa18);
     if (mem != 0) {
@@ -819,7 +819,7 @@ char* Func_6fad60(char* ped, bool police) {
         *(char**)((char*)heli + 0x41c) = (char*)FindPlayerPed(-1);
         ((char*)heli)[0x3d0] = 0x23;
     }
-    *(char**)((char*)heli + 0x41c) = ped;
+    *(char**)((char*)heli + 0x41c) = (char*)ped;
     heli->m_fMaxAltitude = gFlt_8a1f7c;
     heli->m_fMinAltitude = gFlt_8a1f58;
     if (police) {
@@ -1094,7 +1094,7 @@ void CHeli::ProcessControl() {
             fl = 1;
             edi = (CPlaceable*)Func_560df0_41e(-1);
         } else {
-            char* a41c = (char*)this->m_autoPilot.m_TargetEntity;
+            CVehicle* a41c = this->m_autoPilot.m_TargetEntity;
             if (((char*)self)[0x3ba] == 0x27 && a41c && (((char*)self)[0x988] & 2)) {
                 bl = 1;
                 edi = (CPlaceable*)a41c;

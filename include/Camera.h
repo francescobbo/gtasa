@@ -51,14 +51,14 @@ public:
     void SetCameraDirectlyInFrontForFollowPed_CamOnAString();                                                                             // 0x5184c0 (gta-reversed, by behaviour)
     void AddShake(float duration, int unused0, int unused1, int unused2, int unused3); // 0x523380 starts the blend 0x519a60 runs (ca0 = 1, c90 = 1.0, c94 = now, c98 = now + duration) (gta-reversed, by behaviour)
     void LerpFOV(float a, float b, float c, unsigned char d);                                  // 0x519ab0
-    void Func_518500(char* entity);                                                                 // 0x518500 gta-reversed SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString; 0x5185a0 is its ...InFront_... twin
+    void Func_518500(CEntity* entity);                                                                 // 0x518500 gta-reversed SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString; 0x5185a0 is its ...InFront_... twin
     void SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(char* ped);                                                                  // 0x5185a0 (gta-reversed, by behaviour)
     float GetSourceHeightAboveGround_523a00();                                                      // 0x523a00
     CCamera();                                                                                      // 0x527ae0
     void CamShake(float strength, float x, float y, float z);                                       // 0x517080 gta-reversed name
     ~CCamera();                                                                                     // 0x516f00
     void InitialiseScriptableComponents();
-    void SetRwCamera(void* rwCamera);
+    void SetRwCamera(RwCamera* rwCamera);
     void HandleCameraMotionForDucking(CPed* ped, CVector* source, CVector* target, char flag); // 0x5198a0 raises both z by the ducking offset it eases towards (name from gta-reversed: same behaviour)
     void Func_518960(unsigned int mode);                                     // 0x518960 gta-reversed SetZoomValueCamStringScript (the camera's first sub-camera target)
     void Fade(float time, short dir);                                         // 0x5172f0: start a screen fade (dir 1 = to clear)
@@ -125,7 +125,7 @@ public:
     void TakeControl(void* entity, short mode, unsigned short a2, int a3);     // 0x518f70  (from unit_49f47b.cpp) (gta-reversed, by behaviour)
     char Get_Just_Switched_Status();                                           // 0x517520  (from AEAudioHardware.cpp)
     void InitCameraVehicleTweaks();                                                        // 0x516990  (from unit_5154c2.cpp) (gta-reversed, by behaviour)
-    void ApplyVehicleCameraTweaks(char* veh);                                               // 0x516a80  (from unit_5154c2.cpp) (gta-reversed, by behaviour)
+    void ApplyVehicleCameraTweaks(CEntity* veh);                                               // 0x516a80  (from unit_5154c2.cpp) (gta-reversed, by behaviour)
     __declspec(noinline) void CameraVehicleModeSpecialCases(char* veh);                          // 0x5195f0  (from unit_516ff4.cpp)
     void RenderMotionBlur();                                                        // 0x518060  (from unit_5483f0.cpp) (gta-reversed, by behaviour)
     __declspec(noinline) void SetMotionBlurAlpha(int a);                              // 0x518710  (from unit_5483f0.cpp)

@@ -79,7 +79,7 @@ bool Func_419d00() {
 // 0x24 with disks), lines (0x1c), vertices (6 bytes, padded to 4) and triangles (8).
 void ColDataFreePlanes(void* data); // 0x414ab0
 // 0x419d40
-void SetColModelInfo(void* mi) { gColPluginModelInfo_419 = (char*)mi; }
+void SetColModelInfo(CClumpModelInfo* mi) { gColPluginModelInfo_419 = (char*)mi; }
 
 // 0x419d90
 CColData::CColData() {

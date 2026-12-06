@@ -1025,13 +1025,13 @@ float Max(float a, float b);                           // 0x421950 (the larger)
 float Min(float a, float b);                           // 0x404350 (the smaller)
 bool AreAudioFloatsEqual(float a, float b, float tol); // 0x4fa550 |a - b| within tol
 // the anim speed (+0x24) stepped by 0.0125 towards what 0x5facb0 wants for the ped
-static inline void StepAnimSpeed_6b1(CPed* ped, char* a) {
-    float old = *(float*)(a + 0x24);
-    ped->SetMoveAnimSpeed(a);
-    float want = *(float*)(a + 0x24);
+static inline void StepAnimSpeed_6b1(CPed* ped, CAnimBlendAssociation* a) {
+    float old = a->speed;
+    ped->SetMoveAnimSpeed(((char*)a));
+    float want = a->speed;
     if (!AreAudioFloatsEqual(old, want, 0.013f))
         old = want < old ? old - 0.0125 : old + 0.0125;
-    *(float*)(a + 0x24) = old;
+    a->speed = old;
 }
 // slot 10: no ped: the subtask aborted; out of range (+0x10): 0; seeking (0x38b): the seek offset
 // (+0x14), the go-to (0x384) target ahead / behind adjusted, the two walk anims sped up / slowed down to
@@ -1104,10 +1104,10 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
                                 spedB = true;
                             }
                         } else {
-                            StepAnimSpeed_6b1(ped, ((char*)animA));
+                            StepAnimSpeed_6b1(ped, animA);
                             spedA = true;
                             if (animB) {
-                                StepAnimSpeed_6b1((CPed*)m_TargetPed, ((char*)animB));
+                                StepAnimSpeed_6b1((CPed*)m_TargetPed, animB);
                                 spedB = true;
                             }
                         }

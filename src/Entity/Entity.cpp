@@ -34,7 +34,7 @@ void* RwFrameUpdateObjects(int); // 0x825120
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
 bool IsGlassModel(void* entity);               // 0x46f6c0
 bool IsTrafficLight(int model);                // 0x4a3ae0
-void AddPreRenderEntity_4a30d0(void* e);       // 0x4a30d0
+void AddPreRenderEntity_4a30d0(CEntity* e);       // 0x4a30d0
 
 // cd image directory: entries (0x20: offset +0, size +4 (u16), name +8), count +8
 // 0x541d60
@@ -90,8 +90,8 @@ void* RpSkinGeometryGetSkin(void* geo);          // 0x7fbd60
 void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890
 void RpHAnimHierarchyUpdateMatrices_5424(void* hier); // 0x7f99d0
 // the original keeps the result in a bool (setne/test): 'r = false; if (a) r = ...'
-static inline bool IsClumpSkinned_5424(void* clump) {
-    char* a = (char*)GetFirstAtomic(clump);
+static inline bool IsClumpSkinned_5424(RwObject* clump) {
+    char* a = (char*)GetFirstAtomic(((void*)clump));
     bool r = false;
     if (a)
         r = RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0;
@@ -302,7 +302,7 @@ bool IsEntityPointerValid(CEntity* entity) {
 // 30 x 30 lod lists of 200 units at 0xc2d1f0.
 void* PtrNodeSingleAlloc(size_t);             // 0x567e30
 void* PtrNodeDoubleAlloc(size_t);             // 0x567e70
-void PtrNodeSingleFree(void* n);              // 0x567e40
+void PtrNodeSingleFree(CPtrNode* n);              // 0x567e40
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 // the world position of the model's 2d effect of type 8 with this id (+0x10), (0, 0, 0) if none; the
 // entity gets a matrix if it has none
@@ -556,7 +556,7 @@ extern CPtrListDouble gAnimatedBuildings_c100cc;                                
 extern char gCreatingDamaged;                                                         // 0xb12810
 extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
 bool IsGlassBreakable(void* e);                                                   // 0x4a3130
-void SetupBreakableGlass(void* e);                                                    // 0x4a31c0
+void SetupBreakableGlass(CEntity* e);                                                    // 0x4a31c0
 void SetupAtomicPipeline(char* atomic, int a);                                        // 0x5f2cd0
 void* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
 void* GetAnimHierarchy(char* clump);                                              // 0x4dbc50
@@ -849,7 +849,7 @@ void CEntity::RenderRoadSigns() {
     }
 }
 
-void RenderBreakableGlass_543(void* atomic); // 0x4a32c0
+void RenderBreakableGlass_543(RwObject* atomic); // 0x4a32c0
 void* RpClumpRender(void* clump);            // 0x77e310
 void SetTxdCurrent(CLinkNode<CEntity*>* link); // 0x409b00 (placeholder: the +0x28 link)
 typedef int (*RwRenderStateFn_543)(int state, void* value);
@@ -1233,7 +1233,7 @@ CEntity::~CEntity() {
 }
 
 void* GetAnimHierarchy(void* clump);                      // 0x4dbc50 (the clump's first anim association)
-void UpdateClumpAnim(void* clump, float step, bool onScreen); // 0x4dd630
+void UpdateClumpAnim(RwObject* clump, float step, bool onScreen); // 0x4dd630
 extern float gTimeStep_c0fd4c;                                // 0xc0fd4c
 // animates the clump: objects of type 4 at +0x13c with 0xc0fd4c, else with the time step and
 // whether the entity is on screen (flag 0x20000: offscreen, set here unless forced)
@@ -1257,7 +1257,7 @@ void* Func_5426f0_545(void* material, void* data);                              
 void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline);                                       // 0x5f2dc0
 extern float gNearestTreeDist_9435c0;                                                                  // 0x9435c0
 void Func_4a4050(void* e);                                                                             // 0x4a4050
-void StoreShadowForPole_74c090(char* e, float x, float y, float z, float height, float width, int id); // 0x74c090
+void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id); // 0x74c090
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
@@ -1407,31 +1407,31 @@ void CEntity::PreRender() {
             BuildWindSockMatrix();
     }
     // pole shadows (and the 0x4a4050 effect) of some models
-    char* e = (char*)this;
+    CEntity* e = this;
     if (id == g_93fd7c) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090(e, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090((CEntity*)e, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd80)
         Func_4a4050(this);
     else if (id == g_93fd84) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090(e, 4.81f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090((CEntity*)e, 4.81f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd8c) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090(e, 7.503f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090((CEntity*)e, 7.503f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd90 || id == g_93fd94 || id == g_93fd9c || id == g_93fd98)
         Func_4a4050(this);
     else if (id == g_93fda0)
-        StoreShadowForPole_74c090(e, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090((CEntity*)e, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fda4)
-        StoreShadowForPole_74c090(e, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090((CEntity*)e, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fda8)
-        StoreShadowForPole_74c090(e, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090((CEntity*)e, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fdac)
-        StoreShadowForPole_74c090(e, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090((CEntity*)e, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fd88) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090(e, 7.5f, 0.2f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090((CEntity*)e, 7.5f, 0.2f, 0.0f, 16.0f, 0.4f, 0);
     }
 }
 

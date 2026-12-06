@@ -45,7 +45,7 @@ void CAECollisionAudioEntity::SetLastCollisionSound(unsigned char a0, short a1) 
 // a collision sound between a and b: special surfaces by model (vehicles by type and the normal), then a new
 // one-shot (0x4e5940, x), a continuing scrape / roll (0x4e50a0 finds the slot; its timeout +100 ms)
 // 0x4e6280
-void CAECollisionAudioEntity::ReportCollision(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, void* cp, void* normal,
+void CAECollisionAudioEntity::ReportCollision(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, void* cp, CVector* normal,
                                               float impulse, float vol, bool x, bool y) {
     CVector* n = (CVector*)normal;
     if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2) || this->m_NumActiveCollisionSounds == 300 || vol <= 0.0f)

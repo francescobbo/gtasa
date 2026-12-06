@@ -93,10 +93,10 @@ public:
     void SetEntryExitPtr(CEntryExit* exit);                                                     // 0x5ae0e0
     InteriorGroup_c* GetPedsInteriorGroup(int id);                                                      // 0x5ae1b0
     bool IsGroupActive(int id);                                                               // 0x5ae1f0
-    bool HasInteriorHadStealDataSetup(void* p);                                                              // 0x5ae220
+    bool HasInteriorHadStealDataSetup(Interior_c* p);                                                              // 0x5ae220
     int FindStealableObjectIdAt(int param_2, int param_3, float param_4, float param_5, float param_6); // 0x5ae260
-    int FindStealableObjectId(int param_2);                                                           // 0x5ae2f0
-    void SetStealableObjectStolen(int param_2, unsigned char param_3);                                   // 0x5ae330
+    int FindStealableObjectId(CEntity* param_2);                                                           // 0x5ae2f0
+    void SetStealableObjectStolen(CEntity* param_2, unsigned char param_3);                                   // 0x5ae330
     // 0x5ae380 ret 4: the argument is a pointer (passed on to 0x5a6860 as the point), the result an entry pointer (pointer-sized: eax from [node+0x10+i*4])
     Interior_c* GetVectorsInterior(CVector* p);      // 0x5ae380
     // 0x5ae3e0 stdcall, the second argument is unused (the original takes it, gta-reversed's declaration has it too)

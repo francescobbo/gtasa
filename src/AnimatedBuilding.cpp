@@ -192,19 +192,19 @@ placed:
         SetTilt_5b60d0(e->m_matrix, 1.3508849f);
     }
     CBaseModelInfo* emi = gModelInfos[e->m_modelIndex];
-    char* col = *(char**)((char*)emi + 0x14);
+    CColModel* col = emi->m_pColModel;
     if (col) {
-        if (!(col[0x29] & 1))
+        if (!(((char*)col)[0x29] & 1))
             e->m_flags &= 0xfffffffe;
         else {
-            unsigned char slot = (unsigned char)col[0x28];
+            unsigned char slot = (unsigned char)((char*)col)[0x28];
             if (slot) {
                 CRect r;
                 GetColDef_41b590(slot)->Include(e->GetBoundRect(&r));
             }
         }
         float* q = GetPosition_548(e);
-        if (*(float*)(*(char**)((char*)mi + 0x14) + 8) + q[2] < 0.0f)
+        if (mi->m_pColModel->m_vecMin.z + q[2] < 0.0f)
             e->m_flags |= 0x100000;
     }
     return (char*)e;

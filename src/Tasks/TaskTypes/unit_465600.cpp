@@ -193,7 +193,7 @@ void SetCurrentWeaponSlot(unsigned int);                                        
 void WorldAdd(int);                                                                                        // 0x57c410
 
 // 0x465b80
-bool Func_465b80(int param_1, int param_2, int param_3) {
+bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
     CCamMatrix cam; // sic: unused local (its dtor runs)
     unsigned char local_124[12];
     unsigned char local_118[12];
@@ -204,7 +204,7 @@ bool Func_465b80(int param_1, int param_2, int param_3) {
     int local_28;
     int local_24 = 0;
     char local_11 = '\0';
-    CVehicle* veh = (CVehicle*)(intptr_t)param_1; // the caller passes a vehicle (0x427520: the law enforcement test)
+    CVehicle* veh = (CVehicle*)(intptr_t)(intptr_t)param_1; // the caller passes a vehicle (0x427520: the law enforcement test)
 
     local_ac[0] = gDraft_8a35e8;
     local_ac[1] = g_8a35e4;
@@ -292,7 +292,7 @@ LAB_00465da0:
     {
         float local_2c = *(float*)(veh->GetColModel() + 0x24);
         int iVar3 = GetLoadedCopCar(0);
-        float denom = *(float*)(*(int*)(((char*)gModelInfos[iVar3]) + 0x14) + 0x24);
+        float denom = *(float*)((intptr_t)gModelInfos[iVar3]->m_pColModel + 0x24);
         int local_2c_i = 0;
         float local_40 = local_2c / denom;
         if (veh->m_nNumPedsForRoadBlock != '\0') {
@@ -406,7 +406,7 @@ LAB_00465da0:
                     if (iVar8b != 0) {
                         obj->SetPendingWeapon(((intptr_t)iVar8b), 0x61a9);
                         iVar8b = GetWeaponInfo_7771e0(((intptr_t)iVar8b), 1);
-                        obj->SetCurrentWeaponSlot(*(unsigned int*)((char*)iVar8b + 0x14));
+                        obj->SetCurrentWeaponSlot(((unsigned int)iVar8b->slot));
                     }
                 }
                 WorldAdd((int)(intptr_t)obj);

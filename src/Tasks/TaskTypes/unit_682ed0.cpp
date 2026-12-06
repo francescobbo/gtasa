@@ -476,10 +476,10 @@ void* CTaskComplexSmartFleeEntity::ControlSubTask(void* ped) {
     return m_pSubTask;
 }
 
-// 0x6847a0 target: ??0CTaskComplexFleeShooting@@QAE@PAX_NMHHHHM@Z
+// 0x6847a0 target: ??0CTaskComplexFleeShooting@@QAE@PAVCEntity@@_NMHHHHM@Z
 // CTaskComplexFleeShooting ctor: the SmartFleeEntity ctor (inlined), then the FleeShooting fields.
 // (The original registers the entity a second time here, after the final vtable store.)
-CTaskComplexFleeShooting::CTaskComplexFleeShooting(void* e, bool a, float b, int c, int d, int g, int i, float j)
+CTaskComplexFleeShooting::CTaskComplexFleeShooting(CEntity* e, bool a, float b, int c, int d, int g, int i, float j)
     : CTaskComplexSmartFleeEntity((CEntity*)e, a, b, c, i, j) {
     field_40 = d;
     field_44 = g;

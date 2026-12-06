@@ -209,7 +209,7 @@ void* RwCameraEndUpdate(void* cam);      // 0x822990
 void Func_7615a0();                      // 0x7615a0: default render states
 __declspec(noinline) void Func_59c870(); // 0x59c870: draws the loading screen
 void Func_59cc50();                      // 0x59cc50: loading bar
-void Func_637290(void* cam);             // 0x637290: show the frame
+void Func_637290(RwCamera* cam);             // 0x637290: show the frame
 extern int gLoadingScreenIndex;          // 0x940a04
 extern bool gLoadingFading;              // 0xc3642c
 extern bool gField_c3642e;               // 0xc3642e
@@ -224,7 +224,7 @@ static void RenderLoadingFrame() {
     if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
         Func_59cc50();
     RwCameraEndUpdate(((char*)gRwCamera));
-    Func_637290(((char*)gRwCamera));
+    Func_637290(gRwCamera);
 }
 extern float gTimeStep_c0fd4c;    // 0xc0fd4c: frame time / 20 ms
 extern char g_ce94eb;             // 0xce94eb
@@ -2084,7 +2084,7 @@ extern int g_9409cc;                   // 0x9409cc
 extern int g_9409c8;                   // 0x9409c8
 extern char g_9409c6;                  // 0x9409c6
 extern int gUserTrackState;            // 0xbfaf44
-int RsCameraBeginUpdate(void* cam);    // 0x6372a0
+int RsCameraBeginUpdate(RwCamera* cam);    // 0x6372a0
 void Func_7569a0();                    // 0x7569a0
 void RenderFontBuffer();               // 0x737150: render the text buffer
 // escape just pressed
@@ -2164,7 +2164,7 @@ void CMenuMgr::Func_58f510() {
             g_c35484 = gTime2;
             g_c35480 = 0;
         }
-        if (RsCameraBeginUpdate(((char*)gRwCamera))) {
+        if (RsCameraBeginUpdate(gRwCamera)) {
             Func_7569a0();
             Sprite2dInitPerFrame();
             Func_737110();
@@ -2206,7 +2206,7 @@ void CMenuMgr::Func_58f510() {
         g_c35488 |= 2;
         g_c3547c_m = gTime2;
     }
-    if (RsCameraBeginUpdate(((char*)gRwCamera))) {
+    if (RsCameraBeginUpdate(gRwCamera)) {
         Func_7569a0();
         Sprite2dInitPerFrame();
         Func_737110();
@@ -5107,7 +5107,7 @@ void DrawSprite_59a(float x, float y, float z, float w, float h, unsigned char r
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define CAMMODE_59A (*(short*)(((char*)((char*)gCamera.m_cams + 0xc)) + gActiveCam * 0x238))
-static inline int Weapon_59a(void* p) {
+static inline int Weapon_59a(CPlayerPed* p) {
     CPed* ped = (CPed*)p;
     return ped->m_weapons[ped->m_currentWeaponSlot].type;
 }
@@ -5744,7 +5744,7 @@ void RenderLoadingScreen_59ce60(int unused) {
     if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
         Func_59cc50();
     RwCameraEndUpdate(((char*)gRwCamera));
-    Func_637290(((char*)gRwCamera));
+    Func_637290(gRwCamera);
 }
 
 // Fades the loading screen in over 50 frames (alpha 0, 5, ... 245), then one frame at 255.
@@ -6168,7 +6168,7 @@ void CMenuMgr::Func_58a600(int page, const char* title, const char* text) {
 // 0x58cfd0
 void CMenuMgr::ShowMessage(const char* key, char black, char inFrame) {
     if (!inFrame) {
-        if (!RsCameraBeginUpdate(((char*)gRwCamera)))
+        if (!RsCameraBeginUpdate(gRwCamera))
             return;
         if (black) {
             CRect r;
@@ -6461,7 +6461,7 @@ void Func_59cdb0() {
         Func_59c870();
         Func_59cc50();
         RwCameraEndUpdate(((char*)gRwCamera));
-        Func_637290(((char*)gRwCamera));
+        Func_637290(gRwCamera);
     }
     gLoadingScreenIndex++;
 }

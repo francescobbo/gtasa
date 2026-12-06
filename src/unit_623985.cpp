@@ -56,25 +56,25 @@ void CPedIntelligence::ProcessFirst() {
     ProcessStaticCounter();
     if (!m_pedStuckChecker.TestPedStuck((CPed*)m_pPed, GetEventGroup()))
         m_collisionScanner.ScanForCollisionEvents((CPed*)m_pPed, GetEventGroup());
-    char* ped = (char*)m_pPed;
-    if (0.0f < *(float*)(ped + 0xd8)) {
-        char* e = *(char**)(ped + 0xdc);
-        if (e && (e[0x36] & 7) != 3) {
-            char* m = *(char**)(ped + 0x14);
-            float d = *(float*)(ped + 0xe4) * *(float*)(m + 0x14) + *(float*)(ped + 0xe0) * *(float*)(m + 0x10) + *(float*)(ped + 0xe8) * *(float*)(m + 0x18);
+    CPed* ped = m_pPed;
+    if (0.0f < ped->m_collisionImpulse) {
+        CEntity* e = ped->m_collisionEntity;
+        if (e && (((char*)e)[0x36] & 7) != 3) {
+            CMatrixLink* m = ped->m_matrix;
+            float d = ped->m_collisionNormal[1] * m->up.y + ped->m_collisionNormal[0] * m->up.x + ped->m_collisionNormal[2] * m->up.z;
             if (d < -0.5f)
-                *(unsigned*)(ped + 0x478) |= 0x4000;
+                ped->field_478 |= 0x4000;
         }
     }
-    ped = (char*)m_pPed;
-    if (*(unsigned*)(ped + 0x46c) & 0x100) {
-        char* v = *(char**)(ped + 0x58c);
-        if (v && *(int*)(v + 0x590) == 9) {
-            v[0x7b4] = 0;
-            (*(char**)((char*)m_pPed + 0x58c))[0x7b5] = 0;
+    ped = m_pPed;
+    if (ped->m_nPedFlags & 0x100) {
+        CVehicle* v = ped->m_pVehicle;
+        if (v && v->m_nVehicleType == 9) {
+            ((char*)v)[0x7b4] = 0;
+            ((char*)m_pPed->m_pVehicle)[0x7b5] = 0;
         }
     }
-    *(unsigned*)((char*)m_pPed + 0x478) &= ~0x10000u;
+    m_pPed->field_478 &= ~0x10000u;
     g_bffc28.EndTimer(0);
 }
 
@@ -317,7 +317,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     CPedIntelligence* in = pped->m_intelligence;
     m_vehiclePotentialCollisionScanner.ScanForVehiclePotentialCollisionEvents(pped, in->m_vehicleScanner.m_apEntities, 16);
     CPedPotentialCollisionScanner stateless;
-    stateless.Func_622b40(pped, (int)(intptr_t)in->m_pedScanner.m_pClosestEntityInRange);
+    stateless.Func_622b40(pped, in->m_pedScanner.m_pClosestEntityInRange);
     m_objectPotentialCollisionScanner.ScanForObjectPotentialCollisionEvents(pped);
     void* list130 = in->m_pedScanner.m_apEntities;
     m_pedAcquaintanceScanner.Func_624470(pped, list130, 16);
@@ -347,9 +347,9 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     if ((t = (char*)tm->FindTaskByTypeInSlot(4, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(3, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(1, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(2, 1000))) {
         CPed* other = (CPed*)*(char**)(t + 0x10);
         if (other) {
-            char* oe = *(char**)((char*)other + 0x584);
+            CEntity* oe = other->m_pContactEntity;
             CEntity* me = pped->m_pContactEntity;
-            if (oe && me && oe[0x2f] != ((char*)me)[0x2f]) {
+            if (oe && me && ((char*)oe)[0x2f] != ((char*)me)[0x2f]) {
                 CEventAreaCodes ev((CPed*)other);
                 pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
             }

@@ -173,20 +173,20 @@ CTaskComplexLeaveCar::~CTaskComplexLeaveCar() {
 
 int Func_674d30(void* veh, int door, bool b); // 0x674d30 the anim flags of a door
 // 0x65f210
-void CTaskComplexLeaveCar::Func_65f210(void* ped) {
+void CTaskComplexLeaveCar::Func_65f210(CPed* ped) {
     unsigned char d = (unsigned char)Func_674d30((void*)m_pTargetVehicle, m_nTargetDoor, true);
     m_nDoorFlagsSet = d;
     ((CVehicle*)m_pTargetVehicle)->SetGettingOutFlags(d);
     m_nNumGettingInSet = 1;
     (*((unsigned char*)m_pTargetVehicle + 0x485))++;
     CPed* driver = m_pTargetVehicle->m_driver;
-    if (driver && !driver->IsPlayer() && ped == *(void**)((char*)m_pTargetVehicle + 0x460) && m_bSensibleLeaveCar) {
+    if (driver && !driver->IsPlayer() && (void*)ped == (void*)m_pTargetVehicle->m_driver && m_bSensibleLeaveCar) {
         *((char*)m_pTargetVehicle + 0x3d0) = 0;
         *((char*)m_pTargetVehicle + 0x3ba) = 0;
     }
     if (((CPed*)ped)->IsPlayer()) {
         CVehicle* v = m_pTargetVehicle;
-        if (ped == *(void**)((char*)v + 0x460))
+        if ((void*)ped == (void*)v->m_driver)
             ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x48;
     }
 }
@@ -337,7 +337,7 @@ void CTaskSimpleCarDrive::TriggerIK(CPed* ped) {
         CVehicle* t = m_pVehicle->m_autoPilot.m_TargetEntity;
         if (!t || (((char*)t)[0x36] & 7) != 2)
             return;
-        void* d = *(void**)((char*)t + 0x460);
+        CPed* d = t->m_driver;
         if (d)
             gIkMgr.Func_636750("DriveCar", ped, (CEntity*)d, 3000, 5, 0, false, 0.25f, 500, 3, 0);
         else

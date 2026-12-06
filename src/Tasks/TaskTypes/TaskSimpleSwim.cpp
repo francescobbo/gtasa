@@ -80,7 +80,7 @@ CTaskSimpleSwim::~CTaskSimpleSwim() {
 // 0x6b57f0
 // Draft, not matched: the ped-side swim movement. Only the setup, the state (+0xa) choice and
 // the state 3 damping are transcribed; the stroke and dive arithmetic is not written yet.
-void CTaskSimpleSwim::Func_6b57f0(void* ped) {
+void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
     CPed* p = (CPed*)ped;
     if (!field_8 || !m_bAnimBlockRefAdded) {
         p->m_playerData->m_fMoveBlendRatio = 0.0f;
@@ -107,7 +107,7 @@ extern double g_8a22b0;     // 0x8a22b0
 // 0x6b64c0
 // Draft, not matched. Places the swim target (+0x14..+0x1c) between the ped and its entity
 // (+0x20) using a per-task factor (+0x50, random on first use).
-void CTaskSimpleSwim::Func_6b64c0(void* ped) {
+void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
     CPed* p = (CPed*)ped;
     this->m_nSwimState = 0;
     CPed* ent = this->m_pPed;
@@ -129,7 +129,7 @@ void CTaskSimpleSwim::Func_6b64c0(void* ped) {
 // 0x6b6900
 // Draft, not matched. Swim anim blending for the ped, driven by the task state (+0xa).
 // The anim lookups (ids 0xe, 0x137-0x13c, 0x80) and the per-state switch are not transcribed.
-void CTaskSimpleSwim::Func_6b6900(void* ped) {
+void CTaskSimpleSwim::Func_6b6900(CPed* ped) {
     char* p = (char*)ped;
     (void)p;
 }
@@ -177,7 +177,7 @@ static float Abs6b(float f) { return f < 0.0f ? -f : f; }
 // Draft, not matched. Per-frame swim motion of the ped: a stroke vector (from the ped's +0x4d8 / +0x4dc
 // speeds and its frame) is blended into the ped's +0x44..+0x4c, and the ped is kept on the water
 // surface. The state (+0xa) picks the vector; the water-surface and climb logic follows.
-void CTaskSimpleSwim::Func_6b7190(void* ped) {
+void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
     CPed* p = (CPed*)ped;
     float vx = 0.0f, vy = 0.0f, vz = 0.0f;
     float k = (float)g_8a1dc8;
@@ -327,7 +327,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
 void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     char* p = (char*)ped;
     float ang[2] = {(this->m_fAimingRotation), (this->m_fUpperTorsoRotationX)};
-    ped->m_member50c.Func_619d50((char*)ped->m_apBones[4], ang, false);
+    ped->m_member50c.Func_619d50(ped->m_apBones[4], ang, false);
     RwObject* root = ped->m_rwObject;
     int frame = root ? *(int*)((char*)root + 4) + 0x10 : 0;
     CMatrix A((float*)(intptr_t)frame, false); // the constructor at 5b2770
@@ -346,7 +346,7 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
 // Draft, not matched. Swim effects: water splashes and ripples at the ped's feet (+0x14 frame, +0x4d8
 // speed), the water_swim bone effects while the ped is in state 2, the climb-out splash (state 4) and
 // the splash event (state 3). The per-state bone lookups and the random splash roll are transcribed.
-void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
+void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
     CPed* p = (CPed*)ped;
     float local_34, local_30, local_2c, local_18, local_14;
     CMatrix* mat = p->m_matrix;

@@ -43,24 +43,24 @@ extern char gUseCarAI[16];         // 0x9f50c0
 extern float gTimeStep;           // 0xc0fd50
 
 class CHeli;
-void Draft_42c2f0(char* veh);                                                          // 0x42c2f0
-void Func_424ea0(int param_1);                                                         // 0x424ea0
-void Draft_4312e0(char* veh);                                                          // 0x4312e0
-void Func_42b390(int param_1);                                                         // 0x42b390
+void Draft_42c2f0(CVehicle* veh);                                                          // 0x42c2f0
+void Func_424ea0(CVehicle* param_1);                                                         // 0x424ea0
+void Draft_4312e0(CVehicle* veh);                                                          // 0x4312e0
+void Func_42b390(CVehicle* param_1);                                                         // 0x42b390
 void Func_424610(int obj);                                                             // 0x424610
-void Func_424f10(int param_1);                                                         // 0x424f10
+void Func_424f10(CVehicle* param_1);                                                         // 0x424f10
 void Func_42c410(CHeli* p0);                                                           // 0x42c410
 void Draft_42c440(char* veh);                                                          // 0x42c440
-void Draft_42c820(char* veh);                                                          // 0x42c820
-void Func_42ca30(int param_1);                                                         // 0x42ca30
-void Draft_42cad0(char* veh);                                                          // 0x42cad0
-void Draft_42cc60(char* veh);                                                          // 0x42cc60
+void Draft_42c820(CVehicle* veh);                                                          // 0x42c820
+void Func_42ca30(CVehicle* param_1);                                                         // 0x42ca30
+void Draft_42cad0(CVehicle* veh);                                                          // 0x42cad0
+void Draft_42cc60(CVehicle* veh);                                                          // 0x42cc60
 void Func_424fb0(CPlane* p0);                                                          // 0x424fb0
 void Func_425020(CHeli* p0);                                                     // 0x425020
 void Draft_42b4a0(char* veh);                                                          // 0x42b4a0
-void Func_431280(int param_1);                                                         // 0x431280
-void Draft_4362e0(char* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
-void Draft_435f40(char* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
+void Func_431280(CVehicle* param_1);                                                         // 0x431280
+void Draft_4362e0(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
+void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
 
 // Complete the steering dispatch as the respective mission modes are reconstructed.
 // 0x439140
@@ -118,30 +118,30 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0x1b:
         case 0x1c:
             return;
-        case 0x14: Draft_42c2f0(((char*)bytes)); return;
-        case 0x16: Func_424ea0((intptr_t)(char*)bytes); return;
+        case 0x14: Draft_42c2f0(bytes); return;
+        case 0x16: Func_424ea0(bytes); return;
         case 0x17:
-        case 0x38: Draft_4312e0(((char*)bytes)); return;
+        case 0x38: Draft_4312e0(bytes); return;
         case 0x23:
-        case 0x3b: Func_42b390((intptr_t)(char*)bytes); return;
+        case 0x3b: Func_42b390(bytes); return;
         case 0x24: Func_424610((intptr_t)(char*)bytes); return;
-        case 0x25: Func_424f10((intptr_t)(char*)bytes); return;
+        case 0x25: Func_424f10(bytes); return;
         case 0x26: Func_42c410((CHeli*)bytes); return;
         case 0x27:
         case 0x29: Draft_42c440(((char*)bytes)); return;
-        case 0x28: Draft_42c820(((char*)bytes)); return;
-        case 0x2a: Func_42ca30((intptr_t)(char*)bytes); return;
+        case 0x28: Draft_42c820(bytes); return;
+        case 0x2a: Func_42ca30(bytes); return;
         case 0x2d:
-        case 0x31: Draft_4362e0(((char*)bytes), steer, gas, brake, handbrake); return;
+        case 0x31: Draft_4362e0(bytes, steer, gas, brake, handbrake); return;
         case 0x2e:
-        case 0x32: Draft_435f40(((char*)bytes), steer, gas, brake, handbrake); return;
+        case 0x32: Draft_435f40(bytes, steer, gas, brake, handbrake); return;
         case 0x2f:
-        case 0x30: Draft_42cad0(((char*)bytes)); return;
-        case 0x33: Draft_42cc60(((char*)bytes)); return;
+        case 0x30: Draft_42cad0(bytes); return;
+        case 0x33: Draft_42cc60(bytes); return;
         case 0x39: Func_424fb0((CPlane*)bytes); return;
         case 0x3a: Func_425020((CHeli*)bytes); return;
         case 0x3e: Draft_42b4a0(((char*)bytes)); return;
-        case 0x3f: Func_431280((intptr_t)(char*)bytes); return;
+        case 0x3f: Func_431280(bytes); return;
         default: {
             static const unsigned labels[] = {
                 0x4399e4,

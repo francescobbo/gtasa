@@ -1369,8 +1369,8 @@ void CAutomobile::ProcessCarOnFireAndExplode(char a0) {
         if (fire) {
             CVector off = ((CVehicleModelInfo*)gModelInfos[m_modelIndex])->m_pVehicleStruct->m_avDummyPos[7];
             RwObject* rw = m_rwObject;
-            if (rw && *(char**)((char*)rw + 4) + 0x10) {
-                RwMatrix_fx* mat = (RwMatrix_fx*)(*(char**)((char*)rw + 4) + 0x10);
+            if (rw && (char*)rw->parent + 0x10) {
+                RwMatrix_fx* mat = &rw->parent->modelling;
                 if (fire == 1)
                     m_pFireParticle = gFxManager.CreateFxSystemByName("fire_car", &off, mat, 0);
                 else if (fire == 2)
@@ -5562,7 +5562,7 @@ void CAutomobile::ProcessHarvester() {
                         if (mid == (short)gModelC || mid == (short)gModelId_93ff80) {
                             unsigned int flags = obj->m_flags;
                             if ((char)flags < 0 && (flags & 0x200) == 0) {
-                                float* opos = *(int*)((char*)obj + 0x14) ? (float*)(*(int*)((char*)obj + 0x14) + 0x30) : &obj->m_placement.x;
+                                float* opos = (intptr_t)obj->m_matrix ? &obj->m_matrix->pos.x : &obj->m_placement.x;
                                 float* mypos = (float*)GetPosition();
                                 CVector diff;
                                 diff.x = opos[0] - mypos[0];

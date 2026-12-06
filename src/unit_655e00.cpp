@@ -173,7 +173,7 @@ CTask* CTaskSimpleIKLookAt::Clone() {
 // 0x656410
 bool CTaskSimpleIKLookAt::CreateIKChain(void* ped) {
     m_PivotBone = 4;
-    m_IKChain = (IKChain_c*)gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 0, (intptr_t)ped, m_EffectorBone, m_EffectorOffset, 4, (intptr_t)m_TargetEntity,
+    m_IKChain = (IKChain_c*)gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 0, (intptr_t)ped, m_EffectorBone, m_EffectorOffset, 4, m_TargetEntity,
                                   field_2c, m_OffsetPos, m_Speed, m_nPriority);
     if (!m_IKChain)
         return false;
@@ -265,7 +265,7 @@ void CTaskSimpleIKLookAt::Func_6564b0(int unused0, CPed* ped, CEntity* entity, i
     m_IsBlendingOut = 0;
     if (m_IKChain) {
         IKChain_c* chain = m_IKChain;
-        chain->UpdateEntity((int)(intptr_t)m_TargetEntity);
+        chain->UpdateEntity(m_TargetEntity);
         chain->UpdateOffset(field_2c, m_OffsetPos);
         chain->UpdateTarget(1);
     }
@@ -281,7 +281,7 @@ CTaskSimpleIKLookAt::~CTaskSimpleIKLookAt() {}
 // slot 9 of CTaskSimpleIKChain: the base chain (bone 3, no blend limits), the LookAt override sets field_16 first
 // 0x655ff0
 bool CTaskSimpleIKChain::CreateIKChain(void* ped) {
-    IKChain_c* chain = (IKChain_c*)gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 3, (intptr_t)ped, m_EffectorBone, m_EffectorOffset, m_PivotBone, (intptr_t)m_TargetEntity,
+    IKChain_c* chain = (IKChain_c*)gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 3, (intptr_t)ped, m_EffectorBone, m_EffectorOffset, m_PivotBone, m_TargetEntity,
                                      field_2c, m_OffsetPos, m_Speed, 3);
     m_IKChain = chain;
     if (chain)
@@ -301,7 +301,7 @@ CTaskSimpleIKPointArm::~CTaskSimpleIKPointArm() {}
 bool CTaskSimpleIKPointArm::CreateIKChain(void* ped) {
     m_PivotBone = 4;
     IKChain_c* chain = (IKChain_c*)gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, (this->field_58 != 0) + 1, (intptr_t)ped, m_EffectorBone,
-                                     m_EffectorOffset, 4, (intptr_t)m_TargetEntity, field_2c, m_OffsetPos, m_Speed, 3);
+                                     m_EffectorOffset, 4, m_TargetEntity, field_2c, m_OffsetPos, m_Speed, 3);
     m_IKChain = chain;
     return chain != 0;
 }

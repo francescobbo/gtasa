@@ -92,8 +92,8 @@ static float Clamp4_45f(float v) {
         return -4.0f;
     return v;
 }
-char* RpAnimBlendClumpGetMainAssociation(void* clump, char** second, float* blend); // 0x4e0820
-char* RpAnimBlendClumpGetMainPartialAssociation(void* clump);                       // 0x4e08b0
+char* RpAnimBlendClumpGetMainAssociation(RwObject* clump, char** second, float* blend); // 0x4e0820
+char* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump);                       // 0x4e08b0
 static unsigned char PackClamped_45f(float v, float max, double scale) {
     float r = v <= max ? v : max;
     if (!(0.0 <= r))
@@ -810,7 +810,7 @@ extern double gTypedDraft_8a34f8;                // 0x8a34f8
 extern double gTypedDraft_8a3500;                // 0x8a3500
 extern float gTypedDraft_8a2444;                 // 0x8a2444
 extern float gTypedDraft_8a24c8;                 // 0x8a24c8
-void DeleteClumpAssociationsByFlags(char* clump, int flags); // 0x4e0730
+void DeleteClumpAssociationsByFlags(RwObject* clump, int flags); // 0x4e0730
 
 // 0x45fb50
 void Func_45fb50(CPed* ped, unsigned short* param_2) {
@@ -858,7 +858,7 @@ void Func_45fb50(CPed* ped, unsigned short* param_2) {
             }
         }
     }
-    DeleteClumpAssociationsByFlags((char*)ped->m_rwObject, 0x10);
+    DeleteClumpAssociationsByFlags(ped->m_rwObject, 0x10);
     unsigned short uVar6b = param_2[6];
     if (uVar6b != 0) {
         float A2 = (float)(b[14] * gTypedDraft_8a3500);

@@ -273,7 +273,7 @@ void CAudioEngine::AttachMissionAudioToPed(unsigned char slot, char* ped) { m_sc
 void CAudioEngine::AttachMissionAudioToPhysical(unsigned char slot, char* obj) { m_scriptAudio.AttachMissionAudioToPhysical(slot, obj); }
 
 // 0x5134d0
-void CAudioEngine::AttachMissionAudioToObject(unsigned char slot, char* obj) { m_scriptAudio.AttachMissionAudioToPhysical(slot, obj); }
+void CAudioEngine::AttachMissionAudioToObject(unsigned char slot, CVehicle* obj) { m_scriptAudio.AttachMissionAudioToPhysical(slot, ((char*)obj)); }
 
 // 0x5134e0
 void CAudioEngine::ReportMissionAudioEventAtPosition(int a, float* b) { m_scriptAudio.ReportMissionAudioEventAtPosition(a, b); }
@@ -283,7 +283,7 @@ void CAudioEngine::ReportMissionAudioEventAtObject(int a, void* b) { m_scriptAud
 
 // 0x513520
 // sfx is pushed as the whole DWORD (the header type is unsigned short; the original reads [ebp+8] as a dword)
-void CAudioEngine::ReportMissionAudioEventAtPed(unsigned short sfx, char* ped) { m_scriptAudio.ReportMissionAudioEvent(*(int*)&sfx, ped, 0.0f, 1.0f); }
+void CAudioEngine::ReportMissionAudioEventAtPed(unsigned short sfx, CPed* ped) { m_scriptAudio.ReportMissionAudioEvent(*(int*)&sfx, ((char*)ped), 0.0f, 1.0f); }
 
 // 0x513550
 void CAudioEngine::ReportMissionAudioEventAtVehicle(int ev, void* entity) { m_scriptAudio.ReportMissionAudioEvent(ev, entity, 0.0f, 1.0f); }
@@ -292,8 +292,8 @@ void CAudioEngine::ReportMissionAudioEventAtVehicle(int ev, void* entity) { m_sc
 void CAudioEngine::ReportMissionAudioEventAtEntity(int event, CEntity* e, float a, float b) { m_scriptAudio.ReportMissionAudioEvent(event, e, a, b); }
 
 // 0x5135b0
-short CAudioEngine::SayPedless(int a, int b, int c, int d, float e, int f, char g, char h) {
-    return m_pedlessSpeechAudio.AddSayEvent(a, b, c, d, e, f, g, h);
+short CAudioEngine::SayPedless(int a, int b, CPed* c, int d, float e, int f, char g, char h) {
+    return m_pedlessSpeechAudio.AddSayEvent(a, b, ((intptr_t)c), d, e, f, g, h);
 }
 
 // 0x5135f0

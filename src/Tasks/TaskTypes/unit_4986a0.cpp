@@ -267,7 +267,7 @@ int GetScriptedTaskStatus(int ped, int a1);      // 0x625070
 void* TaskNew(unsigned size);          // 0x639c00
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // ---- commands 0x642.. (part 1): callees and globals ----
-int Func_498940(unsigned int fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
+int Func_498940(CFxSystem* fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
 float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
 // ---- commands 0x67b.. (part 2): callees and globals ----
@@ -582,7 +582,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CVector pos = {x, y, z};
             CFxSystem* fx = gFxManager.CreateFxSystemByName(name, &pos, 0, gScriptParams[3].iParam != 0);
             if (fx) {
-                int h = Func_498940((uintptr_t)fx);
+                int h = Func_498940(fx);
                 gScriptParams[0].iParam = h;
                 if (missionCleanup)
                     MissionCleanUp.Add(h, 4);
@@ -694,7 +694,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 }
             }
             if (fx) {
-                int h = Func_498940((uintptr_t)fx);
+                int h = Func_498940(fx);
                 gScriptParams[0].iParam = h;
                 if (missionCleanup)
                     MissionCleanUp.Add(h, 4);
@@ -1097,11 +1097,11 @@ extern float gDraft_8a23c4;     // 0x8a23c4
 typedef void(__thiscall* VoidThisFn_49c)(void* self);
 typedef int(__thiscall* IntThisFn_49c)(void* self);
 typedef char(__thiscall* SubCheckFn_49c)(void* self, void* ped, int a, int b);
-static int SubType_49c(char* sub) { return ((IntThisFn_49c)(*(void***)sub)[4])(sub); }                          // sub slot 4
-static char SubCheck_49c(char* sub, char* ped) { return ((SubCheckFn_49c)(*(void***)sub)[6])(sub, ped, 1, 0); } // slot 6
-static void CallSlot0_49c(char* holder, void* ped, void* ref, void* out) {                                      // *holder's slot 0, thiscall
+static int SubType_49c(CTask* sub) { return ((IntThisFn_49c)(*(void***)sub)[4])(((char*)sub)); }                          // sub slot 4
+static char SubCheck_49c(CTask* sub, CPed* ped) { return ((SubCheckFn_49c)(*(void***)sub)[6])(((char*)sub), ((char*)ped), 1, 0); } // slot 6
+static void CallSlot0_49c(CEntitySeekPosCalculatorRadiusAngleOffset* holder, CPed* ped, CEntity* ref, void* out) {                                      // *holder's slot 0, thiscall
     void* obj = *(void**)holder;
-    ((SlotFn_49be20)(*(void***)obj)[0])(obj, ped, ref, out);
+    ((SlotFn_49be20)(*(void***)obj)[0])(obj, ((void*)ped), ((void*)ref), out);
 }
 char PedsInSameGroup(void* ped, void* target);             // 0x613ac0 (ped, target)
 char Func_624a40(void* vec);                           // 0x624a40
@@ -1130,7 +1130,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
         return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     }
     float out[3];
-    CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
+    CallSlot0_49c(&calc, ped, entity, out);
     float* pos = ped->m_matrix == 0 ? &ped->m_placement.x : &ped->m_matrix->pos.x;
     float dx = pos[0] - out[0];
     float dy = pos[1] - out[1];
@@ -1143,18 +1143,18 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
     float r = radius3;
     if (r == 0.0f) {
         float vec[3];
-        CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), vec);
+        CallSlot0_49c(&calc, ped, entity, vec);
         return new CTaskComplexFollowNodeRoute(moveState, (CVector*)vec, radius, radius2, field_24, 0, -1, 1);
     }
     if (d2 <= r * r) {
-        CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
+        CallSlot0_49c(&calc, ped, entity, out);
         CTaskComplexGoToPointAndStandStill* t =
             new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)out, radius, radius2, 0, 0);
         // sic: the original also writes flag bit 8 through the failed (null) task pointer here
         t->m_bTrackingEntity = bit3;
         return (void*)(intptr_t)t;
     }
-    CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
+    CallSlot0_49c(&calc, ped, entity, out);
     return new CTaskComplexFollowNodeRoute(moveState, (CVector*)out, radius, radius2, field_24, 0, -1, 1);
 }
 
@@ -1189,8 +1189,8 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
     LAB_c62d:
         if (ped->m_attachedTo == 0) {
         LAB_c695:
-            if (other != 0 && SubType_49c(((char*)m_pSubTask)) != 0xcb &&
-                SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) {
+            if (other != 0 && SubType_49c(m_pSubTask) != 0xcb &&
+                SubCheck_49c(m_pSubTask, ped)) {
                 float* pa = ped->m_matrix == 0 ? &ped->m_placement.x : &ped->m_matrix->pos.x;
                 float* pb = other->m_matrix == 0 ? &other->m_placement.x : &other->m_matrix->pos.x;
                 CVector dir;
@@ -1227,11 +1227,11 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
             goto LAB_c695;
         }
     }
-    if (SubType_49c(((char*)m_pSubTask)) != 0x38a &&
-        SubType_49c(((char*)m_pSubTask)) != 0x387)
+    if (SubType_49c(m_pSubTask) != 0x38a &&
+        SubType_49c(m_pSubTask) != 0x387)
         goto LAB_cc15;
     if (((intptr_t)entity) == 0) {
-        if (!SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) goto LAB_cc15;
+        if (!SubCheck_49c(m_pSubTask, ped)) goto LAB_cc15;
         ret = 0;
     } else {
         if (limitTimer.set != 0) {
@@ -1240,7 +1240,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 limitTimer.reset = 0;
             }
             if ((unsigned)(limitTimer.length + limitTimer.start) <= gTimeMs) {
-                if (!SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) goto LAB_cc15;
+                if (!SubCheck_49c(m_pSubTask, ped)) goto LAB_cc15;
                 if (bit0) {
                     ret = (intptr_t) new CTaskSimpleTired(1000);
                     goto LAB_cc15;
@@ -1258,20 +1258,20 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 retargetTimer.length = retargetTime;
                 retargetTimer.set = 1;
                 float out[3];
-                CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
+                CallSlot0_49c(&calc, ped, entity, out);
                 float* pp = ped->m_matrix == 0 ? &ped->m_placement.x : &ped->m_matrix->pos.x;
                 float d0 = pp[0] - out[0];
                 float d1 = pp[1] - out[1];
                 float d2 = d0 * d0 + d1 * d1 + 0.0f;
-                int st = SubType_49c(((char*)m_pSubTask));
+                int st = SubType_49c(m_pSubTask);
                 float r = radius3;
                 if (st == 0x38a) {
                     float rr = r - (float)g_8a1dc0;
                     if (r == 0.0f || rr * rr <= d2) {
-                        ((CTaskComplexFollowNodeRoute*)(intptr_t)m_pSubTask)->Func_69bf60(((char*)ped), (CVector*)out, radius, radius2, field_24, false);
-                    } else if (SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) {
+                        ((CTaskComplexFollowNodeRoute*)(intptr_t)m_pSubTask)->Func_69bf60(ped, (CVector*)out, radius, radius2, field_24, false);
+                    } else if (SubCheck_49c(m_pSubTask, ped)) {
                         float d[3];
-                        CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), d);
+                        CallSlot0_49c(&calc, ped, entity, d);
                         CTaskComplexGoToPointAndStandStill* t =
                             new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)d, radius, radius2, 0, 0);
                         // sic: the original writes flag bit 8 through the failed (null) task pointer here
@@ -1282,9 +1282,9 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                     float rr = r + (float)g_8a1dc0;
                     if (r == 0.0f || d2 <= rr * rr) {
                         ((CTaskComplexGoToPointAndStandStill*)(intptr_t)m_pSubTask)->SetTarget((CVector*)out, radius, radius2, 0);
-                    } else if (SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) {
+                    } else if (SubCheck_49c(m_pSubTask, ped)) {
                         float v2[3];
-                        CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), v2);
+                        CallSlot0_49c(&calc, ped, entity, v2);
                         return new CTaskComplexFollowNodeRoute(moveState, (CVector*)v2, radius, radius2, field_24, 0, -1, 1);
                     }
                 }
@@ -1332,7 +1332,7 @@ int IsPointWithinSearchLight(float* p, int idx) {
 unsigned int GetActualScriptThingIndex(unsigned int, unsigned char); // 0x488d00
 
 // 0x4993c0
-unsigned int Func_4993c0(unsigned int param_1, int param_2) {
+unsigned int Func_4993c0(unsigned int param_1, CPed* param_2) {
     char cVar1;
     int iVar2;
     unsigned int* puVar3;
@@ -1342,10 +1342,10 @@ unsigned int Func_4993c0(unsigned int param_1, int param_2) {
 
     iVar2 = GetActualScriptThingIndex((unsigned int)(param_1), (unsigned char)(2));
     if (-1 < iVar2) {
-        if (*(int*)(param_2 + 0x14) == 0) {
-            puVar3 = (unsigned int*)(param_2 + 4);
+        if ((intptr_t)param_2->m_matrix == 0) {
+            puVar3 = (unsigned int*)((char*)param_2 + 4);
         } else {
-            puVar3 = (unsigned int*)(*(int*)(param_2 + 0x14) + 0x30);
+            puVar3 = (unsigned int*)((intptr_t)param_2->m_matrix + 0x30);
         }
         local_10 = *puVar3;
         local_c = puVar3[1];
@@ -1361,7 +1361,7 @@ unsigned int Func_4993c0(unsigned int param_1, int param_2) {
 int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
 
 // 0x498940
-int Func_498940(unsigned int param_1) {
+int Func_498940(CFxSystem* param_1) {
     char cVar1;
     unsigned int uVar2;
 
@@ -1372,7 +1372,7 @@ int Func_498940(unsigned int param_1) {
         cVar1 = gScriptFx[uVar2].m_bUsed;
     }
     gScriptFx[uVar2].m_bUsed = 1;
-    gScriptFx[uVar2].m_pFxSystem = (void*)(intptr_t)param_1;
+    gScriptFx[uVar2].m_pFxSystem = (void*)(intptr_t)(intptr_t)param_1;
     return (int)GetScriptThingHandle_488ad0((unsigned int)(uVar2), (unsigned char)(1));
 }
 
@@ -1552,7 +1552,7 @@ bool CTaskSimpleTogglePedThreatScanner::ProcessPed(void* p) {
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 
 // 0x498e40
-void MoveSearchLightToEntity(int handle, int a1, float a2) {
+void MoveSearchLightToEntity(int handle, CPed* a1, float a2) {
     int idx = GetActualScriptThingIndex(handle, 2);
     if (idx < 0) return;
     tScriptSearchlight& e = ScriptSearchLightArray[idx];
@@ -1568,8 +1568,8 @@ void MoveSearchLightToEntity(int handle, int a1, float a2) {
     CEntity* cur = *slot;
     e.m_fPathSpeed = a2;
     if (cur != 0) cur->CleanUpOldReference(slot);
-    *slot = (CEntity*)(intptr_t)a1;
-    ((CEntity*)(intptr_t)a1)->RegisterReference(slot);
+    *slot = (CEntity*)(intptr_t)(intptr_t)a1;
+    ((CEntity*)(intptr_t)(intptr_t)a1)->RegisterReference(slot);
 }
 
 // 0x498ea0

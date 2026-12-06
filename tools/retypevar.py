@@ -67,6 +67,12 @@ def okt_type(t):
             (T.CHAR_S, T.CHAR_U, T.UCHAR, T.SCHAR, T.VOID)) or ct.kind in (T.INT, T.UINT)
 
 
+def explicit_cast(c):
+    while c.kind in TRANSPARENT and len(kids(c)) == 1:
+        c = kids(c)[0]
+    return c.kind in CASTS
+
+
 def is_null(c):
     for _ in range(6):
         if c.kind in TRANSPARENT or c.kind in CASTS:
@@ -85,12 +91,13 @@ def collect(entry):
     """--params, pass 1: function definitions with a char*/void*/int parameter, what every call passes there,
     functions whose address is taken."""
     defs, calls, taken = [], [], set()
+    names = set()  # (qualified name, usr) of every declaration: two USRs for one name = overloads / other prototypes
     try:
         args = [a for a in entry["arguments"][1:] if a != "-c"]
         src = args.pop()
         tu = ci.Index.create().parse(src, args=args)
     except Exception:  # noqa: BLE001
-        return defs, calls, taken
+        return defs, calls, taken, names
     pre = ROOT + "/"
 
     def walk(c, callee_of):
@@ -113,13 +120,21 @@ def collect(entry):
                                 K.TRANSLATION_UNIT, K.NAMESPACE, K.LINKAGE_SPEC):
                             tag = "C:" + pd.spelling
                     calls.append((u, i, tag))
-                walk(x, x)
+                # the callee is the first child (under implicit nodes); any other reference takes the address
+                ce = None
+                ch = list(x.get_children())
+                if ch:
+                    c0 = ch[0]
+                    while c0.kind in TRANSPARENT and len(kids(c0)) == 1:
+                        c0 = kids(c0)[0]
+                    if c0.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR):
+                        ce = (c0.extent.start.offset, c0.extent.end.offset)
+                walk(x, ce)
                 continue
-            if x.kind == K.DECL_REF_EXPR and x.referenced is not None and x.referenced.kind in FUNCS:
-                # the callee of a call is its first child (under implicit nodes); any other reference takes the address
-                if not (callee_of is not None and c.kind in TRANSPARENT + (K.CALL_EXPR,)):
+            if x.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR) and x.referenced is not None and x.referenced.kind in FUNCS:
+                if (x.extent.start.offset, x.extent.end.offset) != callee_of:
                     taken.add(x.referenced.get_usr())
-            walk(x, callee_of if c.kind in TRANSPARENT or x.kind in TRANSPARENT else None)
+            walk(x, callee_of)
 
     def top(c):
         for x in c.get_children():
@@ -127,6 +142,10 @@ def collect(entry):
             if f is None or not f.name.startswith(pre) or "/third_party/" in f.name or "/build/" in f.name:
                 if x.kind != K.NAMESPACE or f is None:
                     continue
+            if x.kind in FUNCS:
+                sp = x.semantic_parent
+                names.add(((sp.spelling if sp is not None and sp.kind != K.TRANSLATION_UNIT else "") + "::" + x.spelling,
+                           x.get_usr()))
             if x.kind in FUNCS and x.kind != K.FUNCTION_TEMPLATE and x.is_definition():
                 try:
                     ps = list(x.get_arguments())
@@ -144,7 +163,7 @@ def collect(entry):
                 walk(x, None)
 
     top(tu.cursor)
-    return defs, calls, taken
+    return defs, calls, taken, names
 
 
 def kids(c):
@@ -247,7 +266,7 @@ def scan(entry):
                         al = []
                     for i, a_ in enumerate(al):
                         cls = FORCEDP[cu].get(i)
-                        if cls is None or is_null(a_):
+                        if cls is None or (is_null(a_) and not explicit_cast(a_)):
                             continue
                         cv = conv(a_, cls) if cls in toplevel else None
                         if cv is None:
@@ -384,8 +403,18 @@ def scan(entry):
                             new=info["org"].type.spelling, same=info["org"] == info["init"] or info["init"].kind == K.UNEXPOSED_EXPR, old=d.type.spelling, is_int=info["is_int"],
                             uses=uses[h], math=math))
 
-    toplevel = {x.spelling for x in tu.cursor.get_children()
-                if x.kind in (K.STRUCT_DECL, K.CLASS_DECL, K.UNION_DECL) and x.spelling}
+    # a class name can be used where it is already declared: its first top-level declaration comes earlier
+    order = {}
+    for i_, x_ in enumerate(tu.cursor.get_children()):
+        if x_.kind in (K.STRUCT_DECL, K.CLASS_DECL, K.UNION_DECL) and x_.spelling:
+            order.setdefault(x_.spelling, i_)
+    cur = [0]
+
+    class Visible:
+        def __contains__(self, name):
+            return name in order and order[name] < cur[0]
+
+    toplevel = Visible()
 
     def decl_edit(x):
         """A declaration (not the definition) of a --params function: its parameter types."""
@@ -412,8 +441,10 @@ def scan(entry):
                 ed = (e.start.offset, e.end.offset, cls + "*", "type")
             out.append(dict(kind="edit", usr=u, file=fl.name[len(pre):], edits=[ed]))
 
-    def top(c):
-        for x in c.get_children():
+    def top(c, depth=0):
+        for i_, x in enumerate(c.get_children()):
+            if depth == 0:
+                cur[0] = i_
             f = x.location.file
             if f is None or not f.name.startswith(pre) or "/third_party/" in f.name or "/build/" in f.name:
                 if x.kind != K.NAMESPACE or f is None:
@@ -423,7 +454,7 @@ def scan(entry):
             if x.kind in FUNCS and x.is_definition():
                 do_func(x)
             elif x.kind in (K.NAMESPACE, K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE, K.LINKAGE_SPEC):
-                top(x)
+                top(x, depth + 1)
 
     top(tu.cursor)
     return out
@@ -452,6 +483,13 @@ def main():
                 fl, ln = r["loc"].rsplit(":", 1)
                 forced[(fl, int(ln), r["var"])] = full[0][0]
         print(f"{len(forced)} variable(s) named by fieldify --suggest")
+    texts = {}
+
+    def text(f):
+        if f not in texts:
+            texts[f] = open(os.path.join(ROOT, f), "rb").read()
+        return texts[f]
+
     forcedp = {}
     if "--params" in a:
         import collections
@@ -459,7 +497,13 @@ def main():
         with multiprocessing.Pool(max(2, os.cpu_count() - 2)) as p:
             res1 = p.map(collect, db, chunksize=2)
         defs, passed, taken = {}, collections.defaultdict(collections.Counter), set()
-        for d_, c_, t_ in res1:
+        usrs_of = collections.defaultdict(set)
+        skip_names = set()
+        if "--skip" in a:
+            skip_names = set(a[a.index("--skip") + 1].split(","))
+        for d_, c_, t_, n_ in res1:
+            for qn, u in n_:
+                usrs_of[qn].add(u)
             for d in d_:
                 defs[d["usr"]] = d
             for u, i, tag in c_:
@@ -477,7 +521,20 @@ def main():
                     fl, ln = r["loc"].rsplit(":", 1)
                     body[(fl, int(ln), r["var"])] = full[0]
         skipped = collections.Counter()
+        usr_names = collections.defaultdict(set)
+        for qn, us in usrs_of.items():
+            for u in us:
+                usr_names[u].add(qn)
         for u, d in defs.items():
+            if d["name"] in skip_names:
+                continue
+            src_lines = text(d["file"]).split(b"\n")
+            if any(b"target:" in l for l in src_lines[max(0, d["line"] - 3):d["line"]]):
+                skipped["annotated with a mangled name (`target:`)"] += 1
+                continue
+            if any(len(usrs_of[qn]) > 1 for qn in usr_names.get(u, ())):
+                skipped["overloaded, or declared with another prototype somewhere"] += 1
+                continue
             if d["virtual"] or d["variadic"] or u in taken:
                 skipped["virtual / variadic / address taken"] += 1
                 continue
@@ -508,14 +565,9 @@ def main():
             if v.get("kind"):
                 extra.append(v)
             else:
-                seen[(v["file"], v["type_start"])] = v
-    texts = {}
-
-    def text(f):
-        if f not in texts:
-            texts[f] = open(os.path.join(ROOT, f), "rb").read()
-        return texts[f]
-
+                k_ = (v["file"], v["type_start"])
+                if k_ not in seen or not seen[k_]["bad"]:
+                    seen[k_] = v
     edits = {}
     n = 0
     why = {}

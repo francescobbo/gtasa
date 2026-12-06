@@ -344,7 +344,7 @@ extern float g_8a1d44;                                            // 0x8a1d44
 int FindObjectOutlineSide(const CVector* point, CEntity* entity); // 0x60f970
 
 // 0x67a130
-bool CTaskComplexHitPedWithCar::Func_67a130(void* p) {
+bool CTaskComplexHitPedWithCar::Func_67a130(CPed* p) {
     CPed* ped = (CPed*)p;
     float threshold = ped->IsPlayer() ? 1e+01f : 6.0f;
     if (threshold < m_ImpulseMag)
@@ -503,7 +503,7 @@ extern float g_8bae10;                                                          
 extern float g_8ba220;                                                                            // 0x8ba220
 extern double g_8a1e08;                                                                           // 0x8a1e08
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub);                   // 0x675960
-bool Func_60f530(float z, int obstacle, int corners);                                             // 0x60f530
+bool Func_60f530(float z, CVehicle* obstacle, int corners);                                             // 0x60f530
 int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity);                                     // 0x60fa40
 void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* distances);        // 0x60f550
 unsigned char BuildObjectDetour(void* ped, void* obstacle, void* to, void* route, int direction); // 0x611710
@@ -578,7 +578,7 @@ void* CTaskComplexWalkRoundCar::ControlSubTask(void* p) {
 float CTaskComplexWalkRoundCar::BuildRoute(CPed* ped) {
     CVector corners[4], normals[4];
     float offsets[4];
-    Func_60f530((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z, (intptr_t)m_Veh, (intptr_t)corners);
+    Func_60f530((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z, m_Veh, (intptr_t)corners);
     GetObjectOutlinePlanes((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z,
                            (CEntity*)m_Veh, normals, offsets);
     int side = FindAttachedEntitySide_67e(ped, (CPhysical*)m_Veh);
@@ -1715,7 +1715,7 @@ static inline void AddPoint_67e(CPointRoute* route, const CVector& point) {
 // Try one or both sides of the obstacle. Keep the first usable partial
 // route as a fallback if the direct search runs out of attempts.
 // 0x67ed50
-void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(void* p) {
+void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(CPed* p) {
     int blocked = 0;
     int sides = m_bIsHeadOnCollision ? 2 : 1;
     m_route->count = 0;

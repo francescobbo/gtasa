@@ -36,7 +36,7 @@ DWORD CAESmoothFadeThread::WaitForThread() { return WaitForSingleObject(m_hThrea
 // a fade of buffer from its volume now to volume (dB) over fadeTimeMs ms (-2 / -1: 20/28 or 20/30 ms by the
 // buffer's caps), stopping the buffer at the end when stopAtEnd; false when none is started
 // 0x4fa620
-bool CAESmoothFadeThread::Fade(void* buffer, float volume, int fadeTimeMs, int stopAtEnd) {
+bool CAESmoothFadeThread::Fade(IDirectSoundBuffer* buffer, float volume, int fadeTimeMs, int stopAtEnd) {
     bool found = false;
     if (!m_bInitialised || m_bSmoothFadesDisabled)
         return false;
@@ -63,7 +63,7 @@ bool CAESmoothFadeThread::Fade(void* buffer, float volume, int fadeTimeMs, int s
                 found = true;
                 idx = i;
             }
-        } else if (f->state == 1 && f->buffer == buffer && (unsigned)(f->startTime - m_nTime + duration) > 1) {
+        } else if (f->state == 1 && f->buffer == (void*)buffer && (unsigned)(f->startTime - m_nTime + duration) > 1) {
             found = true;
             idx = i;
             break;
@@ -97,21 +97,21 @@ bool CAESmoothFadeThread::Fade(void* buffer, float volume, int fadeTimeMs, int s
 
 // cancels the fades running on buffer
 // 0x4fa800
-void CAESmoothFadeThread::CancelBufferFades(void* buffer) {
+void CAESmoothFadeThread::CancelBufferFades(IDirectSoundBuffer* buffer) {
     if (m_bSmoothFadesDisabled)
         return;
     for (int i = 0; i < 0x40; i++) {
-        if (m_aFades[i].state == 1 && m_aFades[i].buffer == buffer)
+        if (m_aFades[i].state == 1 && m_aFades[i].buffer == (void*)buffer)
             m_aFades[i].state = 2;
     }
 }
 
 // sets a buffer's volume (dB) now; cancels a running fade on it unless the target is (nearly) the same
 // 0x4fa860
-void CAESmoothFadeThread::SetVolume(void* buffer, float volume) {
+void CAESmoothFadeThread::SetVolume(IDirectSoundBuffer* buffer, float volume) {
     if (!m_bSmoothFadesDisabled) {
         for (int i = 0; i < 0x40; i++) {
-            if (m_aFades[i].state == 1 && m_aFades[i].buffer == buffer) {
+            if (m_aFades[i].state == 1 && m_aFades[i].buffer == (void*)buffer) {
                 if (m_aFades[i].stopAtEnd)
                     return;
                 if (volume == m_aFades[i].target)

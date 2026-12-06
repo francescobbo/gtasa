@@ -1717,7 +1717,7 @@ void* GetAnimHierarchyFromSkinClump(void* clump);                               
 int RpHAnimIDGetIndex(void* hier, int tag);                                     // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* h);                                  // 0x7f9920
 void Func_747290(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
-void Func_5fb660(void* clump);                                                       // 0x5fb660
+void Func_5fb660(RwObject* clump);                                                       // 0x5fb660
 bool PlayerNoRain();                                                                 // 0x7608e0
 bool WheelEffectsInterior();                                                         // 0x7608d0
 unsigned HashKeyUpper(const char* s);                                                // 0x54d090
@@ -1774,7 +1774,7 @@ void CPed::DoPreRender() {
         this->m_member50c.m_flags &= ~8u;
     }
     if (((CPedIntelligence*)m_intelligence)->GetTaskInAir()) {
-        ((CTaskSimpleInAir*)((CPedIntelligence*)m_intelligence)->GetTaskInAir())->Func_6a45f0((intptr_t)this);
+        ((CTaskSimpleInAir*)((CPedIntelligence*)m_intelligence)->GetTaskInAir())->Func_6a45f0(this);
         this->m_member50c.m_flags &= ~8u;
     } else if ((this->m_member50c.m_flags >> 3 & 1) || (this->m_pedType != 0 && this->m_pedType != 1 && this->m_member50c.m_fSlopePitch != 0.0f)) {
         m_member50c.PitchForSlope();
@@ -2111,7 +2111,7 @@ void RemoveFromWaitingForBrain(CPed* p, short brain); // 0x46fc20
 void WorldRemove(CEntity* e);                     // 0x57c480
 void ClearBlip(int type, int handle);                 // 0x5a52d0
 void ClearConversationsForPed(CPed* p);               // 0x43cef0
-void PedStatsInit(char* ped, char remove);            // 0x62ef40
+void PedStatsInit(CPed* ped, char remove);            // 0x62ef40
 extern int g_c9d010_604;                              // 0xc9d010 (peds with flag 0x470 bit 16)
 void PedIntelligenceDelete(void* p);                  // 0x623b00
 bool IsVehiclePointerValid(char* veh); // 0x71df70
@@ -2326,7 +2326,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_758 = 0;
     field_790 = 1.0f;
     field_794 = -1;
-    PedStatsInit((char*)this, 0);
+    PedStatsInit(this, 0);
     field_474 &= 0xdfffffff;
     field_478 &= 0xffffffdf;
     if (gPedHatePlayer && m_pedType != 0 && m_pedType != 1) {
@@ -2376,7 +2376,7 @@ CPed::~CPed() {
     SetCurrentWeaponSlot(GetWeaponInfo_7771e0(0, 1)->slot);
     if (field_470 & 0x10000)
         g_c9d010_604--;
-    PedStatsInit((char*)this, 1);
+    PedStatsInit(this, 1);
     m_speechAudio.Terminate();
     m_weaponAudio.Terminate();
     m_audio.Terminate();
@@ -2566,9 +2566,9 @@ void CPed::ProcessControl() {
             m_nPedFlags &= ~0x100u;
             goto said;
         }
-        PedStatsInit((char*)this, 1);
+        PedStatsInit(this, 1);
     } else
-        PedStatsInit((char*)this, 0);
+        PedStatsInit(this, 0);
 said:
     if ((((unsigned short)m_randomSeed + gFrameCounter) & 0x3fff) == 0 && (field_478 & 0x400))
         Say(0x51, 0, 1.0f, 0, 0, 0);

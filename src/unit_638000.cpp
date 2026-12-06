@@ -32,7 +32,7 @@ extern unsigned short gScanCode;                   // 0xc100c0
 void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 void Func_6c7bc0(CTask* t, char* a, char* b);              // 0x6c7bc0
-char* Func_6c7bf0(int a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
+char* Func_6c7bf0(CTask* a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
 
 
 // 0x638000
@@ -490,7 +490,7 @@ void CPedSlots::Update(CPed* ped) {
     Func_6c7bc0(t, &a, &b);
     if (!b) {
         char c = 0, d = 0;
-        Func_6c7bf0((intptr_t)t, &c, &d);
+        Func_6c7bf0(t, &c, &d);
         if (!d) {
             char e = 0, f = 0;
             Func_6c7bc0(t, &e, &f);

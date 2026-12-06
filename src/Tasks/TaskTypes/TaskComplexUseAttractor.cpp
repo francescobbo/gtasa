@@ -11,7 +11,7 @@
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 
 // 0x654a20
-CTaskComplexUseAttractor::CTaskComplexUseAttractor(int a0) { m_attractor = (CPedAttractor*)(intptr_t)a0; }
+CTaskComplexUseAttractor::CTaskComplexUseAttractor(CPedAttractor* a0) { m_attractor = (CPedAttractor*)(intptr_t)(intptr_t)a0; }
 
 // 0x654a40
 int CTaskComplexUseAttractor::GetTaskType() { return 235; }

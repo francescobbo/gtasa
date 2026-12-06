@@ -5,8 +5,8 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x654920
-CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(int a0, int a1) {
-    m_attractor = (CPedAttractor*)(intptr_t)a0;
+CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(CPedAttractor* a0, int a1) {
+    m_attractor = (CPedAttractor*)(intptr_t)(intptr_t)a0;
     m_slot = a1;
 }
 

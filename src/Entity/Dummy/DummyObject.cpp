@@ -39,21 +39,21 @@ extern void* gDraftVtable_8b1cf4[]; // 0x8b1cf4
 void AddEntityToIplRange(int, int);   // 0x404da0
 
 // 0x5b5910
-unsigned int* CDummyObject::Func_5b5910(int param_2) {
+unsigned int* CDummyObject::Func_5b5910(CEntity* param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     try {
         unsigned char bVar1;
 
         ((CDummy*)(param_1))->CDummy::CDummy();
         *param_1 = (uintptr_t)gDraftVtable_8b1cf4;
-        ((CEntity*)((intptr_t)param_1))->CEntity::SetModelIndexNoCreate((int)((int)*(short*)(param_2 + 0x22)));
-        if (*(int*)(param_2 + 0x18) != 0) {
-            ((CEntity*)((int*)param_1))->AttachToRwObject((void*)(intptr_t)(*(int*)(param_2 + 0x18)), true);
+        ((CEntity*)((intptr_t)param_1))->CEntity::SetModelIndexNoCreate((int)((int)param_2->m_modelIndex));
+        if ((intptr_t)param_2->m_rwObject != 0) {
+            ((CEntity*)((int*)param_1))->AttachToRwObject((void*)(intptr_t)((intptr_t)param_2->m_rwObject), true);
         }
         ((CEntity*)(param_2))->DetachFromRwObject();
-        bVar1 = *(unsigned char*)(param_2 + 0x2e);
+        bVar1 = *(unsigned char*)((char*)param_2 + 0x2e);
         m_IplIndex = bVar1;
-        m_areaCode = *(unsigned char*)(param_2 + 0x2f);
+        m_areaCode = param_2->m_areaCode;
         AddEntityToIplRange((int)((unsigned int)bVar1), (int)((intptr_t)param_1));
         return param_1;
     } catch (...) {

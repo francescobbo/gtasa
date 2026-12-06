@@ -141,7 +141,7 @@ float CPed::GetCrosshairScale() {
             if (1.0 < fVar2) {
                 fVar2 = 1.0;
             }
-            local_8 = (*(float*)(*(int*)((intptr_t)param_1 + 0x480) + 0x2c) * gCastDraft_945c50 + 1.0) *
+            local_8 = (param_1->m_playerData->m_fAttackButtonCounter * gCastDraft_945c50 + 1.0) *
                       fVar2 * local_8;
             if ((param_1->m_nPedFlags & 0x4000000) != 0) {
                 local_8 = (float)g_8a1dd0 * local_8;

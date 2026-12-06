@@ -1181,8 +1181,8 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
 
 extern CVector g_9456f4; // 0x9456f4 (0, 0, 1)
 // 0x619d50
-void CPedIK::Func_619d50(char* frame, float* ang, bool replace) {
-    void* m = *(void**)(frame + 0x10);
+void CPedIK::Func_619d50(CAnimBlendFrameData* frame, float* ang, bool replace) {
+    void* m = *(void**)((char*)frame + 0x10);
     RwFrameRotate_81ffd0(m, &g_9456dc, (float)(ang[0] * 180.0 / (double)PI), replace ? 1 : 0);
     RwFrameRotate_81ffd0(m, &g_9456f4, (float)(ang[1] * 180.0 / (double)PI), 1);
     m_ped->field_470 |= 0x4000;

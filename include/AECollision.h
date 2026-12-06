@@ -49,7 +49,7 @@ public:
     void PlayBulletHitSound(unsigned char surface, CVector* pos, float angle);                                                          // 0x4e6030 a random sfx of the surface (bank slot 3)
     void ReportBulletHit(CEntity* e, unsigned char surface, CVector* pos, float angle);                                                 // 0x4e6660 (ret 0x10) vehicles by subtype
     void Service();                                                                                                                     // 0x4e4a20  (from AEAudioHardware.cpp)
-    void ReportCollision(CEntity* a, CEntity* b, unsigned char c, unsigned char d, void* e, void* f, float g, float h, bool i, bool j); // 0x4e6280
+    void ReportCollision(CEntity* a, CEntity* b, unsigned char c, unsigned char d, void* e, CVector* f, float g, float h, bool i, bool j); // 0x4e6280
     void Initialise();                                                                                                                  // 0x5d4ad0
     void InitialisePostLoading();                                                                                                       // 0x4e4790
     short m_aLastCollisionSoundIds[195];                                                                                                // +0x7c

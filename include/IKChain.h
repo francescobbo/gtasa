@@ -16,7 +16,7 @@ public:
     void Func_635990(float f);                                       // 0x635990 SetBlend
     void SetOffsetBoneTag(int a0);                                        // 0x6359a0 sets the target bone (field_34) (gta-reversed, by behaviour)
     void Func_6359b0(int a0, int a1, int a2);                        // 0x6359b0 sets the three target position dwords (field_38; the original stores the bits; no callers)
-    void UpdateEntity(int entity);                                    // 0x635b80 the target entity (gta-reversed, by behaviour)
+    void UpdateEntity(CEntity* entity);                                    // 0x635b80 the target entity (gta-reversed, by behaviour)
     void UpdateOffset(int boneId, CVector offset);                    // 0x635ba0 the target's bone and offset (gta-reversed, by behaviour)
     void UpdateTarget(char c);                                        // 0x635bc0 (gta-reversed, by behaviour)
     bool Func_635c90(float range, float* out);                       // 0x635c90 IsAtTarget

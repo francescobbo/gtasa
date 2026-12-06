@@ -539,9 +539,9 @@ void* SetAtomicEditableMaterials_4d2700(void* atomic, void* data) {
 }
 
 // 0x4d2750
-void SetupVehicleClumpMaterials_710(void* clump) {
+void SetupVehicleClumpMaterials_710(RwObject* clump) {
     tRestoreEntry* next = gMaterialRestores_bc5328;
-    ForAllClumpAtomics_4d27(clump, SetAtomicEditableMaterials_4d2700, &next);
+    ForAllClumpAtomics_4d27(((void*)clump), SetAtomicEditableMaterials_4d2700, &next);
     next->m_pAddress = 0;
 }
 
@@ -902,15 +902,15 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
         if (f & 0x20208) {
             void* d[2] = {(void*)t[i].m_pName, 0};
             RwFrameForAllChildren_4d3(clumpFrame, (int (*)(int, int))FindFrameByNameCB, d);
-            char* fr = (char*)d[1];
+            RwFrame* fr = (RwFrame*)d[1];
             RwFrame* rf = (RwFrame*)fr;
             if (fr) {
                 if (!(f & 8)) {
                     if (!(f & 0x20000)) {
-                        void* a = GetFirstObject(fr);
+                        void* a = GetFirstObject(((char*)fr));
                         RpClumpRemoveAtomic(clump, a);
-                        RwFrameRemoveChild_4d3(fr);
-                        SetComponentFlags_4d1f10(fr, f);
+                        RwFrameRemoveChild_4d3(((char*)fr));
+                        SetComponentFlags_4d1f10(((char*)fr), f);
                         vs->extras[vs->numExtras] = a;
                         vs->numExtras++;
                     } else {
@@ -929,9 +929,9 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
                     p[0] = rf->modelling[12];
                     p[1] = rf->modelling[13];
                     p[2] = rf->modelling[14];
-                    for (char* q = *(char**)(fr + 4); q && *(void**)(q + 4); q = *(char**)(q + 4))
+                    for (char* q = (char*)fr->object[1]; q && *(void**)(q + 4); q = *(char**)(q + 4))
                         RwV3dTransformPoints(&vs->m_avDummyPos[t[i].m_dwHierarchyId].x, &vs->m_avDummyPos[t[i].m_dwHierarchyId].x, 1, q + 0x10);
-                    RwFrameDestroy(fr);
+                    RwFrameDestroy(((char*)fr));
                 }
             }
         }

@@ -53,7 +53,7 @@ void Func_6c7bc0(CTask* t, bool* a, bool* b) {
 
 // clears the two flags (char* out-params; a0 is not used)
 // 0x6c7bf0
-char* Func_6c7bf0(int a0, char* p1, char* p2) {
+char* Func_6c7bf0(CTask* a0, char* p1, char* p2) {
     *p1 = 0;
     *p2 = 0;
     return p1;

@@ -178,7 +178,7 @@ typedef int(__thiscall* VCall1Fn)(void*, int);
 typedef int(__thiscall* VCall3Fn)(void*, int, int, int);
 // virtual call through the vtable slot (idx = offset / 4)
 static int VCall0(void* o, int idx) { return ((VCall0Fn)((*(void***)o)[idx]))(o); }
-static int VCall1(void* o, int idx, int a) { return ((VCall1Fn)((*(void***)o)[idx]))(o, a); }
+static int VCall1(CTaskComplexCopInCar* o, int idx, int a) { return ((VCall1Fn)((*(void***)o)[idx]))(((void*)o), a); }
 static int VCall3(void* o, int idx, int a, int b, int c) { return ((VCall3Fn)((*(void***)o)[idx]))(o, a, b, c); }
 
 // the entity's position as the original reads it inline: the matrix's, else the placement's
@@ -193,10 +193,10 @@ static CVector Diff_6bd391(CVector* a, CVector* b) {
 }
 
 // the timer-and-hold fields of a task (+0x24 .. +0x2c), shared by four arms of 0x6bd510
-static void HoldSub_6bd510(int* T, unsigned char* TB) {
+static void HoldSub_6bd510(int* T, CTaskComplexCopInCar* TB) {
     T[9] = gTimeMs;
     T[10] = 3000;
-    TB[0x2c] = 1;
+    ((unsigned char*)TB)[0x2c] = 1;
 }
 
 // 0x6bd510
@@ -248,30 +248,30 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
     if (w->m_WantedLevel == 0)
         return 0;
     if (((CWanted*)w)->CanCopJoinPursuit((CPed*)(intptr_t)P) == 0 || (*(unsigned char*)(T[2] + 0xc) & 4) == 0) {
-        HoldSub_6bd510(T, ((unsigned char*)TB));
+        HoldSub_6bd510(T, TB);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     if ((*(unsigned*)(T[5] + 0x474) & 0x40) != 0)
         return 0;
     if ((*(unsigned*)(T[5] + 0x46c) & 0x100) == 0 || *(int*)(T[5] + 0x58c) == T[3]) {
-        HoldSub_6bd510(T, ((unsigned char*)TB));
+        HoldSub_6bd510(T, TB);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     if (T[3] == 0) {
-        HoldSub_6bd510(T, ((unsigned char*)TB));
+        HoldSub_6bd510(T, TB);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     CVector toVeh = Diff_6bd391(Pos_6bd391((CPlaceable*)(intptr_t)P), Pos_6bd391((CPlaceable*)(intptr_t)T[3]));
     float d = toVeh.MagnitudeSqr();
     if ((((unsigned char*)TB)[0x30] & 1) == 0) {
-        HoldSub_6bd510(T, ((unsigned char*)TB));
+        HoldSub_6bd510(T, TB);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     if ((*(unsigned*)((char*)P + 0x46c) & 0x100) != 0) {
         return new CTaskSimpleCarDrive((CVehicle*)(intptr_t)T[3], 0, 0);
     }
     if (g_8a1f5c <= d) {
-        HoldSub_6bd510(T, ((unsigned char*)TB));
+        HoldSub_6bd510(T, TB);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->SetPedDecisionMakerType(6);
@@ -315,7 +315,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
                 if (!VCall3(piVar6, 6, P, 1, 0))
                     return (void*)(piVar6);
                 ((unsigned char*)TB)[0x30] &= 0xfd;
-                return (void*)((int*)VCall1((void*)t, 8, P));
+                return (void*)((int*)VCall1(t, 8, P));
             }
             if (((unsigned char*)TB)[0x20] == 0) {
                 int wait = (bVar1 & 4) == 0 ? RandomRange(0, 0x4e2) + 0xfa : RandomRange(0, 2000) + 3000;
@@ -348,7 +348,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
                 return (void*)(piVar6);
             ((unsigned char*)TB)[0x30] &= 0xfd;
             ((unsigned char*)TB)[0x20] = 0;
-            return (void*)((int*)VCall1((void*)t, 8, P));
+            return (void*)((int*)VCall1(t, 8, P));
         }
         if (iVar5 != 0x2d4)
             return (void*)(piVar6);
@@ -514,7 +514,7 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
 
 // The 0x20-byte object of 0x6be720's last two arms: new, then 641bc0(ped's vehicle, 0, 0, 0).
 static void* Tail20_6be(CTaskComplexArrestPed* t) {
-    return new CTaskComplexDestroyCar((CVehicle*)(intptr_t)*(int*)((intptr_t)t->m_PedToArrest + 0x58c), 0, 0, 0);
+    return new CTaskComplexDestroyCar((CVehicle*)(intptr_t)(intptr_t)t->m_PedToArrest->m_pVehicle, 0, 0, 0);
 }
 
 // 0x6be720
@@ -529,7 +529,7 @@ void* CTaskComplexArrestPed::CreateFirstSubTask(void* p) {
         field_c = 0;
         if ((ped->m_nPedFlags & 0x100) == 0)
             return (void*)Tail_6be(t);
-        CVehicle* X = (CVehicle*)*(int*)((char*)ped + 0x58c);
+        CVehicle* X = (CVehicle*)(intptr_t)ped->m_pVehicle;
         if (X->m_nVehicleType == 9 || X->m_nVehicleSubType == 2)
             return (void*)t->Func_6ba090(0x2bf, P);
         if (X->m_nVehicleSubType == 5) {

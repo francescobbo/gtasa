@@ -855,7 +855,7 @@ void DecrementStat(int stat, float v);                            // 0x570810
 void Func_572f40(unsigned short stat, float v);                   // 0x572f40
 void RemoveAllFollowers(int group);                               // 0x617470
 void RemoveGroup(int group);                                      // 0x617430
-void* GetAnimAssociation_4e0780(void* clump, const char* name);   // 0x4e0780 the clump's anim association of that name
+void* GetAnimAssociation_4e0780(RwObject* clump, const char* name);   // 0x4e0780 the clump's anim association of that name
 int GetScriptThingHandle_488ad0(int index, unsigned char type);          // 0x488ad0
 int FindFreeSequence(char missionCleanup);                        // 0x655200
 extern int gOpenSequence;                                         // 0x946bb8
@@ -876,8 +876,8 @@ extern int g_8bae24_15;                 // 0x8bae24
 extern float g_94882c_15;               // 0x94882c
 extern float g_8a1efc_15;               // 0x8a1efc
 void StopPlaybackOfVehicle(char* v); // 0x45e9c0
-void Func_45def0(int param_1);          // 0x45def0
-void Func_45df80(int param_1);          // 0x45df80
+void Func_45def0(CVehiclePoolSlot* param_1);          // 0x45def0
+void Func_45df80(CVehiclePoolSlot* param_1);          // 0x45df80
 extern CPtrListDouble gMovingList_c100cc;                     // 0xc100cc
 void Func_61cb80(int index, char* out);                    // 0x61cb80 sprintf of a decision maker name
 int Func_6243d0(const char* name, unsigned char type, bool group);                 // 0x6243d0 -> index
@@ -1025,11 +1025,11 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         }
         case 0x5ed: // (0x45def0) car (handle)
             CollectParameters(1);
-            Func_45def0((int)(intptr_t)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            Func_45def0(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             return 0;
         case 0x5ee: // (0x45df80) car (handle)
             CollectParameters(1);
-            Func_45df80((int)(intptr_t)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            Func_45df80(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             return 0;
         case 0x5f1:
         case 0x5f2: { // car (handle) follows car: its +0x41c reference, and its kind (0x1d / 0x1e) unless 0x39 / 0x3a

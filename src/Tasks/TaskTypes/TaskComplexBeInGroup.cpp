@@ -5,7 +5,7 @@
 #include "PedGroup.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-bool IsInTaskPool(void* p); // 0x639b30
+bool IsInTaskPool(CTask* p); // 0x639b30
 
 // 0x655250
 CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {

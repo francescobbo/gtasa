@@ -125,11 +125,11 @@ void __stdcall Func_4413c0(int* ped) {
         int val;
         if (g_9e229c->field_32 == 0) {
             val = 1;
-            g_interiorMan.SetStealableObjectStolen(((intptr_t)ent), val);
+            g_interiorMan.SetStealableObjectStolen(ent, val);
         } else {
-            if (g_interiorMan.FindStealableObjectId(((intptr_t)ent)) != -1) {
+            if (g_interiorMan.FindStealableObjectId(ent) != -1) {
                 val = 0;
-                g_interiorMan.SetStealableObjectStolen(((intptr_t)ent), val);
+                g_interiorMan.SetStealableObjectStolen(ent, val);
             }
         }
     }
@@ -335,7 +335,7 @@ unsigned int* __fastcall Func_442280(unsigned int* self, int /*edx*/, unsigned i
 }
 
 // 0x442910
-void Func_442910(char* entryExit) {
+void Func_442910(CEntryExit* entryExit) {
     if ((g_9e22fc & 1) == 0) {
         g_9e22fc |= 1;
         g_9e22c8 = g_8a1b10;
@@ -355,13 +355,13 @@ void Func_442910(char* entryExit) {
         g_9e2211 = 1;
         g_9e22f2 = (unsigned char)gCurrArea;
         g_9e22f3 = 0;
-        strncpy(g_9e22c0, entryExit, 7);
+        strncpy(g_9e22c0, ((char*)entryExit), 7);
         g_9e22f0 = 0x4002;
-        if ((entryExit[0x30] & 8) != 0) {
+        if ((((char*)entryExit)[0x30] & 8) != 0) {
             g_9e22f0 = 0x4012;
         }
-        *(char**)(entryExit + 0x38) = g_9e22c0;
-        g_9e22f8 = entryExit;
+        *(char**)((char*)entryExit + 0x38) = g_9e22c0;
+        g_9e22f8 = (char*)entryExit;
         g_9e22ac = g_9e22c0;
     }
 }
@@ -376,7 +376,7 @@ void Func_442a00(void* arg) {
         } else {
             slot = (char*)((intptr_t)gEntryExits->objects + idx * 0x3c);
         }
-        Func_442910(slot);
+        Func_442910((CEntryExit*)slot);
     }
 }
 

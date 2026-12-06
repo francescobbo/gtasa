@@ -458,10 +458,10 @@ void InitScriptPairs() {
 
 // remembers the pair of objects (as handles) unless already there
 // 0x4761a0
-void AddObjectPair_4761a0(char* a, char* b) {
-    int i = (int)(a - ((char*)gObjectPool->objects)) / 0x19c;
+void AddObjectPair_4761a0(CObject* a, CObject* b) {
+    int i = (int)((char*)a - ((char*)gObjectPool->objects)) / 0x19c;
     int ha = ((unsigned char*)gObjectPool->flags)[i] + i * 0x100;
-    i = (int)(b - ((char*)gObjectPool->objects)) / 0x19c;
+    i = (int)((char*)b - ((char*)gObjectPool->objects)) / 0x19c;
     int hb = ((unsigned char*)gObjectPool->flags)[i] + i * 0x100;
     int fr = -1;
     for (int k = 0; k < 10; k++) {
@@ -506,7 +506,7 @@ extern unsigned char gClockDay;              // 0xbfd4c8
 void* TaskNew_859(unsigned size);            // 0x639c00
 int GetActualScriptThingIndex(int handle, unsigned char type);        // 0x488d00
 extern CFxSystem* gScriptFx_abbaa4[][2];                        // 0xabbaa4 (8-byte records, the fx system first)
-void* GetAnimAssociation_4e0780(void* clump, const char* name); // 0x4e0780 the clump's anim association of that name
+void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 the clump's anim association of that name
 bool Func_4e0670(void* clump);                                  // 0x4e0670
 void WorldRemove(char* e);                                  // 0x57c480
 void WorldAdd(char* e);                                     // 0x57c410
@@ -810,8 +810,8 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x83f: { // vehicle (handle) matrix word +0x28 -> param
             CollectParameters(1);
-            char* m = (char*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_matrix;
-            gScriptParams[0].iParam = *(int*)(m + 0x28);
+            CMatrixLink* m = (gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_matrix;
+            gScriptParams[0].iParam = *(int*)((char*)m + 0x28);
             StoreParameters(1);
             return 0;
         }
@@ -1044,9 +1044,9 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CCutsceneObject* o = ObjAtHandle_836(gScriptParams[0].iParam);
             char name[0x18];
             ReadTextLabel(name, 0x18);
-            char* c = (char*)o->m_rwObject;
+            RwObject* c = o->m_rwObject;
             bool r = false;
-            if (c && c[0] == 2 && Func_4e0670(c) && GetAnimAssociation_4e0780(o->m_rwObject, name))
+            if (c && ((char*)c)[0] == 2 && Func_4e0670(((char*)c)) && GetAnimAssociation_4e0780(o->m_rwObject, name))
                 r = true;
             UpdateCompareFlag(r);
             return 0;
@@ -1683,8 +1683,8 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             while (n && !found) {
                 CCutsceneObject* o = gObjectPool->GetAt(--n);
                 if (o && (o->m_objectFlags & 0x400) && o->m_modelIndex == model) {
-                    char* m = (char*)o->m_matrix;
-                    float* op = m ? (float*)(m + 0x30) : &o->m_placement.x;
+                    CMatrixLink* m = o->m_matrix;
+                    float* op = m ? &m->pos.x : &o->m_placement.x;
                     CVector d = {pos.x - op[0], pos.y - op[1], pos.z - op[2]};
                     if (!(radius < d.Magnitude()))
                         found = true;
@@ -2087,7 +2087,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CObject* a = (CObject*)((char*)gObjectPool->GetAtRef(gScriptParams[0].iParam));
             CObject* b = (CObject*)((char*)gObjectPool->GetAtRef(gScriptParams[1].iParam));
             SetObjectLod(gScriptParams[0].iParam, gScriptParams[1].iParam);
-            AddObjectPair_4761a0((char*)a, (char*)b);
+            AddObjectPair_4761a0(a, b);
             return 0;
         }
     }

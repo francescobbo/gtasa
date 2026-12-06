@@ -14,7 +14,7 @@ public:
     void GetSpeed_Hook(unsigned int* out);     // 0x560c30 out = the +0x44 vector of the player's vehicle (ped driving) or of the ped (no caller; m_ped is read at +0) (gta-reversed, by behaviour)
     void KillPlayer();                      // 0x561280  (from unit_443e60.cpp) (gta-reversed, by behaviour)
     void ArrestPlayer();                      // 0x5612d0  (from unit_443e60.cpp) (gta-reversed, by behaviour)
-    void Func_561580(char* v);               // 0x561580  (from unit_44a000.cpp)
+    void Func_561580(CEntity* v);               // 0x561580  (from unit_44a000.cpp)
     void MakePlayerSafe(char on, float radius); // 0x561590  (from unit_46ad39.cpp) (gta-reversed, by behaviour)
     char IsWasted();                         // 0x561250  (from TheScripts.cpp) char: no zero-extension of a bool result
     char IsBusted();                         // 0x561260  (from TheScripts.cpp)

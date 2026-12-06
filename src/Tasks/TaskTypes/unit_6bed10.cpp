@@ -1272,7 +1272,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
     }
     CEntity* h = m_pEntityToHold;
     if (h->m_rwObject) {
-        float* frame = (float*)((char*)h->m_rwObject->parent + 0x10);
+        float* frame = &h->m_rwObject->parent->modelling[0];
         if (h->m_matrix)
             h->m_matrix->UpdateRwMatrix(frame);
         else

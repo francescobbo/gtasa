@@ -51,7 +51,7 @@ void IKChain_c::Func_635630() {
         if (!ent) {
             *target = field_38;
         } else {
-            void* m = ent->m_rwObject ? *(char**)((char*)ent->m_rwObject + 4) + 0x10 : 0;
+            void* m = ent->m_rwObject ? (char*)ent->m_rwObject->parent + 0x10 : 0;
             if (this->m_OffsetBone != -1) {
                 ((CPed*)ent)->GetBonePosition_600510(target, this->m_OffsetBone, false);
                 if (m) {
@@ -224,12 +224,12 @@ void IKChain_c::Func_6355f0() {
 }
 
 // 0x635ed0
-void CIkMgr::Func_635ed0(void* chain) {
-    char* c = (char*)chain;
-    for (int i = 0; i < *(int*)(c + 0xc); i++)
-        gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
-    operator delete[](*(void**)(c + 0x10));
-    *(void**)(c + 0x10) = 0;
+void CIkMgr::Func_635ed0(IKChain_c* chain) {
+    IKChain_c* c = chain;
+    for (int i = 0; i < c->m_BonesCount; i++)
+        gBonePool.Func_635080(((void**)c->m_Bones)[i]);
+    operator delete[](((void*)c->m_Bones));
+    *(void**)((char*)c + 0x10) = 0;
     list_b00.Remove((CListLink*)chain);
     list_b0c.AddToFront((CListLink*)chain);
 }
@@ -351,13 +351,13 @@ void CIkMgr::Func_636460(float t) {
             code = 1;
         }
         gScanCode = code;
-        for (IKChain_c* n = (IKChain_c*)this->list_b00.head; n; n = (IKChain_c*)*(char**)((char*)n + 4)) {
+        for (IKChain_c* n = (IKChain_c*)this->list_b00.head; n; n = (IKChain_c*)(char*)n->field_0.next) {
             if (pass != (unsigned char)((char*)n)[0x55])
                 continue;
-            CEntity* e = *(CEntity**)((char*)n + 8);
+            CEntity* e = (CEntity*)n->m_Ped;
             if (e && e->m_ScanCode != code) {
                 e->UpdateRpHAnim();
-                *(unsigned short*)(*(char**)((char*)n + 8) + 0x2c) = gScanCode;
+                n->m_Ped->m_ScanCode = gScanCode;
             }
             ((IKChain_c*)n)->Func_636250(t);
             code = gScanCode;
@@ -366,12 +366,12 @@ void CIkMgr::Func_636460(float t) {
 }
 
 // 0x6364f0
-void* CIkMgr::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2,
+void* CIkMgr::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2,
                                  float f, int a10) {
     CListLink* c = list_b0c.RemoveHead();
     if (!c)
         return 0;
-    if (((IKChain_c*)c)->Func_636130(a1, a2, a3, a4, v1, a6, a7, a8, v2, f, a10)) {
+    if (((IKChain_c*)c)->Func_636130(a1, a2, a3, a4, v1, a6, ((intptr_t)a7), a8, v2, f, a10)) {
         list_b00.AddToFront(c);
         return c;
     }
@@ -384,7 +384,7 @@ void* CIkMgr::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, in
 // 0x636590
 bool CIkMgr::Func_636590(CPed* ped, float range) {
     RwObject* rw = ped->m_rwObject;
-    if (!rw || !(*(char**)((char*)rw + 4) + 0x10))
+    if (!rw || !((char*)rw->parent + 0x10))
         return false;
     if (!((CPed*)ped)->IsAlive() || !ped->IsOnScreen())
         return false;
@@ -594,7 +594,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 
 // the chain's target entity (registered as a reference)
 // 0x635b80
-void IKChain_c::UpdateEntity(int param_2) {
+void IKChain_c::UpdateEntity(CEntity* param_2) {
     m_Target = (CEntity*)param_2;
     if (param_2)
         m_Target->RegisterReference(&m_Target);

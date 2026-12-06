@@ -326,7 +326,7 @@ void* CTaskComplexStealCar::CreateNextSubTask(void* p) {
             return 0;
         void* m = TaskNew(0x2c);
         if (m)
-            r = (CTask*)(void*)::new (m) CTaskComplexCarDriveMissionFleeScene((intptr_t)field_c);
+            r = (CTask*)(void*)::new (m) CTaskComplexCarDriveMissionFleeScene(field_c);
         if (*(int*)(ped + 0x598) == 0x14)
             *(unsigned*)(ped + 0x478) |= 0x800;
         if (*(int*)(ped + 0x598) == 0x14) {

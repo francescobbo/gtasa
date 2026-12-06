@@ -1047,9 +1047,9 @@ bool CTaskGoToVehicleAndLean::MakeAbortable(void* ped, int prio, void* ev) {
 
 // Shared by the drafts 0x68d3a0, 0x68f7d0 and 0x68fc60 (draft pass, callee shapes are guesses).
 // Slot 4 of an object's vtable: the value the original compares with event ids.
-static int SlotCall4_688(void* obj) {
+static int SlotCall4_688(CTask* obj) {
     typedef int(__thiscall * Fn)(void*);
-    return ((Fn)(*(void***)obj)[4])(obj);
+    return ((Fn)(*(void***)obj)[4])(((void*)obj));
 }
 void Func_674f20(CVector* out, int obj, int bone);          // 0x674f20 bone position of obj
 void ClearPrints(int a);                                    // 0x6cb810
@@ -1092,7 +1092,7 @@ void* CTaskGoToVehicleAndLean::CreateNextSubTask(void* p) {
 
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // 0x68d5b0
-CVector CTaskGoToVehicleAndLean::CalcTargetPos(void* p) {
+CVector CTaskGoToVehicleAndLean::CalcTargetPos(CPed* p) {
     CPed* ped = (CPed*)p;
     CEntity* veh = (CEntity*)m_Vehicle;
     float* box = (float*)gModelInfos[veh->m_modelIndex]->m_pColModel;
@@ -1968,14 +1968,14 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
             }
             return this->m_pSubTask;
         }
-        if (SlotCall4_688(((void*)sub)) == 0x2c0) return this->m_pSubTask;
+        if (SlotCall4_688(sub) == 0x2c0) return this->m_pSubTask;
         typedef char(__thiscall * Fn6)(void*, int, int, int);
         if (!((Fn6)(*(void***)sub)[6])(((void*)sub), param_2, 1, 0)) return this->m_pSubTask;
         return (void*)(intptr_t)(this->Func_68f7d0(0x2c0, param_2));
     }
 
     typedef unsigned int(__thiscall * Fn8)(void*, int);
-    if (SlotCall4_688(((void*)sub)) == 0xcb) {
+    if (SlotCall4_688(sub) == 0xcb) {
         if (Func_551c30_68ff(0xc007e8, 0)) {
             F |= 0x400;
             if (ped) ((CPed*)(intptr_t)ped)->Say(0xc4, 0, 1.0f, 0, 0, 0);
@@ -1987,7 +1987,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
         return this->m_pSubTask;
     }
 
-    if (SlotCall4_688(((void*)sub)) == 0x38b || SlotCall4_688(((void*)sub)) == 0x2bc) {
+    if (SlotCall4_688(sub) == 0x38b || SlotCall4_688(sub) == 0x2bc) {
         int obj = *(int*)(ped + 0x58c);
         int tgt = *(int*)(obj + 0x14);
         float* p = tgt ? (float*)(tgt + 0x30) : (float*)(obj + 4);
@@ -1997,7 +1997,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
         if (dx * dx + dy * dy + dz * dz > g_8a1f5c_68ff) F |= 4;
         return this->m_pSubTask;
     }
-    if (SlotCall4_688(((void*)sub)) != 0x2d5) return this->m_pSubTask;
+    if (SlotCall4_688(sub) != 0x2d5) return this->m_pSubTask;
 
     if (g_bfc4f8_68ff == 1) {
         F = (F & 0xfeff) | 0x880;

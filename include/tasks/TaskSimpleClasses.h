@@ -207,7 +207,7 @@ public:
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c); // 0x691560
     bool ProcessPed(void* ped);                  // 0x691740
-    void SetUpIK(void* ped);                 // 0x6915d0 look along the heading
+    void SetUpIK(CPed* ped);                 // 0x6915d0 look along the heading
     void QuitIK(void* ped);                 // 0x691520 the look (flag 1) aborted
     float m_DesiredHeadingRad;                               // +0x8 (gta-reversed, by use)
     float m_HeadingChangeRate;                               // +0xc (gta-reversed, by use)
@@ -233,7 +233,7 @@ class CTaskSimpleArrestPed : public CTaskSimple { // vtable 0x8bbc74
 public:
     bool ProcessPed(void* ped);                  // 0x6b8ab0
     CTaskSimpleArrestPed(CPed* ped);             // 0x6b8810
-    void Func_6b89e0(int ped);                   // 0x6b89e0 (called from ProcessPed with this = the task; sets +0x10, the arrest anim)
+    void Func_6b89e0(CPed* ped);                   // 0x6b89e0 (called from ProcessPed with this = the task; sets +0x10, the arrest anim)
     CTask* Clone();                              // 0x6b9d60
     ~CTaskSimpleArrestPed();                     // 0x6b8880
     bool MakeAbortable(void* a, int b, void* c); // 0x6b8930
@@ -565,7 +565,7 @@ public:
     ~CTaskSimpleCarJumpOut();
     CTaskSimpleCarJumpOut(int, int, int);    // 0x671a70
     void ComputeAnimID(int* group, int* anim); // 0x66c770 the jump-out anim (by +0x18) in the vehicle's anim group (gta-reversed, by behaviour)
-    void Func_671b90(void* ped);             // 0x671b90 starts the jump-out anim (finish callback 0x66c7e0)
+    void Func_671b90(CPed* ped);             // 0x671b90 starts the jump-out anim (finish callback 0x66c7e0)
     int GetTaskType();
     CTask* Clone();                        // 0x673540
     bool MakeAbortable(void*, int, void*); // 0x66c5d0
@@ -825,9 +825,9 @@ typedef char CTaskSimpleChat_field_33_check[(intptr_t)&((CTaskSimpleChat*)0)->fi
 
 class CTaskSimpleChoking : public CTaskSimple { // vtable 0x8b864c
 public:
-    CTaskSimpleChoking(int, unsigned char);                     // 0x63ff80
+    CTaskSimpleChoking(CPed*, unsigned char);                     // 0x63ff80
     ~CTaskSimpleChoking();                                      // 0x640050
-    void Func_6403d0(CPed* ped, int attacker, unsigned char b); // 0x6403d0 new attacker, choking anim restarted
+    void Func_6403d0(CPed* ped, CPed* attacker, unsigned char b); // 0x6403d0 new attacker, choking anim restarted
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(void*, int, void*);
@@ -852,7 +852,7 @@ public:
 
 class CTaskSimpleClimb : public CTaskSimple { // vtable 0x8bb7ec
 public:
-    CTaskSimpleClimb(int, int*, float, unsigned char, unsigned char, unsigned char); // 0x6a5840
+    CTaskSimpleClimb(CEntity*, int*, float, unsigned char, unsigned char, unsigned char); // 0x6a5840
     ~CTaskSimpleClimb();                                                             // 0x6a58f0
     void StartSpeech(void* ped);                                                     // 0x6a5a30 (gta-reversed, by behaviour)
     bool TestForVault(void* ped, CVector* pos, float heading);                        // 0x6ac610 the spot is free to climb to (gta-reversed, by behaviour)
@@ -881,7 +881,7 @@ public:
     CAnimBlendAssociation* m_Anim; // +0x2c anim association (CAnimBlendAssociation; the ctor stores 0, the dtor calls Func_4d8df0 on it) (gta-reversed, by use)
 public:
     void GetCameraTargetPos(char* ped, CVector* pos); // 0x6a5aa0  (from unit_516ff4.cpp) (gta-reversed, by behaviour)
-    void GetCameraStickModifier(char* ped, float* pitch, float* heading, float* ud, float* lr); // 0x6a5cf0 camera steering while climbing (gta-reversed, by behaviour)
+    void GetCameraStickModifier(CPed* ped, float* pitch, float* heading, float* ud, float* lr); // 0x6a5cf0 camera steering while climbing (gta-reversed, by behaviour)
 };
 
 class CTaskSimpleCower : public CTaskSimpleRunAnim { // vtable 0x8a3968
@@ -1160,7 +1160,7 @@ public:
     char m_nLastCommand;                   // +0x27 (gta-reversed, by use)
 public:
     void Func_63be20(CEntity* target, char mode); // 0x63be20  (from TaskSimplePlayerOnFoot.cpp)
-    long double Func_63bfa0(void* ped);           // 0x63bfa0 the combo move's damage scaled by the ped (x87 return)
+    long double Func_63bfa0(CPed* ped);           // 0x63bfa0 the combo move's damage scaled by the ped (x87 return)
 };
 
 class CTaskSimpleFightingControl : public CTaskSimple { // vtable 0x8b8514
@@ -1243,7 +1243,7 @@ public:
     CTask* Clone();                        // 0x6a7ca0
     bool MakeAbortable(void*, int, void*); // 0x6a3660
     bool ProcessPed(void*);                // 0x6aba30
-    bool Func_6a8370(void* ped);           // 0x6a8370 starts the get-up anim (+0xc)
+    bool Func_6a8370(CPed* ped);           // 0x6a8370 starts the get-up anim (+0xc)
     short field_8;                         // +0x8 (two flags: +0x8, +0x9 the anim finished)
     char pad_a[0x2];
     int field_c; // +0xc
@@ -1258,8 +1258,8 @@ public:
     CTaskSimpleGiveCPR(int);
     int GetTaskType();
     void Func_67f980(int a0);    // 0x67f980 sets the accident entry
-    void ReviveDeadPed(void* ped); // 0x67fb40 the accident's ped revived (event 0x4b64b0) (gta-reversed, by behaviour)
-    void Func_6811b0(void* ped); // 0x6811b0 starts the CPR anim (+0x10)
+    void ReviveDeadPed(CPed* ped); // 0x67fb40 the accident's ped revived (event 0x4b64b0) (gta-reversed, by behaviour)
+    void Func_6811b0(CPed* ped); // 0x6811b0 starts the CPR anim (+0x10)
     char field_8;                // +0x8
     char pad_9[0x3];
     struct CAccident* m_pAccident; // +0xc the accident entry (0x515b40) (gta-reversed, by use)
@@ -1605,12 +1605,12 @@ public:
     char pad_36[0x2];
     CEntity* m_pClimbEntity;     // +0x38 (gta-reversed, by use)
 public:
-    void Func_6a45f0(int ped); // 0x6a45f0  (from Ped.cpp)
+    void Func_6a45f0(CPed* ped); // 0x6a45f0  (from Ped.cpp)
 };
 
 class CTaskSimpleJetPack : public CTaskSimple { // vtable 0x8bb830
 public:
-    CTaskSimpleJetPack(int*, float, int, int); // 0x6a6d70
+    CTaskSimpleJetPack(int*, float, int, CEntity*); // 0x6a6d70
     ~CTaskSimpleJetPack();                     // 0x6aa3f0
     void DropJetPack(CPed* ped);               // 0x6a6f00
     int GetTaskType();
@@ -1816,12 +1816,12 @@ public:
     int GetTaskType();
     bool MakeAbortable(void* ped, int priority, void* ev); // 0x6b2430
     bool ProcessPed(void* ped);                            // 0x6b5570
-    void ProcessPlayerWeapon(void* ped);                           // 0x6b2610 (gta-reversed, by behaviour)
-    void PlayIdleAnimations(void* ped);                           // 0x6b3ee0 (gta-reversed, by behaviour)
-    void Func_6b4150(void* ped);                           // 0x6b4150
-    void PlayerControlZeldaWeapon(void* ped);                           // 0x6b4900 (gta-reversed, by behaviour)
-    void PlayerControlDucked(void* ped);                           // 0x6b4c50 (gta-reversed, by behaviour)
-    void PlayerControlZelda(void* ped, char noJump);              // 0x6b50f0 (gta-reversed, by behaviour)
+    void ProcessPlayerWeapon(CPed* ped);                           // 0x6b2610 (gta-reversed, by behaviour)
+    void PlayIdleAnimations(CPed* ped);                           // 0x6b3ee0 (gta-reversed, by behaviour)
+    void Func_6b4150(CPed* ped);                           // 0x6b4150
+    void PlayerControlZeldaWeapon(CPed* ped);                           // 0x6b4900 (gta-reversed, by behaviour)
+    void PlayerControlDucked(CPed* ped);                           // 0x6b4c50 (gta-reversed, by behaviour)
+    void PlayerControlZelda(CPed* ped, char noJump);              // 0x6b50f0 (gta-reversed, by behaviour)
     int m_PlayerIdlesAnimBlockId;                                           // +0x8 the "playidles" anim block (gta-reversed, by use)
     unsigned m_FrameCounter;                                      // +0xc frame time of the last ProcessPed (gta-reversed, by use)
     int field_10;                                          // +0x10
@@ -1850,8 +1850,8 @@ public:
                             bool b1, bool b4, bool b5, bool b2); // 0x63a060 (+0xc bits 1, 4, 5, 2)
     CTask* Clone();                                              // 0x63aed0
     bool ProcessPed(void* ped);                                  // 0x63b750
-    void OffsetPedPosition(void* ped);                                 // 0x63a1f0 moves the ped by the offset (+0x50), clears +0xc bit 6 (gta-reversed, by behaviour)
-    void Func_63b300(void* ped);                                 // 0x63b300 starts the anim
+    void OffsetPedPosition(CPed* ped);                                 // 0x63a1f0 moves the ped by the offset (+0x50), clears +0xc bit 6 (gta-reversed, by behaviour)
+    void Func_63b300(CPed* ped);                                 // 0x63b300 starts the anim
     char m_animName[24];      // +0x10 anim name (gta-reversed m_animName; Clone passes q + 0x10 as the anim name)
     char m_animGroupName[16]; // +0x28 block name (gta-reversed m_animGroupName; Clone passes q + 0x28 as the block name)
     float m_fBlendDelta; // +0x38 blend (gta-reversed name; the blend passed to BlendAnimation)
@@ -1982,7 +1982,7 @@ public:
     int GetTaskType();
     CTask* Clone();              // 0x658870
     void Func_653270(int time);  // 0x653270 restarts the timer
-    void Func_653310(char* ped); // 0x653310 starts the idle anim (ProcessPed calls it while +0x10 is unset)
+    void Func_653310(CPed* ped); // 0x653310 starts the idle anim (ProcessPed calls it while +0x10 is unset)
     ~CTaskSimpleSitIdle() {}                        // 0x65a750 (deleting dtor)
     char m_bSitAfterStep;                // +0x8 (gta-reversed, by use)
     char pad_9[3];
@@ -2084,13 +2084,13 @@ public:
     CTask* Clone();
     bool MakeAbortable(void*, int, void*);
     bool ProcessPed(void*);                      // 0x6b8390
-    void Func_6b64c0(void* ped);                 // 0x6b64c0
-    void Func_6b57f0(void* ped);                 // 0x6b57f0
-    void Func_6b6900(void* ped);                 // 0x6b6900
-    void Func_6b7190(void* ped);                 // 0x6b7190
+    void Func_6b64c0(CPed* ped);                 // 0x6b64c0
+    void Func_6b57f0(CPed* ped);                 // 0x6b57f0
+    void Func_6b6900(CPed* ped);                 // 0x6b6900
+    void Func_6b7190(CPed* ped);                 // 0x6b7190
     void Func_6b7a70(int unused, float* parent); // 0x6b7a70 starts the water ripples fx
     void Func_6b7ac0();                          // 0x6b7ac0 kills the fx
-    void Func_6b7ae0(void* ped);                 // 0x6b7ae0
+    void Func_6b7ae0(CPed* ped);                 // 0x6b7ae0
     char field_8;                                // +0x8 (0x6b8390: with a non-4 state, the player may say something)
     char m_bAnimBlockRefAdded; // +0x9 (gta-reversed CTaskSimpleSwim, by use: the dtor's RemoveAnimBlockRef)
     short m_nSwimState; // +0xa state (4: the dive / climb out) (gta-reversed, by use)

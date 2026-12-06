@@ -55,7 +55,7 @@ public:
     bool FindEmptyTiles(int param_1, int param_2, int* param_3, int* param_4);                                                                                  // 0x5a70f0
     unsigned int AddInteriorInfo(unsigned char, float, float, int, unsigned int);                                                                                // 0x5a7330
     int IsPtInside(float*, float, float, float);                                                                                                            // 0x5a6860 point inside the box
-    unsigned char GetBoundingBox(int r, int corners);                                                                                                           // 0x5a95f0 the world corners of the cells a record covers
+    unsigned char GetBoundingBox(int r, CVector* corners);                                                                                                           // 0x5a95f0 the world corners of the cells a record covers
     unsigned int Office_PlaceDesk(int, float, float, unsigned int, unsigned int, int);                                                                            // 0x5af3d0
     unsigned int IsVisible();                                                                                                                              // 0x5a8200
     unsigned int Office_PlaceDeskQuad(unsigned int param_2, int param_3, float param_4, int param_5);                                                                 // 0x5afb50

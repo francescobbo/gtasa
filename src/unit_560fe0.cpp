@@ -148,7 +148,7 @@ void CPlayerInfo::WorkOutEnergyFromHunger() {
 }
 
 // 0x561580
-void CPlayerInfo::Func_561580(char* v) {}
+void CPlayerInfo::Func_561580(CEntity* v) {}
 
 extern CFireMgr gFireManager;                              // 0xbff250
 void Func_57fea0();                                        // 0x57fea0
@@ -1477,7 +1477,7 @@ CObject* GetObject(int handle) {
     return 0;
 }
 
-bool Func_76cd00(char* obj);      // 0x76cd00
+bool Func_76cd00(CObject* obj);      // 0x76cd00
 void* Func_5b90b0(unsigned size); // 0x5b90b0 CObject::operator new (pool slot)
 void WorldRemove(char* e);        // 0x57c480
 void WorldAdd(char* e);           // 0x57c410
@@ -1495,7 +1495,7 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
         delete (CObject*)obj;
         return;
     }
-    if (Func_76cd00(((char*)obj)))
+    if (Func_76cd00(obj))
         return;
     void* mem = Func_5b90b0(0x17c);
     CObject* dst = mem ? ::new (mem) CObject(obj->m_modelIndex, false) : 0;

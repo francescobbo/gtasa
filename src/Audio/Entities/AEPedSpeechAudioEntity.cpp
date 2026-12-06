@@ -55,9 +55,9 @@ void CAEPedSpeechAudioEntity::Service() {
         }
         if (st == 2) {
             if ((unsigned)s->StartPlaybackTime <= gTimeMs) {
-                void* e = s->AudioEntity;
+                CAEPedSpeechAudioEntity* e = s->AudioEntity;
                 if (e) {
-                    ((void(__thiscall*)(void*))(*(void***)e)[3])(e);
+                    ((void(__thiscall*)(void*))(*(void***)e)[3])(((void*)e));
                 } else {
                     st = 0;
                     continue;
@@ -1022,7 +1022,7 @@ void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(int delay) {
 // the next free speech slot after the last one taken (-1 none)
 // 0x4ef850
 // really a thiscall member that ignores this: fastcall stand-in so the caller sets ecx like the original
-short __fastcall CanWePlayScriptedSpeech(void* self) {
+short __fastcall CanWePlayScriptedSpeech(CAEPedSpeechAudioEntity* self) {
     short i, slot;
     for (i = 0; i < 5; i++) {
         slot = (short)((i + g_bf0a4c) % 5);

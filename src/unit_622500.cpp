@@ -137,7 +137,7 @@ void CAttractorScanner::Func_622610(CPed* ped) {
 // a potential-walk-into-ped event for the nearest scanned ped in front whose 0.7 sphere the ped's
 // go-to line crosses (skipped when both go the same way and the other is not slower)
 // 0x622b40
-void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, int a) {
+void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
     if (!a || !(ped->m_flags & 1))
         return;
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;

@@ -326,7 +326,7 @@ void Func_44d3c0();                                                // 0x44d3c0
 void Func_583470(CVector* centre, float radius, bool a3);              // 0x583470
 void Func_465160(CVector pos, CVector* outPos, float* outHeading); // 0x465160
 void Func_465390(CVector pos, CVector* outPos, float* outHeading); // 0x465390
-void RestorePedsWeapons(char* ped);                                       // 0x444ac0
+void RestorePedsWeapons(CPlayerPed* ped);                                       // 0x444ac0
 void Remove2ndPlayerIfPresent();                                                // 0x444030
 void CGameLogic_PassTime(int a);                                           // 0x444150
 void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, float heading); // 0x444e10
@@ -339,8 +339,8 @@ static CVector* PosOf_445(char* e) {
     return m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
 }
 // the same with the matrix pointer read twice (a different inlined GetPosition in the original)
-static CVector* PosOfD_445(char* e) {
-    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+static CVector* PosOfD_445(CPlayerPed* e) {
+    return (char*)e->m_matrix ? &e->m_matrix->pos : (CVector*)((char*)e + 4);
 }
 
 // whether the ped may move in dir under the two-player distance limit 0x9146a2 (from the asm): not the
@@ -553,7 +553,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     if (gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
         heading = g_9e2300 * 180.0 / PI;
         rp = g_9e244c;
-        RestorePedsWeapons((char*)FindPlayerPed(0));
+        RestorePedsWeapons(FindPlayerPed(0));
     }
     Remove2ndPlayerIfPresent();
     if (kind != 3)
@@ -614,8 +614,8 @@ void UpdateGameLogic() {
     if (noPair) {
         UpdateSkip();
     } else {
-        CVector* a = PosOfD_445((char*)gPlayerInfos[1].m_ped);
-        CVector* b = PosOfD_445((char*)gPlayerInfos[0].m_ped);
+        CVector* a = PosOfD_445(gPlayerInfos[1].m_ped);
+        CVector* b = PosOfD_445(gPlayerInfos[0].m_ped);
         CVector df = Sub_445(*b, *a);
         float d = (float)sqrt(df.x * df.x + df.y * df.y);
         if (d > 100.0) {
@@ -763,11 +763,11 @@ void UpdateGameLogic() {
             break;
     }
     if (g_9146a2 && gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
-        float d = (float)sqrt((PosOf_445((char*)gPlayerInfos[0].m_ped)->y - PosOfD_445((char*)gPlayerInfos[1].m_ped)->y) * (PosOf_445((char*)gPlayerInfos[0].m_ped)->y - PosOfD_445((char*)gPlayerInfos[1].m_ped)->y) +
-                              (PosOf_445((char*)gPlayerInfos[0].m_ped)->x - PosOfD_445((char*)gPlayerInfos[1].m_ped)->x) * (PosOf_445((char*)gPlayerInfos[0].m_ped)->x - PosOfD_445((char*)gPlayerInfos[1].m_ped)->x));
+        float d = (float)sqrt((PosOf_445((char*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) * (PosOf_445((char*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) +
+                              (PosOf_445((char*)gPlayerInfos[0].m_ped)->x - PosOfD_445(gPlayerInfos[1].m_ped)->x) * (PosOf_445((char*)gPlayerInfos[0].m_ped)->x - PosOfD_445(gPlayerInfos[1].m_ped)->x));
         if (d > g_9146a4_445) {
             CVector* p = PosOf_445((char*)gPlayerInfos[0].m_ped);
-            CVector* q = PosOfD_445((char*)gPlayerInfos[1].m_ped);
+            CVector* q = PosOfD_445(gPlayerInfos[1].m_ped);
             CVector dir = Sub_445(*q, *p);
             dir.Normalise();
             Func_443ef0(0, dir.x, dir.y, dir.z);
@@ -1608,7 +1608,7 @@ void CGameLogic_PassTime(int minutes) {
 }
 
 // 0x444ac0
-void RestorePedsWeapons(char* ped) {
+void RestorePedsWeapons(CPlayerPed* ped) {
     ((CPlayerPed*)ped)->RemoveAllWeapons();
     CWeapon* slot = gSavedWeapons;
     do {
@@ -1728,7 +1728,7 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
 }
 
 // 0x445170
-void SetUpSkip(CVector pos, float heading, unsigned char flag, char* veh, char arg7) {
+void SetUpSkip(CVector pos, float heading, unsigned char flag, CVehiclePoolSlot* veh, char arg7) {
     if (gGameLogicState == 2) {
         gCamera.RestoreWithJumpCut(0, 0, 0);
         gCamera.Fade(g_8a1e20, 1);

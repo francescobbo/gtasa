@@ -3344,12 +3344,12 @@ void* ReplacePlateAtomicCB_732d00(char* atomic, void*) {
 }
 
 // 0x732d20
-bool ReplaceClumpPlates_732d20(void* clump, void* material, unsigned char type) {
+bool ReplaceClumpPlates_732d20(RwObject* clump, void* material, unsigned char type) {
     if (!material)
         return false;
     gPlateType_ccef08 = type;
     gPlateMaterial_ccef04 = material;
-    RpClumpForAllAtomics(clump, ReplacePlateAtomicCB_732d00, 0);
+    RpClumpForAllAtomics(((void*)clump), ReplacePlateAtomicCB_732d00, 0);
     return true;
 }
 

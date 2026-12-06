@@ -18,4 +18,4 @@ void Func_6a45d0(CAnimBlendAssociation* anim, void* data) {
 }
 
 // 0x6a45f0
-void CTaskSimpleInAir::Func_6a45f0(int ped) {}
+void CTaskSimpleInAir::Func_6a45f0(CPed* ped) {}

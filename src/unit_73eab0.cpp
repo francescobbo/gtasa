@@ -399,7 +399,7 @@ void* RwCameraEndUpdate(void* cam);              // 0x822990
 void* RwRasterPushContext_pfx(void* r);              // 0x82f8b0
 void* RwRasterRenderFast_pfx(void* r, int x, int y); // 0x82f7a0
 void* RwRasterPopContext_pfx();                      // 0x82f960
-void* RsCameraBeginUpdate(void* cam);                // 0x6372a0
+void* RsCameraBeginUpdate(RwCamera* cam);                // 0x6372a0
 // copies the camera raster into the post-effect raster at 0xcdb208
 static void GrabScreen_pfx() {
     RwRenderStateSet(2, 3);
@@ -407,7 +407,7 @@ static void GrabScreen_pfx() {
     RwRasterPushContext_pfx(g_cdb208);
     RwRasterRenderFast_pfx((void*)gRwCamera->frameBuffer, 0, 0);
     RwRasterPopContext_pfx();
-    RsCameraBeginUpdate((void*)((char*)gRwCamera));
+    RsCameraBeginUpdate(gRwCamera);
 }
 extern unsigned gScanlineCol_94d22c; // 0x94d22c
 // tv scan lines: the screen copy redrawn in bands of a colour
@@ -781,7 +781,7 @@ void HeatHaze_740920(float intensity, bool mask) {
     RwRasterPushContext_pfx(g_cdb208);
     RwRasterRenderFast_pfx((void*)RD(((char*)gRwCamera), 0x60), 0, 0);
     RwRasterPopContext_pfx();
-    RsCameraBeginUpdate((void*)((char*)gRwCamera));
+    RsCameraBeginUpdate(gRwCamera);
     gNumTempVerts = 0;
     gNumTempIndices = 0;
     RwRenderStateSet(0xe, 0);
@@ -1140,7 +1140,7 @@ void Func_742740() {
 void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq) {
     unsigned b0 = col & 0xff, b1 = col >> 8 & 0xff, b2 = col >> 16 & 0xff;
     RwCameraEndUpdate((void*)((char*)gRwCamera));
-    RsCameraBeginUpdate((void*)((char*)gRwCamera));
+    RsCameraBeginUpdate(gRwCamera);
     gNumTempVerts = 0;
     gNumTempIndices = 0;
     SaveRenderStates();
@@ -2629,9 +2629,9 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(char* e) {
     bool ok = true;
     if ((e[0x36] & 7) != 3 || !(player = *(int*)(e + 0x598) == 0)) {
         CPlayerPed* pp = gPlayerInfos[gPlayerIndex].m_ped;
-        char* veh = (char*)pp->m_pVehicle;
+        CVehicle* veh = pp->m_pVehicle;
         if ((pp->m_nPedFlags & 0x100) && veh) {
-            float* v = (float*)(veh + 0x44);
+            float* v = &veh->m_moveSpeed[0];
             if (0.09f < v[2] * v[2] + v[0] * v[0] + v[1] * v[1])
                 ok = false;
         }
@@ -2712,7 +2712,7 @@ void CRealTimeShadowManager::Update() {
 
 // static shadows (48 of 0x40 at 0xce4f30, gStaticShadows_ce4f30's records)
 extern unsigned short gScanCode;                     // 0xc100c0
-void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
+void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
                                void** polys, char* light, int type);
 void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, float sx, float sy, int r, int g, int b,
@@ -2805,7 +2805,7 @@ void CastShadowOnSectorList_749c10(void* list, float minX, float minY, float max
                                    void** polys, char* flag, int unk) {
     CPtrNode* n = *(CPtrNode**)list;
     while (char* e = NextShadowEntity_749(n, minX, minY, maxX, maxY, pos, zDist, true))
-        CastShadowOnEntity_747e70(e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, r, g, b, a, zDist, scale, polys, flag,
+        CastShadowOnEntity_747e70((CEntity*)e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, r, g, b, a, zDist, scale, polys, flag,
                                   unk);
 }
 // the same as 0x749c10 without the +0x1e bit 0 test (for shadows that also fall on buildings)
@@ -2815,7 +2815,7 @@ void CastShadowOnSectorListBuildings_749de0(void* list, float minX, float minY, 
                                             float zDist, float scale, void** polys, char* flag, int type) {
     CPtrNode* n = *(CPtrNode**)list;
     while (char* e = NextShadowEntity_749(n, minX, minY, maxX, maxY, pos, zDist, true, false))
-        CastShadowOnEntity_747e70(e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, intensity, r, g, b, zDist, scale,
+        CastShadowOnEntity_747e70((CEntity*)e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, intensity, r, g, b, zDist, scale,
                                   polys, flag, type);
 }
 // the same for real-time shadows (no upright test)
@@ -3251,24 +3251,24 @@ extern void* gPoleShadowTex_cdb31c;      // 0xcdb31c
 // a static shadow for a pole of the entity at offset (x y z) in its space, cast away from the sun
 // (name and parameters: re3 CShadows::StoreShadowForPole)
 // 0x74c090
-void StoreShadowForPole_74c090(char* e, float x, float y, float z, float height, float width, int id) {
+void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id) {
     if (Func_7587a0())
         return;
     short s = gPoleShadowStrength_c0f6ec;
     if (!s)
         return;
-    float* m = *(float**)(e + 0x14);
+    float* m = (float*)e->m_matrix;
     if (m && !(0.5f <= m[10]))
         return;
     if (!m) {
         ((CEntity*)e)->AllocateMatrix();
-        ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
+        (&e->m_placement)->UpdateMatrix((CMatrix*)(void*)e->m_matrix);
     }
-    m = *(float**)(e + 0x14);
+    m = (float*)e->m_matrix;
     int a = (int)((m[10] - 0.5) * s + (m[10] - 0.5) * s);
-    CVector* ep = m ? (CVector*)(m + 12) : (CVector*)(e + 4);
+    CVector* ep = m ? (CVector*)(m + 12) : (CVector*)((char*)e + 4);
     CVector pos = *ep;
-    m = *(float**)(e + 0x14);
+    m = (float*)e->m_matrix;
     pos.x += m[4] * y + x * m[0];
     pos.y += m[1] * x + m[5] * y;
     pos.z += z;
@@ -3277,7 +3277,7 @@ void StoreShadowForPole_74c090(char* e, float x, float y, float z, float height,
     float fy = -gSunDirs_c0fc58[gTimeCycleIndex][1] * half;
     pos.x += fx;
     pos.y += fy;
-    StoreStaticShadow(e + 0x33 + id, 1, gPoleShadowTex_cdb31c, &pos, fx, fy,
+    StoreStaticShadow((char*)e + 0x33 + id, 1, gPoleShadowTex_cdb31c, &pos, fx, fy,
                       width * gTc_c0d128[gTimeCycleIndex],
                       width * gTc_c0d0e8[gTimeCycleIndex], (short)(a * 2 / 3), 0, 0, 0, 9.0f, 1.0f,
                       40.0f, 0, 0.0f);
@@ -3517,19 +3517,19 @@ void ColModelGetTrianglePlanes(char* col); // 0x417100
 // pieces go straight into the shadow batch (polys 0) or into polygons on *polys; *light gets the last
 // triangle's lighting (re3 CShadows::CastShadowEntityXY)
 // 0x747e70
-void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
+void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, float maxY, CVector* pos, float fx, float fy,
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
                                void** polys, char* light, int type) {
-    CColModel* colModel = gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
+    CColModel* colModel = gModelInfos[e->m_modelIndex]->m_pColModel;
     CColData* col = (CColData*)(char*)colModel->m_pColData;
     if (!col || !*(short*)((char*)col + 4))
         return;
     ColModelGetTrianglePlanes(((char*)colModel));
-    if (!*(void**)(e + 0x14)) {
+    if (!(void*)e->m_matrix) {
         ((CEntity*)e)->AllocateMatrix();
-        ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
+        (&e->m_placement)->UpdateMatrix((CMatrix*)(void*)e->m_matrix);
     }
-    float* m = *(float**)(e + 0x14);
+    float* m = (float*)e->m_matrix;
     float fr = m[0] * fx + m[1] * fy, ff = m[4] * fx + m[5] * fy;
     float sr = m[0] * sx + m[1] * sy, sf = m[4] * sx + m[5] * sy;
     CVector* ep = (CVector*)(m + 12);
@@ -3610,7 +3610,7 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
                 gClipPtsB_ce6718[i].z = -((gClipPtsB_ce6718[i].x * nx + gClipPtsB_ce6718[i].y * ny - d) / nz);
             for (int i = 0; i < n; i++) {
                 float x = gClipPtsB_ce6718[i].x;
-                float* mm = *(float**)(e + 0x14);
+                float* mm = (float*)e->m_matrix;
                 gClipPtsB_ce6718[i].x = mm[0] * x + mm[4] * gClipPtsB_ce6718[i].y + mm[12];
                 gClipPtsB_ce6718[i].y = mm[1] * x + mm[5] * gClipPtsB_ce6718[i].y + mm[13];
                 gClipPtsB_ce6718[i].z = mm[14] + gClipPtsB_ce6718[i].z;

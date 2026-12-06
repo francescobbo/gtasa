@@ -24,7 +24,7 @@ struct CObjectPotentialCollisionScanner {
 // A potential-walk-into-ped event for the nearest scanned ped in front (0x622b40). It has no state: the original calls it
 // on an uninitialised local (ecx unused), so it is not a member of the event scanner (name from behaviour).
 struct CPedPotentialCollisionScanner {
-    void Func_622b40(CPed* ped, int a); // 0x622b40 a is the intelligence's closest ped (+0x170)
+    void Func_622b40(CPed* ped, CEntity* a); // 0x622b40 a is the intelligence's closest ped (+0x170)
 };
 
 // +0xac of the event scanner (CPedIntelligence +0x238): a timer, then three flags that tell which peds may react.

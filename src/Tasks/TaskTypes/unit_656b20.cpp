@@ -47,7 +47,7 @@ inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool 
     field_19 = idle;
 }
 inline CTaskSimpleStandStill::~CTaskSimpleStandStill() {}
-void Func_657d30(int); // 0x657d30
+void Func_657d30(CTask*); // 0x657d30
 
 // 0x656b20
 CTaskSimpleClearLookAt::CTaskSimpleClearLookAt() {}
@@ -121,7 +121,7 @@ bool CTaskSimpleWaitUntilAreaCodesMatch::MakeAbortable(void* p0, int a1, void* p
 // replaces (deletes) the old one or takes a free entry; none free: the task is deleted, 0
 // (CScriptedBrainEntry and its table are in ScriptedBrainEntry.h)
 // 0x657c60
-int SetScriptedBrainTask(char* ped, void* t) {
+int SetScriptedBrainTask(CPed* ped, void* t) {
     CTask* task = (CTask*)t;
     int freeSlot = -1;
     for (int i = 0; i < 48; i++) {
@@ -155,7 +155,7 @@ int CTaskComplexUseScriptedBrain::GetTaskType() { return 1800; }
 // 0x657e60
 CTaskComplexUseScriptedBrain::~CTaskComplexUseScriptedBrain() {
     if (m_currTask) {
-        Func_657d30((intptr_t)m_currTask);
+        Func_657d30(m_currTask);
         m_currTask = 0;
         return;
     }
@@ -282,7 +282,7 @@ void* CTaskComplexUseAttractor::CreateFirstSubTask(void* ped) {
             break;
         }
         case 7: {
-            t = new CTaskComplexUseScriptedAttractor((int)(intptr_t)m_attractor);
+            t = new CTaskComplexUseScriptedAttractor(m_attractor);
             break;
         }
         case 8: {
@@ -633,7 +633,7 @@ void* CTaskComplexInWater::CreateNextSubTask(void* p) {
     unsigned char how = 1;
     if (swim->field_3c.z - ped->GetPosition()->z < 1.4f)
         how = 2;
-    return new CTaskSimpleClimb((intptr_t)swim->m_pEntity, (int*)&swim->field_3c, swim->field_48, swim->field_4c, how, 0);
+    return new CTaskSimpleClimb(swim->m_pEntity, (int*)&swim->field_3c, swim->field_48, swim->field_4c, how, 0);
 }
 
 // swims (players, swimmer models, group members following a player leader, mission peds going to a
@@ -761,7 +761,7 @@ CTask* GetScriptedBrainTask(void* ped) {
 }
 
 // 0x657d30
-void Func_657d30(int task) {
+void Func_657d30(CTask* task) {
     for (int i = 0; i < 48; i++) {
         if ((CTask*)task == gScriptedBrains_ca6108[i].task) {
             if (gScriptedBrains_ca6108[i].task)
@@ -816,7 +816,7 @@ bool CTaskComplexUseScriptedBrain::MakeAbortable(void* a, int b, void* e) {
 // 0x657f20
 void* CTaskComplexUseScriptedBrain::CreateNextSubTask(void* ped) {
     if (m_currTask) {
-        Func_657d30((intptr_t)m_currTask);
+        Func_657d30(m_currTask);
         m_currTask = 0;
     }
     if (m_pSubTask->GetTaskType() == 0x709)
@@ -955,10 +955,10 @@ CTask* CTaskComplexUseEffectSprinting::Clone() { return new CTaskComplexUseEffec
 // 0x659170 target: ??_GCTaskComplexUseEffectSprinting@@UAEPAXI@Z
 
 // 0x659200
-CTask* CTaskComplexWaitAtAttractor::Clone() { return new CTaskComplexWaitAtAttractor((int)(intptr_t)m_attractor, m_slot); }
+CTask* CTaskComplexWaitAtAttractor::Clone() { return new CTaskComplexWaitAtAttractor(m_attractor, m_slot); }
 
 // 0x659270
-CTask* CTaskComplexUseAttractor::Clone() { return new CTaskComplexUseAttractor((int)(intptr_t)m_attractor); }
+CTask* CTaskComplexUseAttractor::Clone() { return new CTaskComplexUseAttractor(m_attractor); }
 
 // 0x6592d0
 CTask* CTaskComplexWaitForDryWeather::Clone() { return new CTaskComplexWaitForDryWeather(); }
@@ -982,7 +982,7 @@ CTask* CTaskComplexAttractorPartnerWait::Clone() { return new CTaskComplexAttrac
 CTask* CTaskComplexUseAttractorPartner::Clone() { return new CTaskComplexUseAttractorPartner(m_IsLeader, m_CurrentFxPair); }
 
 // 0x659670
-CTask* CTaskComplexUseScriptedAttractor::Clone() { return new CTaskComplexUseScriptedAttractor((int)(intptr_t)m_attractor); }
+CTask* CTaskComplexUseScriptedAttractor::Clone() { return new CTaskComplexUseScriptedAttractor(m_attractor); }
 
 // 0x6596d0
 CTask* CTaskComplexOnFire::Clone() { return new CTaskComplexOnFire(); }
@@ -1472,7 +1472,7 @@ void* CTaskComplexUsePairedAttractor::Func_65be70(int type, void* ped) {
             }
             field_14 = 0;
             field_18 = 0;
-            return new CTaskComplexUseScriptedAttractor((intptr_t)m_Attractor);
+            return new CTaskComplexUseScriptedAttractor(m_Attractor);
         case 0xf7:
             if (!field_14)
                 TaskMgrOf(m_Partner)->FindActiveTaskByType(0xf6);
@@ -1543,7 +1543,7 @@ void* CTaskComplexUsePairedAttractor::CreateNextSubTask(void* ped) {
             field_14 = 0;
             field_18 = 0;
         }
-        return new CTaskComplexUseScriptedAttractor((intptr_t)m_Attractor);
+        return new CTaskComplexUseScriptedAttractor(m_Attractor);
     }
     int next;
     if (field_14) {
@@ -1564,7 +1564,7 @@ have:
         }
         field_14 = 0;
         field_18 = 0;
-        t = new CTaskComplexUseScriptedAttractor((intptr_t)m_Attractor);
+        t = new CTaskComplexUseScriptedAttractor(m_Attractor);
     }
     if (m_Partner) {
         m_Partner->CleanUpOldReference((CEntity**)&m_Partner);
@@ -1583,7 +1583,7 @@ void* CTaskComplexUsePairedAttractor::CreateFirstSubTask(void* ped) {
     }
     field_14 = 0;
     field_18 = 0;
-    return new CTaskComplexUseScriptedAttractor((intptr_t)m_Attractor);
+    return new CTaskComplexUseScriptedAttractor(m_Attractor);
 }
 
 bool Func_54d7f0();                                          // 0x54d7f0 (a global flag at 0xbffed8)

@@ -374,9 +374,9 @@ void Interior_c::CalcMatrix(CVector* translation) {
     RwMatrixRotate((uintptr_t)(puVar1), axis, this->m_box->m_rot, (unsigned int)(0));
     RwMatrixTranslate((float*)(puVar1), (float*)translation, (int)(2));
     uVar2 = this->m_pGroup->GetEntity();
-    int frame = *(int*)((char*)uVar2 + 0x18);
+    RwObject* frame = uVar2->m_rwObject;
     if (frame != 0) {
-        RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)(*(int*)(frame + 4) + 0x10));
+        RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)((intptr_t)frame->parent + 0x10));
         return;
     }
     RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)frame);

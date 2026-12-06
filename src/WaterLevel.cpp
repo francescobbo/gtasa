@@ -2229,7 +2229,7 @@ void RenderBoatWakes_7271a0() {
         CVehicle* e = gNearBoats[bi];
         if (!e)
             break;
-        float* m = *(float**)((char*)e + 0x14);
+        float* m = (float*)e->m_matrix;
         float pdx = m[4], pdy = m[5];
         float w0 = (float)(*(float*)(((CEntity*)e)->GetColModel() + 0xc) * 0.65);
         if (e->m_modelIndex == 0x1cc)

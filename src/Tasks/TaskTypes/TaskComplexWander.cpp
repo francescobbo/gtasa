@@ -1318,7 +1318,7 @@ CTaskComplexFollowNodeRoute::~CTaskComplexFollowNodeRoute() {
 // for a go-to-point at speed (move state over 4): a slow-down (+0x58, 0..1.5 or 3 when sprinting)
 // for a sharp turn at the current point; 0x39e (run) once flag 0x20 is set
 // 0x698b60
-int CTaskComplexFollowNodeRoute::CalcGoToTaskType(void* p, int type) {
+int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed* p, int type) {
     if (type != 0x384)
         return type;
     this->field_4c &= ~0x10u;
@@ -1332,14 +1332,14 @@ int CTaskComplexFollowNodeRoute::CalcGoToTaskType(void* p, int type) {
             return 0x384;
         CVector* cur = (CVector*)(pts + 1) + idx;
         CVector tmp;
-        CVector* prev = GetLastWaypoint(&tmp, p);
+        CVector* prev = GetLastWaypoint(&tmp, ((void*)p));
         CVector a;
         a.x = cur->x - prev->x;
         a.y = cur->y - prev->y;
         a.z = 0.0f;
         a.Normalise();
         cur = &this->m_PtRoute->points[0] + idx;
-        CVector* next = GetNextWaypoint(&tmp, p);
+        CVector* next = GetNextWaypoint(&tmp, ((void*)p));
         CVector b;
         b.x = next->x - cur->x;
         b.y = next->y - cur->y;
@@ -1421,7 +1421,7 @@ float CTaskComplexFollowNodeRoute::CalcBlendRatio(void* p, bool toNext) {
 }
 
 // 0x698ed0
-bool CTaskComplexFollowNodeRoute::CanGoStraightThere(void* p, CVector* a, CVector* b, float maxDist) {
+bool CTaskComplexFollowNodeRoute::CanGoStraightThere(CPed* p, CVector* a, CVector* b, float maxDist) {
     CVector d;
     d.x = a->x - b->x;
     d.y = a->y - b->y;
@@ -1893,7 +1893,7 @@ CPatrolRoute& CPatrolRoute::operator=(const CPatrolRoute& o) {
 // the timer starts, a ped in a vehicle gets out first, else the route is computed and the first
 // point's subtask made (0x516: none, 0x384 / 0x387 for the last point, 0x39e with flag 2)
 // 0x69bf60
-void CTaskComplexFollowNodeRoute::Func_69bf60(void* ped, CVector* target, float r1, float r2, float r3, bool force) {
+void CTaskComplexFollowNodeRoute::Func_69bf60(CPed* ped, CVector* target, float r1, float r2, float r3, bool force) {
     CVector* pos = &m_TargetPt;
     if (!force && target->x == pos->x && target->y == pos->y && target->z == pos->z && r1 == this->m_TargetTolerance && r2 == this->m_SlowDownDist && r3 == this->m_FollowNodeThresholdHeightChange)
         return;
@@ -1909,7 +1909,7 @@ void CTaskComplexFollowNodeRoute::Func_69bf60(void* ped, CVector* target, float 
         this->m_SpeedIncreaseAmt = 0.0f;
         this->field_4c = (fl & ~0x20u) | 0x40;
     }
-    ComputePathNodes(ped);
+    ComputePathNodes(((void*)ped));
     Func_693240();
     this->field_4c |= 4;
 }

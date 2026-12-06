@@ -1224,7 +1224,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
         pitch = (float)asin(v2) * c + pitch; // 0x8545b0 (_CIasin: name from its use as the pitch)
     }
     bool flag = false;
-    unsigned short anim = *(unsigned short*)((char*)m_pAnimAssoc + 0x2c);
+    unsigned short anim = (unsigned short)m_pAnimAssoc->animId;
     if (anim == 0xe7 || anim == 0xec) {
         flag = true;
         ang = (float)(ang - g_8a2448);
@@ -1356,7 +1356,7 @@ void CTaskComplexDestroyCarMelee::Func_6497b0(void* e) {
     d.x = p->x - m_VehPos.x;
     d.y = p->y - m_VehPos.y;
     CBaseModelInfo* model = gModelInfos[((CEntity*)m_VehToDestroy)->m_modelIndex];
-    float z = (float)(*(float*)(*(char**)((char*)model + 0x14) + 0x24) + g_8a1e18);
+    float z = (float)(model->m_pColModel->m_boundSphere.m_radius + g_8a1e18);
     m_MaxAtkRange = z;
     m_MaxArriveRange = z;
     this->m_MaxAtkAngleRad = (float)atan2(d.x, -d.y);
@@ -1483,8 +1483,8 @@ CTaskComplexRoadRage::~CTaskComplexRoadRage() {
 // 0x649fe0
 // Owner not known: +0xc holds a reference (the slot CTaskComplexRoadRage::m_rageWith uses). The event-type
 // factory that follows that class's dtor. Draft: the original's EH frame and alloc-failure paths are not reproduced.
-void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped) { // thiscall member, ret 8 (edx unused)
-    CPed* target = *(CPed**)((char*)self + 0xc);
+void* __fastcall Func_649fe0(CTaskComplexRoadRage* self, int, int type, CPed* ped) { // thiscall member, ret 8 (edx unused)
+    CPed* target = self->m_rageWith;
     if (!target)
         return 0;
     if (type < 0x399) {
@@ -1504,7 +1504,7 @@ void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped) { // thiscall
         if (((intptr_t)target->m_pVehicle) != 0) {
             CEntity* veh = (CEntity*)target->m_pVehicle;
             CBaseModelInfo* model = gModelInfos[veh->m_modelIndex];
-            float r = *(float*)(*(char**)((char*)model + 0x14) + 0x24);
+            float r = model->m_pColModel->m_boundSphere.m_radius;
             return new CSeekStandard((CEntity*)target->m_pVehicle, 20000, 1000, r + (float)g_8a1dc0, g_8a1f38, g_8a1f38, 1, 1);
         }
     } else {
@@ -1580,10 +1580,10 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
             } else {
                 this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15e, g_8a251c);
                 CPed* ent = this->m_target;
-                int weapon = *(int*)((char*)ent + 0x5a0 + *(signed char*)((char*)ent + 0x718) * 0x1c);
+                int weapon = *(int*)((char*)ent + 0x5a0 + (signed char)ent->m_currentWeaponSlot * 0x1c);
                 CDamageCalc calc((CEntity*)ent, g_9158a8, weapon, 3, false);
                 ent = this->m_target;
-                weapon = *(int*)((char*)ent + 0x5a0 + *(signed char*)((char*)ent + 0x718) * 0x1c);
+                weapon = *(int*)((char*)ent + 0x5a0 + (signed char)ent->m_currentWeaponSlot * 0x1c);
                 CEventDamage ev((CEntity*)ent, gTimeMs, weapon, 3, 0, false, (arg2->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(arg2)) {
                     calc.Func_4bdb30((CEntity*)arg2, &ev.response, true);

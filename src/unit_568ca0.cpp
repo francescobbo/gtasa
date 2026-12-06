@@ -267,7 +267,7 @@ void SetLightsWithScale(float a);                                               
 void Func_762650(void* world, float a);                                           // 0x762650
 void Func_5f1930(float a);                                                        // 0x5f1930
 float GenerateLightsAffectingObject_73eb90(CVector* pos, float* out, CEntity* e); // 0x73eb90
-void Func_767900(void* rwObject);  // 0x767900
+void Func_767900(RwObject* rwObject);  // 0x767900
 void Func_768bd0();                // 0x768bd0
 void RenderQueuedVehicleAtomics(); // 0x7684d0
 void Func_7404a0();             // 0x7404a0
@@ -788,9 +788,9 @@ extern float gCamHeading;                           // 0xc077a8
 extern CEntity* gEntity_c07790_56a;                 // 0xc07790
 float LimitAngle(float a);                          // 0x54ca40
 static inline void* MiVirt_56a(void* mi, int slot) { return (*(void***)mi)[slot]; }
-static inline void* AtomicInfo_56a(void* mi) { return ((void*(__thiscall*)(void*))MiVirt_56a(mi, 1))(mi); }
-static inline char MiType_56a(void* mi) { return ((char(__thiscall*)(void*))MiVirt_56a(mi, 4))(mi); }
-static inline unsigned char* MiTime_56a(void* mi) { return ((unsigned char*(__thiscall*)(void*))MiVirt_56a(mi, 5))(mi); }
+static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return ((void*(__thiscall*)(void*))MiVirt_56a(((void*)mi), 1))(((void*)mi)); }
+static inline char MiType_56a(CBaseModelInfo* mi) { return ((char(__thiscall*)(void*))MiVirt_56a(((void*)mi), 4))(((void*)mi)); }
+static inline unsigned char* MiTime_56a(CBaseModelInfo* mi) { return ((unsigned char*(__thiscall*)(void*))MiVirt_56a(((void*)mi), 5))(((void*)mi)); }
 static inline void EntVirt_56a(CEntity* e, int slot) { ((void(__thiscall*)(CEntity*))(*(void***)e)[slot])(e); }
 static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline float CamDist_56a(CVector* p) {
@@ -901,12 +901,12 @@ int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
 // 0x56a350
 int Func_56a350(CEntity* e, float* dist) {
     CBaseModelInfo* mi = ((CBaseModelInfo*)((char*)gModelInfos[e->m_modelIndex]));
-    void* atomic = AtomicInfo_56a((char*)mi);
+    void* atomic = AtomicInfo_56a(mi);
     bool timeOk = true;
     if ((e->m_typeStatus & 7) == 2 && ZoneHidden_56a(e))
         return 0;
     if (!atomic) {
-        if (MiType_56a((char*)mi) != 5 && MiType_56a((char*)mi) != 4) {
+        if (MiType_56a(mi) != 5 && MiType_56a(mi) != 4) {
             if ((CEntity*)FindPlayerVehicle(-1, false) == e && g_bfc060 && g_abaa48 != 1) {
                 int mode = gCamera.m_cams[(unsigned char)g_bfc4a1].m_nDirectionWasLooking;
                 if (!((FindPlayerVehicle(-1, false))->m_nVehicleType == 9 && (((unsigned char*)FindPlayerVehicle(-1, false))[0x614] & 0x80))) {
@@ -942,8 +942,8 @@ int Func_56a350(CEntity* e, float* dist) {
             Func_5694f0(e, CamDist_56a(EntPos_56a(e)));
             return 0;
         }
-    } else if (MiType_56a((char*)mi) == 3) {
-        unsigned char* t = MiTime_56a((char*)mi);
+    } else if (MiType_56a(mi) == 3) {
+        unsigned char* t = MiTime_56a(mi);
         int other = *(short*)(t + 2);
         if (!GetIsTimeInRange(t[0], t[1])) {
             if (other == -1 || gModelInfos[other]->m_pRwObject) {
@@ -990,8 +990,8 @@ int Func_56a7b0(CEntity* e, float* dist) {
     unsigned char area = ((unsigned char*)e)[0x2f];
     if (area != gCurrArea && area != 0xd)
         return 0;
-    if (MiType_56a(((char*)mi)) == 3) {
-        unsigned char* t = MiTime_56a(((char*)mi));
+    if (MiType_56a(mi) == 3) {
+        unsigned char* t = MiTime_56a(mi);
         int other = *(short*)(t + 2);
         if (!GetIsTimeInRange(t[0], t[1])) {
             if (other == -1 || gModelInfos[other]->m_pRwObject) {
@@ -1001,7 +1001,7 @@ int Func_56a7b0(CEntity* e, float* dist) {
             timeOk = false;
         } else if (other != -1 && gModelInfos[other]->m_pRwObject)
             ((char*)mi)[0xc] = (char)0xff;
-    } else if (MiType_56a(((char*)mi)) == 6) {
+    } else if (MiType_56a(mi) == 6) {
         if (!e->IsVisibleOnScreen())
             return 0;
         if (((CEntity*)e)->IsOccluded())

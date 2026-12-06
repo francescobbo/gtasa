@@ -270,13 +270,13 @@ void CCamera::InitCameraVehicleTweaks() {
 
 // selects the entry for the vehicle's model (+0x22) when it changed
 // 0x516a80
-void CCamera::ApplyVehicleCameraTweaks(char* veh) {
-    if (*(short*)(veh + 0x22) == this->field_d54)
+void CCamera::ApplyVehicleCameraTweaks(CEntity* veh) {
+    if (veh->m_modelIndex == this->field_d54)
         return;
     InitCameraVehicleTweaks();
     for (int i = 0; i < 5; i++) {
         CamTweak* e = &field_cf4[i];
-        if (e->ModelID >= 0 && e->ModelID == *(short*)(veh + 0x22)) {
+        if (e->ModelID >= 0 && e->ModelID == veh->m_modelIndex) {
             this->field_d48 = e->Dist;
             this->field_d54 = e->ModelID;
             this->field_d4c = e->Alt;

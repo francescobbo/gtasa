@@ -355,8 +355,8 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_fHeightAboveRoad = 0.0f;
     this->m_previousRearWheelContact = 0;
     this->m_gripScale = 1.0f;
-    char* col = *(char**)((char*)modelInfo + 0x14);
-    char* colData = *(char**)(col + 0x2c);
+    CColModel* col = modelInfo->m_pColModel;
+    char* colData = (char*)col->m_pColData;
     char*& lines = *(char**)(colData + 0x10);
     const float uninitialisedLine = 99999.99f;
     if (!lines) {
@@ -751,10 +751,10 @@ bool CBike::BurstTyre(int a0, int a1) {
         // draft: the sqrt test and the wheel 0 / wheel 1 bodies below are the original's, not checked
         if (wheel == 0) {
             CEventKnockOffBike ev(this, &m_vecMoveSpeed, (CVector*)m_collisionNormal, 0.0f, 0.0f, 0x31, 0, 0, 0, true, false);
-            ((CEventGroup*)(*(char**)((char*)m_driver + 0x47c) + 0x68))->Add((CEvent*)&ev, false);
+            ((CEventGroup*)((char*)m_driver->m_intelligence + 0x68))->Add((CEvent*)&ev, false);
             if (m_passengers[0] != 0) {
                 CEventKnockOffBike ev2(this, &m_vecMoveSpeed, (CVector*)m_collisionNormal, 0.0f, 0.0f, 0x31, 0, 0, 0, false, false);
-                ((CEventGroup*)(*(char**)((char*)m_passengers[0] + 0x47c) + 0x68))->Add((CEvent*)&ev2, false);
+                ((CEventGroup*)((char*)m_passengers[0]->m_intelligence + 0x68))->Add((CEvent*)&ev2, false);
             }
             return result;
         }

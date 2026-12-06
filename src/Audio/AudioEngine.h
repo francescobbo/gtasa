@@ -71,13 +71,13 @@ public:
     void SetMissionAudioPosition(unsigned char slot, void* pos);                        // 0x5134a0
     void AttachMissionAudioToPed(unsigned char slot, char* ped);                        // 0x5134b0
     void AttachMissionAudioToPhysical(unsigned char slot, char* obj);                   // 0x5134c0
-    void AttachMissionAudioToObject(unsigned char slot, char* obj);                     // 0x5134d0
+    void AttachMissionAudioToObject(unsigned char slot, CVehicle* obj);                     // 0x5134d0
     void ReportMissionAudioEventAtPosition(int sfx, float* pos);                        // 0x5134e0
     void ReportMissionAudioEventAtObject(int ev, void* entity);                         // 0x5134f0
-    void ReportMissionAudioEventAtPed(unsigned short sfx, char* ped);                   // 0x513520
+    void ReportMissionAudioEventAtPed(unsigned short sfx, CPed* ped);                   // 0x513520
     void ReportMissionAudioEventAtVehicle(int ev, void* entity);                        // 0x513550
     void ReportMissionAudioEventAtEntity(int event, CEntity* e, float a, float b);      // 0x513580
-    short SayPedless(int a, int b, int c, int d, float e, int f, char g, char h);       // 0x5135b0 (+0x1e38's 0x4f12f0)
+    short SayPedless(int a, int b, CPed* c, int d, float e, int f, char g, char h);       // 0x5135b0 (+0x1e38's 0x4f12f0)
     void DisablePoliceScanner(int a0, int a1);                                          // 0x5135f0
     void EnablePoliceScanner();                                                         // 0x513610
     void StopPoliceScanner(int a0);                                                     // 0x513620

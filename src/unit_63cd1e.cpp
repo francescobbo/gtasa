@@ -23,19 +23,19 @@ extern float g_8b84c0;     // 0x8b84c0 (distance threshold, name from address)
 
 // callees (this-call with the object in ecx). MSVC rejects __thiscall on free functions, so each one is a
 // wrapper that calls the address through a __thiscall pointer type; names come from the addresses.
-static inline void Func_5537f0(void* self) { ((void(__thiscall*)(void*))0x5537f0)(self); }
-static inline void Func_553b20(void* self, float fx, float fy, float fz, float px, float py, float pz, int turn) {
-    ((void(__thiscall*)(void*, float, float, float, float, float, float, int))0x553b20)(self, fx, fy, fz, px, py, pz, turn);
+static inline void Func_5537f0(CEntity* self) { ((void(__thiscall*)(void*))0x5537f0)(((void*)self)); }
+static inline void Func_553b20(CEntity* self, float fx, float fy, float fz, float px, float py, float pz, int turn) {
+    ((void(__thiscall*)(void*, float, float, float, float, float, float, int))0x553b20)(((void*)self), fx, fy, fz, px, py, pz, turn);
 }
-static inline void Func_5b7ee0(void* self, float f, void* pos, void* normal, void* by, int type) {
-    ((void(__thiscall*)(void*, float, void*, void*, void*, int))0x5b7ee0)(self, f, pos, normal, by, type);
+static inline void Func_5b7ee0(CEntity* self, float f, CVector* pos, CVector* normal, CPed* by, int type) {
+    ((void(__thiscall*)(void*, float, void*, void*, void*, int))0x5b7ee0)(((void*)self), f, ((void*)pos), ((void*)normal), ((void*)by), type);
 }
 static inline void Func_4f1c70(void* self, int ev) { ((void(__thiscall*)(void*, int))0x4f1c70)(self, ev); }
-static inline void Func_4ed9e0(void* self, int ev, float a, float b, void* c, int d, int f, int g) {
-    ((void(__thiscall*)(void*, int, float, float, void*, int, int, int))0x4ed9e0)(self, ev, a, b, c, d, f, g);
+static inline void Func_4ed9e0(void* self, int ev, float a, float b, CEntity* c, int d, int f, int g) {
+    ((void(__thiscall*)(void*, int, float, float, void*, int, int, int))0x4ed9e0)(self, ev, a, b, ((void*)c), d, f, g);
 }
 bool Func_54d790(); // 0x54d790 (unit_5483f0.cpp; this in ecx is ignored)
-static inline void GetBonePosition(void* self, void* pos, int a, int b) { ((void(__thiscall*)(void*, void*, int, int))0x600510)(self, pos, a, b); }
+static inline void GetBonePosition(void* self, CVector* pos, int a, int b) { ((void(__thiscall*)(void*, void*, int, int))0x600510)(self, ((void*)pos), a, b); }
 static inline bool Func_5fbea0(void* self) { return ((bool(__thiscall*)(void*))0x5fbea0)(self); }
 static inline bool IsPlayer(void* self) { return ((bool(__thiscall*)(void*))0x5fb9a0)(self); }
 static inline void* GetSimplestActiveTask(void* self) { return ((void*(__thiscall*)(void*))0x6adb90)(self); }
@@ -52,8 +52,8 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     float scale = (float)(this->Func_63bfa0(ped) * g_8a17c8);
     if (((unsigned char*)o)[0x144] < 200 && !(((unsigned char*)o)[0x40] & 4) && !(g_8b84c0 <= *(float*)((char*)((CObject*)obj)->m_objectData + 0x18))) {
         unsigned flags = obj->m_flags;
-        char* ci = (char*)((CObject*)obj)->m_objectData;
-        if (((flags & 4) || (flags & 0x40000)) && !(0.0f < *(float*)(ci + 0x14))) {
+        CObjectInfo* ci = ((CObject*)obj)->m_objectData;
+        if (((flags & 4) || (flags & 0x40000)) && !(0.0f < *(float*)((char*)ci + 0x14))) {
             typedef void(__thiscall * VFn)(void*, int);
             ((VFn)(*(void***)obj)[4])(obj, 0);
             Func_5537f0(obj);

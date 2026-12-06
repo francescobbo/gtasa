@@ -48,7 +48,7 @@ char* Func_580060_702(CVector a, CVector b);      // 0x580060
 char* FindPedGroupOf(char* ped);                  // 0x6139f0
 void SetModelIsDeletable_40a060(int id); // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
-static CVector EntPos_702(char* e) { return *(*(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4)); }
+static CVector EntPos_702(CHeli* e) { return *((char*)e->m_matrix ? &e->m_matrix->pos : (CVector*)((char*)e + 4)); }
 
 // 0x8a8c68 / 0x8a36c8 (military) or 0x8b0050 / 0x8a2454 (civil) are the scale / base floats
 extern float g_8a8c68;                                                                                   // 0x8a8c68
@@ -149,7 +149,7 @@ static void CreateAircraft_702() {
             qv.x = q[0];
             qv.y = q[1];
             qv.z = q[2];
-            char* t = Func_57ff10_702(EntPos_702(((char*)h)), qv);
+            char* t = Func_57ff10_702(EntPos_702(h), qv);
             if (t) {
                 *(char**)((char*)h + 0x41c) = t;
                 ((char*)h)[0x3ba] = 0x27;
@@ -164,7 +164,7 @@ static void CreateAircraft_702() {
             qv.x = q[0];
             qv.y = q[1];
             qv.z = q[2];
-            CEntity* t = (CEntity*)(Func_580060_702(EntPos_702(((char*)h)), qv));
+            CEntity* t = (CEntity*)(Func_580060_702(EntPos_702(h), qv));
             if (((char*)t)) {
                 ((char*)h)[0x3ba] = 0x27;
                 *(char**)((char*)h + 0x41c) = ((char*)t);
@@ -193,8 +193,8 @@ static void CreateAircraft_702() {
         JoinCarWithRoadSystem(((char*)pl));
         ((char*)pl)[0x36] = (((char*)pl)[0x36] & 7) | 0x18;
         WorldAdd(((char*)pl));
-        *(float*)((char*)pl + 0x9b4) = angle;
-        *(float*)((char*)pl + 0x9b8) = angle;
+        pl->field_9b4 = angle;
+        pl->field_9b8 = angle;
         ((char*)pl)[0x3ba] = 0x24;
         pl->m_maxAltitude = speed;
         pl->m_minAltitude = speed;

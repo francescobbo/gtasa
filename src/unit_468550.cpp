@@ -607,7 +607,7 @@ typedef void(__thiscall* TeleportFn_469)(void* e, CVector pos, char a); // vtabl
 // ped (or the vehicle it is in) placed at pos (z <= -100: on the ground); b: the ped's base offset added;
 // a: a group led by the ped is moved along
 // 0x469e60
-void CRunningScript::SetCharCoordinates(char* ped, CVector pos, bool a, bool b) {
+void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) {
     CPed* cped = (CPed*)ped;
     char* veh = (cped->m_nPedFlags & 0x100) ? (char*)cped->m_pVehicle : 0;
     if (pos.z <= -100.0)
@@ -622,13 +622,13 @@ void CRunningScript::SetCharCoordinates(char* ped, CVector pos, bool a, bool b) 
     }
     if (b)
         pos.z += ((CEntity*)ped)->GetDistanceFromCentreOfMassToBase();
-    ClearSpaceForMissionEntity_48bfe0(&pos, ped);
-    CPedGroup_469* g = FindPedGroupOf(ped);
+    ClearSpaceForMissionEntity_48bfe0(&pos, ((char*)ped));
+    CPedGroup_469* g = FindPedGroupOf(((char*)ped));
     if (g && (char)((CPedGroupMembership*)((char*)g + 8))->IsLeader((CPed*)ped) && a) {
         ((CPedGroup*)g)->Teleport_613630(&pos);
         return;
     }
-    (*(TeleportFn_469*)(*(char**)ped + 0x38))(ped, pos, 0);
+    (*(TeleportFn_469*)(*(char**)ped + 0x38))(((char*)ped), pos, 0);
 }
 
 // a ped type 6 (cop) model 280..287 turned into its cop kind (0, 2, 4, 5, 7)
@@ -904,7 +904,7 @@ void CStuckCarCheck::Process() {
 
 extern CStreamedScripts gStreamedScripts;         // 0xabf4d0
 extern char gStreamedScriptRefs_abf4d4[][0x20];   // 0xabf4d4: use count per streamed script
-void SetScriptedBrainTask(char* ped, void* task); // 0x657c60
+void SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 
 int FindTxdSlot(const char* name);                  // 0x765ea0
 void RemoveTxd(int slot);                           // 0x7664d0
@@ -946,7 +946,7 @@ void CRunningScript::Shutdown() {
                 break;
             p->field_474 &= 0xff7fffff;
             if (brainType == 5) {
-                SetScriptedBrainTask((char*)p, new CTaskSimpleFinishBrain());
+                SetScriptedBrainTask(p, new CTaskSimpleFinishBrain());
             }
             break;
         }

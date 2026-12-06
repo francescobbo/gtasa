@@ -137,7 +137,7 @@ void* SpawnVehicleCheat_43c620(int model) {
 
     if (veh) {
         short vehModel = *(short*)((char*)veh + 0x22);
-        float dist = *(float*)(*(char**)(((char*)gModelInfos[vehModel]) + 0x14) + 0x24) + g_8a1f70;
+        float dist = *(float*)((char*)gModelInfos[vehModel]->m_pColModel + 0x24) + g_8a1f70;
         CPed* p = (CPed*)((char*)((CPed*)FindPlayerPed(-1)));
         CVector* pPos = p->m_matrix ? &p->m_matrix->pos : (CVector*)(((char*)p) + 4);
         CVector pos = *pPos;
@@ -258,7 +258,7 @@ void Func_43cd50() {
 }
 
 // 0x43cdb0
-void Func_43cdb0(int a0, int a1) {
+void Func_43cdb0(int a0, CPed* a1) {
     g_93c998.PreloadMissionAudio(0, a0);
     g_93c998.AttachMissionAudioToPed(0, (char*)a1);
     g_9e0cd4 = 1;
@@ -382,9 +382,9 @@ float Func_56f540(unsigned short stat);                    // 0x56f540
 int RandomRange(int lo, int hi);                           // 0x407320
 bool RequestPlayerConversation(CPed* ped);                           // 0x4ee730
 void* TaskNew(unsigned size);                              // 0x639c00
-static CVector* PosOf_43d(void* e) {
-    char* c = (char*)e;
-    return *(char**)(c + 0x14) ? (CVector*)(*(char**)(c + 0x14) + 0x30) : (CVector*)(c + 4);
+static CVector* PosOf_43d(CPed* e) {
+    CPed* c = e;
+    return (char*)c->m_matrix ? &c->m_matrix->pos : (CVector*)((char*)c + 4);
 }
 
 // the partner attacks the player: stand still 2 s, then kill him on foot (a script command event)
@@ -696,7 +696,7 @@ extern CEntity* gSettingUpConversationPed;                  // 0x9e0cdc CConvers
 void StrUpper(char* key);                                   // 0x735d70
 
 // 0x43cde0
-void Func_43cde0_lb8(char* ped) {
+void Func_43cde0_lb8(CPed* ped) {
     gSettingUpConversationPed = (CPed*)ped;
     ((CPed*)ped)->RegisterReference(&gSettingUpConversationPed);
     gSettingUpConversationNumNodes = 0;
@@ -735,7 +735,7 @@ static CConversationForPed* FindConversation_43d(CPed* ped) {
 }
 
 // 0x43d030
-void Func_43d030_89c(char* ped, int enabled) {
+void Func_43d030_89c(CPed* ped, int enabled) {
     FindConversation_43d((CPed*)ped)->enabled = (char)enabled; // sic: requires a registered ped
 }
 
@@ -838,7 +838,7 @@ bool IsConversationAtNode(char* nodeName, int ped) {
 }
 
 // 0x43d6d0
-char Func_43d6d0_89b(char* ped, int checkGroup) {
+char Func_43d6d0_89b(CPed* ped, int checkGroup) {
     return FindConversation_43d((CPed*)ped)->IsPlayerInPositionForConversation(checkGroup);
 }
 
@@ -872,7 +872,7 @@ void CConversationForPed::Update() {
         if (sp > 0)
             this->ped->Say((short)sp, 0, 1.0f, 0, 0, 0);
         if (gConversationNodes[node].speech < 0)
-            Func_43cdb0(-gConversationNodes[node].speech, (intptr_t)this->ped);
+            Func_43cdb0(-gConversationNodes[node].speech, this->ped);
         status = 2;
         t = gTimeMs;
     } else if (t + 400 < gTimeMs && (status == 2 || status == 3 || status == 0)) {
@@ -900,7 +900,7 @@ void CConversationForPed::Update() {
             ((CPed*)FindPlayerPed(-1))->Say((short)sp, 0, 1.0f, 0, 0, 0);
         sp = no ? gConversationNodes[node].noSpeech : gConversationNodes[node].yesSpeech;
         if (sp < 0)
-            Func_43cdb0(-sp, (intptr_t)((CPed*)FindPlayerPed(-1)));
+            Func_43cdb0(-sp, (CPed*)FindPlayerPed(-1));
         char silent = suppressSubtitles;
         node = no ? gConversationNodes[node].no : gConversationNodes[node].yes;
         t = gTimeMs;

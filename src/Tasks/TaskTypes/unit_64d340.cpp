@@ -492,7 +492,7 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
 // Draft helpers for the RoadRage and DestroyCarArmed virtuals below (placeholder signatures).
 int RandomRange(int lo, int hi); // 0x407320
 
-void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped);                             // 0x649fe0 (member, ret 8)
+void* __fastcall Func_649fe0(CTaskComplexRoadRage* self, int, int type, CPed* ped);                             // 0x649fe0 (member, ret 8)
 extern float g_8bae00;                                                                          // 0x8bae00
 extern float g_8badfc;                                                                          // 0x8badfc
 
@@ -646,14 +646,14 @@ void* CTaskComplexRoadRage::ControlSubTask(void* ped) {
     CTaskComplexRoadRage* self = this;
     CTaskComplexRoadRage* s = self;
     CPed* p = (CPed*)ped;
-    char* holder = (char*)s->m_pSubTask;
+    CTask* holder = s->m_pSubTask;
     CPed* tgt = s->m_rageWith;
-    void* ret = holder;
+    void* ret = (char*)holder;
     if (tgt == 0) {
-        ((void(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, ped, 0, 0);
-        return holder;
+        ((void(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(((char*)holder), ped, 0, 0);
+        return (char*)holder;
     }
-    int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(holder);
+    int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(((char*)holder));
     if (r == 1000) {
         if (p->m_pVehicle != 0) {
             float d2 = Dist2_650420(Pos_650420(p), Pos_650420(tgt));
@@ -717,26 +717,26 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
     char* p = (char*)ped;
     CEntity** ref1 = (CEntity**)&s->m_targetPed;
     CEntity** ref2 = (CEntity**)&s->m_coverPed;
-    char* holder = (char*)s->m_pSubTask;
+    CTask* holder = s->m_pSubTask;
     if (*ref1 == 0 || !Func_5fbea0_on(*ref1, 0)) {
         if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
         *ref1 = (CEntity*)((CTaskComplexSeekCoverUntilTargetDead*)self)->Func_642c90();
         if (*ref1 != 0) (*ref1)->RegisterReference(ref1);
         if (*ref1 == 0) {
-            if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
+            if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(((char*)holder), p, 1, 0)) {
                 return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
             }
         }
     }
-    if (*ref2 != 0 && Func_5fbea0_on(*ref2, 0)) return holder;
+    if (*ref2 != 0 && Func_5fbea0_on(*ref2, 0)) return (char*)holder;
     if (*ref2 != 0) (*ref2)->CleanUpOldReference(ref2);
     *ref2 = (CEntity*)((CTaskComplexSeekCoverUntilTargetDead*)self)->Func_642c90();
     if (*ref2 != 0) (*ref2)->RegisterReference(ref2);
     if (*ref2 == 0) {
-        if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
+        if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(((char*)holder), p, 1, 0)) {
             return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
         }
-    } else if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
+    } else if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(((char*)holder), p, 1, 0)) {
         void* so = Func_639c00(0x40);
         void* uVar5 = so ? ::new (so) CTaskComplexSequence() : 0; // draft: sequence object
         void* m = Func_639c00(0x54);
@@ -750,7 +750,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
         AddTask(((void*)self), 0, new CTaskSimpleStandStill(2000, false, false, g_8a251c));
         return uVar5;
     }
-    return holder;
+    return (char*)holder;
 }
 
 // 0x650d40

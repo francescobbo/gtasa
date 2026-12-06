@@ -266,7 +266,7 @@ CTaskAllocator* Func_6165d0(CPedGroup* group, CEntity* target) {
     return 0;
 }
 
-CTask* ComputeResponseTask_4ce1c0(char* ped, CEvent* e); // 0x4ce1c0
+CTask* ComputeResponseTask_4ce1c0(CPed* ped, CEvent* e); // 0x4ce1c0
 // each living member responds to a copy of the event on its own
 // 0x616720
 CTaskAllocator* Func_616720(CEvent* e, CPedGroup* group, CPed*) {
@@ -281,7 +281,7 @@ CTaskAllocator* Func_616720(CEvent* e, CPedGroup* group, CPed*) {
             ((CEventEditableResponse*)c)->field_e = 200;
             ((CEventEditableResponse*)c)->Func_4bd470(m, 1);
         }
-        CTask* t = ComputeResponseTask_4ce1c0((char*)m, c);
+        CTask* t = ComputeResponseTask_4ce1c0(m, c);
         if (t) {
             CTaskSimpleNone unused;
             intel->SetTask_612fe0(m, t, intel->pairs_c, -1, false);

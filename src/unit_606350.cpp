@@ -1207,9 +1207,9 @@ queued:
         if (GetType() == 7)
             t = new CTaskComplexUsePairedAttractor(this);
         else
-            t = new CTaskComplexUseAttractor((intptr_t)this);
+            t = new CTaskComplexUseAttractor(this);
     } else {
-        t = new CTaskComplexWaitAtAttractor((intptr_t)this, Func_606bd0(ped));
+        t = new CTaskComplexWaitAtAttractor(this, Func_606bd0(ped));
     }
     SetTaskForPed(ped, t);
     return true;
@@ -1386,7 +1386,7 @@ matched:
         if (found->GetType() == 7)
             t = new CTaskComplexUsePairedAttractor(found);
         else
-            t = new CTaskComplexUseAttractor((intptr_t)found);
+            t = new CTaskComplexUseAttractor(found);
     } else {
         int q = found->field_20 - found->field_1c;
         int slot = -1;
@@ -1396,7 +1396,7 @@ matched:
                 break;
             }
         }
-        t = new CTaskComplexWaitAtAttractor((intptr_t)found, slot);
+        t = new CTaskComplexWaitAtAttractor(found, slot);
     }
     found->SetTaskForPed(ped, t);
     return true;

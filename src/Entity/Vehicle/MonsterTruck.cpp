@@ -489,7 +489,7 @@ void CMonsterTruck::PreRender() {
 void CMonsterTruck::SetupSuspensionLines() {
     CMonsterTruck* param_1 = (CMonsterTruck*)(intptr_t)((intptr_t)this);
     CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
-    float* ext = *(float**)((char*)mi + 0x14);
+    float* ext = (float*)mi->m_pColModel;
     char* d = *(char**)((char*)ext + 0x2c);
     float v[3];
     float colv[3] = {0.0f, 0.0f, 0.0f}; // the disk end: (col, 0, 0)

@@ -329,19 +329,19 @@ int FindPlayerByPedVehicle(CVehicle* vehicle) {
 
 bool Func_57c8b0(CPtrNode** list, void* line, void* point, bool flags, int* stored); // 0x57c8b0
 // 0x57d6b0
-bool ProcessSectorLine_57d6b0(CPtrNode** sectors, CPtrNode** repeat, void* line, void* point,
+bool ProcessSectorLine_57d6b0(CPtrNode** sectors, CPtrNode** repeat, CColLine* line, void* point,
                               bool buildings, bool vehicles, bool peds, bool objects, bool dummies,
                               bool flags, int* stored) {
     bool hit = false;
-    if (buildings && Func_57c8b0(sectors, line, point, flags, stored))
+    if (buildings && Func_57c8b0(sectors, ((void*)line), point, flags, stored))
         hit = true;
-    if (vehicles && Func_57c8b0(repeat, line, point, flags, stored))
+    if (vehicles && Func_57c8b0(repeat, ((void*)line), point, flags, stored))
         hit = true;
-    if (peds && Func_57c8b0(repeat + 1, line, point, flags, stored))
+    if (peds && Func_57c8b0(repeat + 1, ((void*)line), point, flags, stored))
         hit = true;
-    if (objects && Func_57c8b0(repeat + 2, line, point, flags, stored))
+    if (objects && Func_57c8b0(repeat + 2, ((void*)line), point, flags, stored))
         hit = true;
-    if (dummies && Func_57c8b0(sectors + 1, line, point, flags, stored))
+    if (dummies && Func_57c8b0(sectors + 1, ((void*)line), point, flags, stored))
         hit = true;
     return hit;
 }
@@ -349,19 +349,19 @@ bool ProcessSectorLine_57d6b0(CPtrNode** sectors, CPtrNode** repeat, void* line,
 // line test over a sector's buildings (+0) / dummies (+4) and its repeat sector's vehicles, peds,
 // objects (+0, +4, +8); true on a hit (distance below 1)
 // 0x57d780
-bool Func_57d780(CPtrNode** sector, CPtrNode** repeat, void* line, void* colPoint, CEntity** hit,
+bool Func_57d780(CPtrNode** sector, CPtrNode** repeat, CColLine* line, void* colPoint, CEntity** hit,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a10, int* a11) {
     float dist = 1.0f;
     if (buildings)
-        Func_57c4b0(sector, line, colPoint, &dist, hit, a10, a11);
+        Func_57c4b0(sector, ((void*)line), colPoint, &dist, hit, a10, a11);
     if (vehicles)
-        Func_57c4b0(repeat, line, colPoint, &dist, hit, a10, a11);
+        Func_57c4b0(repeat, ((void*)line), colPoint, &dist, hit, a10, a11);
     if (peds)
-        Func_57c4b0(repeat + 1, line, colPoint, &dist, hit, a10, a11);
+        Func_57c4b0(repeat + 1, ((void*)line), colPoint, &dist, hit, a10, a11);
     if (objects)
-        Func_57c4b0(repeat + 2, line, colPoint, &dist, hit, a10, a11);
+        Func_57c4b0(repeat + 2, ((void*)line), colPoint, &dist, hit, a10, a11);
     if (dummies)
-        Func_57c4b0(sector + 1, line, colPoint, &dist, hit, a10, a11);
+        Func_57c4b0(sector + 1, ((void*)line), colPoint, &dist, hit, a10, a11);
     if (dist < 1.0f)
         return true;
     return false;
@@ -1082,9 +1082,9 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
         if ((e->m_flags & 4) != 0 || (e->m_flags & 0x40000) != 0) {
             if (type == 4) {
                 if ((((CPhysical*)e)->m_physicalFlags & 4) == 0) {
-                    char* objInfo = (char*)((CObject*)e)->m_objectData;
+                    CObjectInfo* objInfo = ((CObject*)e)->m_objectData;
                     int model = e->m_modelIndex;
-                    if (*(float*)(objInfo + 0x14) < force || model == (int)gMI_93fe88_580 || model == (int)gMI_93fe8c_580) {
+                    if (objInfo->uprootLimit < force || model == (int)gMI_93fe88_580 || model == (int)gMI_93fe8c_580) {
                         if (!IsGlassModel(e)) {
                             typedef void(__thiscall * Vfn10)(CEntity*, int);
                             (*(Vfn10*)(*(char**)e + 0x10))(e, 0);
@@ -1093,7 +1093,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                                 CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                                 gFx.Func_4a7570(p);
                                 ((CObject*)e)->m_objectFlags |= 0x40;
-                            } else if ((e->m_typeStatus & 7) == 4 && *(char*)((char*)((CObject*)e)->m_objectData + 0x1f) == 0) {
+                            } else if ((e->m_typeStatus & 7) == 4 && (char)(((CObject*)e)->m_objectData)->causesExplosion == 0) {
                                 ((CObject*)e)->m_objectFlags |= 0x40;
                             }
                         } else {
@@ -1481,17 +1481,17 @@ void Func_581770() {
 
 // line clear of the lists of one sector / repeat sector (see 0x57d780 for which list is which)
 // 0x581df0
-bool Func_581df0(CPtrNode** sector, CPtrNode** repeat, void* line, bool buildings, bool vehicles,
+bool Func_581df0(CPtrNode** sector, CPtrNode** repeat, CColLine* line, bool buildings, bool vehicles,
                  bool peds, bool objects, bool dummies, bool a9, bool a10) {
-    if (buildings && !Func_57db90(sector, line, a9, 0))
+    if (buildings && !Func_57db90(sector, ((void*)line), a9, 0))
         return false;
-    if (vehicles && !Func_57db90(repeat, line, a9, 0))
+    if (vehicles && !Func_57db90(repeat, ((void*)line), a9, 0))
         return false;
-    if (peds && !Func_57db90(repeat + 1, line, a9, 0))
+    if (peds && !Func_57db90(repeat + 1, ((void*)line), a9, 0))
         return false;
-    if (objects && !Func_57db90(repeat + 2, line, a9, a10))
+    if (objects && !Func_57db90(repeat + 2, ((void*)line), a9, a10))
         return false;
-    if (dummies && !Func_57db90(sector + 1, line, a9, 0))
+    if (dummies && !Func_57db90(sector + 1, ((void*)line), a9, 0))
         return false;
     return true;
 }
@@ -1630,7 +1630,7 @@ CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, b
 char* FindPedGroupOf(char* ped);                           // 0x6139f0 the ped's group (0 when none)
 bool IsPointInsideAnyGarage(CVector* p);                   // 0x44b7e0 (visible on screen)
 bool IsKeptCar(char* v);                                   // 0x425660
-void Func_44d740(unsigned int param_1);                             // 0x44d740
+void Func_44d740(CVehicle* param_1);                             // 0x44d740
 void RemoveKeptCar(char* v);                               // 0x425690
 void Func_5b8ae0(float x, float y, float z, float radius); // 0x5b8ae0
 extern CFireMgr gFireManager;                              // 0xbff250
@@ -1671,7 +1671,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         char* group = FindPedGroupOf((char*)FindPlayerPed(-1));
         bool keep = false;
         for (int k = 0; k < v->m_nMaxPassengers; k++) {
-            char* occ = (char*)v->m_passengers[k];
+            CPed* occ = v->m_passengers[k];
             if (occ && group && ((CPedGroupMembership*)(group + 8))->IsFollower((CPed*)occ)) {
                 keep = true;
                 break;
@@ -1699,7 +1699,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
             }
         }
         if (IsKeptCar((char*)v))
-            Func_44d740((unsigned int)(intptr_t)v);
+            Func_44d740(v);
         RemoveKeptCar((char*)v);
         CEntity* e = (CEntity*)v;
         e->Remove();
@@ -1805,7 +1805,7 @@ extern char g_c100b9;                                                           
 // line test over one sector's lists (see 0x57d780) with 0x5801d0; 0xc100ac only applies to the
 // buildings list and from the vehicles on when it was positive; the 0xc100b7/b9 modes only to peds
 // 0x584640
-bool Func_584640(CPtrNode** sector, CPtrNode** repeat, void* line, void* colPoint, float* dist, CEntity** hit,
+bool Func_584640(CPtrNode** sector, CPtrNode** repeat, CColLine* line, void* colPoint, float* dist, CEntity** hit,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a11, bool a12, bool a13) {
     float best = *dist;
     float grow = g_c100ac;
@@ -1815,24 +1815,24 @@ bool Func_584640(CPtrNode** sector, CPtrNode** repeat, void* line, void* colPoin
     g_c100b9 = 0;
     g_c100b7 = 0;
     if (buildings)
-        Func_5801d0(sector, line, colPoint, &best, hit, a11, 0, a13);
+        Func_5801d0(sector, ((void*)line), colPoint, &best, hit, a11, 0, a13);
     if (grow > 0.0f)
         g_c100ac = grow;
     if (vehicles)
-        Func_5801d0(repeat, line, colPoint, &best, hit, a11, 0, a13);
+        Func_5801d0(repeat, ((void*)line), colPoint, &best, hit, a11, 0, a13);
     if (peds) {
         if (b9)
             g_c100b9 = 1;
         if (b7)
             g_c100b7 = 1;
-        Func_5801d0(repeat + 1, line, colPoint, &best, hit, a11, 0, a13);
+        Func_5801d0(repeat + 1, ((void*)line), colPoint, &best, hit, a11, 0, a13);
         g_c100b9 = 0;
         g_c100b7 = 0;
     }
     if (objects)
-        Func_5801d0(repeat + 2, line, colPoint, &best, hit, a11, a12, a13);
+        Func_5801d0(repeat + 2, ((void*)line), colPoint, &best, hit, a11, a12, a13);
     if (dummies)
-        Func_5801d0(sector + 1, line, colPoint, &best, hit, a11, 0, a13);
+        Func_5801d0(sector + 1, ((void*)line), colPoint, &best, hit, a11, 0, a13);
     g_c100b9 = b9;
     g_c100b7 = b7;
     if (best < *dist) {
@@ -2518,7 +2518,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
             }
         }
         if (IsKeptCar((char*)v))
-            Func_44d740((unsigned int)(intptr_t)v);
+            Func_44d740(v);
         RemoveKeptCar((char*)v);
         WorldRemove((CEntity*)v);
         delete (CEntity*)v;

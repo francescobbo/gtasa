@@ -439,7 +439,7 @@ void* PtrNodeSingleAlloc(size_t) { return ((ObjectPool<CPtrNode>*)gPools_c0189c[
 
 // single-linked list node free (operator delete in the original)
 // 0x567e40
-void PtrNodeSingleFree(void* p) {
+void PtrNodeSingleFree(CPtrNode* p) {
     CUntypedPool* pool = gPools_c0189c[0];
     int i = (int)((char*)p - (char*)((char*)pool->objects)) >> 3;
     ((unsigned char*)pool->flags)[i] |= 0x80;

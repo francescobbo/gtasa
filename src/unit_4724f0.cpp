@@ -45,12 +45,12 @@ void RequestModel_408b00(int id, int flags);  // 0x408b00
 
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
 // 0x100000 -> 0x200000 at +0x140 for type-1 brains
-static __forceinline void StartBrain_472(char type, char* e, unsigned char brain, unsigned flags) {
+static __forceinline void StartBrain_472(char type, CEntity* e, unsigned char brain, unsigned flags) {
     if (type == 1)
         ((CObject*)e)->m_objectFlags = (flags & 0xffefffff) | 0x200000; // type 1 brains belong to objects
     int script = gBrains.m_aScriptForBrains[brain].m_StreamedScriptIndex;
     if (gStreamedScriptLoaded[script][0] == 1)
-        gBrains.StartNewStreamedScriptBrain(brain, e, false);
+        gBrains.StartNewStreamedScriptBrain(brain, ((char*)e), false);
     else
         RequestModel_408b00(script + 0x6676, 4);
 }
@@ -124,7 +124,7 @@ void ProcessWaitingForScriptBrain() {
             switch (type) {
                 case 0:
                 case 3:
-                    StartBrain_472(type, ((char*)e), (unsigned char)((CPed*)e)->field_794, *(unsigned*)((char*)e + 0x140)); // sic: reads +0x140 of a ped too (unused by type 0 / 3)
+                    StartBrain_472(type, e, (unsigned char)((CPed*)e)->field_794, *(unsigned*)((char*)e + 0x140)); // sic: reads +0x140 of a ped too (unused by type 0 / 3)
                     break;
                 case 1:
                 case 4: {
@@ -132,11 +132,11 @@ void ProcessWaitingForScriptBrain() {
                     unsigned mode = flags >> 20 & 3;
                     switch (mode) {
                         case 2:
-                            StartBrain_472(type, ((char*)e), (unsigned char)((CObject*)e)->m_brainIndex, flags);
+                            StartBrain_472(type, e, (unsigned char)((CObject*)e)->m_brainIndex, flags);
                             break;
                         case 1:
                             if (gBrains.IsObjectWithinBrainActivationRange(((char*)e), &player))
-                                StartBrain_472(type, ((char*)e), (unsigned char)((CObject*)e)->m_brainIndex, flags);
+                                StartBrain_472(type, e, (unsigned char)((CObject*)e)->m_brainIndex, flags);
                             break;
                     }
                     break;
@@ -158,7 +158,7 @@ CDecisionMakers* GetDecisionMakers();                        // 0x46d320
 void* TaskNew(unsigned size);                                // 0x639c00
 extern CPS2Keyboard g_c019a8_lb8;                  // 0xc019a8 (script commands 0x735 / 0x736; 0x567bf0 / 0x567c00 always false)
 extern const char gUsedInScript_8a3808_lb8[];      // 0x8a3808 "Used in script..."
-void Func_43cde0_lb8(char* ped);                   // 0x43cde0
+void Func_43cde0_lb8(CPed* ped);                   // 0x43cde0
 void Func_43d3e0(int a);                           // 0x43d3e0
 bool IsConversationAtNode(const char* name, char* ped); // 0x43d630
 void Func_4a1850_lb8(const char* name); // 0x4a1850
@@ -166,7 +166,7 @@ void Func_4a1b80(char* name);           // 0x4a1b80
 extern int g_b12038_lb8;                // 0xb12038
 extern int g_b11b60[];                  // 0xb11b60
 int Func_4a0cd0(int key);               // 0x4a0cd0
-void Func_45f2b0(void* vehicle);               // 0x45f2b0
+void Func_45f2b0(CVehiclePoolSlot* vehicle);               // 0x45f2b0
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 char* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildings, bool vehicles, bool peds,
                   bool objects, bool dummies);                              // 0x582770
@@ -646,7 +646,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 ent = (char*)gVehiclePool->GetAtRef(gScriptParams[2].iParam);
             if (h != -1) {
                 CPed* me = gPedPool->GetAtRef(h);
-                CTask* cur = *(CTask**)(*(char**)((char*)me + 0x47c) + 0x10);
+                CTask* cur = me->m_intelligence->m_TaskMgr.primary[3];
                 if (cur && cur->GetTaskType() == 0x3fe && (char*)((CTaskSimpleGangDriveBy*)cur)->m_pTargetEntity == ped)
                     return 0; // already doing it
             }
@@ -667,7 +667,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x715: // 0x45f2b0 (vehicle handle = param 1)
             CollectParameters(2);
-            Func_45f2b0((char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam));
+            Func_45f2b0(gVehiclePool->GetAtRef(gScriptParams[1].iParam));
             return 0;
         case 0x716: { // condition: object (model, or a used-object index < 0) within radius of (x, y, z; z == -100 -> ground): flags
             CollectParameters(7);
@@ -711,9 +711,9 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 e->m_objectFlags |= 0x400;
                 return 0;
             }
-            char* m = *(char**)((char*)e + 0x160);
-            CVector v = {*(float*)(m + 0x38), *(float*)(m + 0x3c), *(float*)(m + 0x40)};
-            float f = *(float*)(m + 0x44);
+            CObjectInfo* m = e->m_objectData;
+            CVector v = {m->breakVelocity[0], m->breakVelocity[1], m->breakVelocity[2]};
+            float f = m->breakVelocityRand;
             gBreakMgr_5b5110.Func_5b58a0((CObject*)e, &v, f, gScriptParams[1].iParam != 0 ? 1 : 0);
             e->m_flags &= 0xffffff7e;
             if (!((CEntity*)e)->IsStaticOrWaitingForCollision())
@@ -848,7 +848,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x717: // 0x43cde0 (ped handle)
             CollectParameters(1);
-            Func_43cde0_lb8((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
+            Func_43cde0_lb8(gPedPool->GetAtRef(gScriptParams[0].iParam));
             return 0;
         case 0x719: // 0x43d3e0 (0)
             Func_43d3e0(0);
@@ -926,7 +926,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 GivePedScriptedTask(h, new CTaskComplexUseMobilePhone(-1), command);
             } else {
                 CPed* ped = gPedPool->GetAtRef(h);
-                CTask* t = ((CTaskManager*)(*(char**)((char*)ped + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);
+                CTask* t = (&ped->m_intelligence->m_TaskMgr)->FindTaskByTypeInSlot(3, 0x640);
                 if (t && t->GetTaskType() == 0x640)
                     ((CTaskComplexUseMobilePhone*)t)->Func_656ee0(((char*)ped));
             }

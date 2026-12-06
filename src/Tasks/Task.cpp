@@ -44,11 +44,11 @@ template struct ObjectPool<CTaskPoolSlot>;
 
 // Whether p is a live slot of the task pool (behaviour; name ours).
 // 0x639b30
-bool IsInTaskPool(void* p) {
+bool IsInTaskPool(CTask* p) {
     for (int i = g_taskPool->size; i;) {
         i--;
         CTaskPoolSlot* s = g_taskPool->GetAt(i);
-        if (s && s == p) return true;
+        if (s && s == (void*)p) return true;
     }
     return false;
 }

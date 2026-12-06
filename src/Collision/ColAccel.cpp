@@ -166,7 +166,7 @@ void ColAccelFinish_5cd550(void** ents, int) {
                 if (r.what & 2) {
                     CBaseModelInfo* m = gModelInfos[r.model];
                     gModelInfos[r.lodModel]->DeleteCollision();
-                    gModelInfos[r.lodModel]->SetColModel(*(void**)((char*)m + 0x14), false);
+                    gModelInfos[r.lodModel]->SetColModel(((void*)m->m_pColModel), false);
                 }
                 gColAccelIplCount_c510dc++;
             } while (gColAccelIplCount_c510dc < g_c510c4_5cd[gColAccelIplFile_c510e0]);
@@ -203,8 +203,8 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
     if (l[0x34] == 1) {
         if (*(unsigned*)(e + 0x1c) & 0x100000)
             what |= 1;
-        void* col = *(void**)(((char*)gModelInfos[model]) + 0x14);
-        if (*(void**)(((char*)gModelInfos[lodModel]) + 0x14) != col && col)
+        void* col = (void*)gModelInfos[model]->m_pColModel;
+        if ((void*)gModelInfos[lodModel]->m_pColModel != col && col)
             what |= 2;
     } else if (((char*)gModelInfos[model])[0x12] & 0x20)
         what |= 4;

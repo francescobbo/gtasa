@@ -14,7 +14,7 @@ class CDummyObject : public CDummy { // vtable 0x8b1cf4
 public:
     CDummyObject();                    // 0x5b58f0
     class CObject* Func_5b59b0();      // 0x5b59b0 the real object for this dummy (0 when none), takes over the lod
-    unsigned int* Func_5b5910(int param_2); // 0x5b5910 builds the dummy from a record (model +0x22, rw object +0x18, flags +0x2e/+0x2f), returns this
+    unsigned int* Func_5b5910(CEntity* param_2); // 0x5b5910 builds the dummy from a record (model +0x22, rw object +0x18, flags +0x2e/+0x2f), returns this
     void UpdateFromObject(CEntity* object); // 0x5b5a60 takes the streamed-out object's render and LOD state (gta-reversed, by behaviour)
     ~CDummyObject() {}                 // declared: ??_GCDummyObject (0x5b5a30) stores the vtable before ~CDummy
 };

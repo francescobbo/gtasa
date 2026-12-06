@@ -254,10 +254,10 @@ float Func_423730(CEntity* e) {
 // 0x423a40
 // draft: the clamped factor of a link's record (14-byte car path link); structure from the asm, the
 // operands of the distance are not confirmed
-float Ext_423a40(char* v, unsigned short link) {
+float Ext_423a40(CBmx* v, unsigned short link) {
     short* r = (short*)((char*)gCarPathLinks[link >> 10] + (link & 0x3ff) * 14);
     float x = (float)(r[0] * g_8a1ed8), z = (float)(r[2] * g_8a1ed8);
-    (void)v;
+    (void)(char*)v;
     float d = sqrtf(x * x + z * z);
     if (d < g_8a2240)
         return g_8a1e20;
@@ -278,7 +278,7 @@ float GetATanOfXY(float, float); // 0x54cbd0
 // 0x423bf0
 // draft: turns the desired angle towards the lane point of a car path link (x, y offset by the link's
 // lane widths in +8/+9 and +0xa/+0xb), keeping the result in one turn of the angle period
-void Ext_423bf0(char* vehicle, unsigned short link, char dir, float* angle, float x, float y) {
+void Ext_423bf0(CBmx* vehicle, unsigned short link, char dir, float* angle, float x, float y) {
     CPhysical* v = (CPhysical*)vehicle; // the caller (unit_427520.cpp) still passes char*
     unsigned area = (link >> 10) & 0x3f;
     if (gPathNodes_4234[area] == 0)
@@ -1055,9 +1055,9 @@ void Func_424fb0(CPlane* p0) {
 extern unsigned gKeptCarTimes_4255[2]; // 0x9e0bbc
 
 // 0x4255a0
-void Func_4255a0(int veh) {
+void Func_4255a0(CVehicle* veh) {
     for (short i = 0; i < 2; ++i) {
-        if (veh == (intptr_t)g_9e0bc4[i]) {
+        if ((intptr_t)veh == (intptr_t)g_9e0bc4[i]) {
             gKeptCarTimes_4255[i] = gTimeMs;
             return;
         }
@@ -1500,7 +1500,7 @@ char Func_6f5300(char* v);                     // 0x6f5300
 int GetClumpPluginInt(void* rw);               // 0x767220
 char IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0
 char IsKeptCar(char* v);                // 0x425660
-char Func_4a3b60(char* v, char a);             // 0x4a3b60
+char Func_4a3b60(CVehicle* v, char a);             // 0x4a3b60
 char Func_4a38e0(char* v);                     // 0x4a38e0
 void WorldRemove(void* e);                     // 0x57c480
 static inline CVector* PosOf_4269(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos(); }
@@ -1512,13 +1512,13 @@ static void Delete_4269(char* v) {
 // special camera modes, 70 with 0xbfcdd4 low; scaled by its size +0x4a6), upside down, stuck or long wrecked,
 // unless it is in a garage
 // 0x426990
-void RemoveDistantCar(char* v) {
+void RemoveDistantCar(CVehicle* v) {
     CVehicle* veh = (CVehicle*)v; // typed view of v; the helpers below still take char*
     if (veh->m_nNumGettingIn || ((veh->m_vehicleFlagBytes[3] & 8) && veh->m_autoPilot.m_TargetEntity))
         return;
-    if (!(veh->m_vehicleFlagBytes[0] & 8) && ((CVehicle*)v)->CanBeDeleted() && !Func_6f5300(v)) {
+    if (!(veh->m_vehicleFlagBytes[0] & 8) && ((CVehicle*)v)->CanBeDeleted() && !Func_6f5300(((char*)v))) {
         if ((veh->m_vehicleFlagBytes[2] & 4) && !GetClumpPluginInt(veh->m_rwObject)) {
-            Delete_4269(v);
+            Delete_4269(((char*)v));
             return;
         }
         CVector c = *FindPlayerCoors_560f20(gCurrentPlayer_4269);
@@ -1538,7 +1538,7 @@ void RemoveDistantCar(char* v) {
         if (size / 170.0f * range < dist && veh->m_autoPilot.m_nCarMission != 0x3b) {
             CVector p = *PosOf_4269(veh);
             if (!IsPointInsideAnyGarage(&p)) {
-                if (IsKeptCar(v)) {
+                if (IsKeptCar(((char*)v))) {
                     veh->m_restFrames = 10;
                     return;
                 }
@@ -1546,17 +1546,17 @@ void RemoveDistantCar(char* v) {
                     veh->m_vehicleFlagBytes[2] |= 4;
                     return;
                 }
-                Delete_4269(v);
+                Delete_4269(((char*)v));
                 return;
             }
         }
         unsigned char st = veh->m_typeStatus >> 3;
         if (st == 2 && fabs(veh->m_matrix->at.z) < 0.74f) {
-            Delete_4269(v);
+            Delete_4269(((char*)v));
             return;
         }
         if ((st == 3 || st == 5) && (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3) && (veh->m_flags >> 4 & 1)) {
-            Delete_4269(v);
+            Delete_4269(((char*)v));
             return;
         }
     }
@@ -1568,10 +1568,10 @@ void RemoveDistantCar(char* v) {
         d.x = PosOf_4269(veh)->x - c.x;
         d.y = PosOf_4269(veh)->y - c.y;
         d.z = PosOf_4269(veh)->z - c.z;
-        if (22.0f < d.Magnitude2D() && !IsKeptCar(v) && !(veh->m_vehicleFlagBytes[0] & 8) && ((CVehicle*)v)->CanBeDeleted() && !Func_4a3b60(v, 1) && !Func_4a38e0(v)) {
+        if (22.0f < d.Magnitude2D() && !IsKeptCar(((char*)v)) && !(veh->m_vehicleFlagBytes[0] & 8) && ((CVehicle*)v)->CanBeDeleted() && !Func_4a3b60((CVehicle*)((char*)v), 1) && !Func_4a38e0(((char*)v))) {
             CVector p = *PosOf_4269(veh);
             if (!IsPointInsideAnyGarage(&p)) {
-                Delete_4269(v);
+                Delete_4269(((char*)v));
                 return;
             }
         }
@@ -1584,7 +1584,7 @@ void RemoveDistantCar(char* v) {
         if (42.25f < d.MagnitudeSqr()) {
             CVector p = *PosOf_4269(veh);
             if (!IsPointInsideAnyGarage(&p))
-                Delete_4269(v);
+                Delete_4269(((char*)v));
         }
     }
 }
@@ -1709,8 +1709,8 @@ template int ObjectPool<CVehiclePoolSlot>::GetRef(CVehiclePoolSlot*);
 float GetATanOfXY(float, float); // 0x54cbd0
 
 // 0x424ea0
-void Func_424ea0(int param_1) {
-    CPlane* plane = (CPlane*)(intptr_t)param_1; // the plane goto mission (the dispatcher passes an int)
+void Func_424ea0(CVehicle* param_1) {
+    CPlane* plane = (CPlane*)(intptr_t)(intptr_t)param_1; // the plane goto mission (the dispatcher passes an int)
     CMatrixLink* iVar1;
     CVector* pfVar2;
     CVector* iVar3;
@@ -1726,13 +1726,13 @@ void Func_424ea0(int param_1) {
     }
     fVar4 = (long double)GetATanOfXY((float)(plane->m_autoPilot.m_vecDestinationCoors.x - pfVar2->x), (float)(plane->m_autoPilot.m_vecDestinationCoors.y - iVar3->y));
     plane->field_9b4 = (float)fVar4;
-    Func_424610(param_1);
+    Func_424610(((intptr_t)param_1));
     return;
 }
 
 // 0x424f10
-void Func_424f10(int param_1) {
-    CPlane* plane = (CPlane*)(intptr_t)param_1; // the plane follow mission (the dispatcher passes an int)
+void Func_424f10(CVehicle* param_1) {
+    CPlane* plane = (CPlane*)(intptr_t)(intptr_t)param_1; // the plane follow mission (the dispatcher passes an int)
     CVehicle* iVar1;
     CMatrixLink* iVar2;
     CMatrixLink* iVar3;
@@ -1772,7 +1772,7 @@ void Func_424f10(int param_1) {
         tp = &tm->pos;
     }
     plane->m_maxAltitude = tp->z;
-    Func_424610(param_1);
+    Func_424610(((intptr_t)param_1));
     return;
 }
 

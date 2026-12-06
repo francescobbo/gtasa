@@ -1649,21 +1649,21 @@ unsigned int CPickups::GetNewUniquePickupIndex(unsigned int param_1) {
 }
 
 // 0x45de70
-void Func_45de70(int param_1, float param_2) {
+void Func_45de70(CVehiclePoolSlot* param_1, float param_2) {
     int i = 0;
     do {
-        if (gPlaybackGoingOn[i] && (intptr_t)gVehicleForPlayback[i] == param_1) {
+        if (gPlaybackGoingOn[i] && (intptr_t)gVehicleForPlayback[i] == (intptr_t)param_1) {
             goto store;
         }
-        if (gPlaybackGoingOn[i + 1] && (intptr_t)gVehicleForPlayback[i + 1] == param_1) {
+        if (gPlaybackGoingOn[i + 1] && (intptr_t)gVehicleForPlayback[i + 1] == (intptr_t)param_1) {
             i = i + 1;
             goto store;
         }
-        if (gPlaybackGoingOn[i + 2] && (intptr_t)gVehicleForPlayback[i + 2] == param_1) {
+        if (gPlaybackGoingOn[i + 2] && (intptr_t)gVehicleForPlayback[i + 2] == (intptr_t)param_1) {
             i = i + 2;
             goto store;
         }
-        if (gPlaybackGoingOn[i + 3] && (intptr_t)gVehicleForPlayback[i + 3] == param_1) {
+        if (gPlaybackGoingOn[i + 3] && (intptr_t)gVehicleForPlayback[i + 3] == (intptr_t)param_1) {
             i = i + 3;
             goto store;
         }
@@ -1684,21 +1684,21 @@ extern float gMoreDraft_8a24b8;                                                 
 // the playback of this vehicle no longer stands still (sic: when it has none, the store lands one past the
 // slots, in gPlaybackLooped[0])
 // 0x45df80
-void Func_45df80(int param_1) {
+void Func_45df80(CVehiclePoolSlot* param_1) {
     int iVar1;
 
     iVar1 = 0;
     do {
-        if (gPlaybackGoingOn[iVar1] && (intptr_t)gVehicleForPlayback[iVar1] == param_1) break;
-        if (gPlaybackGoingOn[iVar1 + 1] && (intptr_t)gVehicleForPlayback[iVar1 + 1] == param_1) {
+        if (gPlaybackGoingOn[iVar1] && (intptr_t)gVehicleForPlayback[iVar1] == (intptr_t)param_1) break;
+        if (gPlaybackGoingOn[iVar1 + 1] && (intptr_t)gVehicleForPlayback[iVar1 + 1] == (intptr_t)param_1) {
             gPlaybackPaused[iVar1 + 1] = 0;
             return;
         }
-        if (gPlaybackGoingOn[iVar1 + 2] && (intptr_t)gVehicleForPlayback[iVar1 + 2] == param_1) {
+        if (gPlaybackGoingOn[iVar1 + 2] && (intptr_t)gVehicleForPlayback[iVar1 + 2] == (intptr_t)param_1) {
             gPlaybackPaused[iVar1 + 2] = 0;
             return;
         }
-        if (gPlaybackGoingOn[iVar1 + 3] && (intptr_t)gVehicleForPlayback[iVar1 + 3] == param_1) {
+        if (gPlaybackGoingOn[iVar1 + 3] && (intptr_t)gVehicleForPlayback[iVar1 + 3] == (intptr_t)param_1) {
             gPlaybackPaused[iVar1 + 3] = 0;
             return;
         }
@@ -1787,21 +1787,21 @@ void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
 }
 
 // 0x45def0
-void Func_45def0(int param_1) {
+void Func_45def0(CVehiclePoolSlot* param_1) {
     int iVar1;
 
     iVar1 = 0;
     do {
-        if (gPlaybackGoingOn[iVar1] && (intptr_t)gVehicleForPlayback[iVar1] == param_1) break;
-        if (gPlaybackGoingOn[iVar1 + 1] && (intptr_t)gVehicleForPlayback[iVar1 + 1] == param_1) {
+        if (gPlaybackGoingOn[iVar1] && (intptr_t)gVehicleForPlayback[iVar1] == (intptr_t)param_1) break;
+        if (gPlaybackGoingOn[iVar1 + 1] && (intptr_t)gVehicleForPlayback[iVar1 + 1] == (intptr_t)param_1) {
             gPlaybackPaused[iVar1 + 1] = 1;
             return;
         }
-        if (gPlaybackGoingOn[iVar1 + 2] && (intptr_t)gVehicleForPlayback[iVar1 + 2] == param_1) {
+        if (gPlaybackGoingOn[iVar1 + 2] && (intptr_t)gVehicleForPlayback[iVar1 + 2] == (intptr_t)param_1) {
             gPlaybackPaused[iVar1 + 2] = 1;
             return;
         }
-        if (gPlaybackGoingOn[iVar1 + 3] && (intptr_t)gVehicleForPlayback[iVar1 + 3] == param_1) {
+        if (gPlaybackGoingOn[iVar1 + 3] && (intptr_t)gVehicleForPlayback[iVar1 + 3] == (intptr_t)param_1) {
             gPlaybackPaused[iVar1 + 3] = 1;
             return;
         }
@@ -2391,20 +2391,20 @@ bool Func_45de00(void* vehicle) {
 }
 
 // 0x45e380
-void Func_45e380(void* vehicle, float dist) {
+void Func_45e380(CVehiclePoolSlot* vehicle, float dist) {
     int idx = 0;
     for (; idx < 16; idx += 4) {
-        if (gPlaybackGoingOn[idx] != 0 && gVehicleForPlayback[idx] == vehicle)
+        if (gPlaybackGoingOn[idx] != 0 && gVehicleForPlayback[idx] == (void*)vehicle)
             break;
-        if (gPlaybackGoingOn[idx + 1] != 0 && gVehicleForPlayback[idx + 1] == vehicle) {
+        if (gPlaybackGoingOn[idx + 1] != 0 && gVehicleForPlayback[idx + 1] == (void*)vehicle) {
             idx += 1;
             break;
         }
-        if (gPlaybackGoingOn[idx + 2] != 0 && gVehicleForPlayback[idx + 2] == vehicle) {
+        if (gPlaybackGoingOn[idx + 2] != 0 && gVehicleForPlayback[idx + 2] == (void*)vehicle) {
             idx += 2;
             break;
         }
-        if (gPlaybackGoingOn[idx + 3] != 0 && gVehicleForPlayback[idx + 3] == vehicle) {
+        if (gPlaybackGoingOn[idx + 3] != 0 && gVehicleForPlayback[idx + 3] == (void*)vehicle) {
             idx += 3;
             break;
         }
@@ -2476,20 +2476,20 @@ void Func_45ea40(void* vehicle) {
 }
 
 // 0x45eb10
-void Func_45eb10(void* vehicle) {
+void Func_45eb10(CVehiclePoolSlot* vehicle) {
     int idx = 0;
     for (; idx < 16; idx += 4) {
-        if (gPlaybackGoingOn[idx] != 0 && gVehicleForPlayback[idx] == vehicle)
+        if (gPlaybackGoingOn[idx] != 0 && gVehicleForPlayback[idx] == (void*)vehicle)
             break;
-        if (gPlaybackGoingOn[idx + 1] != 0 && gVehicleForPlayback[idx + 1] == vehicle) {
+        if (gPlaybackGoingOn[idx + 1] != 0 && gVehicleForPlayback[idx + 1] == (void*)vehicle) {
             idx += 1;
             break;
         }
-        if (gPlaybackGoingOn[idx + 2] != 0 && gVehicleForPlayback[idx + 2] == vehicle) {
+        if (gPlaybackGoingOn[idx + 2] != 0 && gVehicleForPlayback[idx + 2] == (void*)vehicle) {
             idx += 2;
             break;
         }
-        if (gPlaybackGoingOn[idx + 3] != 0 && gVehicleForPlayback[idx + 3] == vehicle) {
+        if (gPlaybackGoingOn[idx + 3] != 0 && gVehicleForPlayback[idx + 3] == (void*)vehicle) {
             idx += 3;
             break;
         }
@@ -2572,12 +2572,12 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
 }
 
 // 0x45f2b0
-void Func_45f2b0(void* vehicle) {
+void Func_45f2b0(CVehiclePoolSlot* vehicle) {
     bool hadOther = false;
     if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle) {
         CVehicle* oldVeh = gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle;
         oldVeh->m_typeStatus = (oldVeh->m_typeStatus & 7) | 0x18;
-        if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle != vehicle)
+        if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle != (void*)vehicle)
             hadOther = true;
     }
     CVehicle* v = (CVehicle*)vehicle;
@@ -2604,6 +2604,6 @@ void Func_45f2b0(void* vehicle) {
         gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle->CleanUpOldReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
     gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle = (CVehicle*)vehicle;
     ((CVehicle*)vehicle)->RegisterReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
-    gCamera.TakeControl(vehicle, 0x12, hadOther ? 2 : 1, 1);
+    gCamera.TakeControl(((void*)vehicle), 0x12, hadOther ? 2 : 1, 1);
     gCamera.Func_518960(1);
 }

@@ -41,7 +41,7 @@ extern const char* gNames_943bdc[6]; // 0x943bdc
 extern unsigned gHashes_c5109c[6];   // 0xc5109c
 // for the 6 named models: 0x5f18a0 on every atomic of the clump
 // 0x5ccb00
-void Func_5ccb00(int model, void* clump) {
+void Func_5ccb00(int model, RwObject* clump) {
     if (!g_c510b4) {
         g_c510b4 = 1;
         for (int i = 0; i < 6; i++)
@@ -50,7 +50,7 @@ void Func_5ccb00(int model, void* clump) {
     unsigned key = gModelInfos[model]->m_nKey;
     for (unsigned* h = gHashes_c5109c; h < gHashes_c5109c + 6; h++)
         if (key == *h) {
-            RpClumpForAllAtomics(clump, (int (*)(int, int))Func_5ccae0, 0);
+            RpClumpForAllAtomics(((void*)clump), (int (*)(int, int))Func_5ccae0, 0);
             return;
         }
 }
@@ -129,7 +129,7 @@ extern float gTc[];                                                             
 extern float gTc_c0d168[];                                                           // 0xc0d168
 extern float gTc_c0d128[];                                                           // 0xc0d128
 extern float gTc_c0d0e8[];                                                           // 0xc0d0e8
-void Func_5fb660(void* clump);                                                       // 0x5fb660
+void Func_5fb660(RwObject* clump);                                                       // 0x5fb660
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
 float Func_5b5f80(unsigned char packed, float scale);                               // 0x5b5f80

@@ -259,7 +259,7 @@ float FindGroundZFor2DCoord(float x, float y);                 // 0x5829f0
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
 void Func_517000(CCamera* camera, float strength);              // 0x517000 (cdecl)
 char* FindPedGroupOf(char* ped);                 // 0x6139f0 the ped's group (0 when none)
-int SetScriptedBrainTask(char* ped, void* task); // 0x657c60
+int SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 extern int gOpenSequence;                      // 0x946bb8
 static char* PedAt_46ad(int h) {
@@ -280,7 +280,7 @@ void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command)
             return;
         }
         if (brainPed && bt == 5) {
-            if (SetScriptedBrainTask(((char*)ped), task)) {
+            if (SetScriptedBrainTask(ped, task)) {
                 int slot = GetScriptedTaskSlot();
                 ms_scriptedTasks[slot].SetAsAttractorScriptTask((CEntity*)ped, command, (CTask*)task);
             }
@@ -554,7 +554,7 @@ int GetMinutesToTimeOfDay(unsigned char h, unsigned char m);                   /
 extern unsigned char gClockHours, gClockMinutes;                               // 0xbfd4c7 0xbfd4c6
 extern char gSubtitles;                                                        // 0xc3397c (menu: subtitles on)
 char* CreateCar(int model, CVec_46e2 pos, bool missionCleanup);                // 0x434170
-void RemoveThisPed(char* ped_);                                                // 0x48b780
+void RemoveThisPed(CPed* ped_);                                                // 0x48b780
 void WorldRemove(char* e);                                                     // 0x57c480
 void RemoveReferencesToDeletedObject(char* e);                                 // 0x57e7e0
 void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, float z); // 0x48b370
@@ -573,8 +573,8 @@ static char* NewScriptPed_46e2(CRunningScript* s, int type, int* model) {
         return (char*)new CEmergencyPed(type, *model);
     return (char*)new CCivilianPed(type, *model);
 }
-static int PedHandle_46e2(char* ped) {
-    int i = (ped - *(char**)gPedPool) / 0x7c4;
+static int PedHandle_46e2(CPed* ped) {
+    int i = ((char*)ped - *(char**)gPedPool) / 0x7c4;
     return (i << 8) + (((unsigned char*)gPedPool->flags))[i];
 }
 // commands 100-199; written lazily: a command not written yet stops at its original case label
@@ -897,7 +897,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
                 ped->m_flags |= 0x40000;
             WorldAdd(((char*)ped));
             gPopulationCounts[0]++;
-            gScriptParams[0].iParam = PedHandle_46e2(((char*)ped));
+            gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
             if (missionCleanup)
                 MissionCleanUp.Add(gScriptParams[0].iParam, 2);
@@ -905,7 +905,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0x9b: // delete char
             CollectParameters(1);
-            RemoveThisPed((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
+            RemoveThisPed(gPedPool->GetAtRef(gScriptParams[0].iParam));
             if (missionCleanup)
                 MissionCleanUp.Remove(gScriptParams[0].iParam, 2);
             return 0;
@@ -923,7 +923,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         case 0xa1: { // set char coordinates (char, x, y, z)
             CollectParameters(4);
             CVec_46e2 pos = {ScriptParamF(1), ScriptParamF(2), ScriptParamF(3)};
-            ((CRunningScript*)this)->SetCharCoordinates((char*)gPedPool->GetAtRef(gScriptParams[0].iParam), pos, true, true);
+            ((CRunningScript*)this)->SetCharCoordinates(gPedPool->GetAtRef(gScriptParams[0].iParam), pos, true, true);
             return 0;
         }
         case 0xa3: { // is char in area 2d (char, x1, y1, x2, y2, highlight)
@@ -1257,11 +1257,11 @@ void CMissionCleanup::Process() {
     ((CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroupIntel_p2)[grp] + 0x30))->SetDefaultTaskAllocatorType(1);
     ((CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroupIntel_p2)[grp] + 0x30))->Func_612d90(-1);
     gPedGroups[grp].membership.m_separationRange = 120.0f; // 0xc967ac = gPedGroups[grp] + 0x2c (membership +0x24)
-    *(unsigned*)(*(char**)(((char*)gPlayerInfos[0].m_ped) + 0x480) + 0x34) &= ~0x100u;
+    gPlayerInfos[0].m_ped->m_playerData->m_nPlayerFlags &= ~0x100u;
     ((CPed*)gPlayerInfos[0].m_ped)->Func_629740(0);
     ((CPed*)gPlayerInfos[0].m_ped)->Func_6298c0(0);
     ((CPed*)gPlayerInfos[0].m_ped)->Func_627140();
-    (*(char**)(((char*)gPlayerInfos[0].m_ped) + 0x480))[0x43] = 0x63;
+    ((char*)gPlayerInfos[0].m_ped->m_playerData)[0x43] = 0x63;
     gPlayerInfos[0].m_ped->field_734 = 1.0f;
     g_c10115_46d3 = 1;
     ((CPed*)gPlayerInfos[0].m_ped)->EnableSpeech();
@@ -1312,9 +1312,9 @@ void CMissionCleanup::Process() {
     if (!gFlag) {
         if (!gPlayerInfos[gPlayerIndex].m_pRemoteVehicle)
             gCamera.Func_5180a0();
-        char* pd = *(char**)(((char*)gPlayerInfos[0].m_ped) + 0x480);
+        char* pd = (char*)gPlayerInfos[0].m_ped->m_playerData;
         (pd ? *(char**)pd : 0)[0x1e] &= 0xfe;
-        pd = *(char**)(((char*)gPlayerInfos[0].m_ped) + 0x480);
+        pd = (char*)gPlayerInfos[0].m_ped->m_playerData;
         (pd ? *(char**)pd : 0)[0x1e] &= 0xfb;
         gPlayerInfos[0].MakePlayerSafe(0, 10000.0f);
         SetHelpMessage(0, 1, 0, 0);
@@ -1877,7 +1877,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             }
             WorldAdd(((char*)ped));
             gPopulationCounts[0]++;
-            gScriptParams[0].iParam = PedHandle_46e2(((char*)ped));
+            gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
             if (missionCleanup)
                 MissionCleanUp.Add(gScriptParams[0].iParam, 2);

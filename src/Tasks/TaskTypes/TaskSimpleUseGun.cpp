@@ -572,9 +572,9 @@ LAB_0063e819:
 }
 
 // shared tail of the use-gun update (the decomp's LAB_0063ef4d)
-static void DraftUseGunTail(CTaskSimpleUseGun* self, char* p) {
+static void DraftUseGunTail(CTaskSimpleUseGun* self, CPed* p) {
     if (((self->field_30->flags >> 0xb) & 1) &&
-        (*(unsigned int*)(p + 0x474) & 0x20000) && gIkMgr.HasChain(1, (CPed*)p))
+        (p->field_474 & 0x20000) && gIkMgr.HasChain(1, (CPed*)p))
         gIkMgr.Func_6360a0(1, (CPed*)p, 0xfa);
 }
 
@@ -640,7 +640,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             }
             RotateTorsoForArm((char*)p + 0x50c, 0, DraftEntityPoint(((char*)tgt)));
         }
-        DraftUseGunTail(this, ((char*)p));
+        DraftUseGunTail(this, p);
         return;
     }
     if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
@@ -653,7 +653,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         } else {
             ped->m_member50c.Func_619de0(&this->field_20, this->field_2c->blendAmount);
         }
-        DraftUseGunTail(this, ((char*)p));
+        DraftUseGunTail(this, p);
         return;
     }
     if (ped->m_playerData != 0 && (ped->m_playerData->m_nPlayerFlags & 8) &&
@@ -676,11 +676,11 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
         this->field_39 = 1;
         RotateTorsoForArm((char*)p + 0x50c, 0, lv);
-        DraftUseGunTail(this, ((char*)p));
+        DraftUseGunTail(this, p);
         return;
     }
     if (this->field_39 != 0 && this->field_3a != 0) {
-        DraftUseGunTail(this, ((char*)p));
+        DraftUseGunTail(this, p);
         return;
     }
     float* vec = &this->field_20.x;
@@ -703,7 +703,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)vec, dflt_f, (int)dflt2, g_8a24c8);
     }
     this->field_39 = 1;
-    DraftUseGunTail(this, ((char*)p));
+    DraftUseGunTail(this, p);
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

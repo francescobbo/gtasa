@@ -356,7 +356,7 @@ void Func_756e80(int p0, CRGBA c1, CRGBA c2, CRGBA c3, CRGBA c4,
 void CSprite2d::Func_757fb0(int p0, CRGBA c, float x1, float y1, float x2, float y2,
                                  float x3, float y3, float x4, float y4) {
     Func_756e80(p0, c, c, c, c, x1, y1, x2, y2, x3, y3, x4, y4);
-    int (*setState)(int, unsigned) = *(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20);
+    int (*setState)(int, unsigned) = (int (*)(int, unsigned int))gRwEngineInstance->dOpenDevice.fpRenderStateSet;
     setState(1, !m_pTexture ? 0 : *(unsigned*)m_pTexture);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     ::SetRenderState(1, 0);

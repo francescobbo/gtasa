@@ -110,7 +110,7 @@ void Func_73b640(int x1, int y1, int x2, int y2, unsigned char r1, unsigned char
 void Func_73b7b0() {}
 
 // 0x73b7c0
-int Func_73b7c0(void* cam) { return 1; }
+int Func_73b7c0(RwCamera* cam) { return 1; }
 
 extern float gTimeScale; // 0xc0fd58
 extern float g_cd4240;   // 0xcd4240

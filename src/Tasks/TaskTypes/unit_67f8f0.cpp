@@ -50,7 +50,7 @@ CTaskSimpleGiveCPR* Func_67fbd0(int a0, CTaskSimpleGiveCPR* p1) {
 }
 
 // 0x67fd00
-CTaskComplexTreatAccident::CTaskComplexTreatAccident(int a0) { m_pAccident = (CAccident*)(intptr_t)a0; }
+CTaskComplexTreatAccident::CTaskComplexTreatAccident(CAccident* a0) { m_pAccident = (CAccident*)(intptr_t)(intptr_t)a0; }
 
 // 0x67fd20
 int CTaskComplexTreatAccident::GetTaskType() { return 101; }
@@ -116,7 +116,7 @@ int CTaskComplexExtinguishFireOnFoot::GetTaskType() { return 110; }
 void* CTaskComplexExtinguishFireOnFoot::ControlSubTask(void* p) { return m_pSubTask; }
 
 // 0x680d30
-CTask* CTaskComplexTreatAccident::Clone() { return new CTaskComplexTreatAccident((intptr_t)m_pAccident); }
+CTask* CTaskComplexTreatAccident::Clone() { return new CTaskComplexTreatAccident(m_pAccident); }
 
 // 0x681040
 CTask* CTaskComplexUseWaterCannon::Clone() { return new CTaskComplexUseWaterCannon(field_c); }
@@ -165,7 +165,7 @@ void CTaskComplexWanderMedic::ScanForStuff(void* ped) {}
 
 // the accident's ped revived
 // 0x67fb40
-void CTaskSimpleGiveCPR::ReviveDeadPed(void* ped) {
+void CTaskSimpleGiveCPR::ReviveDeadPed(CPed* ped) {
     CAccident* acc = m_pAccident;
     CPed* victim = acc->m_pPed;
     if (victim) {
@@ -242,7 +242,7 @@ void CTaskComplexMedicTreatInjuredPed::Func_67ff40(CVector* pos, CAccident* exce
 }
 
 // 0x67ff70
-void CTaskComplexMedicTreatInjuredPed::CalcTargetPosWithOffset(void* ped, void* v) {
+void CTaskComplexMedicTreatInjuredPed::CalcTargetPosWithOffset(CPed* ped, CPed* v) {
     CPed* victim = (CPed*)v;
     CVector a, b;
     victim->GetBonePosition_600510(&a, 0x29, false);
@@ -262,7 +262,7 @@ CTask* CTaskComplexMedicTreatInjuredPed::CreateSubTask(int type) {
         case 0xcb:
             return new CTaskSimpleStandStill(10000, false, false, 8.0f);
         case 0x65:
-            return new CTaskComplexTreatAccident((intptr_t)m_pAccident);
+            return new CTaskComplexTreatAccident(m_pAccident);
         case 0x2bc:
             return new CTaskComplexEnterCarAsPassenger(m_pVehicle, 0xb, false);
         case 0x2bd:
@@ -443,7 +443,7 @@ CTask* CTaskComplexExtinguishFireOnFoot::Clone() { return new CTaskComplexExting
 // 0x681140 target: ??_GCTaskSimpleGiveCPR@@UAEPAXI@Z
 
 // 0x6811b0
-void CTaskSimpleGiveCPR::Func_6811b0(void* ped) {
+void CTaskSimpleGiveCPR::Func_6811b0(CPed* ped) {
     m_pAnim = CAnimManager::BlendAnimation(((CPed*)ped)->m_rwObject, 0x2e, 0x104, 4.0f);
     m_pAnim->SetFinishCallback((AnimCallback)Func_67fbd0, this); // the finish callback
 }
@@ -475,7 +475,7 @@ void* CTaskComplexMedicTreatInjuredPed::CreateFirstSubTask(void* ped) {
 }
 
 // 0x681490
-CTask* CTaskComplexMedicTreatInjuredPed::CreateDealWithNextAccidentTask(void* p, CAccident* except) {
+CTask* CTaskComplexMedicTreatInjuredPed::CreateDealWithNextAccidentTask(CPed* p, CAccident* except) {
     CPed* ped = (CPed*)p;
     Func_67ff40(PosOf(ped), except);
     if (m_pAccident && m_pAccident->m_pPed) {
@@ -691,7 +691,7 @@ void* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(void* p) {
             float dz = pos->z - m_vecAccidentPosition.z;
             float dist = (float)sqrt(dy * dy + dx * dx);
             if (!(1.0f < dist) && fabs(dz) <= 2.0f)
-                return new CTaskComplexTreatAccident((intptr_t)m_pAccident);
+                return new CTaskComplexTreatAccident(m_pAccident);
             return CreateDealWithNextAccidentTask(ped, m_pAccident);
         }
         case 0x2c0:

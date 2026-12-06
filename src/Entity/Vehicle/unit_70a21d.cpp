@@ -236,13 +236,13 @@ void CVehicle::ResetAfterRender() {
         ((CAutomobile*)vehicle)->CustomCarPlate_AfterRenderingStop((CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex]);
 }
 
-void SetVehicleDirtLevel_5f1b40(void* model, int level); // 0x5f1b40
+void SetVehicleDirtLevel_5f1b40(CBaseModelInfo* model, int level); // 0x5f1b40
 
 // 0x70ad10
 void CVehicle::Render() {
     CVehicle* vehicle = this;
     int level = (int)vehicle->m_fDirtLevel & 0xf;
-    SetVehicleDirtLevel_5f1b40(((char*)gModelInfos[vehicle->m_modelIndex]), level);
+    SetVehicleDirtLevel_5f1b40(gModelInfos[vehicle->m_modelIndex], level);
     vehicle->CEntity::Render();
 }
 

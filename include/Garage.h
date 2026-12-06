@@ -10,7 +10,7 @@ class CEntity;
 class CGarage {
 public:
     __declspec(noinline) bool IsPointInsideGarage(CVector pos, float margin); // 0x44b6a0 (every caller copies the CVector by value)
-    bool RightModTypeForThisGarage(char* v);                           // 0x44a5f0
+    bool RightModTypeForThisGarage(CVehicle* v);                           // 0x44a5f0
     float CalcDistToGarageRectangleSquared(float x, float y);  // 0x44ac70
     bool IsEntityEntirelyOutside(CEntity* e, float margin);    // 0x44bd90
     bool IsPlayerOutsideGarage(float margin);                  // 0x44bee0
@@ -28,7 +28,7 @@ public:
     bool IsAnyOtherCarTouchingGarage(char* except);                            // 0x44c1b0
     void ThrowCarsNearDoorOutOfGarage(char* v);                                 // 0x44c2d0
     bool IsAnyCarBlockingDoor();                                        // 0x44c590
-    int CountCarsWithCenterPointWithinGarage(char* v);                                  // 0x44c690
+    int CountCarsWithCenterPointWithinGarage(CVehicle* v);                                  // 0x44c690
     void RemoveCarsBlockingDoorNotInside();                                        // 0x44c720
     void StoreAndRemoveCarsForThisHideOut(char* storedCars, int a);                 // 0x44c9c0
     void StoreAndRemoveCarsForThisImpoundingGarage(char* storedCars, int a);                 // 0x44cb10

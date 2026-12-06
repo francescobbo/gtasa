@@ -313,8 +313,8 @@ static inline void TwistPass_5fb(CMatrix& a, CMatrix& ref, CMatrix& refInv) {
 // the two twist bones (tags 0x12e from 0x20 relative to 0x1f, 0x12d from 0x16 relative to 0x15) of a
 // skinned clump's hierarchy
 // 0x5fb660
-void Func_5fb660(void* clump) {
-    void* hier = GetAnimHierarchyFromSkinClump(clump);
+void Func_5fb660(RwObject* clump) {
+    void* hier = GetAnimHierarchyFromSkinClump(((void*)clump));
     float* tw = BoneMatrix_5fb(hier, 0x12e);
     memcpy(tw, BoneMatrix_5fb(hier, 0x20), 0x40);
     CMatrix a(tw, false);

@@ -16,8 +16,8 @@ CTaskSimpleChoking* Func_640180(int a0, CTaskSimpleChoking* p1);
 static inline CVector* EntityPos(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // 0x63ff80
-CTaskSimpleChoking::CTaskSimpleChoking(int attacker, unsigned char b) {
-    m_Attacker = (CPed*)(intptr_t)attacker;
+CTaskSimpleChoking::CTaskSimpleChoking(CPed* attacker, unsigned char b) {
+    m_Attacker = (CPed*)(intptr_t)(intptr_t)attacker;
     field_c = 0;
     m_IsTeargas = b;
     field_19 = 0;

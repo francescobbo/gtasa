@@ -183,7 +183,7 @@ extern float gNextDraft_8a1f30;         // 0x8a1f30
 float GetStatModifier(int);         // 0x570260
 
 // 0x63bfa0
-long double CTaskSimpleFight::Func_63bfa0(void* param_2) {
+long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
     unsigned char bVar1;
     int iVar2;
     bool bVar3;
@@ -194,16 +194,16 @@ long double CTaskSimpleFight::Func_63bfa0(void* param_2) {
     local_8 = (float)bVar1;
     bVar3 = ((CPed*)(param_2))->IsPlayer();
     if (!bVar3) {
-        iVar2 = *(int*)((intptr_t)param_2 + *(char*)((intptr_t)param_2 + 0x718) * 0x1c + 0x5a0);
+        iVar2 = *(int*)((intptr_t)(void*)param_2 + *(char*)((intptr_t)(void*)param_2 + 0x718) * 0x1c + 0x5a0);
         if (iVar2 == 1) {
             return (long double)(local_8 * (float)1.5);
         }
         if (iVar2 == 0) {
-            local_8 = *(float*)(*(int*)((intptr_t)param_2 + 0x59c) + 0x28) * local_8;
+            local_8 = *(float*)(*(int*)((intptr_t)(void*)param_2 + 0x59c) + 0x28) * local_8;
         }
         return (long double)local_8;
     }
-    if ((*(unsigned char*)(*(int*)((intptr_t)param_2 + 0x480) + 0x34) & 2) != 0) {
+    if ((*(unsigned char*)(*(int*)((intptr_t)(void*)param_2 + 0x480) + 0x34) & 2) != 0) {
         return (long double)5e+01f;
     }
     fVar4 = (long double)GetStatModifier((int)(4));
@@ -370,7 +370,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     }
     GetWeaponInfo_7771e0((int)*(unsigned int*)((char*)param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
     int iVar4 = this->m_nComboSet - 4;
-    Func_63bfa0((void*)param_2);
+    Func_63bfa0(param_2);
     unsigned int uVar6 = _ftol2_sse();
     (this->field_14) = 0xff;
     int iVar7 = (arg2->m_matrix == 0) ? (intptr_t)param_2 + 4 : (int)(intptr_t)&arg2->m_matrix->pos;

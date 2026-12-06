@@ -904,10 +904,10 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
     CCamMatrix m;
     if (m_type == 2 && to && to->m_type == 2) {
         CColModel* col = (CColModel*)(GetColModel());
-        char* data = (char*)col->m_pColData;
+        CColData* data = col->m_pColData;
         if (data) {
-            int saved = data[6];
-            data[6] = 0;
+            int saved = ((char*)data)[6];
+            ((char*)data)[6] = 0;
             if (!to->m_matrix) {
                 to->AllocateMatrix();
                 to->m_placement.UpdateMatrix(to->m_matrix);
@@ -920,7 +920,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)to);
             else if (((intptr_t)m_ignoredCollisionEntity) == (intptr_t)to)
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
-            data[6] = saved;
+            ((char*)data)[6] = saved;
         } else if (((intptr_t)m_ignoredCollisionEntity) == (intptr_t)to)
             m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
     } else
@@ -1009,7 +1009,7 @@ void CPhysical::DetachFromEntity() {
     CVector zero = {0.0f, 0.0f, 0.0f};
     *(CVector*)m_attachOffset = zero;
     if (m_type == 4)
-        m_elasticity = *(float*)((char*)((CObject*)this)->m_objectData + 0xc);
+        m_elasticity = (((CObject*)this)->m_objectData)->elasticity;
 }
 
 // the lighting from the collision (+0x12c) plus a third of the three time-cycle values; outside

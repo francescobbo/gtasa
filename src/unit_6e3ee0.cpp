@@ -782,11 +782,11 @@ static inline float SqBike(float x) { /* matching only: key pad */
 } // the original rounds x and x*x to float
 
 // arguments are evaluated right to left: the original reads the member before calling FindPlayerPed
-static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: key pad */
+static __forceinline bool NotSameInt(CPlayerPed* b, CEntity* a) { /* matching only: key pad */
     int hp0 = 0;
     int hp1 = 0;
     int hp2 = 0;
-    return a != (intptr_t)b;
+    return (intptr_t)a != (intptr_t)b;
 }
 
 // file scope so the tracer's --func substring match selects ProcessControl alone
@@ -1701,7 +1701,7 @@ commonTail:
         m_vecFrictionTurnSpeed = ZeroBikeVector();
     } else if (!rest && (m_gasPedal == 0.0f || (m_typeStatus & 0xf8) == 0x28) &&
                fabsf(m_vecMoveSpeed.x) < 0.005f && fabsf(m_vecMoveSpeed.y) < 0.005f && fabsf(m_vecMoveSpeed.z) < 0.005f &&
-               (!(m_collisionImpulse > 0.0f) || NotSameInt(FindPlayerPed(-1), ((intptr_t)m_collisionEntity)))) {
+               (!(m_collisionImpulse > 0.0f) || NotSameInt(FindPlayerPed(-1), m_collisionEntity))) {
         m_vecMoveSpeed = ZeroBikeVector();
         m_turnSpeed[2] = 0.0f;
     }

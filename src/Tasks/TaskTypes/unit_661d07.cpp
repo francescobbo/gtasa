@@ -213,8 +213,8 @@ int Func_675900(CVehicle* veh, int door);         // 0x675900 seat index for the
 void Func_675c90(void* veh, void* exclude, CPed* ped); // 0x675c90 tells the passengers
 extern int gGameLogicState; // 0x9e2358
 
-static inline CPedIntelligence* Intel_6627(void* ped) { return (CPedIntelligence*)((CPed*)ped)->m_intelligence; }
-static inline CEventGroup* Events_6627(void* ped) {
+static inline CPedIntelligence* Intel_6627(CPed* ped) { return (CPedIntelligence*)((CPed*)ped)->m_intelligence; }
+static inline CEventGroup* Events_6627(CPed* ped) {
     return ((CPed*)ped)->m_intelligence->GetEventGroup();
 }
 

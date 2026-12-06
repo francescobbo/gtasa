@@ -1770,16 +1770,16 @@ static inline T& At_4bb(void* base, int off) { return *(T*)((char*)base + off); 
 static inline void* Func_61d2d0_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetTaskFighting(); }
 static inline void* Func_61d310_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetTaskUseGun(); }
 // 0x4c1cf0 on the ped's event handler (intelligence +0x38)
-static inline void* Func_4c1cf0_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent(); }
+static inline void* Func_4c1cf0_4bb(CPed* ped) { return ((CPed*)ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent(); }
 // 0x5539e0 ApplyMoveForce after a 2D push direction from `by` towards/away from `p` (0x451f20 normalises it)
-static void PushAway_4bb(char* p, char* by, float k) {
+static void PushAway_4bb(CPed* p, char* by, float k) {
     float* pb = At_4bb<char*>(by, 0x14) ? (float*)(At_4bb<char*>(by, 0x14) + 0x30) : (float*)(by + 4);
-    float* pp = At_4bb<char*>(p, 0x14) ? (float*)(At_4bb<char*>(p, 0x14) + 0x30) : (float*)(p + 4);
+    float* pp = At_4bb<char*>(((char*)p), 0x14) ? (float*)(At_4bb<char*>(((char*)p), 0x14) + 0x30) : &p->m_placement.x;
     CVector2D d;
     d.x = pb[0] - pp[0];
     d.y = pb[1] - pp[1];
     d.Normalise();
-    At_4bb<unsigned>(p, 0x46c) &= 0xfffffffcu;
+    At_4bb<unsigned>(((char*)p), 0x46c) &= 0xfffffffcu;
     CVector f;
     f.x = k * d.x;
     f.y = k * d.y;
@@ -2069,7 +2069,7 @@ switch_13:
             local_8 = (float)(local_8 * *(double*)0x008a1d50);
     }
     if (0.0f < local_8 && At_4bb<char*>(ev, 0x14)) {
-        PushAway_4bb(((char*)p), At_4bb<char*>(ev, 0x14), (float)(local_8 * *(double*)0x008a53b8));
+        PushAway_4bb(p, At_4bb<char*>(ev, 0x14), (float)(local_8 * *(double*)0x008a53b8));
     }
     return;
 set_bf:
@@ -2218,7 +2218,7 @@ L_bdcd:
                 At_4bb<int>(ev, 0x2c) = 0x28;
         } else {
             iVar6 = -1;
-            piVar5 = (CEvent*)Func_4c1cf0_4bb(((char*)p));
+            piVar5 = (CEvent*)Func_4c1cf0_4bb(p);
             if (piVar5 && piVar5->GetEventType() == 9)
                 iVar6 = At_4bb<int>(piVar5, 0x2c);
             iVar9 = At_4bb<int>(ev, 0x20);
@@ -2278,7 +2278,7 @@ L_c28d:
     if ((At_4bb<unsigned char>(ev, 0x25) & 2) && local7) {
         At_4bb<int>(ev, 0x2c) = cc + 0x18;
         if (0.0f < strength) {
-            PushAway_4bb(((char*)p), At_4bb<char*>(ev, 0x14), -strength);
+            PushAway_4bb(p, At_4bb<char*>(ev, 0x14), -strength);
         }
     }
 }

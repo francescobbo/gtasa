@@ -2076,7 +2076,7 @@ extern void* gMirrorZRaster;                             // 0xce94fc
 extern char gRenderingMirror;                            // 0xce9504
 bool Func_7587a0();                                      // 0x7587a0
 void* RwCameraClear(void* cam, unsigned* col, int mode); // 0x822b50
-void* RsCameraBeginUpdate(void* cam);                    // 0x6372a0
+void* RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void* RwCameraEndUpdate(void* cam);                      // 0x822990
 void Func_7612a0();                                      // 0x7612a0
 void Func_54e2b0();                                      // 0x54e2b0
@@ -2160,7 +2160,7 @@ void RenderMirror() {
     gCamera.SetCameraUpForMirror();
     unsigned col = 0xff000000;
     RwCameraClear(((char*)gRwCamera), &col, Func_7587a0() ? 7 : 3);
-    if (RsCameraBeginUpdate(((char*)gRwCamera))) {
+    if (RsCameraBeginUpdate(gRwCamera)) {
         gRenderingMirror = 1;
         Func_7612a0();
         Func_54e2b0();

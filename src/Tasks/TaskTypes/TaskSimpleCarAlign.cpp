@@ -66,7 +66,7 @@ void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
         return;
     int door = this->m_door;
     bool flip = door == 10 || door == 0xb;
-    CVector r = (*(CMatrix**)((char*)veh + 0x14))->right;
+    CVector r = ((CMatrix*)veh->m_matrix)->right;
     if (flip) {
         r.x = (float)(r.x * -1.0);
         r.y = (float)(r.y * -1.0);

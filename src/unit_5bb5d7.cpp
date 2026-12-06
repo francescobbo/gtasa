@@ -347,8 +347,8 @@ void Func_5bc170(char* ped, int model) {
     Func_5bc0e0(model, p->m_playerData->m_pPedClothesDesc, 0, 1);
 }
 
-void* Func_4e0b10(void* clump);                                  // 0x4e0b10 unlinks the clump's animation associations
-void RpAnimBlendClumpGiveAssociations(void* clump, void* assoc); // 0x4e0e10 links them back
+void* Func_4e0b10(RwObject* clump);                                  // 0x4e0b10 unlinks the clump's animation associations
+void RpAnimBlendClumpGiveAssociations(RwObject* clump, void* assoc); // 0x4e0e10 links them back
 void WorldRemove(void* e);              // 0x57c480
 // rebuilds the player ped's clump from its clothes description (with the current fat / muscle stats
 // unless keepFatMuscle), keeping its animations; the description is saved at 0xc4a2a8

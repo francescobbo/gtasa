@@ -204,10 +204,10 @@ extern char gHandling_caca24[][0xe0]; // 0xcaca24 (+0xd0: flags)
 // a respray garage ('$' / '%' / '&' types) takes the vehicle by its handling flags (0x2000000, 0x4000000,
 // neither)
 // 0x44a5f0
-bool CGarage::RightModTypeForThisGarage(char* v) {
+bool CGarage::RightModTypeForThisGarage(CVehicle* v) {
     if (!v)
         return false;
-    char* h = gHandling_caca24[(unsigned char)((char*)gModelInfos[*(short*)(v + 0x22)])[0x4a]];
+    char* h = gHandling_caca24[(unsigned char)((char*)gModelInfos[v->m_modelIndex])[0x4a]];
     switch (m_nType) {
         case '$':
             if (*(unsigned*)(h + 0xd0) & 0x2000000)
@@ -274,7 +274,7 @@ void PrintGarageMessages() {
 // a respray garage takes the vehicle: not 0x70c4c0, not vehicle type 10 and not one of the models 0x197,
 // 0x1a0, 0x1af, 0x1b5 (and -2)
 // 0x44a890
-bool CanBeResprayed_44a890(char* v_) {
+bool CanBeResprayed_44a890(CVehicle* v_) {
     CVehicle* v = (CVehicle*)v_;
     if (v->IsLawEnforcementVehicle() || v->m_nVehicleSubType == 10)
         return false;
@@ -1040,13 +1040,13 @@ bool CGarage::IsAnyCarBlockingDoor() {
 
 // the number of other vehicles whose position is inside the garage
 // 0x44c690
-int CGarage::CountCarsWithCenterPointWithinGarage(char* v) {
+int CGarage::CountCarsWithCenterPointWithinGarage(CVehicle* v) {
     ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     int n = 0;
     for (int i = p->size; i;) {
         i--;
         char* o = ((char*)p->objects) + i * 0xa18;
-        if (((unsigned char*)p->flags)[i] & 0x80 || !o || o == v)
+        if (((unsigned char*)p->flags)[i] & 0x80 || !o || o == (char*)v)
             continue;
         if (IsPointInside(*PosOf_44b((CEntity*)o)))
             n++;
@@ -1153,7 +1153,7 @@ void CGarage::StoreAndRemoveCarsForThisHideOut(char* sc, int max) {
             n++;
             rec += 0x40;
         }
-        gPlayerInfos[gPlayerIndex_44c9].Func_561580(((char*)v));
+        gPlayerInfos[gPlayerIndex_44c9].Func_561580(v);
         WorldRemove((CEntity*)v);
         ((void(__thiscall*)(char*, int))(**(void***)v))(((char*)v), 1);
     }
@@ -1184,7 +1184,7 @@ void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(char* sc, int max) {
             n++;
             rec += 0x40;
         }
-        gPlayerInfos[gPlayerIndex_44c9].Func_561580(((char*)v));
+        gPlayerInfos[gPlayerIndex_44c9].Func_561580(v);
         WorldRemove((CEntity*)v);
         ((void(__thiscall*)(char*, int))(**(void***)v))(((char*)v), 1);
     }
@@ -1330,7 +1330,7 @@ int Func_44d460(char type) {
 
 // the garage (index, -1 for none) whose area (7 m margin) holds the object, nearest to its centre
 // 0x44d5a0
-int FindGarageForObject_44d5a0(char* obj) {
+int FindGarageForObject_44d5a0(CEntity* obj) {
     float best = 99999.9f;
     int found = -1;
     CGarage* gp = gGarages;
@@ -1357,14 +1357,14 @@ int FindGarageForObject_44d5a0(char* obj) {
     return found;
 }
 
-int FindGarageForObject_44d5a0(char* obj); // 0x44d5a0 (alias against same-unit inlining)
+int FindGarageForObject_44d5a0(CEntity* obj); // 0x44d5a0 (alias against same-unit inlining)
 // a garage door object follows its garage's door position (+0x38): raised by the door height, slid sideways
 // (type 0x2d), or tilted (flag 8; 0x10 the other way); +0x147 caches the garage, +0x170 the closed door
 // 0x44d860
 void CObject::ProcessGarageDoorBehaviour() {
     CEntity* obj = this;
     if (((char*)obj)[0x147] < 0)
-        ((char*)obj)[0x147] = (char)FindGarageForObject_44d5a0(((char*)obj));
+        ((char*)obj)[0x147] = (char)FindGarageForObject_44d5a0(obj);
     signed char idx = ((char*)obj)[0x147];
     if (idx < 0)
         return;
@@ -1500,7 +1500,7 @@ void SetHelpMessage(const char* text, int a, int b, int c);                     
 float RandomFloat(float lo, float hi);                                              // 0x41cc40
 void Func_57fcb0(float x0, float y0, float x1, float y1);                       // 0x57fcb0
 void DraftFunc_70ad60_70c3a0(char* v);                                                      // 0x70c3a0
-bool CanBeResprayed_44a890(char* v);                                                // 0x44a890
+bool CanBeResprayed_44a890(CVehicle* v);                                                // 0x44a890
 void ShowGarageMessage_44aa80(const char* key, short a, unsigned short time, short b); // 0x44aa80
 void GiveDetonator_44b530();                                                        // 0x44b530
 int StoredCarsIndex_44b9c0(int type);                                               // 0x44b9c0
@@ -1866,7 +1866,7 @@ void CGarage::Update(int index) {
                         goto nearClear;
                     }
                     int ev;
-                    if (!CanBeResprayed_44a890(((char*)FindPlayerVehicle(-1, false)))) {
+                    if (!CanBeResprayed_44a890(FindPlayerVehicle(-1, false))) {
                         ShowGarageMessage_44aa80((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 10 ? "GA_1B" : "GA_1", -1, 4000, -1);
                         ev = 0xf;
                     reject:
@@ -2052,7 +2052,7 @@ void CGarage::Update(int index) {
                         goto toState2;
                     if (((char*)FindPlayerVehicle(-1, false))) {
                         int cap = (m_nType != 0x10) * 2 + 2;
-                        if (CountCarsWithCenterPointWithinGarage(((char*)FindPlayerVehicle(-1, false))) >= cap && IsPlayerOutsideGarage(0.25f))
+                        if (CountCarsWithCenterPointWithinGarage(FindPlayerVehicle(-1, false)) >= cap && IsPlayerOutsideGarage(0.25f))
                             goto toState2;
                     }
                     if (d <= 4900.0f)
@@ -2172,7 +2172,7 @@ void CGarage::Update(int index) {
         case 0x26:
             switch (state) {
                 case 0:
-                    if (!RightModTypeForThisGarage(((char*)FindPlayerVehicle(-1, false))))
+                    if (!RightModTypeForThisGarage(FindPlayerVehicle(-1, false)))
                         return;
                     goto near64;
                 case 1:
@@ -2180,7 +2180,7 @@ void CGarage::Update(int index) {
                         return;
                     if (gFrameCounter & 0x1f)
                         return;
-                    if (RightModTypeForThisGarage(((char*)FindPlayerVehicle(-1, false))) && IsEntityTouching3D(((char*)FindPlayerVehicle(-1, false))))
+                    if (RightModTypeForThisGarage(FindPlayerVehicle(-1, false)) && IsEntityTouching3D(((char*)FindPlayerVehicle(-1, false))))
                         return;
                     c = IsAnyOtherCarTouchingGarage(0);
                     goto closeUnless;
@@ -4448,12 +4448,12 @@ extern unsigned int gBranchDraft_9ef5dc;  // 0x9ef5dc
 
 // 0x44ab30
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void Func_44ab30(short param_1, int param_2) {
+void Func_44ab30(short param_1, CVehiclePoolSlot* param_2) {
     if (param_2 == 0) {
-        gGarages[param_1].m_pTargetCar = (char*)(intptr_t)param_2;
+        gGarages[param_1].m_pTargetCar = (char*)(intptr_t)(intptr_t)param_2;
         return;
     }
-    gGarages[param_1].m_pTargetCar = (char*)(intptr_t)param_2;
+    gGarages[param_1].m_pTargetCar = (char*)(intptr_t)(intptr_t)param_2;
     CGarage* target = &gGarages[param_1];
     ((CEntity*)param_2)->RegisterReference((CEntity**)&target->m_pTargetCar);
     if (gGarages[param_1].m_nDoorState == '\x05') {
@@ -4757,7 +4757,7 @@ unsigned int CGarage::IsAnyOtherPedTouchingGarage(int param_2) {
                     iVar3 = *(int*)(psVar1 + 4);
                     iVar7 = 0;
                     do {
-                        puVar4 = (unsigned int*)MultiplyMatrixWithVector((CVector*)local_28, (CMatrix*)(intptr_t)*(unsigned int*)((char*)iVar5 + 0x14), (CVector*)(intptr_t)(*(int*)(psVar1 + 4) + iVar7));
+                        puVar4 = (unsigned int*)MultiplyMatrixWithVector((CVector*)local_28, (CMatrix*)(intptr_t)(uintptr_t)iVar5->m_matrix, (CVector*)(intptr_t)(*(int*)(psVar1 + 4) + iVar7));
                         if (this->IsPointInsideGarage(*(CVector*)puVar4, *(float*)(iVar7 + 0xc + *(int*)(psVar1 + 4)))) {
                             return 1;
                         }
@@ -4863,7 +4863,7 @@ void Func_44d3c0() {
 }
 
 // 0x44d740
-void Func_44d740(unsigned int param_1) {
+void Func_44d740(CVehicle* param_1) {
     float best = g_8a2488;
     int nearest = -1;
     for (unsigned int i = 0; i < gNumGarages_9e3ab4; i++) {
@@ -4871,7 +4871,7 @@ void Func_44d740(unsigned int param_1) {
         if ((unsigned char)(g->m_nType - 0x21) < 3) {
             float x0 = g->m_vPosn.x;
             float y0 = g->m_vPosn.y;
-            CVector* p = ((CPlaceable*)(intptr_t)param_1)->GetPosition();
+            CVector* p = ((CPlaceable*)(intptr_t)(intptr_t)param_1)->GetPosition();
             float dx = p->x - x0;
             float dy = p->y - y0;
             float d2 = dx * dx + dy * dy;
@@ -5484,8 +5484,8 @@ unsigned int CPathFind::MarkRoadNodeAsDontWander(unsigned int x, unsigned int y,
     CNodeAddress na = FindNodeClosestToCoors(pos, 0, gD44a_8a23c0, false, false, false, false, false);
     unsigned int node = *(unsigned int*)&na;
     if ((unsigned short)node != 0xffff) {
-        int iVar2 = (intptr_t)m_pPathNodes[(unsigned short)node];
-        unsigned char* pbVar1 = (unsigned char*)(iVar2 + 0x19 + (node >> 16) * 0x1c);
+        CPathNode* iVar2 = m_pPathNodes[(unsigned short)node];
+        unsigned char* pbVar1 = (unsigned char*)((char*)iVar2 + 0x19 + (node >> 16) * 0x1c);
         *pbVar1 = *pbVar1 | 4;
         node = (uintptr_t)pbVar1;
     }
@@ -5840,27 +5840,27 @@ void CPathFind::LoadPathFindData(int area) {
 }
 
 // 0x456e70
-void Func_456e70(int param_1, char* param_2, float* param_3) {
+void Func_456e70(CEntity* param_1, char* param_2, float* param_3) {
     unsigned char local_44[12];
-    int iVar5 = (int)(intptr_t)((CEntity*)(intptr_t)param_1)->GetColModel();
+    int iVar5 = (int)(intptr_t)((CEntity*)(intptr_t)(intptr_t)param_1)->GetColModel();
     float local_1c = *(float*)(iVar5 + 0x10) + (float)0.30000001192092896;
-    iVar5 = (int)(intptr_t)((CEntity*)(intptr_t)param_1)->GetColModel();
+    iVar5 = (int)(intptr_t)((CEntity*)(intptr_t)(intptr_t)param_1)->GetColModel();
     float local_20 = *(float*)(iVar5 + 4) - (float)0.30000001192092896;
-    iVar5 = (int)(intptr_t)((CEntity*)(intptr_t)param_1)->GetColModel();
+    iVar5 = (int)(intptr_t)((CEntity*)(intptr_t)(intptr_t)param_1)->GetColModel();
     float local_18 = *(float*)(iVar5 + 0xc) + (float)0.30000001192092896;
-    if (*(int*)(param_1 + 0x14) == 0) {
-        ((CPlaceable*)(intptr_t)param_1)->AllocateMatrix();
-        ((CPlaceable*)(intptr_t)param_1)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)param_1)->m_matrix);
+    if ((intptr_t)param_1->m_matrix == 0) {
+        ((CPlaceable*)(intptr_t)(intptr_t)param_1)->AllocateMatrix();
+        ((CPlaceable*)(intptr_t)(intptr_t)param_1)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)(intptr_t)param_1)->m_matrix);
     }
-    float* mat = *(float**)(param_1 + 0x14);
+    float* mat = (float*)param_1->m_matrix;
     float local_38 = mat[4];
     float local_34 = mat[5];
     float local_2c = mat[0];
     float local_28 = mat[1];
     float local_c = *param_3 - mat[12];
     float local_10 = param_3[1] - mat[13];
-    float fVar1 = gModelInfos[*(short*)(param_1 + 0x22)]->m_pColModel->m_boundSphereRadius;
-    float* pfVar6 = ((float*)((CEntity*)(intptr_t)param_1)->GetBoundCentre((CVector*)local_44));
+    float fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+    float* pfVar6 = ((float*)((CEntity*)(intptr_t)(intptr_t)param_1)->GetBoundCentre((CVector*)local_44));
     if ((*param_3 <= *pfVar6 + fVar1) &&
         (param_3[1] <= pfVar6[1] + fVar1) &&
         (*pfVar6 - fVar1 <= *param_3 + (float)28.0) &&
@@ -6299,15 +6299,15 @@ void CPhoneBoothList::Func_4586d0() {
         gCamera.Func_5188d0();
         g_9ef5ed = '\0';
         g_9ef5f0 = 0;
-        int iVar9 = (int)(intptr_t)GetAssociation((char*)(intptr_t)*(unsigned int*)((char*)iVar8 + 0x18), 0x93);
+        int iVar9 = (int)(intptr_t)GetAssociation((char*)(intptr_t)(uintptr_t)iVar8->m_rwObject, 0x93);
         if ((iVar9 == 0) || (*(float*)(iVar9 + 0x18) <= 0.5f)) {
             iVar9 = (int)(intptr_t)CPad::GetPad(0);
             *(unsigned short*)(iVar9 + 0x10e) = *(unsigned short*)(iVar9 + 0x10e) & 0xffbf;
-            if (*(int*)((char*)iVar8 + 0x530) == 0x13) {
+            if (iVar8->m_pedState == 0x13) {
                 ((CPed*)(intptr_t)(intptr_t)iVar8)->SetPedState(1);
             }
         } else {
-            CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) * (unsigned int*)((char*)iVar8 + 0x18), 0, 0x92, 8.0f);
+            CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) (uintptr_t)iVar8->m_rwObject, 0, 0x92, 8.0f);
             assoc->flags = assoc->flags & 0xfffb;
             assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_458260, (void*)(intptr_t)(intptr_t)iVar8);
         }
@@ -6318,14 +6318,14 @@ void CPhoneBoothList::Func_4586d0() {
     float fVar1;
     if (iVar9 == 0) {
         bVar6 = true;
-        int mat = *(int*)((char*)iVar8 + 0x14);
-        float* pos = (mat == 0) ? (float*)((char*)iVar8 + 4) : (float*)(mat + 0x30);
+        CMatrixLink* mat = iVar8->m_matrix;
+        float* pos = (mat == 0) ? &iVar8->m_placement.x : &mat->pos.x;
         local_10 = pos[0];
         fVar1 = pos[1];
     } else {
         bVar6 = false;
-        int mat = *(int*)((char*)iVar9 + 0x14);
-        float* pos = (mat == 0) ? &iVar9->m_placement.x : (float*)(mat + 0x30);
+        CMatrixLink* mat = iVar9->m_matrix;
+        float* pos = (mat == 0) ? &iVar9->m_placement.x : &mat->pos.x;
         local_10 = pos[0];
         fVar1 = pos[1];
     }
@@ -6350,19 +6350,19 @@ void CPhoneBoothList::Func_4586d0() {
                         if ((gD44a_9ef5ec == '\0') && (((gTimeMs / 0x758) & 1) != 0)) {
                             unsigned int uStack_14 = (unsigned int)DraftCall_00853e0c() & 0x3ff;
                             CPlaceable* obj = (CPlaceable*)*piVar12;
-                            if (*(int*)((char*)obj + 0x14) == 0) {
+                            if ((intptr_t)obj->m_matrix == 0) {
                                 ((CPlaceable*)(intptr_t)(intptr_t)obj)->AllocateMatrix();
                                 ((CPlaceable*)(intptr_t)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)(intptr_t)obj)->m_matrix);
                             }
-                            *(float*)(*(int*)((char*)obj + 0x14) + 0x28) =
+                            obj->m_matrix->at.z =
                                 (float)uStack_14 / (float)16000.0 + (float)1.0;
                         } else {
                             CPlaceable* obj = (CPlaceable*)*piVar12;
-                            if (*(int*)((char*)obj + 0x14) == 0) {
+                            if ((intptr_t)obj->m_matrix == 0) {
                                 ((CPlaceable*)(intptr_t)(intptr_t)obj)->AllocateMatrix();
                                 ((CPlaceable*)(intptr_t)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)(intptr_t)obj)->m_matrix);
                             }
-                            *(float*)(*(int*)((char*)obj + 0x14) + 0x28) = 1.0f;
+                            obj->m_matrix->at.z = 1.0f;
                         }
                         int rwObj = *(int*)(*piVar12 + 0x18);
                         if (rwObj != 0) {
@@ -6396,15 +6396,15 @@ void CPhoneBoothList::Func_4586d0() {
                                         if ((float)TWO_PI < ang) {
                                             ang = ang - (float)TWO_PI;
                                         }
-                                        *(float*)((char*)iVar8 + 0x558) = ang;
-                                        *(float*)((char*)iVar8 + 0x55c) = ang;
+                                        iVar8->m_fCurrentRotation = ang;
+                                        iVar8->m_fAimingRotation = ang;
                                         ((CPlaceable*)(intptr_t)(intptr_t)iVar8)->SetHeading(ang);
                                         ((CPed*)(intptr_t)(intptr_t)iVar8)->SetPedState(0x13);
                                         CPad* pad = CPad::GetPad(0);
                                         *(unsigned short*)((char*)pad + 0x10e) = *(unsigned short*)((char*)pad + 0x10e) | 0x40;
                                         gCamera.SetWideScreenOn();
                                         curPlayer->MakePlayerSafe(1, 1e+04f);
-                                        CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) * (unsigned int*)((char*)iVar8 + 0x18), 0, 0x91, 4.0f);
+                                        CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) (uintptr_t)iVar8->m_rwObject, 0, 0x91, 4.0f);
                                         assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_458160, (void*)(piVar12 - 10));
                                         gD44a_9ef5ec = '\x01';
                                         gD44a_9ef5e8 = (intptr_t)iVar8;
@@ -6422,19 +6422,19 @@ void CPhoneBoothList::Func_4586d0() {
                     case 9: {
                         if (((gTimeMs / 0x758) & 1) == 0) {
                             CPlaceable* obj = (CPlaceable*)*piVar12;
-                            if (*(int*)((char*)obj + 0x14) == 0) {
+                            if ((intptr_t)obj->m_matrix == 0) {
                                 ((CPlaceable*)(intptr_t)(intptr_t)obj)->AllocateMatrix();
                                 ((CPlaceable*)(intptr_t)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)(intptr_t)obj)->m_matrix);
                             }
-                            *(float*)(*(int*)((char*)obj + 0x14) + 0x28) = 1.0f;
+                            obj->m_matrix->at.z = 1.0f;
                         } else {
                             unsigned int uStack_14 = (unsigned int)DraftCall_00853e0c() & 0x3ff;
                             CPlaceable* obj = (CPlaceable*)*piVar12;
-                            if (*(int*)((char*)obj + 0x14) == 0) {
+                            if ((intptr_t)obj->m_matrix == 0) {
                                 ((CPlaceable*)(intptr_t)(intptr_t)obj)->AllocateMatrix();
                                 ((CPlaceable*)(intptr_t)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)(intptr_t)obj)->m_matrix);
                             }
-                            *(float*)(*(int*)((char*)obj + 0x14) + 0x28) =
+                            obj->m_matrix->at.z =
                                 (float)uStack_14 / (float)16000.0 + (float)1.0;
                         }
                         int rwObj = *(int*)(*piVar12 + 0x18);

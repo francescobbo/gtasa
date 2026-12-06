@@ -133,7 +133,7 @@ int CTaskSimpleRunNamedAnim::GetTaskType() { return 401; }
 
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 // 0x63a1f0
-void CTaskSimpleRunNamedAnim::OffsetPedPosition(void* p) {
+void CTaskSimpleRunNamedAnim::OffsetPedPosition(CPed* p) {
     CPed* ped = (CPed*)p;
     ((CEntity*)ped)->UpdateRpHAnim();
     ped->m_flags |= 0x800000;
@@ -409,7 +409,7 @@ bool CTaskSimpleRunAnim::ProcessPed(void* p) {
 
 void Func_63a180(void* assoc, void* data);                                                     // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
 // 0x63b300
-void CTaskSimpleRunNamedAnim::Func_63b300(void* p) {
+void CTaskSimpleRunNamedAnim::Func_63b300(CPed* p) {
     CPed* ped = (CPed*)p;
     int t = this->m_Time;
     if (t >= 0) {
@@ -483,7 +483,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
         return true;
     }
     CAnimBlendHierarchy* hier = this->m_pAnimHierarchy;
-    if (!hier || !*(int*)((char*)hier + 4))
+    if (!hier || !(intptr_t)hier->seqs)
         return true;
     if ((c & 2) && (!(this->m_animFlags & 8) || (this->m_animFlags & 2))) {
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->RemoveInvalidEvents(true);

@@ -693,7 +693,7 @@ int Func_62ef20(short type) { return Func_5fa5a0(type); }
 int Func_62ef30(int a0) { return a0; }
 
 // 0x62ef40
-void PedStatsInit(char* pedBytes, char remove) {
+void PedStatsInit(CPed* pedBytes, char remove) {
     CPed* ped = (CPed*)pedBytes; // typed view (callers pass char*)
     unsigned& flags = ped->field_474;
     int type = ped->m_pedType;
@@ -1359,10 +1359,10 @@ float __CIcos();                                                                
                                                                                                                                      char IsLineOfSightClear(float* a, float* b, int c, int d, int e, int f, int g, int h, int i);                                                                   // 0x583820 (draft)
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80                                      // 0x57dc80 (draft)
 
-static void DeletePed_62d(char* ped) {
+static void DeletePed_62d(CPed* ped) {
     WorldRemove((CEntity*)ped);
     void** vt = *(void***)ped;
-    ((void(__thiscall*)(void*, int))vt[0])(ped, 1);
+    ((void(__thiscall*)(void*, int))vt[0])(((char*)ped), 1);
 }
 
 // 0x630840
@@ -1416,7 +1416,7 @@ void* Func_630840(float* param_1, void* param_2) {
             return ped;
         }
     }
-    DeletePed_62d((char*)ped);
+    DeletePed_62d(ped);
     return 0;
 }
 
@@ -1561,9 +1561,9 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                 vm->right.z = 0.0f;
                 ((CAutomobile*)veh)->AutomobileSetup();                      // 0x6ddb50
                 ((void(__thiscall*)(void*, int))(*(void***)veh)[4])(((char*)veh), 0); // vtable +0x10
-                int rw = *(int*)((char*)veh + 0x18);
+                RwObject* rw = veh->m_rwObject;
                 if (rw) {
-                    float* rwm = (float*)(*(int*)(rw + 4) + 0x10);
+                    float* rwm = (float*)(*(int*)((char*)rw + 4) + 0x10);
                     if (vp->m_matrix)
                         vp->m_matrix->UpdateRwMatrix(rwm);
                     else
@@ -1742,9 +1742,9 @@ create:
     int door = seat < 0 ? 0 : Func_6758b0(veh, seat);
     Func_676970(ped, veh, door, driver);
     if (mission) {
-        PedStatsInit((char*)ped, 1);
+        PedStatsInit(ped, 1);
         ped->m_pedType = 0x14;
-        PedStatsInit((char*)ped, 0);
+        PedStatsInit(ped, 0);
     }
     return ped;
 }

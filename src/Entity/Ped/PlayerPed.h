@@ -18,8 +18,8 @@ public:
     bool IsHidden();
     void RenderAimedAtPedMarker();
     void ResetPlayerBreath();                                    // 0x6275f0 name: gta-reversed CPlayerPed::ResetPlayerBreath (player data +0x44 = air-in-lung stat 8, clears flag bit 7 at +0x34)
-    void Func_62a550(void* pad);                                 // 0x62a550 the group recruit / disband buttons
-    void Func_62adb0(void* pad);                                 // 0x62adb0 weapon switching
+    void Func_62a550(CPad* pad);                                 // 0x62a550 the group recruit / disband buttons
+    void Func_62adb0(CPad* pad);                                 // 0x62adb0 weapon switching
     void Func_628270(int type);                                  // 0x628270 the change to a new weapon type
     void Func_62a0f0(int slot);                                  // 0x62a0f0 Func_628270 for the type of weapon slot (-1: none)
     void Func_627620(char a, float f);                           // 0x627620  (from Automobile.cpp)

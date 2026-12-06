@@ -26,9 +26,9 @@ public:
     void Start();                                                         // 0x4fa5e0: ResumeThread
     void Shutdown();                                                      // 0x4fa600: lets the thread loop end
     DWORD WaitForThread();                                                // 0x4fa610
-    bool Fade(void* buffer, float volume, int fadeTimeMs, int stopAtEnd); // 0x4fa620: false = no fade started
-    void SetVolume(void* buffer, float volume);                           // 0x4fa860: dB, now; cancels a fade
-    void CancelBufferFades(void* buffer);                                 // 0x4fa800 (drops the buffer's fades)
+    bool Fade(IDirectSoundBuffer* buffer, float volume, int fadeTimeMs, int stopAtEnd); // 0x4fa620: false = no fade started
+    void SetVolume(IDirectSoundBuffer* buffer, float volume);                           // 0x4fa860: dB, now; cancels a fade
+    void CancelBufferFades(IDirectSoundBuffer* buffer);                                 // 0x4fa800 (drops the buffer's fades)
     void Service();                                                       // 0x4fa900 one step of the fade thread's loop
 
     HANDLE m_hThread;                     // +0x0

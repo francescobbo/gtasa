@@ -365,7 +365,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         return false;
     }
     CColModel* colModel = gModelInfos[model]->m_pColModel; // decomp local_18
-    char* cd = *(char**)((char*)colModel + 0x2c);                        // decomp iVar1: vertex and triangle tables
+    CColData* cd = colModel->m_pColData;                        // decomp iVar1: vertex and triangle tables
     if (!this->GetSpecialColModel())
         return false;
     int slot = this->m_vehicleSpecialColIndex;
@@ -438,9 +438,9 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
                 continue;
             for (int k = 0; k < 3; k++) {
                 // source triangle vertex (col model table) rotated about base, written back to psVar2's vertex
-                unsigned short src = *(unsigned short*)(*(char**)(cd + 0x18) + i * 8 + 2 * k);
+                unsigned short src = *(unsigned short*)(*(char**)((char*)cd + 0x18) + i * 8 + 2 * k);
                 CVector cur, diff, out;
-                UncompressVector_4101a0(&cur, (const short*)(*(char**)(cd + 0x14) + src * 6));
+                UncompressVector_4101a0(&cur, (const short*)(*(char**)((char*)cd + 0x14) + src * 6));
                 diff.x = cur.x - base[0];
                 diff.y = cur.y - base[1];
                 diff.z = cur.z - base[2];
@@ -466,7 +466,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     if (psVar2[0] > 0) {
         // the points of the second table (0x14 bytes each: xyz, a radius, flag 'A' at +0x10)
         char* pts = *(char**)(psVar2 + 4);
-        char* srcPts = *(char**)(cd + 8);
+        char* srcPts = *(char**)((char*)cd + 8);
         for (int i = 0; i < psVar2[0]; i++) {
             if (pts[0x10 + i * 0x14] != 'A')
                 continue;

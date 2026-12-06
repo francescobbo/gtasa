@@ -206,7 +206,7 @@ CTask* CTaskComplexStealCar::CreateSubTask(int type, CPed* ped) {
         case 0xca:
             return new CTaskSimplePause(0);
         case 0x2d6:
-            return new CTaskComplexCarDriveMissionFleeScene((intptr_t)field_c);
+            return new CTaskComplexCarDriveMissionFleeScene(field_c);
         case 0x33b:
             return new CTaskSimpleSetPedAsAutoDriver(field_c);
         case 0x516:

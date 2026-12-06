@@ -937,7 +937,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
             return;
         RwMatrix_fx m;
         gFx.Func_4a4ef0(m, (CVector*)colPoint, (CVector*)normal);
-        fx = gFxManager.Func_4b0b50(*(CFxSystemBP**)((char*)m_objectData + 0x30), &m, 0, false);
+        fx = gFxManager.Func_4b0b50(((CFxSystemBP*)m_objectData->fxSystem), &m, 0, false);
     } else {
         CMatrix* mm = m_matrix;
         CMatrix m(*mm);
@@ -949,7 +949,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         r.x = q->x + r.x;
         r.y = q->y + r.y;
         r.z = q->z + r.z;
-        fx = gFxManager.CreateFxSystem(*(CFxSystemBP**)((char*)m_objectData + 0x30), &r, 0, false);
+        fx = gFxManager.CreateFxSystem(((CFxSystemBP*)m_objectData->fxSystem), &r, 0, false);
     }
     if (fx)
         fx->PlayAndKill();
@@ -996,7 +996,7 @@ void CObject::Explode() {
         r.x = q->x + r.x;
         r.y = q->y + r.y;
         r.z = q->z + r.z;
-        CFxSystem* fx = gFxManager.CreateFxSystem(*(CFxSystemBP**)((char*)m_objectData + 0x30), &r, 0, false);
+        CFxSystem* fx = gFxManager.CreateFxSystem(((CFxSystemBP*)m_objectData->fxSystem), &r, 0, false);
         if (fx)
             fx->PlayAndKill();
     }

@@ -97,7 +97,7 @@ extern char g_bfd138;           // 0xbfd138
 extern int g_93ea18;            // 0x93ea18
 extern int gD_bfc064;           // 0xbfc064
 
-void Func_73b7c0(void* cam); // 0x73b7c0
+void Func_73b7c0(RwCamera* cam); // 0x73b7c0
 
 // Mouse binding in slot 2 with priority = (bindings used) + 1; no renumbering (inlined in the original).
 static void SetMouseBinding(CControllerConfig* c, int action, int button) {
@@ -206,7 +206,7 @@ void CCamera::Fade(float time, short dir) {
     this->m_nFadeTimeStartedMusic = gTimeMs;
 }
 
-void __stdcall Draft_517a80(float x, float y, float z, float w, int a, float* b); // 0x517a80 (a 16-byte value, then two matrices)
+void __stdcall Draft_517a80(float x, float y, float z, float w, CCamMatrix* a, float* b); // 0x517a80 (a 16-byte value, then two matrices)
 // 0x5173f0
 float CCamera::FindCamFOV() { return m_cams[m_nActiveCam].m_fFOV; }
 
@@ -322,8 +322,8 @@ static void Snap_5176(float* row, float* last, float r2) {
 // snapping rows that barely moved since the last frame, and updates the frame.
 // 0x5176c0
 void CCamera::CopyCameraMatrixToRWCam(bool keepMatrix) {
-    char* frame = (char *)m_pRwCamera->object.object.parent;
-    float* rw = (float*)(frame + 0x10);
+    RwFrame* frame = m_pRwCamera->object.object.parent;
+    float* rw = &frame->modelling[0];
     if (!keepMatrix)
         field_9bc.Func_5b1180((CMatrix*)rw);
     unsigned flags = g_bfd338_5176;
@@ -361,8 +361,8 @@ void CCamera::CopyCameraMatrixToRWCam(bool keepMatrix) {
     memcpy(g_bfd314_5176, rw + 4, 12);
     memcpy(g_bfd308_5176, rw + 0, 12);
     RwMatrixUpdate_8260c0(rw);
-    RwFrameUpdateObjects(frame);
-    RwFrameOrthoNormalize(frame);
+    RwFrameUpdateObjects(((char*)frame));
+    RwFrameOrthoNormalize(((char*)frame));
     if (m_bResetOldMatrix && !keepMatrix) {
         field_9bc.Func_5b1180((CMatrix*)rw);
         m_bResetOldMatrix = 0;
@@ -382,7 +382,7 @@ void CCamera::DealWithMirrorBeforeConstructRenderList(bool on, float x, float y,
     if (m)
         mm->Func_5b1e10(m);
     else
-        Draft_517a80(v.x, v.y, v.z, w, (int)(intptr_t)&field_974, (float*)mm);
+        Draft_517a80(v.x, v.y, v.z, w, &field_974, (float*)mm);
     {
         CMatrix inv;
         Func_5b2530(&inv, mm);
@@ -702,9 +702,9 @@ void CCamera::SetPercentAlongCutScene(float pct) {
 
 // Attaches the RenderWare camera (+0x954) and copies its frame matrix (camera + 0x20) to +0xa04.
 // 0x518880
-void CCamera::SetRwCamera(void* rwCamera) {
+void CCamera::SetRwCamera(RwCamera* rwCamera) {
     this->m_pRwCamera = (RwCamera*)rwCamera;
-    m_mViewMatrix.Attach((float*)((char*)rwCamera + 0x20), false);
+    m_mViewMatrix.Attach(&rwCamera->viewMatrix.right.x, false);
     Func_73b7c0(this->m_pRwCamera);
 }
 
@@ -2291,8 +2291,8 @@ extern float g_93f5e4_530;           // 0x93f5e4
 extern float g_93f5e8_530;           // 0x93f5e8
 
 // -asin of (ped +0x578) . (its matrix up), clamped to [-1, 1]
-static float SlopePitch_530(char* ped) {
-    float x = DotProduct(*(CVector*)(ped + 0x578), *(CVector*)(*(char**)(ped + 0x14) + 0x10));
+static float SlopePitch_530(CPed* ped) {
+    float x = DotProduct(ped->field_578, ped->m_matrix->up);
     if (-1.0 > x)
         x = -1.0f;
     if (x > 1.0)
@@ -2423,7 +2423,7 @@ void CCam::Process_FollowPed_SA(CVector* target, float a2, float a3, float a4, b
         if (!g_bfc470_530 && !a5) {
             m_fVerticalAngle = 0.0f;
             if (((char*)ped)[0x46c] & 1)
-                m_fVerticalAngle = SlopePitch_530((char*)ped);
+                m_fVerticalAngle = SlopePitch_530(ped);
         }
         float cp = (float)cos(m_fVerticalAngle);
         CVector fr = {-(float)cos(m_fHorizontalAngle) * cp, -(float)sin(m_fHorizontalAngle) * cp, (float)sin(m_fVerticalAngle)};
@@ -2546,7 +2546,7 @@ void CCam::Process_FollowPed_SA(CVector* target, float a2, float a3, float a4, b
         else if (intel->GetTaskSwim())
             want = (float)(0.0 - (PI / 12.0f));
         else if (((char*)ped)[0x46c] & 1)
-            want = SlopePitch_530((char*)ped);
+            want = SlopePitch_530(ped);
         s = g_93f5cc_530 * s;
         if (1.0f < s)
             s = 1.0f;
@@ -2609,7 +2609,7 @@ void CCam::Process_FollowPed_SA(CVector* target, float a2, float a3, float a4, b
         ud = (float)(f * 0.04285714402794838) * (ud * (au * s2));
     }
     if (intel->GetTaskClimb())
-        ((CTaskSimpleClimb*)intel->GetTaskClimb())->GetCameraStickModifier((char*)ped, &m_fVerticalAngle, &m_fHorizontalAngle, &ud, &lr);
+        ((CTaskSimpleClimb*)intel->GetTaskClimb())->GetCameraStickModifier(ped, &m_fVerticalAngle, &m_fHorizontalAngle, &ud, &lr);
     else {
         CTaskManager* tm = &intel->m_TaskMgr;
         if (((CTask*)tm->Func_6ad8d0())->GetTaskType() == 0x2bd)
@@ -2846,7 +2846,7 @@ void CCam::Process_FollowCar_SA(CVector* t, float h, float a, float s, bool f) {
     if (driver && *(int*)(driver + 0x598) == 1)
         pad = (CPad*)CPad::GetPad(1);
     int kind = 0;
-    gCamera.ApplyVehicleCameraTweaks(((char*)veh));
+    gCamera.ApplyVehicleCameraTweaks(veh);
     short model = veh->m_modelIndex;
     int cls = *(int*)((char*)veh + 0x594);
     if (model == 0x1b9 || model == 0x1d0 || model == 0x234 || model == 0x252)
@@ -7601,7 +7601,7 @@ void CIdleCam::ProcessTarget() {
     g_c97e88.InvalidateNonVisibleEvents();
     ev = g_c97e88.GetInterestingEvent();
     if (ev == 0) {
-        if (((this->m_Target != 0) && (uVar2 = IsTargetValid((int)(intptr_t)this->m_Target), (char)uVar2 != '\0')) ||
+        if (((this->m_Target != 0) && (uVar2 = IsTargetValid(this->m_Target), (char)uVar2 != '\0')) ||
             (this->m_Target == player)) goto LAB_005249ad;
         if (this->m_ZoomState == 3) {
             Func_516850((CEntity*)FindPlayerPed(-1));
@@ -7609,13 +7609,13 @@ void CIdleCam::ProcessTarget() {
     } else {
         evEntity = ev->entity;
         if (this->m_Target == evEntity) {
-            uVar2 = IsTargetValid((int)(intptr_t)evEntity);
+            uVar2 = IsTargetValid(evEntity);
             if ((char)uVar2 == '\0') {
                 g_c97e88.InvalidateEvent(ev);
             }
             goto LAB_005249ad;
         }
-        uVar2 = IsTargetValid((int)(intptr_t)evEntity);
+        uVar2 = IsTargetValid(evEntity);
         if ((char)uVar2 == '\0') goto LAB_005249ad;
         if (this->m_ZoomState == 3) {
             Func_516850(evEntity);
@@ -7630,7 +7630,7 @@ LAB_005249ad:
         Func_516850((CEntity*)FindPlayerPed(-1));
         this->field_78 = 1;
     }
-    uVar2 = IsTargetValid((int)(intptr_t)this->m_Target);
+    uVar2 = IsTargetValid(this->m_Target);
     if (((char)uVar2 == '\0') && (this->m_TimeMinimumToLookAtSomething < local_8)) {
         if (this->m_ZoomState == 3) {
             Func_516850((CEntity*)FindPlayerPed(-1));
@@ -8146,7 +8146,7 @@ float GetATanOfXY(float, float); // 0x54cbd0
 // The active-cam index (0xbfc4a1) and the CCam array belong to one object (TheCamera): the original reads the
 // index and the slot through the global, so stores to a slot force the index to be reloaded.
 // 0x518500
-void CCamera::Func_518500(char* entity) {
+void CCamera::Func_518500(CEntity* entity) {
 #define SLOT_518500 (gCamera.m_cams[gCamera.m_nActiveCam].m_pCamTargetEntity)
     if (entity != 0) {
         this->m_bCamDirectlyBehind = 1;
@@ -8156,8 +8156,8 @@ void CCamera::Func_518500(char* entity) {
             SLOT_518500->CleanUpOldReference(&SLOT_518500);
         SLOT_518500 = (CEntity*)entity;
         SLOT_518500->RegisterReference(&SLOT_518500);
-        int p = *(int*)(entity + 0x14);
-        this->m_fPedOrientForBehindOrInFront = GetATanOfXY(*(float*)(p + 0x10), *(float*)(p + 0x14));
+        CMatrixLink* p = entity->m_matrix;
+        this->m_fPedOrientForBehindOrInFront = GetATanOfXY(p->up.x, p->up.y);
     }
 #undef SLOT_518500
 }
@@ -8290,7 +8290,7 @@ double CCamera::Find3rdPersonQuickAimPitch() {
 }
 
 // 0x517a80
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void __stdcall Draft_517a80(float param_1, float param_2, float param_3, float param_4, int param_5, float* param_6) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void __stdcall Draft_517a80(float param_1, float param_2, float param_3, float param_4, CCamMatrix* param_5, float* param_6) {
     float fVar1;
     float fVar2;
     float fVar3;
@@ -8298,29 +8298,29 @@ double CCamera::Find3rdPersonQuickAimPitch() {
     float fVar5;
     float fVar6;
 
-    fVar1 = *_to_fptr(param_5 + 0x34);
-    fVar2 = *_to_fptr(param_5 + 0x38);
+    fVar1 = *_to_fptr((intptr_t)param_5 + 0x34);
+    fVar2 = *_to_fptr((intptr_t)param_5 + 0x38);
     fVar6 = (float)g_8a1f70;
-    fVar3 = ((param_1 * *_to_fptr(param_5 + 0x30) + param_2 * fVar1 + param_3 * fVar2) - param_4) *
+    fVar3 = ((param_1 * *_to_fptr((intptr_t)param_5 + 0x30) + param_2 * fVar1 + param_3 * fVar2) - param_4) *
             fVar6;
-    param_6[0xc] = *_to_fptr(param_5 + 0x30) - fVar3 * param_1;
+    param_6[0xc] = *_to_fptr((intptr_t)param_5 + 0x30) - fVar3 * param_1;
     param_6[0xd] = fVar1 - param_2 * fVar3;
     param_6[0xe] = fVar2 - fVar3 * param_3;
-    fVar3 = (*_to_fptr(param_5 + 0x18) * param_3 +
-             *_to_fptr(param_5 + 0x10) * param_1 + *_to_fptr(param_5 + 0x14) * param_2) *
+    fVar3 = (*_to_fptr((intptr_t)param_5 + 0x18) * param_3 +
+             *_to_fptr((intptr_t)param_5 + 0x10) * param_1 + *_to_fptr((intptr_t)param_5 + 0x14) * param_2) *
             fVar6;
-    fVar2 = *_to_fptr(param_5 + 0x10) - fVar3 * param_1;
-    fVar1 = *_to_fptr(param_5 + 0x14) - param_2 * fVar3;
-    fVar3 = *_to_fptr(param_5 + 0x18) - fVar3 * param_3;
+    fVar2 = *_to_fptr((intptr_t)param_5 + 0x10) - fVar3 * param_1;
+    fVar1 = *_to_fptr((intptr_t)param_5 + 0x14) - param_2 * fVar3;
+    fVar3 = *_to_fptr((intptr_t)param_5 + 0x18) - fVar3 * param_3;
     param_6[4] = fVar2;
     param_6[5] = fVar1;
     param_6[6] = fVar3;
-    fVar6 = (*_to_fptr(param_5 + 0x28) * param_3 +
-             *_to_fptr(param_5 + 0x20) * param_1 + *_to_fptr(param_5 + 0x24) * param_2) *
+    fVar6 = (*_to_fptr((intptr_t)param_5 + 0x28) * param_3 +
+             *_to_fptr((intptr_t)param_5 + 0x20) * param_1 + *_to_fptr((intptr_t)param_5 + 0x24) * param_2) *
             fVar6;
-    fVar4 = *_to_fptr(param_5 + 0x20) - fVar6 * param_1;
-    fVar5 = *_to_fptr(param_5 + 0x24) - fVar6 * param_2;
-    fVar6 = *_to_fptr(param_5 + 0x28) - fVar6 * param_3;
+    fVar4 = *_to_fptr((intptr_t)param_5 + 0x20) - fVar6 * param_1;
+    fVar5 = *_to_fptr((intptr_t)param_5 + 0x24) - fVar6 * param_2;
+    fVar6 = *_to_fptr((intptr_t)param_5 + 0x28) - fVar6 * param_3;
     param_6[8] = fVar4;
     param_6[9] = fVar5;
     param_6[10] = fVar6;
@@ -8443,7 +8443,7 @@ double Draft_519e30(int param_1) {
     ((CPedModelInfo*)iVar2)->AnimatePedColModelSkinnedWorld(*(int*)(param_1 + 0x18));
     CCam& cb = gCamera.m_cams[gActiveCam];
     RwCamera* ca3da8 = gRwCamera;
-    iVar2 = (CPedModelInfo*)*(int*)((intptr_t)iVar2->m_pHitColModel->m_pColData + 8);
+    iVar2 = (CPedModelInfo*)iVar2->m_pHitColModel->m_pColData->field_8;
     float* pfVar7 = (float*)((char*)iVar2 + 0x1c);
     float* pfVar8 = (float*)((char*)iVar2 + 8);
     float fVar3 = cb.m_vecSource.y * cb.m_vecFront.y + cb.m_vecSource.x * cb.m_vecFront.x + cb.m_vecSource.z * cb.m_vecFront.z;
@@ -12323,13 +12323,13 @@ unsigned int CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, f
 }
 
 // 0x5247d0
-unsigned short CIdleCam::IsTargetValid(int param_2) {
+unsigned short CIdleCam::IsTargetValid(CEntity* param_2) {
     if (param_2 == 0)
         return 0;
-    if (param_2 == (intptr_t)((char*)FindPlayerPed(-1)))
+    if ((intptr_t)param_2 == (intptr_t)((char*)FindPlayerPed(-1)))
         return 1;
     float out[3];
-    GetLookAtPositionOnTarget(param_2, (unsigned int*)out);
+    GetLookAtPositionOnTarget(((intptr_t)param_2), (unsigned int*)out);
     CIdleCam* self = this;
     CCam* base = this->m_Cam;
     float d0 = *_to_fptr((intptr_t)base + 0x19c) - out[0];
@@ -12345,7 +12345,7 @@ unsigned short CIdleCam::IsTargetValid(int param_2) {
     float fVar1 = *_to_fptr((intptr_t)self + 0x24);
     if (!(1.0f <= fVar1))
         return 1;
-    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(param_2);
+    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)((intptr_t)param_2);
     char cVar3 = (char)(int)(IsLineOfSightClear(&base->m_vecSource, (CVector*)(out), 1, 0, 0, 1, 0, 0, 1));
     gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(saved);
     if (cVar3 == 0) {
