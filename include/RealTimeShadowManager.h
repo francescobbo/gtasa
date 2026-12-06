@@ -5,14 +5,17 @@
 #include "RwCamera.h"
 #include "RwRaster.h"
 
+struct RpClump;
+struct RpAtomic;
+
 struct CShadowCamera {
     void Destroy(); // 0x744ae0
     void* SetSize(float size);
     void* SetCenter(CVector* c);
     void DrawOutline();
     RwRaster* DrawBorder(unsigned char* rgba);
-    RwCamera* RenderClump(char* clump);
-    RwCamera* RenderAtomic(char* atomic); // 0x7452e0
+    RwCamera* RenderClump(RpClump* clump);
+    RwCamera* RenderAtomic(RpAtomic* atomic); // 0x7452e0
     void ReInitRaster();              // 0x744b60
     void Func_745540();               // 0x745540
     void* DrawDebug(float* rect);     // 0x7455a0

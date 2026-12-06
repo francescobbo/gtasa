@@ -651,7 +651,7 @@ void UpdateGameLogic() {
         ped->m_intelligence->GetTaskManager()->GetSimplestActiveTask();
         ped = pi->m_ped;
         int st = ped->m_pedState;
-        if (st == 0x37 || (st == 0x36 && (((char*)ped)[0x478] & 0x20))) {
+        if (st == 0x37 || (st == 0x36 && (ped->field_478 & 0x20))) {
             ped->ClearAdrenaline();
             pi->KillPlayer();
             g_9e2307 = 1;
@@ -2206,13 +2206,13 @@ bool CreateAttackWave(int difficulty, int wave) {
                     // sic: the original pushes only these two of the four arguments (the callee reads the other two off the caller's stack)
                     Func_4317b0_41e((CEntity*)g_9e25c8_d, FindPlayerCoors_560ce0(&p2, -1), 0, 0);
                     g_9e25c8_d->m_vehicleLowerFlagBytes[1] |= 8; // +0x42d
-                    *((unsigned char*)g_9e25c8_d + 0x3ba) = 0x3d;
-                    *((unsigned char*)g_9e25c8_d + 0x3d0) = 10;
-                    *(char**)((char*)g_9e25c8_d + 0x41c) = (char*)FindPlayerPed(-1);
-                    *((unsigned char*)g_9e25c8_d + 0x3b9) = 2;
+                    g_9e25c8_d->m_autoPilot.m_nCarMission = 0x3d;
+                    g_9e25c8_d->m_autoPilot.m_nCruiseSpeed = 10;
+                    g_9e25c8_d->m_autoPilot.m_TargetEntity = (CEntity*)FindPlayerPed(-1);
+                    g_9e25c8_d->m_autoPilot.m_nCarDrivingStyle = 2;
                     g_9e25c8_d->m_typeStatus = (g_9e25c8_d->m_typeStatus & 7) | 0x18;
                     g_9e25c8_d->m_vehicleLowerFlagBytes[0] |= 0x40;
-                    *((unsigned char*)g_9e25c8_d + 0x3dd) = 0x1e;
+                    g_9e25c8_d->m_autoPilot.m_nStraightLineDistance = 0x1e;
                     SetUpCarOccupants(g_9e25c8_d, g_9e2624_446 + 0xe, 1, 0, 0, 1);
                     if (g_9e25c8_d->m_driver != 0) {
                         ((CPedIntelligence*)g_9e25c8_d->m_driver)->SetPedDecisionMakerType(-1);

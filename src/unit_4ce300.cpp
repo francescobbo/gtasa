@@ -494,13 +494,13 @@ CBaseModelInfo* GetModelInfoByName(const char* name, int* id) {
     unsigned key = HashKeyUpper(name);
     int i;
     for (i = g_b26098; i < 20000; i++) {
-        int* m = (int*)gModelInfos[i];
-        if (m && (unsigned)m[1] == key)
+        CBaseModelInfo* m = gModelInfos[i];
+        if (m && m->m_nKey == key)
             goto found;
     }
     for (i = g_b26098; i >= 0; i--) {
-        int* m = (int*)gModelInfos[i];
-        if (m && (unsigned)m[1] == key)
+        CBaseModelInfo* m = gModelInfos[i];
+        if (m && m->m_nKey == key)
             goto found;
     }
     return 0;

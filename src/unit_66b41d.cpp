@@ -28,7 +28,7 @@ void CloseDoorInAnimFinished_66b4a0(void* assoc, void* task) {
         (t->field_10)->ProcessOpenDoor(0, t->field_14, group, (intptr_t)task, 0x3f800000);
     }
     if (t->field_c) {
-        *(float*)(t->field_c + 0x1c) = g_8a2478;
+        t->field_c->blendDelta = g_8a2478;
     }
     t->field_c = 0;
 }

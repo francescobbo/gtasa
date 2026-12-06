@@ -59,7 +59,7 @@ extern struct CustomSpecMapPipeMaterialDataPool* g_c8fc90_5f; // 0xc8fc90 (the s
 extern void* g_c8fd20; // 0xc8fd20
 extern class CPlantColEntEntry* g_c908e8_5f; // 0xc908e8 free list of the plant entity records
 extern class CPlantColEntEntry* g_c908ec_5f; // 0xc908ec used list
-extern void* gGrassTex_c908f0[8]; // 0xc908f0
+extern void* gGrassTex_c908f0[16]; // 0xc908f0 (0x40 bytes up to 0xc90930; 0x5f76c0 indexes it to 15)
 extern void* gGrassAtomics0_c90940[4]; // 0xc90940
 extern unsigned short gGroupIds_c96758[8]; // 0xc96758
 extern char gPedGroups_c96788[][0x2d4]; // 0xc96788

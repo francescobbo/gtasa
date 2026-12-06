@@ -5,6 +5,7 @@
 #include "Pickups.h"
 #include "Sprite2d.h"
 #include "Weapon.h"
+#include "WeaponEffectRecord.h"
 #include "RGBA.h"
 #include "DataGlobals.h"
 #include "RealTimeShadowManager.h"
@@ -2050,15 +2051,15 @@ void LoadWeaponData_5dbd50() {
             int g = 0;
             while (g < g_bc6120 && strcmp(group, CAnimManager::GetAnimGroupName(g)))
                 g++;
-            char* r = gWeaponEffects_d162e8[0] + (g - 11) * 0x18;
-            *(short*)(r + 0x10) = (short)s1;
-            *(float*)r = a;
-            *(float*)(r + 4) = b;
-            *(short*)(r + 0x12) = (short)s2;
-            *(float*)(r + 8) = c;
-            *(float*)(r + 0xc) = d;
-            *(short*)(r + 0x14) = (short)s3;
-            *(short*)(r + 0x16) = (short)s4;
+            WeaponEffectRecord* r = (WeaponEffectRecord*)(gWeaponEffects_d162e8[0] + (g - 11) * 0x18);
+            r->field_10 = (short)s1;
+            r->field_0 = a;
+            r->field_4 = b;
+            r->field_12 = (short)s2;
+            r->field_8 = c;
+            r->field_c = d;
+            r->field_14 = (short)s3;
+            r->field_16 = (short)s4;
             continue;
         } else {
             sscanf(l, "%s", name);
@@ -2530,14 +2531,14 @@ bool FurnitureSubGroup_c::AddFurniture(unsigned short modelId, short id, unsigne
         return false;
     Furniture_c* it = &gFurnItems_c3b370[g_currFurnitureId++];
     it->field_8 = modelId | ((unsigned int)(unsigned short)id << 16); // m_nModelId (+0x8) and m_nId (+0xa), see Furniture_c
-    float* box = (float*)gModelInfos[modelId]->m_pColModel;
+    CColModel* box = gModelInfos[modelId]->m_pColModel;
     float w, d;
     if (m_canSteal) {
-        w = box[3] - box[0];
-        d = box[4] - box[1];
+        w = box->m_vecMax.x - box->m_vecMin.x;
+        d = box->m_vecMax.y - box->m_vecMin.y;
     } else {
-        w = box[3] + 0.5;
-        d = box[4] + 0.5;
+        w = box->m_vecMax.x + 0.5;
+        d = box->m_vecMax.y + 0.5;
     }
     int n = (int)w;
     char c = (char)n;

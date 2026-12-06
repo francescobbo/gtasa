@@ -1048,10 +1048,10 @@ int CGarage::CountCarsWithCenterPointWithinGarage(CVehicle* v) {
     int n = 0;
     for (int i = p->size; i;) {
         i--;
-        char* o = ((char*)p->objects) + i * 0xa18;
-        if (p->flags[i].free || !o || o == (char*)v)
+        CVehiclePoolSlot* o = &p->objects[i];
+        if (p->flags[i].free || !o || o == v)
             continue;
-        if (IsPointInside(*PosOf_44b((CEntity*)o)))
+        if (IsPointInside(*PosOf_44b(o)))
             n++;
     }
     return n;
@@ -1102,7 +1102,7 @@ void CStoredCar::StoreCar(CEntity* v_) {
     m_nSecondaryColor = (char)v->m_nSecondaryColor;
     m_nTertiaryColor = (char)v->m_nTertiaryColor;
     m_nQuaternaryColor = (char)v->m_nQuaternaryColor;
-    m_nRadioStation = ((char*)v)[0x1d2];
+    m_nRadioStation = (char)v->field_1d2;
     this->m_nHandlingFlags = v->m_nHandlingFlags;
     m_anCompsToUse[0] = (char)v->m_anExtras[0];
     m_anCompsToUse[1] = (char)v->m_anExtras[1];
@@ -1145,11 +1145,11 @@ void CGarage::StoreAndRemoveCarsForThisHideOut(CStoredCar* sc, int max) {
         i--;
         if (p->flags[i].free)
             continue;
-        CEntity* v = &p->objects[i];
+        CVehicle* v = &p->objects[i];
         if (!v)
             continue;
         CVector* q = PosOf_44b(v);
-        if (!IsPointInside(*q) || ((char*)v)[0x4a4] == 2)
+        if (!IsPointInside(*q) || v->m_nCreatedBy == 2)
             continue;
         if (n < (max < 4 ? max : 4) && !EntityHasASphereWayOutsideGarage(v, 1.0f)) {
             rec->StoreCar(v);
@@ -1158,7 +1158,7 @@ void CGarage::StoreAndRemoveCarsForThisHideOut(CStoredCar* sc, int max) {
         }
         gPlayerInfos[gPlayerIndex_44c9].Func_561580(v);
         WorldRemove(v);
-        ((void(__thiscall*)(char*, int))(**(void***)v))(((char*)v), 1);
+        ((void(__thiscall*)(CVehicle*, int))(**(void***)v))(v, 1);
     }
     for (; n < 4; n++)
         sc[n].m_wModelIndex = 0;
@@ -1176,11 +1176,11 @@ void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(CStoredCar* sc, int max)
         i--;
         if (p->flags[i].free)
             continue;
-        CEntity* v = &p->objects[i];
+        CVehicle* v = &p->objects[i];
         if (!v)
             continue;
         CVector* q = PosOf_44b(v);
-        if (!IsPointInside(*q) || ((char*)v)[0x4a4] == 2)
+        if (!IsPointInside(*q) || v->m_nCreatedBy == 2)
             continue;
         if (n < (max < 4 ? max : 4) && !EntityHasASphereWayOutsideGarage(v, 1.0f)) {
             rec->StoreCar(v);
@@ -1189,7 +1189,7 @@ void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(CStoredCar* sc, int max)
         }
         gPlayerInfos[gPlayerIndex_44c9].Func_561580(v);
         WorldRemove(v);
-        ((void(__thiscall*)(char*, int))(**(void***)v))(((char*)v), 1);
+        ((void(__thiscall*)(CVehicle*, int))(**(void***)v))(v, 1);
     }
     for (; n < 4; n++)
         sc[n].m_wModelIndex = 0;
@@ -1365,10 +1365,10 @@ int FindGarageForObject_44d5a0(CEntity* obj); // 0x44d5a0 (alias against same-un
 // (type 0x2d), or tilted (flag 8; 0x10 the other way); +0x147 caches the garage, +0x170 the closed door
 // 0x44d860
 void CObject::ProcessGarageDoorBehaviour() {
-    CEntity* obj = this;
-    if (((char*)obj)[0x147] < 0)
-        ((char*)obj)[0x147] = (char)FindGarageForObject_44d5a0(obj);
-    signed char idx = ((char*)obj)[0x147];
+    CObject* obj = this;
+    if ((signed char)obj->m_garageIndex < 0)
+        obj->m_garageIndex = (char)FindGarageForObject_44d5a0(obj);
+    signed char idx = (signed char)obj->m_garageIndex;
     if (idx < 0)
         return;
     CVector bpv = *this->m_pDummyObject->GetPosition();
@@ -1388,12 +1388,12 @@ void CObject::ProcessGarageDoorBehaviour() {
         CMatrixLink* m = this->m_matrix;
         float door = g->m_fDoorPosition;
         m->pos.z = (float)(door * h * 0.47999998927116394 + bpv.z);
-        float a = (&gGarages[((char*)obj)[0x147]])->m_fDoorPosition;
-        if ((&gGarages[((char*)obj)[0x147]])->m_nFlags & 0x10)
+        float a = (&gGarages[(signed char)obj->m_garageIndex])->m_fDoorPosition;
+        if ((&gGarages[(signed char)obj->m_garageIndex])->m_nFlags & 0x10)
             a = -a;
         TiltDoor_44a8e0((CPlaceable*)obj, a);
     }
-    obj->m_flags ^= ((unsigned)((&gGarages[((char*)obj)[0x147]])->m_nFlags >> 6) ^ obj->m_flags) & 1;
+    obj->m_flags ^= ((unsigned)((&gGarages[(signed char)obj->m_garageIndex])->m_nFlags >> 6) ^ obj->m_flags) & 1;
     RwObject* rw = this->m_rwObject;
     if (rw) {
         RwMatrix* frame = &rw->parent->modelling;
@@ -2284,7 +2284,7 @@ void UpdateGarages_450010() {
     CGarage* g = &gGarages[g_9e64f0_450];
     if (!g->m_nType)
         return;
-    CVector* cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float dx = cam->x - g->m_fLeftCoord;
     if (!(0.0f <= dx))
         dx = -dx;
@@ -4346,26 +4346,26 @@ void COnscreenTimer::AddCounterCounter(unsigned varId, unsigned maxValue, char* 
 extern float gNextDraft_8a2450; // 0x8a2450
 
 // 0x44b770
-void Func_44b770(int param_1) {
-    void* pvVar1;
+void Func_44b770(CAutomobile* param_1) {
+    CDamageManager* pvVar1;
     float fVar2;
     unsigned int uVar3;
     int iVar4;
 
-    *(float*)(param_1 + 0x8e4) = 0.0f;
+    param_1->m_fBurnTimer = 0.0f;
     fVar2 = 3e+02f;
-    if (*(float*)(param_1 + 0x4c0) > 3e+02f) {
-        fVar2 = *(float*)(param_1 + 0x4c0);
+    if (param_1->m_fHealth > 3e+02f) {
+        fVar2 = param_1->m_fHealth;
     }
-    pvVar1 = (void*)(param_1 + 0x5a0);
-    *(float*)(param_1 + 0x4c0) = fVar2;
-    uVar3 = ((CDamageManager*)(pvVar1))->GetEngineStatus();
+    pvVar1 = &param_1->m_damageManager;
+    param_1->m_fHealth = fVar2;
+    uVar3 = pvVar1->GetEngineStatus();
     if (uVar3 < 0x113) {
-        ((CDamageManager*)(pvVar1))->SetEngineStatus((int)(0x113));
+        pvVar1->SetEngineStatus((int)(0x113));
         return;
     }
-    iVar4 = ((CDamageManager*)(pvVar1))->GetEngineStatus();
-    ((CDamageManager*)(pvVar1))->SetEngineStatus((int)(iVar4));
+    iVar4 = pvVar1->GetEngineStatus();
+    pvVar1->SetEngineStatus((int)(iVar4));
     return;
 }
 
@@ -4791,7 +4791,7 @@ void CGarage::CenterCarInGarage(CPlaceable* param_2) {
     uVar4 = (unsigned int)(intptr_t)FindPlayerVehicle(-1, false);
     cVar3 = this->IsAnyOtherCarTouchingGarage((CPhysical*)(intptr_t)uVar4);
     if (cVar3 == '\0') {
-        uVar4 = (unsigned int)(intptr_t)((char*)FindPlayerPed(-1));
+        uVar4 = (unsigned int)(intptr_t)FindPlayerPed(-1);
         cVar3 = (char)this->IsAnyOtherPedTouchingGarage((int)uVar4);
         if (cVar3 == '\0') {
             iVar1 = param_2->m_matrix;

@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector.h"
+#include "BreakTriangle.h"
 // One piece of a broken object (0x74 bytes): an RwMatrix, its motion and triangles (placeholder names).
 struct CBreakPiece {
     CVector right;
@@ -14,7 +15,7 @@ struct CBreakPiece {
     unsigned char stopped; // +0x4c
     char pad_4d;
     unsigned short numTris; // +0x4e
-    char* tris;             // +0x50 0x48 each: 3 positions, 3 uvs, 3 rgb colours (+0x3c, 4 apart)
+    CBreakTriangle* tris;   // +0x50 0x48 each: 3 positions, 3 uvs, 3 rgb colours (+0x3c, 4 apart)
     void** material;        // +0x54 its first dword is the texture
     char axisSel;           // +0x58 which row (right / up / at) is turned towards the group's normal
     char pad_59[0x3];

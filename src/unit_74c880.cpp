@@ -2082,13 +2082,13 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
 // a random part of a shot from -> to as a bullet line (none from the player, nearly standing, in an
 // aiming / first person camera)
 // 0x7531f0
-void Func_7531f0(CVector* from, CVector* to, int unused, char* shooter) {
-    if (shooter == (char*)FindPlayerPed(-1) ||
-        (FindPlayerVehicle(-1, false) && (char*)FindPlayerVehicle(-1, false) == shooter)) {
+void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter) {
+    if (shooter == FindPlayerPed(-1) ||
+        (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false) == shooter)) {
         short mode = gCamera.m_cams[gActiveCam_753].GetMode();
         if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a || mode == 0x27 ||
             mode == 0x28 || mode == 0x34 || mode == 0x2d) {
-            CPhysical* e = (CPhysical*)((char*)FindPlayerVehicle(-1, false) ? (char*)FindPlayerVehicle(-1, false) : (char*)FindPlayerPed(-1));
+            CPhysical* e = (CPhysical*)(FindPlayerVehicle(-1, false) ? (CEntity*)FindPlayerVehicle(-1, false) : (CEntity*)FindPlayerPed(-1));
             float* v = &e->m_moveSpeed[0];
             if (sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) < 0.05f)
                 return;

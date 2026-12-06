@@ -32,7 +32,7 @@ public:
     float field_9ac;      // +0x9ac
     float m_fMinAltitude; // +0x9b0 gta-reversed; set by 0x6cff90
     float field_9b4;      // +0x9b4 a heading (gta-reversed CHeli field_9B4 "heading related"); read by 0x42c410
-    char pad_9b8[1];
+    unsigned char field_9b8; // +0x9b8 (cleared by the ctor 0x6f8a10)
     unsigned char field_9b9; // +0x9b9 (read by 0x6fb260, cleared by 0x6fb110)
     char pad_9ba[0x9c0 - 0x9ba];
     float m_aSearchLightHistoryX[6]; // +0x9c0 (ring shifted once per second in 0x6fb920)
@@ -43,7 +43,8 @@ public:
     char pad_a04[0xa0c - 0xa04];
     void** m_ppGunflashFx;             // +0xa0c an fx system per slot (Func_70e170 slots), freed by ~CHeli and 0x70ecb0
     unsigned char m_nFiringMultiplier; // +0xa10 (0x70e250 writes it for vehicle subtype 3)
-    char pad_a11[3];
+    unsigned char field_a11; // +0xa11 (flipped by ProcessControl, tested with the horn)
+    char pad_a12[2];
     float field_a14; // +0xa14 (read by 0x425020)
 };
 

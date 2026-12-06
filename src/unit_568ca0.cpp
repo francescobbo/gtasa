@@ -1950,11 +1950,11 @@ void CChain::Func_56da80() {
                     continue;
                 if (((CPhysical*)veh)->m_physicalFlags & 0x20000000)
                     continue;
-                if (!(*((unsigned char*)veh + 0x42d) & 0x10))
+                if (!(((CVehicle*)veh)->m_vehicleLowerFlagBytes[1] & 0x10))
                     continue;
                 if (onlyMagnet && veh->m_modelIndex != 0x234)
                     continue;
-                if (*((unsigned char*)veh + 0x4a8) & 0x60)
+                if (((CVehicle*)veh)->m_bombFlags & 0x60)
                     continue;
                 CVector up;
                 up.x = 0;
@@ -5008,7 +5008,7 @@ int Func_571120(int targetIndex, unsigned char category) {
                 break;
             case 0x148: {
                 CPlayerPed* ped = FindPlayerPed(-1);
-                unsigned int w = *(unsigned short*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
+                unsigned int w = (unsigned short)ped->m_weapons[ped->m_currentWeaponSlot].type;
                 if (w == 0x20)
                     w = 0x1c;
                 else if (w < 0x16 || w > 0x20)

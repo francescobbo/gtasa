@@ -14,7 +14,7 @@ typedef char CPolyBunch_size_check[sizeof(CPolyBunch) == 0x68 || sizeof(void*) !
 struct CStaticShadow {
     __declspec(noinline) void Free(); // 0x746dd0 its polygons back to the free list
     void* id;                         // +0x0
-    void* polys;                      // +0x4 (0: slot free)
+    CPolyBunch* polys;                // +0x4 (0: slot free)
     unsigned time;                    // +0x8
     CVector pos;                      // +0xc
     float fx, fy, sx, sy;             // +0x18
@@ -27,7 +27,8 @@ struct CStaticShadow {
     char justCreated;                 // +0x3a
     char m_bRendered;                 // +0x3b: rendered this frame (0x747b60); gta-reversed m_bRendered, by use in unit_73eab0
     char temporary;                   // +0x3c
-    char pad_3d[3];
+    char light;                       // +0x3d lighting of the last shadow triangle (the *light out-param of 0x747e70, passed as (char*)s + 0x3d by 0x74af30)
+    char pad_3e[2];
 };
 typedef char CStaticShadow_size_check[sizeof(CStaticShadow) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 // shadows registered for this frame (gta-reversed CRegisteredShadow)

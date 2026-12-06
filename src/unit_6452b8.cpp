@@ -13,6 +13,7 @@
 #include "Common.h"
 #include "Pad.h"
 #include "Vehicle.h"
+#include "Bike.h"
 #include "Wanted.h"
 #include "Timer.h"
 #include "EventGroup.h"
@@ -1163,11 +1164,11 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
     float pitch = 0.0f;
     if (ped->IsPlayer()) {
         float range = g_8a1f7c;
-        char* cam = ((char*)((char*)gCamera.m_cams + 0xc)) + g_bfc4a1 * 0x238;
-        unsigned short mode = *(unsigned short*)cam;
+        CCam* cam = &gCamera.m_cams[g_bfc4a1];
+        unsigned short mode = cam->m_nMode;
         if (mode == 0x31) {
             CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-            CVector* src = (CVector*)(cam + 0x190);
+            CVector* src = cam->GetSource();
             CVector d = {pp->x - src->x, pp->y - src->y, pp->z - src->z};
             range = (float)sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
             range = (float)(range + g_8a1d50);
@@ -1214,7 +1215,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
         float dist = (float)sqrt(dx * dx + dy * dy);
         pitch = GetRadianAngleBetweenPoints_54cae0(off.z, dist, bone.z, 0.0f);
         float s = (float)sin(ang - VehHeading_6452(veh));
-        pitch = s * *(float*)((char*)veh + 0x648) + pitch;
+        pitch = s * ((CBike*)veh)->m_leanAngle + pitch;
         float c = (float)cos(ang - VehHeading_6452(veh));
         float t = veh->m_matrix->up.z; // sic: no null check, as in the original
         float v1 = (g_8a1df8 <= t) ? t : g_8a1dc8;

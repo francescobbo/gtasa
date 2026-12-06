@@ -206,8 +206,8 @@ void Func_441cc0(char flag) {
         do {
             --i;
             off -= 0x3c;
-            if ((*(unsigned char*)(i + (intptr_t)gEntryExits->flags) & 0x80) == 0) {
-                CEntryExit* slot = (CEntryExit*)((intptr_t)gEntryExits->objects + off);
+            if (!gEntryExits->flags[i].free) {
+                CEntryExit* slot = &gEntryExits->objects[i];
                 if (slot) {
                     unsigned short flags = slot->m_Flags;
                     if ((flags & 0x1000) != 0) {

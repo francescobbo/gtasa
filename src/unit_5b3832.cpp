@@ -44,10 +44,10 @@ void* Func_5b3860(void* obj, int, int) {
 // plugin destructor: the breakable data's textures, then its block
 // 0x5b3880
 void* Func_5b3880(void* obj, int, int) {
-    char* b = *(char**)((char*)obj + gPlugin_c41300);
+    CBreakGeometry* b = *(CBreakGeometry**)((char*)obj + gPlugin_c41300);
     if (gPlugin_c41300 > 0 && b) {
-        for (int i = 0; i < *(unsigned short*)(b + 0x20); i++) {
-            void** t = (void**)*(int*)(b + 0x24) + i;
+        for (int i = 0; i < b->m_nNumMaterials; i++) {
+            void** t = b->m_pTextures + i;
             if (*t)
                 RwTextureDestroy((RwTexture *)(*t));
         }
@@ -118,14 +118,13 @@ extern float gFlt_8a1efc;                                                    // 
 void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4; dead (no caller)
     CBreakObject* param_1 = this;
     int count = param_1->numPieces;
-    int off = 0;
     int idx = 0;
     bool allDead = true;
     float* pfVar9 = 0; // draft: Ghidra's carried register (the step's bits); only read when the axis byte is not 0..2
     if (count > 0) {
         do {
             float* pfVar10 = pfVar9;
-            CBreakPiece* grp = (CBreakPiece*)((char*)param_1->pieces + off);
+            CBreakPiece* grp = &param_1->pieces[idx];
             if (grp->stopped == 0) {
                 grp->speed.z -= dt * g_8ae520;
                 grp->pos.x += grp->speed.x * dt;
@@ -174,7 +173,6 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
                 allDead = false;
             }
             idx++;
-            off += 0x74;
             pfVar9 = pfVar10;
         } while (idx < count);
     }
@@ -304,17 +302,18 @@ void CBreakManager::Render(char pass) {
             CBreakPiece* p = &grp->pieces[i];
             for (int k = 0; k < p->numTris; k++) {
                 CVector v[3];
-                RwV3dTransformPoints(v, (const RwV3d *)(grp->pieces[i].tris + k * 0x48), 3, (const RwMatrix *)p);
+                RwV3dTransformPoints(v, (const RwV3d *)(grp->pieces[i].tris + k), 3, (const RwMatrix *)p);
                 int a = grp->brightAlpha ? grp->pieces[i].life * 4 : grp->pieces[i].life;
                 a *= 2;
                 if (a > 0xff)
                     a = 0xff;
-                unsigned char* tr = (unsigned char*)grp->pieces[i].tris + k * 0x48;
-                float* uv = (float*)(tr + 0x24);
+                CBreakTriangle* tr = grp->pieces[i].tris + k;
+                float* uv = tr->uv;
                 FxRenderAddTri(v[0].x, v[0].y, v[0].z, v[1].x, v[1].y, v[1].z, v[2].x, v[2].y, v[2].z,
                                uv[0], uv[1], uv[2], uv[3], uv[4], uv[5],
-                               tr[0x3c], tr[0x3d], tr[0x3e], (unsigned char)a, tr[0x40], tr[0x41], tr[0x42], (unsigned char)a,
-                               tr[0x44], tr[0x45], tr[0x46], (unsigned char)a);
+                               tr->rgba[0][0], tr->rgba[0][1], tr->rgba[0][2], (unsigned char)a,
+                               tr->rgba[1][0], tr->rgba[1][1], tr->rgba[1][2], (unsigned char)a,
+                               tr->rgba[2][0], tr->rgba[2][1], tr->rgba[2][2], (unsigned char)a);
             }
         }
         FxRenderEnd();
@@ -335,36 +334,36 @@ void CBreakObject::Func_5b3c70(CBreakPiece* self) {
     float half = (float)g_8a1dd0;
     unsigned count = self->numTris;
     if (count != 0) {
-        float* rec = (float*)self->tris;
+        CBreakTriangle* rec = self->tris;
         unsigned n = count;
         do {
-            float* p = rec;
+            CVector* p = rec->pos;
             for (int i = 3; i != 0; i--) {
-                if (p[0] < minX) minX = p[0];
-                if (maxX < p[0]) maxX = p[0];
-                if (p[1] < minY) minY = p[1];
-                if (maxY < p[1]) maxY = p[1];
-                if (p[2] < minZ) minZ = p[2];
-                if (maxZ < p[2]) maxZ = p[2];
-                p += 3;
+                if (p->x < minX) minX = p->x;
+                if (maxX < p->x) maxX = p->x;
+                if (p->y < minY) minY = p->y;
+                if (maxY < p->y) maxY = p->y;
+                if (p->z < minZ) minZ = p->z;
+                if (maxZ < p->z) maxZ = p->z;
+                p++;
             }
-            rec += 0x12;
+            rec++;
         } while (--n != 0);
     }
     float cx = (minX + maxX) * half;
     float cy = (minY + maxY) * half;
     float cz = (minZ + maxZ) * half;
     for (unsigned i = 0; i < count; i++) {
-        float* v = (float*)(self->tris + i * 0x48);
-        v[0] -= cx;
-        v[1] -= cy;
-        v[2] -= cz;
-        v[3] -= cx;
-        v[4] -= cy;
-        v[5] -= cz;
-        v[6] -= cx;
-        v[7] -= cy;
-        v[8] -= cz;
+        CBreakTriangle* v = self->tris + i;
+        v->pos[0].x -= cx;
+        v->pos[0].y -= cy;
+        v->pos[0].z -= cz;
+        v->pos[1].x -= cx;
+        v->pos[1].y -= cy;
+        v->pos[1].z -= cz;
+        v->pos[2].x -= cx;
+        v->pos[2].y -= cy;
+        v->pos[2].z -= cz;
     }
     minX -= cx;
     minY -= cy;
@@ -546,7 +545,7 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
                 if (table[k] == (unsigned)g) uVar13++;
         }
         unsigned long long vb = (unsigned long long)uVar13 * 0x48;
-        grp->tris = (char*)Func_8535ae((vb >> 32) ? 0xffffffffu : (unsigned)vb);
+        grp->tris = (CBreakTriangle*)Func_8535ae((vb >> 32) ? 0xffffffffu : (unsigned)vb);
         float t = (float)((DraftCall_00853e0c() & 0xffff) * 0.000030517578125); // rand() / 32768
         int r = (int)(t * -32.0);
         grp->life = 0x100 - r;
@@ -565,22 +564,20 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
             CBreakPiece* grp = base + slot;
             unsigned mat = table[face];
             unsigned a = tri[0], b = tri[1], c = tri[2];
-            char* rec = grp->tris + (unsigned)grp->numTris * 0x48;
-            float* f = (float*)rec;
-            unsigned char* o = (unsigned char*)rec;
+            CBreakTriangle* rec = grp->tris + (unsigned)grp->numTris;
 
             const float* pa = pos + a * 3;
             const float* pb = pos + b * 3;
             const float* pc = pos + c * 3;
-            f[0] = pa[0];
-            f[1] = pa[1];
-            f[2] = pa[2];
-            f[3] = pb[0];
-            f[4] = pb[1];
-            f[5] = pb[2];
-            f[6] = pc[0];
-            f[7] = pc[1];
-            f[8] = pc[2];
+            rec->pos[0].x = pa[0];
+            rec->pos[0].y = pa[1];
+            rec->pos[0].z = pa[2];
+            rec->pos[1].x = pb[0];
+            rec->pos[1].y = pb[1];
+            rec->pos[1].z = pb[2];
+            rec->pos[2].x = pc[0];
+            rec->pos[2].y = pc[1];
+            rec->pos[2].z = pc[2];
 
             grp->material = (void**)mat24[mat]; // the texture (its refcount at +0x54 is raised below)
             float nx = nrm[mat * 3], ny = nrm[mat * 3 + 1], nz = nrm[mat * 3 + 2];
@@ -592,22 +589,22 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
             }
             float fMax = (float)gDraft_8a3248;
             float r0 = gFlt_943530, g0 = gFlt_94352c, b0 = gFlt_943528;
-            o[0x3c] = Func_5b41e0_byte(r0 + nx * col[a * 4], fMax);
-            o[0x3d] = Func_5b41e0_byte(g0 + ny * col[a * 4 + 1], fMax);
-            o[0x3e] = Func_5b41e0_byte(b0 + nz * col[a * 4 + 2], fMax);
-            o[0x40] = Func_5b41e0_byte(col[b * 4] * nx + r0, fMax);
-            o[0x41] = Func_5b41e0_byte(col[b * 4 + 1] * ny + g0, fMax);
-            o[0x42] = Func_5b41e0_byte(col[b * 4 + 2] * nz + b0, fMax);
-            o[0x44] = Func_5b41e0_byte(r0 + col[c * 4] * nx, fMax);
-            o[0x45] = Func_5b41e0_byte(col[c * 4 + 1] * ny + g0, fMax);
-            o[0x46] = Func_5b41e0_byte(b0 + col[c * 4 + 2] * nz, fMax);
+            rec->rgba[0][0] = Func_5b41e0_byte(r0 + nx * col[a * 4], fMax);
+            rec->rgba[0][1] = Func_5b41e0_byte(g0 + ny * col[a * 4 + 1], fMax);
+            rec->rgba[0][2] = Func_5b41e0_byte(b0 + nz * col[a * 4 + 2], fMax);
+            rec->rgba[1][0] = Func_5b41e0_byte(col[b * 4] * nx + r0, fMax);
+            rec->rgba[1][1] = Func_5b41e0_byte(col[b * 4 + 1] * ny + g0, fMax);
+            rec->rgba[1][2] = Func_5b41e0_byte(col[b * 4 + 2] * nz + b0, fMax);
+            rec->rgba[2][0] = Func_5b41e0_byte(r0 + col[c * 4] * nx, fMax);
+            rec->rgba[2][1] = Func_5b41e0_byte(col[c * 4 + 1] * ny + g0, fMax);
+            rec->rgba[2][2] = Func_5b41e0_byte(b0 + col[c * 4 + 2] * nz, fMax);
 
-            f[9] = uv[a * 2];
-            f[10] = uv[a * 2 + 1];
-            f[11] = uv[b * 2];
-            f[12] = uv[b * 2 + 1];
-            f[13] = uv[c * 2];
-            f[14] = uv[c * 2 + 1];
+            rec->uv[0] = uv[a * 2];
+            rec->uv[1] = uv[a * 2 + 1];
+            rec->uv[2] = uv[b * 2];
+            rec->uv[3] = uv[b * 2 + 1];
+            rec->uv[4] = uv[c * 2];
+            rec->uv[5] = uv[c * 2 + 1];
 
             grp->numTris += 1;
         }
@@ -637,7 +634,7 @@ void CBreakObject::Func_5b4850() {
             do {
                 iVar1 = (intptr_t)piece->material;
                 if (iVar1 != 0) {
-                    RwTextureDestroy((RwTexture *)((int*)(iVar1)));
+                    RwTextureDestroy((RwTexture *)piece->material);
                     piece->material = 0;
                 }
                 iVar1 = (intptr_t)piece->tris;
@@ -658,7 +655,6 @@ void CBreakObject::Func_5b4850() {
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* normalArg, float param_5) {
     CBreakPiece* param_2 = piece;
-    float* param_4 = (float*)normalArg;
     float fVar1;
     float fVar2;
     int iVar3;
@@ -688,12 +684,12 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     float local_10;
     float local_c;
 
-    fVar1 = piece->speed.x * *param_4 + piece->speed.y * param_4[1] +
-            piece->speed.z * param_4[2];
+    fVar1 = piece->speed.x * normalArg->x + piece->speed.y * normalArg->y +
+            piece->speed.z * normalArg->z;
     fVar1 = (fVar1 + fVar1) * gBranchDraft_94353c;
-    local_14 = piece->speed.x - fVar1 * *param_4;
-    local_10 = piece->speed.y - param_4[1] * fVar1;
-    local_c = piece->speed.z - fVar1 * param_4[2];
+    local_14 = piece->speed.x - fVar1 * normalArg->x;
+    local_10 = piece->speed.y - normalArg->y * fVar1;
+    local_c = piece->speed.z - fVar1 * normalArg->z;
     iVar3 = DraftCall_00853e0c();
     local_20 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
@@ -779,13 +775,13 @@ LAB_005b4a9c:
 void CBreakObject::Func_5b4f20(char drawPass) {
     if (drawPass != pass || numPieces <= 0)
         return;
-    int curTex = 0;
+    void* curTex = 0;
     for (int i = 0; i < numPieces; i++) {
         CBreakPiece* p = &pieces[i];
-        int tex = p->material ? *(int*)p->material : 0;
+        void* tex = p->material ? *p->material : 0;
         if (curTex != tex) {
             FxRenderEnd();
-            FxRenderBegin((void*)tex, 0, 1);
+            FxRenderBegin(tex, 0, 1);
             curTex = tex;
         }
         if (tex == 0 && curTex == 0) {
@@ -797,15 +793,15 @@ void CBreakObject::Func_5b4f20(char drawPass) {
             int k = brightAlpha ? p->life * 8 : p->life * 2; // alpha per frame of life, x4 when brightAlpha
             unsigned char alpha = (unsigned char)(k > 0xff ? 0xff : k);
             for (int t = 0; t < (int)p->numTris; t++) {
-                unsigned char* tri = (unsigned char*)p->tris + t * 0x48;
+                CBreakTriangle* tri = p->tris + t;
                 float tv[9];
                 RwV3dTransformPoints((CVector*)tv, (const RwV3d *)tri, 3, (const RwMatrix *)p);
-                float* uv = (float*)(tri + 0x24);
+                float* uv = tri->uv;
                 FxRenderAddTri(tv[0], tv[1], tv[2], tv[3], tv[4], tv[5], tv[6], tv[7], tv[8],
                                uv[0], uv[1], uv[2], uv[3], uv[4], uv[5],
-                               tri[0x3c], tri[0x3d], tri[0x3e], alpha,
-                               tri[0x40], tri[0x41], tri[0x42], alpha,
-                               tri[0x44], tri[0x45], tri[0x46], alpha);
+                               tri->rgba[0][0], tri->rgba[0][1], tri->rgba[0][2], alpha,
+                               tri->rgba[1][0], tri->rgba[1][1], tri->rgba[1][2], alpha,
+                               tri->rgba[2][0], tri->rgba[2][1], tri->rgba[2][2], alpha);
             }
         }
     }

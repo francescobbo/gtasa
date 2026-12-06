@@ -27,7 +27,7 @@ CTaskSimpleCarCloseDoorFromInside::~CTaskSimpleCarCloseDoorFromInside() {
         field_10->CleanUpOldReference((CEntity**)&field_10);
     }
     if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         return;
     }
 }
@@ -61,8 +61,8 @@ bool CTaskSimpleCarCloseDoorFromInside::ProcessPed(CPed* p) {
         StartAnim_670850(ped);
     }
     CVehicleAnimGroup* ag = &gVehicleAnimGroups[field_10->m_pHandlingData[0xde]];
-    int group = ag->Func_71e250(((CAnimBlendAssociation*)field_c)->animId);
+    int group = ag->Func_71e250(field_c->animId);
     typedef void(__thiscall * Vfunc28Float)(CVehicle*, CPed*, int, int, int, float);
-    ((Vfunc28Float)(*(void***)field_10)[28])(field_10, ped, field_14, group, ((CAnimBlendAssociation*)field_c)->animId, ((CAnimBlendAssociation*)field_c)->currentTime);
+    ((Vfunc28Float)(*(void***)field_10)[28])(field_10, ped, field_14, group, field_c->animId, field_c->currentTime);
     return false;
 }

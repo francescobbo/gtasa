@@ -646,13 +646,13 @@ bool Func_6f1e60(float param_1, float param_2, float param_3, int* param_4) {
         if (iVar1 == 0) {
             break;
         }
-        CVehicle* b = iVar1;
+        CBoat* b = (CBoat*)iVar1;
         unsigned short count = ((CBoat*)iVar1)->m_NumWakeCoords;
         for (int local_c = 0; local_c < (int)count; local_c++) {
             float fVar2 = (float)local_c * gDf_94a628 +
                           (gDf_94a624 - ((CBoat*)iVar1)->m_WakePtCounters[local_c]) * gDf_94a62c + param_3;
-            if (fabsf(*(float*)((char*)b + 0x648 + local_c * 8) - param_1) < fVar2 &&
-                fabsf(*(float*)((char*)b + 0x64c + local_c * 8) - param_2) < fVar2) {
+            if (fabsf(b->m_WakeCoords[local_c][0] - param_1) < fVar2 &&
+                fabsf(b->m_WakeCoords[local_c][1] - param_2) < fVar2) {
                 param_4[local_5] = (intptr_t)iVar1;
                 local_5 = 1;
                 break;
@@ -750,7 +750,7 @@ void CBoat::PruneWakeTrail() {
             return;
         }
     }
-    *(unsigned int*)((char*)param_1 + 0x748 + (unsigned int)uVar2 * 4) = 0;
+    param_1->m_WakePtCounters[(unsigned int)uVar2] = 0.0f;
     this->m_NumWakeCoords = uVar2;
     return;
 }
@@ -768,7 +768,7 @@ extern float g_8a1f7c;           // 0x8a1f7c
 extern float g_8a1f80;           // 0x8a1f80
 
 // 0x6f1f80
-long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char* param_4, short param_5, char param_6) {
+long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoat* param_4, short param_5, char param_6) {
     int iVar1 = param_5 * 2;
     (void)param_3;
     if (param_6 == 0) {
@@ -779,18 +779,18 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char
     }
     float fVar6 = g_94a62c;
     float fVar5 = g_94a628;
-    if (*(unsigned short*)(param_4 + 0x644) != 0) {
+    if (param_4->m_NumWakeCoords != 0) {
         int i = 0;
         do {
-            float fVar4 = (float)i * fVar5 + (g_94a624 - *(float*)(param_4 + 0x748 + i * 4)) * fVar6;
+            float fVar4 = (float)i * fVar5 + (g_94a624 - param_4->m_WakePtCounters[i]) * fVar6;
             fVar4 = fVar4 * fVar4;
-            float fVar3 = *(float*)(param_4 + 0x648 + i * 8) - param_1;
-            float fVar2 = *(float*)(param_4 + 0x64c + i * 8) - param_2;
+            float fVar3 = param_4->m_WakeCoords[i][0] - param_1;
+            float fVar2 = param_4->m_WakeCoords[i][1] - param_2;
             fVar2 = fVar3 * fVar3 + fVar2 * fVar2;
             if (fVar2 < fVar4) {
                 // the inside of a hit circle: distance from the point, scaled by the slot's ramp
                 *(short*)(g_ca895c + iVar1) = 0;
-                fVar5 = (g_94a624 - *(float*)(param_4 + 0x748 + i * 4)) * g_ca8968 + sqrtf(fVar2) * g_94a630;
+                fVar5 = (g_94a624 - param_4->m_WakePtCounters[i]) * g_ca8968 + sqrtf(fVar2) * g_94a630;
                 if (fVar5 <= 1.0f) return 1.0L - fVar5;
                 return 0.0L;
             }
@@ -811,7 +811,7 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char
             }
             if (store) *(short*)(g_ca895c + iVar1) = v;
             i++;
-        } while (i < (int)*(unsigned short*)(param_4 + 0x644));
+        } while (i < (int)param_4->m_NumWakeCoords);
     }
     return 0.0L;
 }
@@ -891,7 +891,7 @@ void CBoat::PreRender() {
 // 0x6f31d0
 void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) {
     CBoat* param_1 = this;
-    WorldRemove((CEntity*)(((int*)param_1)));
+    WorldRemove(param_1);
     if (this->m_matrix == 0) {
         m_placement.x = param_2;
         m_placement.y = param_3;
@@ -910,7 +910,7 @@ void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) 
     this->m_turnSpeed[0] = 0.0f;
     this->m_turnSpeed[1] = 0.0f;
     this->m_turnSpeed[2] = 0.0f;
-    WorldAdd((CEntity*)(((int*)param_1)));
+    WorldAdd(param_1);
     return;
 }
 
@@ -991,7 +991,7 @@ void CBoat::ProcessControl() {
     }
 
     CPed* player = (CPed*)(FindPlayerPed(-1));
-    void* pv = ((char*)player) ? (void*)player->m_playerData : nullptr;
+    void* pv = (player) ? (void*)player->m_playerData : nullptr;
 
     ((CVehicle*)this)->UpdateClumpAlpha();
     ((CVehicle*)this)->ProcessCarAlarm();
@@ -1099,13 +1099,13 @@ void CBoat::BlowUpCar(int a0, int a1) {
     obj->m_elasticity = g_8a2564;
     obj->m_buoyancyConstant = g_8bc5c0;
     (*(unsigned short*)0xc41b10)++;
-    *((char*)obj + 0x13c) = 3;
+    obj->m_objectType = 3;
     obj->SetIsStatic(0);
     obj->m_objectFlags &= 0xfffffffeu;
     obj->m_removalTime = g_c0fd74 + 0x4e20;
-    *(int*)((char*)obj + 0x44) = *(int*)&m_moveSpeed[0];
-    *(int*)((char*)obj + 0x48) = *(int*)&m_moveSpeed[1];
-    *(int*)((char*)obj + 0x4c) = (*(int*)&m_moveSpeed[2]);
+    obj->m_moveSpeed[0] = m_moveSpeed[0];
+    obj->m_moveSpeed[1] = m_moveSpeed[1];
+    obj->m_moveSpeed[2] = m_moveSpeed[2];
 
     // approximate branch: the x87 test against frame +0x28 picks one of two constants
     CMatrixLink* frm = m_matrix;
@@ -1200,14 +1200,14 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CVehicle::SetModelIndex(model);
     for (int off = 0x5b0; off <= 0x5dc; off += 4) *(int*)((char*)p + off) = 0;
 
-    BikeClumpNodes((intptr_t)this->m_rwObject, (uintptr_t)((char*)p + 0x5b0));
+    BikeClumpNodes((intptr_t)this->m_rwObject, (uintptr_t)p->m_BoatNodes);
 
     tHandlingData* e = &((CHandlingMgr*)0xcaca10)->m_aVehicleHandling[kind];
     p->m_pHandling = e;
     this->m_nHandlingFlags = e->m_nHandlingFlags;
     this->m_pFlyingHandlingData = ((CHandlingMgr*)0xcaca10)->Func_6f88f0(kind);
     this->m_BoatHandling = ((CHandlingMgr*)0xcaca10)->Func_6f8920(kind);
-    mi->ChooseVehicleColour((char*)p + 0x434, (char*)p + 0x435, (char*)p + 0x436, (char*)p + 0x437, 1);
+    mi->ChooseVehicleColour((char*)&p->m_nPrimaryColor, (char*)&p->m_nSecondaryColor, (char*)&p->m_nTertiaryColor, (char*)&p->m_nQuaternaryColor, 1);
 
     this->m_mass = e->m_fMass;
     this->m_turnMass = (float)(e->m_fTurnMass * g_8a1dd0);

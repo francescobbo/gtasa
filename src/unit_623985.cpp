@@ -13,6 +13,7 @@
 #include "ColPoint.h"
 #include "Weapon.h"
 #include "Vehicle.h"
+#include "Bike.h"
 #include "PlayerPed.h"
 #include "Pool.h"
 #include "StaticObjects.h"
@@ -74,8 +75,8 @@ void CPedIntelligence::ProcessFirst() {
     if (ped->m_nPedFlags & 0x100) {
         CVehicle* v = ped->m_pVehicle;
         if (v && v->m_nVehicleType == 9) {
-            ((char*)v)[0x7b4] = 0;
-            ((char*)m_pPed->m_pVehicle)[0x7b5] = 0;
+            ((CBike*)v)->m_nFixLeftHand = 0;
+            ((CBike*)m_pPed->m_pVehicle)->m_nFixRightHand = 0;
         }
     }
     m_pPed->field_478 &= ~0x10000u;
@@ -456,7 +457,7 @@ CEntity* Func_624b60(CPed* ped) {
     if (!e)
         return 0;
     CVehicle* veh = (CVehicle*)e; // TestSphereAgainstWorld finds vehicles here (comment above)
-    if (veh->m_nVehicleSubType == 0 && !(*((unsigned char*)e + 0x429) & 4))
+    if (veh->m_nVehicleSubType == 0 && !(veh->m_vehicleFlagBytes[1] & 4))
         return e;
     return ProcessColModels_417140(ped->m_matrix, gModelInfos[ped->m_modelIndex]->m_pColModel, e->m_matrix,
                                    gModelInfos[e->m_modelIndex]->m_pColModel, g_c97ff0_624, 0, 0, false)

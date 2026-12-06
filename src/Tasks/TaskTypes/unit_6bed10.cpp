@@ -559,7 +559,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
         return finish();
     }
     if (b == 1 && m_ShotWhizzingCounter >= 0 && c != nullptr && VCall_6bed10(c, 1) == 0x31 &&
-        *(short*)((char*)c + 0xe) == 0x137 && VCall_6bed10(c, 10) != 0)
+        ((CEventEditableResponse*)c)->field_e == 0x137 && VCall_6bed10(c, 10) != 0)
         return finish();
     short taskType14 = m_MoveAnim ? m_MoveAnim->animId : 0;
     if (((intptr_t)m_MoveAnim) == 0 || (taskType14 != 0x39 && taskType14 != 0x3b)) {

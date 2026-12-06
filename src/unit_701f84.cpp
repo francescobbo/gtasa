@@ -131,7 +131,7 @@ static void CreateAircraft_702() {
         h->m_typeStatus = ((char)h->m_typeStatus & 7) | 0x18;
         WorldAdd(h);
         h->field_9b4 = angle;
-        ((char*)h)[0x3ba] = 0x26;
+        h->m_autoPilot.m_nCarMission = 0x26;
         h->m_fMaxAltitude = speed;
         h->m_fMinAltitude = speed;
         float sy = (float)(sinf(angle) * 0.6666666865348816);
@@ -139,7 +139,7 @@ static void CreateAircraft_702() {
         ((CPhysical*)h)->SetMoveSpeed(sx, sy, 0.0f);
         h->m_vehicleLowerFlagBytes[0] |= 0x40;
         h->m_nExtendedRemovalRange = 0xff;
-        ((char*)h)[0x3d0] = 0x32;
+        h->m_autoPilot.m_nCruiseSpeed = 0x32;
         ((CVehicle*)h)->Func_41cc90(1);
         int r = rand() % 2;
         if (r == 0) {
@@ -195,7 +195,7 @@ static void CreateAircraft_702() {
         WorldAdd(pl);
         pl->field_9b4 = angle;
         pl->field_9b8 = angle;
-        ((char*)pl)[0x3ba] = 0x24;
+        pl->m_autoPilot.m_nCarMission = 0x24;
         pl->m_maxAltitude = speed;
         pl->m_minAltitude = speed;
         float sy = (float)(sinf(angle) * 0.6666666865348816);
@@ -210,7 +210,7 @@ static void CreateAircraft_702() {
                 pl->m_flags &= ~1u;
         }
         if (gPlaneModel_cb9184 == 0x208) {
-            ((char*)pl)[0x3ba] = 0x3b;
+            pl->m_autoPilot.m_nCarMission = 0x3b;
             pl->m_wMiscComponentAngle = 0;
         }
         pl->SetGearUp();

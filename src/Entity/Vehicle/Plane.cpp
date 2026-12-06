@@ -443,8 +443,8 @@ void CPlane::ProcessControlInputs(int a0) {
     CPlane* s = this;
     float fVar1 = g_c0fd50;
     float fVar2, fVar3, local_c;
-    CPlane* m = (CPlane*)(intptr_t)s->m_matrix;
-    fVar2 = *(float*)((char*)m + 0x18) * s->m_moveSpeed[2] + m->m_placement.heading * s->m_moveSpeed[0] + *(float*)((char*)m + 0x14) * s->m_moveSpeed[1];
+    CMatrixLink* m = s->m_matrix;
+    fVar2 = m->up.z * s->m_moveSpeed[2] + m->up.x * s->m_moveSpeed[0] + m->up.y * s->m_moveSpeed[1];
     short s7;
     if (g_bfc063 == 0 || g_cb92d3 == 0) {
         g_cb92d4 = 0;
@@ -1055,7 +1055,7 @@ void CPlane::BlowUpCar(int param_2, int) {
             if (h)
                 *(int*)((char*)h + 0x474) |= 2;
         }
-        *(int*)((char*)p + 0x1c) &= 0xffffff7e;
+        p->m_flags &= 0xffffff7e;
         p->m_moveSpeed[2] = 0.0f;
         p->m_moveSpeed[1] = 0.0f;
         p->m_moveSpeed[0] = 0.0f;
@@ -1089,8 +1089,8 @@ void CPlane::BlowUpCar(int param_2, int) {
     p->m_bombFlags &= 0xf8;
     p->m_fHealth = 0.0f;
     p->m_wBombTimer = 0;
-    int* v = (int*)(iVar3 != 0 ? (char*)((char*)iVar3 + 0x30) : (char*)p + 4);
-    gCamera.CamShake(g_8a2290, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2]);
+    CVector* v = iVar3 != 0 ? &iVar3->pos : p->m_placement.GetPos();
+    gCamera.CamShake(g_8a2290, v->x, v->y, v->z);
     Func_70bd20();
     p->m_vehicleFlagBytes[0] &= 0xaf;
     p->m_bombFlags &= 0xe7;
@@ -1109,9 +1109,9 @@ void CPlane::BlowUpCar(int param_2, int) {
     g_bff250.StartFire((CPhysical*)iVar4, (CEntity*)this, g_8a38d4, 1, 7000, 0);
     CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)this, 0);
     iVar5 = (intptr_t)p->m_matrix;
-    v = (int*)(iVar5 != 0 ? (char*)(iVar5 + 0x30) : (char*)p + 4);
+    v = iVar5 != 0 ? &p->m_matrix->pos : p->m_placement.GetPos();
     unsigned int uVar7 = (p->m_modelIndex == 0x1d0) ? 0xc : 7;
-    AddExplosion((CEntity*)(intptr_t)this, (CEntity*)(intptr_t)(intptr_t)iVar4, (int)uVar7, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2], 0, 1, g_8a1dc8, 0);
+    AddExplosion((CEntity*)(intptr_t)this, (CEntity*)(intptr_t)(intptr_t)iVar4, (int)uVar7, v->x, v->y, v->z, 0, 1, g_8a1dc8, 0);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

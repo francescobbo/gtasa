@@ -1184,46 +1184,44 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
     RwFrameForAllChildren(parent, (RwFrameCallBack)RemoveUpgradeFrame_70d, &flags);
     CBaseModelInfo* modelInfo = gModelInfos[model];
     unsigned copy = flags;
-    typedef void*(__thiscall * CreateAtomic)(void*);
-    RpAtomic* atomic = (RpAtomic*)(*(CreateAtomic*)(*(char**)modelInfo + 0x2c))(((char*)modelInfo));
+    RpAtomic* atomic = (RpAtomic*)modelInfo->CreateInstance();
     modelInfo->AddRef();
-    char* oldFrame;
-    oldFrame = *(char**)((char*)atomic + 4);
+    RwFrame* oldFrame;
+    oldFrame = atomic->parent;
     RpClumpAddAtomic((RpClump *)this->m_rwObject, atomic);
     RpAtomicSetFrame(atomic, parent);
-    RwFrameDestroy((RwFrame *)oldFrame);
+    RwFrameDestroy(oldFrame);
     SetUpgradeAtomicFlags(atomic, copy & 0xfffffffc);
     AddUpgradeAtomicFlags(atomic, 1);
     unsigned char alpha = 0;
-    RpGeometryForAllMaterials((RpGeometry *)(*(void**)((char*)atomic + 0x18)), (RpMaterialCallBack)HasAlphaMaterialCB_4d1a40, &alpha);
+    RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)HasAlphaMaterialCB_4d1a40, &alpha);
     SetAtomicRenderCB(atomic, alpha ? RenderVehicleHiDetailAlpha_7685e0 : RenderVehicleHiDetail_7679e0);
     Func_4d2be0(atomic, 0);
     gCreatingDamaged = 0;
     if (node == 19) {
         if (vehicle->m_pHandling->m_nModelFlags & 0x2000) {
             RpAtomic* atomic2 = CreateReplacementAtomic(modelInfo, parent, flags, false, true);
-            char* frame = *(char**)((char*)atomic2 + 4);
-            *(float*)(frame + 0x40) = (float)(parent->modelling.pos.x * -2.0);
-            RwMatrixUpdate((RwMatrix *)(frame + 0x10));
+            RwFrame* frame = atomic2->parent;
+            frame->modelling.pos.x = (float)(parent->modelling.pos.x * -2.0);
+            RwMatrixUpdate(&frame->modelling);
         }
     } else if (node == 12 || node == 13) {
         CVehicleModelInfo* vehicleModel = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
         ReplaceClumpPlates_732d20(this->m_rwObject, vehicleModel->m_pPlateMaterial, (unsigned char)(char)vehicleModel->m_nPlateType);
     }
-    typedef void*(__thiscall * GetDamaged)(void*);
-    if ((*(GetDamaged*)(*(char**)modelInfo + 8))(((char*)modelInfo))) {
+    if (modelInfo->AsDamageAtomicModelInfoPtr()) {
         model = (int)flags;
         gCreatingDamaged = 1;
-        atomic = (RpAtomic*)(*(CreateAtomic*)(*(char**)modelInfo + 0x2c))(((char*)modelInfo));
+        atomic = (RpAtomic*)modelInfo->CreateInstance();
         modelInfo->AddRef();
-        oldFrame = *(char**)((char*)atomic + 4);
+        oldFrame = atomic->parent;
         RpClumpAddAtomic((RpClump *)this->m_rwObject, atomic);
         RpAtomicSetFrame(atomic, parent);
-        RwFrameDestroy((RwFrame *)oldFrame);
+        RwFrameDestroy(oldFrame);
         SetUpgradeAtomicFlags(atomic, model & 0xfffffffc);
         AddUpgradeAtomicFlags(atomic, 2);
         alpha = 0;
-        RpGeometryForAllMaterials((RpGeometry *)(*(void**)((char*)atomic + 0x18)), (RpMaterialCallBack)HasAlphaMaterialCB_4d1a40, &alpha);
+        RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)HasAlphaMaterialCB_4d1a40, &alpha);
         SetAtomicRenderCB(atomic, alpha ? RenderVehicleHiDetailAlpha_7685e0 : RenderVehicleHiDetail_7679e0);
         Func_4d2be0(atomic, 0);
         gCreatingDamaged = 0;
@@ -7865,7 +7863,7 @@ void CVehicle::DoBoatSplashes(float param_2) {
     float fVar1;
     char cVar2;
     CVector* pfVar3;
-    int iVar4;
+    CColModel* colModel;
     float* pfVar5;
     CMatrix* matx; // this->m_matrix (the matrix sites of this function)
     unsigned char bVar6;
@@ -7964,11 +7962,11 @@ void CVehicle::DoBoatSplashes(float param_2) {
                 local_10 = *pfVar5;
                 local_c = pfVar5[1];
                 local_8 = pfVar5[2];
-                iVar4 = (intptr_t)((CEntity*)((intptr_t)this))->GetColModel();
-                local_50 = *(float*)(iVar4 + 0xc);
+                colModel = (CColModel*)((CEntity*)((intptr_t)this))->GetColModel();
+                local_50 = colModel->m_vecMax.x;
                 param_2 = g_8a1f90;
-                local_4c = *(float*)(iVar4 + 0x10);
-                local_48 = *(unsigned int*)(iVar4 + 0x14);
+                local_4c = colModel->m_vecMax.y;
+                local_48 = *(unsigned int*)((char*)colModel + 0x14);
                 local_1c = 0.0;
                 if (this->m_modelIndex == 0x1cc) {
                     param_2 = g_94bbd8;
@@ -8841,27 +8839,22 @@ template bool ObjectPool<CVehiclePoolSlot>::IsValidPointer(CVehiclePoolSlot*);
 
 // 0x71d280
 int DraftFunc_70ad60_71d280(unsigned int param_1, int param_2) {
-    unsigned char bVar1;
     int iVar2;
-    int* piVar3;
+    ObjectPool<CVehiclePoolSlot>* piVar3;
     int iVar4;
     int iVar5;
-    unsigned char* pbVar6;
 
-    piVar3 = ((int*)gVehiclePool);
+    piVar3 = gVehiclePool;
     iVar4 = param_2 >> 8;
-    iVar2 = *piVar3;
+    iVar2 = (intptr_t)piVar3->objects;
     int result = iVar4 * 0xa18 + iVar2;
-    *(unsigned char*)(piVar3[1] + iVar4) = *(unsigned char*)(piVar3[1] + iVar4) & 0x7f;
-    pbVar6 = (unsigned char*)(piVar3[1] + iVar4);
-    *pbVar6 = *pbVar6 ^ (*pbVar6 ^ (unsigned char)param_2) & 0x7f;
+    piVar3->flags[iVar4].free = 0;
+    piVar3->flags[iVar4].id = (unsigned char)param_2;
     iVar5 = 0;
-    piVar3[3] = 0;
-    bVar1 = *(unsigned char*)piVar3[1];
-    while ((bVar1 & 0x80) == 0) {
+    piVar3->firstFree = 0;
+    while (!piVar3->flags[iVar5].free) {
         iVar5 = iVar5 + 1;
-        piVar3[3] = iVar5;
-        bVar1 = *(unsigned char*)(piVar3[1] + iVar5);
+        piVar3->firstFree = iVar5;
     }
     return result;
 }
@@ -9025,7 +9018,7 @@ void CVehicle::Func_71d8c0() {
             *local_c = -1;
             iVar6 = gModelInfos[uVar7];
             local_8 = -1;
-            cVar1 = ((CVehicle*)((int)(intptr_t)param_1))->SetVehicleUpgradeFlags(uVar7, iVar6->m_nFlags >> 10 & 0x1f, &local_8);
+            cVar1 = param_1->SetVehicleUpgradeFlags(uVar7, iVar6->m_nFlags >> 10 & 0x1f, &local_8);
             if (cVar1 == '\0') {
                 sVar2 = gUpgradeLinks.FindOtherUpgrade(uVar7);
                 local_18 = (int)sVar2;
@@ -9033,7 +9026,7 @@ void CVehicle::Func_71d8c0() {
                 uVar8 = uVar3 >> 10 & 0x1f;
                 if ((uVar3 & 0x100) == 0) {
                     local_8 = param_1->GetUpgrade(uVar8);
-                    ((CVehicle*)((int)(intptr_t)param_1))->AddUpgrade(uVar7, uVar8);
+                    param_1->AddUpgrade(uVar7, uVar8);
                 } else {
                     uVar4 = GetFrameById(((void*)param_1->m_rwObject), uVar8);
                     local_1c = 0;
@@ -9044,13 +9037,13 @@ void CVehicle::Func_71d8c0() {
                     } else {
                         local_8 = GetAtomicModel((void*)local_1c);
                     }
-                    ((CVehicle*)((int)(intptr_t)param_1))->AddReplacementUpgrade(uVar7, uVar8);
+                    param_1->AddReplacementUpgrade(uVar7, uVar8);
                     if (uVar8 == 2) {
                         local_14 = *(unsigned int*)(((char*)gModelInfos[param_1->m_modelIndex]) + 0x40);
                         *(unsigned int*)((char*)param_1 + 0x458) = local_14;
-                        ((CVehicle*)((int)(intptr_t)param_1))->AddReplacementUpgrade(uVar7, 5);
-                        ((CVehicle*)((int)(intptr_t)param_1))->AddReplacementUpgrade(uVar7, 4);
-                        ((CVehicle*)((int)(intptr_t)param_1))->AddReplacementUpgrade(uVar7, 7);
+                        param_1->AddReplacementUpgrade(uVar7, 5);
+                        param_1->AddReplacementUpgrade(uVar7, 4);
+                        param_1->AddReplacementUpgrade(uVar7, 7);
                         if (param_1->m_nVehicleSubType == 0) {
                             if (uVar7 == gModelId_93ffe4) {
                                 param_1->m_nHandlingFlags = param_1->m_nHandlingFlags | 0x100000;
@@ -9063,9 +9056,9 @@ void CVehicle::Func_71d8c0() {
                 if (local_18 != -1) {
                     uVar3 = gModelInfos[local_18]->m_nFlags >> 10 & 0x1f;
                     if ((gModelInfos[local_18]->m_nFlags & 0x100) == 0) {
-                        ((CVehicle*)((int)(intptr_t)param_1))->AddUpgrade(local_18, uVar3);
+                        param_1->AddUpgrade(local_18, uVar3);
                     } else {
-                        ((CVehicle*)((int)(intptr_t)param_1))->AddReplacementUpgrade(local_18, uVar3);
+                        param_1->AddReplacementUpgrade(local_18, uVar3);
                     }
                 }
             }

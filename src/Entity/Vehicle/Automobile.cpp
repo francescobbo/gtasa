@@ -1367,7 +1367,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(char a0) {
         if (fire) {
             CVector off = ((CVehicleModelInfo*)gModelInfos[m_modelIndex])->m_pVehicleStruct->m_avDummyPos[7];
             RwObject* rw = m_rwObject;
-            if (rw && (char*)rw->parent + 0x10) {
+            if (rw && &rw->parent->modelling) {
                 RwMatrix_fx* mat = &rw->parent->modelling;
                 if (fire == 1)
                     m_pFireParticle = gFxManager.CreateFxSystemByName("fire_car", &off, mat, 0);
@@ -5549,11 +5549,11 @@ void CAutomobile::ProcessHarvester() {
     float speed2d = (float)sqrt(this->m_moveSpeed[0] * this->m_moveSpeed[0] + this->m_moveSpeed[1] * this->m_moveSpeed[1]);
     if (speed2d > d6c_8bc340) {
         if ((gFrameCounter & 1) == 0) {
-            int* pool = (int*)gObjectPool;
-            int cnt = pool[2];
+            ObjectPool<CCutsceneObject>* pool = gObjectPool;
+            int cnt = pool->size;
             for (int i = cnt - 1; i >= 0; --i) {
-                if ((*(unsigned char*)(i + pool[1]) & 0x80) == 0) {
-                    CObject* obj = (CObject*)(pool[0] + i * 0x19c);
+                if (!pool->flags[i].free) {
+                    CObject* obj = (CObject*)&pool->objects[i];
                     if (obj != 0) {
                         short mid = obj->m_modelIndex;
                         if (mid == (short)gModelC || mid == (short)gModelId_93ff80) {
@@ -5581,13 +5581,13 @@ void CAutomobile::ProcessHarvester() {
                 }
             }
         } else {
-            int* pool = (int*)gPedPool;
-            int cnt = pool[2];
+            ObjectPool<CPed>* pool = gPedPool;
+            int cnt = pool->size;
             for (int i = cnt - 1; i >= 0; --i) {
-                if ((*(unsigned char*)(i + pool[1]) & 0x80) == 0) {
-                    int* ped = (int*)(pool[0] + i * 0x7c4);
-                    if (ped != 0 && !((CPed*)ped)->IsPlayer()) {
-                        float* ppos = ped[5] ? (float*)(ped[5] + 0x30) : (float*)(ped + 1);
+                if (!pool->flags[i].free) {
+                    CPed* ped = &pool->objects[i];
+                    if (ped != 0 && !ped->IsPlayer()) {
+                        float* ppos = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
                         float* mypos = &GetPosition()->x;
                         float dx = ppos[0] - mypos[0];
                         float dy = ppos[1] - mypos[1];
@@ -5632,34 +5632,34 @@ void CAutomobile::ProcessHarvester() {
             case 6: modelId = d6c_93ff78; break;
         }
         if (GetIsOnScreenComplex() && modelId >= 0) {
-            int* obj = (int*)new CObject(modelId, true);
-            ((CObject*)obj)->SetMatrix_560620(m);
-            ((CObject*)obj)->SetPosnV(&pos);
-            *(float*)(obj + 0x11) = vel.x;
-            *(float*)(obj + 0x12) = vel.y;
-            *(float*)(obj + 0x13) = vel.z;
+            CObject* obj = new CObject(modelId, true);
+            obj->SetMatrix_560620(m);
+            obj->SetPosnV(&pos);
+            obj->m_moveSpeed[0] = vel.x;
+            obj->m_moveSpeed[1] = vel.y;
+            obj->m_moveSpeed[2] = vel.z;
             float r1 = (float)DraftCall_00853e0c() / (float)g_8a1f20;
             float r2 = (float)DraftCall_00853e0c() / (float)g_8a1f20;
             float r3 = (float)DraftCall_00853e0c() / (float)g_8a1f20;
-            *(unsigned char*)(obj + 0x4f) = 3;
+            obj->m_objectType = 3;
             float f1 = (float)d6c_8a2538;
             float f2 = (float)d6c_8a4008;
-            *(float*)(obj + 0x14) = r3 * f1 - f2;
-            *(float*)(obj + 0x15) = r2 * f1 - f2;
-            *(float*)(obj + 0x16) = r1 * f1 - f2;
-            if (obj[6] != 0) {
-                void* rwMat = (void*)(*(int*)(obj[6] + 4) + 0x10);
-                if (obj[5] == 0) {
-                    ((CSimpleTransform*)((char*)obj + 4))->UpdateRwMatrix((RwMatrix*)rwMat); // the placement at +4 (0x560070 reads this+0xc)
+            obj->m_turnSpeed[0] = r3 * f1 - f2;
+            obj->m_turnSpeed[1] = r2 * f1 - f2;
+            obj->m_turnSpeed[2] = r1 * f1 - f2;
+            if (obj->m_rwObject != 0) {
+                RwMatrix* rwMat = &obj->m_rwObject->parent->modelling;
+                if (obj->m_matrix == 0) {
+                    obj->m_placement.UpdateRwMatrix(rwMat); // the placement at +4 (0x560070 reads this+0xc)
                 } else {
-                    ((CMatrix*)obj[5])->UpdateRwMatrix((RwMatrix*)rwMat);
+                    obj->m_matrix->UpdateRwMatrix(rwMat);
                 }
             }
-            ((CObject*)obj)->UpdateRwFrame();
+            obj->UpdateRwFrame();
             typedef void(__thiscall * Vfn4)(void*, int);
             (*(Vfn4*)(*(int*)obj + 0x10))(obj, 0);
             gNumTempObjects++;
-            WorldAdd((CEntity*)obj);
+            WorldAdd(obj);
         }
         this->m_harvesterParticleCounter--;
         if (BloodOn() && (this->m_harvesterParticleCounter % 3) == 0) {
@@ -6496,7 +6496,7 @@ void CAutomobile::BlowUpCar(int a0, int a1) {
     gFireManager.StartFire((CPhysical*)this, (CEntity*)a0, 0.8f, 1, 7000, 0);
     CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)this, 0);
     CMatrix* m = m_matrix;
-    pos = m ? (float*)&m->pos : (float*)&m_placement;
+    pos = m ? &m->pos.x : &m_placement.x;
     float spread = (this->m_nVehicleSubType == 0 || this->m_nVehicleSubType == 2) ? 0.75f : 0.1f;
     float* col = (float*)GetColModel();
     float rx = ((2.0f * spread) * ((float)DraftCall_00853e0c() / (float)32767.0) - spread) * col[3];

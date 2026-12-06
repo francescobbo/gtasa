@@ -1772,7 +1772,7 @@ static inline void* Func_61d310_4bb(CPed* ped) { return (ped)->GetIntelligence()
 static inline void* Func_4c1cf0_4bb(CPed* ped) { return (ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent(); }
 // 0x5539e0 ApplyMoveForce after a 2D push direction from `by` towards/away from `p` (0x451f20 normalises it)
 static void PushAway_4bb(CPed* p, CEntity* by, float k) {
-    float* pb = (char*)by->m_matrix ? (float*)((char*)by->m_matrix + 0x30) : &by->m_placement.x;
+    float* pb = (char*)by->m_matrix ? &by->m_matrix->pos.x : &by->m_placement.x;
     float* pp = (char*)p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
     CVector2D d;
     d.x = pb[0] - pp[0];
@@ -2361,8 +2361,8 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
     CPed* p = ped;
     CEntity* bike = field_38;
     if (((CVehicle*)bike)->m_nVehicleType == 9) {
-        *(float*)((char*)bike + 0x648) = 0.0f;
-        *(char*)((char*)bike + 0x5c8) = 0;
+        ((CBike*)bike)->m_leanAngle = 0.0f;
+        ((CBike*)bike)->m_bLeanMatrixCalculated = 0;
         ped->SetPositionInVehicle();
     }
     // the bike's heading (atan2(-forward.x, forward.y), else the placement's), turned round when upside down

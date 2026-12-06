@@ -16,6 +16,7 @@
 #include "VehicleModelInfo.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 #include "Ped.h"
 #include "Weapon.h"
 #include "Zone.h"
@@ -146,7 +147,7 @@ extern float gEvictBigScale; // 0x940134 (distance scale for entities with flag 
 int GetObjectFadeAlpha_766bb0(CBaseModelInfo* mi, CEntity* e, float dist) {
     float fade = 20.0f;
     float lod = g_bfc538 * mi->m_fDrawDistance;
-    float r = *(float*)((char*)mi->m_pColModel + 0x24) + gStreamRange;
+    float r = mi->m_pColModel->m_boundSphereRadius + gStreamRange;
     float d = r > lod ? lod : r;
     if (!e->m_lod) {
         float raw = mi->m_fDrawDistance;
@@ -617,15 +618,15 @@ int TestVehicleSphere_767(void* camera, const void* sphere);                    
 // 0x767140
 bool TestClumpVisibility(char* clump) {
     RwFrame* frame = ((RpClump*)clump)->object.parent;
-    char* model = *(char**)((char*)frame + gPlugin_94d880);
-    char* col = *(char**)(model + 0x14);
+    CBaseModelInfo* model = *(CBaseModelInfo**)((char*)frame + gPlugin_94d880);
+    CColModel* col = model->m_pColModel;
     struct {
         CVector center;
         float radius;
     } sphere;
-    sphere.radius = *(float*)(col + 0x24);
-    sphere.center = *(CVector*)(col + 0x18);
-    RwV3dTransformPoints(&sphere.center, &sphere.center, 1, (const RwMatrix *)(RwFrameGetLTM(((char*)frame))));
+    sphere.radius = col->m_boundSphereRadius;
+    sphere.center = col->m_boundSphereCenter;
+    RwV3dTransformPoints(&sphere.center, &sphere.center, 1, RwFrameGetLTM(frame));
     return TestVehicleSphere_767(g_d14054, &sphere) != 0;
 }
 
@@ -783,7 +784,7 @@ void RenderPedWeapons() {
         int type = ped->m_weapons[ped->m_currentWeaponSlot].type;
         char bone = type != 0x2e ? 0x18 : 3;
         void* h = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-        char* src = ((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + RpHAnimIDGetIndex((RpHAnimHierarchy *)h, bone) * 0x40;
+        RwMatrix* src = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + RpHAnimIDGetIndex((RpHAnimHierarchy *)h, bone);
         RwFrame* frame = ((RwObject*)ped->m_pWeaponObject)->parent;
         memcpy(&frame->modelling,src, 0x40);
         if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0x2e) {
@@ -795,7 +796,7 @@ void RenderPedWeapons() {
         RpClumpRender((RpClump *)ped->m_pWeaponObject);
         int t = ped->m_weapons[(signed char)ped->m_currentWeaponSlot].type;
         if ((GetWeaponInfo_7771e0(t, ped->GetCurrentWeaponSkill()))->flags >> 11 & 1) {
-            char* l = ((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + RpHAnimIDGetIndex((RpHAnimHierarchy *)h, 0x22) * 0x40;
+            RwMatrix* l = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + RpHAnimIDGetIndex((RpHAnimHierarchy *)h, 0x22);
             memcpy(&frame->modelling,l, 0x40);
             RwMatrixRotate(&frame->modelling,&gLeftGunAxis_94d8a8, 180.0f, (RwOpCombineType)1);
             RwMatrixTranslate(&frame->modelling,&gLeftGunOffset_94d89c, (RwOpCombineType)1);
@@ -822,12 +823,12 @@ void Func_768be0() {
 // queues the entity (with the default render callback and its distance) on sorted list 4 if it
 // is model 0x93ff7c, else list 3 (entity flag 0x100000) or 2; whether queued
 // 0x768c10
-bool AddToRenderList(char* e, float dist) {
+bool AddToRenderList(CEntity* e, float dist) {
     AlphaObjectInfo d;
     d.obj = e;
     d.callback = (void*)Func_767260;
     d.distance = dist;
-    if (*(short*)(e + 0x22) == gModelC) {
+    if (e->m_modelIndex == gModelC) {
         AlphaObjectInfo d4;
         d4.obj = e;
         d4.callback = (void*)Func_767260;
@@ -835,7 +836,7 @@ bool AddToRenderList(char* e, float dist) {
         if (gAlphaReallyDrawLastList.InsertSorted(&d4))
             return true;
     }
-    if (*(unsigned*)(e + 0x1c) & 0x100000)
+    if (e->m_flags & 0x100000)
         return gAlphaUnderwaterEntityList.InsertSorted(&d) != 0;
     return gAlphaEntityList.InsertSorted(&d) != 0;
 }

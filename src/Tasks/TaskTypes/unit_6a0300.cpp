@@ -99,10 +99,10 @@ int RandomRange(int lo, int hi); // 0x407320
 void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
     if (!m_bScanForStuff) return;
     CMatrixLink* tgt = ped->m_matrix;
-    char* src = tgt ? (char*)&tgt->pos : (char*)&ped->m_placement;
+    CVector* src = tgt ? &tgt->pos : ped->m_placement.GetPos();
     int ptrA = 0, ptrB = 0;
     float d = 0.0f;
-    bool ok = m_CurrIntGrp->FindClosestInteriorInfo(-1, *(float*)src, *(float*)(src + 4), *(float*)(src + 8), 2.0f, (char**)&ptrA, &ptrB, &d);
+    bool ok = m_CurrIntGrp->FindClosestInteriorInfo(-1, src->x, src->y, src->z, 2.0f, (char**)&ptrA, &ptrB, &d);
     if (!ok || (intptr_t)m_CurrIntInfo == ptrA) return;
     unsigned char kind = *(unsigned char*)ptrA;
     if (kind == 8) {
@@ -179,9 +179,9 @@ CTask* CTaskInteriorGoToInfo::CreateNextSubTask(CPed* ped) {
     }
     int* src = (int*)m_IntInfo;
     float tuple[3] = {*(float*)&src[1], *(float*)&src[2], *(float*)&src[3]};
-    char* p = ped->m_matrix ? (char*)&ped->m_matrix->pos : (char*)&ped->m_placement;
-    float dx = *(float*)p - tuple[0];
-    float dy = *(float*)(p + 4) - tuple[1];
+    CVector* p = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
+    float dx = p->x - tuple[0];
+    float dy = p->y - tuple[1];
     float dist2 = dx * dx + dy * dy;
     if (dist2 <= 0.04f) {
         float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(*(float*)&src[4], *(float*)&src[5], 0.0f, 0.0f));
@@ -690,7 +690,7 @@ CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
         }
     }
     if (*(int*)(field_c + 0x1c) != 0)
-        *(unsigned int*)((char*)p + 0x128) = 0;
+        p->m_ignoredCollisionEntity = 0;
     return 0;
 }
 

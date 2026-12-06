@@ -1348,7 +1348,7 @@ void CAttractorScanner::ScanList_61fa00(CPtrList* list, CPed* ped) {
         void** n = (void**)node;
         CEntity* e = (CEntity*)n[0];
         node = n[1];
-        unsigned char type = *((unsigned char*)e + 0x36) & 7;
+        unsigned char type = e->m_typeStatus & 7;
         if (type == 4) {
             unsigned f140 = ((CObject*)e)->m_objectFlags;
             flag = (f140 >> 24) & 1;
@@ -1739,8 +1739,8 @@ void CDecisionMakers::Func_620a10(int index, int event, int task, float* p, int*
 void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* events) {
     CPed* pp = ped;
     float& d8 = ped->m_collisionImpulse;
-    CVector* normal = (CVector*)((char*)pp + 0xe0);
-    CVector* point = (CVector*)((char*)pp + 0xec);
+    CVector* normal = &pp->m_vecLastCollisionImpactVelocity;
+    CVector* point = &pp->m_vecLastCollisionPosn;
     if (!(ped->m_collisionEntity) || d8 == 0.0f) {
         busy = 0;
         return;
@@ -1755,7 +1755,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
         case 2: { // a vehicle
             if (busy)
                 break;
-            CVector* ms = (CVector*)((char*)e + 0x44);
+            CVector* ms = &((CVehicle*)e)->m_vecMoveSpeed;
             float vm2 = ms->MagnitudeSqr();
             if (((CVehicle*)e)->m_nVehicleSubType == 6 && (((CVehicle*)e)->m_physicalFlags & 4) && ((ped->m_flags >> 4) & 1) && (ped->m_nPedFlags & 1) && !ped->m_standingOnEntity && vm2 > 0.0001)
                 (ped)->HandleHitByVehicle(e, 15.0f, 0);

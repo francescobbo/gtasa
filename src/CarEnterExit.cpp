@@ -776,9 +776,9 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, g_8a2444);
     }
     if (b) {
-        *((unsigned char*)veh + 0x42a) &= 0xf7;
+        veh->m_vehicleFlagBytes[2] &= 0xf7;
     }
-    unsigned char* count = (unsigned char*)veh + 0x485;
+    unsigned char* count = &veh->m_nNumGettingIn;
     if (*count != 0) {
         (*count)--;
     }
@@ -787,8 +787,8 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
         switch (type) {
             case 8: n = 4; break;
             case 9: n = 8; break;
-            case 10: n = *((char*)veh + 0x488) ? 1 : 3; break;
-            case 11: n = *((char*)veh + 0x488) ? 2 : 3; break;
+            case 10: n = veh->m_nMaxPassengers ? 1 : 3; break;
+            case 11: n = veh->m_nMaxPassengers ? 2 : 3; break;
             default: ped->m_flags |= 1; return;
         }
         veh->ClearGettingInFlags(n);

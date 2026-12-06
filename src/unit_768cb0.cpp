@@ -2675,8 +2675,8 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
         }
         void* u6 = GetAnimHierarchyFromSkinClump(ped->m_driver->m_rwObject);
         int i7 = RpHAnimIDGetIndex((RpHAnimHierarchy *)u6, IN_771(PT_771(ped->m_driver, 0x4a0), 0x14));
-        char* i8 = (char *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)u6));
-        RwV3dTransformPoints(&l18, &l18, 1, (const RwMatrix *)((const float*)(i8 + i7 * 0x40)));
+        RwMatrix* i8 = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)u6);
+        RwV3dTransformPoints(&l18, &l18, 1, &i8[i7]);
         CMatrix* pm = ped->m_matrix;
         l18.x = gF_c0fd50_771 * ped->m_moveSpeed[0] + l18.x;
         l18.y = ped->m_moveSpeed[1] * gF_c0fd50_771 + l18.y;
@@ -2799,7 +2799,8 @@ bool ProcessLineSphere(const float* line, const float* sphere, CColPoint* cp, fl
 // transcribed and calls gta_missing_at. Callee 0x4100f0 builds the line; its object is written into line here.
 void CheckForShootingVehicleOccupant_768(char** hit, CColPoint* cp, int weapon, CVector* from, CVector* to) {
     char* veh = *hit;
-    if ((veh[0x36] & 7) != 2)
+    CVehicle* vh = (CVehicle*)veh;
+    if ((vh->m_typeStatus & 7) != 2)
         return;
     CColPoint saved; // the local copy at ebp-0xf0 (taken here, put back below when no occupant was hit)
     saved.Assign(cp);
@@ -2807,22 +2808,22 @@ void CheckForShootingVehicleOccupant_768(char** hit, CColPoint* cp, int weapon, 
     float minT = 1.0f;
     bool found = false;
     for (int i = 0; i < 9; i++) {
-        char* occ = i == 0 ? *(char**)(veh + 0x460) : *(char**)(veh + 0x464 + (i - 1) * 4);
-        if (!occ || !(*(unsigned*)(occ + 0x470) & 0x4000000))
+        CPed* occ = i == 0 ? vh->m_driver : vh->m_passengers[i - 1];
+        if (!occ || !(occ->field_470 & 0x4000000))
             continue;
-        void* hier = GetAnimHierarchyFromSkinClump(*(void**)(occ + 0x18));
-        int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, *(int*)(*(char**)(occ + 0x490) + 0x14));
+        void* hier = GetAnimHierarchyFromSkinClump(occ->m_rwObject);
+        int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, occ->m_apBones[2]->nodeId);
         CVector p = {0.0f, 0.0f, 0.0f};
-        RwV3dTransformPoints(&p, &p, 1, (const RwMatrix *)((const float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + bone * 0x40)));
+        RwV3dTransformPoints(&p, &p, 1, &RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[bone]);
         CVector c = {p.x, p.y, p.z + g_8a1d10};
         CColSphere sphere;
         sphere.Set_41aa80(g_8a23c4, c, 0, 9, 0xff);
         if (ProcessLineSphere((const float*)&line, (const float*)&sphere, cp, &minT)) {
-            *hit = occ;
+            *hit = (char*)occ;
             found = true;
         }
     }
-    if (*(int*)(veh + 0x590) == 0)
+    if (vh->m_nVehicleType == 0)
         gta_missing_at(0x7727f0, "draft: CheckForShootingVehicleOccupant_768 vehicle-body test not transcribed");
     if (!found) {
         *hit = veh;

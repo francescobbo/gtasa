@@ -857,10 +857,10 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(int slot) {
     CEntity* e = t->m_Entity;
     if (e) {
         CMatrix* m = e->m_matrix;
-        float* p = m ? (float*)&m->pos : (float*)&e->m_placement;
-        x = p[0];
-        y = p[1];
-        z = p[2];
+        CVector* p = m ? &m->pos : (CVector*)&e->m_placement;
+        x = p->x;
+        y = p->y;
+        z = p->z;
     } else {
         CVector unset, zero;
         unset.x = unset.y = unset.z = -1000.0f;
@@ -914,10 +914,10 @@ void CAEScriptAudioEntity::Func_4f7f30(int bank, int sfx, int a2, unsigned short
     if (entity) {
         CEntity* e = entity;
         CMatrix* m = e->m_matrix;
-        float* p = m ? (float*)&m->pos : (float*)&e->m_placement;
-        x = p[0];
-        y = p[1];
-        z = p[2];
+        CVector* p = m ? &m->pos : (CVector*)&e->m_placement;
+        x = p->x;
+        y = p->y;
+        z = p->z;
     } else {
         CVector zero;
         zero.x = 0.0f;
@@ -967,10 +967,10 @@ void CAEScriptAudioEntity::PlayMissionBankSound(int ev, float* pos, CEntity* a2,
     CEntity* e = a2;
     if (e) {
         CMatrix* m = e->m_matrix;
-        float* p = m ? (float*)&m->pos : (float*)&e->m_placement;
-        x = p[0];
-        y = p[1];
-        z = p[2];
+        CVector* p = m ? &m->pos : (CVector*)&e->m_placement;
+        x = p->x;
+        y = p->y;
+        z = p->z;
     } else {
         CVector v;
         v.x = v.y = v.z = -1000.0f;
@@ -1044,8 +1044,8 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             CEntity* e = t->m_Entity;
             if (e) {
                 CMatrix* m = e->m_matrix;
-                float* p = m ? (float*)&m->pos : (float*)&e->m_placement;
-                s->SetPosition(p[0], p[1], p[2]);
+                CVector* p = m ? &m->pos : (CVector*)&e->m_placement;
+                s->SetPosition(p->x, p->y, p->z);
             }
             continue;
         }

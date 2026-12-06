@@ -1884,7 +1884,7 @@ void ProcessEntitiesInSectorList_40d470(CPtrList* list, float x, float y, float 
         float d2max = lod * lod;
         if (r2 < d2max)
             d2max = r2;
-        float* p = (char*)e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
+        float* p = e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
         if (minX < p[0] && p[0] < maxX && minY < p[1] && p[1] < maxY && (x - p[0]) * (x - p[0]) + (y - p[1]) * (y - p[1]) < d2max)
             RequestEntityModel_40d(e, mi, flags);
     }

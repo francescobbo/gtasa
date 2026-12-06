@@ -331,14 +331,14 @@ void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
 // 0x459c10
 void CPickups::DoPickUpEffects(CEntity* object) {
     CEntity* entity = object;
-    CEntity* data = object;
+    CObject* data = (CObject*)object;
     CPickup* pickup = CPickups::FindPickUpForThisObject(object);
     int model = entity->m_modelIndex;
     if (model == gModelId_93fe60) {
         if (gCamera.m_cams[gActiveCam].GetMode() == 0x2e)
-            *(unsigned*)((char*)data + 0x140) &= ~0x2000000u;
+            data->m_objectFlags &= ~0x2000000u;
         else {
-            *(unsigned*)((char*)data + 0x140) |= 0x2000000;
+            data->m_objectFlags |= 0x2000000;
             if (gClockHours < 5 || PickupSpecialCoronaZone()) {
                 float random = (float)((rand() & 0xffff) * 0.000030517578125);
                 int red = 100 - (int)(random * -50.0);
@@ -351,11 +351,11 @@ void CPickups::DoPickUpEffects(CEntity* object) {
         }
     } else {
         if (pickup->PickUpShouldBeInvisible())
-            *(unsigned*)((char*)data + 0x140) |= 0x2000000;
+            data->m_objectFlags |= 0x2000000;
         else
-            *(unsigned*)((char*)data + 0x140) &= ~0x2000000u;
+            data->m_objectFlags &= ~0x2000000u;
     }
-    if (*(unsigned*)((char*)data + 0x140) & 0x2000000)
+    if (data->m_objectFlags & 0x2000000)
         return;
 
     short colourIndex = (short)(uintptr_t)(void*)object; // sic: several original model branches keep the input word
@@ -371,7 +371,7 @@ void CPickups::DoPickUpEffects(CEntity* object) {
              model != g_93fe6c)
         colourIndex = (short)CPickups::WeaponForModel(model);
 
-    if ((*(unsigned*)((char*)data + 0x140) & 0xc) || ((char*)data)[0x13d] || *(short*)((char*)data + 0x13e)) {
+    if ((data->m_objectFlags & 0xc) || data->m_pickupAmmo || data->m_wCostValue) {
         const CVector& camera = *gCamera.GetPosition();
         const CVector& position = *entity->GetPosition();
         float x = camera.x - position.x, y = camera.y - position.y;
@@ -392,9 +392,9 @@ void CPickups::DoPickUpEffects(CEntity* object) {
                 entry.g = gPickupColours_459[colourIndex][1];
                 entry.b = gPickupColours_459[colourIndex][2];
                 entry.a = (unsigned char)(int)((1.0 - distance / 14.0) * 255.0);
-                entry.Flags = (entry.Flags & ~1) | ((*(unsigned*)((char*)data + 0x140) >> 3) & 1);
-                entry.Bonus = (unsigned char)((char*)data)[0x13d];
-                entry.Price = *(unsigned short*)((char*)data + 0x13e) * 5;
+                entry.Flags = (entry.Flags & ~1) | ((data->m_objectFlags >> 3) & 1);
+                entry.Bonus = data->m_pickupAmmo;
+                entry.Price = data->m_wCostValue * 5;
                 if (model == gModelId_93fe70 || model == gPickupModel) {
                     unsigned property = CPickups::FindPickUpForThisObject(object)->m_nFlags >> 4 & 7;
                     entry.Text = gText_45b.Get(CPickups::FindStringForTextIndex(property));
@@ -778,11 +778,11 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 ObjectPool<CVehiclePoolSlot>* vp = gVehiclePool;
                 for (int i = vp->size; i;) {
                     i--;
-                    char* v = ((char*)vp->objects) + i * 0xa18;
-                    if (((unsigned char*)vp->flags)[i] & 0x80 || !v)
+                    CVehicle* v = &vp->objects[i];
+                    if (vp->flags[i].free || !v)
                         continue;
                     CVector* q = PosOf_45b((CPlayerPed*)m_pObject);
-                    if (((CVehicle*)v)->IsSphereTouchingVehicle(q->x, q->y, q->z, 1.5f))
+                    if (v->IsSphereTouchingVehicle(q->x, q->y, q->z, 1.5f))
                         boom = true;
                 }
                 if (boom) {
@@ -801,11 +801,11 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 ObjectPool<CVehiclePoolSlot>* vp = gVehiclePool;
                 for (int i = vp->size; i;) {
                     i--;
-                    char* v = ((char*)vp->objects) + i * 0xa18;
-                    if (((unsigned char*)vp->flags)[i] & 0x80 || !v)
+                    CVehicle* v = &vp->objects[i];
+                    if (vp->flags[i].free || !v)
                         continue;
                     CVector* q = PosOf_45b((CPlayerPed*)m_pObject);
-                    if (((CVehicle*)v)->IsSphereTouchingVehicle(q->x, q->y, q->z, 2.0f))
+                    if (v->IsSphereTouchingVehicle(q->x, q->y, q->z, 2.0f))
                         touching = true;
                 }
                 if (!touching) {

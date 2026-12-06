@@ -479,7 +479,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
     }
     if (ev != 1000)
         return 0;
-    if (*(float*)((char*)t->m_PedToArrest + 0x540) <= 0.0f)
+    if (t->m_PedToArrest->m_fHealth <= 0.0f)
         return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
     CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(t->m_PedToArrest, 0xd0);
     if (a != 0 && a->IsFalling()) {
@@ -494,7 +494,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
         return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
     }
     if (P->m_pedType != 6 && P->IsPlayer()) {
-        int* piVar3 = *(int**)((char*)t->m_PedToArrest + 0x480);
+        int* piVar3 = (int*)t->m_PedToArrest->m_playerData;
         int iVar5 = piVar3 ? *piVar3 : 0;
         if (*(char*)(iVar5 + 0x18) != 0)
             return 0;

@@ -69,7 +69,7 @@ void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* h
 // 0x439140
 void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake) {
     CVehicle* bytes = vehicle;
-    int mission = (signed char)((char*)bytes)[0x3ba];
+    int mission = (signed char)bytes->m_autoPilot.m_nCarMission;
     switch (mission) {
         case 0:
         case 10:
@@ -99,13 +99,13 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 9:
         case 0xd:
         case 0x18: {
-            const CVector& destination = *(CVector*)((char*)bytes + 0x3ec);
+            const CVector& destination = bytes->m_autoPilot.m_vecDestinationCoors;
             SteerTowardDestination(bytes, 0, destination.x, destination.y, steer, gas, brake, handbrake);
             return;
         }
         case 0x10:
         case 0x37: {
-            CEntity* target = *(CEntity**)((char*)bytes + 0x41c);
+            CEntity* target = bytes->m_autoPilot.m_TargetEntity;
             const CVector& destination = *target->GetPosition();
             SteerTowardDestination(bytes, target, destination.x, destination.y, steer, gas, brake, handbrake);
             return;
@@ -226,16 +226,16 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
 // 0x43a050
 void DriveBikeAI(CVehicle* vehicle) {
     CVehicle* v = vehicle;
-    int recording = (signed char)((char*)v)[0x424];
+    int recording = v->m_autoPilot.m_vehicleRecordingId;
     if (recording >= 0 && !gUseCarAI[recording])
         return;
     UpdateVehicleRoadCollision_423650(vehicle);
-    *(int*)((char*)v + 0x420) = 0;
+    v->m_autoPilot.m_ObstructingEntity = 0;
 
-    unsigned char& mission = *(unsigned char*)((char*)v + 0x3ba);
-    unsigned char& action = *(unsigned char*)((char*)v + 0x3bb);
-    unsigned& actionEnd = *(unsigned*)((char*)v + 0x3bc);
-    if (!*(void**)((char*)v + 0x41c)) {
+    unsigned char& mission = v->m_autoPilot.m_nCarMission;
+    unsigned char& action = v->m_autoPilot.m_nTempAction;
+    unsigned& actionEnd = v->m_autoPilot.m_nTempActionTime;
+    if (!v->m_autoPilot.m_TargetEntity) {
         switch (mission) {
             case 0xf:
             case 0x10:
@@ -266,7 +266,7 @@ void DriveBikeAI(CVehicle* vehicle) {
     float brake = 0.0f;
     char handbrake = 0;
     unsigned now = gTimeMs;
-    unsigned char& flags = *(unsigned char*)((char*)v + 0x3dc);
+    unsigned char& flags = v->m_autoPilot.m_nMovementFlags;
     if (flags & 1) {
         brake = 0.2f;
         const CVector& p = *vehicle->GetPosition();
@@ -280,10 +280,10 @@ void DriveBikeAI(CVehicle* vehicle) {
             action = 0x16;
             actionEnd = now + 2000;
             flags &= ~2;
-            int previous = *(int*)((char*)v + 0x390);
-            *(int*)((char*)v + 0x390) = *(int*)((char*)v + 0x394);
-            *(int*)((char*)v + 0x394) = previous;
-            *(int*)((char*)v + 0x398) = previous;
+            int previous = v->m_autoPilot.m_currentAddress.Raw();
+            v->m_autoPilot.m_currentAddress.SetRaw(v->m_autoPilot.m_startingRouteNode.Raw());
+            v->m_autoPilot.m_startingRouteNode.SetRaw(previous);
+            v->m_autoPilot.m_endingRouteNode.SetRaw(previous);
         }
 
         switch (action) {
@@ -292,8 +292,8 @@ void DriveBikeAI(CVehicle* vehicle) {
                 brake = action == 1 ? 0.2f : 1.0f;
                 if (actionEnd < now) {
                     action = 0;
-                    *(unsigned*)((char*)v + 0x3ac) = now;
-                    *(unsigned*)((char*)v + 0x3b0) = now;
+                    v->m_autoPilot.m_nTimeToStartMission = now;
+                    v->m_autoPilot.m_nTimeSwitchedToRealPhysics = now;
                 }
                 break;
             case 3:
@@ -315,7 +315,7 @@ void DriveBikeAI(CVehicle* vehicle) {
                 if (actionEnd < now) {
                     action = 0;
                     if (reverse)
-                        *(unsigned*)((char*)v + 0x3ac) = now;
+                        v->m_autoPilot.m_nTimeToStartMission = now;
                 }
                 break;
             }
@@ -359,11 +359,11 @@ void DriveBikeAI(CVehicle* vehicle) {
                     steer = -steer;
                 if (actionEnd < now) {
                     action = 0;
-                    *(unsigned*)((char*)v + 0x3ac) = now;
+                    v->m_autoPilot.m_nTimeToStartMission = now;
                 }
                 break;
             case 0x13: {
-                float current = *(float*)((char*)v + 0x494);
+                float current = v->m_steerAngle;
                 float step = (float)(gTimeStep * 0.05);
                 steer = current <= 0.0f ? current - step : current + step;
                 if (current <= 0.0f && steer < -0.5f) steer = -0.5f;
@@ -375,7 +375,7 @@ void DriveBikeAI(CVehicle* vehicle) {
                 break;
             }
             case 0x17: {
-                steer = *(float*)((char*)v + 0x494);
+                steer = v->m_steerAngle;
                 gas = 1.0f;
                 CVector forward;
                 ((CPlaceable*)vehicle)->GetForward(&forward);
@@ -394,10 +394,10 @@ void DriveBikeAI(CVehicle* vehicle) {
                 break;
         }
     }
-    *(float*)((char*)v + 0x494) = steer;
-    *(float*)((char*)v + 0x49c) = gas;
-    ((char*)v)[0x428] = (((char*)v)[0x428] & ~0x20) | ((handbrake & 1) << 5);
-    *(float*)((char*)v + 0x4a0) = brake;
+    v->m_steerAngle = steer;
+    v->m_gasPedal = gas;
+    v->m_vehicleFlagBytes[0] = (v->m_vehicleFlagBytes[0] & ~0x20) | ((handbrake & 1) << 5);
+    v->m_brakePedal = brake;
     if (vehicle->m_modelIndex == 0x21b) {
         *(float*)((char*)v + 0x994) = gas;
         *(float*)((char*)v + 0x988) = steer;

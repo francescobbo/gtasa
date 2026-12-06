@@ -175,7 +175,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
                     goto evade;
                 CPed* leader = ((CTaskComplexGangFollower*)follow)->field_10;
                 if (leader && ty && (walk || tx)) {
-                    CVector* pl = Pos_4c6(((char*)leader));
+                    CVector* pl = Pos_4c6(leader);
                     CVector* pp = Pos_4c6(me);
                     CVector dl = {pp->x - pl->x, pp->y - pl->y, 0.0f};
                     float dist = dl.Magnitude();
@@ -619,14 +619,14 @@ void CEventHandler::ComputePotentialPedCollideResponse(CEvent* ev, CTask* active
             CTask* t = intel->m_TaskMgr.FindActiveTaskByType(0x4b7);
             bool inGroupTask = t != 0;
             if (moveState > 4) {
-                CPed* leader = (CPed*)(t ? (char*)((CTaskComplexGangFollower*)t)->field_10 : 0);
+                CPed* leader = t ? ((CTaskComplexGangFollower*)t)->field_10 : 0;
                 if (t && leader) {
                     int rank = (intptr_t)leader->m_playerData ? leader->m_nMoveState
                                                        : (leader->m_intelligence)->GetMoveStateFromGoToTask();
                     CTask* t2 = (ped->m_intelligence)->m_TaskMgr.FindActiveTaskByType(0x38b);
                     if (t2 && rank < 6) {
                         CVector* a = EntityPos_4cb(ped);
-                        CVector* b = EntityPos_4cb(((char*)leader));
+                        CVector* b = EntityPos_4cb(leader);
                         CVector d = {b->x - a->x, b->y - a->y, 0.0f};
                         float d2 = d.MagnitudeSqr();
                         float r = ((CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>*)t2)->radius2;
@@ -671,7 +671,7 @@ static CTask* MakeShakeFist_4ca0() {
 
 static float FaceVehicleHeading_4ca0(CPed* ped, CPhysical* vehicle) {
     const CVector& p = *EntityPos_4cb(ped);
-    const CVector& v = *EntityPos_4cb(((char*)vehicle));
+    const CVector& v = *EntityPos_4cb(vehicle);
     return LimitAngle(GetRadianAngleBetweenPoints_54cae0(v.x, v.y, p.x, p.y));
 }
 
@@ -1219,7 +1219,7 @@ void CEventHandler::ComputeGotKnockedOverByCarResponse(CEvent* ev, CTask* active
                 m_EventResponseTask = 0;
                 return;
             }
-            CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((intptr_t)(char*)driver, 0);
+            CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((intptr_t)driver, 0);
             m_EventResponseTask = (CTask*)t;
             return;
         }
@@ -1375,7 +1375,7 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent* ev, CTask* active, 
                 m_EventResponseTask = 0;
                 return;
             }
-            t = new CTaskComplexKillCriminal((intptr_t)(char*)other, 0);
+            t = new CTaskComplexKillCriminal((intptr_t)other, 0);
             m_EventResponseTask = t;
             return;
     }
@@ -1389,7 +1389,7 @@ leave:
 }
 
 static CTask* FleeScene_4cca(CVehicle* veh) {
-    CTask* t = new CTaskComplexCarDriveMission((intptr_t)(char*)veh, 0, 1, 2, 40.0f);
+    CTask* t = new CTaskComplexCarDriveMission((intptr_t)veh, 0, 1, 2, 40.0f);
     if (t) {
         *(void**)t = gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca;
     }
@@ -1692,7 +1692,7 @@ void CEventHandler::ComputeDraggedOutCarResponse(CEvent* ev, CTask* active, CTas
                 break;
             }
             {
-                CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((intptr_t)(char*)other, 0);
+                CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((intptr_t)other, 0);
                 m_EventResponseTask = (CTask*)t;
             }
             break;
@@ -1718,8 +1718,8 @@ static CTask* Evade_4c7(CPed* other) {
 // following a leader (task 0x4b7, leader +0x10): keep the walk tasks (0x395 / 0x384, 0x38b) at
 // the distance to the leader, and the offset (+0x20) when within 8
 static void KeepToLeader_4c7(CPed* me, CTask* follow, CTask* walk, CTask* t384, CTask* t38b) {
-    CVector* pl = Pos_4c6((char*)((CTaskComplexGangFollower*)follow)->field_10);
-    CVector* pp = Pos_4c6(((char*)me));
+    CVector* pl = Pos_4c6(((CTaskComplexGangFollower*)follow)->field_10);
+    CVector* pp = Pos_4c6(me);
     CVector d = {pp->x - pl->x, pp->y - pl->y, 0.0f};
     float dist = d.Magnitude();
     if (walk)
@@ -1739,8 +1739,8 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent* ev, CTask* act
     if (!other)
         return;
     CPed* me = ped;
-    CVector* pm = Pos_4c6((char*)me);
-    CVector* po = Pos_4c6((char*)other);
+    CVector* pm = Pos_4c6(me);
+    CVector* po = Pos_4c6(other);
     CVector d = {po->x - pm->x, po->y - pm->y, po->z - pm->z};
     CMatrix* mm = me->m_matrix;
     CMatrix* om = other->m_matrix;
@@ -1885,7 +1885,7 @@ void CEventHandler::Response_4c8db0(CEvent* ev, CEntity* other) {
             if (!(ped->m_nPedFlags & 0x100) || !ped->m_pVehicle)
                 m_EventResponseTask = Task_640c70_4ca(other, -1);
             else
-                m_EventResponseTask = new CTaskComplexCarDriveMissionKillPed(ped->m_pVehicle, (intptr_t)(char*)other);
+                m_EventResponseTask = new CTaskComplexCarDriveMissionKillPed(ped->m_pVehicle, (intptr_t)other);
             return;
         case 0x38d:
             if (ped->field_478 & 0x800) {
@@ -1934,7 +1934,7 @@ void CEventHandler::Response_4c8db0(CEvent* ev, CEntity* other) {
                 return;
             }
             {
-                CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((intptr_t)(char*)other, 0);
+                CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((intptr_t)other, 0);
                 m_EventResponseTask = (CTask*)t;
             }
             return;
@@ -2253,7 +2253,7 @@ void CEventHandler::ComputeGunAimedAtResponse(CEvent* ev, CTask* active, CTask* 
                 m_EventResponseTask = t;
                 return;
             }
-            t = new CTaskComplexKillCriminal((intptr_t)(char*)other, 0);
+            t = new CTaskComplexKillCriminal((intptr_t)other, 0);
             m_EventResponseTask = t;
             return;
     }

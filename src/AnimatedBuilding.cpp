@@ -137,7 +137,7 @@ CEntity* CreateEntityForInstance(CFileObjectInstance* inst, const char*) {
         else
             e = new CBuilding;
         e->SetModelIndexNoCreate(inst->model);
-        if (((char*)mi)[0x12] & 0x10)
+        if (mi->m_nFlags & 0x10)
             e->m_flags |= 0x10000;
         if (mi->m_fDrawDistance >= 2.0f)
             goto placed;

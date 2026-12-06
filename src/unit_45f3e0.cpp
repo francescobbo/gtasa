@@ -1367,7 +1367,7 @@ void tReplayTrainBlock::ExtractTrainUpdateData(CTrain* v, float param_3) {
 // 0x461500
 CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock* clothes) {
     int slot = g_9f7210[(unsigned char)rec->poolRef];
-    if (slot < 0 || (!gPedPool->flags[slot].free && ((char*)gPedPool->objects) + slot * 0x7c4 != 0))
+    if (slot < 0 || (!gPedPool->flags[slot].free && &gPedPool->objects[slot] != 0))
         return 0;
 
     if (rec->pedType == 0 && param_2 != 0) {
@@ -1394,8 +1394,8 @@ CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock*
     ped->m_typeStatus = (ped->m_typeStatus & 7) | 8;
     ((CMatrix*)ped->m_matrix)->SetUnity();
     ped->SetCharCreatedBy(3);
-    WorldRemove(((char*)ped));
-    WorldAdd(((char*)ped));
+    WorldRemove(ped);
+    WorldAdd(ped);
     return ped;
 }
 
@@ -1538,7 +1538,7 @@ int Func_461bd0() {
                 } else if (type == 4 && playerPed != 0) {
                     int slot = g_9f7210[(unsigned char)buf[off + 1]];
                     if (slot >= 0) {
-                        int ped = (!gPedPool->flags[slot].free) ? (intptr_t)(((char*)gPedPool->objects) + slot * 0x7c4) : 0;
+                        int ped = (!gPedPool->flags[slot].free) ? (intptr_t)(&gPedPool->objects[slot]) : 0;
                         if (ped == (intptr_t)playerPed) {
                             int cursor[2] = {off, (intptr_t)buf};
                             Func_4610f0(ped, 1.0f, cursor);

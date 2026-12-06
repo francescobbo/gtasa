@@ -22,6 +22,7 @@
 #include "CShortPosRecord.h"
 #include "CBoxHolder.h"
 #include "rw_api.h"
+#include "RpAtomic.h"
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950 (unit_5483f0.cpp)
@@ -181,15 +182,15 @@ bool LoadAtomicFromStream_547280(void* s, int id) {
         UseVehicleTextures();
     }
     if (RwStreamFindChunk((RwStream *)s, 0x10, 0, 0)) {
-        char* c = (char *)(RpClumpStreamRead((RwStream *)s));
+        RpClump* c = RpClumpStreamRead((RwStream *)s);
         if (!c) {
             if (vehTex)
                 StopVehicleTextures();
             return false;
         }
         gLoadingModelId_bfeb30 = id;
-        RpClumpForAllAtomics((RpClump *)c, (RpAtomicCallBack)((void* (*)(char*, void*))SetAtomicModelCB_5471e0), c);
-        RpClumpDestroy((RpClump *)c);
+        RpClumpForAllAtomics(c, (RpAtomicCallBack)((void* (*)(char*, void*))SetAtomicModelCB_5471e0), c);
+        RpClumpDestroy(c);
     }
     if (!((CBaseModelInfo*)mi)->m_pRwObject)
         return false;
@@ -220,7 +221,7 @@ bool LoadClumpFromStream_547360(void* s, int id) {
             SetColModelInfo(mi);
             UseVehicleTextures();
         }
-        char* c = (char *)(RpClumpStreamRead((RwStream *)s));
+        RpClump* c = RpClumpStreamRead((RwStream *)s);
         if (type == 6) {
             SetColModelInfo(0);
             StopVehicleTextures();
@@ -232,16 +233,16 @@ bool LoadClumpFromStream_547360(void* s, int id) {
             *((char*)mi + 0x4c) = 2;
         return true;
     }
-    char* clump = (char *)(RpClumpCreate());
-    void* frame = RwFrameCreate();
-    *(void**)(clump + 4) = frame;
+    RpClump* clump = RpClumpCreate();
+    RwFrame* frame = RwFrameCreate();
+    clump->object.parent = frame;
     for (int found = RwStreamFindChunk((RwStream *)s, 0x10, 0, 0); found; found = RwStreamFindChunk((RwStream *)s, 0x10, 0, 0)) {
-        char* c = (char *)(RpClumpStreamRead((RwStream *)s));
+        RpClump* c = RpClumpStreamRead((RwStream *)s);
         if (!c)
             return false;
-        RwFrameAddChild((RwFrame *)frame, RwFrameCloneHierarchy((RwFrame *)(*(void**)(c + 4))));
-        RpClumpForAllAtomics((RpClump *)c, (RpAtomicCallBack)CloneAtomicToClump_547320, clump);
-        RpClumpDestroy((RpClump *)c);
+        RwFrameAddChild(frame, RwFrameCloneHierarchy(c->object.parent));
+        RpClumpForAllAtomics(c, (RpAtomicCallBack)CloneAtomicToClump_547320, clump);
+        RpClumpDestroy(c);
     }
     mi->SetClump((int)(intptr_t)clump);
     return true;

@@ -29,6 +29,7 @@
 #include "events/EventClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedIntelligence.h"
+#include "ColModel.h"
 #include <new>
 
 // 0x465600
@@ -291,9 +292,9 @@ bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
     }
 LAB_00465da0:
     {
-        float local_2c = *(float*)(veh->GetColModel() + 0x24);
+        float local_2c = ((CColModel*)veh->GetColModel())->m_boundSphereRadius;
         int iVar3 = GetLoadedCopCar(0);
-        float denom = *(float*)((intptr_t)gModelInfos[iVar3]->m_pColModel + 0x24);
+        float denom = gModelInfos[iVar3]->m_pColModel->m_boundSphereRadius;
         int local_2c_i = 0;
         float local_40 = local_2c / denom;
         if (veh->m_nNumPedsForRoadBlock != '\0') {
@@ -419,7 +420,7 @@ LAB_00465da0:
                     uVar5b = ::new (p38) CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 1);
                 }
                 CEventScriptCommand ev(3, (CTask*)(intptr_t)(intptr_t)uVar5b, false);
-                ((CEventGroup*)((char*)obj->m_intelligence + 0x68))->Add((CEvent*)&ev, false);
+                obj->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
                 local_30 = local_30 + 0xc;
                 local_2c_i = local_2c_i + 1;
             } while (local_2c_i < (int)(unsigned char)veh->m_nNumPedsForRoadBlock);

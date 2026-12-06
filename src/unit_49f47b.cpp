@@ -132,12 +132,12 @@ void* CSetPiece::TryToGenerateCopPed(float x, float y) {
     if (count != 0)
         return 0;
     CCopPed* ped = new CCopPed(0);
-    float* m = (float*)ped->m_matrix;
-    m[12] = p.x;
-    m[13] = p.y;
-    m[14] = p.z;
+    CMatrix* m = ped->m_matrix;
+    m->pos.x = p.x;
+    m->pos.y = p.y;
+    m->pos.z = p.z;
     WorldAdd((CEntity*)(ped));
-    return (char*)ped;
+    return ped;
 }
 
 // the entry's points, x 0.25
@@ -168,30 +168,30 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
     CColPoint colPoint;
     CEntity* hit;
     if (ProcessVerticalLine(&p, -1000.0f, &colPoint, &hit, true, false, false, false, true, false, 0))
-        p.z = ((VehHeightFn_49f)(*(void***)veh)[0xd4 / 4])(((char*)veh)) + colPoint.point.z;
+        p.z = ((VehHeightFn_49f)(*(void***)veh)[0xd4 / 4])(veh) + colPoint.point.z;
     CVector dir;
     dir.x = x2 - x1;
     dir.y = y2 - y1;
     dir.z = 0.0f;
     dir.Normalise();
-    float* m = (float*)veh->m_matrix;
-    m[4] = dir.x;
-    m[5] = dir.y;
-    m[6] = 0.0f;
-    m[0] = dir.y;
-    m[1] = -dir.x;
-    m[2] = 0.0f;
-    m[8] = 0.0f;
-    m[9] = 0.0f;
-    m[10] = 1.0f;
-    m[12] = p.x;
-    m[13] = p.y;
-    m[14] = p.z;
+    CMatrix* m = veh->m_matrix;
+    m->up.x = dir.x;
+    m->up.y = dir.y;
+    m->up.z = 0.0f;
+    m->right.x = dir.y;
+    m->right.y = -dir.x;
+    m->right.z = 0.0f;
+    m->at.x = 0.0f;
+    m->at.y = 0.0f;
+    m->at.z = 1.0f;
+    m->pos.x = p.x;
+    m->pos.y = p.y;
+    m->pos.z = p.z;
     short count;
     float radius = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     FindObjectsInRange(&p, radius, false, &count, 16, 0, false, true, true, false, false);
     if (count != 0) {
-        ((DeleteFn_49f)(*(void***)veh)[0])(((char*)veh), 1);
+        ((DeleteFn_49f)(*(void***)veh)[0])(veh, 1);
         return 0;
     }
     veh->ChangeLawEnforcerState(1);
@@ -2765,13 +2765,13 @@ void Func_4a1210() {
 
     pvVar2 = FindPlayerVehicle((int)(-1), (bool)(false));
     puVar3 = (unsigned short*)g_b0eac4;
-    puVar5 = (unsigned short*)((intptr_t)(void*)pvVar2 + 0x43a);
+    puVar5 = (unsigned short*)pvVar2->m_anUpgrades;
     do {
         *puVar3 = *puVar5;
         puVar3 = puVar3 + 1;
         puVar5 = puVar5 + 1;
     } while ((intptr_t)puVar3 < ((uintptr_t)&gBranchAddress_b0eae2));
-    if (*(int*)((intptr_t)(void*)pvVar2 + 0x590) == 0) {
+    if (pvVar2->m_nVehicleType == 0) {
         puVar7 = (unsigned char*)g_b0eaa8;
         iVar6 = -2;
         local_8 = 0x19;
@@ -2913,10 +2913,10 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     local_8 = param_1;
     bVar2 = BloodOn();
     if (bVar2) {
-        if (((unsigned int)(intptr_t)gCamera.m_matrix) == 0) {
+        if (gCamera.m_matrix == 0) {
             pfVar3 = &gCamera.m_placement.x;
         } else {
-            pfVar3 = (float*)(((unsigned int)(intptr_t)gCamera.m_matrix) + 0x30);
+            pfVar3 = &gCamera.m_matrix->pos.x;
         }
         local_20 = *pfVar3 - *param_2;
         local_1c = pfVar3[1] - param_2[1];
@@ -2941,7 +2941,7 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
                     iVar4 = DraftCall_00853e0c();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_18 = ((fVar1 + fVar1) - (float)1.0) + local_18;
-                    ((CFxSystem*)(((unsigned int)(intptr_t)gFx.prt_blood)))->AddParticle((CVector*)(param_2), (CVector*)(&local_20), (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
+                    gFx.prt_blood->AddParticle((CVector*)(param_2), (CVector*)(&local_20), (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
                     param_4 = param_4 + -1;
                     param_1 = local_8;
                 } while (param_4 != 0);

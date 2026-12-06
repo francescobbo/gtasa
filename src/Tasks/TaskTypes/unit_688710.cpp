@@ -26,6 +26,7 @@
 #include "events/EventClasses.h"
 #include "EntitySeekPosCalculator.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 #include "Wanted.h"
 #include "AnimBlendAssoc.h"
 #include "Fx.h"
@@ -755,7 +756,7 @@ CTask* CTaskGangHasslePed::ControlSubTask(CPed* p) {
         field_1c = 0;
     }
     CPed* ped = static_cast<CPed*>(p);
-    CTaskManager* manager = reinterpret_cast<CTaskManager*>(reinterpret_cast<char*>(ped->m_intelligence) + 4);
+    CTaskManager* manager = ped->m_intelligence->GetTaskManager();
     if (field_1c && !reinterpret_cast<CPed*>(ped)->IsPlayingHandSignalAnim() && !manager->GetTaskSecondary(4)) {
         int roll = RandomRange(0, 200);
         if (roll >= 51 && roll < 56) {
@@ -1018,7 +1019,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
     else if (model == (short)gModelId)
         partner->Say(0xc9, 0, 1.0f, 0, 0, 0);
     CEventPassObject ev(ped, false);
-    ((CEventGroup*)((char*)partner->m_intelligence + 0x68))->Add(&ev, 0);
+    partner->m_intelligence->GetEventGroup()->Add(&ev, 0);
     void* m = CTask::operator new(0x30);
     return m ? (CTask*)::new (m) CTaskComplexPassObject(partner, true) : 0;
 }
@@ -1066,8 +1067,8 @@ CTask* CTaskGoToVehicleAndLean::CreateNextSubTask(CPed* p) {
     }
     int id = SlotCall4_688(m_pSubTask);
     if (id == 0x387) {
-        float* d = (float*)((CEntity*)m_Vehicle)->m_matrix;
-        float x = d[0], y = d[1];
+        CMatrix* d = ((CEntity*)m_Vehicle)->m_matrix;
+        float x = d->right.x, y = d->right.y;
         if (field_15 == 0) {
             x = -x;
             y = -y;
@@ -1095,14 +1096,14 @@ CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b
 CVector CTaskGoToVehicleAndLean::CalcTargetPos(CPed* p) {
     CPed* ped = p;
     CEntity* veh = (CEntity*)m_Vehicle;
-    float* box = (float*)gModelInfos[veh->m_modelIndex]->m_pColModel;
+    CColModel* box = gModelInfos[veh->m_modelIndex]->m_pColModel;
     float bmin[3], bmax[3];
-    bmin[0] = box[0];
-    bmin[1] = box[1];
-    bmin[2] = box[2];
-    bmax[0] = box[3];
-    bmax[1] = box[4];
-    bmax[2] = box[5];
+    bmin[0] = box->m_vecMin.x;
+    bmin[1] = box->m_vecMin.y;
+    bmin[2] = box->m_vecMin.z;
+    bmax[0] = box->m_vecMax.x;
+    bmax[1] = box->m_vecMax.y;
+    bmax[2] = box->m_vecMax.z;
     CVector off;
     off.x = 0.0f;
     off.y = 0.0f;
@@ -1185,9 +1186,8 @@ CTask* CTaskComplexSeekEntityXYOffset::CreateSubTask(int type, CPed* ped) {
             if (!m)
                 return 0;
             calc.Compute(ped, entity, &pt);
-            CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
-            char* b = (char*)t + 0x24;
-            *b ^= (flags ^ *b) & 8;
+            CTaskComplexGoToPointAndStandStill* t = ::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
+            t->m_bTrackingEntity = (flags >> 3) & 1;
             return t;
         }
         case 0x38a:
@@ -1206,8 +1206,8 @@ CTask* CTaskComplexSeekEntityXYOffset::CreateSubTask(int type, CPed* ped) {
 // 0x68e030
 CTask* CTaskGoToVehicleAndLean::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
-    if (m_Vehicle && !(*((unsigned char*)m_Vehicle + 0x42e) & 1)) {
-        *((unsigned char*)m_Vehicle + 0x42e) |= 1;
+    if (m_Vehicle && !(m_Vehicle->m_vehicleLowerFlagBytes[2] & 1)) {
+        m_Vehicle->m_vehicleLowerFlagBytes[2] |= 1;
         field_18 = CalcTargetPos(ped);
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         float x = field_18.x - pp->x;
@@ -1335,9 +1335,8 @@ CTask* CTaskComplexSeekEntityXYOffset::CreateNextSubTask(CPed* p) {
                 if (!m)
                     return 0;
                 calc.Compute(ped, entity, &pt);
-                CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
-                char* b = (char*)t + 0x24;
-                *b ^= (flags ^ *b) & 8;
+                CTaskComplexGoToPointAndStandStill* t = ::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
+                t->m_bTrackingEntity = (flags >> 3) & 1;
                 return t;
             }
             m = CTask::operator new(0x60);
@@ -1388,9 +1387,8 @@ CTask* CTaskComplexSeekEntityXYOffset::CreateFirstSubTask(CPed* p) {
         if (!m)
             return 0;
         calc.Compute(ped, entity, &pt);
-        CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
-        char* b = (char*)t + 0x24;
-        *b ^= (flags ^ *b) & 8;
+        CTaskComplexGoToPointAndStandStill* t = ::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
+        t->m_bTrackingEntity = (flags >> 3) & 1;
         return t;
     }
     m = CTask::operator new(0x60);
@@ -1475,9 +1473,8 @@ CTask* CTaskComplexSeekEntityXYOffset::ControlSubTask(CPed* p) {
                                 return 0;
                             CVector pt2;
                             calc.Compute(ped, entity, &pt2);
-                            CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt2, radius, radius2, 0, 0);
-                            char* b = (char*)t + 0x24;
-                            *b ^= (flags ^ *b) & 8;
+                            CTaskComplexGoToPointAndStandStill* t = ::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt2, radius, radius2, 0, 0);
+                            t->m_bTrackingEntity = (flags >> 3) & 1;
                             return t;
                         }
                     } else if (!(*((unsigned char*)m_pSubTask + 0x24) & 0x10)) {
@@ -1610,7 +1607,7 @@ void CTaskGangHassleVehicle::CalcTargetOffset() {
     this->field_24.z = 0.0f;
     this->field_24.y = 0.0f;
     this->field_24.x = 0.0f;
-    pfVar1 = (float*)gModelInfos[this->m_Vehicle->m_modelIndex]->m_pColModel; // the collision model starts with its box's six floats
+    pfVar1 = &gModelInfos[this->m_Vehicle->m_modelIndex]->m_pColModel->m_vecMin.x; // the collision model starts with its box's six floats
     fVar2 = pfVar1[1];
     fVar3 = pfVar1[4];
     iVar4 = this->m_nHasslePosId;
@@ -1748,7 +1745,7 @@ bool CTaskLeanOnVehicle::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unu
             this->field_14 = 0;
         }
         this->field_2a = 1;
-        *(unsigned int*)((char*)param_2 + 0x128) = 0;
+        param_2->m_ignoredCollisionEntity = 0;
         return 1;
     }
     this->m_IsLeanOutRequested = 1;
@@ -2040,12 +2037,12 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
             if (len <= g_8a4060_68ff) F |= 8;
             if (*(int*)(other + 0x598) == 6 && (F & 2) && player && player->m_WantedLevel < 1) {
                 CVehicle* o = ped->m_pVehicle;
-                unsigned char bl = (unsigned char)((char*)o)[0x1c];
-                *(int*)((char*)o + 0x1c) &= ~1;
+                unsigned char bl = (unsigned char)o->m_flags;
+                o->m_flags &= ~1;
                 CMatrixLink* pedpos = ped->m_matrix;
-                CVector* pp = pedpos ? &pedpos->pos : (CVector*)((char*)ped + 4);
+                CVector* pp = pedpos ? &pedpos->pos : ped->m_placement.GetPos();
                 bool los = IsLineOfSightClear((CVector*)bp, pp, true, true, false, true, false, true, false);
-                *(int*)((char*)o + 0x1c) = ((int)o->m_flags & ~1) | (bl & 1);
+                o->m_flags = (o->m_flags & ~1) | (bl & 1);
                 if (los) F |= 0x20;
             }
         }

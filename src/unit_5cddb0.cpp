@@ -568,7 +568,7 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
         FileRead(f, name, 0x18);
         FileRead(f, gColBuffer_c510f0, h.size - 0x18);
         CBaseModelInfo* m = GetModelInfoByName(name, 0);
-        if (m && (((char*)m)[0x12] & 0x80)) {
+        if (m && (m->m_nFlags & 0x80)) {
             if (m->m_pColModel)
                 col = m->m_pColModel;
             else {
@@ -1896,7 +1896,7 @@ void Func_5d3740() {
             gStreamingInfo[i].flags |= 2;
             gStreamingInfo[i].loadState = 1;
             if (a)
-                ((char*)a)[0xc] = (char)0xff;
+                a->m_nAlpha = 0xff;
         }
     }
     for (int i = 0; i < 5000; i++) {

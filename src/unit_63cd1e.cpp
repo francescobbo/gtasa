@@ -51,7 +51,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     CVector n = *normal;
     CEntity* o = obj;
     float scale = (float)(this->Func_63bfa0(ped) * g_8a17c8);
-    if (((unsigned char*)o)[0x144] < 200 && !(((unsigned char*)o)[0x40] & 4) && !(g_8b84c0 <= ((CObject*)obj)->m_objectData->colDamageMultiplier)) {
+    if (((CObject*)o)->m_damageEffect < 200 && !(((CPhysical*)o)->m_physicalFlags & 4) && !(g_8b84c0 <= ((CObject*)obj)->m_objectData->colDamageMultiplier)) {
         unsigned flags = obj->m_flags;
         CObjectInfo* ci = ((CObject*)obj)->m_objectData;
         if (((flags & 4) || (flags & 0x40000)) && !(0.0f < ci->uprootLimit)) {
@@ -61,7 +61,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
         }
         flags = obj->m_flags;
         if (!(flags & 4) && !(flags & 0x40000)) {
-            float k = (((unsigned char*)o)[0x40] & 0x80) ? g_8a2408 : g_8a22c0;
+            float k = (((CPhysical*)o)->m_physicalFlags & 0x80) ? g_8a2408 : g_8a22c0;
             CVector* pb = obj->m_matrix ? &obj->m_matrix->pos : obj->m_placement.GetPos();
             Func_553b20(obj, (float)(k * n.x), (float)(k * n.y), (float)(k * n.z),
                         pos->x - pb->x, pos->y - pb->y, pos->z - pb->z, 1);

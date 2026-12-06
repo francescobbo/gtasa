@@ -82,7 +82,7 @@ void SetIplsRequired_404760(float* pos, int area) {
         CPlayerPed* p = FindPlayerPed(-1);
         area = gCurrArea;
         if (p)
-            area = (unsigned char)((char*)p)[0x2f];
+            area = (unsigned char)(char)p->m_areaCode;
     }
     gIplRequestArea_95bb08 = area;
     float v[2] = {pos[0], pos[1]};

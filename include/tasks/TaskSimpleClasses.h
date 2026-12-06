@@ -374,7 +374,7 @@ public:
     bool ProcessPed(CPed*);                // 0x673ff0
     char field_8;                          // +0x8
     char pad_9[0x3];
-    int field_c;           // +0xc
+    CAnimBlendAssociation* field_c; // +0xc anim (the close-door anim, see CloseDoorInAnimFinished_66b4a0)
     CVehicle* field_10;    // +0x10
     int field_14;          // +0x14
     CLineUp* field_18;     // +0x18

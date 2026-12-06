@@ -241,7 +241,7 @@ CHeli::CHeli(int param_2, unsigned int param_3) : CAutomobile(param_2, (int)para
     unsigned int uVar1;
     int iVar2;
 
-    *(unsigned char*)((intptr_t)param_1 + 0x988) = (unsigned char)param_1[0x262] & 0xfc;
+    this->field_988 = (unsigned char)param_1[0x262] & 0xfc;
     param_1[0x263] = 0;
     param_1[0x10] = param_1[0x10] | 0x1000000;
     param_1[0x264] = 0;
@@ -264,7 +264,7 @@ CHeli::CHeli(int param_2, unsigned int param_3) : CAutomobile(param_2, (int)para
         param_1[0x17b] = 0;
         *(unsigned short*)((intptr_t)param_1 + 0x5f0) = 0x13;
     }
-    *(unsigned char*)((intptr_t)param_1 + 0x9b9) = 4;
+    this->field_9b9 = 4;
     *(unsigned int*)((intptr_t)param_1 + 0x9ba) = 0;
     param_1[0x27c] = gTimeMs;
     param_1[0x270] = 0;
@@ -281,11 +281,11 @@ CHeli::CHeli(int param_2, unsigned int param_3) : CAutomobile(param_2, (int)para
     param_1[0x27b] = 0;
     param_1[0x281] = 0;
     uVar1 = gTimeMs;
-    *(unsigned char*)((intptr_t)param_1 + 0x42c) = (unsigned char)param_1[0x10b] | 0x40;
+    this->m_vehicleLowerFlagBytes[0] = (unsigned char)param_1[0x10b] | 0x40;
     param_1[0x282] = uVar1;
     *(unsigned char*)((intptr_t)param_1 + 0x3df) = 10;
     param_1[0x283] = 0;
-    *(unsigned char*)((intptr_t)param_1 + 0x9b8) = 0;
+    this->field_9b8 = 0;
     *(unsigned short*)((intptr_t)param_1 + 0xa10) = 0x10;
     iVar2 = DraftCall_00853e0c();
     param_1[0x285] =
@@ -506,7 +506,7 @@ void CHeli::Vfunc68() {
 
     b5 = (unsigned char)(char)self->m_typeStatus >> 3;
     if (b5 != 0 && b5 != 8 && b5 != 3) {
-        if ((*(unsigned int*)(self->m_pHandlingData + 0xcc) & 0x2000000) == 0) return;
+        if ((self->m_pHandling->m_nModelFlags & 0x2000000) == 0) return;
         self->m_vehicleFlagBytes[0] = (unsigned char)(self->m_vehicleFlagBytes[0] & 0xef);
         fv = gFlt_c0fd50 * gFlt_8bcef8;
         if (this->m_wheelSpeed[1] <= fv) {
@@ -527,7 +527,7 @@ void CHeli::Vfunc68() {
         short ty = this->m_modelIndex;
         int mode;
         if ((this->m_physicalFlags & 0x8000000) != 0 && (ty == 0x1bf || ty == 0x1a1)) bVar3 = true;
-        if ((((char*)self)[0x42c] & 0x80) == 0) {
+        if ((self->m_vehicleLowerFlagBytes[0] & 0x80) == 0) {
             if ((((unsigned char)(char)self->m_nNumContactWheels > 3 || bVar3) && this->m_fAccelerationBreakStatus <= 0.0f) &&
                 Abs_6f8(this->m_moveSpeed[0]) <= gFlt_8a5624 &&
                 Abs_6f8(this->m_moveSpeed[1]) <= gFlt_8a5624 &&
@@ -667,7 +667,7 @@ void CHeli::PreRender() {
             fVar2 = 1.0f - pf[0x10] / pf[0x14];
             pos[1] = (pf[-0x19] - fVar2) / (1.0f - fVar2);
             mi->GetWheelPosn(iVar7, (CVector*)tmp, true);
-            pos[0] = *(float*)(self->m_pHandlingData + 0xb8) + tmp[2];
+            pos[0] = self->m_pHandling->m_fSuspensionUpperLimit + tmp[2];
             if (0.0f < pos[1]) pos[0] = pos[0] - pf[0x10] * pos[1];
             fVar2 = pos[0];
             if (pos[0] <= *pf &&
@@ -746,7 +746,7 @@ void CHeli::PreRender() {
 
 void* VehicleNew(unsigned int size); // 0x71d270
 float FindGroundZFor2DCoord(float a, float b);          // 0x5829f0
-void WorldAdd(char* entity);               // 0x57c410 (world add)
+void WorldAdd(CEntity* entity);            // 0x57c410 (world add)
 extern float gFlt_8a1f7c;                     // 0x8a1f7c
 extern float gFlt_8a1f58;                     // 0x8a1f58
 extern float gFlt_8a3120;                     // 0x8a3120
@@ -805,19 +805,19 @@ CHeli* Func_6fad60(CPlayerPed* ped, bool police) {
     if (h < p[2]) h = p[2];
     heli->m_matrix->SetTranslate(p[0], p[1], h);
 
-    ((char*)heli)[0x428] = (char)(((char*)heli)[0x428] | 8);
-    ((char*)heli)[0x36] = (char)(((char)heli->m_typeStatus & 7) | 0x18);
+    heli->m_vehicleFlagBytes[0] = (char)(heli->m_vehicleFlagBytes[0] | 8);
+    heli->m_typeStatus = (char)(((char)heli->m_typeStatus & 7) | 0x18);
     for (int c = 0; c < 2; c++) {
         if (gHelis[c] == 0) break;
     }
 
     if (!police) {
-        ((char*)heli)[0x3ba] = 0x28;
-        ((char*)heli)[0x3d0] = 0x46;
+        heli->m_autoPilot.m_nCarMission = 0x28;
+        heli->m_autoPilot.m_nCruiseSpeed = 0x46;
     } else {
-        ((char*)heli)[0x3ba] = 0x29;
+        heli->m_autoPilot.m_nCarMission = 0x29;
         heli->m_autoPilot.m_TargetEntity = (CEntity*)FindPlayerPed(-1);
-        ((char*)heli)[0x3d0] = 0x23;
+        heli->m_autoPilot.m_nCruiseSpeed = 0x23;
     }
     heli->m_autoPilot.m_TargetEntity = (CEntity*)ped;
     heli->m_fMaxAltitude = gFlt_8a1f7c;
@@ -839,7 +839,7 @@ CHeli* Func_6fad60(CPlayerPed* ped, bool police) {
     m[9] = 0.0f;
     m[10] = 1.0f;
 
-    WorldAdd(((char*)heli));
+    WorldAdd(heli);
     ((CVehicle*)heli)->SetUpDriver(-1, 0, 0);
     return heli;
 }
@@ -983,7 +983,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
     if (((char)self->m_typeStatus & 0xf8) != 0) {
         short t = this->m_modelIndex;
         if ((char)self->m_autoPilot.m_nCarMission != ':' && t != 0x1d1 && t != 0x1f5) {
-            ((char*)self)[0x3ba] = ':';
+            self->m_autoPilot.m_nCarMission = ':';
             this->m_fHealth = 0.0f;
             return;
         }
@@ -1007,7 +1007,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
         this->m_turnSpeed[0] = 0.0f;
     }
     self->m_physicalFlags |= 0x20000000;
-    ((char*)self)[0x36] = (char)(((char)self->m_typeStatus & 7) | 0x28);
+    self->m_typeStatus = (char)(((char)self->m_typeStatus & 7) | 0x28);
     this->m_nTimeWhenBlowedUp = gTimeMs;
     d6c_766980(this->m_rwObject, 0x4000);
     m_damageManager.FuckCarCompletely(false);
@@ -1021,27 +1021,27 @@ void CHeli::BlowUpCar(int a0, int a1) {
         RwFrameForAllObjects(this->m_aCarNodes[5], (RwObjectCallBack)((void*)FindRenderableComponentAtomic), &out);
         if (out) ((char*)out)[2] = 0;
     }
-    ((char*)self)[0x4a8] &= 0xf8;
+    self->m_bombFlags &= 0xf8;
     this->m_fHealth = 0.0f;
     this->m_wBombTimer = 0;
     // One anchor pointer (object+0x30, or self+4 when there is no object) feeds all the reads below.
     CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)&self->m_placement;
     gCamera.CamShake(gFlt_8a2290_6f8, p->x, p->y, p->z);
     ((CVehicle*)self)->Func_70bd20();
-    ((char*)self)[0x428] &= 0xaf;
-    unsigned char al = ((char*)self)[0x428];
-    ((char*)self)[0x4a8] &= 0xe7;
-    ((char*)self)[0x42d] &= 0x7f;
-    ((char*)self)[0x868] &= 0xfe;
+    self->m_vehicleFlagBytes[0] &= 0xaf;
+    unsigned char al = self->m_vehicleFlagBytes[0];
+    self->m_bombFlags &= 0xe7;
+    self->m_vehicleLowerFlagBytes[1] &= 0x7f;
+    self->m_autoFlags &= 0xfe;
     if (al & 2) {
         al &= 0xfd;
-        ((char*)self)[0x428] = (char)al;
+        self->m_vehicleFlagBytes[0] = (char)al;
         g_9e0be8--;
     }
-    al = ((char*)self)[0x428];
+    al = self->m_vehicleFlagBytes[0];
     if (al & 4) {
         al &= 0xfb;
-        ((char*)self)[0x428] = (char)al;
+        self->m_vehicleFlagBytes[0] = (char)al;
         g_9e0bec--;
     }
     ((CVehicle*)self)->ChangeLawEnforcerState(0);
@@ -1060,7 +1060,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
 void CHeli::ProcessControl() {
     CHeli* self = this;
     CAutomobile::ProcessControl();
-    if (!(((char*)self)[0x428] & 0x10)) {
+    if (!(self->m_vehicleFlagBytes[0] & 0x10)) {
         CFxSystem* fx = (CFxSystem*)this->m_pDustParticle;
         if (fx) {
             fx->Kill();
@@ -1071,7 +1071,7 @@ void CHeli::ProcessControl() {
     CPed* a460 = this->m_driver;
     unsigned char arg = (a460 && a460->m_pedType == 1) ? 1 : 0;
     CPad* r = CPad::GetPad(arg);
-    if (r->HornJustDown()) ((char*)self)[0xa11] = (char)(((char*)self)[0xa11] == 0);
+    if (r->HornJustDown()) self->field_a11 = (char)(self->field_a11 == 0);
 
     unsigned char bl = 0; // the register flag of the original
     unsigned char fl = 0; // [ebp-1] of the original (differs from bl on two paths)
@@ -1094,10 +1094,10 @@ void CHeli::ProcessControl() {
             edi = (CPlaceable*)Func_560df0_41e(-1);
         } else {
             CEntity* a41c = this->m_autoPilot.m_TargetEntity;
-            if ((char)self->m_autoPilot.m_nCarMission == 0x27 && a41c && (((char*)self)[0x988] & 2)) {
+            if ((char)self->m_autoPilot.m_nCarMission == 0x27 && a41c && (self->field_988 & 2)) {
                 bl = 1;
                 edi = (CPlaceable*)a41c;
-            } else if (((char)self->m_typeStatus & 0xf8) == 0 && this->m_modelIndex == 0x1f1 && ((char*)self)[0xa11]) {
+            } else if (((char)self->m_typeStatus & 0xf8) == 0 && this->m_modelIndex == 0x1f1 && self->field_a11) {
                 bl = 1;
                 edi = 0;
             } else {
@@ -1108,7 +1108,7 @@ void CHeli::ProcessControl() {
             bl = 0;
             fl = 0;
         }
-        ((char*)self)[0xa11] = (char)bl;
+        self->field_a11 = (char)bl;
 
         if (bl) {
             float pos[3];

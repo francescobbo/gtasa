@@ -1150,7 +1150,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                 (*ref)->CleanUpOldReference((CEntity**)ref);
             *ref = target;
             target->RegisterReference((CEntity**)ref); // sic: no null check
-            *(float*)((char*)veh + 0x9b0) = b;
+            veh->field_9b0 = b;
             veh->m_autoPilot.m_nCruiseSpeed = 0x64;
             veh->m_autoPilot.m_ucHeliTargetDist = (char)(int)a;
             return 0;
@@ -1414,7 +1414,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x7cc: // pad (index) +0x119 = !param
             CollectParameters(2);
-            ((char*)CPad::GetPad(gScriptParams[0].iParam))[0x119] = gScriptParams[1].iParam ? 0 : 1;
+            CPad::GetPad(gScriptParams[0].iParam)->m_bDisablePlayerEnterCar = gScriptParams[1].iParam ? 0 : 1;
             return 0;
         case 0x7af: // get player group (player) -> group handle
             CollectParameters(1);

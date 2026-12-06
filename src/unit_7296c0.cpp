@@ -90,7 +90,7 @@ void CScriptedEffectPairs::Add(const CScriptedEffectPair* s) {
 // 0x7297f0
 int Func_7297f0(C2dEffectAttractor* fx) {
     for (int i = 0; i < 64; i++)
-        if ((char*)fx == gScriptAttractors[i])
+        if (fx == (C2dEffectAttractor*)gScriptAttractors[i])
             return i;
     return -1;
 }
@@ -382,7 +382,7 @@ int Func_729fb0(float radius) {
 // 0x72a030
 CScriptedEffectPairs* Func_72a030(C2dEffectAttractor* fx) {
     for (int i = 0; i < 0x40; i++)
-        if ((char*)fx == gScriptAttractors[i])
+        if (fx == (C2dEffectAttractor*)gScriptAttractors[i])
             return (CScriptedEffectPairs*)gScrRecB_cc79d8[i];
     return (CScriptedEffectPairs*)0xcc7944; // sic: an address the original returns as is
 }
@@ -736,7 +736,7 @@ void RenderBirds() {
     unsigned toff = 0;
     for (int i = 0; i < 6; i++, toff += 100) {
         CBird* b = &gBirds_cc9ee0[i];
-        unsigned char* col = (unsigned char*)b + 0x39;
+        unsigned char* col = b->colours;
         if (!b->active)
             continue;
         CCamMatrix m;

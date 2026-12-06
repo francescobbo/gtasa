@@ -1200,11 +1200,11 @@ bool Func_5ee570() {
                 break;
             case 9:
                 v = new (handle) CBike(model, 1);
-                ((char*)v)[0x614] |= 0x10; // sic: also through 0 (CBike +0x614 flags)
+                ((CBike*)v)->m_bikeFlags |= 0x10; // sic: also through 0 (CBike +0x614 flags)
                 break;
             case 10:
                 v = new (handle) CBmx(model, 1);
-                ((char*)v)[0x614] |= 0x10; // sic
+                ((CBike*)v)->m_bikeFlags |= 0x10; // sic
                 break;
             case 11:
                 v = new (handle) CTrailer(model, 1);
@@ -1939,7 +1939,7 @@ bool Func_5f0570() {
     int count = 0;
     int size = gVehiclePool->size;
     for (int i = 0; i < size; i++) {
-        if ((((unsigned char*)gVehiclePool->flags)[i] & 0x80))
+        if (gVehiclePool->flags[i].free)
             continue;
         CVehicle* v = (CVehicle*)&((char*)gVehiclePool->objects)[i];
         if (v && v->m_nCreatedBy == 2) {
@@ -1954,7 +1954,7 @@ bool Func_5f0570() {
     }
     Func_5eccb0(&count, 4);
     for (int i = 0; i < size; i++) {
-        if ((((unsigned char*)gVehiclePool->flags)[i] & 0x80))
+        if (gVehiclePool->flags[i].free)
             continue;
         CVehicle* v = (CVehicle*)&((char*)gVehiclePool->objects)[i];
         if (v && v->m_nCreatedBy == 2) {
@@ -1981,12 +1981,12 @@ bool Func_5f06a0() {
     int count = 0;
     int size = gObjectPool->size;
     for (int i = 0; i < size; i++) {
-        if (!(((unsigned char*)gObjectPool->flags)[i] & 0x80) && &((char*)gObjectPool->objects)[i] && ((CObject*)&((char*)gObjectPool->objects)[i])->m_objectType == 2)
+        if (!gObjectPool->flags[i].free && &((char*)gObjectPool->objects)[i] && ((CObject*)&((char*)gObjectPool->objects)[i])->m_objectType == 2)
             count++;
     }
     Func_5eccb0(&count, 4);
     for (int i = 0; i < size; i++) {
-        if ((((unsigned char*)gObjectPool->flags)[i] & 0x80))
+        if (gObjectPool->flags[i].free)
             continue;
         CObject* o = (CObject*)&((char*)gObjectPool->objects)[i];
         if (o && o->m_objectType == 2) {
@@ -2009,8 +2009,8 @@ bool Func_5f0790() {
         Func_5ecd30(&handle, 4);
         Func_5ecd30(&model, 4);
         int slot = handle >> 8;
-        if (!(((unsigned char*)gObjectPool->flags)[slot] & 0x80) && &((char*)gObjectPool->objects)[slot])
-            Func_632470((((unsigned char*)gObjectPool->flags)[slot] & 0x80) ? 0 : (CEntity*)&((char*)gObjectPool->objects)[slot]);
+        if (!gObjectPool->flags[slot].free && &((char*)gObjectPool->objects)[slot])
+            Func_632470(gObjectPool->flags[slot].free ? 0 : (CEntity*)&((char*)gObjectPool->objects)[slot]);
         CObject* o = new (handle) CObject(model, false);
         o->Func_5ee350(); // inlined in the original
         WorldAdd(o);
@@ -2220,7 +2220,7 @@ void Func_5f0d00() {
                 break;
             case 3:
                 index--;
-                gObjects[i] = (((unsigned char*)gObjectPool->flags)[index] & 0x80) ? 0 : (CEntity*)&((char*)gObjectPool->objects)[index];
+                gObjects[i] = gObjectPool->flags[index].free ? 0 : (CEntity*)&((char*)gObjectPool->objects)[index];
                 break;
             case 4:
                 index--;

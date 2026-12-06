@@ -174,7 +174,7 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
     CPad* pad = ped->GetPad();
     CWanted* p1 = m_PlayerData.m_pWanted;
     if (on) {
-        ((char*)p1)[0x1e] |= 4;
+        p1->m_Flags |= 4;
         Func_57fea0();
         pad->field_10e |= 0x20;
         Func_552b40();
@@ -201,7 +201,7 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
         m_ped->ClearWeaponTarget();
         return;
     }
-    ((char*)p1)[0x1e] &= ~4;
+    p1->m_Flags &= ~4;
     pad->field_10e &= 0xffdf;
     ((CPed*)m_ped)->m_physicalFlags &= ~0x400000u;
     ((CPed*)m_ped)->m_physicalFlags &= ~0x40000u;
@@ -336,7 +336,8 @@ void CPlayerData::Func_562070() {
     d->m_fMoveBlendRatio = 0.0f;
     d->m_nStandStillTimer = 0;
     d->m_fAttackButtonCounter = 0.0f;
-    *(short*)((char*)d + 0x20) = 0; // two bytes: m_nChosenWeapon, m_nCarDangerCounter
+    d->m_nChosenWeapon = 0;
+    d->m_nCarDangerCounter = 0;
     d->m_fFPSMoveHeading = 0.0f;
     d->m_pDangerCar = 0;
     d->m_fLookPitch = 0.0f;
@@ -344,18 +345,24 @@ void CPlayerData::Func_562070() {
     d->m_fSkateBoardSpeed = 0.0f;
     d->m_nAdrenalineEndTime = 0;
     d->m_fGunSpinSpeed = 0.0f;
-    *(unsigned*)((char*)d + 0x40) = 0x63000000; // four bytes: m_nDrunkenness .. m_nScriptLimitToGangSize
+    d->m_nDrunkenness = 0;
+    d->m_nFadeDrunkenness = 0;
+    d->m_nDrugLevel = 0;
+    d->m_nScriptLimitToGangSize = 0x63;
     d->m_fGunSpinAngle = 0.0f;
     d->m_nLastTimeFiring = 0;
     CVector zero = {0.0f, 0.0f, 0.0f};
     *(CVector*)d->m_vecTargetBoneOffset = zero;
     d->m_nTargetBone = 0;
     d->m_nBusFaresCollected = 0;
-    *(short*)((char*)d + 0x84) = 0; // two bytes: m_bPlayerSprintDisabled, m_bDontAllowWeaponChange
+    d->m_bPlayerSprintDisabled = 0;
+    d->m_bDontAllowWeaponChange = 0;
     d->m_bForceInteriorLighting = 0;
-    *(int*)((char*)d + 0x88) = 0; // two shorts: m_nPadDownPressedInMilliseconds, m_nPadUpPressedInMilliseconds
+    d->m_nPadDownPressedInMilliseconds = 0;
+    d->m_nPadUpPressedInMilliseconds = 0;
     d->m_nPlayerFlags = d->m_nPlayerFlags & 0xfffff7b0 | 0x1010;
-    *(short*)((char*)d + 0x8c) = 0x100; // two bytes: m_nWetness, m_bPlayersGangActive
+    d->m_nWetness = 0;
+    d->m_bPlayersGangActive = 1;
     d->m_fTimeCanRun = GetStatModifier(7);
     d->m_fMoveSpeed = 0.0f;
     d->m_fBreath = GetStatModifier(8);
@@ -944,8 +951,8 @@ void CPlayerInfo::Func_5626e0(int player) {
             IncrementStat_572cd0(3, gPlayerInfos[(unsigned char)gPlayerIndex].m_ped->m_movedDistance);
     }
 
-    char* pd = ((CPed*)m_ped)->m_playerData ? *(char**)((CPed*)m_ped)->m_playerData : 0;
-    if (!*(int*)(pd + 0x2c) || Func_469de0())
+    CWanted* pd = ((CPed*)m_ped)->m_playerData ? ((CPed*)m_ped)->m_playerData->m_pWanted : 0;
+    if (!pd->m_WantedLevel || Func_469de0())
         m_fCurrentChaseValue = 0.0f;
     else {
         float target = 0.0f;
@@ -962,8 +969,8 @@ void CPlayerInfo::Func_5626e0(int player) {
             CNodeAddress n = gPaths.FindNodeClosestToCoors(pos, 0, 60.0f, 1, 0, 0, 0, 0);
             g_9400d8 = n.m_wAreaId != 0xffff;
         }
-        pd = ((CPed*)m_ped)->m_playerData ? *(char**)((CPed*)m_ped)->m_playerData : 0;
-        switch (*(int*)(pd + 0x2c)) {
+        pd = ((CPed*)m_ped)->m_playerData ? ((CPed*)m_ped)->m_playerData->m_pWanted : 0;
+        switch (pd->m_WantedLevel) {
             case 1: target = 31.0f; break;
             case 2: target = 62.0f; break;
             case 3: target = 125.0f; break;
