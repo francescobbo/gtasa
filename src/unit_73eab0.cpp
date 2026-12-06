@@ -20,6 +20,7 @@
 #include "RealTimeShadowManager.h"
 #include "ColTrianglePlane.h"
 #include "ColTriangle.h"
+#include "CompressedVector.h"
 #include "Im3DVertex.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -2853,7 +2854,7 @@ static CVector* AddRtShadowTriangle_749500(CRtShadowInfo* info, const CVector* n
 
 void ColModelGetTrianglePlanes(class CColModel* col);                               // 0x417100
 extern CSurfaceInfos gSurfaceInfos;                                              // 0xc0c750
-bool TestSphereTriangle(CColSphere* s, void* verts, void* tri, void* plane); // 0x414c50
+bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane); // 0x414c50
 // the real-time shadow (camera at shadow->GetCam(), centre near +0x3c) on the collision triangles of
 // e within 2 of the shadow's centre, offset by the shadow direction (fx fy)
 // 0x749840
@@ -2922,7 +2923,7 @@ void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, f
         col->GetVertex(&v[1], t->m_vertices[1]);
         col->GetVertex(&v[2], t->m_vertices[2]);
         CColTrianglePlane* plane = (CColTrianglePlane*)col->m_pTrianglePlanes + i;
-        if (!TestSphereTriangle(&sphere, col->m_pVertices, t, plane))
+        if (!TestSphereTriangle(&sphere.m_center.x, (const CCompressedVector*)col->m_pVertices, t, plane))
             continue;
         CVector n;
         n.x = plane->normalX * 0.000244140625f;

@@ -3712,7 +3712,7 @@ abort:
 
 // 0x69b530 target: ??_GCTaskComplexGotoDoorAndOpen@@UAEPAXI@Z
 
-int Func_442170(CEntryExit* entryExit, float radius); // defined in unit_4b9d80.cpp
+CEntity* Func_442170(CEntryExit* entryExit, float radius); // defined in unit_4b9d80.cpp
 extern float g_8a1f80;                          // 0x8a1f80
 // 0x69b5c0
 CTask* CTaskComplexUseEntryExit::Func_69b5c0(CPed* ped) {
@@ -3724,9 +3724,9 @@ CTask* CTaskComplexUseEntryExit::Func_69b5c0(CPed* ped) {
             exit = sub;
         else
             exit = p;
-        int door = Func_442170(p, g_8a1f80);
+        CEntity* door = Func_442170(p, g_8a1f80);
         if (door)
-            return new CTaskComplexGotoDoorAndOpen((CEntity*)door);
+            return new CTaskComplexGotoDoorAndOpen(door);
         Func_695ca0(ped);
         return 0;
     }

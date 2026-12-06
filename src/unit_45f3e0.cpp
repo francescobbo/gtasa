@@ -2082,10 +2082,11 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                 }
                 tReplayCameraFrameBlock* cr = (tReplayCameraFrameBlock*)rec;
                 CMatrix m(cr->matrix);
+                float* mRows = &m.right.x;
                 for (int k = 0; k < 4; k++) {
-                    ((float*)&m)[k * 4 + 0] *= param_2;
-                    ((float*)&m)[k * 4 + 1] *= param_2;
-                    ((float*)&m)[k * 4 + 2] *= param_2;
+                    mRows[k * 4 + 0] *= param_2;
+                    mRows[k * 4 + 1] *= param_2;
+                    mRows[k * 4 + 2] *= param_2;
                 }
                 gCamMatrix_bfcdbc.Func_5b1250(&m);
                 RwFrame* frame = g_bfcd9c->object.object.parent;

@@ -98,7 +98,7 @@ int GetLevelFromPosition_585c80(float* pos) {
 
 // the smallest navigation zone containing pos (zone 0 if none); skipFlagged ignores flagged zones
 // 0x585d70
-char* FindSmallestZone(float* pos, char skipFlagged) {
+CZone* FindSmallestZone(float* pos, char skipFlagged) {
     CZone* z0 = &gNavigZones_c309a0[0];
     unsigned best = z0->x2 - z0->x1 - z0->y1 + z0->y2;
     CZone* res = &gNavigZones_c309a0[0];
@@ -113,12 +113,12 @@ char* FindSmallestZone(float* pos, char skipFlagged) {
             }
         }
     }
-    return (char*)res;
+    return res;
 }
 // the zone info of pos (and the zone)
 // 0x585e90
 char* GetZoneInfo(float* pos, char** zone) {
-    CZone* z = (CZone*)FindSmallestZone(pos, 0);
+    CZone* z = FindSmallestZone(pos, 0);
     CZoneInfo* info;
     if (z) {
         if (zone)

@@ -4287,7 +4287,7 @@ void Func_5cc1d0() {
         CVector pos = r->pos, dir = r->dir;
         float m[16];
         void* parent = 0;
-        gFx.Func_4a4ef0(m, &pos, &dir);
+        gFx.Func_4a4ef0((RwMatrix*)m, &pos, &dir);
         if (r->object > 0 && r->object < gNumCutObjects_c51054 + 1) {
             RwObject* clump = ((CCutsceneObject*)g_c50f88[r->object - 1])->m_rwObject;
             RpAtomic* atomic = (RpAtomic*)GetFirstAtomic(((void*)clump));

@@ -42,7 +42,7 @@ void Func_57abf0() {
 }
 
 void TransformEntryExitPosition(float* pos);          // 0x441c00
-char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
+CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 void Func_594c80(int a, int b);                       // 0x594c80
 void Func_595080(const char* a0);                     // 0x595080
 extern CText gText; // 0x949960
@@ -65,7 +65,7 @@ void CPlaceName::Process() {
         pos[2] = v[2];
         TransformEntryExitPosition(pos);
     }
-    CZone* zone = (CZone*)FindSmallestZone(pos, 0);
+    CZone* zone = FindSmallestZone(pos, 0);
     if (!zone) {
         m_pZone = zone;
         m_nAdditionalTimer = 0;

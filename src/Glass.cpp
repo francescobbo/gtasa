@@ -18,6 +18,7 @@
 #include "ColData.h"
 #include "ColTriangle.h"
 #include "ColTrianglePlane.h"
+#include "CompressedVector.h"
 #include "PtrList.h"
 #include "Sector.h"
 #include "Im3DVertex.h"
@@ -731,7 +732,7 @@ bool Func_73a6d0(float x, float y, float z) {
 }
 
 extern unsigned gLastGlassHit_cd3528;                                                           // 0xcd3528
-bool TestSphereTriangle(const float* s, const char* verts, const char* tri, const char* plane); // 0x414c50
+bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane); // 0x414c50
 // a sphere (radius r) at (x, y, z): every glass object (model kinds 4/5, collision on) whose triangles it
 // touches is hit: the first time marked with a sound, else broken into falling pieces; at most every 1000 ms
 // 0x73aa80
@@ -768,8 +769,8 @@ void Func_73aa80(float x, float y, float z, float r) {
         sphere.m_center.z =dz * o->m_matrix->at.z + o->m_matrix->at.y * dy + o->m_matrix->at.x * dx;
         ColModelGetTrianglePlanes(gModelInfos[o->m_modelIndex]->m_pColModel);
         for (int t = 0; t < data->m_nNumTriangles; t++)
-            if (TestSphereTriangle(&sphere.m_center.x, (const char*)data->m_pVertices, (const char*)&data->m_pTriangles[t],
-                                   (const char*)((CColTrianglePlane*)data->m_pTrianglePlanes + t)))
+            if (TestSphereTriangle(&sphere.m_center.x, (const CCompressedVector*)data->m_pVertices, &data->m_pTriangles[t],
+                                   (const CColTrianglePlane*)data->m_pTrianglePlanes + t))
                 hit = true;
         if (!hit)
             continue;

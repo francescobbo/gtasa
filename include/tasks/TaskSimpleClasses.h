@@ -854,7 +854,7 @@ public:
 class CPlayerPed;
 class CTaskSimpleClimb : public CTaskSimple { // vtable 0x8bb7ec
 public:
-    CTaskSimpleClimb(CEntity*, int*, float, unsigned char, unsigned char, unsigned char); // 0x6a5840
+    CTaskSimpleClimb(CEntity*, float*, float, unsigned char, unsigned char, unsigned char); // 0x6a5840
     ~CTaskSimpleClimb();                                                             // 0x6a58f0
     void StartSpeech(CPed* ped);                                                     // 0x6a5a30 (gta-reversed, by behaviour)
     bool TestForVault(CPed* ped, CVector* pos, float heading);                        // 0x6ac610 the spot is free to climb to (gta-reversed, by behaviour)

@@ -2499,7 +2499,7 @@ void __fastcall Func_771a90(int* rec, int /* edx */, CVector pos, CVector dir) {
         return;
     }
     RwMatrix* m = RwMatrixCreate();
-    gFx.Func_4a4ef0((float*)m, &pos, &dir);
+    gFx.Func_4a4ef0(m, &pos, &dir);
     if (rec[6] == 0) {
         CVector off = {0.0f, 0.0f, 0.0f};
         CFxSystem* h = gFxManager.CreateFxSystemByName(name, &off, m, false); // 0x4b1200

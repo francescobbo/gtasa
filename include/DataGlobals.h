@@ -221,7 +221,8 @@ extern int g_9e6518; // 0x9e6518
 extern unsigned int gD44a_9e651c; // 0x9e651c
 extern unsigned int gD44a_9e69e0; // 0x9e69e0
 extern unsigned char gD44a_9e6a88; // 0x9e6a88
-extern unsigned int gD44a_9ef5e8; // 0x9ef5e8
+class CPlayerPed;
+extern CPlayerPed* gD44a_9ef5e8; // 0x9ef5e8
 extern unsigned char gD44a_9ef5ec; // 0x9ef5ec
 extern unsigned short ms_CollectedPickUpIndex; // 0x9f003c
 extern unsigned short ms_NumMessages; // 0x9f0090

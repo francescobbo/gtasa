@@ -4,6 +4,7 @@
 #include "AEAudioEntity.h"
 class CEntity;
 class CPlaceable;
+class CObject;
 struct CStoredCar;
 // CGarage: one garage (0xd8 bytes, 50 at 0x9e3ac0, count at 0x9e3ab4). Name from the code's own strings
 // (garage names "+0x44") and behaviour. Field and method names from gta-reversed (Garage.h), whose layout
@@ -34,7 +35,7 @@ public:
     void RemoveCarsBlockingDoorNotInside();                                        // 0x44c720
     void StoreAndRemoveCarsForThisHideOut(CStoredCar* storedCars, int a);                 // 0x44c9c0
     void StoreAndRemoveCarsForThisImpoundingGarage(CStoredCar* storedCars, int a);                 // 0x44cb10
-    void FindDoorsWithGarage(char** door1, char** door2);              // 0x44d210 the two door objects nearest the garage
+    void FindDoorsWithGarage(CObject** door1, CObject** door2);        // 0x44d210 the two door objects nearest the garage
     bool SlideDoorOpen();                                        // 0x44da00
     bool SlideDoorClosed();                                        // 0x44daf0
     bool IsGarageEmpty();                                        // 0x44dd90

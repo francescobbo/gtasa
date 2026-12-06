@@ -1502,38 +1502,38 @@ void CFx::Func_4a4df0() {
 extern float g_8a4000;                                  // 0x8a4000 (distance squared limit, 624.0)
 
 // 0x4a4ef0
-void CFx::Func_4a4ef0(float* param_1, CVector* param_2, CVector* param_3) {
+void CFx::Func_4a4ef0(RwMatrix* param_1, CVector* param_2, CVector* param_3) {
     float* pfVar1;
     float fVar2, fVar3, fVar4;
-    ((unsigned*)param_1)[3] |= 0x20003;
-    param_1[10] = 1.0f;
-    param_1[5] = 1.0f;
-    param_1[0] = 1.0f;
-    pfVar1 = param_1 + 4;
+    param_1->flags |= 0x20003;
+    param_1->at.z = 1.0f;
+    param_1->up.y = 1.0f;
+    param_1->right.x = 1.0f;
+    pfVar1 = &param_1->up.x;
     *pfVar1 = 0.0f;
-    param_1[2] = 0.0f;
-    param_1[1] = 0.0f;
-    param_1[9] = 0.0f;
-    param_1[8] = 0.0f;
-    param_1[6] = 0.0f;
-    param_1[14] = 0.0f;
-    param_1[13] = 0.0f;
-    param_1[12] = 0.0f;
-    *(CVector*)(param_1 + 12) = *param_2;
+    param_1->right.z = 0.0f;
+    param_1->right.y = 0.0f;
+    param_1->at.y = 0.0f;
+    param_1->at.x = 0.0f;
+    param_1->up.z = 0.0f;
+    param_1->pos.z = 0.0f;
+    param_1->pos.y = 0.0f;
+    param_1->pos.x = 0.0f;
+    param_1->pos = *param_2;
     *pfVar1 = param_3->x;
-    param_1[5] = param_3->y;
-    param_1[6] = param_3->z;
-    RwV3dNormalize((CVector*)pfVar1, (CVector*)pfVar1);
-    fVar2 = param_1[6] * 0.0 - param_1[5] * g_8a1df8;
-    param_1[0] = fVar2;
-    fVar3 = *pfVar1 * g_8a1df8 - param_1[6] * 0.0;
-    param_1[1] = fVar3;
-    fVar4 = param_1[5] * 0.0 - *pfVar1 * 0.0;
-    param_1[2] = fVar4;
-    param_1[8] = param_1[6] * fVar3 - fVar4 * param_1[5];
-    param_1[9] = fVar4 * *pfVar1 - param_1[6] * fVar2;
-    param_1[10] = param_1[5] * fVar2 - fVar3 * *pfVar1;
-    RwMatrixUpdate((RwMatrix *)param_1);
+    param_1->up.y = param_3->y;
+    param_1->up.z = param_3->z;
+    RwV3dNormalize(&param_1->up, &param_1->up);
+    fVar2 = param_1->up.z * 0.0 - param_1->up.y * g_8a1df8;
+    param_1->right.x = fVar2;
+    fVar3 = *pfVar1 * g_8a1df8 - param_1->up.z * 0.0;
+    param_1->right.y = fVar3;
+    fVar4 = param_1->up.y * 0.0 - *pfVar1 * 0.0;
+    param_1->right.z = fVar4;
+    param_1->at.x = param_1->up.z * fVar3 - fVar4 * param_1->up.y;
+    param_1->at.y = fVar4 * *pfVar1 - param_1->up.z * fVar2;
+    param_1->at.z = param_1->up.y * fVar2 - fVar3 * *pfVar1;
+    RwMatrixUpdate(param_1);
 }
 
 // 0x4a4fe0
@@ -2013,7 +2013,7 @@ void CFx::Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, c
     bool ownMatrix = false;
     if (param_1 == 0) {
         parent = gFxManager.FxRwMatrixCreate();
-        Func_4a4ef0((float*)parent, param_2, param_3);
+        Func_4a4ef0(parent, param_2, param_3);
         offset.x = offset.y = offset.z = 0.0f;
         ownMatrix = true;
     } else {
@@ -2058,7 +2058,7 @@ void CFx::AddTankFire(CVector* param_1, CVector* param_2) {
     d[2] = camera.z - param_1->z;
     if (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] <= g_8a4000) {
         RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
-        Func_4a4ef0((float*)m, param_1, param_2);
+        Func_4a4ef0(m, param_1, param_2);
         d[0] = 0.0f;
         d[1] = 0.0f;
         d[2] = 0.0f;

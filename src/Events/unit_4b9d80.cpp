@@ -285,14 +285,14 @@ void __stdcall Func_441d30(CPed* ped) {
 }
 
 // 0x442170
-int Func_442170(CEntryExit* ee, float radius) {
+CEntity* Func_442170(CEntryExit* ee, float radius) {
     float bestDist = radius;
     float center[3];
     center[0] = (ee->m_entranceRect.right + ee->m_entranceRect.left) * g_8a1dd0;
     center[1] = (ee->m_entranceRect.top + ee->m_entranceRect.bottom) * g_8a1dd0;
     center[2] = ee->m_entranceZ;
     int entities[100];
-    int best = 0;
+    CEntity* best = 0;
     short count;
     FindObjectsInRange_57dc80((CVector*)center, radius, false, &count, 100, (CEntity**)entities, false, false, false, true, false);
     while (count != 0) {
@@ -308,7 +308,7 @@ int Func_442170(CEntryExit* ee, float radius) {
             float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
             if (dist < bestDist) {
                 bestDist = dist;
-                best = ent;
+                best = ce;
             }
         }
     }
@@ -428,7 +428,7 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
     if (((this->m_Flags) & 0x202) == 0 && (pd->m_nPedFlags & 0x100) == 0) {
         g_9e2211 = (g_8a1f80 < ((CVector*)diff)->Magnitude()) ? 1 : 0;
         ((CVector*)diff)->Normalise();
-        CEntity* ent = (CEntity*)Func_442170(this, g_8a1f80);
+        CEntity* ent = Func_442170(this, g_8a1f80);
         if (ent != 0) {
             CTask* task = new CTaskComplexGotoDoorAndOpen((CEntity*)(intptr_t)(intptr_t)ent);
             CEventScriptCommand ev(3, task, false);

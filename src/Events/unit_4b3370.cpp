@@ -436,6 +436,8 @@ bool CEventBuildingCollision::TakesPriorityOver(CEvent* other) {
 
 extern float g_8b7608;                              // 0x8b7608
 extern double gBuildingCollisionFacingLimit_8a4798; // 0x8a4798
+extern char g_c1021d[];                              // 0xc1021d (400-byte stride by gPlayerIndex)
+extern unsigned short g_ca498c[];                    // 0xca498c (0x44 bytes per entry: 0x22 shorts)
 
 // 0x4b4870
 bool CEventBuildingCollision::AffectsPed(void* p) {
@@ -1820,7 +1822,7 @@ bool CEventDamage::AffectsPed(void* p) {
         }
     }
     player = FindPlayerPed(-1);
-    if (ped == player && *(unsigned char*)(0x00c1021e + (unsigned)*(unsigned char*)0x00c100bc * 400) != 0) {
+    if (ped == player && g_c1021d[1 + (unsigned)gPlayerIndex * 400] != 0) {
         int t = ev->m_weaponType;
         if (t == 0x12 || t == 0x25)
             return false;
@@ -2096,7 +2098,6 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
     int hi534 = p->m_nMoveState;
     int iVar6 = 0;
     int iVar9 = 0;
-    unsigned char bVar13;
     unsigned char cc;
     float vec[3] = {0.0f, 0.0f, 0.0f};
     (void)flag;
@@ -2104,7 +2105,7 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
     if ((p->m_nPedFlags & 0x100) && (intptr_t)p->m_pVehicle != 0) {
         CWeaponInfo* row = GetWeaponInfo_7771e0(t, 1);
         if ((row->fireType == 0 && t != 0 && t != 1 && t != 0x2e) || row->m_nDamage > 0x32)
-            *(unsigned char*)((char*)ev + 0x25) |= 2;
+            ev->m_bFallDown = 1;
         ev->m_nAnimID = 0xbf;
         return;
     }
@@ -2151,38 +2152,36 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
                 } else {
                     strength = (float)(mult * *(double*)0x008a1f28);
                 }
-                *(unsigned char*)((char*)ev + 0x25) |= 2;
+                ev->m_bFallDown = 1;
             }
         } else {
-            *(unsigned char*)((char*)ev + 0x25) |= 2;
+            ev->m_bFallDown = 1;
             ev->m_nAnimID = (FirstAssocWithFlag(((void*)p->m_rwObject), 0x800) ? 3 : 0) + 0x24;
         }
     }
 L_bdcd:
-    bVar13 = *(unsigned char*)((char*)ev + 0x25);
     local7 = false;
     {
         unsigned short tabv = 0;
         if (c) {
             int x = (int)c->m_nComboSet - 4;
             int idx = x < 0 ? 0 : x;
-            tabv = *(unsigned short*)(0x00ca498c + idx * 0x44);
+            tabv = g_ca498c[idx * 0x22];
         }
-        if ((bVar13 & 2) && (cc != 0 || c == 0 ||
+        if (ev->m_bFallDown && (cc != 0 || c == 0 ||
                              ((tabv & (0x10u << (c->field_25 & 0x1f))) == 0 && !c->Func_4b3540()))) {
             local7 = true;
             goto L_c28d;
         }
     }
-    bVar13 &= 0xfd;
-    *(unsigned char*)((char*)ev + 0x25) = bVar13;
+    ev->m_bFallDown = 0;
     if (cc == 0) {
         if (c && c->m_nComboSet > 3 && c->field_25 < 3) {
             ev->m_nAnimGroup = c->GetComboAnimGroup();
             ev->m_fAnimBlend = *(float*)0x008a1f5c;
             ev->m_nAnimID = (int)c->field_25 + 0xdb;
             if (c->Func_4b3510())
-                *(unsigned char*)((char*)ev + 0x25) = bVar13 | 2;
+                ev->m_bFallDown = 1;
             goto L_c28d;
         }
         if (tk18 && tk18->field_10 == 5) {
@@ -2269,12 +2268,12 @@ L_c28d:
     if (flag && ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0()) {
         CTask* vt = ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0();
         if (!vt->MakeAbortable(p, 1, (CEvent*)ev)) {
-            *(unsigned char*)((char*)ev + 0x25) &= 0xfd;
+            ev->m_bFallDown = 0;
             ev->m_nAnimGroup = 0;
             ev->m_nAnimID = 0xc0;
         }
     }
-    if ((*(unsigned char*)((char*)ev + 0x25) & 2) && local7) {
+    if (ev->m_bFallDown && local7) {
         ev->m_nAnimID = cc + 0x18;
         if (0.0f < strength) {
             PushAway_4bb(p, ev->m_pSourceEntity, -strength);

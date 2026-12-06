@@ -103,7 +103,7 @@ public:
     virtual int GetRwModelType();            // 0x4cf5b0
     virtual RpClump* CreateInstanceMat(int a0); // 0x4ce490
     virtual char* CreateInstance();          // 0x4ce4f0
-    virtual void SetAtomic(int a0);          // 0x4ce300
+    virtual void SetAtomic(RpAtomic* a0);    // 0x4ce300
     int Func_4224b0();                       // 0x4224b0 flags +0x12 & 0x7800 is 0x800 or 0x1000 (from Object.cpp)
 };
 typedef char CAtomicModelInfo_size_check[sizeof(CAtomicModelInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];

@@ -1050,7 +1050,7 @@ extern float gTimeStep_c0fd50;                                                  
 bool IsGlassModel(CEntity* e);                                                                // 0x46f6c0
 void Func_739e30(CObject* o, CVector pos);                                                    // 0x739e30
 void SlowVehicleAtPathNode(CEntity* v);                                                       // 0x425790
-bool ProcessSphereBox(const float* s, const char* box, CColPoint* cp, float* minDistSq);        // 0x410a70
+bool ProcessSphereBox(const float* s, const CColBox* box, CColPoint* cp, float* minDistSq);        // 0x410a70
 float DotProduct(const CVector* a, const CVector* b);                                         // 0x410150
 void ReportCrime(int type, CEntity* target, CEntity* creator);                                // 0x541920
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
@@ -1174,7 +1174,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             hitOff.x = 0.0f;
             hitOff.y = 0.0f;
             hitOff.z = 0.0f;
-            if (ProcessSphereBox((const float*)&sph.m_center,(const char*)&box, &colPoint, &minDistSq)) {
+            if (ProcessSphereBox((const float*)&sph.m_center,&box, &colPoint, &minDistSq)) {
                 Multiply3x3_MV(&hitOff, e->m_matrix, &colPoint.point);
                 CVector negNorm;
                 negNorm.x = -colPoint.normal.x;

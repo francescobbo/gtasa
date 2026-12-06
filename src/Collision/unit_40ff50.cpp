@@ -306,8 +306,8 @@ bool TestSphereBox(const float* s, const float* b) {
 // the sphere against a box (min, max, surface +0x18, light +0x1a): the box point nearest the centre, if
 // within the radius and nearer than *minDistSq, fills the col point (normal from it to the centre, depth)
 // 0x410a70
-bool ProcessSphereBox(const float* s, const char* box, CColPoint* cp, float* minDistSq) {
-    const float* b = (const float*)box;
+bool ProcessSphereBox(const float* s, const CColBox* box, CColPoint* cp, float* minDistSq) {
+    const float* b = &box->m_min.x; // m_min and m_max (0xc bytes each) are contiguous: b[0..2] min, b[3..5] max
     CVector nearP;
     float* np = &nearP.x;
     for (int a = 0; a < 3; a++) {
@@ -333,7 +333,7 @@ bool ProcessSphereBox(const float* s, const char* box, CColPoint* cp, float* min
     cp->point = nearP;
     DivideVector(&cp->normal, &d, dist);
     const CColSphere* sp = (const CColSphere*)s;
-    const CColBox* bx = (const CColBox*)box;
+    const CColBox* bx = box;
     cp->surfaceA = sp->m_Surface.m_nMaterial;
     cp->field_21 = sp->m_Surface.m_nPiece;
     cp->field_22 = sp->m_Surface.m_nLighting;
@@ -1258,13 +1258,13 @@ static int EdgeDist_414c(double qx, double qy, double dx, double dy, double cros
 // the sphere (centre, radius) touches one triangle: distance to the plane (centre over the triangle), to
 // the nearest edge or the nearest vertex, below the radius
 // 0x414c50
-bool TestSphereTriangle(const float* s, const char* verts, const char* tri, const char* plane) {
+bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane) {
     SphereTriFrame f;
-    PlaneDist_414c(f, s, (const CColTrianglePlane*)plane);
+    PlaneDist_414c(f, s, plane);
     float apd = fabs(f.pd);
     if (s[3] < apd)
         return false;
-    TriFrame_414c(f, s, (const CCompressedVector*)verts, (const CColTriangle*)tri);
+    TriFrame_414c(f, s, verts, tri);
     const CVector& c = *(const CVector*)s;
     float dist, t;
     switch (f.inAB + f.inAC + f.inBC) {
@@ -1968,7 +1968,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
                 if (!TestSphereBox(sA, &sec->m_min.x))
                     continue;
                 for (int i = sec->m_nFirstTriangle; i <= sec->m_nLastTriangle; i++)
-                    if (TestSphereTriangle(sA, (char*)dB->m_pVertices, (char*)dB->m_pTriangles + i * 8, (char*)dB->m_pTrianglePlanes + i * 10)) {
+                    if (TestSphereTriangle(sA, (const CCompressedVector*)dB->m_pVertices, dB->m_pTriangles + i, planesB + i)) {
                         gColTriIdxB_9de248[nTriB++] = i;
                         if (nTriB >= 0x257)
                             break;
@@ -1976,7 +1976,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
             }
         } else {
             for (int i = 0; i < (short)dB->m_nNumTriangles; i++)
-                if (TestSphereTriangle(sA, (char*)dB->m_pVertices, (char*)dB->m_pTriangles + i * 8, (char*)dB->m_pTrianglePlanes + i * 10)) {
+                if (TestSphereTriangle(sA, (const CCompressedVector*)dB->m_pVertices, dB->m_pTriangles + i, planesB + i)) {
                     gColTriIdxB_9de248[nTriB++] = i;
                     if (nTriB >= 0x257)
                         break;
@@ -2008,7 +2008,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
         }
         CColPoint* cp = points + n;
         for (int j = 0; j < nBoxB; j++)
-            if (ProcessSphereBox(s, (const char*)(dB->m_pBoxes + gColBoxIdxB_9deba8[j]), cp, &minD)) {
+            if (ProcessSphereBox(s, dB->m_pBoxes + gColBoxIdxB_9deba8[j], cp, &minD)) {
                 SetSurfaceA_417(cp, sphA);
                 if (!split || sphA->m_Surface.m_nPiece > 2 || n >= 31)
                     hit = true;
@@ -2107,7 +2107,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
                     minD = 1e24f;
                 }
             for (int j = 0; j < nBoxB; j++) {
-                if (ProcessSphereBox(s, (const char*)(dB->m_pBoxes + gColBoxIdxB_9deba8[j]), cp, &minD)) {
+                if (ProcessSphereBox(s, dB->m_pBoxes + gColBoxIdxB_9deba8[j], cp, &minD)) {
                     CVector p = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, &cp->point);
                     CVector nrm = *Multiply3x3_MV(&t, &gColMatBtoA_9e04a8, &cp->normal);
                     if (disk->start.z <= p.z || nrm.z <= 0.5f) {
@@ -2178,7 +2178,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
             if (cmA->m_pColData)
                 ColDataGetTrianglePlanes_4149b0(cmA->m_pColData);
             for (int i = 0; i < (short)dA->m_nNumTriangles; i++)
-                if (TestSphereTriangle(sB, (char*)dA->m_pVertices, (char*)dA->m_pTriangles + i * 8, (char*)dA->m_pTrianglePlanes + i * 10)) {
+                if (TestSphereTriangle(sB, (const CCompressedVector*)dA->m_pVertices, dA->m_pTriangles + i, (const CColTrianglePlane*)dA->m_pTrianglePlanes + i)) {
                     gColTriIdxA_9dd698[nTriA++] = i;
                     if (nTriA >= 0x257)
                         break;
@@ -2222,7 +2222,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
                 CColPoint* cp = points + n;
                 for (int j = 0; j < nBoxA; j++) {
                     const CColBox* box = dA->m_pBoxes + gColBoxIdxA_9dd598[j];
-                    if (ProcessSphereBox(s, (const char*)box, cp, &minD)) {
+                    if (ProcessSphereBox(s, box, cp, &minD)) {
                         cp->surfaceA = box->m_Surface.m_nMaterial;
                         cp->field_21 = box->m_Surface.m_nPiece;
                         cp->field_22 = box->m_Surface.m_nLighting;
@@ -3008,14 +3008,14 @@ bool TestSphereEntity_418ff0(const float* unused, CEntity* ent) {
             return true;
     if (data)
         ColDataGetTrianglePlanes_4149b0(data);
-    char* verts = (char*)data->m_pVertices;
+    CCompressedVector* verts = (CCompressedVector*)data->m_pVertices;
     CColTriangle* tris = data->m_pTriangles;
-    char* planes = (char*)data->m_pTrianglePlanes;
+    CColTrianglePlane* planes = (CColTrianglePlane*)data->m_pTrianglePlanes;
     if (!(short)data->m_nNumTriangles)
         return false;
     if (!((char)data->field_7 & 2)) {
         for (int i = (short)data->m_nNumTriangles - 1; i >= 0; i--)
-            if (TestSphereTriangle(s, verts, (char*)tris + i * 8, planes + i * 10))
+            if (TestSphereTriangle(s, verts, tris + i, planes + i))
                 return true;
         return false;
     }
@@ -3024,7 +3024,7 @@ bool TestSphereEntity_418ff0(const float* unused, CEntity* ent) {
         if (!TestSphereBox(s, &box->m_min.x))
             continue;
         for (int i = box->m_nFirstTriangle; i <= box->m_nLastTriangle; i++)
-            if (TestSphereTriangle(s, verts, (char*)tris + i * 8, planes + i * 10))
+            if (TestSphereTriangle(s, verts, tris + i, planes + i))
                 return true;
     }
     return false;

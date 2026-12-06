@@ -146,7 +146,7 @@ void AddCutsceneAnimNamePair(const char* a, const char* b);                     
 char Func_43d6d0_89b(CPed* ped, int a);                                             // 0x43d6d0
 int Func_5bbd20(int a);                                                             // 0x5bbd20
 extern CPlayerInfo gPlayers_c100d0_8f7[];                                           // 0xc100d0
-char* FindSmallestZone(float* pos, char skipFlagged);                               // 0x585d70
+CZone* FindSmallestZone(float* pos, char skipFlagged);                               // 0x585d70
 void Func_59ee00(unsigned char menu, unsigned char col, unsigned char row, const char* text, int n0, int n1); // 0x59ee00 menu item text
 void Func_43d030_89c(CPed* ped, int a);                                             // 0x43d030
 void ReleaseMissionObject(CObject* o);                                             // 0x48bbe0 object no longer needed
@@ -702,7 +702,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
         case 0x8f1: { // name of the smallest zone at (x, y, z) into a text label variable
             CollectParameters(3);
             float pos[3] = {gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam};
-            CZone* z = (CZone*)FindSmallestZone(pos, 1);
+            CZone* z = FindSmallestZone(pos, 1);
             strncpy((char*)GetPointerToScriptVariable(2), z->name, 8);
             return 0;
         }

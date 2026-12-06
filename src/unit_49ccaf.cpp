@@ -48,7 +48,7 @@ void Func_706ce0();                                                             
 void Func_706060(char a0);                                                                                          // 0x706060
 void Func_7060e0(CTrain* p0, float a1);                                                                             // 0x7060e0
 void Func_706120(CVehicle* train, float v);                                                                             // 0x706120 byte +0x3d0
-void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last, int node, int track, bool b); // 0x7078c0
+void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** last, int node, int track, bool b); // 0x7078c0
 // commands 1700-1799; written lazily: a command not written yet stops at its original case label
 // --- commands 1701-1731, part 1 (task / script-thing commands) ---
 extern int g_945740_lb8;         // 0x945740
@@ -671,7 +671,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (gScriptParams[1].iParam >= 0)
                 veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             float speed = gScriptParams[2].fParam;
-            CTaskComplexDrivePointRoute* t = new CTaskComplexDrivePointRoute((intptr_t)veh, (intptr_t)&gRoute_ca64a0_s0, speed, 2, -1, g_8a1dc8, 0);
+            CTaskComplexDrivePointRoute* t = new CTaskComplexDrivePointRoute((intptr_t)veh, &gRoute_ca64a0_s0, speed, 2, -1, g_8a1dc8, 0);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -822,7 +822,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CollectParameters(5);
             CVector p = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             CVehiclePoolSlot* train;
-            CreateMissionTrain(p, gScriptParams[4].iParam != 0, gScriptParams[0].iParam, (char**)&train, 0, -1, -1, true);
+            CreateMissionTrain(p, gScriptParams[4].iParam != 0, gScriptParams[0].iParam, (CTrain**)&train, 0, -1, -1, true);
             int i = train - gVehiclePool->objects;
             gScriptParams[0].iParam = (i << 8) + gVehiclePool->GetFlagsByte(i);
             StoreParameters(1);

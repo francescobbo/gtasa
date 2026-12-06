@@ -1243,7 +1243,7 @@ bool CPhysical::ApplyBuildingCollision(CEntity* other, CColPoint* colPoint, floa
         if ((m_physicalFlags & 0x4000000) && m_type == 2 && cp->surfaceA == 'A') {
             typedef CVector*(__thiscall * SpeedFn)(void*, CVector*, CVector*);
             CVector tmp;
-            CVector* w = (*(SpeedFn*)(*(char**)this + 0xc4))(this, &tmp, &r);
+            CVector* w = ((SpeedFn)(*(void***)this)[49])(this, &tmp, &r); // vtable slot at +0xc4
             speed.x += w->x;
             speed.y += w->y;
             speed.z += w->z;

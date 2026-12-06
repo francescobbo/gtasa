@@ -1508,16 +1508,22 @@ void CAnimBlendHierarchy::CalcTotalTimeCompressed() {
     totalTime = 0.0f;
     for (int s = 0; s < numSeqs; s++) {
         CAnimBlendSequence& q = seqs[s];
-        int stride;
-        if (q.flags >> 1 & 1)
-            stride = 0x10;
-        else
-            stride = 10;
-        float t = *(short*)(q.frames + (q.numFrames - 1) * stride + 8) * 0.01666666753590107;
-        if (totalTime < t)
-            totalTime = t;
-        for (int i = q.numFrames - 1; i > 0; i--)
-            *(short*)(q.frames + i * stride + 8) -= *(short*)(q.frames + (i - 1) * stride + 8);
+        // the frame records: 0x10 bytes with translation (KeyFrameTransCompressed), else 10 bytes; time at +8 in both
+        if (q.flags >> 1 & 1) {
+            KeyFrameTransCompressed* f = (KeyFrameTransCompressed*)q.frames;
+            float t = f[q.numFrames - 1].deltaTime * 0.01666666753590107;
+            if (totalTime < t)
+                totalTime = t;
+            for (int i = q.numFrames - 1; i > 0; i--)
+                f[i].deltaTime -= f[i - 1].deltaTime;
+        } else {
+            KeyFrameCompressed* f = (KeyFrameCompressed*)q.frames;
+            float t = f[q.numFrames - 1].deltaTime * 0.01666666753590107;
+            if (totalTime < t)
+                totalTime = t;
+            for (int i = q.numFrames - 1; i > 0; i--)
+                f[i].deltaTime -= f[i - 1].deltaTime;
+        }
     }
 }
 // uncompressed-animation cache (0xbd6210): used / free link lists of hierarchies

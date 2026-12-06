@@ -3609,15 +3609,15 @@ extern unsigned int gDraft_bffbb4;          // 0xbffbb4
 unsigned int RwMemoryMove(unsigned int); // 0x778760
 
 // 0x54bfe0
-bool Func_54bfe0(int* param_1) {
+bool Func_54bfe0(CColTriangle** param_1) {
     int iVar1;
-    int v = *param_1;
+    CColTriangle* v = *param_1;
 
     if (v != 0) {
         gDraft_bffbb4 = gDraft_bffbb4 + 1;
-        iVar1 = RwMemoryMove((unsigned int)v);
-        if (iVar1 != *param_1) {
-            *param_1 = iVar1;
+        iVar1 = RwMemoryMove((unsigned int)(intptr_t)v);
+        if (iVar1 != (intptr_t)*param_1) {
+            *param_1 = (CColTriangle*)(intptr_t)iVar1;
             return true;
         }
     }
@@ -4470,7 +4470,7 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
                     return 1;
             }
         }
-        if (Func_54bfe0((int*)((char*)p + 0x18)) && param_2)
+        if (Func_54bfe0(&p->m_pTriangles) && param_2)
             return 1;
     } else {
         CColData* n = (CColData*)(intptr_t)(RwMemoryMove(((intptr_t)p)));

@@ -902,7 +902,7 @@ bool CTaskComplexRoadRage::MakeAbortable(CPed* a, int b, CEvent* c) { return m_p
 
 // 0x6421a0
 CPed* CTaskComplexKillAllThreats::Func_6421a0(CPed* ped) {
-    int found = 0;
+    CPed* found = 0;
     CPedAcquaintanceScanner scan;
     scan.m_timer.start = 0;
     scan.m_timer.length = 0;
@@ -913,7 +913,7 @@ CPed* CTaskComplexKillAllThreats::Func_6421a0(CPed* ped) {
     scan.m_bScanAllowedScriptPed = 1;
     scan.m_bScanAllowedInVehicle = 0;
     scan.Func_6240a0(ped, 4, (ped->m_intelligence)->m_pedScanner.m_apEntities, 0x10, &found, &idx);
-    return (CPed*)found;
+    return found;
 }
 
 // 0x642200

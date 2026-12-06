@@ -4966,7 +4966,7 @@ extern int d6c_9e0be8;            // 0x9e0be8
 extern int d6c_9e0bec;            // 0x9e0bec
 extern int d6c_9e2358;            // 0x9e2358
 extern char d6c_c0fee4;           // 0xc0fee4
-extern char d6c_c101bc[];         // 0xc101bc
+extern unsigned int d6c_c101bc[]; // 0xc101bc (the first dword of each 400-byte player record)
 extern int d6c_c10210[];          // 0xc10210 (0x190 bytes per player)
 extern float d6c_c10218[];        // 0xc10218 (a float per slot, as DataGlobals.h)
 extern float d6c_ca829c;          // 0xca829c
@@ -5601,7 +5601,7 @@ void CAutomobile::ProcessHarvester() {
                                 float up = (float)fabs(dx * m->at.x + dy * m->at.y + dz * m->at.z);
                                 if (up < d6c_8a24b8) {
                                     typedef void(__thiscall * Vfn21)(void*);
-                                    (*(Vfn21*)(*(int*)ped + 0x54))(ped);
+                                    (*(Vfn21*)((*(void***)ped)[0x54 / 4]))(ped);
                                     this->m_harvesterParticleCounter = 0x14;
                                     GetVehicleAudio().AddAudioEvent(0x73, 0.0f);
                                 }
@@ -5659,7 +5659,7 @@ void CAutomobile::ProcessHarvester() {
             }
             obj->UpdateRwFrame();
             typedef void(__thiscall * Vfn4)(void*, int);
-            (*(Vfn4*)(*(int*)obj + 0x10))(obj, 0);
+            (*(Vfn4*)((*(void***)obj)[0x10 / 4]))(obj, 0);
             gNumTempObjects++;
             WorldAdd(obj);
         }
@@ -6084,8 +6084,8 @@ void CAutomobile::TankControl() {
     }
 
     if (CPad::GetPad(0)->GetCarGunFired() != 0 &&
-        (*(unsigned int*)(d6c_c101bc + (unsigned int)gPlayerIndex * 400) + 800u < gTimeMs)) {
-        *(unsigned int*)(d6c_c101bc + (unsigned int)gPlayerIndex * 400) = gTimeMs;
+        (d6c_c101bc[(unsigned int)gPlayerIndex * 100] + 800u < gTimeMs)) {
+        d6c_c101bc[(unsigned int)gPlayerIndex * 100] = gTimeMs;
         CVector dir;
         dir.x = (float)-sin((double)this->m_fDoomVerticalRotation);
         dir.y = (float)cos((double)this->m_fDoomVerticalRotation);

@@ -108,7 +108,7 @@ public:
     char* m_pNodeLinks[72];                    // +0xa44
     char* m_pLinkLengths[72];                  // +0xb64
     char* m_pPathIntersections[72];            // +0xc84
-    char* m_pNaviLinks[64];                    // +0xda4
+    unsigned short* m_pNaviLinks[64];          // +0xda4 (one table of unsigned short link words per area)
     char* m_aTempNodes[64];                    // +0xea4
     int m_anNumNodes[72];                      // +0xfa4
     int m_anNumVehicleNodes[72];               // +0x10c4

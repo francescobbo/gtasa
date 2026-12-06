@@ -33,8 +33,8 @@ struct CPedAcquaintanceScanner {
     void Func_651370(char a0, char a1, char a2); // 0x651370 sets the three flags
     void Func_624470(CPed* ped, void* list, int n); // 0x624470 every interval (0x94571c): scans the list when 0x61ff50 allows it
     // the scan itself, also run on a scanner built on the stack by the kill-threats tasks (0x6421a0, 0x64a3e0)
-    void Func_6240a0(CPed* ped, int type, void* list, int n, int* found, int* idx);      // 0x6240a0
-    int Func_623b80(CPed* ped, int type, int prev, CPed* other, int* found, int* idx);   // 0x623b80
+    void Func_6240a0(CPed* ped, int type, void* list, int n, CPed** found, int* idx);      // 0x6240a0
+    int Func_623b80(CPed* ped, int type, int prev, CPed* other, CPed** found, int* idx);   // 0x623b80
     bool Func_623150(CPed* ped, int type, CPed* other);                                  // 0x623150 an acquaintance event about other
     CTimer m_timer;                              // +0x0
     char m_bScanAllowedScriptPed;                // +0xc (flag names from gta-reversed)

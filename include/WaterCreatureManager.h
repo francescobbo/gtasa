@@ -8,12 +8,13 @@
 #include "Vector.h"
 #include "List_4b0300.h"
 
+class CObject;
 // A creature: the list item {0, 0} pair of 0x4b02c0 with the CObject* at +0x8 (field_8, gta-reversed
 // m_pObject), then the creature's own fields (not named: the ctor leaves them alone).
 struct WaterCreature_c : CFxListItem {
     WaterCreature_c();
     ~WaterCreature_c();                                                  // 0x71e590 (jmp to ~CFxListItem)
-    int m_pObject;                                                         // +0x8 the CObject*
+    CObject* m_pObject;                                                  // +0x8 the CObject*
     unsigned char m_nCreatureType;                                       // +0xc eWaterCreatureType (gta-reversed, by offset; Init sets it)
     unsigned char m_bShouldBeDeleted;                                    // +0xd (gta-reversed, by offset; Init clears it)
     char m_ucTargetSwimSpeed;                                            // +0xe (gta-reversed uint8 name; this code reads it signed)

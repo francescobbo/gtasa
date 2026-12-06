@@ -919,9 +919,9 @@ char* CDamageAtomicModelInfo::CreateInstance() {
         return CAtomicModelInfo::CreateInstance();
     if (!m_pDamagedAtomic)
         return 0;
-    char* a = (char *)(RpAtomicClone(m_pDamagedAtomic));
-    RpAtomicSetFrame((RpAtomic *)a, RwFrameCreate());
-    return a;
+    RpAtomic* a = RpAtomicClone(m_pDamagedAtomic);
+    RpAtomicSetFrame(a, RwFrameCreate());
+    return (char*)a;
 }
 
 // 0x4ce980

@@ -939,7 +939,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         if (!colPoint)
             return;
         RwMatrix_fx m;
-        gFx.Func_4a4ef0((float*)&m,(CVector*)colPoint, (CVector*)normal);
+        gFx.Func_4a4ef0(&m,(CVector*)colPoint, (CVector*)normal);
         fx = gFxManager.Func_4b0b50(((CFxSystemBP*)m_objectData->fxSystem), &m, 0, false);
     } else {
         CMatrix* mm = m_matrix;

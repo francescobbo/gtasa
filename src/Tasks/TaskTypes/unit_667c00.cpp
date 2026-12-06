@@ -7,6 +7,7 @@
 #include "Task.h"
 #include "AnimManager.h"
 #include "DraftArg.h"
+#include "PointRoute.h"
 #include "Sequence.h"
 #include "Timer.h"
 #include "IkMgr.h"
@@ -31,28 +32,25 @@ void* AllocateObjectDetourRoute(int size); // 0x4680e0
 
 // 0x667c00
 // the second argument is a list: a count, then 3-int items, copied into a 100-byte pool block
-CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(int a0, int list, float f0, int a1, int a2, float f1, int a3) {
+CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(int a0, CPointRoute* list, float f0, int a1, int a2, float f1, int a3) {
     m_veh = (CVehicle*)(intptr_t)a0;
-    int* block = (int*)AllocateObjectDetourRoute(100);
+    CPointRoute* block = (CPointRoute*)AllocateObjectDetourRoute(100);
     if (block) {
-        int* src = (int*)list; // the parameter is the list's address as an int (the callers pass (intptr_t)&route)
-        block[0] = src[0];
-        if (block[0] > 0) {
-            int* d = block + 1;
-            int* s = src + 1;
+        block->count = list->count;
+        if (block->count > 0) {
+            CVector* d = block->points;
+            const CVector* s = list->points;
             int i = 0;
             do {
                 d[0] = s[0];
-                d[1] = s[1];
-                d[2] = s[2];
                 i++;
-                d += 3;
-                s += 3;
-            } while (i < block[0]);
+                d++;
+                s++;
+            } while (i < block->count);
         }
     }
     m_cruiseSpeed = f0;
-    m_route = (CPointRoute*)block;
+    m_route = block;
     m_targetRadius = f1;
     m_drivingStyle = a3;
     m_mode = a1;
@@ -125,7 +123,7 @@ CTask* CTaskComplexShuffleSeats::CreateFirstSubTask(CPed* p) {
 }
 
 // 0x6682d0
-CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute((intptr_t)m_veh, (intptr_t)m_route, m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle); }
+CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute((intptr_t)m_veh, m_route, m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle); }
 
 // 0x668090
 CTask* CTaskComplexEnterCarAsDriver::Clone() {

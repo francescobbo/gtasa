@@ -130,7 +130,7 @@ static CDecisionMakers* GetDecisionMakers_623cd0() {
 void Func_623b40(CPedIntelligence* p) { gPedIntelPool->Delete(p); }
 
 // 0x623b80
-int CPedAcquaintanceScanner::Func_623b80(CPed* ped, int type, int prev, CPed* other, int* found, int* idx) {
+int CPedAcquaintanceScanner::Func_623b80(CPed* ped, int type, int prev, CPed* other, CPed** found, int* idx) {
     float f = ped->GetIntelligence()->CanSeeEntityWithLights(other, 0);
     for (int i = 4; i >= 0; i--) {
         if (i == prev)
@@ -147,12 +147,12 @@ int CPedAcquaintanceScanner::Func_623b80(CPed* ped, int type, int prev, CPed* ot
         }
     check:
         if (f > 0.0f || (i == 4 && f != 0.0f)) {
-            *found = (intptr_t)other;
+            *found = other;
             *idx = i;
             if (type != -1)
                 return type;
             if (*found) {
-                bool r = Func_623150(ped, i, (CPed*)*found);
+                bool r = Func_623150(ped, i, *found);
                 int interval = *idx == 4 && 0.0f > f ? g_945724_623 : g_945720_623;
                 m_timer.set = 1;
                 m_timer.length = interval;
@@ -203,7 +203,7 @@ void RemoveDecisionMaker(int i) { GetDecisionMakers_623cd0()->Remove(i); }
 // collects the peds of list (alive, ahead of the ped or either in a vehicle) the ped relates to
 // (by type, or any when -1), then raises the first one in sight through 0x623b80
 // 0x6240a0
-void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n, int* found, int* idx) {
+void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n, CPed** found, int* idx) {
     CPed* hits[16];
     int count = 0;
     *found = 0;
@@ -304,7 +304,7 @@ void CPedAcquaintanceScanner::Func_624470(CPed* ped, void* list, int n) {
         m_timer.length = g_94571c_623;
         m_timer.set = on;
         if (Func_61ff50(ped)) {
-            int found = 0;
+            CPed* found = 0;
             int idx = -1;
             Func_6240a0(ped, -1, list, n, &found, &idx);
         }

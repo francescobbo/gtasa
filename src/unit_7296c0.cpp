@@ -1802,7 +1802,7 @@ int FindTxdSlot(const char* name);                           // 0x765ea0
 void PushCurrentTxd();                                       // 0x765cd0
 void PopCurrentTxd();                                        // 0x765ce0
 void SetCurrentTxd(int slot);                                // 0x766020
-extern void* gRoadSignFont_ccef0c;                           // 0xccef0c: "roadsignfont" texture (particle txd)
+extern RwTexture* gRoadSignFont_ccef0c;                     // 0xccef0c: "roadsignfont" texture (particle txd)
 extern void* gRoadSignFontPixels_ccef10;                     // 0xccef10: its raster, locked for reading
 int FindTxdSlot(const char* name);                           // 0x765ea0
 void PushCurrentTxd();                                       // 0x765cd0
@@ -2798,13 +2798,13 @@ bool InitPlateTextures() {
     PushCurrentTxd();
     SetCurrentTxd(slot);
     gPlateCharset_cceee4 = RwTextureRead("platecharset", 0);
-    *(unsigned short*)((char*)gPlateCharset_cceee4 + 0x50) = 0x3301;
+    gPlateCharset_cceee4->filterAddressing = (gPlateCharset_cceee4->filterAddressing & 0xffff0000) | 0x3301;
     gPlateBack1_cceee8 = RwTextureRead("plateback1", 0);
-    *(unsigned short*)((char*)gPlateBack1_cceee8 + 0x50) = 0x3302;
+    gPlateBack1_cceee8->filterAddressing = (gPlateBack1_cceee8->filterAddressing & 0xffff0000) | 0x3302;
     gPlateBack2_cceeec = RwTextureRead("plateback2", 0);
-    *(unsigned short*)((char*)gPlateBack2_cceeec + 0x50) = 0x3302;
+    gPlateBack2_cceeec->filterAddressing = (gPlateBack2_cceeec->filterAddressing & 0xffff0000) | 0x3302;
     gPlateBack3_cceef0 = RwTextureRead("plateback3", 0);
-    *(unsigned short*)((char*)gPlateBack3_cceef0 + 0x50) = 0x3302;
+    gPlateBack3_cceef0->filterAddressing = (gPlateBack3_cceef0->filterAddressing & 0xffff0000) | 0x3302;
     PopCurrentTxd();
     gPlateCharsetPixels_ccef00 = RwRasterLock(gPlateCharset_cceee4->raster, 0, 2);
     return gPlateCharsetPixels_ccef00 != 0;
@@ -2944,14 +2944,14 @@ void* SetPlateBack_732bd0(void* mat, unsigned char type) {
 }
 
 void RasterDestroy(void* r);                      // 0x82f870
-extern void* gRoadSignFont_ccef0c;                // 0xccef0c: "roadsignfont" texture (particle txd)
+extern RwTexture* gRoadSignFont_ccef0c;           // 0xccef0c: "roadsignfont" texture (particle txd)
 extern void* gRoadSignFontPixels_ccef10;          // 0xccef10: its raster, locked for reading
 extern void* gRoadSignFontPalette_ccef14;         // 0xccef14: its palette, locked
 // road sign font released (palette and raster unlocked first)
 // 0x732f00
 void Func_732f00() {
     if (gRoadSignFont_ccef0c) {
-        void* raster = *(void**)gRoadSignFont_ccef0c;
+        void* raster = gRoadSignFont_ccef0c->raster;
         if (gRoadSignFontPalette_ccef14) {
             gRoadSignFontPalette_ccef14 = 0;
             RwRasterUnlockPalette((RwRaster *)raster);
@@ -2960,7 +2960,7 @@ void Func_732f00() {
             gRoadSignFontPixels_ccef10 = 0;
             RwRasterUnlock((RwRaster *)raster);
         }
-        RwTextureDestroy((RwTexture *)gRoadSignFont_ccef0c);
+        RwTextureDestroy(gRoadSignFont_ccef0c);
         gRoadSignFont_ccef0c = 0;
     }
 }
@@ -3117,18 +3117,18 @@ bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const RwRaster* font
 }
 
 // 0x7339c0
-char* MakeRoadSignTexture_7339c0(const char* text, int count) {
+RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count) {
     RwRaster* raster = RwRasterCreate(count * 8, 16, 32, 0x504);
     if (!raster)
         return 0;
-    const RwRaster* font = *static_cast<RwRaster**>(gRoadSignFont_ccef0c);
+    const RwRaster* font = gRoadSignFont_ccef0c->raster;
     if (font && CopyRoadSignGlyphs_7338b0(text, count, font, raster)) {
-        char* texture = (char *)(RwTextureCreate(raster));
+        RwTexture* texture = RwTextureCreate(raster);
         if (texture) {
             char name[11] = {};
             strncpy(name, text, 10);
-            RwTextureSetName((RwTexture *)texture, name);
-            texture[0x50] = 2;
+            RwTextureSetName(texture, name);
+            texture->filterAddressing = (texture->filterAddressing & 0xffffff00) | 2;
             return texture;
         }
     }
@@ -3136,12 +3136,12 @@ char* MakeRoadSignTexture_7339c0(const char* text, int count) {
     return 0;
 }
 
-char* MakeRoadSignTexture_7339c0(const char* text, int count);                        // 0x7339c0
+RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count);                  // 0x7339c0
 // atomic: a road sign texture for the text on every material
 // 0x733a80
 RpAtomic* Func_733a80(RpAtomic* atomic, const char* text, int count) {
     RpGeometry* geometry = atomic->geometry;
-    char* texture = MakeRoadSignTexture_7339c0(text, count);
+    RwTexture* texture = MakeRoadSignTexture_7339c0(text, count);
     if (!texture)
         return 0;
     RpGeometryForAllMaterials(geometry, (RpMaterialCallBack)Func_732f80, texture);
@@ -3161,11 +3161,11 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
             goto fail;
         const RwRGBA colours[] = {{0xff, 0xff, 0xff, 0xff}, {0x00, 0x00, 0x00, 0xff}, {0x80, 0x80, 0x80, 0xff}, {0xff, 0x00, 0x00, 0xff}};
         material->color = colours[colour <= 3 ? colour : 0];
-        char* texture = MakeRoadSignTexture_7339c0(lines[i], characters);
+        RwTexture* texture = MakeRoadSignTexture_7339c0(lines[i], characters);
         if (!texture)
             goto fail;
-        RpMaterialSetTexture(material, (RwTexture *)texture);
-        RwTextureDestroy((RwTexture *)texture);
+        RpMaterialSetTexture(material, texture);
+        RwTextureDestroy(texture);
         materials[i] = material;
         float* surface = material->surfaceProps;
         surface[0] = surface[1] = 0.3f;
@@ -3279,12 +3279,12 @@ char* CreatePlateTexture(const char* text) {
         RasterDestroy(r);
         return 0;
     }
-    char* t = (char *)(RwTextureCreate((r)));
+    RwTexture* t = RwTextureCreate(r);
     if (!t)
         return 0;
-    RwTextureSetName((RwTexture *)t, text);
-    t[0x50] = 1;
-    return t;
+    RwTextureSetName(t, text);
+    t->filterAddressing = (t->filterAddressing & 0xffffff00) | 1;
+    return (char*)t;
 }
 
 extern void* gPlateMaterial_ccef04;                                                        // 0xccef04
@@ -3370,9 +3370,9 @@ bool Func_732ea0() {
     PushCurrentTxd();
     SetCurrentTxd(slot);
     gRoadSignFont_ccef0c = RwTextureRead("roadsignfont", 0);
-    *(short*)((char*)gRoadSignFont_ccef0c + 0x50) = 0x3301;
+    gRoadSignFont_ccef0c->filterAddressing = (gRoadSignFont_ccef0c->filterAddressing & 0xffff0000) | 0x3301;
     PopCurrentTxd();
-    gRoadSignFontPixels_ccef10 = RwRasterLock((RwRaster *)(*(void**)gRoadSignFont_ccef0c), 0, 2);
+    gRoadSignFontPixels_ccef10 = RwRasterLock(gRoadSignFont_ccef0c->raster, 0, 2);
     return true;
 }
 

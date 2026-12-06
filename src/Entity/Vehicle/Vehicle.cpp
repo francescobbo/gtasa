@@ -3006,19 +3006,19 @@ CVehicle::~CVehicle() {
         RwTextureDestroy((RwTexture *)this->m_pCustomCarPlate);
         this->m_pCustomCarPlate = 0;
     }
-    int r = FindRecord((intptr_t)(char*)v + 0x1d);
+    int r = FindRecord((intptr_t)v + 0x1d);
     if (r >= 0)
         gRecords[r].Func_56c930();
     if (!(v->m_physicalFlags & 0x20000000) && this->m_fHealth < 250.0)
         CDarkel::RegisterCarBlownUpByPlayer(this, 0);
     // the audio entity member (+0x138): its inline dtor
-    char* a = (char*)v + 0x138;
+    CAEVehicleAudioEntity* a = &v->GetVehicleAudio();
     *(char**)a = gVtbl_CAEVehicleAudioEntity_8ad618;
-    if (a[0xa4])
-        ((CAEVehicleAudioEntity*)a)->CAEVehicleAudioEntity::Terminate();
-    ((CAETwinLoopSoundEntity*)(a + 0x184))->~CAETwinLoopSoundEntity();
+    if (a->m_IsInitialised)
+        a->CAEVehicleAudioEntity::Terminate();
+    a->m_twinLoop.~CAETwinLoopSoundEntity();
     *(void**)a = (void*)gAudioEntityVtable;
-    ((CAESound*)(a + 8))->~CAESound();
+    a->m_Sound.~CAESound();
 }
 // CVehicle's operator new: a vehicle pool slot
 // 0x71d270
@@ -3175,9 +3175,9 @@ void WaterCreatureManager_c::Update(float t) {
         if (r->m_bShouldBeDeleted) {
             gEntryUsed_cbbfd4.Remove(e);
             gEntryFree_cbbfc8.AddToFront(e);
-            WorldRemove((CEntity*)((intptr_t)r->m_pObject));
+            WorldRemove(r->m_pObject);
             if (r->m_pObject)
-                delete (CObject*)(intptr_t)r->m_pObject;
+                delete r->m_pObject;
             r->m_pObject = 0;
             gNumTempObjects -= 1;
         }
@@ -4007,10 +4007,10 @@ void Func_71fc50(short* param_1, Sample20* param_2, Sample20* param_3, float* pa
     }
     puVar8 = (unsigned int*)
         DraftFunc_70ad60_71fb10((float*)(local_24), (float)(param_2->field_4), (float)(param_2->field_8), (float)(param_2->field_c), param_2->field_10, (float)(param_3->field_4), (float)(param_3->field_8), (float)(param_3->field_c), param_3->field_10, (float)(fVar2));
-    *(unsigned int*)(psVar3 + 2) = *puVar8;
-    *(unsigned int*)(psVar3 + 4) = puVar8[1];
-    *(unsigned int*)(psVar3 + 6) = puVar8[2];
-    *(unsigned int*)(psVar3 + 8) = puVar8[3];
+    ((Sample20*)psVar3)->field_4 = *puVar8;
+    ((Sample20*)psVar3)->field_8 = puVar8[1];
+    ((Sample20*)psVar3)->field_c = puVar8[2];
+    ((Sample20*)psVar3)->field_10 = puVar8[3];
 LAB_0071fe53:
     local_10 = local_10 - *(float*)(psVar3 + 4);
     if (local_10 < 0.0) {
@@ -4531,7 +4531,7 @@ int CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                     if (*(int*)&((CPlane*)param_1)->m_FireMissilePressedTime == 0) {
                         *(unsigned int*)&((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
                     }
-                    iVar6 = ((param_1))->ScanAndMarkTargetForHeatSeekingMissile((unsigned int)(*(unsigned int*)&((CPlane*)param_1)->m_LastMissileTarget));
+                    iVar6 = ((param_1))->ScanAndMarkTargetForHeatSeekingMissile(((CPlane*)param_1)->m_LastMissileTarget);
                     if ((iVar6 == 0) || (iVar6 != *(int*)&((CPlane*)param_1)->m_LastMissileTarget)) {
                         *(unsigned int*)&((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
                     }
@@ -4558,7 +4558,7 @@ int CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                 *param_3 = 1;
                 return 0;
             }
-            iVar6 = ((param_1))->ScanAndMarkTargetForHeatSeekingMissile((unsigned int)(*(unsigned int*)&((CPlane*)param_1)->m_LastMissileTarget));
+            iVar6 = ((param_1))->ScanAndMarkTargetForHeatSeekingMissile(((CPlane*)param_1)->m_LastMissileTarget);
             if (((iVar6 != 0) && (iVar6 == *(int*)&((CPlane*)param_1)->m_LastMissileTarget)) &&
                 (0x5dc < uVar8 - *(int*)&((CPlane*)param_1)->m_FireMissilePressedTime)) {
                 *param_3 = 2;
@@ -5790,8 +5790,8 @@ LAB_00711f18:
             fVar3 = (float)g_8a3940;
             if (((fVar3 < fVar1 == (fVar3 == fVar1)) || (fVar3 <= m_fHealth)) ||
                 (m_nVehicleType != 0)) goto LAB_007122a8;
-            ((CDamageManager*)((intptr_t)this + 0x5a0))->SetEngineStatus(0xe1);
-            piVar9 = (CEntity**)((char*)this + 0x928);
+            ((CAutomobile*)this)->m_damageManager.SetEngineStatus(0xe1);
+            piVar9 = &((CAutomobile*)this)->field_928;
         }
         *piVar9 = param_2;
         if (param_2 != 0) {
@@ -5878,11 +5878,14 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     float* pfVar11;
     int iVar12;
     int iVar13;
-    float* pfVar14;
+    CVector* pVec2;
+    CVector* pVec;
+    CMatrix* pMat;
+    tFlyingHandlingData* fh;
+    CColModel* pCol;
     unsigned int extraout_EDX;
     unsigned int extraout_EDX_00;
-    int extraout_EDX_01;
-    int iVar15;
+    CMatrix* extraout_EDX_01;
     float fVar16;
     double fVar17;
     double fVar18;
@@ -5932,15 +5935,15 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     }
     CPad* pad = 0; // the driver's pad when the driver is the player (the draft kept it in local_2c as a float)
     local_2c = 0.0;
-    if ((((*(unsigned char*)(((int)(intptr_t)param_1) + 0x36) & 0xf8) == 0) && (*(int*)(((int)(intptr_t)param_1) + 0x460) != 0)) &&
-        (cVar6 = ((CPed*)*(int*)(((int)(intptr_t)param_1) + 0x460))->IsPlayer(), cVar6 != '\0')) {
-        pad = ((CPed*)*(int*)(((int)(intptr_t)param_1) + 0x460))->GetPad();
+    if ((((param_1->m_typeStatus & 0xf8) == 0) && (param_1->m_driver != 0)) &&
+        (cVar6 = (param_1->m_driver)->IsPlayer(), cVar6 != '\0')) {
+        pad = (param_1->m_driver)->GetPad();
         *(int*)&local_2c = (intptr_t)pad;
     }
     local_3c = 0.0;
     local_38 = 0.0;
     local_34 = 0.0;
-    if (*(char*)(((int)(intptr_t)param_1) + 0x4a4) != '\x02') {
+    if (param_1->m_nCreatedBy != '\x02') {
         local_5c = param_1->m_pFlyingHandlingData->m_fWindMult;
         local_64 = local_5c * gWindDir.x;
         local_60 = local_5c * g_d0d09c;
@@ -5949,20 +5952,20 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
         local_38 = 0.0 - local_60;
         local_34 = 0.0 - local_5c;
     }
-    local_3c = local_3c + *(float*)(((int)(intptr_t)param_1) + 0x44);
-    local_74 = (float*)(((int)(intptr_t)param_1) + 0x44);
-    local_38 = local_38 + *(float*)(((int)(intptr_t)param_1) + 0x48);
-    local_34 = local_34 + *(float*)(((int)(intptr_t)param_1) + 0x4c);
-    Multiply3x3_MV((CVector*)(&local_70), (CMatrix*)(*(unsigned int*)(((int)(intptr_t)param_1) + 0x14)), (CVector*)(((int)(intptr_t)param_1) + 0xa4));
+    local_3c = local_3c + param_1->m_moveSpeed[0];
+    local_74 = param_1->m_moveSpeed;
+    local_38 = local_38 + param_1->m_moveSpeed[1];
+    local_34 = local_34 + param_1->m_moveSpeed[2];
+    Multiply3x3_MV((CVector*)(&local_70), param_1->m_matrix, &param_1->m_vecCentreOfMass);
     fVar16 = local_2c;
     switch (param_2) {
         case 0:
-            pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
+            pMat = param_1->m_matrix;
             fVar19 = (double)((CVector*)&local_3c)->Magnitude();
-            fVar18 = (double)DotProduct(*(CVector*)(&local_3c), *(CVector*)(pfVar11));
-            (*(unsigned int*)((char*)&(local_44) + 0)) = pfVar11[5];
-            local_48 = pfVar11[4];
-            (*(unsigned int*)((char*)&(local_44) + 4)) = pfVar11[6];
+            fVar18 = (double)DotProduct(*(CVector*)(&local_3c), pMat->right);
+            (*(unsigned int*)((char*)&(local_44) + 0)) = pMat->up.y;
+            local_48 = pMat->up.x;
+            (*(unsigned int*)((char*)&(local_44) + 4)) = pMat->up.z;
             fVar16 = (float)((fVar18 * (double)g_8a1df8) / (double)(float)fVar19);
             fVar1 = (float)local_44 * local_38;
             fVar3 = local_48 * local_3c;
@@ -5970,66 +5973,61 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             fVar18 = (double)((CVector*)&local_3c)->MagnitudeSqr();
             fVar17 = (double)(fVar2 + fVar3 + fVar1);
             fVar1 = (float)(fVar17 * fVar17 * fVar18);
-            local_20 = (fVar16 * (float)g_8bd948 + *(float*)(((int)(intptr_t)param_1) + 0x494) * (float)g_8bd950) * fVar1 * *(float*)(((int)(intptr_t)param_1) + 0x90) * g_c0fd50;
-            local_28 = local_20 * *pfVar11;
-            local_24 = local_20 * pfVar11[1];
-            local_20 = local_20 * pfVar11[2];
+            local_20 = (fVar16 * (float)g_8bd948 + param_1->m_steerAngle * (float)g_8bd950) * fVar1 * param_1->m_turnMass * g_c0fd50;
+            local_28 = local_20 * pMat->right.x;
+            local_24 = local_20 * pMat->right.y;
+            local_20 = local_20 * pMat->right.z;
             fVar2 = (float)g_8a3520;
             local_48 = local_48 * fVar2;
             (*(unsigned int*)((char*)&(local_44) + 0)) = (float)local_44 * fVar2;
             fVar2 = fVar2 * (*(unsigned int*)((char*)&(local_44) + 4));
             local_44 = (double)CONCAT44(fVar2, (float)local_44);
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_28, local_24, local_20), MakeVector(local_48, (float)local_44, fVar2));
-            pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
-            local_20 = fVar16 * (float)g_8a1fc0 * fVar1 * *(float*)(((int)(intptr_t)param_1) + 0x8c) * g_c0fd50;
-            fVar2 = local_20 * *pfVar11;
-            fVar16 = local_20 * pfVar11[1];
-            local_20 = local_20 * pfVar11[2];
+            pMat = param_1->m_matrix;
+            local_20 = fVar16 * (float)g_8a1fc0 * fVar1 * param_1->m_mass * g_c0fd50;
+            fVar2 = local_20 * pMat->right.x;
+            fVar16 = local_20 * pMat->right.y;
+            local_20 = local_20 * pMat->right.z;
             local_28 = fVar2;
             local_24 = fVar16;
             ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(fVar2, fVar16, local_20));
-            iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
+            pMat = param_1->m_matrix;
             local_5c = (float)g_8a1f70;
-            local_64 = *(float*)(iVar15 + 0x20) * local_5c;
-            local_60 = *(float*)(iVar15 + 0x24) * local_5c;
-            local_5c = local_5c * *(float*)(iVar15 + 0x28);
+            local_64 = pMat->at.x * local_5c;
+            local_60 = pMat->at.y * local_5c;
+            local_5c = local_5c * pMat->at.z;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(fVar2, fVar16, local_20), MakeVector(local_64, local_60, local_5c));
-            fVar18 = (double)DotProduct(*(CVector*)(&local_3c), *(CVector*)(*(int*)(((int)(intptr_t)param_1) + 0x14) + 0x20));
+            fVar18 = (double)DotProduct(*(CVector*)(&local_3c), param_1->m_matrix->at);
             fVar16 = (float)((fVar18 * (double)g_8a1df8) / (double)(float)fVar19);
             param_4 = 0.0;
             if (local_2c != 0.0) {
                 sVar8 = pad->Func_550590();
                 param_4 = (float)(int)sVar8 * (float)g_8a1df8 * (float)g_8a1db0;
             }
-            iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
+            pMat = param_1->m_matrix;
             local_20 = (fVar16 * (float)g_8a2300 + param_4 * (float)g_8a1fe8) * fVar1 *
-                       *(float*)(((int)(intptr_t)param_1) + 0x90) * g_c0fd50;
-            local_28 = local_20 * *(float*)(iVar15 + 0x20);
-            local_24 = local_20 * *(float*)(iVar15 + 0x24);
-            local_20 = local_20 * *(float*)(iVar15 + 0x28);
+                       param_1->m_turnMass * g_c0fd50;
+            local_28 = local_20 * pMat->at.x;
+            local_24 = local_20 * pMat->at.y;
+            local_20 = local_20 * pMat->at.z;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_28, local_24, local_20), MakeVector(local_48, (float)local_44, *(float*)((char*)&(local_44) + 4)));
             param_6 = g_c0fd50 *
-                      (fVar16 * (float)g_8a2570 + (float)g_8a1dd0) * (float)g_8a25a8 * fVar1 * *(float*)(((int)(intptr_t)param_1) + 0x8c);
-            if (((*(unsigned char*)(((int)(intptr_t)param_1) + 0x36) >> 3 == 0) || (*(unsigned char*)(((int)(intptr_t)param_1) + 0x36) >> 3 == 8)) &&
-                (g_c0fd50 * (float)g_8ae520 * *(float*)(((int)(intptr_t)param_1) + 0x8c) < param_6)) {
-                if (*(int*)(((int)(intptr_t)param_1) + 0x14) == 0) {
-                    iVar15 = ((int)(intptr_t)param_1) + 4;
-                } else {
-                    iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14) + 0x30;
-                }
-                fVar19 = (double)DraftFunc_70ad60_70c760(*(float*)(iVar15 + 8), 0);
+                      (fVar16 * (float)g_8a2570 + (float)g_8a1dd0) * (float)g_8a25a8 * fVar1 * param_1->m_mass;
+            if (((param_1->m_typeStatus >> 3 == 0) || (param_1->m_typeStatus >> 3 == 8)) &&
+                (g_c0fd50 * (float)g_8ae520 * param_1->m_mass < param_6)) {
+                fVar19 = (double)DraftFunc_70ad60_70c760((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), 0);
                 if ((double)g_8a1d68 < fVar19) {
-                    param_6 = g_c0fd50 * (float)g_8bd940 * *(float*)(((int)(intptr_t)param_1) + 0x8c);
+                    param_6 = g_c0fd50 * (float)g_8bd940 * param_1->m_mass;
                 }
             }
-            iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
-            fVar16 = param_6 * *(float*)(iVar15 + 0x20);
-            fVar1 = *(float*)(iVar15 + 0x24) * param_6;
-            local_5c = param_6 * *(float*)(iVar15 + 0x28);
+            pMat = param_1->m_matrix;
+            fVar16 = param_6 * pMat->at.x;
+            fVar1 = pMat->at.y * param_6;
+            local_5c = param_6 * pMat->at.z;
             local_34 = (float)g_8a1f70;
-            local_3c = *(float*)(iVar15 + 0x20) * local_34;
-            local_38 = *(float*)(iVar15 + 0x24) * local_34;
-            local_34 = local_34 * *(float*)(iVar15 + 0x28);
+            local_3c = pMat->at.x * local_34;
+            local_38 = pMat->at.y * local_34;
+            local_34 = local_34 * pMat->at.z;
             local_28 = local_70 + local_3c;
             local_24 = local_6c + local_38;
             local_20 = local_68 + local_34;
@@ -6038,7 +6036,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(fVar16, fVar1, local_5c));
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(fVar16, fVar1, local_5c), MakeVector(local_28, local_24, local_20));
             fVar19 = (double)__CIpow();
-            *(float*)(((int)(intptr_t)param_1) + 0x54) = (float)fVar19 * *(float*)(((int)(intptr_t)param_1) + 0x54);
+            param_1->m_turnSpeed[1] = (float)fVar19 * param_1->m_turnSpeed[1];
             break;
         case 1:
         case 3:
@@ -6089,14 +6087,14 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 fVar19 = (double)__CIcos();
                 local_2c = 1.0 / (float)fVar19;
             }
-            iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
-            local_28 = *(float*)(iVar15 + 0x10);
+            pMat = param_1->m_matrix;
+            local_28 = pMat->up.x;
             param_3 = local_2c * param_3;
-            local_24 = *(float*)(iVar15 + 0x14);
-            local_20 = *(float*)(iVar15 + 0x18);
+            local_24 = pMat->up.y;
+            local_20 = pMat->up.z;
             fVar1 = -local_2c;
-            iVar15 = (intptr_t)((CEntity*)((intptr_t)this))->GetColModel();
-            local_5c = *(float*)(iVar15 + 4);
+            pCol = (CColModel*)((CEntity*)((intptr_t)this))->GetColModel();
+            local_5c = pCol->m_vecMin.y;
             local_64 = local_5c * local_28;
             local_60 = local_24 * local_5c;
             local_5c = local_20 * local_5c;
@@ -6106,7 +6104,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 local_10 = (float)g_8a1dd0 * 0.0;
                 local_1c = local_10 * (float)g_8ae520;
                 local_18 = (float)g_8ae520 * local_10;
-                local_30 = *(float*)(((int)(intptr_t)param_1) + 0x8c);
+                local_30 = param_1->m_mass;
                 local_28 = local_30 * local_1c;
                 local_24 = local_18 * local_30;
                 local_20 = local_30 * (float)g_8a3618;
@@ -6121,15 +6119,15 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 sVar9 = pad->GetBrake();
                 param_6 = (float)((int)sVar8 - (int)sVar9) / (float)g_8a3248;
             }
-            if ((*(int*)(((int)(intptr_t)param_1) + 0x590) != 0) ||
-                ((((((sVar8 = *(short*)(((int)(intptr_t)param_1) + 0x22), sVar8 != 0x21b &&
-                                                                              (*(float*)&((CAutomobile*)((int)(intptr_t)param_1))->m_fWheelsSuspensionCompression[0] == 1.0)) &&
-                     (*(float*)&((CAutomobile*)((int)(intptr_t)param_1))->m_fWheelsSuspensionCompression[1] == 1.0)) &&
-                    ((*(float*)&((CAutomobile*)((int)(intptr_t)param_1))->m_fWheelsSuspensionCompression[2] == 1.0 && (*(float*)&((CAutomobile*)((int)(intptr_t)param_1))->m_fWheelsSuspensionCompression[3] == 1.0)))) &&
+            if ((param_1->m_nVehicleType != 0) ||
+                ((((((sVar8 = param_1->m_modelIndex, sVar8 != 0x21b &&
+                                                                              (((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[0] == 1.0)) &&
+                     (((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[1] == 1.0)) &&
+                    ((((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[2] == 1.0 && (((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[3] == 1.0)))) &&
                    ((sVar8 != 0x1cc ||
-                     (((*(unsigned int*)(((int)(intptr_t)param_1) + 0x40) & 0x100) == 0 || ((float)g_8a1fc0 < local_2c)))))) ||
+                     (((param_1->m_physicalFlags & 0x100) == 0 || ((float)g_8a1fc0 < local_2c)))))) ||
                   (0.0 < param_6)))) {
-                sVar8 = *(short*)(((int)(intptr_t)param_1) + 0x22);
+                sVar8 = param_1->m_modelIndex;
                 tFlyingHandlingData* fly = param_1->m_pFlyingHandlingData;
                 if (sVar8 == 0x21b) {
                     param_6 = fly->m_fThrust * param_6;
@@ -6156,7 +6154,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                     }
                 }
             } else if ((0.0 <= param_6) ||
-                       (fVar19 = (double)DotProduct(*(CVector*)(*(int*)(((int)(intptr_t)param_1) + 0x14) + 0x10), *(CVector*)(local_74)),
+                       (fVar19 = (double)DotProduct(param_1->m_matrix->up, param_1->m_vecMoveSpeed),
                         (double)g_8a5624 <= fVar19)) {
                 param_6 = 0.0;
             } else {
@@ -6172,29 +6170,29 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 param_6 = param_6 * (float)dVar4;
             }
             fVar16 = param_6;
-            iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
-            local_28 = *(float*)(iVar15 + 0x10);
-            local_24 = *(float*)(iVar15 + 0x14);
-            local_20 = *(float*)(iVar15 + 0x18);
+            pMat = param_1->m_matrix;
+            local_28 = pMat->up.x;
+            local_24 = pMat->up.y;
+            local_20 = pMat->up.z;
             if (sVar8 == 0x208) {
-                local_30 = ((float)(unsigned short)((CAutomobile*)((int)(intptr_t)param_1))->m_wMiscComponentAngle * (float)g_8a2448) /
+                local_30 = ((float)(unsigned short)((CAutomobile*)param_1)->m_wMiscComponentAngle * (float)g_8a2448) /
                            (float)(int)g_94b3f0;
                 fVar19 = (double)sin(local_30);
                 local_4c = (float)fVar19;
-                local_1c = local_4c * *(float*)(iVar15 + 0x20);
-                local_18 = *(float*)(iVar15 + 0x24) * local_4c;
-                local_14 = local_4c * *(float*)(iVar15 + 0x28);
+                local_1c = local_4c * pMat->at.x;
+                local_18 = pMat->at.y * local_4c;
+                local_14 = local_4c * pMat->at.z;
                 fVar19 = (double)__CIcos();
                 local_50 = (float)fVar19;
-                local_58 = local_50 * *(float*)(iVar15 + 0x10);
-                local_54 = *(float*)(iVar15 + 0x14) * local_50;
-                local_50 = local_50 * *(float*)(iVar15 + 0x18);
+                local_58 = local_50 * pMat->up.x;
+                local_54 = pMat->up.y * local_50;
+                local_50 = local_50 * pMat->up.z;
                 local_28 = local_58 + local_1c;
                 local_24 = local_54 + local_18;
                 local_20 = local_50 + local_14;
             }
             fVar2 = (float)g_8ae520;
-            local_4c = *(float*)(((int)(intptr_t)param_1) + 0x8c);
+            local_4c = param_1->m_mass;
             local_10 = local_4c * param_6 * local_28 * fVar2;
             local_c = local_24 * fVar2 * param_6 * local_4c;
             local_8 = local_4c * param_6 * fVar2 * local_20;
@@ -6202,14 +6200,14 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             local_18 = local_c * g_c0fd50;
             local_14 = g_c0fd50 * local_8;
             ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_1c, local_18, local_14));
-            pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
-            local_30 = (pfVar11[2] * local_34 + local_3c * *pfVar11 + pfVar11[1] * local_38) *
+            pMat = param_1->m_matrix;
+            local_30 = (pMat->right.z * local_34 + local_3c * pMat->right.x + pMat->right.y * local_38) *
                        (float)g_8a1df8;
             local_20 = param_1->m_pFlyingHandlingData->m_fSideSlip * local_30 * fabs(local_30);
-            local_28 = local_20 * *pfVar11;
-            local_24 = pfVar11[1] * local_20;
-            local_20 = local_20 * pfVar11[2];
-            local_4c = *(float*)(((int)(intptr_t)param_1) + 0x8c);
+            local_28 = local_20 * pMat->right.x;
+            local_24 = pMat->right.y * local_20;
+            local_20 = local_20 * pMat->right.z;
+            local_4c = param_1->m_mass;
             local_10 = local_4c * local_28;
             local_c = local_24 * local_4c;
             local_8 = local_4c * local_20;
@@ -6219,14 +6217,14 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_1c, local_18, local_14));
             fVar3 = local_60;
             fVar2 = local_64;
-            pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
-            local_28 = *pfVar11;
-            local_24 = pfVar11[1];
-            local_20 = pfVar11[2];
+            pMat = param_1->m_matrix;
+            local_28 = pMat->right.x;
+            local_24 = pMat->right.y;
+            local_20 = pMat->right.z;
             uVar10 = ((CPhysical*)((intptr_t)this))->GetSpeedAtPoint((CVector*)local_a4, MakeVector(local_64, local_60, local_5c));
-            fVar19 = (double)DotProduct(*(uVar10), *(CVector*)(pfVar11));
+            fVar19 = (double)DotProduct(*(uVar10), pMat->right);
             local_30 = (float)(fVar19 * (double)g_8a1df8);
-            if (*(short*)(((int)(intptr_t)param_1) + 0x22) == 0x21b) {
+            if (param_1->m_modelIndex == 0x21b) {
                 if (param_6 < local_2c) {
                     param_6 = local_2c;
                 }
@@ -6234,13 +6232,13 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                     param_6 = local_2c;
                 }
                 local_4c = fabs(local_30);
-                fVar16 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x10) * local_30 * local_4c;
-                param_6 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0xc) * param_3 * param_6;
+                fVar16 = param_1->m_pFlyingHandlingData->m_fYawStab * local_30 * local_4c;
+                param_6 = param_1->m_pFlyingHandlingData->m_fYaw * param_3 * param_6;
             } else {
-                fVar16 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x10) * local_30 * fabs(local_30);
-                param_6 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0xc) * param_3 * local_2c;
+                fVar16 = param_1->m_pFlyingHandlingData->m_fYawStab * local_30 * fabs(local_30);
+                param_6 = param_1->m_pFlyingHandlingData->m_fYaw * param_3 * local_2c;
             }
-            fVar16 = (param_6 + fVar16) * *(float*)(((int)(intptr_t)param_1) + 0x90) * g_c0fd50;
+            fVar16 = (param_6 + fVar16) * param_1->m_turnMass * g_c0fd50;
             local_28 = fVar16 * local_28;
             local_24 = local_24 * fVar16;
             local_20 = fVar16 * local_20;
@@ -6248,59 +6246,58 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             local_c = local_60 + local_6c;
             local_8 = local_5c + local_68;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_28, local_24, local_20), MakeVector(local_10, local_c, local_8));
-            pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
+            pMat = param_1->m_matrix;
             if (g_8bc5bc == param_5) {
-                param_5 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x18) * param_3;
+                param_5 = param_1->m_pFlyingHandlingData->m_fRoll * param_3;
             } else {
-                param_5 = param_5 * *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x18);
+                param_5 = param_5 * param_1->m_pFlyingHandlingData->m_fRoll;
             }
-            local_20 = param_5 * local_2c * *(float*)(((int)(intptr_t)param_1) + 0x90) * g_c0fd50;
-            local_28 = local_20 * *pfVar11;
-            local_24 = pfVar11[1] * local_20;
-            local_20 = local_20 * pfVar11[2];
-            local_10 = pfVar11[8] + local_70;
-            local_c = pfVar11[9] + local_6c;
-            local_8 = pfVar11[10] + local_68;
+            local_20 = param_5 * local_2c * param_1->m_turnMass * g_c0fd50;
+            local_28 = local_20 * pMat->right.x;
+            local_24 = pMat->right.y * local_20;
+            local_20 = local_20 * pMat->right.z;
+            local_10 = pMat->at.x + local_70;
+            local_c = pMat->at.y + local_6c;
+            local_8 = pMat->at.z + local_68;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_28, local_24, local_20), MakeVector(local_10, local_c, local_8));
             local_8c = 0.0;
             local_88 = 0.0;
             local_84 = 1.0;
-            pfVar11 = (float*)CrossProduct((CVector*)(local_b0), (CVector*)(*(int*)(((int)(intptr_t)param_1) + 0x14) + 0x10), (CVector*)(&local_8c));
-            local_28 = *pfVar11;
+            pVec = CrossProduct((CVector*)(local_b0), (&param_1->m_matrix->up), (CVector*)(&local_8c));
+            local_28 = pVec->x;
             param_6 = 1.0;
-            local_24 = pfVar11[1];
-            local_20 = pfVar11[2];
-            pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
-            if (pfVar11[10] <= 0.0) {
+            local_24 = pVec->y;
+            local_20 = pVec->z;
+            pMat = param_1->m_matrix;
+            if (pMat->at.z <= 0.0) {
                 fVar16 = (float)g_8a1df8;
                 local_28 = local_28 * fVar16;
                 local_24 = local_24 * fVar16;
                 local_20 = fVar16 * local_20;
             }
-            if (0.0 < pfVar11[2]) {
+            if (0.0 < pMat->right.z) {
                 param_6 = g_8a1dc8;
             }
-            local_10 = pfVar11[8] + local_70;
-            local_c = pfVar11[9] + local_6c;
-            local_8 = pfVar11[10] + local_68;
-            local_14 = (1.0 - fabs(pfVar11[6])) *
-                       (1.0 - (pfVar11[2] * local_20 + local_28 * *pfVar11 + pfVar11[1] * local_24)) *
-                       param_6 * *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x1c) * *(float*)(((int)(intptr_t)param_1) + 0x90) *
+            local_10 = pMat->at.x + local_70;
+            local_c = pMat->at.y + local_6c;
+            local_8 = pMat->at.z + local_68;
+            local_14 = (1.0 - fabs(pMat->up.z)) *
+                       (1.0 - (pMat->right.z * local_20 + local_28 * pMat->right.x + pMat->right.y * local_24)) *
+                       param_6 * param_1->m_pFlyingHandlingData->m_fRollStab * param_1->m_turnMass *
                        (float)g_8a1dd0 * g_c0fd50;
-            local_1c = local_14 * *pfVar11;
-            local_18 = pfVar11[1] * local_14;
-            local_14 = local_14 * pfVar11[2];
+            local_1c = local_14 * pMat->right.x;
+            local_18 = pMat->right.y * local_14;
+            local_14 = local_14 * pMat->right.z;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_1c, local_18, local_14), MakeVector(local_10, local_c, local_8));
-            iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
-            local_28 = *(float*)(iVar15 + 0x20);
-            local_24 = *(float*)(iVar15 + 0x24);
-            iVar12 = iVar15 + 0x20;
-            local_20 = *(float*)(iVar15 + 0x28);
+            pMat = param_1->m_matrix;
+            local_28 = pMat->at.x;
+            local_24 = pMat->at.y;
+            local_20 = pMat->at.z;
             uVar10 = ((CPhysical*)((intptr_t)this))->GetSpeedAtPoint((CVector*)local_98, MakeVector(fVar2, fVar3, local_5c));
-            fVar19 = (double)DotProduct(*(uVar10), *(CVector*)(iVar12));
-            fVar16 = (*(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x20) * fVar1 * param_4 * local_2c +
-                      *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x24) * (float)(fVar19 * (double)g_8a1df8) * fabs((float)(fVar19 * (double)g_8a1df8))) *
-                     *(float*)(((int)(intptr_t)param_1) + 0x90) *
+            fVar19 = (double)DotProduct(*(uVar10), pMat->at);
+            fVar16 = (param_1->m_pFlyingHandlingData->m_fPitch * fVar1 * param_4 * local_2c +
+                      param_1->m_pFlyingHandlingData->m_fPitchStab * (float)(fVar19 * (double)g_8a1df8) * fabs((float)(fVar19 * (double)g_8a1df8))) *
+                     param_1->m_turnMass *
                      g_c0fd50;
             local_28 = fVar16 * local_28;
             local_24 = local_24 * fVar16;
@@ -6309,55 +6306,43 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             local_c = local_60 + local_6c;
             local_8 = local_5c + local_68;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_28, local_24, local_20), MakeVector(local_10, local_c, local_8));
-            iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
+            pMat = param_1->m_matrix;
             ((CVector*)&local_3c)->Magnitude();
             fVar19 = (double)__CIasin();
-            iVar12 = *(int*)(((int)(intptr_t)param_1) + 0x594);
+            iVar12 = param_1->m_nVehicleSubType;
             fVar16 = (float)g_8a1df8;
             if ((iVar12 == 4) && (g_8bd72c < (float)fVar19 * fVar16)) {
                 iVar13 = Func_41cbe0();
-                *(int*)&((CPlane*)((int)(intptr_t)param_1))->m_StallCounter = *(int*)&((CPlane*)((int)(intptr_t)param_1))->m_StallCounter + iVar13;
+                ((CPlane*)param_1)->m_StallCounter = ((CPlane*)param_1)->m_StallCounter + iVar13;
             }
-            iVar13 = *(int*)(((int)(intptr_t)param_1) + 0x388);
-            param_3 = *(float*)(iVar13 + 0x28);
+            fh = param_1->m_pFlyingHandlingData;
+            param_3 = fh->m_fFormLift;
             if (param_2 == 1) {
                 if (g_94bbd0 * (float)g_8ae520 < param_3 * (*(unsigned int*)((char*)&(local_44) + 4))) {
                     param_3 = (g_94bbd0 * (float)g_8ae520) / (*(unsigned int*)((char*)&(local_44) + 4));
                 }
-            } else if ((iVar12 == 4) && (*(float*)&((CPlane*)((int)(intptr_t)param_1))->m_LandingGearAngle < 1.0)) {
-                param_3 = *(float*)(iVar13 + 0x34) * param_3;
+            } else if ((iVar12 == 4) && (((CPlane*)param_1)->m_LandingGearAngle < 1.0)) {
+                param_3 = fh->m_fGearDownL * param_3;
             }
             param_6 = g_c0fd50 *
-                      (*(float*)(iVar13 + 0x2c) * (float)fVar19 * fVar16 + param_3) * (*(unsigned int*)((char*)&(local_44) + 4)) *
-                      *(float*)(((int)(intptr_t)param_1) + 0x8c);
-            if (g_c0fd50 * (float)g_8ae520 * *(float*)(((int)(intptr_t)param_1) + 0x8c) < param_6) {
-                iVar12 = iVar15 + 0x30;
-                if (iVar15 == 0) {
-                    iVar12 = ((int)(intptr_t)param_1) + 4;
-                }
-                fVar19 = (double)DraftFunc_70ad60_70c760(*(float*)(iVar12 + 8), param_2);
+                      (fh->m_fAttackLift * (float)fVar19 * fVar16 + param_3) * (*(unsigned int*)((char*)&(local_44) + 4)) *
+                      param_1->m_mass;
+            if (g_c0fd50 * (float)g_8ae520 * param_1->m_mass < param_6) {
+                fVar19 = (double)DraftFunc_70ad60_70c760((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), param_2);
                 if ((double)g_8a1d68 < fVar19) {
-                    iVar12 = iVar15 + 0x30;
-                    if (iVar15 == 0) {
-                        iVar12 = ((int)(intptr_t)param_1) + 4;
-                    }
-                    fVar18 = (double)DraftFunc_70ad60_70c760(*(float*)(iVar12 + 8), extraout_EDX);
+                    fVar18 = (double)DraftFunc_70ad60_70c760((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), extraout_EDX);
                     fVar19 = (double)0;
                     if (fVar19 <= (double)1 - fVar18 / (double)g_8a1d38) {
-                        iVar12 = iVar15 + 0x30;
-                        if (iVar15 == 0) {
-                            iVar12 = ((int)(intptr_t)param_1) + 4;
-                        }
-                        fVar19 = (double)DraftFunc_70ad60_70c760(*(float*)(iVar12 + 8), extraout_EDX_00);
+                        fVar19 = (double)DraftFunc_70ad60_70c760((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), extraout_EDX_00);
                         fVar19 = (double)1 - fVar19 / (double)g_8a1d38;
                     }
                     param_6 = (float)(fVar19 * (double)g_8ae520 * (double)g_c0fd50 *
-                                      (double)*(float*)(((int)(intptr_t)param_1) + 0x8c));
+                                      (double)param_1->m_mass);
                 }
             }
-            local_10 = *(float*)(iVar15 + 0x20) * param_6;
-            local_c = *(float*)(iVar15 + 0x24) * param_6;
-            local_8 = param_6 * *(float*)(iVar15 + 0x28);
+            local_10 = pMat->at.x * param_6;
+            local_c = pMat->at.y * param_6;
+            local_8 = param_6 * pMat->at.z;
             ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_10, local_c, local_8));
             break;
         case 2:
@@ -6367,10 +6352,10 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             fVar16 = (float)fVar19;
             local_44 = (double)CONCAT44(fVar16, (float)local_44);
             *local_74 = fVar16 * *local_74;
-            *(float*)(((int)(intptr_t)param_1) + 0x48) = fVar16 * *(float*)(((int)(intptr_t)param_1) + 0x48);
-            *(float*)(((int)(intptr_t)param_1) + 0x4c) = fVar16 * *(float*)(((int)(intptr_t)param_1) + 0x4c);
+            param_1->m_moveSpeed[1] = fVar16 * param_1->m_moveSpeed[1];
+            param_1->m_moveSpeed[2] = fVar16 * param_1->m_moveSpeed[2];
             if (param_2 == 8) {
-                fVar19 = (double)DotProduct(*(CVector*)(&local_3c), *(CVector*)(*(int*)(((int)(intptr_t)param_1) + 0x14) + 0x10));
+                fVar19 = (double)DotProduct(*(CVector*)(&local_3c), param_1->m_matrix->up);
                 fVar16 = local_2c;
                 local_30 = (float)fVar19;
                 if ((g_8bc5bc == param_6) && (param_6 = 0.0, local_2c != 0.0)) {
@@ -6379,38 +6364,38 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                     param_6 = (float)((int)sVar8 - (int)sVar9) / (float)g_8a3248;
                 }
                 if ((0.0 < local_30) || (0.0 < param_6)) {
-                    param_6 = (param_6 - local_30 * *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 8)) *
-                              *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 4);
+                    param_6 = (param_6 - local_30 * param_1->m_pFlyingHandlingData->m_fThrustFallOff) *
+                              param_1->m_pFlyingHandlingData->m_fThrust;
                 } else {
-                    iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x388);
-                    param_6 = param_6 - *(float*)(iVar15 + 8) * (float)g_8a24b0 * local_30;
+                    fh = param_1->m_pFlyingHandlingData;
+                    param_6 = param_6 - fh->m_fThrustFallOff * (float)g_8a24b0 * local_30;
                     if (param_6 <= 0.0) {
-                        param_6 = param_6 * *(float*)(iVar15 + 4);
+                        param_6 = param_6 * fh->m_fThrust;
                     } else {
-                        param_6 = *(float*)(iVar15 + 4) * 0.0;
+                        param_6 = fh->m_fThrust * 0.0;
                     }
                 }
-                iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
-                local_14 = *(float*)(((int)(intptr_t)param_1) + 0x8c);
-                local_1c = local_14 * param_6 * *(float*)(iVar15 + 0x10);
-                local_18 = local_14 * *(float*)(iVar15 + 0x14) * param_6;
-                local_14 = local_14 * param_6 * *(float*)(iVar15 + 0x18);
+                pMat = param_1->m_matrix;
+                local_14 = param_1->m_mass;
+                local_1c = local_14 * param_6 * pMat->up.x;
+                local_18 = local_14 * pMat->up.y * param_6;
+                local_14 = local_14 * param_6 * pMat->up.z;
                 local_10 = g_c0fd50 * local_1c;
                 local_c = local_18 * g_c0fd50;
                 local_8 = g_c0fd50 * local_14;
                 ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_10, local_c, local_8));
-                iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
-                local_10 = g_94ba28 * *(float*)(iVar15 + 0x10);
-                local_c = *(float*)(iVar15 + 0x14) * g_94ba28;
-                local_8 = g_94ba28 * *(float*)(iVar15 + 0x18);
-                local_60 = *(float*)(iVar15 + 0x24) - local_c;
-                local_5c = *(float*)(iVar15 + 0x28) - local_8;
+                pMat = param_1->m_matrix;
+                local_10 = g_94ba28 * pMat->up.x;
+                local_c = pMat->up.y * g_94ba28;
+                local_8 = g_94ba28 * pMat->up.z;
+                local_60 = pMat->at.y - local_c;
+                local_5c = pMat->at.z - local_8;
                 local_44 = (double)CONCAT44(local_5c, (float)local_44);
-                local_64 = *(float*)(iVar15 + 0x20) - local_10;
+                local_64 = pMat->at.x - local_10;
                 ((CVector*)&local_64)->Normalise();
                 local_30 = local_5c * local_34 + local_60 * local_38 + local_3c * local_64;
                 param_6 = g_8a3834;
-                if (*(int*)(((int)(intptr_t)param_1) + 0x590) == 0) {
+                if (param_1->m_nVehicleType == 0) {
                     fVar1 = -g_94ba18;
                     param_6 = local_30;
                     if (local_30 < fVar1) {
@@ -6423,24 +6408,24 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                     } else {
                         local_30 = 0.0;
                     }
-                    fVar1 = *(float*)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] - g_c0fd50 * g_94ba14 * local_30;
-                    *(float*)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] = fVar1;
+                    fVar1 = ((CAutomobile*)param_1)->m_wheelSpeed[1] - g_c0fd50 * g_94ba14 * local_30;
+                    ((CAutomobile*)param_1)->m_wheelSpeed[1] = fVar1;
                     fVar19 = (double)__CIpow();
                     local_44 = (double)CONCAT44((float)fVar19, (float)local_44);
                     fVar1 = (float)fVar19 * fVar1;
-                    *(float*)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] = fVar1;
+                    ((CAutomobile*)param_1)->m_wheelSpeed[1] = fVar1;
                     if (fVar1 <= (float)g_8a2238) {
-                        if (*(float*)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] < g_8a4050) {
-                            *(float*)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] = g_8a4050;
+                        if (((CAutomobile*)param_1)->m_wheelSpeed[1] < g_8a4050) {
+                            ((CAutomobile*)param_1)->m_wheelSpeed[1] = g_8a4050;
                         }
                     } else {
-                        *(unsigned int*)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] = g_8a2290;
+                        *(unsigned int*)&((CAutomobile*)param_1)->m_wheelSpeed[1] = g_8a2290;
                     }
-                    param_6 = *(float*)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1];
+                    param_6 = ((CAutomobile*)param_1)->m_wheelSpeed[1];
                 }
                 fVar1 = param_6 * g_94ba20 - local_30 * g_94ba24;
                 fVar2 = (float)g_8ae520;
-                local_8 = *(float*)(((int)(intptr_t)param_1) + 0x8c);
+                local_8 = param_1->m_mass;
                 local_10 = local_8 * fVar1 * local_64 * fVar2;
                 local_c = fVar1 * local_60 * fVar2 * local_8;
                 local_8 = local_8 * fVar1 * fVar2 * local_5c;
@@ -6449,28 +6434,28 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 local_14 = g_c0fd50 * local_8;
                 ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_1c, local_18, local_14));
             } else {
-                iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
-                local_28 = *(float*)(iVar15 + 0x20);
-                local_24 = *(float*)(iVar15 + 0x24);
-                local_20 = *(float*)(iVar15 + 0x28);
-                if ((*(unsigned char*)(((int)(intptr_t)param_1) + 0x42b) & 0x10) == 0) {
-                    if (*(short*)(((int)(intptr_t)param_1) + 0x22) == 0x208) {
-                        (*(unsigned int*)((char*)&(local_44) + 4)) = (float)(unsigned int)(unsigned short)((CAutomobile*)((int)(intptr_t)param_1))->m_wMiscComponentAngle;
+                pMat = param_1->m_matrix;
+                local_28 = pMat->at.x;
+                local_24 = pMat->at.y;
+                local_20 = pMat->at.z;
+                if ((param_1->m_vehicleFlagBytes[3] & 0x10) == 0) {
+                    if (param_1->m_modelIndex == 0x208) {
+                        (*(unsigned int*)((char*)&(local_44) + 4)) = (float)(unsigned int)(unsigned short)((CAutomobile*)param_1)->m_wMiscComponentAngle;
                         fVar16 = (float)(int)(*(unsigned int*)((char*)&(local_44) + 4));
                         local_44 = (double)CONCAT44((int)g_94b3f0, (float)local_44);
                         local_30 = (fVar16 * (float)g_8a2448) / (float)(int)g_94b3f0;
                         fVar19 = (double)sin(local_30);
                         local_14 = (float)fVar19;
                         local_44 = (double)CONCAT44(local_14, (float)local_44);
-                        local_1c = local_14 * *(float*)(iVar15 + 0x20);
-                        local_18 = *(float*)(iVar15 + 0x24) * local_14;
-                        local_14 = local_14 * *(float*)(iVar15 + 0x28);
+                        local_1c = local_14 * pMat->at.x;
+                        local_18 = pMat->at.y * local_14;
+                        local_14 = local_14 * pMat->at.z;
                         fVar19 = (double)__CIcos();
                         local_8 = (float)fVar19;
                         local_44 = (double)CONCAT44(local_8, (float)local_44);
-                        local_10 = local_8 * *(float*)(iVar15 + 0x10);
-                        local_c = *(float*)(iVar15 + 0x14) * local_8;
-                        local_8 = local_8 * *(float*)(iVar15 + 0x18);
+                        local_10 = local_8 * pMat->up.x;
+                        local_c = pMat->up.y * local_8;
+                        local_8 = local_8 * pMat->up.z;
                         local_58 = local_10 + local_1c;
                         local_54 = local_c + local_18;
                         local_50 = local_8 + local_14;
@@ -6510,12 +6495,12 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                         param_6 = (float)(int)sVar8 * (float)g_8a1db0;
                     }
                 }
-                fVar16 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 4);
+                fVar16 = param_1->m_pFlyingHandlingData->m_fThrust;
                 fVar1 = (float)g_8b1420;
-                fVar2 = (float)g_8a1dd0 - *(float*)(((int)(intptr_t)param_1) + 0x4c);
+                fVar2 = (float)g_8a1dd0 - param_1->m_moveSpeed[2];
                 fVar3 = (float)g_8a1dd8 * fVar2;
                 fVar5 = (float)g_8ae520;
-                local_8 = *(float*)(((int)(intptr_t)param_1) + 0x8c);
+                local_8 = param_1->m_mass;
                 local_44 = (double)CONCAT44(local_8, (float)local_44);
                 local_10 = local_8 * fVar3 * fVar5;
                 local_c = fVar3 * fVar5 * local_8;
@@ -6524,24 +6509,15 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 local_18 = local_c * g_c0fd50;
                 local_14 = g_c0fd50 * local_8;
                 ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_1c, local_18, local_14));
-                iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14) + 0x30;
-                param_6 = (fVar16 * param_6 + fVar1) - *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 8) * local_30;
-                if (*(int*)(((int)(intptr_t)param_1) + 0x14) == 0) {
-                    iVar15 = ((int)(intptr_t)param_1) + 4;
-                }
-                fVar19 = (double)DraftFunc_70ad60_70c760(*(float*)(iVar15 + 8), param_2);
+                param_6 = (fVar16 * param_6 + fVar1) - param_1->m_pFlyingHandlingData->m_fThrustFallOff * local_30;
+                fVar19 = (double)DraftFunc_70ad60_70c760((param_1->m_matrix == 0 ? param_1->m_placement.z : param_1->m_matrix->pos.z), param_2);
                 if ((double)g_8a1d68 < fVar19) {
-                    if (extraout_EDX_01 == 0) {
-                        iVar15 = ((int)(intptr_t)param_1) + 4;
-                    } else {
-                        iVar15 = extraout_EDX_01 + 0x30;
-                    }
-                    fVar19 = (double)DraftFunc_70ad60_70c760(*(float*)(iVar15 + 8), param_2);
+                    fVar19 = (double)DraftFunc_70ad60_70c760((extraout_EDX_01 == 0 ? param_1->m_placement.z : extraout_EDX_01->pos.z), param_2);
                     param_6 = (float)(((double)g_8a17c8 / (fVar19 + (double)g_8a17c8)) *
                                       (double)param_6);
                 }
                 fVar16 = (float)g_8ae520;
-                local_8 = *(float*)(((int)(intptr_t)param_1) + 0x8c);
+                local_8 = param_1->m_mass;
                 local_10 = local_8 * param_6 * local_28 * fVar16;
                 local_c = param_6 * local_24 * fVar16 * local_8;
                 local_8 = local_8 * param_6 * fVar16 * local_20;
@@ -6551,37 +6527,37 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_1c, local_18, local_14));
                 fVar16 = local_2c;
             }
-            pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
-            if (pfVar11[10] <= 0.0) {
-                fVar1 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x28);
-                if (0.0 <= pfVar11[2]) {
+            pMat = param_1->m_matrix;
+            if (pMat->at.z <= 0.0) {
+                fVar1 = param_1->m_pFlyingHandlingData->m_fFormLift;
+                if (0.0 <= pMat->right.z) {
                     fVar1 = -fVar1;
                 }
-                local_10 = *pfVar11 + local_70;
-                local_c = pfVar11[1] + local_6c;
-                local_8 = pfVar11[2] + local_68;
-                local_14 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x2c) * fVar1 * *(float*)(((int)(intptr_t)param_1) + 0x90) *
+                local_10 = pMat->right.x + local_70;
+                local_c = pMat->right.y + local_6c;
+                local_8 = pMat->right.z + local_68;
+                local_14 = param_1->m_pFlyingHandlingData->m_fAttackLift * fVar1 * param_1->m_turnMass *
                            g_c0fd50;
-                local_1c = local_14 * pfVar11[8];
-                local_18 = pfVar11[9] * local_14;
-                local_14 = local_14 * pfVar11[10];
+                local_1c = local_14 * pMat->at.x;
+                local_18 = pMat->at.y * local_14;
+                local_14 = local_14 * pMat->at.z;
                 ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_1c, local_18, local_14), MakeVector(local_10, local_c, local_8));
-                iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
-                fVar1 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x28);
-                if (0.0 <= *(float*)(iVar15 + 0x18)) {
+                pMat = param_1->m_matrix;
+                fVar1 = param_1->m_pFlyingHandlingData->m_fFormLift;
+                if (0.0 <= pMat->up.z) {
                     fVar1 = -fVar1;
                 }
-                local_10 = *(float*)(iVar15 + 0x10) + local_70;
-                local_c = *(float*)(iVar15 + 0x14) + local_6c;
-                local_8 = *(float*)(iVar15 + 0x18) + local_68;
-                local_14 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x2c) * fVar1 * *(float*)(((int)(intptr_t)param_1) + 0x90) *
+                local_10 = pMat->up.x + local_70;
+                local_c = pMat->up.y + local_6c;
+                local_8 = pMat->up.z + local_68;
+                local_14 = param_1->m_pFlyingHandlingData->m_fAttackLift * fVar1 * param_1->m_turnMass *
                            g_c0fd50;
-                local_1c = local_14 * *(float*)(iVar15 + 0x20);
-                local_18 = *(float*)(iVar15 + 0x24) * local_14;
-                local_14 = local_14 * *(float*)(iVar15 + 0x28);
+                local_1c = local_14 * pMat->at.x;
+                local_18 = pMat->at.y * local_14;
+                local_14 = local_14 * pMat->at.z;
                 ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_1c, local_18, local_14), MakeVector(local_10, local_c, local_8));
             } else {
-                local_8 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x38);
+                local_8 = param_1->m_pFlyingHandlingData->m_fWindMult;
                 local_10 = local_8 * gWindDir.x;
                 local_c = local_8 * g_d0d09c;
                 local_8 = local_8 * g_d0d0a0;
@@ -6589,67 +6565,68 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                 local_24 = local_c + 0.0;
                 local_20 = local_8 + (float)g_8a1dc0;
                 ((CVector*)&local_28)->Normalise();
-                iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x388);
-                pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
-                fVar16 = -*(float*)(iVar15 + 0x28);
+                fh = param_1->m_pFlyingHandlingData;
+                pMat = param_1->m_matrix;
+                fVar16 = -fh->m_fFormLift;
                 local_44 = (double)fVar16;
-                fVar19 = (double)DotProduct(*(CVector*)(pfVar11), *(CVector*)(&local_28));
+                fVar19 = (double)DotProduct(pMat->right, *(CVector*)(&local_28));
                 if ((double)local_44 <= fVar19) {
-                    fVar19 = (double)DotProduct(*(CVector*)(pfVar11), *(CVector*)(&local_28));
+                    fVar19 = (double)DotProduct(pMat->right, *(CVector*)(&local_28));
                 } else {
                     fVar19 = (double)fVar16;
                 }
                 local_30 = (float)fVar19;
-                if (local_30 <= *(float*)(iVar15 + 0x28)) {
+                if (local_30 <= fh->m_fFormLift) {
                     local_44 = (double)fVar16;
-                    fVar19 = (double)DotProduct(*(CVector*)(pfVar11), *(CVector*)(&local_28));
+                    fVar19 = (double)DotProduct(pMat->right, *(CVector*)(&local_28));
                     if ((double)local_44 <= fVar19) {
-                        fVar19 = (double)DotProduct(*(CVector*)(pfVar11), *(CVector*)(&local_28));
+                        fVar19 = (double)DotProduct(pMat->right, *(CVector*)(&local_28));
                     } else {
                         fVar19 = (double)fVar16;
                     }
                 } else {
-                    fVar19 = (double)*(float*)(iVar15 + 0x28);
+                    fVar19 = (double)fh->m_fFormLift;
                 }
-                local_10 = *pfVar11 + local_70;
-                local_c = pfVar11[1] + local_6c;
-                local_8 = pfVar11[2] + local_68;
-                local_14 = -(float)fVar19 * *(float*)(iVar15 + 0x2c) * *(float*)(((int)(intptr_t)param_1) + 0x90) *
+                local_10 = pMat->right.x + local_70;
+                local_c = pMat->right.y + local_6c;
+                local_8 = pMat->right.z + local_68;
+                local_14 = -(float)fVar19 * fh->m_fAttackLift * param_1->m_turnMass *
                            g_c0fd50;
-                local_1c = local_14 * pfVar11[8];
-                local_18 = pfVar11[9] * local_14;
-                local_14 = local_14 * pfVar11[10];
+                local_1c = local_14 * pMat->at.x;
+                local_18 = pMat->at.y * local_14;
+                local_14 = local_14 * pMat->at.z;
                 ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_1c, local_18, local_14), MakeVector(local_10, local_c, local_8));
-                iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
-                fVar16 = -*(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x28);
-                pfVar11 = (float*)(iVar15 + 0x10);
+                pMat = param_1->m_matrix;
+                fVar16 = -param_1->m_pFlyingHandlingData->m_fFormLift;
+                pVec = &pMat->up;
+
                 local_44 = (double)fVar16;
-                fVar19 = (double)DotProduct(*(CVector*)(pfVar11), *(CVector*)(&local_28));
+                fVar19 = (double)DotProduct(*pVec, *(CVector*)(&local_28));
                 if ((double)local_44 <= fVar19) {
-                    fVar19 = (double)DotProduct(*(CVector*)(pfVar11), *(CVector*)(&local_28));
+                    fVar19 = (double)DotProduct(*pVec, *(CVector*)(&local_28));
                 } else {
                     fVar19 = (double)fVar16;
                 }
                 local_30 = (float)fVar19;
-                if (local_30 <= *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x28)) {
+                if (local_30 <= param_1->m_pFlyingHandlingData->m_fFormLift) {
                     local_44 = (double)fVar16;
-                    fVar19 = (double)DotProduct(*(CVector*)(pfVar11), *(CVector*)(&local_28));
+                    fVar19 = (double)DotProduct(*pVec, *(CVector*)(&local_28));
                     if ((double)local_44 <= fVar19) {
-                        fVar19 = (double)DotProduct(*(CVector*)(pfVar11), *(CVector*)(&local_28));
+                        fVar19 = (double)DotProduct(*pVec, *(CVector*)(&local_28));
                     } else {
                         fVar19 = (double)fVar16;
                     }
                 } else {
-                    fVar19 = (double)*(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x28);
+                    fVar19 = (double)param_1->m_pFlyingHandlingData->m_fFormLift;
                 }
-                local_10 = *pfVar11 + local_70;
-                local_c = *(float*)(iVar15 + 0x14) + local_6c;
-                local_8 = *(float*)(iVar15 + 0x18) + local_68;
-                local_14 = -(float)fVar19 * *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x2c) *
-                           *(float*)(((int)(intptr_t)param_1) + 0x90) * g_c0fd50;
-                local_1c = local_14 * *(float*)(iVar15 + 0x20);
-                local_18 = *(float*)(iVar15 + 0x24) * local_14;
-                local_14 = local_14 * *(float*)(iVar15 + 0x28);
+                local_10 = pVec->x + local_70;
+                local_c = pMat->up.y + local_6c;
+                local_8 = pMat->up.z + local_68;
+                local_14 = -(float)fVar19 * param_1->m_pFlyingHandlingData->m_fAttackLift *
+                           param_1->m_turnMass * g_c0fd50;
+                local_1c = local_14 * pMat->at.x;
+                local_18 = pMat->at.y * local_14;
+                local_14 = local_14 * pMat->at.z;
                 ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_1c, local_18, local_14), MakeVector(local_10, local_c, local_8));
                 fVar16 = local_2c;
             }
@@ -6694,48 +6671,48 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                     param_3 = (float)(int)sVar8 * (float)g_8a1db0;
                 }
             }
-            if ((*(unsigned char*)(((int)(intptr_t)param_1) + 0x42b) & 0x10) != 0) {
-                iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x388);
+            if ((param_1->m_vehicleFlagBytes[3] & 0x10) != 0) {
+                fh = param_1->m_pFlyingHandlingData;
                 fVar19 = (double)__CIasin(); // asin(*(float *)(iVar15 + 0x20) / *(float *)(iVar15 + 0x2c)), argument (st0) not recovered
                 fVar19 = (double)sin((float)((float)fVar19 * g_8a23f8));
-                fVar16 = ((float)fVar19 * *(float*)(iVar15 + 0x2c)) / *(float*)(iVar15 + 0x20);
+                fVar16 = ((float)fVar19 * fh->m_fAttackLift) / fh->m_fPitch;
                 param_4 = fVar16 * param_4;
                 param_5 = fVar16 * param_5;
             }
-            iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
-            local_58 = *(float*)(iVar15 + 0x10) + local_70;
-            local_54 = *(float*)(iVar15 + 0x14) + local_6c;
-            local_50 = *(float*)(iVar15 + 0x18) + local_68;
-            fVar16 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x20);
-            local_8 = *(float*)(((int)(intptr_t)param_1) + 0x90);
-            local_10 = local_8 * fVar16 * param_4 * *(float*)(iVar15 + 0x20);
-            local_c = *(float*)(iVar15 + 0x24) * param_4 * fVar16 * local_8;
-            local_8 = local_8 * fVar16 * param_4 * *(float*)(iVar15 + 0x28);
+            pMat = param_1->m_matrix;
+            local_58 = pMat->up.x + local_70;
+            local_54 = pMat->up.y + local_6c;
+            local_50 = pMat->up.z + local_68;
+            fVar16 = param_1->m_pFlyingHandlingData->m_fPitch;
+            local_8 = param_1->m_turnMass;
+            local_10 = local_8 * fVar16 * param_4 * pMat->at.x;
+            local_c = pMat->at.y * param_4 * fVar16 * local_8;
+            local_8 = local_8 * fVar16 * param_4 * pMat->at.z;
             local_1c = g_c0fd50 * local_10;
             local_18 = local_c * g_c0fd50;
             local_14 = g_c0fd50 * local_8;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_1c, local_18, local_14), MakeVector(local_58, local_54, local_50));
-            pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
-            local_58 = *pfVar11 + local_70;
-            local_54 = pfVar11[1] + local_6c;
-            local_50 = pfVar11[2] + local_68;
-            fVar16 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x18);
-            local_8 = *(float*)(((int)(intptr_t)param_1) + 0x90);
-            local_10 = local_8 * fVar16 * param_5 * pfVar11[8];
-            local_c = local_8 * pfVar11[9] * param_5 * fVar16;
-            local_8 = local_8 * fVar16 * param_5 * pfVar11[10];
+            pMat = param_1->m_matrix;
+            local_58 = pMat->right.x + local_70;
+            local_54 = pMat->right.y + local_6c;
+            local_50 = pMat->right.z + local_68;
+            fVar16 = param_1->m_pFlyingHandlingData->m_fRoll;
+            local_8 = param_1->m_turnMass;
+            local_10 = local_8 * fVar16 * param_5 * pMat->at.x;
+            local_c = local_8 * pMat->at.y * param_5 * fVar16;
+            local_8 = local_8 * fVar16 * param_5 * pMat->at.z;
             local_1c = g_c0fd50 * local_10;
             local_18 = local_c * g_c0fd50;
             local_14 = g_c0fd50 * local_8;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_1c, local_18, local_14), MakeVector(local_58, local_54, local_50));
-            pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
-            fVar16 = (pfVar11[2] * local_34 + local_3c * *pfVar11 + pfVar11[1] * local_38) *
+            pMat = param_1->m_matrix;
+            fVar16 = (pMat->right.z * local_34 + local_3c * pMat->right.x + pMat->right.y * local_38) *
                      (float)g_8a1df8;
-            local_34 = fVar16 * *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x14) * fabs(fVar16);
-            local_3c = local_34 * *pfVar11;
-            local_38 = local_34 * pfVar11[1];
-            local_34 = local_34 * pfVar11[2];
-            local_8 = *(float*)(((int)(intptr_t)param_1) + 0x8c);
+            local_34 = fVar16 * param_1->m_pFlyingHandlingData->m_fSideSlip * fabs(fVar16);
+            local_3c = local_34 * pMat->right.x;
+            local_38 = local_34 * pMat->right.y;
+            local_34 = local_34 * pMat->right.z;
+            local_8 = param_1->m_mass;
             local_10 = local_8 * local_3c;
             local_c = local_8 * local_38;
             local_8 = local_8 * local_34;
@@ -6743,29 +6720,29 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             local_18 = local_c * g_c0fd50;
             local_14 = g_c0fd50 * local_8;
             ((CPhysical*)((intptr_t)this))->ApplyMoveForce(MakeVector(local_1c, local_18, local_14));
-            pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
-            local_34 = (*(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0xc) * param_3 +
-                        *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0x10) * fVar16 * fabs(fVar16)) *
-                       *(float*)(((int)(intptr_t)param_1) + 0x90) * g_c0fd50;
-            local_3c = local_34 * *pfVar11;
-            local_38 = local_34 * pfVar11[1];
-            local_34 = local_34 * pfVar11[2];
-            local_10 = -pfVar11[4];
-            local_c = -pfVar11[5];
-            local_8 = -pfVar11[6];
+            pMat = param_1->m_matrix;
+            local_34 = (param_1->m_pFlyingHandlingData->m_fYaw * param_3 +
+                        param_1->m_pFlyingHandlingData->m_fYawStab * fVar16 * fabs(fVar16)) *
+                       param_1->m_turnMass * g_c0fd50;
+            local_3c = local_34 * pMat->right.x;
+            local_38 = local_34 * pMat->right.y;
+            local_34 = local_34 * pMat->right.z;
+            local_10 = -pMat->up.x;
+            local_c = -pMat->up.y;
+            local_8 = -pMat->up.z;
             local_1c = local_70 + local_10;
             local_18 = local_c + local_6c;
             local_14 = local_8 + local_68;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_3c, local_38, local_34), MakeVector(local_1c, local_18, local_14));
-            pfVar11 = *(float**)(((int)(intptr_t)param_1) + 0x14);
-            local_58 = *pfVar11 + local_70;
-            local_54 = pfVar11[1] + local_6c;
-            local_50 = pfVar11[2] + local_68;
-            fVar16 = *(float*)(*(int*)(((int)(intptr_t)param_1) + 0x388) + 0xc);
-            local_8 = *(float*)(((int)(intptr_t)param_1) + 0x90);
-            local_10 = local_8 * fVar16 * param_3 * pfVar11[4];
-            local_c = pfVar11[5] * param_3 * fVar16 * local_8;
-            local_8 = local_8 * fVar16 * param_3 * pfVar11[6];
+            pMat = param_1->m_matrix;
+            local_58 = pMat->right.x + local_70;
+            local_54 = pMat->right.y + local_6c;
+            local_50 = pMat->right.z + local_68;
+            fVar16 = param_1->m_pFlyingHandlingData->m_fYaw;
+            local_8 = param_1->m_turnMass;
+            local_10 = local_8 * fVar16 * param_3 * pMat->up.x;
+            local_c = pMat->up.y * param_3 * fVar16 * local_8;
+            local_8 = local_8 * fVar16 * param_3 * pMat->up.z;
             local_1c = g_c0fd50 * local_10;
             local_18 = local_c * g_c0fd50;
             local_14 = g_c0fd50 * local_8;
@@ -6780,97 +6757,97 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     local_60 = (float)fVar19;
     fVar19 = (double)__CIpow();
     local_5c = (float)fVar19;
-    pfVar11 = (float*)(((int)(intptr_t)param_1) + 0x50);
-    Multiply3x3_VM((CVector*)(&local_80), (CVector*)(pfVar11), (CMatrix*)(*(unsigned int*)(((int)(intptr_t)param_1) + 0x14)));
+    
+    Multiply3x3_VM((CVector*)(&local_80), &param_1->m_vecTurnSpeed, param_1->m_matrix);
     param_6 = 1.0;
     if (((param_2 == 3) || (param_2 == 4)) || (param_2 == 5)) {
         fVar19 = (double)__CIsqrt();
         fVar19 = (double)(float)fVar19 + (double)(float)fVar19;
     } else if (param_2 == 1) {
-        fVar19 = (double)((CVector*)local_74)->Magnitude();
+        fVar19 = (double)(&param_1->m_vecMoveSpeed)->Magnitude();
         fVar19 = fVar19 * (double)g_8a1d58;
     } else {
         if ((param_2 != 6) && (param_2 != 8)) goto LAB_00714c95;
-        fVar19 = (double)((CVector*)local_74)->Magnitude();
+        fVar19 = (double)(&param_1->m_vecMoveSpeed)->Magnitude();
         fVar19 = fVar19 + (double)g_8a1dc0;
     }
     param_6 = (float)fVar19;
 LAB_00714c95:
-    iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x388);
-    if (*(float*)(iVar15 + 0x4c) <= 0.0) {
+    fh = param_1->m_pFlyingHandlingData;
+    if (fh->m_vecSpeedRes.x <= 0.0) {
         fVar19 = (double)__CIpow();
         local_80 = (float)fVar19 * local_80;
     } else {
         fVar19 = (double)__CIpow();
         local_3c = local_80 * (float)fVar19 - local_80;
     }
-    if (*(float*)(iVar15 + 0x50) <= 0.0) {
+    if (fh->m_vecSpeedRes.y <= 0.0) {
         fVar19 = (double)__CIpow();
         local_7c = (float)fVar19 * local_7c;
     } else {
         fVar19 = (double)__CIpow();
         local_38 = local_7c * (float)fVar19 - local_7c;
     }
-    if (*(float*)(iVar15 + 0x54) <= 0.0) {
+    if (fh->m_vecSpeedRes.z <= 0.0) {
         fVar19 = (double)__CIpow();
         local_78 = (float)fVar19 * local_78;
     } else {
         fVar19 = (double)__CIpow();
         local_34 = local_78 * (float)fVar19 - local_78;
     }
-    pfVar14 = (float*)Multiply3x3_MV((CVector*)(local_98), (CMatrix*)(*(unsigned int*)(((int)(intptr_t)param_1) + 0x14)), (CVector*)(&local_80));
-    *pfVar11 = *pfVar14;
+    pVec2 = Multiply3x3_MV((CVector*)(local_98), param_1->m_matrix, (CVector*)(&local_80));
+    param_1->m_turnSpeed[0] = pVec2->x;
     local_3c = param_6 * local_3c;
-    *(float*)(((int)(intptr_t)param_1) + 0x54) = pfVar14[1];
-    *(float*)(((int)(intptr_t)param_1) + 0x58) = pfVar14[2];
+    param_1->m_turnSpeed[1] = pVec2->y;
+    param_1->m_turnSpeed[2] = pVec2->z;
     local_38 = local_38 * param_6;
     local_34 = param_6 * local_34;
     if (local_3c != 0.0) {
-        iVar15 = *(int*)(((int)(intptr_t)param_1) + 0x14);
+        pMat = param_1->m_matrix;
         fVar16 = (float)g_8a1df8;
-        local_1c = local_3c * *(float*)(iVar15 + 0x10) * fVar16;
-        local_18 = *(float*)(iVar15 + 0x14) * fVar16 * local_3c;
-        local_14 = local_3c * fVar16 * *(float*)(iVar15 + 0x18);
-        local_50 = *(float*)(((int)(intptr_t)param_1) + 0x90);
+        local_1c = local_3c * pMat->up.x * fVar16;
+        local_18 = pMat->up.y * fVar16 * local_3c;
+        local_14 = local_3c * fVar16 * pMat->up.z;
+        local_50 = param_1->m_turnMass;
         local_58 = local_50 * local_1c;
         local_54 = local_18 * local_50;
         local_50 = local_50 * local_14;
-        local_10 = *(float*)(iVar15 + 0x20) + local_70;
-        local_c = *(float*)(iVar15 + 0x24) + local_6c;
-        local_8 = *(float*)(iVar15 + 0x28) + local_68;
+        local_10 = pMat->at.x + local_70;
+        local_c = pMat->at.y + local_6c;
+        local_8 = pMat->at.z + local_68;
         ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_58, local_54, local_50), MakeVector(local_10, local_c, local_8));
     }
     if (local_38 != 0.0) {
-        pfVar14 = *(float**)(((int)(intptr_t)param_1) + 0x14);
+        pMat = param_1->m_matrix;
         fVar16 = (float)g_8a1df8;
-        local_1c = local_38 * pfVar14[8] * fVar16;
-        local_18 = pfVar14[9] * fVar16 * local_38;
-        local_14 = local_38 * fVar16 * pfVar14[10];
-        local_50 = *(float*)(((int)(intptr_t)param_1) + 0x90);
+        local_1c = local_38 * pMat->at.x * fVar16;
+        local_18 = pMat->at.y * fVar16 * local_38;
+        local_14 = local_38 * fVar16 * pMat->at.z;
+        local_50 = param_1->m_turnMass;
         local_58 = local_50 * local_1c;
         local_54 = local_18 * local_50;
         local_50 = local_50 * local_14;
-        local_10 = *pfVar14 + local_70;
-        local_c = pfVar14[1] + local_6c;
-        local_8 = pfVar14[2] + local_68;
+        local_10 = pMat->right.x + local_70;
+        local_c = pMat->right.y + local_6c;
+        local_8 = pMat->right.z + local_68;
         ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_58, local_54, local_50), MakeVector(local_10, local_c, local_8));
     }
     if (local_34 != 0.0) {
-        pfVar14 = *(float**)(((int)(intptr_t)param_1) + 0x14);
+        pMat = param_1->m_matrix;
         fVar16 = (float)g_8a1df8;
-        local_1c = local_34 * *pfVar14 * fVar16;
-        local_18 = pfVar14[1] * fVar16 * local_34;
-        local_14 = local_34 * fVar16 * pfVar14[2];
-        local_50 = *(float*)(((int)(intptr_t)param_1) + 0x90);
+        local_1c = local_34 * pMat->right.x * fVar16;
+        local_18 = pMat->right.y * fVar16 * local_34;
+        local_14 = local_34 * fVar16 * pMat->right.z;
+        local_50 = param_1->m_turnMass;
         local_58 = local_50 * local_1c;
         local_54 = local_18 * local_50;
         local_50 = local_50 * local_14;
-        local_10 = pfVar14[4] + local_70;
-        local_c = pfVar14[5] + local_6c;
-        local_8 = pfVar14[6] + local_68;
+        local_10 = pMat->up.x + local_70;
+        local_c = pMat->up.y + local_6c;
+        local_8 = pMat->up.z + local_68;
         ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_58, local_54, local_50), MakeVector(local_10, local_c, local_8));
     }
-    pfVar14 = local_74;
+    
     if (g_8b9044 < local_74[1] * local_74[1] + *local_74 * *local_74 + local_74[2] * local_74[2]) {
         local_8 = (float)g_8a22b0;
         local_10 = *local_74 * local_8;
@@ -6879,26 +6856,26 @@ LAB_00714c95:
         fVar19 = (double)__CIsqrt();
         local_14 = 1.0 / (float)fVar19;
         local_1c = local_14 * local_10;
-        *pfVar14 = local_1c;
+        *local_74 = local_1c;
         local_18 = local_c * local_14;
-        pfVar14[1] = local_18;
+        local_74[1] = local_18;
         local_14 = local_14 * local_8;
-        pfVar14[2] = local_14;
+        local_74[2] = local_14;
     }
-    if (*(float*)(((int)(intptr_t)param_1) + 0x58) * *(float*)(((int)(intptr_t)param_1) + 0x58) +
-            *pfVar11 * *pfVar11 + *(float*)(((int)(intptr_t)param_1) + 0x54) * *(float*)(((int)(intptr_t)param_1) + 0x54) <=
+    if (param_1->m_turnSpeed[2] * param_1->m_turnSpeed[2] +
+            param_1->m_turnSpeed[0] * param_1->m_turnSpeed[0] + param_1->m_turnSpeed[1] * param_1->m_turnSpeed[1] <=
         g_8a2004) {
         return;
     }
     local_84 = (float)g_8a1fc0;
-    local_8c = *pfVar11 * local_84;
-    local_88 = *(float*)(((int)(intptr_t)param_1) + 0x54) * local_84;
-    local_84 = local_84 * *(float*)(((int)(intptr_t)param_1) + 0x58);
+    local_8c = param_1->m_turnSpeed[0] * local_84;
+    local_88 = param_1->m_turnSpeed[1] * local_84;
+    local_84 = local_84 * param_1->m_turnSpeed[2];
     fVar19 = (double)__CIsqrt();
-    pfVar14 = (float*)DivideVector((CVector*)(local_98), (CVector*)(&local_8c), (float)fVar19);
-    *pfVar11 = *pfVar14;
-    *(float*)(((int)(intptr_t)param_1) + 0x54) = pfVar14[1];
-    *(float*)(((int)(intptr_t)param_1) + 0x58) = pfVar14[2];
+    pVec2 = DivideVector((CVector*)(local_98), (CVector*)(&local_8c), (float)fVar19);
+    param_1->m_turnSpeed[0] = pVec2->x;
+    param_1->m_turnSpeed[1] = pVec2->y;
+    param_1->m_turnSpeed[2] = pVec2->z;
     return;
 }
 
@@ -7271,8 +7248,7 @@ unsigned int CVehicle::BladeColSectorList(CPtrList* sectorList, CColModel* param
                     AudioEngine.ReportCollision((CEntity*)param_1, (CEntity*)iVar14, 0x40, 0x3f, &local_20, 0, g_8a240c, 1.0f, false, false);
                 } else if (this->m_typeStatus >> 3 == 8) goto LAB_00715afb;
                 fVar13 = gTimeMs;
-                iVar14 = (CPed*)RandomRange(g_94ba30, g_94ba34);
-                fVar13 = (float)((intptr_t)iVar14 + (int)fVar13);
+                fVar13 = (float)(RandomRange(g_94ba30, g_94ba34) + (int)fVar13);
                 g_cb92ec = fVar13;
             }
         }
@@ -8671,7 +8647,7 @@ void CVehicle::UpdateTractorLink(char param_2, char param_3) {
 }
 
 // 0x71a660
-int CVehicle::ScanAndMarkTargetForHeatSeekingMissile(unsigned int param_2) {
+int CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* param_2) {
     CVehicle* param_1 = this;
     unsigned char bVar1;
     unsigned char bVar2;
@@ -8688,7 +8664,7 @@ int CVehicle::ScanAndMarkTargetForHeatSeekingMissile(unsigned int param_2) {
     CVector* pv = mtx ? &mtx->pos : param_1->m_placement.GetPos();
     iVar4 = (CEntity*)DraftCall_00772c40(pv->x, pv->y, pv->z, mtx->up.x,
                         mtx->up.y, mtx->up.z, g_8a2550,
-                        param_1, 1, (CEntity*)param_2);
+                        param_1, 1, param_2);
     local_8 = 0;
     if (this->m_nVehicleSubType == 4) {
         uVar5 = (unsigned int)((*(unsigned int*)&((CPlane*)param_1)->m_LastHSMissileStruct & 0x7fffffff) == 0);
@@ -9121,7 +9097,7 @@ void __fastcall DraftFunc_70ad60_71e5a0(CListLink* e, int unused) {
     // e is a WaterCreature_c (the manager's lists link them; the ctor 0x71e570 clears +0x8)
     WaterCreature_c* n = (WaterCreature_c*)e;
     WorldRemove((CEntity*)n->m_pObject);
-    CObject* o = (CObject*)n->m_pObject;
+    CObject* o = n->m_pObject;
     if (o) {
         char* vt = *(char**)o;
         ((void(__fastcall*)(char*, char*, int))(*(void**)vt))(((char*)o), vt, 1);
@@ -9189,13 +9165,13 @@ int WaterCreatureManager_c::TryToFreeUpWaterCreatures(int numToFree) {
     while (cur != 0) {
         next = cur->next;
         WaterCreature_c* n = (WaterCreature_c*)cur;
-        if ((*(unsigned int*)((char*)n->m_pObject + 0x1c) & 0x20000) != 0 &&
+        if ((n->m_pObject->m_flags & 0x20000) != 0 &&
             n->m_pFollowedCreature != 0) {
             gEntryUsed_cbbfd4.Remove(cur);
             gEntryFree_cbbfc8.AddToFront(cur);
-            WorldRemove((CEntity*)n->m_pObject);
+            WorldRemove(n->m_pObject);
             if (n->m_pObject != 0)
-                delete (CObject*)n->m_pObject;
+                delete n->m_pObject;
             n->m_pObject = 0;
             gNumTempObjects += 0xffff;
             done++;
@@ -9226,7 +9202,7 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
     unsigned int local_44;
     unsigned int local_40;
     unsigned int local_3c;
-    unsigned int local_38;
+    float local_38;
     float local_28;
     float local_24;
     float local_20;
@@ -9268,25 +9244,21 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
     gObjectPool->creating = true;
     local_8 = 0;
     uVar4 = new CObject(*local_54[0], false);
-    this->m_pObject = (int)(intptr_t)uVar4;
+    this->m_pObject = uVar4;
     gObjectPool->creating = false;
     local_8 = 0xffffffff;
     if (this->m_pObject == 0) {
         ExceptionList = local_10;
         return 0;
     }
-    *(unsigned char*)(this->m_pObject + 0x2f) = (unsigned char)gCurrArea;
+    this->m_pObject->m_areaCode = (unsigned char)gCurrArea;
     ((CEntity*)this->m_pObject)->SetIsStatic(1);
-    puVar1 = (unsigned int*)(this->m_pObject + 0x1c);
-    *puVar1 = *puVar1 | 0x100000;
-    puVar1 = (unsigned int*)(this->m_pObject + 0x40);
-    *puVar1 = *puVar1 & 0xfffffffd;
-    puVar1 = (unsigned int*)(this->m_pObject + 0x1c);
-    *puVar1 = *puVar1 & 0xfffffffe;
-    *(unsigned char*)(this->m_pObject + 0x13c) = 5;
+    this->m_pObject->m_flags = this->m_pObject->m_flags | 0x100000;
+    this->m_pObject->m_physicalFlags = this->m_pObject->m_physicalFlags & 0xfffffffd;
+    this->m_pObject->m_flags = this->m_pObject->m_flags & 0xfffffffe;
+    this->m_pObject->m_objectType = 5;
     if ((param_2 == 3) || (param_2 == 4)) {
-        puVar1 = (unsigned int*)(this->m_pObject + 0x1c);
-        *puVar1 = *puVar1 | 0x4000;
+        this->m_pObject->m_flags = this->m_pObject->m_flags | 0x4000;
     }
     this->m_nCreatureType = (unsigned char)param_2;
     this->m_pFollowedCreature = (WaterCreature_c*)(intptr_t)(intptr_t)param_4;
@@ -9321,35 +9293,35 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
         this->m_vecOffsetFromFollowed.y = local_24;
         this->m_vecOffsetFromFollowed.z = local_20;
         ((CPlaceable*)(this->m_pObject))->SetPosnV((CVector*)(&local_1c));
-        if (*(int*)(*(int*)((char*)param_4 + 8) + 0x14) == 0) {
-            this->m_fHeading = *(float*)(*(int*)((char*)param_4 + 8) + 0x10);
-            local_38 = *(unsigned int*)((char*)param_4 + 0x14);
+        WaterCreature_c* pLeader = (WaterCreature_c*)param_4;
+        if (pLeader->m_pObject->m_matrix == 0) {
+            this->m_fHeading = pLeader->m_pObject->m_placement.heading;
+            local_38 = pLeader->m_fDefaultSpeed;
         } else {
             fVar8 = (double)__CIatan2();
             this->m_fHeading = (float)fVar8;
-            local_38 = *(unsigned int*)((char*)param_4 + 0x14);
+            local_38 = pLeader->m_fDefaultSpeed;
         }
     }
-    fVar8 = (double)RandomFloat(*(float*)&local_3c, *(float*)&local_38);
+    fVar8 = (double)RandomFloat(*(float*)&local_3c, local_38);
     this->m_fDefaultSpeed = (float)fVar8;
     this->m_ucTargetSwimSpeed = 0;
     this->m_bChangedDir = 1;
-    if (*(int*)(this->m_pObject + 0x14) == 0) {
-        *(float*)(this->m_pObject + 0x10) = this->m_fHeading;
+    if (this->m_pObject->m_matrix == 0) {
+        this->m_pObject->m_placement.heading = this->m_fHeading;
     } else {
-        ((CMatrix*)*(int*)(this->m_pObject + 0x14))->SetRotateZOnly((this->m_fHeading));
+        this->m_pObject->m_matrix->SetRotateZOnly((this->m_fHeading));
     }
-    iVar5 = *(int*)(this->m_pObject + 0x18);
-    if (iVar5 != 0) {
-        iVar5 = *(int*)(iVar5 + 4) + 0x10;
-        if (*(int*)(this->m_pObject + 0x14) == 0) {
-            ((CSimpleTransform*)(this->m_pObject + 4))->UpdateRwMatrix((RwMatrix*)(iVar5));
+    if (this->m_pObject->m_rwObject != 0) {
+        RwMatrix* rwm = &this->m_pObject->m_rwObject->parent->modelling;
+        if (this->m_pObject->m_matrix == 0) {
+            this->m_pObject->m_placement.UpdateRwMatrix(rwm);
         } else {
-            ((CMatrix*)*(int*)(this->m_pObject + 0x14))->UpdateRwMatrix((RwMatrix*)(iVar5));
+            this->m_pObject->m_matrix->UpdateRwMatrix(rwm);
         }
     }
-    ((CEntity*)(this->m_pObject))->UpdateRwFrame();
-    WorldAdd((CEntity*)(this->m_pObject));
+    this->m_pObject->UpdateRwFrame();
+    WorldAdd(this->m_pObject);
     gNumTempObjects = gNumTempObjects + 1;
     ExceptionList = local_10;
     return 1;
@@ -9366,6 +9338,7 @@ bool WaterCreatureManager_c::CanAddWaterCreatureAtPos(int type, CVector p) {
     float* pfVar5;
     int iVar6;
     WaterCreature_c* node;
+    CVector* pv;
     unsigned char** ppuVar7;
     float local_3c[14];
 
@@ -9385,14 +9358,13 @@ bool WaterCreatureManager_c::CanAddWaterCreatureAtPos(int type, CVector p) {
             }
             iVar1 = node->next;
         } while ((node->m_nCreatureType != param_2) || (node->m_pFollowedCreature != 0));
-        iVar2 = *(int*)(node->m_pObject + 0x14);
-        if (iVar2 == 0) {
-            pfVar5 = (float*)(node->m_pObject + 4);
+        if (node->m_pObject->m_matrix == 0) {
+            pv = node->m_pObject->m_placement.GetPos();
         } else {
-            pfVar5 = (float*)(iVar2 + 0x30);
+            pv = &node->m_pObject->m_matrix->pos;
         }
-        fVar4 = (p.y - pfVar5[1]) * (p.y - pfVar5[1]) +
-                (p.x - *pfVar5) * (p.x - *pfVar5) + 0.0;
+        fVar4 = (p.y - pv->y) * (p.y - pv->y) +
+                (p.x - pv->x) * (p.x - pv->x) + 0.0;
         fVar3 = local_3c[3] * local_3c[3];
     } while (fVar4 >= fVar3);
     return 0; // inside the radius (the draft returned the x87 flags)
@@ -9408,8 +9380,16 @@ void WaterCreature_c::Update(float param_2) {
     unsigned short uVar5;
     unsigned short uVar6;
     int iVar7;
-    float* pfVar8;
-    float* pfVar9;
+    CVector* pos;
+    CVector* pos2;
+    CVector* fwd;
+    WaterCreature_c* follow;
+    CObject* fobj;
+    CObject* obj;
+    CPlayerPed* ped;
+    RwObject* rwo;
+    RwMatrix* rwm;
+    unsigned short wStep;
     int iVar10;
     unsigned char** ppuVar11;
     unsigned int* puVar12;
@@ -9438,7 +9418,7 @@ void WaterCreature_c::Update(float param_2) {
     float local_c;
     float local_8;
 
-    iVar7 = (intptr_t)this->m_pFollowedCreature;
+    follow = this->m_pFollowedCreature;
     ppuVar11 = (unsigned char**)gEntryTypes_94bbf8[(unsigned int)(this->m_nCreatureType)];
     puVar12 = local_6c;
     for (iVar10 = 0xb; iVar10 != 0; iVar10 = iVar10 + -1) {
@@ -9446,26 +9426,25 @@ void WaterCreature_c::Update(float param_2) {
         ppuVar11 = ppuVar11 + 1;
         puVar12 = puVar12 + 1;
     }
-    if (iVar7 != 0) {
-        iVar7 = *(int*)(iVar7 + 8);
-        iVar10 = *(int*)(iVar7 + 0x14);
-        if (iVar10 == 0) {
-            pfVar8 = (float*)(iVar7 + 4);
+    if (follow != 0) {
+        fobj = follow->m_pObject;
+        if (fobj->m_matrix == 0) {
+            pos = fobj->m_placement.GetPos();
         } else {
-            pfVar8 = (float*)(iVar10 + 0x30);
+            pos = &fobj->m_matrix->pos;
         }
-        local_1c = this->m_vecOffsetFromFollowed.x + *pfVar8;
-        local_18 = this->m_vecOffsetFromFollowed.y + pfVar8[1];
-        local_14 = this->m_vecOffsetFromFollowed.z + pfVar8[2];
-        iVar7 = *(int*)(this->m_pObject + 0x14);
-        if (iVar7 == 0) {
-            pfVar8 = (float*)(this->m_pObject + 4);
+        local_1c = this->m_vecOffsetFromFollowed.x + pos->x;
+        local_18 = this->m_vecOffsetFromFollowed.y + pos->y;
+        local_14 = this->m_vecOffsetFromFollowed.z + pos->z;
+        obj = this->m_pObject;
+        if (obj->m_matrix == 0) {
+            pos = obj->m_placement.GetPos();
         } else {
-            pfVar8 = (float*)(iVar7 + 0x30);
+            pos = &obj->m_matrix->pos;
         }
-        local_30 = local_18 - pfVar8[1];
-        local_2c = local_14 - pfVar8[2];
-        local_34 = local_1c - *pfVar8;
+        local_30 = local_18 - pos->y;
+        local_2c = local_14 - pos->z;
+        local_34 = local_1c - pos->x;
         local_10 = local_30;
         local_c = local_2c;
         fVar13 = (double)((CVector*)&local_34)->NormaliseAndMag();
@@ -9475,10 +9454,10 @@ void WaterCreature_c::Update(float param_2) {
             local_c = (float)fVar13;
             fVar13 = (double)LimitAngle(local_c);
             local_c = (float)fVar13;
-            if (*(int*)(this->m_pObject + 0x14) == 0) {
-                *(float*)(this->m_pObject + 0x10) = local_c;
+            if (this->m_pObject->m_matrix == 0) {
+                this->m_pObject->m_placement.heading = local_c;
             } else {
-                ((CMatrix*)*(int*)(this->m_pObject + 0x14))->SetRotateZOnly(local_c);
+                this->m_pObject->m_matrix->SetRotateZOnly(local_c);
             }
         }
         uVar5 = rand();
@@ -9498,16 +9477,16 @@ void WaterCreature_c::Update(float param_2) {
             local_8 = local_10 - (float)g_8a1f70;
             local_c = local_8 * (float)g_8a2298 * local_c;
         }
-        iVar7 = this->m_pObject;
-        if (*(int*)(iVar7 + 0x14) == 0) {
-            pfVar8 = (float*)(iVar7 + 4);
+        obj = this->m_pObject;
+        if (obj->m_matrix == 0) {
+            pos = obj->m_placement.GetPos();
         } else {
-            pfVar8 = (float*)(*(int*)(iVar7 + 0x14) + 0x30);
+            pos = &obj->m_matrix->pos;
         }
         fVar1 = local_10 - (float)g_8a1ef0;
-        local_1c = *pfVar8;
-        local_18 = pfVar8[1];
-        local_14 = pfVar8[2];
+        local_1c = pos->x;
+        local_18 = pos->y;
+        local_14 = pos->z;
         fVar2 = 0.0;
         if (0.0 < fVar1) {
             fVar2 = fVar1;
@@ -9516,21 +9495,21 @@ void WaterCreature_c::Update(float param_2) {
         if ((fVar2 <= param_2) && (param_2 = 0.0, 0.0 < fVar1)) {
             param_2 = fVar1;
         }
-        pfVar8 = (float*)((CPlaceable*)(intptr_t)this->m_pObject)->GetForward((CVector*)local_40);
-        local_28 = param_2 * *pfVar8;
-        local_24 = pfVar8[1] * param_2;
-        local_20 = param_2 * pfVar8[2];
+        fwd = obj->GetForward((CVector*)local_40);
+        local_28 = param_2 * fwd->x;
+        local_24 = fwd->y * param_2;
+        local_20 = param_2 * fwd->z;
         local_1c = local_28 + local_1c;
         local_18 = local_18 + local_24;
         local_14 = local_14 + local_20;
-        if (*(int*)(iVar7 + 0x14) == 0) {
-            *(float*)(iVar7 + 4) = local_1c;
-            *(float*)(iVar7 + 8) = local_18;
-            *(float*)(iVar7 + 0xc) = local_14;
+        if (obj->m_matrix == 0) {
+            obj->m_placement.x = local_1c;
+            obj->m_placement.y = local_18;
+            obj->m_placement.z = local_14;
         } else {
-            *(float*)(*(int*)(iVar7 + 0x14) + 0x30) = local_1c;
-            *(float*)(*(int*)(iVar7 + 0x14) + 0x34) = local_18;
-            *(float*)(*(int*)(iVar7 + 0x14) + 0x38) = local_14;
+            obj->m_matrix->pos.x = local_1c;
+            obj->m_matrix->pos.y = local_18;
+            obj->m_matrix->pos.z = local_14;
         }
         if (local_58 * (float)g_8a1f28 < local_10) {
             this->m_pFollowedCreature = 0;
@@ -9547,32 +9526,31 @@ void WaterCreature_c::Update(float param_2) {
             local_c = (float)CONCAT13(1, (unsigned int)local_c);
         }
     }
-    iVar7 = *(int*)(this->m_pObject + 0x14);
-    if (iVar7 == 0) {
-        pfVar8 = (float*)(this->m_pObject + 4);
+    obj = this->m_pObject;
+    if (obj->m_matrix == 0) {
+        pos = obj->m_placement.GetPos();
     } else {
-        pfVar8 = (float*)(iVar7 + 0x30);
+        pos = &obj->m_matrix->pos;
     }
-    local_1c = *pfVar8;
-    local_18 = pfVar8[1];
-    local_14 = pfVar8[2];
+    local_1c = pos->x;
+    local_18 = pos->y;
+    local_14 = pos->z;
     uVar5 = rand();
     local_8 = (float)uVar5 * (float)g_8a1cf8;
     if ((0.0 < local_44) &&
         (((local_8 = (float)_ftol2_sse(), (float)(int)local_8 < g_8a1f80 ||
                                                            ((*(unsigned char*)((char*)&(local_c) + 3)) != '\0')) ||
           (this->m_bChangedDir != '\0')))) {
-        iVar7 = this->m_pObject;
-        pfVar8 = (float*)((CPlaceable*)(intptr_t)this->m_pObject)->GetForward((CVector*)local_40);
-        iVar10 = *(int*)(iVar7 + 0x14);
-        if (iVar10 == 0) {
-            pfVar9 = (float*)(iVar7 + 4);
+        obj = this->m_pObject;
+        fwd = obj->GetForward((CVector*)local_40);
+        if (obj->m_matrix == 0) {
+            pos2 = obj->m_placement.GetPos();
         } else {
-            pfVar9 = (float*)(iVar10 + 0x30);
+            pos2 = &obj->m_matrix->pos;
         }
-        local_24 = pfVar9[1] + pfVar8[1] * local_44;
-        local_20 = pfVar9[2] + local_44 * pfVar8[2];
-        local_28 = local_44 * *pfVar8 + *pfVar9;
+        local_24 = pos2->y + fwd->y * local_44;
+        local_20 = pos2->z + local_44 * fwd->z;
+        local_28 = local_44 * fwd->x + pos2->x;
         local_10 = local_20;
         local_8 = local_24;
         cVar4 = ProcessLineOfSight((CVector*)(&local_1c), (CVector*)(&local_28), (CColPoint*)local_98, (CEntity**)(&local_10), 1, 0, 0, 0, 0, 0, 0, 0);
@@ -9586,9 +9564,9 @@ void WaterCreature_c::Update(float param_2) {
             this->m_bChangedDir = 1;
         }
     }
-    iVar7 = this->m_pObject;
-    if (*(int*)(iVar7 + 0x14) == 0) {
-        local_c = *(float*)(iVar7 + 0x10);
+    obj = this->m_pObject;
+    if (obj->m_matrix == 0) {
+        local_c = obj->m_placement.heading;
     } else {
         fVar13 = (double)__CIatan2();
         local_c = (float)fVar13;
@@ -9615,21 +9593,21 @@ void WaterCreature_c::Update(float param_2) {
             local_c = local_4c + local_c;
         }
     }
-    if (*(int*)(iVar7 + 0x14) == 0) {
-        *(float*)(iVar7 + 0x10) = local_c;
+    if (obj->m_matrix == 0) {
+        obj->m_placement.heading = local_c;
     } else {
-        ((CMatrix*)*(int*)(iVar7 + 0x14))->SetRotateZOnly(local_c);
+        obj->m_matrix->SetRotateZOnly(local_c);
     }
     if (this->m_bChangedDir == '\0') {
-        iVar7 = (intptr_t)FindPlayerPed(0);
-        if (*(int*)(iVar7 + 0x14) == 0) {
-            pfVar8 = (float*)(iVar7 + 4);
+        ped = FindPlayerPed(0);
+        if (ped->m_matrix == 0) {
+            pos = ped->m_placement.GetPos();
         } else {
-            pfVar8 = (float*)(*(int*)(iVar7 + 0x14) + 0x30);
+            pos = &ped->m_matrix->pos;
         }
-        local_24 = local_18 - pfVar8[1];
-        local_20 = local_14 - pfVar8[2];
-        local_28 = local_1c - *pfVar8;
+        local_24 = local_18 - pos->y;
+        local_20 = local_14 - pos->z;
+        local_28 = local_1c - pos->x;
         local_10 = local_20;
         local_8 = local_24;
         fVar13 = (double)((CVector*)&local_28)->NormaliseAndMag();
@@ -9651,10 +9629,10 @@ void WaterCreature_c::Update(float param_2) {
             this->m_fHeading = local_10;
             local_8 = local_10;
             if (((cVar4 == '\0') || (cVar4 == '\x01')) || (cVar4 == '\x02')) {
-                if (*(int*)(this->m_pObject + 0x14) == 0) {
-                    *(float*)(this->m_pObject + 0x10) = local_10;
+                if (this->m_pObject->m_matrix == 0) {
+                    this->m_pObject->m_placement.heading = local_10;
                 } else {
-                    ((CMatrix*)*(int*)(this->m_pObject + 0x14))->SetRotateZOnly(local_10);
+                    this->m_pObject->m_matrix->SetRotateZOnly(local_10);
                 }
             }
         }
@@ -9672,8 +9650,8 @@ void WaterCreature_c::Update(float param_2) {
     }
     local_10 = this->m_fDefaultSpeed;
     if ('\0' < this->m_ucTargetSwimSpeed) {
-        (*(unsigned short*)((char*)&(local_8) + 0)) = (short)(int)RoundDraft(param_2 * (float)g_8a1ee0);
-        this->m_wSpeedChangeCurTime = this->m_wSpeedChangeCurTime + (*(unsigned short*)((char*)&(local_8) + 0));
+        wStep = (unsigned short)(short)(int)RoundDraft(param_2 * (float)g_8a1ee0);
+        this->m_wSpeedChangeCurTime = this->m_wSpeedChangeCurTime + wStep;
         local_c = 1.0 - (float)(this->m_wSpeedChangeCurTime) / (float)(this->m_wSpeedChangeTotalTime);
         if (local_c <= 0.0) {
             local_c = 0.0;
@@ -9685,11 +9663,11 @@ void WaterCreature_c::Update(float param_2) {
         }
         this->m_fCurSpeed = local_10;
     }
-    iVar7 = this->m_pObject;
-    pfVar8 = (float*)((CPlaceable*)(intptr_t)this->m_pObject)->GetForward((CVector*)local_40);
-    local_28 = param_2 * *pfVar8;
-    local_24 = pfVar8[1] * param_2;
-    local_20 = param_2 * pfVar8[2];
+    obj = this->m_pObject;
+    fwd = obj->GetForward((CVector*)local_40);
+    local_28 = param_2 * fwd->x;
+    local_24 = fwd->y * param_2;
+    local_20 = param_2 * fwd->z;
     local_34 = local_10 * local_28;
     local_30 = local_24 * local_10;
     local_2c = local_10 * local_20;
@@ -9698,57 +9676,58 @@ void WaterCreature_c::Update(float param_2) {
     local_14 = local_2c + local_14;
     local_18 = param_2;
     local_10 = local_14;
-    if (*(int*)(iVar7 + 0x14) == 0) {
-        *(float*)(iVar7 + 4) = local_1c;
-        *(float*)(iVar7 + 8) = param_2;
-        *(float*)(iVar7 + 0xc) = local_14;
+    if (obj->m_matrix == 0) {
+        obj->m_placement.x = local_1c;
+        obj->m_placement.y = param_2;
+        obj->m_placement.z = local_14;
     } else {
-        *(float*)(*(int*)(iVar7 + 0x14) + 0x30) = local_1c;
-        *(float*)(*(int*)(iVar7 + 0x14) + 0x34) = param_2;
-        *(float*)(*(int*)(iVar7 + 0x14) + 0x38) = local_14;
+        obj->m_matrix->pos.x = local_1c;
+        obj->m_matrix->pos.y = param_2;
+        obj->m_matrix->pos.z = local_14;
     }
 LAB_0071f629:
     if (((char)this->m_nCreatureType == '\x03') || ((char)this->m_nCreatureType == '\x04')) {
-        iVar7 = *(int*)(this->m_pObject + 0x14);
-        if (iVar7 == 0) {
-            pfVar8 = (float*)(this->m_pObject + 4);
+        obj = this->m_pObject;
+        if (obj->m_matrix == 0) {
+            pos = obj->m_placement.GetPos();
         } else {
-            pfVar8 = (float*)(iVar7 + 0x30);
+            pos = &obj->m_matrix->pos;
         }
-        local_1c = *pfVar8;
-        local_18 = pfVar8[1];
-        local_14 = pfVar8[2];
+        local_1c = pos->x;
+        local_18 = pos->y;
+        local_14 = pos->z;
         cVar4 = GetWaterLevel(local_1c, local_18, local_14, (float*)(&param_2), 1, (CVector*)0);
         if (cVar4 != '\0') {
             local_14 = param_2 - (float)g_8a1fc0;
-            ((CPlaceable*)(this->m_pObject))->SetPosnV((CVector*)(&local_1c));
+            this->m_pObject->SetPosnV((CVector*)(&local_1c));
         }
     }
-    iVar7 = *(int*)(this->m_pObject + 0x18);
-    if (iVar7 != 0) {
-        iVar7 = *(int*)(iVar7 + 4) + 0x10;
-        if (*(int*)(this->m_pObject + 0x14) == 0) {
-            ((CSimpleTransform*)(this->m_pObject + 4))->UpdateRwMatrix((RwMatrix*)(iVar7));
+    rwo = this->m_pObject->m_rwObject;
+    if (rwo != 0) {
+        rwm = &rwo->parent->modelling;
+        if (this->m_pObject->m_matrix == 0) {
+            this->m_pObject->m_placement.UpdateRwMatrix(rwm);
         } else {
-            ((CMatrix*)*(int*)(this->m_pObject + 0x14))->UpdateRwMatrix((RwMatrix*)(iVar7));
+            this->m_pObject->m_matrix->UpdateRwMatrix(rwm);
         }
     }
-    ((CEntity*)(this->m_pObject))->UpdateRwFrame();
-    WorldRemove((CEntity*)(this->m_pObject));
-    WorldAdd((CEntity*)(this->m_pObject));
-    pfVar8 = (float*)(((unsigned)(uintptr_t)gCamera.m_matrix) + 0x30);
-    if (((unsigned)(uintptr_t)gCamera.m_matrix) == 0) {
-        pfVar8 = &gCamera.m_placement.x;
-    }
-    iVar7 = *(int*)(this->m_pObject + 0x14);
-    if (iVar7 == 0) {
-        pfVar9 = (float*)(this->m_pObject + 4);
+    this->m_pObject->UpdateRwFrame();
+    WorldRemove(this->m_pObject);
+    WorldAdd(this->m_pObject);
+    if (gCamera.m_matrix == 0) {
+        pos = gCamera.m_placement.GetPos();
     } else {
-        pfVar9 = (float*)(iVar7 + 0x30);
+        pos = &gCamera.m_matrix->pos;
     }
-    local_28 = *pfVar9 - *pfVar8;
-    local_24 = pfVar9[1] - pfVar8[1];
-    local_20 = pfVar9[2] - pfVar8[2];
+    obj = this->m_pObject;
+    if (obj->m_matrix == 0) {
+        pos2 = obj->m_placement.GetPos();
+    } else {
+        pos2 = &obj->m_matrix->pos;
+    }
+    local_28 = pos2->x - pos->x;
+    local_24 = pos2->y - pos->y;
+    local_20 = pos2->z - pos->z;
     param_2 = local_20 * local_20 + local_28 * local_28 + local_24 * local_24;
     if ((float)g_8a31b8 < param_2) {
         g_waterCreatureMan.TryToExitGroup(((intptr_t)param_1));

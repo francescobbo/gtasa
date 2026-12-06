@@ -183,7 +183,7 @@ void StreamingEnableTimer() {
 
 extern unsigned char gPlayerIndex;                    // 0xc100bc
 void TransformEntryExitPosition(float* pos);          // 0x441c00
-char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
+CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 
 // 0x57aaa0
 const char* CPlaceName::GetForMap(float x, float y) {
@@ -195,7 +195,7 @@ const char* CPlaceName::GetForMap(float x, float y) {
     if (!inVehicle)
         TransformEntryExitPosition(playerPosition);
     float mapPosition[3] = {x, y, playerPosition[2]};
-    CZone* zone = (CZone*)FindSmallestZone(mapPosition, 0);
+    CZone* zone = FindSmallestZone(mapPosition, 0);
     return (const char*)(zone)->Func_585a00();
 }
 

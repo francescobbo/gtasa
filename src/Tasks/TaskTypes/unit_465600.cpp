@@ -359,7 +359,7 @@ LAB_00465da0:
                     iVar8->pos.z = iVar8->pos.z + local_44;
                 }
                 if (param_3 == 6) {
-                    *(unsigned char*)((char*)obj + 0x79c) = 1; // raw: a byte store (0x79c is the int field_79c; its one byte is not a field)
+                    obj->field_79c = (obj->field_79c & ~0xff) | 1; // the original stores the low byte only (+0x79c, Ped.h field_79c)
                     unsigned short uVar2 = DraftCall_00853e0c();
                     float f1 = (float)uVar2 * g_8a1cf8;
                     unsigned char dir = (unsigned char)(int)(f1 * gDraft_8a24b0);

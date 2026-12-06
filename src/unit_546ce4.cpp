@@ -12,6 +12,8 @@
 #include "ColBox.h"
 #include "ColTriangle.h"
 #include "ColSphere.h"
+#include "tColFileHeader234.h"
+#include "tColFileSphere.h"
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
 #include "CDamageAtomicModelInfo.h"
@@ -165,7 +167,7 @@ char* SetAtomicModelCB_5471e0(char* atomic, void* clump) {
     if (damaged)
         (mi->AsDamageAtomicModelInfoPtr())->SetDamagedAtomic((RpAtomic*)atomic);
     else
-        mi->SetAtomic((int)(intptr_t)atomic);
+        mi->SetAtomic((RpAtomic*)atomic);
     RpClumpRemoveAtomic((RpClump *)clump, (RpAtomic *)atomic);
     RpAtomicSetFrame((RpAtomic *)atomic, RwFrameCreate());
     SetAtomicModelId(atomic, (short)gLoadingModelId_bfeb30);
@@ -389,17 +391,21 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
     CColData* d = new CColData;
     m->m_pColData = d;
     const char* p = src + 0x2c;
-    d->m_nNumSpheres = *(short*)(src + 0x28);
+    // the COL1 record starts with the same bounds and sphere count as the COL2-4 header (+0x28 short)
+    const tColFileHeader234* hdr = (const tColFileHeader234*)src;
+    d->m_nNumSpheres = hdr->numSpheres;
     if (d->m_nNumSpheres > 0) {
         d->m_pSpheres = (CColSphere*)RwMalloc(d->m_nNumSpheres * 0x14, 0);
         for (int i = 0; i < d->m_nNumSpheres; i++) {
-            d->m_pSpheres[i].Set_41aa80(*(float*)p, *(CVector*)(p + 4), p[0x10], p[0x11], p[0x13]);
+            const tColFileSphere* sp = (const tColFileSphere*)p;
+            d->m_pSpheres[i].Set_41aa80(sp->radius, sp->centre, sp->m_Surface.m_nMaterial, sp->m_Surface.m_nPiece, sp->m_Surface.m_nLight);
             p += 0x14;
         }
     } else
         d->m_pSpheres = 0;
     char numLines = *p;
-    const short* q = (const short*)(p + 4);
+    const short* q = (const short*)p;
+    q += 2;
     d->field_6 = numLines;
     if (numLines > 0)
         q += numLines * 0xc;
@@ -408,11 +414,13 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
     d->field_6 = 0;
     d->m_pLines = 0;
     d->m_nNumBoxes = *q;
-    const int* r = (const int*)(q + 2);
+    q += 2;
+    const int* r = (const int*)q;
     if (d->m_nNumBoxes > 0) {
         d->m_pBoxes = (CColBox*)RwMalloc(d->m_nNumBoxes * 0x1c, 0);
         for (int i = 0; i < d->m_nNumBoxes; i++) {
-            d->m_pBoxes[i].Set(*(CVector*)r, *(CVector*)(r + 3), (char)r[6], ((char*)r)[0x19], ((char*)r)[0x1b]);
+            const CColBox* bx = (const CColBox*)r; // the 0x1c-byte box record has the CColBox layout
+            d->m_pBoxes[i].Set(bx->m_min, bx->m_max, bx->m_Surface.m_nMaterial, bx->m_Surface.m_nPiece, bx->m_Surface.m_nLight);
             r += 7;
         }
     } else

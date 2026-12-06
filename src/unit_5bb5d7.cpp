@@ -1420,11 +1420,12 @@ void Func_5bf5e0(RwRaster** param_1, int param_2) {
             iVar6 = iVar6 + 1;
         } while (iVar6 < iVar2->height * iVar2->stride);
     }
-    iVar6 = (intptr_t)gColPluginBuf.bytes -(intptr_t)puVar4;
+    int* colSrc = gColPluginBuf.ints; // the scratch buffer, read in step with puVar4
     iVar5 = 0x100;
     do {
-        *puVar4 = *(int*)((char*)puVar4 + iVar6);
+        *puVar4 = *colSrc;
         puVar4 = puVar4 + 1;
+        colSrc = colSrc + 1;
         iVar5 = iVar5 - 1;
     } while (iVar5 != 0);
     RwRasterUnlock(iVar2);

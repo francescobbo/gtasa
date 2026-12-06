@@ -40,6 +40,7 @@
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
 #include "ScriptModelList.h"
+#include "tCastDraftRecord.h"
 #include "TheScriptsData.h"
 #include "CShortArrayHolder.h"
 
@@ -686,7 +687,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                     if (withDir) {
                         CVector dir = {gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam};
                         float mat[16];
-                        gFx.Func_4a4ef0(mat, &pos, &dir);
+                        gFx.Func_4a4ef0((RwMatrix*)mat, &pos, &dir);
                         fx = gFxManager.Func_4b11a0(name, (RwMatrix_fx*)mat, m, gScriptParams[7].iParam != 0);
                     } else
                         fx = gFxManager.CreateFxSystemByName(name, &pos, m, gScriptParams[4].iParam != 0);
@@ -1315,12 +1316,12 @@ CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::Clone() {
 // 0x498c60
 // point inside the oriented box of script thing idx: p - origin projected on both axes (each axis
 // normalised, divided by its old length), inside when the squared sum is <= 1
-int IsPointWithinSearchLight(float* p, int idx) {
+int IsPointWithinSearchLight(CVector* p, int idx) {
     tScriptSearchlight& e = ScriptSearchLightArray[idx];
     CVector o = e.m_TargetSpot;
     CVector a = e.vf64;
     CVector b = e.vf70;
-    CVector q = *(CVector*)p - o;
+    CVector q = *p - o;
     float lenA = a.NormaliseAndMag();
     float lenB = b.NormaliseAndMag();
     float u = DotProduct(q, a) / lenA;
@@ -1334,22 +1335,18 @@ unsigned int GetActualScriptThingIndex(unsigned int, unsigned char); // 0x488d00
 unsigned int Func_4993c0(unsigned int param_1, CPed* param_2) {
     char cVar1;
     int iVar2;
-    unsigned int* puVar3;
-    unsigned int local_10;
-    unsigned int local_c;
-    unsigned int local_8;
+    CVector* puVar3;
+    CVector local_10;
 
     iVar2 = GetActualScriptThingIndex((unsigned int)(param_1), (unsigned char)(2));
     if (-1 < iVar2) {
         if ((intptr_t)param_2->m_matrix == 0) {
-            puVar3 = (unsigned int*)((char*)param_2 + 4);
+            puVar3 = param_2->m_placement.GetPos();
         } else {
-            puVar3 = (unsigned int*)((intptr_t)param_2->m_matrix + 0x30);
+            puVar3 = &param_2->m_matrix->pos;
         }
         local_10 = *puVar3;
-        local_c = puVar3[1];
-        local_8 = puVar3[2];
-        cVar1 = IsPointWithinSearchLight((float*)(&local_10), (int)(iVar2));
+        cVar1 = IsPointWithinSearchLight(&local_10, (int)(iVar2));
         if (cVar1 != '\0') {
             return 1;
         }
@@ -1398,7 +1395,7 @@ void CEntitySeekPosCalculatorRadiusAngleOffset::Func_4988f0(float radius, float 
 void CEntitySeekPosCalculator::Func_498910() { *(void***)this = gDraftVtable_8a3748; }
 
 extern float gCastDraft_8a3c44;                                                                                                                                      // 0x8a3c44
-extern int gCastDraft_b0c704;                                                                                                                                        // 0xb0c704
+extern tCastDraftRecord gCastDraft_b0c704[];                                                                                                                         // 0xb0c704
 CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r, unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot);                      // 0x74f0c0
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                         // 0x488ad0
 void Func_6fa220(unsigned int, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
@@ -1465,49 +1462,47 @@ switchD_00499040_default:
 
 // 0x499910
 void Func_499910() {
-    float* pfVar1;
-    float* pfVar2;
+    CVector* pfVar1;
+    CVector* pfVar2;
     unsigned int uVar3;
-    int* piVar4;
-    void* pvVar5;
+    tCastDraftRecord* rec;
+    CPlaceable* pvVar5;
     unsigned char local_20[12];
     float local_14;
     float local_10;
     float local_c;
     int local_8;
 
-    piVar4 = &gCastDraft_b0c704;
-    float* pf = (float*)piVar4;
+    rec = gCastDraft_b0c704;
     local_8 = 8;
     uVar3 = 0x216;
     do {
-        if ((char)piVar4[-0x11] != '\0') {
-            pvVar5 = (void*)*piVar4;
-            if ((pvVar5 == (void*)0x0) && (pvVar5 = (void*)piVar4[4], pvVar5 == (void*)0x0)) {
-                Func_6fa220(uVar3, *(CVector*)&pf[-0xf], *(CVector*)&pf[-0xc], pf[-9], 1.0f, *(unsigned char*)((intptr_t)piVar4 + -0x43), *(unsigned char*)((intptr_t)piVar4 + -0x42), (CVector*)(piVar4 + 5), (CVector*)(piVar4 + 8), (CVector*)(piVar4 + 0xb), 1, pf[-8], 0.0f, 0.0f, 1.0f);
+        if (rec->field_0 != '\0') {
+            pvVar5 = rec->field_44;
+            if ((pvVar5 == 0) && (pvVar5 = rec->field_54, pvVar5 == 0)) {
+                Func_6fa220(uVar3, rec->field_8, rec->field_14, rec->field_2c, 1.0f, rec->field_1, rec->field_2, &rec->field_58, &rec->field_64, &rec->field_70, 1, rec->field_30, 0.0f, 0.0f, 1.0f);
             } else {
-                local_14 = (float)piVar4[-0xf];
-                local_10 = (float)piVar4[-0xe];
-                local_c = (float)piVar4[-0xd];
-                if (*(int*)((intptr_t)pvVar5 + 0x14) == 0) {
-                    ((CEntity*)(pvVar5))->AllocateMatrix();
-                    ((CSimpleTransform*)((void*)((intptr_t)pvVar5 + 4)))->UpdateMatrix((CMatrix*)(*(void**)((intptr_t)pvVar5 + 0x14)));
+                local_14 = rec->field_8.x;
+                local_10 = rec->field_8.y;
+                local_c = rec->field_8.z;
+                if (pvVar5->m_matrix == 0) {
+                    pvVar5->AllocateMatrix();
+                    pvVar5->m_placement.UpdateMatrix(pvVar5->m_matrix);
                 }
-                pfVar1 = reinterpret_cast<float*>(Multiply3x3_MV((CVector*)(local_20), (CMatrix*)(*(void**)((intptr_t)pvVar5 + 0x14)), (CVector*)(&local_14)));
-                if (*(int*)((intptr_t)pvVar5 + 0x14) == 0) {
-                    pfVar2 = (float*)((intptr_t)pvVar5 + 4);
+                pfVar1 = Multiply3x3_MV((CVector*)(local_20), pvVar5->m_matrix, (CVector*)(&local_14));
+                if (pvVar5->m_matrix == 0) {
+                    pfVar2 = pvVar5->m_placement.GetPos();
                 } else {
-                    pfVar2 = (float*)(*(int*)((intptr_t)pvVar5 + 0x14) + 0x30);
+                    pfVar2 = &pvVar5->m_matrix->pos;
                 }
-                local_14 = *pfVar2 + *pfVar1;
-                local_10 = pfVar2[1] + pfVar1[1];
-                local_c = pfVar2[2] + pfVar1[2];
+                local_14 = pfVar2->x + pfVar1->x;
+                local_10 = pfVar2->y + pfVar1->y;
+                local_c = pfVar2->z + pfVar1->z;
                 CVector lv = {local_14, local_10, local_c};
-                Func_6fa220(uVar3, lv, *(CVector*)&pf[-0xc], pf[-9], 1.0f, *(unsigned char*)((intptr_t)piVar4 + -0x43), *(unsigned char*)((intptr_t)piVar4 + -0x42), (CVector*)(piVar4 + 5), (CVector*)(piVar4 + 8), (CVector*)(piVar4 + 0xb), 1, pf[-8], 0.0f, 0.0f, 1.0f);
+                Func_6fa220(uVar3, lv, rec->field_14, rec->field_2c, 1.0f, rec->field_1, rec->field_2, &rec->field_58, &rec->field_64, &rec->field_70, 1, rec->field_30, 0.0f, 0.0f, 1.0f);
             }
         }
-        piVar4 = piVar4 + 0x1f;
-        pf = pf + 0x1f;
+        rec = rec + 1;
         uVar3 = uVar3 + 1;
         local_8 = local_8 + -1;
     } while (local_8 != 0);
@@ -1667,20 +1662,17 @@ void MoveSearchLightBetweenTwoPoints(int handle, float p2, float p3, float p4, f
 }
 
 // 0x498c60 (alias: the call stays out of line, as in the original; only al is read)
-char IsPointWithinSearchLight_alias(float* p, int idx);
+char IsPointWithinSearchLight_alias(CVector* p, int idx);
 
 // 0x499420
 // point = the 3 dwords at the object's +0x4, or at +0x30 of the object at +0x14 when that is set;
 // the first type 2 script thing whose box holds it gives *out = index | its word at +0x4 << 16
-char IsEntityWithinAnySearchLight(char* a0, unsigned* out) {
+char IsEntityWithinAnySearchLight(CPlaceable* a0, int* out) {
     *out = 0xffffffff;
-    char* src = *(char**)(a0 + 0x14) ? *(char**)(a0 + 0x14) + 0x30 : a0 + 4;
-    unsigned x = ((unsigned*)src)[0];
-    unsigned y = ((unsigned*)src)[1];
-    unsigned z = ((unsigned*)src)[2];
-    unsigned p[3] = {x, y, z};
+    CVector* src = a0->m_matrix ? &a0->m_matrix->pos : a0->m_placement.GetPos();
+    CVector p = *src;
     for (int i = 0; i < 16; i++) {
-        if (ScriptSearchLightArray[i].m_bUsed && IsPointWithinSearchLight_alias((float*)p, i)) {
+        if (ScriptSearchLightArray[i].m_bUsed && IsPointWithinSearchLight_alias(&p, i)) {
             unsigned v = (unsigned)(unsigned short)ScriptSearchLightArray[i].m_nId << 16;
             *out = v | i;
             return 1;

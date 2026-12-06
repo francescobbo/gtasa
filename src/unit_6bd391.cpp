@@ -225,7 +225,8 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
                 pedP->m_pVehicle->ChangeLawEnforcerState(1);
                 t->field_30_b2 = 0;
                 unsigned x = t->m_Suspect->m_nPedFlags;
-                ((unsigned char*)t)[0x30] = (unsigned char)(((((x >> 8) & 0xff) << 3) ^ ((unsigned char*)t)[0x30]) & 8 ^ ((unsigned char*)t)[0x30]);
+                // flag byte +0x30 bit 3 = bit 8 of the suspect's flags (the other bits unchanged)
+                t->field_30_b3 = (x >> 8) & 1;
                 return t->Func_6b99d0(0x2d4, P);
             }
             n = new CTaskComplexPolicePursuit();
@@ -338,7 +339,8 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
                     t->field_30_b1 = 0;
                     t->field_30_b2 = 0;
                     t->field_18.set = 0;
-                    ((unsigned char*)t)[0x30] = (unsigned char)(((((t->m_Suspect->m_nPedFlags >> 8) & 0xff) << 3) ^ ((unsigned char*)t)[0x30]) & 8 ^ ((unsigned char*)t)[0x30]);
+                    // flag byte +0x30 bit 3 = bit 8 of the suspect's flags (the other bits unchanged)
+                    t->field_30_b3 = (t->m_Suspect->m_nPedFlags >> 8) & 1;
                     return t->Func_6b99d0(0x2d4, P);
                 }
             }
@@ -352,8 +354,9 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
         }
         if (iVar5 != 0x2d4)
             return piVar6;
-        if ((((t->m_Suspect->m_nPedFlags >> 5) ^ ((unsigned char*)t)[0x30]) & 8) != 0 && VCall3(piVar6, 6, P, 1, 0)) {
-            ((unsigned char*)t)[0x30] = (unsigned char)(((unsigned char*)t)[0x30] ^ (((((t->m_Suspect->m_nPedFlags >> 8) & 0xff) << 3) ^ ((unsigned char*)t)[0x30]) & 8));
+        // flag byte +0x30 bit 3 against the suspect's flags bit 8 (the same bit the original xors)
+        if ((((t->m_Suspect->m_nPedFlags >> 8) & 1) != t->field_30_b3) && VCall3(piVar6, 6, P, 1, 0)) {
+            t->field_30_b3 = (t->m_Suspect->m_nPedFlags >> 8) & 1;
             return t->Func_6b99d0(0x2d4, P);
         }
         if (!t->field_30_b1)

@@ -45,13 +45,13 @@ void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 // takes the atomic: 2d effect count follows the geometry, txd / anim block refs, pipeline setup;
 // graffiti-tag models (flags 0x3000) get their tag setup
 // 0x4ce300
-void CAtomicModelInfo::SetAtomic(int atomicArg) {
+void CAtomicModelInfo::SetAtomic(RpAtomic* atomicArg) {
     char*& atomic = m_pRwObject;
     if (atomic) {
         int* fx = *(int**)(g_cc60d0 + (intptr_t)((RpAtomic*)atomic)->geometry);
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
-    RpAtomic* a = (RpAtomic*)atomicArg;
+    RpAtomic* a = atomicArg;
     atomic = (char*)a;
     int* fx = *(int**)(g_cc60d0 + (intptr_t)(a)->geometry);
     m_n2dfxCount += fx ? (char)*fx : 0;

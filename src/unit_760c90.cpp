@@ -261,8 +261,8 @@ void* GetAnimHierarchyFromFrame(void* frame) {
     return h;
 }
 // 0x761960
-void* GetAnimHierarchyFromClump(char* clump) {
-    return GetAnimHierarchyFromFrame(*(void**)(clump + 4));
+void* GetAnimHierarchyFromClump(void* clump) {
+    return GetAnimHierarchyFromFrame(((RwObject*)clump)->parent);
 }
 // copies bone matrix [index] of the skin in eax at entry to dst (the original reads eax as found at entry)
 // 0x7619c0

@@ -449,7 +449,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
         Func_4a3410(target) == 0xff)
         return true;
     CVector at = *q;
-    return !((CPlayerPed*)this)->CanIKReachThisTarget(at.x, at.y, at.z, (int*)other, 0);
+    return !((CPlayerPed*)this)->CanIKReachThisTarget(at.x, at.y, at.z, &other, 0);
 }
 
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
@@ -1275,7 +1275,9 @@ void CPlayerPed::Func_629930(CEntity* e) {
     DisplayStatUpdate(1, 0x150, 1.0f);
     int idx = (int)(ped - gPedPool->objects);
     unsigned rgb = (((unsigned)gCodeplrR_944165 << 24) | ((unsigned)gCodeplrG_944171 << 16) | ((unsigned)gCodeplrB_94417d << 8)) | 0xff;
-    int snd = SetEntityBlip(2, (unsigned)((unsigned char*)gPedPool->flags)[idx] + idx * 0x100, rgb, 2, "CODEPLR");
+    // the slot's flag byte: id in bits 0-6, free in bit 7 (struct PoolFlags)
+    unsigned flagByte = (unsigned)gPedPool->flags[idx].id | ((unsigned)gPedPool->flags[idx].free << 7);
+    int snd = SetEntityBlip(2, flagByte + idx * 0x100, rgb, 2, "CODEPLR");
     ChangeBlipScale(snd, 2);
     ChangeBlipColour(snd, rgb);
     Func_5a10a0(snd, 1);

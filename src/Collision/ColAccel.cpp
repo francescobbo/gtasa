@@ -8,6 +8,7 @@
 #include <string.h>
 #include "Pool.h"
 #include "ColAccel.h"
+#include "IplDef.h"
 #include "ColModel.h"
 #include "Entity.h"
 #include <new>
@@ -483,17 +484,10 @@ void CVehicleModelInfo::Func_5cdbc0(char* param_2) {
 }
 
 // 0x5cd520
-unsigned int* GetCachedIplDef(unsigned int* param_1, int param_2) {
-    unsigned int* out = param_1; // hidden result pointer, returned in eax
-    int iVar1;
-    unsigned int* puVar2;
-
-    puVar2 = (unsigned int*)(g_c510c0_5cd + param_2);
-    for (iVar1 = 0xd; iVar1 != 0; iVar1 = iVar1 + -1) {
-        *param_1 = *puVar2;
-        puVar2 = puVar2 + 1;
-        param_1 = param_1 + 1;
-    }
+CIplDef* GetCachedIplDef(CIplDef* param_1, int param_2) {
+    CIplDef* out = param_1; // hidden result pointer, returned in eax
+    CColAccelIplBounds* src = g_c510c0_5cd + param_2;
+    *param_1 = *(CIplDef*)src; // the original copies the 0x34-byte record as 13 dwords
     return out;
 }
 

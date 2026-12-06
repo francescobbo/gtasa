@@ -673,7 +673,7 @@ CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool co
 // a train of config's carriages (models 0x94b528) at track node (nearest to p when node < 0); the first
 // carriage in *out, the last in *last; mission trains (b) keep the given position for the first one
 // 0x7078c0
-void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last, int node, int track, bool b) {
+void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** last, int node, int track, bool b) {
     if (node < 0)
         node = FindClosestTrackNode_706e90(p, &track);
     float dist = (float)(gTrackNodes_cb91d8[track][node].dist / 3.0);
@@ -714,7 +714,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
         if (!prev) {
             t->field_5b8 |= 8;
             if (out)
-                *out = (char*)t;
+                *out = t;
         } else {
             t->field_5b8 &= ~8;
             t->m_vehicleFlagBytes[2] |= 2;
@@ -722,7 +722,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
         }
         t->field_5b8 |= 0x10;
         if (last)
-            *last = (char*)t;
+            *last = t;
         t->m_pPrevCarriage = prev;
         if (prev)
             ((CEntity*)prev)->RegisterReference((CEntity**)&t->m_pPrevCarriage);
@@ -738,20 +738,20 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
         WorldRemove((CEntity*)cars[i]);
         WorldAdd((CEntity*)cars[i]);
     }
-    CTrain* first = (CTrain*)*out;
+    CTrain* first = *out;
     if (first->m_modelIndex != 0x1c1) {
         Func_631570(first, 1, -1, 0, 0, 0);
         CPed* driver;
-        if (*out && (driver = ((CTrain*)*out)->m_driver) != 0)
+        if (*out && (driver = (*out)->m_driver) != 0)
             driver->m_intelligence->SetPedDecisionMakerType(6);
     }
     bool has = false;
-    for (CTrain* c = (CTrain*)*out; c; c = c->m_pNextCarriage)
+    for (CTrain* c = *out; c; c = c->m_pNextCarriage)
         if (c->m_modelIndex == 0x21a) {
             has = true;
             break;
         }
-    for (CTrain* c = (CTrain*)*out; c; c = c->m_pNextCarriage)
+    for (CTrain* c = *out; c; c = c->m_pNextCarriage)
         c->field_5b9 = c->field_5b9 & ~4 | has << 2;
 }
 static inline CVector* CamPos_707() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
@@ -847,7 +847,7 @@ void TrainGeneration() {
         if (NodeDist2D_707(track, node, cam) > 60.0) {
             CVector zero;
             zero.x = zero.y = zero.z = 0.0f;
-            char* train;
+            CTrain* train;
             CreateMissionTrain(zero, gTrainDir_cb91b8, gTrainConfig_cb91b4, &train, 0, node, track, false);
             int n;
             if (gTrainTrack_cb91b0 == 0) {
@@ -860,12 +860,12 @@ void TrainGeneration() {
             } else
                 n = rand() % 7 + 7;
             float speed;
-            ((CTrain*)train)->Func_705e30(&speed);
+            train->Func_705e30(&speed);
             float cap = (float)n;
             if (speed > cap)
                 speed = cap;
-            Func_7060e0((CTrain*)train, speed);
-            train[0x3d0] = (char)n;
+            Func_7060e0(train, speed);
+            train->m_autoPilot.m_nCruiseSpeed = (char)n;
         }
         for (int* m = gTrainModels_94b528[gTrainConfig_cb91b4]; *m; m++) {
             SetModelIsDeletable_40a060(*m);

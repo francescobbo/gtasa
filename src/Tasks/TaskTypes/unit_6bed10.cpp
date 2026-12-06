@@ -429,7 +429,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
         float f = gLayoutDraft_8bbd68;
         if (m_AnimGroupId == 0x51) {
             float* tp = PosOf_6bed10(m_EntityToPickUp);
-            float sum = *(float*)(Func_545010(m_EntityToPickUp, 0) + 8) + tp[2];
+            float sum = ((CColModel*)(Func_545010(m_EntityToPickUp, 0)))->m_vecMin.z + tp[2];
             float pz = PosOf_6bed10(ped)[2];
             if (sum > pz) {
                 m_AnimGroupId = 0x53;

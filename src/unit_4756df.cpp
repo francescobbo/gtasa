@@ -519,7 +519,7 @@ static CCutsceneObject* ObjAtHandle_836(int h) {
 void Func_578940(char a0); // 0x578940
 // commands 2100-2199; written lazily: a command not written yet stops at its original case label
 extern unsigned char gActiveCam;                                                                               // 0xbfc4a1
-char* FindSmallestZone(float* pos, char skipFlagged);                                                          // 0x585d70
+struct CZone* FindSmallestZone(float* pos, char skipFlagged);                                                   // 0x585d70
 int Draft_431b00(int modelIndex, float x, float y, float z);                                                    // 0x431b00
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                             // 0x45ef80
 int FindNearestEntryExit(const float* pos, float r, int area);                                             // 0x441ff0
@@ -682,14 +682,14 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x87a: // condition: 0x446930() != 0
             UpdateCompareFlag((char)Func_446930() != 0);
             return 0;
-        case 0x87d: { // ped group (handle): +0x2c4 = ped group index of param 1 (-1: none)
+        case 0x87d: { // ped group (handle): intel.field_29c (group +0x2cc, the original's row +0x2c4) = ped group index of param 1 (-1: none)
             CollectParameters(2);
             unsigned g = GetActualScriptThingIndex(gScriptParams[0].iParam, 8);
             if (g <= 7) {
                 int v = -1;
                 if (gScriptParams[1].iParam != -1)
                     v = GetActualScriptThingIndex(gScriptParams[1].iParam, 4);
-                *(int*)(gPedGroups_c96788[g] + 0x2c4) = v;
+                gPedGroups[g].intel.field_29c = v;
             }
             return 0;
         }
@@ -828,7 +828,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             v.x = gScriptParams[0].fParam;
             v.y = gScriptParams[1].fParam;
             v.z = gScriptParams[2].fParam;
-            CZone* z = (CZone*)FindSmallestZone(&v.x, 1);
+            CZone* z = FindSmallestZone(&v.x, 1);
             memcpy(GetPointerToScriptVariable(2), z->label, 8);
             return 0;
         }
@@ -1644,7 +1644,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             else if (mode == 1)
                 mode = 0x19f;
             int p5 = gScriptParams[5].iParam;
-            CTask* t = new CTaskComplexDrivePointRoute((intptr_t)veh, (intptr_t)&gRoute_ca64a0_s0, speed, p3, mode, -1.0f, p5);
+            CTask* t = new CTaskComplexDrivePointRoute((intptr_t)veh, &gRoute_ca64a0_s0, speed, p3, mode, -1.0f, p5);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

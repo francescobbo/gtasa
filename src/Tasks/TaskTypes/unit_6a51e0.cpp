@@ -155,7 +155,7 @@ int CTaskComplexJump::GetTaskType() { return 211; }
 CTask* CTaskComplexJump::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a5840
-CTaskSimpleClimb::CTaskSimpleClimb(CEntity* handhold, int* pos, float heading, unsigned char surface,
+CTaskSimpleClimb::CTaskSimpleClimb(CEntity* handhold, float* pos, float heading, unsigned char surface,
                                    unsigned char height, unsigned char a) {
     this->m_HasFinished = 0;
     this->m_HasToChangeAnimation = 0;
@@ -164,10 +164,10 @@ CTaskSimpleClimb::CTaskSimpleClimb(CEntity* handhold, int* pos, float heading, u
     m_ClimbEntity = (CEntity*)(intptr_t)((intptr_t)handhold);
     this->m_Anim = 0;
     if (handhold) (handhold)->RegisterReference((CEntity**)&m_ClimbEntity);
-    field_18 = ((float*)pos)[0];
-    this->field_1c = ((float*)pos)[1];
+    field_18 = pos[0];
+    this->field_1c = pos[1];
     m_HandholdHeading = heading;
-    this->field_20 = ((float*)pos)[2]; // pos holds floats (the caller's CVector); the ctor copies one
+    this->field_20 = pos[2]; // pos holds floats (the caller's CVector); the ctor copies one
     m_SurfaceType = surface;
     m_HasToForceClimb = a;
     this->m_HeightForPos = 0;
@@ -892,7 +892,7 @@ CTask* CTaskSimpleLand::Clone() { return new CTaskSimpleLand(m_nAnimId); }
 CTask* CTaskComplexFallToDeath::Clone() { return new CTaskComplexFallToDeath(m_nFallToDeathDir, &field_c, field_21_b3, field_21_b4); }
 
 // 0x6a81c0
-CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(m_ClimbEntity, (int*)&field_18, m_HandholdHeading, m_SurfaceType, m_HeightForAnim, m_HasToForceClimb); }
+CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(m_ClimbEntity, &field_18, m_HandholdHeading, m_SurfaceType, m_HeightForAnim, m_HasToForceClimb); }
 
 // 0x6a8240
 CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack((int*)&m_TargetPos, m_CruiseHeight, m_HoverTime, m_TargetEntity); }
@@ -1149,7 +1149,7 @@ CTask* CTaskComplexInAirAndLand::ControlSubTask(CPed* p) {
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     if (air->field_10 - pos->z < g_948e1c - 0.3f)
         how = 2;
-    return new CTaskSimpleClimb(air->m_pClimbEntity, (int*)&air->field_8, air->m_fAngle, air->m_nSurfaceType, how, 0);
+    return new CTaskSimpleClimb(air->m_pClimbEntity, &air->field_8, air->m_fAngle, air->m_nSurfaceType, how, 0);
 }
 
 // 0x6a9080
@@ -1290,7 +1290,7 @@ CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
     int iVar1 = m_ForceClimb;
     void* m = Func_639c00(0x30);
     if (!m) return nullptr;
-    return ::new (m) CTaskSimpleClimb(jump->m_pClimbEntity, (int*)&jump->field_8, jump->field_14,
+    return ::new (m) CTaskSimpleClimb(jump->m_pClimbEntity, &jump->field_8.x, jump->field_14,
                                       (unsigned char)jump->field_18, (unsigned char)how, iVar1 == 1);
 }
 

@@ -194,7 +194,8 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
         s->AudioEntity = 0;
         s->Sound = 0;
         s->StartPlaybackTime = 0;
-        *(short*)((char*)s + 0x19) = 0; // sic: one 16-bit store over ReservedForPedConversation and ReservedForPlayerConversation
+        s->ReservedForPedConversation = 0; // sic: the original stores 16 bits here, over ReservedForPedConversation and ReservedForPlayerConversation
+        s->ReservedForPlayerConversation = 0;
         s->ForceAudible = 0;
         s->ReservedForPedConversation = 1;
         s->Status = 4;
@@ -363,7 +364,8 @@ void CAEPedlessSpeechAudioEntity::UpdateParameters(CAESound* a0, short a1) {
         s->Sound = 0;
         s->StartPlaybackTime = 0;
         s->GlobalContext = -1;
-        *(short*)((char*)s + 0x19) = 0; // sic: one 16-bit store over ReservedForPedConversation and ReservedForPlayerConversation
+        s->ReservedForPedConversation = 0; // sic: the original stores 16 bits here, over ReservedForPedConversation and ReservedForPlayerConversation
+        s->ReservedForPlayerConversation = 0;
         s->ForceAudible = 0;
         s->PedAudioType = -1;
         this->m_SoundID = -1;

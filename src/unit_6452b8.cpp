@@ -1465,7 +1465,7 @@ CTask* CTaskComplexKillAllThreats::CreateFirstSubTask(CPed* p) {
     scan.m_bScanAllowedScriptPed = 1;
     scan.m_bScanAllowedInVehicle = 0;
     int idx;
-    scan.Func_6240a0(p, 4, (p->m_intelligence)->m_pedScanner.m_apEntities, 0x10, (int*)&p, &idx);
+    scan.Func_6240a0(p, 4, (p->m_intelligence)->m_pedScanner.m_apEntities, 0x10, &p, &idx);
     if (!p)
         return new CTaskSimpleStandStill(0, false, false, g_8a251c);
     return new CTaskComplexKillPedOnFoot(p, -1, field_c, field_10, field_14, 1);

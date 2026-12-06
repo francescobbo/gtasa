@@ -47,7 +47,7 @@ public:
     unsigned char m_nFiringMultiplier; // +0x9d8 (0x70e250 writes it for vehicle subtype 4)
     char pad_9d9[3];
     unsigned m_FireMissilePressedTime;  // +0x9dc
-    int m_LastMissileTarget;            // +0x9e0
+    CEntity* m_LastMissileTarget;       // +0x9e0 (gta-reversed, by behaviour: CEntity*)
     unsigned m_LastHSMissileStruct;     // +0x9e4 bit 31: LOS flag, bits 0..30: LOS time
     CFxSystem* m_apJettrusParticles[4]; // +0x9e8 killed by ~CPlane
     CFxSystem* m_pSmokeParticle;        // +0x9f8

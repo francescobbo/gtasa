@@ -21,7 +21,7 @@ public:
     void Func_4a4df0();
     bool Func_4a5030();
     void Func_4a5080();
-    void Func_4a4ef0(float* outMatrix, CVector* pos, CVector* dir);                               // 0x4a4ef0
+    void Func_4a4ef0(RwMatrix* outMatrix, CVector* pos, CVector* dir);                            // 0x4a4ef0
     void Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n);                       // 0x4a5de0
     void Func_4a6020(CVector* pos, unsigned* color, float size, int n);                           // 0x4a6020
     void AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness); // 0x4a6200

@@ -149,18 +149,20 @@ void Func_4d3d30(RwResEntry* res) {
         res->header.vertexDeclaration = 0;
     }
     for (int i = 0; i < 2; i++) {
-        int* v = (int*)((char*)res + 0x2c + i * 0x10);
-        if (v[-1]) {
-            if (!*((char*)v + 10)) {
-                if (!v[0] && !*((char*)v + 0xb))
-                    Func_82a320_4d3((void*)v[-1]);
+        RxD3D9VertexStream* s = &res->header.vertexStream[i];
+        if (s->vertexBuffer) {
+            if (!s->managed) {
+                if (!s->offset && !s->field_f)
+                    Func_82a320_4d3(s->vertexBuffer);
             } else
-                Func_829ee0_4d3(v[1], res->header.totalNumVertex * v[1], (void*)v[-1], v[0]);
-            v[-1] = 0;
+                Func_829ee0_4d3(s->stride, res->header.totalNumVertex * s->stride, s->vertexBuffer, s->offset);
+            s->vertexBuffer = 0;
         }
-        v[0] = 0;
-        v[1] = 0;
-        v[2] = 0;
+        s->offset = 0;
+        s->stride = 0;
+        s->geometryFlags = 0;
+        s->managed = 0;
+        s->field_f = 0;
     }
 }
 

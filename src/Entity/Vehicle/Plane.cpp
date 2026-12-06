@@ -896,9 +896,9 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
          (intptr_t)s->m_collisionEntity == (intptr_t)FindPlayerPed(-1) || (intptr_t)s->m_collisionEntity == (intptr_t)FindPlayerVehicle(-1, false))) {
         float fVar1;
         if (p2 == 0.0f) {
-            p2 = (float)*(int*)((char*)s + 0xd8);
+            p2 = s->m_collisionImpulse; // asm: fld dword [+0xd8]
             local_14 = 1.0f;
-            float fVar3 = (float)*(int*)((char*)s + 0x8c) / g_94b414;
+            float fVar3 = s->m_mass / g_94b414; // asm: fld dword [+0x8c]
             fVar1 = fVar3;
             if (fVar3 < g_8a1dc0)
                 fVar1 = 1.0f;
@@ -927,8 +927,8 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         local_14 = fVar1;
         float fv = s->m_pHandling->m_fCollisionDamageMultiplier * p2; // handling +0xc8
         int iv = (int)fv;
-        p6 = (float)*(int*)((char*)s + 0x4c0);
-        float fVar1b = (float)*(int*)((char*)s + 0x4c0);
+        p6 = s->m_fHealth;
+        float fVar1b = s->m_fHealth; // asm: fld dword [+0x4c0]
         float fVar3;
         if (FindPlayerVehicle(-1, false) == s) {
             if ((s->m_vehicleFlagBytes[1] & 0x80) == 0)
@@ -944,13 +944,13 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         } else {
             fVar3 = (float)iv / g_8a2548;
         }
-        *(int*)((char*)s + 0x4c0) = (int)(fVar1b - fVar3);
-        if ((float)*(int*)((char*)s + 0x4c0) <= 0.0f && 0.0f < p6)
+        s->m_fHealth = fVar1b - fVar3; // asm: fstp dword [+0x4c0]
+        if (s->m_fHealth <= 0.0f && 0.0f < p6)
             s->m_fHealth = 1.0f; // same bits as the 0x3f800000 store
-        if (local_c < p2 || ((float)*(int*)((char*)s + 0x4c0) <= 1.0f && 0.0f < p6)) {
+        if (local_c < p2 || (s->m_fHealth <= 1.0f && 0.0f < p6)) {
             (*(void(__thiscall**)(void*, int))(*(char**)s + 0xa4))(((char*)s), 0);
         } else if ((((local_10 < p2) || (local_5 != 0)) && ((s->m_typeStatus & 0xf8) != 0x28)) &&
-                   (g_8a1ee0 < (float)*(int*)((char*)s + 0x8c))) {
+                   (g_8a1ee0 < s->m_mass)) {
             // shortcut: the nearest-target search (0x5b32c0, 0x406f30), the 0x6f5780 weapon-slot logic and the
             // "fire_med" effect (0x4b1200) are not drafted; the rest of the tail is omitted
         }

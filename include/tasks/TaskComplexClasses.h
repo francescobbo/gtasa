@@ -672,7 +672,7 @@ struct CPointRoute;
 class CTaskComplexDrivePointRoute : public CTaskComplex { // vtable 0x8b9c44
 public:
     ~CTaskComplexDrivePointRoute();
-    CTaskComplexDrivePointRoute(int, int, float, int, int, float, int); // 0x667c00
+    CTaskComplexDrivePointRoute(int, struct CPointRoute*, float, int, int, float, int); // 0x667c00
     CTask* ControlSubTask(CPed* p);
     int GetTaskType();
     CTask* Clone();

@@ -634,7 +634,7 @@ CTask* CTaskComplexInWater::CreateNextSubTask(CPed* p) {
     unsigned char how = 1;
     if (swim->field_3c.z - ped->GetPosition()->z < 1.4f)
         how = 2;
-    return new CTaskSimpleClimb(swim->m_pEntity, (int*)&swim->field_3c, swim->field_48, swim->field_4c, how, 0);
+    return new CTaskSimpleClimb(swim->m_pEntity, &swim->field_3c.x, swim->field_48, swim->field_4c, how, 0);
 }
 
 // swims (players, swimmer models, group members following a player leader, mission peds going to a

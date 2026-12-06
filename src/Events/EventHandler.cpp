@@ -390,7 +390,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* ev, CTask* active, 
             unsigned char height = 1;
             if (climbPos.z - EntityPos_4cb(ped)->z < g_948e1c)
                 height = 2;
-            m_EventResponseTask = new CTaskSimpleClimb(handhold, (int*)&climbPos, heading, surface, height, 1);
+            m_EventResponseTask = new CTaskSimpleClimb(handhold, &climbPos.x, heading, surface, height, 1);
             return;
         }
     }

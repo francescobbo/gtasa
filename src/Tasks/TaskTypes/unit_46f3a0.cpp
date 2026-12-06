@@ -795,7 +795,7 @@ extern float g_8a1f80_p2;                                                       
 extern float g_8badfc_p2;                                                                        // 0x8badfc
 extern float g_8bae00_p2;                                                                        // 0x8bae00
 extern float g_8a2564_p2;                                                                        // 0x8a2564
-char IsEntityWithinAnySearchLight(char* ped, int* out);                                                           // 0x499420
+char IsEntityWithinAnySearchLight(CPlaceable* ped, int* out);                                                     // 0x499420
 void Func_706070(class CTrain* p);                                                               // 0x706070
 void Func_7060b0(class CTrain* param_1);                                                         // 0x7060b0
 void Func_707480(class CTrain* param_1, float param_2, float param_3, float param_4);         // 0x707480
@@ -950,7 +950,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             char ok = 0;
             gScriptParams[0].iParam = -1;
             int out;
-            if (IsEntityWithinAnySearchLight(((char*)ped), &out)) {
+            if (IsEntityWithinAnySearchLight(ped, &out)) {
                 gScriptParams[0].iParam = out;
                 ok = 1;
             }

@@ -16,6 +16,7 @@
 #include "Weapon.h"
 #include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
 #include "Object.h"
 #include "Timer.h"
 #include "BaseModelInfo.h"
@@ -390,7 +391,7 @@ CEntity* CPed::GetHeldEntity() {
         return ((CTaskSimpleHoldEntity*)t)->m_pEntityToHold; // +0x8 (0x133, 0x134, 0x135 are hold tasks)
     t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x136);
     if (t)
-        return *(CEntity**)((char*)t + 0xc);
+        return ((CTaskComplexGoPickUpEntity*)t)->m_EntityToPickUp; // +0xc of task 0x136 = TASK_COMPLEX_GO_PICKUP_ENTITY (0x133..0x136 = 307..310)
     return 0;
 }
 
