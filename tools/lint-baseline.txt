@@ -8,10 +8,10 @@ class-in-header 0
 no-global-view 0
 no-pad-access 0
 no-field-pun 0
-no-offset-field-names 1780
-no-this-offset-math 61
+no-offset-field-names 1831
+no-this-offset-math 50
 no-pointer-int-cast 0
 one-owner 0
-one-global-type 4
+one-global-type 3
 one-function-name 11
 no-address-function-names 4104

@@ -54,9 +54,6 @@ void Multiply3x3_VM(float* out, void* v, int m);              // 0x5b32c0 (out =
 void* Multiply3x3_MV(void* out, void* m, void* v);            // 0x5b3260 (rotate)
 double __CIpow();                                         // 0x854b20 (x87 result)
 short __fastcall Func_550590(char* pad, int);                 // 0x550590 CPad member (ecx = Func_550530 result)
-short __fastcall GetSteeringLeftRight(char* pad, int);                 // 0x550550 CPad member
-short __fastcall GetAccelerate(char* pad, int);               // 0x550e10
-float DotProduct(void* a, void* b);                          // 0x410150 (dot product)
 char __fastcall IsPlayer(void* ped, int /* unused edx */); // 0x5fb9a0 (ped test, ped in ecx)
 unsigned __fastcall FindActiveTaskByType(void* mgr, int, int type);    // 0x6ad8f0 FindTaskByType (ecx = ped intelligence + 4)
 
@@ -83,7 +80,7 @@ void CQuadBike::ProcessControl() {
     double fVar5;
     float* pfVar3;
     float* pfVar4;
-    CQuadBike* iVar1;
+    CMatrixLink* iVar1;
 
     if ((this->m_typeStatus & 0xf8) == 0 && g_94b4a8 != 0) {
         local_8 = g_8bd280;
@@ -95,9 +92,9 @@ void CQuadBike::ProcessControl() {
             local_8 = g_8bd27c;
             fVar2 = local_18;
             if ((this->m_fWheelsSuspensionCompression[1] < 1.0f || (fVar2 = g_8bd27c, this->m_fWheelsSuspensionCompression[3] < 1.0f)) &&
-                (fVar2 = g_8bd27c, 0.0f < *(float*)((char*)(At<int>(this, 0x14)) + 0x18))) {
-                local_c = AbsF(*(float*)((char*)(At<int>(this, 0x988)) + 0x2c) -
-                               *(float*)((char*)(At<int>(this, 0x14)) + 0x18));
+                (fVar2 = g_8bd27c, 0.0f < this->m_matrix->up.z)) {
+                local_c = AbsF(this->m_BikeHandling->m_fWheelieAng -
+                               this->m_matrix->up.z);
                 if (g_8ae548 < local_c * g_8a23f8)
                     fVar2 = local_18 - g_8ae548;
                 else
@@ -107,9 +104,9 @@ void CQuadBike::ProcessControl() {
             fVar2 = local_18;
             if (this->m_WheelCounts[1] == 1.0f && this->m_WheelCounts[3] == 1.0f) {
                 local_8 = g_8bd27c;
-                if (*(float*)((char*)(At<int>(this, 0x14)) + 0x18) < 0.0f) {
-                    local_c = AbsF(*(float*)((char*)(At<int>(this, 0x988)) + 0x30) -
-                                   *(float*)((char*)(At<int>(this, 0x14)) + 0x18));
+                if (this->m_matrix->up.z < 0.0f) {
+                    local_c = AbsF(this->m_BikeHandling->m_fStoppieAng -
+                                   this->m_matrix->up.z);
                     if ((double)local_c * g_8a2248 <= g_8a1d10)
                         fVar2 = (float)(((double)local_c * g_8a2248 + g_8a1e08) * (double)local_18);
                     else
@@ -144,18 +141,18 @@ void CQuadBike::ProcessControl() {
             CVector p_ = {local_24, local_20, local_1c};
             ApplyTurnForce(f_, p_);
         }
-        iVar1 = (CQuadBike*)(intptr_t)this->m_matrix;
-        local_24 = local_8 * *(float*)((char*)iVar1 + 0x20);
-        local_20 = *(float*)((char*)iVar1 + 0x24) * local_8;
-        local_1c = local_8 * *(float*)((char*)iVar1 + 0x28);
+        iVar1 = this->m_matrix;
+        local_24 = local_8 * iVar1->at.x;
+        local_20 = iVar1->at.y * local_8;
+        local_1c = local_8 * iVar1->at.z;
         local_c = this->m_turnMass;
         local_18 = local_c * local_24;
         local_14 = local_20 * local_c;
         local_10 = local_c * local_1c;
         pfVar4 = (float*)Multiply3x3_MV(local_3c, (void*)iVar1, &m_vecCentreOfMass);
-        local_24 = iVar1->m_placement.heading + pfVar4[0];
-        local_20 = *(float*)((char*)iVar1 + 0x14) + pfVar4[1];
-        local_1c = *(float*)((char*)iVar1 + 0x18) + pfVar4[2];
+        local_24 = iVar1->up.x + pfVar4[0];
+        local_20 = iVar1->up.y + pfVar4[1];
+        local_1c = iVar1->up.z + pfVar4[2];
         {
             CVector f_ = {local_18, local_14, local_10};
             CVector p_ = {local_24, local_20, local_1c};
@@ -312,46 +309,46 @@ bool CQuadBike::Vfunc66(int* flags) {
                     ProcessControlInputs((unsigned char)ped->m_pedType);
                     local = ped->GetPad();
                 }
-                CQuadBike* frame = (CQuadBike*)this->m_matrix;
+                CMatrixLink* frame = this->m_matrix;
                 param_2 = 0.0f;
-                float dot = DotProduct(&m_vecTurnSpeed, ((void*)frame));
-                CQuadBike* drv = (CQuadBike*)this->m_BikeHandling; // +0x988 block (f262)
-                if (0.0f <= this->m_RideAnimData.leanFwd || drv->m_placement.z <= dot) {
-                    if (0.0f < this->m_RideAnimData.leanFwd && -drv->m_placement.x < dot) {
+                float dot = DotProduct(m_vecTurnSpeed, frame->right);
+                tBikeHandlingData* drv = this->m_BikeHandling; // +0x988 block (f262)
+                if (0.0f <= this->m_RideAnimData.leanFwd || drv->m_fLeanBakCOM <= dot) {
+                    if (0.0f < this->m_RideAnimData.leanFwd && -drv->m_fLeanFwdCOM < dot) {
                         if (this->m_nNumContactWheels == 0)
                             param_2 = this->m_turnMass * this->m_RideAnimData.leanFwd * g_8aea70;
                         else if (0.0f < this->m_brakePedal) {
                             double t = m_vecMoveSpeed.Magnitude();
                             t = (t <= g_8a1d10) ? m_vecMoveSpeed.Magnitude() : (double)g_8a2564;
-                            param_2 = this->m_turnMass * this->m_RideAnimData.leanFwd * drv->m_placement.y * (float)t;
+                            param_2 = this->m_turnMass * this->m_RideAnimData.leanFwd * drv->m_fLeanFwdForce * (float)t;
                         }
                         float fVar3 = -param_2 * g_c0fd50;
-                        CVector force = {fVar3 * *(float*)((char*)frame + 0x20), *(float*)((char*)frame + 0x24) * fVar3,
-                                         fVar3 * *(float*)((char*)frame + 0x28)};
-                        CVector point = {frame->m_placement.heading + this->m_centreOfMass,
-                                         this->m_centreOfMassY + *(float*)((char*)frame + 0x14),
-                                         this->m_centreOfMassZ + *(float*)((char*)frame + 0x18)};
+                        CVector force = {fVar3 * frame->at.x, frame->at.y * fVar3,
+                                         fVar3 * frame->at.z};
+                        CVector point = {frame->up.x + this->m_centreOfMass,
+                                         this->m_centreOfMassY + frame->up.y,
+                                         this->m_centreOfMassZ + frame->up.z};
                         ApplyTurnForce(force, point);
                     }
                 } else {
                     if (this->m_nNumContactWheels == 0)
                         param_2 = this->m_turnMass * this->m_RideAnimData.leanFwd * g_8aea70;
-                    else if (this->m_brakePedal == 0.0f && (*(unsigned char*)((char*)this + 0x428) & 0x20) == 0) {
+                    else if (this->m_brakePedal == 0.0f && (this->m_vehicleFlagBytes[0] & 0x20) == 0) {
                         double t = m_vecMoveSpeed.Magnitude();
                         t = (t <= g_8a1d10) ? m_vecMoveSpeed.Magnitude() : (double)g_8a2564;
-                        param_2 = this->m_turnMass * this->m_RideAnimData.leanFwd * drv->m_placement.heading * (float)t;
+                        param_2 = this->m_turnMass * this->m_RideAnimData.leanFwd * drv->m_fLeanBakForce * (float)t;
                     }
                     float fVar3 = -param_2 * g_c0fd50;
-                    CVector force = {fVar3 * *(float*)((char*)frame + 0x20), *(float*)((char*)frame + 0x24) * fVar3,
-                                     fVar3 * *(float*)((char*)frame + 0x28)};
-                    CVector point = {frame->m_placement.heading + this->m_centreOfMass,
-                                     this->m_centreOfMassY + *(float*)((char*)frame + 0x14),
-                                     this->m_centreOfMassZ + *(float*)((char*)frame + 0x18)};
+                    CVector force = {fVar3 * frame->at.x, frame->at.y * fVar3,
+                                     fVar3 * frame->at.z};
+                    CVector point = {frame->up.x + this->m_centreOfMass,
+                                     this->m_centreOfMassY + frame->up.y,
+                                     this->m_centreOfMassZ + frame->up.z};
                     ApplyTurnForce(force, point);
                 }
                 if (this->m_fWheelsSuspensionCompression[0] == 1.0f && this->m_fWheelsSuspensionCompression[1] == 1.0f &&
                     this->m_fWheelsSuspensionCompression[2] == 1.0f && this->m_fWheelsSuspensionCompression[3] == 1.0f && local != 0) {
-                    param_2 = (float)GetSteeringLeftRight((char*)local, 0) * g_8a1db0;
+                    param_2 = (float)local->GetSteeringLeftRight() * g_8a1db0;
                     if (g_bfc063 != 0 && AbsF(param_2) < g_8a1e28) {
                         param_2 = g_c007c4 * g_8a1ef0;
                         if (param_2 < g_8a4068)
@@ -361,15 +358,15 @@ bool CQuadBike::Vfunc66(int* flags) {
                         param_2 = g_8a2000;
                 }
                 // Lateral pass: the probe vector is frame+0x10 (flag 0x20 clear) or frame+0x20 (flag set).
-                int probe = (*(unsigned char*)((char*)this + 0x428) & 0x20) ? 0x20 : 0x10;
-                if ((*(unsigned char*)((char*)this + 0x428) & 0x20) == 0 && GetAccelerate((char*)local, 0) != 0) {
+                int probe = (this->m_vehicleFlagBytes[0] & 0x20) ? 0x20 : 0x10;
+                if ((this->m_vehicleFlagBytes[0] & 0x20) == 0 && local->GetAccelerate() != 0) {
                     // steering-lock branch: no lateral force
                 } else {
-                    float dot2 = DotProduct(&m_vecTurnSpeed, (char*)frame + probe);
+                    float dot2 = DotProduct(m_vecTurnSpeed, probe == 0x20 ? frame->at : frame->up);
                     if ((dot2 < g_8a1cf0 && param_2 < 0.0f) || (g_8ae870 < dot2 && 0.0f < param_2)) {
                         float fVar3 = param_2 * g_c0fd50 * g_8aea70 * this->m_turnMass;
-                        CVector force = {fVar3 * *(float*)((char*)frame + 0x0), frame->m_placement.x * fVar3,
-                                         fVar3 * frame->m_placement.y};
+                        CVector force = {fVar3 * frame->right.x, frame->right.y * fVar3,
+                                         fVar3 * frame->right.z};
                         CVector point = {this->m_centreOfMass + At<float>(((void*)frame), probe),
                                          this->m_centreOfMassY + At<float>(((void*)frame), probe + 4),
                                          this->m_centreOfMassZ + At<float>(((void*)frame), probe + 8)};
@@ -378,7 +375,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                 }
                 double k = __CIpow();
                 this->m_RideAnimData.leanAngle = (float)k * this->m_RideAnimData.leanAngle -
-                                         ((*(float*)((char*)drv + 0x18) * this->m_steerAngle) /
+                                         ((drv->m_fFullAnimLean * this->m_steerAngle) /
                                           ((veh->m_buoyancyConstant * g_8a1fa8) / g_8a2b68)) *
                                              (1.0f - (float)k);
                 DoDriveByShootings();
@@ -389,9 +386,9 @@ bool CQuadBike::Vfunc66(int* flags) {
                 }
             }
         } else {
-            *(unsigned char*)((char*)this + 0x428) |= 0x20;
+            this->m_vehicleFlagBytes[0] |= 0x20;
             this->m_brakePedal = 1.0f;
-            *(int*)((char*)this + 0x49c) = 0;
+            this->m_gasPedal = 0.0f;
         }
     }
     return false; // al is 0 here (the original returns ret with its low byte cleared)

@@ -23,6 +23,7 @@
 #include "Camera.h"
 #include "DecisionMakers.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 #include "Timer.h"
 #include "PointRoute.h"
 #include "PatrolRoute.h"
@@ -134,14 +135,14 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
         }
     }
 
-    float* colBox = (float*)gModelInfos[modelId]->m_pColModel;
+    CColModel* colBox = gModelInfos[modelId]->m_pColModel;
     CVector bbMin, bbMax;
-    bbMin.x = colBox[0];
-    bbMin.y = colBox[1];
-    bbMin.z = colBox[2];
-    bbMax.x = colBox[3];
-    bbMax.y = colBox[4];
-    bbMax.z = colBox[5];
+    bbMin.x = colBox->m_vecMin.x;
+    bbMin.y = colBox->m_vecMin.y;
+    bbMin.z = colBox->m_vecMin.z;
+    bbMax.x = colBox->m_vecMax.x;
+    bbMax.y = colBox->m_vecMax.y;
+    bbMax.z = colBox->m_vecMax.z;
 
     float vehWidth = (bbMax.x - bbMin.x) + (float)g_8a1f70;
     float vehLen = (bbMax.y - bbMin.y) + (float)g_8a1fc0;
@@ -319,12 +320,12 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                             veh->m_nPedsPositionForRoadBlock = 2;
                             typedef void(__thiscall * OpenDoorFn)(void*, int, int, int, float, int);
                             int node2 = CDamageManager::GetCarNodeIndexFromDoor(2);
-                            if (*(int*)((char*)veh + (node2 + 0x192) * 4) != 0) {
+                            if (veh->m_aCarNodes[node2] != 0) {
                                 ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node2, 2, 1.0f, 1);
                             }
                             if (veh->m_nNumPedsForRoadBlock > 1) {
                                 int node3 = CDamageManager::GetCarNodeIndexFromDoor(3);
-                                if (*(int*)((char*)veh + (node3 + 0x192) * 4) != 0) {
+                                if (veh->m_aCarNodes[node3] != 0) {
                                     ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node3, 3, 1.0f, 1);
                                 }
                             }
@@ -367,13 +368,13 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
     if (!flag) {
         unsigned int barrierModel = g_93fe04;
-        float* bCol = (float*)gModelInfos[barrierModel]->m_pColModel;
-        bbMin.x = bCol[0];
-        bbMin.y = bCol[1];
-        bbMin.z = bCol[2];
-        bbMax.x = bCol[3];
-        bbMax.y = bCol[4];
-        bbMax.z = bCol[5];
+        CColModel* bCol = gModelInfos[barrierModel]->m_pColModel;
+        bbMin.x = bCol->m_vecMin.x;
+        bbMin.y = bCol->m_vecMin.y;
+        bbMin.z = bCol->m_vecMin.z;
+        bbMax.x = bCol->m_vecMax.x;
+        bbMax.y = bCol->m_vecMax.y;
+        bbMax.z = bCol->m_vecMax.z;
 
         float barrierWidth = (bbMax.x - bbMin.x) + (float)g_8a1dd0;
         int numBarriers = (int)(dist / barrierWidth);
@@ -482,7 +483,7 @@ void GenerateRoadBlocks() {
                 CVector dir;
                 if (!GetRoadBlockNodeInfo(addr, &width, &dir))
                     continue;
-                unsigned char median = *((unsigned char*)node + 0x16);
+                unsigned char median = node->field_16;
                 if (median) {
                     // a block on each side of the median
                     float m = (float)(median * 0.0625);

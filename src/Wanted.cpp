@@ -18,6 +18,7 @@
 #include "CurrentVehicle.h"
 #include "Zone.h"
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "AEAudioEntity.h"
 #include "Text.h"
 #include "Timer.h"
@@ -90,7 +91,7 @@ void CCurrentVehicle::Process() {
         CVehicle* veh = ped->m_pVehicle;
         m_pVehicle = veh;
         if (veh) {
-            Func_595080(gText.Get(((char*)gModelInfos[veh->m_modelIndex]) + 0x32));
+            Func_595080(gText.Get(((CVehicleModelInfo*)gModelInfos[veh->m_modelIndex])->m_szGameName));
             return;
         }
     } else {
@@ -121,9 +122,9 @@ void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void CWanted::UpdateWantedLevel() {
     CWanted* b = this;
     int old = this->m_WantedLevel;
-    if (*(int*)b > gMaxChaos)
-        *(int*)b = gMaxChaos;
-    int chaos = *(int*)b;
+    if (b->m_ChaosLevel > gMaxChaos)
+        b->m_ChaosLevel = gMaxChaos;
+    int chaos = b->m_ChaosLevel;
     if (chaos >= 4600) {
         IncrementStat_572cd0(0x83, (float)(6 - old));
         this->m_WantedLevel = 6;
@@ -747,7 +748,6 @@ int GangWarFightingGoingOn();             // 0x446950
 // 0x57b160
 int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned char policeVictim) {
     CPed* a3 = victim;
-    int* a4 = (int*)pos;
     char a5 = seen;
     unsigned char a6 = policeVictim;
     CCrimeBeingQd* recs = m_crimes;
@@ -766,9 +766,9 @@ int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned 
     recs[i].type = a2;
     recs[i].key1 = (intptr_t)a3;
     recs[i].startTime = gTimeMs;
-    ((int*)recs[i].pos)[0] = a4[0];
-    ((int*)recs[i].pos)[1] = a4[1];
-    ((int*)recs[i].pos)[2] = a4[2];
+    recs[i].pos[0] = pos->x;
+    recs[i].pos[1] = pos->y;
+    recs[i].pos[2] = pos->z;
     recs[i].reported = a5;
     recs[i].flag2 = a6;
     return 0;
@@ -828,7 +828,7 @@ clamp:
     // and dtor, so it stays a raw offset; the first pass had +0x87 here, the original passes this + 0x21c, 0x57b396)
     CWanted* w = this;
     if (m_WantedLevel > oldLevel)
-        ((CAEPoliceScannerAudioEntity*)((char*)w + 0x21c))->AddAudioEvent_4f2460(0xa4, crime, (CVector*)pos);
+        (&w->m_policeScanner)->AddAudioEvent_4f2460(0xa4, crime, (CVector*)pos);
 }
 
 // 0x57b540

@@ -5,6 +5,7 @@
 #include "Text.h"
 #include "Vehicle.h"
 #include "Automobile.h"
+#include "Plane.h"
 #include "Bike.h"
 #include "Ped.h"
 #include "AEAudioPlatform.h"
@@ -399,8 +400,10 @@ void DriveBikeAI(CVehicle* vehicle) {
     v->m_vehicleFlagBytes[0] = (v->m_vehicleFlagBytes[0] & ~0x20) | ((handbrake & 1) << 5);
     v->m_brakePedal = brake;
     if (vehicle->m_modelIndex == 0x21b) {
-        *(float*)((char*)v + 0x994) = gas;
-        *(float*)((char*)v + 0x988) = steer;
+        // Vortex is a CPlane (gta-reversed, by behaviour); the names are gta-reversed's, paired by offset
+        CPlane* vortex = (CPlane*)v;
+        vortex->m_fAccelerationBreakStatus = gas; // +0x994
+        vortex->m_fLeftRightSkid = steer;         // +0x988
     }
 }
 

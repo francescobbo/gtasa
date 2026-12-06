@@ -32,8 +32,8 @@ public:
     void SetGunFlashAlpha(char left);                                                                              // 0x5fb4e0 the muzzle flash atomic's alpha from the time left (gta-reversed, by behaviour)
     void ResetGunFlashAlpha();                                                                                       // 0x5fb5d0 the muzzle flash atomic hidden (gta-reversed, by behaviour)
     float GetBikeRidingSkill();                                                                                      // 0x5fb600 the bike skill 0..1 (gta-reversed, by behaviour)
-    void Func_5faef0(int e, unsigned int a, char force);                                                      // 0x5faef0 (partial)
-    void Func_5faf80(int e);                                                                                  // 0x5faf80 (partial)
+    void Func_5faef0(CEntity* e, unsigned int a, char force);                                                 // 0x5faef0 (partial)
+    void Func_5faf80(CEntity* e);                                                                             // 0x5faf80 (partial)
     void Func_5fbe10(int name);                                                                               // 0x5fbe10
     void Func_5fbfc0();                                                                                       // 0x5fbfc0 the held-entity task lookups (0x133, 0x134, 0x135)
     bool Func_5fc130();                                                                                       // 0x5fc130
@@ -215,7 +215,10 @@ public:
         unsigned char m_pedFlagBytes[4]; // +0x46c as bytes (gta-reversed's pedFlags bitfield: +0x46e bit 0 bFiringWeapon, scripts 0x2d6 / 0x2e0)
     };
     unsigned field_470;                                                           // +0x470 flags
-    unsigned field_474;                                                           // +0x474 flags (0x2000: has a blip)
+    union {
+        unsigned field_474;                // +0x474 flags (0x2000: has a blip)
+        unsigned char field_474Bytes[4];   // +0x474 as bytes: [2] is +0x476 (bit 0: 0x476 & 1 tested by CTaskSimpleUseGun::ProcessPed)
+    };
     unsigned field_478;                                                           // +0x478 flags
     class CPedIntelligence* m_intelligence;                                       // +0x47c CPedIntelligence (ctor 0x6236b0)
     class CPedIntelligence* GetIntelligence() { return (CPedIntelligence*)m_intelligence; } // PedIntelligence.h

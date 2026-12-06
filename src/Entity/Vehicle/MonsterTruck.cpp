@@ -18,7 +18,6 @@ extern float g_94b3e4;                                                     // 0x
 extern float g_8a2b70;                                                     // 0x8a2b70
 void* RwMalloc(unsigned size, int hint);                                   // 0x778660
 void RwFree(void* p);                                                      // 0x778680
-float __fastcall Func_6ce0b0(void* mi, int, int front);                    // 0x6ce0b0 the front / rear wheel size (ret 4)
 
 // 0x6fc670
 bool CMonsterTruck::SetUpWheelColModel(int a0) { return false; }
@@ -492,14 +491,13 @@ void CMonsterTruck::PreRender() {
 void CMonsterTruck::SetupSuspensionLines() {
     CMonsterTruck* param_1 = (CMonsterTruck*)(intptr_t)((intptr_t)this);
     CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
-    float* ext = (float*)mi->m_pColModel;
+    CColModel* cm = mi->m_pColModel;
     CColData* d = mi->m_pColModel->m_pColData;
     float v[3];
     float colv[3] = {0.0f, 0.0f, 0.0f}; // the disk end: (col, 0, 0)
     float col;
     float fVar1, l0, l1;
-    int c, off, k;
-    float* w;
+    int c, k;
     tHandlingData* x;
 
     field_998 = ((CVehicleModelInfo*)mi)->m_fWheelSizeFront * (float)g_8a1dd0;
@@ -515,41 +513,38 @@ void CMonsterTruck::SetupSuspensionLines() {
     }
 
     x = param_1->m_pHandling;
-    w = (float*)(((int)(intptr_t)param_1) + 0x888);
-    off = 0;
+    CColDisk* disks = d->m_pDisks;
     for (c = 0; c < 4; c++) {
         ((CVehicleModelInfo*)mi)->GetWheelPosn(c, (CVector*)v, false);
         col = g_8a1dc8;
         if (c > 1) col = 1.0f;
         colv[0] = col;
-        ((CColDisk*)(d->field_10 + off))->Set(field_998, *(CVector*)v, *(CVector*)colv, field_998 * (float)g_8a23c8, 0x3c, 0xd, 0xff);
+        disks[c].Set(field_998, *(CVector*)v, *(CVector*)colv, field_998 * (float)g_8a23c8, 0x3c, 0xd, 0xff);
         if (c == 1)
-            *(unsigned char*)(d->field_10 + 0x11 + off) = 0xf;
+            disks[c].flag = 0xf;
         else if (c == 2)
-            *(unsigned char*)(d->field_10 + 0x11 + off) = 0xe;
+            disks[c].flag = 0xe;
         else if (c == 3)
-            *(unsigned char*)(d->field_10 + 0x11 + off) = 0x10;
-        off += 0x24;
-        w[-4] = v[2] + x->m_fSuspensionUpperLimit;
-        *w = v[2] + x->m_fSuspensionLowerLimit;
-        w++;
+            disks[c].flag = 0x10;
+        this->m_aSuspensionSpringLength[c] = v[2] + x->m_fSuspensionUpperLimit;
+        this->m_aSuspensionLineLength[c] = v[2] + x->m_fSuspensionLowerLimit;
     }
 
     fVar1 = (1.0f - 1.0f / (x->m_fSuspensionForceLevel * (float)g_8a1de8)) * (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]) - this->m_aSuspensionSpringLength[0] + field_998;
     this->m_fFrontHeightAboveRoad = fVar1;
     this->m_fRearHeightAboveRoad = fVar1;
     for (k = 0; k < 4; k++) {
-        float f7 = Func_6ce0b0(((char*)mi), 0, 1);
-        *(float*)(((int)(intptr_t)param_1) + 0x838 + 4 * k) = f7 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad;
-        *(float*)(((int)(intptr_t)param_1) + 0x7d4 + 4 * k) = 1.0f;
+        float f7 = ((CVehicleModelInfo*)mi)->Func_6ce0b0(true);
+        this->m_wheelPosition[k] = f7 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad;
+        this->m_fWheelsSuspensionCompression[k] = 1.0f;
     }
 
     fVar1 = this->m_fFrontHeightAboveRoad - field_998;
-    if (fVar1 < ext[2]) ext[2] = fVar1;
-    l0 = sqrtf(ext[2] * ext[2] + ext[0] * ext[0] + ext[1] * ext[1]);
-    l1 = sqrtf(ext[3] * ext[3] + ext[4] * ext[4] + ext[5] * ext[5]);
+    if (fVar1 < cm->m_vecMin.z) cm->m_vecMin.z = fVar1;
+    l0 = sqrtf(cm->m_vecMin.z * cm->m_vecMin.z + cm->m_vecMin.x * cm->m_vecMin.x + cm->m_vecMin.y * cm->m_vecMin.y);
+    l1 = sqrtf(cm->m_vecMax.x * cm->m_vecMax.x + cm->m_vecMax.y * cm->m_vecMax.y + cm->m_vecMax.z * cm->m_vecMax.z);
     if (l0 <= l1) l0 = l1;
-    if (!(l0 <= ext[9])) ext[9] = l0;
+    if (!(l0 <= cm->m_boundSphereRadius)) cm->m_boundSphereRadius = l0;
 }
 
 // 0x89c790 target: ??__Eg_cb9180@@YAXXZ
@@ -607,7 +602,7 @@ void CMonsterTruck::ProcessControl() {
         }
     }
     CAutomobile::ProcessControl();
-    if ((*(unsigned int*)(((int)(intptr_t)param_1) + 0x1c) >> 6 & 1) == 0) {
+    if ((this->m_flags >> 6 & 1) == 0) {
         if ((((this->m_moveSpeed[0] == 0.0) && (this->m_moveSpeed[1] == 0.0)) &&
              (this->m_moveSpeed[2] == 0.0)) &&
             ((this->m_turnSpeed[0] == 0.0 && (this->m_turnSpeed[1] == 0.0)))) {

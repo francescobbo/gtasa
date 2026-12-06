@@ -250,9 +250,9 @@ void CPlane::ProcessControl() {
     }
     CAutomobile::ProcessControl();
     if ((int)b->m_StallCounter == 0) {
-        *(short*)((char*)b + 0x1b4) = (short)(int)b->m_StallCounter;
+        b->GetVehicleAudio().m_DoCountStalls = (short)(int)b->m_StallCounter; // +0x1b4 = audio +0x7c
     } else {
-        *(short*)((char*)b + 0x1b4) = (short)(int)b->m_StallCounter;
+        b->GetVehicleAudio().m_DoCountStalls = (short)(int)b->m_StallCounter;
         b->m_StallCounter = 0;
     }
     CVehicle::Func_71dfd0();
@@ -304,7 +304,7 @@ void CPlane::PreRender() {
             float local_18 = (pfVar7[-0x19] - fVar9) / (1.0f - fVar9);
             float v5c[3];
             local_40->GetWheelPosn(iVar8, (CVector*)v5c, true);
-            float local_1c = *(float*)((char*)p[0xe1] + 0xb8) + v5c[2];
+            float local_1c = b->m_pHandling->m_fSuspensionUpperLimit + v5c[2]; // handling +0xb8 (tHandlingData)
             if (0.0f < local_18) {
                 local_1c -= pfVar7[0x10] * local_18;
             }
@@ -317,9 +317,9 @@ void CPlane::PreRender() {
                 if (1.0f <= pfVar7[-0x19]) {
                     fVar9 = pfVar7[-4] * g_8a2258;
                 } else {
-                    char* v = (char*)p[5];
-                    float t = *(float*)(v + 0x18) * local_24[0] + local_24[-2] * *(float*)(v + 0x10) +
-                              local_24[-1] * *(float*)(v + 0x14);
+                    CMatrixLink* v = b->m_matrix; // p[5] = +0x14
+                    float t = v->up.z * local_24[0] + local_24[-2] * v->up.x +
+                              local_24[-1] * v->up.y;
                     float x = t < g_8a1df8 ? g_8a1dc8 : t;
                     float y = 1.0f;
                     if (x <= g_8a1dc0) {
@@ -740,14 +740,14 @@ void CPlane::Vfunc68() {
                         float lo4 = -g_94b494;
                         float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b494 - lo4);
-                        char* slot = (char*)s + iVar13 * 0x20;
-                        ((CPlane*)slot)->m_panels[0].field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + ((CPlane*)slot)->m_panels[0].field_18;
+                        CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
+                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + slot->field_18;
                         if (local_30 == 0x13) {
-                            fx = ((CPlane*)slot)->m_panels[0].field_c * g_94b490 + fx;
+                            fx = slot->field_c * g_94b490 + fx;
                             local_14 = (float)cnt;
                             break;
                         }
-                        fx = fx - ((CPlane*)slot)->m_panels[0].field_c * g_94b490;
+                        fx = fx - slot->field_c * g_94b490;
                     }
                     local_14 = (float)cnt;
                     break;
@@ -763,12 +763,12 @@ void CPlane::Vfunc68() {
                         float lo4 = -g_94b488;
                         float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b488 - lo4);
-                        char* slot = (char*)s + iVar13 * 0x20;
-                        ((CPlane*)slot)->m_panels[0].field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + ((CPlane*)slot)->m_panels[0].field_18;
+                        CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
+                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + slot->field_18;
                         if (local_30 == 0x13)
-                            fy = ((CPlane*)slot)->m_panels[0].field_c * g_94b484 + fy;
+                            fy = slot->field_c * g_94b484 + fy;
                         else
-                            fy = fy - ((CPlane*)slot)->m_panels[0].field_c * g_94b484;
+                            fy = fy - slot->field_c * g_94b484;
                     }
                     local_14 = (float)cnt * g_8a4058;
                     break;
@@ -784,12 +784,12 @@ void CPlane::Vfunc68() {
                         float lo4 = -g_94b47c;
                         float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b47c - lo4);
-                        char* slot = (char*)s + iVar13 * 0x20;
-                        ((CPlane*)slot)->m_panels[0].field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + ((CPlane*)slot)->m_panels[0].field_18;
+                        CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
+                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + slot->field_18;
                         if (local_30 == 0x13)
-                            fz = ((CPlane*)slot)->m_panels[0].field_c * g_94b478 + fz;
+                            fz = slot->field_c * g_94b478 + fz;
                         else
-                            fz = fz - ((CPlane*)slot)->m_panels[0].field_c * g_94b478;
+                            fz = fz - slot->field_c * g_94b478;
                     }
                     local_14 = (float)cnt * g_8a23f8;
                     break;
@@ -828,16 +828,16 @@ void CPlane::Vfunc68() {
         target = (g_94b3fc - g_94b3f8) * s->m_fAccelerationBreakStatus + g_94b3fc;
     if (bVar11 == 0 || bVar11 == 8) {
         char cVar1 = (s->m_modelIndex != 0x1d0) * 2 + 1;
-        char* base = (intptr_t)s->m_matrix == 0 ? (char*)s + 4 : (char*)(intptr_t)s->m_matrix + 0x30;
-        float fVar15 = DraftFunc_70ad60_70c760(((CPlane*)base)->m_placement.y, cVar1);
+        float* base = (intptr_t)s->m_matrix == 0 ? &s->m_placement.z : &s->m_matrix->pos.z; // z of the placement or of the matrix position
+        float fVar15 = DraftFunc_70ad60_70c760(*base, cVar1);
         if (g_8a1d68 < fVar15) {
-            base = (intptr_t)s->m_matrix == 0 ? (char*)s + 4 : (char*)(intptr_t)s->m_matrix + 0x30;
+            base = (intptr_t)s->m_matrix == 0 ? &s->m_placement.z : &s->m_matrix->pos.z;
             float k = fVar15 / g_8a1d38;
             if (k < g_8a1dd8)
                 k = 0.0f;
             target = k * target;
-            base = (intptr_t)s->m_matrix == 0 ? (char*)s + 4 : (char*)(intptr_t)s->m_matrix + 0x30;
-            fVar15 = DraftFunc_70ad60_70c760(((CPlane*)base)->m_placement.y, cVar1);
+            base = (intptr_t)s->m_matrix == 0 ? &s->m_placement.z : &s->m_matrix->pos.z;
+            fVar15 = DraftFunc_70ad60_70c760(*base, cVar1);
             s->m_fAccelerationBreakStatus = s->m_fAccelerationBreakStatus - fVar15 / g_8a2458;
             if (s->m_fAccelerationBreakStatus < g_8a1df8)
                 s->m_fAccelerationBreakStatus = g_8a1dc8;
@@ -925,7 +925,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             fVar1 = local_14;
         }
         local_14 = fVar1;
-        float fv = *(float*)((char*)((CPlane*)(intptr_t)s->m_pHandlingData) + 200) * p2;
+        float fv = s->m_pHandling->m_fCollisionDamageMultiplier * p2; // handling +0xc8
         int iv = (int)fv;
         p6 = (float)*(int*)((char*)s + 0x4c0);
         float fVar1b = (float)*(int*)((char*)s + 0x4c0);
@@ -1009,8 +1009,8 @@ void Func_701af0(char on) {
             int k = v->m_nVehicleSubType;
             if ((k == 3 || k == 4) && (char)v->m_nCreatedBy == 1) {
                 WorldRemove((CEntity*)(v));
-                typedef void(__thiscall * Del)(char*, int);
-                (**(Del**)v)(((char*)v), 1);
+                typedef void(__thiscall * Del)(CVehiclePoolSlot*, int);
+                (**(Del**)v)(v, 1);
             }
         }
     }
@@ -1051,9 +1051,10 @@ void CPlane::BlowUpCar(int param_2, int) {
     }
     if ((p->m_typeStatus & 0xf8) == 0) {
         for (int i = 0; i < 9; i++) {
-            CPlane* h = (CPlane*)AtI(p, 0x460 + 4 * i);
+            // +0x460 is m_driver, +0x464.. the eight m_passengers (the same slots AtI reads)
+            CPed* h = i == 0 ? p->m_driver : p->m_passengers[i - 1];
             if (h)
-                *(int*)((char*)h + 0x474) |= 2;
+                h->field_474 |= 2;
         }
         p->m_flags &= 0xffffff7e;
         p->m_moveSpeed[2] = 0.0f;
@@ -1079,10 +1080,10 @@ void CPlane::BlowUpCar(int param_2, int) {
         SetDoorDamage(5, 0);
         SpawnFlyingComponent(5, 1);
         if ((intptr_t)p->m_aCarNodes[5] != 0) {
-            param_2 = 0;
-            RwFrameForAllObjects((void*)(intptr_t)p->m_aCarNodes[5], (void*)FindRenderableComponentAtomic, &param_2);
-            if (param_2 != 0)
-                *(unsigned char*)((char*)((CPlane*)param_2) + 2) = 0;
+            RwObject* atomic = 0;
+            RwFrameForAllObjects((void*)(intptr_t)p->m_aCarNodes[5], (void*)FindRenderableComponentAtomic, &atomic);
+            if (atomic != 0)
+                atomic->flags = 0; // RwObject flags (+2)
         }
     }
     CMatrixLink* iVar3 = p->m_matrix;

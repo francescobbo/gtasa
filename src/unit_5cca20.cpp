@@ -6,6 +6,7 @@
 #include "BaseModelInfo.h"
 #include "TimeInfo.h"
 #include "RpAtomic.h"
+#include "AnimBlendClumpData.h"
 #include "rw_api.h"
 
 void Func_5f18a0(RpAtomic*);                                                    // 0x5f18a0
@@ -138,16 +139,17 @@ void CCutsceneObject::PreRender() {
         FollowAttachment_5cca(this, false);
         RwObject* clump = m_rwObject;
         RpAtomic* at;
-        if (*(char*)clump == 2 && (at = (RpAtomic*)GetFirstAtomic(((char*)clump))) != 0 && RpSkinGeometryGetSkin(at->geometry)) {
-            RpAtomic* a = (RpAtomic*)GetFirstAtomic(((char*)clump));
-            char* root = *(char**)(*(char**)(*(char**)((char*)clump + gPluginAnim) + 0x10) + 0x10);
+        if (clump->type == 2 && (at = (RpAtomic*)GetFirstAtomic(clump)) != 0 && RpSkinGeometryGetSkin(at->geometry)) {
+            RpAtomic* a = (RpAtomic*)GetFirstAtomic(clump);
+            CAnimBlendClumpData* pd = *(CAnimBlendClumpData**)((char*)clump + gPluginAnim);
+            RwFrame* root = (RwFrame*)pd->frames->frame;
             RpMorphTarget* sphere = a->geometry->morphTarget;
-            sphere->boundingSphere[0] = *(float*)(root + 0x10);
-            sphere->boundingSphere[1] = *(float*)(root + 0x14);
-            sphere->boundingSphere[2] = *(float*)(root + 0x18);
+            sphere->boundingSphere[0] = root->modelling.right.x;
+            sphere->boundingSphere[1] = root->modelling.right.y;
+            sphere->boundingSphere[2] = root->modelling.right.z;
         }
     }
-    if (*(char*)m_rwObject == 2)
+    if (m_rwObject->type == 2)
         UpdateRpHAnim();
     gRealTimeShadows.DoShadowThisFrame((CPhysical*)this);
     if (m_shadow == 0) {

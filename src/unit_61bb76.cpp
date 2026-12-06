@@ -89,7 +89,7 @@ void CEntityScanner::ScanForEntitiesInRange(int list, CPed* ped) {
     if (!due)
         return;
     this->Clear();
-    bool isPlayer = (char*)ped == (char*)FindPlayerPed(-1);
+    bool isPlayer = ped == (CPed*)FindPlayerPed(-1);
     CPedIntelligence* in = ped->m_intelligence;
     float range = in->m_fSeeingRange < in->m_fHearingRange ? in->m_fHearingRange : in->m_fSeeingRange;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -232,7 +232,7 @@ void CAttractorScanner::Init() {
 // per attractor type (fx +0x34; shelters (4) only in rain >= 0.2, the others only without) the
 // nearest effect (at e's place, or a script one) with space whose position the ped may use
 CPedAttractorManager* GetPedAttractorManager();                // 0x608cd0
-bool Func_606ff0(char* fx, CMatrix* m, int unused, CPed* ped); // 0x606ff0
+bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped); // 0x606ff0
 int Func_7297f0(C2dEffectAttractor* fx);                                     // 0x7297f0 the effect's index (for the radii at 0xcc5dd0)
 extern float g_d0d074;                                         // 0xd0d074 rain
 // 0x61c250
@@ -271,7 +271,7 @@ void CAttractorScanner::Func_61c250(C2dEffectAttractor* fx, CEntity* e, CPed* pe
         m.Func_5b1e10(e->GetMatrix());
     else
         m.Func_5b1320(1.0f);
-    if (Func_606ff0((char*)fx, &m, 0, ped)) {
+    if (Func_606ff0(fx, &m, 0, ped)) {
         dists[t] = d2;
         field_18[t] = e;
         field_40[t] = (char*)fx;
@@ -725,7 +725,7 @@ void CPedIntelligence::FlushImmediately(bool setDefault) {
         CEntity* target = ((CTaskSimpleHoldEntity*)t)->m_pEntityToHold; // type 0x133
         if (target) {
             if ((target->m_typeStatus & 7) == 4) {
-                saved = *(unsigned char*)((char*)target + 0x13c);
+                saved = ((CObject*)target)->m_objectType;
                 flag = (target->m_flags >> 7) & 1;
             }
             attack = t->Clone();
@@ -751,7 +751,7 @@ void CPedIntelligence::FlushImmediately(bool setDefault) {
     if (attack) {
         if (saved != -1) {
             CEntity* target = ((CTaskSimpleHoldEntity*)attack)->m_pEntityToHold; // type 0x133
-            *(unsigned char*)((char*)target + 0x13c) = (unsigned char)saved;
+            ((CObject*)target)->m_objectType = (unsigned char)saved;
             target->m_flags ^= ((unsigned)flag << 7 ^ target->m_flags) & 0x80;
         }
         tm->SetTaskSecondary(attack, 4);
@@ -1145,7 +1145,6 @@ static inline CVector* Pos_61f(CEntity* e) { return e->m_matrix ? &e->m_matrix->
 // sideways towards the lower side): a CEventStuckInAir, unless one with +0xc over 1 is pending
 // 0x61f030
 bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
-    char* pp = (char*)ped;
     if (!(ped->m_flags & 1) || ped->m_attachedTo || ped->m_pedState == 0x36 || ped->m_pedState == 0x37) {
         *(int*)&count = 0;
         return false;
@@ -1319,7 +1318,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
 done:
     if (!state)
         return false;
-    if (events->GetEventOfType(0x42) && 1.0f < *(float*)((char*)events->GetEventOfType(0x42) + 0xc)) {
+    if (events->GetEventOfType(0x42) && 1.0f < ((CEventInWater*)events->GetEventOfType(0x42))->m_acceleration) {
         ped->m_nPedFlags &= ~1;
         return false;
     }
@@ -1431,7 +1430,7 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
             return;
     }
     float len = 0.0f;
-    if (Func_610fd0(ped, (CVector*)((char*)t + 0xc), veh, &len))
+    if (Func_610fd0(ped, &((CTaskSimpleGoTo*)t)->m_vecTargetPoint, veh, &len)) // t: CTaskSimpleGoToPoint(Fine), +0xc target
         return;
     if (!(0.5f < len))
         return;
@@ -1775,7 +1774,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     float h = e->GetHeading();
                     CColModel* col = (CColModel*)e->GetColModel();
                     CVector mn = *(CVector*)col;
-                    CVector mx = *(CVector*)(e->GetColModel() + 0xc);
+                    CVector mx = ((CColModel*)e->GetColModel())->m_vecMax;
                     CVector sum;
                     sum.x = mn.x + mx.x;
                     sum.y = mn.y + mx.y;
@@ -2180,23 +2179,23 @@ bool CPedIntelligence::IsInHearingRange(CVector* pos) {
 
 // 0x61cfb0
 bool CPedIntelligence::IsInSeeingRange(CVector* pos) {
-    float* param_2 = (float*)pos;
+    CVector* param_2 = pos;
     CPed* iVar1;
     CMatrixLink* mat;
     float fVar2;
     float fVar3;
     float fVar4;
-    float* pfVar5;
+    CVector* pfVar5;
 
     iVar1 = m_pPed;
     if (iVar1->m_matrix == 0) {
-        pfVar5 = (float*)&iVar1->m_placement;
+        pfVar5 = (CVector*)&iVar1->m_placement;
     } else {
-        pfVar5 = (float*)&iVar1->m_matrix->pos;
+        pfVar5 = &iVar1->m_matrix->pos;
     }
-    fVar2 = *param_2 - *pfVar5;
-    fVar3 = param_2[1] - pfVar5[1];
-    fVar4 = param_2[2] - pfVar5[2];
+    fVar2 = param_2->x - pfVar5->x;
+    fVar3 = param_2->y - pfVar5->y;
+    fVar4 = param_2->z - pfVar5->z;
     if ((fVar4 * fVar4 + fVar3 * fVar3 + fVar2 * fVar2 < m_fSeeingRange * m_fSeeingRange) && (mat = iVar1->m_matrix,
                                                                                                                 g_8a1d68 <
                                                                                                                     fVar4 * mat->up.z +
@@ -2376,23 +2375,23 @@ unsigned CPedIntelligence::Func_621900(CEntity* param_2) {
     float fVar4;
     float fVar5;
     float fVar6;
-    float* pfVar7;
-    float* pfVar8;
+    CVector* pfVar7;
+    CVector* pfVar8;
 
     if (param_2->m_matrix == 0) {
-        pfVar7 = (float*)&param_2->m_placement;
+        pfVar7 = (CVector*)&param_2->m_placement;
     } else {
-        pfVar7 = (float*)&param_2->m_matrix->pos;
+        pfVar7 = &param_2->m_matrix->pos;
     }
     iVar2 = m_pPed;
     if (iVar2->m_matrix == 0) {
-        pfVar8 = (float*)&iVar2->m_placement;
+        pfVar8 = (CVector*)&iVar2->m_placement;
     } else {
-        pfVar8 = (float*)&iVar2->m_matrix->pos;
+        pfVar8 = &iVar2->m_matrix->pos;
     }
-    fVar4 = *pfVar7 - *pfVar8;
-    fVar5 = pfVar7[1] - pfVar8[1];
-    fVar6 = pfVar7[2] - pfVar8[2];
+    fVar4 = pfVar7->x - pfVar8->x;
+    fVar5 = pfVar7->y - pfVar8->y;
+    fVar6 = pfVar7->z - pfVar8->z;
     fVar1 = gModelInfos[param_2->m_modelIndex]->m_pColModel->m_boundSphereRadius;
     fVar4 = (fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6) - fVar1 * fVar1;
     fVar1 = m_fSeeingRange * m_fSeeingRange;
@@ -2406,14 +2405,14 @@ unsigned CPedIntelligence::Func_621900(CEntity* param_2) {
     iVar3 = iVar2->m_matrix;
     fVar1 = gModelInfos[param_2->m_modelIndex]->m_pColModel->m_boundSphereRadius;
     if (iVar3 == 0) {
-        pfVar8 = (float*)&iVar2->m_placement;
+        pfVar8 = (CVector*)&iVar2->m_placement;
     } else {
-        pfVar8 = (float*)&iVar3->pos;
+        pfVar8 = &iVar3->pos;
     }
     if (g_8a1d68 <
-        iVar3->up.z * ((fVar1 * iVar3->up.z + pfVar7[2]) - pfVar8[2]) +
-            iVar3->up.x * ((fVar1 * iVar3->up.x + *pfVar7) - *pfVar8) +
-            iVar3->up.y * ((pfVar7[1] + iVar3->up.y * fVar1) - pfVar8[1])) {
+        iVar3->up.z * ((fVar1 * iVar3->up.z + pfVar7->z) - pfVar8->z) +
+            iVar3->up.x * ((fVar1 * iVar3->up.x + pfVar7->x) - pfVar8->x) +
+            iVar3->up.y * ((pfVar7->y + iVar3->up.y * fVar1) - pfVar8->y)) {
         return 1;
     }
     return 0;
@@ -2481,7 +2480,7 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
             CBaseModelInfo* mi = gModelInfos[ent->m_modelIndex];
             for (int j = 0; j < mi->m_n2dfxCount; j++) {
                 C2dEffectAttractor* fx = (C2dEffectAttractor*)(mi)->Get2dEffect(j);
-                if ((ignoreFx == 0 || ignoreFx != (char*)fx) && fx->m_Type == 3 && fx->type == attrType && (scriptName == 0 || _stricmp(scriptName, (char*)fx + 0x38) == 0)) {
+                if ((ignoreFx == 0 || ignoreFx != (void*)fx) && fx->m_Type == 3 && fx->type == attrType && (scriptName == 0 || _stricmp(scriptName, fx->m_szScriptName) == 0)) {
                     if (checkSpace != 0) {
                         if (!GetPedAttractorManager()->HasSpace(fx, ent))
                             continue;
@@ -2499,7 +2498,7 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
                     float dz = pos->z - worldPos.z;
                     float d2 = dz * dz + dy * dy + dx * dx;
                     if (d2 < bestDist2) {
-                        *outFx = (char*)fx;
+                        *outFx = fx;
                         *outEnt = ent;
                         found = true;
                         bestDist2 = d2;
@@ -2613,7 +2612,7 @@ bool CPedIntelligence::TestForStealthKill(CEntity* e, bool flag) {
                         return false;
                     CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
                     if (ev) {
-                        CPed* src = (*(CPed * (__thiscall**)(CEvent*))(*(char**)ev + 0x28))(ev);
+                        CPed* src = (CPed*)ev->GetSourceEntity(); // vtable slot 0x28 (CEvent::GetSourceEntity, 0x440bc0)
                         if (src == me) {
                             unsigned int bit = (unsigned int)GetPedTypeBit(me->m_pedType);
                             if ((ped->m_acquaintance.GetAcquaintances(4) & bit) != 0)
@@ -2626,7 +2625,7 @@ bool CPedIntelligence::TestForStealthKill(CEntity* e, bool flag) {
                     if (grp) {
                         CEvent* grpEv = grp->intel.m_CurrentEvent;
                         if (grpEv) {
-                            CPed* src = (*(CPed * (__thiscall**)(CEvent*))(*(char**)grpEv + 0x28))(grpEv);
+                            CPed* src = (CPed*)grpEv->GetSourceEntity(); // vtable slot 0x28 (CEvent::GetSourceEntity, 0x440bc0)
                             if (src == me) {
                                 unsigned int bit = (unsigned int)GetPedTypeBit(me->m_pedType);
                                 if ((ped->m_acquaintance.GetAcquaintances(4) & bit) != 0)
@@ -2778,7 +2777,7 @@ CPed* GetAttractorPed(char* fx) {
                 m.m_attached = 0;
                 m.m_ownsAttached = 0;
                 m.Func_5b1320(1.0f);
-                if (Func_606ff0(fx, &m, 0, ped)) {
+                if (Func_606ff0((C2dEffectAttractor*)fx, &m, 0, ped)) {
                     bestDist2 = d2;
                     bestPed = ped;
                 }

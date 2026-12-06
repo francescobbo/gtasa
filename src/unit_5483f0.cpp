@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "CColFileHeader.h"
 #include "ColPoint.h"
 #include "Maths.h"
 #include "Rect.h"
@@ -218,7 +219,7 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
         }
         char name[0x18];
         memcpy(name, buf + 8, 0x16);
-        unsigned id = *(const unsigned short*)(buf + 0x1e);
+        unsigned id = ((const CColFileHeader*)buf)->id;
         const char* body = buf + 0x20;
         mi = id < 20000 ? gModelInfos[id] : 0;
         if (!mi || mi->m_nKey != HashKeyUpper(name)) {
@@ -3692,7 +3693,7 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
     unsigned int uVar3;
     int iVar4;
     int iVar5;
-    float* pfVar6;
+    CFire* rec;
     unsigned int local_34;
     unsigned int local_30;
     unsigned int local_2c;
@@ -3707,21 +3708,21 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
     int local_8;
 
     bVar2 = 0;
-    pfVar6 = &param_1->records[0].field_1c;
+    rec = &param_1->records[0];
     local_8 = 0x3c;
     do {
-        if (((unsigned int)pfVar6[-7] & 1) != 0) {
-            pfVar1 = pfVar6 + -6;
+        if ((rec->field_0 & 1) != 0) {
+            pfVar1 = &rec->pos.x;
             local_c = param_5 * param_5;
-            if ((param_4 - pfVar6[-4]) * (param_4 - pfVar6[-4]) +
+            if ((param_4 - rec->pos.z) * (param_4 - rec->pos.z) +
                     (param_2 - *pfVar1) * (param_2 - *pfVar1) +
-                    (param_3 - pfVar6[-5]) * (param_3 - pfVar6[-5]) <
+                    (param_3 - rec->pos.y) * (param_3 - rec->pos.y) <
                 local_c) {
-                local_10 = *pfVar6;
+                local_10 = rec->field_1c;
                 local_1c = *pfVar1;
-                local_18 = pfVar6[-5];
-                local_14 = pfVar6[-4];
-                *pfVar6 = *pfVar6 - (param_6 / (float)50.0) * gBranchDraft_c0fd50;
+                local_18 = rec->pos.y;
+                local_14 = rec->pos.z;
+                rec->field_1c = rec->field_1c - (param_6 / (float)50.0) * gBranchDraft_c0fd50;
                 uVar3 = DraftCall_00853e0c();
                 local_c = (float)((uVar3 & 0xff) - 0x80);
                 local_1c = (float)(int)local_c * (float)0.009999999776482582 + local_1c;
@@ -3740,20 +3741,20 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
                 CFxPrtMult prt((float)(1.0), (float)(1.0), (float)(1.0), (float)(0.6f), (float)(0.75f), (float)(0.0), (float)(0.4f));
                 ((CFxSystem*)(intptr_t)((unsigned int)(intptr_t)gFx.prt_smokeII_3_expand))->AddParticle((CVector*)(&local_1c), (CVector*)(&local_28), (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
                 ((CFxSystem*)(intptr_t)((unsigned int)(intptr_t)gFx.prt_smokeII_3_expand))->AddParticle((CVector*)(&local_1c), (CVector*)(&local_34), (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
-                *(unsigned char*)(pfVar6 + -7) = *(unsigned char*)(pfVar6 + -7) | 8;
-                if (0.0 <= *pfVar6) {
+                rec->field_0 = rec->field_0 | 8;
+                if (0.0 <= rec->field_1c) {
                     iVar4 = (int)local_c; // _ftol of the float at [ebp-0xc]
-                    iVar5 = (int)*pfVar6; // _ftol of [esi]
+                    iVar5 = (int)rec->field_1c; // _ftol of [esi]
                     if (iVar4 != iVar5) {
-                        ((CFire*)((intptr_t)(pfVar6 + -7)))->Draft_5491a0((void*)pfVar1, 0);
+                        rec->Draft_5491a0((void*)pfVar1, 0);
                     }
                 } else {
-                    ((CFire*)(pfVar6 + -7))->Func_549220();
+                    rec->Func_549220();
                 }
                 bVar2 = 1;
             }
         }
-        pfVar6 = pfVar6 + 10;
+        rec = rec + 1;
         local_8 = local_8 + -1;
     } while (local_8 != 0);
     return bVar2;
@@ -4428,11 +4429,11 @@ void Draft_54ba50() {
 }
 
 // 0x54c010
-bool Draft_54c010(int param_1, char param_2) {
-    CColData* p = (CColData*)*(int*)(param_1 + 0x2c);
+bool Draft_54c010(CColModel* param_1, char param_2) {
+    CColData* p = param_1->m_pColData;
     if (p == 0)
         return 0;
-    if ((*(unsigned char*)(param_1 + 0x29) & 2) == 0) {
+    if ((param_1->m_flags & 2) == 0) {
         if (p->field_8 != 0) {
             gDraft_bffbb4++;
             int n = RwMemoryMove(p->field_8);
@@ -4474,16 +4475,16 @@ bool Draft_54c010(int param_1, char param_2) {
     } else {
         CColData* n = (CColData*)(intptr_t)(RwMemoryMove(((intptr_t)p)));
         if (((int)(intptr_t)n) != (intptr_t)p) {
-            *(int*)(param_1 + 0x2c) = ((int)(intptr_t)n);
+            param_1->m_pColData = n;
             int diff = ((int)(intptr_t)n) - (intptr_t)p;
-            if (*(int*)(((int)(intptr_t)n) + 8) != 0) *(int*)(((int)(intptr_t)n) + 8) += diff;
-            if (*(int*)(((int)(intptr_t)n) + 0xc) != 0) *(int*)(((int)(intptr_t)n) + 0xc) += diff;
-            if (*(int*)(((int)(intptr_t)n) + 0x10) != 0) *(int*)(((int)(intptr_t)n) + 0x10) += diff;
-            if (*(int*)(((int)(intptr_t)n) + 0x14) != 0) *(int*)(((int)(intptr_t)n) + 0x14) += diff;
-            if (*(int*)(((int)(intptr_t)n) + 0x18) != 0) *(int*)(((int)(intptr_t)n) + 0x18) += diff;
-            if (*(int*)(((int)(intptr_t)n) + 0x1c) != 0) {
-                int* link = (int*)((CColData*)((int)(intptr_t)n))->GetLinkPtr();
-                *link = ((int)(intptr_t)n);
+            if (n->field_8 != 0) n->field_8 += diff;
+            if (n->field_c != 0) n->field_c += diff;
+            if (n->field_10 != 0) n->field_10 += diff; // char*: byte offsets, as the int add was
+            if (n->m_pVertices != 0) n->m_pVertices = (char*)n->m_pVertices + diff;
+            if (n->m_pTriangles != 0) n->m_pTriangles = (CColTriangle*)((intptr_t)n->m_pTriangles + diff);
+            if (n->m_pTrianglePlanes != 0) {
+                CLinkNode<CColData*>* link = n->GetLinkPtr();
+                link->data = n;
             }
             p = n;
             if (param_2)

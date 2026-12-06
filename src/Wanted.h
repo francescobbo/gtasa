@@ -1,4 +1,5 @@
 #pragma once
+#include "AEAudioEntity.h"
 class CPed;
 // CWanted: shared class of the units' copies CWanted_40c6, CWanted_422, CWanted_44d, CWanted_541, CWanted_5cb, CWanted_654, CWanted_694, CWanted_6ba, CWanted_6be, CWanted_6fc, CWanted_9d4 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
@@ -70,7 +71,7 @@ public:
     int m_WantedLevelBeforeParole; // +0x30 (0x57b690 compares it with +0x2c) (gta-reversed, by use)
     CCrimeBeingQd m_crimes[16]; // +0x34 reported after 500 ms (0x57b8c0), forgotten after 10 s
     CPed* m_CopsInPursuit[10]; // +0x1f4 pursuit cops, 0 = free slot (the "CopPursuit pointer list" of Wanted.cpp) (gta-reversed, by use)
-    char pad_21c[0x298 - 0x21c]; // the police scanner audio entity (0x560fe0)
+    CAEPoliceScannerAudioEntity m_policeScanner; // +0x21c the police scanner audio entity (0x560fe0); 0x7c bytes, no members of its own
     char m_StoredPoliceBackOff;              // +0x298 the last value of (flags & 7) != 0 seen by 0x57beb0 (gta-reversed, by use)
     char pad_299[0x3];
 };

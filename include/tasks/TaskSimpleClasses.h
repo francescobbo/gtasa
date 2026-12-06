@@ -1248,7 +1248,7 @@ public:
     bool Func_6a8370(CPed* ped);           // 0x6a8370 starts the get-up anim (+0xc)
     short field_8;                         // +0x8 (two flags: +0x8, +0x9 the anim finished)
     char pad_a[0x2];
-    int field_c; // +0xc
+    CAnimBlendAssociation* field_c; // +0xc the get-up anim (dtor: SetFinishCallback on it; ProcessPed: hier->totalTime)
 };
 
 struct CAccident;
@@ -1624,7 +1624,9 @@ public:
     void Func_6aa5a0(CPed* ped); // 0x6aa5a0
     void Func_6aadd0(CPed* ped); // 0x6aadd0
     char m_bIsFinished; // +0x8 aborted (set by MakeAbortable 0x6aa4d0) (gta-reversed, by use)
-    char pad_9[3];
+    char field_9;                   // +0x9 (the ctor clears +0x9..+0xb)
+    char field_a;                   // +0xa
+    char field_b;                   // +0xb
     char m_bSwitchedWeapons;        // +0xc weapon put away (gta-reversed, by use)
     char m_ThrustStop;        // +0xd (gta-reversed, by use)
     signed char m_ThrustFwd; // +0xe (gta-reversed, by use)
@@ -2098,7 +2100,7 @@ public:
     char m_bAnimBlockRefAdded; // +0x9 (gta-reversed CTaskSimpleSwim, by use: the dtor's RemoveAnimBlockRef)
     short m_nSwimState; // +0xa state (4: the dive / climb out) (gta-reversed, by use)
     int m_AnimID;   // +0xc the anim id the swim ends with (0xbf: none) (gta-reversed, by use)
-    int field_10;  // +0x10
+    float field_10; // +0x10 a float, stored from g_8a1dc8 by the ctor (0x6b5690)
     float field_14; // +0x14 (gta-reversed m_vecPos; x; float by use in 0x6b64c0)
     float field_18; // +0x18 (m_vecPos y, by use in 0x6b64c0)
     float field_1c; // +0x1c (m_vecPos z, by use in 0x6b64c0)

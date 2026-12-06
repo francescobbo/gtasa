@@ -306,7 +306,7 @@ int FindNearestEntryExit(const float* pos, float r, int area) {
         }
     }
     if (best)
-        return (int)((char*)best - (char*)gEntryExits->objects) / 0x3c;
+        return (int)(best - gEntryExits->objects);
     return -1;
 }
 
@@ -394,7 +394,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
     e->m_TimeOff = c3;
     e->m_Flags = f;
     e->m_entranceRect.left = x - hw;
-    *(char**)((char*)e + 0x38) = 0;
+    e->m_link = 0;
     e->m_entranceRect.top = y - hh;
     e->m_entranceRect.right = x + hw;
     e->m_entranceRect.bottom = y + hh;
@@ -407,7 +407,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
     if (!name)
         e->m_Name[0] = 0;
     else
-        strncpy(((char*)e), name, 8);
+        strncpy(e->m_Name, name, 8);
     float c[2][3] = {{-w * 0.5f, -h * 0.5f, 0.0f}, {hw, hh, 0.0f}};
     CMatrix m;
     m.m_attached = 0;
@@ -435,7 +435,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
         r.bottom = c[1][1];
         r.top = c[0][1];
     }
-    gEntryExitTree->AddItem(((char*)e), &r);
+    gEntryExitTree->AddItem(e, &r);
     if (e->m_Flags & 4) {
         int i = FindEntryExit(e->m_Name, 0, 4);
         if (i != -1) {
@@ -447,7 +447,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
             o->m_TimeOff = 0x18;
         }
     }
-    return ((char*)e - (char*)gEntryExits->objects) / 0x3c;
+    return e - gEntryExits->objects;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

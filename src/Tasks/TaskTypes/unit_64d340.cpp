@@ -6,6 +6,8 @@
 #include "DraftArg.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskComplexSeekEntity.h"
+#include "events/EventClasses.h"
 #include "Ped.h"
 #include "PlayerPed.h"
 #include "PlayerInfo.h"
@@ -207,7 +209,8 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (c != 0) {
         // vtable slot 1 (+4) gives the task type
         if (((int(__thiscall*)(void*))((*(void***)c)[1]))(((void*)c)) == 9) {
-            if (*((char*)c + 0x40) == 0 || *((char*)c + 0xc) == 0) {
+            CEventDamage* dmg = (CEventDamage*)c; // type 9 is CEventDamage (GetEventType)
+            if (dmg->response.field_8 == 0 || dmg->m_bAddToEventGroup == 0) {
                 return false;
             }
         }
@@ -440,8 +443,9 @@ CTask* CTaskComplexDestroyCarMelee::ControlSubTask(CPed* p) {
         if ((double)range + g_8a23c8 < (double)dist) {
             return Func_649840(0x38b, ped);
         }
-        *(float*)((char*)holder + 0x10) = this->m_MaxAtkAngleRad;
-        *(float*)((char*)holder + 0x14) = range;
+        // holder is the fighting-control sub-task (type 0x3fb, see Func_649840)
+        ((CTaskSimpleFightingControl*)holder)->m_angleRad = this->m_MaxAtkAngleRad;
+        ((CTaskSimpleFightingControl*)holder)->m_maxAttackRange = range;
         return holder;
     }
     if (d2 < range * range) {
@@ -698,9 +702,10 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(CPed* a_) {
         void* so = Func_639c00(0x40);
         if (so != 0) ret = ::new (so) CTaskComplexSequence(); // draft: sequence object
         void* m = Func_639c00(0x54);
-        void* seq = m ? Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
-        *(float*)((char*)seq + 0x44) = g_8a2000;
-        *(float*)((char*)seq + 0x48) = g_8a3610;
+        // the seek sub-task (RadiusAngleOffset instance, 0x54 bytes): calc (+0x40) holds radius (+0x44) and angle (+0x48)
+        CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>* seq = m ? (CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>*)Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
+        seq->calc.radius = g_8a2000;
+        seq->calc.angle = g_8a3610;
         AddTask(((void*)self), 0, seq);
         void* t = Func_639c00(0x28);
         CTaskComplexTurnToFaceEntityOrCoord* v = t ? ::new (t) CTaskComplexTurnToFaceEntityOrCoord(*ref1, g_8badf4, g_8badf8) : 0;
@@ -741,9 +746,10 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed* ped) {
         void* so = Func_639c00(0x40);
         CTaskComplexSequence* uVar5 = so ? ::new (so) CTaskComplexSequence() : 0; // draft: sequence object
         void* m = Func_639c00(0x54);
-        void* seq = m ? Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
-        *(float*)((char*)seq + 0x44) = g_8a2000;
-        *(float*)((char*)seq + 0x48) = g_8a3610;
+        // the seek sub-task (RadiusAngleOffset instance, 0x54 bytes): calc (+0x40) holds radius (+0x44) and angle (+0x48)
+        CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>* seq = m ? (CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>*)Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
+        seq->calc.radius = g_8a2000;
+        seq->calc.angle = g_8a3610;
         AddTask(((void*)self), 0, seq);
         void* t = Func_639c00(0x28);
         CTaskComplexTurnToFaceEntityOrCoord* v = (CTaskComplexTurnToFaceEntityOrCoord*)(t ? (void*)::new (t) CTaskComplexTurnToFaceEntityOrCoord(*ref1, g_8badf4, g_8badf8) : 0);

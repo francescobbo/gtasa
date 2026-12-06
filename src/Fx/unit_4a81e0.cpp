@@ -56,7 +56,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 2);
     FxRenderBegin((intptr_t)curRaster, 0, 1);
-    float* camMat = (float*)&cam->parent->modelling;
+    RwMatrix_fx* camMat = &cam->parent->modelling;
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
         CVector pos;
@@ -70,34 +70,34 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
         float ratio = p->m_time / p->m_life;
         CFxRenderValues rv;
         m_infos.ProcessRender(p->m_system->m_time, ratio, 0.0f, p->m_system->m_bp->m_fLength, 0, &rv);
-        float* m = (float*)gFxManager.FxRwMatrixCreate();
-        m[10] = 1.0f;
-        *(unsigned*)&m[3] |= 0x20003;
-        m[5] = 1.0f;
-        m[0] = 1.0f;
-        m[4] = m[2] = m[1] = m[9] = m[8] = m[6] = m[14] = m[13] = m[12] = 0.0f;
+        RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
+        m->at.z = 1.0f;
+        m->flags |= 0x20003;
+        m->up.y = 1.0f;
+        m->right.x = 1.0f;
+        m->up.x = m->right.z = m->right.y = m->at.y = m->at.x = m->up.z = m->pos.z = m->pos.y = m->pos.x = 0.0f;
         CVector at;
         if (!rv.m_dir) {
-            float* src = rv.m_flat ? rv.m_flatMatrix : camMat;
+            RwMatrix_fx* src = rv.m_flat ? (RwMatrix_fx*)rv.m_flatMatrix : camMat; // the flat matrix is an RwMatrix (16 words, see FxInfo.h)
             memcpy(m, src, sizeof(RwMatrix_fx));
-            at = V3_4a9(src[8], src[9], src[10]);
+            at = V3_4a9(src->at.x, src->at.y, src->at.z);
         } else {
             CVector dir = rv.m_dirFromVel ? p->m_vel : rv.m_dirVec;
             RwV3dNormalize(&dir, &dir);
-            CVector toCam = V3_4a9(pos.x - camMat[12], pos.y - camMat[13], pos.z - camMat[14]);
+            CVector toCam = V3_4a9(pos.x - camMat->pos.x, pos.y - camMat->pos.y, pos.z - camMat->pos.z);
             RwV3dNormalize(&toCam, &toCam);
             CVector right = V3_4a9(dir.y * toCam.z - dir.z * toCam.y, toCam.x * dir.z - dir.x * toCam.z,
                                    dir.x * toCam.y - toCam.x * dir.y);
-            m[0] = right.x;
-            m[1] = right.y;
-            m[2] = right.z;
-            m[4] = dir.x;
+            m->right.x = right.x;
+            m->right.y = right.y;
+            m->right.z = right.z;
+            m->up.x = dir.x;
             at = V3_4a9(right.z * dir.y - right.y * dir.z, right.x * dir.z - dir.x * right.z, right.y * dir.x - dir.y * right.x);
-            m[5] = dir.y;
-            m[6] = dir.z;
-            m[8] = at.x;
-            m[9] = at.y;
-            m[10] = at.z;
+            m->up.y = dir.y;
+            m->up.z = dir.z;
+            m->at.x = at.x;
+            m->at.y = at.y;
+            m->at.z = at.z;
         }
         if (p->m_fixedRot != 0xff) {
             int r = p->m_fixedRot;
@@ -119,13 +119,13 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
         }
         CVector right, up;
         if (p->m_rotation <= 0.0f) {
-            right = V3_4a9(m[0], m[1], m[2]);
-            up = V3_4a9(m[4], m[5], m[6]);
+            right = V3_4a9(m->right.x, m->right.y, m->right.z);
+            up = V3_4a9(m->up.x, m->up.y, m->up.z);
         } else {
             Func_4a8030(&right, (CVector*)m, &at, p->m_rotation * 0.017453279f);
             up = V3_4a9(right.z * at.y - right.y * at.z, right.x * at.z - at.x * right.z, at.x * right.y - right.x * at.y);
         }
-        gFxManager.FxRwMatrixDestroy((RwMatrix_fx*)m);
+        gFxManager.FxRwMatrixDestroy(m);
         rv.m_sizeX = rv.m_sizeX + rv.m_sizeBiasX * (p->m_rand[0] / 255.0f - 0.5);
         rv.m_sizeY = rv.m_sizeY + rv.m_sizeBiasY * ((int)p->m_rand[1] / 255.0f - 0.5);
         if (p->m_mult[4] != 0xff) {
@@ -299,10 +299,9 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
     x = ev->m_offset.x + x;
     y = ev->m_offset.y + y;
     z = ev->m_offset.z + z;
-    float* m = (float*)mat;
-    p->m_pos.x = m[12] + x * m[0] + y * m[4] + z * m[8];
-    p->m_pos.y = m[9] * z + m[5] * y + m[1] * x + m[13];
-    p->m_pos.z = z * m[10] + m[14] + m[2] * x + m[6] * y;
+    p->m_pos.x = mat->pos.x + x * mat->right.x + y * mat->up.x + z * mat->at.x;
+    p->m_pos.y = mat->at.y * z + mat->up.y * y + mat->right.y * x + mat->pos.y;
+    p->m_pos.z = z * mat->at.z + mat->pos.z + mat->right.z * x + mat->up.z * y;
     if (!vel) {
         float b = (Rand01_4a8() * 6.2831802f * 256.0f) / TWO_PI;
         float a0 = ev->m_angleMin * 0.017453279f;
@@ -395,7 +394,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
     }
     RwRenderStateSet(0xb, dst);
     FxRenderBegin((intptr_t)curRaster, 0, 1);
-    float* camMat = (float*)&cam->parent->modelling; // the camera frame's matrix
+    RwMatrix_fx* camMat = &cam->parent->modelling; // the camera frame's matrix
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
         CVector pos;
@@ -426,22 +425,22 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
             CVector svel = V3_4a9(0.0f, 0.0f, 0.0f);
             gFxSmoke->AddParticle(&spos, &svel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
         }
-        float* m = (float*)gFxManager.FxRwMatrixCreate();
-        m[10] = 1.0f;
-        *(unsigned*)&m[3] |= 0x20003;
-        m[5] = 1.0f;
-        m[0] = 1.0f;
-        m[4] = m[2] = m[1] = m[9] = m[8] = m[6] = m[14] = m[13] = m[12] = 0.0f;
+        RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
+        m->at.z = 1.0f;
+        m->flags |= 0x20003;
+        m->up.y = 1.0f;
+        m->right.x = 1.0f;
+        m->up.x = m->right.z = m->right.y = m->at.y = m->at.x = m->up.z = m->pos.z = m->pos.y = m->pos.x = 0.0f;
         CVector at;
         CVector dir, toCam;
         CVector trail;
         if (rv.m_trailType < 1) {
             if (!rv.m_dir) {
-                float* src = rv.m_flat ? rv.m_flatMatrix : camMat;
+                RwMatrix_fx* src = rv.m_flat ? (RwMatrix_fx*)rv.m_flatMatrix : camMat;
                 memcpy(m, src, sizeof(RwMatrix_fx));
-                at.x = src[8];
-                at.y = src[9];
-                at.z = src[10];
+                at.x = src->at.x;
+                at.y = src->at.y;
+                at.z = src->at.z;
             } else {
                 if (!rv.m_dirFromVel)
                     dir = rv.m_dirVec;
@@ -451,16 +450,16 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
                         dir.z = 1.0f;
                 }
                 RwV3dNormalize(&dir, &dir);
-                toCam.x = pos.x - camMat[12];
-                toCam.y = pos.y - camMat[13];
-                toCam.z = pos.z - camMat[14];
+                toCam.x = pos.x - camMat->pos.x;
+                toCam.y = pos.y - camMat->pos.y;
+                toCam.z = pos.z - camMat->pos.z;
                 RwV3dNormalize(&toCam, &toCam);
                 goto basis;
             }
         } else {
             if (rv.m_trailType == 2) {
                 float k = gTimeStep / 50.0;
-                CVector rel = V3_4a9(p->m_pos.x - camMat[12], p->m_pos.y - camMat[13], p->m_pos.z - camMat[14]);
+                CVector rel = V3_4a9(p->m_pos.x - camMat->pos.x, p->m_pos.y - camMat->pos.y, p->m_pos.z - camMat->pos.z);
                 CVector prev = V3_4a9(p->m_pos.x - k * p->m_vel.x - gCamMove_bfce34.x, p->m_pos.y - p->m_vel.y * k - gCamMove_bfce34.y,
                                       p->m_pos.z - k * p->m_vel.z - gCamMove_bfce34.z);
                 trail.x = rv.m_trailLength * (rel.x - prev.x);
@@ -478,27 +477,27 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
                 dir.z = 1.0f;
             else
                 RwV3dNormalize(&dir, &dir);
-            toCam.x = p->m_pos.x - camMat[12];
-            toCam.y = p->m_pos.y - camMat[13];
-            toCam.z = p->m_pos.z - camMat[14];
+            toCam.x = p->m_pos.x - camMat->pos.x;
+            toCam.y = p->m_pos.y - camMat->pos.y;
+            toCam.z = p->m_pos.z - camMat->pos.z;
             RwV3dNormalize(&toCam, &toCam);
         basis:
             CVector right;
             right.x = dir.y * toCam.z - dir.z * toCam.y;
-            m[0] = right.x;
+            m->right.x = right.x;
             right.y = toCam.x * dir.z - dir.x * toCam.z;
-            m[1] = right.y;
+            m->right.y = right.y;
             right.z = dir.x * toCam.y - toCam.x * dir.y;
-            m[2] = right.z;
-            m[4] = dir.x;
-            m[5] = dir.y;
-            m[6] = dir.z;
+            m->right.z = right.z;
+            m->up.x = dir.x;
+            m->up.y = dir.y;
+            m->up.z = dir.z;
             at.x = right.z * dir.y - right.y * dir.z;
             at.y = right.x * dir.z - dir.x * right.z;
             at.z = right.y * dir.x - dir.y * right.x;
-            m[8] = at.x;
-            m[9] = at.y;
-            m[10] = at.z;
+            m->at.x = at.x;
+            m->at.y = at.y;
+            m->at.z = at.z;
         }
         if (p->m_fixedRot != 0xff) {
             float r = p->m_fixedRot;
@@ -520,19 +519,19 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
         }
         CVector right, up;
         if (p->m_rotation <= 0.0f) {
-            right.x = m[0];
-            right.y = m[1];
-            right.z = m[2];
-            up.x = m[4];
-            up.y = m[5];
-            up.z = m[6];
+            right.x = m->right.x;
+            right.y = m->right.y;
+            right.z = m->right.z;
+            up.x = m->up.x;
+            up.y = m->up.y;
+            up.z = m->up.z;
         } else {
             Func_4a8030(&right, (CVector*)m, &at, p->m_rotation * 0.017453279f);
             up.x = right.z * at.y - right.y * at.z;
             up.y = right.x * at.z - at.x * right.z;
             up.z = at.x * right.y - right.x * at.y;
         }
-        gFxManager.FxRwMatrixDestroy((RwMatrix_fx*)m);
+        gFxManager.FxRwMatrixDestroy(m);
         rv.m_sizeX = rv.m_sizeX + rv.m_sizeBiasX * (p->m_rand[0] / 255.0f - 0.5);
         rv.m_sizeY = rv.m_sizeY + rv.m_sizeBiasY * (p->m_rand[1] / 255.0f - 0.5);
         if (p->m_mult[4] != 0xff) {
@@ -631,15 +630,14 @@ void FxEmitter_c::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* sysMat = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* posMat = gFxManager.FxRwMatrixCreate();
-    float* pm = (float*)posMat;
-    pm[10] = 1.0f;
-    pm[5] = 1.0f;
-    *(unsigned*)&pm[3] |= 0x20003;
-    pm[0] = 1.0f;
-    pm[4] = pm[2] = pm[1] = pm[9] = pm[8] = pm[6] = pm[14] = pm[13] = pm[12] = 0.0f;
-    pm[12] = pos->x;
-    pm[13] = pos->y;
-    pm[14] = pos->z;
+    posMat->at.z = 1.0f;
+    posMat->up.y = 1.0f;
+    posMat->flags |= 0x20003;
+    posMat->right.x = 1.0f;
+    posMat->up.x = posMat->right.z = posMat->right.y = posMat->at.y = posMat->at.x = posMat->up.z = posMat->pos.z = posMat->pos.y = posMat->pos.x = 0.0f;
+    posMat->pos.x = pos->x;
+    posMat->pos.y = pos->y;
+    posMat->pos.z = pos->z;
     RwMatrixUpdate(posMat);
     if (m_system->m_parent)
         RwMatrixMultiply(sysMat, posMat, m_system->m_parent);
@@ -665,12 +663,11 @@ void FxEmitter_c::AddParticleMat(RwMatrix_fx* mat, CVector* vel, float time, CFx
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* sysMat = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* posMat = gFxManager.FxRwMatrixCreate();
-    float* pm = (float*)posMat;
-    *(unsigned*)&pm[3] |= 0x20003;
-    pm[10] = 1.0f;
-    pm[5] = 1.0f;
-    pm[0] = 1.0f;
-    pm[4] = pm[2] = pm[1] = pm[9] = pm[8] = pm[6] = pm[14] = pm[13] = pm[12] = 0.0f;
+    posMat->flags |= 0x20003;
+    posMat->at.z = 1.0f;
+    posMat->up.y = 1.0f;
+    posMat->right.x = 1.0f;
+    posMat->up.x = posMat->right.z = posMat->right.y = posMat->at.y = posMat->at.x = posMat->up.z = posMat->pos.z = posMat->pos.y = posMat->pos.x = 0.0f;
     memcpy(posMat, mat, sizeof(RwMatrix_fx));
     RwMatrixUpdate(posMat);
     if (m_system->m_parent)

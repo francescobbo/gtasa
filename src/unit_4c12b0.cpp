@@ -3,6 +3,8 @@
 #include "Common.h"
 #include <stdlib.h>
 #include "DataGlobals.h"
+#include "PedStats.h"
+#include "PlayerStatRecord.h"
 #include "RdataConsts.h"
 #include <math.h>
 #include "PedIntelligence.h"
@@ -161,7 +163,7 @@ void CEventHandler::ComputeChatPartnerResponse(CEvent* ev, CTask* active, CTask*
         return;
     CEvent* e = ev;
     CEntity* target = ((CEventChatPartner*)ev)->m_Partner;
-    char b = ((char*)e)[0xc];
+    char b = ((CEventChatPartner*)e)->m_IsLeadSpeaker;
     if (!target || ped->m_intelligence->Func_61d280(0x4b4)) {
         m_EventResponseTask = 0;
         return;
@@ -253,7 +255,7 @@ void CEventHandler::ComputeObjectCollisionResponse(CEvent* event, CTask*, CTask*
     CEntity* object = collision->m_object;
     collision->IsHeadOnFor(ped);
     if (object)
-        m_EventResponseTask = new CTaskComplexWalkRoundObject(mode, (int*)((char*)simplest + 0xc), object);
+        m_EventResponseTask = new CTaskComplexWalkRoundObject(mode, (int*)&((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint, object);
 }
 
 // 0x4c4230
@@ -265,7 +267,6 @@ void CEventHandler::ComputePassObjectResponse(CEvent* ev, CTask* active, CTask* 
 // a partner task with the ped (+0x10): kind +0xc (0, or 1..6 as 0..5)
 // 0x4c42b0
 void CEventHandler::ComputeCreatePartnerTaskResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    char* e = (char*)ev;
     CPed* target = ((CEventCreatePartnerTask*)ev)->m_Partner;
     if (!target) {
         m_EventResponseTask = 0;
@@ -295,7 +296,7 @@ void CEventHandler::ComputeObjectCollisionPassiveResponse(CEvent* event, CTask*,
     if (moveState == 1 || !simplest || !Func_6399d0(simplest))
         return;
 
-    m_EventResponseTask = new CTaskComplexWalkRoundObject(moveState, (int*)((char*)simplest + 0xc), object);
+    m_EventResponseTask = new CTaskComplexWalkRoundObject(moveState, (int*)&((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint, object);
 }
 
 // event types after which a temporary event (0x4c5770) is stored separately
@@ -521,8 +522,8 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* act
             goto done;
         }
         if (theirs != 4) {
-            float mv = *(float*)(me->m_pedStats + 0x2c);
-            float ov = *(float*)(other->m_pedStats + 0x2c);
+            float mv = ((CPedStat*)me->m_pedStats)->m_fDefendWeakness;
+            float ov = ((CPedStat*)other->m_pedStats)->m_fDefendWeakness;
             bool push;
             if (1.5f < mv && ov > 1.5f)
                 push = ov < mv;
@@ -577,9 +578,9 @@ void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
         return;
     if (by) {
         if ((by->m_typeStatus & 7) == 3 && ((CPed*)by)->IsPlayer() && by != (CEntity*)victim) {
-            char* p = (char*)g_c10210 + gField_c100bc * 0x190;
-            *(int*)p += 10;
-            *(float*)(p + 8) = (float)(*(float*)(p + 8) + g_8a1f28);
+            CPlayerStatRecord* p = (CPlayerStatRecord*)g_c10210 + gField_c100bc;
+            p->field_0 += 10;
+            p->field_8 = (float)(p->field_8 + g_8a1f28);
             CDarkel::RegisterKillByPlayer(victim, c, d, ((CPed*)by)->m_pedType);
             Func_6139a0();
             return;
@@ -669,7 +670,7 @@ void CEventHandler::ComputeVehiclePotentialPassiveCollisionResponse(CEvent* ev, 
     if (FindPedGroupOf(ped))
         moveState = 6;
     bool b = INTEL_4CD(ped)->IsPedGoingForCarDoor();
-    m_EventResponseTask = new CTaskComplexWalkRoundCar((char)moveState, (CVector*)((char*)simplest + 0xc), (CVehicle*)veh, b, 0);
+    m_EventResponseTask = new CTaskComplexWalkRoundCar((char)moveState, &((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint, (CVehicle*)veh, b, 0);
 }
 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
@@ -1073,7 +1074,6 @@ void CEventHandler::ComputeInWaterResponse(CEvent* ev, CTask* active, CTask* sim
 // an interior use-info (+0xc..+0x18)
 // 0x4c4130
 void CEventHandler::ComputeInteriorUseInfoResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    char* e = (char*)ev;
     CTask* t = new CTaskInteriorUseInfo((intptr_t)((CEventInteriorUseInfo*)ev)->m_InteriorInfo, (intptr_t)((CEventInteriorUseInfo*)ev)->m_Interior, (int)((CEventInteriorUseInfo*)ev)->m_ActionAnimTime, ((CEventInteriorUseInfo*)ev)->m_LoopAction);
     if (t) {
         m_EventResponseTask = t;
@@ -1261,7 +1261,7 @@ void CEventHandler::ComputePotentialWalkIntoFireResponse(CEvent* ev, CTask* acti
     CTask* t;
     switch (((CEventPotentialWalkIntoFire*)ev)->field_e) {
         case 0x202:
-            t = new CTaskComplexWalkRoundFire(a, pos, r, (CVector *)((int*)((char*)simplest + 0xc)));
+            t = new CTaskComplexWalkRoundFire(a, pos, r, &((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint);
             break;
         case 200:
             m_EventResponseTask = 0;

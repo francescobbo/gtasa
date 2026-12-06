@@ -6,6 +6,7 @@
 #include "ColModel.h"
 #include "rw_min.h"
 #include "RwRaster.h"
+#include "RwD3D9Raster.h"
 #include "SurfaceInfos.h"
 #include "Matrix.h"
 #include "ColData.h"
@@ -1377,7 +1378,7 @@ CVector* FindPlayerSpeed(int player); // 0x560d60
 // radius growing with the player's speed (up to 160) and shrinking when slow, turning over time
 // 0x743490
 void Func_743490() {
-    void* raster = (void*)*(int*)gCloudHighTex;
+    RwRaster* raster = ((RwTexture*)gCloudHighTex)->raster;
     SaveRenderStates();
     SetRenderStates();
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
@@ -2911,21 +2912,21 @@ void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, f
     CColSphere sphere;
     sphere.Set_41aa80(2.0f, lc, 0, 0, 0xff);
     for (int i = 0; i < (short)col->m_nNumTriangles; i++) {
-        char* t = (char*)col->m_pTriangles + i * 8;
-        unsigned char surf = t[6];
+        CColTriangle* t = col->m_pTriangles + i;
+        unsigned char surf = t->m_nMaterial;
         if (gSurfaceInfos.IsShootThrough(surf) || gSurfaceInfos.IsSeeThrough(surf))
             continue;
         CVector v[3];
-        col->GetVertex(&v[0], *(unsigned short*)t);
-        col->GetVertex(&v[1], *(unsigned short*)(t + 2));
-        col->GetVertex(&v[2], *(unsigned short*)(t + 4));
-        char* plane = (char*)col->m_pTrianglePlanes + i * 10;
+        col->GetVertex(&v[0], t->m_vertices[0]);
+        col->GetVertex(&v[1], t->m_vertices[1]);
+        col->GetVertex(&v[2], t->m_vertices[2]);
+        CColTrianglePlane* plane = (CColTrianglePlane*)col->m_pTrianglePlanes + i;
         if (!TestSphereTriangle(&sphere, col->m_pVertices, t, plane))
             continue;
         CVector n;
-        n.x = *(short*)plane * 0.000244140625f;
-        n.y = *(short*)(plane + 2) * 0.000244140625f;
-        n.z = *(short*)(plane + 4) * 0.000244140625f;
+        n.x = plane->normalX * 0.000244140625f;
+        n.y = plane->normalY * 0.000244140625f;
+        n.z = plane->normalZ * 0.000244140625f;
         float ox = (float)(n.x * 0.028), oy = (float)(n.y * 0.028), oz = (float)(n.z * 0.028);
         for (int k = 0; k < 3; k++) {
             v[k].x += ox;
@@ -3780,21 +3781,21 @@ void StoreCarLightShadows() {
         pos.z = vp->z;
         pos.x = vp->x - d.x * 1.2;
         pos.y = vp->y - d.y * 1.2;
-        float len2 = *(float*)(v->GetColModel() + 0x10) - *(float*)(v->GetColModel() + 4);
-        float wid = *(float*)(v->GetColModel() + 0xc) - *(float*)v->GetColModel();
+        float len2 = ((CColModel*)v->GetColModel())->m_vecMax.y - ((CColModel*)v->GetColModel())->m_vecMin.y;
+        float wid = ((CColModel*)v->GetColModel())->m_vecMax.x - ((CColModel*)v->GetColModel())->m_vecMin.x;
         float half = len2 * 0.5f;
-        float* m = (float*)v->m_matrix;
-        float off = half - *(float*)(v->GetColModel() + 0x10);
-        pos.x -= off * m[4];
-        pos.y -= m[5] * off;
+        CMatrix* m = v->m_matrix;
+        float off = half - ((CColModel*)v->GetColModel())->m_vecMax.y;
+        pos.x -= off * m->up.x;
+        pos.y -= m->up.y * off;
         float hw = (float)(0.5 * wid);
-        float* mm = (float*)v->m_matrix;
-        if (m[10] <= 0.0f)
-            StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[0], &pos, half * mm[4], mm[5] * half, -mm[0] * hw,
-                                    -mm[1] * hw, a, 0, 0, 0, 4.5f, 0, 1.0f, 0, 0);
+        CMatrix* mm = v->m_matrix;
+        if (m->at.z <= 0.0f)
+            StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[0], &pos, half * mm->up.x, mm->up.y * half,
+                                    -mm->right.x * hw, -mm->right.y * hw, a, 0, 0, 0, 4.5f, 0, 1.0f, 0, 0);
         else
-            StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[0], &pos, half * mm[4], mm[5] * half, hw * mm[0],
-                                    mm[1] * hw, a, 0, 0, 0, 4.5f, 0, 1.0f, 0, 0);
+            StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[0], &pos, half * mm->up.x, mm->up.y * half,
+                                    hw * mm->right.x, mm->right.y * hw, a, 0, 0, 0, 4.5f, 0, 1.0f, 0, 0);
     }
 }
 

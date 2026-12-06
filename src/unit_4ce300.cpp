@@ -25,6 +25,8 @@
 #include "VehicleUpgradeName.h"
 #include "ModelStores.h"
 #include "rw_api.h"
+#include "RpHAnimHierarchy.h"
+#include "RwMatrixWeights.h"
 void CompareName(int);                 // 0x8559f4
 extern float g_bfc538;                 // 0xbfc538
 void AddTxdRef(int);                   // 0x766060
@@ -647,12 +649,12 @@ void CClumpModelInfo::SetClump(int clumpArg) {
     geo = ((RpAtomic*)GetFirstAtomic((void*)clumpArg))->geometry;
     void* skin = RpSkinGeometryGetSkin(geo);
     for (int i = 0; i < geo->numVertices; i++) {
-        float* w = ((float*)RpSkinGetVertexBoneWeights((RpSkin *)skin)) + i * 4;
-        float sum = w[0] + w[1] + w[2] + w[3];
-        w[0] /= sum;
-        w[1] /= sum;
-        w[2] /= sum;
-        w[3] /= sum;
+        RwMatrixWeights* w = RpSkinGetVertexBoneWeights((RpSkin *)skin) + i;
+        float sum = w->w[0] + w->w[1] + w->w[2] + w->w[3];
+        w->w[0] /= sum;
+        w->w[1] /= sum;
+        w->w[2] /= sum;
+        w->w[3] /= sum;
     }
     *h = 0x3000;
 }
@@ -712,20 +714,20 @@ void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
     float* inv = gTmpMatrixA;
     float* m = gTmpMatrixB;
     col->AllocateData(0xc, 0, 0, 0, 0, false);
-    RwMatrixInvert((RwMatrix *)inv, (const RwMatrix *)((const float*)&((RpClump*)clump)->object.parent->modelling)); // the unit's RW declarations take float* (rw_api.h conflicts with them)
-    char* s = *(char**)(*(char**)&col->m_pColData + 8); // sic: ->m_pColData->m_pSpheres needs ColData.h, which loses 0x4d04f0 (MATCH LOST)
-    for (int i = 0; i < 12; i++, s += 0x14) {
+    RwMatrixInvert((RwMatrix *)inv, &((RpClump*)clump)->object.parent->modelling);
+    CColSphere* s = *(CColSphere**)(*(char**)&col->m_pColData + 8); // sic: ->m_pColData->m_pSpheres needs ColData.h, which loses 0x4d04f0 (MATCH LOST) // sic: ->m_pColData->m_pSpheres needs ColData.h, which loses 0x4d04f0 (MATCH LOST)
+    for (int i = 0; i < 12; i++, s += 1) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
         for (int k = 0; k < 16; k++)
             m[k] = inv[k];
         int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, e.bone);
-        RwMatrixTransform((RwMatrix *)m, (const RwMatrix *)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + idx * 0x40), (RwOpCombineType)1);
+        RwMatrixTransform((RwMatrix *)m, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx), (RwOpCombineType)1);
         RwV3dTransformPoints(&p, &p, 1, (const RwMatrix *)m);
-        *(CVector*)s = p;
-        *(float*)(s + 0xc) = e.radius;
-        s[0x10] = 0x3e;
-        s[0x11] = (char)e.piece;
+        s->m_center = p;
+        s->m_radius = e.radius;
+        s->m_Surface.m_nMaterial = 0x3e;
+        s->m_Surface.m_nPiece = (char)e.piece;
     }
     CVector c = {0.0f, 0.0f, 0.0f};
     col->m_boundSphere.Set(1.5f, c);
@@ -743,29 +745,29 @@ char* CPedModelInfo::AnimatePedColModelSkinned(RpClump* clump) {
         return (char*)m_pHitColModel;
     }
     CColModel* col = m_pHitColModel;
-    char* spheres = *reinterpret_cast<char**>((*(char**)&col->m_pColData) + 8); // sic: as above (0x4d04f0)
+    CColSphere* spheres = *reinterpret_cast<CColSphere**>((*(char**)&col->m_pColData) + 8); // sic: as above (0x4d04f0) // sic: as above (0x4d04f0)
     void* hierarchy = GetAnimHierarchyFromSkinClump(clump);
     float* inverse = gTmpMatrixA;
     float* combined = gTmpMatrixB;
     RwFrame* frame = clump->object.parent;
-    RwMatrixInvert((RwMatrix *)inverse, (const RwMatrix *)((const float*)&frame->modelling));
+    RwMatrixInvert((RwMatrix *)inverse, (const RwMatrix *)&frame->modelling);
     for (int i = 0; i < 12; ++i) {
         const PedHitSphere& sphere = gPedHitSpheres_9162f4[i];
         CVector point = {sphere.x, sphere.y, sphere.z};
         for (int k = 0; k < 16; ++k)
             combined[k] = inverse[k];
         int index = RpHAnimIDGetIndex((RpHAnimHierarchy *)hierarchy, sphere.bone);
-        RwMatrixTransform((RwMatrix *)combined, (const RwMatrix *)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy)) + index * 0x40), (RwOpCombineType)1);
+        RwMatrixTransform((RwMatrix *)combined, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy) + index), (RwOpCombineType)1);
         RwV3dTransformPoints(&point, &point, 1, (const RwMatrix *)combined);
-        *reinterpret_cast<CVector*>(spheres + i * 0x14) = point;
+        spheres[i].m_center = point;
     }
     CVector centre = {0.0f, 0.0f, 0.0f};
     for (int k = 0; k < 16; ++k)
         combined[k] = inverse[k];
     int spine = RpHAnimIDGetIndex((RpHAnimHierarchy *)hierarchy, 3);
-    RwMatrixTransform((RwMatrix *)combined, (const RwMatrix *)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy)) + spine * 0x40), (RwOpCombineType)1);
+    RwMatrixTransform((RwMatrix *)combined, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy) + spine), (RwOpCombineType)1);
     RwV3dTransformPoints(&centre, &centre, 1, (const RwMatrix *)combined);
-    reinterpret_cast<CColSphere*>((char*)col + 0x18)->Set(1.5f, centre);
+    col->m_boundSphere.Set(1.5f, centre);
     const CVector extent = {1.2f, 1.2f, 1.2f};
     {
         CVector lo = centre - extent, hi = centre + extent;
@@ -786,12 +788,12 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(RwObject* clump) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
         int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, e.bone);
-        RwV3dTransformPoints(&p, &p, 1, (const RwMatrix *)((float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + idx * 0x40)));
-        *(CVector*)(*(char**)(data + 8) + i * 0x14) = p;
+        RwV3dTransformPoints(&p, &p, 1, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx));
+        (*(CColSphere**)(data + 8))[i].m_center = p;
     }
     CVector c = {0.0f, 0.0f, 0.0f};
     int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, 3);
-    RwV3dTransformPoints(&c, &c, 1, (const RwMatrix *)((float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + idx * 0x40)));
+    RwV3dTransformPoints(&c, &c, 1, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx));
     (&m_pHitColModel->m_boundSphere)->Set(1.5f, c);
     CVector mx = {(float)(c.x + 1.2000000476837158), (float)(c.y + 1.2000000476837158), (float)(c.z + 1.2000000476837158)};
     CVector mn = {(float)(c.x - 1.2000000476837158), (float)(c.y - 1.2000000476837158), (float)(c.z - 1.2000000476837158)};
@@ -822,18 +824,18 @@ char* CClumpModelInfo::CreateInstance() {
         return 0;
     AddRef();
     RwObject* c = (RwObject*)RpClumpClone((RpClump *)this->m_pRwObject);
-    RpAtomic* a = (RpAtomic*)GetFirstAtomic(((char*)c));
+    RpAtomic* a = (RpAtomic*)GetFirstAtomic(c);
     if (a && RpSkinGeometryGetSkin(a->geometry) && !(this->m_nFlags & 0x200)) {
-        int* h = (int*)GetAnimHierarchyFromClump(((char*)c));
+        RpHAnimHierarchy* h = (RpHAnimHierarchy*)GetAnimHierarchyFromClump(c);
         RpClumpForAllAtomics((RpClump *)c, (RpAtomicCallBack)SetAtomicHierarchyCB_4cef30, h);
-        RtAnimInterpolatorSetCurrentAnim((RtAnimInterpolator *)((void*)h[8]), (RtAnimAnimation *)(CreateRtAnimation(h)));
-        *h = 0x3000;
+        RtAnimInterpolatorSetCurrentAnim(h->currentAnim, (RtAnimAnimation *)(CreateRtAnimation(h)));
+        h->flags = 0x3000;
     }
     if (this->m_nFlags & 0x100) {
         InitClumpAnimData(c);
         CAnimBlendHierarchy* an = CAnimManager::GetAnimation((unsigned)this->m_nKey, &gAnimBlocks[self->m_nAnimFileIndex]);
         if (an)
-            CAnimManager::BlendAnimation(((char*)c), an, 2, 1.0f);
+            CAnimManager::BlendAnimation(c, an, 2, 1.0f);
     }
     RemoveRef();
     return (char*)c;
@@ -1152,7 +1154,7 @@ void* SwapAtomicCB_4d0f40(RpAtomic* atomic, char*** data) {
     RpClumpRemoveAtomic(otherClump, (RpAtomic *)other);
     RpClumpAddAtomic(clump, (RpAtomic *)other);
     (*data)++;
-    return (char*)atomic;
+    return atomic;
 }
 
 // rw callback: searches the frame tree for the frame named data[0] (case-insensitive), into data[1]

@@ -44,6 +44,7 @@ extern float g_8a23dc;  // 0x8a23dc
 extern float g_ca5024;  // 0xca5024
 
 extern int g_ca4744[];    // 0xca4744 sounds by (+0x24, +0x25)
+extern float g_ca4944[];  // 0xca4944 table of 0x88-byte rows; the fight reads the first float of the row
 // 0x63cd20
 // Draft: the object branch (ApplyForce on obj, vcall slot 4 + 0x5537f0) is transcribed from the asm;
 // the sound index and tail calls use field_24/field_25 of this and the ped's weapon table (stride 28).
@@ -71,9 +72,9 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     int weapon = ped->m_weapons[idx].type;
     Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
     idx = ped->m_currentWeaponSlot;
-    if (ped->m_weapons[idx].type == 9) Func_4f1c70((char*)ped + 0x394, 0x9b);
+    if (ped->m_weapons[idx].type == 9) Func_4f1c70(&ped->m_weaponAudio, 0x9b);
     int sound = g_ca4744[this->field_25 + this->m_nComboSet * 0x22];
-    Func_4ed9e0((char*)ped + 0x138, sound, 0.0f, 1.0f, obj, b, 0, 0);
+    Func_4ed9e0(&ped->m_audio, sound, 0.0f, 1.0f, obj, b, 0, 0);
     gFx.Func_4a5cc0(pos, &n, 4);
     (void)a;
 }
@@ -102,13 +103,13 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     if (!Func_54d790()) return false;
     CPed* ped_c = ped;
     CVector origin = {0.0f, 0.0f, 0.0f};
-    float row = *(float*)(0xca4944 + (this->m_nComboSet - 4) * 0x88);
+    float row = g_ca4944[(this->m_nComboSet - 4) * 0x22];
     float reachLo = (float)(g_8a1fc0 + (row + g_ca5024)); // [ebp-0x18]
     float reachHi = (float)((row + g_ca5024) + g_8a2238); // [ebp-0x10]
     CEntity* target = this->m_pTargetEntity;
 
     if (target) {
-        if ((*((unsigned char*)target + 0x36) & 7) != 3) { // 3: a ped; the rest of the use is CPed fields
+        if ((target->m_typeStatus & 7) != 3) { // 3: a ped; the rest of the use is CPed fields
             return target == ((ped->m_standingOnEntity));
         }
         GetBonePosition(target, &origin, 3, 0);
@@ -119,7 +120,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
                 reachHi = (float)(reachHi - g_8a2238);
             }
         }
-        char* e = (char*)GetSimplestActiveTask((char*)((CPed*)target)->m_intelligence + 4);
+        char* e = (char*)GetSimplestActiveTask(&((CPed*)target)->m_intelligence->m_TaskMgr);
         if (e && *(char**)(e + 0x14)) { // unsure: vcall slot 4 == 0xcf part omitted
             char* inner = *(char**)(e + 0x14);
             float a = *(float*)(e + 0x20);
@@ -149,7 +150,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
         return true;
     }
     CEntity* t2 = ped->m_standingOnEntity;
-    if (t2 && (*((unsigned char*)t2 + 0x36) & 7) == 2 && ((CVehicle*)t2)->m_nVehicleType == 0) return true;
+    if (t2 && (t2->m_typeStatus & 7) == 2 && ((CVehicle*)t2)->m_nVehicleType == 0) return true;
     return false;
 }
 

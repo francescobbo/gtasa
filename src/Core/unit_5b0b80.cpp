@@ -1176,7 +1176,7 @@ void* CrossProduct(float*, float*, float*); // 0x5b3220
 // CCompressedMatrix::Decompress (CompressedMatrix.h)
 // 0x5b1c60
 void CCompressedMatrix::Decompress(CMatrix* m) {
-    float* param_2 = (float*)m;
+    float* param_2 = &m->right.x;
     float* pfVar2;
     unsigned char local_20[12];
     float local_14;

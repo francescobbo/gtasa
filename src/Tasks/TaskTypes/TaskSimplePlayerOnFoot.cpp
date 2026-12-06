@@ -198,13 +198,13 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
         char mode = 0;
         CEntity* tgt = 0;
         bool b8 = false;
-        void* assoc;
+        CAnimBlendAssociation* assoc;
         if (!ped->field_71c && !pad->GetTarget() && !tm->GetTaskSecondary(0)) {
             if (pad->MeleeAttackJustDown(0))
                 mode = 0xb;
             assoc = GetAssociation(ped->m_rwObject, 0x15b);
             if (assoc)
-                *(float*)((char*)assoc + 0x18) = -2.0f;
+                assoc->blendAmount = -2.0f;
             if (!mode)
                 goto melee_idle;
             goto melee_task; // (mode 0x13 here would start the stealth kill; it cannot be set)
@@ -220,20 +220,20 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
         }
         if (tgt && pad->GetTarget() && pd->m_fMoveBlendRatio < (double)1.9f && ped->m_nMoveState != 7 && !tm->GetTaskSecondary(0) && info->animGroup && gAnimAssocGroups[info->animGroup].block && gAnimAssocGroups[info->animGroup].block->isLoaded && intel->TestForStealthKill(tgt, 0)) {
             if ((ped->m_nPedFlags & 0x4000000) && intel->GetTaskDuck(1) && ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->IsTaskInUseByOtherTasks())
-                assoc = GetAnimHierarchy(ped->m_rwObject);
+                assoc = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject);
             else
                 assoc = CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, 0x15b, 8.0f);
         } else {
             assoc = GetAssociation(ped->m_rwObject, 0x15b);
             if (assoc)
-                *(float*)((char*)assoc + 0x18) = -2.0f;
+                assoc->blendAmount = -2.0f;
         }
         if (ped->field_71c || pad->GetTarget())
             b8 = true;
         {
             char c = pad->MeleeAttackJustDown(b8);
             if (c && assoc) {
-                float blend = *(float*)((char*)assoc + 0x18);
+                float blend = assoc->blendAmount;
                 if (0.5f < blend && tgt && intel->TestForStealthKill(tgt, 1)) {
                     // the stealth kill
                     void* m = CTask::operator new(0x20);
@@ -712,7 +712,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPed* p) {
         return;
     CPad* pad = ped->GetPad();
     float lx = 0.0f, ly = 0.0f;
-    bool onFootTask = (*(unsigned*)(*(char**)((char*)t + 0x30) + 0x18) >> 2 & 1) == 0;
+    bool onFootTask = (((CTaskSimpleUseGun*)t)->field_30->flags >> 2 & 1) == 0;
     if (!onFootTask || IsOtherPlayerPed(ped)) {
         lx = (float)pad->Func_550650();
         ly = (float)pad->Func_550700();
@@ -768,8 +768,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
     } else {
         speed = 0.0f;
     }
-    CTask* st = sec;
-    if (((char*)st)[0x18] == 0 && ((char*)st)[0x19] == 0) {
+    CTaskSimpleDuck* st = (CTaskSimpleDuck*)sec; // the secondary duck task (its field_18 holds the duck flags)
+    if (st->field_18[0] == 0 && st->field_18[1] == 0) {
         float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0, 0, -sx, sy) - g_bfc598);
         float s = sinf(h), c = cosf(h);
         float outX = -s * speed, outY = c * speed;
@@ -835,7 +835,7 @@ weapon:
         CEntity* v = ped->m_standingOnEntity;
         if (!v || !(((CPhysical*)v)->m_physicalFlags & 4) || (((CPhysical*)v)->m_physicalFlags & 8)) {
             CPedIntelligence* in = ped->GetIntelligence();
-            if (!in->GetTaskHold(0) || !*(int*)((char*)in->GetTaskHold(0) + 0x38)) {
+            if (!in->GetTaskHold(0) || !((CTaskSimpleHoldEntity*)in->GetTaskHold(0))->m_pAnimBlendAssociation) {
                 CAnimBlendAssocGroup* g = &gAnimAssocGroups[ped->m_animGroup];
                 if (!ped->m_playerData->m_bPlayerSprintDisabled && !gSurfaceInfos.Func_577010(ped->m_nContactSurface) && g->GetAnimation(1)->hier != g->GetAnimation(2)->hier) {
                     if (((CPlayerPed*)ped)->Func_6272f0(0) >= g_8a1dcc)
@@ -880,7 +880,7 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(CPed* p) {
     bool b = ped->m_nMoveState >= 4;
     if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) {
         CPedIntelligence* in = ped->GetIntelligence();
-        if (in->GetTaskFighting() && ((char*)in->GetTaskFighting())[0x25] == 4)
+        if (in->GetTaskFighting() && ((CTaskSimpleFight*)in->GetTaskFighting())->field_25 == 4)
             b = true;
     }
     ped->SetMoveState(1);
@@ -889,7 +889,7 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(CPed* p) {
         PlayerControlDucked(ped);
     else if (in->GetTaskFighting() && !b)
         Func_6b4150(ped);
-    else if (in->GetTaskUseGun() && *(int*)((char*)in->GetTaskUseGun() + 0x30) && !((*(unsigned*)(*(char**)((char*)in->GetTaskUseGun() + 0x30) + 0x18) >> 1) & 1))
+    else if (in->GetTaskUseGun() && ((CTaskSimpleUseGun*)in->GetTaskUseGun())->field_30 && !((((CTaskSimpleUseGun*)in->GetTaskUseGun())->field_30->flags >> 1) & 1))
         PlayerControlZeldaWeapon(ped);
     else
         PlayerControlZelda(ped, 0);

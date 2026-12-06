@@ -13,6 +13,7 @@
 #include "ColTriangle.h"
 #include "ColSphere.h"
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "CDamageAtomicModelInfo.h"
 #include "CarGenerator.h"
 #include "FileCarGenerator.h"
@@ -230,7 +231,7 @@ bool LoadClumpFromStream_547360(void* s, int id) {
             return false;
         mi->SetClump((int)(intptr_t)c);
         if (id == 0x1fc)
-            *((char*)mi + 0x4c) = 2;
+            ((CVehicleModelInfo*)mi)->m_nNumDoors = 2; // id 0x1fc (508) is a vehicle model: the +0x4c door count
         return true;
     }
     RpClump* clump = RpClumpCreate();
@@ -420,7 +421,7 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
     if (numVertices > 0) {
         d->m_pVertices = RwMalloc(numVertices * 6, 0);
         for (int off = 0; numVertices != 0; numVertices--, off += 6, r += 3) {
-            short* v = (short*)((char*)d->m_pVertices + off);
+            short* v = (short*)d->m_pVertices + off / 2;
             v[0] = (short)(*(float*)&r[0] * 128.0);
             v[1] = (short)(*(float*)&r[1] * 128.0);
             v[2] = (short)(*(float*)&r[2] * 128.0);
@@ -432,12 +433,12 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
         d->m_pTriangles = (CColTriangle*)RwMalloc(d->m_nNumTriangles * 8, 0);
         int i;
         for (i = 0; i < d->m_nNumTriangles; i++) {
-            short* f = (short*)&d->m_pTriangles[i];
-            f[0] = (short)r[0];
-            f[1] = (short)r[1];
-            f[2] = (short)r[2];
-            ((char*)f)[6] = (char)r[3];
-            ((char*)f)[7] = ((char*)r)[0xf];
+            CColTriangle* f = &d->m_pTriangles[i];
+            f->m_vertices[0] = (short)r[0];
+            f->m_vertices[1] = (short)r[1];
+            f->m_vertices[2] = (short)r[2];
+            f->m_nMaterial = (char)r[3];
+            f->m_nLighting = ((char*)r)[0xf];
             r += 4;
         }
         d->m_nNumTriangles = (short)i;

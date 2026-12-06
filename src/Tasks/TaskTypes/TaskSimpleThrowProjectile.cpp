@@ -12,7 +12,7 @@ void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, the defau
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 int RpHAnimIDGetIndex(void* hier, int tag);                                        // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* hier);                                  // 0x7f9920 (the hierarchy's matrices, 0x40 each)
+RwMatrix* RpHAnimHierarchyGetMatrixArray(void* h);                                 // 0x7f9920 bone matrices
 void RwV3dTransformPoints(CVector* out, const CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
 bool VectorsDiffer(const CVector* a, const CVector* b);                            // 0x46fd70
 static inline CVector* EntityPos(void* e) {
@@ -111,7 +111,7 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed* p) {
     v.z = wi->m_vecFireOffset.z;
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     int bone = RpHAnimIDGetIndex(hier, ped->m_apBones[24]->nodeId);
-    RwV3dTransformPoints(&v, &v, 1, (RwMatrix_fx*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
+    RwV3dTransformPoints(&v, &v, 1, &RpHAnimHierarchyGetMatrixArray(hier)[bone]);
     CVector zero = {0.0f, 0.0f, 0.0f};
     CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
     w->Func_775590(ped, &v, &v, 0, VectorsDiffer(&m_TargetPos, &zero) ? &m_TargetPos : 0, 0);

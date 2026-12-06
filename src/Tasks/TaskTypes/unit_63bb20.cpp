@@ -9,6 +9,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "events/EventClasses.h"
 #include "Ped.h"
+#include "PedStats.h"
 #include "PedIntelligence.h"
 #include "FxManager.h"
 #include "Vector.h"
@@ -200,7 +201,7 @@ long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
             return (long double)(local_8 * (float)1.5);
         }
         if (iVar2 == 0) {
-            local_8 = *(float*)(*(int*)((intptr_t)(void*)param_2 + 0x59c) + 0x28) * local_8;
+            local_8 = ((CPedStat*)param_2->m_pedStats)->m_fAttackStrength * local_8;
         }
         return (long double)local_8;
     }

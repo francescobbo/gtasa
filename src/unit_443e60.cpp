@@ -897,13 +897,13 @@ void UpdateTerritoryUnderControlPercentage() {
 // 0x446e80
 bool IsZoneInfoListed(CZoneInfo* zi) {
     if (g_9e2631)
-        return (char*)zi == ((char(*)[0x11])&gZoneInfos)[g_9147a8_446];
+        return zi == &gZoneInfos[g_9147a8_446];
     int n = g_9e2634;
     if (n) {
         int i = 0;
         if (n > 0) {
             do {
-                if ((char*)zi == ((char(*)[0x11])&gZoneInfos)[*(unsigned short*)gZones[g_9e2608_446[i]]])
+                if (zi == &gZoneInfos[*(unsigned short*)gZones[g_9e2608_446[i]]])
                     return true;
                 i++;
             } while (i < n);
@@ -928,7 +928,7 @@ void AddGangWarZone(int zone) {
 }
 
 void ClearBlip(int type, int handle);     // 0x5a52d0
-CTask* GetWanderTaskByPedType(char* ped); // 0x69ece0
+CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 int GetPedDecisionMaker(int pedType);     // 0x625370 (address of 0x14 bytes)
 // mission peds (+0x474 bit 12) become random peds (blip removed; with wander, a wander task and their type's
 // decision maker); with blips, the blips of flagged (bit 13) peds go too; returns the count
@@ -940,7 +940,7 @@ int ReleasePedsInAttackWave(char blips, char wander) {
         i--;
         CPed* p = 0;
         if (!pool->flags[i].free) {
-            p = (CPed*)(((char*)pool->objects) + i * 0x7c4);
+            p = &pool->objects[i];
             if (p && (p->field_474 & 0x1000)) {
                 p->field_474 &= ~0x1000u;
                 p->SetCharCreatedBy(1);
@@ -949,16 +949,16 @@ int ReleasePedsInAttackWave(char blips, char wander) {
                 ClearBlip(2, ((unsigned char*)gPedPool->flags)[idx] + (idx << 8));
                 p->field_474 &= ~0x2000u;
                 if (wander) {
-                    CEventScriptCommand ev(3, GetWanderTaskByPedType(((char*)p)), false);
+                    CEventScriptCommand ev(3, GetWanderTaskByPedType(p), false);
                     p->m_intelligence->GetEventGroup()->Add(&ev, 0);
                     char* dm = (char*)GetPedDecisionMaker(p->m_pedType);
-                    memcpy((char*)p + 0x4e0, dm, 0x14);
+                    memcpy(&p->m_acquaintance, dm, 0x14);
                 }
             }
         }
         if (blips && p && (p->field_474 & 0x2000)) {
-            int idx = (int)((char*)p - ((char*)gPedPool->objects)) / 0x7c4;
-            ClearBlip(2, ((unsigned char*)gPedPool->flags)[idx] + (idx << 8));
+            int idx = gPedPool->GetIndex(p);
+            ClearBlip(2, gPedPool->GetFlagsByte(idx) + (idx << 8));
             p->field_474 &= ~0x2000u;
         }
     }
@@ -1392,27 +1392,27 @@ void Func_4456e0(char param_1) {
         puVar4 = puVar5;
     } while ((intptr_t)puVar5 < (intptr_t)(gSavedWeapons + 13));
     if (param_1 != '\0') {
-        iVar3 = 0;
+        iVar3 = 0; // weapon slot 0..12 (CWeapon is 0x1c bytes; m_weapons at +0x5a0)
         do {
             pvVar1 = FindPlayerPed((int)(0));
-            if (*(int*)((intptr_t)(void*)pvVar1 + iVar3 + 0x5a0) != 0) {
+            if (((CPed*)pvVar1)->m_weapons[iVar3].type != 0) {
                 iVar9 = 1;
                 pvVar1 = FindPlayerPed((int)(0));
-                iVar8 = *(int*)((intptr_t)(void*)pvVar1 + iVar3 + 0x5ac);
+                iVar8 = ((CPed*)pvVar1)->m_weapons[iVar3].total;
                 pvVar1 = FindPlayerPed((int)(0));
-                iVar7 = *(int*)((intptr_t)(void*)pvVar1 + iVar3 + 0x5a0);
+                iVar7 = ((CPed*)pvVar1)->m_weapons[iVar3].type;
                 pvVar1 = FindPlayerPed((int)(1));
                 ((CPed*)(pvVar1))->GiveWeapon((int)(iVar9), (int)(iVar7), (int)(iVar8));
             }
-            iVar3 = iVar3 + 0x1c;
-        } while (iVar3 < 0x16c);
+            iVar3 = iVar3 + 1;
+        } while (iVar3 < 13);
         pvVar1 = FindPlayerPed((int)(0));
         ((pvVar1))->PickWeaponAllowedFor2Player();
         pvVar1 = FindPlayerPed((int)(0));
-        iVar3 = *(int*)((intptr_t)(void*)pvVar1 + 0x480);
+        CPlayerPedData* src = ((CPed*)pvVar1)->m_playerData;
         pvVar1 = FindPlayerPed((int)(1));
-        unsigned char* dst = (unsigned char*)*(int*)((intptr_t)(void*)pvVar1 + 0x480);
-        dst[0x20] = *(unsigned char*)(iVar3 + 0x20);
+        CPlayerPedData* dst = ((CPed*)pvVar1)->m_playerData;
+        dst->m_nChosenWeapon = src->m_nChosenWeapon;
     }
     return;
 }
@@ -1641,16 +1641,16 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
     ped[0x1d4] = 0;
     *(float*)&ped[0x150] = (float)maxHealth;
     ped[0x152] = 0;
-    *(unsigned char*)(ped[0x120] + 0x40) = 0;
-    *(unsigned char*)(ped[0x120] + 0x41) = 0;
+    ((CPed*)ped)->m_playerData->m_nDrunkenness = 0;
+    ((CPed*)ped)->m_playerData->m_nFadeDrunkenness = 0;
     Func_73b830(); // a free function (no this): the view only left the ped in ecx
-    *(unsigned char*)(ped[0x120] + 0x42) = 0;
+    ((CPed*)ped)->m_playerData->m_nDrugLevel = 0;
     ((CPlayerPed*)ped)->ClearAdrenaline();
     ((CPlayerPed*)ped)->ResetSprintEnergy();
-    unsigned char* fire = (unsigned char*)ped[0x1cc];
+    CFire* fire = ((CPed*)ped)->field_730;
     if (fire != 0) {
-        *fire &= 0xfd;
-        ((CFire*)fire)->Func_549220();
+        fire->field_0 &= 0xfd;
+        fire->Func_549220();
         ped[0x1cc] = 0;
     }
     ((CPed*)ped)->m_audio.TurnOffJetPack(); // this = ped + 0x138
@@ -2166,13 +2166,13 @@ bool CreateAttackWave(int difficulty, int wave) {
                         newPed->m_nWeaponAccuracy = (unsigned char)(int)(g_9e2620_d * (float)25.0 + (float)70.0);
                         newPed->m_fMaxHealth = 1.2e+02f;
                         newPed->m_fHealth = 1.2e+02f;
-                        int poolIdx = (int)((char*)newPed - ((char*)gPedPool->objects)) / 0x7c4;
+                        int poolIdx = gPedPool->GetIndex(newPed);
                         unsigned int color =
                             (((unsigned int)g_944164_d[curGang] << 24) |
                              ((unsigned int)g_944170_d[curGang] << 16) |
                              ((unsigned int)g_94417c_d[curGang] << 8) |
                              0xffu);
-                        int blip = SetEntityBlip(2, (int)((unsigned char*)gPedPool->flags)[poolIdx] + (poolIdx << 8), color, 2, "CODEGW2");
+                        int blip = SetEntityBlip(2, (int)gPedPool->GetFlagsByte(poolIdx) + (poolIdx << 8), color, 2, "CODEGW2");
                         ChangeBlipScale(blip, 2);
                         ChangeBlipColour(blip, color);
                         spawnedAny = true;
@@ -2228,13 +2228,13 @@ bool CreateAttackWave(int difficulty, int wave) {
                         }
                     }
                     CPed* driver = g_9e25c8_d->m_driver;
-                    int poolIdx = (int)((char*)driver - ((char*)gPedPool->objects)) / 0x7c4;
+                    int poolIdx = gPedPool->GetIndex(driver);
                     unsigned int color =
                         (((unsigned int)g_944164_d[curGang] << 24) |
                          ((unsigned int)g_944170_d[curGang] << 16) |
                          ((unsigned int)g_94417c_d[curGang] << 8) |
                          0xffu);
-                    int blip = SetEntityBlip(2, (int)((unsigned char*)gPedPool->flags)[poolIdx] + (poolIdx << 8), color, 2, "CODEGW3");
+                    int blip = SetEntityBlip(2, (int)gPedPool->GetFlagsByte(poolIdx) + (poolIdx << 8), color, 2, "CODEGW3");
                     ChangeBlipScale(blip, 3);
                     ChangeBlipColour(blip, color);
                     driver->field_474 |= 0x2000u;
@@ -2316,13 +2316,13 @@ bool CreateDefendingGroup() {
             ((CPed*)newPed)->SetPendingWeapon(weap, 5000);
             ((CPed*)newPed)->SetCurrentWeapon(weap);
             newPed->field_474 |= 0x3000u;
-            int poolIdx = (int)((char*)newPed - ((char*)gPedPool->objects)) / 0x7c4;
+            int poolIdx = gPedPool->GetIndex(newPed);
             unsigned int color =
                 (((unsigned int)g_944164_d[g_9e2624_446] << 24) |
                  ((unsigned int)g_944170_d[g_9e2624_446] << 16) |
                  ((unsigned int)g_94417c_d[g_9e2624_446] << 8) |
                  0xffu);
-            int blip = SetEntityBlip(2, (int)((unsigned char*)gPedPool->flags)[poolIdx] + (poolIdx << 8), color, 2, "CODEGW3");
+            int blip = SetEntityBlip(2, (int)gPedPool->GetFlagsByte(poolIdx) + (poolIdx << 8), color, 2, "CODEGW3");
             ChangeBlipScale(blip, 2);
             ChangeBlipColour(blip, color);
         }
@@ -2346,13 +2346,10 @@ bool CreateDefendingGroup() {
                 CVector dir = {cPos.y - nodePos.y, nodePos.x - cPos.x, 0.0f};
                 dir.Normalise();
                 CVehicle* veh = CreateCar(carModel, cPos.x, cPos.y, cPos.z, 0);
-                float* mat = (float*)veh->m_matrix;
-                mat[4] = dir.x;
-                mat[5] = dir.y;
-                mat[6] = dir.z;
-                mat[0] = dir.y;
-                mat[1] = -dir.x;
-                mat[2] = 0.0f;
+                veh->m_matrix->up = dir;
+                veh->m_matrix->right.x = dir.y;
+                veh->m_matrix->right.y = -dir.x;
+                veh->m_matrix->right.z = 0.0f;
                 ((CAutomobile*)veh)->AutomobileSetup();
                 veh->m_vehicleFlagBytes[0] &= 0xf7;
                 veh->SetVehicleCreatedBy(2);
@@ -2469,7 +2466,7 @@ void StartOffensiveGangWar() {
     g_9e2648_d = *p;
     CZoneInfo* info = (CZoneInfo*)GetZoneInfo(&g_9e2648_d, &g_9e2628_4495);
     g_9e2620_d = g_9e263c;
-    g_9e262c_d = (unsigned char*)info;
+    g_9e262c_d = info->GangStrength; // the record's bytes (the g_9e262c_d users index them up to 0xf)
     if (!IsZoneInfoListed(info)) {
         g_9e25fc = 0.0f;
         return;
@@ -2479,7 +2476,7 @@ void StartOffensiveGangWar() {
     unsigned int best2 = 0;
     for (int i = 0; i < 10; i++) {
         if (i != 1) {
-            unsigned int val = ((unsigned char*)info)[i];
+            unsigned int val = info->GangStrength[i];
             totalRival += (int)val;
             if (val > best1) {
                 g_9e25f0_d = g_9e2624_446;

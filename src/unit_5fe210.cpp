@@ -10,7 +10,7 @@
 void CPed::Func_604ce0(float param_2) {
     CPed* param_1 = this;
     unsigned char bVar1;
-    unsigned int* pvVar2;
+    CWeaponInfo* pvVar2;
 
     this->field_73c = param_2;
     this->m_nPedFlags = this->m_nPedFlags & 0xffffffdf | 0x10;
@@ -23,8 +23,8 @@ void CPed::Func_604ce0(float param_2) {
         this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffb;
     }
     bVar1 = this->GetWeaponSkill((int)(param_1->m_weapons[this->m_currentWeaponSlot].type));
-    pvVar2 = (unsigned int*)GetWeaponInfo_7771e0((int)(param_1->m_weapons[this->m_currentWeaponSlot].type), (char)(bVar1));
-    bool bFlag = (bool)((pvVar2[6] >> 1) & 1);
+    pvVar2 = GetWeaponInfo_7771e0((int)(param_1->m_weapons[this->m_currentWeaponSlot].type), (char)(bVar1));
+    bool bFlag = (bool)((pvVar2->flags >> 1) & 1);
     if (bFlag) {
         this->m_member50c.m_flags = this->m_member50c.m_flags | 4;
         return;
@@ -127,11 +127,11 @@ void CPed::DetachFromEntity() {
     if (this->m_pedState == 0x36) {
         this->m_ignoredCollisionEntity = pvVar4;
         fVar2 = (float)g_8a1de8;
-        if (*(int*)((intptr_t)(void*)pvVar4 + 0x14) == 0) {
+        if (pvVar4->m_matrix == 0) {
             pvVar4->AllocateMatrix();
-            pvVar4->m_placement.UpdateMatrix((CMatrix*)(*(void**)((intptr_t)(void*)pvVar4 + 0x14)));
+            pvVar4->m_placement.UpdateMatrix((CMatrix*)pvVar4->m_matrix);
         }
-        iVar1 = *(int*)((intptr_t)(void*)pvVar4 + 0x14);
+        iVar1 = (intptr_t)pvVar4->m_matrix;
         fVar3 = (float)gBranchDraft_8a3520;
         (gta_missing_at(0x6043c3, "unwritten call in bulk reconstruction"));
         this->m_nPedFlags = this->m_nPedFlags & 0xfffffffe;
@@ -139,13 +139,13 @@ void CPed::DetachFromEntity() {
     }
     if (this->m_pedState != 0x37) {
         CAnimManager::BlendAnimation((void*)(this->m_rwObject),(int)(this->m_animGroup), (int)(3), (float)(gBranchDraft_8b6e88));
-        *(unsigned int*)(((int)(intptr_t)param_1) + 0x1c) = *(unsigned int*)(((int)(intptr_t)param_1) + 0x1c) | 1;
+        this->m_flags = this->m_flags | 1;
         if (this->m_nSavedWeapon != 0x37) {
-            *(unsigned int*)(((int)(intptr_t)param_1) + 0x5a8 + this->m_currentWeaponSlot * 0x1c) = 0;
-            *(unsigned int*)(((int)(intptr_t)param_1) + 0x5ac + this->m_currentWeaponSlot * 0x1c) = 0;
-            pvVar4 = (CEntity*)GetWeaponInfo_7771e0((int)(this->m_nSavedWeapon), (char)('\x01'));
-            this->SetCurrentWeaponSlot(*(int*)((intptr_t)(void*)pvVar4 + 0x14));
-            *(unsigned int*)(((int)(intptr_t)param_1) + 0x5ac + this->m_currentWeaponSlot * 0x1c) =
+            this->m_weapons[this->m_currentWeaponSlot].inClip = 0;
+            this->m_weapons[this->m_currentWeaponSlot].total = 0;
+            CWeaponInfo* pWeaponInfo = GetWeaponInfo_7771e0((int)(this->m_nSavedWeapon), (char)('\x01'));
+            this->SetCurrentWeaponSlot(pWeaponInfo->slot);
+            this->m_weapons[this->m_currentWeaponSlot].total =
                 this->field_784;
             this->m_nSavedWeapon = 0x37;
         }

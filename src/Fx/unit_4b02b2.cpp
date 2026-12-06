@@ -7,6 +7,7 @@
 #include "RwGlobals.h"
 #include "FxManager.h"
 #include "rw_api.h"
+#include "RwCamera.h"
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // units.txt row 0x4b02b2-0x4b1330: the effects list helpers and the effects manager (include/Fx.h).
 // Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
@@ -44,11 +45,13 @@ void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
     m_frustum.m_sphere.m_centre.z = at->z * r + pos->z;
     m_frustum.m_sphere.m_radius = r;
     for (int i = 0; i < 4; i++) {
-        float* p = (float*)((char*)cam + 0xbc + i * 0x14); // RwFrustumPlane: normal, distance, closest x/y/z
-        m_frustum.m_planes[i].m_normal.x = p[0];
-        m_frustum.m_planes[i].m_normal.y = p[1];
-        m_frustum.m_planes[i].m_normal.z = p[2];
-        m_frustum.m_planes[i].m_dist = p[3];
+        // RwFrustumPlane: normal, distance, closest x/y/z. Planes 2..5 of the camera (+0xbc + i * 0x14);
+        // RwCamera_fx is the prefix of RwCamera (RwCamera.h), so the frustum planes are reached through it.
+        RwFrustumPlane* p = &((RwCamera*)cam)->frustumPlanes[i + 2];
+        m_frustum.m_planes[i].m_normal.x = p->plane.normal.x;
+        m_frustum.m_planes[i].m_normal.y = p->plane.normal.y;
+        m_frustum.m_planes[i].m_normal.z = p->plane.normal.z;
+        m_frustum.m_planes[i].m_dist = p->plane.distance;
     }
 }
 
@@ -139,30 +142,30 @@ bool CFxManager::ShouldCreate(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* 
 CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds) {
     if (!bp)
         return 0;
-    float* m = (float*)FxRwMatrixCreate();
-    m[10] = 1.0f;
-    m[5] = 1.0f;
-    *(unsigned*)&m[3] |= 0x20003;
-    m[0] = 1.0f;
-    m[4] = 0.0f;
-    m[2] = 0.0f;
-    m[1] = 0.0f;
-    m[9] = 0.0f;
-    m[8] = 0.0f;
-    m[6] = 0.0f;
-    m[14] = 0.0f;
-    m[13] = 0.0f;
-    m[12] = 0.0f;
-    m[12] = pos->x;
-    m[13] = pos->y;
-    m[14] = pos->z;
-    RwMatrixUpdate((RwMatrix_fx*)m);
-    if (!ShouldCreate(bp, (RwMatrix_fx*)m, parent, ignoreBounds)) {
+    RwMatrix_fx* m = FxRwMatrixCreate();
+    m->at.z = 1.0f;
+    m->up.y = 1.0f;
+    m->flags |= 0x20003;
+    m->right.x = 1.0f;
+    m->up.x = 0.0f;
+    m->right.z = 0.0f;
+    m->right.y = 0.0f;
+    m->at.y = 0.0f;
+    m->at.x = 0.0f;
+    m->up.z = 0.0f;
+    m->pos.z = 0.0f;
+    m->pos.y = 0.0f;
+    m->pos.x = 0.0f;
+    m->pos.x = pos->x;
+    m->pos.y = pos->y;
+    m->pos.z = pos->z;
+    RwMatrixUpdate(m);
+    if (!ShouldCreate(bp, m, parent, ignoreBounds)) {
         m_numMatrices--;
         return 0;
     }
     CFxSystem* sys = new CFxSystem;
-    sys->Init(bp, (RwMatrix_fx*)m, parent);
+    sys->Init(bp, m, parent);
     m_systems.AddToFront((CListLink*)sys);
     if (gFx.GetFxQuality() == 0)
         sys->SetRateMult(0.5f);

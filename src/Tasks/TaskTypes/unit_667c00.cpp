@@ -16,6 +16,8 @@
 #include "tasks/TaskComplexClasses.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
+#include "Train.h"
+#include "Automobile.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedIntelligence.h"
 #include "DamageMgr.h"
@@ -33,17 +35,19 @@ CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(int a0, int list, float
     m_veh = (CVehicle*)(intptr_t)a0;
     int* block = (int*)AllocateObjectDetourRoute(100);
     if (block) {
-        block[0] = *(int*)list;
+        int* src = (int*)list; // the parameter is the list's address as an int (the callers pass (intptr_t)&route)
+        block[0] = src[0];
         if (block[0] > 0) {
-            int off = list - (intptr_t)block; // source to block distance, as the original computes it
             int* d = block + 1;
+            int* s = src + 1;
             int i = 0;
             do {
-                d[0] = *(int*)((char*)d + off);
-                d[1] = *(int*)((char*)d + off + 4);
-                d[2] = *(int*)((char*)d + off + 8);
+                d[0] = s[0];
+                d[1] = s[1];
+                d[2] = s[2];
                 i++;
                 d += 3;
+                s += 3;
             } while (i < block[0]);
         }
     }
@@ -172,7 +176,7 @@ CTask* CTaskComplexEnterCar::CreateFirstSubTask(CPed* p) {
     if (!veh || veh->m_pFire || !Func_6755e0(veh) || !Func_675600(ped) || (!flag_10_0 && !veh->m_nMaxPassengers))
         return CreateSubTask(0x516, ped);
     veh = m_Car;
-    if (veh->m_nVehicleType == 6 && (((char*)veh)[0x5b9] & 1))
+    if (veh->m_nVehicleType == 6 && (((CTrain*)veh)->field_5b9 & 1))
         return CreateSubTask(0x516, ped);
     CPedGroup* g = FindPedGroupOf(ped);
     if (flag_10_0 && !flag_10_1 && !flag_10_2 && g && g->membership.IsLeader(ped)) {
@@ -189,9 +193,10 @@ CTask* CTaskComplexEnterCar::CreateFirstSubTask(CPed* p) {
     if (st && (ped->m_physicalFlags & 0x100) && !(ped->m_nPedFlags & 1)) {
         short model = ((CEntity*)m_Car)->m_modelIndex;
         if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) && Func_678d90(ped, m_Car, &m_TargetDoorPos, &m_TargetDoor)) {
-            *(int*)((char*)st + 0x34) = m_TargetDoor;
-            *(CVector*)((char*)st + 0x38) = this->m_TargetDoorPos;
-            *((char*)st + 0x48) = 1;
+            CTaskComplexGoToCarDoorAndStandStill* gd = (CTaskComplexGoToCarDoorAndStandStill*)st; // the 0x320 subtask
+            gd->m_TargetDoor = m_TargetDoor;
+            gd->m_TargetPt = this->m_TargetDoorPos;
+            gd->field_48 = 1;
         }
     }
     return st;
@@ -331,16 +336,16 @@ CTask* CTaskComplexStealCar::CreateNextSubTask(CPed* p) {
             ped->field_478 |= 0x800;
         if (ped->m_pedType == 0x14) {
             CVehicle* veh = ped->m_pVehicle;
-            ((char*)veh)[0x42e] |= 8;
+            veh->m_vehicleLowerFlagBytes[2] |= 8;
         }
         return r;
     }
     if (ev == 0x2d6) {
         if (ped->m_nPedFlags & 0x100) {
             CVehicle* v = ped->m_pVehicle;
-            ((char*)v)[0x3ba] = 1;
+            v->m_autoPilot.m_nCarMission = 1;
             v = ped->m_pVehicle;
-            ((char*)v)[0x3d0] = 0xa;
+            v->m_autoPilot.m_nCruiseSpeed = 0xa;
         }
         return 0;
     }
@@ -502,13 +507,13 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
             AddScriptCommand_669(ped, t);
         }
         CVehicle* pv = ped->m_pVehicle;
-        if (pv->m_modelIndex != 0x23a && pv->m_nVehicleType == 6 && !((CDoor*)(((char*)pv) + 0x608))->IsClosed()) {
+        if (pv->m_modelIndex != 0x23a && pv->m_nVehicleType == 6 && !((CTrain*)pv)->m_aDoors[2].IsClosed()) {
             if (PadIdle_669(pad)) {
                 int a = Func_65d7f0((*veh)->m_pHandling->m_nAnimGroup, 0x182);
                 float one = 1.0f;
                 (ped->m_pVehicle)->ProcessOpenDoor(ped, 10, a, 0x182, *(int*)&one);
             }
-        } else if (pv->m_nVehicleType != 0 || ((CDamageManager*)(((char*)pv) + 0x5a0))->GetDoorStatus(2) != 1) {
+        } else if (pv->m_nVehicleType != 0 || ((CAutomobile*)pv)->m_damageManager.GetDoorStatus(2) != 1) {
             (*veh)->ProcessDrivingAnims(ped, audio);
             ProcessBopping(ped, true);
         } else if (!(ped->m_pVehicle)->IsDoorMissing(2)) {

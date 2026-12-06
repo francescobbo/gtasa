@@ -9,6 +9,7 @@
 #include "Heli.h"
 #include "DraftArg.h"
 #include "RwGlobals.h"
+#include "RpAtomic.h"
 #include "Pad.h"
 #include "Fx.h"
 #include "AEAudioEntity.h"
@@ -237,59 +238,63 @@ int DraftCall_00853e0c();           // 0x853e0c (rand)
 
 // 0x6f8a10
 CHeli::CHeli(int param_2, unsigned int param_3) : CAutomobile(param_2, (int)param_3, true) {
-    unsigned int* param_1 = (unsigned int*)this;
     unsigned int uVar1;
+    float fVar1;
     int iVar2;
 
-    this->field_988 = (unsigned char)param_1[0x262] & 0xfc;
-    param_1[0x263] = 0;
-    param_1[0x10] = param_1[0x10] | 0x1000000;
-    param_1[0x264] = 0;
-    param_1[0x265] = 0;
-    param_1[0x266] = 0;
-    param_1[0x267] = 0;
-    param_1[0x268] = 0;
-    param_1[0x165] = 3;
-    param_1[0x269] = 0;
-    uVar1 = gEhDraft_8a1f80;
-    param_1[0x26c] = gEhDraft_8a1f80;
-    param_1[0x26a] = uVar1;
-    param_1[0x26b] = uVar1;
-    param_1[0x26d] = 0;
-    param_1[0x280] = 0;
+    this->field_988 = this->field_988 & 0xfc;
+    this->field_98c = 0;
+    this->m_physicalFlags |= 0x1000000;
+    this->field_990 = 0;
+    this->field_994 = 0;
+    this->m_fAccelerationBreakStatus = 0;
+    this->field_99c = 0;
+    this->field_9a0 = 0;
+    this->m_nVehicleSubType = 3;
+    this->field_9a4 = 0;
+    fVar1 = gEhDraft_8a1f80; // the original keeps this float (fst/fstp), not an integer
+    this->m_fMinAltitude = fVar1;
+    this->m_fMaxAltitude = fVar1;
+    this->field_9ac = fVar1;
+    this->field_9b4 = 0;
+    this->m_fSearchLightIntensity = 0;
     if (param_2 == 0x1a9) {
-        ((CDamageManager*)((intptr_t)(param_1 + 0x168)))->SetDoorStatus(2, 0);
-        param_1[0x17a] = gEhDraft_8bc638;
-        *(unsigned char*)((intptr_t)param_1 + 0x5f2) = 1;
-        param_1[0x17b] = 0;
-        *(unsigned short*)((intptr_t)param_1 + 0x5f0) = 0x13;
+        this->m_damageManager.SetDoorStatus(2, 0);
+        this->m_doors[2].m_openAngle = gEhDraft_8bc638;
+        this->m_doors[2].m_axis = 1;
+        this->m_doors[2].m_closedAngle = 0;
+        this->m_doors[2].m_dirn = 0x13;
     }
     this->field_9b9 = 4;
-    *(unsigned int*)((intptr_t)param_1 + 0x9ba) = 0;
-    param_1[0x27c] = gTimeMs;
-    param_1[0x270] = 0;
-    param_1[0x276] = 0;
-    param_1[0x271] = 0;
-    param_1[0x277] = 0;
-    param_1[0x272] = 0;
-    param_1[0x278] = 0;
-    param_1[0x273] = 0;
-    param_1[0x279] = 0;
-    param_1[0x274] = 0;
-    param_1[0x27a] = 0;
-    param_1[0x275] = 0;
-    param_1[0x27b] = 0;
-    param_1[0x281] = 0;
+    this->field_9ba[0] = 0;
+    this->field_9ba[1] = 0;
+    this->field_9ba[2] = 0;
+    this->field_9ba[3] = 0;
+    this->m_nSearchLightTimer = gTimeMs;
+    this->m_aSearchLightHistoryX[0] = 0;
+    this->m_aSearchLightHistoryY[0] = 0;
+    this->m_aSearchLightHistoryX[1] = 0;
+    this->m_aSearchLightHistoryY[1] = 0;
+    this->m_aSearchLightHistoryX[2] = 0;
+    this->m_aSearchLightHistoryY[2] = 0;
+    this->m_aSearchLightHistoryX[3] = 0;
+    this->m_aSearchLightHistoryY[3] = 0;
+    this->m_aSearchLightHistoryX[4] = 0;
+    this->m_aSearchLightHistoryY[4] = 0;
+    this->m_aSearchLightHistoryX[5] = 0;
+    this->m_aSearchLightHistoryY[5] = 0;
+    this->field_a04 = 0;
     uVar1 = gTimeMs;
-    this->m_vehicleLowerFlagBytes[0] = (unsigned char)param_1[0x10b] | 0x40;
-    param_1[0x282] = uVar1;
-    *(unsigned char*)((intptr_t)param_1 + 0x3df) = 10;
-    param_1[0x283] = 0;
+    this->m_vehicleLowerFlagBytes[0] = this->m_vehicleLowerFlagBytes[0] | 0x40;
+    this->field_a08 = uVar1;
+    this->m_autoPilot.m_ucHeliTargetDist2 = 10;
+    this->m_ppGunflashFx = 0;
     this->field_9b8 = 0;
-    *(unsigned short*)((intptr_t)param_1 + 0xa10) = 0x10;
+    this->m_nFiringMultiplier = 0x10;
+    this->field_a11 = 0;
     iVar2 = DraftCall_00853e0c();
-    param_1[0x285] =
-        (unsigned int)(((float)iVar2 / (float)g_8a1f20) * (float)gEhDraft_8a1d58 + (float)g_8a1f70);
+    // the original stores this float as is (fstp to +0xa14); the draft's unsigned conversion was wrong
+    this->field_a14 = ((float)iVar2 / (float)g_8a1f20) * (float)gEhDraft_8a1d58 + (float)g_8a1f70;
 }
 
 // The RW engine's render-state setter (+0x20 of the engine instance), reloaded on every call as in the original.
@@ -353,7 +358,6 @@ CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b
 float* Multiply3x3_MV(void* out, void* a, void* b);               // 0x5b3260
 void __fastcall Normalise(void* vec, int);                      // 0x5b3380 CVector::Normalise
 float Func_CIsqrt(float x);                                       // __CIsqrt (CRT, x87 in/out)
-void __fastcall AddAudioEvent(void* audio, int, int ev, float a); // 0x501ec0 CAEVehicleAudioEntity::AddAudioEvent
 void Func_75ef10(float a, float b, float c, int d, float f);      // 0x75ef10
 
 // Clamp used twice in 0x6f9160: result is lo, or alt when fv is below alt (or fv itself, see the order).
@@ -448,10 +452,10 @@ LAB_6f93e2:
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
         vecIn[2] = 1.0f;
-        pf = (float*)CrossProduct((CVector*)vecOut2, &self->m_matrix->up, (CVector*)vecIn);
-        vecOut[0] = pf[0];
-        vecOut[1] = pf[1];
-        vecOut[2] = pf[2];
+        CVector* pfv = CrossProduct((CVector*)vecOut2, &self->m_matrix->up, (CVector*)vecIn);
+        vecOut[0] = pfv->x;
+        vecOut[1] = pfv->y;
+        vecOut[2] = pfv->z;
         Normalise(vecOut, 0);
         fv = (this->m_moveSpeed[2] * vecOut[2] + this->m_moveSpeed[0] * vecOut[0] +
               this->m_moveSpeed[1] * vecOut[1]) *
@@ -502,7 +506,7 @@ void CHeli::Vfunc68() {
     float* pa;
     float* pb;
     int* pv;
-    void* obj;
+    RpAtomic* obj;
 
     b5 = (unsigned char)(char)self->m_typeStatus >> 3;
     if (b5 != 0 && b5 != 8 && b5 != 3) {
@@ -512,7 +516,7 @@ void CHeli::Vfunc68() {
         if (this->m_wheelSpeed[1] <= fv) {
             this->m_wheelSpeed[1] = 0.0f;
         } else {
-            ((char*)self)[0xb8] = 0;
+            self->m_restFrames = 0;
             this->m_wheelSpeed[1] -= fv;
         }
         goto LAB_6f9b1d;
@@ -550,8 +554,8 @@ LAB_6f9915:
         obj = 0;
         RwFrameForAllObjects(self->m_aCarNodes[12],(RwObjectCallBack)((void*)FindRenderableComponentAtomic), &obj);
         if (obj != 0) {
-            if ((*((char*)obj + 0x4c) & 2) != 0) RpAtomicResyncSphere((RpAtomic *)obj);
-            local_18 = *(float*)((char*)obj + 0x28);
+            if ((obj->flags & 2) != 0) RpAtomicResyncSphere(obj);
+            local_18 = obj->radius;
         }
         fv = local_18;
         if (g_8a1d10 < local_18) {
@@ -613,7 +617,7 @@ LAB_6f9b1d:
             local_34 = local_1c * local_14;
             local_14 = Abs_6f8(local_20 * local_34 + local_28 * local_3c + local_24 * local_38);
             if (gFlt_8a2258 < local_14) {
-                AddAudioEvent((char*)self + 0x138, 0, 0x5e, 0.0f);
+                self->GetVehicleAudio().AddAudioEvent(0x5e, 0.0f);
                 self->m_fPropRotate = self->m_wheelRotation[1];
             }
         }
@@ -827,17 +831,17 @@ CHeli* Func_6fad60(CPlayerPed* ped, bool police) {
         heli->m_fMinAltitude = gFlt_8a2510;
     }
 
-    float* m = (float*)heli->m_matrix;
+    CMatrix* m = heli->m_matrix;
     heli->m_wheelSpeed[1] = gFlt_8bcf08;
-    m[0] = (float)sin(ang);
-    m[1] = -(float)cos(ang);
-    m[2] = 0.0f;
-    m[4] = -m[1];
-    m[5] = m[0];
-    m[6] = 0.0f;
-    m[8] = 0.0f;
-    m[9] = 0.0f;
-    m[10] = 1.0f;
+    m->right.x = (float)sin(ang);
+    m->right.y = -(float)cos(ang);
+    m->right.z = 0.0f;
+    m->up.x = -m->right.y;
+    m->up.y = m->right.x;
+    m->up.z = 0.0f;
+    m->at.x = 0.0f;
+    m->at.y = 0.0f;
+    m->at.z = 1.0f;
 
     WorldAdd(heli);
     ((CVehicle*)heli)->SetUpDriver(-1, 0, 0);
@@ -896,10 +900,10 @@ unsigned char Func_6fb110(float* from, float* to) {
         int r = (int)DraftCall_00853e0c();
         int lt = (r < 0x3fff) ? 1 : 0;
         h->m_fRotationBalance = (float)((double)lt * g_8a1d10 - g_8a1e28);
-        unsigned int* vt = *(unsigned int**)h;
-        CPlayerPed* res = FindPlayerPed((int)(intptr_t)(char*)h); // the draft passed h as the argument (sic)
-        typedef void(__thiscall * VFn)(void*, unsigned int);
-        ((VFn)vt[0xa4 / 4])(((char*)h), ((intptr_t)res));
+        typedef void(__thiscall * VFn)(CHeli*, unsigned int);
+        VFn* vt = *(VFn**)h;
+        CPlayerPed* res = FindPlayerPed((int)(intptr_t)h); // the draft passed h as the argument (sic)
+        vt[0xa4 / 4](h, ((intptr_t)res));
         h->field_9b9 = 0;
         hit = 1;
     }
@@ -989,7 +993,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
         }
     }
     CPlayerPed* p1 = FindPlayerPed(-1);
-    if ((char*)a0 == (char*)p1 || (char*)a0 == (char*)FindPlayerVehicle(-1, false)) {
+    if (a0 == (intptr_t)p1 || a0 == (intptr_t)FindPlayerVehicle(-1, false)) {
         CPlayerInfo& player = gPlayerInfos[g_c100bc];
         player.m_nHavocCaused += 0x14;
         player.m_fCurrentChaseValue = (float)(player.m_fCurrentChaseValue + g_8a17c8);

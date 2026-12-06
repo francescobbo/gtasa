@@ -315,7 +315,7 @@ void CProcObjectMan::Func_5ba350() {
 // links the node into this type's list. The original's operand and branch order is not checked yet.
 // 0x5ba580
 CObject* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, float nx, float ny, float nz, unsigned char kind) {
-    int* node = (int*)g_c49928.RemoveHead();
+    CProcObjectListItem* node = (CProcObjectListItem*)g_c49928.RemoveHead();
     if (!node)
         return 0;
     CObject* obj = 0;
@@ -327,7 +327,7 @@ CObject* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, float nx, floa
         obj = new CObject(model, true);
         gNumTempObjects++;
     }
-    node[2] = (intptr_t)obj;
+    node->m_Obj = obj;
     if (!obj) {
         g_c49928.AddToFront((CListLink*)node);
         return 0;

@@ -45,8 +45,8 @@ public:
     unsigned int Office_PlaceEdgeDesks(int, int, int, int, int);                                                                                                       // 0x5af580
     CEntity* Func_5a82c0(Furniture_c* obj, int x, int y, float p4, int p5, float p6, float* o1, float* o2, char p9); // 0x5a82c0 places one furniture piece (thiscall, ret 0x24)
     void Exit();                                                                                                                                   // 0x5a77d0
-    void FindBoundingBox(int param_2, int param_3, int* param_4, int* param_5, int* param_6, int* param_7, int param_8);                                         // 0x5a7870
-    int PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int* p10, int* p11, int* p12, int* p13, unsigned int* p14, unsigned int* p15); // 0x5a8890
+    void FindBoundingBox(int param_2, int param_3, int* param_4, int* param_5, int* param_6, int* param_7, int* param_8);                                         // 0x5a7870
+    CEntity* PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int* p10, int* p11, int* p12, int* p13, unsigned int* p14, unsigned int* p15); // 0x5a8890
     CEntity* PlaceFurnitureInCorner(int p2, int p3, int p4, float p5, int p6, int p7, int p8, int* o1, int* o2, int* o3, unsigned int* o4, unsigned int* o5);                // 0x5a8aa0
     void Lounge_AddChairInfo(int param_2, int param_3, CEntity* param_4);                                                                                        // 0x5ad370
     void Lounge_AddSofaInfo(int param_2, int param_3, CEntity* param_4);                                                                                        // 0x5ad470

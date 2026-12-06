@@ -102,10 +102,11 @@ extern unsigned char g_cbc800[]; // 0xcbc800
 extern unsigned char g_cbd000[]; // 0xcbd000
 extern float gWaterBlend_cbef20[2]; // 0xcbef20
 extern unsigned int gWaterWaveStart_721; // 0xcbef34
-extern int g_cbef3c; // 0xcbef3c
+struct RwTexture;
+extern RwTexture* g_cbef3c; // 0xcbef3c (the "waterclear256" texture, WaterLevel.cpp)
 extern void* gSeabedRaster_cbef40; // 0xcbef40
-extern int g_cbef44; // 0xcbef44
-extern int g_cbef4c; // 0xcbef4c
+extern RwTexture* g_cbef44; // 0xcbef44 (the "seabd32" texture)
+extern RwTexture* g_cbef4c; // 0xcbef4c (the "waterwake" texture)
 extern void* gPlantSurfBySurface[0xb2]; // 0xcc3f68
 extern CPlantSurfProp g_cc4230_5f[]; // 0xcc4230 (the table of plant surface properties; the count is at 0xcc5dcc)
 extern float gScrPos[0x40]; // 0xcc5dd0

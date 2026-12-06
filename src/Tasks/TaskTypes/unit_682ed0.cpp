@@ -403,11 +403,10 @@ CTask* CTaskComplexFleeShooting::ControlSubTask(CPed* p0) {
                 this->field_51 = 0;
             }
             if ((unsigned)(this->field_48 + this->field_4c) <= gTimeMs) {
-                int wOff = ped->m_currentWeaponSlot * 28;
-                void* weapon = *(void**)((char*)ped + 0x5a0 + wOff);
+                int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
                 unsigned char r = ped->GetCurrentWeaponSkill();
-                unsigned int* info = (unsigned int*)GetWeaponInfo_7771e0((intptr_t)weapon, (char)r);
-                if ((info[6] >> 1) & 1) {
+                CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, (char)r);
+                if ((info->flags >> 1) & 1) {
                     this->field_48 = gTimeMs;
                     this->field_4c = this->field_40;
                     this->field_50 = 1;
@@ -423,7 +422,7 @@ CTask* CTaskComplexFleeShooting::ControlSubTask(CPed* p0) {
             int mode = 3;
             if (!this->field_50 || gTimeMs < (unsigned)(this->field_48 + this->field_4c)) {
                 mode = 3;
-            } else if (*(char*)((char*)sec + 0x10) == 3) {
+            } else if (((CTaskSimpleUseGun*)sec)->field_10 == 3) {
                 this->field_48 = gTimeMs;
                 this->field_4c = this->field_44;
                 this->field_50 = 1;
@@ -842,11 +841,11 @@ CTaskComplex* CTaskComplexFleeAnyMeans::Func_685610(int type, CPed* ped) {
             return new CTaskComplexCarDriveMission((int)(intptr_t)(void*)ped->m_pVehicle, 0, 1, 3, g_8a1bc4);
         } else if (type == 0x385) {
             CVehicle* v = this->m_stealVeh;
-            int pos = (v->m_matrix == 0) ? (intptr_t)((char*)v + 4) : (intptr_t)&v->m_matrix->pos;
+            CVector* pos = (v->m_matrix == 0) ? (CVector*)&v->m_placement : &v->m_matrix->pos;
             CBaseModelInfo* tbl = gModelInfos[v->m_modelIndex];
             float r = tbl->m_pColModel->m_boundSphereRadius + g_8a1e18;
             CVector zero = {0.0f, 0.0f, 0.0f};
-            return new CTaskComplexGoToPointShooting(6, (CVector*)(intptr_t)pos, (CEntity*)this->m_stealVeh, zero, r, g_8bae0c);
+            return new CTaskComplexGoToPointShooting(6, pos, (CEntity*)this->m_stealVeh, zero, r, g_8bae0c);
         }
     } else if (type == 0x3a0) {
         return new CTaskComplexFleeShooting(this->m_fleeFrom, this->m_pedScream, this->m_safeDistance, this->m_time, this->m_shootTime, this->m_shootRecoverTime, this->m_posCheckPeriod, this->m_posChangeTolerance);

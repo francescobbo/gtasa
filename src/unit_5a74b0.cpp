@@ -15,6 +15,7 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 #include "PedModelInfo.h"
 #include "InteriorMgr.h"
 #include "EntryExit.h"
@@ -37,7 +38,7 @@
 
 // Unit 0x5a74b0-0x5b0b80 (split from unit_56061a.cpp; start: medium objmap boundary).
 // 0x5aa7c0
-int InteriorGroup_c::GetPed(int i) { return m_peds[i]; }
+int InteriorGroup_c::GetPed(int i) { return (intptr_t)m_peds[i]; }
 
 // 0x5aa7d0
 void InteriorGroup_c::Func_5aa7d0(int a0) {
@@ -88,7 +89,7 @@ void Interior_c::AddPickups() {
         if (spawned > 0) return;
         int x = (int)((float)DraftCall_00853e0c() * (float)g_8a1cf8);
         int y = (int)((float)DraftCall_00853e0c() * (float)g_8a1cf8);
-        signed char cell = *(signed char*)(param_1->m_tiles +y + x * 0x1e);
+        signed char cell = param_1->m_tiles[y + x * 0x1e];
         if (!(x < cfg->m_width && y < cfg->m_depth && x >= 0 && y >= 0 &&
               (cell == 0 || cell == 3 || cell == 4)))
             continue;
@@ -131,7 +132,7 @@ InteriorGroup_c::~InteriorGroup_c() {}
 InteriorGroup_c* InteriorManager_c::GetPedsInteriorGroup(CPed* id) {
     for (InteriorGroup_c* n = (InteriorGroup_c*)m_InteriorGroupList.head; n; n = n->Next())
         for (int i = 0; i < n->m_numPeds; i++)
-            if (n->m_peds[i] == (intptr_t)id)
+            if (n->m_peds[i] == id)
                 return n;
     return 0;
 }
@@ -454,12 +455,12 @@ void RemovePed_62e8f0(CEntity* e); // 0x62e8f0
 // 0x5aaa50
 void InteriorGroup_c::RemovePed(int param_2) {
     InteriorGroup_c* param_1 = this;
-    int* piVar1;
+    CPed** piVar1;
     int iVar2;
 
     iVar2 = 0;
     piVar1 = &param_1->m_peds[0];
-    while ((*piVar1 == 0 || (*piVar1 != param_2))) {
+    while ((*piVar1 == 0 || ((intptr_t)*piVar1 != param_2))) {
         iVar2 = iVar2 + 1;
         piVar1 = piVar1 + 1;
         if (0xf < iVar2) {
@@ -487,7 +488,7 @@ void Interior_c::Exit() {
 }
 
 // 0x5a7870
-void Interior_c::FindBoundingBox(int param_2, int param_3, int* param_4, int* param_5, int* param_6, int* param_7, int param_8) {
+void Interior_c::FindBoundingBox(int param_2, int param_3, int* param_4, int* param_5, int* param_6, int* param_7, int* param_8) {
     Interior_c* param_1 = this;
     int iVar1;
     int iVar2;
@@ -498,46 +499,46 @@ void Interior_c::FindBoundingBox(int param_2, int param_3, int* param_4, int* pa
             if ((((iVar1 < (int)(unsigned int)this->m_box->m_width) &&
                   (param_3 < (int)(unsigned int)this->m_box->m_depth)) &&
                  (-1 < iVar1)) &&
-                (((-1 < param_3 && (*(char*)(param_3 + iVar1 * 0x1e + 0x68 + (char*)param_1) == '\x05')) &&
-                  (iVar2 = param_3 + param_2 * 0x1e, *(int*)(param_8 + -0x78 + iVar2 * 4) == 0)))) {
-                *(unsigned int*)(param_8 + -0x78 + iVar2 * 4) = 1;
+                (((-1 < param_3 && (param_1->m_tiles[param_3 + iVar1 * 0x1e] == '\x05')) &&
+                  (iVar2 = param_3 + param_2 * 0x1e, param_8[iVar2 - 0x1e] == 0)))) {
+                param_8[iVar2 - 0x1e] = 1;
                 if (iVar1 < *param_4) {
                     *param_4 = iVar1;
                 }
-                this->FindBoundingBox((int)(iVar1), (int)(param_3), (int*)(param_4), (int*)(param_5), (int*)(param_6), (int*)(param_7), (int)(param_8));
+                this->FindBoundingBox((int)(iVar1), (int)(param_3), (int*)(param_4), (int*)(param_5), (int*)(param_6), (int*)(param_7), param_8);
             }
         }
         if (((param_3 < 0x1d) && (param_2 < (int)(unsigned int)this->m_box->m_width)) &&
             ((iVar1 = param_3 + 1, iVar1 < (int)(unsigned int)this->m_box->m_depth &&
                                        ((((-1 < param_2 && (-1 < iVar1)) &&
-                                          (*(char*)(iVar1 + param_2 * 0x1e + 0x68 + (char*)param_1) == '\x05')) &&
-                                         (iVar2 = param_2 * 0x1e + param_3, *(int*)(param_8 + 4 + iVar2 * 4) == 0)))))) {
-            *(unsigned int*)(param_8 + 4 + iVar2 * 4) = 1;
+                                          (param_1->m_tiles[iVar1 + param_2 * 0x1e] == '\x05')) &&
+                                         (iVar2 = param_2 * 0x1e + param_3, param_8[iVar2 + 1] == 0)))))) {
+            param_8[iVar2 + 1] = 1;
             if (*param_7 < iVar1) {
                 *param_7 = iVar1;
             }
-            this->FindBoundingBox((int)(param_2), (int)(iVar1), (int*)(param_4), (int*)(param_5), (int*)(param_6), (int*)(param_7), (int)(param_8));
+            this->FindBoundingBox((int)(param_2), (int)(iVar1), (int*)(param_4), (int*)(param_5), (int*)(param_6), (int*)(param_7), param_8);
         }
         if (param_2 < 0x1d) {
             iVar1 = param_2 + 1;
             if (((iVar1 < (int)(unsigned int)this->m_box->m_width) &&
                  (param_3 < (int)(unsigned int)this->m_box->m_depth)) &&
                 (((-1 < iVar1 &&
-                   ((-1 < param_3 && (*(char*)(param_3 + iVar1 * 0x1e + 0x68 + (char*)param_1) == '\x05')))) &&
-                  (iVar2 = param_3 + (param_2 + 1) * 0x1e, *(int*)(param_8 + iVar2 * 4) == 0)))) {
-                *(unsigned int*)(param_8 + iVar2 * 4) = 1;
+                   ((-1 < param_3 && (param_1->m_tiles[param_3 + iVar1 * 0x1e] == '\x05')))) &&
+                  (iVar2 = param_3 + (param_2 + 1) * 0x1e, param_8[iVar2] == 0)))) {
+                param_8[iVar2] = 1;
                 if (*param_5 < iVar1) {
                     *param_5 = iVar1;
                 }
-                this->FindBoundingBox((int)(iVar1), (int)(param_3), (int*)(param_4), (int*)(param_5), (int*)(param_6), (int*)(param_7), (int)(param_8));
+                this->FindBoundingBox((int)(iVar1), (int)(param_3), (int*)(param_4), (int*)(param_5), (int*)(param_6), (int*)(param_7), param_8);
             }
         }
         if ((((param_3 < 1) || ((int)(unsigned int)this->m_box->m_width <= param_2)) ||
              (iVar1 = param_3 + -1, (int)(unsigned int)this->m_box->m_depth <= iVar1)) ||
             (((param_2 < 0 || (iVar1 < 0)) ||
-              ((*(char*)(iVar1 + param_2 * 0x1e + 0x68 + (char*)param_1) != '\x05' ||
-                (iVar2 = param_2 * 0x1e + param_3, *(int*)(param_8 + -4 + iVar2 * 4) != 0)))))) break;
-        *(unsigned int*)(param_8 + -4 + iVar2 * 4) = 1;
+              ((param_1->m_tiles[iVar1 + param_2 * 0x1e] != '\x05' ||
+                (iVar2 = param_2 * 0x1e + param_3, param_8[iVar2 - 1] != 0)))))) break;
+        param_8[iVar2 - 1] = 1;
         if (iVar1 < *param_6) {
             *param_6 = iVar1;
         }
@@ -678,7 +679,7 @@ Interior_c* InteriorManager_c::GetPedsInterior(CPed* param_2) {
     float* pfVar2;
     int iVar3;
     InteriorGroup_c* iVar4;
-    int* piVar5;
+    CPed** piVar5;
     Interior_c** piVar6;
     Interior_c* in;
     float fVar6;
@@ -694,7 +695,7 @@ Interior_c* InteriorManager_c::GetPedsInterior(CPed* param_2) {
         if (0 < iVar4->m_numPeds) {
             piVar5 = iVar4->m_peds;
             do {
-                if (*piVar5 == (intptr_t)(void*)param_2) {
+                if ((intptr_t)*piVar5 == (intptr_t)(void*)param_2) {
                     iVar1 = 0;
                     piVar6 = iVar4->m_interiors;
                     do {
@@ -703,7 +704,7 @@ Interior_c* InteriorManager_c::GetPedsInterior(CPed* param_2) {
                             fVar8 = 0.0;
                             fVar7 = 0.0;
                             fVar6 = 0.0;
-                            pfVar2 = (float*)((CPlaceable*)(param_2))->GetPosition();
+                            pfVar2 = &((CPlaceable*)(param_2))->GetPosition()->x;
                             iVar3 = in->IsPtInside((float*)(pfVar2), (float)(fVar6), (float)(fVar7), (float)(fVar8));
                             if ((char)iVar3 != '\0') {
                                 return iVar4->m_interiors[iVar1];
@@ -1120,6 +1121,7 @@ void Interior_c::CalcExitPts() {
     float fVar4;
     int iVar5;
     tEffectInterior* iVar6;
+    int iVar7; // -m_height, an int (split out of iVar6)
     CInteriorGotoPt* pcVar7;
     float local_28;
     float local_24;
@@ -1243,8 +1245,8 @@ void Interior_c::CalcExitPts() {
         bVar2 = iVar6->m_width;
         local_c = (float)-(unsigned int)iVar6->m_depth;
         local_18 = (float)(int)local_c * fVar4 + (float)(int)(iVar6->m_depth - 1);
-        iVar6 = (tEffectInterior*)-(unsigned int)iVar6->m_height;
-        local_10 = (intptr_t)iVar6;
+        iVar7 = -(unsigned int)iVar6->m_height;
+        local_10 = iVar7;
     } else {
         iVar5 = 1;
         if (cVar1 < '\x02') {
@@ -1270,12 +1272,12 @@ void Interior_c::CalcExitPts() {
         bVar2 = iVar6->m_width;
         local_18 = (float)(int)-(unsigned int)iVar6->m_depth * fVar4 +
                    (float)(int)this->m_gotoPts[1].m_y + (float)0.25;
-        iVar6 = (tEffectInterior*)-(unsigned int)iVar6->m_height;
-        local_c = (float)(intptr_t)iVar6;
+        iVar7 = -(unsigned int)iVar6->m_height;
+        local_c = (float)iVar7;
     }
     local_18 = local_18 + fVar4;
     local_1c = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
-    local_14 = fVar4 * (float)(intptr_t)iVar6;
+    local_14 = fVar4 * (float)iVar7;
     RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(intptr_t)&param_1->m_matrix);
     iVar6 = this->m_box;
     this->field_554 = local_1c;
@@ -1417,7 +1419,7 @@ void* Func_639c00(unsigned int size);                          // 0x639c00
 // min/max of the moved corners go to CPathFind::ArePathsLoaded (0x451690). Names are placeholders.
 bool InteriorGroup_c::ArePathsLoaded() {
     InteriorGroup_c* param_1 = this;
-    float* p = (float*)gModelInfos[param_1->m_pEntity->m_modelIndex]->m_pColModel; // the col model starts with the box's six floats
+    float* p = &gModelInfos[param_1->m_pEntity->m_modelIndex]->m_pColModel->m_vecMin.x; // the col model starts with the box's six floats
     float x0 = p[0], y0 = p[1], z0 = p[2], x1 = p[3], y1 = p[4], z1 = p[5];
     float box[8][3] = {
         {x0, y0, z0},
@@ -1490,7 +1492,7 @@ void InteriorGroup_c::SetupHousePeds() {
     int local_1c;
     float local_18, local_20;
     char local_11;
-    int* piVar6;
+    CPed** piVar6;
 
     StreamSpecialPeds(0);
     LoadAllRequestedModels_40fc00(false);
@@ -1538,7 +1540,7 @@ void InteriorGroup_c::SetupHousePeds() {
             CPed* ped = AddPed(((CPedModelInfo*)gModelInfos[iVar3])->m_nPedType, iVar3,
                                 (float*)local_30, 0);
             iVar3 = (int)(intptr_t)ped;
-            param_1->m_peds[iVar7] = iVar3;
+            param_1->m_peds[iVar7] = ped;
             if (ped != 0) {
                 this->m_numPeds = this->m_numPeds + 1;
                 gBrains.StartOrRequestNewStreamedScriptBrainWithThisName("house", ped, 3); // 0xb08648: the brains manager (ecx at the call)
@@ -1548,10 +1550,10 @@ void InteriorGroup_c::SetupHousePeds() {
                 ped->m_intelligence->GetTaskManager()->SetTask((CTask*)(intptr_t)(intptr_t)taskPtr, 4, 0);
             }
             if (gDraft_c40eb4[(int)local_18] == 0) {
-                iVar3 = param_1->m_peds[iVar7];
+                iVar3 = (intptr_t)param_1->m_peds[iVar7];
                 piVar6 = &param_1->m_peds[0];
                 for (iVar7 = 0; iVar7 < 0x10; iVar7++, piVar6++) {
-                    if (*piVar6 != 0 && *piVar6 == iVar3) {
+                    if (*piVar6 != 0 && (intptr_t)*piVar6 == iVar3) {
                         RemovePed_62e8f0((CEntity*)(intptr_t)iVar3);
                         param_1->m_peds[iVar7] = 0;
                         this->m_numPeds = this->m_numPeds - 1;
@@ -1679,7 +1681,7 @@ LAB_5ac762:
 
     cmax = cfg->m_tWindowStart;
     iVar7 = cmax != -1 ? (int)cmax : -1;
-    iVar7 = ((Interior_c*)(intptr_t)(intptr_t)param_1)->PlaceFurnitureOnWall(4, 3, (int)this->m_furnitureId, 0, 1, 0, iVar7, 0, &local_2c, &local_24, 0, 0, 0, 0);
+    iVar7 = (intptr_t)((Interior_c*)(intptr_t)(intptr_t)param_1)->PlaceFurnitureOnWall(4, 3, (int)this->m_furnitureId, 0, 1, 0, iVar7, 0, &local_2c, &local_24, 0, 0, 0, 0);
     if (iVar7 != 0) {
         local_24 = local_24 + 1;
         local_c = (float)cfg->m_depth - gD_8a22b0;
@@ -2310,7 +2312,7 @@ void InteriorGroup_c::SetupShopPeds() {
         {
             char slot = m_numPeds;
             CPed* obj = AddPed(pedType, model, pos, 0);
-            m_peds[slot] = (intptr_t)obj;
+            m_peds[slot] = obj;
             if (obj != 0) {
                 m_numPeds = m_numPeds + 1;
                 ((CPed*)(intptr_t)(intptr_t)obj)->SetCharCreatedBy(2);
@@ -2322,7 +2324,7 @@ void InteriorGroup_c::SetupShopPeds() {
                     task = (CTaskInteriorBeInShop*)(mem ? Func_6a09d0(mem, 0, (intptr_t)this, 0) : 0);
                 } else {
                     mem = Func_639c00(0x34);
-                    task = (CTaskInteriorBeInShop*)(mem ? (unsigned int)(intptr_t)::new (mem) CTaskInteriorBeInShop(this) : 0);
+                    task = mem ? ::new (mem) CTaskInteriorBeInShop(this) : 0;
                 }
                 ((CPedIntelligence*)(intptr_t)(intptr_t)obj->m_intelligence)->GetTaskManager()->SetTask((CTask*)(intptr_t)(intptr_t)task, 4, 0);
             }
@@ -2373,7 +2375,7 @@ void InteriorGroup_c::UpdateOfficePeds() {
             {
                 char slot = m_numPeds;
                 CPed* obj = AddPed(((CPedModelInfo*)gModelInfos[mdl])->m_nPedType, mdl, (float*)posBuf, 0);
-                m_peds[slot] = (intptr_t)obj;
+                m_peds[slot] = obj;
                 if (obj != 0) {
                     m_numPeds = m_numPeds + 1;
                     ((CPed*)(intptr_t)(intptr_t)obj)->SetCharCreatedBy(2);
@@ -2390,12 +2392,12 @@ void InteriorGroup_c::UpdateOfficePeds() {
 
 clear:
     if (m_lastIsVisible != 0) {
-        int* piVar = m_peds;
+        CPed** piVar = m_peds;
         int k;
         for (k = 0; k < 16; k++, piVar++) {
             if (*piVar != 0) {
-                if (((CPed*)*piVar)->IsPointerValid()) {
-                    RemovePed_62e8f0((CEntity*)(intptr_t)*piVar);
+                if ((*piVar)->IsPointerValid()) {
+                    RemovePed_62e8f0((CEntity*)*piVar);
                 }
                 *piVar = 0;
             }
@@ -2511,7 +2513,7 @@ unsigned int Interior_c::IsVisible() {
     float* pfVar2;
     float local_14, local_10, local_c;
     if ((gCamera.m_matrix) == 0) {
-        pfVar2 = (float*)gCamera.m_placement.GetPos();
+        pfVar2 = &gCamera.m_placement.GetPos()->x;
     } else {
         pfVar2 = &gCamera.m_matrix->pos.x;
     }
@@ -2552,7 +2554,7 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
     unsigned char m1[72], m2[72], m3[72], m4[72], m5[72], m6[72], m7[72], m8[72], m9[72], m10[72]; // CMatrix is 0x48 bytes
     FurnitureItem* entry;
     int cell_x;
-    int obj_mem;
+    void* obj_mem;
     CEntity* obj;
     float fVar3, fVar7, fVar8, local_18, local_1c, local_20, local_14, cell_y, px, py, pz, one;
     unsigned char b;
@@ -2632,8 +2634,8 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
 
     entry = (FurnitureItem*)gList_c3a564.RemoveHead();
     if (entry == 0) goto fail;
-    obj_mem = (intptr_t)Func_4040a0(0x38);
-    obj = obj_mem ? (CEntity*)Func_403e00((void*)obj_mem, 0) : (CEntity*)0;
+    obj_mem = Func_4040a0(0x38);
+    obj = obj_mem ? (CEntity*)Func_403e00(obj_mem, 0) : (CEntity*)0;
     entry->m_pObject = (CObject*)obj;
     obj->m_areaCode = param_1->m_bCanPlaceInFrontOfWindow;
     obj->m_flags |= 0x10000u;
@@ -2658,7 +2660,7 @@ fail:
 // (redeclaration of Func_5a6670 dropped: stubbed above)
 
 // 0x5a8890
-int Interior_c::PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
+CEntity* Interior_c::PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
                              int* p10, int* p11, int* p12, int* p13,
                              unsigned int* p14, unsigned int* p15) {
     tEffectInterior* cfg = this->m_box; // the bytes of the tEffectInterior (see C2dEffectInterior.h for the names)
@@ -2708,7 +2710,7 @@ int Interior_c::PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int
     if (p13) *p13 = iVar5;
     if (p14) *p14 = *(unsigned int*)&f14;
     if (p15) *p15 = *(unsigned int*)&f18;
-    return (intptr_t)r;
+    return r;
 }
 
 // callees of 0x5a8c20 that no other unit in this file declares yet
@@ -2802,8 +2804,7 @@ unsigned int Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float p
             unsigned int* puVar1 = &iVar5b->m_pObject->m_flags;
             *puVar1 = *puVar1 | 0x10000;
             iVar5b->m_pObject->m_objectType = 5;
-            // draft: virtual slot 0x10 of the new object, called with 1 (not recovered)
-            (*(void(__thiscall**)(void*, int))(*(int*)((intptr_t)iVar5b->m_pObject) + 0x10))((void*)(intptr_t)iVar5b->m_pObject, 1);
+            iVar5b->m_pObject->SetIsStatic(1); // virtual slot 4 (0x10) of CObject
             WorldAdd(iVar5b->m_pObject);
             iVar5b->field_c =(short)(int)(param_4 < 0 ? param_4 - 0.5f : param_4 + 0.5f);
             iVar5b->field_e =(short)(int)(param_5 < 0 ? param_5 - 0.5f : param_5 + 0.5f);
@@ -2841,8 +2842,7 @@ unsigned int Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float p
             }
             WorldRemove(iVar5b->m_pObject);
             if (iVar5b->m_pObject != 0) {
-                // draft: virtual slot 0 (deleting dtor) of the object
-                (*(void(__thiscall**)(void*, int))(*(int*)((intptr_t)iVar5b->m_pObject)))((void*)(intptr_t)iVar5b->m_pObject, 1);
+                delete iVar5b->m_pObject; // virtual slot 0 (scalar deleting dtor, flag 1)
             }
             iVar5b->m_pObject = 0;
             (&param_1->m_list)->Remove((CListLink*)iVar5b);
@@ -2856,7 +2856,7 @@ unsigned int Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float p
 // 0x5a9040
 void Interior_c::ResetTiles() {
     Interior_c* param_1 = this;
-    memset((void*)((char*)param_1 + 0x68), 0, 900);
+    memset(param_1->m_tiles, 0, 900);
     tEffectInterior* iVar2 = param_1->m_box;
     int iVar4, iVar5, iVar7, iVar6, local_c;
     char* pcVar3;
@@ -2869,8 +2869,8 @@ void Interior_c::ResetTiles() {
         iVar5 = iVar2->m_lDoorEnd - iVar4;
         if (-1 < iVar4 && iVar2->m_width != 0 && iVar4 + iVar5 <= (int)iVar2->m_depth && 0 < iVar5) {
             for (int i = 0; i < iVar5; i++) {
-                cVar1 = *(unsigned char*)(param_1->m_tiles +iVar4 + i);
-                if (cVar1 != 3 && cVar1 == 0) *(unsigned char*)(param_1->m_tiles +iVar4 + i) = 8;
+                cVar1 = param_1->m_tiles[iVar4 + i];
+                if (cVar1 != 3 && cVar1 == 0) param_1->m_tiles[iVar4 + i] = 8;
             }
         }
     }
@@ -2882,7 +2882,7 @@ void Interior_c::ResetTiles() {
         iVar4 = iVar2->m_width - 1;
         if (-1 < iVar4 && -1 < iVar5 && iVar7 + iVar5 <= (int)iVar2->m_depth && 0 < iVar7) {
             for (int i = 0; i < iVar7; i++) {
-                unsigned char* c = (unsigned char*)(param_1->m_tiles +iVar5 + iVar4 * 0x1e + i);
+                char* c = &param_1->m_tiles[iVar5 + iVar4 * 0x1e + i];
                 if (*c != 3 && *c == 0) *c = 8;
             }
         }
@@ -2910,8 +2910,8 @@ void Interior_c::ResetTiles() {
         iVar5 = iVar2->m_lWindowEnd - iVar4;
         if (-1 < iVar4 && iVar2->m_width != 0 && iVar4 + iVar5 <= (int)iVar2->m_depth && 0 < iVar5) {
             for (int i = 0; i < iVar5; i++) {
-                cVar1 = *(unsigned char*)(param_1->m_tiles +iVar4 + i);
-                if (cVar1 != 3 && cVar1 == 0) *(unsigned char*)(param_1->m_tiles +iVar4 + i) = 9;
+                cVar1 = param_1->m_tiles[iVar4 + i];
+                if (cVar1 != 3 && cVar1 == 0) param_1->m_tiles[iVar4 + i] = 9;
             }
         }
     }
@@ -2923,7 +2923,7 @@ void Interior_c::ResetTiles() {
         iVar4 = iVar2->m_width - 1;
         if (-1 < iVar4 && -1 < iVar5 && iVar5 + iVar7 <= (int)iVar2->m_depth && 0 < iVar7) {
             for (int i = 0; i < iVar7; i++) {
-                unsigned char* c = (unsigned char*)(param_1->m_tiles +iVar5 + iVar4 * 0x1e + i);
+                char* c = &param_1->m_tiles[iVar5 + iVar4 * 0x1e + i];
                 if (*c != 3 && *c == 0) *c = 9;
             }
         }
@@ -3045,7 +3045,7 @@ void InteriorGroup_c::ReferenceAnims() {
 void InteriorGroup_c::Exit() {
     InteriorGroup_c* param_1 = this;
     Interior_c** piVar1 = param_1->m_interiors;
-    int* piVar2;
+    CPed** piVar2;
     int iVar3 = 8;
     do {
         if (*piVar1 != 0) {
@@ -3059,13 +3059,13 @@ void InteriorGroup_c::Exit() {
     piVar2 = &param_1->m_peds[0];
     do {
         if (*piVar2 != 0) {
-            if (!((CPed*)*piVar2)->IsPointerValid()) {
+            if (!(*piVar2)->IsPointerValid()) {
                 gPedFlags_c40eb4[iVar3] = 0;
             } else {
-                if (!((CPed*)*piVar2)->IsAlive()) {
+                if (!(*piVar2)->IsAlive()) {
                     gPedFlags_c40eb4[iVar3] = 0;
                 }
-                RemovePed_62e8f0((CEntity*)(intptr_t)*piVar2);
+                RemovePed_62e8f0((CEntity*)*piVar2);
             }
             *piVar2 = 0;
         }
@@ -3121,67 +3121,67 @@ void Interior_c::FurnishLounge() {
     unsigned int local_2c = 0, local_30 = 0;
     Interior_c* self = p;
 
-    ((Interior_c*)(intptr_t)(intptr_t)p)->SetTilesStatus(d->m_door - 1, 0, 2, 1, 7, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->SetTilesStatus(d->m_door - 2, 0, 1, 1, 2, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->SetTilesStatus(d->m_door + 1, 0, 1, 1, 2, 0);
+    p->SetTilesStatus(d->m_door - 1, 0, 2, 1, 7, 0);
+    p->SetTilesStatus(d->m_door - 2, 0, 1, 1, 2, 0);
+    p->SetTilesStatus(d->m_door + 1, 0, 1, 1, 2, 0);
     local_14 = -1;
     if (self->PlaceFurnitureInCorner(2, 2, -1, 0.0f, 1, -1, 0, &local_8, &local_1c, &local_18, &local_30, &local_2c) != 0) {
         Lounge_AddTV(local_8, local_1c, local_18, 0);
         local_14 = local_8;
     }
-    ((Interior_c*)(intptr_t)(intptr_t)p)->SetCornerTiles(local_8, 2, 2, 1);
+    p->SetCornerTiles(local_8, 2, 2, 1);
     int iVar8 = d->m_width - 2;
     int iVar4 = d->m_depth - 2;
     local_10 = 1;
     if (0 < iVar8) {
         do {
-            ((Interior_c*)(intptr_t)(intptr_t)p)->SetTilesStatus(local_10, iVar4, 1, 1, 3, 0);
-            ((Interior_c*)(intptr_t)(intptr_t)p)->SetTilesStatus(local_10, 1, 1, 1, 3, 0);
+            p->SetTilesStatus(local_10, iVar4, 1, 1, 3, 0);
+            p->SetTilesStatus(local_10, 1, 1, 1, 3, 0);
             local_10 = local_10 + 1;
         } while (local_10 <= iVar8);
     }
     local_10 = 1;
     if (0 < iVar4) {
         do {
-            ((Interior_c*)(intptr_t)(intptr_t)p)->SetTilesStatus(1, local_10, 1, 1, 3, 0);
-            ((Interior_c*)(intptr_t)(intptr_t)p)->SetTilesStatus(iVar8, local_10, 1, 1, 3, 0);
+            p->SetTilesStatus(1, local_10, 1, 1, 3, 0);
+            p->SetTilesStatus(iVar8, local_10, 1, 1, 3, 0);
             local_10 = local_10 + 1;
         } while (local_10 <= iVar4);
     }
-    ((Interior_c*)(intptr_t)(intptr_t)p)->AddGotoPt(1, 1, 0, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->AddGotoPt(1, iVar4, 0, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->AddGotoPt(iVar8, 1, 0, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->AddGotoPt(iVar8, iVar4, 0, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->SetCornerTiles(0, 2, 2, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->SetCornerTiles(2, 2, 2, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->SetCornerTiles(1, 2, 2, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->SetCornerTiles(3, 2, 2, 0);
+    p->AddGotoPt(1, 1, 0, 0);
+    p->AddGotoPt(1, iVar4, 0, 0);
+    p->AddGotoPt(iVar8, 1, 0, 0);
+    p->AddGotoPt(iVar8, iVar4, 0, 0);
+    p->SetCornerTiles(0, 2, 2, 0);
+    p->SetCornerTiles(2, 2, 2, 0);
+    p->SetCornerTiles(1, 2, 2, 0);
+    p->SetCornerTiles(3, 2, 2, 0);
     char cVar2 = (char)g_furnitureMan.GetRandomId(2, 0, d->m_status);
     p->m_furnitureId = cVar2;
-    CEntity* r = (CEntity*)((Interior_c*)(intptr_t)(intptr_t)p)->PlaceFurnitureOnWall(2, 0, (int)cVar2, 0, 1, -1, -1, 0, &local_8, &local_c, 0, 0, 0, 0);
+    CEntity* r = p->PlaceFurnitureOnWall(2, 0, (int)cVar2, 0, 1, -1, -1, 0, &local_8, &local_c, 0, 0, 0, 0);
     if (r != 0) {
         self->Lounge_AddSofaInfo(local_8, local_c, r);
-        r = (CEntity*)((Interior_c*)(intptr_t)(intptr_t)p)->PlaceFurnitureOnWall(2, 4, -1, 0, 1, local_8, local_c, 2, 0, 0, 0, 0, 0, 0);
-        if (r == 0) ((Interior_c*)(intptr_t)(intptr_t)p)->PlaceFurnitureOnWall(2, 4, -1, 0, 1, local_8, local_c, 3, 0, 0, 0, 0, 0, 0);
+        r = p->PlaceFurnitureOnWall(2, 4, -1, 0, 1, local_8, local_c, 2, 0, 0, 0, 0, 0, 0);
+        if (r == 0) p->PlaceFurnitureOnWall(2, 4, -1, 0, 1, local_8, local_c, 3, 0, 0, 0, 0, 0, 0);
     }
-    r = (CEntity*)((Interior_c*)(intptr_t)(intptr_t)p)->PlaceFurnitureOnWall(2, 1, (int)p->m_furnitureId, 0, 1, -1, -1, 0, &local_8, &local_c, 0, 0, 0, 0);
+    r = p->PlaceFurnitureOnWall(2, 1, (int)p->m_furnitureId, 0, 1, -1, -1, 0, &local_8, &local_c, 0, 0, 0, 0);
     if (r != 0) self->Lounge_AddChairInfo(local_8, local_c, r);
-    r = (CEntity*)((Interior_c*)(intptr_t)(intptr_t)p)->PlaceFurnitureOnWall(2, 1, (int)p->m_furnitureId, 0, 1, -1, -1, 0, &local_8, &local_c, 0, 0, 0, 0);
+    r = p->PlaceFurnitureOnWall(2, 1, (int)p->m_furnitureId, 0, 1, -1, -1, 0, &local_8, &local_c, 0, 0, 0, 0);
     if (r != 0) self->Lounge_AddChairInfo(local_8, local_c, r);
     if ((int)local_20 > 0x1c) {
-        r = (CEntity*)((Interior_c*)(intptr_t)(intptr_t)p)->PlaceFurnitureOnWall(2, 1, (int)p->m_furnitureId, 0, 1, -1, -1, 0, &local_8, &local_c, 0, 0, 0, 0);
+        r = p->PlaceFurnitureOnWall(2, 1, (int)p->m_furnitureId, 0, 1, -1, -1, 0, &local_8, &local_c, 0, 0, 0, 0);
         if (r != 0) self->Lounge_AddChairInfo(local_8, local_c, r);
     }
     int iVar4b = local_14;
-    if (local_14 != 0) ((Interior_c*)(intptr_t)(intptr_t)p)->SetCornerTiles(0, 2, 0, 0);
-    if (iVar4b != 2) ((Interior_c*)(intptr_t)(intptr_t)p)->SetCornerTiles(2, 2, 0, 0);
-    if (iVar4b != 1) ((Interior_c*)(intptr_t)(intptr_t)p)->SetCornerTiles(1, 2, 0, 0);
-    if (iVar4b != 3) ((Interior_c*)(intptr_t)(intptr_t)p)->SetCornerTiles(3, 2, 0, 0);
-    r = (CEntity*)((Interior_c*)(intptr_t)(intptr_t)p)->PlaceFurnitureOnWall(2, 6, -1, 0, 1, -1, -1, 0, &local_8, 0, &local_28, &local_24, 0, 0);
+    if (local_14 != 0) p->SetCornerTiles(0, 2, 0, 0);
+    if (iVar4b != 2) p->SetCornerTiles(2, 2, 0, 0);
+    if (iVar4b != 1) p->SetCornerTiles(1, 2, 0, 0);
+    if (iVar4b != 3) p->SetCornerTiles(3, 2, 0, 0);
+    r = p->PlaceFurnitureOnWall(2, 6, -1, 0, 1, -1, -1, 0, &local_8, 0, &local_28, &local_24, 0, 0);
     if (r != 0) (p)->Lounge_AddHifi(local_8, local_28, local_24, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->PlaceFurnitureOnWall(2, 5, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->PlaceFurnitureOnWall(8, 0, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
-    ((Interior_c*)(intptr_t)(intptr_t)p)->PlaceFurnitureOnWall(8, 0, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
+    p->PlaceFurnitureOnWall(2, 5, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
+    p->PlaceFurnitureOnWall(8, 0, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
+    p->PlaceFurnitureOnWall(8, 0, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
 
     unsigned char bVar1 = d->m_status;
     if (bVar1 < 0x4b) {
@@ -3201,27 +3201,27 @@ void Interior_c::FurnishLounge() {
     }
     local_20 = (float)DraftCall_00853e0c() * (float)g_8a1cf8;
     iVar8 = _ftol2_sse();
-    if (iVar8 < iVar4 && ((Interior_c*)(intptr_t)(intptr_t)p)->FindEmptyTiles(2, 2, &local_10, &local_14)) {
+    if (iVar8 < iVar4 && p->FindEmptyTiles(2, 2, &local_10, &local_14)) {
         Furniture_c* uVar5 = g_furnitureMan.GetFurniture(8, 2, -1, d->m_status);
         local_20 = (float)g_8a1dd0 + (float)local_10;
-        ((Interior_c*)(intptr_t)(intptr_t)p)->PlaceObject(0, uVar5, local_20, (float)local_14 + (float)g_8a1dd0, g_8a3244, 0);
-        ((Interior_c*)(intptr_t)(intptr_t)p)->SetTilesStatus(local_10, local_14, 2, 2, 2, 0);
+        p->PlaceObject(0, uVar5, local_20, (float)local_14 + (float)g_8a1dd0, g_8a3244, 0);
+        p->SetTilesStatus(local_10, local_14, 2, 2, 2, 0);
     }
     local_20 = (float)DraftCall_00853e0c() * (float)g_8a1cf8;
     iVar8 = _ftol2_sse();
-    if (iVar8 < iVar4 && ((Interior_c*)(intptr_t)(intptr_t)p)->FindEmptyTiles(1, 1, &local_10, &local_14)) {
+    if (iVar8 < iVar4 && p->FindEmptyTiles(1, 1, &local_10, &local_14)) {
         Furniture_c* uVar5 = g_furnitureMan.GetFurniture(8, 5, -1, d->m_status);
         local_20 = (float)g_8a1dd0 + (float)local_10;
-        ((Interior_c*)(intptr_t)(intptr_t)p)->PlaceObject(0, uVar5, local_20, (float)local_14 + (float)g_8a1dd0, g_8a3244, 0);
-        ((Interior_c*)(intptr_t)(intptr_t)p)->SetTilesStatus(local_10, local_14, 1, 1, 2, 0);
+        p->PlaceObject(0, uVar5, local_20, (float)local_14 + (float)g_8a1dd0, g_8a3244, 0);
+        p->SetTilesStatus(local_10, local_14, 1, 1, 2, 0);
     }
     local_20 = (float)DraftCall_00853e0c() * (float)g_8a1cf8;
     iVar8 = _ftol2_sse();
-    if (iVar8 < iVar4 && ((Interior_c*)(intptr_t)(intptr_t)p)->FindEmptyTiles(1, 1, &local_10, &local_14)) {
+    if (iVar8 < iVar4 && p->FindEmptyTiles(1, 1, &local_10, &local_14)) {
         Furniture_c* uVar5 = g_furnitureMan.GetFurniture(8, 4, -1, d->m_status);
         local_20 = (float)g_8a1dd0 + (float)local_10;
-        ((Interior_c*)(intptr_t)(intptr_t)p)->PlaceObject(0, uVar5, local_20, (float)local_14 + (float)g_8a1dd0, g_8a3244, 0);
-        ((Interior_c*)(intptr_t)(intptr_t)p)->SetTilesStatus(local_10, local_14, 1, 1, 2, 0);
+        p->PlaceObject(0, uVar5, local_20, (float)local_14 + (float)g_8a1dd0, g_8a3244, 0);
+        p->SetTilesStatus(local_10, local_14, 1, 1, 2, 0);
     }
     Furniture_c* rec = g_furnitureMan.GetFurniture(8, 1, -1, d->m_status);
     local_20 = (float)d->m_depth * (float)g_8a1dd0 -
@@ -3237,12 +3237,12 @@ void Interior_c::FurnishLounge() {
     if (uVar7 != 1 && (int)(uVar7 - 1) >= 0) {
         do {
             int i = local_10;
-            unsigned char r1 = ((Interior_c*)(intptr_t)(intptr_t)p)->GetTileStatus(local_10, 0);
-            local_20 = (float)((Interior_c*)(intptr_t)(intptr_t)p)->GetTileStatus(i, d->m_depth - 1);
-            if (r1 == 0 || r1 == 2) ((Interior_c*)(intptr_t)(intptr_t)p)->AddInteriorInfo(2, (float)local_10, 0, 2, 0);
+            unsigned char r1 = p->GetTileStatus(local_10, 0);
+            local_20 = (float)p->GetTileStatus(i, d->m_depth - 1);
+            if (r1 == 0 || r1 == 2) p->AddInteriorInfo(2, (float)local_10, 0, 2, 0);
             if (local_20 == 0.0f || *(unsigned int*)&local_20 == 1u) {
                 local_20 = (float)(d->m_depth - 1);
-                ((Interior_c*)(intptr_t)(intptr_t)p)->AddInteriorInfo(2, (float)local_10, (float)(int)local_20, 0, 0);
+                p->AddInteriorInfo(2, (float)local_10, (float)(int)local_20, 0, 0);
             }
             local_10 = i + 1;
         } while (local_10 < (int)(d->m_width - 1));
@@ -3251,12 +3251,12 @@ void Interior_c::FurnishLounge() {
     if (1 < (int)(d->m_depth - 2)) {
         do {
             int i = local_10;
-            unsigned char r1 = ((Interior_c*)(intptr_t)(intptr_t)p)->GetTileStatus(0, local_10);
-            local_20 = (float)((Interior_c*)(intptr_t)(intptr_t)p)->GetTileStatus(d->m_width - 1, i);
-            if (r1 == 0 || r1 == 2) ((Interior_c*)(intptr_t)(intptr_t)p)->AddInteriorInfo(2, 0, (float)local_10, 1, 0);
+            unsigned char r1 = p->GetTileStatus(0, local_10);
+            local_20 = (float)p->GetTileStatus(d->m_width - 1, i);
+            if (r1 == 0 || r1 == 2) p->AddInteriorInfo(2, 0, (float)local_10, 1, 0);
             if (local_20 == 0.0f || *(unsigned int*)&local_20 == 1u) {
                 local_20 = (float)(d->m_width - 1);
-                ((Interior_c*)(intptr_t)(intptr_t)p)->AddInteriorInfo(2, (float)(int)local_20, (float)local_10, 3, 0);
+                p->AddInteriorInfo(2, (float)(int)local_20, (float)local_10, 3, 0);
             }
             local_10 = i + 1;
         } while (local_10 < (int)(d->m_depth - 2));
@@ -3290,7 +3290,7 @@ static bool Draft_OutsideBox_5ae680(const float* mn, const float* mx, const floa
 bool InteriorManager_c::IsInteriorEffectVisible(C2dEffectInterior* effect, CEntity* entity) {
     (void)effect;
     CEntity* param_2 = entity;
-    float* src = (float*)gModelInfos[entity->m_modelIndex]->m_pColModel; // the col model starts with the box's six floats
+    float* src = &gModelInfos[entity->m_modelIndex]->m_pColModel->m_vecMin.x; // the col model starts with the box's six floats
     float p0 = src[0], p1 = src[1], p2 = src[2], p3 = src[3], p4 = src[4], p5 = src[5];
     // the eight corners, as the decomp's stack slots lay them out (inputs to the transform below)
     float c[24] = {
@@ -3336,7 +3336,7 @@ bool InteriorManager_c::IsInteriorEffectVisible(C2dEffectInterior* effect, CEnti
             if (mx[k] < pv[k]) mx[k] = pv[k];
         }
     }
-    float* cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos.x : (float*)gCamera.m_placement.GetPos();
+    float* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.GetPos()->x;
     bool inCam = !Draft_OutsideBox_5ae680(mn, mx, cam);
 
     CPlaceable* ped0 = (CPlaceable*)FindPlayerPed(0);
@@ -3359,7 +3359,7 @@ int InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t* e, int param_2) {
     int local_18 = 0;
     int iVar6 = 0;
     float camRadius = g_8a24c8; // (extern below)
-    float* cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos.x : (float*)gCamera.m_placement.GetPos();
+    float* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.GetPos()->x;
     FindObjectsInRange_57dc80((CVector*)cam, camRadius, 0, &count, 0x800, found, 1, 0, 0, 0, 0);
     for (int i = 0; i < (short)count; i++) {
         CEntity* ent = (found[i]);
@@ -3473,17 +3473,16 @@ void Interior_c::Init(C2dEffectInterior* p) {
 unsigned char Interior_c::GetBoundingBox(FurnitureItem* r, CVector* corners) {
     unsigned char cVar1 = this->m_box->m_type;
     if (cVar1 != 0 && cVar1 != 1 && cVar1 != 6) return 0;
-    unsigned short* rec = (unsigned short*)r;
-    int local_18 = rec[6], local_10 = rec[7];
+    int local_18 = (unsigned short)r->field_c, local_10 = (unsigned short)r->field_e;
     int local_c = local_10, local_8 = local_18;
     int grid[900];
     for (int i = 0; i < 900; i++) grid[i] = 0;
-    grid[(unsigned int)rec[7] + (unsigned int)rec[6] * 0x1e] = 1;
-    this->FindBoundingBox(rec[6], rec[7], &local_18, &local_8, &local_10, &local_c, (intptr_t)grid);
+    grid[(unsigned int)(unsigned short)r->field_e + (unsigned int)(unsigned short)r->field_c * 0x1e] = 1;
+    this->FindBoundingBox((unsigned short)r->field_c, (unsigned short)r->field_e, &local_18, &local_8, &local_10, &local_c, grid);
     float fVar6 = g_945314;
     float fVar5 = (float)g_8a1dd0;
     tEffectInterior* cfg = this->m_box; // the bytes of the tEffectInterior (see C2dEffectInterior.h for the names)
-    float* out = (float*)corners;
+    float* out = &corners->x;
     int local_14 = -(int)cfg->m_width;
     out[0] = (float)local_14 * fVar5 + (((float)local_18 - fVar5) - fVar6) + fVar5;
     out[1] = (float)(-(int)cfg->m_depth) * fVar5 + (float)local_c + fVar5 + fVar6 + fVar5;
@@ -3522,7 +3521,7 @@ void Interior_c::FurnishBedroom() {
     int kind = (signed char)param_1->m_furnitureId;
     ((Interior_c*)(intptr_t)(intptr_t)param_1)->SetTilesStatus((int)cfg->m_door - 1, 0, 2, 2, 7, 0);
     int local_8 = 0, local_c = 0, local_14 = 0, local_10 = 0;
-    float local_20 = (float)v->PlaceFurnitureOnWall(3, 0, -1, 0, 1, -1, -1, 0, &local_8, &local_c, 0, 0, 0, 0);
+    float local_20 = (float)(intptr_t)v->PlaceFurnitureOnWall(3, 0, -1, 0, 1, -1, -1, 0, &local_8, &local_c, 0, 0, 0, 0);
     float local_1c, local_18, fVar6, fVar9, fVar10, fVar12;
     if (0 < local_c &&
         v->PlaceFurnitureOnWall(3, 1, kind, 0, 1, local_8, local_c - 1, 0, 0, 0, 0, 0, 0, 0) != 0) {

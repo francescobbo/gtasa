@@ -6,6 +6,7 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "ColSphere.h"
+#include "ColData.h"
 #include "Buoyancy.h"
 #include "rw_min.h"
 #include "RideAnimData.h"
@@ -306,7 +307,7 @@ void CBike::CalculateLeanMatrix() {
     *leanMatrix = *vehicle->m_matrix;
     *leanMatrix = *leanMatrix * rotation;
     float cosine = (float)cos(lean);
-    float height = *(float*)(vehicle->GetColModel() + 8);
+    float height = ((CColModel*)vehicle->GetColModel())->m_vecMin.z;
     CVector delta = (1.0f - cosine) * (height * vehicle->m_matrix->at);
     m_bLeanMatrixCalculated = 1;
     leanMatrix->pos = leanMatrix->pos + delta;
@@ -2219,7 +2220,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     int param_1 = (intptr_t)this;
     CVehicleModelInfo* iVar1;
     RwFrame* iVar2;
-    unsigned short* puVar3;
+    CColData* puVar3;
     unsigned int* puVar4;
     int iVar5;
     unsigned int* puVar6;
@@ -2232,11 +2233,11 @@ bool CBike::SetUpWheelColModel(int a0) {
     unsigned int local_18;
     unsigned int local_14;
     float local_10;
-    unsigned short* local_c;
+    CColData* local_c;
     RwFrame* local_8;
 
     local_8 = this->m_aBikeNodes[1];
-    local_c = (unsigned short*)param_2[0xb];
+    local_c = (CColData*)param_2[0xb];
     iVar1 = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
     puVar4 = (unsigned int*)GetColModel();
     param_2[6] = puVar4[6];
@@ -2260,14 +2261,14 @@ bool CBike::SetUpWheelColModel(int a0) {
     iVar2 = (RwFrame*)iVar2->object[1]; // the parent frame
     do {
         if (iVar2 == 0) break;
-        RwMatrixTransform((RwMatrix *)((unsigned int*)(local_5c)), (const RwMatrix *)((unsigned int*)&iVar2->modelling), (RwOpCombineType)((int)(2)));
+        RwMatrixTransform((RwMatrix *)((unsigned int*)(local_5c)), (const RwMatrix *)&iVar2->modelling, (RwOpCombineType)((int)(2)));
         iVar2 = (RwFrame*)iVar2->object[1];
     } while ((intptr_t)iVar2 != (intptr_t)local_8);
     local_1c = local_2c;
     local_18 = local_28;
     local_10 = iVar1->m_fWheelSizeFront * (float)g_8a1dd0;
     local_14 = local_24;
-    ((CColSphere*)(*(unsigned int**)(local_c + 4)))->Set_41aa80(local_10, *(CVector*)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xd), (unsigned char)(0xff));
+    local_c->m_pSpheres[0].Set_41aa80(local_10, *(CVector*)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xd), (unsigned char)(0xff));
     iVar2 = this->m_aBikeNodes[5];
     puVar6 = (unsigned int*)&iVar2->modelling;
     puVar7 = local_5c;
@@ -2279,14 +2280,14 @@ bool CBike::SetUpWheelColModel(int a0) {
     iVar2 = (RwFrame*)iVar2->object[1]; // the parent frame
     do {
         if (iVar2 == 0) break;
-        RwMatrixTransform((RwMatrix *)((unsigned int*)(local_5c)), (const RwMatrix *)((unsigned int*)&iVar2->modelling), (RwOpCombineType)((int)(2)));
+        RwMatrixTransform((RwMatrix *)((unsigned int*)(local_5c)), (const RwMatrix *)&iVar2->modelling, (RwOpCombineType)((int)(2)));
         iVar2 = (RwFrame*)iVar2->object[1];
     } while ((intptr_t)iVar2 != (intptr_t)local_8);
     puVar3 = local_c;
     local_1c = local_2c;
     local_18 = local_28;
     local_14 = local_24;
-    ((CColSphere*)((unsigned int*)(*(int*)(local_c + 4) + 0x14)))->Set_41aa80(iVar1->m_fWheelSizeRear * (float)g_8a1dd0, *(CVector*)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xf), (unsigned char)(0xff));
-    *puVar3 = 2;
+    local_c->m_pSpheres[1].Set_41aa80(iVar1->m_fWheelSizeRear * (float)g_8a1dd0, *(CVector*)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xf), (unsigned char)(0xff));
+    puVar3->m_nNumSpheres = 2;
     return 1;
 }

@@ -21,6 +21,8 @@
 #include "EventGroup.h"
 #include "PedModelInfo.h"
 #include "ColModel.h"
+#include "ColData.h"
+#include "ColSphere.h"
 #include "events/EventClasses.h"
 #include <stdlib.h>
 #include <math.h>
@@ -1226,7 +1228,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
         }
         field_38 = (char)0xff;
         unsigned duck = (ped->m_nPedFlags >> 26) & 1;
-        bool a = duck ? (ped->field_474 & 0x40000) != 0 : ((*((unsigned char*)ped + 0x476) & 1) && !((wi->flags >> 1) & 1));
+        bool a = duck ? (ped->field_474 & 0x40000) != 0 : ((ped->field_474Bytes[2] & 1) &&!((wi->flags >> 1) & 1));
         if (a) {
             if (field_10 == 5 || (field_f == 5 && !field_2c)) {
                 // fall to the anim step
@@ -1265,10 +1267,10 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
                     an->blendDelta = -4.0f;
             } else if (field_10 == 5) {
                 unsigned dk = (ped->m_nPedFlags >> 26) & 1;
-                char* cb = (char*)((int(*)[0x22])&gMeleeCombos)[12]; // the gun-fire "combo": strike times +0x8, hit levels +0x50
-                if (0.9f < an->blendAmount && 0.0f <= an->blendDelta && *(float*)(cb + 8 + dk * 4) < an->currentTime && an->currentTime - an->timeStep < *(float*)(cb + 8 + dk * 4)) {
+                CMeleeCombo* cb = &gMeleeCombos[12]; // the gun-fire "combo": strike times rangeA, hit levels hitLevel
+                if (0.9f < an->blendAmount && 0.0f <= an->blendDelta && cb->rangeA[dk] < an->currentTime && an->currentTime - an->timeStep < cb->rangeA[dk]) {
                     CVector v;
-                    MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[*(unsigned char*)(cb + 0x50 + dk)]);
+                    MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[cb->hitLevel[dk]]);
                     CTaskSimpleFight strike(field_1c, 0xb, 20000);
                     strike.m_nComboSet = 0x10;
                     strike.field_25 = dk;
@@ -1439,7 +1441,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
                     if (lowTarget && dot < -0.8f)
                         field_e = 1;
                 }
-                if (!(ped->m_nPedFlags & 0x4000000) && (*((unsigned char*)ped + 0x476) & 1))
+                if (!(ped->m_nPedFlags & 0x4000000) && (ped->field_474Bytes[2] & 1))
                     field_e = 1;
             }
             if (field_10 != 0 && field_10 < 4 && field_e == 0) {
@@ -1521,7 +1523,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
     else
         SetupStaticAnimForNPC(ped);
     if (m_nRequiredAnimGroup == 0x4a && (ped->m_pVehicle)->m_nVehicleType == 9)
-        *((char*)ped->m_pVehicle + 0x7b4) = 1;
+        ((CBike*)ped->m_pVehicle)->m_nFixLeftHand = 1; // vehicle type 9 is a bike
     if (Func_648750(ped)) {
         CAnimBlendAssociation* an = m_pAnimAssoc;
         if ((an->flags & 1) && 0.3f < an->currentTime && an->currentTime - an->timeStep <= 0.3f && (m_nLastCommand == 2 || m_nLastCommand == 3))
@@ -1724,7 +1726,7 @@ CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* p) {
         if (m_TargetPed && target->IsPlayer()) {
             target = m_TargetPed;
             if ((target->m_nPedFlags & 0x100) && target->m_pVehicle) {
-                if (((char*)target->m_pVehicle)[0x1b8] == 3) // the vehicle's +0x1b8
+                if (target->m_pVehicle->field_1b8 == 3)
                     gAudio.SayPedless(0x34, 0xad, ped, 0, 1.0f, 0, 0, 0);
             } else if (target->m_physicalFlags & 0x100) {
                 gAudio.SayPedless(0x34, 0xaf, ped, 0, 1.0f, 0, 0, 0);
@@ -2129,9 +2131,8 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
 bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
     bool missed = true;
     GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
-    char* combo = (char*)((int(*)[0x22])&gMeleeCombos)[m_nComboSet - 4];
-    float* radius = (float*)(combo + 0x30);                   // per move
-    unsigned char* hitLevel = (unsigned char*)(combo + 0x50); // per move
+    float* radius = gMeleeCombos[m_nComboSet - 4].radius;         // per move
+    unsigned char* hitLevel = gMeleeCombos[m_nComboSet - 4].hitLevel; // per move
     CMatrix unused;                                           // sic: never used
     unused.m_attached = 0;
     unused.m_ownsAttached = 0;
@@ -2196,16 +2197,16 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
             int tries = 0;
             CColData* data = (((CPedModelInfo*)(gModelInfos[p->m_modelIndex]))->AnimatePedColModelSkinnedWorld(p->m_rwObject))->m_pColData;
             for (;;) {
-                short n = *(short*)data;
-                char* sph = *(char**)((char*)data + 8);
+                short n = (short)data->m_nNumSpheres;
+                CColSphere* sph = data->m_pSpheres;
                 bool hit = false;
                 CVector d;
-                for (int j = 0; j < n; j++, sph += 0x14) {
-                    d.x = ((float*)sph)[0] - pos->x;
-                    d.y = ((float*)sph)[1] - pos->y;
-                    d.z = ((float*)sph)[2] - pos->z;
+                for (int j = 0; j < n; j++, sph++) {
+                    d.x = sph->m_center.x - pos->x;
+                    d.y = sph->m_center.y - pos->y;
+                    d.z = sph->m_center.z - pos->z;
                     float dd = d.x * d.x + d.y * d.y + d.z * d.z;
-                    float rr = ((float*)sph)[3] + radius[field_25];
+                    float rr = sph->m_radius + radius[field_25];
                     rr = rr * rr;
                     if (dd < rr) {
                         hit = true;

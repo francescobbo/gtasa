@@ -439,15 +439,15 @@ void ReleaseAllRecs_75a0a0() {
 // ---- stencil shadows (0x759db0 .. 0x75ad60)
 static inline int Fl_75a(float v) { return (int)floorf(v); }
 // signed squared distance from p to the entity's bounding sphere (negative inside)
-static float SphereDist_75(char* e, CVector* p) {
-    CColModel* col = (CColModel*)((CEntity*)e)->GetColModel();
+static float SphereDist_75(CEntity* e, CVector* p) {
+    CColModel* col = (CColModel*)e->GetColModel();
     CVector c;
-    if (((CEntity*)e)->m_matrix) {
+    if (e->m_matrix) {
         CVector l = col->m_boundSphereCenter;
         CVector t;
-        c = *MultiplyMatrixWithVector(&t, ((CEntity*)e)->m_matrix, &l);
+        c = *MultiplyMatrixWithVector(&t, e->m_matrix, &l);
     } else
-        TransformSimple((float*)&c, (const float*)(e + 4), (const float*)&col->m_boundSphereCenter);
+        TransformSimple((float*)&c, (const float*)&e->m_placement, (const float*)&col->m_boundSphereCenter);
     CVector d;
     d.x = p->x - c.x;
     d.y = p->y - c.y;
@@ -462,10 +462,10 @@ static float SphereDist_75(char* e, CVector* p) {
 }
 // the original has this function twice (0x759db0 for world objects, 0x759ea0 for vehicles); the entity
 // comes in eax there, here the same-file static convention
-// 0x759db0 target: ?SphereDistObj_759db0@@YAMPADPAUCVector@@@Z
-__declspec(noinline) static float SphereDistObj_759db0(char* e, CVector* p) { return SphereDist_75(e, p); }
-// 0x759ea0 target: ?SphereDistVeh_759ea0@@YAMPADPAUCVector@@@Z
-__declspec(noinline) static float SphereDistVeh_759ea0(char* e, CVector* p) { return SphereDist_75(e, p); }
+// 0x759db0 target: ?SphereDistObj_759db0@@YAMPAVCEntity@@PAUCVector@@@Z
+__declspec(noinline) static float SphereDistObj_759db0(CEntity* e, CVector* p) { return SphereDist_75(e, p); }
+// 0x759ea0 target: ?SphereDistVeh_759ea0@@YAMPAVCEntity@@PAUCVector@@@Z
+__declspec(noinline) static float SphereDistVeh_759ea0(CEntity* e, CVector* p) { return SphereDist_75(e, p); }
 
 extern int gScreenH;                      // 0xca3db4
 extern int gRtShadowIntensity;            // 0xc0f6e8
@@ -563,19 +563,19 @@ bool RenderStencilShadows() {
 
 extern unsigned short gScanCode;              // 0xc100c0
 void ClearScanCodes();                        // 0x57c660
-static inline bool EntityGone_75a(char* e) {
-    return (((CEntity*)e)->m_typeStatus & 7) == 4 && (!((((CEntity*)e)->m_flags >> 7) & 1) || ((((CObject*)e)->m_objectFlags >> 6) & 1) ||
+static inline bool EntityGone_75a(CEntity* e) {
+    return (e->m_typeStatus & 7) == 4 && (!((e->m_flags >> 7) & 1) || ((((CObject*)e)->m_objectFlags >> 6) & 1) ||
                                   ((((CObject*)e)->m_objectFlags >> 10) & 1));
 }
 // a free record for the entity (kind 1 world object, 2 vehicle) with room for its shadow triangles
-static void TakeRec_75a(char* e, char kind) {
+static void TakeRec_75a(CEntity* e, char kind) {
     CStencilShadowObject* r = gFreeRecs_d0bba0;
-    CColData* sd = ((CColModel*)((CEntity*)e)->GetColModel())->m_pColData;
+    CColData* sd = ((CColModel*)e->GetColModel())->m_pColData;
     if (sd && (sd->field_7 & 4)) {
         int n = sd->m_nNumShadowTriangles;
         if (n > 0) {
             r->numTris = (short)n;
-            r->id = (CEntity*)e;
+            r->id = e;
             r->kind = kind;
             r->fc = 0;
             r->f8 = n * 9;
@@ -585,8 +585,8 @@ static void TakeRec_75a(char* e, char kind) {
         }
     }
 }
-static inline bool HasShadow_75a(char* e) {
-    CColModel* col = (CColModel*)((CEntity*)e)->GetColModel();
+static inline bool HasShadow_75a(CEntity* e) {
+    CColModel* col = (CColModel*)e->GetColModel();
     return col && col->m_pColData && (col->m_pColData->field_7 & 4);
 }
 // 0x75a4c0
@@ -637,7 +637,7 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
     if (purge) {
         for (CStencilShadowObject* r = gRecUsed_d0bba4; r;) {
             CStencilShadowObject* next = r->next;
-            char* e = (char*)r->id;
+            CEntity* e = r->id;
             if (!e || EntityGone_75a(e))
                 r->Release();
             r = next;
@@ -646,11 +646,11 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
     }
     for (CStencilShadowObject* r = gRecUsed_d0bba4; r;) {
         CStencilShadowObject* next = r->next;
-        char* e = (char*)r->id;
+        CEntity* e = r->id;
         if (!e || EntityGone_75a(e))
             r->Release();
         else if (r->kind == 1) {
-            if (SphereDistObj_759db0(e, p) > 2500.0f || (e[0x2f] != gCurrArea && e[0x2f] != 0xd))
+            if (SphereDistObj_759db0(e, p) > 2500.0f || (e->m_areaCode != gCurrArea && e->m_areaCode != 0xd))
                 r->Release();
         } else if (r->kind == 2) {
             if (SphereDistVeh_759ea0(e, p) > 2500.0f)
@@ -664,13 +664,13 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
     int size = pool->size;
     for (int i = 0; i < size; i++) {
         CVehiclePoolSlot* v = pool->GetAt(i);
-        if (!v || !HasShadow_75a(((char*)v)) || *(int*)((char*)v + 0xb0) == 0 || FindRec_759850((intptr_t)(char*)v))
+        if (!v || !HasShadow_75a(v) || v->m_pCollisionList.first == 0 || FindRec_759850((intptr_t)v))
             continue;
-        if (!(SphereDistVeh_759ea0(((char*)v), p) <= 2500.0f))
+        if (!(SphereDistVeh_759ea0(v, p) <= 2500.0f))
             continue;
         if (!gFreeRecs_d0bba0)
             return false;
-        TakeRec_75a(((char*)v), 2);
+        TakeRec_75a(v, 2);
         if (!gFreeRecs_d0bba0)
             return false;
         pool = gVehiclePool;
@@ -704,18 +704,18 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
             for (int l = 0; l < 2; l++) {
                 CPtrNode* n = l == 0 ? gSectors[cx + cy * 120].buildings.head : (CPtrNode*)gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[2].first;
                 while (n) {
-                    char* e = (char*)n->item;
+                    CEntity* e = (CEntity*)n->item;
                     n = n->next;
-                    if ((((CEntity*)e)->m_flags & 0x4000000) || EntityGone_75a(e) || !HasShadow_75a(e) ||
-                        ((CEntity*)e)->m_ScanCode == gScanCode)
+                    if ((e->m_flags & 0x4000000) || EntityGone_75a(e) || !HasShadow_75a(e) ||
+                        e->m_ScanCode == gScanCode)
                         continue;
-                    ((CEntity*)e)->m_ScanCode = gScanCode;
-                    if (((unsigned char)e[0x2f] != gCurrArea && e[0x2f] != 0xd) ||
-                        gModelInfos[((CEntity*)e)->m_modelIndex]->GetModelType() != 1)
+                    e->m_ScanCode = gScanCode;
+                    if ((e->m_areaCode != gCurrArea && e->m_areaCode != 0xd) ||
+                        gModelInfos[e->m_modelIndex]->GetModelType() != 1)
                         continue;
                     CStencilShadowObject* r;
                     for (r = gRecUsed_d0bba4; r; r = r->next)
-                        if ((char*)r->id == e)
+                        if (r->id == e)
                             break;
                     if (r)
                         continue;

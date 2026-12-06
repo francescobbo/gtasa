@@ -27,20 +27,24 @@ public:
     float field_990; // +0x990 set to -0.3f by 0x425020
     float field_994; // +0x994 set to +-1.0f by 0x425020 (by bit 0 of m_randomSeed)
     float m_fAccelerationBreakStatus; // +0x998 gta-reversed (paired by offset: its CHeli has a flags byte at +0x988)
-    char pad_99c[0x9a8 - 0x99c];
+    unsigned field_99c; // +0x99c (cleared by the ctor 0x6f8a10)
+    unsigned field_9a0; // +0x9a0 (cleared by the ctor 0x6f8a10)
+    unsigned field_9a4; // +0x9a4 (cleared by the ctor 0x6f8a10)
     float m_fMaxAltitude; // +0x9a8 gta-reversed; set by 0x6cff90 (the heli go-to call: car mission 0x14)
     float field_9ac;      // +0x9ac
     float m_fMinAltitude; // +0x9b0 gta-reversed; set by 0x6cff90
     float field_9b4;      // +0x9b4 a heading (gta-reversed CHeli field_9B4 "heading related"); read by 0x42c410
     unsigned char field_9b8; // +0x9b8 (cleared by the ctor 0x6f8a10)
     unsigned char field_9b9; // +0x9b9 (read by 0x6fb260, cleared by 0x6fb110)
-    char pad_9ba[0x9c0 - 0x9ba];
+    unsigned char field_9ba[4]; // +0x9ba (four bytes, cleared by the ctor 0x6f8a10)
+    char pad_9be[2];
     float m_aSearchLightHistoryX[6]; // +0x9c0 (ring shifted once per second in 0x6fb920)
     float m_aSearchLightHistoryY[6]; // +0x9d8
     int m_nSearchLightTimer;         // +0x9f0
     float m_vecSearchLightTarget[3]; // +0x9f4 (interpolated from the history, 0x6fb920)
     float m_fSearchLightIntensity;   // +0xa00
-    char pad_a04[0xa0c - 0xa04];
+    unsigned field_a04; // +0xa04 (cleared by the ctor 0x6f8a10)
+    unsigned field_a08; // +0xa08 (the ctor stores gTimeMs here)
     void** m_ppGunflashFx;             // +0xa0c an fx system per slot (Func_70e170 slots), freed by ~CHeli and 0x70ecb0
     unsigned char m_nFiringMultiplier; // +0xa10 (0x70e250 writes it for vehicle subtype 3)
     unsigned char field_a11; // +0xa11 (flipped by ProcessControl, tested with the horn)

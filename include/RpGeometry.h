@@ -39,7 +39,7 @@ struct RpGeometry {
     void* preLitLum;           // +0x30 RwRGBA array
     void* texCoords[8];        // +0x34 RwTexCoords arrays, one per set
     RpMeshHeader* mesh;        // +0x54
-    void* repEntry;            // +0x58 RwResEntry
+    struct RwResEntry* repEntry; // +0x58 RwResEntry (RwResEntry.h)
     RpMorphTarget* morphTarget; // +0x5c
 };
 typedef char RpGeometry_size_check[sizeof(RpGeometry) == 0x60 || sizeof(void*) != 4 ? 1 : -1];

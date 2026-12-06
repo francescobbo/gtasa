@@ -135,9 +135,9 @@ void* Func_778a50(void* p, unsigned size) {
     char* cp = (char*)p;
     void* nv;
 
-    if (cp >= (char*)r18a38.m_FirstBlock && cp < (char*)r18a38.m_LastBlock)
+    if (p >= r18a38.m_FirstBlock && p < r18a38.m_LastBlock)
         return r18a38.Realloc(p, size);
-    if (cp >= (char*)r189f0.m_FirstBlock && cp < (char*)r189f0.m_LastBlock) {
+    if (p >= r189f0.m_FirstBlock && p < r189f0.m_LastBlock) {
         if (size <= 0x800)
             return r189f0.Realloc(p, size);
         nv = gPool_d189a8.Malloc(size);
@@ -155,7 +155,7 @@ void* Func_778a50(void* p, unsigned size) {
     float fSize = (float)(int)size;
     if ((int)size < 0)
         fSize += gFlt_8a1ef8;
-    float fOld = (float)*(int*)(cp - 0x10);
+    float fOld = (float)((tMemBlockHeader*)cp)[-1].size;
     if (fSize < fOld)
         fOld = fSize;
     size_t n = (size_t)(long long)fOld;

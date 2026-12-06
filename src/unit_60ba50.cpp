@@ -201,7 +201,7 @@ char CPed::Func_60bec0(CVector* p) {
     v.x = v.y = v.z = 0.0f;
     void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
     int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, m_apBones[2]->nodeId);
-    RwV3dTransformPoints(&v, &v, 1, (const RwMatrix *)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + i * 0x40));
+    RwV3dTransformPoints(&v, &v, 1, RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + i);
     if (m_pedState == 0x2a || v.z > p->z)
         return 1;
     if (v.z + (double)0.2f > p->z)
@@ -233,7 +233,7 @@ char CPed::Func_60bfd0(float a) {
     v.x = v.y = v.z = 0.0f;
     void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
     int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, m_apBones[2]->nodeId);
-    RwV3dTransformPoints(&v, &v, 1, (const RwMatrix *)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + i * 0x40));
+    RwV3dTransformPoints(&v, &v, 1, RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + i);
     CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
     return pos->z + a < v.z;
 }
@@ -1112,7 +1112,7 @@ bool Func_60f140(CEntity* ped, CEntity* building, CVector* n, CVector* b) {
     CVector dir = ped->m_matrix->up;
     if (building->m_flags & 0x400000)
         return false;
-    if ((char)gSurfaceInfos.Func_576ed0(*((unsigned char*)ped + 0xba)))
+    if ((char)gSurfaceInfos.Func_576ed0(((CPhysical*)ped)->m_nContactSurface))
         return true;
     if (0.17f < n->z) {
         if (n->z > 0.9)
@@ -1166,9 +1166,9 @@ CPed* Func_60f450(CVector* p) {
     CPed* found = 0;
     for (int i = gPedPool->size; i;) {
         i--;
-        if (((unsigned char*)gPedPool->flags)[i] & 0x80)
+        if (gPedPool->flags[i].free)
             continue;
-        CPed* ped = (CPed*)(((char*)gPedPool->objects) + i * sizeof(CPed));
+        CPed* ped = &gPedPool->objects[i];
         if (!ped)
             continue;
         CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1743,7 +1743,7 @@ void Func_611320(CPed* ped, CVector* target, CVector* out) {
     if (!(d.x * d.x + d.y * d.y <= 2.5e+03f))
         return;
     for (int pass = 0; pass < 2; pass++) {
-        CEntity** list = (CEntity**)((char*)ped->m_intelligence + (pass ? 0x130 : 0xe0));
+        CEntity** list = pass ? ped->m_intelligence->m_pedScanner.m_apEntities : ped->m_intelligence->m_vehicleScanner.m_apEntities;
         for (int i = 0; i < 16; i++) {
             CEntity* e = list[i];
             if (!e)

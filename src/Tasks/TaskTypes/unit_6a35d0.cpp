@@ -25,7 +25,7 @@ int CTaskSimpleGetUp::GetTaskType() { return 205; }
 // 0x6a3600
 CTaskSimpleGetUp::~CTaskSimpleGetUp() {
     if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -33,7 +33,7 @@ unsigned Func_41cbe0();  // 0x41cbe0
 // 0x6a3660
 bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (b == 2) {
-        if (field_c) ((CAnimBlendAssociation*)field_c)->blendDelta = -1000.0f;
+        if (field_c) field_c->blendDelta = -1000.0f;
         ped->field_478 &= 0xfffffff7;
         return true;
     }
@@ -43,10 +43,11 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (c) {
         typedef int(__thiscall * SlotFn)(void*);
         if (((SlotFn)(*(void***)c)[1])(((void*)c)) == 9) {
-            if (((char*)c)[0x40] && ((char*)c)[0xc]) {
+            CEventDamage* ed = (CEventDamage*)c; // event type 9 = EVENT_DAMAGE (gta-reversed, by use)
+            if (ed->response.field_8 && ed->m_bAddToEventGroup) {
                 bVar4 = true;
             } else {
-                int d = (int)(gTimeMs - (unsigned)((int*)c)[6]);
+                int d = (int)(gTimeMs - ed->m_nStartTime);
                 double t1 = d < 0 ? (double)d + *(float*)0x8a1ef8 : (double)d;
                 int r = Func_41cbe0();
                 double t2 = r < 0 ? (double)r + *(float*)0x8a1ef8 : (double)r;
@@ -60,7 +61,7 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (field_c == 0 || bVar3) {
         if ((field_8 & 0xff) == 0 && !bVar4) return false;
     } else {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         field_c = 0;
         field_8 = 0x101;
     }
@@ -73,7 +74,7 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
 void Func_6a3770(CAnimBlendAssociation* assoc, CTaskSimpleGetUp* t) {
     CTaskSimpleGetUp* q = t;
     ((char*)q)[9] = 1;
-    ((CAnimBlendAssociation*)t->field_c)->blendDelta = -1000.0f;
+    (t->field_c)->blendDelta = -1000.0f;
     t->field_c = 0;
     ((char*)q)[8] = 1;
 }
@@ -111,7 +112,7 @@ CTask* CTaskComplexGetUpAndStandStill::CreateNextSubTask(CPed* p) {
         case 0xcb:
             return 0;
         case 0xcd:
-            if (((char*)m_pSubTask)[8]) {
+            if (((CTaskSimpleGetUp*)m_pSubTask)->field_8 & 0xff) {
                 void* m = CTask::operator new(0x20);
                 return (CTask*)(m ? (void*)::new (m) CTaskSimpleStandStill(0, 0, 0, 8.0f) : 0);
             }

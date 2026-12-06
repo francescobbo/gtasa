@@ -937,9 +937,9 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
             off.y = 0.1f;
             off.z = 0.0f;
             if (ped->m_rwObject) {
-                void* frame = (char*)ped->m_rwObject->parent + 0x10;
+                RwMatrix* frame = &ped->m_rwObject->parent->modelling;
                 if (frame) {
-                    CFxSystem* fx = gFxManager.CreateFxSystemByName("exhale", &off, (RwMatrix_fx*)frame, 0);
+                    CFxSystem* fx = gFxManager.CreateFxSystemByName("exhale", &off, frame, 0);
                     if (fx) {
                         fx->Func_4b1a50(ped, 5);
                         fx->PlayAndKill();
@@ -1237,7 +1237,7 @@ CTask* CTaskGoToVehicleAndLean::ControlSubTask(CPed* p) {
         return 0;
     }
     if (ped->m_intelligence->m_AnotherStaticCounter > g_8b764c) {
-        *((unsigned char*)veh + 0x42e) &= ~1;
+        ((CVehicle*)veh)->m_vehicleLowerFlagBytes[2] &= ~1;
         if (m_pSubTask)
             m_pSubTask->MakeAbortable(ped, 2, 0);
         return 0;
@@ -1477,7 +1477,7 @@ CTask* CTaskComplexSeekEntityXYOffset::ControlSubTask(CPed* p) {
                             t->m_bTrackingEntity = (flags >> 3) & 1;
                             return t;
                         }
-                    } else if (!(*((unsigned char*)m_pSubTask + 0x24) & 0x10)) {
+                    } else if (!((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_24_10) {
                         float r = radius3 + 1.0f;
                         if (radius3 == 0.0f || d2 <= r * r) {
                             ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&pt, radius, radius2, 0);
@@ -1646,14 +1646,14 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // 0x68a3e0
 CTaskComplexProstituteSolicit::~CTaskComplexProstituteSolicit() {
     try {
-        int iVar1;
-        uintptr_t uVar2;
-        unsigned int* puVar3;
+        CPed* iVar1;
+        CPlayerPed* uVar2;
+        CPed** puVar3;
 
-        uVar2 = (uintptr_t)FindPlayerPed((int)(0xffffffff));
+        uVar2 = FindPlayerPed((int)(0xffffffff));
         if (uVar2 != 0) {
-            iVar1 = *(int*)(*(int*)(uVar2 + 0x480) + 0xa4);
-            puVar3 = (unsigned int*)(*(int*)(uVar2 + 0x480) + 0xa4);
+            iVar1 = uVar2->m_playerData->m_pCurrentProstitutePed;
+            puVar3 = &uVar2->m_playerData->m_pCurrentProstitutePed;
             if (iVar1 != 0) {
                 ((CEntity*)iVar1)->CleanUpOldReference((CEntity**)puVar3);
                 *puVar3 = 0;
@@ -1697,10 +1697,10 @@ CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
         pfVar5 = &param_2->m_placement.x;
     }
     pvVar2 = FindPlayerPed((int)(-1));
-    if (*(int*)((intptr_t)(void*)pvVar2 + 0x14) == 0) {
-        pfVar3 = (float*)((intptr_t)(void*)pvVar2 + 4);
+    if (pvVar2->m_matrix == 0) {
+        pfVar3 = &pvVar2->m_placement.x;
     } else {
-        pfVar3 = (float*)(*(int*)((intptr_t)(void*)pvVar2 + 0x14) + 0x30);
+        pfVar3 = &pvVar2->m_matrix->pos.x;
     }
     local_10 = *pfVar3 - *pfVar5;
     local_c = pfVar3[1] - pfVar5[1];
@@ -1757,7 +1757,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // 0x68f7d0
 // Draft: event 0x38b builds the seek task from the matrix and bone positions, 0x398 a look-at, 0x2d5/0xcb/700/0x2c0 the
 // other task ctors. The unchecked write into the seek task after a failed allocation is the original's (sic).
-int CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, int param_3) {
+CTask* CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, CPed* param_3) {
     CTaskComplexSeekEntityXYOffset* iVar1 = 0;
     if (param_2 > 0x2d5) {
         if (param_2 == 0x38b) {
@@ -1767,8 +1767,8 @@ int CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, int param_3) {
             InvertMatrix(obj->m_matrix, &m);
             Func_674f20(&a, (intptr_t)obj, 10);
             Func_674f20(&b, (intptr_t)obj, 8);
-            int tgt = *(int*)(param_3 + 0x14);
-            float* tp = tgt == 0 ? (float*)(param_3 + 4) : (float*)(tgt + 0x30);
+            CMatrixLink* tgt = param_3->m_matrix;
+            float* tp = tgt == 0 ? &param_3->m_placement.x : &tgt->pos.x;
             float dbx = tp[0] - b.x, dby = tp[1] - b.y, dbz = tp[2] - b.z;
             float dax = tp[0] - a.x, day = tp[1] - a.y, daz = tp[2] - a.z;
             CVector pos;
@@ -1785,29 +1785,29 @@ int CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, int param_3) {
         } else if (param_2 == 0x398) {
             void* mem = CTask::operator new(0x28);
             if (!mem) return 0;
-            return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(this->field_c, g_8badf4, g_8badf8));
+            return ::new (mem) CTaskComplexTurnToFaceEntityOrCoord(this->field_c, g_8badf4, g_8badf8);
         }
-        return (intptr_t)iVar1;
+        return iVar1;
     }
     if (param_2 == 0x2d5) {
         this->field_2c = (this->field_2c & 0xfffd) | 1;
         void* mem = CTask::operator new(0x24);
-        if (mem) return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexCarDrive(this->field_c->m_pVehicle));
+        if (mem) return ::new (mem) CTaskComplexCarDrive(this->field_c->m_pVehicle);
         return 0;
     }
     if (param_2 == 0xcb) {
         void* mem = CTask::operator new(0x20);
-        if (mem) return reinterpret_cast<intptr_t>(::new (mem) CTaskSimpleStandStill(5000, 0, 0, g_8a251c));
+        if (mem) return ::new (mem) CTaskSimpleStandStill(5000, 0, 0, g_8a251c);
         return 0;
     }
     if (param_2 == 700) {
         void* mem = CTask::operator new(0x50);
-        if (mem) return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexEnterCarAsPassenger(this->field_c->m_pVehicle, 8, false));
+        if (mem) return ::new (mem) CTaskComplexEnterCarAsPassenger(this->field_c->m_pVehicle, 8, false);
         return 0;
     }
     if (param_2 != 0x2c0) return 0;
     void* mem = CTask::operator new(0x34);
-    if (mem) return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexLeaveCar((CVehicle*)this->field_c, 0, 0, 1, 0));
+    if (mem) return ::new (mem) CTaskComplexLeaveCar((CVehicle*)this->field_c, 0, 0, 1, 0);
     return 0;
 }
 
@@ -1816,41 +1816,39 @@ int CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, int param_3) {
 CTask* CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed* p_param_2) {
     CPed* param_2 = p_param_2;
     int param_1 = (intptr_t)this;
-    int iVar1;
-    int iVar2;
-    CTask* uVar3;
+    CVehicle* iVar1;
+    CMatrixLink* iVar2;
+    CPlayerPedData* pdata;
     float* puVar4;
     CPlayerPed* pvVar5;
 
-    uVar3 = (CTask*)Func_68a4a0((CPed*)(intptr_t)(intptr_t)param_2, this->field_c);
-    if ((char)(intptr_t)uVar3 == '\0') {
+    if (!Func_68a4a0(param_2, this->field_c)) {
         this->field_2c = this->field_2c | 4;
         return (CTask*)(intptr_t)(0);
     }
-    iVar1 = (intptr_t)this->field_c->m_pVehicle;
-    iVar2 = *(int*)(iVar1 + 0x14);
+    iVar1 = this->field_c->m_pVehicle;
+    iVar2 = iVar1->m_matrix;
     if (iVar2 == 0) {
-        puVar4 = (float*)(iVar1 + 4);
+        puVar4 = &iVar1->m_placement.x;
     } else {
-        puVar4 = (float*)(iVar2 + 0x30);
+        puVar4 = &iVar2->pos.x;
     }
     this->field_10[0] = *puVar4;
     this->field_10[1] = puVar4[1];
     this->field_10[2] = puVar4[2];
-    *(int*)((intptr_t)this->field_c->m_playerData + 0xa4) = (intptr_t)param_2;
+    this->field_c->m_playerData->m_pCurrentProstitutePed = param_2;
     pvVar5 = FindPlayerPed((int)(-1));
     (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
-    iVar1 = (intptr_t)this->field_c->m_playerData;
-    if (*(int*)(iVar1 + 0xa8) != (intptr_t)param_2) {
-        if (*(int*)(iVar1 + 0xa8) != 0) {
-            ((CEntity*)(*(void**)(iVar1 + 0xa8)))->CleanUpOldReference((CEntity**)(iVar1 + 0xa8));
+    pdata = this->field_c->m_playerData;
+    if (pdata->m_pLastProstituteShagged != param_2) {
+        if (pdata->m_pLastProstituteShagged != 0) {
+            ((CEntity*)pdata->m_pLastProstituteShagged)->CleanUpOldReference((CEntity**)&pdata->m_pLastProstituteShagged);
         }
-        *(int*)((intptr_t)this->field_c->m_playerData + 0xa8) = (intptr_t)param_2;
-        iVar1 = (intptr_t)this->field_c->m_playerData;
+        this->field_c->m_playerData->m_pLastProstituteShagged = param_2;
+        pdata = this->field_c->m_playerData;
         (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
     }
-    uVar3 = (CTask*)this->Func_68f7d0((int)(0x38b), (int)((intptr_t)param_2));
-    return uVar3;
+    return this->Func_68f7d0(0x38b, param_2);
 }
 
 // 0x68fc60
@@ -1886,7 +1884,7 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
                     this->field_10[0] = pu[0];
                     this->field_10[1] = pu[1];
                     this->field_10[2] = pu[2];
-                    return (CTask*)(intptr_t)(this->Func_68f7d0(0x2d5, ((intptr_t)param_2)));
+                    return this->Func_68f7d0(0x2d5, param_2);
                 }
                 if (id != 0x2c0) return (CTask*)(intptr_t)(0);
                 gIkMgr.Func_636750("TaskProzzy", param_2, this->field_c, 2500, -1, 0, 0,
@@ -1968,7 +1966,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         if (SlotCall4_688(sub) == 0x2c0) return this->m_pSubTask;
         typedef char(__thiscall * Fn6)(void*, int, int, int);
         if (!((Fn6)(*(void***)sub)[6])(((void*)sub), ((intptr_t)param_2), 1, 0)) return this->m_pSubTask;
-        return (CTask*)(intptr_t)(this->Func_68f7d0(0x2c0, ((intptr_t)param_2)));
+        return this->Func_68f7d0(0x2c0, param_2);
     }
 
     typedef unsigned int(__thiscall * Fn8)(void*, int);
@@ -2021,12 +2019,12 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     if ((unsigned)now > (unsigned)this->field_20) {
         F &= 0xffc7;
         this->field_20 = now + 1000;
-        int** arr = (int**)((char*)param_2->m_intelligence + 0x130);
+        CEntity** arr = &param_2->m_intelligence->m_pedScanner.m_apEntities[0];
         for (int i = 0; i < 16; ++i) {
-            int other = reinterpret_cast<intptr_t>(arr[i]);
-            if (!other || other == (intptr_t)ped || *(int*)(other + 0x598) == 0x16) continue;
-            int off = *(int*)(other + 0x14);
-            float* bp = off ? (float*)(off + 0x30) : (float*)(other + 4);
+            CPed* other = (CPed*)arr[i];
+            if (!other || other == ped || other->m_pedType == 0x16) continue;
+            CMatrixLink* off = other->m_matrix;
+            float* bp = off ? &off->pos.x : &other->m_placement.x;
             float* ap = (float*)GetPosition(((intptr_t)param_2), 0);
             CVector d;
             d.x = bp[0] - ap[0];
@@ -2035,7 +2033,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
             float len = (float)d.MagnitudeSqr();
             if (len <= g_8b7ac8_68ff) F |= 0x10;
             if (len <= g_8a4060_68ff) F |= 8;
-            if (*(int*)(other + 0x598) == 6 && (F & 2) && player && player->m_WantedLevel < 1) {
+            if (other->m_pedType == 6 && (F & 2) && player && player->m_WantedLevel < 1) {
                 CVehicle* o = ped->m_pVehicle;
                 unsigned char bl = (unsigned char)o->m_flags;
                 o->m_flags &= ~1;

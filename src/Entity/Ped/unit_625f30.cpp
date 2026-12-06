@@ -129,18 +129,18 @@ float CPed::GetCrosshairScale() {
     int iVar1;
     float fVar2;
     unsigned char bVar3;
-    int* piVar4;
+    CWeaponInfo* piVar4;
     float local_8;
 
     iVar1 = m_weapons[m_currentWeaponSlot].type;
     bVar3 = ((param_1))->GetCurrentWeaponSkill();
-    piVar4 = reinterpret_cast<int*>(GetWeaponInfo_7771e0((int)(iVar1), (char)(bVar3)));
-    local_8 = (float)g_8a1dd0 / (float)piVar4[0xe];
-    if (*piVar4 != 0) {
+    piVar4 = GetWeaponInfo_7771e0((int)(iVar1), (char)(bVar3));
+    local_8 = (float)g_8a1dd0 / piVar4->m_fAccuracy;
+    if (piVar4->fireType != 0) {
         if (((iVar1 == 0x19) || (iVar1 == 0x1a)) || (iVar1 == 0x1b)) {
             local_8 = gCastDraft_945c4c * local_8;
         } else {
-            fVar2 = gCastDraft_945c54 / (float)piVar4[2];
+            fVar2 = gCastDraft_945c54 / piVar4->range;
             if (1.0 < fVar2) {
                 fVar2 = 1.0;
             }

@@ -204,7 +204,7 @@ void CPlayerPed::Func_6264a0() {
     group = 0x36;
 player1:
     if (m_pedType == 1) {
-        int g = *(int*)(((char*)gModelInfos[m_modelIndex]) + 0x24);
+        int g = ((CPedModelInfo*)gModelInfos[m_modelIndex])->m_nAnimType;
         if (g != 0x36) {
             group = g;
             goto set;

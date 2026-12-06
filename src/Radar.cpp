@@ -18,6 +18,7 @@
 #include "Sprite2d.h"
 #include <windows.h>
 #include "Ped.h"
+#include "PlayerPed.h"
 #include "Vehicle.h"
 #include "Pool.h"
 #include <stdio.h>
@@ -400,7 +401,7 @@ void DrawBlipMarkers() {
                         pos = *gPickups[k].GetPosn(&t);
                     }
                 }
-                if (!gCurrArea && !((char*)FindPlayerPed(-1))[0x2f])
+                if (!gCurrArea && !FindPlayerPed(-1)->m_areaCode)
                     h = (float)(h + 1.0 + 0.800000011920929);
                 else
                     h = (float)(0.800000011920929 + h + 0.800000011920929);
@@ -411,7 +412,7 @@ void DrawBlipMarkers() {
             case 5: {
                 if (Func_469de0() || !shown || !FindPlayerPed(-1))
                     continue;
-                bool inside = ((char*)FindPlayerPed(-1))[0x2f] != 0;
+                bool inside = FindPlayerPed(-1)->m_areaCode != 0;
                 if (b->m_entryExit ? inside : !inside)
                     PlaceMarkerSet(id, 1, (float*)&b->m_vPosition, 2.0f, 0xff, 0, 0, 0xe4, 0x800, 0.2f, 0);
                 continue;
@@ -444,7 +445,7 @@ void Func_5a3fb0() {
     } else if (FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4 &&
                (FindPlayerVehicle(-1, false))->m_modelIndex != 0x21b) {
         CVehicle* v = (FindPlayerVehicle(-1, false));
-        CVector* p = v->m_matrix ? &v->m_matrix->pos : (CVector*)(((char*)v) + 4);
+        CVector* p = v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos();
         float z = (float)(p->z / 200.0);
         if (z < 0.3f)
             r = 340.0f;
@@ -485,7 +486,7 @@ void Func_5a3fb0() {
         g_c383b0_5a3 = (float)(sx * 0.5);
         g_c383b4_5a3 = (float)(0.5 * sy);
     }
-    if (!gCurrArea && !((char*)FindPlayerPed(-1))[0x2f] && g_c3395c != 1)
+    if (!gCurrArea && !FindPlayerPed(-1)->m_areaCode && g_c3395c != 1)
         Func_5a3cd0();
 }
 
@@ -994,7 +995,7 @@ static bool RadarLayerEnabled(int layer) {
 
 // 0x5a0d20
 char Func_5a0d20(int sprite, char layer) {
-    if (gCurrArea || ((char*)FindPlayerPed(-1))[0x2f])
+    if (gCurrArea || FindPlayerPed(-1)->m_areaCode)
         return RadarSpriteAllowedInside(sprite);
     int spriteLayer = RadarSpriteLayer(sprite);
     return !spriteLayer || spriteLayer == layer || (layer < 0 && RadarLayerEnabled(spriteLayer));
@@ -1010,7 +1011,7 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
         y = (float)(gScreenH / 448.0 * y);
         Func_5a04b0(&x, &y);
     }
-    if (gCurrArea || ((char*)FindPlayerPed(-1))[0x2f]) {
+    if (gCurrArea || FindPlayerPed(-1)->m_areaCode) {
         if (!RadarSpriteAllowedInside(sprite))
             return;
     } else {
@@ -1775,7 +1776,7 @@ void Func_5a59f0() {
                     case 3:
                     case 7: {
                         int s = b->m_nBlipSprite;
-                        if (!gCurrArea && !((char*)FindPlayerPed(-1))[0x2f]) {
+                        if (!gCurrArea && !FindPlayerPed(-1)->m_areaCode) {
                             switch (s) {
                                 case 0:
                                 case 1:

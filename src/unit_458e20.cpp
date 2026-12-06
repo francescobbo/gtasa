@@ -666,7 +666,7 @@ extern unsigned short gDefaultAmmo_914878[];                                    
 extern unsigned char gCurrentPlayer_45b;                                                                    // 0xc100bc
 extern int g_9f505c_45b, g_9f5058_45b;                                                                      // 0x9f505c, 0x9f5058
 extern char g_9f0038_45b;                                                                                   // 0x9f0038
-extern char* g_9f0034_45b;                                                                                  // 0x9f0034
+extern CVehicle* g_9f0034_45b;                                                                              // 0x9f0034
 extern CVector g_9f5064_45b;                                                                                // 0x9f5064
 extern unsigned g_9f0030_45b;                                                                               // 0x9f0030
 extern CVector g_9e244c;                                                                                    // 0x9e244c
@@ -722,9 +722,9 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
         revenue = v;
         if (m_pObject) {
             if (v < 10.0f)
-                *(short*)((char*)m_pObject + 0x13e) = 0;
+                ((CObject*)m_pObject)->m_wCostValue = 0;
             else
-                *(short*)((char*)m_pObject + 0x13e) = (short)(int)(v / 5.0);
+                ((CObject*)m_pObject)->m_wCostValue = (unsigned short)(int)(v / 5.0);
         }
     }
     if (m_nFlags & 1) {
@@ -815,12 +815,12 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 break;
             }
             case 13: { // falling
-                float* sp = (float*)((char*)m_pObject + 0x44);
-                sp[2] = sp[2] - (float)(gTimeStep * 0.009999999776482582);
+                CVector& sp = ((CObject*)m_pObject)->m_vecMoveSpeed;
+                sp.z = sp.z - (float)(gTimeStep * 0.009999999776482582);
                 CVector np = *PosOf_45b((CPlayerPed*)m_pObject);
-                np.x = np.x + gTimeStep * sp[0];
-                np.y = np.y + sp[1] * gTimeStep;
-                np.z = np.z + gTimeStep * sp[2];
+                np.x = np.x + gTimeStep * sp.x;
+                np.y = np.y + sp.y * gTimeStep;
+                np.z = np.z + gTimeStep * sp.z;
                 obj->SetPosnV(&np);
                 obj->UpdateRW();
                 obj->UpdateRwFrame();
@@ -869,7 +869,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                     touch = true;
             }
         }
-        if (*(unsigned*)((char*)m_pObject + 0x140) & 0x2000000)
+        if (((CObject*)m_pObject)->m_objectFlags & 0x2000000)
             touch = false;
         CPad* pad = ((pedp->GetPad()));
         if (pad && pad->field_10e && ((CEntity*)m_pObject)->m_modelIndex == 0x172)
@@ -885,10 +885,10 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
             if (wt) {
                 int slot = (GetWeaponInfo_7771e0(wt, 1))->slot;
                 CWeapon* w = &pedp->m_weapons[slot]; // the ped's weapon in that slot: type +0, ammo +0xc
-                if (*(int*)w != wt) {
+                if (w->type != wt) {
                     if (gStreamingInfo[((CEntity*)m_pObject)->m_modelIndex].loadState != 1)
                         goto done;
-                    if (!*(int*)w || (!w->total && !Func_458cd0(slot))) {
+                    if (!w->type || (!w->total && !Func_458cd0(slot))) {
                         if (gTimeMs - pedp->m_playerData->m_nLastTimeFiring < 0x5dc || !CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(wt)) {
                             g_9f5058_45b = 6;
                             goto done;
@@ -961,12 +961,12 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                         pedp->SetPendingWeapon(wt, am);
                         CPlayerPedData* pd = pedp->m_playerData;
                         if ((char)pd->m_nChosenWeapon == pedp->GetWeaponSlot(0))
-                            ((char*)pedp->m_playerData)[0x20] = (char)pedp->GetWeaponSlot(wt);
+                            pedp->m_playerData->m_nChosenWeapon = (char)pedp->GetWeaponSlot(wt);
                         AudioEngine.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
                     } else if (((CEntity*)m_pObject)->m_modelIndex == gPickupModel_93fe60 && vehicle) {
                         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
                         g_9f0038_45b = 1;
-                        g_9f0034_45b = (char*)FindPlayerVehicle(-1, false);
+                        g_9f0034_45b = FindPlayerVehicle(-1, false);
                         g_9f5064_45b = *PosOf_45b((CPlayerPed*)m_pObject);
                         g_9f0030_45b = gTimeMs;
                     }
@@ -995,7 +995,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                         pedp->SetPendingWeapon(wt, am);
                         CPlayerPedData* pd = pedp->m_playerData;
                         if ((char)pd->m_nChosenWeapon == pedp->GetWeaponSlot(0))
-                            ((char*)pedp->m_playerData)[0x20] = (char)pedp->GetWeaponSlot(wt);
+                            pedp->m_playerData->m_nChosenWeapon = (char)pedp->GetWeaponSlot(wt);
                     }
                     if (((CEntity*)m_pObject)->m_modelIndex != gPickupModel_93fe6c) {
                         SetHelpMessage(0, 1, 0, 0);
@@ -1852,13 +1852,11 @@ void CPickups::RemovePickUpsInArea(float param_1, float param_2, float param_3, 
 
 // 0x45d810
 void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& param_2) {
-    int iVar1;
     bool bVar2;
-    unsigned int* puVar3;
     float* pdVar4;
     CPickup* piVar5;
     struct {
-        unsigned int v[3];
+        float v[3];
         float r;          // 0x8a24b8 (+0xc)
         unsigned int pad; // frame size only
     } local_18;
@@ -1867,24 +1865,23 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
     do {
         if (piVar5->m_nPickupType == '\f') {
             CColLine line(param_1, param_2);
-            iVar1 = (int)(intptr_t)piVar5->m_pObject;
-            if (iVar1 != 0) {
-                if (*(int*)(iVar1 + 0x14) == 0) {
-                    puVar3 = (unsigned int*)(iVar1 + 4);
+            CObject* obj = (CObject*)piVar5->m_pObject;
+            if (obj != 0) {
+                if (obj->m_matrix == 0) {
+                    pdVar4 = &obj->m_placement.x;
                 } else {
-                    puVar3 = (unsigned int*)(*(int*)(iVar1 + 0x14) + 0x30);
+                    pdVar4 = &obj->m_matrix->pos.x;
                 }
-                local_18.v[0] = puVar3[0];
-                local_18.v[1] = puVar3[1];
+                local_18.v[0] = pdVar4[0];
+                local_18.v[1] = pdVar4[1];
                 local_18.r = gLayoutDraft_8a24b8;
-                local_18.v[2] = puVar3[2];
+                local_18.v[2] = pdVar4[2];
                 bVar2 = TestLineSphere((const float*)&line, (const char*)(&local_18));
                 if (bVar2) {
-                    iVar1 = *(int*)((int)(intptr_t)piVar5->m_pObject + 0x14);
-                    if (iVar1 == 0) {
-                        pdVar4 = (float*)((int)(intptr_t)piVar5->m_pObject + 4);
+                    if (obj->m_matrix == 0) {
+                        pdVar4 = &obj->m_placement.x;
                     } else {
-                        pdVar4 = (float*)(iVar1 + 0x30);
+                        pdVar4 = &obj->m_matrix->pos.x;
                     }
                     AddExplosion((int)(0), (int)(0), (int)(8), pdVar4[0], pdVar4[1], pdVar4[2], (int)(0), (unsigned char)(1), (float)(g_8a1dc8), (char)('\0'));
                     piVar5->Remove();
@@ -2352,15 +2349,15 @@ void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* o
 void CPed::DropWeapons_45d9e0() {
     if ((this->m_nPedFlags & 0x100) != 0 || (this->field_474 & 0x200) != 0)
         return;
-    int* slot = (int*)m_weapons;
-    for (int i = 0; i < 13; i++, slot += 7) {
-        int wt = slot[0];
-        if (wt != 0 && wt != 0x28 && (slot[3] != 0 || ((CWeapon*)slot)->Func_76dcb0() != 0)) {
+    CWeapon* slot = m_weapons;
+    for (int i = 0; i < 13; i++, slot++) {
+        int wt = slot->type;
+        if (wt != 0 && wt != 0x28 && (slot->total != 0 || slot->Func_76dcb0() != 0)) {
             float x, y, z;
             CreateDeadPedPickupCoors(&x, &y, &z);
             z += 0.5;
             int maxAmmo = (int)(gDefaultAmmo_914878[wt] >> 1);
-            int ammo = slot[3] < maxAmmo ? slot[3] : maxAmmo;
+            int ammo = slot->total < maxAmmo ? slot->total : maxAmmo;
             if (!CPickups::TryToMerge_WeaponType(x, y, z, wt, 4, ammo, 0)) {
                 unsigned char pType = (this->field_478 & 0x80000) ? 0x16 : 4;
                 int model = (GetWeaponInfo_7771e0(wt, 1))->model;

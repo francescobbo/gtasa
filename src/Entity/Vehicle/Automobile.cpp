@@ -6,6 +6,7 @@
 #include "Automobile.h"
 #include "rw_min.h"
 #include "RpMaterial.h"
+#include "RpAtomic.h"
 #include "RwD3D9Raster.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
@@ -291,7 +292,7 @@ void CAutomobile::ProcessControlCollisionCheck(int a0) {
 typedef int (*RSGet_6d0)(int, void*);
 extern char gCheat_9e0c73;                            // 0x9e0c73 (only the wheels drawn)
 // RpAtomicRender of the frame's first atomic (the macro evaluates its argument twice)
-#define RENDER_FIRST_6d0(frame) (*(void* (**)(void*))((char*)GetFirstObject(frame) + 0x48))(GetFirstObject(frame))
+#define RENDER_FIRST_6d0(frame) (((RpAtomic*)GetFirstObject(frame))->renderCallBack((RpAtomic*)GetFirstObject(frame)))
 
 // 0x6d0760
 void CAutomobile::Render() {
@@ -4230,9 +4231,9 @@ void CAutomobile::ProcessControl() {
 short CAutomobile::RcbanditCheck1CarWheels(CRepeatSector* list) {
     static CMatrix inv; // 0xca82b0 in the original (guarded static)
     CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
-    for (char* node = *(char**)list; node;) {
-        CAutomobile* v = *(CAutomobile**)node;
-        node = *(char**)(node + 4);
+    for (CPtrNodeDouble* node = list->lists[0].first; node;) {
+        CAutomobile* v = (CAutomobile*)node->item;
+        node = node->next;
         if (v == this || v->m_nVehicleType || v->m_modelIndex == 0x1b9 || v->m_ScanCode == gScanCode)
             continue;
         v->m_ScanCode = gScanCode;
@@ -5480,14 +5481,14 @@ void CAutomobile::CloseAllDoors() {
 // 0x6d2340
 void CAutomobile::Vfunc69() {
     if (0.3f <= m_matrix->at.z &&(this->m_vehicleFlagBytes[3] & 0x40) == 0) {
-        int col = (intptr_t)GetColModel();
-        int colData = *(int*)(col + 0x2c); // sic: the typed form (m_pLines[off / 0x20]) scores 19% vs 26%
+        CColModel* col = (CColModel*)GetColModel();
+        CColData* colData = col->m_pColData; // sic: the typed form (m_pLines[off / 0x20]) scores 19% vs 26%
         float* cp = &m_wheelColPoint[0].point.x;
         float* ratio = m_fWheelsSuspensionCompression;
         for (int off = 0; off < 0x80; off += 0x20, ratio += 1, cp += 11) {
             CVector start, end, t1, t2;
-            start = *MultiplyMatrixWithVector(&t1, m_matrix, (CVector*)(*(int*)(colData + 0x10) + off));
-            end = *MultiplyMatrixWithVector(&t2, m_matrix, (CVector*)(*(int*)(colData + 0x10) + off + 0x10));
+            start = *MultiplyMatrixWithVector(&t1, m_matrix, (CVector*)((intptr_t)colData->m_pLines + off));
+            end = *MultiplyMatrixWithVector(&t2, m_matrix, (CVector*)((intptr_t)colData->m_pLines + off + 0x10));
             float minZ = -1e+02f;
             if (*ratio < 1.0f) {
                 minZ = cp[2];
@@ -5765,7 +5766,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
         int tid = task->GetTaskType();
         if (tid == 0x3fe && gCamera.m_cams[0].GetMode() == 0x37) {
             CPad* padRaw = CPad::GetPad(padIdx);
-            gas = (float)((int)*(short*)((char*)(char*)padRaw + 0xe) - (int)*(short*)((char*)(char*)padRaw + 10)) / (float)255.0;
+            gas = (float)((int)padRaw->m_NewRightShoulder2 - (int)padRaw->m_NewLeftShoulder2) / (float)255.0;
         }
     }
     if (this->m_modelIndex == -2 && gas < 0.0f) {
@@ -5872,12 +5873,12 @@ void CAutomobile::ProcessControlInputs(int a0) {
 
 // 0x6dc760
 void CAutomobile::Func_6dc760(CRepeatSector* a0) {
-    int* node = *(int**)a0;
+    CPtrNodeDouble* node = a0->lists[0].first; // the vehicle list (the first word of the sector's list)
     CAutomobile* car = 0;
     CBike* bike = 0;
     while (node != 0) {
-        CVehicle* v = (CVehicle*)(intptr_t)node[0];
-        node = (int*)node[1];
+        CVehicle* v = (CVehicle*)node->item;
+        node = node->next;
         if (v->m_ScanCode == gScanCode) continue;
         v->m_ScanCode = gScanCode;
         float* vpos = v->m_matrix ? &v->m_matrix->pos.x : &v->m_placement.x;

@@ -15,6 +15,7 @@
 #include "PlayerPed.h"
 #include "PlayerInfo.h"
 #include "ReplayBlocks.h"
+#include "ReplayCursor.h"
 #include "ControllerConfig.h"
 #include "FireMgr.h"
 #include "FireMgr.h"
@@ -274,9 +275,7 @@ bool Func_460ad0(int a0) { return g_9f7210[a0] >= 0; }
 // 0x460af0
 bool Func_460af0(int a0) { return g_9f7058[a0] >= 0; }
 extern int g_9f7534_462;        // 0x9f7534
-extern int g_9f7528_462;        // 0x9f7528
-extern int g_9f752c_462;        // 0x9f752c
-extern char g_9f7530_462;       // 0x9f7530
+extern tReplayCursor g_9f7528_462; // 0x9f7528 (off, base, bufIdx: ReplayCursor.h)
 extern int g_9f74c0_462[7];     // 0x9f74c0 (+0, +4, +0xc .. +0x18)
 extern int g_9f7544_462;        // 0x9f7544
 extern char g_9f753c_462;       // 0x9f753c
@@ -379,9 +378,9 @@ void Func_462c70() {
     ObjectPool<CPed>* peds = gPedPool;
     memset(g_9f7540_462, 0, 8);
     g_9f7534_462 = 0;
-    g_9f7528_462 = 0;
-    g_9f752c_462 = 0;
-    g_9f7530_462 = 0;
+    g_9f7528_462.off = 0;
+    g_9f7528_462.base = 0;
+    g_9f7528_462.bufIdx = 0;
     gReplayMode = 0;
     g_9f74c0_462[6] = 0;
     g_9f74c0_462[5] = 0;
@@ -454,7 +453,7 @@ void RecordThisFrame_462de0() {
         int i = 0;
         do {
             if (!vehs->flags[i].free) {
-                CAutomobile* v = (CAutomobile*)(((char*)vehs->objects) + off);
+                CAutomobile* v = (CAutomobile*)&vehs->objects[i];
                 if (v && v->m_rwObject) {
                     switch (v->m_nVehicleSubType) {
                         case 0:
@@ -475,8 +474,8 @@ void RecordThisFrame_462de0() {
         } while (i < vehs->size);
     }
     for (int i = 0; i < peds->size; i++) {
-        CPed* p = (CPed*)(((char*)peds->objects) + i * 0x7c4);
-        if ((((unsigned char*)peds->flags)[i] & 0x80) || !p || !p->m_rwObject)
+        CPed* p = &peds->objects[i];
+        if (peds->flags[i].free || !p || !p->m_rwObject)
             continue;
         if (!(p->field_470 & 0x2000)) {
             size += 8;
@@ -523,8 +522,8 @@ void RecordThisFrame_462de0() {
     ((tReplayTimeMsBlock*)(g_9f7538_462 + g_9f7534_462))->timeMs = gTimeMs;
     g_9f7534_462 += 8;
     for (int i = 0; i < vehs->size; i++) {
-        CAutomobile* v = (CAutomobile*)(((char*)vehs->objects) + i * 0xa18);
-        if ((((unsigned char*)vehs->flags)[i] & 0x80) || !v || !v->m_rwObject)
+        CAutomobile* v = (CAutomobile*)&vehs->objects[i];
+        if (vehs->flags[i].free || !v || !v->m_rwObject)
             continue;
         tReplayVehicleBlock* rec = (tReplayVehicleBlock*)(g_9f7538_462 + g_9f7534_462);
         tReplayVehicleBlock* b = rec;
@@ -534,18 +533,18 @@ void RecordThisFrame_462de0() {
             case 2:
             case 5:
             case 0xb:
-                ((char*)b)[0] = 1;
+                b->type = 1;
                 rec->StoreVehicle(v, i);
                 g_9f7534_462 += 0x34;
                 break;
             case 3:
-                ((char*)b)[0] = 0x10;
+                b->type = 0x10;
                 rec->StoreVehicle(v, i);
                 ((tReplayHeliBlock*)rec)->rotorSpeed = v->m_wheelSpeed[1];
                 g_9f7534_462 += 0x38;
                 break;
             case 4:
-                ((char*)b)[0] = 0x11;
+                b->type = 0x11;
                 rec->StoreVehicle(v, i);
                 ((tReplayPlaneBlock*)rec)->field_38 = ((CPlane*)v)->field_9c8;
                 ((tReplayPlaneBlock*)rec)->propSpeed = ((CPlane*)v)->m_fPropSpeed;
@@ -557,17 +556,17 @@ void RecordThisFrame_462de0() {
                 break;
             case 9:
             case 10:
-                ((char*)b)[0] = v->m_nVehicleSubType == 9 ? 2 : 0xf;
+                b->type = v->m_nVehicleSubType == 9 ? 2 : 0xf;
                 rec->StoreVehicle(v, i);
-                ((char*)b)[0x34] = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->z * 50.0);
-                ((char*)b)[0x35] = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->y * 50.0);
+                ((tReplayBikeBlock*)rec)->animLean = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->z * 50.0);
+                ((tReplayBikeBlock*)rec)->steerAngle = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->y * 50.0);
                 g_9f7534_462 += 0x38;
                 break;
         }
     }
     for (int i = 0; i < peds->size; i++) {
-        CPed* p = (CPed*)(((char*)peds->objects) + i * 0x7c4);
-        if ((((unsigned char*)peds->flags)[i] & 0x80) || !p || !p->m_rwObject)
+        CPed* p = &peds->objects[i];
+        if (peds->flags[i].free || !p || !p->m_rwObject)
             continue;
         if (!(p->field_470 & 0x2000)) {
             tReplayPedBlock* b = (tReplayPedBlock*)(g_9f7538_462 + g_9f7534_462);
@@ -698,87 +697,85 @@ void CPhysical::SetTurnSpeed(float param_2, float param_3, float param_4) {
 }
 
 // 0x460b10
-void CPlayerPedData::Func_460b10(const unsigned int* param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
+void CPlayerPedData::Func_460b10(const CPlayerPedData* src) {
     unsigned int uVar1;
 
-    *param_1 = *param_2;
-    param_1[1] = param_2[1];
-    param_1[2] = param_2[2];
-    param_1[3] = param_2[3];
-    param_1[4] = param_2[4];
-    param_1[5] = param_2[5];
-    param_1[6] = param_2[6];
-    param_1[7] = param_2[7];
-    *(unsigned char*)((intptr_t)param_1 + 0x20) = *(unsigned char*)(param_2 + 8);
-    *(unsigned char*)((intptr_t)param_1 + 0x21) = *(unsigned char*)((intptr_t)param_2 + 0x21);
-    param_1[9] = param_2[9];
-    param_1[10] = param_2[10];
-    param_1[0xb] = param_2[0xb];
-    param_1[0xc] = param_2[0xc];
-    param_1[0xd] = param_1[0xd] ^ (param_1[0xd] ^ param_2[0xd]) & 1;
-    uVar1 = (param_2[0xd] ^ param_1[0xd]) & 2 ^ param_1[0xd];
-    param_1[0xd] = uVar1;
-    uVar1 = (param_2[0xd] ^ uVar1) & 4 ^ uVar1;
-    param_1[0xd] = uVar1;
-    uVar1 = (param_2[0xd] ^ uVar1) & 8 ^ uVar1;
-    param_1[0xd] = uVar1;
-    uVar1 = (param_2[0xd] ^ uVar1) & 0x10 ^ uVar1;
-    param_1[0xd] = uVar1;
-    uVar1 = (param_2[0xd] ^ uVar1) & 0x20 ^ uVar1;
-    param_1[0xd] = uVar1;
-    uVar1 = (param_2[0xd] ^ uVar1) & 0x40 ^ uVar1;
-    param_1[0xd] = uVar1;
-    uVar1 = (param_2[0xd] ^ uVar1) & 0x80 ^ uVar1;
-    param_1[0xd] = uVar1;
-    uVar1 = (param_2[0xd] ^ uVar1) & 0x100 ^ uVar1;
-    param_1[0xd] = uVar1;
-    uVar1 = (param_2[0xd] ^ uVar1) & 0x200 ^ uVar1;
-    param_1[0xd] = uVar1;
-    uVar1 = (param_2[0xd] ^ uVar1) & 0x400 ^ uVar1;
-    param_1[0xd] = uVar1;
-    uVar1 = (param_2[0xd] ^ uVar1) & 0x800 ^ uVar1;
-    param_1[0xd] = uVar1;
-    param_1[0xd] = (param_2[0xd] ^ uVar1) & 0x1000 ^ uVar1;
-    param_1[0xe] = param_2[0xe];
-    param_1[0xf] = param_2[0xf];
-    *(unsigned char*)((intptr_t)param_1 + 0x40) = *(unsigned char*)(param_2 + 0x10);
-    *(unsigned char*)((intptr_t)param_1 + 0x41) = *(unsigned char*)((intptr_t)param_2 + 0x41);
-    *(unsigned char*)((intptr_t)param_1 + 0x42) = *(unsigned char*)((intptr_t)param_2 + 0x42);
-    *(unsigned char*)((intptr_t)param_1 + 0x43) = *(unsigned char*)((intptr_t)param_2 + 0x43);
-    param_1[0x11] = param_2[0x11];
-    param_1[0x12] = param_2[0x12];
-    param_1[0x13] = param_2[0x13];
-    param_1[0x14] = param_2[0x14];
-    param_1[0x15] = param_2[0x15];
-    param_1[0x16] = param_2[0x16];
-    param_1[0x17] = param_2[0x17];
-    param_1[0x18] = param_2[0x18];
-    param_1[0x19] = param_2[0x19];
-    param_1[0x1a] = param_2[0x1a];
-    param_1[0x1b] = param_2[0x1b];
-    param_1[0x1c] = param_2[0x1c];
-    param_1[0x1d] = param_2[0x1d];
-    param_1[0x1e] = param_2[0x1e];
-    param_1[0x1f] = param_2[0x1f];
-    param_1[0x20] = param_2[0x20];
-    *(unsigned char*)((intptr_t)param_1 + 0x84) = *(unsigned char*)(param_2 + 0x21);
-    *(unsigned char*)((intptr_t)param_1 + 0x85) = *(unsigned char*)((intptr_t)param_2 + 0x85);
-    *(unsigned char*)((intptr_t)param_1 + 0x86) = *(unsigned char*)((intptr_t)param_2 + 0x86);
-    *(unsigned short*)((intptr_t)param_1 + 0x88) = *(unsigned short*)(param_2 + 0x22);
-    *(unsigned short*)((intptr_t)param_1 + 0x8a) = *(unsigned short*)((intptr_t)param_2 + 0x8a);
-    *(unsigned char*)((intptr_t)param_1 + 0x8c) = *(unsigned char*)(param_2 + 0x23);
-    *(unsigned char*)((intptr_t)param_1 + 0x8d) = *(unsigned char*)((intptr_t)param_2 + 0x8d);
-    *(unsigned char*)((intptr_t)param_1 + 0x8e) = *(unsigned char*)((intptr_t)param_2 + 0x8e);
-    param_1[0x24] = param_2[0x24];
-    param_1[0x25] = param_2[0x25];
-    param_1[0x26] = param_2[0x26];
-    param_1[0x27] = param_2[0x27];
-    param_1[0x28] = param_1[0x28] ^ (param_1[0x28] ^ param_2[0x28]) & 0x7fffffff;
-    param_1[0x28] = (param_2[0x28] ^ param_1[0x28]) & 0x7fffffff ^ param_2[0x28];
-    param_1[0x29] = param_2[0x29];
-    param_1[0x2a] = param_2[0x2a];
-    return;
+    m_pWanted = src->m_pWanted;
+    m_pPedClothesDesc = src->m_pPedClothesDesc;
+    m_pArrestingCop = src->m_pArrestingCop;
+    m_vecFightMovementX = src->m_vecFightMovementX;
+    m_vecFightMovementY = src->m_vecFightMovementY;
+    m_fMoveBlendRatio = src->m_fMoveBlendRatio;
+    m_fTimeCanRun = src->m_fTimeCanRun;
+    m_fMoveSpeed = src->m_fMoveSpeed;
+    m_nChosenWeapon = src->m_nChosenWeapon;
+    m_nCarDangerCounter = src->m_nCarDangerCounter;
+    m_nStandStillTimer = src->m_nStandStillTimer;
+    m_nHitAnimDelayTimer = src->m_nHitAnimDelayTimer;
+    m_fAttackButtonCounter = src->m_fAttackButtonCounter;
+    m_pDangerCar = src->m_pDangerCar;
+    m_nPlayerFlags = m_nPlayerFlags ^ (m_nPlayerFlags ^ src->m_nPlayerFlags) & 1;
+    uVar1 = (src->m_nPlayerFlags ^ m_nPlayerFlags) & 2 ^ m_nPlayerFlags;
+    m_nPlayerFlags = uVar1;
+    uVar1 = (src->m_nPlayerFlags ^ uVar1) & 4 ^ uVar1;
+    m_nPlayerFlags = uVar1;
+    uVar1 = (src->m_nPlayerFlags ^ uVar1) & 8 ^ uVar1;
+    m_nPlayerFlags = uVar1;
+    uVar1 = (src->m_nPlayerFlags ^ uVar1) & 0x10 ^ uVar1;
+    m_nPlayerFlags = uVar1;
+    uVar1 = (src->m_nPlayerFlags ^ uVar1) & 0x20 ^ uVar1;
+    m_nPlayerFlags = uVar1;
+    uVar1 = (src->m_nPlayerFlags ^ uVar1) & 0x40 ^ uVar1;
+    m_nPlayerFlags = uVar1;
+    uVar1 = (src->m_nPlayerFlags ^ uVar1) & 0x80 ^ uVar1;
+    m_nPlayerFlags = uVar1;
+    uVar1 = (src->m_nPlayerFlags ^ uVar1) & 0x100 ^ uVar1;
+    m_nPlayerFlags = uVar1;
+    uVar1 = (src->m_nPlayerFlags ^ uVar1) & 0x200 ^ uVar1;
+    m_nPlayerFlags = uVar1;
+    uVar1 = (src->m_nPlayerFlags ^ uVar1) & 0x400 ^ uVar1;
+    m_nPlayerFlags = uVar1;
+    uVar1 = (src->m_nPlayerFlags ^ uVar1) & 0x800 ^ uVar1;
+    m_nPlayerFlags = uVar1;
+    m_nPlayerFlags = (src->m_nPlayerFlags ^ uVar1) & 0x1000 ^ uVar1;
+    m_nPlayerGroup = src->m_nPlayerGroup;
+    m_nAdrenalineEndTime = src->m_nAdrenalineEndTime;
+    m_nDrunkenness = src->m_nDrunkenness;
+    m_nFadeDrunkenness = src->m_nFadeDrunkenness;
+    m_nDrugLevel = src->m_nDrugLevel;
+    m_nScriptLimitToGangSize = src->m_nScriptLimitToGangSize;
+    m_fBreath = src->m_fBreath;
+    m_nMeleeWeaponAnimReferenced = src->m_nMeleeWeaponAnimReferenced;
+    m_nMeleeWeaponAnimReferencedExtra = src->m_nMeleeWeaponAnimReferencedExtra;
+    m_fFPSMoveHeading = src->m_fFPSMoveHeading;
+    m_fLookPitch = src->m_fLookPitch;
+    m_fSkateBoardSpeed = src->m_fSkateBoardSpeed;
+    m_fSkateBoardLean = src->m_fSkateBoardLean;
+    m_pSpecialAtomic = src->m_pSpecialAtomic;
+    m_fGunSpinSpeed = src->m_fGunSpinSpeed;
+    m_fGunSpinAngle = src->m_fGunSpinAngle;
+    m_nLastTimeFiring = src->m_nLastTimeFiring;
+    m_nTargetBone = src->m_nTargetBone;
+    m_vecTargetBoneOffset[0] = src->m_vecTargetBoneOffset[0];
+    m_vecTargetBoneOffset[1] = src->m_vecTargetBoneOffset[1];
+    m_vecTargetBoneOffset[2] = src->m_vecTargetBoneOffset[2];
+    m_nBusFaresCollected = src->m_nBusFaresCollected;
+    m_bPlayerSprintDisabled = src->m_bPlayerSprintDisabled;
+    m_bDontAllowWeaponChange = src->m_bDontAllowWeaponChange;
+    m_bForceInteriorLighting = src->m_bForceInteriorLighting;
+    m_nPadDownPressedInMilliseconds = src->m_nPadDownPressedInMilliseconds;
+    m_nPadUpPressedInMilliseconds = src->m_nPadUpPressedInMilliseconds;
+    m_nWetness = src->m_nWetness;
+    m_bPlayersGangActive = src->m_bPlayersGangActive;
+    m_nWaterCoverPerc = src->m_nWaterCoverPerc;
+    m_fWaterHeight = src->m_fWaterHeight;
+    m_nFireHSMissilePressedTime = src->m_nFireHSMissilePressedTime;
+    m_LastHSMissileTarget = src->m_LastHSMissileTarget;
+    m_nModelIndexOfLastBuildingShot = src->m_nModelIndexOfLastBuildingShot;
+    m_nLastHSMissileLOSBits = m_nLastHSMissileLOSBits ^ (m_nLastHSMissileLOSBits ^ src->m_nLastHSMissileLOSBits) & 0x7fffffff;
+    m_nLastHSMissileLOSBits = (src->m_nLastHSMissileLOSBits ^ m_nLastHSMissileLOSBits) & 0x7fffffff ^ src->m_nLastHSMissileLOSBits;
+    m_pCurrentProstitutePed = src->m_pCurrentProstitutePed;
+    m_pLastProstituteShagged = src->m_pLastProstituteShagged;
 }
 
 // 0x460e30
@@ -883,7 +880,7 @@ void Func_45fb50(CPed* ped, unsigned short* param_2) {
 // 0x462910
 CPlayerInfo* CPlayerInfo::Func_462910(const CPlayerInfo* src) {
     m_ped = src->m_ped;
-    m_PlayerData.Func_460b10((const unsigned int*)&src->m_PlayerData);
+    m_PlayerData.Func_460b10(&src->m_PlayerData);
     m_pRemoteVehicle = src->m_pRemoteVehicle;
     field_b4 = src->field_b4;
     m_nMoney = src->m_nMoney;
@@ -1094,7 +1091,7 @@ void Func_734ac0();                                       // 0x734ac0
 void Func_734230(float a0);           // 0x734230
 
 // Forward declarations for internal drafted functions
-void Func_4610f0(int param_1, float param_2, int* param_3);
+void Func_4610f0(CPed* param_1, float param_2, tReplayCursor* param_3);
 CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock* clothes);
 void Func_4616c0();
 void Func_461940();
@@ -1107,7 +1104,7 @@ void Func_463580();
 void Func_4637d0();
 void Func_463850();
 void Func_463a40();
-unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3);
+unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* param_3);
 
 // 0x45f3e0
 void Func_45f3e0(unsigned char param_1) {
@@ -1268,10 +1265,10 @@ void Func_4609b0() {
 }
 
 // 0x4610f0
-void Func_4610f0(int param_1, float param_2, int* param_3) {
-    tReplayPedUpdateBlock* rec = (tReplayPedUpdateBlock*)(param_3[1] + param_3[0]);
+void Func_4610f0(CPed* param_1, float param_2, tReplayCursor* param_3) {
+    tReplayPedUpdateBlock* rec = (tReplayPedUpdateBlock*)(param_3->base + param_3->off);
     if (param_1 != 0) {
-        CPed* p = (CPed*)param_1;
+        CPed* p = param_1;
         float heading = (float)((int)rec->heading * 0.024531250819563866);
         p->m_fCurrentRotation = heading;
         p->m_fAimingRotation = heading;
@@ -1294,7 +1291,7 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
             if (*vehRef != 0)
                 (*vehRef)->CleanUpOldReference((CEntity**)vehRef);
             int slot = g_9f7054_45f[rec->vehicleIndex];
-            CVehicle* veh = (!gVehiclePool->flags[slot].free) ? (CVehicle*)(((char*)gVehiclePool->objects) + slot * 0xa18) : 0;
+            CVehicle* veh = (!gVehiclePool->flags[slot].free) ? &gVehiclePool->objects[slot] : 0;
             *vehRef = veh;
             if (veh != 0) {
                 veh->RegisterReference((CEntity**)vehRef);
@@ -1312,7 +1309,7 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
         }
 
         unsigned int flags = p->m_flags;
-        unsigned int b31 = ((unsigned char*)rec)[0x31];
+        unsigned int b31 = rec->flags.isTalking | rec->flags.stillOnValidPoly << 1 | rec->flags.usesCollision << 2;
         flags ^= ((b31 << 7) ^ flags) & 0x80u;
         flags ^= ((b31 << 0x1d) ^ flags) & 0x40000000u;
         flags = ((b31 << 0x1d) ^ flags) & 0x7fffffffu ^ (b31 << 0x1d);
@@ -1332,7 +1329,7 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
         WorldRemove(p);
         WorldAdd(p);
     }
-    *param_3 += 0x34;
+    param_3->off += 0x34;
 }
 
 // 0x461410
@@ -1426,15 +1423,15 @@ void Func_4616c0() {
         fwd.Normalise();
         CVector up = {0.0f, 0.0f, 1.0f};
         CVector right, tmp;
-        float* r = (float*)CrossProduct(&tmp, &up, &fwd);
-        right.x = r[0];
-        right.y = r[1];
-        right.z = r[2];
+        CVector* r = CrossProduct(&tmp, &up, &fwd);
+        right.x = r->x;
+        right.y = r->y;
+        right.z = r->z;
         right.Normalise();
-        float* u = (float*)CrossProduct(&tmp, &fwd, &right);
-        up.x = u[0];
-        up.y = u[1];
-        up.z = u[2];
+        CVector* u = CrossProduct(&tmp, &fwd, &right);
+        up.x = u->x;
+        up.y = u->y;
+        up.z = u->z;
         up.Normalise();
         gCamMatrix_bfcdbc.up.x = fwd.x;
         gCamMatrix_bfcdbc.up.y = fwd.y;
@@ -1526,7 +1523,7 @@ void Func_461a70() {
 int Func_461bd0() {
     CPed* playerPed = 0;
     for (int i = 0; i < 8; i++) {
-        int idx = ((unsigned char)g_9f7530_462 + i) % 8;
+        int idx = ((unsigned char)g_9f7528_462.bufIdx + i) % 8;
         if (gReplayBufferState_9f7540[idx] != 0) {
             char* buf = g_9f7548_462 + idx * 100000;
             int off = 0;
@@ -1538,10 +1535,10 @@ int Func_461bd0() {
                 } else if (type == 4 && playerPed != 0) {
                     int slot = g_9f7210[(unsigned char)buf[off + 1]];
                     if (slot >= 0) {
-                        int ped = (!gPedPool->flags[slot].free) ? (intptr_t)(&gPedPool->objects[slot]) : 0;
-                        if (ped == (intptr_t)playerPed) {
-                            int cursor[2] = {off, (intptr_t)buf};
-                            Func_4610f0(ped, 1.0f, cursor);
+                        CPed* ped = (!gPedPool->flags[slot].free) ? &gPedPool->objects[slot] : 0;
+                        if (ped == playerPed) {
+                            tReplayCursor cursor = {off, buf};
+                            Func_4610f0(ped, 1.0f, &cursor);
                             return (intptr_t)playerPed;
                         }
                     }
@@ -1622,15 +1619,15 @@ void Func_461ff0() {
                 fwd.Normalise();
                 CVector up = {0.0f, 0.0f, 1.0f};
                 CVector right, tmp;
-                float* r = (float*)CrossProduct(&tmp, &up, &fwd);
-                right.x = r[0];
-                right.y = r[1];
-                right.z = r[2];
+                CVector* r = CrossProduct(&tmp, &up, &fwd);
+                right.x = r->x;
+                right.y = r->y;
+                right.z = r->z;
                 right.Normalise();
-                float* u = (float*)CrossProduct(&tmp, &fwd, &right);
-                up.x = u[0];
-                up.y = u[1];
-                up.z = u[2];
+                CVector* u = CrossProduct(&tmp, &fwd, &right);
+                up.x = u->x;
+                up.y = u->y;
+                up.z = u->z;
                 up.Normalise();
                 gCamMatrix_bfcdbc.pos.x = cam.x;
                 gCamMatrix_bfcdbc.pos.y = cam.y;
@@ -1696,7 +1693,7 @@ bool Func_462670(unsigned int param_1) {
 bool Func_462780(unsigned int param_1) {
     for (int i = 0; i < 8; i++) {
         if (gReplayBufferState_9f7540[i] != 0) {
-            unsigned char* buf = (unsigned char*)(g_9f7548_462 + i * 100000);
+            unsigned char* buf = (unsigned char*)g_9f7548_462 + i * 100000;
             int off = 0;
             while (buf[off] != 0) {
                 unsigned char type = buf[off];
@@ -1953,27 +1950,27 @@ void Func_463a40() {
 }
 
 // 0x463c50
-unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
+unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* param_3) {
     Func_74e1a0();
     for (;;) {
-        tReplayTrainBlock* rec = (tReplayTrainBlock*)((char*)(param_1[0] + param_1[1]));
+        tReplayTrainBlock* rec = (tReplayTrainBlock*)(param_1->base + param_1->off);
         char type = (char)rec->type;
         if (type == 8) {
-            param_1[0] += 4;
+            param_1->off += 4;
             Func_4616c0();
             return 0;
         }
         switch (type) {
             case 0: {
-                unsigned char bufIdx = *(unsigned char*)(param_1 + 2);
+                unsigned char bufIdx = param_1->bufIdx;
                 if (gReplayBufferState_9f7540[bufIdx] == 2) {
                     Func_463900();
                     return 1;
                 }
                 bufIdx = (unsigned char)((bufIdx + 1) % 8);
-                *(unsigned char*)(param_1 + 2) = bufIdx;
-                param_1[0] = 0;
-                param_1[1] = (intptr_t)(g_9f7548_462 + bufIdx * 100000);
+                param_1->bufIdx = bufIdx;
+                param_1->off = 0;
+                param_1->base = g_9f7548_462 + bufIdx * 100000;
                 break;
             }
             case 1: {
@@ -2028,7 +2025,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
                     ((tReplayVehicleBlock*)rec)->ExtractVehicleUpdateData((CAutomobile*)v, param_2);
                 }
-                param_1[0] += 0x34;
+                param_1->off += 0x34;
                 break;
             }
             case 2: {
@@ -2055,19 +2052,19 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
                     ((tReplayBmxBlock*)rec)->ExtractBmxUpdateData((CBike*)v, param_2);
                 }
-                param_1[0] += 0x38;
+                param_1->off += 0x38;
                 break;
             }
             case 3:
                 Func_461500((tReplayPedBlock*)rec, 0, 0);
-                param_1[0] += 8;
+                param_1->off += 8;
                 break;
             case 4: {
                 int slot = g_9f7210[(unsigned char)(char)rec->poolRef];
                 if (slot < 0) {
-                    param_1[0] += 0x34;
+                    param_1->off += 0x34;
                 } else {
-                    int ped = (!gPedPool->flags[slot].free) ? (intptr_t)(((char*)gPedPool->objects) + slot * 0x7c4) : 0;
+                    CPed* ped = (!gPedPool->flags[slot].free) ? &gPedPool->objects[slot] : 0;
                     Func_4610f0(ped, param_2, param_1);
                 }
                 break;
@@ -2106,31 +2103,31 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 g_9f7048_45f = g_9f7048_45f * inv + cr->playerZ * param_2;
                 g_9f7045_45f = cr->remoteVehicle != 0;
                 gUnderWaterness = cr->underwaterness;
-                param_1[0] += 0x5c;
+                param_1->off += 0x5c;
                 break;
             }
             case 6:
                 SetTimeOfDay(((char)rec->poolRef), ((char)rec->health), 0);
-                param_1[0] += 4;
+                param_1->off += 4;
                 break;
             case 7:
                 gOldWeather = (unsigned char)(char)rec->poolRef;
                 gNewWeather = (unsigned char)(char)rec->health;
                 gInterp = ((tReplayWeatherBlock*)rec)->interp;
-                param_1[0] += 8;
+                param_1->off += 8;
                 break;
             case 9:
                 if (param_3)
                     *param_3 = ((tReplayTimeMsBlock*)rec)->timeMs;
                 gTimeMs = ((tReplayTimeMsBlock*)rec)->timeMs;
-                param_1[0] += 8;
+                param_1->off += 8;
                 break;
             case 10: {
                 unsigned int idx = (unsigned char)(char)rec->gasPedal;
                 gBulletTraces[idx].m_bExists = true;
                 gBulletTraces[idx].m_vecStart = (&rec->matrix.pos)[0];
                 gBulletTraces[idx].m_vecEnd = (&rec->matrix.pos)[1];
-                param_1[0] += 0x1c;
+                param_1->off += 0x1c;
                 break;
             }
             case 0xc:
@@ -2139,7 +2136,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 g_ce94e9 = ((char*)rec)[0xd] & 1;
                 g_ce94ea = ((unsigned char)((char*)rec)[0xd] >> 1) & 1;
                 gCurrArea = (unsigned char)((char*)rec)[0xc];
-                param_1[0] += 0x10;
+                param_1->off += 0x10;
                 break;
             case 0xd: {
                 int slot = g_9f7058[((tReplayRemoveBlock*)rec)->index];
@@ -2150,7 +2147,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                         ((void(__thiscall*)(void*, int))(*(void***)v)[0])(v, 1);
                     }
                 }
-                param_1[0] += 4;
+                param_1->off += 4;
                 break;
             }
             case 0xe: {
@@ -2162,7 +2159,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                         ((void(__thiscall*)(void*, int))(*(void***)p)[0])(p, 1);
                     }
                 }
-                param_1[0] += 4;
+                param_1->off += 4;
                 break;
             }
             case 0xf: {
@@ -2189,7 +2186,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
                     ((tReplayBikeBlock*)rec)->ExtractBikeUpdateData((CBike*)v, param_2);
                 }
-                param_1[0] += 0x38;
+                param_1->off += 0x38;
                 break;
             }
             case 0x10: {
@@ -2217,7 +2214,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     ((tReplayVehicleBlock*)rec)->ExtractVehicleUpdateData(v, param_2);
                     v->m_wheelSpeed[1] = rec->trainSpeed;
                 }
-                param_1[0] += 0x38;
+                param_1->off += 0x38;
                 break;
             }
             case 0x11: {
@@ -2246,7 +2243,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     v->field_9c8 = rec->currentRailDistance;
                     v->m_fPropSpeed = rec->trainSpeed;
                 }
-                param_1[0] += 0x3c;
+                param_1->off += 0x3c;
                 break;
             }
             case 0x12: {
@@ -2273,11 +2270,11 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
                     rec->ExtractTrainUpdateData((CTrain*)v, param_2);
                 }
-                param_1[0] += 0x4c;
+                param_1->off += 0x4c;
                 break;
             }
             case 0x13:
-                param_1[0] += 0x78;
+                param_1->off += 0x78;
                 break;
             default:
                 break;
@@ -2314,9 +2311,9 @@ void Func_464970(int a, float b, float c, float d, int e) {
         idx = (idx + 1) % 8;
     CVector pos = {0.0f, 0.0f, 0.0f};
     unsigned char cur = (unsigned char)idx;
-    g_9f7530_462 = cur;
-    g_9f752c_462 = (intptr_t)(g_9f7548_462 + cur * 100000);
-    g_9f7528_462 = 0;
+    g_9f7528_462.bufIdx = cur;
+    g_9f7528_462.base = g_9f7548_462 + cur * 100000;
+    g_9f7528_462.off = 0;
     Func_5b8ae0_v(pos, 999999.9f);
     Func_463a40();
     Func_4637d0();

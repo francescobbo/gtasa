@@ -12,6 +12,7 @@
 #include "AEAudioEntity.h"
 
 #include "Ped.h"
+#include "Wanted.h"
 #include "Speech.h"
 #include "PedModelInfo.h"
 #include "Matrix.h"
@@ -280,7 +281,7 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
     a[4][1] = gScannerZoneSfx_9389f0[i];
     a[4][0] = 0x93;
     for (int p = 0; p < 2; p++)
-        if ((char*)FindPlayerWanted(p) + 0x21c == (char*)this)
+        if (&FindPlayerWanted(p)->m_policeScanner == this)
             ped = (CPed*)FindPlayerPed(p);
     if (ped) {
         if (!(ped->m_nPedFlags & 0x100)) {

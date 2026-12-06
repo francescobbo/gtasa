@@ -1179,7 +1179,7 @@ bool Func_5ee570() {
         LoadAllRequestedModels_40fc00(false);
         void* m;
         CVehicle* v;
-        switch (*(int*)(((char*)gModelInfos[model]) + 0x3c)) {
+        switch (((CVehicleModelInfo*)gModelInfos[model])->m_nVehicleType) {
             case 1:
                 v = new (handle) CMonsterTruck(model, 1);
                 break;
@@ -1941,7 +1941,7 @@ bool Func_5f0570() {
     for (int i = 0; i < size; i++) {
         if (gVehiclePool->flags[i].free)
             continue;
-        CVehicle* v = (CVehicle*)&((char*)gVehiclePool->objects)[i];
+        CVehicle* v = &gVehiclePool->objects[i];
         if (v && v->m_nCreatedBy == 2) {
             bool occupied = false;
             for (int j = 0; j < 8 && !occupied; j++) {
@@ -1956,7 +1956,7 @@ bool Func_5f0570() {
     for (int i = 0; i < size; i++) {
         if (gVehiclePool->flags[i].free)
             continue;
-        CVehicle* v = (CVehicle*)&((char*)gVehiclePool->objects)[i];
+        CVehicle* v = &gVehiclePool->objects[i];
         if (v && v->m_nCreatedBy == 2) {
             bool occupied = false;
             for (int j = 0; j < 8 && !occupied; j++) {
@@ -1981,14 +1981,14 @@ bool Func_5f06a0() {
     int count = 0;
     int size = gObjectPool->size;
     for (int i = 0; i < size; i++) {
-        if (!gObjectPool->flags[i].free && &((char*)gObjectPool->objects)[i] && ((CObject*)&((char*)gObjectPool->objects)[i])->m_objectType == 2)
+        if (!gObjectPool->flags[i].free && &gObjectPool->objects[i] && gObjectPool->objects[i].m_objectType == 2)
             count++;
     }
     Func_5eccb0(&count, 4);
     for (int i = 0; i < size; i++) {
         if (gObjectPool->flags[i].free)
             continue;
-        CObject* o = (CObject*)&((char*)gObjectPool->objects)[i];
+        CObject* o = &gObjectPool->objects[i];
         if (o && o->m_objectType == 2) {
             int handle = GetObjectRef(o);
             int model = o->m_modelIndex;
@@ -2009,8 +2009,8 @@ bool Func_5f0790() {
         Func_5ecd30(&handle, 4);
         Func_5ecd30(&model, 4);
         int slot = handle >> 8;
-        if (!gObjectPool->flags[slot].free && &((char*)gObjectPool->objects)[slot])
-            Func_632470(gObjectPool->flags[slot].free ? 0 : (CEntity*)&((char*)gObjectPool->objects)[slot]);
+        if (!gObjectPool->flags[slot].free && &gObjectPool->objects[slot])
+            Func_632470(gObjectPool->flags[slot].free ? 0 : (CEntity*)&gObjectPool->objects[slot]);
         CObject* o = new (handle) CObject(model, false);
         o->Func_5ee350(); // inlined in the original
         WorldAdd(o);
@@ -2111,7 +2111,7 @@ void Func_5f0980() {
                     break;
                 case 4:
                     type = 3;
-                    index = ((char*)e - ((char*)gObjectPool->objects)) / 0x19c + 1;
+                    index = (CCutsceneObject*)e - gObjectPool->objects + 1;
                     break;
                 case 5:
                     type = 4;
@@ -2220,7 +2220,7 @@ void Func_5f0d00() {
                 break;
             case 3:
                 index--;
-                gObjects[i] = gObjectPool->flags[index].free ? 0 : (CEntity*)&((char*)gObjectPool->objects)[index];
+                gObjects[i] = gObjectPool->flags[index].free ? 0 : (CEntity*)&gObjectPool->objects[index];
                 break;
             case 4:
                 index--;

@@ -1,4 +1,5 @@
 #include "ScriptParam.h"
+#include "ScriptRecord1C.h"
 #include "Maths.h"
 #include "tasks/TaskComplexClasses.h"
 #include "ControllerCameraDrafts.h"
@@ -2660,7 +2661,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             CPlayerInfo* pl = &gPlayers_977[gScriptParams[0].iParam];
             int v = gScriptParams[1].iParam;
             if (v < 0)
-                v = *(int*)(gRecs_abc4f8_a3a + -v * 28);
+                v = ((CScriptRecord1C*)gRecs_abc4f8_a3a - v)->field_0;
             UpdateCompareFlag(pl->m_PlayerData.m_nModelIndexOfLastBuildingShot == v);
             return 0;
         }
@@ -3596,7 +3597,7 @@ void AddToListB(const CVector* pos, float r, int v);                            
 CEntity* CreateObject(int model, bool b);                                                // 0x5b9160
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e);                 // 0x48bfe0
 void CleanUpThisPed(CPed* ped);                                                          // 0x48b840 char no longer needed
-void CleanUpThisVehicle(char* veh);                                                          // 0x48bba0 car no longer needed
+void CleanUpThisVehicle(CVehicle* veh);                                                      // 0x48bba0 car no longer needed
 void ReleaseMissionObject(CObject* o);                                                  // 0x48bbe0 object no longer needed
 void Func_5a5520(int blip);                                                              // 0x5a5520 remove blip
 int GetActualBlipArrayIndex(int handle);                                                             // 0x59f940 (result unused here, as in the original)
@@ -4405,7 +4406,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
             return 0;
         case 0x1c3: // mark car as no longer needed
             CollectParameters(1);
-            CleanUpThisVehicle((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CleanUpThisVehicle((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             if (missionCleanup)
                 MissionCleanUp.Remove(gScriptParams[0].iParam, 1);
             return 0;
@@ -7780,8 +7781,7 @@ void RemoveKeptCar(CEntity* v);         // 0x425690
 void StopPlaybackOfVehicle(CVehicle* v); // 0x45e9c0
 // a script vehicle (created by 2) handed back to the traffic
 // 0x48bba0
-void CleanUpThisVehicle(char* v_) {
-    CVehicle* v = (CVehicle*)v_;
+void CleanUpThisVehicle(CVehicle* v) {
     if (!v || v->m_nCreatedBy != 2)
         return;
     v->m_vehicleFlagBytes[0] &= 0xf7;
@@ -9367,11 +9367,11 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
         }
         case 0x494: { // get joystick (pad) -> the 4 shorts at the pad record (the last negated)
             CollectParameters(1);
-            short* s = (short*)CPad::GetPad(gScriptParams[0].iParam);
-            gScriptParams[0].iParam = s[0];
-            gScriptParams[1].iParam = s[1];
-            gScriptParams[2].iParam = s[2];
-            gScriptParams[3].iParam = -s[3];
+            CPad* s = CPad::GetPad(gScriptParams[0].iParam);
+            gScriptParams[0].iParam = s->field_0;
+            gScriptParams[1].iParam = s->field_2;
+            gScriptParams[2].iParam = (short)s->m_NewRightStickX;
+            gScriptParams[3].iParam = -(short)s->m_NewRightStickY;
             StoreParameters(4);
             return 0;
         }
@@ -10279,7 +10279,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             CollectParameters(2);
             CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             int h = gScriptParams[1].iParam;
-            CPed* ped = h != -1 ? gPedPool->GetAtRef(h) : (CPed*)command; // sic: the original leaves the parameter slot as is
+            CPed* ped = h != -1 ? gPedPool->GetAtRef(h) : 0; // ped is read only when h != -1 (the original keeps the opcode word here)
             char r = 0;
             if (veh) {
                 CEntity* e = veh->m_pLastDamageEntity;
@@ -10299,7 +10299,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         case 0x51d: { // (vehicle, vehicle or -1): vehicle's +0x50c entity is the other vehicle; with -1: its (+0x36 & 7) == 2
             CollectParameters(2);
             CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            CVehicle* other = gScriptParams[1].iParam != -1 ? (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[1].iParam) : (CVehicle*)command;
+            CVehicle* other = gScriptParams[1].iParam != -1 ? (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[1].iParam) : 0; // other is read only when the param is not -1
             char r = 0;
             if (veh) {
                 CEntity* e = veh->m_pLastDamageEntity;

@@ -30,7 +30,7 @@ extern float gCamFrontY;                                     // 0xbfcdd0 (its y)
 extern char gCamMat[], gCamMatrix2[];                        // 0xbfce94, 0xbfcedc
 int CGameLogic_IsCoopGameGoingOn();                                           // 0x444000
 bool GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
-void PlaceMarkerCone(char* id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
+void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 void operator_delete_arr_443(void* p);                                                           // 0x8533b5
 void operator_delete_443(void* p);                                                               // 0x8534bd
@@ -141,7 +141,7 @@ void UpdateEntryExits() {
             if (!(d < 1600.0))
                 continue;
             p.z = (float)(p.z + 1.0);
-            PlaceMarkerCone((char*)e, &p, 2.0f, 0xff, 0xff, 0, 0xff, 0x400, 1.0f, 5, 0);
+            PlaceMarkerCone((intptr_t)e, &p, 2.0f, 0xff, 0xff, 0, 0xff, 0x400, 1.0f, 5, 0);
         }
     }
     CPed* player = (CPed*)(FindPlayerPed(-1));

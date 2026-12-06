@@ -105,7 +105,7 @@ extern void* Func_639c00(unsigned int size);                                    
 extern void Func_724300();                                                                                                                                 // 0x724300
 extern void Func_746350(int v);                                                                                                                            // 0x746350
 extern void RwCameraSetFarClipPlane(int a, float b);                                                                                                                   // 0x822ab0
-extern unsigned int Func_852ef2(unsigned int size);                                                                                                        // 0x852ef2
+extern void* Func_852ef2(unsigned int size);                                                                                                        // 0x852ef2
 
 // 0x440c00
 CEvent* CEventLeaderEntryExit::Clone() {
@@ -136,8 +136,8 @@ void __stdcall Func_4413c0(CPed* ped) {
 }
 
 // 0x4414e0
-int Func_4414e0(void* p1, float* p2) {
-    if (TestSphereAgainstWorld(*(CVector*)p2, g_8a2b70, 0, true, true, true, true, true, false) == 0) {
+int Func_4414e0(void* p1, CVector* p2) {
+    if (TestSphereAgainstWorld(*p2, g_8a2b70, 0, true, true, true, true, true, false) == 0) {
         if (IsLineOfSightClear(p1, p2, 1, 1, 0, 1, 1, 0, 0) != 0) {
             return 1;
         }
@@ -225,16 +225,16 @@ void Func_441cc0(char flag) {
 }
 
 // 0x441d30
-void __stdcall Func_441d30(int* ped) {
-    int groupIdx = *(int*)(ped[0x120] + 0x38);
+void __stdcall Func_441d30(CPed* ped) {
+    int groupIdx = ped->m_playerData->m_nPlayerGroup;
     CPedGroupMembership* rec = &gPedGroups[groupIdx].membership; // membership of the group (+8 in CPedGroup, stride 0x2d4)
-    if (gPedGroupActive[groupIdx] == 0 || rec->IsLeader((CPed*)ped) == 0) {
+    if (gPedGroupActive[groupIdx] == 0 || rec->IsLeader(ped) == 0) {
         return;
     }
     int posIdx = 0;
     float* offsetY = g_ca6da4;
     for (int i = 0; i < 7; ++i) {
-        int* member = (int*)rec->GetMember(i);
+        CPed* member = rec->GetMember(i);
         float* nextOffsetY = offsetY;
         if (member != 0 && member != ped && posIdx < 8) {
             CVector target;
@@ -245,13 +245,13 @@ void __stdcall Func_441d30(int* ped) {
                 }
                 float ox = gGangFollowerOffsets.xy[(posIdx + attempt) * 2];
                 float oy = *nextOffsetY;
-                float* basePos = (float*)((CPlaceable*)ped)->GetPosition();
-                target.x = basePos[0] + ox;
-                target.y = basePos[1] + oy;
-                target.z = basePos[2] + g_8a1dd8;
+                CVector* basePos = ped->GetPosition();
+                target.x = basePos->x + ox;
+                target.y = basePos->y + oy;
+                target.z = basePos->z + g_8a1dd8;
                 nextOffsetY += 2;
-                float* p = (float*)((CPlaceable*)ped)->GetPosition();
-                if (Func_4414e0(p, (float*)&target) != 0) {
+                CVector* p = ped->GetPosition();
+                if (Func_4414e0(p, &target) != 0) {
                     posIdx += attempt + 1;
                     found = true;
                     break;
@@ -260,26 +260,25 @@ void __stdcall Func_441d30(int* ped) {
             if (!found) {
                 return;
             }
-            float* memberPos = (member[5] == 0) ? (float*)(member + 1) : (float*)(member[5] + 0x30);
-            float* leaderPos = (float*)((CPlaceable*)ped)->GetPosition();
-            float dx = leaderPos[0] - memberPos[0];
-            float dy = leaderPos[1] - memberPos[1];
+            CVector* memberPos = (member->m_matrix == 0) ? member->m_placement.GetPos() : &member->m_matrix->pos;
+            CVector* leaderPos = ped->GetPosition();
+            float dx = leaderPos->x - memberPos->x;
+            float dy = leaderPos->y - memberPos->y;
             CVector diffv = {dx, dy, 0.0f};
             diffv.Normalise();
             float heading = GetRadianAngleBetweenPoints_54cae0(diffv.x, diffv.y, 0.0f, 0.0f);
             heading = LimitAngle(heading);
-            typedef void(__thiscall * SetPosFn)(void*, float, float, float, int);
-            ((SetPosFn)(*(void**)(*member + 0x38)))(member, target.x, target.y, target.z, 0);
-            ((CPedIntelligence*)(intptr_t)member[0x11f])->FlushImmediately(false);
-            *(float*)(member + 0x156) = heading;
-            *(float*)(member + 0x157) = heading;
-            if (member[5] == 0) {
-                *(float*)(member + 4) = heading;
+            member->Teleport(target.x, target.y, target.z, 0); // vtable slot 14 (0x38) is CPed::Teleport
+            member->m_intelligence->FlushImmediately(false);
+            member->m_fCurrentRotation = heading;
+            member->m_fAimingRotation = heading;
+            if (member->m_matrix == 0) {
+                member->m_placement.heading = heading;
             } else {
-                ((CMatrix*)(intptr_t)member[5])->SetRotateZOnly(heading);
+                member->m_matrix->SetRotateZOnly(heading);
             }
-            *(unsigned char*)((char*)member + 0x2f) = *(unsigned char*)((char*)ped + 0x2f);
-            member[0x1e3] = ped[0x1e3];
+            member->m_areaCode = ped->m_areaCode;
+            member->field_78c = ped->field_78c;
         }
         offsetY = nextOffsetY;
     }
@@ -317,17 +316,18 @@ int Func_442170(CEntryExit* ee, float radius) {
 }
 
 // 0x442280
-unsigned int* __fastcall Func_442280(unsigned int* self, int /*edx*/, unsigned int count, int /*never read (ret 8)*/) {
+ObjectPool<CEntryExit>* __fastcall Func_442280(ObjectPool<CEntryExit>* self, int /*edx*/, unsigned int count, int /*never read (ret 8)*/) {
     unsigned long long bytes = (unsigned long long)count * 0x3c;
     unsigned int allocSize = (bytes >> 32) ? 0xffffffffu : (unsigned int)bytes;
-    self[0] = Func_852ef2(allocSize);
-    self[1] = Func_852ef2(count);
-    *((unsigned char*)(self + 4)) = 1;
-    self[2] = count;
-    self[3] = 0xffffffffu;
+    self->objects = (CEntryExit*)Func_852ef2(allocSize);
+    self->flags = (PoolFlags*)Func_852ef2(count);
+    self->ownsArrays = true;
+    self->size = count;
+    self->firstFree = -1;
     for (int i = 0; i < (int)count; ++i) {
-        *(unsigned char*)(self[1] + i) |= 0x80;
-        *(unsigned char*)(self[1] + i) &= 0x80;
+        // |= 0x80 then &= 0x80 on the flag byte: free bit set, id bits cleared
+        self->flags[i].free = 1;
+        self->flags[i].id = 0;
     }
     return self;
 }
@@ -524,9 +524,8 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
             }
             goto finish_transition;
         }
-        int* task = (int*)ped->m_intelligence->m_TaskMgr.primary[3];
-        typedef int(__thiscall * GetIdFn)(void*);
-        if (task == 0 || ((GetIdFn)(*(void**)(*task + 0x10)))(task) != 0x3a4) {
+        CTask* task = ped->m_intelligence->m_TaskMgr.primary[3];
+        if (task == 0 || task->GetTaskType() != 0x3a4) {
             gCamera.RestoreWithJumpCut(0, 0, 0);
             gCamera.Fade(1.0f, 0);
             g_9e22a4 = 2;
@@ -619,7 +618,6 @@ finish_transition:
         Func_5788f0(g_9e229c->m_SkyColor - 1, 0);
     }
     Func_746350(g_9e229c->m_Flags & 1);
-    typedef float(__thiscall * GetHeightFn)(void*);
     if ((ped->m_nPedFlags & 0x100u) == 0) {
         Func_441550(destPos);
         ped->Teleport(destPos[0], destPos[1], destPos[2], 0);
@@ -633,7 +631,7 @@ finish_transition:
         }
     } else {
         CVehicle* veh = ped->m_pVehicle;
-        float z = ((GetHeightFn)(*(void**)(*(int*)veh + 0xd4)))(veh) + (destPos[2] - 0.0f);
+        float z = veh->GetHeightAboveRoad() + (destPos[2] - 0.0f); // vtable slot 53 (0xd4)
         veh->Teleport(destPos[0], destPos[1], z, 0);
         float heading = (g_9e229c->m_ExitAngle * 3.689349e+19f) / 0.0f;
         if (veh->m_matrix == 0) {
@@ -658,7 +656,7 @@ finish_transition:
     CreatePopulationAround();
     ProcessScripts();
     if ((g_9e229c->m_Flags & 0x100) != 0) {
-        Func_441d30((int*)ped); // sic: the callee still takes the ped as raw dwords
+        Func_441d30(ped);
     }
     Func_4413c0(ped);
     g_9e229c->m_Flags &= 0xdfff;

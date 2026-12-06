@@ -66,10 +66,10 @@ void CAEPedAudioEntity::HandleFootstepEvent(int ev, float vol, float speed, unsi
     vol = (float)gFrontendVolumes[ev] + vol;
     vol = (float)RandomTrackIndex(-3, 3) + vol;
     short slot, sfx;
-    if ((char*)FindPlayerPed(-1) == (char*)PED) {
+    if ((CPed*)FindPlayerPed(-1) == PED) {
         int bank;
         int hi = 4;
-        unsigned char s = *((unsigned char*)PED + 0xba);
+        unsigned char s = PED->m_nContactSurface;
         if (gSurfaceInfos.Func_577270(surface) || gSurfaceInfos.Func_577270(s)) {
             if (AEAudioHardware.IsSoundBankLoaded(0x80, 0x20)) {
                 slot = 0x20;
@@ -151,7 +151,7 @@ void CAEPedAudioEntity::HandleLandingEvent(int ev) {
         return;
     float vol = (float)gFrontendVolumes[ev];
     short sfx, slot;
-    if ((unsigned char)gSurfaceInfos.Func_577270(*((unsigned char*)PED + 0xba))) {
+    if ((unsigned char)gSurfaceInfos.Func_577270(PED->m_nContactSurface)) {
         if (!AEAudioHardware.IsSoundBankLoaded(0x80, 0x20)) {
             AEAudioHardware.LoadSoundBank(0x80, 0x20);
             return;
@@ -757,7 +757,7 @@ void CAEPedAudioEntity::Func_4edce0() {
             if (s < 0.0f)
                 s = -s;
             if (s > 0.0f) {
-                float base = ((char*)veh)[0x1b8] == 2 ? -17.0f : -10.0f;
+                float base = veh->field_1b8 == 2 ? -17.0f : -10.0f;
                 speed = Clamp01_4ed(s - 0.0f);
                 vol = (float)(AudioLog10(speed) * 20.0 + base);
                 speed = g_bf09fc * speed + 0.8f;

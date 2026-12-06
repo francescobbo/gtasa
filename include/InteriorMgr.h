@@ -6,6 +6,7 @@
 #include "C2dEffectInterior.h"
 class CEntity;
 class CEntryExit;
+class CPed;
 // Names from gta-reversed (Interior/InteriorManager_c.h, InteriorGroup_c.h, InteriorEffectInfo_t.h).
 
 // a candidate entity with up to 8 interior effects, sorted and culled by 0x5ae9d0 (0x50 bytes, arrays of 0x20 on the stack)
@@ -79,7 +80,7 @@ struct InteriorGroup_c {
     bool m_lastIsVisible; // +0x35
     char m_numPeds;       // +0x36
     char pad_37;
-    int m_peds[16];             // +0x38 (Init clears 16 words from +0x38 ...) CPed*
+    CPed* m_peds[16];           // +0x38 (Init clears 16 words from +0x38 ...) CPed*
     int m_pedsToRemove[16];     // +0x78 (... and 16 from +0x78) CPed*
     unsigned char m_pathSetupComplete;  // +0xb8
     unsigned char m_updatePeds;  // +0xb9

@@ -10,6 +10,7 @@
 #include "Object.h"
 #include "ObjectInfo.h"
 #include "ColModel.h"
+#include "ColData.h"
 #include "rw_min.h"
 #include "Pool.h"
 #include "BaseModelInfo.h"
@@ -247,9 +248,9 @@ CObject::~CObject() {
         m_brainIndex = -1;
     }
     if (m_objectFlagBits.bit16)
-        RemoveColRef(*((unsigned char*)((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x28));
+        RemoveColRef((unsigned char)gModelInfos[m_modelIndex]->m_pColModel->m_colSlot);
     int i = (CCutsceneObject*)this - gObjectPool->objects;
-    ClearBlip(3, (i << 8) + *(unsigned char*)(gObjectPool->flags + i));
+    ClearBlip(3, (i << 8) + gObjectPool->GetFlagsByte(i));
     if (m_vehicleModelIndex != -1)
         gModelInfos[m_vehicleModelIndex]->RemoveRef();
     if (m_vehicleTxd != -1)
@@ -294,9 +295,9 @@ void CObject::Init() {
     } else
         m_objectFlags &= ~0x10000;
     if (m_physicalFlags & 0x20) {
-        short* p = *(short**)(((CEntity*)this)->GetColModel() + 0x2c);
+        CColData* p = ((CColModel*)((CEntity*)this)->GetColModel())->m_pColData; // the col model's data (+0x2c)
         if (p)
-            *p = 0;
+            p->m_nNumSpheres = 0; // the first short of the data (+0x0)
     }
     m_health = 1000.0f;
     m_wCostValue = 0;
@@ -943,7 +944,10 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
     } else {
         CMatrix* mm = m_matrix;
         CMatrix m(*mm);
-        CVector off = *(CVector*)((char*)m_objectData + 0x24);
+        CVector off;
+        off.x = m_objectData->fxOffset[0];
+        off.y = m_objectData->fxOffset[1];
+        off.z = m_objectData->fxOffset[2];
         CVector t;
         CVector* rp = Multiply3x3_MV(&t, &m, &off);
         CVector r = *rp;

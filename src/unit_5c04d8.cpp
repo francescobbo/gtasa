@@ -8,6 +8,8 @@
 #include "AnimBlendAssocGroup.h"
 #include "AnimStaticAssoc.h"
 #include "AnimBlendAssoc.h"
+#include "KeyFrameTrans.h"
+#include "KeyFrameTransCompressed.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "DraftArg.h"
 #include "Fx.h"
@@ -175,7 +177,7 @@ extern float g_8a1ef8;                                                         /
 extern float g_8a1f7c;                                                         // 0x8a1f7c
 extern int g_ca3db4;                                                           // 0xca3db4
 void FontSetScale(float a0, float a1);                                          // 0x736c00
-void FontSetColor(unsigned c);                                                  // 0x736ca0
+void FontSetColor(CRGBA c);                                                     // 0x736ca0
 void PrintString(float x, float y, int text);                                  // 0x738180
 
 // 0x5c0660
@@ -188,14 +190,14 @@ void Func_5c0660(float a0, float a1, int a2, int* p, float a4, char a5) {
     float t = (y + (float)g_ca3db4 + fVar1) - a4;
     if (g_8a1f7c < t && t < (float)g_ca3db4 - fVar1) {
         FontSetScale(a0, a1);
-        unsigned tmpc; // the original builds each colour in one stack slot
-        unsigned* c = (unsigned*)::new (&tmpc) CRGBA(0, 0, 0, 0xff); // 0x72f340 CRGBA::CRGBA (returns the colour temporary)
+        CRGBA tmpc; // the original builds each colour in one stack slot
+        CRGBA* c = ::new (&tmpc) CRGBA(0, 0, 0, 0xff); // 0x72f340 CRGBA::CRGBA (returns the colour temporary)
         FontSetColor(*c);
         PrintString((float)(gScreenW / 2), t, a2);
         if (a5 == 0) {
-            c = (unsigned*)::new (&tmpc) CRGBA(0xd2, 0xd2, 0xd2, 0xd2);
+            c = ::new (&tmpc) CRGBA(0xd2, 0xd2, 0xd2, 0xd2);
         } else {
-            c = (unsigned*)::new (&tmpc) CRGBA(0xff, 0xff, 0xff, 0xff);
+            c = ::new (&tmpc) CRGBA(0xff, 0xff, 0xff, 0xff);
         }
         FontSetColor(*c);
         PrintString((float)(gScreenW / 2 - 1), t - (float)g_8a1dc0, a2);
@@ -248,7 +250,7 @@ static long long Round(double x) { return (long long)x; }
 void Func_5c0870() {
     float fVar1;
     double dVar2;
-    unsigned* puVar3;
+    CRGBA* puVar3;
     unsigned uVar4;
     int* piVar5;
     float fVar6;
@@ -268,9 +270,9 @@ void Func_5c0870() {
     Font_736e80(1);
     Font_736d30(1);
     Font_736e60(0);
-    unsigned tmpc_;
-    puVar3 = (unsigned*)::new (&tmpc_) CRGBA(0, 0, 0, 0xff);
-    Font_736db0(*(CRGBA*)puVar3);
+    CRGBA tmpc_;
+    puVar3 = ::new (&tmpc_) CRGBA(0, 0, 0, 0xff);
+    Font_736db0(*puVar3);
     uVar7 = 1;
     piVar5 = &local_8;
     fVar6 = fVar1;
@@ -4288,12 +4290,12 @@ void Func_5cc1d0() {
         gFx.Func_4a4ef0(m, &pos, &dir);
         if (r->object > 0 && r->object < gNumCutObjects_c51054 + 1) {
             RwObject* clump = ((CCutsceneObject*)g_c50f88[r->object - 1])->m_rwObject;
-            void* atomic = GetFirstAtomic(((void*)clump));
-            if (atomic && RpSkinGeometryGetSkin((RpGeometry *)(*(void**)((char*)atomic + 0x18)))) {
+            RpAtomic* atomic = (RpAtomic*)GetFirstAtomic(((void*)clump));
+            if (atomic && RpSkinGeometryGetSkin(atomic->geometry)) {
                 int tag = atoi(r->bone);
                 void* hier = GetAnimHierarchyFromSkinClump(((void*)clump));
                 int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, tag);
-                parent = ((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + idx * 0x40;
+                parent = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + idx;
             } else {
                 void* f = GetFrameFromName(((void*)clump), r->bone);
                 if (f)
@@ -4352,7 +4354,7 @@ void Func_5cc460() {
     Func_552b40();
 }
 
-char* GetAnimHierarchy(void* clump); // 0x4dbc50 the clump's first animation (assoc)
+void* GetAnimHierarchy(void* clump); // 0x4dbc50 the clump's first animation (assoc)
 void WorldAdd(CEntity* e);           // 0x57c410
 void StreamingEnableTimer();         // 0x57a920
 // starts the cutscene: every object to the offset (plus its animation's first translation), into the world
@@ -4360,7 +4362,7 @@ void StreamingEnableTimer();         // 0x57a920
 void Func_5cc4e0() {
     g_c51090_la.z = (float)(g_c51090_la.z + 1.0);
     for (int i = gNumCutObjects_c51054; i;) {
-        char* assoc = GetAnimHierarchy(((CCutsceneObject*)g_c50f88[i - 1])->m_rwObject);
+        CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)GetAnimHierarchy(((CCutsceneObject*)g_c50f88[i - 1])->m_rwObject);
         i--;
         CCutsceneObject* o = (CCutsceneObject*)g_c50f88[i];
         if (!assoc) {
@@ -4372,20 +4374,22 @@ void Func_5cc4e0() {
             o->m_offset.y = g_c51090_la.y;
             o->m_offset.z = g_c51090_la.z;
         } else if (o->m_attachBone) {
-            *(unsigned short*)(assoc + 0x2e) &= 0xffbf;
-            *(unsigned short*)(assoc + 0x2e) |= 1;
+            assoc->flags &= 0xffbf;
+            assoc->flags |= 1;
         } else {
-            char* hier = *(char**)(assoc + 0x14);
-            char* frame = *(char**)(*(char**)(hier + 4) + 8);
+            CAnimBlendHierarchy* hier = assoc->hier;
+            CAnimBlendSequence* seq = hier->seqs;
             float tx, ty, tz;
-            if (!hier[0xa]) {
-                tx = *(float*)(frame + 0x14);
-                ty = *(float*)(frame + 0x18);
-                tz = *(float*)(frame + 0x1c);
+            if (!hier->compressed) {
+                KeyFrameTrans* frame = (KeyFrameTrans*)seq->frames;
+                tx = frame->trans.x;
+                ty = frame->trans.y;
+                tz = frame->trans.z;
             } else {
-                tx = (float)(*(short*)(frame + 0xa) * (1.0 / 1024));
-                ty = (float)(*(short*)(frame + 0xc) * (1.0 / 1024));
-                tz = (float)(*(short*)(frame + 0xe) * (1.0 / 1024));
+                KeyFrameTransCompressed* cframe = (KeyFrameTransCompressed*)seq->frames;
+                tx = (float)(cframe->trans[0] * (1.0 / 1024));
+                ty = (float)(cframe->trans[1] * (1.0 / 1024));
+                tz = (float)(cframe->trans[2] * (1.0 / 1024));
             }
             CVector* p = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
             p->x = tx + g_c51090_la.x;
@@ -4394,10 +4398,10 @@ void Func_5cc4e0() {
             o->m_offset.x = g_c51090_la.x + tx;
             o->m_offset.y = ty + g_c51090_la.y;
             o->m_offset.z = tz + g_c51090_la.z;
-            *(unsigned short*)(assoc + 0x2e) |= 1;
+            assoc->flags |= 1;
         }
         WorldAdd((CCutsceneObject*)g_c50f88[i]);
-        if (*(char*)((CCutsceneObject*)g_c50f88[i])->m_rwObject == 2)
+        if (((CCutsceneObject*)g_c50f88[i])->m_rwObject->type == 2)
             ((CCutsceneObject*)g_c50f88[i])->UpdateRpHAnim();
     }
     StreamingEnableTimer();

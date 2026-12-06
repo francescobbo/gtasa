@@ -28,6 +28,10 @@
 #include "ColPoint.h"
 #include "SurfaceInfos.h"
 #include "StatLineEntry.h"
+#include "TimeInfo.h"
+#include "RpAtomic.h"
+#include "VehicleModelInfo.h"
+#include "Automobile.h"
 #include "PedGroup.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
@@ -739,8 +743,8 @@ bool IsEntityInRange(CEntity* e, float* pos, float range) {
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
     CTimeInfo* t = mi->GetTimeInfo();
     if (t) {
-        unsigned b = ((unsigned char*)t)[1];
-        unsigned a = ((unsigned char*)t)[0];
+        unsigned b = t->off;
+        unsigned a = t->on;
         if (!GetIsTimeInRange(a, b))
             return false;
     }
@@ -790,7 +794,7 @@ float LimitAngle(float a);                          // 0x54ca40
 static inline void* MiVirt_56a(CBaseModelInfo* mi, int slot) { return (*(void***)mi)[slot]; }
 static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return ((void*(__thiscall*)(void*))MiVirt_56a(mi, 1))(((void*)mi)); }
 static inline char MiType_56a(CBaseModelInfo* mi) { return ((char(__thiscall*)(void*))MiVirt_56a(mi, 4))(((void*)mi)); }
-static inline unsigned char* MiTime_56a(CBaseModelInfo* mi) { return ((unsigned char*(__thiscall*)(void*))MiVirt_56a(mi, 5))(((void*)mi)); }
+static inline CTimeInfo* MiTime_56a(CBaseModelInfo* mi) { return ((CTimeInfo*(__thiscall*)(void*))MiVirt_56a(mi, 5))(((void*)mi)); }
 static inline void EntVirt_56a(CEntity* e, int slot) { ((void(__thiscall*)(CEntity*))(*(void***)e)[slot])(e); }
 static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline float CamDist_56a(CVector* p) {
@@ -856,7 +860,7 @@ int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
         if (!lod)
             return 1;
         if ((char)mi->m_nAlpha == -1)
-            ((char*)lod)[0x35]++;
+            lod->m_numLodChildrenRendered++;
         if (lod->m_numLodChildren < 2)
             return 1;
         Func_569780(e, dist);
@@ -917,7 +921,7 @@ int Func_56a350(CEntity* e, float* dist) {
                         return 2;
                     bool skip = false;
                     if (mode == 0) {
-                        if (*(unsigned*)((char*)((CVehicle*)e)->m_pHandlingData + 0xcc) & 0x4000)
+                        if (((CVehicle*)e)->m_pHandling->m_nModelFlags & 0x4000)
                             return 2;
                         if (((CVehicle*)e)->m_nVehicleType == 5 && m != 0x1c5 && m != 0x1c6 && m != 0x1ae && m != 0x1cc)
                             skip = true;
@@ -943,16 +947,16 @@ int Func_56a350(CEntity* e, float* dist) {
             return 0;
         }
     } else if (MiType_56a(mi) == 3) {
-        unsigned char* t = MiTime_56a(mi);
-        int other = *(short*)(t + 2);
-        if (!GetIsTimeInRange(t[0], t[1])) {
+        CTimeInfo* t = MiTime_56a(mi);
+        int other = t->otherModel;
+        if (!GetIsTimeInRange(t->on, t->off)) {
             if (other == -1 || gModelInfos[other]->m_pRwObject) {
                 EntVirt_56a(e, 8);
                 return 0;
             }
             timeOk = false;
         } else if (other != -1 && gModelInfos[other]->m_pRwObject)
-            ((char*)mi)[0xc] = (char)0xff;
+            mi->m_nAlpha = 0xff;
     } else if (e->m_flags & 0x80000) {
         if (!e->m_rwObject)
             return 0;
@@ -991,16 +995,16 @@ int Func_56a7b0(CEntity* e, float* dist) {
     if (area != gCurrArea && area != 0xd)
         return 0;
     if (MiType_56a(mi) == 3) {
-        unsigned char* t = MiTime_56a(mi);
-        int other = *(short*)(t + 2);
-        if (!GetIsTimeInRange(t[0], t[1])) {
+        CTimeInfo* t = MiTime_56a(mi);
+        int other = t->otherModel;
+        if (!GetIsTimeInRange(t->on, t->off)) {
             if (other == -1 || gModelInfos[other]->m_pRwObject) {
                 EntVirt_56a(e, 8);
                 return 0;
             }
             timeOk = false;
         } else if (other != -1 && gModelInfos[other]->m_pRwObject)
-            ((char*)mi)[0xc] = (char)0xff;
+            mi->m_nAlpha = 0xff;
     } else if (MiType_56a(mi) == 6) {
         if (!e->IsVisibleOnScreen())
             return 0;
@@ -1015,9 +1019,9 @@ int Func_56a7b0(CEntity* e, float* dist) {
     *dist = d;
     if ((char)e->m_numLodChildrenRendered > 0) {
         if (lod)
-            ((char*)lod)[0x35]++;
+            lod->m_numLodChildrenRendered++;
         if (e->m_numLodChildren < 2)
-            ((char*)e)[0x35] = 0;
+            e->m_numLodChildrenRendered = 0;
         else
             PushLodPair_56a(e, *dist);
         if (!e->m_rwObject)
@@ -1028,7 +1032,7 @@ int Func_56a7b0(CEntity* e, float* dist) {
     if (r == 1) {
         if (e->m_numLodChildren > 1) {
             if (lod && (char)mi->m_nAlpha == -1)
-                ((char*)lod)[0x35]++;
+                lod->m_numLodChildrenRendered++;
             PushLodPair_56a(e, *dist);
             return 0;
         }
@@ -1066,9 +1070,9 @@ void Func_56a9b0(int x, int y) {
             switch (Func_56a350(e, &d)) {
                 case 0:
                     if ((e->m_typeStatus & 7) == 4) {
-                        char* atomic = (char*)AtomicInfo_56a(gModelInfos[e->m_modelIndex]);
+                        RpAtomic* atomic = (RpAtomic*)AtomicInfo_56a(gModelInfos[e->m_modelIndex]);
                         unsigned short f;
-                        if (atomic && ((f = *(unsigned short*)(atomic + 0x12) & 0x7800) == 0x2000 || f == 0x2800))
+                        if (atomic && ((f = atomic->field_12 & 0x7800) == 0x2000 || f == 0x2800))
                             goto invisible;
                     }
                     break;
@@ -1081,7 +1085,7 @@ void Func_56a9b0(int x, int y) {
                     if (e->m_flags & 0x200000) {
                         CVector* p = EntPos_56a(e);
                         float range = 30.0f;
-                        if ((e->m_typeStatus & 7) == 2 && (((unsigned char*)e)[0x42d] & 1))
+                        if ((e->m_typeStatus & 7) == 2 && (((CVehicle*)e)->m_vehicleLowerFlagBytes[1] & 1))
                             range = 200.0f;
                         float ex = gStreamPos.x - p->x;
                         if (-range < ex && ex < range) {
@@ -1166,7 +1170,6 @@ extern CVector gCamFront_bfcdcc;                                              //
 // barely moved or turned since last frame
 // 0x56b1d0
 void Func_56b1d0() {
-    char* cam = ((char*)g_bfcd9c);
     float farDist = g_bfcd9c->farPlane;
     float wx = g_bfcd9c->viewWindow.x, wy = g_bfcd9c->viewWindow.y;
     float v[13][3];
@@ -1216,7 +1219,7 @@ void Func_56b1d0() {
         w[1] = (float)(n[1] * 0.2);
         w[2] = n[2];
     }
-    RwV3dTransformPoints((RwV3d *)(v[0]), (const RwV3d *)(v[0]), 13, (const RwMatrix *)((char*)frame + 0x10));
+    RwV3dTransformPoints((RwV3d *)(v[0]), (const RwV3d *)(v[0]), 13, &frame->modelling);
     g_c07783 = 0;
     float poly[10];
     static const int nearPoly[5] = {0, 5, 6, 9, 10}, farPoly[5] = {0, 1, 2, 3, 4};
@@ -1249,8 +1252,8 @@ void RequestModelsInList_56b730(CPtrNode** list) {
         CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
         CTimeInfo* t = mi->GetTimeInfo();
         if (t) {
-            unsigned b = ((unsigned char*)t)[1];
-            unsigned a = ((unsigned char*)t)[0];
+            unsigned b = t->off;
+            unsigned a = t->on;
             if (!GetIsTimeInRange(a, b))
                 continue;
         }
@@ -1339,7 +1342,7 @@ void RequestModelsInSector_56bac0(int x, int y) {
 // requests the models in the sectors under the view triangle of the camera matrix m (the camera's
 // frame when 0), streamed with flags; the triangle's far edge at 300 m on the side facing the ground
 // 0x56bb20
-void Func_56bb20(float* m, int flags) {
+void Func_56bb20(RwMatrix* m, int flags) {
     RwCamera* cam = g_bfcd9c;
     float farDist = cam->farPlane;
     float wx = cam->viewWindow.x, wy = cam->viewWindow.y;
@@ -1366,15 +1369,15 @@ void Func_56bb20(float* m, int flags) {
         cam = g_bfcd9c;
     }
     if (!m)
-        m = (float*)&cam->object.object.parent->modelling;
-    gStreamPos.x = m[12];
-    gStreamPos.y = m[13];
-    gStreamPos.z = m[14];
+        m = &cam->object.object.parent->modelling;
+    gStreamPos.x = m->pos.x;
+    gStreamPos.y = m->pos.y;
+    gStreamPos.z = m->pos.z;
     gStreamRange = 300.0f;
     gStreamFlags_c07784 = flags;
     float* a;
     float* b;
-    if (0.0f < m[10]) {
+    if (0.0f < m->at.z) {
         a = v[4];
         b = v[3];
     } else {
@@ -1388,7 +1391,7 @@ void Func_56bb20(float* m, int flags) {
     v[6][0] = inv * (b[0] * 300.0f);
     v[6][1] = inv * (b[1] * 300.0f);
     v[6][2] = inv * (b[2] * 300.0f);
-    RwV3dTransformPoints((RwV3d *)(v[0]), (const RwV3d *)(v[0]), 13, (const RwMatrix *)m);
+    RwV3dTransformPoints((RwV3d *)(v[0]), (const RwV3d *)(v[0]), 13, m);
     float poly[6];
     poly[0] = (float)(v[0][0] / 50.0 + 60.0);
     poly[1] = (float)(v[0][1] / 50.0 + 60.0);
@@ -1420,7 +1423,7 @@ void Func_56be00(CVector* pos, float heading) {
     RwMatrixRotate((RwMatrix *)m, (const RwV3d *)xAxis, 90.0f, (RwOpCombineType)0);
     RwMatrixRotate((RwMatrix *)m, (const RwV3d *)zAxis, (float)(heading * 180.0 / PI + 180.0), (RwOpCombineType)2);
     RwMatrixTranslate((RwMatrix *)m, (const RwV3d *)pos, (RwOpCombineType)2);
-    Func_56bb20(m, 0x20);
+    Func_56bb20((RwMatrix*)m, 0x20);
 }
 
 // 0x56bed0
@@ -1791,7 +1794,7 @@ void CChain::Func_56da80() {
             k = gChainK1_9401f8 / 1200.0 * mass + gChainK0_9401f4;
             if (k > 0.5)
                 k = 0.5f;
-            *((unsigned char*)e + 0xb8) = 0;
+            e->m_restFrames = 0;
         } else {
             e = (CPhysical*)c->object;
             k = gChainK0_9401f4;
@@ -2605,7 +2608,7 @@ void Func_572980() {
             veh = x > 1000.0 ? 1000.0f : x;
             if (veh < 0.0)
                 veh = 0;
-            switch (*((signed char*)gModelInfos[gLastVehicle_c0c744->m_modelIndex] + 0x4d)) {
+            switch (((CVehicleModelInfo*)gModelInfos[gLastVehicle_c0c744->m_modelIndex])->m_nVehicleClass) {
                 case 1:
                 case 5:
                 case 7:
@@ -2808,7 +2811,6 @@ extern float gTimeStep;                         // 0xc0fd50
 // (as running does, 0x5732c0); moving fast enough towards stat 0xe6 (cycling skill)
 // 0x573390
 void UpdateCyclingStats(bool sprinting, CVehicle* vehicle) {
-    char* v = (char*)vehicle;
     float pedal = fabsf(vehicle->m_gasPedal);
     bool exercise = true;
     float rate;
@@ -2869,7 +2871,7 @@ void UpdateDrivingStat_562(CVehicle* vehicle) {
 
     CVehicle* v = vehicle;
     float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
-    if ((double)0.8f < speed || (vehicle->m_nVehicleType == 0 && ((char*)v)[0x960] == 0)) {
+    if ((double)0.8f < speed || (vehicle->m_nVehicleType == 0 && ((CAutomobile*)v)->m_nNumContactWheels == 0)) {
         unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);
         gDrivingStatTime_c0c714 = (unsigned)(elapsed + ms * 1.5);
     } else if ((double)0.2f < speed) {
@@ -2887,7 +2889,7 @@ void UpdateFlyingStat_562(CVehicle* vehicle) {
         gFlyingStatTime_c0c718 = 0;
         IncrementStat_572cd0(0xdf, gFlyingStatAmount_c0c14c);
         DisplayStatUpdate(1, 0xdf, gFlyingStatAmount_c0c14c);
-    } else if (!((char*)v)[0x960]) {
+    } else if (!((CAutomobile*)v)->m_nNumContactWheels) {
         float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
         if (1.3f < speed || vehicle->m_matrix->at.z < 0.0f)
             gFlyingStatTime_c0c718 = (unsigned)(elapsed + Func_41cbe0() * 1.5);
@@ -2908,7 +2910,7 @@ void UpdateBikeStat_562(CVehicle* vehicle) {
 
     float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
     CVehicle* v = vehicle;
-    if (0.2f < speed || (((unsigned char*)v)[0x804] < 3 && 0.1f < speed)) {
+    if (0.2f < speed || (((CBike*)v)->m_nNoOfContactWheels < 3 && 0.1f < speed)) {
         unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);
         gBikeStatTime_c0c720 = (unsigned)(elapsed + ms * 1.5);
     } else if ((double)0.2f < speed) {
@@ -4251,14 +4253,14 @@ int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix) {
         cam = g_bfcd9c;
     }
     RwMatrix* mat = (RwMatrix*)(matrix ? (void*)matrix : (void*)&cam->object.object.parent->modelling);
-    CVector* pos = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+    CVector* pos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     gStreamPos = *pos;
     gStreamRange = gF_8a2450_568d;
     if (mat->at.z > 0.0f) {
         pts[1] = pts[4];
         pts[2] = pts[3];
     }
-    RwV3dTransformPoints((RwV3d *)((float*)pts), (const RwV3d *)((float*)pts), 13, (const RwMatrix *)mat);
+    RwV3dTransformPoints(pts, pts, 13, mat);
     gEntityOut_c09aa4 = outEntities;
     float tri[6];
     tri[0] = pts[0].x / gD_8a1d38_568d + gD_8a1d30_568d;
@@ -4402,7 +4404,7 @@ void CChain::Func_56c9b0() {
     if (!gCamera.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumA_bfce94) &&
         !(g_bfcdb8_568d && gCamera.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumB_bfcedc)))
         return;
-    CVector* camPos = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+    CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector diff;
     diff.x = camPos->x - pos[0].x;
     diff.y = camPos->y - pos[0].y;
@@ -4478,7 +4480,7 @@ void CChain::Func_56cc70(CEntity* entity) {
         if ((flags & 4) || (flags & 0x40000)) {
             ((void(__thiscall*)(CEntity*, int))(*(void***)held)[4])(held, 0);
             ((CPhysical*)held)->AddToMovingList();
-            ((char*)held)[0xb8] = 0;
+            ((CPhysical*)held)->m_restFrames = 0;
         }
     }
 }

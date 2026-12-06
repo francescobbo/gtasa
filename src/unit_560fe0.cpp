@@ -15,6 +15,8 @@
 #include <windows.h>
 #include "PlayerPed.h"
 #include "Vehicle.h"
+#include "Automobile.h"
+#include "Bike.h"
 #include "PlayerInfo.h"
 #include "Pool.h"
 #include <stdio.h>
@@ -449,20 +451,20 @@ bool Func_6f52f0();                                                        // 0x
 void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, float x1, float y1,
                                   float* bestScore, CVehicle** best) {
     for (CPtrNode* n = *list; n;) {
-        char* v = (char*)n->item;
+        CVehicle* v = (CVehicle*)n->item;
         CEntity* veh = (CEntity*)v;
         n = n->next;
-        if (*(unsigned short*)(v + 0x2c) == gScanCode || !(*(unsigned char*)(v + 0x1c) & 1) || (v[0x36] & 7) != 2)
+        if (v->m_ScanCode == gScanCode || !(v->m_flags & 1) || (v->m_typeStatus & 7) != 2)
             continue;
-        unsigned char status = (unsigned char)v[0x36] >> 3;
-        *(unsigned short*)(v + 0x2c) = gScanCode;
+        unsigned char status = (unsigned char)v->m_typeStatus >> 3;
+        v->m_ScanCode = gScanCode;
         if (status == 5 || status == 6)
             continue;
         if (!veh->m_matrix) {
             veh->AllocateMatrix();
             veh->m_placement.UpdateMatrix((CMatrix*)veh->m_matrix);
         }
-        if (!(0.3f < veh->m_matrix->at.z) && ((v[0x36] & 7) != 2 || *(int*)(v + 0x590) != 9))
+        if (!(0.3f < veh->m_matrix->at.z) && ((v->m_typeStatus & 7) != 2 || v->m_nVehicleType != 9))
             continue;
         CVector centre;
         veh->GetBoundCentre(&centre); // sic: overwritten by the position
@@ -477,7 +479,7 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
         float dz = d.x * 0.0f + d.y * 0.0f + d.z;
         CVector doorPos;
         int door;
-        if (*(short*)(v + 0x22) == 0x241) {
+        if (v->m_modelIndex == 0x241) {
             door = 0;
             if (Func_678d90(ped, (CVehicle*)veh, &doorPos, &door)) {
                 dz = fabsf(ped->GetPosition()->z - doorPos.z); // sic: replaces the height difference below
@@ -487,17 +489,17 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
         }
         dz = fabsf(dz);
         if (!(dz < 2.0f)) {
-            int type = *(int*)(v + 0x590);
+            int type = v->m_nVehicleType;
             if (type != 5)
                 continue;
             double cz = centre.z;
             if (!(ped->GetPosition()->z > cz && ped->GetPosition()->z - 4.0 < cz)) {
-                if (type != 5 || (((char*)ped->m_pContactEntity)) != v)
+                if (type != 5 || ped->m_pContactEntity != v)
                     continue;
             }
         }
     reachable:
-        if (!(*(unsigned char*)(v + 0x42e) & 0x20))
+        if (!(v->m_vehicleLowerFlagBytes[2] & 0x20))
             continue;
         door = 0;
         CVector doorPos2;
@@ -737,11 +739,11 @@ void CPlayerInfo::Func_5626e0(int player) {
     ped = (CPed*)m_ped;
     veh = (ped->m_nPedFlags & 0x100) ? ped->m_pVehicle : 0;
     if (veh && veh->m_nVehicleType == 0) {
-        if ((unsigned char)((char*)veh)[0x960] < 3)
+        if (((CAutomobile*)veh)->m_nNumContactWheels < 3)
             m_nCarLess3WheelCounter += Func_41cbe0();
         else
             m_nCarLess3WheelCounter = 0;
-        float* wheels = (float*)((char*)veh + 0x7e4);
+        float* wheels = ((CAutomobile*)veh)->m_fWheelsSuspensionCompressionPrev;
         bool firstPairRaised = wheels[0] == 1.0f && wheels[1] == 1.0f;
         bool secondPairRaised = wheels[2] == 1.0f && wheels[3] == 1.0f;
         bool onePairRaised = firstPairRaised || secondPairRaised;
@@ -771,7 +773,7 @@ void CPlayerInfo::Func_5626e0(int player) {
             // a bike: wheels 0/1 (+0x720) both up = wheelie (+0x104 ms, +0x108 distance), wheels 2/3
             // (+0x728) both up = stoppie (+0x10c, +0x110); 500 ms grace (+0x114) before a stunt ends;
             // a wheelie of 5 s+ records stats 0x11/0xa (+0x120/+0x124), a stoppie of 2 s+ 0x12/0xb
-            float* w = (float*)((char*)veh + 0x720);
+            float* w = ((CBike*)veh)->m_previousCompression;
             float zero = veh->m_collisionImpulse;
             bool ended = false; // the shared tail at 0x562fd2
             if (w[0] == 1.0f && w[1] == 1.0f && field_10c == 0) {
@@ -892,7 +894,7 @@ void CPlayerInfo::Func_5626e0(int player) {
     CVehicle* currentVehicle = cur && (cur->m_nPedFlags & 0x100)
                                    ? cur->m_pVehicle
                                    : 0;
-    char* currentCarData = (char*)currentVehicle;
+    CVehicle* currentCarData = currentVehicle;
     if (!(gFrameCounter & 0x1f)) {
         if (currentVehicle && (((CPed*)m_ped)->m_nPedFlags & 0x100) &&
             currentVehicle->m_matrix->at.z < 0.0f &&
@@ -994,8 +996,8 @@ void CPlayerPedData::Func_564830() {
     if (!m_pWanted) {
         CWanted* w = (CWanted*)::operator new(0x29c);
         if (w) {
-            *(int*)((char*)w + 0x22c) = 0;
-            *(char**)((char*)w + 0x21c) = gPoliceScannerVtbl_8a9000;
+            w->m_policeScanner.m_Sound.m_PhysicalEntity = 0;
+            *(char**)((char*)w + 0x21c) = gPoliceScannerVtbl_8a9000; // the scanner's vtable (draft)
         }
         m_pWanted = w;
     }
@@ -1003,7 +1005,7 @@ void CPlayerPedData::Func_564830() {
     if (!m_pPedClothesDesc) {
         CClothes* c = (CClothes*)::operator new(0x78);
         if (c)
-            ::new ((char*)c) CClothes();
+            ::new (c) CClothes();
         m_pPedClothesDesc = c;
     }
     m_pPedClothesDesc->Init();
@@ -1235,7 +1237,7 @@ extern unsigned int Func_852ef2(unsigned int size); // 0x852ef2
 // 0x562650
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 CWanted* CWanted::Func_562650(unsigned char flags) {
-    ((CAEPoliceScannerAudioEntity*)((char*)this + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
+    m_policeScanner.CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
     if ((flags & 1) != 0) {
         (gta_missing_at(0x562668, "unwritten call in bulk reconstruction"));
     }
@@ -1246,7 +1248,7 @@ CWanted* CWanted::Func_562650(unsigned char flags) {
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CPlayerPedData::ClearIntelligence() {
     if (m_pWanted != 0) {
-        ((CAEPoliceScannerAudioEntity*)((char*)m_pWanted + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
+        m_pWanted->m_policeScanner.CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
         (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
     }
     m_pWanted = 0;
@@ -1260,7 +1262,7 @@ void CPlayerPedData::ClearIntelligence() {
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CPlayerPedData::Func_5647f0() {
     if (m_pWanted != 0) {
-        ((CAEPoliceScannerAudioEntity*)((char*)m_pWanted + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
+        m_pWanted->m_policeScanner.CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
         (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
         m_pWanted = 0;
     }
@@ -1472,10 +1474,9 @@ void WorldAdd(class CEntity* e);           // 0x57c410
 // Draft-faithful: a non-free slot in state 3 is deleted; otherwise it is moved into a fresh
 // object of the same model (the copy keeps 0x19c bytes), and the old slot is deleted.
 void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
-    int* pool = (int*)gObjectPool;
-    if ((signed char)((unsigned char*)pool[1])[slot] < 0)
+    if (gObjectPool->flags[slot].free)
         return;
-    CObject* obj = (CObject*)(pool[0] + slot * 0x19c);
+    CObject* obj = &gObjectPool->objects[slot];
     if (obj->m_objectType == 3) {
         WorldRemove((CEntity*)(obj));
         delete obj;

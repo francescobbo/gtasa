@@ -38,6 +38,7 @@
 #include "Task.h"
 #include "events/EventClasses.h"
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "Zone.h"
 #include "MissionCleanup.h"
 #include "DataGlobalsC.h"
@@ -134,7 +135,7 @@ void RemoveCol_41b4c0(int slot) {
         if (!mi)
             continue;
         CColModel* col = mi->m_pColModel;
-        if (col && (((char*)mi)[0x12] & 0x80) && (unsigned char)col->m_colSlot == (unsigned)slot)
+        if (col && (mi->m_nFlags & 0x80) && (unsigned char)col->m_colSlot == (unsigned)slot)
             col->RemoveCollisionVolumes();
     }
 }
@@ -172,8 +173,7 @@ void RequestModel_408b00(int id, int flags); // 0x408b00
 extern char gIplLoadingDisabled;       // 0x95c796
 extern CVector gColExtraPos_9e0568;    // 0x9e0568
 void RemoveModel_408cd0(int id); // 0x408cd0
-static CVector* PosOf_41b5(char* e) {
-    CPlaceable* pl = (CPlaceable*)e;
+static CVector* PosOf_41b5(CPlaceable* pl) {
     return pl->m_matrix ? &pl->m_matrix->pos : pl->m_placement.GetPos();
 }
 // collision slots around pos (20 s ahead of the player's vehicle unless noLookAhead), the pending extra
@@ -204,26 +204,26 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
     if (g_9e0554)
         SetCollisionRequired_41b250(&gColExtraPos_9e0568.x, gCurrArea);
     for (int k = 0; k < 0x4b; k++) {
-        char* m = (char*)&MissionCleanUp.e[k];
-        int h = *(int*)(m + 4);
-        char* e;
-        if (m[0] == 1) {
-            if (((unsigned char*)gVehiclePool->flags)[h >> 8] != (char)h)
+        CMissionCleanup::Entry* m = &MissionCleanUp.e[k];
+        int h = m->handle;
+        CPhysical* e;
+        if (m->type == 1) {
+            if (gVehiclePool->GetFlagsByte(h >> 8) != (char)h)
                 continue;
-            e = ((char*)gVehiclePool->objects) + (h >> 8) * 0xa18;
-            if (!e || (e[0x36] & 0xf8) == 0x28)
+            e = (CPhysical*)&gVehiclePool->objects[h >> 8];
+            if (!e || (e->m_typeStatus & 0xf8) == 0x28)
                 continue;
-        } else if (m[0] == 2) {
-            if (((unsigned char*)gPedPool->flags)[h >> 8] != (char)h)
+        } else if (m->type == 2) {
+            if (gPedPool->GetFlagsByte(h >> 8) != (char)h)
                 continue; // the original goes on with a null entity, which the next test drops
-            e = ((char*)gPedPool->objects) + (h >> 8) * 0x7c4;
-            if (!e || *(int*)(e + 0x530) == 0x36 || *(int*)(e + 0x530) == 0x37)
+            e = (CPhysical*)&gPedPool->objects[h >> 8];
+            if (!e || ((CPed*)e)->m_pedState == 0x36 || ((CPed*)e)->m_pedState == 0x37)
                 continue;
         } else
             continue;
-        if (*(unsigned*)(e + 0x40) & 0x6000)
+        if (e->m_physicalFlags & 0x6000)
             continue;
-        gColRequestArea_9e0550 = (unsigned char)e[0x2f];
+        gColRequestArea_9e0550 = e->m_areaCode;
         CVector* ep = PosOf_41b5(e);
         float w[2] = {ep->x, ep->y};
         gColQuadTree->ForAllMatching(w, SetIfCollisionIsRequiredReducedBB_41b1d0);
@@ -539,10 +539,10 @@ void CAutoPilot::ModifySpeed(float s) {
     float l1 = (float)(((signed char)m_nCurrentLane + n1->OneWayLaneOffset()) * 5.400000095367432);
     float l2 = (float)(((signed char)m_nNextLane + n2->OneWayLaneOffset()) * 5.400000095367432);
     float p2[3], p1[3];
-    p2[0] = l2 * d2y + (float)(*(short*)n2 * 0.125);
+    p2[0] = l2 * d2y + (float)(n2->x * 0.125);
     p2[1] = (float)(n2->y * 0.125) - d2x * l2;
     p2[2] = 0.0f;
-    p1[0] = l1 * d1y + (float)(*(short*)n1 * 0.125);
+    p1[0] = l1 * d1y + (float)(n1->x * 0.125);
     p1[1] = (float)(n1->y * 0.125) - d1x * l1;
     p1[2] = 0.0f;
     float len = PathLengthEstimate(p1, p2, (signed char)field_25 * (signed char)(char)n1->dirX * k, (signed char)(char)n1->dirY * k * (signed char)field_25,
@@ -639,7 +639,7 @@ void Func_41cf00_436(CVehicle* v) {
 void JoinCarWithRoadSystem(CVehicle* v);// 0x4314d0
 float Func_429a70_41e(CVehicle* v);       // 0x429a70 the vehicle's steer limit
 float GetFactor(char v);              // 0x425920
-char* SlowVehicleAtPathNode(char* v); // 0x425790
+CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790 (CarCtrl.cpp)
 char Func_4a38e0(CVehicle* v);            // 0x4a38e0
 unsigned char Func_760870();          // 0x760870
 bool Func_760880();                   // 0x760880
@@ -730,10 +730,10 @@ void Func_41cf20_41b(CVehicle* v, bool flag) {
                         pass->SetPendingWeapon(0x19, 1000);
                 }
                 (driver->m_intelligence)->ClearTasks(true, true);
-                CTask* t = new CTaskComplexCopInCar((intptr_t)(char*)v, pass, (intptr_t)FindPlayerPed(-1), 1);
+                CTask* t = new CTaskComplexCopInCar((intptr_t)v, pass, (intptr_t)FindPlayerPed(-1), 1);
                 (&driver->m_intelligence->m_TaskMgr)->SetTask(t, 3, 1); // sic: the driver gets the passenger's task
                 (pass->m_intelligence)->ClearTasks(true, true);
-                t = new CTaskComplexCopInCar((intptr_t)(char*)v, driver, (intptr_t)FindPlayerPed(-1), 0);
+                t = new CTaskComplexCopInCar((intptr_t)v, driver, (intptr_t)FindPlayerPed(-1), 0);
                 (&pass->m_intelligence->m_TaskMgr)->SetTask(t, 3, 1);
                 return;
             }
@@ -802,8 +802,8 @@ void Func_41d610_41e(CVehicle* v) {
         if (t) {
             ((char*)t)[0x30] |= 2;
         } else {
-            char* obj = (char*)Func_639c00(0x34);
-            CTaskComplexLeaveCar* task = (CTaskComplexLeaveCar*)(obj ? (char*)::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0);
+            void* obj = Func_639c00(0x34);
+            CTaskComplexLeaveCar* task = obj ? ::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
             (&mgr->m_TaskMgr)->SetTask((CTask*)task, 3, 0);
         }
     }
@@ -817,8 +817,8 @@ void Func_41d610_41e(CVehicle* v) {
         if (t) {
             ((char*)t)[0x30] |= 2;
         } else {
-            char* obj = (char*)Func_639c00(0x34);
-            CTaskComplexLeaveCar* task = (CTaskComplexLeaveCar*)(obj ? (char*)::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0);
+            void* obj = Func_639c00(0x34);
+            CTaskComplexLeaveCar* task = obj ? ::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
             (&mgr->m_TaskMgr)->SetTask((CTask*)task, 3, 0);
             DraftCall_00853e0c();
         }
@@ -864,16 +864,15 @@ unsigned char Func_41d900() {
 char Func_41dc50_41e(CPhysical* e, CVehicle* v) {
     CMatrix* me = (CMatrix*)e->m_matrix;
     CMatrix* mv = (CMatrix*)v->m_matrix;
-    const CVector* pe = me ? &me->pos : (CVector*)((char*)e + 4);
-    const CVector* pv = mv ? &mv->pos : (CVector*)((char*)v + 4);
+    const CVector* pe = me ? &me->pos : e->m_placement.GetPos();
+    const CVector* pv = mv ? &mv->pos : v->m_placement.GetPos();
     CVector d = {pe->x - pv->x, pe->y - pv->y, pe->z - pv->z};
     d.Normalise();
     CVector fwd;
     if (me) {
-        float* m = (float*)me;
-        fwd.x = m[4];
-        fwd.y = m[5];
-        fwd.z = m[6];
+        fwd.x = me->up.x;
+        fwd.y = me->up.y;
+        fwd.z = me->up.z;
     } else {
         float h = e->m_placement.heading;
         fwd.x = -(float)sin(h);
@@ -915,7 +914,7 @@ float Func_41dd60(CEntity* vehicle, CVector* target, int style, int setCruiseSpe
             break;
     }
     CMatrix* matrix = (CMatrix*)v->m_matrix;
-    const CVector* position = matrix ? &matrix->pos : (CVector*)((char*)v + 4);
+    const CVector* position = matrix ? &matrix->pos : v->m_placement.GetPos();
     float x = position->x - target->x;
     float y = position->y - target->y;
     return sqrtf(x * x + y * y);
@@ -943,7 +942,7 @@ float Func_41df00(CEntity* veh, CVector* target, int style, int setCruise) {
             cv->m_autoPilot.m_nCarMission = 9;
     }
     CMatrix* matrix = (CMatrix*)v->m_matrix;
-    const CVector* position = matrix ? &matrix->pos : (CVector*)((char*)v + 4);
+    const CVector* position = matrix ? &matrix->pos : v->m_placement.GetPos();
     float x = position->x - target->x;
     float y = position->y - target->y;
     return sqrtf(x * x + y * y);
@@ -1115,8 +1114,8 @@ void Func_41e650(CVehicle* veh) {
     float dirY = veh->m_moveSpeed[1] / speed;
     unsigned now = gTimeMs;
     for (int i = gVehiclePool->size - 1; i >= 0; i--) {
-        CVehicle* o = (CVehicle*)(((char*)gVehiclePool->objects) + i * 0xa18);
-        if (((unsigned char)((unsigned char*)gVehiclePool->flags)[i] & 0x80) || o == 0) continue;
+        CVehicle* o = &gVehiclePool->objects[i];
+        if ((gVehiclePool->GetFlagsByte(i) & 0x80) || o == 0) continue;
         int type = o->m_nVehicleType;
         if (type != 0 && type != 9) continue;
         unsigned char kind = (unsigned char)o->m_typeStatus >> 3;
@@ -1125,7 +1124,7 @@ void Func_41e650(CVehicle* veh) {
         CPed* drv = o->m_driver;
         if (drv && drv->m_createdBy != 1) continue;
         if (o == v || (o->m_vehicleFlagBytes[0] & 6) || (o->m_vehicleLowerFlagBytes[2] & 8)) continue;
-        if (((char*)gModelInfos[o->m_modelIndex])[0x4d] == 5) continue;
+        if (((CVehicleModelInfo*)gModelInfos[o->m_modelIndex])->m_nVehicleClass == 5) continue;
 
         CVector* vp = Pos_41e((CEntity*)v);
         CVector* op = Pos_41e((CEntity*)o);
@@ -1414,7 +1413,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         CPed* drv = veh->m_driver;
                         if (veh->m_modelIndex == 0x20b && drv) {
                             CTask* task = drv->m_intelligence->m_TaskMgr.primary[3];
-                            if (!task || ((int(__thiscall*)(char*))(*(void***)task)[4])(((char*)task)) != 0xf4 || (!((CTaskComplexSequence*)task)->Func_41cdd0(0x2bd) && !((CTaskComplexSequence*)task)->Func_41cdd0(0x3fe))) {
+                            if (!task || task->GetTaskType() != 0xf4 || (!((CTaskComplexSequence*)task)->Func_41cdd0(0x2bd) && !((CTaskComplexSequence*)task)->Func_41cdd0(0x3fe))) {
                                 CTaskComplexSequence* seq = new CTaskComplexSequence();
                                 seq->AddTask(new CTaskComplexEnterCarAsDriver(v));
                                 seq->AddTask(new CTaskSimpleGangDriveBy((CEntity*)FindPlayerPed(-1), 0, 50.0f, 0x32, 8, 0));
@@ -1556,13 +1555,13 @@ common:
                         veh->m_autoPilot.m_nCarDrivingStyle = 2;
                     if ((veh->m_typeStatus & 0xf8) == 0x10)
                         veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x18;
-                    ((void(__thiscall*)(char*))(*(void***)v)[0xd8 / 4])(((char*)v));
+                    ((void(__thiscall*)(CVehicle*))(*(void***)v)[0xd8 / 4])(v);
                 }
             }
         }
     }
     if (!(veh->m_randomSeed & 7) && gTimeMs - (veh->m_autoPilot.m_nTimeSwitchedToRealPhysics) > 30000 && gPrevTimeInMs - (veh->m_autoPilot.m_nTimeSwitchedToRealPhysics) <= 30000 && veh->m_autoPilot.m_nCarMission == 1 && !Func_4a38e0(v)) {
-        SlowVehicleAtPathNode(((char*)v));
+        SlowVehicleAtPathNode(v);
         veh->m_autoPilot.m_nCarDrivingStyle = 2;
         veh->m_autoPilot.m_nTempAction = 3;
         veh->m_autoPilot.m_nTempActionTime = gTimeMs + 400;
@@ -1707,12 +1706,12 @@ common:
         int n = 0;
         for (int i = gPedPool->size; i;) {
             i--;
-            if (((unsigned char*)gPedPool->flags)[i] & 0x80)
+            if (gPedPool->GetFlagsByte(i) & 0x80)
                 continue;
-            char* p = ((char*)gPedPool->objects) + i * 0x7c4;
+            CPed* p = &gPedPool->objects[i];
             if (!p)
                 continue;
-            int type = *(int*)(p + 0x598);
+            int type = p->m_pedType;
             if (type < 7 || type > 0x11)
                 continue;
             CVector* pp = Pos_41e((CEntity*)p);
@@ -1935,11 +1934,11 @@ extern float gDraft_c0fd50;  // 0xc0fd50
 // Field offsets follow the original object layout.
 
 // 0x41b180
-void Func_41b180(float* param_1, float* param_2) {
-    if ((((*(char*)((intptr_t)param_2 + 0x2b) != '\0') && (*param_2 <= *param_1)) &&
-         (*param_1 <= param_2[2])) &&
-        ((param_2[3] <= param_1[1] && (param_1[1] <= param_2[1])))) {
-        *(unsigned char*)((intptr_t)param_2 + 0x29) = 1;
+void Func_41b180(float* param_1, CColDef* param_2) {
+    if ((((param_2->interior != '\0') && (param_2->left <= *param_1)) &&
+         (*param_1 <= param_2->right)) &&
+        ((param_2->top <= param_1[1] && (param_1[1] <= param_2->bottom)))) {
+        param_2->field_29 = 1;
     }
     return;
 }
@@ -2098,22 +2097,22 @@ void CBulkView_41b0e0::Func_422030(unsigned short param_2) {
 void Func_41ce70(CVehicle* param_1) {
     CVehicle* cv = (CVehicle*)(intptr_t)(intptr_t)param_1;
     char cVar1;
-    int iVar2;
+    CWanted* w;
 
     if ((cv->m_vehicleFlagBytes[0] & 1) != 0) {
-        iVar2 = (intptr_t)FindPlayerWanted((int)(0xffffffff));
-        if ((*(unsigned char*)(iVar2 + 0x1e) & 4) == 0) {
+        w = FindPlayerWanted((int)(0xffffffff));
+        if ((w->m_Flags & 4) == 0) {
             if ((cv->m_vehicleFlagBytes[0] & 1) == 0) {
                 return;
             }
-            iVar2 = (intptr_t)FindPlayerPed(-1);
-            if (*(int**)(iVar2 + 0x480) == (int*)0x0) {
-                iVar2 = 0;
+            CPlayerPed* ped = FindPlayerPed(-1);
+            if (ped->m_playerData == (CPlayerPedData*)0x0) {
+                w = 0;
             } else {
-                iVar2 = **(int**)(iVar2 + 0x480);
+                w = ped->m_playerData->m_pWanted;
             }
-            if (((*(int*)(iVar2 + 0x2c) != 0) &&
-                 (iVar2 = (intptr_t)FindPlayerWanted((int)(0xffffffff)),(*(unsigned char*)(iVar2 + 0x1e) & 7) == 0)) &&
+            if (((w->m_WantedLevel != 0) &&
+                 (w = FindPlayerWanted((int)(0xffffffff)), (w->m_Flags & 7) == 0)) &&
                 (cVar1 = Func_760870(), cVar1 == '\0')) {
                 return;
             }
@@ -2249,9 +2248,9 @@ void Func_41b410(int slot, const char* file) {
         ((char*)0)[0x28] = 1;
         return;
     }
-    char* d = (char*)p->objects + slot * 0x2c;
+    CColDef* d = &p->objects[slot];
     LoadCollisionFile_5cf4d0(file, slot);
-    d[0x28] = 1;
+    d->field_28 = 1;
 }
 
 // 0x41c0c0
@@ -2273,7 +2272,7 @@ void operator_delete_443(void* p); // 0x8534bd
 void Func_41c260_4149() {
     int off = 0;
     for (int i = 0; off < 0x2bd4; i++) {
-        if (!gColPool_9e055c->flags[i].free && (char*)gColPool_9e055c->objects + off)
+        if (!gColPool_9e055c->flags[i].free && &gColPool_9e055c->objects[i])
             FreeColSlot_41c0c0(i);
         off += 0x2c;
     }

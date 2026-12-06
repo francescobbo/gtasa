@@ -16,6 +16,7 @@
 #include "Zone.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+#include "RpLight.h"
 
 void* RemoveLightFromWorld_762(void* world, void* light); // 0x786150
 int DestroyLight(void* light);                        // 0x7868c0
@@ -31,7 +32,7 @@ void* RemoveWorldLights_54b(void* world) {
     }
     if (gDirLight) {
         RemoveLightFromWorld_762(world, gDirLight);
-        RwFrameDestroy((RwFrame *)(*(void**)(gDirLight + 4)));
+        RwFrameDestroy(((RpLight*)gDirLight)->object.parent);
         DestroyLight(gDirLight);
         gDirLight = 0;
     }
@@ -39,7 +40,7 @@ void* RemoveWorldLights_54b(void* world) {
         char*& light = gExtraLights[i];
         if (light) {
             RemoveLightFromWorld_762(world, light);
-            RwFrameDestroy((RwFrame *)(*(void**)(light + 4)));
+            RwFrameDestroy(((RpLight*)light)->object.parent);
             DestroyLight(light);
             light = 0;
         }
@@ -77,12 +78,12 @@ void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, flo
         return;
     col[2] = b;
     RpLightSetColor((RpLight *)(gExtraLights[slot]), (const RwRGBAReal *)col);
-    char* f = *(char**)(gExtraLights[slot] + 4);
-    *(float*)(f + 0x30) = -dx;
-    *(float*)(f + 0x34) = -dy;
-    *(float*)(f + 0x38) = -dz;
-    RwMatrixUpdate((RwMatrix *)(f + 0x10));
-    RwFrameUpdateObjects((RwFrame *)f);
+    RwFrame* f = ((RpLight*)gExtraLights[slot])->object.parent;
+    f->modelling.at.x = -dx; // +0x30..+0x38 of the frame = its local matrix's at vector (offsets from the code)
+    f->modelling.at.y = -dy;
+    f->modelling.at.z = -dz;
+    RwMatrixUpdate(&f->modelling);
+    RwFrameUpdateObjects(f);
     gExtraLights[slot][2] = 1;
     gPointLightStrength_d13bd4[slot] = strength;
     gNumPointLights_d13c60 = gNumPointLights_d13c60 + 1 < max ? gNumPointLights_d13c60 + 1 : max;
@@ -385,12 +386,12 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
     HeapBlockDesc* end = endBlock;
     HeapFreeBlockDesc* d = dst;
     HeapFreeBlockDesc* nb = (HeapFreeBlockDesc*)((char*)d + sz + 0x10);
-    *(unsigned*)d = sz;
-    if ((uintptr_t)nb < (uintptr_t)((char*)end - 0x10)) {
+    d->m_nSize = sz;
+    if ((uintptr_t)nb < (uintptr_t)(end - 1)) {
         d->m_bInUse = 1;
         dst->m_nMemId = (short)m_nMemId;
         m_nMemUsed += sz + 0x10;
-        *(unsigned*)nb = (unsigned)((char*)end - (char*)nb - 0x10);
+        nb->m_nSize = (unsigned)((char*)end - (char*)nb - 0x10);
         nb->m_PrevBlock = (HeapBlockDesc*)d;
         nb->m_bInUse = 0;
         end->m_PrevBlock = nb;
@@ -436,11 +437,11 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
         p->m_Next = f;
         return;
     }
-    *(unsigned*)d = (unsigned)((char*)end - (char*)d - 0x10);
+    d->m_nSize = (unsigned)((char*)end - (char*)d - 0x10);
     end->m_PrevBlock = d;
     d->m_bInUse = 1;
     dst->m_nMemId = (short)m_nMemId;
-    m_nMemUsed += *(unsigned*)d + 0x10;
+    m_nMemUsed += d->m_nSize + 0x10;
 }
 
 // 0x763530
@@ -527,7 +528,7 @@ void CMemoryHeap::Free(void* p) {
 void* CMemoryHeap::Realloc(void* p, unsigned size) {
     if (!p)
         return Malloc(size);
-    HeapFreeBlockDesc* node = (HeapFreeBlockDesc*)((char*)p - 0x10);
+    HeapFreeBlockDesc* node = (HeapFreeBlockDesc*)((HeapBlockDesc*)p - 1);
     if (size & 0xf)
         size = (size & ~0xfu) + 0x10;
     unsigned sA = node->m_nSize;
@@ -563,14 +564,14 @@ void* CMemoryHeap::Func_763890(void* p, unsigned* pOld, unsigned align) {
     if (!N)
         return p;
     unsigned mask = ~(align - 1);
-    unsigned sA = *(unsigned*)((char*)p - 0x10);
+    unsigned sA = ((HeapBlockDesc*)p - 1)->m_nSize;
     unsigned mid = ((uintptr_t)p + sA - old) & mask;
     int saved = m_nMemId;
-    m_nMemId = *(short*)((char*)p - 0xa);
-    char* newp = (char*)N + 0x10;
+    m_nMemId = ((HeapBlockDesc*)p - 1)->m_nMemId;
+    void* newp = (HeapBlockDesc*)N + 1;
     N->m_Next->m_Prev = N->m_Prev;
     N->m_Prev->m_Next = N->m_Next;
-    FillInBlockData(N, (HeapBlockDesc*)((char*)N + *(unsigned*)N + 0x10), sA);
+    FillInBlockData(N, (HeapBlockDesc*)((char*)N + N->m_nSize + 0x10), sA);
     m_nMemId = saved;
     memmove(newp, p, old - (uintptr_t)p);
     unsigned dst = (sA - mid + (uintptr_t)newp) & mask;
@@ -734,7 +735,7 @@ void* __stdcall Func_7637e0(void* dst, void* src);
 // 0x7632e0
 // Find in the size-sorted list at this+0x18; float test against this+0x3c. Thiscall, ret 4.
 HeapFreeBlockDesc* CMemoryHeap::WhereShouldMemoryMove(void* p) {
-    HeapBlockDesc* h = (HeapBlockDesc*)((char*)p - 0x10); // p: the block's data
+    HeapBlockDesc* h = (HeapBlockDesc*)p - 1; // p: the block's data
     unsigned a = h->m_nSize;
     unsigned esi = a;
     HeapBlockDesc* after = (HeapBlockDesc*)((char*)p + a);

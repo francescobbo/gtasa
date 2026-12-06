@@ -29,9 +29,9 @@ void CHandObject::PreRender() {
     RpHAnimHierarchy* hierarchy = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     m_ped->UpdateRpHAnim();
     m_ped->m_flags |= 0x800000;
-    float* matrices = (float*)RpHAnimHierarchyGetMatrixArray(hierarchy);
-    float* boneMatrix = matrices + m_boneIndex * 16;
-    CMatrix hand((RwMatrix*)boneMatrix, false);
+    RwMatrix* matrices = RpHAnimHierarchyGetMatrixArray(hierarchy);
+    RwMatrix* boneMatrix = matrices + m_boneIndex;
+    CMatrix hand(boneMatrix, false);
     m_matrix->Func_5b1e10(&hand);
     hand.~CMatrix();
 
@@ -43,11 +43,13 @@ void CHandObject::PreRender() {
         int index = m_boneIndex;
         do {
             ++index;
-            boneMatrix += 16;
+            ++boneMatrix;
+            // the rows right, up, at (the flags words between them are not touched)
+            RwV3d* axes[3] = {&boneMatrix->right, &boneMatrix->up, &boneMatrix->at};
             for (int row = 0; row < 3; ++row) {
-                boneMatrix[row * 4] = 0.0f;
-                boneMatrix[row * 4 + 1] = 0.0f;
-                boneMatrix[row * 4 + 2] = 0.0f;
+                axes[row]->x = 0.0f;
+                axes[row]->y = 0.0f;
+                axes[row]->z = 0.0f;
             }
             unsigned flags = nodeInfo[index].flags;
             if (flags & 2)

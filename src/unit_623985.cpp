@@ -94,20 +94,18 @@ void* CPedIntelligence::operator new(size_t size) { return gPedIntelPool->New();
 // in use with the low 7 bits of handle, then counts the flag bytes until the first one with bit 7
 // set. Returns the slot address.
 int Func_623aa0(int unused, int handle) {
-    int* pool = (int*)gPedIntelPool;
+    ObjectPool<CPedIntelligence>* pool = gPedIntelPool;
     int slot = handle >> 8;
-    int base = slot * 0x294 + pool[0];
-    unsigned char* flags = (unsigned char*)pool[1];
-    flags[slot] &= 0x7f;
-    unsigned char* pb = (unsigned char*)pool[1] + slot;
-    unsigned char c = *pb ^ (unsigned char)handle;
+    int base = slot * 0x294 + (intptr_t)pool->objects;
+    pool->flags[slot].free = 0; // flags[slot] &= 0x7f (bit 7 is free)
+    unsigned char c = pool->flags[slot].id ^ (unsigned char)handle;
     c &= 0x7f;
-    *pb ^= c;
+    pool->flags[slot].id ^= c; // *pb ^= c on the low 7 bits (id)
     int n = 0;
-    pool[3] = 0;
-    while ((((unsigned char*)pool[1])[n] & 0x80) == 0) {
+    pool->firstFree = 0;
+    while (!pool->flags[n].free) {
         n++;
-        pool[3] = n;
+        pool->firstFree = n;
     }
     return base;
 }
@@ -942,10 +940,10 @@ float CWeaponInfo::Func_6259a0(bool param_2) {
 int FindPedType(unsigned char*); // 0x6250f0
 
 // 0x625430
-int Func_625430(unsigned int param_1) {
+int Func_625430(const char* param_1) {
     int iVar1;
 
-    iVar1 = FindPedType((unsigned char*)(param_1));
+    iVar1 = FindPedType(param_1);
     if (iVar1 < 0x20) {
         return 1 << ((unsigned char)iVar1 & 0x1f);
     }

@@ -20,6 +20,7 @@
 #include "RwGlobals.h"
 #include "RwCamera.h"
 #include "RwRaster.h"
+#include "RwD3D9Raster.h"
 #include "Im3DVertex.h"
 #include "Sprite2d.h"
 #include "FxManager.h"
@@ -291,9 +292,9 @@ void Func_757ce0(float a0, float a1); // 0x757ce0 (below)
 // textured rectangle: texel scale from the raster size, the texture's raster as the render state
 // 0x757f40
 void CSprite2d::DrawWithBilinearOffset(const CRect& rc, const CRGBA& c) {
-    int raster = *(int*)m_pTexture;
+    RwRaster* raster = ((RwTexture*)m_pTexture)->raster;
     SetSpriteVertices(rc, c, c, c, c);
-    Func_757ce0((float)*(int*)(raster + 0xc), (float)*(int*)(raster + 0x10));
+    Func_757ce0((float)raster->width, (float)raster->height);
     ::SetRenderState(1, m_pTexture ? *(unsigned*)m_pTexture : 0);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
 }

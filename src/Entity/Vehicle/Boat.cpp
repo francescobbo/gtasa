@@ -757,8 +757,8 @@ void CBoat::PruneWakeTrail() {
 
 
 // Draft (haiku workflow): not matched yet. Per-slot shorts at 0xca8954 / 0xca895c, indexed by param_5 * 2.
-extern unsigned char g_ca8954[]; // 0xca8954
-extern unsigned char g_ca895c[]; // 0xca895c
+extern short g_ca8954[]; // 0xca8954
+extern short g_ca895c[]; // 0xca895c
 extern float g_94a624;           // 0x94a624
 extern float g_94a628;           // 0x94a628
 extern float g_94a62c;           // 0x94a62c
@@ -769,13 +769,12 @@ extern float g_8a1f80;           // 0x8a1f80
 
 // 0x6f1f80
 long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoat* param_4, short param_5, char param_6) {
-    int iVar1 = param_5 * 2;
     (void)param_3;
     if (param_6 == 0) {
-        if (*(short*)(g_ca8954 + iVar1) > 0) return 0.0L;
+        if (g_ca8954[param_5] > 0) return 0.0L;
     } else {
-        *(short*)(g_ca8954 + iVar1) = 0;
-        *(short*)(g_ca895c + iVar1) = 8;
+        g_ca8954[param_5] = 0;
+        g_ca895c[param_5] = 8;
     }
     float fVar6 = g_94a62c;
     float fVar5 = g_94a628;
@@ -789,13 +788,13 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoa
             fVar2 = fVar3 * fVar3 + fVar2 * fVar2;
             if (fVar2 < fVar4) {
                 // the inside of a hit circle: distance from the point, scaled by the slot's ramp
-                *(short*)(g_ca895c + iVar1) = 0;
-                fVar5 = (g_94a624 - param_4->m_WakePtCounters[i]) * g_ca8968 + sqrtf(fVar2) * g_94a630;
+                g_ca895c[param_5] = 0;
+                fVar5 =(g_94a624 - param_4->m_WakePtCounters[i]) * g_ca8968 + sqrtf(fVar2) * g_94a630;
                 if (fVar5 <= 1.0f) return 1.0L - fVar5;
                 return 0.0L;
             }
             fVar2 = fVar2 - fVar4;
-            short cur = *(short*)(g_ca895c + iVar1);
+            short cur = g_ca895c[param_5];
             short v = cur;
             bool store = true;
             if (fVar2 <= g_8a1f7c) {
@@ -809,7 +808,7 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoa
             } else if (v > 3) {
                 v = 3;
             }
-            if (store) *(short*)(g_ca895c + iVar1) = v;
+            if (store) g_ca895c[param_5] = v;
             i++;
         } while (i < (int)param_4->m_NumWakeCoords);
     }
@@ -1068,10 +1067,10 @@ void CBoat::BlowUpCar(int a0, int a1) {
     AddExplosion((int)(intptr_t)this, a0, 6, P->x, P->y, P->z, 0, 1, g_8a1dc8, a1);
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
-    int h = (int)(intptr_t)m_BoatNodes[1];
+    RwFrame* h = (RwFrame*)m_BoatNodes[1];
     if (h == 0) return;
     int out = 0;
-    RwFrameForAllObjects((RwFrame *)((void*)h), (RwObjectCallBack)((void*)&Func_6f0fa0), &out);
+    RwFrameForAllObjects(h, (RwObjectCallBack)((void*)&Func_6f0fa0), &out);
     if (out == 0) return;
 
     CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
@@ -1082,13 +1081,13 @@ void CBoat::BlowUpCar(int a0, int a1) {
     obj->SetModelIndexNoCreate(0x17b);
     obj->RefModelInfo(m_modelIndex);
 
-    char* fr = (char*)RwFrameGetLTM((RwFrame*)m_BoatNodes[1]);
-    int dst = (int)(intptr_t)(RwFrameCreate());
+    RwMatrix* fr = RwFrameGetLTM((RwFrame*)m_BoatNodes[1]);
+    RwFrame* dst = RwFrameCreate();
     RwObject* r = (RwObject*)RpAtomicClone((RpAtomic *)(intptr_t)a1);
-    int* d = (int*)(dst + 0x10);
+    int* d = (int*)&dst->modelling;
     int* s = (int*)fr;
     for (int k = 0; k < 16; k++) d[k] = s[k]; // rep movsd of the 64-byte matrix
-    RpAtomicSetFrame((RpAtomic *)(((intptr_t)r)), (RwFrame *)(intptr_t)dst);
+    RpAtomicSetFrame((RpAtomic *)(((intptr_t)r)), dst);
     SetAtomicRenderCB(((intptr_t)r), 0);
     ((CEntity*)obj)->AttachToRwObject(r, true);
 
@@ -1130,9 +1129,9 @@ void CBoat::BlowUpCar(int a0, int a1) {
     F->pos.z += vec[2];
 
     WorldAdd((CEntity*)obj);
-    int out2 = 0;
+    RwObject* out2 = 0;
     RwFrameForAllObjects((RwFrame *)((void*)m_BoatNodes[1]), (RwObjectCallBack)((void*)&Func_6f0fa0), &out2);
-    if (out2) *((char*)out2 + 2) = 0;
+    if (out2) out2->flags = 0;
 }
 
 // 0x6f3640
@@ -1187,7 +1186,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CBoat* p = this;
     for (int off = 0x5e0; off <= 0x5f4; off += 4) *(int*)((char*)p + off) = 0;
 
-    CVehicleModelInfo* mi = (CVehicleModelInfo*)*(char**)(0xb12818u + (unsigned int)model * 4);
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[model];
     unsigned char kind = (unsigned char)(short)mi->m_nHandlingId;
     this->m_Scan = 0.0f;
     this->m_EngineSpeed = 0.0f;

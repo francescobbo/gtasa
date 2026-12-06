@@ -159,7 +159,7 @@ void ColAccelFinish_5cd550(void** ents, int) {
             do {
                 CColAccelIpl& r = gColAccelIpl_c510d8[gColAccelIplCount_c510dc];
                 if (r.what & 1)
-                    *(unsigned*)((char*)ents[r.lod] + 0x1c) |= 0x100000;
+                    ((CEntity*)ents[r.lod])->m_flags |= 0x100000;
                 if (r.what & 8)
                     gModelInfos[r.model]->m_nFlags |= 0x20;
                 if (r.what & 4)

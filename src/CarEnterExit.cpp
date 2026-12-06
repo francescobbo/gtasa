@@ -30,6 +30,8 @@
 #include "Timer.h"
 #include "ColPoint.h"
 #include "DataGlobalsC.h"
+#include "KeyFrameTrans.h"
+#include "ColData.h"
 void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0 first anim association with the flags
 void* NextAssocWithFlag(void* assoc, int flags);  // 0x4e0a00 next one
 extern float g_8a2478;                            // 0x8a2478
@@ -121,7 +123,7 @@ int Func_674d30(CVehicle* veh, int door, bool b) {
 bool TestLineSphere(const float* line, const char* sphere); // 0x415ae0
 
 static inline CVector* PosOf_6749(CPlaceable* e) {
-    return (char*)e->m_matrix ? &e->m_matrix->pos : (CVector*)((char*)e + 4);
+    return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
 
 // (placed after the declarations it needs, ahead of 0x674d20)
@@ -513,7 +515,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
         }
         if (towards) {
             CMatrix* m = vehicle->m_matrix;
-            CVector* vp = m ? &m->pos : (CVector*)((char*)v + 4);
+            CVector* vp = m ? &m->pos : (CVector*)&v->m_placement;
             CVector* pp = ((CPlaceable*)ped)->GetPosition();
             CVector d;
             d.x = pp->x - vp->x;
@@ -632,10 +634,10 @@ void InitInteriorAnimOffsets() {
     CAnimBlendSequence* seq = h->seqs;
     CAnimManager::UncompressAnimation(h);
     if (seq->numFrames > 0) {
-        char* f = seq->frames;
-        gSeatOffset_ca6418[0] = *(float*)(f + 0x14);
-        gSeatOffset_ca6418[1] = *(float*)(f + 0x18);
-        gSeatOffset_ca6418[2] = *(float*)(f + 0x1c);
+        KeyFrameTrans* f = (KeyFrameTrans*)seq->frames;
+        gSeatOffset_ca6418[0] = f->trans.x;
+        gSeatOffset_ca6418[1] = f->trans.y;
+        gSeatOffset_ca6418[2] = f->trans.z;
     }
     gSitOffset_ca6424[0] = -1.841797f;
     gSitOffset_ca6424[1] = -0.3261719f;
@@ -800,7 +802,7 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
     } else if (type == 11 || type == 9) {
         veh->ClearGettingInFlags(10);
     }
-    *((unsigned char*)veh + 0x614) &= 0xf7;
+    ((CBike*)veh)->m_bikeFlags &= 0xf7; // +0x614 of the vehicle (Bike.h m_bikeFlags, gta-reversed nBikeFlags)
     ped->m_flags |= 1;
 }
 
@@ -817,8 +819,8 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
         CTaskSimpleCarSetPedInAsDriver t(veh, 0);
         t.m_bWarpingInToCar = 1;
         t.ProcessPed(ped);
-        CTask* d = new CTaskComplexCarDriveWander(veh, ((char)v->m_autoPilot.m_nCarDrivingStyle), (float)veh->m_autoPilot.m_nCruiseSpeed);
-        ((char*)d)[0x1c] = 1;
+        CTaskComplexCarDrive* d = new CTaskComplexCarDriveWander(veh, ((char)v->m_autoPilot.m_nCarDrivingStyle), (float)veh->m_autoPilot.m_nCruiseSpeed);
+        d->field_1c = 1;
         tm->SetTask(d, 3, 0);
         return true;
     }
@@ -827,8 +829,8 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     t.m_WarpingInToCar = 1;
     t.ProcessPed(ped);
     if (veh->m_nVehicleType == 9) {
-        CTask* d = new CTaskComplexCarDrive(veh);
-        ((char*)d)[0x1c] = 0;
+        CTaskComplexCarDrive* d = new CTaskComplexCarDrive(veh);
+        d->field_1c = 0;
         tm->SetTask(d, 3, 0);
     }
     CPed* drv = veh->m_driver;
@@ -1009,10 +1011,9 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
 // the entity's col spheres; never for model 0x241
 // 0x6777f0
 bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point) {
-    char* e = (char*)entity;
     if (entity->m_modelIndex == 0x241)
         return false;
-    char* data = *(char**)(entity->GetColModel() + 0x2c);
+    CColData* data = ((CColModel*)entity->GetColModel())->m_pColData;
     CMatrix inv;
     inv.m_attached = 0;
     inv.m_ownsAttached = 0;
@@ -1028,17 +1029,17 @@ bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point) {
     line[5] = b.y;
     line[6] = a.z;
     int i;
-    for (i = 0; i < *(short*)data; i++) {
-        char* s = *(char**)(data + 8) + i * 0x14;
+    for (i = 0; i < (short)data->m_nNumSpheres; i++) {
+        CColSphere* s = data->m_pSpheres + i;
         float sphere[5];
-        sphere[0] = *(float*)s;
-        sphere[1] = *(float*)(s + 4);
+        sphere[0] = s->m_center.x;
+        sphere[1] = s->m_center.y;
         sphere[2] = line[2];
-        sphere[3] = *(float*)(s + 0xc);
+        sphere[3] = s->m_radius;
         if (TestLineSphere(line, (const char*)sphere))
             break;
     }
-    bool hit = i != *(short*)data;
+    bool hit = i != (short)data->m_nNumSpheres;
     inv.~CMatrix();
     return hit;
 }
@@ -1379,7 +1380,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
                 bool rear = false;
                 if (ped->IsPlayer() && 1.5f < ped->m_playerData->m_fMoveBlendRatio && *outDoor == 0)
                     rear = true;
-                else if (!ped->IsPlayer() && ped->m_pedType != 6 && ped->m_nMoveState == 6 && *(signed char*)(ped->m_pedStats + 0x25) > 0x41 && *outDoor == 0)
+                else if (!ped->IsPlayer() && ped->m_pedType != 6 && ped->m_nMoveState == 6 && (signed char)((CPedStat*)ped->m_pedStats)->m_nTemper > 0x41 && *outDoor == 0)
                     rear = true;
                 else if (*outDoor == 0x12)
                     rear = true;
@@ -1576,11 +1577,12 @@ extern float gBranchDraft_8ba1e4;        // 0x8ba1e4
 
 // 0x6771e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-unsigned char Func_6771e0(int param_1, CVehicle* param_2, float* param_3, unsigned int* param_4, char param_5, char param_6, char param_7) {
+unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsigned int* param_4, char param_5, char param_6, char param_7) {
     char cVar1;
     bool bVar2;
     float* pfVar3;
-    int iVar4;
+    CMatrixLink* mtx;
+    CVector* pos;
     float local_50;
     float local_4c;
     float local_48;
@@ -1630,19 +1632,11 @@ unsigned char Func_6771e0(int param_1, CVehicle* param_2, float* param_3, unsign
                 local_38 = *pfVar3;
                 local_34 = pfVar3[1];
                 local_30 = pfVar3[2];
-                iVar4 = *(int*)(param_1 + 0x14);
-                pfVar3 = (float*)(iVar4 + 0x30);
-                if (iVar4 == 0) {
-                    pfVar3 = (float*)(param_1 + 4);
-                }
-                local_10 = local_38 - *pfVar3;
-                if (iVar4 == 0) {
-                    iVar4 = param_1 + 4;
-                } else {
-                    iVar4 = iVar4 + 0x30;
-                }
+                mtx = param_1->m_matrix;
+                pos = mtx ? &mtx->pos : param_1->m_placement.GetPos();
+                local_10 = local_38 - pos->x;
                 local_5 = 1;
-                local_c = local_34 - *(float*)(iVar4 + 4);
+                local_c = local_34 - pos->y;
             }
             if ((param_5 != '\0') && (param_2->m_passengers[0] != 0)) goto LAB_0067737c;
         } else {
@@ -1656,18 +1650,10 @@ unsigned char Func_6771e0(int param_1, CVehicle* param_2, float* param_3, unsign
         local_44 = *pfVar3;
         local_40 = pfVar3[1];
         local_3c = pfVar3[2];
-        iVar4 = *(int*)(param_1 + 0x14);
-        pfVar3 = (float*)(iVar4 + 0x30);
-        if (iVar4 == 0) {
-            pfVar3 = (float*)(param_1 + 4);
-        }
-        local_18 = local_44 - *pfVar3;
-        if (iVar4 == 0) {
-            iVar4 = param_1 + 4;
-        } else {
-            iVar4 = iVar4 + 0x30;
-        }
-        local_14 = local_40 - *(float*)(iVar4 + 4);
+        mtx = param_1->m_matrix;
+        pos = mtx ? &mtx->pos : param_1->m_placement.GetPos();
+        local_18 = local_44 - pos->x;
+        local_14 = local_40 - pos->y;
     } else {
         if ((((param_5 != '\0') && (param_2->m_passengers[0] != 0)) ||
              ((param_6 != '\0' && ((param_2->m_nGettingInFlags & 4) != 0)))) ||
@@ -1677,23 +1663,16 @@ unsigned char Func_6771e0(int param_1, CVehicle* param_2, float* param_3, unsign
         local_50 = *pfVar3;
         local_4c = pfVar3[1];
         local_48 = pfVar3[2];
-        iVar4 = *(int*)(param_1 + 0x14);
-        pfVar3 = (float*)(iVar4 + 0x30);
-        if (iVar4 == 0) {
-            pfVar3 = (float*)(param_1 + 4);
-        }
-        local_20 = local_50 - *pfVar3;
-        if (iVar4 == 0) {
-            local_1c = local_4c - *(float*)(param_1 + 8);
-        } else {
-            local_1c = local_4c - *(float*)(iVar4 + 0x34);
-        }
+        mtx = param_1->m_matrix;
+        pos = mtx ? &mtx->pos : param_1->m_placement.GetPos();
+        local_20 = local_50 - pos->x;
+        local_1c = local_4c - pos->y;
     }
     local_5 = 1;
 LAB_006773f4:
     if ('\x02' < ((CVehicleModelInfo*)gModelInfos[param_2->m_modelIndex])->m_nNumDoors) {
         if (((((param_2->m_pHandling->m_nModelFlags & 0x8000) == 0) ||
-              ((param_2->m_nVehicleType == 0 && (*(int*)((char*)param_2 + 0x674) != 0)))) &&
+              ((param_2->m_nVehicleType == 0 && (((CAutomobile*)param_2)->m_aCarNodes[11] != 0)))) &&
              ((param_5 == '\0' || (param_2->m_passengers[1] == 0)))) &&
             (((param_6 == '\0' || ((param_2->m_nGettingInFlags & 2) == 0)) &&
               ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(0xb), (CVector*)((void*)0x0)), bVar2)))))) {
@@ -1701,22 +1680,14 @@ LAB_006773f4:
             local_38 = *pfVar3;
             local_34 = pfVar3[1];
             local_30 = pfVar3[2];
-            iVar4 = *(int*)(param_1 + 0x14);
-            pfVar3 = (float*)(iVar4 + 0x30);
-            if (iVar4 == 0) {
-                pfVar3 = (float*)(param_1 + 4);
-            }
-            local_10 = local_38 - *pfVar3;
-            if (iVar4 == 0) {
-                iVar4 = param_1 + 4;
-            } else {
-                iVar4 = iVar4 + 0x30;
-            }
+            mtx = param_1->m_matrix;
+            pos = mtx ? &mtx->pos : param_1->m_placement.GetPos();
+            local_10 = local_38 - pos->x;
             local_5 = 1;
-            local_c = local_34 - *(float*)(iVar4 + 4);
+            local_c = local_34 - pos->y;
         }
         if ((((param_2->m_pHandling->m_nModelFlags & 0x8000) == 0) ||
-             ((param_2->m_nVehicleType == 0 && (*(int*)((char*)param_2 + 0x66c) != 0)))) &&
+             ((param_2->m_nVehicleType == 0 && (((CAutomobile*)param_2)->m_aCarNodes[9] != 0)))) &&
             (((param_5 == '\0' || (param_2->m_passengers[2] == 0)) &&
               (((param_6 == '\0' || ((param_2->m_nGettingInFlags & 8) == 0)) &&
                 ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(9), (CVector*)((void*)0x0)), bVar2)))))))) {
@@ -1724,19 +1695,11 @@ LAB_006773f4:
             local_44 = *pfVar3;
             local_40 = pfVar3[1];
             local_3c = pfVar3[2];
-            iVar4 = *(int*)(param_1 + 0x14);
-            pfVar3 = (float*)(iVar4 + 0x30);
-            if (iVar4 == 0) {
-                pfVar3 = (float*)(param_1 + 4);
-            }
-            local_18 = local_44 - *pfVar3;
-            if (iVar4 == 0) {
-                iVar4 = param_1 + 4;
-            } else {
-                iVar4 = iVar4 + 0x30;
-            }
+            mtx = param_1->m_matrix;
+            pos = mtx ? &mtx->pos : param_1->m_placement.GetPos();
+            local_18 = local_44 - pos->x;
             local_5 = 1;
-            local_14 = local_40 - *(float*)(iVar4 + 4);
+            local_14 = local_40 - pos->y;
         }
     }
     local_28 = local_20;

@@ -291,8 +291,9 @@ CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
     ((CEventEditableResponse*)p)->CEventEditableResponse::CEventEditableResponse();
     p[0] = (uintptr_t)gDraftVtable_8a3a44;
     p[5] = (uintptr_t)m_vehicle;
+    CEventLeaderEnteredCarAsDriver* ev = (CEventLeaderEnteredCarAsDriver*)p;
     if (p[5] != 0) {
-        ((CEntity*)(uintptr_t)p[5])->RegisterReference((CEntity**)(p + 5));
+        ev->m_vehicle->RegisterReference(&ev->m_vehicle);
     }
     return (CEvent*)p;
 }
@@ -307,7 +308,9 @@ CTask* CTaskSimplePause::Clone() {
     p[0] = (uintptr_t)gTaskVtbl_8a3b34;
     p[2] = 0;
     p[3] = 0;
-    *(unsigned short*)(p + 4) = 0;
+    CTaskSimplePause* t = (CTaskSimplePause*)p;
+    t->field_10 = 0;
+    t->field_11 = 0;
     p[5] = (unsigned int)vehicleOrDuration;
     return (CTask*)p;
 }

@@ -30,7 +30,7 @@ bool CTaskSimpleTired::MakeAbortable(CPed* ped, int b, CEvent* ev) {
         CAnimBlendAssociation* pvVar1 = m_TiredAnim;
         CAnimBlendAssociation* pvVar2 = GetAssociation(ped->m_rwObject, 10);
         if (pvVar1 == pvVar2) {
-            *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x1c) = -4.0f;
+            pvVar1->blendDelta = -4.0f;
         }
         return true;
     }

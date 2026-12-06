@@ -148,7 +148,7 @@ CColData* CColData::Copy(const CColData* o) {
             m_pSpheres = (CColSphere*)RwMalloc(m_nNumSpheres * 0x14, 0);
         }
         for (int i = 0; i < m_nNumSpheres; i++)
-            memcpy(((char*)m_pSpheres) + i * 0x14, ((char*)o->m_pSpheres) + i * 0x14, 0x14);
+            memcpy(m_pSpheres + i, o->m_pSpheres + i, sizeof(CColSphere));
     }
     int boxSize = (o->field_7 & 1) ? 0x24 : 0x20;
     if (!o->field_6) {
@@ -304,7 +304,8 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
     m_flags |= 2;
     int o = spheres * 20 + 0x30;
     int ob = o + (disks ? lines * 36 : lines * 32);
-    m_pColData = (CColData*)RwMalloc(((ob + boxes * 28 + verts * 6 + 3) & ~3) + tris * 8, 0);
+    char* raw = (char*)RwMalloc(((ob + boxes * 28 + verts * 6 + 3) & ~3) + tris * 8, 0);
+    m_pColData = (CColData*)raw;
     CColData* base = m_pColData;
     m_pColData->m_nNumSpheres = (short)spheres;
     m_pColData->field_6 = (unsigned char)lines;
@@ -312,21 +313,21 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
     m_pColData->m_nNumTriangles = (short)tris;
     m_pColData->m_pSpheres = (CColSphere*)(base + 1); // the spheres follow the 0x30-byte header
     if (lines) {
-        m_pColData->field_10 = (char*)base + o;
+        m_pColData->field_10 = raw + o;
         o += disks ? lines * 36 : lines * 32;
     } else
         m_pColData->field_10 = 0;
     if (boxes) {
-        m_pColData->m_pBoxes = (CColBox*)((char*)base + o);
+        m_pColData->m_pBoxes = (CColBox*)(raw + o);
         o += boxes * 28;
     } else
         m_pColData->m_pBoxes = 0;
     if (verts) {
-        m_pColData->m_pVertices = (char*)base + o;
+        m_pColData->m_pVertices = raw + o;
         o = (verts * 6 + o + 3) & ~3;
     } else
         m_pColData->m_pVertices = 0;
-    m_pColData->m_pTriangles = tris ? (CColTriangle*)((char*)base + o) : 0;
+    m_pColData->m_pTriangles = tris ? (CColTriangle*)(raw + o) : 0;
     m_pColData->m_pTrianglePlanes = 0;
     m_pColData->field_7 = (m_pColData->field_7 & ~1) | (disks & 1);
 }

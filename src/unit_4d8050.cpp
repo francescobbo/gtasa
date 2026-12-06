@@ -5,6 +5,7 @@
 #include "AnimBlendHierarchy.h"
 #include "AnimBlendAssoc.h"
 #include "AnimBlendNode.h"
+#include "AnimBlendClumpData.h"
 #include "AnimManager.h"
 #include "AnimBlendAssocGroup.h"
 #include "RpAtomic.h"
@@ -32,8 +33,8 @@ CAnimBlendSequence* CAnimBlendHierarchy::Func_4d8aa0(int a0) { return seqs + a0;
 // +0xc, group id +0x10. Clump anim data (plugin 0xbd6f4c, 0x14): frame count +8, frames +0x10
 // (0x18 each: flags +0, position +4, frame / key +0x10, node id +0x14).
 extern int gPluginAnim;                                        // 0xbd6f4c
-char* FindFrameFromNameKey(void* clump, unsigned key);         // 0x4e0be0
-char* FindFrameFromBoneId(void* clump, int bone);              // 0x4e04c0
+CAnimBlendFrameData* FindFrameFromNameKey(char* clump, unsigned key);   // 0x4e0be0
+CAnimBlendFrameData* FindFrameFromBoneId(char* clump, int bone);        // 0x4e04c0
 // 0x4d8b10 target: ??0CAnimBlendStaticAssociation@@QAE@XZ
 CAnimBlendStaticAssociation::CAnimBlendStaticAssociation() {
     animId = -1;
@@ -54,8 +55,8 @@ void CAnimBlendStaticAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) 
         hier = h;
         return;
     }
-    char* data = *(char**)(gPluginAnim + (char*)clump);
-    int n = (short)*(int*)(data + 8);
+    CAnimBlendClumpData* data = *(CAnimBlendClumpData**)((char*)clump + gPluginAnim);
+    int n = (short)data->numFrames;
     numNodes = (short)n;
     nodes = (CAnimBlendSequence**)RwMalloc(n * 4, 0);
     for (int i = 0; i < n; i++)
@@ -63,10 +64,10 @@ void CAnimBlendStaticAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) 
     hier = h;
     for (int i = 0; i < h->numSeqs; i++) {
         CAnimBlendSequence* s = &h->seqs[i];
-        char* f = (s->flags >> 4 & 1) ? FindFrameFromBoneId(((void*)clump), (short)s->hash)
-                                      : FindFrameFromNameKey(((void*)clump), s->hash);
+        CAnimBlendFrameData* f = (s->flags >> 4 & 1) ? FindFrameFromBoneId((char*)clump, (short)s->hash)
+                                                     : FindFrameFromNameKey((char*)clump, s->hash);
         if (f && s->numFrames > 0)
-            nodes[(f - *(char**)(data + 0x10)) / 0x18] = s;
+            nodes[f - data->frames] = s;
     }
 }
 // 0x4d8720
@@ -182,8 +183,8 @@ void CAnimBlendAssociation::ReferenceAnimBlock() {
 
 // 0x4d8fa0 target: ?Init@CAnimBlendAssociation@@QAEXPAURwObject@@PAVCAnimBlendHierarchy@@@Z
 void CAnimBlendAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) {
-    char* data = *(char**)(gPluginAnim + (char*)clump);
-    int count = (short)*(int*)(data + 8);
+    CAnimBlendClumpData* data = *(CAnimBlendClumpData**)((char*)clump + gPluginAnim);
+    int count = (short)data->numFrames;
     numNodes = (short)count;
     nodes = (CAnimBlendNode*)RwMallocAlign(((count * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
     for (int i = 0; i < count; ++i)
@@ -193,9 +194,9 @@ void CAnimBlendAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) {
     hier = h;
     for (int i = 0; i < h->numSeqs; ++i) {
         CAnimBlendSequence* seq = &h->seqs[i];
-        char* frame = seq->flags & 0x10 ? FindFrameFromBoneId(((void*)clump), (short)seq->hash) : FindFrameFromNameKey(((void*)clump), seq->hash);
+        CAnimBlendFrameData* frame = seq->flags & 0x10 ? FindFrameFromBoneId((char*)clump, (short)seq->hash) : FindFrameFromNameKey((char*)clump, seq->hash);
         if (frame && seq->numFrames > 0)
-            nodes[(frame - *(char**)(data + 0x10)) / 0x18].seq = seq;
+            nodes[frame - data->frames].seq = seq;
     }
 }
 

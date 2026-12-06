@@ -16,6 +16,7 @@
 #include "Weapon.h"
 #include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Object.h"
 #include "Timer.h"
 #include "BaseModelInfo.h"
 #include "AnimManager.h"
@@ -24,6 +25,7 @@
 #include "Automobile.h"
 #include "PedModelInfo.h"
 #include "rw_api.h"
+#include "RpAtomic.h"
 extern float g_c0f744;          // 0xc0f744
 void InitPedRelations();        // 0x6258b0
 void InitInteriorAnimOffsets(); // 0x675fc0
@@ -103,21 +105,21 @@ void CPed::SetMoveAnimSpeed(CAnimBlendAssociation* out) {
         out->speed = c + 1.2 - (unsigned short)m_randomSeed * 0.4 / 32767.0;
 }
 
-char* GetAnimHierarchy(void* clump); // 0x4dbc50
-char* GetNextAnim(char* a);          // 0x4e09e0
+void* GetAnimHierarchy(void* clump); // 0x4dbc50
+CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* p0); // 0x4e09e0
 // clears flag 1 (+0x2e) of the clump's anims that lack flag 0x10
 // 0x5fadb0
 void CPed::StopNonPartialAnims() {
-    for (char* a = GetAnimHierarchy(m_rwObject); a; a = GetNextAnim(a))
-        if (!(*(unsigned short*)(a + 0x2e) >> 4 & 1))
-            *(unsigned short*)(a + 0x2e) &= 0xfffe;
+    for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(m_rwObject); a; a = GetNextAnim(a))
+        if (!(a->flags >> 4 & 1))
+            a->flags &= 0xfffe;
 }
 
 // 0x5fadf0
 void CPed::Func_5fadf0() {
     CPed* ped = this;
-    for (char* anim = GetAnimHierarchy(ped->m_rwObject); anim; anim = GetNextAnim(anim)) {
-        unsigned short& flags = *(unsigned short*)(anim + 0x2e);
+    for (CAnimBlendAssociation* anim = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); anim; anim = GetNextAnim(anim)) {
+        unsigned short& flags = anim->flags;
         if (!(flags & 0x10))
             flags |= 1;
     }
@@ -215,7 +217,7 @@ void CPed::RemoveHeadClump() {
         return;
     GetAtomicHierarchyId(clump)->RemoveRef();
     void* a = GetFirstAtomic((void*)m_pGogglesObject);
-    if (a && RpSkinGeometryGetSkin((RpGeometry *)(*(void**)((char*)a + 0x18))) != 0)
+    if (a && RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry) != 0)
         RpClumpForAllAtomics((RpClump *)((void*)m_pGogglesObject), (RpAtomicCallBack)AtomicRemoveAnimFromSkin, 0);
     RpClumpDestroy((RpClump *)((void*)m_pGogglesObject));
     m_pGogglesObject = 0;
@@ -290,9 +292,9 @@ float CPed::GetBikeRidingSkill() {
 
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 extern char g_945080;                             // 0x945080 (halves the first angle)
-static inline float* BoneMatrix_5fb(void* hier, int tag) {
+static inline RwMatrix* BoneMatrix_5fb(void* hier, int tag) {
     int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, tag);
-    return (float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + i * 0x40);
+    return RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + i;
 }
 // one twist-bone pass of 0x5fb660: twist = parent the copy of bone `src`, relative to bone `ref`,
 // with the Euler angles (order 0x15) round-tripped (the first halved while 0x945080)
@@ -311,17 +313,17 @@ static inline void TwistPass_5fb(CMatrix& a, CMatrix& ref, CMatrix& refInv) {
 // 0x5fb660
 void Func_5fb660(RwObject* clump) {
     void* hier = GetAnimHierarchyFromSkinClump(((void*)clump));
-    float* tw = BoneMatrix_5fb(hier, 0x12e);
+    RwMatrix* tw = BoneMatrix_5fb(hier, 0x12e);
     memcpy(tw, BoneMatrix_5fb(hier, 0x20), 0x40);
-    CMatrix a((RwMatrix*)tw, false);
-    CMatrix ref((RwMatrix*)BoneMatrix_5fb(hier, 0x1f), false);
+    CMatrix a(tw, false);
+    CMatrix ref(BoneMatrix_5fb(hier, 0x1f), false);
     CMatrix refInv;
     Func_5b2530(&refInv, &ref);
     TwistPass_5fb(a, ref, refInv);
     tw = BoneMatrix_5fb(hier, 0x12d);
     memcpy(tw, BoneMatrix_5fb(hier, 0x16), 0x40);
-    a.Attach((RwMatrix*)tw, false);
-    ref.Attach((RwMatrix*)BoneMatrix_5fb(hier, 0x15), false);
+    a.Attach(tw, false);
+    ref.Attach(BoneMatrix_5fb(hier, 0x15), false);
     {
         CMatrix t;
         Func_5b2530(&t, &ref);
@@ -369,7 +371,7 @@ void CPed::ReloadModel() {
     if (m_pedState != 0x32)
         m_pedState = 1;
     WorldAdd(this);
-    m_fHeadingChangeRate = *(float*)(m_pedStats + 0x20);
+    m_fHeadingChangeRate = ((CPedStat*)m_pedStats)->m_fHeadingChangeRate;
 }
 
 // a task's target: +8 of task 0x133/0x134/0x135, else +0xc of task 0x136 (0 without)
@@ -384,7 +386,7 @@ CEntity* CPed::GetHeldEntity() {
             t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x135);
     }
     if (t)
-        return *(CEntity**)((char*)t + 8);
+        return ((CTaskSimpleHoldEntity*)t)->m_pEntityToHold; // +0x8 (0x133, 0x134, 0x135 are hold tasks)
     t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x136);
     if (t)
         return *(CEntity**)((char*)t + 0xc);
@@ -425,7 +427,7 @@ void CPed::ReleaseHeldEntity(int remove) {
     CEntity* entity = task->m_pEntityToHold;
     task->DropEntity(this, true);
     if (entity && static_cast<unsigned char>(remove) &&
-        (entity->m_type != 4 || reinterpret_cast<unsigned char*>(entity)[0x13c] != 2)) {
+        (entity->m_type != 4 || ((CObject*)entity)->m_objectType != 2)) {
         entity->DeleteRwObject();
         WorldRemove(entity);
         delete entity;
@@ -494,14 +496,14 @@ bool CPed::IsPlayingHandSignalAnim() {
 // 0x5fc280 target: ?SetUsedAt@?$ObjectPool@VCPed@@@@QAEXH@Z
 template void ObjectPool<CPed>::SetUsedAt(int handle);
 
-unsigned short GetAtomicFlags(int); // 0x766a00
+unsigned GetAtomicFlags(RpAtomic* atomic); // 0x766a00
 
 // 0x5fb1a0
-int Func_5fb1a0(int param_1, int param_2) {
+RpAtomic* Func_5fb1a0(RpAtomic* param_1, int param_2) {
     int iVar1;
 
-    iVar1 = GetAtomicFlags((int)(param_1));
-    *(unsigned char*)(param_1 + 2) = (iVar1 != param_2) - 1U & 4;
+    iVar1 = GetAtomicFlags(param_1);
+    param_1->object.flags = (unsigned char)((iVar1 != param_2) - 1U & 4); // RwObject::flags at +2
     return param_1;
 }
 
@@ -526,25 +528,23 @@ CPedIntelligence* CPedIntelligence::Func_5fac20(unsigned char param_2) {
 // 0x5fb2f0
 void CPed::AddWeaponAmmo(int param_2, int param_3) {
     CPed* param_1 = this;
-    int iVar1;
     int* piVar2;
     unsigned int uVar3;
-    unsigned int* puVar4;
     int iVar5;
 
-    puVar4 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)param_2), (char)('\x01'));
-    uVar3 = puVar4[5];
+    CWeaponInfo* info = GetWeaponInfo_7771e0((short)((short)param_2), (char)('\x01'));
+    uVar3 = (unsigned int)info->slot;
     if (uVar3 != 0xffffffff) {
         piVar2 = &param_1->m_weapons[uVar3].total;
         *piVar2 = *piVar2 + param_3;
-        iVar1 = (intptr_t)param_1 + uVar3 * 0x1c;
-        iVar5 = *(int*)(iVar1 + 0x5ac);
+        CWeapon* w = &param_1->m_weapons[uVar3];
+        iVar5 = w->total;
         if (0x1869e < iVar5) {
             iVar5 = 99999;
         }
-        *(int*)(iVar1 + 0x5ac) = iVar5;
-        if ((*(int*)(iVar1 + 0x5a4) == 3) && (0 < iVar5)) {
-            *(unsigned int*)(iVar1 + 0x5a4) = 0;
+        w->total = iVar5;
+        if ((w->state == 3) && (0 < iVar5)) {
+            w->state = 0;
         }
     }
     return;
@@ -607,14 +607,15 @@ int GetNextAnim(int);              // 0x4e09e0
 void Func_5fb9c0(RwObject* param_1, unsigned int param_2) {
     int iVar1;
     CAnimBlock* pbVar2;
-    int iVar3;
+    CAnimBlendAssociation* iVar3;
 
     pbVar2 = CAnimManager::GetAnimationBlock((const char*)(intptr_t)param_2);
-    for (iVar3 = GetAnimHierarchy((int)((intptr_t)param_1)); iVar3 != 0; iVar3 = GetNextAnim((int)(iVar3))) {
-        iVar1 = (int)((CAnimBlendHierarchy*)*(int*)(iVar3 + 0x14) - gAnimations);
+    for (iVar3 = (CAnimBlendAssociation*)GetAnimHierarchy(param_1); iVar3 != 0; iVar3 = GetNextAnim(iVar3)) {
+        iVar1 = (int)(iVar3->hier - gAnimations);
         if ((pbVar2->firstAnimIdx <= iVar1) &&
             (iVar1 < pbVar2->numAnims + pbVar2->firstAnimIdx)) {
-            *(unsigned int*)(iVar3 + 0x1c) = -1e+03f;
+            // sic: an int store (-1000 as bits) into blendDelta, a float; a float store would change the bits
+            *(unsigned int*)((char*)iVar3 + 0x1c) = -1e+03f;
         }
     }
     return;
@@ -631,15 +632,15 @@ extern float gBranchDraft_8a4448;        // 0x8a4448
 
 // 0x5faef0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CPed::Func_5faef0(int param_2, unsigned int param_3, char param_4) {
+void CPed::Func_5faef0(CEntity* param_2, unsigned int param_3, char param_4) {
     int param_1 = (intptr_t)this;
-    int* piVar1;
+    CEntity** piVar1;
 
     if ((this->field_748 < gTimeMs) || (param_4 != '\0')) {
-        piVar1 = (int*)&this->field_738;
+        piVar1 = &this->field_738;
         this->m_nPedFlags = this->m_nPedFlags & 0xfffffff7 | 4;
-        if ((void*)*piVar1 != (void*)0x0) {
-            ((CEntity*)((void*)*piVar1))->CleanUpOldReference((CEntity**)(piVar1));
+        if (*piVar1 != 0) {
+            (*piVar1)->CleanUpOldReference(piVar1);
         }
         *piVar1 = param_2;
         (gta_missing_at(0x5faf35, "unwritten call in bulk reconstruction"));
@@ -655,14 +656,14 @@ void CPed::Func_5faef0(int param_2, unsigned int param_3, char param_4) {
 
 // 0x5faf80
 // Partial reconstruction: the 0x568e60 call is unwritten and stops at its original address.
-void CPed::Func_5faf80(int param_2) {
+void CPed::Func_5faf80(CEntity* param_2) {
     int param_1 = (intptr_t)this;
-    int* piVar1;
+    CEntity** piVar1;
 
     this->m_nPedFlags = this->m_nPedFlags & 0xffffffdf | 0x10;
-    piVar1 = (int*)&this->field_738;
+    piVar1 = &this->field_738;
     if (*piVar1 != 0) {
-        ((CEntity*)((void*)*piVar1))->CleanUpOldReference((CEntity**)(piVar1));
+        (*piVar1)->CleanUpOldReference(piVar1);
     }
     *piVar1 = param_2;
     (gta_missing_at(0x5fafb5, "unwritten call in bulk reconstruction"));
@@ -702,7 +703,7 @@ bool CPed::Func_5fb420(int a0, char a1) {
 }
 
 void* Multiply3x3_MV(void* out, void* m, void* v);        // 0x5b3260
-void __fastcall UpdateMatrix(void* self, int, CMatrix* v); // 0x5600f0
+void __fastcall UpdateMatrix(CSimpleTransform* self, int, CMatrix* v); // 0x5600f0
 float __CIatan2();                               // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
 float LimitAngle(float a);                               // 0x54ca40
 extern double g_8b6ef0;                                   // 0x8b6ef0
@@ -725,7 +726,7 @@ void CPed::PositionOnAttachedEntity() {
         m_attachOffset.z < g_8b6ef0) {
         if (att->m_matrix == 0) {
             ((CPlaceable*)att)->AllocateMatrix();
-            UpdateMatrix((char*)att + 4, 0, att->m_matrix);
+            UpdateMatrix(&att->m_placement, 0, att->m_matrix);
         }
         ((CMatrix*)mat)->Func_5b1e10(att->m_matrix);
         off[0] = m_attachOffset.x;

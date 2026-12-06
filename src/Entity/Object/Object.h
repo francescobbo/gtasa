@@ -13,7 +13,8 @@ struct CObjectFlags {
     unsigned bit9 : 1; // +0x140 bit 9 (0x5b61e0, 0x5b6200)
     unsigned : 6;
     unsigned bit16 : 1; // 0x10000: a col model reference is held (Init, ~CObject)
-    unsigned : 8;
+    unsigned : 7;
+    unsigned bit24 : 1; // +0x143 bit 0 (read by 0x65b640, only when the entity is an object)
     unsigned bit25 : 1; // +0x140 bit 25 (set when the pickup should be invisible, 0x45af10)
     unsigned : 6;
 };

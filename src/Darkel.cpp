@@ -302,10 +302,14 @@ extern float gBranchDraft_8a2478;               // 0x8a2478
 // 0x440040
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
-    CPhysical* pvVar1;
+    CPlayerPed* ped;   // the player ped (FindPlayerPed)
+    CWeaponInfo* wi;   // a weapon info record (GetWeaponInfo_7771e0)
+    CVehicle* veh;     // the player's vehicle (FindPlayerVehicle)
+    CPlayerPedData* pd; // the player ped's data (CPed +0x480)
     int iVar2;
     char cVar3;
     unsigned int uVar4;
+    unsigned int iSlot; // the ped weapon slot, an index into m_weapons (CWeapon is 0x1c bytes)
     int iVar5;
     int iVar6;
 
@@ -316,70 +320,71 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
         if (0x2e < CDarkel::WeaponType) goto LAB_0044019f;
     }
     if (CDarkel::InterruptedWeaponType != 0) {
-        pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponType), (char)('\x01'));
-        gModelInfos[*(int*)((intptr_t)(void*)pvVar1 + 0xc)]->RemoveRef();
+        wi = GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponType), (char)('\x01'));
+        gModelInfos[wi->model]->RemoveRef();
     }
-    pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
+    wi = GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
     cVar3 = '\x01';
-    iVar5 = (unsigned int)*(unsigned char*)((intptr_t)(void*)pvVar1 + 0x14) * 0x1c;
-    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-    pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(*(int*)((intptr_t)(void*)pvVar1 + iVar5 + 0x5a0)), (char)(cVar3));
-    iVar2 = *(int*)((intptr_t)(void*)pvVar1 + 0xc);
-    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-    ((CPed*)(pvVar1))->RemoveWeaponModel((int)(iVar2));
-    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-    *(unsigned int*)((intptr_t)(void*)pvVar1 + iVar5 + 0x5a0) = 0;
-    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-    *(unsigned int*)((intptr_t)(void*)pvVar1 + iVar5 + 0x5ac) = 0;
-    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-    *(unsigned int*)((intptr_t)(void*)pvVar1 + iVar5 + 0x5a8) = 0;
-    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
+    iSlot = (unsigned int)(unsigned char)wi->slot;
+    ped = FindPlayerPed((int)(-1));
+    wi = GetWeaponInfo_7771e0((int)(ped->m_weapons[iSlot].type), (char)(cVar3));
+    iVar2 = wi->model;
+    ped = FindPlayerPed((int)(-1));
+    ((CPed*)(ped))->RemoveWeaponModel((int)(iVar2));
+    ped = FindPlayerPed((int)(-1));
+    ped->m_weapons[iSlot].type = 0;
+    ped = FindPlayerPed((int)(-1));
+    ped->m_weapons[iSlot].total = 0;
+    ped = FindPlayerPed((int)(-1));
+    ped->m_weapons[iSlot].inClip = 0;
+    ped = FindPlayerPed((int)(-1));
     uVar4 = gBranchDraft_8a2478;
-    *(unsigned int*)((intptr_t)(void*)pvVar1 + iVar5 + 0x5a4) = 0;
+    ped->m_weapons[iSlot].state = 0;
     iVar2 = iVar6;
     FindPlayerPed((int)(-1));
     (gta_missing_at(0x44011f, "unwritten call in bulk reconstruction"));
-    pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
-    if (0 < gModelInfos[*(int*)((intptr_t)(void*)pvVar1 + 0xc)]->m_nRefCount) {
-        pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
-        gModelInfos[*(int*)((intptr_t)(void*)pvVar1 + 0xc)]->RemoveRef();
+    wi = GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
+    if (0 < gModelInfos[wi->model]->m_nRefCount) {
+        wi = GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
+        gModelInfos[wi->model]->RemoveRef();
     }
-    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-    iVar6 = *(int*)((intptr_t)(void*)pvVar1 + 0x480);
-    pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponTypeSelected), (char)('\x01'));
-    *(unsigned char*)(iVar6 + 0x20) = *(unsigned char*)((intptr_t)(void*)pvVar1 + 0x14);
+    ped = FindPlayerPed((int)(-1));
+    pd = ped->m_playerData;
+    wi = GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponTypeSelected), (char)('\x01'));
+    pd->m_nChosenWeapon = (unsigned char)wi->slot;
     iVar5 = 1;
     iVar6 = CDarkel::InterruptedWeaponType;
     iVar2 = CDarkel::AmmoInterruptedWeapon;
-    pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-    ((CPed*)(pvVar1))->GiveWeapon((int)(iVar6), (int)(iVar2), (int)(iVar5));
+    ped = FindPlayerPed((int)(-1));
+    ((CPed*)(ped))->GiveWeapon((int)(iVar6), (int)(iVar2), (int)(iVar5));
 LAB_0044019f:
-    pvVar1 = (CPhysical*)FindPlayerVehicle(-1, false);
-    if (pvVar1 != (void*)0x0) {
-        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-        pvVar1 = (CPhysical*)GetWeaponInfo_7771e0((int)(*(int*)((intptr_t)(void*)pvVar1 + *(char*)((intptr_t)(void*)pvVar1 + 0x718) * 0x1c + 0x5a0)), (char)('\x01'));
-        iVar6 = *(int*)((intptr_t)(void*)pvVar1 + 0xc);
-        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-        ((CPed*)(pvVar1))->RemoveWeaponModel((int)(iVar6));
-        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-        if (*(int*)((intptr_t)(void*)pvVar1 + 0x610) == 0) {
-            pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-            *(unsigned char*)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 0x20) = 0;
-            pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-            cVar3 = *(char*)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 0x20);
+    veh = FindPlayerVehicle(-1, false);
+    if (veh != (void*)0x0) {
+        ped = FindPlayerPed((int)(-1));
+        wi = GetWeaponInfo_7771e0((int)(ped->m_weapons[ped->m_currentWeaponSlot].type), (char)('\x01'));
+        iVar6 = wi->model;
+        ped = FindPlayerPed((int)(-1));
+        ((CPed*)(ped))->RemoveWeaponModel((int)(iVar6));
+        ped = FindPlayerPed((int)(-1));
+        // CPed +0x610 is m_weapons[4].type (0x5a0 + 4 * 0x1c)
+        if (ped->m_weapons[4].type == 0) {
+            ped = FindPlayerPed((int)(-1));
+            ped->m_playerData->m_nChosenWeapon = 0;
+            ped = FindPlayerPed((int)(-1));
+            cVar3 = ped->m_playerData->m_nChosenWeapon;
         } else {
-            pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-            *(unsigned char*)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 0x20) = 4;
-            pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-            cVar3 = *(char*)(*(int*)((intptr_t)(void*)pvVar1 + 0x480) + 0x20);
+            ped = FindPlayerPed((int)(-1));
+            ped->m_playerData->m_nChosenWeapon = 4;
+            ped = FindPlayerPed((int)(-1));
+            cVar3 = ped->m_playerData->m_nChosenWeapon;
         }
         iVar6 = (int)cVar3;
-        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-        ((CPed*)(pvVar1))->SetCurrentWeaponSlot((int)(iVar6));
-        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-        iVar6 = *(int*)((intptr_t)(void*)pvVar1 + *(char*)((intptr_t)(void*)pvVar1 + 0x718) * 0x1c + 0x5a0);
-        pvVar1 = (CPhysical*)FindPlayerPed((int)(-1));
-        ((CPlayerPed*)(pvVar1))->Func_628270((int)(iVar6));
+        ped = FindPlayerPed((int)(-1));
+        ((CPed*)(ped))->SetCurrentWeaponSlot((int)(iVar6));
+        ped = FindPlayerPed((int)(-1));
+        iVar6 = ped->m_weapons[ped->m_currentWeaponSlot].type;
+        ped = FindPlayerPed((int)(-1));
+        ((ped))->Func_628270((int)(iVar6));
     }
     return;
 }

@@ -16,6 +16,7 @@
 #include "tasks/TaskPlaceholders.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
+#include "ColModel.h"
 #include "PedGroup.h"
 #include "VehicleAnimGroup.h"
 #include "DamageMgr.h"
@@ -1048,7 +1049,7 @@ extern float g_9479ac_66e;                                                      
 extern float g_9479b0_66e;                                                       // 0x9479b0 (10.0)
 extern float gTimeStep;                                                          // 0xc0fd50
 static inline int AnimGroup_66e(CVehicle* veh, int anim) {
-    return gVehicleAnimGroups[*(unsigned char*)((char*)veh->m_pHandlingData + 0xde)].Func_71e250(anim);
+    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(anim);
 }
 
 // a copy (the ctor inlined)
@@ -1184,7 +1185,7 @@ bool CTaskSimpleCarGetIn::ProcessPed(CPed* p) {
         StartAnim_670c80(ped);
     CVehicle* veh = m_veh;
     CAnimBlendAssociation* a = m_anim;
-    if (veh->m_nVehicleSubType == 10 && a && (((char*)a)[0x2e] & 1)) {
+    if (veh->m_nVehicleSubType == 10 && a && (a->flags & 1)) {
         short id = a->animId;
         if ((id == 0x167 || id == 0x168 || id == 0x169 || id == 0x16a) && g_9479b0_66e / 30.0 < a->currentTime) {
             float f = veh->m_mass * g_9479ac_66e * gTimeStep;
@@ -1228,7 +1229,7 @@ static inline void DoorAnim_66c(CVehicle* veh, CPed* ped, int door, int group, i
 }
 // an automobile's door one state further when closed (0) or shut (2)
 static inline void NextDoorState_66c(CVehicle* veh, int door) {
-    CDamageManager* dm = (CDamageManager*)((char*)veh + 0x5a0);
+    CDamageManager* dm = &((CAutomobile*)veh)->m_damageManager;
     if (!dm->GetDoorStatus_Component(door) || dm->GetDoorStatus_Component(door) == 2)
         dm->SetDoorStatus_Component(door, dm->GetDoorStatus_Component(door) + 1);
 }
@@ -1961,7 +1962,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed* p) {
         if (gCamera.IsSphereVisible(&field_1c, g_8a1d44_673))
             return true;
         if (gCamera.IsSphereVisible(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement,
-                                    *(float*)(((char*)gModelInfos[ped->m_modelIndex]->m_pColModel) + 0x24)))
+                                    gModelInfos[ped->m_modelIndex]->m_pColModel->m_boundSphereRadius))
             return true;
         if (!Func_624980(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, g_8a1d44_673, -1, 0, true, true, true))
             return true;
@@ -1983,8 +1984,8 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed* p) {
     if ((fl & 4) || (fl & 0x40000))
         return false;
     CleanUpThisVehicle(m_CreatedVeh);
-    int idx = ((char*)m_CreatedVeh - (char*)gVehiclePool->objects) / 0xa18;
-    MissionCleanUp.Remove((((unsigned char*)gVehiclePool->flags)[idx] & 0x7f) + idx * 256, 1);
+    int idx = ((CVehiclePoolSlot*)m_CreatedVeh - gVehiclePool->objects);
+    MissionCleanUp.Remove(gVehiclePool->flags[idx].id + idx * 256, 1);
     m_CreatedVeh = nullptr;
     return true;
 }

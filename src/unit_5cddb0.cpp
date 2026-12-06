@@ -18,6 +18,10 @@
 #include "StreamedScripts.h"
 #include "IdList.h"
 #include "BaseModelInfo.h"
+#include "ColRecordHeader.h"
+#include "RwImage.h"
+#include "RwD3D9Raster.h"
+#include "VehicleModelInfo.h"
 #include "CDamageAtomicModelInfo.h"
 #include "VehicleModelInfo.h"
 #include "PedModelInfo.h"
@@ -137,14 +141,14 @@ void LoadTxdParent_5d1fc0(const char* l);                              // 0x5d1f
 // base model info flags (+0x12) from the IDE flags
 // 0x5ce030
 int LoadAtomicFile(int a0) {
-    int r0 = (int)(intptr_t)(RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, (const void *)(intptr_t)a0));
-    if (RwStreamFindChunk((RwStream *)((void*)r0), 16, 0, 0)) {
-        if (RpClumpStreamRead((RwStream *)(intptr_t)r0)) {
-            RpClumpForAllAtomics(RpClumpStreamRead((RwStream *)(intptr_t)r0), (RpAtomicCallBack)(intptr_t)0x5cdf90, RpClumpStreamRead((RwStream *)(intptr_t)r0));
-            RpClumpDestroy(RpClumpStreamRead((RwStream *)(intptr_t)r0));
+    RwStream* r0 = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, (const void *)(intptr_t)a0);
+    if (RwStreamFindChunk(r0, 16, 0, 0)) {
+        if (RpClumpStreamRead(r0)) {
+            RpClumpForAllAtomics(RpClumpStreamRead(r0), (RpAtomicCallBack)(intptr_t)0x5cdf90, RpClumpStreamRead(r0));
+            RpClumpDestroy(RpClumpStreamRead(r0));
         }
     }
-    return RwStreamClose((RwStream *)(intptr_t)r0, 0);
+    return RwStreamClose(r0, 0);
 }
 
 
@@ -629,17 +633,17 @@ void ColAccelAdd_5cd260(int colSlot, int* col);                                 
 bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
     CBaseModelInfo* mi = 0;
     while (size > 8) {
-        const int* h = (const int*)buf;
+        const ColRecordHeader* h = (const ColRecordHeader*)buf;
         int ver;
-        if (h[0] == 0x4c4c4f43) ver = 0;
-        else if (h[0] == 0x324c4f43) ver = 1;
-        else if (h[0] == 0x334c4f43) ver = 2;
-        else if (h[0] == 0x344c4f43) ver = 3;
+        if (h->fourcc == 0x4c4c4f43) ver = 0;
+        else if (h->fourcc == 0x324c4f43) ver = 1;
+        else if (h->fourcc == 0x334c4f43) ver = 2;
+        else if (h->fourcc == 0x344c4f43) ver = 3;
         else break;
-        int len = h[1];
+        int len = h->size;
         char name[0x18];
         memcpy(name, buf + 8, 0x18);
-        int id = *(const unsigned short*)(buf + 0x1e);
+        int id = h->modelId;
         const char* body = buf + 0x20;
         if ((unsigned)id < 20000)
             mi = gModelInfos[id];
@@ -698,7 +702,7 @@ void Func_5cf8a0(void* extra) {
             continue;
         }
         CEntity* e = (CEntity*)(gInstances[i]);
-        if ((char)e->m_numLodChildren || *(float*)((char*)((char*)gModelInfos[e->m_modelIndex]) + 0x18) * g_bfc538 > 300.0f)
+        if ((char)e->m_numLodChildren || gModelInfos[e->m_modelIndex]->m_fDrawDistance * g_bfc538 > 300.0f)
             (e)->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances;
         CEntity* l = e->m_lod;
@@ -987,7 +991,7 @@ struct RwRaster;
 // 2x2 RGBA texture of one colour (alpha 255), 4 bytes per pixel
 // 0x5d0bb0
 void Func_5d0bb0(unsigned char r, unsigned char g, unsigned char b) {
-    void* img = RwImageCreate(2, 2, 0x20);
+    RwImage* img = RwImageCreate(2, 2, 0x20);
     unsigned char* px = (unsigned char*)RwMalloc(0x10, 0);
     unsigned char gv = g, bv = b, av = 0xff;
     px[0] = r;
@@ -1006,16 +1010,16 @@ void Func_5d0bb0(unsigned char r, unsigned char g, unsigned char b) {
     px[7] = av;
     px[11] = av;
     px[15] = av;
-    *(unsigned char**)((char*)img + 0x14) = px;
-    *(int*)((char*)img + 0x10) = 8;
+    img->cpPixels = px;
+    img->stride = 8;
     int w, h, d, f;
-    RwImageFindRasterFormat((RwImage *)img, 4, &w, &h, &d, &f);
+    RwImageFindRasterFormat(img, 4, &w, &h, &d, &f);
     RwRaster* raster = RwRasterCreate(w, h, d, f);
-    RwRasterSetFromImage(raster, (RwImage *)img);
-    RwImageDestroy((RwImage *)img);
+    RwRasterSetFromImage(raster, img);
+    RwImageDestroy(img);
     RwFree(px);
-    unsigned char* tex = (unsigned char*)RwTextureCreate(raster);
-    tex[0x10] = 0x40;
+    RwTexture* tex = RwTextureCreate(raster);
+    tex->field_10 = 0x40;
 }
 // DATA\CARMODS.DAT: "link" pairs of linked upgrades, "mods" per vehicle (then hydraulics and stereo),
 // "wheel" classes
@@ -1049,18 +1053,18 @@ void LoadCarMods_5d0c70() {
             char* t = strtok(l, delims);
             if (t) {
                 int id = -1, n = 0;
-                CBaseModelInfo* veh = ModelByName_5d0(t, &id);
+                CVehicleModelInfo* veh = (CVehicleModelInfo*)ModelByName_5d0(t, &id);
                 t = strtok(0, delims);
                 while (t) {
                     ModelByName_5d0(t, &id)->SetupVehicleUpgradeFlags(t);
-                    *(short*)((char*)veh + 0x2d6 + n * 2) = (short)id;
+                    veh->m_anUpgrades[n] = (short)id;
                     n++;
                     t = strtok(0, delims);
                 }
                 ModelByName_5d0("hydralics", &id)->SetupVehicleUpgradeFlags("hydralics");
-                *(short*)((char*)veh + 0x2d6 + n * 2) = (short)id;
+                veh->m_anUpgrades[n] = (short)id;
                 ModelByName_5d0("stereo", &id)->SetupVehicleUpgradeFlags("stereo");
-                *(short*)((char*)veh + 0x2d8 + n * 2) = (short)id;
+                veh->m_anUpgrades[n + 1] = (short)id;
             }
         } else if (section == 3) {
             int cls, id = -1;
@@ -1433,21 +1437,21 @@ void Load2dEffect_5d2050(const char* l) {
                 v[i] = -1;
             sscanf(l, "%d %f %f %f %d %d %f %f %f %f %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d  %d "
                       "%d %d %d  %d %d %d %d",
-                   &id, &x, &y, &z, &type, (int*)((char*)fx + 0x10), &f8, &f3c, &f2c, (int*)((char*)fx + 0x30), &s5c, &s60, &a4,
+                   &id, &x, &y, &z, &type, (int*)((char*)fx + 0x10), &f8, &f3c, &f2c, &fx->u.t5.field_30, &s5c, &s60, &a4,
                    &i94, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
                    &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22], &v[23]);
-            ((char*)fx)[0x12] = (char)(int)f8;
-            ((char*)fx)[0x13] = (char)(int)f3c;
-            ((char*)fx)[0x2e] = (char)s60;
-            ((char*)fx)[0x16] = (char)v[0];
-            ((char*)fx)[0x15] = (char)s5c;
-            ((char*)fx)[0x14] = (char)(int)f2c;
-            ((char*)fx)[0x11] = (char)a4;
-            ((char*)fx)[0x2f] = (char)i94;
+            fx->u.t5.field_12 = (char)(int)f8;
+            fx->u.t5.field_13 = (char)(int)f3c;
+            fx->u.t5.field_2e = (char)s60;
+            fx->u.t5.field_16 = (char)v[0];
+            fx->u.t5.field_15 = (char)s5c;
+            fx->u.t5.field_14 = (char)(int)f2c;
+            fx->u.t5.field_11 = (char)a4;
+            fx->u.t5.field_2f = (char)i94;
             static const unsigned char off[23] = {0x17, 0x1a, 0x1b, 0x18, 0x19, 0x1c, 0x1d, 0x20, 0x21, 0x1e, 0x1f,
                                                   0x22, 0x25, 0x28, 0x2b, 0x23, 0x26, 0x29, 0x2c, 0x24, 0x27, 0x2a, 0x2d};
             for (int i = 0; i < 23; i++)
-                ((char*)fx)[off[i]] = (char)v[i + 1];
+                fx->u.t5.field_17[off[i] - 0x17] = (char)v[i + 1];
             break;
         }
         case 6: { // enter / exit
@@ -1969,8 +1973,8 @@ void Func_5d3b60() {
         p->size = 0x32;
         p->firstFree = -1;
         for (int i = 0; i < 0x32; i++) {
-            ((unsigned char*)p->flags)[i] |= 0x80;
-            ((unsigned char*)p->flags)[i] &= 0x80;
+            p->flags[i].free = 1; // was |= 0x80 on the byte (bit 7 is free)
+            p->flags[i].id = 0;   // was &= 0x80 on the byte (bits 0..6 are id)
         }
     }
     gVehicleStructPool = p;

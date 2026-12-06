@@ -681,15 +681,15 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 typedef void(__thiscall * CreateRwObject)(CEntity*);
                 ((CreateRwObject)(*(void***)e)[0x1c / 4])(e);
             } else {
-                char* m = (char*)e->m_rwObject->parent + 0x10;
+                RwMatrix* m = &e->m_rwObject->parent->modelling;
                 if (m) {
                     if (withDir) {
                         CVector dir = {gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam};
                         float mat[16];
                         gFx.Func_4a4ef0(mat, &pos, &dir);
-                        fx = gFxManager.Func_4b11a0(name, (RwMatrix_fx*)mat, (RwMatrix_fx*)m, gScriptParams[7].iParam != 0);
+                        fx = gFxManager.Func_4b11a0(name, (RwMatrix_fx*)mat, m, gScriptParams[7].iParam != 0);
                     } else
-                        fx = gFxManager.CreateFxSystemByName(name, &pos, (RwMatrix_fx*)m, gScriptParams[4].iParam != 0);
+                        fx = gFxManager.CreateFxSystemByName(name, &pos, m, gScriptParams[4].iParam != 0);
                 }
             }
             if (fx) {
@@ -859,7 +859,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(2);
             unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 4);
             if (i <= 0x3f)
-                *(int*)(((char(*)[0x40])&gSequences)[gOpenSequence] + 0x30) = gScriptParams[1].iParam;
+                gSequences[gOpenSequence].m_RepeatMode = gScriptParams[1].iParam;
             return 0;
         }
         case 0x663: { // (debug: label, value; ignored)
@@ -880,7 +880,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (!mi)
                 return 0;
             typedef char(__thiscall * GetType)(CBaseModelInfo*);
-            if (((GetType)(*(void***)mi)[0x10 / 4])(mi) == 6 && *(int*)((char*)mi + 0x24))
+            if (((GetType)(*(void***)mi)[0x10 / 4])(mi) == 6 && ((CVehicleModelInfo*)mi)->m_pPlateMaterial)
                 ((CVehicleModelInfo*)mi)->SetCustomCarPlateText(plate);
             return 0;
         }

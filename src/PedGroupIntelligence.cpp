@@ -1,7 +1,9 @@
 // units.txt row 0x614135-0x614eb0: ped group intelligence (group + 0x30), see include/PedGroup.h.
 #include "Common.h"
+#include "Wanted.h"
 #include "PedGroup.h"
 #include "Ped.h"
+#include "PlayerPed.h"
 #include "Task.h"
 #include "events/EventClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -116,14 +118,14 @@ void CPedGroupIntelligence::FlushTasks_614450() {
 // group: its leader is the player, or the event's source is in a group the player leads
 // 0x6144b0
 void CPedGroupIntelligence::ProcessIgnorePlayerGroup() {
-    if (!(((char*)FindPlayerWanted(-1))[0x1e] & 4)) // +0x1e flags
+    if (!(FindPlayerWanted(-1)->m_Flags & 4)) // +0x1e flags
         return;
     CPedGroup* g = group;
     if (m_CurrentEvent && (((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x4d)
         return;
     if (m_CurrentEvent && (((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x36)
         return;
-    if ((char*)g->membership.leader != (char*)FindPlayerPed(-1)) {
+    if (g->membership.leader != FindPlayerPed(-1)) {
         if (!m_CurrentEvent)
             return;
         CEntity* src = (((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetSourceEntity();
@@ -132,7 +134,7 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup() {
         CPedGroup* other = FindPedGroupOf((CPed*)src);
         if (!other)
             return;
-        if ((char*)other->membership.leader != (char*)FindPlayerPed(-1))
+        if (other->membership.leader != FindPlayerPed(-1))
             return;
     }
     if (!m_CurrentEvent)

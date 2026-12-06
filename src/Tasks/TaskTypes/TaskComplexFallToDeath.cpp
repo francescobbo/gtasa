@@ -40,13 +40,13 @@ bool CTaskComplexFallToDeath::MakeAbortable(CPed* param_2_, int param_3, CEvent*
         if (this->m_nAnimId != -1) {
             pvVar1 = GetAssociation(param_2->m_rwObject, (int)(this->m_nAnimId));
             if (pvVar1 != (void*)0x0) {
-                *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x1c) = -1e+03f;
+                pvVar1->blendDelta = -1e+03f;
             }
         }
         if (this->m_nAnimId1 != -1) {
             pvVar1 = GetAssociation(param_2->m_rwObject, (int)(this->m_nAnimId1));
             if (pvVar1 != (void*)0x0) {
-                *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x1c) = -1e+03f;
+                pvVar1->blendDelta = -1e+03f;
             }
         }
         return 1;

@@ -35,18 +35,18 @@ void RemoveAnimBlockRef(int i); // 0x4de160
 // Words of this: +0x10 float, +0x14..+0x1c position copied from pos (field_18 and field_1c are its y and z),
 // +0x20 the entity (a reference registered with it), +0x24..+0x34, +0x50, +0x54 floats set to 0.
 CTaskSimpleSwim::CTaskSimpleSwim(CVector* position, CPed* entity) {
-    int* w = (int*)this;
-    int* pos = (int*)position; // copied as three words
-    *(float*)&w[4] = g_8a1dc8;
-    w[2] = 0; // one word store over field_8, m_bAnimBlockRefAdded and m_nSwimState (raw form kept for the MATCH)
+    field_10 = g_8a1dc8;
+    field_8 = 0;
+    m_bAnimBlockRefAdded = 0;
+    m_nSwimState = 0;
     m_AnimID = 0xbf;
     field_14 = 0;
     field_18 = 0;
     field_1c = 0;
-    if (pos) {
-        w[5] = pos[0];
-        w[6] = pos[1];
-        w[7] = pos[2];
+    if (position) {
+        field_14 = position->x;
+        field_18 = position->y;
+        field_1c = position->z;
     }
     m_pPed = entity;
     m_fRotationX = 0;
@@ -71,7 +71,7 @@ int CTaskSimpleSwim::GetTaskType() { return 1304; }
 // The entity references (+0x38, then +0x20) are released before the CTaskSimple dtor runs.
 CTaskSimpleSwim::~CTaskSimpleSwim() {
     if (m_bAnimBlockRefAdded)
-        RemoveAnimBlockRef((*(int*)((char*)gAnimAssocGroups + 0x58c) - (intptr_t)gAnimBlocks) >> 5);
+        RemoveAnimBlockRef((gAnimAssocGroups[71].block - gAnimBlocks) >> 5); // group 71 = ANIM_GROUP_SWIM (gta-reversed)
     if (m_pEntity)
         m_pEntity->CleanUpOldReference((CEntity**)&m_pEntity);
     if (m_pPed)
@@ -527,9 +527,10 @@ bool CTaskSimpleSwim::MakeAbortable(CPed* p, int priority, CEvent* event) {
         if (ev->GetEventPriority() < 0x47) {
             if (ev->GetEventType() != 9)
                 return false;
-            if (!((char*)ev)[0x40])
+            CEventDamage* ed = (CEventDamage*)ev; // event type 9 = EVENT_DAMAGE (gta-reversed, by use)
+            if (!ed->response.field_8)
                 return false;
-            if (!((char*)ev)[0xc])
+            if (!ed->m_bAddToEventGroup)
                 return false;
         }
     }

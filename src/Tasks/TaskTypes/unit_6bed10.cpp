@@ -1365,16 +1365,15 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
     float* pe = ec ? &ec->pos.x : &e->m_placement.x;
     float* pp = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
     float d[3] = {pp[0] - pe[0], pp[1] - pe[1], pp[2] - pe[2]};
-    int* tbl = (int*)0x00b12818;
-    float* q = *(float**)(tbl[e->m_modelIndex] + 0x14);
+    CColModel* q = gModelInfos[e->m_modelIndex]->m_pColModel; // q[0..4] = m_vecMin.x, m_vecMin.y, m_vecMin.z, m_vecMax.x, m_vecMax.y
     this->m_HoldPosition.x = *(float*)0x8bbd74;
-    this->m_HoldPosition.y = -q[1] - (float)*(double*)0x8a1fc0;
-    this->m_HoldPosition.z = -q[2];
+    this->m_HoldPosition.y = -q->m_vecMin.y - (float)*(double*)0x8a1fc0;
+    this->m_HoldPosition.z = -q->m_vecMin.z;
     float local18 = d[2];
     double fv8 = 0.0;
     bool storeHeading = true;
-    if (q[3] <= q[4] * (float)*(double*)0x8a1f70) {
-        if (q[3] * (float)*(double*)0x8a1f70 < q[4]) {
+    if (q->m_vecMax.x <= q->m_vecMax.y * (float)*(double*)0x8a1f70) {
+        if (q->m_vecMax.x * (float)*(double*)0x8a1f70 < q->m_vecMax.y) {
             fv8 = __CIatan2() - *(double*)0x8a2448;
         } else {
             ec = e->m_matrix;
@@ -1436,16 +1435,16 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
     if (local18 <= fv2) {
         if (-fv2 <= local18) {
             *pf1c = 0.0f;
-            if (fv1 <= 0.0f) f3 = q[1] - (float)*(double*)0x8a2238;
-            else f3 = q[4] + (float)*(double*)0x8a2238;
+            if (fv1 <= 0.0f) f3 = q->m_vecMin.y - (float)*(double*)0x8a2238;
+            else f3 = q->m_vecMax.y + (float)*(double*)0x8a2238;
         } else {
-            *pf1c = q[0] - (float)*(double*)0x8a2238;
+            *pf1c = q->m_vecMin.x - (float)*(double*)0x8a2238;
         }
     } else {
-        *pf1c = q[3] + (float)*(double*)0x8a2238;
+        *pf1c = q->m_vecMax.x + (float)*(double*)0x8a2238;
     }
     this->m_PickUpPosition.y = f3;
-    this->m_PickUpPosition.z = q[2] + (float)*(double*)0x8a1dc0;
+    this->m_PickUpPosition.z = q->m_vecMin.z + (float)*(double*)0x8a1dc0;
     e = this->m_EntityToPickUp;
     if (e->m_matrix == 0) {
         ((CPlaceable*)e)->AllocateMatrix();

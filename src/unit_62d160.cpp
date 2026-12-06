@@ -25,6 +25,7 @@
 #include "Camera.h"
 #include "Event.h"
 #include "Matrix.h"
+#include "rw_min.h"
 #include <string.h>
 #include <stdio.h>
 #include "Dummy.h"
@@ -361,16 +362,16 @@ extern float g_945c5c_62d[15];     // 0x945c5c chance per counter value
 void Func_62de90() {
     if (!g_9e2630 || gTimeMs / 60000 == gPrevTimeInMs / 60000)
         return;
-    unsigned char* r = ((unsigned char*)gZoneInfos) + 0xa;
-    for (int i = 0; i < g_c2eff0; i++, r += 0x11) {
-        if (r[-9] > 10 || r[-10] > 10 || r[-8] > 10) {
-            int k = *r;
-            if (*r >= 0xe)
+    CZoneInfo* z = gZoneInfos;
+    for (int i = 0; i < g_c2eff0; i++, z++) {
+        if (z->GangStrength[1] > 10 || z->GangStrength[0] > 10 || z->GangStrength[2] > 10) {
+            int k = z->DealerStrength;
+            if (z->DealerStrength >= 0xe)
                 k = 0xe;
             float f = (float)(rand() / 32767.0);
             f = (1.0f - 0.0f) * f + 0.0f;
-            if (f < g_945c5c_62d[k] && *r < 0xf)
-                (*r)++;
+            if (f < g_945c5c_62d[k] && z->DealerStrength < 0xf)
+                z->DealerStrength++;
         }
     }
 }
@@ -967,7 +968,6 @@ float* CGangFollowerOffsets::Func_62f9b0(int x, int y) {
 // a random ped too far from centre (or flagged) is removed once unseen; near ones get a timer
 // 0x62fa50
 void Func_62fa50(CPed* ped, CVector* centre) {
-    char* b = (char*)ped;
     if (ped->IsPlayer())
         return;
     if (!ped->CanBeRemoved())
@@ -1252,9 +1252,9 @@ placed:
         float bestD;
         for (int i = pool->size; i;) {
             i--;
-            if (((unsigned char*)pool->flags)[i] & 0x80)
+            if (pool->flags[i].free)
                 continue;
-            CPed* o = (CPed*)(((char*)gPedPool->objects) + i * 0x7c4);
+            CPed* o = &pool->objects[i];
             if (!o || o == ped)
                 continue;
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -1363,7 +1363,7 @@ void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, 
 static void DeletePed_62d(CPed* ped) {
     WorldRemove((CEntity*)ped);
     void** vt = *(void***)ped;
-    ((void(__thiscall*)(void*, int))vt[0])(((char*)ped), 1);
+    ((void(__thiscall*)(void*, int))vt[0])(ped, 1);
 }
 
 // 0x630840
@@ -1402,7 +1402,7 @@ void* Func_630840(float* param_1, CEntity* param_2) {
     if (!Func_624980((CVector*)param_1, g_8a1f38_62d, 3, (CEntity**)nearby, true, true, true)) {
         for (int i = 0; i < 3; i++) {
             void* e = nearby[i];
-            if (e && e != (void*)param_2 && e != (char*)ped) {
+            if (e && e != (void*)param_2 && e != (void*)ped) {
                 blocked = true;
                 break;
             }
@@ -1560,10 +1560,10 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                 vm->right.y = rel.x;
                 vm->right.z = 0.0f;
                 veh->AutomobileSetup();                      // 0x6ddb50
-                ((void(__thiscall*)(void*, int))(*(void***)veh)[4])(((char*)veh), 0); // vtable +0x10
+                ((void(__thiscall*)(void*, int))(*(void***)veh)[4])(veh, 0); // vtable +0x10
                 RwObject* rw = veh->m_rwObject;
                 if (rw) {
-                    RwMatrix* rwm = (RwMatrix*)(*(char**)((char*)rw + 4) + 0x10);
+                    RwMatrix* rwm = &rw->parent->modelling;
                     if (vp->m_matrix)
                         vp->m_matrix->UpdateRwMatrix(rwm);
                     else
@@ -1571,7 +1571,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                 }
                 JoinCarWithRoadSystem(veh);
                 if (((CVehicle*)veh)->UsesSiren() && (DraftCall_00853e0c() & 1))
-                    ((char*)veh)[0x42d] |= 0x80;
+                    veh->m_vehicleLowerFlagBytes[1] |= 0x80;
                 WorldAdd((CEntity*)veh);
                 tier--;
             }
@@ -1629,7 +1629,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                         }
                         CPlayerPed* cur = FindPlayerPed(-1);
                         CTaskComplexKillPedOnFoot* kt = new CTaskComplexKillPedOnFoot((CPed*)cur, -1, 0, 0, 0, 2);
-                        *((unsigned char*)kt + 0xc) |= 0x30;
+                        kt->field_c |= 0x30;
                         CEventScriptCommand ev(3, kt, false);
                         p->m_intelligence->GetEventGroup()->Add(&ev, false);
                         (p->m_intelligence)->Process();
@@ -1849,9 +1849,9 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     ObjectPool<CPed>* pp = gPedPool;
     for (int i = pp->size; i;) {
         i--;
-        if (*(unsigned char*)&((unsigned char*)pp->flags)[i] & 0x80)
+        if (pp->flags[i].free)
             continue;
-        CEntity* o = (CEntity*)(((char*)pp->objects) + i * 0x7c4);
+        CEntity* o = &pp->objects[i];
         if (!o)
             continue;
         CVector* q = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -2194,7 +2194,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         CPed* a = AddPed(4, model1, &at, 1);
         if (!a)
             return underBudget;
-        SetClumpPluginInt((char*)a->m_rwObject, 0);
+        SetClumpPluginInt(a->m_rwObject, 0);
         if (!gModelInfos[model2]->m_pRwObject)
             return underBudget;
         at.x = p.x;
@@ -2252,7 +2252,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                 return underBudget;
             }
         }
-        SetClumpPluginInt((char*)b->m_rwObject, 0);
+        SetClumpPluginInt(b->m_rwObject, 0);
         return underBudget;
     }
     // count peds of the type, the first leading
@@ -2449,7 +2449,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         }
         if (i == 0)
             leader = ped;
-        SetClumpPluginInt((char*)ped->m_rwObject, 0);
+        SetClumpPluginInt(ped->m_rwObject, 0);
         if (next > count || count <= 1)
             return underBudget;
         i = next;
@@ -2562,7 +2562,7 @@ void Func_633c40(CEntity* e, CVector* player) {
     d.z = p->z - player->z;
     float dist = sqrtf(d.y * d.y + d.x * d.x + d.z * d.z);
     unsigned mi = (unsigned)e->m_modelIndex;
-    if (((char*)b)[0x13c] != 3) {
+    if (((CObject*)b)->m_objectType != 3) {
         CEntity* dummy = ((CObject*)b)->m_pDummyObject;
         float dd;
         if (dummy) {
@@ -2597,9 +2597,9 @@ void Func_633c40(CEntity* e, CVector* player) {
         if (!(dist > 25.0) || e->IsOnScreen()) {
             if (!(gTimeMs > ((CObject*)b)->m_removalTime)) {
                 RwObject* rw = e->m_rwObject;
-                if (!rw || *(char*)rw != 2 || !(((CObject*)b)->m_objectFlags & 0x400000))
+                if (!rw || rw->type != 2 || !(((CObject*)b)->m_objectFlags & 0x400000))
                     return;
-                if (GetClumpPluginInt(((char*)rw)) && e->IsVisibleOnScreen())
+                if (GetClumpPluginInt(rw) && e->IsVisibleOnScreen())
                     return;
             }
         }
@@ -2635,13 +2635,13 @@ void CreatePopulationAround() {
     CTask* t = ((CPed*)FindPlayerPed(0))->m_intelligence->GetTaskHold(0);
     if (t && t->GetTaskType() == 0x133) {
         CEntity* e = ((CTaskSimpleHoldEntity*)t)->m_pEntityToHold;
-        if ((*((unsigned char*)e + 0x36) & 7) == 4)
+        if (e->m_type == 4)
             held = e;
     }
     ObjectPool<CCutsceneObject>* op = gObjectPool;
     for (int i = op->size; i;) {
         i--;
-        if (*(unsigned char*)&((unsigned char*)op->flags)[i] & 0x80)
+        if (op->flags[i].free)
             continue;
         CEntity* e = (CEntity*)&((char*)op->objects)[i];
         if (e && e != held)
@@ -2668,7 +2668,7 @@ void Func_6340c0() {
     int first = slice * objects->size / 32;
     int last = (slice + 1) * objects->size / 32;
     for (int i = first; i < last; i++) {
-        if (!(((unsigned char*)objects->flags)[i] & 0x80) && &((char*)objects->objects)[i])
+        if (!objects->flags[i].free && &((char*)objects->objects)[i])
             Func_633c40((CEntity*)&((char*)objects->objects)[i], &player);
     }
     first = slice * dummies->size / 32;
@@ -2679,7 +2679,7 @@ void Func_6340c0() {
     }
     for (int i = peds->size; i;) {
         i--;
-        if (!(((unsigned char*)peds->flags)[i] & 0x80) && &((char*)peds->objects)[i])
+        if (!peds->flags[i].free && &((char*)peds->objects)[i])
             Func_62fa50((CPed*)&((char*)peds->objects)[i], &player);
     }
 }
@@ -2694,7 +2694,7 @@ void Func_634220() {
     int size = pool->size;
     int used = 0;
     for (int i = 0; i < size; i++)
-        if (!(((unsigned char*)pool->flags)[i] & 0x80))
+        if (!pool->flags[i].free)
             used++;
     if (size - used >= 8)
         return;
@@ -2702,7 +2702,7 @@ void Func_634220() {
     CPed* found = 0;
     for (int i = size; i;) {
         i--;
-        if ((((unsigned char*)pool->flags)[i] & 0x80))
+        if (pool->flags[i].free)
             continue;
         CPed* p = (CPed*)&((char*)pool->objects)[i];
         if (!p || !p->CanBeRemoved())
@@ -2993,12 +2993,12 @@ void Func_62fd70() {
     ObjectPool<CPed>* pp = gPedPool;
     for (int i = pp->size; i != 0;) {
         --i;
-        char* slot = (char*)((char*)pp->objects) + i * 0x7c4;
-        if (((unsigned char*)((unsigned char*)pp->flags))[i] & 0x80) continue;
+        CPed* slot = &pp->objects[i];
+        if (pp->flags[i].free) continue;
         if (slot == 0) continue;
-        CPed* ped = (CPed*)slot;
+        CPed* ped = slot;
         if (ped->CanBeRemoved()) {
-            WorldRemove((CEntity*)slot);
+            WorldRemove(slot);
             void** vt = *(void***)slot;
             ((void(__thiscall*)(void*, int))vt[0])(slot, 1);
         }

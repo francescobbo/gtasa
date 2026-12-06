@@ -184,9 +184,9 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
             this->field_a0->StopSoundAndForget();
         this->field_a0 = 0;
     }
-    CAEPedSpeechSlot* s = (CAEPedSpeechSlot*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c);
+    CAEPedSpeechSlot* s = &gSpeechSlots[this->m_speechSlot];
     if (s->ReservedForPedConversation) {
-        *(short*)s = 0;
+        s->Status = 0;
         s->SoundID = -1;
         s->SoundBankID = -1;
         s->GlobalContext = -1;
@@ -196,13 +196,13 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
         s->StartPlaybackTime = 0;
         *(short*)((char*)s + 0x19) = 0; // sic: one 16-bit store over ReservedForPedConversation and ReservedForPlayerConversation
         s->ForceAudible = 0;
-        (((char*)gSpeechSlots) + this->m_speechSlot * 0x1c)[0x19] = 1;
-        *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 4;
+        s->ReservedForPedConversation = 1;
+        s->Status = 4;
     } else {
         if (s->ReservedForPlayerConversation) {
             s->Reset();
-            (((char*)gSpeechSlots) + this->m_speechSlot * 0x1c)[0x1a] = 1;
-            *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 4;
+            s->ReservedForPlayerConversation = 1;
+            s->Status = 4;
         } else
             (s)->Reset();
     }
@@ -463,8 +463,8 @@ void SetUpConversation() {
     short* lines = ((short*)gConversationLines);
     for (int i = 0; i < 8; ++i)
         lines[i] = 0;
-    lines[0] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a44) ? 0xa5 : 0xa6;
-    lines[1] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a48) ? 0xa5 : 0xa6;
+    lines[0] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa5 : 0xa6;
+    lines[1] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa5 : 0xa6;
     int topic = RandomTrackIndex(1, 10);
     switch (topic) {
         case 1:
@@ -478,8 +478,8 @@ void SetUpConversation() {
             lines[4] = 0xa9;
             int reply = RandomTrackIndex(0, 2);
             lines[5] = reply == 0 ? 0xa2 : (reply == 1 ? 0xa1 : 0xa3);
-            lines[6] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a44) ? 0xa7 : 0xa8;
-            lines[7] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a48) ? 0xa7 : 0xa8;
+            lines[6] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa7 : 0xa8;
+            lines[7] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa7 : 0xa8;
             break;
         }
         case 5:
@@ -491,8 +491,8 @@ void SetUpConversation() {
             lines[2] = 0xa9;
             int reply = RandomTrackIndex(0, 2);
             lines[3] = reply == 0 ? 0xa2 : (reply == 1 ? 0xa1 : 0xa3);
-            lines[4] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a44) ? 0xa7 : 0xa8;
-            lines[5] = UsesAlternateGreeting_4ee880((CPed*)g_bf0a48) ? 0xa7 : 0xa8;
+            lines[4] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa7 : 0xa8;
+            lines[5] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa7 : 0xa8;
             break;
         }
         case 9:
@@ -713,8 +713,8 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     }
     this->field_a0 = AESoundManager.RequestNewSound(snd);
     if (this->field_a0) {
-        *(void**)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c + 8) = this->field_a0;
-        *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 5;
+        gSpeechSlots[this->m_speechSlot].Sound = this->field_a0;
+        gSpeechSlots[this->m_speechSlot].Status = 5;
         return;
     }
     ClearSlot_4ef(&gSpeechSlots[this->m_speechSlot]);
@@ -785,7 +785,7 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
         this->m_SoundID = m1;
         this->m_BankID = m1;
         if (g_bf0a1a) {
-            if (this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a48 + 0x294) && this->m_speechSlot == gConversationSlotFirst_bf0a40 || this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a44 + 0x294) && this->m_speechSlot == gConversationSlotSecond_bf0a3c)
+            if (this == &g_bf0a48->m_speechAudio && this->m_speechSlot == gConversationSlotFirst_bf0a40 || this == &g_bf0a44->m_speechAudio && this->m_speechSlot == gConversationSlotSecond_bf0a3c)
                 gSpeechSlots[this->m_speechSlot].Status = 4;
         } else if (g_bf0a17 && this == &g_bf0a38->m_speechAudio && gConversationSlotFirst_bf0a40 == this->m_speechSlot)
             gSpeechSlots[this->m_speechSlot].Status = 4;
@@ -834,7 +834,7 @@ bool RequestPlayerConversation(CPed* ped) {
         return false;
     if (ped->m_speechAudio.m_IsSpeechForScriptsDisabled || ped->m_speechAudio.m_IsSpeechDisabled)
         return false;
-    if (!FindPlayerPed(-1) || ((char*)FindPlayerPed(-1) + 0x294)[0x99] || ((char*)FindPlayerPed(-1) + 0x294)[0x9a] || g_bf0a1a || g_bf0a17 || ped->IsSpeaking())
+    if (!FindPlayerPed(-1) || ((CPed*)FindPlayerPed(-1))->m_speechAudio.m_IsSpeechDisabled || ((CPed*)FindPlayerPed(-1))->m_speechAudio.m_IsSpeechForScriptsDisabled || g_bf0a1a || g_bf0a17 || ped->IsSpeaking())
         return false;
     if (ReservePlayerConversationSpeechSlot()) {
         g_bf0a38 = ped;
@@ -1424,9 +1424,9 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
                 break;
             default:
                 if ((unsigned short)(s - 0x154) > 0x12) {
-                    if (this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a48 + 0x294))
+                    if (this == &g_bf0a48->m_speechAudio)
                         slot = gConversationSlotFirst_bf0a40;
-                    else if (this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a44 + 0x294))
+                    else if (this == &g_bf0a44->m_speechAudio)
                         slot = gConversationSlotSecond_bf0a3c;
                     if (slot != -1)
                         goto reserved;
@@ -1587,9 +1587,9 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
     } else if (gNumRequests > 0xf && gVehicleAudioRadioDriver)
         return -1;
     if (this->m_PedAudioType == 2) {
-        if (g_bf0a13 && !this->m_IsPlayingSpeech && (char*)this->m_Entity == (char*)FindPlayerPed(0))
+        if (g_bf0a13 && !this->m_IsPlayingSpeech && this->m_Entity == (CPed*)FindPlayerPed(0))
             return -1;
-        if ((char*)this->m_Entity != (char*)FindPlayerPed(0))
+        if (this->m_Entity != (CPed*)FindPlayerPed(0))
             return -1;
     }
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
@@ -1756,8 +1756,8 @@ int g_bf0ca8[0x168] = {};                 // 0xbf0ca8
 int g_bf1248 = 0;                         // 0xbf1248
 
 // Owned settings / state (original initial image).
-void* g_bf0a48 = 0;              // 0xbf0a48
-void* g_bf0a44 = 0;              // 0xbf0a44
+CPed* g_bf0a48 = 0;              // 0xbf0a48
+CPed* g_bf0a44 = 0;              // 0xbf0a44
 float gSpeech_9382c8 = 650.0f;   // 0x9382c8
 float gSpeech_9382cc = 10000.0f; // 0x9382cc
 float gSpeech_9382d0 = 600.0f;   // 0x9382d0

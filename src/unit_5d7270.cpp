@@ -6,6 +6,7 @@
 #include "Sprite2d.h"
 #include "Weapon.h"
 #include "WeaponEffectRecord.h"
+#include "CWeaponModelInfo.h"
 #include "RGBA.h"
 #include "DataGlobals.h"
 #include "RealTimeShadowManager.h"
@@ -2051,7 +2052,7 @@ void LoadWeaponData_5dbd50() {
             int g = 0;
             while (g < g_bc6120 && strcmp(group, CAnimManager::GetAnimGroupName(g)))
                 g++;
-            WeaponEffectRecord* r = (WeaponEffectRecord*)(gWeaponEffects_d162e8[0] + (g - 11) * 0x18);
+            WeaponEffectRecord* r = (WeaponEffectRecord*)gWeaponEffects_d162e8[0] + (g - 11);
             r->field_10 = (short)s1;
             r->field_0 = a;
             r->field_4 = b;
@@ -2068,7 +2069,7 @@ void LoadWeaponData_5dbd50() {
             continue;
         }
         if (model > 0)
-            *(int*)(((char*)gModelInfos[model]) + 0x24) = type;
+            ((CWeaponModelInfo*)gModelInfos[model])->m_weaponInfo = type; // the weapon type at +0x24 (CWeaponModelInfo)
     }
     FileClose(f);
 }
@@ -2301,45 +2302,50 @@ void LoadWeaponData_5dbd50();                // 0x5dbd50
 // 0x5dcf10
 void InitWeaponInfo() {
     for (int i = 0; i < 80; i++) {
-        int* p = (int*)((char*)(gWeaponInfos + i) + 4);
-        p[0] = 0;
-        *(short*)(p + 7) = 0;
-        p[1] = 0;
-        *(short*)((char*)p + 0x1e) = 0;
-        *(float*)&p[0xd] = 1.0f;
-        p[8] = 0;
-        *(float*)&p[0xe] = 1.0f;
-        p[9] = 0;
-        p[-1] = 0;
-        p[0xf] = 0;
-        p[2] = -1;
-        p[0x10] = 0;
-        p[3] = -1;
-        p[0x11] = 0;
-        p[4] = -1;
-        p[0x12] = 0;
-        p[6] = 0;
-        p[0x13] = 0;
-        p[10] = 0;
-        p[0x14] = 0;
-        p[0xb] = 1;
-        p[0x15] = 0;
-        p[0xc] = 0;
-        p[0x16] = 0;
-        p[5] = 0;
-        p[0x17] = 0;
-        p[0x1a] = 0x1040000;
-        p[0x18] = 0;
-        p[0x19] = 0;
+        CWeaponInfo* w = &gWeaponInfos[i];
+        w->m_fTargetRange = 0.0f;
+        w->clipSize = 0;
+        w->range = 0.0f;
+        w->m_nDamage = 0;
+        w->m_fAccuracy = 1.0f;
+        w->m_vecFireOffset.x = 0.0f;
+        w->m_fMoveSpeed = 1.0f;
+        w->m_vecFireOffset.y = 0.0f;
+        w->fireType = 0;
+        w->m_fAnimLoopStart = 0.0f;
+        w->model = -1;
+        w->m_fAnimLoopEnd = 0.0f;
+        w->model2 = -1;
+        w->m_fAnimLoopFire = 0.0f;
+        w->slot = -1;
+        w->m_fAnimLoop2Start = 0.0f;
+        w->animGroup = 0;
+        w->m_fAnimLoop2End = 0.0f;
+        w->m_vecFireOffset.z = 0.0f;
+        w->m_fAnimLoop2Fire = 0.0f;
+        w->m_nSkillLevel = 1;
+        w->m_fBreakoutTime = 0.0f;
+        w->m_nReqStatLevel = 0;
+        w->m_Speed = 0.0f;
+        w->flags = 0;
+        w->m_fRadius = 0.0f;
+        // the int 0x01040000 at +0x6c: m_nAimOffsetIndex (short) 0, m_nBaseCombo 4, m_nNumCombos 1
+        w->m_nAimOffsetIndex = 0;
+        w->m_nBaseCombo = 4;
+        w->m_nNumCombos = 1;
+        w->m_fLifespan = 0.0f;
+        w->m_fSpread = 0.0f;
     }
     for (int i = 0; i < 21; i++) {
-        int* p = (int*)(gWeaponEffects_d162e8[i] + 4);
-        p[-1] = 0;
-        p[0] = 0;
-        p[3] = 0;
-        p[1] = 0;
-        p[4] = 0;
-        p[2] = 0;
+        WeaponEffectRecord* r = (WeaponEffectRecord*)gWeaponEffects_d162e8[i];
+        r->field_0 = 0.0f;
+        r->field_4 = 0.0f;
+        r->field_10 = 0;
+        r->field_12 = 0;
+        r->field_8 = 0.0f;
+        r->field_14 = 0;
+        r->field_16 = 0;
+        r->field_c = 0.0f;
     }
     LoadWeaponData_5dbd50();
 }

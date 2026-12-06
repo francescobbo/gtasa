@@ -428,14 +428,14 @@ void CPlayerPed::RenderAimedAtPedMarker() {
 // move anim speed (player data +0x14): twice the 2d distance to target (at least 2), else by the
 // move state (+0x534: 4 -> 1, 6 -> 1.8, 7 -> 2.5, other 0); then 0x627780
 // Draft (0x628f80): is the aimed-at target out of reach or no longer valid. Approximate; not matched yet.
-float Func_76de70(CEntity* a, char* b);  // 0x76de70
+float Func_76de70(CEntity* a, CEntity* b);  // 0x76de70
 int Func_4a3410(CEntity* e);                     // 0x4a3410 the glass's alpha
 bool IsGlassBreakable(CEntity* e);                        // 0x4a3130
 
 // 0x628f80
 bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     if (!target->m_flagBits.bit7) return true;
-    float scale = Func_76de70(target, (char*)w);
+    float scale = Func_76de70(target, (CEntity*)w);
     CPed* tp = (CPed*)target;
     CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
     CVector* q = tp->m_matrix ? &tp->m_matrix->pos : (CVector*)&tp->m_placement;
@@ -472,8 +472,8 @@ void CPed::Func_6290b0() {
         }
         if (((CPed*)ped)->field_478 & 0x10) continue;
         CPedIntelligence* pedGroup = ((CPed*)ped)->m_intelligence;
-        CTask* task = pedGroup->Func_61d280(0x38f);
-        if (task && *(CPed**)((char*)task + 0xc) == this) continue;
+        CTaskComplexSmartFleeEntity* task = (CTaskComplexSmartFleeEntity*)pedGroup->Func_61d280(0x38f);
+        if (task && task->m_fleeFrom == this) continue;
         CEvent* ev = pedGroup->GetEventGroup()->GetEventOfType(0x20);
         if (ev) {
             void** vt = *(void***)ev;
@@ -1437,7 +1437,7 @@ void CPed::AcquireTarget() {
         float dx = tp[0] - sp[0];
         float dy = tp[1] - sp[1];
         float dist = sqrtf(dx * dx + dy * dy);
-        float lim = Func_76de70(target, (char*)p) * range;
+        float lim = Func_76de70(target, p) * range;
         if (dist > lim) {
             target->CleanUpOldReference(slot);
             *slot = 0;

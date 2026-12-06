@@ -39,23 +39,22 @@ extern void* gDraftVtable_8b1cf4[]; // 0x8b1cf4
 void AddEntityToIplRange(int, int);   // 0x404da0
 
 // 0x5b5910
-unsigned int* CDummyObject::Func_5b5910(CEntity* param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
+CDummyObject* CDummyObject::Func_5b5910(CEntity* param_2) {
     try {
         unsigned char bVar1;
 
-        ((CDummy*)(param_1))->CDummy::CDummy();
-        *param_1 = (uintptr_t)gDraftVtable_8b1cf4;
-        ((CEntity*)((intptr_t)param_1))->CEntity::SetModelIndexNoCreate((int)((int)param_2->m_modelIndex));
+        ((CDummy*)this)->CDummy::CDummy();
+        *(uintptr_t*)this = (uintptr_t)gDraftVtable_8b1cf4; // raw vtable word store (the one cast left)
+        ((CEntity*)this)->CEntity::SetModelIndexNoCreate((int)((int)param_2->m_modelIndex));
         if ((intptr_t)param_2->m_rwObject != 0) {
-            ((CEntity*)((int*)param_1))->AttachToRwObject(param_2->m_rwObject, true);
+            ((CEntity*)this)->AttachToRwObject(param_2->m_rwObject, true);
         }
         ((param_2))->DetachFromRwObject();
         bVar1 = (unsigned char)param_2->m_IplIndex;
         m_IplIndex = bVar1;
         m_areaCode = param_2->m_areaCode;
-        AddEntityToIplRange((int)((unsigned int)bVar1), (int)((intptr_t)param_1));
-        return param_1;
+        AddEntityToIplRange((int)((unsigned int)bVar1), (int)((intptr_t)this));
+        return this;
     } catch (...) {
         gta_missing_at(0x889e98, "unwritten exception cleanup for 0x5b5910");
     }

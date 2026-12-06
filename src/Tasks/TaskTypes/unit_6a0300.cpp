@@ -100,14 +100,15 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
     if (!m_bScanForStuff) return;
     CMatrixLink* tgt = ped->m_matrix;
     CVector* src = tgt ? &tgt->pos : ped->m_placement.GetPos();
-    int ptrA = 0, ptrB = 0;
+    InteriorInfo_t* ptrA = 0;
+    int ptrB = 0;
     float d = 0.0f;
     bool ok = m_CurrIntGrp->FindClosestInteriorInfo(-1, src->x, src->y, src->z, 2.0f, (char**)&ptrA, &ptrB, &d);
-    if (!ok || (intptr_t)m_CurrIntInfo == ptrA) return;
-    unsigned char kind = *(unsigned char*)ptrA;
+    if (!ok || m_CurrIntInfo == ptrA) return;
+    unsigned char kind = ptrA->type;
     if (kind == 8) {
         if (RandomRange(0, 100) > 50) {
-            CEventInteriorUseInfo e((InteriorInfo_t*)(intptr_t)ptrA, (Interior_c*)(intptr_t)ptrB, 0, false);
+            CEventInteriorUseInfo e(ptrA, (Interior_c*)(intptr_t)ptrB, 0, false);
             ped->GetIntelligence()->GetEventGroup()->Add(&e, false);
         } else {
             void* t = TaskNew_6a14f0(0x60);
@@ -115,11 +116,11 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
         }
     } else if (kind == 9) {
         if (RandomRange(0, 100) > 80) {
-            CEventInteriorUseInfo e((InteriorInfo_t*)(intptr_t)ptrA, (Interior_c*)(intptr_t)ptrB, 0, false);
+            CEventInteriorUseInfo e(ptrA, (Interior_c*)(intptr_t)ptrB, 0, false);
             ped->GetIntelligence()->GetEventGroup()->Add(&e, false);
         }
     }
-    m_CurrIntInfo = (InteriorInfo_t*)(intptr_t)ptrA;
+    m_CurrIntInfo = ptrA;
 }
 
 // 0x6a09d0
@@ -177,18 +178,17 @@ CTask* CTaskInteriorGoToInfo::CreateNextSubTask(CPed* ped) {
     if (type != 0x38a) {
         if (sub->GetTaskType() != 0x384) return 0;
     }
-    int* src = (int*)m_IntInfo;
-    float tuple[3] = {*(float*)&src[1], *(float*)&src[2], *(float*)&src[3]};
+    CVector tuple = m_IntInfo->pos;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
-    float dx = p->x - tuple[0];
-    float dy = p->y - tuple[1];
+    float dx = p->x - tuple.x;
+    float dy = p->y - tuple.y;
     float dist2 = dx * dx + dy * dy;
     if (dist2 <= 0.04f) {
-        float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(*(float*)&src[4], *(float*)&src[5], 0.0f, 0.0f));
+        float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(m_IntInfo->dir.x, m_IntInfo->dir.y, 0.0f, 0.0f));
         return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
     }
-    int t[3] = {src[1], src[2], src[3]};
-    return new CTaskComplexFollowNodeRoute(4, (CVector*)t, 0.2f, 3.0f, 2.0f, 0, -1, 1);
+    CVector t = m_IntInfo->pos;
+    return new CTaskComplexFollowNodeRoute(4, &t, 0.2f, 3.0f, 2.0f, 0, -1, 1);
 }
 
 // 0x6a0de0
@@ -304,8 +304,11 @@ bool CTaskInteriorLieInBed::MakeAbortable(CPed* ped, int b, CEvent* c) {
             m_Anim = 0;
         }
         CPedIntelligence* intel = ped->m_intelligence; // CPed::m_intelligence
-        *(unsigned short*)((char*)intel + 0x244) = 1;
-        *(unsigned char*)((char*)intel + 0x246) = 0;
+        // intel +0x244 / +0x246 = the acquaintance scanner's flags at +0xc, +0xd, +0xe (event scanner +0xac)
+        CPedAcquaintanceScanner& acq = intel->m_eventScanner.m_pedAcquaintanceScanner;
+        acq.m_bScanAllowedScriptPed = 1;
+        acq.m_bScanAllowedInVehicle = 0;
+        acq.m_bScanAllowedScriptedTask = 0;
         return true;
     }
     m_TaskAborting = 1;
@@ -612,7 +615,6 @@ extern CPathNode* gPathNodes[];// 0x9e7294 (ThePaths +0x804): the path nodes per
 extern double g_8a1ed8;         // 0x8a1ed8 the node coordinate scale
 CTask* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
     if (m_IntInfo == 0) return 0;
-    int* src = (int*)m_IntInfo;
     if (m_bDoInstantly == 0) {
         Interior_c* interior = g_interiorMan.GetPedsInterior(p);
         if (interior != m_Int) {
@@ -624,12 +626,12 @@ CTask* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
             o->m_StartNode = interior->field_3f0;
             return o;
         }
-        int t[3] = {src[1], src[2], src[3]};
-        return new CTaskSimpleGoToPoint(4, (CVector*)t, 0.2f, false, false);
+        CVector t = m_IntInfo->pos;
+        return new CTaskSimpleGoToPoint(4, &t, 0.2f, false, false);
     }
-    int pos[3] = {src[1], src[2], src[3]};
-    float angle = GetRadianAngleBetweenPoints_54cae0(*(float*)&src[4], *(float*)&src[5], 0.0f, 0.0f);
-    ((CPlaceable*)p)->SetPosnV((CVector*)pos);
+    CVector pos = m_IntInfo->pos;
+    float angle = GetRadianAngleBetweenPoints_54cae0(m_IntInfo->dir.x, m_IntInfo->dir.y, 0.0f, 0.0f);
+    ((CPlaceable*)p)->SetPosnV(&pos);
     float heading = LimitAngle(angle);
     p->m_fAimingRotation = heading;
     p->m_fCurrentRotation = heading;
@@ -675,10 +677,10 @@ CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
             if (g_interiorMan.AreAnimsLoaded(1)) {
                 // asm 0x6a2088: ecx = [[this + 0x10] + 0xc], i.e. the group of the task's interior (field_10); the old
                 // reading passed the address of the interior manager as the group
-                int ped = ((Interior_c*)field_10)->m_pGroup->GetPed(0);
-                int* task = *(int**)(*(int*)(ped + 0x47c) + 0x14);
-                if (((CTask*)task)->GetTaskType() == 0x57d) {
-                    ((char*)task)[0xc] = 1;
+                CPed* ped = (CPed*)((Interior_c*)field_10)->m_pGroup->GetPed(0);
+                CTask* task = ped->m_intelligence->m_TaskMgr.primary[4];
+                if (task->GetTaskType() == 0x57d) {
+                    ((CTaskInteriorShopKeeper*)task)->field_c = 1;
                     p->Say(0xbd, 0, 1.0f, 0, 0, 0);
                     CTaskComplexSequence* seq = new CTaskComplexSequence();
                     seq->AddTask(new CTaskSimpleRunAnim(0x56, 0x146, g_8a24b8, 0));
@@ -1044,14 +1046,14 @@ tail:
         if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 1000) > 0x3d4) {
             InteriorGroup_c* node = g_interiorMan.GetPedsInteriorGroup(ped);
             if (node) {
-                char* found = 0;
+                InteriorInfo_t* found = 0;
                 int a = 0;
                 float c;
                 CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                node->FindClosestInteriorInfo(0, pp->x, pp->y, pp->z, g_8a1f80, &found, &a, &c);
+                node->FindClosestInteriorInfo(0, pp->x, pp->y, pp->z, g_8a1f80, (char**)&found, &a, &c);
                 if (found) {
                     int time = RandomRange(10000, 20000);
-                    gIkMgr.Func_636750("TaskSitInChair", ped, 0, time, -1, (CVector*)(found + 4), false, g_8a1f3c, 500, 3, 0);
+                    gIkMgr.Func_636750("TaskSitInChair", ped, 0, time, -1, &found->pos, false, g_8a1f3c, 500, 3, 0);
                     return false;
                 }
             }

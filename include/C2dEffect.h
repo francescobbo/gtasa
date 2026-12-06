@@ -65,6 +65,20 @@ public:
             float f30;
             char b34;
         } t10;
+        struct { // type 5, no name yet (Load2dEffect_5d2050). +0x10 is scanned as an int by sscanf (not modelled:
+                 // that int overlaps +0x11..+0x13)
+            char field_10;
+            char field_11;
+            char field_12;
+            char field_13;
+            char field_14;
+            char field_15;
+            char field_16;
+            char field_17[0x17]; // +0x17..+0x2d
+            char field_2e;
+            char field_2f;
+            int field_30;        // +0x30
+        } t5;
     } u;
 };
 typedef char C2dEffect_size_check[sizeof(C2dEffect) == 0x40 || sizeof(void*) != 4 ? 1 : -1];

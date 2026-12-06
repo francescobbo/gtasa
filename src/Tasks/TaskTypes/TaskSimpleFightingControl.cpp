@@ -4,6 +4,7 @@
 #include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
+#include "PedStats.h"
 #include "PedIntelligence.h"
 #include "General.h"
 #include <stdlib.h>
@@ -104,7 +105,7 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed* p) {
         return true;
     float skill = (float)(unsigned char)ped->m_nWeaponShootingRate;
     if (ped->m_createdBy != 2 && ped->m_pedType != 6 && (unsigned char)ped->m_nWeaponShootingRate == 0x28)
-        skill = (float)*(unsigned short*)(ped->m_pedStats + 0x30);
+        skill = (float)((CPedStat*)ped->m_pedStats)->m_flags;
     ped->Func_604fc0();
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     if (!tm->GetTaskSecondary(0)) {

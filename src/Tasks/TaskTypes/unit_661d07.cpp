@@ -17,6 +17,7 @@
 #include "PlayerPed.h"
 #include "Vehicle.h"
 #include "Automobile.h"
+#include "Bike.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "LineUp.h"
 #include "PedIntelligence.h"
@@ -80,7 +81,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             CVehicle* veh = m_Car;
             if (!veh)
                 break;
-            ((char*)veh)[0x485] -= (char)field_28;
+            veh->m_nNumGettingIn -= (char)field_28;
             field_28 = 0;
             m_Car->ClearGettingInFlags(m_DoorFlagsSet);
             m_DoorFlagsSet = 0;
@@ -206,7 +207,7 @@ bool Func_6753b0(void* veh, int doorA, int doorB);     // 0x6753b0 either door m
 bool Func_6754b0(CVehicle* veh, int door);             // 0x6754b0
 bool Func_675590(CVehicle* veh, int door);             // 0x675590
 bool Func_675530(CVehicle* veh, int door);            // 0x675530 the door is usable
-bool Func_675680(void* veh, int door, CPed* ped);      // 0x675680 the seat behind the door is taken (ped unused)
+bool Func_675680(CVehicle* veh, int door, CPed* ped);  // 0x675680 the seat behind the door is taken (ped unused)
 CPed* Func_675780(CVehicle* veh, int door);           // 0x675780 the ped in that seat
 int Func_675820(CVehicle* veh, CPed* ped);             // 0x675820 the ped's seat
 int Func_675900(CVehicle* veh, int door);         // 0x675900 seat index for the door
@@ -286,11 +287,11 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
         case 0x33d:
             return CreateSubTask(0x516, ped);
         case 0x320: {
-            CTask* st = m_pSubTask;
-            if (!((char*)st)[0x49])
+            CTaskComplexGoToCarDoorAndStandStill* st = (CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask;
+            if (!st->field_49)
                 return CreateSubTask(0x516, ped);
-            m_TargetDoor = *(int*)((char*)st + 0x34);
-            this->m_TargetDoorPos = *(CVector*)((char*)st + 0x38);
+            m_TargetDoor = st->m_TargetDoor;
+            this->m_TargetDoorPos = st->m_TargetPt;
             field_18 = ComputeTargetDoorOppositeToFlag();
             if (Func_6753b0(m_Car, m_TargetDoor, field_18)) {
                 if (ped->IsPlayer()) {
@@ -329,7 +330,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
             return CreateSubTask(0x321, ped);
         case 0x323:
             if (m_Car && 0.0f <= m_CruiseSpeed)
-                ((char*)m_Car)[0x3d0] = (char)(int)m_CruiseSpeed;
+                m_Car->m_autoPilot.m_nCruiseSpeed = (char)(int)m_CruiseSpeed;
             return CreateSubTask(0xcb, ped);
         case 0x331:
             Func_675c90(m_Car, (void*)field_40, ped);
@@ -491,10 +492,10 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
 }
 
 // for src/Tasks/TaskTypes/unit_661d07.cpp (headers as src/Tasks/TaskTypes/unit_667c00.cpp; also <stdlib.h>)
-bool Func_6754f0(void* veh, int door);            // 0x6754f0 the door is free
-char Func_675570(void* veh, int door, CPed* ped); // 0x675570
-bool Func_675620(void* veh, int door, CPed* ped); // 0x675620 (always false)
-bool Func_675680(void* veh, int door, CPed* ped); // 0x675680 the door's seat is taken
+bool Func_6754f0(CVehicle* veh, int door);            // 0x6754f0 the door is free
+char Func_675570(CVehicle* veh, int door, CPed* ped); // 0x675570
+bool Func_675620(CVehicle* veh, int door, CPed* ped); // 0x675620 (always false)
+bool Func_675680(CVehicle* veh, int door, CPed* ped); // 0x675680 the door's seat is taken
 CPed* Func_675780(CVehicle* veh, int door);      // 0x675780 the ped in the door's seat
 int Func_675900(CVehicle* veh, int door);    // 0x675900 seat index or -1
 bool Func_675530(CVehicle* veh, int door);       // 0x675530 the door is usable
@@ -555,10 +556,10 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
     veh = m_Car;
     if (veh->m_nVehicleType != 9 && veh->m_nVehicleSubType != 2) {
         // cars
-        if (Func_6754f0(((char*)veh), m_TargetDoor)) {
+        if (Func_6754f0(veh, m_TargetDoor)) {
             if (!Func_675570(m_Car, m_TargetDoor, ped))
                 res = CreateSubTask(0x323, ped);
-            else if (!flag_10_1 && !flag_10_2 && *(unsigned char*)((char*)(m_Car)->m_pHandlingData + 0xde) + 0x58 == 0x6b && m_TargetDoor == 10 && !(intptr_t)(m_Car)->m_driver)
+            else if (!flag_10_1 && !flag_10_2 && m_Car->m_pHandling->m_nAnimGroup + 0x58 == 0x6b && m_TargetDoor == 10 && !(intptr_t)(m_Car)->m_driver)
                 res = CreateSubTask(0x327, ped);
             else
                 res = CreateSubTask(0x322, ped);
@@ -612,7 +613,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
         goto tail;
     }
     // bikes and quads
-    if (Func_675680(((char*)veh), m_TargetDoor, ped)) {
+    if (Func_675680(veh, m_TargetDoor, ped)) {
         occupant = Func_675780(m_Car, m_TargetDoor);
         if (occupant)
             ((CEntity*)occupant)->RegisterReference((CEntity**)&occupant);
@@ -643,7 +644,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
         CMatrix* m = veh->m_matrix;
         if (m->right.z < 0.5f && -0.5f < m->right.z && 0.0f < m->at.z) {
             res = CreateSubTask(0x327, ped);
-            *((unsigned char*)m_Car + 0x614) |= 8;
+            ((CBike*)m_Car)->m_bikeFlags |= 8;
         } else
             res = CreateSubTask(0x324, ped);
         goto tail;
@@ -652,9 +653,9 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
 tail:
     veh = m_Car;
     if (!(veh->m_vehicleFlagBytes[1] & 2)) {
-        for (int off = 0x464; off < 0x484; off += 4)
-            if (*(CPed**)((char*)m_Car + off))
-                LookAt_6637(*(CPed**)((char*)m_Car + off), ped);
+        for (int i = 0; i < 8; ++i)
+            if (m_Car->m_passengers[i])
+                LookAt_6637(m_Car->m_passengers[i], ped);
         if (m_Car->m_driver)
             LookAt_6637(m_Car->m_driver, ped);
     }

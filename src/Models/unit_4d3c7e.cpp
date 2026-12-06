@@ -12,8 +12,10 @@
 #include "AnimBlendAssocGroup.h"
 #include "RwD3D9Raster.h"
 #include "rw_api.h"
+#include "RpAtomic.h"
+#include "CQuadVertex.h"
+#include "RwResEntry.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-int Func_8361d0(int, int, int, int); // 0x8361d0
 extern int g_b26098;                 // 0xb26098
 int GetModelInfoByName(int, int);    // 0x4cf9a0
 
@@ -112,38 +114,39 @@ long CreateIndexBuffer_764880(int n, int unused, void** out); // 0x764880
 // 0x4d3d10
 bool Func_4d3d10(int n, void** out) { return CreateIndexBuffer_764880(n, 0x65, out) >= 0; }
 
-void Func_7831d0_4d3(void* geometry);                             // 0x7831d0
-void ReleaseIndexBuffer(void* ib);                                // 0x764fd0
+void Func_7831d0_4d3(RpGeometry* geometry);                        // 0x7831d0
+void ReleaseIndexBuffer(IDirect3DIndexBuffer9* ib);               // 0x764fd0 (D3DResourceSystem.cpp)
 void Func_82f460_4d3(void* p);                                    // 0x82f460
 void Func_82a320_4d3(void* vb);                                   // 0x82a320
-void Func_829ee0_4d3(int stride, int size, void* vb, int offset); // 0x829ee0
-struct RxD3D9ResEntryHeader;
+void Func_829ee0_4d3(int stride, int size, void* vb, unsigned offset); // 0x829ee0
 // resource entry destroy callback (instanced mesh): the owner (geometry, or an atomic's geometry)
 // told unless locked, then the index buffer, +0x4c and the two vertex streams (+0x28, 0x10 each:
-// buffer, offset, stride, managed +0xa, dynamic +0xb) released
+// buffer, offset, stride, managed +0xa, dynamic +0xb) released. The argument is the RW entry itself
+// (the header is at +0x18), so the RW base fields (owner at +0xc) are read from it.
 // 0x4d3d30
-void Func_4d3d30(RxD3D9ResEntryHeader* res) {
-    char* owner = *(char**)((char*)res + 0xc);
-    if (owner && *owner != -1) {
+void Func_4d3d30(RwResEntry* res) {
+    RwObject* owner = res->owner;
+    if (owner && owner->type != 0xff) {
         for (unsigned i = 0; i < 2; i++) {
-            if (!((char*)res)[0x36 + i * 0x10]) {
-                if (*owner != 8) {
-                    if (*owner != 1)
+            if (!res->header.vertexStream[i].managed) {
+                RpGeometry* geom = (RpGeometry*)owner;
+                if (owner->type != 8) {
+                    if (owner->type != 1)
                         break;
-                    owner = *(char**)(owner + 0x18);
+                    geom = ((RpAtomic*)owner)->geometry;
                 }
-                Func_7831d0_4d3(owner);
+                Func_7831d0_4d3(geom);
                 break;
             }
         }
     }
-    if (*(void**)((char*)res + 0x20)) {
-        ReleaseIndexBuffer(*(void**)((char*)res + 0x20));
-        *(void**)((char*)res + 0x20) = 0;
+    if (res->header.indexBuffer) {
+        ReleaseIndexBuffer((IDirect3DIndexBuffer9*)res->header.indexBuffer);
+        res->header.indexBuffer = 0;
     }
-    if (*(void**)((char*)res + 0x4c)) {
-        Func_82f460_4d3(*(void**)((char*)res + 0x4c));
-        *(void**)((char*)res + 0x4c) = 0;
+    if (res->header.vertexDeclaration) {
+        Func_82f460_4d3(res->header.vertexDeclaration);
+        res->header.vertexDeclaration = 0;
     }
     for (int i = 0; i < 2; i++) {
         int* v = (int*)((char*)res + 0x2c + i * 0x10);
@@ -152,7 +155,7 @@ void Func_4d3d30(RxD3D9ResEntryHeader* res) {
                 if (!v[0] && !*((char*)v + 0xb))
                     Func_82a320_4d3((void*)v[-1]);
             } else
-                Func_829ee0_4d3(v[1], *(int*)((char*)res + 0x54) * v[1], (void*)v[-1], v[0]);
+                Func_829ee0_4d3(v[1], res->header.totalNumVertex * v[1], (void*)v[-1], v[0]);
             v[-1] = 0;
         }
         v[0] = 0;
@@ -434,7 +437,7 @@ static IDirect3DSurface9* RasterSurface_4d4(CRaster* top) {
 // (0x4d4ee0); here they are static functions with ordinary arguments.
 extern CRaster* gDestRaster_bc60f4;                            // 0xbc60f4 the destination raster (camera or texture)
 extern DWORD gCaps_d284b4;                                     // 0xd284b4 StretchRect filter caps
-extern char gQuadVerts_bc5e80[4 * 0x1c];                       // 0xbc5e80 x, y, z, rhw, colour, u, v
+extern CQuadVertex gQuadVerts_bc5e80[4];                       // 0xbc5e80 x, y, z, rhw, colour, u, v
 int SetRenderTargetRaster_82e6e0(int i, CRaster* r);           // 0x82e6e0
 void SetRenderTarget_82a760(int i, void* surface);             // 0x82a760
 void SetDepthStencil_82a730(void* surface);                    // 0x82a730
@@ -454,14 +457,14 @@ static CRaster* TopRaster_4d4(CRaster* r) {
     return r;
 }
 static void SetVertex_4d4(int i, float x, float y, float u, float v) {
-    float* p = (float*)(gQuadVerts_bc5e80 + i * 0x1c);
-    p[0] = x;
-    p[1] = y;
-    p[2] = 0.0f;
-    p[3] = 1.0f;
-    *(int*)&p[4] = -1;
-    p[5] = u;
-    p[6] = v;
+    CQuadVertex* p = &gQuadVerts_bc5e80[i];
+    p->x = x;
+    p->y = y;
+    p->z = 0.0f;
+    p->rhw = 1.0f;
+    p->colour = 0xffffffff;
+    p->u = u;
+    p->v = v;
 }
 // draws the source raster as a textured quad into the destination (the rect's size with scaled,
 // else the source's), or StretchRect's it when the destination isn't a camera raster
@@ -775,15 +778,15 @@ int CreateTextureRaster(CRaster* r, CRasterExt* ext) {
         if ((fmt & 0xf00) != 0x600 && (fmt & 0xf00) != 0x500)
             return 0;
         if (!gPaletteFreeList)
-            gPaletteFreeList = (void*)Func_8361d0(0x404, 0x40, 4, 0x30411);
-        ext->palette = RWALLOC(gPaletteFreeList);
+            gPaletteFreeList = Func_8361d0(0x404, 0x40, 4, 0x30411);
+        ext->palette = (CRasterPalette*)RWALLOC(gPaletteFreeList);
         if (ext->palette) {
             unsigned id;
             if (gFreeIdCount)
                 id = gFreeIds[--gFreeIdCount];
             else
                 id = gNextPaletteId++;
-            *(unsigned*)((char*)ext->palette + 0x400) = id;
+            ext->palette->id = id;
         }
         ext->d3dFormat = D3DFMT_P8;
     }
@@ -803,7 +806,7 @@ int CreateTextureRaster(CRaster* r, CRasterExt* ext) {
         hr = CreatePooledTexture(r->width, r->height, levels, ext->d3dFormat, &ext->texture);
     if (FAILED(hr)) {
         if (ext->d3dFormat == D3DFMT_P8 && ext->palette) {
-            FreePaletteId((unsigned short)*(unsigned*)((char*)ext->palette + 0x400));
+            FreePaletteId((unsigned short)ext->palette->id);
             (*(void (**)(void*, void*))&gRwEngineInstance->memoryFree)(gPaletteFreeList, ext->palette);
             ext->palette = 0;
         }
@@ -872,7 +875,7 @@ int DestroyRaster_4d5b90(void* unused, CRaster* r) {
                 return 1;
             if (ext->palette) {
                 RemoveRasterFromList(r);
-                FreePaletteId((unsigned short)*(unsigned*)((char*)ext->palette + 0x400));
+                FreePaletteId((unsigned short)ext->palette->id);
                 (*(void (**)(void*, void*))&gRwEngineInstance->memoryFree)(gPaletteFreeList, ext->palette);
                 ext->palette = 0;
             } else if (ext->d3dFormat >= 0x46 && ext->d3dFormat <= 0x50)
@@ -1122,7 +1125,7 @@ int RestoreDefaultPoolRasters() {
                         hr = gDevice->CreateTexture(r->width, r->height, 1, D3DUSAGE_DEPTHSTENCIL, ext->d3dFormat, D3DPOOL_DEFAULT,
                                                     (IDirect3DTexture9**)&ext->texture, NULL);
                 } else if (ext->palette)
-                    hr = gDevice->SetPaletteEntries(*(UINT*)((char*)ext->palette + 0x400), (PALETTEENTRY*)ext->palette);
+                    hr = gDevice->SetPaletteEntries(ext->palette->id, ext->palette->entries);
                 break;
             case 5: {
                 if (ext->texture)
@@ -1555,8 +1558,8 @@ int PaletteUnlock_4d4720(void* unused, CRaster* r, int flags) {
             return 0;
     }
     if (r->privFlags & 0x10) {
-        char* pal = (char*)EXT(r)->palette;
-        gDevice->SetPaletteEntries(*(UINT*)(pal + 0x400), (PALETTEENTRY*)pal);
+        CRasterPalette* pal = EXT(r)->palette;
+        gDevice->SetPaletteEntries(pal->id, pal->entries);
     }
     r->privFlags &= 0xe7;
     r->palette = 0;
@@ -1685,14 +1688,14 @@ static int RasterClearRect_4d5000(RwRect* rect, unsigned colour) {
         do
             top = top->parent;
         while (top != top->parent);
-        unsigned char* pal = (unsigned char*)EXT(top)->palette + 2;
+        PALETTEENTRY* pal = EXT(top)->palette->entries;
         unsigned cr = colour & 0xff, cg = (colour >> 8) & 0xff;
         unsigned char best = 0;
         unsigned bestDist = 0xffffffff;
-        for (unsigned i = 0; i < 0x100; i++, pal += 4) {
-            int db = pal[0] - ((colour >> 16) & 0xff);
-            int da = pal[1] - (colour >> 24);
-            unsigned d = da * da + db * db + (pal[-1] - cg) * (pal[-1] - cg) + (pal[-2] - cr) * (pal[-2] - cr);
+        for (unsigned i = 0; i < 0x100; i++, pal++) {
+            int db = pal->peBlue - ((colour >> 16) & 0xff);
+            int da = pal->peFlags - (colour >> 24);
+            unsigned d = da * da + db * db + (pal->peGreen - cg) * (pal->peGreen - cg) + (pal->peRed - cr) * (pal->peRed - cr);
             if (d < bestDist) {
                 best = (unsigned char)i;
                 bestDist = d;

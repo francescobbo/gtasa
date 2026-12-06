@@ -230,7 +230,7 @@ void Font_736e80(unsigned char a);                                              
 void FontSetScale(float x, float y);                                            // 0x736c00
 void Font_736d70(float a);                                                     // 0x736d70
 void Font_736ef0(unsigned char a);                                                       // 0x736ef0
-void FontSetColor(unsigned c);                                                  // 0x736ca0
+void FontSetColor(CRGBA c);                                                     // 0x736ca0
 void Font_736d30(unsigned char a);                                                       // 0x736d30
 void PrintString(float x, float y, const char* c);                            // 0x738180
 void FontRender();                                                            // 0x737b80
@@ -281,7 +281,7 @@ void Func_765890(int a, int b, const char* c) {
     f8 = (float)gScreenW - ((float)gScreenW / (float)g_8a2a88) * (float)d_8a2370;
     Font_736d70(f8);
     Font_736ef0(1);
-    FontSetColor(*(unsigned*)::new (&tmpc) CRGBA(0xff, 0xd9, 0x6a, 0xff));
+    FontSetColor(*::new (&tmpc) CRGBA(0xff, 0xd9, 0x6a, 0xff));
     Font_736d30(1);
     const char* u = gText.Get(c);
     f8 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8a2370;

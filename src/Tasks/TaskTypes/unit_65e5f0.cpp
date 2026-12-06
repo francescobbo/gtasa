@@ -178,16 +178,16 @@ void CTaskComplexLeaveCar::Func_65f210(CPed* ped) {
     m_nDoorFlagsSet = d;
     m_pTargetVehicle->SetGettingOutFlags(d);
     m_nNumGettingInSet = 1;
-    (*((unsigned char*)m_pTargetVehicle + 0x485))++;
+    m_pTargetVehicle->m_nNumGettingIn++;
     CPed* driver = m_pTargetVehicle->m_driver;
     if (driver && !driver->IsPlayer() && ped == m_pTargetVehicle->m_driver && m_bSensibleLeaveCar) {
-        *((char*)m_pTargetVehicle + 0x3d0) = 0;
-        *((char*)m_pTargetVehicle + 0x3ba) = 0;
+        m_pTargetVehicle->m_autoPilot.m_nCruiseSpeed = 0;
+        m_pTargetVehicle->m_autoPilot.m_nCarMission = 0;
     }
     if (ped->IsPlayer()) {
         CVehicle* v = m_pTargetVehicle;
         if (ped == v->m_driver)
-            ((char*)v)[0x36] = ((char)v->m_typeStatus & 7) | 0x48;
+            v->m_typeStatus = ((char)v->m_typeStatus & 7) | 0x48;
     }
 }
 
@@ -494,18 +494,18 @@ void CTaskComplexCarDriveWander::SetUpCar() {
     if (!g_9e0c02) {
         JoinCarWithRoadSystem(v);
         v = m_Veh;
-        ((char*)v)[0x36] = ((char)v->m_typeStatus & 7) | 0x18;
-        ((char*)m_Veh)[0x3ba] = 1;
-        ((char*)m_Veh)[0x3d0] = (char)(int)m_CruiseSpeed;
+        v->m_typeStatus = ((char)v->m_typeStatus & 7) | 0x18;
+        m_Veh->m_autoPilot.m_nCarMission = 1;
+        m_Veh->m_autoPilot.m_nCruiseSpeed = (char)(int)m_CruiseSpeed;
         v = m_Veh;
         v->m_autoPilot.m_speed = (float)v->m_autoPilot.m_nCruiseSpeed;
-        ((char*)m_Veh)[0x3b9] = (char)m_CarDrivingStyle;
+        m_Veh->m_autoPilot.m_nCarDrivingStyle = (unsigned char)m_CarDrivingStyle;
     }
     v = m_Veh;
     if (!((char)v->m_vehicleLowerFlagBytes[1] & 2))
-        ((char*)v)[0x428] |= 0x10;
+        v->m_vehicleFlagBytes[0] |= 0x10;
     else
-        ((char*)v)[0x428] &= ~0x10;
+        v->m_vehicleFlagBytes[0] &= ~0x10;
     m_Veh->m_autoPilot.m_nTimeToStartMission = gTimeMs; // +0x3ac
 }
 
@@ -561,8 +561,8 @@ void CTaskComplexDriveToPoint::SetUpCar() {
     field_1f = (char)v->m_autoPilot.m_nCruiseSpeed;
     m_bIsCarSetUp = 1;
     if (0.0f < m_CruiseSpeed)
-        ((char*)v)[0x3d0] = (char)(int)m_CruiseSpeed;
-    (((char*)m_Veh))[0x3b9] = (char)m_CarDrivingStyle;
+        v->m_autoPilot.m_nCruiseSpeed = (char)(int)m_CruiseSpeed;
+    m_Veh->m_autoPilot.m_nCarDrivingStyle = (unsigned char)m_CarDrivingStyle;
     m_Veh->m_autoPilot.m_nTimeToStartMission = gTimeMs; // +0x3ac
 }
 

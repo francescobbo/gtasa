@@ -10,7 +10,8 @@ struct RpHAnimNodeInfo {
 };
 struct RtAnimInterpolator { // RW SDK; only what the game reads
     void* pCurrentAnim;           // +0x0 RtAnimAnimation*, destroyed by 0x762330
-    char pad_4[0x24 - 0x4];
+    char pad_4[0x20 - 0x4];
+    int field_20;                 // +0x20 read as int by 0x5bf730 (SDK member not named here)
     int maxInterpKeyFrameSize;    // +0x24 bytes per interpolated key frame (0x4e0cb0 indexes the frames with it)
     char pad_28[0x4c - 0x28];
     char interpKeyFrames[1];      // +0x4c the interpolated key frames start here (RW allocates them behind the struct)

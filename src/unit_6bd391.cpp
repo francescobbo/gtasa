@@ -224,7 +224,7 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
         if (ev < 0x2be) {
             if ((pedP->m_nPedFlags & 0x100) != 0 && pedP->m_pVehicle != 0) {
                 pedP->m_pVehicle->ChangeLawEnforcerState(1);
-                ((unsigned char*)t)[0x30] &= 0xfb;
+                t->field_30_b2 = 0;
                 unsigned x = t->m_Suspect->m_nPedFlags;
                 ((unsigned char*)t)[0x30] = (unsigned char)(((((x >> 8) & 0xff) << 3) ^ ((unsigned char*)t)[0x30]) & 8 ^ ((unsigned char*)t)[0x30]);
                 return t->Func_6b99d0(0x2d4, P);
@@ -238,7 +238,7 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
         return (CTask*)n;
     }
     if (ev == 0x2d4) {
-        ((unsigned char*)t)[0x30] |= 2;
+        t->field_30_b1 = 1;
         return new CTaskSimpleCarDrive((CVehicle*)(intptr_t)t->field_c, 0, 0);
     }
     if (ev != 0x44f)
@@ -262,7 +262,7 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
     }
     CVector toVeh = Diff_6bd391(Pos_6bd391(P), Pos_6bd391((CPlaceable*)(intptr_t)t->field_c));
     float d = toVeh.MagnitudeSqr();
-    if ((((unsigned char*)t)[0x30] & 1) == 0) {
+    if (!t->m_IsDriver) {
         HoldSub_6bd510(t);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
@@ -289,8 +289,8 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
     int iVar5 = t->field_c;
     if (iVar5 != 0 && *(int*)(iVar5 + 0x460) == 0 && *(char*)(iVar5 + 0x3ba) != 0)
         *(char*)(iVar5 + 0x3ba) = 0;
-    if ((((unsigned char*)t)[0x30] & 1) == 0 && (t->m_Cop == 0 || t->m_Cop->m_pedState == 0x37))
-        ((unsigned char*)t)[0x30] |= 1;
+    if (!t->m_IsDriver && (t->m_Cop == 0 || t->m_Cop->m_pedState == 0x37))
+        t->m_IsDriver = 1;
     iVar5 = VCall0((void*)t->m_pSubTask, 4);
     if (iVar5 < 0x391) {
         if (iVar5 == 0x390) {
@@ -305,17 +305,20 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
             return piVar6;
         }
         if (iVar5 == 0x2c5) {
-            unsigned char bVar1 = ((unsigned char*)t)[0x30];
-            if ((bVar1 & 2) == 0)
+            // the flag byte +0x30 read once, as the original's bVar1 (bits 0, 1, 2)
+            bool bit0 = t->m_IsDriver;
+            bool bit1 = t->field_30_b1;
+            bool bit2 = t->field_30_b2;
+            if (!bit1)
                 return piVar6;
-            if ((bVar1 & 1) == 0) {
+            if (!bit0) {
                 if (!VCall3(piVar6, 6, P, 1, 0))
                     return piVar6;
-                ((unsigned char*)t)[0x30] &= 0xfd;
+                t->field_30_b1 = 0;
                 return VCall1(t, 8, P);
             }
             if (t->field_18.set == 0) {
-                int wait = (bVar1 & 4) == 0 ? RandomRange(0, 0x4e2) + 0xfa : RandomRange(0, 2000) + 3000;
+                int wait = !bit2 ? RandomRange(0, 0x4e2) + 0xfa : RandomRange(0, 2000) + 3000;
                 t->field_18.length = wait;
                 t->field_18.start = gTimeMs;
                 t->field_18.set = 1;
@@ -333,7 +336,8 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
                     far = g_8a2228 < f;
                 }
                 if (far && VCall3(piVar6, 6, P, 1, 0)) {
-                    ((unsigned char*)t)[0x30] &= 0xf9;
+                    t->field_30_b1 = 0;
+                    t->field_30_b2 = 0;
                     t->field_18.set = 0;
                     ((unsigned char*)t)[0x30] = (unsigned char)(((((t->m_Suspect->m_nPedFlags >> 8) & 0xff) << 3) ^ ((unsigned char*)t)[0x30]) & 8 ^ ((unsigned char*)t)[0x30]);
                     return t->Func_6b99d0(0x2d4, P);
@@ -343,7 +347,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
                 return piVar6;
             if (!VCall3(piVar6, 6, P, 1, 0))
                 return piVar6;
-            ((unsigned char*)t)[0x30] &= 0xfd;
+            t->field_30_b1 = 0;
             t->field_18.set = 0;
             return VCall1(t, 8, P);
         }
@@ -353,7 +357,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
             ((unsigned char*)t)[0x30] = (unsigned char)(((unsigned char*)t)[0x30] ^ (((((t->m_Suspect->m_nPedFlags >> 8) & 0xff) << 3) ^ ((unsigned char*)t)[0x30]) & 8));
             return t->Func_6b99d0(0x2d4, P);
         }
-        if ((((unsigned char*)t)[0x30] & 2) == 0)
+        if (!t->field_30_b1)
             return piVar6;
         if (!VCall3(piVar6, 6, P, 1, 0))
             return piVar6;
@@ -369,7 +373,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
     iVar5 = (intptr_t)t->m_Suspect->m_pVehicle;
     if (iVar5 == 0 || iVar5 == t->field_c || t->field_c == 0)
         return piVar6;
-    if ((((unsigned char*)t)[0x30] & 1) == 0)
+    if (!t->m_IsDriver)
         return piVar6;
     if (*(float*)(t->field_c + 0x4c0) <= 0.0f || *(int*)(t->field_c + 0x490) != 0)
         return piVar6;
@@ -494,9 +498,9 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
         return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
     }
     if (P->m_pedType != 6 && P->IsPlayer()) {
-        int* piVar3 = (int*)t->m_PedToArrest->m_playerData;
-        int iVar5 = piVar3 ? *piVar3 : 0;
-        if (*(char*)(iVar5 + 0x18) != 0)
+        CPlayerPedData* piVar3 = t->m_PedToArrest->m_playerData;
+        CWanted* iVar5 = piVar3 ? piVar3->m_pWanted : 0; // the player data's first word: its wanted
+        if (iVar5->m_NumCopsInPursuit != 0)
             return 0;
     }
     return (CTask*)(intptr_t)(Tail_6be(t));
@@ -521,7 +525,7 @@ CTask* CTaskComplexArrestPed::CreateFirstSubTask(CPed* p) {
             return (CTask*)Tail_6be(t);
         CVehicle* X = (CVehicle*)(intptr_t)ped->m_pVehicle;
         if (X->m_nVehicleType == 9 || X->m_nVehicleSubType == 2)
-            return (CTask*)t->Func_6ba090(0x2bf, P);
+            return t->Func_6ba090(0x2bf, P);
         if (X->m_nVehicleSubType == 5) {
             CPed* pc = p;
             CWeapon* slot = &pc->m_weapons[pc->m_currentWeaponSlot];
@@ -541,7 +545,7 @@ CTask* CTaskComplexArrestPed::CreateFirstSubTask(CPed* p) {
         }
         if (!X->IsUpsideDown()) {
             if (!X->IsOnItsSide())
-                return (CTask*)t->Func_6ba090(0x2d2, P);
+                return t->Func_6ba090(0x2d2, P);
         }
         return (CTask*)Tail20_6be(t);
     } catch (...) {

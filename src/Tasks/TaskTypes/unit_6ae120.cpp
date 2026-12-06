@@ -499,9 +499,9 @@ CTask* CTaskComplexWaitForPed::ControlSubTask(CPed* p) {
             return 0;
     }
     CVector d;
-    CTask* t = (m_WaitForPed->m_intelligence)->Func_61d280(0x4b8);
+    CTaskComplexWalkAlongsidePed* t = (CTaskComplexWalkAlongsidePed*)(m_WaitForPed->m_intelligence)->Func_61d280(0x4b8);
     if (t) {
-        CVector off = *(CVector*)((char*)t + 0x14);
+        CVector off = t->field_14;
         CVector target;
         MultiplyMatrixWithVector(&target, ped->m_matrix, &off);
         CEntity* o = (CEntity*)m_WaitForPed;
@@ -697,17 +697,17 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
         if (ps == 4 || ps == 5) {
             if (m_firstToTargetFlag == -1)
                 m_firstToTargetFlag = 0;
-            CTask* pt = (&partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(m_taskId);
-            if (((char*)pt)[0x5a] == -1)
-                ((char*)pt)[0x5a] = 1;
+            CTaskComplexPartner* pt = (CTaskComplexPartner*)(&partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(m_taskId);
+            if (pt->m_firstToTargetFlag == -1)
+                pt->m_firstToTargetFlag = 1;
             m_partnerState = 5;
         } else {
             if (m_firstToTargetFlag == -1)
                 m_firstToTargetFlag = 1;
-            CTask* pt = (&partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(m_taskId);
-            if (((char*)pt)[0x5a] == -1)
-                ((char*)pt)[0x5a] = 0;
-            *(CVector*)((char*)pt + 0x40) = (this->m_targetPoint);
+            CTaskComplexPartner* pt = (CTaskComplexPartner*)(&partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(m_taskId);
+            if (pt->m_firstToTargetFlag == -1)
+                pt->m_firstToTargetFlag = 0;
+            pt->m_point = (this->m_targetPoint);
         }
         return (CTask*)StandStill_6b0();
     }
@@ -736,8 +736,8 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
             return 0;
         if (m_leadSpeaker) {
             Func_6ae300(ped, &m_point, &m_targetPoint);
-            CTask* pt = (&partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(m_taskId);
-            *(CVector*)((char*)pt + 0x40) = (this->m_targetPoint);
+            CTaskComplexPartner* pt = (CTaskComplexPartner*)(&partner->m_intelligence->m_TaskMgr)->FindActiveTaskByType(m_taskId);
+            pt->m_point = (this->m_targetPoint);
         }
         m_partnerState = 2;
         return (CTask*)StandStill_6b0();
@@ -893,26 +893,26 @@ CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* p) {
         v->AbortArmIK(ped);
         return 0;
     }
-    CTask* t = (partner->m_intelligence)->Func_61d280(0x4bf);
+    CTaskComplexBeInCouple* t = (CTaskComplexBeInCouple*)(partner->m_intelligence)->Func_61d280(0x4bf);
     if (v->m_IsLeader) {
-        if (!t || ((char*)t)[0x14])
+        if (!t || t->m_IsLeader)
             goto stop;
     } else {
-        if (!t || !((char*)t)[0x14])
+        if (!t || !t->m_IsLeader)
             goto stop;
     }
-    if (*(CPed**)((char*)t + 0x10) != ped)
+    if (t->m_Partner != ped)
         goto stop;
     {
         CTask* mine = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x4bf);
         CTask* theirs = (&((v->m_Partner)->m_intelligence)->m_TaskMgr)->FindActiveTaskByType(0x4bf);
         int side = v->GetPartnerSide(ped);
         if (!v->m_IsLeader) {
-            CTask* w = (ped->m_intelligence)->Func_61d280(0x4b8);
+            CTaskComplexWalkAlongsidePed* w = (CTaskComplexWalkAlongsidePed*)(ped->m_intelligence)->Func_61d280(0x4b8);
             if (w) {
-                *(float*)((char*)w + 0x14) = side == 2 ? -1.05f : 1.05f;
-                *(float*)((char*)w + 0x18) = 0.0f;
-                *(float*)((char*)w + 0x1c) = 0.0f;
+                w->field_14.x = side == 2 ? -1.05f : 1.05f;
+                w->field_14.y = 0.0f;
+                w->field_14.z = 0.0f;
             }
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1061,10 +1061,11 @@ CTask* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* p) {
         return 0;
     bool spedA = false, spedB = false;
     if (m_pSubTask->GetTaskType() == 0x38b) {
-        CTask* seek = m_pSubTask;
+        // the 0x38b subtask is always the XY-offset seek of NewSeek_6b1: calc.offset at +0x44, radius3 at +0x20
+        CTaskComplexSeekEntityXYOffset* seek = (CTaskComplexSeekEntityXYOffset*)m_pSubTask;
         bool far = ped->m_intelligence->m_AnotherStaticCounter > 8;
-        *(CVector*)((char*)seek + 0x44) = field_14;
-        *(float*)((char*)seek + 0x20) = 3.0f;
+        seek->calc.offset = field_14;
+        seek->radius3 = 3.0f;
         CTask* t38a = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x38a);
         CTask* go = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x384);
         if (go && !t38a) {

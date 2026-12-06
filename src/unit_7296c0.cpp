@@ -7,8 +7,10 @@
 #include "Camera.h"
 #include "Vehicle.h"
 #include "Bike.h"
+#include "PlayerPed.h"
 #include "RwRaster.h"
 #include "RpAtomic.h"
+#include "RpTriangle.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -903,8 +905,8 @@ void Func_72ba20(int i) {
 void RenderSkyBackdrop() {
     CVector f;
     if (gCamera.m_matrix) {
-        f.x = ((float*)gCamera.m_matrix)[4];
-        f.y = ((float*)gCamera.m_matrix)[5];
+        f.x = gCamera.m_matrix->up.x;
+        f.y = gCamera.m_matrix->up.y;
     } else {
         f.x = -sinf(gCamera.m_placement.heading);
         f.y = cosf(gCamera.m_placement.heading);
@@ -1087,12 +1089,12 @@ clouds:
         unsigned char g = (unsigned char)(int)(gLowCloudCol_c0f6fc[1] * s);
         unsigned char b = (unsigned char)(int)(gLowCloudCol_c0f6fc[2] * s);
         RwRenderStateSet(1, *(int*)*(void**)gCloudTex_cca0a8);
-        float* m = (float*)gCamera.m_matrix;
+        CMatrixLink* m = gCamera.m_matrix;
         if (m) {
-            float len = sqrtf(m[0] * m[0] + m[1] * m[1]);
-            if (m[10] < 0.0f)
+            float len = sqrtf(m->right.x * m->right.x + m->right.y * m->right.y);
+            if (m->at.z < 0.0f)
                 len = (float)(len * -1.0);
-            gLowCloudAngle_cca094 = atan2f(m[2], len);
+            gLowCloudAngle_cca094 = atan2f(m->right.z, len);
         } else
             gLowCloudAngle_cca094 = 0.0f;
         float farSave = gFarClip;
@@ -1530,7 +1532,7 @@ void RestoreRenderStates();              // 0x73ffa0
 // 0x72eda0 updates them
 // 0x72ef20
 void RenderLowFog() {
-    if (gLowFog == 0.0f || gCurrArea || ((char*)FindPlayerPed(-1))[0x2f])
+    if (gLowFog == 0.0f || gCurrArea || FindPlayerPed(-1)->m_areaCode)
         return;
     float step = (float)(gTimeStep * 0.0033333334140479565);
     if (WheelEffectsInterior() && PlayerNoRain()) {
@@ -1649,7 +1651,7 @@ float RandomFloat(float lo, float hi);                  // 0x41cc40
 void RenderVolumetricClouds() {
     if (gCurrArea)
         return;
-    if (((char*)FindPlayerPed(-1))[0x2f])
+    if (FindPlayerPed(-1)->m_areaCode)
         return;
     int q = gFx.GetFxQuality();
     gCloudAmount_94c000 = 1.0f;
@@ -1901,7 +1903,7 @@ void RenderCoronas() {
         if (!c->id || (!c->fadeAlpha && !c->registered))
             continue;
         CVector pos;
-        CEntity* e = (CEntity*)c->entity;
+        CEntity* e = c->entity;
         if (!e)
             pos = c->pos;
         else if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleSubType == 9)
@@ -2203,8 +2205,8 @@ void RegisterCorona_730ca0(unsigned id, CVehicle* entity, unsigned char r, unsig
     k->flags36 = f;
     if (e) {
         k->flags36 = f | 0x10;
-        k->entity = ((char*)e);
-        e->RegisterReference((CEntity**)(&k->entity));
+        k->entity = e;
+        e->RegisterReference(&k->entity);
         return;
     }
     k->flags36 = f & ~0x10;
@@ -2321,7 +2323,7 @@ void RenderCoronaReflections() {
         if (!c->id || (!c->fadeAlpha && !c->a) || !c->reflection)
             continue;
         CVector pos;
-        CEntity* e = (CEntity*)(c->entity);
+        CEntity* e = c->entity;
         if (e) {
             if (!e->m_matrix) {
                 e->AllocateMatrix();
@@ -2907,11 +2909,11 @@ bool Func_732970(const char* name, unsigned* out) {
 
 // draws the 8 plate characters (32 x 16 cells of the locked charset) into the raster
 // 0x732b00
-bool RenderPlateText_732b00(const char* text, char* charset, RwRaster* raster) {
+bool RenderPlateText_732b00(const char* text, RwRaster* charset, RwRaster* raster) {
     unsigned char* dst = (unsigned char*)RwRasterLock(raster, 0, 5);
     if (!dst || !gPlateCharsetPixels_ccef00)
         return false;
-    int sstride = *(int*)(charset + 0x18), dstride = raster->stride;
+    int sstride = charset->stride, dstride = raster->stride;
     if (!sstride || !dstride)
         return false;
     for (int i = 0; i < 8; i++) {
@@ -3090,11 +3092,11 @@ void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y) {
 
 
 // 0x7338b0
-bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const char* font, RwRaster* raster) {
+bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const RwRaster* font, RwRaster* raster) {
     char* pixels = (char*)RwRasterLock(raster, 0, 5);
     if (!pixels || !gRoadSignFontPixels_ccef10)
         return false;
-    int srcStride = *reinterpret_cast<const int*>(font + 0x18);
+    int srcStride = font->stride;
     int dstStride = (const int)raster->stride;
     if (!srcStride || !dstStride)
         return false;
@@ -3118,7 +3120,7 @@ char* MakeRoadSignTexture_7339c0(const char* text, int count) {
     RwRaster* raster = RwRasterCreate(count * 8, 16, 32, 0x504);
     if (!raster)
         return 0;
-    const char* font = *static_cast<char**>(gRoadSignFont_ccef0c);
+    const RwRaster* font = *static_cast<RwRaster**>(gRoadSignFont_ccef0c);
     if (font && CopyRoadSignGlyphs_7338b0(text, count, font, raster)) {
         char* texture = (char *)(RwTextureCreate(raster));
         if (texture) {
@@ -3129,7 +3131,7 @@ char* MakeRoadSignTexture_7339c0(const char* text, int count) {
             return texture;
         }
     }
-    RasterDestroy(((char*)raster));
+    RasterDestroy(raster);
     return 0;
 }
 
@@ -3149,7 +3151,7 @@ RpAtomic* Func_733a80(RpAtomic* atomic, const char* text, int count) {
 RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char* a, const char* b,
                                 const char* c, const char* d, int characters, unsigned char colour) {
     const char* lines[4] = {a, b, c, d};
-    char* materials[4] = {};
+    RpMaterial* materials[4] = {};
     RpGeometry* geometry = 0;
     RpAtomic* atomic = 0;
     for (int i = 0; i < count; ++i) {
@@ -3163,7 +3165,7 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
             goto fail;
         RpMaterialSetTexture(material, (RwTexture *)texture);
         RwTextureDestroy((RwTexture *)texture);
-        materials[i] = (char*)material;
+        materials[i] = material;
         float* surface = material->surfaceProps;
         surface[0] = surface[1] = 0.3f;
         surface[2] = 0.7f;
@@ -3176,7 +3178,7 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
         RpMorphTarget* target = geo->morphTarget;
         CVector* vertices = (CVector*)target->verts;
         float* uv = (float*)geo->texCoords[0];
-        char* tris = (char*)geo->triangles;
+        RpTriangle* tris = (RpTriangle*)geo->triangles;
         unsigned* prelit = (unsigned*)geo->preLitLum;
         const float lineBases[4][4] = {{-0.5f}, {0.0f, -1.0f}, {0.5f, -0.5f, -1.5f}, {1.0f, 0.0f, -1.0f, -2.0f}};
         float rowHeight = height / static_cast<float>(count);
@@ -3191,13 +3193,13 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
             memcpy(uv + 2 * v, quadUv, sizeof quadUv);
             for (int j = 0; j < 4; ++j)
                 prelit[v + j] = 0xffffffff;
-            RpGeometryTriangleSetVertexIndices((const RpGeometry *)geometry, (RpTriangle *)tris, v, v + 1, v + 2);
-            RpGeometryTriangleSetMaterial(geometry, (RpTriangle *)tris, (RpMaterial *)(materials[i]));
-            RpGeometryTriangleSetVertexIndices((const RpGeometry *)geometry, (RpTriangle *)(tris + 8), v, v + 2, v + 3);
-            RpGeometryTriangleSetMaterial(geometry, (RpTriangle *)(tris + 8), (RpMaterial *)(materials[i]));
-            RpMaterialDestroy((RpMaterial *)(materials[i]));
+            RpGeometryTriangleSetVertexIndices((const RpGeometry *)geometry, tris, v, v + 1, v + 2);
+            RpGeometryTriangleSetMaterial(geometry, tris, materials[i]);
+            RpGeometryTriangleSetVertexIndices((const RpGeometry *)geometry, tris + 1, v, v + 2, v + 3);
+            RpGeometryTriangleSetMaterial(geometry, tris + 1, materials[i]);
+            RpMaterialDestroy(materials[i]);
             materials[i] = 0;
-            tris += 16;
+            tris += 2;
         }
         float sphere[4];
         RpMorphTargetCalcBoundingSphere(target, (RwSphere *)sphere);
@@ -3208,7 +3210,7 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
     if (!atomic || !RpAtomicSetGeometry(atomic, geometry, 0))
         goto fail;
     RpGeometryDestroy(geometry);
-    ((char*)atomic)[2] = 4;
+    atomic->object.flags = 4;
     {
         void* frame = RwFrameCreate();
         RwFrameSetIdentity((RwFrame *)frame);
@@ -3219,7 +3221,7 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
 fail:
     for (int i = 0; i < 4; ++i)
         if (materials[i])
-            RpMaterialDestroy((RpMaterial *)(materials[i]));
+            RpMaterialDestroy(materials[i]);
     if (geometry)
         RpGeometryDestroy(geometry);
     if (atomic)
@@ -3269,11 +3271,11 @@ char* CreatePlateTexture(const char* text) {
     if (!r)
         return 0;
     if (!*(void**)gPlateCharset_cceee4) {
-        RasterDestroy(((char*)r));
+        RasterDestroy(r);
         return 0;
     }
-    if (!RenderPlateText_732b00(text, *(char**)gPlateCharset_cceee4, r)) {
-        RasterDestroy(((char*)r));
+    if (!RenderPlateText_732b00(text, (RwRaster*)*(char**)gPlateCharset_cceee4, r)) {
+        RasterDestroy(r);
         return 0;
     }
     char* t = (char *)(RwTextureCreate((r)));

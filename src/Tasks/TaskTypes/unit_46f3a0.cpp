@@ -1,5 +1,6 @@
 #define TASK_DTOR_EXTERN // ~CTaskComplexJump / ~CTaskComplexUseClosestFreeScriptedAttractor are called, not inlined, here
 #include "Common.h"
+#include "rw_min.h"
 #include "Maths.h"
 #include "Pad.h"
 #include "ScriptParam.h"
@@ -785,7 +786,7 @@ typedef int(__thiscall* IntThis_h0)(char*);
 typedef char*(__thiscall* PtrThis_h0)(char*);
 void RemoveIplAndIgnore(int slot);   // 0x405990
 void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
-int Func_706190(int veh, unsigned char b);               // 0x706190
+class CTrain* Func_706190(class CTrain* veh, unsigned char b); // 0x706190
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 int GetScriptedTaskStatus(CPed* ped, int a1);                        // 0x625070
 class CEntity* Func_4a35e0(float* pos);                  // 0x4a35e0
@@ -795,8 +796,8 @@ extern float g_8badfc_p2;                                                       
 extern float g_8bae00_p2;                                                                        // 0x8bae00
 extern float g_8a2564_p2;                                                                        // 0x8a2564
 char IsEntityWithinAnySearchLight(char* ped, int* out);                                                           // 0x499420
-void Func_706070(char* p);                                                                       // 0x706070
-void Func_7060b0(int param_1);                                                                   // 0x7060b0
+void Func_706070(class CTrain* p);                                                               // 0x706070
+void Func_7060b0(class CTrain* param_1);                                                         // 0x7060b0
 void Func_707480(class CTrain* param_1, float param_2, float param_3, float param_4);         // 0x707480
 void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
 typedef void(__thiscall* VoidThis_p2)(char*);
@@ -820,7 +821,7 @@ static void SetEntityQuat_p2(CPhysical* e, int* p) {
 static void GetEntityQuat_p2(CCutsceneObject* e, tScriptParam* p) {
     CQuaternion q;
     RwObject* rwobj = e->m_rwObject;
-    q.Func_5b2b10(rwobj ? (float*)(*(char**)((char*)rwobj + 4) + 0x10) : 0);
+    q.Func_5b2b10(rwobj ? (const float*)&rwobj->parent->modelling : 0);
     p[0].fParam = q.x;
     p[1].fParam = q.y;
     p[2].fParam = q.z;
@@ -995,7 +996,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x7bb: // vehicle (handle) byte +0x3d9 = param
             CollectParameters(2);
-            ((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))[0x3d9] = (char)gScriptParams[1].iParam;
+            gVehiclePool->GetAtRef(gScriptParams[0].iParam)->m_autoPilot.m_ucHeliSpeedMult = (char)gScriptParams[1].iParam; // +0x3d9 = autopilot +0x49
             return 0;
         case 0x7bc: { // ped (handle, -1: the open sequence) decision maker (decision maker handle, -1: none)
             CollectParameters(2);
@@ -1014,16 +1015,16 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x7bd: { // vehicle (handle): 0x706070
             CollectParameters(1);
-            char* v = (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CVehicle* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             if (v)
-                Func_706070(v);
+                Func_706070((CTrain*)v);
             return 0;
         }
         case 0x7be: { // vehicle (handle): 0x7060b0
             CollectParameters(1);
-            char* v = (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CVehicle* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             if (v)
-                Func_7060b0((intptr_t)v);
+                Func_7060b0((CTrain*)v);
             return 0;
         }
         case 0x7bf: // 0x5a0f90 (handle, byte)
@@ -1083,7 +1084,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x771: { // model info (index), when its virtual +0x10 is 6 and +0x24 is set: byte +0x31 = param
             CollectParameters(2);
             CBaseModelInfo* mi = gModelInfos[gScriptParams[0].iParam];
-            if (mi && ((CharThis_h0)(*(char***)mi)[4])(((char*)mi)) == 6 && ((CVehicleModelInfo*)mi)->m_pPlateMaterial) // type 6: a vehicle
+            if (mi && mi->GetModelType() == 6 && ((CVehicleModelInfo*)mi)->m_pPlateMaterial) // type 6: a vehicle
                 ((CVehicleModelInfo*)mi)->m_nPlateType = (char)gScriptParams[1].iParam;
             return 0;
         }
@@ -1181,11 +1182,11 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x78a: { // vehicle (handle) 0x706190 (vehicle, byte) -> vehicle handle or -1
             CollectParameters(2);
-            char* veh = (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            char* r = (char*)Func_706190((intptr_t)veh, (unsigned char)gScriptParams[1].iParam);
+            CVehicle* veh = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CTrain* r = Func_706190((CTrain*)veh, (unsigned char)gScriptParams[1].iParam);
             if (r) {
-                int i = (r - ((char*)gVehiclePool->objects)) / 0xa18;
-                gScriptParams[0].iParam = (i << 8) + (unsigned char)((unsigned char*)gVehiclePool->flags)[i];
+                int i = (CVehiclePoolSlot*)r - gVehiclePool->objects;
+                gScriptParams[0].iParam = (i << 8) + (unsigned char)((gVehiclePool->flags[i].free << 7) | gVehiclePool->flags[i].id);
             } else
                 gScriptParams[0].iParam = -1;
             StoreParameters(1);
@@ -1198,18 +1199,18 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             if (e) {
                 switch ((char)e->m_typeStatus & 7) {
                     case 2: {
-                        int i = ((char*)e - ((char*)gVehiclePool->objects)) / 0xa18;
-                        gScriptParams[0].iParam = (i << 8) + (unsigned char)((unsigned char*)gVehiclePool->flags)[i];
+                        int i = (CVehiclePoolSlot*)e - gVehiclePool->objects;
+                        gScriptParams[0].iParam = (i << 8) + (unsigned char)((gVehiclePool->flags[i].free << 7) | gVehiclePool->flags[i].id);
                         break;
                     }
                     case 3: {
-                        int i = ((char*)e - ((char*)gPedPool->objects)) / 0x7c4;
-                        gScriptParams[1].iParam = (i << 8) + (unsigned char)((unsigned char*)gPedPool->flags)[i];
+                        int i = (CPed*)e - gPedPool->objects;
+                        gScriptParams[1].iParam = (i << 8) + (unsigned char)((gPedPool->flags[i].free << 7) | gPedPool->flags[i].id);
                         break;
                     }
                     case 4: {
-                        int i = ((char*)e - ((char*)gObjectPool->objects)) / 0x19c;
-                        gScriptParams[2].iParam = (i << 8) + (unsigned char)((unsigned char*)gObjectPool->flags)[i];
+                        int i = (CCutsceneObject*)e - gObjectPool->objects;
+                        gScriptParams[2].iParam = (i << 8) + (unsigned char)((gObjectPool->flags[i].free << 7) | gObjectPool->flags[i].id);
                         break;
                     }
                 }
@@ -1246,9 +1247,9 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             if (GetScriptedTaskStatus(ped, 0x618)) {
                 CTask* o = ped->m_intelligence->GetTaskManager()->primary[3]; // intelligence +0x10
                 a = *(int*)((char*)o + 0x10);
-                char* t = ((PtrThis_h0)(*(char***)o)[2])(((char*)o));
-                if (t && ((IntThis_h0)(*(char***)t)[4])(t) == 0x113)
-                    b = *(int*)(t + 0x10);
+                CTask* t = o->GetSubTask();
+                if (t && t->GetTaskType() == 0x113)
+                    b = *(int*)((char*)t + 0x10);
             }
             gScriptParams[0].iParam = a;
             gScriptParams[1].iParam = b;
@@ -1363,18 +1364,18 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             if (e) {
                 switch ((char)e->m_typeStatus & 7) {
                     case 2: {
-                        int i = ((char*)e - ((char*)gVehiclePool->objects)) / 0xa18;
-                        gScriptParams[0].iParam = (i << 8) + (unsigned char)((unsigned char*)gVehiclePool->flags)[i];
+                        int i = (CVehiclePoolSlot*)e - gVehiclePool->objects;
+                        gScriptParams[0].iParam = (i << 8) + (unsigned char)((gVehiclePool->flags[i].free << 7) | gVehiclePool->flags[i].id);
                         break;
                     }
                     case 3: {
-                        int i = ((char*)e - ((char*)gPedPool->objects)) / 0x7c4;
-                        gScriptParams[1].iParam = (i << 8) + (unsigned char)((unsigned char*)gPedPool->flags)[i];
+                        int i = (CPed*)e - gPedPool->objects;
+                        gScriptParams[1].iParam = (i << 8) + (unsigned char)((gPedPool->flags[i].free << 7) | gPedPool->flags[i].id);
                         break;
                     }
                     case 4: {
-                        int i = ((char*)e - ((char*)gObjectPool->objects)) / 0x19c;
-                        gScriptParams[2].iParam = (i << 8) + (unsigned char)((unsigned char*)gObjectPool->flags)[i];
+                        int i = (CCutsceneObject*)e - gObjectPool->objects;
+                        gScriptParams[2].iParam = (i << 8) + (unsigned char)((gObjectPool->flags[i].free << 7) | gObjectPool->flags[i].id);
                         break;
                     }
                 }
@@ -1389,24 +1390,24 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x7b1: { // audio 0x513350 record (param <0, >0 or 0) -> 3 values (-1 when none)
             CollectParameters(1);
             int p = gScriptParams[0].iParam;
-            char* c = (char*)gAudio.GetBeatInfo();
-            if (!*(int*)(c + 0xa0)) {
+            int* c = gAudio.GetBeatInfo(); // dwords: c[n] is the dword at +0x(4n)
+            if (!c[0x28]) { // +0xa0
                 gScriptParams[0].iParam = gScriptParams[1].iParam = gScriptParams[2].iParam = -1;
             } else if (p != 0) {
                 int k = p < 0 ? p + 10 : p + 9;
-                gScriptParams[0].iParam = *(int*)(c + k * 8);
-                gScriptParams[1].iParam = *(int*)(c + k * 8 + 4);
-                gScriptParams[2].iParam = *(int*)(c + 0xa8);
+                gScriptParams[0].iParam = c[k * 2];
+                gScriptParams[1].iParam = c[k * 2 + 1];
+                gScriptParams[2].iParam = c[0x2a]; // +0xa8
             } else {
-                int e = *(int*)(c + 0x50), a = *(int*)(c + 0x48);
-                if (e && *(int*)(c + 0xa8) && !((e < 0 ? -e : e) > (a < 0 ? -a : a))) {
+                int e = c[0x14], a = c[0x12]; // +0x50, +0x48
+                if (e && c[0x2a] && !((e < 0 ? -e : e) > (a < 0 ? -a : a))) {
                     gScriptParams[0].iParam = e;
-                    gScriptParams[1].iParam = *(int*)(c + 0x54);
-                    gScriptParams[2].iParam = *(int*)(c + 0xa8);
+                    gScriptParams[1].iParam = c[0x15]; // +0x54
+                    gScriptParams[2].iParam = c[0x2a];
                 } else {
                     gScriptParams[0].iParam = a;
-                    gScriptParams[1].iParam = *(int*)(c + 0x4c);
-                    gScriptParams[2].iParam = *(int*)(c + 0xa8) - 1;
+                    gScriptParams[1].iParam = c[0x13]; // +0x4c
+                    gScriptParams[2].iParam = c[0x2a] - 1;
                 }
             }
             StoreParameters(3);
@@ -1431,7 +1432,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         }
         case 0x76f: // is 0xca7340 set
-            UpdateCompareFlag(*(int*)gOnscreenTimers != 0);
+            UpdateCompareFlag(gOnscreenTimers[0].Text != 0);
             return 0;
         case 0x776: { // ipl (name) requested
             char name[0x12];

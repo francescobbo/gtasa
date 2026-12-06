@@ -1177,7 +1177,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector w = {pp->x, pp->y, (float)(pp->z + g_8a2270)};
-        gCamera.Func_521880(range, w, (float*)&w, (float*)&off);
+        gCamera.Func_521880(range, w, &w.x, &off.x);
     } else {
         CEntity* t = m_pTargetEntity;
         bool zero = m_vecCoords.x == 0.0f && m_vecCoords.y == 0.0f && m_vecCoords.z == 0.0f;

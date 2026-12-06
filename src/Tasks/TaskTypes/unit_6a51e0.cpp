@@ -225,8 +225,8 @@ float __CIatan2(float a, float b);                             // 0x8547ea (x87 
 CVector* MultiplyMatrixWithVector(CVector* out, void* obj, CVector* v); // 0x5b3320
 // 0x6a5aa0
 void CTaskSimpleClimb::GetCameraTargetPos(CPlayerPed* ped, CVector* pos) {
-    char* src = (char*)ped->m_matrix ? (char*)ped->m_matrix + 0x30 : (char*)ped + 4;
-    *pos = *(CVector*)src;
+    CVector* src = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
+    *pos = *src;
     CAnimBlendAssociation* t = this->m_Anim;
     if (!t) return;
     float x = t->currentTime / t->hier->totalTime;
@@ -476,9 +476,9 @@ int Func_6a5ff0() {
 CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, CEntity* handle) {
     CTaskSimpleJetPack* t = this;
     this->m_bIsFinished = 0;
-    ((char*)t)[9] = 0; // +0x9..+0xb unnamed (the original clears +0x8..+0xb with one dword store)
-    ((char*)t)[0xa] = 0;
-    ((char*)t)[0xb] = 0;
+    t->field_9 = 0; // the original clears +0x8..+0xb with one dword store
+    t->field_a = 0;
+    t->field_b = 0;
     t->m_bSwitchedWeapons = 0;
     this->field_30 = 0.0f;
     this->field_34 = 0.0f;
@@ -569,10 +569,10 @@ void CTaskSimpleJetPack::Func_6a6fd0(CPed* ped) {
         return;
     if ((ped->m_nPedFlags >> 1) & 1)
         return;
-    // the two frames (ped+0x4a4, +0x4a8) get the same two rotations
+    // the two frames (m_apBones[7], [8]) get the same two rotations
     for (int i = 0; i < 2; i++) {
-        char* a = *(char**)((char*)ped + (i ? 0x4a8 : 0x4a4));
-        void* frame = *(void**)(a + 0x10);
+        CAnimBlendFrameData* a = ped->m_apBones[i ? 8 : 7];
+        void* frame = a->frame;
         RwFrameRotate_81ffd0(frame, &g_9456f4, (this->m_LegSwingFwd * g_8a2b68) / g_8a1fa8, 2);
         RwFrameRotate_81ffd0(frame, &g_9456e8, ((this->field_1c) * g_8a2b68) / g_8a1fa8, 2);
     }
@@ -584,7 +584,6 @@ extern unsigned int g_ca6d0c; // 0xca6d0c init flag (bit 0)
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
 // 0x6a70c0
 void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
-    char* p = (char*)ped;
     if (ped->m_rwObject != 0) {
         RwMatrix* iVar5 = &ped->m_rwObject->parent->modelling;
         if (iVar5 != 0) {
@@ -700,7 +699,7 @@ CTask* CTaskComplexStuckInAir::Func_6a7350(int taskId, CPed* ped) {
     CMatrix* in = ped->m_matrix;
     ped->m_nPedFlags |= 1;
     float k = (float)g_8a1dd0;
-    float* from = in == 0 ? (float*)&ped->m_placement : (float*)&in->pos;
+    float* from = in == 0 ? &ped->m_placement.x : &in->pos.x;
     float v[3];
     v[0] = from[0] - in->up.x * k;
     v[1] = from[1] - in->up.y * k;
@@ -740,7 +739,7 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* p) {
     void* m;
     switch (m_pSubTask->GetTaskType()) {
         case 0xd0:
-            if (m_pSubTask->GetSubTask() && m_pSubTask->GetSubTask()->GetTaskType() == 0xcf && *((char*)m_pSubTask->GetSubTask() + 8) && (short)ped->m_intelligence->m_pedStuckChecker.state)
+            if (m_pSubTask->GetSubTask() && m_pSubTask->GetSubTask()->GetTaskType() == 0xcf && ((CTaskSimpleFall*)m_pSubTask->GetSubTask())->m_bIsFinished && (short)ped->m_intelligence->m_pedStuckChecker.state)
                 ped->m_nPedFlags |= 1;
             break;
         case 0xcb:
@@ -1000,7 +999,7 @@ getup:
         a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x73, g_8a2444);
     else
         a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x70, g_8a2444);
-    field_c = (intptr_t)a;
+    field_c = a;
     a->SetFinishCallback((AnimCallback)Func_6a3770, this);
     ped->SetPedState(1);
     return true;
@@ -1205,7 +1204,7 @@ bool CTaskSimpleLand::ProcessPed(CPed* p) {
 
 extern double g_8bb8a8;                                               // 0x8bb8a8
 extern CSurfaceInfos gSurfaceInfos;                                   // 0xc0c750
-char Func_444bb0(void* ped, float x, float y, float z, float radius); // 0x444bb0
+bool Func_444bb0(CPed* ped, CVector dir, float f); // 0x444bb0
 void Func_6a5740();                                                   // 0x6a5740 the anim callback (address only)
 void* Func_639c00(int size);                                          // 0x639c00 operator new
 char IsInPedGroup(void* ped);                                          // 0x613a80
@@ -1221,7 +1220,7 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* ped) { // name from gta-reversed
     if (!gSurfaceInfos.Func_576f10(((char)p->m_nContactSurface))) {
         if (p->IsPlayer()) {
             CMatrixLink* v = p->m_matrix;
-            ok = Func_444bb0(((char*)p), v->up.x, v->up.y, v->up.z, g_8a2240) != 0;
+            ok = Func_444bb0(p, v->up, g_8a2240) != 0;
         }
     } else {
         CMatrixLink* v = p->m_matrix;
@@ -1272,14 +1271,14 @@ CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
     if (ev != 0xfe) {
         if (ev != 0xf0) return nullptr;
         void* m = Func_639c00(0x10);
-        CTaskComplexInAirAndLand* obj = (CTaskComplexInAirAndLand*)(m ? (char*)::new (m) CTaskComplexInAirAndLand(1, 0) : nullptr);
+        CTaskComplexInAirAndLand* obj = m ? ::new (m) CTaskComplexInAirAndLand(1, 0) : nullptr;
         CTask* sub = m_pSubTask;
-        if (sub && ((int(__thiscall*)(void*))(*(void***)sub)[4])(((char*)sub)) == 0xfe && ((char*)sub)[0xc] != 0 && obj)
+        if (sub && ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) == 0xfe && ((CTaskSimpleClimb*)sub)->field_c != 0 && obj)
             obj->m_bInvalidClimb = 1;
         return (CTask*)obj;
     }
     CTask* sub = m_pSubTask;
-    if (!sub || ((int(__thiscall*)(void*))(*(void***)sub)[4])(((char*)sub)) != 0xd2) {
+    if (!sub || ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) != 0xd2) {
         void* m = Func_639c00(0x10);
         if (!m) return nullptr;
         return ::new (m) CTaskComplexInAirAndLand(1, 0);
@@ -1395,11 +1394,11 @@ extern float g_94905c_6ab;           // 0x94905c 79.58
 // one jet ball frame turned: idle (+0xd) by the time's sine / cosine, else by +0x14 (degrees, plus or
 // minus the lean) clamped to +-90 and +0x10 * 45 clamped to one side of 0; its position kept
 static void JetBall_6ab(CTaskSimpleJetPack* t, RwObject* clump, const char* name, float lean, bool second) {
-    char* f = (char*)GetFrameFromName(((void*)clump), name);
+    RwFrame* f = (RwFrame*)GetFrameFromName(((void*)clump), name);
     if (!f)
         return;
-    char* m = f + 0x10;
-    int px = *(int*)(m + 0x30), py = *(int*)(m + 0x34), pz = *(int*)(m + 0x38);
+    RwMatrix* m = &f->modelling;
+    CVector savedPos = m->pos;
     float a, b;
     if (t->m_ThrustStop) {
         float tm = (float)gTimeMs / g_94905c_6ab;
@@ -1420,11 +1419,9 @@ static void JetBall_6ab(CTaskSimpleJetPack* t, RwObject* clump, const char* name
             y = 0.0f;
         b = y;
     }
-    RwMatrixRotate((RwMatrix *)m, &gAxisX, a, (RwOpCombineType)0);
-    RwMatrixRotate((RwMatrix *)m, &g_9456e8, b, (RwOpCombineType)1);
-    *(int*)(m + 0x30) = px;
-    *(int*)(m + 0x34) = py;
-    *(int*)(m + 0x38) = pz;
+    RwMatrixRotate(m, &gAxisX, a, (RwOpCombineType)0);
+    RwMatrixRotate(m, &g_9456e8, b, (RwOpCombineType)1);
+    m->pos = savedPos;
 }
 // the jet pack clump (+0x40) at the ped's bone 3 (offset, turned 90 degrees), its jet balls leaning by the
 // heading change (clamped to 0.2 rad, scaled by 10), rendered; then 0x6a70c0; without a clump or when
@@ -1446,11 +1443,11 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* ped) {
         return;
     }
     void* h = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-    char* mats = (char *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h));
-    char* frame = *(char**)((char*)clump + 4);
-    memcpy(frame + 0x10, mats + 0xc0, 0x40);
-    RwMatrixTranslate((RwMatrix *)(frame + 0x10), &g_948e50_6ab, (RwOpCombineType)1);
-    RwMatrixRotate((RwMatrix *)(frame + 0x10), &g_948e5c_6ab, 90.0f, (RwOpCombineType)1);
+    RwMatrix* mats = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h);
+    RwFrame* frame = ((RpClump*)clump)->object.parent;
+    memcpy(&frame->modelling, mats + 3, 0x40); // mats + 3 matrices = the original's + 0xc0 bytes
+    RwMatrixTranslate(&frame->modelling, &g_948e50_6ab, (RwOpCombineType)1);
+    RwMatrixRotate(&frame->modelling, &g_948e5c_6ab, 90.0f, (RwOpCombineType)1);
     float cur = this->field_3c;
     float hd = ped->m_fAimingRotation;
     if (hd > cur + PI)
@@ -1466,7 +1463,7 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* ped) {
     float lean = (float)(d * 180.0 / PI * g_949060_6ab);
     JetBall_6ab(this, (RwObject*)clump, g_str_jetball1_8bb860, lean, false);
     JetBall_6ab(this, (RwObject*)this->m_JetPackClump, g_str_jetball2_8bb854, lean, true);
-    RwFrameUpdateObjects((RwFrame *)frame);
+    RwFrameUpdateObjects(frame);
     RpClumpRender((RpClump *)this->m_JetPackClump);
     DoJetPackEffect(ped);
     this->field_3c = ped->m_fCurrentRotation;
@@ -1487,7 +1484,7 @@ bool CTaskSimpleGetUp::ProcessPed(CPed* p) {
     }
     ped->field_478 &= ~8u;
     if (field_c) {
-        CAnimBlendAssociation* a = (CAnimBlendAssociation*)field_c;
+        CAnimBlendAssociation* a = field_c;
         if (a->hier->totalTime * 0.75 > a->currentTime)
             goto flag;
         return false;
@@ -1665,7 +1662,7 @@ void CTaskSimpleJump::CheckIfJumpBlocked(CPed* ped) { // name from gta-reversed
     CBaseModelInfo* rec = gModelInfos[p->m_modelIndex];
     CColData* tbl = rec->m_pColModel->m_pColData;
     CMatrix* s = p->m_matrix;
-    float* v = (float*)(s ? &s->pos : p->m_placement.GetPos());
+    float* v = s ? &s->pos.x : &p->m_placement.x;
     float sx = (float)(s->up.x * g_8a23f8);
     float sy = (float)(s->up.y * g_8a23f8);
     float sz = (float)(s->up.z * g_8a23f8);
@@ -1678,7 +1675,7 @@ void CTaskSimpleJump::CheckIfJumpBlocked(CPed* ped) { // name from gta-reversed
     short n = (short)tbl->m_nNumSpheres;
     for (int i = 0; i < n; i++)
         tbl->m_pSpheres[i].m_radius = g_8a1e10;
-    if (((VFnBool_6a9)((void**)*(void**)p)[13])(((char*)p), 0)) field_21 = 1;
+    if (((VFnBool_6a9)((void**)*(void**)p)[13])(p, 0)) field_21 = 1;
     if (s) {
         (&s->pos.x)[0] = v[0];
         (&s->pos.x)[1] = v[1];
@@ -1895,10 +1892,10 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
     CPad* pad = ped->GetPad();
     unsigned int handle = (unsigned int)p->m_weapons[ped->m_currentWeaponSlot].type;
     unsigned char wk = ped->GetCurrentWeaponSkill();
-    int* w = (int*)GetWeaponInfo_7771e0(handle, wk);
-    if (*w == 1 && ((unsigned int)w[6] >> 1 & 1) != 0) {
+    CWeaponInfo* w = GetWeaponInfo_7771e0(handle, wk);
+    if (w->fireType == 1 && ((unsigned int)w->flags >> 1 & 1) != 0) {
         CTask* ptr = ped->m_intelligence->m_TaskMgr.primary[4];
-        if (ptr != 0 && ((int(__thiscall*)(void*))((*(void***)ptr)[4]))(((char*)ptr)) == 0)
+        if (ptr != 0 && ((int(__thiscall*)(void*))((*(void***)ptr)[4]))(ptr) == 0)
             ((CTaskSimplePlayerOnFoot*)ptr)->ProcessPlayerWeapon(ped);
     }
     if ((ped->m_nPedFlags & 1) != 0 && ped->m_nMoveState < 4 && pad->GetExitVehicle()) {
@@ -1944,7 +1941,6 @@ static void ApplyForce_6aa(CPed* ped, float x, float y, float z) { // 0x5539e0
 // draft of CTaskSimpleJetPack's thrust and drag integration on the ped's velocity
 // (the asm's branch layout is simplified; the velocity damping is kept).
 void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
-    char* p = (char*)ped;
     float px = ped->m_moveSpeed[0], py = ped->m_moveSpeed[1], pz = ped->m_moveSpeed[2];
     float fVar14, fVar15, fVar16;
     if (this->m_ThrustStop == 0) {

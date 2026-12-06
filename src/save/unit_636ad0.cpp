@@ -14,6 +14,7 @@
 #include <new>
 #include "DataGlobalsC.h"
 #include "GameTimeStamp.h"
+#include "SimpleVariablesSaveStructure.h"
 void SetMainWindowText(int); // 0x779190
 void Func_779920(int);       // 0x779920
 void ShowMouseCursor(BOOL);  // 0x7793d0
@@ -71,15 +72,15 @@ void C_PcSave::PopulateSlotInfo() {
     }
     for (int slot = 0; slot < 8; slot++) {
         char path[260];
-        unsigned char buf[0x138];
+        CSimpleVariablesSaveStructure buf;
         sprintf(path, "%s%i%s", gSaveFilePrefix, slot + 1, ".b");
         FILE* f = FileOpen(path, "rb");
         if (f) {
             FileSeek(f, 5, 0);
-            FileRead(f, buf, 0x138);
-            if (strncmp((char*)buf + 4, "THIS FILE IS NOT VALID YET", 0x1a)) {
+            FileRead(f, &buf, 0x138);
+            if (strncmp(buf.m_szSaveName, "THIS FILE IS NOT VALID YET", 0x1a)) {
                 gSaveSlotState[slot] = 0;
-                memcpy(gSaveSlotNames[slot], buf + 4, 0x30);
+                memcpy(gSaveSlotNames[slot], buf.m_szSaveName, 0x30);
                 gSaveSlotNames[slot][0x18] = 0;
             }
             FileClose(f);
@@ -89,7 +90,7 @@ void C_PcSave::PopulateSlotInfo() {
                 InsertNumbers(gText.Get("FEC_SLC"), slot + 1, -1, -1, -1, -1, -1, gSaveSlotNames[slot]);
                 continue;
             }
-            SYSTEMTIME* t = (SYSTEMTIME*)(buf + 0x11e);
+            SYSTEMTIME* t = &buf.m_systemTime;
             static const char* const months[12] = {"MONTH1", "MONTH2", "MONTH3", "MONTH4", "MONTH5", "MONTH6",
                                                    "MONTH7", "MONTH8", "MONTH9", "MONTH10", "MONTH11", "MONTH12"};
             if (t->wMonth >= 1 && t->wMonth <= 12)

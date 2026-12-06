@@ -178,7 +178,7 @@ placed:
     if (f & 0x800) e->m_flags |= 0x40000000;
     if (f & 0x1000) e->m_flags |= 0x80000000;
     if (f & 0x100) e->m_flags |= 0x20000000;
-    ((char*)e)[0x2f] = (char)f;     // top byte of field_2c
+    e->m_areaCode = (unsigned char)f; // +0x2f
     e->m_lod = (CEntity*)inst->lod; // the lod index; resolved to a pointer later
     if ((unsigned)inst->model == gModelId_93ff3c) {
         if (!e->m_matrix) {

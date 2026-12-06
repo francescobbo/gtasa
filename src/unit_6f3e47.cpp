@@ -416,7 +416,7 @@ void CCarGenerator::DoInternalProcessing() {
         v->SetCollisionLighting(cp.field_24[1]);
     }
     CVehicle* vh = v; // typed view (v is assigned per vehicle subclass above)
-    (*(void(__thiscall**)(void*, int))(*(char**)vh + 0x10))(((char*)vh), 0);
+    vh->SetIsStatic(0); // virtual slot 4 (0x403e20)
     vh->m_vehicleFlagBytes[0] &= 0xef;
     float h = (vh)->GetDistanceFromCentreOfMassToBase();
     h = h + z;
@@ -1711,18 +1711,18 @@ void __stdcall Func_6f8540(tHandlingData* o) {
 
 // 0x6f8990
 void CAutomobile::Func_6f8990(float angle) {
-    float* m = (float*)this->m_matrix;
-    m[0] = sinf(angle);
-    float c = m[0];
+    CMatrix* m = this->m_matrix;
+    m->right.x = sinf(angle);
+    float c = m->right.x;
     angle = cosf(angle);
-    m[1] = -angle;
-    m[2] = 0.0f;
-    m[4] = angle;
-    m[5] = c;
-    m[6] = 0.0f;
-    m[8] = 0.0f;
-    m[9] = 0.0f;
-    m[10] = 1.0f;
+    m->right.y = -angle;
+    m->right.z = 0.0f;
+    m->up.x = angle;
+    m->up.y = c;
+    m->up.z = 0.0f;
+    m->at.x = 0.0f;
+    m->at.y = 0.0f;
+    m->at.z = 1.0f;
 }
 
 extern double g_8a24b0_6f3; // 0x8a24b0
@@ -1827,10 +1827,10 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector*
 extern float g_94a6c0;                                                                    // 0x94a6c0
 extern float g_94a6bc;                                                                    // 0x94a6bc
 extern float g_94a6c8;                                                                    // 0x94a6c8
-extern char g_94a784[];                                                                   // 0x94a784
-extern char g_94a6f4[];                                                                   // 0x94a6f4
-extern char g_94a760[];                                                                   // 0x94a760
-extern char g_94a73c[];                                                                   // 0x94a73c
+extern char g_94a784[];                                                                  // 0x94a784
+extern char g_94a6f4[];                                                                  // 0x94a6f4
+extern char g_94a760[];                                                                  // 0x94a760
+extern char g_94a73c[];                                                                  // 0x94a73c
 extern float g_94a7c0;                                                                    // 0x94a7c0
 extern float g_cac910;                                                                    // 0xcac910
 extern float g_cac914;                                                                    // 0xcac914
@@ -1844,7 +1844,7 @@ static float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : 
 
 // 0x6f64d0
 // shortcut: EH frame (ExceptionList) of the original not reproduced, draft only
-void CPanel::Func_6f64d0(CAutomobile* a2, void* a3, CVector va, CVector vv, float a8, float a9) {
+void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVector vv, float a8, float a9) {
     CPhysical* p2 = (CPhysical*)a2;
     float vin[3] = {vv.x, vv.y, vv.z};
     float local_2c[3], local_38[3], local_44[3];
@@ -1852,7 +1852,7 @@ void CPanel::Func_6f64d0(CAutomobile* a2, void* a3, CVector va, CVector vv, floa
     float* pf;
     float f;
 
-    CMatrix m((RwMatrix*)((char*)a3 + 0x10), false);
+    CMatrix m(&a3->modelling, false);
     Multiply3x3_MV(local_2c, p2->m_matrix, &m.pos.x);
     CVector at;
     at.x = local_2c[0];

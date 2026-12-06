@@ -129,10 +129,11 @@ void Func_763e50(RwCamera* camera) {
         RwObjectSetFrame(((void*)camera), 0);
         RwFrameDestroy(frame);
     }
-    for (int offset = 0x60; offset <= 0x64; offset += 4) {
-        void* raster = *(void**)((char*)data + offset);
+    RwRaster** rasters = &data->frameBuffer; // +0x60 frameBuffer, +0x64 zBuffer
+    for (int i = 0; i < 2; i++) {
+        RwRaster* raster = rasters[i];
         if (raster) {
-            void* parent = *(void**)raster;
+            RwRaster* parent = raster->parent;
             RasterDestroy(raster);
             if (parent && parent != raster)
                 RasterDestroy(parent);

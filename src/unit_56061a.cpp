@@ -16,6 +16,7 @@
 #include "Common.h"
 #include "PlayerPed.h"
 #include "Wanted.h"
+#include "Object.h"
 
 // Unit 0x56061a-0x560fe0 (no RTTI; end: low objmap boundary): matrix link list, FindPlayer* helpers.
 extern unsigned char gField_c100bc; // 0xc100bc: current player index
@@ -155,13 +156,13 @@ CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
             for (CPtrNode* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[2].AsPtrList()->head; n;) {
-                char* e = (char*)n->item;
+                CObject* e = (CObject*)n->item; // lists[2] is the objects list (REPEATSECTOR_OBJECTS)
                 n = n->next;
                 CVector* ep = PosOf_560a((CPlaceable*)e);
                 float dx = ep->x - cx;
                 float dy = ep->y - cy;
                 float dz = ep->z - cz;
-                if (!(*(unsigned*)(e + 0x140) & 0x2000) || *(unsigned short*)(e + 0x2c) == gScanCode)
+                if (!(e->m_objectFlags & 0x2000) || e->m_ScanCode == gScanCode)
                     continue;
                 if (!(dx * dx + dy * dy + dz * dz < 4.5f))
                     continue;

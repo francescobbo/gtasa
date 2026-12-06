@@ -74,7 +74,7 @@ unsigned char Interior_c::GetTileStatus(int param_2, int param_3) {
           (param_3 < (int)(unsigned int)m_box->m_depth)) &&
          (-1 < param_2)) &&
         (-1 < param_3)) {
-        return *(unsigned char*)(param_3 + param_2 * 0x1e + 0x68 + (intptr_t)this);
+        return (unsigned char)m_tiles[param_3 + param_2 * 0x1e];
     }
     return 1;
 }
@@ -121,7 +121,7 @@ void Interior_c::Func_5a6f00(int param_2, int param_3, int param_4) {
         local_8 = -1;
     }
     if ((param_4 == 3) || (param_4 == 1)) {
-        for (pcVar1 = (char*)(param_3 + param_2 * 0x1e + 0x68 + (char*)param_1);
+        for (pcVar1 = &m_tiles[param_3 + param_2 * 0x1e];
              ((((int)(unsigned int)m_box->m_width <= param_2 ||
                 ((int)(unsigned int)m_box->m_depth <= param_3)) ||
                (param_2 < 0)) ||
@@ -133,7 +133,7 @@ void Interior_c::Func_5a6f00(int param_2, int param_3, int param_4) {
         while ((((int)(unsigned int)m_box->m_width <= param_2 ||
                  ((int)(unsigned int)m_box->m_depth <= param_3)) ||
                 ((param_2 < 0 ||
-                  ((param_3 < 0 || (*(char*)(param_3 + param_2 * 0x1e + 0x68 + (char*)param_1) != '\0'))))))) {
+                  ((param_3 < 0 || (m_tiles[param_3 + param_2 * 0x1e] != '\0'))))))) {
             param_3 = param_3 + iVar2;
         }
     }
@@ -433,12 +433,12 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
                                                 (param_3 < (int)(unsigned int)iVar3->m_depth)) &&
             (-1 < param_2)) &&
            ((-1 < param_3 &&
-             (iVar1 = param_3 + param_2 * 0x1e, *(char*)(iVar1 + 0x68 + (char*)param_1) == '\x03')))) ||
+             (iVar1 = param_3 + param_2 * 0x1e, m_tiles[iVar1] == '\x03')))) ||
           ((((param_2 < (int)(unsigned int)iVar3->m_width &&
               ((param_3 < (int)(unsigned int)iVar3->m_depth && (-1 < param_2)))) &&
              (-1 < param_3)) &&
-            (iVar1 = param_3 + param_2 * 0x1e, *(char*)(iVar1 + 0x68 + (char*)param_1) == '\a')))))) {
-        pcVar4 = (char*)(iVar1 + 0x68 + (char*)param_1);
+            (iVar1 = param_3 + param_2 * 0x1e, m_tiles[iVar1] == '\a')))))) {
+        pcVar4 = &m_tiles[iVar1];
         local_8 = (float)g_8a1dd0;
         local_10 = (float)param_2 + param_4 + (float)(int)-(unsigned int)iVar3->m_width * local_8 +
                    local_8;

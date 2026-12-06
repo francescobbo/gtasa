@@ -35,7 +35,7 @@ public:
     CTask* ControlSubTask(CPed* p);               // 0x6ba470
     CTask* CreateFirstSubTask(CPed* p);           // 0x6be720
     CTask* CreateNextSubTask(CPed* p);            // 0x6be070
-    unsigned int Func_6ba090(int type, CPed* other); // 0x6ba090 builds the subtask of a type
+    CTask* Func_6ba090(int type, CPed* other); // 0x6ba090 builds the subtask of a type
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6b8c80
     CTask* Clone();                              // 0x6b9df0
     ~CTaskComplexArrestPed();
@@ -426,7 +426,7 @@ public:
     CTask* CreateNextSubTask(CPed*);        // 0x6bd510
     CTask* CreateFirstSubTask(CPed*);       // 0x6bd450
     CTask* Func_6b99d0(int ev, CPed* ped);      // 0x6b99d0 builds the task for an event type
-    unsigned int Func_6b9200(int taskType, void* ent, char force); // 0x6b9200 the current subtask when it has the type, else a new one (this+0xc = the cop)
+    unsigned int Func_6b9200(int taskType, CPed* ent, char force); // 0x6b9200 the current subtask when it has the type, else a new one (this+0xc = the cop)
     CTask* ControlSubTask(CPed*);           // 0x6bda60
     unsigned int* Func_6bd3c0(unsigned char param_2); // 0x6bd3c0 the deleting destructor (EH-wrapped; param_2 bit 0: free the block)
     int field_c;                           // +0xc
@@ -435,8 +435,11 @@ public:
     // +0x18 and +0x24 are two CTaskTimer (12 bytes each: start, interval, started/stopped), named after gta-reversed's m_Timer1 / m_Timer2 (same offsets)
     CTimer field_18;               // +0x18 m_Timer1 (start, length = interval, set/reset = started/stopped flags); zeroed by the ctor
     CTimer field_24;               // +0x24 m_Timer2 (start, length = interval, set/reset flags), zeroed by the ctor
-    unsigned char m_IsDriver : 1; // +0x30 (gta-reversed, by use)
-    unsigned char : 7;
+    unsigned char m_IsDriver : 1; // +0x30 bit 0 (gta-reversed, by use)
+    unsigned char field_30_b1 : 1; // +0x30 bit 1 (0x2)
+    unsigned char field_30_b2 : 1; // +0x30 bit 2 (0x4)
+    unsigned char field_30_b3 : 1; // +0x30 bit 3 (0x8)
+    unsigned char : 4;
 };
 
 class CTaskComplexCrossRoadLookAndAchieveHeading : public CTaskComplex { // vtable 0x8b8f1c
@@ -2198,7 +2201,7 @@ class CTaskComplexProstituteSolicit : public CTaskComplex { // vtable 0x8bacfc
 public:
     CTaskComplexProstituteSolicit(CPed*); // 0x68a340
     ~CTaskComplexProstituteSolicit();   // 0x68a3e0 (deleting dtor 0x68da20)
-    int Func_68f7d0(int event, int ped); // 0x68f7d0 the sub task for an event id (0x2d5, 0xcb, 700, 0x2c0, 0x38b, 0x398)
+    CTask* Func_68f7d0(int event, CPed* ped); // 0x68f7d0 the sub task for an event id (0x2d5, 0xcb, 700, 0x2c0, 0x38b, 0x398)
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);

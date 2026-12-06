@@ -178,8 +178,6 @@ extern float gDraft_8a35d8;  // 0x8a35d8
 extern float gDraft_8a3410;  // 0x8a3410
 extern double gDraft_8a24b0; // 0x8a24b0
 extern int g_c960ec[][4]; // 0xc960ec three weapons per gang (0x10 each)
-extern char gDraft_c960f0[]; // 0xc960f0
-extern char gDraft_c960f4[]; // 0xc960f4
 
 int Func_5fa5a0(int);                                                                                         // 0x5fa5a0
 int GetLoadedCopCar(int noFifth);                                                                            // 0x407ef0
@@ -305,16 +303,16 @@ LAB_00465da0:
                 CMatrixLink* uVar5;
                 if (local_11 == '\0') {
                     pfVar15 = local_58;
-                    local_58[0] = *(float*)((char*)local_ac + local_30) * local_40;
-                    local_58[1] = *(float*)((char*)local_ac + local_30 + 4) * local_40;
-                    local_58[2] = local_40 * *(float*)((char*)local_ac + local_30 + 8);
+                    local_58[0] = local_ac[local_30 / 4] * local_40;
+                    local_58[1] = local_ac[local_30 / 4 + 1] * local_40;
+                    local_58[2] = local_40 * local_ac[local_30 / 4 + 2];
                     uVar5 = veh->m_matrix;
                     puVar12 = local_124;
                 } else {
                     pfVar15 = local_64;
-                    local_64[0] = *(float*)((char*)local_f4 + local_30) * local_40;
-                    local_64[1] = *(float*)((char*)local_f4 + local_30 + 4) * local_40;
-                    local_64[2] = local_40 * *(float*)((char*)local_f4 + local_30 + 8);
+                    local_64[0] = local_f4[local_30 / 4] * local_40;
+                    local_64[1] = local_f4[local_30 / 4 + 1] * local_40;
+                    local_64[2] = local_40 * local_f4[local_30 / 4 + 2];
                     uVar5 = veh->m_matrix;
                     puVar12 = local_118;
                 }
@@ -393,22 +391,22 @@ LAB_00465da0:
                     unsigned short uVar2 = DraftCall_00853e0c();
                     float fa = (float)uVar2 * g_8a1cf8;
                     int iVar7 = (int)(fa * g_8a2228);
-                    int iVar9 = (param_3 - 7) * 0x10;
-                    CWeaponInfo* iVar8b = (CWeaponInfo*)*(int*)(gDraft_c960f4 + iVar9);
+                    // g_c960ec rows hold weapon type ids (ints), not pointers: [r][0..2] = g_c960ec + 0x10 * r + 4 * k
+                    int iVar8b = g_c960ec[param_3 - 7][2];
                     if (iVar8b == 0) {
-                        iVar8b = (CWeaponInfo*)*(int*)(gDraft_c960f0 + iVar9);
+                        iVar8b = g_c960ec[param_3 - 7][1];
                         if (iVar8b == 0 || iVar7 < 0x32) {
-                            iVar8b = (CWeaponInfo*)g_c960ec[param_3 - 7][0];
+                            iVar8b = g_c960ec[param_3 - 7][0];
                         }
                     } else if (iVar7 < 0x21) {
-                        iVar8b = (CWeaponInfo*)g_c960ec[param_3 - 7][0];
+                        iVar8b = g_c960ec[param_3 - 7][0];
                     } else if (iVar7 < 0x42) {
-                        iVar8b = (CWeaponInfo*)*(int*)(gDraft_c960f0 + iVar9);
+                        iVar8b = g_c960ec[param_3 - 7][1];
                     }
                     if (iVar8b != 0) {
-                        obj->SetPendingWeapon(((intptr_t)iVar8b), 0x61a9);
-                        iVar8b = GetWeaponInfo_7771e0(((intptr_t)iVar8b), 1);
-                        obj->SetCurrentWeaponSlot(((unsigned int)iVar8b->slot));
+                        obj->SetPendingWeapon(iVar8b, 0x61a9);
+                        CWeaponInfo* info = GetWeaponInfo_7771e0(iVar8b, 1);
+                        obj->SetCurrentWeaponSlot(((unsigned int)info->slot));
                     }
                 }
                 WorldAdd((int)(intptr_t)obj);

@@ -24,6 +24,8 @@
 #include "ColLine.h"
 #include "ColBox.h"
 #include "ColTriangle.h"
+#include "ColTrianglePlane.h"
+#include "ColFaceGroup.h"
 #include "ColPoint.h"
 #include "ColSphere.h"
 #include "CompressedVector.h"
@@ -937,7 +939,7 @@ void ClearTempEntities() {
 bool TestLineBox(const CColLine* line, const float* box); // 0x411720 (alias: called, not inlined)
 // the sphere moving from its centre to p hits the box (the box grown by the radius against the line)
 // 0x413bf0
-bool TestSphereSweepBox_413bf0(const float* s, const CVector& p, const float* box) {
+bool TestSphereSweepBox_413bf0(const float* s, const CVector& p, const CColBox* box) {
     float r = s[3];
     float b[7];
     memcpy(b, box, sizeof(b));
@@ -965,7 +967,7 @@ int DominantNormalPlane_413d40(const CVector& normal) {
 }
 
 // 0x413dc0
-bool PointInProjectedTriangle_413dc0(const CVector& point, const char*,
+bool PointInProjectedTriangle_413dc0(const CVector& point, const CColTriangle*,
                                      const CVector& normal, const CVector* vertices) {
     int plane = DominantNormalPlane_413d40(normal);
     int u = plane == 0 ? 1 : 0;
@@ -1063,22 +1065,20 @@ void SelectClosestOfThree(const CVector* candidates, CVector* point) {
 
 // Face intersection first, then the distances to the three edges.
 // 0x4143c0
-bool TestSphereSweepTriangle_4143c0(const float* a, const float* b, const char* tri,
-                                    const char* plane, const char* verts) {
+bool TestSphereSweepTriangle_4143c0(const float* a, const float* b, const CColTriangle* tri,
+                                    const CColTrianglePlane* plane, const CCompressedVector* verts) {
     const CVector& start = *(const CVector*)a;
     CVector move = *(const CVector*)b - start;
     float radius = a[3];
-    const short* packedPlane = (const short*)plane;
-    CVector normal = {packedPlane[0] * 0.000244140625f, packedPlane[1] * 0.000244140625f,
-                      packedPlane[2] * 0.000244140625f};
-    float distance = DotProduct(normal, start) - packedPlane[3] * 0.0078125f;
+    CVector normal = {plane->normalX * 0.000244140625f, plane->normalY * 0.000244140625f,
+                      plane->normalZ * 0.000244140625f};
+    float distance = DotProduct(normal, start) - plane->dist * 0.0078125f;
     CVector vertices[3];
-    const unsigned short* indices = (const unsigned short*)tri;
     for (int i = 0; i < 3; ++i) {
-        const short* packed = (const short*)(verts + 6 * indices[i]);
-        vertices[i].x = packed[0] * 0.0078125f;
-        vertices[i].y = packed[1] * 0.0078125f;
-        vertices[i].z = packed[2] * 0.0078125f;
+        const CCompressedVector& packed = verts[tri->m_vertices[i]];
+        vertices[i].x = packed.x * 0.0078125f;
+        vertices[i].y = packed.y * 0.0078125f;
+        vertices[i].z = packed.z * 0.0078125f;
     }
 
     CVector point;
@@ -1190,27 +1190,25 @@ bool ProcessSphereSphere_414b00(const float* a, const float* b, CColPoint* cp, f
     return true;
 }
 
-static void PlaneDist_414c(SphereTriFrame& f, const float* s, const char* plane_) {
-    const short* pl = (const short*)plane_;
-    f.n.x = pl[0] * 0.000244140625;
-    f.n.y = pl[1] * 0.000244140625;
-    f.n.z = pl[2] * 0.000244140625;
-    f.pd = s[0] * f.n.x + s[1] * f.n.y + s[2] * f.n.z - pl[3] * 0.0078125;
+static void PlaneDist_414c(SphereTriFrame& f, const float* s, const CColTrianglePlane* pl) {
+    f.n.x = pl->normalX * 0.000244140625;
+    f.n.y = pl->normalY * 0.000244140625;
+    f.n.z = pl->normalZ * 0.000244140625;
+    f.pd = s[0] * f.n.x + s[1] * f.n.y + s[2] * f.n.z - pl->dist * 0.0078125;
 }
-static void TriFrame_414c(SphereTriFrame& f, const float* s, const char* verts, const char* tri_) {
-    const unsigned short* tri = (const unsigned short*)tri_;
-    const short* sa = (const short*)(verts + tri[0] * 6);
-    const short* sb = (const short*)(verts + tri[1] * 6);
-    const short* sc = (const short*)(verts + tri[2] * 6);
-    f.va.x = sa[0] * 0.0078125;
-    f.va.y = sa[1] * 0.0078125;
-    f.va.z = sa[2] * 0.0078125;
-    f.vb.x = sb[0] * 0.0078125;
-    f.vb.y = sb[1] * 0.0078125;
-    f.vb.z = sb[2] * 0.0078125;
-    f.vc.x = sc[0] * 0.0078125;
-    f.vc.y = sc[1] * 0.0078125;
-    f.vc.z = sc[2] * 0.0078125;
+static void TriFrame_414c(SphereTriFrame& f, const float* s, const CCompressedVector* verts, const CColTriangle* tri) {
+    const CCompressedVector& sa = verts[tri->m_vertices[0]];
+    const CCompressedVector& sb = verts[tri->m_vertices[1]];
+    const CCompressedVector& sc = verts[tri->m_vertices[2]];
+    f.va.x = sa.x * 0.0078125;
+    f.va.y = sa.y * 0.0078125;
+    f.va.z = sa.z * 0.0078125;
+    f.vb.x = sb.x * 0.0078125;
+    f.vb.y = sb.y * 0.0078125;
+    f.vb.z = sb.z * 0.0078125;
+    f.vc.x = sc.x * 0.0078125;
+    f.vc.y = sc.y * 0.0078125;
+    f.vc.z = sc.z * 0.0078125;
     f.ab.x = f.vb.x - f.va.x;
     f.ab.y = f.vb.y - f.va.y;
     f.ab.z = f.vb.z - f.va.z;
@@ -1262,11 +1260,11 @@ static int EdgeDist_414c(double qx, double qy, double dx, double dy, double cros
 // 0x414c50
 bool TestSphereTriangle(const float* s, const char* verts, const char* tri, const char* plane) {
     SphereTriFrame f;
-    PlaneDist_414c(f, s, plane);
+    PlaneDist_414c(f, s, (const CColTrianglePlane*)plane);
     float apd = fabs(f.pd);
     if (s[3] < apd)
         return false;
-    TriFrame_414c(f, s, verts, tri);
+    TriFrame_414c(f, s, (const CCompressedVector*)verts, (const CColTriangle*)tri);
     const CVector& c = *(const CVector*)s;
     float dist, t;
     switch (f.inAB + f.inAC + f.inBC) {
@@ -1314,13 +1312,13 @@ bool TestSphereTriangle(const float* s, const char* verts, const char* tri, cons
 // 0x415290
 bool ProcessSphereTriangle_415290(const float* s, const char* verts, const char* tri, const char* plane, CColPoint* cp, float* minDistSq) {
     SphereTriFrame f;
-    PlaneDist_414c(f, s, plane);
+    PlaneDist_414c(f, s, (const CColTrianglePlane*)plane);
     float apd = fabs(f.pd);
     if (s[3] < apd)
         return false;
     if (*minDistSq < f.pd * f.pd)
         return false;
-    TriFrame_414c(f, s, verts, tri);
+    TriFrame_414c(f, s, (const CCompressedVector*)verts, (const CColTriangle*)tri);
     const CVector& c = *(const CVector*)s;
     float dist, t;
     CVector p; // the nearest triangle point
@@ -1431,14 +1429,14 @@ CVector* MultiplyMatrixWithVector(CVector* out, const CMatrix* m, const CVector*
 CVector* Multiply3x3_MV(CVector* out, const CMatrix* m, const CVector* v); // 0x5b3260
 // the line in the col model's space (the inverse of m); shortcut: the original keeps the inverse in a
 // function static at 0x9dd4c8 (0x9dd518 for 0x416040), a local here; upgrade if anything reads it there
-static CColLine LineToModel_415(const float* line, const CMatrix* m) {
+static CColLine LineToModel_415(const CColLine* line, const CMatrix* m) {
     CMatrix inv;
     inv.m_attached = 0;
     inv.m_ownsAttached = 0;
     InvertMatrix((CMatrix*)m, &inv);
     CVector t1, t2;
-    CVector* e = MultiplyMatrixWithVector(&t1, &inv, (const CVector*)(line + 4));
-    return CColLine(*MultiplyMatrixWithVector(&t2, &inv, (const CVector*)line), *e);
+    CVector* e = MultiplyMatrixWithVector(&t1, &inv, &line->end);
+    return CColLine(*MultiplyMatrixWithVector(&t2, &inv, &line->start), *e);
 }
 
 // distance of p from the segment a-b
@@ -1469,9 +1467,9 @@ bool TestLineOfSightColModel(const float* line, const CMatrix* m, const CColMode
     CColData* data = cm->m_pColData;
     if (!data)
         return false;
-    CColLine lm = LineToModel_415(line, m);
+    CColLine lm = LineToModel_415((const CColLine*)line, m);
     CColLine* l = &lm;
-    if (!TestLineBox(&l->start.x, (const char*)cm))
+    if (!TestLineBox(&l->start.x, &cm->m_vecMin.x))
         return false;
     for (int i = 0; i < (short)data->m_nNumSpheres; i++) {
         CColSphere* s = data->m_pSpheres + i;
@@ -1498,9 +1496,9 @@ bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CCol
     CColData* data = cm->m_pColData;
     if (!data)
         return false;
-    CColLine lm = LineToModel_415(line, m);
+    CColLine lm = LineToModel_415((const CColLine*)line, m);
     CColLine* l = &lm;
-    if (!TestLineBox(&l->start.x, (const char*)cm))
+    if (!TestLineBox(&l->start.x, &cm->m_vecMin.x))
         return false;
     float t = *minT;
     for (int i = 0; i < (short)data->m_nNumSpheres; i++) {
@@ -1549,7 +1547,7 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColM
     l[4] = ez * m->right.z + ey * m->right.y + dx * m->right.x;
     l[5] = m->up.z * ez + ey * m->up.y + m->up.x * dx;
     l[6] = ey * m->at.y + m->at.x * dx + m->at.z * ez;
-    if (!TestLineBox(l, (const float*)cm))
+    if (!TestLineBox(l, &cm->m_vecMin.x))
         return false;
     float t = *minT;
     for (int i = 0; i < (short)data->m_nNumSpheres; i++) {
@@ -1674,8 +1672,8 @@ bool ProcessVerticalLineStoredTri(const float* pos, float z, CVector* out, float
 }
 
 // 0x416ad0
-bool TestSphereSweepSphere_416ad0(const float* a, const float* b, const char* sphere) {
-    const CColSphere& target = *(const CColSphere*)sphere;
+bool TestSphereSweepSphere_416ad0(const float* a, const float* b, const CColSphere* sphere) {
+    const CColSphere& target = *sphere;
     if ((unsigned char)TestSphereSphere_4107d0(a, &target.m_center.x))
         return true;
     if ((unsigned char)TestSphereSphere_4107d0(b, &target.m_center.x))
@@ -1747,9 +1745,9 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
     CColSphere baseStart = start;
     CColSphere baseEnd = end;
     const CColData* data; // sic: unset while the list starts with a continuation record
-    const char* vertices;
+    const CCompressedVector* vertices;
     CColTriangle* triangles;
-    const char* planes;
+    const CColTrianglePlane* planes;
 
     const CSphereSweepCandidate* c = in;
     for (int i = 0; i < count; ++i, ++c) {
@@ -1762,9 +1760,9 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
             data = (const CColData*)((const CColModel*)entity->GetColModel())->m_pColData;
             if (!data)
                 continue;
-            vertices = (const char*)data->m_pVertices;
+            vertices = (const CCompressedVector*)data->m_pVertices;
             triangles = data->m_pTriangles;
-            planes = (const char*)data->m_pTrianglePlanes;
+            planes = (const CColTrianglePlane*)data->m_pTrianglePlanes;
             CMatrix inverse;
             inverse.m_attached = 0;
             inverse.m_ownsAttached = 0;
@@ -1783,8 +1781,8 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
             case CSphereSweepCandidate::Triangle: {
                 unsigned short index = candidate.triangle;
                 if (index < 0x7fff) {
-                    if (!TestSphereSweepTriangle_4143c0(&start.m_center.x, &end.m_center.x, (const char*)triangles + index * 8,
-                                                        planes + index * 10, vertices))
+                    if (!TestSphereSweepTriangle_4143c0(&start.m_center.x, &end.m_center.x, triangles + index,
+                                                        planes + index, vertices))
                         continue;
                     int n = (*countOut)++;
                     out[n].triangle = index;
@@ -1792,8 +1790,8 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
                 } else {
                     index = 0xffff - index;
                     // the reverse direction: the sweep from the end back to the start
-                    if (!TestSphereSweepTriangle_4143c0(&end.m_center.x, &start.m_center.x, (const char*)triangles + index * 8,
-                                                        planes + index * 10, vertices))
+                    if (!TestSphereSweepTriangle_4143c0(&end.m_center.x, &start.m_center.x, triangles + index,
+                                                        planes + index, vertices))
                         continue;
                     int n = (*countOut)++;
                     out[n].triangle = 0xffff - index;
@@ -1804,7 +1802,7 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
             case CSphereSweepCandidate::Sphere: {
                 unsigned short index = candidate.sphere;
                 CColSphere* spheres = data->m_pSpheres;
-                if (!TestSphereSweepSphere_416ad0(&start.m_center.x, &end.m_center.x, (const char*)spheres + index * 0x14))
+                if (!TestSphereSweepSphere_416ad0(&start.m_center.x, &end.m_center.x, spheres + index))
                     continue;
                 int n = (*countOut)++;
                 out[n].sphere = index;
@@ -1814,7 +1812,7 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
             case CSphereSweepCandidate::Box: {
                 unsigned short index = candidate.box;
                 CColBox* boxes = data->m_pBoxes;
-                if (!TestSphereSweepBox_413bf0(&start.m_center.x, end.m_center, (const float*)((const char*)boxes + index * 0x1c)))
+                if (!TestSphereSweepBox_413bf0(&start.m_center.x, end.m_center, boxes + index))
                     continue;
                 int n = (*countOut)++;
                 out[n].box = index;
@@ -2245,23 +2243,24 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
 
 extern int g_9dd150_4196;                                      // 0x9dd150: records in the sweep list
 extern char g_9dd15c_4196;                                     // 0x9dd15c
-extern char* gColBufB_9dd144;                                  // 0x9dd144
+extern CSphereSweepCandidate* gColBufB_9dd144;                 // 0x9dd144
 bool TestLineBox(const CColLine* line, const float* box); // 0x411720 (alias: called)
 // a hit record in the sweep list (0x10 each): type (1 triangle, 2 sphere, 3 box), the entity (first record
 // of an entity only), triangle +8 (negative: back face), sphere +0xa, box +0xc
-static bool AddSweepHit_4189(char* list, char& first, CEntity* e, int type, int field, short idx) {
+static bool AddSweepHit_4189(CSphereSweepCandidate* list, char& first, CEntity* e, int type,
+                             unsigned short CSphereSweepCandidate::*field, short idx) {
     int n = g_9dd150_4196;
     if (n >= 0x63)
         return false;
-    list[n * 0x10] = 0;
+    list[n].type = 0;
     if (!first) {
-        *(CEntity**)(list + n * 0x10 + 4) = e;
+        list[n].entity = e;
         first = 1;
     } else
-        *(CEntity**)(list + n * 0x10 + 4) = 0;
+        list[n].entity = 0;
     n = g_9dd150_4196++;
-    *(short*)(list + n * 0x10 + field) = idx;
-    list[n * 0x10] = (char)type;
+    list[n].*field = (unsigned short)idx;
+    list[n].type = (unsigned char)type;
     return true;
 }
 // the sphere moving from its centre to p against one entity's col model (in model space): spheres,
@@ -2292,41 +2291,41 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
         return false;
     CColBox box;
     box.Set(*(CVector*)cm, cm->m_vecMax, 0, 0, 0xff);
-    if (!TestSphereSweepBox_413bf0(&sa.m_center.x, sb.m_center, (const float*)&box))
+    if (!TestSphereSweepBox_413bf0(&sa.m_center.x, sb.m_center, &box))
         return false;
-    char* list = gColBufB_9dd144;
-    for (int i = *(short*)data - 1; i >= 0; i--)
-        if (TestSphereSweepSphere_416ad0(&sa.m_center.x, &sb.m_center.x, (char*)data->m_pSpheres + i * 0x14) && !AddSweepHit_4189(list, first, e, 2, 0xa, (short)i))
+    CSphereSweepCandidate* list = gColBufB_9dd144;
+    for (int i = (short)data->m_nNumSpheres - 1; i >= 0; i--)
+        if (TestSphereSweepSphere_416ad0(&sa.m_center.x, &sb.m_center.x, data->m_pSpheres + i) && !AddSweepHit_4189(list, first, e, 2, &CSphereSweepCandidate::sphere, (short)i))
             return true;
     char backFaces = g_9dd15c_4196;
     if (cm->m_pColData)
         ColDataGetTrianglePlanes_4149b0(cm->m_pColData);
-    char* verts = (char*)data->m_pVertices;
-    char* planes = (char*)data->m_pTrianglePlanes;
+    CCompressedVector* verts = (CCompressedVector*)data->m_pVertices;
+    CColTrianglePlane* planes = (CColTrianglePlane*)data->m_pTrianglePlanes;
     CColTriangle* tris = data->m_pTriangles;
     if ((short)data->m_nNumTriangles) {
         if (!((char)data->field_7 & 2)) {
             for (int i = (short)data->m_nNumTriangles - 1; i >= 0; i--) {
-                char* tri = (char*)tris + i * 8;
-                char* pl = planes + i * 10;
-                if (TestSphereSweepTriangle_4143c0(&sa.m_center.x, &sb.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)i))
+                CColTriangle* tri = tris + i;
+                CColTrianglePlane* pl = planes + i;
+                if (TestSphereSweepTriangle_4143c0(&sa.m_center.x, &sb.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, &CSphereSweepCandidate::triangle, (short)i))
                     return true;
-                if (backFaces && fabs((float)(*(short*)(pl + 4) * 0.000244140625)) < 0.05f && TestSphereSweepTriangle_4143c0(&sb.m_center.x, &sa.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)(-1 - i)))
+                if (backFaces && fabs((float)(pl->normalZ * 0.000244140625)) < 0.05f && TestSphereSweepTriangle_4143c0(&sb.m_center.x, &sa.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, &CSphereSweepCandidate::triangle, (short)(-1 - i)))
                     return true;
             }
         } else {
             for (int k = 0; k < data->GetNumFaceGroups(); k++) {
-                char* sec = (char*)data->m_pTriangles - k * 0x1c;
+                CColFaceGroup* grp = (CColFaceGroup*)((char*)tris - 0x20) - k; // 0x20 + k * 0x1c bytes before the triangles
                 CColBox sb2;
-                sb2.Set(*(CVector*)(sec - 0x20), *(CVector*)(sec - 0x14), 0, 0, 0xff);
-                if (!TestSphereSweepBox_413bf0(&sa.m_center.x, sb.m_center, (const float*)&sb2))
+                sb2.Set(grp->m_min, grp->m_max, 0, 0, 0xff);
+                if (!TestSphereSweepBox_413bf0(&sa.m_center.x, sb.m_center, &sb2))
                     continue;
-                for (int i = *(short*)(sec - 8); i <= *(short*)(sec - 6); i++) {
-                    char* tri = (char*)tris + i * 8;
-                    char* pl = planes + i * 10;
-                    if (TestSphereSweepTriangle_4143c0(&sa.m_center.x, &sb.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)i))
+                for (int i = grp->m_nFirstTriangle; i <= grp->m_nLastTriangle; i++) {
+                    CColTriangle* tri = tris + i;
+                    CColTrianglePlane* pl = planes + i;
+                    if (TestSphereSweepTriangle_4143c0(&sa.m_center.x, &sb.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, &CSphereSweepCandidate::triangle, (short)i))
                         return true;
-                    if (backFaces && fabs((float)(*(short*)(pl + 4) * 0.000244140625)) < 0.05f && TestSphereSweepTriangle_4143c0(&sb.m_center.x, &sa.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, 8, (short)(-1 - i)))
+                    if (backFaces && fabs((float)(pl->normalZ * 0.000244140625)) < 0.05f && TestSphereSweepTriangle_4143c0(&sb.m_center.x, &sa.m_center.x, tri, pl, verts) && !AddSweepHit_4189(list, first, e, 1, &CSphereSweepCandidate::triangle, (short)(-1 - i)))
                         return true;
                 }
             }
@@ -2334,7 +2333,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
     }
     for (int i = (short)data->m_nNumBoxes - 1; i >= 0; i--) {
         float bx[7];
-        memcpy(bx, (char*)data->m_pBoxes + i * 0x1c, sizeof(bx));
+        memcpy(bx, data->m_pBoxes + i, sizeof(bx));
         float r = sa.m_radius;
         bx[0] -= r;
         bx[1] -= r;
@@ -2343,7 +2342,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
         bx[4] += r;
         bx[5] = r + bx[5];
         CColLine line(sa.m_center, sb.m_center);
-        if (TestLineBox(&line, bx) && !AddSweepHit_4189(list, first, e, 3, 0xc, (short)i))
+        if (TestLineBox(&line, bx) && !AddSweepHit_4189(list, first, e, 3, &CSphereSweepCandidate::box, (short)i))
             return true;
     }
     return first != 0;
@@ -2383,14 +2382,14 @@ bool TestSphereSectorBuildings(int x, int y, int unused, const float* sphere, vo
 }
 
 extern int gSkipCount_9e053c;                          // 0x9e053c
-extern char* gSkipEntity_9e0540;                       // 0x9e0540
+extern CEntity* gSkipEntity_9e0540;                    // 0x9e0540
 extern int gSkipFrames_914138;                         // 0x914138
 extern float g_914120;                                 // 0x914120
 bool IsObjectIgnored(CEntity* e);                       // 0x57d140
 // the sphere against the vehicles of repeat sector (x, y): the ignored entity's vehicle (one of 4 slots at
 // +0x8e8 of type 0 or +0x7c0 of type 9) is skipped for 0x914138 calls; with pos, vehicles too far are skipped
 // 0x419350
-bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphere, void* a, void* b, const float* pos) {
+bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphere, void* a, void* b, const CVector* pos) {
     bool hit = false;
     for (CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[0].first; n; n = n->next) {
         CEntity* e = (CEntity*)n->item;
@@ -2400,33 +2399,33 @@ bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphe
         if (gIgnoredEntity == e)
             continue;
         if (gIgnoredEntity) {
-            char** slots = 0;
-            if (*(int*)((char*)e + 0x590) == 0)
-                slots = (char**)((char*)e + 0x8e8);
-            else if (*(int*)((char*)e + 0x590) == 9)
-                slots = (char**)((char*)e + 0x7c0);
+            CEntity** slots = 0;
+            if (((CVehicle*)e)->m_nVehicleType == 0)
+                slots = ((CAutomobile*)e)->m_apWheelCollisionEntity;
+            else if (((CVehicle*)e)->m_nVehicleType == 9)
+                slots = ((CBike*)e)->m_aGroundPhysicalPtrs;
             if (slots) {
                 int i;
                 for (i = 0; i < 4; i++)
-                    if (slots[i] == (char*)gIgnoredEntity)
+                    if (slots[i] == gIgnoredEntity)
                         break;
                 if (i < 4) {
                     gSkipCount_9e053c = gSkipFrames_914138;
-                    gSkipEntity_9e0540 = (char*)e;
+                    gSkipEntity_9e0540 = e;
                     continue;
                 }
             }
         }
-        if (gSkipEntity_9e0540 == (char*)e) {
+        if (gSkipEntity_9e0540 == e) {
             if (gSkipCount_9e053c-- == 0)
                 gSkipEntity_9e0540 = 0;
             continue;
         }
         if (pos) {
             CVector d;
-            d.x = pos[0] - *(float*)((char*)e + 0x44);
-            d.y = pos[1] - *(float*)((char*)e + 0x48);
-            d.z = pos[2] - *(float*)((char*)e + 0x4c);
+            d.x = pos->x - ((CPhysical*)e)->m_moveSpeed[0];
+            d.y = pos->y - ((CPhysical*)e)->m_moveSpeed[1];
+            d.z = pos->z - ((CPhysical*)e)->m_moveSpeed[2];
             if (d.MagnitudeSqrInline() >= g_914120)
                 continue;
         }
@@ -2537,7 +2536,7 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
                     hit = true;
                 g_9dd15c_4196 = 0;
             }
-            if (testVehicles && TestSphereSectorVehicles_419350(x, y, (intptr_t)box, &s.m_center.x, (void*)sphere, (void*)p, (const float*)pv))
+            if (testVehicles && TestSphereSectorVehicles_419350(x, y, (intptr_t)box, &s.m_center.x, (void*)sphere, (void*)p, pv))
                 hit = true;
             if (testObjects && TestSphereSectorObjects_419550(x, y, (intptr_t)box, &s.m_center.x, (void*)sphere, (void*)p))
                 hit = true;
@@ -2546,8 +2545,8 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     return hit;
 }
 
-extern char* gColBufA_9dd140;      // 0x9dd140
-extern char* gColBufB_9dd144;      // 0x9dd144
+extern CSphereSweepCandidate* gColBufA_9dd140; // 0x9dd140
+extern CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
 extern float gSweepEpsilon_914118; // 0x914118
 extern float g_bfc0a0;             // 0xbfc0a0
 // the sphere moving from its centre to p: on a hit, the first fraction (from t0) where it collides is found
@@ -2555,8 +2554,8 @@ extern float g_bfc0a0;             // 0xbfc0a0
 // 0x4199c0
 bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t0) {
     CSphereSweepCandidate bufA[100], bufB[100];
-    gColBufB_9dd144 = (char*)bufB;
-    gColBufA_9dd140 = (char*)bufA;
+    gColBufB_9dd144 = bufB;
+    gColBufA_9dd140 = bufA;
     bool hit = TestSphereSweepWorld_419630(sphere, p);
     if (hit) {
         CVector dir;
@@ -2571,8 +2570,8 @@ bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t
         float lo = t0, hi = 1.0f, range = 1.0f - t0, mid;
         float eps = gSweepEpsilon_914118;
         float r = sphere[3];
-        CSphereSweepCandidate* cur = (CSphereSweepCandidate*)gColBufB_9dd144;
-        CSphereSweepCandidate* other = (CSphereSweepCandidate*)gColBufA_9dd140;
+        CSphereSweepCandidate* cur = gColBufB_9dd144;
+        CSphereSweepCandidate* other = gColBufA_9dd140;
         do {
             mid = range * 0.5 + lo;
             s.m_radius = mid * r;
@@ -2978,7 +2977,7 @@ bool TestSphereEntity_418ff0(const float* unused, CEntity* ent) {
         InvertMatrix(e->m_matrix, &inv);
     }
     float s[5]; // sic: never set
-    CColData* data = ((CColData*)(*(char**)(e->GetColModel() + 0x2c)));
+    CColData* data = ((CColModel*)e->GetColModel())->m_pColData;
     if (!data)
         return false;
     for (int i = (short)data->m_nNumSpheres - 1; i >= 0; i--)
@@ -3001,10 +3000,10 @@ bool TestSphereEntity_418ff0(const float* unused, CEntity* ent) {
         return false;
     }
     for (int k = 0; k < data->GetNumFaceGroups(); k++) {
-        char* box = (char*)data->m_pTriangles - k * 0x1c - 0x20;
-        if (!TestSphereBox(s, (const float*)box))
+        CColFaceGroup* box = (CColFaceGroup*)((char*)tris - 0x20) - k; // 0x20 + k * 0x1c bytes before the triangles
+        if (!TestSphereBox(s, &box->m_min.x))
             continue;
-        for (int i = *(short*)(box + 0x18); i <= *(short*)(box + 0x1a); i++)
+        for (int i = box->m_nFirstTriangle; i <= box->m_nLastTriangle; i++)
             if (TestSphereTriangle(s, verts, (char*)tris + i * 8, planes + i * 10))
                 return true;
     }

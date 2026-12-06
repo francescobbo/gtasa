@@ -26,6 +26,8 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwGlobals.h"
+#include "RwD3D9Raster.h"
+#include "ColModel.h"
 #include "RwCamera.h"
 #include "Timer.h"
 #include "Zone.h"
@@ -157,15 +159,15 @@ int Func_720900(float a0, float a1, float a2, float a3, float a4, float a5, floa
 // 0x720110
 void Func_720110() {
     if (g_cbef3c) {
-        RwTextureDestroy((RwTexture *)(intptr_t)g_cbef3c);
+        RwTextureDestroy(g_cbef3c);
         g_cbef3c = 0;
     }
     if (g_cbef44) {
-        RwTextureDestroy((RwTexture *)(intptr_t)g_cbef44);
+        RwTextureDestroy(g_cbef44);
         g_cbef44 = 0;
     }
     if (g_cbef4c) {
-        RwTextureDestroy((RwTexture *)(intptr_t)g_cbef4c);
+        RwTextureDestroy(g_cbef4c);
         g_cbef4c = 0;
     }
 }
@@ -700,7 +702,6 @@ void FlushWater_721cf0();                                                       
 int DraftCall_00853e0c();                                                           // 0x853e0c
 void* Func_5b90b0(unsigned size);                                                 // 0x5b90b0 CObject::operator new
 // CObject(int, bool) at 0x5b8f40: see Object.h                   // 0x5b8f40 CObject::CObject (ret 8)
-void __fastcall SetPosnV(void* self, int, CVector* p);                         // 0x4259e0 CPlaceable::SetPosn (ret 4)
 // CSimpleTransform::UpdateRwMatrix at 0x560070: see Placeable.h                         // 0x560070 (ecx = the placement at +4; ret 4)
 // CMatrix::UpdateRwMatrix at 0x5b11d0: see Matrix.h                            // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
 void WorldAdd(class CEntity* e);                                                        // 0x57c410 WorldAdd
@@ -1558,31 +1559,32 @@ CEntity* Func_725200(CVector* pos, int kind) {
             break;
     }
     CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
-    int* obj = 0;
+    CObject* obj = 0;
     if (mem != 0)
-        obj = (int*)(::new ((void*)mem) CObject((int)(unsigned short)model, true));
+        obj = ::new ((void*)mem) CObject((int)(unsigned short)model, true);
     if (obj == 0)
         return 0;
-    SetPosnV(obj, 0, pos);
-    if (obj[6] != 0) {
-        int m = *(int*)(obj[6] + 4) + 0x10;
-        if (obj[5] == 0)
-            ((CSimpleTransform*)((char*)obj + 4))->UpdateRwMatrix((RwMatrix*)(intptr_t)m);
+    obj->SetPosnV(pos);
+    if (obj->m_rwObject != 0) {
+        // the frame's modelling matrix: the frame of the RW object (RwObject::parent) + 0x10
+        RwMatrix* m = &obj->m_rwObject->parent->modelling;
+        if (obj->m_matrix == 0)
+            obj->m_placement.UpdateRwMatrix(m);
         else
-            ((CMatrix*)(intptr_t)obj[5])->UpdateRwMatrix((RwMatrix*)(intptr_t)m);
+            obj->m_matrix->UpdateRwMatrix(m);
     }
-    *(unsigned char*)((char*)obj + 0x13c) = 3;
-    obj[0x11] = 0;
-    obj[0x12] = 0;
-    obj[0x13] = 0;
-    obj[0x14] = 0;
-    obj[0x15] = 0;
+    obj->m_objectType = 3;
+    obj->m_moveSpeed[0] = 0;
+    obj->m_moveSpeed[1] = 0;
+    obj->m_moveSpeed[2] = 0;
+    obj->m_turnSpeed[0] = 0;
+    obj->m_turnSpeed[1] = 0;
     typedef void(__thiscall * VFn)(void*, int);
     VFn setup = (VFn)((void**)(*(void**)obj))[4];
-    obj[0x16] = 0;
+    obj->m_turnSpeed[2] = 0;
     setup(obj, variant);
     gNumTempObjects++;
-    obj[0x54] = gTimeMs + 43200000;
+    obj->m_removalTime = gTimeMs + 43200000;
     WorldAdd((CEntity*)obj);
     return (CEntity*)obj;
 }
@@ -1646,14 +1648,14 @@ void WaterLevelInitialise() {
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
     if (!g_cbef3c)
-        g_cbef3c = (intptr_t)RwTextureRead("waterclear256", 0);
-    gWaterClearRaster_cbef38 = *(unsigned int*)g_cbef3c;
+        g_cbef3c = RwTextureRead("waterclear256", 0);
+    gWaterClearRaster_cbef38 = (unsigned int)(intptr_t)g_cbef3c->raster;
     if (!g_cbef44)
-        g_cbef44 = (intptr_t)RwTextureRead("seabd32", 0);
-    gSeabedRaster_cbef40 = *(void**)g_cbef44;
+        g_cbef44 = RwTextureRead("seabd32", 0);
+    gSeabedRaster_cbef40 = g_cbef44->raster;
     if (!g_cbef4c)
-        g_cbef4c = (intptr_t)RwTextureRead("waterwake", 0);
-    gWaterWakeRaster_cbef48 = *(void**)g_cbef4c;
+        g_cbef4c = RwTextureRead("waterwake", 0);
+    gWaterWakeRaster_cbef48 = g_cbef4c->raster;
     PopCurrentTxd();
 }
 
@@ -2228,9 +2230,9 @@ void RenderBoatWakes_7271a0() {
         CBoat* e = (CBoat*)gNearBoats[bi];
         if (!e)
             break;
-        float* m = (float*)e->m_matrix;
-        float pdx = m[4], pdy = m[5];
-        float w0 = (float)(*(float*)(((CEntity*)e)->GetColModel() + 0xc) * 0.65);
+        CMatrix* m = e->m_matrix;
+        float pdx = m->up.x, pdy = m->up.y;
+        float w0 = (float)(((CColModel*)((CEntity*)e)->GetColModel())->m_vecMax.x * 0.65);
         if (e->m_modelIndex == 0x1cc)
             w0 = (float)(w0 * 0.4);
         float f = (float)(e->m_WakeFlags[0] * 0.01);
@@ -2238,15 +2240,15 @@ void RenderBoatWakes_7271a0() {
         float width0 = (float)((f * 4.0 + 0.5) * w0) * age + w0;
         float alpha0 = (float)(0.15 * 0.0 + f * 0.0);
         CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-        CVector* ep = m ? (CVector*)(m + 12) : e->m_placement.GetPos();
+        CVector* ep = m ? &m->pos : e->m_placement.GetPos();
         float dx0 = ep->x - c->x, dy0 = ep->y - c->y;
         float dist = sqrtf(dy0 * dy0 + dx0 * dx0 + 0.0f * 0.0f);
         if (dist > 50.0)
             alpha0 *= (float)((80.0 - dist) / 30.0);
         int count = e->m_NumWakeCoords;
         for (short i = 1; i < count; i++) {
-            float* p = (float*)((char*)e + 0x640 + i * 8);
-            float* q = (float*)((char*)e + 0x648 + i * 8);
+            float* p = e->m_WakeCoords[i - 1];
+            float* q = e->m_WakeCoords[i];
             float dx = p[0] - q[0], dy = p[1] - q[1];
             bool ok = true;
             float l2 = dx * dx + dy * dy;
@@ -2258,7 +2260,7 @@ void RenderBoatWakes_7271a0() {
                 if (l > 13.0)
                     ok = false;
             }
-            float f1 = (float)((unsigned char)((char*)e)[0x7c8 + i] * 0.01);
+            float f1 = (float)((unsigned char)e->m_WakeFlags[i] * 0.01);
             float age1 = (gWakeLifetime - e->m_WakePtCounters[i]) / gWakeLifetime;
             float width1 = (float)((f1 * 4.0 + 0.5) * w0) * age1 + w0;
             float q0[2] = {p[0] - width0 * pdy, p[1] + width0 * pdx};
@@ -2313,14 +2315,14 @@ bool BulkCall_721d60(float*, int);                                  // 0x721d60
 bool BulkCall_724eb0(float*, unsigned int*, unsigned char*, float); // 0x724eb0
 
 // 0x724f30
-unsigned int Func_724f30(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4) {
+unsigned int Func_724f30(float* param_1, unsigned int* param_2, unsigned char* param_3, float param_4) {
     unsigned int uVar1;
 
-    uVar1 = BulkCall_721d60((float*)(param_1), (int)(0));
+    uVar1 = BulkCall_721d60(param_1, 0);
     if ((char)uVar1 != '\0') {
         return uVar1 & 0xffffff00;
     }
-    uVar1 = BulkCall_724eb0((float*)(param_1), (unsigned int*)(param_2), (unsigned char*)(param_3), (float)(param_4));
+    uVar1 = BulkCall_724eb0(param_1, param_2, param_3, param_4);
     return uVar1;
 }
 

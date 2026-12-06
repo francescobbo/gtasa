@@ -612,7 +612,7 @@ void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) 
     if (veh) {
         pos.z += ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase();
         CVector t = pos;
-        (*(TeleportFn_469*)(*(char**)veh + 0x38))(veh, t, 0);
+        ((TeleportFn_469)(*(void***)veh)[0x38 / 4])(veh, t, 0);
         CVector c = pos;
         ClearSpaceForMissionEntity_48bfe0(&c, veh);
         return;
@@ -625,7 +625,7 @@ void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) 
         g->Teleport_613630(&pos);
         return;
     }
-    (*(TeleportFn_469*)(*(char**)ped + 0x38))(ped, pos, 0);
+    ((TeleportFn_469)(*(void***)ped)[0x38 / 4])(ped, pos, 0);
 }
 
 // a ped type 6 (cop) model 280..287 turned into its cop kind (0, 2, 4, 5, 7)
@@ -1079,7 +1079,7 @@ void CRunningScript::ReadArrayInformation(int advanceIp, unsigned short* outOffs
     }
     *outIndex = val;
     if (advanceIp != 0)
-        ip = (char*)(p + 3);
+        ip += 6; // the next three shorts (p + 3)
 }
 
 // 0x469d10

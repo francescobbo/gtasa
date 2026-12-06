@@ -4,6 +4,8 @@
 #include "Vehicle.h"
 #include "Door.h"
 
+struct RwFrame;
+
 class CTrain : public CVehicle { // vtable 0x8bd524
 public:
     CTrain(int model, int createdBy);        // 0x706300
@@ -61,7 +63,7 @@ public:
     CTrain* m_pPrevCarriage;           // +0x5d0
     CTrain* m_pNextCarriage;           // +0x5d4
     CDoor m_aDoors[6];            // +0x5d8 (memset 0x90 in the ctor)
-    void* m_aTrainNodes[17];           // +0x668 (memset 0x44 in the ctor, cleared in SetModelIndex)
+    RwFrame* m_aTrainNodes[17];        // +0x668 (memset 0x44 in the ctor, cleared in SetModelIndex)
 };
 // CVehicle is 0x5a0 long; the ctor memsets m_aTrainNodes (0x44 bytes at +0x668), so the class ends at +0x6ac.
 typedef char CTrain_size_check[sizeof(CTrain) == 0x6ac || sizeof(void*) != 4 ? 1 : -1];

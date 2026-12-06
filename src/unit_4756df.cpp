@@ -1,4 +1,7 @@
 #include "ScriptParam.h"
+#include "ScriptTextLine.h"
+#include "Checkpoint.h"
+#include "ColModel.h"
 #include "Maths.h"
 #include "Pad.h"
 #include "Darkel.h"
@@ -810,7 +813,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x83f: { // vehicle (handle) matrix word +0x28 -> param
             CollectParameters(1);
             CMatrixLink* m = (gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_matrix;
-            gScriptParams[0].iParam = *(int*)((char*)m + 0x28);
+            gScriptParams[0].fParam = m->at.z; // +0x28: the matrix's at.z, copied as its bits
             StoreParameters(1);
             return 0;
         }
@@ -1056,10 +1059,10 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CCutsceneObject* o = gObjectPool->GetFlagsByte(h >> 8) == (unsigned char)h ? &gObjectPool->objects[h >> 8] : 0;
             char name[0x18];
             ReadTextLabel(name, 0x18);
-            char* a = (char*)GetAnimAssociation_4e0780(o->m_rwObject, name);
+            CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimAssociation_4e0780(o->m_rwObject, name);
             CollectParameters(1);
             if (a)
-                *(int*)(a + 0x24) = gScriptParams[0].iParam;
+                a->speed = gScriptParams[0].fParam;
             return 0;
         }
         case 0x835: // -> clock day, month
@@ -1119,7 +1122,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x878: // vehicle (handle) +0x4b0 = param 1 (float)
             CollectParameters(2);
-            *(int*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam) + 0x4b0) = gScriptParams[1].iParam;
+            ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_fDirtLevel = gScriptParams[1].fParam;
             return 0;
         case 0x860: { // ped (handle) byte +0x2f = param 1; 0 also clears +0x78c and, for the player, 0x9e22a0 + 0x578940(0)
             CollectParameters(2);
@@ -1219,7 +1222,7 @@ CDecisionMakers* GetDecisionMakers();                       // 0x46d320
 void SetEntryExitFlag4000ByName(const char* name, char on); // 0x4425a0
 int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d); // 0x4a2f50
 extern unsigned short gScriptTextIndex;               // 0xabc4d8 (current script text line)
-extern unsigned char gTextLineCol_b08d5d_478[][0x44]; // 0xb08d5d (script text lines: colour rgba, +5 a byte)
+extern ScriptTextLine gTextLineCol_b08d5d_478[]; // 0xb08d5d (script text lines, ScriptTextLine.h)
 extern float gVehVals[][10];                          // 0xcb9248
 class CEntity;
 extern int gChainControl;                                                    // 0xc09ad8
@@ -1247,7 +1250,7 @@ int GetPedTypeBit(int pedType);                             // 0x6251d0 the ped 
 int extended(const CVector* pos);                      // 0x585c80
 void Func_74ed20(int id, CVector* p);                        // 0x74ed20
 void Func_41d800(CVehicle* a, CVehicle* b, float f);         // 0x41d800
-extern int gSomeTable_abba04_s0[][2]; // 0xabba04
+extern CCheckpoint* gSomeTable_abba04_s0[][2]; // 0xabba04 ([i][0] = the checkpoint, its m_ID at +4; [i][1] not read here)
 extern CText gText_949960_s0;         // 0x949960
 // ---- commands 2047..2099 (part 2) ----
 extern char g_bfc48d_2k2;     // 0xbfc48d
@@ -1712,10 +1715,10 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             int i = GetActualScriptThingIndex(gScriptParams[0].iParam, 3);
             if (i < 0)
                 return 0;
-            char* o = (char*)gSomeTable_abba04_s0[i][0];
+            CCheckpoint* o = gSomeTable_abba04_s0[i][0];
             if (!o)
                 return 0;
-            Func_74ed20(*(int*)(o + 4), &pos);
+            Func_74ed20(o->m_ID, &pos);
             return 0;
         }
         case 0x7f8: { // vehicle (handle) vehicle (handle) float: 0x41d800
@@ -1732,18 +1735,18 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             char key[8];
             ReadTextLabel(key, 8);
             gText_949960_s0.Get(key);
-            unsigned char* line = gTextLineCol_b08d5d_478[gScriptTextIndex];
-            *(int*)(line + 0xf) = gScriptParams[0].iParam;
-            *(int*)(line + 0x13) = gScriptParams[1].iParam;
+            ScriptTextLine* line = &gTextLineCol_b08d5d_478[gScriptTextIndex];
+            line->field_f = gScriptParams[0].iParam;
+            line->field_13 = gScriptParams[1].iParam;
             CollectParameters(2);
             float f = PF_s0(0);
             int whole = (int)f;
             float pw = (float)pow(10.0, (double)(float)gScriptParams[1].iParam);
             unsigned short idx = gScriptTextIndex;
-            strncpy((char*)line + 0x17, key, 8);
-            *(int*)(line + 0x1f) = whole;
+            strncpy(line->m_key, key, 8);
+            line->field_1f = whole;
             float frac = f - whole;
-            *(int*)(line + 0x23) = (int)(frac * pw);
+            line->field_23 = (int)(frac * pw);
             gScriptTextIndex = idx + 1;
             return 0;
         }
@@ -1933,9 +1936,13 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             int m = gScriptParams[0].iParam;
             if (m < 0)
                 m = gUsedObjects[-m].nModelIndex;
-            int* box = (int*)gModelInfos[m]->m_pColModel;
-            for (int i = 0; i < 6; i++)
-                gScriptParams[i].iParam = box[i];
+            CColModel* cm = gModelInfos[m]->m_pColModel;
+            gScriptParams[0].fParam = cm->m_vecMin.x;
+            gScriptParams[1].fParam = cm->m_vecMin.y;
+            gScriptParams[2].fParam = cm->m_vecMin.z;
+            gScriptParams[3].fParam = cm->m_vecMax.x;
+            gScriptParams[4].fParam = cm->m_vecMax.y;
+            gScriptParams[5].fParam = cm->m_vecMax.z;
             StoreParameters(6);
             return 0;
         }
@@ -1971,7 +1978,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                 if (!t)
                     t = tm->FindActiveTaskByType(0x2bc);
                 if (t)
-                    v = *(CVehicle**)((char*)t + 0xc);
+                    v = ((CTaskComplexEnterCar*)t)->m_Car; // 0x2bd / 0x2bc are enter-car tasks; m_Car at +0xc (as unit_61bb76.cpp)
             }
             gScriptParams[0].iParam = v ? VehHandle_478(v) : -1;
             StoreParameters(1);
@@ -1981,12 +1988,12 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(5);
             CRGBA k((unsigned char)gScriptParams[1].iParam, (unsigned char)gScriptParams[2].iParam,
                      (unsigned char)gScriptParams[3].iParam, (unsigned char)gScriptParams[4].iParam);
-            unsigned char* l = gTextLineCol_b08d5d_478[gScriptTextIndex];
-            l[0] = k.r;
-            l[2] = k.b;
-            l[1] = k.g;
-            l[3] = k.a;
-            l[5] = (unsigned char)gScriptParams[0].iParam;
+            ScriptTextLine* l = &gTextLineCol_b08d5d_478[gScriptTextIndex];
+            l->m_color.r = k.r;
+            l->m_color.b = k.b;
+            l->m_color.g = k.g;
+            l->m_color.a = k.a;
+            l->field_5 = (unsigned char)gScriptParams[0].iParam;
             return 0;
         }
         case 0x7f5: { // vehicle (handle) values 1..4 into its 0xcb9248 record (+0x48b index; 0x719630 first if unset)

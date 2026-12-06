@@ -17,6 +17,7 @@
 #include "AEUserTracks.h"
 #include "Weapon.h"
 #include "Pad.h"
+#include "MenuPageEntry.h"
 #include <windows.h>
 #include "Ped.h"
 #include "Pool.h"
@@ -90,14 +91,13 @@ extern bool g_counterSuspendEnabled;  // 0xc0fd38
 // ---- merged from the exe bring-up (build/exe/pending) ----
 extern CAudioEngine gObj_93c998;          // 0x93c998
 extern unsigned char gMenuPages_940a32[]; // 0x940a32: pages of 0xe2 bytes, 12 entries of 0x12 (+0 action)
+#define MB(o) (*(unsigned char*)((char*)this + (o)))
 extern unsigned char g_bffbe0;            // 0xbffbe0
 extern CText gObj_949960;                 // 0x949960
 extern float g_bfc05c;                    // 0xbfc05c
 extern char gField_c33931;                // 0xc33931
 extern char g_cb92d2;                     // 0xcb92d2
 extern float g_940130;                    // 0x940130
-
-#define MB(o) (*(unsigned char*)((char*)this + (o)))
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText_949960;      // 0x949960
 extern int gSaveSlots_ca3c50[]; // 0xca3c50
@@ -457,9 +457,8 @@ void CMenuMgr::Func_5870c0(signed char dir) {
     Func_590490();
 }
 
-#define PADJUST(p, o) (*(short*)((char*)(p) + (o)) && !*(short*)((char*)(p) + 0x30 + (o)))
-// PADJUST with the pad evaluated once (the macro would call GetPad again per use)
-static __forceinline bool PadJust_5874d0(CPad* p, int o) { return PADJUST(p, o); }
+// new stick/button short is set and the old one (+0x30 further on) is clear; the pad is evaluated once
+static __forceinline bool PadJust_5874d0(CPad* p, short CPad::*now, short CPad::*old) { return p->*now && !(p->*old); }
 // switches page: 0 = the selected entry's target, -2 = back (the page's parent), else that page
 // 0x587310
 void CMenuMgr::Func_587310(int pageArg) {
@@ -532,13 +531,13 @@ void CMenuMgr::Func_587310(int pageArg) {
 // 0x5874d0
 bool CMenuMgr::Func_5874d0() {
     CPad::GetPad(this->m_nPlayerNumber);
-    return (bool)((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_551380() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), 0x10));
+    return (bool)((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_551380() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), &CPad::field_10, &CPad::m_OldDPadUp));
 }
 
 // 0x587540
 bool CMenuMgr::Func_587540() {
     CPad::GetPad(this->m_nPlayerNumber);
-    return (bool)((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_5513b0() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), 0x12));
+    return (bool)((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_5513b0() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), &CPad::field_12, &CPad::field_42));
 }
 
 // 0x5875b0
@@ -1449,7 +1448,7 @@ void CMenuMgr::Func_58b040(char* up, char* down) {
     if (page == 2) {
         // Func_5874d0 / Func_587540 written out: the original inlines them here
         CPad::GetPad(this->m_nPlayerNumber);
-        if ((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_551380() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), 0x10)) {
+        if ((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_551380() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), &CPad::field_10, &CPad::m_OldDPadUp)) {
             unsigned char i = this->field_8;
             if (i < 0x13 && gPreviousBriefs[i + 1].m_pText) {
                 this->field_8 = i + 1;
@@ -1457,7 +1456,7 @@ void CMenuMgr::Func_58b040(char* up, char* down) {
             }
         }
         CPad::GetPad(this->m_nPlayerNumber);
-        if (!((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_5513b0() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), 0x12)) || this->field_8 < 4)
+        if (!((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_5513b0() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), &CPad::field_12, &CPad::field_42)) || this->field_8 < 4)
             return;
         this->field_8--;
         *down = 1;
@@ -1628,8 +1627,8 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         PrintString(x, y, gText_949960.Get((const char*)gMenuPages_940a32 + this->m_nCurrentScreen * 0xe2 - 10));
     }
     signed char page = this->m_nCurrentScreen;
-    unsigned char* P = gMenuPages_940a32 + page * 0xe2; // page entries; title at P - 10
-    if (P[0] == 1) {
+    MenuPageEntry* P = (MenuPageEntry*)(gMenuPages_940a32 + page * 0xe2); // page entries; title at P - 10
+    if (P->action == 1) {
         Font_736d70((float)(SW - 40));
         Font_736d30(1);
         float sy = SCY(1.2f, 0.0026785715017467737);
@@ -1639,7 +1638,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         Font_736e60(2);
         Font_736db0(CRGBA(0, 0, 0, 0xff));
         FontSetColor(CRGBA(0x4a, 0x5a, 0x6b, 0xff));
-        const char* key = (const char*)P + 1;
+        const char* key = P->key;
         switch (page) {
             case 6:
                 if (this->field_e5) key = "FESZ_QQ";
@@ -1669,10 +1668,10 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             sliderInput = 0;
         Func_591750((int)(0.0 - 8.0));
     }
-    int firstIsHeader = P[0] == 1;
+    int firstIsHeader = P->action == 1;
     for (int i = 0; i < 12; i++) {
-        unsigned char* E = P + i * 0x12;
-        signed char type = (signed char)E[9];
+        MenuPageEntry* E = P + i;
+        signed char type = E->type;
         const char* value = 0;
         int rowGap = type == 9 ? 20 : 30;
         if (type < 1 || type > 8) {
@@ -1691,20 +1690,20 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             FontSetColor(CRGBA(0xac, 0xcb, 0xf1, 0xff));
         else
             FontSetColor(CRGBA(0x4a, 0x5a, 0x6b, 0xff));
-        Font_736ef0(E[0x10] == 1 ? 1 : E[0x10] == 2 ? 2
-                                                    : 0);
-        short& ex = *(short*)(E + 0xc);
-        short& ey = *(short*)(E + 0xe);
+        Font_736ef0(E->field_10 == 1 ? 1 : E->field_10 == 2 ? 2
+                                                             : 0);
+        short& ex = E->x;
+        short& ey = E->y;
         if ((ex == 0 && ey == 0) || type == 9) {
             if (i == 0 || (i == 1 && firstIsHeader)) {
                 ex = 0x140;
                 ey = 0x82;
             } else {
-                ex = *(short*)(E - 0x12 + 0xc);
-                ey = *(short*)(E - 0x12 + 0xe) + rowGap;
+                ex = (E - 1)->x;
+                ey = (E - 1)->y + rowGap;
             }
         }
-        if (E[0] == 1 || !E[1])
+        if (E->action == 1 || !E->key[0])
             continue;
         const char* text = 0;
         unsigned short highlightX = 0;
@@ -1712,16 +1711,16 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             if (type == 9) {
                 CMissionPackSlot* slot = &m_aSlots[i - 2];
                 if (!slot->used) {
-                    E[0] = 0x14;
+                    E->action = 0x14;
                     text = 0;
-                    ey = *(short*)(E - 0x12 + 0xe);
+                    ey = (E - 1)->y;
                 } else {
                     GxtStrcpy(slot->name, gGxtBuf);
                     text = gGxtBuf;
-                    E[0] = 0xb;
+                    E->action = 0xb;
                 }
             } else {
-                const char* key = (const char*)E + 1;
+                const char* key = E->key;
                 if (type == 10)
                     key = this->field_cc ? "FEJ_TIT" : "FEC_MOU";
                 text = gText_949960.Get(key);
@@ -1754,7 +1753,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             }
         }
         char buf[96];
-        switch (E[0]) {
+        switch (E->action) {
             case 0x18: value = gText_949960.Get(OnOff_58d120(this->m_bPrefsFrameLimiter)); break;
             case 0x19: value = gText_949960.Get(OnOff_58d120(this->m_bShowSubtitles)); break;
             case 0x1a: value = gText_949960.Get(OnOff_58d120(this->m_bWidescreenOn)); break;
@@ -1881,9 +1880,9 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         }
         if (text && i == this->m_nCurrentScreenItem && page != 5 && page != 2) {
             if (!highlightX) {
-                if (E[0x10] == 1)
+                if (E->field_10 == 1)
                     highlightX = (unsigned short)(int)((double)ex * ((double)SW / 640.0) - Func_587040(40.0f));
-                else if (E[0x10] == 2)
+                else if (E->field_10 == 2)
                     highlightX = (unsigned short)(int)(Func_587040(40.0f) + (double)SW / 640.0 * ex);
                 else
                     highlightX = (unsigned short)(int)(((double)ex * ((double)SW / 640.0) - Func_587040(40.0f)) -
@@ -1899,7 +1898,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 sprites[0].Func_757ee0(hl, CRGBA(0xff, 0xff, 0xff, 0xff));
             }
         }
-        const char* cur = (const char*)P + this->m_nCurrentScreenItem * 0x12 + 1;
+        const char* cur = (P + this->m_nCurrentScreenItem)->key;
         if (this->field_d4 == this->field_d0 && !strcmp(cur, "FED_RES") && this->field_1b14 == 1)
             Func_590b50();
         if (this->field_c8 == this->field_c4 && !strcmp(cur, g_str_8b0190) && this->field_1b14 == 1)
@@ -1919,7 +1918,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         float v = 0.0f, h = 125.0f, y2 = 150.0f;
         int left = 0, right = 0;
         bool slider = true;
-        switch (E[0]) {
+        switch (E->action) {
             case 0x1b:
                 v = (float)(this->field_3c / 384.0);
                 left = 7;
@@ -1965,7 +1964,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                     if (Func_590320((int)(Func_587040(3.0f) + r), xw, yd, yc)) {
                         this->field_1afc = right;
                         float mx = (float)this->m_nMousePosX;
-                        if (E[0] == 0x3e)
+                        if (E->action == 0x3e)
                             keep = !(mx < Func_587040(500.0f));
                         else if (Func_587040(500.0f) <= mx) {
                             float my = (float)this->m_nMousePosY;
@@ -1982,7 +1981,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             short lines = GetNumberLines_738050(60.0f, textY, text);
             textY += (float)(unsigned)(lines * 0x1d);
         }
-        if (E[0] == 0x20)
+        if (E->action == 0x20)
             textY += 70.0f;
     }
     switch (this->m_nCurrentScreen) {
@@ -3454,7 +3453,7 @@ void CMenuMgr::Func_593ec0() {
         if (!a || a == 1)
             continue;
         Func_737a70(gText_949960.Get((const char*)&PG(i) + 1), true, false);
-        short y = *(short*)(&PG(i) + 0xe);
+        short y = ((MenuPageEntry*)&PG(i))->y;
         if (Func_587080((float)y) < (double)this->m_nMousePosY && (double)this->m_nMousePosY < Func_587080((float)(y + 0x1a))) {
             if (!(g_c354b0 & 1)) {
                 g_c354b0 |= 1;

@@ -232,7 +232,9 @@ public:
     // +0x390..+0x428 is its CAutoPilot (m_nCarMission, m_nTempAction, m_nTempActionTime are members of that there).
     char pad_138[0x142 - 0x138];   // +0x138 CAEVehicleAudioEntity region (GetVehicleAudio)
     char field_142;                // +0x142 char stored from a parameter in Vehicle.cpp (no name yet)
-    char pad_143[0x1be - 0x143];   // +0x143
+    char pad_143[0x1b8 - 0x143];   // +0x143
+    unsigned char field_1b8;       // +0x1b8 byte compared with 3 in CTaskComplexKillPedFromBoat (unit_640540, cmp byte ptr)
+    char pad_1b9[0x1be - 0x1b9];   // +0x1b9
     unsigned char field_1be;       // +0x1be radio bass setting (passed by reference to AudioEngine.SetRadioBassSetting)
     char pad_1bf[0x1c0 - 0x1bf];   // +0x1bf
     float field_1c0;               // +0x1c0 float passed to AudioEngine.SetRadioBassSetting with field_1be

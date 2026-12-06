@@ -20,6 +20,7 @@
 #include "KeyFrameTrans.h"
 #include "KeyFrameCompressed.h"
 #include "KeyFrameTransCompressed.h"
+#include "AnimSequenceChunk.h"
 #include "AnimManager.h"
 #include "AnimBlendClumpData.h"
 #include "AnimBlendNode.h"
@@ -574,20 +575,21 @@ void CAnimBlendSequence::RemoveQuaternionFlips() {
     if (numFrames < 2)
         return;
     int stride = (flags >> 1 & 1) ? 0x20 : 0x14;
-    float* p = (float*)frames;
-    float a = p[0], b = p[1], c = p[2], d = p[3];
+    CQuaternion* p = &((KeyFrame*)frames)->rot;
+    float a = p->x, b = p->y, c = p->z, d = p->w;
     for (int i = 1; i < numFrames; i++) {
-        float* q = (float*)(frames + i * stride);
-        if (b * q[1] + q[0] * a + c * q[2] + d * q[3] < 0.0f) {
-            q[0] = -q[0];
-            q[1] = -q[1];
-            q[2] = -q[2];
-            q[3] = -q[3];
+        char* pq = frames + i * stride;
+        CQuaternion* q = &((KeyFrame*)pq)->rot;
+        if (b * q->y + q->x * a + c * q->z + d * q->w < 0.0f) {
+            q->x = -q->x;
+            q->y = -q->y;
+            q->z = -q->z;
+            q->w = -q->w;
         }
-        a = q[0];
-        b = q[1];
-        c = q[2];
-        d = q[3];
+        a = q->x;
+        b = q->y;
+        c = q->z;
+        d = q->w;
     }
 }
 // 0x4d9980
@@ -602,11 +604,15 @@ void CAnimBlendHierarchy::CalcTotalTime() {
     for (int s = 0; s < numSeqs; s++) {
         CAnimBlendSequence& q = seqs[s];
         int stride = (q.flags >> 1 & 1) ? 0x20 : 0x14;
-        float t = *(float*)(q.frames + (q.numFrames - 1) * stride + 0x10);
+        char* f = q.frames + (q.numFrames - 1) * stride;
+        float t = ((KeyFrame*)f)->deltaTime;
         if (totalTime < t)
             totalTime = t;
-        for (int i = q.numFrames - 1; i > 0; i--)
-            *(float*)(q.frames + i * stride + 0x10) -= *(float*)(q.frames + (i - 1) * stride + 0x10);
+        for (int i = q.numFrames - 1; i > 0; i--) {
+            char* fi = q.frames + i * stride;
+            char* fp = q.frames + (i - 1) * stride;
+            ((KeyFrame*)fi)->deltaTime -= ((KeyFrame*)fp)->deltaTime;
+        }
     }
 }
 // 0x4db260
@@ -796,8 +802,8 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
                 CAnimBlendSequence* s = &h->seqs[i];
                 s->SetName(buf);
                 if (size == 0x2c)
-                    s->SetBoneTag(*(int*)(buf + 0x28));
-                int nf = *(int*)(buf + 0x1c);
+                    s->SetBoneTag(((AnimSequenceChunk*)buf)->boneTag);
+                int nf = ((AnimSequenceChunk*)buf)->numFrames;
                 if (!nf)
                     continue;
                 bool scale = false, trans = false;
@@ -835,25 +841,27 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
                     q[2] = -v[2];
                     q[3] = v[3];
                     if (!comp) {
-                        float* o = (float*)(s->frames + f * (hasT ? 0x20 : 0x14));
-                        o[0] = q[0];
-                        o[1] = q[1];
-                        o[2] = q[2];
-                        o[3] = q[3];
-                        o[4] = time;
+                        char* fo = s->frames + f * (hasT ? 0x20 : 0x14);
+                        KeyFrameTrans* o = (KeyFrameTrans*)fo;
+                        o->rot.x = q[0];
+                        o->rot.y = q[1];
+                        o->rot.z = q[2];
+                        o->rot.w = q[3];
+                        o->deltaTime = time;
                         if (scale || trans) {
-                            o[5] = t[0];
-                            o[6] = t[1];
-                            o[7] = t[2];
+                            o->trans.x = t[0];
+                            o->trans.y = t[1];
+                            o->trans.z = t[2];
                         }
                     } else {
-                        short* o = (short*)(s->frames + f * (hasT ? 0x10 : 10));
+                        char* fo = s->frames + f * (hasT ? 0x10 : 10);
+                        KeyFrameTransCompressed* o = (KeyFrameTransCompressed*)fo;
                         for (int k = 0; k < 4; k++)
-                            o[k] = (short)(int)(q[k] * 4096.0);
+                            o->rot[k] = (short)(int)(q[k] * 4096.0);
                         if (scale || trans)
                             for (int k = 0; k < 3; k++)
-                                o[5 + k] = (short)(int)(t[k] * 1024.0);
-                        o[4] = (short)(int)(time * 60.0 + 0.5);
+                                o->trans[k] = (short)(int)(t[k] * 1024.0);
+                        o->deltaTime = (short)(int)(time * 60.0 + 0.5);
                     }
                 }
             }
@@ -1800,30 +1808,32 @@ void CAnimBlendNode::GetCurrentTranslation(float* out, float weight) {
         b *= weight;
     if (!(b > 0.0f))
         return;
-    float* a;
+    char* pa;
     if (seq->flags >> 1 & 1)
-        a = (float*)(seq->frames + prevFrame * 0x20);
+        pa = seq->frames + prevFrame * 0x20;
     else
-        a = (float*)(seq->frames + prevFrame * 0x14);
-    float* c;
+        pa = seq->frames + prevFrame * 0x14;
+    char* pc;
     if (seq->flags >> 1 & 1)
-        c = (float*)(seq->frames + frame * 0x20);
+        pc = seq->frames + frame * 0x20;
     else
-        c = (float*)(seq->frames + frame * 0x14);
+        pc = seq->frames + frame * 0x14;
+    KeyFrameTrans* a = (KeyFrameTrans*)pa;
+    KeyFrameTrans* c = (KeyFrameTrans*)pc;
     float t = 0.0f;
-    if (c[4] != 0.0f)
-        t = (c[4] - timeLeft) / c[4];
+    if (c->deltaTime != 0.0f)
+        t = (c->deltaTime - timeLeft) / c->deltaTime;
     if (!(seq->flags >> 1 & 1))
         return;
-    float d5 = c[5] - a[5];
-    float d6 = c[6] - a[6];
-    float d7 = c[7] - a[7];
+    float d5 = c->trans.x - a->trans.x;
+    float d6 = c->trans.y - a->trans.y;
+    float d7 = c->trans.z - a->trans.z;
     float x = d5 * t;
     float y = d6 * t;
     float z = d7 * t;
-    out[0] = x + a[5];
-    out[1] = a[6] + y;
-    out[2] = a[7] + z;
+    out[0] = x + a->trans.x;
+    out[1] = a->trans.y + y;
+    out[2] = a->trans.z + z;
     out[0] *= b;
     out[1] *= b;
     out[2] *= b;
@@ -2081,15 +2091,16 @@ void CAnimBlendNode::GetEndTranslationCompressed(float* out, float weight) {
         b *= weight;
     if (!(b > 0.0f) || !(bool)(seq->flags >> 1 & 1))
         return;
-    short* f;
+    char* pf;
     if ((bool)(seq->flags >> 1 & 1))
-        f = (short*)(seq->frames + (seq->numFrames - 1) * 0x10);
+        pf = seq->frames + (seq->numFrames - 1) * 0x10;
     else
-        f = (short*)(seq->frames + (seq->numFrames - 1) * 0xa);
+        pf = seq->frames + (seq->numFrames - 1) * 0xa;
+    KeyFrameTransCompressed* f = (KeyFrameTransCompressed*)pf;
     float k = (float)kCompTrans_4da;
-    out[0] = b * (f[5] * k);
-    out[1] = b * (f[6] * k);
-    out[2] = b * (f[7] * k);
+    out[0] = b * (f->trans[0] * k);
+    out[1] = b * (f->trans[1] * k);
+    out[2] = b * (f->trans[2] * k);
 }
 
 // 0x4daa50 for compressed sequences
@@ -2618,7 +2629,8 @@ static void FrameUpdateRoot3_4dc060(CAnimBlendNode** nodes, CAnimBlendFrameData*
 // own position
 // 0x4dc5c0
 static void FrameUpdateRootMatrix_4dc5c0(CAnimBlendNode** nodes, CAnimBlendFrameData* frame) {
-    float* m = (float*)((char*)frame->frame + 0x10);
+    RwFrame* fr = (RwFrame*)frame->frame;
+    float* m = &fr->modelling.right.x;
     CRootSums s;
     RootSums_4dc(nodes, &s, true, false);
     if (!(frame->flags & 2))
@@ -2635,7 +2647,8 @@ static void FrameUpdateRootMatrix_4dc5c0(CAnimBlendNode** nodes, CAnimBlendFrame
 // the non-skinned root update with all three axes (frames flag 0x10)
 // 0x4dc890
 static void FrameUpdateRootMatrix3_4dc890(CAnimBlendNode** nodes, CAnimBlendFrameData* frame) {
-    float* m = (float*)((char*)frame->frame + 0x10);
+    RwFrame* fr = (RwFrame*)frame->frame;
+    float* m = &fr->modelling.right.x;
     CRootSums s;
     RootSums_4dc(nodes, &s, false, false);
     if (!(frame->flags & 2))
@@ -2661,7 +2674,8 @@ void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* frame, void* list) {
             FrameUpdateRootMatrix_4dc5c0(nodes, frame);
         return;
     }
-    float* m = (float*)((char*)frame->frame + 0x10);
+    RwFrame* fr = (RwFrame*)frame->frame;
+    float* m = &fr->modelling.right.x;
     float partial = 0.0f;
     if (nodes[0])
         for (CAnimBlendNode** p = nodes + 1; *p; p++)
@@ -2712,7 +2726,8 @@ void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* frame, void* list) {
 // the non-skinned root update on all three axes for compressed sequences (as 0x4dc890)
 // 0x4dcb70
 static void FrameUpdateRootMatrixCompressed_4dcb70(CAnimBlendNode** nodes, CAnimBlendFrameData* frame) {
-    float* m = (float*)((char*)frame->frame + 0x10);
+    RwFrame* fr = (RwFrame*)frame->frame;
+    float* m = &fr->modelling.right.x;
     CRootSums s;
     RootSums_4dc(nodes, &s, false, false, true);
     if (!(frame->flags & 2))
@@ -2733,7 +2748,8 @@ void FrameUpdateCompressedCB_4dd470(CAnimBlendFrameData* frame, void* list) {
         FrameUpdateRootMatrixCompressed_4dcb70(nodes, frame);
         return;
     }
-    float* m = (float*)((char*)frame->frame + 0x10);
+    RwFrame* fr = (RwFrame*)frame->frame;
+    float* m = &fr->modelling.right.x;
     float partial = PartialBlend_4db(nodes, false);
     float tr[3] = {0.0f, 0.0f, 0.0f};
     float transBlend = 0.0f;

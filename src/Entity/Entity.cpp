@@ -1151,16 +1151,15 @@ void CEntity::CalculateBBProjection(CVector* o1, CVector* o2, CVector* o3, CVect
                      GetMatrixInl_542(this)->up.y * GetMatrixInl_542(this)->up.y);
     float mz = sqrtf(GetMatrixInl_542(this)->at.x * GetMatrixInl_542(this)->at.x +
                      GetMatrixInl_542(this)->at.y * GetMatrixInl_542(this)->at.y);
-    float* box = ((float*)gModelInfos[m_modelIndex]->m_pColModel);
-    float sx = (((float*)gModelInfos[m_modelIndex]->m_pColModel))[3] > -(((float*)gModelInfos[m_modelIndex]->m_pColModel))[0]
-                   ? box[3]
-                   : -box[0];
-    float sy = (((float*)gModelInfos[m_modelIndex]->m_pColModel))[4] > -(((float*)gModelInfos[m_modelIndex]->m_pColModel))[1]
-                   ? box[4]
-                   : -box[1];
-    float sz = (((float*)gModelInfos[m_modelIndex]->m_pColModel))[5] > -(((float*)gModelInfos[m_modelIndex]->m_pColModel))[2]
-                   ? box[5]
-                   : -box[2];
+    float sx = gModelInfos[m_modelIndex]->m_pColModel->m_vecMax.x > -gModelInfos[m_modelIndex]->m_pColModel->m_vecMin.x
+                   ? gModelInfos[m_modelIndex]->m_pColModel->m_vecMax.x
+                   : -gModelInfos[m_modelIndex]->m_pColModel->m_vecMin.x;
+    float sy = gModelInfos[m_modelIndex]->m_pColModel->m_vecMax.y > -gModelInfos[m_modelIndex]->m_pColModel->m_vecMin.y
+                   ? gModelInfos[m_modelIndex]->m_pColModel->m_vecMax.y
+                   : -gModelInfos[m_modelIndex]->m_pColModel->m_vecMin.y;
+    float sz = gModelInfos[m_modelIndex]->m_pColModel->m_vecMax.z > -gModelInfos[m_modelIndex]->m_pColModel->m_vecMin.z
+                   ? gModelInfos[m_modelIndex]->m_pColModel->m_vecMax.z
+                   : -gModelInfos[m_modelIndex]->m_pColModel->m_vecMin.z;
     float dx = sx * mx * 2.0f;
     float dy = sy * my * 2.0f;
     float dz = sz * mz * 2.0f;
@@ -1287,9 +1286,9 @@ void CEntity::PreRender() {
         ProcessLightsForEntity();
     if (!(mi->m_nFlags & 1)) {
         mi->m_nFlags |= 1;
-        char* atomic;
-        if (ami && (atomic = ami->m_pRwObject) != 0 && Func_846460_545(atomic) && *(void**)(atomic + 0x18))
-            RpGeometryForAllMaterials((RpGeometry *)(*(void**)(atomic + 0x18)), (RpMaterialCallBack)Func_5426f0_545, 0);
+        RpAtomic* atomic;
+        if (ami && (atomic = (RpAtomic*)ami->m_pRwObject) != 0 && Func_846460_545(atomic) && atomic->geometry)
+            RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)Func_5426f0_545, 0);
         if (mi->m_nAlpha < 0xef)
             mi->m_nAlpha += 0x10;
         else

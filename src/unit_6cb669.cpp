@@ -615,7 +615,8 @@ void PrintBig(char* text, unsigned time, unsigned short style) {
 // 0x6cce50
 bool CKeyArray::Load(unsigned size, FILE* f, int* offset, int skipRead) {
     m_size = size / 8;
-    m_data = new Key[size / 8];
+    unsigned char* bytes = new unsigned char[(size / 8) * 8];
+    m_data = (Key*)bytes;
     for (unsigned i = 0; i < size; i++) {
         unsigned char b;
         int r = skipRead;
@@ -623,7 +624,7 @@ bool CKeyArray::Load(unsigned size, FILE* f, int* offset, int skipRead) {
             r = FileRead(f, &b, 1);
         if (r != 1)
             return false;
-        ((unsigned char*)m_data)[i] = b;
+        bytes[i] = b;
         (*offset)++;
     }
     return true;
@@ -757,7 +758,7 @@ void CText::LoadMissionText(const char* name) {
         return;
     Func_6cc7a0(true);
     if (m_MissionKeyArray.m_data) {
-        delete[] (char*)m_MissionKeyArray.m_data;
+        delete[] m_MissionKeyArray.m_data;
         m_MissionKeyArray.m_data = 0;
     }
     m_MissionKeyArray.m_size = 0;
@@ -819,7 +820,7 @@ void CText::LoadMissionText(const char* name) {
                 char b;
                 if (FileRead(f, &b, 1) != 1)
                     break;
-                ((char*)m_MissionKeyArray.m_data)[j] = b;
+                p[j] = b;
             }
             gotKeys = true;
         } else if (!strncmp(chunk, "TDAT", 4)) {
@@ -1300,7 +1301,7 @@ void CText::LoadMissionPackText() {
     Func_6cc7a0(true);
     SetWorkDir("");
     if (m_MissionKeyArray.m_data) {
-        delete[] (char*)m_MissionKeyArray.m_data;
+        delete[] m_MissionKeyArray.m_data;
         m_MissionKeyArray.m_data = 0;
     }
     m_MissionKeyArray.m_size = 0;

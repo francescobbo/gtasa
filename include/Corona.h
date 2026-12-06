@@ -20,7 +20,7 @@ struct CRegisteredCorona {
     char justCreated;         // +0x35
     unsigned char flags36;    // +0x36 bit 0 long distance, 1 only from below, 3 reflection delay, 4 attached
     char pad_37;
-    char* entity; // +0x38
+    class CEntity* entity; // +0x38
     __declspec(noinline) void Update();
 };
 typedef char CRegisteredCorona_size_check[sizeof(CRegisteredCorona) == 0x3c || sizeof(void*) != 4 ? 1 : -1];

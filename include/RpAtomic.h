@@ -16,7 +16,9 @@ struct RpAtomic {
             RwFrame* parent; // +0x4 the object's frame (RwObjectHasFrame; 0x4d1d20 reads its name)
         };
     };
-    char pad_8[0x18 - 0x8];
+    char pad_8[0x12 - 0x8];
+    unsigned short field_12; // +0x12 bits 0x7800 read by 0x56a9b0 (the atomic's kind; 0x2000 / 0x2800 hide it)
+    char pad_14[0x18 - 0x14];
     RpGeometry* geometry; // +0x18 (0x4d3750 passes it to RpGeometryForAllMaterials, 0x780f80)
     CVector boundingSphereCentre; // +0x1c RwSphere centre (0x7617e0 transforms it by the clump frame's matrix)
     float radius; // +0x28 bounding sphere radius

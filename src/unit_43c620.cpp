@@ -68,7 +68,7 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
     if (poolSize > 0) {
         PoolFlags* byteMap = gVehiclePool->flags;
         for (int i = 0; i < poolSize; ++i) {
-            if ((((unsigned char*)byteMap)[i] & 0x80) == 0)
+            if (!byteMap[i].free)
                 ++usedCount;
         }
         if (usedCount > 50)
@@ -118,13 +118,13 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
             mem = VehicleNew(0x814);
             if (mem)
                 veh = ::new (mem) CBike(model, 1);
-            *((unsigned char*)veh + 0x614) |= 0x10;
+            ((CBike*)veh)->m_bikeFlags |= 0x10;
             break;
         case 10:
             mem = VehicleNew(0x838);
             if (mem)
                 veh = ::new (mem) CBmx(model, 1);
-            *((unsigned char*)veh + 0x614) |= 0x10;
+            ((CBike*)veh)->m_bikeFlags |= 0x10;
             break;
         case 11:
             mem = VehicleNew(0x9f4);
@@ -152,7 +152,7 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
         veh->SetPosnV(&pos);
         float heading = (((CPed*)FindPlayerPed(-1)))->m_fCurrentRotation + g_8a2448;
         veh->SetOrientation(0.0f, 0.0f, heading);
-        *((unsigned char*)veh + 0x36) = (*((unsigned char*)veh + 0x36) & 7) | 0x20;
+        veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
         veh->m_nDoorLock = 1;
         WorldAdd(((void*)veh));
         ClearSpaceForMissionEntity_48bfe0(&pos, ((void*)veh));
@@ -185,16 +185,14 @@ void SpawnTankerAndTrailerCheat_43caf0() {
     if (!trailer)
         return;
 
-    CVector* cabPos = (char*)cab->m_matrix
+    CVector* cabPos = cab->m_matrix
                           ? &cab->m_matrix->pos
-                          : (CVector*)((char*)cab + 4);
+                          : cab->m_placement.GetPos();
     ((CVehicle*)trailer)->SetPosnV(cabPos);
     ((CVehicle*)trailer)->SetOrientation(0.0f, 0.0f, g_8a269c);
-    *((unsigned char*)trailer + 0x36) = (*((unsigned char*)trailer + 0x36) & 7) | 0x20;
+    trailer->m_typeStatus = (trailer->m_typeStatus & 7) | 0x20;
     WorldAdd(((void*)trailer));
-    typedef void(__thiscall * SetTowLinkFn)(void*, void*, int);
-    SetTowLinkFn setTowLink = *(SetTowLinkFn*)(*(char**)trailer + 0xf4);
-    setTowLink(((void*)trailer), ((void*)cab), 1);
+    trailer->SetTowLink((CAutomobile*)cab, 1); // the virtual at slot 61 (0xf4), CTrailer::SetTowLink
 }
 
 // 0x43cc30

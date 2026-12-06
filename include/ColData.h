@@ -41,6 +41,7 @@ public:
     union {
         char* field_10;           // +0x10 0x20-byte records (two points: +0, +0x10; 0x55ee80)
         class CColLine* m_pLines; // +0x10 gta-reversed (CCollisionData::m_pLines; the vehicles' suspension lines)
+        class CColDisk* m_pDisks; // +0x10 0x24-byte disks (MonsterTruck.cpp 0x6fca90: four, 0x90 bytes)
     };
     void* m_pVertices;                // +0x14
     class CColTriangle* m_pTriangles; // +0x18

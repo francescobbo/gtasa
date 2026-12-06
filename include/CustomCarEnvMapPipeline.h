@@ -23,7 +23,7 @@ struct EnvMapPipeMaterialDataBuffer {
     float transScaleX;       // +0x8
     float transScaleY;       // +0xc
     float shininess;         // +0x10
-    int texture;             // +0x14 (an RwTexture)
+    struct RwTexture* texture; // +0x14 (an RwTexture)
 };
 
 // Another view of CustomEnvMapPipeMaterialData, only to get the original's code (unidiomatic): its scales as int

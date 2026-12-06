@@ -885,8 +885,8 @@ void ClearBlip(int type, int handle); // 0x5a52d0
 // ped state; dying / dead (0x36, 0x37) drop +0x788 and (flag 0x2000 at +0x474) the ped's blip
 void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890 the skin's anim hierarchy
 int RpHAnimIDGetIndex(void* h, int bone); // 0x7f99a0 bone index
-char* RpHAnimHierarchyGetMatrixArray(void* h);         // 0x7f9920 bone matrices
-extern char gBoneOffsets_9441e0[];      // 0x9441e0 (CVector per bone id, used before the skin is updated)
+RwMatrix* RpHAnimHierarchyGetMatrixArray(void* h);         // 0x7f9920 bone matrices
+extern CVector gBoneOffsets_9441e0[];   // 0x9441e0 (CVector per bone id, used before the skin is updated)
 // the bone's position: from the skin's matrices (updated first when update), else from the offset table
 // 0x600510
 void CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
@@ -898,7 +898,7 @@ void CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
         }
     } else if (!(field_474 & 0x400)) {
         CVector t;
-        src = MultiplyMatrixWithVector(&t, m_matrix, (CVector*)(gBoneOffsets_9441e0 + bone * 12));
+        src = MultiplyMatrixWithVector(&t, m_matrix, gBoneOffsets_9441e0 + bone);
         goto copy;
     }
     {
@@ -908,8 +908,8 @@ void CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
             goto copy;
         }
         int idx = RpHAnimIDGetIndex(h, bone);
-        char* mats = RpHAnimHierarchyGetMatrixArray(h);
-        *out = *(CVector*)(mats + idx * 0x40 + 0x30);
+        RwMatrix* mats = RpHAnimHierarchyGetMatrixArray(h);
+        *out = mats[idx].pos;
         return;
     }
 copy:
@@ -1084,7 +1084,7 @@ void CPed::Vfunc23() {
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460 frame by name
 void* GetAnimHierarchyFromSkinClump(void* clump);                    // 0x761890 the skin's anim hierarchy
 int RpHAnimIDGetIndex(void* h, int bone);                // 0x7f99a0 bone index
-char* RpHAnimHierarchyGetMatrixArray(void* h);                        // 0x7f9920 bone matrices
+RwMatrix* RpHAnimHierarchyGetMatrixArray(void* h);                        // 0x7f9920 bone matrices
 
 float LimitAngle(float a);               // 0x54ca40
 extern CSurfaceInfos gSurfaceInfos_600f; // 0xc0c750
@@ -1532,10 +1532,10 @@ void CPed::AddWeaponModel(int model) {
         return;
     void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
     int bone = RpHAnimIDGetIndex(h, 0x18);
-    char* mats = RpHAnimHierarchyGetMatrixArray(h);
+    RwMatrix* mats = RpHAnimHierarchyGetMatrixArray(h);
     CVector pos;
     pos.x = pos.y = pos.z = 0.0f;
-    w->m_pFxSystem = gFxManager.CreateFxSystemByName("molotov_flame", &pos, (RwMatrix_fx*)(mats + bone * 0x40), false);
+    w->m_pFxSystem = gFxManager.CreateFxSystemByName("molotov_flame", &pos, (mats + bone), false);
     if (w->m_pFxSystem) {
         w->m_pFxSystem->SetLocalParticles(1);
         w->m_pFxSystem->Func_4b1f40();
@@ -1717,7 +1717,7 @@ void* RwMatrixRotate(void* m, const CVector* axis, float angle, int combine);   
 void* RwMatrixScale(void* m, const CVector* scale, int combine);                     // 0x826ae0
 void* GetAnimHierarchyFromSkinClump(void* clump);                               // 0x761890
 int RpHAnimIDGetIndex(void* hier, int tag);                                     // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* h);                                  // 0x7f9920
+RwMatrix* RpHAnimHierarchyGetMatrixArray(void* h);                                  // 0x7f9920
 void Func_747290(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
 void Func_5fb660(RwObject* clump);                                                       // 0x5fb660
 bool PlayerNoRain();                                                                 // 0x7608e0
@@ -1753,11 +1753,11 @@ static float RandAround_6029(float k, float c) { // in [1 - k c, 1 + k c]
 }
 static void ScaleBone_6029(void* hier, int bone, CVector* s) {
     int i = RpHAnimIDGetIndex(hier, bone);
-    RwMatrixScale(RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40, s, 1);
+    RwMatrixScale(RpHAnimHierarchyGetMatrixArray(hier) + i, s, 1);
 }
 static void RotateBone_6029(void* hier, int bone, CVector* axis, float a, int combine) {
     int i = RpHAnimIDGetIndex(hier, bone);
-    RwMatrixRotate(RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40, axis, a, combine);
+    RwMatrixRotate(RpHAnimHierarchyGetMatrixArray(hier) + i, axis, a, combine);
 }
 // per-frame pre-render: the attractor / script tasks' pre-render hooks, the head look-at (0x61a140),
 // the anim hierarchy, the minigun barrel spin, real-time or static shadow, wobble scales of the
@@ -1870,8 +1870,7 @@ void CPed::DoPreRender() {
     if (m_pedState == 0x32) {
         CVehicle* v = (((this->m_pVehicle)));
         if (v) {
-            typedef char(__thiscall * Slot39)(char*);
-            if (v->m_nVehicleType == 9 || (v->m_nVehicleType == 0 && (*(Slot39*)(*(char**)v + 0x9c))(((char*)v))))
+            if (v->m_nVehicleType == 9 || (v->m_nVehicleType == 0 && v->IsOpenTopCar()))
                 onBoat = 1;
         }
     }
@@ -1941,8 +1940,8 @@ void CPed::DoPreRender() {
     if ((this->m_nPedFlags & 0x8000) && field_754 == 2 && m_pedState != 0x37 && !(field_478 & 0x20) && (gFrameCounter & 7) > 3) {
         void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
         int i = RpHAnimIDGetIndex(h, 5);
-        float* bm = (float*)(RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
-        CVector bp = {bm[12], bm[13], bm[14]};
+        RwMatrix* bm = RpHAnimHierarchyGetMatrixArray(h) + i;
+        CVector bp = {bm->pos.x, bm->pos.y, bm->pos.z};
         CVector dir;
         dir.y = (float)(m_matrix->at.y * 0.6000000238418579);
         dir.z = (float)(m_matrix->at.z * 0.6000000238418579);
@@ -2004,7 +2003,7 @@ void Func_7405d0();                                                            /
 void Func_600940(CPed* ped);                                               // 0x600940
 void* GetAnimHierarchyFromSkinClump(void* clump);                          // 0x761890
 int RpHAnimIDGetIndex(void* hier, int tag);                                // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* h);                             // 0x7f9920
+RwMatrix* RpHAnimHierarchyGetMatrixArray(void* h);                             // 0x7f9920
 void RwV3dTransformPoints(CVector* out, const void* in, int n, const void* m); // 0x8225a0
 void* RwFrameUpdateObjects(void* f);                                           // 0x825120
 void* RpClumpRender(void* clump);                                              // 0x77e310
@@ -2061,9 +2060,9 @@ void CPed::Render() {
     if (att) {
         void* h = GetAnimHierarchyFromSkinClump(this->m_rwObject);
         int i = RpHAnimIDGetIndex(h, 5);
-        char* mats = RpHAnimHierarchyGetMatrixArray(h) + i * 0x40;
+        RwMatrix* mats = RpHAnimHierarchyGetMatrixArray(h) + i;
         RwFrame* frame = att->parent;
-        frame->modelling = *(RwMatrix*)mats; // the 16 words of the bone's matrix (0x40 bytes), as before
+        frame->modelling = *mats; // the 16 words of the bone's matrix (0x40 bytes), as before
         CVector v;
         v.x = 0.0f;
         v.y = 0.084f;
@@ -2412,9 +2411,9 @@ void CPed::ProcessControl() {
                 if (!w->m_pFxSystem) {
                     void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
                     int bone = RpHAnimIDGetIndex(h, 0x18);
-                    char* mats = RpHAnimHierarchyGetMatrixArray(h);
+                    RwMatrix* mats = RpHAnimHierarchyGetMatrixArray(h);
                     CVector pos = {0.0f, 0.0f, 0.0f};
-                    w->m_pFxSystem = gFxManager.CreateFxSystemByName("molotov_flame", &pos, (RwMatrix_fx*)(mats + bone * 0x40), false);
+                    w->m_pFxSystem = gFxManager.CreateFxSystemByName("molotov_flame", &pos, (mats + bone), false);
                     if (w->m_pFxSystem) {
                         w->m_pFxSystem->SetLocalParticles(1);
                         w->m_pFxSystem->Func_4b1f40();

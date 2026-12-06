@@ -208,7 +208,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
         case 0x481:
             a8 = 1.0f;
             if (entity)
-                pos = (float*)(entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement);
+                pos = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
             goto door;
         case 0x40c:
         case 0x482:
@@ -592,7 +592,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
             return;
         case 0x487:
             if (entity)
-                pos = (float*)(entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement);
+                pos = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
             m_explosion.AddAudioEvent_4e76c0(0x81, (CVector*)pos, 0.0f);
             return;
         case 0x48a:
@@ -609,17 +609,17 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
             v.x = -1.0f;
             v.z = 0.0f;
             v.y = 0.0f;
-            PlayMissionBankSound(ev, (float*)&v, 0, 0, 3, 0, 0.0f, 2.0f, 1.0f);
+            PlayMissionBankSound(ev, &v.x, 0, 0, 3, 0, 0.0f, 2.0f, 1.0f);
             v.x = 1.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            PlayMissionBankSound(ev, (float*)&v, 0, 1, 3, 0, 0.0f, 2.0f, 1.0f);
+            PlayMissionBankSound(ev, &v.x, 0, 1, 3, 0, 0.0f, 2.0f, 1.0f);
             return;
         }
         case 0x48d:
             a8 = 0.79f;
             if (entity)
-                pos = (float*)(entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement);
+                pos = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
         door:
             m_door.AddAudioEvent_4e7310(0x9f, (CVector*)pos, 0.0f, a8);
             return;

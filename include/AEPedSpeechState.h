@@ -64,5 +64,5 @@ extern float gSpeech_9382fc; // 0x9382fc
 extern float gSpeech_938300; // 0x938300
 extern float g_bf124c;       // 0xbf124c
 extern float g_bf1250;       // 0xbf1250
-extern void* g_bf0a44;       // 0xbf0a44
-extern void* g_bf0a48;       // 0xbf0a48
+extern CPed* g_bf0a44;       // 0xbf0a44
+extern CPed* g_bf0a48;       // 0xbf0a48

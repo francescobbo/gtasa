@@ -21,6 +21,7 @@
 #include "AnimManager.h"
 #include "PedAttractor.h"
 #include "ScriptedBrainEntry.h"
+#include "Object.h"
 #include "Fire.h"
 #include "Ped.h"
 #include "Camera.h"
@@ -270,7 +271,7 @@ CTask* CTaskComplexUseAttractor::CreateFirstSubTask(CPed* ped) {
             CEntity* e = m_attractor->m_Entity;
             if (!e)
                 break;
-            if ((e->m_typeStatus & 7) != 4 || (*(unsigned char*)((char*)e + 0x143) & 1))
+            if ((e->m_typeStatus & 7) != 4 || ((CObject*)e)->m_objectFlagBits.bit24)
                 gBrains.StartAttractorScriptBrainWithThisName(m_attractor->field_84, ped, (ped->field_474 >> 21) & 1);
             Func_657da0((CEntity*)ped);
             t = new CTaskComplexUseScriptedBrain(m_attractor->field_84);
@@ -1062,7 +1063,7 @@ CTask* CTaskComplexDieInCar::CreateFirstSubTask(CPed* p) {
         CPed* driver = veh->m_driver;
         if (driver && driver != ped) {
             CEvent* e = ev->Clone();
-            *((char*)e + 0xc) = 0;
+            ((CEventEditableResponse*)e)->m_bAddToEventGroup = 0;
             driver->m_intelligence->GetEventGroup()->Add(e, false);
             delete e;
         }
@@ -1070,7 +1071,7 @@ CTask* CTaskComplexDieInCar::CreateFirstSubTask(CPed* p) {
             CPed* pass = (ped->m_pVehicle)->m_passengers[i];
             if (pass && pass != ped) {
                 CEvent* e = ev->Clone();
-                *((char*)e + 0xc) = 0;
+                ((CEventEditableResponse*)e)->m_bAddToEventGroup = 0;
                 pass->m_intelligence->GetEventGroup()->Add(e, false);
                 delete e;
             }

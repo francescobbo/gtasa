@@ -3,6 +3,7 @@
 #include <unknwn.h>
 #include <windows.h>
 #include <d3d9.h>
+#include "CRasterPalette.h"
 
 class CRwPluginData { // name inferred: 0x4d5de0 stores its 2nd argument at +0 and returns 1 like a RenderWare plugin constructor callback (object, offset)
 public:
@@ -48,7 +49,7 @@ struct CRaster {             // RenderWare raster (0x34 bytes as used here)
 };
 struct CRasterExt {                   // plugin data at gRasterExtOffset (0x4d3e60)
     void* texture;                    // +0x0: IDirect3DTexture9 / cube / surface
-    void* palette;                    // +0x4: 0x404-byte palette block, id at +0x400
+    CRasterPalette* palette;          // +0x4: 0x404-byte palette block, id at +0x400 (CRasterPalette.h)
     unsigned char alpha;              // +0x8
     unsigned char cube;               // +0x9: low nibble
     unsigned char autoMip;            // +0xa: low nibble
@@ -84,8 +85,12 @@ struct CNativeTexHeader2 { // 0x10
     unsigned char depth, numLevels, rasterType, flags; // flags: 1 alpha, 2 cube, 4 auto mipmap, 8 compressed
 };
 
+struct RwRaster;
 struct RwTexture {
-    unsigned char pad[0x50];
+    RwRaster* raster;           // +0x0 (RW SDK: the texture's raster; Func_743490 reads it)
+    unsigned char field_4[0xc];  // +0x4 not read yet
+    unsigned char field_10;      // +0x10 byte, set to 0x40 by Func_5d0bb0 (unit_5cddb0.cpp)
+    unsigned char field_11[0x3f]; // +0x11 not read yet
     unsigned filterAddressing; // +0x50
     int refCount;               // +0x54 (0x70b0a0 takes a reference to the plate texture)
 };

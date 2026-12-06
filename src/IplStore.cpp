@@ -169,7 +169,7 @@ void RemoveIpl_404c00(int slot) {
     ObjectPool<CCutsceneObject>* op = gObjectPool;
     ObjectPool<CDummy>* dp = gDummyPool;
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
-    *((char*)d + 0x2d) = 0;
+    d->loaded = 0;
     for (int i = d->minBuilding; i <= d->maxBuilding; i++) {
         CBuilding* e = bp->GetAt(i);
         if (e && (unsigned char)e->m_IplIndex == (unsigned)slot) {
@@ -291,7 +291,7 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
                 *d = *GetCachedIplDef(&c, i);
                 d->field_2a = (short)lodArray;
                 d->isInterior = interior;
-                *((char*)d + 0x2d) = 0;
+                d->loaded = 0;
                 gIplQuadTree->AddItem(d, d);
             }
             p = gIplPool;
@@ -337,10 +337,10 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
     if (gIplExtraPosPending_95bb14)
         SetIplsRequired_404760(&gIplExtraPosV_95bbc8.x, gCurrArea);
     for (int k = 0; k < 0x4b; k++) {
-        char* m = (char*)&MissionCleanUp.e[k];
-        int h = *(int*)(m + 4);
+        CMissionCleanup::Entry* m = &MissionCleanUp.e[k];
+        int h = m->handle;
         CPhysical* e = 0;
-        if (m[0] == 1) {
+        if (m->type == 1) {
             if (gVehiclePool->GetFlagsByte(h >> 8) != (char)h)
                 continue;
             e = (CPhysical*)&gVehiclePool->objects[h >> 8];
@@ -349,18 +349,18 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
             unsigned char st = (unsigned char)(char)e->m_typeStatus >> 3;
             if (st != 3 && st != 2 && st != 4)
                 continue;
-        } else if (m[0] == 2) {
+        } else if (m->type == 2) {
             if (gPedPool->GetFlagsByte(h >> 8) != (char)h)
                 continue;
             e = (CPhysical*)&gPedPool->objects[h >> 8];
-            if (!e || (intptr_t)e->m_attachedTo || *(int*)((char*)e + 0x530) == 0x36 || *(int*)((char*)e + 0x530) == 0x37)
+            if (!e || (intptr_t)e->m_attachedTo || ((CPed*)e)->m_pedState == 0x36 || ((CPed*)e)->m_pedState == 0x37)
                 continue;
         } else
             continue;
         if (e->m_physicalFlags & 0x6000)
             continue;
         gIplRequestArea_95bb08 = (unsigned char)(char)e->m_areaCode;
-        float* p = (char*)e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
+        float* p = e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
         float v[2] = {p[0], p[1]};
         gIplQuadTree->ForAllMatching(v, SetIfIplIsRequiredReducedBB_4046e0);
     }
@@ -485,7 +485,7 @@ void LoadMissingIplBounds() {
             CIplDef c;
             CIplDef t = *GetCachedIplDef(&c, i);
             *d = t;
-            *((char*)d + 0x2d) = 0;
+            d->loaded = 0;
             gIplQuadTree->AddItem(d, d);
         }
     }
@@ -563,8 +563,7 @@ int AddIplSlot_405b90(const char* name) {
 }
 
 extern int gNumLodArrays;                      // 0x95bb10
-struct CFileObjectInstance_405;
-CEntity* CreateEntityForInstance(CFileObjectInstance_405* inst, const char* name); // 0x548020
+CEntity* CreateEntityForInstance(CFileObjectInstance* inst, const char* name); // 0x548020
 CEntity* LoadObjectInstance(const char* line);                                     // 0x548620
 char* ReadLineFromBuffer_547070(char** buf, int* size);                         // 0x547070
 // lod pointer from the slot's lod array (the entity is counted as one of the lod's children)
@@ -601,9 +600,9 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
         CIplBinaryHeader* hdr = (CIplBinaryHeader*)data;
         short n = hdr->numInstances;
         if (n > 0) {
-            hdr->instances = data + (intptr_t)hdr->instances;
+            hdr->instances = (CFileObjectInstance*)(data + (intptr_t)hdr->instances);
             for (unsigned i = 0; i < (unsigned)n; i++) {
-                CEntity* e = (CreateEntityForInstance((CFileObjectInstance_405*)(hdr->instances + i * 0x28), 0));
+                CEntity* e = CreateEntityForInstance(&hdr->instances[i], 0);
                 e->m_IplIndex = (char)slot;
                 LinkLod_405(e, lods);
                 if (gModelInfos[e->m_modelIndex]->m_fDrawDistance > 150.0f)
@@ -666,8 +665,6 @@ void Func_405f90() {
     gIplQuadTree = n;
 }
 
-struct CFileCarGenerator_405;
-void AddCarGenerator_547920(CFileCarGenerator_405* c, int slot); // 0x547920
 void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def);       // 0x5cd500
 // 0x406060
 void ShutdownIplStore() {
@@ -703,7 +700,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
             StoreIplBounds_5cd500(slot, *(CColAccelIplBounds*)d); // the col accel record is a copy of the CIplDef (0x34 bytes); ColAccel.h still has its own type
             gIplQuadTree->AddItem(d, d);
         }
-        *((char*)d + 0x2d) = 1;
+        d->loaded = 1;
         return ok;
     }
     bool inInst = false;
@@ -713,9 +710,9 @@ bool LoadIpl_406140(int slot, char* data, int size) {
     if (!strncmp(data, "bnry", 4)) {
         CIplBinaryHeader* hdr = (CIplBinaryHeader*)data;
         if (hdr->numInstances > 0) {
-            hdr->instances = data + (intptr_t)hdr->instances;
+            hdr->instances = (CFileObjectInstance*)(data + (intptr_t)hdr->instances);
             for (unsigned i = 0; i < (unsigned)hdr->numInstances; i++) {
-                CEntity* e = (CreateEntityForInstance((CFileObjectInstance_405*)(hdr->instances + i * 0x28), 0));
+                CEntity* e = CreateEntityForInstance(&hdr->instances[i], 0);
                 e->m_IplIndex = (char)slot;
                 if ((intptr_t)e->m_lod == -1) // the file holds the lod's index here
                     e->m_lod = 0;
@@ -729,9 +726,9 @@ bool LoadIpl_406140(int slot, char* data, int size) {
             }
         }
         if (hdr->numCarGens > 0) {
-            hdr->carGens = data + (intptr_t)hdr->carGens;
+            hdr->carGens = (CFileCarGenerator*)(data + (intptr_t)hdr->carGens);
             for (unsigned i = 0; i < (unsigned)hdr->numCarGens; i++)
-                AddCarGenerator_547920((CFileCarGenerator_405*)(hdr->carGens + i * 0x30), slot);
+                AddCarGenerator_547920(&hdr->carGens[i], slot);
         }
     } else {
         for (char* l = ReadLineFromBuffer_547070(&data, &size); l; l = ReadLineFromBuffer_547070(&data, &size)) {
@@ -757,7 +754,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                 inInst = true;
         }
     }
-    *((char*)d + 0x2d) = 1;
+    d->loaded = 1;
     return true;
 }
 void RequestModel_408b00(int id, int flags); // 0x408b00

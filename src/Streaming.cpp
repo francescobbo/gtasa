@@ -1038,7 +1038,7 @@ void DeleteRwObjectsNotInArea(int area) {
 // list is full, the RW object of the oldest entity without flags 0x2400 is deleted first
 // 0x409a30
 CLinkNode<CEntity*>* GetLodIndex(CEntity* e) {
-    char t = *((char*)e + 0x36) & 7;
+    char t = e->m_typeStatus & 7;
     if (t == 3 || t == 2)
         return 0;
     CLinkNode<CEntity*>* n = gRwObjectList.freeHead.next;
@@ -1226,7 +1226,7 @@ void SetModelTxdIsDeletable(int id) {
 unsigned HashKeyUpper(const char* s);          // 0x54d090
 void RemoveThisPed(CPed* ped);                 // 0x48b780
 void WorldRemove(class CEntity* e);                     // 0x57c480
-void RemoveReferencesToDeletedObject(void* e); // 0x57e7e0
+void RemoveReferencesToDeletedObject(CEntity* e); // 0x57e7e0
 void AddTxdRef(int slot);                  // 0x766060
 void RemoveTxdRef(int slot);                   // 0x7660d0
 int FindTxdSlot(const char* name);             // 0x765ea0
@@ -1276,7 +1276,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
             CObject* o = &gObjectPool->objects[i];
             if (!gObjectPool->flags[i].free && o && o->m_modelIndex == id && o->CanBeDeleted()) {
                 WorldRemove((CEntity*)(o));
-                RemoveReferencesToDeletedObject(((char*)o));
+                RemoveReferencesToDeletedObject(o);
                 delete o;
             }
         }
@@ -2007,7 +2007,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
             goto done;
         CAtomicModelInfo* a = m->AsAtomicModelInfoPtr();
         if (a)
-            ((char*)a)[0xc] = -((s.flags & 0x24) != 0);
+            a->m_nAlpha = -((s.flags & 0x24) != 0);
     } else if (id >= 25000 && (id < 0x63e7 || id > 0x649a) && id < 0x6676)
         goto done;
     if (!(s.flags & 6))
@@ -2582,7 +2582,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         delta.y = position->y - cam->y;
         delta.z = position->z - cam->z;
         float distance = (float)sqrt(delta.MagnitudeSqrInline());
-        unsigned char area = *((unsigned char*)entity + 0x2f);
+        unsigned char area = entity->m_areaCode;
         if (!gLoadingScene_9dd099 && (!requireOnScreen || entity->IsOnScreen()) &&
             (area == gCurrArea || area == 0xd) && distance <= lodRange + 50.0 &&
             distance <= model->m_pColModel->m_boundSphereRadius + farClip)

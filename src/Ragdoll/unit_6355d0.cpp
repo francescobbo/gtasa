@@ -44,18 +44,18 @@ void IKChain_c::Func_635630() {
         if (!ent) {
             *target = field_38;
         } else {
-            void* m = ent->m_rwObject ? (char*)ent->m_rwObject->parent + 0x10 : 0;
+            RwMatrix* m = ent->m_rwObject ? &ent->m_rwObject->parent->modelling : 0;
             if (this->m_OffsetBone != -1) {
                 ((CPed*)ent)->GetBonePosition_600510(target, this->m_OffsetBone, false);
                 if (m) {
                     CVector v;
-                    RwV3dTransformVector(&v, &field_38, (const RwMatrix *)m);
+                    RwV3dTransformVector(&v, &field_38, m);
                     target->x += v.x;
                     target->y += v.y;
                     target->z += v.z;
                 }
             } else if (m)
-                RwV3dTransformPoint(target, &field_38, (const RwMatrix *)m);
+                RwV3dTransformPoint(target, &field_38, m);
         }
     }
     for (int i = 0; i < this->m_BonesCount; i++) {
@@ -151,7 +151,7 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
     this->m_BonesCount = 0;
     void* h = GetAnimHierarchyFromSkinClump(this->m_Ped->m_rwObject);
     int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, endId);
-    this->m_PivotBoneMatrix = (RwMatrix*)(intptr_t)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + idx * 0x40);
+    this->m_PivotBoneMatrix = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx;
     this->m_PivotBone = (short)endId;
     CIKBone* tmp[33];
     int id = boneId;
@@ -308,7 +308,7 @@ bool IKChain_c::Func_636130(int a1, int a2, CPed* a3, int a4, CVector v1, int a6
 void IKChain_c::Func_636250(float t) {
     void* h = GetAnimHierarchyFromSkinClump(this->m_Ped->m_rwObject);
     int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, this->m_PivotBone);
-    this->m_PivotBoneMatrix = (RwMatrix*)(intptr_t)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + idx * 0x40);
+    this->m_PivotBoneMatrix = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx;
     m_Bones[this->m_BonesCount - 1]->Func_634990((void*)this->m_PivotBoneMatrix);
     Func_635630();
     for (int i = 0; i < this->m_BonesCount; i++)
@@ -377,7 +377,7 @@ CListLink* CIkMgr::Func_6364f0(int a1, int a2, CPed* a3, int a4, CVector v1, int
 // 0x636590
 bool CIkMgr::Func_636590(CPed* ped, float range) {
     RwObject* rw = ped->m_rwObject;
-    if (!rw || !((char*)rw->parent + 0x10))
+    if (!rw || !&rw->parent->modelling)
         return false;
     if (!ped->IsAlive() || !ped->IsOnScreen())
         return false;
