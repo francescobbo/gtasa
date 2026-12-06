@@ -47,6 +47,7 @@
 #include "PlayerPedData.h"
 #include "Clothes.h"
 #include "rw_min.h"
+#include "rw_api.h"
 unsigned Func_41cbe0();                                    // 0x41cbe0 the time step in ms
 extern float g_948e1c;                                     // 0x948e1c
 extern float g_8a24c8;                                     // 0x8a24c8
@@ -1381,11 +1382,6 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
-char* RpHAnimHierarchyGetMatrixArray(void* h);                           // 0x7f9920
-void* RwMatrixTranslate(void* m, const CVector* v, int op);              // 0x826c70
-void* RwMatrixRotate(void* m, const CVector* axis, float angle, int op); // 0x8267f0
-void* RwFrameUpdateObjects(void* f);                                     // 0x825120
-void* RpClumpRender(void* clump);                                        // 0x77e310
 void* GetFrameFromName(void* clump, const char* name);                   // 0x4cf460
 extern CVector g_948e50_6ab;         // 0x948e50 jet pack offset from the bone
 extern CVector g_948e5c_6ab;         // 0x948e5c its rotation axis
@@ -1424,8 +1420,8 @@ static void JetBall_6ab(CTaskSimpleJetPack* t, RwObject* clump, const char* name
             y = 0.0f;
         b = y;
     }
-    RwMatrixRotate(m, &gAxisX, a, 0);
-    RwMatrixRotate(m, &g_9456e8, b, 1);
+    RwMatrixRotate((RwMatrix *)m, &gAxisX, a, (RwOpCombineType)0);
+    RwMatrixRotate((RwMatrix *)m, &g_9456e8, b, (RwOpCombineType)1);
     *(int*)(m + 0x30) = px;
     *(int*)(m + 0x34) = py;
     *(int*)(m + 0x38) = pz;
@@ -1450,11 +1446,11 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* ped) {
         return;
     }
     void* h = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-    char* mats = RpHAnimHierarchyGetMatrixArray(h);
+    char* mats = (char *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h));
     char* frame = *(char**)((char*)clump + 4);
     memcpy(frame + 0x10, mats + 0xc0, 0x40);
-    RwMatrixTranslate(frame + 0x10, &g_948e50_6ab, 1);
-    RwMatrixRotate(frame + 0x10, &g_948e5c_6ab, 90.0f, 1);
+    RwMatrixTranslate((RwMatrix *)(frame + 0x10), &g_948e50_6ab, (RwOpCombineType)1);
+    RwMatrixRotate((RwMatrix *)(frame + 0x10), &g_948e5c_6ab, 90.0f, (RwOpCombineType)1);
     float cur = this->field_3c;
     float hd = ped->m_fAimingRotation;
     if (hd > cur + PI)
@@ -1470,8 +1466,8 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* ped) {
     float lean = (float)(d * 180.0 / PI * g_949060_6ab);
     JetBall_6ab(this, (RwObject*)clump, g_str_jetball1_8bb860, lean, false);
     JetBall_6ab(this, (RwObject*)this->m_JetPackClump, g_str_jetball2_8bb854, lean, true);
-    RwFrameUpdateObjects(frame);
-    RpClumpRender(this->m_JetPackClump);
+    RwFrameUpdateObjects((RwFrame *)frame);
+    RpClumpRender((RpClump *)this->m_JetPackClump);
     DoJetPackEffect(ped);
     this->field_3c = ped->m_fCurrentRotation;
 }
@@ -1541,10 +1537,7 @@ bool CTaskSimpleJump::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unused
 // local placeholders for the callees of 0x6aa3f0 (names from the asm only)
 void* GetAtomicHierarchyId(void* clump);                                         // 0x7671c0
 void* GetFirstAtomic(void* clump);                                         // 0x761690 first atomic of a clump
-void RpClumpDestroy(void* c);                                                  // 0x77eb00
-void RpClumpForAllAtomics(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void* a, void* d);                              // 0x762330
-void* RpSkinGeometryGetSkin(void* geo);                                        // 0x7fbd60
 
 // the dtor (ecx = this) releases the clump at +0x40 and the fx objects at +0x64 / +0x68, unregisters
 // the entity at +0x60, then runs the base dtor
@@ -1555,11 +1548,11 @@ CTaskSimpleJetPack::~CTaskSimpleJetPack() {
         ((CBaseModelInfo*)GetAtomicHierarchyId(this->m_JetPackClump))->RemoveRef();
         void* atomic = GetFirstAtomic(this->m_JetPackClump);
         if (atomic) {
-            bool skinned = RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18));
+            bool skinned = RpSkinGeometryGetSkin((RpGeometry *)(*(void**)((char*)atomic + 0x18)));
             if (skinned)
-                RpClumpForAllAtomics(this->m_JetPackClump, AtomicRemoveAnimFromSkin, 0);
+                RpClumpForAllAtomics((RpClump *)this->m_JetPackClump, (RpAtomicCallBack)AtomicRemoveAnimFromSkin, 0);
         }
-        RpClumpDestroy(this->m_JetPackClump);
+        RpClumpDestroy((RpClump *)this->m_JetPackClump);
         this->m_JetPackClump = 0;
     }
     if (t->m_ThrusterFX) {

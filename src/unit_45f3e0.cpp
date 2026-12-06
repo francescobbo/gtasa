@@ -45,6 +45,7 @@
 #include "DataGlobalsC.h"
 #include "BulletTrace.h"
 #include "AEAudioGameState.h"
+#include "rw_api.h"
 extern int gScreenW, gScreenH;                               // 0xca3db0, 0xca3db4
 extern char g_ccef37, g_914ac4;                         // 0xccef37, 0x914ac4 (debug replay keys)
 extern float gUnderWaterness, gInterp;                     // 0xd0d07c, 0xd0d05c
@@ -1087,11 +1088,7 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority);                          
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
 void Func_5bc1d0(CPed* ped, char a1);                                                                                     // 0x5bc1d0
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                // 0x5b3220
-void RwMatrixUpdate_8260c0(void* m);                                                                                                  // 0x8260c0
-void* RwFrameUpdateObjects(void* frame);                                                                                               // 0x825120
-void* RwFrameOrthoNormalize(void* frame);                                                                                               // 0x825980
 bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
-void RwCameraSetNearClipPlane(void* a0, float a1);                                                                                         // 0x8229e0
 void CrtFree(void* p);                                                                                                  // 0x8534bd
 void* Func_852ef2(unsigned int sz);                                                                                         // 0x852ef2
 void SetTimeOfDay(int h, int m, int s);                                                                                      // 0x53b260
@@ -1483,7 +1480,7 @@ void Func_4616c0() {
     g_bfcd50_45f[1] = camPos[1];
     g_bfcd50_45f[2] = camPos[2];
     gCamera.CalculateDerivedValues(false, true);
-    RwMatrixUpdate_8260c0(&frame->modelling);
+    RwMatrixUpdate(&frame->modelling);
     RwFrameUpdateObjects(frame);
     RwFrameOrthoNormalize(frame);
 }
@@ -1675,7 +1672,7 @@ void Func_461ff0() {
                 frame->modelling.right.y = gCamMatrix_bfcdbc.right.y;
                 frame->modelling.right.z = gCamMatrix_bfcdbc.right.z;
                 gCamera.CalculateDerivedValues(false, true);
-                RwMatrixUpdate_8260c0(&frame->modelling);
+                RwMatrixUpdate(&frame->modelling);
                 RwFrameUpdateObjects(frame);
                 RwFrameOrthoNormalize(frame);
             }

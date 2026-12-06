@@ -49,6 +49,7 @@
 #include "Pools.h"
 #include "AEAudioPlatform.h"
 #include "World.h"
+#include "rw_api.h"
 
 // Unit 0x568ca0-0x578960 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): entity
 // references, stats (messages, reactions, values), surface infos; likely several objects.
@@ -246,9 +247,9 @@ void Func_768560(); // 0x768560
 // render states (14, 12 on; 20 = 2), then 0x762b10 / 0x762be0 / 0x768560
 // 0x569210
 void Func_569210() {
-    RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(0x14, 2);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     Func_762b10();
     Func_762be0();
     Func_768560();
@@ -302,7 +303,7 @@ void RenderOneEntity_569290(CEntity* e) {
         ((CVehicle*)e)->RenderDriverAndPassengers();
         ((CVehicle*)e)->SetupRender();
     } else if (!(e->m_flags & 0x8000000)) {
-        RwRenderStateSet(0x14, 1);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     }
     if (PickupSpecialCoronaZone()) {
         if (g_cdb1e6)
@@ -324,7 +325,7 @@ void RenderOneEntity_569290(CEntity* e) {
         return;
     }
     if (!(e->m_flags & 0x8000000))
-        RwRenderStateSet(0x14, 2);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     e->RemoveLighting(r);
 }
 
@@ -374,18 +375,18 @@ void Func_569dd0() {
     CPed* ped = gPlayerInfos[0].m_ped;
     if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0x1c) {
         w = true;
-        RwRenderStateSet(0x1e, 0x50);
+        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, 0x50);
     }
-    RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(0xa, 5);
-    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
     RenderOneEntity_569290(gEntity_c07790);
-    RwRenderStateSet(0xe, 0);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     if (w == true)
-        RwRenderStateSet(0x1e, 0);
+        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, 0);
 }
 
 // 0x569ea0
@@ -644,9 +645,9 @@ void Func_569980() {
 // renders list B's buildings whose model has flag 0x100
 // 0x569a80
 void Func_569a80() {
-    RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(0x14, 2);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     Func_762b10();
     Func_762be0();
     for (int i = 0; i < gNumListB; i++) {
@@ -667,19 +668,17 @@ void Func_569a80() {
 int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
 bool Func_768410(CEntity* e, float d); // 0x768410
 extern unsigned char gActiveCam_569b;  // 0xbfc4a1
-void RwCameraEndUpdate(void* cam);     // 0x822990
-void RwCameraBeginUpdate(void* cam);   // 0x8229a0
 extern float gF_940158;                // 0x940158 (-100: z shift for the lod list pass)
 extern CVector gStreamPos;             // 0xc09aac
 // list B (the opaque entities; vehicles and peds with alpha go through 0x768c10 / 0x768410 first),
 // then list A (lod parents) with the camera z shifted by 0x940158
 // 0x569b30
 void Func_569b30() {
-    RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(0x14, 2);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     if (gCurrArea == 0)
-        RwRenderStateSet(0x1e, 0x8c);
+        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, 0x8c);
     for (int i = 0; i < gNumListB; i++) {
         CEntity* e = gListB[i];
         unsigned char t = e->m_typeStatus & 7;
@@ -721,14 +720,14 @@ void Func_569b30() {
         }
     }
     float z = gRwCamera->zShift;
-    RwCameraEndUpdate(((char*)gRwCamera));
+    RwCameraEndUpdate((gRwCamera));
     gRwCamera->zShift = gF_940158 + gRwCamera->zShift;
-    RwCameraBeginUpdate(((char*)gRwCamera));
+    RwCameraBeginUpdate((gRwCamera));
     for (int i = 0; i < gNumListA; i++)
         RenderOneEntity_569290(gListA[i]);
-    RwCameraEndUpdate(((char*)gRwCamera));
+    RwCameraEndUpdate((gRwCamera));
     gRwCamera->zShift = z;
-    RwCameraBeginUpdate(((char*)gRwCamera));
+    RwCameraBeginUpdate((gRwCamera));
 }
 
 class CTimeInfo;
@@ -1154,7 +1153,6 @@ static inline CVector* CamPos_56b1() {
 }
 void Func_768be0();                                                           // 0x768be0
 void ClearScanCodes();                                                        // 0x57c660
-void RwV3dTransformPoints(float* out, const float* in, int n, const void* m); // 0x8225a0
 void ScanPolygon(float* poly, int n, void (*cb)(int x, int y));               // 0x75f180 (calls cb for every grid cell the polygon covers)
 void Func_56a9b0(int x, int y);                                               // 0x56a9b0
 void Func_56acc0(int x, int y);                                               // 0x56acc0
@@ -1218,7 +1216,7 @@ void Func_56b1d0() {
         w[1] = (float)(n[1] * 0.2);
         w[2] = n[2];
     }
-    RwV3dTransformPoints(v[0], v[0], 13, (char*)frame + 0x10);
+    RwV3dTransformPoints((RwV3d *)(v[0]), (const RwV3d *)(v[0]), 13, (const RwMatrix *)((char*)frame + 0x10));
     g_c07783 = 0;
     float poly[10];
     static const int nearPoly[5] = {0, 5, 6, 9, 10}, farPoly[5] = {0, 1, 2, 3, 4};
@@ -1338,8 +1336,6 @@ void RequestModelsInSector_56bac0(int x, int y) {
     }
 }
 
-void RwMatrixRotate(float* m, const float* axis, float angle, int op); // 0x8267f0
-void* RwMatrixTranslate(float* m, const float* v, int op);             // 0x826c70
 // requests the models in the sectors under the view triangle of the camera matrix m (the camera's
 // frame when 0), streamed with flags; the triangle's far edge at 300 m on the side facing the ground
 // 0x56bb20
@@ -1392,7 +1388,7 @@ void Func_56bb20(float* m, int flags) {
     v[6][0] = inv * (b[0] * 300.0f);
     v[6][1] = inv * (b[1] * 300.0f);
     v[6][2] = inv * (b[2] * 300.0f);
-    RwV3dTransformPoints(v[0], v[0], 13, m);
+    RwV3dTransformPoints((RwV3d *)(v[0]), (const RwV3d *)(v[0]), 13, (const RwMatrix *)m);
     float poly[6];
     poly[0] = (float)(v[0][0] / 50.0 + 60.0);
     poly[1] = (float)(v[0][1] / 50.0 + 60.0);
@@ -1421,9 +1417,9 @@ void Func_56be00(CVector* pos, float heading) {
     m[13] = 0.0f;
     m[14] = 0.0f;
     float xAxis[3] = {1.0f, 0.0f, 0.0f}, zAxis[3] = {0.0f, 0.0f, 1.0f};
-    RwMatrixRotate(m, xAxis, 90.0f, 0);
-    RwMatrixRotate(m, zAxis, (float)(heading * 180.0 / PI + 180.0), 2);
-    RwMatrixTranslate(m, (float*)pos, 2);
+    RwMatrixRotate((RwMatrix *)m, (const RwV3d *)xAxis, 90.0f, (RwOpCombineType)0);
+    RwMatrixRotate((RwMatrix *)m, (const RwV3d *)zAxis, (float)(heading * 180.0 / PI + 180.0), (RwOpCombineType)2);
+    RwMatrixTranslate((RwMatrix *)m, (const RwV3d *)((float*)pos), (RwOpCombineType)2);
     Func_56bb20(m, 0x20);
 }
 
@@ -1535,12 +1531,12 @@ void Func_56cdc0() {
             v->pos.z = ((float*)r)[-0x2e + i * 3];
             v->color = 0x80000000;
         }
-        RwRenderStateSet(8, 1);
-        RwRenderStateSet(0xc, 1);
-        RwRenderStateSet(10, 5);
-        RwRenderStateSet(0xb, 6);
-        RwRenderStateSet(9, 2);
-        RwRenderStateSet(1, 0);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
         if (RwIm3DTransform(gTempVerts, 0x20, 0, 0)) {
             RwIm3DRenderIndexedPrimitive(1, gLineIndices_940160, 0x3e);
             RwIm3DEnd();
@@ -4262,7 +4258,7 @@ int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix) {
         pts[1] = pts[4];
         pts[2] = pts[3];
     }
-    RwV3dTransformPoints((float*)pts, (float*)pts, 13, ((void*)mat));
+    RwV3dTransformPoints((RwV3d *)((float*)pts), (const RwV3d *)((float*)pts), 13, (const RwMatrix *)mat);
     gEntityOut_c09aa4 = outEntities;
     float tri[6];
     tri[0] = pts[0].x / gD_8a1d38_568d + gD_8a1d30_568d;
@@ -4422,12 +4418,12 @@ void CChain::Func_56c9b0() {
         v->pos.y = src->y;
         v->pos.z = src->z;
     }
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(9, 2);
-    RwRenderStateSet(1, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
     if (RwIm3DTransform(gTempVerts, 0x20, 0, 0)) {
         RwIm3DRenderIndexedPrimitive(1, gRopeIndices_940160, 0x3e);
         RwIm3DEnd();

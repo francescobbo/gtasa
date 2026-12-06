@@ -40,6 +40,7 @@
 #include "StreamingChannel.h"
 #include "StreamingRequestTable.h"
 #include "rw_min.h"
+#include "rw_api.h"
 extern char gLoadingBigModel; // 0x95c4cc
 extern char g_c07783;                     // 0xc07783
 extern int g_9140b8[];                    // 0x9140b8
@@ -635,7 +636,6 @@ static void Instance_408(Node* n) {
 
 extern CDirectory* g_95c4c8;    // 0x95c4c8
 extern int gMaxEntrySize;       // 0x95c88c
-void RwFreeAlign(void* buffer); // 0x778740
 
 // Frees the streaming buffer and the extra-object directory.
 // 0x408850
@@ -816,8 +816,6 @@ void Func_40d3a0(int block) { RemoveModel_408cd0(block + 0x63e7); }
 void ClearStreamedScriptFlag_40d3c0(int script) { RemoveModel_408cd0(script + 0x6676); }
 
 // 0x95c93c = gStreamingInfo[7].loadState: used through the array (one name, no alias assumption)
-void* RwStreamInitialize_409(void* stream, int owns, int type, int access, void* data); // 0x821020 (RenderWare)
-int RwStreamClose(void* s, void* data);                                                 // 0x821630 (RenderWare)
 bool FinishLoadClumpFile(void* stream, int id);                                  // 0x547500
 bool AddToLoadedVehiclesList_408300(int id);                                            // 0x408300
 void RemoveTxdRef(int slot);                                                            // 0x7660d0
@@ -845,7 +843,7 @@ bool FinishLoadingLargeFile_409050(char* buf, int id) {
     mem.start = buf;
     mem.length = gStreamingInfo[id].cdSize << 0xb;
     SetLastError(0);
-    void* st = RwStreamInitialize_409(g_95c4a4_409, 0, 3, 1, &mem);
+    void* st = _rwStreamInitialize((RwStream *)g_95c4a4_409, 0, (RwStreamType)3, (RwStreamAccessType)1, &mem);
     bool ok;
     if (id < 20000) {
         CBaseModelInfo* m = gModelInfos[id];
@@ -864,7 +862,7 @@ bool FinishLoadingLargeFile_409050(char* buf, int id) {
         RemoveTxdRef(id - 20000);
     } else
         ok = (char)(id >> 24) != 0; // sic: the byte the original leaves in the flag
-    RwStreamClose(st, &mem);
+    RwStreamClose((RwStream *)st, &mem);
     gMemoryUsed += gStreamingInfo[id].cdSize * 0x800;
     gStreamingInfo[id].loadState = 1;
     if (!ok) {
@@ -1182,10 +1180,6 @@ bool IsTxdUsedByRequests_409ef0(int txd) {
     return false;
 }
 
-int RwStreamReadChunkHeaderInfo_821da0(void* s, RwChunkHeaderInfo* h); // 0x821da0 (RenderWare)
-void* RtDictSchemaStreamReadDict_803a50(void* schema, void* stream);   // 0x803a50 (RenderWare)
-void RtDictSchemaSetCurrentDict_803700(void* schema, void* dict);      // 0x803700 (RenderWare)
-void RtDictDestroy_803940(void* dict);                                 // 0x803940 (RenderWare)
 extern char gUVAnimSchema_956690[];                                    // 0x956690
 bool LoadAtomicFromStream_547280(void* stream, int id);                // 0x547280
 bool LoadClumpFromStream_547360(void* stream, int id);                 // 0x547360
@@ -1925,7 +1919,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
     RwMemory mem;
     mem.start = buf;
     mem.length = size;
-    void* st = RwStreamInitialize_409(g_95c4a4_409, 0, 3, 1, &mem);
+    void* st = _rwStreamInitialize((RwStream *)g_95c4a4_409, 0, (RwStreamType)3, (RwStreamAccessType)1, &mem);
     CBaseModelInfo* m = 0;
     bool ok;
     if (id < 20000) {
@@ -1942,16 +1936,16 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
         if (m->GetRwModelType() == 1) {
             void* dict = 0;
             RwChunkHeaderInfo h;
-            RwStreamReadChunkHeaderInfo_821da0(st, &h);
+            RwStreamReadChunkHeaderInfo((RwStream *)st, &h);
             if (h.type == 0x2b) {
-                dict = RtDictSchemaStreamReadDict_803a50(gUVAnimSchema_956690, st);
-                RtDictSchemaSetCurrentDict_803700(gUVAnimSchema_956690, dict);
+                dict = RtDictSchemaStreamReadDict((RtDictSchema *)gUVAnimSchema_956690, (RwStream *)st);
+                RtDictSchemaSetCurrentDict((RtDictSchema *)gUVAnimSchema_956690, (RtDict *)dict);
             }
-            RwStreamClose(st, &mem);
-            st = RwStreamInitialize_409(g_95c4a4_409, 0, 3, 1, &mem);
+            RwStreamClose((RwStream *)st, &mem);
+            st = _rwStreamInitialize((RwStream *)g_95c4a4_409, 0, (RwStreamType)3, (RwStreamAccessType)1, &mem);
             ok = LoadAtomicFromStream_547280(st, id);
             if (dict)
-                RtDictDestroy_803940(dict);
+                RtDictDestroy((RtDict *)dict);
         } else {
             m->GetModelType();
             ok = LoadClumpFromStream_547360(st, id);
@@ -1974,7 +1968,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
             goto fail_rerequest;
         if (!(s.flags & 0xe) && !IsTxdUsedByRequests_409ef0(slot)) {
             RemoveModel_408cd0(id);
-            RwStreamClose(st, &mem);
+            RwStreamClose((RwStream *)st, &mem);
             return false;
         }
         if (!gLoadingBigModel)
@@ -1997,7 +1991,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
     else if (id < 0x649b) {
         if (!(s.flags & 0xe) && !IsAnimBlockUsed_407d70(id - 0x63e7)) {
             RemoveModel_408cd0(id);
-            RwStreamClose(st, &mem);
+            RwStreamClose((RwStream *)st, &mem);
             return false;
         }
         LoadAnimFile(st, true, 0);
@@ -2006,7 +2000,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
         LoadCarRecording_45ef00(st, id - 0x649b, size);
     else
         gStreamedScripts_407.LoadStreamedScript(st, id - 0x6676);
-    RwStreamClose(st, &mem);
+    RwStreamClose((RwStream *)st, &mem);
     if (id < 20000) {
         if (m->GetModelType() == 6 || m->GetModelType() == 7)
             goto done;
@@ -2026,7 +2020,7 @@ done:
 fail_rerequest:
     RemoveModel_408cd0(id);
     RequestModel_408b00(id, s.flags);
-    RwStreamClose(st, &mem);
+    RwStreamClose((RwStream *)st, &mem);
     return false;
 }
 

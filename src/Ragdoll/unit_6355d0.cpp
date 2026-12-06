@@ -14,6 +14,7 @@
 #include "IkMgr.h"
 #include "Camera.h"
 #include "DataGlobals.h"
+#include "rw_api.h"
 
 // Unit 0x6355d0-0x636ad0 (split from unit_627771.cpp; start: high objmap boundary).
 
@@ -25,18 +26,10 @@ class CPed;
 int Func_634d50(int id);                          // 0x634d50 the record of a bone id
 extern int gPluginAnim;                           // 0xbd6f4c the skin plugin's offset in a clump
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-int RpHAnimIDGetIndex(void* h, int id);           // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* h);    // 0x7f9920
 extern unsigned short gScanCode;                  // 0xc100c0
 void ClearScanCodes();                            // 0x57c660
 extern char g_ca21d4_636;                         // 0xca21d4
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-CVector* RwV3dTransformVector(CVector* out, const CVector* in, const void* m); // 0x8225d0 (RenderWare)
-CVector* RwV3dTransformPoint(CVector* out, const CVector* in, const void* m);  // 0x822570 (RenderWare)
-float RwV3dLength(const CVector* v);                                           // 0x8222d0 (RenderWare)
-float RwV3dNormalize(CVector* out, const CVector* in);                         // 0x8221c0 (RenderWare)
-RtQuat* RtQuatConvertFromMatrix(RtQuat* q, const void* m);                            // 0x81fdd0 (RenderWare)
-void RtQuatTransformVectors_636(CVector* out, const CVector* in, int n, const RtQuat* q); // 0x8203c0 (RenderWare)
 void* RwFrameRotate_81ffd0(void* q, const CVector* axis, float angle, int combine);           // 0x81ffd0 (RenderWare)
 extern char g_946362_636;                                                                     // 0x946362 clamp to the joint limits
 // one CCD pass: the target (+0x48) from the entity (+0x30; its bone +0x34 or matrix, offset +0x38) when +0x54,
@@ -56,13 +49,13 @@ void IKChain_c::Func_635630() {
                 ((CPed*)ent)->GetBonePosition_600510(target, this->m_OffsetBone, false);
                 if (m) {
                     CVector v;
-                    RwV3dTransformVector(&v, &field_38, m);
+                    RwV3dTransformVector(&v, &field_38, (const RwMatrix *)m);
                     target->x += v.x;
                     target->y += v.y;
                     target->z += v.z;
                 }
             } else if (m)
-                RwV3dTransformPoint(target, &field_38, m);
+                RwV3dTransformPoint(target, &field_38, (const RwMatrix *)m);
         }
     }
     for (int i = 0; i < this->m_BonesCount; i++) {
@@ -71,7 +64,7 @@ void IKChain_c::Func_635630() {
         CVector bpos = b->origin;
         CVector epos = first->origin;
         CVector off;
-        RwV3dTransformVector(&off, &m_EffectorPos, (char*)first + 0x3c);
+        RwV3dTransformVector(&off, &m_EffectorPos, (const RwMatrix *)((char*)first + 0x3c));
         epos.x += off.x;
         epos.y += off.y;
         epos.z += off.z;
@@ -105,7 +98,7 @@ void IKChain_c::Func_635630() {
             inv.z = pq.z * r;
         }
         CVector la;
-        RtQuatTransformVectors_636(&la, &axis, 1, &inv);
+        RtQuatTransformVectors(&la, &axis, 1, &inv);
         RwFrameRotate_81ffd0((char*)bb + 0x10, &la, ang, 2);
         if (g_946362_636)
             b->Func_635420(this->m_Blend);
@@ -157,14 +150,14 @@ void IKChain_c::Func_635990(float f) { this->m_Blend = f; }
 void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
     this->m_BonesCount = 0;
     void* h = GetAnimHierarchyFromSkinClump(this->m_Ped->m_rwObject);
-    int idx = RpHAnimIDGetIndex(h, endId);
-    this->m_PivotBoneMatrix = (RwMatrix*)(intptr_t)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40);
+    int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, endId);
+    this->m_PivotBoneMatrix = (RwMatrix*)(intptr_t)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + idx * 0x40);
     this->m_PivotBone = (short)endId;
     CIKBone* tmp[33];
     int id = boneId;
     while (id != endId) {
         CIKBone* b = gBonePool.Func_635070();
-        int k = RpHAnimIDGetIndex(h, id);
+        int k = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, id);
         b->Func_6353c0(id, *(int**)(skin + k * 24 + 0x10));
         tmp[(this->m_BonesCount)++] = b;
         id = g_945e60[Func_634d50(id)].parent;
@@ -288,7 +281,7 @@ bool IKChain_c::Func_636130(int a1, int a2, CPed* a3, int a4, CVector v1, int a6
     if ((*skin & 0x20) || !(*skin & 0x80) || !(ped->field_474 & 0x20000000))
         return false;
     void* h = GetAnimHierarchyFromSkinClump(((void*)clump));
-    int k = RpHAnimIDGetIndex(h, a4);
+    int k = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, a4);
     float* off = (float*)(*(char**)(skin + k * 24 + 0x10) + 0x10);
     if (off[0] == 0.0f && off[1] == 0.0f && off[2] == 0.0f)
         return false;
@@ -314,8 +307,8 @@ bool IKChain_c::Func_636130(int a1, int a2, CPed* a3, int a4, CVector v1, int a6
 // 0x636250
 void IKChain_c::Func_636250(float t) {
     void* h = GetAnimHierarchyFromSkinClump(this->m_Ped->m_rwObject);
-    int idx = RpHAnimIDGetIndex(h, this->m_PivotBone);
-    this->m_PivotBoneMatrix = (RwMatrix*)(intptr_t)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40);
+    int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, this->m_PivotBone);
+    this->m_PivotBoneMatrix = (RwMatrix*)(intptr_t)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + idx * 0x40);
     m_Bones[this->m_BonesCount - 1]->Func_634990((void*)this->m_PivotBoneMatrix);
     Func_635630();
     for (int i = 0; i < this->m_BonesCount; i++)

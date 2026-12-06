@@ -58,6 +58,7 @@
 #include "Explosion.h"
 #include "ProjectileInfo.h"
 #include "FireMgr.h"
+#include "rw_api.h"
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // clears an owner reference (ped, type 3) once that ped is no longer alive
@@ -2363,8 +2364,6 @@ extern double gF_8a3458_771;        // 0x8a3458
 extern double gF_8be4d0_771;        // 0x8be4d0
 extern float gF_c0fd50_771;         // 0xc0fd50
 extern double gD_8be4c8_771;                                                                          // 0x8be4c8 (0.0174532..., the degrees to radians factor)
-void* RwMatrixCreate();                                                                               // 0x827290
-void RwMatrixDestroy(void* m);                                                                 // 0x827260
 float Draft_54ced0(float x1, float y1, float x2, float y2);                                          // 0x54ced0 (result unused here)
 char StartFireAt(CVector pos, int gen, int a5, char script, float dist);                        // 0x54a170
 void Func_770740(CPlayerPed* owner, CVehicle* skip, float* from, float* to, char secondPass);                   // 0x770740 (defined above)
@@ -2484,9 +2483,6 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
 
 // ---- 0x771a90 / 0x771be0 / 0x772010 (drafts). Callee and constant names with the _771 suffix are placeholders.
 void* GetAnimHierarchyFromSkinClump(void* clump);                                                     // 0x761890
-int RpHAnimIDGetIndex(void* hier, int id);                                                           // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* hier);                                                    // 0x7f9920
-void RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m);                    // 0x8225a0
 
 // 0x771a90
 // draft: keeps the flamethrower / spraycan / extinguisher effect of the weapon record alive. Starts it when the
@@ -2506,7 +2502,7 @@ void __fastcall Func_771a90(int* rec, int /* edx */, CVector pos, CVector dir) {
         rec[6] = 0;
         return;
     }
-    RwMatrix* m = (RwMatrix*)RwMatrixCreate();
+    RwMatrix* m = RwMatrixCreate();
     gFx.Func_4a4ef0((float*)m, &pos, &dir);
     if (rec[6] == 0) {
         CVector off = {0.0f, 0.0f, 0.0f};
@@ -2522,7 +2518,7 @@ void __fastcall Func_771a90(int* rec, int /* edx */, CVector pos, CVector dir) {
         ((CFxSystem*)(intptr_t)rec[6])->Func_4b1c70((float*)m);
         ((CFxSystem*)(intptr_t)rec[6])->SetConstTime(1, 1.0f); // 0x4b1d00
     }
-    RwMatrixDestroy(((void*)m));
+    RwMatrixDestroy((m));
 }
 
 // 0x771be0
@@ -2682,9 +2678,9 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
             l18.z = info->m_vecFireOffset.z;
         }
         void* u6 = GetAnimHierarchyFromSkinClump(ped->m_driver->m_rwObject);
-        int i7 = RpHAnimIDGetIndex(u6, IN_771(PT_771(ped->m_driver, 0x4a0), 0x14));
-        char* i8 = RpHAnimHierarchyGetMatrixArray(u6);
-        RwV3dTransformPoints(&l18, &l18, 1, (const float*)(i8 + i7 * 0x40));
+        int i7 = RpHAnimIDGetIndex((RpHAnimHierarchy *)u6, IN_771(PT_771(ped->m_driver, 0x4a0), 0x14));
+        char* i8 = (char *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)u6));
+        RwV3dTransformPoints(&l18, &l18, 1, (const RwMatrix *)((const float*)(i8 + i7 * 0x40)));
         CMatrix* pm = ped->m_matrix;
         l18.x = gF_c0fd50_771 * ped->m_moveSpeed[0] + l18.x;
         l18.y = ped->m_moveSpeed[1] * gF_c0fd50_771 + l18.y;
@@ -2819,9 +2815,9 @@ void CheckForShootingVehicleOccupant_768(char** hit, CColPoint* cp, int weapon, 
         if (!occ || !(*(unsigned*)(occ + 0x470) & 0x4000000))
             continue;
         void* hier = GetAnimHierarchyFromSkinClump(*(void**)(occ + 0x18));
-        int bone = RpHAnimIDGetIndex(hier, *(int*)(*(char**)(occ + 0x490) + 0x14));
+        int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, *(int*)(*(char**)(occ + 0x490) + 0x14));
         CVector p = {0.0f, 0.0f, 0.0f};
-        RwV3dTransformPoints(&p, &p, 1, (const float*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
+        RwV3dTransformPoints(&p, &p, 1, (const RwMatrix *)((const float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + bone * 0x40)));
         CVector c = {p.x, p.y, p.z + g_8a1d10};
         CColSphere sphere;
         sphere.Set_41aa80(g_8a23c4, c, 0, 9, 0xff);

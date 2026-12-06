@@ -13,5 +13,5 @@ no-this-offset-math 64
 no-pointer-int-cast 0
 one-owner 0
 one-global-type 0
-one-function-name 131
-no-address-function-names 4105
+one-function-name 11
+no-address-function-names 4104

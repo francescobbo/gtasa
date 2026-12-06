@@ -8,6 +8,7 @@
 #include "FxInfoBase.h"
 #include "rw_min.h"
 #include "RwGlobals.h"
+#include "rw_api.h"
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // 0x4a81e0
@@ -30,8 +31,6 @@ void FxRenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, 
                     float u1, float v1, float u2, float v2, float u3, float v3,
                     int r1, int g1, int b1, int a1, int r2, int g2, int b2, int a2, int r3, int g3, int b3, int a3); // 0x4a7d10
 void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle);                                             // 0x4a8030 in rotated about the unit axis (radians)
-float RwV3dLength(const CVector* v);                                                                                 // 0x8222d0
-void RwV3dTransformPoints(CVector* out, const CVector* in, int n, RwMatrix_fx* m);                                   // 0x8225a0
 static inline CVector V3_4a9(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -46,7 +45,6 @@ static inline float Clamp01_4a9(float v) {
         v = 0.0f;
     return v;
 }
-float RwV3dNormalize(CVector* out, const CVector* in); // 0x8221c0
 
 // the heat haze prims: the same sprites (no trails), colour black with the info's alpha
 // 0x4a8260
@@ -256,7 +254,6 @@ bool FxEmitter_c::Init(FxPrimBP_c* bp, CFxSystem* sys) {
 void FxEmitter_c::Reset() { m_emitted = 0.0f; }
 
 extern float gSinTable_c40ef0[256];                                                 // 0xc40ef0: sin(i * 2pi / 256)
-void RwV3dTransformVectors(CVector* out, const CVector* in, int n, RwMatrix_fx* m); // 0x822600
 void Func_4a7f20(CVector* out, CVector* in, CVector* dir);                          // 0x4a7f20 in into the frame around dir
 static inline float Rand01_4a8() { return (rand() % 10000) * 0.0001f + 0.0f; }
 static inline float RandPm1_4a8() { return (rand() % 10000) * 0.0002f - 1.0f; }
@@ -628,8 +625,6 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
     FxRenderEnd();
 }
 
-void RwMatrixUpdate_8260c0(RwMatrix_fx* m);                              // 0x8260c0
-void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
 // one particle at a world position (rotation < 0: free rotation)
 // 0x4aab10
 void FxEmitter_c::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, bool local) {
@@ -647,7 +642,7 @@ void FxEmitter_c::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult
     pm[12] = pos->x;
     pm[13] = pos->y;
     pm[14] = pos->z;
-    RwMatrixUpdate_8260c0(posMat);
+    RwMatrixUpdate(posMat);
     if (m_system->m_parent)
         RwMatrixMultiply(sysMat, posMat, m_system->m_parent);
     else
@@ -679,7 +674,7 @@ void FxEmitter_c::AddParticleMat(RwMatrix_fx* mat, CVector* vel, float time, CFx
     pm[0] = 1.0f;
     pm[4] = pm[2] = pm[1] = pm[9] = pm[8] = pm[6] = pm[14] = pm[13] = pm[12] = 0.0f;
     memcpy(posMat, mat, sizeof(RwMatrix_fx));
-    RwMatrixUpdate_8260c0(posMat);
+    RwMatrixUpdate(posMat);
     if (m_system->m_parent)
         RwMatrixMultiply(sysMat, posMat, m_system->m_parent);
     else
@@ -720,7 +715,7 @@ void FxEmitter_c::CreateParticles(float time, float dt) {
         return;
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* sysMat = gFxManager.FxRwMatrixCreate();
-    RwMatrixUpdate_8260c0(&m_system->m_local);
+    RwMatrixUpdate(&m_system->m_local);
     if (m_system->m_parent)
         RwMatrixMultiply(sysMat, &m_system->m_local, m_system->m_parent);
     else

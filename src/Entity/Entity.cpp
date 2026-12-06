@@ -30,7 +30,7 @@
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-void* RwFrameUpdateObjects(int); // 0x825120
+#include "rw_api.h"
 
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
 bool IsGlassModel(void* entity);               // 0x46f6c0
@@ -81,21 +81,19 @@ void CEntity::SetModelIndex(int a0) {
 // 0x542460
 void CEntity::UpdateRwFrame() {
     if (m_rwObject) {
-        RwFrameUpdateObjects((int)(intptr_t)m_rwObject->parent);
+        RwFrameUpdateObjects((RwFrame *)(intptr_t)((int)(intptr_t)m_rwObject->parent));
         return;
     }
 }
 
 void* GetFirstAtomic(void* clump);               // 0x761690
-void* RpSkinGeometryGetSkin(void* geo);          // 0x7fbd60
 void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890
-void RpHAnimHierarchyUpdateMatrices_5424(void* hier); // 0x7f99d0
 // the original keeps the result in a bool (setne/test): 'r = false; if (a) r = ...'
 static inline bool IsClumpSkinned_5424(RwObject* clump) {
     char* a = (char*)GetFirstAtomic(((void*)clump));
     bool r = false;
     if (a)
-        r = RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0;
+        r = RpSkinGeometryGetSkin((RpGeometry *)(*(void**)(a + 0x18))) != 0;
     return r;
 }
 // a skinned clump's bone matrices (unless flag 0x800000 at +0x1c)
@@ -103,7 +101,7 @@ static inline bool IsClumpSkinned_5424(RwObject* clump) {
 void CEntity::UpdateRpHAnim() {
     if (IsClumpSkinned_5424(m_rwObject) && !m_flagBits.bit23) {
         RwObject* clump = m_rwObject;
-        RpHAnimHierarchyUpdateMatrices_5424(GetAnimHierarchyFromSkinClump(((void*)clump)));
+        RpHAnimHierarchyUpdateMatrices((RpHAnimHierarchy *)(GetAnimHierarchyFromSkinClump(((void*)clump))));
     }
 }
 
@@ -250,14 +248,12 @@ void* Func_542b70(void* material, void* data) {
     return material;
 }
 
-void RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data);     // 0x780f80
-void RpClumpForAllAtomics(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
 // atomic callback: flag 0x40 on the geometry (+0x18, flags +8), then 0x542b70 on each material
 // 0x542b80
 void* Func_542b80(void* atomic, void* data) {
     char* geo = *(char**)((char*)atomic + 0x18);
     *(unsigned*)(geo + 8) |= 0x40;
-    RpGeometryForAllMaterials(geo, Func_542b70, data);
+    RpGeometryForAllMaterials((RpGeometry *)geo, (RpMaterialCallBack)Func_542b70, data);
     return atomic;
 }
 
@@ -271,7 +267,7 @@ void CEntity::SetRwObjectAlpha(int a) {
             Func_542b80(m_rwObject, (void*)a);
             break;
         case 2:
-            RpClumpForAllAtomics(m_rwObject, Func_542b80, (void*)a);
+            RpClumpForAllAtomics((RpClump *)m_rwObject, (RpAtomicCallBack)Func_542b80, (void*)a);
             break;
     }
 }
@@ -452,10 +448,6 @@ unsigned char Func_729df0(unsigned short id);                                   
 unsigned short Func_729db0(unsigned short id);                                                                                    // 0x729db0
 unsigned short Func_729d80(unsigned short id);                                                                                    // 0x729d80
 RpAtomic* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
-void* RwFrameSetIdentity(void* frame);                                                                                            // 0x8258c0
-void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine);                                              // 0x825820
-void* RwFrameTranslate(void* frame, const float* v, int combine);                                                                 // 0x825640
-void RwFrameUpdateObjects(void* frame);                                                                                       // 0x825120
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
                  float ez, float eangle, int area, unsigned flags, char c1, char c2, int c3, char c4,
                  const char* name); // 0x442610
@@ -488,14 +480,14 @@ void CEntity::Process2dEffects() {
                                            lines + 0x20, lines + 0x30, Func_729db0((unsigned short)fx->u.t7.w24),
                                            Func_729df0((unsigned short)fx->u.t7.w24));
                 RwFrame* frame = atomic->parent;
-                RwFrameSetIdentity(((void*)frame));
+                RwFrameSetIdentity(frame);
                 float ax[3] = {1.0f, 0.0f, 0.0f}, ay[3] = {0.0f, 1.0f, 0.0f}, az[3] = {0.0f, 0.0f, 1.0f};
-                RwFrameRotate_825820(((void*)frame), az, fx->u.t7.f[4], 0);
-                RwFrameRotate_825820(((void*)frame), ax, fx->u.t7.f[2], 2);
-                RwFrameRotate_825820(((void*)frame), ay, fx->u.t7.f[3], 2);
+                RwFrameRotate(frame, (const RwV3d *)az, fx->u.t7.f[4], (RwOpCombineType)0);
+                RwFrameRotate(frame, (const RwV3d *)ax, fx->u.t7.f[2], (RwOpCombineType)2);
+                RwFrameRotate(frame, (const RwV3d *)ay, fx->u.t7.f[3], (RwOpCombineType)2);
                 float pos[3] = {fx->pos.x, fx->pos.y, fx->pos.z};
-                RwFrameTranslate(((void*)frame), pos, 2);
-                RwFrameUpdateObjects(((void*)frame));
+                RwFrameTranslate(frame, (const RwV3d *)pos, (RwOpCombineType)2);
+                RwFrameUpdateObjects(frame);
                 fx->u.t7.atomic = (char*)atomic;
                 break;
             }
@@ -544,13 +536,8 @@ void CEntity::Process2dEffects() {
     }
 }
 
-int RpAtomicDestroy(void* a);                                                         // 0x77e5b0
-void RwFrameDestroy(void* f);                                                         // 0x824db0
 void* GetFirstAtomic(void* clump);                                                // 0x761690
-void* RpSkinGeometryGetSkin(void* geo);                                           // 0x7fbd60
-void RpClumpForAllAtomics(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void*, void*);                                         // 0x762330
-void RpClumpDestroy(void* clump);                                                     // 0x77eb00
 void RemoveTxdRef_409b50(CLinkNode<CEntity*>* link);                                  // 0x409b50 (placeholder: callee of +0x28)
 extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
 extern CPtrListDouble gAnimatedBuildings_c100cc;                                      // 0xc100cc
@@ -564,7 +551,6 @@ void* GetAnimHierarchy(char* clump);                                            
 CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                         // 0x409a30
 char* GetFirstAtomic(char* clump);                                                // 0x761690
 int IsBuildingAtomic(RpAtomic* atomic);                                               // 0x5f3a10
-void RpAtomicSetFrame_780710(void* a, void* f);              // 0x780710
 int FindNearestEntryExit(float* pos2d, float radius, int a); // 0x441ff0
 void RemoveEntryExit(int i);                                 // 0x4428b0
 // undoes 0x5430a0 for the model's 2d effects: escalators (3, kind 5), fx systems (1), road-sign
@@ -586,10 +572,10 @@ void CEntity::Remove2dEffects() {
             if (atomic) {
                 RwFrame* frame = atomic->parent;
                 if (frame) {
-                    RpAtomicSetFrame_780710(((char*)atomic), 0);
-                    RwFrameDestroy(((void*)frame));
+                    RpAtomicSetFrame(atomic, 0);
+                    RwFrameDestroy(frame);
                 }
-                RpAtomicDestroy(((char*)atomic));
+                RpAtomicDestroy(atomic);
                 fx->u.t7.atomic = 0;
             }
         } else if (type == 6) {
@@ -731,16 +717,16 @@ void CEntity::DeleteRwObject() {
         return;
     if (rw->type == 1) {
         RwFrame* frame = rw->parent;
-        RpAtomicDestroy(((char*)rw));
-        RwFrameDestroy(((void*)frame));
+        RpAtomicDestroy((RpAtomic *)rw);
+        RwFrameDestroy(frame);
     } else if (rw->type == 2) {
         char* a = (char*)GetFirstAtomic(((char*)rw));
         bool sk = false;
         if (a)
-            sk = RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0;
+            sk = RpSkinGeometryGetSkin((RpGeometry *)(*(void**)(a + 0x18))) != 0;
         if (sk)
-            RpClumpForAllAtomics(((char*)rw), AtomicRemoveAnimFromSkin, 0);
-        RpClumpDestroy(((char*)rw));
+            RpClumpForAllAtomics((RpClump *)rw, (RpAtomicCallBack)AtomicRemoveAnimFromSkin, 0);
+        RpClumpDestroy((RpClump *)rw);
     }
     m_rwObject = 0;
     ((gModelInfos[m_modelIndex]))->RemoveRef();
@@ -851,7 +837,6 @@ void CEntity::RenderRoadSigns() {
 }
 
 void RenderBreakableGlass_543(RwObject* atomic); // 0x4a32c0
-void* RpClumpRender(void* clump);            // 0x77e310
 void SetTxdCurrent(CLinkNode<CEntity*>* link); // 0x409b00 (placeholder: the +0x28 link)
 typedef int (*RwRenderStateFn_543)(int state, void* value);
 // draws the rw object (breakable glass its own way); models with flag 8 (and two ids) with
@@ -877,7 +862,7 @@ void CEntity::Render() {
     if (rw->type == 1)
         (*(void* (**)(void*))((char*)rw + 0x48))(((char*)rw));
     else
-        RpClumpRender(((char*)rw));
+        RpClumpRender((RpClump *)rw);
     SetTxdCurrent(m_pStreamingLink);
     RenderRoadSigns();
     if (set)
@@ -1253,7 +1238,6 @@ void CEntity::UpdateAnim() {
 }
 
 int Func_846460_545(void* atomic);                                                                     // 0x846460
-void RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data);                      // 0x780f80
 void* Func_5426f0_545(void* material, void* data);                                                     // 0x5426f0
 void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline);                                       // 0x5f2dc0
 extern float gNearestTreeDist_9435c0;                                                                  // 0x9435c0
@@ -1305,7 +1289,7 @@ void CEntity::PreRender() {
         mi->m_nFlags |= 1;
         char* atomic;
         if (ami && (atomic = ami->m_pRwObject) != 0 && Func_846460_545(atomic) && *(void**)(atomic + 0x18))
-            RpGeometryForAllMaterials(*(void**)(atomic + 0x18), Func_5426f0_545, 0);
+            RpGeometryForAllMaterials((RpGeometry *)(*(void**)(atomic + 0x18)), (RpMaterialCallBack)Func_5426f0_545, 0);
         if (mi->m_nAlpha < 0xef)
             mi->m_nAlpha += 0x10;
         else

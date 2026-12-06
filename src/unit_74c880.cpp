@@ -45,6 +45,7 @@
 #include "MotionBlurStreak.h"
 #include "QueuedMarker.h"
 #include "C3dMarker.h"
+#include "rw_api.h"
 
 // Unit 0x74c880-0x753ae0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): skidmarks, marker
 // records, 3d markers, checkpoints.
@@ -52,7 +53,6 @@ int FindTxdSlot(const char* name);                       // 0x765ea0
 void PushCurrentTxd();                                   // 0x765cd0
 void SetCurrentTxd(int slot);                            // 0x766020
 void PopCurrentTxd();                                    // 0x765ce0
-char* RwTextureRead(const char* name, const char* mask); // 0x828300
 extern void* gSkidTexture_ce6888;                        // 0xce6888
 extern short gSkidIndices_ce67c8[];                      // 0xce67c8 (to 0xce6888)
 
@@ -79,10 +79,9 @@ void InitSkidmarks() {
     }
 }
 
-void RwTextureDestroy(void* tex); // 0x828060
 // 0x74c920
 void ShutdownSkidmarks() {
-    RwTextureDestroy(gSkidTexture_ce6888);
+    RwTextureDestroy((RwTexture *)gSkidTexture_ce6888);
     gSkidTexture_ce6888 = 0;
 }
 
@@ -127,7 +126,6 @@ void UpdateSkidmarks() {
 }
 extern float gTimeStep;                   // 0xc0fd50
 extern float gMarkerPhase;                // 0xce94e4 (gMarkerPhase)
-void* RwFrameUpdateObjects(void* frame);  // 0x825120
 void RegisterWheelSkidmark_718(void* key, CVector* point, float dirX, float dirY, int type, char* flags,
                                float size); // 0x74cd20
 // the skid type from the two flags: bloody 3, else muddy 1, else 0
@@ -417,19 +415,19 @@ void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3,
 // scan lines over the screen (with col1 / col2) and a bar sliding down every 2 s
 static void ScanLines_74d(unsigned char c, unsigned char g, unsigned char lineA, unsigned char barA) {
     for (int i = 3; i - 3 < gScreenH; i += 4) {
-        RwRenderStateSet(10, 2);
-        RwRenderStateSet(0xb, 2);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
         float y0 = (float)(i - 3), y1 = (float)(i - 2), W = (float)gScreenW;
         DrawQuad_758150(0.0f, y0, W, y0, 0.0f, y1, W, y1, CRGBA(c, g, c, lineA));
-        RwRenderStateSet(10, 5);
-        RwRenderStateSet(0xb, 6);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
         float y2 = (float)(i - 1), y3 = (float)i;
         W = (float)gScreenW;
         DrawQuad_758150(0.0f, y2, W, y2, 0.0f, y3, W, y3, CRGBA(0, 0, 0, 0x96));
     }
     int y = (int)((float)(int)((gScreenH + 70.0) * 0.00048828125 * (gTimeMs & 0x7ff)) - 70.0f);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
     float fy = (float)y, fy2 = (float)(fy + 70.0), W = (float)gScreenW;
     DrawQuad_758150(0.0f, fy, W, fy, 0.0f, fy2, W, fy2, CRGBA(c, g, c, barA));
 }
@@ -481,12 +479,12 @@ void RenderScreenEffects() {
         gTimeScale = 0.0f;
         if (n < 10) {
             unsigned char a = (unsigned char)(__int64)((float)(unsigned)(0xff - n * 0xff / 10) * 0.65f);
-            RwRenderStateSet(10, 2);
-            RwRenderStateSet(0xb, 2);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
             float H = (float)gScreenH, W = (float)gScreenW;
             DrawQuad_758150(0.0f, 0.0f, W, 0.0f, 0.0f, H, W, H, CRGBA(a, a, a, a));
-            RwRenderStateSet(10, 5);
-            RwRenderStateSet(0xb, 6);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
         }
     }
 }
@@ -524,7 +522,6 @@ void FlushMarkerBuffer_74e5f0() {
 
 extern void* gMirrorRaster;                                   // 0xce94f8
 extern void* gMirrorZRaster;                                  // 0xce94fc
-void* RwRasterCreate(int w, int h, int depth, int flags); // 0x82fa80
 void RasterDestroy(void* r);                              // 0x82f870
 // the mirror rasters (once): 1024 x 512 with good effects, else (or when that fails) 512 x 256
 // 0x74f480
@@ -572,7 +569,7 @@ extern int gMirrorsOn;              // 0xce9500
 void Func_74f780() {
     ShutdownMarkers3d_74eb10();
     if (gFinishFlagTex_ce94f4) {
-        RwTextureDestroy(gFinishFlagTex_ce94f4);
+        RwTextureDestroy((RwTexture *)gFinishFlagTex_ce94f4);
         gFinishFlagTex_ce94f4 = 0;
     }
     if (gMirrorRaster) {
@@ -587,7 +584,6 @@ void Func_74f780() {
     gMirrorFlags = 0;
 }
 
-void* RwFrameGetLTM(void* frame);    // 0x8251a0
 void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az,
                  float bx, float by, float bz); // 0x74e200
 // the player's melee weapon trail (weapon types 5, 2 and 8): two points of the weapon object's frame
@@ -599,7 +595,7 @@ void Func_74f7e0(int weaponType) {
     RwObject* obj = (RwObject*)FindPlayerPed(-1)->m_pWeaponObject;
     CVector a, b, l;
     if (weaponType == 5) {
-        m.Func_5b1e10(&CMatrix((RwMatrix*)RwFrameGetLTM(obj->parent), false));
+        m.Func_5b1e10(&CMatrix(RwFrameGetLTM(obj->parent), false));
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -609,7 +605,7 @@ void Func_74f7e0(int weaponType) {
         l.z = 0.796f;
         MultiplyMatrixWithVector(&b, &m, &l);
     } else if (weaponType == 2) {
-        m.Func_5b1e10(&CMatrix((RwMatrix*)RwFrameGetLTM(obj->parent), false));
+        m.Func_5b1e10(&CMatrix(RwFrameGetLTM(obj->parent), false));
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -619,7 +615,7 @@ void Func_74f7e0(int weaponType) {
         l.z = 0.796f;
         MultiplyMatrixWithVector(&b, &m, &l);
     } else if (weaponType == 8) {
-        m.Func_5b1e10(&CMatrix((RwMatrix*)RwFrameGetLTM(obj->parent), false));
+        m.Func_5b1e10(&CMatrix(RwFrameGetLTM(obj->parent), false));
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -751,14 +747,14 @@ void RenderFrameRecs() {
         if (!f->m_nId)
             continue;
         if (!states) {
-            RwRenderStateSet(8, 0);
-            RwRenderStateSet(0xc, 1);
-            RwRenderStateSet(0xe, 1);
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+            RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
             RwRenderStateSet(
                 0xf, (((unsigned)gSkyBot[0] | 0xffffff00) << 8 | gSkyG) << 8 | gSkyB);
-            RwRenderStateSet(10, 5);
-            RwRenderStateSet(0xb, 6);
-            RwRenderStateSet(1, 0);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
             states = true;
         }
         CVector* a = f->m_avecLeftPoints;
@@ -787,8 +783,8 @@ void RenderFrameRecs() {
         }
     }
     if (states) {
-        RwRenderStateSet(8, 1);
-        RwRenderStateSet(0xc, 0);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
     }
 }
 
@@ -859,12 +855,12 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
 // 0x74fff0
 void RenderTimedLines() {
         short idx[12] = {4, 1, 3, 1, 0, 3, 0, 2, 3, 3, 2, 5};
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(0x14, 1);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(1, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
     for (int i = 0; i < 16; i++) {
         CBulletTrace* l = &gBulletTraces[i];
         if (!l->m_bExists)
@@ -918,10 +914,10 @@ void RenderTimedLines() {
             RwIm3DEnd();
         }
     }
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(0x14, 2);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
 }
 
 extern int g_ce94e0_752; // 0xce94e0
@@ -978,12 +974,12 @@ static void FlushMarkerBatch_750() {
 void RenderQueuedMarkers() {
         if (!g_ce94e0_752)
         return;
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(1, 0);
-    RwRenderStateSet(0x14, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     gNumTempIndices = 0;
     gNumTempVerts = 0;
     for (int i = 0; i < g_ce94e0_752; i++) {
@@ -1063,7 +1059,7 @@ void RenderQueuedMarkers() {
     }
     if (gNumTempIndices)
         FlushMarkerBatch_750();
-    RwRenderStateSet(0xc, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
     g_ce94e0_752 = 0;
 }
 
@@ -1074,10 +1070,10 @@ void RenderQueuedQuads() {
         int* tex = 0;
     if (!g_ce94dc_752)
         return;
-    RwRenderStateSet(0x14, 1);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(10, 2);
-    RwRenderStateSet(0xb, 2);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
     gNumTempIndices = 0;
     gNumTempVerts = 0;
     for (int i = 0; i < g_ce94dc_752; i++) {
@@ -1088,7 +1084,7 @@ void RenderQueuedQuads() {
             continue;
         if (tex != gQuadTex_cdb314) {
             FlushMarkerBuffer_74e5f0();
-            RwRenderStateSet(1, *gQuadTex_cdb314);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *gQuadTex_cdb314);
             tex = gQuadTex_cdb314;
         }
         unsigned col = (((unsigned)q->r | 0xffffff00) << 8 | q->g) << 8 | q->b;
@@ -1113,10 +1109,10 @@ void RenderQueuedQuads() {
     if (gNumTempIndices)
         FlushMarkerBatch_750();
     g_ce94dc_752 = 0;
-    RwRenderStateSet(0xc, 0);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
 }
 
 // queues a quad (fewer than 32 queued) when p[0] is within maxDist of the camera; beyond half of it
@@ -1166,9 +1162,6 @@ void SetDir(const char* dir);                        // 0x5486c0
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 void RequestModel_408b00(int id, int flags);         // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
-char* RpClumpCreate();                               // 0x77ea80
-void RwFrameSetIdentity(void* frame);                // 0x8258c0
-void RpClumpAddAtomic(void* clump, void* atomic);    // 0x77ec80
 // a marker clump: the model's atomic (cloned instance) in a new clump sharing its frame
 // 0x74ec00
 RpClump* MakeMarkerClump_751(const char* model) {
@@ -1178,7 +1171,7 @@ RpClump* MakeMarkerClump_751(const char* model) {
     LoadAllRequestedModels_40fc00(false);
     RpAtomic* atomic = (RpAtomic*)mi->CreateInstance();
     mi->AddRef();
-    RpClump* clump = (RpClump*)RpClumpCreate();
+    RpClump* clump = RpClumpCreate();
     RwFrame* frame = atomic->parent;
     RwFrameSetIdentity(frame);
     RpClumpAddAtomic(clump, atomic);
@@ -1238,7 +1231,6 @@ extern unsigned char gMarkerColour_ce9408[4];                 // 0xce9408 (used 
 extern int gSavedRs_cdb1bc;                                   // 0xcdb1bc
 extern int gSavedRs_cdb1c0;                                   // 0xcdb1c0
 extern int gSavedRs_cdb1c4;                                   // 0xcdb1c4
-void* RwFrameTranslate(void* frame, CVector* v, int combine); // 0x825640
 void* SetAtomicColour_74d490(void* atomic, void* data);       // 0x74d490
 // a diamond marker at (x, y, z) in hud colour `colour` in the first free slot; its index or -1
 // 0x74d390
@@ -1273,8 +1265,6 @@ void* SetAtomicColour_74d490(void* atomic, void* data) {
     geo->matList.materials[0]->color = *(RwRGBA*)gMarkerColour_ce9408;
     return 0;
 }
-void* RpClumpForAllAtomics(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
-void* RpClumpRender(void* clump);                                                      // 0x77e310
 // renders the active diamonds (the diamond_3 clump at 0xce94d4), bobbing by sin(phase) / 4
 // 0x74f600
 void RenderDiamonds_74f600() {
@@ -1287,9 +1277,9 @@ void RenderDiamonds_74f600() {
             RwRenderStateGet(0x14, &gSavedRs_cdb1bc);
             RwRenderStateGet(6, &gSavedRs_cdb1c0);
             RwRenderStateGet(8, &gSavedRs_cdb1c4);
-            RwRenderStateSet(0x14, 1);
-            RwRenderStateSet(6, 1);
-            RwRenderStateSet(8, 0);
+            RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
             states = true;
         }
         RpClump* clump = (RpClump*)gMarkerClumps[5];
@@ -1297,18 +1287,18 @@ void RenderDiamonds_74f600() {
         RwFrame* frame = clump->object.parent;
         p.z = (float)(sinf((float)(gMarkerPhase * (double)PI / 180.0)) * 0.25 + p.z);
         RwFrameSetIdentity(frame);
-        RwFrameTranslate(frame, &p, 0);
+        RwFrameTranslate(frame, &p, (RwOpCombineType)0);
         gMarkerColour_ce9408[0] = (unsigned char)d->m_nRed;
         gMarkerColour_ce9408[1] = (unsigned char)d->m_nGreen;
         gMarkerColour_ce9408[2] = (unsigned char)d->m_nBlue;
         gMarkerColour_ce9408[3] = 0xff;
-        RpClumpForAllAtomics(clump, SetAtomicColour_74d490, 0);
+        RpClumpForAllAtomics(clump, (RpAtomicCallBack)SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
     }
     if (states) {
-        RwRenderStateSet(0x14, gSavedRs_cdb1bc);
-        RwRenderStateSet(6, gSavedRs_cdb1c0);
-        RwRenderStateSet(8, gSavedRs_cdb1c4);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, gSavedRs_cdb1bc);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, gSavedRs_cdb1c0);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, gSavedRs_cdb1c4);
     }
 }
 
@@ -1326,8 +1316,6 @@ void C3dMarker::SetZCoordinateIfNotUpToDate(float z) {
     mat.pos.z = z;
 }
 
-int RpAtomicDestroy(void* a); // 0x77e5b0
-int RwFrameDestroy(void* f);  // 0x824db0
 // the marker's atomic and its frame released; the slot free (type 0x101)
 // 0x74e7a0
 void C3dMarker::DeleteMarkerObject() {
@@ -1335,8 +1323,8 @@ void C3dMarker::DeleteMarkerObject() {
     startTime = 0;
     *(unsigned*)&type = 0x101;
     RwFrame* frame = ((RpAtomic*)atomic)->parent;
-    RpAtomicDestroy(atomic);
-    RwFrameDestroy(((void*)frame));
+    RpAtomicDestroy((RpAtomic *)atomic);
+    RwFrameDestroy(frame);
     atomic = 0;
 }
 
@@ -1354,13 +1342,11 @@ char* Func_74ead0(char* atomic, void* data) {
     return atomic;
 }
 
-void RpClumpForAllAtomics_74e(void* clump, char* (*cb)(char*, void*), void* data); // 0x77e360
 // 0x74eaf0
 void Func_74eaf0(void* clump) {
-    RpClumpForAllAtomics_74e(clump, Func_74ead0, 0);
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_74ead0, 0);
 }
 
-void RpClumpDestroy(void* clump); // 0x77eb00
 // every marker's object released; the 7 marker clumps (shared ones once) released
 // 0x74eb10
 void ShutdownMarkers3d_74eb10() {
@@ -1373,15 +1359,15 @@ void ShutdownMarkers3d_74eb10() {
             m->placed = 0;
             m->m_IsActive = 0;
             RwFrame* frame = ((RpAtomic*)m->atomic)->parent;
-            RpAtomicDestroy(m->atomic);
-            RwFrameDestroy(((void*)frame));
+            RpAtomicDestroy((RpAtomic *)m->atomic);
+            RwFrameDestroy(frame);
             m->atomic = 0;
         }
     }
     for (int i = 0; i < 7; i++) {
         if (gMarkerClumps[i]) {
-            RpClumpForAllAtomics_74e(gMarkerClumps[i], Func_74ead0, 0);
-            RpClumpDestroy(gMarkerClumps[i]);
+            RpClumpForAllAtomics((RpClump *)(gMarkerClumps[i]), (RpAtomicCallBack)Func_74ead0, 0);
+            RpClumpDestroy((RpClump *)(gMarkerClumps[i]));
             for (int k = 0; k < 7; k++)
                 if (i != k && gMarkerClumps[k] == gMarkerClumps[i])
                     gMarkerClumps[k] = 0;
@@ -1390,9 +1376,6 @@ void ShutdownMarkers3d_74eb10() {
     }
 }
 
-void* RpAtomicClone(void* a);                    // 0x77e650
-void* RwFrameCreate_824c20();                    // 0x824c20
-void* RpAtomicSetFrame_780710(void* a, void* f); // 0x780710
 void SetAtomicRenderCB(void* a, void* cb);       // 0x766fb0
 // RpClumpForAllAtomics callback: the atomic into *data; returns it (so all of them, the last one wins)
 // 0x74e650
@@ -1408,13 +1391,13 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
     mat.SetUnity();
     void* src = 0;
     if (type == 2)
-        RpClumpForAllAtomics(gMarkerClumps[1], GetAtomic_74e650, &src);
+        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[1]), (RpAtomicCallBack)GetAtomic_74e650, &src);
     else if (type == 3)
-        RpClumpForAllAtomics(gMarkerClumps[0], GetAtomic_74e650, &src);
+        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[0]), (RpAtomicCallBack)GetAtomic_74e650, &src);
     else
-        RpClumpForAllAtomics(gMarkerClumps[type], GetAtomic_74e650, &src);
-    RpAtomic* at = (RpAtomic*)RpAtomicClone(src);
-    RpAtomicSetFrame_780710(((char*)at), RwFrameCreate_824c20());
+        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[type]), (RpAtomicCallBack)GetAtomic_74e650, &src);
+    RpAtomic* at = RpAtomicClone((RpAtomic *)src);
+    RpAtomicSetFrame(at, RwFrameCreate());
     SetAtomicRenderCB(((char*)at), 0);
     RpAtomic* atp = at;
     RpGeometry* geo = atp->geometry;
@@ -1438,8 +1421,6 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
     roofTestTime = gTimeMs;
     return atomic != 0;
 }
-int RpAtomicDestroy(void* a);      // 0x77e5b0
-int RwFrameDestroy(void* f);       // 0x824db0
 void DirectionArrowsDraw_74d5a0(); // 0x74d5a0
 extern char gCamMatInv_751[];      // 0xbfce94
 // renders the used 3D markers near enough (or all, or the type 4 ones) that the camera sees, frees
@@ -1467,8 +1448,8 @@ void Render3dMarkers() {
             mk->placed = 0;
             mk->m_IsActive = 0;
             RwFrame* f = a->parent;
-            RpAtomicDestroy(((char*)a));
-            RwFrameDestroy(((void*)f));
+            RpAtomicDestroy((a));
+            RwFrameDestroy(f);
             mk->atomic = 0;
         }
     }
@@ -1572,8 +1553,8 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
             m->placed = 0;
             m->m_IsActive = 0;
             RwFrame* f = ((RpAtomic*)m->atomic)->parent;
-            RpAtomicDestroy(m->atomic);
-            RwFrameDestroy(((void*)f));
+            RpAtomicDestroy((RpAtomic *)m->atomic);
+            RwFrameDestroy(f);
             m->atomic = 0;
         }
         m->groundX = 30000;
@@ -1679,7 +1660,7 @@ void C3dMarker::Render() {
     if (!atomic)
         return;
     short type = this->type;
-    RwRenderStateSet(0x14, type == 1 ? 1 : 2);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, type == 1 ? 1 : 2);
     CMatrix* own = &this->mat;
     own->UpdateRW();
     CMatrix m;
@@ -1723,12 +1704,12 @@ void C3dMarker::Render() {
     *(CRGBA*)((char*)this->material + 4) = this->m_colour;
     gLastMarkerAlpha_94d4a4 = m_colour.a;
     Func_762a80(this->brightness);
-    RwRenderStateSet(8, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     if (this->type == 3)
-        RwRenderStateSet(0x14, 1);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     RpAtomic* at = (RpAtomic*)this->atomic;
     at->renderCallBack(at);
-    RwRenderStateSet(8, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     Func_762ae0();
     m.~CMatrix();
 }
@@ -1772,17 +1753,17 @@ void DirectionArrowsDraw_74d5a0() {
             RwRenderStateGet(6, &gSavedRs_cdb1c0);
             RwRenderStateGet(8, &gSavedRs_cdb1c4);
             RwRenderStateGet(0xc, &gSavedRs_cdb1cc);
-            RwRenderStateSet(0x14, 1);
-            RwRenderStateSet(6, 1);
-            RwRenderStateSet(8, 0);
-            RwRenderStateSet(0xc, 0);
+            RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
             states = true;
         }
         RpClump* clump = (RpClump*)gMarkerClumps[5];
         CVector p = d->m_vecPosition;
         RwFrame* frame = clump->object.parent;
         RwFrameSetIdentity(frame);
-        RwFrameTranslate(frame, &p, 0);
+        RwFrameTranslate(frame, &p, (RwOpCombineType)0);
         CVector dir = d->m_normal;
         CMatrix fm(&frame->modelling, false);
         fm.UpdateRW();
@@ -1819,7 +1800,7 @@ void DirectionArrowsDraw_74d5a0() {
         m.UpdateRW();
         RwFrameUpdateObjects(frame);
         *(unsigned*)gMarkerColour_ce9408 = 0xff000000;
-        RpClumpForAllAtomics(clump, SetAtomicColour_74d490, 0);
+        RpClumpForAllAtomics(clump, (RpAtomicCallBack)SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
         for (int k = 0; k < 3; k++) {
             rows[k]->x *= 0.8f;
@@ -1832,7 +1813,7 @@ void DirectionArrowsDraw_74d5a0() {
         gMarkerColour_ce9408[1] = (unsigned char)d->m_nGreen;
         gMarkerColour_ce9408[2] = (unsigned char)d->m_nBlue;
         gMarkerColour_ce9408[3] = (unsigned char)d->m_nAlpha;
-        RpClumpForAllAtomics(clump, SetAtomicColour_74d490, 0);
+        RpClumpForAllAtomics(clump, (RpAtomicCallBack)SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
         d->m_bIsUsed = 0;
         rot.~CMatrix();
@@ -1840,10 +1821,10 @@ void DirectionArrowsDraw_74d5a0() {
         fm.~CMatrix();
     }
     if (states) {
-        RwRenderStateSet(0x14, gSavedRs_cdb1bc);
-        RwRenderStateSet(6, gSavedRs_cdb1c0);
-        RwRenderStateSet(8, gSavedRs_cdb1c4);
-        RwRenderStateSet(0xc, gSavedRs_cdb1cc);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, gSavedRs_cdb1bc);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, gSavedRs_cdb1c0);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, gSavedRs_cdb1c4);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, gSavedRs_cdb1cc);
     }
 }
 
@@ -2006,20 +1987,20 @@ void CCheckpoint::Render() {
             top.z = m->m_Pos.z + 3.0;
             bool arrow = false;
             if (m->m_Type == 1) {
-                RwRenderStateSet(1, *(int*)gFinishFlagTex_ce94f4);
-                RwRenderStateSet(8, 0);
-                RwRenderStateSet(6, 1);
-                RwRenderStateSet(0xc, 1);
-                RwRenderStateSet(2, 1);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gFinishFlagTex_ce94f4);
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+                RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, rwTEXTUREADDRESSWRAP);
                 CVector s;
                 float w, h;
                 if (CalcScreenCoors(&top, &s, &w, &h, false, true))
                     DrawSprite_752(s.x, s.y, s.z, w * m->m_Size * 0.5, h * m->m_Size * 0.5, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, 0xff,
                                    1.0f / s.z, m->m_Colour.a, 0, 0);
-                RwRenderStateSet(1, 0);
-                RwRenderStateSet(8, 1);
-                RwRenderStateSet(6, 1);
-                RwRenderStateSet(0xc, 0);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+                RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
             } else {
                 arrow = true;
             }
@@ -2072,7 +2053,7 @@ void Func_7531a0() {
     for (int i = 0; i < 32; i++)
         if (gCheckPtArray[i].m_IsUsed)
             gCheckPtArray[i].Render();
-    RwRenderStateSet(0x14, 2);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
 }
 
 extern int gMirrorsOn;                                   // 0xce9500
@@ -2080,9 +2061,7 @@ extern void* gMirrorRaster;                              // 0xce94f8
 extern void* gMirrorZRaster;                             // 0xce94fc
 extern char gRenderingMirror;                            // 0xce9504
 bool Func_7587a0();                                      // 0x7587a0
-void* RwCameraClear(void* cam, unsigned* col, int mode); // 0x822b50
 void* RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
-void* RwCameraEndUpdate(void* cam);                      // 0x822990
 void Func_7612a0();                                      // 0x7612a0
 void Func_54e2b0();                                      // 0x54e2b0
 void RenderPedWeapons();                                  // 0x7676a0
@@ -2164,7 +2143,7 @@ void RenderMirror() {
     gRwCamera->zBuffer = (RwRaster*)gMirrorZRaster;
     gCamera.SetCameraUpForMirror();
     unsigned col = 0xff000000;
-    RwCameraClear(((char*)gRwCamera), &col, Func_7587a0() ? 7 : 3);
+    RwCameraClear((gRwCamera), (RwRGBA *)(&col), Func_7587a0() ? 7 : 3);
     if (RsCameraBeginUpdate(gRwCamera)) {
         gRenderingMirror = 1;
         Func_7612a0();
@@ -2172,7 +2151,7 @@ void RenderMirror() {
         RenderPedWeapons();
         gWeaponPedsForPC.RemoveAll();
         gRenderingMirror = 0;
-        RwCameraEndUpdate(((char*)gRwCamera));
+        RwCameraEndUpdate((gRwCamera));
         gRwCamera->frameBuffer = r;
         gRwCamera->zBuffer = z;
         gCamera.RestoreCameraAfterMirror();
@@ -2303,14 +2282,14 @@ void DrawMirror() {
     float w = (float)gRwCamera->frameBuffer->width;
     float h = (float)gRwCamera->frameBuffer->height;
     Func_7612a0();
-    RwRenderStateSet(9, 2);
-    RwRenderStateSet(0xe, 0);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(1, (intptr_t)gMirrorRaster);
-    RwRenderStateSet(0xc, 0);
-    RwRenderStateSet(10, 2);
-    RwRenderStateSet(0xb, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (intptr_t)gMirrorRaster);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDZERO);
     if (!(gMirrorFlags & 2) && !gMirrorMatrix_ce9506) {
         CIm2DVertex* v = gMirrorScreenQuad_ce9390;
         float z = gRwEngineInstance->dOpenDevice.zBufferNear;
@@ -2338,20 +2317,20 @@ void DrawMirror() {
         }
         Im2DRenderIndexed(3, gMirrorScreenQuad_ce9390, 4, gQuadIndices_94d424, 6);
     } else {
-        RwRenderStateSet(8, 1);
-        RwRenderStateSet(6, 1);
-        RwRenderStateSet(0xc, 0);
-        RwRenderStateSet(0xe, 1);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
         for (int i = 0; i < 2; i++)
             DrawQuad_752(gMirrorQuads_94d430[i]);
     }
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float dx = c->x - 216.0, dy = c->y - -42.0, dz = c->z - 1003.0;
     if (sqrtf(dx * dx + dy * dy + dz * dz) < 50.0) {
-        RwRenderStateSet(8, 1);
-        RwRenderStateSet(0xc, 0);
-        RwRenderStateSet(10, 1);
-        RwRenderStateSet(0xb, 2);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDZERO);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
         CVector q[4];
         q[0].x = 216.0f;
         q[0].y = -45.0f;
@@ -2367,13 +2346,13 @@ void DrawMirror() {
         q[3].z = 1000.0f;
         DrawQuad_752(q);
     }
-    RwRenderStateSet(0xe, 0);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(1, 0);
-    RwRenderStateSet(0xc, 0);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
 #undef RS_752
 }
 
@@ -2384,12 +2363,12 @@ void Func_551d80();                           // 0x551d80
 // of a fading one), the whole fading out between fadeStart and fadeEnd
 // 0x74c9f0
 void RenderSkidmarks() {
-        RwRenderStateSet(8, 0);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(1, *(int*)gSkidTexture_ce6888);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gSkidTexture_ce6888);
     for (int m = 0; m < 32; m++) {
         CSkidmark* k = &gSkidmarks[m];
         unsigned char st = k->state;
@@ -2438,9 +2417,9 @@ void RenderSkidmarks() {
             RwIm3DEnd();
         }
     }
-    RwRenderStateSet(0xc, 0);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(6, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
 }
 
 

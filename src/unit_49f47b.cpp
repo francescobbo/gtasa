@@ -51,6 +51,7 @@
 #include "TagManager.h"
 #include "CarPathLink.h"
 #include "C2dEffect.h"
+#include "rw_api.h"
 extern int g_b12638;                     // 0xb12638
 extern int g_b1263c;                      // 0xb1263c
 extern int g_b12640;                      // 0xb12640
@@ -1497,8 +1498,6 @@ void CFx::Func_4a4df0() {
 }
 
 extern float g_8a4000;                                  // 0x8a4000 (distance squared limit, 624.0)
-float RwV3dNormalize(CVector* out, const CVector* in); // 0x8221c0 (RenderWare)
-void RwMatrixUpdate_8260c0(float* m);                   // 0x8260c0
 
 // 0x4a4ef0
 void CFx::Func_4a4ef0(float* param_1, CVector* param_2, CVector* param_3) {
@@ -1532,7 +1531,7 @@ void CFx::Func_4a4ef0(float* param_1, CVector* param_2, CVector* param_3) {
     param_1[8] = param_1[6] * fVar3 - fVar4 * param_1[5];
     param_1[9] = fVar4 * *pfVar1 - param_1[6] * fVar2;
     param_1[10] = param_1[5] * fVar2 - fVar3 * *pfVar1;
-    RwMatrixUpdate_8260c0(param_1);
+    RwMatrixUpdate((RwMatrix *)param_1);
 }
 
 // 0x4a4fe0
@@ -2229,9 +2228,6 @@ void FxRenderEnd() {
     }
 }
 
-float RwV3dNormalize(CVector* out, const CVector* in);                                    // 0x8221c0
-void RwV3dTransformVectors(CVector* out, const CVector* in, int n, const RwMatrix_fx* m); // 0x822600
-void RwMatrixUpdate_8260c0(RwMatrix_fx* m);                                               // 0x8260c0
 // in rotated into the frame whose up is dir (right = dir x a fixed skew vector, normalised)
 // 0x4a7f20
 void Func_4a7f20(CVector* out, CVector* in, CVector* dir) {
@@ -2256,7 +2252,7 @@ void Func_4a7f20(CVector* out, CVector* in, CVector* dir) {
     m[12] = 0.0f;
     m[13] = 0.0f;
     m[14] = 0.0f;
-    RwMatrixUpdate_8260c0((RwMatrix_fx*)m);
+    RwMatrixUpdate((RwMatrix_fx*)m);
     RwV3dTransformVectors(out, in, 1, (RwMatrix_fx*)m);
     gFxManager.FxRwMatrixDestroy((RwMatrix_fx*)m);
 }

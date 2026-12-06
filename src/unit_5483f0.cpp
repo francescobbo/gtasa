@@ -88,6 +88,7 @@
 #include <vector>
 #include "PtrListDouble.h"
 #include "ControllerCameraDrafts.h"
+#include "rw_api.h"
 
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
 class CEntity;
@@ -345,21 +346,20 @@ __declspec(noinline) bool FileReadLine(FILE* f, char* buf, int size) { return fg
 // 0x548970 target: ?FileClose@@YAHPAU_iobuf@@@Z
 __declspec(noinline) int FileClose(FILE* f) { return fclose(f); }
 
-void** RwOsGetFileInterface(); // 0x838980
 
 // size of an open file; the position is kept
 // 0x548980
 int FileGetSize(FILE* f) {
-    long pos = ((long (*)(FILE*))RwOsGetFileInterface()[10])(f);
-    ((void (*)(FILE*, long, int))RwOsGetFileInterface()[8])(f, 0, SEEK_END);
-    long size = ((long (*)(FILE*))RwOsGetFileInterface()[10])(f);
-    ((void (*)(FILE*, long, int))RwOsGetFileInterface()[8])(f, pos, SEEK_SET);
+    long pos = ((long (*)(FILE*))((void**)RwOsGetFileInterface())[10])(f);
+    ((void (*)(FILE*, long, int))((void**)RwOsGetFileInterface())[8])(f, 0, SEEK_END);
+    long size = ((long (*)(FILE*))((void**)RwOsGetFileInterface())[10])(f);
+    ((void (*)(FILE*, long, int))((void**)RwOsGetFileInterface())[8])(f, pos, SEEK_SET);
     return size;
 }
 
 // 0x5489d0
 long FileTell(FILE* stream) {
-    return ((long (*)(FILE*))RwOsGetFileInterface()[10])(stream);
+    return ((long (*)(FILE*))((void**)RwOsGetFileInterface())[10])(stream);
 }
 
 // 0x548a00
@@ -917,7 +917,6 @@ bool Func_54b8c0() {
     return true;
 }
 
-int RwMatrixDestroy(void* matrix);                      // 0x827260
 void FreeLoadingSprites_54b(int unused);                // 0x59c820
 void FreeHudSprites_54b();                              // 0x5948b0
 void FreeFontSprites_54b(bool buttonsOnly);             // 0x7360e0
@@ -935,8 +934,8 @@ extern float* gTmpMatrixB;                              // 0xbffbf4
 
 // 0x54b8e0
 void Func_54b8e0() {
-    RwMatrixDestroy(gTmpMatrixA);
-    RwMatrixDestroy(gTmpMatrixB);
+    RwMatrixDestroy((RwMatrix *)gTmpMatrixA);
+    RwMatrixDestroy((RwMatrix *)gTmpMatrixB);
     FreeLoadingSprites_54b(0);
     FreeHudSprites_54b();
     FreeFontSprites_54b(false);
@@ -1563,8 +1562,6 @@ void Func_736da0(float a);                             // 0x736da0
 float Func_734240();                                   // 0x734240
 extern float g_ccef30;                                 // 0xccef30
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
-void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
-void* RwCameraEndUpdate(void* cam);             // 0x822990 (RenderWare)
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 // 0x54d740
 bool IsMetric() { return gLanguage ? true : false; }
@@ -1610,7 +1607,7 @@ bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a) {
     float t = (float)(gFov * (PI / 360.0f));
     CameraSize(gRwCamera, 0, (float)tan(t), aspect);
     Func_766fe0(gRwCamera);
-    RwCameraClear(gRwCamera, clear, 2);
+    RwCameraClear(gRwCamera, (RwRGBA *)clear, 2);
     if (!RsCameraBeginUpdate(gRwCamera))
         return false;
     Sprite2dInitPerFrame();
@@ -1636,7 +1633,7 @@ bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short,
     Func_734240();
     CameraSize(gRwCamera, 0, (float)tan(t), g_ccef30);
     Func_766fe0(gRwCamera);
-    RwCameraClear(gRwCamera, g_bfff40, 6);
+    RwCameraClear(gRwCamera, (RwRGBA *)g_bfff40, 6);
     if (!RsCameraBeginUpdate(gRwCamera))
         return false;
     Func_7612a0();
@@ -1697,7 +1694,6 @@ void Func_737110();          // 0x737110
 void Func_552d70();          // 0x552d70
 extern CAudioEngine gAudioEngine_93c998;               // 0x93c998
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
-void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
 void Func_7612a0();                                    // 0x7612a0
 void Func_7782d0();                                    // 0x7782d0
@@ -1754,7 +1750,6 @@ void RenderCloudBottoms();                          // 0x72d710
 void RenderRainStreaks();                           // 0x75d610
 void RenderSunReflection();                         // 0x7305b0
 void RenderStencilShadows();                        // 0x75a140
-void* RwCameraBeginUpdate(void* cam);               // 0x8229a0
 extern int gMirrorsOn;                              // 0xce9500
 extern char gRenderingMirror;                       // 0xce9504
 extern float g_93fd70_54e;                          // 0x93fd70
@@ -1765,17 +1760,17 @@ extern unsigned char gActiveCam;                    // 0xbfc4a1
 void Func_54e2b0() {
     Func_73f080();
     bool day = gUnderWaterness <= 0.0f;
-    RwRenderStateSet(1, 0);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(0xc, 0);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
     if (!gMirrorsOn) {
         Func_734b80();
         RenderSky();
     }
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(7, 2);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
     Func_5f1890();
     Func_569a80();
     RenderCoronaReflections();
@@ -1783,9 +1778,9 @@ void Func_54e2b0() {
     gBreakMgr_5b5110.Render(0);
     Func_569250();
     if (day) {
-        RwRenderStateSet(0x14, 1);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
         RenderWater();
-        RwRenderStateSet(0x14, 2);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     }
     Func_569210();
     if (!gRenderingMirror) {
@@ -1807,16 +1802,16 @@ void Func_54e2b0() {
     }
     gBreakMgr_5b5110.Render(1);
     Func_5f7860();
-    RwRenderStateSet(0x14, 1);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     if (!gMirrorsOn) {
         RenderCloudBottoms();
         RenderRainStreaks();
         RenderSunReflection();
     }
     if (!day) {
-        RwRenderStateSet(0x14, 1);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
         RenderWater();
-        RwRenderStateSet(0x14, 2);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     }
     RenderStencilShadows();
 }
@@ -1889,13 +1884,13 @@ void FontRender();                        // 0x737b80
 // the 2d pass: render states, then the bars of the sniper / camera scope modes, the hud and menus
 // 0x54e5d0
 void Func_54e5d0() {
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(0xe, 0);
-    RwRenderStateSet(0x14, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     DisplayReplayText();
     Func_62d150();
     CPickups::RenderPickUpText();
@@ -2022,7 +2017,7 @@ void Func_54eaf0() {
     float t = (float)tan(a);
     CameraSize(gRwCamera, 0, t, g_ccef30);
     Func_766fe0(gRwCamera);
-    RwCameraClear(gRwCamera, g_bfff40, 2);
+    RwCameraClear(gRwCamera, (RwRGBA *)g_bfff40, 2);
     if (!RsCameraBeginUpdate(gRwCamera))
         return;
     Func_7612a0();
@@ -2064,7 +2059,6 @@ void Func_54d8e0(unsigned short green) { gSkyBot[1] = green; }
 // 0x54d8f0
 void Func_54d8f0(unsigned short blue) { gSkyBot[2] = blue; }
 bool Func_54db10(unsigned short r, unsigned short g, unsigned short b, unsigned short r2, unsigned short g2, unsigned short b2, short a); // 0x54db10 begin the frame
-void RwCameraSetFarClipPlane(void* cam, float d);                                                                                         // 0x822ab0 far clip
 extern float g_c0f6f0_54ec;                                                                                                               // 0xc0f6f0 far clip
 extern float g_c0f6f4_54ec;                                                                                                               // 0xc0f6f4 fog distance (camera +0x88)
 void DrawMirror();                                                                                                                        // 0x7527d0
@@ -2144,7 +2138,7 @@ void Func_54ecc0(int arg) {
             float t = (float)tan((float)(gFov * (PI / 360.0f))); // half-angle rounded to float (0x54eef8)
             CameraSize(gRwCamera, 0, t, g_ccef30);
             Func_766fe0(gRwCamera);
-            RwCameraClear(gRwCamera, g_bfff40, 2);
+            RwCameraClear(gRwCamera, (RwRGBA *)g_bfff40, 2);
             if (!RsCameraBeginUpdate(gRwCamera))
                 return;
         }
@@ -3945,8 +3939,6 @@ void SyncAllChannels();                    // 0x406730
 void Func_764c70();                        // 0x764c70
 int Func_637980(int a1);              // 0x637980
 int DraftCall_8031a0(int a1, char* a2);    // 0x8031a0
-int RwImageDestroy(int a1);              // 0x836f90
-void RpWorldAddCamera(int scene, void* cam); // 0x785710
 float Func_755250();                       // 0x755250
 void RenderPlaneTrails();           // 0x734590
 void Func_541b60(const char* str);         // 0x541b60
@@ -4727,7 +4719,7 @@ bool Draft_54d990(RwCamera* param_1, const char* param_2) {
         strcpy(buf, param_2);
         if (DraftCall_8031a0(txd, buf) == 0)
             ok = 0;
-        RwImageDestroy(txd);
+        RwImageDestroy((RwImage *)(intptr_t)txd);
     }
     return ok;
 }
@@ -4737,9 +4729,9 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     RwCamera* prevCam = gRwCamera;
     gRwCamera = (RwCamera*)(intptr_t)(intptr_t)param_1;
     Func_734240();
-    RpWorldAddCamera((int)(intptr_t)gWorld, gRwCamera);
+    RpWorldAddCamera((RpWorld *)(intptr_t)((int)(intptr_t)gWorld), gRwCamera);
     Func_766fe0(gRwCamera);
-    RwCameraClear((void*)gRwCamera, g_bfff40, 6);
+    RwCameraClear(gRwCamera, (RwRGBA *)g_bfff40, 6);
     RsCameraBeginUpdate(gRwCamera);
     gDraft_bfff24 = Func_755250();
     float rect[4] = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -4792,14 +4784,14 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
         Func_757730(rect, (g_bfff40 + 4), (g_bfff40 + 4), g_bfff40, g_bfff40);
     }
     Func_7612a0();
-    RwCameraSetFarClipPlane((void*)gRwCamera, gDraft_c0f6f0);
+    RwCameraSetFarClipPlane(gRwCamera, gDraft_c0f6f0);
     gRwCamera->fogPlane = gDraft_c0f6f4;
     RenderPlaneTrails();
     RenderSky();
     Func_569a80();
     RenderCoronaReflections();
     Func_7612a0();
-    RwCameraSetFarClipPlane((void*)gRwCamera, gDraft_c0f6f0);
+    RwCameraSetFarClipPlane(gRwCamera, gDraft_c0f6f0);
     gRwCamera->fogPlane = gDraft_c0f6f4;
     void (*setRenderState)(int, unsigned int) = (void (*)(int, unsigned int))gRwEngineInstance->dOpenDevice.fpRenderStateSet;
     setRenderState(0xe, 1);
@@ -4817,7 +4809,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
         f1 = -camVal;
     f1 = (farClip - nearClip) * (((float)0.25 * f2 - f2) * f1 + f2);
     RwCameraSetNearClipPlane((void*)gRwCamera, nearClip + f1);
-    RwCameraSetFarClipPlane((void*)gRwCamera, farClip + f1);
+    RwCameraSetFarClipPlane(gRwCamera, farClip + f1);
     UpdateStaticShadows();
     if (gDraft_ce9504 == 0) {
         RenderStaticShadows();
@@ -4825,7 +4817,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
             RenderStoredShadows();
     }
     RwCameraSetNearClipPlane((void*)gRwCamera, nearClip);
-    RwCameraSetFarClipPlane((void*)gRwCamera, farClip);
+    RwCameraSetFarClipPlane(gRwCamera, farClip);
     RenderBirds();
     Func_73a930();
     Func_75bf50();
@@ -4843,7 +4835,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     RenderFogEffect_73f370();
     Func_7342d0();
     gFx.Func_4a4c00((RwCamera_fx*)((int)(intptr_t)g_bfcd9c), 0);
-    RwCameraEndUpdate((void*)gRwCamera);
+    RwCameraEndUpdate(gRwCamera);
     RemoveWorldCamera_54b(gWorld, (void*)gRwCamera);
     gRwCamera = (RwCamera*)(intptr_t)(intptr_t)prevCam;
     return param_1;

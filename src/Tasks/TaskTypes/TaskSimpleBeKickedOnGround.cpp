@@ -6,6 +6,7 @@
 #include "AnimBlendClumpData.h"
 #include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "rw_api.h"
 
 // 0x63f830
 CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
@@ -45,12 +46,9 @@ bool CTaskSimpleBeKickedOnGround::ProcessPed(CPed* p0) {
     return false;
 }
 
-int RpHAnimIDGetIndex(int, int);                                                        // 0x7f99a0
 bool Func_54d790();                                                                       // 0x54d790
 unsigned int* FirstAssocWithFlag(int, int);                                              // 0x4e09a0
 unsigned int GetAnimHierarchyFromSkinClump(unsigned int);                                           // 0x761890
-unsigned int RpHAnimHierarchyGetMatrixArray(int);                                                    // 0x7f9920
-unsigned int RwV3dTransformPoints(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
 
 // 0x63f950
 void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
@@ -84,9 +82,9 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
         local_c = 0;
         local_8 = 0;
         uVar5 = GetAnimHierarchyFromSkinClump((unsigned int)(intptr_t)param_2->m_rwObject);
-        iVar6 = RpHAnimIDGetIndex((int)(uVar5), (int)param_2->m_apBones[2]->nodeId);
-        iVar7 = RpHAnimHierarchyGetMatrixArray((int)(uVar5));
-        RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
+        iVar6 = RpHAnimIDGetIndex((RpHAnimHierarchy *)(intptr_t)((int)(uVar5)), (int)param_2->m_apBones[2]->nodeId);
+        iVar7 = (int)(intptr_t)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)(intptr_t)((int)(uVar5))));
+        RwV3dTransformPoints((RwV3d *)((uintptr_t)(&local_10)), (const RwV3d *)((uintptr_t)(&local_10)), (unsigned int)(1), (const RwMatrix *)(intptr_t)((unsigned int)(iVar7 + iVar6 * 0x40)));
     }
     this->m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_63f930, (CTaskSimple*)(intptr_t)(intptr_t)param_1);
     return;

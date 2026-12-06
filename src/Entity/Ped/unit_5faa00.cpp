@@ -23,6 +23,7 @@
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "PedModelInfo.h"
+#include "rw_api.h"
 extern float g_c0f744;          // 0xc0f744
 void InitPedRelations();        // 0x6258b0
 void InitInteriorAnimOffsets(); // 0x675fc0
@@ -190,10 +191,7 @@ bool CPed::CanBeRemoved() {
 
 CBaseModelInfo* GetAtomicHierarchyId(void* clump);                               // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                                                // 0x761690
-int RpSkinGeometryGetSkin(void* geometry);                                        // 0x7fbd60 (skin)
-void RpClumpForAllAtomics(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void* a, void* d);                                 // 0x762330
-void RpClumpDestroy(void* c);                                                     // 0x77eb00
 // destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
 // 0x5fb220
 bool CPed::CanBeDeleted() {
@@ -217,9 +215,9 @@ void CPed::RemoveHeadClump() {
         return;
     GetAtomicHierarchyId(clump)->RemoveRef();
     void* a = GetFirstAtomic((void*)m_pGogglesObject);
-    if (a && RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)) != 0)
-        RpClumpForAllAtomics((void*)m_pGogglesObject, AtomicRemoveAnimFromSkin, 0);
-    RpClumpDestroy((void*)m_pGogglesObject);
+    if (a && RpSkinGeometryGetSkin((RpGeometry *)(*(void**)((char*)a + 0x18))) != 0)
+        RpClumpForAllAtomics((RpClump *)((void*)m_pGogglesObject), (RpAtomicCallBack)AtomicRemoveAnimFromSkin, 0);
+    RpClumpDestroy((RpClump *)((void*)m_pGogglesObject));
     m_pGogglesObject = 0;
     if (field_500) {
         *(char*)field_500 = 0;
@@ -291,12 +289,10 @@ float CPed::GetBikeRidingSkill() {
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-int RpHAnimIDGetIndex(void* hier, int tag);       // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* hier); // 0x7f9920 (the hierarchy's matrices)
 extern char g_945080;                             // 0x945080 (halves the first angle)
 static inline float* BoneMatrix_5fb(void* hier, int tag) {
-    int i = RpHAnimIDGetIndex(hier, tag);
-    return (float*)(RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40);
+    int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, tag);
+    return (float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + i * 0x40);
 }
 // one twist-bone pass of 0x5fb660: twist = parent the copy of bone `src`, relative to bone `ref`,
 // with the Euler angles (order 0x15) round-tripped (the first halved while 0x945080)
@@ -688,7 +684,6 @@ bool CPed::Func_5fb3e0(int param_2) {
 // and that word over a0; then the matrix at +0x4f8 +0x10 turns about the x axis by a random angle in -360..360.
 extern unsigned short g_944198;                                              // 0x944198
 extern CVector gAxisX;                                                       // 0x9456dc (1, 0, 0)
-void RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 0x8267f0
 bool CPed::Func_5fb420(int a0, char a1) {
     CPed* ped = this;
     if (ped->m_pWeaponObject == 0 || ped->m_pGunflashObject == 0)
@@ -702,11 +697,10 @@ bool CPed::Func_5fb420(int a0, char a1) {
     }
     float t = (float)((int)DraftCall_00853e0c() / 32767.0);
     float angle = (float)(t * 720.0 - 360.0);
-    RwMatrixRotate((char*)ped->m_pGunflashObject + 0x10, &gAxisX, angle, 1);
+    RwMatrixRotate((RwMatrix *)((char*)ped->m_pGunflashObject + 0x10), &gAxisX, angle, (RwOpCombineType)1);
     return true;
 }
 
-void* RwFrameGetLTM(void* frame, int zero);                 // 0x8251a0 (LTM of the frame)
 void* Multiply3x3_MV(void* out, void* m, void* v);        // 0x5b3260
 void __fastcall UpdateMatrix(void* self, int, CMatrix* v); // 0x5600f0
 float __CIatan2();                               // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
@@ -738,7 +732,7 @@ void CPed::PositionOnAttachedEntity() {
         off[1] = m_attachOffset.y;
         off[2] = m_attachOffset.z;
     } else {
-        ((CMatrix*)mat)->Attach((RwMatrix*)RwFrameGetLTM(((CAutomobile*)att)->m_aCarNodes[21], 0), false);
+        ((CMatrix*)mat)->Attach(RwFrameGetLTM(((CAutomobile*)att)->m_aCarNodes[21]), false);
         ((CMatrix*)mat)->Detach();
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;
@@ -820,9 +814,6 @@ void CPed::Func_5fbe10(int param_2) {
 // offset table through the attached matrix while the skin is not updated.
 extern char gBoneOffsets_9441e0[];                                          // 0x9441e0 (CVector per bone id)
 void* GetAnimHierarchyFromSkinClump(void* clump);                           // 0x761890
-int RpHAnimIDGetIndex(void* hier, int tag);                                 // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* hier);                           // 0x7f9920
-void RwV3dTransformPoints(CVector* out, const CVector* in, int n, void* m); // 0x8225a0
 void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
     if (b) {
         if (!(field_474 & 0x400)) {
@@ -837,9 +828,9 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
         return;
     }
     void* hier = GetAnimHierarchyFromSkinClump(m_rwObject);
-    int idx = RpHAnimIDGetIndex(hier, bone);
-    char* mats = RpHAnimHierarchyGetMatrixArray(hier);
-    RwV3dTransformPoints(pos, pos, 1, mats + (idx << 6));
+    int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, bone);
+    char* mats = (char *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier));
+    RwV3dTransformPoints(pos, pos, 1, (const RwMatrix *)(mats + (idx << 6)));
 }
 
 // this: the ped. Held-entity task lookups (0x133, 0x134, 0x135 in order) through the task manager at +0x47c+4.

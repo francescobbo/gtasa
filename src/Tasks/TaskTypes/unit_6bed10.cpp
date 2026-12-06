@@ -26,6 +26,7 @@
 #include "rw_min.h"
 #include "AnimManager.h"
 #include "AnimBlendAssocGroup.h"
+#include "rw_api.h"
 
 // 0x6bed10
 CTaskSimpleShakeFist::CTaskSimpleShakeFist() {
@@ -1199,13 +1200,10 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
 
 // ---- 0x6c2720 CTaskSimpleHoldEntity::SetPedPosition (set the entity's position)
 void* GetAnimHierarchyFromSkinClump(void* clump);                      // 0x761890
-int RpHAnimIDGetIndex(void* hier, int nodeId);                         // 0x7f99a0 node index of an id
-char* RpHAnimHierarchyGetMatrixArray(void* hier);                      // 0x7f9920 the hierarchy's matrices
-void* RwV3dTransformPoints(CVector* out, CVector* in, int n, void* m); // 0x8225a0
 static char* BoneMatrix_6c2(CPed* ped, int bone) {
-    void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
+    RpHAnimHierarchy* hier = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     int i = RpHAnimIDGetIndex(hier, ped->m_apBones[bone]->nodeId);
-    return RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40;
+    return ((char*)RpHAnimHierarchyGetMatrixArray(hier)) + i * 0x40;
 }
 // pick up / put down wait for the anim (a put down past it drops the entity); then the entity
 // follows the ped (its position, or the bone with the offset: in the bone's frame with flag 0x10,

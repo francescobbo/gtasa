@@ -22,6 +22,7 @@
 #include "D3DTextureBuffer.h"
 #include "D3DIndexDataBuffer.h"
 #include "GrowableIntArray.h"
+#include "rw_api.h"
 
 // Unit 0x763c20-0x7650c0 (split from platform/unit_70a21d.cpp; start: high objmap boundary): pipeline ids, camera
 // size, texture pool.
@@ -46,11 +47,10 @@ void* Func_763c40(void* dst, const void* src, int, int) {
     return dst;
 }
 
-int RwStreamRead(void* s, void* buf, int len); // 0x8211e0
 // atomic pipeline id read (plugin 0x94d868)
 // 0x763c60
 void* ReadPipelineId(void* s, int len, char* atomic) {
-    RwStreamRead(s, gPlugin_94d868 + atomic, len);
+    RwStreamRead((RwStream *)s, gPlugin_94d868 + atomic, len);
     return s;
 }
 
@@ -65,7 +65,6 @@ int Func_763ca0() {
 
 int Func_827560();                                         // 0x827560 (RenderWare): current video mode
 void Func_827530(RwVideoMode* vm, int i);                  // 0x827530 (RenderWare): video mode info
-void* RwCameraSetViewWindow(void* cam, float* viewWindow); // 0x822c20 (RenderWare): set view window
 extern int gScreenH;                                       // 0xca3db4: height
 
 // atomic pipeline id (plugin at 0x94d868)
@@ -112,13 +111,11 @@ void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect) {
         vw[0] = rect->w * viewWindow / rect->h;
         vw[1] = viewWindow;
     }
-    RwCameraSetViewWindow(cam, vw);
+    RwCameraSetViewWindow(cam, (const RwV2d *)vw);
     gScreenW = rect->w;
     gScreenH = rect->h;
 }
 
-void RwObjectSetFrame(void* object, void* frame); // 0x839740
-int RwFrameDestroy(void* frame);                  // 0x824db0
 int RasterDestroy(void* raster);                  // 0x82f870
 int DestroyCamera(void* camera);              // 0x822cc0
 
@@ -130,7 +127,7 @@ void Func_763e50(RwCamera* camera) {
     RwFrame* frame = data->object.object.parent;
     if (frame) {
         RwObjectSetFrame(((void*)camera), 0);
-        RwFrameDestroy(((void*)frame));
+        RwFrameDestroy(frame);
     }
     for (int offset = 0x60; offset <= 0x64; offset += 4) {
         void* raster = *(void**)((char*)data + offset);

@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwPluginCB.h"
+#include "rw_api.h"
 
 // Unit 0x765c20-0x7667c0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): txd store.
 int Func_828450(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x828450
@@ -19,7 +20,6 @@ void* Func_765c20(void*, int, int);                                             
 void* Func_765c40(void*, int, int);                                                  // 0x765c40
 void* Func_765c50(void*, int, int);                                                  // 0x765c50
 extern int gPlugin_d14024;                                                           // 0xd14024
-void RwTextureDestroy(void* tex);                                                    // 0x828060 (RenderWare)
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
 // the txd pool's (gTxdPool, ObjectPool<CTxdDef>) out-of-line members
 // 0x765db0 target: ?GetIndex@?$ObjectPool@UCTxdDef@@@@QAEHPAUCTxdDef@@@Z
@@ -58,10 +58,6 @@ template void ObjectPool<PoolSlot_766190>::Flush();
 
 // 0x8211e0 read, 0x827e40 / 0x827ee0 dictionary create / destroy, 0x827f70 for all textures,
 // 0x8281c0 add texture, engine table +0xb0 native texture read (shapes from memory, unverified).
-int RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0
-void* RwTexDictionaryCreate();                                                           // 0x827e40
-void RwTexDictionaryDestroy(void* txd);                                                  // 0x827ee0
-void RwTexDictionaryForAllTextures(void* txd, void* cb, void* data);                     // 0x827f70
 void* ReadTxdFromStream(void* stream);                                                   // (unit_7650c0.cpp)
 void* ReadTxdFirstHalf_765410(char* stream);                                             // (unit_7650c0.cpp)
 void* ReadTxdSecondHalf_765620(char* stream, void* txd);                                 // (unit_7650c0.cpp)
@@ -91,17 +87,14 @@ bool Func_765c70() {
     return gPlugin_d14024 != -1;
 }
 
-void* RwTexDictionaryGetCurrent();         // 0x8282d0 (RenderWare): current texture dictionary
-void RwTexDictionarySetCurrent(void* txd); // 0x8282b0 (RenderWare): set current texture dictionary
 extern void* gSavedTxd;                    // 0xd1401c
 
-void RwTexDictionaryRemove(void* tex); // 0x828200 (RenderWare)
 // texture-dictionary destroy callback: drops textures still referenced elsewhere from the dictionary
 // 0x765ca0
 void* Func_765ca0(void* tex, void*) {
     if (*(int*)((char*)tex + 0x54) > 1) {
-        RwTextureDestroy(tex);
-        RwTexDictionaryRemove(tex);
+        RwTextureDestroy((RwTexture *)tex);
+        RwTexDictionaryRemoveTexture((RwTexture *)tex);
     }
     return tex;
 }
@@ -113,7 +106,7 @@ void PushCurrentTxd() { gSavedTxd = RwTexDictionaryGetCurrent(); }
 // Restores it.
 // 0x765ce0
 void PopCurrentTxd() {
-    RwTexDictionarySetCurrent(gSavedTxd);
+    RwTexDictionarySetCurrent((RwTexDictionary *)gSavedTxd);
     gSavedTxd = 0;
 }
 
@@ -133,13 +126,12 @@ void* GetTxdParentPtr(void* txd) { return *(void**)((char*)txd + gPlugin_d14024)
 // 0x765d50
 void* Func_765d50() { return 0; }
 
-void* RwTexDictionaryFindNamedTexture(void* txd, const char* name); // 0x828230 (RenderWare): find named texture
 
 // Texture find callback: the current dictionary, then its parents.
 // 0x765d60
 void* FindTextureInTxdChain(const char* name) {
     for (void* txd = RwTexDictionaryGetCurrent(); txd; txd = GetTxdParentPtr(txd)) {
-        void* t = RwTexDictionaryFindNamedTexture(txd, name);
+        void* t = RwTexDictionaryFindNamedTexture((RwTexDictionary *)txd, name);
         if (t)
             return t;
     }
@@ -181,7 +173,7 @@ int FindTxdSlotByHash_765f30(unsigned h) {
 // 0x765f80
 bool StartLoadTxd_765f80(int slot, char* stream) {
     CTxdDef* d = gTxdPool->GetAt(slot);
-    if (RwStreamFindChunk_821ae0(stream, 0x16, 0, 0)) {
+    if (RwStreamFindChunk((RwStream *)stream, 0x16, 0, 0)) {
         d->txd = ReadTxdFirstHalf_765410(stream);
         return d->txd != 0;
     }
@@ -194,7 +186,7 @@ void CreateEmptyTxd(int slot) { gTxdPool->GetAt(slot)->txd = RwTexDictionaryCrea
 
 // Makes the slot's dictionary current (a free slot reads through NULL, sic).
 // 0x766020
-void SetCurrentTxd(int slot) { RwTexDictionarySetCurrent(gTxdPool->GetAt(slot)->txd); }
+void SetCurrentTxd(int slot) { RwTexDictionarySetCurrent((RwTexDictionary *)(gTxdPool->GetAt(slot)->txd)); }
 
 // 0x766060
 void AddTxdRef(int slot) { gTxdPool->GetAt(slot)->field_4++; }
@@ -251,7 +243,7 @@ int AddTxdSlot(const char* name) {
 void RemoveTxdSlot(int slot) {
     void* txd = gTxdPool->GetAt(slot)->txd;
     if (txd)
-        RwTexDictionaryDestroy(txd);
+        RwTexDictionaryDestroy((RwTexDictionary *)txd);
     gTxdPool->Delete(gTxdPool->GetAt(slot));
 }
 
@@ -271,7 +263,7 @@ void SetTxdParent(int slot) {
 // 0x766410
 bool LoadTxd_766410(int slot, void* stream) {
     CTxdDef* d = gTxdPool->GetAt(slot);
-    if (RwStreamFindChunk_821ae0(stream, 0x16, 0, 0)) {
+    if (RwStreamFindChunk((RwStream *)stream, 0x16, 0, 0)) {
         d->txd = ReadTxdFromStream(stream);
         if (d->txd)
             SetTxdParent(slot);
@@ -295,8 +287,8 @@ bool FinishLoadTxd_766480(int slot, char* stream) {
 void RemoveTxd(int slot) {
     CTxdDef* d = gTxdPool->GetAt(slot);
     if (d->txd) {
-        RwTexDictionaryForAllTextures(d->txd, (void*)Func_765ca0, 0);
-        RwTexDictionaryDestroy(d->txd);
+        RwTexDictionaryForAllTextures((const RwTexDictionary *)d->txd, (RwTextureCallBack)((void*)Func_765ca0), 0);
+        RwTexDictionaryDestroy((RwTexDictionary *)d->txd);
     }
     if (d->parent != -1) {
         int parent = d->parent;
@@ -333,8 +325,6 @@ void FreeTextureDictionaryPool() {
     }
 }
 
-void* RwStreamOpen(int type, int access, const void* data); // 0x821700 (RenderWare): stream open
-int RwStreamClose(void* stream, void* data);                // 0x821630 (RenderWare): stream close
 
 // Opens path (up to 11 tries) and reads the texture dictionary into the slot.
 // 0x7666f0
@@ -346,7 +336,7 @@ bool LoadTxd(int slot, const char* path) {
     SetLastError(0);
     void* stream;
     for (;;) {
-        stream = RwStreamOpen(2, 1, buf);
+        stream = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, buf);
         if (stream)
             break;
         if (tries++ >= 10) {
@@ -355,7 +345,7 @@ bool LoadTxd(int slot, const char* path) {
         }
     }
     ok = LoadTxd_766410(slot, stream);
-    RwStreamClose(stream, 0);
+    RwStreamClose((RwStream *)stream, 0);
     GetLastError();
     return ok;
 }

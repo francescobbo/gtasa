@@ -19,6 +19,7 @@
 #include "Timer.h"
 #include "Object.h"
 #include "ControllerCameraDrafts.h"
+#include "rw_api.h"
 
 // Unit 0x5a6240-0x5a74b0 (split from unit_56061a.cpp; start: high objmap boundary).
 
@@ -319,10 +320,6 @@ void Interior_c::SetCornerTiles(int param_2, int param_3, unsigned int param_4, 
     return;
 }
 
-unsigned int* RwMatrixMultiply(unsigned int*, unsigned int*, unsigned int*);           // 0x8260d0
-unsigned int RwV3dTransformPoints(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
-unsigned int RwMatrixRotate(unsigned int, float*, float, unsigned int);              // 0x8267f0
-void* RwMatrixTranslate(float*, float*, int);                                           // 0x826c70
 
 // Field offsets follow the original object layout.
 
@@ -370,15 +367,15 @@ void Interior_c::CalcMatrix(CVector* translation) {
     m_matrix.pos.z = 0.0f;
     m_matrix.pos.y = 0.0f;
     m_matrix.pos.x = 0.0f;
-    RwMatrixRotate((uintptr_t)(puVar1), axis, this->m_box->m_rot, (unsigned int)(0));
-    RwMatrixTranslate((float*)(puVar1), (float*)translation, (int)(2));
+    RwMatrixRotate((RwMatrix *)((uintptr_t)(puVar1)), (const RwV3d *)axis, this->m_box->m_rot, (RwOpCombineType)((unsigned int)(0)));
+    RwMatrixTranslate((RwMatrix *)((float*)(puVar1)), (const RwV3d *)((float*)translation), (RwOpCombineType)((int)(2)));
     uVar2 = this->m_pGroup->GetEntity();
     RwObject* frame = uVar2->m_rwObject;
     if (frame != 0) {
-        RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)&frame->parent->modelling);
+        RwMatrixMultiply((RwMatrix *)((unsigned int*)(puVar1)), (const RwMatrix *)((unsigned int*)(puVar1)), (const RwMatrix *)((unsigned int*)&frame->parent->modelling));
         return;
     }
-    RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)frame);
+    RwMatrixMultiply((RwMatrix *)((unsigned int*)(puVar1)), (const RwMatrix *)((unsigned int*)(puVar1)), (const RwMatrix *)((unsigned int*)frame));
 }
 
 // 0x5a7080
@@ -466,8 +463,6 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
 }
 
 extern double gMoreDraft_8a1f60;                                                      // 0x8a1f60
-void RwV3dTransformPoints(float* out, const float* in, int n, const void* m);  // 0x8225a0
-void RwV3dTransformVectors(float* out, const float* in, int n, const void* m); // 0x822600
 // appends one 0x20-byte entry to the table at +0x590 (type byte, position, direction, extra word) when fewer than 16;
 // dir is -1 (no direction) or 0..3 and the direction is transformed by the matrix at +0x18
 // 0x5a7330
@@ -488,7 +483,7 @@ unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int 
         else if (dir == 1) dirv[0] = 1.0f;
         else if (dir == 2) dirv[1] = 1.0f;
         else if (dir == 0) dirv[1] = g_8a1dc8;
-        RwV3dTransformVectors(dirv, dirv, 1, &m_matrix);
+        RwV3dTransformVectors((RwV3d *)dirv, (const RwV3d *)dirv, 1, &m_matrix);
     }
     CInteriorInfo* e = &m_aInteriorInfos[n];
     e->m_type = c;

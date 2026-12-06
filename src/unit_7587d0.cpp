@@ -55,6 +55,7 @@
 #include "DataGlobalsC.h"
 #include "Pools.h"
 #include "StencilShadowObject.h"
+#include "rw_api.h"
 
 // Unit 0x7587d0-0x760c90 (split from platform/unit_70a21d.cpp; start: low objmap boundary): script sounds, cull /
 // attribute / mirror zones and more; likely several objects.
@@ -469,7 +470,6 @@ extern int gRtShadowIntensity;            // 0xc0f6e8
 void Sprite2dInitPerFrame();              // 0x756aa0
 // stencil shadows on screen: the volumes into the stencil (back faces incrementing, front faces
 // decrementing), then a screen-wide black rect (alpha 50 scaled by 0xc0f6e8) where the stencil is set
-void* RwMalloc(unsigned size, int hint); // 0x778660
 // claims a free record for entity id (kind 1 vehicle, 2 object) and gives it a triangle buffer; the
 // shadow data of the entity supplies the triangle count. Returns this, or 0 when it cannot.
 // 0x759f90
@@ -496,51 +496,51 @@ CStencilShadowObject* CStencilShadowObject::Init_759f90(CEntity* id, unsigned ch
 bool RenderStencilShadows() {
     if (gFx.GetFxQuality() < 1 || *(int*)((char*)gRwCamera->frameBuffer + 0x14) < 0x20)
         return false;
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(0x15, 1);
-    RwRenderStateSet(7, 1);
-    RwRenderStateSet(0xe, 0);
-    RwRenderStateSet(1, 0);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(10, 1);
-    RwRenderStateSet(0xb, 2);
-    RwRenderStateSet(0x1b, -1);
-    RwRenderStateSet(0x1c, -1);
-    RwRenderStateSet(0x19, 8);
-    RwRenderStateSet(0x16, 1);
-    RwRenderStateSet(0x17, 1);
-    RwRenderStateSet(0x18, 1);
-    RwRenderStateSet(0x1a, 0);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(0x17, 7);
-    RwRenderStateSet(0x14, 3);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONMASK, -1);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONWRITEMASK, -1);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION, 8);
+    RwRenderStateSet(rwRENDERSTATESTENCILFAIL, 1);
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, 1);
+    RwRenderStateSet(rwRENDERSTATESTENCILPASS, 1);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, 7);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLFRONT);
     CRGBA black(0, 0, 0, 0xff);
     DrawShadowVolumes_759a00(&black.r);
-    RwRenderStateSet(0x17, 8);
-    RwRenderStateSet(0x14, 2);
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, 8);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     CRGBA black2(0, 0, 0, 0xff);
     DrawShadowVolumes_759a00(&black2.r);
-    RwRenderStateSet(0xc, 0);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(0x15, 0);
-    RwRenderStateSet(7, 2);
-    RwRenderStateSet(0x14, 2);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(0x15, 1);
-    RwRenderStateSet(0xe, 0);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(7, 1);
-    RwRenderStateSet(1, 0);
-    RwRenderStateSet(0x14, 1);
-    RwRenderStateSet(0x1a, 1);
-    RwRenderStateSet(0x19, 4);
-    RwRenderStateSet(0x16, 1);
-    RwRenderStateSet(0x17, 1);
-    RwRenderStateSet(0x18, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, 1);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION, 4);
+    RwRenderStateSet(rwRENDERSTATESTENCILFAIL, 1);
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, 1);
+    RwRenderStateSet(rwRENDERSTATESTENCILPASS, 1);
     Sprite2dInitPerFrame();
     CRGBA c(0, 0, 0, 0x32);
     CRect r;
@@ -550,18 +550,17 @@ bool RenderStencilShadows() {
     r.right = (float)gScreenW;
     r.bottom = (float)gScreenH;
     DrawRect(r, c);
-    RwRenderStateSet(0x15, 0);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(0xc, 0);
-    RwRenderStateSet(7, 2);
-    RwRenderStateSet(0x14, 2);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     return true;
 }
 
 extern unsigned short gScanCode;              // 0xc100c0
 void ClearScanCodes();                        // 0x57c660
-void* RwMalloc(unsigned size, int hint); // 0x778660
 static inline bool EntityGone_75a(char* e) {
     return (e[0x36] & 7) == 4 && (!((*(unsigned*)(e + 0x1c) >> 7) & 1) || ((*(unsigned*)(e + 0x140) >> 6) & 1) ||
                                   ((*(unsigned*)(e + 0x140) >> 10) & 1));
@@ -2470,8 +2469,6 @@ unsigned char Func_760860() { return ((g_d13770 & 0x4) != 0); }
 // 0x760870
 unsigned char Func_760870() { return ((g_d13770 & 0x10) != 0); }
 
-int RwStreamFindChunk_821ae0(void* s, int type, int* len, int* ver); // 0x821ae0
-int RwStreamRead(void* s, void* buf, int len);                       // 0x8211e0
 int Func_781980(void* s);                                            // 0x781980
 
 // Reads a count, then that many values (each a chunk 0xf + Func_781980) into a new int array.
@@ -2482,9 +2479,9 @@ int* Func_760be0(int* arr, void* stream) {
     int size = 0;
     int ver = 0;
     int count = 0;
-    if (RwStreamFindChunk_821ae0(stream, 1, &size, &ver) == 0)
+    if (RwStreamFindChunk((RwStream *)stream, 1, (RwUInt32 *)(&size), (RwUInt32 *)(&ver)) == 0)
         return nullptr;
-    if (RwStreamRead(stream, &count, 4) != 4)
+    if (RwStreamRead((RwStream *)stream, &count, 4) != 4)
         return nullptr;
     arr[1] = count;
     if (count > 0) {
@@ -2495,7 +2492,7 @@ int* Func_760be0(int* arr, void* stream) {
         arr[0] = 0;
     }
     for (int i = 0; i < count; i++) {
-        if (RwStreamFindChunk_821ae0(stream, 0xf, 0, &ver) == 0)
+        if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&ver)) == 0)
             return nullptr;
         int v = Func_781980(stream);
         ((int*)arr[0])[i] = v;

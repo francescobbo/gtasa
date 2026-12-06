@@ -42,6 +42,7 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "ScriptedEffectPairs.h"
+#include "rw_api.h"
 
 // Unit 0x7296c0-0x734240 (split from platform/unit_70a21d.cpp; start: low objmap boundary, after the water code):
 // script effects, clouds, coronas, number plates; likely several objects.
@@ -56,7 +57,6 @@ int FindTxdSlot(const char* name);                                              
 void PushCurrentTxd();                                                               // 0x765cd0
 void SetCurrentTxd(int slot);                                                        // 0x766020
 void PopCurrentTxd();                                                                // 0x765ce0
-char* RwTextureRead(const char* name, const char* mask);                        // 0x828300
 
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 // frees script effect slot i and drops the attractors of its effect
@@ -107,9 +107,6 @@ void* Func_729840(void* obj, int, int) {
 }
 
 // One 0x40-byte entry of the geometry plugin 0x253f2f8 (txd slot named "particle"; layout from the reader below).
-int RwStreamRead(void* s, void* buf, unsigned len); // 0x8211e0
-void RwStreamSkip(void* s, unsigned len);           // 0x821510
-void* RwMalloc(unsigned size, int hint);            // 0x778660
 extern int g2dfxTxd_94beac;                         // 0x94beac (-1 until looked up)
 
 // Stream read callback of plugin 0x253f2f8: count, then per entry position, type byte, size, type data.
@@ -118,18 +115,18 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
     if (g2dfxTxd_94beac == -1)
         g2dfxTxd_94beac = FindTxdSlot("particle");
     unsigned count;
-    RwStreamRead(stream, &count, 4);
+    RwStreamRead((RwStream *)stream, &count, 4);
     if (count != 0) {
         C2dEffectStore* block = (C2dEffectStore*)RwMalloc(count * 0x40 + 4, 0);
         C2dEffect* entries = block->items;
         for (unsigned i = 0; i < count; i++) {
             C2dEffect* e = &entries[i];
-            RwStreamRead(stream, &e->pos, 0xc);
+            RwStreamRead((RwStream *)stream, &e->pos, 0xc);
             int type;
-            RwStreamRead(stream, &type, 4);
+            RwStreamRead((RwStream *)stream, &type, 4);
             e->type = (char)type;
             unsigned size;
-            RwStreamRead(stream, &size, 4);
+            RwStreamRead((RwStream *)stream, &size, 4);
             char t = e->type;
             if (t == 0) {
                 struct {
@@ -142,7 +139,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     char pad[2];
                 } d; // 0x50 bytes; the 0x4c form ends after hi
                 if (size == 0x50) {
-                    RwStreamRead(stream, &d, size);
+                    RwStreamRead((RwStream *)stream, &d, size);
                     e->u.light.farClip = d.f[0];
                     e->u.light.range = d.f[1];
                     e->u.light.size = d.f[2];
@@ -166,7 +163,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     e->u.light.shadowTex = RwTextureRead(d.tex1, 0);
                     PopCurrentTxd();
                 } else if (size == 0x4c) {
-                    RwStreamRead(stream, &d, size);
+                    RwStreamRead((RwStream *)stream, &d, size);
                     e->u.light.farClip = d.f[0];
                     e->u.light.range = d.f[1];
                     e->u.light.size = d.f[2];
@@ -195,7 +192,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                 if (size != 0x18) goto skip;
                 {
                     char name[24];
-                    RwStreamRead(stream, name, size);
+                    RwStreamRead((RwStream *)stream, name, size);
                     strcpy(e->u.t1.name, name);
                 }
             } else if (t == 7) {
@@ -207,7 +204,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                         char data[0x40];
                         char pad[2];
                     } d;
-                    RwStreamRead(stream, &d, size);
+                    RwStreamRead((RwStream *)stream, &d, size);
                     e->u.t7.f[0] = d.f[0];
                     e->u.t7.f[1] = d.f[1];
                     e->u.t7.f[2] = d.f[2];
@@ -230,7 +227,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     d.b28 = 0;
                     d.b29 = 0x18; // default when the 0x28-byte form omits them
                     if (size != 0x2c && size != 0x28) goto skip;
-                    RwStreamRead(stream, &d, size);
+                    RwStreamRead((RwStream *)stream, &d, size);
                     e->u.t6.f[0] = d.f[0];
                     e->u.t6.f[1] = d.f[1];
                     e->u.t6.w2c = d.w;
@@ -253,7 +250,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                         float f[2];
                         char b;
                     } d;
-                    RwStreamRead(stream, &d, size);
+                    RwStreamRead((RwStream *)stream, &d, size);
                     e->u.t9.f[0] = d.f[0];
                     e->u.t9.f[1] = d.f[1];
                     e->u.t9.b = d.b;
@@ -263,7 +260,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                 if (size != 4) goto skip;
                 {
                     int v;
-                    RwStreamRead(stream, &v, size);
+                    RwStreamRead((RwStream *)stream, &v, size);
                     e->u.t8.i = v;
                 }
             } else if (t == 10) {
@@ -273,7 +270,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                         float f[9];
                         char b;
                     } d;
-                    RwStreamRead(stream, &d, size);
+                    RwStreamRead((RwStream *)stream, &d, size);
                     e->u.t10.f[0] = d.f[0];
                     e->u.t10.f[1] = d.f[1];
                     e->u.t10.b34 = d.b;
@@ -289,7 +286,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                         char name[8];
                         char b30, p31[3], b34, p35, b36, p37;
                     } d;
-                    RwStreamRead(stream, &d, size);
+                    RwStreamRead((RwStream *)stream, &d, size);
                     e->u.t3.f[0] = d.f[0];
                     e->u.t3.f[1] = d.f[1];
                     e->u.t3.b35 = d.b30;
@@ -308,7 +305,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
             }
             continue;
         skip: // unknown type or size: skip the data and reuse this entry
-            RwStreamSkip(stream, size);
+            RwStreamSkip((RwStream *)stream, size);
             i--;
             count--;
         }
@@ -356,11 +353,6 @@ void InitScriptEffects() {
 }
 
 int Func_4ce2e0(void* obj);                   // 0x4ce2e0 number of entries of the 2dfx plugin
-void RwTextureDestroy(void* t);           // 0x828060
-void RwFree(void* p);                         // 0x778680
-void RpAtomicSetFrame_780710(void* a, void* f); // 0x780710
-int RwFrameDestroy(void* f);                  // 0x824db0
-int RpAtomicDestroy(void* a);             // 0x77e5b0
 extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
 extern int gScrIds_cc5f10[0x40];              // 0xcc5f10
 extern char gScrRecB_cc79d8[0x40][0x94];      // 0xcc79d8
@@ -402,11 +394,11 @@ void* Func_72a070(void* obj, int, int) {
         C2dEffect* e = &(*(C2dEffectStore**)((char*)obj + (intptr_t)g_cc60d0))->items[i];
         if (e->type == 0) {
             if (e->u.light.coronaTex) {
-                RwTextureDestroy(e->u.light.coronaTex);
+                RwTextureDestroy((RwTexture *)e->u.light.coronaTex);
                 e->u.light.coronaTex = 0;
             }
             if (e->u.light.shadowTex) {
-                RwTextureDestroy(e->u.light.shadowTex);
+                RwTextureDestroy((RwTexture *)e->u.light.shadowTex);
                 e->u.light.shadowTex = 0;
             }
         } else if (e->type == 7) {
@@ -418,10 +410,10 @@ void* Func_72a070(void* obj, int, int) {
             if (atomic) {
                 RwFrame* frame = atomic->parent;
                 if (frame) {
-                    RpAtomicSetFrame_780710(((void*)atomic), 0);
+                    RpAtomicSetFrame(atomic, 0);
                     RwFrameDestroy(frame);
                 }
-                RpAtomicDestroy(((void*)atomic));
+                RpAtomicDestroy(atomic);
                 e->u.t7.atomic = 0;
             }
         }
@@ -663,11 +655,11 @@ extern void* gCloudMaskedTex;       // 0xcca0ac
 // cloud textures released
 // 0x72b3b0
 void Func_72b3b0() {
-    RwTextureDestroy(gCloudTex_cca0a8);
+    RwTextureDestroy((RwTexture *)gCloudTex_cca0a8);
     gCloudTex_cca0a8 = 0;
-    RwTextureDestroy(gCloudMaskedTex);
+    RwTextureDestroy((RwTexture *)gCloudMaskedTex);
     gCloudMaskedTex = 0;
-    RwTextureDestroy(gCloudHighTex);
+    RwTextureDestroy((RwTexture *)gCloudHighTex);
     gCloudHighTex = 0;
 }
 
@@ -933,14 +925,14 @@ void RenderSkyBackdrop() {
     unsigned char mr = (unsigned char)(int)(gFogCol[0] * s + gSkyBot[0] * t);
     unsigned char mg = (unsigned char)(int)(gFogCol[1] * s + gSkyBot[1] * t);
     unsigned char mb = (unsigned char)(int)(gFogCol[2] * s + gSkyBot[2] * t);
-    RwRenderStateSet(1, 0);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(0xc, 0);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(0xe, 0);
-    RwRenderStateSet(0x14, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
     gNumTempIndices = 0;
     gNumTempVerts = 0;
     float R[3] = {(float)(rx * 1.4), (float)(ry * 1.4), 0.0f};
@@ -1007,11 +999,11 @@ void RenderSky() {
     if (!Func_54c250())
         return;
     g_ccdfc8 = 0;
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(10, 2);
-    RwRenderStateSet(0xb, 2);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
     Func_753b70();
     CVector in, sc;
     float w, h;
@@ -1030,15 +1022,15 @@ void RenderSky() {
             in.z = (float)(c->z + 15.0);
             if (CalcScreenCoors(&in, &sc, &w, &h, false, true)) {
                 float z = gFarClip + gMoonZOffset_94c41c;
-                RwRenderStateSet(10, 5);
-                RwRenderStateSet(0xb, 2);
-                RwRenderStateSet(8, 0);
-                RwRenderStateSet(1, *(int*)*gMoonTex_ccdfa0);
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)*gMoonTex_ccdfa0);
                 float size = (float)((float)(unsigned)gMoonSize_94c71c * 2 + 4.0);
                 DrawSprite(sc.x, sc.y, z, w * size, h * size, a, a, (unsigned char)(int)(a * 0.85), 0xff,
                            1.0f / z, 0xff, 0, 0);
-                RwRenderStateSet(10, 2);
-                RwRenderStateSet(0xb, 2);
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
             }
         }
     }
@@ -1054,7 +1046,7 @@ void RenderSky() {
         {
             float v = gWeatherA < gWeatherB ? gWeatherB : gWeatherA;
             int b = (int)((1.0f - v) * a);
-            RwRenderStateSet(1, *(int*)gCoronaTextures[0]);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gCoronaTextures[0]);
             for (int i = 0; i < 11; i++) {
                 in.x = 100.0f;
                 in.y = 0.0f;
@@ -1118,7 +1110,7 @@ clouds:
         gFarClip = farSave;
     }
     if (gRainbow_d0d034 != 0.0f) {
-        RwRenderStateSet(1, *(int*)gCoronaTextures[0]);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gCoronaTextures[0]);
         for (int i = 0; i < 6; i++) {
             CVector* c = CamPos_72b();
             in.x = c->x + (float)(i * 1.5);
@@ -1132,8 +1124,8 @@ clouds:
         }
         FlushSpriteBatch();
     }
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
     if (gClockHour_bfd4c7 < 5 && ClearWeather_72b(g_d0d070) && ClearWeather_72b(g_d0d06c)) {
         int t = gTimeMs & 0x1fff;
         int k = (gTimeMs >> 13) & 0x3f;
@@ -1813,7 +1805,6 @@ int FindTxdSlot(const char* name);                           // 0x765ea0
 void PushCurrentTxd();                                       // 0x765cd0
 void SetCurrentTxd(int slot);                                // 0x766020
 void PopCurrentTxd();                                        // 0x765ce0
-void* RwRasterLock(void* raster, int level, int flags);  // 0x82fb20
 extern char* gPlateCharset_cceee4;                           // 0xcceee4
 extern char* gPlateBack1_cceee8;                             // 0xcceee8
 extern char* gPlateBack2_cceeec;                             // 0xcceeec
@@ -1850,7 +1841,7 @@ extern unsigned short gClockSeconds_72f; // 0xbfd4c4
 void Func_72f4a0() {
     for (int i = 0; i < 10; i++) {
         if (gCoronaTextures[i]) {
-            RwTextureDestroy(gCoronaTextures[i]);
+            RwTextureDestroy((RwTexture *)(gCoronaTextures[i]));
             gCoronaTextures[i] = 0;
         }
     }
@@ -2318,13 +2309,13 @@ void RenderCoronaReflections() {
         return;
     }
     Func_753b70();
-    RwRenderStateSet(0xe, 0);
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(6, 0);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(10, 2);
-    RwRenderStateSet(0xb, 2);
-    RwRenderStateSet(1, *(int*)*gReflTex_ccdfa4);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)*gReflTex_ccdfa4);
     for (int i = 0; i < 64; i++) {
         CRegisteredCorona* c = &gCoronas_ccdfd8[i];
         if (!c->id || (!c->fadeAlpha && !c->a) || !c->reflection)
@@ -2389,11 +2380,11 @@ void RenderCoronaReflections() {
                       (unsigned char)((c->b * in16) >> 8), 0x80, rhw, 0xff);
     }
     FlushSpriteBatch();
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(0xc, 0);
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(6, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
 }
 
 extern void** gSunReflTex_ccdfa8; // 0xccdfa8
@@ -2495,24 +2486,24 @@ void RenderSunReflection() {
         v += 2;
     }
     gNumTempIndices = ni;
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(0xe, 0);
-    RwRenderStateSet(0x10, 1);
-    RwRenderStateSet(10, 2);
-    RwRenderStateSet(0xb, 2);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(1, *(int*)*gSunReflTex_ccdfa8);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEFOGTYPE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)*gSunReflTex_ccdfa8);
     if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, ((short*)gTempIndices), gNumTempIndices);
         RwIm3DEnd();
     }
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(0xe, 0);
-    RwRenderStateSet(0xc, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
     gNumTempIndices = 0;
     gNumTempVerts = 0;
 }
@@ -2803,16 +2794,16 @@ bool InitPlateTextures() {
     int slot = FindTxdSlot("vehicle");
     PushCurrentTxd();
     SetCurrentTxd(slot);
-    gPlateCharset_cceee4 = RwTextureRead("platecharset", 0);
+    gPlateCharset_cceee4 = (char *)(RwTextureRead("platecharset", 0));
     *(unsigned short*)(gPlateCharset_cceee4 + 0x50) = 0x3301;
-    gPlateBack1_cceee8 = RwTextureRead("plateback1", 0);
+    gPlateBack1_cceee8 = (char *)(RwTextureRead("plateback1", 0));
     *(unsigned short*)(gPlateBack1_cceee8 + 0x50) = 0x3302;
-    gPlateBack2_cceeec = RwTextureRead("plateback2", 0);
+    gPlateBack2_cceeec = (char *)(RwTextureRead("plateback2", 0));
     *(unsigned short*)(gPlateBack2_cceeec + 0x50) = 0x3302;
-    gPlateBack3_cceef0 = RwTextureRead("plateback3", 0);
+    gPlateBack3_cceef0 = (char *)(RwTextureRead("plateback3", 0));
     *(unsigned short*)(gPlateBack3_cceef0 + 0x50) = 0x3302;
     PopCurrentTxd();
-    gPlateCharsetPixels_ccef00 = RwRasterLock(*(void**)gPlateCharset_cceee4, 0, 2);
+    gPlateCharsetPixels_ccef00 = RwRasterLock((RwRaster *)(*(void**)gPlateCharset_cceee4), 0, 2);
     return gPlateCharsetPixels_ccef00 != 0;
 }
 
@@ -2837,21 +2828,20 @@ bool GeneratePlateText(char* s, int len) {
 extern char* gPlateCharset_cceee4;       // 0xcceee4
 extern char* gPlateBack1_cceee8;         // 0xcceee8
 extern void* gPlateCharsetPixels_ccef00; // 0xccef00
-void* RwRasterUnlock(void* raster); // 0x82f710
 int FindTxdSlot(const char* name);       // 0x765ea0
 void RemoveTxd(int slot);                // 0x7664d0
 // number plate textures released, the vehicle txd removed
 // 0x7324c0
 void Func_7324c0() {
     if (gPlateCharset_cceee4) {
-        RwRasterUnlock(*(void**)gPlateCharset_cceee4);
+        RwRasterUnlock((RwRaster *)(*(void**)gPlateCharset_cceee4));
         gPlateCharsetPixels_ccef00 = 0;
-        RwTextureDestroy(gPlateCharset_cceee4);
+        RwTextureDestroy((RwTexture *)gPlateCharset_cceee4);
         gPlateCharset_cceee4 = 0;
     }
     for (int i = 0; i < 3; i++) {
         if ((&gPlateBack1_cceee8)[i]) {
-            RwTextureDestroy((&gPlateBack1_cceee8)[i]);
+            RwTextureDestroy((RwTexture *)((&gPlateBack1_cceee8)[i]));
             (&gPlateBack1_cceee8)[i] = 0;
         }
     }
@@ -2918,7 +2908,7 @@ bool Func_732970(const char* name, unsigned* out) {
 // draws the 8 plate characters (32 x 16 cells of the locked charset) into the raster
 // 0x732b00
 bool RenderPlateText_732b00(const char* text, char* charset, RwRaster* raster) {
-    unsigned char* dst = (unsigned char*)RwRasterLock(((char*)raster), 0, 5);
+    unsigned char* dst = (unsigned char*)RwRasterLock(raster, 0, 5);
     if (!dst || !gPlateCharsetPixels_ccef00)
         return false;
     int sstride = *(int*)(charset + 0x18), dstride = raster->stride;
@@ -2934,12 +2924,11 @@ bool RenderPlateText_732b00(const char* text, char* charset, RwRaster* raster) {
                 d[k] = src[k];
         dst += 0x20;
     }
-    RwRasterUnlock(((char*)raster));
+    RwRasterUnlock(raster);
     return true;
 }
 
 extern short gWeatherRegion;                            // 0xd0d064: current level
-void RpMaterialSetTexture_7823b0(void* mat, void* tex); // 0x7823b0
 // plate back texture by type (0xff: by level)
 // 0x732bd0
 void* SetPlateBack_732bd0(void* mat, unsigned char type) {
@@ -2947,18 +2936,14 @@ void* SetPlateBack_732bd0(void* mat, unsigned char type) {
         int level = gWeatherRegion;
         type = level == 1 ? 2 : (unsigned)(level - 3) <= 1;
     }
-    RpMaterialSetTexture_7823b0(mat, (&gPlateBack1_cceee8)[type]);
+    RpMaterialSetTexture((RpMaterial *)mat, (RwTexture *)((&gPlateBack1_cceee8)[type]));
     return mat;
 }
 
-void* RwRasterCreate(int w, int h, int d, int f); // 0x82fa80
 void RasterDestroy(void* r);                      // 0x82f870
-char* RwTextureCreate(void* r);                   // 0x828000
-void RwTextureSetName(void* t, const char* name); // 0x8280e0
 extern void* gRoadSignFont_ccef0c;                // 0xccef0c: "roadsignfont" texture (particle txd)
 extern void* gRoadSignFontPixels_ccef10;          // 0xccef10: its raster, locked for reading
 extern void* gRoadSignFontPalette_ccef14;         // 0xccef14: its palette, locked
-void RwRasterUnlockPalette(void* raster);    // 0x82f840
 // road sign font released (palette and raster unlocked first)
 // 0x732f00
 void Func_732f00() {
@@ -2966,22 +2951,21 @@ void Func_732f00() {
         void* raster = *(void**)gRoadSignFont_ccef0c;
         if (gRoadSignFontPalette_ccef14) {
             gRoadSignFontPalette_ccef14 = 0;
-            RwRasterUnlockPalette(raster);
+            RwRasterUnlockPalette((RwRaster *)raster);
         }
         if (gRoadSignFontPixels_ccef10) {
             gRoadSignFontPixels_ccef10 = 0;
-            RwRasterUnlock(raster);
+            RwRasterUnlock((RwRaster *)raster);
         }
-        RwTextureDestroy(gRoadSignFont_ccef0c);
+        RwTextureDestroy((RwTexture *)gRoadSignFont_ccef0c);
         gRoadSignFont_ccef0c = 0;
     }
 }
 
-void RpMaterialSetTexture_7823b0(void* mat, void* tex); // 0x7823b0
 // material callback: sets the texture
 // 0x732f80
 void* Func_732f80(void* material, void* texture) {
-    RpMaterialSetTexture_7823b0(material, texture);
+    RpMaterialSetTexture((RpMaterial *)material, (RwTexture *)texture);
     return material;
 }
 
@@ -2992,11 +2976,10 @@ void* SetRoadSignAlpha_732fa0(void* material, unsigned char alpha) {
 }
 
 void* SetRoadSignAlpha_732fa0(void* material, unsigned char alpha);                          // 0x732fa0
-void ForEachMaterial_734(void* geometry, void* (*callback)(void*, unsigned char), int data); // 0x780f80
 // atomic: every material's alpha
 // 0x732fc0
 char* Func_732fc0(RpAtomic* atomic, unsigned char alpha) {
-    ForEachMaterial_734(atomic->geometry, SetRoadSignAlpha_732fa0, alpha);
+    RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
     return (char*)atomic;
 }
 
@@ -3105,23 +3088,10 @@ void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y) {
     *y = cell >> 2;
 }
 
-void RpMaterialDestroy(void* material);                                                                          // 0x782210
-char* RpMaterialCreate();                                                                                        // 0x782180
-char* RpGeometryCreate_781280(int vertices, int triangles, int flags);                                           // 0x781280
-void RpGeometryDestroy(void* geometry);                                                                          // 0x7814b0
-void RpTriangleSetIndices(void* geometry, void* triangle, unsigned short a, unsigned short b, unsigned short c); // 0x780e80
-void RpTriangleSetMaterial(void* geometry, void* triangle, void* material);                                      // 0x780eb0
-void RpMorphTargetCalcSphere(void* target, float* sphere);                                                       // 0x7809f0
-void RpGeometryUnlock(void* geometry);                                                                    // 0x780ff0
-char* RpAtomicCreate();                                                                                          // 0x77e440
-void* RpAtomicSetGeometry_77e530(void* atomic, void* geometry, unsigned flags);                                  // 0x77e530
-void* RwFrameCreate_824c20();                                                                                    // 0x824c20
-void RwFrameSetIdentity(void* frame);                                                                            // 0x8258c0
-void RpAtomicSetFrame_780710(void* atomic, void* frame);                                                           // 0x780710
 
 // 0x7338b0
 bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const char* font, RwRaster* raster) {
-    char* pixels = static_cast<char*>(RwRasterLock(((char*)raster), 0, 5));
+    char* pixels = (char*)RwRasterLock(raster, 0, 5);
     if (!pixels || !gRoadSignFontPixels_ccef10)
         return false;
     int srcStride = *reinterpret_cast<const int*>(font + 0x18);
@@ -3139,22 +3109,22 @@ bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const char* font, Rw
             dst += dstStride;
         }
     }
-    RwRasterUnlock(((char*)raster));
+    RwRasterUnlock(raster);
     return true;
 }
 
 // 0x7339c0
 char* MakeRoadSignTexture_7339c0(const char* text, int count) {
-    RwRaster* raster = (RwRaster*)(static_cast<char*>(RwRasterCreate(count * 8, 16, 32, 0x504)));
+    RwRaster* raster = RwRasterCreate(count * 8, 16, 32, 0x504);
     if (!raster)
         return 0;
     const char* font = *static_cast<char**>(gRoadSignFont_ccef0c);
     if (font && CopyRoadSignGlyphs_7338b0(text, count, font, raster)) {
-        char* texture = RwTextureCreate(((char*)raster));
+        char* texture = (char *)(RwTextureCreate(raster));
         if (texture) {
             char name[11] = {};
             strncpy(name, text, 10);
-            RwTextureSetName(texture, name);
+            RwTextureSetName((RwTexture *)texture, name);
             texture[0x50] = 2;
             return texture;
         }
@@ -3164,7 +3134,6 @@ char* MakeRoadSignTexture_7339c0(const char* text, int count) {
 }
 
 char* MakeRoadSignTexture_7339c0(const char* text, int count);                        // 0x7339c0
-void RpGeometryForAllMaterials_733(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
 // atomic: a road sign texture for the text on every material
 // 0x733a80
 RpAtomic* Func_733a80(RpAtomic* atomic, const char* text, int count) {
@@ -3172,7 +3141,7 @@ RpAtomic* Func_733a80(RpAtomic* atomic, const char* text, int count) {
     char* texture = MakeRoadSignTexture_7339c0(text, count);
     if (!texture)
         return 0;
-    RpGeometryForAllMaterials_733(((void*)geometry), Func_732f80, texture);
+    RpGeometryForAllMaterials(geometry, (RpMaterialCallBack)Func_732f80, texture);
     return atomic;
 }
 
@@ -3184,7 +3153,7 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
     RpGeometry* geometry = 0;
     RpAtomic* atomic = 0;
     for (int i = 0; i < count; ++i) {
-        RpMaterial* material = (RpMaterial*)RpMaterialCreate();
+        RpMaterial* material = RpMaterialCreate();
         if (!material)
             goto fail;
         const unsigned colours[] = {0xffffffff, 0xff000000, 0xff808080, 0xff0000ff};
@@ -3192,14 +3161,14 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
         char* texture = MakeRoadSignTexture_7339c0(lines[i], characters);
         if (!texture)
             goto fail;
-        RpMaterialSetTexture_7823b0(material, texture);
-        RwTextureDestroy(texture);
+        RpMaterialSetTexture(material, (RwTexture *)texture);
+        RwTextureDestroy((RwTexture *)texture);
         materials[i] = (char*)material;
         float* surface = material->surfaceProps;
         surface[0] = surface[1] = 0.3f;
         surface[2] = 0.7f;
     }
-    geometry = (RpGeometry*)RpGeometryCreate_781280(count * 4, count * 2, 0x4e);
+    geometry = RpGeometryCreate(count * 4, count * 2, 0x4e);
     if (!geometry)
         goto fail;
     {
@@ -3222,39 +3191,39 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
             memcpy(uv + 2 * v, quadUv, sizeof quadUv);
             for (int j = 0; j < 4; ++j)
                 prelit[v + j] = 0xffffffff;
-            RpTriangleSetIndices(((char*)geometry), tris, v, v + 1, v + 2);
-            RpTriangleSetMaterial(((char*)geometry), tris, materials[i]);
-            RpTriangleSetIndices(((char*)geometry), tris + 8, v, v + 2, v + 3);
-            RpTriangleSetMaterial(((char*)geometry), tris + 8, materials[i]);
-            RpMaterialDestroy(materials[i]);
+            RpGeometryTriangleSetVertexIndices((const RpGeometry *)geometry, (RpTriangle *)tris, v, v + 1, v + 2);
+            RpGeometryTriangleSetMaterial(geometry, (RpTriangle *)tris, (RpMaterial *)(materials[i]));
+            RpGeometryTriangleSetVertexIndices((const RpGeometry *)geometry, (RpTriangle *)(tris + 8), v, v + 2, v + 3);
+            RpGeometryTriangleSetMaterial(geometry, (RpTriangle *)(tris + 8), (RpMaterial *)(materials[i]));
+            RpMaterialDestroy((RpMaterial *)(materials[i]));
             materials[i] = 0;
             tris += 16;
         }
         float sphere[4];
-        RpMorphTargetCalcSphere(target, sphere);
+        RpMorphTargetCalcBoundingSphere(target, (RwSphere *)sphere);
         memcpy(target->boundingSphere, sphere, sizeof sphere);
     }
-    RpGeometryUnlock(((char*)geometry));
-    atomic = (RpAtomic*)RpAtomicCreate();
-    if (!atomic || !RpAtomicSetGeometry_77e530(((char*)atomic), ((char*)geometry), 0))
+    RpGeometryUnlock(geometry);
+    atomic = RpAtomicCreate();
+    if (!atomic || !RpAtomicSetGeometry(atomic, geometry, 0))
         goto fail;
-    RpGeometryDestroy(((char*)geometry));
+    RpGeometryDestroy(geometry);
     ((char*)atomic)[2] = 4;
     {
-        void* frame = RwFrameCreate_824c20();
-        RwFrameSetIdentity(frame);
-        RpAtomicSetFrame_780710(((char*)atomic), frame);
+        void* frame = RwFrameCreate();
+        RwFrameSetIdentity((RwFrame *)frame);
+        RpAtomicSetFrame(atomic, (RwFrame *)frame);
     }
     return atomic;
 
 fail:
     for (int i = 0; i < 4; ++i)
         if (materials[i])
-            RpMaterialDestroy(materials[i]);
+            RpMaterialDestroy((RpMaterial *)(materials[i]));
     if (geometry)
-        RpGeometryDestroy(((char*)geometry));
+        RpGeometryDestroy(geometry);
     if (atomic)
-        RpAtomicDestroy(((char*)atomic));
+        RpAtomicDestroy(atomic);
     return 0;
 }
 
@@ -3270,7 +3239,6 @@ RpAtomic* Func_7340b0(float w, float h, unsigned short count, void* a, void* b, 
 extern double gRoadSignFarSq_8bdce0;                                                         // 0x8bdce0
 extern double gRoadSignNearSq_8a2b78;                                                        // 0x8a2b78
 extern double gRoadSignFadeSq_8bdcd8;                                                        // 0x8bdcd8
-void ForEachMaterial_734(void* geometry, void* (*callback)(void*, unsigned char), int data); // 0x780f80
 
 // 0x734130
 void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
@@ -3289,7 +3257,7 @@ void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(100));
         alpha = 255;
     }
-    ForEachMaterial_734(reinterpret_cast<RpAtomic*>(rw)->geometry, SetRoadSignAlpha_732fa0, alpha);
+    RpGeometryForAllMaterials(reinterpret_cast<RpAtomic*>(rw)->geometry, (RpMaterialCallBack)SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
     reinterpret_cast<void* (*)(void*)>(reinterpret_cast<RpAtomic*>(rw)->renderCallBack)(((void*)atomic));
     return (void*)atomic;
 }
@@ -3297,7 +3265,7 @@ void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
 // a 64 x 16 plate texture with the text
 // 0x732c10
 char* CreatePlateTexture(const char* text) {
-    RwRaster* r = (RwRaster*)RwRasterCreate(0x40, 0x10, 0x20, 0x604);
+    RwRaster* r = RwRasterCreate(0x40, 0x10, 0x20, 0x604);
     if (!r)
         return 0;
     if (!*(void**)gPlateCharset_cceee4) {
@@ -3308,18 +3276,16 @@ char* CreatePlateTexture(const char* text) {
         RasterDestroy(((char*)r));
         return 0;
     }
-    char* t = RwTextureCreate(((char*)r));
+    char* t = (char *)(RwTextureCreate((r)));
     if (!t)
         return 0;
-    RwTextureSetName(t, text);
+    RwTextureSetName((RwTexture *)t, text);
     t[0x50] = 1;
     return t;
 }
 
 extern void* gPlateMaterial_ccef04;                                                        // 0xccef04
 extern unsigned char gPlateType_ccef08;                                                    // 0xccef08
-void RpGeometryForAllMaterials_732(void* geo, void* (*cb)(char**, void*), void* data);     // 0x780f80
-void RpClumpForAllAtomics(void* c, void* (*cb)(char*, void*), void* data);          // 0x77e360
 bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial); // 0x761c50
 
 // 0x732c90
@@ -3342,7 +3308,7 @@ void* ReplacePlateMaterialCB_732c90(char** material, void* geometry) {
 // 0x732d00
 void* ReplacePlateAtomicCB_732d00(char* atomic, void*) {
     RpGeometry* geometry = ((RpAtomic*)atomic)->geometry;
-    RpGeometryForAllMaterials_732(((void*)geometry), ReplacePlateMaterialCB_732c90, ((void*)geometry));
+    RpGeometryForAllMaterials(geometry, (RpMaterialCallBack)ReplacePlateMaterialCB_732c90, ((void*)geometry));
     return atomic;
 }
 
@@ -3352,7 +3318,7 @@ bool ReplaceClumpPlates_732d20(RwObject* clump, void* material, unsigned char ty
         return false;
     gPlateType_ccef08 = type;
     gPlateMaterial_ccef04 = material;
-    RpClumpForAllAtomics(((void*)clump), ReplacePlateAtomicCB_732d00, 0);
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)ReplacePlateAtomicCB_732d00, 0);
     return true;
 }
 
@@ -3363,8 +3329,8 @@ void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type) {
     char* t = CreatePlateTexture(text);
     if (!t)
         return 0;
-    RpMaterialSetTexture_7823b0(mat, t);
-    RwTextureDestroy(t);
+    RpMaterialSetTexture((RpMaterial *)mat, (RwTexture *)t);
+    RwTextureDestroy((RwTexture *)t);
     return mat;
 }
 // "carplate" materials get the text, "carpback" the plate back
@@ -3383,7 +3349,7 @@ void* SetupPlateMaterialCB_732db0(char** mat, void* text) {
 }
 // 0x732e30
 void* SetupPlateAtomicCB_732e30(char* atomic, void* text) {
-    RpGeometryForAllMaterials_732(((RpAtomic*)atomic)->geometry, SetupPlateMaterialCB_732db0, text);
+    RpGeometryForAllMaterials(((RpAtomic*)atomic)->geometry, (RpMaterialCallBack)SetupPlateMaterialCB_732db0, text);
     return atomic;
 }
 // the plate material of the clump (after setting text and plate backs)
@@ -3391,7 +3357,7 @@ void* SetupPlateAtomicCB_732e30(char* atomic, void* text) {
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type) {
     gPlateType_ccef08 = type;
     gPlateMaterial_ccef04 = 0;
-    RpClumpForAllAtomics(clump, SetupPlateAtomicCB_732e30, (void*)text);
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)SetupPlateAtomicCB_732e30, (void*)text);
     return gPlateMaterial_ccef04;
 }
 
@@ -3403,7 +3369,7 @@ bool Func_732ea0() {
     gRoadSignFont_ccef0c = RwTextureRead("roadsignfont", 0);
     *(short*)((char*)gRoadSignFont_ccef0c + 0x50) = 0x3301;
     PopCurrentTxd();
-    gRoadSignFontPixels_ccef10 = RwRasterLock(*(void**)gRoadSignFont_ccef0c, 0, 2);
+    gRoadSignFontPixels_ccef10 = RwRasterLock((RwRaster *)(*(void**)gRoadSignFont_ccef0c), 0, 2);
     return true;
 }
 

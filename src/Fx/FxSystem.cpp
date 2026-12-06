@@ -8,16 +8,11 @@
 #include "AESound.h"
 #include "FxManager.h"
 #include "AEAudioPlatform.h"
-void RwFree(int);                                                   // 0x778680
-void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
+#include "rw_api.h"
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
 int GetAnimHierarchyFromSkinClump(int);  // 0x761890
-int RpHAnimIDGetIndex(int, int);         // 0x7f99a0
-int RpHAnimHierarchyGetMatrixArray(int); // 0x7f9920
-int RwMalloc(int, int);               // 0x778660
 class CFxManager;
 extern CFxMemoryPool g_b126fc;           // 0xb126fc (the effects pool, gFxManager.m_pool)
-int RwMatrixUpdate_8260c0(RwMatrix_fx*); // 0x8260c0
 
 // 0x4b1560
 void FxPrim_c::Func_4b1560(char a0) { m_enabled = a0; }
@@ -33,11 +28,11 @@ int Func_4b1590(int a0, int a1) {
     if (!a1) {
         return (intptr_t)g_b126fc.GetMem(a0, 4);
     }
-    return RwMalloc(a0, 0);
+    return (int)(intptr_t)(RwMalloc(a0, 0));
 }
 
 // 0x4b15c0
-void Func_4b15c0(int a0) { RwFree(a0); }
+void Func_4b15c0(int a0) { RwFree((void *)(intptr_t)a0); }
 
 // 0x4b15d0
 bool CFxSphere::IsCollision(CFxSphere* s) {
@@ -115,7 +110,6 @@ void CFxSystemBP::SetBoundingSphere(CVector* centre, float radius) {
     }
 }
 
-int RwMatrixDestroy(RwMatrix_fx* m); // 0x827260
 // 0x4b1880
 CFxSystem::~CFxSystem() {
     m_bp = 0;
@@ -169,8 +163,8 @@ void CFxSystem::Kill() {
 // 0x4b1a50
 void CFxSystem::Func_4b1a50(CPed* ped, int a1) {
     int r0 = GetAnimHierarchyFromSkinClump((intptr_t)((CEntity*)ped)->m_rwObject);
-    int r1 = RpHAnimIDGetIndex(r0, a1);
-    m_parent = (RwMatrix_fx*)(RpHAnimHierarchyGetMatrixArray(r0) + (r1 << 6));
+    int r1 = RpHAnimIDGetIndex((RpHAnimHierarchy *)(intptr_t)r0, a1);
+    m_parent = (RwMatrix_fx*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)(intptr_t)r0)) + (r1 << 6));
 }
 
 // one particle in every enabled prim; at low quality only every other (or every fourth) one
@@ -211,7 +205,7 @@ int CFxSystem::Func_4b1ca0(CVector* p0) {
     m_local.pos.x = p0->x;
     m_local.pos.y = p0->y;
     m_local.pos.z = p0->z;
-    return RwMatrixUpdate_8260c0(&m_local);
+    return (int)(intptr_t)(RwMatrixUpdate(&m_local));
 }
 
 // 0x4b1cd0
@@ -219,7 +213,7 @@ int CFxSystem::Func_4b1cd0(CVector* p0) {
     m_local.pos.x = p0->x + m_local.pos.x;
     m_local.pos.y = p0->y + m_local.pos.y;
     m_local.pos.z = p0->z + m_local.pos.z;
-    return RwMatrixUpdate_8260c0(&m_local);
+    return (int)(intptr_t)(RwMatrixUpdate(&m_local));
 }
 
 // 0x4b1d00
@@ -296,7 +290,6 @@ int CFxSystem::GetPlayStatus() { return (signed char)m_playStatus; } // the orig
 // 0x4b1fc0
 void CFxSystem::SetLocalParticles(bool v) { field_62_b1 = v; }
 
-void RwV3dTransformPoints(CVector* out, CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
 // 0x4b21b0
 bool CFxSystem::GetBoundingSphereWld(CFxSphere* out) {
     if (!m_sphere)
@@ -483,7 +476,6 @@ void CFxSystem::Func_4b22f0() {
 // 0x4b1570
 void CAEAudioEntity::Func_4b1570() { this->~CAEAudioEntity(); }
 
-void* RwMatrixCreate(); // 0x827290
 
 // 0x4b1d80
 void CFxSystem::Func_4b1d80(float m) { m_timeMult = (short)(unsigned int)(m * 1000.0); } // unsigned target: inline fistp
@@ -491,7 +483,7 @@ void CFxSystem::Func_4b1d80(float m) { m_timeMult = (short)(unsigned int)(m * 10
 // 0x4b1f40
 void CFxSystem::Func_4b1f40() {
     RwMatrix* old = m_parent;
-    m_parent = (RwMatrix_fx*)RwMatrixCreate();
+    m_parent = RwMatrixCreate();
     memcpy(m_parent, ((void*)old), 0x40);
     m_ownsParent = 1;
 }

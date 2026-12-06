@@ -24,17 +24,15 @@
 #include "FrameSearch.h"
 #include "VehicleUpgradeName.h"
 #include "ModelStores.h"
+#include "rw_api.h"
 void CompareName(int);                 // 0x8559f4
 extern float g_bfc538;                 // 0xbfc538
-void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
 void AddTxdRef(int);                   // 0x766060
-void RpClumpForAllAtomics(int, int, int);       // 0x77e360
 int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
 void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
 void SetAtomicRenderCB(int, int);      // 0x766fb0
-int RwFrameForAllChildren(int, int, int);        // 0x8255d0
 
 int IsBuildingAtomic(RpAtomic* atomic);       // 0x5f3a10
 void SetupBuildingAtomic(RpAtomic* atomic);   // 0x5f39d0
@@ -43,9 +41,6 @@ int SetupMatFxAtomic(RpAtomic* atomic);             // 0x5f18f0
 int SetupMatFxAtomic(RpAtomic* atomic, int unused); // 0x5f18f0
 void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 unsigned HashKeyUpper(const char* s); // 0x54d090
-char* RpAtomicClone(char* a);                   // 0x77e650
-char* RwFrameCreate_824c20();                   // 0x824c20
-void RpAtomicSetFrame_780710(char* a, char* f); // 0x780710
 // the day/night twin (name with _nt <-> _dy): links this one to it and returns its time info
 // 0x4ce780
 CTimeInfo* CTimeInfo::FindOtherTimeModel(const char* name) {
@@ -150,7 +145,7 @@ int Fn_lit(int a0, int a1) {
 
 void* FillFrameArrayCB_4cf3f0(void* frame, void* table); // 0x4cf3f0
 // 0x4cf4a0
-int BikeClumpNodes(CModelInfoSlot* p0, int a1) { return RwFrameForAllChildren(p0->field_4, (intptr_t)FillFrameArrayCB_4cf3f0, a1); }
+int BikeClumpNodes(CModelInfoSlot* p0, int a1) { return (int)(intptr_t)(RwFrameForAllChildren((RwFrame *)(intptr_t)p0->field_4, (RwFrameCallBack)((intptr_t)FillFrameArrayCB_4cf3f0), (void *)(intptr_t)a1)); }
 
 // 0x4cf540
 void CBaseModelInfo::Func_4cf540(float a0) { m_fDrawDistance = a0; }
@@ -309,7 +304,7 @@ void CPedModelInfo::SetClump(int a0) {
     if (!m_pHitColModel) {
         CreateHitColModelSkinned((void*)(intptr_t)a0);
     }
-    RpClumpForAllAtomics((intptr_t)m_pRwObject, (intptr_t)Fn_lit, (intptr_t)Fn_lit_767db0);
+    RpClumpForAllAtomics((RpClump *)((intptr_t)m_pRwObject), (RpAtomicCallBack)((intptr_t)Fn_lit), (void *)((intptr_t)Fn_lit_767db0));
     GetAnimHierarchyFromClump(a0);
 }
 
@@ -578,10 +573,8 @@ CColModel* CClumpModelInfo::GetBoundingBox() { return this->m_pColModel; }
 // 0x4cf7a0
 int CClumpModelInfo::GetAnimFileIndex() { return this->m_nAnimFileIndex; }
 
-void RpSkinAtomicSetHAnimHierarchy(void* atomic, void* h); // 0x7fbd30
 void* GetAnimHierarchyFromFrame(void* frame);              // 0x761900
 RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                  // 0x7616f0 (the atomic carrying the 2d effects)
-void RpClumpDestroy(void* c);                              // 0x77eb00
 // destroys the clump (its 2d effects leave the count +0xd), drops the txd / anim block refs and,
 // with flag 0x800, the collision
 // 0x4ceea0
@@ -594,7 +587,7 @@ void CClumpModelInfo::DeleteRwObject() {
         int* fx = *(int**)(g_cc60d0 + (intptr_t)a->geometry);
         this->m_n2dfxCount -= fx ? *fx : 0;
     }
-    RpClumpDestroy(clump);
+    RpClumpDestroy((RpClump *)clump);
     clump = 0;
     RemoveTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
@@ -607,20 +600,17 @@ void CClumpModelInfo::DeleteRwObject() {
 // 0x4cef30
 void* SetAtomicHierarchyCB_4cef30(char* atomic, void* h) {
     if (h) {
-        RpSkinAtomicSetHAnimHierarchy(atomic, h);
+        RpSkinAtomicSetHAnimHierarchy((RpAtomic *)atomic, (RpHAnimHierarchy *)h);
         return 0;
     }
-    RpSkinAtomicSetHAnimHierarchy(atomic, GetAnimHierarchyFromFrame(((RpAtomic*)atomic)->parent));
+    RpSkinAtomicSetHAnimHierarchy((RpAtomic *)atomic, (RpHAnimHierarchy *)(GetAnimHierarchyFromFrame(((RpAtomic*)atomic)->parent)));
     return atomic;
 }
 
 RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                                       // 0x7616f0
 void* GetFirstAtomic(void* clump);                                         // 0x761690
 void* GetAnimHierarchyFromClump(void* clump);                              // 0x761960
-void* RpSkinGeometryGetSkin(void* geo);                                         // 0x7fbd60
-float* RpSkinGetVertexBoneWeights(void* skin);                                  // 0x7fc000
 void SetClumpModelInfo(RpClump* clump, void* mi);                                  // 0x767fb0
-void RpClumpForAllAtomics_4cef(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
 int Func_4cef70(int a0);                                                        // 0x4cef70
 // takes the clump: 2d effect count follows its effect atomic, model info / txd / anim block refs,
 // atomic setup; skinned peds get one hierarchy (bounding sphere * 1.2, bone weights normalised)
@@ -641,23 +631,23 @@ void CClumpModelInfo::SetClump(int clumpArg) {
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
         CAnimManager::AddAnimBlockRef(GetAnimFileIndex());
-    RpClumpForAllAtomics_4cef((void*)clumpArg, (void* (*)(char*, void*))Func_4cef70, this);
+    RpClumpForAllAtomics((RpClump *)((void*)clumpArg), (RpAtomicCallBack)((void* (*)(char*, void*))Func_4cef70), this);
     a = (RpAtomic*)GetFirstAtomic((void*)clumpArg);
     if (!a || !RpSkinGeometryGetSkin(a->geometry))
         return;
     if (this->m_nFlags & 0x200) {
-        RpClumpForAllAtomics_4cef((void*)clumpArg, SetAtomicHierarchyCB_4cef30, 0);
+        RpClumpForAllAtomics((RpClump *)((void*)clumpArg), (RpAtomicCallBack)SetAtomicHierarchyCB_4cef30, 0);
         return;
     }
     RpGeometry* geo = ((RpAtomic*)GetFirstAtomic((void*)clumpArg))->geometry;
     RpMorphTarget* morph = geo->morphTarget;
     morph->boundingSphere[3] = (float)(morph->boundingSphere[3] * 1.2000000476837158);
     int* h = (int*)GetAnimHierarchyFromClump((void*)clumpArg);
-    RpClumpForAllAtomics_4cef((void*)clumpArg, SetAtomicHierarchyCB_4cef30, h);
+    RpClumpForAllAtomics((RpClump *)((void*)clumpArg), (RpAtomicCallBack)SetAtomicHierarchyCB_4cef30, h);
     geo = ((RpAtomic*)GetFirstAtomic((void*)clumpArg))->geometry;
     void* skin = RpSkinGeometryGetSkin(geo);
     for (int i = 0; i < geo->numVertices; i++) {
-        float* w = RpSkinGetVertexBoneWeights(skin) + i * 4;
+        float* w = ((float*)RpSkinGetVertexBoneWeights((RpSkin *)skin)) + i * 4;
         float sum = w[0] + w[1] + w[2] + w[3];
         w[0] /= sum;
         w[1] /= sum;
@@ -670,7 +660,6 @@ void CClumpModelInfo::SetClump(int clumpArg) {
 int GetFrameHierarchyId(void* frame);                                           // 0x767110
 void SetFrameHierarchyId(void* frame, int id);                                  // 0x7670f0
 const char* GetFrameNodeName(void* frame);                                      // 0x763c00
-void RwFrameForAllChildren_4cf(void* f, void* (*cb)(void*, void*), void* data); // 0x8255d0
 // searches the frame tree (frames without an id yet) for the frame named data[0], stored in data[1]
 // 0x4cf350
 void* FindFrameByNameCB(void* frame, void* data) {
@@ -683,7 +672,7 @@ void* FindFrameByNameCB(void* frame, void* data) {
             return 0;
         }
     }
-    RwFrameForAllChildren_4cf(frame, FindFrameByNameCB, data);
+    RwFrameForAllChildren((RwFrame *)frame, (RwFrameCallBack)FindFrameByNameCB, data);
     return d[1] ? 0 : frame;
 }
 // fills table[id] with every frame that has an id
@@ -692,7 +681,7 @@ void* FillFrameArrayCB_4cf3f0(void* frame, void* table) {
     int id = GetFrameHierarchyId(frame);
     if (id > 0)
         ((void**)table)[id] = frame;
-    RwFrameForAllChildren_4cf(frame, FillFrameArrayCB_4cf3f0, table);
+    RwFrameForAllChildren((RwFrame *)frame, (RwFrameCallBack)FillFrameArrayCB_4cf3f0, table);
     return frame;
 }
 // gives the named frames of the clump (m_pRwObject) their ids (entries with flag 1 skipped); the table is
@@ -704,7 +693,7 @@ void CClumpModelInfo::SetFrameIds(void* table) {
         if (t[i].m_dwFlags & 1)
             continue;
         void* d[2] = {(void*)t[i].m_pName, 0};
-        RwFrameForAllChildren_4cf(((RpClump*)m_pRwObject)->object.parent, FindFrameByNameCB, d);
+        RwFrameForAllChildren(((RpClump*)m_pRwObject)->object.parent, (RwFrameCallBack)FindFrameByNameCB, d);
         if (d[1])
             SetFrameHierarchyId(d[1], t[i].m_dwHierarchyId);
     }
@@ -715,11 +704,6 @@ extern PedHitSphere gPedHitSpheres_9162f4[12]; // 0x9162f4
 extern float* gTmpMatrixA;                         // 0xbffbf0
 extern float* gTmpMatrixB;                          // 0xbffbf4
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
-void* RwMatrixInvert(float* out, const float* m);                                  // 0x826890
-int RpHAnimIDGetIndex(void* h, int id);                                            // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* h);                                     // 0x7f9920
-void RwMatrixTransform(float* m, const void* t, int combine);                      // 0x826dc0
-void RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m); // 0x8225a0
 // the ped's hit col model: one sphere per hit bone, positioned from the skinned pose of the clump
 // 0x4d1040
 void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
@@ -728,16 +712,16 @@ void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
     float* inv = gTmpMatrixA;
     float* m = gTmpMatrixB;
     col->AllocateData(0xc, 0, 0, 0, 0, false);
-    RwMatrixInvert(inv, (const float*)&((RpClump*)clump)->object.parent->modelling); // the unit's RW declarations take float* (rw_api.h conflicts with them)
+    RwMatrixInvert((RwMatrix *)inv, (const RwMatrix *)((const float*)&((RpClump*)clump)->object.parent->modelling)); // the unit's RW declarations take float* (rw_api.h conflicts with them)
     char* s = *(char**)(*(char**)&col->m_pColData + 8); // sic: ->m_pColData->m_pSpheres needs ColData.h, which loses 0x4d04f0 (MATCH LOST)
     for (int i = 0; i < 12; i++, s += 0x14) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
         for (int k = 0; k < 16; k++)
             m[k] = inv[k];
-        int idx = RpHAnimIDGetIndex(h, e.bone);
-        RwMatrixTransform(m, RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40, 1);
-        RwV3dTransformPoints(&p, &p, 1, m);
+        int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, e.bone);
+        RwMatrixTransform((RwMatrix *)m, (const RwMatrix *)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + idx * 0x40), (RwOpCombineType)1);
+        RwV3dTransformPoints(&p, &p, 1, (const RwMatrix *)m);
         *(CVector*)s = p;
         *(float*)(s + 0xc) = e.radius;
         s[0x10] = 0x3e;
@@ -764,23 +748,23 @@ char* CPedModelInfo::AnimatePedColModelSkinned(RpClump* clump) {
     float* inverse = gTmpMatrixA;
     float* combined = gTmpMatrixB;
     RwFrame* frame = clump->object.parent;
-    RwMatrixInvert(inverse, (const float*)&frame->modelling);
+    RwMatrixInvert((RwMatrix *)inverse, (const RwMatrix *)((const float*)&frame->modelling));
     for (int i = 0; i < 12; ++i) {
         const PedHitSphere& sphere = gPedHitSpheres_9162f4[i];
         CVector point = {sphere.x, sphere.y, sphere.z};
         for (int k = 0; k < 16; ++k)
             combined[k] = inverse[k];
-        int index = RpHAnimIDGetIndex(hierarchy, sphere.bone);
-        RwMatrixTransform(combined, RpHAnimHierarchyGetMatrixArray(hierarchy) + index * 0x40, 1);
-        RwV3dTransformPoints(&point, &point, 1, combined);
+        int index = RpHAnimIDGetIndex((RpHAnimHierarchy *)hierarchy, sphere.bone);
+        RwMatrixTransform((RwMatrix *)combined, (const RwMatrix *)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy)) + index * 0x40), (RwOpCombineType)1);
+        RwV3dTransformPoints(&point, &point, 1, (const RwMatrix *)combined);
         *reinterpret_cast<CVector*>(spheres + i * 0x14) = point;
     }
     CVector centre = {0.0f, 0.0f, 0.0f};
     for (int k = 0; k < 16; ++k)
         combined[k] = inverse[k];
-    int spine = RpHAnimIDGetIndex(hierarchy, 3);
-    RwMatrixTransform(combined, RpHAnimHierarchyGetMatrixArray(hierarchy) + spine * 0x40, 1);
-    RwV3dTransformPoints(&centre, &centre, 1, combined);
+    int spine = RpHAnimIDGetIndex((RpHAnimHierarchy *)hierarchy, 3);
+    RwMatrixTransform((RwMatrix *)combined, (const RwMatrix *)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy)) + spine * 0x40), (RwOpCombineType)1);
+    RwV3dTransformPoints(&centre, &centre, 1, (const RwMatrix *)combined);
     reinterpret_cast<CColSphere*>((char*)col + 0x18)->Set(1.5f, centre);
     const CVector extent = {1.2f, 1.2f, 1.2f};
     {
@@ -801,13 +785,13 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(RwObject* clump) {
     for (int i = 0; i < 12; i++) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
-        int idx = RpHAnimIDGetIndex(h, e.bone);
-        RwV3dTransformPoints(&p, &p, 1, (float*)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40));
+        int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, e.bone);
+        RwV3dTransformPoints(&p, &p, 1, (const RwMatrix *)((float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + idx * 0x40)));
         *(CVector*)(*(char**)(data + 8) + i * 0x14) = p;
     }
     CVector c = {0.0f, 0.0f, 0.0f};
-    int idx = RpHAnimIDGetIndex(h, 3);
-    RwV3dTransformPoints(&c, &c, 1, (float*)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40));
+    int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, 3);
+    RwV3dTransformPoints(&c, &c, 1, (const RwMatrix *)((float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + idx * 0x40)));
     (&m_pHitColModel->m_boundSphere)->Set(1.5f, c);
     CVector mx = {(float)(c.x + 1.2000000476837158), (float)(c.y + 1.2000000476837158), (float)(c.z + 1.2000000476837158)};
     CVector mn = {(float)(c.x - 1.2000000476837158), (float)(c.y - 1.2000000476837158), (float)(c.z - 1.2000000476837158)};
@@ -823,13 +807,11 @@ void* FindFrameByIdCB(void* frame, void* data) {
         d[1] = frame;
         return 0;
     }
-    RwFrameForAllChildren_4cf(frame, FindFrameByIdCB, data);
+    RwFrameForAllChildren((RwFrame *)frame, (RwFrameCallBack)FindFrameByIdCB, data);
     return d[1] ? 0 : frame;
 }
 
-void* RpClumpClone_4cf1(void* c);                                     // 0x77e760
 void* CreateRtAnimation(void* hanim);                                 // 0x4e0290
-void RtAnimInterpolatorSetCurrentAnim_4cf1(void* interp, void* anim); // 0x801db0
 void InitClumpAnimData(RwObject* clump);                                  // 0x4e0da0
 // a clone of the clump: skinned ones get their own hierarchy and RW animation; animated models
 // (flag 0x100) start their anim
@@ -839,12 +821,12 @@ char* CClumpModelInfo::CreateInstance() {
     if (!this->m_pRwObject)
         return 0;
     AddRef();
-    RwObject* c = (RwObject*)RpClumpClone_4cf1(this->m_pRwObject);
+    RwObject* c = (RwObject*)RpClumpClone((RpClump *)this->m_pRwObject);
     RpAtomic* a = (RpAtomic*)GetFirstAtomic(((char*)c));
     if (a && RpSkinGeometryGetSkin(a->geometry) && !(this->m_nFlags & 0x200)) {
         int* h = (int*)GetAnimHierarchyFromClump(((char*)c));
-        RpClumpForAllAtomics_4cef(((char*)c), SetAtomicHierarchyCB_4cef30, h);
-        RtAnimInterpolatorSetCurrentAnim_4cf1((void*)h[8], CreateRtAnimation(h));
+        RpClumpForAllAtomics((RpClump *)c, (RpAtomicCallBack)SetAtomicHierarchyCB_4cef30, h);
+        RtAnimInterpolatorSetCurrentAnim((RtAnimInterpolator *)((void*)h[8]), (RtAnimAnimation *)(CreateRtAnimation(h)));
         *h = 0x3000;
     }
     if (this->m_nFlags & 0x100) {
@@ -867,7 +849,7 @@ void* FindFrameByNameAnyCB_4cf300(void* frame, void* data) {
         d[1] = frame;
         return 0;
     }
-    RwFrameForAllChildren_4cf(frame, FindFrameByNameAnyCB_4cf300, data);
+    RwFrameForAllChildren((RwFrame *)frame, (RwFrameCallBack)FindFrameByNameAnyCB_4cf300, data);
     return d[1] ? 0 : frame;
 }
 // the frame with id under the clump's frame (callback 0x4cf3b0)
@@ -876,14 +858,14 @@ RwFrame* GetFrameById(void* clump, int id) {
     FrameSearch s;
     s.id = id;
     s.found = 0;
-    RwFrameForAllChildren_4cf(((RpClump*)clump)->object.parent, FindFrameByIdCB, &s);
+    RwFrameForAllChildren(((RpClump*)clump)->object.parent, (RwFrameCallBack)FindFrameByIdCB, &s);
     return (RwFrame*)s.found;
 }
 
 // 0x4cf460
 void* GetFrameFromName(char* clump, const char* name) {
     void* d[2] = {(void*)name, 0};
-    RwFrameForAllChildren_4cf(((RpClump*)clump)->object.parent, FindFrameByNameAnyCB_4cf300, d);
+    RwFrameForAllChildren(((RpClump*)clump)->object.parent, (RwFrameCallBack)FindFrameByNameAnyCB_4cf300, d);
     return d[1];
 }
 
@@ -894,8 +876,6 @@ extern float g_916104; // 0x916104
 // 0x899af0 target: ??__Eg_b1280c@@YAXXZ
 float g_b1280c = g_916104 * 10.0; // 0xb1280c
 
-int RpAtomicDestroy(void* atomic); // 0x77e5b0
-int RwFrameDestroy(void* frame);   // 0x824db0
 
 // 0x4ce3e0
 void CAtomicModelInfo::DeleteRwObject() {
@@ -905,8 +885,8 @@ void CAtomicModelInfo::DeleteRwObject() {
     int* effects = *(int**)(g_cc60d0 + (intptr_t)((RpAtomic*)atomic)->geometry);
     m_n2dfxCount -= effects ? *effects : 0;
     RwFrame* frame = ((RpAtomic*)atomic)->parent;
-    RpAtomicSetFrame_780710(atomic, 0);
-    RpAtomicDestroy(atomic);
+    RpAtomicSetFrame((RpAtomic *)atomic, 0);
+    RpAtomicDestroy((RpAtomic *)atomic);
     RwFrameDestroy(frame);
     atomic = 0;
     RemoveTexDictionaryRef();
@@ -922,10 +902,10 @@ RpClump* CDamageAtomicModelInfo::CreateInstanceMat(int matrix) {
     if (gCreatingDamaged) {
         if (!m_pDamagedAtomic)
             return 0;
-        RpClump* a = (RpClump*)RpAtomicClone(m_pDamagedAtomic);
-        char* f = RwFrameCreate_824c20();
+        RpClump* a = (RpClump*)RpAtomicClone((RpAtomic *)m_pDamagedAtomic);
+        char* f = (char *)(RwFrameCreate());
         memcpy(f + 0x10, (void*)matrix, 0x40);
-        RpAtomicSetFrame_780710(((char*)a), f);
+        RpAtomicSetFrame((RpAtomic *)a, (RwFrame *)f);
         return a;
     }
     return CAtomicModelInfo::CreateInstanceMat(matrix);
@@ -937,8 +917,8 @@ char* CDamageAtomicModelInfo::CreateInstance() {
         return CAtomicModelInfo::CreateInstance();
     if (!m_pDamagedAtomic)
         return 0;
-    char* a = RpAtomicClone(m_pDamagedAtomic);
-    RpAtomicSetFrame_780710(a, RwFrameCreate_824c20());
+    char* a = (char *)(RpAtomicClone((RpAtomic *)m_pDamagedAtomic));
+    RpAtomicSetFrame((RpAtomic *)a, RwFrameCreate());
     return a;
 }
 
@@ -947,7 +927,7 @@ void CDamageAtomicModelInfo::DeleteRwObject() {
     RpAtomic* a = (RpAtomic*)m_pDamagedAtomic;
     if (a) {
         RwFrame* frame = a->parent;
-        RpAtomicDestroy(((char*)a));
+        RpAtomicDestroy(a);
         RwFrameDestroy(frame);
         m_pDamagedAtomic = 0;
     }
@@ -972,24 +952,22 @@ void DestroyAtomicAndFrame_4cf5c0(RpAtomic* atomic) {
     if (atomic) {
         RwFrame* frame = atomic->parent;
         if (frame) {
-            RpAtomicSetFrame_780710(((char*)atomic), 0);
+            RpAtomicSetFrame(atomic, 0);
             RwFrameDestroy(frame);
         }
-        RpAtomicDestroy(((char*)atomic));
+        RpAtomicDestroy(atomic);
     }
 }
 
-void RwTextureDestroy(void* t); // 0x828060
-void RwFree(void* p);           // 0x778680
 // 0x4cf830
 void C2dEffect::Shutdown_4cf830() {
     if (type == 0) {
         if (u.light.coronaTex) {
-            RwTextureDestroy(u.light.coronaTex);
+            RwTextureDestroy((RwTexture *)u.light.coronaTex);
             u.light.coronaTex = 0;
         }
         if (u.light.shadowTex) {
-            RwTextureDestroy(u.light.shadowTex);
+            RwTextureDestroy((RwTexture *)u.light.shadowTex);
             u.light.shadowTex = 0;
         }
     } else if (type == 7) {
@@ -1164,17 +1142,15 @@ void* CollectObjectCB_4d0f20(void* object, void*** data) {
     return object;
 }
 
-void* RpClumpRemoveAtomic(void* clump, void* a); // 0x77ecb0
-void RpClumpAddAtomic(void* c, void* a);         // 0x77ec80
 // rw callback: the next atomic of the list *data takes this atomic's frame and clump
 // 0x4d0f40
 void* SwapAtomicCB_4d0f40(RpAtomic* atomic, char*** data) {
     RpClump* clump = atomic->clump;
     char* other = **data;
     RpClump* otherClump = ((RpAtomic*)other)->clump;
-    RpAtomicSetFrame_780710(other, (char*)(atomic)->parent);
-    RpClumpRemoveAtomic(otherClump, other);
-    RpClumpAddAtomic(clump, other);
+    RpAtomicSetFrame((RpAtomic *)other, ((atomic)->parent));
+    RpClumpRemoveAtomic(otherClump, (RpAtomic *)other);
+    RpClumpAddAtomic(clump, (RpAtomic *)other);
     (*data)++;
     return (char*)atomic;
 }
@@ -1187,6 +1163,6 @@ void* FindFrameByNameCB_4d0fa0(void* frame, void* d) {
         data[1] = frame;
         return 0;
     }
-    RwFrameForAllChildren_4cf(frame, FindFrameByNameCB_4d0fa0, data);
+    RwFrameForAllChildren((RwFrame *)frame, (RwFrameCallBack)FindFrameByNameCB_4d0fa0, data);
     return data[1] ? 0 : frame;
 }

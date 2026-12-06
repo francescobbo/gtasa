@@ -33,8 +33,8 @@
 #include "Object.h"
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
+#include "rw_api.h"
 void Func_7218c0(int, int, float, float, float*);               // 0x7218c0
-void RwTextureDestroy(int);                                     // 0x828060
 extern double gDbl_8a1d30;                                      // 0x8a1d30 (6.0: block grid offset)
 extern double gDbl_8a1d38;                                      // 0x8a1d38 (500.0: block size)
 extern double gDbl_8a1d48;                                      // 0x8a1d48 (added to z before the vertical line test)
@@ -157,15 +157,15 @@ int Func_720900(float a0, float a1, float a2, float a3, float a4, float a5, floa
 // 0x720110
 void Func_720110() {
     if (g_cbef3c) {
-        RwTextureDestroy(g_cbef3c);
+        RwTextureDestroy((RwTexture *)(intptr_t)g_cbef3c);
         g_cbef3c = 0;
     }
     if (g_cbef44) {
-        RwTextureDestroy(g_cbef44);
+        RwTextureDestroy((RwTexture *)(intptr_t)g_cbef44);
         g_cbef44 = 0;
     }
     if (g_cbef4c) {
-        RwTextureDestroy(g_cbef4c);
+        RwTextureDestroy((RwTexture *)(intptr_t)g_cbef4c);
         g_cbef4c = 0;
     }
 }
@@ -449,7 +449,6 @@ void WaterBlockCB_721310(int bx, int by) {
     }
 }
 
-void RwV3dTransformPoints(CVector* out, CVector* in, int n, void* m); // 0x8225a0
 void ScanPolygon(float* pts, int n, void (*cb)(int, int));            // 0x75f180
 // the view frustum (far corners and the eye) in block coordinates, every covered block to 0x721310
 // 0x721380
@@ -1460,7 +1459,6 @@ int FindTxdSlot(const char* name);                       // 0x765ea0
 void PushCurrentTxd();                                   // 0x765cd0
 void SetCurrentTxd(int slot);                            // 0x766020
 void PopCurrentTxd();                                    // 0x765ce0
-char* RwTextureRead(const char* name, const char* mask); // 0x828300
 FILE* FileOpen(const char* name, const char* mode);      // 0x5488a0
 char* LoadLine(FILE* f);                                 // 0x547000
 int FileClose(FILE* f);                                  // 0x548970
@@ -1972,12 +1970,12 @@ void RenderWater() {
     Func_7612a0();
     gNumTempIndices = 0;
     gNumTempVerts = 0;
-    RwRenderStateSet(1, (intptr_t)gSeabedRaster_cbef40);
-    RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(0x1e, 0);
-    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (intptr_t)gSeabedRaster_cbef40);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, 0);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     for (int i = 0; i < gNumEdgeBlocks_cbd81c; i++) {
         int bx = gEdgeBlocksX_cbdbf8[i], by = gEdgeBlocksY_cbdb68[i];
         float cx = (float)((bx + 0.5) * 500.0 - 3000.0);
@@ -2022,8 +2020,8 @@ void RenderWater() {
         }
     }
     FlushWater_728();
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(2, gTexAddress_94bea0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, gTexAddress_94bea0);
     float ts = gTimeStep * gWaterSpeed_94be9c;
     float a = gWaterBlend_cbef20[0] * ts;
     gWaterUV_94bd8c[0] = (float)(gWaterUV_94bd8c[0] + a * 0.08);
@@ -2064,10 +2062,10 @@ void RenderWater() {
         gWaterAlpha2 = q;
     gNumTempIndices = 0;
     gNumTempVerts = 0;
-    RwRenderStateSet(1, (intptr_t)gWaterClearRaster_cbef38); // asm 0x72909c: push [0xcbef38] (the raster, not a double load)
-    RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (intptr_t)gWaterClearRaster_cbef38); // asm 0x72909c: push [0xcbef38] (the raster, not a double load)
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
     for (int i = 0; i < gNumWaterTriangles_cbef14; i++) {
         CWaterTriangle& t = gWaterTriangles_cbeee4[i];
         if (!(t.flags & 1))

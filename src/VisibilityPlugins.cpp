@@ -25,8 +25,8 @@
 #include "RpAtomic.h"
 #include "RwCamera.h"
 #include "VisibilityPluginData.h"
+#include "rw_api.h"
 void TestClumpVisibility(int);                      // 0x767140
-void RpMaterialSetTexture_7823b0(int, int); // 0x7823b0
 
 // Unit 0x7667c0-0x768cb0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): atomic /
 // clump helpers (flags, model ids, frame hierarchy ids).
@@ -174,10 +174,9 @@ void* ClearAtomicFlagCB_7669c0(char* atomic, void* flag) {
     *(unsigned short*)(gPlugin_94d87c + atomic + 2) &= ~(unsigned short)(intptr_t)flag;
     return atomic;
 }
-void RpClumpForAllAtomics(void* clump, void* (*cb)(char*, void*), void* data); // 0x77e360
 // 0x7669e0
 void ClearClumpAtomicFlag(void* clump, int flag) {
-    RpClumpForAllAtomics(clump, ClearAtomicFlagCB_7669c0, (void*)flag);
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)ClearAtomicFlagCB_7669c0, (void*)flag);
 }
 // 0x766a00
 unsigned GetAtomicFlags(char* atomic) { return *(unsigned short*)(gPlugin_94d87c + atomic + 2); }
@@ -195,8 +194,6 @@ unsigned short Func_766a40(void* atomic) {
 
 void* AtomicDefaultRenderCB(char* atomic); // 0x77d9b0
 extern double g_8a22f8;                    // 0x8a22f8 (-0.3)
-void* RwFrameGetLTM(void* frame);          // 0x8251a0
-float RwV3dLength(const CVector* v);       // 0x8222d0 (RenderWare)
 
 // 0x766a90
 void* Func_766a90(RpAtomic* atomic) {
@@ -268,7 +265,7 @@ void RenderClumpWithAlpha_766d60(CBaseModelInfo* model, RwObject* clump, int alp
     typedef void (*RS)(int, int);
     if (((char*)model)[0x12] & 4)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(2));
-    RpClumpForAllAtomics(((char*)clump), RenderClumpAtomicWithAlpha_766d30, &alpha);
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)RenderClumpAtomicWithAlpha_766d30, &alpha);
     if (((char*)model)[0x12] & 4)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
 }
@@ -304,17 +301,16 @@ float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump,
 // atomic render callback (+0x48), RW's default for 0
 // 0x766f60
 int Func_766f60(int a0, int a1) {
-    RpMaterialSetTexture_7823b0(a0, a1);
+    RpMaterialSetTexture((RpMaterial *)(intptr_t)a0, (RwTexture *)(intptr_t)a1);
     return a0;
 }
 
-void RpGeometryForAllMaterials(void* geo, void* cb, void* data); // 0x780f80
 extern void* gPlugin_c10254;                                            // 0xc10254: callback data for the geometry material walk
 // runs Func_766f60 over the atomic's geometry materials if the global is set, then the default render callback
 // 0x766f80
 char* Func_766f80(RpAtomic* atomic) {
     if (gPlugin_c10254)
-        RpGeometryForAllMaterials(atomic->geometry,(void*)Func_766f60, gPlugin_c10254);
+        RpGeometryForAllMaterials(atomic->geometry,(RpMaterialCallBack)((void*)Func_766f60), gPlugin_c10254);
     AtomicDefaultRenderCB(((char*)atomic));
     return (char*)atomic;
 }
@@ -423,7 +419,6 @@ int Func_7675a0() {
 // sorted by the distance: the sentinels' distances are set to 0 and 1e8) and the peds that hold weapons
 // (gWeaponPedsForPC, 0x768240).
 
-void* RwFrameGetLTM(void* frame);                  // 0x8251a0
 extern float gVehicleElevationAngle_d14028;        // 0xd14028
 extern float gVehicleCameraDistanceSquared_d1402c; // 0xd1402c
 
@@ -618,7 +613,6 @@ char* RenderWeaponCB(RpAtomic* atomic) {
     return (char*)atomic;
 }
 
-void RwV3dTransformPoints(CVector* out, const CVector* in, int count, const void* matrix); // 0x8225a0
 int TestVehicleSphere_767(void* camera, const void* sphere);                               // 0x822ae0
 
 // 0x767140
@@ -632,7 +626,7 @@ bool TestClumpVisibility(char* clump) {
     } sphere;
     sphere.radius = *(float*)(col + 0x24);
     sphere.center = *(CVector*)(col + 0x18);
-    RwV3dTransformPoints(&sphere.center, &sphere.center, 1, RwFrameGetLTM(((char*)frame)));
+    RwV3dTransformPoints(&sphere.center, &sphere.center, 1, (const RwMatrix *)(RwFrameGetLTM(((char*)frame))));
     return TestVehicleSphere_767(g_d14054, &sphere) != 0;
 }
 
@@ -744,12 +738,6 @@ void Func_768070() {
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
-int RpHAnimIDGetIndex(void* h, int id);                                  // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* h);                           // 0x7f9920
-void* RwMatrixTranslate(void* m, const CVector* v, int op);              // 0x826c70
-void* RwMatrixRotate(void* m, const CVector* axis, float angle, int op); // 0x8267f0
-void* RwFrameUpdateObjects(void* f);                    // 0x825120
-void* RpClumpRender(void* clump);                       // 0x77e310
 extern CVector gParachuteOffset_94d8b4;                 // 0x94d8b4
 extern CVector g_9456e8;                                // 0x9456e8
 extern CVector gLeftGunAxis_94d8a8;                     // 0x94d8a8
@@ -796,25 +784,25 @@ void RenderPedWeapons() {
         int type = ped->m_weapons[ped->m_currentWeaponSlot].type;
         char bone = type != 0x2e ? 0x18 : 3;
         void* h = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-        char* src = RpHAnimHierarchyGetMatrixArray(h) + RpHAnimIDGetIndex(h, bone) * 0x40;
+        char* src = ((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + RpHAnimIDGetIndex((RpHAnimHierarchy *)h, bone) * 0x40;
         RwFrame* frame = ((RwObject*)ped->m_pWeaponObject)->parent;
         memcpy(&frame->modelling,src, 0x40);
         if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0x2e) {
-            RwMatrixTranslate(&frame->modelling,&gParachuteOffset_94d8b4, 1);
-            RwMatrixRotate(&frame->modelling,&g_9456e8, 90.0f, 1);
+            RwMatrixTranslate(&frame->modelling,&gParachuteOffset_94d8b4, (RwOpCombineType)1);
+            RwMatrixRotate(&frame->modelling,&g_9456e8, 90.0f, (RwOpCombineType)1);
         }
         ped->SetGunFlashAlpha(0);
-        RwFrameUpdateObjects(((char*)frame));
-        RpClumpRender(ped->m_pWeaponObject);
+        RwFrameUpdateObjects(frame);
+        RpClumpRender((RpClump *)ped->m_pWeaponObject);
         int t = ped->m_weapons[(signed char)ped->m_currentWeaponSlot].type;
         if ((GetWeaponInfo_7771e0(t, ped->GetCurrentWeaponSkill()))->flags >> 11 & 1) {
-            char* l = RpHAnimHierarchyGetMatrixArray(h) + RpHAnimIDGetIndex(h, 0x22) * 0x40;
+            char* l = ((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + RpHAnimIDGetIndex((RpHAnimHierarchy *)h, 0x22) * 0x40;
             memcpy(&frame->modelling,l, 0x40);
-            RwMatrixRotate(&frame->modelling,&gLeftGunAxis_94d8a8, 180.0f, 1);
-            RwMatrixTranslate(&frame->modelling,&gLeftGunOffset_94d89c, 1);
+            RwMatrixRotate(&frame->modelling,&gLeftGunAxis_94d8a8, 180.0f, (RwOpCombineType)1);
+            RwMatrixTranslate(&frame->modelling,&gLeftGunOffset_94d89c, (RwOpCombineType)1);
             ped->SetGunFlashAlpha(1);
-            RwFrameUpdateObjects(((char*)frame));
-            RpClumpRender(ped->m_pWeaponObject);
+            RwFrameUpdateObjects(frame);
+            RpClumpRender((RpClump *)ped->m_pWeaponObject);
         }
         ped->ResetGunFlashAlpha();
     }
@@ -869,7 +857,7 @@ void* Func_766960(char* atomic, void* flags) {
 
 // Draft: applies Func_766960 to every atomic of the clump.
 // 0x766980
-void d6c_766980(RwObject* clump, int flags) { RpClumpForAllAtomics(((void*)clump), Func_766960, (void*)flags); }
+void d6c_766980(RwObject* clump, int flags) { RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_766960, (void*)flags); }
 
 // Draft: field_7 setter (the owner is not identified yet).
 // 0x766a60
@@ -877,21 +865,19 @@ void Func_766a60(char* obj, unsigned char v) { *(obj + 7) = v; }
 
 // Draft: flag 0x2 at +0x4c resyncs the object's sphere, then the sphere is transformed by the frame
 // matrix at (*(obj+4) + 0x10) and tested against the global at 0xd14054.
-void RpAtomicResyncSphere(void* atomic);                                      // 0x77d9e0
-void RwV3dTransformPoints(float* out, const float* in, int n, const void* m); // 0x8225a0
 extern void* gPtr_d14054;                                                     // 0xd14054
 // 0x767080
 int Func_767080(RpAtomic* obj) {
     RpAtomic* atomic = obj;
     if (atomic->flags & 2)
-        RpAtomicResyncSphere(((char*)obj));
+        RpAtomicResyncSphere(obj);
     float s[4];
     s[1] = atomic->boundingSphereCentre.y;
     s[0] = atomic->boundingSphereCentre.x;
     s[2] = atomic->boundingSphereCentre.z;
     RwMatrix* m = &atomic->parent->modelling;
     s[3] = atomic->radius;
-    RwV3dTransformPoints(s, s, 1, m);
+    RwV3dTransformPoints((RwV3d *)s, (const RwV3d *)s, 1, m);
     return TestVehicleSphere_767(gPtr_d14054, s) != 0;
 }
 
@@ -1019,7 +1005,7 @@ char* Func_768720(char* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c < g_d14040) {
         RpClump* clump = ((RpAtomic*)atomic)->clump;
         RwFrame* clumpFrame = (clump)->object.parent;
-        RwMatrix* pos = (RwMatrix*)RwFrameGetLTM(((RpAtomic*)atomic)->parent);
+        RwMatrix* pos = RwFrameGetLTM(((RpAtomic*)atomic)->parent);
         RwMatrix* m = (RwMatrix*)RwFrameGetLTM(((char*)clumpFrame));
         CVector* cam = g_d14058;
         AlphaObjectInfo d;
@@ -1043,7 +1029,7 @@ char* Func_7687e0(char* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c < g_d14048) {
         RpClump* clump = ((RpAtomic*)atomic)->clump;
         RwFrame* clumpFrame = (clump)->object.parent;
-        RwMatrix* pos = (RwMatrix*)RwFrameGetLTM(((RpAtomic*)atomic)->parent);
+        RwMatrix* pos = RwFrameGetLTM(((RpAtomic*)atomic)->parent);
         RwMatrix* m = (RwMatrix*)RwFrameGetLTM(((char*)clumpFrame));
         CVector* cam = g_d14058;
         AlphaObjectInfo d;

@@ -52,6 +52,7 @@
 #include "VehicleAnimGroup.h"
 #include "AnimManager.h"
 #include "LinkList.h"
+#include "rw_api.h"
 
 // Unit 0x5d7270-0x5df790 (split from unit_5cd0de.cpp; start: low, by behaviour): anim group data, game
 // start-up and data loading (version check, scene lights, fonts, HUD textures, weapon data, ped / car groups);
@@ -88,12 +89,7 @@ void Func_57a5b0(); // 0x57a5b0
 
 // RenderWare 3.6 (library code); shapes like RpLightCreate / RpLightSetColor / RpLightSetRadius /
 // RwFrameCreate / object set frame / RwFrameRotate / RpWorldAddLight (from memory, unverified).
-char* RpLightCreate_786900(int type);                                        // 0x786900
-void* RpLightSetColor_786280(char* l, const float* rgb);                     // 0x786280
 void Func_786260(char* l, float radius);                                     // 0x786260
-void* RwFrameCreate_824c20();                                                         // 0x824c20
-void RwObjectSetFrame(void* obj, void* frame);                                        // 0x839740
-void* RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
 void Func_786100(void* world, char* l);                                      // 0x786100
 
 // Texture dictionaries and sprites ("fonts", "ps2btns" from the strings); font settings via the
@@ -144,15 +140,7 @@ extern float g_bfc05c;                         // 0xbfc05c
 
 // RenderWare 3.6 calls (library code); the comments give the RW API they look like (from memory,
 // unverified), so they keep placeholder names.
-void* RwCameraCreate();                                   // 0x822d00: camera create
-void* RwFrameCreate_824c20();                             // 0x824c20: frame create
-void RwObjectSetFrame(void* obj, void* frame);            // 0x839740: object set frame
-void* RwRasterCreate(int w, int h, int depth, int flags); // 0x82fa80: raster create (2 camera, 1 z buffer)
-void* RwCameraSetFarClipPlane(void* cam, float d);        // 0x822ab0: far clip
-void* RwCameraSetNearClipPlane(void* cam, float d);       // 0x8229e0: near clip
 void* Func_783f50(void* bbox);                            // 0x783f50: world create
-void RpWorldAddCamera(void* world, void* cam);                 // 0x785710: world add camera
-void* RwMatrixCreate();                                   // 0x827290
 int Func_82f680();                                        // 0x82f680
 void Func_82f670(void* cb);                               // 0x82f670
 // game
@@ -399,33 +387,33 @@ void* CreateSceneLights(void* world) {
     if (!world)
         return 0;
     float c[3];
-    gAmbientLight = RpLightCreate_786900(2);
+    gAmbientLight = (char *)(RpLightCreate(2));
     gAmbientLight[2] = 1;
     c[0] = c[1] = 0.25f;
     c[2] = 0.2f;
-    RpLightSetColor_786280(gAmbientLight, c);
-    gDirLight = RpLightCreate_786900(1);
+    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)c);
+    gDirLight = (char *)(RpLightCreate(1));
     gDirLight[2] = 1;
     c[0] = 1.0f;
     c[1] = 0.85f;
     c[2] = 0.45f;
-    RpLightSetColor_786280(gDirLight, c);
+    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)c);
     Func_786260(gDirLight, 2.0f);
-    void* frame = RwFrameCreate_824c20();
-    RwObjectSetFrame(gDirLight, frame);
+    void* frame = RwFrameCreate();
+    RwObjectSetFrame(gDirLight, (RwFrame *)frame);
     float axis[3] = {1.0f, 1.0f, 0.0f};
-    RwFrameRotate_825820(frame, axis, 160.0f, 1);
+    RwFrameRotate((RwFrame *)frame, (const RwV3d *)axis, 160.0f, (RwOpCombineType)1);
     Func_786100(world, gAmbientLight);
     Func_786100(world, gDirLight);
     for (int i = 0; i < 6; i++) {
-        gExtraLights[i] = RpLightCreate_786900(1);
+        gExtraLights[i] = (char *)(RpLightCreate(1));
         gExtraLights[i][2] = 0;
         c[0] = 1.0f;
         c[1] = 0.5f;
         c[2] = 0.0f;
-        RpLightSetColor_786280(gExtraLights[i], c);
+        RpLightSetColor((RpLight *)(gExtraLights[i]), (const RwRGBAReal *)c);
         Func_786260(gExtraLights[i], 2.0f);
-        RwObjectSetFrame(gExtraLights[i], RwFrameCreate_824c20());
+        RwObjectSetFrame(gExtraLights[i], RwFrameCreate());
         Func_786100(world, gExtraLights[i]);
     }
     return world;
@@ -1721,11 +1709,11 @@ bool Func_5dac70() {
     Func_766560();
     Func_768300();
     int h = gScreenH, w = gScreenW;
-    RwCamera* cam = (RwCamera*)RwCameraCreate();
+    RwCamera* cam = RwCameraCreate();
     if (cam) {
-        RwObjectSetFrame(cam, RwFrameCreate_824c20());
-        cam->frameBuffer = (RwRaster*)RwRasterCreate(w, h, 0, 2);
-        cam->zBuffer = (RwRaster*)RwRasterCreate(w, h, 0, 1);
+        RwObjectSetFrame(cam, RwFrameCreate());
+        cam->frameBuffer = RwRasterCreate(w, h, 0, 2);
+        cam->zBuffer = RwRasterCreate(w, h, 0, 1);
         if (!cam->object.object.parent || !cam->frameBuffer || !*(void**)cam->frameBuffer || !cam->zBuffer || !*(void**)cam->zBuffer) {
             Func_763e50(cam);
             cam = 0;
@@ -1751,7 +1739,7 @@ bool Func_5dac70() {
         gRwCamera = 0;
         return false;
     }
-    RpWorldAddCamera(gWorld, gRwCamera);
+    RpWorldAddCamera((RpWorld *)gWorld, gRwCamera);
     CreateSceneLights(gWorld);
     Func_761260();
     LoadFonts(false);
@@ -2776,17 +2764,16 @@ void CDecisionMakers::Func_5dac40(const CDecisionMakerDefaults* src) {
     } while (n != 0);
 }
 
-void* RwRasterCreate(int w, int h, int depth, unsigned flags); // 0x82fa80
 
 // 0x5d78c0
 RwCamera* Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
     RwCamera* pvVar1;
     unsigned int uVar2;
 
-    pvVar1 = (RwCamera*)RwCameraCreate();
+    pvVar1 = RwCameraCreate();
     if (pvVar1 != (void*)0x0) {
-        uVar2 = (unsigned int)(intptr_t)RwFrameCreate_824c20();
-        RwObjectSetFrame(((void*)pvVar1), (void*)(intptr_t)(uVar2));
+        uVar2 = (unsigned int)(intptr_t)RwFrameCreate();
+        RwObjectSetFrame(((void*)pvVar1), (RwFrame *)((void*)(intptr_t)(uVar2)));
         uVar2 = (unsigned int)(intptr_t)RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
         *(unsigned int*)((intptr_t)(void*)pvVar1 + 0x60) = uVar2;
         if (param_3 != 0) {

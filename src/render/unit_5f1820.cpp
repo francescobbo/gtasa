@@ -37,6 +37,7 @@
 #include "FxManager.h"
 #include "RwGlobals.h"
 #include "DataGlobalsC.h"
+#include "rw_api.h"
 
 // Unit 0x5f1820-0x5f9b50 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): custom
 // render pipelines (vehicle, building, env map / specular materials and their pools); likely several objects.
@@ -64,9 +65,7 @@ __declspec(noinline) void Func_5f2e80();         // 0x5f2e80
 void Func_83a070(void* pipe);                    // 0x83a070
 __declspec(noinline) void Func_5f1d60();         // 0x5f1d60
 int Func_830d20(int, int, int);                  // 0x830d20
-void RpClumpForAllAtomics(int, int, int); // 0x77e360
 void SetupAtomicPipeline(RpAtomic* atomic, int force); // 0x5f2cd0
-void RpGeometryForAllMaterials(int, int, int);                 // 0x780f80
 void Func_5f4440();                              // 0x5f4440
 extern float g_944004;                           // 0x944004
 extern float g_943ff0;                           // 0x943ff0
@@ -117,7 +116,6 @@ extern int gPlugin_944000;                                                      
 // callbacks (from memory, unverified), so they keep placeholder names.
 
 int FindTxdSlot(const char* name);                              // 0x765ea0
-void* RwTextureRead(const char* name, const char* mask); // 0x828300 (RenderWare)
 
 // 0x5f1820
 void Func_5f1820(float a0) { g_944004 = a0; }
@@ -147,7 +145,7 @@ void SetVehiclePipelineCB_5f18b0(RpAtomic* atomic) {
 
 // 0x5f18d0
 int SetVehicleAtomicRender(int a0) {
-    RpClumpForAllAtomics(a0, (intptr_t)Fn_lit_5f18b0, 0);
+    RpClumpForAllAtomics((RpClump *)(intptr_t)a0, (RpAtomicCallBack)((intptr_t)Fn_lit_5f18b0), 0);
     return a0;
 }
 
@@ -164,9 +162,6 @@ int IsMatFxAtomic(RpAtomic* a0) { return GetPipelineId((RpAtomic*)(intptr_t)(int
 void Func_5f1930(float a0) { g_944004 = a0; }
 
 char* CopyTexture_5be1e0(void** tex);                      // 0x5be1e0
-void RwTextureSetName(void* tex, const char* name);        // 0x8280e0 (RenderWare)
-unsigned char* RwRasterLock(void* r, int level, int mode); // 0x82fb20 (RenderWare)
-void* RwRasterUnlock(void* r);                             // 0x82f710 (RenderWare)
 // 16 dirt levels of vehiclegrunge256: copy i has each colour scaled by i/16 plus (0xff0 - 0xff*i)/16
 // 0x5f1950
 void Func_5f1950() { // returns true in the original (unused)
@@ -179,9 +174,9 @@ void Func_5f1950() { // returns true in the original (unused)
     int add = 0xff0;
     for (int i = 0; add > 0; i++, add -= 0xff) {
         gDirtTextures_c8fb38[i] = CopyTexture_5be1e0(grunge);
-        RwTextureSetName(gDirtTextures_c8fb38[i], "vehiclegrunge256");
+        RwTextureSetName((RwTexture *)(gDirtTextures_c8fb38[i]), "vehiclegrunge256");
         void* r = *(void**)gDirtTextures_c8fb38[i];
-        unsigned char* px = RwRasterLock(r, 0, 3);
+        unsigned char* px = RwRasterLock((RwRaster *)r, 0, 3);
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++) {
                 unsigned char* p = px + (y * w + x) * 4;
@@ -189,7 +184,7 @@ void Func_5f1950() { // returns true in the original (unused)
                 for (int k = 0; k < 3; k++)
                     p[k] = (char)((int)(p[k] * i) / 16) + c;
             }
-        RwRasterUnlock(r);
+        RwRasterUnlock((RwRaster *)r);
     }
     PopCurrentTxd();
 }
@@ -197,18 +192,17 @@ void Func_5f1950() { // returns true in the original (unused)
 int* Func_5f1ac0(int* material, int dirtLevel); // 0x5f1ac0
 // 0x5f1b10
 RpAtomic* Func_5f1b10(RpAtomic* atomic, int a1) {
-    RpGeometryForAllMaterials((intptr_t)atomic->geometry, (intptr_t)Func_5f1ac0, a1); // the atomic's geometry
+    RpGeometryForAllMaterials((RpGeometry *)((intptr_t)atomic->geometry), (RpMaterialCallBack)((intptr_t)Func_5f1ac0), (void *)(intptr_t)a1); // the atomic's geometry
     return atomic;
 }
 
-void RpMaterialSetTexture_7823b0(void* material, void* texture); // 0x7823b0
 
 // 0x5f1b40
 void SetVehicleDirtLevel_5f1b40(CBaseModelInfo* model, int level) {
     void** material = (void**)((char*)model + 0x230);
     for (int i = 32; i != 0; --i, ++material) {
         if (*material)
-            RpMaterialSetTexture_7823b0(*material, gDirtTextures_c8fb38[level]);
+            RpMaterialSetTexture((RpMaterial *)(*material), (RwTexture *)(gDirtTextures_c8fb38[level]));
     }
 }
 
@@ -401,8 +395,6 @@ void Func_5f25b0(int a0) {
     g_c8fb7c = a0;
 }
 
-void* RpGeometryLock(void* geometry, int lockMode); // 0x780fc0
-void* RpGeometryUnlock(void* geometry);             // 0x780ff0
 // prelit colours = night * balance + day * (1 - balance), balance clamped to 0..1
 // 0x5f25d0
 void Func_5f25d0(RpAtomic* atomic, float balance) {
@@ -412,7 +404,7 @@ void Func_5f25d0(RpAtomic* atomic, float balance) {
     unsigned char* pre = (unsigned char*)geo->preLitLum;
     unsigned char* day = *(unsigned char**)(gPlugin + 4 + (char*)geo);
     int nv = geo->numVertices;
-    RpGeometry* g = (RpGeometry*)RpGeometryLock(geo, 8);
+    RpGeometry* g = RpGeometryLock(geo, 8);
     if (balance < 0.0f)
         balance = 0.0f;
     else if (balance > 1.0f)
@@ -424,7 +416,7 @@ void Func_5f25d0(RpAtomic* atomic, float balance) {
         pre[i * 4 + 1] = (unsigned char)(night[i * 4 + 1] * balance + day[i * 4 + 1] * inv);
         pre[i * 4 + 3] = (unsigned char)(night[i * 4 + 3] * balance + day[i * 4 + 3] * inv);
     }
-    RpGeometryUnlock(((void*)g));
+    RpGeometryUnlock((g));
 }
 
 // 0x5f27a0
@@ -443,15 +435,10 @@ extern CustomEnvMapPipeMaterialDataPool* gEnvMatPool_5f4;                       
 extern int g_c8fb80;                                                                 // 0xc8fb80
 extern int gPipeBuilding;                                                            // 0xc8fbc8
 void SetPipelineId(RpAtomic* atomic, int id);                                            // 0x763d30
-int RpMatFXMaterialGetEffects(void* mat);                                            // 0x846970
-void RpGeometryForAllMaterials_5f(void* geo, void* (*cb)(char*, void*), void* data); // 0x780f80
 void RpGeometryLockUnlock_5f(void* geo, int flags);                                  // 0x78d0b0
 void* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot);
 void SetEnvMapTexture_5f5d90(char* mat, RwTexture* tex);
 
-void* RwMalloc(int size, int hint);       // 0x778660
-int RwStreamRead(void* s, void* buf, int len); // 0x8211e0
-void RwFree(void* p);                      // 0x778680
 // frees the night and day colours
 // 0x5f27c0
 void* Func_5f27c0(char* geo) {
@@ -468,14 +455,13 @@ void* Func_5f27c0(char* geo) {
     return geo;
 }
 
-void* RwStreamWrite(void* stream, const void* data, int size); // 0x821340
 
 // 0x5f2820
 void* Func_5f2820(void* stream, int, RpGeometry* geometry) {
     const void* const* colours = *(const void* const**)(gPlugin + (char*)geometry);
-    RwStreamWrite(stream, colours, 4);
+    RwStreamWrite((RwStream *)stream, colours, 4);
     if (*colours)
-        RwStreamWrite(stream, *colours, geometry->numVertices * 4);
+        RwStreamWrite((RwStream *)stream, *colours, geometry->numVertices * 4);
     return stream;
 }
 
@@ -491,12 +477,12 @@ int Func_5f2860(RpGeometry* geometry) {
 void* ReadExtraColours(void* s, int, RpGeometry* geo) {
     int* p = (int*)(gPlugin + (intptr_t)geo);
     RpGeometry* g = geo;
-    RwStreamRead(s, &geo, 4); // the flag goes into the geo slot
+    RwStreamRead((RwStream *)s, &geo, 4); // the flag goes into the geo slot
     if (geo) {
         p[0] = (intptr_t)RwMalloc(g->numVertices * 4, 0);
         p[1] = (intptr_t)RwMalloc(g->numVertices * 4, 0);
         *(float*)&p[2] = 1.0f;
-        RwStreamRead(s, (void*)p[0], g->numVertices * 4);
+        RwStreamRead((RwStream *)s, (void*)p[0], g->numVertices * 4);
         unsigned char* pre = (unsigned char*)g->preLitLum;
         int nv = g->numVertices;
         if (pre) {
@@ -569,7 +555,7 @@ int Func_5f2bd0() {
 // flag 1 when the material has an env map with a non-zero coefficient
 static void SetupEnvMaterial_5f2(char* mat) {
     *(int*)(mat + 0x10) = 0;
-    if (RpMatFXMaterialGetEffects(mat) == 2) {
+    if (RpMatFXMaterialGetEffects((const RpMaterial *)mat) == 2) {
         int* e = (int*)DuplicateEnvMat((CustomEnvMapPipeMaterialData**)(gPlugin_943ff8 + mat));
         if (e) {
             int tex = *(int*)(*(char**)(gPluginMatFx_d266ac + mat) + 4);
@@ -593,7 +579,7 @@ void* SetupVcolMaterialCB_5f2bf0(char* mat, void*) {
 // 0x5f2c90
 RpAtomic* SetVcolPipeline_5f2c90(RpAtomic* atomic) {
     RpGeometry* geo = atomic->geometry;
-    RpGeometryForAllMaterials_5f(((void*)geo), SetupVcolMaterialCB_5f2bf0, 0);
+    RpGeometryForAllMaterials(geo, (RpMaterialCallBack)SetupVcolMaterialCB_5f2bf0, 0);
     RpGeometryLockUnlock_5f(((void*)geo), 8);
     atomic->pipeline = g_c8fb80;
     SetPipelineId(atomic, 0x53f20098);
@@ -626,7 +612,7 @@ int Func_5f2da0(int a0, int* p1) {
 
 // 0x5f2dc0
 void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline) {
-    RpClumpForAllAtomics(clump, (intptr_t)Func_5f2da0, (intptr_t)&pipeline);
+    RpClumpForAllAtomics((RpClump *)(intptr_t)clump, (RpAtomicCallBack)((intptr_t)Func_5f2da0), (void *)((intptr_t)&pipeline));
 }
 
 // Plugin 0x253f2f9 (0xc bytes) with stream callbacks.
@@ -681,7 +667,7 @@ void* SetupBuildingMaterialCB_5f3870(char* mat, void*) {
 }
 // 0x5f3910
 RpAtomic* SetBuildingPipeline_5f3910(RpAtomic* atomic) {
-    RpGeometryForAllMaterials_5f(atomic->geometry, SetupBuildingMaterialCB_5f3870, 0);
+    RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)SetupBuildingMaterialCB_5f3870, 0);
     atomic->pipeline = gPipeBuilding;
     SetPipelineId(atomic, 0x53f2009c);
     return atomic;
@@ -769,7 +755,6 @@ void Func_5f3b60(CMaterialPipeParam* p0, int a1) { p0->field_10 = a1; }
 // 0x5f3b70
 bool Func_5f3b70(CPipeObjectKind* p0) { return p0->field_10 == 120; }
 
-void* RwFrameGetLTM(void* frame); // 0x8251a0
 static inline float* AtomicLTM_5f4(RpAtomic* atomic) {
     RpClump* clump = atomic->clump;
     return (float*)RwFrameGetLTM(clump ? clump->object.parent : atomic->parent);
@@ -1237,7 +1222,7 @@ void* EnvMatCopy(char* dst, const char* src, int offset, int size) {
 void* ReadEnvMat(void* s, int len, char* mat, int offset) {
     EnvMapPipeMaterialDataBuffer f;
     int e[3];
-    RwStreamRead(s, &f, len);
+    RwStreamRead((RwStream *)s, &f, len);
     PackEnvMat_5f47a0(&f, (unsigned char*)e);
     for (int i = 0; i < 3; i++)
         if (e[i] != gDefaultEnvMat_5f4.dword[i]) {
@@ -1280,7 +1265,6 @@ void* EnvAtmCopy(char* dst, const char* src, int offset, int size) {
     }
     return dst;
 }
-void RwTextureDestroy(void* t); // 0x828060
 // specular material plugin destructor / copy (the texture is shared, ref counted at +0x54)
 // 0x5f5370
 void* SpecMatPluginFree(char* mat, int, int) {
@@ -1288,7 +1272,7 @@ void* SpecMatPluginFree(char* mat, int, int) {
     CustomSpecMapPipeMaterialData* e = (CustomSpecMapPipeMaterialData*)*(char**)(off + mat);
     if (e) {
         if (e->Texture) {
-            RwTextureDestroy(e->Texture);
+            RwTextureDestroy((RwTexture *)e->Texture);
             e->Texture = 0;
         }
         ((CustomSpecMapPipeMaterialDataPool*)g_c8fc90_5f)->Delete(e);
@@ -1327,7 +1311,7 @@ void* ReadSpecMat(void* s, int len, char* mat) {
     } f;
     void* t;
     CustomSpecMapPipeMaterialData* e; // pool entry: level, texture (+4)
-    RwStreamRead(s, &f, len);
+    RwStreamRead((RwStream *)s, &f, len);
     if (f.level != 0.0f && (t = RwTextureRead(f.name, 0)) != 0 && (*p = (float*)(e = ((CustomSpecMapPipeMaterialDataPool*)g_c8fc90_5f)->New())) != 0) {
         e->Texture = t;
         e->Specularity = f.level;
@@ -1609,7 +1593,7 @@ static __forceinline float SpecCoef_5f60(float* s) { return s[0]; }
 // 0x5f60f0
 void* SetupVehicleMaterialCB_5f60f0(char* mat, void*) {
     *(int*)(mat + 0x10) = 0;
-    if (RpMatFXMaterialGetEffects(mat) == 2)
+    if (RpMatFXMaterialGetEffects((const RpMaterial *)mat) == 2)
         SetEnvMapTexture_5f5d90(mat, 0);
     char* e = *(char**)(gPlugin_943ff8 + mat);
     unsigned f = 0;
@@ -1631,7 +1615,7 @@ void* SetupVehicleMaterialCB_5f60f0(char* mat, void*) {
 }
 // 0x5f61c0
 RpAtomic* SetVehiclePipeline_5f61c0(RpAtomic* atomic) {
-    RpGeometryForAllMaterials_5f(atomic->geometry, SetupVehicleMaterialCB_5f60f0, 0);
+    RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)SetupVehicleMaterialCB_5f60f0, 0);
     atomic->pipeline = gPipeVehicle_c8fc84;
     SetPipelineId(atomic, 0x53f2009a);
     return atomic;
@@ -1794,7 +1778,7 @@ int* Func_5f67d0(int* obj, int* src) {
     void* v = g_c8fd20;
     obj[1] = *src;
     if ((void*)obj[0] != v)
-        RpMaterialSetTexture_7823b0(obj, v);
+        RpMaterialSetTexture((RpMaterial *)obj, (RwTexture *)v);
     return obj;
 }
 
@@ -1832,8 +1816,6 @@ int Func_5f68b0(int a0) {
     return g_c908c0[a0];
 }
 
-void* RwFrameTranslate(void* frame, CVector* v, int combine); // 0x825640
-void RwMatrixUpdate_8260c0(float* m);                         // 0x8260c0
 static inline float Rand01_5f6() { return (float)(rand() / 32767.0); }
 // draws count batched plants (0x5c each): within the fade distance (0x944064, halved at low fx
 // quality, + 20), alpha faded over the last 20 m, the colour by the light byte; each instance (count
@@ -1875,7 +1857,7 @@ int Func_5f68d0(char* p, int count, char** atomics, int a3) {
         c[1] = (unsigned char)(((unsigned char)p[0x41] * light) >> 8);
         c[3] = alpha;
         g_c8fd20 = *(void**)(p + 0x3c);
-        RpGeometryForAllMaterials((intptr_t)((RpAtomic*)atomic)->geometry, (intptr_t)Func_5f67d0, (intptr_t)c);
+        RpGeometryForAllMaterials((RpGeometry *)((intptr_t)((RpAtomic*)atomic)->geometry), (RpMaterialCallBack)((intptr_t)Func_5f67d0), (void *)((intptr_t)c));
         int n = *(unsigned short*)(p + 0x32);
         if (n <= 0)
             continue;
@@ -1895,7 +1877,7 @@ int Func_5f68d0(char* p, int count, char** atomics, int a3) {
                 rand();
                 continue;
             }
-            RwFrameTranslate(frame, &pos, 0);
+            RwFrameTranslate(frame, &pos, (RwOpCombineType)0);
             float sxy = (float)(Rand01_5f6() * k + 0.0) * *(float*)(p + 0x4c) + *(float*)(p + 0x34);
             m[0] *= sxy;
             m[5] *= sxy;
@@ -1904,7 +1886,7 @@ int Func_5f68d0(char* p, int count, char** atomics, int a3) {
             float w = (float)(((float)(Rand01_5f6() * k + 0.0) * *(float*)(p + 0x58) + 1.0) * (*(float*)(p + 0x54) * g_c8fd18));
             m[8] = w;
             m[9] = w;
-            RwMatrixUpdate_8260c0(m);
+            RwMatrixUpdate((RwMatrix *)m);
             ((void (*)(char*))((RpAtomic*)atomic)->renderCallBack)(atomic);
         }
     }
@@ -2005,8 +1987,6 @@ CPlantColEntEntry* FindPlantRecordForEntity(CEntity* entity) {
 
 struct CPlantSurfProp;
 CPlantSurfProp* GetSurfaceEntry(unsigned short surface); // 0x729660
-void RwFree(void* p);                                // 0x778680
-void* RwMalloc(int size, int hint);                  // 0x778660
 
 // unlink r from (head, prev/next) and put it at the front of to
 template <class T>
@@ -2163,23 +2143,9 @@ bool SetProcObjFlag(CBaseModelInfo* mi) {
 
 // ---- Procedural plants (PLANTS.DAT, models\grass): the init path 0x5f9030-0x5f9b40. RenderWare
 // calls by address (placeholder names; the comments give the RW API the arguments fit).
-void* RpGeometryCreate_781280(int numVerts, int numTris, int flags);                     // 0x781280 (RpGeometryCreate)
 void* Func_780f50_5f9(void* geometry, void* triangle);                                   // 0x780f50 (triangle's material)
-void RpTriangleSetMaterial(void* geometry, void* triangle, void* material);              // 0x780eb0
-void* RpGeometryLock(void* geometry, int lockMode);                                     // 0x780fc0 (RpGeometryLock)
-void* RpGeometryUnlock(void* geometry);                                                   // 0x780ff0 (RpGeometryUnlock)
-void RpAtomicSetGeometry_77e530(void* atomic, void* geometry, int assumeSame);           // 0x77e530 (RpAtomicSetGeometry)
-void* RwStreamOpen(int type, int access, const void* data);                              // 0x821700
-int RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0 (RwStreamFindChunk)
-void* RpClumpStreamRead(void* s);                                                        // 0x77fc10
-void RwStreamClose(void* s, void* data);                                                 // 0x821630
 void* GetFirstAtomic(void* clump);                                                       // 0x761690
 void Func_761be0(RpAtomic* atomic, int a1);                                                  // 0x761be0
-void Func_780f80_5f9(void* geometry, void* (*cb)(void*, void*), void* data);             // 0x780f80 (for all materials)
-void* RpAtomicClone(void* a);                                                            // 0x77e650
-void RpClumpDestroy(void* c);                                                            // 0x77eb00
-void* RwFrameCreate_824c20();                                                            // 0x824c20
-void RpAtomicSetFrame_780710(void* atomic, void* frame);                                 // 0x780710 (RpAtomicSetFrame)
 void MakeSpaceFor(unsigned size);                                                        // 0x40f2e0: make streaming space
 void Func_407e80();                                                                      // 0x407e80
 void Func_407e90();                                                                      // 0x407e90
@@ -2214,14 +2180,14 @@ __declspec(noinline) void Func_5f6e80(void* plant, int set); // 0x5f6e80
 void Func_5f7860() {
     if (!gFx.GetFxQuality())
         return;
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(0x1e, 0);
-    RwRenderStateSet(0x1d, 8);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, 0);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, 8);
     for (int set = 0; set < 4; set++) {
         void** tex = gGrassTexSets_c90930[set];
         CPlantLocTri* first = gPlantLists_c908d8[set];
@@ -2272,10 +2238,10 @@ void Func_5f7860() {
         }
         Func_5f6f00();
     }
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(0x1d, 7);
-    RwRenderStateSet(0x1e, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, 7);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, 0);
 }
 
 // squared distance from p to the entity's bounding sphere surface (to its centre when inside); the
@@ -2668,7 +2634,7 @@ void* Func_5f9030(void* material, void* data) {
     CRGBA c = *(CRGBA*)data;
     void* tex = gGrassShadowTex_c960c4;
     *(CRGBA*)((char*)material + 4) = c;
-    RpMaterialSetTexture_7823b0(material, tex);
+    RpMaterialSetTexture((RpMaterial *)material, (RwTexture *)tex);
     return material;
 }
 
@@ -2681,7 +2647,7 @@ void* Func_5f9080(RpAtomic* atomic) {
     RpMorphTarget* morph = g->morphTarget;
     int numVerts = g->numVertices;
     int numTris = g->numTriangles;
-    RpGeometry* ng = (RpGeometry*)RpGeometryCreate_781280(numVerts, numTris, 0xd);
+    RpGeometry* ng = RpGeometryCreate(numVerts, numTris, 0xd);
     void* tc = g->texCoords[0];
     void* ntc = ng->texCoords[0];
     memcpy(ng->morphTarget->verts, morph->verts, numVerts * 0xc);
@@ -2693,13 +2659,13 @@ void* Func_5f9080(RpAtomic* atomic) {
         int ntriOff = ntri - tri;
         int i = numTris;
         do {
-            RpTriangleSetMaterial(ng, tri + ntriOff, Func_780f50_5f9(g, tri));
+            RpGeometryTriangleSetMaterial(ng, (RpTriangle *)(tri + ntriOff), (RpMaterial *)(Func_780f50_5f9(g, tri)));
             tri += 8;
         } while (--i != 0);
     }
     RpGeometryUnlock(ng);
     ng->flags |= 2;
-    RpAtomicSetGeometry_77e530(((void*)atomic), ng, 1);
+    RpAtomicSetGeometry((atomic), ng, 1);
     return (void*)atomic;
 }
 
@@ -2712,10 +2678,10 @@ bool Func_5f91b0(void** out, const char** names) {
         sprintf(path, "models\\grass\\%s", *names++);
         void* clump = 0;
         SetLastError(0);
-        void* s = RwStreamOpen(2, 1, path);
-        if (s && RwStreamFindChunk_821ae0(s, 0x10, 0, 0))
-            clump = RpClumpStreamRead(s);
-        RwStreamClose(s, 0);
+        void* s = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, path);
+        if (s && RwStreamFindChunk((RwStream *)s, 0x10, 0, 0))
+            clump = RpClumpStreamRead((RwStream *)s);
+        RwStreamClose((RwStream *)s, 0);
         RpAtomic* a = (RpAtomic*)GetFirstAtomic(clump);
         Func_761be0(a, 4);
         Func_5f9080(a);
@@ -2736,11 +2702,11 @@ bool Func_5f91b0(void** out, const char** names) {
             RpGeometryUnlock(g);
         }
         white = colour;
-        Func_780f80_5f9(a->geometry, Func_5f9030, &white);
-        RpAtomic* c = (RpAtomic*)RpAtomicClone(((void*)a));
-        RpClumpDestroy(clump);
+        RpGeometryForAllMaterials(a->geometry, (RpMaterialCallBack)Func_5f9030, &white);
+        RpAtomic* c = RpAtomicClone((a));
+        RpClumpDestroy((RpClump *)clump);
         Func_761be0(c, 2);
-        RpAtomicSetFrame_780710(((void*)c), RwFrameCreate_824c20());
+        RpAtomicSetFrame((c), RwFrameCreate());
         *out++ = (void*)c;
     }
     return true;
@@ -3066,7 +3032,6 @@ float* Func_5f5290(int param_1) {
     return p;
 }
 
-unsigned int* RwStreamWrite(unsigned int*, unsigned int*, unsigned int); // 0x821340
 
 // 0x5f46b0
 void Func_5f46b0(int param_1, int param_2) {
@@ -3076,7 +3041,7 @@ void Func_5f46b0(int param_1, int param_2) {
     if (iVar1 != 0) {
         if (param_2 != 0) {
             if (*(int*)(iVar1 + 4) != 0) {
-                RwTextureDestroy((int*)(*(int*)(iVar1 + 4)));
+                RwTextureDestroy((RwTexture *)((int*)(*(int*)(iVar1 + 4))));
                 *(unsigned int*)(iVar1 + 4) = 0;
             }
             *(int*)(iVar1 + 4) = param_2;
@@ -3099,11 +3064,10 @@ unsigned int Func_5f48a0(unsigned int param_1, unsigned int param_2, int param_3
     else
         q = 0;
     Func_5f4820(q, local_1c);
-    RwStreamWrite((unsigned int*)param_1, (unsigned int*)local_1c, param_2);
+    RwStreamWrite((RwStream *)((unsigned int*)param_1), (unsigned int*)local_1c, param_2);
     return param_1;
 }
 
-unsigned int* RwStreamWrite(unsigned int*, unsigned int*, unsigned int); // 0x821340
 
 void* CrtMemcpy_854880(void* dst, const void* src, unsigned int n); // 0x854880
 // 0x5f4950
@@ -3126,7 +3090,7 @@ unsigned int Func_5f4950(unsigned int param_1, unsigned int param_2, int param_3
             CrtMemcpy_854880(s.b, (char*)puVar1->Texture + 0x10, 0x18); // the texture's name
         }
     }
-    RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(&s), (unsigned int)(param_2));
+    RwStreamWrite((RwStream *)((unsigned int*)(param_1)), (unsigned int*)(&s), (unsigned int)(param_2));
     return param_1;
 }
 
@@ -3169,7 +3133,7 @@ void Func_5f1850() {
     piVar1 = (int*)gDirtTextures_c8fb38;
     do {
         if (*piVar1 != 0) {
-            RwTextureDestroy((int*)(*piVar1));
+            RwTextureDestroy((RwTexture *)((int*)(*piVar1)));
             *piVar1 = 0;
         }
         piVar1 = piVar1 + 1;
@@ -3262,7 +3226,7 @@ int* Func_5f1ac0(int* material, int dirtLevel) {
     if (*material != 0) {
         int cmp = ((int (*)(int, const char*))gRwEngineInstance->stringFuncs.vecStrcmp)(*material + 0x10, "vehiclegrunge256");
         if (cmp == 0) {
-            RpMaterialSetTexture_7823b0(material, gDirtTextures_c8fb38[dirtLevel]);
+            RpMaterialSetTexture((RpMaterial *)material, (RwTexture *)(gDirtTextures_c8fb38[dirtLevel]));
         }
     }
     return material;
@@ -3939,7 +3903,7 @@ void Func_5f5f50(char* material, float shininess) {
 // 0x5f6800
 void Func_5f6800(RpAtomic* atomic, int data, int val) {
     g_c8fd20 = (void*)(intptr_t)val;
-    RpGeometryForAllMaterials((intptr_t)(atomic)->geometry, (intptr_t)Func_5f67d0, (intptr_t)&data);
+    RpGeometryForAllMaterials((RpGeometry *)((intptr_t)(atomic)->geometry), (RpMaterialCallBack)((intptr_t)Func_5f67d0), (void *)((intptr_t)&data));
 }
 
 extern char g_bfce94_5f[]; // 0xbfce94
@@ -3977,8 +3941,6 @@ void Func_5f7330(char** srcList, char** dstList, char* node) {
         *(char**)(*(char**)(node + 0xc) + 0x10) = node;
 }
 
-void RwFrameDestroy(int);      // 0x824db0
-int RpAtomicDestroy(int);       // 0x77e5b0
 void RemoveTxdSlot(int);      // 0x766310
 
 // 0x5f76c0
@@ -3995,10 +3957,10 @@ void Func_5f76c0() {
             if (atomic != 0) {
                 int frame = *(int*)(atomic + 4);
                 if (frame != 0) {
-                    RpAtomicSetFrame_780710((void*)(intptr_t)atomic, 0);
-                    RwFrameDestroy(frame);
+                    RpAtomicSetFrame((RpAtomic *)((void*)(intptr_t)atomic), 0);
+                    RwFrameDestroy((RwFrame *)(intptr_t)frame);
                 }
-                RpAtomicDestroy((int)(intptr_t)gGrassAtomics0_c90940[j * 4 + i]);
+                RpAtomicDestroy((RpAtomic *)(intptr_t)((int)(intptr_t)gGrassAtomics0_c90940[j * 4 + i]));
                 gGrassAtomics0_c90940[j * 4 + i] = 0;
             }
         }
@@ -4006,7 +3968,7 @@ void Func_5f76c0() {
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
             if ((int)(intptr_t)gGrassTex_c908f0[j * 4 + i] != 0) {
-                RwTextureDestroy(gGrassTex_c908f0[j * 4 + i]);
+                RwTextureDestroy((RwTexture *)(gGrassTex_c908f0[j * 4 + i]));
                 gGrassTex_c908f0[j * 4 + i] = 0;
             }
         }
@@ -4096,21 +4058,18 @@ int Func_5f8bc0(int* param_1, CVector* param_2, int param_3) {
     return 0;
 }
 
-int RwStreamOpen(int, int, const char*); // 0x821700
-int RpClumpStreamRead(int);                   // 0x77fc10
-void RwStreamClose(int, int);             // 0x821630
 
 // 0x5f8fb0
 int Func_5f8fb0(const char* filename) {
     int clump = 0;
     SetLastError(0);
-    int stream = RwStreamOpen(2, 1, filename);
+    int stream = (int)(intptr_t)(RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, filename));
     if (stream != 0) {
-        if (RwStreamFindChunk_821ae0((void*)(intptr_t)stream, 0x10, 0, 0) != 0) {
-            clump = RpClumpStreamRead(stream);
+        if (RwStreamFindChunk((RwStream *)((void*)(intptr_t)stream), 0x10, 0, 0) != 0) {
+            clump = (int)(intptr_t)(RpClumpStreamRead((RwStream *)(intptr_t)stream));
         }
     }
-    RwStreamClose(stream, 0);
+    RwStreamClose((RwStream *)(intptr_t)stream, 0);
     return clump;
 }
 

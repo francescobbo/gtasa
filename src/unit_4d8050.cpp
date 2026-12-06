@@ -8,6 +8,7 @@
 #include "AnimManager.h"
 #include "AnimBlendAssocGroup.h"
 #include "RpAtomic.h"
+#include "rw_api.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 
@@ -31,8 +32,6 @@ CAnimBlendSequence* CAnimBlendHierarchy::Func_4d8aa0(int a0) { return seqs + a0;
 // +0xc, group id +0x10. Clump anim data (plugin 0xbd6f4c, 0x14): frame count +8, frames +0x10
 // (0x18 each: flags +0, position +4, frame / key +0x10, node id +0x14).
 extern int gPluginAnim;                                        // 0xbd6f4c
-void* RwMalloc(int size, int hint);                            // 0x778660
-void RwFree(void* p);                                          // 0x778680
 char* FindFrameFromNameKey(void* clump, unsigned key);         // 0x4e0be0
 char* FindFrameFromBoneId(void* clump, int bone);              // 0x4e04c0
 // 0x4d8b10 target: ??0CAnimBlendStaticAssociation@@QAE@XZ
@@ -128,7 +127,6 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* blockName, RwObject* c
 // flags +0x2e (1 playing, 2 looped, 0x20 movement, 0x4000 block referenced), callback +0x30.
 // Node (0x18): theta +0, 1/sin theta +4, frame +8, previous frame +0xa, time left +0xc,
 // sequence +0x10, association +0x14.
-void* RwMallocAlign(int size, int align, int hint); // 0x778710
 
 // 0x4d8190 target: ?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@H@Z
 CAnimBlendStaticAssociation* CAnimBlendAssocGroup::GetAnimation(int id) { return &assocs[id - idOffset]; }
@@ -260,7 +258,6 @@ void CAnimBlendAssociation::SyncAnimation(CAnimBlendAssociation* other) {
     SetCurrentTime(t);
 }
 
-void RwFreeAlign(void* p);      // 0x778740
 // ~CAnimBlendAssociation: nodes freed, unlinked from the clump's list, block reference dropped
 // (the deleting destructor 0x4d92c0 is generated)
 // 0x4d8f40
@@ -312,10 +309,7 @@ CBaseModelInfo* GetModelInfoByName(const char* name, int* id);             // 0x
 extern int g_b26098;                                                           // 0xb26098 the model search's start
 void InitClumpAnimData(RwObject* clump);                                           // 0x4e0da0
 void* GetFirstAtomic(void* clump);                                             // 0x761690
-void* RpSkinGeometryGetSkin(void* geo);                                        // 0x7fbd60
-void RpClumpForAllAtomics(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void* a, void* d);                              // 0x762330
-void RpClumpDestroy(void* c);                                                  // 0x77eb00
 static CAnimBlendStaticAssociation* NewAssocs_4d8(int n) {
     int* p = (int*)operator new(n * 0x14 + 4);
     if (!p)
@@ -333,8 +327,8 @@ static void InitFromModel_4d8(CAnimBlendStaticAssociation* a, CBaseModelInfo* mi
     a->Init(clump, h);
     RpAtomic* at = (RpAtomic*)GetFirstAtomic(((void*)clump));
     if (at && RpSkinGeometryGetSkin(at->geometry))
-        RpClumpForAllAtomics(((void*)clump), AtomicRemoveAnimFromSkin, 0);
-    RpClumpDestroy(((void*)clump));
+        RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)AtomicRemoveAnimFromSkin, 0);
+    RpClumpDestroy((RpClump *)clump);
 }
 
 // associations for every anim of the block, each on the model keyed by the anim's name

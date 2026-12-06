@@ -27,6 +27,7 @@
 #include "AEAudioGameState.h"
 #include "Vector2D.h"
 #include "PsGlobal.h"
+#include "rw_api.h"
 
 // Unit 0x778f60-0x77aab0 (split from platform/unit_70a21d.cpp; start: at or before 0x778f60, which is inlined into
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the
@@ -94,12 +95,11 @@ int Func_822b80(void* cam, HWND wnd, int vsync); // 0x822b80 (RenderWare): camer
 extern bool gField_c33984;                       // 0xc33984: frame limiter / vsync setting?
 extern bool gLoadingInited;                      // 0xc36428
 
-void* RwCameraBeginUpdate(void* cam); // 0x8229a0 (RenderWare)
 int Func_637a10(int msg, int arg);    // 0x637a10: event dispatcher
 // begins the main camera's update (the argument is unused); on failure sends event 0x26
 // 0x7791f0
 int CameraBeginUpdate_7791f0(RwCamera* unused) {
-    if (!RwCameraBeginUpdate(((char*)gRwCamera))) {
+    if (!RwCameraBeginUpdate((gRwCamera))) {
         Func_637a10(0x26, 0);
         return 0;
     }
@@ -127,8 +127,6 @@ DWORD GetTimeMsPrecise() {
 }
 
 void* Func_82e5a0();                      // 0x82e5a0: RenderWare object (draft, unnamed)
-void* RwImageCreate(int w, int h, int bpp); // 0x836f30: image alloc (draft, unnamed)
-void RwImageAllocatePixels(void* img);              // 0x836ff0 (draft, unnamed)
 
 // Copies the screen-sized surface (32-bit, from 0x82e5a0's raster) into a new image, rotating each
 // pixel's bytes and setting alpha to 0xff. Size is the window client size (0 if no window).
@@ -155,7 +153,7 @@ int LayoutBulkCall_7792a0() {
     void* img = RwImageCreate(size[0], size[1], 0x20);
     if (!img)
         return 0;
-    RwImageAllocatePixels(img);
+    RwImageAllocatePixels((RwImage *)img);
     unsigned char* dst = *(unsigned char**)((char*)img + 0x14);
     for (unsigned y = 0; y < (unsigned)size[1]; y++) {
         unsigned char* p = row + 1;
@@ -200,7 +198,6 @@ int Func_779520() { return 1; }
 // 0x779530
 void Func_779530() { Func_82e480(); }
 
-void* RwMalloc(int size, int hint);  // 0x778660
 
 // Copy of a path (RenderWare engine strlen/strcpy/strchr table) with every '/' turned into '\\'.
 // Returns the copy, or 0 when RwMalloc fails.

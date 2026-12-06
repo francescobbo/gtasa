@@ -47,6 +47,7 @@
 #include "Pools.h"
 #include "PlayerInfo.h"
 #include "CWeaponModelInfo.h"
+#include "rw_api.h"
 
 // Unit 0x458e20-0x45f3e0 (split from unit_44ac20.cpp; start: low objmap boundary, after the path-node
 // accessors): pickups (0x459b80..0x45b650), car recordings (0x45e5b0).
@@ -1474,9 +1475,6 @@ CStatic_4582c0::CStatic_4582c0() {}
 CStatic_4582c0 g_9ef608[50]; // 0x9ef608
 
 
-void* RwMalloc(unsigned size, int hint);                                            // 0x778660
-unsigned RwStreamRead(void* stream, void* buffer, unsigned size);                   // 0x8211e0
-int RwStreamClose(void* stream, void* data);                                        // 0x821630
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);            // 0x5b3220
 
 extern float g_8a1ef8_45e; // 0x8a1ef8 (2^32 as float, unsigned fix-up)
@@ -1502,8 +1500,8 @@ __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
 void LoadCarRecording_45ef00(void* stream, int index, int size) {
     void* buffer = RwMalloc(size, 0);
     gStreamingArray[index].m_pData = buffer;
-    gStreamingArray[index].m_nSize = RwStreamRead(stream, buffer, 9999999);
-    RwStreamClose(stream, 0);
+    gStreamingArray[index].m_nSize = RwStreamRead((RwStream *)stream, buffer, 9999999);
+    RwStreamClose((RwStream *)stream, 0);
     for (int offset = 0; offset < gStreamingArray[index].m_nSize; offset += sizeof(CVehicleStateEachFrame)) {
         CVehicleStateEachFrame* frames = (CVehicleStateEachFrame*)gStreamingArray[index].m_pData;
         if (!frames[offset / sizeof(*frames)].time && offset != 0)
@@ -1939,7 +1937,6 @@ void Func_573e70(int delta);                                                    
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                                                                                                            // 0x582a50
 char IsLineOfSightClear(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool seeThrough, bool ignoreCamera);                                                                                                 // 0x583820
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime);                                                                                       // 0x5831a0
-void RwFree(void* ptr);                                                                                                                                                                                                                            // 0x778680
 bool IsVehicleClass3_4cfb90(int id);                                                                                                                                                                                                                                  // 0x4cfb90
 bool IsVehicleClass4_4cfbd0(int id);                                                                                                                                                                                                                                  // 0x4cfbd0
 void* VehicleNew(unsigned size);                                                                                                                                                                                                                              // 0x71d270

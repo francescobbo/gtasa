@@ -13,6 +13,7 @@
 #include "ViewPreset.h"
 #include "RwFileFunctions.h"
 #include "CPointListOwner.h"
+#include "rw_api.h"
 
 // Unit 0x637310-0x638000 (split from unit_627771.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
@@ -142,14 +143,10 @@ extern float gVec_9465d0[3];                   // 0x9465d0 (see below)
 extern float gVec_9465dc[3];                   // 0x9465dc (see below)
 char Func_779500();                            // 0x779500
 void Func_8376f0(char* path);                  // 0x8376f0
-float* RwFrameGetLTM(void* frame);      // 0x8251a0
 extern float gVec_9465e8[3];                   // 0x9465e8
-void RwV3dNormalize(float* out, const float* in); // 0x8221c0
 extern double g_8a30e8;                        // 0x8a30e8
 extern const char s____views_txt_009465f3[];   // 0x9465f3 ("?./views.txt", +1 used)
 extern const char s_r_8a3e08[];                // 0x8a3e08 ("r")
-void* RwMalloc(int size, int hint);            // 0x778660
-RwFileFunctions* RwOsGetFileInterface(); // 0x838980 RwOsGetFileInterface
 
 // 0x6374d0
 // Draft: string calls go through DAT_00d23664 slots, assumed to be strcpy/strlen/strcat/sprintf (unverified).
@@ -185,7 +182,7 @@ int Func_6374d0(const char* param_1) {
 // Draft: the original takes its object (eax), the vector out (edi) and the float out (ebx) in registers;
 // they are parameters here, so this is not matchable as written (register ABI unresolved).
 void Func_6377a0(void* obj, float* param_1, float* outVec, float* outFloat) {
-    float* ltm = RwFrameGetLTM(*(void**)((char*)obj + 4));
+    float* ltm = (float *)(RwFrameGetLTM(*(void**)((char*)obj + 4)));
     outVec[0] = ltm[12];
     outVec[1] = ltm[13];
     outVec[2] = ltm[14];
@@ -202,7 +199,7 @@ void Func_6377a0(void* obj, float* param_1, float* outVec, float* outFloat) {
     v[0] = ltm[8] - local_8 * gVec_9465dc[0];
     v[1] = ltm[9] - gVec_9465dc[1] * local_8;
     v[2] = ltm[10] - local_8 * gVec_9465dc[2];
-    RwV3dNormalize(v, v);
+    RwV3dNormalize((RwV3d *)v, (const RwV3d *)v);
     float d2 = gVec_9465e8[1] * v[1] + gVec_9465e8[0] * v[0] + gVec_9465e8[2] * v[2];
     float c2 = 1.0f;
     if (d2 <= 1.0f) {
@@ -311,12 +308,6 @@ extern int gGlobalDraft_ca3dec; // 0xca3dec
 extern CViewPreset* gField_ca3de8;                                                    // 0xca3de8
 extern float gVec_9465d0[3];                                                         // 0x9465d0 (rotation axis)
 extern float gVec_9465dc[3];                                                         // 0x9465dc (rotation axis)
-void* RwFrameSetIdentity(void* frame);                                        // 0x8258c0
-void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
-void* RwFrameTranslate(void* frame, const float* v, int combine);             // 0x825640
-void RwFrameUpdateObjects(void* frame);                                       // 0x825120
-void* RwCameraSetNearClipPlane(void* cam, float n);                                 // 0x8229e0
-void* RwCameraSetFarClipPlane(void* cam, float f);                            // 0x822ab0
 
 
 // 0x637600
@@ -331,13 +322,13 @@ unsigned int GlobalBulkCall_637600(int param_1, int param_2) {
     for (; count > 0 && node; --count)
         node = node->next;
 
-    RwFrameSetIdentity(frame);
-    RwFrameRotate_825820(frame, gVec_9465d0, -node->f_0c, 0);
-    RwFrameRotate_825820(frame, gVec_9465dc, node->f_10, 2);
-    RwFrameTranslate(frame, node->v, 2);
-    RwFrameUpdateObjects(frame);
-    RwCameraSetNearClipPlane((void*)param_1, node->f_14);
-    RwCameraSetFarClipPlane((void*)param_1, node->f_18);
+    RwFrameSetIdentity((RwFrame *)frame);
+    RwFrameRotate((RwFrame *)frame, (const RwV3d *)gVec_9465d0, -node->f_0c, (RwOpCombineType)0);
+    RwFrameRotate((RwFrame *)frame, (const RwV3d *)gVec_9465dc, node->f_10, (RwOpCombineType)2);
+    RwFrameTranslate((RwFrame *)frame, (const RwV3d *)node->v, (RwOpCombineType)2);
+    RwFrameUpdateObjects((RwFrame *)frame);
+    RwCameraSetNearClipPlane((RwCamera *)((void*)param_1), node->f_14);
+    RwCameraSetFarClipPlane((RwCamera *)((void*)param_1), node->f_18);
     return 1;
 }
 
@@ -387,7 +378,6 @@ void* Func_637980(void* unused) { // callers pass one argument (cdecl) that 0x77
 
 // Linked list of records at 0xca3de8 (count at 0xca3dec): frees each record and its +0x1c buffer.
 extern int gField_ca3dec; // 0xca3dec
-void RwFree(void* p);     // 0x778680
 
 // 0x637750
 int Func_637750() {

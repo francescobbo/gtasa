@@ -28,6 +28,7 @@
 #include <math.h>
 #include "MeleeCombo.h"
 #include "AnimManager.h"
+#include "rw_api.h"
 
 // 0x6463b0
 CTask* CTaskComplexReactToAttack::CreateNextSubTask(CPed* p0) {
@@ -1085,9 +1086,6 @@ void CTaskSimpleGangDriveBy::SetupStaticAnimForNPC(CPed* ped) {
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
-int RpHAnimIDGetIndex(void* h, int id);                                            // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* h);                                     // 0x7f9920
-void RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m); // 0x8225a0
 float DotProduct(const CVector& a, const CVector& b);                              // 0x410150
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 extern unsigned short g_946bb0;            // 0x946bb0 the word passed to 0x5fb420
@@ -1098,8 +1096,8 @@ extern unsigned short g_946bb0;            // 0x946bb0 the word passed to 0x5fb4
 void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     CVector muzzle = m_pWeaponInfo->m_vecFireOffset;
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-    int bone = RpHAnimIDGetIndex(hier, ped->m_apBones[24]->nodeId);
-    RwV3dTransformPoints(&muzzle, &muzzle, 1, (const float*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
+    int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, ped->m_apBones[24]->nodeId);
+    RwV3dTransformPoints(&muzzle, &muzzle, 1, (const RwMatrix *)((const float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + bone * 0x40)));
 
     CVehicle* veh = (((ped->m_pVehicle)));
     CVector* vehPos = veh->m_matrix == nullptr ? (CVector*)(((char*)veh) + 4)

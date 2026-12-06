@@ -1,9 +1,7 @@
 // RenderWare-backed allocation callbacks; the owning library is not established.
 #include <string.h>
-void RwFree(int);                 // 0x778680
-int RwRealloc_fx1(int, int, int); // 0x778690
+#include "rw_api.h"
 
-void* RwMalloc(int size, int hint);                   // 0x778660
 void* MemCalloc(unsigned n, unsigned size, int hint); // 0x7786b0
 
 // a cleared block (a library's malloc hook)
@@ -16,10 +14,10 @@ void* AudioRwMallocZeroed(unsigned size) {
 }
 
 // 0x50dfd0
-void AudioRwFree(int a0) { RwFree(a0); }
+void AudioRwFree(int a0) { RwFree((void *)(intptr_t)a0); }
 
 // 0x50e020
-int AudioRwRealloc(int a0, int a1) { return RwRealloc_fx1(a0, a1, 0); }
+int AudioRwRealloc(int a0, int a1) { return (int)(intptr_t)(RwRealloc((void *)(intptr_t)a0, a1, 0)); }
 
 // calloc through the rw allocator, cleared again
 // 0x50dfe0

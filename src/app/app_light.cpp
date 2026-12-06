@@ -15,10 +15,10 @@
 #include "Timer.h"
 #include "Zone.h"
 #include "DataGlobalsC.h"
+#include "rw_api.h"
 
 void* RemoveLightFromWorld_762(void* world, void* light); // 0x786150
 int DestroyLight(void* light);                        // 0x7868c0
-int RwFrameDestroy(void* frame);                          // 0x824db0
 
 // 0x7625a0
 void* RemoveWorldLights_54b(void* world) {
@@ -31,7 +31,7 @@ void* RemoveWorldLights_54b(void* world) {
     }
     if (gDirLight) {
         RemoveLightFromWorld_762(world, gDirLight);
-        RwFrameDestroy(*(void**)(gDirLight + 4));
+        RwFrameDestroy((RwFrame *)(*(void**)(gDirLight + 4)));
         DestroyLight(gDirLight);
         gDirLight = 0;
     }
@@ -39,7 +39,7 @@ void* RemoveWorldLights_54b(void* world) {
         char*& light = gExtraLights[i];
         if (light) {
             RemoveLightFromWorld_762(world, light);
-            RwFrameDestroy(*(void**)(light + 4));
+            RwFrameDestroy((RwFrame *)(*(void**)(light + 4)));
             DestroyLight(light);
             light = 0;
         }
@@ -48,10 +48,7 @@ void* RemoveWorldLights_54b(void* world) {
 }
 
 extern int gNumPointLights_d13c60;                           // 0xd13c60
-void RpLightSetColor_786280(void* light, const float* rgba); // 0x786280
 extern float gPointLightStrength_d13bd4[6];                  // 0xd13bd4
-void* RwMatrixUpdate_8260c0(void* m);                        // 0x8260c0
-void* RwFrameUpdateObjects(void* f);                         // 0x825120
 
 // uses one of the 4 directional extra lights (6 inside interiors) for a light from direction (dx dy dz)
 // of colour (r g b): a free one, else the weakest weaker than this one
@@ -79,13 +76,13 @@ void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, flo
     if (slot < 0)
         return;
     col[2] = b;
-    RpLightSetColor_786280(gExtraLights[slot], col);
+    RpLightSetColor((RpLight *)(gExtraLights[slot]), (const RwRGBAReal *)col);
     char* f = *(char**)(gExtraLights[slot] + 4);
     *(float*)(f + 0x30) = -dx;
     *(float*)(f + 0x34) = -dy;
     *(float*)(f + 0x38) = -dz;
-    RwMatrixUpdate_8260c0(f + 0x10);
-    RwFrameUpdateObjects(f);
+    RwMatrixUpdate((RwMatrix *)(f + 0x10));
+    RwFrameUpdateObjects((RwFrame *)f);
     gExtraLights[slot][2] = 1;
     gPointLightStrength_d13bd4[slot] = strength;
     gNumPointLights_d13c60 = gNumPointLights_d13c60 + 1 < max ? gNumPointLights_d13c60 + 1 : max;
@@ -107,11 +104,11 @@ void Func_762b20() { gDirLight[2] = 1; }
 
 // the ambient light back to the time-cycle colour
 // 0x762be0
-void Func_762be0() { RpLightSetColor_786280(gAmbientLight, gAmbientCol); }
+void Func_762be0() { RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbientCol); }
 // 0x762c00
-void SetAmbientColour(const float* rgba) { RpLightSetColor_786280(gAmbientLight, rgba); }
+void SetAmbientColour(const float* rgba) { RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)rgba); }
 // 0x762c20
-void SetDirectionalColour(const float* rgba) { RpLightSetColor_786280(gDirLight, rgba); }
+void SetDirectionalColour(const float* rgba) { RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)rgba); }
 
 // Unit 0x762390-0x763a90 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
 // heap init over mem: one free block spanning it, an end marker block, the free list between the
@@ -165,8 +162,8 @@ void Func_7628c0(float f) {
     gDirColOut_d13bec[0] = gDirCol_d13c0c[0] * f;
     gDirColOut_d13bec[1] = gDirCol_d13c0c[1] * f;
     gDirColOut_d13bec[2] = f * gDirCol_d13c0c[2];
-    RpLightSetColor_786280(gAmbientLight, gAmbColOut_d13bfc);
-    RpLightSetColor_786280(gDirLight, gDirColOut_d13bec);
+    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
+    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
 }
 
 // 0x762950
@@ -178,8 +175,8 @@ void Func_762950(float f) {
         gDirColOut_d13bec[0] = gDirCol_d13c0c[0];
         gDirColOut_d13bec[1] = gDirCol_d13c0c[1];
         gDirColOut_d13bec[2] = gDirCol_d13c0c[2];
-        RpLightSetColor_786280(gAmbientLight, gAmbColOut_d13bfc);
-        RpLightSetColor_786280(gDirLight, gDirColOut_d13bec);
+        RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
+        RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
         return;
     }
     Func_7628c0(f * 0.75);
@@ -194,8 +191,8 @@ void Func_7629e0(float f) {
         gDirColOut_d13bec[0] = gDirCol_d13c0c[0];
         gDirColOut_d13bec[1] = gDirCol_d13c0c[1];
         gDirColOut_d13bec[2] = gDirCol_d13c0c[2];
-        RpLightSetColor_786280(gAmbientLight, gAmbColOut_d13bfc);
-        RpLightSetColor_786280(gDirLight, gDirColOut_d13bec);
+        RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
+        RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
         return;
     }
     Func_7628c0(f * (double)0.9f);
@@ -215,7 +212,7 @@ void Func_762b30(int n) {
     gAmbColOut_d13bfc[1] = (float)n / 255.0;
     n = g_94d848[i];
     gAmbColOut_d13bfc[2] = (float)n / 255.0;
-    RpLightSetColor_786280(gAmbientLight, gAmbColOut_d13bfc);
+    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
 }
 
 // 0x762e70
@@ -608,14 +605,14 @@ void Func_762a80(float unused) {
     gDirColOut_d13bec[0] = 1.0f;
     gDirColOut_d13bec[1] = 1.0f;
     gDirColOut_d13bec[2] = 1.0f;
-    RpLightSetColor_786280(gAmbientLight, gAmbColOut_d13bfc);
-    RpLightSetColor_786280(gDirLight, gDirColOut_d13bec);
+    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
+    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
 }
 // the ambient and directional lights back to their colours
 // 0x762ae0
 void Func_762ae0() {
-    RpLightSetColor_786280(gAmbientLight, gAmbientCol);
-    RpLightSetColor_786280(gDirLight, gDirCol_d13c0c);
+    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbientCol);
+    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirCol_d13c0c);
 }
 // lights scaled by f: directional = colour * f, ambient = time-cycle base + colour * f
 // 0x762c40
@@ -629,8 +626,8 @@ void SetLightsWithScale(float f) {
     gAmbColOut_d13bfc[0] = gTcAmbBase[2] + gAmbColOut_d13bfc[0];
     gAmbColOut_d13bfc[1] = gTcAmbBase[1] + gAmbColOut_d13bfc[1];
     gAmbColOut_d13bfc[2] = gTcAmbBase[0] + gAmbColOut_d13bfc[2];
-    RpLightSetColor_786280(gAmbientLight, gAmbColOut_d13bfc);
-    RpLightSetColor_786280(gDirLight, gDirColOut_d13bec);
+    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
+    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
 }
 
 extern float gSavedDirCol_d13bb4[4]; // 0xd13bb4 (for 0x762db0)
@@ -643,15 +640,15 @@ void Func_762d30() {
         gSavedDirCol_d13bb4[i] = gDirColOut_d13bec[i];
         gSavedAmbCol_d13bc4[i] = gAmbColOut_d13bfc[i];
     }
-    RpLightSetColor_786280(gAmbientLight, g_94d1ec);
-    RpLightSetColor_786280(gDirLight, g_94d1ec);
+    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)g_94d1ec);
+    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)g_94d1ec);
 }
 
 // the saved light colours back
 // 0x762db0
 void Func_762db0() {
-    RpLightSetColor_786280(gAmbientLight, gSavedAmbCol_d13bc4);
-    RpLightSetColor_786280(gDirLight, gSavedDirCol_d13bb4);
+    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gSavedAmbCol_d13bc4);
+    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gSavedDirCol_d13bb4);
 }
 
 // 0x762fc0
@@ -670,22 +667,22 @@ void Func_762650(void* world, float a) {
     col[0] = a;
     col[1] = a;
     col[2] = a;
-    RpLightSetColor_786280(gAmbientLight, col);
+    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)col);
     gDirLight[2] = 0;
 }
 
 // 0x762de0
 void Func_762de0() {
     float col[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-    RpLightSetColor_786280(gAmbientLight, col);
-    RpLightSetColor_786280(gDirLight, col);
+    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)col);
+    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)col);
 }
 
 // 0x762e20
 void Func_762e20() {
     float col[4] = {0.0f, 1.0f, 0.0f, 1.0f};
-    RpLightSetColor_786280(gAmbientLight, col);
-    RpLightSetColor_786280(gDirLight, col);
+    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)col);
+    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)col);
 }
 
 // 0x762f30

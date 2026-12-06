@@ -37,17 +37,11 @@
 #include <stdlib.h>
 #include "TxdPool.h"
 #include "DataGlobalsC.h"
-int RwStreamOpen(int, int, int);      // 0x821700
-int RpClumpStreamRead(int);                // 0x77fc10
-void RpClumpForAllAtomics(int, int, int);     // 0x77e360
-void RpClumpDestroy(int);               // 0x77eb00
-bool RwStreamClose(int, int);          // 0x821630
+#include "rw_api.h"
 
 // Unit 0x5cddb0-0x5d4090 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): data file
 // loading (loading screen file, IDE/IPL sections, car mods / colours, cd directory, LoadLevel).
 extern int g_c510cc;                      // 0xc510cc
-void RwTexDictionaryAddTexture(int, int); // 0x8281c0
-int RwTexDictionaryForAllTextures(int, int, int);           // 0x827f70
 
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
@@ -71,20 +65,17 @@ void LoadingScreenFile_5cddb0(const char* path) {
 
 // 0x5cdf50
 int Func_5cdf50(int a0, int a1) {
-    RwTexDictionaryAddTexture(a1, a0);
+    RwTexDictionaryAddTexture((RwTexDictionary *)(intptr_t)a1, (RwTexture *)(intptr_t)a0);
     return a0;
 }
 
 // 0x5cdf70
-int Func_5cdf70(int a0, int a1) { return RwTexDictionaryForAllTextures(a1, (intptr_t)Func_5cdf50, a0); }
+int Func_5cdf70(int a0, int a1) { return (int)(intptr_t)(RwTexDictionaryForAllTextures((const RwTexDictionary *)(intptr_t)a1, (RwTextureCallBack)((intptr_t)Func_5cdf50), (void *)(intptr_t)a0)); }
 
 const char* GetFrameNodeName(void* frame);                          // 0x763c00
 void GetNameAndDamage_547130(const char* node, char* name, bool* damaged); // 0x547130
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id);             // 0x4cf9a0
 void SetAtomicRenderCB(void* atomic, int cb);                       // 0x766fb0
-void RpClumpRemoveAtomic(void* clump, void* atomic);                // 0x77ecb0
-void* RwFrameCreate_824c20();                                              // 0x824c20
-void RpAtomicSetFrame_780710(void* atomic, void* frame);                   // 0x780710
 void SetAtomicModelId(void* atomic, int id);                        // 0x7668b0
 
 // clump atomic callback (RpClumpForAllAtomics): sets the atomic's model info, frame and id
@@ -104,20 +95,12 @@ RpAtomic* Func_5cdf90(RpAtomic* atomic, void* clump) {
         } else {
             ((void(__thiscall*)(void*, void*))(*(void***)obj)[15])(obj, ((void*)atomic));
         }
-        RpClumpRemoveAtomic(clump, ((void*)atomic));
-        RpAtomicSetFrame_780710(((void*)atomic), RwFrameCreate_824c20());
+        RpClumpRemoveAtomic((RpClump *)clump, atomic);
+        RpAtomicSetFrame(atomic, RwFrameCreate());
         SetAtomicModelId(((void*)atomic), id);
     }
     return atomic;
 }
-void* RwTexDictionaryGetCurrent();                                          // 0x8282d0 (RenderWare)
-void* RwTexDictionaryCreate();                                              // 0x827e40 (RenderWare)
-void RwTexDictionarySetCurrent(void* txd);                                  // 0x8282b0 (RenderWare)
-void* RwStreamOpen(int type, int access, const void* data);                 // 0x821700 (RenderWare)
-int RwStreamFindChunk_821ae0(void* s, int type, void* size, void* version); // 0x821ae0 (RenderWare)
-int RwStreamClose(void* s, void* data);                                     // 0x821630 (RenderWare)
-void RwTexDictionaryForAllTextures(void* txd, void* cb, void* data); // 0x827f70 (RenderWare)
-void RwTexDictionaryDestroy(void* txd);                                     // 0x827ee0 (RenderWare)
 void* ReadTxdFromStream(void* stream);                                      // 0x765230
 void LoadingScreen_54e240(const char* a, const char* b, const char* c);     // 0x54e240
 void AddImageToList(const char* name, bool notPlayer);                      // 0x4077f0
@@ -153,36 +136,34 @@ void LoadTxdParent_5d1fc0(const char* l);                              // 0x5d1f
 // base model info flags (+0x12) from the IDE flags
 // 0x5ce030
 int LoadAtomicFile(int a0) {
-    int r0 = RwStreamOpen(2, 1, a0);
-    if (RwStreamFindChunk_821ae0((void*)r0, 16, 0, 0)) {
-        if (RpClumpStreamRead(r0)) {
-            RpClumpForAllAtomics(RpClumpStreamRead(r0), 0x5cdf90, RpClumpStreamRead(r0));
-            RpClumpDestroy(RpClumpStreamRead(r0));
+    int r0 = (int)(intptr_t)(RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, (const void *)(intptr_t)a0));
+    if (RwStreamFindChunk((RwStream *)((void*)r0), 16, 0, 0)) {
+        if (RpClumpStreamRead((RwStream *)(intptr_t)r0)) {
+            RpClumpForAllAtomics(RpClumpStreamRead((RwStream *)(intptr_t)r0), (RpAtomicCallBack)(intptr_t)0x5cdf90, RpClumpStreamRead((RwStream *)(intptr_t)r0));
+            RpClumpDestroy(RpClumpStreamRead((RwStream *)(intptr_t)r0));
         }
     }
-    return RwStreamClose(r0, 0);
+    return RwStreamClose((RwStream *)(intptr_t)r0, 0);
 }
 
-void* RpClumpStreamRead(void* stream); // 0x77fc10
-void RpClumpDestroy(void* clump);      // 0x77eb00
 
 // 0x5ce090
 void LoadClumpFile_5ce090(const char* name) {
-    void* s = RwStreamOpen(2, 1, name);
-    if (RwStreamFindChunk_821ae0(s, 0x10, 0, 0)) {
+    void* s = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, name);
+    if (RwStreamFindChunk((RwStream *)s, 0x10, 0, 0)) {
         do {
-            void* clump = RpClumpStreamRead(s);
+            void* clump = RpClumpStreamRead((RwStream *)s);
             if (clump) {
                 CBaseModelInfo* mi = GetModelInfoByName(GetFrameNodeName(*(void**)((char*)clump + 4)), 0);
                 if (mi) {
                     ((void(__thiscall*)(void*, void*))(*(void***)mi)[16])(((void*)mi), clump);
                 } else {
-                    RpClumpDestroy(clump);
+                    RpClumpDestroy((RpClump *)clump);
                 }
             }
-        } while (RwStreamFindChunk_821ae0(s, 0x10, 0, 0));
+        } while (RwStreamFindChunk((RwStream *)s, 0x10, 0, 0));
     }
-    RwStreamClose(s, 0);
+    RwStreamClose((RwStream *)s, 0);
 }
 
 // 0x5ce130
@@ -1000,14 +981,6 @@ static CBaseModelInfo* ModelByName_5d0(const char* name, int* id) {
     return GetModelInfoByName(name, id);
 }
 
-void* RwMalloc(size_t size, int hint);                                                    // 0x778660
-void* RwImageCreate(int w, int h, int depth);                                      // 0x836f30
-void RwImageFindRasterFormat(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
-void* RwRasterCreate(int w, int h, int depth, int flags);                          // 0x82fa80
-void RwRasterSetFromImage(void* raster, void* img);                                // 0x838ae0
-void RwImageDestroy(void* img);                                                    // 0x836f90
-void RwFree(void* p);                                                              // 0x778680
-void* RwTextureCreate(void* raster);                                               // 0x828000
 
 struct RwRaster;
 // 2x2 RGBA texture of one colour (alpha 255), 4 bytes per pixel
@@ -1035,12 +1008,12 @@ void Func_5d0bb0(unsigned char r, unsigned char g, unsigned char b) {
     *(unsigned char**)((char*)img + 0x14) = px;
     *(int*)((char*)img + 0x10) = 8;
     int w, h, d, f;
-    RwImageFindRasterFormat(img, 4, &w, &h, &d, &f);
-    RwRaster* raster = (RwRaster*)RwRasterCreate(w, h, d, f);
-    RwRasterSetFromImage(((void*)raster), img);
-    RwImageDestroy(img);
+    RwImageFindRasterFormat((RwImage *)img, 4, &w, &h, &d, &f);
+    RwRaster* raster = RwRasterCreate(w, h, d, f);
+    RwRasterSetFromImage(raster, (RwImage *)img);
+    RwImageDestroy((RwImage *)img);
     RwFree(px);
-    unsigned char* tex = (unsigned char*)RwTextureCreate(((void*)raster));
+    unsigned char* tex = (unsigned char*)RwTextureCreate(raster);
     tex[0x10] = 0x40;
 }
 // DATA\CARMODS.DAT: "link" pairs of linked upgrades, "mods" per vehicle (then hydraulics and stereo),
@@ -1364,8 +1337,6 @@ int LoadPedObject_5d1e20(const char* l) {
 }
 
 C2dEffectStore* Get2dEffectStore();                 // 0x4cfac0
-void* RwTextureRead(const char* name, const char* mask); // 0x828300 (RenderWare)
-void* RwMalloc(size_t size, int hint);                   // 0x778660
 void PushCurrentTxd();                                   // 0x765cd0
 void PopCurrentTxd();                                    // 0x765ce0
 void SetCurrentTxd(int slot);                            // 0x766020
@@ -1754,7 +1725,6 @@ void LoadCarColours_5d0f40();                                       // 0x5d0f40:
 void LoadCarMods_5d0c70();                                          // 0x5d0c70: carmods.dat
 void LoadVehicleExtras();                                           // 0x4d2a60
 void LoadingScreenStep();                                           // 0x59d660
-void* RwTexDictionaryFindNamedTexture(void* txd, const char* name); // 0x828230 (RenderWare)
 void Func_5f1950();                                                 // 0x5f1950
 extern void* gVehicleTxd_bc5dc4;                                    // 0xbc5dc4
 extern int g_bc5dc8;                                                // 0xbc5dc8
@@ -1786,7 +1756,6 @@ extern char* g_95c894_5d3;         // 0x95c894
 extern int g_914078;               // 0x914078
 extern int g_9dd094_5d3;           // 0x9dd094
 extern CLinkList<CEntity*> gRwObjectList;             // 0x9dd0b8
-void* RwMallocAlign(int size, int align, int unused); // 0x778710
 void LoadCdDirectory_5d2be0();                        // 0x5d2be0
 CEntity* LoadObjectInstance(const char* line);                       // 0x548620: inst line -> entity
 void LoadZone_5cf110(const char* l);                              // 0x5cf110
@@ -1988,8 +1957,8 @@ void Func_5d3b60() {
         CTxdDef* d = gTxdPool->flags[slot].free ? 0 : &gTxdPool->objects[slot];
         gVehicleTxd_bc5dc4 = d->txd;
     }
-    g_bc5dc8 = (intptr_t)RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, "vehiclelights128");
-    g_bc5dcc = (intptr_t)RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, "vehiclelightson128");
+    g_bc5dc8 = (intptr_t)RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, "vehiclelights128");
+    g_bc5dcc = (intptr_t)RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, "vehiclelightson128");
     LoadingScreenStep();
     ObjectPool<CVehicleStructure>* p = new ObjectPool<CVehicleStructure>;
     if (p) {
@@ -2016,7 +1985,7 @@ void LoadLevel_5d3d30(const char* file) {
     bool setup = false;
     if (!txd) {
         txd = RwTexDictionaryCreate();
-        RwTexDictionarySetCurrent(txd);
+        RwTexDictionarySetCurrent((RwTexDictionary *)txd);
     }
     FILE* f = FileOpen(file, "r");
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
@@ -2030,16 +1999,16 @@ void LoadLevel_5d3d30(const char* file) {
             sprintf(g_bfe9b0, "Loading %s", base ? base + 1 : name);
             LoadingScreen_54e240("Loading the Game", g_bfe9b0, 0);
             void* t = 0;
-            void* s = RwStreamOpen(2, 1, name);
+            void* s = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, name);
             if (s) {
-                if (RwStreamFindChunk_821ae0(s, 0x16, 0, 0))
+                if (RwStreamFindChunk((RwStream *)s, 0x16, 0, 0))
                     t = ReadTxdFromStream(s);
-                RwStreamClose(s, 0);
+                RwStreamClose((RwStream *)s, 0);
             }
             if (!t)
                 t = RwTexDictionaryCreate();
-            RwTexDictionaryForAllTextures(t, (void*)Func_5cdf50, txd);
-            RwTexDictionaryDestroy(t);
+            RwTexDictionaryForAllTextures((const RwTexDictionary *)t, (RwTextureCallBack)((void*)Func_5cdf50), txd);
+            RwTexDictionaryDestroy((RwTexDictionary *)t);
         } else if (!strncmp("IMG", l, 3)) {
             if (strcmp(l + 4, "MODELS\\GTA_INT.IMG"))
                 AddImageToList(l + 4, true);
@@ -2079,7 +2048,7 @@ void LoadLevel_5d3d30(const char* file) {
         }
     }
     FileClose(f);
-    RwTexDictionarySetCurrent(txd);
+    RwTexDictionarySetCurrent((RwTexDictionary *)txd);
     if (setup) {
         LoadMissingIplBounds();
         SetupColBounds();
@@ -2111,18 +2080,16 @@ void Func_5ce300(CBaseModelInfo* param_1, unsigned int param_2) {
     return;
 }
 
-int RwStreamClose(unsigned int*, unsigned int*);               // 0x821630
-unsigned int* RwStreamOpen(unsigned int, int, unsigned int*); // 0x821700
 unsigned int CastBulkCall_839240(unsigned int, unsigned int);        // 0x839240
 
 // 0x5cdf10
 void Func_5cdf10(unsigned int param_1, unsigned int param_2) {
     int iVar1;
 
-    iVar1 = reinterpret_cast<intptr_t>(RwStreamOpen((unsigned int)(2), (int)(2), (unsigned int*)(param_2)));
+    iVar1 = reinterpret_cast<intptr_t>(RwStreamOpen((RwStreamType)((unsigned int)(2)), (RwStreamAccessType)((int)(2)), (unsigned int*)(param_2)));
     if (iVar1 != 0) {
         CastBulkCall_839240((unsigned int)(param_1), (unsigned int)(iVar1));
-        RwStreamClose((unsigned int*)(iVar1), (unsigned int*)(0));
+        RwStreamClose((RwStream *)((unsigned int*)(iVar1)), (unsigned int*)(0));
     }
     return;
 }
@@ -2134,11 +2101,11 @@ template void CLinkList<CEntity*>::Init(int);
 // 0x5cdeb0
 void* LoadTxdFromFile_5cdeb0(const char* name) {
     void* txd = 0;
-    void* stream = RwStreamOpen(2, 1, name);
+    void* stream = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, name);
     if (stream) {
-        if (RwStreamFindChunk_821ae0(stream, 0x16, 0, 0))
+        if (RwStreamFindChunk((RwStream *)stream, 0x16, 0, 0))
             txd = ReadTxdFromStream(stream);
-        RwStreamClose(stream, 0);
+        RwStreamClose((RwStream *)stream, 0);
     }
     if (!txd)
         return RwTexDictionaryCreate();

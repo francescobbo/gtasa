@@ -25,6 +25,7 @@
 #include "Pools.h"
 #include "Matrix.h"
 #include "ControllerCameraDrafts.h"
+#include "rw_api.h"
 
 // 0x6f1060
 void CVehicle::ProcessControlCollisionCheck(int a0) {}
@@ -99,9 +100,6 @@ static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_mat
 
 // Draft (haiku workflow): not matched yet.
 void DraftVirtCall(const void* obj, int off, ...);           // draft: indirect call of vtable slot at obj+off
-int Fn_823c60(...);                                           // 0x00823c60
-int Fn_823d30(...);                                           // 0x00823d30
-int Fn_823d60(...);                                           // 0x00823d60
 extern float gD_008a1dc8;                                     // 0x008a1dc8
 extern float gD_008a1e10;                                     // 0x008a1e10
 extern float gD_008a301c;                                     // 0x008a301c
@@ -515,10 +513,10 @@ void CBoat::Render()
         DraftVirtCall(gRwEngineInstance, 0x20, 0xb, 2);
         if (gD_009e0c73 == '\0') {
             ((CMatrix*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
-            iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
+            iVar1 = (int)(intptr_t)(RwIm3DTransform(&gD_00ca88a8, 4, local_44, 1));
             if (iVar1 != 0) {
-                Fn_823d60(3, &gD_00ca8938, 6);
-                Fn_823d30();
+                RwIm3DRenderIndexedPrimitive(3, &gD_00ca8938, 6);
+                RwIm3DEnd();
             }
         }
         if (this->m_modelIndex == 0x1d8) {
@@ -544,10 +542,10 @@ void CBoat::Render()
             gD_00ca890c = 0;
             if (gD_009e0c73 == '\0') {
                 ((CMatrix*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
-                iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
+                iVar1 = (int)(intptr_t)(RwIm3DTransform(&gD_00ca88a8, 4, local_44, 1));
                 if (iVar1 != 0) {
-                    Fn_823d60(3, &gD_00ca8938, 6);
-                    Fn_823d30();
+                    RwIm3DRenderIndexedPrimitive(3, &gD_00ca8938, 6);
+                    RwIm3DEnd();
                 }
             }
         }
@@ -915,7 +913,6 @@ void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) 
     return;
 }
 
-int RwFrameGetLTM(int); // 0x8251a0
 
 // 0x6f11f0
 void CBoat::GetComponentWorldPosition(int param_2, CVector* out) {
@@ -923,9 +920,9 @@ void CBoat::GetComponentWorldPosition(int param_2, CVector* out) {
     unsigned int* param_3 = (unsigned int*)out;
     unsigned int uVar1;
     unsigned int uVar2;
-    int iVar3;
+    char* iVar3;
 
-    iVar3 = RwFrameGetLTM((int)((uintptr_t)param_1->m_BoatNodes[param_2]));
+    iVar3 = (char*)RwFrameGetLTM((RwFrame*)param_1->m_BoatNodes[param_2]);
     uVar1 = *(unsigned int*)(iVar3 + 0x34);
     uVar2 = *(unsigned int*)(iVar3 + 0x38);
     *param_3 = *(unsigned int*)(iVar3 + 0x30);
@@ -1039,11 +1036,7 @@ extern float g_8a1e10; // 0x8a1e10
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
 void d6c_766980(RwObject* clump, int flags);                                                                                // 0x766980 (cdecl)
 void AddExplosion(int victim, int creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
-void RpAtomicSetFrame_780710(int a, int b);                                                                                // 0x780710
 void SetAtomicRenderCB(int a, int b);                                                                                // 0x766fb0
-int RpAtomicClone(int a);                                                                                        // 0x77e650
-int RwFrameCreate_824c20();                                                                                             // 0x824c20
-void RwFrameForAllObjects(void* obj, void* fn, void* out);                                                              // 0x825a10
 void Func_6f0fa0(int param_1, int* param_2);                                                                   // 0x6f0fa0 (callback)
 void* Func_5b90b0(unsigned size);                                                                              // 0x5b90b0 (object pool new)
 
@@ -1077,7 +1070,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
     int h = (int)(intptr_t)m_BoatNodes[1];
     if (h == 0) return;
     int out = 0;
-    RwFrameForAllObjects((void*)h, (void*)&Func_6f0fa0, &out);
+    RwFrameForAllObjects((RwFrame *)((void*)h), (RwObjectCallBack)((void*)&Func_6f0fa0), &out);
     if (out == 0) return;
 
     CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
@@ -1088,13 +1081,13 @@ void CBoat::BlowUpCar(int a0, int a1) {
     obj->SetModelIndexNoCreate(0x17b);
     obj->RefModelInfo(m_modelIndex);
 
-    int fr = RwFrameGetLTM((int)(intptr_t)m_BoatNodes[1]);
-    int dst = RwFrameCreate_824c20();
-    RwObject* r = (RwObject*)RpAtomicClone(a1);
+    char* fr = (char*)RwFrameGetLTM((RwFrame*)m_BoatNodes[1]);
+    int dst = (int)(intptr_t)(RwFrameCreate());
+    RwObject* r = (RwObject*)RpAtomicClone((RpAtomic *)(intptr_t)a1);
     int* d = (int*)(dst + 0x10);
     int* s = (int*)fr;
     for (int k = 0; k < 16; k++) d[k] = s[k]; // rep movsd of the 64-byte matrix
-    RpAtomicSetFrame_780710(((intptr_t)r), dst);
+    RpAtomicSetFrame((RpAtomic *)(((intptr_t)r)), (RwFrame *)(intptr_t)dst);
     SetAtomicRenderCB(((intptr_t)r), 0);
     ((CEntity*)obj)->AttachToRwObject(r, true);
 
@@ -1137,7 +1130,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
 
     WorldAdd((int*)obj);
     int out2 = 0;
-    RwFrameForAllObjects((void*)m_BoatNodes[1], (void*)&Func_6f0fa0, &out2);
+    RwFrameForAllObjects((RwFrame *)((void*)m_BoatNodes[1]), (RwObjectCallBack)((void*)&Func_6f0fa0), &out2);
     if (out2) *((char*)out2 + 2) = 0;
 }
 

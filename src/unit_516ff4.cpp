@@ -64,6 +64,7 @@
 #include "Pools.h"
 #include "World.h"
 #include "PsGlobal.h"
+#include "rw_api.h"
 extern CEntity* gDraft_DAT_00c100b0; // 0xc100b0 the entity the line tests skip
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
@@ -299,9 +300,6 @@ bool CCamera::GetArrPosForVehicleType(int type, int* idx) {
 // 0x5176a0
 float CCamera::GetPositionAlongSpline() { return m_fPositionAlongSpline; }
 
-void RwMatrixUpdate_8260c0(void* m);      // 0x8260c0
-void RwFrameUpdateObjects(void* frame);   // 0x825120
-void* RwFrameOrthoNormalize(void* frame); // 0x825980
 extern float g_93f3c4_5176;               // 0x93f3c4: position snap distance
 extern float g_93f3c0_5176;               // 0x93f3c0: direction snap distance
 extern unsigned g_bfd338_5176;            // 0xbfd338: init flags of the four statics below
@@ -361,9 +359,9 @@ void CCamera::CopyCameraMatrixToRWCam(bool keepMatrix) {
     memcpy(g_bfd320_5176, &rw->at, 12);
     memcpy(g_bfd314_5176, &rw->up, 12);
     memcpy(g_bfd308_5176, &rw->right, 12);
-    RwMatrixUpdate_8260c0(rw);
-    RwFrameUpdateObjects(((char*)frame));
-    RwFrameOrthoNormalize(((char*)frame));
+    RwMatrixUpdate(rw);
+    RwFrameUpdateObjects(frame);
+    RwFrameOrthoNormalize(frame);
     if (m_bResetOldMatrix && !keepMatrix) {
         field_9bc.Func_5b1180((CMatrix*)rw);
         m_bResetOldMatrix = 0;
@@ -4797,7 +4795,6 @@ done:
 
 void ClearTempEntities();                              // 0x413b90
 float GetATanOfXY(float x, float y);                   // 0x54cbd0
-void RwCameraSetFarClipPlane(void* cam, float d);      // 0x822ab0: far clip
 void Func_734230(float f);                             // 0x734230
 bool Func_760850();                                    // 0x760850
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, void** hit, bool a4, bool a5, bool a6, bool a7,
@@ -5134,7 +5131,7 @@ void CCamera::Func_5397c0() {
     this->field_f0 *= g_940130;
     RwCamera* rw = gRwCamera;
     float far100 = rw->farPlane * 100.0f;
-    RwCameraSetFarClipPlane(((void*)rw), (float)((int)far100 / 100.0)); // far clip rounded to 2 decimals
+    RwCameraSetFarClipPlane(rw, (float)((int)far100 / 100.0)); // far clip rounded to 2 decimals
     gNearClip = this->m_pRwCamera->nearPlane;
     gFarClip = this->m_pRwCamera->farPlane;
     if (this->field_29 == 1 || this->m_bJust_Switched == 1) {

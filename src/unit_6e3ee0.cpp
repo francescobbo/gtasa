@@ -35,6 +35,7 @@
 #include "PedIntelligence.h"
 #include "Timer.h"
 #include "AEAudioGameState.h"
+#include "rw_api.h"
 
 // 0x6e3ff0
 float CBike::GetHeightAboveRoad() { return this->m_fHeightAboveRoad; }
@@ -317,13 +318,12 @@ bool CBike::IsRoomForPedToLeaveCar(int a0, int a1) { return true; }
 // 0x6e7100
 float CBike::FindWheelWidth(int a0) { return 0.15f; }
 
-void RwMatrixTransform(void* matrix, const void* transform, int combine); // 0x826dc0
 
 CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root) {
     float matrix[16];
     memcpy(matrix, (char*)frame + 0x10, sizeof(matrix));
     for (char* parent = (char*)frame->object[1]; parent && parent != (char*)root; parent = *(char**)(parent + 4))
-        RwMatrixTransform(matrix, parent + 0x10, 2);
+        RwMatrixTransform((RwMatrix *)matrix, (const RwMatrix *)(parent + 0x10), (RwOpCombineType)2);
     CVector position = {matrix[12], matrix[13], matrix[14]};
     return position;
 }
@@ -2102,8 +2102,6 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-int RpHAnimIDGetIndex(void* hier, int id);        // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* hier); // 0x7f9920
 extern CVector gBmxGripRight_94a590;              // 0x94a590 (model 510)
 extern CVector gMtbGripRight_94a59c;              // 0x94a59c (model 509)
 extern CVector gBikeGripRight_94a584;             // 0x94a584
@@ -2114,7 +2112,7 @@ extern CVector gBikeGripBone_94a5b4;              // 0x94a5b4 (in bone 0x18's sp
 // two thirds, 0x16 and, for the player, 0x12d one third; +0x7b4 left, mirrored grip: 0x22..0x24, 0x21 3/4,
 // 0x20 and 0x12e 0.4); the grip from the model info (+0x5c, +0x78) or the per-model defaults
 static void MoveBone_6e6(void* hier, int id, const CVector& delta, float scale) {
-    float* pos = (float*)(RpHAnimHierarchyGetMatrixArray(hier) + RpHAnimIDGetIndex(hier, id) * 0x40 + 0x30);
+    float* pos = (float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, id) * 0x40 + 0x30);
     pos[0] = delta.x * scale + pos[0];
     pos[1] = pos[1] + delta.y * scale;
     pos[2] = pos[2] + delta.z * scale;
@@ -2124,7 +2122,7 @@ static void MoveArm_6e6(void* hier, CMatrix* handlebar, CVector grip, const int*
                         int playerBone, bool player) {
     CVector target;
     target = *MultiplyMatrixWithVector(&target, handlebar, &grip);
-    float* hand = (float*)(RpHAnimHierarchyGetMatrixArray(hier) + RpHAnimIDGetIndex(hier, bones[0]) * 0x40 + 0x30);
+    float* hand = (float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, bones[0]) * 0x40 + 0x30);
     CVector delta = {target.x - hand[0], target.y - hand[1], target.z - hand[2]};
     MoveBone_6e6(hier, bones[0], delta, 1.0f);
     MoveBone_6e6(hier, bones[1], delta, 1.0f);
@@ -2161,8 +2159,8 @@ void CBike::Func_6e6780(CPed* ped) {
             else
                 grip = gBikeGripRight_94a584;
         } else {
-            int bone = RpHAnimIDGetIndex(hier, 0x18);
-            char* matrices = RpHAnimHierarchyGetMatrixArray(hier);
+            int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, 0x18);
+            char* matrices = (char *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier));
             CVector local = gBikeGripBone_94a5b4;
             CMatrix hand((RwMatrix*)(matrices + bone * 0x40), false);
             CVector out;
@@ -2211,7 +2209,6 @@ void CBike::SetModelIndex(int param_2) {
     return;
 }
 
-unsigned int* RwMatrixTransform(unsigned int*, unsigned int*, int); // 0x826dc0
 
 // Field offsets follow the original object layout.
 
@@ -2262,7 +2259,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     iVar2 = (RwFrame*)iVar2->object[1]; // the parent frame
     do {
         if (iVar2 == 0) break;
-        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)&iVar2->modelling, (int)(2));
+        RwMatrixTransform((RwMatrix *)((unsigned int*)(local_5c)), (const RwMatrix *)((unsigned int*)&iVar2->modelling), (RwOpCombineType)((int)(2)));
         iVar2 = (RwFrame*)iVar2->object[1];
     } while ((intptr_t)iVar2 != (intptr_t)local_8);
     local_1c = local_2c;
@@ -2281,7 +2278,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     iVar2 = (RwFrame*)iVar2->object[1]; // the parent frame
     do {
         if (iVar2 == 0) break;
-        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)&iVar2->modelling, (int)(2));
+        RwMatrixTransform((RwMatrix *)((unsigned int*)(local_5c)), (const RwMatrix *)((unsigned int*)&iVar2->modelling), (RwOpCombineType)((int)(2)));
         iVar2 = (RwFrame*)iVar2->object[1];
     } while ((intptr_t)iVar2 != (intptr_t)local_8);
     puVar3 = local_c;

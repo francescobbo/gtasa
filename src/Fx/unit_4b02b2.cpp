@@ -6,6 +6,7 @@
 #include "Fx.h"
 #include "RwGlobals.h"
 #include "FxManager.h"
+#include "rw_api.h"
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // units.txt row 0x4b02b2-0x4b1330: the effects list helpers and the effects manager (include/Fx.h).
 // Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
@@ -113,10 +114,6 @@ RwMatrix_fx* CFxManager::FxRwMatrixCreate() { return m_matrices[m_numMatrices++]
 // 0x4b0a00
 void CFxManager::FxRwMatrixDestroy(RwMatrix_fx* m) { m_numMatrices--; }
 
-void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b);     // 0x8260d0
-void RwV3dTransformPoints(CVector* out, CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
-void RwMatrixUpdate_8260c0(RwMatrix_fx* m);                                  // 0x8260c0
-RwMatrix_fx* RwMatrixCreate();                                               // 0x827290
 
 // 0x4b0a80 target: ??0CFxParticle@@QAE@XZ
 // (the implicit ctor; the implicit dtor 0x4b0a90 jumps to 0x4b02d0)
@@ -161,7 +158,7 @@ CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx
     m[12] = pos->x;
     m[13] = pos->y;
     m[14] = pos->z;
-    RwMatrixUpdate_8260c0((RwMatrix_fx*)m);
+    RwMatrixUpdate((RwMatrix_fx*)m);
     if (!ShouldCreate(bp, (RwMatrix_fx*)m, parent, ignoreBounds)) {
         m_numMatrices--;
         return 0;
@@ -249,7 +246,6 @@ CFxSystem* CFxManager::CreateFxSystemByName(const char* name, CVector* pos, RwMa
 // 0x4b0620
 CFxListItemWrapper::CFxListItemWrapper() {}
 
-unsigned int RwMatrixDestroy(unsigned int); // 0x827260
 void RemoveTxdSlot(int);                  // 0x766310
 
 // 0x4b1020
@@ -262,7 +258,7 @@ void CFxManager::Func_4b1020() {
     RwMatrix_fx** matrix = m_matrices;
     int n = 8;
     do {
-        RwMatrixDestroy((uintptr_t)*matrix);
+        RwMatrixDestroy((RwMatrix *)((uintptr_t)*matrix));
         matrix = matrix + 1;
         n = n + -1;
     } while (n != 0);

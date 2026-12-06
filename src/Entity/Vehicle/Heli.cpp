@@ -25,6 +25,7 @@
 #include "PlayerInfo.h"
 #include "FireMgr.h"
 #include "DataGlobalsC.h"
+#include "rw_api.h"
 extern int g_cb9040;   // 0xcb9040
 extern float g_cb9054; // 0xcb9054
 extern float g_cb9058; // 0xcb9058
@@ -77,7 +78,6 @@ CHeli::~CHeli() {
 // Draft helpers and callees for 0x6f8cb0 / 0x6f9160 / 0x6f9710 (conventions not verified).
 class CBaseModelInfo;
 unsigned int __fastcall DraftFunc_70ad60_71d3a0(CHeli* self, int /*edx*/, float param_1, float param_2, float param_3, CMatrixLink* param_4, int param_5, float param_6, float param_7); // 0x71d3a0
-void RwFrameForAllObjects(void* obj, void* fn, void* out);                                                                                                                                     // 0x825a10
 void SetAtomicAlpha(void* obj, int flag);                                                                                                                                                // 0x70caf0
 static float Abs_6f8(float f) { return f < 0.0f ? -f : f; }
 
@@ -87,7 +87,7 @@ static float Abs_6f8(float f) { return f < 0.0f ? -f : f; }
 static void Release_6f8cb0_slot(RwFrame* obj, int flag) {
     if (obj != 0) {
         void* out = 0;
-        RwFrameForAllObjects(((void*)obj), (void*)FindRenderableComponentAtomic, &out);
+        RwFrameForAllObjects(obj, (RwObjectCallBack)((void*)FindRenderableComponentAtomic), &out);
         if (out != 0) SetAtomicAlpha(out, flag);
     }
 }
@@ -296,28 +296,28 @@ CHeli::CHeli(int param_2, unsigned int param_3) : CAutomobile(param_2, (int)para
 
 // 0x6f8f40
 void Func_6f8f40() {
-    RwRenderStateSet(8, 0);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(10, 2);
-    RwRenderStateSet(0xb, 2);
-    RwRenderStateSet(0xc, 1);
-    RwRenderStateSet(1, 0);
-    RwRenderStateSet(0xe, 0);
-    RwRenderStateSet(7, 2);
-    RwRenderStateSet(0x1d, 7);
-    RwRenderStateSet(0x1e, 0);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, 7);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, 0);
 }
 
 // 0x6f8ff0
 void Func_6f8ff0() {
-    RwRenderStateSet(8, 1);
-    RwRenderStateSet(6, 1);
-    RwRenderStateSet(10, 5);
-    RwRenderStateSet(0xb, 6);
-    RwRenderStateSet(0xc, 0);
-    RwRenderStateSet(0x14, 2);
-    RwRenderStateSet(0x1d, 5);
-    RwRenderStateSet(0x1e, 2);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 0);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, 5);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, 2);
 }
 
 // Draft callees and globals for 0x6f9160 / 0x6f9710 (conventions and types not verified).
@@ -353,7 +353,6 @@ CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b
 float* Multiply3x3_MV(void* out, void* a, void* b);               // 0x5b3260
 void __fastcall Normalise(void* vec, int);                      // 0x5b3380 CVector::Normalise
 float Func_CIsqrt(float x);                                       // __CIsqrt (CRT, x87 in/out)
-void* RpAtomicResyncSphere(void* obj);                                     // 0x77d9e0 RpAtomicResyncSphere
 void __fastcall AddAudioEvent(void* audio, int, int ev, float a); // 0x501ec0 CAEVehicleAudioEntity::AddAudioEvent
 void Func_75ef10(float a, float b, float c, int d, float f);      // 0x75ef10
 
@@ -549,9 +548,9 @@ LAB_6f9915:
         mat1.m_ownsAttached = 0;
         mat1.Attach(&self->m_aCarNodes[12]->modelling, false);
         obj = 0;
-        RwFrameForAllObjects(self->m_aCarNodes[12],(void*)FindRenderableComponentAtomic, &obj);
+        RwFrameForAllObjects(self->m_aCarNodes[12],(RwObjectCallBack)((void*)FindRenderableComponentAtomic), &obj);
         if (obj != 0) {
-            if ((*((char*)obj + 0x4c) & 2) != 0) RpAtomicResyncSphere(obj);
+            if ((*((char*)obj + 0x4c) & 2) != 0) RpAtomicResyncSphere((RpAtomic *)obj);
             local_18 = *(float*)((char*)obj + 0x28);
         }
         fv = local_18;
@@ -974,7 +973,6 @@ extern int g_9e0be8;                                                            
 extern int g_9e0bec;                                                                                // 0x9e0bec
 bool PlayerNoRain();                                                                               // 0x7608e0
 void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
-void RwFrameForAllObjects(void* obj, void* fn, void* out);                                                   // 0x825a10
 
 
 // 0x6fb5d0
@@ -1020,7 +1018,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
         for (int i = 0; i <= 5; i++) SetDoorDamage(i, 0);
         SpawnFlyingComponent(5, 1);
         void* out = 0;
-        RwFrameForAllObjects(this->m_aCarNodes[5], (void*)FindRenderableComponentAtomic, &out);
+        RwFrameForAllObjects(this->m_aCarNodes[5], (RwObjectCallBack)((void*)FindRenderableComponentAtomic), &out);
         if (out) ((char*)out)[2] = 0;
     }
     ((char*)self)[0x4a8] &= 0xf8;

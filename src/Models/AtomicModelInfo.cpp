@@ -24,17 +24,15 @@
 #include "FrameSearch.h"
 #include "VehicleUpgradeName.h"
 #include "ModelStores.h"
+#include "rw_api.h"
 void CompareName(int);                 // 0x8559f4
 extern float g_bfc538;                 // 0xbfc538
-void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
 void AddTxdRef(int);                   // 0x766060
-void RpClumpForAllAtomics(int, int, int);       // 0x77e360
 int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
 void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
 void SetAtomicRenderCB(int, int);      // 0x766fb0
-int RwFrameForAllChildren(int, int, int);        // 0x8255d0
 // CAtomicModelInfo (0x4ce300-0x4ce780): an object file of its own. 0x4cf530 (in the model info store unit) jumps to
 // CAtomicModelInfo::Init and does not fold it into the base call.
 
@@ -84,19 +82,16 @@ char* CBaseModelInfo::Func_4ce460(float a0) {
 
 // Time info of a time model (on hour +0, off hour +1, other model id +2).
 unsigned HashKeyUpper(const char* s); // 0x54d090
-char* RpAtomicClone(char* a);                   // 0x77e650
-char* RwFrameCreate_824c20();                   // 0x824c20
-void RpAtomicSetFrame_780710(char* a, char* f); // 0x780710
 // an instance: the atomic cloned on a new frame with the given matrix
 // 0x4ce490
 RpClump* CAtomicModelInfo::CreateInstanceMat(int matrix) {
     if (!m_pRwObject)
         return 0;
     AddRef();
-    RpClump* a = (RpClump*)RpAtomicClone(m_pRwObject);
-    char* f = RwFrameCreate_824c20();
+    RpClump* a = (RpClump*)RpAtomicClone((RpAtomic *)m_pRwObject);
+    char* f = (char *)(RwFrameCreate());
     memcpy(f + 0x10, (void*)matrix, 0x40);
-    RpAtomicSetFrame_780710(((char*)a), f);
+    RpAtomicSetFrame((RpAtomic *)a, (RwFrame *)f);
     RemoveRef();
     return a;
 }
@@ -106,8 +101,8 @@ char* CAtomicModelInfo::CreateInstance() {
     if (!m_pRwObject)
         return 0;
     AddRef();
-    char* a = RpAtomicClone(m_pRwObject);
-    RpAtomicSetFrame_780710(a, RwFrameCreate_824c20());
+    char* a = (char *)(RpAtomicClone((RpAtomic *)m_pRwObject));
+    RpAtomicSetFrame((RpAtomic *)a, RwFrameCreate());
     RemoveRef();
     return a;
 }

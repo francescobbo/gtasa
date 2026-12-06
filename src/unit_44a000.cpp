@@ -63,6 +63,7 @@
 #include "OnscreenTimer.h"
 #include "SearchGridCell.h"
 #include "CIntList8.h"
+#include "rw_api.h"
 extern int gScreenW, gScreenH;                                                                              // 0xca3db0, 0xca3db4
 // Unit 0x44a000-0x458e20 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): garages
 // (0x44a0c0..0x44bb60), then path nodes (0x451250..0x458de0); likely two or more objects, no boundary found between them.
@@ -2541,7 +2542,6 @@ void CPathFind::Func_450940() {
 // 0x4509d0
 void CPathFind::Init() {}
 
-void RwFree(void* p); // 0x778680
 // frees an area's node data (nodes +0x804, navi nodes +0x924, links +0xa44, navi links +0xda4, link lengths
 // +0xb64, link flags +0xc84)
 // 0x4509e0
@@ -2900,8 +2900,6 @@ void CPathFind::TrimRouteStart(CVector position, unsigned* route, short* count) 
     }
 }
 
-void* RwMalloc(int size, int hint);                           // 0x778660
-unsigned RwStreamRead(void* stream, void* buf, unsigned len); // 0x8211e0 (RenderWare)
 extern char gPathAreaPriority_9e69e8[8][8];                   // 0x9e69e8
 extern char g_9e6a6f;                                         // 0x9e6a6f: extra position pending
 extern unsigned gPrevTimeInMs, gTimeInMs_454;                 // 0xc0fd6c, 0xc0fd74
@@ -3774,21 +3772,21 @@ void CPathFind::SwitchNodesInBox(float x0, float x1, float y0, float y1, float z
 // applies the stored switch boxes (+0x356c, 0x1c each, count +0x3568) to the area
 // 0x456780
 void CPathFind::LoadNodes(void* stream, int area) {
-    RwStreamRead(stream, &Count(0xfa4, area), 4);
-    RwStreamRead(stream, &Count(0x10c4, area), 4);
-    RwStreamRead(stream, &Count(0x11e4, area), 4);
-    RwStreamRead(stream, &Count(0x1304, area), 4);
-    RwStreamRead(stream, &Count(0x1424, area), 4);
+    RwStreamRead((RwStream *)stream, &Count(0xfa4, area), 4);
+    RwStreamRead((RwStream *)stream, &Count(0x10c4, area), 4);
+    RwStreamRead((RwStream *)stream, &Count(0x11e4, area), 4);
+    RwStreamRead((RwStream *)stream, &Count(0x1304, area), 4);
+    RwStreamRead((RwStream *)stream, &Count(0x1424, area), 4);
     CPathNode** nodes = &m_pPathNodes[area];
     if (Count(0xfa4, area)) {
         *nodes = (CPathNode*)RwMalloc(Count(0xfa4, area) * 0x1c, 0);
-        RwStreamRead(stream, *nodes, Count(0xfa4, area) * 0x1c);
+        RwStreamRead((RwStream *)stream, *nodes, Count(0xfa4, area) * 0x1c);
     } else
         *nodes = (CPathNode*)RwMalloc(0x1c, 0);
     void** navi = (void**)&m_pNaviNodes[area];
     if (Count(0x1304, area)) {
         *navi = RwMalloc(Count(0x1304, area) * 0xe, 0);
-        RwStreamRead(stream, *navi, Count(0x1304, area) * 0xe);
+        RwStreamRead((RwStream *)stream, *navi, Count(0x1304, area) * 0xe);
     } else
         *navi = 0;
     void** links = (void**)&m_pNodeLinks[area];
@@ -3801,10 +3799,10 @@ void CPathFind::LoadNodes(void* stream, int area) {
         *l2 = RwMalloc(Count(0x1424, area) * 2, 0);
         *l3 = RwMalloc(Count(0x1424, area) + 0xc0, 0);
         *l4 = RwMalloc(Count(0x1424, area) + 0xc0, 0);
-        RwStreamRead(stream, *links, Count(0x1424, area) * 4 + 0x300);
-        RwStreamRead(stream, *l2, Count(0x1424, area) * 2);
-        RwStreamRead(stream, *l3, Count(0x1424, area) + 0xc0);
-        RwStreamRead(stream, *l4, Count(0x1424, area) + 0xc0);
+        RwStreamRead((RwStream *)stream, *links, Count(0x1424, area) * 4 + 0x300);
+        RwStreamRead((RwStream *)stream, *l2, Count(0x1424, area) * 2);
+        RwStreamRead((RwStream *)stream, *l3, Count(0x1424, area) + 0xc0);
+        RwStreamRead((RwStream *)stream, *l4, Count(0x1424, area) + 0xc0);
     } else {
         *links = 0;
         *l2 = 0;
@@ -4708,8 +4706,6 @@ extern unsigned int _ftol2_sse();                                      // 0x853e
 extern int DraftCall_00853e0c();                                               // 0x853e0c
 extern float __CIatan2();                                     // 0x8547ea
 void SuspendCounter();                                                // 0x57a7e0
-extern unsigned int RwStreamOpen(int a0, int a1, char* a2);         // 0x821700
-extern void RwStreamClose(unsigned int a0, int a1);                  // 0x821630
 void ResumeCounter();                                                // 0x57a810
 void ClearScanCodes();                                                // 0x57c660
 extern double d6c_853c10(double a0);                              // 0x853c10
@@ -5832,9 +5828,9 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
 void CPathFind::LoadPathFindData(int area) {
     SuspendCounter();
     sprintf(gD44a_bfe9b0, "data\\paths\\nodes%d.dat", area);
-    unsigned int uVar1 = RwStreamOpen(2, 1, gD44a_bfe9b0);
+    unsigned int uVar1 = (unsigned int)(intptr_t)(RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, gD44a_bfe9b0));
     LoadNodes((void*)uVar1, area);
-    RwStreamClose(uVar1, 0);
+    RwStreamClose((RwStream *)(intptr_t)uVar1, 0);
     ResumeCounter();
 }
 

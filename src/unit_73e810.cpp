@@ -14,6 +14,7 @@
 #include "Timer.h"
 #include "TxdPool.h"
 #include "RpAtomic.h"
+#include "rw_api.h"
 extern int gSkinTxdSlot; // 0xcd9f78
 void RemoveTxdSlot(int); // 0x766310
 
@@ -21,7 +22,6 @@ void RemoveTxdSlot(int); // 0x766310
 void PushCurrentTxd();                                   // 0x765cd0
 void SetCurrentTxd(int slot);                            // 0x766020
 void PopCurrentTxd();                                    // 0x765ce0
-char* RwTextureRead(const char* name, const char* mask); // 0x828300
 
 int AddTxdSlot(const char* name); // 0x7662c0 (below)
 void CreateEmptyTxd(int slot);    // 0x765fe0 (below)
@@ -38,14 +38,6 @@ void CreateSkinTxd() {
 
 extern int gSkinTxdSlot; // 0xcd9f78
 extern char g_bfe9b0[];                                                                // 0xbfe9b0
-void* RtBMPImageRead_73e(const char* name);                                            // 0x802770
-void RwImageFindRasterFormat(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
-void* RwRasterCreate(int w, int h, int d, int f);                                      // 0x82fa80
-void* RwRasterSetFromImage(void* raster, void* img);                               // 0x838ae0
-char* RwTextureCreate(void* raster);                                                   // 0x828000
-void RwTextureSetName(void* tex, const char* name);                                    // 0x8280e0
-void RwTexDictionaryAddTexture(void* dict, void* tex);                                 // 0x8281c0
-void RwImageDestroy(void* img);                                                        // 0x836f90
 // the skin texture from the player dictionary, else skins\<name>.bmp (or the default player.bmp for
 // "$$\"\"" / an empty name) read and added to the player dictionary
 // 0x73e840
@@ -54,12 +46,7 @@ void Func_73e840() { RemoveTxdSlot(gSkinTxdSlot); }
 extern RpClump* gSkinClump_cd9f7c;                                                   // 0xcd9f7c the player skin preview clump
 extern float gSkinAngle_cd9f80;                                                      // 0xcd9f80 degrees
 extern unsigned gSkinTime_cd9f84;                                                    // 0xcd9f84
-void* RwFrameTransform(void* frame, void* m, int combine);                           // 0x825780
-void* RwFrameTranslate(void* frame, const float* v, int combine);                    // 0x825640
-void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
-void* RwFrameUpdateObjects(void* f);                                                 // 0x825120
 void SetAmbientColour(const float* rgba);                                            // 0x762c00
-void* RpClumpRender(void* clump);                                                    // 0x77e310
 // the skin preview: the clump in front of the camera, turned 2 degrees every 8 ms (wrapping past 360),
 // lit grey
 // 0x73e870
@@ -79,9 +66,9 @@ void Func_73e870() {
             gSkinAngle_cd9f80 = gSkinAngle_cd9f80 - 360.0;
         gSkinTime_cd9f84 = gTime2;
     }
-    RwFrameTransform(frame, (char*)gRwCamera->object.object.parent + 0x10, 0);
-    RwFrameTranslate(frame, offset, 1);
-    RwFrameRotate_825820(frame, axis, gSkinAngle_cd9f80, 1);
+    RwFrameTransform(frame, (const RwMatrix *)((char*)gRwCamera->object.object.parent + 0x10), (RwOpCombineType)0);
+    RwFrameTranslate(frame, (const RwV3d *)offset, (RwOpCombineType)1);
+    RwFrameRotate(frame, (const RwV3d *)axis, gSkinAngle_cd9f80, (RwOpCombineType)1);
     RwFrameUpdateObjects(frame);
     SetAmbientColour(ambient);
     RpClumpRender(gSkinClump_cd9f7c);
@@ -91,7 +78,7 @@ void Func_73e870() {
 char* GetPlayerSkinTexture(const char* name) {
     PushCurrentTxd();
     SetCurrentTxd(gSkinTxdSlot);
-    char* t = RwTextureRead(name, 0);
+    char* t = (char *)(RwTextureRead(name, 0));
     PopCurrentTxd();
     if (t)
         return t;
@@ -99,19 +86,19 @@ char* GetPlayerSkinTexture(const char* name) {
         sprintf(g_bfe9b0, "skins\\%s.bmp", name);
     else
         sprintf(g_bfe9b0, "models\\generic\\player.bmp", name);
-    void* img = RtBMPImageRead_73e(g_bfe9b0);
+    void* img = RtBMPImageRead(g_bfe9b0);
     t = 0;
     if (img) {
         int w, h, d, f;
-        RwImageFindRasterFormat(img, 4, &w, &h, &d, &f);
-        RwRaster* r = (RwRaster*)RwRasterCreate(w, h, d, f);
-        RwRasterSetFromImage(((void*)r), img);
-        t = RwTextureCreate(((void*)r));
-        RwTextureSetName(t, name);
+        RwImageFindRasterFormat((RwImage *)img, 4, &w, &h, &d, &f);
+        RwRaster* r = RwRasterCreate(w, h, d, f);
+        RwRasterSetFromImage(r, (RwImage *)img);
+        t = (char *)(RwTextureCreate(r));
+        RwTextureSetName((RwTexture *)t, name);
         t[0x50] = 2;
         CTxdDef* slot = gTxdPool->flags[gSkinTxdSlot].free ? 0 : &gTxdPool->objects[gSkinTxdSlot];
-        RwTexDictionaryAddTexture(slot->txd, t);
-        RwImageDestroy(img);
+        RwTexDictionaryAddTexture((RwTexDictionary *)slot->txd, (RwTexture *)t);
+        RwImageDestroy((RwImage *)img);
     }
     return t;
 }

@@ -4,9 +4,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
-float RwV3dNormalize(CVector* out, const CVector* in);                     // 0x8221c0 (RenderWare)
-float RwV3dLength(const CVector* v);                                       // 0x8222d0 (RenderWare)
-void RwMatrixUpdate_8260c0(float* m);                                      // 0x8260c0 (RenderWare)
+#include "rw_api.h"
 void ClosestPointOnLine(CVector* out, CVector* a, CVector* b, CVector* p); // 0x4ab500 (unit_4ab0fb)
 class CEntity;
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
@@ -719,7 +717,7 @@ void FxInfoFlat_c::GetValue(float time, float sysTime, float dt, float life, boo
     r->m_flatMatrix[8] = v[6];
     r->m_flatMatrix[9] = v[7];
     r->m_flatMatrix[10] = v[8];
-    RwMatrixUpdate_8260c0(r->m_flatMatrix);
+    RwMatrixUpdate((RwMatrix *)r->m_flatMatrix);
 }
 
 // 0x4ad880

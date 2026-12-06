@@ -28,6 +28,7 @@
 #include "GangFollowerOffsets.h"
 #include "DataGlobalsC.h"
 #include "Pools.h"
+#include "rw_api.h"
 char __stdcall Func_619130(int pedType, int n, CVector* pos, int type);                                       // 0x619130
 float Func_62f090();                                                                                          // 0x62f090
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
@@ -1019,27 +1020,24 @@ CPedIK::CPedIK(CPed* a0) {
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890
-int RpHAnimIDGetIndex(void* hier, int tag);                                             // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* hier);                                       // 0x7f9920 (the hierarchy's matrices, 0x40 each)
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
 float LimitAngle(float a);                                                              // 0x54ca40
 extern int gPluginAnim;                                                                 // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
 extern char g_c97e20;                                                                   // 0xc97e20
 extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
 // the ped's anim frame (0x18-byte records, rw frame at +0x10) of a bone id
-#define BONE_FRAME_61A(data, hier, id) (*(void**)(*(char**)((data) + 0x10) + RpHAnimIDGetIndex(hier, id) * 0x18 + 0x10))
+#define BONE_FRAME_61A(data, hier, id) (*(void**)(*(char**)((data) + 0x10) + RpHAnimIDGetIndex((RpHAnimHierarchy*)hier, id) * 0x18 + 0x10))
 // +0xc / +0x14 / +0x18 clamped (outside +-0.01 only; +0xc scaled by +0x10, which eases to 1 or
 // 0.85); in states 0x36 / 0x37 or with +0x474 flag 0x100000 the whole clump frame is turned
 // instead; else bone 2 (or 0x33-0x35 and 0x29-0x2b with the frame) by +0xc, 0x2b / 0x35 by +0x14
 
-void* RwMatrixTransform(void* m, const void* t, int combine); // 0x826dc0 (RenderWare)
 // a frame's matrix combined with its parents' (+0x4: the parent, +0x10: the matrix)
 // 0x619800
 float* Func_619800(char* frame, float* out) {
     for (int i = 0; i < 16; i++)
         out[i] = ((float*)(frame + 0x10))[i];
     for (char* p = *(char**)(frame + 4); p; p = *(char**)(p + 4))
-        RwMatrixTransform(out, p + 0x10, 2);
+        RwMatrixTransform((RwMatrix *)out, (const RwMatrix *)(p + 0x10), (RwOpCombineType)2);
     return out;
 }
 
@@ -1131,10 +1129,6 @@ int CPedIK::Func_619a70(float* out, float x, float y, float* lim, float s) {
 
 float LimitAngle(float a);                                                           // 0x54ca40
 void* GetAnimHierarchyFromSkinClump(void* clump);                                    // 0x761890
-int RpHAnimIDGetIndex(void* h, int id);                                              // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray(void* hier);                                    // 0x7f9920
-void* RwMatrixCreate();                                                       // 0x827290
-int RwMatrixDestroy(void* m);                                                 // 0x827260
 extern float g_945694[6];                                                            // 0x945694 the arm limits (0x619950)
 extern CVector g_9456dc;                                                             // 0x9456dc (1, 0, 0)
 // 0x619b30
@@ -1143,14 +1137,14 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     yaw = LimitAngle(yaw - m_ped->m_fCurrentRotation);
     m_flags = (m_flags & ~1) | 2;
     void* h = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
-    int i = RpHAnimIDGetIndex(h, m_ped->m_apBones[16]->nodeId);
+    int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, m_ped->m_apBones[16]->nodeId);
     float* m = (float*)RwMatrixCreate();
-    float* src = (float*)(RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
+    float* src = (float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h)) + i * 0x40);
     for (int k = 0; k < 16; k++)
         m[k] = src[k];
     float a, c;
     Func_619840(m, &c, &a);
-    RwMatrixDestroy(m);
+    RwMatrixDestroy((RwMatrix *)m);
     int r;
     if (s >= 0.0f)
         r = Func_619a70(&field_4, yaw, pitch, g_945694, s);
@@ -1160,7 +1154,7 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
         ok = false;
     else if (r == 2)
         m_flags |= 1;
-    float* mats = (float*)RpHAnimHierarchyGetMatrixArray(GetAnimHierarchyFromSkinClump(m_ped->m_rwObject));
+    float* mats = (float*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)(GetAnimHierarchyFromSkinClump(m_ped->m_rwObject)));
     float ang = (float)atan2(-mats[0x29], -mats[0x28]);
     ang = -LimitAngle(ang - m_ped->m_fCurrentRotation);
     CVector axis;
@@ -1308,8 +1302,8 @@ void CPedIK::PitchForSlope() {
                 m_ped->field_470 |= 0x4000;
                 for (int side = 0; side < 2; side++) {
                     int b = side ? 0x29 : 0x33;
-                    int i = RpHAnimIDGetIndex(hier, b);
-                    float a = (float)asin(*(float*)(RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40 + 0x18));
+                    int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, b);
+                    float a = (float)asin(*(float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + i * 0x40 + 0x18));
                     float v = a;
                     if (g_c97e20)
                         v = (float)fabs(a);
@@ -1349,9 +1343,9 @@ void CPedIK::PitchForSlope() {
             axis.x = 0.0f;
             for (int k = 0; k < 2; k++) {
                 int b = k ? 0x35 : 0x2b;
-                int i = RpHAnimIDGetIndex(hier, b);
+                int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, b);
                 void* frame = *(void**)(*(char**)(data + 0x10) + i * 0x18 + 0x10);
-                float* mt = (float*)(RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40);
+                float* mt = (float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + i * 0x40);
                 float h = LimitAngle((float)atan2(mt[9], mt[8]) - m_ped->m_fCurrentRotation);
                 axis.y = (float)cos(h);
                 axis.z = (float)sin(h);

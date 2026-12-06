@@ -23,6 +23,7 @@
 #include "AnimBlock.h"
 #include "AnimBlendAssocGroup.h"
 #include "ControllerCameraDrafts.h"
+#include "rw_api.h"
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's anim by id
 extern float g_949224;            // 0x949224 (15.0)
 extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
@@ -143,12 +144,7 @@ extern CFxSystem* gFxSys_b12614;                                                
 float Draft_54ced0(float x1, float y1, float x2, float y2);                                                                      // 0x54ced0 (x87 result)
 float Func_54c9d0(float a);                                                                                               // 0x54c9d0 (x87 result)
 void* GetAnimHierarchyFromSkinClump(void* a);                                                                                               // 0x761890 (ped's clump root)
-int RpHAnimIDGetIndex(void* root, int id);                                                                                      // 0x7f99a0 bone index by id
-char* RpHAnimHierarchyGetMatrixArray(void* root);                                                                                            // 0x7f9920 bone array base
 void __fastcall PlayAndKill(void* fx, int);                                                                               // 0x4b19f0 (ECX = fx)
-void* RwMatrixCreate();                                                                                                      // 0x827290 RwMatrixCreate
-void* RwMatrixUpdate_8260c0(void* m); // 0x8260c0 RwMatrixUpdate                                                                                                 // 0x8260c0 RwMatrixUpdate
-void RwMatrixDestroy(void* m);                                                                                                // 0x827260 RwMatrixDestroy
 int RandomRange(int lo, int hi);                                                                                          // 0x407320 random in range
 extern double g_8b1508;                                                                                                   // 0x8b1508
 extern double g_8a8cc8;                                                                                                   // 0x8a8cc8
@@ -371,11 +367,11 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         local_2c = p->m_playerData->m_fWaterHeight;
     local_14 = local_30;
     if (this->m_nSwimState == 0) {
-        RwMatrix* fx = (RwMatrix*)RwMatrixCreate();
+        RwMatrix* fx = RwMatrixCreate();
         fx->pos.x = local_34;
         fx->pos.y = local_30;
         fx->pos.z = local_2c;
-        RwMatrixUpdate_8260c0(((void*)fx));
+        RwMatrixUpdate(fx);
         if (this->m_pFxSystem == 0) {
             float zero[3] = {0.0f, 0.0f, 0.0f};
             CFxSystem* ripple = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)zero, fx, false);
@@ -389,7 +385,7 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
             this->m_pFxSystem->Func_4b1c70((float*)fx);
             this->m_pFxSystem->SetLocalParticles(1);
         }
-        RwMatrixDestroy(((void*)fx));
+        RwMatrixDestroy(fx);
     } else if (this->m_pFxSystem != 0) {
         (this->m_pFxSystem)->Kill();
         this->m_pFxSystem = 0;
@@ -410,8 +406,8 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         (&p->m_audio)->Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
         if (state != 2)
             return;
-        char* root = (char*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
-        char* base = RpHAnimHierarchyGetMatrixArray(root);
+        RpHAnimHierarchy* root = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
+        char* base = (char*)RpHAnimHierarchyGetMatrixArray(root);
         char* b18 = base + 0x30 + RpHAnimIDGetIndex(root, 0x18) * 0x40;
         char* b22 = base + 0x30 + RpHAnimIDGetIndex(root, 0x22) * 0x40;
         char* b35 = base + 0x30 + RpHAnimIDGetIndex(root, 0x35) * 0x40;
@@ -448,8 +444,8 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
             int roll = RandomRange(0, 100);
             if (chance <= roll)
                 return;
-            char* root = (char*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
-            char* base = RpHAnimHierarchyGetMatrixArray(root);
+            RpHAnimHierarchy* root = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
+            char* base = (char*)RpHAnimHierarchyGetMatrixArray(root);
             float bone[4] = {*(float*)(base + 0xf0), *(float*)(base + 0xf4), *(float*)(base + 0xf8), 0.0f};
             if (!(g_ca6d84 & 1)) {
                 g_ca6d84 |= 1;

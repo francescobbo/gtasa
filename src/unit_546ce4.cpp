@@ -21,6 +21,7 @@
 
 #include "CShortPosRecord.h"
 #include "CBoxHolder.h"
+#include "rw_api.h"
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950 (unit_5483f0.cpp)
@@ -125,17 +126,6 @@ char* ReadLineFromBuffer_547070(char** buf, int* size) {
     return l;
 }
 
-void* RpAtomicClone(void* a);                   // 0x77e650
-void RpAtomicSetFrame_780710(void* a, void* f); // 0x780710
-void RpClumpAddAtomic(void* clump, void* a);    // 0x77ec80
-int RwStreamFindChunk_821ae0(void* s, int type, int* len, int* ver);              // 0x821ae0
-char* RpClumpStreamRead(void* s);                                                 // 0x77fc10
-char* RpClumpCreate();                                                            // 0x77ea80
-void* RwFrameCreate_824c20();                                                     // 0x824c20
-void* RwFrameCloneHierarchy_547(void* f);                                         // 0x8247c0
-void RwFrameAddChild(void* parent, void* child);                                  // 0x825310
-void RpClumpForAllAtomics(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
-void RpClumpDestroy(void* c);                                                     // 0x77eb00
 void SetColModelInfo(CClumpModelInfo* mi);                                                   // 0x419d40
 void UseVehicleTextures();                                                        // 0x4d17d0
 void StopVehicleTextures();                                                       // 0x4d17f0
@@ -160,7 +150,6 @@ void GetNameAndDamage_547130(const char* node, char* name, bool* damaged) {
 extern int gLoadingModelId_bfeb30;                   // 0xbfeb30
 const char* GetFrameNodeName(void* frame);           // 0x763c00
 void SetAtomicRenderCB(char* atomic, int cb);        // 0x766fb0
-void RpClumpRemoveAtomic(void* clump, char* atomic); // 0x77ecb0
 void SetAtomicModelId(char* atomic, short id);       // 0x7668b0
 // atomic model clump callback: each atomic moves out of the clump onto its own frame and becomes the
 // model's (damaged) atomic
@@ -175,8 +164,8 @@ char* SetAtomicModelCB_5471e0(char* atomic, void* clump) {
         (mi->AsDamageAtomicModelInfoPtr())->SetDamagedAtomic((RpAtomic*)atomic);
     else
         mi->SetAtomic((int)(intptr_t)atomic);
-    RpClumpRemoveAtomic(clump, atomic);
-    RpAtomicSetFrame_780710(atomic, RwFrameCreate_824c20());
+    RpClumpRemoveAtomic((RpClump *)clump, (RpAtomic *)atomic);
+    RpAtomicSetFrame((RpAtomic *)atomic, RwFrameCreate());
     SetAtomicModelId(atomic, (short)gLoadingModelId_bfeb30);
     return atomic;
 }
@@ -191,16 +180,16 @@ bool LoadAtomicFromStream_547280(void* s, int id) {
         vehTex = true;
         UseVehicleTextures();
     }
-    if (RwStreamFindChunk_821ae0(s, 0x10, 0, 0)) {
-        char* c = RpClumpStreamRead(s);
+    if (RwStreamFindChunk((RwStream *)s, 0x10, 0, 0)) {
+        char* c = (char *)(RpClumpStreamRead((RwStream *)s));
         if (!c) {
             if (vehTex)
                 StopVehicleTextures();
             return false;
         }
         gLoadingModelId_bfeb30 = id;
-        RpClumpForAllAtomics(c, (void* (*)(char*, void*))SetAtomicModelCB_5471e0, c);
-        RpClumpDestroy(c);
+        RpClumpForAllAtomics((RpClump *)c, (RpAtomicCallBack)((void* (*)(char*, void*))SetAtomicModelCB_5471e0), c);
+        RpClumpDestroy((RpClump *)c);
     }
     if (!((CBaseModelInfo*)mi)->m_pRwObject)
         return false;
@@ -212,9 +201,9 @@ bool LoadAtomicFromStream_547280(void* s, int id) {
 // clones the atomic into the clump (data) on the frame at +0xa0 of the atomic's frame
 // 0x547320
 void* CloneAtomicToClump_547320(char* atomic, void* clump) {
-    void* c = RpAtomicClone(atomic);
-    RpAtomicSetFrame_780710(c, *(void**)(*(char**)(atomic + 4) + 0xa0));
-    RpClumpAddAtomic(clump, c);
+    void* c = RpAtomicClone((RpAtomic *)atomic);
+    RpAtomicSetFrame((RpAtomic *)c, (RwFrame *)(*(void**)(*(char**)(atomic + 4) + 0xa0)));
+    RpClumpAddAtomic((RpClump *)clump, (RpAtomic *)c);
     return atomic;
 }
 
@@ -225,13 +214,13 @@ bool LoadClumpFromStream_547360(void* s, int id) {
     CClumpModelInfo* mi = (CClumpModelInfo*)gModelInfos[id];
     char type = mi->GetModelType();
     if (!(mi->m_nFlags & 0x200)) {
-        if (!RwStreamFindChunk_821ae0(s, 0x10, 0, 0))
+        if (!RwStreamFindChunk((RwStream *)s, 0x10, 0, 0))
             return false;
         if (type == 6) {
             SetColModelInfo(mi);
             UseVehicleTextures();
         }
-        char* c = RpClumpStreamRead(s);
+        char* c = (char *)(RpClumpStreamRead((RwStream *)s));
         if (type == 6) {
             SetColModelInfo(0);
             StopVehicleTextures();
@@ -243,16 +232,16 @@ bool LoadClumpFromStream_547360(void* s, int id) {
             *((char*)mi + 0x4c) = 2;
         return true;
     }
-    char* clump = RpClumpCreate();
-    void* frame = RwFrameCreate_824c20();
+    char* clump = (char *)(RpClumpCreate());
+    void* frame = RwFrameCreate();
     *(void**)(clump + 4) = frame;
-    for (int found = RwStreamFindChunk_821ae0(s, 0x10, 0, 0); found; found = RwStreamFindChunk_821ae0(s, 0x10, 0, 0)) {
-        char* c = RpClumpStreamRead(s);
+    for (int found = RwStreamFindChunk((RwStream *)s, 0x10, 0, 0); found; found = RwStreamFindChunk((RwStream *)s, 0x10, 0, 0)) {
+        char* c = (char *)(RpClumpStreamRead((RwStream *)s));
         if (!c)
             return false;
-        RwFrameAddChild(frame, RwFrameCloneHierarchy_547(*(void**)(c + 4)));
-        RpClumpForAllAtomics(c, CloneAtomicToClump_547320, clump);
-        RpClumpDestroy(c);
+        RwFrameAddChild((RwFrame *)frame, RwFrameCloneHierarchy((RwFrame *)(*(void**)(c + 4))));
+        RpClumpForAllAtomics((RpClump *)c, (RpAtomicCallBack)CloneAtomicToClump_547320, clump);
+        RpClumpDestroy((RpClump *)c);
     }
     mi->SetClump((int)(intptr_t)clump);
     return true;
@@ -334,16 +323,14 @@ void CompressVector_546f20(short* out, const CVector* v) {
     out[2] = (short)(v->z * 128.0);
 }
 
-void* RwStreamOpen(int type, int access, const void* data); // 0x821700
-int RwStreamClose(void* s, void* data);                     // 0x821630
 // the clump of a .dff file (0: none)
 // 0x5470e0
 char* LoadClump_5470e0(const char* name) {
     char* clump = 0;
-    void* s = RwStreamOpen(2, 1, name);
-    if (RwStreamFindChunk_821ae0(s, 0x10, 0, 0))
-        clump = RpClumpStreamRead(s);
-    RwStreamClose(s, 0);
+    void* s = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, name);
+    if (RwStreamFindChunk((RwStream *)s, 0x10, 0, 0))
+        clump = (char *)(RpClumpStreamRead((RwStream *)s));
+    RwStreamClose((RwStream *)s, 0);
     return clump;
 }
 
@@ -352,7 +339,7 @@ char* Func_761120(void* stream); // 0x761120
 // 0x5474a0
 char Func_5474a0(void* stream, int model) {
     char type = gModelInfos[model]->GetModelType();
-    if (RwStreamFindChunk_821ae0(stream, 0x10, 0, 0)) {
+    if (RwStreamFindChunk((RwStream *)stream, 0x10, 0, 0)) {
         if (type == 6)
             UseVehicleTextures();
         char r = Func_761070(stream);
@@ -393,7 +380,6 @@ void LoadCollisionBounds_547560(const float* src, CColModel* m) {
     m->m_vecMax.z = src[9];
 }
 
-void* RwMalloc(int size, int hint); // 0x778660
 // a version 1 collision record (bounds, spheres, lines (skipped), boxes, vertices, faces) into m
 // 0x547620
 void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // name: unused (the caller 0x5d2e70 passes it)

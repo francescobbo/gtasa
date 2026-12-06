@@ -59,13 +59,12 @@
 #include "ColLine.h"
 #include "ColData.h"
 #include "PlayerInfo.h"
+#include "rw_api.h"
 bool BloodOn();                // 0x54d750 (no this: a plain function returning true)
 bool GetIsOnScreenComplex();   // 0x54d7a0 (no this: reads the byte at 0xbffed8)
 extern char gCheat_9e0cb3; // 0x9e0cb3
 extern unsigned short d6c_93ff6c; // 0x93ff6c
 extern int g_ca8080;                         // 0xca8080
-void RpMaterialSetTexture_7823b0(int, int);  // 0x7823b0
-void RwTextureDestroy(int);                  // 0x828060
 void Func_8464b0(int, int);                  // 0x8464b0
 extern char g_ca8078;                        // 0xca8078
 
@@ -171,7 +170,6 @@ float Func_56f8c0();                                                            
 
 int Func_4d1e90(int a0, int a1);                                       // 0x4d1e90
 int Func_4d1eb0(int a0, int a1);                                       // 0x4d1eb0
-void RwFrameForAllObjects(void* frame, int (*cb)(int, int), int data); // 0x825a10
 
 // 0x6cfd20
 float CAutomobile::GetMovingCollisionOffset() {
@@ -289,8 +287,6 @@ void CAutomobile::ProcessControlCollisionCheck(int a0) {
 // --- 0x6d0760: render ---
 typedef int (*RSGet_6d0)(int, void*);
 extern char gCheat_9e0c73;                            // 0x9e0c73 (only the wheels drawn)
-void* RwMatrixTranslate(void* m, CVector* t, int op); // 0x826c70
-void* RwFrameUpdateObjects(void* frame);              // 0x825120
 // RpAtomicRender of the frame's first atomic (the macro evaluates its argument twice)
 #define RENDER_FIRST_6d0(frame) (*(void* (**)(void*))((char*)GetFirstObject(frame) + 0x48))(GetFirstObject(frame))
 
@@ -346,7 +342,7 @@ void CAutomobile::Render() {
                 p.x = p.x - fp.x;
                 p.y = p.y - fp.y;
                 p.z = p.z - fp.z;
-                RwMatrixTranslate(&this->m_aCarNodes[7]->modelling, &p, 2);
+                RwMatrixTranslate(&this->m_aCarNodes[7]->modelling, &p, (RwOpCombineType)2);
                 RwFrameUpdateObjects(this->m_aCarNodes[7]);
                 RENDER_FIRST_6d0(this->m_aCarNodes[7]);
                 frame = this->m_aCarNodes[7];
@@ -355,7 +351,7 @@ void CAutomobile::Render() {
                 p.x = p.x - fp.x;
                 p.y = p.y - fp.y;
                 p.z = p.z - fp.z;
-                RwMatrixTranslate(&this->m_aCarNodes[4]->modelling, &p, 2);
+                RwMatrixTranslate(&this->m_aCarNodes[4]->modelling, &p, (RwOpCombineType)2);
                 RwFrameUpdateObjects(this->m_aCarNodes[4]);
                 RENDER_FIRST_6d0(this->m_aCarNodes[4]);
                 frame = this->m_aCarNodes[4];
@@ -363,7 +359,7 @@ void CAutomobile::Render() {
             p.x = p.x * -1.0;
             p.y = p.y * -1.0;
             p.z = p.z * -1.0;
-            RwMatrixTranslate(&frame->modelling, &p, 2);
+            RwMatrixTranslate(&frame->modelling, &p, (RwOpCombineType)2);
         }
     }
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)saved);
@@ -385,15 +381,15 @@ void CAutomobile::CustomCarPlate_BeforeRenderingStart(CAutomobile* p0) {
         ++tex[0x54 / 4];
         int m = (intptr_t)this->m_pCustomCarPlate;
         g_ca8080 = (intptr_t)tex;
-        RpMaterialSetTexture_7823b0((intptr_t)a, m);
+        RpMaterialSetTexture((RpMaterial *)((intptr_t)a), (RwTexture *)(intptr_t)m);
     }
 }
 
 // 0x6d0b80
 void CAutomobile::CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* model) {
     if (model->m_pPlateMaterial) {
-        RpMaterialSetTexture_7823b0((intptr_t)model->m_pPlateMaterial, g_ca8080);
-        RwTextureDestroy(g_ca8080);
+        RpMaterialSetTexture((RpMaterial *)((intptr_t)model->m_pPlateMaterial), (RwTexture *)(intptr_t)g_ca8080);
+        RwTextureDestroy((RwTexture *)(intptr_t)g_ca8080);
         g_ca8080 = 0;
         return;
     }
@@ -1076,7 +1072,6 @@ void CAutomobile::SetModelIndex(int model) {
     this->SetupModelNodes();
 }
 
-void* RwMalloc(int size, int hint); // 0x778660
 // the suspension lines of the col model (allocated here the first time), their lengths and the
 // ride height (+0x898 / +0x89c); the bounding sphere grown to cover the box; low spheres lifted
 // 0x6d44d0
@@ -1194,7 +1189,7 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
     CDoor* door = &m_doors[a2];
     bool wasShut = false;
     if (door->IsClosed()) {
-        RwFrameForAllObjects(AF(void*, 0x648 + a1 * 4), Func_4d1eb0, 0x400);
+        RwFrameForAllObjects((RwFrame *)(AF(void*, 0x648 + a1 * 4)), (RwObjectCallBack)Func_4d1eb0, (void *)(intptr_t)0x400);
         wasShut = true;
     }
     door->Open(a3);
@@ -1202,7 +1197,7 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
         float ang = m_doors[a2].m_angle;
         float shut = m_doors[a2].m_closedAngle;
         if (shut != ang) {
-            RwFrameForAllObjects(AF(void*, 0x648 + a1 * 4), Func_4d1e90, 0x400);
+            RwFrameForAllObjects((RwFrame *)(AF(void*, 0x648 + a1 * 4)), (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x400);
             if ((char)a4) {
                 GetVehicleAudio().AddAudioEvent(a2 + 0x4e, 0.0f);
                 if (a0) {
@@ -1730,10 +1725,6 @@ void CAutomobile::Vfunc68() {
 }
 
 void* FindRenderableComponentAtomic(void* atomic, void* out);                         // 0x6ce120
-void* RwFrameForAllObjects(void* frame, void* (*callback)(void*, void*), void* data); // 0x825a10
-void* RwFrameCreate_824c20();                                                         // 0x824c20
-void* RpAtomicClone(void* atomic);                                                    // 0x77e650
-void RpAtomicSetFrame_780710(void* atomic, void* frame);                              // 0x780710
 void SetAtomicRenderCB(char* atomic, void (*callback)());                             // 0x766fb0
 
 // DotProduct declared nothrow here (and CObject::Func_5b9ea0 in Object.h): the original has no EH state
@@ -1755,7 +1746,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     if (!frames[node])
         return 0;
     void* atomic = 0;
-    RwFrameForAllObjects(frames[node], FindRenderableComponentAtomic, &atomic);
+    RwFrameForAllObjects((RwFrame *)(frames[node]), (RwObjectCallBack)FindRenderableComponentAtomic, &atomic);
     if (!atomic)
         return 0;
 
@@ -1807,10 +1798,10 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     }
     component->RefModelInfo(m_modelIndex);
 
-    void* frame = RwFrameCreate_824c20();
-    atomic = RpAtomicClone(atomic);
+    void* frame = RwFrameCreate();
+    atomic = RpAtomicClone((RpAtomic *)atomic);
     memcpy((char*)frame + 0x10, frameMatrix, 0x40);
-    RpAtomicSetFrame_780710(atomic, frame);
+    RpAtomicSetFrame((RpAtomic *)atomic, (RwFrame *)frame);
     SetAtomicRenderCB((char*)atomic, 0);
     component->AttachToRwObject((RwObject*)atomic, true);
 
@@ -4992,12 +4983,10 @@ static inline char d6c_576e90(unsigned char a0) {
 }
 void* Multiply3x3_VM(void* out, void* v, void* m);                                                                         // 0x5b32c0
 void* d6c_5b90b0(unsigned int size);                                                                                   // 0x5b90b0
-int FindRenderableComponentAtomic(int a, int b);                                                                                                                                       // 0x6ce120
 char GetWaterLevel(float x, float y, float z, float* outZ, int a, int b);                                                                                              // 0x725b30
 void Func_739f50(CPhysical* veh);                                                                                                                                   // 0x739f50
 void d6c_766980(RwObject* clump, int flags);                                                                                                                            // 0x766980
 void d6c_7701d0(void* a, void* b, void* c, void* d);                                                                                                                // 0x7701d0
-void d6c_77e360(void* clump, int (*cb)(int, int), int data);                                                                                                        // 0x77e360
 int DraftCall_00853e0c();                                                                                                                                                   // 0x853e0c (rand)
 double d6c_853c10(double x);                                                                                                                                        // 0x853c10 (floor)
 
@@ -5297,7 +5286,7 @@ void CAutomobile::Fix() {
         dm->SetDoorStatus(5, 4);
     }
     this->m_vehicleFlagBytes[2] &= 0xfe;
-    d6c_77e360(this->m_rwObject, SetAtomicRenderByFlags, 2);
+    RpClumpForAllAtomics((RpClump *)this->m_rwObject, (RpAtomicCallBack)SetAtomicRenderByFlags, (void *)(intptr_t)2);
     int* nodes = (int*)&m_aCarNodes[8];
     int n = 0x11;
     do {
@@ -6438,7 +6427,7 @@ void CAutomobile::SetDoorDamage(int door, char param_3) {
         }
         SetComponentVisibility(AF(void*, 0x648 + node * 4), 0);
     } else if (st == 1 || st == 3) {
-        RwFrameForAllObjects(AF(void*, 0x648 + node * 4), Func_4d1e90, 0x400);
+        RwFrameForAllObjects((RwFrame *)(AF(void*, 0x648 + node * 4)), (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x400);
         if (door == 0) {
             this->m_doors[0].m_angVel = d6c_8bc35c;
         }
@@ -6474,7 +6463,7 @@ void CAutomobile::BlowUpCar(int a0, int a1) {
         SetDoorDamage(5, 0);
         SpawnFlyingComponent(5, 1);
         int atomic = 0;
-        RwFrameForAllObjects(this->m_aCarNodes[5], FindRenderableComponentAtomic, (intptr_t)&atomic);
+        RwFrameForAllObjects(this->m_aCarNodes[5], (RwObjectCallBack)FindRenderableComponentAtomic, &atomic);
         if (atomic != 0) *(unsigned char*)(atomic + 2) = 0;
     }
     this->m_bombFlags &= 0xf8;
@@ -6553,7 +6542,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
         }
         int atomic = 0;
         if (param_4 == 0) {
-            RwFrameForAllObjects(this->m_aCarNodes[5], FindRenderableComponentAtomic, (intptr_t)&atomic);
+            RwFrameForAllObjects(this->m_aCarNodes[5], (RwObjectCallBack)FindRenderableComponentAtomic, &atomic);
             if (atomic != 0) *(unsigned char*)(atomic + 2) = 0;
         }
     }
