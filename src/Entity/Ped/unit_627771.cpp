@@ -613,7 +613,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     if (data)
         data->m_nPlayerFlags &= ~2u;
     this->Func_627780();
-    (this->m_pedStats)[0x25] = 0x32;
+    this->m_pedStats->m_nTemper = 0x32;
     if (this->m_attachedTo && !(this->m_flags & 1))
         this->m_flags |= 1;
     this->m_attachedTo = (CEntity*)(intptr_t)(0);
@@ -1104,8 +1104,8 @@ void CPlayerPed::ProcessControl() {
         float x = p->x, y = p->y, z = p->z;
         float zz = (float)(z + 1.5);
         if (GetWaterLevel(x, y, zz, &m_playerData->m_fWaterHeight, 1, 0)) {
-            float lo = ((CColModel*)self->GetColModel())->m_vecMin.z + z;
-            float hi = ((CColModel*)self->GetColModel())->m_vecMax.z + z;
+            float lo = self->GetColModel()->m_vecMin.z + z;
+            float hi = self->GetColModel()->m_vecMax.z + z;
             float lvl = m_playerData->m_fWaterHeight;
             if (hi > lvl) {
                 if (lo < lvl)
@@ -1164,7 +1164,7 @@ extern double gNextDraft_8a1e18;                                                
 // Constants are the original's float/double literals (names unproven).
 extern CVector gCamFront_bfcdcc;                                  // 0xbfcdcc (camera front: x, y read here)
 extern float gDistThresh_8a1f7c;                                  // 0x8a1f7c
-float* FindPlayerCoors_560ce0(float*, int);                       // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector*, int);                       // 0x560ce0
 char __fastcall Func_5fb9a0_629(void* ped, int /* unused edx */); // 0x5fb9a0
 char __fastcall Func_5fbea0_629(void* ped, int /* unused edx */); // 0x5fbea0
 float DistToLine(float* a, float* b, float* c);              // 0x415cd0
@@ -1172,10 +1172,10 @@ float DistToLine(float* a, float* b, float* c);              // 0x415cd0
 CPed* CPed::Func_629540() {
     int self = (intptr_t)this;
     CPlayerPedData* pd = this->m_playerData;
-    float origin[3];
-    FindPlayerCoors_560ce0(origin, -1);
-    float probe[3] = {origin[0] + gCamFront_bfcdcc.x * (float)g_8a2228,
-                      origin[1] + gCamFront_bfcdcc.y * (float)g_8a2228,
+    CVector origin;
+    FindPlayerCoors_560ce0(&origin, -1);
+    float probe[3] = {origin.x + gCamFront_bfcdcc.x * (float)g_8a2228,
+                      origin.y + gCamFront_bfcdcc.y * (float)g_8a2228,
                       0.0f};
     float best = g_8a2488;
     ObjectPool<CPed>* pool = gPedPool;
@@ -1192,9 +1192,9 @@ CPed* CPed::Func_629540() {
         if (ped->m_pedType == 8)
             continue;
         float* pos = (intptr_t)ped->m_matrix == 0 ? &ped->m_placement.x : &ped->m_matrix->pos.x;
-        float dist = DistToLine(origin, probe, pos);
-        float dx = pos[0] - origin[0];
-        float dy = pos[1] - origin[1];
+        float dist = DistToLine(&origin.x, probe, pos);
+        float dx = pos[0] - origin.x;
+        float dy = pos[1] - origin.y;
         float len = sqrtf(dx * dx + dy * dy);
         if (len > gDistThresh_8a1f7c)
             dist += (float)((len - g_8a1d50) * g_8a1fc0);

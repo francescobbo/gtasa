@@ -1497,7 +1497,7 @@ class CTaskSimpleIKChain : public CTaskSimple { // vtable 0x8b89ec
 public:
     void StartBlendOut(int time);       // 0x656060
     int GetIKChain();                  // 0x656090 the chain (+0x10) (gta-reversed, by behaviour)
-    int Func_656570();                  // 0x656570 the target entity (+0x28)
+    CEntity* Func_656570();               // 0x656570 the target entity (+0x28)
     CVector* Func_656580(CVector* out); // 0x656580 copies the vector +0x30 out, returns out
     bool ProcessPed(CPed* p);           // 0x6560a0
     CTask* Clone();                     // 0x655f30
@@ -2129,7 +2129,7 @@ public:
 class CTaskSimpleThrowControl : public CTaskSimple { // vtable 0x8b85d4
 public:
     ~CTaskSimpleThrowControl();
-    CTaskSimpleThrowControl(CEntity*, int*); // 0x63f4d0
+    CTaskSimpleThrowControl(CEntity*, CVector*); // 0x63f4d0
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
@@ -2138,9 +2138,7 @@ public:
     char field_9;           // +0x9 the throw task was started
     char pad_a[0x2];
     CEntity* m_TargetEntity;     // +0xc
-    int field_10;         // +0x10 (+0x10..+0x1b: the target position, a CVector)
-    char pad_14[0x7];
-    char field_1b; // +0x1b
+    CVector m_TargetPos;  // +0x10 (+0x10..+0x1b)
 };
 
 class CTaskSimpleThrowProjectile : public CTaskSimple { // vtable 0x8b85ac

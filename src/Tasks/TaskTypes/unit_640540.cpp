@@ -289,7 +289,7 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::CreateNextSubTask(CPed* p0) {
 }
 
 // 0x6430b0
-CTask* CTaskSimpleThrowControl::Clone() { return new CTaskSimpleThrowControl(m_TargetEntity, &field_10); }
+CTask* CTaskSimpleThrowControl::Clone() { return new CTaskSimpleThrowControl(m_TargetEntity, &m_TargetPos); }
 
 // 0x643190
 CTask* CTaskSimpleBeHitWhileMoving::Clone() { return new CTaskSimpleBeHitWhileMoving(field_c, field_10); }
@@ -2240,7 +2240,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrixLink* m = e->m_matrix;
-            if (ProcessColModels_417140(&mat, &gColModel_ca505c, m, (CColModel*)e->GetColModel(), g_c2e008, 0, 0, 0) > 0) {
+            if (ProcessColModels_417140(&mat, &gColModel_ca505c, m, e->GetColModel(), g_c2e008, 0, 0, 0) > 0) {
                 if (veh)
                     Func_63ca30(ped, veh, &g_c2e008[0].point, &g_c2e008[0].normal, (char)g_c2e008[0].field_24[0], (char)g_c2e008[0].surfaceB);
                 else if (obj)

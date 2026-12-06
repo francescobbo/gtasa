@@ -358,7 +358,7 @@ static inline void Norm3(float& x, float& y, float& z) {
     y = v.y;
     z = v.z;
 }
-float* FindPlayerCoors_560ce0(float* out, int player);                                        // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                        // 0x560ce0
 bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool, bool, bool); // 0x584a90
 extern double g_8a1d38;                                                                       // 0x8a1d38
 extern float g_8a1efc;                                                                        // 0x8a1efc
@@ -393,10 +393,10 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
     float* pp = &p1->m_matrix->pos.x;
     if (p1->m_matrix == 0)
         pp = &p1->m_placement.x;
-    float* cp = FindPlayerCoors_560ce0(nullptr, -1);
-    float dx = cp[0] - pp[0];
-    float dy = cp[1] - pp[1];
-    float dz = cp[2] - pp[2];
+    CVector* cp = FindPlayerCoors_560ce0(nullptr, -1);
+    float dx = cp->x - pp[0];
+    float dy = cp->y - pp[1];
+    float dz = cp->z - pp[2];
     float den = az * (float)g_8a1dd8 + ay * vy + ax * vx;
     if (den == 0.0f)
         den = g_8a1efc;
@@ -407,7 +407,7 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
             pp = &p1->m_placement.x;
         cp = FindPlayerCoors_560ce0(nullptr, -1);
         float fv = by * p1->m_moveSpeed[1] + bx * p1->m_moveSpeed[0] + bz * p1->m_moveSpeed[2];
-        t = ((cp[1] - pp[1]) * by + (cp[0] - pp[0]) * bx + (cp[2] - pp[2]) * bz + t * (bz * (float)g_8a1dd8 + bx * vx + by * vy)) - fv * t;
+        t = ((cp->y - pp[1]) * by + (cp->x - pp[0]) * bx + (cp->z - pp[2]) * bz + t * (bz * (float)g_8a1dd8 + bx * vx + by * vy)) - fv * t;
         if (t <= 0.0f) {
             if (fv <= 0.0f) {
                 if (t * (float)g_8a1d10 < g_8a2258) {
@@ -1230,7 +1230,7 @@ char GangWarFightingGoingOn();                                 // 0x446950
 int Func_632290(int gang);                      // 0x632290
 int ChoosePoliceCarModel(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
-extern unsigned* gPathLinks[];                                               // 0x9e74d4 (ThePaths +0xa44: links per area)
+extern CAutoPilotNodeAddress* gPathLinks[];                                               // 0x9e74d4 (ThePaths +0xa44: links per area)
 extern unsigned short* gPathCarLinks[];                                      // 0x9e7834 (ThePaths +0xda4)
 // 0x9e73b4 gCarPathLinks: CCarPathLink* (declared above)
 extern char gCamMat[];                                                       // 0xbfce94
@@ -1323,7 +1323,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
         int i;
         for (i = 0; i < n; i++) {
             int li = cn->field_10 + (gSeqBackwards_9e0bb0 ? i + gSeqStart_9e0bb4 : gSeqStart_9e0bb4 + gSeqCount_9e0bb8 - i) % gSeqCount_9e0bb8;
-            next = ((CNodeAddress*)gPathLinks[cur.m_wAreaId])[li];
+            next.SetRaw(gPathLinks[cur.m_wAreaId][li].Raw());
             if (!gPaths.m_pPathNodes[next.m_wAreaId] || !gPaths.m_pPathNodes[gPathCarLinks[cur.m_wAreaId][li] >> 10])
                 continue;
             nn = Node_425(next);
@@ -1409,7 +1409,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                     return 0;
                 CPathNode* a = Node_425(*nodeA);
                 for (int k = 0; k < a->m_nNumLinks; k++)
-                    if (Same_425(((CNodeAddress*)gPathLinks[nodeA->m_wAreaId])[a->field_10 + k], *nodeB))
+                    if (gPathLinks[nodeA->m_wAreaId][a->field_10 + k].Raw() == nodeB->Raw())
                         break;
                 // the original formats this whether or not the link was found (a leftover debug check)
                 sprintf(g_bfe9b0, "tell Obbe it happened again %d/%d %d/%d", nodeA->m_wAreaId, nodeA->m_wNodeId,

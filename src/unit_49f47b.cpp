@@ -200,7 +200,7 @@ CVehicle* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2)
     return veh;
 }
 
-float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 CVector* FindPlayerSpeed(int player);                  // 0x560d60
 void Func_41cf20_41b(CVehicle* veh, bool b);               // 0x41cf20
 float FindGroundZFor2DCoord(float x, float y);         // 0x5829f0
@@ -259,10 +259,10 @@ static void SetupCop_49f(CCopPed* ped, float zx, float zy, float tx, float ty) {
 static double Towards_49f(short px, short py) {
     float x = px * 0.25;
     float y = py * 0.25;
-    float c[3], c2[3];
-    double dy = FindPlayerCoors_560ce0(c, -1)[1] - y;
+    CVector c, c2;
+    double dy = FindPlayerCoors_560ce0(&c, -1)->y - y;
     double sy = FindPlayerSpeed(-1)->y * dy;
-    double dx = FindPlayerCoors_560ce0(c2, -1)[0] - x;
+    double dx = FindPlayerCoors_560ce0(&c2, -1)->x - x;
     return FindPlayerSpeed(-1)->x * dx + sy;
 }
 
@@ -272,15 +272,15 @@ static double Towards_49f(short px, short py) {
 void CSetPiece::Update() {
     if (m_nLastGenerationTime && gTimeMs <= (unsigned)m_nLastGenerationTime + 40000)
         return;
-    float pos[3];
-    FindPlayerCoors_560ce0(pos, -1);
-    if ((float)(m_minX * 0.25) > pos[0])
+    CVector pos;
+    FindPlayerCoors_560ce0(&pos, -1);
+    if ((float)(m_minX * 0.25) > pos.x)
         return;
-    if ((float)(m_maxX * 0.25) < pos[0])
+    if ((float)(m_maxX * 0.25) < pos.x)
         return;
-    if ((float)(m_minY * 0.25) > pos[1])
+    if ((float)(m_minY * 0.25) > pos.y)
         return;
-    if ((float)(m_maxY * 0.25) < pos[1])
+    if ((float)(m_maxY * 0.25) < pos.y)
         return;
     CVehicle* veh;
     switch (m_nType) {

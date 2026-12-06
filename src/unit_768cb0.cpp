@@ -2624,20 +2624,20 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
     if (ped->m_nVehicleType == 9 && ped->m_driver == 0) {
         // aiming with no held object: the bone's position, the hand offset from the table
         if (!left && !right) {
-            CColModel* e = (CColModel*)((CEntity*)ped)->GetColModel();
+            CColModel* e = ((CEntity*)ped)->GetColModel();
             unsigned char r = (unsigned char)DraftCall_00853e0c();
             l3c.y = e->m_vecMax.y + bone->y + g_8a1fc0;
             l3c.z = bone->z + gF_8b1508_771;
             l3c.x = (float)r * g_8a1fe8 - g_8a2238;
         } else if (!left) {
             unsigned char r = (unsigned char)DraftCall_00853e0c();
-            CColModel* e = (CColModel*)((CEntity*)ped)->GetColModel();
+            CColModel* e = ((CEntity*)ped)->GetColModel();
             l3c.y = (bone->y - gF_8be4d8_771) + (float)r * g_8a1fe8;
             l3c.z = bone->z + gF_8b1410_771;
             l3c.x = e->m_vecMax.x + g_8a23f8;
         } else {
             unsigned char r = (unsigned char)DraftCall_00853e0c();
-            CColModel* e = (CColModel*)((CEntity*)ped)->GetColModel();
+            CColModel* e = ((CEntity*)ped)->GetColModel();
             l3c.y = (bone->y - g_8a1e28) + (float)r * g_8a1fe8;
             l3c.z = bone->z + gF_8be4e0_771;
             l3c.x = -e->m_vecMax.x - g_8a23f8;
@@ -2834,7 +2834,7 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
 // 0x772c40
 // the nearest live vehicle (pool 0xc018ac, 0xa18 per entry) a heat-seeking shot from (x, y, z) with velocity
 // (dx, dy, dz) goes for: positions moved 0x8a1f28 seconds ahead, scored by EvaluateTargetForHeatSeekingMissile_76b
-int Func_772c40(float x, float y, float z, float dx, float dy, float dz, float maxRatio, CEntity* exclude,
+CEntity* Func_772c40(float x, float y, float z, float dx, float dy, float dz, float maxRatio, CEntity* exclude,
                 int favourAir, CEntity* preferred) {
     float best = g_8a2488;
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
@@ -2865,7 +2865,7 @@ int Func_772c40(float x, float y, float z, float dx, float dy, float dz, float m
             }
         } while (n != 0);
     }
-    return (intptr_t)found;
+    return found;
 }
 
 // 0x772d40

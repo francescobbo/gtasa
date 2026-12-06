@@ -363,7 +363,7 @@ void DrawBlipMarkers() {
                 CEntity* v = ((CEntity*)(gVehiclePool->GetAtRef(b->m_nEntityHandle)));
                 if (!shown)
                     continue;
-                float h = ((CColModel*)v->GetColModel())->m_vecMax.z;
+                float h = v->GetColModel()->m_vecMax.z;
                 CVector* p = EntPos_5a2(v);
                 pos.x = p->x;
                 pos.y = p->y;

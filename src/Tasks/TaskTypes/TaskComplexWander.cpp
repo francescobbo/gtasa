@@ -1452,7 +1452,7 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(CPed* p) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     if (!CanGoStraightThere(ped, pp, target, ped->m_intelligence->m_FollowNodeThresholdDistance)) {
         pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        gPaths.ComputeRoute(1, pp, target, &m_StartNode, (int*)this->m_NodeRoute);
+        gPaths.ComputeRoute(1, pp, target, &m_StartNode, this->m_NodeRoute);
         this->m_StartNode.SetRaw(gForbiddenNode);
     }
     route = this->m_NodeRoute;
@@ -1506,12 +1506,12 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(CPed* p) {
                 if (mine != there && !gPaths.Func_450b10(r->nodes[0], mine->field_3f0)) {
                     this->m_NodeRoute->count = 0;
                     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                    gPaths.ComputeRoute(1, pp, target, &mine->field_3f0, (int*)this->m_NodeRoute);
+                    gPaths.ComputeRoute(1, pp, target, &mine->field_3f0, this->m_NodeRoute);
                 }
             } else if (there && !gPaths.Func_450b10(r->nodes[0], there->field_3f0)) {
                 this->m_NodeRoute->count = 0;
                 pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                gPaths.ComputeRoute(1, target, pp, &there->field_3f0, (int*)this->m_NodeRoute);
+                gPaths.ComputeRoute(1, target, pp, &there->field_3f0, this->m_NodeRoute);
                 this->m_NodeRoute->Reverse_690fa0();
             }
         }

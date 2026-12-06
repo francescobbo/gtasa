@@ -34,8 +34,8 @@ public:
     virtual bool IsDoorMissingU32(int a0);                                                                     // 0x6e4090
     virtual bool IsDoorMissing(int a0);                                                                        // 0x6e4050
     virtual void RemoveRefsToVehicle(int a0);                                                                  // 0x6e4ec0
-    virtual void BlowUpCar(int a0, int a1);                                                                    // 0x6ed600
-    virtual bool SetUpWheelColModel(int a0);                                                                   // 0x6e4f10
+    virtual void BlowUpCar(CEntity* damager, bool noEffect);                                                                    // 0x6ed600
+    virtual bool SetUpWheelColModel(CColModel* colModel);                                                                   // 0x6e4f10
     virtual bool BurstTyre(int a0, int a1);                                                                    // 0x6ed710
     virtual bool IsRoomForPedToLeaveCar(int a0, int a1);                                                       // 0x6e5aa0
     virtual void ProcessDrivingAnims(CPed* a0, int a1);                                                          // 0x6ee060

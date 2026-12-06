@@ -156,7 +156,7 @@ extern CVector* gShadowWorld_d0bbb0;                                // 0xd0bbb0
 // pushed len along the light; then each silhouette edge as a quad
 static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool vehicle) {
     CBike* e = (CBike*)rec->id;
-    CColData* sd = ((CColModel*)((CEntity*)e)->GetColModel())->m_pColData;
+    CColData* sd = ((CEntity*)e)->GetColModel()->m_pColData;
     if (!sd || sd->m_nNumShadowTriangles != rec->numTris)
         return false;
     if (e->m_matrix == 0) {
@@ -440,14 +440,14 @@ void ReleaseAllRecs_75a0a0() {
 static inline int Fl_75a(float v) { return (int)floorf(v); }
 // signed squared distance from p to the entity's bounding sphere (negative inside)
 static float SphereDist_75(CEntity* e, CVector* p) {
-    CColModel* col = (CColModel*)e->GetColModel();
+    CColModel* col = e->GetColModel();
     CVector c;
     if (e->m_matrix) {
         CVector l = col->m_boundSphereCenter;
         CVector t;
         c = *MultiplyMatrixWithVector(&t, e->m_matrix, &l);
     } else
-        TransformSimple((float*)&c, (const float*)&e->m_placement, (const float*)&col->m_boundSphereCenter);
+        TransformSimple(&c, &e->m_placement, &col->m_boundSphereCenter);
     CVector d;
     d.x = p->x - c.x;
     d.y = p->y - c.y;
@@ -478,7 +478,7 @@ void Sprite2dInitPerFrame();              // 0x756aa0
 CStencilShadowObject* CStencilShadowObject::Init_759f90(CEntity* id, unsigned char kind) {
     if (kind == 0 || kind > 2)
         return 0;
-    CColData* sd = ((CColModel*)(id)->GetColModel())->m_pColData;
+    CColData* sd = (id)->GetColModel()->m_pColData;
     if (!sd || !(sd->field_7 & 4))
         return 0;
     int n = sd->m_nNumShadowTriangles;
@@ -570,7 +570,7 @@ static inline bool EntityGone_75a(CEntity* e) {
 // a free record for the entity (kind 1 world object, 2 vehicle) with room for its shadow triangles
 static void TakeRec_75a(CEntity* e, char kind) {
     CStencilShadowObject* r = gFreeRecs_d0bba0;
-    CColData* sd = ((CColModel*)e->GetColModel())->m_pColData;
+    CColData* sd = e->GetColModel()->m_pColData;
     if (sd && (sd->field_7 & 4)) {
         int n = sd->m_nNumShadowTriangles;
         if (n > 0) {
@@ -586,7 +586,7 @@ static void TakeRec_75a(CEntity* e, char kind) {
     }
 }
 static inline bool HasShadow_75a(CEntity* e) {
-    CColModel* col = (CColModel*)e->GetColModel();
+    CColModel* col = e->GetColModel();
     return col && col->m_pColData && (col->m_pColData->field_7 & 4);
 }
 // 0x75a4c0
@@ -2230,13 +2230,13 @@ CCullZoneReflection* Func_7603b0(CVector p) {
     return 0;
 }
 
-float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 
 // the first plain cull zone with flag 2 containing the player
 // 0x760500
 CCullZone* Func_760500() {
     CVector p;
-    FindPlayerCoors_560ce0(&p.x, -1);
+    FindPlayerCoors_560ce0(&p, -1);
     for (int i = 0; i < gNumCullZones; i++)
         if ((gCullZones_d0dc08[i].flags & 2) && InZone_760(&gCullZones_d0dc08[i], p))
             return &gCullZones_d0dc08[i];
@@ -2313,13 +2313,13 @@ extern char g_d13785;                               // 0xd13785
 // every 8 frames: camera bits (frame 2) and player bits (frame 6, bit 12 makes the player do 5)
 // 0x7609e0
 void Func_7609e0() {
-    float tmp[3];
+    CVector tmp;
     switch (gFrameCounter & 7) {
         case 2:
             gUnderWaterFlags_75d = Func_760130(*gCamera.Func_517570());
             break;
         case 6:
-            g_d13770 = Func_760130(*(CVector*)FindPlayerCoors_560ce0(tmp, -1));
+            g_d13770 = Func_760130(*FindPlayerCoors_560ce0(&tmp, -1));
             if (!g_d13785 && (g_d13770 & 0x1000) && ((CPed*)FindPlayerPed(-1))->IsAlive())
                 ((CPed*)FindPlayerPed(-1))->RaiseWantedLevel(5);
             break;

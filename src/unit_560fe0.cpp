@@ -545,7 +545,7 @@ void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 bool Func_469de0();                                    // 0x469de0
 unsigned char Func_760870();                           // 0x760870
 bool Func_760880();                                    // 0x760880
-float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 void Func_572f40(unsigned short stat, float value);    // 0x572f40
 CVehicle* Func_560e30(int player);                         // 0x560e30
 void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
@@ -960,14 +960,14 @@ void CPlayerInfo::Func_5626e0(int player) {
         float target = 0.0f;
         if ((int)gTimeMs / 20000 != gPrevTimeInMs / 20000) {
             CVector p, q;
-            FindPlayerCoors_560ce0(&p.x, -1);
+            FindPlayerCoors_560ce0(&p, -1);
             CVector dv = {gLastPos_c0188c.x - p.x, gLastPos_c0188c.y - p.y, gLastPos_c0188c.z - p.z};
             float dist = sqrtf(dv.x * dv.x + dv.y * dv.y + dv.z * dv.z);
             g_9400d9 = 0;
             if (!(dist < 10.0f))
                 g_9400d9 = 1;
-            gLastPos_c0188c = *(CVector*)FindPlayerCoors_560ce0(&p.x, -1);
-            CVector pos = *(CVector*)FindPlayerCoors_560ce0(&q.x, -1);
+            gLastPos_c0188c = *FindPlayerCoors_560ce0(&p, -1);
+            CVector pos = *FindPlayerCoors_560ce0(&q, -1);
             CNodeAddress n = gPaths.FindNodeClosestToCoors(pos, 0, 60.0f, 1, 0, 0, 0, 0);
             g_9400d8 = n.m_wAreaId != 0xffff;
         }

@@ -356,7 +356,6 @@ int CStreamedScripts::FindByName(const char* name) {
 // 0x475f40
 int CStreamedScripts::Func_475f40(const char* name) { return FindByName(name); }
 
-extern char gScriptSpace_475[]; // 0xac12d0
 extern int gScriptJump;         // 0xac12d3
 // streamed scripts (0xabf4d0): 0x20 per script (index +6, name +8, offset +0x1c), largest +0xa40,
 // count +0xa44
@@ -364,9 +363,9 @@ extern int gScriptJump;         // 0xac12d3
 // 0x475f50
 void CStreamedScripts::ReadStreamedScriptData() {
     int j1 = gScriptJump;
-    int j2 = *(int*)(gScriptSpace_475 + 3 + j1);
-    int j3 = *(int*)(gScriptSpace_475 + 3 + j2);
-    char* p = gScriptSpace_475 + 8 + j3;
+    int j2 = *(int*)(gScriptSpace + 3 + j1);
+    int j3 = *(int*)(gScriptSpace + 3 + j2);
+    char* p = gScriptSpace + 8 + j3;
     m_nLargestExternalSize = *(int*)p;
     p += 8;
     for (unsigned short k = 0; k < m_count; k++) {

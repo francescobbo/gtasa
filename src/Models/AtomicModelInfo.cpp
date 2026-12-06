@@ -97,13 +97,13 @@ RpClump* CAtomicModelInfo::CreateInstanceMat(int matrix) {
 }
 // an instance: the atomic cloned on a new frame
 // 0x4ce4f0
-char* CAtomicModelInfo::CreateInstance() {
+RwObject* CAtomicModelInfo::CreateInstance() {
     if (!m_pRwObject)
         return 0;
     AddRef();
-    char* a = (char *)(RpAtomicClone((RpAtomic *)m_pRwObject));
-    RpAtomicSetFrame((RpAtomic *)a, RwFrameCreate());
+    RpAtomic* a = RpAtomicClone((RpAtomic *)m_pRwObject);
+    RpAtomicSetFrame(a, RwFrameCreate());
     RemoveRef();
-    return a;
+    return (RwObject*)a;
 }
 

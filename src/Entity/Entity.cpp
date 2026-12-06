@@ -354,7 +354,7 @@ void CEntity::GetOffset_542de0(CVector* out, CVector* v) {
         CVector tmp, c = *v;
         *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
     } else
-        TransformSimple((float*)out, (const float*)&m_placement, (const float*)v);
+        TransformSimple(out, &m_placement, v);
 }
 
 // the same, returning out
@@ -364,7 +364,7 @@ CVector* CEntity::GetOffset_542e50(CVector* out, CVector* v) {
         CVector tmp, c = *v;
         *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
     } else
-        TransformSimple((float*)out, (const float*)&m_placement, (const float*)v);
+        TransformSimple(out, &m_placement, v);
     return out;
 }
 
@@ -603,10 +603,10 @@ void CEntity::CreateRwObject() {
     CBaseModelInfo* mi = (gModelInfos[m_modelIndex]);
     if (m_flagBits.bit9) {
         gCreatingDamaged = 1;
-        m_rwObject = (RwObject*)mi->CreateInstance();
+        m_rwObject = mi->CreateInstance();
         gCreatingDamaged = 0;
     } else
-        m_rwObject = (RwObject*)mi->CreateInstance();
+        m_rwObject = mi->CreateInstance();
     if (!m_rwObject)
         return;
     if (m_type == 1)
@@ -809,7 +809,7 @@ CVector* CEntity::GetBoundCentre(CVector* out) {
         CVector tmp, c = *v;
         *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
     } else
-        TransformSimple((float*)out, (const float*)&m_placement, (const float*)v);
+        TransformSimple(out, &m_placement, v);
     return out;
 }
 
@@ -908,7 +908,7 @@ bool CEntity::IsOnScreen() {
         CVector tmp, cc = *v;
         c = *MultiplyMatrixWithVector(&tmp, m_matrix, &cc);
     } else
-        TransformSimple((float*)&c, (const float*)&m_placement, (const float*)v);
+        TransformSimple(&c, &m_placement, v);
     float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     if (gCamera.IsSphereVisibleM(&c, r, gCamMat))
         return true;
@@ -1119,13 +1119,13 @@ void CEntity::ModifyMatrixForBannerInWind() {
 
 // the entity's col model: a vehicle's own one, else its model's (+0x14)
 // 0x545010
-char* CEntity::GetColModel() {
+CColModel* CEntity::GetColModel() {
     if (m_type == 2) {
         signed char i = ((CVehicle*)this)->m_vehicleSpecialColIndex; // type 2: a vehicle
         if (i > -1)
-            return (char*)(gColModel + i);
+            return gColModel + i;
     }
-    return ((char*)gModelInfos[m_modelIndex]->m_pColModel);
+    return gModelInfos[m_modelIndex]->m_pColModel;
 }
 
 // inline vector arithmetic as the original has it here (the out-of-line operators are 0x410200-0x410280)
@@ -1434,7 +1434,7 @@ extern char gPedBaseOffsets_cb9340[][0x30]; // 0xcb9340
 // height of the col model's base below the entity's origin (min z of the box, negated)
 // 0x546c30
 float CEntity::GetDistanceFromCentreOfMassToBase() {
-    return -*(float*)(GetColModel() + 8);
+    return -GetColModel()->m_vecMin.z;
 }
 
 // 0x546c70 target: ??_GCEntity@@UAEPAXI@Z

@@ -182,7 +182,7 @@ bool CTaskSimpleIKLookAt::CreateIKChain(CPed* ped) {
 }
 
 // 0x656570
-int CTaskSimpleIKChain::Func_656570() { return (intptr_t)m_TargetEntity; }
+CEntity* CTaskSimpleIKChain::Func_656570() { return m_TargetEntity; }
 
 // 0x656580
 CVector* CTaskSimpleIKChain::Func_656580(CVector* p0) {

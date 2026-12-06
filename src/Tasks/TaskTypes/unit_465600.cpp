@@ -290,7 +290,7 @@ bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
     }
 LAB_00465da0:
     {
-        float local_2c = ((CColModel*)veh->GetColModel())->m_boundSphereRadius;
+        float local_2c = veh->GetColModel()->m_boundSphereRadius;
         int iVar3 = GetLoadedCopCar(0);
         float denom = gModelInfos[iVar3]->m_pColModel->m_boundSphereRadius;
         int local_2c_i = 0;

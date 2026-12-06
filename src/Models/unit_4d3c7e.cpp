@@ -94,8 +94,8 @@ void SetAtomicAlpha(void* atomic, int alpha);                             // 0x7
 extern float gGunflashRadius_8a1f5c;                                      // 0x8a1f5c
 // weapon SetClump: weapon render callback; the gun flash starts invisible
 // 0x4d3ca0
-void CWeaponModelInfo::SetClump(int clumpArg) {
-    void* clump = (void*)(intptr_t)clumpArg;
+void CWeaponModelInfo::SetClump(RpClump* clumpArg) {
+    void* clump = clumpArg;
     CClumpModelInfo::SetClump(clumpArg); // 0x4cefb0
     RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Fn_lit, (void *)((intptr_t)RenderWeaponCB));
     void* f = GetFrameFromName(clump, "gunflash");

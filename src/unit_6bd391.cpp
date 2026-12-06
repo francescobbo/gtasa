@@ -128,7 +128,7 @@ CTaskComplexCopInCar* CTaskComplexCopInCar::Func_6bd3c0(unsigned char param_2) {
     try {
         *(void***)this = gDraftVtable_8bbd2c;
         if (field_c != 0) {
-            ((CEntity*)(intptr_t)field_c)->CleanUpOldReference((CEntity**)&field_c);
+            ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
         }
         if (m_Cop != 0) {
             m_Cop->CleanUpOldReference((CEntity**)&m_Cop);
@@ -155,9 +155,9 @@ CTask* CTaskComplexCopInCar::CreateFirstSubTask(CPed* ped) {
         if (m_Cop == 0)
             m_IsDriver = 1;
         if (m_IsDriver == 0) {
-            return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
+            return new CTaskSimpleCarDrive(field_c, 0, 0);
         }
-        return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
+        return new CTaskSimpleCarDrive(field_c, 0, 0);
     } catch (...) {
         gta_missing_at(0x896a66, "unwritten exception cleanup for 0x6bd450");
     }
@@ -209,9 +209,9 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
     int ev = VCall0((void*)t->m_pSubTask, 4);
     if (ev < 0x2c6) {
         if (ev == 0x2c5) {
-            *(unsigned char*)(t->field_c + 0x3ba) = 0;
+            t->field_c->m_autoPilot.m_nCarMission = 0;
             pedP->m_intelligence->SetPedDecisionMakerType(1);
-            CTaskComplexLeaveCar* n = new CTaskComplexLeaveCar((CVehicle*)(intptr_t)t->field_c, 0, 0, 1, 0);
+            CTaskComplexLeaveCar* n = new CTaskComplexLeaveCar(t->field_c, 0, 0, 1, 0);
             if (n) {
                 return (CTask*)n;
             }
@@ -239,7 +239,7 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
     }
     if (ev == 0x2d4) {
         t->field_30_b1 = 1;
-        return new CTaskSimpleCarDrive((CVehicle*)(intptr_t)t->field_c, 0, 0);
+        return new CTaskSimpleCarDrive(t->field_c, 0, 0);
     }
     if (ev != 0x44f)
         return 0;
@@ -252,7 +252,7 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
     }
     if ((t->m_Suspect->field_474 & 0x40) != 0)
         return 0;
-    if ((t->m_Suspect->m_nPedFlags & 0x100) == 0 || (intptr_t)t->m_Suspect->m_pVehicle == t->field_c) {
+    if ((t->m_Suspect->m_nPedFlags & 0x100) == 0 || t->m_Suspect->m_pVehicle == t->field_c) {
         HoldSub_6bd510(t);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
@@ -260,21 +260,21 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
         HoldSub_6bd510(t);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
-    CVector toVeh = Diff_6bd391(Pos_6bd391(P), Pos_6bd391((CPlaceable*)(intptr_t)t->field_c));
+    CVector toVeh = Diff_6bd391(Pos_6bd391(P), Pos_6bd391((CPlaceable*)t->field_c));
     float d = toVeh.MagnitudeSqr();
     if (!t->m_IsDriver) {
         HoldSub_6bd510(t);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     if ((pedP->m_nPedFlags & 0x100) != 0) {
-        return new CTaskSimpleCarDrive((CVehicle*)(intptr_t)t->field_c, 0, 0);
+        return new CTaskSimpleCarDrive(t->field_c, 0, 0);
     }
     if (g_8a1f5c <= d) {
         HoldSub_6bd510(t);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     pedP->m_intelligence->SetPedDecisionMakerType(6);
-    return new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)t->field_c);
+    return new CTaskComplexEnterCarAsDriver(t->field_c);
 }
 
 // 0x6bda60
@@ -286,12 +286,12 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
     CTask* piVar6 = t->m_pSubTask;
     if (t->m_Suspect == 0 || t->m_Suspect->m_pedState == 0x37)
         return VCall3(piVar6, 6, P, 1, 0) ? 0 : piVar6;
-    int iVar5 = t->field_c;
-    if (iVar5 != 0 && *(int*)(iVar5 + 0x460) == 0 && *(char*)(iVar5 + 0x3ba) != 0)
-        *(char*)(iVar5 + 0x3ba) = 0;
+    CVehicle* car = t->field_c;
+    if (car != 0 && car->m_driver == 0 && car->m_autoPilot.m_nCarMission != 0)
+        car->m_autoPilot.m_nCarMission = 0;
     if (!t->m_IsDriver && (t->m_Cop == 0 || t->m_Cop->m_pedState == 0x37))
         t->m_IsDriver = 1;
-    iVar5 = VCall0((void*)t->m_pSubTask, 4);
+    int iVar5 = VCall0((void*)t->m_pSubTask, 4);
     if (iVar5 < 0x391) {
         if (iVar5 == 0x390) {
             if (!t->field_24.IsOutOfTime())
@@ -324,9 +324,9 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
                 t->field_18.set = 1;
                 return piVar6;
             }
-            int veh = (t->m_Suspect->m_nPedFlags & 0x100) != 0 ? (intptr_t)t->m_Suspect->m_pVehicle : 0;
+            CVehicle* veh = (t->m_Suspect->m_nPedFlags & 0x100) != 0 ? t->m_Suspect->m_pVehicle : 0;
             if (veh != 0 && veh != t->field_c) {
-                CVehicle* x = (CVehicle*)(intptr_t)veh;
+                CVehicle* x = veh;
                 CVector gap = Diff_6bd391(Pos_6bd391(x), Pos_6bd391(P));
                 CVector speed = x->m_vecMoveSpeed;
                 float f = speed.MagnitudeSqr();
@@ -363,7 +363,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
             return piVar6;
         if (!VCall3(piVar6, 6, P, 1, 0))
             return piVar6;
-        CTaskSimpleCarDrive* n = new CTaskSimpleCarDrive((CVehicle*)(intptr_t)t->field_c, 0, 0);
+        CTaskSimpleCarDrive* n = new CTaskSimpleCarDrive(t->field_c, 0, 0);
         if (n)
             return (CTask*)n;
         return piVar6;
@@ -372,14 +372,14 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
         return piVar6;
     if ((t->m_Suspect->m_nPedFlags & 0x100) == 0)
         return piVar6;
-    iVar5 = (intptr_t)t->m_Suspect->m_pVehicle;
-    if (iVar5 == 0 || iVar5 == t->field_c || t->field_c == 0)
+    CVehicle* sv = t->m_Suspect->m_pVehicle;
+    if (sv == 0 || sv == t->field_c || t->field_c == 0)
         return piVar6;
     if (!t->m_IsDriver)
         return piVar6;
-    if (*(float*)(t->field_c + 0x4c0) <= 0.0f || *(int*)(t->field_c + 0x490) != 0)
+    if (t->field_c->m_fHealth <= 0.0f || t->field_c->m_pFire != 0)
         return piVar6;
-    CVehicle* cv = (CVehicle*)(intptr_t)t->field_c;
+    CVehicle* cv = t->field_c;
     if (cv->IsUpsideDown() || cv->IsOnItsSide())
         return piVar6;
     CVehicle* x = t->m_Suspect->m_pVehicle;
@@ -396,7 +396,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
     if (!VCall3(piVar6, 6, P, 1, 0))
         return piVar6;
     p_P->m_intelligence->SetPedDecisionMakerType(6);
-    CTaskComplexEnterCarAsDriver* n = new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)t->field_c);
+    CTaskComplexEnterCarAsDriver* n = new CTaskComplexEnterCarAsDriver(t->field_c);
     if (n)
         return (CTask*)n;
     return piVar6;

@@ -90,7 +90,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
 // +0x470 and +0x790 = 1, and the reference is dropped
 // 0x5fa030
 void CCopPed::ClearCriminalsToKill() {
-    CEntity** r = (CEntity**)field_7ac;
+    CEntity** r = (CEntity**)field_7ac; // CPed*[5] viewed as references
     for (int i = 5; i; i--, r++) {
         CEntity* c = *r;
         if (!c)
@@ -155,7 +155,7 @@ void CCopPed::ProcessControl() {
 // the cop's partner (+0x7a8) and up to 5 criminals (+0x7ac): CPed's declared size (0x7c4, the pool slot)
 // already covers these subclass fields, so they are reached by offset as in the ctor above
 static CCopPed*& Partner_5f9(CCopPed* c) { return (CCopPed*&)c->field_7a8; } // a CPed* slot of the base, read as CCopPed*
-static CPed** Criminals_5f9(CCopPed* c) { return (CPed**)c->field_7ac; }
+static CPed** Criminals_5f9(CCopPed* c) { return c->field_7ac; }
 
 // 0x5f9e50
 void CCopPed::SetPartner(CCopPed* partner) {

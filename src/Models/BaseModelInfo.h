@@ -12,6 +12,7 @@ class CDamageAtomicModelInfo;
 class CLodAtomicModelInfo;
 class CTimeInfo;
 struct RpClump;
+struct RwObject;
 class CBaseModelInfo { // vtable 0x8a5714
 public:
     CBaseModelInfo();      // 0x4cea20 (the derived constructors call it, never inline it)
@@ -26,7 +27,7 @@ public:
     virtual void DeleteRwObject() = 0;
     virtual int GetRwModelType() = 0;
     virtual RpClump* CreateInstanceMat(int a0) = 0; // gta-reversed: the CreateInstance(RwMatrix*) overload (distinct name: MSVC groups overloaded virtuals in the vtable)
-    virtual char* CreateInstance() = 0;          // CreateInstance
+    virtual RwObject* CreateInstance() = 0;          // CreateInstance
     virtual void SetAnimFile(int a0);            // 0x4cea90
     virtual void ConvertAnimFileIndex();         // 0x4ceaa0
     virtual int GetAnimFileIndex();              // 0x4ceab0
@@ -102,7 +103,7 @@ public:
     virtual void DeleteRwObject();           // 0x4ce3e0
     virtual int GetRwModelType();            // 0x4cf5b0
     virtual RpClump* CreateInstanceMat(int a0); // 0x4ce490
-    virtual char* CreateInstance();          // 0x4ce4f0
+    virtual RwObject* CreateInstance();          // 0x4ce4f0
     virtual void SetAtomic(RpAtomic* a0);    // 0x4ce300
     int Func_4224b0();                       // 0x4224b0 flags +0x12 & 0x7800 is 0x800 or 0x1000 (from Object.cpp)
 };
@@ -119,12 +120,12 @@ public:
     virtual void DeleteRwObject();           // 0x4ceea0
     virtual int GetRwModelType();            // 0x4cf790
     virtual RpClump* CreateInstanceMat(int a0); // 0x4cf160
-    virtual char* CreateInstance();          // 0x4cf190: CreateInstance
+    virtual RwObject* CreateInstance();          // 0x4cf190: CreateInstance
     virtual void SetAnimFile(int a0);        // 0x4cf260
     virtual void ConvertAnimFileIndex();     // 0x4cf2b0
     virtual int GetAnimFileIndex();          // 0x4cf7a0
     virtual CColModel* GetBoundingBox();            // 0x4cf770
-    virtual void SetClump(int a0);           // 0x4cefb0
+    virtual void SetClump(RpClump* a0);           // 0x4cefb0
     void SetFrameIds(void* table);           // 0x4cf4c0 gives the named frames of the clump their ids (table: name, id, flags entries; flag 1 skipped); the vehicle SetClump passes gVehicleFrameIds_917730[type], the ped one 0x916250
     union {
         int m_nAnimFileIndex; // +0x20 (Init -1)

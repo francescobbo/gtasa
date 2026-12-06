@@ -50,5 +50,5 @@ public:
     void DisplayHandlingData();                                            // 0x6f1d60 (debug text: thrust and rudder angle) (gta-reversed, by behaviour)
     void PruneWakeTrail();                                         // 0x6f1e00 (the wake point counters: first free slot, the others counted down) (gta-reversed, by behaviour)
     virtual void GetComponentWorldPosition(int node, CVector* out); // 0x6f11f0 (slot 25; the position of a boat node's frame)
-    virtual void BlowUpCar(int a0, int a1);                        // 0x6f3290 (slot 41; draft: the explode / bomb path)
+    virtual void BlowUpCar(CEntity* damager, bool noEffect);                        // 0x6f3290 (slot 41; draft: the explode / bomb path)
 };

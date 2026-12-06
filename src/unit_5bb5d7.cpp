@@ -323,7 +323,7 @@ void Func_5bc0e0(int model, CClothes* desc, CClothes* old, int a3) {
         Func_5bc020();
         mi->AddTexDictionaryRef();
         mi->DeleteRwObject();
-        mi->SetClump((intptr_t)clump);
+        mi->SetClump((RpClump*)clump);
         mi->RemoveTexDictionaryRef();
         LoadAllRequestedModels_40fc00(true);
     }

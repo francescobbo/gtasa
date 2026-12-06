@@ -364,7 +364,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     if ((m_typeStatus & 0xf8) != 0x10) {
         this->m_vehicleFlagBytes[3] |= 1;
     }
-    CColModel* local_10 = (CColModel*)GetColModel();
+    CColModel* local_10 = GetColModel();
     CColData* local_8 = local_10->m_pColData;
     float local_3c[4];
     float local_2c[4];
@@ -382,9 +382,9 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     if (this->m_pTowingVehicle == other || this->m_pVehicleBeingTowed == other) {
         sVar12 = local_8->m_nNumTriangles;
         local_8->m_nNumTriangles = 0;
-        CColModel* o = (CColModel*)(other)->GetColModel();
+        CColModel* o = (other)->GetColModel();
         sVar5 = o->m_pColData->m_nNumTriangles;
-        o = (CColModel*)(other)->GetColModel();
+        o = (other)->GetColModel();
         o->m_pColData->m_nNumTriangles = 0;
     }
     if (other->m_matrix == 0) {
@@ -395,9 +395,9 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     int local_c;
     CColPoint local_144[6]; // 4 contact points then 2 more
     local_c = ProcessColModels_417140(local_18, local_10, other->m_matrix,
-                                      (CColModel*)(other)->GetColModel(), param3, local_144, local_3c, false);
+                                      (other)->GetColModel(), param3, local_144, local_3c, false);
     if (sVar12 > -1) local_8->m_nNumTriangles = sVar12;
-    if (sVar5 > -1) ((CColModel*)(other)->GetColModel())->m_pColData->m_nNumTriangles = sVar5;
+    if (sVar5 > -1) (other)->GetColModel()->m_pColData->m_nNumTriangles = sVar5;
 
     if (local_8->field_6 == 0) {
         local_8->field_6 = 6;

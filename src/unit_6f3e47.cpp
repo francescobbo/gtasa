@@ -275,7 +275,7 @@ bool CCarGenerator::CheckForBlockage(int modelId) {
 
 // ---- 0x6f4810: creates the generator's vehicle (callees by address, layouts by offset)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
-float* FindPlayerCoors_560ce0(float* out, int player);                                        // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                        // 0x560ce0
 extern unsigned char gClockHours;                                                             // 0xbfd4c7
 extern int gNumParkedCars_9e0be0;                                                             // 0x9e0be0
 extern char g_95d5d0_6f4;                                                                     // 0x95d5d0
@@ -288,7 +288,7 @@ bool ProcessVerticalLine(CVector* p, float zStop, CColPoint* colPoint, char** hi
 void* VehicleNew(unsigned size);                             // 0x71d270
 float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
 extern CPathNode* gPathNodes[];                                          // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
-extern unsigned* gPathLinks[];                                   // 0x9e74d4
+extern CAutoPilotNodeAddress* gPathLinks[];                                   // 0x9e74d4
 void WorldAdd(class CEntity* e);                                               // 0x57c410
 void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
 CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
@@ -308,7 +308,7 @@ void CCarGenerator::DoInternalProcessing() {
             mi = -m_nModelId;
         } else {
             CVector pp;
-            FindPlayerCoors_560ce0(&pp.x, -1);
+            FindPlayerCoors_560ce0(&pp, -1);
             GetZoneInfo(&pp, 0);
             mi = gAppropriateCars.ChooseModel(1, 1);
             if (mi < 0)
@@ -432,10 +432,7 @@ void CCarGenerator::DoInternalProcessing() {
         if (n.m_wAreaId != 0xffff) {
             CPathNode* node = gPathNodes[n.m_wAreaId] + n.m_wNodeId;
             if (node->m_nNumLinks) {
-                unsigned linkBits = gPathLinks[n.m_wAreaId][node->field_10]; // a link is an (area, node) pair in one dword
-                CAutoPilotNodeAddress link;
-                link.m_wAreaId = (unsigned short)linkBits;
-                link.m_wNodeId = (unsigned short)(linkBits >> 16);
+                CAutoPilotNodeAddress link = gPathLinks[n.m_wAreaId][node->field_10];
                 if (gPathNodes[link.m_wAreaId]) {
                     (vh)->SetVehicleCreatedBy(1);
                     vh->m_vehicleLowerFlagBytes[0] |= 0x40;

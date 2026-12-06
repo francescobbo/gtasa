@@ -599,7 +599,7 @@ void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
 // directions in the plane of the first one; pieces from the corner nearest both, with its speed
 // 0x739f50
 void Func_739f50(CPhysical* veh) {
-    CColModel* col = (CColModel*)veh->GetColModel();
+    CColModel* col = veh->GetColModel();
     CColData* data = col->m_pColData;
     CColTriangle* first = 0;
     if (!data || data->m_nNumTriangles < 2)

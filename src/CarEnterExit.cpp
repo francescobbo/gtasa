@@ -1016,7 +1016,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
 bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point) {
     if (entity->m_modelIndex == 0x241)
         return false;
-    CColData* data = ((CColModel*)entity->GetColModel())->m_pColData;
+    CColData* data = entity->GetColModel()->m_pColData;
     CMatrix inv;
     inv.m_attached = 0;
     inv.m_ownsAttached = 0;
@@ -1383,7 +1383,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
                 bool rear = false;
                 if (ped->IsPlayer() && 1.5f < ped->m_playerData->m_fMoveBlendRatio && *outDoor == 0)
                     rear = true;
-                else if (!ped->IsPlayer() && ped->m_pedType != 6 && ped->m_nMoveState == 6 && (signed char)((CPedStat*)ped->m_pedStats)->m_nTemper > 0x41 && *outDoor == 0)
+                else if (!ped->IsPlayer() && ped->m_pedType != 6 && ped->m_nMoveState == 6 && (signed char)ped->m_pedStats->m_nTemper > 0x41 && *outDoor == 0)
                     rear = true;
                 else if (*outDoor == 0x12)
                     rear = true;

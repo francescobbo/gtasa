@@ -1777,9 +1777,9 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
         short* spheres = 0;
         if (kind == 2 && ((CVehicle*)e)->m_nVehicleSubType == 5) {
             // the vehicle's own col data: its first word (the sphere count) is zeroed for the test
-            spheres = (short*)((CColModel*)e->GetColModel())->m_pColData->field_0;
+            spheres = (short*)e->GetColModel()->m_pColData->field_0;
             saved = *spheres;
-            spheres = (short*)((CColModel*)e->GetColModel())->m_pColData->field_0;
+            spheres = (short*)e->GetColModel()->m_pColData->field_0;
             *spheres = 0;
         }
         if (!e->m_matrix) {
@@ -1787,7 +1787,7 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         int ret = 0; // 0 keep scanning, 1 return 1, 2 return the entity
-        if (ProcessColModels_417140(ped->m_matrix, base, e->m_matrix, (CColModel*)e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
+        if (ProcessColModels_417140(ped->m_matrix, base, e->m_matrix, e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
             if (wantC || wantA) {
                 ret = 2;
             } else {
@@ -1850,7 +1850,7 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
                         // the same contact once more with the probe moved to the contact point (ca6cd0)
                         g_ca6d10.Func_5b1e10(ped->m_matrix);
                         g_ca6d10.SetTranslationFromVector(&cp->point);
-                        if (ProcessColModels_417140(&g_ca6d10, &gColModel_ca6cd0, e->GetMatrix(), (CColModel*)e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
+                        if (ProcessColModels_417140(&g_ca6d10, &gColModel_ca6cd0, e->GetMatrix(), e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
                             n = cp->normal;
                             if (n.x > 0.05f || n.x < -0.05f || n.y > 0.05f || n.y < -0.05f) {
                                 CVector* pp = ped->GetPosition();
@@ -1877,7 +1877,7 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
                 }
             }
         }
-        if (kind == 2 && saved > -1) *(short*)((CColModel*)e->GetColModel())->m_pColData->field_0 = saved;
+        if (kind == 2 && saved > -1) *(short*)e->GetColModel()->m_pColData->field_0 = saved;
         if (ret == 1) return 1;
         if (ret == 2) return (intptr_t)e;
     }

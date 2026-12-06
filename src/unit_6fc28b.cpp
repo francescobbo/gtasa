@@ -16,7 +16,7 @@ extern char g_94b360;                                  // 0x94b360
 extern char g_c0fee4;                                  // 0xc0fee4
 extern char g_95ef84_6fc;                              // 0x95ef84
 extern char g_95eed0_6fc;                              // 0x95eed0
-float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 CHeli* Func_6fad60(CPlayerPed* ped, bool police);           // 0x6fad60 creates a helicopter
 bool PlayerNoRain();                                   // 0x7608e0
 static inline bool HeliGone_6fc(CHeli* h) {
@@ -81,7 +81,7 @@ void UpdateHelis() {
         } else if (h->m_autoPilot.m_nCarMission == '*') {
             CVector* p = h->m_matrix ? &h->m_matrix->pos : h->m_placement.GetPos();
             CVector pp;
-            FindPlayerCoors_560ce0(&pp.x, -1);
+            FindPlayerCoors_560ce0(&pp, -1);
             float dx = pp.x - p->x;
             float dy = pp.y - p->y;
             float dz = pp.z - p->z;

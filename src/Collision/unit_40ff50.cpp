@@ -874,7 +874,7 @@ double Draft_519e30(CEntity* param_1); // 0x519e30
 // taken off the collision (flag cleared, kept in the temp list 0x9dd118 for 0x413b90), with an entity of
 // their intelligence (0x61d390 +8)
 // 0x413980
-bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
+bool RemovePedsFromSweep(const CVector* pos, const CVector* dir) {
     if (!g_91411e)
         return false;
     bool any = false;
@@ -897,8 +897,8 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                     continue;
                 CVector c;
                 CVector* bc = ((CPed*)e)->GetBoundCentre(&c);
-                float dx = pos[0] - bc->x;
-                float dy = pos[1] - bc->y;
+                float dx = pos->x - bc->x;
+                float dy = pos->y - bc->y;
                 float dd = dx * dx + dy * dy;
                 if (!(r2 > dd) || !(Draft_519e30(e) <= 0.0f))
                     continue;
@@ -1757,7 +1757,7 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
             start = baseStart;
             end = baseEnd;
             CMatrix* transform = entity->GetMatrix();
-            data = (const CColData*)((const CColModel*)entity->GetColModel())->m_pColData;
+            data = (const CColData*)entity->GetColModel()->m_pColData;
             if (!data)
                 continue;
             vertices = (const CCompressedVector*)data->m_pVertices;
@@ -2305,7 +2305,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
     CColSphere sa, sb;
     sa.Set_41aa80(sphere[3], local.start, 0, 0, 0xff);
     sb.Set_41aa80(sphere[3], local.end, 0, 0, 0xff);
-    CColModel* cm = (CColModel*)(e->GetColModel());
+    CColModel* cm = (e->GetColModel());
     CColData* data = cm->m_pColData;
     if (!data)
         return false;
@@ -2903,7 +2903,7 @@ bool IsWheelEntity_413790(CEntity* e, CVehicle* v) {
 
 // 0x413980 for one repeat sector
 // 0x4137f0
-bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVector* dir) {
+bool RemovePedsFromSweepSector_4137f0(int x, int y, const CVector* pos, const CVector* dir) {
     float r2 = gPedRadius_93f208 * gPedRadius_93f208;
     CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[1].first;
     CVector d2 = *dir;
@@ -2919,8 +2919,8 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVec
             continue;
         CVector c;
         CVector* bc = ((CPed*)e)->GetBoundCentre(&c);
-        float dx = pos[0] - bc->x;
-        float dy = pos[1] - bc->y;
+        float dx = pos->x - bc->x;
+        float dy = pos->y - bc->y;
         if (!(dx * dx + dy * dy < r2) || !(Draft_519e30(e) <= 0.0f))
             continue;
         gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
@@ -2997,7 +2997,7 @@ bool TestSphereEntity_418ff0(const float* unused, CEntity* ent) {
         InvertMatrix(e->m_matrix, &inv);
     }
     float s[5]; // sic: never set
-    CColData* data = ((CColModel*)e->GetColModel())->m_pColData;
+    CColData* data = e->GetColModel()->m_pColData;
     if (!data)
         return false;
     for (int i = (short)data->m_nNumSpheres - 1; i >= 0; i--)

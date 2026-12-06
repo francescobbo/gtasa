@@ -324,7 +324,7 @@ static CAnimBlendStaticAssociation* NewAssocs_4d8(int n) {
 }
 // the association of anim h for a temporary instance of model mi
 static void InitFromModel_4d8(CAnimBlendStaticAssociation* a, CBaseModelInfo* mi, CAnimBlendHierarchy* h) {
-    RwObject* clump = (RwObject*)mi->CreateInstance();
+    RwObject* clump = mi->CreateInstance();
     InitClumpAnimData(clump);
     a->Init(clump, h);
     RpAtomic* at = (RpAtomic*)GetFirstAtomic(((void*)clump));

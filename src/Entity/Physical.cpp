@@ -904,7 +904,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
     CCamMatrix rot;
     CCamMatrix m;
     if (m_type == 2 && to && to->m_type == 2) {
-        CColModel* col = (CColModel*)(GetColModel());
+        CColModel* col = (GetColModel());
         CColData* data = col->m_pColData;
         if (data) {
             int saved = (char)data->field_6;
@@ -916,7 +916,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
             CMatrix* m2 = to->m_matrix;
             CMatrix* m1 = m_matrix;
 
-            if (ProcessColModels_417140(m1, col, m2, (CColModel*)to->GetColModel(), g_c2e008, 0, 0, 0))
+            if (ProcessColModels_417140(m1, col, m2, to->GetColModel(), g_c2e008, 0, 0, 0))
 
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)to);
             else if (((intptr_t)m_ignoredCollisionEntity) == (intptr_t)to)
@@ -1641,7 +1641,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
                 else if ((fl & 0x1000000) && m_status != 0 && m_status != 8 && e->Func_5426b0())
                     skip = 1;
             } else
-                GetCollisionFlags(e, 1, (intptr_t)&skip, (intptr_t)&skipCol, (intptr_t)&b1d, (intptr_t)&b25);
+                GetCollisionFlags(e, 1, &skip, &skipCol, &b1d, &b25);
             if ((m_typeStatus & 7) == 3)
                 m_physicalFlags |= 0x1000;
             if (skipCol || skip)
@@ -1728,7 +1728,7 @@ int CPhysical::ProcessEntityCollision(CEntity* other, CColPoint* a1) {
     CMatrix* m2 = other->m_matrix;
     CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
     CMatrix* m1 = m_matrix;
-    int n = ProcessColModels_417140(m1, col, m2, (CColModel*)other->GetColModel(), a1, 0, 0, false);
+    int n = ProcessColModels_417140(m1, col, m2, other->GetColModel(), a1, 0, 0, false);
     if (n > 0) {
         AddCollidedEntity(other);
         if (other->m_type != 1)
@@ -1978,7 +1978,7 @@ float CPhysical::ApplyStaticHit(CVector normal, float elasticity, float friction
         cp.point = *point;
     else {
         CVector p = m_matrix ? m_matrix->pos : *(CVector*)&m_placement;
-        float r = ((CColModel*)GetColModel())->m_boundSphereRadius;
+        float r = GetColModel()->m_boundSphereRadius;
         CVector d = {normal.x * r, normal.y * r, r * normal.z};
         p.x -= d.x;
         p.y -= d.y;
@@ -2979,7 +2979,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                     else if ((f40 & 0x1000000) && m_status != 0 && m_status != 8 && e->Func_5426b0())
                         D = 1;
                 } else
-                    GetCollisionFlags(e, 0, (intptr_t)&D, (intptr_t)&f19, (intptr_t)&f2a, (intptr_t)&E);
+                    GetCollisionFlags(e, 0, &D, &f19, &f2a, &E);
 
                 if (m_flagBits.bit0 && !f19 && !D) {
                     if ((e->m_typeStatus & 7) != 1 && !(pe->m_physicalFlags & 8) && !f2a) {
@@ -3583,7 +3583,7 @@ void CPhysical::ProcessCollision() {
             ((CBike*)this)->m_aGroundPhysicalPtrs[2] = 0;
             ((CBike*)this)->m_aGroundPhysicalPtrs[3] = 0;
         }
-        CColData* col = ((CColModel*)GetColModel())->m_pColData; // GetColModel is char* in Entity.h (a CColModel)
+        CColData* col = GetColModel()->m_pColData;
         for (int i = 0; i < col->GetLineCount(); i++) {
             CColLine* line = &col->m_pLines[i];
             CVector p0 = *m_matrix * line->start;
@@ -3630,7 +3630,7 @@ void CPhysical::ProcessCollision() {
     CVector savedSpeed = *(CVector*)m_moveSpeed;
     char flagA = 0, flagB = 0;
     CMatrix saved(*m_matrix);
-    unsigned char steps = GetCollisionSubSteps((intptr_t)&flagA, (intptr_t)&flagB);
+    unsigned char steps = GetCollisionSubSteps(&flagA, &flagB);
     float subStep = step / steps;
     if (flagA) {
         ApplySpeed();
@@ -3783,11 +3783,11 @@ void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in) {
 }
 
 // 0x55fe30
-void TransformSimple(float* out, const float* t, const float* v) {
-    float c = cosf(t[3]), s = sinf(t[3]);
-    out[0] = t[0] + (c * v[0] - s * v[1]);
-    out[1] = c * v[1] + v[0] * s + t[1];
-    out[2] = t[2] + v[2];
+void TransformSimple(CVector* out, const CSimpleTransform* t, const CVector* v) {
+    float c = cosf(t->heading), s = sinf(t->heading);
+    out->x = t->x + (c * v->x - s * v->y);
+    out->y = c * v->y + v->x * s + t->y;
+    out->z = t->z + v->z;
 }
 
 // rotation about z by heading plus the position, into the rw matrix

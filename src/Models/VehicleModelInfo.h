@@ -40,8 +40,8 @@ public:
     void DeleteRwObject();                               // 0x4d3c30
     void ConvertAnimFileIndex();                         // 0x4d1950
     void SetAnimFile(int a0);                            // 0x4d18f0
-    void SetClump(int clump);                            // 0x4d38f0
-    char* CreateInstance();                              // 0x4d39f0 CreateInstance with the chosen extras
+    void SetClump(RpClump* clump);                            // 0x4d38f0
+    RwObject* CreateInstance();                              // 0x4d39f0 CreateInstance with the chosen extras
     // other methods
     void SetEnvMapCoeff(float coeff);                    // 0x4d3b80 (name from gta-reversed; was the view CVehicleModelLighting_4d3)
     void AddRemap(short txd);                          // 0x4d29b0

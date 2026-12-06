@@ -1642,7 +1642,7 @@ extern float gCloudHeightFade_ccdf90;                   // 0xccdf90
 extern char gCloudsFadeHigh_94bfee;                     // 0x94bfee
 extern CVector gLastCamPos_ccdf84;                      // 0xccdf84
 extern CVector gLastPlayerPos_ccdf78;                   // 0xccdf78
-float* FindPlayerCoors_560ce0(float* out, int n);       // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int n);       // 0x560ce0
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 float RandomFloat(float lo, float hi);                  // 0x41cc40
 // the volumetric clouds: as many as the fx quality allows (180 x 0.5 / 0.66 / 1), new ones ahead of the
@@ -1687,7 +1687,7 @@ void RenderVolumetricClouds() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)(2));
     CVehicle* veh = (FindPlayerVehicle(-1, false));
     CVector pl;
-    FindPlayerCoors_560ce0(&pl.x, -1);
+    FindPlayerCoors_560ce0(&pl, -1);
     bool moved = false;
     if (VectorsDiffer(&cam, &gLastCamPos_ccdf84))
         moved = true;
@@ -3267,7 +3267,7 @@ void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
 
 // a 64 x 16 plate texture with the text
 // 0x732c10
-char* CreatePlateTexture(const char* text) {
+RwTexture* CreatePlateTexture(const char* text, char type) {
     RwRaster* r = RwRasterCreate(0x40, 0x10, 0x20, 0x604);
     if (!r)
         return 0;
@@ -3284,7 +3284,7 @@ char* CreatePlateTexture(const char* text) {
         return 0;
     RwTextureSetName(t, text);
     t->filterAddressing = (t->filterAddressing & 0xffffff00) | 1;
-    return (char*)t;
+    return t;
 }
 
 extern void* gPlateMaterial_ccef04;                                                        // 0xccef04
@@ -3329,11 +3329,11 @@ bool ReplaceClumpPlates_732d20(RwObject* clump, void* material, unsigned char ty
 void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type) {
     if (!mat)
         return 0;
-    char* t = CreatePlateTexture(text);
+    RwTexture* t = CreatePlateTexture(text, type);
     if (!t)
         return 0;
-    RpMaterialSetTexture((RpMaterial *)mat, (RwTexture *)t);
-    RwTextureDestroy((RwTexture *)t);
+    RpMaterialSetTexture((RpMaterial *)mat, t);
+    RwTextureDestroy(t);
     return mat;
 }
 // "carplate" materials get the text, "carpback" the plate back

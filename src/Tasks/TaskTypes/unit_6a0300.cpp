@@ -207,7 +207,7 @@ CTask* CTaskInteriorUseInfo::Clone() { return new CTaskInteriorUseInfo(field_c, 
 
 // 0x6a0ee0
 bool CTaskInteriorUseInfo::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
-    if (*(int*)(field_c + 0x1c) != 0)
+    if (field_c->entityIgnoredCollision != 0)
         *(int*)((char*)p0 + 0x128) = 0;
     return m_pSubTask->MakeAbortable(p0, a1, p2);
 }
@@ -216,8 +216,8 @@ bool CTaskInteriorUseInfo::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
 CTask* CTaskInteriorUseInfo::CreateFirstSubTask(CPed* p) {
     if (!field_c)
         return 0;
-    ((char*)field_c)[1] = 1;
-    return new CTaskInteriorGoToInfo((InteriorInfo_t*)field_c, (Interior_c*)field_10, m_DoInstantly);
+    field_c->inUse = true;
+    return new CTaskInteriorGoToInfo(field_c, field_10, m_DoInstantly);
 }
 
 // 0x6a1050
@@ -402,39 +402,39 @@ CTask* CTaskInteriorSitAtDesk::Clone() {
 CTask* CTaskInteriorBeInHouse::CreateNextSubTask(CPed* ped) {
     ped->field_474 |= 0x80;
     Func_6a03e0(ped, (void*)&ped);
-    return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, (intptr_t)(void*)ped, 0);
+    return new CTaskInteriorUseInfo(m_IntInfo, m_Int, (intptr_t)(void*)ped, 0);
 }
 
 // 0x6a1700
 CTask* CTaskInteriorBeInHouse::CreateFirstSubTask(CPed* ped) {
     Func_6a03e0(ped, (void*)&ped);
-    return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, (intptr_t)(void*)ped, 1);
+    return new CTaskInteriorUseInfo(m_IntInfo, m_Int, (intptr_t)(void*)ped, 1);
 }
 
 // 0x6a17b0
 CTask* CTaskInteriorBeInOffice::CreateNextSubTask(CPed* ped) {
     ped->field_474 |= 0x80;
     GetInfoForPedToUse((int*)&ped);
-    return new CTaskInteriorUseInfo((intptr_t)m_CurrIntInfo, (intptr_t)m_CurrInt, (intptr_t)(void*)ped, 0);
+    return new CTaskInteriorUseInfo(m_CurrIntInfo, m_CurrInt, (intptr_t)(void*)ped, 0);
 }
 
 // 0x6a1840
 CTask* CTaskInteriorBeInOffice::CreateFirstSubTask(CPed*) {
     int ped;
     GetInfoForPedToUse(&ped);
-    return new CTaskInteriorUseInfo((intptr_t)m_CurrIntInfo, (intptr_t)m_CurrInt, ped, 1);
+    return new CTaskInteriorUseInfo(m_CurrIntInfo, m_CurrInt, ped, 1);
 }
 
 // 0x6a1930
-CTask* CTaskInteriorShopKeeper::CreateNextSubTask(CPed* p) { return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, 0, 0); }
+CTask* CTaskInteriorShopKeeper::CreateNextSubTask(CPed* p) { return new CTaskInteriorUseInfo(m_IntInfo, m_Int, 0, 0); }
 
 // 0x6a19a0
 CTask* CTaskInteriorShopKeeper::CreateFirstSubTask(CPed* p) {
     if (m_IntInfo == 0) ((InteriorGroup_c*)field_10)->FindInteriorInfo(10, (int*)&m_IntInfo, (int*)&m_Int);
     m_IntInfo->inUse = true;
-    if (m_bIsSetup != 0) return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, 0, 0);
+    if (m_bIsSetup != 0) return new CTaskInteriorUseInfo(m_IntInfo, m_Int, 0, 0);
     m_bIsSetup = 1;
-    return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, 0, 1);
+    return new CTaskInteriorUseInfo(m_IntInfo, m_Int, 0, 1);
 }
 
 // 0x6a1640 target: ??_GCTaskInteriorBeInHouse@@UAEPAXI@Z
@@ -464,7 +464,7 @@ CTask* CTaskInteriorUseInfo::ControlSubTask(CPed* p) {
     if (this->field_c == 0) {
         return 0;
     }
-    iVar1 = *(int*)(this->field_c + 0x1c);
+    iVar1 = (intptr_t)this->field_c->entityIgnoredCollision;
     if (iVar1 != 0) {
         *(int*)((char*)param_2 + 0x128) = iVar1;
     }
@@ -543,12 +543,12 @@ void Func_6a15f0(CAnimBlendAssociation* param_1, CTaskInteriorSitAtDesk* param_2
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskInteriorUseInfo::CTaskInteriorUseInfo for 0x6a0e00
-CTask* Emit_CTaskInteriorUseInfo_ctor(InteriorInfo_t* a0, Interior_c* a1, CPed* a2, char a3) {
-    return new CTaskInteriorUseInfo(((intptr_t)a0), ((intptr_t)a1), ((intptr_t)a2), a3);
+CTask* Emit_CTaskInteriorUseInfo_ctor(InteriorInfo_t* a0, Interior_c* a1, int a2, char a3) {
+    return new CTaskInteriorUseInfo(a0, a1, a2, a3);
 }
 #pragma inline_depth()
 
-// 0x6a0e00 target: ??0CTaskInteriorUseInfo@@QAE@HHHD@Z
+// 0x6a0e00 target: ??0CTaskInteriorUseInfo@@QAE@PAUInteriorInfo_t@@PAVInterior_c@@HD@Z
 
 // 0x6a18f0 target: ??_GCTaskInteriorShopKeeper@@UAEPAXI@Z
 
@@ -651,11 +651,11 @@ CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
     char kind = *(char*)field_c;
     if (m_pSubTask->GetTaskType() == 0x579) {
         if (kind == 3)
-            return new CTaskInteriorLieInBed((CPed*)field_14, (InteriorInfo_t*)field_c, 0, m_DoInstantly);
+            return new CTaskInteriorLieInBed((CPed*)field_14, field_c, 0, m_DoInstantly);
         if (kind == 4)
-            return new CTaskInteriorLieInBed((CPed*)field_14, (InteriorInfo_t*)field_c, 1, m_DoInstantly);
+            return new CTaskInteriorLieInBed((CPed*)field_14, field_c, 1, m_DoInstantly);
         if (kind == 1)
-            return new CTaskInteriorSitInChair((CPed*)field_14, (InteriorInfo_t*)field_c, m_DoInstantly);
+            return new CTaskInteriorSitInChair((CPed*)field_14, field_c, m_DoInstantly);
         if (kind == 2)
             return new CTaskSimpleStandStill(0x98967f, false, false, g_8a251c);
         if (kind == 5) {
@@ -664,7 +664,7 @@ CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
                 return new CTaskSimpleRunTimedAnim(0x54, 0x15a, blend, g_8a24b8, field_14, 0);
             }
         } else if (kind == 6) {
-            return new CTaskInteriorSitAtDesk((CPed*)field_14, (InteriorInfo_t*)field_c, m_DoInstantly);
+            return new CTaskInteriorSitAtDesk((CPed*)field_14, field_c, m_DoInstantly);
         } else if (kind == 7) {
             if (g_interiorMan.AreAnimsLoaded(2))
                 return new CTaskSimpleStandStill(5000, false, false, g_8a251c);
@@ -677,7 +677,7 @@ CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
             if (g_interiorMan.AreAnimsLoaded(1)) {
                 // asm 0x6a2088: ecx = [[this + 0x10] + 0xc], i.e. the group of the task's interior (field_10); the old
                 // reading passed the address of the interior manager as the group
-                CPed* ped = (CPed*)((Interior_c*)field_10)->m_pGroup->GetPed(0);
+                CPed* ped = (CPed*)(field_10)->m_pGroup->GetPed(0);
                 CTask* task = ped->m_intelligence->m_TaskMgr.primary[4];
                 if (task->GetTaskType() == 0x57d) {
                     ((CTaskInteriorShopKeeper*)task)->field_c = 1;
@@ -691,7 +691,7 @@ CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
             return new CTaskSimpleStandStill(0, true, false, g_8a251c);
         }
     }
-    if (*(int*)(field_c + 0x1c) != 0)
+    if (field_c->entityIgnoredCollision != 0)
         p->m_ignoredCollisionEntity = 0;
     return 0;
 }

@@ -308,7 +308,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         dir[0] = -veh->m_moveSpeed[0];
         dir[1] = -veh->m_moveSpeed[1];
         int quadrant = GetDirectionQuadrant(dir);
-        float halfWidth = ((CColModel*)veh->GetColModel())->m_vecMax.x;
+        float halfWidth = veh->GetColModel()->m_vecMax.x;
         float side = DotProduct(d, veh->m_matrix->right);
         float up = DotProduct(d, veh->m_matrix->at);
         bool slide = false; // the 0.9 carry without a throw
@@ -324,7 +324,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             if (a > halfWidth * 0.99) {
                 hitKind = side > 0.0f ? 4 : 3;
                 float fwd = (float)fabs(DotProduct(d, veh->m_matrix->up));
-                if (fwd < ((CColModel*)veh->GetColModel())->m_vecMax.y * 0.85) {
+                if (fwd < veh->GetColModel()->m_vecMax.y * 0.85) {
                     ms.x = (float)(vs.x * 0.9);
                     ms.y = (float)(vs.y * 0.9);
                     ms.z = (float)(vs.z * 0.9);
@@ -338,9 +338,9 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 slide = true;
             } else { // thrown up over the bonnet
                 hitKind = 1;
-                float maxY = ((CColModel*)veh->GetColModel())->m_vecMax.y;
-                float minY = ((CColModel*)veh->GetColModel())->m_vecMin.y;
-                float maxZ = ((CColModel*)veh->GetColModel())->m_vecMax.z;
+                float maxY = veh->GetColModel()->m_vecMax.y;
+                float minY = veh->GetColModel()->m_vecMin.y;
+                float maxZ = veh->GetColModel()->m_vecMax.z;
                 CMatrix* m = veh->m_matrix;
                 float z, len;
                 if (m->up.z < -0.2) {
@@ -362,7 +362,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 } else {
                     float t2 = m->at.z * maxZ;
                     z = Pos_60c(veh)->z + t2;
-                    len = ((CColModel*)veh->GetColModel())->m_vecMax.y;
+                    len = veh->GetColModel()->m_vecMax.y;
                 }
                 float time = (float)((double)len / vs.Magnitude());
                 float lift = (z - Pos_60c(this)->z) / time;

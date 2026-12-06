@@ -2086,7 +2086,7 @@ void CPlantLocTri::Func_5f7440() {
 CPlantColEntEntry* CPlantColEntEntry::AddEntry(CEntity* e) {
     m_entity = e;
     e->RegisterReference((CEntity**)this);
-    CColData* tris = ((CColModel*)e->GetColModel())->m_pColData;
+    CColData* tris = e->GetColModel()->m_pColData;
     if (!tris)
         return 0;
     short n = tris->m_nNumTriangles;
@@ -2258,22 +2258,19 @@ void Func_5f7860() {
 // 0x5f7be0
 float Func_5f7be0(CEntity* e, CVector* p) {
     CVector c;
-    float* col = (float*)(e)->GetColModel();
+    CColModel* col = e->GetColModel();
     if (e->m_matrix) {
-        CVector local;
-        local.x = col[6];
-        local.y = col[7];
-        local.z = col[8];
+        CVector local = col->m_boundSphereCenter;
         CVector tmp;
         c = *MultiplyMatrixWithVector(&tmp, (CMatrix*)e->m_matrix, &local);
     } else {
-        TransformSimple(&c.x, (float*)&e->m_placement, col + 6);
+        TransformSimple(&c, &e->m_placement, &col->m_boundSphereCenter);
     }
     CVector d;
     d.x = p->x - c.x;
     d.y = p->y - c.y;
     d.z = p->z - c.z;
-    float r = col[9];
+    float r = col->m_boundSphereRadius;
     float sum = d.x * d.x + d.y * d.y + d.z * d.z;
     float dist = (float)sqrt(sum);
     if (r < dist) {
@@ -2485,7 +2482,7 @@ void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
 // 0x5f86e0
 void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last) {
     CEntity* e = r->m_entity;
-    CColData* data = ((CColModel*)e->GetColModel())->m_pColData;
+    CColData* data = e->GetColModel()->m_pColData;
     if (!data)
         return;
     for (int i = first; i <= last; i++) {
@@ -2560,7 +2557,7 @@ void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
 bool Func_5f8d20(CVector* cam, int a2) {
     for (CPlantColEntEntry* r = g_c908ec_5f; r; r = r->m_next) {
         CEntity* e = r->m_entity;
-        char* data = *(char**)(e->GetColModel() + 0x2c);
+        char* data = (char*)e->GetColModel()->m_pColData;
         if (!data || *(short*)(data + 4) != r->m_numTris)
             continue;
         int last = r->m_numTris - 1;
@@ -4025,7 +4022,7 @@ extern float g_8a24c8_5f;                      // 0x8a24c8
 // 0x5f8bc0
 int Func_5f8bc0(CPlantColEntEntry* param_1, CVector* param_2, int param_3) {
     CEntity* entity = param_1->m_entity;
-    CColData* colModel = ((CColModel*)entity->GetColModel())->m_pColData;
+    CColData* colModel = entity->GetColModel()->m_pColData;
     if (colModel != 0) {
         if ((int)(short)colModel->m_nNumTriangles == (unsigned int)param_1->m_numTris) {
             int maxIdx = param_1->m_numTris - 1;

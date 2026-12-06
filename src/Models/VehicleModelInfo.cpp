@@ -1038,7 +1038,7 @@ void* SetupClumpPlates(void* clump, const char* text, unsigned char type); // 0x
 // vehicle SetClump: a vehicle structure, the clump, frame ids by type, pipelines, the component
 // hierarchy and materials, a random plate
 // 0x4d38f0
-void CVehicleModelInfo::SetClump(int clump) {
+void CVehicleModelInfo::SetClump(RpClump* clump) {
     AddRef();
     CVehicleStructure* vs = gVehicleStructPool->New();
     if (vs)
@@ -1068,7 +1068,7 @@ extern unsigned char gChosenExtras[2];                      // 0xbc5b34 the two 
 // a new clump instance with the chosen extras (+0x5c structure +0x2f4 atomics) added under the
 // chassis frame (id 1 for cars / bikes, else the root)
 // 0x4d39f0
-char* CVehicleModelInfo::CreateInstance() {
+RwObject* CVehicleModelInfo::CreateInstance() {
     RpClump* clump = (RpClump*)CClumpModelInfo::CreateInstance();
     CVehicleStructure* st = m_pVehicleStruct;
     if (!st->numExtras) {
@@ -1096,7 +1096,7 @@ char* CVehicleModelInfo::CreateInstance() {
         }
     }
     RpClumpForAllAtomics(clump, (RpAtomicCallBack)((intptr_t)Func_4d3750), 0);
-    return (char*)clump;
+    return (RwObject*)clump;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

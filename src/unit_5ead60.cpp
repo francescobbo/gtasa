@@ -2048,7 +2048,6 @@ bool Func_5f0880() {
     return true;
 }
 
-extern char gScriptSpace[];                                            // 0xac12d0
 extern int g_abf01c, g_abf018;                                         // 0xabf01c 0xabf018
 extern CEntity* gObjects[20];                                          // 0xabc350 invisible entities
 extern int gListB_abc260[0x14];                                        // 0xabc260

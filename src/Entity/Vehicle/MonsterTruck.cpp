@@ -20,7 +20,7 @@ void* RwMalloc(unsigned size, int hint);                                   // 0x
 void RwFree(void* p);                                                      // 0x778680
 
 // 0x6fc670
-bool CMonsterTruck::SetUpWheelColModel(int a0) { return false; }
+bool CMonsterTruck::SetUpWheelColModel(CColModel* colModel) { return false; }
 
 // 0x6fc680
 bool CMonsterTruck::BurstTyre(int a0, int a1) { return false; }
@@ -692,7 +692,7 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
     if ((this->m_typeStatus & 0xf8) != 0x10) {
         this->m_vehicleFlagBytes[3] |= 1;
     }
-    CColModel* col = (CColModel*)GetColModel();
+    CColModel* col = GetColModel();
     float dist[4];
     for (int i = 0; i < 4; i++) {
         dist[i] = FieldAt<float>(this, 0x838 + 4 * i);

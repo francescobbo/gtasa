@@ -1240,7 +1240,7 @@ void CreateAnimAssocGroups() {
             if (gAnimBlocks[b].isLoaded &&!gAnimAssocGroups[g].assocs) {
                 RwObject* clump = 0;
                 if (d.ModelIndex != -1) {
-                    clump = (RwObject*)gModelInfos[d.ModelIndex]->CreateInstance();
+                    clump = gModelInfos[d.ModelIndex]->CreateInstance();
                     InitClumpAnimData(clump);
                 }
                 CAnimBlendAssocGroup& ag = gAnimAssocGroups[g];
@@ -3143,7 +3143,7 @@ void* RwMemoryMove(void* ptr);                  // 0x778760
 void RemoveModel_408cd0(int id);                         // 0x408cd0
 extern void* g_bd6240;                                 // 0xbd6240
 void Func_54c670(int a0);                              // 0x54c670
-float* FindPlayerCoors_560ce0(float* out, int player);     // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
 void Func_583470(void* centre, float radius, bool a3); // 0x583470
 void RemoveUnusedCollision();                                    // 0x41bbb0
 extern char g_c100b5;                                  // 0xc100b5
@@ -3323,8 +3323,8 @@ void Func_4dfc70() {
         Func_54c670(1);
         return;
     }
-    char pos[12];
-    Func_583470((CVector*)FindPlayerCoors_560ce0((float*)pos, -1), g_8a30c8, true);
+    CVector pos;
+    Func_583470(FindPlayerCoors_560ce0(&pos, -1), g_8a30c8, true);
     RemoveUnusedCollision();
     g_c100b5 = 1;
     RemoveAllPedModels();

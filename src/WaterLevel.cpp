@@ -2232,7 +2232,7 @@ void RenderBoatWakes_7271a0() {
             break;
         CMatrix* m = e->m_matrix;
         float pdx = m->up.x, pdy = m->up.y;
-        float w0 = (float)(((CColModel*)((CEntity*)e)->GetColModel())->m_vecMax.x * 0.65);
+        float w0 = (float)(((CEntity*)e)->GetColModel()->m_vecMax.x * 0.65);
         if (e->m_modelIndex == 0x1cc)
             w0 = (float)(w0 * 0.4);
         float f = (float)(e->m_WakeFlags[0] * 0.01);

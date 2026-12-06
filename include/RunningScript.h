@@ -105,7 +105,9 @@ struct CRunningScript {
 
 // gScriptParams (0xabb610) is in ScriptParam.h; each .cpp using the others repeats the declarations with
 // their addresses: 0xac12d0, 0xac02d0, 0xb02d98, 0xac02cc
-extern char gScriptSpace[];
+// the SCM image: script code (ip points into it, jumps are read unaligned) followed by the 4-byte
+// global variables at byte offsets, so it stays bytes
+extern char gScriptSpace[0x41ac8]; // 0xac12d0
 extern int gMissionLocals[];
 extern CRunningScript* gActiveScripts;
 extern CRunningScript* gIdleScripts;

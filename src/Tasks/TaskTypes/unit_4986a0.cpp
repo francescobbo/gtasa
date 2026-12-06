@@ -648,7 +648,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 int type = ped->m_weapons[ped->m_currentWeaponSlot].type;
                 CWeaponInfo* wi = (GetWeaponInfo_7771e0(type, 1));
                 if (wi->flags >> 8 & 1) { // the weapon throws
-                    t = new CTaskSimpleThrowControl(0, (int*)&pos);
+                    t = new CTaskSimpleThrowControl(0, &pos);
                 }
             }
             if (!t) {
@@ -782,9 +782,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             int door = gScriptParams[1].iParam;
             int k = CDamageManager::GetCarNodeIndexFromDoor(door);
             typedef char(__thiscall * IsDoorMissing)(CVehicle*, int);
-            typedef void(__thiscall * OpenDoor)(CVehicle*, int, int, int, float, char);
             if (!((IsDoorMissing)(*(void***)v)[0x98 / 4])(v, door) && ((CAutomobile*)v)->m_aCarNodes[k] != 0)
-                ((OpenDoor)(*(void***)v)[0x6c / 4])(v, 0, k, door, 1.0f, 1);
+                v->OpenDoor(0, k, door, 1.0f, true);
             return 0;
         }
         case 0x65b: { // pickup (handle) coordinates (0, 0, -100 when stale)

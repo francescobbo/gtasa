@@ -3,7 +3,7 @@
 
 class CMonsterTruck : public CAutomobile { // vtable 0x8bcf44
 public:
-    bool SetUpWheelColModel(int a0);
+    bool SetUpWheelColModel(CColModel* colModel);
     bool BurstTyre(int a0, int a1);
     void ResetSuspension();
     void Func_6fc6f0();                         // 0x6fc6f0

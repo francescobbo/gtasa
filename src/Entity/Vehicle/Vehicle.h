@@ -16,6 +16,7 @@ class CBaseModelInfo;
 class CColModel;
 struct RwFrame;
 struct RpAtomic;
+struct RwTexture;
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
     // the slots that hold a registered vehicle (CPlayerInfo::m_pRemoteVehicle ...) are CVehicle*: the same calls as CEntity's, through the slot's address
@@ -85,8 +86,8 @@ public:
     virtual ~CVehicle();
     virtual void SetModelIndex(int id);                                             // 0x710b50
     virtual void DeleteRwObject();                                                  // 0x7104a0
-    virtual void GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, int a5); // 0x7106a0 (name from behaviour)
-    virtual unsigned char GetCollisionSubSteps(int a0, int a1);                     // 0x70ad60 (name from behaviour)
+    virtual void GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5); // 0x7106a0 (name from behaviour)
+    virtual unsigned char GetCollisionSubSteps(char* a0, char* a1);                     // 0x70ad60 (name from behaviour)
     virtual void PreRender();                                                       // 0x7104f0 (name from behaviour)
     virtual void Render();                                                          // 0x70ad10 (name from behaviour)
     virtual bool SetupLighting();                                                   // 0x56a020 (name from behaviour)
@@ -98,7 +99,7 @@ public:
     virtual void ProcessControlInputs(int a0);                                                  // 0x705740
     virtual void GetComponentWorldPosition(int component, CVector* out);                        // 0x705750
     virtual bool IsComponentPresent(int a0);                                                    // 0x705760
-    virtual void OpenDoor(int a0, int a1, int a2, float a3, int a4);                            // 0x6e3f60
+    virtual void OpenDoor(CPed* ped, int component, int door, float openRatio, bool playSound);                            // 0x6e3f60
     virtual void ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, int a4);                       // 0x70fa00
     virtual float GetDooorAngleOpenRatioU32(int a0);                                            // 0x6e3f70
     virtual float GetDooorAngleOpenRatio(int a0);                                               // 0x70f9f0
@@ -112,15 +113,15 @@ public:
     virtual bool IsDoorMissing(int a0);                                                         // 0x6f10a0
     virtual bool IsOpenTopCar();                                                                // 0x6e3f80
     virtual void RemoveRefsToVehicle(int a0);                                                   // 0x6f10f0
-    virtual void BlowUpCar(int a0, int a1);                                                     // 0x705770
+    virtual void BlowUpCar(CEntity* damager, bool noEffect);                                                     // 0x705770
     virtual void BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3);                     // 0x6e3f90
-    virtual bool SetUpWheelColModel(int a0);                                                    // 0x6f1100
+    virtual bool SetUpWheelColModel(CColModel* colModel);                                                    // 0x6f1100
     virtual bool BurstTyre(int a0, int a1);                                                     // 0x6f1110
     virtual bool IsRoomForPedToLeaveCar(int a0, int a1);                                        // 0x6f1120
     virtual void ProcessDrivingAnims(CPed* a0, int a1);                                           // 0x719710
     virtual void* GetRideAnimData();                                                            // 0x6d4180
     virtual void SetupSuspensionLines();                                                        // 0x6f1130
-    virtual CVector* AddMovingCollisionSpeed(CVector* a0, int a1);                                   // 0x6e3fa0
+    virtual CVector* AddMovingCollisionSpeed(CVector* out, CVector* point);                                   // 0x6e3fa0
     virtual void Fix();                                                                         // 0x6f1140
     virtual void SetupDamageAfterLoad();                                                        // 0x6f1150
     virtual void DoBurstAndSoftGroundRatios();                                                  // 0x6f1160
@@ -368,7 +369,7 @@ public:
     // (gta-reversed m_nRenderLightsFlags, same offset and bit order; by use: CVehicle::DoVehicleLights in Vehicle.cpp sets 1, 2, 4, 8)
     unsigned char m_nRenderLightsFlags; // +0x584
     char pad_585[3];                    // +0x585
-    void* m_pCustomCarPlate; // +0x588 a texture (RwTextureDestroy; the plate texture) (gta-reversed, by use)
+    RwTexture* m_pCustomCarPlate; // +0x588 a texture (RwTextureDestroy; the plate texture) (gta-reversed, by use)
     float m_fRawSteerAngle; // +0x58c steering value, a float (Boat 0x6f1b.. and Automobile/Bike steer code; name not proved) (gta-reversed, by use)
     int m_nVehicleType;    // +0x590 the vehicle type (9: a bike, 0x4b7850)
     int m_nVehicleSubType; // +0x594 a vehicle kind (-1, 3, 4, 7, 8 tested; see Plane.cpp)

@@ -229,18 +229,18 @@ static void UpperZoneName_586(char* s) {
             *s -= 0x20;
 }
 // a zone from an IPL zone line: types 0/1 are navigation zones, 3 map zones (names upper-cased, 7 chars)
-float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern char g_abbe24;                                  // 0xabbe24
 // the player's level (0xc3099c); outside interiors the map square under the player becomes visited
 // 0x5863a0
 void Func_5863a0() {
-    float pos[3];
-    FindPlayerCoors_560ce0(pos, -1);
-    g_c3099c = GetLevelFromPosition_585c80(pos);
-    if (g_abbe24 || gCurrArea || Func_585a70(pos[0], pos[1]))
+    CVector pos;
+    FindPlayerCoors_560ce0(&pos, -1);
+    g_c3099c = GetLevelFromPosition_585c80(&pos.x);
+    if (g_abbe24 || gCurrArea || Func_585a70(pos.x, pos.y))
         return;
-    float x = pos[0] < 2999.0f ? pos[0] : 2999.0f;
-    float y = pos[1] < 2999.0f ? pos[1] : 2999.0f;
+    float x = pos.x < 2999.0f ? pos.x : 2999.0f;
+    float y = pos.y < 2999.0f ? pos.y : 2999.0f;
     x = x > -2999.0f ? x : -2999.0f;
     y = y > -2999.0f ? y : -2999.0f;
     char row = (char)((y + 3000.0) / 600.0);

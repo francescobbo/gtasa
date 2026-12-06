@@ -242,7 +242,7 @@ bool CIkMgr::Func_635f30(CPed* ped) {
 }
 
 // 0x635f70
-int CIkMgr::Func_635f70(CPed* ped) {
+CEntity* CIkMgr::Func_635f70(CPed* ped) {
     CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (t) {
         CTaskSimpleIKManager* s = (CTaskSimpleIKManager*)t->GetTaskAtSlot(0);

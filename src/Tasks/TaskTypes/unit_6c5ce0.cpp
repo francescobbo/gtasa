@@ -453,7 +453,7 @@ CTask* CTaskComplexReactToGunAimedAt::CreateNextSubTask(CPed* p) {
             return 0;
         return 0;
     }
-    if (ped->m_pedStats[0x30] & 0x80) // pedstats flag: cowers
+    if (ped->m_pedStats->m_flags & 0x80) // pedstats flag: cowers
         return new CTaskSimpleCower();
     ped->Say(0x72, 0, 1.0f, 0, 0, 0);
     return new CTaskSimpleHandsUp(RandomRange(3000, 5000));

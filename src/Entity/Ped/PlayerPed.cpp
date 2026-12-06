@@ -601,19 +601,19 @@ float GetStatModifier(int); // 0x570260
 
 // 0x626ca0
 void CPed::Func_626ca0(bool a0) {
-    if (m_pedStats[0x25] >= 52) {
+    if ((signed char)m_pedStats->m_nTemper >= 52) {
         if (a0) {
-            if (m_pedStats[0x25] < 55) {
-                m_pedStats[0x25]++;
+            if ((signed char)m_pedStats->m_nTemper < 55) {
+                m_pedStats->m_nTemper++;
             } else {
-                m_pedStats[0x25] = 46;
+                m_pedStats->m_nTemper = 46;
             }
             return;
         } else {
             return;
         }
     }
-    m_pedStats[0x25]++;
+    m_pedStats->m_nTemper++;
 }
 
 // 0x6275f0

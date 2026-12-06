@@ -48,8 +48,8 @@ CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);        
 // 0x6edb00
 void CBike::PlaceOnRoadProperly() {
     CBike* b = this;
-    float front = ((CColModel*)GetColModel())->m_vecMax.y;
-    float rear = -((CColModel*)GetColModel())->m_vecMin.y;
+    float front = GetColModel()->m_vecMax.y;
+    float rear = -GetColModel()->m_vecMin.y;
     CMatrixLink* m = this->m_matrix;
     CVector fwd = {m->up.x, m->up.y, m->up.z};
     float* pos = m ? &m->pos.x : &b->m_placement.x;
@@ -131,7 +131,7 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     CrossProduct(&upright, &side, &this->m_matrix->up);
     m = this->m_matrix;
     float k = m->at.y * side.y + m->at.x * side.x + m->at.z * side.z;
-    CColModel* col = (CColModel*)(GetColModel());
+    CColModel* col = (GetColModel());
     float h = 0.0f;
     if (col->m_vecMax.x < col->m_vecMax.z)
         h = col->m_vecMax.z - col->m_vecMax.x;
@@ -197,7 +197,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     unsigned otherType = other->m_typeStatus & 7;
     if ((m_typeStatus >> 3) != 2)
         m_vehicleFlagBytes[3] |= 1;
-    CColModel* col = (CColModel*)(GetColModel());
+    CColModel* col = (GetColModel());
     CColData* data = col->m_pColData;
     float* ratios = m_suspensionCompression;
     float previous[4];
@@ -208,13 +208,13 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
         other->AllocateMatrix();
         other->m_placement.UpdateMatrix(other->m_matrix);
     }
-    CColModel* otherCol = (CColModel*)other->GetColModel();
+    CColModel* otherCol = other->GetColModel();
     CColPoint* wheelPoints = m_wheelColPoints;
     int count = ProcessColModels_417140(m_matrix, col, other->m_matrix, otherCol, points,
                                         wheelPoints, ratios, false);
     CPed* rider = this->m_driver;
     if (rider && m_nTestPedCollision) {
-        CColModel* riderCol = (CColModel*)rider->GetColModel();
+        CColModel* riderCol = rider->GetColModel();
         gBikeRiderCollisionInit_ca8890 |= 1;
         if (!riderCol->m_pColData->field_6) {
             CMatrix riderMatrix(*m_matrix);
@@ -229,8 +229,8 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
                 other->AllocateMatrix();
                 other->m_placement.UpdateMatrix(other->m_matrix);
             }
-            int hits = ProcessColModels_417140(&riderMatrix, (CColModel*)rider->GetColModel(), other->m_matrix,
-                                               (CColModel*)other->GetColModel(), gBikeRiderCollisionPoints_ca8310, 0, 0, false);
+            int hits = ProcessColModels_417140(&riderMatrix, rider->GetColModel(), other->m_matrix,
+                                               other->GetColModel(), gBikeRiderCollisionPoints_ca8310, 0, 0, false);
             if (hits > 0 && m_nTestPedCollision == 1)
                 m_nTestPedCollision = 0;
             else {
@@ -683,13 +683,13 @@ float __CIcos();                                                                
 float Func_854480();                                                                                // 0x854480
 float __CIasin();                                                                                // 0x8545b0
 float RandomFloat(float lo, float hi);                                                              // 0x41cc40
-void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
+void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940 (pos by value)
 void UpdateBmxVehicleShadow(void* b, int a);                                                                   // 0x74b5d0 (unverified)
 
 // thiscall helpers of other classes, called on the bike (this is passed in ecx)
 
 // 0x6ed600
-void CBike::BlowUpCar(int a0, int a1) {
+void CBike::BlowUpCar(CEntity* damager, bool noEffect) {
     if ((m_vehicleFlagBytes[2] & 0x20) == 0) return;
     m_physicalFlags |= 0x20000000;
     m_vecMoveSpeed.z += (float)g_8a2558;
@@ -705,7 +705,11 @@ void CBike::BlowUpCar(int a0, int a1) {
     m_vehicleFlagBytes[0] &= 0xaf;
     this->ChangeLawEnforcerState(0);
     p = m_matrix != 0 ? &m_matrix->pos.x : &m_placement.x;
-    AddExplosion(a0, a1, 4, p[0], p[1], p[2], 0, 1, g_8a1dc8, a1);
+    CVector at;
+    at.x = p[0];
+    at.y = p[1];
+    at.z = p[2];
+    AddExplosion(this, damager, 4, at, 0, 1, g_8a1dc8, noEffect);
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 }
 
@@ -795,7 +799,7 @@ extern float g_8bc6a0;                                        // 0x8bc6a0 10
 // 0x6ebbd0
 void CBike::PreRender() {
     CVehicle::PreRender();
-    CColModel* colModel = (CColModel*)GetColModel();
+    CColModel* colModel = GetColModel();
     CColData* colData = colModel->m_pColData;
     CColLine* lines = colData->m_pLines;
     if (m_vehicleFlagBytes[3] & 1) {
@@ -827,7 +831,7 @@ void CBike::PreRender() {
             else
                 line = (m_previousCompression[3] >= 1.0f && m_previousCompression[2] < 1.0f) ? 2 : 3;
             int effects = (wheel == 0 && !rearState2) ? 4 : 0;
-            CColModel* wheelCol = (CColModel*)GetColModel();
+            CColModel* wheelCol = GetColModel();
             float side = (float)(wheelCol->m_vecMin.z * g_8a1f60 * (float)sin(m_leanAngle));
             CVector pos = m_wheelColPoints[line].point;
             pos.x = side * m_matrix->right.x + pos.x;

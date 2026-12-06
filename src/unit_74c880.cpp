@@ -236,7 +236,7 @@ void Func_74ed20(int id, CVector* p) {
     }
 }
 
-float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 // the moving marker id's direction from a heading in degrees
 // 0x74eda0
 void Func_74eda0(int id, float heading) {
@@ -267,10 +267,10 @@ CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float ra
             m = &gCheckPtArray[i];
             if (type == 3 || type == 5 || type == 7) {
                 CVector t;
-                float ry = pos->y - FindPlayerCoors_560ce0(&t.x, -1)[1];
-                float yy = (pos->y - FindPlayerCoors_560ce0(&t.x, -1)[1]) * ry;
-                float rx = pos->x - FindPlayerCoors_560ce0(&t.x, -1)[0];
-                float d2 = sqrt((pos->x - FindPlayerCoors_560ce0(&t.x, -1)[0]) * rx + yy);
+                float ry = pos->y - FindPlayerCoors_560ce0(&t, -1)->y;
+                float yy = (pos->y - FindPlayerCoors_560ce0(&t, -1)->y) * ry;
+                float rx = pos->x - FindPlayerCoors_560ce0(&t, -1)->x;
+                float d2 = sqrt((pos->x - FindPlayerCoors_560ce0(&t, -1)->x) * rx + yy);
                 if (d2 < 2.0f)
                     type = (type == 7) * 2 + 6;
             }
@@ -333,7 +333,7 @@ extern "C" int __cdecl printf(const char*, ...);
 // 0x74ee20
 void UpdateMovingMarkers_74ee20() {
     CVector pp;
-    FindPlayerCoors_560ce0(&pp.x, -1);
+    FindPlayerCoors_560ce0(&pp, -1);
     for (int i = 0; i < 32; i++) {
         CCheckpoint* m = &gCheckPtArray[i];
         if (m->m_Type == 5) {
@@ -1961,7 +1961,7 @@ void Render3dMarkers(); // 0x751780
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void DrawSprite_752(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
-float* FindPlayerCoors_560ce0(float* out, int player);                                                    // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                    // 0x560ce0
 // one moving marker: checkpoints (types 0-2, raised to the water surface, type 1 with the finish flag
 // sprite, type 0 with an arrow), type 3 only beyond twice its radius, type 6 with three more rings along
 // its direction, 4 / 5 / 7 / 8 as markers of type 4
@@ -2013,7 +2013,7 @@ void CCheckpoint::Render() {
         }
         case 3: {
             CVector t;
-            CVector* pp = (CVector*)FindPlayerCoors_560ce0(&t.x, -1);
+            CVector* pp = FindPlayerCoors_560ce0(&t, -1);
             float dx = pp->x - m->m_Pos.x, dy = pp->y - m->m_Pos.y, dz = pp->z - m->m_Pos.z;
             float d = sqrt(dz * dz + dx * dx + dy * dy);
             if (m->m_Size + m->m_Size <= d)

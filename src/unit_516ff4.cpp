@@ -1795,7 +1795,7 @@ void CCamera::ProcessScriptedCommands() {
 }
 
 float Min(float a, float b);                                                         // 0x404350 (returns the smaller)
-bool RemovePedsFromSweep(const float* pos, const CVector* dir);                      // 0x413980 (the original pushes a 3rd arg, unused)
+bool RemovePedsFromSweep(const CVector* pos, const CVector* dir);                      // 0x413980 (the original pushes a 3rd arg, unused)
 bool GetWaterLevel(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level at a point
 
 extern float g_93f200;           // 0x93f200
@@ -1922,7 +1922,7 @@ void CCamera::ImproveNearClip(CEntity* veh, CEntity* ped, CVector* a, CVector* b
     }
     RwCameraSetNearClipPlane(gRwCamera, clip);
 done:
-    RemovePedsFromSweep(&a->x, &this_->m_cams[m_nActiveCam].m_vecFront);
+    RemovePedsFromSweep(a, &this_->m_cams[m_nActiveCam].m_vecFront);
 }
 
 extern float g_8a5624_516; // 0x8a5624
@@ -2119,7 +2119,7 @@ bool CCamera::Func_52d7c0(CVector* a, CVector* b) {
             float s;
             if (((char)v->m_typeStatus & 7) == 2 && ((CVehicle*)v)->m_nVehicleSubType == 0) {
                 if (v->m_modelIndex != g_bfd468_52d) {
-                    CColModel* col = (CColModel*)v->GetColModel();
+                    CColModel* col = v->GetColModel();
                     g_bfd464_52d = 100.0f;
                     CColData* cd = col->m_pColData;
                     if (cd) {
@@ -2882,8 +2882,8 @@ void CCam::Process_FollowCar_SA(CVector* t, float h, float a, float s, bool f) {
         alphaOffset = 0.0f + g_93eac0_532[typeIdx];
     else if (g_bfc4fc_532 == 3)
         alphaOffset = 0.0f + g_93ead4_532[typeIdx];
-    float height = ((CColModel*)veh->GetColModel())->m_vecMax.z;
-    float tmp = (float)fabs(((CColModel*)veh->GetColModel())->m_vecMin.y);
+    float height = veh->GetColModel()->m_vecMax.z;
+    float tmp = (float)fabs(veh->GetColModel()->m_vecMin.y);
     float length = tmp + tmp;
     CVehicle* trailer = veh->m_pVehicleBeingTowed;
     if (trailer) {
@@ -2899,7 +2899,7 @@ void CCam::Process_FollowCar_SA(CVector* t, float h, float a, float s, bool f) {
         d.z = mx[5] - mn[2];
         float len = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
         length = g_93f62c_532 * g_bfd494_532 * len + length;
-        float tz = ((CColModel*)((CEntity*)trailer)->GetColModel())->m_vecMax.z;
+        float tz = ((CEntity*)trailer)->GetColModel()->m_vecMax.z;
         float h0 = height;
         if (!(tz < height))
             height = tz;
@@ -7168,7 +7168,7 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
         if (!Func_57b710(*PosOf_541(by), Func_5418d0(type)) && !((type == 4 || type == 5 || type == 0xd || type == 0xe) && Func_54d720())) {
             ((FindPlayerPed(-1)))->m_playerData->m_pWanted->RegisterCrime(type, &pos, (CPed*)victim, policeVictim);
         } else {
-            ((FindPlayerPed(-1)))->m_playerData->m_pWanted->Func_57b540(type, (int*)&pos, (int)(intptr_t)victim, policeVictim);
+            ((FindPlayerPed(-1)))->m_playerData->m_pWanted->Func_57b540(type, &pos, (CPed*)victim, policeVictim);
             ((FindPlayerPed(-1)))->m_playerData->m_pWanted->SetWantedLevelNoDrop(1);
         }
     }
@@ -10264,7 +10264,7 @@ LAB_0051e7a1:
     unsigned char bVar5;
     short sVar6;
     CPlayerPed* iVar7;
-    int iVar8;
+    CEntity* iVar8;
     int iVar9;
     int iVar10;
     unsigned int* puVar11;
@@ -10390,23 +10390,20 @@ LAB_0051e7a1:
     if (*(int*)(iVar2 + 0x94) == 0) {
         *(unsigned int*)(iVar2 + 0x94) = gTimeMs;
     }
-    iVar8 = DraftCall_00772c40(this->m_vecSource.x, this->m_vecSource.y,
+    iVar8 = Func_772c40(this->m_vecSource.x, this->m_vecSource.y,
                                this->m_vecSource.z, this->m_vecFront.x,
                                this->m_vecFront.y, this->m_vecFront.z,
-                               g_8a2550, (char*)(intptr_t)(intptr_t)iVar7, 0, (char*)(intptr_t)*(unsigned int*)(iVar2 + 0x98));
+                               g_8a2550, iVar7, 0, *(CEntity**)(iVar2 + 0x98));
     if ((iVar8 == 0) ||
         (uVar3 = *(unsigned int*)(iVar2 + 0xa0), gTimeMs - ((uVar3 & 0x7fffffff) == 0) < 0x3e9)) {
         bVar5 = (unsigned char)((unsigned int)*(unsigned int*)(iVar2 + 0xa0) >> 0x1f);
     } else {
         *(unsigned int*)(iVar2 + 0xa0) = (1 < gTimeMs ^ uVar3) & 0x7fffffff ^ uVar3;
         bVar1 = *(unsigned char*)((char*)iVar7 + 0x1c);
-        local_5 = *(unsigned char*)(iVar8 + 0x1c) & 1;
+        local_5 = iVar8->m_flags & 1;
         iVar7->m_flags = iVar7->m_flags & 0xfffffffe;
-        *(unsigned int*)(iVar8 + 0x1c) = *(unsigned int*)(iVar8 + 0x1c) & 0xfffffffe;
-        iVar10 = *(int*)(iVar8 + 0x14) + 0x30;
-        if (*(int*)(iVar8 + 0x14) == 0) {
-            iVar10 = iVar8 + 4;
-        }
+        iVar8->m_flags = iVar8->m_flags & 0xfffffffe;
+        iVar10 = (intptr_t)(iVar8->m_matrix ? &iVar8->m_matrix->pos : iVar8->m_placement.GetPos());
         if (((intptr_t)iVar7->m_matrix) == 0) {
             iVar9 = (intptr_t)iVar7 + 4;
         } else {
@@ -10416,20 +10413,16 @@ LAB_0051e7a1:
         bVar5 = (unsigned char)iVar10;
         iVar7->m_flags =
             iVar7->m_flags ^ ((unsigned int)(bVar1 & 1) ^ iVar7->m_flags) & 1;
-        *(unsigned int*)(iVar8 + 0x1c) =
-            *(unsigned int*)(iVar8 + 0x1c) ^ ((unsigned int)local_5 ^ *(unsigned int*)(iVar8 + 0x1c)) & 1;
+        iVar8->m_flags = iVar8->m_flags ^ ((unsigned int)local_5 ^ iVar8->m_flags) & 1;
         *(unsigned int*)(iVar2 + 0xa0) = iVar10 << 0x1f | *(unsigned int*)(iVar2 + 0xa0) & 0x7fffffff;
     }
     if (bVar5 == 0) {
         iVar8 = 0;
     LAB_0051ed7d:
         *(unsigned int*)(iVar2 + 0x94) = gTimeMs;
-    } else if ((iVar8 == 0) || (iVar8 != *(int*)(iVar2 + 0x98))) goto LAB_0051ed7d;
+    } else if ((iVar8 == 0) || (iVar8 != *(CEntity**)(iVar2 + 0x98))) goto LAB_0051ed7d;
     if (iVar8 != 0) {
-        puVar11 = (unsigned int*)(*(int*)(iVar8 + 0x14) + 0x30);
-        if (*(int*)(iVar8 + 0x14) == 0) {
-            puVar11 = (unsigned int*)(iVar8 + 4);
-        }
+        puVar11 = (unsigned int*)(iVar8->m_matrix ? &iVar8->m_matrix->pos : iVar8->m_placement.GetPos());
         {
             CVector v775f30;
             v775f30.x = DBitsF(*puVar11);
@@ -10448,7 +10441,7 @@ LAB_0051e7a1:
         gDraft__DAT_00d1628c = 0xff;
         gDraft_DAT_00d1628e = 0;
     }
-    *(int*)(iVar2 + 0x98) = iVar8;
+    *(CEntity**)(iVar2 + 0x98) = iVar8;
 LAB_0051ee24:
     RwCameraSetNearClipPlane(gRwCamera, gDraft__DAT_0093f3e4);
     return;
@@ -15568,12 +15561,12 @@ void CIdleCam::Func_52aa20() {
                 (this->field_958->m_modelIndex != 0x1cc)) {
                 return 1;
             }
-            pVec = (CVector*)(FindPlayerCoors_560ce0((float*)(local_8c), 0xffffffff));
+            pVec = FindPlayerCoors_560ce0((CVector*)(local_8c), 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, (CVector*)(_to_fptr((intptr_t)param_1 + 0x86c)), 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_44), 0xffffffff));
+            pfVar5 = &FindPlayerCoors_560ce0((CVector*)(local_44), 0xffffffff)->x;
             local_1c = *pfVar5 - *_to_fptr((intptr_t)param_1 + 0x86c);
             local_18 = pfVar5[1] - *_to_fptr((intptr_t)param_1 + 0x870);
             local_8 = pfVar5[2] - *_to_fptr((intptr_t)param_1 + 0x874);
@@ -15601,12 +15594,12 @@ void CIdleCam::Func_52aa20() {
                 (this->field_958->m_modelIndex != 0x1cc)) {
                 return 1;
             }
-            pVec = (CVector*)(FindPlayerCoors_560ce0((float*)(local_a4), 0xffffffff));
+            pVec = FindPlayerCoors_560ce0((CVector*)(local_a4), 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, (CVector*)(_to_fptr((intptr_t)param_1 + 0x86c)), 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_5c), 0xffffffff));
+            pfVar5 = &FindPlayerCoors_560ce0((CVector*)(local_5c), 0xffffffff)->x;
             local_1c = *pfVar5 - *_to_fptr((intptr_t)param_1 + 0x86c);
             local_18 = pfVar5[1] - *_to_fptr((intptr_t)param_1 + 0x870);
             local_8 = pfVar5[2] - *_to_fptr((intptr_t)param_1 + 0x874);
@@ -15639,12 +15632,12 @@ void CIdleCam::Func_52aa20() {
             if (gDraft__DAT_0093f538 < fVar1) {
                 return 1;
             }
-            pVec = (CVector*)(FindPlayerCoors_560ce0((float*)(local_d4), 0xffffffff));
+            pVec = FindPlayerCoors_560ce0((CVector*)(local_d4), 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, (CVector*)(_to_fptr((intptr_t)param_1 + 0x86c)), 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_74), 0xffffffff));
+            pfVar5 = &FindPlayerCoors_560ce0((CVector*)(local_74), 0xffffffff)->x;
             local_1c = *pfVar5 - *_to_fptr((intptr_t)param_1 + 0x86c);
             local_18 = pfVar5[1] - *_to_fptr((intptr_t)param_1 + 0x870);
             local_8 = pfVar5[2] - *_to_fptr((intptr_t)param_1 + 0x874);
@@ -15677,12 +15670,12 @@ void CIdleCam::Func_52aa20() {
                 (this->field_958->m_modelIndex != 0x1cc)) {
                 return 1;
             }
-            pVec = (CVector*)(FindPlayerCoors_560ce0((float*)(local_bc), 0xffffffff));
+            pVec = FindPlayerCoors_560ce0((CVector*)(local_bc), 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, (CVector*)(_to_fptr((intptr_t)param_1 + 0x86c)), 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_2c), 0xffffffff));
+            pfVar5 = &FindPlayerCoors_560ce0((CVector*)(local_2c), 0xffffffff)->x;
             local_1c = *pfVar5 - *_to_fptr((intptr_t)param_1 + 0x86c);
             local_18 = pfVar5[1] - *_to_fptr((intptr_t)param_1 + 0x870);
             local_8 = pfVar5[2] - *_to_fptr((intptr_t)param_1 + 0x874);
@@ -15739,12 +15732,12 @@ void CIdleCam::Func_52aa20() {
             if (pVeh == 0) {
                 return 0;
             }
-            pVec = (CVector*)(FindPlayerCoors_560ce0((float*)(local_ec), 0xffffffff));
+            pVec = FindPlayerCoors_560ce0((CVector*)(local_ec), 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, (CVector*)(_to_fptr((intptr_t)param_1 + 0x86c)), 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_38), 0xffffffff));
+            pfVar5 = &FindPlayerCoors_560ce0((CVector*)(local_38), 0xffffffff)->x;
             local_1c = *pfVar5 - *_to_fptr((intptr_t)param_1 + 0x86c);
             local_18 = pfVar5[1] - *_to_fptr((intptr_t)param_1 + 0x870);
             local_8 = pfVar5[2] - *_to_fptr((intptr_t)param_1 + 0x874);
@@ -15771,12 +15764,12 @@ void CIdleCam::Func_52aa20() {
             if (pVeh == 0) {
                 return 0;
             }
-            pVec = (CVector*)(FindPlayerCoors_560ce0((float*)(local_50), 0xffffffff));
+            pVec = FindPlayerCoors_560ce0((CVector*)(local_50), 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, (CVector*)(_to_fptr((intptr_t)param_1 + 0x86c)), 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_68), 0xffffffff));
+            pfVar5 = &FindPlayerCoors_560ce0((CVector*)(local_68), 0xffffffff)->x;
             local_1c = *pfVar5 - *_to_fptr((intptr_t)param_1 + 0x86c);
             local_18 = pfVar5[1] - *_to_fptr((intptr_t)param_1 + 0x870);
             local_8 = pfVar5[2] - *_to_fptr((intptr_t)param_1 + 0x874);
@@ -15799,12 +15792,12 @@ void CIdleCam::Func_52aa20() {
             if (pVeh == 0) {
                 return 0;
             }
-            pVec = (CVector*)(FindPlayerCoors_560ce0((float*)(local_80), 0xffffffff));
+            pVec = FindPlayerCoors_560ce0((CVector*)(local_80), 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, (CVector*)(_to_fptr((intptr_t)param_1 + 0x86c)), 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_98), 0xffffffff));
+            pfVar5 = &FindPlayerCoors_560ce0((CVector*)(local_98), 0xffffffff)->x;
             local_1c = *pfVar5 - *_to_fptr((intptr_t)param_1 + 0x86c);
             local_18 = pfVar5[1] - *_to_fptr((intptr_t)param_1 + 0x870);
             local_8 = pfVar5[2] - *_to_fptr((intptr_t)param_1 + 0x874);
@@ -15831,12 +15824,12 @@ void CIdleCam::Func_52aa20() {
             if (gDraft__DAT_0093f538 < fVar1) {
                 return 1;
             }
-            pVec = (CVector*)(FindPlayerCoors_560ce0((float*)(local_b0), 0xffffffff));
+            pVec = FindPlayerCoors_560ce0((CVector*)(local_b0), 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, (CVector*)(_to_fptr((intptr_t)param_1 + 0x86c)), 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_c8), 0xffffffff));
+            pfVar5 = &FindPlayerCoors_560ce0((CVector*)(local_c8), 0xffffffff)->x;
             local_1c = *pfVar5 - *_to_fptr((intptr_t)param_1 + 0x86c);
             local_18 = pfVar5[1] - *_to_fptr((intptr_t)param_1 + 0x870);
             local_14 = pfVar5[2] - *_to_fptr((intptr_t)param_1 + 0x874);
@@ -15852,10 +15845,10 @@ void CIdleCam::Func_52aa20() {
             goto LAB_0052b062;
         case 14:
             if (fVar1 <= gDraft__DAT_0093f538) {
-                pVec = (CVector*)(FindPlayerCoors_560ce0((float*)(local_e0), 0xffffffff));
+                pVec = FindPlayerCoors_560ce0((CVector*)(local_e0), 0xffffffff);
                 cVar2 = IsLineOfSightClear(pVec, (CVector*)(_to_fptr((intptr_t)param_1 + 0x86c)), 1, 0, 0, 0, 0, 0, 0);
                 if (cVar2 != '\0') {
-                    pfVar5 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_f8), 0xffffffff));
+                    pfVar5 = &FindPlayerCoors_560ce0((CVector*)(local_f8), 0xffffffff)->x;
                     local_1c = *pfVar5 - *_to_fptr((intptr_t)param_1 + 0x86c);
                     local_18 = pfVar5[1] - *_to_fptr((intptr_t)param_1 + 0x870);
                     local_8 = pfVar5[2] - *_to_fptr((intptr_t)param_1 + 0x874);
@@ -16047,7 +16040,7 @@ switchD_0052ae58_caseD_9:
             }
             break;
         case 1:
-            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_a0), 0xffffffff));
+            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_a0), 0xffffffff)->x;
             local_10 = *pfVar6;
             local_c = pfVar6[1];
             local_8 = pfVar6[2];
@@ -16080,10 +16073,10 @@ switchD_0052ae58_caseD_9:
             LAB_0052bd64:
                 local_8 = local_14 + (float)g_8a22b0;
             }
-            pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_178), 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0((CVector*)(local_178), 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, (CVector*)(&local_10), 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 != '\0') {
-                pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_b8), 0xffffffff));
+                pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_b8), 0xffffffff)->x;
                 local_40 = *pfVar6 - local_10;
                 local_1c = pfVar6[1] - local_c;
                 local_18 = pfVar6[2] - local_8;
@@ -16120,7 +16113,7 @@ switchD_0052ae58_caseD_9:
                 (param_1->field_958->m_modelIndex != 0x1cc)) {
                 return false;
             }
-            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_238), 0xffffffff));
+            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_238), 0xffffffff)->x;
             local_10 = *pfVar6;
             local_c = pfVar6[1];
             local_8 = pfVar6[2];
@@ -16148,10 +16141,10 @@ switchD_0052ae58_caseD_9:
             LAB_0052bfef:
                 local_8 = local_14 + (float)g_8a1dd0;
             }
-            pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_d0), 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0((CVector*)(local_d0), 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, (CVector*)(&local_10), 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 != '\0') {
-                pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_190), 0xffffffff));
+                pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_190), 0xffffffff)->x;
                 local_40 = *pfVar6 - local_10;
                 local_1c = pfVar6[1] - local_c;
                 local_18 = pfVar6[2] - local_8;
@@ -16183,7 +16176,7 @@ switchD_0052ae58_caseD_9:
             }
             break;
         case 3:
-            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_e8), 0xffffffff));
+            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_e8), 0xffffffff)->x;
             local_10 = *pfVar6;
             local_c = pfVar6[1];
             local_8 = pfVar6[2];
@@ -16200,7 +16193,7 @@ switchD_0052ae58_caseD_9:
             local_c = local_1c + local_2c * fVar9 + local_c;
             local_24 = local_18 + local_8 + (float)g_8a1dd8;
             local_8 = local_24 + (float)g_8add38;
-            pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_1f0), 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0((CVector*)(local_1f0), 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, (CVector*)(&local_10), 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 != '\0') {
                 local_20 = 0.0;
@@ -16220,7 +16213,7 @@ switchD_0052ae58_caseD_9:
             }
             break;
         case 5:
-            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_100), 0xffffffff));
+            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_100), 0xffffffff)->x;
             local_10 = *pfVar6;
             local_c = pfVar6[1];
             local_8 = pfVar6[2];
@@ -16248,7 +16241,7 @@ switchD_0052ae58_caseD_9:
             LAB_0052c3b3:
                 local_8 = local_14 + (float)g_8a2570;
             }
-            pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_1a8), 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0((CVector*)(local_1a8), 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, (CVector*)(&local_10), 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 != '\0') {
                 local_20 = 0.0;
@@ -16294,7 +16287,7 @@ switchD_0052ae58_caseD_9:
                                 pfVar6 = &iVar7->m_matrix->pos.x;
                             }
                             local_3c = (double)*pfVar6;
-                            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_88), 0xffffffff));
+                            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_88), 0xffffffff)->x;
                             local_3c = (double)CONCAT44(_to_flt(local_3c) - *pfVar6, _to_flt(local_3c));
                             if (iVar7->m_matrix == 0) {
                                 pPos = iVar7->m_placement.GetPos();
@@ -16302,13 +16295,13 @@ switchD_0052ae58_caseD_9:
                                 pPos = &iVar7->m_matrix->pos;
                             }
                             local_5c = (double)pPos->y;
-                            pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_220), 0xffffffff);
+                            pCoors = FindPlayerCoors_560ce0((CVector*)(local_220), 0xffffffff);
                             pfVar6 = iVar7->m_matrix != 0 ? &iVar7->m_matrix->pos.x : 0;
                             local_5c = (double)CONCAT44(_to_flt(local_5c) - pCoors->y, (unsigned int)local_5c);
                             if (iVar7->m_matrix == 0) {
                                 pfVar6 = &iVar7->m_placement.x;
                             }
-                            pfVar3 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_130), 0xffffffff));
+                            pfVar3 = &FindPlayerCoors_560ce0((CVector*)(local_130), 0xffffffff)->x;
                             local_20 = *pfVar3 - *pfVar6;
                             local_1c = pfVar3[1] - pfVar6[1];
                             local_18 = pfVar3[2] - pfVar6[2];
@@ -16367,7 +16360,7 @@ switchD_0052ae58_caseD_9:
                                 pfVar6 = &iVar7->m_matrix->pos.x;
                             }
                             local_5c = (double)*pfVar6;
-                            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_1c0), 0xffffffff));
+                            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_1c0), 0xffffffff)->x;
                             local_64 = _to_flt(local_5c) - *pfVar6;
                             if (iVar7->m_matrix == 0) {
                                 pPos = iVar7->m_placement.GetPos();
@@ -16375,13 +16368,13 @@ switchD_0052ae58_caseD_9:
                                 pPos = &iVar7->m_matrix->pos;
                             }
                             local_5c = (double)pPos->y;
-                            pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_148), 0xffffffff);
+                            pCoors = FindPlayerCoors_560ce0((CVector*)(local_148), 0xffffffff);
                             pfVar6 = iVar7->m_matrix != 0 ? &iVar7->m_matrix->pos.x : 0;
                             local_5c = (double)CONCAT44(_to_flt(local_5c) - pCoors->y, (unsigned int)local_5c);
                             if (iVar7->m_matrix == 0) {
                                 pfVar6 = &iVar7->m_placement.x;
                             }
-                            pfVar3 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_208), 0xffffffff));
+                            pfVar3 = &FindPlayerCoors_560ce0((CVector*)(local_208), 0xffffffff)->x;
                             local_50 = *pfVar3 - *pfVar6;
                             local_4c = pfVar3[1] - pfVar6[1];
                             local_48 = pfVar3[2] - pfVar6[2];
@@ -16442,7 +16435,7 @@ switchD_0052ae58_caseD_9:
         case 0xf:
             iVar7 = FindPlayerVehicle(0xffffffff, 0);
             if (iVar7 != 0) {
-                pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_1d8), 0xffffffff));
+                pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_1d8), 0xffffffff)->x;
                 local_10 = *pfVar6;
                 local_c = pfVar6[1];
                 local_8 = pfVar6[2];
@@ -16458,20 +16451,20 @@ switchD_0052ae58_caseD_9:
                 local_10 = local_20 + local_10;
                 local_c = local_1c + local_c;
                 local_8 = local_18 + local_8;
-                pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_94), 0xffffffff);
+                pCoors = FindPlayerCoors_560ce0((CVector*)(local_94), 0xffffffff);
                 local_8 = pCoors->z + (float)g_8a1dd0;
                 iVar7 = FindPlayerVehicle(0xffffffff, 0);
                 if (iVar7->m_nVehicleType == 5) {
                     local_8 = local_8 + (float)g_8a1dc0;
                 }
-                pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_ac), 0xffffffff);
+                pCoors = FindPlayerCoors_560ce0((CVector*)(local_ac), 0xffffffff);
                 cVar1 = IsLineOfSightClear(pCoors, (CVector*)(&local_10), 1, 0, 0, 0, 0, 0, 0);
                 if (cVar1 != '\0') {
-                    pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_c4), 0xffffffff));
+                    pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_c4), 0xffffffff)->x;
                     local_50 = *pfVar6 - local_10;
                     local_4c = pfVar6[1] - local_c;
                     local_48 = pfVar6[2] - local_8;
-                    pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_dc), 0xffffffff));
+                    pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_dc), 0xffffffff)->x;
                     local_40 = *pfVar6 - local_10;
                     local_1c = pfVar6[1] - local_c;
                     local_18 = pfVar6[2] - local_8;
@@ -16507,7 +16500,7 @@ switchD_0052ae58_caseD_9:
         case 0x10:
             iVar7 = FindPlayerVehicle(0xffffffff, 0);
             if (iVar7 != 0) {
-                pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_f4), 0xffffffff));
+                pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_f4), 0xffffffff)->x;
                 local_10 = *pfVar6;
                 local_c = pfVar6[1];
                 local_8 = pfVar6[2];
@@ -16535,7 +16528,7 @@ switchD_0052ae58_caseD_9:
                 local_10 = local_20 + local_10;
                 local_c = local_1c + local_c;
                 local_8 = local_18 + local_8;
-                pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_10c), 0xffffffff);
+                pCoors = FindPlayerCoors_560ce0((CVector*)(local_10c), 0xffffffff);
                 local_8 = pCoors->z - (float)gDraft__DAT_008add28;
                 local_31 = '\0';
                 fVar10 = (double)FindCeilingZFor3DCoord_582ad0(local_10, local_c, local_8, (bool*)(&local_31));
@@ -16555,10 +16548,10 @@ switchD_0052ae58_caseD_9:
                         }
                     }
                 }
-                pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_124), 0xffffffff);
+                pCoors = FindPlayerCoors_560ce0((CVector*)(local_124), 0xffffffff);
                 cVar1 = IsLineOfSightClear(pCoors, (CVector*)(&local_10), 1, 0, 0, 0, 0, 0, 0);
                 if (cVar1 != '\0') {
-                    pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_13c), 0xffffffff));
+                    pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_13c), 0xffffffff)->x;
                     local_50 = *pfVar6 - local_10;
                     local_4c = pfVar6[1] - local_c;
                     local_48 = pfVar6[2] - local_8;
@@ -16574,7 +16567,7 @@ switchD_0052ae58_caseD_9:
             if (iVar7 == 0) {
                 return false;
             }
-            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_154), 0xffffffff));
+            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_154), 0xffffffff)->x;
             local_10 = *pfVar6;
             local_c = pfVar6[1];
             local_8 = pfVar6[2];
@@ -16602,7 +16595,7 @@ switchD_0052ae58_caseD_9:
             local_10 = local_20 + local_10;
             local_c = local_1c + local_c;
             local_8 = local_18 + local_8;
-            pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_16c), 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0((CVector*)(local_16c), 0xffffffff);
             local_8 = pCoors->z - (float)g_8a1dc0;
             local_31 = '\0';
             fVar10 = (double)FindCeilingZFor3DCoord_582ad0(local_10, local_c, local_8, (bool*)(&local_31));
@@ -16622,18 +16615,18 @@ switchD_0052ae58_caseD_9:
                     }
                 }
             }
-            pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_184), 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0((CVector*)(local_184), 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, (CVector*)(&local_10), 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 == '\0') {
                 return false;
             }
-            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_19c), 0xffffffff));
+            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_19c), 0xffffffff)->x;
             local_40 = *pfVar6 - local_10;
             local_1c = pfVar6[1] - local_c;
             local_18 = pfVar6[2] - local_8;
             local_3c = (double)CONCAT44(local_18, local_1c);
             local_20 = local_40;
-            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_1b4), 0xffffffff));
+            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_1b4), 0xffffffff)->x;
             local_60 = *pfVar6 - local_10;
             local_5c = (double)CONCAT44(pfVar6[2] - local_8, pfVar6[1] - local_c);
             local_3c = (double)(unsigned __int64)(unsigned int)(pfVar6[1] - local_c);
@@ -16652,7 +16645,7 @@ switchD_0052ae58_caseD_9:
             }
             goto LAB_0052d318;
         case 0x12:
-            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_1cc), 0xffffffff));
+            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_1cc), 0xffffffff)->x;
             local_10 = *pfVar6;
             local_c = pfVar6[1];
             local_8 = pfVar6[2];
@@ -16707,10 +16700,10 @@ switchD_0052ae58_caseD_9:
                 }
             }
             local_8 = fVar9;
-            pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_1e4), 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0((CVector*)(local_1e4), 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, (CVector*)(&local_10), 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 != '\0') {
-                pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_1fc), 0xffffffff));
+                pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_1fc), 0xffffffff)->x;
                 local_50 = *pfVar6 - local_10;
                 local_4c = pfVar6[1] - local_c;
                 local_48 = pfVar6[2] - local_8;
@@ -16734,7 +16727,7 @@ switchD_0052ae58_caseD_9:
             }
             break;
         case 0x13:
-            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_214), 0xffffffff));
+            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_214), 0xffffffff)->x;
             local_10 = *pfVar6;
             local_c = pfVar6[1];
             local_8 = pfVar6[2];
@@ -16789,12 +16782,12 @@ switchD_0052ae58_caseD_9:
                 }
             }
             local_8 = fVar9;
-            pCoors = (CVector*)FindPlayerCoors_560ce0((float*)(local_22c), 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0((CVector*)(local_22c), 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, (CVector*)(&local_10), 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 == '\0') {
                 return false;
             }
-            pfVar6 = (float*)(intptr_t)(FindPlayerCoors_560ce0((float*)(local_244), 0xffffffff));
+            pfVar6 = &FindPlayerCoors_560ce0((CVector*)(local_244), 0xffffffff)->x;
             local_40 = *pfVar6 - local_10;
             local_1c = pfVar6[1] - local_c;
             local_18 = pfVar6[2] - local_8;

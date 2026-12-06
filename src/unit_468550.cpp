@@ -37,7 +37,6 @@
 #include "Rect.h"
 #include "Sprite2d.h"
 #include "TheScriptsData.h"
-extern char gScriptSpace[];            // 0xac12d0
 extern int gMissionLocals[];           // 0xac02d0
 extern CRunningScript* gActiveScripts; // 0xb02d98
 extern CRunningScript* gIdleScripts;   // 0xac02cc
@@ -142,7 +141,6 @@ char CStuckCarCheck::IsCarInStuckCarArray(int handle) {
     return 0;
 }
 
-extern char g_lit_ac12d0[]; // 0xac12d0
 
 // 0x468b90
 int* CRunningScript::GetLocalVariableOutOfLine(int index) { return isMission ? &gMissionLocals[index] : &locals[index]; }
@@ -570,12 +568,12 @@ int GetRunningScriptIndex(CRunningScript* script) {
 }
 
 // 0x469dd0
-void Func_469dd0() { StartNewScript_469cb0((intptr_t)g_lit_ac12d0); }
+void Func_469dd0() { StartNewScript_469cb0((intptr_t)gScriptSpace); }
 
 // g_abf01c is used as a byte offset into the table at 0xac12d0
 // 0x469de0
 bool Func_469de0() {
-    if (g_abf01c && *(int*)(g_lit_ac12d0 + g_abf01c) == 1) {
+    if (g_abf01c && *(int*)(gScriptSpace + g_abf01c) == 1) {
         return true;
     }
     return false;
@@ -868,7 +866,7 @@ void CStuckCarCheck::Process() {
                 float heading;
                 bool found;
                 CVector t;
-                pos = *(CVector*)gPaths.Func_4542d0((float*)&t, v->m_autoPilot.m_currentAddress.m_wAreaId | (v->m_autoPilot.m_currentAddress.m_wNodeId << 16), v->m_autoPilot.m_startingRouteNode.m_wAreaId | (v->m_autoPilot.m_startingRouteNode.m_wNodeId << 16), &heading, (unsigned char*)&found);
+                pos = *gPaths.Func_4542d0(&t, v->m_autoPilot.m_currentAddress.m_wAreaId | (v->m_autoPilot.m_currentAddress.m_wNodeId << 16), v->m_autoPilot.m_startingRouteNode.m_wAreaId | (v->m_autoPilot.m_startingRouteNode.m_wNodeId << 16), &heading, (unsigned char*)&found);
                 if (found)
                     AttemptToWarpVehicle(v, &pos, heading);
                 continue;

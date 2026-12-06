@@ -243,7 +243,7 @@ unsigned int CTaskComplexCopInCar::Func_6b9200(int taskType, CPed* ent, char for
         CTask* sub = m_pSubTask;
         if (sub->GetTaskType() == taskType) return (unsigned int)(uintptr_t)m_pSubTask;
     }
-    CVehicle* owner = (CVehicle*)(intptr_t)field_c;
+    CVehicle* owner = field_c;
     CVehicle* tgt = ent->m_pVehicle;
 
     if (taskType < 0x2d5) {
@@ -368,7 +368,7 @@ bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
 // with Func_639c00 and runs the constructor-like call on it. The original's SEH frame is not reproduced.
 // Draft: the 0x2d4 case is only partly written (its subtask branch is not reconstructed).
 CTask* CTaskComplexCopInCar::Func_6b99d0(int ev, CPed* ped) {
-    CVehicle* myPed = (CVehicle*)this->field_c;
+    CVehicle* myPed = this->field_c;
     CPed* pedPtr = ped;
     switch (ev) {
         case 0x2bc: {
@@ -834,7 +834,7 @@ CTaskComplexKillCriminal::CTaskComplexKillCriminal(int ped, int flag) : CTaskCom
 }
 
 // 0x6b97e0
-CTaskComplexCopInCar::CTaskComplexCopInCar(int a, CPed* b, int c, unsigned char d) : CTaskComplex() {
+CTaskComplexCopInCar::CTaskComplexCopInCar(CVehicle* a, CPed* b, int c, unsigned char d) : CTaskComplex() {
     field_c = a;
     m_Cop = (CPed*)(intptr_t)(intptr_t)b;
     m_Suspect = (CPed*)(intptr_t)c;
@@ -867,9 +867,9 @@ bool CTaskComplexCopInCar::MakeAbortable(CPed* a1, int a2, CEvent* a3) {
         // type 9 is CEventDamage (its GetEventType): +0x40 = response.field_8, +0xc = m_bAddToEventGroup
         if (a3->GetEventType() == 9 && ((CEventDamage*)a3)->response.field_8 != 0 &&
             ((CEventDamage*)a3)->m_bAddToEventGroup != 0 && (a1->m_nPedFlags & 0x100) != 0 &&
-            ((intptr_t)(a1)->m_pVehicle) == field_c && field_c != 0 &&
-            ((CVehicle*)field_c)->IsDriver(a1)) {
-            CVehicle* veh = (CVehicle*)field_c;
+            (a1)->m_pVehicle == field_c && field_c != 0 &&
+            field_c->IsDriver(a1)) {
+            CVehicle* veh = field_c;
             veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
             veh->m_autoPilot.m_nCarMission = 0;
             veh->m_autoPilot.m_nCruiseSpeed = 0;

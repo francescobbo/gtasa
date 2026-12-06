@@ -343,11 +343,11 @@ void Func_442910(CEntryExit* entryExit) {
     }
     if (g_9e22ac == 0) {
         g_9e22a0 = 0;
-        float pos[3];
-        FindPlayerCoors_560ce0(pos, 0);
-        g_9e22e0 = pos[0];
-        g_9e22e4 = pos[1];
-        g_9e22e8 = pos[2];
+        CVector pos;
+        FindPlayerCoors_560ce0(&pos, 0);
+        g_9e22e0 = pos.x;
+        g_9e22e4 = pos.y;
+        g_9e22e8 = pos.z;
         g_9e229c = entryExit;
         g_9e2298 = 0;
         g_9e2211 = 1;

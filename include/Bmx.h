@@ -8,8 +8,8 @@ public:
     ~CBmx();
     void ProcessControl();
     void PreRender(); // 0x6ef610
-    void BlowUpCar(int a0, int a1);
-    bool SetUpWheelColModel(int a0);
+    void BlowUpCar(CEntity* damager, bool noEffect);
+    bool SetUpWheelColModel(CColModel* colModel);
     bool BurstTyre(int a0, int a1);
     void ProcessDrivingAnims(CPed* a0, int a1); // 0x6ee880
     float FindWheelWidth(int a0);

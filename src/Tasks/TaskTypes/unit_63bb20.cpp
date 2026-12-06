@@ -201,7 +201,7 @@ long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
             return (long double)(local_8 * (float)1.5);
         }
         if (iVar2 == 0) {
-            local_8 = ((CPedStat*)param_2->m_pedStats)->m_fAttackStrength * local_8;
+            local_8 = param_2->m_pedStats->m_fAttackStrength * local_8;
         }
         return (long double)local_8;
     }

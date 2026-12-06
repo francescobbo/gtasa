@@ -34,7 +34,7 @@ public:
     virtual void ProcessControlInputs(int a0);                                         // 0x6dbd20
     virtual void GetComponentWorldPosition(int component, CVector* out);               // 0x6cfe00
     virtual bool IsComponentPresent(int a0);                                           // 0x6cfe40
-    virtual void OpenDoor(int a0, int a1, int a2, float a3, int a4);                   // 0x6d4a20
+    virtual void OpenDoor(CPed* ped, int component, int door, float openRatio, bool playSound);                   // 0x6d4a20
     virtual float GetDooorAngleOpenRatioU32(int a0);                                   // 0x6d41c0
     virtual float GetDooorAngleOpenRatio(int a0);                                      // 0x6cfe60
     virtual bool IsDoorReadyU32(int a0);                                               // 0x6d4270
@@ -47,13 +47,13 @@ public:
     virtual bool IsDoorMissing(int a0);                                                // 0x6cff20
     virtual bool IsOpenTopCar();                                                       // 0x6cff40
     virtual void RemoveRefsToVehicle(int a0);                                          // 0x6d0c80
-    virtual void BlowUpCar(int a0, int a1);                                            // 0x6e1e50
+    virtual void BlowUpCar(CEntity* damager, bool noEffect);                                            // 0x6e1e50
     virtual void BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3);            // 0x6e22a0
-    virtual bool SetUpWheelColModel(int a0);                                           // 0x6d0cd0
+    virtual bool SetUpWheelColModel(CColModel* colModel);                                           // 0x6d0cd0
     virtual bool BurstTyre(int a0, int a1);                                            // 0x6d0f80
     virtual bool IsRoomForPedToLeaveCar(int a0, int a1);                               // 0x6d15d0
     virtual void SetupSuspensionLines();                                               // 0x6d44d0
-    virtual CVector* AddMovingCollisionSpeed(CVector* a0, int a1);                          // 0x6cfae0
+    virtual CVector* AddMovingCollisionSpeed(CVector* out, CVector* point);                          // 0x6cfae0
     virtual void Fix();                                                                // 0x6d1140
     virtual void SetupDamageAfterLoad();                                               // 0x6e2570
     virtual void DoBurstAndSoftGroundRatios();                                         // 0x6d2550

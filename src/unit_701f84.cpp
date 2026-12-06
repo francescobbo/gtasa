@@ -43,7 +43,7 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
 void* VehicleNew(unsigned size);                                                                        // 0x71d270
 void JoinCarWithRoadSystem(CVehicle* v);            // 0x4314d0
 void WorldAdd(CEntity* e);                        // 0x57c410
-float* FindPlayerCoors_560ce0(float* out, int n); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int n); // 0x560ce0
 char* Func_57ff10_702(CVector a, CVector b);      // 0x57ff10
 char* Func_580060_702(CVector a, CVector b);      // 0x580060
 void SetModelIsDeletable_40a060(int id); // 0x40a060
@@ -71,21 +71,21 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
     float base = military ? g_8a36c8 : g_8a2454;
     for (int i = 0; i < 500; i += 10) {
         float t = (float)((double)(rand() % 360) * g_8a1fa8 / g_8a2b68);
-        float buf1[3];
-        float* src = FindPlayerCoors_560ce0(buf1, -1);
-        p[0] = src[0];
-        p[1] = src[1];
-        p[2] = src[2];
+        CVector buf1;
+        CVector* src = FindPlayerCoors_560ce0(&buf1, -1);
+        p[0] = src->x;
+        p[1] = src->y;
+        p[2] = src->z;
         *speed = (float)(rand() & 0xf) + base + (float)i;
         p[0] += (float)cos(t) * scale; // _CIcos
         float t2 = (float)sin(t);      // _CIsin
         p[1] += t2 * scale;
         p[2] += *speed;
-        float buf2[3];
-        src = FindPlayerCoors_560ce0(buf2, -1);
-        q[0] = src[0];
-        q[1] = src[1];
-        q[2] = src[2];
+        CVector buf2;
+        src = FindPlayerCoors_560ce0(&buf2, -1);
+        q[0] = src->x;
+        q[1] = src->y;
+        q[2] = src->z;
         float t3 = (float)((double)(rand() & 0x1f) + g_8a1d50);
         float o0 = t3 * gCamFront_bfcdcc.x;
         float o1 = gCamFront_bfcdcc.y * t3;
@@ -143,12 +143,12 @@ static void CreateAircraft_702() {
         ((CVehicle*)h)->Func_41cc90(1);
         int r = rand() % 2;
         if (r == 0) {
-            float pp[3];
-            float* q = FindPlayerCoors_560ce0(pp, -1);
+            CVector pp;
+            CVector* q = FindPlayerCoors_560ce0(&pp, -1);
             CVector qv;
-            qv.x = q[0];
-            qv.y = q[1];
-            qv.z = q[2];
+            qv.x = q->x;
+            qv.y = q->y;
+            qv.z = q->z;
             CEntity* t = (CEntity*)Func_57ff10_702(EntPos_702(h), qv);
             if (t) {
                 h->m_autoPilot.m_TargetEntity = t;
@@ -158,12 +158,12 @@ static void CreateAircraft_702() {
                 h->m_autoPilot.m_nCarCtrlFlags |= 0xa0;
             }
         } else if (r == 1) {
-            float pp[3];
-            float* q = FindPlayerCoors_560ce0(pp, -1);
+            CVector pp;
+            CVector* q = FindPlayerCoors_560ce0(&pp, -1);
             CVector qv;
-            qv.x = q[0];
-            qv.y = q[1];
-            qv.z = q[2];
+            qv.x = q->x;
+            qv.y = q->y;
+            qv.z = q->z;
             CEntity* t = (CEntity*)(Func_580060_702(EntPos_702(h), qv));
             if (t) {
                 h->m_autoPilot.m_nCarMission = 0x27;

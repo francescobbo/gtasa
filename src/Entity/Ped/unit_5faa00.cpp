@@ -83,7 +83,7 @@ void Func_5fac50() {
 }
 
 // 0x5fac60
-void CPed::Func_5fac60(int a0) { m_pedStats = (char*)(gPedStats_c98f84 + a0); } // CPed::m_pedStats still points at raw bytes
+void CPed::Func_5fac60(int a0) { m_pedStats = gPedStats_c98f84 + a0; }
 
 // 0x5fac90
 void CPed::DeleteRwObject() { CPhysical::DeleteRwObject(); }
@@ -355,11 +355,11 @@ bool CPed::IsPlayer() {
 }
 
 // 0x5fba40
-void CPed::ResetTurnSpeed() { m_fHeadingChangeRate = *(float*)(m_pedStats + 0x20); }
+void CPed::ResetTurnSpeed() { m_fHeadingChangeRate = m_pedStats->m_fHeadingChangeRate; }
 
 // 0x5fba50
 CPed* Func_5fba50(int a0, CPed* p1) {
-    p1->m_fHeadingChangeRate = *(float*)(p1->m_pedStats + 0x20);
+    p1->m_fHeadingChangeRate = p1->m_pedStats->m_fHeadingChangeRate;
     return p1;
 }
 
@@ -373,7 +373,7 @@ void CPed::ReloadModel() {
     if (m_pedState != 0x32)
         m_pedState = 1;
     WorldAdd(this);
-    m_fHeadingChangeRate = ((CPedStat*)m_pedStats)->m_fHeadingChangeRate;
+    m_fHeadingChangeRate = m_pedStats->m_fHeadingChangeRate;
 }
 
 // a task's target: +8 of task 0x133/0x134/0x135, else +0xc of task 0x136 (0 without)

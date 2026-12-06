@@ -102,8 +102,8 @@ static CTask* Task69b_4c6(CPed* me, CPed* other, CTask* simplest) {
 }
 // stats (+0x59c, value +0x2c) decide: true = the 0x6a3e40 response
 static bool StatsPick_4c6(CPed* me, CPed* other) {
-    float m = *(float*)(me->m_pedStats + 0x2c);
-    float o = *(float*)(other->m_pedStats + 0x2c);
+    float m = me->m_pedStats->m_fDefendWeakness;
+    float o = other->m_pedStats->m_fDefendWeakness;
     if (1.5f < m && o > 1.5f)
         return o < m;
     return !(m <= 1.5f);

@@ -11,16 +11,16 @@ public:
     ~CPlane();                        // 0x6fde50
     virtual void ProcessControl();    // 0x6fdf40 (slot 10)
     virtual void PreRender();         // 0x6fe1c0 (slot 17)
-    bool SetUpWheelColModel(int a0);
+    bool SetUpWheelColModel(CColModel* colModel);
     bool BurstTyre(int a0, int a1);
     void SetupDamageAfterLoad();
-    virtual void BlowUpCar(int param_2, int); // 0x701bb0 (slot 41)
+    virtual void BlowUpCar(CEntity* damager, bool noEffect); // 0x701bb0 (slot 41)
     virtual void ProcessControlInputs(int a0);                                  // 0x6ffb80 (slot 24)
     virtual void Vfunc68();                                                     // 0x700590 (slot 68)
     virtual void VehicleDamage(float impulse, unsigned short piece, CEntity* damager, CVector* position, CVector* normal, int weapon); // 0x701310 (slot 56)
     void Render();
     void Fix();                                              // 0x6ff950 (vtable slot 50; the CAutomobile one is 0x6d1140)
-    void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6ffa40 (slot 27: calls CAutomobile's 0x6d4a20)
+    void OpenDoor(CPed* ped, int component, int door, float openRatio, bool playSound); // 0x6ffa40 (slot 27: calls CAutomobile's 0x6d4a20)
     void IsAlreadyFlying();                                      // 0x6ff930 (sets field_9c0 = gTimeMs - 20000) (gta-reversed, by behaviour)
     void SetGearUp();                                      // 0x6ff9d0 (landing gear up; wheel bytes; m_airResistance from the handling) (gta-reversed, by behaviour)
     void SetGearDown();                                      // 0x6ffa10 (landing gear down; the same as 0x6ff9d0 with 0) (gta-reversed, by behaviour)

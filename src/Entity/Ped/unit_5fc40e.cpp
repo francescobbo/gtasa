@@ -255,7 +255,7 @@ void CPed::SetPedDefaultDecisionMaker() {
     int param_1 = (intptr_t)this;
     if ((this->m_pedType != 0) && (this->m_pedType != 1)) {
         if (this->m_createdBy != '\x02') {
-            this->m_intelligence->SetPedDecisionMakerType((int)((int)*(char*)(this->m_pedStats + 0x32)));
+            this->m_intelligence->SetPedDecisionMakerType((int)(signed char)this->m_pedStats->m_nDefaultDecisionMaker);
             return;
         }
         this->m_intelligence->SetPedDecisionMakerType((int)(-1));

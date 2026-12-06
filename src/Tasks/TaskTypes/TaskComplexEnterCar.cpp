@@ -10,6 +10,7 @@
 #include "Entity.h"
 #include "Vehicle.h"
 #include "PedGroup.h"
+#include "ColModel.h"
 #include "events/EventClasses.h"
 
 // 0x65da60
@@ -90,7 +91,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     float side = d.y * right->right.y + d.x * right->right.x + d.z * right->right.z;
     a = atan2(side, dist);
     a *= 0.7f;
-    if (-((CVector*)((CEntity*)veh)->GetColModel())->y > dist) {
+    if (-((CEntity*)veh)->GetColModel()->m_vecMin.y > dist) {
         if (a > 0.0f)
             a = gEnterCarCamAngle_8b96f0;
         else

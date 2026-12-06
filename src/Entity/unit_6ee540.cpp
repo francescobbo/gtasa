@@ -27,7 +27,7 @@ CBmx::~CBmx() {
 // 0x6ef2d0 target: ??_GCBmx@@UAEPAXI@Z
 
 // 0x6ee6b0
-bool CBmx::SetUpWheelColModel(int a0) { return false; }
+bool CBmx::SetUpWheelColModel(CColModel* colModel) { return false; }
 
 // 0x6ee6c0
 bool CBmx::BurstTyre(int a0, int a1) { return false; }
@@ -36,7 +36,7 @@ bool CBmx::BurstTyre(int a0, int a1) { return false; }
 float CBmx::FindWheelWidth(int a0) { return 0.07f; }
 
 // 0x6ef2c0
-void CBmx::BlowUpCar(int a0, int a1) {}
+void CBmx::BlowUpCar(CEntity* damager, bool noEffect) {}
 
 // 0x6ef240
 void CBmx::GetFrameOffset(float* a0, float* a1) {
@@ -409,7 +409,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0
 // 0x6ef610
 void CBmx::PreRender() {
     CVehicle::PreRender();
-    CColModel* colModel = (CColModel*)(GetColModel());
+    CColModel* colModel = (GetColModel());
     CColData* colData = colModel->m_pColData;
     float* suspension = &this->m_suspensionCompression[0];
     float* contact = &this->m_previousCompression[0];
@@ -452,7 +452,7 @@ void CBmx::PreRender() {
             if (flags[2])
                 effects += 2;
             CColPoint* point = &m_wheelColPoints[ray];
-            float offset = (float)(((CColModel*)GetColModel())->m_vecMin.z * (double)0.8f * sinf(lean));
+            float offset = (float)(GetColModel()->m_vecMin.z * (double)0.8f * sinf(lean));
             CVector position = *(CVector*)point + offset * m_matrix->right;
             this->Func_718b30(m_wheelState[wheel], m_wheelStatus[wheel],
                                   contact[ray], speed, ((void*)point), &position, lean > 0.0f ? -1.0f : 1.0f,

@@ -3790,7 +3790,7 @@ extern int gSavedWeaponAmmo_c4ed70[];          // 0xc4ed70
 extern unsigned char g_95c8a6[];               // 0x95c8a6 (+0x14 per model: flags)
 void SetModelIsDeletable_40a060(int id);       // 0x40a060
 void ClearModelFlag4(int id);                          // 0x40a130
-float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 void StreamZonePeds(CVector* pos);                     // 0x40b0e0
 void SetLoadSceneArg(int a);                           // 0x407cb0
 // ends the cutscene: time cycle back, hidden entities back, effects and objects gone, animations
@@ -3883,8 +3883,8 @@ void Func_5cac20() {
         if (!gScriptModels.Has(gCutModelIds_c50230[i], 2))
             ClearModelFlag4(gCutModelIds_c50230[i]);
     ClearModelFlag4(1);
-    float p[3];
-    StreamZonePeds((CVector*)FindPlayerCoors_560ce0(p, -1));
+    CVector p;
+    StreamZonePeds(FindPlayerCoors_560ce0(&p, -1));
     ResumeCounter();
     SetLoadSceneArg(1);
     (CPad::GetPad(0))->m_JustOutOfFrontEnd = 1;

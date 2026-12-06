@@ -34,6 +34,8 @@
 #include "TaskManager.h"
 #include "Wanted.h"
 #include "PathFind.h"
+#include "PointRoute.h"
+#include "AutoPilot.h"
 #include "CarPathLink.h"
 #include "StoredCar.h"
 #include "PlayerInfo.h"
@@ -70,6 +72,7 @@
 #include "CIntList8.h"
 #include "rw_api.h"
 #include "CPathSearchLink.h"
+#include "RunningScript.h"
 extern int gScreenW, gScreenH;                                                                              // 0xca3db0, 0xca3db4
 // Unit 0x44a000-0x458e20 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): garages
 // (0x44a0c0..0x44bb60), then path nodes (0x451250..0x458de0); likely two or more objects, no boundary found between them.
@@ -875,7 +878,7 @@ void InitGarages() {
 bool CGarage::IsEntityEntirelyInside3D(CEntity* e, float margin) {
     if (!(m_fLeftCoord - margin <= PosOf_44b(e)->x) || !(PosOf_44b(e)->x <= m_fRightCoord + margin) || !(m_fFrontCoord - margin <= PosOf_44b(e)->y) || !(PosOf_44b(e)->y <= m_fBackCoord + margin) || !(m_vPosn.z - margin <= PosOf_44b(e)->z) || !(PosOf_44b(e)->z <= m_fTopZ + margin))
         return false;
-    CColData* data = ((CColModel*)e->GetColModel())->m_pColData;
+    CColData* data = e->GetColModel()->m_pColData;
     if (data)
         for (short i = 0; i < (short)data->m_nNumSpheres; i++) {
             CVector t;
@@ -892,7 +895,7 @@ bool CGarage::IsEntityEntirelyInside3D(CEntity* e, float margin) {
 bool CGarage::IsEntityEntirelyOutside(CEntity* e, float margin) {
     if (m_fLeftCoord - margin < PosOf_44b(e)->x && PosOf_44b(e)->x < m_fRightCoord + margin && m_fFrontCoord - margin < PosOf_44b(e)->y && PosOf_44b(e)->y < m_fBackCoord + margin)
         return false;
-    CColData* data = ((CColModel*)e->GetColModel())->m_pColData;
+    CColData* data = e->GetColModel()->m_pColData;
     if (data)
         for (short i = 0; i < (short)data->m_nNumSpheres; i++) {
             CColSphere* s = data->m_pSpheres;
@@ -921,7 +924,7 @@ bool CGarage::IsEntityTouching3D(CEntity* v) {
     CVector* p = e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
     if (p->x < m_fLeftCoord - r || m_fRightCoord + r < p->x || m_fFrontCoord - r > p->y || m_fBackCoord + r < p->y || m_vPosn.z - r > p->z || p->z > m_fTopZ + r)
         return false;
-    CColData* data = ((CColModel*)v->GetColModel())->m_pColData;
+    CColData* data = v->GetColModel()->m_pColData;
     for (int i = 0; i < data->m_nNumSpheres; i++) {
         CColSphere* s = data->m_pSpheres + i;
         if (!e->m_matrix) {
@@ -940,7 +943,7 @@ bool CGarage::IsEntityTouching3D(CEntity* v) {
 // 0x44c100
 bool CGarage::EntityHasASphereWayOutsideGarage(CEntity* v, float margin) {
     // sic: 0x44c100 matches only with the sphere array walked by byte offset (typed &m_pSpheres[i] loses it)
-    char* data = *(char**)(v->GetColModel() + 0x2c);
+    char* data = (char*)v->GetColModel()->m_pColData;
     for (int i = 0; i < *(short*)data; i++) {
         char* s = *(char**)(data + 8) + i * 0x14;
         CPlaceable* e = v;
@@ -969,7 +972,7 @@ bool CGarage::IsAnyOtherCarTouchingGarage(CPhysical* except) {
         CEntity* v = &p->objects[i];
         if (!v || v == except || ((char)v->m_typeStatus & 0xf8) == 0x28 || !IsEntityTouching3D(v))
             continue;
-        char* data = *(char**)(v->GetColModel() + 0x2c);
+        char* data = (char*)v->GetColModel()->m_pColData;
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
             CVector* sp = (CVector*)(*(char**)(data + 8) + k * 0x14);
@@ -995,7 +998,7 @@ void CGarage::ThrowCarsNearDoorOutOfGarage(CVehicle* except) {
         CVehicle* v = &p->objects[i];
         if (!v || v == except || !IsEntityTouching3D(v))
             continue;
-        CColData* data = ((CColModel*)v->GetColModel())->m_pColData;
+        CColData* data = v->GetColModel()->m_pColData;
         for (int k = 0; k < data->m_nNumSpheres; k++) {
             CVector t;
             CVector* c = MultiplyMatrixWithVector(&t, v->m_matrix, (CVector*)(data->m_pSpheres + k));
@@ -1031,7 +1034,7 @@ bool CGarage::IsAnyCarBlockingDoor() {
         CEntity* v = &p->objects[i];
         if (!v || !IsEntityTouching3D(v))
             continue;
-        CColData* data = ((CColModel*)v->GetColModel())->m_pColData;
+        CColData* data = v->GetColModel()->m_pColData;
         for (int k = 0; k < (short)data->m_nNumSpheres; k++) {
             CVector t;
             CVector* c = MultiplyMatrixWithVector(&t, v->m_matrix, &data->m_pSpheres[k].m_center);
@@ -1268,7 +1271,7 @@ void CGarage::TidyUpGarageClose() {
             continue;
         char out = 0;
         if (m_nDoorState) {
-            CColData* data = ((CColModel*)((CEntity*)v)->GetColModel())->m_pColData;
+            CColData* data = ((CEntity*)v)->GetColModel()->m_pColData;
             CVector t;
             for (int k = 0; k < data->m_nNumSpheres; k++) {
                 CVector* c = MultiplyMatrixWithVector(&t, v->m_matrix, (CVector*)(data->m_pSpheres + k));
@@ -1559,7 +1562,7 @@ bool CGarage::IsGarageEmpty() {
         float r = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphereRadius;
         if (PosOf_44b(v)->x < m_fLeftCoord - r || PosOf_44b(v)->x > r + m_fRightCoord || PosOf_44b(v)->y < m_fFrontCoord - r || PosOf_44b(v)->y > m_fBackCoord + r || PosOf_44b(v)->z < m_vPosn.z - r || PosOf_44b(v)->z > m_fTopZ + r)
             continue;
-        CColData* data = ((CColModel*)v->GetColModel())->m_pColData;
+        CColData* data = v->GetColModel()->m_pColData;
         for (int k = 0; k < (short)data->m_nNumSpheres; k++) {
             CColSphere* s = &data->m_pSpheres[k];
             CPlaceable* e = (CPlaceable*)v;
@@ -2327,10 +2330,8 @@ void COnscreenTimer::Init() {
 }
 
 extern float gTimeStep;            // 0xc0fd50
-extern char gScriptSpace_ac12d0[]; // 0xac12d0: script globals (the timer's variable at offset +0)
 // an on-screen script timer (+0 variable offset, +0x39 counts down, +0x3c beep below n seconds, +0x151
 // paused): the variable moves by the frame time in ms; a countdown stops at 0 and beeps near its end
-extern char gScriptSpace_4503[]; // 0xac12d0
 // the on-screen timer / counters: the timer's text ("mm:ss" of its script variable +0, text +0xe,
 // shown +0x38) and 4 counters (0x44 each from +0x40: variable +0, second variable +4, type +0x12, text
 // +0x14, shown +0x3e); +0x150 something is shown
@@ -2343,7 +2344,7 @@ void COnscreenTimer::ProcessForDisplay() {
     m_bDisplay = 0;
     m_Clock.m_bEnabled = 0;
     if (m_Clock.m_nVarId) {
-        int ms = *(int*)(gScriptSpace_4503 + m_Clock.m_nVarId);
+        int ms = *(int*)(gScriptSpace + m_Clock.m_nVarId);
         int s = ms / 1000;
         sprintf(m_Clock.m_szDisplayedText, "%02d:%02d", s / 60 % 100, s % 60);
         m_Clock.m_bEnabled = 1;
@@ -2354,11 +2355,11 @@ void COnscreenTimer::ProcessForDisplay() {
         c->m_bEnabled = 0;
         if (!c->m_nVarId)
             continue;
-        int v = *(int*)(gScriptSpace_4503 + c->m_nVarId);
+        int v = *(int*)(gScriptSpace + c->m_nVarId);
         v = v < 0 ? 0 : v;
         int type = c->m_nType;
         if (type == 2)
-            max = *(int*)(gScriptSpace_4503 + c->m_nMaxVarValue);
+            max = *(int*)(gScriptSpace + c->m_nMaxVarValue);
         switch (type) {
             case 0:
             case 1:
@@ -2380,16 +2381,16 @@ void COnscreenTimer::Process() {
     int off = m_Clock.m_nVarId;
     if (!off)
         return;
-    int old = *(int*)(gScriptSpace_ac12d0 + off);
+    int old = *(int*)(gScriptSpace + off);
     int dt = (int)(gTimeStep / 50.0 * 1000.0);
     unsigned secs = old / 1000;
     if (!m_Clock.m_nTimerDirection) {
-        *(int*)(gScriptSpace_ac12d0 + off) = old + dt;
+        *(int*)(gScriptSpace + off) = old + dt;
         return;
     }
-    *(int*)(gScriptSpace_ac12d0 + off) = old - dt;
-    if (*(int*)(gScriptSpace_ac12d0 + m_Clock.m_nVarId) < 0) {
-        *(int*)(gScriptSpace_ac12d0 + m_Clock.m_nVarId) = 0;
+    *(int*)(gScriptSpace + off) = old - dt;
+    if (*(int*)(gScriptSpace + m_Clock.m_nVarId) < 0) {
+        *(int*)(gScriptSpace + m_Clock.m_nVarId) = 0;
         m_Clock.m_nVarId = 0;
         m_Clock.m_szDescriptionTextKey[0] = 0;
         m_Clock.m_bEnabled = 0;
@@ -2760,7 +2761,7 @@ bool CPathFind::ArePathsLoaded(float minX, float maxX, float minY, float maxY) {
 }
 
 extern CPathNode* gPathNodes[];            // 0x9e7294
-extern unsigned* gPathLinks[];          // 0x9e74d4
+extern CAutoPilotNodeAddress* gPathLinks[];          // 0x9e74d4
 extern unsigned short* gPathCarLinks[]; // 0x9e7834
 
 static bool HasTrafficLightOnPathLink_450(unsigned from, unsigned to) {
@@ -2770,7 +2771,7 @@ static bool HasTrafficLightOnPathLink_450(unsigned from, unsigned to) {
     int linkCount = node->m_nNumLinks;
     for (int i = 0; i < linkCount; ++i) {
         int link = firstLink + i;
-        if (gPathLinks[area][link] == to) {
+        if (gPathLinks[area][link].Raw() == to) {
             unsigned carLink = gPathCarLinks[area][link];
             unsigned carArea = carLink >> 10;
             if (gPathNodes[carArea] && (gCarPathLinks[carArea][carLink & 0x3ff].flags & 3))
@@ -2883,16 +2884,16 @@ void CPathFind::Func_451fa0() {
 }
 
 // 0x451fb0
-void CPathFind::TrimRouteStart(CVector position, unsigned* route, short* count) {
+void CPathFind::TrimRouteStart(CVector position, CAutoPilotNodeAddress* route, short* count) {
     if (*count < 2)
         return;
     CPathNode** areas = m_pPathNodes;
-    if (!areas[route[0] & 0xffff])
+    if (!areas[route[0].m_wAreaId])
         return;
-    if (!areas[route[1] & 0xffff])
+    if (!areas[route[1].m_wAreaId])
         return;
-    CPathNode* first = areas[route[0] & 0xffff] + (route[0] >> 16);
-    CPathNode* second = areas[route[1] & 0xffff] + (route[1] >> 16);
+    CPathNode* first = areas[route[0].m_wAreaId] + route[0].m_wNodeId;
+    CPathNode* second = areas[route[1].m_wAreaId] + route[1].m_wNodeId;
     float by = (float)(second->field_a * 0.125) - position.y;
     float ay = (float)(first->field_a * 0.125) - position.y;
     float bx = (float)(second->field_8 * 0.125) - position.x;
@@ -3392,7 +3393,7 @@ static CNodeAddress AddrOf_44a(const CPathNode* n) { // the node's own address (
 // a node, anyDir allows links whose +0x18 bit 7 differs
 
 // 0x455230
-void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes,
+void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, CAutoPilotNodeAddress* outNodes,
                              short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode,
                              float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water) {
     CPathNode** nodes = m_pPathNodes;
@@ -3501,7 +3502,7 @@ void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, uns
                         if (outDist)
                             *outDist = (float)target->m_totalDistFromOrigin;
                         if (outNodes)
-                            outNodes[(*outCount)++] = (unsigned short)target->field_12 | ((unsigned short)target->field_14 << 16);
+                            outNodes[(*outCount)++].SetRaw((unsigned short)target->field_12 | ((unsigned short)target->field_14 << 16));
                         CPathNode* t = target;
                         while (*outCount < maxNodes && t != start) {
                             for (int k = 0; k < t->m_nNumLinks; k++) {
@@ -3512,7 +3513,7 @@ void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, uns
                                     continue;
                                 CPathNode* o = nodes[la & 0xffff] + (la >> 16);
                                 if (t->m_totalDistFromOrigin - ((unsigned char*)m_pLinkLengths[area])[li] == o->m_totalDistFromOrigin) {
-                                    outNodes[(*outCount)++] = (unsigned short)o->field_12 | ((unsigned short)o->field_14 << 16);
+                                    outNodes[(*outCount)++].SetRaw((unsigned short)o->field_12 | ((unsigned short)o->field_14 << 16));
                                     t = o;
                                     break;
                                 }
@@ -3714,16 +3715,16 @@ void CPathFind::SwitchOffNodeAndNeighbours(CPathNode* node, CPathNode** next1, C
 
 // a route (count, then up to 8 nodes) from a to b over nodes of the type
 // 0x4564e0
-void CPathFind::ComputeRoute(int type, CVector* a, CVector* b, CNodeAddress* aNode, int* route) {
-    unsigned n[8];
+void CPathFind::ComputeRoute(int type, CVector* a, CVector* b, CNodeAddress* aNode, CNodeRoute* route) {
+    CAutoPilotNodeAddress n[8];
     for (int i = 0; i < 8; i++)
-        *(unsigned short*)&n[i] = 0xffff;
+        n[i].m_wAreaId = 0xffff;
     short cnt = 0;
     DoPathSearch(type, *a, aNode->Raw(), *b, n, &cnt, 8, 0, 999999.875f, 0, 999999.875f, 0, gForbiddenNode, 0, 0);
-    route[0] = 0;
+    route->count = 0;
     for (int i = 0; i < cnt; i++)
-        if (route[0] < 8)
-            route[++route[0]] = n[i];
+        if (route->count < 8)
+            route->nodes[route->count++] = n[i].Raw();
 }
 
 // the nodes of the area (vehicle nodes or the rest) inside the box are switched on / off (bit 5 of +0x18
@@ -4192,7 +4193,7 @@ bool CPathFind::Func_450bf0(CPathNode* node, CPathNode* other) {
     CPathNode* iVar1;
     unsigned int uVar2;
     int iVar3;
-    unsigned int* puVar4;
+    CAutoPilotNodeAddress* puVar4;
     CPathNode* local_8;
     int n;
 
@@ -4203,9 +4204,9 @@ bool CPathFind::Func_450bf0(CPathNode* node, CPathNode* other) {
         if (iVar3 < n) {
             puVar4 = gPathLinks[(unsigned short)param_2->field_12] + param_2->field_10;
             do {
-                uVar2 = *puVar4 & 0xffff;
+                uVar2 = puVar4->m_wAreaId;
                 if (((((param_1->m_pPathNodes[uVar2] != 0) &&
-                      (iVar1 = param_1->m_pPathNodes[uVar2] + (*puVar4 >> 0x10), iVar1 != 0)) &&
+                      (iVar1 = param_1->m_pPathNodes[uVar2] + puVar4->m_wNodeId, iVar1 != 0)) &&
                      (iVar1 != param_3)) &&
                     (iVar1->f1a_hi == 0 || (10 < iVar1->f1a_hi)))) {
                     if (local_8 != 0) {
@@ -4661,7 +4662,6 @@ void CPhoneBoothList::Func_458560() {
 }
 
 extern float gD44a_8a1e10;            // 0x8a1e10
-extern char gD44a_ac12d0[];           // 0xac12d0
 extern float gD44a_c0fd50;            // 0xc0fd50
 extern double gD44a_8a1d38;           // 0x8a1d38
 extern double gD44a_8a1ee0;           // 0x8a1ee0
@@ -4902,12 +4902,12 @@ void Func_44d740(CVehicle* param_1) {
 
 // 0x450200
 void COnscreenCounterEntry::ProcessForDisplayCounter(unsigned int param_2) {
-    int val = *(int*)(gD44a_ac12d0 + m_nVarId);
+    int val = *(int*)(gScriptSpace + m_nVarId);
     unsigned int uVar1 = (val < 0) ? 0u : (unsigned int)val;
     unsigned short hw = (unsigned short)param_2;
     unsigned int uVar2;
     if (hw == 2) {
-        uVar2 = *(unsigned int*)(gD44a_ac12d0 + m_nMaxVarValue);
+        uVar2 = *(unsigned int*)(gScriptSpace + m_nMaxVarValue);
     } else {
         uVar2 = param_2;
     }
@@ -4924,14 +4924,14 @@ void COnscreenCounterEntry::ProcessForDisplayCounter(unsigned int param_2) {
 void COnscreenTimerEntry::Process() {
     int iVar1 = m_nVarId;
     if (iVar1 != 0) {
-        int iVar2 = *(int*)(gD44a_ac12d0 + iVar1);
+        int iVar2 = *(int*)(gScriptSpace + iVar1);
         int local_10 = (int)(long long)(gD44a_c0fd50 / gD44a_8a1d38 * gD44a_8a1ee0);
         if (m_nTimerDirection == '\0') {
-            *(int*)(gD44a_ac12d0 + iVar1) = iVar2 + local_10;
+            *(int*)(gScriptSpace + iVar1) = iVar2 + local_10;
         } else {
-            *(int*)(gD44a_ac12d0 + iVar1) = iVar2 - local_10;
-            if (*(int*)(gD44a_ac12d0 + m_nVarId) < 0) {
-                *(unsigned int*)(gD44a_ac12d0 + m_nVarId) = 0;
+            *(int*)(gScriptSpace + iVar1) = iVar2 - local_10;
+            if (*(int*)(gScriptSpace + m_nVarId) < 0) {
+                *(unsigned int*)(gScriptSpace + m_nVarId) = 0;
                 m_nVarId = 0;
                 this->m_szDescriptionTextKey[0] = 0;
                 this->m_szDisplayedText[0] = 0;
@@ -5527,15 +5527,15 @@ CVector* CPathFind::NodeCoors_454110(CVector* out, int address, bool* ok) {
 // 0x4542d0
 // The same for the link from node param_3 to node param_4: *param_5 gets the link's heading in degrees; the point is
 // beside the first node (just its position when that has no width).
-float* CPathFind::Func_4542d0(float* param_2, unsigned int param_3, unsigned int param_4, float* param_5, unsigned char* param_6) {
+CVector* CPathFind::Func_4542d0(CVector* param_2, unsigned int param_3, unsigned int param_4, float* param_5, unsigned char* param_6) {
     CPathFind* pf = this;
     if ((unsigned short)param_3 == 0xffff || (unsigned short)param_4 == 0xffff ||
         (intptr_t)pf->m_pPathNodes[(param_3 & 0xffff)] == 0 || (intptr_t)pf->m_pPathNodes[(param_4 & 0xffff)] == 0) {
         if (param_6 != 0)
             *param_6 = 0;
-        param_2[0] = 0.0f;
-        param_2[1] = 0.0f;
-        param_2[2] = 0.0f;
+        param_2->x = 0.0f;
+        param_2->y = 0.0f;
+        param_2->z = 0.0f;
         return param_2;
     }
     if (param_6 != 0)
@@ -5548,7 +5548,7 @@ float* CPathFind::Func_4542d0(float* param_2, unsigned int param_3, unsigned int
     *param_5 = (float)(ang * g_8a2b68 / g_8a1fa8);
     unsigned char width = node1->field_16;
     if (width == 0) {
-        *(CVector*)param_2 = node1->GetPos();
+        *param_2 = node1->GetPos();
         return param_2;
     }
     CVector n; // sic: the original normalises with an uninitialised z
@@ -5561,9 +5561,9 @@ float* CPathFind::Func_4542d0(float* param_2, unsigned int param_3, unsigned int
     float oy = nx * scale;
     float oz = (float)(scale * g_8a1dd8);
     CVector p = node1->GetPos();
-    param_2[0] = ox + p.x;
-    param_2[1] = p.y + oy;
-    param_2[2] = p.z + oz;
+    param_2->x = ox + p.x;
+    param_2->y = p.y + oy;
+    param_2->z = p.z + oz;
     return param_2;
 }
 
@@ -5639,7 +5639,7 @@ void CPathFind::FindLinkBetweenNodes(unsigned short* param_2, unsigned int param
         ((intptr_t)param_1->m_pPathNodes[w4[0]] != 0)) {
         int iVar3 = 0;
         while (true) {
-            CNodeAddress* psVar1 = (CNodeAddress*)gPathLinks[uVar2] +
+            CAutoPilotNodeAddress* psVar1 = gPathLinks[uVar2] +
                                    (gPathNodes[uVar2][param_3 >> 16].field_10 + iVar3);
             if ((psVar1->m_wAreaId == w4[0]) && (psVar1->m_wNodeId == w4[1])) break;
             iVar3 = iVar3 + 1;
@@ -5819,9 +5819,9 @@ void CPathFind::LoadPathFindData(int area) {
 // 0x456e70
 void Func_456e70(CEntity* param_1, char* param_2, float* param_3) {
     unsigned char local_44[12];
-    float local_1c = ((CColModel*)param_1->GetColModel())->m_vecMax.y + (float)0.30000001192092896;
-    float local_20 = ((CColModel*)param_1->GetColModel())->m_vecMin.y - (float)0.30000001192092896;
-    float local_18 = ((CColModel*)param_1->GetColModel())->m_vecMax.x + (float)0.30000001192092896;
+    float local_1c = param_1->GetColModel()->m_vecMax.y + (float)0.30000001192092896;
+    float local_20 = param_1->GetColModel()->m_vecMin.y - (float)0.30000001192092896;
+    float local_18 = param_1->GetColModel()->m_vecMax.x + (float)0.30000001192092896;
     if ((intptr_t)param_1->m_matrix == 0) {
         ((CPlaceable*)(intptr_t)(intptr_t)param_1)->AllocateMatrix();
         ((CPlaceable*)(intptr_t)(intptr_t)param_1)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)(intptr_t)param_1)->m_matrix);
@@ -5868,11 +5868,11 @@ void Func_457140(CPtrListDouble* param_1, SearchGridCell* param_2, float* param_
         local_10 = local_10->next;
         if ((iVar6->m_ScanCode != gD44a_c100c0) && ((iVar6->m_flags & 1) != 0)) {
             iVar6->m_ScanCode = gD44a_c100c0;
-            CColModel* cm = (CColModel*)iVar6->GetColModel(); // GetColModel returns char* (unit 0x545010)
+            CColModel* cm = iVar6->GetColModel(); 
             float local_24 = cm->m_vecMax.y + g_8a2248;
-            cm = (CColModel*)iVar6->GetColModel();
+            cm = iVar6->GetColModel();
             float local_28 = cm->m_vecMin.y - g_8a2248;
-            cm = (CColModel*)iVar6->GetColModel();
+            cm = iVar6->GetColModel();
             float local_20 = cm->m_vecMax.x + g_8a2248;
             if (((CPlaceable*)iVar6)->m_matrix == 0) {
                 ((CPlaceable*)iVar6)->AllocateMatrix();
@@ -5920,9 +5920,9 @@ void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
     unsigned char local_48[12];
     float local_3c, local_38, local_30, local_2c, local_24, local_20, local_1c, local_14, local_10;
     if ((param_1->m_typeStatus & 7) == 1) {
-        local_20 = ((CColModel*)param_1->GetColModel())->m_vecMax.y + g_8a2248;
-        local_24 = ((CColModel*)param_1->GetColModel())->m_vecMin.y - g_8a2248;
-        local_1c = ((CColModel*)param_1->GetColModel())->m_vecMax.x + g_8a2248;
+        local_20 = param_1->GetColModel()->m_vecMax.y + g_8a2248;
+        local_24 = param_1->GetColModel()->m_vecMin.y - g_8a2248;
+        local_1c = param_1->GetColModel()->m_vecMax.x + g_8a2248;
         if (param_1->m_matrix == 0) {
             param_1->AllocateMatrix();
             param_1->m_placement.UpdateMatrix(param_1->m_matrix);
@@ -6001,11 +6001,11 @@ void Func_457720(CPtrListDouble* param_1, char* param_2, float* param_3) {
         if ((iVar6->m_ScanCode != gD44a_c100c0) && ((iVar6->m_flags & 1) != 0)) {
             iVar6->m_ScanCode = gD44a_c100c0;
             if ((iVar6->m_typeStatus & 7) == 1) {
-                CColModel* cm = (CColModel*)iVar6->GetColModel(); // GetColModel returns char* (unit 0x545010)
+                CColModel* cm = iVar6->GetColModel(); 
                 float local_24 = cm->m_vecMax.y + 0.30000001192092896;
-                cm = (CColModel*)iVar6->GetColModel();
+                cm = iVar6->GetColModel();
                 float local_28 = cm->m_vecMin.y - 0.30000001192092896;
-                cm = (CColModel*)iVar6->GetColModel();
+                cm = iVar6->GetColModel();
                 float local_20 = cm->m_vecMax.x + 0.30000001192092896;
                 if (((CPlaceable*)iVar6)->m_matrix == 0) {
                     ((CPlaceable*)iVar6)->AllocateMatrix();

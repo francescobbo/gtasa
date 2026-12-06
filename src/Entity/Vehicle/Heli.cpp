@@ -47,7 +47,7 @@ extern char g_94b360;  // 0x94b360
 
 void* FindRenderableComponentAtomic(void* a, void* b); // 0x6ce120 (callback for 0x825a10)
 // 0x6f8bd0
-bool CHeli::SetUpWheelColModel(int a0) { return false; }
+bool CHeli::SetUpWheelColModel(CColModel* colModel) { return false; }
 
 // 0x6f8be0
 bool CHeli::BurstTyre(int a0, int a1) { return false; }
@@ -976,12 +976,12 @@ extern char g_c0fee4;                                                           
 extern int g_9e0be8;                                                                                // 0x9e0be8
 extern int g_9e0bec;                                                                                // 0x9e0bec
 bool PlayerNoRain();                                                                               // 0x7608e0
-void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
+void AddExplosion(CEntity* a, CEntity* b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
 
 
 // 0x6fb5d0
 // Draft. Every branch is written from the asm; the float stores are plain.
-void CHeli::BlowUpCar(int a0, int a1) {
+void CHeli::BlowUpCar(CEntity* damager, bool noEffect) {
     CHeli* self = this;
     if (!((char)self->m_vehicleFlagBytes[2] & 0x20)) return;
     if (((char)self->m_typeStatus & 0xf8) != 0) {
@@ -993,7 +993,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
         }
     }
     CPlayerPed* p1 = FindPlayerPed(-1);
-    if (a0 == (intptr_t)p1 || a0 == (intptr_t)FindPlayerVehicle(-1, false)) {
+    if (damager == (CEntity*)p1 || damager == FindPlayerVehicle(-1, false)) {
         CPlayerInfo& player = gPlayerInfos[g_c100bc];
         player.m_nHavocCaused += 0x14;
         player.m_fCurrentChaseValue = (float)(player.m_fCurrentChaseValue + g_8a17c8);
@@ -1049,13 +1049,13 @@ void CHeli::BlowUpCar(int a0, int a1) {
         g_9e0bec--;
     }
     ((CVehicle*)self)->ChangeLawEnforcerState(0);
-    g_bff250.StartFire((CPhysical*)self, (CEntity*)a0, g_8a38d4, 1, 0x1b58, 0);
+    g_bff250.StartFire((CPhysical*)self, damager, g_8a38d4, 1, 0x1b58, 0);
     CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)self, 0);
     short t3 = this->m_modelIndex;
     int type = (t3 == 0x1d1 || t3 == 0x1f5) ? 0xc : 7;
     CVector pos = *p;
-    AddExplosion((int)(intptr_t)self, (int)(intptr_t)a0, type, pos.x, pos.y, pos.z, 0, 1, g_8a1dc8, 0);
-    (void)a1;
+    AddExplosion(self, damager, type, pos.x, pos.y, pos.z, 0, 1, g_8a1dc8, 0);
+    (void)noEffect;
 }
 
 // 0x6fb920

@@ -522,8 +522,8 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* act
             goto done;
         }
         if (theirs != 4) {
-            float mv = ((CPedStat*)me->m_pedStats)->m_fDefendWeakness;
-            float ov = ((CPedStat*)other->m_pedStats)->m_fDefendWeakness;
+            float mv = me->m_pedStats->m_fDefendWeakness;
+            float ov = other->m_pedStats->m_fDefendWeakness;
             bool push;
             if (1.5f < mv && ov > 1.5f)
                 push = ov < mv;
@@ -1074,7 +1074,7 @@ void CEventHandler::ComputeInWaterResponse(CEvent* ev, CTask* active, CTask* sim
 // an interior use-info (+0xc..+0x18)
 // 0x4c4130
 void CEventHandler::ComputeInteriorUseInfoResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    CTask* t = new CTaskInteriorUseInfo((intptr_t)((CEventInteriorUseInfo*)ev)->m_InteriorInfo, (intptr_t)((CEventInteriorUseInfo*)ev)->m_Interior, (int)((CEventInteriorUseInfo*)ev)->m_ActionAnimTime, ((CEventInteriorUseInfo*)ev)->m_LoopAction);
+    CTask* t = new CTaskInteriorUseInfo(((CEventInteriorUseInfo*)ev)->m_InteriorInfo, ((CEventInteriorUseInfo*)ev)->m_Interior, (int)((CEventInteriorUseInfo*)ev)->m_ActionAnimTime, ((CEventInteriorUseInfo*)ev)->m_LoopAction);
     if (t) {
         m_EventResponseTask = t;
         return;

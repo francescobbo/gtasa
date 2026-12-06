@@ -47,7 +47,7 @@ void CVehicle::GetComponentWorldPosition(int component, CVector* out) {}
 bool CVehicle::IsComponentPresent(int a0) { return false; }
 
 // 0x705770
-void CVehicle::BlowUpCar(int a0, int a1) {}
+void CVehicle::BlowUpCar(CEntity* damager, bool noEffect) {}
 
 // 0x7057e0
 void CTrain::PreRender() {
@@ -334,8 +334,8 @@ void* TaskNew(unsigned size);                                                   
 void __fastcall SetTask(CTaskManager* mgr, int, CTask* task, int slot, int b); // 0x6add10 CTaskManager::SetTask (ecx = intelligence + 4)
 
 // 0x7066c0
-void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
-    CEntity* p2 = (CEntity*)(intptr_t)a0;
+void CTrain::OpenDoor(CPed* ped, int component, int slot, float dt, bool playSound) {
+    CEntity* p2 = ped;
     // slot 2 or 3 selects the +0x668 object (index 1 or 2); other slots return
     if (slot != 2 && slot != 3) return;
     int idx = slot - 1;
@@ -634,7 +634,7 @@ extern int gTrainNode_cb91bc;                     // 0xcb91bc
 extern int gLastTrainConfig_cb9204;               // 0xcb9204
 extern short gWeatherRegion;                      // 0xd0d064
 extern int gTrainModels_94b528[][16];             // 0x94b528 (0-terminated model lists, one per config)
-float* FindPlayerCoors_560ce0(float* out, int n); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int n); // 0x560ce0
 void WorldRemove(class CEntity* e);                    // 0x57c480
 void RequestModel_408b00(int id, int flags);      // 0x408b00
 void SetModelIsDeletable_40a060(int id);          // 0x40a060
@@ -785,10 +785,10 @@ void TrainGeneration() {
     if (gTimeMs / 3000 != gPrevTimeInMs / 3000) {
         gNearStation_cb9208 = 0;
         for (int i = 0; i < 6; i++) {
-            float pp[3];
-            float* q = FindPlayerCoors_560ce0(pp, -1);
-            float dx = gTrainStations_94b940[i].x - q[0];
-            float dy = gTrainStations_94b940[i].y - q[1];
+            CVector pp;
+            CVector* q = FindPlayerCoors_560ce0(&pp, -1);
+            float dx = gTrainStations_94b940[i].x - q->x;
+            float dy = gTrainStations_94b940[i].y - q->y;
             float d = sqrtf(dx * dx + dy * dy);
             if (d < 60.0)
                 gNearStation_cb9208 = 1;
@@ -887,14 +887,14 @@ void TrainGeneration() {
     float d = NodeDist2D_707(gTrainTrack_cb91b0, gTrainNode_cb91bc, pl);
     bool walk = range > d;
     if (walk) {
-        float pp[3];
-        if (!(np.z + 6.0 > FindPlayerCoors_560ce0(pp, -1)[2])) {
-            float qq[3];
-            float* q = FindPlayerCoors_560ce0(qq, -1);
+        CVector pp;
+        if (!(np.z + 6.0 > FindPlayerCoors_560ce0(&pp, -1)->z)) {
+            CVector qq;
+            CVector* q = FindPlayerCoors_560ce0(&qq, -1);
             CVector qv;
-            qv.x = q[0];
-            qv.y = q[1];
-            qv.z = q[2];
+            qv.x = q->x;
+            qv.y = q->y;
+            qv.z = q->z;
             if (!(CullZoneAttribs(qv) & 0x880) && (CullZoneAttribs(np) & 0x800))
                 walk = false;
         }

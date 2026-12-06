@@ -1084,8 +1084,8 @@ void CTaskSimpleEvasiveDive::Func_67c9a0(CPed* p) {
     if (m_ToEvade && ped->m_pedType == 6) {
         CPed* driver = m_ToEvade->m_driver;
         if (driver && driver->IsPlayer()) {
-            FindPlayerWanted(-1)->Func_57b540(8, (int*)ped->GetPosition(), (int)(intptr_t)ped, false);
-            FindPlayerWanted(-1)->Func_57b540(9, (int*)ped->GetPosition(), (int)(intptr_t)ped, false);
+            FindPlayerWanted(-1)->Func_57b540(8, ped->GetPosition(), ped, false);
+            FindPlayerWanted(-1)->Func_57b540(9, ped->GetPosition(), ped, false);
         }
     }
 }

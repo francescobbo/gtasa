@@ -300,14 +300,14 @@ void CPedModelInfo::IncrementVoice() {
 }
 
 // 0x4d1550
-void CPedModelInfo::SetClump(int a0) {
+void CPedModelInfo::SetClump(RpClump* a0) {
     CClumpModelInfo::SetClump(a0);
     CClumpModelInfo::SetFrameIds((void*)(intptr_t)g_lit_916250);
     if (!m_pHitColModel) {
-        CreateHitColModelSkinned((void*)(intptr_t)a0);
+        CreateHitColModelSkinned(a0);
     }
     RpClumpForAllAtomics((RpClump *)((intptr_t)m_pRwObject), (RpAtomicCallBack)((intptr_t)Fn_lit), (void *)((intptr_t)Fn_lit_767db0));
-    GetAnimHierarchyFromClump(a0);
+    GetAnimHierarchyFromClump((intptr_t)a0);
 }
 
 // 0x4cf570
@@ -617,7 +617,7 @@ int Func_4cef70(int a0);                                                        
 // takes the clump: 2d effect count follows its effect atomic, model info / txd / anim block refs,
 // atomic setup; skinned peds get one hierarchy (bounding sphere * 1.2, bone weights normalised)
 // 0x4cefb0
-void CClumpModelInfo::SetClump(int clumpArg) {
+void CClumpModelInfo::SetClump(RpClump* clumpArg) {
     char*& clump = this->m_pRwObject;
     RpAtomic* a;
     if (clump && (a = GetFirstAtomic_7616f0((RpClump*)clump)) != 0) {
@@ -625,7 +625,7 @@ void CClumpModelInfo::SetClump(int clumpArg) {
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     clump = (char*)clumpArg;
-    if (clumpArg && (a = GetFirstAtomic_7616f0((RpClump*)clumpArg)) != 0) {
+    if (clumpArg && (a = GetFirstAtomic_7616f0(clumpArg)) != 0) {
         int* fx = *(int**)(g_cc60d0 + (intptr_t)a->geometry);
         m_n2dfxCount += fx ? (char)*fx : 0;
     }
@@ -633,20 +633,20 @@ void CClumpModelInfo::SetClump(int clumpArg) {
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
         CAnimManager::AddAnimBlockRef(GetAnimFileIndex());
-    RpClumpForAllAtomics((RpClump *)((void*)clumpArg), (RpAtomicCallBack)((void* (*)(char*, void*))Func_4cef70), this);
-    a = (RpAtomic*)GetFirstAtomic((void*)clumpArg);
+    RpClumpForAllAtomics(clumpArg, (RpAtomicCallBack)((void* (*)(char*, void*))Func_4cef70), this);
+    a = (RpAtomic*)GetFirstAtomic(clumpArg);
     if (!a || !RpSkinGeometryGetSkin(a->geometry))
         return;
     if (this->m_nFlags & 0x200) {
-        RpClumpForAllAtomics((RpClump *)((void*)clumpArg), (RpAtomicCallBack)SetAtomicHierarchyCB_4cef30, 0);
+        RpClumpForAllAtomics(clumpArg, (RpAtomicCallBack)SetAtomicHierarchyCB_4cef30, 0);
         return;
     }
-    RpGeometry* geo = ((RpAtomic*)GetFirstAtomic((void*)clumpArg))->geometry;
+    RpGeometry* geo = ((RpAtomic*)GetFirstAtomic(clumpArg))->geometry;
     RpMorphTarget* morph = geo->morphTarget;
     morph->boundingSphere[3] = (float)(morph->boundingSphere[3] * 1.2000000476837158);
-    int* h = (int*)GetAnimHierarchyFromClump((void*)clumpArg);
-    RpClumpForAllAtomics((RpClump *)((void*)clumpArg), (RpAtomicCallBack)SetAtomicHierarchyCB_4cef30, h);
-    geo = ((RpAtomic*)GetFirstAtomic((void*)clumpArg))->geometry;
+    int* h = (int*)GetAnimHierarchyFromClump(clumpArg);
+    RpClumpForAllAtomics(clumpArg, (RpAtomicCallBack)SetAtomicHierarchyCB_4cef30, h);
+    geo = ((RpAtomic*)GetFirstAtomic(clumpArg))->geometry;
     void* skin = RpSkinGeometryGetSkin(geo);
     for (int i = 0; i < geo->numVertices; i++) {
         RwMatrixWeights* w = RpSkinGetVertexBoneWeights((RpSkin *)skin) + i;
@@ -818,7 +818,7 @@ void InitClumpAnimData(RwObject* clump);                                  // 0x4
 // a clone of the clump: skinned ones get their own hierarchy and RW animation; animated models
 // (flag 0x100) start their anim
 // 0x4cf190
-char* CClumpModelInfo::CreateInstance() {
+RwObject* CClumpModelInfo::CreateInstance() {
     CClumpModelInfo* self = this;
     if (!this->m_pRwObject)
         return 0;
@@ -838,7 +838,7 @@ char* CClumpModelInfo::CreateInstance() {
             CAnimManager::BlendAnimation(c, an, 2, 1.0f);
     }
     RemoveRef();
-    return (char*)c;
+    return c;
 }
 
 // finds the frame named data[0] (case-insensitive), stored in data[1]
@@ -914,14 +914,14 @@ RpClump* CDamageAtomicModelInfo::CreateInstanceMat(int matrix) {
 }
 
 // 0x4ce910
-char* CDamageAtomicModelInfo::CreateInstance() {
+RwObject* CDamageAtomicModelInfo::CreateInstance() {
     if (!gCreatingDamaged)
         return CAtomicModelInfo::CreateInstance();
     if (!m_pDamagedAtomic)
         return 0;
     RpAtomic* a = RpAtomicClone(m_pDamagedAtomic);
     RpAtomicSetFrame(a, RwFrameCreate());
-    return (char*)a;
+    return (RwObject*)a;
 }
 
 // 0x4ce980

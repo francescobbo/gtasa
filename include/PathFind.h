@@ -1,6 +1,8 @@
 #pragma once
 #include "NodeAddress.h"
 struct CVector;
+struct CNodeRoute;
+struct CAutoPilotNodeAddress;
 class CMatrix;
 struct CPathNode;
 // CPathFind: shared class of the units' copies CPathFind_408, CPathFind_40d, CPathFind_40f, CPathFind_40f8, CPathFind_431d, CPathFind_451, CPathFind_456, CPathFind_46a7, CPathFind_562, CPathFind_57f, CPathFind_5d7, CPathFind_693, CPathFind_699, CPathFind_b3 (tools/promote.py).
@@ -71,9 +73,9 @@ public:
     bool ThisNodeHasToBeSwitchedOff(CPathNode* node);                                                                                                                                                                                                                  // 0x450ce0 (gta-reversed, by behaviour)
     void FindNodePairClosestToCoors(CVector pos, CNodeAddress* first, CNodeAddress* second, char a);                                                                                                                                            // 0x455dc0
     float CalcRoadDensity(float x, float y);                                                                                                                                                                                                            // 0x452b10
-    void DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes, short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode, float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water); // 0x455230
-    void ComputeRoute(int type, CVector* a, CVector* b, CNodeAddress* aNode, int* route);                                                                                                                                                                // 0x4564e0
-    void TrimRouteStart(CVector position, unsigned* route, short* count);
+    void DoPathSearch(int type, CVector a, unsigned aNode, CVector b, CAutoPilotNodeAddress* outNodes, short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode, float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water); // 0x455230
+    void ComputeRoute(int type, CVector* a, CVector* b, CNodeAddress* aNode, CNodeRoute* route);                                                                                                                                                                // 0x4564e0
+    void TrimRouteStart(CVector position, CAutoPilotNodeAddress* route, short* count);
     void RemoveNodeFromList(CPathNode* node);                                                                                                                                                                                                                                       // 0x450aa0 (gta-reversed, by behaviour)
     bool LinkFlag2_450d70(unsigned a, unsigned b);                                                                                                                                                                                                                      // 0x450d70
     bool LinkFlag1_4510d0(unsigned a, unsigned b);                                                                                                                                                                                                                      // 0x4510d0
@@ -89,7 +91,7 @@ public:
     unsigned int* Func_4533f0(unsigned int* param_2, CVector pos, unsigned int param_6, float param_7, unsigned int param_8, unsigned int param_9, int param_10, unsigned int param_11, unsigned int param_12, unsigned int* param_13); // 0x4533f0
     int Func_453650(float* param_2, float param_3, char param_4, int param_5, CNodeAddress* param_6, char param_7, unsigned int param_8, char param_9, unsigned int param_10, int);                                                                                               // 0x453650 ret 0x28: last arg never read
     void Func_453a60(float param_2, float param_3, float param_4, char param_5, unsigned int* param_6, unsigned int* param_7, float* param_8, float param_9, float param_10, char param_11, unsigned int param_12, unsigned char param_13);                             // 0x453a60
-    float* Func_4542d0(float* param_2, unsigned int param_3, unsigned int param_4, float* param_5, unsigned char* param_6);                                                                                                                                             // 0x4542d0 param_4: a node address (area | index << 16)
+    CVector* Func_4542d0(CVector* param_2, unsigned int param_3, unsigned int param_4, float* param_5, unsigned char* param_6);                                                                                                                                             // 0x4542d0 param_4: a node address (area | index << 16)
     void FindLinkBetweenNodes(unsigned short* param_2, unsigned int param_3, unsigned int param_4);                                                                                                                                                                              // 0x454fc0 (gta-reversed, by behaviour)
     void Func_455ff0(unsigned short* param_2);                                                                                                                                                                                                                          // 0x455ff0 (pedestrian node loader)
     bool IsAreaNodesAvailable(CNodeAddress node);          // 0x421c10 the area's node table is loaded (gta-reversed name: same behaviour)

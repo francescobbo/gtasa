@@ -181,12 +181,12 @@ CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
 extern unsigned char gPlayerIndex_560c; // 0xc100bc
 // the player's position (its vehicle's when in one)
 // 0x560ce0
-float* FindPlayerCoors_560ce0(float* out, int player) {
+CVector* FindPlayerCoors_560ce0(CVector* out, int player) {
     if (player < 0)
         player = gPlayerIndex_560c;
     CPlayerPed* p = gPlayerInfos[player].m_ped;
     if (!p) {
-        out[2] = out[1] = out[0] = 0;
+        out->z = out->y = out->x = 0;
         return out;
     }
     CVehicle* veh = 0;

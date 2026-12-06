@@ -1400,7 +1400,7 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
     d.x = pp->x - vp->x;
     d.y = pp->y - vp->y;
     d.z = pp->z - vp->z;
-    CColModel* box = (CColModel*)veh->GetColModel();
+    CColModel* box = veh->GetColModel();
     CMatrixLink* m = veh->m_matrix;
     CVector wmin, wmax;
     wmin.FromMultiply(m, (CVector*)box);
@@ -1500,7 +1500,7 @@ void CSexyPedScanner::Func_620120(CPed* ped, CPed** peds, int n) {
     CVector me = *p;
     for (int i = 0; i < n; i++) {
         CPed* o = peds[i];
-        if (!o || o->m_pedType != 5 || !(ped->m_pedStats[0x27] < o->m_pedStats[0x27]) || (o->m_nPedFlags & 0x100))
+        if (!o || o->m_pedType != 5 || !((signed char)ped->m_pedStats->m_nSexiness < (signed char)o->m_pedStats->m_nSexiness) || (o->m_nPedFlags & 0x100))
             continue;
         CVector* q = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
         CVector at = *q;
@@ -1673,7 +1673,7 @@ void CDecisionMakers::Remove(int i) {
                     continue;
                 CPedIntelligence* intel = ped->m_intelligence;
                 if (intel->m_nDecisionMakerType == i)
-                    intel->SetPedDecisionMakerType(*(signed char*)(ped->m_pedStats + 0x32));
+                    intel->SetPedDecisionMakerType((signed char)ped->m_pedStats->m_nDefaultDecisionMaker);
             }
             g_c97e64[i] = 0;
             g_c97e28[i] = 0;
@@ -1772,9 +1772,9 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     if (20.0f < imp)
                         imp = 20.0f;
                     float h = e->GetHeading();
-                    CColModel* col = (CColModel*)e->GetColModel();
+                    CColModel* col = e->GetColModel();
                     CVector mn = *(CVector*)col;
-                    CVector mx = ((CColModel*)e->GetColModel())->m_vecMax;
+                    CVector mx = e->GetColModel()->m_vecMax;
                     CVector sum;
                     sum.x = mn.x + mx.x;
                     sum.y = mn.y + mx.y;
@@ -2460,7 +2460,6 @@ extern float g_8b1bd8;                                        // 0x8b1bd8
 extern float g_94575c;                                        // 0x94575c
 extern float g_8a3e6c;                                        // 0x8a3e6c
 extern char g_cc60f8[];                                       // 0xcc60f8
-void TransformSimple(CVector* out, void* transform, CVector* in); // 0x55fe30
 void* AllocEvent_4bd3d0(unsigned int size);                   // 0x4bd3d0
 
 // 0x61c5c0

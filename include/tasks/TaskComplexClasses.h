@@ -419,7 +419,7 @@ public:
 class CTaskComplexCopInCar : public CTaskComplex { // vtable 0x8bbd2c
 public:
     ~CTaskComplexCopInCar();
-    CTaskComplexCopInCar(int, CPed*, int, unsigned char); // 0x6b97e0
+    CTaskComplexCopInCar(CVehicle*, CPed*, int, unsigned char); // 0x6b97e0
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6b9920
@@ -429,7 +429,7 @@ public:
     unsigned int Func_6b9200(int taskType, CPed* ent, char force); // 0x6b9200 the current subtask when it has the type, else a new one (this+0xc = the cop)
     CTask* ControlSubTask(CPed*);           // 0x6bda60
     CTaskComplexCopInCar* Func_6bd3c0(unsigned char param_2); // 0x6bd3c0 the deleting destructor (EH-wrapped; param_2 bit 0: free the block)
-    int field_c;                           // +0xc
+    CVehicle* field_c;                     // +0xc the car (registered reference)
     CPed* m_Cop;                        // +0x10 the partner cop (registered reference)
     CPed* m_Suspect;                        // +0x14 the suspect (registered reference)
     // +0x18 and +0x24 are two CTaskTimer (12 bytes each: start, interval, started/stopped), named after gta-reversed's m_Timer1 / m_Timer2 (same offsets)
@@ -3235,7 +3235,7 @@ public:
 
 class CTaskInteriorUseInfo : public CTaskComplex { // vtable 0x8bb4e4
 public:
-    CTaskInteriorUseInfo(int a0, int a1, int a2, char a3) {
+    CTaskInteriorUseInfo(InteriorInfo_t* a0, Interior_c* a1, int a2, char a3) {
         field_c = a0;
         field_10 = a1;
         field_14 = a2;
@@ -3243,7 +3243,7 @@ public:
     } // inline: rebuilt from the copy in Vfunc1; the out-of-line copy is 0x6a0e00 (emitted in unit_6a0300.cpp)
     ~CTaskInteriorUseInfo() { // inlined in the deleting destructor 0x6a1d10
         if (field_c)
-            *(char*)((intptr_t)field_c + 1) = 0;
+            field_c->inUse = false;
     }
     int GetTaskType();
     CTask* Clone();
@@ -3251,8 +3251,8 @@ public:
     CTask* CreateNextSubTask(CPed*);        // 0x6a1d50
     CTask* CreateFirstSubTask(CPed*);       // 0x6a0f20
     CTask* ControlSubTask(CPed*);           // 0x6a0fd0
-    int field_c;                           // +0xc
-    int field_10;                          // +0x10
+    InteriorInfo_t* field_c;                           // +0xc
+    Interior_c* field_10;                          // +0x10
     int field_14;                          // +0x14
     char m_DoInstantly;                         // +0x18 (gta-reversed, by use)
 public:

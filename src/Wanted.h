@@ -27,7 +27,7 @@ public:
     void Func_57beb0();                                                               // 0x57beb0 per-frame update
     int AddCrimeToQ(int type, CPed* victim, struct CVector* pos, int seen, unsigned char policeVictim); // 0x57b160 (last arg read as a byte) (gta-reversed, by behaviour)
     void ReportCrimeNow(int type, float* pos, int seen);                                 // 0x57b240 (gta-reversed, by behaviour)
-    void Func_57b540(int type, int* pos, int victim, unsigned seen);                  // 0x57b540
+    void Func_57b540(int type, CVector* pos, CPed* victim, unsigned seen);                  // 0x57b540
     int AreSwatRequired();                                                                // 0x57b0a0 level 4 or flag 8  (from CarCtrl.cpp) (gta-reversed, by behaviour)
     int AreFbiRequired();                                                                // 0x57b0c0 level 5 or flag 0x10  (from CarCtrl.cpp) (gta-reversed, by behaviour)
     int AreArmyRequired();                                                                // 0x57b0e0 level 6 or flag 0x20  (from CarCtrl.cpp) (gta-reversed, by behaviour)

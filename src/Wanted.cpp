@@ -411,7 +411,7 @@ void CWanted::RemovePursuitCop(int cop) {
 }
 
 extern short gWeatherRegion;                           // 0xd0d064 (placeholder meaning)
-float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 void CheckRestrictedAreas(char a);                     // 0x444410
 void SetStatValue(unsigned short stat, float v);       // 0x570900
 void Func_572f40(unsigned short stat, float v);        // 0x572f40
@@ -443,9 +443,9 @@ void CWanted::Func_57beb0() {
             if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->IsLawEnforcementVehicle() || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3)) {
                 this->m_LastTimeWantedDecreased = gTimeMs;
             } else {
-                float tmp[3];
-                float* p = FindPlayerCoors_560ce0(tmp, -1);
-                if (!Func_57b710(p[0], p[1], p[2], 18.0f)) {
+                CVector tmp;
+                CVector* p = FindPlayerCoors_560ce0(&tmp, -1);
+                if (!Func_57b710(p->x, p->y, p->z, 18.0f)) {
                     this->m_LastTimeWantedDecreased = gTimeMs;
                     if (calm)
                         m_ChaosLevel -= 2;
@@ -833,11 +833,11 @@ clamp:
 
 // 0x57b540
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CWanted::Func_57b540(int param_2, int* param_3, int param_4, unsigned int param_5) {
+void CWanted::Func_57b540(int param_2, CVector* param_3, CPed* param_4, unsigned int param_5) {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
-    uVar1 = AddCrimeToQ((int)(param_2), (CPed*)(intptr_t)(param_4), (CVector*)(param_3), (char)('\x01'), (unsigned char)((unsigned char)param_5));
+    uVar1 = AddCrimeToQ((int)(param_2), param_4, param_3, (char)('\x01'), (unsigned char)((unsigned char)param_5));
     if ((char)uVar1 == '\0') {
         ReportCrimeNow((unsigned int)param_2, (float*)param_3, (int)param_5);
     }

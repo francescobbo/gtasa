@@ -3784,11 +3784,11 @@ void StoreCarLightShadows() {
         pos.z = vp->z;
         pos.x = vp->x - d.x * 1.2;
         pos.y = vp->y - d.y * 1.2;
-        float len2 = ((CColModel*)v->GetColModel())->m_vecMax.y - ((CColModel*)v->GetColModel())->m_vecMin.y;
-        float wid = ((CColModel*)v->GetColModel())->m_vecMax.x - ((CColModel*)v->GetColModel())->m_vecMin.x;
+        float len2 = v->GetColModel()->m_vecMax.y - v->GetColModel()->m_vecMin.y;
+        float wid = v->GetColModel()->m_vecMax.x - v->GetColModel()->m_vecMin.x;
         float half = len2 * 0.5f;
         CMatrix* m = v->m_matrix;
-        float off = half - ((CColModel*)v->GetColModel())->m_vecMax.y;
+        float off = half - v->GetColModel()->m_vecMax.y;
         pos.x -= off * m->up.x;
         pos.y -= m->up.y * off;
         float hw = (float)(0.5 * wid);

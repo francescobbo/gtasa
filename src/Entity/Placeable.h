@@ -25,7 +25,7 @@ struct CSimpleTransform {                        // 0x10
     void Func_43a7a0(float a0);                  // 0x43a7a0 sets the heading
 };
 // point v transformed by a simple transform t (rotation about z by heading, then translation)
-void TransformSimple(float* out, const float* t, const float* v); // 0x55fe30
+void TransformSimple(CVector* out, const CSimpleTransform* t, const CVector* v); // 0x55fe30
 void Func_55fff0(CVector* out, int n, CSimpleTransform* t, CVector* in); // 0x55fff0 n vectors rotated by t's heading
 void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in);          // 0x55fac0 n vectors through the matrix (Physical.cpp)
 class CPlaceable;

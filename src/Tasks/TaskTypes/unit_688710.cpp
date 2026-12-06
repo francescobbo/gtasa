@@ -864,7 +864,7 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
     CPed* target = m_pPed;
     if (target && !expired) {
         StareAtPedSpeech_688(ped, target);
-        if (!m_lookInitialised || gIkMgr.Func_635f70(ped) != (intptr_t)target) {
+        if (!m_lookInitialised || gIkMgr.Func_635f70(ped) != target) {
             gIkMgr.Func_636750("TaskStareAtPed", ped, target, 9999999, 5, 0, true,
                                  g_8a240c_689, 500, 3, 0);
             m_lookInitialised = 1;

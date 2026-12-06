@@ -231,7 +231,7 @@ bool LoadClumpFromStream_547360(void* s, int id) {
         }
         if (!c)
             return false;
-        mi->SetClump((int)(intptr_t)c);
+        mi->SetClump(c);
         if (id == 0x1fc)
             ((CVehicleModelInfo*)mi)->m_nNumDoors = 2; // id 0x1fc (508) is a vehicle model: the +0x4c door count
         return true;
@@ -247,7 +247,7 @@ bool LoadClumpFromStream_547360(void* s, int id) {
         RpClumpForAllAtomics(c, (RpAtomicCallBack)CloneAtomicToClump_547320, clump);
         RpClumpDestroy(c);
     }
-    mi->SetClump((int)(intptr_t)clump);
+    mi->SetClump(clump);
     return true;
 }
 
@@ -363,7 +363,7 @@ bool FinishLoadClumpFile(void* stream, int model) {
     if (type == 6)
         StopVehicleTextures();
     if (clump) {
-        ((CClumpModelInfo*)gModelInfos[model])->SetClump((int)(intptr_t)clump);
+        ((CClumpModelInfo*)gModelInfos[model])->SetClump((RpClump*)clump);
         return true;
     }
     return false;

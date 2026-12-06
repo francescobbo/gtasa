@@ -521,7 +521,7 @@ bool Func_42f900(CVehicle* v, unsigned prev, unsigned cur, unsigned next, char b
 }
 
 extern CCarPathLink* gCarPathLinks_42f[];                                                              // 0x9e73b4 (+0x924): 0xe-byte car path links
-extern unsigned* gPathLinks_42f[];                                                                    // 0x9e74d4 (+0xa44): link addresses per area
+extern CAutoPilotNodeAddress* gPathLinks_42f[];                                                                    // 0x9e74d4 (+0xa44): link addresses per area
 extern unsigned short* gPathCarLinks[];                                                               // 0x9e7834 (+0xda4): car path link index per link
 void InitRandomOrder(int n);                                                                          // 0x422900
 int GetRandomOrderItem(int i);                                                                        // 0x422930
@@ -588,7 +588,7 @@ void Func_42fcf0(CVehicle* v_) {
     int i;
     for (i = 0; i < numLinks; i++) {
         int li = nNode->field_10 + GetRandomOrderItem(i);
-        unsigned cand = gPathLinks_42f[area][li];
+        unsigned cand = gPathLinks_42f[area][li].Raw();
         v->m_autoPilot.m_startingRouteNode.SetRaw(cand);
         if (!gPathNodes_42f[cand & 0xffff])
             continue;
@@ -617,7 +617,7 @@ void Func_42fcf0(CVehicle* v_) {
     for (int pass = 0; pass < 2; pass++)
         for (i = 0; i < numLinks; i++) {
             int li = nNode->field_10 + GetRandomOrderItem(i);
-            unsigned cand = gPathLinks_42f[area][li];
+            unsigned cand = gPathLinks_42f[area][li].Raw();
             v->m_autoPilot.m_startingRouteNode.SetRaw(cand);
             if (!gPathNodes_42f[cand & 0xffff])
                 continue;
@@ -883,7 +883,7 @@ char Func_4317b0_41e(CEntity* v_, CVector* destination, int, int water) {
     CEntity* vehicle = (CEntity*)v;
     v->m_autoPilot.m_vecDestinationCoors = *destination;
     short* count = &v->m_autoPilot.m_nPathFindNodesCount;
-    unsigned* route = (unsigned*)v->m_autoPilot.m_aPathFindNodesInfo; // the callee takes the route as dwords
+    CAutoPilotNodeAddress* route = v->m_autoPilot.m_aPathFindNodesInfo;
     gPaths.DoPathSearch(0, *(v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos()),
                                  gForbiddenNode, *destination,
                                  route, count, 8, 0, 999999.875f, 0, 999999.875f,
@@ -897,9 +897,9 @@ char Func_4317b0_41e(CEntity* v_, CVector* destination, int, int water) {
     }
     CAutoPilot* pilot = &v->m_autoPilot;
     v->m_autoPilot.m_endingRouteNode.m_wAreaId = 0xffff;
-    v->m_autoPilot.m_currentAddress.SetRaw(route[0]);
+    v->m_autoPilot.m_currentAddress.SetRaw(route[0].Raw());
     pilot->AdvanceRoute();
-    v->m_autoPilot.m_startingRouteNode.SetRaw(route[0]);
+    v->m_autoPilot.m_startingRouteNode.SetRaw(route[0].Raw());
     pilot->AdvanceRoute();
     Func_42d290(v);
     v->m_autoPilot.m_nCurrentLane = 0;   // +0x3b7 and +0x3b8: the two lane bytes of the old 2-byte store
@@ -908,7 +908,7 @@ char Func_4317b0_41e(CEntity* v_, CVector* destination, int, int water) {
 }
 
 // --- 0x431fb0 and what it calls (declarations by address; conventions from the call sites)
-extern char* gPathNodes_9e7294[];        // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
+extern CPathNode* gPathNodes_9e7294[];       // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern CAutoPilotNodeAddress* gPathLinks_9e74d4[]; // 0x9e74d4 (+0xa44): link addresses per area (4 bytes each)
 extern unsigned short* gPathCarLinks[];  // 0x9e7834 (+0xda4): car path link index per link
 extern CCarPathLink* gCarPathLinks_9e73b4[]; // 0x9e73b4 (+0x924): 0xe-byte car path links (x, y +0, node +4, dir +8/+9, width +0xa, lanes +0xb)
@@ -917,7 +917,7 @@ extern float g_9141a4;                   // 0x9141a4
 extern int g_9141a8;                     // 0x9141a8
 extern int g_9e0be8, g_9e0bec;           // 0x9e0be8, 0x9e0bec
 void gta_missing_at(unsigned addr, const char* what);
-float* FindPlayerCoors_560ce0(float* out, int player);     // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
 extern char gFlag_9141ac;                                      // 0x9141ac
 extern int g_c3099c;                                           // 0xc3099c
 extern unsigned g_9e0bf0;                                      // 0x9e0bf0
@@ -947,7 +947,7 @@ void Func_431910() {
             StreamCopModels_40a780(0);
         } else {
             CVector playerPos;
-            CVector* pos = (CVector*)FindPlayerCoors_560ce0(&playerPos.x, -1);
+            CVector* pos = FindPlayerCoors_560ce0(&playerPos, -1);
             CAccident* entry = CAccidentManager::GetInstance()->GetNearestFreeAccident(pos, false);
             if (entry) {
                 if (StreamCopModels_40a780(1) && g_9e0bf0 + 30000 < gTimeMs) {
@@ -965,7 +965,7 @@ void Func_431910() {
             StreamCopModels2_40ac30(0);
         } else {
             CVector playerPos;
-            CVector* pos = (CVector*)FindPlayerCoors_560ce0(&playerPos.x, -1);
+            CVector* pos = FindPlayerCoors_560ce0(&playerPos, -1);
             CFire* fire = g_bff250.Func_548eb0(pos, true, true);
             if (fire) {
                 if (StreamCopModels2_40ac30(1) && g_9e0bf4 + 35000 < gTimeMs) {
@@ -1018,7 +1018,7 @@ void Func_431b80(CVehicle* vehicle) {
     CVector destination;
     if (mission == 2 || mission == 4 || mission == 0x2b) {
         CVector playerPosition;
-        destination = *(CVector*)FindPlayerCoors_560ce0(&playerPosition.x, -1);
+        destination = *FindPlayerCoors_560ce0(&playerPosition, -1);
     } else if (mission == 8) {
         destination = vehicle->m_autoPilot.m_vecDestinationCoors;
     } else {
@@ -1035,7 +1035,7 @@ void Func_431b80(CVehicle* vehicle) {
         UnpackNode(vehicle->m_autoPilot.m_currentAddress, from);
         UnpackNode(vehicle->m_autoPilot.m_startingRouteNode, to);
         Func_42d290(v);
-        unsigned* route = (unsigned*)v->m_autoPilot.m_aPathFindNodesInfo; // +0x3f8, read as dwords by the callees
+        CAutoPilotNodeAddress* route = v->m_autoPilot.m_aPathFindNodesInfo; // +0x3f8
         short* routeCount = &v->m_autoPilot.m_nPathFindNodesCount;
         gPaths.DoPathSearch(0, *vehicle->GetPosition(), to, destination, route, routeCount, 8, 0,
                                      999999.875f, 0, 999999.875f, (v->m_autoPilot.m_nCarCtrlFlags >> 6) & 1, current,
@@ -1089,7 +1089,7 @@ void Func_41cf20_41b(CVehicle* veh, bool a);                                    
 void MaybeSetModelDeletable(int id);                                     // 0x40ca50
 // the vehicle's virtual at vtable +0xd4 (a height above its base)
 static float VehHeight_431(CVehicle* v) { return ((float(__thiscall*)(CVehicle*))(*(void***)v)[0xd4 / 4])(v); }
-static char* NodeOf_431(const CAutoPilotNodeAddress& a) { return gPathNodes_9e7294[a.m_wAreaId] + a.m_wNodeId * 0x1c; }
+static CPathNode* NodeOf_431(const CAutoPilotNodeAddress& a) { return gPathNodes_9e7294[a.m_wAreaId] + a.m_wNodeId; }
 static CCarPathLink* CarLink_431(unsigned short l) { return gCarPathLinks_9e73b4[l >> 10] + (l & 0x3ff); }
 static void Delete_431(CVehicle* v) { delete v; }
 static CVector* PosOf_431(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -1195,8 +1195,8 @@ void GenerateOneRandomCar_431fb0() {
     if (!FindSpawnPoint(pc, dx, dy, angle, flag, (float)(g_bfc53c * 160.0), 38.0f, &pos, &nodeA, &nodeB, &t,
                                notCopWanted, 0))
         return;
-    CPathNode* na = ((CPathNode*)(NodeOf_431(nodeA)));
-    CPathNode* nb = (CPathNode*)NodeOf_431(nodeB);
+    CPathNode* na = NodeOf_431(nodeA);
+    CPathNode* nb = NodeOf_431(nodeB);
     unsigned char dens = na->f1a_lo;
     if (nb->f1a_lo <= dens)
         dens = nb->f1a_lo;
@@ -1382,13 +1382,13 @@ void GenerateOneRandomCar_431fb0() {
         CAutoPilotNodeAddress n0 = v->m_autoPilot.m_currentAddress, n1 = v->m_autoPilot.m_startingRouteNode;
         CVector lo, t1;
         ((CAutoPilotNodeAddress*)CarLink_431(v->m_autoPilot.m_nNextPathNodeInfo))->ToVector(&lo);
-        CVector p0 = ((CPathNode*)NodeOf_431(n0))->GetPos();
+        CVector p0 = NodeOf_431(n0)->GetPos();
         CVector u;
         u.x = lo.x - p0.x;
         u.y = lo.y - p0.y;
         u.z = lo.z - p0.z;
         float d1 = u.Magnitude2D();
-        CVector p1 = ((CPathNode*)NodeOf_431(n1))->GetPos();
+        CVector p1 = NodeOf_431(n1)->GetPos();
         CVector u2;
         u2.x = lo.x - p1.x;
         u2.y = lo.y - p1.y;
@@ -1397,14 +1397,14 @@ void GenerateOneRandomCar_431fb0() {
         CVector ln;
         if (f > t) {
             ((CAutoPilotNodeAddress*)CarLink_431(v->m_autoPilot.m_nCurrentPathNodeInfo))->ToVector(&ln);
-            p0 = ((CPathNode*)NodeOf_431(n0))->GetPos();
+            p0 = NodeOf_431(n0)->GetPos();
             CVector e;
             e.x = ln.x - p0.x;
             e.y = ln.y - p0.y;
             e.z = ln.z - p0.z;
             float el = e.Magnitude2D();
             CVector g;
-            p0 = ((CPathNode*)NodeOf_431(n0))->GetPos();
+            p0 = NodeOf_431(n0)->GetPos();
             g.x = pos.x - p0.x;
             g.y = pos.y - p0.y;
             g.z = pos.z - p0.z;
@@ -1412,7 +1412,7 @@ void GenerateOneRandomCar_431fb0() {
         } else {
             Func_42fcf0(v);
             n0 = v->m_autoPilot.m_currentAddress;
-            p0 = ((CPathNode*)NodeOf_431(n0))->GetPos();
+            p0 = NodeOf_431(n0)->GetPos();
             ((CAutoPilotNodeAddress*)CarLink_431(v->m_autoPilot.m_nNextPathNodeInfo))->ToVector(&lo);
             CVector uu;
             uu.x = lo.x - p0.x;
@@ -1424,7 +1424,7 @@ void GenerateOneRandomCar_431fb0() {
             e.y = ln.y - p0.y;
             e.z = ln.z - p0.z;
             float el = e.Magnitude2D();
-            p0 = ((CPathNode*)NodeOf_431(n0))->GetPos();
+            p0 = NodeOf_431(n0)->GetPos();
             CVector g;
             g.x = pos.x - p0.x;
             g.y = pos.y - p0.y;
@@ -1450,7 +1450,7 @@ void GenerateOneRandomCar_431fb0() {
         laneNew = (float)(laneNew + 1.4580000638961792);
         laneOld = (float)(1.4580000638961792 + laneOld);
     }
-    v->m_autoPilot.field_41 = ((unsigned char)NodeOf_431(v->m_autoPilot.m_startingRouteNode)[0x19] >> 4) & 3;
+    v->m_autoPilot.field_41 = NodeOf_431(v->m_autoPilot.m_startingRouteNode)->f19_45;
     float fac = GetFactor(v->m_autoPilot.field_41);
     v->m_autoPilot.m_SpeedMult = fac;
     v->m_autoPilot.m_speed = fac * cruise;
@@ -1782,7 +1782,7 @@ void RemoveCarsIfThePoolGetsFull() {
     }
 }
 
-float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 bool Func_4288a0_434(CVehicle* v, CVector target, CEntity* e);    // 0x4288a0 (route to a target)
 CEntity* SlowVehicleAtPathNode(CEntity* vehicle);          // 0x425790
 
@@ -1796,7 +1796,7 @@ bool Func_429140_434(CVehicle* vehicle_) {
     CAutoPilotNodeAddress& currentNode = vehicle->m_autoPilot.m_currentAddress;   // +0x390
     CAutoPilotNodeAddress& nextNode = vehicle->m_autoPilot.m_startingRouteNode;   // +0x394
     unsigned previousNextNode = nextNode.Raw();
-    unsigned* route = (unsigned*)vehicle->m_autoPilot.m_aPathFindNodesInfo; // +0x3f8, read as dwords by the callees
+    CAutoPilotNodeAddress* route = vehicle->m_autoPilot.m_aPathFindNodesInfo; // +0x3f8
     short& count = vehicle->m_autoPilot.m_nPathFindNodesCount;
     CAutoPilot* pilot = &vehicle->m_autoPilot;
     if (count <= 0) {
@@ -1806,16 +1806,16 @@ bool Func_429140_434(CVehicle* vehicle_) {
                                      gForbiddenNode, entity->m_modelIndex == 0x21b, 0);
         if (count <= 1)
             return true;
-        if (*route == nextNode.Raw())
+        if (route->Raw() == nextNode.Raw())
             pilot->AdvanceRoute();
-        if (*route == nextNode.Raw())
+        if (route->Raw() == nextNode.Raw())
             pilot->AdvanceRoute();
         if (count <= 0)
             return true;
     }
     previousNode = currentNode;
     currentNode = nextNode;
-    nextNode.SetRaw(*route);
+    nextNode.SetRaw(route->Raw());
     pilot->AdvanceRoute();
     int& segmentTime = vehicle->m_autoPilot.field_10;
     vehicle->m_autoPilot.field_c += segmentTime;
@@ -1830,7 +1830,7 @@ bool Func_429140_434(CVehicle* vehicle_) {
     unsigned area = currentNode.m_wAreaId;
     short linkIndex = Node_42f(currentNode.Raw())->field_10;
     for (short i = 0;; ++i) {
-        if (gPathLinks_42f[area][linkIndex + i] == nextNode.Raw()) {
+        if (gPathLinks_42f[area][linkIndex + i].Raw() == nextNode.Raw()) {
             nextLink = gPathCarLinks[area][linkIndex + i];
             break;
         }
@@ -1942,12 +1942,12 @@ bool Func_434cd0(CVehicle* v_) {
         case 0x2b: {
             CVector p;
             CVector t1;
-            CVector* a = (CVector*)FindPlayerCoors_560ce0(&t1.x, -1);
+            CVector* a = FindPlayerCoors_560ce0(&t1, -1);
             CVehicle* e = FindPlayerVehicle(-1, false);
             CVector t2;
-            p.z = ((CVector*)FindPlayerCoors_560ce0(&t2.x, -1))->z;
+            p.z = FindPlayerCoors_560ce0(&t2, -1)->z;
             CVector t3;
-            p.y = ((CVector*)FindPlayerCoors_560ce0(&t3.x, -1))->y;
+            p.y = FindPlayerCoors_560ce0(&t3, -1)->y;
             p.x = a->x;
             return Func_4288a0_434(v, p, e);
         }
@@ -2001,7 +2001,7 @@ void Func_434e70_4367(CVehicle* v) {
         case 0x2b:
         case 0x2c:
         case 0x40:
-            destination = (CVector*)FindPlayerCoors_560ce0(&position.x, -1);
+            destination = FindPlayerCoors_560ce0(&position, -1);
             break;
         case 8:
         case 9:
@@ -2749,7 +2749,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
                 case 4:
                 case 0x2b:
                     ++v->m_autoPilot.m_nCarMission;
-                    FindPlayerCoors_560ce0(&destination.x, -1);
+                    FindPlayerCoors_560ce0(&destination, -1);
                     break;
                 case 8:
                 case 0xc:
@@ -2969,7 +2969,7 @@ void Func_431280(CVehicle* param_1) {
 extern double gCastDraft_8a1d38;                   // 0x8a1d38
 extern float gCastDraft_8a2444;                    // 0x8a2444
 float GetATanOfXY(float, float);           // 0x54cbd0
-float* FindPlayerCoors_560ce0(float* out, int player);     // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
 void Func_424610(CVehicle* v);                     // 0x424610
 void Draft_42aeb0(CVehicle* veh, CVehicle* other);                // 0x42aeb0
 void Draft_42b0f0(CVehicle* veh, CEntity* target);                // 0x42b0f0
@@ -2984,7 +2984,7 @@ void Func_42b390(CVehicle* param_1) {
     d.y = speed->y * gCastDraft_8a1d38;
     d.z = gCastDraft_8a1d38 * speed->z;
     CVector tmp;
-    CVector* pc = (CVector*)FindPlayerCoors_560ce0(&tmp.x, -1);
+    CVector* pc = FindPlayerCoors_560ce0(&tmp, -1);
     CVector p;
     p.x = pc->x + d.x;
     p.y = pc->y + d.y;
@@ -3012,12 +3012,12 @@ void Func_42b390(CVehicle* param_1) {
 void Func_42ca30(CVehicle* param_1) {
     CMatrixLink* iVar1;
     CVehicle* iVar2;
-    float* pfVar3;
-    float* pvVar4;
+    CVector* pfVar3;
+    CVector* pvVar4;
     float* pfVar5;
     long double fVar6;
-    unsigned char local_c[12];
-    unsigned char local_18[12];
+    CVector local_c;
+    CVector local_18;
 
     iVar2 = param_1;
     iVar1 = param_1->m_matrix;
@@ -3026,9 +3026,9 @@ void Func_42ca30(CVehicle* param_1) {
         pfVar5 = &iVar2->m_placement.x;
     }
     // pfVar5 + 1 is the y of the position in both cases (the matrix pos or the placement), read below
-    pfVar3 = reinterpret_cast<float*>(FindPlayerCoors_560ce0((float*)(local_c), (int)(-1)));
-    pvVar4 = FindPlayerCoors_560ce0((float*)(local_18), (int)(-1));
-    fVar6 = (long double)GetATanOfXY((float)(*pfVar3 - *pfVar5), (float)(pvVar4[1] - pfVar5[1]));
+    pfVar3 = FindPlayerCoors_560ce0(&local_c, -1);
+    pvVar4 = FindPlayerCoors_560ce0(&local_18, -1);
+    fVar6 = (long double)GetATanOfXY((float)(pfVar3->x - *pfVar5), (float)(pvVar4->y - pfVar5[1]));
     Draft_42b6c0((CHeli*)iVar2,(float)(fVar6 + (long double)g_8a1fa8), (float)(gCastDraft_8a2444), (char)('\0'));
     return;
 }
@@ -3037,7 +3037,7 @@ void Func_42ca30(CVehicle* param_1) {
 
 extern CPathNode* gPathNodes_427520[];           // 0x9e7294
 extern CCarPathLink* gCarPathLinks_427520[];   // 0x9e73b4
-extern unsigned* gPathLinks_427520[];          // 0x9e74d4
+extern CAutoPilotNodeAddress* gPathLinks_427520[];          // 0x9e74d4
 extern unsigned short* gPathCarLinks_427520[]; // 0x9e7834
 extern float gTimeStep_427520;                 // 0xc0fd50
 extern unsigned char gCurrentPlayer_427520;    // 0xc100bc
@@ -3145,7 +3145,7 @@ void SteerTowardDestination(CVehicle* v, CEntity* a2, float x, float y, float* s
 void StopPlayback_45dd00(int slot);                                                                                                                                                                   // 0x45dd00
 char Func_4a38e0(CVehicle* v);                                                                                                                                                                   // 0x4a38e0
 float GetATanOfXY(float x, float y);                                                                                                                                                         // 0x54cbd0
-float* FindPlayerCoors_560ce0(float* out, int player);                                                                                                                                                  // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                                                                                                                  // 0x560ce0
 CPhysical* Func_560df0_41e(int player);                                                                                                                                                              // 0x560df0
 CVector* FindPlayerCoors_560f20(int player);                                                                                                                                                              // 0x560f20
 void WorldAdd(void* ent);                                                                                                                                                                 // 0x57c410
@@ -3210,7 +3210,7 @@ int Func_4288a0_434(CVehicle* veh_, float tx, float ty, float tz) {
     CVehicle* veh = veh_;
     float maxDist = 999999.9f;
     unsigned nextNode = 0xffff;
-    unsigned nodes[2] = {0xffff, 0xffff};
+    CAutoPilotNodeAddress nodes[2] = {{0xffff, 0}, {0xffff, 0}};
     if (veh->m_nForcedRandomRouteSeed != 0)
         Func_853dfa(veh->m_nForcedRandomRouteSeed);
     unsigned oldNode = veh->m_autoPilot.m_currentAddress.Raw();
@@ -3239,18 +3239,18 @@ int Func_4288a0_434(CVehicle* veh_, float tx, float ty, float tz) {
     short linkIdx = 0;
     bool found = false;
     if (count == 1 || count == 2) {
-        if (nodes[0] != curNode) {
-            nextNode = nodes[0];
+        if (nodes[0].Raw() != curNode) {
+            nextNode = nodes[0].Raw();
             int base = curPtr->field_10;
             linkIdx = 0;
-            while (gPathLinks_427520[area][base + linkIdx] != nodes[0])
+            while (gPathLinks_427520[area][base + linkIdx].Raw() != nodes[0].Raw())
                 linkIdx++;
             found = true;
-        } else if (count == 2 && nodes[1] != curNode) {
-            nextNode = nodes[1];
+        } else if (count == 2 && nodes[1].Raw() != curNode) {
+            nextNode = nodes[1].Raw();
             int base = curPtr->field_10;
             linkIdx = 0;
-            while (gPathLinks_427520[area][base + linkIdx] != nodes[1])
+            while (gPathLinks_427520[area][base + linkIdx].Raw() != nodes[1].Raw())
                 linkIdx++;
             found = true;
         }
@@ -3263,7 +3263,7 @@ int Func_4288a0_434(CVehicle* veh_, float tx, float ty, float tz) {
         nextNode = 0xffff;
         linkIdx = 0;
         for (int i = 0; i < numLinks; ++i) {
-            unsigned cand = gPathLinks_427520[area][curPtr->field_10 + i];
+            unsigned cand = gPathLinks_427520[area][curPtr->field_10 + i].Raw();
             if ((cand != oldNode || numLinks < 2) && gPathNodes_427520[cand & 0xffff]) {
                 CPathNode* np = &gPathNodes_427520[cand & 0xffff][cand >> 16];
                 float dx = np->field_8 * scale - curPtr->field_8 * scale;
@@ -3562,9 +3562,9 @@ void Draft_42a680(CVehicle* veh_, float tx, float ty, float* steer, float* gas, 
 void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake) {
     CVehicle* veh = veh_;
     float* vp = EntityPos_427520(veh);
-    float ppos[3];
-    float* pp = FindPlayerCoors_560ce0(ppos, -1);
-    float dx = pp[0] - vp[0], dy = pp[1] - vp[1], dz = pp[2] - vp[2];
+    CVector ppos;
+    CVector* pp = FindPlayerCoors_560ce0(&ppos, -1);
+    float dx = pp->x - vp[0], dy = pp->y - vp[1], dz = pp->z - vp[2];
     float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
     float lead = (float)2.0;
     if (dist / 20.0 < lead)
@@ -3578,8 +3578,8 @@ void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
         fx /= flen;
         fy /= flen;
     }
-    float tx = FindPlayerCoors_560ce0(ppos, -1)[0] + FindPlayerSpeed(-1)->x * lead * 60.0;
-    float ty = FindPlayerCoors_560ce0(ppos, -1)[1] + FindPlayerSpeed(-1)->y * lead * 60.0;
+    float tx = FindPlayerCoors_560ce0(&ppos, -1)->x + FindPlayerSpeed(-1)->x * lead * 60.0;
+    float ty = FindPlayerCoors_560ce0(&ppos, -1)->y + FindPlayerSpeed(-1)->y * lead * 60.0;
     vp = EntityPos_427520(veh);
     float angle = WrapAngle_427520(GetATanOfXY(tx - vp[0], ty - vp[1]) - GetATanOfXY(fx, fy));
     float cruise = (float)(unsigned char)veh->m_autoPilot.m_nCruiseSpeed;
@@ -3607,11 +3607,11 @@ void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
 void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake) {
     CVehicle* veh = veh_;
     float* vp = EntityPos_427520(veh);
-    float ppos[3];
-    float* pp = FindPlayerCoors_560ce0(ppos, -1);
-    float dyv = pp[1] - vp[1];
+    CVector ppos;
+    CVector* pp = FindPlayerCoors_560ce0(&ppos, -1);
+    float dyv = pp->y - vp[1];
     CVector dir;
-    dir.x = pp[0] - vp[0];
+    dir.x = pp->x - vp[0];
     dir.y = dyv;
     dir.z = 0.0f;
     dir.Normalise();
@@ -3622,9 +3622,9 @@ void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     dir.x = (float)(dir.x * side);
     dir.y = (float)(dir.y * side);
     dir.z = (float)(dir.z * side);
-    float* pp2 = FindPlayerCoors_560ce0(ppos, -1);
-    float tx = pp2[0] + dir.x;
-    float ty = pp2[1] + dir.y;
+    CVector* pp2 = FindPlayerCoors_560ce0(&ppos, -1);
+    float tx = pp2->x + dir.x;
+    float ty = pp2->y + dir.y;
     float fx = veh->m_matrix->up.x, fy = veh->m_matrix->up.y;
     float flen = (float)sqrt(fx * fx + fy * fy);
     if (flen != 0.0f) {
@@ -4430,9 +4430,9 @@ bool Draft_42ea20(float maxDist) {
             case 0x3b:
             case 0x40: {
                 float* vp = EntityPos_427520(v);
-                float ppos[3];
-                float* pp = FindPlayerCoors_560ce0(ppos, -1);
-                float dx = pp[0] - vp[0], dy = pp[1] - vp[1], dz = pp[2] - vp[2];
+                CVector ppos;
+                CVector* pp = FindPlayerCoors_560ce0(&ppos, -1);
+                float dx = pp->x - vp[0], dy = pp->y - vp[1], dz = pp->z - vp[2];
                 if ((float)sqrt(dx * dx + dy * dy + dz * dz) <= maxDist)
                     return true;
                 break;
@@ -4445,15 +4445,15 @@ bool Draft_42ea20(float maxDist) {
 // 0x4312e0
 void Draft_4312e0(CHeli* veh) {
     float* vp = EntityPos_427520(veh);
-    float ppos[3];
-    float* pp = FindPlayerCoors_560ce0(ppos, -1);
-    float dx = pp[0] - vp[0], dy = pp[1] - vp[1];
+    CVector ppos;
+    CVector* pp = FindPlayerCoors_560ce0(&ppos, -1);
+    float dx = pp->x - vp[0], dy = pp->y - vp[1];
     float angle = GetATanOfXY(dx, dy);
     float dist = (float)sqrt(dx * dx + dy * dy);
-    veh->m_fMaxAltitude = pp[2];
-    veh->m_autoPilot.m_vecDestinationCoors.x = pp[0];
-    veh->m_autoPilot.m_vecDestinationCoors.y = pp[1];
-    veh->m_autoPilot.m_vecDestinationCoors.z = pp[2];
+    veh->m_fMaxAltitude = pp->z;
+    veh->m_autoPilot.m_vecDestinationCoors.x = pp->x;
+    veh->m_autoPilot.m_vecDestinationCoors.y = pp->y;
+    veh->m_autoPilot.m_vecDestinationCoors.z = pp->z;
     if (veh->m_autoPilot.m_nCarMission == 0x17) {
         if (dist < (float)15.0)
             veh->m_autoPilot.m_nCarMission = 0x38;
@@ -4809,7 +4809,7 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
             CVector routeEnd = {veh->m_autoPilot.m_vecDestinationCoors.x, veh->m_autoPilot.m_vecDestinationCoors.y, veh->m_autoPilot.m_vecDestinationCoors.z};
             gPaths.DoPathSearch(
                 0, vehPos, veh->m_autoPilot.m_startingRouteNode.Raw(), routeEnd,
-                (unsigned*)veh->m_autoPilot.m_aPathFindNodesInfo, pathCount, 8, 0, 999999.9f, 0, 999999.9f,
+                veh->m_autoPilot.m_aPathFindNodesInfo, pathCount, 8, 0, 999999.9f, 0, 999999.9f,
                 ((unsigned char)veh->m_autoPilot.m_nCarCtrlFlags >> 6) & 1, gForbiddenNode_914840,
                 veh->m_modelIndex == 0x21b, false);
             if (*pathCount > 0) {
@@ -4836,7 +4836,7 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
         unsigned area = cur & 0xffff;
         int base = gPathNodes_427520[area][cur >> 16].field_10;
         int k = 0;
-        while (gPathLinks_427520[area][base + k] != veh->m_autoPilot.m_startingRouteNode.Raw())
+        while (gPathLinks_427520[area][base + k].Raw() != veh->m_autoPilot.m_startingRouteNode.Raw())
             k++;
         veh->m_autoPilot.m_nNextPathNodeInfo = gPathCarLinks_427520[area][base + k];
         if (veh->m_autoPilot.m_currentAddress.m_wAreaId < veh->m_autoPilot.m_startingRouteNode.m_wAreaId ||

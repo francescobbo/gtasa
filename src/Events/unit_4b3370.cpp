@@ -930,7 +930,7 @@ static __forceinline CTask* FindMatchingPedTask_4b67(void* ped) {
 bool CEventSexyPed::AffectsPed(void* ped) {
     if (!((CPed*)ped)->IsAlive() || !m_SexyPed || !m_SexyPed->IsAlive())
         return false;
-    if (gIkMgr.Func_635f30((CPed*)ped) && (CPed*)gIkMgr.Func_635f70((CPed*)ped) == m_SexyPed)
+    if (gIkMgr.Func_635f30((CPed*)ped) && gIkMgr.Func_635f70((CPed*)ped) == m_SexyPed)
         return false;
     CTask* pedTask = FindMatchingPedTask_4b67(ped);
     if (!pedTask)
@@ -2299,7 +2299,7 @@ bool CEventDeadPed::AffectsPed(void* ped) {
         return false;
     if (!((CPed*)ped)->IsAlive())
         return false;
-    if (gIkMgr.Func_635f30((CPed*)ped) && (void*)gIkMgr.Func_635f70((CPed*)ped) == dead)
+    if (gIkMgr.Func_635f30((CPed*)ped) && gIkMgr.Func_635f70((CPed*)ped) == dead)
         return false;
     if (dead->m_physicalFlags & 0x100)
         return false;
@@ -3048,7 +3048,7 @@ void CDamageCalc::Func_4b4c30(CPed* ped, CDamageResponse* resp) {
     if (ped->IsPlayer())
         field_4 = field_4 * 0.33;
     else
-        field_4 = *(float*)(ped->m_pedStats + 0x2c) * field_4;
+        field_4 = ped->m_pedStats->m_fDefendWeakness * field_4;
     CEntity* src = field_0;
     if (src && src->m_type == 3 && ((CPed*)src)->IsPlayer()) {
         if (!PedsInSameGroup(ped, (CPed*)field_0))

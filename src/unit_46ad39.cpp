@@ -67,7 +67,6 @@
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
 // script engine state is a large set of globals; they are addressed by original address here
 // (each is an extern array starting at the given address)
-extern char gScriptSpace_ac12d0[0x41ac8]; // 0xac12d0
 extern int gScriptLocals_ac02d0[0x400];   // 0xac02d0
 extern CRunningScript gScripts_b02da0[0x60]; // 0xb02da0: 0x60 running scripts of 0xe0
 extern tUsedObject gScrE_abc4e0[0x2b34 / 0x1c]; // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
@@ -144,7 +143,6 @@ static void ResetIntroText_46d(tScriptText* e, float wrapX, float centreSize) {
 }
 // a script parameter read or written as a float (the parameters are untyped 4-byte values)
 static inline float& ScriptParamF(int i) { return gScriptParams[i].fParam; }
-extern char gScriptSpace[];                                                                   // 0xac12d0
 extern int gMissionLocals[];                                                                  // 0xac02d0
 extern CRunningScript* gActiveScripts;                                                        // 0xb02d98
 extern CRunningScript* gIdleScripts;                                                          // 0xac02cc
@@ -1410,7 +1408,7 @@ void CMissionCleanup::Process() {
 // SCR.SCM) loaded, and the script-driven subsystems cleared
 // 0x46dbb0
 void InitScripts() {
-    memset(gScriptSpace_ac12d0, 0, 0x41ac8);
+    memset(gScriptSpace, 0, 0x41ac8);
     for (int i = 0; i < 0x400; i++)
         gScriptLocals_ac02d0[i] = 0;
     gActiveScripts = 0;
@@ -1465,7 +1463,7 @@ void InitScripts() {
             sprintf(g_bfe9b0, "MPACK//MPACK%d//SCR.SCM", (unsigned char)g_bffbe0);
             FILE* f = FileOpen(g_bfe9b0, "rb");
             if ((intptr_t)f > 0) {
-                n = FileRead(f, gScriptSpace_ac12d0, 200000);
+                n = FileRead(f, gScriptSpace, 200000);
                 FileClose(f);
             }
         } while (n < 1);
@@ -1478,7 +1476,7 @@ void InitScripts() {
     {
         SetWorkDir("data\\script");
         FILE* f = FileOpen("main.scm", "rb");
-        FileRead(f, gScriptSpace_ac12d0, 200000);
+        FileRead(f, gScriptSpace, 200000);
         FileClose(f);
         SetWorkDir("");
     }

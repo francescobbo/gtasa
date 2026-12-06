@@ -4,6 +4,7 @@
 #include "LinkNode.h"
 
 struct RwObject;
+class CColModel;
 
 // a registered pointer to an entity (nodes at 0xc019b8, free list 0xc07778); cleared when the entity goes
 struct CReference {
@@ -74,8 +75,8 @@ public:
     virtual bool TestCollision(int a0);                                              // 0x403e70 (name from behaviour)
     bool Func_650ec0(int a0);                                                        // 0x650ec0 TestCollision called directly (CEntity::)
     virtual void Teleport(float x, float y, float z, char a3);                       // 0x403e80 (name from behaviour)
-    virtual void GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, int a5);  // 0x403e90 (name from behaviour)
-    virtual unsigned char GetCollisionSubSteps(int a0, int a1);                      // 0x403ea0 collision sub-steps for this frame (a count, 1 by default) (name from behaviour)
+    virtual void GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5);  // 0x403e90 (name from behaviour)
+    virtual unsigned char GetCollisionSubSteps(char* a0, char* a1);                      // 0x403ea0 collision sub-steps for this frame (a count, 1 by default) (name from behaviour)
     virtual void PreRender();                                                        // 0x545dc0 (name from behaviour)
     virtual void Render();                                                           // 0x543e20 (name from behaviour)
     virtual bool SetupLighting();                                                    // 0x569ea0 (name from behaviour)
@@ -122,7 +123,7 @@ public:
     bool IsInCurrentArea();                                                          // 0x4071a0 area byte +0x2f is the current area or 13
     bool IsInArea_4071c0(int area);                                                  // 0x4071c0 area byte +0x2f is area or 13
     CVector* GetBoundCentre(CVector* out);                                           // 0x543cd0 (name as in unit_468550.cpp)
-    char* GetColModel();                                                             // 0x545010 a vehicle's own (0xcb9338) or the model's (+0x14)
+    CColModel* GetColModel();                                                             // 0x545010 a vehicle's own (0xcb9338) or the model's (+0x14)
     void UpdateAnim();                                                               // 0x545cf0 clump animation step (name from behaviour)
     void Remove2dEffects();                                                          // 0x5434c0 removes what 0x5430a0 set up for the 2d effects (name from behaviour)
     void AttachToRwObject(RwObject* rw, bool updateMatrix);                              // 0x5437b0 as CreateRwObject's setup for a given rw object

@@ -189,7 +189,7 @@ LAB_6fdd77:
 }
 
 // 0x6fde30
-bool CPlane::SetUpWheelColModel(int a0) { return false; }
+bool CPlane::SetUpWheelColModel(CColModel* colModel) { return false; }
 
 // 0x6fde40
 bool CPlane::BurstTyre(int a0, int a1) { return false; }
@@ -290,7 +290,7 @@ void CPlane::PreRender() {
     CPlane* b = this;
     int* p = (int*)this;
     CVehicleModelInfo* local_40 = (CVehicleModelInfo*)gModelInfos[b->m_modelIndex];
-    CColModel* local_1c = (CColModel*)GetColModel();
+    CColModel* local_1c = GetColModel();
     CVehicle::PreRender();
     if (b->m_modelIndex == 0x21b) {
         CallVirt0(this, 0x114);
@@ -1030,7 +1030,7 @@ extern int g_9e0bec;                                                            
 // the handles at +0x460..+0x480 get bit 2 of their +0x474 flags; then the vehicle state is reset and
 // the sound/fire bookkeeping runs (a player-ped-only path is skipped for model 0x1d0)
 // 0x701bb0
-void CPlane::BlowUpCar(int param_2, int) {
+void CPlane::BlowUpCar(CEntity* damager, bool noEffect) {
     CPlane* p = this;
     if (!(p->m_vehicleFlagBytes[2] & 0x20))
         return;
@@ -1039,15 +1039,14 @@ void CPlane::BlowUpCar(int param_2, int) {
         p->m_fHealth = 0.0f;
         return;
     }
-    int iVar5 = (intptr_t)FindPlayerPed(-1);
-    CEntity* iVar4 = (CEntity*)param_2;
-    if (param_2 == iVar5 || (iVar5 = (intptr_t)FindPlayerVehicle(-1, false), (intptr_t)iVar4 == iVar5)) {
+    CEntity* iVar4 = damager;
+    if (damager == (CEntity*)FindPlayerPed(-1) || damager == FindPlayerVehicle(-1, false)) {
         CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
         info.m_nHavocCaused += 0x14;
         info.m_fCurrentChaseValue = (float)(info.m_fCurrentChaseValue + g_8a17c8);
         int r = DraftCall_00853e0c();
-        param_2 = r % 6000 + 4000;
-        IncrementStat_572cd0(0x7d,(float)param_2);
+        int stat = r % 6000 + 4000;
+        IncrementStat_572cd0(0x7d,(float)stat);
     }
     if ((p->m_typeStatus & 0xf8) == 0) {
         for (int i = 0; i < 9; i++) {
@@ -1109,10 +1108,10 @@ void CPlane::BlowUpCar(int param_2, int) {
     ChangeLawEnforcerState(0);
     g_bff250.StartFire((CPhysical*)iVar4, (CEntity*)this, g_8a38d4, 1, 7000, 0);
     CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)this, 0);
-    iVar5 = (intptr_t)p->m_matrix;
+    intptr_t iVar5 = (intptr_t)p->m_matrix;
     v = iVar5 != 0 ? &p->m_matrix->pos : p->m_placement.GetPos();
     unsigned int uVar7 = (p->m_modelIndex == 0x1d0) ? 0xc : 7;
-    AddExplosion((CEntity*)(intptr_t)this, (CEntity*)(intptr_t)(intptr_t)iVar4, (int)uVar7, v->x, v->y, v->z, 0, 1, g_8a1dc8, 0);
+    AddExplosion((CEntity*)(intptr_t)this, iVar4, (int)uVar7, v->x, v->y, v->z, 0, 1, g_8a1dc8, 0);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -1142,7 +1141,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern unsigned char gEhDraft_cb9194; // 0xcb9194
 
 // 0x6ffa40
-void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int param_6) {
+void CPlane::OpenDoor(CPed* param_2, int param_3, int param_4, float param_5, bool param_6) {
     CPlane* param_1 = this;
     try {
         unsigned int local_64[12];
@@ -1153,7 +1152,7 @@ void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int 
         float local_18;
         unsigned int local_14;
 
-        CAutomobile::OpenDoor((int)(param_2), (int)(param_3), (int)(param_4), (float)((float)param_5), (char)((char)param_6));
+        CAutomobile::OpenDoor(param_2, param_3, param_4, param_5, param_6);
         if ((this->m_modelIndex == 0x201) && (gEhDraft_cb9194 != '\0')) {
             ((CMatrix*)((intptr_t)local_64))->CMatrix::CMatrix(&param_1->m_aCarNodes[param_3]->modelling, false);
             local_1c = local_34;

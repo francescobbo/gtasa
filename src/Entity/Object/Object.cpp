@@ -295,7 +295,7 @@ void CObject::Init() {
     } else
         m_objectFlags &= ~0x10000;
     if (m_physicalFlags & 0x20) {
-        CColData* p = ((CColModel*)((CEntity*)this)->GetColModel())->m_pColData; // the col model's data (+0x2c)
+        CColData* p = ((CEntity*)this)->GetColModel()->m_pColData; // the col model's data (+0x2c)
         if (p)
             p->m_nNumSpheres = 0; // the first short of the data (+0x0)
     }
@@ -441,13 +441,13 @@ void CObject::PreRender() {
 // how this object and other should treat their collision (a0 other, a1 a bool, then four bool outputs:
 // a2 ignore, a3 skip (also: other kept in field_128), a4, a5)
 // 0x5b6e30
-void CObject::GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, int a5) {
+void CObject::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5) {
     CPhysical* e = (CPhysical*)a0;
-    char flag = (char)a1;
-    bool* ignore = (bool*)a2;
-    bool* skip = (bool*)a3;
-    bool* out4 = (bool*)a4;
-    bool* out5 = (bool*)a5;
+    bool flag = a1;
+    char* ignore = a2;
+    char* skip = a3;
+    char* out4 = a4;
+    char* out5 = a5;
     if ((CPhysical*)m_ignoredCollisionEntity == e || (CObject*)e->m_ignoredCollisionEntity == this) {
         *skip = true;
         return;
@@ -554,7 +554,7 @@ end:
 // a swinging part, the top / bottom of a type-1 object, the centre, or against the smallest box
 // extent) over a per-case step length, rounded up; 1 when it moves less than one step
 // 0x5b7220
-unsigned char CObject::GetCollisionSubSteps(int a0, int a1) {
+unsigned char CObject::GetCollisionSubSteps(char* a0, char* a1) {
     unsigned char steps = 1;
     char kind;
     unsigned f = m_physicalFlags;

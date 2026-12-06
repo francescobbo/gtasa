@@ -151,7 +151,7 @@ bool Func_57c4b0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrix* m = e->m_matrix;
-            if (ProcessLineOfSightColModel((const float*)line, m, (CColModel*)e->GetColModel(), colPoint, &best, a5, false, stored)) {
+            if (ProcessLineOfSightColModel((const float*)line, m, e->GetColModel(), colPoint, &best, a5, false, stored)) {
                 *hit = e;
                 gLineTests += gNumLineSphereTests;
             }
@@ -761,13 +761,13 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CMatrix* em = e->m_matrix;
-        if (ProcessColModels_417140(&m, &col, em, (CColModel*)e->GetColModel(), gColPoints_c2e588, 0, 0, false)) {
+        if (ProcessColModels_417140(&m, &col, em, e->GetColModel(), gColPoints_c2e588, 0, 0, false)) {
             found = e;
             break;
         }
         int vt = ((CVehicle*)e)->m_nVehicleType;
         if ((e->m_typeStatus & 7) == 2 && vt == 0 && vt == 4 // sic: never true
-            && dist < ((CColModel*)e->GetColModel())->m_vecMax.x + radius) {
+            && dist < e->GetColModel()->m_vecMax.x + radius) {
             found = e;
             break;
         }
@@ -921,7 +921,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
             if ((e->m_flags & 1) || ((CPhysical*)e)->m_attachedTo || (deadPeds && !((CPed*)e)->IsAlive()) || (flaggedPeds && (((CPed*)e)->field_478 & 0x100000)))
                 col = ((CPedModelInfo*)(gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned((RpClump*)e->m_rwObject);
         } else if (e->m_flags & 1)
-            col = (CColModel*)e->GetColModel();
+            col = e->GetColModel();
         if (col && col->m_pColData) {
             float grow = 0.0f;
             if (0.0f < g_c100ac) {
@@ -1165,7 +1165,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             Multiply3x3_VM(&localCenter, &negD, e->m_matrix);
             CColSphere sph;
             sph.Set_41aa80(dist, localCenter, 0, 0, 0xff);
-            CColModel* colModel = (CColModel*)((char*)e->GetColModel());
+            CColModel* colModel = e->GetColModel();
             CColBox box;
             box.Set(*(const CVector*)colModel, colModel->m_vecMax, 0, 0, 0xff);
             float minDistSq = 1e+05f;
@@ -1935,7 +1935,7 @@ bool Func_57c8b0(CPtrNode** list, CColLine* line, void* point, bool flags, int* 
         }
         CColPoint cp;
         CMatrix* m = e->m_matrix;
-        if (!ProcessLineOfSightColModel(l, m, (CColModel*)e->GetColModel(), &cp, &dist, flags, false, 0) || gNumColPoints_c100c4 >= 32)
+        if (!ProcessLineOfSightColModel(l, m, e->GetColModel(), &cp, &dist, flags, false, 0) || gNumColPoints_c100c4 >= 32)
             continue;
         l[0] = cp.point.x;
         l[1] = cp.point.y;
@@ -2049,7 +2049,7 @@ void Func_57cc50(CPtrNode** list, float x1, float y1, float x2, float y2, float 
         v->m_autoPilot.m_nTempAction = 1;
         v->m_autoPilot.m_nTempActionTime = gTimeMs + 2000;
         bool touches = false;
-        CColData* col = ((CColModel*)v->GetColModel())->m_pColData;
+        CColData* col = v->GetColModel()->m_pColData;
         for (int i = 0; i < (short)col->m_nNumSpheres; i++) {
             CColSphere* sph = &col->m_pSpheres[i];
             CVector c;

@@ -409,7 +409,6 @@ short __fastcall Func_550700(void* pad, int); // 0x550700 CPad member
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 char __fastcall Func_5511a0(void* pad, int);                                      // 0x5511a0 CPad member
 char __fastcall SprintJustDown(void* pad, int);                                      // 0x551220 CPad member (gta-reversed, by behaviour)
-char* __fastcall Func_545010(void* self, int /* unused edx */);                   // 0x545010 (thiscall on the entity)
 
 // 0x6bfd60
 CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
@@ -429,7 +428,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
         float f = gLayoutDraft_8bbd68;
         if (m_AnimGroupId == 0x51) {
             float* tp = PosOf_6bed10(m_EntityToPickUp);
-            float sum = ((CColModel*)(Func_545010(m_EntityToPickUp, 0)))->m_vecMin.z + tp[2];
+            float sum = m_EntityToPickUp->GetColModel()->m_vecMin.z + tp[2];
             float pz = PosOf_6bed10(ped)[2];
             if (sum > pz) {
                 m_AnimGroupId = 0x53;
@@ -1015,7 +1014,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
             e->SetIsStatic(1);
             ((CPhysical*)e)->RemoveFromMovingList();
             CVector pos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
-            CColModel* col = (CColModel*)(e->GetColModel());
+            CColModel* col = (e->GetColModel());
             pos.z = (float)(pos.z - 1.0) - col->m_vecMin.z;
             e->SetPosnV(&pos);
             CEntity* h = e;

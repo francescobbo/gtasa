@@ -5950,7 +5950,6 @@ void DrawScriptSpheres() {
 extern CPlayerInfo gPlayers_48a[2];    // 0xc100d0 (0x190 each)
 extern unsigned char gPlayerIndex_48a; // 0xc100bc
 extern int gOnMissionFlag_abf01c;      // 0xabf01c: offset of $ONMISSION in the script space
-extern char gScriptSpace_48a[];        // 0xac12d0
 void ClearScriptTimers();              // 0x6cb870
 
 extern CEntity* gObjects[20]; // 0xabc350
@@ -7564,7 +7563,7 @@ decrement:
 // to its first return address and $ONMISSION is cleared
 // 0x48af80
 void CRunningScript::DoDeathArrestCheck() {
-    if (!deathArrestCheck || !gOnMissionFlag_abf01c || *(int*)(gScriptSpace_48a + gOnMissionFlag_abf01c) != 1)
+    if (!deathArrestCheck || !gOnMissionFlag_abf01c || *(int*)(gScriptSpace + gOnMissionFlag_abf01c) != 1)
         return;
     CPlayerInfo* p = &gPlayers_48a[gPlayerIndex_48a];
     if (!p->IsWasted() && !gPlayers_48a[gPlayerIndex_48a].IsBusted())
@@ -7574,7 +7573,7 @@ void CRunningScript::DoDeathArrestCheck() {
     sp--;
     ip = stack[sp];
     ClearScriptTimers();
-    *(int*)(gScriptSpace_48a + gOnMissionFlag_abf01c) = 0;
+    *(int*)(gScriptSpace + gOnMissionFlag_abf01c) = 0;
     wastedOrBusted = 1;
     wakeTime = 0;
 }
@@ -7794,7 +7793,6 @@ void CleanUpThisVehicle(CVehicle* v) {
 
 // SCM header (main.scm at 0xac12d0): each segment starts with a jump whose target is at +3; segment
 // data at target + 8
-extern char gScriptSpace_48b[];               // 0xac12d0
 extern int gScriptJump;                       // 0xac12d3
 extern unsigned short gNumUsedObjects_abc4dc; // 0xabc4dc
 extern tUsedObject gUsedObjects_abc4e0[];     // 0xabc4e0
@@ -7815,7 +7813,7 @@ void ReleaseMissionObject(CObject* o_) {
 // the used-objects segment: names of the script's object models
 // 0x48bc30
 void ReadUsedObjects() {
-    char* p = gScriptSpace_48b + gScriptJump + 8;
+    char* p = gScriptSpace + gScriptJump + 8;
     unsigned short n = *(unsigned short*)p;
     p += 4;
     gNumUsedObjects_abc4dc = n;
@@ -7843,7 +7841,7 @@ extern int gMissionOffsets_abbe48[200]; // 0xabbe48
 // the mission segment (second jump): sizes and mission offsets
 // 0x48bcd0
 void ReadMissionInfo() {
-    char* p = gScriptSpace_48b + *(int*)(gScriptSpace_48b + gScriptJump + 3) + 8;
+    char* p = gScriptSpace + *(int*)(gScriptSpace + gScriptJump + 3) + 8;
     unsigned short ex = *(unsigned short*)(p + 0xa);
     gMainScriptSize_abbe40 = *(int*)p;
     gLargestMission_abbe3c = *(int*)(p + 4);
@@ -7929,7 +7927,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
         CEntity* o = found[i];
         if (o == e || !o)
             continue;
-        CColModel* cm = (CColModel*)(e->GetColModel());
+        CColModel* cm = (e->GetColModel());
         CColData* data = cm->m_pColData;
         if (!data)
             continue;
@@ -7938,7 +7936,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
             data->field_6 = 0;
         CMatrix* mo = o->GetMatrix();
         CMatrix* me = e->GetMatrix();
-        int hits = ProcessColModels_417140(me, cm, mo, (CColModel*)(o)->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
+        int hits = ProcessColModels_417140(me, cm, mo, (o)->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
         if (lines > 0.0f)
             data->field_6 = (char)(int)lines;
         if (hits <= 0)

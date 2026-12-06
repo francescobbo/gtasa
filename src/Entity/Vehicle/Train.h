@@ -18,7 +18,7 @@ public:
     __declspec(noinline) bool Func_705e30(float* maxSpeed); // 0x705e30 the usable speed near a station
     void Func_706f90(); // 0x706f90 (the train placed on its track)
     void Func_708510();                                              // 0x708510
-    void OpenDoor(int a0, int a1, int a2, float a3, int a4);          // 0x7066c0 (slot 27)
+    void OpenDoor(CPed* ped, int component, int door, float openRatio, bool playSound);          // 0x7066c0 (slot 27)
     void PreRender();
     float GetDooorAngleOpenRatio(int idx); // 0x705c60 (slot 30) the door ratio of m_aDoors[idx] (returned in st0)
     void Teleport(float x, float y, float z, char a3); // 0x7074e0 (slot 14)

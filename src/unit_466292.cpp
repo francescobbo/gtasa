@@ -318,15 +318,14 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                             veh->m_nPedsPositionForRoadBlock = (sideDot >= 0.0f) ? 1 : 0;
                         } else {
                             veh->m_nPedsPositionForRoadBlock = 2;
-                            typedef void(__thiscall * OpenDoorFn)(void*, int, int, int, float, int);
                             int node2 = CDamageManager::GetCarNodeIndexFromDoor(2);
                             if (veh->m_aCarNodes[node2] != 0) {
-                                ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node2, 2, 1.0f, 1);
+                                veh->OpenDoor(0, node2, 2, 1.0f, true);
                             }
                             if (veh->m_nNumPedsForRoadBlock > 1) {
                                 int node3 = CDamageManager::GetCarNodeIndexFromDoor(3);
                                 if (veh->m_aCarNodes[node3] != 0) {
-                                    ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node3, 3, 1.0f, 1);
+                                    veh->OpenDoor(0, node3, 3, 1.0f, true);
                                 }
                             }
                         }

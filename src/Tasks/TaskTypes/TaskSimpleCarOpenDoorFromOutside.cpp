@@ -88,7 +88,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed* p) {
             case 11: arg = 4; break;
             default: arg = *(int*)&cur; break; // sic: the original passes an uninitialised slot (cur's bits)
         }
-        veh->OpenDoor((intptr_t)ped, m_door, arg, (1.0f - cur / limit) * m_doorOpenAngleRatio, 0);
+        veh->OpenDoor(ped, m_door, arg, (1.0f - cur / limit) * m_doorOpenAngleRatio, 0);
         return false;
     }
     int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(a->animId);

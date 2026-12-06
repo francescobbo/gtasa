@@ -20,7 +20,7 @@ static inline float DBitsF(unsigned int b) {
     return x.f;
 }
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
-float* FindPlayerCoors_560ce0(float*, int);                                                                    // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector*, int);                                                                    // 0x560ce0
 CVector* FindPlayerSpeed(int);                                                                                 // 0x560d60
 CPhysical* Func_560df0_41e(int);                                                                                    // 0x560df0
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool);                         // 0x583820
@@ -532,7 +532,7 @@ extern void __cdecl PrintBig(DArg, DArg, DArg);                                 
 extern void __cdecl StoreShadowToBeRendered(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x746960 StoreShadowToBeRendered
 extern unsigned char __cdecl Func_760860();                                                                                            // 0x760860
 extern int __cdecl FindTarget(float, float, float, float, float, float, float*, float*);                                        // 0x7715e0
-extern int __cdecl DraftCall_00772c40(float, float, float, float, float, float, float, char*, int, char*);                              // 0x772c40
+extern CEntity* __cdecl Func_772c40(float, float, float, float, float, float, float, CEntity*, int, CEntity*);                              // 0x772c40
 extern void __cdecl Func_775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);                   // 0x775f30
 extern int __cdecl RpHAnimHierarchyGetMatrixArray(int);                                                                                             // 0x7f9920
 extern int __cdecl RpHAnimIDGetIndex(int, int);                                                                                             // 0x7f99a0

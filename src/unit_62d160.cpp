@@ -1098,7 +1098,7 @@ bool Func_62fe50(CEntity* e) {
                     e->AllocateMatrix();
                     e->m_placement.UpdateMatrix(e->m_matrix);
                 }
-                if (ProcessColModels_417140(e->m_matrix, col, om, (CColModel*)o->GetColModel(), gColPoints_c9d040, 0, 0, 0) > 0)
+                if (ProcessColModels_417140(e->m_matrix, col, om, o->GetColModel(), gColPoints_c9d040, 0, 0, 0) > 0)
                     return false;
             }
         }
@@ -1348,7 +1348,6 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks);                    
 void WorldRemove(CEntity* e);                                                                                                                                // 0x57c480
 void* Func_639c00_62d(int size);                                                                                                                             // 0x639c00 allocator
 void SetClumpPluginInt(void* rw, int a);                                                                                                                       // 0x767200
-int __fastcall GetColModel(int a, int, int b, void* out, int c, int d, int e);                                                                           // 0x545010 (draft)
                                                                                                                                        // DraftCall_00853e0c: ControllerCameraDrafts.h
 int GetLoadedCopCar(int noFifth);                                                                                                                                  // 0x407ef0 (draft)
 void* VehicleNew(int size);                                                                                                                             // 0x71d270 the vehicle pool operator new (cdecl)
@@ -1412,7 +1411,7 @@ void* Func_630840(float* param_1, CEntity* param_2) {
         CColPoint buf[32]; // 1408 bytes
         CEntity* req = param_2;
         CColModel* pedCol = gModelInfos[ped->m_modelIndex]->m_pColModel;
-        if (ProcessColModels_417140((CMatrix*)req->m_matrix, (CColModel*)req->GetColModel(), (CMatrix*)ped->m_matrix, pedCol, buf, 0, 0, 0) == 0) {
+        if (ProcessColModels_417140((CMatrix*)req->m_matrix, req->GetColModel(), (CMatrix*)ped->m_matrix, pedCol, buf, 0, 0, 0) == 0) {
             SetClumpPluginInt(ped->m_rwObject, 0);
             return ped;
         }
@@ -1488,7 +1487,7 @@ int Func_630e10(bool cops, CVehicle* vehicle) {
 }
 
 // ---- 0x631570
-float* FindPlayerCoors_560ce0(float* out, int player);         // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player);         // 0x560ce0
 int Func_407fc0();                                             // 0x407fc0
 int Func_407fe0();                                             // 0x407fe0
 int Func_6758b0(CVehicle* veh, int seat);                      // 0x6758b0
@@ -1646,8 +1645,8 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
 // 0x631570
 CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission) {
     bool fixed = true;
-    float player[3];
-    FindPlayerCoors_560ce0(player, -1);
+    CVector player;
+    FindPlayerCoors_560ce0(&player, -1);
     CVector* vp = vehicle->m_matrix ? &vehicle->m_matrix->pos : vehicle->m_placement.GetPos();
     CVector pos = *vp;
     int model = Func_62f2f0(vehicle->m_modelIndex);

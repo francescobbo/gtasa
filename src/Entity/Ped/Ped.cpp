@@ -144,7 +144,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
     }
     CMatrix* em = e->m_matrix;
     CMatrix* mm = m_matrix;
-    int n = ProcessColModels_5fe(mm, colModel, em, (CColModel*)((CEntity*)e)->GetColModel(), cps, lineCp, dist, seaBed);
+    int n = ProcessColModels_5fe(mm, colModel, em, ((CEntity*)e)->GetColModel(), cps, lineCp, dist, seaBed);
     float oldZ = m_matrix->pos.z;
     float* lp = &lineCp[0].point.x;
     if (!ground)
@@ -295,7 +295,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrix* m2 = e->m_matrix;
-            n = ProcessColModels_5fe(m_matrix, colModel, m2, (CColModel*)((CEntity*)e)->GetColModel(), cps, 0, 0, false);
+            n = ProcessColModels_5fe(m_matrix, colModel, m2, ((CEntity*)e)->GetColModel(), cps, 0, 0, false);
         }
     }
 points:
@@ -444,7 +444,7 @@ void CPed::AttachHeadClump_5ff7b0(int model, char* visible) {
         CBaseModelInfo* info = (gModelInfos[model]);
         if (m_pGogglesObject)
             RemoveHeadClump();
-        m_pGogglesObject = (void*)info->CreateInstance();
+        m_pGogglesObject = info->CreateInstance();
         info->AddRef();
         field_500 = (char*)visible;
         *visible = 1;
@@ -503,13 +503,13 @@ void CPed::Func_5ff940(int a0, char a1) {
 
 // collision flags for the pair (this, e): out flags D / f19 / f2a / E as read by 0x55c9d0
 // 0x5ff960
-void CPed::GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, int a5) {
+void CPed::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5) {
     CPhysical* e = (CPhysical*)a0;
-    char quiet = (char)a1;
-    char* pD = (char*)a2;
-    char* p19 = (char*)a3;
-    char* p2a = (char*)a4;
-    char* pE = (char*)a5;
+    bool quiet = a1;
+    char* pD = a2;
+    char* p19 = a3;
+    char* p2a = a4;
+    char* pE = a5;
     unsigned char t = e->m_typeStatus & 7;
     if (t == 2 && (field_470 & 0x80000000) && ((CPhysical*)this->m_pVehicle) == e) {
         *pD = 1;
@@ -619,7 +619,7 @@ void CPed::Teleport(float a0, float a1, float a2, char) {
 
 // number of physics sub-steps for this frame (from the distance moved)
 // 0x5ffbd0
-unsigned char CPed::GetCollisionSubSteps(int, int) {
+unsigned char CPed::GetCollisionSubSteps(char*, char*) {
     if (m_attachedTo)
         return 1;
     CVector* v = (CVector*)m_moveSpeed;
@@ -748,7 +748,7 @@ void CPed::SetCharCreatedBy(char by) {
     else if (by == 2)
         dm = -1;
     else
-        dm = (signed char)((CPedStat*)m_pedStats)->m_nDefaultDecisionMaker;
+        dm = (signed char)m_pedStats->m_nDefaultDecisionMaker;
     CPedIntelligence* intel = m_intelligence;
     intel->SetPedDecisionMakerType(dm);
     if (m_createdBy == 2) {
@@ -981,7 +981,7 @@ void CPed::SetModelIndex(int id) {
     GetPedNodeFrames(m_rwObject, (void*)m_apBones);
     CPedModelInfo* mi = (CPedModelInfo*)gModelInfos[m_modelIndex];
     CPedStat* stats = gPedStats_c98f84 + mi->m_nStatType;
-    m_pedStats = (char*)stats;
+    m_pedStats = stats;
     m_fHeadingChangeRate = stats->m_fHeadingChangeRate;
     int type = m_pedType;
     int dm;
@@ -990,7 +990,7 @@ void CPed::SetModelIndex(int id) {
     else if (m_createdBy == 2)
         dm = -1;
     else
-        dm = (signed char)((CPedStat*)m_pedStats)->m_nDefaultDecisionMaker;
+        dm = (signed char)m_pedStats->m_nDefaultDecisionMaker;
     m_intelligence->SetPedDecisionMakerType(dm);
     short shock;
     if (IsModelInGroupOfType(m_modelIndex, 1) || IsModelInGroupOfType(m_modelIndex, 6))
@@ -1368,7 +1368,7 @@ void CPed::ProcessFootsteps() {
     int id0 = a->animId;
     if (id0 == 0 || id0 == 1 || id0 == 2)
         idleId = 1;
-    bool fat = (CPedStat*)m_pedStats == gPedStats_c98f84 + 0x820 / 0x34; // 0x820 = 40 * 0x34
+    bool fat = m_pedStats == gPedStats_c98f84 + 0x820 / 0x34; // 0x820 = 40 * 0x34
     if ((m_nPedFlags & 0x10000000) && field_750 && (unsigned)field_750 < 300) {
         if (--field_750 == 0)
             m_nPedFlags &= ~0x10000000u;
@@ -1519,7 +1519,7 @@ void CPed::AddWeaponModel(int model) {
     CBaseModelInfo* mi = gModelInfos[model];
     if (m_pWeaponObject)
         RemoveWeaponModel(-1);
-    m_pWeaponObject = (void*)mi->CreateInstance();
+    m_pWeaponObject = mi->CreateInstance();
     if (m_pWeaponObject)
         m_pGunflashObject = (void*)GetFrameFromName((void*)m_pWeaponObject, "gunflash");
     else

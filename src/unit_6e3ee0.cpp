@@ -54,14 +54,13 @@ CBike::~CBike() {
 // 0x6e7110 target: ??_GCBike@@UAEPAXI@Z
 
 // 0x6e3f60
-void CVehicle::OpenDoor(int a0, int a1, int a2, float a3, int a4) {}
+void CVehicle::OpenDoor(CPed* ped, int component, int door, float openRatio, bool playSound) {}
 
 // 0x6e3f70
 float CVehicle::GetDooorAngleOpenRatioU32(int a0) { return 0.0f; }
 
 // 0x6e3fa0
-CVector* CVehicle::AddMovingCollisionSpeed(CVector* a0, int a1) {
-    CVector* out = a0;
+CVector* CVehicle::AddMovingCollisionSpeed(CVector* out, CVector* point) {
     out->x = 0.0f;
     out->y = 0.0f;
     out->z = 0.0f;
@@ -307,7 +306,7 @@ void CBike::CalculateLeanMatrix() {
     *leanMatrix = *vehicle->m_matrix;
     *leanMatrix = *leanMatrix * rotation;
     float cosine = (float)cos(lean);
-    float height = ((CColModel*)vehicle->GetColModel())->m_vecMin.z;
+    float height = vehicle->GetColModel()->m_vecMin.z;
     CVector delta = (1.0f - cosine) * (height * vehicle->m_matrix->at);
     m_bLeanMatrixCalculated = 1;
     leanMatrix->pos = leanMatrix->pos + delta;
@@ -833,7 +832,7 @@ static __forceinline float BikeMagSqr_Get(const CVector& v) {
 }
 // 0x6e7b10
 void CBike::ProcessControl() {
-    CColData* collisionData = ((CColModel*)GetColModel())->m_pColData;
+    CColData* collisionData = GetColModel()->m_pColData;
     CBaseModelInfo* model = gModelInfos[m_modelIndex];
     int flags = 0;
     CVector sharedVecA;
@@ -1637,7 +1636,7 @@ commonTail:
         unsigned elapsed = (unsigned)(gTimeStep / 50.0 * 1000.0);
         m_fireTimer += (float)elapsed;
         if (m_fireTimer > 5000.0f)
-            BlowUpCar(reinterpret_cast<intptr_t>(m_fireDamageEntity), 0);
+            BlowUpCar(m_fireDamageEntity, 0);
     } else {
         m_fireTimer = 0.0f;
         if (m_pFireParticle) {
@@ -2215,8 +2214,8 @@ void CBike::SetModelIndex(int param_2) {
 // Field offsets follow the original object layout.
 
 // 0x6e4f10
-bool CBike::SetUpWheelColModel(int a0) {
-    unsigned int* param_2 = (unsigned int*)a0;
+bool CBike::SetUpWheelColModel(CColModel* colModel) {
+    unsigned int* param_2 = (unsigned int*)colModel;
     int param_1 = (intptr_t)this;
     CVehicleModelInfo* iVar1;
     RwFrame* iVar2;

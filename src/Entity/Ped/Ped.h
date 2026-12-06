@@ -5,6 +5,7 @@
 #include "CoverPoint.h"
 #include "Acquaintance.h"
 #include "AnimBlendClumpData.h" // CAnimBlendFrameData (field_488)
+#include "PedStats.h" // CPedStat (m_pedStats)
 #include "PedIK.h" // CPedIK: the CPed member at +0x50c (m_member50c)
 class CObject;
 // CPed (split out of Placeable.h). Conventions: see Placeable.h.
@@ -43,7 +44,7 @@ public:
     void Func_5606d0(unsigned char v);                                                                        // 0x5606d0 sets bit 4 (0x10) of m_playerData->m_nPlayerFlags to v (no caller; receiver: +0x480 is m_playerData)
     CPlayerPedData* Func_43a810();                                                                        // 0x43a810 returns m_playerData (no caller; receiver inferred from the offset)
     void Func_6b8790(char a0);                                                                                // 0x6b8790 field_7c0 = a0 (no caller)
-    int Func_6b87c0(int a0);                                                                                  // 0x6b87c0 returns field_7ac[a0] (no caller)
+    CPed* Func_6b87c0(int a0);                                                                                 // 0x6b87c0 returns field_7ac[a0] (no caller)
     void AttachHeadClump_5ff7b0(int model, char* visible);                                                    // 0x5ff7b0
     void Func_5ff800();                                                                                       // 0x5ff800
     bool TurnBody();                                                                                       // 0x5ffde0 (gta-reversed, by behaviour)
@@ -65,8 +66,8 @@ public:
     virtual void DeleteRwObject();                                                  // 0x5fac90
     virtual void ProcessControl();                                                  // 0x605200 (name from behaviour)
     virtual void Teleport(float x, float y, float z, char a3);                      // 0x5fff30 (name from behaviour)
-    virtual void GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, int a5); // 0x5ff960 (name from behaviour)
-    virtual unsigned char GetCollisionSubSteps(int a0, int a1);                     // 0x5ffbd0 (name from behaviour)
+    virtual void GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5); // 0x5ff960 (name from behaviour)
+    virtual unsigned char GetCollisionSubSteps(char* a0, char* a1);                     // 0x5ffbd0 (name from behaviour)
     virtual void PreRender();                                                       // 0x604f20 (name from behaviour)
     virtual void Render();                                                          // 0x603ae0 (name from behaviour)
     virtual bool SetupLighting();                                                   // 0x56a000 (name from behaviour)
@@ -263,7 +264,7 @@ public:
     CVehicle* m_VehDeadInFrontOf;   // +0x590 (registered reference; zeroed by the ctor, set by 0x630840)
     int field_594;         // +0x594
     int m_pedType;         // +0x598 0 and 1: players
-    char* m_pedStats;      // +0x59c 0x34-byte record at 0xc98f84
+    CPedStat* m_pedStats;  // +0x59c record of the table at 0xc98f84
     CWeapon m_weapons[13]; // +0x5a0
     int m_nSavedWeapon;         // +0x70c (gta-reversed, by use)
     int m_nDelayedWeapon;         // +0x710 (gta-reversed, by use)
@@ -312,7 +313,7 @@ public:
     int field_7a0; // +0x7a0 (0 in the CPlayerPed ctor)
     int field_7a4; // +0x7a4 set to 0 by CCopPed (CopPed.cpp)
     CPed* field_7a8; // +0x7a8 CCopPed's partner (a ped; CCopPed uses it, see CopPed.cpp)
-    int field_7ac[5]; // +0x7ac (0x6b87c0 reads it by index)
+    CPed* field_7ac[5]; // +0x7ac the criminals a CCopPed deals with (registered references, CopPed.cpp; 0x6b87c0 reads it by index)
     char field_7c0;   // +0x7c0 (0x6b8790 writes it, 0x6b87a0 reads it)
     char pad_7c1[3];
 };
