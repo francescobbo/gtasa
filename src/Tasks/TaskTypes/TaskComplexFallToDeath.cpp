@@ -60,7 +60,7 @@ extern float gFallOne_8a24b8;                                            // 0x8a
 extern float gFallLimit_8a1efc;                                          // 0x8a1efc
 extern float gFallSpeed_8a2478;                                          // 0x8a2478
 void* TaskNew(unsigned size);                                            // 0x639c00
-void __fastcall ApplyMoveForce(void* self, int, float x, float y, float z); // 0x5539e0 (move impulse, thiscall)
+void __fastcall ApplyMoveForce(void* self, CEntity*, float x, float y, float z); // 0x5539e0 (move impulse, thiscall)
 void ClearTasks(void* self, int a, int b);                              // 0x61d810
 
 // 0x6a48d0

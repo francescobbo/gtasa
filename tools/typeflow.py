@@ -120,7 +120,7 @@ def literal(c):
 def scan(entry):
     """One unit: {'slots': {key: info}, 'flows': [(source, slot)], 'uses': [(slot, class)], 'poison': {slot: why},
     'addr': {usr: address}, 'bases': {class: [bases]}}. A source is a slot key or ('C', class)."""
-    res = dict(slots={}, flows=collections.Counter(), uses=set(), poison={}, addr={}, bases={}, rtype={}, family={}, kinds={}, err=None)
+    res = dict(slots={}, flows=collections.Counter(), uses=set(), poison={}, addr={}, bases={}, rtype={}, family={}, kinds={}, offs={}, layout={}, err=None)
     try:
         args = [a for a in entry["arguments"][1:] if a != "-c"]
         src = args.pop()
@@ -334,6 +334,51 @@ def scan(entry):
         except Exception:  # noqa: BLE001
             pass
 
+        def offset_use(x):
+            """`(T*)(slot + K)`, `(T*)((char*)slot + K)`: the slot is an object with a T at offset K."""
+            ct = x.type.get_canonical()
+            if ct.kind != T.POINTER:
+                return
+            pt = ct.get_pointee().get_canonical()
+            ops = [y for y in kids(x) if y.kind.is_expression()]
+            add = strip(ops[-1]) if ops else None
+            if add is None or add.kind != K.BINARY_OPERATOR or pt.kind in BYTES or pt.kind == T.RECORD:
+                return
+            try:
+                if add.binary_operator != BO.Add:
+                    return
+            except Exception:  # noqa: BLE001
+                return
+            a, b = kids(add)
+            kv, other = literal(b), a
+            if kv is None:
+                kv, other = literal(a), b
+            if kv is None or kv < 0:
+                return
+            o = strip(other)
+            ot = o.type.get_canonical()
+            if ot.kind == T.POINTER and ot.get_pointee().get_canonical().kind not in BYTES:
+                return  # scaled arithmetic
+            for _ in range(3):
+                if o.kind in CASTS:
+                    ch = [y for y in kids(o) if y.kind.is_expression()]
+                    if len(ch) != 1:
+                        return
+                    o = strip(ch[0])
+            if o.kind not in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR):
+                return
+            d = o.referenced
+            sl = slot_of_decl(d)
+            if sl is None or sl[0] not in "LP":
+                return
+            declare(sl, d, d.semantic_parent if d.kind == K.PARM_DECL else None)
+            res["offs"].setdefault(sl, set()).add((kv, pt.spelling, pt.get_size()))
+            exempt.add(add.hash)
+            if strip(other).hash != add.hash:
+                exempt.add(strip(other).hash)
+
+        exempt = set()
+
         def walk(c):
             for x in kids(c):
                 k = x.kind
@@ -357,6 +402,13 @@ def scan(entry):
                                 d = strip(ch[0]).referenced
                                 declare(s, d, d.semantic_parent if d.kind == K.PARM_DECL else None)
                                 flow_into(s, ch[1])
+                        elif op in (BO.Add, BO.Sub) and direct_slot(ch[0]) and direct_slot(ch[1]) and \
+                                ch[0].type.get_canonical().kind != T.POINTER and \
+                                ch[1].type.get_canonical().kind != T.POINTER:
+                            poison(ch[0], "added to another variable")  # `pluginOffset + object`: no one class
+                            poison(ch[1], "added to another variable")
+                        elif op in NUMERIC and x.hash in exempt:
+                            pass  # `slot + K` under a pointer cast: an offset in an object
                         elif op in NUMERIC:
                             poison(ch[0], "arithmetic")
                             poison(ch[1], "arithmetic")
@@ -402,9 +454,57 @@ def scan(entry):
                 elif k in CASTS:
                     ts = []
                     terms(x, ts)  # records the use `(CPed*)p`
+                    offset_use(x)
                 walk(x)
 
         walk(fn)
+
+    def polymorphic(d, depth=0):
+        d = d.get_definition() or d
+        for m_ in kids(d):
+            if m_.kind in (K.CXX_METHOD, K.DESTRUCTOR) and m_.is_virtual_method():
+                return True
+            if m_.kind == K.CXX_BASE_SPECIFIER and depth < 10 and \
+                    polymorphic(m_.type.get_canonical().get_declaration(), depth + 1):
+                return True
+        return False
+
+    def flat_layout(rt, base, depth, out):
+        """(offset, type, size) of every scalar in the record, bases and member records included. False when the
+        layout cannot be told simply (several bases, a vptr before a base without one)."""
+        d = rt.get_declaration()
+        d = d.get_definition() or d
+        nb = 0
+        for b in kids(d):
+            if b.kind == K.CXX_BASE_SPECIFIER:
+                nb += 1
+                bt = b.type.get_canonical()
+                if nb > 1 or (polymorphic(d) and not polymorphic(bt.get_declaration())):
+                    return False
+                if not flat_layout(bt, base, depth + 1, out):
+                    return False
+
+        def add(ft, off, dp):
+            if ft.kind == T.RECORD:
+                if dp < 4:
+                    flat_layout(ft, off, dp + 1, out)
+            elif ft.kind == T.CONSTANTARRAY:
+                et = ft.get_array_element_type().get_canonical()
+                es = et.get_size()
+                if es > 0:
+                    for i in range(min(ft.get_array_size(), 64)):
+                        add(et, off + i * es, dp + 1)
+            else:
+                out.append((off, ft.spelling, ft.get_size()))
+
+        for f_ in rt.get_fields():
+            if f_.is_bitfield() or not f_.spelling or re.match(r"_?pad|unk|gap", f_.spelling):
+                continue
+            off = rt.get_offset(f_.spelling)
+            if off < 0 or off % 8:
+                continue
+            add(f_.type.get_canonical(), base + off // 8, depth)
+        return True
 
     def top(c, depth=0):
         for x in kids(c):
@@ -424,6 +524,12 @@ def scan(entry):
             elif k in (K.CLASS_DECL, K.STRUCT_DECL) and x.is_definition():
                 if x.spelling and depth == 0:
                     res["kinds"][x.spelling] = "class" if k == K.CLASS_DECL else "struct"
+                    lay = []
+                    try:
+                        ok_ = flat_layout(x.type.get_canonical(), 0, 0, lay)
+                    except Exception:  # noqa: BLE001
+                        ok_ = False
+                    res["layout"][x.spelling] = sorted(set(lay)) if ok_ else None
                 if x.spelling:
                     bs = [b.type.get_canonical().get_declaration().spelling for b in kids(x)
                           if b.kind == K.CXX_BASE_SPECIFIER]
@@ -441,6 +547,7 @@ def scan(entry):
     top(tu.cursor)
     res["flows"] = sorted(res["flows"].items(), key=str)
     res["uses"] = sorted(res["uses"])
+    res["offs"] = {k_: sorted(v_) for k_, v_ in res["offs"].items()}
     return res
 
 
@@ -612,7 +719,67 @@ def main():
                     how[s] = "use"
                     changed = True
 
+    # class by layout fit: an undecided local / parameter whose offset accesses all land on fields of one class
+    # (and its subclasses) with the access's type. Strict: 3 offsets or more, 2 exact types or more, no miss,
+    # one class chain only.
+    layouts, clash = {}, set()
+    offs = collections.defaultdict(set)
+    for r in parts:
+        if r["err"]:
+            continue
+        for c, lay in r["layout"].items():
+            lay = None if lay is None else tuple(tuple(x) for x in lay)
+            if c in layouts and layouts[c] != lay:
+                clash.add(c)
+            layouts[c] = lay
+        for sl, v in r["offs"].items():
+            offs[norm(sl)].update(tuple(x) for x in v)
+    INTLIKE = re.compile(r"^(unsigned int|int|long|unsigned long|.*\*)$")
+    bymap = {}
+    for c, lay in layouts.items():
+        if lay is None or c in clash or NOT_A_CLASS.search(c):
+            continue
+        m = collections.defaultdict(set)
+        for off, t, sz in lay:
+            m[off].add((t, sz))
+        if len(m) >= 3:
+            bymap[c] = m
+    fit_rows = []
+    for sl, acc in sorted(offs.items()):
+        if sl in poison or val.get(sl) not in (None, TOP) or sl not in slots:
+            continue
+        if len({k for k, _, _ in acc}) < 4:  # 3 offsets fit unrelated classes too often
+            continue
+        fits = []
+        for c, m in bymap.items():
+            exact = 0
+            for k, t, sz in acc:
+                fs = m.get(k)
+                if not fs:
+                    break
+                if (t, sz) in fs:
+                    exact += 1
+                elif not (sz == 4 and INTLIKE.match(t) and any(INTLIKE.match(ft) for ft, _ in fs)):
+                    break
+            else:
+                if exact >= 2:
+                    fits.append(c)
+        root = None
+        for c in fits:
+            if all(c in anc.setdefault(o, ancestors(o)) for o in fits):
+                root = c
+        fit_rows.append((sl, root or "", len(acc), ",".join(sorted(fits)[:6])))
+        if root:
+            val[sl] = root
+            how[sl] = "fit"
     os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, "fit.tsv"), "w") as o:
+        o.write("slot\tclass\toffsets\tfitting\n")
+        for r_ in fit_rows:
+            o.write("\t".join(map(str, r_)) + "\n")
+    print(f"layout fit: {len(offs)} slots with offset accesses, {len(fit_rows)} undecided with 3+ offsets, "
+          f"{sum(1 for r_ in fit_rows if r_[1])} get one class, "
+          f"{sum(1 for r_ in fit_rows if not r_[1] and r_[3])} fit several unrelated classes")
     kinds = {"L": "local", "P": "parameter", "R": "return", "F": "field", "G": "global"}
     summary = collections.defaultdict(collections.Counter)
     rows = []

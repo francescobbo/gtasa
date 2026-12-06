@@ -1353,14 +1353,14 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
 
 // 0x461410
 void tReplayTrainBlock::ExtractTrainUpdateData(int param_2, float param_3) {
-    char* v = (char*)param_2;
+    CTrain* v = (CTrain*)param_2;
     ((tReplayVehicleBlock*)this)->ExtractVehicleUpdateData((CAutomobile*)param_2, param_3);
-    *(float*)(v + 0x5a4) = this->trainSpeed;
-    *(float*)(v + 0x5a8) = this->currentRailDistance;
-    *(float*)(v + 0x5ac) = this->length;
-    v[0x5c0] = trackId;
+    v->m_fTrainSpeed = this->trainSpeed;
+    v->m_fCurrentRailDistance = this->currentRailDistance;
+    v->m_fLength = this->length;
+    v->m_nTrackId = trackId;
     if (this->prevCarriageRef != 0) {
-        int* ref = (int*)(v + 0x5d0);
+        int* ref = (int*)((char*)v + 0x5d0);
         if (*ref != 0)
             ((CEntity*)(intptr_t)*ref)->CleanUpOldReference((CEntity**)ref);
         int slot = g_9f7054_45f[this->prevCarriageRef];
@@ -1370,7 +1370,7 @@ void tReplayTrainBlock::ExtractTrainUpdateData(int param_2, float param_3) {
             ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)ref);
     }
     if ((this->nextCarriageRef) != 0) {
-        int* ref = (int*)(v + 0x5d4);
+        int* ref = (int*)((char*)v + 0x5d4);
         if (*ref != 0)
             ((CEntity*)(intptr_t)*ref)->CleanUpOldReference((CEntity**)ref);
         int slot = g_9f7054_45f[(this->nextCarriageRef)];

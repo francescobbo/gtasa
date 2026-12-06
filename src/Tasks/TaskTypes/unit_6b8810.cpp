@@ -306,20 +306,20 @@ static inline float* PosOf_6b8810(void* e) {
 int CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
     float bestDist = 0.0f;
     void* best = 0;
-    void* cur = (void*)this->m_Criminal;
-    if (flag == 0 && cur && 0.0f < *(float*)((char*)cur + 0x540)) {
+    CPed* cur = this->m_Criminal;
+    if (flag == 0 && cur && 0.0f < cur->m_fHealth) {
         float* from = (float*)((CPlaceable*)ped)->GetPosition();
-        float* at = PosOf_6b8810(cur);
+        float* at = PosOf_6b8810(((void*)cur));
         float dx = at[0] - from[0];
         float dy = at[1] - from[1];
         float dz = at[2] - from[2];
         bestDist = dz * dz + dy * dy + dx * dx;
-        best = cur;
+        best = (void*)cur;
     }
     void** pool = (void**)((char*)(void*)this->field_10 + 0x7ac);
     for (int i = 5; i != 0; --i, ++pool) {
         void* cand = *pool;
-        if (!cand || !(0.0f < *(float*)((char*)cand + 0x540)) || cand == cur) continue;
+        if (!cand || !(0.0f < *(float*)((char*)cand + 0x540)) || cand == (void*)cur) continue;
         float* at = PosOf_6b8810(cand);
         float* from = (float*)((CPlaceable*)ped)->GetPosition();
         float dx = at[0] - from[0];
@@ -335,14 +335,14 @@ int CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
 // Makes `ped` this task's current target when it qualifies: it must be in the pool at +0x7ac with a positive
 // +0x540. Recurses into the sibling task at +0x7a8 when that one is flagged. Returns al.
 bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
-    void* cur = (void*)this->m_Criminal;
+    CPed* cur = this->m_Criminal;
     if (ped == cur) return true;
     if (!ped) return false;
     if (!(0.0f < ped->m_fHealth)) return false;
     if (cur && (((int*)cur)[0x46c / 4] & 0x100)) return false;
-    void* owner = (void*)this->m_pSubTask;
-    if (owner && ((CTask*)owner)->GetTaskType() == 0x3e8) {
-        if (!((CTask*)owner)->MakeAbortable(ped, 1, 0)) return false;
+    CTask* owner = this->m_pSubTask;
+    if (owner && owner->GetTaskType() == 0x3e8) {
+        if (!owner->MakeAbortable(ped, 1, 0)) return false;
     }
     void** pool = (void**)((char*)(void*)this->field_10 + 0x7ac);
     int i = 0;
@@ -369,25 +369,25 @@ bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
 // with Func_639c00 and runs the constructor-like call on it. The original's SEH frame is not reproduced.
 // Draft: the 0x2d4 case is only partly written (its subtask branch is not reconstructed).
 CTask* CTaskComplexCopInCar::Func_6b99d0(int ev, CPed* ped) {
-    void* myPed = (void*)this->field_c;
+    CVehicle* myPed = (CVehicle*)this->field_c;
     CPed* pedPtr = ped;
     switch (ev) {
         case 0x2bc: {
             (pedPtr->m_intelligence)->SetPedDecisionMakerType(6);
-            new CTaskComplexEnterCarAsPassenger((CVehicle*)myPed, 0, false);
+            new CTaskComplexEnterCarAsPassenger(myPed, 0, false);
             return 0;
         }
         case 0x2bd: {
             (pedPtr->m_intelligence)->SetPedDecisionMakerType(6);
-            new CTaskComplexEnterCarAsDriver((CVehicle*)myPed);
+            new CTaskComplexEnterCarAsDriver(myPed);
             return 0;
         }
         case 0x2c0: {
-            new CTaskComplexLeaveCar((CVehicle*)myPed, 0, 0, 1, 0);
+            new CTaskComplexLeaveCar(myPed, 0, 0, 1, 0);
             return 0;
         }
         case 0x2c5: {
-            new CTaskSimpleCarDrive((CVehicle*)myPed, 0, 0);
+            new CTaskSimpleCarDrive(myPed, 0, 0);
             return 0;
         }
         case 0xcb: {

@@ -937,8 +937,8 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             else
                 fVar3 = (float)iv / g_8a1d58;
         } else if ((s->m_vehicleFlagBytes[1] & 0x80) == 0) {
-            int iVar10 = (intptr_t)s->m_collisionEntity;
-            if (iVar10 == 0 || iVar10 != (intptr_t)FindPlayerVehicle(-1, false))
+            CEntity* iVar10 = s->m_collisionEntity;
+            if (iVar10 == 0 || (intptr_t)iVar10 != (intptr_t)FindPlayerVehicle(-1, false))
                 fVar3 = (float)iv * g_8a23f8;
             else
                 fVar3 = (float)iv / g_8a22b0;
@@ -1086,11 +1086,11 @@ void CPlane::BlowUpCar(int param_2, int) {
                 *(unsigned char*)((char*)((CPlane*)param_2) + 2) = 0;
         }
     }
-    int iVar3 = (intptr_t)p->m_matrix;
+    CMatrixLink* iVar3 = p->m_matrix;
     p->m_bombFlags &= 0xf8;
     p->m_fHealth = 0.0f;
     *(short*)((char*)p + 0x4de) = 0;
-    int* v = (int*)(iVar3 != 0 ? (char*)(iVar3 + 0x30) : (char*)p + 4);
+    int* v = (int*)(iVar3 != 0 ? (char*)((char*)iVar3 + 0x30) : (char*)p + 4);
     gCamera.CamShake(g_8a2290, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2]);
     Func_70bd20();
     *(unsigned char*)((char*)p + 0x428) &= 0xaf;

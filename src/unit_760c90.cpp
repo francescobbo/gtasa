@@ -160,9 +160,9 @@ void* Get2dEffectAtomicCB_7616c0(void* atomic, void* data) {
     return atomic;
 }
 // 0x7616f0
-RpAtomic* GetFirstAtomic_7616f0(void* clump) {
+RpAtomic* GetFirstAtomic_7616f0(RpClump* clump) {
     void* a = 0;
-    RpClumpForAllAtomics(clump, Get2dEffectAtomicCB_7616c0, &a);
+    RpClumpForAllAtomics(((void*)clump), Get2dEffectAtomicCB_7616c0, &a);
     return (RpAtomic*)a;
 }
 void* RpSkinAtomicGetHAnimHierarchy(void* atomic);                         // 0x7fbd50

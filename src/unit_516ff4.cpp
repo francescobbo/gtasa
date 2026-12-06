@@ -12099,6 +12099,7 @@ LAB_005216c9:
     return uVar6 & 0xffffff00;
 }
 
+struct RxD3D9ResEntryHeader;
 // 0x524170
 void CCam::Func_524170(int* param_2, int* param_3, unsigned int* param_4, unsigned int* param_5, unsigned int* param_6, float* param_7, float* param_8, unsigned int* param_9, float* param_10, unsigned int* param_11, float* param_12, unsigned int* param_13) {
     int param_1 = (intptr_t)this;

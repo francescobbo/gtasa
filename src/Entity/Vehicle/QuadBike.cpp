@@ -302,15 +302,15 @@ bool CQuadBike::Vfunc66(int* flags) {
         *(int*)((char*)this + 0xa4) = (intptr_t)veh->m_matrix;
         *(int*)((char*)this + 0xa8) = (intptr_t)veh->m_rwObject;
         *(int*)((char*)this + 0xac) = (int)veh->m_flags;
-        void* ped = (void*)this->m_driver;
-        if (ped && IsPlayer(ped, 0)) {
+        CPed* ped = this->m_driver;
+        if (ped && IsPlayer(((void*)ped), 0)) {
             ((CEntity*)this)->PruneReferences();
-            if (FindActiveTaskByType((char*)*(void**)((char*)ped + 0x47c) + 4, 0, 0x329) == 0 && FindActiveTaskByType((char*)*(void**)((char*)ped + 0x47c) + 4, 0, 0x337) == 0 && FindActiveTaskByType((char*)*(void**)((char*)ped + 0x47c) + 4, 0, 0x339) == 0 &&
-                *(int*)((char*)ped + 0x530) != 0x3f) {
+            if (FindActiveTaskByType((char*)(void*)ped->m_intelligence + 4, 0, 0x329) == 0 && FindActiveTaskByType((char*)(void*)ped->m_intelligence + 4, 0, 0x337) == 0 && FindActiveTaskByType((char*)(void*)ped->m_intelligence + 4, 0, 0x339) == 0 &&
+                ped->m_pedState != 0x3f) {
                 CPad* local = 0;
-                if (ped && IsPlayer(ped, 0)) {
+                if (ped && IsPlayer(((void*)ped), 0)) {
                     ProcessControlInputs(*(unsigned char*)((char*)ped + 0x598));
-                    local = ((CPed*)ped)->GetPad();
+                    local = ped->GetPad();
                 }
                 CQuadBike* frame = (CQuadBike*)this->m_matrix;
                 param_2 = 0.0f;

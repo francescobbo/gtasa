@@ -117,15 +117,16 @@ void ReleaseIndexBuffer(void* ib);                                // 0x764fd0
 void Func_82f460_4d3(void* p);                                    // 0x82f460
 void Func_82a320_4d3(void* vb);                                   // 0x82a320
 void Func_829ee0_4d3(int stride, int size, void* vb, int offset); // 0x829ee0
+struct RxD3D9ResEntryHeader;
 // resource entry destroy callback (instanced mesh): the owner (geometry, or an atomic's geometry)
 // told unless locked, then the index buffer, +0x4c and the two vertex streams (+0x28, 0x10 each:
 // buffer, offset, stride, managed +0xa, dynamic +0xb) released
 // 0x4d3d30
-void Func_4d3d30(char* res) {
-    char* owner = *(char**)(res + 0xc);
+void Func_4d3d30(RxD3D9ResEntryHeader* res) {
+    char* owner = *(char**)((char*)res + 0xc);
     if (owner && *owner != -1) {
         for (unsigned i = 0; i < 2; i++) {
-            if (!res[0x36 + i * 0x10]) {
+            if (!((char*)res)[0x36 + i * 0x10]) {
                 if (*owner != 8) {
                     if (*owner != 1)
                         break;
@@ -136,22 +137,22 @@ void Func_4d3d30(char* res) {
             }
         }
     }
-    if (*(void**)(res + 0x20)) {
-        ReleaseIndexBuffer(*(void**)(res + 0x20));
-        *(void**)(res + 0x20) = 0;
+    if (*(void**)((char*)res + 0x20)) {
+        ReleaseIndexBuffer(*(void**)((char*)res + 0x20));
+        *(void**)((char*)res + 0x20) = 0;
     }
-    if (*(void**)(res + 0x4c)) {
-        Func_82f460_4d3(*(void**)(res + 0x4c));
-        *(void**)(res + 0x4c) = 0;
+    if (*(void**)((char*)res + 0x4c)) {
+        Func_82f460_4d3(*(void**)((char*)res + 0x4c));
+        *(void**)((char*)res + 0x4c) = 0;
     }
     for (int i = 0; i < 2; i++) {
-        int* v = (int*)(res + 0x2c + i * 0x10);
+        int* v = (int*)((char*)res + 0x2c + i * 0x10);
         if (v[-1]) {
             if (!*((char*)v + 10)) {
                 if (!v[0] && !*((char*)v + 0xb))
                     Func_82a320_4d3((void*)v[-1]);
             } else
-                Func_829ee0_4d3(v[1], *(int*)(res + 0x54) * v[1], (void*)v[-1], v[0]);
+                Func_829ee0_4d3(v[1], *(int*)((char*)res + 0x54) * v[1], (void*)v[-1], v[0]);
             v[-1] = 0;
         }
         v[0] = 0;

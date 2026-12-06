@@ -4022,8 +4022,8 @@ static void SetFlag8_699(CTask* t, unsigned char flags) {
 // 0x69b7e0
 // ABI: this in ecx, two stack arguments, ret 8 (class unknown: +0x54 flags, +0xc entity): __fastcall with edx unused
 CTask* __fastcall Func_69b7e0(void* self, int, int type, CPed* ped) {
-    char* b = (char*)self;
-    unsigned char flags = *(unsigned char*)(b + 0x54);
+    CTaskComplexAvoidOtherPedWhileWandering* b = (CTaskComplexAvoidOtherPedWhileWandering*)self;
+    unsigned char flags = *(unsigned char*)((char*)b + 0x54);
     CVector pos;
     void* m;
     // shortcut: the original's failed-allocation path for 0x387 writes to address 0x24; not reproduced
@@ -4035,7 +4035,7 @@ CTask* __fastcall Func_69b7e0(void* self, int, int type, CPed* ped) {
             CTaskComplexSequence* seq = m ? ::new (m) CTaskComplexSequence() : 0;
             if (!seq) return 0;
             if (flags & 2)
-                seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(*(CEntity**)(b + 0xc), g_8a1e20, g_8a23c4_6961));
+                seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(((CEntity*)b->m_PedToAvoid), g_8a1e20, g_8a23c4_6961));
             m = CTask::operator new(0x20);
             seq->AddTask(m ? (CTask*)::new (m) CTaskSimpleStandStill(100, 0, 0, g_8a251c) : 0);
             return (CTask*)seq;
@@ -4049,12 +4049,12 @@ CTask* __fastcall Func_69b7e0(void* self, int, int type, CPed* ped) {
             m = CTask::operator new(0x34);
             return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0) : 0;
         case 0x398:
-            return new CTaskComplexTurnToFaceEntityOrCoord(*(CEntity**)(b + 0xc), g_8a1e20, g_8a23c4_6961);
+            return new CTaskComplexTurnToFaceEntityOrCoord(((CEntity*)b->m_PedToAvoid), g_8a1e20, g_8a23c4_6961);
         case 0x387: {
             m = CTask::operator new(0x28);
             if (!m) return 0;
-            (*(CEntitySeekPosCalculator**)(b + 0x40))->Compute(ped, *(CEntity**)(b + 0xc), &pos);
-            CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(*(int*)(b + 0x50), &pos, *(float*)(b + 0x18), *(float*)(b + 0x1c), 0, 0);
+            ((CEntitySeekPosCalculator*)b->field_40)->Compute(ped, ((CEntity*)b->m_PedToAvoid), &pos);
+            CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(b->field_50, &pos, b->m_StartPt.z, b->m_TargetPt.x, 0, 0);
             SetFlag8_699(t, flags);
             return t;
         }
@@ -4062,8 +4062,8 @@ CTask* __fastcall Func_69b7e0(void* self, int, int type, CPed* ped) {
             CVector pos2;
             m = CTask::operator new(0x60);
             if (!m) return 0;
-            (*(CEntitySeekPosCalculator**)(b + 0x40))->Compute(ped, *(CEntity**)(b + 0xc), &pos2);
-            return (CTask*)::new (m) CTaskComplexFollowNodeRoute(*(int*)(b + 0x50), &pos2, *(float*)(b + 0x18), *(float*)(b + 0x1c), *(float*)(b + 0x24), 0, -1, 1);
+            ((CEntitySeekPosCalculator*)b->field_40)->Compute(ped, ((CEntity*)b->m_PedToAvoid), &pos2);
+            return (CTask*)::new (m) CTaskComplexFollowNodeRoute(b->field_50, &pos2, b->m_StartPt.z, b->m_TargetPt.x, b->m_TargetPt.z, 0, -1, 1);
         }
         default: // 0x516 and the other ids: no task
             return 0;

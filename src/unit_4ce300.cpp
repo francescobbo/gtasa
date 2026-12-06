@@ -570,7 +570,7 @@ void CClumpModelInfo::ConvertAnimFileIndex() {
     *(int*)&f = i;
 }
 
-RpAtomic* GetFirstAtomic_7616f0(void* clump); // 0x7616f0
+RpAtomic* GetFirstAtomic_7616f0(RpClump* clump); // 0x7616f0
 // 0x4cf770
 CColModel* CClumpModelInfo::GetBoundingBox() { return this->m_pColModel; }
 
@@ -580,7 +580,7 @@ int CClumpModelInfo::GetAnimFileIndex() { return this->m_nAnimFileIndex; }
 
 void RpSkinAtomicSetHAnimHierarchy(void* atomic, void* h); // 0x7fbd30
 void* GetAnimHierarchyFromFrame(void* frame);              // 0x761900
-RpAtomic* GetFirstAtomic_7616f0(void* clump);                  // 0x7616f0 (the atomic carrying the 2d effects)
+RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                  // 0x7616f0 (the atomic carrying the 2d effects)
 void RpClumpDestroy(void* c);                              // 0x77eb00
 // destroys the clump (its 2d effects leave the count +0xd), drops the txd / anim block refs and,
 // with flag 0x800, the collision
@@ -589,7 +589,7 @@ void CClumpModelInfo::DeleteRwObject() {
     char*& clump = this->m_pRwObject;
     if (!clump)
         return;
-    RpAtomic* a = GetFirstAtomic_7616f0(clump);
+    RpAtomic* a = GetFirstAtomic_7616f0((RpClump*)clump);
     if (a) {
         int* fx = *(int**)(g_cc60d0 + (intptr_t)a->geometry);
         this->m_n2dfxCount -= fx ? *fx : 0;
@@ -614,7 +614,7 @@ void* SetAtomicHierarchyCB_4cef30(char* atomic, void* h) {
     return atomic;
 }
 
-RpAtomic* GetFirstAtomic_7616f0(void* clump);                                       // 0x7616f0
+RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                                       // 0x7616f0
 void* GetFirstAtomic(void* clump);                                         // 0x761690
 void* GetAnimHierarchyFromClump(void* clump);                              // 0x761960
 void* RpSkinGeometryGetSkin(void* geo);                                         // 0x7fbd60
@@ -628,12 +628,12 @@ int Func_4cef70(int a0);                                                        
 void CClumpModelInfo::SetClump(int clumpArg) {
     char*& clump = this->m_pRwObject;
     RpAtomic* a;
-    if (clump && (a = GetFirstAtomic_7616f0(clump)) != 0) {
+    if (clump && (a = GetFirstAtomic_7616f0((RpClump*)clump)) != 0) {
         int* fx = *(int**)(g_cc60d0 + (intptr_t)a->geometry);
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     clump = (char*)clumpArg;
-    if (clumpArg && (a = GetFirstAtomic_7616f0((void*)clumpArg)) != 0) {
+    if (clumpArg && (a = GetFirstAtomic_7616f0((RpClump*)clumpArg)) != 0) {
         int* fx = *(int**)(g_cc60d0 + (intptr_t)a->geometry);
         m_n2dfxCount += fx ? (char)*fx : 0;
     }

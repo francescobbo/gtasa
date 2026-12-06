@@ -1771,8 +1771,8 @@ static inline void* Func_61d310_4bb(CPed* ped) { return (ped)->GetIntelligence()
 // 0x4c1cf0 on the ped's event handler (intelligence +0x38)
 static inline void* Func_4c1cf0_4bb(CPed* ped) { return (ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent(); }
 // 0x5539e0 ApplyMoveForce after a 2D push direction from `by` towards/away from `p` (0x451f20 normalises it)
-static void PushAway_4bb(CPed* p, char* by, float k) {
-    float* pb = *(char**)((char*)by + 0x14) ? (float*)(*(char**)((char*)by + 0x14) + 0x30) : (float*)(by + 4);
+static void PushAway_4bb(CPed* p, CEntity* by, float k) {
+    float* pb = (char*)by->m_matrix ? (float*)((char*)by->m_matrix + 0x30) : &by->m_placement.x;
     float* pp = (char*)p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
     CVector2D d;
     d.x = pb[0] - pp[0];
@@ -1972,8 +1972,8 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
                 local_8 = 0.0f;
             }
             {
-                char* in = (char*)ev->m_pSourceEntity;
-                if (in && (in[0x36] & 7) == 3 && *(char**)((char*)in + 0x480)) {
+                CEntity* in = ev->m_pSourceEntity;
+                if (in && ((char)in->m_typeStatus & 7) == 3 && *(char**)((char*)in + 0x480)) {
                     char* intel = *(char**)((char*)in + 0x480);
                     if ((intel[0x34] & 2) == 0)
                         local_8 = GetStatModifier(4) * local_8;
@@ -2068,7 +2068,7 @@ switch_13:
             local_8 = (float)(local_8 * *(double*)0x008a1d50);
     }
     if (0.0f < local_8 && ev->m_pSourceEntity) {
-        PushAway_4bb(p, ((char*)ev->m_pSourceEntity), (float)(local_8 * *(double*)0x008a53b8));
+        PushAway_4bb(p, ev->m_pSourceEntity, (float)(local_8 * *(double*)0x008a53b8));
     }
     return;
 set_bf:
@@ -2277,7 +2277,7 @@ L_c28d:
     if ((*(unsigned char*)((char*)ev + 0x25) & 2) && local7) {
         ev->m_nAnimID = cc + 0x18;
         if (0.0f < strength) {
-            PushAway_4bb(p, ((char*)ev->m_pSourceEntity), -strength);
+            PushAway_4bb(p, ev->m_pSourceEntity, -strength);
         }
     }
 }
@@ -2285,8 +2285,8 @@ L_c28d:
 // Helpers for the 0x4bc3b0 / 0x4bc750 / 0x4bce00 drafts. PosOf: an object's position is its
 // entity's matrix at +0x30 when the object has an entity at +0x14, else the object itself at +4.
 static float* PosOf_4bc(CEntity* o) {
-    void* e = (void*)o->m_matrix;
-    return e ? (float*)((char*)e + 0x30) : &o->m_placement.x;
+    CMatrixLink* e = o->m_matrix;
+    return e ? &e->pos.x : &o->m_placement.x;
 }
 static char CallVt34_4bc(CPed* obj) { // (*(code**)(*obj + 0x34))(0)
     typedef char(__thiscall * F)(void*, int);
