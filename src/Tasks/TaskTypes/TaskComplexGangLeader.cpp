@@ -158,7 +158,7 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
         int pg = (FindPlayerPed(-1)->m_playerData)->m_nPlayerGroup;
         if (gPedGroups[pg].membership.IsMember(o))
             continue;
-        CTask* w = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x390);
+        CTask* w = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x390);
         if (w && ((CTaskComplexWander*)w)->GetWanderType() == 4 && !((CTaskComplexWanderGang*)w)->Func_6937d0())
             continue;
         if (!og) {

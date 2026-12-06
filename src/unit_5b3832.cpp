@@ -170,10 +170,10 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
                     }
                 }
                 if (grp->pos.z - grp->height < param_1->groundZ) {
-                    ((CBreakObject*)(intptr_t)(intptr_t)param_1)->Func_5b48c0((CBreakPiece*)grp, dt, (CVector*)((char*)param_1 + 0x14), param_1->groundZ);
+                    ((CBreakObject*)(intptr_t)(intptr_t)param_1)->Func_5b48c0((CBreakPiece*)grp, dt, &param_1->normal, param_1->groundZ);
                 }
             }
-            int* piVar2 = (int*)((char*)grp + 0x70);
+            int* piVar2 = &grp->life;
             *piVar2 -= 1;
             if (*piVar2 < 1) {
                 *piVar2 = 0;
@@ -772,7 +772,7 @@ LAB_005b4a9c:
         iVar3 = iVar3 + -1;
     } while (iVar3 != 0);
     if (field_2 != '\0') {
-        RwV3dLength((float*)((float*)((char*)param_2 + 0x40)));
+        RwV3dLength((float*)(&param_2->speed.x));
         local_44 = *(unsigned int*)((char*)param_2 + 0x30);
         local_3c = *(unsigned int*)((char*)param_2 + 0x38);
         local_38 = 0.0;

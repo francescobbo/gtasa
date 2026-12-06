@@ -623,7 +623,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         }
         case 0x59f: { // object (handle) speed * 50 -> x, y, z
             CollectParameters(1);
-            float* s = (float*)((char*)gObjectPool->GetAtRef(gScriptParams[0].iParam) + 0x44);
+            float* s = &(gObjectPool->GetAtRef(gScriptParams[0].iParam))->m_moveSpeed[0];
             gScriptParams[0].fParam = (float)(s[0] * 50.0);
             gScriptParams[1].fParam = (float)(s[1] * 50.0);
             gScriptParams[2].fParam = (float)(s[2] * 50.0);

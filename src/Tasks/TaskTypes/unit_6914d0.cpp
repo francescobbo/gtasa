@@ -312,7 +312,7 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
     if (m_newTargetSet & 1)
         return CreateFirstSubTask(ped);
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
-    CTaskManager* mgr = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* mgr = &ped->m_intelligence->m_TaskMgr;
     switch (m_pSubTask->GetTaskType()) {
         case 0x3fc:
             if (intel->GetTaskUseGun()) {

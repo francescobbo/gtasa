@@ -3711,7 +3711,7 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
     int local_8;
 
     bVar2 = 0;
-    pfVar6 = (float*)((char*)param_1 + 0x1c);
+    pfVar6 = &param_1->records[0].field_1c;
     local_8 = 0x3c;
     do {
         if (((unsigned int)pfVar6[-7] & 1) != 0) {
@@ -4167,7 +4167,7 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, int creatorRef, in
             *(unsigned char*)p &= 0xf7;
             p->field_10 = 0;
             if (p->m_EntityStartedFire != 0)
-                p->m_EntityStartedFire->CleanUpOldReference((CEntity**)((char*)p + 0x14));
+                p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
             p->m_EntityStartedFire = (CEntity*)(intptr_t)creator;
             int g = (int)gen;
             if (gDraft_bffbb0 <= gen)
@@ -4175,7 +4175,7 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, int creatorRef, in
             ((unsigned char*)p)[0x20] = (unsigned char)g;
             p->field_1c = 1.0f;
             if (creator != 0)
-                ((CEntity*)creator)->RegisterReference((CEntity**)((char*)p + 0x14));
+                ((CEntity*)creator)->RegisterReference(&p->m_EntityStartedFire);
             ((CFire*)p)->Draft_5491a0((char*)p + 4, 0);
             return p;
         }
@@ -4246,12 +4246,12 @@ CFire* CFireMgr::StartFire(char* entityP, char* creatorP, float size, int a4, in
     if (p->field_10 != 0)
         p->field_10->CleanUpOldReference(&p->field_10);
     p->field_10 = (CEntity*)(intptr_t)entity;
-    ((CEntity*)entity)->RegisterReference((CEntity**)((char*)p + 0x10));
+    ((CEntity*)entity)->RegisterReference(&p->field_10);
     if (p->m_EntityStartedFire != 0)
-        p->m_EntityStartedFire->CleanUpOldReference((CEntity**)((char*)p + 0x14));
+        p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
     p->m_EntityStartedFire = (CEntity*)(intptr_t)creator;
     if (creator != 0)
-        ((CEntity*)creator)->RegisterReference((CEntity**)((char*)p + 0x14));
+        ((CEntity*)creator)->RegisterReference(&p->m_EntityStartedFire);
     *(unsigned char*)p |= 4;
     if (gDraft_bffbb0 <= (char)gen)
         gen = (unsigned char)gDraft_bffbb0;
@@ -4299,9 +4299,9 @@ int CFireMgr::StartScriptFire(CVector* posV, char* entityP, DArg a3, int a4, uns
         p->field_10->CleanUpOldReference(&p->field_10);
     p->field_10 = (CEntity*)(intptr_t)entity;
     if (entity != 0)
-        ((CEntity*)entity)->RegisterReference((CEntity**)((char*)p + 0x10));
+        ((CEntity*)entity)->RegisterReference(&p->field_10);
     if (p->m_EntityStartedFire != 0)
-        p->m_EntityStartedFire->CleanUpOldReference((CEntity**)((char*)p + 0x14));
+        p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
     p->m_EntityStartedFire = 0;
     p->field_1c = (float)size;
     float localPos[3] = {0.0f, 0.0f, 0.0f};

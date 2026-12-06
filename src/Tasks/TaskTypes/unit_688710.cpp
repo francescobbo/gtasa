@@ -192,12 +192,12 @@ bool CTaskSimpleDoHandSignal::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!((CEntity*)ped)->IsOnScreen())
         return true;
-    CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(4);
+    CTask* t = (&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(4);
     if (!field_8) {
         if (!t) {
             void* m = CTask::operator new(0x18);
             CTask* n = m ? (CTask*)::new (m) CTaskComplexPlayHandSignalAnim(-1, 4.0f) : 0;
-            ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(n, 4);
+            (&ped->m_intelligence->m_TaskMgr)->SetTaskSecondary(n, 4);
             field_8 = 1;
             return false;
         }
@@ -502,7 +502,7 @@ void* CTaskComplexPassObject::ControlSubTask(void* p) {
         if (!(field_24 + field_20 <= gTimeMs))
             return m_pSubTask;
         if (!m_isPasser && m_entityToPass) {
-            CTaskSimpleHoldEntity* h = (CTaskSimpleHoldEntity*)((CTaskManager*)((char*)field_c->m_intelligence + 4))->FindActiveTaskByType(0x133);
+            CTaskSimpleHoldEntity* h = (CTaskSimpleHoldEntity*)(&field_c->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x133);
             if (h) {
                 CEntity* e = h->m_pEntityToHold;
                 h->DropEntity(field_c, false);
@@ -511,7 +511,7 @@ void* CTaskComplexPassObject::ControlSubTask(void* p) {
                 zero.y = 0.0f;
                 zero.z = 0.0f;
                 CTask* t = new CTaskSimpleHoldEntity(e, &zero, 6, 0x10, 0xbf, 0, true);
-                ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t, 4);
+                (&ped->m_intelligence->m_TaskMgr)->SetTaskSecondary(t, 4);
             }
         }
     }
@@ -871,7 +871,7 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
         if (m_animsReferenced && m_pPed && group && group->membership.leader) {
             CVector distance = *((CPed*)m_pPed)->GetPosition() - *group->membership.leader->GetPosition();
             if (distance.MagnitudeSqr() < 64.0f) {
-                CTaskManager* manager = (CTaskManager*)((char*)ped->m_intelligence + 4);
+                CTaskManager* manager = &ped->m_intelligence->m_TaskMgr;
                 if (!manager->GetTaskSecondary(4) && RandomRange(0, 100) == 50) {
                     void* task = CTask::operator new(0x20);
                     CTask* gesture = task ? (CTask*)::new (task) CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0) : 0;
@@ -964,7 +964,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
         return m_pSubTask;
     CEntity* held = (CEntity*)((CPed*)ped)->GetHeldEntity();
     if (!held) {
-        if (((CPed*)ped)->IsPlayingHandSignalAnim() || ((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(4))
+        if (((CPed*)ped)->IsPlayingHandSignalAnim() || (&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(4))
             return m_pSubTask;
         int r = RandomRange(0, 500);
         CTask* t;
@@ -976,7 +976,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
             t = m ? (CTask*)::new (m) CTaskComplexPlayHandSignalAnim(-1, 4.0f) : 0;
         } else
             return m_pSubTask;
-        ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t, 4);
+        (&ped->m_intelligence->m_TaskMgr)->SetTaskSecondary(t, 4);
         return m_pSubTask;
     }
     void* a12b = GetAssociation((char*)ped->m_rwObject, 0x12b);
@@ -998,11 +998,11 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
         ped->Say(0x17, 0, 0.2f, 0, 0, 0);
     else if (model == (short)gModelId)
         ped->Say(200, 0, 0.2f, 0, 0, 0);
-    if (((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x4bb))
+    if ((&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x4bb))
         return m_pSubTask;
     if (RandomRange(0, 500) != 200) {
         if (RandomRange(0, 100) == 0x32) {
-            CTask* f = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133);
+            CTask* f = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x133);
             if (f)
                 ((CTaskSimpleHoldEntity*)f)->PlayAnim(ChooseStareGesture(ped, held), 0x34);
         }
@@ -1532,7 +1532,7 @@ void* CTaskComplexGangFollower::CreateNextSubTask(void* p) {
         field_c->membership.Func_616d30(ped);
         void* m = CTask::operator new(0x38);
         CTask* t = m ? (CTask*)::new (m) CTaskComplexWanderGang(4, (unsigned char)RandomRange(0, 8), 30000, true, g_8bae28) : 0;
-        ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
+        (&ped->m_intelligence->m_TaskMgr)->SetTask(t, 4, 0);
         ped->field_478 &= ~0x10000u;
         return 0;
     }

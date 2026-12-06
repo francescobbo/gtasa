@@ -52,7 +52,7 @@ void CTaskSimpleCarDrive::Func_666ea0(CPed* ped) {
     int period;
     CPed* d = ped->m_pVehicle->m_driver;
     if (d && d != ped) {
-        CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)((CTaskManager*)((char*)d->m_intelligence + 4))->FindActiveTaskByType(0x2c5);
+        CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)(&d->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x2c5);
         if (t) {
             start = t->m_nBoppingStartTime;
             period = t->m_nBoppingEndTime;
@@ -62,7 +62,7 @@ void CTaskSimpleCarDrive::Func_666ea0(CPed* ped) {
         for (int i = 0x464; i < 0x470; i += 4) {
             CPed* o = *(CPed**)((char*)ped->m_pVehicle + i);
             if (o && o != ped) {
-                CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)((CTaskManager*)((char*)o->m_intelligence + 4))->FindActiveTaskByType(0x2c5);
+                CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)(&o->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x2c5);
                 if (t) {
                     period = t->m_nBoppingEndTime;
                     start = t->m_nBoppingStartTime;
@@ -246,7 +246,7 @@ void CTaskSimpleCarDrive::ProcessBopping(CPed* ped, bool a) {
         return;
     if (ped->m_pedType == 6)
         return;
-    if (((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x338))
+    if ((&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x338))
         return;
     CVehicle* v = (CVehicle*)((char*)ped->m_pVehicle);
     if (v->m_nVehicleType != 0 || v->m_nVehicleSubType == 2 || ped->m_createdBy == 2)
@@ -411,7 +411,7 @@ void* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(void* p) {
             up.x *= r;
             up.y *= r;
             up.z *= r;
-            CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+            CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
             m_fleePoint.x = pos->x + up.x;
             m_fleePoint.y = pos->y + up.y;
             m_fleePoint.z = pos->z + up.z;
@@ -435,7 +435,7 @@ static CTask* CreateSubTask_666b40(CTaskComplexLeaveCarAndFlee* t, int type) {
         case 0x38e:
             if (t->m_waitForCarToSlowDown) {
                 CEntity* veh = (CEntity*)t->field_c;
-                CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+                CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
                 return new CTaskComplexSmartFleePoint(pos, false, g_9484cc, g_8ba79c);
             }
             return new CTaskComplexSmartFleePoint(&t->m_fleePoint, false, g_9484cc, g_8ba79c);
@@ -457,11 +457,11 @@ CTask* CTaskComplexScreamInCarThenLeave::CreateSubTask(int type, CPed* ped) {
             CVehicle* veh;
             if (Func_469de0() || (rand() & 0x3ff) > 0x200) {
                 veh = field_c;
-                CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+                CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
                 return new CTaskComplexLeaveCarAndFlee(veh, pos, 0, 0, false);
             }
             veh = field_c;
-            CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+            CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
             return new CTaskComplexLeaveCarAndFlee(veh, pos, 0, 0, true);
         }
         case 0x2c5:

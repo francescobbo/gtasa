@@ -126,7 +126,7 @@ void CEntityScanner::ScanForEntitiesInRange(int list, CPed* ped) {
                                                           : *(void**)0;
             for (void** node = (void**)head; node; node = (void**)node[1]) {
                 CEntity* e = (CEntity*)node[0];
-                unsigned short* code = (unsigned short*)((char*)e + 0x2c);
+                unsigned short* code = &e->m_ScanCode;
                 if (*code == gScanCode)
                     continue;
                 *code = gScanCode;
@@ -1390,7 +1390,7 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
     m_timer.start = gTimeMs;
     m_timer.length = 500;
     m_timer.set = true;
-    CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->GetSimplestActiveTask();
+    CTask* t = (&ped->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
     if (!t || !Func_6399d0(t))
         return;
     CEntity* veh = ((CPedIntelligence*)ped->m_intelligence)->m_vehicleScanner.m_pClosestEntityInRange;
@@ -1549,16 +1549,16 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
     m_timer.start = gTimeMs;
     m_timer.length = 100;
     m_timer.set = true;
-    CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     CTask* t = tm->GetSimplestActiveTask();
     int move = !t || !Func_6399d0(t) ? 1 : ((CTaskSimpleGoTo*)t)->field_8;
-    CTask* active = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->Func_6ad8d0();
+    CTask* active = (CTask*)(&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
     CFire* fire = (CFire*)((char*)g_bff250.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false));
     float d2;
     float dz;
     if (fire) {
         CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        CVector* fp = (CVector*)((char*)fire + 4);
+        CVector* fp = &fire->pos;
         CVector d;
         d.x = fp->x - p->x;
         d.y = fp->y - p->y;
@@ -1571,7 +1571,7 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
         }
     }
     if (active && active->GetTaskType() != 0x202) {
-        CTask* g = ((CTaskManager*)((char*)ped->m_intelligence + 4))->GetSimplestActiveTask();
+        CTask* g = (&ped->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
         if (g && Func_6399d0(g) && fire && d2 < 16.0f && fabsf(dz) < 2.0f) {
             CEventPotentialWalkIntoFire ev(fire->pos, fire->field_1c, move);
             ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
@@ -1748,7 +1748,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
     }
     int mode;
     {
-        CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->GetSimplestActiveTask();
+        CTask* t = (&ped->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
         mode = (t && Func_6399d0(t)) ? ((CTaskSimpleGoTo*)t)->field_8 : 1;
     }
     CEntity* e = (ped->m_collisionEntity);
@@ -2022,7 +2022,7 @@ void CEventScanner::ScanForEventsNow(CPed* ped, int a) {
         t->m_timer.length = 0xffffffff;
         t->m_timer.set = true;
     }
-    t->ScanForVehiclePotentialCollisionEvents(ped, (CEntity**)((char*)intel + 0xe0), 16);
+    t->ScanForVehiclePotentialCollisionEvents(ped, &intel->m_vehicleScanner.m_apEntities[0], 16);
 }
 
 // the next free CPedIntelligence slot (0x294), marked used with a new generation
@@ -2068,7 +2068,7 @@ void CPedIntelligence::ProcessStaticCounter() {
     CVector& last = m_vecLastPedPosDuringDamageEntity;
     CTask* t = (&m_TaskMgr)->GetSimplestActiveTask();
     if (t && Func_6399d0(t)) {
-        t = ((CTaskManager*)((char*)((CPed*)m_pPed)->m_intelligence + 4))->GetSimplestActiveTask();
+        t = (&(((CPed*)m_pPed)->m_intelligence)->m_TaskMgr)->GetSimplestActiveTask();
         if (t && Func_6399d0(t)) {
             int mode = ((CTaskSimpleGoTo*)t)->field_8;
             if (mode == 4 || mode == 6 || mode == 7) {
@@ -2609,7 +2609,7 @@ bool CPedIntelligence::TestForStealthKill(CEntity* e, bool flag) {
                 delta.z = pedPos->z - mePos->z;
                 double maxDist = (double)g_94575c;
                 if (delta.MagnitudeSqr() <= maxDist * maxDist && DotProduct(delta, ped->m_matrix->up) >= 0.0f) {
-                    CTaskManager* pedTm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+                    CTaskManager* pedTm = &ped->m_intelligence->m_TaskMgr;
                     CTask* active = (CTask*)pedTm->Func_6ad8d0();
                     if (active && active->GetTaskType() == 1000 && ((CTaskComplexKillPedOnFoot*)active)->m_PedToKill == me)
                         return false;
@@ -2741,7 +2741,7 @@ CPed* GetAttractorPed(char* fx) {
         CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
         if (!ped)
             continue;
-        CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+        CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
         CTask* active = (CTask*)tm->Func_6ad8d0();
         if (active && active->GetTaskType() == 0xe9)
             continue;
@@ -2881,7 +2881,7 @@ void CInterestingEvents::ScanForNearbyEntities() {
             int idx = (x & 0xf) + (y & 0xf) * 16;
             for (void** node = (void**)gRepeatSectors[idx].lists[1].first; node; node = (void**)node[1]) {
                 CPed* ped = (CPed*)node[0];
-                unsigned short* code = (unsigned short*)((char*)ped + 0x2c);
+                unsigned short* code = &ped->m_ScanCode;
                 if (*code == gScanCode)
                     continue;
                 *code = gScanCode;
@@ -2906,7 +2906,7 @@ void CInterestingEvents::ScanForNearbyEntities() {
             }
             for (void** node = (void**)gRepeatSectors[idx].lists[0].first; node; node = (void**)node[1]) {
                 CEntity* veh = (CEntity*)node[0];
-                unsigned short* code = (unsigned short*)((char*)veh + 0x2c);
+                unsigned short* code = &veh->m_ScanCode;
                 if (*code == gScanCode)
                     continue;
                 *code = gScanCode;

@@ -768,7 +768,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
         fy = fy - (float)d6c_853c10(fy);
         rowZ = fy;
     }
-    float* camOff = (((char*)gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : (float*)(((char*)gCamera.m_matrix) + 0x30);
+    float* camOff = (((char*)gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
     float camX = camOff[0];
     float camY = camOff[1];
 

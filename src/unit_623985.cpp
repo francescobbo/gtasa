@@ -324,7 +324,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     m_attractorScanner.Func_622610(pped);
     m_nearbyFireScanner.Func_620380(pped);
     in->m_mentalState.Process(pped);
-    unsigned* f46c = (unsigned*)((char*)ped + 0x46c);
+    unsigned* f46c = &ped->m_nPedFlags;
     if (!(*f46c & 1) && ((*f46c & 0x200) || Func_60dae0(pped))) {
         CEventInAir ev;
         in->GetEventGroup()->Add(&ev, 0);

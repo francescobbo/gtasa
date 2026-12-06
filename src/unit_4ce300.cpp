@@ -810,7 +810,7 @@ int CPedModelInfo::AnimatePedColModelSkinnedWorld(int clump) {
     CVector c = {0.0f, 0.0f, 0.0f};
     int idx = RpHAnimIDGetIndex(h, 3);
     RwV3dTransformPoints(&c, &c, 1, (float*)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40));
-    ((CColSphere*)((char*)m_pHitColModel + 0x18))->Set(1.5f, c);
+    (&m_pHitColModel->m_boundSphere)->Set(1.5f, c);
     CVector mx = {(float)(c.x + 1.2000000476837158), (float)(c.y + 1.2000000476837158), (float)(c.z + 1.2000000476837158)};
     CVector mn = {(float)(c.x - 1.2000000476837158), (float)(c.y - 1.2000000476837158), (float)(c.z - 1.2000000476837158)};
     m_pHitColModel->SetBox(&mn, &mx);

@@ -285,7 +285,7 @@ __declspec(noinline) CStencilShadowObject* FindRec_759850(int id) {
 // moves rec from the list *from to the front of *to (links next +0x14, prev +0x18)
 // 0x759870 target: ?MoveRec_759870@@YAXPAPAUCStencilShadowObject@@0PAU1@@Z
 __declspec(noinline) void MoveRec_759870(CStencilShadowObject** from, CStencilShadowObject** to, CStencilShadowObject* rec) {
-    CStencilShadowObject** prevOf = (CStencilShadowObject**)((char*)rec + 0x18);
+    CStencilShadowObject** prevOf = &rec->prev;
     CStencilShadowObject* prev = *prevOf;
     if (prev == 0) {
         *from = rec->next;
@@ -1274,7 +1274,7 @@ void SetWeatherRegion_75cc60(CVector* p) {
 void Func_75ce50() {
     char prt[0x1c];
     ((CFxPrtMult*)prt)->SetUp_4b29d0(g_8a403c, c_8a2318, c_8affd0, g_8a1f3c, 1.0f, 0.0f, c_8a23c4);
-    float* pf = ((char*)gCamera.m_matrix) == 0 ? (&gCamera.m_placement.x) : (float*)(((char*)gCamera.m_matrix) + 0x30);
+    float* pf = ((char*)gCamera.m_matrix) == 0 ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
     float px = pf[0] + gCamFront_bfcdcc.x * g_8a17c8;
     float py = g_8a17c8 * gCamFront_bfcdcc.y + pf[1];
     float pz = pf[2];

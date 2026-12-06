@@ -68,7 +68,7 @@ void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
         CVector pt;
         bool hit = NearestObjectOutlinePointToPed((CEntity*)ped, (CEntity*)m_Car, &pt);
         CTaskComplexGoToPointAndStandStill* go = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
-        CVector* tgt = (CVector*)((char*)go + 0x10); // its target
+        CVector* tgt = &go->m_vecTargetPoint; // its target
         float dx = pt.x - tgt->x;
         float dy = pt.y - tgt->y;
         float dz = pt.z - tgt->z;
@@ -79,7 +79,7 @@ void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
         } else if (d > 0.025) {
             CEntity* veh = (CEntity*)m_Car;
             float r = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24) + 1.5;
-            CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+            CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
             go->SetTarget(pos, r, 2.0f, 0);
         }
     }
@@ -114,7 +114,7 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
                 return new CTaskComplexGoToPointAndStandStill(field_1c, &pt, 1.5f, 2.0f, 0, 0);
             CEntity* veh = (CEntity*)m_Car;
             float r = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24) + 1.5;
-            CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+            CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
             return new CTaskComplexGoToPointAndStandStill(field_1c, pos, r, 2.0f, 0, 0);
         }
         case 0x516:
@@ -152,7 +152,7 @@ CTask* CTaskComplexLeaveCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
             pt.x = right.x + up.x;
             pt.y = right.y + up.y;
             pt.z = right.z + up.z;
-            CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+            CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
             pt.x += pos->x;
             pt.y += pos->y;
             pt.z += pos->z;

@@ -64,7 +64,7 @@ int RandomRange(int lo, int hi);                              // 0x407320 random
 float Func_56f540(unsigned short a0);                      // 0x56f540
 
 static inline CTask* Secondary_6b2(CPed* ped) {
-    return (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
+    return (CTask*)(&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(0);
 }
 
 // 0x6b2430
@@ -149,7 +149,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(void* p) {
     CWeaponInfo* info = GetWeaponInfo_7771e0(w->type, ped->GetCurrentWeaponSkill());
     CPlayerPedData* pd = ped->m_playerData;
     CPedIntelligence* intel = ped->GetIntelligence();
-    CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     CEntity* target = (CEntity*)ped->field_71c;
     if ((((char*)pd)[0x34] & 4) && !ped->field_71c) {
         gCamera.ClearPlayerWeaponMode();
@@ -550,7 +550,7 @@ tail:
     ped->m_playerData->m_nPlayerFlags &= ~8;
 look:
     {
-        unsigned* f = (unsigned*)(((char*)ped->m_playerData + 0x34));
+        unsigned* f = &ped->m_playerData->m_nPlayerFlags;
         *f = (*f & ~4) | (ped->field_71c ? 4 : 0);
         bool stealth = false;
         CEntity* t = (CEntity*)ped->field_71c;
@@ -753,7 +753,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(void* p) {
 // 0x6b4c50
 void CTaskSimplePlayerOnFoot::PlayerControlDucked(void* p) {
     CPed* ped = (CPed*)p;
-    CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     CTask* sec = tm->GetTaskSecondary(1);
     if (!sec)
         return;
@@ -821,7 +821,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(void* p, char noJump) {
             goto weapon;
         }
         float step = gTimeStep * 0.07f;
-        float* blend = (float*)(((char*)ped->m_playerData + 0x14));
+        float* blend = &ped->m_playerData->m_fMoveBlendRatio;
         if (speed - *blend > step)
             *blend = step + *blend;
         else if (-step > speed - *blend)
@@ -859,7 +859,7 @@ weapon:
         unsigned short mode = gCamera.m_cams[gActiveCam].m_nMode;
         if (mode != 7 && mode != 8 && mode != 0x33 && mode != 0x22 && mode != 0x2d && mode != 0x2e) {
             ((CPlayerPed*)ped)->ClearWeaponTarget();
-            CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+            CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
             if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0xd3)
                 tm->SetTask(new CTaskComplexJump(0), 3, 0);
         }

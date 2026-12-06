@@ -2728,7 +2728,7 @@ static char* NextShadowEntity_749(CPtrNode*& n, float minX, float minY, float ma
         if (upright) {
             if (!*(char**)((char*)e + 0x14)) {
                 ((CEntity*)e)->AllocateMatrix();
-                ((CSimpleTransform*)((char*)e + 4))->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
+                (&e->m_placement)->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
             }
             if (!(*(float*)(*(char**)((char*)e + 0x14) + 0x28) > 0.97))
                 continue;
@@ -3804,7 +3804,7 @@ void StoreCarLightShadows() {
         d.y *= inv;
         d.z *= inv;
         CVehicle* pv = FindPlayerVehicle(-1, false);
-        CVector* vp = pv->m_matrix ? (CVector*)((char*)pv->m_matrix + 0x30) : (CVector*)((char*)pv + 4);
+        CVector* vp = pv->m_matrix ? &pv->m_matrix->pos : (CVector*)((char*)pv + 4);
         CVector pos;
         pos.z = vp->z;
         pos.x = vp->x - d.x * 1.2;

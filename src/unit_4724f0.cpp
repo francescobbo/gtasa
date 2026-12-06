@@ -365,7 +365,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                     continue;
                 if (FindPedGroupOf(((char*)p)))
                     continue;
-                float* q = *(float**)((char*)p + 0x14) ? *(float**)((char*)p + 0x14) + 12 : (float*)((char*)p + 4);
+                float* q = *(float**)((char*)p + 0x14) ? *(float**)((char*)p + 0x14) + 12 : &p->m_placement.x;
                 CVector d = {q[0] - px, q[1] - py, q[2] - pz};
                 float dist = d.Magnitude();
                 if (r > dist && best > dist) {
@@ -703,7 +703,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(2);
             CCutsceneObject* e = gObjectPool->GetAtRef(gScriptParams[0].iParam);
             if (IsGlassModel(((char*)e))) {
-                float* p = *(float**)((char*)e + 0x14) ? *(float**)((char*)e + 0x14) + 12 : (float*)((char*)e + 4);
+                float* p = *(float**)((char*)e + 0x14) ? *(float**)((char*)e + 0x14) + 12 : &e->m_placement.x;
                 CVector zero = {0.0f, 0.0f, 0.0f};
                 CVector pos = {p[0], p[1], p[2]};
                 Func_739910((CEntity*)e, g_8a2488, zero, pos, 0);

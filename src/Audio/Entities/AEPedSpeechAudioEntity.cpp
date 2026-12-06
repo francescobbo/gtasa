@@ -175,7 +175,7 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
         return;
     CPedIntelligence* tm = ((CPed*)this->m_Entity)->m_intelligence;
     if (tm) {
-        if (((CTaskManager*)((char*)tm + 4))->GetTaskSecondary(3))
+        if ((&tm->m_TaskMgr)->GetTaskSecondary(3))
             ((CTaskComplexFacial*)((CTask*)((CPed*)this->m_Entity)->m_intelligence->m_TaskMgr.GetTaskSecondary(3)))->StopAll();
     }
     if (*(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) == 5) {
@@ -788,13 +788,13 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
         if (g_bf0a1a) {
             if (this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a48 + 0x294) && this->m_speechSlot == gConversationSlotFirst_bf0a40 || this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a44 + 0x294) && this->m_speechSlot == gConversationSlotSecond_bf0a3c)
                 gSpeechSlots[this->m_speechSlot].Status = 4;
-        } else if (g_bf0a17 && this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a38 + 0x294) && gConversationSlotFirst_bf0a40 == this->m_speechSlot)
+        } else if (g_bf0a17 && this == &g_bf0a38->m_speechAudio && gConversationSlotFirst_bf0a40 == this->m_speechSlot)
             gSpeechSlots[this->m_speechSlot].Status = 4;
         this->m_speechSlot = -1;
         this->m_IsForcedAudible = 0;
         CPed* ped = (CPed*)m_Entity;
         if (ped->m_intelligence) {
-            CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+            CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
             if (tm->GetTaskSecondary(3))
                 ((CTaskComplexFacial*)((CTask*)tm->GetTaskSecondary(3)))->StopAll();
         }
@@ -1404,7 +1404,7 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
         gSpeechSlots[this->m_speechSlot].Sound = s;
         gSpeechSlots[this->m_speechSlot].Status = 5;
         if (this->m_LastGCtx != 0x152 && this->m_LastGCtx != 0x151) {
-            CTaskManager* tm = (CTaskManager*)((char*)((CPed*)ped)->m_intelligence + 4);
+            CTaskManager* tm = &(((CPed*)ped)->m_intelligence)->m_TaskMgr;
             ((CTaskComplexFacial*)((CTask*)tm->GetTaskSecondary(3)))->SetRequest(7, 0xaf0, -1, 0);
         }
     }
@@ -1444,7 +1444,7 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
                 break;
             default:
                 if ((unsigned short)(s - 0x154) > 0x12) {
-                    if (this == (CAEPedSpeechAudioEntity*)((char*)g_bf0a38 + 0x294))
+                    if (this == &g_bf0a38->m_speechAudio)
                         slot = gConversationSlotFirst_bf0a40;
                     if (slot != -1)
                         goto reserved;

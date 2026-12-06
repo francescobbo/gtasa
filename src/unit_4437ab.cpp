@@ -109,7 +109,7 @@ void UpdateEntryExits() {
         busy = 1;
     if (!g_9e22a4) {
         CPtrList list;
-        CVector* cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
+        CVector* cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         float cx = cam->x + gCamFront_bfcdcc.x * 30.0;
         float cy = cam->y + gCamFrontY * 30.0;
         CRect r;
@@ -133,7 +133,7 @@ void UpdateEntryExits() {
                 continue;
             if (busy || !GetIsTimeInRange(e[0x34], e[0x35]))
                 continue;
-            cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
+            cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
             float dx = p.x - cam->x, dy = p.y - cam->y;
             float d = dx * dx + dy * dy + 0.0f * 0.0f;
             if (!(d < 1600.0))

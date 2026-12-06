@@ -4254,7 +4254,7 @@ int Func_56ae40(CEntity** outEntities, float dist, void* matrix) {
         cam = g_bfcd9c;
     }
     void* mat = matrix ? matrix : (void*)(*(char**)((char*)cam + 4) + 0x10);
-    CVector* pos = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
+    CVector* pos = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     gStreamPos = *pos;
     gStreamRange = gF_8a2450_568d;
     if (*(float*)((char*)mat + 0x28) > 0.0f) {
@@ -4405,7 +4405,7 @@ void CChain::Func_56c9b0() {
     if (!gCamera.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumA_bfce94) &&
         !(g_bfcdb8_568d && gCamera.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumB_bfcedc)))
         return;
-    CVector* camPos = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
+    CVector* camPos = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector diff;
     diff.x = camPos->x - pos[0].x;
     diff.y = camPos->y - pos[0].y;

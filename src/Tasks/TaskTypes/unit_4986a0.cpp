@@ -520,7 +520,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x6a2: { // vehicle (handle) move speed * 50 (+0x44)
             CollectParameters(1);
-            float* v = (float*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam) + 0x44);
+            float* v = &(gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_moveSpeed[0];
             float x = v[0], y = v[1], z = v[2];
             gScriptParams[0].fParam = (float)(x * 50.0);
             gScriptParams[1].fParam = (float)(y * 50.0);
@@ -1064,7 +1064,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
         char vec[12];
         SlotFn_49be20 fn = (SlotFn_49be20)((*(void***)&calc))[0];
         fn((char*)&calc, ((char*)ped), ((void*)entity), vec);
-        float* pos = (*(int*)((char*)ped + 0x14) == 0) ? (float*)((char*)ped + 4) : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+        float* pos = (*(int*)((char*)ped + 0x14) == 0) ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
         float dx = pos[0] - *(float*)vec;
         float dy = pos[1] - *((float*)vec + 1);
         float d2 = dx * dx + dy * dy;
@@ -1130,7 +1130,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
     }
     float out[3];
     CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
-    float* pos = *(int*)((char*)ped + 0x14) == 0 ? (float*)((char*)ped + 4) : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+    float* pos = *(int*)((char*)ped + 0x14) == 0 ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
     float dx = pos[0] - out[0];
     float dy = pos[1] - out[1];
     float d2 = dx * dx + dy * dy + 0.0f;
@@ -1189,7 +1189,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
         LAB_c695:
             if (other != 0 && SubType_49c(((char*)m_pSubTask)) != 0xcb &&
                 SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) {
-                float* pa = *(int*)((char*)ped + 0x14) == 0 ? (float*)((char*)ped + 4) : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+                float* pa = *(int*)((char*)ped + 0x14) == 0 ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
                 float* pb = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
                 CVector dir;
                 dir.x = pb[0] - pa[0];
@@ -1257,7 +1257,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 retargetTimer.set = 1;
                 float out[3];
                 CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
-                float* pp = *(int*)((char*)ped + 0x14) == 0 ? (float*)((char*)ped + 4) : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+                float* pp = *(int*)((char*)ped + 0x14) == 0 ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
                 float d0 = pp[0] - out[0];
                 float d1 = pp[1] - out[1];
                 float d2 = d0 * d0 + d1 * d1 + 0.0f;

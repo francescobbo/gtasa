@@ -114,7 +114,7 @@ void CTaskSimpleSwim::Func_6b64c0(void* ped) {
     if (!ent)
         return;
     float* pedPos = *(char**)(p + 0x14) ? (float*)(*(char**)(p + 0x14) + 0x30) : (float*)(p + 4);
-    float* entPos = *(char**)((char*)ent + 0x14) ? (float*)(*(char**)((char*)ent + 0x14) + 0x30) : (float*)((char*)ent + 4);
+    float* entPos = *(char**)((char*)ent + 0x14) ? (float*)(*(char**)((char*)ent + 0x14) + 0x30) : &ent->m_placement.x;
     if ((this->m_fRandomMoveBlendRatio) == 0.0f)
         (this->m_fRandomMoveBlendRatio) = (float)(Func_853e0c() & 3) * (float)g_8a1dd0 + (float)g_8a22b0;
     float f = (this->m_fRandomMoveBlendRatio);
@@ -360,7 +360,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         local_30 = *(float*)(mat + 0x14);
         local_2c = *(float*)(mat + 0x18);
     }
-    float* pfVar6 = mat ? (float*)(mat + 0x30) : (float*)((char*)p + 4);
+    float* pfVar6 = mat ? (float*)(mat + 0x30) : &p->m_placement.x;
     float fk = (float)g_8a2238;
     local_34 = pfVar6[0] + local_34 * fk;
     local_30 = pfVar6[1] + local_30 * fk;
@@ -407,7 +407,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         float v58[3] = {0.0f, 0.0f, 0.0f};
         float v34[3] = {0.0f, 0.0f, 0.0f};
         gFxSys_b12614->AddParticle((CVector*)v34, (CVector*)v58, 0.0f, &buf74, b + (float)g_8a2b68, (float)g_8a2550, (float)g_8a1fc8, false);
-        ((CAEPedAudioEntity*)((char*)p + 0x138))->Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
+        (&p->m_audio)->Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
         if (state != 2)
             return;
         char* root = (char*)GetAnimHierarchyFromSkinClump(*(void**)((char*)p + 0x18));
@@ -416,7 +416,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         char* b22 = base + 0x30 + RpHAnimIDGetIndex(root, 0x22) * 0x40;
         char* b35 = base + 0x30 + RpHAnimIDGetIndex(root, 0x35) * 0x40;
         CVector* b2b = (CVector*)(base + 0x30 + RpHAnimIDGetIndex(root, 0x2b) * 0x40);
-        float* wpos = *(char**)((char*)p + 0x14) ? (float*)(*(char**)((char*)p + 0x14) + 0x30) : (float*)((char*)p + 4);
+        float* wpos = *(char**)((char*)p + 0x14) ? (float*)(*(char**)((char*)p + 0x14) + 0x30) : &p->m_placement.x;
         float wz = wpos[2];
         // Bones 0x18, 0x22 and 0x35 each splash when near the water; bone 0x2b decides the last event.
         char* near[3] = {b18, b22, b35};
@@ -425,7 +425,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
                 CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", (CVector*)near[i], 0, false);
                 if (fx) {
                     PlayAndKill(fx, 0);
-                    ((CAEPedAudioEntity*)((char*)p + 0x138))->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
+                    (&p->m_audio)->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
                 }
             }
         }
@@ -466,7 +466,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         this->m_bTriggerWaterSplash = 1;
         ev = 0x4b;
     }
-    ((CAEPedAudioEntity*)((char*)p + 0x138))->Func_4ed9e0((int)ev, 0.0f, 1.0f, 0, 0, 0, 0);
+    (&p->m_audio)->Func_4ed9e0((int)ev, 0.0f, 1.0f, 0, 0, 0, 0);
 }
 
 // 0x6b7a70
@@ -590,7 +590,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
                     m_nTimeStep -= t;
                 else
                     m_nTimeStep = 0;
-                float* pos = ped->m_matrix ? (float*)((char*)ped->m_matrix + 0x30) : (float*)((char*)ped + 4);
+                float* pos = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
                 CVector d;
                 float* tp = (float*)&field_14; // the target position (+0x14..+0x1c)
                 d.x = tp[0] - pos[0];

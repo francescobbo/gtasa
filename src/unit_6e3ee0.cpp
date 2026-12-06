@@ -543,7 +543,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
     if (hit && (hit->m_typeStatus & 7) == 2) {
         ((char*)bike)[0x508] = 0x31;
         this->m_pLastDamageEntity = hit;
-        hit->RegisterReference((CEntity**)((char*)bike + 0x50c));
+        hit->RegisterReference(&bike->m_pLastDamageEntity);
     }
     if ((m_physicalFlags & 0x100000) ||
         (hit && (hit->m_typeStatus & 7) == 1 && DotProduct(this->m_vecLastCollisionImpactVelocity, m_matrix->at) > 0.6f))
@@ -582,7 +582,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
         bikeFlags |= 0x40;
         this->m_fireDamageEntity = hit;
         if (hit)
-            hit->RegisterReference((CEntity**)((char*)bike + 0x800));
+            hit->RegisterReference(&bike->m_fireDamageEntity);
     }
 }
 
@@ -2144,7 +2144,7 @@ void CBike::Func_6e6780(CPed* ped) {
     frame.m_ownsAttached = 0;
     RwFrame* rwFrame = m_aBikeNodes[1];
     if (rwFrame) {
-        frame.Attach((float*)((char*)rwFrame + 0x10), false);
+        frame.Attach(&rwFrame->modelling[0], false);
         handlebar.Func_5b1e10(((CEntity*)this)->m_matrix);
         handlebar = handlebar * frame;
         void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);

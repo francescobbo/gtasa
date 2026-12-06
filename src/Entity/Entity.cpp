@@ -816,7 +816,7 @@ static int ClampSector_544(int i) {
 // the centre of the model's collision box (col model +0x18) in the world
 // 0x543cd0
 CVector* CEntity::GetBoundCentre(CVector* out) {
-    CVector* v = (CVector*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x18);
+    CVector* v = &gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_center;
     if (m_matrix) {
         CVector tmp, c = *v;
         *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
@@ -828,7 +828,7 @@ CVector* CEntity::GetBoundCentre(CVector* out) {
 // the bound centre into out (the original leaves eax undefined; out returned here)
 // 0x543d50
 void CEntity::GetBoundCentreNoReturn(CVector* out) {
-    GetOffset_542de0(out, (CVector*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x18));
+    GetOffset_542de0(out, &gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_center);
 }
 
 void* RenderRoadSign_734130(void* fx, CVector* cam); // 0x734130 (2d effect type 7)
@@ -844,7 +844,7 @@ void CEntity::RenderRoadSigns() {
     for (int i = 0; i < n; i++) {
         char* fx = mi->Get2dEffect(i);
         if (fx[0xc] == 7)
-            RenderRoadSign_734130(*(void**)(fx + 0x2c), ((float*)gCamera.m_matrix) ? (CVector*)(((float*)gCamera.m_matrix) + 12) : gCamera.m_placement.GetPos());
+            RenderRoadSign_734130(*(void**)(fx + 0x2c), ((float*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     }
 }
 
@@ -888,8 +888,8 @@ void CEntity::Render() {
 // 0x543f10
 bool CEntity::GetIsTouching(CEntity* e) {
     CVector c1, c2;
-    GetOffset_542de0(&c1, (CVector*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x18));
-    e->GetOffset_542de0(&c2, (CVector*)(((char*)gModelInfos[e->m_modelIndex]->m_pColModel) + 0x18));
+    GetOffset_542de0(&c1, &gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_center);
+    e->GetOffset_542de0(&c2, &gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_center);
     float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius +
               gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     CVector d = {c1.x - c2.x, c1.y - c2.y, c1.z - c2.z};
@@ -899,7 +899,7 @@ bool CEntity::GetIsTouching(CEntity* e) {
 // 0x544060
 bool CEntity::IsPointInBoundSphere(CVector* p, float r) {
     CVector c;
-    GetOffset_542de0(&c, (CVector*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x18));
+    GetOffset_542de0(&c, &gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_center);
     r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius + r;
     c.x -= p->x;
     c.y -= p->y;
@@ -916,7 +916,7 @@ extern char g_bfcdb8;      // 0xbfcdb8
 // 0x544140
 bool CEntity::IsOnScreen() {
     CVector c;
-    CVector* v = (CVector*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x18);
+    CVector* v = &gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_center;
     if (m_matrix) {
         CVector tmp, cc = *v;
         c = *MultiplyMatrixWithVector(&tmp, m_matrix, &cc);
@@ -1272,7 +1272,7 @@ extern void* gShadowTex;                                                        
 // 0xbfcdbc: gAudioCameraMatrix.right (AEAudioGameState.h declares the CMatrix)
 extern int gRtShadowIntensity;                                                                                             // 0xc0f6e8
 // the camera's and the entity's positions, inlined in the original at every use
-static __forceinline CVector* CamPos_545() { return ((float*)gCamera.m_matrix) ? (CVector*)(((float*)gCamera.m_matrix) + 12) : gCamera.m_placement.GetPos(); }
+static __forceinline CVector* CamPos_545() { return ((float*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
 static __forceinline CVector* EntPos_545(CEntity* e) {
     CVector* p = &e->m_matrix->pos;
     if (!e->m_matrix)

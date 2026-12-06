@@ -2097,9 +2097,9 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
         CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         if (!(x1 < p->x && p->x < x2 && y1 < p->y && p->y < y2))
             continue;
-        CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(1000);
+        CTask* t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(1000);
         CEntity* target1 = t ? ((CTaskComplexKillPedOnFoot*)t)->m_PedToKill : 0;
-        t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x3eb);
+        t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x3eb);
         CEntity* target2 = t ? (CEntity*)((CTaskComplexDestroyCar*)t)->m_VehicleToDestroy : 0;
         if (target1 != (CEntity*)FindPlayerPed(-1) && !(target2 && target2 == FindPlayerVehicle(-1, false)))
             continue;
@@ -2629,7 +2629,7 @@ CPed* Func_580060(float x, float y, float z, float tx, float ty, float tz) {
         int type = p->m_pedType;
         if (!((type >= 7 && type <= 16) || type == 4))
             continue;
-        CTask* t = (CTask*)((CTaskManager*)((char*)p->m_intelligence + 4))->Func_6ad8d0();
+        CTask* t = (CTask*)(&p->m_intelligence->m_TaskMgr)->Func_6ad8d0();
         if (t && t->GetTaskType() == 0x390)
             continue;
         CMatrixLink* m = p->m_matrix;

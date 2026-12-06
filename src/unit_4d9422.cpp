@@ -3331,7 +3331,7 @@ void Func_4dfc70() {
     ((CPlayerPed*)ped)->Func_60bf60(0, g_8a2478);
     int n = 0;
     g_bd6248 = n;
-    int* slot = (int*)((char*)ped + 0x5a0);
+    int* slot = &ped->m_weapons[0].type;
     for (int i = 0; i < 0xd; i++, slot += 7) {
         if (slot[0] != 0) {
             g_bd6280[n] = slot[0];

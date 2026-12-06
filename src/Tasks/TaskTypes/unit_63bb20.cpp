@@ -431,9 +431,9 @@ skip_final:
         unsigned int local_34[3] = {param_4[0], param_4[1], param_4[2]};
         CVector local_28;
         CMatrixLink* ent = arg3->m_matrix;
-        float* pfVar9 = (ent == 0) ? (float*)((char*)param_3 + 4) : &ent->pos.x;
+        float* pfVar9 = (ent == 0) ? &param_3->m_placement.x : &ent->pos.x;
         int ent2 = *(int*)((char*)saved + 0x14);
-        float* pfVar11 = (ent2 == 0) ? (float*)((char*)saved + 4) : (float*)(ent2 + 0x30);
+        float* pfVar11 = (ent2 == 0) ? &saved->m_placement.x : (float*)(ent2 + 0x30);
         local_28.x = pfVar11[0] - pfVar9[0];
         local_28.y = pfVar11[1] - pfVar9[1];
         local_28.z = pfVar11[2] - pfVar9[2];

@@ -111,7 +111,7 @@ void* CTaskComplexScreamInCarThenLeave::CreateNextSubTask(void* p) {
     int type = m_pSubTask->GetTaskType();
     if (type - 0x2c2 == 0) {
         CTask* t = GetWanderTaskByPedType(ped);
-        ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
+        (&ped->m_intelligence->m_TaskMgr)->SetTask(t, 4, 0);
         return 0;
     }
     if (type - 0x2c5 == 0)
@@ -369,7 +369,7 @@ bool CTaskSimpleCarDrive::MakeAbortable(void* p, int prio, void* ev) {
 bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
     CPed* ped = (CPed*)p;
     if (field_5c & 8) {
-        CTaskSimpleCarDrive* o = (CTaskSimpleCarDrive*)((CTaskManager*)((char*)ped->m_intelligence + 4))->FindTaskByTypeInSlot(4, 0x2c5);
+        CTaskSimpleCarDrive* o = (CTaskSimpleCarDrive*)(&ped->m_intelligence->m_TaskMgr)->FindTaskByTypeInSlot(4, 0x2c5);
         if (o && o != this && o->m_pTaskUtilityLineUpPedWithCar) {
             m_pTaskUtilityLineUpPedWithCar = o->m_pTaskUtilityLineUpPedWithCar;
             o->m_pTaskUtilityLineUpPedWithCar = 0;
@@ -886,7 +886,7 @@ CTask* CTaskComplexLeaveCarAndFlee::CreateSubTask(int type) {
         case 0x38e:
             if (m_waitForCarToSlowDown) {
                 CEntity* veh = (CEntity*)field_c;
-                CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+                CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
                 return new CTaskComplexSmartFleePoint(pos, false, g_9484cc, g_8ba79c);
             }
             return new CTaskComplexSmartFleePoint(&m_fleePoint, false, g_9484cc, g_8ba79c);
@@ -1107,7 +1107,7 @@ void CTaskComplexShuffleSeats::Func_661020(CPed* ped) {
         field_10 = 11;
     else
         field_10 = 9;
-    CVector* pos = ped->m_matrix ? (CVector*)((char*)ped->m_matrix + 0x30) : (CVector*)&ped->m_placement;
+    CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector door = Func_674f20(veh, field_10);
     CVector d;
     d.x = door.x - pos->x;

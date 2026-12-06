@@ -739,7 +739,7 @@ bool Func_60da60(CEntity* e, CPed* ped, char facing) {
     t.x = p->x + 0.0f;
     t.y = p->y + 0.0f;
     t.z = p->z + 0.75;
-    if (((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(1))
+    if ((&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(1))
         t.z = t.z - 1.0;
     return Func_60d970(e, &t, facing);
 }
@@ -751,17 +751,17 @@ bool Func_60dae0(CPed* ped) {
     if (ped->m_nPedFlags & 0x100)
         return false;
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
-    if (((CTaskManager*)((char*)intel + 4))->Func_6ad8d0()) {
+    if ((&intel->m_TaskMgr)->Func_6ad8d0()) {
         if (intel->GetTaskSwim())
             return false;
         if (intel->GetTaskJetPack())
             return false;
-        if (((CTaskManager*)((char*)intel + 4))->GetSimplestActiveTask()->GetTaskType() == 0xfe)
+        if ((&intel->m_TaskMgr)->GetSimplestActiveTask()->GetTaskType() == 0xfe)
             return false;
     }
     bool special = false;
-    if (((CTaskManager*)((char*)((CPedIntelligence*)ped->m_intelligence) + 4))->Func_6ad8d0()) {
-        CTask* t = (CTask*)((CTaskManager*)((char*)((CPedIntelligence*)ped->m_intelligence) + 4))->Func_6ad8d0();
+    if ((&((CPedIntelligence*)ped->m_intelligence)->m_TaskMgr)->Func_6ad8d0()) {
+        CTask* t = (CTask*)(&((CPedIntelligence*)ped->m_intelligence)->m_TaskMgr)->Func_6ad8d0();
         if (t->GetTaskType() == 0xd3)
             special = true;
     }

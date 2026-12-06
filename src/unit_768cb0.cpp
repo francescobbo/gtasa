@@ -1015,7 +1015,7 @@ void UpdateProjectiles_76bc90() {
             r->fx = 0;
         }
         ForgetDeadOwner_76(r->owner);
-        float* mv = (float*)((char*)obj + 0x44); // move speed
+        float* mv = &obj->m_moveSpeed[0]; // move speed
         int t = r->type;
         if (t == 0x27 || t == 0x10 || t == 0x11) {
             if (obj->m_elasticity > 0.1 && fabsf(mv[0]) < 0.05 && fabsf(mv[1]) < 0.05 && fabsf(mv[2]) < 0.05)
@@ -1513,11 +1513,11 @@ bool CWeapon::Func_76edb0(char* ped, int a2, int a3) { // a2, a3: unused (ret 0x
     int ped598 = *(int*)(ped + 0x598);
     if (ped598 == 0 || ped598 == 1) {
         CPlayerPed* e1 = FindPlayerPed(-1);
-        float* p1 = *(char**)((char*)e1 + 0x14) ? (float*)(*(char**)((char*)e1 + 0x14) + 0x30) : (float*)((char*)e1 + 4);
+        float* p1 = *(char**)((char*)e1 + 0x14) ? (float*)(*(char**)((char*)e1 + 0x14) + 0x30) : &e1->m_placement.x;
         CPlayerPed* e2 = FindPlayerPed(-1);
-        float* p2 = *(char**)((char*)e2 + 0x14) ? (float*)(*(char**)((char*)e2 + 0x14) + 0x30) : (float*)((char*)e2 + 4);
+        float* p2 = *(char**)((char*)e2 + 0x14) ? (float*)(*(char**)((char*)e2 + 0x14) + 0x30) : &e2->m_placement.x;
         CPlayerPed* e3 = FindPlayerPed(-1);
-        float* p3 = *(char**)((char*)e3 + 0x14) ? (float*)(*(char**)((char*)e3 + 0x14) + 0x30) : (float*)((char*)e3 + 4);
+        float* p3 = *(char**)((char*)e3 + 0x14) ? (float*)(*(char**)((char*)e3 + 0x14) + 0x30) : &e3->m_placement.x;
         float x = p3[0];
         float y = p2[1];
         float z = p1[2];
@@ -1931,7 +1931,7 @@ void CVehicle::DoDriveByShootings() {
     CPad* pad = ped->GetPad();
     if (!pad)
         return;
-    CWeapon* weapon = (CWeapon*)((char*)ped + 0x5a0) + ped->m_currentWeaponSlot;
+    CWeapon* weapon = &ped->m_weapons[0] + ped->m_currentWeaponSlot;
     if (GetWeaponInfo_7771e0(weapon->type, 1)->slot != 4)
         return;
     if (vehicle->m_nVehicleSubType == 10) {
@@ -2404,7 +2404,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
         if (kind == 3) {
             CPed* ent = (CPed*)hitEnt;
             if (ent->m_pedState != 0x36 && ent->m_pedState != 0x37) {
-                float* pos = *(int*)((char*)ent + 0x14) == 0 ? (float*)((char*)ent + 4) : (float*)(*(int*)((char*)ent + 0x14) + 0x30);
+                float* pos = *(int*)((char*)ent + 0x14) == 0 ? &ent->m_placement.x : (float*)(*(int*)((char*)ent + 0x14) + 0x30);
                 d.x = p1[0] - pos[0];
                 d.y = p1[1] - pos[1];
                 d.z = 0.0f;
@@ -2452,7 +2452,7 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
             e = (CPed*)(((char*)pool->objects) + i * 0x7c4);
             if (!(((unsigned char*)pool->flags)[i] & 0x80) && e != 0 && e->m_pedState != 0x37 &&
                 (e->m_nPedFlags & 0x100) == 0 && CDarkel::ThisPedShouldBeKilledForFrenzy((CPed*)e) != 0) {
-                float* pos = *(int*)((char*)e + 0x14) == 0 ? (float*)((char*)e + 4) : (float*)(*(int*)((char*)e + 0x14) + 0x30);
+                float* pos = *(int*)((char*)e + 0x14) == 0 ? &e->m_placement.x : (float*)(*(int*)((char*)e + 0x14) + 0x30);
                 float ox, oy;
                 CVector sc;
                 float sw, sh;
@@ -2462,7 +2462,7 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
                     float dx = ox - fx, dy = oy - fy;
                     float d = sqrtf(dx * dx + dy * dy);
                     if (d < best) {
-                        float* p = *(int*)((char*)e + 0x14) == 0 ? (float*)((char*)e + 4) : (float*)(*(int*)((char*)e + 0x14) + 0x30);
+                        float* p = *(int*)((char*)e + 0x14) == 0 ? &e->m_placement.x : (float*)(*(int*)((char*)e + 0x14) + 0x30);
                         float r2 = (p[2] - cz) * (p[2] - cz) + (p[0] - cx) * (p[0] - cx) +
                                    (p[1] - cy) * (p[1] - cy);
                         if (r2 < radius * radius && outX != 0) {

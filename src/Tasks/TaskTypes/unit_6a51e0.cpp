@@ -1681,13 +1681,13 @@ void CTaskSimpleJump::CheckIfJumpBlocked(void* ped) { // name from gta-reversed
         *(float*)(*(char**)(tbl + 8) + i * 0x14 + 0xc) = g_8a1e10;
     if (((VFnBool_6a9)((void**)*(void**)p)[13])(((char*)p), 0)) field_21 = 1;
     if (s) {
-        ((float*)((char*)s + 0x30))[0] = v[0];
-        ((float*)((char*)s + 0x30))[1] = v[1];
-        ((float*)((char*)s + 0x30))[2] = v[2];
+        (&s->pos.x)[0] = v[0];
+        (&s->pos.x)[1] = v[1];
+        (&s->pos.x)[2] = v[2];
     } else {
-        ((float*)((char*)p + 4))[0] = v[0];
-        ((float*)((char*)p + 4))[1] = v[1];
-        ((float*)((char*)p + 4))[2] = v[2];
+        (&p->m_placement.x)[0] = v[0];
+        (&p->m_placement.x)[1] = v[1];
+        (&p->m_placement.x)[2] = v[2];
     }
     for (int i = 0; i < n; i++)
         *(float*)(*(char**)(tbl + 8) + i * 0x14 + 0xc) = g_8a2b70;

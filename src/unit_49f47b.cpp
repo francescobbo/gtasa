@@ -549,7 +549,7 @@ void __fastcall SetDoorStatus(char* self, int, int a0, char a1); // 0x6f54c0 (ec
 void Func_4a1350_96c() {
     CVehicle* v = FindPlayerVehicle(-1, false);
     for (int i = 0; i < 15; i++) {
-        short* slot = (short*)((char*)v + 0x43a) + i;
+        short* slot = &v->m_anUpgrades[0] + i;
         if (*slot != -1)
             ((CVehicle*)v)->Func_719ba0(*slot);
         *slot = g_b0eac4[i];
@@ -2010,7 +2010,7 @@ void CFx::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, char para
         ownMatrix = true;
     } else {
         CMatrix* m = *(CMatrix**)(entity + 0x14);
-        CVector* base = m ? (CVector*)((char*)m + 0x30) : (CVector*)(entity + 4);
+        CVector* base = m ? &m->pos : (CVector*)(entity + 4);
         CVector d = *param_2 - *base;
         if (m == nullptr) {
             // the asm: AllocateMatrix on the entity, then UpdateMatrix on its placement (+4) with the new matrix pointer (+0x14)
@@ -2463,7 +2463,7 @@ void Func_4a0c50(int param_1) {
 CVector* Func_4a3320(int param_1) { // CTagManager::GetTagPos
     CEntity* e = gTagDesc[param_1].Entity;
     if (e->m_matrix != 0)
-        return (CVector*)((char*)e->m_matrix + 0x30);
+        return &e->m_matrix->pos;
     return (CVector*)((char*)e + 4);
 }
 
@@ -2480,7 +2480,7 @@ int Func_4a3530(float* rect) {
             tTagDesc* ent = &gTagDesc[i];
             CEntity* e = ent->Entity;
             char* m = *(char**)((char*)e + 0x14);
-            float* p = m ? (float*)(m + 0x30) : (float*)((char*)e + 4);
+            float* p = m ? (float*)(m + 0x30) : &e->m_placement.x;
             if (rect[0] <= p[0] && p[0] <= rect[2] && rect[3] <= p[1] && p[1] <= rect[1]) {
                 inside++;
                 if (ent->Alpha > 0xe4)
@@ -2508,7 +2508,7 @@ CEntity* Func_4a35e0(float* param_1) { // CTagManager::GetNearestTag
         iVar1 = (int)(intptr_t)tag->m_matrix;
         iVar7 = iVar7 + -1;
         if (iVar1 == 0) {
-            pfVar6 = (float*)((char*)tag + 4);
+            pfVar6 = &tag->m_placement.x;
         } else {
             pfVar6 = (float*)(iVar1 + 0x30);
         }
@@ -2556,9 +2556,9 @@ void Func_4a3460(float* param_1, unsigned char param_2) { // CTagManager::SetAlp
         tag = gTagDesc[iVar3 - 1].Entity;
         iVar3 = iVar3 + -1;
         if (tag->m_matrix == 0) {
-            pfVar2 = (float*)((char*)tag + 4);
+            pfVar2 = &tag->m_placement.x;
         } else {
-            pfVar2 = (float*)((char*)tag->m_matrix + 0x30);
+            pfVar2 = &tag->m_matrix->pos.x;
         }
         if ((((*param_1 <= *pfVar2) && (*pfVar2 <= param_1[2])) && (param_1[3] <= pfVar2[1])) &&
             (pfVar2[1] <= param_1[1])) {

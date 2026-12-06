@@ -423,7 +423,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                     CPed* o = gPedPool->GetAt(n);
                     if (o && (char*)o != (char*)ped) {
                         char* om = *(char**)((char*)o + 0x14);
-                        const float* op = om ? (float*)(om + 0x30) : (float*)((char*)o + 4);
+                        const float* op = om ? (float*)(om + 0x30) : &o->m_placement.x;
                         CVector d = {op[0] - p.x, op[1] - p.y, op[2] - p.z};
                         if (r2 > d.MagnitudeSqr())
                             found = 1;

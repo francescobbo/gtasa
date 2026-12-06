@@ -29,7 +29,7 @@ static inline CVector* PosOf_5fd(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
 static inline CPedIntelligence* Intel_5fd(CPed* p) { return (CPedIntelligence*)p->m_intelligence; }
-static inline CTaskManager* Tasks_5fd(CPed* p) { return (CTaskManager*)((char*)p->m_intelligence + 4); }
+static inline CTaskManager* Tasks_5fd(CPed* p) { return &p->m_intelligence->m_TaskMgr; }
 
 // the move speed towards the wanted one (+0x550), relative to what the ped stands on (+0x568), with a
 // per-step limit; the heading from +0x558
@@ -527,7 +527,7 @@ bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
     CEntity* self = (CEntity*)this;
     float* sp = (float*)PosOf_5fd(self);
     float* op = (float*)PosOf_5fd(other);
-    float* up = (float*)((char*)self->m_matrix + 0x10);
+    float* up = &self->m_matrix->up.x;
     float dx = op[0] - sp[0];
     float dy = op[1] - sp[1];
     if (!flag) {

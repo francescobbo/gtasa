@@ -213,7 +213,7 @@ int Func_692ee0(int i, bool looped, int* count) {
 // the subtask for a type at the current route point
 // 0x692f20
 CTask* CTaskComplexFollowNodeRoute::CreateSubTask(int type, void* p) {
-    CVector* pts =(CVector*)((((char*)this->m_PtRoute)) + 4);
+    CVector* pts =&this->m_PtRoute->points[0];
     int idx = this->m_CurrPtIdx;
     int ms = this->m_MoveState;
     switch (type) {
@@ -408,7 +408,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::Func_693fe0(CPed* ped) {
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_5c & 1) || gIkMgr.Func_635f70(ped))
         return;
-    if (((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(5))
+    if ((&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(5))
         return;
     if (m_Parent && (m_Parent->GetTaskType() == 0x395 || m_Parent->GetTaskType() == 0x3ab))
         return;
@@ -469,7 +469,7 @@ bool CTaskComplexWanderStandard::WillChat(CPed* a, CPed* b) {
 
 // 0x694740
 void CTaskComplexWanderStandard::SetNextMinScanTime(CPed* ped) {
-    CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     CTask* t = (CTask*)tm->Func_6ad8d0();
     if (!t)
         return;
@@ -477,7 +477,7 @@ void CTaskComplexWanderStandard::SetNextMinScanTime(CPed* ped) {
         return;
     if (((CTaskComplexWander*)t)->GetWanderType() != GetWanderType())
         return;
-    CTask* a = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->Func_6ad8d0();
+    CTask* a = (CTask*)(&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
     ((CTaskComplexWanderStandard*)a)->field_34 = gTimeMs + 100000;
 }
 
@@ -586,9 +586,9 @@ bool CTaskComplexWanderCop::Func_694b60(CPed* ped) {
         int t = o->m_pedType;
         if (!((unsigned)(t - 7) <= 9 || (t == 0x14 && o != m_pLastCriminalPedLookedFor)))
             continue;
-        if (!((CTaskManager*)((char*)o->m_intelligence + 4))->Func_6ad8d0())
+        if (!(&o->m_intelligence->m_TaskMgr)->Func_6ad8d0())
             continue;
-        CTask* a = (CTask*)((CTaskManager*)((char*)o->m_intelligence + 4))->Func_6ad8d0();
+        CTask* a = (CTask*)(&o->m_intelligence->m_TaskMgr)->Func_6ad8d0();
         if (a->GetTaskType() != GetTaskType())
             continue;
         CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -1118,7 +1118,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(void* p) {
         if (inRadius && !bit4 && ((ped->field_478 & 0x40) || 2.0f > dzAbs) && (!bit3 || passed)) {
             arrived = true;
         } else if (!bit3) {
-            float* mv = (float*)((char*)ped + 0x44);
+            float* mv = &ped->m_moveSpeed[0];
             float sx = mv[0] * gTimeStep;
             float sy = gTimeStep * mv[1];
             float ex = m_vecTargetPoint.x - (pos->x + sx);
@@ -1338,7 +1338,7 @@ int CTaskComplexFollowNodeRoute::CalcGoToTaskType(void* p, int type) {
         a.y = cur->y - prev->y;
         a.z = 0.0f;
         a.Normalise();
-        cur = (CVector*)((((int*)this->m_PtRoute)) + 1) + idx;
+        cur = &this->m_PtRoute->points[0] + idx;
         CVector* next = GetNextWaypoint(&tmp, p);
         CVector b;
         b.x = next->x - cur->x;
@@ -1384,7 +1384,7 @@ float CTaskComplexFollowNodeRoute::CalcBlendRatio(void* p, bool toNext) {
     float d2, r;
     if (toNext) {
         CVector* pp = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        CVector* pt = (CVector*)((((int*)this->m_PtRoute)) + 1) + this->m_CurrPtIdx;
+        CVector* pt = &this->m_PtRoute->points[0] + this->m_CurrPtIdx;
         CVector d;
         d.x = pt->x - pp->x;
         d.y = pt->y - pp->y;
@@ -1479,7 +1479,7 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(void* p) {
         for (int i = 0; i < this->m_NodeRoute->count;) {
             int n = this->m_NodeRoute->nodes[i];
             if ((unsigned short)n != 0xffff && gPathNodes[n & 0xffff]) {
-                short* c = (short*)((char*)NodeOf_699(n) + 8);
+                short* c = &(NodeOf_699(n))->field_8;
                 np.x = (float)(c[0] * 0.125);
                 np.y = (float)(c[1] * 0.125);
                 np.z = (float)(c[2] * 0.125);
@@ -1622,7 +1622,7 @@ bool CTaskComplexWanderStandard::LookForChatPartners(CPed* ped) {
         i++;
         if (!o || !gSurfaceInfos_c0c750.Func_576f90(o->m_nContactSurface))
             continue;
-        CTaskManager* otm = (CTaskManager*)((char*)o->m_intelligence + 4);
+        CTaskManager* otm = &o->m_intelligence->m_TaskMgr;
         if (!otm->Func_6ad8d0())
             continue;
         if (((CTask*)otm->Func_6ad8d0())->GetTaskType() != GetTaskType())
@@ -2056,7 +2056,7 @@ void* CTaskComplexFollowNodeRoute::ControlSubTask(void* p) {
         if (f < 0.0f) {
             this->field_4c &= ~0x40u;
             ((CTaskSimpleGoToPointFine*)m_pSubTask)->Func_687b10(Func_687620(this->m_MoveState));
-            CVector* pt = (CVector*)((((int*)this->m_PtRoute)) + 1) + this->m_CurrPtIdx;
+            CVector* pt = &this->m_PtRoute->points[0] + this->m_CurrPtIdx;
             return new CTaskSimpleGoToPoint(this->m_MoveState, pt, 0.5f, 0, 0);
         }
         ((CTaskSimpleGoToPointFine*)m_pSubTask)->Func_687b10(f);
@@ -2226,7 +2226,7 @@ void* CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(void* p) {
         pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         float dx = pp->x - op->x, dy = pp->y - op->y;
         float d2 = dx * dx + dy * dy + 0.0f * 0.0f;
-        CTask* t = ((CTaskManager*)((char*)((CPed*)other)->m_intelligence + 4))->GetSimplestActiveTask();
+        CTask* t = (&(((CPed*)other)->m_intelligence)->m_TaskMgr)->GetSimplestActiveTask();
         bool skip = false;
         if (t && ((CTimer*)&field_4c)->IsOutOfTime() && Func_6399d0(t)) {
             CPed* o = (CPed*)m_PedToAvoid;
@@ -2406,7 +2406,7 @@ void* CTaskComplexWander::CreateFirstSubTask(void* p) {
         return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     CTaskComplexWander* b = (CTaskComplexWander*)(this);
     UpdateDir(ped);
-    UpdatePathNodes(ped, ((char*)b)[0x10], (int*)((char*)b + 0x18), (int*)((char*)b + 0x1c), (unsigned char*)((char*)b + 0x10));
+    UpdatePathNodes(ped, ((char*)b)[0x10], &b->lastNode, &b->node, (unsigned char*)((char*)b + 0x10));
     CVector tmp;
     CVector pt = *gPaths.TakeWidthIntoAccountForWandering(&tmp, b->node, ped->m_randomSeed);
     pt.z = pt.z + 1.0;
@@ -2953,7 +2953,7 @@ void* CTaskComplexGoToPointAiming::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     m_newTargetSet &= ~1;
     CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
-    CTaskManager* mgr = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* mgr = &ped->m_intelligence->m_TaskMgr;
     if ((info->flags >> 1) & 1) {
         if (!mgr->GetTaskSecondary(0)) {
             CTask* t;
@@ -3311,7 +3311,7 @@ void CTaskComplexAvoidEntity::Func_6942d0(CPed* ped) {
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_50 & 1) || gIkMgr.Func_635f70(ped))
         return;
-    if (((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(5))
+    if ((&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(5))
         return;
     if (m_Parent && (m_Parent->GetTaskType() == 0x395 || m_Parent->GetTaskType() == 0x3ab))
         return;
@@ -3675,7 +3675,7 @@ void* CTaskComplexGotoDoorAndOpen::CreateNextSubTask(void* p) {
                 (CPad::GetPad(0))->field_10e |= 8;
             return 0;
         }
-        CTaskManager* mgr = (CTaskManager*)((char*)ped->m_intelligence + 4);
+        CTaskManager* mgr = &ped->m_intelligence->m_TaskMgr;
         if (!mgr->GetTaskSecondary(4))
             mgr->SetTaskSecondary(new CTaskSimpleRunAnim(0, 0x99, 8.0f, 0), 4);
         t = new CTaskSimpleGoToPoint(4, &m_End, 0.2f, 0, 0);
@@ -4074,7 +4074,7 @@ CTask* __fastcall Func_69b7e0(void* self, int, int type, CPed* ped) {
 int CTaskComplexFollowNodeRoute::Func_69daf0(CPed* ped) {
     int r = (intptr_t)CTaskComplexFollowNodeRoute::CreateNextSubTask(ped);
     if (r == 0) {
-        CTask* t = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
+        CTask* t = (CTask*)(&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(0);
         if (t && t->GetTaskType() == 0x3f9)
             t->MakeAbortable(ped, 1, 0);
     }
@@ -4086,7 +4086,7 @@ int CTaskComplexFollowNodeRoute::Func_69daf0(CPed* ped) {
 void __fastcall Func_69db60(CTaskComplexFollowNodeRoute* self, int, CPed* ped) {
     CTaskComplexFollowNodeRoute* b = self;
     if (*(int*)((char*)b + 0x60) != 0) {
-        CTask* t = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
+        CTask* t = (CTask*)(&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(0);
         if (!t) {
             if (*(char*)((char*)b + 0x6c) != 0) {
                 if (*(char*)((char*)b + 0x6d) != 0) {
@@ -4102,7 +4102,7 @@ void __fastcall Func_69db60(CTaskComplexFollowNodeRoute* self, int, CPed* ped) {
                         *(char*)((char*)b + 0x6c) = 1;
                         CVector zero = {0.0f, 0.0f, 0.0f};
                         CTask* sub = new CTaskSimpleUseGun(*(CEntity**)((char*)b + 0x60), zero, 3, 3, 0);
-                        ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(sub, 0);
+                        (&ped->m_intelligence->m_TaskMgr)->SetTaskSecondary(sub, 0);
                     }
                 }
             }

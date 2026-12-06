@@ -51,7 +51,7 @@ void CBike::PlaceOnRoadProperly() {
     float rear = -*(float*)(GetColModel() + 4);
     CMatrixLink* m = this->m_matrix;
     CVector fwd = {m->up.x, m->up.y, m->up.z};
-    float* pos = m ? &m->pos.x : (float*)((char*)b + 4);
+    float* pos = m ? &m->pos.x : &b->m_placement.x;
     float rx = pos[0] - fwd.x * rear, ry = pos[1] - fwd.y * rear;
     float fx = pos[0] + fwd.x * front, fy = pos[1] + fwd.y * front;
     char col[0x2c];

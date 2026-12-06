@@ -587,7 +587,7 @@ void WorldAdd(CEntity* e);    // 0x57c410
 // 0x5fff30
 void CPed::Teleport(float a0, float a1, float a2, char) {
     int type = this->m_pedType;
-    if (type == 0 || type == 1 || ((CTaskManager*)((char*)m_intelligence + 4))->FindActiveTaskByType(0x2c0))
+    if (type == 0 || type == 1 || (&m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x2c0))
         ((CPedIntelligence*)m_intelligence)->FlushImmediately(true);
     WorldRemove(this);
     float y = a1, z = a2;
@@ -914,7 +914,7 @@ void* TaskNew(unsigned int size); // 0x639c00
 // the ped already holds one (unless replace)
 // 0x6005e0
 CObject* CPed::CreateHeldObject(int model, char replace) {
-    CTaskManager* tm = (CTaskManager*)((char*)m_intelligence + 4);
+    CTaskManager* tm = &m_intelligence->m_TaskMgr;
     void* held = tm->FindActiveTaskByType(0x133);
     bool dropped = false;
     if (((CPed*)this)->GetHeldEntity() && replace) {
@@ -938,7 +938,7 @@ CObject* CPed::CreateHeldObject(int model, char replace) {
     WorldAdd(o);
     CVector off = {0.0f, 0.0f, 0.0f};
     CTaskSimpleHoldEntity* t = new CTaskSimpleHoldEntity(o, &off, 6, 0x10, 0xbf, 0, 1);
-    ((CTaskManager*)((char*)m_intelligence + 4))->SetTaskSecondary((CTask*)(t), 4);
+    (&m_intelligence->m_TaskMgr)->SetTaskSecondary((CTask*)(t), 4);
     return o;
 }
 
@@ -1061,7 +1061,7 @@ void CPed::Vfunc23() {
             break;
         case 7:
             CPed* leader;
-            if (IsInPedGroup(this) && ((CPedGroupMembership*)((char*)FindPedGroupOf(this) + 8))->GetLeader() && (leader = ((CPedGroupMembership*)((char*)FindPedGroupOf(this) + 8))->GetLeader(), leader->m_nMoveState >= 6))
+            if (IsInPedGroup(this) && (&(FindPedGroupOf(this))->membership)->GetLeader() && (leader = (&(FindPedGroupOf(this))->membership)->GetLeader(), leader->m_nMoveState >= 6))
                 a = BlendAnimation(m_rwObject, 0x36, 2, 1.0f);
             else
                 a = BlendAnimation(m_rwObject, group, 2, 1.0f);
@@ -1491,7 +1491,7 @@ void CPed::ProcessFootsteps() {
     }
 land:
     if (m_nPedFlags & 0x400) {
-        CTask* t = ((CTaskManager*)((char*)m_intelligence + 4))->GetSimplestActiveTask();
+        CTask* t = (&m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
         if (t->GetTaskType() == 0xf2) {
             if (((CTaskSimpleLand*)t)->RightFootLanded())
                 AddFootstepEffects(0, 1);
@@ -1786,11 +1786,11 @@ void CPed::DoPreRender() {
     if ((m_flags & 0x80) && (short)gRtShadowIntensity) {
         char task2bd = 0, inCarTask = 0;
         char* t2bd = 0;
-        CTaskManager* tm = (CTaskManager*)((char*)m_intelligence + 4);
+        CTaskManager* tm = &m_intelligence->m_TaskMgr;
         if (this->m_nPedFlags & 0x100) {
             if (tm->FindActiveTaskByType(0x2c0))
                 inCarTask = 1;
-            else if (((CTaskManager*)((char*)m_intelligence + 4))->FindActiveTaskByType(0x2bf))
+            else if ((&m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x2bf))
                 inCarTask = 1;
         } else {
             t2bd = (char*)tm->FindActiveTaskByType(0x2bd);
@@ -2017,7 +2017,7 @@ void CPed::Render() {
         return;
     if (!(m_flags & 0x80) && (!gRenderingMirror || gMirrorsOn == 2))
         return;
-    CTaskManager* tm = (CTaskManager*)((char*)m_intelligence + 4);
+    CTaskManager* tm = &m_intelligence->m_TaskMgr;
     if ((m_nPedFlags & 0x100) && (((char*)this->m_pVehicle)) && !tm->FindActiveTaskByType(0x2c0) && !tm->FindActiveTaskByType(0x338)) {
         if (!(m_nPedFlags & 0x2000))
             return;
@@ -2313,10 +2313,10 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     m_playerData = 0;
     if (m_pedType != 0 && m_pedType != 1) {
         CTaskComplexFacial* t = new CTaskComplexFacial();
-        ((CTaskManager*)((char*)m_intelligence + 4))->SetTaskSecondary((CTask*)(t), 3);
+        (&m_intelligence->m_TaskMgr)->SetTaskSecondary((CTask*)(t), 3);
     }
     CTaskSimpleStandStill* t = new CTaskSimpleStandStill(0, 1, 0, 8.0f);
-    ((CTaskManager*)((char*)m_intelligence + 4))->SetTask((CTask*)t, 4, 0);
+    (&m_intelligence->m_TaskMgr)->SetTask((CTask*)t, 4, 0);
     field_758 = 0;
     field_790 = 1.0f;
     field_794 = -1;

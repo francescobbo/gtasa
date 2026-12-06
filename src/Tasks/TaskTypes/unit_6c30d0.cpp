@@ -304,7 +304,7 @@ static inline CVector V3(float x, float y, float z) {
     return v;
 }
 static inline CVector* Pos_6c3(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static inline CTaskManager* Tasks_6c3(CPed* ped) { return (CTaskManager*)((char*)ped->m_intelligence + 4); }
+static inline CTaskManager* Tasks_6c3(CPed* ped) { return &ped->m_intelligence->m_TaskMgr; }
 typedef CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset> CSeekAnyMeansXY;
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard;
 

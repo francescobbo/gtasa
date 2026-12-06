@@ -546,7 +546,7 @@ void UpdateFlyingStat_562(CVehicle* vehicle);          // 0x573960
 void UpdateBikeStat_562(CVehicle* vehicle);            // 0x573b00
 bool Func_41cb00(int model);                           // 0x41cb00 (always false)
 extern char g_9e2366_562;                              // 0x9e2366
-static inline CTaskManager* TaskMgr_562(CPed* ped) { return (CTaskManager*)((char*)ped->m_intelligence + 4); }
+static inline CTaskManager* TaskMgr_562(CPed* ped) { return &ped->m_intelligence->m_TaskMgr; }
 static inline CPedIntelligence* Intel_562(CPed* ped) { return (CPedIntelligence*)ped->m_intelligence; }
 typedef bool(__thiscall* VehPedTest_562)(CVehicle* veh, CPed* ped);
 typedef bool(__thiscall* VehIntTest_562)(CVehicle* veh, int a);

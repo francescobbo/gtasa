@@ -91,7 +91,7 @@ void* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(void* p) {
         CEntity* v = intel->m_vehicleScanner.m_apEntities[i];
         if (!v)
             continue;
-        float* vp = *(char**)((char*)v + 0x14) ? (float*)(*(char**)((char*)v + 0x14) + 0x30) : (float*)((char*)v + 4);
+        float* vp = *(char**)((char*)v + 0x14) ? (float*)(*(char**)((char*)v + 0x14) + 0x30) : &v->m_placement.x;
         float* pp = (float*)((CPlaceable*)p)->GetPosition();
         float d = (pp[2] - vp[2]) * (pp[2] - vp[2]) + (pp[0] - vp[0]) * (pp[0] - vp[0]) + (pp[1] - vp[1]) * (pp[1] - vp[1]);
         if (d < best && Func_6776b0(((char*)v), p)) {
@@ -472,7 +472,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         CPlayerPed* pl = FindPlayerPed(-1);
         if (ped != pl && (FindPlayerPed(-1)->m_nPedFlags & 0x100) && ((intptr_t)FindPlayerPed(-1)->m_pVehicle) == (intptr_t)*veh)
             ped->Say(0x22, 0, 1.0f, 0, 0, 0);
-        if (!group || ((CPedGroupMembership*)((char*)group + 8))->IsLeader(ped)) {
+        if (!group || (&group->membership)->IsLeader(ped)) {
             m_nTimePassedSinceCarUpSideDown += Func_41cbe0();
             if ((unsigned)m_nTimePassedSinceCarUpSideDown > 2000) {
                 char ev[0x20];
@@ -549,7 +549,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     }
     CEntity* held = ((CPed*)ped)->GetHeldEntity();
     if (((char*)held) && held->m_modelIndex == gModelId && !gIkMgr.Func_635f30(ped) && RandomRange(0, 0x3c) == 0xf) {
-        CTask* f = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133);
+        CTask* f = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x133);
         if (f)
             ((CTaskSimpleHoldEntity*)f)->PlayAnim(((CVehicle*)*veh)->IsPassenger(ped) ? 0xaa : 0xa9, 0);
     }
@@ -703,9 +703,9 @@ bool CTaskComplexDriveToPoint::Func_66a130(void* p) {
     if (d2 > 36.0f)
         return false;
     CPedIntelligence* in = ped->m_intelligence;
-    if (Func_667a90(ped, (CEntity**)((char*)in + 0x130), 16))
+    if (Func_667a90(ped, &in->m_pedScanner.m_apEntities[0], 16))
         return true;
-    return Func_667a90(ped, (CEntity**)((char*)in + 0xe0), 16) != 0;
+    return Func_667a90(ped, &in->m_vehicleScanner.m_apEntities[0], 16) != 0;
 }
 
 // the deleting dtors 0x668060, 0x668590, 0x6685c0, 0x6685f0, 0x668620, 0x668650 are annotated in their classes'

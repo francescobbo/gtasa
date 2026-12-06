@@ -218,7 +218,7 @@ void ScanForPedDanger(char* v) {
     v[0x3db] ^= (keep * 2 ^ v[0x3db]) & 2;
 }
 
-static CVector* VehiclePos_42d(CVehicle* v) { return v->m_matrix ? (CVector*)((char*)v->m_matrix + 0x30) : (CVector*)&v->m_placement; }
+static CVector* VehiclePos_42d(CVehicle* v) { return v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement; }
 // Find the nearest directed road link, favoring links aligned with the vehicle's forward axis.
 // 0x42dbc0
 void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsigned* to) {
@@ -1026,11 +1026,11 @@ void Func_431b80(CVehicle* vehicle) {
         UnpackNode(vehicle->m_autoPilot.m_startingRouteNode, to);
         Func_42d290(((char*)v));
         unsigned* route = (unsigned*)((char*)v + 0x3f8);
-        short* routeCount = (short*)((char*)v + 0x418);
+        short* routeCount = &v->m_autoPilot.m_nPathFindNodesCount;
         gPaths.DoPathSearch(0, *vehicle->GetPosition(), to, destination, route, routeCount, 8, 0,
                                      999999.875f, 0, 999999.875f, (((char*)v)[0x3db] >> 6) & 1, current,
                                      vehicle->m_modelIndex == 0x21b, 0);
-        ((CAutoPilot*)((char*)v + 0x390))->AdvanceRoute();
+        (&v->m_autoPilot)->AdvanceRoute();
     }
     ((char*)v)[0x3c5] = 0;
 }
@@ -2849,7 +2849,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
     *handbrake = 0;
     if ((((char*)v)[0x3ba] == 8 || ((char*)v)[0x3ba] == 0xc) && ((char*)v)[0x3bb] == 0) {
         const CVector* position = Pos_42f(((char*)v));
-        const CVector* destination = (CVector*)((char*)v + 0x3ec);
+        const CVector* destination = &v->m_autoPilot.m_vecDestinationCoors;
         CVector difference = {position->x - destination->x, position->y - destination->y, position->z - destination->z};
         float remaining = difference.Magnitude();
         if (remaining < 8.0f && fabsf(DotProduct(position, &matrix->up)) / remaining < 0.20000000298023224) {

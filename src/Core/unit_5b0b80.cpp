@@ -1189,7 +1189,7 @@ void CCompressedMatrix::Decompress(CMatrix* m) {
     param_2[4] = (float)(int)this->up[0] / 127.0;
     param_2[5] = (float)(int)this->up[1] / 127.0;
     param_2[6] = (float)(int)this->up[2] / 127.0;
-    pfVar2 = reinterpret_cast<float*>(CrossProduct((float*)(local_20), (float*)(param_2), (float*)(param_2 + 4)));
+    pfVar2 = reinterpret_cast<float*>(CrossProduct((float*)(local_20), (float*)(param_2), &m->up.x));
     local_14 = *pfVar2;
     local_10 = pfVar2[1];
     local_c = pfVar2[2];

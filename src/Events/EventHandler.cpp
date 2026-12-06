@@ -126,12 +126,12 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
     int os = e->m_victimMoveState;
     CTask* result = 0;
     CPedIntelligence* intel = *(CPedIntelligence**)(me + 0x47c);
-    CTaskManager* tm = (CTaskManager*)((char*)intel + 4);
+    CTaskManager* tm = &intel->m_TaskMgr;
     void* myGroup = FindPedGroupOf(me);
     if (myGroup) {
         CPed* myLeader = ((CPedGroupMembership*)((char*)myGroup + 8))->GetLeader();
         CPedGroup* otherGroup = FindPedGroupOf(other);
-        char* otherLeader = otherGroup ? (char*)((CPedGroupMembership*)((char*)otherGroup + 8))->GetLeader() : 0;
+        char* otherLeader = otherGroup ? (char*)(&otherGroup->membership)->GetLeader() : 0;
         bool same = false;
         if (myGroup == (void*)otherGroup) {
             same = true;
@@ -525,7 +525,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
         case 0x3fe: {
             if (!(*(unsigned*)(ped + 0x46c) & 0x100) || !veh || ped == (char*)veh->m_driver)
                 return;
-            if (!((CTaskManager*)((char*)intel + 4))->FindActiveTaskByType(0x2c5))
+            if (!(&intel->m_TaskMgr)->FindActiveTaskByType(0x2c5))
                 return;
             int w = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
             if (GetWeaponInfo_7771e0(w, 1)->fireType != 1)
@@ -2073,7 +2073,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
             CPed* attacker = 0;
             if ((by->m_typeStatus & 7) == 3) {
                 attacker = (CPed*)by;
-                CTaskManager* tm = (CTaskManager*)((char*)((CPed*)by)->m_intelligence + 4);
+                CTaskManager* tm = &(((CPed*)by)->m_intelligence)->m_TaskMgr;
                 if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() == 0x403) {
                     CTaskSimpleStealthKill* t = new CTaskSimpleStealthKill(0, (CEntity*)by,
                                                                            ((CTaskSimpleStealthKill*)tm->Func_6ad8d0())->m_animGrpId);

@@ -1103,7 +1103,7 @@ bool CTaskSimpleHoldEntity::MakeAbortable(void* ped, int prio, void* ev) {
 // 0x6c2290
 bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     if (m_bEntityRequiresProcessing) {
         m_bEntityRequiresProcessing = 0;
         if (GetTaskType() == 0x135 && !m_pEntityToHold && !m_pAnimBlendHierarchy && !m_nAnimGroupId) {
@@ -1344,7 +1344,7 @@ void CTaskSimpleShakeFist::Func_6c1240(int param_2) {
     piVar2 = (int*)CAnimManager::BlendAnimation((void*)(intptr_t)(*(int*)(param_2 + 0x18)), (int)(0), (int)(0x90), (float)(gTypedDraft_8a24b8));
     (this->m_anim) = (CAnimBlendAssociation*)piVar2;
     *(unsigned short*)((intptr_t)piVar2 + 0x2e) = *(unsigned short*)((intptr_t)piVar2 + 0x2e) | 8;
-    puVar1 = (unsigned short*)(((intptr_t)this->m_anim) + 0x2e);
+    puVar1 = &this->m_anim->flags;
     *puVar1 = *puVar1 | 4;
     this->m_anim->SetDeleteCallback((AnimCallback)Func_6bee00, (void*)(intptr_t)param_1);
     return;
@@ -1361,7 +1361,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     if (e == 0) return 0;
     this->m_SubTaskStartTimeMs = gTimeMs;
     CMatrix* ec = (CMatrix*)*(char**)((char*)e + 0x14);
-    float* pe = ec ? (float*)((char*)ec + 0x30) : (float*)((char*)e + 4);
+    float* pe = ec ? &ec->pos.x : &e->m_placement.x;
     char* pm = *(char**)(ped + 0x14);
     float* pp = pm ? (float*)(pm + 0x30) : (float*)(ped + 4);
     float d[3] = {pp[0] - pe[0], pp[1] - pe[1], pp[2] - pe[2]};
@@ -1380,7 +1380,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
             ec = (CMatrix*)*(char**)((char*)e + 0x14);
             if (ec == 0) {
                 ((CPlaceable*)e)->AllocateMatrix();
-                ((CSimpleTransform*)((char*)e + 4))->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
+                (&e->m_placement)->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
                 ec = (CMatrix*)*(char**)((char*)e + 0x14);
             }
             if ((float)*(double*)0x8a1e08 <= ec->at.z) {
@@ -1419,14 +1419,14 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     e = this->m_EntityToPickUp;
     if (*(char**)((char*)e + 0x14) == 0) {
         ((CPlaceable*)e)->AllocateMatrix();
-        ((CSimpleTransform*)((char*)e + 4))->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
+        (&e->m_placement)->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
     }
     float* pf4 = (float*)this->m_EntityToPickUp->m_matrix;
     local18 = pf4[2] * d[2] + d[0] * pf4[0] + pf4[1] * d[1];
     e = this->m_EntityToPickUp;
     if (*(char**)((char*)e + 0x14) == 0) {
         ((CPlaceable*)e)->AllocateMatrix();
-        ((CSimpleTransform*)((char*)e + 4))->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
+        (&e->m_placement)->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
     }
     float f3 = 0.0f;
     float* mm = (float*)this->m_EntityToPickUp->m_matrix;
@@ -1449,7 +1449,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     e = this->m_EntityToPickUp;
     if (*(char**)((char*)e + 0x14) == 0) {
         ((CPlaceable*)e)->AllocateMatrix();
-        ((CSimpleTransform*)((char*)e + 4))->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
+        (&e->m_placement)->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
     }
     CVector tmp;
     CVector* out = MultiplyMatrixWithVector(&tmp, (CMatrix*)*(char**)((char*)e + 0x14), (CVector*)pf1c);

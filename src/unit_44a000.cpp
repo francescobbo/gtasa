@@ -2276,7 +2276,7 @@ void UpdateGarages_450010() {
     CGarage* g = &gGarages[g_9e64f0_450];
     if (!g->m_nType)
         return;
-    CVector* cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
+    CVector* cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float dx = cam->x - g->m_fLeftCoord;
     if (!(0.0f <= dx))
         dx = -dx;
@@ -4008,7 +4008,7 @@ void CPathFind::Func_4512c0(float param_2, float param_3, float param_4, float p
     int local_8;
 
     fVar2 = (float)0.125;
-    piVar4 = (int*)((char*)param_1 + 0x1304);
+    piVar4 = &param_1->m_anNumCarPathLinks[0];
     local_8 = 0x40;
     do {
         if ((piVar4[-0x2c0] != 0) && (iVar5 = 0, 0 < *piVar4)) {
@@ -4113,7 +4113,7 @@ void CPathFind::ReturnInteriorNodeIndex(short* param_2, int param_3, short param
 
     *param_2 = -1;
     iVar2 = 0;
-    piVar1 = (int*)((char*)param_1 + 0x3548);
+    piVar1 = &param_1->m_interiorIDs[0];
     do {
         if (*piVar1 == param_3) {
             param_2[1] = param_4;
@@ -5010,7 +5010,7 @@ void CPathFind::RemoveInterior(int param_2) {
     int local_14 = 0;
     do {
         if ((int)puVar11[0xb11] == param_2) {
-            int* local_10 = (int*)((char*)param_1 + 0x2544);
+            int* local_10 = &param_1->field_2544[0];
             puVar11[0xb11] = 0xffffffff;
             int local_c = 0x551;
             int* piVar10 = (int*)((char*)param_1 + 0x804);
@@ -5108,7 +5108,7 @@ void CPathFind::Func_4520f0(char param_2) {
     int local_10 = 0x40;
     CPathFind* param_1 = this;
     int iVar9 = 0x40;
-    int* piVar11 = (int*)((char*)param_1 + 0x10c4);
+    int* piVar11 = &param_1->m_anNumVehicleNodes[0];
     int iVar7 = 0;
     do {
         if (param_2 == '\0') {
@@ -5137,7 +5137,7 @@ void CPathFind::Func_4520f0(char param_2) {
     do {
         cVar2 = cVar2 + 1;
         int local_18 = 0;
-        piVar11 = (int*)((char*)param_1 + 0x10c4);
+        piVar11 = &param_1->m_anNumVehicleNodes[0];
         unsigned int* puVar5 = 0;
         while (true) {
             if (param_2 == '\0') {
@@ -5335,7 +5335,7 @@ int CPathFind::Func_453650(float* param_2, float param_3, char param_4, int para
     unsigned char bVar6 = (unsigned char)(param_10 & 0xff);
     float fVar4 = (float)0.125;
     int iVar9 = 0;
-    int* piVar8 = (int*)((char*)param_1 + 0x10c4);
+    int* piVar8 = &param_1->m_anNumVehicleNodes[0];
     int local_8 = 0;
     int startIdx = 0;
     int endIdx = 0;
@@ -5385,7 +5385,7 @@ void CPathFind::Func_453a60(float param_2, float param_3, float param_4, char pa
     (void)param_12;
     float local_20 = 1e+04f;
     double fVar4 = 0.125;
-    int* piVar7 = (int*)((char*)param_1 + 0x10c4);
+    int* piVar7 = &param_1->m_anNumVehicleNodes[0];
     unsigned int local_8 = 0xffff;
     unsigned int local_24 = 0xffff;
     int local_18 = 0;
@@ -6317,7 +6317,7 @@ void CPhoneBoothList::Func_4586d0() {
     } else {
         bVar6 = false;
         int mat = *(int*)((char*)iVar9 + 0x14);
-        float* pos = (mat == 0) ? (float*)((char*)iVar9 + 4) : (float*)(mat + 0x30);
+        float* pos = (mat == 0) ? &iVar9->m_placement.x : (float*)(mat + 0x30);
         local_10 = pos[0];
         fVar1 = pos[1];
     }

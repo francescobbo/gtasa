@@ -464,7 +464,7 @@ void InteriorGroup_c::RemovePed(int param_2) {
     int iVar2;
 
     iVar2 = 0;
-    piVar1 = (int*)((char*)param_1 + 0x38);
+    piVar1 = &param_1->m_peds[0];
     while ((*piVar1 == 0 || (*piVar1 != param_2))) {
         iVar2 = iVar2 + 1;
         piVar1 = piVar1 + 1;
@@ -1551,7 +1551,7 @@ void InteriorGroup_c::SetupHousePeds() {
             }
             if (gDraft_c40eb4[(int)local_18] == 0) {
                 iVar3 = *(int*)((char*)param_1 + 0x38 + iVar7 * 4);
-                piVar6 = (int*)((char*)param_1 + 0x38);
+                piVar6 = &param_1->m_peds[0];
                 for (iVar7 = 0; iVar7 < 0x10; iVar7++, piVar6++) {
                     if (*piVar6 != 0 && *piVar6 == iVar3) {
                         RemovePed_62e8f0((CEntity*)(intptr_t)iVar3);
@@ -2442,7 +2442,7 @@ void InteriorGroup_c::UpdatePeds() {
     char cVar1;
 
     if (param_1->m_EnEx != 0 && gBranchDraft_c40eda != '\0') {
-        piVar = (int*)((char*)param_1 + 0x78);
+        piVar = &param_1->m_pedsToRemove[0];
         for (i = 0x10; i != 0; i--) {
             if (*piVar) {
                 if (((CPed*)*piVar)->IsPointerValid()) {
@@ -2513,7 +2513,7 @@ unsigned int Interior_c::IsVisible() {
     if (((char*)gCamera.m_matrix) == 0) {
         pfVar2 = (float*)gCamera.m_placement.GetPos();
     } else {
-        pfVar2 = (float*)(((char*)gCamera.m_matrix) + 0x30);
+        pfVar2 = &gCamera.m_matrix->pos.x;
     }
     local_14 = pfVar2[0];
     local_10 = pfVar2[1];
@@ -2778,7 +2778,7 @@ unsigned int Interior_c::PlaceObject(char param_2, int param_3, float param_4, f
     (void)local_2c;
 
     if (gList_c3a564.count > 0) {
-        new ((void*)local_104) CMatrix((float*)((char*)param_1 + 0x18), false); // CMatrix::CMatrix(float*, bool) on the matrix at ebp-0x100
+        new ((void*)local_104) CMatrix(&param_1->m_matrix.right.x, false); // CMatrix::CMatrix(float*, bool) on the matrix at ebp-0x100
         local_34 = 0;
         local_30 = 0;
         local_7c = 0;
@@ -2804,7 +2804,7 @@ unsigned int Interior_c::PlaceObject(char param_2, int param_3, float param_4, f
             WorldAdd(*(void**)((char*)iVar5b + 8));
             *(short*)((char*)iVar5b + 0xc) = (short)(int)(param_4 < 0 ? param_4 - 0.5f : param_4 + 0.5f);
             *(short*)((char*)iVar5b + 0xe) = (short)(int)(param_5 < 0 ? param_5 - 0.5f : param_5 + 0.5f);
-            ((CList*)((char*)param_1 + 0x5c))->AddToFront((CListLink*)(intptr_t)(intptr_t)iVar5b);
+            (&param_1->m_list)->AddToFront((CListLink*)(intptr_t)(intptr_t)iVar5b);
             if (param_2 == 0) {
                 unsigned int uVar = *(unsigned int*)((char*)iVar5b + 8);
                 DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
@@ -2842,7 +2842,7 @@ unsigned int Interior_c::PlaceObject(char param_2, int param_3, float param_4, f
                 (*(void(__thiscall**)(void*, int))(*(int*)(*(int*)((char*)iVar5b + 8))))((void*)*(int*)((char*)iVar5b + 8), 1);
             }
             *(int*)((char*)iVar5b + 8) = 0;
-            ((CList*)((char*)param_1 + 0x5c))->Remove((CListLink*)(intptr_t)(intptr_t)iVar5b);
+            (&param_1->m_list)->Remove((CListLink*)(intptr_t)(intptr_t)iVar5b);
             gList_c3a564.AddToFront((CListLink*)(intptr_t)(intptr_t)iVar5b);
         }
         DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
@@ -3052,7 +3052,7 @@ void InteriorGroup_c::Exit() {
         iVar3 = iVar3 - 1;
     } while (iVar3 != 0);
     iVar3 = 0;
-    piVar2 = (int*)((char*)param_1 + 0x38);
+    piVar2 = &param_1->m_peds[0];
     do {
         if (*piVar2 != 0) {
             if (!((CPed*)*piVar2)->IsPointerValid()) {
@@ -3333,7 +3333,7 @@ bool InteriorManager_c::IsInteriorEffectVisible(C2dEffectInterior* effect, CEnti
             if (mx[k] < pv[k]) mx[k] = pv[k];
         }
     }
-    float* cam = ((char*)gCamera.m_matrix) ? (float*)(((char*)gCamera.m_matrix) + 0x30) : (float*)gCamera.m_placement.GetPos();
+    float* cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos.x : (float*)gCamera.m_placement.GetPos();
     bool inCam = !Draft_OutsideBox_5ae680(mn, mx, cam);
 
     char* ped0 = (char*)FindPlayerPed(0);
@@ -3356,7 +3356,7 @@ int InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t* e, int param_2) {
     int local_18 = 0;
     int iVar6 = 0;
     float camRadius = g_8a24c8; // (extern below)
-    float* cam = ((char*)gCamera.m_matrix) ? (float*)(((char*)gCamera.m_matrix) + 0x30) : (float*)gCamera.m_placement.GetPos();
+    float* cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos.x : (float*)gCamera.m_placement.GetPos();
     FindObjectsInRange_57dc80((CVector*)cam, camRadius, 0, &count, 0x800, found, 1, 0, 0, 0, 0);
     for (int i = 0; i < (short)count; i++) {
         CEntity* ent = (CEntity*)((char*)found[i]);

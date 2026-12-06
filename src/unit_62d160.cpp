@@ -731,10 +731,10 @@ void PedStatsInit(char* ped, char remove) {
 // 0x62f090
 float Func_62f090() {
     if (FindPlayerVehicle(-1, false)) {
-        float* a = (float*)((char*)FindPlayerVehicle(-1, false) + 0x44);
-        float* b = (float*)((char*)FindPlayerVehicle(-1, false) + 0x44);
-        float* c = (float*)((char*)FindPlayerVehicle(-1, false) + 0x44);
-        float* d = (float*)((char*)FindPlayerVehicle(-1, false) + 0x44);
+        float* a = &(FindPlayerVehicle(-1, false))->m_moveSpeed[0];
+        float* b = &(FindPlayerVehicle(-1, false))->m_moveSpeed[0];
+        float* c = &(FindPlayerVehicle(-1, false))->m_moveSpeed[0];
+        float* d = &(FindPlayerVehicle(-1, false))->m_moveSpeed[0];
         float s = sqrt(d[1] * c[1] + b[0] * a[0]);
         float r = s - 0.1 + 1.0;
         if (r < 1.0)
@@ -1212,7 +1212,7 @@ placed:
     if (!tasks)
         return ped;
     {
-        CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+        CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
         CTask* t;
         if (ped->m_pedType == 6) {
             void* m = CTask::operator new(0x50);
@@ -1223,7 +1223,7 @@ placed:
             }
             tm->SetTask(w, 3, 0);
             t = new CTaskSimpleStandStill(0, true, false, 8.0f);
-            tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+            tm = &ped->m_intelligence->m_TaskMgr;
         } else {
             t = GetWanderTaskByPedType(ped);
         }
@@ -1545,7 +1545,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                 npos.z = (float)(*(short*)(node + 0xc) * g_8a1ed8_62d);
                 ((CPlaceable*)veh)->SetPosnV(&npos);
                 CPlaceable* vp = (CPlaceable*)veh;
-                float* vpos = vp->m_matrix ? (float*)((char*)vp->m_matrix + 0x30) : (float*)((char*)veh + 4);
+                float* vpos = vp->m_matrix ? &vp->m_matrix->pos.x : &veh->m_placement.x;
                 CVector rel = {param_1 - vpos[0], param_2 - vpos[1], 0.0f};
                 rel.Normalise();
                 CMatrix* vm = vp->m_matrix;
@@ -1601,7 +1601,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                             p->m_placement.y = tgt[1];
                             p->m_placement.z = gz;
                         } else {
-                            float* q2 = (float*)((char*)p->m_matrix + 0x30);
+                            float* q2 = &p->m_matrix->pos.x;
                             q2[0] = tgt[0];
                             q2[1] = tgt[1];
                             q2[2] = gz;
@@ -1794,17 +1794,17 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     if (fA <= fB) {
         void* a = Func_639c00_62d(0x20);
         t1 = a ? (CTask*)::new (a) CTaskComplexBeInCouple(ped1, 0, 1, 1, g_8a1f80_631) : nullptr;
-        ((CTaskManager*)((char*)ped2->m_intelligence + 4))->SetTask((CTask*)t1, 3, 0); // each ped gets the task about the other
+        (&ped2->m_intelligence->m_TaskMgr)->SetTask((CTask*)t1, 3, 0); // each ped gets the task about the other
         void* b = Func_639c00_62d(0x20);
         t2 = b ? (CTask*)::new (b) CTaskComplexBeInCouple(ped2, 1, 1, 1, g_8a1f80_631) : nullptr;
     } else {
         void* a = Func_639c00_62d(0x20);
         t1 = a ? (CTask*)::new (a) CTaskComplexBeInCouple(ped2, 0, 1, 1, g_8a1f80_631) : nullptr;
-        ((CTaskManager*)((char*)ped1->m_intelligence + 4))->SetTask((CTask*)t1, 3, 0);
+        (&ped1->m_intelligence->m_TaskMgr)->SetTask((CTask*)t1, 3, 0);
         void* b = Func_639c00_62d(0x20);
         t2 = b ? (CTask*)::new (b) CTaskComplexBeInCouple(ped1, 1, 1, 1, g_8a1f80_631) : nullptr;
     }
-    ((CTaskManager*)((char*)(fA <= fB ? ped1 : ped2)->m_intelligence + 4))->SetTask((CTask*)t2, 3, 0);
+    (&((fA <= fB ? ped1 : ped2)->m_intelligence)->m_TaskMgr)->SetTask((CTask*)t2, 3, 0);
     CPed* base = ped1; // iVar5 in the original is now the new ped
     CVector* pf = (ped1->m_matrix == 0) ? (CVector*)((char*)base + 4) : &ped1->m_matrix->pos;
     float x2 = pf->x + g_ca6dc0_631;
@@ -2216,10 +2216,10 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         {
             void* m = CTask::operator new(0x20);
             CTask* t = m ? (CTask*)::new (m) CTaskComplexBeInCouple(fb > fa ? b : a, 0, 1, 1, 10.0f) : 0;
-            ((CTaskManager*)((char*)first->m_intelligence + 4))->SetTask(t, 3, 0);
+            (&first->m_intelligence->m_TaskMgr)->SetTask(t, 3, 0);
             m = CTask::operator new(0x20);
             t = m ? (CTask*)::new (m) CTaskComplexBeInCouple(fb > fa ? a : b, 1, 1, 1, 10.0f) : 0;
-            ((CTaskManager*)((char*)second->m_intelligence + 4))->SetTask(t, 3, 0);
+            (&second->m_intelligence->m_TaskMgr)->SetTask(t, 3, 0);
         }
         CVector* ap = Pos_632(a);
         CVector np;
@@ -2411,7 +2411,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                                     t = new CTaskComplexSunbathe((CObject*)obj, 0);
                                 else
                                     t = new CTaskComplexSunbathe((CObject*)obj, 1);
-                                ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 3, 0);
+                                (&ped->m_intelligence->m_TaskMgr)->SetTask(t, 3, 0);
                             }
                         }
                     }
@@ -2423,19 +2423,19 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                 if (rand() & 3) {
                     void* m = CTask::operator new(0x38);
                     CTask* t = m ? (CTask*)::new (m) CTaskComplexWanderCriminal(6, (unsigned char)RandomRange(0, 8), 1) : 0;
-                    ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
+                    (&ped->m_intelligence->m_TaskMgr)->SetTask(t, 4, 0);
                 } else if (type != 6) {
                     void* m = CObject::operator new(0x17c);
                     CEntity* obj = m ? (CEntity*)::new (m) CObject(g_93fe30, true) : 0;
                     WorldAdd(obj);
-                    ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(GetWanderTaskByPedType(ped), 4, 0);
+                    (&ped->m_intelligence->m_TaskMgr)->SetTask(GetWanderTaskByPedType(ped), 4, 0);
                     CVector off;
                     off.x = 0.0f;
                     off.y = 0.45f;
                     off.z = 0.35f;
                     void* m2 = CTask::operator new(0x3c);
                     CTask* t = m2 ? (CTask*)::new (m2) CTaskSimpleHoldEntity(obj, &off, 1, 1, 0x13e, 0x51, 0) : 0;
-                    ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t, 4);
+                    (&ped->m_intelligence->m_TaskMgr)->SetTaskSecondary(t, 4);
                 }
             } else {
                 gBrains.CheckIfNewEntityNeedsScript((char*)ped, 0, 0);

@@ -42,7 +42,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
             return Func_647560(0xca, ped);
         }
         Func_640ff0(ped);
-        float* pf = (ped->m_matrix == 0) ? (float*)((char*)ped + 4)
+        float* pf = (ped->m_matrix == 0) ? &ped->m_placement.x
                                                    : &ped->m_matrix->pos.x;
         float dx = m_targetPos.x - pf[0], dy = m_targetPos.y - pf[1], dz = m_targetPos.z - pf[2];
         if (dx * dx + dy * dy + dz * dz <= m_arriveRange * m_arriveRange) {
@@ -65,7 +65,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
     }
     // r == 0xca: ped distance check
     Func_640ff0(ped);
-    float* pf = (ped->m_matrix == 0) ? (float*)((char*)ped + 4)
+    float* pf = (ped->m_matrix == 0) ? &ped->m_placement.x
                                                : &ped->m_matrix->pos.x;
     float dx = m_targetPos.x - pf[0], dy = m_targetPos.y - pf[1], dz = m_targetPos.z - pf[2];
     if (dx * dx + dy * dy + dz * dz <= m_arriveRange * m_arriveRange) {
@@ -89,7 +89,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(void* p) {
     GetWeaponInfo_7771e0(*(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c), 1);
     if (m_target != 0) {
         Func_640ff0(ped);
-        float* pf = (ped->m_matrix == 0) ? (float*)((char*)ped + 4)
+        float* pf = (ped->m_matrix == 0) ? &ped->m_placement.x
                                                    : &ped->m_matrix->pos.x;
         float dx = m_targetPos.x - pf[0], dy = m_targetPos.y - pf[1], dz = m_targetPos.z - pf[2];
         if (dx * dx + dy * dy + dz * dz <= m_arriveRange * m_arriveRange) {
@@ -125,9 +125,9 @@ void* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(void* p) {
         return 0;
     }
     CPed* target = m_target;
-    float* pf = (ped->m_matrix == 0) ? (float*)((char*)ped + 4)
+    float* pf = (ped->m_matrix == 0) ? &ped->m_placement.x
                                                : &ped->m_matrix->pos.x;
-    float* tf = (target->m_matrix == 0) ? (float*)((char*)target + 4)
+    float* tf = (target->m_matrix == 0) ? &target->m_placement.x
                                                          : &target->m_matrix->pos.x;
     float dz = tf[2] - pf[2];
     float dist2 = dz * dz + (tf[0] - pf[0]) * (tf[0] - pf[0]) + (tf[1] - pf[1]) * (tf[1] - pf[1]);

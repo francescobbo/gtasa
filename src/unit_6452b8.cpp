@@ -152,7 +152,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
 bool CTaskSimpleGunControl::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     CPedIntelligence* intel = ped->GetIntelligence();
-    CTaskManager* tasks = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tasks = &ped->m_intelligence->m_TaskMgr;
     if (field_8) {
         CTaskSimpleUseGun* ug = (CTaskSimpleUseGun*)intel->GetTaskUseGun();
         if (ug) {

@@ -51,7 +51,7 @@ void CAttractorScanner::Func_622610(CPed* ped) {
     CAttractorScanner* b = this;
     if (!b->m_bActive || (ped->m_nPedFlags & 0x100))
         return;
-    CTask* t = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->Func_6ad8d0();
+    CTask* t = (CTask*)(&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
     if (t && t->GetTaskType() == 0xe9) {
         b->m_timer.start = gTimeMs;
         b->m_timer.length = 3000;
@@ -141,7 +141,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, int a) {
     if (!a || !(ped->m_flags & 1))
         return;
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
-    CTask* t = ((CTaskManager*)((char*)intel + 4))->GetSimplestActiveTask();
+    CTask* t = (&intel->m_TaskMgr)->GetSimplestActiveTask();
     if (!t || !Func_6399d0(t) || ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask() == 1)
         return;
     CVector* target = (CVector*)((char*)t + 0xc);
@@ -172,7 +172,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, int a) {
     }
     if (!closest)
         return;
-    CTask* ot = ((CTaskManager*)((char*)closest->m_intelligence + 4))->GetSimplestActiveTask();
+    CTask* ot = (&closest->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
     if (ot && Func_6399d0(ot)) {
         float dot = DotProduct(ped->m_matrix->up, closest->m_matrix->up);
         if (!(dot < 0.923)) {
@@ -214,12 +214,12 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(CPe
     tm_->length = 500;
     tm_->start = gTimeMs;
     tm_->set = 1;
-    CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     CTask* t = tm->GetSimplestActiveTask();
     int move = (t && Func_6399d0(t)) ? ((CTaskSimpleGoTo*)t)->field_8 : 1;
     if (ped->IsPlayer() || move == 1)
         return;
-    t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->GetSimplestActiveTask();
+    t = (&ped->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
     if (!t || !Func_6399d0(t))
         return;
     CObjectScanner scanner;

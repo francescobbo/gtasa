@@ -585,8 +585,8 @@ LAB_6f9b1d:
     if (this->m_modelIndex != 0x1d1 && this->m_modelIndex != 0x1f5 &&
         this->m_wheelSpeed[1] < gFlt_8bcee4 && gFlt_8bcee0 < this->m_wheelSpeed[1] &&
         *(int*)((char*)self + 0x678) != 0) {
-        pa = (*(char**)((char*)self + 0x14) == 0) ? (float*)((char*)self + 4) : (float*)(*(char**)((char*)self + 0x14) + 0x30);
-        pb = (((char*)gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : (float*)(((char*)gCamera.m_matrix) + 0x30);
+        pa = (*(char**)((char*)self + 0x14) == 0) ? &self->m_placement.x : (float*)(*(char**)((char*)self + 0x14) + 0x30);
+        pb = (((char*)gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
         local_2c = pb[0] - pa[0];
         local_30 = pb[1] - pa[1];
         local_14 = pb[2] - pa[2];
@@ -662,7 +662,7 @@ void CHeli::PreRender() {
     if ((((char*)self)[0x42b] & 1) != 0) {
         typedef void(__thiscall * VFn)(void*);
         ((VFn)((*(void***)self)[0x34]))(((char*)self)); // vtable slot 0xd0
-        float* pf = (float*)((char*)self + 0x838);
+        float* pf = &self->m_wheelPosition[0];
         do {
             fVar2 = 1.0f - pf[0x10] / pf[0x14];
             pos[1] = (pf[-0x19] - fVar2) / (1.0f - fVar2);

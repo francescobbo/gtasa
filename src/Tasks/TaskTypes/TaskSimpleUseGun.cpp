@@ -520,7 +520,7 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
     local_14 = *(float*)(iVar4 + 0x2c);
     if ((ped->field_474 & 0x400) == 0) {
         if (*(int*)((char*)param_2 + 0x14) == 0) {
-            pfVar2 = (float*)((char*)param_2 + 4);
+            pfVar2 = &param_2->m_placement.x;
         } else {
             pfVar2 = (float*)(*(int*)((char*)param_2 + 0x14) + 0x30);
         }
@@ -555,7 +555,7 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
         }
     }
 LAB_0063e819:
-    pfVar2 = (float*)((char*)param_1 + 0x20);
+    pfVar2 = &param_1->field_20.x;
     if ((this->field_20.x == 0.0) || (this->field_20.y == 0.0)) {
         iVar4 = (int)(intptr_t)this->field_1c;
         pfVar2 = (float*)0x0;

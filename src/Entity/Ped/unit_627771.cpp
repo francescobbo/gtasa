@@ -1101,7 +1101,7 @@ void CPlayerPed::ProcessControl() {
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         float x = p->x, y = p->y, z = p->z;
         float zz = (float)(z + 1.5);
-        if (GetWaterLevel(x, y, zz, (float*)(((char*)m_playerData + 0x90)), 1, 0)) {
+        if (GetWaterLevel(x, y, zz, &m_playerData->m_fWaterHeight, 1, 0)) {
             float lo = *(float*)(self->GetColModel() + 0x8) + z;
             float hi = *(float*)(self->GetColModel() + 0x14) + z;
             float lvl = m_playerData->m_fWaterHeight;
@@ -1189,7 +1189,7 @@ int CPed::Func_629540() {
             continue;
         if (ped->m_pedType == 8)
             continue;
-        float* pos = *(int*)((char*)ped + 0x14) == 0 ? (float*)((char*)ped + 4) : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+        float* pos = *(int*)((char*)ped + 0x14) == 0 ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
         float dist = DistToLine(origin, probe, pos);
         float dx = pos[0] - origin[0];
         float dy = pos[1] - origin[1];
@@ -1295,7 +1295,7 @@ void CPed::Func_62a120(int other, int* outIdx, float* outBest, float maxDist, fl
     (void)unused;
     CPed* self = this;
     float dx0 = 0.0f, dy0 = 0.0f;
-    float* ps = this->m_matrix == 0 ? (float*)((char*)self + 4) : &this->m_matrix->pos.x;
+    float* ps = this->m_matrix == 0 ? &self->m_placement.x : &this->m_matrix->pos.x;
     float* po = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
     dx0 = po[0] - ps[0];
     dy0 = po[1] - ps[1];
@@ -1378,7 +1378,7 @@ extern float gAngNone_8b7f58;  // 0x8b7f58 (score when the side is wrong)
 // 0x62a330
 void CPed::Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
     CPed* self = this;
-    float* ps = this->m_matrix == 0 ? (float*)((char*)self + 4) : &this->m_matrix->pos.x;
+    float* ps = this->m_matrix == 0 ? &self->m_placement.x : &this->m_matrix->pos.x;
     float* po = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
     CSimpleTransform* camPlacement = &gCamera.m_placement;
     float* pc = gCamera.m_matrix == 0 ? (float*)camPlacement : &gCamera.m_matrix->pos.x;
@@ -1427,11 +1427,11 @@ void CPed::AcquireTarget() {
     unsigned char skill = this->GetCurrentWeaponSkill();
     CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, skill);
     float range = wp->m_fTargetRange;
-    int* slot = (int*)((char*)self + 0x71c);
+    int* slot = &self->field_71c;
     if (*slot != 0) {
         CEntity* target = (CEntity*)*slot;
-        float* tp = *(int*)((char*)target + 0x14) == 0 ? (float*)((char*)target + 4) : (float*)(*(int*)((char*)target + 0x14) + 0x30);
-        float* sp = this->m_matrix == 0 ? (float*)((char*)p + 4) : &this->m_matrix->pos.x;
+        float* tp = *(int*)((char*)target + 0x14) == 0 ? &target->m_placement.x : (float*)(*(int*)((char*)target + 0x14) + 0x30);
+        float* sp = this->m_matrix == 0 ? &p->m_placement.x : &this->m_matrix->pos.x;
         float dx = tp[0] - sp[0];
         float dy = tp[1] - sp[1];
         float dist = sqrtf(dx * dx + dy * dy);
@@ -1489,7 +1489,7 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     (void)b;
     (void)bestScore;
     if (target != 0) {
-        float* tp = arg2->m_matrix == 0 ? (float*)((char*)target + 4) : &arg2->m_matrix->pos.x;
+        float* tp = arg2->m_matrix == 0 ? &target->m_placement.x : &arg2->m_matrix->pos.x;
         CSimpleTransform* camPlacement = &gCamera.m_placement;
         float* cp = gCamera.m_matrix == 0 ? (float*)camPlacement : &gCamera.m_matrix->pos.x;
         dx = tp[0] - cp[0];
@@ -1501,7 +1501,7 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     // The pool scans are not drafted yet: chosen stays 0 and the commit below is the only path.
     if (chosen == 0)
         return;
-    int* slot = (int*)((char*)self + 0x71c);
+    int* slot = &self->field_71c;
     if (*slot != 0)
         ((CEntity*)(intptr_t)*slot)->CleanUpOldReference((CEntity**)slot);
     *slot = chosen;

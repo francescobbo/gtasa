@@ -214,7 +214,7 @@ void CMatrix::ScaleXYZ(float param_2, float param_3, float param_4) {
     int iVar2;
 
     iVar2 = 3;
-    pfVar1 = (float*)((char*)param_1 + 8);
+    pfVar1 = &param_1->right.z;
     do {
         iVar2 = iVar2 + -1;
         pfVar1[-2] = pfVar1[-2] * param_2;

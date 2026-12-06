@@ -684,8 +684,8 @@ void CPlane::Vfunc68() {
 
     float fx = AtF(((char*)s), 0x988), fy = AtF(((char*)s), 0x98c), fz = AtF(((char*)s), 0x990);
     if (AtF(((char*)s), 0x4c0) < g_8a3940 && (AtB(((char*)s), 0x36) & 0xf8) == 0) {
-        ((CDamageManager*)((char*)s + 0x5a0))->SetAeroplaneCompStatus(0xc, 2);
-        ((CDamageManager*)((char*)s + 0x5a0))->SetAeroplaneCompStatus(0xd, 2);
+        (&s->m_damageManager)->SetAeroplaneCompStatus(0xc, 2);
+        (&s->m_damageManager)->SetAeroplaneCompStatus(0xd, 2);
         fx = fx + g_8a1dd0;
         if (fabsf(((CPlaceable*)s)->Func_421ca0()) < g_8b8974)
             fz = fz + g_8a30c0;
@@ -695,7 +695,7 @@ void CPlane::Vfunc68() {
 
     if (AtS(((char*)s), 0x22) != 0x1d0) {
         for (int local_30 = 0xc; local_30 < 0x19; local_30++) {
-            int cnt = ((CDamageManager*)((char*)s + 0x5a0))->GetAeroplaneCompStatus(local_30);
+            int cnt = (&s->m_damageManager)->GetAeroplaneCompStatus(local_30);
             if (AtI(((char*)s), 0x648 + local_30 * 4) == 0 || cnt <= 0)
                 continue;
             int iVar13 = -1;
@@ -905,7 +905,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             fVar1 = fVar3;
             if (fVar3 < g_8a1dc0)
                 fVar1 = 1.0f;
-            p5 = (float*)((char*)s + 0xec);
+            p5 = &s->m_collisionNormal[3];
             local_10 = fVar1 * local_10;
             local_c = fVar3 * local_c;
             if (p2 <= 0.0f)
@@ -1070,7 +1070,7 @@ void CPlane::BlowUpCar(int param_2, int) {
     AtB(((char*)p), 0x36) = (AtB(((char*)p), 0x36) & 7) | 0x28;
     AtI(((char*)p), 0x4d8) = gTimeMs;
     d6c_766980((void*)AtI(((char*)p), 0x18), 0x4000);
-    ((CDamageManager*)((char*)p + 0x5a0))->FuckCarCompletely(false);
+    (&p->m_damageManager)->FuckCarCompletely(false);
     if (AtS(((char*)p), 0x22) != 0x1d0) {
         SetBumperDamage(5, 0);
         SetBumperDamage(6, 0);
@@ -1127,12 +1127,12 @@ float g_cb9190 = g_94b428 * 10.0; // 0xcb9190
 // 0x6ff950
 void CPlane::Fix() {
     CPlane* param_1 = (CPlane*)(intptr_t)(intptr_t)this;
-    ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->Reset();
+    (&param_1->m_damageManager)->Reset();
     if ((param_1->m_pHandling->m_nModelFlags & 0x100) != 0) {
-        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->SetDoorStatus(2, 4);
-        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->SetDoorStatus(3, 4);
-        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->SetDoorStatus(4, 4);
-        ((CDamageManager*)((intptr_t)param_1 + 0x5a0))->SetDoorStatus(5, 4);
+        (&param_1->m_damageManager)->SetDoorStatus(2, 4);
+        (&param_1->m_damageManager)->SetDoorStatus(3, 4);
+        (&param_1->m_damageManager)->SetDoorStatus(4, 4);
+        (&param_1->m_damageManager)->SetDoorStatus(5, 4);
     }
     this->m_vehicleFlagBytes[2] = this->m_vehicleFlagBytes[2] & 0xfe;
     return;

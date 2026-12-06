@@ -307,7 +307,7 @@ void CPickup::Remove() {
 bool CPickup::IsVisible() {
     float px = m_vecPos.x * 0.125f, py = m_vecPos.y * 0.125f;
     CMatrixLink* m = gCamera.m_matrix;
-    float* c = m ? (float*)((char*)m + 0x30) : &gCamera.m_placement.x;
+    float* c = m ? &m->pos.x : &gCamera.m_placement.x;
     float dx = c[0] - px, dy = c[1] - py;
     return sqrtf(dx * dx + dy * dy) < 100.0;
 }

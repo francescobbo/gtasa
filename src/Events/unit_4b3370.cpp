@@ -1234,7 +1234,7 @@ bool CEventKnockOffBike::AffectsPed(void* p) {
         return false;
 
     CPed* driver = bike->m_driver;
-    CPed** passengers = (CPed**)((char*)bike + 0x464);
+    CPed** passengers = &bike->m_passengers[0];
     if (driver != ped && passengers[0] != ped && passengers[1] != ped && passengers[2] != ped)
         return false;
     if (driver == ped)
@@ -1926,7 +1926,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
         iv7 = (char*)Func_61d2d0_4bb(At_4bb<void*>(ev, 0x14));
     ((CPed*)p)->GetBonePosition_600510((CVector*)vec, 5, false);
     {
-        float* pp = At_4bb<char*>(((char*)p), 0x14) ? (float*)(At_4bb<char*>(((char*)p), 0x14) + 0x30) : (float*)((char*)p + 4);
+        float* pp = At_4bb<char*>(((char*)p), 0x14) ? (float*)(At_4bb<char*>(((char*)p), 0x14) + 0x30) : &p->m_placement.x;
         if (vec[2] < pp[2] - *(double*)0x008a1fc0 && ((CTaskManager*)TaskMgrOf_4bb(((char*)p)))->GetSimplestActiveTask()) {
             CTask* tk = ((CTaskManager*)TaskMgrOf_4bb(((char*)p)))->GetSimplestActiveTask();
             if (tk->GetTaskType() == 0xcf || tk->GetTaskType() == 0xcd) {
@@ -2128,7 +2128,7 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
     ((CPed*)p)->GetBonePosition_600510((CVector*)vec, 5, false);
     CTask* piv = ((CTaskManager*)TaskMgrOf_4bb(((char*)p)))->GetSimplestActiveTask();
     {
-        float* pp = At_4bb<char*>(((char*)p), 0x14) ? (float*)(At_4bb<char*>(((char*)p), 0x14) + 0x30) : (float*)((char*)p + 4);
+        float* pp = At_4bb<char*>(((char*)p), 0x14) ? (float*)(At_4bb<char*>(((char*)p), 0x14) + 0x30) : &p->m_placement.x;
         bool cond = pp[2] <= vec[2] || ((CPed*)p)->IsPlayer() || piv == 0 ||
                     (((CTask*)piv)->GetTaskType() != 0xcf && ((CTask*)piv)->GetTaskType() != 0xcd);
         if (cond) {

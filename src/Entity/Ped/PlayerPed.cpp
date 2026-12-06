@@ -99,7 +99,7 @@ bool CPed::Func_626110() {
     CTask* t = intel->m_TaskMgr.primary[3];
     if (t && t->GetTaskType() != 0x2c5)
         return false;
-    if (((CTaskManager*)(((char*)intel) + 4))->GetTaskSecondary(0))
+    if ((&intel->m_TaskMgr)->GetTaskSecondary(0))
         return false;
     if (!IsAlive())
         return false;

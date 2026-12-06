@@ -1974,7 +1974,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
     int k;
     int outer;
 
-    if (*(int*)((char*)p2 + 0x14) == 0) p = (float*)((char*)p2 + 4);
+    if (*(int*)((char*)p2 + 0x14) == 0) p = &p2->m_placement.x;
     else p = (float*)(*(char**)((char*)p2 + 0x14) + 0x30);
     pos[0] = p[0];
     pos[1] = p[1];

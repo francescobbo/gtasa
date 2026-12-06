@@ -539,7 +539,7 @@ bool CPedAttractorManager::HasQueueTailArrivedAtSlot(C2dEffectAttractor* fx, CEn
     if (!n || !a->field_1c[n - 1])
         return true;
     CPed* last = a->field_1c[n - 1];
-    CTaskManager* tm = (CTaskManager*)((char*)last->m_intelligence + 4);
+    CTaskManager* tm = &last->m_intelligence->m_TaskMgr;
     if (last == a->field_1c[0])
         return tm->FindActiveTaskByType(0xeb) != 0;
     CTask* t = tm->FindActiveTaskByType(0xea);

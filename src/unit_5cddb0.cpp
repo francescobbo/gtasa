@@ -331,7 +331,7 @@ int LoadAnimatedClump_5ce740(const char* l) {
     m->m_fDrawDistance = dist;
     ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anim);
     SetBaseModelInfoFlags(((char*)m), flags);
-    unsigned short* f = (unsigned short*)((char*)m + 0x12);
+    unsigned short* f = &m->m_nFlags;
     if (flags & 0x20)
         *f |= 0x400;
     else
@@ -796,7 +796,7 @@ void LoadObjectData_5cfa50(const char* file, int) {
         CBaseModelInfo* mi = GetModelInfoByName(name, 0);
         if (!mi)
             continue;
-        short* idx = (short*)((char*)mi + 0x10);
+        short* idx = &mi->m_nObjectInfoIndex;
         if (d.mass == dst->mass && d.colDamageMultiplier == dst->colDamageMultiplier &&
             dst->colDamageEffect == d.colDamageEffect) {
             unsigned char c = dst->specialColResponse;

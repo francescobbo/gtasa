@@ -2141,7 +2141,7 @@ void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned 
     if (((char*)e)) {
         if (e->m_matrix == 0) {
             ((CEntity*)((char*)e))->AllocateMatrix();
-            ((CSimpleTransform*)(((char*)e) + 4))->UpdateMatrix(e->m_matrix);
+            (&e->m_placement)->UpdateMatrix(e->m_matrix);
         }
         at = MultiplyMatrixWithVector(&tmp, e->m_matrix, pos);
     }
@@ -2329,7 +2329,7 @@ void RenderCoronaReflections() {
         if (((char*)e)) {
             if (!e->m_matrix) {
                 ((CEntity*)((char*)e))->AllocateMatrix();
-                ((CSimpleTransform*)(((char*)e) + 4))->UpdateMatrix(e->m_matrix);
+                (&e->m_placement)->UpdateMatrix(e->m_matrix);
             }
             CVector tmp;
             pos = *MultiplyMatrixWithVector(&tmp, e->m_matrix, &c->pos);

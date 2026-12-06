@@ -669,7 +669,7 @@ float g_9f7038 = g_914abc * 10.0; // 0x9f7038
 
 // 0x45f4a0
 void CMatrix::Func_45f4a0(float param_2) {
-    float* pfVar1 = (float*)((intptr_t)this + 8);
+    float* pfVar1 = &this->right.z;
     int iVar2 = 4;
     do {
         pfVar1[-2] = pfVar1[-2] * param_2;

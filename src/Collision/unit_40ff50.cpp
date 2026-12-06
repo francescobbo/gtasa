@@ -613,7 +613,7 @@ bool DiskTriangleHit_4123f0(const char* tmp, CMatrix* m, const char* disk, char*
     const float* d = (const float*)disk;
     CVector t;
     CVector p = *MultiplyMatrixWithVector(&t, m, (CVector*)(char*)tmp_t);
-    CVector n = *Multiply3x3_MV(&t, m, (CVector*)((char*)tmp_t + 0x10));
+    CVector n = *Multiply3x3_MV(&t, m, &tmp_t->normal);
     if (fabs(d[6] * n.y + d[5] * n.x + d[7] * n.z) < 0.77f) {
         CVector r;
         r.x = p.x - d[0];
@@ -2067,7 +2067,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
                 if (ProcessSphereSphere_414b00(s, (const float*)((char*)dB->m_pSpheres + gColSphereIdxB_9deca8[j] * 0x14), ((char*)cp), &minD)) {
                     CVector p = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, (CVector*)cp);
                     CVector unused;
-                    Multiply3x3_MV(&unused, &gColMatBtoA_9e04a8, (CVector*)((char*)cp + 0x10)); // result unused in the original
+                    Multiply3x3_MV(&unused, &gColMatBtoA_9e04a8, &cp->normal); // result unused in the original
                     float h = DiskHeight_417(disk, p);
                     if (*ld <= h) {
                         gColLineHit_9de238[i] = 1;
@@ -2081,7 +2081,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
             for (int j = 0; j < nBoxB; j++) {
                 if (ProcessSphereBox(s, (char*)dB->m_pBoxes + gColBoxIdxB_9deba8[j] * 0x1c, ((char*)cp), &minD)) {
                     CVector p = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, (CVector*)cp);
-                    CVector nrm = *Multiply3x3_MV(&t, &gColMatBtoA_9e04a8, (CVector*)((char*)cp + 0x10));
+                    CVector nrm = *Multiply3x3_MV(&t, &gColMatBtoA_9e04a8, &cp->normal);
                     if (((const float*)disk)[2] <= p.z || nrm.z <= 0.5f) {
                         if (best > minD) {
                             best = minD;

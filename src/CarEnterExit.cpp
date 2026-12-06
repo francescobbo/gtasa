@@ -561,7 +561,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
 void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering) {
     CVehicle* v = veh;
     for (int i = 0; i < (unsigned char)((char*)v)[0x488]; i++) {
-        CPed* p = ((CPed**)((char*)v + 0x464))[i];
+        CPed* p = (&v->m_passengers[0])[i];
         if (p && p != ped && !(p->field_470 & 0x800000)) {
             CEventPedEnteredMyVehicle ev((CEntity*)entering, (CEntity*)veh, Func_675820(veh, p));
             ((CEventGroup*)((char*)p->m_intelligence + 0x68))->Add(&ev, 0);
@@ -809,7 +809,7 @@ extern float g_9479c0; // 0x9479c0
 // 0x676970
 bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     CVehicle* v = veh;
-    CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     if (driver) {
         CTaskSimpleCarSetPedInAsDriver t((CVehicle*)veh, 0);
         t.m_bWarpingInToCar = 1;
@@ -834,7 +834,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     drv = veh->m_driver;
     if (drv && drv->m_createdBy != 2)
         (veh->m_driver)->m_acquaintance.SetAsAcquaintance(0, GetPedTypeBit(ped->m_pedType));
-    CPed** pp = (CPed**)((char*)v + 0x464);
+    CPed** pp = &v->m_passengers[0];
     for (int i = n; i > 0; i--, pp++) { // sic: as many passenger slots as the seat index
         CPed* o = *pp;
         if (o) {

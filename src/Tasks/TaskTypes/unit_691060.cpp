@@ -45,7 +45,7 @@ void CTaskSimpleGoTo::Func_691170(CPed* ped) {
     CPad* pad = CPad::GetPad(0);
     if (!((CEntity*)ped)->IsOnScreen() || (m_GoToFlags & 0x10) || gIkMgr.Func_635f70(ped))
         return;
-    if (((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(5))
+    if ((&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(5))
         return;
     if ((char*)ped == (char*)FindPlayerPed(-1) && !pad->field_10e)
         return;

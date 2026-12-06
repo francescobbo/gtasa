@@ -428,8 +428,8 @@ void Func_755120(CIm2DVertex* v, float x3, float y3, float x2, float y2, float x
 // 0x755250
 float Func_755250() {
     CVector v;
-    v.x = (gCamera.m_matrix ? (CVector*)((char*)gCamera.m_matrix + 0x30) : gCamera.m_placement.GetPos())->x;
-    v.y = (gCamera.m_matrix ? (CVector*)((char*)gCamera.m_matrix + 0x30) : gCamera.m_placement.GetPos())->y;
+    v.x = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->x;
+    v.y = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->y;
     v.x = v.x + gCamFrontX * 3000.0;
     v.y = v.y + gCamFrontY_bfc528 * 3000.0;
     v.z = 0.0f;

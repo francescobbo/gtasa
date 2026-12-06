@@ -752,7 +752,7 @@ void CAEPedAudioEntity::Func_4edce0() {
         int type = ped->m_pVehicle->m_nVehicleType;
         if (type == 9 || type == 0 && ((CVehicle*)ped->m_pVehicle)->IsOpenTopCar()) {
             CVehicle* veh = PED->m_pVehicle;
-            float* v = (float*)((char*)veh + 0x44);
+            float* v = &veh->m_moveSpeed[0];
             float s = sqrtf(v[1] * v[1] + v[0] * v[0] + v[2] * v[2]);
             if (s < 0.0f)
                 s = -s;

@@ -377,16 +377,16 @@ void CPed::ReloadModel() {
 // 0x5fc010
 CEntity* CPed::GetHeldEntity() {
     CPed* ped = (CPed*)this;
-    CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     char* t = (char*)tm->FindActiveTaskByType(0x133);
     if (!t) {
-        t = (char*)((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x134);
+        t = (char*)(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x134);
         if (!t)
-            t = (char*)((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x135);
+            t = (char*)(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x135);
     }
     if (t)
         return *(CEntity**)(t + 8);
-    t = (char*)((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x136);
+    t = (char*)(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x136);
     if (t)
         return *(CEntity**)(t + 0xc);
     return 0;
@@ -489,7 +489,7 @@ CEvent* CEventSoundQuiet::CloneEditable() { return new CEventSoundQuiet(m_entity
 // 0x5fc190
 bool CPed::IsPlayingHandSignalAnim() {
     CPed* ped = (CPed*)this;
-    return ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x1aa) != 0;
+    return (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x1aa) != 0;
 }
 
 // 0x5fc280 target: ?SetUsedAt@?$ObjectPool@VCPed@@@@QAEXH@Z
@@ -511,7 +511,7 @@ void PedIntelligenceDelete(int);                // 0x623b00
 // 0x5fabb0
 void CPedIntelligence::Func_5fabb0(CTask* param_2) {
     int param_1 = (intptr_t)this;
-    ((CTaskManager*)((intptr_t)this + 4))->SetTaskSecondary(param_2, 3);
+    (&this->m_TaskMgr)->SetTaskSecondary(param_2, 3);
     return;
 }
 
@@ -623,7 +623,7 @@ void Func_5fb9c0(unsigned int param_1, unsigned int param_2) {
 
 // 0x5fabd0
 void CPedIntelligence::Func_5fabd0(CTask* param_2, int param_3) {
-    ((CTaskManager*)((intptr_t)this + 4))->SetTaskSecondary(param_2, param_3);
+    (&this->m_TaskMgr)->SetTaskSecondary(param_2, param_3);
     return;
 }
 
@@ -842,19 +842,19 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
 // 0x5fbfc0
 void CPed::Func_5fbfc0() {
     CPed* ped = (CPed*)this;
-    if (!((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133))
-        if (!((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x134))
-            ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x135);
+    if (!(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x133))
+        if (!(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x134))
+            (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x135);
 }
 
 // 0x5fc130
 bool CPed::Func_5fc130() {
     CPed* ped = (CPed*)this;
-    CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133);
+    CTask* t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x133);
     if (!t)
-        t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x134);
+        t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x134);
     if (!t)
-        t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x135);
+        t = (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x135);
     if (t)
         return ((CTaskSimpleHoldEntity*)t)->CanThrowEntity();
     return false;

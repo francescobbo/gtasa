@@ -94,7 +94,7 @@ void* CTaskComplexFleeEntity::CreateFirstSubTask(void* ped) {
     this->field_24 =this->m_posCheckPeriod;
     this->field_28 = 1;
     int target = *(int*)((((char*)this->m_entity)) + 0x14);
-    float* src = target == 0 ? (float*)((((char*)this->m_entity)) + 4) : (float*)(target + 0x30);
+    float* src = target == 0 ? &this->m_entity->m_placement.x : (float*)(target + 0x30);
     this->field_10[0] = src[0];
     this->field_10[1] = src[1];
     this->field_10[2] = src[2];
@@ -112,7 +112,7 @@ void __fastcall AddTask(void* seq, int, void* task);                            
 static float* FleeTargetPos_682(CTaskComplexFleeEntity* s) {
     CEntity* ped = s->m_entity;
     int node = *(int*)((char*)ped + 0x14);
-    return node ? (float*)(node + 0x30) : (float*)((char*)ped + 4);
+    return node ? (float*)(node + 0x30) : &ped->m_placement.x;
 }
 
 // 0x6837b0

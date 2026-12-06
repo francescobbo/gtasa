@@ -188,7 +188,7 @@ void CFxManager::DestroyFxSystem(CFxSystem* sys) {
         while (p) {
             CFxParticle* next = (CFxParticle*)p->next;
             if (p->m_system == sys) {
-                ((CList*)((char*)sys->m_bp->m_prims[i] + 0x20))->Remove((CListLink*)p);
+                (&sys->m_bp->m_prims[i]->m_particles)->Remove((CListLink*)p);
                 gFxFreeParticles_b1266c.AddToFront((CListLink*)p);
             }
             p = next;

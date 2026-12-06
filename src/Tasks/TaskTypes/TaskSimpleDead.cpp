@@ -92,7 +92,7 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
     }
     if (lean) {
         float* m = (float*)ped->m_matrix;
-        float* f = (float*)((char*)ped + 0x578);
+        float* f = &ped->field_578.x;
         float a = m[5] * f[1] + f[0] * m[4] + m[6] * f[2];
         float b = m[1] * f[1] + m[0] * f[0] + m[2] * f[2];
         if (b < -1.0)
@@ -121,7 +121,7 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         for (int i = 0; i < 16; i++) {
             CPed* o = peds[i];
             if (o) {
-                float* op = o->m_matrix ? (float*)((char*)o->m_matrix + 0x30) : (float*)((char*)o + 4);
+                float* op = o->m_matrix ? &o->m_matrix->pos.x : &o->m_placement.x;
                 float* mp = (float*)ped->GetPosition();
                 CVector d;
                 d.x = op[0] - mp[0];
@@ -135,17 +135,17 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
             }
         }
         if (dt > 2000 && !(field_c & 4)) {
-            float* pp = ped->m_matrix ? (float*)((char*)ped->m_matrix + 0x30) : (float*)((char*)ped + 4);
+            float* pp = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
             CVector pos;
             pos.x = pp[0];
             pos.y = pp[1];
             pos.z = pp[2];
             dt -= 2000;
             if (dt <= gTimeMs - gPrevTimeInMs) {
-                float* q = ped->m_matrix ? (float*)((char*)ped->m_matrix + 0x30) : (float*)((char*)ped + 4);
+                float* q = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
                 float level;
                 if (GetWaterLevelNoWaves_722bc0(q[0], q[1], q[2], &level, 0, 0)) {
-                    float* r = ped->m_matrix ? (float*)((char*)ped->m_matrix + 0x30) : (float*)((char*)ped + 4);
+                    float* r = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
                     if (!(level < r[2]))
                         field_c |= 4;
                 }

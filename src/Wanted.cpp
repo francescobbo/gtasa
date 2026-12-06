@@ -325,7 +325,7 @@ int Func_57b710(float x, float y, float z, float radius) {
         unsigned char st = (unsigned char)((char*)e)[0x36] >> 3;
         if (st == 4 || st == 5)
             continue;
-        float* v = *(char**)((char*)e + 0x14) ? (float*)(*(char**)((char*)e + 0x14) + 0x30) : (float*)((char*)e + 4);
+        float* v = *(char**)((char*)e + 0x14) ? (float*)(*(char**)((char*)e + 0x14) + 0x30) : &e->m_placement.x;
         float dx = x - v[0], dy = y - v[1], dz = z - v[2];
         if (sqrtf(dx * dx + dy * dy + dz * dz) < radius)
             n++;
@@ -368,7 +368,7 @@ bool CWanted::IsClosestCop(void* a0, int a1) {
     CVector* rp = ref->m_matrix ? &ref->m_matrix->pos : (CVector*)(((char*)ref) + 4);
     for (int i = 0; i < n; i++) {
         CPed* e = list[i];
-        float* p = *(char**)((char*)e + 0x14) ? (float*)(*(char**)((char*)e + 0x14) + 0x30) : (float*)((char*)e + 4);
+        float* p = *(char**)((char*)e + 0x14) ? (float*)(*(char**)((char*)e + 0x14) + 0x30) : &e->m_placement.x;
         float dx = rp->x - p[0];
         float dy = rp->y - p[1];
         float dz = rp->z - p[2];
@@ -667,7 +667,7 @@ int Func_57bce0(int param_1, int param_2) {
             }
             pfVar5 = (float*)(*(int*)((char*)iVar1 + 0x14) + 0x30);
             if (*(int*)((char*)iVar1 + 0x14) == 0) {
-                pfVar5 = (float*)((char*)iVar1 + 4);
+                pfVar5 = &iVar1->m_placement.x;
             }
             uVar3 = (unsigned int)(intptr_t)FindPlayerPed(-1);
             if (*(int*)(uVar3 + 0x14) == 0) {

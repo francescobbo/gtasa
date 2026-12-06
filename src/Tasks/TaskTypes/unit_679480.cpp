@@ -1999,7 +1999,7 @@ void* CTaskComplexWalkRoundCar::CreateFirstSubTask(void* p) {
     float threshold = m_MoveState == 4 ? g_8a1f38 : m_MoveState == 6 ? g_8a24b8_67f
                                                              : g_8ba1fc_67f;
     if (ped->IsPlayer()) {
-        CTaskManager* manager = (CTaskManager*)((char*)ped->m_intelligence + 4);
+        CTaskManager* manager = &ped->m_intelligence->m_TaskMgr;
         CTask* task = manager->FindTaskByTypeInSlot(3, 0x2bd);
         if (task)
             m_EnterCarStartTime = ((CTaskComplexEnterCarAsDriver*)task)->m_EnterCarStartTime; // slot 3 task of type 0x2bd

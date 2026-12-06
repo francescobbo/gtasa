@@ -316,7 +316,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         F = gCamera.CPlaceable::GetRight();
         F.Normalise();
         CVector a = {-0.906f, 0.423f, 0.0f};
-        if (Func_46fd30((CVector*)(((char*)snd) + 0x24), &a))
+        if (Func_46fd30(&snd->m_CurrPos, &a))
             WindSide_511(((char*)snd), base, P, F, 1.0f, &gWindHitA_bfb094, &gWindAddA_bfb090);
         else
             WindSide_511(((char*)snd), base, P, F, -1.0f, &gWindHitB_bfb08c, &gWindAddB_bfb088);

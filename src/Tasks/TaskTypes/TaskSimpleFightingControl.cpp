@@ -90,7 +90,7 @@ tail:
     CPedIntelligence* intel = (CPedIntelligence*)((CPed*)a)->m_intelligence;
     if (!intel->GetTaskFighting())
         return true;
-    CTask* task = (CTask*)((CTaskManager*)((char*)intel + 4))->GetTaskSecondary(0);
+    CTask* task = (CTask*)(&intel->m_TaskMgr)->GetTaskSecondary(0);
     return task->MakeAbortable(a, b, c);
 }
 
@@ -106,7 +106,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
     if (ped->m_createdBy != 2 && ped->m_pedType != 6 && (unsigned char)ped->m_nWeaponShootingRate == 0x28)
         skill = (float)*(unsigned short*)(ped->m_pedStats + 0x30);
     ped->Func_604fc0();
-    CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
+    CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     if (!tm->GetTaskSecondary(0)) {
         tm->SetTaskSecondary(new CTaskSimpleFight(m_target, 0, 60000), 0);
         field_1c = 0;

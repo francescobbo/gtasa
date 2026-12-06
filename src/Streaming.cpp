@@ -506,7 +506,7 @@ bool IsPlayerVehicleFast() {
         int t = v->m_nVehicleSubType;
         if (t == 4)
             return true;
-        float* sp = (float*)(((char*)v) + 0x44);
+        float* sp = &v->m_moveSpeed[0];
         if (t == 3 && sqrt(sp[0] * sp[0] + sp[1] * sp[1]) > 0.1f)
             return true;
     }

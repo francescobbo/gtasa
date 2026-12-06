@@ -502,7 +502,7 @@ bool CTaskComplexKillPedOnFootMelee::MakeAbortable(void* a, int b, void* c) { re
 void CTaskComplexKillPedOnFootMelee::Func_640ff0(CPed* ped) {
     m_attackRange = 8.0f;
     if (ped->GetIntelligence()->GetTaskFighting()) {
-        CTaskSimpleFight* fight = (CTaskSimpleFight*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
+        CTaskSimpleFight* fight = (CTaskSimpleFight*)(&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(0);
         int i = fight->m_nComboSet - 4;
         if (i < 0)
             i = 0;

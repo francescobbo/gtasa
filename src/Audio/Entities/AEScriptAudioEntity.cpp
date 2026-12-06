@@ -1049,8 +1049,8 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             }
             continue;
         }
-        float* sv = (float*)((char*)s + 0x14);
-        float* ss = (float*)((char*)s + 0x1c);
+        float* sv = &s->m_Volume;
+        float* ss = &s->m_Speed;
         unsigned now = gTimeMs;
         unsigned& start = this->m_LastMiniGameLoopTriggerTimeMs;
         int ev = s->m_Event;
@@ -1059,7 +1059,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                 if (now > start + 300) {
                     s->StopSoundAndForget();
                     start = 0;
-                    Func_4f7f30(0x28, 0x2c, 2, 0x3fd, (float*)((char*)s + 0x24), s->m_PhysicalEntity, -12.0f, 1.0f, 0,
+                    Func_4f7f30(0x28, 0x2c, 2, 0x3fd, &s->m_CurrPos.x, s->m_PhysicalEntity, -12.0f, 1.0f, 0,
                                 2.5f);
                 } else {
                     *sv = this->field_84;

@@ -80,9 +80,9 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     float a;
     float h = veh->GetHeading() - HALF_PI;
     float* right = (float*)veh->m_matrix;
-    CVector* vp = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+    CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
     CPlaceable* p = (CPlaceable*)ped;
-    CVector* pp = p->m_matrix ? (CVector*)((char*)p->m_matrix + 0x30) : (CVector*)&p->m_placement;
+    CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
     CVector d;
     d.x = pp->x - vp->x;
     d.y = pp->y - vp->y;

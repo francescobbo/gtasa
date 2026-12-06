@@ -807,7 +807,7 @@ static void SetEntityQuat_p2(char* e, int* p) {
     float rw[18];
     q.Get(rw);
     CPlaceable* pl = (CPlaceable*)e;
-    float* src = pl->m_matrix ? &pl->m_matrix->pos.x : (float*)((char*)pl + 4);
+    float* src = pl->m_matrix ? &pl->m_matrix->pos.x : &pl->m_placement.x;
     float pos[3] = {src[0], src[1], src[2]};
     {
         CMatrix m(rw, false);
@@ -1114,12 +1114,12 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(3);
             int how = gScriptParams[1].iParam, type = gScriptParams[2].iParam;
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            ((CAcquaintance*)((char*)ped + 0x4e0))->ClearAsAcquaintance(how, GetPedTypeBit(type));
+            (&ped->m_acquaintance)->ClearAsAcquaintance(how, GetPedTypeBit(type));
             return 0;
         }
         case 0x77c: // ped (handle) acquaintance (how) reset
             CollectParameters(2);
-            ((CAcquaintance*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x4e0))->ClearAcquaintances(gScriptParams[1].iParam);
+            (&(gPedPool->GetAtRef(gScriptParams[0].iParam))->m_acquaintance)->ClearAcquaintances(gScriptParams[1].iParam);
             return 0;
         case 0x77d: { // vehicle (handle) pitch in degrees (0..360)
             CollectParameters(1);
@@ -1442,7 +1442,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(3);
             int how = gScriptParams[1].iParam, type = gScriptParams[2].iParam;
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(how, GetPedTypeBit(type));
+            (&ped->m_acquaintance)->SetAsAcquaintance(how, GetPedTypeBit(type));
             return 0;
         }
         case 0x77e: // -> current area

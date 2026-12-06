@@ -432,7 +432,7 @@ bool CEntryExit::TransitionStarted(char* ped) {
             CTask* task = new CTaskComplexGotoDoorAndOpen((CEntity*)(intptr_t)(intptr_t)ent);
             CEventScriptCommand ev(3, task, false);
             ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, false);
-            float* entPos = (*(int*)((char*)ent + 0x14) == 0) ? (float*)((char*)ent + 4) : (float*)(*(int*)((char*)ent + 0x14) + 0x30);
+            float* entPos = (*(int*)((char*)ent + 0x14) == 0) ? &ent->m_placement.x : (float*)(*(int*)((char*)ent + 0x14) + 0x30);
             diff[0] = entPos[0] - center[0];
             diff[1] = entPos[1] - center[1];
             diff[2] = 0.0f;

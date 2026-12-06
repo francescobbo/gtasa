@@ -1100,7 +1100,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         }
         case 0x83d: { // ped (handle) move speed * 50 -> x, y, z
             CollectParameters(1);
-            float* s = (float*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x44);
+            float* s = &(gPedPool->GetAtRef(gScriptParams[0].iParam))->m_moveSpeed[0];
             gScriptParams[0].fParam = (float)(s[0] * 50.0);
             gScriptParams[1].fParam = (float)(s[1] * 50.0);
             gScriptParams[2].fParam = (float)(s[2] * 50.0);
@@ -1541,7 +1541,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x7da: { // vehicle (handle): turn speed += (x, y, z) / 50 rotated by its matrix
             CollectParameters(4);
             CVehicle* v = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            float* ts = (float*)((char*)v + 0x50);
+            float* ts = &v->m_turnSpeed[0];
             CVector old = {ts[0], ts[1], ts[2]};
             CVector in = {(float)(PF_s0(1) / 50.0), (float)(PF_s0(2) / 50.0), (float)(PF_s0(3) / 50.0)};
             CVector t;
@@ -1683,7 +1683,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                 CCutsceneObject* o = gObjectPool->GetAt(--n);
                 if (o && (o->m_objectFlags & 0x400) && o->m_modelIndex == model) {
                     char* m = *(char**)((char*)o + 0x14);
-                    float* op = m ? (float*)(m + 0x30) : (float*)((char*)o + 4);
+                    float* op = m ? (float*)(m + 0x30) : &o->m_placement.x;
                     CVector d = {pos.x - op[0], pos.y - op[1], pos.z - op[2]};
                     if (!(radius < d.Magnitude()))
                         found = true;
@@ -1798,7 +1798,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             float* cur = o->m_matrix ? (float*)&o->m_matrix->pos : (float*)&o->m_placement;
             CVector d = {p.x - cur[0], p.y - cur[1], p.z - cur[2]};
             CVector s = d / gTimeStep;
-            float* sp = (float*)((char*)o + 0x44);
+            float* sp = &o->m_moveSpeed[0];
             sp[0] = s.x;
             sp[1] = s.y;
             sp[2] = s.z;

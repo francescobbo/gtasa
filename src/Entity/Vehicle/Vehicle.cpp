@@ -1818,7 +1818,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     this->m_pDustParticle = 0;
     this->m_pCustomCarPlate = 0;
     for (int i = 0; i < 15; i++)
-        ((short*)((char*)v + 0x43a))[i] = -1;
+        (&v->m_anUpgrades[0])[i] = -1;
     ((char*)v)[0x4a8] &= 0x9f;
     this->m_fWheelScale = 1.0f;
     this->m_nWindowsOpenFlags = 0;
@@ -3078,7 +3078,7 @@ int CVehicle::Func_71d740(int model) {
                 AddReplacementUpgrade(linked, linkedNode);
         }
     }
-    short* entry = (short*)((char*)vehicle + 0x43a);
+    short* entry = &vehicle->m_anUpgrades[0];
     for (int i = 0; i < 15; ++i, ++entry) {
         if (*entry == replaced)
             *entry = -1;
@@ -3534,7 +3534,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     }
     unsigned char& visible = this->m_nRenderLightsFlags;
     visible &= 0xf0;
-    CDamageManager* damage = this->m_nVehicleType == 0 ? (CDamageManager*)(((char*)v) + 0x5a0) : 0;
+    CDamageManager* damage = this->m_nVehicleType == 0 ? &v->m_damageManager : 0;
     bool bothSides = (mode & 1) != 0;
     bool ignoreDamage = (mode & 4) != 0;
     bool headRight = ignoreDamage || (damage && damage->GetLightStatus(1) == 0);
@@ -4779,9 +4779,9 @@ void CVehicle::Func_7181a0() {
     float local_c;
     float local_8;
 
-    pfVar5 = (float*)((intptr_t)this->m_matrix + 0x30);
+    pfVar5 = &this->m_matrix->pos.x;
     if ((intptr_t)this->m_matrix == 0) {
-        pfVar5 = (float*)((char*)param_1 + 4);
+        pfVar5 = &param_1->m_placement.x;
     }
     if (((unsigned int)(intptr_t)gCamera.m_matrix) == 0) {
         pfVar2 = &gCamera.m_placement.x;
@@ -5749,7 +5749,7 @@ LAB_00711f18:
         this->field_142 = (char)param_3;
         if (param_2 != 0) {
             param_1[0x143] = (intptr_t)param_2;
-            ((CEntity*)param_2)->RegisterReference((CEntity**)(param_1 + 0x143));
+            ((CEntity*)param_2)->RegisterReference(&this->m_pLastDamageEntity);
         }
         if ((float)param_1[0x130] <= param_4) {
             param_1[0x130] = 0;
@@ -7108,7 +7108,7 @@ unsigned int CVehicle::BladeColSectorList(CPtrList* sectorList, int param_3, flo
                 if ((iVar14->m_typeStatus & 7) != 3) break;
                 pfVar8 = (float*)(*(int*)((char*)iVar14 + 0x14) + 0x30);
                 if (*(int*)((char*)iVar14 + 0x14) == 0) {
-                    pfVar8 = (float*)((char*)iVar14 + 4);
+                    pfVar8 = &iVar14->m_placement.x;
                 }
                 pfVar11 = (float*)((CPlaceable*)((intptr_t)this))->GetPosition();
                 param_5 = *pfVar11 - *pfVar8;
@@ -7142,7 +7142,7 @@ unsigned int CVehicle::BladeColSectorList(CPtrList* sectorList, int param_3, flo
                     local_dc = local_68 * (float)g_8a1ef0;
                     local_d8 = g_8a1efc;
                     if (*(int*)((char*)iVar14 + 0x14) == 0) {
-                        pfVar8 = (float*)((char*)iVar14 + 4);
+                        pfVar8 = &iVar14->m_placement.x;
                     } else {
                         pfVar8 = (float*)(*(int*)((char*)iVar14 + 0x14) + 0x30);
                     }
@@ -7589,7 +7589,7 @@ void CVehicle::ProcessBoatControl(void* flyingHandling, float* param_3, bool par
         local_4c = pfVar13[1];
         local_48 = pfVar13[2];
         if (this->m_matrix == 0) {
-            pfVar13 = (float*)((char*)param_1 + 4);
+            pfVar13 = &param_1->m_placement.x;
         } else {
             pfVar13 = (float*)&this->m_matrix->pos;
         }
@@ -7788,7 +7788,7 @@ LAB_00716d69:
         local_18 = (float)fVar15;
         fVar15 = (double)__CIpow();
         local_14 = (float)fVar15;
-        pfVar13 = (float*)((char*)param_1 + 0x50);
+        pfVar13 = &param_1->m_turnSpeed[0];
         pfVar14 = (float*)Multiply3x3_VM((CVector*)(local_88), (CVector*)(pfVar13), this->m_matrix);
         *pfVar13 = *pfVar14;
         this->m_turnSpeed[1] = pfVar14[1];
@@ -7929,7 +7929,7 @@ void CVehicle::DoBoatSplashes(float param_2) {
             pfVar5 = &gCamera.m_placement.x;
         }
         if (this->m_matrix == 0) {
-            pfVar3 = (float*)((char*)param_1 + 4);
+            pfVar3 = &param_1->m_placement.x;
         } else {
             pfVar3 = (float*)&this->m_matrix->pos;
         }
@@ -8483,13 +8483,13 @@ void CVehicle::UpdateTrailerLink(char param_2, char param_3) {
                 }
                 pfVar7 = (float*)(iVar3 + 0x30);
                 if (iVar3 == 0) {
-                    pfVar7 = (float*)(param_1 + 1);
+                    pfVar7 = &this->m_placement.x;
                 }
                 local_18 = local_18 - *pfVar7;
                 local_14 = local_14 - pfVar7[1];
                 local_10 = local_10 - pfVar7[2];
                 if (*(int*)((char*)iVar1 + 0x14) == 0) {
-                    pfVar7 = (float*)((char*)iVar1 + 4);
+                    pfVar7 = &iVar1->m_placement.x;
                 } else {
                     pfVar7 = (float*)(*(int*)((char*)iVar1 + 0x14) + 0x30);
                 }
@@ -8611,7 +8611,7 @@ void CVehicle::UpdateTractorLink(char param_2, char param_3) {
                 local_24 = local_24 - pfVar4[1];
                 local_20 = local_20 - pfVar4[2];
                 if (param_1[5] == 0) {
-                    pfVar4 = (float*)(param_1 + 1);
+                    pfVar4 = &this->m_placement.x;
                 } else {
                     pfVar4 = (float*)(param_1[5] + 0x30);
                 }
@@ -9036,7 +9036,7 @@ void CVehicle::Func_71d8c0() {
     short* local_c;
     int local_8;
 
-    local_c = (short*)((char*)param_1 + 0x43a);
+    local_c = &param_1->m_anUpgrades[0];
     local_10 = 0xf;
     do {
         if (*local_c != -1) {
@@ -9088,7 +9088,7 @@ void CVehicle::Func_71d8c0() {
                     }
                 }
             }
-            psVar5 = (short*)((char*)param_1 + 0x43a);
+            psVar5 = &param_1->m_anUpgrades[0];
             iVar6 = (CBaseModelInfo*)0xf;
             do {
                 if (*psVar5 == local_8) {

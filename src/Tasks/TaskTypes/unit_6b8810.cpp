@@ -477,7 +477,7 @@ unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
         } else if (type == 0x33d) {
             pfVar6 = (*(int*)(other + 0x14) == 0) ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
             iv = *(int*)((char*)ped + 0x14);
-            pfVar3 = (iv == 0) ? (float*)((char*)ped + 4) : (float*)(iv + 0x30);
+            pfVar3 = (iv == 0) ? &ped->m_placement.x : (float*)(iv + 0x30);
             vec[0] = pfVar3[0] - pfVar6[0];
             vec[1] = pfVar3[1] - pfVar6[1];
             vec[2] = pfVar3[2] - pfVar6[2];
@@ -594,7 +594,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     // cur == 1000
     a = FindTask_6b8810(((intptr_t)ped), 0xd0);
     if (a != 0 && ((CTaskComplexFallAndGetUp*)(intptr_t)a)->IsFalling() != 0) {
-        pa = (*(int*)((char*)ped + 0x14) == 0) ? (float*)((char*)ped + 4) : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+        pa = (*(int*)((char*)ped + 0x14) == 0) ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
         pb = (*(int*)((intptr_t)p + 0x14) == 0) ? (float*)((intptr_t)p + 4) : (float*)(*(int*)((intptr_t)p + 0x14) + 0x30);
         if ((pb[2] - pa[2] < 0 ? pa[2] - pb[2] : pb[2] - pa[2]) <= g_8a37f8 && DistXY_6b8810(((intptr_t)ped), (intptr_t)p) <= g_8a34c8) {
             ((CTaskComplexFallAndGetUp*)(intptr_t)a)->SetDownTime(100000);
