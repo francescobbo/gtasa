@@ -523,17 +523,17 @@ static __forceinline void ClearRef_445(CEntity** ref) {
 }
 
 static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, CVector& rp, float& heading) {
-    char* ped = (char*)gPlayerInfos[0].m_ped;
-    if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)) {
-        CVehicle* veh = ((CVehicle*)(*(char**)(ped + 0x58c)));
-        if ((char*)veh->m_driver == ped) {
+    CPlayerPed* ped = gPlayerInfos[0].m_ped;
+    if ((ped->m_nPedFlags & 0x100) && *(char**)((char*)ped + 0x58c)) {
+        CVehicle* veh = ((CVehicle*)(*(char**)((char*)ped + 0x58c)));
+        if ((char*)veh->m_driver == (char*)ped) {
             ClearRef_445((CEntity**)((char*)veh + 0x460));
             *(char**)(*(char**)((char*)gPlayerInfos[0].m_ped + 0x58c) + 0x460) = 0;
             CEntity* ve = (CEntity*)*(char**)((char*)gPlayerInfos[0].m_ped + 0x58c);
             if (ve->m_status != 5)
                 ve->m_status = 4;
         } else
-            ((CVehicle*)(char*)veh)->RemovePassenger(ped);
+            ((CVehicle*)(char*)veh)->RemovePassenger(((char*)ped));
     }
     ClearPrints(false);
     if (kind != 3)
@@ -541,10 +541,10 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     Func_4256c0();
     Func_44d3c0();
     Func_583470(gPlayerInfos[0].GetPos(&t), 4000.0f, true);
-    ped = (char*)gPlayerInfos[0].m_ped;
-    pos = *PosOf_445(ped);
-    if (*(char**)(ped + 0x78c))
-        ((CEntryExit*)*(char**)(ped + 0x78c))->Func_441440(&pos);
+    ped = gPlayerInfos[0].m_ped;
+    pos = *PosOf_445(((char*)ped));
+    if (*(char**)((char*)ped + 0x78c))
+        ((CEntryExit*)*(char**)((char*)ped + 0x78c))->Func_441440(&pos);
     if (kind == 1)
         Func_465160(pos, &rp, &heading);
     else
@@ -560,8 +560,8 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     if (kind == 1)
         gPlayerInfos[gPlayerIndex].m_nNumHoursDidntEat = 0;
     RestorePlayerStuffDuringResurrection((int*)gPlayerInfos[0].m_ped, rp.x, rp.y, rp.z, heading);
-    ped = (char*)gPlayerInfos[0].m_ped;
-    CVector* p = PosOf_445(ped);
+    ped = gPlayerInfos[0].m_ped;
+    CVector* p = PosOf_445(((char*)ped));
     SortOutStreamingAndMemory(p, ((CPlaceable*)ped)->GetHeading());
     g_bfc574 = 0.0f;
     gCamera.SetMotionBlur(0, 0, 0, 0, 0);
@@ -643,20 +643,20 @@ void UpdateGameLogic() {
     }
     for (int i = 0; i < 2; i++) {
         CPlayerInfo* pi = &gPlayerInfos[i];
-        char* ped = (char*)pi->m_ped;
+        CPlayerPed* ped = pi->m_ped;
         if (!ped || pi->m_nPlayerState)
             continue;
-        ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
-        ped = (char*)pi->m_ped;
-        int st = *(int*)(ped + 0x530);
-        if (st == 0x37 || (st == 0x36 && (ped[0x478] & 0x20))) {
+        ((CTaskManager*)(*(char**)((char*)ped + 0x47c) + 4))->GetSimplestActiveTask();
+        ped = pi->m_ped;
+        int st = ped->m_pedState;
+        if (st == 0x37 || (st == 0x36 && (((char*)ped)[0x478] & 0x20))) {
             ((CPlayerPed*)ped)->ClearAdrenaline();
             pi->KillPlayer();
             g_9e2307 = 1;
             g_9e2360 = gTimeMs;
         }
-        ped = (char*)pi->m_ped;
-        st = *(int*)(ped + 0x530);
+        ped = pi->m_ped;
+        st = ped->m_pedState;
         if (st == 0x3f) {
             ((CPlayerPed*)ped)->ClearAdrenaline();
             pi->ArrestPlayer();
@@ -936,28 +936,28 @@ int ReleasePedsInAttackWave(char blips, char wander) {
     int count = 0;
     for (int i = pool->size; i;) {
         i--;
-        char* p = 0;
+        CPed* p = (CPed*)0;
         if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
-            p = ((char*)pool->objects) + i * 0x7c4;
-            if (p && (*(unsigned*)(p + 0x474) & 0x1000)) {
-                *(unsigned*)(p + 0x474) &= ~0x1000u;
+            p = (CPed*)(((char*)pool->objects) + i * 0x7c4);
+            if (p && (p->field_474 & 0x1000)) {
+                p->field_474 &= ~0x1000u;
                 ((CPed*)p)->SetCharCreatedBy(1);
                 count++;
-                int idx = (int)(p - ((char*)gPedPool->objects)) / 0x7c4;
+                int idx = (int)((char*)p - ((char*)gPedPool->objects)) / 0x7c4;
                 ClearBlip(2, ((unsigned char*)gPedPool->flags)[idx] + (idx << 8));
-                *(unsigned*)(p + 0x474) &= ~0x2000u;
+                p->field_474 &= ~0x2000u;
                 if (wander) {
-                    CEventScriptCommand ev(3, GetWanderTaskByPedType(p), false);
-                    ((CEventGroup*)(*(char**)(p + 0x47c) + 0x68))->Add(&ev, 0);
-                    char* dm = (char*)GetPedDecisionMaker(*(int*)(p + 0x598));
-                    memcpy(p + 0x4e0, dm, 0x14);
+                    CEventScriptCommand ev(3, GetWanderTaskByPedType(((char*)p)), false);
+                    ((CEventGroup*)(*(char**)((char*)p + 0x47c) + 0x68))->Add(&ev, 0);
+                    char* dm = (char*)GetPedDecisionMaker(p->m_pedType);
+                    memcpy((char*)p + 0x4e0, dm, 0x14);
                 }
             }
         }
-        if (blips && p && (*(unsigned*)(p + 0x474) & 0x2000)) {
-            int idx = (int)(p - ((char*)gPedPool->objects)) / 0x7c4;
+        if (blips && p && (p->field_474 & 0x2000)) {
+            int idx = (int)((char*)p - ((char*)gPedPool->objects)) / 0x7c4;
             ClearBlip(2, ((unsigned char*)gPedPool->flags)[idx] + (idx << 8));
-            *(unsigned*)(p + 0x474) &= ~0x2000u;
+            p->field_474 &= ~0x2000u;
         }
     }
     return count;
@@ -1301,17 +1301,17 @@ extern unsigned char gNextDraft_c2eff1[]; // 0xc2eff1
 
 // 0x443ef0
 void Func_443ef0(int param_1, float param_2, float param_3, float param_4) {
-    int iVar1;
+    CPlayerPed* iVar1;
     float fVar2;
     void* pvVar3;
     int iVar4;
     CVector local;
 
-    iVar1 = (int)(intptr_t)gPlayerInfos[param_1].m_ped;
-    if (((((*(unsigned int*)(iVar1 + 0x46c) & 0x100) != 0) &&
-          (iVar4 = *(int*)(iVar1 + 0x58c), *(int*)(iVar1 + 0x58c) != 0)) ||
-         (iVar4 = iVar1, (*(unsigned char*)(iVar1 + 0x46c) & 1) != 0)) ||
-        (pvVar3 = ((CPedIntelligence*)(*(void**)(iVar1 + 0x47c)))->GetTaskJetPack(), pvVar3 != (void*)0x0)) {
+    iVar1 = gPlayerInfos[param_1].m_ped;
+    if (((((iVar1->m_nPedFlags & 0x100) != 0) &&
+          (iVar4 = *(int*)((char*)iVar1 + 0x58c), *(int*)((char*)iVar1 + 0x58c) != 0)) ||
+         (iVar4 = (intptr_t)iVar1, (*(unsigned char*)((char*)iVar1 + 0x46c) & 1) != 0)) ||
+        (pvVar3 = ((CPedIntelligence*)(*(void**)((char*)iVar1 + 0x47c)))->GetTaskJetPack(), pvVar3 != (void*)0x0)) {
         if (param_4 < 0.0f) {
             param_4 = 0.0;
         }
@@ -1961,9 +1961,9 @@ void Func_4473c0() {
     while (i != 0) {
         i--;
         if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
-            char* ped = ((char*)pool->objects) + i * 0x7c4;
+            CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
             if (ped && !((CPed*)ped)->IsPlayer()) {
-                int pedType = *(int*)(ped + 0x598);
+                int pedType = ped->m_pedType;
                 if (pedType == 4 || pedType == 5) {
                     CTask* task = ((CPed*)ped)->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x390);
                     if (task != 0) {
@@ -1982,9 +1982,9 @@ void TellGangMembersTo(int mode) {
     while (i != 0) {
         i--;
         if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
-            char* ped = ((char*)pool->objects) + i * 0x7c4;
+            CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
             if (ped && !((CPed*)ped)->IsPlayer()) {
-                int pedType = *(int*)(ped + 0x598);
+                int pedType = ped->m_pedType;
                 if (pedType < 7 || pedType > 0x10 || pedType == 8) {
                     continue;
                 }
@@ -1992,26 +1992,26 @@ void TellGangMembersTo(int mode) {
                     CPlayerPed* player = FindPlayerPed(-1);
                     CTask* task = new CTaskComplexKillPedOnFoot((CPed*)player, -1, 0, 0, 0, 2);
                     CEventScriptCommand ev(3, task, false);
-                    ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
+                    ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add(&ev, 0);
                 } else if (mode == 1) {
-                    if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0) {
-                        char* veh = *(char**)(ped + 0x58c);
+                    if ((ped->m_nPedFlags & 0x100) != 0) {
+                        char* veh = *(char**)((char*)ped + 0x58c);
                         if (((CVehicle*)veh)->IsDriver((CPed*)ped)) {
                             CTask* task = new CTaskComplexCarDriveWander((CVehicle*)veh, 0, gConst_8a1f80_d);
                             CEventScriptCommand ev(3, task, false);
-                            ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
+                            ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add(&ev, 0);
                             continue;
                         }
-                        if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0) {
+                        if ((ped->m_nPedFlags & 0x100) != 0) {
                             CTask* task = new CTaskSimpleCarDrive((CVehicle*)veh, 0, 0);
                             CEventScriptCommand ev(3, task, false);
-                            ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
+                            ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add(&ev, 0);
                             continue;
                         }
                     }
                     CTask* task = new CTaskComplexWanderGang(4, (unsigned char)RandomRange(0, 8), 5000, 1, gConst_8bae28_d);
                     CEventScriptCommand ev(3, task, false);
-                    ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
+                    ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add(&ev, 0);
                 }
             }
         }
@@ -2219,13 +2219,13 @@ bool CreateAttackWave(int difficulty, int wave) {
                         ((CPedIntelligence*)(intptr_t) * (int*)((char*)g_9e25c8_d + 0x460))->SetPedDecisionMakerType(-1);
                     }
                     for (int seat = 0; seat < 8; seat++) {
-                        char* pass = *(char**)((char*)g_9e25c8_d + 0x464 + seat * 4);
+                        CPed* pass = (CPed*)*(char**)((char*)g_9e25c8_d + 0x464 + seat * 4);
                         if (pass != 0) {
                             ((CPed*)pass)->SetPendingWeapon(0x1c, 0x5dc);
                             ((CPed*)pass)->SetCurrentWeapon(0x1c);
                             CTask* task = new CTaskSimpleGangDriveBy((CEntity*)(char*)FindPlayerPed(-1), 0, 1e+02f, 0x32, 8, (char)(~seat & 1));
                             CEventScriptCommand ev(3, task, false);
-                            ((CEventGroup*)(*(char**)(pass + 0x47c) + 0x68))->Add(&ev, false);
+                            ((CEventGroup*)(*(char**)((char*)pass + 0x47c) + 0x68))->Add(&ev, false);
                         }
                     }
                     char* driver = *(char**)((char*)g_9e25c8_d + 0x460);
@@ -2380,15 +2380,15 @@ bool AttackWaveOvercome() {
     while (i != 0) {
         i--;
         if (!(((unsigned char*)pool->flags)[i] & 0x80)) {
-            char* ped = ((char*)pool->objects) + i * 0x7c4;
-            if (ped && (*(unsigned int*)(ped + 0x474) & 0x1000)) {
-                int state = *(int*)(ped + 0x530);
+            CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
+            if (ped && (ped->field_474 & 0x1000)) {
+                int state = ped->m_pedState;
                 if (state == 0x37 || state == 0x36) {
-                    *(unsigned int*)(ped + 0x474) &= 0xffffefffu;
+                    ped->field_474 &= 0xffffefffu;
                     ((CPed*)ped)->SetCharCreatedBy(1);
                 } else {
                     alive++;
-                    CVector* pPos = PosOf_445(ped);
+                    CVector* pPos = PosOf_445(((char*)ped));
                     CVector playerPos;
                     CVector* pp = ((CVector*)FindPlayerCoors_560ce0((float*)&playerPos, -1));
                     float dist, dx, dy;

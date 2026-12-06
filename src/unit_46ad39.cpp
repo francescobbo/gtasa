@@ -854,11 +854,11 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0x9a: { // create char (ped type, model, x, y, z) -> handle, standing still
             CollectParameters(5);
-            char* ped = NewScriptPed_46e2(this, gScriptParams[0].iParam, &gScriptParams[1].iParam);
+            CPed* ped = (CPed*)NewScriptPed_46e2(this, gScriptParams[0].iParam, &gScriptParams[1].iParam);
             CTask* t = new CTaskSimpleStandStill(999999, true, false, 8.0f);
-            ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTask(t, 4, 0);
+            ((CTaskManager*)(*(char**)((char*)ped + 0x47c) + 4))->SetTask(t, 4, 0);
             ((CPed*)ped)->SetCharCreatedBy(2);
-            *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
+            ped->m_nPedFlags &= 0x7fffffff;
             float x = ScriptParamF(2), y = ScriptParamF(3), z = ScriptParamF(4);
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
@@ -867,10 +867,10 @@ char CRunningScript::ProcessCommands100To199(int command) {
             ((CEntity*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
             ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, (CEntity*)ped);
             if (missionCleanup)
-                *(unsigned*)(ped + 0x1c) |= 0x40000;
-            WorldAdd(ped);
+                ped->m_flags |= 0x40000;
+            WorldAdd(((char*)ped));
             gPopulationCounts[0]++;
-            gScriptParams[0].iParam = PedHandle_46e2(ped);
+            gScriptParams[0].iParam = PedHandle_46e2(((char*)ped));
             StoreParameters(1);
             if (missionCleanup)
                 MissionCleanUp.Add(gScriptParams[0].iParam, 2);
@@ -1383,14 +1383,14 @@ void InitScripts() {
     for (int i = 0; i < 0x400; i++)
         gScriptLocals_ac02d0[i] = 0;
     gActiveScripts = 0;
-    char* prev = 0;
+    CRunningScript* prev = (CRunningScript*)0;
     for (char* s = gScripts_b02da0; s < gScripts_b02da0 + 0x5400; s += 0xe0) {
         ((CRunningScript*)s)->Init();
-        *(char**)s = prev;
+        *(char**)s = (char*)prev;
         *(int*)(s + 4) = 0;
         if (prev)
-            *(char**)(prev + 4) = s;
-        prev = s;
+            *(char**)((char*)prev + 4) = s;
+        prev = (CRunningScript*)s;
     }
     gIdleScripts = (CRunningScript*)prev;
     MissionCleanUp.count = 0;
@@ -1859,17 +1859,17 @@ char CRunningScript::ProcessCommands200To299(int command) {
         case 0x129: { // create char inside car (vehicle, ped type, model) -> handle, as its driver
             CollectParameters(3);
             CVehicle* veh = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            char* ped = NewScriptPed_46e2(this, gScriptParams[1].iParam, &gScriptParams[2].iParam);
+            CPed* ped = (CPed*)NewScriptPed_46e2(this, gScriptParams[1].iParam, &gScriptParams[2].iParam);
             ((CPed*)ped)->SetCharCreatedBy(2);
-            *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
+            ped->m_nPedFlags &= 0x7fffffff;
             {
                 CTaskSimpleCarSetPedInAsDriver task((CVehicle*)veh, 0);
                 task.m_bWarpingInToCar = 1;
-                task.ProcessPed(ped);
+                task.ProcessPed(((char*)ped));
             }
-            WorldAdd(ped);
+            WorldAdd(((char*)ped));
             gPopulationCounts[0]++;
-            gScriptParams[0].iParam = PedHandle_46e2(ped);
+            gScriptParams[0].iParam = PedHandle_46e2(((char*)ped));
             StoreParameters(1);
             if (missionCleanup)
                 MissionCleanUp.Add(gScriptParams[0].iParam, 2);

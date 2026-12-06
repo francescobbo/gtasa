@@ -1281,11 +1281,11 @@ void RwTextureDestroy(void* t); // 0x828060
 // 0x5f5370
 void* SpecMatPluginFree(char* mat, int, int) {
     int off = gPlugin_944000;
-    char* e = *(char**)(off + mat);
+    CustomSpecMapPipeMaterialData* e = (CustomSpecMapPipeMaterialData*)*(char**)(off + mat);
     if (e) {
-        if (*(void**)(e + 4)) {
-            RwTextureDestroy(*(void**)(e + 4));
-            *(void**)(e + 4) = 0;
+        if (e->Texture) {
+            RwTextureDestroy(e->Texture);
+            e->Texture = 0;
         }
         ((CustomSpecMapPipeMaterialDataPool*)g_c8fc90_5f)->Delete((CustomSpecMapPipeMaterialData*)e);
         *(void**)(off + mat) = 0;
@@ -2506,13 +2506,13 @@ void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
 // 0x5f86e0
 void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last) {
     CEntity* e = r->m_entity;
-    char* data = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
+    CColData* data = (CColData*)*(char**)(((CEntity*)e)->GetColModel() + 0x2c);
     if (!data)
         return;
     for (int i = first; i <= last; i++) {
         if ((a2 != 0xfafafafa && a2 != (i & 7)) || r->m_tris[i] || !gPlantFree54_c908d4)
             continue;
-        unsigned short* tri = (unsigned short*)(*(char**)(data + 0x18) + i * 8);
+        unsigned short* tri = (unsigned short*)(*(char**)((char*)data + 0x18) + i * 8);
         CVector in[3];
         ((CColData*)data)->GetVertex(&in[0], tri[0]);
         ((CColData*)data)->GetVertex(&in[1], tri[1]);

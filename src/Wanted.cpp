@@ -63,13 +63,13 @@ void CPlaceName::Process() {
         pos[2] = v[2];
         TransformEntryExitPosition(pos);
     }
-    char* zone = FindSmallestZone(pos, 0);
+    CZone* zone = (CZone*)FindSmallestZone(pos, 0);
     if (!zone) {
         m_pZone = (CZone*)zone;
         m_nAdditionalTimer = 0;
     }
     CZone* cur = m_pZone;
-    if ((zone == (char*)cur || gCurrArea) && cur || zone && cur && *(int*)(zone + 8) == *(int*)((char*)cur + 8) && *(int*)(zone + 0xc) == *(int*)((char*)cur + 0xc)) {
+    if (((char*)zone == (char*)cur || gCurrArea) && cur || zone && cur && *(int*)((char*)zone + 8) == *(int*)((char*)cur + 8) && *(int*)((char*)zone + 0xc) == *(int*)((char*)cur + 0xc)) {
         if (m_nAdditionalTimer)
             m_nAdditionalTimer -= 1;
     } else {
@@ -86,10 +86,10 @@ void CPlaceName::Process() {
 void CCurrentVehicle::Process() {
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     if (*(unsigned*)((char*)ped + 0x46c) & 0x100) {
-        char* veh = *(char**)((char*)ped + 0x58c);
+        CVehicle* veh = (CVehicle*)*(char**)((char*)ped + 0x58c);
         m_pVehicle = (CVehicle*)veh;
         if (veh) {
-            Func_595080(gText.Get(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x32));
+            Func_595080(gText.Get(((char*)gModelInfos[veh->m_modelIndex]) + 0x32));
             return;
         }
     } else {
@@ -529,13 +529,13 @@ void Func_57b400(int param_1, int param_2, char* param_3); // 0x57b400
 // 0x57b6c0
 void CWanted::ClearWantedLevelAndGoOnParole() {
     unsigned int* puVar1;
-    int iVar2;
+    CWanted* iVar2;
 
     IncrementStat_572cd0((unsigned int)(0x84),(float)((float)(int)m_WantedLevel));
     puVar1 = (unsigned int*)FindPlayerWanted(-1);
     m_ChaosLevelBeforeParole = *puVar1;
-    iVar2 = (int)(intptr_t)FindPlayerWanted(-1);
-    m_WantedLevelBeforeParole = *(unsigned int*)(iVar2 + 0x2c);
+    iVar2 = FindPlayerWanted(-1);
+    m_WantedLevelBeforeParole = *(unsigned int*)((char*)iVar2 + 0x2c);
     m_TimeOfParole = gTimeMs;
     m_ChaosLevel = 0;
     m_WantedLevel = 0;
@@ -627,7 +627,7 @@ bool CWanted::SetPursuitCop(void* ped) {
 
 // 0x57bce0
 int Func_57bce0(int param_1, int param_2) {
-    int iVar1;
+    CPed* iVar1;
     float fVar2;
     unsigned int uVar3;
     float* pfVar4;
@@ -658,16 +658,16 @@ int Func_57bce0(int param_1, int param_2) {
     }
     iVar6 = 0;
     do {
-        iVar1 = *(int*)(param_2 + iVar6 * 4);
+        iVar1 = (CPed*)*(int*)(param_2 + iVar6 * 4);
         if (iVar1 != 0) {
             bool alive = ((CPed*)(iVar1))->IsAlive();
-            iVar1 = *(int*)(param_2 + iVar6 * 4);
+            iVar1 = (CPed*)*(int*)(param_2 + iVar6 * 4);
             if (!alive) {
-                return iVar1;
+                return (intptr_t)iVar1;
             }
-            pfVar5 = (float*)(*(int*)(iVar1 + 0x14) + 0x30);
-            if (*(int*)(iVar1 + 0x14) == 0) {
-                pfVar5 = (float*)(iVar1 + 4);
+            pfVar5 = (float*)(*(int*)((char*)iVar1 + 0x14) + 0x30);
+            if (*(int*)((char*)iVar1 + 0x14) == 0) {
+                pfVar5 = (float*)((char*)iVar1 + 4);
             }
             uVar3 = (unsigned int)(intptr_t)FindPlayerPed(-1);
             if (*(int*)(uVar3 + 0x14) == 0) {

@@ -810,12 +810,12 @@ void CWaterCannon::Update_NewInput(const int* a, const int* b) {
 // 0x75b090
 void InitScriptSounds() {
     for (int i = 0; i < 3; i++) {
-        char* r = gScriptSounds_d0c498[i];
+        CWaterCannon* r = (CWaterCannon*)gScriptSounds_d0c498[i];
         *(int*)r = 0;
-        *(short*)(r + 4) = 0;
-        *(int*)(r + 8) = gTimeMs;
+        r->m_nSectionsCount = 0;
+        r->m_nCreationTime = gTimeMs;
         for (int o = 0x30c; o <= 0x328; o += 4)
-            *(int*)(r + o) = 0;
+            *(int*)((char*)r + o) = 0;
         gSoundIdx_d0c470[0] = 0x10000;
         gSoundIdx_d0c470[1] = 0x10002;
         gSoundIdx_d0c470[2] = 0x20003;
@@ -825,7 +825,7 @@ void InitScriptSounds() {
         gSoundIdx_d0c470[6] = 0x90008;
         gSoundIdx_d0c470[7] = 0x9000a;
         gSoundIdx_d0c470[8] = 0xa000b;
-        ((CWaterCannon*)r)->m_audio.Initialise(r);
+        ((CWaterCannon*)r)->m_audio.Initialise(((char*)r));
     }
 }
 // 0x75b160
@@ -1091,21 +1091,21 @@ void CWaterCannon::Func_75c770(int frame) {
 // 0x75c8c0
 void Func_75c8c0() {
     for (int i = 0; i < 3; i++) {
-        char* r = gScriptSounds_d0c498[i];
+        CWaterCannon* r = (CWaterCannon*)gScriptSounds_d0c498[i];
         ((CWaterCannon*)r)->m_audio.Service();
         if (*(int*)r == 0)
             continue;
-        if ((unsigned)gTimeMs > *(unsigned*)(r + 8) + 150) {
-            short& k = *(short*)(r + 4);
+        if ((unsigned)gTimeMs > *(unsigned*)((char*)r + 8) + 150) {
+            short& k = r->m_nSectionsCount;
             k = (k + 1) % 32;
-            r[0x30c + k] = 0;
+            ((char*)r)[0x30c + k] = 0;
         }
         float ts = gTimeStep;
         for (int k = 0; k < 32; k++) {
-            if (!r[0x30c + k])
+            if (!((char*)r)[0x30c + k])
                 continue;
-            CVector* pos = (CVector*)(r + 0xc + k * 12);
-            CVector* vel = (CVector*)(r + 0x18c + k * 12);
+            CVector* pos = (CVector*)((char*)r + 0xc + k * 12);
+            CVector* vel = (CVector*)((char*)r + 0x18c + k * 12);
             vel->z = vel->z - ts * 0.004;
             float dx = vel->x * ts, dy = vel->y * ts, dz = vel->z * ts;
             pos->x = pos->x + dx;
@@ -1113,13 +1113,13 @@ void Func_75c8c0() {
             pos->z = pos->z + dz;
         }
         for (int k = 0; k < 32; k++)
-            if (r[0x30c + k])
-                g_bff250.Extinguish(*(CVector*)(r + 0xc + k * 12), 2.0f, 0.5f);
+            if (((char*)r)[0x30c + k])
+                g_bff250.Extinguish(*(CVector*)((char*)r + 0xc + k * 12), 2.0f, 0.5f);
         if (!((i + gFrameCounter) & 3))
             ((CWaterCannon*)r)->Func_75ba00();
         short k;
         for (k = 0; k < 32; k++)
-            if (r[0x30c + k])
+            if (((char*)r)[0x30c + k])
                 break;
         if (k == 32)
             *(int*)r = 0;

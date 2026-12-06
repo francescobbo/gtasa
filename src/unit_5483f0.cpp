@@ -607,19 +607,19 @@ void CFire::ProcessFire() {
             i--;
             if (((unsigned char*)pool->flags)[i] & 0x80)
                 continue;
-            char* v = ((char*)pool->objects) + i * 0xa18;
-            if (!v || *(int*)(v + 0x490) || *(short*)(v + 0x22) == 0x197)
+            CVehicle* v = (CVehicle*)(((char*)pool->objects) + i * 0xa18);
+            if (!v || *(int*)((char*)v + 0x490) || v->m_modelIndex == 0x197)
                 continue;
-            CVector* vp = EntityPos_54a2(v);
+            CVector* vp = EntityPos_54a2(((char*)v));
             float dx = vp->x - pos.x, dy = vp->y - pos.y, dz = vp->z - pos.z;
             if (sqrtf(dz * dz + dy * dy + dx * dx) < 2.0f) {
-                if (*(int*)(v + 0x594) == 10) {
+                if (v->m_nVehicleSubType == 10) {
                     SetOnFireFromPlayerNear_54a2(this);
                     unsigned char w = ((CVehicle*)v)->Func_711c40(pos.x, pos.y);
                     typedef void(__thiscall * BurstFn)(void*, int, int);
-                    (*(BurstFn*)(*(char**)v + 0xb0))(v, (unsigned char)(w + 13), 0);
+                    (*(BurstFn*)(*(char**)v + 0xb0))(((char*)v), (unsigned char)(w + 13), 0);
                 } else
-                    g_bff250.StartFire(v, (char*)m_EntityStartedFire, 0.8f, 1, 7000, 0);
+                    g_bff250.StartFire(((char*)v), (char*)m_EntityStartedFire, 0.8f, 1, 7000, 0);
             }
         }
     }
@@ -4435,53 +4435,53 @@ void Draft_54ba50() {
 
 // 0x54c010
 bool Draft_54c010(int param_1, char param_2) {
-    int p = *(int*)(param_1 + 0x2c);
+    CColData* p = (CColData*)*(int*)(param_1 + 0x2c);
     if (p == 0)
         return 0;
     if ((*(unsigned char*)(param_1 + 0x29) & 2) == 0) {
-        if (*(int*)(p + 8) != 0) {
+        if (p->field_8 != 0) {
             gDraft_bffbb4++;
-            int n = RwMemoryMove(*(int*)(p + 8));
-            if (n != *(int*)(p + 8)) {
-                *(int*)(p + 8) = n;
+            int n = RwMemoryMove(p->field_8);
+            if (n != p->field_8) {
+                p->field_8 = n;
                 if (param_2)
                     return 1;
             }
         }
-        if (*(int*)(p + 0x10) != 0) {
+        if (*(int*)((char*)p + 0x10) != 0) {
             gDraft_bffbb4++;
-            int n = RwMemoryMove(*(int*)(p + 0x10));
-            if (n != *(int*)(p + 0x10)) {
-                *(int*)(p + 0x10) = n;
+            int n = RwMemoryMove(*(int*)((char*)p + 0x10));
+            if (n != *(int*)((char*)p + 0x10)) {
+                *(int*)((char*)p + 0x10) = n;
                 if (param_2)
                     return 1;
             }
         }
-        if (*(int*)(p + 0xc) != 0) {
+        if (p->field_c != 0) {
             gDraft_bffbb4++;
-            int n = RwMemoryMove(*(int*)(p + 0xc));
-            if (n != *(int*)(p + 0xc)) {
-                *(int*)(p + 0xc) = n;
+            int n = RwMemoryMove(p->field_c);
+            if (n != p->field_c) {
+                p->field_c = n;
                 if (param_2)
                     return 1;
             }
         }
-        if (*(int*)(p + 0x14) != 0) {
+        if (*(int*)((char*)p + 0x14) != 0) {
             gDraft_bffbb4++;
-            int n = RwMemoryMove(*(int*)(p + 0x14));
-            if (n != *(int*)(p + 0x14)) {
-                *(int*)(p + 0x14) = n;
+            int n = RwMemoryMove(*(int*)((char*)p + 0x14));
+            if (n != *(int*)((char*)p + 0x14)) {
+                *(int*)((char*)p + 0x14) = n;
                 if (param_2)
                     return 1;
             }
         }
-        if (Func_54bfe0((int*)(p + 0x18)) && param_2)
+        if (Func_54bfe0((int*)((char*)p + 0x18)) && param_2)
             return 1;
     } else {
-        CColData* n = (CColData*)(intptr_t)(RwMemoryMove(p));
-        if (((int)(intptr_t)n) != p) {
+        CColData* n = (CColData*)(intptr_t)(RwMemoryMove(((intptr_t)p)));
+        if (((int)(intptr_t)n) != (intptr_t)p) {
             *(int*)(param_1 + 0x2c) = ((int)(intptr_t)n);
-            int diff = ((int)(intptr_t)n) - p;
+            int diff = ((int)(intptr_t)n) - (intptr_t)p;
             if (*(int*)(((int)(intptr_t)n) + 8) != 0) *(int*)(((int)(intptr_t)n) + 8) += diff;
             if (*(int*)(((int)(intptr_t)n) + 0xc) != 0) *(int*)(((int)(intptr_t)n) + 0xc) += diff;
             if (*(int*)(((int)(intptr_t)n) + 0x10) != 0) *(int*)(((int)(intptr_t)n) + 0x10) += diff;
@@ -4491,16 +4491,16 @@ bool Draft_54c010(int param_1, char param_2) {
                 int* link = (int*)((CColData*)((int)(intptr_t)n))->GetLinkPtr();
                 *link = ((int)(intptr_t)n);
             }
-            p = ((int)(intptr_t)n);
+            p = n;
             if (param_2)
                 return 1;
         }
     }
-    if (*(int*)(p + 0x1c) != 0) {
+    if (*(int*)((char*)p + 0x1c) != 0) {
         gDraft_bffbb4++;
-        int n = RwMemoryMove(*(int*)(p + 0x1c));
-        if (n != *(int*)(p + 0x1c)) {
-            *(int*)(p + 0x1c) = n;
+        int n = RwMemoryMove(*(int*)((char*)p + 0x1c));
+        if (n != *(int*)((char*)p + 0x1c)) {
+            *(int*)((char*)p + 0x1c) = n;
             if (param_2)
                 return 1;
         }

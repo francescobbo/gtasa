@@ -1006,30 +1006,30 @@ void DeleteRwObjectsNotInArea(int area) {
     ObjectPool<CBuilding>* p = gBuildingPool;
     for (int i = p->size; i;) {
         i--;
-        char* e;
-        if (!p->flags[i].free && (e = (char*)&p->objects[i]) && *(int*)(e + 0x18)) {
-            unsigned char a = e[0x2f];
-            if (a != area && a != 13 && !(*(unsigned*)(e + 0x1c) & 0x2100))
+        CBuilding* e;
+        if (!p->flags[i].free && (e = &p->objects[i]) && *(int*)((char*)e + 0x18)) {
+            unsigned char a = ((char*)e)[0x2f];
+            if (a != area && a != 13 && !(e->m_flags & 0x2100))
                 ((CEntity*)e)->DeleteRwObject();
         }
     }
     ObjectPool<CCutsceneObject>* op = gObjectPool;
     for (int i = op->size; i;) {
         i--;
-        char* e;
-        if (!op->flags[i].free && (e = (char*)&op->objects[i]) && *(int*)(e + 0x18)) {
-            unsigned char a = e[0x2f];
-            if (a != area && a != 13 && !(*(unsigned*)(e + 0x1c) & 0x2000) && e[0x13c] == 1)
+        CCutsceneObject* e;
+        if (!op->flags[i].free && (e = &op->objects[i]) && *(int*)((char*)e + 0x18)) {
+            unsigned char a = ((char*)e)[0x2f];
+            if (a != area && a != 13 && !(e->m_flags & 0x2000) && ((char*)e)[0x13c] == 1)
                 ((CEntity*)e)->DeleteRwObject();
         }
     }
     ObjectPool<CDummy>* dp = gDummyPool;
     for (int i = dp->size; i;) {
         i--;
-        char* e;
-        if (!dp->flags[i].free && (e = (char*)&dp->objects[i]) && *(int*)(e + 0x18)) {
-            unsigned char a = e[0x2f];
-            if (a != area && a != 13 && !(*(unsigned*)(e + 0x1c) & 0x2000))
+        CDummy* e;
+        if (!dp->flags[i].free && (e = &dp->objects[i]) && *(int*)((char*)e + 0x18)) {
+            unsigned char a = ((char*)e)[0x2f];
+            if (a != area && a != 13 && !(e->m_flags & 0x2000))
                 ((CEntity*)e)->DeleteRwObject();
         }
     }

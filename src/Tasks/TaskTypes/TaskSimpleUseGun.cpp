@@ -240,35 +240,35 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
     char* t = (char*)GetTaskUseGun(((void*)intel), 0);
     if (t && t[0x10] == 5) return false;
     for (; slot < 0x10; ++slot) {
-        char* c = cand;
+        CPed* c = (CPed*)cand;
         cand = 0;
         if (!c) {
-            c = *(char**)((char*)intel + slot * 4 + 0x130);
+            c = (CPed*)*(char**)((char*)intel + slot * 4 + 0x130);
             if (!c) continue;
         }
         float buf[3];
         ((CPed*)c)->GetBonePosition_600510((CVector*)buf, 5, false);
-        if (!Func_5fbea0(c, 0)) continue;
+        if (!Func_5fbea0(((char*)c), 0)) continue;
         float* ref = (float*)((CPlaceable*)p)->GetPosition();
         if (!(ref[2] < buf[2] && ref[2] + (float)g_8a22b0 > buf[2])) continue;
-        if (*(unsigned int*)(c + 0x474) & 0x100000) {
+        if (c->field_474 & 0x100000) {
             void* a = GetSimplestActiveTask((char*)intel + 4, 0);
             void** vt = *(void***)a;
             int r = ((int(__thiscall*)(void*))vt[4])(a);
             if (r != 0xcd) continue;
         }
         CMatrix* esi = ped->m_matrix;
-        float* ep = DraftEntityPoint(c);
+        float* ep = DraftEntityPoint(((char*)c));
         float* r0 = (float*)((CPlaceable*)p)->GetPosition();
         float dx = ep[0] - r0[0], dy = ep[1] - r0[1], dz = ep[2] - r0[2];
         float facing = esi->up.x * dx + esi->up.y * dy + esi->up.z * dz;
         if (!(facing > 0.0f)) continue;
-        ep = DraftEntityPoint(c);
+        ep = DraftEntityPoint(((char*)c));
         r0 = (float*)((CPlaceable*)p)->GetPosition();
         float ex = ep[0] - r0[0], ey = ep[1] - r0[1];
         float len = __CIsqrt(ex * ex + ey * ey);
         if (!(len < (float)g_94673c)) continue;
-        ep = DraftEntityPoint(c);
+        ep = DraftEntityPoint(((char*)c));
         r0 = (float*)((CPlaceable*)p)->GetPosition();
         float fx = ep[0] - r0[0], fy = ep[1] - r0[1], fz = ep[2] - r0[2];
         float dot2 = esi->right.x * fx + esi->right.y * fy + esi->right.z * fz;
@@ -283,10 +283,10 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
     CPed* p = ped;
     RwObject* clump = ped->m_rwObject;
     CAnimBlendAssociation* h31 = GetAssociation((char*)clump, 0x31);
-    char* h32 = (char*)GetAssociation((char*)clump, 0x32);
-    char* h33 = (char*)GetAssociation((char*)clump, 0x33);
-    char* h34 = (char*)GetAssociation((char*)clump, 0x34);
-    char* h35 = (char*)GetAssociation((char*)clump, 0x35);
+    CAnimBlendAssociation* h32 = GetAssociation((char*)clump, 0x32);
+    CAnimBlendAssociation* h33 = GetAssociation((char*)clump, 0x33);
+    CAnimBlendAssociation* h34 = GetAssociation((char*)clump, 0x34);
+    CAnimBlendAssociation* h35 = GetAssociation((char*)clump, 0x35);
     if (ped->m_nPedFlags & 0x4000000) {
         char* intel = (char*)GetTaskDuck(ped->m_intelligence, 0, 1);
         char kind = this->field_10;
@@ -328,48 +328,48 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
             if (fx <= 0.0f) {
                 if (fx < 0.0f) {
                     if (h35) {
-                        *(float*)(h35 + 0x18) = 0.0f;
-                        *(float*)(h35 + 0x1c) = 0.0f;
+                        h35->blendAmount = 0.0f;
+                        h35->blendDelta = 0.0f;
                     }
-                    if (!h33) h33 = (char*)AddAnimation(ped->m_rwObject, 0, 0x33);
-                    *(float*)(h33 + 0x18) = -fx;
-                    *(int*)(h33 + 0x1c) = 0;
-                    *(unsigned short*)(h33 + 0x2e) |= 1;
-                    *(float*)(h33 + 0x24) = this->field_30->field_3c * local_c;
+                    if (!h33) h33 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x33);
+                    h33->blendAmount = -fx;
+                    *(int*)((char*)h33 + 0x1c) = 0;
+                    h33->flags |= 1;
+                    h33->speed = this->field_30->field_3c * local_c;
                 }
             } else {
                 if (h33) {
-                    *(float*)(h33 + 0x18) = 0.0f;
-                    *(int*)(h33 + 0x1c) = 0;
+                    h33->blendAmount = 0.0f;
+                    *(int*)((char*)h33 + 0x1c) = 0;
                 }
-                if (!h35) h35 = (char*)AddAnimation(ped->m_rwObject, 0, 0x35);
-                *(float*)(h35 + 0x18) = fx;
-                *(int*)(h35 + 0x1c) = 0;
-                *(unsigned short*)(h35 + 0x2e) |= 1;
-                *(float*)(h35 + 0x24) = this->field_30->field_3c * local_c;
+                if (!h35) h35 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x35);
+                h35->blendAmount = fx;
+                *(int*)((char*)h35 + 0x1c) = 0;
+                h35->flags |= 1;
+                h35->speed = this->field_30->field_3c * local_c;
             }
             if (fy >= 0.0f) {
                 if (fy > 0.0f) {
                     if (h32) {
-                        *(float*)(h32 + 0x18) = 0.0f;
-                        *(int*)(h32 + 0x1c) = 0;
+                        h32->blendAmount = 0.0f;
+                        *(int*)((char*)h32 + 0x1c) = 0;
                     }
-                    if (!h34) h34 = (char*)AddAnimation(ped->m_rwObject, 0, 0x34);
-                    *(float*)(h34 + 0x18) = fy;
-                    *(int*)(h34 + 0x1c) = 0;
-                    *(float*)(h34 + 0x24) = this->field_30->field_3c * local_c;
-                    *(unsigned short*)(h34 + 0x2e) |= 1;
+                    if (!h34) h34 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x34);
+                    h34->blendAmount = fy;
+                    *(int*)((char*)h34 + 0x1c) = 0;
+                    h34->speed = this->field_30->field_3c * local_c;
+                    h34->flags |= 1;
                 }
             } else {
                 if (h34) {
-                    *(float*)(h34 + 0x18) = 0.0f;
-                    *(int*)(h34 + 0x1c) = 0;
+                    h34->blendAmount = 0.0f;
+                    *(int*)((char*)h34 + 0x1c) = 0;
                 }
-                if (!h32) h32 = (char*)AddAnimation(ped->m_rwObject, 0, 0x32);
-                *(float*)(h32 + 0x18) = -fy;
-                *(int*)(h32 + 0x1c) = 0;
-                *(float*)(h32 + 0x24) = this->field_30->field_3c * local_c;
-                *(unsigned short*)(h32 + 0x2e) |= 1;
+                if (!h32) h32 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x32);
+                h32->blendAmount = -fy;
+                *(int*)((char*)h32 + 0x1c) = 0;
+                h32->speed = this->field_30->field_3c * local_c;
+                h32->flags |= 1;
             }
             if (this->field_10 == 1 && this->field_2c) {
                 CAnimBlendAssociation* n = this->field_2c;
@@ -397,15 +397,15 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
             else
                 r = (int*)CAnimManager::BlendAnimation(((void*)clump), 0, 0xbe, (float)g_8a24b8);
         }
-        if (h32) *(unsigned short*)(h32 + 0x2e) &= 0xfffe;
-        if (h33) *(unsigned short*)(h33 + 0x2e) &= 0xfffe;
-        if (h34) *(unsigned short*)(h34 + 0x2e) &= 0xfffe;
-        if (h35) *(unsigned short*)(h35 + 0x2e) &= 0xfffe;
+        if (h32) h32->flags &= 0xfffe;
+        if (h33) h33->flags &= 0xfffe;
+        if (h34) h34->flags &= 0xfffe;
+        if (h35) h35->flags &= 0xfffe;
         if (r && *(float*)((char*)r + 0x18) > g_8a2258) {
-            if (h32) SetCurrentTime(h32, 0, 0.0f);
-            if (h33) SetCurrentTime(h33, 0, 0.0f);
-            if (h34) SetCurrentTime(h34, 0, 0.0f);
-            if (h35) SetCurrentTime(h35, 0, 0.0f);
+            if (h32) SetCurrentTime(((char*)h32), 0, 0.0f);
+            if (h33) SetCurrentTime(((char*)h33), 0, 0.0f);
+            if (h34) SetCurrentTime(((char*)h34), 0, 0.0f);
+            if (h35) SetCurrentTime(((char*)h35), 0, 0.0f);
         }
     }
     field_14 = 0.0f;

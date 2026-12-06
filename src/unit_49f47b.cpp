@@ -153,7 +153,7 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
     if (model < 0)
         return 0;
     void* mem = VehicleNew(0x988);
-    char* veh = mem ? (char*)::new (mem) CAutomobile(model, 1, true) : 0;
+    CVehicle* veh = (CVehicle*)(mem ? (char*)::new (mem) CAutomobile(model, 1, true) : 0);
     CVector p;
     p.x = x1;
     p.y = y1;
@@ -161,13 +161,13 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
     char colPoint[0x2c];
     CEntity* hit;
     if (ProcessVerticalLine(&p, -1000.0f, colPoint, &hit, true, false, false, false, true, false, 0))
-        p.z = ((VehHeightFn_49f)(*(void***)veh)[0xd4 / 4])(veh) + *(float*)(colPoint + 8);
+        p.z = ((VehHeightFn_49f)(*(void***)veh)[0xd4 / 4])(((char*)veh)) + *(float*)(colPoint + 8);
     CVector dir;
     dir.x = x2 - x1;
     dir.y = y2 - y1;
     dir.z = 0.0f;
     dir.Normalise();
-    float* m = *(float**)(veh + 0x14);
+    float* m = *(float**)((char*)veh + 0x14);
     m[4] = dir.x;
     m[5] = dir.y;
     m[6] = 0.0f;
@@ -181,15 +181,15 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
     m[13] = p.y;
     m[14] = p.z;
     short count;
-    float radius = *(float*)(((char*)gModelInfos[*(short*)(veh + 0x22)]->m_pColModel) + 0x24);
+    float radius = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24);
     FindObjectsInRange(&p, radius, false, &count, 16, 0, false, true, true, false, false);
     if (count != 0) {
-        ((DeleteFn_49f)(*(void***)veh)[0])(veh, 1);
+        ((DeleteFn_49f)(*(void***)veh)[0])(((char*)veh), 1);
         return 0;
     }
     ((CVehicle*)veh)->ChangeLawEnforcerState(1);
-    WorldAdd(veh);
-    return veh;
+    WorldAdd(((char*)veh));
+    return (char*)veh;
 }
 
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
@@ -2890,7 +2890,7 @@ CStuntJumpPool::~CStuntJumpPool() { Flush(); }
 void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     float* param_2 = &pos->x;
     float* param_3 = &dir->x;
-    int param_1 = (intptr_t)this;
+    CFx* param_1 = this;
     float fVar1;
     bool bVar2;
     float* pfVar3;
@@ -2906,7 +2906,7 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     float local_c;
     int local_8;
 
-    local_8 = param_1;
+    local_8 = (intptr_t)param_1;
     bVar2 = BloodOn();
     if (bVar2) {
         if (((unsigned int)(intptr_t)gCamera.m_matrix) == 0) {
@@ -2939,7 +2939,7 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
                     local_18 = ((fVar1 + fVar1) - (float)1.0) + local_18;
                     ((CFxSystem*)(((unsigned int)(intptr_t)gFx.prt_blood)))->AddParticle((CVector*)(param_2), (CVector*)(&local_20), (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
                     param_4 = param_4 + -1;
-                    param_1 = local_8;
+                    param_1 = (CFx*)local_8;
                 } while (param_4 != 0);
             }
             local_18 = (float)0.5;
@@ -2954,8 +2954,8 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
                         (float)0.10000000149011612) +
                        local_14;
             iVar4 = DraftCall_00853e0c();
-            *(int*)(param_1 + 0x50) = *(int*)(param_1 + 0x50) + 1;
-            uVar5 = *(unsigned int*)(param_1 + 0x50) & 7;
+            param_1->field_50 = param_1->field_50 + 1;
+            uVar5 = *(unsigned int*)((char*)param_1 + 0x50) & 7;
             local_10 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
                         (float)0.10000000149011612) +
                        local_10;

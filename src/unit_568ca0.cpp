@@ -1343,9 +1343,9 @@ void* RwMatrixTranslate(float* m, const float* v, int op);             // 0x826c
 // frame when 0), streamed with flags; the triangle's far edge at 300 m on the side facing the ground
 // 0x56bb20
 void Func_56bb20(float* m, int flags) {
-    char* cam = ((char*)g_bfcd9c);
-    float farDist = *(float*)(cam + 0x84);
-    float wx = *(float*)(cam + 0x68), wy = *(float*)(cam + 0x6c);
+    RwCamera* cam = g_bfcd9c;
+    float farDist = cam->farPlane;
+    float wx = cam->viewWindow.x, wy = cam->viewWindow.y;
     float v[13][3];
     v[0][0] = v[0][1] = v[0][2] = 0.0f;
     v[1][0] = farDist * -wx;
@@ -1366,10 +1366,10 @@ void Func_56bb20(float* m, int flags) {
     else {
         ClearScanCodes();
         gScanCode = 1;
-        cam = ((char*)g_bfcd9c);
+        cam = g_bfcd9c;
     }
     if (!m)
-        m = (float*)(*(char**)(cam + 4) + 0x10);
+        m = (float*)(*(char**)((char*)cam + 4) + 0x10);
     gStreamPos.x = m[12];
     gStreamPos.y = m[13];
     gStreamPos.z = m[14];
@@ -4228,22 +4228,22 @@ void Func_5696b0(int x, int y) {
 
 // 0x56ae40
 int Func_56ae40(CEntity** outEntities, float dist, void* matrix) {
-    char* cam = ((char*)g_bfcd9c);
+    RwCamera* cam = g_bfcd9c;
     CVector pts[13];
     pts[0].x = 0.0f;
     pts[0].y = 0.0f;
     pts[0].z = 0.0f;
-    pts[1].x = -*(float*)(cam + 0x68) * dist;
-    pts[1].y = *(float*)(cam + 0x6c) * dist;
+    pts[1].x = -cam->viewWindow.x * dist;
+    pts[1].y = cam->viewWindow.y * dist;
     pts[1].z = dist;
-    pts[2].x = *(float*)(cam + 0x68) * dist;
-    pts[2].y = *(float*)(cam + 0x6c) * dist;
+    pts[2].x = cam->viewWindow.x * dist;
+    pts[2].y = cam->viewWindow.y * dist;
     pts[2].z = dist;
-    pts[3].x = *(float*)(cam + 0x68) * dist;
-    pts[3].y = -*(float*)(cam + 0x6c) * dist;
+    pts[3].x = cam->viewWindow.x * dist;
+    pts[3].y = -cam->viewWindow.y * dist;
     pts[3].z = dist;
-    pts[4].x = -*(float*)(cam + 0x68) * dist;
-    pts[4].y = -*(float*)(cam + 0x6c) * dist;
+    pts[4].x = -cam->viewWindow.x * dist;
+    pts[4].y = -cam->viewWindow.y * dist;
     pts[4].z = dist;
     memset(&pts[5], 0, 8 * sizeof(CVector));
     if (gScanCode < 0xffff) {
@@ -4251,9 +4251,9 @@ int Func_56ae40(CEntity** outEntities, float dist, void* matrix) {
     } else {
         ClearScanCodes();
         gScanCode = 1;
-        cam = ((char*)g_bfcd9c);
+        cam = g_bfcd9c;
     }
-    void* mat = matrix ? matrix : (void*)(*(char**)(cam + 4) + 0x10);
+    void* mat = matrix ? matrix : (void*)(*(char**)((char*)cam + 4) + 0x10);
     CVector* pos = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
     gStreamPos = *pos;
     gStreamRange = gF_8a2450_568d;

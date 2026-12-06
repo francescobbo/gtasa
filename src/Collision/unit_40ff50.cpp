@@ -2051,55 +2051,55 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
             *(float*)(*(char**)(dA + 0x10) + i * 0x24 + 8) = lineDists[i]; // the disk centre's z from the line distance
         for (int i = 0; i < dA[6]; i++)
             SphereToSpace_417(gColSpheresA_9dfaa8 + i * 0x14, *(char**)(dA + 0x10) + i * 0x24, &gColMatAtoB_9e04f0);
-        char* cp = points + n * 0x2c;
+        CColPoint* cp = (CColPoint*)(points + n * 0x2c);
         for (int i = 0; i < dA[6]; i++) {
             const char* disk = *(char**)(dA + 0x10) + i * 0x24;
             const float* s = (const float*)(gColSpheresA_9dfaa8 + i * 0x14);
             CColPoint* lp = ((CColPoint*)(linePoints + i * 0x2c));
             float* ld = &lineDists[i];
             gColLineHit_9de238[i] = 0;
-            *(float*)(cp + 0x28) = -1.0f;
+            cp->field_28 = -1.0f;
             if (!TestSphereBox(s, (float*)cmB))
                 continue;
             float minD = 1e24f, best = 1e24f;
             bool hit = false;
             for (int j = 0; j < nSphB; j++)
-                if (ProcessSphereSphere_414b00(s, (const float*)((char*)dB->m_pSpheres + gColSphereIdxB_9deca8[j] * 0x14), cp, &minD)) {
+                if (ProcessSphereSphere_414b00(s, (const float*)((char*)dB->m_pSpheres + gColSphereIdxB_9deca8[j] * 0x14), ((char*)cp), &minD)) {
                     CVector p = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, (CVector*)cp);
                     CVector unused;
-                    Multiply3x3_MV(&unused, &gColMatBtoA_9e04a8, (CVector*)(cp + 0x10)); // result unused in the original
+                    Multiply3x3_MV(&unused, &gColMatBtoA_9e04a8, (CVector*)((char*)cp + 0x10)); // result unused in the original
                     float h = DiskHeight_417(disk, p);
                     if (*ld <= h) {
                         gColLineHit_9de238[i] = 1;
                         *ld = h;
                         lp->Assign((CColPoint*)cp);
-                        lp->field_28 = *(float*)(cp + 0x28);
+                        lp->field_28 = cp->field_28;
                         SetSurfaceA_417((char*)lp, disk);
                     }
                     minD = 1e24f;
                 }
             for (int j = 0; j < nBoxB; j++) {
-                if (ProcessSphereBox(s, (char*)dB->m_pBoxes + gColBoxIdxB_9deba8[j] * 0x1c, cp, &minD)) {
+                if (ProcessSphereBox(s, (char*)dB->m_pBoxes + gColBoxIdxB_9deba8[j] * 0x1c, ((char*)cp), &minD)) {
                     CVector p = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, (CVector*)cp);
-                    CVector nrm = *Multiply3x3_MV(&t, &gColMatBtoA_9e04a8, (CVector*)(cp + 0x10));
+                    CVector nrm = *Multiply3x3_MV(&t, &gColMatBtoA_9e04a8, (CVector*)((char*)cp + 0x10));
                     if (((const float*)disk)[2] <= p.z || nrm.z <= 0.5f) {
                         if (best > minD) {
                             best = minD;
-                            SetSurfaceA_417(cp, disk);
+                            SetSurfaceA_417(((char*)cp), disk);
                             hit = true;
                         }
                     } else {
                         float h = DiskHeight_417(disk, p);
                         if (*ld <= h) {
                             if (h - *ld > (float)(((const float*)disk)[3] * 0.35)) {
-                                SetSurfaceA_417(cp, disk);
+                                SetSurfaceA_417(((char*)cp), disk);
                                 best = minD;
                                 hit = true;
                             }
                             gColLineHit_9de238[i] = 1;
                             *ld = h;
                             lp->Assign((CColPoint*)cp);
-                            lp->field_28 = *(float*)(cp + 0x28);
+                            lp->field_28 = cp->field_28;
                             SetSurfaceA_417((char*)lp, disk);
                         }
                     }
@@ -2107,7 +2107,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
                 minD = 1e24f;
             }
             char tcp[0x2c];
-            memcpy(tcp, cp, 0x2c);
+            memcpy(tcp, ((char*)cp), 0x2c);
             for (int j = 0; j < nTriB; j++) {
                 int ti = gColTriIdxB_9de248[j];
                 *(float*)(tcp + 0x28) = -1.0f;
@@ -2121,14 +2121,14 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
                         ((float*)tcp)[5] = ny;
                         ((float*)tcp)[6] = nz;
                     }
-                    if (DiskTriangleHit_4123f0(tcp, &gColMatBtoA_9e04a8, disk, cp, &gColLineHit_9de238[i], ld, (char*)lp))
+                    if (DiskTriangleHit_4123f0(tcp, &gColMatBtoA_9e04a8, disk, ((char*)cp), &gColLineHit_9de238[i], ld, (char*)lp))
                         hit = true;
                 }
             }
             if (hit && n < 31) {
                 n++;
                 *(float*)(points + n * 0x2c + 0x28) = -1.0f;
-                cp = points + n * 0x2c;
+                cp = (CColPoint*)(points + n * 0x2c);
             }
             if (gColLineHit_9de238[i])
                 PointToWorld_417((char*)lp, mB);

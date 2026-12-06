@@ -1579,11 +1579,11 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
                 this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15d, g_8a251c);
             } else {
                 this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15e, g_8a251c);
-                char* ent = (char*)this->m_target;
-                int weapon = *(int*)(ent + 0x5a0 + *(signed char*)(ent + 0x718) * 0x1c);
+                CPed* ent = this->m_target;
+                int weapon = *(int*)((char*)ent + 0x5a0 + *(signed char*)((char*)ent + 0x718) * 0x1c);
                 CDamageCalc calc((CEntity*)ent, g_9158a8, weapon, 3, false);
-                ent = (char*)this->m_target;
-                weapon = *(int*)(ent + 0x5a0 + *(signed char*)(ent + 0x718) * 0x1c);
+                ent = this->m_target;
+                weapon = *(int*)((char*)ent + 0x5a0 + *(signed char*)((char*)ent + 0x718) * 0x1c);
                 CEventDamage ev((CEntity*)ent, gTimeMs, weapon, 3, 0, false, (arg2->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(arg2)) {
                     calc.Func_4bdb30((CEntity*)arg2, &ev.response, true);

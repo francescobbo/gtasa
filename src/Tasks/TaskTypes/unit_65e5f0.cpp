@@ -485,26 +485,26 @@ void JoinCarWithRoadSystem(void* veh); // 0x4314d0
 // the driving style; its +0x428 bit 0x10 set unless +0x42d bit 2
 // 0x6603b0
 void CTaskComplexCarDriveWander::SetUpCar() {
-    char* v = (char*)m_Veh;
-    m_OriginalDrivingStyle = v[0x3b9];
-    field_1e = v[0x3ba];
-    field_1f = v[0x3d0];
+    CVehicle* v = m_Veh;
+    m_OriginalDrivingStyle = ((char*)v)[0x3b9];
+    field_1e = ((char*)v)[0x3ba];
+    field_1f = ((char*)v)[0x3d0];
     m_bIsCarSetUp = 1;
     if (!g_9e0c02) {
-        JoinCarWithRoadSystem(v);
-        v = (char*)m_Veh;
-        v[0x36] = (v[0x36] & 7) | 0x18;
+        JoinCarWithRoadSystem(((char*)v));
+        v = m_Veh;
+        ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x18;
         ((char*)m_Veh)[0x3ba] = 1;
         ((char*)m_Veh)[0x3d0] = (char)(int)m_CruiseSpeed;
-        v = (char*)m_Veh;
-        *(float*)(v + 0x3c8) = (float)*(unsigned char*)(v + 0x3d0);
+        v = m_Veh;
+        v->m_autoPilot.m_speed = (float)v->m_autoPilot.m_nCruiseSpeed;
         ((char*)m_Veh)[0x3b9] = (char)m_CarDrivingStyle;
     }
-    v = (char*)m_Veh;
-    if (!(v[0x42d] & 2))
-        v[0x428] |= 0x10;
+    v = m_Veh;
+    if (!(((char*)v)[0x42d] & 2))
+        ((char*)v)[0x428] |= 0x10;
     else
-        v[0x428] &= ~0x10;
+        ((char*)v)[0x428] &= ~0x10;
     m_Veh->m_autoPilot.m_nTimeToStartMission = gTimeMs; // +0x3ac
 }
 

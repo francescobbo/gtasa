@@ -224,36 +224,36 @@ unsigned int FurnitureGroup_c::GetRandomId(int param_2, unsigned int param_3) {
 // 0x5a6670
 unsigned int FurnitureManager_c::GetFurniture(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
     FurnitureManager_c* param_1 = this;
-    int iVar1;
+    FurnitureSubGroup_c* iVar1;
     unsigned int uVar2;
 
-    iVar1 = *(int*)((char*)param_1 + param_2 * 0xc);
+    iVar1 = (FurnitureSubGroup_c*)*(int*)((char*)param_1 + param_2 * 0xc);
     while (true) {
         if (iVar1 == 0) {
             return 0;
         }
-        if (*(int*)(iVar1 + 8) == param_3) break;
-        iVar1 = *(int*)(iVar1 + 4);
+        if (iVar1->m_SubGroupId == param_3) break;
+        iVar1 = (FurnitureSubGroup_c*)*(int*)((char*)iVar1 + 4);
     }
-    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->GetFurniture((short)((short)param_4), (unsigned char)((unsigned char)param_5));
+    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)((intptr_t)iVar1))->GetFurniture((short)((short)param_4), (unsigned char)((unsigned char)param_5));
     return uVar2;
 }
 
 // 0x5a66b0
 unsigned int FurnitureManager_c::GetRandomId(int param_2, int param_3, unsigned int param_4) {
     FurnitureManager_c* param_1 = this;
-    int iVar1;
+    FurnitureSubGroup_c* iVar1;
     unsigned int uVar2;
 
-    iVar1 = *(int*)((char*)param_1 + param_2 * 0xc);
+    iVar1 = (FurnitureSubGroup_c*)*(int*)((char*)param_1 + param_2 * 0xc);
     while (true) {
         if (iVar1 == 0) {
             return 0xffffffff;
         }
-        if (*(int*)(iVar1 + 8) == param_3) break;
-        iVar1 = *(int*)(iVar1 + 4);
+        if (iVar1->m_SubGroupId == param_3) break;
+        iVar1 = (FurnitureSubGroup_c*)*(int*)((char*)iVar1 + 4);
     }
-    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->GetRandomId((unsigned char)((unsigned char)param_4));
+    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)((intptr_t)iVar1))->GetRandomId((unsigned char)((unsigned char)param_4));
     return uVar2;
 }
 
@@ -353,7 +353,7 @@ int Interior_c::IsPtInside(float* p, float e0, float e1, float e2) {
 // 0x5a6970
 void Interior_c::CalcMatrix(CVector* translation) {
     unsigned int* puVar1;
-    unsigned int uVar2;
+    CEntity* uVar2;
     float axis[3] = {0.0f, 0.0f, 1.0f}; // the z axis
 
     // identity, in the original's store order
@@ -373,8 +373,8 @@ void Interior_c::CalcMatrix(CVector* translation) {
     m_matrix.pos.x = 0.0f;
     RwMatrixRotate((uintptr_t)(puVar1), axis, this->m_box->m_rot, (unsigned int)(0));
     RwMatrixTranslate((float*)(puVar1), (float*)translation, (int)(2));
-    uVar2 = (uintptr_t)this->m_pGroup->GetEntity();
-    int frame = *(int*)(uVar2 + 0x18);
+    uVar2 = this->m_pGroup->GetEntity();
+    int frame = *(int*)((char*)uVar2 + 0x18);
     if (frame != 0) {
         RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)(*(int*)(frame + 4) + 0x10));
         return;
@@ -385,14 +385,14 @@ void Interior_c::CalcMatrix(CVector* translation) {
 // 0x5a7080
 void Interior_c::GetTileCentre(float param_2, float param_3, float* param_4) {
     Interior_c* param_1 = this;
-    int iVar1;
+    tEffectInterior* iVar1;
     float fVar2;
 
-    iVar1 = (intptr_t)this->m_box;
+    iVar1 = this->m_box;
     fVar2 = (float)0.5;
-    *param_4 = param_2 + (float)(int)-(unsigned int)*(unsigned char*)(iVar1 + 2) * fVar2 + fVar2;
-    param_4[1] = (float)(int)-(unsigned int)*(unsigned char*)(iVar1 + 3) * fVar2 + param_3 + fVar2;
-    param_4[2] = fVar2 * (float)(int)-(unsigned int)*(unsigned char*)(iVar1 + 4);
+    *param_4 = param_2 + (float)(int)-(unsigned int)iVar1->m_width * fVar2 + fVar2;
+    param_4[1] = (float)(int)-(unsigned int)iVar1->m_depth * fVar2 + param_3 + fVar2;
+    param_4[2] = fVar2 * (float)(int)-(unsigned int)iVar1->m_height;
     RwV3dTransformPoints((uintptr_t)(param_4), (uintptr_t)(param_4), (unsigned int)(1), (unsigned int)((intptr_t)param_1 + 0x18));
     return;
 }
@@ -426,34 +426,34 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
     Interior_c* param_1 = this;
     int iVar1;
     char cVar2;
-    int iVar3;
+    tEffectInterior* iVar3;
     char* pcVar4;
     float local_10;
     float local_c;
     float local_8;
 
     if ((this->field_40c < '\x10') &&
-        (((((iVar3 = (intptr_t)this->m_box, param_2 < (int)(unsigned int)*(unsigned char*)(iVar3 + 2) &&
-                                                (param_3 < (int)(unsigned int)*(unsigned char*)(iVar3 + 3))) &&
+        (((((iVar3 = this->m_box, param_2 < (int)(unsigned int)iVar3->m_width &&
+                                                (param_3 < (int)(unsigned int)iVar3->m_depth)) &&
             (-1 < param_2)) &&
            ((-1 < param_3 &&
              (iVar1 = param_3 + param_2 * 0x1e, *(char*)(iVar1 + 0x68 + (char*)param_1) == '\x03')))) ||
-          ((((param_2 < (int)(unsigned int)*(unsigned char*)(iVar3 + 2) &&
-              ((param_3 < (int)(unsigned int)*(unsigned char*)(iVar3 + 3) && (-1 < param_2)))) &&
+          ((((param_2 < (int)(unsigned int)iVar3->m_width &&
+              ((param_3 < (int)(unsigned int)iVar3->m_depth && (-1 < param_2)))) &&
              (-1 < param_3)) &&
             (iVar1 = param_3 + param_2 * 0x1e, *(char*)(iVar1 + 0x68 + (char*)param_1) == '\a')))))) {
         pcVar4 = (char*)(iVar1 + 0x68 + (char*)param_1);
         local_8 = (float)g_8a1dd0;
-        local_10 = (float)param_2 + param_4 + (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 2) * local_8 +
+        local_10 = (float)param_2 + param_4 + (float)(int)-(unsigned int)iVar3->m_width * local_8 +
                    local_8;
-        local_c = (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 3) * local_8 + (float)param_3 + param_5 + local_8;
-        local_8 = local_8 * (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 4);
+        local_c = (float)(int)-(unsigned int)iVar3->m_depth * local_8 + (float)param_3 + param_5 + local_8;
+        local_8 = local_8 * (float)(int)-(unsigned int)iVar3->m_height;
         RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)((intptr_t)param_1 + 0x18));
         cVar2 = this->field_40c;
         *(float*)((char*)param_1 + 0x414 + cVar2 * 0x10) = local_10;
-        iVar3 = (intptr_t)param_1 + 0x414 + cVar2 * 0x10;
-        *(float*)(iVar3 + 4) = local_c;
-        *(float*)(iVar3 + 8) = local_8;
+        iVar3 = (tEffectInterior*)((intptr_t)param_1 + 0x414 + cVar2 * 0x10);
+        *(float*)((char*)iVar3 + 4) = local_c;
+        *(float*)((char*)iVar3 + 8) = local_8;
         *(char*)((char*)param_1 + (this->field_40c + 0x41) * 0x10) = (char)param_2;
         *(char*)((char*)param_1 + 0x411 + this->field_40c * 0x10) = (char)param_3;
         if (((param_2 + 1 <= (int)(unsigned int)this->m_box->m_width) &&
@@ -513,10 +513,10 @@ int FurnitureGroup_c::Init() { return 1; }
 
 // 0x5a6530
 void FurnitureGroup_c::Exit() {
-    int iVar1;
+    CListLink* iVar1;
 
-    for (iVar1 = (intptr_t)m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
-        ((CList*)((void*)(iVar1 + 0xc)))->Func_4b03c0();
+    for (iVar1 = m_list.head; iVar1 != 0; iVar1 = (CListLink*)*(int*)((char*)iVar1 + 4)) {
+        ((CList*)((void*)((char*)iVar1 + 0xc)))->Func_4b03c0();
     }
     m_list.Func_4b03c0();
     return;
@@ -579,7 +579,7 @@ void FurnitureManager_c::Exit() {
     int iVar2 = 9;
     m_freeList.Func_4b03c0();
     do {
-        for (int iVar1 = (intptr_t)param_1->m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
+        for (CListLink* iVar1 = param_1->m_list.head; iVar1 != 0; iVar1 = (CListLink*)*(int*)((char*)iVar1 + 4)) {
             ((CList*)((char*)iVar1 + 0xc))->Func_4b03c0();
         }
         param_1->m_list.Func_4b03c0();

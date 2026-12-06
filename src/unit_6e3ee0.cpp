@@ -328,17 +328,17 @@ CVector GetBikeFramePosition(char* frame, char* root) {
 
 // 0x6e7210
 void CBike::SetupSuspensionLines() {
-    char* model = ((char*)gModelInfos[m_modelIndex]);
-    CColModel* col = *(CColModel**)(model + 0x14);
-    char* data = (char*)col->m_pColData;
-    CColLine* lines = *(CColLine**)(data + 0x10);
+    CBaseModelInfo* model = gModelInfos[m_modelIndex];
+    CColModel* col = model->m_pColModel;
+    CColData* data = col->m_pColData;
+    CColLine* lines = *(CColLine**)((char*)data + 0x10);
     char* root = (char*)this->m_rwObject->parent;
     char* handling = (char*)m_pHandlingData;
     bool firstSetup = lines[1].start.z == 99999.99f;
     bool buildLines = lines[0].start.z == 99999.99f;
     for (int i = 0; i < 4; ++i) {
         int wheel = i / 2;
-        float wheelSize = *(float*)(model + 0x40 + wheel * 4);
+        float wheelSize = *(float*)((char*)model + 0x40 + wheel * 4);
         CVector point;
         if (buildLines) {
             char* frame = (char*)m_aBikeNodes[4 + wheel];
@@ -375,11 +375,11 @@ void CBike::SetupSuspensionLines() {
         this->m_fForkYOffset = fork.y;
         this->m_fForkZOffset = fork.z;
     }
-    float height = (float)(*(float*)(model + 0x40) * 0.5 +
+    float height = (float)(*(float*)((char*)model + 0x40) * 0.5 +
                            (1.0 - 1.0 / (*(float*)(handling + 0xac) * 4.0)) * this->m_springLength[0] - lines[0].start.z);
     this->m_fHeightAboveRoad = height;
     for (int i = 0; i < 2; ++i)
-        m_aWheelSuspensionHeights[i] = (float)(*(float*)(model + 0x40 + i * 4) * 0.5 - height);
+        m_aWheelSuspensionHeights[i] = (float)(*(float*)((char*)model + 0x40 + i * 4) * 0.5 - height);
     if (lines[0].end.z < col->m_vecMin.z)
         col->m_vecMin.z = lines[0].end.z;
     float minLength = sqrtf(col->m_vecMin.z * col->m_vecMin.z + col->m_vecMin.x * col->m_vecMin.x +
@@ -391,7 +391,7 @@ void CBike::SetupSuspensionLines() {
         col->m_boundSphereRadius = radius;
     if ((*(unsigned*)(handling + 0xcc) & 0x40000000) && firstSetup) {
         float clearance = (float)(0.25 - height);
-        char* spheres = *(char**)(data + 8);
+        char* spheres = *(char**)((char*)data + 8);
         for (int i = 0; i < *(short*)data; ++i) {
             char* sphere = spheres + 0x14 * i;
             float& z = *(float*)(sphere + 8);
@@ -609,7 +609,7 @@ extern float gRiderSteerLimit;              // 0x8bc730
 
 // 0x6e5090
 void CBike::DoBurstAndSoftGroundRatios() {
-    const char* model = ((char*)gModelInfos[m_modelIndex]);
+    CBaseModelInfo* model = gModelInfos[m_modelIndex];
     const CVector& forward = m_matrix->up;
     float speed = fabsf(m_moveSpeed[0] * forward.x + m_moveSpeed[1] * forward.y + m_moveSpeed[2] * forward.z);
     float* ratio = m_suspensionCompression;
@@ -639,7 +639,7 @@ void CBike::DoBurstAndSoftGroundRatios() {
             }
         } else if ((ratio[first] < 1.0f && contactSurface[first * 0x2c] == 0xb2) ||
                    (ratio[second] < 1.0f && contactSurface[second * 0x2c] == 0xb2)) {
-            float circumferenceScale = (float)(1.5 / (*(const float*)(model + 0x40 + wheel * 4) * 0.5));
+            float circumferenceScale = (float)(1.5 / (*(const float*)((const char*)model + 0x40 + wheel * 4) * 0.5));
             if (speed > gRiderSteerLimit)
                 circumferenceScale = (float)(speed / (double)0.3f * circumferenceScale);
             float phase = spinAngle[wheel] / circumferenceScale;
@@ -831,7 +831,7 @@ static __forceinline float BikeMagSqr_Get(const CVector& v) {
 // 0x6e7b10
 void CBike::ProcessControl() {
     char* collisionData = *(char**)(GetColModel() + 0x2c);
-    char* model = ((char*)gModelInfos[m_modelIndex]);
+    CBaseModelInfo* model = gModelInfos[m_modelIndex];
     int flags = 0;
     CVector sharedVecA;
     CVector sharedVecB;
@@ -1059,10 +1059,10 @@ void CBike::ProcessControl() {
         float savedResistance = m_airResistance;
         if ((m_typeStatus & 0xf8) == 0 && m_driver) {
             CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
-            void* rw = m_driver->m_rwObject;
-            const char* animation = (const char*)GetAssociation((char*)rw, 0xc7);
-            if (animation && IdBike(*(const float*)(animation + 0x18)) > 0.5f) {
-                if (IdBike(*(const float*)(animation + 0x20)) > (double)0.06f && IdBike(*(const float*)(animation + 0x20)) < 0.14f) {
+            RwObject* rw = m_driver->m_rwObject;
+            CAnimBlendAssociation* animation = GetAssociation((char*)rw, 0xc7);
+            if (animation && IdBike(*(const float*)((const char*)animation + 0x18)) > 0.5f) {
+                if (IdBike(*(const float*)((const char*)animation + 0x20)) > (double)0.06f && IdBike(*(const float*)((const char*)animation + 0x20)) < 0.14f) {
                     bool DoExtraAirResistanceForPlayer(); // 0x7608f0
                     if (DoExtraAirResistanceForPlayer())
                         m_airResistance = (float)(m_airResistance * (double)0.85f);
@@ -1266,7 +1266,7 @@ void CBike::ProcessControl() {
         const float& kq27 = m_turnMass; // matching only: dead reference, shifts the compiler's symbol keys
         axles[0].x = 0.0f;
         axles[0].y = lines[0].start.y;
-        float wheelDiameter = *(float*)(model + 0x40);
+        float wheelDiameter = *(float*)((char*)model + 0x40);
         axles[0].z = (float)(lines[0].start.z - m_suspensionCompression[frontLine] * m_springLength[0] -
                              0.5 * wheelDiameter);
         CMatrix* matrix = m_matrix;
@@ -1277,7 +1277,7 @@ void CBike::ProcessControl() {
         const unsigned char rearLine = m_suspensionCompression[2] < m_suspensionCompression[3] ? 2 : 3;
         axles[1].x = 0.0f;
         axles[1].y = lines[3].start.y;
-        float rearWheelDiameter = *(float*)(model + 0x44);
+        float rearWheelDiameter = *(float*)((char*)model + 0x44);
         axles[1].z = (float)(lines[2].start.z - m_suspensionCompression[rearLine] * m_springLength[2] -
                              0.5 * rearWheelDiameter);
         matrix = m_matrix;
@@ -1533,9 +1533,9 @@ void CBike::ProcessControl() {
         float adjustment = 0.0f;
         if (m_driver) {
             CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
-            const char* animation = (const char*)GetAssociation((char*)m_driver->m_rwObject, 0xc3);
+            CAnimBlendAssociation* animation = GetAssociation((char*)m_driver->m_rwObject, 0xc3);
             if (animation)
-                adjustment = (float)(IdBike(*(const float*)(animation + 0x18)) * (double)(PI / 18.0f));
+                adjustment = (float)(IdBike(*(const float*)((const char*)animation + 0x18)) * (double)(PI / 18.0f));
         }
         if (horizontalForce) {
             m_groundNormal = CBikeVectorC(0.0f, 0.0f, 1.0f);
@@ -1620,8 +1620,8 @@ commonTail:
         if (m_nVehicleSubType != 10) {
             RwMatrix_fx* parent = m_rwObject ? (RwMatrix_fx*)(*(char**)((char*)m_rwObject + 4) + 0x10) : 0;
             if (!fire && parent) {
-                char* mi = ((char*)gModelInfos[m_modelIndex]);
-                const char* modelData = *(char**)(mi + 0x5c);
+                CBaseModelInfo* mi = gModelInfos[m_modelIndex];
+                const char* modelData = *(char**)((char*)mi + 0x5c);
                 CVector offset = *(const CVector*)(modelData + 0x54);
                 fire = gFxManager.CreateFxSystemByName("fire_bike", &offset, parent, false);
                 if (fire) {
@@ -1999,10 +1999,10 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
                     ((char*)v)[0x614] |= 0x80;
             }
         } else if (car) {
-            char* c = (char*)car;
+            CVehicle* c = car;
             float upZ = car->m_matrix->up.z;
-            if (!(0.0f < *(float*)(c + 0x7f4)) && !(0.0f < *(float*)(c + 0x7f8)) && 0.0f < upZ &&
-                (0.0f < *(float*)(c + 0x7fc) || 0.0f < *(float*)(c + 0x800))) {
+            if (!(0.0f < *(float*)((char*)c + 0x7f4)) && !(0.0f < *(float*)((char*)c + 0x7f8)) && 0.0f < upZ &&
+                (0.0f < *(float*)((char*)c + 0x7fc) || 0.0f < *(float*)((char*)c + 0x800))) {
                 pitchError = bikeHandling[11] - upZ;
                 wheelie = true;
             }
@@ -2142,9 +2142,9 @@ void CBike::Func_6e6780(CPed* ped) {
     CMatrix frame;
     frame.m_attached = 0;
     frame.m_ownsAttached = 0;
-    char* rwFrame = (char*)m_aBikeNodes[1];
+    RwFrame* rwFrame = m_aBikeNodes[1];
     if (rwFrame) {
-        frame.Attach((float*)(rwFrame + 0x10), false);
+        frame.Attach((float*)((char*)rwFrame + 0x10), false);
         handlebar.Func_5b1e10(((CEntity*)this)->m_matrix);
         handlebar = handlebar * frame;
         void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
@@ -2192,7 +2192,7 @@ void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
 
 // 0x6e71a0
 void CBike::SetModelIndex(int param_2) {
-    int param_1 = (intptr_t)this;
+    CBike* param_1 = this;
     CVehicle::SetModelIndex((int)(param_2));
     this->m_aBikeNodes[0] = 0;
     this->m_aBikeNodes[1] = 0;
@@ -2204,7 +2204,7 @@ void CBike::SetModelIndex(int param_2) {
     this->m_aBikeNodes[7] = 0;
     this->m_aBikeNodes[8] = 0;
     this->m_aBikeNodes[9] = 0;
-    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)(param_1 + 0x5a0)));
+    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)((intptr_t)param_1 + 0x5a0)));
     return;
 }
 
@@ -2217,7 +2217,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     unsigned int* param_2 = (unsigned int*)a0;
     int param_1 = (intptr_t)this;
     int iVar1;
-    int iVar2;
+    RwFrame* iVar2;
     unsigned short* puVar3;
     unsigned int* puVar4;
     int iVar5;
@@ -2248,39 +2248,39 @@ bool CBike::SetUpWheelColModel(int a0) {
     param_2[3] = puVar4[3];
     param_2[4] = puVar4[4];
     param_2[5] = puVar4[5];
-    iVar2 = (intptr_t)this->m_aBikeNodes[4];
-    puVar6 = (unsigned int*)(iVar2 + 0x10);
+    iVar2 = this->m_aBikeNodes[4];
+    puVar6 = (unsigned int*)((char*)iVar2 + 0x10);
     puVar7 = local_5c;
     for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {
         *puVar7 = *puVar6;
         puVar6 = puVar6 + 1;
         puVar7 = puVar7 + 1;
     }
-    iVar2 = *(int*)(iVar2 + 4);
+    iVar2 = (RwFrame*)*(int*)((char*)iVar2 + 4);
     do {
         if (iVar2 == 0) break;
-        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)(iVar2 + 0x10), (int)(2));
-        iVar2 = *(int*)(iVar2 + 4);
-    } while (iVar2 != local_8);
+        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)((char*)iVar2 + 0x10), (int)(2));
+        iVar2 = (RwFrame*)*(int*)((char*)iVar2 + 4);
+    } while ((intptr_t)iVar2 != local_8);
     local_1c = local_2c;
     local_18 = local_28;
     local_10 = *(float*)(iVar1 + 0x40) * (float)g_8a1dd0;
     local_14 = local_24;
     ((CColSphere*)(*(unsigned int**)(local_c + 4)))->Set_41aa80(local_10, *(CVector*)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xd), (unsigned char)(0xff));
-    iVar2 = (intptr_t)this->m_aBikeNodes[5];
-    puVar6 = (unsigned int*)(iVar2 + 0x10);
+    iVar2 = this->m_aBikeNodes[5];
+    puVar6 = (unsigned int*)((char*)iVar2 + 0x10);
     puVar7 = local_5c;
     for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {
         *puVar7 = *puVar6;
         puVar6 = puVar6 + 1;
         puVar7 = puVar7 + 1;
     }
-    iVar2 = *(int*)(iVar2 + 4);
+    iVar2 = (RwFrame*)*(int*)((char*)iVar2 + 4);
     do {
         if (iVar2 == 0) break;
-        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)(iVar2 + 0x10), (int)(2));
-        iVar2 = *(int*)(iVar2 + 4);
-    } while (iVar2 != local_8);
+        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)((char*)iVar2 + 0x10), (int)(2));
+        iVar2 = (RwFrame*)*(int*)((char*)iVar2 + 4);
+    } while ((intptr_t)iVar2 != local_8);
     puVar3 = local_c;
     local_1c = local_2c;
     local_18 = local_28;

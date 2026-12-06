@@ -343,18 +343,18 @@ LAB_00465da0:
                     *(float*)(*(int*)(obj + 0x14) + 0x34) = *(float*)&local_38;
                     *(float*)(*(int*)(obj + 0x14) + 0x38) = *(float*)&local_34;
                 }
-                int iVar8 = *(int*)(obj + 0x14);
+                CMatrix* iVar8 = (CMatrix*)*(int*)(obj + 0x14);
                 if (iVar8 == 0) {
                     *(float*)(obj + 0x10) = gDraft_8a3410;
                 } else {
-                    float local_4c = *(float*)(iVar8 + 0x30);
-                    float local_48 = *(float*)(iVar8 + 0x34);
-                    float local_44 = *(float*)(iVar8 + 0x38);
+                    float local_4c = iVar8->pos.x;
+                    float local_48 = iVar8->pos.y;
+                    float local_44 = iVar8->pos.z;
                     ((CMatrix*)iVar8)->SetRotateXYZ(0.0f, 0.0f, gDraft_8a3410);
-                    iVar8 = *(int*)(obj + 0x14);
-                    *(float*)(iVar8 + 0x30) = local_4c + *(float*)(iVar8 + 0x30);
-                    *(float*)(iVar8 + 0x34) = local_48 + *(float*)(iVar8 + 0x34);
-                    *(float*)(iVar8 + 0x38) = *(float*)(iVar8 + 0x38) + local_44;
+                    iVar8 = (CMatrix*)*(int*)(obj + 0x14);
+                    iVar8->pos.x = local_4c + iVar8->pos.x;
+                    iVar8->pos.y = local_48 + iVar8->pos.y;
+                    iVar8->pos.z = iVar8->pos.z + local_44;
                 }
                 if (param_3 == 6) {
                     *(unsigned char*)(obj + 0x79c) = 1;
@@ -390,21 +390,21 @@ LAB_00465da0:
                     float fa = (float)uVar2 * g_8a1cf8;
                     int iVar7 = (int)(fa * g_8a2228);
                     int iVar9 = (param_3 - 7) * 0x10;
-                    int iVar8b = *(int*)(gDraft_c960f4 + iVar9);
+                    CWeaponInfo* iVar8b = (CWeaponInfo*)*(int*)(gDraft_c960f4 + iVar9);
                     if (iVar8b == 0) {
-                        iVar8b = *(int*)(gDraft_c960f0 + iVar9);
+                        iVar8b = (CWeaponInfo*)*(int*)(gDraft_c960f0 + iVar9);
                         if (iVar8b == 0 || iVar7 < 0x32) {
-                            iVar8b = g_c960ec[param_3 - 7][0];
+                            iVar8b = (CWeaponInfo*)g_c960ec[param_3 - 7][0];
                         }
                     } else if (iVar7 < 0x21) {
-                        iVar8b = g_c960ec[param_3 - 7][0];
+                        iVar8b = (CWeaponInfo*)g_c960ec[param_3 - 7][0];
                     } else if (iVar7 < 0x42) {
-                        iVar8b = *(int*)(gDraft_c960f0 + iVar9);
+                        iVar8b = (CWeaponInfo*)*(int*)(gDraft_c960f0 + iVar9);
                     }
                     if (iVar8b != 0) {
-                        ((CPed*)obj)->SetPendingWeapon(iVar8b, 0x61a9);
-                        iVar8b = (intptr_t)GetWeaponInfo_7771e0(iVar8b, 1);
-                        ((CPed*)obj)->SetCurrentWeaponSlot(*(unsigned int*)(iVar8b + 0x14));
+                        ((CPed*)obj)->SetPendingWeapon(((intptr_t)iVar8b), 0x61a9);
+                        iVar8b = GetWeaponInfo_7771e0(((intptr_t)iVar8b), 1);
+                        ((CPed*)obj)->SetCurrentWeaponSlot(*(unsigned int*)((char*)iVar8b + 0x14));
                     }
                 }
                 WorldAdd(obj);

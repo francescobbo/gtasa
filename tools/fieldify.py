@@ -5,6 +5,7 @@
     AF(float, 0x4b0)                    ->  this->m_fSteerAngle          (accessor macros: the call is replaced)
     *(int*)((intptr_t)veh + 0x10)       ->  veh->m_nFlags
     *(short*)((char*)p + 0x10)          ->  (*(short*)&p->m_nFlags)      (field there, other type: offset named)
+    (CDoor*)((char*)veh + 0x5b0)        ->  &veh->m_doors[0]             (the address form: only when the field is a T)
 
 Why: an offset is right for one layout only. A named field is right for every layout (the macOS port's
 64-bit one too), and it is the decomp's own goal. For 32-bit MSVC both spellings are the same lvalue, so the
@@ -276,6 +277,11 @@ def match_deref(u):
         return None  # not a dereference
     if not is_cast(inner):
         return None
+    return match_cast(inner)
+
+
+def match_cast(inner):
+    """inner: a cast to T* of `B + K`. ((cast T*), X, record, K), (None, reason) or None."""
     add = strip(operand(inner))
     if add is None or add.kind != K.BINARY_OPERATOR:
         return None
@@ -443,6 +449,7 @@ def scan_unit(path):
         if c is not None and c.kind == K.DECL_REF_EXPR and c.referenced is not None:
             MODIFIED.add(dkey(c.referenced))
 
+    casts = []  # (cast, its parents): the address form `(T*)((char*)p + K)` -> `&p->field`
     pending = []  # (unary operator, its parents): matched after the walk, when MODIFIED is complete
 
     def walk(c, parents, depth):
@@ -471,6 +478,8 @@ def scan_unit(path):
                          or not re.match(r"[-+!~*&(]", txt)):  # not an operator at the start: a macro, be careful
                 mark(kids[0])
             pending.append((c, parents))
+        elif kind == K.CSTYLE_CAST_EXPR or kind == K.CXX_REINTERPRET_CAST_EXPR:
+            casts.append((c, parents))
         elif kind == K.VAR_DECL and canon(c.type).kind in (ci.TypeKind.LVALUEREFERENCE,):
             for k in kids:
                 if k.kind.is_expression():
@@ -481,14 +490,28 @@ def scan_unit(path):
                 walk(k, below, depth + 1)
 
     def visit_pending():
+        done = set()
         for c, parents in pending:
             m = match_deref(c)
             if m is not None:
                 sites.append(site(c, m, parents))
+                e = strip(list(c.get_children())[0]).extent
+                done.add((e.start.offset, e.end.offset))
             else:
                 r = retyped(c)
                 if r is not None:
                     sites.append(r)
+        for c, parents in casts:
+            e = c.extent
+            if (e.start.offset, e.end.offset) in done or canon(c.type).kind != ci.TypeKind.POINTER:
+                continue
+            pt = canon(c.type.get_pointee())
+            if pt.kind in (ci.TypeKind.VOID, ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U, ci.TypeKind.SCHAR,
+                           ci.TypeKind.UCHAR, ci.TypeKind.FUNCTIONPROTO) or pt.get_size() <= 0:
+                continue  # not a typed view
+            m = match_cast(c)
+            if m is not None and m[0] is not None:
+                sites.append(site(c, m, parents, addr=True))
 
     def retyped(u):
         """`*(T*)&p->field` where T is a pointer and the field is not (left by --apply's retype form, or
@@ -530,7 +553,7 @@ def scan_unit(path):
                 "old": text_of(fname)[e.start.offset:e.end.offset],
                 "field": f"{owner}::{field.spelling}{arr}" if field is not None else "?"}
 
-    def site(u, m, parents):
+    def site(u, m, parents, addr=False):
         e = u.extent
         fname = rpath(e.start.file.name) if e.start.file else path
         d = {"file": fname, "line": e.start.line, "start": e.start.offset, "end": e.end.offset}
@@ -557,6 +580,12 @@ def scan_unit(path):
         src = text_of(fname)
         whole = src[e.start.offset:e.end.offset]
         macro = not whole.lstrip("(").startswith("*")
+        if addr:
+            d["addr"] = True
+            if not re.match(r"\(\s*(const\s+)?[A-Za-z_]", whole) or not whole.rstrip().endswith(")"):
+                d["reason"] = "macro-nested"
+                return d
+            macro = False
         if macro:
             name = re.match(r"[A-Za-z_]\w*", whole)
             if not name or name.group(0) not in accessors or not whole.rstrip().endswith(")"):
@@ -595,7 +624,12 @@ def scan_unit(path):
             return d
         tt = cast.type.get_pointee()
         same = canon(tt).spelling == canon(how).spelling if not isinstance(how, str) else False
-        if same:
+        if addr and not same:
+            d["reason"] = "addr-other-type"  # `(T*)((char*)p + K)` and the field at K is not a T
+            return d
+        if addr:
+            new = f"&{xt}->{path_s}"
+        elif same:
             new = f"{xt}->{path_s}"
         else:
             new = f"(*({tt.spelling}*)&{xt}->{path_s})"

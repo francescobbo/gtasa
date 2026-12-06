@@ -345,9 +345,9 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     CTaskManager* tm = pped->m_intelligence->GetTaskManager();
     char* t;
     if ((t = (char*)tm->FindTaskByTypeInSlot(4, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(3, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(1, 1000)) || (t = (char*)tm->FindTaskByTypeInSlot(2, 1000))) {
-        char* other = *(char**)(t + 0x10);
+        CPed* other = (CPed*)*(char**)(t + 0x10);
         if (other) {
-            char* oe = *(char**)(other + 0x584);
+            char* oe = *(char**)((char*)other + 0x584);
             CEntity* me = pped->m_pContactEntity;
             if (oe && me && oe[0x2f] != ((char*)me)[0x2f]) {
                 CEventAreaCodes ev((CPed*)other);

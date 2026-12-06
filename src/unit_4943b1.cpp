@@ -1276,22 +1276,22 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CPed* leader = (CPed*)(char*)grp->membership.GetLeader();
             if (!leader)
                 return 0;
-            char* veh = 0;
+            CVehicle* veh = (CVehicle*)0;
             if (leader->m_nPedFlags & 0x100)
-                veh = (((char*)leader->m_pVehicle));
+                veh = leader->m_pVehicle;
             if (!veh) {
                 CTask* tk = leader->m_intelligence->Func_61d280(0x2bd);
                 if (!tk)
                     return 0;
-                veh = *(char**)((char*)tk + 0xc);
+                veh = (CVehicle*)*(char**)((char*)tk + 0xc);
                 if (!veh)
                     return 0;
             }
-            int seats = *(unsigned char*)(veh + 0x488);
+            int seats = veh->m_nMaxPassengers;
             int s = 0;
             if (seats <= 0)
                 return 0;
-            while (*(int*)(veh + 0x464 + s * 4)) {
+            while (*(int*)((char*)veh + 0x464 + s * 4)) {
                 if (++s >= seats)
                     return 0; // no free seat
             }

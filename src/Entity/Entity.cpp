@@ -113,8 +113,8 @@ static inline bool IsKind12_5426(char* mi) {
 // model with 2d effects that are not plain lights
 // 0x5424d0
 bool CEntity::HasPreRenderEffects() {
-    char* mi = ((char*)gModelInfos[m_modelIndex]);
-    if (IsKind12_5426(mi) || (*(short*)(mi + 0x12) & 0x7800) == 0x4800 || m_modelIndex == g_93fe20 ||
+    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
+    if (IsKind12_5426(((char*)mi)) || (*(short*)((char*)mi + 0x12) & 0x7800) == 0x4800 || m_modelIndex == g_93fe20 ||
         m_modelIndex == g_93fe24 || m_modelIndex == g_93fe28 || m_modelIndex == g_93fe2c ||
         m_modelIndex == g_93fe34 || m_modelIndex == 0x159 || m_modelIndex == 0x156 || m_modelIndex == 0x158 ||
         m_modelIndex == g_93fec0 || m_modelIndex == gMI_93ff68_545 || m_modelIndex == g_93ffa4 ||
@@ -124,7 +124,7 @@ bool CEntity::HasPreRenderEffects() {
         m_modelIndex == g_93fda0 || m_modelIndex == g_93fda4 || m_modelIndex == g_93fda8 ||
         m_modelIndex == g_93fdac)
         return true;
-    mi = ((char*)gModelInfos[m_modelIndex]);
+    mi = gModelInfos[m_modelIndex];
     for (int i = 0; i < ((CBaseModelInfo*)mi)->m_n2dfxCount; i++)
         if (!((CBaseModelInfo*)mi)->Get2dEffect(i)[0xc])
             return true;
@@ -333,13 +333,13 @@ char* CEntity::Get2dEffect(unsigned type, bool check) {
     char* found[32];
     int n = 0;
     for (int i = 0; i < mi->m_n2dfxCount; i++) {
-        char* fx = mi->Get2dEffect(i);
-        if (*(unsigned char*)(fx + 0xc) != type)
+        C2dEffectAttractor* fx = (C2dEffectAttractor*)mi->Get2dEffect(i);
+        if (fx->m_Type != type)
             continue;
         if (check && !GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, this))
             continue;
         if (n < 32)
-            found[n++] = fx;
+            found[n++] = (char*)fx;
     }
     if (n) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);

@@ -1796,7 +1796,7 @@ static inline char* TaskMgrOf_4bb(char* ped) { return *(char**)(ped + 0x47c) + 4
 bool CEventDamage::AffectsPed(void* p) {
     CEventDamage* ev = this;
     char* ped = (char*)p;
-    char* player;
+    CPlayerPed* player;
     char* by;
     char* r;
     float d[3];
@@ -1806,13 +1806,13 @@ bool CEventDamage::AffectsPed(void* p) {
         return true;
     if (!((CPed*)ped)->IsAlive())
         return false;
-    player = (char*)FindPlayerPed(-1);
-    if (ped == player && (*(unsigned char*)(*(char**)(player + 0x480) + 0x34) & 0x10) == 0)
+    player = FindPlayerPed(-1);
+    if (ped == (char*)player && (*(unsigned char*)(*(char**)((char*)player + 0x480) + 0x34) & 0x10) == 0)
         return false;
     if (At_4bb<int>(((char*)ev), 0x1c) == 0x35 && (At_4bb<unsigned>(ped, 0x470) & 0x100000) == 0)
         return false;
-    player = (char*)FindPlayerPed(-1);
-    if (ped == player) {
+    player = FindPlayerPed(-1);
+    if (ped == (char*)player) {
         by = At_4bb<char*>(((char*)ev), 0x14);
         if (by && (by[0x36] & 7) == 3 && At_4bb<int>(by, 0x598) == 8 && At_4bb<int>(((char*)ev), 0x1c) >= 0x10) {
             r = (char*)((CTaskManager*)TaskMgrOf_4bb(by))->FindActiveTaskByType(1000);
@@ -1820,8 +1820,8 @@ bool CEventDamage::AffectsPed(void* p) {
                 return false;
         }
     }
-    player = (char*)FindPlayerPed(-1);
-    if (ped == player && *(unsigned char*)(0x00c1021e + (unsigned)*(unsigned char*)0x00c100bc * 400) != 0) {
+    player = FindPlayerPed(-1);
+    if (ped == (char*)player && *(unsigned char*)(0x00c1021e + (unsigned)*(unsigned char*)0x00c100bc * 400) != 0) {
         int t = At_4bb<int>(((char*)ev), 0x1c);
         if (t == 0x12 || t == 0x25)
             return false;

@@ -183,22 +183,22 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
             this->field_a0->StopSoundAndForget();
         this->field_a0 = 0;
     }
-    char* s = ((char*)gSpeechSlots) + this->m_speechSlot * 0x1c;
-    if (s[0x19]) {
+    CAEPedSpeechSlot* s = (CAEPedSpeechSlot*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c);
+    if (((char*)s)[0x19]) {
         *(short*)s = 0;
-        *(short*)(s + 0xc) = -1;
-        *(short*)(s + 0xe) = -1;
-        *(short*)(s + 0x14) = -1;
-        *(short*)(s + 0x16) = -1;
-        *(int*)(s + 4) = 0;
-        *(int*)(s + 8) = 0;
-        *(int*)(s + 0x10) = 0;
-        *(short*)(s + 0x19) = 0;
-        s[0x18] = 0;
+        s->SoundID = -1;
+        s->SoundBankID = -1;
+        s->GlobalContext = -1;
+        s->PedAudioType = -1;
+        *(int*)((char*)s + 4) = 0;
+        *(int*)((char*)s + 8) = 0;
+        s->StartPlaybackTime = 0;
+        *(short*)((char*)s + 0x19) = 0;
+        ((char*)s)[0x18] = 0;
         (((char*)gSpeechSlots) + this->m_speechSlot * 0x1c)[0x19] = 1;
         *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 4;
     } else {
-        if (s[0x1a]) {
+        if (((char*)s)[0x1a]) {
             ((CAEPedSpeechSlot*)s)->Reset();
             (((char*)gSpeechSlots) + this->m_speechSlot * 0x1c)[0x1a] = 1;
             *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 4;
@@ -1579,7 +1579,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
             return -1;
         StopCurrentSpeech();
     }
-    char* ped = (char*)this->m_Entity;
+    CPed* ped = (CPed*)this->m_Entity;
     if (!((CPed*)ped)->IsAlive() && (unsigned short)(a1 - 0x154) > 0x12)
         return -1;
     if (!IsGlobalContextImportantForStreaming(a1) && !a5 && !a6) {
@@ -1594,9 +1594,9 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
             return -1;
     }
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
-    ped = (char*)this->m_Entity;
-    char* m =*(char**)(ped + 0x14);
-    CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(ped + 4);
+    ped = (CPed*)this->m_Entity;
+    char* m =*(char**)((char*)ped + 0x14);
+    CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)((char*)ped + 4);
     CVector t;
     t.x = p->x - c->x;
     t.y = p->y - c->y;
@@ -1621,8 +1621,8 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
     this->m_IsForcedAudible = a5;
     this->m_IsFrontend = a6;
     this->m_EventVolume = (float)gFrontendVolumes[0x34];
-    ped = (char*)this->m_Entity;
-    if (*(int*)(ped + 0x58c) && (*(unsigned*)(ped + 0x46c) & 0x100) && FindVehicleOfPlayer() == (void*)((CPed*)this->m_Entity)->m_pVehicle && a1 != 0x151)
+    ped = (CPed*)this->m_Entity;
+    if (*(int*)((char*)ped + 0x58c) && (ped->m_nPedFlags & 0x100) && FindVehicleOfPlayer() == (void*)((CPed*)this->m_Entity)->m_pVehicle && a1 != 0x151)
         this->m_IsFrontend = 1;
     if (this->m_PedAudioType == 2)
         this->m_EventVolume = this->m_EventVolume + gSpeech_9382b8;
@@ -1650,27 +1650,27 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     int m = ((CEntity*)ped)->m_modelIndex;
     if (m < 0)
         return;
-    char* mi = ((char*)gModelInfos[m]);
-    short type = *(short*)(mi + 0x3c);
+    CPedModelInfo* mi = (CPedModelInfo*)((char*)gModelInfos[m]);
+    short type = mi->m_nAudioPedType;
     this->m_PedAudioType = type;
     if (type < 0 || type >= 6)
         return;
     if (type == 5) {
-        if (!Func_4ef030(*(int*)(mi + 4)))
+        if (!Func_4ef030(*(int*)((char*)mi + 4)))
             return;
     } else {
-        short v = *(short*)(mi + 0x42);
+        short v = mi->m_nNextVoice;
         this->m_VoiceID = v;
         if (v < 0)
             return;
         ((CPedModelInfo*)mi)->IncrementVoice();
     }
-    mi = ((char*)gModelInfos[m]);
-    unsigned short t = *(unsigned short*)(mi + 0x3c);
+    mi = (CPedModelInfo*)((char*)gModelInfos[m]);
+    unsigned short t = *(unsigned short*)((char*)mi + 0x3c);
     if (t > 5)
         return;
     if (t != 5) {
-        int vt = *(int*)(mi + 0x28);
+        int vt = mi->m_nPedType;
         if (vt != 5 && vt != 0x16) {
             this->m_IsFemale = 0;
             this->m_IsInitialized = 1;

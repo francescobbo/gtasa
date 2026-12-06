@@ -420,17 +420,17 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CFxSystem::Func_4b2270(unsigned int* param_2) {
     unsigned int* puVar1;
-    int iVar2;
+    CFxSphere* iVar2;
 
     if (param_2 != (unsigned int*)0x0) {
         if (((intptr_t)m_sphere) == 0) {
-            iVar2 = (gta_missing_at(0x4b2288, "unwritten call in bulk reconstruction"), (int)0);
+            iVar2 = (CFxSphere*)(gta_missing_at(0x4b2288, "unwritten call in bulk reconstruction"), (int)0);
             if (iVar2 == 0) {
-                iVar2 = 0;
+                iVar2 = (CFxSphere*)0;
             } else {
-                *(unsigned int*)(iVar2 + 0x10) = 0;
+                *(unsigned int*)((char*)iVar2 + 0x10) = 0;
             }
-            m_sphere = (CFxSphere*)(intptr_t)(iVar2);
+            m_sphere = (CFxSphere*)(intptr_t)((intptr_t)iVar2);
         }
         puVar1 = (((unsigned int*)m_sphere));
         *puVar1 = *param_2;
@@ -452,17 +452,17 @@ void CFxSystem::Func_4b2270(unsigned int* param_2) {
 void CFxSystem::Func_4b22f0() {
     unsigned int* puVar1;
     unsigned int* puVar2;
-    int iVar3;
+    CFxSphere* iVar3;
 
     if (m_bp->m_sphere != 0) {
         if (((intptr_t)m_sphere) == 0) {
-            iVar3 = (gta_missing_at(0x4b2306, "unwritten call in bulk reconstruction"), (int)0);
+            iVar3 = (CFxSphere*)(gta_missing_at(0x4b2306, "unwritten call in bulk reconstruction"), (int)0);
             if (iVar3 == 0) {
-                iVar3 = 0;
+                iVar3 = (CFxSphere*)0;
             } else {
-                *(unsigned int*)(iVar3 + 0x10) = 0;
+                *(unsigned int*)((char*)iVar3 + 0x10) = 0;
             }
-            m_sphere = (CFxSphere*)(intptr_t)(iVar3);
+            m_sphere = (CFxSphere*)(intptr_t)((intptr_t)iVar3);
         }
         puVar1 = (unsigned int*)m_bp->m_sphere;
         puVar2 = (((unsigned int*)m_sphere));

@@ -778,16 +778,16 @@ bool CBmx::ProcessAI(int* flags) {
 
     driver = this->m_driver;
     if (driver) {
-        char* enter = (char*)GetAssociation((char*)driver->m_rwObject, 0xc7);
-        if (!enter || *(float*)(enter + 0x18) < 0.5f)
-            enter = (char*)GetAssociation((char*)driver->m_rwObject, 0xc6);
-        char* exit = (char*)GetAssociation((char*)driver->m_rwObject, 0xca);
-        if (!exit || *(float*)(exit + 0x18) < 0.5f)
-            exit = (char*)GetAssociation((char*)driver->m_rwObject, 0xcb);
-        if (!exit || *(float*)(exit + 0x18) < 0.5f)
-            exit = (char*)GetAssociation((char*)driver->m_rwObject, 0xcc);
-        if ((enter && *(float*)(enter + 0x18) > 0.5f) ||
-            (exit && *(float*)(exit + 0x18) > 0.5f)) {
+        CAnimBlendAssociation* enter = GetAssociation((char*)driver->m_rwObject, 0xc7);
+        if (!enter || enter->blendAmount < 0.5f)
+            enter = GetAssociation((char*)driver->m_rwObject, 0xc6);
+        CAnimBlendAssociation* exit = GetAssociation((char*)driver->m_rwObject, 0xca);
+        if (!exit || exit->blendAmount < 0.5f)
+            exit = GetAssociation((char*)driver->m_rwObject, 0xcb);
+        if (!exit || exit->blendAmount < 0.5f)
+            exit = GetAssociation((char*)driver->m_rwObject, 0xcc);
+        if ((enter && enter->blendAmount > 0.5f) ||
+            (exit && exit->blendAmount > 0.5f)) {
             gas = 0.0f;
             if (!(input & 0x20)) {
                 float* suspension = m_suspensionCompression;

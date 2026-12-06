@@ -1410,9 +1410,9 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
         }
         case 0x2c2:
             {
-                char* veh = *(char**)(ped + 0x58c);
-                CMatrix* m = *(CMatrix**)(veh + 0x14);
-                t = new CTaskComplexLeaveCarAndFlee((CVehicle*)veh, m ? &m->pos : (CVector*)(veh + 4), 0, 0, 0);
+                CVehicle* veh = (CVehicle*)*(char**)(ped + 0x58c);
+                CMatrix* m = *(CMatrix**)((char*)veh + 0x14);
+                t = new CTaskComplexLeaveCarAndFlee((CVehicle*)veh, m ? &m->pos : (CVector*)((char*)veh + 4), 0, 0, 0);
             }
             m_EventResponseTask = t;
             return;

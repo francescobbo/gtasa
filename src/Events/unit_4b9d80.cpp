@@ -427,16 +427,16 @@ bool CEntryExit::TransitionStarted(char* ped) {
     if (((this->m_Flags) & 0x202) == 0 && (*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
         g_9e2211 = (g_8a1f80 < ((CVector*)diff)->Magnitude()) ? 1 : 0;
         ((CVector*)diff)->Normalise();
-        int ent = Func_442170(m_Name, g_8a1f80); // m_Name is at +0: the entry/exit itself
+        CEntity* ent = (CEntity*)Func_442170(m_Name, g_8a1f80); // m_Name is at +0: the entry/exit itself
         if (ent != 0) {
-            CTask* task = new CTaskComplexGotoDoorAndOpen((CEntity*)(intptr_t)ent);
+            CTask* task = new CTaskComplexGotoDoorAndOpen((CEntity*)(intptr_t)(intptr_t)ent);
             CEventScriptCommand ev(3, task, false);
             ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, false);
-            float* entPos = (*(int*)(ent + 0x14) == 0) ? (float*)(ent + 4) : (float*)(*(int*)(ent + 0x14) + 0x30);
+            float* entPos = (*(int*)((char*)ent + 0x14) == 0) ? (float*)((char*)ent + 4) : (float*)(*(int*)((char*)ent + 0x14) + 0x30);
             diff[0] = entPos[0] - center[0];
             diff[1] = entPos[1] - center[1];
             diff[2] = 0.0f;
-            g_9e2298 = ent;
+            g_9e2298 = (intptr_t)ent;
             ((CVector*)diff)->Normalise();
         } else {
             if (g_9e2211 != 0) {

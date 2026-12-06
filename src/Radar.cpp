@@ -369,12 +369,12 @@ void DrawBlipMarkers() {
                 break;
             }
             case 2: {
-                char* p = (char*)gPedPool->GetAtRef(b->m_nEntityHandle);
-                if (p && (*(unsigned*)(p + 0x46c) & 0x100))
-                    p = *(char**)(p + 0x58c);
+                CPed* p = gPedPool->GetAtRef(b->m_nEntityHandle);
+                if (p && (p->m_nPedFlags & 0x100))
+                    p = (CPed*)*(char**)((char*)p + 0x58c);
                 if (!shown)
                     continue;
-                CVector* q = EntPos_5a2(p);
+                CVector* q = EntPos_5a2(((char*)p));
                 pos.x = q->x;
                 pos.y = q->y;
                 pos.z = (float)(q->z + 2.700000047683716);

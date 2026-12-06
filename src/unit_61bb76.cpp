@@ -2482,8 +2482,8 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
         if (modelId == -1 || modelId == ent->m_modelIndex) {
             CBaseModelInfo* mi = gModelInfos[ent->m_modelIndex];
             for (int j = 0; j < mi->m_n2dfxCount; j++) {
-                char* fx = ((CBaseModelInfo*)mi)->Get2dEffect(j);
-                if ((ignoreFx == 0 || ignoreFx != fx) && *(char*)(fx + 0xc) == 3 && *(unsigned char*)(fx + 0x34) == attrType && (scriptName == 0 || _stricmp(scriptName, fx + 0x38) == 0)) {
+                C2dEffectAttractor* fx = (C2dEffectAttractor*)((CBaseModelInfo*)mi)->Get2dEffect(j);
+                if ((ignoreFx == 0 || ignoreFx != (char*)fx) && *(char*)((char*)fx + 0xc) == 3 && fx->type == attrType && (scriptName == 0 || _stricmp(scriptName, (char*)fx + 0x38) == 0)) {
                     if (checkSpace != 0) {
                         if (!GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, ent))
                             continue;
@@ -2501,7 +2501,7 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
                     float dz = pos->z - worldPos.z;
                     float d2 = dz * dz + dy * dy + dx * dx;
                     if (d2 < bestDist2) {
-                        *outFx = fx;
+                        *outFx = (char*)fx;
                         *outEnt = ent;
                         found = true;
                         bestDist2 = d2;

@@ -244,14 +244,14 @@ char* Func_560e30(int player) {
     unsigned char cur = gField_c100bc;
     if (player < 0)
         player = cur;
-    char* p = (char*)gPlayerInfos[player < 0 ? cur : player].m_ped;
-    if (p && (*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c)) {
-        p = (char*)gPlayerInfos[player < 0 ? cur : player].m_ped;
-        char* v = p && (*(unsigned*)(p + 0x46c) & 0x100) ? *(char**)(p + 0x58c) : 0;
+    CPlayerPed* p = gPlayerInfos[player < 0 ? cur : player].m_ped;
+    if (p && (p->m_nPedFlags & 0x100) && *(char**)((char*)p + 0x58c)) {
+        p = gPlayerInfos[player < 0 ? cur : player].m_ped;
+        char* v = p && (p->m_nPedFlags & 0x100) ? *(char**)((char*)p + 0x58c) : 0;
         if (*(int*)(v + 0x590) == 6) {
-            p = (char*)gPlayerInfos[player < 0 ? cur : player].m_ped;
-            if (p && (*(unsigned*)(p + 0x46c) & 0x100))
-                return *(char**)(p + 0x58c);
+            p = gPlayerInfos[player < 0 ? cur : player].m_ped;
+            if (p && (p->m_nPedFlags & 0x100))
+                return *(char**)((char*)p + 0x58c);
         }
     }
     return 0;

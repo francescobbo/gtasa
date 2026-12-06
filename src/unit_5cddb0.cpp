@@ -241,11 +241,11 @@ int LoadObject_5ce340(const char* l) {
         else if (count == 3)
             sscanf(l, "%d %s %s %d %f %f %f %d", &id, model, txd, &count, &dist, &d2, &d3, &flags);
     }
-    char* m = (flags & 0x1000) ? AddDamageAtomicModel_4d0850(id) : AddAtomicModel_4d0810(id);
-    *(float*)(m + 0x18) = dist;
-    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    CBaseModelInfo* m = (CBaseModelInfo*)((flags & 0x1000) ? AddDamageAtomicModel_4d0850(id) : AddAtomicModel_4d0810(id));
+    m->m_fDrawDistance = dist;
+    m->m_nKey = HashKeyUpper(model);
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
-    SetAtomicModelInfoFlags_5ce1b0(m, flags);
+    SetAtomicModelInfoFlags_5ce1b0(((char*)m), flags);
     return id;
 }
 
@@ -269,14 +269,14 @@ int LoadTimeObject_5ce4a0(const char* l) {
             sscanf(l, "%d %s %s %d %f %f %f %d %d %d", &id, model, txd, &count, &dist, &d2, &d3, &flags, &on,
                    &off);
     }
-    char* m = AddTimeModel_4d08d0(id);
+    CBaseModelInfo* m = (CBaseModelInfo*)AddTimeModel_4d08d0(id);
     CTimeInfo* t = (CTimeInfo*)((CBaseModelInfo*)m)->GetTimeInfo();
-    *(float*)(m + 0x18) = dist;
-    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    m->m_fDrawDistance = dist;
+    m->m_nKey = HashKeyUpper(model);
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
     t->on = (unsigned char)on;
     t->off = (unsigned char)off;
-    SetAtomicModelInfoFlags_5ce1b0(m, flags);
+    SetAtomicModelInfoFlags_5ce1b0(((char*)m), flags);
     CTimeInfo* other = t->FindOtherTimeModel(model);
     if (other)
         other->otherModel = (short)id;
@@ -290,9 +290,9 @@ int LoadWeaponObject_5ce640(const char* l) {
     int id, count;
     float dist;
     sscanf(l, "%d %s %s %s %d %f", &id, model, txd, anim, &count, &dist);
-    char* m = AddWeaponModel_4d0950(id);
-    *(unsigned*)(m + 4) = HashKeyUpper(model);
-    *(float*)(m + 0x18) = dist;
+    CBaseModelInfo* m = (CBaseModelInfo*)AddWeaponModel_4d0950(id);
+    m->m_nKey = HashKeyUpper(model);
+    m->m_fDrawDistance = dist;
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
     ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anim);
     ((CBaseModelInfo*)m)->SetColModel(&gColModel_9e0b50, false);
@@ -307,8 +307,8 @@ int LoadClumpObject_5ce6c0(const char* l) {
     int id = -1;
     if (sscanf(l, "%d %s %s", &id, model, txd) != 3)
         return -1;
-    char* m = AddClumpModel_4d0990(id);
-    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    CBaseModelInfo* m = (CBaseModelInfo*)AddClumpModel_4d0990(id);
+    m->m_nKey = HashKeyUpper(model);
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
     ((CBaseModelInfo*)m)->SetColModel(&gColModel_9e057c, false);
     return id;
@@ -325,13 +325,13 @@ int LoadAnimatedClump_5ce740(const char* l) {
     int id = -1;
     if (sscanf(l, "%d %s %s %s %f %d", &id, model, txd, anim, &dist, &flags) != 6)
         return -1;
-    char* m = AddClumpModel_4d0990(id);
-    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    CBaseModelInfo* m = (CBaseModelInfo*)AddClumpModel_4d0990(id);
+    m->m_nKey = HashKeyUpper(model);
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
-    *(float*)(m + 0x18) = dist;
+    m->m_fDrawDistance = dist;
     ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anim);
-    SetBaseModelInfoFlags(m, flags);
-    unsigned short* f = (unsigned short*)(m + 0x12);
+    SetBaseModelInfoFlags(((char*)m), flags);
+    unsigned short* f = (unsigned short*)((char*)m + 0x12);
     if (flags & 0x20)
         *f |= 0x400;
     else
@@ -644,7 +644,7 @@ void ColAccelAdd_5cd260(int colSlot, int* col);                                 
 // name) and the slot's id range grows; the col models are kept for the cache
 // 0x5cf6a0
 bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
-    char* mi = 0;
+    CBaseModelInfo* mi = (CBaseModelInfo*)0;
     while (size > 8) {
         const int* h = (const int*)buf;
         int ver;
@@ -659,12 +659,12 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
         int id = *(const unsigned short*)(buf + 0x1e);
         const char* body = buf + 0x20;
         if ((unsigned)id < 20000)
-            mi = (char*)gModelInfos[id];
-        if (!mi || *(unsigned*)(mi + 4) != HashKeyUpper(name))
-            mi = (char*)GetModelInfoByName(name, &id);
+            mi = gModelInfos[id];
+        if (!mi || mi->m_nKey != HashKeyUpper(name))
+            mi = GetModelInfoByName(name, &id);
         if (mi) {
             IncludeModelIndex_41b5b0(slot, id);
-            if (mi[0x12] & 0x80) {
+            if (((char*)mi)[0x12] & 0x80) {
                 CColModel* col = new CColModel;
                 switch (ver) {
                     case 0: LoadCollisionModel(body, col, name); break;

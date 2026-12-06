@@ -2491,9 +2491,9 @@ void Func_45eb10(void* vehicle) {
         }
     }
     if (idx < 16) {
-        char* v = (char*)gVehicleForPlayback[idx];
-        *(unsigned int*)(v + 0x40) &= ~4u;
-        RestoreFrame_45e0c0(v, gPlaybackBuffer[idx] + gPlaybackBufferSize[idx] - 0x20, false);
+        CVehicle* v = (CVehicle*)gVehicleForPlayback[idx];
+        v->m_physicalFlags &= ~4u;
+        RestoreFrame_45e0c0(((char*)v), gPlaybackBuffer[idx] + gPlaybackBufferSize[idx] - 0x20, false);
         ((CVehicle*)v)->ProcessControlCollisionCheck(0); // vtable slot 23
         gVehicleForPlayback[idx] = 0;
         gPlaybackBuffer[idx] = 0;

@@ -169,7 +169,7 @@ void CQuadBike::ProcessControl() {
 void CQuadBike::ProcessControlInputs(int param_2) {
     float fVar1;
     short sVar2;
-    char* iVar3;
+    CPad* iVar3;
     unsigned uVar4;
     double fVar5;
     float local_8;
@@ -201,14 +201,14 @@ void CQuadBike::ProcessControlInputs(int param_2) {
         }
     LAB_0070307f:
         d6c_cb92d4 = 2;
-        iVar3 = (char*)CPad::GetPad(uVar4);
-        if (*(short*)(iVar3 + 0x2c) == 0) {
+        iVar3 = CPad::GetPad(uVar4);
+        if (iVar3->field_2c == 0) {
             (char*)CPad::GetPad(uVar4);
             At<float>(this, 0x99c) = At<float>(this, 0x99c) - g_c007c8 * g_8bc5f0;
         }
         if (g_8bd29c <= AbsF(At<float>(this, 0x99c))) {
-            iVar3 = (char*)CPad::GetPad(uVar4);
-            if (*(short*)(iVar3 + 0x2c) == 0) goto LAB_0070314a;
+            iVar3 = CPad::GetPad(uVar4);
+            if (iVar3->field_2c == 0) goto LAB_0070314a;
         }
         fVar5 = __CIpow();
         fVar1 = (float)fVar5 * At<float>(this, 0x99c);
@@ -220,8 +220,8 @@ LAB_0070314a:
         fVar1 = At<float>(this, 0x99c);
     }
     At<float>(this, 0x99c) = fVar1;
-    iVar3 = (char*)CPad::GetPad(param_2 & 0xff);
-    if (*(short*)(iVar3 + 0x10e) != 0) {
+    iVar3 = CPad::GetPad(param_2 & 0xff);
+    if (*(short*)((char*)iVar3 + 0x10e) != 0) {
         At<int>(this, 0x99c) = 0;
     }
 }

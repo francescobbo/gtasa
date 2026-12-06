@@ -452,7 +452,7 @@ void* CTaskComplexGoPickUpEntity::CreateNextSubTask(void* p) {
 
 // 0x6bfff0
 void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
-    char* ped = (char*)p;
+    CPed* ped = (CPed*)p;
     if (m_AnimGroupId != 0 && m_IsAnimBlockReferenced == 0) {
         CAnimBlock* block = gAnimAssocGroups[m_AnimGroupId].block;
         if (block == 0)
@@ -480,7 +480,7 @@ void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
                 return nullptr;
             }
             void* pad;
-            if (*(int*)(ped + 0x480) != 0 && (pad = ((CPed*)ped)->GetPad()) != 0) {
+            if (*(int*)((char*)ped + 0x480) != 0 && (pad = ((CPed*)ped)->GetPad()) != 0) {
                 short padX = Func_550650(pad, 0);
                 short padY = Func_550700(pad, 0);
                 float padXY[2] = {(float)padX, (float)padY};
@@ -1357,16 +1357,16 @@ void CTaskSimpleShakeFist::Func_6c1240(int param_2) {
 // 0x6c1c20
 void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
-    char* e = ((char*)this->m_EntityToPickUp);
+    CEntity* e = this->m_EntityToPickUp;
     if (e == 0) return 0;
     this->m_SubTaskStartTimeMs = gTimeMs;
-    char* ec = *(char**)(e + 0x14);
-    float* pe = ec ? (float*)(ec + 0x30) : (float*)(e + 4);
+    CMatrix* ec = (CMatrix*)*(char**)((char*)e + 0x14);
+    float* pe = ec ? (float*)((char*)ec + 0x30) : (float*)((char*)e + 4);
     char* pm = *(char**)(ped + 0x14);
     float* pp = pm ? (float*)(pm + 0x30) : (float*)(ped + 4);
     float d[3] = {pp[0] - pe[0], pp[1] - pe[1], pp[2] - pe[2]};
     int* tbl = (int*)0x00b12818;
-    float* q = *(float**)(tbl[*(short*)(e + 0x22)] + 0x14);
+    float* q = *(float**)(tbl[e->m_modelIndex] + 0x14);
     this->m_HoldPosition.x = *(float*)0x8bbd74;
     this->m_HoldPosition.y = -q[1] - (float)*(double*)0x8a1fc0;
     this->m_HoldPosition.z = -q[2];
@@ -1377,13 +1377,13 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
         if (q[3] * (float)*(double*)0x8a1f70 < q[4]) {
             fv8 = __CIatan2() - *(double*)0x8a2448;
         } else {
-            ec = *(char**)(e + 0x14);
+            ec = (CMatrix*)*(char**)((char*)e + 0x14);
             if (ec == 0) {
                 ((CPlaceable*)e)->AllocateMatrix();
-                ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
-                ec = *(char**)(e + 0x14);
+                ((CSimpleTransform*)((char*)e + 4))->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
+                ec = (CMatrix*)*(char**)((char*)e + 0x14);
             }
-            if ((float)*(double*)0x8a1e08 <= *(float*)(ec + 0x28)) {
+            if ((float)*(double*)0x8a1e08 <= ec->at.z) {
                 storeHeading = false;
             } else {
                 fv8 = ((CPlaceable*)e)->GetHeading();
@@ -1393,13 +1393,13 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
         fv8 = __CIatan2();
     }
     if (storeHeading) {
-        ec = *(char**)(e + 0x14);
-        if (ec == 0) *(float*)(e + 0x10) = (float)fv8;
+        ec = (CMatrix*)*(char**)((char*)e + 0x14);
+        if (ec == 0) e->m_placement.heading = (float)fv8;
         else ((CMatrix*)ec)->SetRotateZOnly((float)fv8);
     }
-    e = ((char*)this->m_EntityToPickUp);
-    if ((*(unsigned char*)(e + 0x36) & 7) == 4) {
-        int* z = (int*)(e + 0x44);
+    e = this->m_EntityToPickUp;
+    if ((e->m_typeStatus & 7) == 4) {
+        int* z = (int*)((char*)e + 0x44);
         z[0] = 0;
         z[2] = 0;
         z[4] = 0;
@@ -1407,26 +1407,26 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
         z[3] = 0;
         z[5] = 0;
         void** vt = *(void***)e;
-        ((void(__thiscall*)(void*, int))vt[4])(e, 1);
+        ((void(__thiscall*)(void*, int))vt[4])(((char*)e), 1);
     }
     RwObject* t = this->m_EntityToPickUp->m_rwObject;
     if (t != 0) {
         char* rw = *(char**)((char*)t + 4) + 0x10;
-        e = ((char*)this->m_EntityToPickUp);
-        if (*(char**)(e + 0x14) == 0) ((CSimpleTransform*)e)->UpdateRwMatrix((float*)rw);
+        e = this->m_EntityToPickUp;
+        if (*(char**)((char*)e + 0x14) == 0) ((CSimpleTransform*)e)->UpdateRwMatrix((float*)rw);
         else ((CMatrix*)e)->UpdateRwMatrix((float*)rw);
     }
-    e = ((char*)this->m_EntityToPickUp);
-    if (*(char**)(e + 0x14) == 0) {
+    e = this->m_EntityToPickUp;
+    if (*(char**)((char*)e + 0x14) == 0) {
         ((CPlaceable*)e)->AllocateMatrix();
-        ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
+        ((CSimpleTransform*)((char*)e + 4))->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
     }
     float* pf4 = (float*)this->m_EntityToPickUp->m_matrix;
     local18 = pf4[2] * d[2] + d[0] * pf4[0] + pf4[1] * d[1];
-    e = ((char*)this->m_EntityToPickUp);
-    if (*(char**)(e + 0x14) == 0) {
+    e = this->m_EntityToPickUp;
+    if (*(char**)((char*)e + 0x14) == 0) {
         ((CPlaceable*)e)->AllocateMatrix();
-        ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
+        ((CSimpleTransform*)((char*)e + 4))->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
     }
     float f3 = 0.0f;
     float* mm = (float*)this->m_EntityToPickUp->m_matrix;
@@ -1446,13 +1446,13 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     }
     this->m_PickUpPosition.y = f3;
     this->m_PickUpPosition.z = q[2] + (float)*(double*)0x8a1dc0;
-    e = ((char*)this->m_EntityToPickUp);
-    if (*(char**)(e + 0x14) == 0) {
+    e = this->m_EntityToPickUp;
+    if (*(char**)((char*)e + 0x14) == 0) {
         ((CPlaceable*)e)->AllocateMatrix();
-        ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
+        ((CSimpleTransform*)((char*)e + 4))->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
     }
     CVector tmp;
-    CVector* out = MultiplyMatrixWithVector(&tmp, (CMatrix*)*(char**)(e + 0x14), (CVector*)pf1c);
+    CVector* out = MultiplyMatrixWithVector(&tmp, (CMatrix*)*(char**)((char*)e + 0x14), (CVector*)pf1c);
     float dir[3] = {out->x, out->y, out->z};
     void* obj = Alloc_639c00(0x28);
     if (obj == 0) return 0;

@@ -29,7 +29,7 @@ extern double g_8a1d70;                    // 0x8a1d70
 void CTaskSimpleBeHitWhileMoving::Func_63fb90(void* p0) {
     char* pp = (char*)p0;
     int arg = (intptr_t)p0; // [ebp+8], reused as an int temp
-    int esi = 0;
+    CAnimBlendAssociation* esi = (CAnimBlendAssociation*)0;
     unsigned int r;
     float v;
 
@@ -49,25 +49,25 @@ L_63fbd0:
         goto L_63fc7c;
     }
     if (!(DraftCall_00853e0c() & 1)) goto L_63fc3a;
-    esi = 0x25;
+    esi = (CAnimBlendAssociation*)0x25;
 L_63fc00:
-    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(*(void**)(pp + 0x18), esi));
+    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(*(void**)(pp + 0x18), ((intptr_t)esi)));
     if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
-    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, esi, g_8a251c));
+    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, ((intptr_t)esi), g_8a251c));
     goto L_63ff14;
 L_63fc3a:
     if (!(DraftCall_00853e0c() & 1)) {
         arg = 0x13;
         goto L_63fc7c;
     }
-    esi = 0x20;
+    esi = (CAnimBlendAssociation*)0x20;
     goto L_63fc00;
 L_63fc53:
     arg = 0x1b;
     goto L_63fc7c;
 L_63fc5c:
     if (DraftCall_00853e0c() & 1) {
-        esi = 0x22;
+        esi = (CAnimBlendAssociation*)0x22;
         goto L_63fc00;
     }
     arg = 0x1a;
@@ -75,42 +75,42 @@ L_63fc5c:
 L_63fc75:
     arg = 0x19;
 L_63fc7c:
-    esi = 0;
+    esi = (CAnimBlendAssociation*)0;
     if (*(int*)(pp + 0xfc) != 0) goto L_63ff32;
     ((CPed*)p0)->ClearLookFlag();
     ((CPed*)p0)->ClearAimFlag();
     if (arg == 0xbf) goto L_63fcf7;
-    esi = (intptr_t)GetAssociation(*(void**)(pp + 0x18), arg);
+    esi = GetAssociation(*(void**)(pp + 0x18), arg);
     if (esi == 0) {
         field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, arg, g_8a251c));
         goto L_63fd26;
     }
-    ((CAnimBlendAssociation*)(intptr_t)esi)->SetCurrentTime(0.0f);
-    *(unsigned short*)(esi + 0x2e) |= 1;
-    *(float*)(esi + 0x18) = 0.0f;
-    *(float*)(esi + 0x1c) = g_8a251c;
+    ((CAnimBlendAssociation*)(intptr_t)(intptr_t)esi)->SetCurrentTime(0.0f);
+    esi->flags |= 1;
+    esi->blendAmount = 0.0f;
+    esi->blendDelta = g_8a251c;
     goto L_63fd26;
 L_63fcf7:
     if (!IsPlayer((CPed*)p0, 0)) goto L_63fd26;
-    esi = (intptr_t)GetAssociation(*(void**)(pp + 0x18), 0x6e);
+    esi = GetAssociation(*(void**)(pp + 0x18), 0x6e);
     if (esi != 0) goto L_63fd26;
-    esi = (intptr_t)GetAssociation(*(void**)(pp + 0x18), 0x6f);
+    esi = GetAssociation(*(void**)(pp + 0x18), 0x6f);
 L_63fd26:
     if (!IsPlayer((CPed*)p0, 0)) goto L_63fdf2;
     if (esi == 0) goto L_63fe6a;
-    if (*(unsigned short*)(esi + 0x2c) == 0x6e || *(unsigned short*)(esi + 0x2c) == 0x6f) {
+    if (*(unsigned short*)((char*)esi + 0x2c) == 0x6e || *(unsigned short*)((char*)esi + 0x2c) == 0x6f) {
         // 63fd9c branch
-        v = *(float*)(*(int*)(esi + 0x14) + 0x10);
-        ((CPed*)p0)->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs - g_8a1ee0 * *(float*)(esi + 0x20) + g_8a2228);
+        v = *(float*)(*(int*)((char*)esi + 0x14) + 0x10);
+        ((CPed*)p0)->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs - g_8a1ee0 * esi->currentTime + g_8a2228);
         goto L_63ff32;
     }
     // 63fd4d branch
-    v = *(float*)(*(int*)(esi + 0x14) + 0x10);
+    v = *(float*)(*(int*)((char*)esi + 0x14) + 0x10);
     ((CPed*)p0)->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs + g_8a1d70);
     goto L_63ff32;
 L_63fdf2:
     if (esi == 0) goto L_63fe6a;
-    v = *(float*)(*(int*)(esi + 0x14) + 0x10);
+    v = *(float*)(*(int*)((char*)esi + 0x14) + 0x10);
     r = ((unsigned)*(unsigned short*)(pp + 0x20) + (unsigned)gFrameCounter) % 1000u;
     ((CPed*)p0)->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs + g_8a1d70 + (double)r);
     goto L_63ff32;
@@ -126,14 +126,14 @@ L_63fe94:
     }
 L_63feb2:
     switch (field_10) {
-        case 1: esi = 0x1d; break;
-        case 2: esi = 0x1e; break;
-        case 3: esi = 0x1f; break;
-        default: esi = 0x1c; break;
+        case 1: esi = (CAnimBlendAssociation*)0x1d; break;
+        case 2: esi = (CAnimBlendAssociation*)0x1e; break;
+        case 3: esi = (CAnimBlendAssociation*)0x1f; break;
+        default: esi = (CAnimBlendAssociation*)0x1c; break;
     }
-    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(*(void**)(pp + 0x18), esi));
+    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(*(void**)(pp + 0x18), ((intptr_t)esi)));
     if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
-    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, esi, g_8a251c));
+    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, ((intptr_t)esi), g_8a251c));
 L_63ff14:
     ((CAnimBlendAssociation*)field_14)->SetCurrentTime(0.0f);
     *(unsigned short*)(((intptr_t)field_14) + 0x2e) |= 1;

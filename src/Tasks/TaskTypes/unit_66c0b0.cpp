@@ -949,16 +949,16 @@ bool CTaskSimpleCarJumpOut::ProcessPed(void* p) {
     if (m_finishedAnim || !field_10)
         return true;
     CPed* ped = (CPed*)p;
-    char* veh = (char*)field_10;
+    CVehicle* veh = (CVehicle*)field_10;
     CAnimBlendAssociation* a = field_c;
-    if (!a || (a->currentTime < g_8ba1b0_674 && (*(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2)) || (a->currentTime < g_8b1420_674 && *(int*)(veh + 0x590) == 0)) {
+    if (!a || (a->currentTime < g_8ba1b0_674 && (veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)) || (a->currentTime < g_8b1420_674 && veh->m_nVehicleType == 0)) {
         float k = (float)pow(g_8a3ee0_674, (double)gTimeStep);
         m_initialVehSpeed = k * m_initialVehSpeed;
         ped->field_4dc += m_initialVehSpeed * gTimeStep;
     }
     if (!(ped->m_nPedFlags & 0x100)) {
-        veh = (char*)field_10;
-        if (veh && *(int*)(veh + 0x590) == 0) {
+        veh = (CVehicle*)field_10;
+        if (veh && veh->m_nVehicleType == 0) {
             ped->m_member50c.m_flags |= 8;
             ped->field_474 |= 0x100000;
         }
@@ -969,12 +969,12 @@ bool CTaskSimpleCarJumpOut::ProcessPed(void* p) {
         Func_671b90(ped);
         return false;
     }
-    veh = (char*)field_10;
-    int type = *(int*)(veh + 0x590);
+    veh = (CVehicle*)field_10;
+    int type = veh->m_nVehicleType;
     float k = g_8a1f78_66c;
-    if (type == 9 || *(int*)(veh + 0x594) == 2)
+    if (type == 9 || veh->m_nVehicleSubType == 2)
         k = g_8a2b70_674;
-    else if (*(int*)(veh + 0x594) == 4)
+    else if (veh->m_nVehicleSubType == 4)
         k = g_8b9c94_674;
     float t = a->currentTime;
     if (k < t) {
@@ -997,9 +997,9 @@ bool CTaskSimpleCarJumpOut::ProcessPed(void* p) {
         ((int*)ped->m_moveSpeed)[2] = ((int*)v->m_moveSpeed)[2];
         ped->field_470 |= 0x80000000;
         ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(field_10);
-        veh = (char*)field_10;
-        if (*(int*)(veh + 0x590) == 0) {
-            CDamageManager* dm = (CDamageManager*)(veh + 0x5a0);
+        veh = (CVehicle*)field_10;
+        if (veh->m_nVehicleType == 0) {
+            CDamageManager* dm = (CDamageManager*)((char*)veh + 0x5a0);
             int st = dm->GetDoorStatus_Component(m_door);
             if (!st || ((CDamageManager*)((char*)field_10 + 0x5a0))->GetDoorStatus_Component(m_door) == 2) {
                 st = ((CDamageManager*)((char*)field_10 + 0x5a0))->GetDoorStatus_Component(m_door);

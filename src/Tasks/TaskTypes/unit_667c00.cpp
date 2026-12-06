@@ -168,11 +168,11 @@ void* EventNew(int size);                                                  // 0x
 void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     this->m_EnterCarStartTime = gTimeMs;
-    char* veh = (char*)m_Car;
-    if (!veh || *(int*)(veh + 0x490) || !Func_6755e0(veh) || !Func_675600(ped) || (!flag_10_0 && !veh[0x488]))
+    CVehicle* veh = m_Car;
+    if (!veh || *(int*)((char*)veh + 0x490) || !Func_6755e0(((char*)veh)) || !Func_675600(ped) || (!flag_10_0 && !((char*)veh)[0x488]))
         return CreateSubTask(0x516, ped);
-    veh = (char*)m_Car;
-    if (*(int*)(veh + 0x590) == 6 && (veh[0x5b9] & 1))
+    veh = m_Car;
+    if (veh->m_nVehicleType == 6 && (((char*)veh)[0x5b9] & 1))
         return CreateSubTask(0x516, ped);
     CPedGroup* g = FindPedGroupOf(ped);
     if (flag_10_0 && !flag_10_1 && !flag_10_2 && g && g->membership.IsLeader(ped)) {
@@ -268,9 +268,9 @@ int Func_6758b0(CVehicle* veh, int seat); // 0x6758b0
 
 // 0x668920
 void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
-    char* ped = (char*)p;
-    if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(void**)(ped + 0x58c) &&
-        *(void**)(ped + 0x58c) == this->m_Car && ((CVehicle*)*(void**)(ped + 0x58c))->IsPassenger((CPed*)ped)) {
+    CPed* ped = (CPed*)p;
+    if ((ped->m_nPedFlags & 0x100) && *(void**)((char*)ped + 0x58c) &&
+        *(void**)((char*)ped + 0x58c) == this->m_Car && ((CVehicle*)*(void**)((char*)ped + 0x58c))->IsPassenger((CPed*)ped)) {
         return new CTaskSimpleCarDriveTimed(this->m_Car, 0);
     }
     if (this->m_WaitForPed == 0 && this->m_Car) {
@@ -465,7 +465,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             gIkMgr.Func_636020(ped, 0xfa);
         return true;
     }
-    char* v = (char*)*veh;
+    CVehicle* v = *veh;
     CVehicle* vv = (CVehicle*)v;
     CPedGroup* group = FindPedGroupOf(ped);
     if (gScrB.IsCarUpsideDown((char*)v)) {
@@ -483,7 +483,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         }
     } else
         m_nTimePassedSinceCarUpSideDown = 0;
-    v = (char*)*veh;
+    v = *veh;
     vv = (CVehicle*)v;
     if (ped->IsPlayer() && vv->IsLawEnforcementVehicle() && (!*(char*)&field_58 || ((CTimer*)&field_50)->IsOutOfTime())) {
         field_50 = gTimeMs;
@@ -492,8 +492,8 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         CEventCopCarBeingStolen ev(ped, (CVehicle*)*veh);
         GetEventGlobalGroup()->Add(&ev, 0);
     }
-    v = (char*)*veh;
-    if (*(int*)(v + 0x590) == 9 || *(int*)(v + 0x594) == 2 || *(short*)(v + 0x22) == 0x213)
+    v = *veh;
+    if (v->m_nVehicleType == 9 || v->m_nVehicleSubType == 2 || v->m_modelIndex == 0x213)
         ped->field_478 |= 0x100000;
     if (ped->IsPlayer() && ((CVehicle*)*veh)->m_driver == ped) {
         char* pad = (char*)(((CPlayerPed*)ped)->GetPad());

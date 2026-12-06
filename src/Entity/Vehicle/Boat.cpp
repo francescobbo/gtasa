@@ -1193,8 +1193,8 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CBoat* p = this;
     for (int off = 0x5e0; off <= 0x5f4; off += 4) *(int*)((char*)p + off) = 0;
 
-    char* mi = *(char**)(0xb12818u + (unsigned int)model * 4);
-    unsigned char kind = (unsigned char)*(short*)(mi + 0x4a);
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)*(char**)(0xb12818u + (unsigned int)model * 4);
+    unsigned char kind = (unsigned char)*(short*)((char*)mi + 0x4a);
     this->m_Scan = 0.0f;
     this->m_EngineSpeed = 0.0f;
     this->m_PropellerAngle = 0.0f;

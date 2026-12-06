@@ -2718,30 +2718,30 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
 static char* NextShadowEntity_749(CPtrNode*& n, float minX, float minY, float maxX, float maxY, CVector* pos,
                                   float zDist, bool upright, bool skip1e = true) {
     while (n) {
-        char* e = (char*)n->item;
+        CEntity* e = (CEntity*)n->item;
         n = n->next;
-        if (*(short*)(e + 0x2c) == (short)gScanCode)
+        if (*(short*)((char*)e + 0x2c) == (short)gScanCode)
             continue;
-        *(short*)(e + 0x2c) = gScanCode;
-        if (!(e[0x1c] & 1) || (skip1e && (e[0x1e] & 1)) || ((unsigned char)e[0x2f] != (unsigned char)gCurrArea && e[0x2f] != 0xd))
+        *(short*)((char*)e + 0x2c) = gScanCode;
+        if (!(((char*)e)[0x1c] & 1) || (skip1e && (((char*)e)[0x1e] & 1)) || ((unsigned char)((char*)e)[0x2f] != (unsigned char)gCurrArea && ((char*)e)[0x2f] != 0xd))
             continue;
         if (upright) {
-            if (!*(char**)(e + 0x14)) {
+            if (!*(char**)((char*)e + 0x14)) {
                 ((CEntity*)e)->AllocateMatrix();
-                ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
+                ((CSimpleTransform*)((char*)e + 4))->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
             }
-            if (!(*(float*)(*(char**)(e + 0x14) + 0x28) > 0.97))
+            if (!(*(float*)(*(char**)((char*)e + 0x14) + 0x28) > 0.97))
                 continue;
         }
         CRect r;
         ((CEntity*)e)->GetBoundRect(&r);
         if (!(minX < r.right) || !(r.left < maxX) || !(minY < r.bottom) || !(r.top < maxY))
             continue;
-        char* m = *(char**)(e + 0x14);
-        CVector* ep = m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
-        CColModel* col = gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
+        char* m = *(char**)((char*)e + 0x14);
+        CVector* ep = m ? (CVector*)(m + 0x30) : (CVector*)((char*)e + 4);
+        CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
         if (pos->z - zDist < *(float*)((char*)col + 0x14) + ep->z && *(float*)((char*)col + 8) + ep->z < pos->z)
-            return e;
+            return (char*)e;
     }
     return 0;
 }
@@ -2892,7 +2892,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     CRealTimeShadow* rts = (CRealTimeShadow*)shadow;
     CShadowCamera* cam = rts->GetCam();
     CColModel* colModel = gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
-    char* col = *(char**)((char*)colModel + 0x2c);
+    CColData* col = (CColData*)*(char**)((char*)colModel + 0x2c);
     if (!col)
         return;
     ColModelGetTrianglePlanes(((char*)colModel));
@@ -2939,8 +2939,8 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     RwV3dTransformPoints(&lc, &c, 1, inv);
     CColSphere sphere;
     sphere.Set_41aa80(2.0f, lc, 0, 0, 0xff);
-    for (int i = 0; i < *(short*)(col + 4); i++) {
-        char* t = *(char**)(col + 0x18) + i * 8;
+    for (int i = 0; i < *(short*)((char*)col + 4); i++) {
+        char* t = *(char**)((char*)col + 0x18) + i * 8;
         unsigned char surf = t[6];
         if (gSurfaceInfos.IsShootThrough(surf) || gSurfaceInfos.IsSeeThrough(surf))
             continue;
@@ -2948,8 +2948,8 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
         ((CColData*)col)->GetVertex(&v[0], *(unsigned short*)t);
         ((CColData*)col)->GetVertex(&v[1], *(unsigned short*)(t + 2));
         ((CColData*)col)->GetVertex(&v[2], *(unsigned short*)(t + 4));
-        char* plane = *(char**)(col + 0x1c) + i * 10;
-        if (!TestSphereTriangle(&sphere, *(void**)(col + 0x14), t, plane))
+        char* plane = *(char**)((char*)col + 0x1c) + i * 10;
+        if (!TestSphereTriangle(&sphere, col->m_pVertices, t, plane))
             continue;
         CVector n;
         n.x = *(short*)plane * 0.000244140625f;
@@ -3516,8 +3516,8 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
                                void** polys, char* light, int type) {
     CColModel* colModel = gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
-    char* col = *(char**)((char*)colModel + 0x2c);
-    if (!col || !*(short*)(col + 4))
+    CColData* col = (CColData*)*(char**)((char*)colModel + 0x2c);
+    if (!col || !*(short*)((char*)col + 4))
         return;
     ColModelGetTrianglePlanes(((char*)colModel));
     if (!*(void**)(e + 0x14)) {
@@ -3546,15 +3546,15 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
         if (gShadowQuad_ce6790[i].y < by0) by0 = gShadowQuad_ce6790[i].y;
         if (gShadowQuad_ce6790[i].y > by1) by1 = gShadowQuad_ce6790[i].y;
     }
-    bool sections = (col[7] & 2) != 0;
-    int nSec = sections ? *(int*)(*(char**)(col + 0x18) - 4) : 1;
+    bool sections = (((char*)col)[7] & 2) != 0;
+    int nSec = sections ? *(int*)(*(char**)((char*)col + 0x18) - 4) : 1;
     for (int si = 0; si < nSec; si++) {
         int t0, t1;
         if (!sections) {
             t0 = 0;
-            t1 = *(short*)(col + 4);
+            t1 = *(short*)((char*)col + 4);
         } else {
-            char* sec = *(char**)(col + 0x18) - si * 0x1c;
+            char* sec = *(char**)((char*)col + 0x18) - si * 0x1c;
             if (!(*(float*)(sec - 0x20) < bx1) || !(bx0 < *(float*)(sec - 0x14)) || !(*(float*)(sec - 0x1c) < by1) ||
                 !(by0 < *(float*)(sec - 0x10)))
                 continue;
@@ -3562,10 +3562,10 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
             t1 = *(short*)(sec - 6) + 1;
         }
         for (int ti = t0; ti < t1; ti++) {
-            short* pl = (short*)(*(char**)(col + 0x1c) + ti * 10);
+            short* pl = (short*)(*(char**)((char*)col + 0x1c) + ti * 10);
             if (!(fabsf(pl[2] * 0.000244140625f) > 0.1))
                 continue;
-            unsigned short* tri = (unsigned short*)(*(char**)(col + 0x18) + ti * 8);
+            unsigned short* tri = (unsigned short*)(*(char**)((char*)col + 0x18) + ti * 8);
             CVector a, b2, c;
             ((CColData*)col)->GetVertex(&a, tri[0]);
             ((CColData*)col)->GetVertex(&b2, tri[1]);

@@ -5026,10 +5026,10 @@ CVector* CAutomobile::AddMovingCollisionSpeed(int a0, int a1) {
     pivot.y = 0.0f;
     pivot.z = 0.0f;
     unsigned short model = this->m_modelIndex;
-    int node = 0;
+    RwFrame* node = (RwFrame*)0;
     bool hasNode = false;
     if (model == 0x196 && this->m_aCarNodes[22] != 0) {
-        node = (int)(intptr_t)this->m_aCarNodes[22];
+        node = this->m_aCarNodes[22];
         scale = g_94b3a4;
         hasNode = true;
     } else if (model == 0x1bb) {
@@ -5038,18 +5038,18 @@ CVector* CAutomobile::AddMovingCollisionSpeed(int a0, int a1) {
         pivot.z = d6c_94a448;
         scale = -0.0001f;
     } else if (model == 0x1e6 && this->m_aCarNodes[20] != 0) {
-        node = (int)(intptr_t)this->m_aCarNodes[20];
+        node = this->m_aCarNodes[20];
         scale = 0.0002f;
         hasNode = true;
     } else if (model == 0x250 && this->m_aCarNodes[24] != 0) {
-        node = (int)(intptr_t)this->m_aCarNodes[24];
+        node = this->m_aCarNodes[24];
         scale = g_94b3ec;
         hasNode = true;
     }
     if (hasNode) {
-        pivot.x = *(float*)(node + 0x40);
-        pivot.y = *(float*)(node + 0x44);
-        pivot.z = *(float*)(node + 0x48);
+        pivot.x = node->modelling[12];
+        pivot.y = node->modelling[13];
+        pivot.z = node->modelling[14];
     }
     if (model == 0x212) {
         float f = ((d6c_94a4b8 * 0.0006000000284984708) / gTimeStep) * (float)diff;
@@ -5556,13 +5556,13 @@ void CAutomobile::ProcessHarvester() {
             int cnt = pool[2];
             for (int i = cnt - 1; i >= 0; --i) {
                 if ((*(unsigned char*)(i + pool[1]) & 0x80) == 0) {
-                    int obj = pool[0] + i * 0x19c;
+                    CObject* obj = (CObject*)(pool[0] + i * 0x19c);
                     if (obj != 0) {
-                        short mid = *(short*)(obj + 0x22);
+                        short mid = obj->m_modelIndex;
                         if (mid == (short)gModelC || mid == (short)gModelId_93ff80) {
-                            unsigned int flags = *(unsigned int*)(obj + 0x1c);
+                            unsigned int flags = obj->m_flags;
                             if ((char)flags < 0 && (flags & 0x200) == 0) {
-                                float* opos = *(int*)(obj + 0x14) ? (float*)(*(int*)(obj + 0x14) + 0x30) : (float*)(obj + 4);
+                                float* opos = *(int*)((char*)obj + 0x14) ? (float*)(*(int*)((char*)obj + 0x14) + 0x30) : (float*)((char*)obj + 4);
                                 float* mypos = (float*)GetPosition();
                                 CVector diff;
                                 diff.x = opos[0] - mypos[0];

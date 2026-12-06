@@ -293,10 +293,10 @@ unsigned char CTaskSimpleFight::Func_63be90(int param_2, int param_3, char param
 void CTaskSimpleFight::Func_63c220(CPed* arg2) {
     int param_1 = (intptr_t)this;
     int param_2 = (intptr_t)arg2;
-    int iVar5 = (int)(intptr_t)GetAssociation(arg2->m_rwObject,0x29);
-    int iVar6 = (int)(intptr_t)GetAssociation(arg2->m_rwObject,0x2a);
-    int local_8 = (int)(intptr_t)GetAssociation(arg2->m_rwObject,0x2b);
-    int iVar7 = (int)(intptr_t)GetAssociation(arg2->m_rwObject,0x2c);
+    CAnimBlendAssociation* iVar5 = GetAssociation(arg2->m_rwObject,0x29);
+    CAnimBlendAssociation* iVar6 = GetAssociation(arg2->m_rwObject,0x2a);
+    CAnimBlendAssociation* local_8 = GetAssociation(arg2->m_rwObject,0x2b);
+    CAnimBlendAssociation* iVar7 = GetAssociation(arg2->m_rwObject,0x2c);
     if ((this->field_26 != 0 || this->m_nComboSet != 0) &&
         g_8a1d10 <= Func_CIsqrt()) {
         float a10 = arg2->m_playerData->m_vecFightMovementY, a0c = arg2->m_playerData->m_vecFightMovementX;
@@ -305,25 +305,25 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
         fVar2 = arg2->m_playerData->m_vecFightMovementY / fVar2;
         if (fVar3 <= 0.0f) {
             if (fVar3 < 0.0f) {
-                if (iVar7 != 0) *(int*)(iVar7 + 0x18) = 0;
-                if (iVar6 == 0) iVar6 = AddAnimation(arg2->m_rwObject, 0, 0x2a);
-                *(float*)(iVar6 + 0x18) = -fVar3;
+                if (iVar7 != 0) *(int*)((char*)iVar7 + 0x18) = 0;
+                if (iVar6 == 0) iVar6 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x2a);
+                iVar6->blendAmount = -fVar3;
             }
         } else {
-            if (iVar6 != 0) *(int*)(iVar6 + 0x18) = 0;
-            if (iVar7 == 0) iVar7 = AddAnimation(arg2->m_rwObject, 0, 0x2c);
-            *(float*)(iVar7 + 0x18) = fVar3;
+            if (iVar6 != 0) *(int*)((char*)iVar6 + 0x18) = 0;
+            if (iVar7 == 0) iVar7 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x2c);
+            iVar7->blendAmount = fVar3;
         }
         if (fVar2 >= 0.0f) {
             if (fVar2 > 0.0f) {
-                if (iVar5 != 0) *(int*)(iVar5 + 0x18) = 0;
-                if (local_8 == 0) local_8 = AddAnimation(arg2->m_rwObject, 0, 0x2b);
-                *(float*)(local_8 + 0x18) = fVar2;
+                if (iVar5 != 0) *(int*)((char*)iVar5 + 0x18) = 0;
+                if (local_8 == 0) local_8 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x2b);
+                local_8->blendAmount = fVar2;
             }
         } else {
-            if (local_8 != 0) *(int*)(local_8 + 0x18) = 0;
-            if (iVar5 == 0) iVar5 = AddAnimation(arg2->m_rwObject, 0, 0x29);
-            *(float*)(iVar5 + 0x18) = -fVar2;
+            if (local_8 != 0) *(int*)((char*)local_8 + 0x18) = 0;
+            if (iVar5 == 0) iVar5 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x29);
+            iVar5->blendAmount = -fVar2;
         }
         this->m_nComboSet =1;
         this->m_nLastCommand = this->field_26;
@@ -331,10 +331,10 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
         return;
     }
     unsigned int uVar4 = gDraft_8a3ed4;
-    if (iVar5 != 0) *(unsigned int*)(iVar5 + 0x1c) = uVar4;
-    if (iVar6 != 0) *(unsigned int*)(iVar6 + 0x1c) = uVar4;
-    if (local_8 != 0) *(unsigned int*)(local_8 + 0x1c) = uVar4;
-    if (iVar7 != 0) *(unsigned int*)(iVar7 + 0x1c) = uVar4;
+    if (iVar5 != 0) *(unsigned int*)((char*)iVar5 + 0x1c) = uVar4;
+    if (iVar6 != 0) *(unsigned int*)((char*)iVar6 + 0x1c) = uVar4;
+    if (local_8 != 0) *(unsigned int*)((char*)local_8 + 0x1c) = uVar4;
+    if (iVar7 != 0) *(unsigned int*)((char*)iVar7 + 0x1c) = uVar4;
     this->m_nComboSet =0;
     this->field_26 = 0;
     this->m_nLastCommand = 0;

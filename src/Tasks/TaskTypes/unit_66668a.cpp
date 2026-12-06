@@ -152,24 +152,24 @@ void CTaskSimpleCarDrive::Func_666fe0(CPed* ped, bool a, float distSq) {
 void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
     if (ped->IsPlayer())
         return;
-    char* v = (char*)ped->m_pVehicle;
+    CVehicle* v = ped->m_pVehicle;
     if (0.0f < g_d0d074) {
         ((CVehicle*)v)->ClearWindowOpenFlag(10);
         ((CVehicle*)ped->m_pVehicle)->ClearWindowOpenFlag(8);
         ((CVehicle*)ped->m_pVehicle)->ClearWindowOpenFlag(11);
         ((CVehicle*)ped->m_pVehicle)->ClearWindowOpenFlag(9);
         a = false;
-    } else if (*(CPed**)(v + 0x460) == ped)
+    } else if (v->m_driver == ped)
         ((CVehicle*)v)->SetWindowOpenFlag(10);
-    else if (*(CPed**)(v + 0x464) == ped)
+    else if (v->m_passengers[0] == ped)
         ((CVehicle*)v)->SetWindowOpenFlag(8);
-    else if (*(CPed**)(v + 0x468) == ped)
+    else if (v->m_passengers[1] == ped)
         ((CVehicle*)v)->SetWindowOpenFlag(11);
-    else if (*(CPed**)(v + 0x46c) == ped)
+    else if (v->m_passengers[2] == ped)
         ((CVehicle*)v)->SetWindowOpenFlag(9);
     int anim = 0xa2;
-    v = (char*)ped->m_pVehicle;
-    if (*(CPed**)(v + 0x464) == ped || *(CPed**)(v + 0x46c) == ped)
+    v = ped->m_pVehicle;
+    if (v->m_passengers[0] == ped || v->m_passengers[2] == ped)
         anim = 0xa3;
     CAnimBlendAssociation* assoc = GetAssociation(ped->m_rwObject, anim);
     if (!a) {
@@ -182,22 +182,22 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
         if ((int)(r * 1000.0) <= 995)
             return;
-        char* veh = (char*)m_pVehicle;
+        CVehicle* veh = m_pVehicle;
         bool ok = true;
-        if (*(int*)(veh + 0x594) == 0) {
-            int door = Func_675820(veh, ped);
+        if (veh->m_nVehicleSubType == 0) {
+            int door = Func_675820(((char*)veh), ped);
             if (((CDamageManager*)((char*)m_pVehicle + 0x5a0))->GetDoorStatus_Component(door) || Func_675530(m_pVehicle, door) || !((CVehicle*)m_pVehicle)->CanPedLeanOut(ped))
                 ok = false;
-            veh = (char*)m_pVehicle;
-            char* seats = *(char**)(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x5c);
+            veh = m_pVehicle;
+            char* seats = *(char**)(((char*)gModelInfos[veh->m_modelIndex]) + 0x5c);
             CVector seat = *(CVector*)(seats + 0x78);
             if (seat.x == 0.0f && seat.y == 0.0f && seat.z == 0.0f)
                 return;
             CVector other = *(CVector*)(seats + 0x30);
             float h = seat.z - other.z;
-            if (veh[0x429] & 8)
+            if (((char*)veh)[0x429] & 8)
                 return;
-            CVehicleAnimGroup* rec = &gVehicleAnimGroups[*(unsigned char*)(*(char**)(veh + 0x384) + 0xde)];
+            CVehicleAnimGroup* rec = &gVehicleAnimGroups[*(unsigned char*)(*(char**)((char*)veh + 0x384) + 0xde)];
             if ((rec->flags >> 3) & 1) {
                 if (h < 0.4 || h > 0.44)
                     return;

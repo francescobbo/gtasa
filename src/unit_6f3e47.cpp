@@ -1846,7 +1846,7 @@ static float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : 
 // 0x6f64d0
 // shortcut: EH frame (ExceptionList) of the original not reproduced, draft only
 void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, float a9) {
-    char* p2 = (char*)a2;
+    CPhysical* p2 = (CPhysical*)a2;
     float vin[3] = {vv.x, vv.y, vv.z};
     float local_2c[3], local_38[3], local_44[3];
     float r[4];
@@ -1854,7 +1854,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
     float f;
 
     CMatrix m((float*)((char*)a3 + 0x10), false);
-    Multiply3x3_MV(local_2c, *(void**)(p2 + 0x14), (float*)&m.pos);
+    Multiply3x3_MV(local_2c, *(void**)((char*)p2 + 0x14), (float*)&m.pos);
     CVector at;
     at.x = local_2c[0];
     at.y = local_2c[1];
@@ -1865,7 +1865,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
     r[1] = local_38[1] - (pf[1] + va.y);
     r[2] = local_38[2] - (pf[2] + va.z);
     r[3] = r[2];
-    pf = Multiply3x3_VM(local_44, r, *(void**)(p2 + 0x14));
+    pf = Multiply3x3_VM(local_44, r, *(void**)((char*)p2 + 0x14));
     r[0] = pf[0];
     r[1] = pf[1];
     r[2] = pf[2];

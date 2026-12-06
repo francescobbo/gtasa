@@ -351,13 +351,13 @@ void CIkMgr::Func_636460(float t) {
             code = 1;
         }
         gScanCode = code;
-        for (char* n = (char*)this->list_b00.head; n; n = *(char**)(n + 4)) {
-            if (pass != (unsigned char)n[0x55])
+        for (IKChain_c* n = (IKChain_c*)this->list_b00.head; n; n = (IKChain_c*)*(char**)((char*)n + 4)) {
+            if (pass != (unsigned char)((char*)n)[0x55])
                 continue;
-            CEntity* e = *(CEntity**)(n + 8);
+            CEntity* e = *(CEntity**)((char*)n + 8);
             if (e && e->m_ScanCode != code) {
                 e->UpdateRpHAnim();
-                *(unsigned short*)(*(char**)(n + 8) + 0x2c) = gScanCode;
+                *(unsigned short*)(*(char**)((char*)n + 8) + 0x2c) = gScanCode;
             }
             ((IKChain_c*)n)->Func_636250(t);
             code = gScanCode;

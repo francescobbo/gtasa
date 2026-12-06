@@ -510,7 +510,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     int ret = (intptr_t)next;
     int cur;
     int a;
-    int b;
+    CVehicle* b;
     float* pa;
     float* pb;
     CPed* pedc;
@@ -606,8 +606,8 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     }
     if ((ped->m_nPedFlags & 0x100) == 0 || *(int*)((char*)ped + 0x58c) == 0)
         goto apply;
-    b = *(int*)((char*)ped + 0x58c);
-    if (*(int*)(b + 0x590) == 5 || *(int*)(b + 0x594) == 4 || *(int*)(b + 0x594) == 3)
+    b = (CVehicle*)*(int*)((char*)ped + 0x58c);
+    if (b->m_nVehicleType == 5 || b->m_nVehicleSubType == 4 || b->m_nVehicleSubType == 3)
         goto L716;
     if (CurWeapon_76dcb0(((intptr_t)ped)) == 0) {
         if (((CWanted*)FindPlayerWanted(-1))->IsClosestCop(p, 2) != 0)
@@ -616,12 +616,12 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     L8a9:
         if (field_20 == *(int*)((char*)ped + 0x58c) || FindTask_6b8810(((intptr_t)ped), 0x2c0) != 0)
             goto apply;
-        b = *(int*)((char*)ped + 0x58c);
-        if (*(int*)(b + 0x590) == 9 || *(int*)(b + 0x594) == 2) {
+        b = (CVehicle*)*(int*)((char*)ped + 0x58c);
+        if (b->m_nVehicleType == 9 || b->m_nVehicleSubType == 2) {
             state = 0x2bf;
             goto apply;
         }
-        if (((CVehicle*)(intptr_t)b)->IsUpsideDown() == 0 && ((CVehicle*)(intptr_t)b)->IsOnItsSide() == 0) {
+        if (((CVehicle*)(intptr_t)(intptr_t)b)->IsUpsideDown() == 0 && ((CVehicle*)(intptr_t)(intptr_t)b)->IsOnItsSide() == 0) {
             state = 0x2d2;
             goto apply;
         }
@@ -950,13 +950,13 @@ static float Dist2_6bc1c0(char* from, char* to) {
 
 // 0x6bc1c0
 void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
-    char* ped = (char*)ped_;                                     // param_2 (iVar10)
+    CPed* ped = (CPed*)ped_;                                     // param_2 (iVar10)
     CTask* local_20 = this->m_pSubTask; // the owner, returned when nothing changes
     int local_14 = 200;                                          // subtask type to create, 200 = none
     char* other = 0;                                             // local_1c as a ped pointer
     float local_18 = 0.0f;
-    char* tgt = 0;
-    char* fVar2 = 0;
+    CPed* tgt = (CPed*)0;
+    CPed* fVar2 = (CPed*)0;
     char* t = 0;
     int iVar6 = 0, iVar7 = 0, idx = 0;
     unsigned int uVar9 = 0;
@@ -966,14 +966,14 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     CTask* owner = (CTask*)local_20;
 
     if ((this->m_Criminal) != 0) {
-        tgt = (char*)this->m_Criminal;
+        tgt = this->m_Criminal;
         if (((CPed*)tgt)->IsPlayer()) return 0;
-        iVar6 = *(int*)(tgt + 0x598);
+        iVar6 = tgt->m_pedType;
         if (iVar6 == 6) return 0;
         if (iVar6 == 0x12) return 0;
         if (iVar6 == 0x13) return 0;
         if (iVar6 > 0x17) return 0;
-        if (*(signed char*)(tgt + 0x484) == 2) return 0;
+        if (*(signed char*)((char*)tgt + 0x484) == 2) return 0;
     }
     // the player's record: FindPlayerPed(-1) -> *(+0x480) -> first word
     {
@@ -984,31 +984,31 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     if (*(int*)(iVar6 + 0x2c) != 0) {
         // sic: Ghidra passes ped as a second argument to FindPlayerWanted here, which is not modelled
         CWanted* w = (CWanted*)FindPlayerWanted(-1);
-        cVar5 = w->CanCopJoinPursuit((void*)(intptr_t)ped);
-        if (cVar5 != 0 && (owner->MakeAbortable(ped, 1, 0)) != false) return 0;
+        cVar5 = w->CanCopJoinPursuit((void*)(intptr_t)(char*)ped);
+        if (cVar5 != 0 && (owner->MakeAbortable(((char*)ped), 1, 0)) != false) return 0;
     }
     if (g_bffc44 == 0) return 0;
 
-    fVar2 = (char*)field_10->field_7a8;
-    other = fVar2;
-    if (field_10->field_7c0 == 0 && (fVar2 == 0 || *(float*)(fVar2 + 0x540) <= 0.0f)) {
+    fVar2 = field_10->field_7a8;
+    other = (char*)fVar2;
+    if (field_10->field_7c0 == 0 && (fVar2 == 0 || fVar2->m_fHealth <= 0.0f)) {
         field_10->field_7c0 = 1;
         field_10->SetPartner(0);
-        if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0 && *(int*)(ped + 0x58c) != 0)
+        if ((ped->m_nPedFlags & 0x100) != 0 && *(int*)((char*)ped + 0x58c) != 0)
             local_14 = 0x2c0;
     }
 
-    if (0.0f < *(float*)(ped + 0x540)) {
+    if (0.0f < ped->m_fHealth) {
         if (((intptr_t)this->m_Criminal) == 0 || this->m_Criminal->m_fHealth <= 0.0f) {
             iVar6 = owner->GetTaskType();
             if (iVar6 == 1000 ||
                 ((iVar6 = Func_6b9570((CPed*)ped, 1)) != 0 && Func_6b96c0((CPed*)(intptr_t)iVar6)) ||
                 owner->GetTaskType() == 700 || owner->GetTaskType() == 0x2bd)
                 goto LAB_006bceec;
-            if (*(int*)(ped + 0x58c) == 0) {
+            if (*(int*)((char*)ped + 0x58c) == 0) {
             LAB_006bcea9:
-                if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) goto LAB_006bcee5;
-            } else if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
+                if ((ped->m_nPedFlags & 0x100) == 0) goto LAB_006bcee5;
+            } else if ((ped->m_nPedFlags & 0x100) == 0) {
                 if (this->field_1a == 0) {
                     local_14 = (field_10->field_7c0 != 0) + 700;
                     goto LAB_006bceec;
@@ -1016,22 +1016,22 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
                 goto LAB_006bcea9;
             }
             iVar6 = owner->GetTaskType();
-            if (iVar6 != 0x2c5 || fVar2 == 0 || *(float*)(fVar2 + 0x540) <= 0.0f ||
-                (*(unsigned int*)(fVar2 + 0x46c) & 0x100) != 0)
+            if (iVar6 != 0x2c5 || fVar2 == 0 || fVar2->m_fHealth <= 0.0f ||
+                (fVar2->m_nPedFlags & 0x100) != 0)
                 goto LAB_006bcee5;
             // (the 0x2c5 branch continues in the original: pursuit-mode checks, not transcribed)
         } else {
             // the target is alive
             if (field_10->field_7c0 == 0) {
                 local_14 = 1000;
-                if (((((*(unsigned int*)(fVar2 + 0x46c) & 0x100) != 0) ||
-                      (iVar6 = (intptr_t)((CPedIntelligence*)*(int*)(fVar2 + 0x47c))->Func_61d280(0x2bd), iVar6 != 0)) &&
-                     (iVar6 = *(int*)(ped + 0x58c), iVar6 != 0)) &&
+                if (((((fVar2->m_nPedFlags & 0x100) != 0) ||
+                      (iVar6 = (intptr_t)((CPedIntelligence*)*(int*)((char*)fVar2 + 0x47c))->Func_61d280(0x2bd), iVar6 != 0)) &&
+                     (iVar6 = *(int*)((char*)ped + 0x58c), iVar6 != 0)) &&
                     this->field_1a == 0) {
-                    if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
+                    if ((ped->m_nPedFlags & 0x100) == 0) {
                         local_14 = 700;
                     } else {
-                        if ((*(unsigned int*)(fVar2 + 0x46c) & 0x100) != 0) {
+                        if ((fVar2->m_nPedFlags & 0x100) != 0) {
                             local_18 = Dist3_6bc1c0((char*)iVar6, (char*)this->m_Criminal);
                             if (local_18 < g_8a1d30) {
                                 local_14 = 0x3fe;
@@ -1042,13 +1042,13 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
                     }
                 }
             } else {
-                if ((*(int*)(ped + 0x58c) != 0) && (*(unsigned int*)(ped + 0x46c) & 0x100) != 0) {
-                    *(unsigned char*)(*(int*)(ped + 0x58c) + 0x42d) |= 0x80;
+                if ((*(int*)((char*)ped + 0x58c) != 0) && (ped->m_nPedFlags & 0x100) != 0) {
+                    *(unsigned char*)(*(int*)((char*)ped + 0x58c) + 0x42d) |= 0x80;
                 }
                 iVar6 = ((intptr_t)this->m_Criminal);
                 if ((*(unsigned int*)(iVar6 + 0x46c) & 0x100) == 0 || *(int*)(iVar6 + 0x58c) == 0) {
-                    if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0 || (iVar6 = *(int*)(ped + 0x58c), iVar6 == 0)) {
-                        if (this->field_1a == 0 &&*(int*)(ped + 0x58c) != 0) {
+                    if ((ped->m_nPedFlags & 0x100) == 0 || (iVar6 = *(int*)((char*)ped + 0x58c), iVar6 == 0)) {
+                        if (this->field_1a == 0 &&*(int*)((char*)ped + 0x58c) != 0) {
                             // ped's hate/chase distance tests (placeholder for the 0x6bc..-0x6bc6xx block)
                             local_14 = 1000;
                         }
@@ -1073,11 +1073,11 @@ LAB_006bcc0a:
     (void)f12;
     (void)t;
     (void)other;
-    (void)tgt;
+    (void)(char*)tgt;
     (void)local_18;
     (void)fVar3;
     if (local_14 == 200) return (void*)(intptr_t)(intptr_t)local_20;
-    if (owner->MakeAbortable(ped, 1, 0) == false) return (void*)(intptr_t)(intptr_t)local_20;
+    if (owner->MakeAbortable(((char*)ped), 1, 0) == false) return (void*)(intptr_t)(intptr_t)local_20;
     if (owner->GetTaskType() == local_14) return this->m_pSubTask;
     return 0;
 }

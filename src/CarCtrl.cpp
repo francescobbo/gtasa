@@ -371,14 +371,14 @@ void Func_423fc0(char* p1, unsigned* out0, float* out1, float* out2, char* out3)
     *out3 = 0;
     float* spd = FindPlayerSpeed(-1);
     float vx = spd[0], vy = spd[1], vz = spd[2];
-    char* pe = Func_560df0_41e(-1);
-    if (*(int*)(pe + 0x14) == 0) {
+    CPlaceable* pe = (CPlaceable*)Func_560df0_41e(-1);
+    if (*(int*)((char*)pe + 0x14) == 0) {
         ((CPlaceable*)pe)->AllocateMatrix();
-        ((CPlaceable*)pe)->m_placement.UpdateMatrix(*(CMatrix**)(pe + 0x14));
+        ((CPlaceable*)pe)->m_placement.UpdateMatrix(*(CMatrix**)((char*)pe + 0x14));
     }
     float k = (float)g_8a1d10;
-    vx = *(float*)(*(int*)(pe + 0x14) + 0x10) * k + vx;
-    vy = vy + *(float*)(*(int*)(pe + 0x14) + 0x14) * k;
+    vx = *(float*)(*(int*)((char*)pe + 0x14) + 0x10) * k + vx;
+    vy = vy + *(float*)(*(int*)((char*)pe + 0x14) + 0x14) * k;
     float ax = **(float**)(p1 + 0x14);
     float ay = (*(float**)(p1 + 0x14))[1];
     float az = 0.0f;
@@ -525,27 +525,27 @@ float __CIatan2();                                                              
 // 0x424610
 // draft: transcribed from Ghidra's pseudo-C with its goto labels kept; x87 values are floats here.
 void Func_424610(int obj) {
-    char* v = (char*)obj;
+    CPlane* v = (CPlane*)obj;
     float fVar1, fVar2, fVar3, fVar4, fVar5, fVar7, fVar9, fVar10, fVar15, local8, local10, local_c, p1;
     bool bVar8;
     int iVar14;
     unsigned uVar13;
-    unsigned short f20 = *(unsigned short*)(v + 0x20);
+    unsigned short f20 = v->m_randomSeed;
     if ((f20 + (unsigned)gTimeMs) % 1000 < ((unsigned)gPrevTimeInMs + f20) % 1000) {
-        fVar15 = GetATanOfXY(*(float*)(*(char**)(v + 0x14) + 0x10), *(float*)(*(char**)(v + 0x14) + 0x14));
-        char cVar6 = *(char*)(v + 0x3bb);
+        fVar15 = GetATanOfXY(*(float*)(*(char**)((char*)v + 0x14) + 0x10), *(float*)(*(char**)((char*)v + 0x14) + 0x14));
+        char cVar6 = *(char*)((char*)v + 0x3bb);
         fVar1 = fVar15;
         local8 = fVar1;
         if (cVar6 != 0x10) {
             if (cVar6 == 0x11) local8 = fVar1 - g_8a1f70;
             else {
-                local8 = *(float*)(v + 0x9b4);
+                local8 = *(float*)((char*)v + 0x9b4);
                 if (cVar6 == 0x12) local8 = g_8a1f70 + fVar1;
             }
         }
-        *(float*)(v + 0x9ac) = g_8a2010;
+        v->field_9ac = g_8a2010;
         fVar7 = g_8a1fa8;
-        *(float*)(v + 0x9b8) = *(float*)(v + 0x9b4) + fVar7;
+        *(float*)((char*)v + 0x9b8) = *(float*)((char*)v + 0x9b4) + fVar7;
         fVar1 = fVar1 - local8;
         if (fVar7 < fVar1) {
             do { fVar1 = fVar1 - g_8a1fb0; } while (fVar7 < fVar1);
@@ -565,12 +565,12 @@ void Func_424610(int obj) {
                 if (0.0f <= fVar1 || fVar1 <= p1) inside = (fVar1 > 0.0f && p1 > fVar1);
                 bool take = (iVar14 == 0) ? inside : (iVar14 == 1 && !inside);
                 if (take) {
-                    float clear = Func_424450(v, fVar1);
+                    float clear = Func_424450(((char*)v), fVar1);
                     if (clear < g_8a1bf8) {
-                        *(float*)(v + 0x9b8) = fVar1 * g_8a2298 + *(float*)(v + 0x9b4);
-                        float t = clear + *(float*)(v + 0x9b0);
-                        if (t <= *(float*)(v + 0x9a8)) t = *(float*)(v + 0x9a8);
-                        *(float*)(v + 0x9ac) = t;
+                        *(float*)((char*)v + 0x9b8) = fVar1 * g_8a2298 + *(float*)((char*)v + 0x9b4);
+                        float t = clear + v->m_minAltitude;
+                        if (t <= v->m_maxAltitude) t = v->m_maxAltitude;
+                        v->field_9ac = t;
                         break;
                     }
                 }
@@ -580,54 +580,54 @@ void Func_424610(int obj) {
         } while (iVar14 < 2);
     }
     fVar1 = g_8a2294;
-    if ((*(unsigned char*)(v + 0x42c) & 0x80) != 0) fVar1 = g_9142d0;
-    fVar15 = GetATanOfXY(*(float*)(*(char**)(v + 0x14) + 0x10), *(float*)(*(char**)(v + 0x14) + 0x14));
-    char* m = *(char**)(v + 0x14);
-    fVar7 = (*(float*)(m + 0x10) * *(float*)(v + 0x44) + *(float*)(m + 0x14) * *(float*)(v + 0x48)) * g_8a1d30;
-    if (*(float*)(v + 0x7d4) < 1.0f || *(float*)(v + 0x7d8) < 1.0f ||
-        *(float*)(v + 0x7dc) < 1.0f || *(float*)(v + 0x7e0) < 1.0f) {
-        *(int*)(v + 0x9c0) = gTimeMs;
+    if ((*(unsigned char*)((char*)v + 0x42c) & 0x80) != 0) fVar1 = g_9142d0;
+    fVar15 = GetATanOfXY(*(float*)(*(char**)((char*)v + 0x14) + 0x10), *(float*)(*(char**)((char*)v + 0x14) + 0x14));
+    char* m = *(char**)((char*)v + 0x14);
+    fVar7 = (*(float*)(m + 0x10) * v->m_moveSpeed[0] + *(float*)(m + 0x14) * v->m_moveSpeed[1]) * g_8a1d30;
+    if (v->m_fWheelsSuspensionCompression[0] < 1.0f || v->m_fWheelsSuspensionCompression[1] < 1.0f ||
+        v->m_fWheelsSuspensionCompression[2] < 1.0f || v->m_fWheelsSuspensionCompression[3] < 1.0f) {
+        v->m_nStartedFlyingTime = gTimeMs;
     }
-    if ((unsigned)(gTimeMs - *(int*)(v + 0x9c0)) < 0xfa1) {
+    if ((unsigned)(gTimeMs - v->m_nStartedFlyingTime) < 0xfa1) {
         bVar8 = true;
         fVar2 = g_8a2290;
         if (fVar7 < fVar1) fVar2 = 0.0f;
     } else {
         bVar8 = false;
-        if (*(float*)(v + 0x9cc) != 1.0f) ((CPlane*)v)->SetGearUp();
-        fVar2 = *(float*)(v + 0x4c);
-        char* pp = m ? m + 0x30 : v + 4;
+        if (v->m_LandingGearAngle != 1.0f) ((CPlane*)v)->SetGearUp();
+        fVar2 = v->m_moveSpeed[2];
+        char* pp = m ? m + 0x30 : (char*)v + 4;
         fVar9 = g_8a2228;
         fVar3 = *(float*)(pp + 8);
-        fVar4 = (float)asin(*(float*)(*(char**)(v + 0x14) + 0x18)); // 0x8545b0 (_CIasin, name from use as pitch)
-        fVar5 = *(float*)(v + 0x9bc);
+        fVar4 = (float)asin(*(float*)(*(char**)((char*)v + 0x14) + 0x18)); // 0x8545b0 (_CIasin, name from use as pitch)
+        fVar5 = *(float*)((char*)v + 0x9bc);
         fVar10 = g_8a2228 / g_c0fd50;
-        *(float*)(v + 0x9bc) = fVar4;
-        p1 = (*(float*)(v + 0x9ac) - (fVar3 + fVar2 * fVar9)) / g_8a1d48;
+        *(float*)((char*)v + 0x9bc) = fVar4;
+        p1 = (v->field_9ac - (fVar3 + fVar2 * fVar9)) / g_8a1d48;
         if (g_8a2238 <= p1) p1 = g_8a2290;
         if (p1 <= g_8a2288) p1 = g_8a2280;
         if (fVar7 < fVar1 && g_8a1f3c <= p1) p1 = g_8a1f3c;
         fVar2 = (p1 - (fVar10 * (fVar4 - fVar5) + fVar4)) * g_9142cc;
     }
-    *(float*)(v + 0x98c) = fVar2;
+    v->field_98c = fVar2;
     fVar4 = g_8a1dc8;
     fVar9 = g_8a1fb8;
     fVar3 = g_8a1fb0;
-    for (fVar2 = *(float*)(v + 0x9b8) - fVar15; fVar2 < fVar9; fVar2 = fVar2 + fVar3) {}
+    for (fVar2 = *(float*)((char*)v + 0x9b8) - fVar15; fVar2 < fVar9; fVar2 = fVar2 + fVar3) {}
     fVar5 = g_8a1fa8;
     for (; fVar5 < fVar2; fVar2 = fVar2 - fVar3) {}
     if (bVar8) {
-        p1 = -(*(float*)(v + 0x9a4) - fVar15) * g_8a17c8;
+        p1 = -(v->m_planeCreationHeading - fVar15) * g_8a17c8;
         if (g_8a1dc0 < p1) p1 = 1.0f;
         if (p1 < (float)g_8a1df8) p1 = g_8a1dc8;
-        *(float*)(v + 0x988) = p1;
-        *(unsigned*)(v + 0x990) = 0;
+        v->m_fLeftRightSkid = p1;
+        *(unsigned*)((char*)v + 0x990) = 0;
         goto LAB_00424e1a;
     }
     fVar4 = -fVar2 * g_8a22b0;
     if (g_8a1e08 < -fVar2 * g_8a22b0) fVar4 = g_8a227c;
     if (fVar4 < g_8a1f88) fVar4 = g_8a2278;
-    if ((*(unsigned char*)(v + 0x42c) & 0x80) == 0) {
+    if ((*(unsigned char*)((char*)v + 0x42c) & 0x80) == 0) {
     LAB_00424ba2:
         p1 = fVar4;
         if (fVar4 < 0.0f) p1 = -fVar4;
@@ -638,10 +638,10 @@ void Func_424610(int obj) {
         fVar4 = g_8a1fcc;
     }
     if ((float)g_8a1d10 <= p1) {
-        *(float*)(v + 0x988) = fVar4;
+        v->m_fLeftRightSkid = fVar4;
         p1 = -fVar4;
     } else {
-        *(float*)(v + 0x988) = fVar4 * g_8a1de8;
+        v->m_fLeftRightSkid = fVar4 * g_8a1de8;
         p1 = 0.0f;
     }
     if (fVar7 < fVar1 * g_8a1f50) {
@@ -659,36 +659,36 @@ void Func_424610(int obj) {
     }
     fVar1 = g_c0fd50;
     if (g_c0fd50 < g_8a1dc0) fVar1 = 1.0f;
-    for (p1 = p1 - (local10 + (local10 - *(float*)(v + 0x99c)) * (g_9142c8 / fVar1));
+    for (p1 = p1 - (local10 + (local10 - *(float*)((char*)v + 0x99c)) * (g_9142c8 / fVar1));
          fVar5 < p1; p1 = p1 - fVar3) {}
     for (; p1 < fVar9; p1 = p1 + fVar3) {}
-    *(float*)(v + 0x99c) = local10;
+    *(float*)((char*)v + 0x99c) = local10;
     p1 = g_9142c4 * p1;
-    *(float*)(v + 0x990) = p1;
+    v->field_990 = p1;
     if (1.0f <= p1) p1 = 1.0f;
-    *(float*)(v + 0x990) = p1;
+    v->field_990 = p1;
     fVar4 = g_8a1dc8;
     if (p1 <= g_8a1dc8) p1 = g_8a1dc8;
-    *(float*)(v + 0x990) = p1;
-    fVar1 = *(float*)(v + 0x98c);
+    v->field_990 = p1;
+    fVar1 = v->field_98c;
     local10 = g_9142c0 * local10;
     if (local10 < 0.0f) local10 = -local10;
-    local10 = local10 + *(float*)(v + 0x98c);
-    *(float*)(v + 0x98c) = local10;
+    local10 = local10 + v->field_98c;
+    v->field_98c = local10;
     if (fVar1 < 0.0f) fVar1 = fVar1 * g_8a1dd0;
-    if (fVar1 <= local10) *(float*)(v + 0x98c) = fVar1;
-    else *(float*)(v + 0x98c) = local10;
+    if (fVar1 <= local10) v->field_98c = fVar1;
+    else v->field_98c = local10;
 LAB_00424e1a:
-    if (1.0f <= *(float*)(v + 0x98c)) p1 = 1.0f;
-    else p1 = *(float*)(v + 0x98c);
-    *(float*)(v + 0x98c) = p1;
+    if (1.0f <= v->field_98c) p1 = 1.0f;
+    else p1 = v->field_98c;
+    v->field_98c = p1;
     if (fVar4 < p1) fVar4 = p1;
-    *(float*)(v + 0x98c) = fVar4;
-    *(unsigned*)(v + 0x994) = *(unsigned*)(v + 0x998);
-    if (*(char*)(v + 0x3bb) == 0x0f) {
-        *(float*)(v + 0x98c) = 1.0f;
+    v->field_98c = fVar4;
+    *(unsigned*)((char*)v + 0x994) = *(unsigned*)((char*)v + 0x998);
+    if (*(char*)((char*)v + 0x3bb) == 0x0f) {
+        v->field_98c = 1.0f;
         if (fVar7 < g_8a1f7c) {
-            *(char*)(v + 0x3bb) = 0;
+            *(char*)((char*)v + 0x3bb) = 0;
         }
     }
 }

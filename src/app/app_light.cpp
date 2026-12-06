@@ -516,14 +516,14 @@ void CMemoryHeap::Free(void* p) {
         *(char**)(base + 0x10) = node;
         return;
     }
-    char* c = (char*)m_FreeListBegin.m_Next;
+    HeapFreeBlockDesc* c = m_FreeListBegin.m_Next;
     while (*(unsigned*)c < *(unsigned*)node)
-        c = *(char**)(c + 0x10);
-    c = *(char**)(c + 0x14);
-    *(char**)(node + 0x10) = *(char**)(c + 0x10);
-    *(char**)(*(char**)(c + 0x10) + 0x14) = node;
-    *(char**)(node + 0x14) = c;
-    *(char**)(c + 0x10) = node;
+        c = (HeapFreeBlockDesc*)*(char**)((char*)c + 0x10);
+    c = (HeapFreeBlockDesc*)*(char**)((char*)c + 0x14);
+    *(char**)(node + 0x10) = *(char**)((char*)c + 0x10);
+    *(char**)(*(char**)((char*)c + 0x10) + 0x14) = node;
+    *(char**)(node + 0x14) = (char*)c;
+    *(char**)((char*)c + 0x10) = node;
 }
 
 // 0x763700
@@ -747,19 +747,19 @@ void* CMemoryHeap::WhereShouldMemoryMove(void* p) {
         esi += *(unsigned*)q + 0x10;
     if (esi == a)
         return 0;
-    char* node = ((char*)this->m_FreeListBegin.m_Next);
+    HeapFreeBlockDesc* node = this->m_FreeListBegin.m_Next;
     while (*(unsigned*)node < a)
-        node = *(char**)(node + 0x10);
+        node = (HeapFreeBlockDesc*)*(char**)((char*)node + 0x10);
     unsigned size = *(unsigned*)node;
     esi -= 0x10;
     if (size >= esi)
         return 0;
     if (m_bMovingRestricted == 0)
-        return node;
+        return (char*)node;
     double lhs = (double)a * 1.25 + 16.0; // constants from 0x8a1f48 and 0x8add38
     if (!(lhs > (double)size))
         return 0;
-    return node;
+    return (char*)node;
 }
 
 // 0x763860

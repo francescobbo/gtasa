@@ -369,8 +369,8 @@ static float Clamp_6f9160(float fv, float lo, float alt) {
 void CHeli::ProcessControlInputs(int a0) {
     CHeli* self = this;
     unsigned char param_2 = (unsigned char)a0;
-    char* pad;
-    char* p;
+    CPad* pad;
+    CPad* p;
     short s;
     short s7;
     float vecOut[3];
@@ -381,7 +381,7 @@ void CHeli::ProcessControlInputs(int a0) {
     unsigned char b;
     float len;
 
-    pad = (char*)CPad::GetPad(param_2);
+    pad = CPad::GetPad(param_2);
     s = ((CPad*)pad)->GetAccelerate();
     s7 = ((CPad*)pad)->GetBrake();
     this->m_fAccelerationBreakStatus = (float)((int)s - (int)s7) / gFlt_8a3248;
@@ -395,8 +395,8 @@ void CHeli::ProcessControlInputs(int a0) {
         if (gFlt_c007c4 != 0.0f || (CPad::GetPad(param_2), gFlt_c007c8 != 0.0f)) {
         LAB_6f92c5:
             d6c_cb92d4 = 2;
-            p = (char*)CPad::GetPad(param_2);
-            if (*(short*)(p + 0x2c) == 0) {
+            p = CPad::GetPad(param_2);
+            if (p->field_2c == 0) {
                 CPad::GetPad(param_2);
                 this->field_994 -= gFlt_c007c4 * gFlt_8b6f90;
                 CPad::GetPad(param_2);
@@ -462,7 +462,7 @@ LAB_6f93e2:
     *(int*)((char*)self + 0x494) = 0;
     this->m_brakePedal = 1.0f;
     *(int*)((char*)self + 0x49c) = 0;
-    if (*(short*)(pad + 0x10e) != 0) {
+    if (*(short*)((char*)pad + 0x10e) != 0) {
         ((CPed*)FindPlayerPed(-1))->Func_6290b0();
         len = Func_CIsqrt(0.0f); // x87 input not visible in the draft
         if (gFlt_8bc5e0 < len) {
@@ -631,7 +631,7 @@ bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, b
 // 0x5b1130 cleanup) and the four-slot float loop at +0x838 are only approximated here.
 void CHeli::PreRender() {
     int* param_1 = (int*)this;
-    char* self = (char*)param_1;
+    CAutomobile* self = (CAutomobile*)param_1;
     int iVar7 = 0;
     CMatrix mat; // the local at ebp-0x68: its two attached fields are cleared at entry, 0x5b1130 runs at exit
     mat.m_attached = 0;
@@ -644,30 +644,30 @@ void CHeli::PreRender() {
     short sh;
 
     ((CVehicle*)param_1)->CVehicle::PreRender();
-    sh = *(short*)(self + 0x22);
+    sh = self->m_modelIndex;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[sh];
 
-    if (self[0xa11] != 0 && 0.0f < *(float*)&param_1[0x280] && GetIsTimeInRange(0x13, 6) != 0) {
+    if (((char*)self)[0xa11] != 0 && 0.0f < *(float*)&param_1[0x280] && GetIsTimeInRange(0x13, 6) != 0) {
         float v8c[3] = {0.0f, *(float*)0x8ad6b0, *(float*)0x8a2230};
         float v7c[3] = {*(float*)&param_1[0x27d], *(float*)&param_1[0x27e], *(float*)&param_1[0x27f]};
         pos[0] = v7c[0];
         pos[1] = v7c[1];
         CVector* vp = MultiplyMatrixWithVector((CVector*)buf98, (CMatrix*)(intptr_t)param_1[5], (CVector*)v8c);
         Func_6f8e90((unsigned int*)vp, (unsigned int*)v7c, *(unsigned int*)0x8a1f7c, (unsigned int)param_1[0x280],
-                    (unsigned int)(intptr_t)(self + 0xb), 1, 1);
+                    (unsigned int)(intptr_t)((char*)self + 0xb), 1, 1);
     }
 
     ((CEntity*)self)->GetColModel();
 
-    if ((self[0x42b] & 1) != 0) {
+    if ((((char*)self)[0x42b] & 1) != 0) {
         typedef void(__thiscall * VFn)(void*);
-        ((VFn)((*(void***)self)[0x34]))(self); // vtable slot 0xd0
-        float* pf = (float*)(self + 0x838);
+        ((VFn)((*(void***)self)[0x34]))(((char*)self)); // vtable slot 0xd0
+        float* pf = (float*)((char*)self + 0x838);
         do {
             fVar2 = 1.0f - pf[0x10] / pf[0x14];
             pos[1] = (pf[-0x19] - fVar2) / (1.0f - fVar2);
             mi->GetWheelPosn(iVar7, (CVector*)tmp, true);
-            pos[0] = *(float*)(*(char**)(self + 0x384) + 0xb8) + tmp[2];
+            pos[0] = *(float*)(*(char**)((char*)self + 0x384) + 0xb8) + tmp[2];
             if (0.0f < pos[1]) pos[0] = pos[0] - pf[0x10] * pos[1];
             fVar2 = pos[0];
             if (pos[0] <= *pf &&
@@ -763,10 +763,10 @@ extern float gFlt_8b00a0;                     // 0x8b00a0
 // shortcut: draft, not matched. The x87 input to the sqrt (0x5b... __CIsqrt) and the
 // sin/cos result order are approximated; Ghidra's float10 temporaries are read as float.
 char* Func_6fad60(char* ped, bool police) {
-    char* heli = 0;
+    CHeli* heli = (CHeli*)0;
     void* mem = VehicleNew(0xa18);
     if (mem != 0) {
-        heli = (char*)::new (mem) CHeli(police ? 0x1e8 : 0x1f1, 4);
+        heli = ::new (mem) CHeli(police ? 0x1e8 : 0x1f1, 4);
     }
 
     float* pfVar4 = (ped == 0 || *(char**)(ped + 0x14) == 0)
@@ -802,32 +802,32 @@ char* Func_6fad60(char* ped, bool police) {
     }
     float h = FindGroundZFor2DCoord(p[0], p[1]) + g_8a1d50;
     if (h < p[2]) h = p[2];
-    ((CMatrix*)*(void**)(heli + 0x14))->SetTranslate(p[0], p[1], h);
+    ((CMatrix*)*(void**)((char*)heli + 0x14))->SetTranslate(p[0], p[1], h);
 
-    heli[0x428] = (char)(heli[0x428] | 8);
-    heli[0x36] = (char)((heli[0x36] & 7) | 0x18);
+    ((char*)heli)[0x428] = (char)(((char*)heli)[0x428] | 8);
+    ((char*)heli)[0x36] = (char)((((char*)heli)[0x36] & 7) | 0x18);
     for (int c = 0; c < 2; c++) {
         if (gHelis[c] == 0) break;
     }
 
     if (!police) {
-        heli[0x3ba] = 0x28;
-        heli[0x3d0] = 0x46;
+        ((char*)heli)[0x3ba] = 0x28;
+        ((char*)heli)[0x3d0] = 0x46;
     } else {
-        heli[0x3ba] = 0x29;
-        *(char**)(heli + 0x41c) = (char*)FindPlayerPed(-1);
-        heli[0x3d0] = 0x23;
+        ((char*)heli)[0x3ba] = 0x29;
+        *(char**)((char*)heli + 0x41c) = (char*)FindPlayerPed(-1);
+        ((char*)heli)[0x3d0] = 0x23;
     }
-    *(char**)(heli + 0x41c) = ped;
-    *(float*)(heli + 0x9a8) = gFlt_8a1f7c;
-    *(float*)(heli + 0x9b0) = gFlt_8a1f58;
+    *(char**)((char*)heli + 0x41c) = ped;
+    heli->m_fMaxAltitude = gFlt_8a1f7c;
+    heli->m_fMinAltitude = gFlt_8a1f58;
     if (police) {
-        *(float*)(heli + 0x9a8) = gFlt_8a3120;
-        *(float*)(heli + 0x9b0) = gFlt_8a2510;
+        heli->m_fMaxAltitude = gFlt_8a3120;
+        heli->m_fMinAltitude = gFlt_8a2510;
     }
 
-    float* m = *(float**)(heli + 0x14);
-    *(unsigned int*)(heli + 0x84c) = gU_8bcf08;
+    float* m = *(float**)((char*)heli + 0x14);
+    *(unsigned int*)((char*)heli + 0x84c) = gU_8bcf08;
     m[0] = (float)sin(ang);
     m[1] = -(float)cos(ang);
     m[2] = 0.0f;
@@ -838,9 +838,9 @@ char* Func_6fad60(char* ped, bool police) {
     m[9] = 0.0f;
     m[10] = 1.0f;
 
-    WorldAdd(heli);
+    WorldAdd(((char*)heli));
     ((CVehicle*)heli)->SetUpDriver(-1, 0, 0);
-    return heli;
+    return (char*)heli;
 }
 
 void RegisterCorona(unsigned int a0, int a1, int a2, int a3, int a4, unsigned int a5, float* a6, float a7, float a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, float a16, int a17, float a18, int a19, int a20); // 0x7310c0

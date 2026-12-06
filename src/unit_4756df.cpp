@@ -760,7 +760,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             short count;
             CEntity* list[0x10];
             Func_57def0(model, &v, r, true, &count, 0x10, list, true, false, false, true, true);
-            char* nearest = 0;
+            CEntity* nearest = (CEntity*)0;
             for (short i = 0; i < count; i++) {
                 CEntity* e = (CEntity*)((char*)list[i]);
                 float* p = e->m_matrix ? (float*)&e->m_matrix->pos : (float*)&e->m_placement;
@@ -771,15 +771,15 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
                 float dist = d.Magnitude();
                 if (best > dist) {
                     best = dist;
-                    nearest = ((char*)e);
+                    nearest = e;
                 }
             }
             if (!nearest)
                 return 0;
             if (gScriptParams[5].iParam)
-                *(unsigned*)(nearest + 0x1c) |= 1;
+                nearest->m_flags |= 1;
             else
-                *(unsigned*)(nearest + 0x1c) &= 0xfffffffe;
+                nearest->m_flags &= 0xfffffffe;
             return 0;
         }
         case 0x890: { // 0xc0fd80 .Func_450770(the next global variable's offset, param 0)

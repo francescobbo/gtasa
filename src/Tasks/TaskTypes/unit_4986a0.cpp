@@ -1031,7 +1031,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
 // Draft: the object's own vtable (slot 9, slot 4 on the +8 object) and SEH frame are reproduced by cast.
 template <>
 void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateNextSubTask(void* pedPtr) {
-    char* ped = (char*)pedPtr;
+    CPed* ped = (CPed*)pedPtr;
     if (((void*)entity) == 0)
         return 0;
     void* self = this;
@@ -1039,22 +1039,22 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
     int type = ((TypeFn_49be20)(*(void***)sub)[4])(((void*)sub));
     if (type < 0x2d0) {
         if (type == 0x2cf)
-            return (void*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ped);
+            return (void*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ((char*)ped));
         if (type < 0xf5) {
             if (type == 0xf4)
                 return 0;
             if (type == 0xcb) {
-                if (*(int*)(ped + 0xfc) == 0)
-                    return (void*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ped);
+                if (*(int*)((char*)ped + 0xfc) == 0)
+                    return (void*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ((char*)ped));
                 return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
             }
             if (type == 0xdb) {
                 CTaskSimpleStandStill st(-1, false, false, g_8a251c);
-                st.ProcessPed(ped);
+                st.ProcessPed(((char*)ped));
                 return 0;
             }
         } else if (type == 0x2c0) {
-            if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0)
+            if ((ped->m_nPedFlags & 0x100) == 0)
                 return (void*)(intptr_t)CreateSubTask(0x2cf, (CPed*)ped);
             return 0;
         }
@@ -1063,8 +1063,8 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
     if (type == 0x387 || type == 0x38a) {
         char vec[12];
         SlotFn_49be20 fn = (SlotFn_49be20)((*(void***)&calc))[0];
-        fn((char*)&calc, ped, ((void*)entity), vec);
-        float* pos = (*(int*)(ped + 0x14) == 0) ? (float*)(ped + 4) : (float*)(*(int*)(ped + 0x14) + 0x30);
+        fn((char*)&calc, ((char*)ped), ((void*)entity), vec);
+        float* pos = (*(int*)((char*)ped + 0x14) == 0) ? (float*)((char*)ped + 4) : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
         float dx = pos[0] - *(float*)vec;
         float dy = pos[1] - *((float*)vec + 1);
         float d2 = dx * dx + dy * dy;
@@ -1078,14 +1078,14 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
             return new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)entity, gDraft_8badf4, gDraft_8badf8);
         }
         if (radius3 == 0.0f) {
-            fn((char*)&calc, ped, ((void*)entity), vec);
+            fn((char*)&calc, ((char*)ped), ((void*)entity), vec);
             return new CTaskComplexFollowNodeRoute(moveState, (CVector*)vec, r1, r2, field_24, 0, -1, 1);
         }
         if (d2 <= radius3 * radius3) {
-            fn((char*)&calc, ped, ((void*)entity), vec);
+            fn((char*)&calc, ((char*)ped), ((void*)entity), vec);
             return new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)vec, r1, r2, 0, 0);
         }
-        fn((char*)&calc, ped, ((void*)entity), vec);
+        fn((char*)&calc, ((char*)ped), ((void*)entity), vec);
         return new CTaskComplexFollowNodeRoute(moveState, (CVector*)vec, r1, r2, field_24, 0, -1, 1);
     }
     return 0;
@@ -1113,7 +1113,7 @@ float LimitAngle(float x);                            // 0x54ca40
 // timers at +0x28/+0x34, flags at +0x30/+0x3c. SEH frame and exact arg order not reproduced.
 template <>
 void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(void* pedPtr) {
-    char* ped = (char*)pedPtr;
+    CPed* ped = (CPed*)pedPtr;
     retargetTimer.start = gTimeMs;
     retargetTimer.length = retargetTime;
     retargetTimer.set = 1;
@@ -1125,12 +1125,12 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
     if (((intptr_t)entity) == 0) {
         return new CTaskSimpleTired(1000);
     }
-    if ((*(unsigned*)(ped + 0x46c) & 0x100) != 0 && *(int*)(ped + 0x58c) != 0) {
-        return new CTaskComplexLeaveCar(*(CVehicle**)(ped + 0x58c), 0, 0, 1, 0);
+    if ((ped->m_nPedFlags & 0x100) != 0 && *(int*)((char*)ped + 0x58c) != 0) {
+        return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     }
     float out[3];
-    CallSlot0_49c((char*)&calc, ped, ((void*)entity), out);
-    float* pos = *(int*)(ped + 0x14) == 0 ? (float*)(ped + 4) : (float*)(*(int*)(ped + 0x14) + 0x30);
+    CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
+    float* pos = *(int*)((char*)ped + 0x14) == 0 ? (float*)((char*)ped + 4) : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
     float dx = pos[0] - out[0];
     float dy = pos[1] - out[1];
     float d2 = dx * dx + dy * dy + 0.0f;
@@ -1142,18 +1142,18 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
     float r = radius3;
     if (r == 0.0f) {
         float vec[3];
-        CallSlot0_49c((char*)&calc, ped, ((void*)entity), vec);
+        CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), vec);
         return new CTaskComplexFollowNodeRoute(moveState, (CVector*)vec, radius, radius2, field_24, 0, -1, 1);
     }
     if (d2 <= r * r) {
-        CallSlot0_49c((char*)&calc, ped, ((void*)entity), out);
+        CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
         CTaskComplexGoToPointAndStandStill* t =
             new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)out, radius, radius2, 0, 0);
         // sic: the original also writes flag bit 8 through the failed (null) task pointer here
         t->m_bTrackingEntity = bit3;
         return (void*)(intptr_t)t;
     }
-    CallSlot0_49c((char*)&calc, ped, ((void*)entity), out);
+    CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
     return new CTaskComplexFollowNodeRoute(moveState, (CVector*)out, radius, radius2, field_24, 0, -1, 1);
 }
 
@@ -1162,18 +1162,18 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
 // x87 arithmetic, SEH frame and exact argument order are not checked against the asm yet.
 template <>
 void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::ControlSubTask(void* pedPtr) {
-    char* ped = (char*)pedPtr;
+    CPed* ped = (CPed*)pedPtr;
     int ret =((int)(intptr_t)m_pSubTask);
     CEntity* target = entity;
     char* other = 0;
-    if (target != 0 && (((char*)target)[0x36] & 7) == 3 && PedsInSameGroup(ped, ((char*)target))) {
+    if (target != 0 && (((char*)target)[0x36] & 7) == 3 && PedsInSameGroup(((char*)ped), ((char*)target))) {
         if ((*(unsigned*)((char*)target + 0x40) & 0x100) == 0) {
             other = *(char**)((char*)target + 0x568);
             if (other == 0 || (other[0x36] & 7) != 2 ||
-                (*(char**)(ped + 0x568) != other && *(char**)(ped + 0x584) != other)) {
+                (*(char**)((char*)ped + 0x568) != other && *(char**)((char*)ped + 0x584) != other)) {
                 other = *(char**)((char*)target + 0x584);
                 if (other != 0 && (other[0x36] & 7) == 2 &&
-                    (*(char**)(ped + 0x568) == other || *(char**)(ped + 0x584) == other)) {
+                    (*(char**)((char*)ped + 0x568) == other || *(char**)((char*)ped + 0x584) == other)) {
                     if (*(int*)(other + 0x590) == 5) goto LAB_c62d;
                 }
                 other = 0;
@@ -1185,11 +1185,11 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
             other = 0;
         }
     LAB_c62d:
-        if (*(int*)(ped + 0xfc) == 0) {
+        if (*(int*)((char*)ped + 0xfc) == 0) {
         LAB_c695:
             if (other != 0 && SubType_49c(((char*)m_pSubTask)) != 0xcb &&
-                SubCheck_49c(((char*)m_pSubTask), ped)) {
-                float* pa = *(int*)(ped + 0x14) == 0 ? (float*)(ped + 4) : (float*)(*(int*)(ped + 0x14) + 0x30);
+                SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) {
+                float* pa = *(int*)((char*)ped + 0x14) == 0 ? (float*)((char*)ped + 4) : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
                 float* pb = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
                 CVector dir;
                 dir.x = pb[0] - pa[0];
@@ -1216,12 +1216,12 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 float ang = GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0, 0);
                 ang = LimitAngle(ang);
                 unsigned short ai = (unsigned short)(int)(ang + 0.5f);
-                ((CPed*)ped)->Func_6040f0((CEntity*)other, off, ai, gDraft_8a23c4, *(unsigned*)(ped + 0x5a0 + ped[0x718] * 0x1c));
+                ((CPed*)ped)->Func_6040f0((CEntity*)other, off, ai, gDraft_8a23c4, *(unsigned*)((char*)ped + 0x5a0 + ((char*)ped)[0x718] * 0x1c));
                 return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
             }
         } else if (other == 0) {
-            ((VoidThisFn_49c)0x604310)(ped); // thiscall, ecx = ped
-        } else if (*(int*)(ped + 0xfc) == 0) {
+            ((VoidThisFn_49c)0x604310)(((char*)ped)); // thiscall, ecx = ped
+        } else if (*(int*)((char*)ped + 0xfc) == 0) {
             goto LAB_c695;
         }
     }
@@ -1229,7 +1229,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
         SubType_49c(((char*)m_pSubTask)) != 0x387)
         goto LAB_cc15;
     if (((intptr_t)entity) == 0) {
-        if (!SubCheck_49c(((char*)m_pSubTask), ped)) goto LAB_cc15;
+        if (!SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) goto LAB_cc15;
         ret = 0;
     } else {
         if (limitTimer.set != 0) {
@@ -1238,7 +1238,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 limitTimer.reset = 0;
             }
             if ((unsigned)(limitTimer.length + limitTimer.start) <= gTimeMs) {
-                if (!SubCheck_49c(((char*)m_pSubTask), ped)) goto LAB_cc15;
+                if (!SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) goto LAB_cc15;
                 if (bit0) {
                     ret = (intptr_t) new CTaskSimpleTired(1000);
                     goto LAB_cc15;
@@ -1256,8 +1256,8 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 retargetTimer.length = retargetTime;
                 retargetTimer.set = 1;
                 float out[3];
-                CallSlot0_49c((char*)&calc, ped, ((void*)entity), out);
-                float* pp = *(int*)(ped + 0x14) == 0 ? (float*)(ped + 4) : (float*)(*(int*)(ped + 0x14) + 0x30);
+                CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
+                float* pp = *(int*)((char*)ped + 0x14) == 0 ? (float*)((char*)ped + 4) : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
                 float d0 = pp[0] - out[0];
                 float d1 = pp[1] - out[1];
                 float d2 = d0 * d0 + d1 * d1 + 0.0f;
@@ -1266,10 +1266,10 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 if (st == 0x38a) {
                     float rr = r - (float)g_8a1dc0;
                     if (r == 0.0f || rr * rr <= d2) {
-                        ((CTaskComplexFollowNodeRoute*)(intptr_t)m_pSubTask)->Func_69bf60(ped, (CVector*)out, radius, radius2, field_24, false);
-                    } else if (SubCheck_49c(((char*)m_pSubTask), ped)) {
+                        ((CTaskComplexFollowNodeRoute*)(intptr_t)m_pSubTask)->Func_69bf60(((char*)ped), (CVector*)out, radius, radius2, field_24, false);
+                    } else if (SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) {
                         float d[3];
-                        CallSlot0_49c((char*)&calc, ped, ((void*)entity), d);
+                        CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), d);
                         CTaskComplexGoToPointAndStandStill* t =
                             new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)d, radius, radius2, 0, 0);
                         // sic: the original writes flag bit 8 through the failed (null) task pointer here
@@ -1280,9 +1280,9 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                     float rr = r + (float)g_8a1dc0;
                     if (r == 0.0f || d2 <= rr * rr) {
                         ((CTaskComplexGoToPointAndStandStill*)(intptr_t)m_pSubTask)->SetTarget((CVector*)out, radius, radius2, 0);
-                    } else if (SubCheck_49c(((char*)m_pSubTask), ped)) {
+                    } else if (SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) {
                         float v2[3];
-                        CallSlot0_49c((char*)&calc, ped, ((void*)entity), v2);
+                        CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), v2);
                         return new CTaskComplexFollowNodeRoute(moveState, (CVector*)v2, radius, radius2, field_24, 0, -1, 1);
                     }
                 }
@@ -1293,8 +1293,8 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
 LAB_cc15:
     if (((intptr_t)entity) != 0 && (((char*)((intptr_t)entity))[0x36] & 7) == 3 && ((CPed*)((intptr_t)entity))->IsPlayer()) {
         if (gPedGroups[((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup].membership.IsMember((CPed*)ped)) {
-            int st = *(int*)(ped + 0x534);
-            if ((st == 5 || st == 6 || st == 7) && (((unsigned)*(unsigned short*)(ped + 0x20) + gFrameCounter) & 0x3fff) == 0)
+            int st = ped->m_nMoveState;
+            if ((st == 5 || st == 6 || st == 7) && (((unsigned)ped->m_randomSeed + gFrameCounter) & 0x3fff) == 0)
                 ((CPed*)ped)->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }

@@ -529,10 +529,10 @@ void* CTaskComplexArrestPed::CreateFirstSubTask(void* p) {
         field_c = 0;
         if ((ped->m_nPedFlags & 0x100) == 0)
             return (void*)Tail_6be(t);
-        int X = *(int*)((char*)ped + 0x58c);
-        if (*(int*)(X + 0x590) == 9 || *(int*)(X + 0x594) == 2)
+        CVehicle* X = (CVehicle*)*(int*)((char*)ped + 0x58c);
+        if (X->m_nVehicleType == 9 || X->m_nVehicleSubType == 2)
             return (void*)t->Func_6ba090(0x2bf, P);
-        if (*(int*)(X + 0x594) == 5) {
+        if (X->m_nVehicleSubType == 5) {
             char* pc = (char*)p;
             char* slot = pc + 0x5a0 + *(signed char*)(pc + 0x718) * 28;
             if (((CWeapon*)slot)->Func_76dcb0()) {

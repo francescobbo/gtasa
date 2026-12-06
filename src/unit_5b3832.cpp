@@ -127,17 +127,17 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
         do {
             char* base = (char*)*(int*)((char*)param_1 + 8);
             float* pfVar10 = pfVar9;
-            char* grp = base + off;
-            if (grp[0x4c] == 0) {
-                *(float*)(grp + 0x48) -= dt * g_8ae520;
-                *(float*)(grp + 0x30) += *(float*)(grp + 0x40) * dt;
-                *(float*)(grp + 0x34) += *(float*)(grp + 0x44) * dt;
-                *(float*)(grp + 0x38) += *(float*)(grp + 0x48) * dt;
+            CBreakPiece* grp = (CBreakPiece*)(base + off);
+            if (((char*)grp)[0x4c] == 0) {
+                grp->speed.z -= dt * g_8ae520;
+                grp->pos.x += grp->speed.x * dt;
+                grp->pos.y += grp->speed.y * dt;
+                grp->pos.z += grp->speed.z * dt;
                 if (param_1->frames < 5) {
-                    float angle = dt * *(float*)(grp + 0x60);
-                    RwMatrixRotate(grp, (const CVector*)(grp + 100), angle, 1);
+                    float angle = dt * grp->spin;
+                    RwMatrixRotate(((char*)grp), (const CVector*)((char*)grp + 100), angle, 1);
                 } else {
-                    unsigned char cVar3 = (unsigned char)grp[0x58];
+                    unsigned char cVar3 = (unsigned char)((char*)grp)[0x58];
                     float* pfVar7 = (float*)grp;
                     pfVar10 = pfVar7;
                     if (cVar3 != 0) {
@@ -158,22 +158,22 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
                         cross[1] = v20 * pfVar10[2] - pfVar10[0] * v18;
                         cross[2] = pfVar10[0] * v1c - v20 * pfVar10[1];
                         RwV3dNormalize((CVector*)cross, (const CVector*)cross);
-                        unsigned u0 = *(unsigned*)(grp + 0x30);
-                        unsigned u1 = *(unsigned*)(grp + 0x34);
-                        unsigned u2 = *(unsigned*)(grp + 0x38);
+                        unsigned u0 = *(unsigned*)((char*)grp + 0x30);
+                        unsigned u1 = *(unsigned*)((char*)grp + 0x34);
+                        unsigned u2 = *(unsigned*)((char*)grp + 0x38);
                         float angle = ((localC * (float)g_8a2b68) / (float)g_8a1fa8) * (float)g_8a1e28 * dt;
-                        RwMatrixRotate(grp, (const CVector*)cross, angle, 2);
-                        unsigned* dst = (unsigned*)(grp + 0x30);
+                        RwMatrixRotate(((char*)grp), (const CVector*)cross, angle, 2);
+                        unsigned* dst = (unsigned*)((char*)grp + 0x30);
                         dst[0] = u0;
                         dst[1] = u1;
                         dst[2] = u2;
                     }
                 }
-                if (*(float*)(grp + 0x38) - *(float*)(grp + 0x5c) < param_1->groundZ) {
+                if (grp->pos.z - grp->height < param_1->groundZ) {
                     ((CBreakObject*)(intptr_t)(intptr_t)param_1)->Func_5b48c0((CBreakPiece*)grp, dt, (CVector*)((char*)param_1 + 0x14), param_1->groundZ);
                 }
             }
-            int* piVar2 = (int*)(grp + 0x70);
+            int* piVar2 = (int*)((char*)grp + 0x70);
             *piVar2 -= 1;
             if (*piVar2 < 1) {
                 *piVar2 = 0;

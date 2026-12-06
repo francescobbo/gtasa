@@ -1123,16 +1123,16 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3);
 
 // 0x45f3e0
 void Func_45f3e0(unsigned char param_1) {
-    char* veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
-    if (*(char*)(veh + 0x4a4) == 2) {
+    CVehicle* veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
+    if (*(char*)((char*)veh + 0x4a4) == 2) {
         ((CVehicle*)veh)->SetVehicleCreatedBy(1);
         // the original re-reads the player's vehicle after the call
-        veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
-        int idx = (int)(veh - ((char*)gVehiclePool->objects)) / 0xa18;
+        veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
+        int idx = (int)((char*)veh - ((char*)gVehiclePool->objects)) / 0xa18;
         MissionCleanUp.Remove((unsigned int)(unsigned char)((unsigned char*)gVehiclePool->flags)[idx] + idx * 0x100, 1);
     }
-    veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
-    *(unsigned char*)(veh + 0x428) &= 0xf7;
+    veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
+    *(unsigned char*)((char*)veh + 0x428) &= 0xf7;
     gPlayerInfos[gPlayerIndex].m_nTimeOfRemoteVehicleExplosion = gTimeMs;
     gPlayerInfos[gPlayerIndex].m_bAfterRemoteVehicleExplosion = 1;
     gPlayerInfos[gPlayerIndex].m_bCreateRemoteVehicleExplosion = (char)param_1;

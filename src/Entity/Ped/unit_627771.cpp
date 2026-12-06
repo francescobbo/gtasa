@@ -562,17 +562,17 @@ void CPed::Func_629d70() {
     if (!gPedGroups[m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle)
         return;
     gPedGroups[m_playerData->m_nPlayerGroup].intel.FlushTasks_614450();
-    int t = field_71c;
+    CObject* t = (CObject*)field_71c;
     if (g_bfc063 != 0 && t == 0)
-        t = field_79c;
+        t = (CObject*)field_79c;
     int target = 0;
-    if (t != 0 && (*(unsigned char*)(t + 0x36) & 7) == 3) {
-        target = t;
+    if (t != 0 && (t->m_typeStatus & 7) == 3) {
+        target = (intptr_t)t;
     } else {
         if (t != 0) {
             if (IsGlassBreakable((void*)t))
                 return;
-            if ((*(unsigned char*)(t + 0x36) & 7) == 4 &&
+            if ((t->m_typeStatus & 7) == 4 &&
                 reinterpret_cast<CObject*>(t)->CanBeTargetted())
                 return;
         }
@@ -1182,28 +1182,28 @@ int CPed::Func_629540() {
     if (count == 0)
         return 0;
     for (int i = count - 1; i >= 0; i--) {
-        char* ped = ((char*)pool->objects) + i * 0x7c4;
+        CPed* ped = (CPed*)(((char*)pool->objects) + i * 0x7c4);
         if ((((unsigned char*)pool->flags)[i] & 0x80) != 0 || *(int*)ped == 0)
             continue;
-        if (Func_5fb9a0_629(ped, 0) || !Func_5fbea0_629(ped, 0) || ((CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[pd->m_nPlayerGroup] + 8))->IsMember((CPed*)ped))
+        if (Func_5fb9a0_629(((char*)ped), 0) || !Func_5fbea0_629(((char*)ped), 0) || ((CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[pd->m_nPlayerGroup] + 8))->IsMember((CPed*)ped))
             continue;
-        if (*(int*)(ped + 0x598) == 8)
+        if (ped->m_pedType == 8)
             continue;
-        float* pos = *(int*)(ped + 0x14) == 0 ? (float*)(ped + 4) : (float*)(*(int*)(ped + 0x14) + 0x30);
+        float* pos = *(int*)((char*)ped + 0x14) == 0 ? (float*)((char*)ped + 4) : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
         float dist = DistToLine(origin, probe, pos);
         float dx = pos[0] - origin[0];
         float dy = pos[1] - origin[1];
         float len = sqrtf(dx * dx + dy * dy);
         if (len > gDistThresh_8a1f7c)
             dist += (float)((len - g_8a1d50) * g_8a1fc0);
-        int type = *(int*)(ped + 0x598);
+        int type = ped->m_pedType;
         if (type > 6 && type < 0x11) {
             float f = (float)(dist * g_8a1dd0 - g_8a1f70);
             dist = f > 0.0f ? f : 0.0f;
         }
         if (dist < best) {
             best = dist;
-            bestPed = (intptr_t)ped;
+            bestPed = (intptr_t)(char*)ped;
         }
     }
     return bestPed;
@@ -1429,15 +1429,15 @@ void CPed::AcquireTarget() {
     float range = wp->m_fTargetRange;
     int* slot = (int*)((char*)self + 0x71c);
     if (*slot != 0) {
-        int target = *slot;
-        float* tp = *(int*)(target + 0x14) == 0 ? (float*)(target + 4) : (float*)(*(int*)(target + 0x14) + 0x30);
+        CEntity* target = (CEntity*)*slot;
+        float* tp = *(int*)((char*)target + 0x14) == 0 ? (float*)((char*)target + 4) : (float*)(*(int*)((char*)target + 0x14) + 0x30);
         float* sp = this->m_matrix == 0 ? (float*)((char*)p + 4) : &this->m_matrix->pos.x;
         float dx = tp[0] - sp[0];
         float dy = tp[1] - sp[1];
         float dist = sqrtf(dx * dx + dy * dy);
         float lim = Func_76de70((char*)target, (char*)p) * range;
         if (dist > lim) {
-            ((CEntity*)(intptr_t)target)->CleanUpOldReference((CEntity**)slot);
+            ((CEntity*)(intptr_t)(intptr_t)target)->CleanUpOldReference((CEntity**)slot);
             *slot = 0;
             return;
         }

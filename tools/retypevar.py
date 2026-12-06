@@ -7,6 +7,10 @@
   tools/retypevar.py            report: variables that can be retyped
   tools/retypevar.py --apply    edit the files
   tools/retypevar.py --all      also variables without offset math on them
+  tools/retypevar.py --suggest [--apply]
+                                the locals that `tools/fieldify.py --suggest` gives one class for (verdict
+                                `single`: a cast or an assignment names the class and every offset fits it), also
+                                when they are assigned later: `v = (char*)x` becomes `v = x` or `v = (CFoo*)x`
 
 After --apply run `tools/fieldify.py --apply`: it turns `*(T*)((char*)l + K)` into `l->field` where the class
 has a field at K. The code does not change (a pointer is a pointer); `./match` and an object compare decide.
@@ -40,6 +44,12 @@ NOISE = (K.TYPE_REF, K.NAMESPACE_REF, K.TEMPLATE_REF)
 TRANSPARENT = (K.UNEXPOSED_EXPR, K.PAREN_EXPR)
 OLD_TYPE = re.compile(r"(const\s+)?((unsigned|signed)\s+)?(char|void|int|unsigned)\s*(const\s*)?(\*\s*)?(const\s*)?")
 ALL = False
+FORCED = {}  # (file, line, name) -> class: variables named by --suggest
+PRIMARY = None
+
+
+def init_worker(forced):
+    FORCED.update(forced)
 
 
 def kids(c):
@@ -86,6 +96,35 @@ def scan(entry):
         cands = {}  # decl hash -> info
         uses = {}
 
+        def conv(e, cls):
+            """Edits that make expression e a `cls*`: drop the casts above a cls* value, else change / add a cast.
+            None = cannot (a macro)."""
+            ee = e.extent
+            if ee.start.file is None or ee.start.file.name != f or not (lo <= ee.start.offset <= ee.end.offset <= hi):
+                return None
+            o = origin(e)
+            if o is not None:
+                pt = o.type.get_canonical().get_pointee().get_declaration().spelling
+                oe = o.extent
+                if pt == cls and oe.start.file is not None and oe.start.file.name == f and \
+                        ee.start.offset <= oe.start.offset <= oe.end.offset <= ee.end.offset:
+                    if (oe.start.offset, oe.end.offset) != (ee.start.offset, ee.end.offset):
+                        return [(ee.start.offset, oe.start.offset, ""), (oe.end.offset, ee.end.offset, "")]
+                    if o == e or e.kind == K.UNEXPOSED_EXPR:
+                        return []
+                    return None
+            e2 = e
+            while e2.kind == K.UNEXPOSED_EXPR and len(kids(e2)) == 1:
+                e2 = kids(e2)[0]
+            if e2.kind == K.CSTYLE_CAST_EXPR and len(kids(e2)) == 1:
+                k0 = kids(e2)[0].extent.start.offset
+                if e2.extent.start.offset < k0:
+                    return [(e2.extent.start.offset, k0, "(" + cls + "*)", "castprefix")]
+            if e2.kind in (K.DECL_REF_EXPR, K.CALL_EXPR, K.MEMBER_REF_EXPR, K.INTEGER_LITERAL, K.PAREN_EXPR,
+                           K.ARRAY_SUBSCRIPT_EXPR, K.CXX_THIS_EXPR, K.UNARY_OPERATOR, K.CXX_NULL_PTR_LITERAL_EXPR):
+                return [(ee.start.offset, ee.start.offset, "(" + cls + "*)")]
+            return [(ee.start.offset, ee.start.offset, "(" + cls + "*)("), (ee.end.offset, ee.end.offset, ")")]
+
         def walk(c, anc):
             for x in c.get_children():
                 if x.kind == K.VAR_DECL and anc and anc[-1].kind == K.DECL_STMT or \
@@ -94,7 +133,24 @@ def scan(entry):
                     okt = (ct.kind == T.POINTER and ct.get_pointee().get_canonical().kind in
                            (T.CHAR_S, T.CHAR_U, T.UCHAR, T.SCHAR, T.VOID)) or ct.kind in (T.INT, T.UINT)
                     ini = kids(x)
-                    if okt and len(ini) == 1 and len([y for y in c.get_children() if y.kind == K.VAR_DECL]) == 1 \
+                    fkey = (f[len(pre):], x.location.line, x.spelling)
+                    if fkey in FORCED and okt and x.storage_class not in (ci.StorageClass.STATIC, ci.StorageClass.EXTERN):
+                        cls = FORCED[fkey]
+                        if cls not in toplevel:
+                            continue  # a nested or local class: no name for it here
+                        info = dict(decl=x, init=None, org=None, is_int=ct.kind in (T.INT, T.UINT), bad=None,
+                                    forced=cls, conv=[])
+                        if len([y for y in c.get_children() if y.kind == K.VAR_DECL]) != 1 or len(ini) > 1:
+                            info["bad"] = "declaration shape"
+                        elif ini:
+                            cv = conv(ini[0], cls)
+                            if cv is None:
+                                info["bad"] = "initializer in a macro"
+                            else:
+                                info["conv"] += cv
+                        cands[x.hash] = info
+                        uses[x.hash] = []
+                    elif okt and len(ini) == 1 and len([y for y in c.get_children() if y.kind == K.VAR_DECL]) == 1 \
                             and x.storage_class not in (ci.StorageClass.STATIC, ci.StorageClass.EXTERN):
                         o = origin(ini[0])
                         nested = False
@@ -122,7 +178,15 @@ def scan(entry):
                             info["bad"] = "written (op=)"
                         elif par.kind == K.BINARY_OPERATOR and kids(par)[0] == child and \
                                 par.binary_operator == ci.BinaryOperator.Assign:
-                            info["bad"] = "written (=)"
+                            if info.get("forced") and len(kids(par)) == 2:
+                                cv = conv(kids(par)[1], info["forced"])
+                                if cv is None:
+                                    info["bad"] = "assignment in a macro"
+                                else:
+                                    info["conv"] += cv
+                                    kind = "bare"
+                            else:
+                                info["bad"] = "written (=)"
                         elif par.kind == K.UNARY_OPERATOR:
                             toks = [t.spelling for t in par.get_tokens()]
                             if "++" in toks or "--" in toks or (toks and toks[0] == "&"):
@@ -147,9 +211,14 @@ def scan(entry):
                                 o2 = other[0] if other else None
                                 while o2 is not None and o2.kind in TRANSPARENT + CASTS and len(kids(o2)) == 1:
                                     o2 = kids(o2)[0]
-                                if o2 is not None and o2.kind in (K.INTEGER_LITERAL, K.CXX_NULL_PTR_LITERAL_EXPR,
-                                                                  K.GNU_NULL_EXPR):
+                                if o2 is not None and o2.kind in (K.CXX_NULL_PTR_LITERAL_EXPR, K.GNU_NULL_EXPR):
                                     kind = "bare"
+                                elif o2 is not None and o2.kind == K.INTEGER_LITERAL:
+                                    lit = "".join(t.spelling for t in o2.get_tokens())
+                                    if lit in ("0", "0x0", "NULL", "0u", "0L"):
+                                        kind = "bare"
+                                    elif info.get("forced"):
+                                        info["bad"] = "compared with a number (a reused variable)"
                     # integer variable: is this use the base of a pointer cast (through + - and parens)?
                     ptr_ctx = False
                     for a in reversed(chain):
@@ -172,6 +241,12 @@ def scan(entry):
         for h, info in cands.items():
             d = info["decl"]
             name_off = d.location.offset
+            if info.get("forced"):
+                out.append(dict(file=f[len(pre):], line=d.location.line, name=d.spelling, bad=info["bad"],
+                                type_start=d.extent.start.offset, name_off=name_off, init=(0, 0), org=(0, 0),
+                                new=info["forced"] + " *", same=True, old=d.type.spelling, is_int=info["is_int"],
+                                uses=uses[h], math=True, forced=True, conv=info["conv"]))
+                continue
             ie, oe = info["init"].extent, info["org"].extent
             math = any(p for _, _, p, _ in uses[h]) or not info["is_int"]
             out.append(dict(file=f[len(pre):], line=d.location.line, name=d.spelling, bad=info["bad"],
@@ -179,6 +254,9 @@ def scan(entry):
                             init=(ie.start.offset, ie.end.offset), org=(oe.start.offset, oe.end.offset),
                             new=info["org"].type.spelling, same=info["org"] == info["init"] or info["init"].kind == K.UNEXPOSED_EXPR, old=d.type.spelling, is_int=info["is_int"],
                             uses=uses[h], math=math))
+
+    toplevel = {x.spelling for x in tu.cursor.get_children()
+                if x.kind in (K.STRUCT_DECL, K.CLASS_DECL, K.UNION_DECL) and x.spelling}
 
     def top(c):
         for x in c.get_children():
@@ -201,7 +279,24 @@ def main():
     db = json.load(open(DB))
     if only:
         db = [e for e in db if e["arguments"][-1] in only]
-    with multiprocessing.Pool(max(2, os.cpu_count() - 2)) as p:
+    forced = {}
+    if "--suggest" in a:
+        # build/fieldify/suggest.tsv (tools/fieldify.py --suggest): locals with one class that fits every access
+        import csv
+        for r in csv.DictReader(open(os.path.join(ROOT, "build/fieldify/suggest.tsv")), delimiter="\t"):
+            if r["verdict"] != "single" or r["origin"] != "local":
+                continue
+            full = []
+            for m in re.finditer(r"(\w+)\(([^)]*); fit (\d+)/(\d+)\)", r["evidence"]):
+                if m.group(3) == m.group(4):
+                    full.append((m.group(1), "init" in m.group(2) or "assign" in m.group(2)))
+            if len(full) > 1 and any(x[1] for x in full):
+                full = [x for x in full if x[1]]
+            if len(full) == 1:
+                fl, ln = r["loc"].rsplit(":", 1)
+                forced[(fl, int(ln), r["var"])] = full[0][0]
+        print(f"{len(forced)} variable(s) named by fieldify --suggest")
+    with multiprocessing.Pool(max(2, os.cpu_count() - 2), init_worker, (forced,)) as p:
         res = p.map(scan, db, chunksize=2)
     seen = {}
     for r in res:
@@ -228,7 +323,9 @@ def main():
             reason = "type spelling"
         if not reason and not v["uses"]:
             reason = "no use"
-        if not reason and "--all" not in a:
+        if "--suggest" in a and not v.get("forced"):
+            continue
+        if not reason and "--all" not in a and not v.get("forced"):
             # only variables with offset math: a use that is the base of a pointer cast, or `v + K` in general
             has = False
             for o, kind, ptr_ctx, in_cast in v["uses"]:
@@ -245,6 +342,10 @@ def main():
         (i0, i1), (o0, o1) = v["init"], v["org"]
         if not reason and not (i0 <= o0 <= o1 <= i1 and (v["same"] or (o1 - o0) < (i1 - i0))):
             reason = "initializer in a macro"
+        if not reason:
+            for cv in v.get("conv", []):
+                if len(cv) > 3 and not re.fullmatch(rb"\(\s*[\w\s]+\*+\s*\)\s*", t[cv[0]:cv[1]]):
+                    reason = "cast in a macro"
         if reason:
             why[reason] = why.get(reason, 0) + 1
             continue
@@ -255,6 +356,8 @@ def main():
             es.append((i0, o0, b""))
         if i1 > o1:
             es.append((o1, i1, b""))
+        for cv in v.get("conv", []):
+            es.append((cv[0], cv[1], cv[2].encode()))
         for o, kind, ptr_ctx, in_cast in v["uses"]:
             cast = b"(char*)" if (not v["is_int"] or ptr_ctx) else b"(intptr_t)"
             if not v["is_int"] and v["old"].replace(" ", "") not in ("char*",):

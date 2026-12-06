@@ -76,17 +76,17 @@ extern unsigned char g_9e0c94; // 0x9e0c94 (flag)
 void Func_6a52c0_IK_guard_placeholder();
 // 0x6a52c0
 void CTaskSimpleJump::Launch(void* ped) { // name from gta-reversed
-    char* p = (char*)ped;
+    CPed* p = (CPed*)ped;
     float t = g_8bb5b8;
     float s = g_8bb5c4;
-    if (CAnimBlendAssociation* a = GetAssociation(*(void**)(p + 0x18), 2)) {
+    if (CAnimBlendAssociation* a = GetAssociation(*(void**)((char*)p + 0x18), 2)) {
         t = (float)(a->blendAmount * g_8bb7b0 + g_8bb7a8);
-    } else if (CAnimBlendAssociation* b = GetAssociation(*(void**)(p + 0x18), 1)) {
+    } else if (CAnimBlendAssociation* b = GetAssociation(*(void**)((char*)p + 0x18), 1)) {
         t = (float)(b->blendAmount * g_8ae548 + g_8a1d10);
     }
     char al = ((CPed*)p)->IsPlayer();
     if (al || m_bHighJump != 0) s = g_8bb5c8;
-    if (*(int*)(p + 0x480) != 0) {
+    if (*(int*)((char*)p + 0x480) != 0) {
         t = GetStatModifier(2) * t;
         s = GetStatModifier(2) * s;
     }
@@ -94,40 +94,40 @@ void CTaskSimpleJump::Launch(void* ped) { // name from gta-reversed
     CVector v = {0.0f, 0.0f, s};
     ((CPhysical*)p)->ApplyMoveForce(v);
     if (field_22 != 0) {
-        *(float*)(p + 0x44) = 0.0f;
-        *(float*)(p + 0x48) = 0.0f;
+        p->m_moveSpeed[0] = 0.0f;
+        p->m_moveSpeed[1] = 0.0f;
     } else {
-        float A = *(float*)(p + 0x48);
-        float B = *(float*)(p + 0x44);
+        float A = p->m_moveSpeed[1];
+        float B = p->m_moveSpeed[0];
         float D = A * A + B * B;
-        bool skip = (t * t <= D) && *(int*)(p + 0x568) == 0;
+        bool skip = (t * t <= D) && *(int*)((char*)p + 0x568) == 0;
         if (!skip && this->m_pClimbEntity == 0) {
-            char* v2 = *(char**)(p + 0x568);
+            char* v2 = *(char**)((char*)p + 0x568);
             if (v2) {
                 double dv = *(float*)(v2 + 0x44);
-                float x = sinf(*(float*)(p + 0x558));
-                *(float*)(p + 0x44) = (float)(dv - x * t);
-                float y = cosf(*(float*)(p + 0x558));
-                *(float*)(p + 0x48) = (float)(y * t + *(float*)(v2 + 0x48));
+                float x = sinf(p->m_fCurrentRotation);
+                p->m_moveSpeed[0] = (float)(dv - x * t);
+                float y = cosf(p->m_fCurrentRotation);
+                p->m_moveSpeed[1] = (float)(y * t + *(float*)(v2 + 0x48));
             } else {
-                float x = sinf(*(float*)(p + 0x558));
-                *(float*)(p + 0x44) = -t * x;
-                float y = cosf(*(float*)(p + 0x558));
-                *(float*)(p + 0x48) = y * t;
+                float x = sinf(p->m_fCurrentRotation);
+                p->m_moveSpeed[0] = -t * x;
+                float y = cosf(p->m_fCurrentRotation);
+                p->m_moveSpeed[1] = y * t;
             }
         }
     }
-    *(unsigned*)(p + 0x46c) = (*(unsigned*)(p + 0x46c) & ~1u) | 0x200u;
+    p->m_nPedFlags = (p->m_nPedFlags & ~1u) | 0x200u;
     if (this->m_pClimbEntity == 0) {
         float delta = g_8a251c;
         if (field_22 != 0) {
-            CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(*(void**)(p + 0x18), 0, 0x80, delta);
+            CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(*(void**)((char*)p + 0x18), 0, 0x80, delta);
             anim->flags |= 8;
         } else {
-            CAnimManager::BlendAnimation(*(void**)(p + 0x18), 0, 0x76, delta);
+            CAnimManager::BlendAnimation(*(void**)((char*)p + 0x18), 0, 0x76, delta);
         }
     }
-    if (*(unsigned*)(p + 0x46c) & 0x10000000u) {
+    if (p->m_nPedFlags & 0x10000000u) {
         if (BloodOn()) {
             // draft: the IK/bone block 0x6a54d6-0x6a5731 (bone position, two
             // transforms, then ped+0x750 -= 40 or clear 0x10000000) is not decoded yet.
@@ -1206,42 +1206,42 @@ char IsInPedGroup(void* ped);                                          // 0x613a
 
 // 0x6a94c0
 bool CTaskSimpleJump::StartLaunchAnim(void* ped) { // name from gta-reversed
-    char* p = (char*)ped;
-    m_pAnim = GetAssociation(*(void**)(p + 0x18), 0x74);
+    CPed* p = (CPed*)ped;
+    m_pAnim = GetAssociation(*(void**)((char*)p + 0x18), 0x74);
     if (m_pAnim != 0) return false;
-    m_pAnim = GetAssociation(*(void**)(p + 0x18), 0x75);
+    m_pAnim = GetAssociation(*(void**)((char*)p + 0x18), 0x75);
     if (m_pAnim != 0) return false;
     bool ok = true;
-    if (!gSurfaceInfos.Func_576f10(p[0xba])) {
+    if (!gSurfaceInfos.Func_576f10(((char*)p)[0xba])) {
         if (((CPed*)p)->IsPlayer()) {
-            float* v = *(float**)(p + 0x14);
-            ok = Func_444bb0(p, v[4], v[5], v[6], g_8a2240) != 0;
+            float* v = *(float**)((char*)p + 0x14);
+            ok = Func_444bb0(((char*)p), v[4], v[5], v[6], g_8a2240) != 0;
         }
     } else {
-        float* v = *(float**)(p + 0x14);
-        float dot = v[6] * *(float*)(p + 0x580) + v[4] * *(float*)(p + 0x578) + v[5] * *(float*)(p + 0x57c);
+        float* v = *(float**)((char*)p + 0x14);
+        float dot = v[6] * p->field_578.z + v[4] * p->field_578.x + v[5] * p->field_578.y;
         ok = !(dot < g_8a1d68);
     }
     if (!ok) {
-        *(unsigned*)(p + 0x528) |= 8;
+        p->m_member50c.m_flags |= 8;
         return false;
     }
-    CAnimBlendAssociation* a = GetAssociation(*(void**)(p + 0x18), 2);
+    CAnimBlendAssociation* a = GetAssociation(*(void**)((char*)p + 0x18), 2);
     if (!a || a->blendAmount < g_8a1e10)
-        a = GetAssociation(*(void**)(p + 0x18), 1);
+        a = GetAssociation(*(void**)((char*)p + 0x18), 1);
     if (!a || a->blendAmount < g_8a1e10)
-        a = GetAssociation(*(void**)(p + 0x18), 0);
+        a = GetAssociation(*(void**)((char*)p + 0x18), 0);
     int id = 0x74;
     if (a && a->blendAmount > g_8a1e10) {
         float f = a->currentTime / a->hier->totalTime + (float)g_8bb8a8;
         if (1.0f < f) f = f - (float)g_8a1dc0;
         if (g_8a1e20 <= f) id = 0x75;
     }
-    m_pAnim = CAnimManager::BlendAnimation(*(void**)(p + 0x18), 0, id, g_8a251c);
-    if (*(int*)(p + 0x480) != 0)
+    m_pAnim = CAnimManager::BlendAnimation(*(void**)((char*)p + 0x18), 0, id, g_8a251c);
+    if (*(int*)((char*)p + 0x480) != 0)
         m_pAnim->speed = GetStatModifier(2);
     m_pAnim->SetFinishCallback((AnimCallback)Func_6a5740, this);
-    *(unsigned*)(p + 0x55c) = *(unsigned*)(p + 0x558);
+    *(unsigned*)((char*)p + 0x55c) = *(unsigned*)((char*)p + 0x558);
     return true;
 }
 
@@ -1297,8 +1297,8 @@ extern float g_8a1f5c; // 0x8a1f5c
 
 // 0x6a99f0
 void CTaskSimpleClimb::StartAnim(void* ped) {
-    char* p = (char*)ped;
-    void* clump = *(void**)(p + 0x18);
+    CPed* p = (CPed*)ped;
+    void* clump = *(void**)((char*)p + 0x18);
     void* anim;
     switch (m_HeightForAnim) {
         case 1:
@@ -1338,11 +1338,11 @@ void CTaskSimpleClimb::StartAnim(void* ped) {
             break;
         case 4:
         case 6:
-            CAnimManager::BlendAnimation(clump, *(int*)(p + 0x4d4), 3, g_8a2444); // ped+0x4d4 = anim group
+            CAnimManager::BlendAnimation(clump, p->m_animGroup, 3, g_8a2444); // ped+0x4d4 = anim group
             ((CPed*)p)->SetMoveState(1);
             ((void(__thiscall*)(void*))(*(void***)ped)[0x17])(ped);
-            if (*(int*)(p + 0x480) != 0)
-                *(int*)(*(char**)(p + 0x480) + 0x14) = 0;
+            if (*(int*)((char*)p + 0x480) != 0)
+                *(int*)(*(char**)((char*)p + 0x480) + 0x14) = 0;
             if (this->m_Anim != 0)
                 ((CAnimBlendAssociation*)this->m_Anim)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             anim = CAnimManager::BlendAnimation(clump, 0, m_HeightForAnim == 6 ? 0x86 : 0x84, g_8a2444);
@@ -1366,7 +1366,7 @@ void CTaskSimpleClimb::StartAnim(void* ped) {
     if (this->m_Anim != 0) {
         CAnimBlendAssociation* a = (CAnimBlendAssociation*)this->m_Anim;
         a->SetDeleteCallback((AnimCallback)Func_6a5a90, this);
-        if (*(int*)(p + 0x480) != 0 && (a->flags & 1) != 0) {
+        if (*(int*)((char*)p + 0x480) != 0 && (a->flags & 1) != 0) {
             short id = a->animId;
             if (id == 0x82 || id == 0x83 || id == 0x85)
                 a->speed = GetStatModifier(1);
@@ -1660,16 +1660,16 @@ typedef bool(__thiscall* VFnBool_6a9)(void*, int);                              
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
 // 0x6a92e0
 void CTaskSimpleJump::CheckIfJumpBlocked(void* ped) { // name from gta-reversed
-    char* p = (char*)ped;
-    if ((*(unsigned*)(p + 0x1c) >> 4) & 1) return;
+    CPed* p = (CPed*)ped;
+    if ((p->m_flags >> 4) & 1) return;
     if (((CPed*)p)->GetIntelligence()->GetEventHandler()->GetCurrentEventType() == 0x5d) return;
-    CBaseModelInfo* rec = gModelInfos[*(short*)(p + 0x22)];
+    CBaseModelInfo* rec = gModelInfos[p->m_modelIndex];
     char* tbl = *(char**)(*(char**)((char*)rec + 0x14) + 0x2c);
-    char* s = *(char**)(p + 0x14);
-    float* v = (float*)(s ? s + 0x30 : p + 4);
-    float sx = (float)(*(float*)(s + 0x10) * g_8a23f8);
-    float sy = (float)(*(float*)(s + 0x14) * g_8a23f8);
-    float sz = (float)(*(float*)(s + 0x18) * g_8a23f8);
+    CMatrix* s = (CMatrix*)*(char**)((char*)p + 0x14);
+    float* v = (float*)(s ? (char*)s + 0x30 : (char*)p + 4);
+    float sx = (float)(s->up.x * g_8a23f8);
+    float sy = (float)(s->up.y * g_8a23f8);
+    float sz = (float)(s->up.z * g_8a23f8);
     CVector sphere = {v[0] + sx, v[1] + sy, v[2] + sz};
     field_22 = TestSphereAgainstWorld(sphere, g_8a1f3c, 0, true, true, false, true, false, false) != 0;
     CVector vec = {sx, sy, sz};
@@ -1679,15 +1679,15 @@ void CTaskSimpleJump::CheckIfJumpBlocked(void* ped) { // name from gta-reversed
     short n = *(short*)tbl;
     for (int i = 0; i < n; i++)
         *(float*)(*(char**)(tbl + 8) + i * 0x14 + 0xc) = g_8a1e10;
-    if (((VFnBool_6a9)((void**)*(void**)p)[13])(p, 0)) field_21 = 1;
+    if (((VFnBool_6a9)((void**)*(void**)p)[13])(((char*)p), 0)) field_21 = 1;
     if (s) {
-        ((float*)(s + 0x30))[0] = v[0];
-        ((float*)(s + 0x30))[1] = v[1];
-        ((float*)(s + 0x30))[2] = v[2];
+        ((float*)((char*)s + 0x30))[0] = v[0];
+        ((float*)((char*)s + 0x30))[1] = v[1];
+        ((float*)((char*)s + 0x30))[2] = v[2];
     } else {
-        ((float*)(p + 4))[0] = v[0];
-        ((float*)(p + 4))[1] = v[1];
-        ((float*)(p + 4))[2] = v[2];
+        ((float*)((char*)p + 4))[0] = v[0];
+        ((float*)((char*)p + 4))[1] = v[1];
+        ((float*)((char*)p + 4))[2] = v[2];
     }
     for (int i = 0; i < n; i++)
         *(float*)(*(char**)(tbl + 8) + i * 0x14 + 0xc) = g_8a2b70;

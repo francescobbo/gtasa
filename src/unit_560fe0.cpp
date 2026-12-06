@@ -59,14 +59,14 @@ const CVector* FindMapPlayerPosition(int player) {
     if (entity)
         return MapEntityPosition(entity);
     const int index = player < 0 ? (unsigned char)gPlayerIndex : player;
-    char* ped = (char*)gPlayerInfos[index].m_ped;
-    if (ped && (*(unsigned*)(ped + 0x46c) & 0x100)) {
-        char* vehicle = *(char**)(ped + 0x58c);
+    CPlayerPed* ped = gPlayerInfos[index].m_ped;
+    if (ped && (ped->m_nPedFlags & 0x100)) {
+        char* vehicle = *(char**)((char*)ped + 0x58c);
         if (vehicle)
             return MapEntityPosition(vehicle);
     }
-    ped = (char*)gPlayerInfos[player].m_ped;
-    return ped ? MapEntityPosition(ped) : &gMapFallbackPosition;
+    ped = gPlayerInfos[player].m_ped;
+    return ped ? MapEntityPosition(((char*)ped)) : &gMapFallbackPosition;
 }
 
 int CGameLogic_IsCoopGameGoingOn();                // 0x444000
@@ -316,12 +316,12 @@ void CCrosshair::Func_561a10(int player, CPad* pad) {
                       gAudioCameraMatrix.pos.z + (float)(dir.z * 200.0)};
     CWeapon w(0x1f, 5000);
     CVector src = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
-    char* ped = (char*)gPlayerInfos[player].m_ped;
-    unsigned saved = *(unsigned*)(ped + 0x470);
-    *(unsigned*)(ped + 0x470) = saved & 0xfdffffff;
+    CPlayerPed* ped = gPlayerInfos[player].m_ped;
+    unsigned saved = ped->field_470;
+    ped->field_470 = saved & 0xfdffffff;
     w.Func_772e30((CEntity*)gPlayerInfos[player].m_ped, &src, &src, 0, &target, 0, 1, 1);
-    ped = (char*)gPlayerInfos[player].m_ped;
-    *(unsigned*)(ped + 0x470) ^= ((((saved >> 25) & 1) << 25) ^ *(unsigned*)(ped + 0x470)) & 0x2000000;
+    ped = gPlayerInfos[player].m_ped;
+    ped->field_470 ^= ((((saved >> 25) & 1) << 25) ^ ped->field_470) & 0x2000000;
 }
 
 float GetStatModifier(int which); // 0x570260
@@ -558,13 +558,13 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
         // 0x56325e: get out
         if (m_pRemoteVehicle)
             return;
-        char* veh = (char*)ped->m_pVehicle;
-        char* other = *(char**)(veh + 0x48c);
+        CVehicle* veh = ped->m_pVehicle;
+        char* other = *(char**)((char*)veh + 0x48c);
         if (other && Func_41cb00(*(short*)(other + 0x22)))
             return;
-        veh = (char*)((CPed*)m_ped)->m_pVehicle;
-        unsigned char status = (unsigned char)veh[0x36] >> 3;
-        if (status == 5 || status == 6 || *(int*)(veh + 0x4f8) == 4)
+        veh = ((CPed*)m_ped)->m_pVehicle;
+        unsigned char status = (unsigned char)((char*)veh)[0x36] >> 3;
+        if (status == 5 || status == 6 || veh->m_nDoorLock == 4)
             return;
         CTask* active = (CTask*)TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
         if (active && !active->MakeAbortable((CPed*)m_ped, 1, 0)) {
@@ -856,10 +856,10 @@ void CPlayerInfo::Func_5626e0(int player) {
         }
     }
     if (!(gFrameCounter & 0xf)) {
-        char* e = (char*)m_ped;
-        if (*(unsigned*)(e + 0x46c) & 0x100)
-            e = *(char**)(e + 0x58c);
-        CVector* p = *(CMatrix**)(e + 0x14) ? &(*(CMatrix**)(e + 0x14))->pos : (CVector*)(e + 4);
+        CPlayerPed* e = m_ped;
+        if (e->m_nPedFlags & 0x100)
+            e = (CPlayerPed*)*(char**)((char*)e + 0x58c);
+        CVector* p = *(CMatrix**)((char*)e + 0x14) ? &(*(CMatrix**)((char*)e + 0x14))->pos : (CVector*)((char*)e + 4);
         m_fRoadDensityAroundPlayer = gPaths.CalcRoadDensity(p->x, p->y);
     }
     {
@@ -987,10 +987,10 @@ void CPlayerInfo::Func_5626e0(int player) {
 // 0x564830
 void CPlayerPedData::Func_564830() {
     if (!m_pWanted) {
-        char* w = (char*)::operator new(0x29c);
+        CWanted* w = (CWanted*)::operator new(0x29c);
         if (w) {
-            *(int*)(w + 0x22c) = 0;
-            *(char**)(w + 0x21c) = gPoliceScannerVtbl_8a9000;
+            *(int*)((char*)w + 0x22c) = 0;
+            *(char**)((char*)w + 0x21c) = gPoliceScannerVtbl_8a9000;
         }
         m_pWanted = (CWanted*)w;
     }
@@ -1488,20 +1488,20 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     int* pool = (int*)gObjectPool;
     if ((signed char)((unsigned char*)pool[1])[slot] < 0)
         return;
-    char* obj = (char*)(pool[0] + slot * 0x19c);
-    if (*(unsigned char*)(obj + 0x13c) == 3) {
-        WorldRemove(obj);
+    CObject* obj = (CObject*)(pool[0] + slot * 0x19c);
+    if (obj->m_objectType == 3) {
+        WorldRemove(((char*)obj));
         delete (CObject*)obj;
         return;
     }
-    if (Func_76cd00(obj))
+    if (Func_76cd00(((char*)obj)))
         return;
     void* mem = Func_5b90b0(0x17c);
-    CObject* dst = mem ? ::new (mem) CObject(*(short*)(obj + 0x22), false) : 0;
-    WorldRemove(obj);
-    memcpy(((void*)dst), obj, 0x19c);
+    CObject* dst = mem ? ::new (mem) CObject(obj->m_modelIndex, false) : 0;
+    WorldRemove(((char*)obj));
+    memcpy(((void*)dst), ((char*)obj), 0x19c);
     WorldAdd((char*)dst);
-    *(void**)(obj + 0x18) = 0;
+    *(void**)((char*)obj + 0x18) = 0;
     delete (CObject*)obj;
     *(int*)((char*)dst + 0x24) = 0;
 }
