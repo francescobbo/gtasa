@@ -7,6 +7,9 @@
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
 #include "ColDisk.h"
+#include "ColModel.h"
+#include "ColData.h"
+#include "HandlingData.h"
 extern float g_94b3a8;                                                     // 0x94b3a8
 extern float g_c0fd50;                                                     // 0xc0fd50
 extern float g_94b3a4;                                                     // 0x94b3a4
@@ -490,28 +493,28 @@ void CMonsterTruck::SetupSuspensionLines() {
     CMonsterTruck* param_1 = (CMonsterTruck*)(intptr_t)((intptr_t)this);
     CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
     float* ext = (float*)mi->m_pColModel;
-    char* d = *(char**)((char*)ext + 0x2c);
+    CColData* d = mi->m_pColModel->m_pColData;
     float v[3];
     float colv[3] = {0.0f, 0.0f, 0.0f}; // the disk end: (col, 0, 0)
     float col;
     float fVar1, l0, l1;
     int c, off, k;
     float* w;
-    char* x;
+    tHandlingData* x;
 
-    field_998 = *(float*)((char*)mi + 0x40) * (float)g_8a1dd0;
-    if (*(int*)(d + 0x10) == 0) {
-        d[7] |= 1;
-        d[6] = 4;
-        *(void**)(d + 0x10) = RwMalloc(0x90, 0);
-    } else if (!(d[7] & 1)) {
-        RwFree(*(void**)(d + 0x10));
-        d[7] |= 1;
-        d[6] = 4;
-        *(void**)(d + 0x10) = RwMalloc(0x90, 0);
+    field_998 = ((CVehicleModelInfo*)mi)->m_fWheelSizeFront * (float)g_8a1dd0;
+    if (d->field_10 == 0) {
+        d->field_7 |= 1;
+        d->field_6 = 4;
+        d->field_10 = (char*)RwMalloc(0x90, 0);
+    } else if (!(d->field_7 & 1)) {
+        RwFree(d->field_10);
+        d->field_7 |= 1;
+        d->field_6 = 4;
+        d->field_10 = (char*)RwMalloc(0x90, 0);
     }
 
-    x = *(char**)(((int)(intptr_t)param_1) + 0x384);
+    x = param_1->m_pHandling;
     w = (float*)(((int)(intptr_t)param_1) + 0x888);
     off = 0;
     for (c = 0; c < 4; c++) {
@@ -519,20 +522,20 @@ void CMonsterTruck::SetupSuspensionLines() {
         col = g_8a1dc8;
         if (c > 1) col = 1.0f;
         colv[0] = col;
-        ((CColDisk*)(*(char**)(d + 0x10) + off))->Set(field_998, *(CVector*)v, *(CVector*)colv, field_998 * (float)g_8a23c8, 0x3c, 0xd, 0xff);
+        ((CColDisk*)(d->field_10 + off))->Set(field_998, *(CVector*)v, *(CVector*)colv, field_998 * (float)g_8a23c8, 0x3c, 0xd, 0xff);
         if (c == 1)
-            *(unsigned char*)(*(char**)(d + 0x10) + 0x11 + off) = 0xf;
+            *(unsigned char*)(d->field_10 + 0x11 + off) = 0xf;
         else if (c == 2)
-            *(unsigned char*)(*(char**)(d + 0x10) + 0x11 + off) = 0xe;
+            *(unsigned char*)(d->field_10 + 0x11 + off) = 0xe;
         else if (c == 3)
-            *(unsigned char*)(*(char**)(d + 0x10) + 0x11 + off) = 0x10;
+            *(unsigned char*)(d->field_10 + 0x11 + off) = 0x10;
         off += 0x24;
-        w[-4] = v[2] + *(float*)(x + 0xb8);
-        *w = v[2] + *(float*)(x + 0xbc);
+        w[-4] = v[2] + x->m_fSuspensionUpperLimit;
+        *w = v[2] + x->m_fSuspensionLowerLimit;
         w++;
     }
 
-    fVar1 = (1.0f - 1.0f / (*(float*)(x + 0xac) * (float)g_8a1de8)) * (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]) - this->m_aSuspensionSpringLength[0] + field_998;
+    fVar1 = (1.0f - 1.0f / (x->m_fSuspensionForceLevel * (float)g_8a1de8)) * (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]) - this->m_aSuspensionSpringLength[0] + field_998;
     this->m_fFrontHeightAboveRoad = fVar1;
     this->m_fRearHeightAboveRoad = fVar1;
     for (k = 0; k < 4; k++) {

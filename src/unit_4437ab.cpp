@@ -10,6 +10,8 @@
 #include "Vector2D.h"
 #include "Camera.h"
 #include "Physical.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
@@ -72,10 +74,10 @@ void ShutdownEntryExitsLevel_443870() {
             i--;
             off -= 0x3c;
             if ((*(unsigned char*)(i + pool[1]) & 0x80) == 0) {
-                char* entry = (char*)pool[0] + off;
+                CEntryExit* entry = (CEntryExit*)((char*)pool[0] + off);
                 if (entry != 0) {
-                    *(unsigned short*)(entry + 0x30) |= 0x4000;
-                    if ((*(unsigned short*)(entry + 0x30) & 0x8000) != 0 && !gEntryExits->flags[i].free) {
+                    entry->m_Flags |= 0x4000;
+                    if ((entry->m_Flags & 0x8000) != 0 && !gEntryExits->flags[i].free) {
                         char* item = (char*)gEntryExits->objects + off;
                         gEntryExitTree->DeleteItem(item);
                         int* p = ((int*)gEntryExits);
@@ -119,19 +121,19 @@ void UpdateEntryExits() {
         r.bottom = cy + 30.0;
         gEntryExitTree->GetAllMatching(r, &list);
         for (CPtrNode* n = list.head; n; n = n->next) {
-            char* e = (char*)n->item;
-            if (!(*(unsigned short*)(e + 0x30) & 0x4000))
+            CEntryExit* e = (CEntryExit*)n->item;
+            if (!(e->m_Flags & 0x4000))
                 continue;
-            bool sameArea = (unsigned char)e[0x32] == gCurrArea;
-            if (*(int*)(e + 0x38) ? !sameArea : sameArea)
+            bool sameArea = (unsigned char)e->field_32 == gCurrArea;
+            if (e->m_link ? !sameArea : sameArea)
                 continue;
             CVector p;
-            p.x = (*(float*)(e + 0x10) + *(float*)(e + 8)) * 0.5;
-            p.y = (*(float*)(e + 0x14) + *(float*)(e + 0xc)) * 0.5;
-            p.z = *(float*)(e + 0x18);
+            p.x = (e->m_entranceRect.right + e->m_entranceRect.left) * 0.5;
+            p.y = (e->m_entranceRect.top + e->m_entranceRect.bottom) * 0.5;
+            p.z = e->m_entranceZ;
             if (!gCamera.IsSphereVisibleM(&p, 1.0f, gCamMat) && (!g_bfcdb8 || !gCamera.IsSphereVisibleM(&p, 1.0f, gCamMatrix2)))
                 continue;
-            if (busy || !GetIsTimeInRange(e[0x34], e[0x35]))
+            if (busy || !GetIsTimeInRange(e->m_TimeOn, e->m_TimeOff))
                 continue;
             cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
             float dx = p.x - cam->x, dy = p.y - cam->y;
@@ -139,22 +141,22 @@ void UpdateEntryExits() {
             if (!(d < 1600.0))
                 continue;
             p.z = (float)(p.z + 1.0);
-            PlaceMarkerCone(e, &p, 2.0f, 0xff, 0xff, 0, 0xff, 0x400, 1.0f, 5, 0);
+            PlaceMarkerCone((char*)e, &p, 2.0f, 0xff, 0xff, 0, 0xff, 0x400, 1.0f, 5, 0);
         }
     }
     CPed* player = (CPed*)(FindPlayerPed(-1));
     if (gEntryExitActive_9e22ac) {
-        if (((CEntryExit*)gEntryExitActive_9e22ac)->TransitionFinished(((char*)player)))
+        if (((CEntryExit*)gEntryExitActive_9e22ac)->TransitionFinished(player))
             gEntryExitActive_9e22ac = 0;
         return;
     }
     CPtrList list;
     CVector pos;
-    if (*(unsigned*)(((char*)player) + 0x46c) & 0x100) {
-        char* v = *(char**)(((char*)player) + 0x58c);
-        pos = *(*(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4));
+    if (player->m_nPedFlags & 0x100) {
+        CVehicle* v = player->m_pVehicle;
+        pos = v->m_matrix ? v->m_matrix->pos : *v->m_placement.GetPos();
     } else
-        pos = *(*(char**)(((char*)player) + 0x14) ? (CVector*)(*(char**)(((char*)player) + 0x14) + 0x30) : (CVector*)(((char*)player) + 4));
+        pos = player->m_matrix ? player->m_matrix->pos : *player->m_placement.GetPos();
     CVector2D p2;
     p2.x = pos.x;
     p2.y = pos.y;
@@ -165,7 +167,7 @@ void UpdateEntryExits() {
         if (!e->IsInArea(&pos) || !((e->m_Flags) & 0x4000))
             continue;
         inside = true;
-        if (!busy && e->TransitionStarted(((char*)player))) {
+        if (!busy && e->TransitionStarted(player)) {
             gEntryExitActive_9e22ac = (char*)e;
             return;
         }

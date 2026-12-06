@@ -28,35 +28,31 @@ struct CWeaponInfo {
     float Func_619750(bool duck);                // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
     float Func_619790(bool duck);                // 0x619790 the same for +0xc / +0x4
     float Func_63b980(char duck);                // 0x63b980 duck ? +0x54 : +0x48 (char argument, as the original)
-    void Func_63ba50(short a0);                  // 0x63ba50 (+0x34, from unit_63b931.cpp)
-    void Func_63baa0(char a0);                   // 0x63baa0 (+0x3a)
-    void Func_63bae0(char a0);                   // 0x63bae0 (+0x30)
-    void Func_63bb00(char a0);                   // 0x63bb00 (+0x33)
     short clipSize;                              // +0x20
     short m_nDamage;             // +0x22 damage per hit (gta-reversed m_nDamage; read as a short by unit_768cb0)
     CVector m_vecFireOffset;     // +0x24 offset from the weapon origin to the projectile start (gta-reversed m_vecFireOffset; read by TaskSimpleThrowProjectile)
-    char field_30; // +0x30 (0x63bae0, setter; the readers are not in the exe)
-    char pad_31[0x2];
-    char field_33;  // +0x33 (0x63bb00)
-    short field_34; // +0x34 (0x63ba50)
-    char pad_36[0x4];
-    char field_3a; // +0x3a (0x63baa0)
-    char pad_3b[0x1];
-    float field_3c; // +0x3c (read by 0x63df70 as a speed factor; gta-reversed names it m_fMoveSpeed, not checked here)
+    // +0x30..+0x38 are written by the loader 0x5dbd50 (WEAPON.DAT '$' lines) as two ints and a float, in file order
+    // after the fire offset: skill level, required stat level, accuracy (layout and names: gta-reversed). The narrow
+    // setters 0x63ba50 / 0x63baa0 / 0x63bae0 / 0x63bb00 of unit_63b931.cpp (byte / word stores at +0x30, +0x33, +0x34,
+    // +0x3a, which overlap the ints and the byte at +0x35) are not this class's: see WeaponInfoSetters.h.
+    int m_nSkillLevel;     // +0x30
+    int m_nReqStatLevel;   // +0x34 (read as a whole int by CPed 0x5fa770 / Ped.cpp)
+    float m_fAccuracy;     // +0x38
+    float m_fMoveSpeed;    // +0x3c (read by 0x63df70 as a speed factor; loader order: after accuracy; gta-reversed name)
     float m_fAnimLoopStart; // +0x40 (gta-reversed, by use: 0x625970 duck ? +0x4c : +0x40)
     float m_fAnimLoopEnd;   // +0x44 (gta-reversed, by use: 0x6259a0 duck ? +0x50 : +0x44)
-    float field_48; // +0x48 (duck ? +0x54 : +0x48, 0x63b980)
+    float m_fAnimLoopFire;  // +0x48 (duck ? +0x54 : +0x48, 0x63b980; loader: the fire column, nudged when equal to the loop start)
     float m_fAnimLoop2Start; // +0x4c (gta-reversed, by use: 0x625970 duck case)
     float m_fAnimLoop2End;   // +0x50 (gta-reversed, by use: 0x6259a0 duck case)
-    float field_54; // +0x54
-    float field_58; // +0x58 (written by 0x5dbd50 from weapon.dat: breakout time * 1/30)
-    float field_5c; // +0x5c (written by 0x5dbd50)
-    float field_60; // +0x60 (written by 0x5dbd50)
-    float field_64; // +0x64 (written by 0x5dbd50)
-    float field_68; // +0x68 (written by 0x5dbd50)
+    float m_fAnimLoop2Fire;  // +0x54 (the duck case of 0x63b980)
+    float m_fBreakoutTime; // +0x58 (written by 0x5dbd50 from weapon.dat: breakout time * 1/30)
+    float m_Speed;         // +0x5c (written by 0x5dbd50: the column after the flags; gta-reversed name)
+    float m_fRadius;       // +0x60 (written by 0x5dbd50)
+    float m_fLifespan;     // +0x64 (written by 0x5dbd50)
+    float m_fSpread;       // +0x68 (written by 0x5dbd50)
     short m_nAimOffsetIndex; // +0x6c the aim offset record (0x18 bytes at 0xd162e8) (gta-reversed, by use)
-    char field_6e;  // +0x6e the melee combo (4: the ped's own, CPed +0x72d; see 0x643cd0)
-    char pad_6f;
+    char m_nBaseCombo;     // +0x6e the melee combo (4: the ped's own, CPed +0x72d; see 0x643cd0); the loader stores the skill name's combo here
+    char m_nNumCombos;     // +0x6f the loader stores the last column of the '£' (melee) lines here (gta-reversed m_nNumCombos)
 };
 typedef char CWeaponInfo_size_check[sizeof(CWeaponInfo) == 0x70 || sizeof(void*) != 4 ? 1 : -1];
 extern CWeaponInfo gWeaponInfos[80]; // 0xd164e8 (CWeaponInfo::aWeaponInfo in gta-reversed)

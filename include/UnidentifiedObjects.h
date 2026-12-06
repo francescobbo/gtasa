@@ -158,7 +158,7 @@ public:
 };
 
 // src/unit_5fa438.cpp
-// name inferred: dead object of float / int / flag setters (a 2d vector add at +0, floats +8 / +0x14 / +0x18, flags +0x1c); GetWeaponInfo (0x7771e0) is declared to return it
+// name inferred: dead object of float / int / flag setters (a 2d vector add at +0, floats +8 / +0x14 / +0x18, flags +0x1c); not the weapon info (0x7771e0 returns a CWeaponInfo)
 class CParamBlock_5fa438 {
 public:
     void Func_5fa730(float a0);

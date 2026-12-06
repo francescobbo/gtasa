@@ -468,7 +468,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     CVehicle* v = *veh;
     CVehicle* vv = (CVehicle*)v;
     CPedGroup* group = FindPedGroupOf(ped);
-    if (gScrB.IsCarUpsideDown((char*)v)) {
+    if (gScrB.IsCarUpsideDown(v)) {
         CPlayerPed* pl = FindPlayerPed(-1);
         if (ped != pl && (FindPlayerPed(-1)->m_nPedFlags & 0x100) && ((intptr_t)FindPlayerPed(-1)->m_pVehicle) == (intptr_t)*veh)
             ped->Say(0x22, 0, 1.0f, 0, 0, 0);
@@ -664,7 +664,7 @@ void* CTaskComplexCarDrive::CreateFirstSubTask(void* p) {
             return Func_667710(in == *veh ? 0x2c5 : 0x2ca, ped);
         if (((CVehicle*)*veh)->m_nVehicleType == 9)
             return Func_667710(asDriver ? 0x2bd : 0x2bc, ped);
-        if (!CUpsideDownCarCheck::IsCarUpsideDown((char*)*veh))
+        if (!CUpsideDownCarCheck::IsCarUpsideDown((CVehicle*)*veh))
             return Func_667710(asDriver ? 0x2bd : 0x2bc, ped);
         if (!asDriver)
             return 0;

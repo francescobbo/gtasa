@@ -3,7 +3,7 @@
 #include "HandlingMgr.h"
 
 // 0x6e3e90
-void* CHandlingMgr::Func_6e3e90(unsigned char a0) { return (char*)this + 0x8f54 + a0 * 0x40; }
+tBikeHandlingData* CHandlingMgr::Func_6e3e90(unsigned char a0) { return &m_aBikeHandling[a0 - 162]; }
 
 // 0x6e3ec0
 void Func_6e3ec0(int param_1, int* param_2) {

@@ -3711,12 +3711,12 @@ void CPathFind::SwitchOffNodeAndNeighbours(CPathNode* node, CPathNode** next1, C
 
 // a route (count, then up to 8 nodes) from a to b over nodes of the type
 // 0x4564e0
-void CPathFind::ComputeRoute(int type, CVector* a, CVector* b, unsigned* aNode, int* route) {
+void CPathFind::ComputeRoute(int type, CVector* a, CVector* b, CNodeAddress* aNode, int* route) {
     unsigned n[8];
     for (int i = 0; i < 8; i++)
         *(unsigned short*)&n[i] = 0xffff;
     short cnt = 0;
-    DoPathSearch(type, *a, *aNode, *b, n, &cnt, 8, 0, 999999.875f, 0, 999999.875f, 0, gForbiddenNode, 0, 0);
+    DoPathSearch(type, *a, aNode->Raw(), *b, n, &cnt, 8, 0, 999999.875f, 0, 999999.875f, 0, gForbiddenNode, 0, 0);
     route[0] = 0;
     for (int i = 0; i < cnt; i++)
         if (route[0] < 8)
@@ -4179,7 +4179,7 @@ unsigned char Func_44ad00(short param_1) {
 }
 
 // 0x450bf0
-bool CPathFind::Func_450bf0(char* node, char* other) {
+bool CPathFind::Func_450bf0(CPathNode* node, CPathNode* other) {
     int param_2 = (intptr_t)node;
     int param_3 = (intptr_t)other;
     CPathFind* param_1 = this;
@@ -4948,16 +4948,15 @@ void COnscreenTimerEntry::Process() {
 }
 
 // 0x450b10
-bool __stdcall Func_450b10(unsigned int param_1, unsigned int param_2) {
+bool __stdcall Func_450b10(unsigned int param_1, CNodeAddress param_2) {
     unsigned short idx = (unsigned short)param_1;
     int iVar1 = (int)(intptr_t)gPathNodes[idx] + (param_1 >> 16) * 0x1c;
     int iVar4 = 0;
     int cnt = *(unsigned char*)(iVar1 + 0x18) & 0xf;
     if (cnt > 0) {
         short* psVar3 = (short*)(gPathLinks[idx] + *(short*)(iVar1 + 0x10));
-        unsigned short* pw = (unsigned short*)&param_2;
         do {
-            if ((*psVar3 == (short)pw[0]) && (psVar3[1] == (short)pw[1])) {
+            if ((*psVar3 == (short)param_2.m_wAreaId) && (psVar3[1] == (short)param_2.m_wNodeId)) {
                 return true;
             }
             iVar4 = iVar4 + 1;

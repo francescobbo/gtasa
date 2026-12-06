@@ -3,9 +3,13 @@
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 #include "Vector.h"
+#include <string.h>
 class CVehicle;
+class CEntity;
 struct CAutoPilotNodeAddress {
     unsigned short m_wAreaId, m_wNodeId;
+    unsigned Raw() const { unsigned v; memcpy(&v, this, 4); return v; }  // the address as the one dword the original copies and compares (area | node << 16), no pun
+    void SetRaw(unsigned v) { memcpy(this, &v, 4); }
     int IsEqual(const void* o);      // 0x421a90 same (area, node) shorts
     int IsNotEqual(const void* o);   // 0x421ac0
     int IsLess(const void* o);       // 0x421af0
@@ -83,7 +87,7 @@ public:
     CAutoPilotNodeAddress m_aPathFindNodesInfo[8]; // +0x68 route nodes
     short m_nPathFindNodesCount;                   // +0x88 route node count (signed: 0x41c7a0 compares it with a short)
     char field_8a[2];                              // +0x8a
-    CVehicle* m_TargetEntity;                      // +0x8c (CVehicle* in gta-reversed)
+    CEntity* m_TargetEntity;                       // +0x8c (CVehicle* in gta-reversed, but the heli's police/ped mission stores a ped: Heli.cpp, unit_4724f0.cpp "sic"; registered reference)
     void* m_ObstructingEntity;                     // +0x90
     signed char m_vehicleRecordingId;              // +0x94
     char m_bPlaneDogfightSomething;                // +0x95

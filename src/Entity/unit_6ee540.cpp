@@ -8,6 +8,8 @@
 #include "Quaternion.h"
 #include "Ped.h"
 #include "Pad.h"
+#include "AnimBlendAssoc.h"
+#include "AnimBlendHierarchy.h"
 #include "tasks/TaskPlaceholders.h"
 #include <math.h>
 #include "BaseModelInfo.h"
@@ -83,8 +85,8 @@ extern float gBmxLean510_94a5f0;                 // 0x94a5f0
 extern float gBmxLeanPhase_ca889c;               // 0xca889c
 
 static float BmxAnimationSine_6ee(CAnimBlendAssociation* animation, float phase) {
-    float time = *(const float*)((const char*)animation + 0x20);
-    float duration = *(const float*)((const char*const)animation->hier + 0x10);
+    float time = animation->currentTime;
+    float duration = animation->hier->totalTime;
     return sinf((float)(time * TWO_PI / duration + phase));
 }
 

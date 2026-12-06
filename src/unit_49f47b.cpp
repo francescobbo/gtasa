@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "Maths.h"
 #include <stdlib.h>
 #include "AnimManager.h"
@@ -39,6 +40,7 @@
 #include "BaseModelInfo.h"
 #include "Timer.h"
 #include "Im3DVertex.h"
+#include "RpAtomic.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "PlayerInfo.h"
@@ -101,7 +103,7 @@ void Func_49f490(char a0, float x1, float y1, float x2, float y2, float ax, floa
 }
 
 // world / spawn helpers used by the roadblock-style entries below (other slices; signatures from their definitions)
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0 entities around a point
@@ -119,10 +121,10 @@ void* CSetPiece::TryToGenerateCopPed(float x, float y) {
     p.x = x;
     p.y = y;
     p.z = 1000.0f;
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* hit;
-    if (ProcessVerticalLine(&p, -1000.0f, colPoint, &hit, true, false, false, false, true, false, 0))
-        p.z = *(float*)(colPoint + 8) + 0.9f;
+    if (ProcessVerticalLine(&p, -1000.0f, &colPoint, &hit, true, false, false, false, true, false, 0))
+        p.z = colPoint.point.z + 0.9f;
     short count;
     FindObjectsInRange(&p, 0.6f, false, &count, 16, 0, false, true, true, false, false);
     if (count != 0)
@@ -161,10 +163,10 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
     p.x = x1;
     p.y = y1;
     p.z = 1000.0f;
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* hit;
-    if (ProcessVerticalLine(&p, -1000.0f, colPoint, &hit, true, false, false, false, true, false, 0))
-        p.z = ((VehHeightFn_49f)(*(void***)veh)[0xd4 / 4])(((char*)veh)) + *(float*)(colPoint + 8);
+    if (ProcessVerticalLine(&p, -1000.0f, &colPoint, &hit, true, false, false, false, true, false, 0))
+        p.z = ((VehHeightFn_49f)(*(void***)veh)[0xd4 / 4])(((char*)veh)) + colPoint.point.z;
     CVector dir;
     dir.x = x2 - x1;
     dir.y = y2 - y1;
@@ -1097,24 +1099,24 @@ void SetAtomicFlags(char* atomic, short flags); // 0x766a20
 // graffiti tag atomic: first material colour from the tag state, geometry flag 0x40 (modulate colour)
 // 0x4a3290
 void SetupTagAtomic(char* atomic) {
-    char* geo = *(char**)(atomic + 0x18);
-    *(int*)(*(char**)(*(char**)(geo + 0x20) + 4) + 8) = gTagMaterialColour_b12590;
-    *(unsigned*)(geo + 8) |= 0x40;
+    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+    geo->matList.materials[1]->pipeline = (void*)(intptr_t)gTagMaterialColour_b12590; // sic: the colour goes into the +8 slot (RW: pipeline)
+    geo->flags |= 0x40;
     SetAtomicFlags(atomic, 0);
 }
 
 // 0x4a32c0
 void RenderBreakableGlass_543(RwObject* atomic) {
     RwObject* rwAtomic = atomic;
-    char* geometry = *(char**)((char*)rwAtomic + 0x18);
-    char* material = *(char**)(*(char**)(geometry + 0x20) + 4);
-    int colour = *(int*)(material + 4);
+    RpGeometry* geometry = ((RpAtomic*)rwAtomic)->geometry;
+    RpMaterial* material = geometry->matList.materials[1];
+    RwRGBA colour = material->color;
     unsigned char alpha = (unsigned char)Func_766a40(((void*)atomic));
     unsigned short factor = Func_766a40(((void*)atomic));
-    ((unsigned char*)&colour)[3] = (unsigned char)(alpha * factor / 255);
-    *(int*)(material + 4) = colour;
+    colour.alpha = (unsigned char)(alpha * factor / 255);
+    material->color = colour;
     typedef void*(__cdecl * AtomicRender)(void*);
-    (*(AtomicRender*)((char*)rwAtomic + 0x48))(((void*)atomic));
+    ((AtomicRender)((RpAtomic*)rwAtomic)->renderCallBack)(((void*)atomic));
 }
 
 // 0x4a3680

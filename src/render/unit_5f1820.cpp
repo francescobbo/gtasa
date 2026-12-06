@@ -19,6 +19,7 @@
 #include "D3D9DrawRecord.h"
 #include "RxD3D9ResEntryHeader.h"
 #include "RpAtomic.h"
+#include "RwRaster.h"
 #include "MaterialPipeParam.h"
 #include "RGBAEmptyDtor.h"
 #include "Sphere.h"
@@ -64,7 +65,7 @@ void Func_83a070(void* pipe);                    // 0x83a070
 __declspec(noinline) void Func_5f1d60();         // 0x5f1d60
 int Func_830d20(int, int, int);                  // 0x830d20
 void RpClumpForAllAtomics(int, int, int); // 0x77e360
-void SetupAtomicPipeline(int, int);              // 0x5f2cd0
+void SetupAtomicPipeline(RpAtomic* atomic, int force); // 0x5f2cd0
 void RpGeometryForAllMaterials(int, int, int);                 // 0x780f80
 void Func_5f4440();                              // 0x5f4440
 extern float g_944004;                           // 0x944004
@@ -174,7 +175,7 @@ void Func_5f1950() { // returns true in the original (unused)
     SetCurrentTxd(slot);
     void** grunge = (void**)RwTextureRead("vehiclegrunge256", 0);
     ((char*)grunge)[0x50] = 2;
-    int w = *(int*)((char*)*grunge + 0xc), h = *(int*)((char*)*grunge + 0x10);
+    int w = ((RwRaster*)*grunge)->width, h = ((RwRaster*)*grunge)->height;
     int add = 0xff0;
     for (int i = 0; add > 0; i++, add -= 0xff) {
         gDirtTextures_c8fb38[i] = CopyTexture_5be1e0(grunge);
@@ -317,14 +318,14 @@ void Func_5f2200(char* repEntry, void* object, unsigned char type, unsigned flag
         Func_830b90(0, 6, 3);
     } else
         plain = false;
-    char* header = repEntry + 0x18;
-    char* mesh = header + 0x40;
-    if (*(int*)(header + 8))
-        Func_82ea10(*(int*)(header + 8));
-    Func_82e8e0(header + 0x10, *(int*)(header + 0x30));
-    Func_82e7c0(*(int*)(header + 0x34));
-    for (int n = *(int*)(header + 4); n > 0; n--, mesh += 0x24) {
-        char* mat = *(char**)(mesh + 8);
+    RxD3D9ResEntryHeader* header = (RxD3D9ResEntryHeader*)(repEntry + 0x18);
+    RxD3D9InstanceData* mesh = header->instData;
+    if (header->indexBuffer)
+        Func_82ea10((intptr_t)header->indexBuffer);
+    Func_82e8e0(header->vertexStream, header->useOffsets);
+    Func_82e7c0((intptr_t)header->vertexDeclaration);
+    for (int n = header->numMeshes; n > 0; n--, mesh++) {
+        char* mat = (char*)mesh->material;
         char* env = *(char**)(mat + gPlugin_943ff8);
         unsigned char mflags = mat[0x10];
         Func_830b90(1, 1, 1);
@@ -352,13 +353,13 @@ void Func_5f2200(char* repEntry, void* object, unsigned char type, unsigned flag
             Func_830b90(1, 0x18, 0);
             Func_830b90(2, 1, 1);
         }
-        SetAlpha(*(int*)(mesh + 0xc) == 0 && (unsigned char)(*(char**)(mesh + 8))[7] == 0xff ? 0 : 1);
+        SetAlpha(mesh->field_c == 0 && mesh->material->color.alpha == 0xff ? 0 : 1);
         if (plain)
             Func_5f6200((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh);
         else {
             if (lighting)
-                Func_830d20((intptr_t)(*(char**)(mesh + 8) + 0xc), (intptr_t)(*(char**)(mesh + 8) + 4), flags);
-            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, **(int**)(mesh + 8));
+                Func_830d20((intptr_t)mesh->material->surfaceProps, (intptr_t)&mesh->material->color, flags);
+            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, (intptr_t)mesh->material->texture);
         }
     }
     Func_830b90(1, 1, 1);
@@ -602,8 +603,8 @@ RpAtomic* SetVcolPipeline_5f2c90(RpAtomic* atomic) {
 // re-blends an atomic of the vertex-colour pipeline when the balance moved by more than 0.01: at once
 // in its 1/16 frame slot (by address), when every atomic is due, when forced, or when it moved > 0.3
 // 0x5f2cd0
-void SetupAtomicPipeline(char* atomic, int force) {
-    RpAtomic* a = (RpAtomic*)atomic;
+void SetupAtomicPipeline(RpAtomic* a, int force) {
+    char* atomic = (char*)a; // the slot test below hashes the atomic's address
     if (!atomic || g_c8fb80 != a->pipeline)
         return;
     float d = fabs(*(float*)((char*)a->geometry + 8 + gPlugin) - g_943ff0);
@@ -619,7 +620,7 @@ void SetupAtomicPipeline(char* atomic, int force) {
 
 // 0x5f2da0
 int Func_5f2da0(int a0, int* p1) {
-    SetupAtomicPipeline(a0, *p1);
+    SetupAtomicPipeline((RpAtomic*)(intptr_t)a0, *p1); // RpClumpForAllAtomics callback: the atomic arrives as an int
     return a0;
 }
 
@@ -690,19 +691,19 @@ RpAtomic* SetVcolPipeline_5f2c90_alias(RpAtomic* atomic);     // 0x5f2c90 (alias
 RpAtomic* SetBuildingPipeline_5f3910_alias(RpAtomic* atomic); // 0x5f3910 (alias: keeps the call)
 // geometries with extra colours get the vertex-colour pipeline, others the building one
 // 0x5f39d0
-void SetupBuildingAtomic(char* atomic) {
-    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+void SetupBuildingAtomic(RpAtomic* atomic) {
+    RpGeometry* geo = atomic->geometry;
     if (GetExtraColours_5f2940_alias((char*)geo) && geo->preLitLum) {
-        SetVcolPipeline_5f2c90_alias((RpAtomic*)atomic);
+        SetVcolPipeline_5f2c90_alias(atomic);
         return;
     }
-    SetBuildingPipeline_5f3910_alias((RpAtomic*)atomic);
+    SetBuildingPipeline_5f3910_alias(atomic);
 }
 // a building atomic: already on a building pipeline, or has extra colours and prelit colours
 // 0x5f3a10
-int IsBuildingAtomic(char* atomic) {
-    int id = GetPipelineId(atomic);
-    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+int IsBuildingAtomic(RpAtomic* atomic) {
+    int id = GetPipelineId((char*)atomic);
+    RpGeometry* geo = atomic->geometry;
     if (id == 0x53f2009c || id == 0x53f20098)
         return 1;
     return GetExtraColours_5f2940_alias((char*)geo) && geo->preLitLum;
@@ -1367,14 +1368,14 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
         Func_830b90(0, 6, 3);
     } else
         plain = 0;
-    char* header = repEntry + 0x18;
-    char* mesh = header + 0x40;
-    if (*(int*)(header + 8))
-        Func_82ea10(*(int*)(header + 8));
-    Func_82e8e0(header + 0x10, *(int*)(header + 0x30));
-    Func_82e7c0(*(int*)(header + 0x34));
-    for (int n = *(int*)(header + 4); n > 0; n--, mesh += 0x24) {
-        char* mat = *(char**)(mesh + 8);
+    RxD3D9ResEntryHeader* header = (RxD3D9ResEntryHeader*)(repEntry + 0x18);
+    RxD3D9InstanceData* mesh = header->instData;
+    if (header->indexBuffer)
+        Func_82ea10((intptr_t)header->indexBuffer);
+    Func_82e8e0(header->vertexStream, header->useOffsets);
+    Func_82e7c0((intptr_t)header->vertexDeclaration);
+    for (int n = header->numMeshes; n > 0; n--, mesh++) {
+        char* mat = (char*)mesh->material;
         unsigned mflags = *(unsigned*)(mat + 0x10);
         signed char* env = *(signed char**)(mat + gPlugin_943ff8);
         char useEnv = (mflags & 1) && !noEnv;
@@ -1468,10 +1469,11 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
             Func_830b90(1, 0x18, 2);
             Func_830b90(2, 1, 1);
         }
-        SetAlpha(*(int*)(mesh + 0xc) == 0 && (unsigned char)(*(char**)(mesh + 8))[7] == 0xff ? 0 : 1);
+        SetAlpha(mesh->field_c == 0 && mesh->material->color.alpha == 0xff ? 0 : 1);
         if (!plain) {
             if (lighting) {
-                unsigned c = *(unsigned*)(*(char**)(mesh + 8) + 4);
+                unsigned c;
+                memcpy(&c, &mesh->material->color, sizeof c);
                 switch (c & 0xffffff) {
                     case 0xaf00ff:
                     case 0xc8ff00:
@@ -1481,12 +1483,12 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
                     case 0x3cff:
                     case 0xafff:
                     case 0xffb9:
-                        c = (unsigned)(unsigned char)(*(char**)(mesh + 8))[7] << 24; // the special (selectable) colours
+                        c = (unsigned)mesh->material->color.alpha << 24; // the special (selectable) colours
                         break;
                 }
-                Func_5f6350((float*)(*(char**)(mesh + 8) + 0xc), (unsigned char*)&c, flags, spec, power);
+                Func_5f6350(mesh->material->surfaceProps, (unsigned char*)&c, flags, spec, power);
             }
-            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, **(int**)(mesh + 8));
+            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, (intptr_t)mesh->material->texture);
         } else
             Func_5f6200((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh);
         if (specOn && lighting) {
@@ -1848,8 +1850,8 @@ int Func_5f68d0(char* p, int count, char** atomics, int a3) {
         if (farDist < dist)
             continue;
         char* atomic = atomics[*(unsigned short*)(p + 0x30)];
-        char* frame = *(char**)(atomic + 4);
-        float* m = (float*)(frame + 0x10);
+        RwFrame* frame = ((RpAtomic*)atomic)->parent;
+        float* m = frame->modelling;
         srand((int)(__int64)*(float*)(p + 0x48));
         unsigned char alpha = p[0x43];
         if (fade <= dist) {
@@ -1873,7 +1875,7 @@ int Func_5f68d0(char* p, int count, char** atomics, int a3) {
         c[1] = (unsigned char)(((unsigned char)p[0x41] * light) >> 8);
         c[3] = alpha;
         g_c8fd20 = *(void**)(p + 0x3c);
-        RpGeometryForAllMaterials(*(int*)(atomic + 0x18), (intptr_t)Func_5f67d0, (intptr_t)c);
+        RpGeometryForAllMaterials((intptr_t)((RpAtomic*)atomic)->geometry, (intptr_t)Func_5f67d0, (intptr_t)c);
         int n = *(unsigned short*)(p + 0x32);
         if (n <= 0)
             continue;
@@ -1903,7 +1905,7 @@ int Func_5f68d0(char* p, int count, char** atomics, int a3) {
             m[8] = w;
             m[9] = w;
             RwMatrixUpdate_8260c0(m);
-            (*(void (**)(char*))(atomic + 0x48))(atomic);
+            ((void (*)(char*))((RpAtomic*)atomic)->renderCallBack)(atomic);
         }
     }
     return 1;
@@ -3424,7 +3426,7 @@ void Func_78adf0_5f(int, int); // 0x78adf0
 
 // 0x5f2190
 void Func_5f2190(char* atomic) {
-    if ((*(unsigned char*)(*(char**)(atomic + 0x18) + 8) & 0x20) != 0) {
+    if ((((RpAtomic*)atomic)->geometry->flags & 0x20) != 0) {
         gAmbient_959d58[0] = *(float*)(gAmbientLight + 0x18);
         gAmbient_959d58[1] = *(float*)(gAmbientLight + 0x1c);
         gAmbient_959d58[2] = *(float*)(gAmbientLight + 0x20);
@@ -3617,14 +3619,14 @@ void Func_5f3290(char* repEntry, void* object, unsigned char type, unsigned flag
     } else {
         plain = false;
     }
-    char* header = repEntry + 0x18;
-    char* mesh = header + 0x40;
-    if (*(int*)(header + 8))
-        Func_82ea10(*(int*)(header + 8));
-    Func_82e8e0(header + 0x10, *(int*)(header + 0x30));
-    Func_82e7c0(*(int*)(header + 0x34));
-    for (int n = *(int*)(header + 4); n > 0; n--, mesh += 0x24) {
-        char* mat = *(char**)(mesh + 8);
+    RxD3D9ResEntryHeader* header = (RxD3D9ResEntryHeader*)(repEntry + 0x18);
+    RxD3D9InstanceData* mesh = header->instData;
+    if (header->indexBuffer)
+        Func_82ea10((intptr_t)header->indexBuffer);
+    Func_82e8e0(header->vertexStream, header->useOffsets);
+    Func_82e7c0((intptr_t)header->vertexDeclaration);
+    for (int n = header->numMeshes; n > 0; n--, mesh++) {
+        char* mat = (char*)mesh->material;
         char* env = *(char**)(mat + gPlugin_943ff8);
         unsigned char mflags = mat[0x10];
         Func_830b90(1, 1, 1);
@@ -3652,13 +3654,13 @@ void Func_5f3290(char* repEntry, void* object, unsigned char type, unsigned flag
             Func_830b90(1, 0x18, 0);
             Func_830b90(2, 1, 1);
         }
-        SetAlpha(*(int*)(mesh + 0xc) == 0 && (unsigned char)(*(char**)(mesh + 8))[7] == 0xff ? 0 : 1);
+        SetAlpha(mesh->field_c == 0 && mesh->material->color.alpha == 0xff ? 0 : 1);
         if (plain)
             Func_5f6200((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh);
         else {
             if (lighting)
-                Func_830d20((intptr_t)(*(char**)(mesh + 8) + 0xc), (intptr_t)(*(char**)(mesh + 8) + 4), flags);
-            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, **(int**)(mesh + 8));
+                Func_830d20((intptr_t)mesh->material->surfaceProps, (intptr_t)&mesh->material->color, flags);
+            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, (intptr_t)mesh->material->texture);
         }
     }
     Func_830b90(1, 1, 1);
@@ -3937,7 +3939,7 @@ void Func_5f5f50(char* material, float shininess) {
 // 0x5f6800
 void Func_5f6800(char* atomic, int data, int val) {
     g_c8fd20 = (void*)(intptr_t)val;
-    RpGeometryForAllMaterials(*(int*)(atomic + 0x18), (intptr_t)Func_5f67d0, (intptr_t)&data);
+    RpGeometryForAllMaterials((intptr_t)((RpAtomic*)atomic)->geometry, (intptr_t)Func_5f67d0, (intptr_t)&data);
 }
 
 extern char g_bfce94_5f[]; // 0xbfce94

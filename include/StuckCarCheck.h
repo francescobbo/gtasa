@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector.h"
+class CVehicle;
 
 // One watched car of the script stuck-car check. Names from gta-reversed (tStuckCar), correlated by the
 // behaviour of Process (0x46a790), AddCarToCheck (0x46aad0) and the reset functions below.
@@ -24,7 +25,7 @@ struct CStuckCarCheck {
     void Process();                                                  // 0x46a790
     tStuckCar* ResetArrayElement(unsigned short index);              // 0x4688a0
     void Init();                                                     // 0x468900 every slot reset
-    bool AttemptToWarpVehicle(char* vehicle, CVector* pos, float heading); // 0x468960
+    bool AttemptToWarpVehicle(CVehicle* vehicle, CVector* pos, float heading); // 0x468960
     void RemoveCarFromCheck(int handle);                             // 0x468a80
     char HasCarBeenStuckForAWhile(int handle);                       // 0x468af0
     void ClearStuckFlagForCar(int handle);                           // 0x468b30

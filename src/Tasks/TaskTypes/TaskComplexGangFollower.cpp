@@ -10,6 +10,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Fx.h"
+#include "rw_min.h"
 #include "EventGroup.h"
 #include "TaskManager.h"
 #include "PedIntelligence.h"
@@ -206,7 +207,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
             field_49 = 0;
         }
         if ((unsigned)(field_44 + field_40) <= gTimeMs && ped->m_rwObject) {
-            void* mat = *(char**)((char*)ped->m_rwObject + 4) + 0x10;
+            float* mat = ped->m_rwObject->parent->modelling;
             if (mat) {
                 CVector v;
                 v.x = 0.0f;

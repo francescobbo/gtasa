@@ -1,5 +1,6 @@
 // units.txt row 0x5f9c50-0x5fa281: CCopPed (RTTI, vtable 0x8b6d04).
 #include "Common.h"
+#include "ColPoint.h"
 #include "Ped.h"
 #include "Vehicle.h"
 #include "PedIntelligence.h"
@@ -69,7 +70,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     field_74c = 0;
     this->field_79c = 0;
     this->field_7a4 = 0;
-    CEntity** ref = (CEntity**)&field_71c;
+    CEntity** ref = &field_71c;
     if (*ref)
         (*ref)->CleanUpOldReference((CEntity**)(ref));
     *ref = 0;
@@ -94,7 +95,7 @@ void CCopPed::ClearCriminalsToKill() {
         CEntity* c = *r;
         if (!c)
             continue;
-        *(unsigned*)((char*)c + 0x54c) = gTimeMs;
+        ((CPed*)c)->m_nTimeTillWeNeedThisPed = gTimeMs;
         ((CPed*)*r)->field_470 &= ~0x40u;
         ((CPed*)*r)->field_790 = 1.0f;
         if (*r)
@@ -113,7 +114,7 @@ CCopPed::~CCopPed() {
     ClearCriminalsToKill();
 }
 
-bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d,
+bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d,
                         bool a11, bool a12, bool a13); // 0x584a90 line of sight
 // slot 10: with a wanted level and intelligence +0xb4 == 7, 0x61ce70(1); CPed's; the current weapon's
 // update; speech 0xdc when +0x71c is set; with +0x79d set, slot 21 when off screen or (every 32nd
@@ -143,8 +144,8 @@ void CCopPed::ProcessControl() {
         top.x = p->x + 0.0f;
         top.y = p->y + 0.0f;
         top.z = (float)(p->z + 0.699999988079071);
-        char colPoint[0x2c];
-        ProcessLineOfSight(gCamera.Func_517570(), &top, colPoint, &hit, 1, 0, 0, 0, 0, 0, 0, 0);
+        CColPoint colPoint;
+        ProcessLineOfSight(gCamera.Func_517570(), &top, &colPoint, &hit, 1, 0, 0, 0, 0, 0, 0, 0);
         if (!hit)
             return;
     }

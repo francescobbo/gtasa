@@ -8,6 +8,7 @@
 #include "events/EventClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
+#include "Vehicle.h"
 #include <math.h>
 #include "Timer.h"
 #include "Route.h"
@@ -178,9 +179,9 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(void* p) {
             return new CTaskSimpleGoToPoint(m_MoveState, &m_TargetPt, m_TargetRadius, true, false);
         case 0x384: {
             CVector* pp = ((CPlaceable*)ped)->GetPosition();
-            CTask* sub = m_pSubTask;
-            float dz = fabsf(*(float*)((char*)sub + 0x14) - pp->z);
-            if ((((char*)sub)[0x20] & 4) && dz < 3.0f)
+            CTaskSimpleGoToPoint* sub = (CTaskSimpleGoToPoint*)m_pSubTask; // case 0x384 = go-to-point (type 900) finished
+            float dz = fabsf(sub->m_vecTargetPoint.z - pp->z);
+            if (sub->bit2 && dz < 3.0f)
                 field_49 = 1;
             return 0;
         }
@@ -224,8 +225,8 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(void* p) {
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
     } else {
         int seat = Func_675900(veh, m_TargetSeat);
-        char* occupant = ((char**)((char*)m_Vehicle + 0x464))[seat];
-        if (occupant && (*(unsigned*)(occupant + 0x46c) & 0x20000000))
+        CPed* occupant = m_Vehicle->m_passengers[seat];
+        if (occupant && (occupant->m_nPedFlags & 0x20000000))
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
         m_TargetDoor = m_TargetSeat;
         m_TargetPt = Func_674f20((CEntity*)m_Vehicle, m_TargetSeat);

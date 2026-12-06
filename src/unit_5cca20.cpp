@@ -1,14 +1,15 @@
 // units.txt row 0x5cca20-0x5cd0de: CCutsceneObject (RTTI; layout include/Placeable.h).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Object.h"
+#include "ColPoint.h"
 #include "RealTimeShadowManager.h"
 #include "BaseModelInfo.h"
 #include "TimeInfo.h"
+#include "RpAtomic.h"
 
 void Func_5f18a0(int);                                                    // 0x5f18a0
 void* GetAnimHierarchyFromClump(void* clump);                             // 0x761960
 char* RpHAnimHierarchyGetMatrixArray(void* hier);                         // 0x7f9920 (the hierarchy's matrices)
-float* RwFrameGetLTM(void* f);                                            // 0x8251a0
 void InitClumpAnimData(void* clump);                                      // 0x4e0da0
 unsigned HashKeyUpper(const char* s);                                     // 0x54d090
 void RpClumpForAllAtomics(void* c, int (*cb)(int, int), int data); // 0x77e360
@@ -79,7 +80,7 @@ static void FollowAttachment_5cca(CCutsceneObject* o, bool updateBones) {
         m->Func_5b1e10(&t);
         t.~CMatrix();
     } else {
-        CMatrix t(RwFrameGetLTM((void*)o->m_attachBone), false);
+        CMatrix t((float*)RwFrameGetLTM((void*)o->m_attachBone), false);
         m->Func_5b1e10(&t);
         t.~CMatrix();
     }
@@ -130,7 +131,7 @@ extern float gTc_c0d168[];                                                      
 extern float gTc_c0d128[];                                                           // 0xc0d128
 extern float gTc_c0d0e8[];                                                           // 0xc0d0e8
 void Func_5fb660(RwObject* clump);                                                       // 0x5fb660
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
 float Func_5b5f80(unsigned char packed, float scale);                               // 0x5b5f80
 // 0x5cce80
@@ -139,13 +140,13 @@ void CCutsceneObject::PreRender() {
         FollowAttachment_5cca(this, false);
         RwObject* clump = m_rwObject;
         void* at;
-        if (*(char*)clump == 2 && (at = GetFirstAtomic(((char*)clump))) != 0 && RpSkinGeometryGetSkin(*(void**)((char*)at + 0x18))) {
-            char* a = (char*)GetFirstAtomic(((char*)clump));
+        if (*(char*)clump == 2 && (at = GetFirstAtomic(((char*)clump))) != 0 && RpSkinGeometryGetSkin(((RpAtomic*)at)->geometry)) {
+            RpAtomic* a = (RpAtomic*)GetFirstAtomic(((char*)clump));
             char* root = *(char**)(*(char**)(*(char**)((char*)clump + gPluginAnim) + 0x10) + 0x10);
-            char* sphere = *(char**)(*(char**)(a + 0x18) + 0x5c);
-            *(float*)(sphere + 4) = *(float*)(root + 0x10);
-            *(float*)(sphere + 8) = *(float*)(root + 0x14);
-            *(float*)(sphere + 0xc) = *(float*)(root + 0x18);
+            RpMorphTarget* sphere = a->geometry->morphTarget;
+            sphere->boundingSphere[0] = *(float*)(root + 0x10);
+            sphere->boundingSphere[1] = *(float*)(root + 0x14);
+            sphere->boundingSphere[2] = *(float*)(root + 0x18);
         }
     }
     if (*(char*)m_rwObject == 2)
@@ -162,11 +163,11 @@ void CCutsceneObject::PreRender() {
     CVector pos = *(m_matrix ? &m_matrix->pos : (CVector*)&m_placement);
     pos.z = (float)(pos.z + 0.5);
     float zStop = (float)(pos.z - 5.0);
-    char cp[0x2c];
+    CColPoint cp;
     CEntity* hit;
-    if (ProcessVerticalLine(&pos, zStop, cp, &hit, true, false, false, false, false, false, false)) {
+    if (ProcessVerticalLine(&pos, zStop, &cp, &hit, true, false, false, false, false, false, false)) {
         float k = (float)(gTimeStep * 0.1);
-        m_fContactSurfaceBrightness = (1.0f - k) * m_fContactSurfaceBrightness + k * Func_5b5f80((unsigned char)cp[0x25], 0.5f);
+        m_fContactSurfaceBrightness = (1.0f - k) * m_fContactSurfaceBrightness + k * Func_5b5f80(cp.field_24[1], 0.5f);
     }
 }
 

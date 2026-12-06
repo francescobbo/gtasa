@@ -66,16 +66,15 @@ void CMissionCleanup::Add(int handle, char type) {
 
 // Check the vehicle's up vector and number of wheels on the ground.
 // 0x468750
-bool CUpsideDownCarCheck::IsCarUpsideDown(char* v) {
+bool CUpsideDownCarCheck::IsCarUpsideDown(CVehicle* veh) {
     unsigned int wheels = 0;
-    CVehicle* veh = (CVehicle*)v;
     if (veh->m_nVehicleType == 0)
         wheels = ((CAutomobile*)veh)->m_nNumContactWheels;
     else if (veh->m_nVehicleType == 9)
         wheels = ((CBike*)veh)->m_nNoOfContactWheels;
     CMatrix* m = veh->m_matrix;
     if ((m->at.z < 0.3f && wheels < 4) || m->at.z < 0.0f) {
-        if (((char(__thiscall*)(char*, int))(*(void***)v)[0xe4 / 4])(v, 0))
+        if (((char(__thiscall*)(CVehicle*, int))(*(void***)veh)[0xe4 / 4])(veh, 0))
             return true;
     }
     return false;
@@ -85,34 +84,34 @@ bool CUpsideDownCarCheck::IsCarUpsideDown(char* v) {
 void CUpsideDownCarCheck::Add(int handle) {
     unsigned short i;
     for (i = 0; i < 6; ++i)
-        if (*(int*)(b + i * 8) < 0)
+        if (m_aUpsideDownCars[i].m_nHandle < 0)
             break;
 
     if (i < 6) {
-        char* entry = b + i * 8;
-        *(int*)entry = handle;
-        *(int*)(entry + 4) = 0;
+        UpsideDownCar* entry = &m_aUpsideDownCars[i];
+        entry->m_nHandle = handle;
+        entry->m_nTime = 0;
     }
 }
 
 // 0x468830
 void CUpsideDownCarCheck::Remove(int handle) {
-    char* entry = b;
+    UpsideDownCar* entry = m_aUpsideDownCars;
     int i = 6;
     do {
-        if (*(int*)entry == handle) {
-            *(int*)entry = -1;
-            *(int*)(entry + 4) = 0;
+        if (entry->m_nHandle == handle) {
+            entry->m_nHandle = -1;
+            entry->m_nTime = 0;
         }
-        entry += 8;
+        entry++;
     } while (--i);
 }
 
 // 0x468860
 char CUpsideDownCarCheck::HasBeenUpsideDown(int handle) {
     for (unsigned short i = 0; i < 6; ++i)
-        if (*(int*)(b + i * 8) == handle)
-            return *(unsigned*)(b + i * 8 + 4) > 2000;
+        if (m_aUpsideDownCars[i].m_nHandle == handle)
+            return m_aUpsideDownCars[i].m_nTime > 2000;
     return 0;
 }
 
@@ -601,8 +600,6 @@ void CRunningScript::UpdatePC(int target) {
 
 float FindGroundZFor2DCoord(float x, float y);                // 0x5829f0
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, void* e); // 0x48bfe0
-struct CPedGroup_469;
-CPedGroup_469* FindPedGroupOf(char* ped);                               // 0x6139f0
 typedef void(__thiscall* TeleportFn_469)(void* e, CVector pos, char a); // vtable +0x38
 // ped (or the vehicle it is in) placed at pos (z <= -100: on the ground); b: the ped's base offset added;
 // a: a group led by the ped is moved along
@@ -623,9 +620,9 @@ void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) 
     if (b)
         pos.z += ((CEntity*)ped)->GetDistanceFromCentreOfMassToBase();
     ClearSpaceForMissionEntity_48bfe0(&pos, ((char*)ped));
-    CPedGroup_469* g = FindPedGroupOf(((char*)ped));
-    if (g && (char)((CPedGroupMembership*)((char*)g + 8))->IsLeader((CPed*)ped) && a) {
-        ((CPedGroup*)g)->Teleport_613630(&pos);
+    CPedGroup* g = FindPedGroupOf(ped);
+    if (g && (char)g->membership.IsLeader(ped) && a) {
+        g->Teleport_613630(&pos);
         return;
     }
     (*(TeleportFn_469*)(*(char**)ped + 0x38))(((char*)ped), pos, 0);
@@ -804,12 +801,12 @@ void CMissionCleanup::Remove(int handle, char type) {
 // 0x46a690
 void CUpsideDownCarCheck::UpdateTimers() {
     unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);
-    int* e = (int*)b + 1;
-    for (int k = 6; k != 0; k--, e += 2) {
-        CVehicle* v = (CVehicle*)(GetVehicle_46a(e[-1]));
+    UpsideDownCar* e = m_aUpsideDownCars;
+    for (int k = 6; k != 0; k--, e++) {
+        CVehicle* v = (CVehicle*)(GetVehicle_46a(e->m_nHandle));
         if (!v) {
-            e[-1] = -1;
-            e[0] = 0;
+            e->m_nHandle = -1;
+            e->m_nTime = 0;
             continue;
         }
         int type = v->m_nVehicleType;
@@ -820,9 +817,9 @@ void CUpsideDownCarCheck::UpdateTimers() {
             wheels = ((CBike*)v)->m_nNoOfContactWheels; // type 9: bike
         float upZ = v->m_matrix->at.z; // +0x28: at.z, as the original reads it
         if (((0.3f <= upZ || wheels >= 4) && 0.0f <= upZ) || !((VehPred_46a)(*(void***)v)[0xe4 / 4])(v, 0))
-            e[0] = 0;
+            e->m_nTime = 0;
         else
-            e[0] += ms;
+            e->m_nTime += ms;
     }
 }
 
@@ -857,7 +854,7 @@ void CStuckCarCheck::Process() {
             if (!e->m_WarpCar)
                 continue;
             bool warp = e->m_WarpIfStuck && e->m_CarStuck;
-            if (e->m_WarpIfFlipped && gScrB.IsCarUpsideDown((char*)v))
+            if (e->m_WarpIfFlipped && gScrB.IsCarUpsideDown(v))
                 warp = true;
             if (!(e->m_WarpIfInWater && (v->m_physicalFlags & 0x100)) && !warp)
                 continue;
@@ -873,7 +870,7 @@ void CStuckCarCheck::Process() {
                 CVector t;
                 pos = *(CVector*)gPaths.Func_4542d0((float*)&t, v->m_autoPilot.m_currentAddress.m_wAreaId | (v->m_autoPilot.m_currentAddress.m_wNodeId << 16), v->m_autoPilot.m_startingRouteNode.m_wAreaId | (v->m_autoPilot.m_startingRouteNode.m_wNodeId << 16), &heading, (unsigned char*)&found);
                 if (found)
-                    AttemptToWarpVehicle((char*)v, &pos, heading);
+                    AttemptToWarpVehicle(v, &pos, heading);
                 continue;
             }
             bool done = false;
@@ -883,7 +880,7 @@ void CStuckCarCheck::Process() {
                 bool ok;
                 node = *gPaths.Func_4533f0((unsigned int*)&node, *v->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
                 pos = *gPaths.NodeCoors_454110(&t, node, &ok);
-                if (ok && AttemptToWarpVehicle((char*)v, &pos, gPaths.NodeHeading(node)))
+                if (ok && AttemptToWarpVehicle(v, &pos, gPaths.NodeHeading(node)))
                     done = true;
             }
         } else {
@@ -1040,10 +1037,10 @@ extern char g_bfcdb8;                                                           
 extern char g_bfce94[];                                                                                                 // 0xbfce94
 extern char g_bfcedc[];                                                                                                 // 0xbfcedc
 void Func_5825a0(CVector* minPos, CVector* maxPos, short* outCount, int maxEntities, int a5, int a6, int a7, int a8); // 0x5825a0
-void SetCarCoordinates(char* veh, float x, float y, float z, int a5, int a6);                                                 // 0x4367a0
+void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6);                                              // 0x4367a0
 
 // 0x468960
-bool CStuckCarCheck::AttemptToWarpVehicle(char* v, CVector* pos, float heading) {
+bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle* v,CVector* pos, float heading) {
     if (!gCamera.IsSphereVisibleM((CVector*)pos, g_8a24b8, g_bfce94)) {
         if (g_bfcdb8 != 0 && gCamera.IsSphereVisibleM((CVector*)pos, g_8a24b8, g_bfcedc))
             return false;
@@ -1057,12 +1054,11 @@ bool CStuckCarCheck::AttemptToWarpVehicle(char* v, CVector* pos, float heading) 
         if (count == 0) {
             SetCarCoordinates(v, pos->x, pos->y, pos->z, 1, 1);
             float angle = (float)(heading * g_8a1fa8 / g_8a2b68);
-            CEntity* ent = (CEntity*)v;
-            CMatrix* mat = ent->m_matrix;
+            CMatrix* mat = v->m_matrix;
             if (mat)
                 mat->SetRotateZOnly(angle);
             else
-                ent->m_placement.heading = angle;
+                v->m_placement.heading = angle;
             return true;
         }
     }
@@ -1120,13 +1116,13 @@ CRunningScript* StartNewScriptAtIndex_469d10(int ip, unsigned short index) {
     return s;
 }
 
-bool __stdcall IsCarUpsideDown(char* v); // 0x468750
+bool __stdcall IsCarUpsideDown(CVehicle* v); // 0x468750
 // 0x46a650
 bool __stdcall IsCarUpsideDownByHandle_46a650(int handle) {
     ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     int i = handle >> 8;
     if ((char)((unsigned char*)p->flags)[i] == (char)handle)
-        return IsCarUpsideDown(((char*)p->objects) + i * 0xa18);
+        return IsCarUpsideDown((CVehicle*)(((char*)p->objects) + i * 0xa18));
     else
         return IsCarUpsideDown(0);
 }

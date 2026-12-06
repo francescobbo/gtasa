@@ -230,12 +230,12 @@ void CPlane::ProcessControl() {
     char* b = (char*)this;
     if ((AtB(b, 0x36) & 0xf8) == 0 && (AtS(b, 0x22) == 0x200 || AtS(b, 0x22) == 0x201)) {
         unsigned int uVar2 = 0;
-        char* o = (char*)AtI(b, 0x460);
-        if (o != 0 && *(int*)(o + 0x598) == 1) {
+        CPed* o = (CPed*)AtI(b, 0x460); // m_driver
+        if (o != 0 && o->m_pedType == 1) {
             uVar2 = 1;
         }
         CPad* e = CPad::GetPad(uVar2);
-        if (e->field_26 != 0 && *(short*)((char*)e + 0x56) == 0) {
+        if (e->field_26 != 0 && e->field_56 == 0) {
             AtB(b, 0xa00) = AtB(b, 0xa00) == 0;
         }
     }
@@ -375,7 +375,7 @@ void CPlane::SetGearUp() {
     m_LandingGearAngle = 1.0f;
     // one dword store over the four wheel bytes of m_damageManager (+0x5a5..+0x5a8), as the original does
     *(int*)m_damageManager.m_anWheelsStatus = 0x2020202;
-    m_airResistance = m_handlingData[4] * 0.5 / 1000.0 * ((float*)m_pFlyingHandlingData)[12]; // +0x10 of the handling, +0x30 of the flying handling
+    m_airResistance = m_handlingData[4] * 0.5 / 1000.0 * m_pFlyingHandlingData->m_fGearUpR; // +0x10 of the handling (drag multiplier)
 }
 
 // 0x6ffa10
@@ -553,7 +553,7 @@ LAB_6ffe80:
         fVar1 = g_c0fd50;
         if (AtS(pad, 0x26) == 0 || AtS(pad, 0x56) != 0 || AtF(s, 0x7d4) != 1.0f ||
             AtF(s, 0x7d8) != 1.0f || AtF(s, 0x7dc) != 1.0f || AtF(s, 0x7e0) != 1.0f ||
-            1.0f <= AtF((char*)AtI(s, 0x388), 0x30) || AtS(s, 0x22) == 0x1d0) {
+            1.0f <= ((CVehicle*)s)->m_pFlyingHandlingData->m_fGearUpR || AtS(s, 0x22) == 0x1d0) {
             if (0.0f <= AtF(s, 0x9cc)) {
                 if (0.0f < AtF(s, 0x9cc) && AtF(s, 0x9cc) < 1.0f) {
                     fVar1 = g_c0fd50 * g_8a2490 + AtF(s, 0x9cc);
@@ -653,9 +653,9 @@ int CountAircraft_7018c0() {
     int n = 0;
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        char* v = (((unsigned char*)gVehiclePool->flags)[i] & 0x80) ? 0 : ((char*)gVehiclePool->objects) + i * 0xa18;
+        CVehicle* v = (((unsigned char*)gVehiclePool->flags)[i] & 0x80) ? 0 : (CVehicle*)(((char*)gVehiclePool->objects) + i * 0xa18);
         if (v) {
-            int t = *(int*)(v + 0x594);
+            int t = v->m_nVehicleSubType;
             if (t == 3 || t == 4)
                 n++;
         }
@@ -866,13 +866,13 @@ void CPlane::Vfunc68() {
         }
         if (AtS(((char*)s), 0x22) == 0x208 && (AtB(((char*)s), 0x36) & 0xf8) == 0 &&
             (int)g_94b3f4 <= (int)(unsigned short)AtS(((char*)s), 0x86c)) {
-            int saved = AtI(((char*)s), 0x388);
-            AtI(((char*)s), 0x388) = (int)(intptr_t)gHandlingMgr.Func_6f88f0((unsigned char)*(short*)(g_b12ebc + 0x4a));
+            tFlyingHandlingData* saved = ((CVehicle*)s)->m_pFlyingHandlingData;
+            ((CVehicle*)s)->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0((unsigned char)*(short*)(g_b12ebc + 0x4a));
             if (AtF(((char*)s), 0x994) > 0.0f || (AtB(((char*)s), 0x960) < 4 && (AtI(((char*)s), 0x40) & 0x8000000) == 0)) {
                 float fVar3 = AtF(((char*)s), 0x994) * g_94b474;
                 ((CVehicle*)s)->Func_712740(6, fx, fy, -fz, fVar3);
             }
-            AtI(((char*)s), 0x388) = saved;
+            ((CVehicle*)s)->m_pFlyingHandlingData = saved;
             return;
         }
         ((CVehicle*)s)->Func_712740(3, fx, fy, fz, AtF(((char*)s), 0x994));
@@ -1025,7 +1025,7 @@ void IncrementStat_572cd0(unsigned short stat, float v);                        
 void d6c_766980(void* clump, int flags);                                                // 0x766980
 void RwFrameForAllObjects(void* obj, void* fn, void* out);                                      // 0x825a10
 void* FindRenderableComponentAtomic(void* a, void* b);                                                   // 0x6ce120 (callback)
-bool AddExplosion(char* victim, char* creator, int type, float x, float y, float z, int time, unsigned char makeSound, float camShake, char invisible); // 0x769940
+bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y, float z, int time, unsigned char makeSound, float camShake, char invisible); // 0x769940
 extern float g_8a2290;                                                                 // 0x8a2290
 extern int g_9e0be8;                                                                   // 0x9e0be8
 extern int g_9e0bec;                                                                   // 0x9e0bec
@@ -1114,7 +1114,7 @@ void CPlane::BlowUpCar(int param_2, int) {
     iVar5 = AtI(((char*)p), 0x14);
     v = (int*)(iVar5 != 0 ? (char*)(iVar5 + 0x30) : (char*)p + 4);
     unsigned int uVar7 = (AtS(((char*)p), 0x22) == 0x1d0) ? 0xc : 7;
-    AddExplosion((char*)(intptr_t)this, (char*)(intptr_t)iVar4, (int)uVar7, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2], 0, 1, g_8a1dc8, 0);
+    AddExplosion((CEntity*)(intptr_t)this, (CEntity*)(intptr_t)iVar4, (int)uVar7, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2], 0, 1, g_8a1dc8, 0);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

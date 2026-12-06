@@ -7,6 +7,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include <new>
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 #include "Timer.h"
 
 // 0x6882d0
@@ -80,8 +81,8 @@ void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
     if (field_34)
         field_34->RegisterReference((CEntity**)&field_34);
     CColModel* col = gModelInfos[m_Vehicle->m_modelIndex]->m_pColModel;
-    CVector bmin = *(CVector*)col;
-    CVector bmax = *(CVector*)((char*)col + 0xc);
+    CVector bmin = col->m_vecMin;
+    CVector bmax = col->m_vecMax;
     if (bmax.x - bmin.x > 4.0)
         return 0;
     if (bmax.y - bmin.y > 8.0)

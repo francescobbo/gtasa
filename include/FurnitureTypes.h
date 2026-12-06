@@ -2,6 +2,7 @@
 #include "List_4b0300.h"
 // Furniture classes: names from gta-reversed (FurnitureItem, FurnitureSubGroup_c, Furniture_c), matched by size, ctor shape and
 // behaviour (0x5a6560 = FurnGroup::AddSubGroup: the three flags a5..a7 sit at +0x18..+0x1a).
+struct Furniture_c;
 // 0x10-byte list node, 0x200 of them at +0x6c of the furniture manager
 struct FurnitureItem {
     FurnitureItem();
@@ -14,7 +15,7 @@ struct FurnitureItem {
 struct FurnitureSubGroup_c {
     FurnitureSubGroup_c();
     ~FurnitureSubGroup_c();
-    int GetFurniture(short model, unsigned char flag);  // 0x5a6340 a record of m_list: the one with +0xa == model, or a random one in the flag's range
+    Furniture_c* GetFurniture(short model, unsigned char flag);  // 0x5a6340 a record of m_list: the one with +0xa == model, or a random one in the flag's range
     int GetRandomId(unsigned char flag);               // 0x5a6440 a random model among the records of m_list whose range holds flag
     bool AddFurniture(unsigned short modelId, short id, unsigned char wealthMin, unsigned char wealthMax, unsigned char maxAng); // 0x5de020 (gta-reversed 0x5C00C0)
     CFxListItem m_pair;

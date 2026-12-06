@@ -9,8 +9,11 @@
 #include <stdio.h>
 #include <string.h>
 #include "Ped.h"
+#include "ColModel.h"
+#include "ColPoint.h"
 #include "Weapon.h"
 #include "Vehicle.h"
+#include "PlayerPed.h"
 #include "Pool.h"
 #include "StaticObjects.h"
 #include "PedGroup.h"
@@ -27,6 +30,7 @@
 #include "Timer.h"
 #include "DataGlobalsC.h"
 #include "PedSlots.h"
+#include "Fire.h"
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 extern ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
@@ -36,7 +40,7 @@ extern char gVtblCEventOnFire_8b79c4[];                                 // 0x8b7
 extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7a0c
 extern int g_c97e80_623;                                                // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
-bool GenerateDamageEvent(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
+bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 extern int g_94571c_623;                                                // 0x94571c scan interval (ms)
 extern int g_945720_623;                                                // 0x945720
 extern int g_945724_623;                                                // 0x945724
@@ -339,7 +343,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
         if (((CPed*)ped)->IsPlayer() || !(t = in->GetTaskManager()->GetSimplestActiveTask()) || t->MakeAbortable(pped, 1, &ev))
             in->GetEventGroup()->Add(&ev, 0);
         else
-            GenerateDamageEvent((char*)pped, (char*)(intptr_t)*(int*)((((char*)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
+            GenerateDamageEvent(pped, pped->field_730->m_EntityStartedFire, 0x25, 5, 3, 0);
     }
     m_sexyPedScanner.Func_620120(pped, (CPed**)list130, 16);
     CTaskManager* tm = pped->m_intelligence->GetTaskManager();
@@ -349,7 +353,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
         if (other) {
             CEntity* oe = other->m_pContactEntity;
             CEntity* me = pped->m_pContactEntity;
-            if (oe && me && ((char*)oe)[0x2f] != ((char*)me)[0x2f]) {
+            if (oe && me && oe->m_areaCode != me->m_areaCode) {
                 CEventAreaCodes ev((CPed*)other);
                 pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
             }
@@ -365,7 +369,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     }
     if ((*f46c & 0x100) && (((char*)pped->m_pVehicle)) && pped->m_pVehicle->m_nVehicleType == 5 && !((CPed*)ped)->IsPlayer()) {
         CVehicle* veh = pped->m_pVehicle;
-        if (*(char**)((char*)FindPlayerPed(-1) + 0x584) == (char*)veh) {
+        if (FindPlayerPed(-1)->m_pContactEntity == (CEntity*)veh) {
             CEventPedEnteredMyVehicle ev((CEntity*)FindPlayerPed(-1), (CEntity*)veh, 10);
             ev.field_e = 0x2c2;
             pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
@@ -374,7 +378,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     if (0.0f >= pped->m_fHealth && ((CPed*)ped)->IsAlive() && gTimeMs > (unsigned)g_c97e80_623) {
         CEventDamage ev(0, 0, 0x37, 3, 0, false, false);
         if (!pped->m_intelligence->GetEventGroup()->Func_4b2d00(&ev)) {
-            GenerateDamageEvent((char*)pped, 0, 0x36, 10, 3, 0);
+            GenerateDamageEvent(pped, 0, 0x36, 10, 3, 0);
             g_c97e80_623 = gTimeMs + 2000;
         }
     }
@@ -409,7 +413,7 @@ bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicl
 
 // puts pos 1 above the higher of the ground (buildings, vehicles, dummies) under it and under a
 // point 0.1 to the side, when one is above -99
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                          bool b3, bool b4, bool b5, int* b6);                                                           // 0x5807f0
 extern float g_8a36b8;                                                                                                  // 0x8a36b8 -100
 extern float g_8aef50_624;                                                                                              // 0x8aef50 -99
@@ -421,18 +425,18 @@ void Func_624a00(CVector* pos) { TestSphereAgainstWorld(*pos, g_8a1f3c, nullptr,
 bool Func_624a40(CVector* pos) {
     float z1 = -1e+02f;
     float z2 = -1e+02f;
-    char cp[0x2c];
+    CColPoint cp;
     CEntity* hit;
     CVector start;
     start.x = pos->x + 0.0f;
     start.y = pos->y + 0.0f;
     start.z = (float)(pos->z + 0.5);
-    if (ProcessVerticalLine(&start, (float)(pos->z - 100.0), cp, &hit, true, true, false, false, true, false, 0))
-        z1 = *(float*)(cp + 8);
+    if (ProcessVerticalLine(&start, (float)(pos->z - 100.0), &cp, &hit, true, true, false, false, true, false, 0))
+        z1 = cp.point.z;
     start.x = (float)(start.x + 0.1);
     start.y = (float)(0.1 + start.y);
-    if (ProcessVerticalLine(&start, (float)(pos->z - 100.0), cp, &hit, true, true, false, false, true, false, 0))
-        z2 = *(float*)(cp + 8);
+    if (ProcessVerticalLine(&start, (float)(pos->z - 100.0), &cp, &hit, true, true, false, false, true, false, 0))
+        z2 = cp.point.z;
     float z = z2 < z1 ? z1 : z2;
     if (!(z > -99.0f))
         return false;
@@ -441,8 +445,8 @@ bool Func_624a40(CVector* pos) {
 }
 
 CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
-int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c);     // 0x417140
-extern char g_c97ff0_624[];                                                                                             // 0xc97ff0 col points
+int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
+extern CColPoint g_c97ff0_624[];                                                                                            // 0xc97ff0 col points
 // the vehicle within 0.25 of the ped whose collision touches it (a vehicle of kind 0 only with flag
 // +0x429 & 4; without that flag it is returned untested), or 0
 // 0x624b60
@@ -454,8 +458,8 @@ CEntity* Func_624b60(CPed* ped) {
     CVehicle* veh = (CVehicle*)e; // TestSphereAgainstWorld finds vehicles here (comment above)
     if (veh->m_nVehicleSubType == 0 && !(*((unsigned char*)e + 0x429) & 4))
         return e;
-    return ProcessColModels_417140(ped->m_matrix, (void*)gModelInfos[ped->m_modelIndex]->m_pColModel, e->m_matrix,
-                                   (void*)gModelInfos[e->m_modelIndex]->m_pColModel, g_c97ff0_624, 0, 0, false)
+    return ProcessColModels_417140(ped->m_matrix, gModelInfos[ped->m_modelIndex]->m_pColModel, e->m_matrix,
+                                   gModelInfos[e->m_modelIndex]->m_pColModel, g_c97ff0_624, 0, 0, false)
                ? e
                : 0;
 }

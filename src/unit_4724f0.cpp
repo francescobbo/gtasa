@@ -15,6 +15,8 @@
 #include "RGBA.h"
 #include "Vehicle.h"
 #include "PlayerInfo.h"
+#include "PlayerPed.h"
+#include "PedGroup.h"
 #include "TheScriptsData.h"
 #include "Task.h"
 #include "MissionCleanup.h"
@@ -50,16 +52,16 @@ static __forceinline void StartBrain_472(char type, CEntity* e, unsigned char br
         ((CObject*)e)->m_objectFlags = (flags & 0xffefffff) | 0x200000; // type 1 brains belong to objects
     int script = gBrains.m_aScriptForBrains[brain].m_StreamedScriptIndex;
     if (gStreamedScriptLoaded[script][0] == 1)
-        gBrains.StartNewStreamedScriptBrain(brain, ((char*)e), false);
+        gBrains.StartNewStreamedScriptBrain(brain, e, false);
     else
         RequestModel_408b00(script + 0x6676, 4);
 }
-void AddToWaitingForBrain(char* e, short brain); // 0x46fbc0
+void AddToWaitingForBrain(CEntity* e, short brain); // 0x46fbc0
 // starts (or, when its script is not loaded yet, requests and queues) brain `brain` for the entity; with
 // check, only active brains and entities without a running / pending brain (peds +0x474 bits 23-24,
 // objects +0x140 bits 20-21)
 // 0x4724f0
-void CBrains::StartOrRequestNewStreamedScriptBrain(unsigned char brain, char* e, char type, char check) {
+void CBrains::StartOrRequestNewStreamedScriptBrain(unsigned char brain, CEntity* e, char type, char check) {
     if (check) {
         if (!m_aScriptForBrains[brain].m_IsBrainActive)
             return;
@@ -104,7 +106,7 @@ void CBrains::StartOrRequestNewStreamedScriptBrain(unsigned char brain, char* e,
 // entities waiting for their script brain (peds: brain +0x794; objects: brain +0x168, mode in bits
 // 20-21 of +0x140: 1 = when the player is in range, 2 = always)
 // 0x472630
-void CBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const char* name, char* entity, char type) {
+void CBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const char* name, CEntity* entity, char type) {
     short index = GetIndexOfScriptBrainWithThisName(name, type);
     if (index >= 0)
         StartOrRequestNewStreamedScriptBrain(index, entity, type, 1);
@@ -135,7 +137,7 @@ void ProcessWaitingForScriptBrain() {
                             StartBrain_472(type, e, (unsigned char)((CObject*)e)->m_brainIndex, flags);
                             break;
                         case 1:
-                            if (gBrains.IsObjectWithinBrainActivationRange(((char*)e), &player))
+                            if (gBrains.IsObjectWithinBrainActivationRange((CObject*)e, &player))
                                 StartBrain_472(type, e, (unsigned char)((CObject*)e)->m_brainIndex, flags);
                             break;
                     }
@@ -149,7 +151,7 @@ void ProcessWaitingForScriptBrain() {
 
 int GetPedTypeBit(int pedType);                              // 0x6251d0
 void SetPedRelationship(int how, int pedType, int otherBit); // 0x625890
-void Func_5bc1d0(int ped, char keepFatMuscle);               // 0x5bc1d0 rebuilds the player clump from its clothes
+void Func_5bc1d0(CPed* ped, char keepFatMuscle);             // 0x5bc1d0 rebuilds the player clump from its clothes
 void Func_462c70();                                          // 0x462c70
 int Func_586840(const char* name, int type);                 // 0x586840 navigation zone index by name (type 2), -1
 int GetActualBlipArrayIndex(int handle);                                 // 0x59f940 blip index of a handle, -1 when stale
@@ -181,7 +183,6 @@ int Func_46f730();                 // 0x46f730
 // commands 1800-1899; written lazily: a command not written yet stops at its original case label
 // part 2 of commands 1800-1899 (0x734 .. 0x76b)
 bool __stdcall Func_48edb0(int type, int a, int b, int c); // 0x48edb0
-char* FindPedGroupOf(char* ped);                           // 0x6139f0 the ped's group (0 when none)
 extern float g_8a3804_b2;                                  // 0x8a3804 start of the nearest-distance search
 void Func_6253b0(int a, int b, int c);                     // 0x6253b0
 extern int g_8ba7a8;             // 0x8ba7a8
@@ -364,7 +365,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                     continue;
                 if (!Func_48edb0(p->m_pedType, gScriptParams[4].iParam, gScriptParams[5].iParam, gScriptParams[6].iParam))
                     continue;
-                if (FindPedGroupOf(((char*)p)))
+                if (FindPedGroupOf(p))
                     continue;
                 float* q = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
                 CVector d = {q[0] - px, q[1] - py, q[2] - pz};
@@ -618,11 +619,11 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             if (v->m_autoPilot.m_nCarMission != 0x39 && v->m_autoPilot.m_nCarMission != 0x3a)
                 v->m_autoPilot.m_nCarMission = command == 0x710 ? 0x25 : command == 0x726 ? 0x27
                                                                       : 0x28;
-            CVehicle** slot = &v->m_autoPilot.m_TargetEntity;
+            CEntity** slot = &v->m_autoPilot.m_TargetEntity;
             if (*slot)
-                ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
-            *slot = (CVehicle*)ent; // sic: a ped here is stored in the vehicle-typed target slot
-            ((CEntity*)ent)->RegisterReference((CEntity**)slot);
+                (*slot)->CleanUpOldReference(slot);
+            *slot = (CEntity*)ent; // a ped here is stored in the target slot
+            ((CEntity*)ent)->RegisterReference(slot);
             if (command == 0x710)
                 ((CVehicle*)v)->Func_41cc90(1);
             ((CPlane*)v)->m_minAltitude = f;
@@ -959,7 +960,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x70d: // rebuild player (player): clump from its clothes description
             CollectParameters(1);
-            Func_5bc1d0((intptr_t)gPlayers[gScriptParams[0].iParam].m_ped, 0);
+            Func_5bc1d0(gPlayers[gScriptParams[0].iParam].m_ped, 0);
             Func_462c70();
             return 0;
         case 0x767:

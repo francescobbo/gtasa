@@ -9,6 +9,7 @@
 #include "Pool.h"
 #include "ColAccel.h"
 #include "ColModel.h"
+#include "Entity.h"
 #include <new>
 #include <stdlib.h>
 #include "PedModelInfo.h"
@@ -187,12 +188,12 @@ extern float g_bfc538; // 0xbfc538
 void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
     if (g_c510cc != 1)
         return;
-    char* e = (char*)ents[i];
-    char* l = *(char**)(e + 0x30);
-    short lodModel = *(short*)(l + 0x22);
+    CEntity* e = (CEntity*)ents[i];
+    CEntity* l = e->m_lod;
+    short lodModel = l->m_modelIndex;
     unsigned what = 0;
-    int model = *(short*)(e + 0x22);
-    if (e[0x34] || gModelInfos[model]->m_fDrawDistance * g_bfc538 > 300.0f)
+    int model = e->m_modelIndex;
+    if (e->m_numLodChildren || gModelInfos[model]->m_fDrawDistance * g_bfc538 > 300.0f)
         what = 8;
     int lod = -1;
     for (int k = 0; k < n; k++)
@@ -200,13 +201,13 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
             lod = k;
             break;
         }
-    if (l[0x34] == 1) {
-        if (*(unsigned*)(e + 0x1c) & 0x100000)
+    if (l->m_numLodChildren == 1) {
+        if (e->m_flags & 0x100000)
             what |= 1;
         void* col = (void*)gModelInfos[model]->m_pColModel;
         if ((void*)gModelInfos[lodModel]->m_pColModel != col && col)
             what |= 2;
-    } else if (((char*)gModelInfos[model])[0x12] & 0x20)
+    } else if (gModelInfos[model]->m_nFlags & 0x20)
         what |= 4;
     if (what) {
         CColAccelIpl& r = gColAccelIpl_c510d8[gColAccelIplCount_c510dc];

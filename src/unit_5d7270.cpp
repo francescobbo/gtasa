@@ -1802,9 +1802,9 @@ void CHandlingMgr::Func_5daeb0() {
     FILE* f = FileOpen("HANDLING.CFG", "rb");
     SetWorkDir("");
     tHandlingData* car = 0;
-    char* bike = 0;
-    char* boat = 0;
-    char* fly = 0;
+    tBikeHandlingData* bike = 0;
+    tBoatHandlingData* boat = 0;
+    tFlyingHandlingData* fly = 0;
     for (char* line = LoadLine(f); line; line = LoadLine(f)) {
         if (!strcmp(line, ";the end"))
             break;
@@ -1812,25 +1812,27 @@ void CHandlingMgr::Func_5daeb0() {
             continue;
         char delim[3] = {' ', '\t', 0};
         if (line[0] == '!') {
+            // bike row ('!'): 15 columns, contiguous floats after the id
             unsigned char k = 0;
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
                 if (k == 1) {
                     int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
-                    boat = (char*)self + 0x8f54 + i * 0x40;
-                    *(int*)boat = i;
+                    bike = &self->m_aBikeHandling[i - 162];
+                    bike->m_nVehicleId = i;
                 } else if (k >= 2 && k <= 16)
-                    HF(boat, 4 * (k - 1)) = (float)atof(tok);
+                    HF(bike, 4 * (k - 1)) = (float)atof(tok);
             }
-            mgr->Func_6f8860(boat);
+            mgr->Func_6f8860(bike);
         } else if (line[0] == '$') {
+            // flying row ('$'): 21 columns, contiguous floats after the id
             unsigned char k = 0;
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
                 if (k == 1) {
                     int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
-                    bike = (char*)self + 0x7b24 + i * 0x58;
-                    *(int*)bike = i;
+                    fly = &self->m_aFlyingHandling[i - 186];
+                    fly->m_nVehicleId = i;
                 } else if (k >= 2 && k <= 22)
-                    HF(bike, 4 * (k - 1)) = (float)atof(tok);
+                    HF(fly, 4 * (k - 1)) = (float)atof(tok);
             }
         } else if (line[0] == '%') {
             static const unsigned char off[16] = {0, 0, 4, 8, 0xc, 0x10, 0x14, 0x18, 0x1c, 0x24, 0x28, 0x2c, 0x30, 0x34, 0x38, 0x20};
@@ -1838,10 +1840,10 @@ void CHandlingMgr::Func_5daeb0() {
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
                 if (k == 1) {
                     int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
-                    fly = (char*)mgr->Func_6f8920(i);
-                    *(int*)fly = i;
+                    boat = mgr->Func_6f8920(i);
+                    boat->m_nVehicleId = i;
                 } else if (k >= 2 && k <= 15)
-                    HF(fly, off[k]) = (float)atof(tok);
+                    HF(boat, off[k]) = (float)atof(tok);
             }
         } else if (line[0] == '^') {
             // values: [0..12] floats at the frame offsets -0x74.. (three vectors handed on)
@@ -1966,8 +1968,8 @@ void LoadWeaponData_5dbd50() {
             w->range = weaponRange;
             w->model = model1;
             w->slot = slot;
-            ((char*)w)[0x6f] = (char)tagByte;
-            ((char*)w)[0x6e] = (char)GetMeleeSkill(skillName);
+            w->m_nNumCombos = (char)tagByte;
+            w->m_nBaseCombo = (char)GetMeleeSkill(skillName);
             w->flags = flags;
             if (strncmp(group, "null", 4)) {
                 int g = FindAnimGroup_5db(group);
@@ -1999,9 +2001,9 @@ void LoadWeaponData_5dbd50() {
             w->fireType = GetWeaponFireType_5da470(fire);
             w->range = weaponRange;
             w->model = model1;
-            *(float*)((char*)w + 0x38) = accuracy;
+            w->m_fAccuracy = accuracy;
             w->model2 = model2;
-            w->field_3c = moveSpeed;
+            w->m_fMoveSpeed = moveSpeed;
             w->slot = slot;
             w->clipSize = (short)ammo;
             w->m_nDamage = (short)damage;
@@ -2010,26 +2012,26 @@ void LoadWeaponData_5dbd50() {
             float ls = loopStart * k;
             w->m_fAnimLoopStart = ls;
             w->m_vecFireOffset.z = off[2];
-            *(int*)((char*)w + 0x30) = skill;
-            *(int*)((char*)w + 0x34) = reqStat;
+            w->m_nSkillLevel = skill;
+            w->m_nReqStatLevel = reqStat;
             w->m_fAnimLoopEnd = loopEnd * k;
             float ft = fireT * k;
-            w->field_48 = ft;
+            w->m_fAnimLoopFire = ft;
             float l2 = loop2Start * k;
             w->m_fAnimLoop2Start = l2;
             w->m_fAnimLoop2End = loop2End * k;
             float f2 = fire2 * k;
-            w->field_54 = f2;
+            w->m_fAnimLoop2Fire = f2;
             if (ft == ls)
-                w->field_48 = (float)(ft + 0.0010000000474974513);
+                w->m_fAnimLoopFire = (float)(ft + 0.0010000000474974513);
             if (f2 == l2)
-                w->field_54 = (float)(f2 + 0.0010000000474974513);
+                w->m_fAnimLoop2Fire = (float)(f2 + 0.0010000000474974513);
             w->flags = flags;
-            w->field_58 = k * breakout;
-            w->field_5c = speed;
-            w->field_60 = radius;
-            w->field_64 = life;
-            w->field_68 = spread;
+            w->m_fBreakoutTime = k * breakout;
+            w->m_Speed = speed;
+            w->m_fRadius = radius;
+            w->m_fLifespan = life;
+            w->m_fSpread = spread;
             if (strncmp(group, "null", 4)) {
                 int g = FindAnimGroup_5db(group);
                 if (g >= 0)

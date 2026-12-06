@@ -29,3 +29,31 @@ public:
     char pad_0[0x35];
     char field_35; // +0x35
 };
+
+// The narrow setters 0x63ba50..0x63bb00 write a word / bytes at +0x30, +0x33, +0x34, +0x3a, +0x35. CWeaponInfo has an int
+// (skill level), an int (required stat level) and a float there (the loader 0x5dbd50 stores them whole), and +0x34 as a word
+// overlaps +0x35 as a byte, so these are not CWeaponInfo members: one tiny class each (names inferred: no caller in the exe).
+class CWeaponInfoSetter30 {
+public:
+    void Func_63bae0(char a0);
+    char pad_0[0x30];
+    char field_30; // +0x30
+};
+class CWeaponInfoSetter33 {
+public:
+    void Func_63bb00(char a0);
+    char pad_0[0x33];
+    char field_33; // +0x33
+};
+class CWeaponInfoSetter34 {
+public:
+    void Func_63ba50(short a0);
+    char pad_0[0x34];
+    short field_34; // +0x34
+};
+class CWeaponInfoSetter3a {
+public:
+    void Func_63baa0(char a0);
+    char pad_0[0x3a];
+    char field_3a; // +0x3a
+};

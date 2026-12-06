@@ -181,35 +181,36 @@ void CTaskComplexTrackEntity::Func_687f50(int param_2) {
     float* pfVar11;
     unsigned char bVar12;
 
-    pvVar2 = this->m_toTrack;
-    if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
-        puVar10 = (unsigned int*)((intptr_t)pvVar2 + 4);
+    CEntity* tgt = this->m_toTrack;
+    CEntity* ped = (CEntity*)(intptr_t)param_2;
+    if (tgt->m_matrix == 0) {
+        puVar10 = (unsigned int*)tgt->m_placement.GetPos();
     } else {
-        puVar10 = (unsigned int*)(*(int*)((intptr_t)pvVar2 + 0x14) + 0x30);
+        puVar10 = (unsigned int*)&tgt->m_matrix->pos;
     }
     field_44 = *(CVector*)puVar10;
     if (this->field_2c == '\0') {
         field_44.x = field_10.x + field_44.x;
         field_44.y = field_10.y + field_44.y;
     } else {
-        if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
-            ((CPlaceable*)(pvVar2))->AllocateMatrix();
-            ((CSimpleTransform*)((void*)((intptr_t)pvVar2 + 4)))->UpdateMatrix((CMatrix*)(*(void**)((intptr_t)pvVar2 + 0x14)));
+        if (tgt->m_matrix == 0) {
+            ((CPlaceable*)(tgt))->AllocateMatrix();
+            tgt->m_placement.UpdateMatrix(tgt->m_matrix);
         }
-        pfVar11 = *(float**)((intptr_t)pvVar2 + 0x14);
-        fVar3 = *pfVar11;
-        pvVar2 = this->m_toTrack;
-        fVar4 = pfVar11[1];
-        fVar5 = pfVar11[2];
-        if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
-            ((CPlaceable*)(pvVar2))->AllocateMatrix();
-            ((CSimpleTransform*)((void*)((intptr_t)pvVar2 + 4)))->UpdateMatrix((CMatrix*)(*(void**)((intptr_t)pvVar2 + 0x14)));
+        CMatrix* m1 = tgt->m_matrix;
+        fVar3 = m1->right.x;
+        tgt = this->m_toTrack;
+        fVar4 = m1->right.y;
+        fVar5 = m1->right.z;
+        if (tgt->m_matrix == 0) {
+            ((CPlaceable*)(tgt))->AllocateMatrix();
+            tgt->m_placement.UpdateMatrix(tgt->m_matrix);
         }
         fVar1 = field_10.x;
-        iVar6 = *(int*)((intptr_t)pvVar2 + 0x14);
-        fVar7 = *(float*)(iVar6 + 0x10);
-        fVar8 = *(float*)(iVar6 + 0x14);
-        fVar9 = *(float*)(iVar6 + 0x18);
+        CMatrix* m2 = tgt->m_matrix;
+        fVar7 = m2->up.x;
+        fVar8 = m2->up.y;
+        fVar9 = m2->up.z;
         field_44.x = field_44.x + fVar1 * fVar3;
         field_44.y = field_44.y + fVar4 * fVar1;
         field_44.z = field_44.z + fVar1 * fVar5;
@@ -218,30 +219,30 @@ void CTaskComplexTrackEntity::Func_687f50(int param_2) {
         field_44.y = field_44.y + fVar8 * fVar3;
         field_44.z = field_44.z + fVar3 * fVar9;
     }
-    iVar6 = (intptr_t)this->m_toTrack;
-    bVar12 = *(unsigned char*)(iVar6 + 0x36) & 7;
+    CPhysical* phys = (CPhysical*)this->m_toTrack; // types 2 and 3 (vehicle, ped) are physicals
+    bVar12 = phys->m_typeStatus & 7;
     if (bVar12 == 2) {
-        fVar4 = *(float*)(iVar6 + 0x48) * gNextDraft_c0fd50;
-        fVar3 = gNextDraft_c0fd50 * *(float*)(iVar6 + 0x4c);
+        fVar4 = phys->m_moveSpeed[1] * gNextDraft_c0fd50;
+        fVar3 = gNextDraft_c0fd50 * phys->m_moveSpeed[2];
         field_44.x =
-            field_44.x + gNextDraft_c0fd50 * *(float*)(iVar6 + 0x44);
+            field_44.x + gNextDraft_c0fd50 * phys->m_moveSpeed[0];
         field_44.y = field_44.y + fVar4;
         fVar3 = field_44.z + fVar3;
     } else {
         if (bVar12 != 3) goto LAB_006880fd;
-        fVar4 = *(float*)(iVar6 + 0x48) * gNextDraft_c0fd50;
-        fVar3 = gNextDraft_c0fd50 * *(float*)(iVar6 + 0x4c);
+        fVar4 = phys->m_moveSpeed[1] * gNextDraft_c0fd50;
+        fVar3 = gNextDraft_c0fd50 * phys->m_moveSpeed[2];
         field_44.x =
-            field_44.x + gNextDraft_c0fd50 * *(float*)(iVar6 + 0x44);
+            field_44.x + gNextDraft_c0fd50 * phys->m_moveSpeed[0];
         field_44.y = field_44.y + fVar4;
         fVar3 = fVar3 + field_44.z;
     }
     field_44.z = fVar3;
 LAB_006880fd:
-    if (*(int*)(param_2 + 0x14) == 0) {
-        pfVar11 = (float*)(param_2 + 4);
+    if (ped->m_matrix == 0) {
+        pfVar11 = (float*)ped->m_placement.GetPos();
     } else {
-        pfVar11 = (float*)(*(int*)(param_2 + 0x14) + 0x30);
+        pfVar11 = (float*)&ped->m_matrix->pos;
     }
     fVar3 = field_44.x - *pfVar11;
     fVar4 = field_44.y - pfVar11[1];

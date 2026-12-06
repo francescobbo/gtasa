@@ -1,11 +1,14 @@
 // units.txt row 0x66668a-0x667c00 (car drive task helpers). Placeholder names.
 #include "Common.h"
 #include "Maths.h"
+#include "ColModel.h"
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "Automobile.h"
+#include "VehicleModelInfo.h"
 #include <new>
 #include <stdlib.h>
 #include <math.h>
@@ -186,14 +189,14 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         bool ok = true;
         if (veh->m_nVehicleSubType == 0) {
             int door = Func_675820(((char*)veh), ped);
-            if (((CDamageManager*)((char*)m_pVehicle + 0x5a0))->GetDoorStatus_Component(door) || Func_675530(m_pVehicle, door) || !((CVehicle*)m_pVehicle)->CanPedLeanOut(ped))
+            if (((CAutomobile*)m_pVehicle)->m_damageManager.GetDoorStatus_Component(door) || Func_675530(m_pVehicle, door) || !((CVehicle*)m_pVehicle)->CanPedLeanOut(ped))
                 ok = false;
             veh = m_pVehicle;
-            char* seats = *(char**)(((char*)gModelInfos[veh->m_modelIndex]) + 0x5c);
-            CVector seat = *(CVector*)(seats + 0x78);
+            CVehicleStructure* seats = ((CVehicleModelInfo*)gModelInfos[veh->m_modelIndex])->m_pVehicleStruct;
+            CVector seat = seats->m_avDummyPos[10];
             if (seat.x == 0.0f && seat.y == 0.0f && seat.z == 0.0f)
                 return;
-            CVector other = *(CVector*)(seats + 0x30);
+            CVector other = seats->m_avDummyPos[4];
             float h = seat.z - other.z;
             if (((char*)veh)[0x429] & 8)
                 return;
@@ -316,7 +319,7 @@ bool CTaskComplexDriveToPoint::Func_667a90(CPed* p, CEntity** list, int count) {
     CEntity* veh = (CEntity*)ped->m_pVehicle;
     if (!veh)
         return false;
-    float myR = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24);
+    float myR = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphereRadius;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
     float x = vp->x - this->m_Point.x;
     float y = vp->y - this->m_Point.y;
@@ -330,7 +333,7 @@ bool CTaskComplexDriveToPoint::Func_667a90(CPed* p, CEntity** list, int count) {
         float ex = ep->x - this->m_Point.x;
         float ey = ep->y - this->m_Point.y;
         float ez = ep->z - this->m_Point.z;
-        float r = *(float*)(((char*)gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
+        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
         float e2 = ey * ey + ex * ex + ez * ez;
         float r2 = r * r;
         if (r2 > e2) {
@@ -406,7 +409,7 @@ void* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(void* p) {
                 return CreateSubTask(0x38e);
             CVector up = ((CMatrix*)veh->m_matrix)->up; // sic: no null check
             veh = (CEntity*)ped->m_pVehicle;
-            float r = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24);
+            float r = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphereRadius;
             r *= -2.0;
             up.x *= r;
             up.y *= r;

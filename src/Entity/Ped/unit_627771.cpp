@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "Maths.h"
 #include "Vehicle.h"
 #include "Darkel.h"
@@ -314,7 +315,7 @@ void CPlayerPed::Func_628270(int type) {
     unsigned flags = info->flags;
     if (!(flags & 1) && (m_pedType == 0 || m_pedType == 1)) {
         if (field_71c)
-            ((CEntity*)field_71c)->CleanUpOldReference((CEntity**)&field_71c);
+            field_71c->CleanUpOldReference(&field_71c);
         field_71c = 0;
         gCamera.ClearPlayerWeaponMode();
         Func_775fa0(m_pedType);
@@ -332,7 +333,7 @@ void CPlayerPed::Func_628270(int type) {
 // (through its group when it has one). Not matched yet.
 void Func_57c3b0();                                                                                         // 0x57c3b0 resets the line test's ignored entity
 extern unsigned char g_activeCam_627;                                                                           // 0xbfc4a1
-bool ProcessLineOfSight(CVector*, CVector*, void*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90 ProcessLineOfSight
+bool ProcessLineOfSight(CVector*, CVector*, CColPoint*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90 ProcessLineOfSight
 extern CEntity* g_lineTestIgnore_627;                                                                           // 0xc100b0
 extern char g_c100b7_627;                                                                                       // 0xc100b7
 
@@ -369,11 +370,11 @@ void CPed::UpdateAimedAtPed(bool b) {
         end.y = start.y + range * front.y;
         end.z = start.z + range * front.z;
     }
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* hit = nullptr;
     g_lineTestIgnore_627 = this;
     g_c100b7_627 = 1;
-    if (ProcessLineOfSight(&start, &end, colPoint, &hit, false, false, true, false, false, false, false, false) &&
+    if (ProcessLineOfSight(&start, &end, &colPoint, &hit, false, false, true, false, false, false, false, false) &&
         hit != this && ((CPed*)hit)->IsAlive())
         target = (CPed*)hit;
     Func_57c3b0();
@@ -426,14 +427,14 @@ void CPlayerPed::RenderAimedAtPedMarker() {
 // move anim speed (player data +0x14): twice the 2d distance to target (at least 2), else by the
 // move state (+0x534: 4 -> 1, 6 -> 1.8, 7 -> 2.5, other 0); then 0x627780
 // Draft (0x628f80): is the aimed-at target out of reach or no longer valid. Approximate; not matched yet.
-float Func_76de70(char* a, char* b);     // 0x76de70
+float Func_76de70(CEntity* a, char* b);  // 0x76de70
 int Func_4a3410(CEntity* e);                     // 0x4a3410 the glass's alpha
 bool IsGlassBreakable(void* e);                        // 0x4a3130
 
 // 0x628f80
 bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     if (!target->m_flagBits.bit7) return true;
-    float scale = Func_76de70((char*)target, (char*)w);
+    float scale = Func_76de70(target, (char*)w);
     CPed* tp = (CPed*)target;
     CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
     CVector* q = tp->m_matrix ? &tp->m_matrix->pos : (CVector*)&tp->m_placement;
@@ -596,7 +597,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     p->ClearLookFlag();
     this->m_nPedFlags |= 0x2000;
     if ((this->field_730))
-        ((CFire*)this->field_730)->Func_549220();
+        this->field_730->Func_549220();
     p->SetPedState(1);
     p->SetMoveState(1);
     this->m_nPedFlags &= 0xfbffffff;
@@ -758,9 +759,9 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
     gPlayerInfos[idx].m_PlayerData.Func_564830();
     SetModelIndex(0);
     SetInitialState(groupMember);
-    void** ref = (void**)&field_71c;
+    CEntity** ref = &field_71c;
     if (*ref)
-        ((CEntity*)*ref)->CleanUpOldReference((CEntity**)ref);
+        (*ref)->CleanUpOldReference(ref);
     *ref = 0;
     SetPedState(1);
     gPlayerIdleAnimBlock_c98f94 = CAnimManager::GetAnimationBlockIndex("playidles");
@@ -1155,7 +1156,7 @@ void CPlayerPed::Func_62a0f0(int param_2) {
     return;
 }
 
-bool ProcessLineOfSight(float*, float*, void*, unsigned int*, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
+bool ProcessLineOfSight(float*, float*, CColPoint*, unsigned int*, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
 extern double gNextDraft_8a1e18;                                                                                // 0x8a1e18
 
 // draft: nearest eligible ped to the player's point, scanning gPedPool from the last slot down.
@@ -1365,7 +1366,7 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
         local_18 = puVar3[1];
         local_14 = puVar3[2];
     }
-    bVar2 = ProcessLineOfSight((float*)(&local_10), (float*)(&local_1c), (void*)(local_48), (unsigned int*)(&param_1), (bool)(true), (bool)(false), (bool)(false), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(true));
+    bVar2 = ProcessLineOfSight((float*)(&local_10), (float*)(&local_1c), (CColPoint*)(local_48), (unsigned int*)(&param_1), (bool)(true), (bool)(false), (bool)(false), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(true));
     if (!bVar2) {
         return false;
     }
@@ -1427,17 +1428,17 @@ void CPed::AcquireTarget() {
     unsigned char skill = this->GetCurrentWeaponSkill();
     CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, skill);
     float range = wp->m_fTargetRange;
-    int* slot = &self->field_71c;
+    CEntity** slot = &self->field_71c;
     if (*slot != 0) {
-        CEntity* target = (CEntity*)*slot;
+        CEntity* target = *slot;
         float* tp = (intptr_t)target->m_matrix == 0 ? &target->m_placement.x : &target->m_matrix->pos.x;
         float* sp = this->m_matrix == 0 ? &p->m_placement.x : &this->m_matrix->pos.x;
         float dx = tp[0] - sp[0];
         float dy = tp[1] - sp[1];
         float dist = sqrtf(dx * dx + dy * dy);
-        float lim = Func_76de70((char*)target, (char*)p) * range;
+        float lim = Func_76de70(target, (char*)p) * range;
         if (dist > lim) {
-            ((CEntity*)(intptr_t)(intptr_t)target)->CleanUpOldReference((CEntity**)slot);
+            target->CleanUpOldReference(slot);
             *slot = 0;
             return;
         }
@@ -1482,7 +1483,7 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     unsigned char skill = this->GetCurrentWeaponSkill();
     CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, skill);
     float range = wp->m_fTargetRange;
-    int chosen = 0;
+    CEntity* chosen = 0;
     float bestScore = gC_8a3910;
     float dx = gCamFront_bfcdcc.x;
     float dy = gCamFront_bfcdcc.y;
@@ -1501,11 +1502,11 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     // The pool scans are not drafted yet: chosen stays 0 and the commit below is the only path.
     if (chosen == 0)
         return;
-    int* slot = &self->field_71c;
+    CEntity** slot = &self->field_71c;
     if (*slot != 0)
-        ((CEntity*)(intptr_t)*slot)->CleanUpOldReference((CEntity**)slot);
+        (*slot)->CleanUpOldReference(slot);
     *slot = chosen;
-    ((CEntity*)(intptr_t)chosen)->RegisterReference((CEntity**)slot);
+    chosen->RegisterReference(slot);
     *(unsigned char*)((intptr_t)self->m_playerData + 0x85) = 1;
     return;
 }

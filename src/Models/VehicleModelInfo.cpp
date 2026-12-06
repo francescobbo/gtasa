@@ -101,7 +101,7 @@ void AddUpgradeAtomicFlags(void* atomic, unsigned short flag); // 0x766940
 // "_dam" atomics start hidden (flag 2), "_ok" ones get flag 1
 // 0x4d19a0
 void* SetDamageFlagsCB_4d19a0(char* atomic, void*) {
-    void* frame = *(void**)(atomic + 4);
+    RwFrame* frame = ((RpAtomic*)atomic)->parent;
     if (strstr(GetFrameNodeName(frame), "_dam")) {
         atomic[2] = 0;
         AddUpgradeAtomicFlags(atomic, 2);
@@ -137,13 +137,13 @@ void RenderBoatHiAlpha();                                                       
 void RenderBoatHi_767d40();                                                            // 0x767d40
 static bool HasAlpha_4d1(char* atomic) {
     bool a = false;
-    RpGeometryForAllMaterials_4d1a(*(void**)(atomic + 0x18), HasAlphaMaterialCB_4d1a40, &a);
+    RpGeometryForAllMaterials_4d1a(((RpAtomic*)atomic)->geometry,HasAlphaMaterialCB_4d1a40, &a);
     return a;
 }
 // car atomics: "_vlo" low detail, else alpha or windscreen ones the alpha pipeline
 // 0x4d1a60
 void* SetCarRenderCB_4d1a60(char* atomic, void*) {
-    const char* n = GetFrameNodeName(*(void**)(atomic + 4));
+    const char* n = GetFrameNodeName(((RpAtomic*)atomic)->parent);
     void (*cb)();
     if (strstr(n, "_vlo"))
         cb = RenderVehicleLoDetailAlpha_767980;
@@ -158,7 +158,7 @@ void* SetCarRenderCB_4d1a60(char* atomic, void*) {
 // helicopters: rotors, then as cars
 // 0x4d1af0
 void* SetHeliRenderCB_4d1af0(char* atomic, void*) {
-    const char* n = GetFrameNodeName(*(void**)(atomic + 4));
+    const char* n = GetFrameNodeName(((RpAtomic*)atomic)->parent);
     void (*cb)();
     if (!strcmp(n, "moving_rotor"))
         cb = (void (*)())Func_768720;
@@ -178,7 +178,7 @@ void* SetHeliRenderCB_4d1af0(char* atomic, void*) {
 // 0x4d1c00
 void* SetTrainRenderCB_4d1c00(char* atomic, void*) {
     void (*cb)();
-    if (strstr(GetFrameNodeName(*(void**)(atomic + 4)), "_vlo"))
+    if (strstr(GetFrameNodeName(((RpAtomic*)atomic)->parent), "_vlo"))
         cb = RenderVehicleLoDetail_766f30;
     else
         cb = HasAlpha_4d1(atomic) ? RenderVehicleTrainHiAlpha_7689f0 : RenderVehicleTrainHi_767c00;
@@ -189,7 +189,7 @@ void* SetTrainRenderCB_4d1c00(char* atomic, void*) {
 // boats ("boat_hi" never alpha)
 // 0x4d1c70
 void* SetBoatRenderCB_4d1c70(char* atomic, void*) {
-    const char* n = GetFrameNodeName(*(void**)(atomic + 4));
+    const char* n = GetFrameNodeName(((RpAtomic*)atomic)->parent);
     bool alpha = HasAlpha_4d1(atomic);
     void (*cb)() = RenderBoatHi_767d40;
     if (strcmp(n, "boat_hi")) {
@@ -206,7 +206,7 @@ void* SetBoatRenderCB_4d1c70(char* atomic, void*) {
 // 0x4d1da0
 void* SetBigRenderCB_4d1da0(char* atomic, void*) {
     void (*cb)();
-    if (strstr(GetFrameNodeName(*(void**)(atomic + 4)), "_vlo"))
+    if (strstr(GetFrameNodeName(((RpAtomic*)atomic)->parent), "_vlo"))
         cb = RenderVehicleLoDetail_766f30;
     else
         cb = HasAlpha_4d1(atomic) ? RenderVehicleBigHiAlpha_7688c0 : RenderVehicleBigHi_767af0;
@@ -532,8 +532,8 @@ void* SetAtomicEditableMaterials_4d2700(void* atomic, void* data) {
     char* bytes = (char*)atomic;
     if (bytes[2] & 4) {
         if (GetAtomicFlags(atomic) & 0x1000)
-            ForAllGeometryMaterials_4d27(*(void**)(bytes + 0x18), ClearTranslucentMaterial_4d26d0, data);
-        ForAllGeometryMaterials_4d27(*(void**)(bytes + 0x18), SetEditableMaterial_4d2550, data);
+            ForAllGeometryMaterials_4d27(((RpAtomic*)bytes)->geometry, ClearTranslucentMaterial_4d26d0, data);
+        ForAllGeometryMaterials_4d27(((RpAtomic*)bytes)->geometry, SetEditableMaterial_4d2550, data);
     }
     return atomic;
 }
@@ -773,13 +773,13 @@ int Func_4d2ca0(int id) {
 // appends the materials of the atomic's meshes (atomics with flag 0x2000 excluded)
 // 0x4d2e50
 void* CollectMaterialsCB_4d2e50(char* atomic, void* list) {
-    char* geo = *(char**)(atomic + 0x18);
-    char* mesh = *(char**)(geo + 0x54);
+    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+    RpMeshHeader* mesh = geo->mesh;
     if (GetAtomicFlags(atomic) & 0x2000)
         return atomic;
-    void** m = (void**)(mesh + 0x18);
-    for (int i = 0; i < *(unsigned short*)(*(char**)(geo + 0x54) + 4); i++, m += 3)
-        RpMaterialListAppendMaterial_4d2((RpMaterialList*)list, *m);
+    RpMesh* m = mesh->meshes;
+    for (int i = 0; i < geo->mesh->numMeshes; i++, m++)
+        RpMaterialListAppendMaterial_4d2((RpMaterialList*)list, m->material);
     return atomic;
 }
 
@@ -801,19 +801,19 @@ void CVehicleModelInfo::SetupMaterials_4d2ed0() {
     Func_7786d0();
     RpMaterialList list;
     list.space = 0x14;
-    list.materials = (void**)RwMalloc(0x50, 0);
+    list.materials = (RpMaterial**)RwMalloc(0x50, 0);
     list.numMaterials = 0;
     TimerRead();
     RpClumpForAllAtomics_4d2(clump, CollectMaterialsCB_4d2e50, &list);
     CVehicleStructure* vs = this->m_pVehicleStruct;
     for (int i = 0; i < vs->numExtras; i++) {
         char* a = (char*)vs->extras[i];
-        char* geo = *(char**)(a + 0x18);
-        char* mesh = *(char**)(geo + 0x54);
+        RpGeometry* geo = ((RpAtomic*)a)->geometry;
+        RpMeshHeader* mesh = geo->mesh;
         if (!(GetAtomicFlags(a) & 0x2000)) {
-            void** m = (void**)(mesh + 0x18);
-            for (int k = 0; k < *(unsigned short*)(*(char**)(geo + 0x54) + 4); k++, m += 3)
-                RpMaterialListAppendMaterial_4d2(&list, *m);
+            RpMesh* m = mesh->meshes;
+            for (int k = 0; k < geo->mesh->numMeshes; k++, m++)
+                RpMaterialListAppendMaterial_4d2(&list, m->material);
         }
         vs = this->m_pVehicleStruct;
     }
@@ -893,7 +893,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
     RwObjectNameIdAssocation* t = (RwObjectNameIdAssocation*)gVehicleFrameIds_917730[m_nVehicleType];
     CVehicleStructure* vs = this->m_pVehicleStruct;
     char* clump = m_pRwObject;
-    void* clumpFrame = *(void**)(clump + 4);
+    void* clumpFrame = ((RpClump*)clump)->object.parent;
     m_nNumDoors = 0;
     void* wheel = 0;
     void* other = 0;
@@ -960,14 +960,14 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
         if (f & 0x10)
             m_nNumDoors++;
         if (f & 2) {
-            char* pair[2] = {0, 0};
+            RpAtomic* pair[2] = {0, 0};
             RwFrameForAllChildren_4d3(fr, Func_4d31a0, fr);
             RwFrameUpdateObjects(fr);
             RwFrameForAllObjects_4d3(fr, Func_4d1ed0, pair);
             if (pair[0] && pair[1]) {
-                *(void**)(pair[1] + 0x48) = *(void**)(pair[0] + 0x48);
-                if (!*(void**)(pair[1] + 0x48))
-                    *(void**)(pair[1] + 0x48) = (void*)AtomicDefaultRenderCB;
+                pair[1]->renderCallBack = pair[0]->renderCallBack;
+                if (!pair[1]->renderCallBack)
+                    pair[1]->renderCallBack = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
                 vs->field_310 |= 1 << (t[i].m_dwHierarchyId & 0x1f);
             }
         }
@@ -1120,14 +1120,14 @@ char* CVehicleModelInfo::CreateInstance() {
         if (cls == 9 || cls == 10 || cls < 5)
             parent = GetFrameById(clump, 1);
         if (!parent)
-            parent = *(void**)(clump + 4);
+            parent = ((RpClump*)clump)->object.parent;
         for (int k = 0; k < 2; k++) {
             int e = k == 0 ? ChooseComponent() : ChooseSecondComponent();
             void* src = e != -1 ? st->extras[e] : 0;
             if (src) {
                 void* a = RpAtomicClone(src);
                 void* f = RwFrameCreate_824c20();
-                RwFrameTransform(f, *(char**)((char*)src + 4) + 0x10, 0);
+                RwFrameTransform(f, ((RpAtomic*)src)->parent->modelling, 0);
                 RpAtomicSetFrame_780710(a, f);
                 RpClumpAddAtomic(clump, a);
                 RwFrameAddChild(parent, f);
@@ -1211,7 +1211,7 @@ int CVehicleModelInfo::GetNumRemaps() {
 // appends the material to the list (the walk to its end is unused)
 // 0x4d2e20
 int AppendMaterial_4d2e20(RpMaterialList* list, void* material) {
-    void** end = list->materials;
+    RpMaterial** end = list->materials;
     for (int i = list->numMaterials; i > 0; i--)
         end++;
     RpMaterialListAppendMaterial_4d2(list, material);

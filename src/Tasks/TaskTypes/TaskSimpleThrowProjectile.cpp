@@ -87,9 +87,9 @@ bool CTaskSimpleThrowProjectile::ProcessPed(void* p) {
     int id = m_Anim->animId;
     if (id != 0xe5 && id != 0xe6)
         return false;
-    float release = wi->field_48;
+    float release = wi->m_fAnimLoopFire;
     if (id == 0xe6)
-        release = wi->field_54;
+        release = wi->m_fAnimLoop2Fire;
     // the release point lies in the frame this step covers
     if (!(release < m_Anim->currentTime) || !(m_Anim->currentTime - m_Anim->timeStep <= release))
         return false;

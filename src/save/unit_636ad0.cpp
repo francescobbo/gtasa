@@ -190,7 +190,7 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void Func_54c2f0(int a, int b);                 // 0x54c2f0
 void ProcessScripts();                          // 0x46ef30
 void Func_4a3260();                             // 0x4a3260
-void Func_5bc1d0(int ped, char keepFatMuscle);  // 0x5bc1d0
+void Func_5bc1d0(CPed* ped, char keepFatMuscle);// 0x5bc1d0
 void Func_62e5a0();                             // 0x62e5a0
 void ReleasePedSlots();                             // 0x40c220
 void ClearSpecificZonesToTriggerGangWar();                             // 0x446f00
@@ -213,7 +213,7 @@ void Func_636c70() {
     gCamera.Fade(0.0f, 0);
     ProcessScripts();
     Func_4a3260();
-    Func_5bc1d0((intptr_t)gPlayerInfos[0].m_ped, 0);
+    Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
     Func_62e5a0();
     ReleasePedSlots();
     ClearSpecificZonesToTriggerGangWar();

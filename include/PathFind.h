@@ -15,7 +15,7 @@ struct CNodesSwitchedOnOrOff {
 class CPathFind {
 public:
     bool ArePathsLoaded(float minX, float maxX, float minY, float maxY); // 0x451690 (from unit_439140.cpp)
-    bool Func_450bf0(char* node, char* other);                           // 0x450bf0 (from CarCtrl.cpp)
+    bool Func_450bf0(CPathNode* node, CPathNode* other);                        // 0x450bf0 (from CarCtrl.cpp)
     void AddDynamicLinkBetween2Nodes_For1Node(unsigned int node, unsigned int other);                                                                              // 0x451aa0 adds a link from node to other (address: area | index << 16) (gta-reversed, by behaviour)
     void ReturnInteriorNodeIndex(short* out, int interior, short node);                                                                               // 0x454f70 (area + 0x40, node) of an interior id, else (-1) (gta-reversed, by behaviour)
     void Func_454f40(unsigned int a, unsigned int b);                                                                                     // 0x454f40 AddDynamicLinkBetween2Nodes_For1Node both ways
@@ -27,8 +27,8 @@ public:
     int ColumnFromCoordinate(float x);                                                                                                    // 0x4511f0  (from unit_44a000.cpp)
     int RowFromCoordinate(float y);                                                                                                       // 0x451220  (from unit_44a000.cpp)
     void Init();                                                                                                                          // 0x4509d0  (from unit_5d7270.cpp)
-    static bool __stdcall Func_450b10(int nodeA, int nodeB);                                                                              // 0x450b10 (stdcall, never reads ecx)  (from unit_6939c0.cpp)
-    void ComputeRoute(int a, CVector* from, CVector* to, int* lastNode, int* route);                                                       // 0x4564e0 a node route  (from unit_6939c0.cpp)
+    static bool __stdcall Func_450b10(int nodeA, CNodeAddress nodeB);                                                                           // 0x450b10 (stdcall, never reads ecx)  (from unit_6939c0.cpp)
+    // (ComputeRoute 0x4564e0: declared below)                                                    // 0x4564e0 a node route  (from unit_6939c0.cpp)
     bool IsWaterNodeNearby(CVector pos, float radius);                                                                                          // 0x4549a0  (from Streaming.cpp; the definition returns bool) (gta-reversed, by behaviour)
     void FindNextNodeWandering(int a, CVector pos, int* prevNode, int* curNode, unsigned char dir, unsigned char* outDir);                          // 0x4557c0  (from unit_693530.cpp)
     float ColumnMin(int column);                                                                                                          // 0x451250  (from unit_427520.cpp)
@@ -70,7 +70,7 @@ public:
     void FindNodePairClosestToCoors(CVector pos, CNodeAddress* first, CNodeAddress* second, char a);                                                                                                                                            // 0x455dc0
     float CalcRoadDensity(float x, float y);                                                                                                                                                                                                            // 0x452b10
     void DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes, short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode, float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water); // 0x455230
-    void ComputeRoute(int type, CVector* a, CVector* b, unsigned* aNode, int* route);                                                                                                                                                                   // 0x4564e0
+    void ComputeRoute(int type, CVector* a, CVector* b, CNodeAddress* aNode, int* route);                                                                                                                                                                // 0x4564e0
     void TrimRouteStart(CVector position, unsigned* route, short* count);
     void RemoveNodeFromList(CPathNode* node);                                                                                                                                                                                                                                       // 0x450aa0 (gta-reversed, by behaviour)
     bool LinkFlag2_450d70(unsigned a, unsigned b);                                                                                                                                                                                                                      // 0x450d70

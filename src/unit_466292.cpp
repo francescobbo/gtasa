@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "PedIntelligence.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -15,6 +16,7 @@
 #include "Matrix.h"
 #include "Wanted.h"
 #include "FireMgr.h"
+#include "rw_min.h"
 #include "World.h"
 #include "Object.h"
 #include "Automobile.h"
@@ -46,7 +48,7 @@ extern char* gPathNodes[];                                                // 0x9
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                // 0x560ce0
 bool GetRoadBlockNodeInfo(unsigned node, float* width, CVector* dir); // 0x4658c0
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag);         // 0x466360
-bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, void** hit, bool a4, bool a5, bool a6,
+bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, void** hit, bool a4, bool a5, bool a6,
                         bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90
 
 static CVector Add_467(const CVector& p, const CVector& d, float s) {
@@ -66,7 +68,7 @@ extern const float g_8a35f8;  // 0x8a35f8
 int GetLoadedCopCar(int a0);                                                  // 0x407ef0
 int ChooseGangCarModel_6322b0();                                                          // 0x6322b0
 bool IsAreaClearForRoadBlock(CVector a, CVector b);                                // 0x465a30
-void JoinCarWithRoadSystem(char* v);                                                      // 0x4314d0
+void JoinCarWithRoadSystem(CVehicle* v);                                                    // 0x4314d0
 void SetClumpPluginInt(void* rwObj, int a1);                                                    // 0x767200
 float GroundZ(float x, float y, float z, char* found, void* entity); // 0x582a50
 
@@ -260,7 +262,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                     RwObject* rwObj = veh->m_rwObject;
                     if (rwObj) {
-                        float* rwMat = (float*)(*(int*)((char*)rwObj + 4) + 0x10);
+                        float* rwMat = ((RwFrame*)rwObj->parent)->modelling;
                         CMatrix* entMat = veh->m_matrix;
                         if (!entMat) {
                             ((CPlaceable*)veh)->m_placement.UpdateRwMatrix(rwMat); // 0x560070 reads this+0xc: the placement at +4
@@ -270,7 +272,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     }
 
                     veh->m_nDoorLock = 1;
-                    JoinCarWithRoadSystem((char*)veh);
+                    JoinCarWithRoadSystem(veh);
                     (veh->m_vehicleLowerFlagBytes[0]) |= 0x40;
                     veh->m_autoPilot.m_speed = 0.0f;
                     veh->m_vehicleFlagBytes[0] &= 0xe7;
@@ -308,7 +310,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         veh->m_nNumPedsForRoadBlock = (numVehs < 4) ? 2 : 1;
 
                         if (!orientedPerp[i]) {
-                            CVector* vPos = vMat ? &vMat->pos : (CVector*)((char*)veh + 4);
+                            CVector* vPos = vMat ? &vMat->pos : veh->m_placement.GetPos();
                             CVector pTmp;
                             CVector* pp = FindPlayerCoors_560ce0(&pTmp, -1);
                             float sideDot = vMat->right.x * (vPos->x - pp->x) + vMat->right.y * (vPos->y - pp->y) + vMat->right.z * (vPos->z - pp->z);
@@ -354,9 +356,9 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     obj->m_removalTime = gTimeMs + 600000;
                     WorldAdd((CEntity*)obj);
                     gFireMgr_bc9770.StartFire((char*)obj, 0, g_8a35f8, 1, 60000, 2);
-                    char* fire = (char*)obj->m_fire;
+                    CFire* fire = obj->m_fire;
                     if (fire) {
-                        *(unsigned char*)(fire + 0x21) = 0x5c;
+                        fire->field_21 = 0x5c;
                     }
                 }
             }
@@ -521,9 +523,9 @@ void GenerateRoadBlocks() {
                     p2.x += 0.0f;
                     p2.y += 0.0f;
                     p2.z = (float)(p2.z + 1.0);
-                    char cp[0x2c];
+                    CColPoint cp;
                     void* hit;
-                    if (ProcessLineOfSight(&p1, &p2, cp, &hit, true, false, false, false, false, false, false, false))
+                    if (ProcessLineOfSight(&p1, &p2, &cp, &hit, true, false, false, false, false, false, false, false))
                         continue;
                     CVector from = node->GetPos();
                     CVector to = other->GetPos();

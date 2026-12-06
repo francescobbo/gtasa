@@ -15,9 +15,9 @@ void CWeaponInfoSetters::Func_63b950(CWeaponInfoSetters* p0) {
 float CWeaponInfo::Func_63b980(char duck) {
     float v;
     if (duck) {
-        v = field_54;
+        v = m_fAnimLoop2Fire;
     } else {
-        v = field_48;
+        v = m_fAnimLoopFire;
     }
     return v;
 }
@@ -36,19 +36,19 @@ void CWeaponInfoSetters::Func_63ba30(float a0, float a1) {
 }
 
 // 0x63ba50
-void CWeaponInfo::Func_63ba50(short a0) { field_34 = a0; }
+void CWeaponInfoSetter34::Func_63ba50(short a0) { field_34 = a0; }
 
 // 0x63baa0
-void CWeaponInfo::Func_63baa0(char a0) { field_3a = a0; }
+void CWeaponInfoSetter3a::Func_63baa0(char a0) { field_3a = a0; }
 
 // 0x63bac0
 void CWeaponInfoSetters::Func_63bac0(char a0) { field_c_b0 = a0; }
 
 // 0x63bae0
-void CWeaponInfo::Func_63bae0(char a0) { field_30 = a0; }
+void CWeaponInfoSetter30::Func_63bae0(char a0) { field_30 = a0; }
 
 // 0x63baf0
 void CWeaponInfoFlagSetter::Func_63baf0(char a0) { field_35 = a0; }
 
 // 0x63bb00
-void CWeaponInfo::Func_63bb00(char a0) { field_33 = a0; }
+void CWeaponInfoSetter33::Func_63bb00(char a0) { field_33 = a0; }

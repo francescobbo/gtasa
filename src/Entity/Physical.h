@@ -133,7 +133,7 @@ public:
     unsigned char m_numCollidedEntities; // +0xb9 count of m_collidedEntities (name from behaviour)
     unsigned char m_nContactSurface;     // +0xba surface index; every use reads or writes one byte (the code never reads +0xbb)
     unsigned char field_bb;              // +0xbb (not read by any code so far)
-    int m_collidedEntities[6];           // +0xbc..+0xd0 (name from behaviour)
+    CEntity* m_collidedEntities[6];          // +0xbc..+0xd0 (name from behaviour)
     float m_movedDistance;               // +0xd4 (name from behaviour)
     float m_collisionImpulse;            // +0xd8 (name from behaviour)
     CEntity* m_collisionEntity;          // +0xdc (name from behaviour)

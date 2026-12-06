@@ -166,7 +166,7 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
             if (m_Gang->membership.CountFollowers() < 7) {
                 CTask* t = new CTaskComplexBeInGroup(gi, 0);
                 CEventScriptCommand ev(3, t, false);
-                ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&ev, 0);
+                o->m_intelligence->GetEventGroup()->Add(&ev, 0);
                 m_Gang->membership.AddFollower(o);
                 m_Gang->Process();
             }
@@ -192,9 +192,9 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
         if (best <= 100.0 && !(best < 16.0f)) {
             int type = RandomRange(0, 7);
             CEventCreatePartnerTask e1(type, closest, true, 0.5f);
-            ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&e1, 0);
+            o->m_intelligence->GetEventGroup()->Add(&e1, 0);
             CEventCreatePartnerTask e2(type, o, false, 0.5f);
-            ((CEventGroup*)((char*)closest->m_intelligence + 0x68))->Add(&e2, 0);
+            closest->m_intelligence->GetEventGroup()->Add(&e2, 0);
         }
         field_1c = gTimeMs;
         field_20 = 10000;

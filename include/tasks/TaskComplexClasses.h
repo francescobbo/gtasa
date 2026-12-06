@@ -8,6 +8,7 @@
 #include "Ped.h"
 #include "Vector.h"
 #include "Timer.h"
+#include "NodeAddress.h"
 #include "IntTriple.h"
 #include "InteriorInfo.h"
 // Dtors the original calls out of line from other units' deleting dtors (~CTaskComplexJump 0x6a57a0,
@@ -1112,7 +1113,7 @@ public:
     float m_TargetTolerance;                 // +0x1c (r1 of the ctor and SetTarget; gta-reversed name)
     float m_SlowDownDist;                    // +0x20 (r2 of the ctor and SetTarget; gta-reversed name)
     float m_FollowNodeThresholdHeightChange; // +0x24 (r3 of the ctor and SetTarget; gta-reversed name)
-    unsigned m_StartNode; // +0x28 set by CTaskInteriorGoToInfo::CreateFirstSubTask (0x6a1cfa) from the interior's +0x3f0 (gta-reversed, by use)
+    CNodeAddress m_StartNode; // +0x28 set by CTaskInteriorGoToInfo::CreateFirstSubTask (0x6a1cfa) from the interior's +0x3f0 (gta-reversed, by use)
     struct CNodeRoute* m_NodeRoute;  // +0x2c the pooled node route (gta-reversed, by use)
     struct CPointRoute* m_PtRoute; // +0x30 the pooled point route (gta-reversed, by use)
     unsigned short m_CurrNodeArea; // +0x34 current node, area id (0xffff: none); gta-reversed m_CurrNode.m_wAreaId
@@ -2199,7 +2200,7 @@ public:
     void* CreateNextSubTask(void*);
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
-    int field_c;             // +0xc
+    CPed* field_c;           // +0xc the client ped (gta-reversed m_pClient; registered reference, ctor arg; +0x58c = its vehicle is read)
     float field_10[3];       // +0x10 position
     int field_1c;            // +0x1c stamp
     int field_20;            // +0x20 stamp

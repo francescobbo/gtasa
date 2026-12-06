@@ -23,6 +23,8 @@
 #include "Pool.h"
 #include "BaseModelInfo.h"
 #include "ColModel.h"
+#include "ColPoint.h"
+#include "StoredCollPoly.h"
 #include "VehicleModelInfo.h"
 #include "Vector.h"
 #include "Vector2D.h"
@@ -66,8 +68,8 @@ extern unsigned short* gPathCarLinks[];                                 // 0x9e7
 extern int gVehiclePathNodeCount_42d[];                                 // 0x9e7b54 (count per area, used by the directed car-link search)
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 static short FirstLink_42d(unsigned a) { return *(short*)(gPathNodes_42d[a & 0xffff] + (a >> 16) * 0x1c + 0x10); }
-static unsigned PackNode(const CAutoPilotNodeAddress& a) { return a.m_wAreaId | ((unsigned)a.m_wNodeId << 16); }
-static void UnpackNode(CAutoPilotNodeAddress& a, unsigned v) { a.m_wAreaId = (unsigned short)v; a.m_wNodeId = (unsigned short)(v >> 16); }
+static unsigned PackNode(const CAutoPilotNodeAddress& a) { return a.Raw(); }
+static void UnpackNode(CAutoPilotNodeAddress& a, unsigned v) { a.m_wAreaId = (unsigned short)v; a.m_wNodeId = (unsigned short)(v >> 16); } // (SetRaw scores lower in 0x431b80)
 static int NumLinks_42d(unsigned a) { return gPathNodes_42d[a & 0xffff][(a >> 16) * 0x1c + 0x18] & 0xf; }
 
 static CVector LinkNodePosition_42d(const char* node) {
@@ -86,7 +88,7 @@ void Func_42d290(CVehicle* v_) {
     CVehicle* v = (CVehicle*)v_;
     if ((unsigned short)v->m_nForcedRandomRouteSeed)
         srand(((unsigned short)v->m_nForcedRandomRouteSeed));
-    unsigned cur = *(unsigned*)((char*)v + 0x390);
+    unsigned cur = v->m_autoPilot.m_currentAddress.Raw();
     char* nodes = gPathNodes_42d[cur & 0xffff];
     short k = 0;
     do {
@@ -105,8 +107,8 @@ void Func_42d290(CVehicle* v_) {
     if (NumLinks_42d(cur) != 1) {
         float bestDist = 999999.875f;
         best = -1;
-        for (int i = 0; i < NumLinks_42d(*(unsigned*)((char*)v + 0x390)); i++) {
-            unsigned c = *(unsigned*)((char*)v + 0x390);
+        for (int i = 0; i < NumLinks_42d(v->m_autoPilot.m_currentAddress.Raw()); i++) {
+            unsigned c = v->m_autoPilot.m_currentAddress.Raw();
             unsigned o = gPathLinks_42d[c & 0xffff][FirstLink_42d(c) + i];
             if ((short)o == (short)v->m_autoPilot.m_startingRouteNode.m_wAreaId && (short)(o >> 16) == (short)v->m_autoPilot.m_startingRouteNode.m_wNodeId)
                 continue;
@@ -129,7 +131,7 @@ void Func_42d290(CVehicle* v_) {
         }
         if (best < 0)
             best = 0;
-        cur = *(unsigned*)((char*)v + 0x390);
+        cur = v->m_autoPilot.m_currentAddress.Raw();
     }
     int li = FirstLink_42d(cur) + best;
     v->m_autoPilot.m_nCurrentPathNodeInfo = gPathCarLinks[cur & 0xffff][li];
@@ -539,9 +541,9 @@ void Func_42fcf0(CVehicle* v_) {
     char oneWay = 0;
     if ((unsigned short)v->m_nForcedRandomRouteSeed)
         srand(((unsigned short)v->m_nForcedRandomRouteSeed));
-    if (!gPathNodes_42f[(unsigned short)*(unsigned*)((char*)v + 0x390)])
+    if (!gPathNodes_42f[(unsigned short)v->m_autoPilot.m_currentAddress.Raw()])
         return;
-    unsigned nxt = *(unsigned*)((char*)v + 0x394);
+    unsigned nxt = v->m_autoPilot.m_startingRouteNode.Raw();
     if (!gPathNodes_42f[(unsigned short)nxt])
         return;
     unsigned short nl = v->m_autoPilot.m_nNextPathNodeInfo;
@@ -568,9 +570,9 @@ void Func_42fcf0(CVehicle* v_) {
         mask |= 2;
     if ((lanes & 7) < 3 || mask == 0)
         mask |= 1;
-    unsigned cur = *(unsigned*)((char*)v + 0x390);
-    *(unsigned*)((char*)v + 0x398) = cur;
-    *(unsigned*)((char*)v + 0x390) = *(unsigned*)((char*)v + 0x394);
+    unsigned cur = v->m_autoPilot.m_currentAddress.Raw();
+    v->m_autoPilot.m_endingRouteNode.SetRaw(cur);
+    v->m_autoPilot.m_currentAddress = v->m_autoPilot.m_startingRouteNode;
     switch (v->m_modelIndex) {
         case 0x193:
         case 0x196:
@@ -590,11 +592,11 @@ void Func_42fcf0(CVehicle* v_) {
     for (i = 0; i < numLinks; i++) {
         int li = *(short*)(nNode + 0x10) + GetRandomOrderItem(i);
         unsigned cand = gPathLinks_42f[area][li];
-        *(unsigned*)((char*)v + 0x394) = cand;
+        v->m_autoPilot.m_startingRouteNode.SetRaw(cand);
         if (!gPathNodes_42f[cand & 0xffff])
             continue;
         bool sharp;
-        char dir = FindPathDirection(cur, *(unsigned*)((char*)v + 0x390), cand, &sharp);
+        char dir = FindPathDirection(cur, v->m_autoPilot.m_currentAddress.Raw(), cand, &sharp);
         newLink = gPathCarLinks[area][li];
         char b1 = 0, b2 = 0;
         if (!gPathNodes_42f[newLink >> 10] || ((v->m_typeStatus & 0xf8) == 0x10 && sharp))
@@ -619,7 +621,7 @@ void Func_42fcf0(CVehicle* v_) {
         for (i = 0; i < numLinks; i++) {
             int li = *(short*)(nNode + 0x10) + GetRandomOrderItem(i);
             unsigned cand = gPathLinks_42f[area][li];
-            *(unsigned*)((char*)v + 0x394) = cand;
+            v->m_autoPilot.m_startingRouteNode.SetRaw(cand);
             if (!gPathNodes_42f[cand & 0xffff])
                 continue;
             newLink = gPathCarLinks[area][li];
@@ -639,17 +641,17 @@ void Func_42fcf0(CVehicle* v_) {
             } else if (there)
                 goto found;
         }
-    *(unsigned*)((char*)v + 0x394) = cur;
+    v->m_autoPilot.m_startingRouteNode.SetRaw(cur);
     newLink = v->m_autoPilot.m_nNextPathNodeInfo;
 found:
-    if (*(unsigned*)((char*)v + 0x394) == cur && (v->m_typeStatus & 0xf8) != 0x18) {
+    if (v->m_autoPilot.m_startingRouteNode.Raw() == cur && (v->m_typeStatus & 0xf8) != 0x18) {
         v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
         v->m_autoPilot.m_nTempAction = 0;
         v->m_autoPilot.m_nTimeToStartMission = gTimeMs + 2000;
         v->m_autoPilot.m_nTimeSwitchedToRealPhysics = gTimeMs;
         ((char*)v)[0xb8] = 0;
     }
-    unsigned char type = (unsigned char)Node_42f(*(unsigned*)((char*)v + 0x394))[0x1a] >> 4;
+    unsigned char type = (unsigned char)Node_42f(v->m_autoPilot.m_startingRouteNode.Raw())[0x1a] >> 4;
     if (type == 1 || type == 2) {
         v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
         v->m_autoPilot.m_nTempAction = 0;
@@ -663,7 +665,7 @@ found:
         if ((v->m_typeStatus & 0xf8) == 0x10)
             (&v->m_autoPilot)->ModifySpeed(0.0f);
     }
-    if ((Node_42f(*(unsigned*)((char*)v + 0x390))[0x1a] & 0xf0) == 0x90 && v->m_nCreatedBy != 2) {
+    if ((Node_42f(v->m_autoPilot.m_currentAddress.Raw())[0x1a] & 0xf0) == 0x90 && v->m_nCreatedBy != 2) {
         v->m_autoPilot.m_nTempAction = 1;
         v->m_autoPilot.m_nTempActionTime = gTimeMs + 4500;
         if ((v->m_typeStatus & 0xf8) == 0x10)
@@ -677,7 +679,7 @@ found:
     v->m_autoPilot.m_nCurrentLane = v->m_autoPilot.m_nNextLane;
     ((char*)v)[0x3b4] = oldDir;
     v->m_autoPilot.m_nNextPathNodeInfo = newLink;
-    unsigned nn = *(unsigned*)((char*)v + 0x394);
+    unsigned nn = v->m_autoPilot.m_startingRouteNode.Raw();
     int numLanes;
     if ((unsigned short)nxt < (unsigned short)nn || ((unsigned short)nxt == (unsigned short)nn && (unsigned short)(nxt >> 16) < (unsigned short)(nn >> 16))) {
         v->m_autoPilot.field_26 = -1;
@@ -691,8 +693,8 @@ found:
     float k = (float)0.009999999776482582;
     float dxA = ((char*)la)[8] * k * v->m_autoPilot.field_25, dyA = ((char*)la)[9] * k * v->m_autoPilot.field_25;
     float dxB = ((char*)lb)[8] * k * v->m_autoPilot.field_26, dyB = v->m_autoPilot.field_26 * ((char*)lb)[9] * k;
-    char* pc = Node_42f(*(unsigned*)((char*)v + 0x390));
-    char* pn = Node_42f(*(unsigned*)((char*)v + 0x394));
+    char* pc = Node_42f(v->m_autoPilot.m_currentAddress.Raw());
+    char* pn = Node_42f(v->m_autoPilot.m_startingRouteNode.Raw());
     float ex = *(short*)(pn + 8) * 0.125f - *(short*)(pc + 8) * 0.125f;
     float ey = *(short*)(pn + 10) * 0.125f - *(short*)(pc + 10) * 0.125f;
     if (256.0f < ex * ex + ey * ey && --v->m_autoPilot.field_50 == 0) {
@@ -722,30 +724,30 @@ found:
     v->m_autoPilot.field_10 = t <= 10 ? 10 : t;
 }
 
-bool ProcessLineSphere(const float* line, const float* sphere, char* cp, float* minT); // 0x411500
-bool ProcessVerticalLineStoredTri(const float* pos, float z, char* cp, void* tri);     // 0x4165f0
-bool ProcessVerticalLine_430(CVector* pos, float zMin, char* cp, char** hit, bool b, bool v, bool p, bool o,
+bool ProcessLineSphere(const float* line, const float* sphere, CColPoint* cp, float* minT); // 0x411500
+bool ProcessVerticalLineStoredTri(const float* pos, float z, CVector* out, float* tri);     // 0x4165f0
+bool ProcessVerticalLine_430(CVector* pos, float zMin, CColPoint* cp, char** hit, bool b, bool v, bool p, bool o,
                              bool d, bool a9, void* tri); // 0x5807f0
 // the ground height under (x, y) from z: the vehicle's stored triangle, else a vertical line from 1.5 above
 // to 2 below, else from +margin to -margin; a hit records the ground entity (+0x48c, flags 0x40000000 /
 // 0x80000000 of +0x1c) and resets +0x3e1; no hit keeps the previous height
-static float GroundHeight_430(CVehicle* v, float x, float y, float z, float margin, void* tri, float prev) {
-    char cp[0x2c];
+static float GroundHeight_430(CVehicle* v, float x, float y, float z, float margin, CStoredCollPoly* tri, float prev) {
+    CColPoint cp;
     CVector p = {x, y, z + margin};
-    if (ProcessVerticalLineStoredTri(&p.x, z - margin, cp, tri))
-        return *(float*)(cp + 8);
+    if (ProcessVerticalLineStoredTri(&p.x, z - margin, &cp.point, &tri->verts[0].x))
+        return cp.point.z;
     char* ent;
     p.z = (float)(z + 1.5);
-    if (!ProcessVerticalLine_430(&p, (float)(z - 2.0), cp, &ent, true, false, false, false, false, false, tri)) {
+    if (!ProcessVerticalLine_430(&p, (float)(z - 2.0), &cp, &ent, true, false, false, false, false, false, tri)) {
         p.z = z + margin;
-        if (!ProcessVerticalLine_430(&p, z - margin, cp, &ent, true, false, false, false, false, false, tri))
+        if (!ProcessVerticalLine_430(&p, z - margin, &cp, &ent, true, false, false, false, false, false, tri))
             return prev;
     }
     *(char**)((char*)v + 0x48c) = ent;
     v->m_flags ^= (v->m_flags ^ *(unsigned*)(ent + 0x1c)) & 0x40000000;
     ((char*)v)[0x3e1] = 0;
     v->m_flags = ((*(unsigned*)(ent + 0x1c) ^ v->m_flags) & 0x7fffffff) ^ *(unsigned*)(ent + 0x1c);
-    return *(float*)(cp + 8);
+    return cp.point.z;
 }
 
 // drags a vehicle on rails to target (x, y): its rear point slides on to the circle of the vehicle's
@@ -767,11 +769,11 @@ void Func_430be0(CVehicle* v, CVector* target) {
     float line[8] = {rx, ry, 0.0f, 0.0f, (float)(fwd.x * 1.5 + rx), (float)(ry + fwd.y * 1.5), (float)(0.0 * 1.5 + 0.0), 0.0f};
     float sphere[4] = {tx, ty, 0.0f, len};
     float minT = 1.0f;
-    char cp[0x2c];
+    CColPoint cp;
     float bx, by;
-    if (ProcessLineSphere(line, sphere, cp, &minT)) {
-        bx = *(float*)cp;
-        by = *(float*)(cp + 4);
+    if (ProcessLineSphere(line, sphere, &cp, &minT)) {
+        bx = cp.point.x;
+        by = cp.point.y;
     } else {
         float d = (float)sqrt((ty - ry) * (ty - ry) + (tx - rx) * (tx - rx));
         float k = len / d;
@@ -780,9 +782,9 @@ void Func_430be0(CVehicle* v, CVector* target) {
     }
     double dz = fwd.z * len * 0.5;
     v_t->m_autoPilot.field_51++;
-    float zf = GroundHeight_430(v_t, tx, ty, (float)(dz + Pos_42f((char*)v_t)->z), margin, (char*)v_t + 0x51c, v_t->m_fVehicleFrontGroundZ);
+    float zf = GroundHeight_430(v_t, tx, ty, (float)(dz + Pos_42f((char*)v_t)->z), margin, &v_t->m_FrontCollPoly, v_t->m_fVehicleFrontGroundZ);
     v_t->m_fVehicleFrontGroundZ = zf;
-    float zr = GroundHeight_430(v_t, bx, by, (float)(Pos_42f((char*)v_t)->z - dz), margin, (char*)v_t + 0x548, v_t->m_fVehicleRearGroundZ);
+    float zr = GroundHeight_430(v_t, bx, by, (float)(Pos_42f((char*)v_t)->z - dz), margin, &v_t->m_RearCollPoly, v_t->m_fVehicleRearGroundZ);
     v_t->m_fVehicleRearGroundZ = zr;
     float a = (float)atan((zf - zr) / len);
     float c = (float)cos(a);
@@ -822,8 +824,7 @@ void Func_430be0(CVehicle* v, CVector* target) {
 // (+0x14 matrix up), then of that node's links the one nearest it; old / new node +0x390 / +0x394
 // (swapped when the vehicle faces the other way), then 0x42d290
 // 0x4314d0
-void JoinCarWithRoadSystem(char* v_) {
-    CVehicle* v = (CVehicle*)v_;
+void JoinCarWithRoadSystem(CVehicle* v) {
     unsigned best = 0xffff;
     v->m_autoPilot.m_endingRouteNode.m_wAreaId = 0xffff;
     v->m_autoPilot.m_nCurrentPathNodeInfo = 0xffff;
@@ -866,9 +867,9 @@ void JoinCarWithRoadSystem(char* v_) {
         oldN = near;
         newN = best;
     }
-    *(unsigned*)((char*)v + 0x390) = oldN;
+    v->m_autoPilot.m_currentAddress.SetRaw(oldN);
     v->m_autoPilot.m_endingRouteNode.m_wAreaId = 0xffff;
-    *(unsigned*)((char*)v + 0x394) = newN;
+    v->m_autoPilot.m_startingRouteNode.SetRaw(newN);
     Func_42d290(v);
     *(unsigned short*)((char*)v + 0x3b7) = 0;
 }
@@ -890,15 +891,15 @@ char Func_4317b0_41e(char* v_, CVector* destination, int, int water) {
                                  vehicle->m_modelIndex == 0x21b, (char)water);
     gPaths.TrimRouteStart(*vehicle->GetPosition(), route, count);
     if (*count <= 1) {
-        JoinCarWithRoadSystem(((char*)v));
+        JoinCarWithRoadSystem(v);
         *count = 0;
         return 1;
     }
     CAutoPilot* pilot = &v->m_autoPilot;
     v->m_autoPilot.m_endingRouteNode.m_wAreaId = 0xffff;
-    *(unsigned*)((char*)v + 0x390) = route[0];
+    v->m_autoPilot.m_currentAddress.SetRaw(route[0]);
     pilot->AdvanceRoute();
-    *(unsigned*)((char*)v + 0x394) = route[0];
+    v->m_autoPilot.m_startingRouteNode.SetRaw(route[0]);
     pilot->AdvanceRoute();
     Func_42d290(v);
     *(unsigned short*)((char*)v + 0x3b7) = 0;
@@ -1062,7 +1063,7 @@ extern CIdList gSpecialCars;                                                    
 void FindObjectsInRange_431(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 char* GetZoneInfo(const CVector* pos, int a);                                                      // 0x585e90
-char* CreateVehicleForModel(int model, int createdBy);                                             // 0x422640
+CVehicle* CreateVehicleForModel(int model, int createdBy);                                          // 0x422640
 float RandomFloat(float lo, float hi);                                                             // 0x41cc40
 unsigned char Func_41d940(CVehicle* veh);                                                              // 0x41d940
 unsigned char Func_41d8f0();                                                                   // 0x41d8f0
@@ -1074,7 +1075,7 @@ float PathLengthEstimate(const CVector* a, const CVector* b, float c, float d, f
 void Func_43f0b0_431(const CVector* a, const CVector* b, const CVector* c, const CVector* d, float t, int time,
                      CVector* pos, CVector* speed);                          // 0x43f0b0
 char GetWaterLevel(float x, float y, float z, float* waterZ, bool a, int b); // 0x725b30
-char ProcessVerticalLine_431(const CVector* pos, float z, char* cp, CEntity** ent, bool b1, bool b2, bool b3,
+char ProcessVerticalLine_431(const CVector* pos, float z, CColPoint* cp, CEntity** ent, bool b1, bool b2, bool b3,
                              bool b4, bool b5, bool b6, int b7);         // 0x5807f0
 bool IsBoatModel(int id);                                                // 0x4cfad0
 CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
@@ -1248,7 +1249,7 @@ void GenerateOneRandomCar_431fb0() {
             gangZone = 1;
         }
     }
-    CVehicle* v = ((CVehicle*)(CreateVehicleForModel(model, 1)));
+    CVehicle* v = CreateVehicleForModel(model, 1);
     v->m_autoPilot.m_endingRouteNode.m_wAreaId = 0xffff;
     v->m_autoPilot.m_currentAddress = nodeA;
     v->m_autoPilot.m_startingRouteNode = nodeB;
@@ -1498,12 +1499,12 @@ void GenerateOneRandomCar_431fb0() {
         }
         ground = wz;
     } else {
-        char cp[0x2c];
+        CColPoint cp;
         CEntity* ent;
-        if (ProcessVerticalLine_431(&pr, 1000.0f, cp, &ent, true, false, false, false, true, false, 0))
-            ground = *(float*)(cp + 8);
-        if (ProcessVerticalLine_431(&pr, -1000.0f, cp, &ent, true, false, false, false, true, false, 0)) {
-            float z2 = *(float*)(cp + 8);
+        if (ProcessVerticalLine_431(&pr, 1000.0f, &cp, &ent, true, false, false, false, true, false, 0))
+            ground = cp.point.z;
+        if (ProcessVerticalLine_431(&pr, -1000.0f, &cp, &ent, true, false, false, false, true, false, 0)) {
+            float z2 = cp.point.z;
             if (fabs(z2 - pr.z) < fabs(ground - pr.z))
                 ground = z2;
         }
@@ -1647,7 +1648,7 @@ void GenerateOneRandomCar_431fb0() {
 
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
-void JoinCarWithRoadSystem(char* v);                                   // 0x4314d0
+void JoinCarWithRoadSystem(CVehicle* v);                               // 0x4314d0
 void WorldAdd(CEntity* e);                                   // 0x57c410
 // a script vehicle of model at pos (z <= -100: on the ground), added to the world; mission cleanup
 // registers it when missionCleanup
@@ -1675,7 +1676,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
         ClearSpaceForMissionEntity_48bfe0(&pos, (CEntity*)v);
         v->m_typeStatus = v->m_typeStatus & 7 | 0x20;
         v->m_vehicleFlagBytes[0] = v->m_vehicleFlagBytes[0] & 0xef | 8;
-        JoinCarWithRoadSystem(((char*)v));
+        JoinCarWithRoadSystem(v);
         v->m_autoPilot.m_speed = 20.0f;
         *(short*)((char*)v + 0x3ba) = 0;
         v->m_autoPilot.m_nCruiseSpeed = 0x14;
@@ -1689,7 +1690,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
         }
         return (char*)v;
     }
-    v = (CBoat*)CreateVehicleForModel(model, 2);
+    v = (CBoat*)CreateVehicleForModel(model, 2); // CVehicle* -> CBoat*: the type-6 slot of the vehicle types is a boat (model type 5 only in the caller)
     if (pos.z <= -100.0)
         pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
     pos.z += ((CEntity*)v)->GetDistanceFromCentreOfMassToBase();
@@ -1707,7 +1708,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
     ClearSpaceForMissionEntity_48bfe0(&pos, (CEntity*)v);
     v->m_vehicleFlagBytes[0] |= 8;
     v->m_typeStatus = v->m_typeStatus & 7 | 0x20;
-    JoinCarWithRoadSystem(((char*)v));
+    JoinCarWithRoadSystem(v);
     v->m_vehicleFlagBytes[0] &= 0xef;
     v->m_autoPilot.m_speed = 13.0f;
     ((char*)v)[0x42a] |= 2;
@@ -1926,7 +1927,7 @@ void Func_434630(CPtrNode** list, CEntity* v, float x1, float y1, float x2, floa
 // 0x434cd0
 bool Func_434cd0(CVehicle* v_) {
     CVehicle* v = (CVehicle*)v_;
-    unsigned nodeRef = *(unsigned*)((char*)v + 0x394);
+    unsigned nodeRef = v->m_autoPilot.m_startingRouteNode.Raw();
     unsigned short lo = (unsigned short)nodeRef;
     unsigned hi = nodeRef >> 16;
     char* n = gPathNodes_42f[lo] + hi * 0x1c;
@@ -1970,8 +1971,7 @@ bool Func_434cd0(CVehicle* v_) {
 }
 
 // 0x434e70
-void Func_434e70_4367(char* v_) {
-    CVehicle* v = (CVehicle*)v_;
+void Func_434e70_4367(CVehicle* v) {
     CVector position;
     CVector* destination;
     switch ((signed char)v->m_autoPilot.m_nCarMission) {
@@ -1985,7 +1985,7 @@ void Func_434e70_4367(char* v_) {
         case 0x2e:
         case 0x31:
         case 0x32:
-            JoinCarWithRoadSystem(((char*)v));
+            JoinCarWithRoadSystem(v);
             return;
         case 2:
         case 3:
@@ -2069,34 +2069,34 @@ void GenerateRandomCars() {
         Func_431910();
 }
 
-void Func_434e70_4367(char* v);         // 0x434e70
+void Func_434e70_4367(CVehicle* v);         // 0x434e70
 // a vehicle teleported to (x, y, z) (ground when z <= -100; with addHeight raised by its centre of mass
 // height): its upside-down check dropped, the space cleared, cars / bikes set on their wheels
 // 0x4367a0
-void SetCarCoordinates(char* veh, float x, float y, float z, int b, char addHeight) {
+void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int b, char addHeight) {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
-    int i = (int)(veh - ((char*)pool->objects)) / 0xa18;
+    int i = (int)((char*)veh - ((char*)pool->objects)) / 0xa18;
     int handle = (i << 8) + (unsigned char)((unsigned char*)pool->flags)[i];
     if (z <= -100.0)
         z = FindGroundZFor2DCoord(x, y);
     if (addHeight)
         z = ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase() + z;
-    typedef void(__thiscall * V4)(char*, int);
+    typedef void(__thiscall * V4)(CVehicle*, int);
     (*(V4*)(*(char**)veh + 0x10))(veh, 0);
     gStuckCars.ClearStuckFlagForCar(handle);
-    typedef void(__thiscall * V14)(char*, CVector, int);
+    typedef void(__thiscall * V14)(CVehicle*, CVector, int);
     {
         CVector p = {x, y, z};
-        if (*(int*)(veh + 0x590) == 5) {
+        if (veh->m_nVehicleType == 5) {
             (*(V14*)(*(char**)veh + 0x38))(veh, p, b);
             CVector q = {x, y, z};
             ClearSpaceForMissionEntity_48bfe0(&q, (CEntity*)veh);
-            veh[0x3bb] = 0;
+            veh->m_autoPilot.m_nTempAction = 0;
             return;
         }
         (*(V14*)(*(char**)veh + 0x38))(veh, p, b);
     }
-    int type = *(int*)(veh + 0x590);
+    int type = veh->m_nVehicleType;
     switch (type) {
         case 0:
         case 0xb:
@@ -2111,7 +2111,7 @@ void SetCarCoordinates(char* veh, float x, float y, float z, int b, char addHeig
         ClearSpaceForMissionEntity_48bfe0(&q, (CEntity*)veh);
     }
     Func_434e70_4367(veh);
-    veh[0x3bb] = 0;
+    veh->m_autoPilot.m_nTempAction = 0;
 }
 
 char CheckRouteNodesLoaded(char* v);         // 0x4239c0
@@ -2952,7 +2952,7 @@ void MoveSimpleBike(char* v_) {
     *(CVector*)((char*)v + 0x44) = speed;
 }
 
-void Draft_42b4a0(char* veh);                  // 0x42b4a0
+void Draft_42b4a0(CHeli* veh);                  // 0x42b4a0
 
 // 0x431280
 void Func_431280(CVehicle* param_1) {
@@ -2962,7 +2962,7 @@ void Func_431280(CVehicle* param_1) {
     else
         v = (unsigned int)(intptr_t)FindPlayerPed(-1);
     *(unsigned int*)((char*)param_1 + 0x41c) = v;
-    Draft_42b4a0((char*)(intptr_t)(intptr_t)param_1);
+    Draft_42b4a0((CHeli*)param_1);
 }
 
 extern double gCastDraft_8a1d38;                   // 0x8a1d38
@@ -2970,9 +2970,9 @@ extern float gCastDraft_8a2444;                    // 0x8a2444
 float GetATanOfXY(float, float);           // 0x54cbd0
 float* FindPlayerCoors_560ce0(float* out, int player);     // 0x560ce0
 void Func_424610(char* v);                     // 0x424610
-void Draft_42aeb0(char* veh, char* other);                // 0x42aeb0
-void Draft_42b0f0(char* veh, CEntity* target);                // 0x42b0f0
-void Draft_42b1d0(char* veh, CEntity* target);                // 0x42b1d0
+void Draft_42aeb0(CVehicle* veh, CVehicle* other);                // 0x42aeb0
+void Draft_42b0f0(CVehicle* veh, CEntity* target);                // 0x42b0f0
+void Draft_42b1d0(CVehicle* veh, CEntity* target);                // 0x42b1d0
 void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
 
 // 0x42b390
@@ -2998,13 +2998,13 @@ void Func_42b390(CVehicle* param_1) {
         pvVar3 = FindPlayerVehicle(-1, false);
         if (((CVehicle*)(pvVar3))->Func_70b040() == 5) {
             pvVar3 = FindPlayerVehicle(-1, false);
-            Draft_42aeb0((char*)(intptr_t)(intptr_t)param_1, (char*)(intptr_t)pvVar3);
+            Draft_42aeb0(param_1, (CVehicle*)pvVar3);
         }
     }
     pvVar3 = FindPlayerVehicle(-1, false);
-    Draft_42b0f0((char*)(intptr_t)(intptr_t)param_1, (CEntity*)pvVar3);
+    Draft_42b0f0(param_1, (CEntity*)pvVar3);
     pvVar3 = FindPlayerVehicle(-1, false);
-    Draft_42b1d0((char*)(intptr_t)(intptr_t)param_1, (CEntity*)pvVar3);
+    Draft_42b1d0(param_1, (CEntity*)pvVar3);
 }
 
 // 0x42ca30
@@ -3152,19 +3152,14 @@ float* FindPlayerCoors_560ce0(float* out, int player);                          
 char* Func_560df0_41e(int player);                                                                                                                                                              // 0x560df0
 CVector* FindPlayerCoors_560f20(int player);                                                                                                                                                              // 0x560f20
 void WorldAdd(void* ent);                                                                                                                                                                 // 0x57c410
-char ProcessVerticalLine(const float* pos, float zMin, void* cp, void* hit, char b, char v, char p, char o, char d, char a9, void* tri);                                                             // 0x5807f0
+char ProcessVerticalLine(const float* pos, float zMin, CColPoint* cp, void* hit, char b, char v, char p, char o, char d, char a9, void* tri);                                                          // 0x5807f0
 void FindObjectsInRange(const float* pos, float range, char b2d, short* count, short max, void* out, char b, char v, char p, char o, char d);                                                       // 0x581ea0
-char ProcessLineOfSight(const float* p1, const float* p2, void* cp, void** ent, char b, char v, char p, char o, char d, char a10, char a11, char a12);                                              // 0x584a90
+char ProcessLineOfSight(const float* p1, const float* p2, CColPoint* cp, void** ent, char b, char v, char p, char o, char d, char a10, char a11, char a12);                                              // 0x584a90
 float* MultiplyMatrixWithVector(float* out, void* mat, const float* vec);                                                                                                                                 // 0x5b3320
 void* Ext_639c00(unsigned size);                                                                                                                                                            // 0x639c00
 void* VehicleNew(unsigned size);                                                                                                                                                            // 0x71d270
 unsigned Ext_76aeb0(char* v, int type, float x, float y, float z, float force, float* dir, CEntity* target);                                                                                   // 0x76aeb0
 void Func_853dfa(unsigned seed);                                                                                                                                                             // 0x853dfa
-
-static float* EntityPos_427520(char* e) {
-    char* m = *(char**)(e + 0x14);
-    return m ? (float*)(m + 0x30) : (float*)(e + 4);
-}
 
 static float* EntityPos_427520(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
@@ -3177,10 +3172,10 @@ static float WrapAngle_427520(float a) {
 }
 
 // Forward declarations for mutual calls among the 30 drafted functions
-void Draft_42b0f0(char* veh, CEntity* target);                             // 0x42b0f0
-void Draft_42b1d0(char* veh, CEntity* target);                             // 0x42b1d0
+void Draft_42b0f0(CVehicle* veh, CEntity* target);                             // 0x42b0f0
+void Draft_42b1d0(CVehicle* veh, CEntity* target);                             // 0x42b1d0
 void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
-void Draft_42c440(char* veh);                                           // 0x42c440
+void Draft_42c440(CHeli* veh);                                           // 0x42c440
 void Draft_42d070(CHeli* veh, CEntity* target);                             // 0x42d070
 void* Draft_42d630(int modelIndex, float x, float y, float z);          // 0x42d630
 unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link2, unsigned short link3,
@@ -3192,7 +3187,7 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
 void Draft_427bc0(CEntity* obj, char* veh, float* speed, float cruise) {
     float* m = *(float**)(veh + 0x14);
     float* vp = m ? (m + 12) : (float*)(veh + 4);
-    float* op = EntityPos_427520(((char*)obj));
+    float* op = EntityPos_427520(obj);
     float dx = op[0] - vp[0];
     float dy = op[1] - vp[1];
     float dz = op[2] - vp[2];
@@ -3221,8 +3216,8 @@ int Func_4288a0_434(char* veh_, float tx, float ty, float tz) {
     unsigned nodes[2] = {0xffff, 0xffff};
     if (veh->m_nForcedRandomRouteSeed != 0)
         Func_853dfa(veh->m_nForcedRandomRouteSeed);
-    unsigned oldNode = *(unsigned*)((char*)veh + 0x390);
-    unsigned curNode = *(unsigned*)((char*)veh + 0x394);
+    unsigned oldNode = veh->m_autoPilot.m_currentAddress.Raw();
+    unsigned curNode = veh->m_autoPilot.m_startingRouteNode.Raw();
     if (gMissionFlag_d0d064 == 0 || gMissionFlag_d0d064 == 4)
         maxDist = 5e+01f;
     unsigned area = curNode & 0xffff;
@@ -3240,7 +3235,7 @@ int Func_4288a0_434(char* veh_, float tx, float ty, float tz) {
     if (gMissionFlag_d0d064 == 0 || gMissionFlag_d0d064 == 4) {
         if (count == 0)
             return 1;
-        float* vp = EntityPos_427520(((char*)veh));
+        float* vp = EntityPos_427520(veh);
         float d2 = (tx - vp[0]) * (tx - vp[0]) + (ty - vp[1]) * (ty - vp[1]);
         if ((float)sqrt(d2) * (float)3.0 < pathDist)
             return 1;
@@ -3265,7 +3260,7 @@ int Func_4288a0_434(char* veh_, float tx, float ty, float tz) {
         }
     }
     if (!found) {
-        float* vp = EntityPos_427520(((char*)veh));
+        float* vp = EntityPos_427520(veh);
         float targetHeading = GetATanOfXY(tx - vp[0], ty - vp[1]);
         int numLinks = curPtr[0x18] & 0xf;
         float bestDiff = 1e+01f;
@@ -3287,9 +3282,9 @@ int Func_4288a0_434(char* veh_, float tx, float ty, float tz) {
             }
         }
     }
-    *(unsigned*)((char*)veh + 0x398) = *(unsigned*)((char*)veh + 0x390);
-    *(unsigned*)((char*)veh + 0x390) = *(unsigned*)((char*)veh + 0x394);
-    *(unsigned*)((char*)veh + 0x394) = nextNode;
+    veh->m_autoPilot.m_endingRouteNode = veh->m_autoPilot.m_currentAddress;
+    veh->m_autoPilot.m_currentAddress = veh->m_autoPilot.m_startingRouteNode;
+    veh->m_autoPilot.m_startingRouteNode.SetRaw(nextNode);
     *(int*)((char*)veh + 0x39c) += veh->m_autoPilot.field_10;
     veh->m_autoPilot.m_nPreviousPathNodeInfo = veh->m_autoPilot.m_nCurrentPathNodeInfo;
     ((char*)veh)[0x3b4] = veh->m_autoPilot.field_25;
@@ -3367,7 +3362,7 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
     float scale = (float)0.125;
     float x1 = *(short*)l1 * scale;
     float y1 = l1->y * scale;
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float dist = (float)sqrt((x1 - vp[0]) * (x1 - vp[0]) + (y1 - vp[1]) * (y1 - vp[1]));
     *outDist = dist;
     if (dist > (float)60.0)
@@ -3453,7 +3448,7 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
     float sp = speed / (float)30.0;
     if (sp > 1.0f) sp = 1.0f;
     else if (sp < (float)0.20000000298023224) sp = (float)0.20000000298023224;
-    vp = EntityPos_427520(((char*)veh));
+    vp = EntityPos_427520(veh);
     if (*outDist < kTurn * (float)20.0 * sp) {
         *outAngle = GetATanOfXY(outCorner[0] - vp[0], outCorner[1] - vp[1]);
         return 1;
@@ -3470,7 +3465,7 @@ void Draft_42a420(char* veh_, float tx, float ty, float vx, float vy,
     *gas = 0.0f;
     *brake = 1.0f;
     *handbrake = 1;
-    float d2 = (EntityPos_427520(((char*)veh))[0] - tx) * (EntityPos_427520(((char*)veh))[0] - tx) + (EntityPos_427520(((char*)veh))[1] - ty) * (EntityPos_427520(((char*)veh))[1] - ty);
+    float d2 = (EntityPos_427520(veh)[0] - tx) * (EntityPos_427520(veh)[0] - tx) + (EntityPos_427520(veh)[1] - ty) * (EntityPos_427520(veh)[1] - ty);
     if (d2 > 100.0) {
         veh->m_autoPilot.m_nCarMission = (veh->m_autoPilot.m_nCarMission == 0x13) ? 0x12 : 5;
         return;
@@ -3534,7 +3529,7 @@ void Draft_42a680(char* veh_, float tx, float ty, float* steer, float* gas, floa
     } else {
         fx = 1.0f;
     }
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float a1 = GetATanOfXY(tx - vp[0], ty - vp[1]);
     double d1 = a1;
     float diff = (float)(d1 - GetATanOfXY(fx, fy));
@@ -3570,7 +3565,7 @@ void Draft_42a680(char* veh_, float tx, float ty, float* steer, float* gas, floa
 // 0x42a8e0
 void Draft_42a8e0(char* veh_, float* steer, float* gas, float* brake, char* handbrake) {
     CVehicle* veh = (CVehicle*)veh_;
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float ppos[3];
     float* pp = FindPlayerCoors_560ce0(ppos, -1);
     float dx = pp[0] - vp[0], dy = pp[1] - vp[1], dz = pp[2] - vp[2];
@@ -3589,7 +3584,7 @@ void Draft_42a8e0(char* veh_, float* steer, float* gas, float* brake, char* hand
     }
     float tx = FindPlayerCoors_560ce0(ppos, -1)[0] + ((float*)FindPlayerSpeed(-1))[0] * lead * 60.0;
     float ty = FindPlayerCoors_560ce0(ppos, -1)[1] + ((float*)FindPlayerSpeed(-1))[1] * lead * 60.0;
-    vp = EntityPos_427520(((char*)veh));
+    vp = EntityPos_427520(veh);
     float angle = WrapAngle_427520(GetATanOfXY(tx - vp[0], ty - vp[1]) - GetATanOfXY(fx, fy));
     float cruise = (float)(unsigned char)veh->m_autoPilot.m_nCruiseSpeed;
     float spd = (float)sqrt(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] +
@@ -3615,7 +3610,7 @@ void Draft_42a8e0(char* veh_, float* steer, float* gas, float* brake, char* hand
 // 0x42ac00
 void Draft_42ac00(char* veh_, float* steer, float* gas, float* brake, char* handbrake) {
     CVehicle* veh = (CVehicle*)veh_;
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float ppos[3];
     float* pp = FindPlayerCoors_560ce0(ppos, -1);
     float dyv = pp[1] - vp[1];
@@ -3642,7 +3637,7 @@ void Draft_42ac00(char* veh_, float* steer, float* gas, float* brake, char* hand
     } else {
         fx = 1.0f;
     }
-    vp = EntityPos_427520(((char*)veh));
+    vp = EntityPos_427520(veh);
     float a1 = GetATanOfXY(tx - vp[0], ty - vp[1]);
     float a2 = GetATanOfXY(fx, fy);
     float angle = WrapAngle_427520((float)((double)a1 - a2));
@@ -3666,8 +3661,8 @@ void Draft_42ac00(char* veh_, float* steer, float* gas, float* brake, char* hand
 }
 
 // 0x42aeb0
-void Draft_42aeb0(char* veh, char* other) {
-    if (veh[0x3bb] != 0)
+void Draft_42aeb0(CVehicle* veh, CVehicle* other) {
+    if (veh->m_autoPilot.m_nTempAction != 0)
         return;
     float* op = EntityPos_427520(other);
     float* vp = EntityPos_427520(veh);
@@ -3679,7 +3674,7 @@ void Draft_42aeb0(char* veh, char* other) {
     if (dist >= g_8a1ff0)
         return;
     d.Normalise();
-    float* om = *(float**)(other + 0x14);
+    float* om = (float*)other->m_matrix;
     float dot = om[5] * d.y + om[4] * d.x + om[6] * d.z;
     double dz = vp[2] - op[2];
     if (!(0.0 <= dz))
@@ -3689,35 +3684,35 @@ void Draft_42aeb0(char* veh, char* other) {
     switch ((unsigned char)DraftCall_00853e0c()) {
         case 0xc:
             if (dot > 0.0f) {
-                veh[0x3bb] = 0x10;
-                *(unsigned*)(veh + 0x3bc) = (DraftCall_00853e0c() & 0x3ff) + 0x5dc + gTimeMs;
+                veh->m_autoPilot.m_nTempAction = 0x10;
+                veh->m_autoPilot.m_nTempActionTime =(DraftCall_00853e0c() & 0x3ff) + 0x5dc + gTimeMs;
             }
             break;
         case 0xd:
             if (dot > 0.0f) {
-                veh[0x3bb] = 0x11;
-                *(unsigned*)(veh + 0x3bc) = (DraftCall_00853e0c() & 0x1ff) + 700 + gTimeMs;
+                veh->m_autoPilot.m_nTempAction = 0x11;
+                veh->m_autoPilot.m_nTempActionTime =(DraftCall_00853e0c() & 0x1ff) + 700 + gTimeMs;
             }
             break;
         case 0xe:
             if (dot > 0.0f) {
-                veh[0x3bb] = 0x12;
-                *(unsigned*)(veh + 0x3bc) = (DraftCall_00853e0c() & 0x1ff) + 700 + gTimeMs;
+                veh->m_autoPilot.m_nTempAction = 0x12;
+                veh->m_autoPilot.m_nTempActionTime =(DraftCall_00853e0c() & 0x1ff) + 700 + gTimeMs;
             }
             break;
         case 0xf:
             if (dot > gFlt_8a1f90) {
-                veh[0x3bb] = 0xf;
-                *(unsigned*)(veh + 0x3bc) = (DraftCall_00853e0c() & 0x7ff) + 3000 + gTimeMs;
+                veh->m_autoPilot.m_nTempAction = 0xf;
+                veh->m_autoPilot.m_nTempActionTime =(DraftCall_00853e0c() & 0x7ff) + 3000 + gTimeMs;
             }
             break;
     }
 }
 
 // 0x42b0f0
-void Draft_42b0f0(char* veh, CEntity* target) {
-    veh[0x42c] &= 0xef;
-    if ((veh[0x513] != 0 && veh[0x513] != 1) || !target)
+void Draft_42b0f0(CVehicle* veh, CEntity* target) {
+    veh->m_vehicleLowerFlagBytes[0] &= 0xef;
+    if ((veh->m_nVehicleWeaponInUse != 0 && veh->m_nVehicleWeaponInUse != 1) || !target)
         return;
     float* vp = EntityPos_427520(veh);
     float* tp = EntityPos_427520(target);
@@ -3732,14 +3727,14 @@ void Draft_42b0f0(char* veh, CEntity* target) {
     if (!(dist < 150.0f))
         return;
     d.Normalise();
-    float* m = *(float**)(veh + 0x14);
+    float* m = (float*)veh->m_matrix;
     float dot = m[5] * d.y + m[4] * d.x + m[6] * d.z;
     if (dot > gDbl_8a1f60)
-        veh[0x42c] |= 0x10;
+        veh->m_vehicleLowerFlagBytes[0] |= 0x10;
 }
 
 // 0x42b1d0
-void Draft_42b1d0(char* veh, CEntity* target) {
+void Draft_42b1d0(CVehicle* veh, CEntity* target) {
     if (!target)
         return;
     float* vp = EntityPos_427520(veh);
@@ -3754,13 +3749,13 @@ void Draft_42b1d0(char* veh, CEntity* target) {
     if (gTimeMs / 2000 != gPrevTimeInMs / 2000 &&
         gFlt_8a2420 > dist && dist > gDbl_8a1d48) {
         d.Normalise();
-        float* m = *(float**)(veh + 0x14);
+        float* m = (float*)veh->m_matrix;
         float dot = m[5] * d.y + m[4] * d.x + m[6] * d.z;
         if (dot > gDbl_8a1f60) {
             float f1 = (float)g_8a2220;
             float f2 = (float)g_8a1de8;
-            float* p = m ? (m + 12) : (float*)(veh + 4);
-            Ext_76aeb0(veh, 0x14,
+            float* p = m ? (m + 12) : (float*)&veh->m_placement;
+            Ext_76aeb0((char*)veh, 0x14,
                        p[0] + m[4] * f2 - m[8] * f1,
                        p[1] + m[5] * f2 - m[9] * f1,
                        p[2] + m[6] * f2 - m[10] * f1,
@@ -3770,18 +3765,17 @@ void Draft_42b1d0(char* veh, CEntity* target) {
 }
 
 // 0x42b4a0
-void Draft_42b4a0(char* veh_) {
-    CHeli* veh = (CHeli*)veh_;
-    CVehicle* target = veh->m_autoPilot.m_TargetEntity;
+void Draft_42b4a0(CHeli* veh) {
+    CPhysical* target = (CPhysical*)veh->m_autoPilot.m_TargetEntity;
     double lead = gDbl_8a1d38;
-    float ax = *(float*)(target + 0x44) * lead;
-    float ay = *(float*)(target + 0x48) * lead;
-    float az = *(float*)(target + 0x4c) * lead;
+    float ax = target->m_moveSpeed[0] * lead;
+    float ay = target->m_moveSpeed[1] * lead;
+    float az = target->m_moveSpeed[2] * lead;
     float* tp = EntityPos_427520(target);
     float tx = tp[0] + ax;
     float ty = tp[1] + ay;
     float tz = tp[2] + az;
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     if (veh->m_autoPilot.m_bPlaneDogfightSomething == 1) {
         veh->field_9b4 = GetATanOfXY(veh->m_autoPilot.m_vecDestinationCoors.x - vp[0], veh->m_autoPilot.m_vecDestinationCoors.y - vp[1]);
         veh->m_fMaxAltitude = veh->m_autoPilot.m_vecDestinationCoors.z;
@@ -3800,8 +3794,8 @@ void Draft_42b4a0(char* veh_) {
         }
     }
     Func_424610(((char*)veh));
-    Draft_42b0f0(((char*)veh), target);
-    Draft_42b1d0(((char*)veh), target);
+    Draft_42b0f0(veh, target);
+    Draft_42b1d0(veh, target);
 }
 
 // 0x42b6c0
@@ -3820,7 +3814,7 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
     if ((gTimeMs + id) % 500 < (gPrevTimeInMs + id) % 500) {
         veh->field_9ac = veh->m_fMaxAltitude;
         float lead = (float)gDbl_8a1d38;
-        float* vp = EntityPos_427520(((char*)veh));
+        float* vp = EntityPos_427520(veh);
         float p0[3] = {
             vp[0] + veh->m_moveSpeed[0] * lead,
             vp[1] + veh->m_moveSpeed[1] * lead,
@@ -3831,12 +3825,12 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
         dir.Normalise();
         float probe = (float)gDbl_8a1d30;
         float p1[3] = {p0[0] + dir.x * probe, p0[1] + dir.y * probe, p0[2] + dir.z * probe};
-        float hitPos[12];
+        CColPoint hitPos;
         void* hitEnt = 0;
-        if (ProcessLineOfSight(p0, p1, hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
+        if (ProcessLineOfSight(p0, p1, &hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
             float clearance = veh->m_fMinAltitude;
             if (slowNear) clearance *= (float)g_8a1dd0;
-            float newZ = clearance + hitPos[2];
+            float newZ = clearance + hitPos.point.z;
             if (newZ > veh->field_9ac)
                 veh->field_9ac = newZ;
         }
@@ -3847,7 +3841,7 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
         p1[0] = p0[0] + sx * lookAhead;
         p1[1] = p0[1] + sy * lookAhead;
         p1[2] = p0[2] + (float)g_8a1dd8 * lookAhead;
-        if (!ProcessLineOfSight(p0, p1, hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
+        if (!ProcessLineOfSight(p0, p1, &hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
             ((char*)veh)[0x9b8] = 0;
             veh->field_994 = 0.0f;
         } else {
@@ -3856,13 +3850,13 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
             right.Normalise();
             float sideDist = (float)g_8a17c8;
             float leftClear = gFlt_8a2444, rightClear = gFlt_8a2444;
-            vp = EntityPos_427520(((char*)veh));
+            vp = EntityPos_427520(veh);
             float sp[3] = {vp[0] + right.x * sideDist, vp[1] + right.y * sideDist, vp[2] + right.z * sideDist};
             float ep[3] = {sp[0] + sx * lookAhead, sp[1] + sy * lookAhead, sp[2]};
-            if (ProcessLineOfSight(vp, sp, hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
+            if (ProcessLineOfSight(vp, sp, &hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
                 rightClear = 0.0f;
-            } else if (ProcessLineOfSight(sp, ep, hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
-                float dx = hitPos[0] - sp[0], dy = hitPos[1] - sp[1], dz = hitPos[2] - sp[2];
+            } else if (ProcessLineOfSight(sp, ep, &hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
+                float dx = hitPos.point.x - sp[0], dy = hitPos.point.y - sp[1], dz = hitPos.point.z - sp[2];
                 rightClear = (float)sqrt(dx * dx + dy * dy + dz * dz);
             }
             sp[0] = vp[0] - right.x * sideDist;
@@ -3871,10 +3865,10 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
             ep[0] = sp[0] + sx * lookAhead;
             ep[1] = sp[1] + sy * lookAhead;
             ep[2] = sp[2];
-            if (ProcessLineOfSight(vp, sp, hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
+            if (ProcessLineOfSight(vp, sp, &hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
                 leftClear = 0.0f;
-            } else if (ProcessLineOfSight(sp, ep, hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
-                float dx = hitPos[0] - sp[0], dy = hitPos[1] - sp[1], dz = hitPos[2] - sp[2];
+            } else if (ProcessLineOfSight(sp, ep, &hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
+                float dx = hitPos.point.x - sp[0], dy = hitPos.point.y - sp[1], dz = hitPos.point.z - sp[2];
                 leftClear = (float)sqrt(dx * dx + dy * dy + dz * dz);
             }
             veh->field_994 = (leftClear <= rightClear) ? gFlt_8a22c0 : g_8a1e20;
@@ -3886,7 +3880,7 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
     }
     float* m = (float*)veh->m_matrix;
     float curAngle = GetATanOfXY(m[4], m[5]);
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float zDiff = veh->field_9ac - (veh->m_moveSpeed[2] * (float)g_8a2228 + vp[2]);
     float zScale = (float)(zDiff > 0.0f ? g_8a17c8 : g_8a1f28);
     float thrust = zDiff / zScale + (float)g_8a1dd8;
@@ -3950,25 +3944,23 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
 }
 
 // 0x42c2f0
-void Draft_42c2f0(CVehicle* veh_) {
-    CHeli* veh = (CHeli*)veh_;
+void Draft_42c2f0(CHeli* veh) {
     float f = veh->m_fForcedOrientation;
     if (f >= 0.0f) {
         CVector pos = veh->m_autoPilot.m_vecDestinationCoors;
         Ext_425080(((char*)veh), f, pos.x, pos.y, pos.z, 1);
         return;
     }
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float dx = veh->m_autoPilot.m_vecDestinationCoors.x - vp[0];
     float dy = veh->m_autoPilot.m_vecDestinationCoors.y - vp[1];
     Draft_42b6c0(veh,GetATanOfXY(dx, dy), (float)sqrt(dx * dx + dy * dy), 1);
 }
 
 // 0x42c440
-void Draft_42c440(char* veh_) {
-    CHeli* veh = (CHeli*)veh_;
-    CVehicle* target = veh->m_autoPilot.m_TargetEntity;
-    float* tp = EntityPos_427520(((char*)target));
+void Draft_42c440(CHeli* veh) {
+    CEntity* target = veh->m_autoPilot.m_TargetEntity;
+    float* tp = EntityPos_427520(target);
     veh->m_autoPilot.m_vecDestinationCoors = *(CVector*)tp;
     if (veh->m_autoPilot.field_4a != 0) {
         if (!(void*)target->m_matrix) {
@@ -3981,13 +3973,13 @@ void Draft_42c440(char* veh_) {
         veh->m_autoPilot.m_vecDestinationCoors.y += off * tm[5];
         veh->m_autoPilot.m_vecDestinationCoors.z += off * (float)g_8a1dd8;
     }
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float dx = veh->m_autoPilot.m_vecDestinationCoors.x - vp[0];
     float dy = veh->m_autoPilot.m_vecDestinationCoors.y - vp[1];
     float angle = GetATanOfXY(dx, dy);
     float dist = (float)sqrt(dx * dx + dy * dy);
     target = veh->m_autoPilot.m_TargetEntity;
-    tp = EntityPos_427520(((char*)target));
+    tp = EntityPos_427520(target);
     float z = tp[2] > gFlt_8a2460 ? tp[2] : gFlt_8a2460;
     veh->m_fMaxAltitude = z;
     if (dist > (float)gDbl_8a1d38) {
@@ -4001,7 +3993,7 @@ void Draft_42c440(char* veh_) {
     }
     if (veh->m_autoPilot.m_nCarCtrlFlags & 0x20) {
         target = veh->m_autoPilot.m_TargetEntity;
-        tp = EntityPos_427520(((char*)target));
+        tp = EntityPos_427520(target);
         float d2 = (tp[0] - vp[0]) * (tp[0] - vp[0]) + (tp[1] - vp[1]) * (tp[1] - vp[1]);
         if ((float)sqrt(d2) < (float)g_8a2458) {
             unsigned char type = ((char*)target)[0x36] & 7;
@@ -4030,15 +4022,14 @@ void Draft_42c440(char* veh_) {
 }
 
 // 0x42c820
-void Draft_42c820(CVehicle* veh_) {
-    CHeli* veh = (CHeli*)veh_;
-    float angle = GetATanOfXY(EntityPos_427520(((char*)veh->m_autoPilot.m_TargetEntity))[0] - EntityPos_427520(((char*)veh))[0],
-                             EntityPos_427520(((char*)veh->m_autoPilot.m_TargetEntity))[1] - EntityPos_427520(((char*)veh))[1]);
-    float dist = (float)sqrt((EntityPos_427520(((char*)veh->m_autoPilot.m_TargetEntity))[1] - EntityPos_427520(((char*)veh))[1]) *
-                                 (EntityPos_427520(((char*)veh->m_autoPilot.m_TargetEntity))[1] - EntityPos_427520(((char*)veh))[1]) +
-                             (EntityPos_427520(((char*)veh->m_autoPilot.m_TargetEntity))[0] - EntityPos_427520(((char*)veh))[0]) *
-                                 (EntityPos_427520(((char*)veh->m_autoPilot.m_TargetEntity))[0] - EntityPos_427520(((char*)veh))[0]));
-    float* tp = EntityPos_427520(((char*)veh->m_autoPilot.m_TargetEntity));
+void Draft_42c820(CHeli* veh) {
+    float angle = GetATanOfXY(EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[0] - EntityPos_427520(veh)[0],
+                             EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[1] - EntityPos_427520(veh)[1]);
+    float dist = (float)sqrt((EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[1] - EntityPos_427520(veh)[1]) *
+                                 (EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[1] - EntityPos_427520(veh)[1]) +
+                             (EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[0] - EntityPos_427520(veh)[0]) *
+                                 (EntityPos_427520(veh->m_autoPilot.m_TargetEntity)[0] - EntityPos_427520(veh)[0]));
+    float* tp = EntityPos_427520(veh->m_autoPilot.m_TargetEntity);
     float z = tp[2] > 6.0f ? tp[2] : 6.0f;
     veh->m_fMaxAltitude = z;
     if (dist > (float)50.0) {
@@ -4054,14 +4045,13 @@ void Draft_42c820(CVehicle* veh_) {
 }
 
 // 0x42cad0
-void Draft_42cad0(CVehicle* veh_) {
-    CHeli* veh = (CHeli*)veh_;
-    float angle = GetATanOfXY(veh->m_autoPilot.m_vecDestinationCoors.x - EntityPos_427520(((char*)veh))[0],
-                             veh->m_autoPilot.m_vecDestinationCoors.y - EntityPos_427520(((char*)veh))[1]);
-    float dist = (float)sqrt((veh->m_autoPilot.m_vecDestinationCoors.y - EntityPos_427520(((char*)veh))[1]) *
-                                 (veh->m_autoPilot.m_vecDestinationCoors.y - EntityPos_427520(((char*)veh))[1]) +
-                             (veh->m_autoPilot.m_vecDestinationCoors.x - EntityPos_427520(((char*)veh))[0]) *
-                                 (veh->m_autoPilot.m_vecDestinationCoors.x - EntityPos_427520(((char*)veh))[0]));
+void Draft_42cad0(CHeli* veh) {
+    float angle = GetATanOfXY(veh->m_autoPilot.m_vecDestinationCoors.x - EntityPos_427520(veh)[0],
+                             veh->m_autoPilot.m_vecDestinationCoors.y - EntityPos_427520(veh)[1]);
+    float dist = (float)sqrt((veh->m_autoPilot.m_vecDestinationCoors.y - EntityPos_427520(veh)[1]) *
+                                 (veh->m_autoPilot.m_vecDestinationCoors.y - EntityPos_427520(veh)[1]) +
+                             (veh->m_autoPilot.m_vecDestinationCoors.x - EntityPos_427520(veh)[0]) *
+                                 (veh->m_autoPilot.m_vecDestinationCoors.x - EntityPos_427520(veh)[0]));
     Draft_42b6c0(veh,angle, dist, 1);
     float spd = (float)sqrt(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] +
                             veh->m_moveSpeed[1] * veh->m_moveSpeed[1]);
@@ -4079,17 +4069,16 @@ void Draft_42cad0(CVehicle* veh_) {
 }
 
 // 0x42cc60
-void Draft_42cc60(CVehicle* veh_) {
-    CHeli* veh = (CHeli*)veh_;
-    char* target = (char*)veh->m_autoPilot.m_TargetEntity;
+void Draft_42cc60(CHeli* veh) {
+    CEntity* target = veh->m_autoPilot.m_TargetEntity;
     float* tp = EntityPos_427520(target);
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float dx = tp[0] - vp[0], dy = tp[1] - vp[1];
     float angle = GetATanOfXY(dx, dy);
     float dist = (float)sqrt(dx * dx + dy * dy);
     float radius = (float)(unsigned char)veh->m_autoPilot.m_ucHeliTargetDist;
     if (dist > radius + radius) {
-        Draft_42c440(((char*)veh));
+        Draft_42c440(veh);
         return;
     }
     float* m = (float*)veh->m_matrix;
@@ -4130,7 +4119,7 @@ void Draft_42d070(CHeli* veh, CEntity* target) {
     if ((b != 4 && b != 0) || gPrevTimeInMs / 250 == gTimeMs / 250)
         return;
     float* tp = EntityPos_427520(target);
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float dx = vp[0] - tp[0], dy = vp[1] - tp[1], dz = vp[2] - tp[2];
     if ((float)sqrt(dx * dx + dy * dy + dz * dz) >= 8e+01f)
         return;
@@ -4178,7 +4167,7 @@ void* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
     if (tries > 4)
         return 0;
     CAutomobile* veh = new CAutomobile(modelIndex, 1, true);
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     vp[0] = spawnPos[0];
     vp[1] = spawnPos[1];
     vp[2] = spawnPos[2];
@@ -4205,12 +4194,12 @@ void* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
     float z2 = *(short*)(gPathNodes_427520[node2 & 0xffff] + (node2 >> 16) * 0x1c + 12) * scale;
     spawnPos[2] = (1.0f - t) * z1 + t * z2;
     float bestZ = gFlt_8a247c;
-    char cp[0x2c];
+    CColPoint cp;
     void* hit = 0;
-    if (ProcessVerticalLine(spawnPos, gFlt_8a2444, cp, &hit, 1, 0, 0, 0, 1, 0, 0))
-        bestZ = *(float*)(cp + 8);
-    if (ProcessVerticalLine(spawnPos, gFlt_8a2478, cp, &hit, 1, 0, 0, 0, 1, 0, 0)) {
-        float cz = *(float*)(cp + 8);
+    if (ProcessVerticalLine(spawnPos, gFlt_8a2444, &cp, &hit, 1, 0, 0, 0, 1, 0, 0))
+        bestZ = cp.point.z;
+    if (ProcessVerticalLine(spawnPos, gFlt_8a2478, &cp, &hit, 1, 0, 0, 0, 1, 0, 0)) {
+        float cz = cp.point.z;
         if (fabs(cz - spawnPos[2]) < fabs(bestZ - spawnPos[2]))
             bestZ = cz;
     }
@@ -4269,12 +4258,12 @@ int Draft_42e0f0(CVehicle* veh_, int a2, unsigned nodeAddress) { // nodeAddress:
     CVector spawnPos = ((CPathNode*)(gPathNodes_42d[nodeAddress & 0xffff] + (nodeAddress >> 16) * 0x1c))->GetPos();
     float pos[3] = {spawnPos.x, spawnPos.y, spawnPos.z};
     float bestZ = gFlt_8a247c;
-    char cp[0x2c];
+    CColPoint cp;
     void* hit = 0;
-    if (ProcessVerticalLine(pos, gFlt_8a2444, cp, &hit, 1, 0, 0, 0, 1, 0, 0))
-        bestZ = *(float*)(cp + 8);
-    if (ProcessVerticalLine(pos, gFlt_8a2478, cp, &hit, 1, 0, 0, 0, 1, 0, 0)) {
-        float cz = *(float*)(cp + 8);
+    if (ProcessVerticalLine(pos, gFlt_8a2444, &cp, &hit, 1, 0, 0, 0, 1, 0, 0))
+        bestZ = cp.point.z;
+    if (ProcessVerticalLine(pos, gFlt_8a2478, &cp, &hit, 1, 0, 0, 0, 1, 0, 0)) {
+        float cz = cp.point.z;
         if (fabs(cz - pos[2]) < fabs(bestZ - pos[2]))
             bestZ = cz;
     }
@@ -4355,12 +4344,12 @@ char Draft_42e580(CVehicle* veh_, int a2) {
             vp[1] - spacing * m[5],
             vp[2] - spacing * m[6]};
         float bestZ = gFlt_8a247c;
-        char cp[0x2c];
+        CColPoint cp;
         void* hit = 0;
-        if (ProcessVerticalLine(pos, gFlt_8a2444, cp, &hit, 1, 0, 0, 0, 1, 0, 0))
-            bestZ = *(float*)(cp + 8);
-        if (ProcessVerticalLine(pos, gFlt_8a2478, cp, &hit, 1, 0, 0, 0, 1, 0, 0)) {
-            float cz = *(float*)(cp + 8);
+        if (ProcessVerticalLine(pos, gFlt_8a2444, &cp, &hit, 1, 0, 0, 0, 1, 0, 0))
+            bestZ = cp.point.z;
+        if (ProcessVerticalLine(pos, gFlt_8a2478, &cp, &hit, 1, 0, 0, 0, 1, 0, 0)) {
+            float cz = cp.point.z;
             if (fabs(cz - pos[2]) < fabs(bestZ - pos[2]))
                 bestZ = cz;
         }
@@ -4381,7 +4370,7 @@ char Draft_42e580(CVehicle* veh_, int a2) {
                     veh->m_moveSpeed[2] = fwd[2] * k;
                 }
                 *((CPlaceable*)car)->m_matrix = *((CPlaceable*)veh)->m_matrix; // the draft passed car itself as the destination (this) of 0x5b1e10
-                float* cp2 = EntityPos_427520(car);
+                float* cp2 = EntityPos_427520((CPlaceable*)car);
                 cp2[0] = pos[0];
                 cp2[1] = pos[1];
                 cp2[2] = pos[2];
@@ -4443,7 +4432,7 @@ bool Draft_42ea20(float maxDist) {
             case 0x2c:
             case 0x3b:
             case 0x40: {
-                float* vp = EntityPos_427520(v);
+                float* vp = EntityPos_427520((CPlaceable*)v);
                 float ppos[3];
                 float* pp = FindPlayerCoors_560ce0(ppos, -1);
                 float dx = pp[0] - vp[0], dy = pp[1] - vp[1], dz = pp[2] - vp[2];
@@ -4457,9 +4446,8 @@ bool Draft_42ea20(float maxDist) {
 }
 
 // 0x4312e0
-void Draft_4312e0(CVehicle* veh_) {
-    CHeli* veh = (CHeli*)veh_;
-    float* vp = EntityPos_427520(((char*)veh));
+void Draft_4312e0(CHeli* veh) {
+    float* vp = EntityPos_427520(veh);
     float ppos[3];
     float* pp = FindPlayerCoors_560ce0(ppos, -1);
     float dx = pp[0] - vp[0], dy = pp[1] - vp[1];
@@ -4480,7 +4468,7 @@ void Draft_4312e0(CVehicle* veh_) {
     }
     Draft_42b6c0(veh,angle, dist, 0);
     CEntity* pv = (CEntity*)Func_560df0_41e(-1);
-    Draft_42b0f0(((char*)veh), pv);
+    Draft_42b0f0(veh, pv);
     Draft_42d070(veh, pv);
 }
 
@@ -4520,7 +4508,7 @@ void Draft_434f80(char* veh_, float* steer, float* gas, float* brake, char* hand
     }
     unsigned& off = gPlaybackOffset_9f51c0[idx];
     char* rec = (char*)(gPlaybackBuf_9f5200[idx] + off);
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     for (;;) {
         float dx1 = *(float*)(rec + 0x14) - vp[0], dy1 = *(float*)(rec + 0x18) - vp[1];
         float d1 = (float)sqrt(dx1 * dx1 + dy1 * dy1);
@@ -4618,7 +4606,7 @@ void Draft_4359f0(char* veh, char* target, float offX, float offY,
     float* tm = *(float**)(target + 0x14);
     float aimX = tx + tm[4] * (float)3.0;
     float aimY = ty + tm[5] * (float)3.0;
-    float* vp = EntityPos_427520(veh);
+    float* vp = EntityPos_427520((CPlaceable*)veh);
     float curAngle = GetATanOfXY(fx, fy);
     float targetAngle = GetATanOfXY(aimX - vp[0], aimY - vp[1]);
     float desired = AvoidSteeringObstacles(veh, 0, targetAngle, curAngle, 1.0f);
@@ -4678,8 +4666,8 @@ void Draft_4359f0(char* veh, char* target, float offX, float offY,
 // 0x435f40
 void Draft_435f40(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake) {
     CVehicle* veh = (CVehicle*)veh_;
-    unsigned n1 = *(unsigned*)((char*)veh + 0x394);
-    unsigned n0 = *(unsigned*)((char*)veh + 0x390);
+    unsigned n1 = veh->m_autoPilot.m_startingRouteNode.Raw();
+    unsigned n0 = veh->m_autoPilot.m_currentAddress.Raw();
     if (!gPathNodes_427520[n1 & 0xffff] || !gPathNodes_427520[n0 & 0xffff]) {
         veh->m_autoPilot.m_nCarMission = 0xb;
         *brake = 0.0f;
@@ -4706,7 +4694,7 @@ void Draft_435f40(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     SteerTowardDestination(((char*)veh), 0, tx, ty, steer, gas, brake, handbrake);
     if ((unsigned char)veh->m_autoPilot.m_nCruiseSpeed > 7)
         veh->m_autoPilot.m_nCruiseSpeed = 8;
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float dist = (float)sqrt((tx - vp[0]) * (tx - vp[0]) + (ty - vp[1]) * (ty - vp[1]));
     if (veh->m_autoPilot.m_nCarMission == 0x2e) {
         if (dist < 4.0f)
@@ -4732,8 +4720,8 @@ void Draft_435f40(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
 // 0x4362e0
 void Draft_4362e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake) {
     CVehicle* veh = (CVehicle*)veh_;
-    unsigned n1 = *(unsigned*)((char*)veh + 0x394);
-    unsigned n0 = *(unsigned*)((char*)veh + 0x390);
+    unsigned n1 = veh->m_autoPilot.m_startingRouteNode.Raw();
+    unsigned n0 = veh->m_autoPilot.m_currentAddress.Raw();
     if (!gPathNodes_427520[n1 & 0xffff] || !gPathNodes_427520[n0 & 0xffff]) {
         veh->m_autoPilot.m_nCarMission = 0xb;
         *brake = 0.0f;
@@ -4747,7 +4735,7 @@ void Draft_4362e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     if (veh->m_autoPilot.m_nCarMission == 0x2d) {
         float a[3] = {*(short*)(p1 + 8) * scale, *(short*)(p1 + 10) * scale, 0.0f};
         float b[3] = {*(short*)(p0 + 8) * scale, *(short*)(p0 + 10) * scale, 0.0f};
-        float* vp = EntityPos_427520(((char*)veh));
+        float* vp = EntityPos_427520(veh);
         float c[3] = {vp[0], vp[1], 0.0f};
         if (DistToLine_411380((const CVector*)a, (const CVector*)b, (const CVector*)c) < 6.0f)
             veh->m_autoPilot.m_nCarMission = 0x31;
@@ -4758,7 +4746,7 @@ void Draft_4362e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     SteerTowardDestination(((char*)veh), 0, tx, ty, steer, gas, brake, handbrake);
     if ((unsigned char)veh->m_autoPilot.m_nCruiseSpeed > 7)
         veh->m_autoPilot.m_nCruiseSpeed = 8;
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float dx = *(short*)(p1 + 8) * scale - vp[0];
     float dy = *(short*)(p1 + 10) * scale - vp[1];
     if ((float)sqrt(dx * dx + dy * dy) < 2.0f) {
@@ -4810,7 +4798,7 @@ void Draft_437e00(char* veh_, float* steer, float* gas, float* brake, char* hand
     short* lb = (short*)((char*)gCarPathLinks_427520[linkB >> 10] + (linkB & 0x3ff) * 0xe);
     float ax = la[0] * scale, ay = la[1] * scale;
     float bx = lb[0] * scale, by = lb[1] * scale;
-    float* vp = EntityPos_427520(((char*)veh));
+    float* vp = EntityPos_427520(veh);
     float dx = vp[0] - ax, dy = vp[1] - ay;
     float distA = (float)sqrt(dx * dx + dy * dy);
     float sx = bx - ax, sy = by - ay;
@@ -4823,7 +4811,7 @@ void Draft_437e00(char* veh_, float* steer, float* gas, float* brake, char* hand
             CVector vehPos = {vp[0], vp[1], vp[2]};
             CVector routeEnd = {veh->m_autoPilot.m_vecDestinationCoors.x, veh->m_autoPilot.m_vecDestinationCoors.y, veh->m_autoPilot.m_vecDestinationCoors.z};
             gPaths.DoPathSearch(
-                0, vehPos, *(unsigned*)((char*)veh + 0x394), routeEnd,
+                0, vehPos, veh->m_autoPilot.m_startingRouteNode.Raw(), routeEnd,
                 (unsigned*)((char*)veh + 0x3f8), pathCount, 8, 0, 999999.9f, 0, 999999.9f,
                 ((unsigned char)veh->m_autoPilot.m_nCarCtrlFlags >> 6) & 1, gForbiddenNode_914840,
                 veh->m_modelIndex == 0x21b, false);
@@ -4838,20 +4826,20 @@ void Draft_437e00(char* veh_, float* steer, float* gas, float* brake, char* hand
                 return;
             }
         }
-        *(unsigned*)((char*)veh + 0x398) = *(unsigned*)((char*)veh + 0x390);
-        *(unsigned*)((char*)veh + 0x390) = *(unsigned*)((char*)veh + 0x394);
-        *(unsigned*)((char*)veh + 0x394) = *(unsigned*)((char*)veh + 0x3f8);
+        veh->m_autoPilot.m_endingRouteNode = veh->m_autoPilot.m_currentAddress;
+        veh->m_autoPilot.m_currentAddress = veh->m_autoPilot.m_startingRouteNode;
+        veh->m_autoPilot.m_startingRouteNode = veh->m_autoPilot.m_aPathFindNodesInfo[0];
         (&veh->m_autoPilot)->AdvanceRoute();
         veh->m_autoPilot.m_nPreviousPathNodeInfo = veh->m_autoPilot.m_nCurrentPathNodeInfo;
         ((char*)veh)[0x3b4] = veh->m_autoPilot.field_25;
         veh->m_autoPilot.field_25 = veh->m_autoPilot.field_26;
         veh->m_autoPilot.m_nCurrentPathNodeInfo = veh->m_autoPilot.m_nNextPathNodeInfo;
         ((char*)veh)[0x3b7] = veh->m_autoPilot.m_nNextLane;
-        unsigned cur = *(unsigned*)((char*)veh + 0x390);
+        unsigned cur = veh->m_autoPilot.m_currentAddress.Raw();
         unsigned area = cur & 0xffff;
         int base = *(short*)(gPathNodes_427520[area] + (cur >> 16) * 0x1c + 0x10);
         int k = 0;
-        while (gPathLinks_427520[area][base + k] != *(unsigned*)((char*)veh + 0x394))
+        while (gPathLinks_427520[area][base + k] != veh->m_autoPilot.m_startingRouteNode.Raw())
             k++;
         veh->m_autoPilot.m_nNextPathNodeInfo = gPathCarLinks_427520[area][base + k];
         if (veh->m_autoPilot.m_currentAddress.m_wAreaId < veh->m_autoPilot.m_startingRouteNode.m_wAreaId ||
@@ -4873,7 +4861,7 @@ void Draft_437e00(char* veh_, float* steer, float* gas, float* brake, char* hand
     dirs[0] = veh->m_autoPilot.field_25;
     links[1] = veh->m_autoPilot.m_nNextPathNodeInfo;
     dirs[1] = veh->m_autoPilot.field_26;
-    nodes[0] = *(unsigned*)((char*)veh + 0x394);
+    nodes[0] = veh->m_autoPilot.m_startingRouteNode.Raw();
     for (int i = 0; i < 4; ++i) {
         unsigned cand = *(unsigned*)((char*)veh + 0x3f8 + i * 4);
         if (i < veh->m_autoPilot.m_nPathFindNodesCount && (short)cand != -1) {

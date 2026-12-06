@@ -1132,38 +1132,39 @@ void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
     unsigned int uVar1;
     char cVar2;
 
+    CAutomobile* a = (CAutomobile*)(intptr_t)param_2;
     cVar2 = (char)param_3;
-    if ((*(unsigned int*)(param_2 + 0x5b4) & 0xf) != (param_1 & 0xf)) {
-        *(unsigned int*)(param_2 + 0x5b4) = *(unsigned int*)(param_2 + 0x5b4) & 0xfffffff0 | param_1 & 0xf;
-        ((CAutomobile*)(param_2))->SetPanelDamage((int)(0), (char)(cVar2));
+    if ((a->m_damageManager.m_nPanelsStatus & 0xf) != (param_1 & 0xf)) {
+        a->m_damageManager.m_nPanelsStatus = a->m_damageManager.m_nPanelsStatus & 0xfffffff0 | param_1 & 0xf;
+        a->SetPanelDamage((int)(0), (char)(cVar2));
     }
-    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
+    uVar1 = a->m_damageManager.m_nPanelsStatus;
     if ((uVar1 ^ param_1) & 0xf0) {
-        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0);
-        ((CAutomobile*)(param_2))->SetPanelDamage((int)(1), (char)(cVar2));
+        a->m_damageManager.m_nPanelsStatus = uVar1 ^ ((uVar1 ^ param_1) & 0xf0);
+        a->SetPanelDamage((int)(1), (char)(cVar2));
     }
-    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
+    uVar1 = a->m_damageManager.m_nPanelsStatus;
     if ((uVar1 ^ param_1) & 0xf00) {
-        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf00);
+        a->m_damageManager.m_nPanelsStatus = uVar1 ^ ((uVar1 ^ param_1) & 0xf00);
     }
-    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
+    uVar1 = a->m_damageManager.m_nPanelsStatus;
     if ((uVar1 ^ param_1) & 0xf000) {
-        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf000);
+        a->m_damageManager.m_nPanelsStatus = uVar1 ^ ((uVar1 ^ param_1) & 0xf000);
     }
-    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
+    uVar1 = a->m_damageManager.m_nPanelsStatus;
     if ((uVar1 ^ param_1) & 0xf0000) {
-        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0000);
-        ((CAutomobile*)(param_2))->SetPanelDamage((int)(4), (char)(cVar2));
+        a->m_damageManager.m_nPanelsStatus = uVar1 ^ ((uVar1 ^ param_1) & 0xf0000);
+        a->SetPanelDamage((int)(4), (char)(cVar2));
     }
-    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
+    uVar1 = a->m_damageManager.m_nPanelsStatus;
     if ((uVar1 ^ param_1) & 0xf00000) {
-        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf00000);
-        ((CAutomobile*)(param_2))->SetBumperDamage((int)(5), (char)(cVar2));
+        a->m_damageManager.m_nPanelsStatus = uVar1 ^ ((uVar1 ^ param_1) & 0xf00000);
+        a->SetBumperDamage((int)(5), (char)(cVar2));
     }
-    uVar1 = *(unsigned int*)(param_2 + 0x5b4);
+    uVar1 = a->m_damageManager.m_nPanelsStatus;
     if ((uVar1 ^ param_1) & 0xf000000) {
-        *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf000000);
-        ((CAutomobile*)(param_2))->SetBumperDamage((int)(6), (char)(cVar2));
+        a->m_damageManager.m_nPanelsStatus = uVar1 ^ ((uVar1 ^ param_1) & 0xf000000);
+        a->SetBumperDamage((int)(6), (char)(cVar2));
     }
     return;
 }

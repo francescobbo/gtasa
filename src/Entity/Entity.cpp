@@ -21,6 +21,7 @@
 #include "PtrListDouble.h"
 #include <stdlib.h>
 #include "RwGlobals.h"
+#include "RpAtomic.h"
 #include "PedAttractorManager.h"
 #include "Timer.h"
 #include "Sector.h"
@@ -557,12 +558,12 @@ extern char gCreatingDamaged;                                                   
 extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
 bool IsGlassBreakable(void* e);                                                   // 0x4a3130
 void SetupBreakableGlass(CEntity* e);                                                    // 0x4a31c0
-void SetupAtomicPipeline(char* atomic, int a);                                        // 0x5f2cd0
+void SetupAtomicPipeline(RpAtomic* atomic, int a);                                    // 0x5f2cd0
 void* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
 void* GetAnimHierarchy(char* clump);                                              // 0x4dbc50
 CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                         // 0x409a30
 char* GetFirstAtomic(char* clump);                                                // 0x761690
-int IsBuildingAtomic(char* atomic);                                                   // 0x5f3a10
+int IsBuildingAtomic(RpAtomic* atomic);                                               // 0x5f3a10
 void RpAtomicSetFrame_780710(void* a, void* f);              // 0x780710
 int FindNearestEntryExit(float* pos2d, float radius, int a); // 0x441ff0
 void RemoveEntryExit(int i);                                 // 0x4428b0
@@ -633,7 +634,7 @@ void CEntity::CreateRwObject() {
         if (IsGlassBreakable(this))
             SetupBreakableGlass(this);
         if (m_rwObject)
-            SetupAtomicPipeline((char*)m_rwObject, 1);
+            SetupAtomicPipeline((RpAtomic*)m_rwObject, 1);
     } else if (type == 2 && (mi->m_nFlags & 0x100)) {
         if (m_type == 4) {
             if (!((CPhysical*)this)->m_pMovingList)
@@ -664,7 +665,7 @@ void CEntity::CreateRwObject() {
     char* a = (char*)m_rwObject;
     if (*a != 1)
         a = GetFirstAtomic(a);
-    if (!IsBuildingAtomic(a))
+    if (!IsBuildingAtomic((RpAtomic*)a))
         m_flagBits.bit28 = 1;
 }
 
@@ -1310,7 +1311,7 @@ void CEntity::PreRender() {
         else
             mi->m_nAlpha = 0xff;
         if (ami)
-            SetupAtomicPipeline(*(char**)(ami + 0x1c), 0);
+            SetupAtomicPipeline(*(RpAtomic**)(ami + 0x1c), 0);
         else if (mi->GetModelType() == 5)
             SetupClumpAtomicPipelines_5f2dc0((intptr_t)mi->m_pRwObject, 0);
     }

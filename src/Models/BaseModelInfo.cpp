@@ -29,8 +29,6 @@ extern float g_bfc538;                 // 0xbfc538
 void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
 void AddTxdRef(int);                   // 0x766060
 void RpClumpForAllAtomics(int, int, int);       // 0x77e360
-int IsBuildingAtomic(int);                  // 0x5f3a10
-void SetupBuildingAtomic(int);                 // 0x5f39d0
 int IsMatFxAtomic(int);                  // 0x5f1910
 void Func_5f18a0(int);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
@@ -38,8 +36,6 @@ void GetAnimHierarchyFromClump(int);                 // 0x761960
 void SetAtomicRenderCB(int, int);      // 0x766fb0
 int RwFrameForAllChildren(int, int, int);        // 0x8255d0
 
-int IsBuildingAtomic(char* atomic);       // 0x5f3a10
-void SetupBuildingAtomic(char* atomic);   // 0x5f39d0
 int IsMatFxAtomic(int atomic);            // 0x5f1910
 int SetupMatFxAtomic(int atomic);             // 0x5f18f0
 int SetupMatFxAtomic(int atomic, int unused); // 0x5f18f0

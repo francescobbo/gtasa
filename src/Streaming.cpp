@@ -1392,14 +1392,14 @@ extern char gStreamingLoaded_95c8b0[][0x14];                // 0x95c8b0: load st
 extern float g_bfc538;                                      // 0xbfc538
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 // an entity of a sector list wanted now (not yet loaded, streamed, this area, visible at this hour)
-static __forceinline CBaseModelInfo* WantedModel_40d(char* e) {
-    if (*(unsigned short*)(e + 0x2c) == gScanCode_c100c0)
+static __forceinline CBaseModelInfo* WantedModel_40d(CEntity* e) {
+    if (e->m_ScanCode == gScanCode_c100c0)
         return 0;
-    *(short*)(e + 0x2c) = gScanCode_c100c0;
-    unsigned f = *(unsigned*)(e + 0x1c);
-    if (gStreamingLoaded_95c8b0[*(short*)(e + 0x22)][0] == 1 || (f & 0x400) || ((unsigned char)e[0x2f] != gCurrArea && (unsigned char)e[0x2f] != 0xd) || (f & 0x80000) || !((char)f < 0))
+    e->m_ScanCode = gScanCode_c100c0;
+    unsigned f = e->m_flags;
+    if (gStreamingLoaded_95c8b0[e->m_modelIndex][0] == 1 || (f & 0x400) || (e->m_areaCode != gCurrArea && e->m_areaCode != 0xd) || (f & 0x80000) || !((char)f < 0))
         return 0;
-    CBaseModelInfo* mi = gModelInfos[*(short*)(e + 0x22)];
+    CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
     unsigned char* t = (unsigned char*)mi->GetTimeInfo();
     if (t && !GetIsTimeInRange(t[0], t[1]))
         return 0;
@@ -1881,7 +1881,7 @@ void ProcessEntitiesInSectorList_40d470(CPtrList* list, float x, float y, float 
     for (CPtrNode* n = list->head; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
-        CBaseModelInfo* mi = WantedModel_40d(((char*)e));
+        CBaseModelInfo* mi = WantedModel_40d(e);
         if (!mi)
             continue;
         float lod = mi->m_fDrawDistance * g_bfc538;
@@ -1902,7 +1902,7 @@ void ProcessAllEntitiesInSectorList_40d660(CPtrList* list, int flags) {
         // WantedModel_40d inlined (the original's loop body)
         if (e->m_ScanCode == gScanCode_c100c0)
             continue;
-        *(short*)((char*)e + 0x2c) = gScanCode_c100c0;
+        e->m_ScanCode = gScanCode_c100c0;
         if (gStreamingLoaded_95c8b0[e->m_modelIndex][0] == 1)
             continue;
         unsigned f = e->m_flags;

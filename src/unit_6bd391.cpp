@@ -112,7 +112,7 @@ chosen:
         return sub;
     if (type == 0x2bd) {
         CEventVehicleToSteal ev((CVehicle*)ped->m_pVehicle);
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
+        ped->m_intelligence->GetEventGroup()->Add(&ev, false);
         return new CTaskSimpleScratchHead();
     }
     return CreateSubTask(type, ped);
@@ -204,6 +204,7 @@ static void HoldSub_6bd510(int* T, CTaskComplexCopInCar* TB) {
 void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
     CTaskComplexCopInCar* t = this;
     int P = (int)(intptr_t)p;
+    CPed* pedP = (CPed*)p;
     int* T = (int*)t;
     CTaskComplexCopInCar* TB = t;
     if (T[5] == 0 || *(int*)(T[5] + 0x530) == 0x37)
@@ -212,7 +213,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
     if (ev < 0x2c6) {
         if (ev == 0x2c5) {
             *(unsigned char*)(T[3] + 0x3ba) = 0;
-            ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->SetPedDecisionMakerType(1);
+            pedP->m_intelligence->SetPedDecisionMakerType(1);
             void* n = new CTaskComplexLeaveCar((CVehicle*)(intptr_t)T[3], 0, 0, 1, 0);
             if (n) {
                 return n;
@@ -223,8 +224,8 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
             return 0;
         void* n;
         if (ev < 0x2be) {
-            if ((*(unsigned*)((char*)P + 0x46c) & 0x100) != 0 && *(int*)((char*)P + 0x58c) != 0) {
-                ((CVehicle*)*(int*)((char*)P + 0x58c))->ChangeLawEnforcerState(1);
+            if ((pedP->m_nPedFlags & 0x100) != 0 && pedP->m_pVehicle != 0) {
+                pedP->m_pVehicle->ChangeLawEnforcerState(1);
                 ((unsigned char*)TB)[0x30] &= 0xfb;
                 unsigned x = *(unsigned*)(T[5] + 0x46c);
                 ((unsigned char*)TB)[0x30] = (unsigned char)(((((x >> 8) & 0xff) << 3) ^ ((unsigned char*)TB)[0x30]) & 8 ^ ((unsigned char*)TB)[0x30]);
@@ -267,14 +268,14 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
         HoldSub_6bd510(T, TB);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
-    if ((*(unsigned*)((char*)P + 0x46c) & 0x100) != 0) {
+    if ((pedP->m_nPedFlags & 0x100) != 0) {
         return new CTaskSimpleCarDrive((CVehicle*)(intptr_t)T[3], 0, 0);
     }
     if (g_8a1f5c <= d) {
         HoldSub_6bd510(T, TB);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
-    ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->SetPedDecisionMakerType(6);
+    pedP->m_intelligence->SetPedDecisionMakerType(6);
     return new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)T[3]);
 }
 
@@ -393,7 +394,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
         return (void*)(piVar6);
     if (!VCall3(piVar6, 6, P, 1, 0))
         return (void*)(piVar6);
-    ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->SetPedDecisionMakerType(6);
+    ((CPed*)p_P)->m_intelligence->SetPedDecisionMakerType(6);
     void* n = new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)T[3]);
     if (n)
         return n;
@@ -503,7 +504,7 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
         a->SetDownTime(100000);
         return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
     }
-    if (*(int*)(P + 0x598) != 6 && ((CPed*)P)->IsPlayer()) {
+    if (((CPed*)P)->m_pedType != 6 && ((CPed*)P)->IsPlayer()) {
         int* piVar3 = *(int**)(T[4] + 0x480);
         int iVar5 = piVar3 ? *piVar3 : 0;
         if (*(char*)(iVar5 + 0x18) != 0)
@@ -533,9 +534,9 @@ void* CTaskComplexArrestPed::CreateFirstSubTask(void* p) {
         if (X->m_nVehicleType == 9 || X->m_nVehicleSubType == 2)
             return (void*)t->Func_6ba090(0x2bf, P);
         if (X->m_nVehicleSubType == 5) {
-            char* pc = (char*)p;
-            char* slot = pc + 0x5a0 + *(signed char*)(pc + 0x718) * 28;
-            if (((CWeapon*)slot)->Func_76dcb0()) {
+            CPed* pc = (CPed*)p;
+            CWeapon* slot = &pc->m_weapons[pc->m_currentWeaponSlot];
+            if (slot->Func_76dcb0()) {
                 CPed* pt = (CPed*)p;
                 int a;
                 if (pt->Func_5fb3e0(0x19)) {

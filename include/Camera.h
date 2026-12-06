@@ -321,7 +321,7 @@ public:
     float m_fAttachedCamAngle;   // +0x950 the float argument (gta-reversed, by use)
     RwCamera* m_pRwCamera; // +0x954 the RenderWare camera (0x518880) (gta-reversed, by use)
     CEntity* field_958; // +0x958 the followed entity (a registered reference; uses in 0x516ff4 and 0x5d7270 are CEntity*)
-    char* m_pAttachedEntity; // +0x95c a registered reference (0x5190d0: the vehicle, or the player's ped) (gta-reversed, by use)
+    CEntity* m_pAttachedEntity; // +0x95c a registered reference (0x5190d0: the vehicle, or the player's ped) (gta-reversed, by use)
     CCamPathSplines field_960[4]; // +0x960 (gta-reversed m_aPathArray)
     unsigned char field_970; // +0x970 the mirror flag (0x517c50 stores its bool argument; when set, +0xadc and +0xa94 are used)
     unsigned char m_bResetOldMatrix; // +0x971 (gta-reversed, by use)

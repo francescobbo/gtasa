@@ -19,6 +19,18 @@ struct InteriorEffectInfo_t {
 };
 typedef char InteriorEffectInfo_t_size_check[sizeof(InteriorEffectInfo_t) == 0x50 || sizeof(void*) != 4 ? 1 : -1];
 
+// one stealable object of InteriorManager_c (0x1c bytes, 32 at +0x43ac); name and fields from gta-reversed (InteriorObject),
+// the offsets proved by the compares of 0x5ae260 and the store of 0x5ae330
+struct InteriorObject {
+    CEntity* entity;    // +0x0 compared by 0x5ae2f0 / 0x5ae330
+    int modelId;        // +0x4 (0x5ae260's third argument)
+    int interiorId;     // +0x8 (0x5ae260's second argument)
+    CVector pos;        // +0xc compared with the three floats of 0x5ae260
+    unsigned char wasStolen; // +0x18 stored by 0x5ae330 (the flag argument)
+    char pad_19[3];
+};
+typedef char InteriorObject_size_check[sizeof(InteriorObject) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
+
 // The interiors of one entity (the building with the interior effects): nodes of m_InteriorGroupList (free ones in
 // m_InteriorGroupPool), 0xbc bytes, 8 per manager. Proved against gta-reversed's layout: +0xd is the group id that
 // 0x5aef60 compares with the effect's, +0xe selects the anim block "int_house" / "int_shop" / "int_office" (0x5aacd0), +0x10 the
@@ -118,7 +130,7 @@ public:
     int m_InteriorCount;          // +0x42a4
     int field_42a8[0x40]; // +0x42a8 the ids (m_InteriorCount of them are read by 0x5ae220)
     int m_ObjectCount; // +0x43a8
-    char pad_43ac[0x380];
+    InteriorObject m_Objects[32]; // +0x43ac the stealable objects (m_ObjectCount of them; 0x5ae260 / 0x5ae2f0 / 0x5ae330)
     int field_472c; // +0x472c
     int field_4730; // +0x4730
     int field_4734; // +0x4734

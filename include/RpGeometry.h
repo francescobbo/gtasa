@@ -6,6 +6,19 @@
 // The rest of the RenderWare layout is library code and is not reconstructed here.
 #include "RpMaterialList.h"
 struct RpGeometry;
+struct RpMesh {
+    void* indices;      // +0x0 RxVertexIndex*
+    unsigned numIndices; // +0x4
+    RpMaterial* material; // +0x8
+}; // RW SDK; the meshes follow their RpMeshHeader at +0x10 (read by 0x4d2e50)
+struct RpMeshHeader {
+    unsigned flags;              // +0x0
+    unsigned short numMeshes;    // +0x4
+    unsigned short serialNum;    // +0x6
+    unsigned totalIndicesInMesh; // +0x8
+    unsigned firstMeshOffset;    // +0xc
+    RpMesh meshes[1];            // +0x10 numMeshes of them (RW SDK: reached through firstMeshOffset)
+};
 struct RpMorphTarget {
     RpGeometry* parentGeom; // +0x0
     float boundingSphere[4]; // +0x4 RwSphere: centre, radius
@@ -25,7 +38,7 @@ struct RpGeometry {
     void* triangles;           // +0x2c RpTriangle array
     void* preLitLum;           // +0x30 RwRGBA array
     void* texCoords[8];        // +0x34 RwTexCoords arrays, one per set
-    void* mesh;                // +0x54 RpMeshHeader
+    RpMeshHeader* mesh;        // +0x54
     void* repEntry;            // +0x58 RwResEntry
     RpMorphTarget* morphTarget; // +0x5c
 };

@@ -1,10 +1,12 @@
 #include "Automobile.h"
 #include "ColModel.h"
+#include "ColData.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
 #include "PlayerPed.h"
 #include "Pad.h"
+#include "rw_min.h"
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
 #include "AEAudioEntity.h"
@@ -369,7 +371,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     if (!this->GetSpecialColModel())
         return false;
     int slot = this->m_vehicleSpecialColIndex;
-    short* psVar2 = *(short**)((char*)gHydraulicsCol_6ce + slot * 0x30);
+    CColData* psVar2 = *(CColData**)((char*)gHydraulicsCol_6ce + slot * 0x30);
     if (a0 < 0.0f) {
         bool skip = pad == 0;
         if (!skip && fabsf((float)(int)GetCarGunUpDown(pad, 0)) <= g_8bc368)
@@ -403,44 +405,44 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     if (model == 0x1e6 && this->m_aCarNodes[20] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_8a4168);
         RwFrame* m = this->m_aCarNodes[20];
-        base[0] = *(float*)((char*)m + 0x40);
-        base[1] = *(float*)((char*)m + 0x44);
-        base[2] = *(float*)((char*)m + 0x48);
+        base[0] = m->modelling[12];
+        base[1] = m->modelling[13];
+        base[2] = m->modelling[14];
     } else if (model == 0x196 && this->m_nVehicleSubType == 1 && this->m_aCarNodes[22] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3a4);
         RwFrame* m = this->m_aCarNodes[22];
-        base[0] = *(float*)((char*)m + 0x40);
-        base[1] = *(float*)((char*)m + 0x44);
-        base[2] = *(float*)((char*)m + 0x48);
+        base[0] = m->modelling[12];
+        base[1] = m->modelling[13];
+        base[2] = m->modelling[14];
     } else if (model == 0x250 && this->m_aCarNodes[24] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3ec);
         RwFrame* m = this->m_aCarNodes[24];
-        base[0] = *(float*)((char*)m + 0x40);
-        base[1] = *(float*)((char*)m + 0x44);
-        base[2] = *(float*)((char*)m + 0x48);
+        base[0] = m->modelling[12];
+        base[1] = m->modelling[13];
+        base[2] = m->modelling[14];
     } else if (model != 0x1bb || this->m_aCarNodes[20] == 0) {
         if (model == 0x212 && this->m_aCarNodes[20] != 0)
             mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)this->m_wMiscComponentAngle * g_8bc478);
     } else {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_8bc480);
         RwFrame* m = this->m_aCarNodes[20];
-        base[0] = *(float*)((char*)m + 0x40);
-        base[1] = *(float*)((char*)m + 0x44);
-        base[2] = *(float*)((char*)m + 0x48);
+        base[0] = m->modelling[12];
+        base[1] = m->modelling[13];
+        base[2] = m->modelling[14];
     }
     // LAB_6cf41a: the bounds of the col data's z, from the two triangle tables
     float pHi = g_8a2478;
     float pLo = g_8a2444;
-    if (psVar2[2] > 0) {
-        for (int i = 0; i < psVar2[2]; i++) {
-            unsigned char* ent = (unsigned char*)(*(char**)(psVar2 + 0xc)) + i * 8;
+    if ((short)psVar2->m_nNumTriangles > 0) {
+        for (int i = 0; i < (short)psVar2->m_nNumTriangles; i++) {
+            unsigned char* ent = (unsigned char*)psVar2->m_pTriangles + i * 8;
             if (ent[6] != 'A')
                 continue;
             for (int k = 0; k < 3; k++) {
                 // source triangle vertex (col model table) rotated about base, written back to psVar2's vertex
-                unsigned short src = *(unsigned short*)(*(char**)((char*)cd + 0x18) + i * 8 + 2 * k);
+                unsigned short src = *(unsigned short*)((char*)cd->m_pTriangles + i * 8 + 2 * k);
                 CVector cur, diff, out;
-                UncompressVector_4101a0(&cur, (const short*)(*(char**)((char*)cd + 0x14) + src * 6));
+                UncompressVector_4101a0(&cur, (const short*)((char*)cd->m_pVertices + src * 6));
                 diff.x = cur.x - base[0];
                 diff.y = cur.y - base[1];
                 diff.z = cur.z - base[2];
@@ -448,8 +450,8 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
                 cur.x = out.x + base[0];
                 cur.y = out.y + base[1];
                 cur.z = out.z + base[2];
-                unsigned short dst = *(unsigned short*)(*(char**)(psVar2 + 0xc) + i * 8 + 2 * k);
-                CompressVector_546f20((short*)(*(char**)(psVar2 + 10) + dst * 6), &cur);
+                unsigned short dst = *(unsigned short*)((char*)psVar2->m_pTriangles + i * 8 + 2 * k);
+                CompressVector_546f20((short*)((char*)psVar2->m_pVertices + dst * 6), &cur);
                 if (cur.z <= pHi) {
                     if (cur.z < pLo)
                         pLo = cur.z;
@@ -459,15 +461,15 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
             }
         }
     }
-    if (*(int*)(psVar2 + 0xe) != 0 && psVar2[2] > 0) {
-        for (int i = 0; i < psVar2[2]; i++)
-            ((CColTrianglePlane*)(*(char**)(psVar2 + 0xe) + i * 10))->Set(*(char**)(psVar2 + 10), *(char**)(psVar2 + 0xc) + i * 8);
+    if (psVar2->m_pTrianglePlanes != 0 && (short)psVar2->m_nNumTriangles > 0) {
+        for (int i = 0; i < (short)psVar2->m_nNumTriangles; i++)
+            ((CColTrianglePlane*)((char*)psVar2->m_pTrianglePlanes + i * 10))->Set((char*)psVar2->m_pVertices, (char*)psVar2->m_pTriangles + i * 8);
     }
-    if (psVar2[0] > 0) {
+    if ((short)psVar2->m_nNumSpheres > 0) {
         // the points of the second table (0x14 bytes each: xyz, a radius, flag 'A' at +0x10)
-        char* pts = *(char**)(psVar2 + 4);
-        char* srcPts = *(char**)((char*)cd + 8);
-        for (int i = 0; i < psVar2[0]; i++) {
+        char* pts = (char*)psVar2->m_pSpheres;
+        char* srcPts = (char*)cd->m_pSpheres;
+        for (int i = 0; i < (short)psVar2->m_nNumSpheres; i++) {
             if (pts[0x10 + i * 0x14] != 'A')
                 continue;
             CVector d, out;

@@ -16,6 +16,8 @@
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "ColData.h"
+#include "ColTriangle.h"
+#include "ColTrianglePlane.h"
 #include "PtrList.h"
 #include "Sector.h"
 #include "Im3DVertex.h"
@@ -597,30 +599,30 @@ void ColModelGetTrianglePlanes(char* col); // 0x417100
 void Func_739f50(CPhysical* veh) {
     CColModel* col = (CColModel*)veh->GetColModel();
     CColData* data = col->m_pColData;
-    unsigned short* first = 0;
+    CColTriangle* first = 0;
     if (!data || data->m_nNumTriangles < 2)
         return;
     int firstIdx = -1;
     for (int i = 0; i < data->m_nNumTriangles; i++) {
-        if (!gSurfaceInfos.Func_576f30(*(unsigned char*)((char*)data->m_pTriangles + i * 8 + 6)))
+        if (!gSurfaceInfos.Func_576f30(data->m_pTriangles[i].m_nMaterial))
             continue;
         if (!first) {
-            first = (unsigned short*)((char*)data->m_pTriangles + i * 8);
+            first = &data->m_pTriangles[i];
             firstIdx = (unsigned short)i;
             continue;
         }
-        unsigned short* second = (unsigned short*)((char*)data->m_pTriangles + i * 8);
+        CColTriangle* second = &data->m_pTriangles[i];
         if (!second)
             return;
         ColModelGetTrianglePlanes((char*)col);
-        char* planes = (char*)data->m_pTrianglePlanes;
+        CColTrianglePlane* planes = (CColTrianglePlane*)data->m_pTrianglePlanes;
         if (!planes)
             return;
-        short* pn = (short*)(planes + (short)firstIdx * 10);
+        CColTrianglePlane* pn = &planes[(short)firstIdx];
         CVector n, t;
-        n.x = pn[0] * 0.000244140625;
-        n.y = pn[1] * 0.000244140625;
-        n.z = pn[2] * 0.000244140625;
+        n.x = pn->normalX * 0.000244140625;
+        n.y = pn->normalY * 0.000244140625;
+        n.z = pn->normalZ * 0.000244140625;
         n = *Multiply3x3_MV(&t, veh->m_matrix, &n);
         CVector a = *CrossProduct(&t, (CVector*)veh->m_matrix, &n);
         a.Normalise();
@@ -628,7 +630,7 @@ void Func_739f50(CPhysical* veh) {
         b.Normalise();
         CVector v[6];
         short* verts = (short*)data->m_pVertices;
-        unsigned short ids[6] = {first[0], first[1], first[2], second[0], second[1], second[2]};
+        unsigned short ids[6] = {first->m_vertices[0], first->m_vertices[1], first->m_vertices[2], second->m_vertices[0], second->m_vertices[1], second->m_vertices[2]};
         for (int k = 0; k < 6; k++) {
             short* c = verts + ids[k] * 3;
             v[k].x = c[0] * 0.0078125;

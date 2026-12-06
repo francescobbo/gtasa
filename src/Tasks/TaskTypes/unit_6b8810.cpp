@@ -658,7 +658,7 @@ CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
 
 // 0x6bac30 target: ??_GCTaskComplexKillCriminal@@UAEPAXI@Z
 
-void JoinCarWithRoadSystem(unsigned int*); // 0x4314d0
+void JoinCarWithRoadSystem(CVehicle*); // 0x4314d0
 
 // 0x6b90e0
 CTaskComplexKillCriminal::~CTaskComplexKillCriminal() {
@@ -679,7 +679,7 @@ CTaskComplexKillCriminal::~CTaskComplexKillCriminal() {
                 ((unsigned char*)field_10->m_pVehicle)[0x3ba] = 1;
                 ((unsigned char*)field_10->m_pVehicle)[0x3d0] = 10;
                 if ((veh->m_typeStatus & 0xf8) != 0x10) {
-                    JoinCarWithRoadSystem((unsigned int*)field_10->m_pVehicle);
+                    JoinCarWithRoadSystem(field_10->m_pVehicle);
                 }
                 ((unsigned char*)field_10->m_pVehicle)[0x42d] &= 0x7f;
             }

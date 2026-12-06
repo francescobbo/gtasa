@@ -15,6 +15,7 @@
 #include "Plane.h"
 #include "Automobile.h"
 #include "Heli.h"
+#include "PedIntelligence.h"
 #include "ColSphere.h"
 #include "PedGroup.h"
 #include "Pools.h"
@@ -40,15 +41,14 @@ void RequestModel_408b00(int id, int flags);       // 0x408b00
 // creation callees
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military); // 0x701f90
 void* VehicleNew(unsigned size);                                                                        // 0x71d270
-void JoinCarWithRoadSystem(char* v);              // 0x4314d0
+void JoinCarWithRoadSystem(CVehicle* v);            // 0x4314d0
 void WorldAdd(char* e);                           // 0x57c410
 float* FindPlayerCoors_560ce0(float* out, int n); // 0x560ce0
 char* Func_57ff10_702(CVector a, CVector b);      // 0x57ff10
 char* Func_580060_702(CVector a, CVector b);      // 0x580060
-char* FindPedGroupOf(char* ped);                  // 0x6139f0
 void SetModelIsDeletable_40a060(int id); // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
-static CVector EntPos_702(CHeli* e) { return *((char*)e->m_matrix ? &e->m_matrix->pos : (CVector*)((char*)e + 4)); }
+static CVector EntPos_702(CHeli* e) { return *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement); }
 
 // 0x8a8c68 / 0x8a36c8 (military) or 0x8b0050 / 0x8a2454 (civil) are the scale / base floats
 extern float g_8a8c68;                                                                                   // 0x8a8c68
@@ -126,7 +126,7 @@ static void CreateAircraft_702() {
         CHeli* h = new CHeli(gPlaneModel_cb9184, 1);
         ((CPlaceable*)h)->SetPosnV(&pos);
         ((CAutomobile*)h)->Func_6f8990(angle);
-        JoinCarWithRoadSystem(((char*)h));
+        JoinCarWithRoadSystem(h);
         h->m_wheelSpeed[1] = 0.22f;
         ((char*)h)[0x36] = (((char*)h)[0x36] & 7) | 0x18;
         WorldAdd(((char*)h));
@@ -151,11 +151,11 @@ static void CreateAircraft_702() {
             qv.z = q[2];
             char* t = Func_57ff10_702(EntPos_702(h), qv);
             if (t) {
-                *(char**)((char*)h + 0x41c) = t;
-                ((char*)h)[0x3ba] = 0x27;
-                ((CEntity*)t)->RegisterReference((CEntity**)((char**)((char*)h + 0x41c)));
+                h->m_autoPilot.m_TargetEntity = (CEntity*)t;
+                h->m_autoPilot.m_nCarMission = 0x27;
+                ((CEntity*)t)->RegisterReference(&h->m_autoPilot.m_TargetEntity);
                 ((char*)h)[0x988] |= 2;
-                ((char*)h)[0x3db] |= 0xa0;
+                h->m_autoPilot.m_nCarCtrlFlags |= 0xa0;
             }
         } else if (r == 1) {
             float pp[3];
@@ -166,20 +166,20 @@ static void CreateAircraft_702() {
             qv.z = q[2];
             CEntity* t = (CEntity*)(Func_580060_702(EntPos_702(h), qv));
             if (((char*)t)) {
-                ((char*)h)[0x3ba] = 0x27;
-                *(char**)((char*)h + 0x41c) = ((char*)t);
-                ((CEntity*)((char*)t))->RegisterReference((CEntity**)((char**)((char*)h + 0x41c)));
+                h->m_autoPilot.m_nCarMission = 0x27;
+                h->m_autoPilot.m_TargetEntity = t;
+                t->RegisterReference(&h->m_autoPilot.m_TargetEntity);
                 ((char*)h)[0x988] |= 2;
-                ((char*)h)[0x3db] |= 0xa0;
-                char* g = FindPedGroupOf(((char*)t));
-                if (g && g[0x2d0] != 1) {
+                h->m_autoPilot.m_nCarCtrlFlags |= 0xa0;
+                CPedGroup* g = FindPedGroupOf((CPed*)t);
+                if (g && g->field_2d0 != 1) {
                     CEventDanger ev((CEntity*)h, 200.0f);
                     ev.field_e = 0x5e1;
-                    ((CPedGroupIntelligence*)(g + 0x30))->AddEvent(&ev);
-                } else if (!((CPed*)((char*)t))->IsPlayer() && ((char*)t)[0x484] != 2 && *(int*)(((char*)t) + 0x598) != 6) {
+                    g->intel.AddEvent(&ev);
+                } else if (!((CPed*)t)->IsPlayer() && ((CPed*)t)->m_createdBy != 2 && ((CPed*)t)->m_pedType != 6) {
                     CEventDanger ev((CEntity*)h, 200.0f);
                     ev.field_e = 0x38f;
-                    ((CEventGroup*)(*(char**)(((char*)t) + 0x47c) + 0x68))->Add(&ev, false);
+                    ((CPed*)t)->m_intelligence->GetEventGroup()->Add(&ev, false);
                 }
             }
         }
@@ -190,7 +190,7 @@ static void CreateAircraft_702() {
         ((CPlaceable*)pl)->SetPosnV(&pos);
         pl->m_planeCreationHeading = angle;
         ((CAutomobile*)pl)->Func_6f8990(angle);
-        JoinCarWithRoadSystem(((char*)pl));
+        JoinCarWithRoadSystem(pl);
         ((char*)pl)[0x36] = (((char*)pl)[0x36] & 7) | 0x18;
         WorldAdd(((char*)pl));
         pl->field_9b4 = angle;
@@ -211,7 +211,7 @@ static void CreateAircraft_702() {
         }
         if (gPlaneModel_cb9184 == 0x208) {
             ((char*)pl)[0x3ba] = 0x3b;
-            *(short*)((char*)pl + 0x86c) = 0;
+            pl->m_wMiscComponentAngle = 0;
         }
         ((CPlane*)pl)->SetGearUp();
         ((CVehicle*)pl)->Func_41cc90(1);

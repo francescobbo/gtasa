@@ -16,7 +16,7 @@ public:
     __declspec(noinline) void LoadFurniture();                               // 0x5de2f0 reads data\furnitur.dat (noinline: the caller is the interior manager)
     void Init();                                                    // 0x5de540 resets the tables, then reads data\furnitur.dat
     void Exit();                                                    // 0x5a6630 clears every list (the static destructor 0x5adf70 jumps here)
-    unsigned int GetFurniture(int group, int sub, unsigned int model, unsigned int flag); // 0x5a6670 ret 0x10: the subgroup's furniture
+    Furniture_c* GetFurniture(int group, int sub, unsigned int model, unsigned int flag); // 0x5a6670 ret 0x10: the subgroup's furniture
     unsigned int GetRandomId(int group, int sub, unsigned int flag);       // 0x5a66b0 ret 0xc: the subgroup's random model
 
     FurnitureGroup_c m_groups[9];  // +0x0

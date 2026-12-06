@@ -29,7 +29,7 @@ extern float gTimeStep;                                    // 0xc0fd50
 extern float g_948de4;                                     // 0x948de4 (-0.05)
 extern int g_948de0;                                       // 0x948de0 (10)
 struct CEntity_6ac;
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity_6ac** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity_6ac** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10);    // 0x5807f0
 CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 CEntity* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
@@ -259,14 +259,13 @@ bool CTaskSimpleJump::ProcessPed(void* p) {
 
 // 0x6aced0
 bool CTaskSimpleClimb::ProcessPed(void* p) {
-    unsigned char* pedBytes = (unsigned char*)p;
     CPed* ped = (CPed*)p;
     CPhysical* phys = (CPhysical*)p;
     CTaskSimpleClimb* climb = this;
 
     if (m_HasFinished != 0) {
-        if (*(void**)(pedBytes + 0x128) == (((void*)this->m_ClimbEntity))) {
-            *(void**)(pedBytes + 0x128) = 0;
+        if (phys->m_ignoredCollisionEntity == this->m_ClimbEntity) {
+            phys->m_ignoredCollisionEntity = 0;
         }
         return true;
     }
@@ -288,7 +287,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             MakeAbortable(p, 1, 0);
             return true;
         }
-        *(CEntity**)(pedBytes + 0x128) = target;
+        phys->m_ignoredCollisionEntity = target;
     }
 
     CAnimBlendAssociation*& anim = this->m_Anim;
@@ -355,7 +354,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         targetPos.y += cosf(heading) * offHoriz;
         targetPos.z += offZ;
 
-        CVector* pedPos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)(pedBytes + 4);
+        CVector* pedPos = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
         CVector diff;
         diff.x = targetPos.x - pedPos->x;
         diff.y = targetPos.y - pedPos->y;
@@ -367,7 +366,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             (target->m_flags & 0x40000) == 0) {
             unsigned char tt = target->m_type & 7;
             if (tt > 1 && tt < 5) {
-                CVector* tPos = target->m_matrix ? &target->m_matrix->pos : (CVector*)((char*)target + 4);
+                CVector* tPos = target->m_matrix ? &target->m_matrix->pos : target->m_placement.GetPos();
                 CVector rel;
                 rel.x = targetPos.x - tPos->x;
                 rel.y = targetPos.y - tPos->y;
@@ -458,8 +457,8 @@ check_finish:
         if (anim) {
             anim->blendDelta = g_8a3ed4_6ac;
         }
-        if (*(void**)(pedBytes + 0x128) == (((void*)this->m_ClimbEntity))) {
-            *(void**)(pedBytes + 0x128) = 0;
+        if (phys->m_ignoredCollisionEntity == this->m_ClimbEntity) {
+            phys->m_ignoredCollisionEntity = 0;
         }
         return true;
     }
@@ -528,8 +527,8 @@ check_finish:
         }
     }
 
-    *(float*)(pedBytes + 0x55c) = heading;
-    *(float*)(pedBytes + 0x558) = heading;
+    ped->m_fAimingRotation = heading;
+    ped->m_fCurrentRotation = heading;
     phys->SetOrientation(0.0f, 0.0f, heading);
     return false;
 }

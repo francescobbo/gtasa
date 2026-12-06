@@ -362,15 +362,15 @@ void Func_567550() {
             i--;
             off -= 0x19c;
             if (!(((unsigned char*)((unsigned char*)pool->flags))[i] & 0x80)) {
-                char* obj = (char*)((char*)pool->objects) + off;
-                if (obj != 0 && obj[0x13c] == 5) {
-                    int base = *(int*)(obj + 0x14);
+                CCutsceneObject* obj = (CCutsceneObject*)((char*)pool->objects + off);
+                if (obj != 0 && obj->m_objectType == 5) {
+                    CMatrixLink* base = obj->m_matrix;
                     if (base == 0) {
-                        printf("Offending object: MI:%d Coors:%f %f %f\n", (int)*(short*)(obj + 0x22),
-                               (double)*(float*)(obj + 4), (double)*(float*)(obj + 8), (double)*(float*)(obj + 12));
+                        printf("Offending object: MI:%d Coors:%f %f %f\n", (int)obj->m_modelIndex,
+                               (double)obj->m_placement.x, (double)obj->m_placement.y, (double)obj->m_placement.z);
                     } else {
-                        printf("Offending object: MI:%d Coors:%f %f %f\n", (int)*(short*)(obj + 0x22),
-                               (double)*(float*)(base + 0x30), (double)*(float*)(base + 0x34), (double)*(float*)(base + 0x38));
+                        printf("Offending object: MI:%d Coors:%f %f %f\n", (int)obj->m_modelIndex,
+                               (double)base->pos.x, (double)base->pos.y, (double)base->pos.z);
                     }
                 }
             }

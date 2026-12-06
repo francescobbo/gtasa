@@ -635,7 +635,7 @@ void Func_41cf00_436(char* v) {
     CVehicle* cv = (CVehicle*)v;
     cv->m_autoPilot.m_nTimeToStartMission = gTimeMs;
 }
-void JoinCarWithRoadSystem(char* v);  // 0x4314d0
+void JoinCarWithRoadSystem(CVehicle* v);// 0x4314d0
 float Func_429a70_41e(char* v);       // 0x429a70 the vehicle's steer limit
 float GetFactor(char v);              // 0x425920
 char* SlowVehicleAtPathNode(char* v); // 0x425790
@@ -1303,10 +1303,10 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     }
                     if (((char*)veh->m_autoPilot.m_TargetEntity) == (char*)FindPlayerVehicle(-1, false))
                         Func_41ce70(v);
-                    CVehicle* e = veh->m_autoPilot.m_TargetEntity;
+                    CEntity* e = veh->m_autoPilot.m_TargetEntity;
                     if (Dist2D_41e(Pos_41e(((char*)e)), Pos_41e(((char*)v))) > (float)Func_41ce30(v)) {
                         veh->m_autoPilot.m_nCarMission = 0xf;
-                        JoinCarWithRoadSystem(((char*)v));
+                        JoinCarWithRoadSystem(v);
                     } else if (((CVehicle*)v)->HasCollidedWith((CEntity*)e) && SpeedMag_41e(v) < 0.04f) {
                         veh->m_autoPilot.m_nTempAction = 3;
                         veh->m_autoPilot.m_nTempActionTime = gTimeMs + 800;
@@ -1328,7 +1328,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                             veh->m_hornTimer = (0);
                         } else
                             veh->m_autoPilot.m_nCarMission = m == 0x3c ? 0x3d : m - 1;
-                        JoinCarWithRoadSystem(((char*)v));
+                        JoinCarWithRoadSystem(v);
                     }
                     break;
                 }
@@ -2117,7 +2117,7 @@ void Func_41ce70(CVehicle* param_1) {
                 return;
             }
         }
-        JoinCarWithRoadSystem((char*)(param_1));
+        JoinCarWithRoadSystem(param_1);
         cv->m_vehicleLowerFlagBytes[1] = cv->m_vehicleLowerFlagBytes[1] & 0x7f;
         *(unsigned short*)((char*)param_1 + 0x3b9) = 0x100; // sic: one 16-bit store over m_nCarDrivingStyle (0) and m_nCarMission (1)
         cVar1 = Func_760870();
@@ -2309,11 +2309,10 @@ char CTaskComplexSequence::Func_41cdd0(int id) {
 // 0x41d740
 // stores ref at +0x41c and registers it with the referenced object; sets +0x428 bit 0x10 from +0x42d bit 2;
 // +0x3d0 is clamped to at least 6
-void Func_41d740(char* v, char* ref) {
-    CVehicle* cv = (CVehicle*)v;
-    cv->m_autoPilot.m_TargetEntity = (CVehicle*)ref;
-    ((CEntity*)ref)->RegisterReference((CEntity**)&cv->m_autoPilot.m_TargetEntity);
-    JoinCarWithRoadSystem(v);
+void Func_41d740(CVehicle* cv, CVehicle* ref) {
+    cv->m_autoPilot.m_TargetEntity = ref;
+    ref->RegisterReference((CEntity**)&cv->m_autoPilot.m_TargetEntity);
+    JoinCarWithRoadSystem(cv);
     cv->m_autoPilot.m_nCarMission = 0xf;
     if (!(cv->m_vehicleLowerFlagBytes[1] & 2))
         cv->m_vehicleFlagBytes[0] |= 0x10;
@@ -2326,11 +2325,10 @@ void Func_41d740(char* v, char* ref) {
 
 // 0x41d7a0
 // same as Func_41d740 but sets +0x3ba to 0x11
-void Func_41d7a0(char* v, char* ref) {
-    CVehicle* cv = (CVehicle*)v;
-    cv->m_autoPilot.m_TargetEntity = (CVehicle*)ref;
-    ((CEntity*)ref)->RegisterReference((CEntity**)&cv->m_autoPilot.m_TargetEntity);
-    JoinCarWithRoadSystem(v);
+void Func_41d7a0(CVehicle* cv, CVehicle* ref) {
+    cv->m_autoPilot.m_TargetEntity = ref;
+    ref->RegisterReference((CEntity**)&cv->m_autoPilot.m_TargetEntity);
+    JoinCarWithRoadSystem(cv);
     cv->m_autoPilot.m_nCarMission = 0x11;
     if (!(cv->m_vehicleLowerFlagBytes[1] & 2))
         cv->m_vehicleFlagBytes[0] |= 0x10;
@@ -2343,11 +2341,10 @@ void Func_41d7a0(char* v, char* ref) {
 
 // 0x41d800
 // same as Func_41d7a0 with +0x3ba = 0x34, plus a float stored truncated to a byte at +0x3de
-void Func_41d800(char* v, char* ref, float f) {
-    CVehicle* cv = (CVehicle*)v;
-    cv->m_autoPilot.m_TargetEntity = (CVehicle*)ref;
-    ((CEntity*)ref)->RegisterReference((CEntity**)&cv->m_autoPilot.m_TargetEntity);
-    JoinCarWithRoadSystem(v);
+void Func_41d800(CVehicle* cv, CVehicle* ref, float f) {
+    cv->m_autoPilot.m_TargetEntity = ref;
+    ref->RegisterReference((CEntity**)&cv->m_autoPilot.m_TargetEntity);
+    JoinCarWithRoadSystem(cv);
     cv->m_autoPilot.m_nCarMission = 0x34;
     if (!(cv->m_vehicleLowerFlagBytes[1] & 2))
         cv->m_vehicleFlagBytes[0] |= 0x10;
@@ -2378,13 +2375,13 @@ int Func_41d940(CVehicle* veh) {
         case 2:
             return 0x22;
         case 3:
-            return (int)((double)*(float*)((char*)veh->m_pHandlingData + 0x88) * gDbl_8a1d30 * gDbl_8a1e08);
+            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * gDbl_8a1d30 * gDbl_8a1e08);
         case 4:
-            return (int)((double)*(float*)((char*)veh->m_pHandlingData + 0x88) * gDbl_8a1d30 * g_8a1f50);
+            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * gDbl_8a1d30 * g_8a1f50);
         case 5:
-            return (int)((double)*(float*)((char*)veh->m_pHandlingData + 0x88) * gDbl_8a1d30 * gDbl_8a1f48);
+            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * gDbl_8a1d30 * gDbl_8a1f48);
         case 6:
-            return (int)((double)*(float*)((char*)veh->m_pHandlingData + 0x88) * gDbl_8a1d30 * gDbl_8a1f40);
+            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * gDbl_8a1d30 * gDbl_8a1f40);
         default:
             return 0;
     }

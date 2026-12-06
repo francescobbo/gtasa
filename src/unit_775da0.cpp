@@ -1,4 +1,6 @@
 #include "Ped.h"
+#include "Vehicle.h"
+#include "PlayerPed.h"
 #include "Maths.h"
 #include "PlayerInfo.h"
 #include "Vector.h"
@@ -129,9 +131,8 @@ void Func_775fd0_534(int index) {
     gCrossHair[index].m_IsActive = 0;
 }
 
-static CVector* EntityPos_776(char* e) {
-    char* m = *(char**)(e + 0x14);
-    return m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
+static CVector* EntityPos_776(CPlaceable* e) {
+    return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
 // renders the weapon targets (lock-on sprites, crosshair rings, two-player edge arrows) and the
 // camera-weapon crosshair with its lock-on
@@ -219,7 +220,7 @@ void RenderWeaponEffects() {
                 d.z = t->m_Pos.z - cm.pos.z;
                 float a1 = atan2f(d.y * cm.at.y + d.x * cm.at.x + d.z * cm.at.z, d.y * cm.right.y + d.x * cm.right.x + d.z * cm.right.z);
                 float s1 = sinf(a1), c1 = cosf(a1);
-                CVector* pp = EntityPos_776((char*)ppi->m_ped);
+                CVector* pp = EntityPos_776(ppi->m_ped);
                 d.x = t->m_Pos.x - pp->x;
                 d.y = t->m_Pos.y - pp->y;
                 d.z = t->m_Pos.z - pp->z;
@@ -326,14 +327,14 @@ void RenderWeaponEffects() {
         DrawSpriteRotated((float)((cross[0] + 1.0f) * gScreenW * 0.5), (float)((cross[1] + 1.0f) * gScreenH * 0.5),
                           100.0f, 10.0f, 10.0f, 0xff, 0x80, 0, 0x80, 0.01f, ang, 0xff);
         CPlayerPed* p0 = gPlayerInfos[0].m_ped;
-        char* veh = *(char**)((char*)p0 + 0x58c);
-        char* who = (char*)gPlayerInfos[1].m_ped;
-        if (veh && *(char**)(veh + 0x460) != (char*)p0)
-            who = (char*)p0;
+        CVehicle* veh = p0->m_pVehicle;
+        CPed* who = gPlayerInfos[1].m_ped;
+        if (veh && veh->m_driver != (CPed*)p0)
+            who = p0;
         void* target = 0;
         if (who) {
-            int type = *(int*)(who + 0x5a0 + (signed char)who[0x718] * 0x1c);
-            CWeaponInfo* info = GetWeaponInfo_7771e0(type, ((CPed*)who)->GetCurrentWeaponSkill());
+            int type = who->m_weapons[who->m_currentWeaponSlot].type;
+            CWeaponInfo* info = GetWeaponInfo_7771e0(type, who->GetCurrentWeaponSkill());
             CVector* wp = EntityPos_776(who);
             float range = info->range;
             target = FindTarget(cross[0], cross[1], range + range, *wp, 0, 0);
@@ -344,7 +345,7 @@ void RenderWeaponEffects() {
         }
         CVector sc;
         float w, h;
-        if (target && CalcScreenCoors(EntityPos_776((char*)target), &sc, &w, &h, 1, 1)) {
+        if (target && CalcScreenCoors(EntityPos_776((CPlaceable*)target), &sc, &w, &h, 1, 1)) {
             float f = (float)(20.0 / h);
             if (f > 1.0f) {
                 w = f * w;
@@ -410,7 +411,7 @@ int FindWeaponType(const char* name) {
 extern double g_8a4008; // 0x8a4008
 // 0x7772e0
 float __fastcall Func_7772e0(CWeaponInfo* info) {
-    int n = (*(int*)&info->field_30) + 2; // sic: 32-bit read over field_30 and field_33
+    int n = info->m_nSkillLevel + 2;
     double d = n;
     double t = info->range * 0.03999999910593033;
     return (float)(d * t);

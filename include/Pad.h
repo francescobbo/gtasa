@@ -52,8 +52,8 @@ public:
     int Func_5519c0();                                                                  // 0x5519c0  (from unit_516ff4.cpp; returns the camera look stick: the body returns an int)
     bool SniperZoomIn();                                                                 // 0x551560 (gta-reversed, by behaviour)
     bool SniperZoomOut();                                                                 // 0x5515b0 (gta-reversed, by behaviour)
-    unsigned short LookAroundLeftRight(void* ped);                                              // 0x551600 (gta-reversed, by behaviour)
-    short LookAroundUpDown(void* ped);                                                       // 0x551700 (gta-reversed, by behaviour)
+    unsigned short LookAroundLeftRight(class CPed* ped);                                             // 0x551600 (gta-reversed, by behaviour)
+    short LookAroundUpDown(class CPed* ped);                                                      // 0x551700 (gta-reversed, by behaviour)
     void StartShake_Train(float x, float y);                                                 // 0x552810 StartShake variant by distance (gta-reversed, by behaviour)
     bool Func_551180();                                                                 // 0x551180
     bool Func_551130();                                                                 // 0x551130 the duck button (not while disabled)
@@ -62,7 +62,7 @@ public:
     bool Func_590250();                                                                 // 0x590250  (from unit_586ad0.cpp)
     bool Func_590270();                                                                 // 0x590270  (from unit_586ad0.cpp)
     bool Func_590290();                                                                 // 0x590290  (from unit_586ad0.cpp)
-    short GetDisplayVitalStats(char* ped);                                                       // 0x5512e0  (from unit_586ad0.cpp) (gta-reversed, by behaviour)
+    short GetDisplayVitalStats(class CPed* ped);                                                      // 0x5512e0  (from unit_586ad0.cpp) (gta-reversed, by behaviour)
     void Clear(bool a, bool b);                                                         // 0x5524d0  (from unit_5d7270.cpp)
     bool SprintJustDown();                                                                 // 0x551220  (from PlayerPed.cpp) (gta-reversed, by behaviour)
     char MeleeAttackJustDown(bool b);                                                           // 0x550db0  (from CarEnterExit.cpp) (gta-reversed, by behaviour)
@@ -137,7 +137,8 @@ public:
     short field_50; // +0x50 (0x4dfb60: the same button in the old state, +0x30 after +0x20)
     short field_52; // +0x52 (read as a short by 0x54faf0 next to field_22; no name by use)
     short field_54; // +0x54 (read as a short by 0x550910; no name by use)
-    char pad_56[8]; // +0x56
+    short field_56; // +0x56 (read as a short by CPlane::ProcessControl; no name by use)
+    char pad_58[6];
     short m_OldRadioTrackSkip; // +0x5e
     union {
 #pragma pack(push, 2) // the union keeps the 0xaa bytes (a dword member would round it up to 0xac)

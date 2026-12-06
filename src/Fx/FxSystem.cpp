@@ -428,7 +428,7 @@ void CFxSystem::Func_4b2270(unsigned int* param_2) {
             if (iVar2 == 0) {
                 iVar2 = (CFxSphere*)0;
             } else {
-                *(unsigned int*)((char*)iVar2 + 0x10) = 0;
+                iVar2->m_plane = 0;
             }
             m_sphere = (CFxSphere*)(intptr_t)((intptr_t)iVar2);
         }
@@ -460,7 +460,7 @@ void CFxSystem::Func_4b22f0() {
             if (iVar3 == 0) {
                 iVar3 = (CFxSphere*)0;
             } else {
-                *(unsigned int*)((char*)iVar3 + 0x10) = 0;
+                iVar3->m_plane = 0;
             }
             m_sphere = (CFxSphere*)(intptr_t)((intptr_t)iVar3);
         }

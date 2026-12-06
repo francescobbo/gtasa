@@ -3,12 +3,14 @@
 // CShotInfo (AddShot = 0x76cee0, Update = 0x76d130; the random table at 0xd150a0 is its ms_afRandTable).
 #include "Vector.h"
 
+class CEntity;
+
 struct CShotInfo {
     int weaponType;  // +0x0
     CVector pos;     // +0x4 (start)
     CVector vel;     // +0x10 (end - start, jittered, normalised, scaled by the weapon's speed)
     float radius;    // +0x1c
-    char* owner;     // +0x20 (the creator)
+    CEntity* owner;  // +0x20 (the creator, gta-reversed m_pCreator)
     float endTime;   // +0x24 (ms)
     char active;     // +0x28
     char flag;       // +0x29

@@ -41,6 +41,7 @@
 #include "Zone.h"
 #include "PedGroup.h"
 #include "PathFind.h"
+#include "PathNode.h"
 #include "ZoneInfo.h"
 #include "PopCycleGroups.h"
 #include "DataGlobalsC.h"
@@ -1450,7 +1451,6 @@ void Func_4494b0() {
 // Drafted functions (25 functions)
 // ============================================================================
 
-extern char* gPathNodes[];                       // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern unsigned char gClockHours_bfd4c7_d;      // 0xbfd4c7
 extern unsigned char gClockMinutes_bfd4c6_d;    // 0xbfd4c6
 extern unsigned char gClockDay_bfd4c3_d;        // 0xbfd4c3
@@ -1500,7 +1500,7 @@ extern double gConst_8a3100_d;     // 0x8a3100
 extern float gConst_8a30fc_d;      // 0x8a30fc
 
 void WorldRemove(void*);                                                   // 0x57c480
-void Func_5bc1d0(int ped, char keepFatMuscle);                                              // 0x5bc1d0
+void Func_5bc1d0(CPed* ped, char keepFatMuscle);                                            // 0x5bc1d0
 void StreamingDisableTimer();                                                        // 0x57a8b0
 float Func_57a4c0(CVector);                                                // 0x57a4c0
 void* RwCameraSetFarClipPlane(int, float);                                             // 0x822ab0
@@ -1520,10 +1520,10 @@ void Func_44d000();                                                        // 0x
 void Func_4a0db0();                                                        // 0x4a0db0
 void WorldAdd(void*);                                                   // 0x57c410
 void Func_5951b0();                                                        // 0x5951b0
-void StreamZonePeds(void*);                                                   // 0x40b0e0
+void StreamZonePeds(CVector*);                                                   // 0x40b0e0
 void Func_578940(char);                                                    // 0x578940
 void Func_740290();                                                        // 0x740290
-void Func_5bc2b0(char* ped);                                                   // 0x5bc2b0
+void Func_5bc2b0(CPed* ped);                                               // 0x5bc2b0
 void Func_724300();                                                        // 0x724300
 void InitRandomOrder(int);                                                     // 0x422900
 int GetRandomOrderItem(int);                                                      // 0x422930
@@ -1560,7 +1560,7 @@ void Remove2ndPlayerIfPresent() {
             ((void(__thiscall*)(void*, int))(*(void***)gPlayerInfos[1].m_ped)[0])((void*)gPlayerInfos[1].m_ped, 1);
         }
         gPlayerInfos[1].m_ped = 0;
-        Func_5bc1d0((int)(intptr_t)gPlayerInfos[0].m_ped, 0);
+        Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
         gPlayerInfos[0].m_ped->field_474 &= 0xe7ffffffu;
     }
     g_9146a8 = 2;
@@ -1716,10 +1716,10 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
     Func_578940(0);
     Func_740290();
     if (*(int*)(*(int*)(ped[0x120] + 4) + 0x24) == 0) {
-        Func_5bc2b0((char*)ped);
+        Func_5bc2b0((CPed*)ped);
     } else {
         ((CClothes*)(intptr_t) * (int*)(ped[0x120] + 4))->Func_5bbec0(0, 0, 0x11); // this = the player data's clothes (+0x4)
-        Func_5bc1d0((int)(intptr_t)ped, 0);
+        Func_5bc1d0((CPed*)ped, 0);
     }
     CAudioZones::Update(1, x, y, z);
     AudioEngine.StopPoliceScanner(1); // the original passes ecx = 0x93c998 (AudioEngine), not gCamera
@@ -2265,12 +2265,12 @@ bool CreateDefendingGroup() {
     if ((short)packed == -1) {
         return false;
     }
-    int nodePtr = (int)(intptr_t)gPathNodes[packed & 0xffff] + (int)(packed >> 16) * 0x1c;
+    CPathNode* nodePtr = gPaths.m_pPathNodes[packed & 0xffff] + (packed >> 16);
     float scale = (float)0.125;
     CVector nodePos;
-    nodePos.x = (float)(int)*(short*)(nodePtr + 8) * scale;
-    nodePos.y = (float)(int)*(short*)(nodePtr + 10) * scale;
-    nodePos.z = (float)(int)*(short*)(nodePtr + 12) * scale;
+    nodePos.x = (float)(int)nodePtr->field_8 * scale;
+    nodePos.y = (float)(int)nodePtr->field_a * scale;
+    nodePos.z = (float)(int)nodePtr->field_c * scale;
 
     CVector playerPos;
     ((CVector*)FindPlayerCoors_560ce0((float*)&playerPos, -1));
@@ -2333,11 +2333,11 @@ bool CreateDefendingGroup() {
     for (int k = 1; k <= 3; k++) {
         unsigned int carNode = 0;
         gPaths.Func_4533f0(&carNode, gAttackPos_9e2654, 0, 1e+02f, 0, 0, k, 0, 1, 0); // this = gPaths (the view had 0x9e7294)
-        int cNodePtr = (int)(intptr_t)gPathNodes[carNode & 0xffff] + (int)(carNode >> 16) * 0x1c;
+        CPathNode* cNodePtr = gPaths.m_pPathNodes[carNode & 0xffff] + (carNode >> 16);
         CVector cPos;
-        cPos.x = (float)(int)*(short*)(cNodePtr + 8) * scale;
-        cPos.y = (float)(int)*(short*)(cNodePtr + 10) * scale;
-        cPos.z = (float)(int)*(short*)(cNodePtr + 12) * scale;
+        cPos.x = (float)(int)cNodePtr->field_8 * scale;
+        cPos.y = (float)(int)cNodePtr->field_a * scale;
+        cPos.z = (float)(int)cNodePtr->field_c * scale;
         CVector p;
         ((CVector*)FindPlayerCoors_560ce0((float*)&p, -1));
         float cdx = p.x - cPos.x;

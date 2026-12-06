@@ -51,7 +51,7 @@ unsigned Func_41cbe0();                                    // 0x41cbe0 the time 
 extern float g_948e1c;                                     // 0x948e1c
 extern float g_8a24c8;                                     // 0x8a24c8
 extern float g_8a1f38;                                     // 0x8a1f38
-void Func_6a4720(CAnimBlendAssociation* anim, char* data); // 0x6a4720
+void Func_6a4720(CAnimBlendAssociation* anim, CTaskSimpleLand* data); // 0x6a4720
 float GetStatModifier(int which);                          // 0x570260
 // the CEventSoundQuiet (RTTI) built on the stack: ctor and dtor only
 CEventGroup* GetEventGlobalGroup();                // 0x4b31c0 the global event group
@@ -902,8 +902,8 @@ CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
 CEntity* Func_624b60(CPed* ped);                                                                                    // 0x624b60 a vehicle touching the ped, or 0
 bool IsVehiclePointerValid(void* veh);                                                                              // 0x71df70
-int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
-extern char g_ca66c0_6a8[];                                                                                         // 0xca66c0 col points
+int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
+extern CColPoint g_ca66c0_6a8[];                                                                                       // 0xca66c0 col points
 extern float gTimeStep;                                                                                             // 0xc0fd50 time step
 extern float g_8a2444;                                                                                              // 0x8a2444 1000
 void* FirstAssocWithFlag(void* clump, int flags);                                                                   // 0x4e09a0 first anim association with the flags
@@ -1797,7 +1797,7 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         int ret = 0; // 0 keep scanning, 1 return 1, 2 return the entity
-        if (ProcessColModels_417140(ped->m_matrix, base, e->m_matrix, e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
+        if (ProcessColModels_417140(ped->m_matrix, base, e->m_matrix, (CColModel*)e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
             if (wantC || wantA) {
                 ret = 2;
             } else {
@@ -1860,7 +1860,7 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
                         // the same contact once more with the probe moved to the contact point (ca6cd0)
                         g_ca6d10.Func_5b1e10(ped->m_matrix);
                         g_ca6d10.SetTranslationFromVector(&cp->point);
-                        if (ProcessColModels_417140(&g_ca6d10, &gColModel_ca6cd0, e->GetMatrix(), e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
+                        if (ProcessColModels_417140(&g_ca6d10, &gColModel_ca6cd0, e->GetMatrix(), (CColModel*)e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
                             n = cp->normal;
                             if (n.x > 0.05f || n.x < -0.05f || n.y > 0.05f || n.y < -0.05f) {
                                 CVector* pp = ped->GetPosition();

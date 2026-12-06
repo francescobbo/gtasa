@@ -1,5 +1,6 @@
 // units.txt row 0x4ab5d0-0x4af03d: FxInfo_c family ctors and Load slots.
 #include "FxInfo.h"
+#include "ColPoint.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -8,7 +9,7 @@ float RwV3dLength(const CVector* v);                                       // 0x
 void RwMatrixUpdate_8260c0(float* m);                                      // 0x8260c0 (RenderWare)
 void ClosestPointOnLine(CVector* out, CVector* a, CVector* b, CVector* p); // 0x4ab500 (unit_4ab0fb)
 class CEntity;
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool seeThrough, int* poly); // 0x5807f0 vertical line test
 extern CVector* gFxWindDir_b1267c;                                                           // 0xb1267c the effects manager's wind direction
 extern float* gFxWindStrength_b12680;                                                        // 0xb12680 and strength
@@ -916,12 +917,12 @@ void FxInfoGroundCollide_c::GetValue(float time, float sysTime, float dt, float 
     sysTime = FX_T();
     FxMovementInfo* m = (FxMovementInfo*)out;
     CVector start = m->m_pos;
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* hit;
-    if (!ProcessVerticalLine(&start, start.z - m->m_vel.z, colPoint, &hit, true, false, false, false, false, false, 0))
+    if (!ProcessVerticalLine(&start, start.z - m->m_vel.z, &colPoint, &hit, true, false, false, false, false, false, 0))
         return;
-    float groundZ = *(float*)(colPoint + 0x8);
-    CVector n = *(CVector*)(colPoint + 0x10);
+    float groundZ = colPoint.point.z;
+    CVector n = colPoint.normal;
     if (start.z < groundZ || !(m->m_pos.z < groundZ))
         return;
     m_data.GetVal(v, sysTime);

@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "AEAudioUtility.h"
 #include "AEAudioPlatform.h"
 #include "AEWeatherAudioState.h"
@@ -13,6 +14,8 @@
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Physical.h"
+#include "PlayerPed.h"
+#include "Vehicle.h"
 #include <math.h>
 #include "Cam.h"
 #include "VecMag.h"
@@ -178,14 +181,14 @@ void CAEWeatherAudioEntity::Func_510a00() {
 // ---- 0x511160 and its helpers
 class CEntity;
 int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
-bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o,
+bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o,
                         bool d, bool a9, bool a10, bool a11); // 0x584a90
 static inline CVector* CamPos_511() {
     CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
 }
 static inline CVector* EntPos_511(CPlayerPed* e) {
-    return *(char**)((char*)e + 0x14) ? (CVector*)(*(char**)((char*)e + 0x14) + 0x30) : (CVector*)((char*)e + 4);
+    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 
 // the wind past an obstacle on one side (a line from the camera point sideways): louder and faster with the
@@ -195,14 +198,14 @@ static void WindSide_511(CAESound* snd, float base, CVector P, CVector F, float 
     CEntity* hit = 0;
     CVector start = {P.x + F.x * side, P.y + F.y * side, P.z + F.z * side};
     CVector end = {P.x + F.x * 4.0f * side, P.y + F.y * 4.0f * side, P.z + F.z * 4.0f * side};
-    float colPoint[0x2c / 4];
-    ProcessLineOfSight(&start, &end, colPoint, &hit, 1, 1, 0, 1, 1, 0, 0, 0);
+    CColPoint colPoint;
+    ProcessLineOfSight(&start, &end, &colPoint, &hit, 1, 1, 0, 1, 1, 0, 0, 0);
     if (hit && hit != *lastHit && fabsf(CamPos_511()->z - P.z) < 6.0f) {
         CVector v1 = {0.0f, 0.0f, 0.0f}, v2 = {0.0f, 0.0f, 0.0f};
         CPed* ped = (CPed*)(FindPlayerPed(-1));
-        char* veh;
-        if (((char*)ped) && (*(unsigned*)(((char*)ped) + 0x46c) & 0x100) && (veh = *(char**)(((char*)ped) + 0x58c)) != 0 && *(int*)(veh + 0x590) == 10)
-            v1 = *(CVector*)(veh + 0x44);
+        CVehicle* veh;
+        if (((char*)ped) && (ped->m_nPedFlags & 0x100) && (veh = ped->m_pVehicle) != 0 && veh->m_nVehicleType == 10)
+            v1 = veh->m_vecMoveSpeed;
         if (((CEntity*)hit)->IsPhysical())
             v2 = ((CPhysical*)hit)->m_vecMoveSpeed;
         CVector R;
@@ -215,7 +218,7 @@ static void WindSide_511(CAESound* snd, float base, CVector P, CVector F, float 
         if (0.35f < m) {
             float k = (float)((m - 0.35) / 0.95);
             CVector Q = {F.x + P.x, P.y + F.y, F.z + P.z}; // sic: P + F on both sides
-            CVector diff = {Q.x - colPoint[0], Q.y - colPoint[1], Q.z - colPoint[2]};
+            CVector diff = {Q.x - colPoint.point.x, Q.y - colPoint.point.y, Q.z - colPoint.point.z};
             float s = (float)(1.0 - ((CVector*)&diff)->Magnitude() / 6.0) * k;
             add = (float)(log10f(s) * 20.0 + 30.0);
             speed = (float)(k * 1.75 + 1.75);

@@ -9,6 +9,7 @@
 #include "ColModel.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Object.h"
+#include "ObjectInfo.h"
 #include "Ped.h"
 #include "Vehicle.h"
 
@@ -50,10 +51,10 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     CVector n = *normal;
     CEntity* o = obj;
     float scale = (float)(this->Func_63bfa0(ped) * g_8a17c8);
-    if (((unsigned char*)o)[0x144] < 200 && !(((unsigned char*)o)[0x40] & 4) && !(g_8b84c0 <= *(float*)((char*)((CObject*)obj)->m_objectData + 0x18))) {
+    if (((unsigned char*)o)[0x144] < 200 && !(((unsigned char*)o)[0x40] & 4) && !(g_8b84c0 <= ((CObject*)obj)->m_objectData->colDamageMultiplier)) {
         unsigned flags = obj->m_flags;
         CObjectInfo* ci = ((CObject*)obj)->m_objectData;
-        if (((flags & 4) || (flags & 0x40000)) && !(0.0f < *(float*)((char*)ci + 0x14))) {
+        if (((flags & 4) || (flags & 0x40000)) && !(0.0f < ci->uprootLimit)) {
             typedef void(__thiscall * VFn)(void*, int);
             ((VFn)(*(void***)obj)[4])(obj, 0);
             Func_5537f0(obj);
@@ -61,7 +62,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
         flags = obj->m_flags;
         if (!(flags & 4) && !(flags & 0x40000)) {
             float k = (((unsigned char*)o)[0x40] & 0x80) ? g_8a2408 : g_8a22c0;
-            CVector* pb = obj->m_matrix ? &obj->m_matrix->pos : (CVector*)((char*)obj + 4);
+            CVector* pb = obj->m_matrix ? &obj->m_matrix->pos : obj->m_placement.GetPos();
             Func_553b20(obj, (float)(k * n.x), (float)(k * n.y), (float)(k * n.z),
                         pos->x - pb->x, pos->y - pb->y, pos->z - pb->z, 1);
         }
@@ -112,7 +113,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
         }
         GetBonePosition(target, &origin, 3, 0);
         if (Func_5fbea0(target)) {
-            CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)((char*)ped_c + 0x4);
+            CVector* p = ped->m_matrix ? &ped->m_matrix->pos : ped_c->m_placement.GetPos();
             if (p->z - (float)g_8a1fc0 > 0.0f) { // unsure: sign test on the ped's z
                 if (!(((CPed*)target)->m_nPedFlags & 0x4000000)) return false;
                 reachHi = (float)(reachHi - g_8a2238);

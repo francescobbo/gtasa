@@ -20,6 +20,7 @@
 #include "Transmission.h"
 #include "Camera.h"
 #include "EventGroup.h"
+#include "PedIntelligence.h"
 
 #include "Matrix.h"
 #include "ColModel.h"
@@ -37,7 +38,7 @@
 #include "DataGlobals.h"
 
 class CEntity;
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);        // 0x5b3220
 // the bike put on the ground: vertical line tests (5 above to 5 below) under its front (col max y) and
@@ -54,16 +55,16 @@ void CBike::PlaceOnRoadProperly() {
     float* pos = m ? &m->pos.x : &b->m_placement.x;
     float rx = pos[0] - fwd.x * rear, ry = pos[1] - fwd.y * rear;
     float fx = pos[0] + fwd.x * front, fy = pos[1] + fwd.y * front;
-    char col[0x2c];
+    CColPoint col;
     CEntity* hit;
     CVector p;
     float fz, rz;
     p.x = fx;
     p.y = fy;
     p.z = pos[2] + 5.0f;
-    if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
-        fz = *(float*)(col + 8);
-        this->m_FrontCollPoly.lighting = *(unsigned char*)(col + 0x25);
+    if (ProcessVerticalLine(&p, pos[2] - 5.0f, &col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
+        fz = col.point.z;
+        this->m_FrontCollPoly.lighting = col.field_24[1];
         this->m_pEntityWeAreOn = hit;
         unsigned hf = hit->m_flags;
         b->m_flags ^= (b->m_flags ^ hf) & 0x40000000;
@@ -74,9 +75,9 @@ void CBike::PlaceOnRoadProperly() {
     p.x = rx;
     p.y = ry;
     p.z = pos[2] + 5.0f;
-    if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
-        rz = *(float*)(col + 8);
-        this->m_RearCollPoly.lighting = *(unsigned char*)(col + 0x25);
+    if (ProcessVerticalLine(&p, pos[2] - 5.0f, &col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
+        rz = col.point.z;
+        this->m_RearCollPoly.lighting = col.field_24[1];
         this->m_pEntityWeAreOn = hit;
         unsigned hf = hit->m_flags;
         b->m_flags ^= (b->m_flags ^ hf) & 0x40000000;
@@ -185,10 +186,10 @@ void CBike::Render() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)previous);
 }
 
-int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char* points,
-                            char* linePoints, float* lineDists, bool split); // 0x417140
+int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points,
+                            CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 extern unsigned gBikeRiderCollisionInit_ca8890;                              // 0xca8890
-extern char gBikeRiderCollisionPoints_ca8310[32][0x2c];                      // 0xca8310
+extern CColPoint gBikeRiderCollisionPoints_ca8310[32];                       // 0xca8310
 
 // 0x6ecb00
 int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
@@ -207,15 +208,15 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
         other->AllocateMatrix();
         other->m_placement.UpdateMatrix(other->m_matrix);
     }
-    char* otherCol = other->GetColModel();
-    char* wheelPoints = (char*)m_wheelColPoints;
-    int count = ProcessColModels_417140(m_matrix, ((char*)col), other->m_matrix, otherCol, ((char*)points),
+    CColModel* otherCol = (CColModel*)other->GetColModel();
+    CColPoint* wheelPoints = m_wheelColPoints;
+    int count = ProcessColModels_417140(m_matrix, col, other->m_matrix, otherCol, points,
                                         wheelPoints, ratios, false);
     CPed* rider = this->m_driver;
     if (rider && m_nTestPedCollision) {
-        char* riderCol = rider->GetColModel();
+        CColModel* riderCol = (CColModel*)rider->GetColModel();
         gBikeRiderCollisionInit_ca8890 |= 1;
-        if (!(*(char**)(riderCol + 0x2c))[6]) {
+        if (!riderCol->m_pColData->field_6) {
             CMatrix riderMatrix(*m_matrix);
             CBaseModelInfo* model = gModelInfos[m_modelIndex];
             CVector* dummy = *(CVector**)((char*)model + 0x5c);
@@ -228,15 +229,15 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
                 other->AllocateMatrix();
                 other->m_placement.UpdateMatrix(other->m_matrix);
             }
-            int hits = ProcessColModels_417140(&riderMatrix, rider->GetColModel(), other->m_matrix,
-                                               other->GetColModel(), &gBikeRiderCollisionPoints_ca8310[0][0], 0, 0, false);
+            int hits = ProcessColModels_417140(&riderMatrix, (CColModel*)rider->GetColModel(), other->m_matrix,
+                                               (CColModel*)other->GetColModel(), gBikeRiderCollisionPoints_ca8310, 0, 0, false);
             if (hits > 0 && m_nTestPedCollision == 1)
                 m_nTestPedCollision = 0;
             else {
                 for (int i = 0; i < hits && count < 31; ++i) {
-                    char* hit = gBikeRiderCollisionPoints_ca8310[i];
-                    if (hit[0x21]) {
-                        ((CColPoint*)((char*)points + count * 0x2c))->Assign((CColPoint*)hit);
+                    CColPoint* hit = &gBikeRiderCollisionPoints_ca8310[i];
+                    if (hit->field_21) {
+                        points[count].Assign(hit);
                         ++count;
                     }
                 }
@@ -252,17 +253,17 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
             if (!(ratios[wheel] < 1.0f && ratios[wheel] < previous[wheel]))
                 continue;
             ++wheelHits;
-            char* point = wheelPoints + wheel * 0x2c;
-            ((unsigned char*)&field_574)[wheel] = point[0x25];
+            CColPoint* point = &wheelPoints[wheel];
+            ((unsigned char*)&field_574)[wheel] = point->field_24[1];
             if (otherType == 2 || otherType == 4) {
                 CEntity** contact = &m_aGroundPhysicalPtrs[wheel];
                 *contact = other;
                 other->RegisterReference((CEntity**)contact);
-                m_contactOffsets[wheel] = *(CVector*)point - *other->GetPosition();
+                m_contactOffsets[wheel] = point->point - *other->GetPosition();
                 if (otherType == 2)
                     ((unsigned char*)&field_574)[wheel] = ((char*)other)[0x574 + wheel];
             }
-            m_nContactSurface = point[0x23];
+            m_nContactSurface = point->surfaceB;
             if (otherType == 1) {
                 this->m_pEntityWeAreOn = other;
                 m_flags = (m_flags & ~0xc0000000) | (other->m_flags & 0xc0000000);
@@ -751,10 +752,10 @@ bool CBike::BurstTyre(int a0, int a1) {
         // draft: the sqrt test and the wheel 0 / wheel 1 bodies below are the original's, not checked
         if (wheel == 0) {
             CEventKnockOffBike ev(this, &m_vecMoveSpeed, (CVector*)m_collisionNormal, 0.0f, 0.0f, 0x31, 0, 0, 0, true, false);
-            ((CEventGroup*)((char*)m_driver->m_intelligence + 0x68))->Add((CEvent*)&ev, false);
+            m_driver->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
             if (m_passengers[0] != 0) {
                 CEventKnockOffBike ev2(this, &m_vecMoveSpeed, (CVector*)m_collisionNormal, 0.0f, 0.0f, 0x31, 0, 0, 0, false, false);
-                ((CEventGroup*)((char*)m_passengers[0]->m_intelligence + 0x68))->Add((CEvent*)&ev2, false);
+                m_passengers[0]->m_intelligence->GetEventGroup()->Add((CEvent*)&ev2, false);
             }
             return result;
         }

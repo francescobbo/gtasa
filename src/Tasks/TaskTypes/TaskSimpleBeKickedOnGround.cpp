@@ -2,6 +2,8 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "AnimManager.h"
+#include "Ped.h"
+#include "AnimBlendClumpData.h"
 #include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
 
@@ -52,7 +54,7 @@ unsigned int RwV3dTransformPoints(unsigned int, unsigned int, unsigned int, unsi
 
 // 0x63f950
 void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
-    int param_2 = (intptr_t)param_2_;
+    CPed* param_2 = (CPed*)param_2_;
     int param_1 = (intptr_t)this;
     unsigned short* puVar1;
     unsigned char bVar2;
@@ -70,8 +72,8 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
         this->field_8 = 1;
         return;
     }
-    puVar3 = FirstAssocWithFlag((int)(*(int*)(param_2 + 0x18)), (unsigned short)(0x800));
-    piVar4 = (int*)CAnimManager::BlendAnimation((void*)(intptr_t)(*(int*)(param_2 + 0x18)),(int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int*)0x0) & 3) + 0x24), (float)(g_8a251c));
+    puVar3 = FirstAssocWithFlag((int)(intptr_t)param_2->m_rwObject, (unsigned short)(0x800));
+    piVar4 = (int*)CAnimManager::BlendAnimation(param_2->m_rwObject,(int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int*)0x0) & 3) + 0x24), (float)(g_8a251c));
     this->m_Anim = (CAnimBlendAssociation*)piVar4;
     this->m_Anim->SetCurrentTime((float)(0.0));
     this->m_Anim->flags = this->m_Anim->flags | 1;
@@ -81,8 +83,8 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
         local_10 = 0;
         local_c = 0;
         local_8 = 0;
-        uVar5 = GetAnimHierarchyFromSkinClump((unsigned int)(*(unsigned int*)(param_2 + 0x18)));
-        iVar6 = RpHAnimIDGetIndex((int)(uVar5), (int)(*(unsigned int*)(*(int*)(param_2 + 0x490) + 0x14)));
+        uVar5 = GetAnimHierarchyFromSkinClump((unsigned int)(intptr_t)param_2->m_rwObject);
+        iVar6 = RpHAnimIDGetIndex((int)(uVar5), (int)param_2->m_apBones[2]->nodeId);
         iVar7 = RpHAnimHierarchyGetMatrixArray((int)(uVar5));
         RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
     }

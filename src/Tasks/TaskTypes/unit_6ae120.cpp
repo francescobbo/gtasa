@@ -487,7 +487,7 @@ void* CTaskComplexWaitForPed::ControlSubTask(void* p) {
     if (!m_WaitForPed->IsAlive()) {
         CEventDeadPed ev(m_WaitForPed, 0, gTimeMs);
         ev.field_e = 600;
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
+        ped->m_intelligence->GetEventGroup()->Add(&ev, false);
         return 0;
     }
     if (field_24) {
@@ -558,7 +558,7 @@ bool CTaskComplexBeInCouple::MakeAbortable(void* a, int b, void* c) {
         char saved = ((char*)eb)[0xc];
         ((char*)eb)[0xc] = 0;
         if (e->GetEventType() == 9 || e->GetEventType() == 0x1f || e->GetEventType() == 0xf)
-            ((CEventGroup*)((char*)((CPed*)m_Partner)->m_intelligence + 0x68))->Add(e, false);
+            ((CPed*)m_Partner)->m_intelligence->GetEventGroup()->Add(e, false);
         ((char*)eb)[0xc] = saved;
     }
     AbortArmIK((CPed*)a);

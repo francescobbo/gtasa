@@ -4,6 +4,7 @@
 #include "Pad.h"
 #include "ScriptParam.h"
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "PedScriptedTaskRecord.h"
 #include "WaitingForBrain.h"
 #include "RdataConsts.h"
@@ -161,13 +162,13 @@ int CTaskComplexClimb::GetTaskType() { return 267; }
 
 // an object (type 4) whose atomic model is a glass model (part flags 0x2000 / 0x2800)
 // 0x46f6c0
-bool IsGlassModel(char* e) {
-    if ((e[0x36] & 7) != 4)
+bool IsGlassModel(CEntity* e) {
+    if ((e->m_typeStatus & 7) != 4)
         return false;
-    char* a = (char*)gModelInfos[*(short*)(e + 0x22)]->AsAtomicModelInfoPtr();
+    CBaseModelInfo* a = (CBaseModelInfo*)gModelInfos[e->m_modelIndex]->AsAtomicModelInfoPtr();
     if (!a)
         return false;
-    return (*(short*)(a + 0x12) & 0x7800) == 0x2000 || (*(short*)(a + 0x12) & 0x7800) == 0x2800;
+    return ((short)a->m_nFlags & 0x7800) == 0x2000 || ((short)a->m_nFlags & 0x7800) == 0x2800;
 }
 
 // 0x46f720
@@ -365,30 +366,30 @@ void CBrains::AddNewStreamedScriptBrainForCodeUse(short id, const char* name, ch
 // gWaitingEntities (0xabf020) is declared in include/WaitingForBrain.h
 // queues the entity for its brain unless it is already queued (first free slot)
 // 0x46fbc0
-void AddToWaitingForBrain(char* e, short brain) {
+void AddToWaitingForBrain(CEntity* e, short brain) {
     short fr = -1;
     for (short i = 0; i < 0x96; i++) {
         if (!gWaitingEntities[i].entity)
             fr = i;
-        else if ((char*)gWaitingEntities[i].entity == e)
+        else if (gWaitingEntities[i].entity == e)
             return;
     }
     if (fr >= 0) {
-        gWaitingEntities[fr].entity = (CEntity*)e;
-        ((CEntity*)e)->RegisterReference(&gWaitingEntities[fr].entity);
+        gWaitingEntities[fr].entity = e;
+        e->RegisterReference(&gWaitingEntities[fr].entity);
         gWaitingEntities[fr].brain = brain;
     }
 }
 
 // drops the entity from the brain waiting list (entries for that brain)
 // 0x46fc20
-void RemoveFromWaitingForBrain(char* e, short brain) {
+void RemoveFromWaitingForBrain(CEntity* e, short brain) {
     CWaitingForBrain* p = gWaitingEntities;
     for (int n = 0x96; n != 0; n--, p++) {
         CEntity* ent = p->entity;
-        if ((char*)ent == e && p->brain == brain) {
+        if (ent == e && p->brain == brain) {
             if (ent)
-                ((CEntity*)ent)->CleanUpOldReference(&p->entity);
+                ent->CleanUpOldReference(&p->entity);
             p->entity = 0;
             p->brain = -1;
         }
@@ -699,11 +700,11 @@ char CBrains::HasAttractorScriptBrainWithThisNameLoaded(const char* name) {
 }
 
 extern CStreamedScripts gStreamedScripts; // 0xabf4d0
-void RemoveFromWaitingForBrain(char* e, short brain); // 0x46fc20
+void RemoveFromWaitingForBrain(CEntity* e, short brain); // 0x46fc20
 // starts the brain's streamed script for the entity: the script gets the brain type (+0xc9) and the entity
 // handle (+0x3c; type 5 also b at +0x40); peds lose their pending brain, objects get mode 3 at +0x140
 // 0x4706b0
-void CBrains::StartNewStreamedScriptBrain(unsigned char brain, char* e, bool b) {
+void CBrains::StartNewStreamedScriptBrain(unsigned char brain, CEntity* e, bool b) {
     tScriptForBrains* r = &m_aScriptForBrains[brain];
     char* s = gStreamedScripts.StartNewStreamedScript(r->m_StreamedScriptIndex);
     s[0xc9] = r->m_TypeOfBrain;
@@ -711,29 +712,30 @@ void CBrains::StartNewStreamedScriptBrain(unsigned char brain, char* e, bool b) 
         case 0:
         case 3:
         case 5: {
-            int i = (int)(e - ((char*)gPedPool->objects)) / 0x7c4;
+            CPed* ped = (CPed*)e;
+            int i = (int)((char*)e - ((char*)gPedPool->objects)) / 0x7c4;
             *(unsigned*)(s + 0x3c) = ((unsigned char*)gPedPool->flags)[i] + i * 0x100;
-            *(unsigned*)(e + 0x474) |= 0x800000;
+            ped->field_474 |= 0x800000;
             if (r->m_TypeOfBrain == 5)
                 *(unsigned*)(s + 0x40) = (unsigned char)b;
-            *(unsigned*)(e + 0x474) &= 0xfeffffff;
-            RemoveFromWaitingForBrain(e, *(short*)(e + 0x794));
-            *(short*)(e + 0x794) = -1;
+            ped->field_474 &= 0xfeffffff;
+            RemoveFromWaitingForBrain(e, ped->field_794);
+            ped->field_794 = -1;
             return;
         }
         case 1:
         case 4: {
-            int i = (int)(e - ((char*)gObjectPool->objects)) / 0x19c;
+            int i = (int)((char*)e - ((char*)gObjectPool->objects)) / 0x19c;
             *(unsigned*)(s + 0x3c) = ((unsigned char*)gObjectPool->flags)[i] + i * 0x100;
-            *(unsigned*)(e + 0x140) |= 0x300000;
+            ((CObject*)e)->m_objectFlags |= 0x300000;
             return;
         }
     }
 }
 
 // 0x4707c0
-void CBrains::StartAttractorScriptBrainWithThisName(const char* name, char* ped, bool b) {
-    if ((*(unsigned*)(ped + 0x474) & 0x1800000) == 0) {
+void CBrains::StartAttractorScriptBrainWithThisName(const char* name, CPed* ped, bool b) {
+    if ((ped->field_474 & 0x1800000) == 0) {
         short index = GetIndexOfScriptBrainWithThisName(name, 5);
         if (index >= 0)
             StartNewStreamedScriptBrain(index, ped, b);
@@ -742,12 +744,12 @@ void CBrains::StartAttractorScriptBrainWithThisName(const char* name, char* ped,
 
 // the object's brain (+0x168) is of type 1 and the player is within its radius (+8 of the brain record)
 // 0x470800
-bool CBrains::IsObjectWithinBrainActivationRange(char* e, CVector* player) {
-    int idx = (short)*(unsigned short*)(e + 0x168);
+bool CBrains::IsObjectWithinBrainActivationRange(CObject* e, CVector* player) {
+    int idx = e->m_brainIndex;
     tScriptForBrains* r = &m_aScriptForBrains[idx];
     if (r->m_TypeOfBrain != 1)
         return false;
-    CVector* p = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+    CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     CVector pv = *p;
     float dx = player->x - pv.x, dy = player->y - pv.y, dz = player->z - pv.z;
     float sum = dx * dx + dy * dy + dz * dz;
@@ -787,7 +789,7 @@ void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
 int Func_706190(int veh, unsigned char b);               // 0x706190
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 int GetScriptedTaskStatus(int ped, int a1);                        // 0x625070
-unsigned int Func_4a35e0(float* pos);                    // 0x4a35e0
+class CEntity* Func_4a35e0(float* pos);                  // 0x4a35e0
 // declarations for commands 0x7a7-0x7cd (part 2)
 extern float g_8a1f80_p2;                                                                        // 0x8a1f80
 extern float g_8badfc_p2;                                                                        // 0x8badfc
@@ -958,29 +960,29 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x7ab: { // vehicle (handle, -1: none) +0x4c4 equals vehicle 2 (or is set when 2 is none; vehicle 1 none: 2 +0x4c8 set)
             CollectParameters(2);
-            char* a = gScriptParams[0].iParam == -1 ? 0 : (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            char* b = gScriptParams[1].iParam == -1 ? 0 : (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam);
+            CVehicle* a = gScriptParams[0].iParam == -1 ? 0 : gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CVehicle* b = gScriptParams[1].iParam == -1 ? 0 : gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             char f = 0;
             if (a) {
                 if (b)
-                    f = *(char**)(a + 0x4c4) == b;
+                    f = a->m_pTowingVehicle == b;
                 else
-                    f = *(int*)(a + 0x4c4) != 0;
+                    f = a->m_pTowingVehicle != 0;
             } else
-                f = *(int*)(b + 0x4c8) != 0; // sic: no null check
+                f = b->m_pVehicleBeingTowed != 0; // sic: no null check
             UpdateCompareFlag(f);
             return 0;
         }
         case 0x7ac: { // vehicle (handle, -1: none): virtual +0xf8, else that of vehicle 2's +0x4c8
             CollectParameters(2);
-            char* a = gScriptParams[0].iParam == -1 ? 0 : (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            char* b = gScriptParams[1].iParam == -1 ? 0 : (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam);
+            CVehicle* a = gScriptParams[0].iParam == -1 ? 0 : gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CVehicle* b = gScriptParams[1].iParam == -1 ? 0 : gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             if (a) {
-                ((VoidThis_p2)(*(char***)a)[0xf8 / 4])(a);
+                ((void(__thiscall*)(CVehicle*))(*(void***)a)[0xf8 / 4])(a);
             } else {
-                char* t = *(char**)(b + 0x4c8); // sic: no null check
+                CVehicle* t = b->m_pVehicleBeingTowed; // sic: no null check
                 if (t)
-                    ((VoidThis_p2)(*(char***)t)[0xf8 / 4])(t);
+                    ((void(__thiscall*)(CVehicle*))(*(void***)t)[0xf8 / 4])(t);
             }
             return 0;
         }
@@ -1082,8 +1084,8 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x771: { // model info (index), when its virtual +0x10 is 6 and +0x24 is set: byte +0x31 = param
             CollectParameters(2);
             CBaseModelInfo* mi = gModelInfos[gScriptParams[0].iParam];
-            if (mi && ((CharThis_h0)(*(char***)mi)[4])(((char*)mi)) == 6 && *(int*)((char*)mi + 0x24))
-                ((char*)mi)[0x31] = (char)gScriptParams[1].iParam;
+            if (mi && ((CharThis_h0)(*(char***)mi)[4])(((char*)mi)) == 6 && ((CVehicleModelInfo*)mi)->m_pPlateMaterial) // type 6: a vehicle
+                ((CVehicleModelInfo*)mi)->m_nPlateType = (char)gScriptParams[1].iParam;
             return 0;
         }
         case 0x772: { // task seek entity 0x46fc70 (ped, vehicle, time, radius; time < 0: 50 s)
@@ -1260,12 +1262,12 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             pos[0] = gScriptParams[0].fParam;
             pos[1] = gScriptParams[1].fParam;
             pos[2] = gScriptParams[2].fParam;
-            char* e = (char*)Func_4a35e0(pos);
+            CEntity* e = Func_4a35e0(pos);
             if (e) {
-                int* m = *(char**)(e + 0x14) ? (int*)(*(char**)(e + 0x14) + 0x30) : (int*)(e + 4);
-                gScriptParams[0].iParam = m[0];
-                gScriptParams[1].iParam = m[1];
-                gScriptParams[2].iParam = m[2];
+                CVector* m = e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
+                gScriptParams[0].fParam = m->x;
+                gScriptParams[1].fParam = m->y;
+                gScriptParams[2].fParam = m->z;
             } else {
                 gScriptParams[0].fParam = gScriptParams[1].fParam = gScriptParams[2].fParam = -4000.0f;
             }

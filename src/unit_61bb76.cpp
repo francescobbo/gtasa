@@ -1,6 +1,7 @@
 #define CEVENT_DTOR_OUT_OF_LINE // the original calls the CEvent dtor (0x4b3770) from these
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) in CEventEscalator::Clone
 #include "Ped.h"
+#include "ColPoint.h"
 #include "Maths.h"
 #include "PedGroup.h"
 #include "RdataConsts.h"
@@ -1137,7 +1138,7 @@ void CDecisionMaker::AddDecisionResponse(int event, int task, const float* probs
 
 class CEvent;
 // ---- the stuck check (0x61f030)
-bool ProcessVerticalLine(CVector* pos, float zMin, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
+bool ProcessVerticalLine(CVector* pos, float zMin, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);                                           // 0x583820
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                                                                  // 0x54cae0
 float LimitAngle(float a);                                                                                                                         // 0x54ca40
@@ -1199,11 +1200,11 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
             CVector up = *p;
             up.z = up.z + 1.0f;
             float zMin = Pos_61f(ped)->z - 1.0f;
-            char cp[0x2c];
+            CColPoint cp;
             CEntity* hit;
-            if (!ProcessVerticalLine(&up, zMin, cp, &hit, 1, 1, 0, 1, 0, 0, 0))
+            if (!ProcessVerticalLine(&up, zMin, &cp, &hit, 1, 1, 0, 1, 0, 0, 0))
                 goto done;
-            float gz = *(float*)(cp + 8);
+            float gz = cp.point.z;
             if ((ped->field_470 & 0x200000) && !(Pos_61f(ped)->z > gz + 1.0)) {
                 ped->m_nPedFlags |= 1;
                 *(int*)&count = 0;
@@ -1230,7 +1231,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
         if (surf != 1)
             goto done;
         {
-            CEntity* on = ((CEntity*)(intptr_t)ped->m_collidedEntities[0]);
+            CEntity* on = ped->m_collidedEntities[0];
             if (!on || on->m_type != 1)
                 goto done;
             float st2 = 0.01 > ts ? 0.01f : ts;
@@ -1243,7 +1244,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
             side.y = delta.x;
             side.z = 1.0f;
             side.Normalise();
-            char cp1[0x2c], cp2[0x2c];
+            CColPoint cp1, cp2;
             CEntity* hit;
             CVector* p = Pos_61f(ped);
             CVector probe;
@@ -1251,26 +1252,26 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
             probe.y = p->y + side.y;
             probe.z = p->z + side.z;
             float z1 = 5001.0f;
-            if (ProcessVerticalLine(&probe, -20.0f, cp1, &hit, 1, 0, 0, 0, 0, 0, 0)) {
+            if (ProcessVerticalLine(&probe, -20.0f, &cp1, &hit, 1, 0, 0, 0, 0, 0, 0)) {
                 p = Pos_61f(ped);
                 probe.x = side.x + p->x;
                 probe.y = p->y + side.y;
                 probe.z = p->z + side.z;
                 if (IsLineOfSightClear(Pos_61f(ped), &probe, 1, 1, 0, 1, 0, 0, 0))
-                    z1 = *(float*)(cp1 + 8);
+                    z1 = cp1.point.z;
             }
             p = Pos_61f(ped);
             probe.x = p->x - side.x;
             probe.y = p->y - side.y;
             probe.z = p->z - side.z;
             float z2 = 5002.0f;
-            if (ProcessVerticalLine(&probe, -20.0f, cp2, &hit, 1, 0, 0, 0, 0, 0, 0)) {
+            if (ProcessVerticalLine(&probe, -20.0f, &cp2, &hit, 1, 0, 0, 0, 0, 0, 0)) {
                 p = Pos_61f(ped);
                 probe.x = p->x - side.x;
                 probe.y = p->y - side.y;
                 probe.z = p->z - side.z;
                 if (IsLineOfSightClear(Pos_61f(ped), &probe, 1, 1, 0, 1, 0, 0, 0))
-                    z2 = *(float*)(cp2 + 8);
+                    z2 = cp2.point.z;
             }
             short side_ = 0;
             if (z1 > 5000.0f && z2 > 5000.0f) {
@@ -1284,7 +1285,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
                 if (side_ > 0 && !(ped->field_470 & 0x200000)) {
                     CEntity* gnd = (ped->m_collisionEntity);
                     if (!(0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_collisionNormal[2])) {
-                        ((CPlaceable*)ped)->SetPosnV((CVector*)(side_ == 2 ? cp2 : cp1));
+                        ((CPlaceable*)ped)->SetPosnV(side_ == 2 ? &cp2.point : &cp1.point);
                         CVector* q = Pos_61f(ped);
                         q->z = (float)(q->z + 1.0);
                     }
@@ -1717,7 +1718,7 @@ CVector operator/(const CVector& v, float f);                                   
 float DotProduct(const CVector& a, const CVector& b);                                         // 0x410150
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                               // 0x5b3320
 int Func_60f510(int a0, void* p1);                                                            // 0x60f510
-bool GenerateDamageEvent(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
+bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 extern char gVtbl_CEventAcquaintancePedHate[];                                                // 0x8a2194
 CEventGroup* GetEventGlobalGroup();                                                           // 0x4b31c0
 extern float g_9459b0, g_9459b4, g_9459b8, g_9459bc, g_9459c0, g_9459c4;                      // 0x9459b0.. (each a float)
@@ -1923,7 +1924,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 dir[0] = -normal->x;
                 dir[1] = -normal->y;
                 int dirIdx = ((CPed*)ped)->GetDirectionQuadrant(dir);
-                GenerateDamageEvent((char*)ped, (char*)e, 0x36, (int)imp, 3, dirIdx);
+                GenerateDamageEvent((CPed*)ped, (CEntity*)e, 0x36, (int)imp, 3, dirIdx);
                 (ped->m_ignoredCollisionEntity) = e;
                 break;
             }
@@ -2421,8 +2422,6 @@ unsigned CPedIntelligence::Func_621900(CEntity* param_2) {
     return 0;
 }
 
-unsigned char* FindPedGroupOf(void*); // 0x6139f0
-
 // 0x620010
 bool Func_620010(CPed* param_1, CPed* param_2) {
     int type = param_1->m_pedType;
@@ -2438,15 +2437,15 @@ bool Func_620010(CPed* param_1, CPed* param_2) {
         bool bVar1 = param_1->m_intelligence->Respects(param_2);
         return !bVar1;
     }
-    void* pvVar2 = FindPedGroupOf((void*)param_2);
-    if (pvVar2 != (void*)0x0) {
-        pvVar2 = (void*)((intptr_t)pvVar2 + 8);
-        if (((CPedGroupMembership*)(pvVar2))->GetLeader()) {
-            CPed* iVar4 = ((CPedGroupMembership*)(pvVar2))->GetLeader();
-            if (((CPed*)(iVar4))->IsPlayer()) {
+    CPedGroup* pvVar2 = FindPedGroupOf(param_2);
+    if (pvVar2 != 0) {
+        CPedGroupMembership* mem = &pvVar2->membership;
+        if (mem->GetLeader()) {
+            CPed* iVar4 = mem->GetLeader();
+            if (iVar4->IsPlayer()) {
                 CPedIntelligence* pvVar5 = param_1->m_intelligence;
-                CPed* iVar5 = ((CPedGroupMembership*)(pvVar2))->GetLeader();
-                bool bVar1 = pvVar5->Respects((CPed*)iVar5);
+                CPed* iVar5 = mem->GetLeader();
+                bool bVar1 = pvVar5->Respects(iVar5);
                 return !bVar1;
             }
         }

@@ -9,6 +9,8 @@
 #include <string.h>
 #include <new>
 #include "Ped.h"
+#include "PlayerPed.h"
+#include "PlayerPedData.h"
 #include "Automobile.h"
 #include "Task.h"
 #include "FireMgr.h"
@@ -38,7 +40,6 @@ void RequestVehicleUpgrade(int id, int flags);           // 0x409010
 bool HasVehicleUpgradeLoaded(int id);                    // 0x407a30
 void ClearModelFlag4(int id);                            // 0x40a130
 extern CUpgradeLinks gUpgradeLinks;                      // 0xbc5e00
-char* FindPedGroupOf(char* ped);                         // 0x6139f0
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void Func_45e380(CVehiclePoolSlot* vehicle, float dist);             // 0x45e380
 static int ScriptModel_lb7(int m) { return m < 0 ? gUsedObjects[-m].nModelIndex : m; }
@@ -79,7 +80,7 @@ void Func_706d60();                                                             
 char* Func_706150(char* train);                                                                                                           // 0x706150 end of the +0x5d4 chain (the definition says void, eax holds it)
 float FindGroundZFor2DCoord(float x, float y);                    // 0x5829f0
 void Func_45de70(CVehiclePoolSlot* vehicle, float value);                       // 0x45de70
-void StartPlaybackRecordedCar(char* veh, int path, int a, int b); // 0x45ef80
+void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b); // 0x45ef80
 void Func_4a3460(float* rect, unsigned char flag);                // 0x4a3460
 int Func_4a3530(float* rect);                                     // 0x4a3530
 char Func_4317b0_41e(char* v, CVector* pos, int a, int b);        // 0x4317b0
@@ -499,7 +500,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x705: // start the recorded path param 1 on vehicle (handle) (0x45ef80)
             CollectParameters(2);
-            StartPlaybackRecordedCar((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), gScriptParams[1].iParam, 1, 0);
+            StartPlaybackRecordedCar(gVehiclePool->GetAtRef(gScriptParams[0].iParam), gScriptParams[1].iParam, 1, 0);
             return 0;
         case 0x6a5: { // task 0x4987d0 (ped, value)
             CollectParameters(2);
@@ -605,7 +606,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6af: // player (index) ped's intelligence (+0x480) byte +0x84 = param 1 != 0
             CollectParameters(2);
-            *(char*)(*(char**)((char*)gPlayerInfos[gScriptParams[0].iParam].m_ped + 0x480) + 0x84) = gScriptParams[1].iParam != 0;
+            gPlayerInfos[gScriptParams[0].iParam].m_ped->m_playerData->m_bPlayerSprintDisabled = gScriptParams[1].iParam != 0;
             return 0;
         case 0x6b0: { // task 0x653540 (ped, time; -1: 0x8b89c8)
             CollectParameters(2);
@@ -726,10 +727,10 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6c9: { // ped (handle) out of its group unless it leads it, the group processed
             CollectParameters(1);
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char* g = FindPedGroupOf(((char*)ped));
-            if (g && !((CPedGroup*)g)->membership.IsLeader((CPed*)ped)) {
-                ((CPedGroup*)g)->membership.Func_616d30((CPed*)ped);
-                ((CPedGroup*)g)->Process();
+            CPedGroup* g = FindPedGroupOf(ped);
+            if (g && !g->membership.IsLeader(ped)) {
+                g->membership.Func_616d30(ped);
+                g->Process();
             }
             return 0;
         }

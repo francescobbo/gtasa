@@ -2,6 +2,8 @@
 // The real-time shadow manager at 0xcdb260 (name: the RTTI-less unit_73eab0 members Init/Update/Shutdown; the
 // classes CRealTimeShadow / CShadowCamera: names from gta-reversed RealTimeShadow.h / ShadowCamera.h).
 #include "Vector.h"
+#include "RwCamera.h"
+#include "RwRaster.h"
 
 struct CShadowCamera {
     void Destroy(); // 0x744ae0
@@ -20,7 +22,7 @@ struct CShadowCamera {
     void* SetFrameFrom(void* obj);
     void* Create(int log2Size);
     void* MakeGradientRaster();
-    char* camera;  // +0x0 RwCamera
+    RwCamera* camera; // +0x0
     char* texture; // +0x4 RwTexture
     CShadowCamera() : camera(0), texture(0) {}
 };

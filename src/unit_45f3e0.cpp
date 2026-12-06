@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "Pad.h"
 #include "MouseState.h"
 #include "Pools.h"
@@ -1084,12 +1085,12 @@ void SetWorkDir(const char* dir);                                               
 void RequestModel_408b00(int model, int flags);                                                                                     // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority);                                                                                                 // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
-void Func_5bc1d0(void* ped, int a1);                                                                                        // 0x5bc1d0
+void Func_5bc1d0(CPed* ped, char a1);                                                                                     // 0x5bc1d0
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                // 0x5b3220
 void RwMatrixUpdate_8260c0(void* m);                                                                                                  // 0x8260c0
 void* RwFrameUpdateObjects(void* frame);                                                                                               // 0x825120
 void* RwFrameOrthoNormalize(void* frame);                                                                                               // 0x825980
-bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
+bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
 void RwCameraSetNearClipPlane(void* a0, float a1);                                                                                         // 0x8229e0
 void CrtFree(void* p);                                                                                                  // 0x8534bd
 void* Func_852ef2(unsigned int sz);                                                                                         // 0x852ef2
@@ -1400,7 +1401,7 @@ int Func_461500(int param_1, char param_2, int param_3) {
     if (rec[4] == 0) {
         ped = (char*)new (g_9f7210[(unsigned char)rec[1]] << 8) CPlayerPed(0, 1);
         Func_460e30(*(unsigned int**)(*(char**)(ped + 0x480) + 4), param_3);
-        Func_5bc1d0(ped, 1);
+        Func_5bc1d0((CPed*)ped, 1);
     } else {
         if (param_2 != 0)
             return 0;
@@ -1626,14 +1627,14 @@ void Func_461ff0() {
                 cam.x = target[0] + offs.x;
                 cam.y = target[1] + offs.y;
                 cam.z = target[2] + offs.z;
-                float hit[12];
+                CColPoint hit;
                 int hitEnt = 0;
-                if (ProcessLineOfSight(&offs, &cam, hit, (CEntity**)&hitEnt, 1, 0, 0, 0, 0, 1, 1, 0)) {
-                    CVector d = {g_9f7050_45f - hit[0], g_9f704c_45f - hit[1], g_9f7048_45f - hit[2]};
+                if (ProcessLineOfSight(&offs, &cam, &hit, (CEntity**)&hitEnt, 1, 0, 0, 0, 0, 1, 1, 0)) {
+                    CVector d = {g_9f7050_45f - hit.point.x, g_9f704c_45f - hit.point.y, g_9f7048_45f - hit.point.z};
                     d.Normalise();
-                    cam.x = hit[0] + d.x * 0.3f;
-                    cam.y = hit[1] + d.y * 0.3f;
-                    cam.z = hit[2] + d.z * 0.3f;
+                    cam.x = hit.point.x + d.x * 0.3f;
+                    cam.y = hit.point.y + d.y * 0.3f;
+                    cam.z = hit.point.z + d.z * 0.3f;
                 }
                 CVector fwd = {g_9f7050_45f - cam.x, g_9f704c_45f - cam.y, g_9f7048_45f - cam.z};
                 fwd.Normalise();

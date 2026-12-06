@@ -2,7 +2,9 @@
 #include "List_4b0300.h"
 #include "RwCamera.h"
 #include "C2dEffectInterior.h"
+#include "NodeAddress.h"
 struct InteriorGroup_c;
+struct Furniture_c;
 
 // one 0x20-byte entry of Interior_c's table at +0x590 (written by AddInteriorInfo 0x5a7330; names ours)
 struct CInteriorInfo {
@@ -14,6 +16,15 @@ struct CInteriorInfo {
     unsigned int m_extra;  // +0x1c the last argument
 };
 typedef char CInteriorInfo_size_check[sizeof(CInteriorInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
+
+// one 0x10-byte goto point of Interior_c's table at +0x410 (written by AddGotoPt 0x5a71b0; names ours)
+struct CInteriorGotoPt {
+    char m_x;      // +0x0 the tile x
+    char m_y;      // +0x1 the tile y
+    char pad_2[2];
+    CVector m_pos; // +0x4 the tile's world position (transformed by the interior's matrix)
+};
+typedef char CInteriorGotoPt_size_check[sizeof(CInteriorGotoPt) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
 // Interior_c (size 0x794, 8 of them at the start of InteriorManager_c, see InteriorMgr.h); names from gta-reversed
 // (Interior/Interior_c.h) wherever the behaviour agrees, the layout from the accesses of the units 0x5a6240 and 0x5a74b0.
@@ -30,7 +41,7 @@ public:
     void Init(C2dEffectInterior* p);                                                                                                                      // 0x5a93b0
     void Shop_FurnishCeiling();                                                                                                                                      // 0x5b0410
     unsigned int Office_PlaceEdgeDesks(int, int, int, int, int);                                                                                                       // 0x5af580
-    unsigned int Func_5a82c0(int obj, int x, int y, float p4, int p5, float p6, float* o1, float* o2, char p9); // 0x5a82c0 places one furniture piece (thiscall, ret 0x24)
+    unsigned int Func_5a82c0(Furniture_c* obj, int x, int y, float p4, int p5, float p6, float* o1, float* o2, char p9); // 0x5a82c0 places one furniture piece (thiscall, ret 0x24)
     void Exit();                                                                                                                                   // 0x5a77d0
     void FindBoundingBox(int param_2, int param_3, int* param_4, int* param_5, int* param_6, int* param_7, int param_8);                                         // 0x5a7870
     int PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int* p10, int* p11, int* p12, int* p13, unsigned int* p14, unsigned int* p15); // 0x5a8890
@@ -75,7 +86,7 @@ public:
     void Unfurnish();                                                                                                                    // 0x5a6a60
     void Bedroom_AddTableItem(int p1, int p2, int mode, int p4, int p5, int p6);                                                                                      // 0x5a9860 (declared on the group before: it reads m_box)
     void Lounge_AddHifi(int a0, int a1, int a2, int a3);                                                                                                        // 0x5ad2b0 (same)
-    unsigned int PlaceObject(char, int, float, float, float, float);                                                                                         // 0x5a8c20 ret 0x18
+    unsigned int PlaceObject(char, Furniture_c*, float, float, float, float);                                                                                         // 0x5a8c20 ret 0x18
     int Shop_PlaceEdgeUnits(int, int, int, int);                                                                                                                     // 0x5b0050 ret 0x10
 
     CFxListItem m_pair;      // +0x0 list node {prev, next}
@@ -89,17 +100,14 @@ public:
     char m_tiles[0x384]; // +0x68 30 x 30 tile grid, index x * 30 + y
     short field_3ec;     // +0x3ec -1 in the ctor
     char pad_3ee[0x2];
-    short field_3f0; // +0x3f0 -1 in the ctor
-    char pad_3f2[0xe]; // +0x3f2
+    CNodeAddress field_3f0; // +0x3f0 a path node address: the ctor stores -1 in its area (word), 0x6a1cfa (CreateFirstSubTask) copies it whole
+    char pad_3f4[0xc]; // +0x3f4
     CVector m_position; // +0x400 (gta-reversed name; by use: the x / y compared with the camera in 0x5a74b0)
     char field_40c; // +0x40c the count of the goto points (AddGotoPt, 0x10-byte records from +0x410)
     signed char m_interiorInfosCount; // +0x40d (gta-reversed name; by use: the count of the 0x20-byte infos at +0x590, AddInteriorInfo)
     char pad_40e[0x2]; // +0x40e
-    char field_410; // +0x410 goto point 0: x (AddGotoPt)
-    char field_411; // +0x411 goto point 0: y
-    char pad_412[0xf]; // +0x412
-    char field_421; // +0x421 goto point 1: y
-    char pad_422[0xf0]; // +0x422
+    CInteriorGotoPt m_gotoPts[16]; // +0x410 the goto points, field_40c of them (AddGotoPt 0x5a71b0)
+    char pad_510[0x2]; // +0x510
     char field_512; // +0x512 0x20-byte record (records at 0x512, 0x532, 0x552, 0x572); a short at +0 in some uses
     unsigned char field_513; // +0x513 (stored as 0xff by unit_5a74b0.cpp)
     float field_514; // +0x514

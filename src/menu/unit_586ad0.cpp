@@ -61,6 +61,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Vehicle.h"
 #include "Wanted.h"
+#include "MenuPanel.h"
 extern char g_9e3aa4_594[]; // 0x9e3aa4
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
@@ -3305,7 +3306,7 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
         this->field_1b11 = 0;
     }
     if (gTime2 - gBindingRepeatTime_c354a0 > 200) {
-        this->field_1aec = 0;
+        memset(&this->m_keyRepeat, 0, sizeof(this->m_keyRepeat));
         this->field_1af0 = 0;
         gBindingRepeatTime_c354a0 = gTime2;
     }
@@ -3315,23 +3316,23 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
     bool wheelDown = gMouseCur.wheelDown && !gMouseOld.wheelDown;
     if (up || wheelUp) {
         this->m_DisplayTheMouse = !up;
-        if (!MB(0x1aee)) {
-            MB(0x1aee) = 1;
+        if (!this->m_keyRepeat.field_1aee) {
+            this->m_keyRepeat.field_1aee = 1;
             gBindingRepeatTime_c354a0 = gTime2;
             this->field_90 = this->field_90 == 0 ? rows - 1 : this->field_90 - 1;
         }
     } else {
-        MB(0x1aee) = 0;
+        this->m_keyRepeat.field_1aee = 0;
     }
     if (down || wheelDown) {
         this->m_DisplayTheMouse = !down;
-        if (!MB(0x1aef)) {
-            MB(0x1aef) = 1;
+        if (!this->m_keyRepeat.field_1aef) {
+            this->m_keyRepeat.field_1aef = 1;
             gBindingRepeatTime_c354a0 = gTime2;
             this->field_90 = this->field_90 == rows - 1 ? 0 : this->field_90 + 1;
         }
     } else {
-        MB(0x1aef) = 0;
+        this->m_keyRepeat.field_1aef = 0;
     }
     if ((gNewKeyState.extended[0] && !gOldKeyState.extended[0]) ||PADJUST(pad, 0x1e) || PADJUST(pad, 0x22)) {
         this->m_DisplayTheMouse = 0;
@@ -3726,7 +3727,7 @@ void Func_5948e0() {
     g_c35538 = 0;
     g_c3552c_59b = 0;
     g_c35564 = 0x5;
-    g_c35560 = *(int*)(rec + 0xbc);
+    g_c35560 = rec->m_nDisplayMoney;
     g_c35554 = 0x5;
     gD_c35544 = 0x5;
     g_c35534 = 0x5;
@@ -5511,7 +5512,7 @@ void Func_59c440() {
         Func_597560();
     }
     if (!g_c35528 && !gCameraWideScreenOn) {
-        if (CPad::GetPad(0)->GetDisplayVitalStats((char*)FindPlayerPed(-1)) &&!FindPlayerVehicle(-1, false)) {
+        if (CPad::GetPad(0)->GetDisplayVitalStats(FindPlayerPed(-1)) &&!FindPlayerVehicle(-1, false)) {
             g_c36302 = 1;
             Func_595890();
         } else {
@@ -5868,7 +5869,7 @@ void LoadingScreenStep() {
 // +0x224 / +0x2e4 per-row numbers, +0x3a4 column headers (10 each), +0x3cc title, +0x3e2 row flags,
 // +0x3ee / +0x3f2 per-column alignment / colour, +0x3f6 rows, +0x3f7 columns, +0x3f8 interactive,
 // +0x3f9, +0x3fc column widths, +0x40c / +0x410 position, +0x414 background, +0x415, +0x416
-extern char* gMenus_c36470[2];   // 0xc36470
+extern CMenuPanel* gMenus_c36470[2]; // 0xc36470
 extern char gMenuUsed_c36478[2]; // 0xc36478
 void Func_59ea50_59f(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
                      char j, char k, char l); // 0x59ea50 (rows enabled)
@@ -5900,7 +5901,7 @@ void Func_59d750(unsigned char menu) {
 char Func_59d7c0_8d8(int id) {
     unsigned char menu = (unsigned char)id;
     if (gMenuUsed_c36478[menu])
-        return gMenus_c36470[menu][0x416];
+        return gMenus_c36470[menu]->m_nAcceptedRow;
     return (char)0x9d;
 }
 
@@ -5908,23 +5909,23 @@ char Func_59d7c0_8d8(int id) {
 char Func_59d7f0_8d7(int id) {
     unsigned char menu = (unsigned char)id;
     if (gMenuUsed_c36478[menu])
-        return gMenus_c36470[menu][0x415];
+        return gMenus_c36470[menu]->m_nSelectedRow;
     return (char)0x9d;
 }
 
 // 0x59eca0
 void Func_59eca0(unsigned char menu, unsigned char row, char flag) {
-    gMenus_c36470[menu][row + 0x3e2] = flag;
-    gMenus_c36470[menu][row + 0x3d6] = 1;
+    gMenus_c36470[menu]->m_abRowAlreadyBought[row] = flag;
+    gMenus_c36470[menu]->m_abRowSelectable[row] = 1;
 }
 
 // 0x59ed20
-void Func_59ed20(unsigned char menu, char value) { gMenus_c36470[menu][0x3f9] = value; }
+void Func_59ed20(unsigned char menu, char value) { gMenus_c36470[menu]->m_abColumnInteractive[1] = value; }
 
 // 0x59ed40
 void Func_59ed40(unsigned char menu, float* x, float* y) {
-    *x = *(float*)(gMenus_c36470[menu] + 0x40c);
-    *y = *(float*)(gMenus_c36470[menu] + 0x410);
+    *x = gMenus_c36470[menu]->m_vPosnX;
+    *y = gMenus_c36470[menu]->m_vPosnY;
 }
 
 // a menu's column (head and 12 row labels, NULL = empty); its row numbers -1; column 0 sets the row
@@ -5950,9 +5951,9 @@ void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const 
             *(dst) = 0;             \
         }                           \
     } while (0)
-    char* m = gMenus_c36470[menu];
-    COPY_OR_EMPTY(m + 0x3a4 + col * 10, head);
-    char* lab = m + 0x41 + col * 0x78;
+    CMenuPanel* m = gMenus_c36470[menu];
+    COPY_OR_EMPTY(m->m_aacColumnHeaders[col], head);
+    char* lab = m->m_aaacRowTitles[col][0];
     COPY_OR_EMPTY(lab + 0 * 10, r0);
     COPY_OR_EMPTY(lab + 1 * 10, r1);
     COPY_OR_EMPTY(lab + 2 * 10, r2);
@@ -5967,17 +5968,17 @@ void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const 
     COPY_OR_EMPTY(lab + 11 * 10, r11);
 #undef COPY_OR_EMPTY
     for (int r = 0; r < 12; r++) {
-        *(int*)(m + 0x224 + col * 0x30 + r * 4) = -1;
-        *(int*)(m + 0x2e4 + col * 0x30 + r * 4) = -1;
+        m->m_aanNumberInRowTitle[col][r] = -1;
+        m->m_aadw2ndNumberInRowTitle[col][r] = -1;
     }
     if (col)
         return;
-    m[0x3f6] = 0;
+    m->m_nNumRows = 0;
     char n = 0;
     for (int r = 0; r < 12; r++) {
         n++;
-        if (m[0x41 + r * 10]) {
-            m[0x3f6] += n;
+        if (m->m_aaacRowTitles[0][r][0]) {
+            m->m_nNumRows += n;
             n = 0;
         }
     }
@@ -5985,27 +5986,27 @@ void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const 
 
 // 0x59f0e0
 void Func_59f0e0_9db(unsigned char menu, unsigned char col, unsigned short width) {
-    *(float*)(gMenus_c36470[menu] + 0x3fc + col * sizeof(float)) = width;
+    gMenus_c36470[menu]->m_afColumnWidth[col] = width;
 }
 
 // 0x59f110
 void Func_59f110_8d6(unsigned char menu, unsigned char col, unsigned char value) {
-    gMenus_c36470[menu][col + 0x3ee] = value;
+    gMenus_c36470[menu]->m_anColumnAlignment[col] = value;
 }
 
 // 0x59f130
 void Func_59f130(unsigned char menu, unsigned char col, unsigned char value) {
-    gMenus_c36470[menu][col + 0x3f2] = value;
+    gMenus_c36470[menu]->m_anColumnHeaderAlignment[col] = value;
 }
 
 // 0x59f150
 void Func_59f150_90e(unsigned char menu, unsigned char value) {
-    gMenus_c36470[menu][0x415] = value;
+    gMenus_c36470[menu]->m_nSelectedRow = value;
 }
 
 // 0x59f330
 unsigned char Func_59f330_a22(unsigned char menu, unsigned char index) {
-    return (unsigned char)gMenus_c36470[menu][index];
+    return (unsigned char)gMenus_c36470[menu]->m_anUsedCarColors[index];
 }
 
 // a new script menu (id = the count 0xc3647b): type 0 a list (title, up to 4 columns of width w), type 1 a
@@ -6014,49 +6015,49 @@ unsigned char Func_59f330_a22(unsigned char menu, unsigned char index) {
 char Func_59f3d0(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
                  char background, char align) {
     unsigned char id = (unsigned char)g_c3647b;
-    gMenus_c36470[id] = (char*)::operator new(0x418);
+    gMenus_c36470[id] = (CMenuPanel*)::operator new(0x418);
     gMenuUsed_c36478[id] = 1;
-    gMenus_c36470[id][0x40] = type;
+    gMenus_c36470[id]->m_nType = type;
     switch (type) {
         case 0: {
-            gMenus_c36470[id][0x3f6] = 0;
-            gMenus_c36470[id][0x3f7] = cols < 4 ? cols : 4;
-            gMenus_c36470[id][0x415] = 0;
-            gMenus_c36470[id][0x3f8] = interactive;
-            gMenus_c36470[id][0x3f9] = 1;
-            *(float*)(gMenus_c36470[id] + 0x40c) = x;
-            *(float*)(gMenus_c36470[id] + 0x410) = y;
-            gMenus_c36470[id][0x414] = background != 0;
+            gMenus_c36470[id]->m_nNumRows = 0;
+            gMenus_c36470[id]->m_nNumColumns = cols < 4 ? cols : 4;
+            gMenus_c36470[id]->m_nSelectedRow = 0;
+            gMenus_c36470[id]->m_abColumnInteractive[0] = interactive;
+            gMenus_c36470[id]->m_abColumnInteractive[1] = 1;
+            gMenus_c36470[id]->m_vPosnX = x;
+            gMenus_c36470[id]->m_vPosnY = y;
+            gMenus_c36470[id]->m_bColumnBackground = background != 0;
             if (title)
-                strcpy(gMenus_c36470[id] + 0x3cc, title);
+                strcpy(gMenus_c36470[id]->m_szTitle, title);
             else
-                gMenus_c36470[id][0x3cc] = 0;
-            gMenus_c36470[id][0x416] = (char)0x9d;
+                gMenus_c36470[id]->m_szTitle[0] = 0;
+            gMenus_c36470[id]->m_nAcceptedRow = (char)0x9d;
             Func_59ea50_59f(id, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
             int k = 0;
             for (int c = 0; c < 4; c++) {
-                *(float*)(gMenus_c36470[id] + 0x3fc + c * 4) = w;
-                gMenus_c36470[id][0x3ee + c] = align;
-                gMenus_c36470[id][0x3f2 + c] = (char)0xff;
-                gMenus_c36470[id][0x3a4 + c * 10] = 0;
+                gMenus_c36470[id]->m_afColumnWidth[c] = w;
+                gMenus_c36470[id]->m_anColumnAlignment[c] = align;
+                gMenus_c36470[id]->m_anColumnHeaderAlignment[c] = (char)0xff;
+                gMenus_c36470[id]->m_aacColumnHeaders[c][0] = 0;
                 for (int r = 0; r < 12; r++, k += 10) {
-                    gMenus_c36470[id][0x41 + k] = 0;
-                    gMenus_c36470[id][0x3e2 + r] = 0;
+                    gMenus_c36470[id]->m_aaacRowTitles[c][r][0] = 0;
+                    gMenus_c36470[id]->m_abRowAlreadyBought[r] = 0;
                 }
             }
             break;
         }
         case 1:
-            *(float*)(gMenus_c36470[id] + 0x3fc) = w;
-            gMenus_c36470[id][0x414] = background != 0;
-            gMenus_c36470[id][0x3f8] = interactive;
-            gMenus_c36470[id][0x3f9] = 1;
-            gMenus_c36470[id][0x3f7] = cols < 8 ? cols : 8;
-            *(float*)(gMenus_c36470[id] + 0x40c) = x;
-            *(float*)(gMenus_c36470[id] + 0x410) = y;
-            gMenus_c36470[id][0x416] = (char)0x9d;
-            gMenus_c36470[id][0x415] = 0;
-            gMenus_c36470[id][0x3f6] = (char)(gMenus_c36470[id][0x3f7] * gMenus_c36470[id][0x3f7]);
+            gMenus_c36470[id]->m_afColumnWidth[0] = w;
+            gMenus_c36470[id]->m_bColumnBackground = background != 0;
+            gMenus_c36470[id]->m_abColumnInteractive[0] = interactive;
+            gMenus_c36470[id]->m_abColumnInteractive[1] = 1;
+            gMenus_c36470[id]->m_nNumColumns = cols < 8 ? cols : 8;
+            gMenus_c36470[id]->m_vPosnX = x;
+            gMenus_c36470[id]->m_vPosnY = y;
+            gMenus_c36470[id]->m_nAcceptedRow = (char)0x9d;
+            gMenus_c36470[id]->m_nSelectedRow = 0;
+            gMenus_c36470[id]->m_nNumRows = (char)(gMenus_c36470[id]->m_nNumColumns * gMenus_c36470[id]->m_nNumColumns);
             Func_59f170_59f(id);
             break;
     }
@@ -6556,81 +6557,81 @@ void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
 void Func_59dbf0(unsigned char menu) {
     CPad* pad = CPad::GetPad(0);
     if (pad->field_20 && !pad->field_50 || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c0078a) && (CPad::GetPad(0), !g_c0051a)) {
-        char* m = gMenus_c36470[menu];
-        if (m[m[0x415] + 0x3d6])
-            m[0x416] = m[0x415];
+        CMenuPanel* m = gMenus_c36470[menu];
+        if (m->m_abRowSelectable[m->m_nSelectedRow])
+            m->m_nAcceptedRow = m->m_nSelectedRow;
     }
-    char* m = gMenus_c36470[menu];
-    if (m[0x416] != m[0x415])
-        m[0x416] = (char)0x9d;
-    if (CPad::GetPad(0)->Func_551380() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), pad->field_10) && !pad->m_OldDPadUp) {
-        unsigned char c = gMenus_c36470[menu][0x3f7]; // a local: the selection gets edx, the step edi
-        if (gMenus_c36470[menu][0x415] >= c)
-            gMenus_c36470[menu][0x415] -= c;
+    CMenuPanel* m = gMenus_c36470[menu];
+    if (m->m_nAcceptedRow != m->m_nSelectedRow)
+        m->m_nAcceptedRow = (char)0x9d;
+    if (CPad::GetPad(0)->Func_551380() || gMenus_c36470[menu]->m_abColumnInteractive[1] && (pad = CPad::GetPad(0), pad->field_10) && !pad->m_OldDPadUp) {
+        unsigned char c = gMenus_c36470[menu]->m_nNumColumns; // a local: the selection gets edx, the step edi
+        if (gMenus_c36470[menu]->m_nSelectedRow >= c)
+            gMenus_c36470[menu]->m_nSelectedRow -= c;
     }
-    if (CPad::GetPad(0)->Func_5513b0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), pad->field_12) && !pad->field_42) {
-        if (gMenus_c36470[menu][0x415] < (int)((unsigned char)gMenus_c36470[menu][0x3f6] - (unsigned char)gMenus_c36470[menu][0x3f7]))
-            gMenus_c36470[menu][0x415] += gMenus_c36470[menu][0x3f7];
+    if (CPad::GetPad(0)->Func_5513b0() || gMenus_c36470[menu]->m_abColumnInteractive[1] && (pad = CPad::GetPad(0), pad->field_12) && !pad->field_42) {
+        if (gMenus_c36470[menu]->m_nSelectedRow < (int)((unsigned char)gMenus_c36470[menu]->m_nNumRows - (unsigned char)gMenus_c36470[menu]->m_nNumColumns))
+            gMenus_c36470[menu]->m_nSelectedRow += gMenus_c36470[menu]->m_nNumColumns;
     }
-    if ((CPad::GetPad(0)->Func_5513e0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), pad->field_14) && !pad->field_44) && gMenus_c36470[menu][0x415] > 0)
-        gMenus_c36470[menu][0x415]--;
+    if ((CPad::GetPad(0)->Func_5513e0() || gMenus_c36470[menu]->m_abColumnInteractive[1] && (pad = CPad::GetPad(0), pad->field_14) && !pad->field_44) && gMenus_c36470[menu]->m_nSelectedRow > 0)
+        gMenus_c36470[menu]->m_nSelectedRow--;
     if (!CPad::GetPad(0)->Func_551410()) {
-        if (!gMenus_c36470[menu][0x3f9])
+        if (!gMenus_c36470[menu]->m_abColumnInteractive[1])
             return;
         pad = CPad::GetPad(0);
         if (!pad->field_16 || pad->field_46)
             return;
     }
-    if (gMenus_c36470[menu][0x415] < (unsigned char)gMenus_c36470[menu][0x3f6] - 1)
-        gMenus_c36470[menu][0x415]++;
+    if (gMenus_c36470[menu]->m_nSelectedRow < (unsigned char)gMenus_c36470[menu]->m_nNumRows - 1)
+        gMenus_c36470[menu]->m_nSelectedRow++;
 }
 
 // the selection moved to the next enabled, labelled row (wrapping to the first)
 static inline void FixSelection_59e(unsigned char menu) {
-    char* m;
+    CMenuPanel* m;
     for (;;) {
         m = gMenus_c36470[menu];
-        int r = m[0x415];
-        if (m[r + 0x3d6] && m[0x41 + r * 10] || r >= (unsigned char)m[0x3f6])
+        int r = m->m_nSelectedRow;
+        if (m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0] || r >= (unsigned char)m->m_nNumRows)
             break;
-        m[0x415]++;
+        m->m_nSelectedRow++;
     }
-    if (m[0x415] >= (unsigned char)m[0x3f6]) {
-        m[0x415] = 0;
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows) {
+        m->m_nSelectedRow = 0;
         for (;;) {
             m = gMenus_c36470[menu];
-            int r = m[0x415];
-            if (m[r + 0x3d6] && m[0x41 + r * 10] || r >= (unsigned char)m[0x3f6])
+            int r = m->m_nSelectedRow;
+            if (m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0] || r >= (unsigned char)m->m_nNumRows)
                 break;
-            m[0x415]++;
+            m->m_nSelectedRow++;
         }
     }
     m = gMenus_c36470[menu];
-    if (m[0x415] >= (unsigned char)m[0x3f6])
-        m[0x415] = 0;
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
+        m->m_nSelectedRow = 0;
 }
 
 // the selection moved to the next enabled, labelled row (wrapping to the first)
 static __forceinline void FixSelectionInl_59e(unsigned char menu) {
-    char* m;
+    CMenuPanel* m;
     for (;;) {
         m = gMenus_c36470[menu];
-        if (m[m[0x415] + 0x3d6] && m[0x41 + m[0x415] * 10] || m[0x415] >= (unsigned char)m[0x3f6])
+        if (m->m_abRowSelectable[m->m_nSelectedRow] && m->m_aaacRowTitles[0][m->m_nSelectedRow][0] || m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
             break;
-        gMenus_c36470[menu][0x415]++;
+        gMenus_c36470[menu]->m_nSelectedRow++;
     }
-    if (m[0x415] >= (unsigned char)m[0x3f6]) {
-        m[0x415] = 0;
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows) {
+        m->m_nSelectedRow = 0;
         for (;;) {
             m = gMenus_c36470[menu];
-            if (m[m[0x415] + 0x3d6] && m[0x41 + m[0x415] * 10] || m[0x415] >= (unsigned char)m[0x3f6])
+            if (m->m_abRowSelectable[m->m_nSelectedRow] && m->m_aaacRowTitles[0][m->m_nSelectedRow][0] || m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
                 break;
-            gMenus_c36470[menu][0x415]++;
+            gMenus_c36470[menu]->m_nSelectedRow++;
         }
     }
     m = gMenus_c36470[menu];
-    if (m[0x415] >= (unsigned char)m[0x3f6])
-        m[0x415] = 0;
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows)
+        m->m_nSelectedRow = 0;
 }
 
 // the twelve rows' enabled flags, then the selection fixed up
@@ -6638,25 +6639,25 @@ static __forceinline void FixSelectionInl_59e(unsigned char menu) {
 void Func_59ea50_59f(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
                      char j, char k, char l) {
     int mi = menu;
-    gMenus_c36470[mi][0x3d6] = a;
-    gMenus_c36470[mi][0x3d7] = b;
-    gMenus_c36470[mi][0x3d8] = c;
-    gMenus_c36470[mi][0x3d9] = d;
-    gMenus_c36470[mi][0x3da] = e;
-    gMenus_c36470[mi][0x3db] = f;
-    gMenus_c36470[mi][0x3dc] = g;
-    gMenus_c36470[mi][0x3dd] = h;
-    gMenus_c36470[mi][0x3de] = i;
-    gMenus_c36470[mi][0x3df] = j;
-    gMenus_c36470[mi][0x3e0] = k;
-    gMenus_c36470[mi][0x3e1] = l;
+    gMenus_c36470[mi]->m_abRowSelectable[0] = a;
+    gMenus_c36470[mi]->m_abRowSelectable[1] = b;
+    gMenus_c36470[mi]->m_abRowSelectable[2] = c;
+    gMenus_c36470[mi]->m_abRowSelectable[3] = d;
+    gMenus_c36470[mi]->m_abRowSelectable[4] = e;
+    gMenus_c36470[mi]->m_abRowSelectable[5] = f;
+    gMenus_c36470[mi]->m_abRowSelectable[6] = g;
+    gMenus_c36470[mi]->m_abRowSelectable[7] = h;
+    gMenus_c36470[mi]->m_abRowSelectable[8] = i;
+    gMenus_c36470[mi]->m_abRowSelectable[9] = j;
+    gMenus_c36470[mi]->m_abRowSelectable[10] = k;
+    gMenus_c36470[mi]->m_abRowSelectable[11] = l;
     FixSelectionInl_59e(mi);
 }
 
 // one row's enabled flag, then the selection fixed up
 // 0x59ebd0
 void Func_59ebd0(unsigned char menu, unsigned char row, char on) {
-    gMenus_c36470[menu][row + 0x3d6] = on;
+    gMenus_c36470[menu]->m_abRowSelectable[row] = on;
     FixSelection_59e(menu);
 }
 
@@ -6664,19 +6665,19 @@ void Func_59ebd0(unsigned char menu, unsigned char row, char on) {
 // 0x59ecd0
 void Func_59ecd0(unsigned char menu, unsigned char col, const char* text) {
     if (text) {
-        strcpy(gMenus_c36470[menu] + 0x3a4 + col * 10, text);
+        strcpy(gMenus_c36470[menu]->m_aacColumnHeaders[col], text);
         return;
     }
-    gMenus_c36470[menu][0x3a4 + col * 10] = 0;
+    gMenus_c36470[menu]->m_aacColumnHeaders[col][0] = 0;
 }
 
-static inline void CountRows_59e(char* m) {
+static inline void CountRows_59e(CMenuPanel* m) {
     char n = 0;
-    m[0x3f6] = 0;
+    m->m_nNumRows = 0;
     for (int r = 0; r < 12; r++) {
         n++;
-        if (m[0x41 + r * 10]) {
-            m[0x3f6] += n;
+        if (m->m_aaacRowTitles[0][r][0]) {
+            m->m_nNumRows += n;
             n = 0;
         }
     }
@@ -6686,13 +6687,13 @@ static inline void CountRows_59e(char* m) {
 // 0x59ed70
 void Func_59ed70(unsigned char menu, unsigned char col, unsigned char row, const char* text) {
     int i = col * 12 + row;
-    char** pm = &gMenus_c36470[menu];
+    CMenuPanel** pm = &gMenus_c36470[menu];
     if (text)
-        strcpy(*pm + 0x41 + i * 10, text);
+        strcpy((*pm)->m_aaacRowTitles[0][i], text);
     else
-        (*pm)[0x41 + i * 10] = 0;
-    *(int*)(*pm + 0x224 + i * 4) = -1;
-    *(int*)(*pm + 0x2e4 + i * 4) = -1;
+        (*pm)->m_aaacRowTitles[0][i][0] = 0;
+    (*pm)->m_aanNumberInRowTitle[0][i] = -1;
+    (*pm)->m_aadw2ndNumberInRowTitle[0][i] = -1;
     CountRows_59e(*pm);
 }
 
@@ -6700,13 +6701,13 @@ void Func_59ed70(unsigned char menu, unsigned char col, unsigned char row, const
 // 0x59ee00
 void Func_59ee00(unsigned char menu, unsigned char col, unsigned char row, const char* text, int n0, int n1) {
     int i = col * 12 + row;
-    char** pm = &gMenus_c36470[menu];
+    CMenuPanel** pm = &gMenus_c36470[menu];
     if (text)
-        strcpy(*pm + 0x41 + i * 10, text);
+        strcpy((*pm)->m_aaacRowTitles[0][i], text);
     else
-        (*pm)[0x41 + i * 10] = 0;
-    *(int*)(*pm + 0x224 + i * 4) = n0;
-    *(int*)(*pm + 0x2e4 + i * 4) = n1;
+        (*pm)->m_aaacRowTitles[0][i][0] = 0;
+    (*pm)->m_aanNumberInRowTitle[0][i] = n0;
+    (*pm)->m_aadw2ndNumberInRowTitle[0][i] = n1;
     CountRows_59e(*pm);
 }
 
@@ -6745,7 +6746,7 @@ void Func_59f170_59f(unsigned char menu) {
         }
         total++;
         memcpy(&taken[n], &c, 4);
-        gMenus_c36470[menu][n] = idx;
+        gMenus_c36470[menu]->m_anUsedCarColors[n] = idx;
         n++;
         idx = 0;
     } while (total < 0x41);
@@ -6778,7 +6779,7 @@ void Func_59f350() {
 // a menu's input by its type (0 list, 1 grid)
 // 0x59f670
 void Func_59f670(unsigned char menu) {
-    switch ((unsigned char)gMenus_c36470[menu][0x40]) {
+    switch ((unsigned char)gMenus_c36470[menu]->m_nType) {
         case 0:
             Func_59d820(menu);
             break;
@@ -6791,7 +6792,7 @@ void Func_59f670(unsigned char menu) {
 // a menu drawn by its type
 // 0x59f6b0
 void Func_59f6b0(unsigned char menu, char active) {
-    switch ((unsigned char)gMenus_c36470[menu][0x40]) {
+    switch ((unsigned char)gMenus_c36470[menu]->m_nType) {
         case 0:
             Func_59de10(menu, active);
             break;
@@ -6810,10 +6811,10 @@ void Func_59f6f0(int a) {
         unsigned char act = (unsigned char)gActiveScriptMenu;
         for (unsigned char i = 0; i < 2; i++) {
             if (i != (char)act && gMenuUsed_c36478[i]) {
-                if (gMenus_c36470[i][0x40] == 0) {
+                if (gMenus_c36470[i]->m_nType == 0) {
                     Func_59de10(i, 0);
                     act = (unsigned char)gActiveScriptMenu;
-                } else if (gMenus_c36470[i][0x40] == 1) {
+                } else if (gMenus_c36470[i]->m_nType == 1) {
                     Func_59e7c0(i, 0);
                     act = (unsigned char)gActiveScriptMenu;
                 }
@@ -6821,25 +6822,25 @@ void Func_59f6f0(int a) {
         }
         if (!gMenuUsed_c36478[(char)act])
             return;
-        if (gMenus_c36470[act][0x40] == 0) {
+        if (gMenus_c36470[act]->m_nType == 0) {
             Func_59de10(act, 1);
             act = (unsigned char)gActiveScriptMenu;
-        } else if (gMenus_c36470[act][0x40] == 1) {
+        } else if (gMenus_c36470[act]->m_nType == 1) {
             Func_59e7c0(act, 1);
             act = (unsigned char)gActiveScriptMenu;
         }
-        if (gMenus_c36470[(char)act][0x3f8]) {
-            if (gMenus_c36470[act][0x40] == 0)
+        if (gMenus_c36470[(char)act]->m_abColumnInteractive[0]) {
+            if (gMenus_c36470[act]->m_nType == 0)
                 Func_59d820(act);
-            else if (gMenus_c36470[act][0x40] == 1)
+            else if (gMenus_c36470[act]->m_nType == 1)
                 Func_59dbf0(act);
         }
     } else if (gMenuUsed_c36478[id]) {
-        if (gMenus_c36470[(unsigned char)a][0x40] == 0)
+        if (gMenus_c36470[(unsigned char)a]->m_nType == 0)
             Func_59de10((unsigned char)a, 1);
-        else if (gMenus_c36470[(unsigned char)a][0x40] == 1)
+        else if (gMenus_c36470[(unsigned char)a]->m_nType == 1)
             Func_59e7c0((unsigned char)a, 1);
-        if (gMenus_c36470[id][0x3f8])
+        if (gMenus_c36470[id]->m_abColumnInteractive[0])
             Func_59f670((unsigned char)a);
     }
 }
@@ -6864,7 +6865,7 @@ extern short g_c00756; // 0xc00756 (mouse wheel up, see 0x59d820)
 extern short g_c004e6; // 0xc004e6
 extern short g_c00758; // 0xc00758 (mouse wheel down)
 extern short g_c004e8; // 0xc004e8
-static inline bool RowSelectable_59d(char* m, int r) { return m[r + 0x3d6] && m[0x41 + r * 10]; }
+static inline bool RowSelectable_59d(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
 // a list menu's input: the active menu kept on a used one, accept / back sounds, up / down (pad, mouse
 // wheel) to the previous / next enabled labelled row, wrapping
 // 0x59d820
@@ -6884,57 +6885,57 @@ void Func_59d820(unsigned char menu) {
     if (pad->field_20 && !pad->field_50 || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c0078a) && (CPad::GetPad(0), !g_c0051a)) {
         if (!gUserPause && !gCodePause)
             gObj_93c998.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
-        char* m = gMenus_c36470[menu];
-        if (m[m[0x415] + 0x3d6])
-            m[0x416] = m[0x415];
+        CMenuPanel* m = gMenus_c36470[menu];
+        if (m->m_abRowSelectable[m->m_nSelectedRow])
+            m->m_nAcceptedRow = m->m_nSelectedRow;
     }
-    char* m = gMenus_c36470[menu];
-    if (m[0x416] != m[0x415])
-        m[0x416] = (char)0x9d;
-    if ((unsigned char)gMenus_c36470[menu][0x3f6] <= 1)
+    CMenuPanel* m = gMenus_c36470[menu];
+    if (m->m_nAcceptedRow != m->m_nSelectedRow)
+        m->m_nAcceptedRow = (char)0x9d;
+    if ((unsigned char)gMenus_c36470[menu]->m_nNumRows <= 1)
         return;
-    if (CPad::GetPad(0)->Func_551380() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), pad->field_10) && !pad->m_OldDPadUp || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c00756) && (CPad::GetPad(0), !g_c004e6)) {
+    if (CPad::GetPad(0)->Func_551380() || gMenus_c36470[menu]->m_abColumnInteractive[1] && (pad = CPad::GetPad(0), pad->field_10) && !pad->m_OldDPadUp || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c00756) && (CPad::GetPad(0), !g_c004e6)) {
         gObj_93c998.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         char c;
         do {
-            gMenus_c36470[menu][0x415]--;
+            gMenus_c36470[menu]->m_nSelectedRow--;
             m = gMenus_c36470[menu];
-            c = m[0x415];
+            c = m->m_nSelectedRow;
             if (RowSelectable_59d(m, c))
                 break;
         } while (c >= 0);
     }
-    if (CPad::GetPad(0)->Func_5513b0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), pad->field_12) && !pad->field_42 || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c00758) && (CPad::GetPad(0), !g_c004e8)) {
+    if (CPad::GetPad(0)->Func_5513b0() || gMenus_c36470[menu]->m_abColumnInteractive[1] && (pad = CPad::GetPad(0), pad->field_12) && !pad->field_42 || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c00758) && (CPad::GetPad(0), !g_c004e8)) {
         gObj_93c998.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         int r;
         do {
-            gMenus_c36470[menu][0x415]++;
+            gMenus_c36470[menu]->m_nSelectedRow++;
             m = gMenus_c36470[menu];
-            r = m[0x415];
+            r = m->m_nSelectedRow;
             if (RowSelectable_59d(m, r))
                 break;
-        } while (r < (unsigned char)m[0x3f6]);
+        } while (r < (unsigned char)m->m_nNumRows);
     }
     m = gMenus_c36470[menu];
-    if (m[0x415] < 0) {
-        m[0x415] = m[0x3f6] - 1;
+    if (m->m_nSelectedRow < 0) {
+        m->m_nSelectedRow = m->m_nNumRows - 1;
         for (;;) {
             m = gMenus_c36470[menu];
-            char c = m[0x415];
+            char c = m->m_nSelectedRow;
             if (RowSelectable_59d(m, c) || c < 0)
                 break;
-            m[0x415]--;
+            m->m_nSelectedRow--;
         }
     }
     m = gMenus_c36470[menu];
-    if (m[0x415] >= (unsigned char)m[0x3f6]) {
-        m[0x415] = 0;
+    if (m->m_nSelectedRow >= (unsigned char)m->m_nNumRows) {
+        m->m_nSelectedRow = 0;
         for (;;) {
             m = gMenus_c36470[menu];
-            int r = m[0x415];
-            if (RowSelectable_59d(m, r) || r >= (unsigned char)m[0x3f6])
+            int r = m->m_nSelectedRow;
+            if (RowSelectable_59d(m, r) || r >= (unsigned char)m->m_nNumRows)
                 break;
-            m[0x415]++;
+            m->m_nSelectedRow++;
         }
     }
 }
@@ -6946,50 +6947,50 @@ void Func_59e7c0(unsigned char menu, char active) {
     unsigned char fade = 0;
     if (!active)
         fade = 0x78;
-    char* m = gMenus_c36470[menu];
-    if (m[0x414]) {
-        float y = *(float*)(m + 0x410);
-        float size = (unsigned char)m[0x3f7] * *(float*)(m + 0x3fc);
-        float right = *(float*)(m + 0x40c) + size;
+    CMenuPanel* m = gMenus_c36470[menu];
+    if (m->m_bColumnBackground) {
+        float y = m->m_vPosnY;
+        float size = (unsigned char)m->m_nNumColumns * m->m_afColumnWidth[0];
+        float right = m->m_vPosnX + size;
         float bottom = size + y;
         CRect r;
-        r.left = *(float*)(m + 0x40c);
+        r.left = m->m_vPosnX;
         r.top = y;
         r.right = right;
         r.bottom = bottom;
         gMenu.DrawWindow_587b40(&r, 0, fade, CRGBA(0, 0, 0, 0xbe), 0, true);
     }
     m = gMenus_c36470[menu];
-    unsigned char cols = m[0x3f7];
+    unsigned char cols = m->m_nNumColumns;
     unsigned char idx = 0;
     for (unsigned char row = 0; row < cols; row++) {
         double dRow = row;
-        for (unsigned char col = 0; col < (unsigned char)m[0x3f7]; col++) {
-            unsigned rgb = gCarColours_59f[(unsigned char)m[idx]];
-            float w = *(float*)(m + 0x3fc);
-            if (idx == m[0x415]) {
+        for (unsigned char col = 0; col < (unsigned char)m->m_nNumColumns; col++) {
+            unsigned rgb = gCarColours_59f[(unsigned char)m->m_anUsedCarColors[idx]];
+            float w = m->m_afColumnWidth[0];
+            if (idx == m->m_nSelectedRow) {
                 CRect r;
-                r.left = col * w + *(float*)(m + 0x40c);
-                r.bottom = *(float*)(m + 0x410) + w + w * dRow;
-                r.right = *(float*)(m + 0x40c) + w + col * w;
-                r.top = *(float*)(m + 0x410) + w * dRow;
+                r.left = col * w + m->m_vPosnX;
+                r.bottom = m->m_vPosnY + w + w * dRow;
+                r.right = m->m_vPosnX + w + col * w;
+                r.top = m->m_vPosnY + w * dRow;
                 DrawRect(r, CRGBA(0xe1, 0xe1, 0xe1, 0xff));
             }
             m = gMenus_c36470[menu];
-            w = *(float*)(m + 0x3fc);
+            w = m->m_afColumnWidth[0];
             double fy = gScreenH / 448.0 * 3.0;
             double fx = gScreenW / 640.0 * 3.0;
             CRect r;
-            r.top = *(float*)(m + 0x410) + fy + w * dRow;
-            r.right = *(float*)(m + 0x40c) + w - fx + col * w;
-            r.bottom = *(float*)(m + 0x410) + w - fy + w * dRow;
-            r.left = fx + *(float*)(m + 0x40c) + col * w;
+            r.top = m->m_vPosnY + fy + w * dRow;
+            r.right = m->m_vPosnX + w - fx + col * w;
+            r.bottom = m->m_vPosnY + w - fy + w * dRow;
+            r.left = fx + m->m_vPosnX + col * w;
             DrawRect(r, CRGBA(rgb, rgb >> 8, rgb >> 16, 0xff));
             m = gMenus_c36470[menu];
             idx++;
         }
         m = gMenus_c36470[menu];
-        cols = m[0x3f7];
+        cols = m->m_nNumColumns;
     }
 }
 
@@ -6999,12 +7000,12 @@ static inline CRGBA HudColourFaded_59e(int i, unsigned char fade) {
     return CRGBA(c[0] - fade, c[1] - fade, c[2] - fade, 0xff);
 }
 // x of a list menu column's text by its alignment (0 centred, 2 right, else left)
-static inline float ColumnX_59e(char* m, int col, unsigned short xoff, char align) {
+static inline float ColumnX_59e(CMenuPanel* m, int col, unsigned short xoff, char align) {
     if (align == 0)
-        return *(float*)(m + 0x3fc + col * 4) * 0.5 + xoff + gScreenW / 640.0 * 10.0 + *(float*)(m + 0x40c);
+        return m->m_afColumnWidth[col] * 0.5 + xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX;
     if (align == 2)
-        return xoff + gScreenW / 640.0 * 10.0 + *(float*)(m + 0x40c) + *(float*)(m + 0x3fc + col * 4);
-    return xoff + gScreenW / 640.0 * 10.0 + *(float*)(m + 0x40c);
+        return xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX + m->m_afColumnWidth[col];
+    return xoff + gScreenW / 640.0 * 10.0 + m->m_vPosnX;
 }
 // a list menu drawn: window with the title, column headers, then each row's cells in the colour of their
 // state (selected, flagged, enabled, disabled), with their numbers; text shrunk to fit the column
@@ -7015,23 +7016,23 @@ void Func_59de10(unsigned char menu, char active) {
     unsigned char fade = 0;
     if (!active)
         fade = 0x78;
-    char* m = gMenus_c36470[menu];
-    if (m[0x414]) {
+    CMenuPanel* m = gMenus_c36470[menu];
+    if (m->m_bColumnBackground) {
         unsigned short width = 0;
         unsigned char head = 0x32;
-        for (int c = 0; c < (unsigned char)m[0x3f7]; c++) {
-            width = (unsigned short)(int)((float)width + *(float*)(m + 0x3fc + c * 4));
-            if (m[0x3a4 + c * 10]) {
+        for (int c = 0; c < (unsigned char)m->m_nNumColumns; c++) {
+            width = (unsigned short)(int)((float)width + m->m_afColumnWidth[c]);
+            if (m->m_aacColumnHeaders[c][0]) {
                 head = 0x46;
                 rowY = (unsigned short)(int)(sy * 40.0);
             }
         }
         CRect r;
-        r.top = *(float*)(m + 0x410);
-        r.right = (float)width + gScreenW / 640.0 * 20.0 + *(float*)(m + 0x40c);
-        r.bottom = sy * 16.0 * (unsigned char)m[0x3f6] + *(float*)(m + 0x410) + head * sy;
-        r.left = *(float*)(m + 0x40c);
-        gMenu.DrawWindow_587b40(&r, gMenus_c36470[menu] + 0x3cc, fade, CRGBA(0, 0, 0, 0xbe), 0, true);
+        r.top = m->m_vPosnY;
+        r.right = (float)width + gScreenW / 640.0 * 20.0 + m->m_vPosnX;
+        r.bottom = sy * 16.0 * (unsigned char)m->m_nNumRows + m->m_vPosnY + head * sy;
+        r.left = m->m_vPosnX;
+        gMenu.DrawWindow_587b40(&r, gMenus_c36470[menu]->m_szTitle, fade, CRGBA(0, 0, 0, 0xbe), 0, true);
     }
     Font_736d30(1);
     FontSetScale(gScreenW / 640.0 * 0.52, gScreenH / 448.0);
@@ -7039,68 +7040,68 @@ void Func_59de10(unsigned char menu, char active) {
     Font_736db0(CRGBA(0, 0, 0, 0xff));
     Font_736ef0(0);
     m = gMenus_c36470[menu];
-    for (unsigned char col = 0; col < (unsigned char)m[0x3f7]; col++) {
-        if (m[0x3a4 + col * 10]) {
-            char align = m[col + 0x3f2];
+    for (unsigned char col = 0; col < (unsigned char)m->m_nNumColumns; col++) {
+        if (m->m_aacColumnHeaders[col][0]) {
+            char align = m->m_anColumnHeaderAlignment[col];
             if (align < 0)
-                align = m[col + 0x3ee];
+                align = m->m_anColumnAlignment[col];
             Font_736ef0(align);
             unsigned char g = 0xe1 - fade;
             FontSetColor(CRGBA(g, g, g, 0xff));
             unsigned short xoff = 0;
             for (int c = 0; c < col; c++)
-                xoff = (unsigned short)(int)((float)xoff + *(float*)(gMenus_c36470[menu] + 0x3fc + c * 4));
+                xoff = (unsigned short)(int)((float)xoff + gMenus_c36470[menu]->m_afColumnWidth[c]);
             m = gMenus_c36470[menu];
-            char* text = gText_949960.Get(m + 0x3a4 + col * 10);
-            float y = gScreenH / 448.0 * 20.0 + *(float*)(m + 0x410);
+            char* text = gText_949960.Get(m->m_aacColumnHeaders[col]);
+            float y = gScreenH / 448.0 * 20.0 + m->m_vPosnY;
             PrintString(ColumnX_59e(m, col, xoff, align), y, text);
         }
         m = gMenus_c36470[menu];
     }
     m = gMenus_c36470[menu];
-    for (unsigned char row = 0; row < (unsigned char)m[0x3f6]; row++) {
-        for (unsigned char col = 0; col < (unsigned char)m[0x3f7]; col++) {
+    for (unsigned char row = 0; row < (unsigned char)m->m_nNumRows; row++) {
+        for (unsigned char col = 0; col < (unsigned char)m->m_nNumColumns; col++) {
             int i = row + col * 12;
-            if (!m[0x41 + i * 10])
+            if (!m->m_aaacRowTitles[0][i][0])
                 continue;
             int colour;
-            if (m[0x3f8]) {
-                if (row == m[0x415] && m[row + 0x3d6])
+            if (m->m_abColumnInteractive[0]) {
+                if (row == m->m_nSelectedRow && m->m_abRowSelectable[row])
                     colour = 3;
-                else if (m[row + 0x3e2])
+                else if (m->m_abRowAlreadyBought[row])
                     colour = 1;
-                else if (m[row + 0x3d6])
+                else if (m->m_abRowSelectable[row])
                     colour = 12;
                 else
                     colour = 8;
-            } else if (m[row + 0x3e2]) {
+            } else if (m->m_abRowAlreadyBought[row]) {
                 colour = 1;
-            } else if (m[row + 0x3d6]) {
+            } else if (m->m_abRowSelectable[row]) {
                 colour = 3;
             } else {
                 colour = 12;
             }
             FontSetColor(HudColourFaded_59e(colour, fade));
             m = gMenus_c36470[menu];
-            char* label = m + 0x41 + i * 10;
+            char* label = m->m_aaacRowTitles[0][i];
             if (*label) {
                 char buf[0x1c8];
-                InsertNumbers(gText_949960.Get(label), *(int*)(m + 0x224 + i * 4), *(int*)(m + 0x2e4 + i * 4), -1, -1,
+                InsertNumbers(gText_949960.Get(label), m->m_aanNumberInRowTitle[0][i], m->m_aadw2ndNumberInRowTitle[0][i], -1, -1,
                               -1, -1, buf);
-                Font_736ef0(gMenus_c36470[menu][col + 0x3ee]);
+                Font_736ef0(gMenus_c36470[menu]->m_anColumnAlignment[col]);
                 ExpandKeyTokens(buf);
                 float scale = 0.52f;
                 FontSetScale(gScreenW / 640.0 * 0.52, gScreenH / 448.0);
-                while (*(float*)(gMenus_c36470[menu] + 0x3fc + col * 4) < Func_737a70(buf, true, false)) {
+                while (gMenus_c36470[menu]->m_afColumnWidth[col] < Func_737a70(buf, true, false)) {
                     scale -= 0.05;
                     FontSetScale(gScreenW / 640.0 * scale, gScreenH / 448.0);
                 }
                 unsigned short xoff = 0;
                 for (int c = 0; c < col; c++)
-                    xoff = (unsigned short)(int)((float)xoff + *(float*)(gMenus_c36470[menu] + 0x3fc + c * 4));
+                    xoff = (unsigned short)(int)((float)xoff + gMenus_c36470[menu]->m_afColumnWidth[c]);
                 m = gMenus_c36470[menu];
-                float y = (float)rowY + *(float*)(m + 0x410);
-                PrintString(ColumnX_59e(m, col, xoff, m[col + 0x3ee]), y, buf);
+                float y = (float)rowY + m->m_vPosnY;
+                PrintString(ColumnX_59e(m, col, xoff, m->m_anColumnAlignment[col]), y, buf);
             }
             m = gMenus_c36470[menu];
         }

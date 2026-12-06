@@ -605,7 +605,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                 CEntity* e = (CEntity*)(CreateEntityForInstance((CFileObjectInstance_405*)(hdr->instances + i * 0x28), 0));
                 e->m_IplIndex = (char)slot;
                 LinkLod_405(e, lods);
-                if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
+                if (gModelInfos[e->m_modelIndex]->m_fDrawDistance > 150.0f)
                     d->isLarge = 1;
                 ((CEntity*)e)->Add();
                 AddEntityToIplRange(slot, e);
@@ -633,7 +633,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                     CEntity* e = (CEntity*)(LoadObjectInstance(l));
                     e->m_IplIndex = (char)slot;
                     LinkLod_405(e, lods);
-                    if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
+                    if (gModelInfos[e->m_modelIndex]->m_fDrawDistance > 150.0f)
                         d->isLarge = 1;
                     ((CEntity*)e)->Add();
                     AddEntityToIplRange(slot, e);

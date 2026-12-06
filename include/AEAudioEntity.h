@@ -552,7 +552,7 @@ typedef char CAEExplosionAudioEntity_size_check[sizeof(CAEExplosionAudioEntity) 
 // Mission slots: position, attached entity, managed sound, event, bank and sound IDs.
 struct CAEMissionAudioSlot {
     CVector m_Position; // +0x0
-    void* m_Entity;     // +0xc
+    CEntity* m_Entity;  // +0xc (read as an entity: matrix at +0x14, position at +0x4 / matrix +0x30)
     CAESound* m_Sound;  // +0x10
     int m_Event;        // +0x14
     int m_Bank;         // +0x18

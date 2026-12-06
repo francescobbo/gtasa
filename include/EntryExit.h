@@ -3,6 +3,7 @@
 #include "Pool.h"
 struct CVector;
 class CEntryExit;
+class CPed;
 extern ObjectPool<CEntryExit>* gEntryExits; // 0x9e22b0 the pool of 400 entry/exits (0x3c bytes, made by 0x4423b0); their quad tree: gEntryExitTree (QuadTreeNode.h)
 // CEntryExit: shared class of the units' copies CEntryExit_440, CEntryExit_443, CEntryExit_445 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
@@ -15,8 +16,8 @@ public:
     void RequestObjectsInFrustum();                 // 0x4410c0 (gta-reversed, by behaviour)
     void Func_4412c0(float* pos);       // 0x4412c0
     void RequestAmbientPeds();                 // 0x441110 (gta-reversed, by behaviour)
-    bool TransitionStarted(char* ped);  // 0x442b40  (from unit_4437ab.cpp)
-    bool TransitionFinished(char* ped); // 0x443080  (from unit_4437ab.cpp)
+    bool TransitionStarted(CPed* ped); // 0x442b40  (from unit_4437ab.cpp)
+    bool TransitionFinished(CPed* ped); // 0x443080  (from unit_4437ab.cpp)
     unsigned short Func_440a40(unsigned short a0); // 0x440a40 flags |= a0 (returns a0)
     void Func_440b20(char a0); // 0x440b20 stores a byte at +0x2f (by neighbour: 0x440a40 / 0x440a50 are CEntryExit methods; the byte is inside m_ExitAngle's slot)
     void Func_440a50(CVector* out); // 0x440a50 centre of the entrance rect, entrance z (gta-reversed GetPositionRelativeToOutsideWorld: same behaviour)

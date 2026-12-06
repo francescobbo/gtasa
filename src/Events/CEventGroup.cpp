@@ -3,6 +3,7 @@
 #include "PedGroup.h"
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
+#include "Ped.h"
 #include "EventGroup.h"
 // units.txt row 0x4b2a30-0x4b31b9: CEventGroup (RTTI, vtable 0x8a4500).
 
@@ -62,7 +63,7 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
         if (e->HasEditableResponse()) {
             CEventEditableResponse* r = (CEventEditableResponse*)e;
             if (a)
-                r->InformGroup(m_pPed);
+                r->InformGroup((CPed*)m_pPed);
             if (b && !(e->GetEventType() == 9 && (((unsigned char*)e)[0x25] & 0x10)))
                 r->InformRespectedFriends(m_pPed);
             if (c)
@@ -226,8 +227,7 @@ CEventGroup::~CEventGroup() { Flush(false); }
 
 // 0x4b3130
 void CEventGroup::CopyToPed(char* ped) {
-    ped = *(char**)(ped + 0x47c) + 0x68;
-    CEventGroup* g = (CEventGroup*)ped;
+    CEventGroup* g = ((CPed*)ped)->m_intelligence->GetEventGroup();
     for (int i = 0; i < m_count; i++) {
         CEvent* c = ((CEvent*)m_events[i])->Clone();
         g->Add(c, false);

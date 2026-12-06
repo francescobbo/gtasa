@@ -250,7 +250,7 @@ public:
     float m_fAimingRotation;       // +0x55c (heading, likewise)
     float m_fHeadingChangeRate;       // +0x560 from the ped stats (+0x20); 15 in the ctor
     float field_564;       // +0x564 0.1 in the ctor
-    void* m_standingOnEntity;       // +0x568 (gta-reversed, by use; a CEntity* in gta-reversed, but Physical.cpp:3405 assigns it a void*)
+    CEntity* m_standingOnEntity;    // +0x568 (gta-reversed, by use)
     CVector field_56c;     // +0x56c..+0x577: x, y, z of the contact offset (copied as a vector: Ped.cpp, unit_5fc40e.cpp)
     CVector field_578;     // +0x578..+0x583: a vector (the ctor stores {0,0,1}; Ped.cpp copies a surface normal here)
     CEntity* m_pContactEntity;    // +0x584 (gta-reversed, by use)
@@ -268,13 +268,13 @@ public:
     char m_nWeaponShootingRate;           // +0x719 0x28 in the ctor (gta-reversed, by use)
     char m_nWeaponAccuracy;           // +0x71a 0x3c in the ctor
     char pad_71b;
-    int field_71c;                // +0x71c
+    CEntity* field_71c;           // +0x71c the lock-on target (gta-reversed m_pTargetedObject; registered reference, CleanUpOldReference'd)
     CVector field_720;            // +0x720 where the last melee strike was tested (0x6442c0)
     char field_72c;               // +0x72c (the ctor stores 0x401 as a short over +0x72c / +0x72d)
     char field_72d;               // +0x72d
     char field_72e;               // +0x72e
     char field_72f;               // +0x72f
-    void* field_730;              // +0x730
+    class CFire* field_730;       // +0x730 the fire the ped burns in (gta-reversed m_pFire; Func_549220() is called on it, +0x14 = its creator)
     float field_734;              // +0x734 1 in the ctor
     class CEntity* field_738;     // +0x738
     float field_73c;              // +0x73c

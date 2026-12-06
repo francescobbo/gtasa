@@ -15,6 +15,10 @@ Rules (a C-style or reinterpret cast, written in src/ or include/):
   bytes-as-typed    a scalar pointer with arithmetic cast to another pointer type: `*(float*)(p + 0x10)`,
                     `(CVector*)(buf + 0x30)`: a typed read at a computed offset; the pointer has a real type.
                     Not when the base is `(char*)object`: that site is an object-as-bytes finding (counted once).
+  scaled-offset     the sum of a class pointer and an integer, converted to another type: `*(float*)(ped + 0x47c)`.
+                    Pointer arithmetic scales by sizeof(class): this is what is left when a `char*` variable gets
+                    its class type and a use (often in a macro) still adds a byte offset. It compiles, and reads
+                    far outside the object. `./match` sees it only in a function that matched before.
 
 Findings are per source location; a header is counted once. Uses the compile db of tools/clangdb.py.
 """
@@ -34,7 +38,7 @@ import clang.cindex as ci  # noqa: E402
 ci.Config.set_library_file("/opt/homebrew/opt/llvm/lib/libclang.dylib")
 DB = os.path.join(ROOT, "build/clang/compile_commands.json")
 BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
-RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed"]
+RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset"]
 K = ci.CursorKind
 T = ci.TypeKind
 INTS = {T.BOOL, T.CHAR_U, T.UCHAR, T.CHAR_S, T.SCHAR, T.SHORT, T.USHORT, T.INT, T.UINT, T.LONG, T.ULONG, T.LONGLONG,
@@ -135,6 +139,35 @@ def scan(entry):
                     or "/build/" in f.name:
                 if x.kind != K.NAMESPACE and f is not None:
                     continue
+            helper = x.kind == K.CALL_EXPR and x.spelling.startswith("_to_")  # draft helpers: template casts
+            if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR, K.UNEXPOSED_EXPR) or helper:
+                # scaled-offset: `(T*)(obj + K)`: the sum of a class pointer and an integer, converted to another type
+                ch = list(x.get_children())
+                op = strip(ch[-1]) if ch else None
+                BO = ci.BinaryOperator
+                if op is not None and op.kind == K.BINARY_OPERATOR and op.binary_operator in (BO.Add, BO.Sub) and \
+                        x.type.get_canonical() != op.type.get_canonical():
+                    a, b = list(op.get_children())
+                    if a.type.get_canonical().kind != T.POINTER:
+                        a, b = b, a
+                    at = a.type.get_canonical()
+                    xt = x.type.get_canonical()
+                    # to a typed pointer (`(float*)`, `(char**)`): `(char*)(table + i)` and `(intptr_t)(table + n)`
+                    # are an element's address; and a literal offset: `(T*)(base + count)` is an element too
+                    typed = xt.kind == T.POINTER and xt.get_pointee().get_canonical().kind != T.VOID
+                    sb = strip(b)
+                    val = 0
+                    if sb.kind == K.INTEGER_LITERAL:
+                        try:
+                            val = int("".join(t.spelling for t in sb.get_tokens()).rstrip("uUlL"), 0)
+                        except ValueError:
+                            pass
+                    if at.kind == T.POINTER and typed and val >= 2:
+                        pt = at.get_pointee().get_canonical()
+                        if pt.kind == T.RECORD and pt.get_size() > 1:
+                            loc = op.location
+                            if loc.file is not None:
+                                out.add(("scaled-offset", loc.file.name[len(pre):], loc.line, loc.column, at.spelling))
             if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
                 r = classify(x)
                 if r:

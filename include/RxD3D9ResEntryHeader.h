@@ -4,6 +4,7 @@
 // RenderWare SDK (rwd3d9 RxD3D9ResEntryHeader / RxD3D9VertexStream); the layout is checked against the code: +4 the mesh
 // count, +0x10.. two vertex streams of 0x10 bytes, +0x34 an IDirect3DVertexDeclaration9 (GetDeclaration is slot 4 of its
 // vtable), +0x3c the vertex count, the mesh entries 9 dwords each from +0x40.
+#include "RpMaterial.h"
 struct RxD3D9VertexStream {
     void* vertexBuffer;            // +0x0 IDirect3DVertexBuffer9 (Lock is slot 0xb, Unlock slot 0xc)
     unsigned offset;               // +0x4 byte offset of the entry's vertices in the buffer
@@ -16,7 +17,7 @@ struct RxD3D9VertexStream {
 struct RxD3D9InstanceData {
     int field_0;
     int field_4;  // first vertex of the mesh (scaled by the stride to find its bytes)
-    int field_8;
+    RpMaterial* material; // +0x8 (RW SDK name: the mesh's material; 0x5f2200 reads its texture, colour and surface properties)
     int field_c;  // the prelit colours copy's result (0x5f1da0 and the other two callbacks)
     int field_10;
     int field_14; // base vertex: the stream offset in vertices plus field_4

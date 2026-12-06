@@ -134,11 +134,11 @@ bool CIkMgr::Func_635e00() {
 
 // 0x635e30
 void CIkMgr::Func_635e30() {
-    for (char* c = (char*)this->list_b00.head; c; c = *(char**)(c + 4)) {
-        for (int i = 0; i < *(int*)(c + 0xc); i++)
-            gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
-        operator delete[](*(void**)(c + 0x10));
-        *(void**)(c + 0x10) = 0;
+    for (IKChain_c* c = (IKChain_c*)this->list_b00.head; c; c = (IKChain_c*)c->field_0.next) {
+        for (int i = 0; i < c->m_BonesCount; i++)
+            gBonePool.Func_635080(c->m_Bones[i]);
+        operator delete[](c->m_Bones);
+        c->m_Bones = 0;
     }
     list_b00.Func_4b03c0();
     list_b0c.Func_4b03c0();
@@ -229,7 +229,7 @@ void CIkMgr::Func_635ed0(IKChain_c* chain) {
     for (int i = 0; i < c->m_BonesCount; i++)
         gBonePool.Func_635080(((void**)c->m_Bones)[i]);
     operator delete[](((void*)c->m_Bones));
-    *(void**)((char*)c + 0x10) = 0;
+    c->m_Bones = 0;
     list_b00.Remove((CListLink*)chain);
     list_b0c.AddToFront((CListLink*)chain);
 }

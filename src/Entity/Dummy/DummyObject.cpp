@@ -19,7 +19,7 @@ CObject* CDummyObject::Func_5b59b0() {
     m_flags &= ~0x2000;
     if (!o)
         return 0;
-    gBrains.CheckIfNewEntityNeedsScript((char*)o, 1, 0);
+    gBrains.CheckIfNewEntityNeedsScript(o, 1, 0);
     m_flags &= ~0x81;
     ((CEntity*)o)->m_lod = m_lod;
     m_lod = 0;
@@ -51,7 +51,7 @@ unsigned int* CDummyObject::Func_5b5910(CEntity* param_2) {
             ((CEntity*)((int*)param_1))->AttachToRwObject((void*)(intptr_t)((intptr_t)param_2->m_rwObject), true);
         }
         ((CEntity*)(param_2))->DetachFromRwObject();
-        bVar1 = *(unsigned char*)((char*)param_2 + 0x2e);
+        bVar1 = (unsigned char)param_2->m_IplIndex;
         m_IplIndex = bVar1;
         m_areaCode = param_2->m_areaCode;
         AddEntityToIplRange((int)((unsigned int)bVar1), (int)((intptr_t)param_1));

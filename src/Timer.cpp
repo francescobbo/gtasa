@@ -11,6 +11,8 @@
 #include <math.h>
 #include "Timer.h"
 #include "PlayerInfo.h"
+#include "PlayerPed.h"
+#include "Vehicle.h"
 
 // Unit 0x57a570-0x57abf0 (split from unit_56061a.cpp; start: high objmap boundary): performance-counter timing.
 extern int g_c0fd5c;    // 0xc0fd5c
@@ -186,10 +188,9 @@ char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 // 0x57aaa0
 const char* CPlaceName::GetForMap(float x, float y) {
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
-    const bool inVehicle = (*(unsigned*)((char*)ped + 0x46c) & 0x100) != 0;
-    char* entity = inVehicle ? *(char**)((char*)ped + 0x58c) : (char*)ped;
-    char* matrix = *(char**)(entity + 0x14);
-    float* pos = (float*)(matrix ? matrix + 0x30 : entity + 4);
+    const bool inVehicle = (ped->m_nPedFlags & 0x100) != 0;
+    CPlaceable* entity = inVehicle ? (CPlaceable*)ped->m_pVehicle : (CPlaceable*)ped;
+    float* pos = (float*)(entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement);
     float playerPosition[3] = {pos[0], pos[1], pos[2]};
     if (!inVehicle)
         TransformEntryExitPosition(playerPosition);

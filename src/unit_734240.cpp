@@ -33,6 +33,7 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "Pools.h"
+#include "ColModel.h"
 // RenderWare: RwRenderStateSet(state, (void*)value), through the device
 
 // Unit 0x734240-0x738350 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): road signs, object
@@ -302,7 +303,7 @@ void CEscalator::AddThisOne(const CVector& a, const CVector& b, const CVector& c
     p[2] = c;
     p[3] = d;
     CColModel* colModel = gModelInfos[gModelId_93fefc]->m_pColModel;
-    float h = *(float*)((char*)colModel + 0x14);
+    float h = colModel->m_vecMax.z;
     p[0].z -= h;
     p[1].z -= h;
     p[2].z -= h;

@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "Maths.h"
 #include "Rect.h"
 #include "Pickups.h"
@@ -97,7 +98,7 @@ void ResetGameLogicState(char keep);                                            
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                              // 0x488ad0
 char Func_53ae90(int a0);                                                                                                                                                    // 0x53ae90
 void ReportCrime(int type, CEntity* victim, CPed* by);                                                                                                                       // 0x541920
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 void Func_5d8f70(int);                                                                                                                                                       // 0x5d8f70
 bool Func_5ed1d0(bool* versionMismatch);                                                                                                                                     // 0x5ed1d0
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                                                                               // 0x722bc0
@@ -539,7 +540,7 @@ extern float gTimeStep;        // 0xc0fd50
 CVector* MultiplyMatrixWithVector(CVector* out, CVector* m, CVector* v);                                                 // 0x5b3320
 char StartFireAt(CVector pos, int gen, int a, char script, float strength);                                              // 0x54a170
 void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
-static CVector* EntityPos_54a2(char* e) { return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4); }
+static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static void SetOnFireFromPlayerNear_54a2(CFire* f) {
     ((CPed*)(char*)FindPlayerPed(-1))->Func_626c80();
     g_bff250.StartFire((char*)FindPlayerPed(-1), (char*)f->m_EntityStartedFire, 0.8f, 1, 7000, 100);
@@ -556,10 +557,10 @@ void CFire::ProcessFire() {
         field_1c = old;
     CPed* e = (CPed*)((char*)field_10);
     if (((char*)e)) {
-        pos = *EntityPos_54a2(((char*)e));
+        pos = *EntityPos_54a2(e);
         unsigned char type = ((char*)e)[0x36] & 7;
         if (type == 3) {
-            if ((CFire*)e->field_730 != this) {
+            if (e->field_730 != this) {
                 Func_549220();
                 return;
             }
@@ -598,7 +599,7 @@ void CFire::ProcessFire() {
         }
     }
     if ((!field_10 || (((char*)field_10)[0x36] & 7) != 2) && !(char*)FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->field_730 && !((FindPlayerPed(-1))->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {
-        CVector* pp = EntityPos_54a2((char*)FindPlayerPed(-1));
+        CVector* pp = EntityPos_54a2(FindPlayerPed(-1));
         float dx = pp->x - pos.x, dy = pp->y - pos.y, dz = pp->z - pos.z;
         if (dz * dz + dx * dx + dy * dy < 1.2f)
             SetOnFireFromPlayerNear_54a2(this);
@@ -612,7 +613,7 @@ void CFire::ProcessFire() {
             CVehicle* v = (CVehicle*)(((char*)pool->objects) + i * 0xa18);
             if (!v || v->m_pFire || v->m_modelIndex == 0x197)
                 continue;
-            CVector* vp = EntityPos_54a2(((char*)v));
+            CVector* vp = EntityPos_54a2(v);
             float dx = vp->x - pos.x, dy = vp->y - pos.y, dz = vp->z - pos.z;
             if (sqrtf(dz * dz + dy * dy + dx * dx) < 2.0f) {
                 if (v->m_nVehicleSubType == 10) {
@@ -634,7 +635,7 @@ void CFire::ProcessFire() {
             char* o = ((char*)pool->objects) + i * 0x19c;
             if (!o)
                 continue;
-            CVector* op = EntityPos_54a2(o);
+            CVector* op = EntityPos_54a2((CPlaceable*)o);
             float dx = op->x - pos.x, dy = op->y - pos.y, dz = op->z - pos.z;
             if (sqrtf(dz * dz + dy * dy + dx * dx) < 3.0f)
                 ((CObject*)o)->ObjectFireDamage((float)(gTimeStep * 8.0), (CEntity*)m_EntityStartedFire);
@@ -2898,19 +2899,18 @@ bool CPad::Func_5512b0() {
 }
 
 // 0x5512e0
-short CPad::GetDisplayVitalStats(char* ped) {
+short CPad::GetDisplayVitalStats(CPed* ped) {
     if (this->field_10e)
         return 0;
     if (this->m_bDisablePlayerDisplayVitalStats)
         return 0;
     bool busy = false;
     if (ped) {
-        if (((CPedIntelligence*)*(char**)(ped + 0x47c))->GetTaskUseGun())
+        if (ped->m_intelligence->GetTaskUseGun())
             busy = true;
-        else if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask()) {
-            CTask* t = ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
-            typedef int(__thiscall * GetType)(char*);
-            if ((*(GetType*)(*(char**)t + 0x10))(((char*)t)) == 0x3fe)
+        else if (ped->m_intelligence->m_TaskMgr.GetSimplestActiveTask()) {
+            CTask* t = ped->m_intelligence->m_TaskMgr.GetSimplestActiveTask();
+            if (t->GetTaskType() == 0x3fe)
                 busy = true;
         }
     }
@@ -4270,10 +4270,10 @@ int CFireMgr::StartScriptFire(CVector* posV, char* entityP, DArg a3, int a4, uns
     if (entity != 0) {
         unsigned char t = entity->m_typeStatus & 7;
         if (t == 3) {
-            unsigned char* f = (unsigned char*)((CPed*)entity)->field_730;
+            CFire* f = ((CPed*)entity)->field_730;
             if (f != 0) {
-                *f &= 0xfd;
-                ((CFire*)f)->Func_549220();
+                f->field_0 &= 0xfd;
+                f->Func_549220();
             }
         } else if (t == 2) {
             CFire* f = ((CVehicle*)entity)->m_pFire;
@@ -4347,13 +4347,13 @@ char StartFireAt(CVector pos, int gen, int a5, char script, float dist) {
     }
     return 0;
 found:
-    float colBuf[11];
+    CColPoint colBuf;
     float hitZ = pos.z - dist;
     CVector startPos = pos;
-    if (!ProcessVerticalLine(&startPos, hitZ, colBuf, (CEntity**)&hitZ, 1, 0, 0, 0, 0, 0, 0))
+    if (!ProcessVerticalLine(&startPos, hitZ, &colBuf, (CEntity**)&hitZ, 1, 0, 0, 0, 0, 0, 0))
         return 0;
     ret = script;
-    startPos.z = colBuf[2];
+    startPos.z = colBuf.point.z;
     *cell = 6;
     unsigned char* f = (unsigned char*)g_bff250.StartFireAt(startPos, g_8a38d4, 1, 0, 20000, gen, ret == 0);
     if (!f)
@@ -5081,8 +5081,7 @@ bool CPad::SniperZoomOut() {
 }
 
 // 0x551600
-unsigned short CPad::LookAroundLeftRight(void* pedP) {
-    CPed* ped = (CPed*)pedP;
+unsigned short CPad::LookAroundLeftRight(CPed* ped) {
     if (this->field_10e == 0) {
         short s3, s2;
         if (gDraft_940014 != 0) {
@@ -5114,8 +5113,7 @@ unsigned short CPad::LookAroundLeftRight(void* pedP) {
 }
 
 // 0x551700
-short CPad::LookAroundUpDown(void* pedP) {
-    CPed* ped = (CPed*)pedP;
+short CPad::LookAroundUpDown(CPed* ped) {
     if (this->field_10e == 0) {
         short s3, s2;
         if (gDraft_940014 != 0) {

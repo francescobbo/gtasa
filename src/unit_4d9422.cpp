@@ -19,6 +19,8 @@
 #include "AnimManager.h"
 #include "AnimBlendClumpData.h"
 #include "AnimBlendNode.h"
+#include "RpAtomic.h"
+#include "RpHAnimHierarchy.h"
 #include "AnimStaticAssoc.h"
 #include "LinkList.h"
 #include "DataGlobalsC.h"
@@ -366,8 +368,8 @@ yes: // one shared "return true" exit, as in the original
     return true;
 }
 
-void Func_5bc2b0(char* ped);                    // 0x5bc2b0 rebuilds the player for the current stats
-void Func_5bc170(char* ped, int model);         // 0x5bc170
+void Func_5bc2b0(CPed* ped);                    // 0x5bc2b0 rebuilds the player for the current stats
+void Func_5bc170(CPed* ped, int model);         // 0x5bc170
 void RequestModel_408b00(int id, int flags);           // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 extern CDirectory* gCutDir_4e0;                 // 0xbd62b4
@@ -375,7 +377,7 @@ void Func_5cc3e0(const char* name);             // 0x5cc3e0 starts loading the c
 // the player rebuilt and loaded for the cutscene name, the cutscene directory read once
 // 0x4e0010
 void Func_4e0010(const char* name) {
-    char* p = (char*)FindPlayerPed(-1);
+    CPed* p = FindPlayerPed(-1);
     Func_5bc2b0(p);
     RequestModel_408b00(1, 0x1c);
     LoadAllRequestedModels_40fc00(true);
@@ -1041,9 +1043,9 @@ void* CountFramesCB_4e0570(void* frame, void* count) {
 }
 // 0x4e0590
 void InitFrameCB_4e0590(CAnimBlendFrameData* f, void*) {
-    char* fr = (char*)f->frame;
+    RwFrame* fr = (RwFrame*)f->frame;
     f->flags = 0;
-    *(CVector*)f->pos = *(const CVector*)(fr + 0x40);
+    *(CVector*)f->pos = *(const CVector*)(fr->modelling + 12);
     f->nodeId = -1;
 }
 // 0x4e05c0
@@ -1064,7 +1066,7 @@ CAnimBlendFrameData* FindFrameFromName(char* clump, const char* name) {
     CAnimBlendClumpData* data = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     gFoundFrame_bd6f50 = 0;
     char* atomic = (char*)GetFirstAtomic(clump);
-    bool skinned = atomic ? RpSkinGeometryGetSkin(*(void**)(atomic + 0x18)) != 0 : false;
+    bool skinned = atomic ? RpSkinGeometryGetSkin(((RpAtomic*)atomic)->geometry) != 0 : false;
     if (skinned) {
         data->ForAllFrames(FindByBoneNameText, (void*)name);
         return gFoundFrame_bd6f50;
@@ -1078,7 +1080,7 @@ CAnimBlendFrameData* FindFrameFromNameKey(char* clump, unsigned key) {
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     gFoundFrame_bd6f50 = 0;
     char* a = (char*)GetFirstAtomic(clump);
-    bool skinned = a ? RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0 : false;
+    bool skinned = a ? RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry) != 0 : false;
     if (skinned) {
         d->ForAllFrames(FindByBoneNameCB_4e0440, (void*)key);
         return gFoundFrame_bd6f50;
@@ -1090,7 +1092,7 @@ static inline bool IsSkinned_4e0(char* clump) {
     char* a = (char*)GetFirstAtomic(clump);
     if (!a)
         return false;
-    return RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0;
+    return RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry) != 0;
 }
 // the ped's node frames (out[1..18]) by bone for a skinned clump, else by frame node id
 // 0x4e0c50
@@ -1108,19 +1110,19 @@ void GetPedNodeFrames(char* clump, CAnimBlendFrameData** out) {
 static void InitSkinnedClumpAnim_4e0cb0(char* clump) {
     CreateClumpAnimData_4e0100(clump);
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
-    int n = RpSkinGetNumBones(RpSkinGeometryGetSkin(*(void**)((char*)GetFirstAtomic(clump) + 0x18)));
+    int n = RpSkinGetNumBones(RpSkinGeometryGetSkin(((RpAtomic*)GetFirstAtomic(clump))->geometry));
     d->SetNumFrames(n);
-    char* h = (char*)GetAnimHierarchyFromSkinClump(clump);
+    RpHAnimHierarchy* h = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(clump);
     float pos[64 * 3] = {0.0f};
     GetSkinBonePositions(clump, pos);
-    int off = 0;
     float* src = pos;
     CAnimBlendFrameData* f = d->frames;
+    int node = 0;
     for (int i = 0; i < n; i++) {
-        int id = *(int*)(*(char**)(h + 0x10) + off);
-        char* interp = *(char**)(h + 0x20);
-        off += 0x10;
-        f->frame = interp + *(int*)(interp + 0x24) * i + 0x4c;
+        int id = h->pNodeInfo[node].nodeID;
+        node++;
+        RtAnimInterpolator* interp = h->currentAnim;
+        f->frame = interp->interpKeyFrames + interp->maxInterpKeyFrameSize * i;
         f->nodeId = id;
         f->pos[0] = src[0];
         f->pos[1] = src[1];
@@ -1139,7 +1141,7 @@ void InitClumpAnim_4e05f0(char* clump) {
     int n = 0;
     CreateClumpAnimData_4e0100(clump);
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
-    void* root = *(void**)(clump + 4);
+    void* root = ((RpClump*)clump)->object.parent;
     RwFrameForAllChildren(root, CountFramesCB_4e0570, &n);
     d->SetNumFrames(n);
     c = d->frames;
@@ -1249,7 +1251,7 @@ void CreateAnimAssocGroups() {
                     (ag.GetAnimation(descs[k].AnimId))->flags |= (unsigned short)descs[k].Flags;
                 if (clump) {
                     char* a = (char*)GetFirstAtomic(clump);
-                    if (a && RpSkinGeometryGetSkin(*(void**)(a + 0x18)))
+                    if (a && RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry))
                         RpClumpForAllAtomics(clump, AtomicRemoveAnimFromSkin, 0);
                     RpClumpDestroy(clump);
                 }
@@ -2447,7 +2449,7 @@ void FrameUpdateCompressedCB_4dd470(CAnimBlendFrameData* frame, void* list);    
 void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd2a0 (not skinned, below)
 static bool IsSkinned_4dd(void* clump) {
     void* a = GetFirstAtomic(clump);
-    return a && RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)) != 0;
+    return a && RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry) != 0;
 }
 // a clump's animations for one time step: blends updated (finished ones deleted), node list built
 // (up to 11 associations), the moving associations' time steps scaled to one common speed, then
@@ -2516,7 +2518,7 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
         CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)link - 4);
         a->UpdateTime(ts, totalLength == 0.0f ? 1.0f : totalBlend / totalLength);
     }
-    RwFrameUpdateObjects(*(void**)((char*)clump + 4));
+    RwFrameUpdateObjects(((RpClump*)clump)->object.parent);
 }
 
 void RwMatrixUpdate_8260c0(float* m); // 0x8260c0

@@ -245,7 +245,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                     ::new (ev) CEventDamage(ped, gTimeMs, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, 0, false, ((((CPed*)tgt)->m_nPedFlags >> 8) & 1) != 0);
                     if (((CEventDamage*)ev)->AffectsPed(tgt)) {
                         ((CDamageCalc*)calc)->Func_4bdb30(tgt, (CDamageResponse*)resp, false);
-                        ((CEventGroup*)((char*)((CPed*)tgt)->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+                        ((CPed*)tgt)->m_intelligence->GetEventGroup()->Add((CEvent*)ev, 0);
                         ReportCrime(0x12, tgt, ped);
                         ped->m_weaponAudio.Func_4f1c70(0x9c);
                     }
@@ -461,7 +461,7 @@ tail:
                             }
                         } else {
                             CEventGunAimedAt ev(ped);
-                            ((CEventGroup*)((char*)tp->m_intelligence + 0x68))->Add(&ev, 0);
+                            tp->m_intelligence->GetEventGroup()->Add(&ev, 0);
                         }
                     }
                 }

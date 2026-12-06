@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "Maths.h"
 #include "Entity.h"
 #include "Sprite2d.h"
@@ -34,6 +35,9 @@
 #include "MirrorZone.h"
 #include "C3dMarker.h"
 #include "Skidmark.h"
+#include "RpAtomic.h"
+#include "PlayerPed.h"
+#include "Vehicle.h"
 #include <stdint.h>
 #include "Im2DVertex.h"
 #include "Checkpoint.h"
@@ -174,7 +178,7 @@ void Func_74ebb0() {
         if (!m->placed)
             continue;
         m->mat.UpdateRW();
-        RwFrameUpdateObjects(*(void**)(m->atomic + 4));
+        RwFrameUpdateObjects(((RpAtomic*)m->atomic)->parent);
         m->m_IsActive = 1; // the byte after `placed`: set once the frame is updated (0x751780 tests it)
     }
 }
@@ -590,12 +594,12 @@ void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsi
 // 0x74f7e0
 void Func_74f7e0(int weaponType) {
     static CMatrix m; // (its guarded init clears +0x40 / +0x44; zero in .bss anyway)
-    if (!FindPlayerPed(-1) || !*(char**)((char*)FindPlayerPed(-1) + 0x4f4))
+    if (!FindPlayerPed(-1) || !FindPlayerPed(-1)->m_pWeaponObject)
         return;
-    char* obj = *(char**)((char*)FindPlayerPed(-1) + 0x4f4);
+    RwObject* obj = (RwObject*)FindPlayerPed(-1)->m_pWeaponObject;
     CVector a, b, l;
     if (weaponType == 5) {
-        m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(*(void**)(obj + 4)), false));
+        m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(obj->parent), false));
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -605,7 +609,7 @@ void Func_74f7e0(int weaponType) {
         l.z = 0.796f;
         MultiplyMatrixWithVector(&b, &m, &l);
     } else if (weaponType == 2) {
-        m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(*(void**)(obj + 4)), false));
+        m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(obj->parent), false));
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -615,7 +619,7 @@ void Func_74f7e0(int weaponType) {
         l.z = 0.796f;
         MultiplyMatrixWithVector(&b, &m, &l);
     } else if (weaponType == 8) {
-        m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(*(void**)(obj + 4)), false));
+        m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(obj->parent), false));
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -1172,13 +1176,13 @@ void* MakeMarkerClump_751(const char* model) {
     CBaseModelInfo* mi = (CBaseModelInfo*)GetModelInfoByName(model, &id);
     RequestModel_408b00(id, 2);
     LoadAllRequestedModels_40fc00(false);
-    char* atomic = mi->CreateInstance();
+    RpAtomic* atomic = (RpAtomic*)mi->CreateInstance();
     mi->AddRef();
-    char* clump = RpClumpCreate();
-    void* frame = *(void**)(atomic + 4);
+    RpClump* clump = (RpClump*)RpClumpCreate();
+    RwFrame* frame = atomic->parent;
     RwFrameSetIdentity(frame);
     RpClumpAddAtomic(clump, atomic);
-    *(void**)(clump + 4) = frame;
+    clump->object.parent = frame;
     return clump;
 }
 // 3d markers init: 32 records reset, marker models (cylinder, hoop, diamond_3) loaded
@@ -1265,8 +1269,8 @@ void RemoveDiamond(int i) {
 // the atomic's first material gets the colour at 0xce9408; returns 0 (so only the first atomic)
 // 0x74d490
 void* SetAtomicColour_74d490(void* atomic, void* data) {
-    char* geo = *(char**)((char*)atomic + 0x18);
-    *(unsigned*)(**(char***)(geo + 0x20) + 4) = *(unsigned*)gMarkerColour_ce9408;
+    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+    geo->matList.materials[0]->color = *(RwRGBA*)gMarkerColour_ce9408;
     return 0;
 }
 void* RpClumpForAllAtomics(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
@@ -1288,9 +1292,9 @@ void RenderDiamonds_74f600() {
             RwRenderStateSet(8, 0);
             states = true;
         }
-        char* clump = (char*)gMarkerClumps[5];
+        RpClump* clump = (RpClump*)gMarkerClumps[5];
         CVector p = d->m_vecPosition;
-        void* frame = *(void**)(clump + 4);
+        RwFrame* frame = clump->object.parent;
         p.z = (float)(sinf((float)(gMarkerPhase * (double)PI / 180.0)) * 0.25 + p.z);
         RwFrameSetIdentity(frame);
         RwFrameTranslate(frame, &p, 0);
@@ -1330,7 +1334,7 @@ void C3dMarker::DeleteMarkerObject() {
     id = 0;
     startTime = 0;
     *(unsigned*)&type = 0x101;
-    void* frame = *(void**)(atomic + 4);
+    void* frame = ((RpAtomic*)atomic)->parent;
     RpAtomicDestroy(atomic);
     RwFrameDestroy(frame);
     atomic = 0;
@@ -1368,7 +1372,7 @@ void ShutdownMarkers3d_74eb10() {
             m->type = 0x101; // type free; the dword write also cleared placed and m_IsActive
             m->placed = 0;
             m->m_IsActive = 0;
-            void* frame = *(void**)(m->atomic + 4);
+            void* frame = ((RpAtomic*)m->atomic)->parent;
             RpAtomicDestroy(m->atomic);
             RwFrameDestroy(frame);
             m->atomic = 0;
@@ -1412,11 +1416,12 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
     char* at = (char*)RpAtomicClone(src);
     RpAtomicSetFrame_780710(at, RwFrameCreate_824c20());
     SetAtomicRenderCB(at, 0);
-    char* geo = *(char**)(at + 0x18);
-    *(unsigned*)(geo + 8) |= 0x40; // geometry flags: modulate material colour
+    RpAtomic* atp = (RpAtomic*)at;
+    RpGeometry* geo = atp->geometry;
+    geo->flags |= 0x40; // geometry flags: modulate material colour
     atomic = at;
-    mat.Attach((float*)(*(char**)(at + 4) + 0x10), false);
-    material = **(void***)(geo + 0x20);
+    mat.Attach(atp->parent->modelling, false);
+    material = geo->matList.materials[0];
     this->size = size;
     stdSize = size;
     this->pulseFrac = pulseFrac;
@@ -1461,7 +1466,7 @@ void Render3dMarkers() {
             mk->type = 0x101; // type free; the dword write also cleared placed and m_IsActive
             mk->placed = 0;
             mk->m_IsActive = 0;
-            void* f = *(void**)(a + 4);
+            void* f = ((RpAtomic*)a)->parent;
             RpAtomicDestroy(a);
             RwFrameDestroy(f);
             mk->atomic = 0;
@@ -1493,7 +1498,7 @@ void C3dMarker::FixGroundZ(float px, float py, float pz, float size) {
 
 CVector* FindPlayerCoors_560f20(int player);                                                   // 0x560f20
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
-bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p,
+bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p,
                         bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
 
 // the stdSize from size by distance (types 0, 3, 5, 6: down to 70% within 25) and the alpha (not
@@ -1566,7 +1571,7 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
             m->type = 0x101; // type free, placed / +0x53 cleared
             m->placed = 0;
             m->m_IsActive = 0;
-            void* f = *(void**)(m->atomic + 4);
+            void* f = ((RpAtomic*)m->atomic)->parent;
             RpAtomicDestroy(m->atomic);
             RwFrameDestroy(f);
             m->atomic = 0;
@@ -1599,11 +1604,11 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
                     start.x = pos->x - 0.0f;
                     start.y = pos->y - 0.0f;
                     start.z = (float)(pos->z - 1.5);
-                    char colPoint[0x2c];
+                    CColPoint colPoint;
                     CEntity* hit;
-                    if (ProcessLineOfSight(&start, &end, colPoint, &hit, true, false, false, false, false,
+                    if (ProcessLineOfSight(&start, &end, &colPoint, &hit, true, false, false, false, false,
                                            false, false, false))
-                        m->roofZ = *(float*)(colPoint + 8); // the colpoint's z
+                        m->roofZ = colPoint.point.z;
                     else
                         m->roofZ = 65535.0f;
                 }
@@ -1708,7 +1713,7 @@ void C3dMarker::Render() {
     if (this->type == 2)
         m.ScaleXYZ(1.0f, 1.0f, 20.0f);
     m.UpdateRW();
-    RwFrameUpdateObjects(*(void**)(atomic + 4));
+    RwFrameUpdateObjects(((RpAtomic*)atomic)->parent);
     type = this->type;
     if (type == 0 || type == 5 || type == 6)
         m_colour.a = 0xff;
@@ -1721,8 +1726,8 @@ void C3dMarker::Render() {
     RwRenderStateSet(8, 0);
     if (this->type == 3)
         RwRenderStateSet(0x14, 1);
-    char* at = this->atomic;
-    (*(void* (**)(void*))(at + 0x48))(at);
+    RpAtomic* at = (RpAtomic*)this->atomic;
+    at->renderCallBack(at);
     RwRenderStateSet(8, 1);
     Func_762ae0();
     m.~CMatrix();
@@ -1773,13 +1778,13 @@ void DirectionArrowsDraw_74d5a0() {
             RwRenderStateSet(0xc, 0);
             states = true;
         }
-        char* clump = (char*)gMarkerClumps[5];
+        RpClump* clump = (RpClump*)gMarkerClumps[5];
         CVector p = d->m_vecPosition;
-        char* frame = *(char**)(clump + 4);
+        RwFrame* frame = clump->object.parent;
         RwFrameSetIdentity(frame);
         RwFrameTranslate(frame, &p, 0);
         CVector dir = d->m_normal;
-        CMatrix fm((float*)(frame + 0x10), false);
+        CMatrix fm(frame->modelling, false);
         fm.UpdateRW();
         CMatrix m;
         m.m_attached = 0;
@@ -2211,7 +2216,7 @@ void SetupMirrors() {
     }
     CVehicle* veh = (CVehicle*)(FindPlayerVehicle(-1, false));
     CMirrorZone* z;
-    if (((char*)veh) && (*(int*)(((char*)veh) + 0x594) == 3 || *(int*)(((char*)veh) + 0x594) == 4))
+    if (veh && (veh->m_nVehicleSubType == 3 || veh->m_nVehicleSubType == 4))
         goto none;
     {
         CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();

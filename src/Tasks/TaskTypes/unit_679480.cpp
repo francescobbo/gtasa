@@ -459,7 +459,7 @@ bool CTaskSimpleHurtPedWithCar::ProcessPed(void* p) {
         calculator.Func_4bdb30(ped, &damage.response, true);
     m_bWillKillPed = damage.response.field_8;
     if (m_bWillKillPed)
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&damage, false);
+        ped->m_intelligence->GetEventGroup()->Add((CEvent*)&damage, false);
 
     ped->m_nPedFlags &= ~1U;
     ped->field_470 &= ~0x10U;
@@ -628,7 +628,7 @@ bool CTaskComplexWalkRoundCar::HasDoor() {
 
 bool IsLineOfSightClear(CVector* start, CVector* end, bool buildings, bool vehicles,
                         bool peds, bool objects, bool dummies, bool seeThrough, bool cameraIgnore); // 0x583820
-bool ProcessLineOfSight(CVector* start, CVector* end, void* point, CEntity** hit,
+bool ProcessLineOfSight(CVector* start, CVector* end, CColPoint* point, CEntity** hit,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies,
                         bool seeThrough, bool cameraIgnore, bool shootThrough); // 0x584a90
 
@@ -1251,7 +1251,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
             *(CVector*)ped->m_moveSpeed = speed;
             ped->m_moveSpeed[2] = 0.0f;
             if (Func_54d7b0())
-                ((CAEVehicleAudioEntity*)((char*)m_Car + 0x138))->AddAudioEvent(0x77, 0.0f);
+                m_Car->GetVehicleAudio().AddAudioEvent(0x77, 0.0f);
             if (damageDirection == 1 || damageDirection == 3)
                 damageDirection = 0;
         }
@@ -1302,7 +1302,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
         if (damageDirection == 1 || damageDirection == 3)
             damageDirection = 0;
         if (Func_54d7b0())
-            ((CAEVehicleAudioEntity*)((char*)m_Car + 0x138))->AddAudioEvent(0x77, 0.0f);
+            m_Car->GetVehicleAudio().AddAudioEvent(0x77, 0.0f);
     }
 
     CEventVehicleHitAndRun hit(ped, m_Car);
@@ -1320,7 +1320,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
         calc.Func_4bdb30(ped, &damage.response, true);
     else
         damage.response.field_a = 1;
-    ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&damage, false);
+    ped->m_intelligence->GetEventGroup()->Add((CEvent*)&damage, false);
     RumblePlayerPad();
     ped->m_nPedFlags &= ~1u;
     if (impact == 4)

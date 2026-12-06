@@ -218,7 +218,7 @@ void CBoat::Render()
     int iVar1;
     unsigned char local_44[64];
 
-    *(int*)((char*)param_1 + 0x4d0) = gD_00c0fd74 + 3000;
+    param_1->m_nTimeTillWeNeedThisCar = gD_00c0fd74 + 3000;
     if (gD_009e0c73 == '\0') {
         ((CVehicle*)this)->CVehicle::Render();
     }
@@ -1048,9 +1048,9 @@ void Func_6f0fa0(int param_1, int* param_2);                                    
 void* Func_5b90b0(unsigned size);                                                                              // 0x5b90b0 (object pool new)
 
 // the position block of a vehicle-like object: its frame's +0x30 when it has one, else own +4
-static char* Pos_6f3290(char* p) {
-    int f = *(int*)(p + 0x14);
-    return f ? (char*)f + 0x30 : p + 4;
+static CVector* Pos_6f3290(CPlaceable* p) {
+    CMatrix* f = p->m_matrix;
+    return f ? &f->pos : p->m_placement.GetPos();
 }
 
 // 0x6f3290
@@ -1081,7 +1081,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
     if (out == 0) return;
 
     void* mem = Func_5b90b0(0x17c);
-    void* obj = 0;
+    CObject* obj = 0;
     if (mem) obj = ::new (mem) CObject();
     if (!obj) return;
 
@@ -1124,16 +1124,16 @@ void CBoat::BlowUpCar(int a0, int a1) {
     *(float*)((char*)obj + 0x58) = *(float*)((char*)obj + 0x54) * m_turnSpeed[2];
 
     // the unit direction from this object's position to the one at +0x14 (Normalise on a stack vector)
-    char* Pb = Pos_6f3290((char*)obj);
+    CVector* Pb = Pos_6f3290(obj);
     float vec[3];
-    vec[0] = *(float*)Pb - m_placement.x;
-    vec[1] = *(float*)(Pb + 4) - m_placement.y;
-    vec[2] = *(float*)(Pb + 8) - m_placement.z;
+    vec[0] = Pb->x - m_placement.x;
+    vec[1] = Pb->y - m_placement.y;
+    vec[2] = Pb->z - m_placement.z;
     ((CVector*)vec)->Normalise();
-    char* F = *(char**)((char*)obj + 0x14);
-    *(float*)(F + 0x30) += vec[0];
-    *(float*)(F + 0x34) += vec[1];
-    *(float*)(F + 0x38) += vec[2];
+    CMatrix* F = obj->m_matrix;
+    F->pos.x += vec[0];
+    F->pos.y += vec[1];
+    F->pos.z += vec[2];
 
     WorldAdd((int*)obj);
     int out2 = 0;
@@ -1215,14 +1215,14 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_BoatHandling = ((CHandlingMgr*)0xcaca10)->Func_6f8920(kind);
     ((CVehicleModelInfo*)mi)->ChooseVehicleColour((char*)p + 0x434, (char*)p + 0x435, (char*)p + 0x436, (char*)p + 0x437, 1);
 
-    this->m_mass = *(float*)(e + 4);
-    this->m_turnMass = (float)(*(float*)(e + 0xc) * g_8a1dd0);
-    this->m_centreOfMass = *(float*)(e + 0x14);
-    this->m_centreOfMassY = *(float*)(e + 0x18);
-    this->m_centreOfMassZ = *(float*)(e + 0x1c);
+    this->m_mass = e->m_fMass;
+    this->m_turnMass = (float)(e->m_fTurnMass * g_8a1dd0);
+    this->m_centreOfMass = e->m_vecCentreOfMass.x;
+    this->m_centreOfMassY = e->m_vecCentreOfMass.y;
+    this->m_centreOfMassZ = e->m_vecCentreOfMass.z;
     this->m_elasticity = g_8a2564;
-    this->m_buoyancyConstant = *(float*)(e + 0x24);
-    this->m_airResistance = *(float*)(e + 0x10); // approximate: the x87 divide branch is not written
+    this->m_buoyancyConstant = e->m_fBuoyancyConstant;
+    this->m_airResistance = e->m_fDragMult; // approximate: the x87 divide branch is not written
 
     this->m_nBoatFlags |= 7;
     p->m_physicalFlags |= 0x8000100;
@@ -1253,7 +1253,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     }
     this->m_BoatDoor.m_closedAngle = pending;
 
-    ((CAEVehicleAudioEntity*)((char*)p + 0x138))->Initialise(this);
+    p->GetVehicleAudio().Initialise(this);
     this->field_628[1] = 0;
     this->field_628[0] = 0;
 }

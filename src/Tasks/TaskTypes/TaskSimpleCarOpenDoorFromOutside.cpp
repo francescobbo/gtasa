@@ -3,6 +3,7 @@
 #include "Common.h"
 #include "Task.h"
 #include "Ped.h"
+#include "PlayerPed.h"
 #include "Vehicle.h"
 #include "VehicleAnimGroup.h"
 #include "tasks/TaskPlaceholders.h"
@@ -39,7 +40,7 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
         this->m_anim->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
     if (this->m_hasSetPlayerCanExitCarFlag) {
         this->m_hasSetPlayerCanExitCarFlag = 0;
-        *(unsigned*)((char*)FindPlayerPed(-1) + 0x474) |= 0x4000000;
+        FindPlayerPed(-1)->field_474 |= 0x4000000;
     }
 }
 

@@ -271,7 +271,7 @@ void* CTaskComplexUseAttractor::CreateFirstSubTask(void* ped) {
             if (!e)
                 break;
             if ((e->m_typeStatus & 7) != 4 || (*(unsigned char*)((char*)e + 0x143) & 1))
-                gBrains.StartAttractorScriptBrainWithThisName(m_attractor->field_84, (char*)ped, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
+                gBrains.StartAttractorScriptBrainWithThisName(m_attractor->field_84, (CPed*)ped, (((CPed*)ped)->field_474 >> 21) & 1);
             Func_657da0(ped);
             t = new CTaskComplexUseScriptedBrain(m_attractor->field_84);
             break;
@@ -1063,7 +1063,7 @@ void* CTaskComplexDieInCar::CreateFirstSubTask(void* p) {
         if (driver && driver != ped) {
             CEvent* e = ev->Clone();
             *((char*)e + 0xc) = 0;
-            ((CEventGroup*)((char*)driver->m_intelligence + 0x68))->Add(e, false);
+            driver->m_intelligence->GetEventGroup()->Add(e, false);
             delete e;
         }
         for (int i = 0; i < ((CVehicle*)ped->m_pVehicle)->m_nMaxPassengers; i++) {
@@ -1071,7 +1071,7 @@ void* CTaskComplexDieInCar::CreateFirstSubTask(void* p) {
             if (pass && pass != ped) {
                 CEvent* e = ev->Clone();
                 *((char*)e + 0xc) = 0;
-                ((CEventGroup*)((char*)pass->m_intelligence + 0x68))->Add(e, false);
+                pass->m_intelligence->GetEventGroup()->Add(e, false);
                 delete e;
             }
         }
@@ -1607,7 +1607,7 @@ void* CTaskComplexOnFire::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CTask* sub = m_pSubTask;
     if ((ped->m_physicalFlags & 0x100) && ped->field_730)
-        ((CFire*)ped->field_730)->Func_549220();
+        ped->field_730->Func_549220();
     if (m_pSubTask->GetTaskType() == 0x38f) {
         if (!ped->field_730) {
             if (m_pSubTask->MakeAbortable(p, 1, 0))
@@ -1622,7 +1622,7 @@ void* CTaskComplexOnFire::ControlSubTask(void* p) {
             Func_655800(ped, out);
             if (*(char*)&out[2] && m_pSubTask->MakeAbortable(p, 1, 0)) {
                 void* t = Func_6558a0(0xd9);
-                Func_4c23f0(ped, ((CFire*)ped->field_730)->m_EntityStartedFire, 0x12, 0);
+                Func_4c23f0(ped, ped->field_730->m_EntityStartedFire, 0x12, 0);
                 return t;
             }
         }
@@ -1738,7 +1738,7 @@ bool CTaskSimpleDie::ProcessPed(void* p) {
                 return false;
         }
         CEventDeath ev(m_animId == 0x8c);
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
+        ped->m_intelligence->GetEventGroup()->Add(&ev, false);
         m_nFlags |= 2;
         ped->field_478 &= ~0x20u;
     }

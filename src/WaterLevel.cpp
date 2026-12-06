@@ -7,6 +7,8 @@
 #include "DraftArg.h"
 #include "Camera.h"
 #include "Vehicle.h"
+#include "Ped.h"
+#include "Boat.h"
 #include "Vector.h"
 #include "Matrix.h"
 #include "Placeable.h"
@@ -39,7 +41,7 @@ extern double gDbl_8a1d48;                                      // 0x8a1d48 (add
 extern float g_8bda18;                                          // 0x8bda18 (z stop of the vertical line test)
 extern float g_8a36b8;                                          // 0x8a36b8 (-100: no ground found)
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 double d6c_853c10(double x);                                                        // 0x853c10 (floor)
 
@@ -1447,7 +1449,7 @@ __declspec(noinline) void Func_7251b0(); // 0x7251b0
 // 0x7251b0
 void Func_7251b0() {
     CPed* ped = (CPed*)(char*)FindPlayerPed(-1);
-    CVector* p = *(char**)(((char*)ped) + 0x14) ? (CVector*)(*(char**)(((char*)ped) + 0x14) + 0x30) : (CVector*)(((char*)ped) + 4);
+    CVector* p = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
     if (!(gStaticGuard_cc3f64 & 1)) {
         gStaticGuard_cc3f64 |= 1;
         gFirstPlayerPos_cc3f58 = *p;
@@ -2226,7 +2228,7 @@ void RenderBoatWakes_7271a0() {
     Func_6f3810();
     float z = -0.03f;
     for (short bi = 0; bi < 4; bi++) {
-        CVehicle* e = gNearBoats[bi];
+        CBoat* e = (CBoat*)gNearBoats[bi];
         if (!e)
             break;
         float* m = (float*)e->m_matrix;
@@ -2234,17 +2236,17 @@ void RenderBoatWakes_7271a0() {
         float w0 = (float)(*(float*)(((CEntity*)e)->GetColModel() + 0xc) * 0.65);
         if (e->m_modelIndex == 0x1cc)
             w0 = (float)(w0 * 0.4);
-        float f = (float)((unsigned char)((char*)e)[0x7c8] * 0.01);
-        float age = (gWakeLifetime - *(float*)((char*)e + 0x748)) / gWakeLifetime;
+        float f = (float)(e->m_WakeFlags[0] * 0.01);
+        float age = (gWakeLifetime - e->m_WakePtCounters[0]) / gWakeLifetime;
         float width0 = (float)((f * 4.0 + 0.5) * w0) * age + w0;
         float alpha0 = (float)(0.15 * 0.0 + f * 0.0);
         CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-        CVector* ep = m ? (CVector*)(m + 12) : (CVector*)((char*)e + 4);
+        CVector* ep = m ? (CVector*)(m + 12) : e->m_placement.GetPos();
         float dx0 = ep->x - c->x, dy0 = ep->y - c->y;
         float dist = sqrtf(dy0 * dy0 + dx0 * dx0 + 0.0f * 0.0f);
         if (dist > 50.0)
             alpha0 *= (float)((80.0 - dist) / 30.0);
-        int count = *(unsigned short*)((char*)e + 0x644);
+        int count = e->m_NumWakeCoords;
         for (short i = 1; i < count; i++) {
             float* p = (float*)((char*)e + 0x640 + i * 8);
             float* q = (float*)((char*)e + 0x648 + i * 8);
@@ -2260,7 +2262,7 @@ void RenderBoatWakes_7271a0() {
                     ok = false;
             }
             float f1 = (float)((unsigned char)((char*)e)[0x7c8 + i] * 0.01);
-            float age1 = (gWakeLifetime - *(float*)((char*)e + 0x748 + i * 4)) / gWakeLifetime;
+            float age1 = (gWakeLifetime - e->m_WakePtCounters[i]) / gWakeLifetime;
             float width1 = (float)((f1 * 4.0 + 0.5) * w0) * age1 + w0;
             float q0[2] = {p[0] - width0 * pdy, p[1] + width0 * pdx};
             float q1[2] = {p[0] + width0 * pdy, p[1] - width0 * pdx};
@@ -2276,7 +2278,7 @@ void RenderBoatWakes_7271a0() {
                 AddWakeSegment_7247d0(q0, q1, q2, q3, &width0, &width1, &alpha0, &alpha1, &z);
             pdx = dx;
             pdy = dy;
-            count = *(unsigned short*)((char*)e + 0x644);
+            count = e->m_NumWakeCoords;
             width0 = width1;
             alpha0 = alpha1;
         }
@@ -2335,7 +2337,7 @@ void WaterLevelSetFile(int param_1) {
     }
 }
 
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 
 // 0x724eb0
 bool BulkCall_724eb0(float* param_1, unsigned int* param_2, unsigned char* param_3, float param_4) {

@@ -3,6 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
+#include "Vehicle.h"
 #include "PedIntelligence.h"
 #include "Timer.h"
 
@@ -23,12 +24,12 @@ bool CTaskSimpleWaitForBus::ProcessPed(void* p) {
     CPedIntelligence* intel = ((CPed*)p)->GetIntelligence();
     int i = 0;
     do {
-        CEntity* veh = intel->m_vehicleScanner.m_apEntities[i];
-        if (veh && (((char*)veh)[0x429] & 2)) {
-            float* mv = (float*)((char*)veh + 0x44);
+        CVehicle* veh = (CVehicle*)intel->m_vehicleScanner.m_apEntities[i]; // the vehicle scanner finds vehicles
+        if (veh && (veh->m_vehicleFlagBytes[1] & 2)) {
+            float* mv = veh->m_moveSpeed;
             float sq = mv[1] * mv[1] + mv[0] * mv[0] + mv[2] * mv[2];
-            if (sq < 0.0001 && (unsigned char)((char*)veh)[0x484] < (int)(unsigned char)((char*)veh)[0x488] - 1) {
-                m_bus = (CVehicle*)veh;
+            if (sq < 0.0001 && veh->m_nNumPassengers < (int)veh->m_nMaxPassengers - 1) {
+                m_bus = veh;
                 return true;
             }
         }

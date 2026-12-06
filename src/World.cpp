@@ -35,6 +35,7 @@
 #include "Membership.h"
 #include "PlayerData.h"
 #include "PlayerInfo.h"
+#include "PlayerPed.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "FireMgr.h"
 #include "ColLine.h"
@@ -42,6 +43,7 @@
 #include "StaticObjects.h"
 #include "ColPoint.h"
 #include "PathFind.h"
+#include "PathNode.h"
 #include "LoadMonitor.h"
 #include "Timer.h"
 #include "Sector.h"
@@ -133,11 +135,11 @@ inline unsigned short& ScanCode_57c(CEntity* e) { return e->m_ScanCode; } // CEn
 inline CPtrNode** SectorHeads(int i) { return &gSectors[i].buildings.head; }
 // the list heads of repeat sector i: vehicles, peds, objects
 inline CPtrNode** RepeatHeads(int i) { return &gRepeatSectors[i].lists[0].AsPtrList()->head; }
-bool ProcessLineOfSightColModel(void* line, CMatrix* m, void* col, void* colPoint, float* dist, bool a5, bool a6, int* stored); // 0x4162c0 (arg 8: the stored-triangle pointer)
+bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColModel* col, CColPoint* colPoint, float* dist, char a5, char a6, int* stored); // 0x4162c0 (arg 8: the stored-triangle pointer)
 // line test against the entities of one sector list (new scan code, flag bit 0, not the ignored one):
 // the nearest hit's entity, distance and col point; true when it got nearer
 // 0x57c4b0
-bool Func_57c4b0(CPtrNode** list, void* line, void* colPoint, float* dist, CEntity** hit, bool a5, int* stored) {
+bool Func_57c4b0(CPtrNode** list, void* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, int* stored) {
     float best = *dist;
     for (CPtrNode* n = *list; n;) {
         CEntity* e = (CEntity*)n->item;
@@ -149,7 +151,7 @@ bool Func_57c4b0(CPtrNode** list, void* line, void* colPoint, float* dist, CEnti
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrix* m = e->m_matrix;
-            if (ProcessLineOfSightColModel(line, m, e->GetColModel(), colPoint, &best, a5, false, stored)) {
+            if (ProcessLineOfSightColModel((const float*)line, m, (CColModel*)e->GetColModel(), colPoint, &best, a5, false, stored)) {
                 *hit = e;
                 gLineTests += gNumLineSphereTests;
             }
@@ -349,7 +351,7 @@ bool ProcessSectorLine_57d6b0(CPtrNode** sectors, CPtrNode** repeat, CColLine* l
 // line test over a sector's buildings (+0) / dummies (+4) and its repeat sector's vehicles, peds,
 // objects (+0, +4, +8); true on a hit (distance below 1)
 // 0x57d780
-bool Func_57d780(CPtrNode** sector, CPtrNode** repeat, CColLine* line, void* colPoint, CEntity** hit,
+bool Func_57d780(CPtrNode** sector, CPtrNode** repeat, CColLine* line, CColPoint* colPoint, CEntity** hit,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a10, int* a11) {
     float dist = 1.0f;
     if (buildings)
@@ -589,7 +591,6 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
 }
 
 
-extern char* gPathNodes[];   // 0x9e7294 per area, 0x1c-byte nodes, position shorts * 1/8 at +8
 void RemovePed_62e8f0(char* ped); // 0x62e8f0
 // peds that fell below z = -100: 0x62e8f0 for a ped with +0x484 == 1 unless 0x5fb9a0, else put on
 // the nearest node (2 above it; z -95 when there is none) and stopped
@@ -616,10 +617,10 @@ void Func_57ef90() {
         if (a.m_wAreaId == 0xffff) {
             e->m_matrix->pos.z = -95.0f;
         } else {
-            char* n = gPathNodes[a.m_wAreaId] + a.m_wNodeId * 0x1c;
-            v.x = *(short*)(n + 8) * 0.125;
-            v.y = *(short*)(n + 0xa) * 0.125;
-            v.z = (float)(*(short*)(n + 0xc) * 0.125) + 2.0;
+            CPathNode* n = gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId;
+            v.x = n->field_8 * 0.125;
+            v.y = n->field_a * 0.125;
+            v.z = (float)(n->field_c * 0.125) + 2.0;
             e->Teleport(v.x, v.y, v.z, 0);
         }
         float* speed = e->m_moveSpeed;
@@ -656,10 +657,10 @@ void Func_57f140() {
                 v.y = p->y;
                 v.z = 0.0f;
             } else {
-                char* n = gPathNodes[a.m_wAreaId] + a.m_wNodeId * 0x1c;
-                v.x = *(short*)(n + 8) * 0.125;
-                v.y = *(short*)(n + 0xa) * 0.125;
-                v.z = (float)(*(short*)(n + 0xc) * 0.125) + 3.0;
+                CPathNode* n = gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId;
+                v.x = n->field_8 * 0.125;
+                v.y = n->field_a * 0.125;
+                v.z = (float)(n->field_c * 0.125) + 3.0;
             }
             e->Teleport(v.x, v.y, v.z, 1);
             float* speed = b->m_moveSpeed;
@@ -677,7 +678,7 @@ void Func_57f140() {
 }
 
 // bit 5 of every vehicle's +0x42a set to on
-int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
+int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 extern CColPoint gColPoints_c2e588[];                                                                               // 0xc2e588 (32 contact points, ColPoint.h)
 extern unsigned char g_93eb11;                                                                                      // 0x93eb11
 void Func_76b9f0();                                                                                                 // 0x76b9f0
@@ -760,7 +761,7 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CMatrix* em = e->m_matrix;
-        if (ProcessColModels_417140(&m, &col, em, e->GetColModel(), gColPoints_c2e588, 0, 0, false)) {
+        if (ProcessColModels_417140(&m, &col, em, (CColModel*)e->GetColModel(), gColPoints_c2e588, 0, 0, false)) {
             found = e;
             break;
         }
@@ -840,7 +841,7 @@ void Func_57fea0() {
 
 // a collision line (0x20 bytes) between two points
 // the collision model / data locals of 0x5801d0 (layouts in include/ColData.h, ColModel.h; ctors by address)
-bool ProcessLineOfSightColModel2(void* line, CMatrix* m, void* col, void* colPoint, float* dist, bool a5, bool a6); // 0x416040
+bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CColModel* col, CColPoint* colPoint, float* dist, char a5, char a6); // 0x416040
 extern unsigned char g_93eb11;                                                                                      // 0x93eb11
 static inline void EnsureMatrix_580(CEntity* e) {
     if (!e->m_matrix) {
@@ -865,7 +866,7 @@ static inline void GrowCol_580(CColModel* col, float g) {
 // metre, the 0x44bae0 / hour visibility rule when a6, and the vehicles' extra spheres (vtable +0xac)
 // when 0xc100b8 is set
 // 0x5801d0
-bool Func_5801d0(CPtrNode** list, void* line, void* colPoint, float* dist, CEntity** hit, bool a5, bool a6,
+bool Func_5801d0(CPtrNode** list, void* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, bool a6,
                  bool a7) {
     CPtrNode* n = *list;
     float best = *dist;
@@ -932,7 +933,7 @@ bool Func_5801d0(CPtrNode** list, void* line, void* colPoint, float* dist, CEnti
                 GrowCol_580(col, grow);
             }
             EnsureMatrix_580(e);
-            if (ProcessLineOfSightColModel2(line, e->m_matrix, col, colPoint, &best, a5, a7)) {
+            if (ProcessLineOfSightColModel2((const float*)line, e->m_matrix, col, colPoint, &best, a5, a7)) {
                 *hit = e;
                 gLineTests += gNumLineSphereTests;
             }
@@ -942,11 +943,11 @@ bool Func_5801d0(CPtrNode** list, void* line, void* colPoint, float* dist, CEnti
         if (wheels && ((bool(__thiscall*)(CEntity*, void*))(*(void***)e)[43])(e, &tmpModel)) {
             EnsureMatrix_580(e);
             CColPoint cp;
-            if (ProcessLineOfSightColModel2(line, e->m_matrix, &tmpModel, &cp, &d2, false, a7)) {
+            if (ProcessLineOfSightColModel2((const float*)line, e->m_matrix, &tmpModel, &cp, &d2, false, a7)) {
                 gLineTests += gNumLineSphereTests;
                 if (!(best <= d2)) {
                     best = d2;
-                    ((CColPoint*)colPoint)->Assign(&cp);
+                    colPoint->Assign(&cp);
                     *hit = e;
                 } else {
                     EnsureMatrix_580(e);
@@ -963,7 +964,7 @@ bool Func_5801d0(CPtrNode** list, void* line, void* colPoint, float* dist, CEnti
                         float len = sqrtf(lx * lx + ly * ly + lz * lz);
                         if (fa / len > 0.5) {
                             best = d2;
-                            ((CColPoint*)colPoint)->Assign(&cp);
+                            colPoint->Assign(&cp);
                             *hit = e;
                         }
                     }
@@ -982,7 +983,7 @@ done:
 
 // line test straight down from pos to z = zStop in pos's sector (see 0x57d780)
 // 0x5807f0
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10) { // a10: passed on to 0x4162c0's stored-triangle pointer
     NextScanCode_57d();
     gLineTests = 0;
@@ -1051,10 +1052,10 @@ extern float gTimeStep_c0fd50;                                                  
 bool IsGlassModel(CEntity* e);                                                                // 0x46f6c0
 void Func_739e30(CObject* o, CVector pos);                                                    // 0x739e30
 void SlowVehicleAtPathNode(CEntity* v);                                                       // 0x425790
-bool ProcessSphereBox(const float* s, const char* box, char* cp, float* minDistSq);           // 0x410a70
+bool ProcessSphereBox(const float* s, const char* box, CColPoint* cp, float* minDistSq);        // 0x410a70
 float DotProduct(const CVector* a, const CVector* b);                                         // 0x410150
 void ReportCrime(int type, CEntity* target, CEntity* creator);                                // 0x541920
-bool GenerateDamageEvent(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
+bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
 
 // 0x580a90
 void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
@@ -1148,7 +1149,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 driver->m_intelligence->GetEventGroup()->Add(&ev, false); // the event group at +0x68 (the asm 0x580e20)
                 float dir2d[2] = {dirX, dirY};
                 int quad = driver->GetDirectionQuadrant(dir2d);
-                GenerateDamageEvent((char*)driver, (char*)e, 0x33,(int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol
+                GenerateDamageEvent(driver, (CEntity*)e, 0x33,(int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol
             }
             if ((e->m_typeStatus & 0xf8) == 0x10)
                 SlowVehicleAtPathNode(e);
@@ -1172,17 +1173,17 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             CColBox box;
             box.Set(*(const CVector*)((char*)colModel), colModel->m_vecMax, 0, 0, 0xff);
             float minDistSq = 1e+05f;
-            char colPoint[0x2c];
+            CColPoint colPoint;
             CVector hitOff;
             hitOff.x = 0.0f;
             hitOff.y = 0.0f;
             hitOff.z = 0.0f;
-            if (ProcessSphereBox((const float*)&sph.m_center,(const char*)&box, colPoint, &minDistSq)) {
-                Multiply3x3_MV(&hitOff, e->m_matrix, (CVector*)colPoint);
+            if (ProcessSphereBox((const float*)&sph.m_center,(const char*)&box, &colPoint, &minDistSq)) {
+                Multiply3x3_MV(&hitOff, e->m_matrix, &colPoint.point);
                 CVector negNorm;
-                negNorm.x = -*(float*)(colPoint + 0x10);
-                negNorm.y = -*(float*)(colPoint + 0x14);
-                negNorm.z = -*(float*)(colPoint + 0x18);
+                negNorm.x = -colPoint.normal.x;
+                negNorm.y = -colPoint.normal.y;
+                negNorm.z = -colPoint.normal.z;
                 CVector worldNorm;
                 Multiply3x3_MV(&worldNorm, e->m_matrix, &negNorm);
                 dirX = worldNorm.x;
@@ -1229,9 +1230,9 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 worldHit.y = hitOff.y + p->y;
                 worldHit.z = hitOff.z + p->z;
                 CVector negNorm;
-                negNorm.x = -*(float*)(colPoint + 0x10);
-                negNorm.y = -*(float*)(colPoint + 0x14);
-                negNorm.z = -*(float*)(colPoint + 0x18);
+                negNorm.x = -colPoint.normal.x;
+                negNorm.y = -colPoint.normal.y;
+                negNorm.z = -colPoint.normal.z;
                 typedef void(__thiscall * VfnE0)(CEntity*, float, int, CEntity*, CVector*, CVector*, int);
                 (*(VfnE0*)(*(char**)e + 0xe0))(e, 1e+03f, 0, creator, &worldHit, &negNorm, 0x33);
             }
@@ -1529,11 +1530,11 @@ float FindGroundZFor2DCoord(float x, float y) {
     pos.x = x;
     pos.y = y;
     pos.z = 1000.0f;
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* e;
-    if (!ProcessVerticalLine(&pos, -1000.0f, colPoint, &e, 1, 0, 0, 0, 1, 0, 0))
+    if (!ProcessVerticalLine(&pos, -1000.0f, &colPoint, &e, 1, 0, 0, 0, 1, 0, 0))
         return gF20_8a1f7c;
-    return *(float*)(colPoint + 8);
+    return colPoint.point.z;
 }
 
 // ground height below (x, y, z) from buildings (0 when nothing is hit)
@@ -1543,9 +1544,9 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* e;
-    if (!ProcessVerticalLine(&pos, -1000.0f, colPoint, &e, 1, 0, 0, 0, 0, 0, 0)) {
+    if (!ProcessVerticalLine(&pos, -1000.0f, &colPoint, &e, 1, 0, 0, 0, 0, 0, 0)) {
         if (found)
             *found = false;
         if (hit)
@@ -1556,7 +1557,7 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit) {
         *found = true;
     if (hit)
         *hit = e;
-    return *(float*)(colPoint + 8);
+    return colPoint.point.z;
 }
 
 CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ignore, bool checkTime); // 0x57f3f0
@@ -1568,9 +1569,9 @@ float FindCeilingZFor3DCoord_582ad0(float x, float y, float z, bool* found) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* entity;
-    if (!ProcessVerticalLine(&pos, gCeilingLineEndZ_8a2444, colPoint, &entity, 1, 0, 0, 0, 1, 0, 0)) {
+    if (!ProcessVerticalLine(&pos, gCeilingLineEndZ_8a2444, &colPoint, &entity, 1, 0, 0, 0, 1, 0, 0)) {
         if (!found) {
             printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n",
                    pos.x, pos.y, pos.z);
@@ -1581,7 +1582,7 @@ float FindCeilingZFor3DCoord_582ad0(float x, float y, float z, bool* found) {
     }
     if (found)
         *found = true;
-    return *(float*)(colPoint + 8);
+    return colPoint.point.z;
 }
 
 // 0x582b70
@@ -1590,11 +1591,11 @@ float FindCeilingZFor2DCoord_582b70(float x, float y) {
     pos.x = x;
     pos.y = y;
     pos.z = gCeilingLineStartZ_8a2478;
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* e;
-    if (!ProcessVerticalLine(&pos, gCeilingLineEndZ_8a2444, colPoint, &e, 1, 0, 0, 0, 1, 0, 0))
+    if (!ProcessVerticalLine(&pos, gCeilingLineEndZ_8a2444, &colPoint, &e, 1, 0, 0, 0, 1, 0, 0))
         return gF20_8a1f7c;
-    return *(float*)(colPoint + 8);
+    return colPoint.point.z;
 }
 
 // the first entity (in the sectors the sphere covers) whose collision touches the sphere
@@ -1627,7 +1628,6 @@ CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, b
     return 0;
 }
 
-char* FindPedGroupOf(char* ped);                           // 0x6139f0 the ped's group (0 when none)
 bool IsPointInsideAnyGarage(CVector* p);                   // 0x44b7e0 (visible on screen)
 bool IsKeptCar(char* v);                                   // 0x425660
 void Func_44d740(CVehicle* param_1);                             // 0x44d740
@@ -1657,8 +1657,8 @@ void Func_583470(CVector* centre, float radius, bool a3) {
             continue;
         CVector p = *EntPos_583(((char*)ped));
         if ((p.x - centre->x) * (p.x - centre->x) + (p.y - centre->y) * (p.y - centre->y) < radius * radius) {
-            char* group = FindPedGroupOf((char*)FindPlayerPed(-1));
-            if (!group || !((CPedGroupMembership*)(group + 8))->IsFollower((CPed*)ped))
+            CPedGroup* group = FindPedGroupOf(FindPlayerPed(-1));
+            if (!group || !group->membership.IsFollower(ped))
                 RemovePed_62e8f0(((char*)ped));
         }
     }
@@ -1668,11 +1668,11 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         CVehicle* v = &vehs->objects[i];
         if (!v)
             continue;
-        char* group = FindPedGroupOf((char*)FindPlayerPed(-1));
+        CPedGroup* group = FindPedGroupOf(FindPlayerPed(-1));
         bool keep = false;
         for (int k = 0; k < v->m_nMaxPassengers; k++) {
             CPed* occ = v->m_passengers[k];
-            if (occ && group && ((CPedGroupMembership*)(group + 8))->IsFollower((CPed*)occ)) {
+            if (occ && group && group->membership.IsFollower(occ)) {
                 keep = true;
                 break;
             }
@@ -1798,14 +1798,14 @@ bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, 
     return WalkLine_583(s, e, f);
 }
 
-bool Func_5801d0(CPtrNode** list, void* line, void* colPoint, float* dist, CEntity** hit, bool a5, bool a6, bool a7); // 0x5801d0
+bool Func_5801d0(CPtrNode** list, void* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, bool a6, bool a7); // 0x5801d0
 extern float g_c100ac;                                                                                                    // 0xc100ac (grows the col models in 0x5801d0)
 extern char g_c100b7;                                                                                                     // 0xc100b7
 extern char g_c100b9;                                                                                                     // 0xc100b9
 // line test over one sector's lists (see 0x57d780) with 0x5801d0; 0xc100ac only applies to the
 // buildings list and from the vehicles on when it was positive; the 0xc100b7/b9 modes only to peds
 // 0x584640
-bool Func_584640(CPtrNode** sector, CPtrNode** repeat, CColLine* line, void* colPoint, float* dist, CEntity** hit,
+bool Func_584640(CPtrNode** sector, CPtrNode** repeat, CColLine* line, CColPoint* colPoint, float* dist, CEntity** hit,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a11, bool a12, bool a13) {
     float best = *dist;
     float grow = g_c100ac;
@@ -1845,7 +1845,7 @@ bool Func_584640(CPtrNode** sector, CPtrNode** repeat, CColLine* line, void* col
 // the nearest hit along the line over every sector it crosses (0x584640 each); true when something
 // was hit (distance below 1)
 // 0x584a90
-bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d,
+bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d,
                         bool a11, bool a12, bool a13) {
     NextScanCode_57d();
     gLineTests = 0;
@@ -1940,7 +1940,7 @@ bool Func_57c8b0(CPtrNode** list, void* line, void* point, bool flags, int* stor
         }
         CColPoint cp;
         CMatrix* m = e->m_matrix;
-        if (!ProcessLineOfSightColModel(l, m, e->GetColModel(), &cp, &dist, flags, false, 0) || gNumColPoints_c100c4 >= 32)
+        if (!ProcessLineOfSightColModel(l, m, (CColModel*)e->GetColModel(), &cp, &dist, flags, false, 0) || gNumColPoints_c100c4 >= 32)
             continue;
         l[0] = cp.point.x;
         l[1] = cp.point.y;
@@ -2090,8 +2090,8 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
         if (scan == gScanCode)
             continue;
         ScanCode_57c(ped) = gScanCode;
-        char* g = FindPedGroupOf((char*)ped);
-        CPed* leader = g ? ((CPedGroupMembership*)(g + 8))->GetLeader() : 0;
+        CPedGroup* g = FindPedGroupOf(ped);
+        CPed* leader = g ? g->membership.GetLeader() : 0;
         if ((CEntity*)ped == (CEntity*)FindPlayerPed(-1) || (CEntity*)leader == (CEntity*)FindPlayerPed(-1))
             continue;
         CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -2349,7 +2349,7 @@ void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator) {
     }
 }
 
-bool GenerateDamageEvent(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
+bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 // non-mission peds near (x, y, z) get a damage event (weapon 0x11) from by
 // 0x57eaf0
 void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
@@ -2367,7 +2367,7 @@ void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
             float d[2];
             d[0] = Pos_57e(p)->x - x;
             d[1] = Pos_57e(p)->y - y;
-            GenerateDamageEvent((char*)p, (char*)by, 0x11, 1, 3, p->GetDirectionQuadrant(d));
+            GenerateDamageEvent(p, (CEntity*)by, 0x11, 1, 3, p->GetDirectionQuadrant(d));
         }
     }
 }
@@ -2857,7 +2857,7 @@ static inline CMatrixLink* StaleMatrix_582(CEntity* e) {
 }
 // 0x582bd0
 void Func_582bd0(CEntity* e) {
-    char colPoint[0x2c];
+    CColPoint colPoint;
     float hh;
     CVector p;
     int m = e->m_modelIndex;
@@ -2873,20 +2873,20 @@ void Func_582bd0(CEntity* e) {
         if (2.0 > hh)
             hh = 2.0f;
         CVector c = *Pos_57e(e);
-        short* cd = (short*)mi->m_pColModel->m_pColData; // the col data (type conflict: CColData read as short*)
+        CColData* cd = mi->m_pColModel->m_pColData;
         if (!cd)
             goto done;
-        if (cd[1] == 1) {
-            c.x = ((*(float**)(cd + 6))[3] + (*(float**)(cd + 6))[0]) * 0.5;
-            c.y = ((*(float**)(cd + 6))[4] + (*(float**)(cd + 6))[1]) * 0.5;
-            c.z = (*(float**)(cd + 6))[2];
+        if ((short)cd->m_nNumBoxes == 1) {
+            c.x = (cd->m_pBoxes->m_max.x + cd->m_pBoxes->m_min.x) * 0.5;
+            c.y = (cd->m_pBoxes->m_max.y + cd->m_pBoxes->m_min.y) * 0.5;
+            c.z = cd->m_pBoxes->m_min.z;
             c = *MultiplyMatrixWithVector(&p, e->GetMatrix(), &c);
-        } else if (cd[0] > 0) {
+        } else if ((short)cd->m_nNumSpheres > 0) {
             c.z = 1000.0f;
-            for (int i = 0; i < cd[0]; i++) {
-                float* s = (float*)(*(char**)(cd + 4) + i * 0x14); // col spheres
-                if (s[2] < c.z) {
-                    c = *(CVector*)s;
+            for (int i = 0; i < (short)cd->m_nNumSpheres; i++) {
+                CColSphere* s = &cd->m_pSpheres[i]; // col spheres
+                if (s->m_center.z < c.z) {
+                    c = s->m_center;
                 }
             }
             if (c.z < 1000.0) {
@@ -2896,7 +2896,7 @@ void Func_582bd0(CEntity* e) {
         p.x = c.x;
         p.y = c.y;
         p.z = e->GetMatrix()->pos.z + hh;
-        hh = !ProcessVerticalLine(&p, -1000.0f, colPoint, (CEntity**)&hh, true, false, false, false, false, false, 0) ? 0.0f : *(float*)(colPoint + 8);
+        hh = !ProcessVerticalLine(&p, -1000.0f, &colPoint, (CEntity**)&hh, true, false, false, false, false, false, 0) ? 0.0f : colPoint.point.z;
         hh = hh - ColOf_582(e)->m_vecMin.z;
         e->GetMatrix()->pos.z = hh;
         e->UpdateRW();
@@ -2914,7 +2914,7 @@ ground:
         p.x = e->m_matrix->pos.x;
         p.y = m2->pos.y;
         p.z = m1->pos.z + hh;
-        hh = !ProcessVerticalLine(&p, -1000.0f, colPoint, (CEntity**)&hh, true, false, false, false, false, false, 0) ? 0.0f : *(float*)(colPoint + 8);
+        hh = !ProcessVerticalLine(&p, -1000.0f, &colPoint, (CEntity**)&hh, true, false, false, false, false, false, 0) ? 0.0f : colPoint.point.z;
         CColModel* col = ColOf_582(e);
         EnsureMatrix_582(e);
         hh = hh - col->m_vecMin.z;
@@ -2937,7 +2937,7 @@ done:
         p.x = e->m_matrix->pos.x;
         p.y = m2->pos.y;
         p.z = m1->pos.z + 2.0;
-        ProcessVerticalLine(&p, -1000.0f, colPoint, (CEntity**)&hh, true, false, false, false, false, false, 0);
+        ProcessVerticalLine(&p, -1000.0f, &colPoint, (CEntity**)&hh, true, false, false, false, false, false, 0);
         CColModel* col = ColOf_582(e);
         EnsureMatrix_582(e);
         hh = col->m_vecMax.z - col->m_vecMin.z;

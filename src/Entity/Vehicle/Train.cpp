@@ -33,6 +33,7 @@
 #include "AEAudioGameState.h"
 #include "Pools.h"
 #include "HandlingMgr.h"
+#include "PedGroup.h"
 extern char gTrain; // 0xcb91b9
 
 // 0x705740
@@ -214,7 +215,7 @@ void Func_706120(CVehicle* train, float v) { train->m_autoPilot.m_nCruiseSpeed =
 // 0x7061c0
 bool CTrain::IsRoomForPedToLeaveCar(int a0, int a1) { return true; }
 
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 // the collision lighting byte of the ground below the node (0x48 when nothing is hit), cached in +8
 // with +9 set
@@ -226,11 +227,11 @@ unsigned char CTrainNode::GetLightingFromCollision() {
     p.x = (float)(x * 0.125);
     p.y = (float)(y * 0.125);
     p.z = (float)(z * 0.125 + 1.0);
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* e;
-    if (!ProcessVerticalLine(&p, -1000.0f, colPoint, &e, 1, 0, 0, 0, 0, 0, 0))
+    if (!ProcessVerticalLine(&p, -1000.0f, &colPoint, &e, 1, 0, 0, 0, 0, 0, 0))
         return 0x48;
-    light = colPoint[0x25];
+    light = colPoint.field_24[1];
     flags = 1;
     return light;
 }
@@ -327,7 +328,7 @@ void UpdateRW();                                                                
 void __fastcall CleanUpOldReference(void* ent, int, void* ref); // 0x568cf0 CEntity::CleanUpOldReference (ecx = the referenced entity); kept: the member call worsens 0x706b10
 void __fastcall RegisterReference(void* ent, int, void* ref); // 0x568e60 CEntity::RegisterReference
 int RandomRange(int lo, int hi);                                                      // 0x407320
-CPed* Func_631570(char* veh, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570
+CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570
 void* TaskNew(unsigned size);                                                         // 0x639c00
 void __fastcall SetTask(void* mgr, int, void* task, int slot, int b);             // 0x6add10 CTaskManager::SetTask (ecx = intelligence + 4)
 
@@ -413,7 +414,7 @@ void __fastcall Func_706b10(CTrain* train) {
         unsigned short u = (unsigned short)DraftCall_00853e0c();
         int kind = 0x19;
         if (u > 99) kind = r;
-        CPed* veh = Func_631570((char*)train, (bVar1 & 1) == 0, kind, 0, 0, 0);
+        CPed* veh = Func_631570(train, (bVar1 & 1) == 0, kind, 0, 0, 0);
         if (veh) {
             veh->field_478 |= 0x40000;
             unsigned char b = train->m_nPassengerCounts;
@@ -669,7 +670,7 @@ bool CTrain::Func_705e30(float* maxSpeed) {
 
 void* VehicleNew(unsigned size); // 0x71d270
 void WorldAdd(char* e);                                          // 0x57c410
-char* Func_631570(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
+CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570 (creates a driver)
 // a train of config's carriages (models 0x94b528) at track node (nearest to p when node < 0); the first
 // carriage in *out, the last in *last; mission trains (b) keep the given position for the first one
 // 0x7078c0
@@ -740,7 +741,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
     }
     CTrain* first = (CTrain*)*out;
     if (first->m_modelIndex != 0x1c1) {
-        Func_631570((char*)first, 1, -1, 0, 0, 0);
+        Func_631570(first, 1, -1, 0, 0, 0);
         CPed* driver;
         if (*out && (driver = ((CTrain*)*out)->m_driver) != 0)
             driver->m_intelligence->SetPedDecisionMakerType(6);
@@ -1115,7 +1116,7 @@ static int VCall10_708(char* obj) {
 extern float g_8a4448;                                                                                                             // 0x8a4448
 extern float g_8bd518;                                                                                                             // 0x8bd518
 extern float g_8bbb18;                                                                                                             // 0x8bbb18
-int FindPedGroupOf(char* ped);                                                                                                 // 0x6139f0
+CPedGroup* FindPedGroupOf(CPed* ped);                                                                                              // 0x6139f0
 float __fastcall MagnitudeSqr(const float* v, int);                                                                             // 0x406f30 (length of v)
 float DotProduct(const float* a, const float* b);                                                                              // 0x410150
 bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor); // 0x678d90
@@ -1176,7 +1177,7 @@ void CTrain::Func_708510() {
         CPed* e = (CPed*)((char*)mgr[0] + idx * 0x7c4);
         if (!e || e->m_createdBy != 1)
             continue;
-        if (FindPedGroupOf((char*)e) != 0 || e->m_playerData != 0)
+        if (FindPedGroupOf(e) != 0 || e->m_playerData != 0)
             continue;
         if (e->m_pedType == 6)
             continue;
@@ -1559,7 +1560,7 @@ void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5)
     return;
 }
 
-bool ProcessVerticalLine(float*, float, void*, void*, bool, bool, bool, bool, bool, bool, void*); // 0x5807f0
+bool ProcessVerticalLine(float*, float, CColPoint*, void*, bool, bool, bool, bool, bool, bool, void*); // 0x5807f0
 
 // 0x706660
 bool CTrain::IsInTunnel() {
@@ -1568,7 +1569,7 @@ bool CTrain::IsInTunnel() {
     bool bVar2;
     void* pvVar3;
     int iVar4;
-    unsigned char local_34[44];
+    CColPoint local_34;
     float local_8;
 
     iVar1 = (intptr_t)m_matrix;
@@ -1580,7 +1581,7 @@ bool CTrain::IsInTunnel() {
         pvVar3 = (void*)(iVar1 + 0x30);
     }
     local_8 = *(float*)(iVar4 + 8) + (float)100.0;
-    bVar2 = ProcessVerticalLine((float*)(pvVar3), (float)(local_8), (void*)(local_34), (void*)(&local_8), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (void*)((void*)0x0));
+    bVar2 = ProcessVerticalLine((float*)(pvVar3), (float)(local_8), &local_34, (void*)(&local_8), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (void*)((void*)0x0));
     return bVar2;
 }
 

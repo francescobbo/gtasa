@@ -106,7 +106,7 @@ struct CEventHandler {
     void ComputeGotKnockedOverByCarResponse(CEvent* e, CTask* active, CTask* simplest);              // 0x4ccf60
     void ComputeSeenPanickedPedResponse(CEvent* e, CTask* active, CTask* simplest);              // 0x4cd1b0
     void ComputeDamageResponse(CEvent* e, CTask* active, CTask* simplest, CTask* task); // 0x4c95e0
-    char* ped;                                                                    // +0x0
+    CPed* ped;                                                                    // +0x0
     CEventHistory history;                                                        // +0x4 (to +0x20)
     CTask* m_PhysicalResponseTask;                                                              // +0x20 response tasks (+0x20..+0x30, set by the responses) (gta-reversed, by use)
     CTask* m_EventResponseTask;                                                              // +0x24 (gta-reversed, by use)

@@ -16,7 +16,7 @@ public:
     char pad_5ad[3];
     void* m_BoatNodes[12];       // +0x5b0 (RW frame data, zeroed and filled by BikeClumpNodes)
     CDoor m_BoatDoor;            // +0x5e0 (float, float, short, byte as in CDoor)
-    void* m_BoatHandling;        // +0x5f8
+    tBoatHandlingData* m_BoatHandling;      // +0x5f8
     float m_LockedHeading;       // +0x5fc
     int m_NextTalkTimer;         // +0x600
     int m_TimeOfLastParticle;    // +0x604

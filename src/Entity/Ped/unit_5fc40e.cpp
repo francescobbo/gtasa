@@ -1,4 +1,5 @@
 #include "tasks/TaskSimpleClasses.h"
+#include "ColPoint.h"
 #include "Maths.h"
 // units.txt row 0x5fc40e-0x5fe210: CPed movement helpers (move speed from the wanted one, buoyancy).
 // Placeholder names wherever no evidence names them; fields by offset.
@@ -137,7 +138,7 @@ apply:
 }
 
 extern float gWaterLevel_5fd; // 0xcac99c (set by 0x6f8240)
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                          bool b3, bool b4, bool b5, int* b6); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
 float Func_578d80();                                                                      // 0x578d80
 float Func_578da0();                                                                      // 0x578da0
@@ -175,9 +176,9 @@ void CPed::ProcessBuoyancy() {
     }
     if (m_playerData) {
         CVector pos = *PosOf_5fd(this);
-        char colPoint[0x2c];
+        CColPoint colPoint;
         CEntity* hit;
-        if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), colPoint, &hit, false, true, false, false, false, false, false) && (hit->m_typeStatus & 7) == 2 && ((CVehicle*)hit)->m_nVehicleType == 5 && !(((CPhysical*)hit)->m_physicalFlags & 0x20000000) && 0.0f < ((CPlaceable*)hit)->GetMatrix()->at.z) {
+        if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), &colPoint, &hit, false, true, false, false, false, false, false) && (hit->m_typeStatus & 7) == 2 && ((CVehicle*)hit)->m_nVehicleType == 5 && !(((CPhysical*)hit)->m_physicalFlags & 0x20000000) && 0.0f < ((CPlaceable*)hit)->GetMatrix()->at.z) {
             m_physicalFlags &= ~0x100u;
             return;
         }
@@ -225,7 +226,7 @@ void CPed::ProcessBuoyancy() {
         m_nPedFlags &= ~1u;
         field_470 |= 0x80000;
         CEventInWater ev(0.75f);
-        ((CEventGroup*)((char*)m_intelligence + 0x68))->Add(&ev, false);
+        m_intelligence->GetEventGroup()->Add(&ev, false);
     } else {
         if (Intel_5fd(this)->GetTaskSwim()) {
             ((CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask())->m_fSwimStopTime = 0.0f;
@@ -234,7 +235,7 @@ void CPed::ProcessBuoyancy() {
             stop = true;
         else {
             CEventInWater ev((float)(force.z / (m_mass * 0.008 * gTimeStep)));
-            ((CEventGroup*)((char*)m_intelligence + 0x68))->Add(&ev, false);
+            m_intelligence->GetEventGroup()->Add(&ev, false);
         }
         m_nPedFlags &= ~1u;
         field_470 |= 0x80000;
@@ -521,7 +522,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 
 // Field offsets follow the original object layout.
 extern float gFlt_8a1bc4;                                                                                                     // 0x8a1bc4
-bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool, bool, bool); // 0x584a90 (line of sight)
+bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool, bool, bool); // 0x584a90 (line of sight)
 // 0x5fd2b0
 bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
     CEntity* self = (CEntity*)this;
@@ -541,9 +542,9 @@ bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
     float to[3] = {op[0], op[1], op[2]};
     if ((((unsigned char*)other)[0x36] & 7) == 3)
         to[2] += 1.0f;
-    char cp[44];
+    CColPoint cp;
     // sic: the original passes the address of its bool argument as the hit-entity slot
-    char hit = ProcessLineOfSight((CVector*)from, (CVector*)to, cp, (CEntity**)&flag, 1, 0, 0, flag, 0, 0, 0, flag);
+    char hit = ProcessLineOfSight((CVector*)from, (CVector*)to, &cp, (CEntity**)&flag, 1, 0, 0, flag, 0, 0, 0, flag);
     return hit == 0;
 }
 

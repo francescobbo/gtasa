@@ -5,6 +5,7 @@
 #include <stddef.h> // intptr_t
 #include "AEAudioEntity.h"
 #include "AESound.h"
+#include "WaterCannon.h"
 // the water cannon's audio entity (CAEWaterCannonAudioEntity, vtable 0x8ad83c's neighbour; RTTI row 0x50e3e0):
 // its owner +4, the tempSound +8, a flag +0x7c, a second sound on/off +0x7d with its position +0x80, four
 // sounds +0x90..+0x9c (the manager's copies)
@@ -55,19 +56,19 @@ void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx
 // it fires, the hit sounds at +0x80 while +0x7d
 // 0x50e5f0
 void CAEWaterCannonAudioEntity::Service() {
-    CEntity* wc = this->m_Entity;
+    CWaterCannon* wc = (CWaterCannon*)this->m_Entity; // the owner is the water cannon record (this entity is its +0x32c)
     char on = 0;
     if (!m_bInitialised)
         return;
     if (!AEAudioHardware.IsSoundBankLoaded(0x3b, 0) || !AEAudioHardware.IsSoundBankLoaded(0x27, 2))
         return;
-    int cur = *(short*)((char*)wc + 4);
-    if (((char*)wc)[cur + 0x30c] && *(int*)wc)
+    int cur = wc->m_nSectionsCount;
+    if (((char*)wc->field_30c)[cur] && wc->m_nId)
         on = 1;
-    float* p = (float*)wc + cur * 3 + 3;
+    float* p = (float*)wc->field_c + cur * 3;
     float* k = gWaterCannon_93c5cc;
     UpdateGenericWaterCannonSound(on, 0, 0, 0, k[1], k[0], *(CVector*)p, k[2]);
-    p = (float*)wc + *(short*)((char*)wc + 4) * 3 + 3;
+    p = (float*)wc->field_c + wc->m_nSectionsCount * 3;
     UpdateGenericWaterCannonSound(on, 1, 2, 3, k[4], k[3], *(CVector*)p, k[5]);
     UpdateGenericWaterCannonSound(m_bSplashInfoEnabled, 2, 2, 3, k[7], k[6], m_SplashPosition, k[8]);
     UpdateGenericWaterCannonSound(m_bSplashInfoEnabled, 3, 2, 3, (float)(k[7] * 0.5), (float)(k[6] - 6.0), m_SplashPosition, k[8]);

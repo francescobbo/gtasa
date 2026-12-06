@@ -335,7 +335,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                     h33->blendAmount = -fx;
                     h33->blendDelta = 0.0f;
                     h33->flags |= 1;
-                    h33->speed = this->field_30->field_3c * local_c;
+                    h33->speed = this->field_30->m_fMoveSpeed * local_c;
                 }
             } else {
                 if (h33) {
@@ -346,7 +346,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                 h35->blendAmount = fx;
                 h35->blendDelta = 0.0f;
                 h35->flags |= 1;
-                h35->speed = this->field_30->field_3c * local_c;
+                h35->speed = this->field_30->m_fMoveSpeed * local_c;
             }
             if (fy >= 0.0f) {
                 if (fy > 0.0f) {
@@ -357,7 +357,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                     if (!h34) h34 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x34);
                     h34->blendAmount = fy;
                     h34->blendDelta = 0.0f;
-                    h34->speed = this->field_30->field_3c * local_c;
+                    h34->speed = this->field_30->m_fMoveSpeed * local_c;
                     h34->flags |= 1;
                 }
             } else {
@@ -368,7 +368,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                 if (!h32) h32 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x32);
                 h32->blendAmount = -fy;
                 h32->blendDelta = 0.0f;
-                h32->speed = this->field_30->field_3c * local_c;
+                h32->speed = this->field_30->m_fMoveSpeed * local_c;
                 h32->flags |= 1;
             }
             if (this->field_10 == 1 && this->field_2c) {

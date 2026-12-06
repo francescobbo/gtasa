@@ -28,7 +28,7 @@ ANN = re.compile(r"^\s*//\s*0x([0-9a-f]{6,8})\s*$")
 
 def shared_types():
     out = set()
-    for p in files(["include"], (".h",)):
+    for p in files(["include", "src"], (".h",)):
         t = open(p, encoding="latin-1").read()
         out |= set(re.findall(r"^\s*(?:class|struct|union|enum)\s+(\w+)", t, re.M))
         out |= set(re.findall(r"typedef\s[^;]*?(\w+)\s*;", t))

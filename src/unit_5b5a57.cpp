@@ -1,6 +1,7 @@
 #include "Dummy.h"
 
 #include "IplPool.h"
+#include "rw_min.h"
 
 // 0x5b5a60
 void CDummyObject::UpdateFromObject(CEntity* object) {
@@ -9,7 +10,7 @@ void CDummyObject::UpdateFromObject(CEntity* object) {
     AttachToRwObject(object->m_rwObject, false);
     object->m_flags &= ~0x2000u;
     if (m_rwObject) {
-        float* rwMatrix = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+        float* rwMatrix = m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(rwMatrix);
         else
@@ -17,7 +18,7 @@ void CDummyObject::UpdateFromObject(CEntity* object) {
     }
     object->DetachFromRwObject();
 
-    unsigned char ipl = ((unsigned char*)object)[0x2e];
+    unsigned char ipl = (unsigned char)object->m_IplIndex;
     if (ipl) {
         CIplDef* slot = gIplPool->flags[ipl].free ? 0 : &gIplPool->objects[ipl];
         if (slot->disableDynamicStreaming) {

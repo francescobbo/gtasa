@@ -44,7 +44,7 @@ float GetStatModifier(int stat);                                                
 void RequestModel_408b00(int id, int flags);                                                                                                        // 0x408b00
 void Func_73aa80(CVector pos, float r);                                                                                                             // 0x73aa80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c);                                 // 0x417140
+int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split);                                // 0x417140
 extern CColModel gColModel_ca505c;                                                                                                             // 0xca505c the strike's col model (unit_6452b8.cpp)
 CEventGroup* GetEventGlobalGroup();                                                                                                                 // 0x4b31c0
 extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
@@ -1008,7 +1008,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
         if (c == 1 || c == 0xf || c == 0x10 || c == 0x11) {
             field_8 = 1;
         } else if (!field_1c && (ped->m_nMoveState <= 4 || !ped->IsPlayer())) {
-            char combo = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->field_6e;
+            char combo = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->m_nBaseCombo;
             if (combo == 4)
                 combo = ped->field_72d;
             int* m = ((int(*)[0x22])&gMeleeCombos)[combo - 4];
@@ -1069,7 +1069,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
             }
         }
     } else {
-        char* cb = (char*)((int(*)[0x22])&gMeleeCombos) + (m_nComboSet - 4) * 0x88; // only read from m_nComboSet >= 4
+        CMeleeCombo* cb = &gMeleeCombos[m_nComboSet - 4]; // only read from m_nComboSet >= 4
         if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9)
             ped->m_weaponAudio.Func_4f1c70(0x9a);
         if (m_nComboSet < 4) {
@@ -1087,8 +1087,8 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                 CAnimBlendAssociation* a = field_1c;
                 if (a->flags & 1) {
                     float t = a->currentTime;
-                    float A = *(float*)(cb + 0x48);
-                    float B = *(float*)(cb + 0x4c);
+                    float A = cb->field_48;
+                    float B = cb->field_4c;
                     float end = a->timeStep + t;
                     if ((t < A && A <= end) || (t < B && B <= end)) {
                         a->flags &= 0xfffe;
@@ -1111,14 +1111,14 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
             if (0.9f < a->blendAmount && 0.0f <= a->blendDelta) {
                 int k = field_25;
                 float t = a->currentTime;
-                float strike = *(float*)(cb + 8 + k * 4);
+                float strike = cb->rangeA[k];
                 if (strike < t && t - a->timeStep < strike) {
-                    ped->m_audio.Func_4ed9e0(0x3c, 0.0f, 1.0f, 0, 0, *(int*)(cb + 0x5c + k * 4), 0);
+                    ped->m_audio.Func_4ed9e0(0x3c, 0.0f, 1.0f, 0, 0, cb->animA[k], 0);
                     if (m_nComboSet == 5 && field_25 >= 0 && field_25 <= 2)
-                        ped->m_audio.Func_4ed9e0(0x3c, 0.0f, 1.0f, 0, 0, *(int*)(cb + 0x5c + field_25 * 4), g_946710[field_25]);
+                        ped->m_audio.Func_4ed9e0(0x3c, 0.0f, 1.0f, 0, 0, cb->animA[field_25], g_946710[field_25]);
                     if (field_26 >= 0xb && field_26 <= 0xe)
                         field_26 = 0;
-                    unsigned char level = *(unsigned char*)(cb + 0x50 + field_25);
+                    unsigned char level = cb->hitLevel[field_25];
                     if (level != 7) {
                         CVector v;
                         MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[level]);
@@ -1129,7 +1129,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                         }
                         Func_6442c0(ped, &v);
                     }
-                } else if (*(float*)(cb + 0x1c + k * 4) <= t) {
+                } else if (cb->rangeB[k] <= t) {
                     char st = field_26;
                     if (st >= 0xb && st <= 0xe) {
                         char mv = field_25;
@@ -1144,7 +1144,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                                 Func_643cd0(ped, 3);
                         } else if (mv == 4) {
                             if (m_nComboSet == 0xc && ped->IsPlayer()) {
-                                field_1c->SetCurrentTime((float)(*(float*)(cb + 8 + field_25 * 4) - 0.01));
+                                field_1c->SetCurrentTime((float)(cb->rangeA[field_25] - 0.01));
                             } else {
                                 m_nComboSet = Func_63c060(ped, (unsigned char)field_26);
                                 if (ped->IsPlayer())
@@ -1391,7 +1391,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                     }
                 }
                 an = field_2c;
-                if (((CWeaponInfo*)field_30 != 0) && field_30->field_58 < an->currentTime && field_f == 7) {
+                if (((CWeaponInfo*)field_30 != 0) && field_30->m_fBreakoutTime < an->currentTime && field_f == 7) {
                     m_IsFinished = 1;
                     if (!((an->flags >> 10) & 1))
                         an->blendDelta = -4.0f;
@@ -1971,7 +1971,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
                 field_26 = 0;
                 return;
             }
-            char combo = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->field_6e;
+            char combo = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->m_nBaseCombo;
             if (combo == 4)
                 combo = ped->field_72d;
             char c;
@@ -2152,9 +2152,9 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
         CEntity* obj = 0;
         CEntity* e;
         if (i < 0x10)
-            e = p = ((CPed**)((char*)intel + 0x130))[i];
+            e = p = (CPed*)intel->m_pedScanner.m_apEntities[i];
         else if (i < 0x20)
-            e = veh = ((CEntity**)((char*)intel + 0xa0))[i - 0x10];
+            e = veh = intel->m_vehicleScanner.m_apEntities[i - 0x10];
         else
             e = obj = objects[i - 0x20];
         if (!e)
@@ -2239,7 +2239,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrixLink* m = e->m_matrix;
-            if (ProcessColModels_417140(&mat, &gColModel_ca505c, m, e->GetColModel(), g_c2e008, 0, 0, 0) > 0) {
+            if (ProcessColModels_417140(&mat, &gColModel_ca505c, m, (CColModel*)e->GetColModel(), g_c2e008, 0, 0, 0) > 0) {
                 if (veh)
                     Func_63ca30(ped, veh, &g_c2e008[0].point, &g_c2e008[0].normal, (char)g_c2e008[0].field_24[0], (char)g_c2e008[0].surfaceB);
                 else if (obj)
@@ -2327,11 +2327,11 @@ short CTaskSimpleFight::Func_644930(CPed* ped) {
     if (noTarget) {
         float bestAngle = -1000.0f;
         float best = 1000.0f;
-        CPed** peds = (CPed**)((char*)ped->m_intelligence + 0x130);
+        CEntity** peds = ped->m_intelligence->m_pedScanner.m_apEntities;
         for (int i = 0; i < 0x10; i++) {
-            if (!peds[i] || !peds[i]->IsAlive())
+            if (!peds[i] || !((CPed*)peds[i])->IsAlive())
                 continue;
-            CPed* p = peds[i];
+            CPed* p = (CPed*)peds[i];
             CVector* pp = EntityPos(p);
             CVector* mine = ped->GetPosition();
             float dx = pp->x - mine->x;

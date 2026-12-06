@@ -22,6 +22,8 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "Pools.h"
+#include "ColModel.h"
+#include "PedIntelligence.h"
 
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
@@ -116,7 +118,7 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
 // 0x638aa0
 void Func_638aa0(CEntity* e) {
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
-    int n = (unsigned char)((char*)mi)[0xd];
+    int n = mi->m_n2dfxCount;
     for (int i = 0; i < n; i++) {
         char* fx = ((CBaseModelInfo*)mi)->Get2dEffect(i);
         if (fx[0xc] != 9)
@@ -155,7 +157,7 @@ bool Func_638bc0(CEntity* e) {
     float dz = bc->z - pp->z;
     float d = sqrt(dx * dx + dy * dy + dz * dz);
     CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
-    if (*(float*)((char*)col + 0x24) + 30.0 > d)
+    if (col->m_boundSphereRadius + 30.0 > d)
         return true;
     return false;
 }
@@ -252,8 +254,8 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
             CEntity* e = r->entity;
             if (!e) return false;
             CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
-            float c = *(float*)((char*)col + 0xc);
-            float d = *(float*)((char*)col + 0x10);
+            float c = col->m_vecMax.x;
+            float d = col->m_vecMax.y;
             float h = (c <= d ? d : c) + (float)g_8a2238;
             float* p = e->m_matrix ? (float*)&e->m_matrix->pos : (float*)&e->m_placement;
             float v[3] = {from[0] - p[0], from[1] - p[1], 0.0f};
@@ -323,8 +325,8 @@ void Func_6391f0() {
             case 2: {
                 CEntity* e = r->entity;
                 if (e) {
-                    float* v = (float*)((char*)e + 0x44);
-                    float m = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+                    CVector* v = &((CPhysical*)e)->m_vecMoveSpeed; // case 2: a physical (an object)
+                    float m = sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
                     if (!(m > 0.01f))
                         continue;
                 }
@@ -350,9 +352,9 @@ void Func_6391f0() {
             CEntity* v = &pool->objects[i];
             if (!v || ((CVehicle*)v)->m_nVehicleType) // vehicle pool slot
                 continue;
-            float* sp = (float*)((char*)v + 0x44);
-            float m = sqrt(sp[0] * sp[0] + sp[1] * sp[1] + sp[2] * sp[2]);
-            if (!(m < 0.005f) || !(((unsigned char*)v)[0x42e] & 4))
+            CVector* sp = &((CVehicle*)v)->m_vecMoveSpeed;
+            float m = sqrt(sp->x * sp->x + sp->y * sp->y + sp->z * sp->z);
+            if (!(m < 0.005f) || !(((CVehicle*)v)->m_vehicleLowerFlagBytes[2] & 4))
                 continue;
             CVector* vp = v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement;
             CVector tmp;
@@ -483,7 +485,7 @@ void CPedSlots::Update(CPed* ped) {
             break;
         }
     }
-    CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->Func_6ad8d0();
+    CTask* t = (&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
     if (!t)
         return;
     char a = 0, b = 0;
@@ -644,9 +646,9 @@ unsigned int Func_6382a0(int param_1, int param_2, int param_3, int param_4,
 }
 
 // 0x638710
-void Func_638710(char* param_1) {
-    if (((unsigned char)(*param_1 - 1U) < 3) && (*(int*)(param_1 + 0x10) == 0)) {
-        *param_1 = '\0';
+void Func_638710(CCoverPoint* param_1) {
+    if (((unsigned char)(param_1->used - 1U) < 3) && (param_1->entity == 0)) {
+        param_1->used = '\0';
         g_ca3df4_638 = g_ca3df4_638 + -1;
     }
     return;
@@ -673,7 +675,7 @@ void CCoverPoint::Func_638830(CPed* ped) {
     int* piVar2;
     int iVar3;
 
-    piVar2 = (int*)((char*)param_1 + 0x14);
+    piVar2 = (int*)&param_1->m_CoveredPeds[0];
     iVar3 = 2;
     do {
         iVar1 = *piVar2;

@@ -192,7 +192,11 @@ public:
     unsigned char field_1ae6; // +0x1ae6
     unsigned char field_1ae7; // +0x1ae7
     int field_1ae8;           // +0x1ae8
-    int field_1aec;           // +0x1aec
+    struct {                  // +0x1aec cleared as one dword when the key-repeat delay ends (0x593104), the two bytes set in the up / down handling
+        short field_1aec;     // +0x1aec
+        unsigned char field_1aee; // +0x1aee set while the up key / wheel is handled
+        unsigned char field_1aef; // +0x1aef set while the down key / wheel is handled
+    } m_keyRepeat;
     unsigned char field_1af0; // +0x1af0 cleared with field_1aec when the key-repeat delay ends (unit_586ad0)
     char pad_1af1[3];         // +0x1af1
     int field_1af4;           // +0x1af4

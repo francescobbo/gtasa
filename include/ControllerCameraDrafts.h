@@ -167,7 +167,6 @@ extern unsigned int gDraft_DAT_00bfc4d8;    // 0xbfc4d8
 extern unsigned int gDraft_DAT_00bfc510;    // 0xbfc510
 extern CVector gDraft_DAT_00bfcd80;         // 0xbfcd80
 extern CVector gDraft_DAT_00bfcd8c;         // 0xbfcd8c
-extern unsigned int gDraft_DAT_00bfcda4;    // 0xbfcda4
 extern unsigned int gDraft_DAT_00bfd078;    // 0xbfd078
 extern unsigned int gDraft_DAT_00bfd090;    // 0xbfd090
 extern unsigned int gDraft_DAT_00bfd094;    // 0xbfd094
@@ -218,7 +217,6 @@ extern char gDraft_DAT_00c007cf;            // 0xc007cf
 extern char gDraft_DAT_00c007d0;            // 0xc007d0
 extern char gDraft_DAT_00c007d1;            // 0xc007d1
 extern char gDraft_DAT_00c007d2;            // 0xc007d2
-extern unsigned int gDraft_DAT_00c10260;    // 0xc10260
 extern unsigned int gDraft_DAT_00c2e598;    // 0xc2e598
 extern unsigned int gDraft_DAT_00c2e59c;    // 0xc2e59c
 extern unsigned int gDraft_DAT_00c2e5a0;    // 0xc2e5a0

@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 #include "Camera.h"
 #include "Zone.h"
 #include "AEAudioGameState.h"
@@ -427,7 +428,7 @@ bool CEntity::IsOccluded() {
         return false;
     if (!(sx < sy))
         sy = sx;
-    float r = *(float*)((char*)gModelInfos[m_modelIndex]->m_pColModel + 0x24) * sy * 0.9;
+    float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphereRadius * sy * 0.9;
     for (int i = 0; i < gNumActiveOccluders_cd42a0; i++) {
         CActiveOccluder* o = &gActiveOccluders_cd8bd8[i];
         float* box = (float*)gModelInfos[m_modelIndex]->m_pColModel;

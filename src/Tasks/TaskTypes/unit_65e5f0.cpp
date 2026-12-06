@@ -334,9 +334,10 @@ void CTaskSimpleCarDrive::TriggerIK(CPed* ped) {
             return;
         if (RandomRange(0, 100) >= 5)
             return;
-        CVehicle* t = m_pVehicle->m_autoPilot.m_TargetEntity;
-        if (!t || (((char*)t)[0x36] & 7) != 2)
+        CEntity* te = m_pVehicle->m_autoPilot.m_TargetEntity;
+        if (!te || (((char*)te)[0x36] & 7) != 2)
             return;
+        CVehicle* t = (CVehicle*)te; // the type test above: a vehicle
         CPed* d = t->m_driver;
         if (d)
             gIkMgr.Func_636750("DriveCar", ped, (CEntity*)d, 3000, 5, 0, false, 0.25f, 500, 3, 0);
@@ -480,7 +481,7 @@ CTaskComplexCarDriveWander::CTaskComplexCarDriveWander(CVehicle* veh, int style,
 int CTaskComplexCarDriveWander::GetTaskType() { return 711; }
 
 extern char g_9e0c02;                  // 0x9e0c02
-void JoinCarWithRoadSystem(void* veh); // 0x4314d0
+void JoinCarWithRoadSystem(CVehicle* veh); // 0x4314d0
 // the driving bytes saved, then (unless 0x9e0c02) the vehicle set to wander: status 3, the speed,
 // the driving style; its +0x428 bit 0x10 set unless +0x42d bit 2
 // 0x6603b0
@@ -491,7 +492,7 @@ void CTaskComplexCarDriveWander::SetUpCar() {
     field_1f = ((char*)v)[0x3d0];
     m_bIsCarSetUp = 1;
     if (!g_9e0c02) {
-        JoinCarWithRoadSystem(((char*)v));
+        JoinCarWithRoadSystem(v);
         v = m_Veh;
         ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x18;
         ((char*)m_Veh)[0x3ba] = 1;

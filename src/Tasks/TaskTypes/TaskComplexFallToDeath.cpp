@@ -7,6 +7,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Timer.h"
+#include "Ped.h"
 #include <new>
 
 // 0x6a4840
@@ -29,18 +30,18 @@ CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
 
 // 0x6a4860
 bool CTaskComplexFallToDeath::MakeAbortable(void* param_2_, int param_3, void* unused0) {
-    int param_2 = (intptr_t)param_2_;
+    CPed* param_2 = (CPed*)param_2_;
     void* pvVar1;
 
     if (param_3 == 2) {
         if (this->m_nAnimId != -1) {
-            pvVar1 = GetAssociation((char*)(*(void**)(param_2 + 0x18)), (int)(this->m_nAnimId));
+            pvVar1 = GetAssociation((char*)param_2->m_rwObject, (int)(this->m_nAnimId));
             if (pvVar1 != (void*)0x0) {
                 *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
             }
         }
         if (this->m_nAnimId1 != -1) {
-            pvVar1 = GetAssociation((char*)(*(void**)(param_2 + 0x18)), (int)(this->m_nAnimId1));
+            pvVar1 = GetAssociation((char*)param_2->m_rwObject, (int)(this->m_nAnimId1));
             if (pvVar1 != (void*)0x0) {
                 *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
             }
@@ -64,11 +65,11 @@ void ClearTasks(void* self, int a, int b);                              // 0x61d
 
 // 0x6a48d0
 void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
-    unsigned char* edi = (unsigned char*)ped;
+    CPed* edi = (CPed*)ped;
     float x = this->field_c * gFallScale_948e00;
     float y = this->field_10 * gFallScale_948e00;
     float z = field_21_b3 ? gFallZPos_948dfc : gFallZNeg_948df8;
-    *(unsigned int*)(edi + 0x46c) &= ~1u;
+    edi->m_nPedFlags &= ~1u;
     ApplyMoveForce(edi, 0, x, y, z);
     switch (m_nFallToDeathDir) {
         case 0: this->m_nAnimId = 0x18; break;
@@ -79,7 +80,7 @@ void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
     }
     int idx = this->m_nAnimId;
     if (idx >= 0 && idx < 4) {
-        CAnimManager::BlendAnimation(*(void**)(edi + 0x18), 0, idx, gFallDelta_8a2444);
+        CAnimManager::BlendAnimation(edi->m_rwObject, 0, idx, gFallDelta_8a2444);
     }
     void* obj = TaskNew(0x3c);
     if (obj != 0) {
@@ -91,7 +92,7 @@ void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
 
 // 0x6a4a10
 void* CTaskComplexFallToDeath::CreateNextSubTask(void* ped) {
-    unsigned char* esi = (unsigned char*)ped;
+    CPed* esi = (CPed*)ped;
     void* result = 0;
     int r = this->m_pSubTask->GetTaskType();
     if (r == 0xf1) {
@@ -100,7 +101,7 @@ void* CTaskComplexFallToDeath::CreateNextSubTask(void* ped) {
     }
     if (r != 0xf2) return result;
     if (!field_21_b0) {
-        float v = *(float*)(esi + 0x4c);
+        float v = esi->m_vecMoveSpeed.z;
         if (v < 0.0f) v = -v;
         if (v > gFallLimit_8a1efc) {
             void* ped2 = ((CPed*)ped)->m_pContactEntity; // the draft read this at the task's +0x584 (wrong object: esi is the ped, 0x6a4a79)
@@ -115,11 +116,11 @@ void* CTaskComplexFallToDeath::CreateNextSubTask(void* ped) {
 
 // 0x6a4c90
 void* CTaskComplexFallToDeath::ControlSubTask(void* ped) {
-    unsigned char* edi = (unsigned char*)ped;
-    if (!(*(unsigned int*)(edi + 0x40) & 0x100)) return 0;
+    CPed* edi = (CPed*)ped;
+    if (!(edi->m_physicalFlags & 0x100)) return 0;
     if (field_21_b1) return 0;
     field_21_b1 = 1;
-    *(unsigned int*)(edi + 0x470) |= 0x80000;
+    edi->field_470 |= 0x80000;
     void* obj = TaskNew(0x28);
     if (obj == 0) return 0;
     return (void*)(intptr_t)::new (obj) CTaskComplexDie(0x35, 0, 0x8c, gFallOne_8a24b8, 0.0f, 0, 0, 0, 0);

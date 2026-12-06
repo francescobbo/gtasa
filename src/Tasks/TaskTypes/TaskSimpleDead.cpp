@@ -5,6 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
 #include "Automobile.h"
 #include "Weapon.h"
 #include "Vector.h"
@@ -57,9 +58,9 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         field_c &= ~1;
         if ((ped->m_nPedFlags & 1) || ((ped->m_nPedFlags >> 1) & 1))
             fallen = true;
-        if (((CPed*)FindPlayerPed(0))->field_71c == (intptr_t)ped)
+        if (((CPed*)FindPlayerPed(0))->field_71c == ped)
             isPlayer = true;
-        else if (FindPlayerPed(1) && ((CPed*)FindPlayerPed(1))->field_71c == (intptr_t)ped)
+        else if (FindPlayerPed(1) && ((CPed*)FindPlayerPed(1))->field_71c == ped)
             isPlayer = true;
         if (!(field_c & 2) && !ped->m_standingOnEntity && !isPlayer)
             ped->m_flags &= ~1u;
@@ -83,8 +84,8 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         a->flags &= 0xfff7;
         lean = true;
     } else if ((ped->m_flags & 1) && !(field_c & 2) && (ped->m_nPedFlags & 1) && !ped->m_standingOnEntity &&
-               ((CPed*)FindPlayerPed(0))->field_71c != (intptr_t)ped &&
-               (!FindPlayerPed(1) || ((CPed*)FindPlayerPed(1))->field_71c != (intptr_t)ped) && !isPlayer) {
+               ((CPed*)FindPlayerPed(0))->field_71c != ped &&
+               (!FindPlayerPed(1) || ((CPed*)FindPlayerPed(1))->field_71c != ped) && !isPlayer) {
         ped->m_flags &= ~1u;
         lean = true;
     } else if (fallen) {
@@ -117,9 +118,9 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
             t = 0.75000012f;
         else
             t = (float)((unsigned)(dt - 2000) * 0.0001500000071246177);
-        CPed** peds = (CPed**)((char*)ped->m_intelligence + 0x130);
+        CEntity** peds = ped->m_intelligence->m_pedScanner.m_apEntities;
         for (int i = 0; i < 16; i++) {
-            CPed* o = peds[i];
+            CPed* o = (CPed*)peds[i];
             if (o) {
                 float* op = o->m_matrix ? &o->m_matrix->pos.x : &o->m_placement.x;
                 float* mp = (float*)ped->GetPosition();

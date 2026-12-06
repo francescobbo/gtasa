@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "Maths.h"
 #include <math.h>
 #include "AnimManager.h"
@@ -110,33 +111,33 @@ extern short gPedGroupCounts[];                // 0xc9bfd0
 // a new vehicle of the model's vehicle type (+0x3c), or 0 when the pool is full (types 9 and 10 get flag
 // 0x10 of +0x614, also through NULL then, sic)
 // 0x422640
-char* CreateVehicleForModel(int model, int createdBy) {
-    char* v;
+CVehicle* CreateVehicleForModel(int model, int createdBy) {
+    CBike* v;
     switch (((CVehicleModelInfo*)gModelInfos[model])->m_nVehicleType) {
         case 1:
-            return (char*)new CMonsterTruck(model, createdBy);
+            return new CMonsterTruck(model, createdBy);
         case 2:
-            return (char*)new CQuadBike(model, createdBy);
+            return new CQuadBike(model, createdBy);
         case 3:
-            return (char*)new CHeli(model, createdBy);
+            return new CHeli(model, createdBy);
         case 4:
-            return (char*)new CPlane(model, createdBy);
+            return new CPlane(model, createdBy);
         case 5:
-            return (char*)new CBoat(model, createdBy);
+            return new CBoat(model, createdBy);
         case 6:
-            return (char*)new CTrain(model, createdBy);
+            return new CTrain(model, createdBy);
         case 9:
-            v = (char*)new CBike(model, createdBy);
-            v[0x614] |= 0x10;
+            v = new CBike(model, createdBy);
+            v->m_bikeFlags |= 0x10;
             return v;
         case 10:
-            v = (char*)new CBmx(model, createdBy);
-            v[0x614] |= 0x10;
+            v = new CBmx(model, createdBy);
+            v->m_bikeFlags |= 0x10;
             return v;
         case 11:
-            return (char*)new CTrailer(model, createdBy);
+            return new CTrailer(model, createdBy);
         default:
-            return (char*)new CAutomobile(model, createdBy, true);
+            return new CAutomobile(model, createdBy, true);
     }
 }
 
@@ -217,7 +218,6 @@ extern char g_95df08_422;           // 0x95df08
 extern char g_95ea70_422;           // 0x95ea70
 extern char g_95ea84_422;           // 0x95ea84
 extern char g_95df1c_422;           // 0x95df1c
-extern char* gPathNodes_4234[0x48]; // 0x9e7294
 static CPathNode* Node_4234(unsigned a);
 extern CCarPathLink* gCarPathLinks[]; // 0x9e73b4
 // thiscall on the path node (node in ecx, buffer on the stack); returns a pointer to the node's position
@@ -231,9 +231,9 @@ float Func_423730(CEntity* e) {
     CEntity* v = e;
     if (((CVehicle*)e)->m_autoPilot.m_currentAddress.m_wAreaId == 0xffff || ((CVehicle*)e)->m_autoPilot.m_startingRouteNode.m_wAreaId == 0xffff)
         return 0.0f;
-    unsigned ia = *(unsigned*)&((CVehicle*)e)->m_autoPilot.m_currentAddress; // (a vehicle: Physical.cpp calls it with this, casting to CVehicle next to it)
-    unsigned ib = *(unsigned*)&((CVehicle*)e)->m_autoPilot.m_startingRouteNode;
-    if (gPathNodes_4234[ia & 0xffff] == 0 || gPathNodes_4234[ib & 0xffff] == 0)
+    unsigned ia = ((CVehicle*)e)->m_autoPilot.m_currentAddress.Raw(); // (a vehicle: Physical.cpp calls it with this, casting to CVehicle next to it)
+    unsigned ib = ((CVehicle*)e)->m_autoPilot.m_startingRouteNode.Raw();
+    if (gPaths.m_pPathNodes[ia & 0xffff] == 0 || gPaths.m_pPathNodes[ib & 0xffff] == 0)
         return 0.0f;
     float buf[3];
     float* pa = GetPos(Node_4234(ia), 0, buf);
@@ -281,7 +281,7 @@ float GetATanOfXY(float, float); // 0x54cbd0
 void Ext_423bf0(CBmx* vehicle, unsigned short link, char dir, float* angle, float x, float y) {
     CPhysical* v = (CPhysical*)vehicle; // the caller (unit_427520.cpp) still passes char*
     unsigned area = (link >> 10) & 0x3f;
-    if (gPathNodes_4234[area] == 0)
+    if (gPaths.m_pPathNodes[area] == 0)
         return;
     unsigned char* r = (unsigned char*)((char*)gCarPathLinks[area] + (link & 0x3ff) * 14);
     float fx = (float)(signed char)r[8] * g_8a1ef0 * (float)dir;
@@ -360,7 +360,7 @@ static inline void Norm3(float& x, float& y, float& z) {
     z = v.z;
 }
 float* FindPlayerCoors_560ce0(float* out, int player);                                        // 0x560ce0
-bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool, bool, bool); // 0x584a90
+bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool, bool, bool); // 0x584a90
 extern double g_8a1d38;                                                                       // 0x8a1d38
 extern float g_8a1efc;                                                                        // 0x8a1efc
 extern double g_8a2258;                                                                       // 0x8a2258
@@ -446,7 +446,7 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
 // draft: Ghidra's param_1 is the object (ecx-less cdecl here, p0 = +0x14 matrix, +0x44..+0x4c velocity).
 // Probes a ray from the object's point to the player's coords; writes the hit distance and returns 1 on a hit.
 // The x87 arguments of the trig calls are not modelled yet.
-int Func_4242d0(CPhysical* p0, float p1, float p2, unsigned* out) {
+int Func_4242d0(CPhysical* p0, float p1, float p2, float* out) {
     CMatrixLink* m = p0->m_matrix;
     float* pp = m ? (float*)&m->pos : (float*)&p0->m_placement;
     float fk = (float)g_8a1d38;
@@ -462,11 +462,11 @@ int Func_4242d0(CPhysical* p0, float p1, float p2, unsigned* out) {
     float v[3] = {cb * dir.x + len, cb * dir.y + len, cb * dir.z + sb};
     float scale = (float)g_8a1c20;
     float to[3] = {v[0] * scale + from[0], v[1] * scale + from[1], v[2] * scale + from[2]};
-    unsigned char buf[12];
+    CColPoint buf;
     float hit;
-    char ok = ProcessLineOfSight((CVector*)from, (CVector*)to, buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
+    char ok = ProcessLineOfSight((CVector*)from, (CVector*)to, &buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
     if (ok != '\0') {
-        *out = *(unsigned*)(buf + 8);
+        *out = buf.point.z;
         return 1;
     }
     return 0;
@@ -496,13 +496,13 @@ float Func_424450(CPhysical* p1, float ang) {
         float cs = (float)cos(probe);
         float sc = (float)g_8a1c20;
         float to[3] = {(cs * dir.x + s) * sc + from[0], (cs * dir.y + s) * sc + from[1], (cs * dir.z + c) * sc + from[2]};
-        unsigned char buf[12];
+        CColPoint buf;
         float hit;
-        char ok = ProcessLineOfSight((CVector*)from, (CVector*)to, buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
+        char ok = ProcessLineOfSight((CVector*)from, (CVector*)to, &buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
         if (ok != '\0') {
             if (i == 0)
                 return (float)g_8a2260;
-            float r = *(float*)(buf + 8);
+            float r = buf.point.z;
             if (best <= r)
                 best = r;
         }
@@ -717,7 +717,7 @@ void Func_425080(char* vehicle, float a2, float x, float y, int a5) {
     CPlane* v = (CPlane*)vehicle; // a plane: fields +0x98c..+0x9b0 are CPlane's (the caller in unit_427520.cpp passes char*)
     float fVar2, fVar3, fVar4, fVar6, fVar7, fVar8, fVar9, fVar15, fVar5, p1, p2;
     float local_20, local_1c, local_18, local_14, local_10, local_c, local_8, local_24, local_2c, local_28, local_38, local_34, local_30;
-    unsigned char buf[12];
+    CColPoint buf;
     float hit;
     char cVar10;
     char* pfVar1;
@@ -747,9 +747,9 @@ void Func_425080(char* vehicle, float a2, float x, float y, int a5) {
         local_38 = local_2c + local_20;
         local_34 = local_28 + local_1c;
         local_30 = local_24 + local_18;
-        cVar10 = ProcessLineOfSight((CVector*)&local_20, (CVector*)&local_38, buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
+        cVar10 = ProcessLineOfSight((CVector*)&local_20, (CVector*)&local_38, &buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
         if (cVar10 != '\0') {
-            float r = *(float*)(buf + 8) + v->m_minAltitude;
+            float r = buf.point.z + v->m_minAltitude;
             if (r < v->field_9ac) r = v->field_9ac;
             v->field_9ac = r;
         }
@@ -862,10 +862,8 @@ int ChoosePoliceCarModel(int noFifth) {
 // 0x422c70
 void Func_422c70(int a0) { Func_632290(a0); }
 
-extern char* gPathNodes_9e7294[0x48]; // 0x9e7294 (ThePaths +0x804: nodes per area)
-extern char* gPathNodes_4234[0x48];   // 0x9e7294 (ThePaths +0x804)
 static CPathNode* Node_4234(unsigned a) {
-    return (CPathNode*)(gPathNodes_4234[a & 0xffff] + (a >> 16) * 0x1c);
+    return gPaths.m_pPathNodes[a & 0xffff] + (a >> 16);
 }
 // the turn at node b on the way a -> b -> c: 0 (unknown), 1 straight (dot above 0.4), else 2 / 4 by the
 // side (cross product), sharp set below -0.3
@@ -874,7 +872,7 @@ char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp) {
     *sharp = false;
     if ((unsigned short)a == 0xffff || (unsigned short)b == 0xffff)
         return 0;
-    if ((unsigned short)c == 0xffff || !gPathNodes_4234[a & 0xffff] || !gPathNodes_4234[b & 0xffff] || !gPathNodes_4234[c & 0xffff])
+    if ((unsigned short)c == 0xffff || !gPaths.m_pPathNodes[a & 0xffff] || !gPaths.m_pPathNodes[b & 0xffff] || !gPaths.m_pPathNodes[c & 0xffff])
         return 0;
     CPathNode* nb = Node_4234(b);
     CPathNode* na = Node_4234(a);
@@ -1026,7 +1024,7 @@ float SteeringAngleSpeedFactor_4238e0(float angle, float start, float end, float
 int CheckRouteNodesLoaded(char* vehicle) {
     CVehicle* v = (CVehicle*)vehicle; // typed view; the caller passes char*
     unsigned short a = v->m_autoPilot.m_nCurrentPathNodeInfo, b = v->m_autoPilot.m_nNextPathNodeInfo;
-    if (a != 0xffff && gPathNodes_9e7294[a >> 10] && b != 0xffff && gPathNodes_9e7294[b >> 10] && (short)v->m_autoPilot.m_currentAddress.m_wAreaId != -1 && gPathNodes_9e7294[v->m_autoPilot.m_currentAddress.m_wAreaId] && (short)v->m_autoPilot.m_startingRouteNode.m_wAreaId != -1 && gPathNodes_9e7294[v->m_autoPilot.m_startingRouteNode.m_wAreaId])
+    if (a != 0xffff && gPaths.m_pPathNodes[a >> 10] && b != 0xffff && gPaths.m_pPathNodes[b >> 10] && (short)v->m_autoPilot.m_currentAddress.m_wAreaId != -1 && gPaths.m_pPathNodes[v->m_autoPilot.m_currentAddress.m_wAreaId] && (short)v->m_autoPilot.m_startingRouteNode.m_wAreaId != -1 && gPaths.m_pPathNodes[v->m_autoPilot.m_startingRouteNode.m_wAreaId])
         return 0;
     v->m_autoPilot.m_nMovementFlags |= 1;
     return 1;
@@ -1245,9 +1243,9 @@ extern CNodeAddress g_9e0c2c_425, g_9e0c28_425, g_9e0c24_425, g_9e0c20_425; // 0
 extern CVector g_9e0c14_425;                                                 // 0x9e0c14 where they were found
 extern unsigned g_9e0c10_425;                                                // 0x9e0c10 refresh time
 extern char g_bfe9b0[];                                                      // 0xbfe9b0
-static inline char* Node_425(CNodeAddress a) { return gPathNodes_4234[a.m_wAreaId] + a.m_wNodeId * 0x1c; }
+static inline CPathNode* Node_425(CNodeAddress a) { return gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId; }
 static inline bool Same_425(CNodeAddress a, CNodeAddress b) { return a.m_wAreaId == b.m_wAreaId && a.m_wNodeId == b.m_wNodeId; }
-static inline float Coord_425(char* n, int o) { return (float)(*(short*)(n + o) * 0.125); }
+static inline float Coord_425(short v) { return (float)(v * 0.125); }
 
 // a car spawn point: from a node near pos (the car / ped node pairs, refreshed every 5 s or 10 m; 1 in 16
 // the closest node with dist * 1.5) walk random unvisited links (at most 30 nodes, 230 m) until a link
@@ -1281,16 +1279,16 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
         gPaths.FindNodePairClosestToCoors(pos, &g_9e0c24_425, &g_9e0c20_425, 0);
         g_9e0c14_425 = pos;
         g_9e0c10_425 = gTimeMs + 5000;
-        if (g_9e0c2c_425.m_wAreaId != 0xffff && gPathNodes_4234[g_9e0c2c_425.m_wAreaId]) {
-            char* n = Node_425(g_9e0c2c_425);
-            unsigned short nl = gPathCarLinks[*(unsigned short*)(n + 0x12)][*(short*)(n + 0x10)];
-            if (gPathNodes_4234[nl >> 10]) {
+        if (g_9e0c2c_425.m_wAreaId != 0xffff && gPaths.m_pPathNodes[g_9e0c2c_425.m_wAreaId]) {
+            CPathNode* n = Node_425(g_9e0c2c_425);
+            unsigned short nl = gPathCarLinks[(unsigned short)n->field_12][n->field_10];
+            if (gPaths.m_pPathNodes[nl >> 10]) {
                 CCarPathLink* navi = (CCarPathLink*)((char*)gCarPathLinks[nl >> 10] + (nl & 0x3ff) * 0xe);
                 g_c9d00d = 0;
                 if ((navi->field_b & 7) >= 2 || (navi->field_b & 0x38) >= 0x10) {
                     float nx = (float)(navi->x * 0.125) - pos.x;
                     float ny = (float)(navi->y * 0.125) - pos.y;
-                    if ((float)sqrt(nx * nx + ny * ny) < 40.0f && (n[0x19] & 0x30) >= 0x20)
+                    if ((float)sqrt(nx * nx + ny * ny) < 40.0f && n->f19_45 >= 2)
                         g_c9d00d = 1;
                 }
             }
@@ -1304,7 +1302,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
         cur = cars ? g_9e0c2c_425 : g_9e0c24_425;
     else
         cur = cars ? g_9e0c28_425 : g_9e0c20_425;
-    if (cur.m_wAreaId == 0xffff || !gPathNodes_4234[cur.m_wAreaId])
+    if (cur.m_wAreaId == 0xffff || !gPaths.m_pPathNodes[cur.m_wAreaId])
         return 0;
     CNodeAddress visited[30];
     for (int k = 29; k >= 0; k--)
@@ -1314,20 +1312,20 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
     while (count < 30) {
         if (!(total < 230.0))
             return 0;
-        if (!gPathNodes_4234[cur.m_wAreaId])
+        if (!gPaths.m_pPathNodes[cur.m_wAreaId])
             return 0;
-        char* cn = Node_425(cur);
-        int n = cn[0x18] & 0xf;
+        CPathNode* cn = Node_425(cur);
+        int n = cn->m_nNumLinks;
         gSeqCount_9e0bb8 = n;
         gSeqStart_9e0bb4 = rand() % gSeqCount_9e0bb8;
         gSeqBackwards_9e0bb0 = (unsigned char)rand() >> 4 & 1;
         CNodeAddress next;
-        char* nn = 0;
+        CPathNode* nn = 0;
         int i;
         for (i = 0; i < n; i++) {
-            int li = *(short*)(cn + 0x10) + (gSeqBackwards_9e0bb0 ? i + gSeqStart_9e0bb4 : gSeqStart_9e0bb4 + gSeqCount_9e0bb8 - i) % gSeqCount_9e0bb8;
+            int li = cn->field_10 + (gSeqBackwards_9e0bb0 ? i + gSeqStart_9e0bb4 : gSeqStart_9e0bb4 + gSeqCount_9e0bb8 - i) % gSeqCount_9e0bb8;
             next = ((CNodeAddress*)gPathLinks[cur.m_wAreaId])[li];
-            if (!gPathNodes_4234[next.m_wAreaId] || !gPathNodes_4234[gPathCarLinks[cur.m_wAreaId][li] >> 10])
+            if (!gPaths.m_pPathNodes[next.m_wAreaId] || !gPaths.m_pPathNodes[gPathCarLinks[cur.m_wAreaId][li] >> 10])
                 continue;
             nn = Node_425(next);
             bool seen = false;
@@ -1339,14 +1337,14 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
         }
         if (i >= n)
             return 0;
-        float cx = Coord_425(cn, 8), cy = Coord_425(cn, 10);
+        float cx = Coord_425(cn->field_8), cy = Coord_425(cn->field_a);
         float dx1 = pos.x - cx, dy1 = pos.y - cy;
         float dCur = (float)sqrt(dx1 * dx1 + dy1 * dy1);
-        float nx = Coord_425(nn, 8), ny = Coord_425(nn, 10);
+        float nx = Coord_425(nn->field_8), ny = Coord_425(nn->field_a);
         float dx2 = pos.x - nx, dy2 = pos.y - ny;
         float dNext = (float)sqrt(dx2 * dx2 + dy2 * dy2);
         bool found = false;
-        if (!(((nn[0x18] & 0x20) || (cn[0x18] & 0x20)) && cars)) {
+        if (!(((nn->f18_5) || (cn->f18_5)) && cars)) {
             float a = dCur - dist, b = dNext - dist;
             if (a * b < 0.0f) { // the link crosses the dist circle: there in view of the camera
                 a = fabs(a);
@@ -1354,7 +1352,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                 CVector p;
                 p.x = cx * b + nx * a;
                 p.y = cy * b + ny * a;
-                p.z = Coord_425(cn, 12) * b + Coord_425(nn, 12) * a;
+                p.z = Coord_425(cn->field_c) * b + Coord_425(nn->field_c) * a;
                 double sum = a + b;
                 float inv = (float)(1.0 / (float)sum);
                 out->x = p.x * inv;
@@ -1372,9 +1370,9 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                     a = fabs(a);
                     b = fabs(b);
                     CVector p;
-                    p.x = Coord_425(cn, 8) * b + Coord_425(nn, 8) * a;
-                    p.y = Coord_425(cn, 10) * b + Coord_425(nn, 10) * a;
-                    p.z = Coord_425(cn, 12) * b + Coord_425(nn, 12) * a;
+                    p.x = Coord_425(cn->field_8) * b + Coord_425(nn->field_8) * a;
+                    p.y = Coord_425(cn->field_a) * b + Coord_425(nn->field_a) * a;
+                    p.z = Coord_425(cn->field_c) * b + Coord_425(nn->field_c) * a;
                     double sum = a + b;
                     float inv = (float)(1.0 / (float)sum);
                     out->x = p.x * inv;
@@ -1388,8 +1386,8 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
             }
         }
         if (found) {
-            float lx = Coord_425(cn, 8) - Coord_425(nn, 8), ly = Coord_425(cn, 10) - Coord_425(nn, 10);
-            float dz = fabs(Coord_425(cn, 12) - Coord_425(nn, 12));
+            float lx = Coord_425(cn->field_8) - Coord_425(nn->field_8), ly = Coord_425(cn->field_a) - Coord_425(nn->field_a);
+            float dz = fabs(Coord_425(cn->field_c) - Coord_425(nn->field_c));
             if (!(dz > (float)sqrt(lx * lx + ly * ly) * 0.5)) {
                 if (rand() & 8) {
                     *nodeA = cur;
@@ -1399,8 +1397,8 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                     *nodeB = cur;
                     *t = 1.0f - *t;
                 }
-                char* b = Node_425(*nodeB);
-                if ((b[0x18] & 0x10) && gPaths.Func_450bf0(b, Node_425(*nodeA)) && cars)
+                CPathNode* b = Node_425(*nodeB);
+                if (b->f18_4 &&gPaths.Func_450bf0(b, Node_425(*nodeA)) && cars)
                     return 0;
                 float vx = out->x - pos.x, vy = out->y - pos.y;
                 float l = (float)sqrt(vx * vx + vy * vy);
@@ -1410,9 +1408,9 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                         return 0;
                 } else if (angle < dot)
                     return 0;
-                char* a = Node_425(*nodeA);
-                for (int k = 0; k < (a[0x18] & 0xf); k++)
-                    if (Same_425(((CNodeAddress*)gPathLinks[nodeA->m_wAreaId])[*(short*)(a + 0x10) + k], *nodeB))
+                CPathNode* a = Node_425(*nodeA);
+                for (int k = 0; k < a->m_nNumLinks; k++)
+                    if (Same_425(((CNodeAddress*)gPathLinks[nodeA->m_wAreaId])[a->field_10 + k], *nodeB))
                         break;
                 // the original formats this whether or not the link was found (a leftover debug check)
                 sprintf(g_bfe9b0, "tell Obbe it happened again %d/%d %d/%d", nodeA->m_wAreaId, nodeA->m_wNodeId,
@@ -1420,7 +1418,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                 return 1;
             }
         }
-        float ax = Coord_425(nn, 8) - Coord_425(cn, 8), ay = Coord_425(nn, 10) - Coord_425(cn, 10);
+        float ax = Coord_425(nn->field_8) - Coord_425(cn->field_8), ay = Coord_425(nn->field_a) - Coord_425(cn->field_a);
         total += (float)sqrt(ax * ax + ay * ay);
         visited[count++] = next;
         cur = next;
@@ -1733,7 +1731,7 @@ void Func_424ea0(CVehicle* param_1) {
 // 0x424f10
 void Func_424f10(CVehicle* param_1) {
     CPlane* plane = (CPlane*)(intptr_t)(intptr_t)param_1; // the plane follow mission (the dispatcher passes an int)
-    CVehicle* iVar1;
+    CEntity* iVar1;
     CMatrixLink* iVar2;
     CMatrixLink* iVar3;
     CVector* pfVar4;

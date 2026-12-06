@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "Maths.h"
 #include "Ped.h"
 #include "PlayerPed.h"
@@ -35,6 +36,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwCamera.h"
+#include "RpAtomic.h"
 #include "BaseModelInfo.h"
 #include "AEAudioGameState.h"
 #include "FxQuality.h"
@@ -438,7 +440,7 @@ void Func_762880(void* a); // 0x762880 (takes nothing; the caller passes one)
 // 0x73f080
 void Func_73f080() { Func_762880(gWorld); }
 
-bool ProcessVerticalLine(CVector* pos, float zMin, void* colPoint, void** hit, bool b, bool v, bool p, bool o,
+bool ProcessVerticalLine(CVector* pos, float zMin, CColPoint* colPoint, void** hit, bool b, bool v, bool p, bool o,
                          bool d, bool a9, int* a10); // 0x5807f0
 // the ground height below (x y z), through a 32-entry cache of exact positions; false when nothing is hit
 // within 20 below
@@ -454,11 +456,11 @@ bool GetGroundZCached_73f090(float x, float y, float z, float* out) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    char colPoint[0x2c];
+    CColPoint colPoint;
     void* hit;
-    if (!ProcessVerticalLine(&pos, (float)(z - 20.0), colPoint, &hit, 1, 0, 0, 0, 1, 0, 0))
+    if (!ProcessVerticalLine(&pos, (float)(z - 20.0), &colPoint, &hit, 1, 0, 0, 0, 1, 0, 0))
         return false;
-    float g = *(float*)(colPoint + 8);
+    float g = colPoint.point.z;
     heights[g_cda00c_73e] = g;
     gTriples_cda610[g_cda00c_73e][0] = x;
     gTriples_cda610[g_cda00c_73e][1] = y;
@@ -551,7 +553,7 @@ void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, flo
 // adds their colour (scaled by 1/3 and closeness) to *total when given; returns the product of the
 // darkness factors of the type-2 (dark) lights in range (name: re3 CPointLights::GenerateLightsAffectingObject)
 // 0x73eb90
-float GenerateLightsAffectingObject_73eb90(CVector* pos, float* total, void* entity) {
+float GenerateLightsAffectingObject_73eb90(CVector* pos, float* total, CEntity* entity) {
     float dark = 1.0f;
     for (short i = 0; i < gNumPointLights; i++) {
         CPointLight& l = gPointLights_cda010[i];
@@ -645,12 +647,12 @@ void Func_762db0();           // 0x762db0 lights back
 // with infrared on: the lights for this ped in the infrared colour; a ped in state 0x37 (dying) cools
 // down (red less, green 0, blue more by |now - ped +0x750| / 10000), the colour kept unchanged afterwards
 // 0x7404e0
-void Func_7404e0(char* ped) {
+void Func_7404e0(CPed* ped) {
     if (!g_cdb1e7 || g_cdb1e5)
         return;
     float r = g_94d1ec[0], g = g_94d1ec[1], b = g_94d1ec[2], a = g_94d1ec[3];
-    if (*(int*)(ped + 0x530) == 0x37) {
-        int t = gTimeMs - *(int*)(ped + 0x750);
+    if (ped->m_pedState == 0x37) {
+        int t = gTimeMs - ped->field_750;
         if (t < 0)
             t = -t;
         float d = (float)(t / 10000.0);
@@ -748,7 +750,7 @@ static inline int RandRange_740(int lo, int hi) {
 // is used with it (0xcdb1e9 set elsewhere)
 // 0x740920
 void HeatHaze_740920(float intensity, bool mask) {
-    bool stencil = RD(RD(((char*)gRwCamera), 0x60), 0x14) != 0x10;
+    bool stencil = gRwCamera->frameBuffer->depth != 0x10;
     if (mask) {
         unsigned col = 0;
         RwCameraClear((void*)((char*)gRwCamera), &col, 2);
@@ -779,7 +781,7 @@ void HeatHaze_740920(float intensity, bool mask) {
     RwRenderStateSet(2, 3);
     RwCameraEndUpdate((void*)((char*)gRwCamera));
     RwRasterPushContext_pfx(g_cdb208);
-    RwRasterRenderFast_pfx((void*)RD(((char*)gRwCamera), 0x60), 0, 0);
+    RwRasterRenderFast_pfx((void*)gRwCamera->frameBuffer, 0, 0);
     RwRasterPopContext_pfx();
     RsCameraBeginUpdate(gRwCamera);
     gNumTempVerts = 0;
@@ -831,7 +833,7 @@ void HeatHaze_740920(float intensity, bool mask) {
             }
             int n = gNumTempVerts;
             CIm2DVertex* q = &verts[n];
-            float rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+            float rhw = 1.0f / gRwCamera->nearPlane;
             q[0].u = (float)u / rw;
             q[0].v = (float)v / rh;
             q[0].x = (float)x;
@@ -881,11 +883,11 @@ void HeatHaze_740920(float intensity, bool mask) {
         q[0].x = 0.0f;
         q[0].y = 0.0f;
         q[0].z = z;
-        q[0].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+        q[0].rhw = 1.0f / gRwCamera->nearPlane;
         q[1].x = rw;
         q[1].y = 0.0f;
         q[1].z = z;
-        q[1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+        q[1].rhw = 1.0f / gRwCamera->nearPlane;
         q[2].x = 0.0f;
         q[2].y = rh;
         q[2].z = z;
@@ -940,7 +942,7 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
     CIm2DVertex* v = gQuadVerts;
-    float rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+    float rhw = 1.0f / gRwCamera->nearPlane;
     v[0].u = 0.0f;
     v[0].v = 0.0f;
     v[0].x = 0.0f;
@@ -966,13 +968,13 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
             q[0].x = 0.0f;
             q[0].y = 0.0f;
             q[0].z = 0.0f;
-            q[0].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+            q[0].rhw = 1.0f / gRwCamera->nearPlane;
             q[1].u = (float)w / (float)g_cdb208->width;
             q[1].v = (float)h / (float)g_cdb208->height;
             q[1].x = (float)(w2 + 1);
             q[1].y = (float)(h2 + 1);
             q[1].z = 0.0f;
-            q[1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+            q[1].rhw = 1.0f / gRwCamera->nearPlane;
             q[0].color = 0xffffffff;
             q[1].color = 0xffffffff;
             n += 2;
@@ -988,11 +990,11 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
         q[0].x = 0.0f;
         q[0].y = 0.0f;
         q[0].z = 0.0f;
-        q[0].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+        q[0].rhw = 1.0f / gRwCamera->nearPlane;
         q[1].x = (float)(w + 1);
         q[1].y = (float)(h + 1);
         q[1].z = 0.0f;
-        q[1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+        q[1].rhw = 1.0f / gRwCamera->nearPlane;
         unsigned c = ((limit | 0xffff8000) << 8 | limit) << 8 | limit;
         q[0].color = c;
         q[1].color = c;
@@ -1012,13 +1014,13 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
             q[0].x = 0.0f;
             q[0].y = 0.0f;
             q[0].z = 0.0f;
-            q[0].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+            q[0].rhw = 1.0f / gRwCamera->nearPlane;
             q[1].u = (float)w / (float)g_cdb208->width;
             q[1].v = (float)h / (float)g_cdb208->height;
             q[1].x = (float)gScreenW;
             q[1].y = (float)gScreenH;
             q[1].z = 0.0f;
-            q[1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+            q[1].rhw = 1.0f / gRwCamera->nearPlane;
             unsigned c = !gRadUseScreen_94d235_741 && gRadOpaque_cdb1f7_741 ? 0xffffffff : (unsigned)alpha << 24;
             q[0].color = c;
             q[1].color = c;
@@ -1163,13 +1165,13 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
         v[n].x = 0.0f;
         v[n].y = (float)y;
         v[n].z = z;
-        v[n].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+        v[n].rhw = 1.0f / gRwCamera->nearPlane;
         v[n + 1].u = ((float)rw + off - amp) / rw;
         v[n + 1].v = (float)y / rh;
         v[n + 1].x = (float)(rw + extra);
         v[n + 1].y = (float)y;
         v[n + 1].z = z;
-        v[n + 1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+        v[n + 1].rhw = 1.0f / gRwCamera->nearPlane;
         v[n].color = c;
         v[n + 1].color = c;
         gNumTempVerts = n + 2;
@@ -1183,13 +1185,13 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
     v[n].x = 0.0f;
     v[n].y = (float)y;
     v[n].z = z;
-    v[n].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+    v[n].rhw = 1.0f / gRwCamera->nearPlane;
     v[n + 1].u = ((float)rw + sn - amp) / rw;
     v[n + 1].v = v[n].v;
     v[n + 1].x = (float)(rw + extra);
     v[n + 1].y = (float)y;
     v[n + 1].z = z;
-    v[n + 1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+    v[n + 1].rhw = 1.0f / gRwCamera->nearPlane;
     v[n].color = c;
     v[n + 1].color = c;
     n += 2;
@@ -1730,7 +1732,7 @@ ripples:
 void Func_742fd0() {
     gF_cdb080 = gRwEngineInstance->dOpenDevice.zBufferNear;
     gD_cdb088 = (intptr_t)g_cdb208;
-    gF_cdb084 = (1.0f / RF(((char*)gRwCamera), 0x80));
+    gF_cdb084 = (1.0f / gRwCamera->nearPlane);
     gF_cdb0f8 = 0.0f;
     gF_cdb0fc = 2.0f;
     gF_cdb104 = 2.0f;
@@ -1784,10 +1786,10 @@ void Func_742fd0() {
     g_cdb13c = 0.0f;
     g_cdb154 = 0.0f;
     gF_cdb094 = 0.0f;
-    int pw = (int)IntPow(2.0f, (int)(log((double)RD(RD(((char*)gRwCamera), 0x60), 0xc)) / log(2.0)) + 1);
+    int pw = (int)IntPow(2.0f, (int)(log((double)gRwCamera->frameBuffer->width) / log(2.0)) + 1);
     gF_cdb09c = (float)gScreenW / (float)pw;
     gF_cdb098 = 0.0f;
-    int ph = (int)IntPow(2.0f, (int)(log((double)RD(RD(((char*)gRwCamera), 0x60), 0x10)) / log(2.0)) + 1);
+    int ph = (int)IntPow(2.0f, (int)(log((double)gRwCamera->frameBuffer->height) / log(2.0)) + 1);
     gF_cdb0a0 = (float)gScreenH / (float)ph;
 }
 
@@ -1796,8 +1798,8 @@ void Func_742fd0() {
 // 0x7437b0
 void Func_7437b0() {
     float lw2 = (float)log(2.0);
-    int w = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(((char*)gRwCamera), 0x60), 0xc)) / lw2) + 1);
-    int h = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(((char*)gRwCamera), 0x60), 0x10)) / lw2) + 1);
+    int w = (int)IntPow(2.0f, (int)((float)log((double)gRwCamera->frameBuffer->width) / lw2) + 1);
+    int h = (int)IntPow(2.0f, (int)((float)log((double)gRwCamera->frameBuffer->height) / lw2) + 1);
     if (g_cdb208 && (w != g_cdb208->width || h != g_cdb208->height)) {
         RasterDestroy(g_cdb208);
         g_cdb208 = 0;
@@ -1811,7 +1813,7 @@ void Func_7437b0() {
         }
     }
     float fw = (float)w, fh = (float)h;
-    float z = gRwEngineInstance->dOpenDevice.zBufferNear, rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+    float z = gRwEngineInstance->dOpenDevice.zBufferNear, rhw = 1.0f / gRwCamera->nearPlane;
     // four screen vertices (x, y, z, rhw, colour, u, v), 0x1c bytes each, at 0xcdb008
     gF_cdb008 = 0.0f;
     gF_cdb00c = 0.0f;
@@ -1902,14 +1904,14 @@ int DestroyCamera(void* camera);                  // 0x822cc0
 void CShadowCamera::Destroy() {
     if (!camera)
         return;
-    void* frame = *(void**)(camera + 4);
+    RwFrame* frame = camera->object.object.parent;
     if (frame) {
         RwObjectSetFrame(camera, 0);
         RwFrameDestroy(frame);
     }
-    void* r = *(void**)(camera + 0x60);
+    RwRaster* r = camera->frameBuffer;
     if (r) {
-        *(void**)(camera + 0x60) = 0;
+        camera->frameBuffer = 0;
         RasterDestroy(r);
     }
     if (texture) {
@@ -1924,12 +1926,12 @@ void CShadowCamera::Destroy() {
 // a new camera raster of the same size (after a device change), given to the texture
 // 0x744b60
 void CShadowCamera::ReInitRaster() {
-    void* r = *(void**)(camera + 0x60);
-    int size = *(int*)((char*)r + 0xc);
-    *(void**)(camera + 0x60) = 0;
+    RwRaster* r = camera->frameBuffer;
+    int size = r->width;
+    camera->frameBuffer = 0;
     RasterDestroy(r);
-    r = RwRasterCreate(size, size, 0, 5);
-    *(void**)(camera + 0x60) = r;
+    r = (RwRaster*)RwRasterCreate(size, size, 0, 5);
+    camera->frameBuffer = r;
     RwTextureSetRaster_745(texture, r);
 }
 
@@ -1950,12 +1952,13 @@ void* AtomicDefaultRenderCB(void* atomic); // 0x77d9b0
 // 0x744d00
 void* Func_744d00(char* atomic) {
     typedef void* (*CB)(void*);
-    CB cb = *(CB*)(atomic + 0x48);
-    *(CB*)(atomic + 0x48) = AtomicDefaultRenderCB;
+    RpAtomic* at = (RpAtomic*)atomic;
+    CB cb = (CB)at->renderCallBack;
+    at->renderCallBack = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
     AtomicDefaultRenderCB(atomic);
-    *(CB*)(atomic + 0x48) = cb;
+    at->renderCallBack = (void (*)(RpAtomic*))cb;
     if (!cb)
-        *(CB*)(atomic + 0x48) = AtomicDefaultRenderCB;
+        at->renderCallBack = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
     return atomic;
 }
 
@@ -1964,10 +1967,10 @@ int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x76
 // the camera frame to centre, pulled back along its at vector by half the far plane; the camera
 // 0x744c70
 void* CShadowCamera::SetCenter(CVector* c) {
-    char* frame = *(char**)(camera + 4);
-    char* m = frame + 0x10;
+    RwFrame* frame = camera->object.object.parent;
+    char* m = (char*)frame->modelling;
     *(CVector*)(m + 0x30) = *c;
-    float k = (float)(*(float*)(camera + 0x84) * -0.5);
+    float k = (float)(camera->farPlane * -0.5);
     ((CVector*)(m + 0x30))->x = ((CVector*)(m + 0x30))->x + ((CVector*)(m + 0x20))->x * k;
     ((CVector*)(m + 0x30))->y = k * ((CVector*)(m + 0x20))->y + ((CVector*)(m + 0x30))->y;
     ((CVector*)(m + 0x30))->z = k * ((CVector*)(m + 0x20))->z + ((CVector*)(m + 0x30))->z;
@@ -1980,10 +1983,10 @@ void* CShadowCamera::SetCenter(CVector* c) {
 // a white full-raster quad blended over the image (src 10, dest 1)
 // 0x744d40
 void CShadowCamera::DrawOutline() {
-    char* r = *(char**)(camera + 0x60);
-    float w = (float)*(int*)(r + 0xc);
-    float h = (float)*(int*)(r + 0x10);
-    float rhw = 1.0f / *(float*)(camera + 0x80);
+    RwRaster* r = camera->frameBuffer;
+    float w = (float)r->width;
+    float h = (float)r->height;
+    float rhw = 1.0f / camera->nearPlane;
     float z = gRwEngineInstance->dOpenDevice.zBufferNear;
     CIm2DVertex v[4];
     v[0].x = 0.0f;
@@ -2020,10 +2023,10 @@ void CShadowCamera::DrawOutline() {
 // a one-pixel line of colour rgba (RwRGBA) around the raster; the raster
 // 0x744e70
 void* CShadowCamera::DrawBorder(unsigned char* rgba) {
-    char* r = *(char**)(camera + 0x60);
-    float e = (float)(*(int*)(r + 0xc) - 1.0);
+    RwRaster* r = camera->frameBuffer;
+    float e = (float)(r->width - 1.0);
     float z = gRwEngineInstance->dOpenDevice.zBufferNear;
-    float rhw = 1.0f / *(float*)(camera + 0x80);
+    float rhw = 1.0f / camera->nearPlane;
     unsigned col = (unsigned)rgba[3] << 24 | (unsigned)rgba[0] << 16 | (unsigned)rgba[1] << 8 | rgba[2];
     CIm2DVertex v[4];
     v[0].x = 0.0f;
@@ -2062,12 +2065,12 @@ void* CShadowCamera::DrawBorder(unsigned char* rgba) {
 // the camera frame's orientation from the object's frame (position untouched); the camera
 // 0x744c00
 void* CShadowCamera::SetFrameFrom(void* obj) {
-    char* frame = *(char**)(camera + 4);
-    char* src = *(char**)((char*)obj + 4);
-    CVector* m = (CVector*)(frame + 0x10);
-    *m = *(CVector*)(src + 0x10);
-    *(CVector*)((char*)m + 0x10) = *(CVector*)(src + 0x20);
-    *(CVector*)((char*)m + 0x20) = *(CVector*)(src + 0x30);
+    RwFrame* frame = camera->object.object.parent;
+    RwFrame* src = ((RwObject*)obj)->parent;
+    CVector* m = (CVector*)frame->modelling;
+    *m = *(CVector*)src->modelling;
+    *(CVector*)((char*)m + 0x10) = *(CVector*)(src->modelling + 4);
+    *(CVector*)((char*)m + 0x20) = *(CVector*)(src->modelling + 8);
     RwMatrixUpdate_8260c0(m);
     RwFrameUpdateObjects(frame);
     return camera;
@@ -2078,13 +2081,13 @@ int DestroyLight(void* light); // 0x7868c0
 // 0x7451d0
 void* CShadowCamera::Create(int log2Size) {
     int size = 1 << log2Size;
-    camera = (char*)RwCameraCreate();
+    camera = (RwCamera*)RwCameraCreate();
     if (camera) {
         RwObjectSetFrame(camera, RwFrameCreate_824c20());
-        if (*(void**)(camera + 4)) {
-            void* raster = RwRasterCreate(size, size, 0, 5);
+        if (camera->object.object.parent) {
+            RwRaster* raster = (RwRaster*)RwRasterCreate(size, size, 0, 5);
             if (raster) {
-                *(void**)(camera + 0x60) = raster;
+                camera->frameBuffer = raster;
                 texture = (char*)RwTextureCreate(raster);
                 if (texture) {
                     texture[0x51] = 0x33;
@@ -2108,11 +2111,11 @@ void* CShadowCamera::RenderClump(char* clump) {
     unsigned col = 0xffffff;
     RwCameraClear(camera, &col, 3);
     if (RwCameraBeginUpdate(camera)) {
-        char* geo = *(char**)((char*)GetFirstAtomic(clump) + 0x18);
-        unsigned f = *(unsigned*)(geo + 8);
-        *(unsigned*)(geo + 8) = f & 0xffffff13;
+        RpGeometry* geo = ((RpAtomic*)GetFirstAtomic(clump))->geometry;
+        unsigned f = geo->flags;
+        geo->flags = f & 0xffffff13;
         RpClumpForAllAtomics(clump, (void* (*)(char*))Func_744d00, 0);
-        *(unsigned*)(geo + 8) = f;
+        geo->flags = f;
         DrawOutline();
         RwCameraEndUpdate(camera);
     }
@@ -2128,16 +2131,17 @@ void* CShadowCamera::RenderAtomic(char* atomic) {
     RwCameraClear(camera, &col, 3);
     if (RwCameraBeginUpdate(camera)) {
         typedef void* (*CB)(void*);
-        char* geometry = *(char**)(atomic + 0x18);
-        unsigned flags = *(unsigned*)(geometry + 8);
-        *(unsigned*)(geometry + 8) = flags & 0xffffff03;
-        CB cb = *(CB*)(atomic + 0x48);
-        *(CB*)(atomic + 0x48) = AtomicDefaultRenderCB;
+        RpAtomic* at = (RpAtomic*)atomic;
+        RpGeometry* geometry = at->geometry;
+        unsigned flags = geometry->flags;
+        geometry->flags = flags & 0xffffff03;
+        CB cb = (CB)at->renderCallBack;
+        at->renderCallBack = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
         AtomicDefaultRenderCB(atomic);
-        *(CB*)(atomic + 0x48) = cb;
+        at->renderCallBack = (void (*)(RpAtomic*))cb;
         if (!cb)
-            *(CB*)(atomic + 0x48) = AtomicDefaultRenderCB;
-        *(unsigned*)(geometry + 8) = flags;
+            at->renderCallBack = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
+        geometry->flags = flags;
         DrawOutline();
         RwCameraEndUpdate(camera);
     }
@@ -2149,10 +2153,10 @@ void* CShadowCamera::RenderAtomic(char* atomic) {
 void* CShadowCamera::MakeGradientRaster() {
     if (camera == 0)
         return 0;
-    float rhw = 1.0f / *(float*)(camera + 0x80);
-    char* raster = *(char**)(camera + 0x60);
-    int w = *(int*)(raster + 0xc);
-    int h = *(int*)(raster + 0x10);
+    float rhw = 1.0f / camera->nearPlane;
+    RwRaster* raster = camera->frameBuffer;
+    int w = raster->width;
+    int h = raster->height;
     float z = gRwEngineInstance->dOpenDevice.zBufferNear;
     if (h < 1)
         return 0;
@@ -2205,11 +2209,11 @@ int RwImageDestroy(void* img);                                                  
 // the raster round-tripped through a 32-bit image after drawing the outline
 // 0x745540
 void CShadowCamera::Func_745540() {
-    void* r = *(void**)(camera + 0x60);
+    RwRaster* r = camera->frameBuffer;
     if (!r)
         return;
-    int w = *(int*)((char*)r + 0xc);
-    int h = *(int*)((char*)r + 0x10);
+    int w = r->width;
+    int h = r->height;
     void* img = RwImageCreate(w, h, 0x20);
     if (!img)
         return;
@@ -2232,15 +2236,15 @@ void* CShadowCamera::DrawDebug(float* rect) {
         x1 = rect[2];
         y1 = rect[3];
     }
-    char* cur = (char*)gRwEngineInstance->curCamera;
-    void* r = *(void**)(cur + 0x60);
-    int w = *(int*)((char*)r + 0xc);
-    int h = *(int*)((char*)r + 0x10);
-    float nearZ = *(float*)(cur + 0x80);
+    RwCamera* cur = (RwCamera*)gRwEngineInstance->curCamera;
+    RwRaster* r = cur->frameBuffer;
+    int w = r->width;
+    int h = r->height;
+    float nearZ = cur->nearPlane;
     RwRenderStateSet(0xb, 1);
     RwRenderStateSet(10, 2);
     RwRenderStateSet(9, 2);
-    RwRenderStateSet(1, *(int*)(camera + 0x60));
+    RwRenderStateSet(1, (intptr_t)camera->frameBuffer);
     Func_7450d0((float)w * x0, y0 * (float)h, (float)w * x1, (float)h * y1, gRwEngineInstance->dOpenDevice.zBufferNear,
                 1.0f / nearZ, 0.0f);
     RwRenderStateSet(0xb, 6);
@@ -2251,9 +2255,9 @@ void* CShadowCamera::DrawDebug(float* rect) {
 // the raster blurred onto this camera's (texture from raster, half-texel offset)
 // 0x7456e0
 void* CShadowCamera::Blur(void* raster) {
-    char* r = *(char**)(camera + 0x60);
-    float w = (float)*(int*)(r + 0xc);
-    float nearZ = *(float*)(camera + 0x80);
+    RwRaster* r = camera->frameBuffer;
+    float w = (float)r->width;
+    float nearZ = camera->nearPlane;
     if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(10, 2);
         RwRenderStateSet(0xb, 1);
@@ -2272,11 +2276,11 @@ void* CShadowCamera::Blur(void* raster) {
 // n ping-pong passes between this camera's raster and `raster`
 // 0x7457f0
 void* CShadowCamera::BlurPasses(void* raster, int n) {
-    float w = (float)*(int*)((char*)raster + 0xc);
-    void* own = *(void**)(camera + 0x60);
-    float rhw = 1.0f / *(float*)(camera + 0x80);
+    float w = (float)((RwRaster*)raster)->width;
+    RwRaster* own = camera->frameBuffer;
+    float rhw = 1.0f / camera->nearPlane;
     for (int i = 0; i < n; i++) {
-        *(void**)(camera + 0x60) = own;
+        camera->frameBuffer = own;
         if (RwCameraBeginUpdate(camera)) {
             if (i == 0) {
                 RwRenderStateSet(10, 2);
@@ -2288,7 +2292,7 @@ void* CShadowCamera::BlurPasses(void* raster, int n) {
             Func_7450d0(0.0f, 0.0f, w, w, gRwEngineInstance->dOpenDevice.zBufferNear, rhw, (float)(1.0 / w));
             RwCameraEndUpdate(camera);
         }
-        *(void**)(camera + 0x60) = raster;
+        camera->frameBuffer = (RwRaster*)raster;
         if (RwCameraBeginUpdate(camera)) {
             RwRenderStateSet(1, (intptr_t)own);
             Func_7450d0(0.0f, 0.0f, w, w, gRwEngineInstance->dOpenDevice.zBufferNear, rhw, (float)(1.0 / w * 0.0));
@@ -2300,17 +2304,17 @@ void* CShadowCamera::BlurPasses(void* raster, int n) {
             RwCameraEndUpdate(camera);
         }
     }
-    *(void**)(camera + 0x60) = own;
+    camera->frameBuffer = own;
     return raster;
 }
 
 // this camera's (gradient) raster multiplied onto `raster`
 // 0x7459b0
 void* CShadowCamera::ApplyGradient(void* raster) {
-    int w = *(int*)((char*)raster + 0xc);
-    float nearZ = *(float*)(camera + 0x80);
-    void* own = *(void**)(camera + 0x60);
-    *(void**)(camera + 0x60) = raster;
+    int w = ((RwRaster*)raster)->width;
+    float nearZ = camera->nearPlane;
+    RwRaster* own = camera->frameBuffer;
+    camera->frameBuffer = (RwRaster*)raster;
     if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(10, 1);
         RwRenderStateSet(0xb, 3);
@@ -2323,7 +2327,7 @@ void* CShadowCamera::ApplyGradient(void* raster) {
         RwRenderStateSet(0xb, 6);
         RwCameraEndUpdate(camera);
     }
-    *(void**)(camera + 0x60) = own;
+    camera->frameBuffer = own;
     return raster;
 }
 
@@ -2335,7 +2339,7 @@ void CRealTimeShadow::Destroy() {
     owner = 0;
     m_nRwObjectType = -1;
     if (light) {
-        void* frame = *(void**)(light + 4);
+        RwFrame* frame = ((RwObject*)light)->parent;
         RwObjectSetFrame(light, 0);
         RwFrameDestroy(frame);
         DestroyLight(light);
@@ -2355,7 +2359,7 @@ void* CRealTimeShadow::SetLightAngle(float angle, float unused, char update) {
     z.x = 0.0f;
     z.y = 1.0f;
     z.z = 0.0f;
-    char* frame = *(char**)(light + 4);
+    RwFrame* frame = ((RwObject*)light)->parent;
     if (!frame)
         return 0;
     RwFrameRotate_825820(frame, &z, angle, 0);
@@ -2535,16 +2539,17 @@ bool CRealTimeShadow::SetShadowedObject(char* e) {
         return false;
     }
     if (m_nRwObjectType == 1) {
-        if (obj[0x4c] & 2)
+        RpAtomic* atomic = (RpAtomic*)obj;
+        if (atomic->flags & 2)
             RpAtomicResyncSphere(obj);
-        centre = *(CVector*)(obj + 0x1c);
-        radius = *(float*)(obj + 0x28);
+        centre = atomic->boundingSphereCentre;
+        radius = atomic->radius;
         worldRadius = radius;
-        RwV3dTransformPoints(&worldCentre, &centre, 1, *(char**)(obj + 4) + 0x10);
+        RwV3dTransformPoints(&worldCentre, &centre, 1, atomic->parent->modelling);
     } else if (m_nRwObjectType == 2) {
         CalcClumpBoundingSphere_761e80(obj, &centre.x, 1);
         worldRadius = radius;
-        RwV3dTransformPoints(&worldCentre, &centre, 1, *(char**)(obj + 4) + 0x10);
+        RwV3dTransformPoints(&worldCentre, &centre, 1, ((RpClump*)obj)->object.parent->modelling);
     }
     cam.SetSize((float)(radius * 1.100000023841858));
     cam.SetCenter(&worldCentre);
@@ -2558,14 +2563,14 @@ extern CShadowCamera gShadowCamB_cdb2ac; // 0xcdb2ac
 void* CRealTimeShadow::Update() {
     char* obj = *(char**)((char*)owner + 0x18);
     if (m_nRwObjectType == 1 || m_nRwObjectType == 2)
-        RwV3dTransformPoints(&worldCentre, &centre, 1, *(char**)(obj + 4) + 0x10);
+        RwV3dTransformPoints(&worldCentre, &centre, 1, ((RpClump*)obj)->object.parent->modelling);
     cam.SetCenter(&worldCentre);
     obj = *(char**)((char*)owner + 0x18);
     if (m_nRwObjectType == 1)
         cam.RenderAtomic(obj);
     else if (m_nRwObjectType == 2)
         cam.RenderClump(obj);
-    void* r = *(void**)(cam.camera + 0x60);
+    void* r = cam.camera->frameBuffer;
     if (blur)
         r = blurCam.Blur(r);
     if (blurPasses)
@@ -2906,7 +2911,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     xAxis.y = 0.0f;
     xAxis.z = 0.0f;
     float camM[16];
-    memcpy(camM, *(char**)(cam->camera + 4) + 0x10, sizeof(camM));
+    memcpy(camM, cam->camera->object.object.parent->modelling, sizeof(camM));
     RwMatrixRotate(camM, &xAxis, -45.0f, 1);
     CRtShadowInfo info;
     info.dir = *(CVector*)&camM[8];
@@ -2916,7 +2921,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     }
     ent->m_matrix->CopyToRwMatrix(info.world);
     RwMatrixInvert(info.proj, camM);
-    float vw = *(float*)(cam->camera + 0x68);
+    float vw = cam->camera->viewWindow.x;
     CVector sc;
     sc.x = (float)(-0.5 / (0.9 * vw));
     sc.y = sc.x;
@@ -3168,11 +3173,11 @@ void RenderFogEffect_73f370() {
                     fc.x = fx;
                     fc.y = fy;
                     fc.z = (float)(l.pos.z + 10.0);
-                    char colPoint[0x2c];
+                    CColPoint colPoint;
                     void* hit;
-                    if (!ProcessVerticalLine(&fc, (float)(fc.z - 20.0), colPoint, &hit, 1, 0, 0, 0, 1, 0, 0))
+                    if (!ProcessVerticalLine(&fc, (float)(fc.z - 20.0), &colPoint, &hit, 1, 0, 0, 0, 1, 0, 0))
                         continue;
-                    fc.z = (float)(*(float*)(colPoint + 8) + 1.3);
+                    fc.z = (float)(colPoint.point.z + 1.3);
                     dx = fx - l.pos.x;
                     dy = fy - l.pos.y;
                     float dz = fc.z - l.pos.z;

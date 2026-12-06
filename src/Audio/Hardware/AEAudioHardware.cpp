@@ -27,6 +27,7 @@
 #include <float.h>
 #include "Vector.h"
 #include "Entity.h"
+#include "PlayerPed.h"
 #include <string.h>
 #include "AEStreamingDecoder.h"
 #include "AESound.h"
@@ -136,7 +137,7 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
             float playerDistance = gListenerMinPlayerDistance;
             if (player) {
                 CVector* cameraPosition = camera->m_matrix ? &camera->m_matrix->pos : (CVector*)&camera->m_placement;
-                CVector* playerPosition = *(char**)((char*)player + 0x14) ? (CVector*)(*(char**)((char*)player + 0x14) + 0x30) : (CVector*)((char*)player + 4);
+                CVector* playerPosition = player->m_matrix ? &player->m_matrix->pos : (CVector*)&player->m_placement;
                 float dx = playerPosition->x - cameraPosition->x, dy = playerPosition->y - cameraPosition->y, dz = playerPosition->z - cameraPosition->z;
                 playerDistance = sqrtf(dx * dx + dy * dy + dz * dz);
             }
@@ -171,7 +172,7 @@ void GetEntityPositionRelativeToCamera(CVector* out, CEntity* e) {
     if (e->m_matrix)
         p = &e->m_matrix->pos;
     else
-        p = (CVector*)((char*)e + 4);
+        p = (CVector*)&e->m_placement;
     GetPositionRelativeToCamera(out, p);
 }
 
@@ -957,8 +958,8 @@ float GetPiecewiseLinear(float x, short n, float* t) {
 void* FindVehicleOfPlayer() {
     void* v = FindPlayerVehicle(gPlayerIndex, true);
     CPlayerPed* p = FindPlayerPed(-1);
-    char* s;
-    if (v || !p || !(s = *(char**)((char*)p + 0xfc)) || (s[0x36] & 7) != 2)
+    CEntity* s;
+    if (v || !p || !(s = p->m_attachedTo) || (s->m_typeStatus & 7) != 2)
         return v;
     return s;
 }

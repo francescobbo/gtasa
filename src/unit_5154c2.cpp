@@ -14,6 +14,7 @@
 #include <string.h>
 #include "IdleCam.h"
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "Timer.h"
 #include "DataGlobalsC.h"
 #include "AccidentManager.h"
@@ -430,10 +431,10 @@ bool CCam::Func_516250(float* out) {
     if (m_pCamTargetEntity) {
         // +0x4a of the vehicle model info: its handling index
         CBaseModelInfo* mi = gModelInfos[m_pCamTargetEntity->m_modelIndex];
-        int hi = *(short*)((char*)mi + 0x4a);
-        void* h = gHandlingMgr.Func_6f8920(hi);
+        int hi = (short)((CVehicleModelInfo*)mi)->m_nHandlingId; // the vehicle model's handling index (+0x4a, read signed)
+        tBoatHandlingData* h = gHandlingMgr.Func_6f8920(hi);
         if (h) {
-            *out = *(float*)((char*)h + 0x20);
+            *out = h->m_fLookLRBehindCamHeight;
             return true;
         }
     }

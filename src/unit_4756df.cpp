@@ -62,22 +62,22 @@ extern int gSwitchValue;   // 0xabb8f0
 // percent roll and starts (0x4724f0); peds with flags 0x800000 / 0x1000000 of +0x474 (objects with 0x300000
 // of +0x140) are skipped
 // 0x4756e0
-void CBrains::CheckIfNewEntityNeedsScript(char* e, char type, int) { // the third argument is passed but not read
+void CBrains::CheckIfNewEntityNeedsScript(CEntity* e, char type, int) { // the third argument is passed but not read
     unsigned char i = 0;
     bool started = false;
     if (!type) {
-        unsigned flags = *(unsigned*)(e + 0x474);
+        unsigned flags = ((CPed*)e)->field_474;
         if (flags & 0x800000)
             return;
         if (flags & 0x1000000)
             return;
-    } else if (*(unsigned*)(e + 0x140) & 0x300000)
+    } else if (((CObject*)e)->m_objectFlags & 0x300000)
         return;
     for (; i < 0x46; i++) {
         if (started)
             return;
         tScriptForBrains* r = &m_aScriptForBrains[i];
-        if (r->m_TypeOfBrain != type || r->m_PedModelOrPedGeneratorIndex != *(short*)(e + 0x22))
+        if (r->m_TypeOfBrain != type || r->m_PedModelOrPedGeneratorIndex != e->m_modelIndex)
             continue;
         float f = (rand() & 0xffff) * 3.0517578125e-05;
         if ((int)(f * 100.0) < (unsigned short)r->m_PercentageChance) {
@@ -518,7 +518,7 @@ void Func_578940(char a0); // 0x578940
 extern unsigned char gActiveCam;                                                                               // 0xbfc4a1
 char* FindSmallestZone(float* pos, char skipFlagged);                                                          // 0x585d70
 int Draft_431b00(int modelIndex, float x, float y, float z);                                                    // 0x431b00
-void StartPlaybackRecordedCar(char* veh, int path, int a, int b);                                              // 0x45ef80
+void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                             // 0x45ef80
 int FindNearestEntryExit(const float* pos, float r, int area);                                             // 0x441ff0
 int Func_4419a0(int a0);                                                                                       // 0x4419a0
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
@@ -534,7 +534,7 @@ extern double gBranchDraft_8a1ee0;                                              
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName);                     // 0x5a0b70
 void ChangeBlipScale(int handle, int scale);                                                                  // 0x5a0ea0
 int GetActualBlipArrayIndex(int handle);                                                                                   // 0x59f940 blip index of a handle, -1 when stale
-void SetCarCoordinates(char* veh, float x, float y, float z, int a5, int a6);                                        // 0x4367a0
+void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6);                                     // 0x4367a0
 float FindGroundZFor2DCoord(float x, float y);                                                                 // 0x5829f0
 extern char g_abc4f8[];                                                                                        // 0xabc4f8 (28-byte records, indexed backwards)
 void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
@@ -741,7 +741,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         }
         case 0x88c: { // vehicle (handle) to (x, y, z) via 0x4367a0
             CollectParameters(4);
-            SetCarCoordinates((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), gScriptParams[1].fParam, gScriptParams[2].fParam,
+            SetCarCoordinates((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), gScriptParams[1].fParam, gScriptParams[2].fParam,
                         gScriptParams[3].fParam, 0, 0);
             return 0;
         }
@@ -921,7 +921,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         }
         case 0x85e: // vehicle (handle): start the recorded path param 1 (0x45ef80)
             CollectParameters(2);
-            StartPlaybackRecordedCar((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), gScriptParams[1].iParam, 0, 1);
+            StartPlaybackRecordedCar(gVehiclePool->GetAtRef(gScriptParams[0].iParam), gScriptParams[1].iParam, 0, 1);
             return 0;
         case 0x861: // condition: 0xabbe18 == 0
             CollectParameters(1);
@@ -1247,7 +1247,7 @@ unsigned int Func_625390(int a, int b);                      // 0x625390
 int GetPedTypeBit(int pedType);                             // 0x6251d0 the ped type's bit
 int extended(const CVector* pos);                      // 0x585c80
 void Func_74ed20(int id, CVector* p);                        // 0x74ed20
-void Func_41d800_s0(char* a, char* b, float f);              // 0x41d800
+void Func_41d800(CVehicle* a, CVehicle* b, float f);         // 0x41d800
 extern int gSomeTable_abba04_s0[][2]; // 0xabba04
 extern CText gText_949960_s0;         // 0x949960
 // ---- commands 2047..2099 (part 2) ----
@@ -1724,7 +1724,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             float f = PF_s0(2);
             CVehicle* b = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam));
             CVehicle* a = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            Func_41d800_s0((char*)a, (char*)b, f);
+            Func_41d800(a, b, f);
             return 0;
         }
         case 0x7fc: { // script text line: (x float, y), a text key (8) copied, then number (float) rounded and

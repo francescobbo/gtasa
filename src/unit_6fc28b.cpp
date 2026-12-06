@@ -17,7 +17,7 @@ extern char g_c0fee4;                                  // 0xc0fee4
 extern char g_95ef84_6fc;                              // 0x95ef84
 extern char g_95eed0_6fc;                              // 0x95eed0
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-char* Func_6fad60(CPlayerPed* ped, bool police);             // 0x6fad60 creates a helicopter
+CHeli* Func_6fad60(CPlayerPed* ped, bool police);           // 0x6fad60 creates a helicopter
 bool PlayerNoRain();                                   // 0x7608e0
 static inline bool HeliGone_6fc(CHeli* h) {
     return (h->m_physicalFlags & 0x20000000) || (h->m_vehicleFlagBytes[3] & 0x40);
@@ -61,7 +61,7 @@ void UpdateHelis() {
     if (enabled == 1 && gTimeMs > gNextHeliTime_cb9038) {
         gNextHeliTime_cb9038 = gTimeMs + 15000;
         if (count < allowed) {
-            CHeli* h = (CHeli*)Func_6fad60(FindPlayerPed(-1), makePolice);
+            CHeli* h = Func_6fad60(FindPlayerPed(-1), makePolice);
             if (gHelis[0] == 0) {
                 gHelis[0] = h;
                 h->RegisterReference(&gHelis[0]);

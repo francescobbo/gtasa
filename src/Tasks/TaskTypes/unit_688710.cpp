@@ -578,8 +578,8 @@ CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(int a) {
     field_28 = 0x352;
     field_2a = 0;
     field_2c = (field_2c & 0xe2c0) | 0x2c0;
-    field_c = a;
-    reinterpret_cast<CEntity*>(a)->RegisterReference(reinterpret_cast<CEntity**>(&field_c));
+    field_c = (CPed*)(intptr_t)a;
+    field_c->RegisterReference((CEntity**)&field_c);
 }
 #pragma auto_inline(on)
 
@@ -713,7 +713,7 @@ CTask* CTaskGoToVehicleAndLean::Clone() { return new CTaskGoToVehicleAndLean(m_V
 CTask* CTaskComplexSignalAtPed::Clone() { return new CTaskComplexSignalAtPed(m_PedToSignalAt, 0, m_PlayAnimAtEnd != 0); }
 
 // 0x68acf0
-CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstituteSolicit(field_c); }
+CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstituteSolicit((intptr_t)field_c); }
 
 // ---- 0x68add0 CTaskComplexGangLeader::ControlSubTask (control)
 bool Func_686ed0();                                 // 0x686ed0 the gangs anim block is wanted
@@ -1764,7 +1764,7 @@ int CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, int param_3) {
     int iVar1 = 0;
     if (param_2 > 0x2d5) {
         if (param_2 == 0x38b) {
-            CEntity* obj = (CEntity*)(intptr_t)*(int*)(this->field_c + 0x58c);
+            CEntity* obj = this->field_c->m_pVehicle;
             CMatrix m;
             CVector a, b, t, out;
             InvertMatrix(obj->m_matrix, &m);
@@ -1788,14 +1788,14 @@ int CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, int param_3) {
         } else if (param_2 == 0x398) {
             void* mem = CTask::operator new(0x28);
             if (!mem) return 0;
-            return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)this->field_c, g_8badf4, g_8badf8));
+            return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(this->field_c, g_8badf4, g_8badf8));
         }
         return iVar1;
     }
     if (param_2 == 0x2d5) {
         this->field_2c = (this->field_2c & 0xfffd) | 1;
         void* mem = CTask::operator new(0x24);
-        if (mem) return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexCarDrive((CVehicle*)(intptr_t)*(int*)(this->field_c + 0x58c)));
+        if (mem) return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexCarDrive(this->field_c->m_pVehicle));
         return 0;
     }
     if (param_2 == 0xcb) {
@@ -1805,7 +1805,7 @@ int CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, int param_3) {
     }
     if (param_2 == 700) {
         void* mem = CTask::operator new(0x50);
-        if (mem) return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexEnterCarAsPassenger((CVehicle*)(intptr_t)*(int*)(this->field_c + 0x58c), 8, false));
+        if (mem) return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexEnterCarAsPassenger(this->field_c->m_pVehicle, 8, false));
         return 0;
     }
     if (param_2 != 0x2c0) return 0;
@@ -1825,12 +1825,12 @@ void* CTaskComplexProstituteSolicit::CreateFirstSubTask(void* p_param_2) {
     float* puVar4;
     void* pvVar5;
 
-    uVar3 = Func_68a4a0((CPed*)(intptr_t)param_2, (CPed*)(intptr_t)this->field_c);
+    uVar3 = Func_68a4a0((CPed*)(intptr_t)param_2, this->field_c);
     if ((char)uVar3 == '\0') {
         this->field_2c = this->field_2c | 4;
         return (void*)(intptr_t)(0);
     }
-    iVar1 = *(int*)(this->field_c + 0x58c);
+    iVar1 = (intptr_t)this->field_c->m_pVehicle;
     iVar2 = *(int*)(iVar1 + 0x14);
     if (iVar2 == 0) {
         puVar4 = (float*)(iVar1 + 4);
@@ -1840,16 +1840,16 @@ void* CTaskComplexProstituteSolicit::CreateFirstSubTask(void* p_param_2) {
     this->field_10[0] = *puVar4;
     this->field_10[1] = puVar4[1];
     this->field_10[2] = puVar4[2];
-    *(int*)(*(int*)(this->field_c + 0x480) + 0xa4) = param_2;
+    *(int*)((intptr_t)this->field_c->m_playerData + 0xa4) = param_2;
     pvVar5 = FindPlayerPed((int)(-1));
     (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
-    iVar1 = *(int*)(this->field_c + 0x480);
+    iVar1 = (intptr_t)this->field_c->m_playerData;
     if (*(int*)(iVar1 + 0xa8) != param_2) {
         if (*(int*)(iVar1 + 0xa8) != 0) {
             ((CEntity*)(*(void**)(iVar1 + 0xa8)))->CleanUpOldReference((CEntity**)(iVar1 + 0xa8));
         }
-        *(int*)(*(int*)(this->field_c + 0x480) + 0xa8) = param_2;
-        iVar1 = *(int*)(this->field_c + 0x480);
+        *(int*)((intptr_t)this->field_c->m_playerData + 0xa8) = param_2;
+        iVar1 = (intptr_t)this->field_c->m_playerData;
         (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
     }
     uVar3 = this->Func_68f7d0((int)(0x38b), (int)(param_2));
@@ -1862,7 +1862,7 @@ void* CTaskComplexProstituteSolicit::CreateFirstSubTask(void* p_param_2) {
 void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
     int param_2 = (int)(intptr_t)p_param_2;
     if (this->field_c == 0) return (void*)(intptr_t)(0);
-    if ((char)Func_68a4a0((CPed*)(intptr_t)param_2, (CPed*)(intptr_t)this->field_c) == 0) this->field_2c |= 4;
+    if ((char)Func_68a4a0((CPed*)(intptr_t)param_2, this->field_c) == 0) this->field_2c |= 4;
     int id = SlotCall4_688(this->m_pSubTask);
     if (id < 0x2d6) {
         if (id != 0x2d5) {
@@ -1878,12 +1878,12 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
                     }
                     void* mem = CTask::operator new(0x50);
                     if (!mem) return (void*)(intptr_t)(0);
-                    return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(::new (mem) CTaskComplexEnterCarAsPassenger((CVehicle*)(intptr_t)*(int*)(this->field_c + 0x58c), 8, false)));
+                    return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(::new (mem) CTaskComplexEnterCarAsPassenger(this->field_c->m_pVehicle, 8, false)));
                 }
             } else {
                 if (id == 700) {
                     ((CPed*)(intptr_t)param_2)->Say(0xc5, 0, 1.0f, 0, 0, 0);
-                    int obj = *(int*)(this->field_c + 0x58c);
+                    int obj = (intptr_t)this->field_c->m_pVehicle;
                     int b = *(int*)(obj + 0x14);
                     float* pu = b == 0 ? (float*)(obj + 4) : (float*)(b + 0x30);
                     this->field_10[0] = pu[0];
@@ -1892,7 +1892,7 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
                     return (void*)(intptr_t)(this->Func_68f7d0(0x2d5, param_2));
                 }
                 if (id != 0x2c0) return (void*)(intptr_t)(0);
-                gIkMgr.Func_636750("TaskProzzy", (CPed*)param_2, (CPed*)this->field_c, 2500, -1, 0, 0,
+                gIkMgr.Func_636750("TaskProzzy", (CPed*)param_2, this->field_c, 2500, -1, 0, 0,
                                      g_8a1f3c, 500, 3, 0);
             }
             return (void*)(intptr_t)(0);
@@ -1903,11 +1903,11 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
         return (void*)(intptr_t)(0);
     }
     if (id == 0x38b) {
-        gIkMgr.Func_636750("TaskProzzy", (CPed*)param_2, (CPed*)this->field_c, 5000, -1, 0, 0,
+        gIkMgr.Func_636750("TaskProzzy", (CPed*)param_2, this->field_c, 5000, -1, 0, 0,
                              g_8a1f3c, 500, 3, 0);
         void* mem = CTask::operator new(0x28);
         if (mem)
-            return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(::new (mem) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)this->field_c, g_8badf4, g_8badf8)));
+            return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(this->field_c, g_8badf4, g_8badf8)));
         return (void*)(intptr_t)(0);
     }
     if (id != 0x398) return (void*)(intptr_t)(0);
@@ -1947,7 +1947,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     unsigned short& F = this->field_2c;
     unsigned short& TM = this->field_2a;
     CTask* sub = this->m_pSubTask;
-    int ped = this->field_c;
+    int ped = (intptr_t)this->field_c; // an untyped base for the raw reads below (tools type it)
 
     // flags bit 8 follows bit 1 (sic: this is how the original sets it)
     if (F & 2) F |= 0x100;

@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "Entity.h"
 #include "RdataConsts.h"
 #include "Object.h"
@@ -7,6 +8,7 @@
 #include "Vehicle.h"
 #include "Bike.h"
 #include "RwRaster.h"
+#include "RpAtomic.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -414,7 +416,7 @@ void* Func_72a070(void* obj, int, int) {
             }
             void* atomic = e->u.t7.atomic;
             if (atomic) {
-                void* frame = *(void**)((char*)atomic + 4);
+                RwFrame* frame = ((RpAtomic*)atomic)->parent;
                 if (frame) {
                     RpAtomicSetFrame_780710(atomic, 0);
                     RwFrameDestroy(frame);
@@ -1885,7 +1887,7 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
 void RenderBufferedSprite2D(float x, float y, float w, float h, unsigned char* rgba, short intensity,
                             unsigned char a); // 0x7564f0
 void FlushSpriteBatch();                      // 0x753ae0
-bool ProcessLineOfSight(CVector* a, CVector* b, void* cp, void** hit, bool bld, bool veh, bool peds, bool obj,
+bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* cp, void** hit, bool bld, bool veh, bool peds, bool obj,
                         bool dummies, bool seeThrough, bool camIgnore, bool shootThrough); // 0x584a90
 // draws the coronas: a fogged, faded sprite each (pulled towards the camera by nearClip; the sun at
 // 0.95 of the far clip), z test off for those with the obstacle flag, then their lens flares (when not
@@ -1983,9 +1985,9 @@ void RenderCoronas() {
             col[1] = (unsigned char)(int)((float)(fl->g * c->g) * k);
             col[2] = (unsigned char)(int)(k * (float)(fl->b * c->b));
             CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-            char cp[0x2c];
+            CColPoint cp;
             void* hit;
-            if (!ProcessLineOfSight(&pos, cam, cp, &hit, 0, 1, 1, 0, 0, 0, 0, 1)) {
+            if (!ProcessLineOfSight(&pos, cam, &cp, &hit, 0, 1, 1, 0, 0, 0, 0, 1)) {
                 float s = (float)(fl->size * 4.0);
                 RenderBufferedSprite2D((float)cx + fl->pos * (sc.x - (float)cx), (float)cy + fl->pos * (sc.y - (float)cy),
                                        s, s, col, 0xff, 0xff);
@@ -2302,7 +2304,7 @@ void AddLight(char type, float x, float y, float z, float dx, float dy, float dz
 bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
                        float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, void** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, void** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 extern float g_d0d058;                                                              // 0xd0d058
 extern void** gReflTex_ccdfa4;                                                      // 0xccdfa4
@@ -2338,15 +2340,15 @@ void RenderCoronaReflections() {
             pos = *MultiplyMatrixWithVector(&tmp, e->m_matrix, &c->pos);
         } else
             pos = c->pos;
-        char col[0x2c];
+        CColPoint col;
         void* hit;
         if (c->flags36 & 4) {
             if (!((gFrameCounter + i) & 0xf) &&
-                ProcessVerticalLine(&pos, -1000.0f, col, &hit, true, false, false, false, true, false, 0))
-                c->groundDist = pos.z - *(float*)(col + 8);
-        } else if (ProcessVerticalLine(&pos, -1000.0f, col, &hit, true, false, false, false, true, false, 0)) {
+                ProcessVerticalLine(&pos, -1000.0f, &col, &hit, true, false, false, false, true, false, 0))
+                c->groundDist = pos.z - col.point.z;
+        } else if (ProcessVerticalLine(&pos, -1000.0f, &col, &hit, true, false, false, false, true, false, 0)) {
             c->flags36 |= 4;
-            c->groundDist = pos.z - *(float*)(col + 8);
+            c->groundDist = pos.z - col.point.z;
         }
         if (!(c->flags36 & 4))
             continue;
@@ -2994,7 +2996,7 @@ void ForEachMaterial_734(void* geometry, void* (*callback)(void*, unsigned char)
 // atomic: every material's alpha
 // 0x732fc0
 char* Func_732fc0(char* atomic, unsigned char alpha) {
-    ForEachMaterial_734(*(void**)(atomic + 0x18), SetRoadSignAlpha_732fa0, alpha);
+    ForEachMaterial_734(((RpAtomic*)atomic)->geometry, SetRoadSignAlpha_732fa0, alpha);
     return atomic;
 }
 
@@ -3166,7 +3168,7 @@ void RpGeometryForAllMaterials_733(void* geo, void* (*cb)(void*, void*), void* d
 // atomic: a road sign texture for the text on every material
 // 0x733a80
 char* Func_733a80(char* atomic, const char* text, int count) {
-    void* geometry = *(void**)(atomic + 0x18);
+    void* geometry = ((RpAtomic*)atomic)->geometry;
     char* texture = MakeRoadSignTexture_7339c0(text, count);
     if (!texture)
         return 0;
@@ -3182,18 +3184,18 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
     char* geometry = 0;
     char* atomic = 0;
     for (int i = 0; i < count; ++i) {
-        char* material = RpMaterialCreate();
+        RpMaterial* material = (RpMaterial*)RpMaterialCreate();
         if (!material)
             goto fail;
         const unsigned colours[] = {0xffffffff, 0xff000000, 0xff808080, 0xff0000ff};
-        *reinterpret_cast<unsigned*>(material + 4) = colours[colour <= 3 ? colour : 0];
+        material->color = *(const RwRGBA*)(colours + (colour <= 3 ? colour : 0));
         char* texture = MakeRoadSignTexture_7339c0(lines[i], characters);
         if (!texture)
             goto fail;
         RpMaterialSetTexture_7823b0(material, texture);
         RwTextureDestroy(texture);
-        materials[i] = material;
-        float* surface = reinterpret_cast<float*>(material + 0xc);
+        materials[i] = (char*)material;
+        float* surface = material->surfaceProps;
         surface[0] = surface[1] = 0.3f;
         surface[2] = 0.7f;
     }
@@ -3201,11 +3203,12 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
     if (!geometry)
         goto fail;
     {
-        char* target = *reinterpret_cast<char**>(geometry + 0x5c);
-        CVector* vertices = *reinterpret_cast<CVector**>(target + 0x14);
-        float* uv = *reinterpret_cast<float**>(geometry + 0x34);
-        char* tris = *reinterpret_cast<char**>(geometry + 0x2c);
-        unsigned* prelit = *reinterpret_cast<unsigned**>(geometry + 0x30);
+        RpGeometry* geo = (RpGeometry*)geometry;
+        RpMorphTarget* target = geo->morphTarget;
+        CVector* vertices = (CVector*)target->verts;
+        float* uv = (float*)geo->texCoords[0];
+        char* tris = (char*)geo->triangles;
+        unsigned* prelit = (unsigned*)geo->preLitLum;
         const float lineBases[4][4] = {{-0.5f}, {0.0f, -1.0f}, {0.5f, -0.5f, -1.5f}, {1.0f, 0.0f, -1.0f, -2.0f}};
         float rowHeight = height / static_cast<float>(count);
         for (int i = 0; i < count; ++i) {
@@ -3229,7 +3232,7 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
         }
         float sphere[4];
         RpMorphTargetCalcSphere(target, sphere);
-        memcpy(target + 4, sphere, sizeof sphere);
+        memcpy(target->boundingSphere, sphere, sizeof sphere);
     }
     RpGeometryUnlock(geometry);
     atomic = RpAtomicCreate();
@@ -3272,7 +3275,7 @@ void ForEachMaterial_734(void* geometry, void* (*callback)(void*, unsigned char)
 // 0x734130
 void* RenderRoadSign_734130(void* atomic, CVector* camera) {
     char* rw = static_cast<char*>(atomic);
-    const CVector& pos = *reinterpret_cast<const CVector*>(*reinterpret_cast<char**>(rw + 4) + 0x40);
+    const CVector& pos = *reinterpret_cast<const CVector*>(reinterpret_cast<RpAtomic*>(rw)->parent->modelling + 12);
     CVector delta = *camera - pos;
     float distance = delta.z * delta.z + delta.y * delta.y + delta.x * delta.x;
     if (distance > gRoadSignFarSq_8bdce0)
@@ -3286,8 +3289,8 @@ void* RenderRoadSign_734130(void* atomic, CVector* camera) {
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(100));
         alpha = 255;
     }
-    ForEachMaterial_734(*reinterpret_cast<void**>(rw + 0x18), SetRoadSignAlpha_732fa0, alpha);
-    (*reinterpret_cast<void* (**)(void*)>(rw + 0x48))(atomic);
+    ForEachMaterial_734(reinterpret_cast<RpAtomic*>(rw)->geometry, SetRoadSignAlpha_732fa0, alpha);
+    reinterpret_cast<void* (*)(void*)>(reinterpret_cast<RpAtomic*>(rw)->renderCallBack)(atomic);
     return atomic;
 }
 
@@ -3338,7 +3341,7 @@ void* ReplacePlateMaterialCB_732c90(char** material, void* geometry) {
 
 // 0x732d00
 void* ReplacePlateAtomicCB_732d00(char* atomic, void*) {
-    void* geometry = *(void**)(atomic + 0x18);
+    void* geometry = ((RpAtomic*)atomic)->geometry;
     RpGeometryForAllMaterials_732(geometry, ReplacePlateMaterialCB_732c90, geometry);
     return atomic;
 }
@@ -3380,7 +3383,7 @@ void* SetupPlateMaterialCB_732db0(char** mat, void* text) {
 }
 // 0x732e30
 void* SetupPlateAtomicCB_732e30(char* atomic, void* text) {
-    RpGeometryForAllMaterials_732(*(void**)(atomic + 0x18), SetupPlateMaterialCB_732db0, text);
+    RpGeometryForAllMaterials_732(((RpAtomic*)atomic)->geometry, SetupPlateMaterialCB_732db0, text);
     return atomic;
 }
 // the plate material of the clump (after setting text and plate backs)

@@ -95,7 +95,7 @@ void ReadUsedObjects();                             // 0x48bc30
 void ResolveUsedObjects();                          // 0x48bc80
 void ReadMissionInfo();                             // 0x48bcd0
 int Func_46f730();                                  // 0x46f730
-void Func_46f860();                                 // 0x46f860
+int Func_46f860();                                 // 0x46f860
 void InitScriptPairs();                             // 0x476180
 void InitScriptRecords();                           // 0x479fe0
 void InitScriptEffects();                           // 0x729e50
@@ -258,7 +258,6 @@ void ReactivatePlayerPed(int idx);                             // 0x6260c0
 float FindGroundZFor2DCoord(float x, float y);                 // 0x5829f0
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
 void Func_517000(CCamera* camera, float strength);              // 0x517000 (cdecl)
-char* FindPedGroupOf(char* ped);                 // 0x6139f0 the ped's group (0 when none)
 int SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 extern int gOpenSequence;                      // 0x946bb8
@@ -269,7 +268,7 @@ static char* PedAt_46ad(int h) {
 void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command) {
     if (pedHandle != -1) {
         CPed* ped = (CPed*)(PedAt_46ad(pedHandle));
-        char* group = FindPedGroupOf(((char*)ped));
+        CPedGroup* group = FindPedGroupOf(ped);
         char* brainPed = 0;
         unsigned char bt = brainType;
         if (bt == 5 || bt == 2 || bt == 0 || bt == 3)
@@ -287,7 +286,7 @@ void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command)
             return;
         }
         if (group && !((CPed*)((char*)ped))->IsPlayer()) {
-            CPedGroupIntelligence* gi = (CPedGroupIntelligence*)(group + 0x30);
+            CPedGroupIntelligence* gi = &group->intel;
             gi->SetScriptCommandTask((CPed*)ped, (CTask*)task);
             CTask* t = gi->GetTaskScriptCommand((CPed*)ped);
             {
@@ -537,7 +536,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
 }
 
 void SetTimeOfDay(int hours, int minutes, int seconds);                     // 0x53b260
-void SetCarCoordinates(char* veh, float x, float y, float z, int a, int b); // 0x4367a0
+void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a, char b); // 0x4367a0
 extern CText gText_46c;                                                     // 0x949960
 extern char gSubtitles;                                                     // 0xc3397c (menu: subtitles on)
 void PrintMessageNow(const char* t, int time, int a, int b);                // 0x6ccaa0
@@ -579,7 +578,7 @@ static int PedHandle_46e2(CPed* ped) {
 }
 // commands 100-199; written lazily: a command not written yet stops at its original case label
 char Func_4317b0_41e(char* v, CVector* destination, int, int water); // 0x4317b0
-void JoinCarWithRoadSystem(char* v);                             // 0x4314d0
+void JoinCarWithRoadSystem(CVehicle* v);                           // 0x4314d0
 // 0x46bcf0
 char CRunningScript::ProcessCommands100To199(int command) {
     static const unsigned kCases_46bcf0[100] = {
@@ -713,7 +712,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         case 0xa8: { // vehicle (handle): join the road system, status 1 (unless 0x39 / 0x3a), as 0xaf
             CollectParameters(1);
             CVehicle* v = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            JoinCarWithRoadSystem((char*)v);
+            JoinCarWithRoadSystem(v);
             if (((char*)v)[0x3ba] != 0x39 && ((char*)v)[0x3ba] != 0x3a)
                 ((char*)v)[0x3ba] = 1;
             ((CVehicle*)v)->Func_41cc90(1);
@@ -1047,7 +1046,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             return 0;
         case 0xab: // vehicle (handle) to (x, y, z) via 0x4367a0
             CollectParameters(4);
-            SetCarCoordinates((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), ScriptParamF(1),
+            SetCarCoordinates((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), ScriptParamF(1),
                               ScriptParamF(2), ScriptParamF(3), 0, 1);
             return 0;
         case 0xbb: { // print now (text, time, flag); "~z~" (subtitle) texts only with subtitles on
@@ -1286,8 +1285,8 @@ void CMissionCleanup::Process() {
     g_abbe44_46d3 = -1;
     g_abbe36_46d3 = 1;
     for (int i = 0; i < 6; i++) {
-        ((int*)gScrB.b)[i * 2] = -1;
-        ((int*)gScrB.b)[i * 2 + 1] = 0;
+        gScrB.m_aUpsideDownCars[i].m_nHandle = -1;
+        gScrB.m_aUpsideDownCars[i].m_nTime = 0;
     }
     for (int i = 0; i < 16; i++) {
         tStuckCar* r = &gStuckCars.m_aStuckCars[i];
@@ -1427,8 +1426,8 @@ void InitScripts() {
         MissionCleanUp.e[i].handle = 0;
     }
     for (int i = 0; i < 6; i++) {
-        *(int*)(gScrB.b + i * 8) = -1;
-        *(int*)(gScrB.b + i * 8 + 4) = 0;
+        gScrB.m_aUpsideDownCars[i].m_nHandle = -1;
+        gScrB.m_aUpsideDownCars[i].m_nTime = 0;
     }
     for (int i = 0; i < 0x10; i++) {
         tStuckCar* e = &gStuckCars.m_aStuckCars[i];

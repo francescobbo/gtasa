@@ -88,7 +88,7 @@ extern float gBranchDraft_8b6e88;                   // 0x8b6e88
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CPed::Func_603eb0(unsigned int param_2) {
     CPed* param_1 = this;
-    unsigned int* puVar1;
+    CEntity** puVar1;
     int iVar2;
 
     if (((((this->m_nPedFlags & 0x600) == 0) &&
@@ -97,12 +97,12 @@ void CPed::Func_603eb0(unsigned int param_2) {
         ((iVar2 != 0x3f &&
           ((this->m_pedState = 2), this->field_748 < gTimeMs)))) {
         this->m_nPedFlags = this->m_nPedFlags & 0xfffffff7 | 4;
-        puVar1 = (unsigned int*)((char*)param_1 + 0x738);
+        puVar1 = &this->field_738;
         if (this->field_738 != 0) {
             this->field_738->CleanUpOldReference(&this->field_738);
         }
-        *puVar1 = param_2;
-        ((CEntity*)(uintptr_t)param_2)->RegisterReference((CEntity**)puVar1);
+        *puVar1 = (CEntity*)(uintptr_t)param_2;
+        ((CEntity*)(uintptr_t)param_2)->RegisterReference(puVar1);
         this->field_73c = gBranchDraft_8a4448;
         this->field_748 = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&

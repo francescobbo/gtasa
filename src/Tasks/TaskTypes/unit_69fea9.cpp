@@ -3,6 +3,7 @@
 #include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Timer.h"
@@ -38,7 +39,7 @@ void* CTaskComplexWander::ControlSubTask(void* ped) {
         if (self->m_nMoveState <= 4)
             ((CPed*)ped)->Say(45, 0, g_8bae8c, 0, 0, 0);
     }
-    if (*(int*)((char*)((CPed*)ped)->m_intelligence + 0x274) > g_8b764c) {
+    if (((CPed*)ped)->m_intelligence->m_AnotherStaticCounter > g_8b764c) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0))
             return new CTaskSimpleScratchHead();
     }

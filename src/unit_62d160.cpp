@@ -1,4 +1,6 @@
 #include "Vehicle.h"
+#include "ColModel.h"
+#include "ColPoint.h"
 #include "Maths.h"
 #include "BitFlagSetters.h"
 #include "Darkel.h"
@@ -581,7 +583,7 @@ bool Func_62e930(int a, int b) {
 }
 
 extern CSurfaceInfos gSurfaceInfos_62e;                                                                                                         // 0xc0c750
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
 // whether a ped model may use an attractor script: cops (ped type 6 of the model info +0x28) only
 // COPSIT / COPLOOK / BROWSE, which only they use; listed models for DANCER, STRIPW and the casino /
 // bar ones (those exclude theirs); STRIPM not for type 5
@@ -677,11 +679,11 @@ bool Func_62ee90(CVector* p) {
     probe.y = p->y + 0.0f;
     probe.z = (float)(p->z + 2.0);
     float zStop = (float)(p->z - 2.0);
-    char cp[0x2c];
+    CColPoint cp;
     CEntity* hit = 0;
-    ProcessVerticalLine(&probe, zStop, cp, &hit, 1, 0, 0, 0, 0, 0, 0);
+    ProcessVerticalLine(&probe, zStop, &cp, &hit, 1, 0, 0, 0, 0, 0, 0);
     if (hit)
-        return gSurfaceInfos_62e.Func_576f70((unsigned char)cp[0x23]) != 0;
+        return gSurfaceInfos_62e.Func_576f70(cp.surfaceB) != 0;
     return false;
 }
 
@@ -1038,8 +1040,8 @@ static void GiveWeapon_630(CPed* ped, int w) {
 // ---- 0x62fe50
 extern unsigned short gScanCode;                                                                                    // 0xc100c0
 extern unsigned gStaticInit_c9d5c0;                                                                                 // 0xc9d5c0 (the colpoint array's init guard)
-extern char gColPoints_c9d040[];                                                                                    // 0xc9d040
-int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
+extern CColPoint gColPoints_c9d040[];                                                                               // 0xc9d040
+int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 static inline int SectorIndex_62f(float v, float r, bool hi) {
     float f = (float)((hi ? v + r : v - r) / 50.0 + 60.0);
     f = (float)floor(f);
@@ -1096,7 +1098,7 @@ bool Func_62fe50(CEntity* e) {
                     e->AllocateMatrix();
                     e->m_placement.UpdateMatrix(e->m_matrix);
                 }
-                if (ProcessColModels_417140(e->m_matrix, col, om, o->GetColModel(), gColPoints_c9d040, 0, 0, 0) > 0)
+                if (ProcessColModels_417140(e->m_matrix, col, om, (CColModel*)o->GetColModel(), gColPoints_c9d040, 0, 0, 0) > 0)
                     return false;
             }
         }
@@ -1336,7 +1338,6 @@ extern float g_8a24b8_62d;                                                      
 extern double g_8a1ed8_62d;                                                                                                                                  // 0x8a1ed8
 extern double g_8a24b0_62d;                                                                                                                                  // 0x8a24b0
 extern float g_8a3120_62d;                                                                                                                                   // 0x8a3120
-int ProcessColModels_417140(CMatrix*, char*, CMatrix*, char*, char*, char*, float*, bool);                                                                   // 0x417140
 extern char gCamMat[];                                                                                                                                       // 0xbfce94 (an arg of 0x421df0)
 extern char gCamMatrix2[];                                                                                                                                   // 0xbfcedc (an arg of 0x421df0)
 extern char g_bfcdb8_62d;                                                                                                                                    // 0xbfcdb8
@@ -1408,10 +1409,10 @@ void* Func_630840(float* param_1, void* param_2) {
         }
     }
     if (!blocked) {
-        unsigned char buf[1408];
+        CColPoint buf[32]; // 1408 bytes
         CEntity* req = (CEntity*)param_2;
         CColModel* pedCol = gModelInfos[ped->m_modelIndex]->m_pColModel;
-        if (ProcessColModels_417140((CMatrix*)req->m_matrix, req->GetColModel(), (CMatrix*)ped->m_matrix, (char*)pedCol, (char*)buf, 0, 0, 0) == 0) {
+        if (ProcessColModels_417140((CMatrix*)req->m_matrix, (CColModel*)req->GetColModel(), (CMatrix*)ped->m_matrix, pedCol, buf, 0, 0, 0) == 0) {
             SetClumpPluginInt(ped->m_rwObject, 0);
             return ped;
         }
@@ -1453,8 +1454,7 @@ bool AnySpecialCarFlag_4075e0(); // 0x4075e0
 // for the car's class bit (model info +0x4d into +0x30) or always when 0x4075e0, of ped type 4 when
 // cops; the second round takes the first fit, the first one not already sitting in the car; else 7
 // 0x630e10
-int Func_630e10(bool cops, char* veh) {
-    CVehicle* vehicle = (CVehicle*)veh; // typed view of veh (the seat loop below walks +0x460 by index)
+int Func_630e10(bool cops, CVehicle* vehicle) {
     int bit = ((CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex])->m_nVehicleClass;
     for (int round = 0;;) {
         for (int use = 0; use <= 4; use++) {
@@ -1491,8 +1491,8 @@ int Func_630e10(bool cops, char* veh) {
 float* FindPlayerCoors_560ce0(float* out, int player);         // 0x560ce0
 int Func_407fc0();                                             // 0x407fc0
 int Func_407fe0();                                             // 0x407fe0
-int Func_6758b0(char* veh, int seat);                          // 0x6758b0
-bool Func_676970(CPed* ped, char* veh, int door, bool driver); // 0x676970
+int Func_6758b0(CVehicle* veh, int seat);                      // 0x6758b0
+bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver); // 0x676970
 extern float g_d0d074;                                         // 0xd0d074 rain
 // a ped (driver when driver is set) put into veh: a special vehicle's own model, a fixed type for
 // the emergency / service models, a model of the population slots for 0x23a, the gang (type 14..23)
@@ -1569,7 +1569,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                     else
                         vp->m_placement.UpdateRwMatrix(rwm);
                 }
-                JoinCarWithRoadSystem(((char*)veh));
+                JoinCarWithRoadSystem(veh);
                 if (((CVehicle*)veh)->UsesSiren() && (DraftCall_00853e0c() & 1))
                     ((char*)veh)[0x42d] |= 0x80;
                 WorldAdd((CEntity*)veh);
@@ -1644,11 +1644,10 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
 }
 
 // 0x631570
-CPed* Func_631570(char* veh, bool driver, int pedType, int seat, bool cops, bool mission) {
+CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission) {
     bool fixed = true;
     float player[3];
     FindPlayerCoors_560ce0(player, -1);
-    CVehicle* vehicle = (CVehicle*)veh; // typed view (callers pass char*)
     CVector* vp = vehicle->m_matrix ? &vehicle->m_matrix->pos : vehicle->m_placement.GetPos();
     CVector pos = *vp;
     int model = Func_62f2f0(vehicle->m_modelIndex);
@@ -1724,7 +1723,7 @@ CPed* Func_631570(char* veh, bool driver, int pedType, int seat, bool cops, bool
                 type = pedType - 7;
                 model = Func_5fa5a0((short)(pedType - 0xe));
             } else {
-                model = Func_630e10(cops, veh);
+                model = Func_630e10(cops, vehicle);
                 if (model < 0)
                     model = 7;
                 type = ((CPedModelInfo*)gModelInfos[model])->m_nPedType;
@@ -1739,8 +1738,8 @@ check:
     }
 create:
     CPed* ped = AddPed(type, model, &pos, 0);
-    int door = seat < 0 ? 0 : Func_6758b0(veh, seat);
-    Func_676970(ped, veh, door, driver);
+    int door = seat < 0 ? 0 : Func_6758b0(vehicle, seat);
+    Func_676970(ped, vehicle, door, driver);
     if (mission) {
         PedStatsInit(ped, 1);
         ped->m_pedType = 0x14;
@@ -2021,7 +2020,7 @@ CPed* AddPed(int type, int model, CVector* pos, bool b);                        
 char __stdcall Func_6196d0(int a0, int a1, unsigned a2, int type);                                                                          // 0x6196d0 a gang group (type 5)
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects);                               // 0x624980
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                       // 0x582a50 ground z
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
 float RandomFloat(float lo, float hi);                                                                                                      // 0x41cc40
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                    // 0x5b3220
 bool IsPlayerInSpecialArea();                                                                                                               // 0x4449a0
@@ -2344,11 +2343,11 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             probe.y = pos.y + 0.0f;
             probe.z = (float)(pos.z + 2.0);
             float zStop = (float)(pos.z - 2.0);
-            char cp[0x2c];
+            CColPoint cp;
             CEntity* hit = 0;
-            ProcessVerticalLine(&probe, zStop, cp, &hit, 1, 0, 0, 0, 0, 0, 0);
+            ProcessVerticalLine(&probe, zStop, &cp, &hit, 1, 0, 0, 0, 0, 0, 0);
             if (hit) {
-                unsigned char surf = (unsigned char)cp[0x23];
+                unsigned char surf = cp.surfaceB;
                 bool sand = gSurfaceInfos_632.Func_576ef0(surf) || surf == 0x22 || surf == 0xa0 || g_9e0c81;
                 if (sand && (Func_654450() || g_9e0c81)) {
                     bool clear = true;
@@ -2369,26 +2368,26 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                         g.x = tp.x + 0.0f;
                         g.y = 0.0f + tp.y;
                         g.z = (float)(tp.z + 10.0);
-                        char cp2[0x2c];
+                        CColPoint cp2;
                         CEntity* hit2;
-                        if (ProcessVerticalLine(&g, -10.0f, cp2, &hit2, 1, 0, 0, 0, 1, 0, 0)) {
+                        if (ProcessVerticalLine(&g, -10.0f, &cp2, &hit2, 1, 0, 0, 0, 1, 0, 0)) {
                             CVector up;
                             up.x = 0.0f;
                             up.y = 0.0f;
                             up.z = 1.0f;
-                            if (DotProduct(*(CVector*)(cp2 + 0x10), up) > (double)0.95f) {
+                            if (DotProduct(cp2.normal, up) > (double)0.95f) {
                                 float h = (float)(RandomFloat(0.0f, 1.0f) * (double)TWO_PI);
                                 ped->m_fAimingRotation = h;
                                 ped->m_fCurrentRotation = h;
                                 ped->SetHeading(h);
                                 CEntity* obj = 0;
                                 if (towel) {
-                                    tp.z = (float)(*(float*)(cp2 + 8) + (double)0.04f);
+                                    tp.z = (float)(cp2.point.z + (double)0.04f);
                                     obj = Func_725200(&tp, 0xb);
                                     if (obj) {
                                         obj->SetHeading(h);
                                         CMatrixLink* m = obj->m_matrix;
-                                        m->at = *(CVector*)(cp2 + 0x10);
+                                        m->at = cp2.normal;
                                         CVector t1;
                                         m = obj->m_matrix;
                                         m->right = *CrossProduct(&t1, &m->at, &m->up);
@@ -2445,7 +2444,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                     (&ped->m_intelligence->m_TaskMgr)->SetTaskSecondary(t, 4);
                 }
             } else {
-                gBrains.CheckIfNewEntityNeedsScript((char*)ped, 0, 0);
+                gBrains.CheckIfNewEntityNeedsScript(ped, 0, 0);
             }
         }
         if (i == 0)

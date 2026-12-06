@@ -569,10 +569,10 @@ void CPhysical::AddCollidedEntity(CEntity* e) {
         return;
     unsigned char n = m_numCollidedEntities;
     for (int i = 0; i < m_numCollidedEntities; i++)
-        if (m_collidedEntities[i] == (intptr_t)e)
+        if (m_collidedEntities[i] == e)
             return;
     if (n < 6) {
-        m_collidedEntities[n] = (intptr_t)e;
+        m_collidedEntities[n] = e;
         m_numCollidedEntities++;
     }
 }
@@ -583,7 +583,7 @@ bool CPhysical::HasCollidedWith(CEntity* e) {
     if (!(bool)((m_physicalFlags >> 28) & 1)) // bool: shr/test as in the original
         return false;
     for (int i = 0; i < m_numCollidedEntities; i++)
-        if (m_collidedEntities[i] == (intptr_t)e)
+        if (m_collidedEntities[i] == e)
             return true;
     return false;
 }
@@ -594,7 +594,7 @@ bool CPhysical::HasCollidedWithObject() {
     if (!(bool)((m_physicalFlags >> 28) & 1))
         return false;
     for (int i = 0; i < m_numCollidedEntities; i++)
-        if (m_collidedEntities[i] && ((CEntity*)m_collidedEntities[i])->m_type == 4)
+        if (m_collidedEntities[i] && m_collidedEntities[i]->m_type == 4)
             return true;
     return false;
 }
@@ -880,7 +880,7 @@ bool CPhysical::Func_554ff0(float damping, float unused, CVector* normal, CVecto
 // 0x5551a0
 void CPhysical::RemoveCollidedEntity(CEntity* e) {
     for (short i = 0; i < m_numCollidedEntities;) {
-        if (m_collidedEntities[i] == (intptr_t)e) {
+        if (m_collidedEntities[i] == e) {
             for (short j = i; j < m_numCollidedEntities - 1; j++)
                 m_collidedEntities[j] = m_collidedEntities[j + 1];
             m_numCollidedEntities--;
@@ -890,7 +890,7 @@ void CPhysical::RemoveCollidedEntity(CEntity* e) {
     }
 }
 
-int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
+int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 
 // detaches the entity (+0xfc) with a push: a vehicle attached to a vehicle whose col models still
 // touch ignores it for collisions (+0x128); the entity is taken out of and put back into the world,
@@ -915,7 +915,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
             CMatrix* m2 = to->m_matrix;
             CMatrix* m1 = m_matrix;
 
-            if (ProcessColModels_417140(m1, ((char*)col), m2, to->GetColModel(), g_c2e008, 0, 0, 0))
+            if (ProcessColModels_417140(m1, col, m2, (CColModel*)to->GetColModel(), g_c2e008, 0, 0, 0))
 
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)to);
             else if (((intptr_t)m_ignoredCollisionEntity) == (intptr_t)to)
@@ -1725,9 +1725,9 @@ int CPhysical::ProcessEntityCollision(CEntity* other, CColPoint* a1) {
         other->m_placement.UpdateMatrix(other->m_matrix);
     }
     CMatrix* m2 = other->m_matrix;
-    void* col = (char*)gModelInfos[m_modelIndex]->m_pColModel;
+    CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
     CMatrix* m1 = m_matrix;
-    int n = ProcessColModels_417140(m1, col, m2, other->GetColModel(), a1, 0, 0, false);
+    int n = ProcessColModels_417140(m1, col, m2, (CColModel*)other->GetColModel(), a1, 0, 0, false);
     if (n > 0) {
         AddCollidedEntity(other);
         if (other->m_type != 1)
@@ -3404,7 +3404,7 @@ bool CPhysical::ProcessCollisionSectors() {
     if ((m_typeStatus & 7) == 3) {
         CPed* ped = (CPed*)this;
         if (((intptr_t)m_attachedTo) == 0 && !(m_physicalFlags & 0x19000)) {
-            ped->m_standingOnEntity = (void*)(intptr_t)(0);
+            ped->m_standingOnEntity = 0;
             if (*(unsigned char*)&ped->m_nPedFlags & 1) // sic: byte read (0x55e750 matches)
                 ped->m_nPedFlags = ped->m_nPedFlags & ~1u | 2;
         }

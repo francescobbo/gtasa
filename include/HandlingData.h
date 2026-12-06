@@ -65,14 +65,44 @@ struct tBikeHandlingData {
 };
 typedef char tBikeHandlingData_size_check[sizeof(tBikeHandlingData) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 
-// A boat handling.cfg row (gta-reversed tBoatHandlingData). Only the fields the HANDLING.CFG angle conversions
-// touch are declared (0x6f8860 / 0x6f87e0 turn the degrees of these into sines / radians); the size is not known here.
-struct tBoatHandlingData {
-    int m_nVehicleId;      // +0x0
-    char pad_4[0x14 - 0x4];
-    float field_14;        // +0x14 an angle: degrees in the file, a sine after 0x6f8860
-    float field_18;        // +0x18 an angle: degrees in the file, radians after 0x6f8860
-    char pad_1c[0x2c - 0x1c];
-    float field_2c;        // +0x2c an angle: degrees in the file, a sine after 0x6f8860
-    float field_30;        // +0x30 the same
+// A flying handling.cfg row ('$' lines of HANDLING.CFG: 0x5daeb0 stores 21 values at 4 * (k - 1), one after the other;
+// 0x6f88f0 returns the row of vehicle ids 0xba..0xd1). Member names and order: gta-reversed tFlyingHandlingData
+// (same order as the file's columns).
+struct tFlyingHandlingData {
+    int m_nVehicleId;       // +0x0
+    float m_fThrust;        // +0x4
+    float m_fThrustFallOff; // +0x8
+    float m_fYaw;           // +0xc
+    float m_fYawStab;       // +0x10
+    float m_fSideSlip;      // +0x14
+    float m_fRoll;          // +0x18
+    float m_fRollStab;      // +0x1c
+    float m_fPitch;         // +0x20
+    float m_fPitchStab;     // +0x24
+    float m_fFormLift;      // +0x28
+    float m_fAttackLift;    // +0x2c
+    float m_fGearUpR;       // +0x30
+    float m_fGearDownL;     // +0x34
+    float m_fWindMult;      // +0x38
+    float m_fMoveRes;       // +0x3c
+    CVector m_vecTurnRes;   // +0x40
+    CVector m_vecSpeedRes;  // +0x4c
 };
+typedef char tFlyingHandlingData_size_check[sizeof(tFlyingHandlingData) == 0x58 || sizeof(void*) != 4 ? 1 : -1];
+
+// A boat handling.cfg row ('%' lines: 0x5daeb0 stores the columns at the offsets of its table, the last column at +0x20).
+// Member names and order: gta-reversed tBoatHandlingData. 0x516250 reads m_fLookLRBehindCamHeight.
+struct tBoatHandlingData {
+    int m_nVehicleId;               // +0x0
+    float m_fThrustY;               // +0x4
+    float m_fThrustZ;               // +0x8
+    float m_fThrustAppZ;            // +0xc
+    float m_fAqPlaneForce;          // +0x10
+    float m_fAqPlaneLimit;          // +0x14
+    float m_fAqPlaneOffset;         // +0x18
+    float m_fWaveAudioMult;         // +0x1c
+    float m_fLookLRBehindCamHeight; // +0x20
+    CVector m_vecMoveRes;           // +0x24
+    CVector m_vecTurnRes;           // +0x30
+};
+typedef char tBoatHandlingData_size_check[sizeof(tBoatHandlingData) == 0x3c || sizeof(void*) != 4 ? 1 : -1];

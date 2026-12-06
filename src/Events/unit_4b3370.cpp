@@ -45,7 +45,6 @@ float LimitAngle(float);                                                        
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
 int Func_4b36b0();                         // 0x4b36b0
-void* FindPedGroupOf(void* ped);                                // 0x6139f0
 bool PedsInSameGroup(void* a, void* b);                         // 0x613ac0
 bool Func_6399d0(CTask* t);                                     // 0x6399d0
 bool Func_60dae0(void* ped);                                    // 0x60dae0
@@ -286,7 +285,7 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
     if (INTEL(ped)->IsThreatenedBy(m_victim))
         return false;
     if (m_movestate < 4) {
-        CPedGroup* g = (CPedGroup*)FindPedGroupOf(m_victim);
+        CPedGroup* g = FindPedGroupOf(m_victim);
         if (!g || !g->membership.IsLeader(m_victim))
             return false;
     }
@@ -2756,7 +2755,7 @@ CEvent* CEventStuckInAir::Clone() { return new CEventStuckInAir((CPed*)m_ped); }
 // response first and, for a ped outside the player's group whose target is in a vehicle and that
 // has a response, a delay of 5 s
 // 0x4c0c00
-bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
+bool Func_4c0c00(CPed* ped, CPedGroup* group, CEventEditableResponse* ev) {
     int slot = -1;
     for (int i = 0; i < 8; i++) {
         CDelayedGroupEvent* e = &gDelayedGroupEvents[i];
@@ -2772,7 +2771,7 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
     if (ev->GetEventType() == 36 || ev->GetEventType() == 37) {
         ev->Func_4bd620(group);
         int idx = FindPlayerPed(-1)->m_playerData->m_nPlayerGroup;
-        if (!gPedGroups[idx].membership.IsMember((CPed*)ped) && *((unsigned char*)ped + 0x484) != 2 && (((CPed*)((CEventAcquaintancePed*)ev)->m_AcquaintancePed)->m_nPedFlags & 0x100)) {
+        if (!gPedGroups[idx].membership.IsMember(ped) && *((unsigned char*)ped + 0x484) != 2 && (((CPed*)((CEventAcquaintancePed*)ev)->m_AcquaintancePed)->m_nPedFlags & 0x100)) {
             delay = 5000;
             if (ev->field_e == 200)
                 delay = 0;
@@ -2790,8 +2789,8 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
 }
 
 // 0x4c0d40
-bool CEventEditableResponse::InformGroup(void* ped) {
-    void* g = FindPedGroupOf(ped);
+bool CEventEditableResponse::InformGroup(CPed* ped) {
+    CPedGroup* g = FindPedGroupOf(ped);
     if (!g)
         return false;
     CEventEditableResponse* e = (CEventEditableResponse*)Clone();

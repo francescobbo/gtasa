@@ -189,12 +189,11 @@ extern int g_abbe14;                                                     // 0xab
 extern char g_abb9ff_898; // 0xabb9ff
 extern char g_abb9fe_898; // 0xabb9fe
 extern char g_abb9fb_898; // 0xabb9fb
-char* FindPedGroupOf(char* ped);       // 0x6139f0
 extern char g_9e2631_8ac;                  // 0x9e2631
 void Func_74ec70(char a0);                 // 0x74ec70
 void Func_7402c0(char on);                 // 0x7402c0
 void Func_7402e0(char on);                 // 0x7402e0
-void Func_440e00(int param_1);             // 0x440e00
+void Func_440e00(CEntryExit* param_1);          // 0x440e00
 void Func_578940(char a0);                 // 0x578940
 void Func_5788f0(int v, char instant);     // 0x5788f0
 extern CRunningScript* gActiveScripts_8a0; // 0xb02d98
@@ -344,7 +343,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                     continue;
                 if (Func_469e00(ped))
                     continue;
-                if (FindPedGroupOf(((char*)ped)))
+                if (FindPedGroupOf(ped))
                     continue;
                 if (ped->field_474 & 0x800000)
                     continue;
@@ -459,7 +458,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                     continue;
                 if (!(*(char*)&((CPedModelInfo*)((char*)gModelInfos[ped->m_modelIndex]))->m_nPedFlags & 1))
                     continue;
-                if (FindPedGroupOf((char*)ped))
+                if (FindPedGroupOf(ped))
                     continue;
                 CEntity* e = (CEntity*)ped;
                 float* q = e->m_matrix ? (float*)&e->m_matrix->pos : (float*)&e->m_placement;
@@ -599,7 +598,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             ped->field_78c = (void*)(link->field_32 ? ee : 0);
             if (((CPed*)ped)->IsPlayer()) {
                 g_9e22a0 = 0;
-                Func_440e00((intptr_t)ee);
+                Func_440e00(ee);
                 unsigned char b = link->m_SkyColor;
                 if (b == 0)
                     Func_578940(0);
@@ -939,7 +938,7 @@ extern float gFloat_8a2478_92e;                                                 
 extern char g_bfd135_931;                                                                                        // 0xbfd135
 extern unsigned short gScriptRectIndex;                                                                          // 0xabc4cc
 extern char gFlags_941[][0x7c];                                                                                  // 0xb0c6c1 (stride 0x7c, +1 of the record at 0xb0c6c0)
-void AddExplosion(char* victim, char* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940
+void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940
 void SetUpSkip(CVector pos, float heading, unsigned char flag, CVehiclePoolSlot* veh, char arg7);                          // 0x445170
 void ResetGameLogicState(int a);                                                                                 // 0x4441f0
 extern CFxSystem* gFxSmoke;                                                                                      // 0xb12600
@@ -2214,7 +2213,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             bool r = false;
             if (gPlayers_977[gCurrentPlayer_977].m_ped && ((char*)o)) {
                 CVector pos = *FindPlayerCoors_560f20(gCurrentPlayer_977);
-                if (gBrains.IsObjectWithinBrainActivationRange(((char*)o), &pos))
+                if (gBrains.IsObjectWithinBrainActivationRange(o, &pos))
                     r = true;
             }
             UpdateCompareFlag(r);
@@ -2697,7 +2696,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
                 CPed* ped = &gPedPool->objects[i];
                 if (!((char*)ped) || ped->m_createdBy != 1 || (ped->m_flags & 0x800) || (ped->field_470 & 8))
                     continue;
-                if (Func_469e00(ped) || (ped->m_nPedFlags & 0x100) || FindPedGroupOf(((char*)ped)))
+                if (Func_469e00(ped) || (ped->m_nPedFlags & 0x100) || FindPedGroupOf(ped))
                     continue;
                 CMatrixLink* m = ped->m_matrix;
                 float* p = m ? (float*)&m->pos : (float*)&ped->m_placement;
@@ -4498,7 +4497,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
             CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             char inAir = 1;
             unsigned char n = veh->m_numCollidedEntities;
-            for (CEntity** e = (CEntity**)&veh->m_collidedEntities[0]; n; n--, e++)
+            for (CEntity** e = &veh->m_collidedEntities[0]; n; n--, e++)
                 if (*e && (((*e)->m_typeStatus & 7) == 1 || ((*e)->m_typeStatus & 7) == 2))
                     inAir = 0;
             UpdateCompareFlag(inAir);
@@ -5615,7 +5614,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
                     continue;
                 if (!Func_48edb0(((CPed*)ped)->m_pedType, gScriptParams[0].iParam, gScriptParams[1].iParam, gScriptParams[2].iParam))
                     continue;
-                if (FindPedGroupOf((char*)ped))
+                if (FindPedGroupOf(ped))
                     continue;
                 CEntity* e = (CEntity*)ped;
                 float* q = e->m_matrix ? (float*)&e->m_matrix->pos : (float*)&e->m_placement;
@@ -5913,10 +5912,10 @@ char CRunningScript::ProcessCommands700To799(int command) {
 // 0x4864e0
 void CPed::SetTargetReference(CEntity* target) {
     if (field_71c)
-        ((CEntity*)field_71c)->CleanUpOldReference((CEntity**)&field_71c);
-    field_71c = (intptr_t)target;
+        field_71c->CleanUpOldReference(&field_71c);
+    field_71c = target;
     if (target)
-        target->RegisterReference((CEntity**)&field_71c);
+        target->RegisterReference(&field_71c);
 }
 
 // 0x486520
@@ -6769,7 +6768,7 @@ bool IsField4dZero(short i);                                                    
 void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2);                              // 0x57f890 vehicles inside the box removed
 void AddToBuildingSwapArray(CEntity* param_1, unsigned int param_2, int param_3);                                          // 0x4865d0
 int AddScriptSphere(int id, CVector coords, float radius);                                       // 0x488ea0 script sphere
-void JoinCarWithRoadSystem(char* v);                                                                       // 0x4314d0
+void JoinCarWithRoadSystem(CVehicle* v);                                                                   // 0x4314d0
 void WorldAdd(CEntity* e);                                                                                 // 0x57c410
 void Func_6cc5e0(char* text);                                                                              // 0x6cc5e0 big message of this text removed
 // the position of an entity: its matrix's (+0x30) or its placement's (+4)
@@ -7143,7 +7142,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
             ((CVehicle*)v)->m_vehicleFlagBytes[0] &= 0xf7;
             ((CVehicle*)v)->m_vehicleFlagBytes[3] |= 2;
             v->m_typeStatus = (char)((v->m_typeStatus & 7) | 0x20);
-            JoinCarWithRoadSystem((char*)v);
+            JoinCarWithRoadSystem((CVehicle*)v);
             if (((CVehicle*)v)->m_autoPilot.m_nCarMission != 0x39 && ((CVehicle*)v)->m_autoPilot.m_nCarMission != 0x3a)
                 ((CVehicle*)v)->m_autoPilot.m_nCarMission = 0;
             ((CVehicle*)v)->m_vehicleFlagBytes[0] &= 0xef;
@@ -7697,7 +7696,7 @@ void RemoveThisPed(CPed* ped_) {
         gPopulationCounts[0]--;
 }
 
-void JoinCarWithRoadSystem(char* v);                                   // 0x4314d0
+void JoinCarWithRoadSystem(CVehicle* v);                               // 0x4314d0
 void* GetWanderTaskByPedType(char* ped);                               // 0x69ece0
 static int TaskType_g1(CTask* t) { return ((CTask*)t)->GetTaskType(); } // vtable slot 4
 // a script ped (created by 2) handed back to the population: random-created again, its car (if it drives)
@@ -7736,7 +7735,7 @@ void CleanUpThisPed(char* ped_) {
             ((CPlane*)v)->m_minAltitude = 1000.0f;
             ((CPlane*)v)->m_maxAltitude = 1000.0f;
         } else if (v->m_nVehicleType == 0 || v->m_nVehicleType == 9) {
-            JoinCarWithRoadSystem((char*)v);
+            JoinCarWithRoadSystem(v);
             v = ped->m_pVehicle;
             if (v->m_autoPilot.m_nCarMission != 0x39 && v->m_autoPilot.m_nCarMission != 0x3a)
                 v->m_autoPilot.m_nCarMission = 1;
@@ -7778,7 +7777,7 @@ done:
 }
 
 void RemoveKeptCar(char* v);         // 0x425690
-void StopPlaybackOfVehicle(char* v); // 0x45e9c0
+void StopPlaybackOfVehicle(CVehicle* v); // 0x45e9c0
 // a script vehicle (created by 2) handed back to the traffic
 // 0x48bba0
 void CleanUpThisVehicle(char* v_) {
@@ -7788,7 +7787,7 @@ void CleanUpThisVehicle(char* v_) {
     v->m_vehicleFlagBytes[0] &= 0xf7;
     v->m_physicalFlags &= 0xffffdffb;
     RemoveKeptCar((char*)v);
-    StopPlaybackOfVehicle((char*)v);
+    StopPlaybackOfVehicle(v);
     v->SetVehicleCreatedBy(1);
 }
 
@@ -7858,7 +7857,7 @@ void ReadMissionInfo() {
     }
 }
 
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool a4, bool a5,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool a4, bool a5,
                          bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
 // a debug square (x1, y1)-(x2, y2): its corners found on the ground; the drawing is compiled out
 // 0x48bd40
@@ -7891,10 +7890,10 @@ void DrawDebugSquare(float x1, float y1, float x2, float y2) {
 void Func_48bfc0(float, float, float, float, float, float) {} // cdecl, the caller pops the six floats
 
 extern int gColPointsGuard_b0d040;             // 0xb0d040: init guard of the function static below
-extern char gColPoints_b0cac0[];               // 0xb0cac0: static col points (32 x 0x2c)
+extern CColPoint gColPoints_b0cac0[];             // 0xb0cac0: static col points (32 x 0x2c)
 void FindObjectsInRange(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies);                                                         // 0x581ea0
-int ProcessColModels_417140(const CMatrix* m1, char* cm1, const CMatrix* m2, char* cm2, char* points, char* linePoints, float* lineDists, bool split); // 0x417140
+int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 void RemovePed_62e8f0(char* ped);                                                                                                                      // 0x62e8f0
 void RemoveKeptCar(char* v);                                                                                                                           // 0x425690
 void WorldRemove(void* e);                                                                                                                         // 0x57c480
@@ -7938,7 +7937,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
             data->field_6 = 0;
         CMatrix* mo = o->GetMatrix();
         CMatrix* me = e->GetMatrix();
-        int hits = ProcessColModels_417140(me, ((char*)cm), mo, ((CEntity*)o)->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
+        int hits = ProcessColModels_417140(me, cm, mo, (CColModel*)((CEntity*)o)->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
         if (lines > 0.0f)
             data->field_6 = (char)(int)lines;
         if (hits <= 0)
@@ -8462,7 +8461,7 @@ void Func_49f490(char a0, float x1, float y1, float x2, float y2, float ax, floa
 extern int g_bd6f38;                                                                                 // 0xbd6f38 (2 running)
 extern char g_bd6f40;                                                                                // 0xbd6f40
 extern CAudioEngine gAudio_d10;                                                                      // 0x93c998
-char* Func_631570(char* veh, int a, int b, int c, int d, int e);                                     // 0x631570 (creates a driver)
+CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570 (creates a driver)
 bool IsMetric();                                                                                  // 0x54d740 language byte 0xc339bc != 0
 extern char gCheat_9e0c7a;                                                                           // 0x9e0c7a
 extern char gCheat_9e0c7b_d10;                                                                       // 0x9e0c7b
@@ -10437,7 +10436,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         case 0x561: { // create random char as driver (vehicle, param 2) -> ped handle (0x560 without the task)
             CollectParameters(2);
             CVehicle* veh = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            CPed* ped = (CPed*)Func_631570(((char*)veh), 0, -1, gScriptParams[1].iParam, 0, 0);
+            CPed* ped = Func_631570(veh, 0, -1, gScriptParams[1].iParam, 0, 0);
             ((CPed*)ped)->SetCharCreatedBy(2);
             ped->m_nPedFlags &= 0x7fffffff;
             gPopulationCounts[0]++;
@@ -10570,7 +10569,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         case 0x560: { // create random char as driver (vehicle) -> ped handle
             CollectParameters(1);
             CVehicle* veh = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            CPed* ped = (CPed*)Func_631570(((char*)veh), 1, -1, 0, 0, 0);
+            CPed* ped = Func_631570(veh, 1, -1, 0, 0, 0);
             ((CPed*)ped)->SetCharCreatedBy(2);
             ((CTaskManager*)ped->GetIntelligence()->GetTaskManager())->SetTask((CTask*)0, 3, 0);
             ped->m_nPedFlags &= 0x7fffffff;

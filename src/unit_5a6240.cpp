@@ -54,17 +54,17 @@ Interior_c::~Interior_c() {}
 
 // 0x5a6830
 int Interior_c::GetFurnitureEntity(int param_2) {
-    int iVar1;
+    FurnitureItem* iVar1;
 
-    iVar1 = (intptr_t)m_list.head;
+    iVar1 = (FurnitureItem*)m_list.head;
     while (true) {
         if (iVar1 == 0) {
             return 0;
         }
-        if (*(int*)(iVar1 + 8) == param_2) break;
-        iVar1 = *(int*)(iVar1 + 4);
+        if ((int)(intptr_t)iVar1->m_pObject == param_2) break;
+        iVar1 = (FurnitureItem*)iVar1->m_pair.next;
     }
-    return iVar1;
+    return (int)(intptr_t)iVar1;
 }
 
 // 0x5a6d90
@@ -142,24 +142,24 @@ void Interior_c::Func_5a6f00(int param_2, int param_3, int param_4) {
 
 // 0x5a6440
 int FurnitureSubGroup_c::GetRandomId(unsigned char c) {
-    char* head = (char*)m_list.head;
+    Furniture_c* head = (Furniture_c*)m_list.head;
     if (c == 0xff) {
         int n = m_list.Func_4b03d0();
         float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
         int k = (int)((float)n * t);
-        CListLink* node = m_list.GetAt(true, k);
-        return (int)*(short*)((char*)node + 0xa);
+        Furniture_c* node = (Furniture_c*)m_list.GetAt(true, k);
+        return (int)node->Id();
     }
     int total = 0;
-    for (char* node = head; node; node = (char*)((CListLink*)node)->next) {
-        if (c >= (unsigned char)node[0xe] && c <= (unsigned char)node[0xf]) total++;
+    for (Furniture_c* node = head; node; node = (Furniture_c*)node->m_pair.next) {
+        if (c >= (unsigned char)node->m_nWealthMin && c <= (unsigned char)node->m_nWealthMax) total++;
     }
     float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
     int k = (int)((float)total * t);
     int i = 0;
-    for (char* node = head; node; node = (char*)((CListLink*)node)->next) {
-        if (c >= (unsigned char)node[0xe] && c <= (unsigned char)node[0xf]) {
-            if (i == k) return *(short*)(node + 0xa);
+    for (Furniture_c* node = head; node; node = (Furniture_c*)node->m_pair.next) {
+        if (c >= (unsigned char)node->m_nWealthMin && c <= (unsigned char)node->m_nWealthMax) {
+            if (i == k) return node->Id();
             i++;
         }
     }
@@ -188,46 +188,45 @@ void Interior_c::GetRandomTile(unsigned int want, int* outX, int* outY) {
 }
 
 // 0x5a65c0
-unsigned int FurnitureGroup_c::GetFurniture(int param_2, unsigned int param_3, unsigned int param_4) {
-    int iVar1;
-    unsigned int uVar2;
+Furniture_c* FurnitureGroup_c::GetFurniture(int param_2, unsigned int param_3, unsigned int param_4) {
+    FurnitureSubGroup_c* iVar1;
+    Furniture_c* uVar2;
 
-    iVar1 = (intptr_t)m_list.head;
+    iVar1 = (FurnitureSubGroup_c*)m_list.head;
     while (true) {
         if (iVar1 == 0) {
             return 0;
         }
-        if (*(int*)(iVar1 + 8) == param_2) break;
-        iVar1 = *(int*)(iVar1 + 4);
+        if (iVar1->m_SubGroupId == param_2) break;
+        iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next;
     }
-    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->GetFurniture((short)((short)param_3), (unsigned char)((unsigned char)param_4));
+    uVar2 = iVar1->GetFurniture((short)((short)param_3), (unsigned char)((unsigned char)param_4));
     return uVar2;
 }
 
 // 0x5a6600
 unsigned int FurnitureGroup_c::GetRandomId(int param_2, unsigned int param_3) {
-    int iVar1;
+    FurnitureSubGroup_c* iVar1;
     unsigned int uVar2;
 
-    iVar1 = (intptr_t)m_list.head;
+    iVar1 = (FurnitureSubGroup_c*)m_list.head;
     while (true) {
         if (iVar1 == 0) {
             return 0xffffffff;
         }
-        if (*(int*)(iVar1 + 8) == param_2) break;
-        iVar1 = *(int*)(iVar1 + 4);
+        if (iVar1->m_SubGroupId == param_2) break;
+        iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next;
     }
-    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->GetRandomId((unsigned char)((unsigned char)param_3));
+    uVar2 = iVar1->GetRandomId((unsigned char)((unsigned char)param_3));
     return uVar2;
 }
 
 // 0x5a6670
-unsigned int FurnitureManager_c::GetFurniture(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
-    FurnitureManager_c* param_1 = this;
+Furniture_c* FurnitureManager_c::GetFurniture(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
     FurnitureSubGroup_c* iVar1;
-    unsigned int uVar2;
+    Furniture_c* uVar2;
 
-    iVar1 = (FurnitureSubGroup_c*)*(int*)((char*)param_1 + param_2 * 0xc);
+    iVar1 = (FurnitureSubGroup_c*)m_groups[param_2].m_list.head;
     while (true) {
         if (iVar1 == 0) {
             return 0;
@@ -235,7 +234,7 @@ unsigned int FurnitureManager_c::GetFurniture(int param_2, int param_3, unsigned
         if (iVar1->m_SubGroupId == param_3) break;
         iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next;
     }
-    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)((intptr_t)iVar1))->GetFurniture((short)((short)param_4), (unsigned char)((unsigned char)param_5));
+    uVar2 = iVar1->GetFurniture((short)((short)param_4), (unsigned char)((unsigned char)param_5));
     return uVar2;
 }
 
@@ -376,7 +375,7 @@ void Interior_c::CalcMatrix(CVector* translation) {
     uVar2 = this->m_pGroup->GetEntity();
     RwObject* frame = uVar2->m_rwObject;
     if (frame != 0) {
-        RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)((intptr_t)frame->parent + 0x10));
+        RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)frame->parent->modelling);
         return;
     }
     RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)frame);
@@ -450,12 +449,12 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
         local_8 = local_8 * (float)(int)-(unsigned int)iVar3->m_height;
         RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)((intptr_t)param_1 + 0x18));
         cVar2 = this->field_40c;
-        *(float*)((char*)param_1 + 0x414 + cVar2 * 0x10) = local_10;
-        iVar3 = (tEffectInterior*)((intptr_t)param_1 + 0x414 + cVar2 * 0x10);
-        *(float*)((char*)iVar3 + 4) = local_c;
-        *(float*)((char*)iVar3 + 8) = local_8;
-        *(char*)((char*)param_1 + (this->field_40c + 0x41) * 0x10) = (char)param_2;
-        *(char*)((char*)param_1 + 0x411 + this->field_40c * 0x10) = (char)param_3;
+        this->m_gotoPts[cVar2].m_pos.x = local_10;
+        CInteriorGotoPt* gp = &this->m_gotoPts[cVar2];
+        gp->m_pos.y = local_c;
+        gp->m_pos.z = local_8;
+        this->m_gotoPts[this->field_40c].m_x = (char)param_2;
+        this->m_gotoPts[this->field_40c].m_y = (char)param_3;
         if (((param_2 + 1 <= (int)(unsigned int)this->m_box->m_width) &&
              (param_3 + 1 <= (int)(unsigned int)this->m_box->m_depth)) &&
             ((cVar2 = *pcVar4, cVar2 == '\x03' || (cVar2 == '\0')))) {
@@ -513,10 +512,10 @@ int FurnitureGroup_c::Init() { return 1; }
 
 // 0x5a6530
 void FurnitureGroup_c::Exit() {
-    CListLink* iVar1;
+    FurnitureSubGroup_c* iVar1;
 
-    for (iVar1 = m_list.head; iVar1 != 0; iVar1 = iVar1->next) {
-        ((CList*)((void*)((char*)iVar1 + 0xc)))->Func_4b03c0();
+    for (iVar1 = (FurnitureSubGroup_c*)m_list.head; iVar1 != 0; iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next) {
+        iVar1->m_list.Func_4b03c0();
     }
     m_list.Func_4b03c0();
     return;
@@ -526,28 +525,28 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 
 // 0x5a6340
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-int FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char param_3) {
-    FurnitureSubGroup_c* param_1 = this;
-    int iVar1;
+Furniture_c* FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char param_3) {
+    Furniture_c* iVar1;
+    int iVar0;
     void* pvVar2;
     int iVar3;
     int iVar4;
 
     if (param_2 < 0) {
         if (param_3 == 0xffffffff) {
-            ((CList*)((void*)((char*)param_1 + 0xc)))->Func_4b03d0();
+            m_list.Func_4b03d0();
             DraftCall_00853e0c();
-            iVar1 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
-            pvVar2 = ((CList*)((void*)((char*)param_1 + 0xc)))->GetAt((bool)(true), (int)(iVar1));
-            return (intptr_t)pvVar2;
+            iVar0 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
+            pvVar2 = m_list.GetAt((bool)(true), (int)(iVar0));
+            return (Furniture_c*)pvVar2;
         }
-        for (iVar1 = (intptr_t)m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
+        for (iVar1 = (Furniture_c*)m_list.head; iVar1 != 0; iVar1 = (Furniture_c*)iVar1->m_pair.next) {
         }
         DraftCall_00853e0c();
         iVar3 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
         iVar4 = 0;
-        for (iVar1 = (intptr_t)m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
-            if ((*(unsigned char*)(iVar1 + 0xe) <= param_3) && (param_3 <= *(unsigned char*)(iVar1 + 0xf))) {
+        for (iVar1 = (Furniture_c*)m_list.head; iVar1 != 0; iVar1 = (Furniture_c*)iVar1->m_pair.next) {
+            if (((unsigned char)iVar1->m_nWealthMin <= param_3) && (param_3 <= (unsigned char)iVar1->m_nWealthMax)) {
                 if (iVar4 == iVar3) {
                     return iVar1;
                 }
@@ -555,13 +554,13 @@ int FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char param_3) {
             }
         }
     } else {
-        iVar1 = (intptr_t)m_list.head;
+        iVar1 = (Furniture_c*)m_list.head;
         if (iVar1 != 0) {
             do {
-                if (*(short*)(iVar1 + 10) == param_2) {
+                if (iVar1->Id() == param_2) {
                     return iVar1;
                 }
-                iVar1 = *(int*)(iVar1 + 4);
+                iVar1 = (Furniture_c*)iVar1->m_pair.next;
             } while (iVar1 != 0);
             return 0;
         }
@@ -579,8 +578,8 @@ void FurnitureManager_c::Exit() {
     int iVar2 = 9;
     m_freeList.Func_4b03c0();
     do {
-        for (CListLink* iVar1 = param_1->m_list.head; iVar1 != 0; iVar1 = iVar1->next) {
-            ((CList*)((char*)iVar1 + 0xc))->Func_4b03c0();
+        for (FurnitureSubGroup_c* iVar1 = (FurnitureSubGroup_c*)param_1->m_list.head; iVar1 != 0; iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next) {
+            iVar1->m_list.Func_4b03c0();
         }
         param_1->m_list.Func_4b03c0();
         param_1++;
@@ -599,23 +598,23 @@ void WorldRemove(char* e);           // 0x57c480
 // 0x5a6a60
 void Interior_c::Unfurnish() {
     CList* list = &m_list;
-    CListLink* node = list->head;
+    FurnitureItem* node = (FurnitureItem*)list->head;
     while (node) {
-        CListLink* next = node->next;
+        FurnitureItem* next = (FurnitureItem*)node->m_pair.next;
         CPlayerPed* ped = FindPlayerPed(-1);
-        char* held = 0;
-        if (ped) held = (char*)((CPed*)ped)->GetHeldEntity();
-        if (held && held == *(char**)((char*)node + 8) && (held[0x36] & 7) == 4 && (*(unsigned*)(held + 0x140) & 0x2000)) {
+        CObject* held = 0; // the held entity is an object when its type is 4
+        if (ped) held = (CObject*)((CPed*)ped)->GetHeldEntity();
+        if (held && held == node->m_pObject && (held->m_typeStatus & 7) == 4 && (held->m_objectFlags & 0x2000)) {
             gNumTempObjects++;
-            held[0x13c] = 3;                                  // m_objectType
-            *(unsigned*)(held + 0x150) = gTimeMs + 0x5f5e0ff; // m_removalTime
+            held->m_objectType = 3;
+            held->m_removalTime = gTimeMs + 0x5f5e0ff;
         } else {
-            WorldRemove(*(char**)((char*)node + 8));
-            { CEntity* e = (CEntity*)*(char**)((char*)node + 8); if (e) delete e; } // vslot 0, flag 1
+            WorldRemove((char*)node->m_pObject);
+            { CEntity* e = (CEntity*)node->m_pObject; if (e) delete e; } // vslot 0, flag 1
         }
-        *(char**)((char*)node + 8) = 0;
-        list->Remove(node);
-        g_furnitureMan.m_freeList.AddToFront(node);
+        node->m_pObject = 0;
+        list->Remove((CListLink*)node);
+        g_furnitureMan.m_freeList.AddToFront((CListLink*)node);
         node = next;
     }
 }

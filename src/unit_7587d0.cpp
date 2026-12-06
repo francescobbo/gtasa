@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "Maths.h"
 #include "AEAudioPlatform.h"
 #include "Matrix.h"
@@ -1287,7 +1288,7 @@ void Func_75ce50() {
     gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)prt, g_8a1dc8, c_8a2550, c_8a1fc8, false);
 }
 float RandomFloat(float lo, float hi); // 0x41cc40
-bool ProcessVerticalLine(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
+bool ProcessVerticalLine(CVector* p, float zStop, CColPoint* colPoint, char** hit, bool b, bool v, bool pd,
                          bool o, bool d, bool a9, int* a10); // 0x5807f0
 extern float g_bfc598;                                       // 0xbfc598
 extern float gWindScale_94d76c;                              // 0x94d76c
@@ -1348,11 +1349,11 @@ void Func_75d000() {
             pt.x = x + 0.0f;
             pt.y = 0.0f + y;
             pt.z = top;
-            char cp[0x2c];
+            CColPoint cp;
             char* hit;
-            if (!ProcessVerticalLine(&pt, -40.0f, cp, &hit, true, false, false, false, true, false, 0))
+            if (!ProcessVerticalLine(&pt, -40.0f, &cp, &hit, true, false, false, false, true, false, 0))
                 continue;
-            float z = (float)(*(float*)(cp + 8) + 0.1);
+            float z = (float)(cp.point.z + 0.1);
             for (int k = per; k > 0; k--) {
                 CVector p;
                 p.x = x;

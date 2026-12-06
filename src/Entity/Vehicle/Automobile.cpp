@@ -124,7 +124,7 @@ extern unsigned char gPlayerIndex;                              // 0xc100bc
 CVector* FindPlayerSpeed(int player);                           // 0x560d60
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);      // 0x560ce0
 float GetStatModifier(int which);                               // 0x570260
-bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7,
+bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7,
                         bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight
 void Func_41e2d0(CVehicle* v, CVector* p);                     // 0x41e2d0
 void Func_45f3e0(int a0);                                      // 0x45f3e0
@@ -137,7 +137,7 @@ void MoveSimpleBike(CVehicle* v);                              // 0x438c50
 // --- slot 22 (0x6db560): collision with another entity ---
 extern CColPoint gWheelColPoints_6db[4];                                                                                        // 0xca8088 the suspension lines' col points
 extern float g_ca82a4;                                                                                                          // 0xca82a4
-int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* lineCps, float* ratios, bool c); // 0x417140
+int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 extern unsigned short g_94a3f4;                                                                                                 // 0x94a3f4 tow arm: fully up
 extern unsigned short g_94a3f8;                                                                                                 // 0x94a3f8 tow arm: lowest while towing
 void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
@@ -1140,13 +1140,13 @@ void CAutomobile::SetupSuspensionLines() {
     if (m_modelIndex == 0x1b9) {
         col->m_boundSphereRadius = 2.0f;
         for (short i = 0; i < *(short*)data; i++)
-            *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc) = 0.3f;
+            *(float*)(*(char**)((char*)data + 8) + i * 0x14 + 0xc) = 0.3f;
     }
     if ((this->m_pHandling->m_nModelFlags & 0x40000000) && allocated) {
         float t = m_modelIndex == 0x23b ? 0.12f : 0.25f;
         float d = t - this->m_fFrontHeightAboveRoad;
         for (int i = 0; i < *(short*)data; i++) {
-            char* sp = *(char**)(data + 8) + i * 0x14;
+            char* sp = *(char**)((char*)data + 8) + i * 0x14;
             float* sz = (float*)(sp + 8);
             float* sr = (float*)(sp + 0xc);
             if (!(*sz - *sr < d))
@@ -1164,13 +1164,13 @@ void CAutomobile::SetupSuspensionLines() {
             for (int n = 1; n <= 4; n++) {
                 float b = (float)n * 0.20000000298023224;
                 float a = 1.0f - b;
-                CColLine* L = *(CColLine**)(data + 0x10);
+                CColLine* L = *(CColLine**)((char*)data + 0x10);
                 k++;
                 CColLine* o = &L[3 + k];
                 o->start.x = L[base].start.x * a + L[base + 1].start.x * b;
                 o->start.y = L[base].start.y * a + L[base + 1].start.y * b;
                 o->start.z = L[base].start.z * a + L[base + 1].start.z * b;
-                L = *(CColLine**)(data + 0x10);
+                L = *(CColLine**)((char*)data + 0x10);
                 o = &L[3 + k];
                 o->end.x = L[base].end.x * a + L[base + 1].end.x * b;
                 o->end.y = L[base].end.y * a + L[base + 1].end.y * b;
@@ -1542,7 +1542,7 @@ notBuilding:
                     rel.y = pos->y - p->y;
                     rel.z = pos->z - p->z;
                     float q = DotProduct(rel, m->right);
-                    q = q / *(float*)(GetColModel() + 0xc);
+                    q = q / ((CColModel*)GetColModel())->m_vecMax.x;
                     if (q > 0.7f || (q > 0.5f && dn < -0.5f && m_mass * g_94a410 < imp))
                         flags = 8;
                     else if (q < -0.7f || (q < -0.5f && dn > 0.5f && imp > m_mass * g_94a410))
@@ -1570,7 +1570,7 @@ notBuilding:
                     rel.y = pos->y - p->y;
                     rel.z = pos->z - p->z;
                     float q = DotProduct(rel, m->right);
-                    q = q / *(float*)(GetColModel() + 0xc);
+                    q = q / ((CColModel*)GetColModel())->m_vecMax.x;
                     bool c = this->m_vehicleFlagBytes[1] & 1;
                     if (c && q > 0.1 && m_mass * g_94a410 < imp)
                         flags = 0x40;
@@ -1886,9 +1886,9 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
         }
     }
     CMatrix* vehicleMatrix = m_matrix;
-    char* partCollision = ((char*)gModelInfos[component->m_modelIndex]->m_pColModel);
+    CColModel* partCollision = gModelInfos[component->m_modelIndex]->m_pColModel;
     CMatrix* partMatrix = component->m_matrix;
-    if (ProcessColModels_417140(partMatrix, partCollision, vehicleMatrix, GetColModel(),
+    if (ProcessColModels_417140(partMatrix, partCollision, vehicleMatrix, (CColModel*)GetColModel(),
                                 g_c2e008, 0, 0, false) > 0)
         component->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)this);
     if (m_physicalFlags & 0x20000000)
@@ -2956,8 +2956,8 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
         // towing: no spheres between the two
         savedThis = (short)data->m_nNumTriangles;
         data->m_nNumTriangles = 0;
-        savedOther = *(short*)(*(char**)(other->GetColModel() + 0x2c) + 4);
-        *(short*)(*(char**)(other->GetColModel() + 0x2c) + 4) = 0;
+        savedOther = (short)((CColModel*)other->GetColModel())->m_pColData->m_nNumTriangles;
+        ((CColModel*)other->GetColModel())->m_pColData->m_nNumTriangles = 0;
     }
     int n;
     if ((m_typeStatus & 0xf8) != 0x60) {
@@ -2965,12 +2965,12 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
             other->AllocateMatrix();
             other->m_placement.UpdateMatrix(other->m_matrix);
         }
-        n = ProcessColModels_417140(m_matrix, ((char*)col), other->m_matrix, other->GetColModel(), cps, gWheelColPoints_6db, ratios, 0);
+        n = ProcessColModels_417140(m_matrix, col, other->m_matrix, (CColModel*)other->GetColModel(), cps, gWheelColPoints_6db, ratios, 0);
     } else {
         n = 0;
     }
     if (savedOther >= 0)
-        *(short*)(*(char**)(other->GetColModel() + 0x2c) + 4) = (short)savedOther;
+        ((CColModel*)other->GetColModel())->m_pColData->m_nNumTriangles = (short)savedOther;
     if (savedThis >= 0)
         data->m_nNumTriangles = (unsigned short)savedThis;
     if (!data->field_6) {
@@ -3119,7 +3119,7 @@ void CAutomobile::ScanForCrimes() {
 }
 
 // --- 0x6ddb50: placed on the road ---
-bool ProcessVerticalLine(CVector* pos, float z, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float z, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 float GetATanOfXY(float x, float y);                                                // 0x54cbd0 (a heading from x / y)
 
@@ -3139,51 +3139,51 @@ void CAutomobile::AutomobileSetup() {
     fp.x = pos->x + front * fwd.x;
     fp.y = front * fwd.y + pos->y;
     fp.z = (m ? &m->pos : m_placement.GetPos())->z;
-    char cp[0x2c];
+    CColPoint cp;
     CEntity* hit;
     float z;
     bool found = false;
-    if (ProcessVerticalLine(&fp, fp.z + 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
-        z = *(float*)(cp + 8);
+    if (ProcessVerticalLine(&fp, fp.z + 5.0, &cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
+        z = cp.point.z;
         this->m_pEntityWeAreOn = hit;
         found = true;
         m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
         m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
     }
-    if (ProcessVerticalLine(&fp, fp.z - 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
-        if (!found || fabs(fp.z - *(float*)(cp + 8)) < fabs(fp.z - z)) {
-            z = *(float*)(cp + 8);
+    if (ProcessVerticalLine(&fp, fp.z - 5.0, &cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
+        if (!found || fabs(fp.z - cp.point.z) < fabs(fp.z - z)) {
+            z = cp.point.z;
             this->m_pEntityWeAreOn = hit;
             m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
             m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
         }
         fp.z = z;
-        this->m_FrontCollPoly.lighting = *(unsigned char*)(cp + 0x25);
+        this->m_FrontCollPoly.lighting = cp.field_24[1];
     } else if (found) {
         fp.z = z;
-        this->m_FrontCollPoly.lighting = *(unsigned char*)(cp + 0x25);
+        this->m_FrontCollPoly.lighting = cp.field_24[1];
     }
     rp.z = (m_matrix ? &m_matrix->pos : m_placement.GetPos())->z;
     found = false;
-    if (ProcessVerticalLine(&rp, rp.z + 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
-        z = *(float*)(cp + 8);
+    if (ProcessVerticalLine(&rp, rp.z + 5.0, &cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
+        z = cp.point.z;
         this->m_pEntityWeAreOn = hit;
         found = true;
         m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
         m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
     }
-    if (ProcessVerticalLine(&rp, rp.z - 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
-        if (!found || fabs(rp.z - *(float*)(cp + 8)) < fabs(rp.z - z)) {
-            z = *(float*)(cp + 8);
+    if (ProcessVerticalLine(&rp, rp.z - 5.0, &cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
+        if (!found || fabs(rp.z - cp.point.z) < fabs(rp.z - z)) {
+            z = cp.point.z;
             this->m_pEntityWeAreOn = hit;
             m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
             m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
         }
         rp.z = z;
-        this->m_RearCollPoly.lighting = *(unsigned char*)(cp + 0x25);
+        this->m_RearCollPoly.lighting = cp.field_24[1];
     } else if (found) {
         rp.z = z;
-        this->m_RearCollPoly.lighting = *(unsigned char*)(cp + 0x25);
+        this->m_RearCollPoly.lighting = cp.field_24[1];
     }
     fp.z = GetHeightAboveRoad() + fp.z;
     rp.z = this->m_fRearHeightAboveRoad + rp.z;
@@ -3412,7 +3412,7 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     this->m_nHandlingFlags = h->m_nHandlingFlags;
     if ((h->m_nHandlingFlags & 0x10000) && !(rand() & 3))
         Func_71d740((unsigned short)gModel);
-    void* fh = gHandlingMgr.Func_6f88f0((unsigned char)handlingId);
+    tFlyingHandlingData* fh = gHandlingMgr.Func_6f88f0((unsigned char)handlingId);
     this->m_fBrakeCount = 20.0f;
     this->m_GasPedalAudioRevs = 0.0f;
     this->m_fIntertiaValue1 = 0.0f;
@@ -3819,7 +3819,7 @@ void CAutomobile::ProcessControl() {
             onGround = true;
         CPhysical::ProcessControl();
         if (m_modelIndex == 0x1cc) {
-            void* fh = gHandlingMgr.Func_6f8920((short)((CVehicleModelInfo*)gModelInfos[0x1cc])->m_nHandlingId);
+            tBoatHandlingData* fh = gHandlingMgr.Func_6f8920((short)((CVehicleModelInfo*)gModelInfos[0x1cc])->m_nHandlingId);
             ((CBike*)this)->ProcessBoatControl(fh, &m_fDoomVerticalRotation, flag1c, onGround);
             if (m_physicalFlags & 0x100)
                 m_physicalFlags |= 0x8000000;
@@ -4388,8 +4388,8 @@ flagsDone:
         b.x = a.x + side.x;
         b.y = a.y + side.y;
         b.z = a.z + side.z;
-        char cp[0x2c];
-        if (!ProcessLineOfSight(pos, &b, cp, &hit, 1, 1, 1, 0, 0, 0, 0, 0) || hit == this)
+        CColPoint cp;
+        if (!ProcessLineOfSight(pos, &b, &cp, &hit, 1, 1, 1, 0, 0, 0, 0, 0) || hit == this)
             Func_41e2d0(this, &b);
     }
     bool remote = false;
@@ -4990,7 +4990,6 @@ static inline char d6c_576e90(unsigned char a0) {
     gta_missing_at(0x576e90, "draft call: object (ecx) not recovered");
     return 0;
 }
-char ProcessVerticalLine(void* pos, float dist, void* colPoint, void* hitEnt, int a, int b, int c, int d, int e, int f, int g); // 0x5807f0
 void* Multiply3x3_VM(void* out, void* v, void* m);                                                                         // 0x5b32c0
 void* d6c_5b90b0(unsigned int size);                                                                                   // 0x5b90b0
 int FindRenderableComponentAtomic(int a, int b);                                                                                                                                       // 0x6ce120
@@ -6138,16 +6137,16 @@ void CAutomobile::TankControl() {
         end.z = muzzle.z + dir.z * dist;
         d6c_7701d0(this, this->m_driver, &muzzle, &end);
         CEntity* hitEnt = 0;
-        char colPt[0x2c];
+        CColPoint colPt;
         gIgnoredEntity = (CEntity*)this;
-        ProcessLineOfSight(&muzzle, &end, colPt, &hitEnt, true, true, true, true, true, true, false, false);
+        ProcessLineOfSight(&muzzle, &end, &colPt, &hitEnt, true, true, true, true, true, true, false, false);
         gIgnoredEntity = 0;
         if (hitEnt != 0) {
-            float* hp = (float*)colPt;
+            CVector* hp = &colPt.point;
             float back = (float)0.03999999910593033;
-            end.x = hp[0] - (hp[0] - muzzle.x) * back;
-            end.y = hp[1] - (hp[1] - muzzle.y) * back;
-            end.z = hp[2] - (hp[2] - muzzle.z) * back;
+            end.x = hp->x - (hp->x - muzzle.x) * back;
+            end.y = hp->y - (hp->y - muzzle.y) * back;
+            end.z = hp->z - (hp->z - muzzle.z) * back;
         }
         AddExplosion(0, (intptr_t)FindPlayerPed(-1), 10, end.x, end.y, end.z, 0, 1, -1.0f, 0);
         CVector fireDir;
@@ -6162,15 +6161,15 @@ void CAutomobile::TankControl() {
 void CAutomobile::BlowUpCarsInPath() {
     float spd = (float)sqrt(this->m_moveSpeed[0] * this->m_moveSpeed[0] + this->m_moveSpeed[1] * this->m_moveSpeed[1] + this->m_moveSpeed[2] * this->m_moveSpeed[2]);
     if (spd > g_8a1d10 && (this->m_autoFlags & 0x20) != 0) {
-        int* ents = m_collidedEntities;
+        CEntity** ents = m_collidedEntities;
         for (int i = 0; i < (int)this->m_numCollidedEntities; ++i, ++ents) {
-            if (*ents != 0 && (*(unsigned char*)(*ents + 0x36) & 7) == 2 &&
-                *(short*)(*ents + 0x22) != 0x1b0 && (*(unsigned int*)(*ents + 0x40) & 0x20000000) == 0) {
+            if (*ents != 0 && ((*ents)->m_typeStatus & 7) == 2 &&
+                (*ents)->m_modelIndex != 0x1b0 && (((CPhysical*)*ents)->m_physicalFlags & 0x20000000) == 0) {
                 if (this == FindPlayerVehicle(-1, false)) {
                     ReportCrime(0x11, (void*)*ents, (char*)FindPlayerPed(-1));
                 }
                 typedef void(__thiscall * BlowUpFn)(void*, void*, int);
-                (*(BlowUpFn*)(*(int*)*ents + 0xa4))((void*)*ents, this, 0);
+                (*(BlowUpFn*)(*(intptr_t*)*ents + 0xa4))((void*)*ents, this, 0);
             }
         }
     }
@@ -6273,11 +6272,11 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
     }
     float waterZ = d6c_8a2478;
     float* pos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
-    char colPt[0x2c];
-    void* hitEnt = 0;
-    ProcessVerticalLine(pos, d6c_8a2478, colPt, &hitEnt, 1, 0, 0, 0, 0, 0, 0);
-    float groundZ = *(float*)(colPt + 8);
-    char isSand = d6c_576e90(*(unsigned char*)(colPt + 0x23));
+    CColPoint colPt;
+    CEntity* hitEnt = 0;
+    ProcessVerticalLine((CVector*)pos, d6c_8a2478, &colPt, &hitEnt, 1, 0, 0, 0, 0, 0, 0);
+    float groundZ = colPt.point.z;
+    char isSand = d6c_576e90(colPt.surfaceB);
     bool overWater = false;
     pos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
     if (GetWaterLevel(pos[0], pos[1], pos[2], &waterZ, 0, 0) != 0 && groundZ < waterZ) {

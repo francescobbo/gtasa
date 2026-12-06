@@ -11,10 +11,10 @@ public:
     CVector normal;                                   // +0x10
     float field_1c;                                   // +0x1c
     unsigned char surfaceA;                           // +0x20 surface type of this side (name from behaviour)
-    unsigned char field_21;                           // +0x21
-    unsigned char field_22;                           // +0x22
+    unsigned char field_21;                           // +0x21 piece type of side A (gta-reversed m_nPieceTypeA; the ped code reads it as the body part). 0x40ff50 copies +0x20/+0x21 and +0x23/+0x24 as 16-bit pairs: surface + piece of one CColSphere/CColBox/CColTriangle (CColSurface)
+    unsigned char field_22;                           // +0x22 lighting of side A (gta-reversed m_nLightingA)
     unsigned char surfaceB;                           // +0x23 surface type of the other side (name from behaviour)
-    unsigned char field_24[4];                        // +0x24
+    unsigned char field_24[4];                        // +0x24 [0] piece type of side B (m_nPieceTypeB), [1] lighting of side B (m_nLightingB: read by 0x5b5f80 users), [2..3] unused (gta-reversed _align0x26)
     float field_28;                                   // +0x28 depth (0x5547c0, name from behaviour pending)
     char* Func_410400();                              // 0x410400 address of normal (+0x10)
     void Func_410480(char v);                         // 0x410480 sets surfaceA (+0x20)

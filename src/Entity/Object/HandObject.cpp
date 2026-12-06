@@ -3,6 +3,7 @@
 #include "BaseModelInfo.h"
 #include "TxdPool.h"
 #include "HandObject.h"
+#include "RpAtomic.h"
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                 // 0x761890
 float* RpHAnimHierarchyGetMatrixArray(void* hierarchy);           // 0x7f9920
@@ -58,7 +59,7 @@ void CHandObject::PreRender() {
     }
     m_fContactSurfaceBrightness = m_ped->m_fContactSurfaceBrightness;
     if (m_rwObject) {
-        float* frameMatrix = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+        float* frameMatrix = m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(frameMatrix);
         else
@@ -70,9 +71,9 @@ void CHandObject::PreRender() {
 
 // 0x5b5d30
 void CHandObject::Render() {
-    char* atomic = (char*)GetFirstAtomic(m_rwObject);
-    char* geometry = *(char**)(atomic + 0x18);
-    RpMaterialSetTexture_7823b0(**(void***)(geometry + 0x20), m_texture);
+    RpAtomic* atomic = (RpAtomic*)GetFirstAtomic(m_rwObject);
+    RpGeometry* geometry = atomic->geometry;
+    RpMaterialSetTexture_7823b0(geometry->matList.materials[0], m_texture);
     CObject::Render();
 }
 

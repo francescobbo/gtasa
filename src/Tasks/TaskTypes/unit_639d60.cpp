@@ -3,6 +3,7 @@
 #include "Task.h"
 #include "Timer.h"
 #include "EventGroup.h"
+#include "PedIntelligence.h"
 #include "StreamingInfo_407.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -486,8 +487,8 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
     if (!hier || !(intptr_t)hier->seqs)
         return true;
     if ((c & 2) && (!(this->m_animFlags & 8) || (this->m_animFlags & 2))) {
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->RemoveInvalidEvents(true);
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Compact();
+        ped->m_intelligence->GetEventGroup()->RemoveInvalidEvents(true);
+        ped->m_intelligence->GetEventGroup()->Compact();
     }
     if (this->m_Timer.set && this->m_Timer.IsOutOfTime()) {
         if (!(this->m_animFlags & 8)) {
@@ -519,19 +520,21 @@ void CTaskSimpleRunAnim::Func_63a020(CPed* ped) {
 }
 
 // 0x63a180
-void Func_63a180(int param_1, int param_2) {
+void Func_63a180(void* assoc, void* data) {
+    CAnimBlendAssociation* param_1 = (CAnimBlendAssociation*)assoc;
+    CTaskSimpleRunNamedAnim* param_2 = (CTaskSimpleRunNamedAnim*)data; // the finish callback's data: the task (0x63b300 passes this)
     int iVar1;
 
-    iVar1 = (intptr_t)((CAnimBlendAssociation*)(param_1))->GetNode(0);
-    ((CAnimBlendNode*)(iVar1))->GetCurrentTranslation((float*)((float*)(param_2 + 0x50)), (float)(0.0));
-    *(unsigned char*)(param_2 + 0xc) = *(unsigned char*)(param_2 + 0xc) | 0x40;
-    *(unsigned short*)(param_1 + 0x2e) = *(unsigned short*)(param_1 + 0x2e) | 0x2000;
-    if (((*(unsigned char*)(param_1 + 0x2e) >> 3 & 1) == 0) && (*(int*)(param_1 + 0x30) != 2)) {
-        ((CAnimBlendAssociation*)(param_1))->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_639f60, (void*)(intptr_t)param_2);
+    iVar1 = (intptr_t)param_1->GetNode(0);
+    ((CAnimBlendNode*)(iVar1))->GetCurrentTranslation((float*)&param_2->m_vecOffsetAtEnd, (float)(0.0));
+    param_2->field_c = param_2->field_c | 0x40;
+    param_1->flags = param_1->flags | 0x2000;
+    if ((((unsigned char)param_1->flags >> 3 & 1) == 0) && (param_1->callback != 2)) {
+        param_1->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_639f60, param_2);
         return;
     }
-    *(unsigned char*)(param_2 + 0xc) = *(unsigned char*)(param_2 + 0xc) | 1;
-    *(unsigned int*)(param_2 + 8) = 0;
+    param_2->field_c = param_2->field_c | 1;
+    param_2->m_pAnim = 0;
     return;
 }
 

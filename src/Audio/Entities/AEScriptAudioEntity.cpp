@@ -793,7 +793,7 @@ void CAEScriptAudioEntity::AttachMissionAudioToPhysical(unsigned char slot, void
     v.y = g_8a2478;
     v.z = g_8a2478;
     m_aMissionAudioSlots[slot].m_Position = v;
-    m_aMissionAudioSlots[slot].m_Entity = entity;
+    m_aMissionAudioSlots[slot].m_Entity = (CEntity*)entity;
 }
 
 // resets the 4 sounds (bank slots 0x1a..0x1d) and the entity
@@ -854,10 +854,10 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(int slot) {
         }
     }
     float x, y, z;
-    char* e = (char*)t->m_Entity;
+    CEntity* e = t->m_Entity;
     if (e) {
-        char* m = *(char**)(e + 0x14);
-        float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
+        CMatrix* m = e->m_matrix;
+        float* p = m ? (float*)&m->pos : (float*)&e->m_placement;
         x = p[0];
         y = p[1];
         z = p[2];
@@ -888,10 +888,10 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(int slot) {
 // the slot's position: its entity's, else its own unless unset (-1000) or zero
 // 0x4f7e70
 void* CAEScriptAudioEntity::GetMissionAudioPosition(unsigned char slot) {
-    char* e = (char*)m_aMissionAudioSlots[slot].m_Entity;
+    CEntity* e = m_aMissionAudioSlots[slot].m_Entity;
     if (e) {
-        char* m = *(char**)(e + 0x14);
-        return m ? (float*)(m + 0x30) : (float*)(e + 4);
+        CMatrix* m = e->m_matrix;
+        return m ? (float*)&m->pos : (float*)&e->m_placement;
     }
     float* p = &m_aMissionAudioSlots[slot].m_Position.x;
     if (p[0] == g_8a8d20 && p[1] == g_8a8d20 && p[2] == g_8a8d20)
@@ -912,9 +912,9 @@ void CAEScriptAudioEntity::Func_4f7f30(int bank, int sfx, int a2, unsigned short
     float vol = (float)gFrontendVolumes[event] + a6;
     float x, y, z;
     if (entity) {
-        char* e = (char*)entity;
-        char* m = *(char**)(e + 0x14);
-        float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
+        CEntity* e = (CEntity*)entity;
+        CMatrix* m = e->m_matrix;
+        float* p = m ? (float*)&m->pos : (float*)&e->m_placement;
         x = p[0];
         y = p[1];
         z = p[2];
@@ -964,10 +964,10 @@ void CAEScriptAudioEntity::PlayMissionBankSound(int ev, float* pos, int a2, int 
     int id = (unsigned short)ev;
     float vol = (float)gFrontendVolumes[id] + a6;
     float x, y, z;
-    char* e = (char*)a2;
+    CEntity* e = (CEntity*)a2;
     if (e) {
-        char* m = *(char**)(e + 0x14);
-        float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
+        CMatrix* m = e->m_matrix;
+        float* p = m ? (float*)&m->pos : (float*)&e->m_placement;
         x = p[0];
         y = p[1];
         z = p[2];
@@ -1041,10 +1041,10 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                 t->m_Sound = 0;
                 return;
             }
-            char* e = (char*)t->m_Entity;
+            CEntity* e = t->m_Entity;
             if (e) {
-                char* m = *(char**)(e + 0x14);
-                float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
+                CMatrix* m = e->m_matrix;
+                float* p = m ? (float*)&m->pos : (float*)&e->m_placement;
                 s->SetPosition(p[0], p[1], p[2]);
             }
             continue;

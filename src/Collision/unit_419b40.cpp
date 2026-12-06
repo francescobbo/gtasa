@@ -37,7 +37,7 @@ void* ColPluginDestructCB(void* obj, int, int) { return obj; }
 // 0x419b60
 void* ColPluginCopy(void* obj, int, int) { return obj; }
 
-extern char* gColPluginModelInfo_419;                                                // 0x9e0548
+extern CBaseModelInfo* gColPluginModelInfo_419;                                             // 0x9e0548
 void Func_7786f0();                                                                  // 0x7786f0
 void Func_778700();                                                                  // 0x778700
 int RwStreamRead(void* s, void* buf, int len);                                       // 0x8211e0
@@ -58,8 +58,8 @@ void* ReadColPlugin(void* s, int len) {
         default: LoadCollisionModel(gColPluginBuf.bytes, col, 0); break;
     }
     col->MakeMultipleAlloc();
-    ((CBaseModelInfo*)gColPluginModelInfo_419)->SetColModel(col, true);
-    *(unsigned short*)(gColPluginModelInfo_419 + 0x12) |= 0x800;
+    gColPluginModelInfo_419->SetColModel(col, true);
+    gColPluginModelInfo_419->m_nFlags |= 0x800;
     Func_778700();
     return s;
 }
@@ -79,7 +79,7 @@ bool Func_419d00() {
 // 0x24 with disks), lines (0x1c), vertices (6 bytes, padded to 4) and triangles (8).
 void ColDataFreePlanes(void* data); // 0x414ab0
 // 0x419d40
-void SetColModelInfo(CClumpModelInfo* mi) { gColPluginModelInfo_419 = (char*)mi; }
+void SetColModelInfo(CClumpModelInfo* mi) { gColPluginModelInfo_419 = (CBaseModelInfo*)mi; }
 
 // 0x419d90
 CColData::CColData() {
@@ -310,7 +310,7 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
     m_pColData->field_6 = (unsigned char)lines;
     m_pColData->m_nNumBoxes = (short)boxes;
     m_pColData->m_nNumTriangles = (short)tris;
-    m_pColData->m_pSpheres = (CColSphere*)((char*)base + 0x30);
+    m_pColData->m_pSpheres = (CColSphere*)(base + 1); // the spheres follow the 0x30-byte header
     if (lines) {
         m_pColData->field_10 = (char*)base + o;
         o += disks ? lines * 36 : lines * 32;

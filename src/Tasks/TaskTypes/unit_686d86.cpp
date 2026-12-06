@@ -5,6 +5,7 @@
 #include "PlayerInfo.h"
 #include "PlayerPed.h"
 #include "PedGroup.h"
+#include "Vehicle.h"
 #include <stdlib.h>
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern CPlayerInfo gPlayers[];     // 0xc100d0 player infos (the ped at +0)
@@ -72,7 +73,7 @@ bool Func_686ed0() {
     CPed* ped = gPlayers[gPlayerIndex].m_ped;
     CVehicle* veh = ped->m_pVehicle;
     if ((ped->m_nPedFlags & 0x100) && veh) {
-        float sx = *(float*)((char*)veh + 0x44), sy = *(float*)((char*)veh + 0x48), sz = *(float*)((char*)veh + 0x4c);
+        float sx = veh->m_vecMoveSpeed.x, sy = veh->m_vecMoveSpeed.y, sz = veh->m_vecMoveSpeed.z;
         float s2 = sy * sy + sx * sx + sz * sz;
         if (s2 > g_8add80)
             return false;
@@ -115,25 +116,25 @@ CPed* Func_687150(CPed* ped, CPedGroup* g) {
 }
 
 // 0x687090
-void Func_687090(int param_1, int param_2) {
+void Func_687090(CPed* param_1, CPed* param_2) {
     int iVar1;
     void* pvVar2;
 
-    if ((((param_1 != 0) && (param_2 != 0)) && (6 < *(int*)(param_1 + 0x598))) &&
-        ((*(int*)(param_1 + 0x598) < 0x11 &&
-          (((6 < *(int*)(param_2 + 0x598) && (*(int*)(param_2 + 0x598) < 0x11)) ||
+    if ((((param_1 != 0) && (param_2 != 0)) && (6 < param_1->m_pedType)) &&
+        ((param_1->m_pedType < 0x11 &&
+          (((6 < param_2->m_pedType && (param_2->m_pedType < 0x11)) ||
             (pvVar2 = FindPlayerPed(0),(void*)param_2 == pvVar2)))))) {
-        iVar1 = *(int*)(param_2 + 0x598);
+        iVar1 = param_2->m_pedType;
         if (iVar1 == 7) {
-            ((CPed*)((void*)param_1))->Say((short)(0x11), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            param_1->Say((short)(0x11), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
             return;
         }
         if (iVar1 == 9) {
-            ((CPed*)((void*)param_1))->Say((short)(0x12), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            param_1->Say((short)(0x12), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
             return;
         }
         if (iVar1 == 0xe) {
-            ((CPed*)((void*)param_1))->Say((short)(0x13), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            param_1->Say((short)(0x13), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
         }
     }
     return;

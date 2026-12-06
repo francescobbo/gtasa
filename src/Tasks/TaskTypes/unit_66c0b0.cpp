@@ -1273,7 +1273,7 @@ void CTaskSimpleCarGetOut::GetAnimIds_66c3f0(int* group, int* anim) {
     CVehicle* veh = (CVehicle*)m_veh;
     if (veh->m_nVehicleType == 0) {
         CUpsideDownCarCheck check;
-        field_10 = check.IsCarUpsideDown((char*)veh) != 0;
+        field_10 = check.IsCarUpsideDown(veh) != 0;
     }
     if (field_10) {
         if (m_door == 10 || m_door == 11) {

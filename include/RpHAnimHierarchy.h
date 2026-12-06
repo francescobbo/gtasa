@@ -8,6 +8,13 @@ struct RpHAnimNodeInfo {
     int flags;     // +0x8
     void* pFrame;  // +0xc RwFrame
 };
+struct RtAnimInterpolator { // RW SDK; only what the game reads
+    void* pCurrentAnim;           // +0x0 RtAnimAnimation*, destroyed by 0x762330
+    char pad_4[0x24 - 0x4];
+    int maxInterpKeyFrameSize;    // +0x24 bytes per interpolated key frame (0x4e0cb0 indexes the frames with it)
+    char pad_28[0x4c - 0x28];
+    char interpKeyFrames[1];      // +0x4c the interpolated key frames start here (RW allocates them behind the struct)
+};
 struct RpHAnimHierarchy {
     unsigned flags;               // +0x0
     int numNodes;                 // +0x4
@@ -17,6 +24,6 @@ struct RpHAnimHierarchy {
     void* parentFrame;            // +0x14
     void* parentHierarchy;        // +0x18
     int rootParentOffset;         // +0x1c
-    void** currentAnim;           // +0x20 RtAnimInterpolator*: its first member (the current animation) is destroyed by 0x762330
+    RtAnimInterpolator* currentAnim; // +0x20
 };
 typedef char RpHAnimNodeInfo_size_check[sizeof(RpHAnimNodeInfo) == 0x10 || sizeof(void*) != 4 ? 1 : -1];

@@ -282,7 +282,7 @@ extern CIdList gAppropriateCars;            // 0xc9bd50
 int GetZoneInfo(CVector* p, int a);         // 0x585e90
 void RequestModel_408b00(int id, int flags);       // 0x408b00
 bool IsBoatModel(int model);                // 0x4cfad0
-bool ProcessVerticalLine(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
+bool ProcessVerticalLine(CVector* p, float zStop, CColPoint* colPoint, char** hit, bool b, bool v, bool pd,
                          bool o, bool d, bool a9, int* a10); // 0x5807f0
 void* VehicleNew(unsigned size);                             // 0x71d270
 float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
@@ -290,7 +290,7 @@ extern char* gPathNodes[];                                           // 0x9e7294
 extern unsigned* gPathLinks[];                                   // 0x9e74d4
 void WorldAdd(char* e);                                               // 0x57c410
 void SetUpCarOccupants(char* veh, int a, int b, int c, int d, int e); // 0x422980
-char* AddPed(int type, int model, CVector* p, int a);                 // 0x6301e0
+CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
 extern unsigned gStaticGuard_cac900;        // 0xcac900
 extern CVector gStaticOffs_cac8f4;          // 0xcac8f4
 int RandomRange(int lo, int hi);            // 0x407320
@@ -368,11 +368,11 @@ void CCarGenerator::DoInternalProcessing() {
         pt.x = field_4 * 0.125;
         pt.y = field_6 * 0.125;
         pt.z = top <= -100.0 ? 1000.0f : (float)(top + 1.0);
-        char cp[0x2c];
+        CColPoint cp;
         char* hit;
-        if (!ProcessVerticalLine(&pt, -1000.0f, cp, &hit, true, false, false, false, false, false, 0))
+        if (!ProcessVerticalLine(&pt, -1000.0f, &cp, &hit, true, false, false, false, false, false, 0))
             return;
-        z = *(float*)(cp + 8);
+        z = cp.point.z;
         char name[12];
         gSpecialPlateHandler.Find(this - gCarGenerators, name);
         if (name[0] && ((CVehicleModelInfo*)gModelInfos[mi])->m_pPlateMaterial)
@@ -412,7 +412,7 @@ void CCarGenerator::DoInternalProcessing() {
         ((CVehicle*)v)->GetDistanceFromCentreOfMassToBase();
         v[0x4a8] &= 0xe7;
         v[0x428] &= 0xbf;
-        ((CVehicle*)v)->SetCollisionLighting(cp[0x25]);
+        ((CVehicle*)v)->SetCollisionLighting(cp.field_24[1]);
     }
     CVehicle* vh = (CVehicle*)v; // typed view (v is assigned per vehicle subclass above)
     (*(void(__thiscall**)(void*, int))(*(char**)((char*)vh) + 0x10))(((char*)vh), 0);
@@ -465,7 +465,7 @@ void CCarGenerator::DoInternalProcessing() {
         at.y = p->y - r.y;
         at.z = p->z - r.z;
         at.x = p->x - r.x;
-        char* ped = AddPed(4, 0xa8, &at, 0);
+        CPed* ped = AddPed(4, 0xa8, &at, 0);
         if (ped) {
             if (!(gStaticGuard_cac900 & 1)) {
                 gStaticGuard_cac900 |= 1;
@@ -473,7 +473,7 @@ void CCarGenerator::DoInternalProcessing() {
                 gStaticOffs_cac8f4.y = 0.0f;
                 gStaticOffs_cac8f4.z = 0.6f;
             }
-            ((CPed*)ped)->Func_6040f0((CEntity*)((char*)vh), gStaticOffs_cac8f4, 3, 0.0f, 0);
+            ped->Func_6040f0((CEntity*)((char*)vh), gStaticOffs_cac8f4, 3, 0.0f, 0);
             gBrains.CheckIfNewEntityNeedsScript(ped, 0, 0);
         }
     }
@@ -967,41 +967,39 @@ done:
     car->m_transmissionData.InitGears();
 }
 
-// boat angles, degrees to radians (0x14, 0x2c, 0x30 as sines)
+// bike angles, degrees to radians (max lean, full anim lean, wheelie and stoppie angles as sines)
 // 0x6f87e0
 // inverse of 0x6f8860; only ret 4 + no ecx use is known, so the owner class is a guess (same unit and record)
-void CHandlingMgr::Func_6f87e0(void* p) {
-    tBoatHandlingData* boat = (tBoatHandlingData*)p;
-    boat->field_14 = asin(boat->field_14) * 180.0 / PI;
-    boat->field_18 = 180.0 * boat->field_18 / PI;
-    boat->field_2c = asin(boat->field_2c) * 180.0 / PI;
-    boat->field_30 = asin(boat->field_30) * 180.0 / PI;
+void CHandlingMgr::Func_6f87e0(tBikeHandlingData* bike) {
+    bike->m_fMaxLean = asin(bike->m_fMaxLean) * 180.0 / PI;
+    bike->m_fFullAnimLean = 180.0 * bike->m_fFullAnimLean / PI;
+    bike->m_fWheelieAng = asin(bike->m_fWheelieAng) * 180.0 / PI;
+    bike->m_fStoppieAng = asin(bike->m_fStoppieAng) * 180.0 / PI;
 }
 
 // 0x6f8860
-void CHandlingMgr::Func_6f8860(void* p) {
-    tBoatHandlingData* boat = (tBoatHandlingData*)p;
-    boat->field_14 = sinf((float)(boat->field_14 * PI / 180.0));
-    boat->field_18 = (float)(boat->field_18 * PI / 180.0);
-    boat->field_2c = sinf((float)(boat->field_2c * PI / 180.0));
-    boat->field_30 = sinf((float)(boat->field_30 * PI / 180.0));
+void CHandlingMgr::Func_6f8860(tBikeHandlingData* bike) {
+    bike->m_fMaxLean = sinf((float)(bike->m_fMaxLean * PI / 180.0));
+    bike->m_fFullAnimLean = (float)(bike->m_fFullAnimLean * PI / 180.0);
+    bike->m_fWheelieAng = sinf((float)(bike->m_fWheelieAng * PI / 180.0));
+    bike->m_fStoppieAng = sinf((float)(bike->m_fStoppieAng * PI / 180.0));
 }
 
-// bike handling entry for a vehicle index (0xba..0xd1), else the first entry
+// flying handling entry for a vehicle id (0xba..0xd1), else the first entry
 // 0x6f88f0
-void* CHandlingMgr::Func_6f88f0(unsigned char i) {
+tFlyingHandlingData* CHandlingMgr::Func_6f88f0(unsigned char i) {
     if ((unsigned char)(i + 0x46) <= 0x17)
-        return (char*)this + 0x7b24 + i * 0x58;
-    return (char*)this + 0xbb14;
+        return &m_aFlyingHandling[i - 0xba];
+    return &m_aFlyingHandling[0];
 }
 
-// flying handling entry for a vehicle index (0xaf..0xba), else the default entry
+// boat handling entry for a vehicle id (0xaf..0xba), else the first entry
 // 0x6f8920
-void* CHandlingMgr::Func_6f8920(int index) {
+tBoatHandlingData* CHandlingMgr::Func_6f8920(int index) {
     unsigned char i = (unsigned char)index;
     if ((unsigned char)(i + 0x51) <= 0xb)
-        return (char*)this + 0x9a50 + i * 0x3c;
-    return (char*)this + 0xc354;
+        return &m_aBoatHandling[i - 0xaf];
+    return &m_aBoatHandling[0];
 }
 
 // 0x6f89f0

@@ -1,13 +1,16 @@
 // Unit 0x66b9cd–0x66ba00: reconstructed game code.
 
+#include "tasks/TaskSimpleClasses.h"
+#include "AnimBlendAssoc.h"
 extern float gDraft_8a2478; // 0x8a2478
 
 // 0x66b9d0
-void ShuffleAnimFinished(unsigned int param_1, int param_2) {
-    if (*(int*)(param_2 + 0xc) != 0) {
-        *(unsigned int*)(*(int*)(param_2 + 0xc) + 0x1c) = -1e+03f;
+void ShuffleAnimFinished(void* param_1, void* task) {
+    CTaskSimpleCarShuffle* param_2 = (CTaskSimpleCarShuffle*)task; // the finish callback's data: the shuffle task (its flag +0x8, anim +0xc)
+    if (param_2->m_Anim != 0) {
+        param_2->m_Anim->blendDelta = gDraft_8a2478;
     }
-    *(unsigned char*)(param_2 + 8) = 1;
-    *(unsigned int*)(param_2 + 0xc) = 0;
+    param_2->m_Anim = 0;
+    param_2->m_IsFinished = 1;
     return;
 }

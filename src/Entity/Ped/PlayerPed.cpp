@@ -24,6 +24,7 @@
 #include "AnimManager.h"
 #include "AnimBlendAssocGroup.h"
 #include "PlayerInfo.h"
+#include "Vehicle.h"
 #include "Clothes.h"
 #include "PedModelInfo.h"
 #include "AnimBlendHierarchy.h"
@@ -56,10 +57,10 @@ void Func_626020(int a0) {
     if (!ped)
         return;
     CVehicle* t = ped->m_pVehicle;
-    if (t && *(int*)((char*)t + 0x460) == (intptr_t)(char*)ped) {
-        *(unsigned char*)((char*)t + 0x36) = (*(unsigned char*)((char*)t + 0x36) & 7) | 0x18;
-        *(float*)((char*)ped->m_pVehicle + 0x49c) = 0.0f;
-        *(float*)((char*)ped->m_pVehicle + 0x4a0) = g_8a2564;
+    if (t && t->m_driver == (CPed*)ped) {
+        t->m_typeStatus = (t->m_typeStatus & 7) | 0x18;
+        ped->m_pVehicle->m_gasPedal = 0.0f;
+        ped->m_pVehicle->m_brakePedal = g_8a2564;
     }
     WorldRemove((intptr_t)*slot);
     CPlayerPed* obj = *slot;
@@ -103,7 +104,7 @@ bool CPed::Func_626110() {
         return false;
     if (!IsAlive())
         return false;
-    return ((CEventGroup*)(((char*)m_intelligence) + 0x68))->GetEventOfType(0x20) == 0;
+    return m_intelligence->GetEventGroup()->GetEventOfType(0x20) == 0;
 }
 
 // 0x6261a0
@@ -273,7 +274,7 @@ skip48:
 void CPed::ClearWeaponTarget() {
     if (!m_pedType || m_pedType == 1) {
         if (field_71c) {
-            ((CEntity*)(intptr_t)field_71c)->CleanUpOldReference((CEntity**)&field_71c); // field_71c is int in Ped.h
+            field_71c->CleanUpOldReference(&field_71c);
         }
         field_71c = 0;
         gCamera.ClearPlayerWeaponMode();
@@ -622,12 +623,13 @@ void CPlayerPed::ResetPlayerBreath() {
 }
 
 // 0x6269c0
-unsigned int Func_6269c0(int param_1) {
-    int iVar1;
+unsigned int Func_6269c0(CEntity* e) {
+    CPed* param_1 = (CPed*)e;
+    CVehicle* iVar1;
 
-    if (((*(unsigned int*)(param_1 + 0x46c) & 0x100) != 0) &&
-        ((iVar1 = *(int*)(param_1 + 0x58c), iVar1 == 0 ||
-                                                ((*(int*)(iVar1 + 0x590) != 9 && ((*(unsigned char*)(iVar1 + 0x42d) & 4) == 0)))))) {
+    if (((param_1->m_nPedFlags & 0x100) != 0) &&
+        ((iVar1 = param_1->m_pVehicle, iVar1 == 0 ||
+                                                ((iVar1->m_nVehicleType != 9 && ((iVar1->m_vehicleLowerFlagBytes[1] & 4) == 0)))))) {
         return 0;
     }
     return 1;

@@ -28,6 +28,7 @@
 #include "DriveTarget.h"
 #include <new>
 #include "Timer.h"
+#include "ColPoint.h"
 #include "DataGlobalsC.h"
 void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0 first anim association with the flags
 void* NextAssocWithFlag(void* assoc, int flags);  // 0x4e0a00 next one
@@ -35,7 +36,7 @@ extern float g_8a2478;                            // 0x8a2478
 unsigned GetPedTypeBit(int pedType);              // 0x6251d0
 extern float g_8a24d4;                                            // 0x8a24d4
 extern float g_8a2444;                // 0x8a2444
-bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, CEntity** hit, bool b1, bool b2, bool b3,
+bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** hit, bool b1, bool b2, bool b3,
                         bool b4, bool b5, bool b6, bool b7, bool b8); // 0x584a90 line of sight
 
 // 0x674a40
@@ -852,7 +853,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
 bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, bool d, bool a9, bool a10); // 0x583820 line of sight
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
                      bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
-bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
 // the door can be used: clear line from the seat to (just past) the door, no entity in a 0.35 m sphere at
 // the door (except the vehicle's +0xfc one, or model 0x260 for vehicle 0x241), and ground under the door;
@@ -860,8 +861,8 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hi
 // 0x676ba0
 bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     CVehicle* v = (CVehicle*)(char*)veh;
-    char colPoint[0x2c];
-    ((float*)colPoint)[0] = ((float*)colPoint)[1] = ((float*)colPoint)[2] = 0.0f;
+    CColPoint colPoint;
+    colPoint.point.x = colPoint.point.y = colPoint.point.z = 0.0f;
     CEntity* hit = 0;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[veh->m_modelIndex];
     CVector* seats = mi->m_pVehicleStruct->m_avDummyPos;
@@ -923,8 +924,8 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     CEntity* e = TestSphereAgainstWorld(doorPos, 0.35f, (CEntity*)veh, notTrain, true, false, true, false, false);
     if (e && !(e->m_modelIndex == 0x260 && veh->m_modelIndex == 0x241) && e != (veh->m_attachedTo))
         return false;
-    bool r = ProcessVerticalLine(&doorPos, 1000.0f, colPoint, &hit, true, false, false, true, false, false, 0);
-    float up = ((float*)colPoint)[2]; // ground above (colPoint.z, 0 when nothing was hit)
+    bool r = ProcessVerticalLine(&doorPos, 1000.0f, &colPoint, &hit, true, false, false, true, false, false, 0);
+    float up = colPoint.point.z; // ground above (colPoint.z, 0 when nothing was hit)
     if (r && doorPos.z < up && !(doorPos.z + 0.6 <= up))
         return false;
     float down;
@@ -932,8 +933,8 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     if (veh->m_nVehicleType == 5 || model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1)
         down = (float)(up - 1.0);
     else {
-        bool r2 = ProcessVerticalLine(&doorPos, -1000.0f, colPoint, &hit, true, false, false, true, false, false, 0);
-        down = ((float*)colPoint)[2];
+        bool r2 = ProcessVerticalLine(&doorPos, -1000.0f, &colPoint, &hit, true, false, false, true, false, false, 0);
+        down = colPoint.point.z;
         if (!r2)
             return false;
     }
@@ -955,9 +956,9 @@ bool Func_677030(CVehicle* veh) {
     end.x = pos->x + d.x;
     end.y = pos->y + d.y;
     end.z = pos->z + d.z;
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* hit = 0;
-    if (ProcessLineOfSight(&end, pos, colPoint, &hit, 1, 1, 0, 0, 0, 1, 1, 0) && hit != veh)
+    if (ProcessLineOfSight(&end, pos, &colPoint, &hit, 1, 1, 0, 0, 0, 1, 1, 0) && hit != veh)
         return false;
     return true;
 }
@@ -989,7 +990,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     char st = ((char*)v)[0x4a4];
     if (st != 1 && st != 3 && (CVehicle*)ped->m_pVehicle != veh)
         return false;
-    if (CUpsideDownCarCheck::IsCarUpsideDown((char*)veh) || !veh->Func_70f710() || veh->IsLawEnforcementVehicle())
+    if (CUpsideDownCarCheck::IsCarUpsideDown(veh) || !veh->Func_70f710() || veh->IsLawEnforcementVehicle())
         return false;
     CPed* drv = veh->m_driver;
     if (drv) {
@@ -1692,7 +1693,7 @@ unsigned char Func_6771e0(int param_1, CVehicle* param_2, float* param_3, unsign
 LAB_006773f4:
     if ('\x02' < ((CVehicleModelInfo*)gModelInfos[param_2->m_modelIndex])->m_nNumDoors) {
         if (((((param_2->m_pHandling->m_nModelFlags & 0x8000) == 0) ||
-              ((param_2->m_nVehicleType == 0 && (*(int*)(param_2 + 0x674) != 0)))) &&
+              ((param_2->m_nVehicleType == 0 && (*(int*)((char*)param_2 + 0x674) != 0)))) &&
              ((param_5 == '\0' || (param_2->m_passengers[1] == 0)))) &&
             (((param_6 == '\0' || ((param_2->m_nGettingInFlags & 2) == 0)) &&
               ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(0xb), (CVector*)((void*)0x0)), bVar2)))))) {
@@ -1715,7 +1716,7 @@ LAB_006773f4:
             local_c = local_34 - *(float*)(iVar4 + 4);
         }
         if ((((param_2->m_pHandling->m_nModelFlags & 0x8000) == 0) ||
-             ((param_2->m_nVehicleType == 0 && (*(int*)(param_2 + 0x66c) != 0)))) &&
+             ((param_2->m_nVehicleType == 0 && (*(int*)((char*)param_2 + 0x66c) != 0)))) &&
             (((param_5 == '\0' || (param_2->m_passengers[2] == 0)) &&
               (((param_6 == '\0' || ((param_2->m_nGettingInFlags & 8) == 0)) &&
                 ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(9), (CVector*)((void*)0x0)), bVar2)))))))) {

@@ -5,6 +5,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "DamageCalc.h"
+#include "Fire.h"
 #include "Common.h"
 
 extern double g_8a1d70; // 0x8a1d70
@@ -22,7 +23,7 @@ int CTaskComplexOnFire::GetTaskType() { return 250; }
 void Func_655800(CPed* ped, float* out) {
     if (ped->m_physicalFlags & 0x80000) return;
     CEntity* by = nullptr;
-    if (ped->field_730) by = *(CEntity**)(((intptr_t)ped->field_730) + 0x14);
+    if (ped->field_730) by = ped->field_730->m_EntityStartedFire;
     float dmg = ped->field_734 * g_8a1d70 * gTimeStep / g_8a1ee0;
     CDamageCalc calc(by, dmg, 0x25, 3, false);
     calc.Func_4bdb30(ped, (CDamageResponse*)out, false);

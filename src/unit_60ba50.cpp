@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColPoint.h"
 #include "Maths.h"
 #include "PointRoute.h"
 #include "InteriorMgr.h"
@@ -48,7 +49,7 @@ int Func_60e980(float, int, int, int);                   // 0x60e980
 
 struct CVector;
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);                                           // 0x583820
-bool ProcessVerticalLine(CVector* pos, float zMin, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0 vertical line test
+bool ProcessVerticalLine(CVector* pos, float zMin, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0 vertical line test
 CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8);                            // 0x5831a0 first entity in a sphere
 
 // a sphere: centre and radius (0x41a... units)
@@ -61,7 +62,7 @@ extern float g_8a3e6c;            // 0x8a3e6c FLT_MAX
 extern float g_8b7328;            // 0x8b7328 -FLT_MAX
 extern float g_8a1fdc;                                                                                                                                    // 0x8a1fdc 2500
 extern int gLineTests;                                                                                                                                    // 0xc100a8 line test counter (World.cpp)
-bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight // 0x8a240c 0.15
+bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight // 0x8a240c 0.15
 
 int Func_7297f0(char* fx);                           // 0x7297f0 a script effect's index (< 0: none)
 bool Func_4b6cd0(CEntity* entity, char* effect); // 0x4b6cd0 one of the entity's model's effects
@@ -769,9 +770,9 @@ bool Func_60dae0(CPed* ped) {
     CVector pos = *p;
     p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float zMin = p->z - 1.5;
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* hit;
-    bool found = ProcessVerticalLine(&pos, zMin, colPoint, &hit, 1, 1, 0, 1, 0, 0, 0);
+    bool found = ProcessVerticalLine(&pos, zMin, &colPoint, &hit, 1, 1, 0, 1, 0, 0, 0);
     if (!found && special == found) {
         pos.z = pos.z - 1.0;
         if (TestSphereAgainstWorld(pos, g_8a240c, ped, 1, 0, 0, 0, 0, 0))
@@ -809,9 +810,9 @@ static inline void Grow_60ddc0(CVector* mn, CVector* mx, CVector* lo, CVector* h
 // a line of sight test (buildings and objects); returns the line test counter
 // 0x60dc60
 int Func_60dc60(CVector* a, CVector* b) {
-    char colPoint[0x2c];
+    CColPoint colPoint;
     CEntity* hit;
-    ProcessLineOfSight(a, b, colPoint, &hit, 1, 0, 0, 0, 1, 0, 0, 0);
+    ProcessLineOfSight(a, b, &colPoint, &hit, 1, 0, 0, 0, 1, 0, 0, 0);
     return gLineTests;
 }
 
@@ -1062,7 +1063,7 @@ int Func_60edf0(CVector* a, CVector* b, float maxDz, int maxSteps) {
     if (n == 0)
         return 4;
     dir.Normalise();
-    char colPoint[0x2c];
+    CColPoint colPoint;
     for (int i = 1; i < n; i++) {
         float f = (float)i;
         CVector step;
@@ -1081,24 +1082,24 @@ int Func_60edf0(CVector* a, CVector* b, float maxDz, int maxSteps) {
             w.z = level;
             float zMin = b->z < a->z ? a->z : b->z;
             CEntity* hit = 0;
-            if (!ProcessVerticalLine(&w, zMin, colPoint, &hit, 1, 0, 0, 0, 0, 0, 0))
+            if (!ProcessVerticalLine(&w, zMin, &colPoint, &hit, 1, 0, 0, 0, 0, 0, 0))
                 return 2;
         }
     }
-    char ground[0x2c];
+    CColPoint ground;
     CEntity* hit = 0;
-    if (!ProcessVerticalLine(a, (float)(a->z - 5.0), ground, &hit, 1, 0, 0, 0, 0, 0, 0))
+    if (!ProcessVerticalLine(a, (float)(a->z - 5.0), &ground, &hit, 1, 0, 0, 0, 0, 0, 0))
         return 3;
-    float top = *(float*)(ground + 8) + 0.5;
+    float top = ground.point.z + 0.5;
     for (int i = 1; i < n; i++) {
         float f = (float)i;
         CVector p;
         p.x = a->x + f * dir.x;
         p.y = f * dir.y + a->y;
         p.z = top;
-        if (!ProcessVerticalLine(&p, (float)(top - 2.0), ground, &hit, 1, 0, 0, 0, 0, 0, 0))
+        if (!ProcessVerticalLine(&p, (float)(top - 2.0), &ground, &hit, 1, 0, 0, 0, 0, 0, 0))
             return 3;
-        float gz = *(float*)(ground + 8);
+        float gz = ground.point.z;
         if (!(fabsf(gz - top) <= g_8a1dcc))
             return 3;
         top = gz + 0.5;
@@ -1493,11 +1494,11 @@ static CEntity* CheckDetour_60fd(CEntity* ped, CEntity* obstacle, CVector* path,
         if (DotProduct(to - centre, shift) < 0.0f)
             shift = -1.0f * shift;
         CEntity* hit = 0;
-        char point[0x2c];
-        if (!ProcessLineOfSight(&from, &to, point, &hit, 1, 1, 1, 1, 0, 0, 0, 0)) {
+        CColPoint point;
+        if (!ProcessLineOfSight(&from, &to, &point, &hit, 1, 1, 1, 1, 0, 0, 0, 0)) {
             from = from + shift;
             to = to + shift;
-            if (!ProcessLineOfSight(&from, &to, point, &hit, 1, 1, 1, 1, 0, 0, 0, 0))
+            if (!ProcessLineOfSight(&from, &to, &point, &hit, 1, 1, 1, 1, 0, 0, 0, 0))
                 continue;
         }
         if (hit == ped || hit == obstacle)
@@ -1800,9 +1801,9 @@ void Func_611320(CPed* ped, CVector* target, CVector* out) {
         float dot = d.z * step.z + step.y * d.y + d.x * step.x;
         if (dot < 0.0f)
             return;
-        char colPoint[0x2c];
+        CColPoint colPoint;
         CEntity* hit;
-        ProcessLineOfSight(p, out, colPoint, &hit, 1, 0, 0, 0, 1, 0, 0, 0);
+        ProcessLineOfSight(p, out, &colPoint, &hit, 1, 0, 0, 0, 1, 0, 0, 0);
         if (gLineTests % 2 != 1) // sic: the counter, not the line test's result
             return;
         out->x = step.x + out->x;

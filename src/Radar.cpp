@@ -28,6 +28,7 @@
 #include "Im2DVertex.h"
 #include "RGBA.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 #include "StaticObjects.h"
 #include "RwGlobals.h"
 #include "Vector2D.h"
@@ -389,7 +390,7 @@ void DrawBlipMarkers() {
                 float h;
                 if ((d & 0x3c) == 0xc) {
                     CCutsceneObject* o = gObjectPool->GetAtRef(b->m_nEntityHandle);
-                    h = *(float*)(((char*)gModelInfos[o->m_modelIndex]->m_pColModel) + 0x14);
+                    h = gModelInfos[o->m_modelIndex]->m_pColModel->m_vecMax.z;
                     pos = *EntPos_5a2(((char*)o));
                 } else {
                     h = 2.0f;

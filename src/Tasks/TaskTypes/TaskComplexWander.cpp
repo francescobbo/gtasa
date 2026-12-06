@@ -1263,7 +1263,7 @@ CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(int moveState, CVector*
     this->m_SlowDownDist = r2;
     this->m_MoveState = moveState;
     this->m_FollowNodeThresholdHeightChange = r3;
-    this->m_StartNode = 0xffff;
+    // m_StartNode = -1 (word): the CNodeAddress ctor
     this->m_CurrNodeArea = 0xffff;
     this->m_TimeToFinishMs = time;
     this->m_CurrPtIdx = 0;
@@ -1292,7 +1292,7 @@ CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(int moveState, CVector*
     }
     this->m_NodeRoute = nr;
     this->m_CurrNodeArea = 0xffff;
-    this->m_StartNode = gForbiddenNode;
+    this->m_StartNode.SetRaw(gForbiddenNode);
 }
 
 // 0x698ad0
@@ -1451,8 +1451,8 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(void* p) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     if (!CanGoStraightThere(ped, pp, target, ped->m_intelligence->m_FollowNodeThresholdDistance)) {
         pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        gPaths.ComputeRoute(1, pp, target, (int*)&m_StartNode, (int*)this->m_NodeRoute);
-        this->m_StartNode = gForbiddenNode;
+        gPaths.ComputeRoute(1, pp, target, &m_StartNode, (int*)this->m_NodeRoute);
+        this->m_StartNode.SetRaw(gForbiddenNode);
     }
     route = (int*)this->m_NodeRoute;
     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1502,15 +1502,15 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(void* p) {
             np.z = (float)(np.z + 1.0);
             Interior_c* there = g_interiorMan.GetVectorsInterior(&np);
             if (mine) {
-                if ((char*)mine != (char*)there && !gPaths.Func_450b10(r[1], *(int*)((char*)mine + 0x3f0))) {
+                if ((char*)mine != (char*)there && !gPaths.Func_450b10(r[1], mine->field_3f0)) {
                     this->m_NodeRoute->count = 0;
                     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                    gPaths.ComputeRoute(1, pp, target, (int*)((char*)mine + 0x3f0), (int*)this->m_NodeRoute);
+                    gPaths.ComputeRoute(1, pp, target, &mine->field_3f0, (int*)this->m_NodeRoute);
                 }
-            } else if (there && !gPaths.Func_450b10(r[1], *(int*)((char*)there + 0x3f0))) {
+            } else if (there && !gPaths.Func_450b10(r[1], there->field_3f0)) {
                 this->m_NodeRoute->count = 0;
                 pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                gPaths.ComputeRoute(1, target, pp, (int*)((char*)there + 0x3f0), (int*)this->m_NodeRoute);
+                gPaths.ComputeRoute(1, target, pp, &there->field_3f0, (int*)this->m_NodeRoute);
                 this->m_NodeRoute->Reverse_690fa0();
             }
         }
@@ -3709,7 +3709,7 @@ abort:
 
 // 0x69b530 target: ??_GCTaskComplexGotoDoorAndOpen@@UAEPAXI@Z
 
-int Func_442170(char* entryExit, float radius); // defined in unit_4b9d80.cpp
+int Func_442170(CEntryExit* entryExit, float radius); // defined in unit_4b9d80.cpp
 extern float g_8a1f80;                          // 0x8a1f80
 // 0x69b5c0
 CTask* CTaskComplexUseEntryExit::Func_69b5c0(CPed* ped) {
@@ -3721,7 +3721,7 @@ CTask* CTaskComplexUseEntryExit::Func_69b5c0(CPed* ped) {
             exit = sub;
         else
             exit = p;
-        int door = Func_442170((char*)p, g_8a1f80);
+        int door = Func_442170(p, g_8a1f80);
         if (door)
             return new CTaskComplexGotoDoorAndOpen((CEntity*)door);
         Func_695ca0(ped);

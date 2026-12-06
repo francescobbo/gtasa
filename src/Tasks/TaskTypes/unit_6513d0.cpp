@@ -190,11 +190,11 @@ int CTaskSimpleDrown::GetTaskType() { return 213; }
 
 // 0x651810
 bool CTaskSimpleSetStayInSamePlace::ProcessPed(void* p_param_2) {
-    int param_2 = (int)(intptr_t)p_param_2;
+    CPed* param_2 = (CPed*)p_param_2;
     int param_1 = (intptr_t)this;
-    *(unsigned int*)(param_2 + 0x46c) =
-        *(unsigned int*)(param_2 + 0x46c) ^
-        ((unsigned int)this->m_StayInSamePlace << 0x15 ^ *(unsigned int*)(param_2 + 0x46c)) & 0x200000;
+    param_2->m_nPedFlags =
+        param_2->m_nPedFlags ^
+        ((unsigned int)this->m_StayInSamePlace << 0x15 ^ param_2->m_nPedFlags) & 0x200000;
     return 1;
 }
 
@@ -337,11 +337,12 @@ bool CTaskComplexDieInCar::MakeAbortable(void* a, int b, void* c) {
 
 // 0x651f80
 void __stdcall Func_651f80(void* veh) {
-    unsigned char* p = (unsigned char*)veh;
-    if ((p[0x36] & 0xf8) == 0x10) SlowVehicleAtPathNode(veh);
-    p[0x3d0] = 0;
-    *(unsigned short*)(p + 0x3ba) = 0x600;
-    *(unsigned*)(p + 0x3bc) = gTimeMs + 2000;
+    CVehicle* p = (CVehicle*)veh;
+    if ((p->m_typeStatus & 0xf8) == 0x10) SlowVehicleAtPathNode(veh);
+    p->m_autoPilot.m_nCruiseSpeed = 0;
+    p->m_autoPilot.m_nCarMission = 0;
+    p->m_autoPilot.m_nTempAction = 6;
+    p->m_autoPilot.m_nTempActionTime = gTimeMs + 2000;
 }
 
 void* Func_639c00_651(unsigned size); // 0x639c00 TaskNew

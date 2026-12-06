@@ -689,7 +689,7 @@ check:
     target = m_PedToKill;
     if (target && target->m_pContactEntity && ped->m_pContactEntity && ((char*)target->m_pContactEntity)[0x2f] != ((char*)ped->m_pContactEntity)[0x2f]) {
         CEventAreaCodes ev(target);
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+        ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
     }
     if (next != 0xc8 && m_pSubTask->MakeAbortable(ped, 1, 0))
         return Func_646740(next, ped);
@@ -1592,7 +1592,7 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
                     ev.m_fAnimSpeed = 1.0f;
                     ev.m_nAnimID = 0x15e;
                     ev.m_bAnimAdded = 1;
-                    ((CEventGroup*)((char*)arg2->m_intelligence + 0x68))->Add(&ev, false);
+                    arg2->m_intelligence->GetEventGroup()->Add(&ev, false);
                 }
             }
         } else {

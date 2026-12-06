@@ -31,7 +31,7 @@ void SetModelIsDeletable_40a060(int);                 // 0x40a060
 void RwTexDictionaryRemove(int);               // 0x828200
 void RwTextureDestroy(int);                    // 0x828060
 void SetStatValue(int, float);                 // 0x570900
-void Func_5bc1d0(int ped, char keepFatMuscle); // 0x5bc1d0
+void Func_5bc1d0(CPed* ped, char keepFatMuscle); // 0x5bc1d0
 void Func_780730(int);                         // 0x780730
 extern COctTreeBase g_c4ece4;                  // 0xc4ece4
 
@@ -336,8 +336,7 @@ void Func_5bc0e0(int model, CClothes* desc, CClothes* old, int a3) {
 
 // the clothes description of ped (+0x480 player data, its +4) gets the current fat and muscle stats
 // 0x5bc170
-void Func_5bc170(char* ped, int model) {
-    CPed* p = (CPed*)ped;
+void Func_5bc170(CPed* p, int model) {
     CPlayerPedData* pd = p->m_playerData;
     float f = Func_56f540(21);
     pd->m_pPedClothesDesc->field_70 = f;
@@ -353,51 +352,49 @@ void WorldRemove(void* e);              // 0x57c480
 // rebuilds the player ped's clump from its clothes description (with the current fat / muscle stats
 // unless keepFatMuscle), keeping its animations; the description is saved at 0xc4a2a8
 // 0x5bc1d0
-void Func_5bc1d0(int pedArg, char keepFatMuscle) {
-    CEntity* ped = (CEntity*)(char*)pedArg;
+void Func_5bc1d0(CPed* ped, char keepFatMuscle) {
     void* assoc = Func_4e0b10(ped->m_rwObject);
-    CTask* t = ((CPed*)ped)->m_intelligence->m_TaskMgr.GetTaskSecondary(5); // MakeAbortable is CTask's slot 6
+    CTask* t = ped->m_intelligence->m_TaskMgr.GetTaskSecondary(5); // MakeAbortable is CTask's slot 6
     if (t)
         t->MakeAbortable((char*)ped, 2, 0);
-    ((CEntity*)ped)->DeleteRwObject();
+    ped->DeleteRwObject();
     WorldRemove(ped);
     if (!keepFatMuscle) {
-        CPlayerPedData* pd = ((CPed*)ped)->m_playerData;
+        CPlayerPedData* pd = ped->m_playerData;
         float f = Func_56f540(21);
         pd->m_pPedClothesDesc->field_70 = f;
-        pd = ((CPed*)ped)->m_playerData;
+        pd = ped->m_playerData;
         f = Func_56f540(23);
         pd->m_pPedClothesDesc->field_74 = f;
     }
-    Func_5bc0e0(((CEntity*)ped)->m_modelIndex, ((CPed*)ped)->m_playerData->m_pPedClothesDesc, &gClothesModels_c4a2a8, 0);
-    ((CPed*)ped)->ReloadModel();
+    Func_5bc0e0(ped->m_modelIndex, ped->m_playerData->m_pPedClothesDesc, &gClothesModels_c4a2a8, 0);
+    ped->ReloadModel();
     RpAnimBlendClumpGiveAssociations(ped->m_rwObject, assoc);
-    memcpy(&gClothesModels_c4a2a8, ((CPed*)ped)->m_playerData->m_pPedClothesDesc, 0x78);
+    memcpy(&gClothesModels_c4a2a8, ped->m_playerData->m_pPedClothesDesc, 0x78);
 }
 
 // rebuilds the player when the description's fat or muscle differ from the stats
 // 0x5bc2b0
-void Func_5bc2b0(char* ped) {
-    CPed* p = (CPed*)ped;
+void Func_5bc2b0(CPed* p) {
     double f = p->m_playerData->m_pPedClothesDesc->field_70;
     if (f == Func_56f540(21)) {
         f = p->m_playerData->m_pPedClothesDesc->field_74;
         if (f == Func_56f540(23))
             return;
     }
-    Func_5bc1d0((intptr_t)ped, 0);
+    Func_5bc1d0(p, 0);
 }
 
 // 0x5bc320
 void Func_5bc320(float a0) {
     SetStatValue(21, a0);
-    Func_5bc1d0((intptr_t)gPlayerInfos[0].m_ped, 0);
+    Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 
 // 0x5bc350
 void Func_5bc350(float a0) {
     SetStatValue(23, a0);
-    Func_5bc1d0((intptr_t)gPlayerInfos[0].m_ped, 0);
+    Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 
 extern char g_8a2618[]; // 0x8a2618 (a string)
@@ -433,7 +430,7 @@ void Func_5bc380(const char* a, const char* b, const char* part) {
     if (!strcmp(part, "glasses")) SetHashPair_5bc380(rec, 0x64, 0x1c, a, b);
     if (!strcmp(part, (const char*)g_8b1f4c)) SetHashPair_5bc380(rec, 0x68, 0x20, a, b);
     if (!strcmp(part, (const char*)g_8a5f58)) SetHashPair_5bc380(rec, 0x6c, 0x24, a, b);
-    Func_5bc1d0((intptr_t)gPlayerInfos[0].m_ped, 0);
+    Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 
 int Func_854fa2(const char* s); // 0x854fa2 atoi: strtol(s, 0, 10)
@@ -456,7 +453,7 @@ void Func_5bc7c0(const char* tex, const char* slotStr) {
     int model = Func_5bbd20(slot);
     if (model != 10)
         desc->field_0[model] = 0;
-    Func_5bc1d0((intptr_t)gPlayerInfos[0].m_ped, 0);
+    Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 
 // 0x5bc8b0

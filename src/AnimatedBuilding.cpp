@@ -116,7 +116,7 @@ void LoadCollisionModelVer2(const char* buf, int size, CColModel* col, const cha
     LoadColVer234_548(buf, size, col, 0x4c, 2);
 }
 
-bool IsGlassModel(void* e);                   // 0x46f6c0
+bool IsGlassModel(CEntity* e);                  // 0x46f6c0
 void SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)
 CRect* GetColDef_41b590(int slot);            // 0x41b590
 static inline float* GetPosition_548(CEntity* e) {

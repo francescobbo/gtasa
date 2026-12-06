@@ -1178,8 +1178,8 @@ void RemoveModel_408cd0(int id);   // 0x408cd0
 void StopPlayback_45dd00(int slot) {
     if (gVehicleForPlayback[slot]) {
         // sic: 0x45dd00 matches only with the offset form (the slot is re-read for each store)
-        *(unsigned char*)(gVehicleForPlayback[slot] + 0x424) = 0xff;
-        *(unsigned*)(gVehicleForPlayback[slot] + 0x40) &= ~4u;
+        *(unsigned char*)((char*)gVehicleForPlayback[slot] + 0x424) = 0xff;
+        *(unsigned*)((char*)gVehicleForPlayback[slot] + 0x40) &= ~4u;
     }
     int rec = gPlayBackStreamingIndex[slot];
     gVehicleForPlayback[slot] = 0;
@@ -1196,7 +1196,7 @@ void StopPlayback_45dd00(int slot) {
 // a car recording playback slot drives this vehicle
 
 // 0x45dd80
-bool IsPlaybackGoingOnForCar(char* veh) {
+bool IsPlaybackGoingOnForCar(CVehicle* veh) {
     int i;
     for (i = 0; i < 16; i += 4) {
         if (gPlaybackGoingOn[i] && gVehicleForPlayback[i] == veh)
@@ -1311,7 +1311,7 @@ void Func_45e900(int slot, CVector pos) {
 
 // the playback slot driving v, if any, ends
 // 0x45e9c0
-void StopPlaybackOfVehicle(char* v) {
+void StopPlaybackOfVehicle(CVehicle* v) {
     int i = 0;
     do {
         if (gPlaybackGoingOn[i] && gVehicleForPlayback[i] == v) {
@@ -1345,7 +1345,7 @@ extern float g_914864; // 0x914864
 // car recording playback: 16 slots (VehicleRecording.h); frames are 0x20 bytes with the time (ms) at +0
 extern unsigned gPrevTimeInMs_c0fd60, gTimeInMs_45e;         // 0xc0fd60 (the previous frame's), 0xc0fd74
 void StopPlayback_45dd00(int slot);                          // 0x45dd00
-void StopPlaybackOfVehicle(char* v);                         // 0x45e9c0
+void StopPlaybackOfVehicle(CVehicle* v);                     // 0x45e9c0
 void RestoreFrame_45e0c0(CVehicle* v, char* frame, bool stop);   // 0x45e0c0
 void InterpolateFrame_45e1b0(CVehicle* v, char* frame, float t); // 0x45e1b0
 void MarkPlaybackArea(CVector pos, float r, char* v, int a); // 0x706960
@@ -1356,7 +1356,7 @@ void UpdateCarRecordings() {
     for (int i = 0; i < 16; i++) {
         if (!gPlaybackGoingOn[i])
             continue;
-        if (!gVehicleForPlayback[i] || (*(unsigned*)(gVehicleForPlayback[i] + 0x40) & 0x20000000)) {
+        if (!gVehicleForPlayback[i] || (gVehicleForPlayback[i]->m_physicalFlags & 0x20000000)) {
             StopPlayback_45dd00(i);
             continue;
         }
@@ -1395,20 +1395,20 @@ void UpdateCarRecordings() {
             } else
                 StopPlaybackOfVehicle(gVehicleForPlayback[i]);
         } else {
-            RestoreFrame_45e0c0((CVehicle*)gVehicleForPlayback[i], f, 0);
+            RestoreFrame_45e0c0(gVehicleForPlayback[i], f, 0);
             unsigned t0 = *(unsigned*)f;
             float num = gPlaybackRunningTime[i] - (float)t0;
             float t = num / (float)(*(unsigned*)next - t0);
-            InterpolateFrame_45e1b0((CVehicle*)gVehicleForPlayback[i], next, t);
-            if (*(int*)(gVehicleForPlayback[i] + 0x594) == 6)
+            InterpolateFrame_45e1b0(gVehicleForPlayback[i], next, t);
+            if (gVehicleForPlayback[i]->m_nVehicleSubType == 6)
                 ((CTrain*)gVehicleForPlayback[i])->Func_706f90();
-            ((void(__thiscall*)(char*, int))(*(void***)gVehicleForPlayback[i])[0x5c / 4])(gVehicleForPlayback[i], 0);
-            ((CVehicle*)gVehicleForPlayback[i])->UpdateSectorEntries();
-            ((CVehicle*)gVehicleForPlayback[i])->UpdateRW();
-            ((CVehicle*)gVehicleForPlayback[i])->UpdateRwFrame();
-            char* v = gVehicleForPlayback[i];
-            CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
-            MarkPlaybackArea(*p, 5.0f, v, 1);
+            gVehicleForPlayback[i]->ProcessControlCollisionCheck(0); // vtable slot 23
+            gVehicleForPlayback[i]->UpdateSectorEntries();
+            gVehicleForPlayback[i]->UpdateRW();
+            gVehicleForPlayback[i]->UpdateRwFrame();
+            CVehicle* v = gVehicleForPlayback[i];
+            CVector* p = v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos();
+            MarkPlaybackArea(*p, 5.0f, (char*)v, 1);
         }
     }
 }
@@ -1416,7 +1416,7 @@ void UpdateCarRecordings() {
 // starts playing car recording `path` on veh in the first free slot; useCarAI (stored at 0x9f50c0) keeps
 // the vehicle's AI driving (mission 0x22) instead of the physics flags
 // 0x45ef80
-void StartPlaybackRecordedCar(char* veh, int path, int useCarAI, int looped) {
+void StartPlaybackRecordedCar(CVehicle* veh, int path, int useCarAI, int looped) {
     // unidiomatic: the original keeps one register for the index and resets it unconditionally when the scan falls through
     int idx;
     for (idx = 0; idx < gNumPlayBackFiles; idx++)
@@ -1427,9 +1427,9 @@ found_rec:
     int s = 0;
     while (gPlaybackGoingOn[s] && ++s < 16) {
     }
-    char** slot = &gVehicleForPlayback[s];
+    CVehicle** slot = &gVehicleForPlayback[s];
     *slot = veh;
-    ((CEntity*)veh)->RegisterReference((CEntity**)slot);
+    veh->RegisterReference((CEntity**)slot);
     gPlaybackRunningTime[s] = 0.0f;
     gPlaybackLooped[s] = (char)looped;
     gPlayBackStreamingIndex[s] = idx;
@@ -1439,23 +1439,23 @@ found_rec:
     int size = r->m_nSize;
     r->m_nRefCount++;
     gUseCarAI[s] = (char)useCarAI;
-    char* v = *slot;
+    CVehicle* v = *slot;
     gPlaybackIndex[s] = 0;
     gPlaybackBuffer[s] = buf;
     gPlaybackBufferSize[s] = size;
     gPlaybackGoingOn[s] = 1;
     gPlaybackPaused[s] = 0;
     if ((char)useCarAI) {
-        v[0x3ba] = 0x22;
-        char* m = *(char**)(veh + 0x14);
-        CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(veh + 4);
+        v->m_autoPilot.m_nCarMission = 0x22;
+        CMatrixLink* m = veh->m_matrix;
+        CVector* p = m ? &m->pos : veh->m_placement.GetPos();
         Func_45e900(s, *p);
-        (*slot)[0x424] = (char)s;
+        (*slot)->m_autoPilot.m_vehicleRecordingId = (char)s;
         return;
     }
-    *(unsigned*)(v + 0x40) |= 4;
-    *(unsigned*)(*slot + 0x40) &= ~8u;
-    (*slot)[0x424] = (char)s;
+    v->m_physicalFlags |= 4;
+    (*slot)->m_physicalFlags &= ~8u;
+    (*slot)->m_autoPilot.m_vehicleRecordingId = (char)s;
 }
 
 // 0x8994b0 target: ??__Eg_9ef5f8@@YAXXZ
@@ -1943,7 +1943,7 @@ void RwFree(void* ptr);                                                         
 bool IsVehicleClass3_4cfb90(int id);                                                                                                                                                                                                                                  // 0x4cfb90
 bool IsVehicleClass4_4cfbd0(int id);                                                                                                                                                                                                                                  // 0x4cfbd0
 void* VehicleNew(unsigned size);                                                                                                                                                                                                                              // 0x71d270
-void JoinCarWithRoadSystem(void* veh);                                                                                                                                                                                                                           // 0x4314d0
+void JoinCarWithRoadSystem(CVehicle* veh);                                                                                                                                                                                                                         // 0x4314d0
 
 // The matrix is re-checked before every store (the original inlines the lazy allocation each time).
 #define MATRIX_459220(e)                              \
@@ -2439,8 +2439,8 @@ void Func_45e380(CVehiclePoolSlot* vehicle, float dist) {
     }
     gPlaybackRunningTime[idx] = (float)(unsigned int)*curFrame;
     if (gUseCarAI[idx] != 0) {
-        RestoreFrame_45e0c0((CVehicle*)gVehicleForPlayback[idx], base + *offp, false);
-        ((CVehicle*)gVehicleForPlayback[idx])->ProcessControlCollisionCheck(0); // vtable slot 23
+        RestoreFrame_45e0c0(gVehicleForPlayback[idx], base + *offp, false);
+        gVehicleForPlayback[idx]->ProcessControlCollisionCheck(0); // vtable slot 23
     }
 }
 
@@ -2495,7 +2495,7 @@ void Func_45eb10(CVehiclePoolSlot* vehicle) {
         }
     }
     if (idx < 16) {
-        CVehicle* v = (CVehicle*)gVehicleForPlayback[idx];
+        CVehicle* v = gVehicleForPlayback[idx];
         v->m_physicalFlags &= ~4u;
         RestoreFrame_45e0c0(v, gPlaybackBuffer[idx] + gPlaybackBufferSize[idx] - 0x20, false);
         ((CVehicle*)v)->ProcessControlCollisionCheck(0); // vtable slot 23

@@ -615,12 +615,12 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
     if (m_bDoInstantly == 0) {
         Interior_c* interior = g_interiorMan.GetPedsInterior(p);
         if (interior != m_Int) {
-            unsigned int node = *(unsigned int*)((char*)m_Int + 0x3f0); // a 32-bit node address (low word: area, high: index); Interior_c declares only the short field_3f0
-            char* e = gPathNodes[node & 0xffff] + (node >> 16) * 0x1c;
+            CNodeAddress node = m_Int->field_3f0; // a node address (area, index)
+            char* e = gPathNodes[node.m_wAreaId] + node.m_wNodeId * 0x1c;
             float s = g_8a1ed8;
             float tuple[3] = {(float)*(short*)(e + 8) * s, (float)*(short*)(e + 0xa) * s, (float)*(short*)(e + 0xc) * s};
             CTaskComplexFollowNodeRoute* o = new CTaskComplexFollowNodeRoute(4, (CVector*)tuple, 0.2f, 3.0f, 2.0f, 0, -1, 1);
-            o->m_StartNode = *(unsigned int*)((char*)interior + 0x3f0);
+            o->m_StartNode = interior->field_3f0;
             return o;
         }
         int t[3] = {src[1], src[2], src[3]};

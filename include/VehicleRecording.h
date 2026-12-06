@@ -4,6 +4,8 @@
 // addresses are for v1.0 and do not apply: the arrays here are 0x77a00 higher).
 #include "Vector.h"
 
+struct CVehicle;
+
 // one recorded frame (0x20 bytes): time in ms, velocity, orientation, controls and position
 struct CVehicleStateEachFrame {
     unsigned time;               // +0x0 (gta-reversed m_nTime)
@@ -36,5 +38,5 @@ extern float gPlaybackRunningTime[16];   // 0x9f5140 (gta-reversed PlaybackRunni
 extern int gPlaybackBufferSize[16];      // 0x9f5180 (gta-reversed PlaybackBufferSize)
 extern unsigned gPlaybackIndex[16];      // 0x9f51c0 (gta-reversed PlaybackIndex): the byte offset of the current frame
 extern char* gPlaybackBuffer[16];        // 0x9f5200 (gta-reversed pPlaybackBuffer)
-extern char* gVehicleForPlayback[16];    // 0x9f5240 (gta-reversed pVehicleForPlayback)
+extern CVehicle* gVehicleForPlayback[16];   // 0x9f5240 (gta-reversed pVehicleForPlayback)
 extern int gPlayBackStreamingIndex[16];  // 0x9f5070 (gta-reversed PlayBackStreamingIndex): the recording of each slot

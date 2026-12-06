@@ -120,14 +120,14 @@ void CAttractorScanner::Func_622610(CPed* ped) {
             return;
         CEventAttractor ev((C2dEffect*)fx, e, 0);
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4; // a CEventScriptedAttractor (vtable stored over the base's)
-        if (((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
+        if (ped->m_intelligence->GetEventGroup()->Add(&ev, 0)) {
             b->field_14 = e;
             b->m_pEffectInUse = fx;
         }
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4;
     } else {
         CEventAttractor ev((C2dEffect*)fx, e, 0);
-        if (((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
+        if (ped->m_intelligence->GetEventGroup()->Add(&ev, 0)) {
             b->field_14 = e;
             b->m_pEffectInUse = fx;
         }
@@ -144,7 +144,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
     CTask* t = (&intel->m_TaskMgr)->GetSimplestActiveTask();
     if (!t || !Func_6399d0(t) || ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask() == 1)
         return;
-    CVector* target = (CVector*)((char*)t + 0xc);
+    CVector* target = &((CTaskSimpleGoTo*)t)->m_vecTargetPoint; // Func_6399d0: task type 900 or 926 (go-to family)
     float best = g_8b7ac0;
     CPed* closest = 0;
     for (int i = 0; i < 16; i++) {
@@ -190,7 +190,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
         }
     }
     CEventPotentialWalkIntoPed ev((CEntity*)closest, target, ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask());
-    ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+    ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
 }
 
 // every 500 ms: a potential-walk-into-object event for the closest scanned object within 7.5
@@ -243,15 +243,15 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(CPe
             float oHi = c->z + r;
             if (zLo <= oHi && oLo <= zHi) {
                 float len = 0.0f;
-                if (!Func_610fd0(ped, (CVector*)((char*)t + 0xc), obj, &len) && 0.5f < len) {
+                if (!Func_610fd0(ped, &((CTaskSimpleGoTo*)t)->m_vecTargetPoint, obj, &len) && 0.5f < len) {
                     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                     CVector from;
                     from.x = pp->x - 0.0f;
                     from.y = pp->y - 0.0f;
                     from.z = (float)(pp->z - 0.75);
-                    if (!Func_60ed80(&from, (CVector*)((char*)t + 0xc), obj)) {
+                    if (!Func_60ed80(&from, &((CTaskSimpleGoTo*)t)->m_vecTargetPoint, obj)) {
                         CEventPotentialWalkIntoObject ev((CObject*)obj, move);
-                        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+                        ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
                     }
                 }
             }
@@ -262,7 +262,6 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(CPe
 
 bool IsPlayerInSpecialArea();                                                                                     // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                                                                           // 0x620010
-struct CPedGroup_622;
 // an acquaintance event (respect, like, seen cop, dislike, hate) about other for the ped; hate
 // goes to the ped's group when it has one
 // 0x623150
@@ -270,21 +269,21 @@ bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
     switch (type) {
         case 0: {
             CEventAcquaintancePedRespect ev(other);
-            return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
+            return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
         }
         case 1: {
             CEventAcquaintancePedLike ev(other);
-            return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
+            return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
         }
         case 2: {
             if (other->m_pedType != 6)
                 return false;
             CEventSeenCop ev(other);
-            return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
+            return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
         }
         case 3: {
             CEventAcquaintancePedDislike ev(other);
-            return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
+            return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
         }
         case 4: {
             float f = ((CPedIntelligence*)ped->m_intelligence)->CanSeeEntityWithLights(other, 0);
@@ -292,18 +291,18 @@ bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
                 if (!(f < 0.0f))
                     return false;
                 CEventAcquaintancePedHateBadlyLit lit(other, gTimeMs, other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement);
-                return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&lit, 0) != 0;
+                return ped->m_intelligence->GetEventGroup()->Add(&lit, 0) != 0;
             }
             CEventAcquaintancePedHate ev(other);
             if (!gPedHatePlayer && (!IsPlayerInSpecialArea() || !Func_620010(ped, other)))
-                return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
-            CPedGroup_622* g = (CPedGroup_622*)FindPedGroupOf(ped);
+                return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
+            CPedGroup* g = FindPedGroupOf(ped);
             if (!g) {
                 ev.field_e = 1000;
-                return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
+                return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
             }
             ev.field_e = 0x5de;
-            return ((CPedGroupIntelligence*)((char*)g + 0x30))->AddEvent(&ev) != 0;
+            return g->intel.AddEvent(&ev) != 0;
         }
         default:
             return false;
@@ -317,8 +316,8 @@ extern unsigned char g_c97e28[20]; // 0xc97e28: type of each maker
 // a is set): -2 the third default, -1 the mission (createdBy 2) or random-ped default
 // 0x6233e0
 void CDecisionMakers::Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2) {
-    char* intel = *(char**)((char*)ped + 0x47c);
-    int dm = (char)a ? *(int*)(intel + 0xb8) : *(int*)(intel + 0xb4);
+    CPedIntelligence* intel = ((CPed*)ped)->m_intelligence;
+    int dm = (char)a ? intel->m_nDecisionMakerTypeInGroup : intel->m_nDecisionMakerType;
     int d = eventMap[type];
     *out1 = 200;
     *out2 = -1;

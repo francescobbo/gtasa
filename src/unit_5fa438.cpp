@@ -9,8 +9,7 @@
 #include "DataGlobalsC.h"
 #include "UnidentifiedObjects.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-class CParamBlock_5fa438;
-CParamBlock_5fa438* GetWeaponInfo_7771e0(int, int); // 0x7771e0
+#include "Weapon.h" // CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) // 0x7771e0
 extern int g_c960ec[][4]; // 0xc960ec (the same array as unit_62d160's: three weapons per gang, 0x10 each; g_c960f0 / g_c960f4 are its [0][1] / [0][2])
 extern int g_c960fc; // 0xc960fc
 extern int g_c96100; // 0xc96100
@@ -97,7 +96,7 @@ void CParamBlock_5fa438::Func_5fa730(float a0) { field_8 = a0; }
 void CParamBlock_5fa438::Func_5fa740(float a0) { field_14 = a0; }
 
 // 0x5fa770
-int Func_5fa770(int a0, int a1) { return GetWeaponInfo_7771e0(a0, a1)->field_34; }
+int Func_5fa770(int a0, int a1) { return GetWeaponInfo_7771e0(a0, a1)->m_nReqStatLevel; }
 
 // 0x5fa7c0
 int Func_5fa7c0(int a0) { return a0 * 52 + (intptr_t)gPedStats_c98f84; }

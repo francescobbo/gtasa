@@ -27,7 +27,7 @@ extern double g_8a1d70;                    // 0x8a1d70
 // 0x63fb90
 // Draft: goto-based, mirrors the asm blocks. x87 tails are approximated in C.
 void CTaskSimpleBeHitWhileMoving::Func_63fb90(void* p0) {
-    char* pp = (char*)p0;
+    CPed* pp = (CPed*)p0;
     int arg = (intptr_t)p0; // [ebp+8], reused as an int temp
     CAnimBlendAssociation* esi = (CAnimBlendAssociation*)0;
     unsigned int r;
@@ -51,9 +51,9 @@ L_63fbd0:
     if (!(DraftCall_00853e0c() & 1)) goto L_63fc3a;
     esi = (CAnimBlendAssociation*)0x25;
 L_63fc00:
-    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(*(void**)(pp + 0x18), ((intptr_t)esi)));
+    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(pp->m_rwObject, ((intptr_t)esi)));
     if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
-    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, ((intptr_t)esi), g_8a251c));
+    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(pp->m_rwObject, 0, ((intptr_t)esi), g_8a251c));
     goto L_63ff14;
 L_63fc3a:
     if (!(DraftCall_00853e0c() & 1)) {
@@ -76,13 +76,13 @@ L_63fc75:
     arg = 0x19;
 L_63fc7c:
     esi = (CAnimBlendAssociation*)0;
-    if (*(int*)(pp + 0xfc) != 0) goto L_63ff32;
+    if (pp->m_attachedTo != 0) goto L_63ff32;
     ((CPed*)p0)->ClearLookFlag();
     ((CPed*)p0)->ClearAimFlag();
     if (arg == 0xbf) goto L_63fcf7;
-    esi = GetAssociation(*(void**)(pp + 0x18), arg);
+    esi = GetAssociation(pp->m_rwObject, arg);
     if (esi == 0) {
-        field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, arg, g_8a251c));
+        field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(pp->m_rwObject, 0, arg, g_8a251c));
         goto L_63fd26;
     }
     ((CAnimBlendAssociation*)(intptr_t)(intptr_t)esi)->SetCurrentTime(0.0f);
@@ -92,9 +92,9 @@ L_63fc7c:
     goto L_63fd26;
 L_63fcf7:
     if (!IsPlayer((CPed*)p0, 0)) goto L_63fd26;
-    esi = GetAssociation(*(void**)(pp + 0x18), 0x6e);
+    esi = GetAssociation(pp->m_rwObject, 0x6e);
     if (esi != 0) goto L_63fd26;
-    esi = GetAssociation(*(void**)(pp + 0x18), 0x6f);
+    esi = GetAssociation(pp->m_rwObject, 0x6f);
 L_63fd26:
     if (!IsPlayer((CPed*)p0, 0)) goto L_63fdf2;
     if (esi == 0) goto L_63fe6a;
@@ -111,11 +111,11 @@ L_63fd26:
 L_63fdf2:
     if (esi == 0) goto L_63fe6a;
     v = esi->hier->totalTime;
-    r = ((unsigned)*(unsigned short*)(pp + 0x20) + (unsigned)gFrameCounter) % 1000u;
+    r = ((unsigned)pp->m_randomSeed + (unsigned)gFrameCounter) % 1000u;
     ((CPed*)p0)->field_744 = (int)((double)v * g_8a1ee0 + (double)(unsigned)gTimeMs + g_8a1d70 + (double)r);
     goto L_63ff32;
 L_63fe6a:
-    r = ((unsigned)*(unsigned short*)(pp + 0x20) + (unsigned)gFrameCounter) % 1000u;
+    r = ((unsigned)pp->m_randomSeed + (unsigned)gFrameCounter) % 1000u;
     ((CPed*)p0)->field_744 = (int)(r + gTimeMs + 1000);
     goto L_63ff32;
 L_63fe94:
@@ -131,9 +131,9 @@ L_63feb2:
         case 3: esi = (CAnimBlendAssociation*)0x1f; break;
         default: esi = (CAnimBlendAssociation*)0x1c; break;
     }
-    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(*(void**)(pp + 0x18), ((intptr_t)esi)));
+    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(pp->m_rwObject, ((intptr_t)esi)));
     if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
-    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, ((intptr_t)esi), g_8a251c));
+    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(pp->m_rwObject, 0, ((intptr_t)esi), g_8a251c));
 L_63ff14:
     ((CAnimBlendAssociation*)field_14)->SetCurrentTime(0.0f);
     *(unsigned short*)(((intptr_t)field_14) + 0x2e) |= 1;

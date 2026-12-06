@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "Fx.h"
+#include "FxInfoBase.h"
 #include "rw_min.h"
 #include "RwGlobals.h"
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
@@ -227,7 +228,7 @@ bool FxEmitterBP_c::UpdateParticle(float dt, CFxParticle* p) {
 // 0x4a8db0
 bool FxPrimBP_c::HasInfo(int type) {
     for (int i = 0; i < m_infos.m_num; i++)
-        if (*(unsigned short*)((char*)m_infos.m_infos[i] + 4) == type)
+        if (m_infos.m_infos[i]->m_type == type)
             return true;
     return false;
 }

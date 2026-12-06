@@ -16,6 +16,7 @@
 #include "Timer.h"
 #include "PathFind.h"
 #include "PlayerInfo.h"
+#include "PlayerPed.h"
 #include "DataGlobalsC.h"
 #include "Pools.h"
 #include "KeyboardState.h"
@@ -37,27 +38,27 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
 void SteerTowardDestination(char* vehicle, char* ignore, float x, float y,
                                    float* steer, float* gas, float* brake, char* handbrake); // 0x435500
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                   // 0x560ce0
-void Func_434e70_4367(char* v);   // 0x434e70
+void Func_434e70_4367(CVehicle* v);   // 0x434e70
 float Func_429a70_41e(char* v);   // 0x429a70
 extern char gUseCarAI[16];         // 0x9f50c0
 extern float gTimeStep;           // 0xc0fd50
 
 class CHeli;
-void Draft_42c2f0(CVehicle* veh);                                                          // 0x42c2f0
+void Draft_42c2f0(CHeli* veh);                                                         // 0x42c2f0
 void Func_424ea0(CVehicle* param_1);                                                         // 0x424ea0
-void Draft_4312e0(CVehicle* veh);                                                          // 0x4312e0
+void Draft_4312e0(CHeli* veh);                                                         // 0x4312e0
 void Func_42b390(CVehicle* param_1);                                                         // 0x42b390
 void Func_424610(int obj);                                                             // 0x424610
 void Func_424f10(CVehicle* param_1);                                                         // 0x424f10
 void Func_42c410(CHeli* p0);                                                           // 0x42c410
-void Draft_42c440(char* veh);                                                          // 0x42c440
-void Draft_42c820(CVehicle* veh);                                                          // 0x42c820
+void Draft_42c440(CHeli* veh);                                                         // 0x42c440
+void Draft_42c820(CHeli* veh);                                                         // 0x42c820
 void Func_42ca30(CVehicle* param_1);                                                         // 0x42ca30
-void Draft_42cad0(CVehicle* veh);                                                          // 0x42cad0
-void Draft_42cc60(CVehicle* veh);                                                          // 0x42cc60
+void Draft_42cad0(CHeli* veh);                                                         // 0x42cad0
+void Draft_42cc60(CHeli* veh);                                                         // 0x42cc60
 void Func_424fb0(CPlane* p0);                                                          // 0x424fb0
 void Func_425020(CHeli* p0);                                                     // 0x425020
-void Draft_42b4a0(char* veh);                                                          // 0x42b4a0
+void Draft_42b4a0(CHeli* veh);                                                         // 0x42b4a0
 void Func_431280(CVehicle* param_1);                                                         // 0x431280
 void Draft_4362e0(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
 void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
@@ -118,29 +119,29 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0x1b:
         case 0x1c:
             return;
-        case 0x14: Draft_42c2f0(bytes); return;
+        case 0x14: Draft_42c2f0((CHeli*)bytes); return;
         case 0x16: Func_424ea0(bytes); return;
         case 0x17:
-        case 0x38: Draft_4312e0(bytes); return;
+        case 0x38: Draft_4312e0((CHeli*)bytes); return;
         case 0x23:
         case 0x3b: Func_42b390(bytes); return;
         case 0x24: Func_424610((intptr_t)(char*)bytes); return;
         case 0x25: Func_424f10(bytes); return;
         case 0x26: Func_42c410((CHeli*)bytes); return;
         case 0x27:
-        case 0x29: Draft_42c440(((char*)bytes)); return;
-        case 0x28: Draft_42c820(bytes); return;
+        case 0x29: Draft_42c440((CHeli*)bytes); return;
+        case 0x28: Draft_42c820((CHeli*)bytes); return;
         case 0x2a: Func_42ca30(bytes); return;
         case 0x2d:
         case 0x31: Draft_4362e0(bytes, steer, gas, brake, handbrake); return;
         case 0x2e:
         case 0x32: Draft_435f40(bytes, steer, gas, brake, handbrake); return;
         case 0x2f:
-        case 0x30: Draft_42cad0(bytes); return;
-        case 0x33: Draft_42cc60(bytes); return;
+        case 0x30: Draft_42cad0((CHeli*)bytes); return;
+        case 0x33: Draft_42cc60((CHeli*)bytes); return;
         case 0x39: Func_424fb0((CPlane*)bytes); return;
         case 0x3a: Func_425020((CHeli*)bytes); return;
-        case 0x3e: Draft_42b4a0(((char*)bytes)); return;
+        case 0x3e: Draft_42b4a0((CHeli*)bytes); return;
         case 0x3f: Func_431280(bytes); return;
         default: {
             static const unsigned labels[] = {
@@ -270,7 +271,7 @@ void DriveBikeAI(CVehicle* vehicle) {
         if (gPaths.ArePathsLoaded((float)(p.x - 270.0), (float)(p.x + 270.0),
                                   (float)(p.y - 270.0), (float)(p.y + 270.0))) {
             flags &= ~1;
-            Func_434e70_4367(((char*)v));
+            Func_434e70_4367(v);
         }
     } else {
         if ((flags & 2) && mission != 0xb && mission != 0) {
@@ -613,7 +614,7 @@ void Func_43b230() {
 extern char gBulkAddress_8a2620[];                // 0x8a2620 (a string)
 extern unsigned char gGlobalDraft_9e0c85;         // 0x9e0c85
 void SetPedSlots(int);                  // 0x40ce10
-void Func_5bc1d0(int, char);                      // 0x5bc1d0
+void Func_5bc1d0(CPed*, char);                   // 0x5bc1d0
 
 // 0x43b7f0
 void Func_43b7f0() {
@@ -637,7 +638,7 @@ void Func_43b7f0() {
         ((CClothes*)(*(int*)(*(int*)(uVar1 + 0x480) + 4)))->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
         uVar1 = (uintptr_t)FindPlayerPed(-1);
         if (*(int*)(uVar1 + 0x530) != 0x32) {
-            Func_5bc1d0((intptr_t)FindPlayerPed(-1), (char)('\0'));
+            Func_5bc1d0(FindPlayerPed(-1), (char)('\0'));
         }
     }
     return;
@@ -738,7 +739,7 @@ void Func_43c4e0() {
         ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("countrytr", "countrytr", 0x11);
         pvVar1 = FindPlayerPed(-1);
         if (*(int*)((intptr_t)pvVar1 + 0x530) != 0x32) {
-            Func_5bc1d0((intptr_t)FindPlayerPed(-1), (char)0);
+            Func_5bc1d0(FindPlayerPed(-1), (char)0);
         }
         if (g_9e0c81 != '\0') {
             Func_43b630();
@@ -951,7 +952,7 @@ void Func_43b630() {
 
         ped = FindPlayerPed(-1);
         if (*(int*)((char*)ped + 0x530) != 0x32) {
-            Func_5bc1d0((intptr_t)FindPlayerPed(-1), 0);
+            Func_5bc1d0(FindPlayerPed(-1), 0);
         }
         ForceWeatherNow(0);
         Func_43be70(0x29);
@@ -1007,7 +1008,7 @@ void Func_43bb10() {
 
         ped = FindPlayerPed(-1);
         if (*(int*)((char*)ped + 0x530) != 0x32) {
-            Func_5bc1d0((intptr_t)FindPlayerPed(-1), 0);
+            Func_5bc1d0(FindPlayerPed(-1), 0);
         }
         Func_43be70(0x46);
         ResortCarLists();

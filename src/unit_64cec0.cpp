@@ -30,9 +30,8 @@ void* CTaskComplexKillPedOnFootStealth::CreateFirstSubTask(void* param_2) {
 // Here self is an explicit first argument, so this does not match yet.
 
 // Entity position: the matrix at +0x14 (+0x30 into it) when present, else the object at +0x4.
-static float* Func_64cf70_pos(char* o) {
-    void* m = *(void**)(o + 0x14);
-    return m ? (float*)((char*)m + 0x30) : (float*)(o + 4);
+static float* Func_64cf70_pos(CPlaceable* o) {
+    return o->m_matrix ? (float*)&o->m_matrix->pos : (float*)&o->m_placement;
 }
 
 extern const float g_8a2540;                                                                   // 0x8a2540
@@ -46,7 +45,7 @@ void __fastcall AddTask(void* self, int, void* task);                           
 
 // 0x64cf70
 void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
-    char* P = (char*)p;
+    CPed* P = (CPed*)p;
     CPed* ped = m_PedToKill;
     if (!ped) return CTaskComplexKillPedOnFoot::ControlSubTask(p);
 
@@ -59,19 +58,19 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
         }
         reset = true;
     } else if (inRange) {
-        float* pa = Func_64cf70_pos(((char*)ped));
+        float* pa = Func_64cf70_pos(ped);
         float* pp = Func_64cf70_pos(P);
         float v[3] = {pa[0] - pp[0], pa[1] - pp[1], pa[2] - pp[2]};
-        char* m = *(char**)(P + 0x14);
-        float dot = *(float*)(m + 0x18) * v[2] + *(float*)(m + 0x10) * v[0] + *(float*)(m + 0x14) * v[1];
+        CMatrix* m = P->m_matrix;
+        float dot = m->up.z * v[2] + m->up.x * v[0] + m->up.y * v[1];
         Normalise(v, 0);
-        float dist = CanSeeEntityWithLights(*(void**)(P + 0x47c), 0, ((char*)ped), 1);
+        float dist = CanSeeEntityWithLights(P->m_intelligence, 0, ((char*)ped), 1);
         if (g_8a1d68 < dist && g_c97e7c < dot)
             reset = true;
     }
     if (reset) {
         this->field_44 = -1;
-        float* pos = Func_64cf70_pos(((char*)ped));
+        float* pos = Func_64cf70_pos(ped);
         this->field_38.x = pos[0];
         this->field_38.y = pos[1];
         this->field_38.z = pos[2];
@@ -100,7 +99,7 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
             void* tb = b ? CTaskSimpleStandStill(b, 0, 1000, 0, 0, g_8a251c) : 0;
             AddTask(ta, 0, tb);
             void* c = Func_639c00(0x20);
-            void* tc = c ? (void*)::new (c) CTaskSimpleRunAnim(4, *(int*)(P + 0x4d4), g_8a2540, 0) : 0;
+            void* tc = c ? (void*)::new (c) CTaskSimpleRunAnim(4, P->m_animGroup, g_8a2540, 0) : 0;
             AddTask(ta, 0, tc);
             return 0;
         }

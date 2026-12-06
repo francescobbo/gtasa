@@ -29,8 +29,6 @@ extern float g_bfc538;                 // 0xbfc538
 void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
 void AddTxdRef(int);                   // 0x766060
 void RpClumpForAllAtomics(int, int, int);       // 0x77e360
-int IsBuildingAtomic(int);                  // 0x5f3a10
-void SetupBuildingAtomic(int);                 // 0x5f39d0
 int IsMatFxAtomic(int);                  // 0x5f1910
 void Func_5f18a0(int);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
@@ -40,8 +38,8 @@ int RwFrameForAllChildren(int, int, int);        // 0x8255d0
 // CAtomicModelInfo (0x4ce300-0x4ce780): an object file of its own. 0x4cf530 (in the model info store unit) jumps to
 // CAtomicModelInfo::Init and does not fold it into the base call.
 
-int IsBuildingAtomic(char* atomic);       // 0x5f3a10
-void SetupBuildingAtomic(char* atomic);   // 0x5f39d0
+int IsBuildingAtomic(RpAtomic* atomic);       // 0x5f3a10
+void SetupBuildingAtomic(RpAtomic* atomic);   // 0x5f39d0
 int IsMatFxAtomic(int atomic);            // 0x5f1910
 int SetupMatFxAtomic(int atomic);             // 0x5f18f0
 int SetupMatFxAtomic(int atomic, int unused); // 0x5f18f0
@@ -52,18 +50,18 @@ void SetupTagAtomic(char* atomic); // 0x4a3290
 void CAtomicModelInfo::SetAtomic(int atomicArg) {
     char*& atomic = m_pRwObject;
     if (atomic) {
-        int* fx = *(int**)(g_cc60d0 + *(int*)(atomic + 0x18));
+        int* fx = *(int**)(g_cc60d0 + (intptr_t)((RpAtomic*)atomic)->geometry);
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     char* a = (char*)atomicArg;
     atomic = a;
-    int* fx = *(int**)(g_cc60d0 + *(int*)(a + 0x18));
+    int* fx = *(int**)(g_cc60d0 + (intptr_t)((RpAtomic*)a)->geometry);
     m_n2dfxCount += fx ? (char)*fx : 0;
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
         CAnimManager::AddAnimBlockRef(GetAnimFileIndex());
-    if (IsBuildingAtomic(a))
-        SetupBuildingAtomic(a);
+    if (IsBuildingAtomic((RpAtomic*)a))
+        SetupBuildingAtomic((RpAtomic*)a);
     else if (IsMatFxAtomic((intptr_t)a))
         SetupMatFxAtomic((intptr_t)a);
     unsigned short f = m_nFlags;

@@ -3,10 +3,13 @@
 // Name and use are gta-reversed's / re3's CProjectileInfo (Update = 0x76bc90, RemoveProjectile = 0x76ba80).
 #include "Vector.h"
 
+class CEntity;
+class CObject;
+
 struct CProjectileInfo {
     int type;         // +0x0 weapon type
-    char* owner;      // +0x4
-    char* target;     // +0x8 (heat-seeking rockets)
+    CEntity* owner;   // +0x4 (gta-reversed m_pCreator)
+    CEntity* target;  // +0x8 (heat-seeking rockets)
     unsigned endTime; // +0xc
     char active;      // +0x10
     char pad_11[3];
@@ -16,5 +19,5 @@ struct CProjectileInfo {
 };
 typedef char CProjectileInfo_size_check[sizeof(CProjectileInfo) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 
-extern char* gFxState_d14b98[32];              // 0xd14b98 (the projectiles' objects)
+extern CObject* gFxState_d14b98[32];            // 0xd14b98 (the projectiles' objects)
 extern CProjectileInfo gFxRecords_d14c20[32];  // 0xd14c20

@@ -13,6 +13,7 @@
 #include "RwCamera.h"
 #include "Timer.h"
 #include "TxdPool.h"
+#include "RpAtomic.h"
 extern int gSkinTxdSlot; // 0xcd9f78
 void RemoveTxdSlot(int); // 0x766310
 
@@ -50,7 +51,7 @@ void RwImageDestroy(void* img);                                                 
 // 0x73e840
 void Func_73e840() { RemoveTxdSlot(gSkinTxdSlot); }
 
-extern char* gSkinClump_cd9f7c;                                                      // 0xcd9f7c the player skin preview clump
+extern RpClump* gSkinClump_cd9f7c;                                                   // 0xcd9f7c the player skin preview clump
 extern float gSkinAngle_cd9f80;                                                      // 0xcd9f80 degrees
 extern unsigned gSkinTime_cd9f84;                                                    // 0xcd9f84
 void* RwFrameTransform(void* frame, void* m, int combine);                           // 0x825780
@@ -66,7 +67,7 @@ void Func_73e870() {
     float axis[3] = {0.0f, 1.0f, 0.0f};
     float offset[3];
     float ambient[4];
-    char* frame = *(char**)(gSkinClump_cd9f7c + 4);
+    RwFrame* frame = gSkinClump_cd9f7c->object.parent;
     offset[0] = 1.35f;
     offset[1] = 0.1f;
     offset[2] = 7.725f;

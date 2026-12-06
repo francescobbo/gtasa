@@ -1,5 +1,8 @@
 #pragma once
 struct CVector;
+class CEntity;
+class CPed;
+class CObject;
 // CBrains: shared class of the units' copies CBrains_4762, CBrains_47b, CBrains_65b (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
@@ -41,12 +44,12 @@ public:
     void RequestAttractorScriptBrainWithThisName(const char* name);                        // 0x46fae0
     void MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char* name);           // 0x46fb40
     char HasAttractorScriptBrainWithThisNameLoaded(const char* name);                      // 0x46fb80
-    void StartNewStreamedScriptBrain(unsigned char index, char* entity, bool useAttractorInstantly); // 0x4706b0
-    void StartAttractorScriptBrainWithThisName(const char* name, char* ped, bool useAttractorInstantly); // 0x4707c0
-    bool IsObjectWithinBrainActivationRange(char* object, CVector* point);                // 0x470800
-    void StartOrRequestNewStreamedScriptBrain(unsigned char index, char* entity, char brainType, char isFirstTime); // 0x4724f0
-    void StartOrRequestNewStreamedScriptBrainWithThisName(const char* name, char* entity, char brainType);         // 0x472630
-    void CheckIfNewEntityNeedsScript(char* entity, char brainType, int unused);           // 0x4756e0 (third argument not read)
+    void StartNewStreamedScriptBrain(unsigned char index, CEntity* entity, bool useAttractorInstantly); // 0x4706b0 (a ped or an object by the brain's type)
+    void StartAttractorScriptBrainWithThisName(const char* name, CPed* ped, bool useAttractorInstantly); // 0x4707c0
+    bool IsObjectWithinBrainActivationRange(CObject* object, CVector* point);                // 0x470800
+    void StartOrRequestNewStreamedScriptBrain(unsigned char index, CEntity* entity, char brainType, char isFirstTime); // 0x4724f0
+    void StartOrRequestNewStreamedScriptBrainWithThisName(const char* name, CEntity* entity, char brainType);         // 0x472630
+    void CheckIfNewEntityNeedsScript(CEntity* entity, char brainType, int unused);           // 0x4756e0 (third argument not read)
     tScriptForBrains m_aScriptForBrains[70];                                      // +0x0: 70 records, 0x14 each
 };
 typedef char CBrains_size_check[sizeof(CBrains) == 0x578 || sizeof(void*) != 4 ? 1 : -1];

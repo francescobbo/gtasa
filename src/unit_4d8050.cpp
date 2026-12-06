@@ -7,6 +7,7 @@
 #include "AnimBlendNode.h"
 #include "AnimManager.h"
 #include "AnimBlendAssocGroup.h"
+#include "RpAtomic.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 
@@ -330,8 +331,8 @@ static void InitFromModel_4d8(CAnimBlendStaticAssociation* a, CBaseModelInfo* mi
     void* clump = mi->CreateInstance();
     InitClumpAnimData(clump);
     a->Init(clump, h);
-    char* at = (char*)GetFirstAtomic(clump);
-    if (at && RpSkinGeometryGetSkin(*(void**)(at + 0x18)))
+    RpAtomic* at = (RpAtomic*)GetFirstAtomic(clump);
+    if (at && RpSkinGeometryGetSkin(at->geometry))
         RpClumpForAllAtomics(clump, AtomicRemoveAnimFromSkin, 0);
     RpClumpDestroy(clump);
 }

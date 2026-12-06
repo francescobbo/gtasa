@@ -44,7 +44,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(void* p) {
         done = (unsigned)(field_c + field_8) <= gTimeMs;
     }
     if (done || ped->GetIntelligence()->GetTaskSwim()) {
-        ((CFire*)ped->field_730)->Func_549220();
+        ped->field_730->Func_549220();
         return true;
     }
     if ((CPed*)gPlayerInfos[0].m_ped == ped && gPlayerInfos[0].m_bFireProof != r)

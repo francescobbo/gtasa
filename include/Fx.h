@@ -300,7 +300,7 @@ struct CFxSystem : CFxListItem {
     void Func_4b22f0();                     // 0x4b22f0 copies m_bp->m_sphere's 5 dwords into m_sphere
     int Func_4b1cd0(CVector* pos);                                                                                                                     // 0x4b1cd0 adds to the matrix position
     void Func_4b1dc0(CVector* v);                                                                                                                       // 0x4b1dc0 sets m_velocity
-    int Func_4b1fe0(void (*cb)(int, int, int*), int extra);                                                                                             // 0x4b1fe0 calls cb for every particle of this system (in prims whose type is 0), returns the count
+    int Func_4b1fe0(void (*cb)(int, int, int*), int extra);                                                                                           // 0x4b1fe0 calls cb for every particle of this system (in prims whose type is 0), returns the count
     void Func_4b2360(char on);                                                                                                                          // 0x4b2360 sets flag bit 2 of +0x62
     void Func_4b1a50(CPed* ped, int bone);                                                                                                              // 0x4b1a50  (from unit_4756df.cpp)
     CFxSystemBP* m_bp;                                                                                                                                  // +0x8

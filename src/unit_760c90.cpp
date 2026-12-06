@@ -324,23 +324,23 @@ void RpMaterialDestroy(void* material);                        // 0x782210
 // 0x761c50
 bool ReplaceGeometryMaterial_761c50(void* geometry, void* oldMaterial, void* newMaterial) {
     RpGeometry* bytes = (RpGeometry*)geometry;
-    char* mesh = (char*)bytes->mesh;
-    int remaining = *(unsigned short*)(mesh + 4);
+    RpMeshHeader* mesh = bytes->mesh;
+    int remaining = mesh->numMeshes;
     bool replaced = false;
     if (remaining > 0) {
-        char* entry = mesh + 0x18;
+        RpMesh* entry = mesh->meshes;
         do {
-            void*& material = *(void**)entry;
+            RpMaterial*& material = entry->material;
             if (material == oldMaterial) {
                 RpMaterialList* list = &bytes->matList;
                 int index = FindGeometryMaterialIndex_761(list, material);
                 RpMaterialDestroy(material);
-                list->materials[index] = newMaterial;
-                material = newMaterial;
-                ++*(short*)((char*)newMaterial + 0x18);
+                list->materials[index] = (RpMaterial*)newMaterial;
+                material = (RpMaterial*)newMaterial;
+                ++((RpMaterial*)newMaterial)->refCount;
                 replaced = true;
             }
-            entry += 0xc;
+            entry++;
         } while (--remaining);
     }
     return replaced;
@@ -520,10 +520,10 @@ void* AtomicRemoveAnimFromSkin(char* atomic, void*) {
     if (RpSkinGeometryGetSkin(((RpAtomic*)atomic)->geometry)) {
         RpHAnimHierarchy* h = (RpHAnimHierarchy*)RpSkinAtomicGetHAnimHierarchy(atomic);
         if (h) {
-            void** anim = h->currentAnim;
-            if (*anim)
-                RtAnimAnimationDestroy_7623(*anim);
-            *anim = 0;
+            RtAnimInterpolator* anim = h->currentAnim;
+            if (anim->pCurrentAnim)
+                RtAnimAnimationDestroy_7623(anim->pCurrentAnim);
+            anim->pCurrentAnim = 0;
         }
     }
     return atomic;
