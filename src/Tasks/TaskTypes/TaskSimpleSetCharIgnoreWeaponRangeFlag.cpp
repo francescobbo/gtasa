@@ -29,11 +29,9 @@ int Func_479fb0(unsigned short a0) {
 
 // 0x479fe0
 void InitScriptRecords() {
-    // Start at the byte field to reproduce the target's addressing.
-    char* entry = gModelAnims_abc1c0[0].name;
-    for (int i = 8; i; --i, entry += sizeof(gModelAnims_abc1c0[0])) {
-        *reinterpret_cast<int*>(entry - 4) = -1;
-        entry[0] = 0;
+    for (int i = 0; i < 8; ++i) {
+        gModelAnims_abc1c0[i].model = -1;
+        gModelAnims_abc1c0[i].name[0] = 0;
     }
 }
 

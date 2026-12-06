@@ -341,7 +341,7 @@ static CVector* PosOf_445(CPed* e) {
 }
 // the same with the matrix pointer read twice (a different inlined GetPosition in the original)
 static CVector* PosOfD_445(CPlayerPed* e) {
-    return (char*)e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
+    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 
 // whether the ped may move in dir under the two-player distance limit 0x9146a2 (from the asm): not the
@@ -946,7 +946,7 @@ int ReleasePedsInAttackWave(char blips, char wander) {
                 p->SetCharCreatedBy(1);
                 count++;
                 int idx = gPedPool->GetIndex(p);
-                ClearBlip(2, ((unsigned char*)gPedPool->flags)[idx] + (idx << 8));
+                ClearBlip(2, gPedPool->GetFlagsByte(idx) + (idx << 8));
                 p->field_474 &= ~0x2000u;
                 if (wander) {
                     CEventScriptCommand ev(3, GetWanderTaskByPedType(p), false);
@@ -1966,7 +1966,7 @@ void Func_4473c0() {
                 if (pedType == 4 || pedType == 5) {
                     CTask* task = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x390);
                     if (task != 0) {
-                        *(int*)((char*)task + 0xc) = 7;
+                        ((CTaskComplexWander*)task)->m_nMoveState = 7;
                     }
                 }
             }

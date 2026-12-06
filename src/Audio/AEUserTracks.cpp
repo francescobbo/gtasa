@@ -87,7 +87,7 @@ bool CUserTracks::LoadUserTracks() {
         return false;
     }
     m_nTracks = (short)(size / 12);
-    m_pTracks = RwMalloc(size, 0);
+    m_pTracks = (UserTrackEntry*)RwMalloc(size, 0);
     FileRead(f, m_pTracks, size);
     FileClose(f);
     return true;
@@ -149,14 +149,13 @@ char* CUserTracks::LoadTrackFilename(volatile intptr_t track) {
     if ((intptr_t)file < 0) // sic: sign test, a FILE* is never negative in user space
         return 0;
 
-    idx *= 12;
     // sic: the allocation, seek and read results are not checked
-#define TRK ((char*)*(void* volatile*)&m_pTracks + idx)
-    char* path = new char[((UserTrackEntry*)TRK)->length + 1];
-    FileSeek((FILE*)track, ((UserTrackEntry*)((char*)m_pTracks + idx))->offset, SEEK_SET);
-    FileRead((FILE*)track, path, ((UserTrackEntry*)TRK)->length);
+#define TRK (*(UserTrackEntry* volatile*)&m_pTracks + idx)
+    char* path = new char[(TRK)->length + 1];
+    FileSeek((FILE*)track, (m_pTracks + idx)->offset, SEEK_SET);
+    FileRead((FILE*)track, path, (TRK)->length);
     FileClose((FILE*)track);
-    path[((UserTrackEntry*)TRK)->length] = 0;
+    path[(TRK)->length] = 0;
 #undef TRK
     return path;
 }
@@ -262,13 +261,13 @@ bool CUserTracks::Initialise() {
     struct {
         int v;
     } zero = {};
-    *(int*)this = zero.v; // field_0..m_bWMAAvailable cleared in one dword store
-    m_bQTAvailable = 0;
-    field_1 = 1;
-    field_2 = 1;
-    m_bWMAAvailable = CAEWMADecoder::InitLibrary(); // 0x512720: WMA decoder library loads
-    m_bQTAvailable = CAEQTDecoder::Startup();
-    if (!m_bQTAvailable) {
+    *(int*)this = zero.v; // m_decoderOk[0..3] cleared in one dword store
+    m_decoderOk[4] = 0;
+    m_decoderOk[1] = 1;
+    m_decoderOk[2] = 1;
+    m_decoderOk[3] = CAEWMADecoder::InitLibrary(); // 0x512720: WMA decoder library loads
+    m_decoderOk[4] = CAEQTDecoder::Startup();
+    if (!m_decoderOk[4]) {
         g_93beb4 = 3;
     }
     return true; // the original returns mov al,1 on both paths
@@ -279,11 +278,11 @@ CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
     if (!field_18)
         return 0;
     if (track >= 0 && track < (unsigned short)m_nTracks &&
-        ((const unsigned char*)this)[((const UserTrackEntry*)m_pTracks)[track].decoder]) { // kept raw: indexes +0..+4 (field_0..m_bQTAvailable) by decoder id; the header has them as separate fields
+        m_decoderOk[m_pTracks[track].decoder]) {
         char* file = LoadTrackFilename(track);
         if (file) {
             CAEStreamingDecoder* decoder = 0;
-            if (((const UserTrackEntry*)m_pTracks)[track].decoder == 4) {
+            if (m_pTracks[track].decoder == 4) {
                 decoder = new CAEQTDecoder(file, track);
             } else {
                 CAEDataStream* stream = new CAEDataStream(track, file, 0, 0, false);
@@ -296,7 +295,7 @@ CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
                         operator delete(stream);
                         return 0;
                     }
-                    switch (((const UserTrackEntry*)m_pTracks)[track].decoder) {
+                    switch (m_pTracks[track].decoder) {
                         case 1: decoder = new CAEVorbisDecoder(stream, true); break;
                         case 2: decoder = new CAEWaveDecoder(stream); break;
                         case 3: decoder = new CAEWMADecoder(stream); break;

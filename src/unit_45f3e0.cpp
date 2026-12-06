@@ -324,7 +324,7 @@ void RecordPed_460fb0(CPed* p, int index) {
     if ((p->m_nPedFlags & 0x100) && p->m_pVehicle) {
         CVehicle* v = p->m_pVehicle;
         int i = (int)((CVehiclePoolSlot*)v - gVehiclePool->objects);
-        b->vehicleIndex = (char)(((unsigned char)((unsigned char*)gVehiclePool->flags)[i] + (i << 8)) >> 8) + 1;
+        b->vehicleIndex = (char)(((unsigned char)gVehiclePool->GetFlagsByte(i) + (i << 8)) >> 8) + 1;
     } else
         b->vehicleIndex = 0;
     b->weaponModel = (short)p->field_740;
@@ -1117,7 +1117,7 @@ void Func_45f3e0(unsigned char param_1) {
         // the original re-reads the player's vehicle after the call
         veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
         int idx = (int)((CVehiclePoolSlot*)veh - gVehiclePool->objects);
-        MissionCleanUp.Remove((unsigned int)(unsigned char)((unsigned char*)gVehiclePool->flags)[idx] + idx * 0x100, 1);
+        MissionCleanUp.Remove((unsigned int)(unsigned char)gVehiclePool->GetFlagsByte(idx) + idx * 0x100, 1);
     }
     veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
     veh->m_vehicleFlagBytes[0] &= 0xf7;
@@ -1680,7 +1680,7 @@ void Func_461ff0() {
 bool Func_462670(unsigned int param_1) {
     for (int i = 0; i < 8; i++) {
         if (gReplayBufferState_9f7540[i] != 0) {
-            unsigned char* buf = (unsigned char*)(g_9f7548_462 + i * 100000);
+            unsigned char* buf = (unsigned char*)g_9f7548_462 + i * 100000;
             int off = 0;
             while (buf[off] != 0) {
                 if (buf[off] == 3 && buf[off + 1] == param_1)

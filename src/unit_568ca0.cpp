@@ -562,7 +562,7 @@ void Func_5697e0() {
     for (p = (char**)gLodPairs_d19c40; p != gLodPairs_c0778c; p += 2) {
         CEntity* e = (CEntity*)p[0];
         if (e && !(e->m_flags & 0x80)) {
-            ((char*)e)[0x35] = 0;
+            e->m_numLodChildrenRendered = 0;
             p[0] = 0;
         }
     }
@@ -577,7 +577,7 @@ void Func_5697e0() {
             if (!e)
                 continue;
             if (e->m_numLodChildren && (int)(char)e->m_numLodChildrenRendered == (unsigned)e->m_numLodChildren) {
-                ((char*)e)[0x35] = 0;
+                e->m_numLodChildrenRendered = 0;
                 p[0] = 0;
                 again = true;
                 continue;
@@ -585,12 +585,12 @@ void Func_5697e0() {
             CEntity* lod = e->m_lod;
             if (lod) {
                 if ((char)gModelInfos[e->m_modelIndex]->m_nAlpha != -1 && (char)lod->m_numLodChildrenRendered != -0x80 && (lod->m_flags & 0x2000000))
-                    ((char*)lod)[0x35] = 0;
+                    lod->m_numLodChildrenRendered = 0;
                 if (!e->m_rwObject) {
                     if (lod->m_flags & 0x2000000)
-                        ((char*)lod)[0x35] = (char)0x80;
+                        lod->m_numLodChildrenRendered = 0x80;
                     p[0] = 0;
-                    ((char*)e)[0x35] = 0;
+                    e->m_numLodChildrenRendered = 0;
                     RequestModel_408b00(e->m_modelIndex, 0);
                 }
             }
@@ -600,7 +600,7 @@ void Func_5697e0() {
         CEntity* e = (CEntity*)p[0];
         if (e && (char)e->m_numLodChildrenRendered > 0) {
             e->m_flags &= ~0x2000000u;
-            ((char*)e)[0x35] = 0;
+            e->m_numLodChildrenRendered = 0;
             p[0] = 0;
         }
     }
@@ -615,7 +615,7 @@ void Func_5697e0() {
                 e->m_flags |= 0x8000;
             Func_5694f0(e, *(float*)(p + 1));
         }
-        ((char*)e)[0x35] = 0;
+        e->m_numLodChildrenRendered = 0;
     }
 }
 
@@ -1507,21 +1507,21 @@ void CChain::Func_56c180() {
 // sets up (or, for a known id, resets to pos) the chain id; returns 0 when all 8 are in use
 extern char gCamMat[], gCamMatrix2[];                             // 0xbfce94 0xbfcedc
 extern char g_bfcdb8;                                             // 0xbfcdb8 (the second matrix is used)
-extern char gRecords_c09ba0[];                                    // 0xc09ba0 (8 records of 0x328; 32 points at -0xc0, a type byte at +0x265)
 extern unsigned short gLineIndices_940160[];                      // 0x940160
 void Func_7612a0();                                               // 0x7612a0
 // debug outlines of the 8 records near the camera (32 points as a line list; type 6 also a line to
 // a fixed point)
 // 0x56cdc0
 void Func_56cdc0() {
-    for (char* r = gRecords_c09ba0; r < gRecords_c09ba0 + 8 * 0x328; r += 0x328) {
-        if (!r[0x265])
+    // r is pos[16] of each CChain (the sphere centre); pos[0] is 0xc0 bytes before it
+    for (CChain* rec = gChains_c09ae0; rec < gChains_c09ae0 + 8; rec++) {
+        if (!rec->type)
             continue;
-        if (!gCamera.IsSphereVisibleM((CVector*)r, 20.0f, gCamMat) && !(g_bfcdb8 && gCamera.IsSphereVisibleM((CVector*)r, 20.0f, gCamMatrix2)))
+        if (!gCamera.IsSphereVisibleM(&rec->pos[16], 20.0f, gCamMat) && !(g_bfcdb8 && gCamera.IsSphereVisibleM(&rec->pos[16], 20.0f, gCamMatrix2)))
             continue;
         CPlaceable* c = &gCamera;
         CVector* cp = c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
-        float dx = cp->x - ((float*)r)[-0x30], dy = cp->y - ((float*)r)[-0x2f];
+        float dx = cp->x - rec->pos[0].x, dy = cp->y - rec->pos[0].y;
         float s = dx * dx + dy * dy;
         float d = sqrt(s);
         if (!(d < 120.0))
@@ -1529,9 +1529,9 @@ void Func_56cdc0() {
         Func_7612a0();
         for (int i = 0; i < 32; i++) {
             CIm3DVertex* v = &gTempVerts[i];
-            v->pos.x = ((float*)r)[-0x30 + i * 3];
-            v->pos.y = ((float*)r)[-0x2f + i * 3];
-            v->pos.z = ((float*)r)[-0x2e + i * 3];
+            v->pos.x = rec->pos[i].x;
+            v->pos.y = rec->pos[i].y;
+            v->pos.z = rec->pos[i].z;
             v->color = 0x80000000;
         }
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
@@ -1544,12 +1544,12 @@ void Func_56cdc0() {
             RwIm3DRenderIndexedPrimitive(1, gLineIndices_940160, 0x3e);
             RwIm3DEnd();
         }
-        if (r[0x265] == 6) {
+        if (rec->type == 6) {
             CIm3DVertex* v0 = &gTempVerts[0];
             CIm3DVertex* v1 = &gTempVerts[1];
-            v0->pos.x = *(float*)(r - 0xc0);
-            v0->pos.y = *(float*)(r - 0xbc);
-            v0->pos.z = *(float*)(r - 0xb8);
+            v0->pos.x = rec->pos[0].x;
+            v0->pos.y = rec->pos[0].y;
+            v0->pos.z = rec->pos[0].z;
             v0->color = 0x80000000;
             v1->color = 0x80000000;
             v1->pos.x = 709.32f;

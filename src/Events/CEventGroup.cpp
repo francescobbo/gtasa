@@ -195,8 +195,8 @@ bool CEventGroup::HasScriptCommandOfTaskType(int taskType) {
 }
 
 // 0x4b2fd0
-void CEventGroup::AddToEventHandler(char* group) {
-    CPedGroupIntelligence* h = (CPedGroupIntelligence*)(group + 0x30);
+void CEventGroup::AddToEventHandler(CPedGroup* group) {
+    CPedGroupIntelligence* h = &group->intel;
     for (int i = 0; i < m_count; i++) {
         CEvent* c = (m_events[i])->Clone();
         h->AddEvent(c);

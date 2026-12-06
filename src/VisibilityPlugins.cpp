@@ -26,6 +26,7 @@
 #include "RpAtomic.h"
 #include "RwCamera.h"
 #include "VisibilityPluginData.h"
+#include "CallbackList.h"
 #include "rw_api.h"
 void TestClumpVisibility(int);                      // 0x767140
 
@@ -65,7 +66,7 @@ void* Func_7667c0(void* obj, int, int) {
 }
 
 // 0x7667f0
-void* Func_7667f0(void* dst, int src, int) {
+void* Func_7667f0(void* dst, void* src, int) {
     ATOMICPLG(dst)->modelId = ATOMICPLG(src)->modelId;
     ATOMICPLG(dst)->flags = ATOMICPLG(src)->flags;
     return dst;
@@ -81,7 +82,7 @@ void* Func_766830(void* obj, int, int) {
 }
 
 // 0x766850
-void* Func_766850(void* dst, int src, int) {
+void* Func_766850(void* dst, void* src, int) {
     FRAMEPLG(dst)->hierarchyId = FRAMEPLG(src)->hierarchyId;
     return dst;
 }
@@ -90,7 +91,7 @@ void* Func_766850(void* dst, int src, int) {
 void* Func_766870(void* obj, int, int) { return obj; }
 
 // 0x766880
-void* Func_766880(void* dst, int src, int) {
+void* Func_766880(void* dst, void* src, int) {
     CLUMPPLG(dst)->field_0 = CLUMPPLG(src)->field_0;
     return dst;
 }
@@ -409,9 +410,10 @@ void* Func_767570(void* obj, int, int) {
 // Plugins 0x253f200 (4 bytes), 0x253f202 (4), 0x253f201 (8); the second isn't checked.
 // 0x7675a0
 int Func_7675a0() {
-    gPlugin_94d87c = Func_780590(4, 0x253f200, Func_7667c0, Func_766820, Func_7667f0);
-    gPlugin_94d880 = Func_825a70(4, 0x253f202, Func_766830, Func_766870, Func_766850);
-    gPlugin_94d884 = Func_7805c0(8, 0x253f201, Func_767570, Func_7668a0, Func_766880);
+    // the copy callbacks take the source object (void*); the registry's PluginCB types that argument as int
+    gPlugin_94d87c = Func_780590(4, 0x253f200, Func_7667c0, Func_766820, (PluginCB)Func_7667f0);
+    gPlugin_94d880 = Func_825a70(4, 0x253f202, Func_766830, Func_766870, (PluginCB)Func_766850);
+    gPlugin_94d884 = Func_7805c0(8, 0x253f201, Func_767570, Func_7668a0, (PluginCB)Func_766880);
     return gPlugin_94d87c != -1 && gPlugin_94d884 != -1;
 }
 
@@ -947,9 +949,9 @@ void* RenderBoatHi_767d40(RpAtomic* atomic) {
 
 // Walks the callback list at obj+0x20 (sentinel obj): node = {data, fn, float, next}, calls fn(data, f).
 // 0x768010
-void Func_768010(char* obj) {
-    for (char* n = *(char**)(obj + 0x20); n != obj; n = *(char**)(n + 0xc))
-        (*(void (**)(void*, float))(n + 4))(*(void**)n, *(float*)(n + 8));
+void Func_768010(CallbackListHead* obj) {
+    for (CallbackListNode* n = obj->first; n != (CallbackListNode*)obj; n = n->next)
+        n->callback(n->data, n->key);
 }
 
 // A node goes back to the free list: unlinked, then inserted after the free head (this+0x28, whose next is +0x38).

@@ -35,7 +35,7 @@ public:
     float GetBikeRidingSkill();                                                                                      // 0x5fb600 the bike skill 0..1 (gta-reversed, by behaviour)
     void Func_5faef0(CEntity* e, unsigned int a, char force);                                                 // 0x5faef0 (partial)
     void Func_5faf80(CEntity* e);                                                                             // 0x5faf80 (partial)
-    void Func_5fbe10(int name);                                                                               // 0x5fbe10
+    void Func_5fbe10(const char* name);                                                                             // 0x5fbe10
     void Func_5fbfc0();                                                                                       // 0x5fbfc0 the held-entity task lookups (0x133, 0x134, 0x135)
     bool Func_5fc130();                                                                                       // 0x5fc130
     bool Func_5fb420(int a0, char a1);                                                                      // 0x5fb420 (ret 8)

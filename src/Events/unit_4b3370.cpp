@@ -1038,11 +1038,11 @@ CEventAttractor::~CEventAttractor() {
 
 // is the 2d effect one of the model's (model id at entity +0x22) effects of type 3?
 // 0x4b6cd0
-bool Func_4b6cd0(CEntity* entity, char* effect) {
+bool Func_4b6cd0(CEntity* entity, C2dEffect* effect) {
     CBaseModelInfo* mi = gModelInfos[entity->m_modelIndex];
     for (int i = 0; i < mi->m_n2dfxCount; i++) {
-        char* e = mi->Get2dEffect(i);
-        if (effect[0xc] == 3 && effect == e)
+        C2dEffect* e = (C2dEffect*)mi->Get2dEffect(i);
+        if (effect->type == 3 && effect == e)
             return true;
     }
     return false;
@@ -1054,7 +1054,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
         return false;
     if (GetEventType() == 27 && !m_entity)
         return false;
-    if (GetEventType() == 27 && !Func_4b6cd0(m_entity, (char*)m_2dEffect))
+    if (GetEventType() == 27 && !Func_4b6cd0(m_entity, m_2dEffect))
         return false;
     if (INTEL(ped)->Func_61d280(0x4bf))
         return false;
@@ -1774,8 +1774,8 @@ static inline void* Func_61d310_4bb(CPed* ped) { return (ped)->GetIntelligence()
 static inline void* Func_4c1cf0_4bb(CPed* ped) { return (ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent(); }
 // 0x5539e0 ApplyMoveForce after a 2D push direction from `by` towards/away from `p` (0x451f20 normalises it)
 static void PushAway_4bb(CPed* p, CEntity* by, float k) {
-    float* pb = (char*)by->m_matrix ? &by->m_matrix->pos.x : &by->m_placement.x;
-    float* pp = (char*)p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
+    float* pb = by->m_matrix ? &by->m_matrix->pos.x : &by->m_placement.x;
+    float* pp = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
     CVector2D d;
     d.x = pb[0] - pp[0];
     d.y = pb[1] - pp[1];
@@ -1791,7 +1791,7 @@ float GetStatModifier(int which);                                               
 void* FirstAssocWithFlag(void* clump, int flags);                                                                                            // 0x4e09a0
 int RandomRange(int lo, int hi);                                                                                                             // 0x407320
 bool PedsInSameGroup(CPed* a, CPed* b);                                                                                                      // 0x613ac0
-static inline char* TaskMgrOf_4bb(CPed* ped) { return (char*)ped->m_intelligence + 4; }
+static inline CTaskManager* TaskMgrOf_4bb(CPed* ped) { return ped->GetIntelligence()->GetTaskManager(); } // +0x4 of the intelligence
 
 // 0x4bb140
 bool CEventDamage::AffectsPed(void* p) {
@@ -1816,7 +1816,7 @@ bool CEventDamage::AffectsPed(void* p) {
     if (ped == player) {
         by = ev->m_pSourceEntity;
         if (by && ((char)by->m_typeStatus & 7) == 3 && ((CPed*)by)->m_pedType == 8 && ev->m_weaponType >= 0x10) {
-            r = ((CTaskManager*)TaskMgrOf_4bb((CPed*)by))->FindActiveTaskByType(1000);
+            r = (TaskMgrOf_4bb((CPed*)by))->FindActiveTaskByType(1000);
             if (!r || ((CTaskComplexKillPedOnFoot*)r)->m_PedToKill != (CPed*)ped)
                 return false;
         }
@@ -1855,10 +1855,10 @@ bool CEventDamage::AffectsPed(void* p) {
     by = ev->m_pSourceEntity;
     if (!by || ((char)by->m_typeStatus & 7) != 3)
         goto L_3d8;
-    if (!((CTaskManager*)TaskMgrOf_4bb((CPed*)by))->Func_6ad8d0())
+    if (!(TaskMgrOf_4bb((CPed*)by))->Func_6ad8d0())
         goto L_3d8;
     {
-        CTask* t2 = ((CTaskManager*)TaskMgrOf_4bb((CPed*)by))->Func_6ad8d0();
+        CTask* t2 = (TaskMgrOf_4bb((CPed*)by))->Func_6ad8d0();
         if (t2->GetTaskType() == 0x403) {
             float* pf6 = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
             float* pf5 = by->m_matrix ? &by->m_matrix->pos.x : &by->m_placement.x;
@@ -1913,8 +1913,8 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
     ev->m_nAnimID = 0xf;
     if (p->m_nPedFlags & 0x100)
         goto set_bf;
-    if (flag && ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0()) {
-        vt = ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0();
+    if (flag && (TaskMgrOf_4bb(p))->Func_6ad8d0()) {
+        vt = (TaskMgrOf_4bb(p))->Func_6ad8d0();
         if (!vt->MakeAbortable(p, 1, (CEvent*)ev))
             goto set_bf;
     }
@@ -1928,8 +1928,8 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
     p->GetBonePosition_600510((CVector*)vec, 5, false);
     {
         float* pp = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
-        if (vec[2] < pp[2] - *(double*)0x008a1fc0 && ((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask()) {
-            CTask* tk = ((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask();
+        if (vec[2] < pp[2] - *(double*)0x008a1fc0 && (TaskMgrOf_4bb(p))->GetSimplestActiveTask()) {
+            CTask* tk = (TaskMgrOf_4bb(p))->GetSimplestActiveTask();
             if (tk->GetTaskType() == 0xcf || tk->GetTaskType() == 0xcd) {
                 ev->m_bFallDown = 1;
                 ev->m_nAnimID = (FirstAssocWithFlag(((void*)p->m_rwObject), 0x800) ? 3 : 0) + 0x24;
@@ -2126,7 +2126,7 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
     }
     cc = ev->m_ucDirection;
     p->GetBonePosition_600510((CVector*)vec, 5, false);
-    CTask* piv = ((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask();
+    CTask* piv = (TaskMgrOf_4bb(p))->GetSimplestActiveTask();
     {
         float* pp = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
         bool cond = pp[2] <= vec[2] || p->IsPlayer() || piv == 0 ||
@@ -2265,8 +2265,8 @@ L_bdcd:
         ev->m_nAnimID = 0xbf;
     }
 L_c28d:
-    if (flag && ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0()) {
-        CTask* vt = ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0();
+    if (flag && (TaskMgrOf_4bb(p))->Func_6ad8d0()) {
+        CTask* vt = (TaskMgrOf_4bb(p))->Func_6ad8d0();
         if (!vt->MakeAbortable(p, 1, (CEvent*)ev)) {
             ev->m_bFallDown = 0;
             ev->m_nAnimGroup = 0;

@@ -505,7 +505,7 @@ extern float g_8bae10;                                                          
 extern float g_8ba220;                                                                            // 0x8ba220
 extern double g_8a1e08;                                                                           // 0x8a1e08
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub);                   // 0x675960
-bool Func_60f530(float z, CVehicle* obstacle, int corners);                                             // 0x60f530
+bool Func_60f530(float z, CVehicle* obstacle, CVector* corners);                                             // 0x60f530
 int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity);                                     // 0x60fa40
 void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* distances);        // 0x60f550
 unsigned char BuildObjectDetour(CPed* ped, CEntity* obstacle, void* to, void* route, int direction); // 0x611710
@@ -580,7 +580,7 @@ CTask* CTaskComplexWalkRoundCar::ControlSubTask(CPed* p) {
 float CTaskComplexWalkRoundCar::BuildRoute(CPed* ped) {
     CVector corners[4], normals[4];
     float offsets[4];
-    Func_60f530((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z, m_Veh, (intptr_t)corners);
+    Func_60f530((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z, m_Veh, corners);
     GetObjectOutlinePlanes((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z,
                            (CEntity*)m_Veh, normals, offsets);
     int side = FindAttachedEntitySide_67e(ped, (CPhysical*)m_Veh);

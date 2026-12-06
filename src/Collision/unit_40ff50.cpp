@@ -263,7 +263,7 @@ int CColData::GetNumFaceGroups() {
 }
 
 // 0x410400
-char* CColPoint::Func_410400() { return (char*)&normal; }
+CVector* CColPoint::Func_410400() { return &normal; }
 
 // 0x410410 target: ??_0CVector@@QAEAAU0@M@Z
 CVector& CVector::operator/=(float f) {

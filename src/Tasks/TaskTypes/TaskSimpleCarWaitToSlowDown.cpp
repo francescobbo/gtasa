@@ -22,7 +22,7 @@ CTaskSimpleCarWaitToSlowDown::~CTaskSimpleCarWaitToSlowDown() {
 bool CTaskSimpleCarWaitToSlowDown::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
     if (prio == 2)
         return true;
-    if (prio == 1 && ev && ev->GetEventType() == 9 && ((char*)ev)[0x40] && ((char*)ev)[0xc])
+    if (prio == 1 && ev && ev->GetEventType() == 9 && ((CEventDamage*)ev)->response.field_8 && ((CEventDamage*)ev)->m_bAddToEventGroup)
         return true;
     m_SlowType = 2;
     return false;

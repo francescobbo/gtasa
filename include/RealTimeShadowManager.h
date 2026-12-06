@@ -7,6 +7,7 @@
 
 struct RpClump;
 struct RpAtomic;
+struct RpLight;
 
 struct CShadowCamera {
     void Destroy(); // 0x744ae0
@@ -56,7 +57,7 @@ struct CRealTimeShadow {
     int blurPasses;            // +0x1c
     char extraBlur;            // +0x20
     int m_nRwObjectType;              // +0x24 (gta-reversed, by use)
-    char* light;               // +0x28 RpLight
+    RpLight* light;            // +0x28 RpLight
     CVector centre;            // +0x2c bounding sphere (object space)
     float radius;              // +0x38
     CVector worldCentre;       // +0x3c

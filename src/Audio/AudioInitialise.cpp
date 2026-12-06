@@ -322,17 +322,15 @@ void CAEScriptAudioEntity::InitialiseMissionAudioSlots() {
 // 0x5d4ad0
 void CAECollisionAudioEntity::Initialise() {
     m_NumActiveCollisionSounds = 0;
-    // Matching: this byte cursor must address EntityB; a record-pointer walk changes codegen.
-    // The cursor starts at a named member; the displacements below are within tCollisionSound.
-    char* entry = reinterpret_cast<char*>(&m_CollisionSoundList[0].EntityB);
-    for (int i = 0; i < 300; ++i, entry += sizeof(tCollisionSound)) {
-        *(int*)(entry - 4) = 0;                                           // EntityA
-        *(int*)entry = 0;                                                 // EntityB
-        *(unsigned char*)(entry + 0xd) = tCollisionSound::UNUSED_SURFACE; // SurfaceA
-        *(unsigned char*)(entry + 0xe) = tCollisionSound::UNUSED_SURFACE; // SurfaceB
-        *(int*)(entry + 4) = 0;                                           // Sound
-        *(unsigned char*)(entry + 0xc) = COLLISION_SOUND_INACTIVE;        // Status
-        *(int*)(entry + 8) = 0;                                           // LoopStopTimeMs
+    for (int i = 0; i < 300; ++i) {
+        tCollisionSound& entry = m_CollisionSoundList[i];
+        entry.EntityA = 0;
+        entry.EntityB = 0;
+        entry.SurfaceA = tCollisionSound::UNUSED_SURFACE;
+        entry.SurfaceB = tCollisionSound::UNUSED_SURFACE;
+        entry.Sound = 0;
+        entry.Status = COLLISION_SOUND_INACTIVE;
+        entry.LoopStopTimeMs = 0;
     }
     for (int i = 0; i < 195; i++)
         m_aLastCollisionSoundIds[i] = -1;

@@ -117,8 +117,8 @@ none:
     }
     audioZone = 0xe;
 found:
-    *environment = gAudioZoneReverbTable[audioZone * 8];
-    *depth = *(int*)(gAudioZoneReverbTable + audioZone * 8 + 4);
+    *environment = gAudioZoneReverbTable[audioZone].environment;
+    *depth = gAudioZoneReverbTable[audioZone].depth;
 }
 
 // the point p in listener space (x right, y forward, z up): the listener sits behind the camera

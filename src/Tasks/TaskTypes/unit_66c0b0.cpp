@@ -2519,7 +2519,7 @@ CTask* CTaskComplexGoToBoatSteeringWheel::CreateSubTask_672fb0(int type) {
 CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn() {
     if (m_CreatedVeh) {
         CleanUpThisVehicle(m_CreatedVeh);
-        int idx = ((char*)m_CreatedVeh - (char*)gVehiclePool->objects) / 0xa18;
+        int idx = (CVehiclePoolSlot*)m_CreatedVeh - gVehiclePool->objects;
         // the whole flag byte, not .id: the asm loads it unmasked
         MissionCleanUp.Remove(((unsigned char*)gVehiclePool->flags)[idx] + idx * 256, 1);
     }

@@ -2233,7 +2233,7 @@ void CPhysical::ProcessControl() {
 // above: CPhysical's vtable slots 0x55e970/0x55ee80/0x55eda0 are here, objmap.py finds no boundary). (the globals of both halves have one name and type each)
 void ClearScanCodes();                                           // 0x57c660
 extern float* gTmpMatrixA;                                       // 0xbffbf0
-void RwMatrixUpdate_8260c0(float* m);                            // 0x8260c0
+void RwMatrixUpdate_8260c0(RwMatrix* m);                         // 0x8260c0
 void RwV3dTransformVector(CVector* out, CVector* in, float* rw); // 0x8225d0
 void* RwV3dTransformPoint(CVector* out, CVector* in, float* rw); // 0x822570
 CVehicle* SlowVehicleAtPathNode(CVehicle* p0);                   // 0x425790
@@ -3768,7 +3768,7 @@ void Func_55fa40(char* out) {
 // 0x55fac0
 void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in) {
     m->CopyToRwMatrix(gTmpMatrixA);
-    RwMatrixUpdate_8260c0(gTmpMatrixA);
+    RwMatrixUpdate_8260c0((RwMatrix*)gTmpMatrixA);
     for (; n; n--, in++)
         RwV3dTransformVector(out++, in, gTmpMatrixA);
 }
@@ -3777,7 +3777,7 @@ void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in) {
 // 0x55fb20
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in) {
     m->CopyToRwMatrix(gTmpMatrixA);
-    RwMatrixUpdate_8260c0(gTmpMatrixA);
+    RwMatrixUpdate_8260c0((RwMatrix*)gTmpMatrixA);
     for (; n; n--, in++)
         RwV3dTransformPoint(out++, in, gTmpMatrixA);
 }
@@ -3807,7 +3807,7 @@ void CSimpleTransform::UpdateRwMatrix(RwMatrix* rw) {
     rw->pos.x = x;
     rw->pos.y = y;
     rw->pos.z = z;
-    RwMatrixUpdate_8260c0((float*)rw);
+    RwMatrixUpdate_8260c0(rw);
 }
 #pragma auto_inline(off) // another object in the original: its callers here call it
 // 0x5600f0

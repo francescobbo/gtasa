@@ -24,7 +24,7 @@ bool __fastcall IsPlayer(void* self, int /* unused edx */);     // 0x5fb9a0 (thi
 
 void* Func_639c00(unsigned size);                                                   // 0x639c00 operator new
 char __fastcall Func_76dcb0(void* weapon, int);                                     // 0x76dcb0 (the weapon slot's info: GetWeaponInfo(type, 1)->field_0 == 0)
-static inline void* CurWeapon_64d340(CPed* ped) { return (char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c; }
+static inline CWeapon* CurWeapon_64d340(CPed* ped) { return &ped->m_weapons[ped->m_currentWeaponSlot]; }
 void* __fastcall Func_46fc70_on(void* obj, int, void* target, int a, int b, float c, float d, float e, int f, int g); // 0x46fc70 (placeholder)
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 (angle between points)
 extern float g_8a1f38;                                                                                                // 0x8a1f38

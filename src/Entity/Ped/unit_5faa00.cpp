@@ -557,26 +557,25 @@ void CPed::AddWeaponAmmo(int param_2, int param_3) {
 // 0x5fb360
 void CPed::Func_5fb360(unsigned int param_2, int param_3) {
     CPed* param_1 = this;
-    int iVar1;
     CWeaponInfo* info;
     int iVar3;
 
     info = GetWeaponInfo_7771e0((short)((short)param_2), (char)('\x01'));
     if (info->slot != -1) {
-        iVar1 = (intptr_t)param_1 + info->slot * 0x1c;
-        // sic: 0x5fb360 scores 56% with the offset form and 13% with m_weapons[slot].total / inClip / state
-        *(int*)(iVar1 + 0x5ac) = param_3;
+        // sic: the typed m_weapons[slot] form scores 13%, the offset form it replaced scored 56%
+        CWeapon* w = &param_1->m_weapons[info->slot];
+        w->total = param_3;
         if (0x1869e < param_3) {
             param_3 = 99999;
         }
-        *(int*)(iVar1 + 0x5ac) = param_3;
-        iVar3 = *(int*)(iVar1 + 0x5a8);
-        if (param_3 < *(int*)(iVar1 + 0x5a8)) {
+        w->total = param_3;
+        iVar3 = w->inClip;
+        if (param_3 < w->inClip) {
             iVar3 = param_3;
         }
-        *(int*)(iVar1 + 0x5a8) = iVar3;
-        if ((*(int*)(iVar1 + 0x5a4) == 3) && (0 < param_3)) {
-            *(unsigned int*)(iVar1 + 0x5a4) = 0;
+        w->inClip = iVar3;
+        if ((w->state == 3) && (0 < param_3)) {
+            w->state = 0;
         }
     }
     return;
@@ -618,8 +617,8 @@ void Func_5fb9c0(RwObject* param_1, unsigned int param_2) {
         iVar1 = (int)(iVar3->hier - gAnimations);
         if ((pbVar2->firstAnimIdx <= iVar1) &&
             (iVar1 < pbVar2->numAnims + pbVar2->firstAnimIdx)) {
-            // sic: an int store (-1000 as bits) into blendDelta, a float; a float store would change the bits
-            *(unsigned int*)((char*)iVar3 + 0x1c) = -1e+03f;
+            // sic: the original stores the bits of -1000.0f (blendDelta is a float)
+            iVar3->blendDelta = -1e+03f;
         }
     }
     return;
@@ -702,7 +701,7 @@ bool CPed::Func_5fb420(int a0, char a1) {
     }
     float t = (float)((int)DraftCall_00853e0c() / 32767.0);
     float angle = (float)(t * 720.0 - 360.0);
-    RwMatrixRotate((RwMatrix *)((char*)ped->m_pGunflashObject + 0x10), &gAxisX, angle, (RwOpCombineType)1);
+    RwMatrixRotate(&((RwFrame*)ped->m_pGunflashObject)->modelling, &gAxisX, angle, (RwOpCombineType)1);
     return true;
 }
 
@@ -803,21 +802,21 @@ void CPed::PositionOnAttachedEntity() {
 
 // 0x5fbe10
 // Partial reconstruction: the 0x40a1a0 call and the virtual 0x20 slot are kept as calls.
-void CPed::Func_5fbe10(int param_2) {
+void CPed::Func_5fbe10(const char* param_2) {
     int iVar1 = (int)m_modelIndex;
     DeleteRwObject();
     if ((m_pedType == 0) || (m_pedType == 1)) {
         iVar1 = 0;
     }
     void RequestSpecialModel(int id, const char* name, int flags); // 0x40a1a0
-    RequestSpecialModel(iVar1, (const char*)param_2, 0xc);
+    RequestSpecialModel(iVar1, param_2, 0xc);
     WorldRemove((CEntity*)this);
 }
 
 // 0x5fbef0 target: ?GetTransformedBonePosition@CPed@@QAEXPAUCVector@@H_N@Z
 // The bone's position into pos (in and out). b: the skin's matrices, updated first (0x400 at +0x474); without b the
 // offset table through the attached matrix while the skin is not updated.
-extern char gBoneOffsets_9441e0[];                                          // 0x9441e0 (CVector per bone id)
+extern CVector gBoneOffsets_9441e0[];                                       // 0x9441e0 (CVector per bone id)
 void* GetAnimHierarchyFromSkinClump(void* clump);                           // 0x761890
 void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
     if (b) {
@@ -828,7 +827,7 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
     } else if (!(field_474 & 0x400)) {
         CVector t;
         CMatrixLink* m = m_matrix;
-        CVector* src = MultiplyMatrixWithVector(&t, m, (CVector*)(gBoneOffsets_9441e0 + bone * 12));
+        CVector* src = MultiplyMatrixWithVector(&t, m, gBoneOffsets_9441e0 + bone);
         *pos = *src;
         return;
     }

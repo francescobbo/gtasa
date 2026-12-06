@@ -24,6 +24,8 @@ struct RwFrame {
     void* inDirtyListLink[2]; // +0x8 RwLLLink
     RwMatrix modelling;       // +0x10 the frame's local matrix
     RwMatrix ltm;             // +0x50 the local-to-world matrix
+    char field_90[0x10];      // +0x90 not read yet
+    RwFrame* field_a0;        // +0xa0 the frame 0x547320 puts a cloned atomic on (passed to RpAtomicSetFrame)
 };
 struct RwMemory {
     void* start;     // +0x0

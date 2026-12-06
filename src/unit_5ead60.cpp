@@ -132,14 +132,14 @@ void CPlayerInfoSaveStructure::Extract(CPlayerInfo* p0) {
 // 0x5ef8e0
 bool Func_5ef8e0() {
     Func_5eccb0(&g_b0d05c, 4);
-    Func_5eccb0((char*)g_b0d068, 6720);
+    Func_5eccb0(g_b0d068, 6720);
     return true;
 }
 
 // 0x5ef910
 bool Func_5ef910() {
     Func_5ecd30(&g_b0d05c, 4);
-    Func_5ecd30((char*)g_b0d068, 6720);
+    Func_5ecd30(g_b0d068, 6720);
     return true;
 }
 

@@ -108,7 +108,7 @@ public:
     short field_12; // +0x12 (from unit_627771.cpp)
     short field_14; // +0x14
     short field_16; // +0x16
-    char pad_18[2]; // +0x18
+    short field_18; // +0x18 (the 13th word of the new state, GetPadState reads it)
     short field_1a; // +0x1a (4036 of unit_516ff4 reads it as a short; no name by use)
     short field_1c; // +0x1c (0x568ca0: chain up, read as a short; the name is not known)
     short field_1e; // +0x1e (read as a short by 0x550d60 and 0x551560; no name by use)

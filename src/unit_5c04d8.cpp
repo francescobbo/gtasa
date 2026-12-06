@@ -4581,30 +4581,28 @@ char* Func_5ca950(char* param_1, char* param_2) {
     return param_1;
 }
 
-unsigned int FindFrameFromName(unsigned int, unsigned int); // 0x4e0b70
+CAnimBlendFrameData* FindFrameFromName(char* clump, const char* name); // 0x4e0b70
 
 // 0x5cb360
-void Func_5cb360(int param_1, int param_2, unsigned int param_3) {
+void Func_5cb360(CCutsceneObject* param_1, CCutsceneObject* param_2, const char* param_3) {
     unsigned int uVar1;
-    int iVar2;
+    CAnimBlendFrameData* pFrame;
 
-    iVar2 = FindFrameFromName((unsigned int)(*(unsigned int*)(param_2 + 0x18)), (unsigned int)(param_3));
-    uVar1 = *(unsigned int*)(iVar2 + 0x10);
-    *(unsigned int*)(param_1 + 0x180) = 0;
-    *(unsigned int*)(param_1 + 0x17c) = uVar1;
+    pFrame = FindFrameFromName((char*)param_2->m_rwObject, param_3);
+    uVar1 = (intptr_t)pFrame->frame;
+    param_1->m_attachTo = 0;
+    param_1->m_attachBone = uVar1;
     return;
 }
 
-unsigned int GetAnimHierarchyFromSkinClump(unsigned int); // 0x761890
-
 // 0x5cb330
-void Func_5cb330(int param_1, int param_2, unsigned int param_3) {
-    unsigned int uVar1;
+void Func_5cb330(CCutsceneObject* param_1, CCutsceneObject* param_2, unsigned int param_3) {
+    void* hier;
     unsigned int uVar2;
 
-    uVar1 = GetAnimHierarchyFromSkinClump((unsigned int)(*(unsigned int*)(param_2 + 0x18)));
-    uVar2 = RpHAnimIDGetIndex((RpHAnimHierarchy *)(intptr_t)((int)(uVar1)), (int)(param_3));
-    *(int*)(param_1 + 0x180) = param_2;
-    *(unsigned int*)(param_1 + 0x17c) = uVar2;
+    hier = GetAnimHierarchyFromSkinClump(param_2->m_rwObject);
+    uVar2 = RpHAnimIDGetIndex((RpHAnimHierarchy*)hier, (int)(param_3));
+    param_1->m_attachTo = param_2;
+    param_1->m_attachBone = uVar2;
     return;
 }

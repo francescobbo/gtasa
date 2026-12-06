@@ -7,7 +7,7 @@
 // TKEY: 8-byte entries (offset into TDAT, made absolute after loading; hash).
 struct CKeyArray {
     struct Key {
-        unsigned offset;
+        char* offset; // a file offset into TDAT until Load/Update adds the block's address (then a text pointer)
         unsigned hash;
     };
     ~CKeyArray(); // 0x6cd970

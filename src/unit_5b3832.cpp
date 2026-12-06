@@ -708,7 +708,7 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     piece->speed.y = fVar2 * local_10;
     piece->speed.z = fVar2 * local_c;
     piece->pos.z = piece->height + param_5;
-    *(unsigned int*)((char*)param_2 + 0x60) = 0; // sic: 0x5b48c0 scores lower with param_2->spin = 0 (a float store)
+    param_2->spin = 0; // a zero dword (0.0f); the original stores it as an integer (score 26.6 -> 24.8)
     if (fVar1 < (float)0.05000000074505806) {
         piece->stopped = 1;
         if (brightAlpha == '\0') goto LAB_005b4a9c;

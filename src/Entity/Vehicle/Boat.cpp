@@ -917,17 +917,10 @@ void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) 
 // 0x6f11f0
 void CBoat::GetComponentWorldPosition(int param_2, CVector* out) {
     CBoat* param_1 = this;
-    unsigned int* param_3 = (unsigned int*)out;
-    unsigned int uVar1;
-    unsigned int uVar2;
-    char* iVar3;
+    RwMatrix* iVar3;
 
-    iVar3 = (char*)RwFrameGetLTM((RwFrame*)param_1->m_BoatNodes[param_2]);
-    uVar1 = *(unsigned int*)(iVar3 + 0x34);
-    uVar2 = *(unsigned int*)(iVar3 + 0x38);
-    *param_3 = *(unsigned int*)(iVar3 + 0x30);
-    param_3[1] = uVar1;
-    param_3[2] = uVar2;
+    iVar3 = RwFrameGetLTM((RwFrame*)param_1->m_BoatNodes[param_2]);
+    *out = iVar3->pos; // the matrix's pos (+0x30): the three dwords copied as they are
     return;
 }
 
@@ -1037,7 +1030,7 @@ extern float g_8a1e10; // 0x8a1e10
 void d6c_766980(RwObject* clump, int flags);                                                                                // 0x766980 (cdecl)
 void AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
 void SetAtomicRenderCB(int a, int b);                                                                                // 0x766fb0
-void Func_6f0fa0(int param_1, int* param_2);                                                                   // 0x6f0fa0 (callback)
+void Func_6f0fa0(RwObject* param_1, RwObject** param_2);                                                                   // 0x6f0fa0 (callback)
 void* Func_5b90b0(unsigned size);                                                                              // 0x5b90b0 (object pool new)
 
 // the position block of a vehicle-like object: its frame's +0x30 when it has one, else own +4
@@ -1069,7 +1062,7 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
 
     RwFrame* h = (RwFrame*)m_BoatNodes[1];
     if (h == 0) return;
-    int out = 0;
+    RwObject* out = 0;
     RwFrameForAllObjects(h, (RwObjectCallBack)((void*)&Func_6f0fa0), &out);
     if (out == 0) return;
 
@@ -1083,7 +1076,7 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
 
     RwMatrix* fr = RwFrameGetLTM((RwFrame*)m_BoatNodes[1]);
     RwFrame* dst = RwFrameCreate();
-    RwObject* r = (RwObject*)RpAtomicClone((RpAtomic *)(intptr_t)out) /* the original reuses the dead argument slot for 'out' */;
+    RwObject* r = (RwObject*)RpAtomicClone((RpAtomic *)out) /* the original reuses the dead argument slot for 'out' */;
     dst->modelling = *fr; // rep movsd of the 64-byte matrix
     RpAtomicSetFrame((RpAtomic *)(((intptr_t)r)), dst);
     SetAtomicRenderCB(((intptr_t)r), 0);

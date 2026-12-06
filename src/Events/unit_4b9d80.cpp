@@ -58,7 +58,7 @@ extern float g_9e22e8;                               // 0x9e22e8
 extern unsigned short g_9e22f0;                      // 0x9e22f0
 extern unsigned char g_9e22f2;                       // 0x9e22f2
 extern unsigned char g_9e22f3;                       // 0x9e22f3
-extern char* g_9e22f8;                               // 0x9e22f8
+extern CEntryExit* g_9e22f8;                         // 0x9e22f8
 extern unsigned int g_9e22fc;                        // 0x9e22fc
 extern char g_c07783;                                // 0xc07783
 extern float g_ca6da4[];                             // 0xca6da4
@@ -180,20 +180,21 @@ void __stdcall Func_441550(float* outPos) {
 }
 
 // 0x441b00
-void Func_441b00(char* entryExit) {
+void Func_441b00(CEntryExit* entryExit) {
     int idx = FindEntryExit(entryExit, 0, 4);
     if (idx != -1) {
-        char* slot;
+        CEntryExit* slot;
         if (gEntryExits->flags[idx].free) {
             slot = 0;
         } else {
-            slot = (char*)((intptr_t)gEntryExits->objects + idx * 0x3c);
+            slot = &gEntryExits->objects[idx];
         }
-        *(char**)(entryExit + 0x38) = slot;
-        if (*(char**)(slot + 0x38) == 0) {
-            *(char**)(slot + 0x38) = entryExit;
+        entryExit->m_link = slot;
+        if (slot->m_link == 0) {
+            slot->m_link = entryExit;
         }  // sic: typed slot->m_link scores 81.9% vs 85.0%
-        *(unsigned short*)(slot + 0x34) = 0x1800;
+        // sic: one 16-bit store over m_TimeOn and m_TimeOff (a short over two byte fields, left raw)
+        *(unsigned short*)((char*)slot + 0x34) = 0x1800;
     }
 }
 
@@ -291,15 +292,15 @@ CEntity* Func_442170(CEntryExit* ee, float radius) {
     center[0] = (ee->m_entranceRect.right + ee->m_entranceRect.left) * g_8a1dd0;
     center[1] = (ee->m_entranceRect.top + ee->m_entranceRect.bottom) * g_8a1dd0;
     center[2] = ee->m_entranceZ;
-    int entities[100];
+    CEntity* entities[100];
     CEntity* best = 0;
     short count;
-    FindObjectsInRange_57dc80((CVector*)center, radius, false, &count, 100, (CEntity**)entities, false, false, false, true, false);
+    FindObjectsInRange_57dc80((CVector*)center, radius, false, &count, 100, entities, false, false, false, true, false);
     while (count != 0) {
         --count;
-        int ent = entities[count];
-        CEntity* ce = (CEntity*)(intptr_t)ent;
-        if ((*(unsigned char*)(ent + 0x40) & 0x20) != 0) {
+        CEntity* ce = entities[count];
+        // the byte at +0x40 is m_physicalFlags' low byte (bit 5); left as a raw byte read of the object
+        if ((*(unsigned char*)((char*)ce + 0x40) & 0x20) != 0) {
             float* pos = (ce->m_matrix != 0) ? &ce->m_matrix->pos.x : &ce->m_placement.x;
             CVector d;
             d.x = center[0] - pos[0];
@@ -358,8 +359,8 @@ void Func_442910(CEntryExit* entryExit) {
         if ((entryExit->m_Flags & 8) != 0) {
             g_9e22f0 = 0x4012;
         }
-        *(char**)((char*)entryExit + 0x38) = g_9e22c0;
-        g_9e22f8 = (char*)entryExit;
+        entryExit->m_link = (CEntryExit*)g_9e22c0; // sic: the link holds the text buffer's address (not an entry)
+        g_9e22f8 = entryExit;
         g_9e22ac = g_9e22c0;
     }
 }
@@ -562,7 +563,7 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
         }
         // the original indexes the entry/exit stack at 0x9e2200 as [n + 0x9e21fc] / [n + 0x9e21f8] (= [n-1] / [n-2])
         if (this->field_32 != 0 && g_9e22a0 > 1 && gEntryExitStack_9e2200[g_9e22a0 - 1] == g_9e229c) {
-            textKey = (char*)gEntryExitStack_9e2200[g_9e22a0 - 2];
+            textKey = gEntryExitStack_9e2200[g_9e22a0 - 2]->m_Name; // the text key is the entry's name (+0)
         }
     }
     if (textKey != 0) {

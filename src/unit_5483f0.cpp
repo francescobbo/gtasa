@@ -45,6 +45,7 @@
 #include "Vector.h"
 #include "World.h"
 #include "Fx.h"
+#include "RpAtomic.h"
 #include "ColData.h"
 #include "DamageMgr.h"
 #include "PedIntelligence.h"
@@ -3606,7 +3607,7 @@ void __fastcall Func_552e50(char* self, int, float param_2, float param_3, float
 }
 
 extern unsigned int gDraft_bffbb4;          // 0xbffbb4
-unsigned int RwMemoryMove(unsigned int); // 0x778760
+int RwMemoryMove(int); // 0x778760 (= MemoryMgr.cpp's definition)
 
 // 0x54bfe0
 bool Func_54bfe0(CColTriangle** param_1) {
@@ -3625,25 +3626,23 @@ bool Func_54bfe0(CColTriangle** param_1) {
 }
 
 // 0x54c190
-int Func_54c190(int param_1) {
-    int iVar1;
-
-    iVar1 = RwMemoryMove((unsigned int)(param_1));
+RpGeometry* Func_54c190(RpGeometry* param_1) {
+    RpGeometry* iVar1 = (RpGeometry*)(intptr_t)RwMemoryMove((intptr_t)param_1);
     if (iVar1 != param_1) {
-        param_1 = iVar1 - param_1;
-        if (*(int*)(iVar1 + 0x2c) != 0) {
-            *(int*)(iVar1 + 0x2c) = *(int*)(iVar1 + 0x2c) + param_1;
+        intptr_t diff = (intptr_t)iVar1 - (intptr_t)param_1;
+        if (iVar1->triangles != 0) {
+            iVar1->triangles = (char*)iVar1->triangles + diff;
         }
-        if (*(int*)(iVar1 + 0x30) != 0) {
-            *(int*)(iVar1 + 0x30) = *(int*)(iVar1 + 0x30) + param_1;
+        if (iVar1->preLitLum != 0) {
+            iVar1->preLitLum = (char*)iVar1->preLitLum + diff;
         }
-        if (*(int*)(iVar1 + 0x34) != 0) {
-            *(int*)(iVar1 + 0x34) = *(int*)(iVar1 + 0x34) + param_1;
+        if (iVar1->texCoords[0] != 0) {
+            iVar1->texCoords[0] = (char*)iVar1->texCoords[0] + diff;
         }
-        if (*(int*)(iVar1 + 0x38) != 0) {
-            *(int*)(iVar1 + 0x38) = *(int*)(iVar1 + 0x38) + param_1;
+        if (iVar1->texCoords[1] != 0) {
+            iVar1->texCoords[1] = (char*)iVar1->texCoords[1] + diff;
         }
-        **(int**)(iVar1 + 0x5c) = iVar1;
+        iVar1->morphTarget->parentGeom = iVar1;
         return iVar1;
     }
     return 0;
@@ -4065,34 +4064,32 @@ void CFireMgr::CreateAllFxSystems() {
 
 // 0x549b00
 void CFireMgr::Shutdown() { // name from gta-reversed: clears the script flag and extinguishes every active fire
-    // the original walks one pointer at the first record's field_10 (the CFire* form scheduled the setup differently)
-    int* piVar4 = (int*)&records[0].field_10;
+    CFire* r = records;
     int n = 0x3c;
     do {
-        unsigned char* fl = (unsigned char*)(piVar4 - 4);
-        *fl &= 0xfd;
-        unsigned char b = *fl;
+        r->field_0 &= 0xfd;
+        unsigned char b = r->field_0;
         if (b & 1) {
-            int fx = piVar4[5];
-            piVar4[2] = 0;
-            *fl = b & 0xf6 | 0x10;
+            CFxSystem* fx = r->field_24;
+            r->field_18 = 0;
+            r->field_0 = b & 0xf6 | 0x10;
             if (fx != 0) {
-                ((CFxSystem*)fx)->Kill();
-                piVar4[5] = 0;
+                fx->Kill();
+                r->field_24 = 0;
             }
-            int ent = piVar4[0];
+            CEntity* ent = r->field_10;
             if (ent != 0) {
-                unsigned char t = *(unsigned char*)(ent + 0x36) & 7;
+                unsigned char t = ent->m_typeStatus & 7;
                 if (t == 3)
-                    *(int*)(ent + 0x730) = 0;
+                    ((CPed*)ent)->field_730 = 0;
                 else if (t == 2)
-                    *(int*)(ent + 0x490) = 0;
-                if (piVar4[0] != 0)
-                    ((CEntity*)piVar4[0])->CleanUpOldReference((CEntity**)piVar4);
-                piVar4[0] = 0;
+                    ((CVehicle*)ent)->m_pFire = 0;
+                if (r->field_10 != 0)
+                    r->field_10->CleanUpOldReference(&r->field_10);
+                r->field_10 = 0;
             }
         }
-        piVar4 += 10;
+        r++;
     } while (--n != 0);
 }
 
@@ -4504,19 +4501,19 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
 }
 
 // 0x54c1f0
-bool Draft_54c1f0(int param_1, char param_2) {
-    CBaseModelInfo* mi = gModelInfos[*(short*)(param_1 + 0x22)];
-    int res = ((int(__thiscall*)(int))(*(int*)(*(int*)mi + 4)))(((intptr_t)mi));
+bool Draft_54c1f0(CEntity* param_1, char param_2) {
+    CBaseModelInfo* mi = gModelInfos[param_1->m_modelIndex];
+    CAtomicModelInfo* res = mi->AsAtomicModelInfoPtr();
     if (res == 0)
         return false;
-    int rw = *(int*)(param_1 + 0x18);
-    if (*(short*)(res + 8) <= 1) {
-        int geom = *(int*)(res + 0x1c);
-        int moved = Func_54c190(*(int*)(geom + 0x18));
+    RpAtomic* rw = (RpAtomic*)param_1->m_rwObject;
+    if (res->m_nRefCount <= 1) {
+        RpAtomic* geom = (RpAtomic*)res->m_pRwObject;
+        RpGeometry* moved = Func_54c190(geom->geometry);
         if (moved != 0) {
-            if (*(int*)(rw + 0x18) == *(int*)(geom + 0x18))
-                *(int*)(rw + 0x18) = moved;
-            *(int*)(geom + 0x18) = moved;
+            if (rw->geometry == geom->geometry)
+                rw->geometry = moved;
+            geom->geometry = moved;
             if (param_2)
                 return true;
         }

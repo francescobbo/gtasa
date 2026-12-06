@@ -650,10 +650,6 @@ CMonsterTruck::~CMonsterTruck() {}
 
 // 0x6fca60 target: ??_GCMonsterTruck@@UAEPAXI@Z
 
-// Raw field access for offsets no class in this file names yet.
-template <class T>
-static inline T& FieldAt(void* self, int off) { return *(T*)((char*)self + off); }
-
 // 0x6fd070
 // draft: suspension and wheel contact pass (vtable slot 70). Structure follows the asm, not matched.
 void CMonsterTruck::Vfunc70() {
@@ -666,7 +662,7 @@ void CMonsterTruck::Vfunc70() {
         rest[i][1] = frame->y * (float)g_8a1df8;
         rest[i][2] = frame->z * (float)g_8a1df8;
         CVector* wheel = (CVector*)((char*)this + 0x72c + 0x2c * i);
-        if (FieldAt<float>(this, 0x7d4 + 4 * i) < 1.0f) {
+        if (this->m_fWheelsSuspensionCompression[i] < 1.0f) {
             rel[i][0] = wheel->x - centre->x;
             rel[i][1] = wheel->y - centre->y;
             rel[i][2] = wheel->z - centre->z;
@@ -675,13 +671,13 @@ void CMonsterTruck::Vfunc70() {
         }
     }
     for (int i = 0; i < 4; i++) {
-        if (FieldAt<float>(this, 0x7d4 + 4 * i) < 1.0f) {
+        if (this->m_fWheelsSuspensionCompression[i] < 1.0f) {
             float push = (float)(this->field_998 * g_94b3e0);
             CVector* c = GetPosition();
             float* spring = &this->m_wheelColPoint[i].point.z;
             ApplySpringCollision(push, (CVector*)rest[i], (CVector*)rel[i], push, 0.0f, (CVector*)spring, rest[i]);
         }
-        FieldAt<float>(this, 0x838 + 4 * i) = rest[i][1];
+        this->m_wheelPosition[i] = rest[i][1];
     }
 }
 
@@ -695,7 +691,7 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
     CColModel* col = GetColModel();
     float dist[4];
     for (int i = 0; i < 4; i++) {
-        dist[i] = FieldAt<float>(this, 0x838 + 4 * i);
+        dist[i] = this->m_wheelPosition[i];
     }
     int count = 0;
     for (int i = 0; i < 4; i++) {

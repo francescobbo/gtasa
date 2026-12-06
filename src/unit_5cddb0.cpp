@@ -2088,13 +2088,13 @@ void Func_5ce300(CBaseModelInfo* param_1, unsigned int param_2) {
 unsigned int CastBulkCall_839240(unsigned int, unsigned int);        // 0x839240
 
 // 0x5cdf10
-void Func_5cdf10(unsigned int param_1, unsigned int param_2) {
-    int iVar1;
+void Func_5cdf10(unsigned int param_1, const void* param_2) {
+    RwStream* stream;
 
-    iVar1 = reinterpret_cast<intptr_t>(RwStreamOpen((RwStreamType)((unsigned int)(2)), (RwStreamAccessType)((int)(2)), (unsigned int*)(param_2)));
-    if (iVar1 != 0) {
-        CastBulkCall_839240((unsigned int)(param_1), (unsigned int)(iVar1));
-        RwStreamClose((RwStream *)((unsigned int*)(iVar1)), (unsigned int*)(0));
+    stream = RwStreamOpen((RwStreamType)((unsigned int)(2)), (RwStreamAccessType)((int)(2)), param_2);
+    if (stream != 0) {
+        CastBulkCall_839240((unsigned int)(param_1), (unsigned int)(intptr_t)(stream));
+        RwStreamClose(stream, (unsigned int*)(0));
     }
     return;
 }

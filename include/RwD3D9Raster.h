@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <d3d9.h>
 #include "CRasterPalette.h"
+#include "RwTexture.h"
 
 class CRwPluginData { // name inferred: 0x4d5de0 stores its 2nd argument at +0 and returns 1 like a RenderWare plugin constructor callback (object, offset)
 public:
@@ -57,7 +58,7 @@ struct CRasterExt {                   // plugin data at gRasterExtOffset (0x4d3e
     IDirect3DSurface9* lockedSurface; // +0xc
     D3DLOCKED_RECT lockedRect;        // +0x10
     D3DFORMAT d3dFormat;              // +0x18
-    void* field_1c;                   // +0x1c: COM object (released by the plugin destructor)
+    IUnknown* field_1c;               // +0x1c: COM object (released by the plugin destructor)
     HWND field_20;                    // +0x20: camera raster window (hDeviceWindow of its additional swap chain)
 };
 struct CFormatInfo {
@@ -85,12 +86,3 @@ struct CNativeTexHeader2 { // 0x10
     unsigned char depth, numLevels, rasterType, flags; // flags: 1 alpha, 2 cube, 4 auto mipmap, 8 compressed
 };
 
-struct RwRaster;
-struct RwTexture {
-    RwRaster* raster;           // +0x0 (RW SDK: the texture's raster; Func_743490 reads it)
-    unsigned char field_4[0xc];  // +0x4 not read yet
-    unsigned char field_10;      // +0x10 byte, set to 0x40 by Func_5d0bb0 (unit_5cddb0.cpp)
-    unsigned char field_11[0x3f]; // +0x11 not read yet
-    unsigned filterAddressing; // +0x50
-    int refCount;               // +0x54 (0x70b0a0 takes a reference to the plate texture)
-};

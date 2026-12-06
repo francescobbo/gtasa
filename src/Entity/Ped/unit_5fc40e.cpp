@@ -1,5 +1,6 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "ColPoint.h"
+#include "ColModel.h"
 #include "Maths.h"
 // units.txt row 0x5fc40e-0x5fe210: CPed movement helpers (move speed from the wanted one, buoyancy).
 // Placeholder names wherever no evidence names them; fields by offset.
@@ -323,7 +324,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     CEntity* veh = (CEntity*)v;
     CVector vehPos, pedPos, cur, tmp;
     CVector* pp = PosOf_5fd(this);
-    float* vi;
+    CColModel* vi;
     CMatrix* m;
     float param2 = (float)door;
     float t, step, lift;
@@ -338,7 +339,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     if (this->field_474 & 1)
         return true;
 
-    vi = (float*)veh->GetColModel();
+    vi = veh->GetColModel();
     m = veh->m_matrix;
     vehPos = *PosOf_5fd(veh);
     pedPos = *pp;
@@ -368,16 +369,16 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     } else {
         cur.x = vehPos.x;
         cur.y = vehPos.y;
-        cur.z = vi[3] + (float)g_8a1dc0 + vehPos.z;
+        cur.z = vi->m_vecMax.x + (float)g_8a1dc0 + vehPos.z;
         ok = ClearAt_5fc40e(this, &vehPos, cur);
     }
 
     if (!ok) {
         // side candidates: the ped's own offset projected on the vehicle's first axis, then the sweep
-        float off = -vi[2] < vi[5] ? vi[5] : -vi[2];
-        float dist = (float)(fabs(m->right.z) * off + (vi[0] - (float)gEps_8b6ef8));
+        float off = -vi->m_vecMin.z < vi->m_vecMax.z ? vi->m_vecMax.z : -vi->m_vecMin.z;
+        float dist = (float)(fabs(m->right.z) * off + (vi->m_vecMin.x - (float)gEps_8b6ef8));
         if (door == 8 || door == 9)
-            dist = (float)gEps_8b6ef8 + vi[3];
+            dist = (float)gEps_8b6ef8 + vi->m_vecMax.x;
         float dot = dist - (m->right.z * (pedPos.z - vehPos.z) + m->right.x * (pedPos.x - vehPos.x) +
                             m->right.y * (pedPos.y - vehPos.y));
         cur.x = pedPos.x + dot * m->right.x;
@@ -386,9 +387,9 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         ok = ClearAt_5fc40e(this, &vehPos, cur);
 
         if (!ok) {
-            step = (vi[4] - vi[1]) / (float)g_8a2220;
+            step = (vi->m_vecMax.y - vi->m_vecMin.y) / (float)g_8a2220;
             for (k = 0; k < 4 && !ok; k++) {
-                t = (float)k * step + vi[1];
+                t = (float)k * step + vi->m_vecMin.y;
                 cur.x = vehPos.x + dist * m->right.x + t * m->up.x;
                 cur.y = vehPos.y + dist * m->right.y + t * m->up.y;
                 cur.z = vehPos.z + dist * m->right.z + t * m->up.z;
@@ -397,33 +398,33 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
             }
         }
         if (!ok) {
-            t = vi[1] - (float)gEps_8b6ef8;
+            t = vi->m_vecMin.y - (float)gEps_8b6ef8;
             cur.x = vehPos.x + t * m->up.x;
             cur.y = vehPos.y + t * m->up.y;
             cur.z = vehPos.z + t * m->up.z;
             ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok) {
-            t = vi[4] + (float)gEps_8b6ef8;
+            t = vi->m_vecMax.y + (float)gEps_8b6ef8;
             cur.x = vehPos.x + t * m->up.x;
             cur.y = vehPos.y + t * m->up.y;
             cur.z = vehPos.z + t * m->up.z;
             ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok) {
-            cur.x = vehPos.x - dist * m->right.x + vi[1] * m->up.x;
-            cur.y = vehPos.y - dist * m->right.y + vi[1] * m->up.y;
-            cur.z = vehPos.z - dist * m->right.z + vi[1] * m->up.z;
+            cur.x = vehPos.x - dist * m->right.x + vi->m_vecMin.y * m->up.x;
+            cur.y = vehPos.y - dist * m->right.y + vi->m_vecMin.y * m->up.y;
+            cur.z = vehPos.z - dist * m->right.z + vi->m_vecMin.y * m->up.z;
             ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok) {
-            cur.x = vehPos.x - dist * m->right.x + vi[4] * m->up.x;
-            cur.y = vehPos.y - dist * m->right.y + vi[4] * m->up.y;
-            cur.z = vehPos.z - dist * m->right.z + vi[4] * m->up.z;
+            cur.x = vehPos.x - dist * m->right.x + vi->m_vecMax.y * m->up.x;
+            cur.y = vehPos.y - dist * m->right.y + vi->m_vecMax.y * m->up.y;
+            cur.z = vehPos.z - dist * m->right.z + vi->m_vecMax.y * m->up.z;
             ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok && ((CVehicle*)veh)->m_nVehicleType == 0) {
-            lift = vi[5];
+            lift = vi->m_vecMax.z;
             cur.x = vehPos.x + lift * m->at.x;
             cur.y = vehPos.y + lift * m->at.y;
             cur.z = vehPos.z + lift * m->at.z;
@@ -507,8 +508,8 @@ void CPed::MoveToNearbyFreeSpot() {
     }
     if (!got2)
         return;
-    float* vi = (float*)lastProbe->GetColModel(); // sic: edi = the last second probe's entity (ecx of 0x545010)
-    c2.z = c2.z + vi[5];
+    CColModel* vi = lastProbe->GetColModel(); // sic: edi = the last second probe's entity (ecx of 0x545010)
+    c2.z = c2.z + vi->m_vecMax.z;
     *PosOf_5fd(this) = c2;
 }
 

@@ -942,10 +942,10 @@ bool CGarage::IsEntityTouching3D(CEntity* v) {
 // a col sphere of the vehicle (radius + margin) is not inside the garage
 // 0x44c100
 bool CGarage::EntityHasASphereWayOutsideGarage(CEntity* v, float margin) {
-    // sic: 0x44c100 matches only with the sphere array walked by byte offset (typed &m_pSpheres[i] loses it)
-    char* data = (char*)v->GetColModel()->m_pColData;
-    for (int i = 0; i < *(short*)data; i++) {
-        char* s = *(char**)(data + 8) + i * 0x14;
+    // Typed form of the sphere walk (m_pSpheres[i]). The byte-offset form matched; this form does not.
+    CColData* data = v->GetColModel()->m_pColData;
+    for (int i = 0; i < (short)data->m_nNumSpheres; i++) {
+        CColSphere* s = &data->m_pSpheres[i];
         CPlaceable* e = v;
         if (!e->m_matrix) {
             e->AllocateMatrix();
@@ -953,8 +953,8 @@ bool CGarage::EntityHasASphereWayOutsideGarage(CEntity* v, float margin) {
         }
         CVector t;
         CMatrix* m = (CMatrix*)e->m_matrix;
-        CVector* c = MultiplyMatrixWithVector(&t, m, (CVector*)s);
-        float r = *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc) + margin;
+        CVector* c = MultiplyMatrixWithVector(&t, m, &s->m_center);
+        float r = s->m_radius + margin;
         if (!IsPointInsideGarage(*c, r))
             return true;
     }
@@ -972,13 +972,13 @@ bool CGarage::IsAnyOtherCarTouchingGarage(CPhysical* except) {
         CEntity* v = &p->objects[i];
         if (!v || v == except || ((char)v->m_typeStatus & 0xf8) == 0x28 || !IsEntityTouching3D(v))
             continue;
-        char* data = (char*)v->GetColModel()->m_pColData;
-        for (int k = 0; k < *(short*)data; k++) {
+        CColData* data = v->GetColModel()->m_pColData;
+        for (int k = 0; k < (short)data->m_nNumSpheres; k++) {
             CVector t;
-            CVector* sp = (CVector*)(*(char**)(data + 8) + k * 0x14);
+            CColSphere* sp = &data->m_pSpheres[k];
             CMatrix* m = v->m_matrix;
-            CVector* c = MultiplyMatrixWithVector(&t, m, sp);
-            if (IsPointInsideGarage(*c, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
+            CVector* c = MultiplyMatrixWithVector(&t, m, &sp->m_center);
+            if (IsPointInsideGarage(*c, sp->m_radius))
                 return true;
         }
     }
@@ -1073,10 +1073,10 @@ void CGarage::RemoveCarsBlockingDoorNotInside() {
         if (!v || !IsEntityTouching3D(v))
             continue;
         CVector* q = PosOf_44b(v);
-        if (IsPointInside(*q) ||(((char*)v)[0x428] & 8) || !v->CanBeDeleted())
+        if (IsPointInside(*q) ||(v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted())
             continue;
         WorldRemove((CEntity*)v);
-        ((void(__thiscall*)(char*, int))(**(void***)v))((char*)v, 1);
+        ((void(__thiscall*)(CVehicle*, int))(**(void***)v))(v, 1);
         return;
     }
 }
@@ -2466,11 +2466,10 @@ void COnscreenTimer::ClearCounter(int var) {
 
 // 0x450740
 void COnscreenTimer::SetCounterFlashWhenFirstDisplayed(int var, char value) {
-    // the original walks a pointer to the stored byte (shape that matches)
-    unsigned char* c = &m_aCounters[0].m_bFlashWhenFirstDisplayed;
-    for (int n = 4; n; --n, c += sizeof(COnscreenCounterEntry))
-        if (((COnscreenCounterEntry*)(c - offsetof(COnscreenCounterEntry, m_bFlashWhenFirstDisplayed)))->m_nVarId == var)
-            *c = value;
+    COnscreenCounterEntry* c = &m_aCounters[0];
+    for (int n = 4; n; --n, c++)
+        if (c->m_nVarId == var)
+            c->m_bFlashWhenFirstDisplayed = value;
 }
 
 // 0x450770
@@ -2484,11 +2483,10 @@ void COnscreenTimer::SetClockBeepCountdownSecs(int var, int value) {
 
 // 0x4507a0
 void COnscreenTimer::SetCounterColourID(int var, char value) {
-    // the original walks a pointer to the stored byte (shape that matches)
-    unsigned char* c = &m_aCounters[0].m_nColourId;
-    for (int n = 4; n; --n, c += sizeof(COnscreenCounterEntry))
-        if (((COnscreenCounterEntry*)(c - offsetof(COnscreenCounterEntry, m_nColourId)))->m_nVarId == var)
-            *c = value;
+    COnscreenCounterEntry* c = &m_aCounters[0];
+    for (int n = 4; n; --n, c++)
+        if (c->m_nVarId == var)
+            c->m_nColourId = value;
 }
 
 // 0x4507d0
@@ -3034,7 +3032,7 @@ float CPathFind::CalcRoadDensity(float x, float y) {
                             float d = (float)sqrt(dx * dx + dy * dy);
                             unsigned uVar5 = navi[idx] >> 10;
                             if (m_pPathNodes[uVar5] != 0) {
-                                unsigned char bVar1 = ((CCarPathLink*)m_pNaviNodes[uVar5])[navi[idx] & 0x3ff].field_b;
+                                unsigned char bVar1 = (m_pNaviNodes[uVar5])[navi[idx] & 0x3ff].field_b;
                                 sum = sum + d * (float)(bVar1 & 7) + (float)(bVar1 >> 3 & 7) * d;
                             }
                         }
@@ -3454,7 +3452,7 @@ void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, CAu
                                 unsigned short navi = ((unsigned short**)m_pNaviLinks)[area][li];
                                 unsigned na = navi >> 10;
                                 if (nodes[na]) {
-                                    CCarPathLink* nn = (CCarPathLink*)m_pNaviNodes[na] + (navi & 0x3ff);
+                                    CCarPathLink* nn = m_pNaviNodes[na] + (navi & 0x3ff);
                                     unsigned char lanes;
                                     if (nn->node.m_wAreaId == (unsigned short)la && nn->node.m_wNodeId == (unsigned short)hi)
                                         lanes = nn->field_b >> 3;
@@ -3823,9 +3821,8 @@ void CPathFind::LoadNodes(void* stream, int area) {
     }
 
     for (int i = 0; i < this->m_nNumNodeSwitches; i++) {
-        float* b = (float*)&m_aNodeSwitches[i];
-        unsigned char* f = (unsigned char*)(b + 6);
-        SwitchNodesInBox(b[0], b[1], b[2], b[3], b[4], b[5], f[0], f[1], area, 0);
+        CNodesSwitchedOnOrOff& sw = m_aNodeSwitches[i];
+        SwitchNodesInBox(sw.xMin, sw.xMax, sw.yMin, sw.yMax, sw.zMin, sw.zMax, (unsigned char)sw.isOff, (unsigned char)sw.isCars, area, 0);
     }
 
     int* p = &field_1544[area * 16];
@@ -4502,7 +4499,7 @@ float CPathFind::NodeHeading(int node) {
                 uVar7 = (unsigned int)(*puVar9 >> 10);
                 if ((intptr_t)param_1->m_pPathNodes[uVar7] != 0) {
                     uVar5 = *puVar9 & 0x3ff;
-                    iVar2 = (CCarPathLink*)param_1->m_pNaviNodes[uVar7];
+                    iVar2 = param_1->m_pNaviNodes[uVar7];
                     iVar1 = iVar2 + uVar5;
                     if (((short)iVar1->node.m_wAreaId == (short)param_2) &&
                         ((short)iVar1->node.m_wNodeId == (unsigned short)(param_2 >> 0x10))) {
@@ -4952,13 +4949,13 @@ bool __stdcall Func_450b10(unsigned int param_1, CNodeAddress param_2) {
     int iVar4 = 0;
     int cnt = iVar1->m_nNumLinks;
     if (cnt > 0) {
-        short* psVar3 = (short*)(gPathLinks[idx] + iVar1->field_10);
+        CAutoPilotNodeAddress* psVar3 = gPathLinks[idx] + iVar1->field_10;
         do {
-            if ((*psVar3 == (short)param_2.m_wAreaId) && (psVar3[1] == (short)param_2.m_wNodeId)) {
+            if (((short)psVar3->m_wAreaId == (short)param_2.m_wAreaId) && ((short)psVar3->m_wNodeId == (short)param_2.m_wNodeId)) {
                 return true;
             }
             iVar4 = iVar4 + 1;
-            psVar3 = psVar3 + 2;
+            psVar3 = psVar3 + 1;
         } while (iVar4 < cnt);
     }
     return false;
@@ -5467,7 +5464,7 @@ unsigned int CPathFind::MarkRoadNodeAsDontWander(unsigned int x, unsigned int y,
     // the three arguments are float bits; the result is written over the first one (the out pointer)
     CVector pos = {*(float*)&x, *(float*)&y, *(float*)&z};
     CNodeAddress na = FindNodeClosestToCoors(pos, 0, gD44a_8a23c0, false, false, false, false, false);
-    unsigned int node = *(unsigned int*)&na;
+    unsigned int node = na.Raw();
     if ((unsigned short)node != 0xffff) {
         CPathNode* iVar2 = m_pPathNodes[(unsigned short)node] + (node >> 16);
         iVar2->f19_2 = 1;

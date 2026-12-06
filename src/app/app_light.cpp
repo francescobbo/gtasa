@@ -32,7 +32,7 @@ void* RemoveWorldLights_54b(void* world) {
     }
     if (gDirLight) {
         RemoveLightFromWorld_762(world, gDirLight);
-        RwFrameDestroy(((RpLight*)gDirLight)->object.parent);
+        RwFrameDestroy(gDirLight->object.parent);
         DestroyLight(gDirLight);
         gDirLight = 0;
     }
@@ -99,17 +99,17 @@ void Func_762880() {
 
 // directional light flags off / on
 // 0x762b10
-void Func_762b10() { gDirLight[2] = 0; }
+void Func_762b10() { gDirLight->object.flags = 0; }
 // 0x762b20
-void Func_762b20() { gDirLight[2] = 1; }
+void Func_762b20() { gDirLight->object.flags = 1; }
 
 // the ambient light back to the time-cycle colour
 // 0x762be0
-void Func_762be0() { RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbientCol); }
+void Func_762be0() { RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gAmbientCol); }
 // 0x762c00
-void SetAmbientColour(const float* rgba) { RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)rgba); }
+void SetAmbientColour(const float* rgba) { RpLightSetColor(gAmbientLight, (const RwRGBAReal *)rgba); }
 // 0x762c20
-void SetDirectionalColour(const float* rgba) { RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)rgba); }
+void SetDirectionalColour(const float* rgba) { RpLightSetColor(gDirLight, (const RwRGBAReal *)rgba); }
 
 // Unit 0x762390-0x763a90 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
 // heap init over mem: one free block spanning it, an end marker block, the free list between the
@@ -163,8 +163,8 @@ void Func_7628c0(float f) {
     gDirColOut_d13bec[0] = gDirCol_d13c0c[0] * f;
     gDirColOut_d13bec[1] = gDirCol_d13c0c[1] * f;
     gDirColOut_d13bec[2] = f * gDirCol_d13c0c[2];
-    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
-    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
+    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
+    RpLightSetColor(gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
 }
 
 // 0x762950
@@ -176,8 +176,8 @@ void Func_762950(float f) {
         gDirColOut_d13bec[0] = gDirCol_d13c0c[0];
         gDirColOut_d13bec[1] = gDirCol_d13c0c[1];
         gDirColOut_d13bec[2] = gDirCol_d13c0c[2];
-        RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
-        RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
+        RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
+        RpLightSetColor(gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
         return;
     }
     Func_7628c0(f * 0.75);
@@ -192,8 +192,8 @@ void Func_7629e0(float f) {
         gDirColOut_d13bec[0] = gDirCol_d13c0c[0];
         gDirColOut_d13bec[1] = gDirCol_d13c0c[1];
         gDirColOut_d13bec[2] = gDirCol_d13c0c[2];
-        RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
-        RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
+        RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
+        RpLightSetColor(gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
         return;
     }
     Func_7628c0(f * (double)0.9f);
@@ -213,7 +213,7 @@ void Func_762b30(int n) {
     gAmbColOut_d13bfc[1] = (float)n / 255.0;
     n = g_94d848[i];
     gAmbColOut_d13bfc[2] = (float)n / 255.0;
-    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
+    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
 }
 
 // 0x762e70
@@ -263,10 +263,10 @@ void HeapFreeBlockDesc::ReplaceHeapFreeBlock(HeapFreeBlockDesc* n) {
 }
 
 // 0x7632b0
-void Func_7632b0(char* p, int v) { ((HeapBlockDesc*)(p - 0x10))->m_pDebugInfo = (void*)(intptr_t)v; } // p: the block's data
+void Func_7632b0(char* p, int v) { ((HeapBlockDesc*)p - 1)->m_pDebugInfo = (void*)(intptr_t)v; } // p: the block's data
 
 // 0x7632c0
-int Func_7632c0(char* p) { return (int)(intptr_t)((HeapBlockDesc*)(p - 0x10))->m_pDebugInfo; } // p: the block's data
+int Func_7632c0(char* p) { return (int)(intptr_t)((HeapBlockDesc*)p - 1)->m_pDebugInfo; } // p: the block's data
 
 // 0x7633c0
 void CommonSize::Free(HeapFreeBlockDesc* n) {
@@ -391,7 +391,7 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
         d->m_bInUse = 1;
         dst->m_nMemId = (short)m_nMemId;
         m_nMemUsed += sz + 0x10;
-        nb->m_nSize = (unsigned)((char*)end - (char*)nb - 0x10);
+        nb->m_nSize = (unsigned)((intptr_t)end - (intptr_t)nb - 0x10);
         nb->m_PrevBlock = (HeapBlockDesc*)d;
         nb->m_bInUse = 0;
         end->m_PrevBlock = nb;
@@ -412,7 +412,7 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
             fb = pv;
         }
         HeapFreeBlockDesc* f = (HeapFreeBlockDesc*)fb;
-        f->m_nSize = (unsigned)((char*)nbEnd - (char*)fb - 0x10);
+        f->m_nSize = (unsigned)((intptr_t)nbEnd - (intptr_t)fb - 0x10);
         nbEnd->m_PrevBlock = fb;
         if (m_paCommonSizes != 0 && f->m_nSize <= 0x400) {
             unsigned idx = f->m_nSize >> 4;
@@ -437,7 +437,7 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
         p->m_Next = f;
         return;
     }
-    d->m_nSize = (unsigned)((char*)end - (char*)d - 0x10);
+    d->m_nSize = (unsigned)((intptr_t)end - (intptr_t)d - 0x10);
     end->m_PrevBlock = d;
     d->m_bInUse = 1;
     dst->m_nMemId = (short)m_nMemId;
@@ -452,8 +452,8 @@ void* CMemoryHeap::Malloc(unsigned size) {
         int idx = (int)(size >> 4) - 1;
         if (idx < 0x40) {
             int off = idx * 0x3c;
+            CommonSize* b = m_paCommonSizes + idx; // the list at off: off = b's index * 0x3c
             do {
-                CommonSize* b = (CommonSize*)((char*)m_paCommonSizes + off);
                 HeapFreeBlockDesc* node = b->m_ListStart.m_Next;
                 if (node != &b->m_ListEnd) {
                     --b->m_NumFreeBlocks;
@@ -462,10 +462,11 @@ void* CMemoryHeap::Malloc(unsigned size) {
                     node->m_bInUse = 1;
                     node->m_nMemId = (short)m_nMemId;
                     m_nMemUsed += node->m_nSize + 0x10;
-                    return (char*)node + 0x10;
+                    return (HeapBlockDesc*)node + 1;
                 }
                 ++b->m_NumFails;
                 off += 0x3c;
+                ++b;
             } while (off < 0xf00);
         }
     }
@@ -475,7 +476,7 @@ void* CMemoryHeap::Malloc(unsigned size) {
             p->m_Next->m_Prev = p->m_Prev;
             p->m_Prev->m_Next = p->m_Next;
             FillInBlockData(p, (HeapBlockDesc*)((char*)p + 0x10 + p->m_nSize), size);
-            return (char*)p + 0x10;
+            return (HeapBlockDesc*)p + 1;
         }
     }
     return 0;
@@ -485,7 +486,7 @@ void* CMemoryHeap::Malloc(unsigned size) {
 void CMemoryHeap::Free(void* p) {
     if (!p)
         return;
-    HeapFreeBlockDesc* node = (HeapFreeBlockDesc*)((char*)p - 0x10);
+    HeapFreeBlockDesc* node = (HeapFreeBlockDesc*)((HeapBlockDesc*)p - 1);
     m_nMemUsed += -16 - (int)node->m_nSize;
     HeapBlockDesc* prevBlk = node->m_PrevBlock;
     HeapFreeBlockDesc* end = (HeapFreeBlockDesc*)((char*)node + node->m_nSize + 0x10);
@@ -502,11 +503,11 @@ void CMemoryHeap::Free(void* p) {
         pb->m_Prev->m_Next = pb->m_Next;
         node = pb;
     }
-    node->m_nSize = (unsigned)((char*)end - (char*)node - 0x10);
+    node->m_nSize = (unsigned)((intptr_t)end - (intptr_t)node - 0x10);
     end->m_PrevBlock = node;
     if (m_paCommonSizes != 0 && node->m_nSize <= 0x400) {
         unsigned idx = node->m_nSize >> 4;
-        CommonSize* base = (CommonSize*)((char*)m_paCommonSizes + (int)(idx * 0x3c) - 0x3c);
+        CommonSize* base = m_paCommonSizes + (idx - 1);
         node->m_Next = base->m_ListStart.m_Next;
         base->m_ListStart.m_Next->m_Prev = node;
         node->m_Prev = &base->m_ListStart;
@@ -558,8 +559,8 @@ void* CMemoryHeap::Realloc(void* p, unsigned size) {
 }
 
 // 0x763890
-void* CMemoryHeap::Func_763890(void* p, unsigned* pOld, unsigned align) {
-    unsigned old = *pOld;
+void* CMemoryHeap::Func_763890(void* p, void** pOld, unsigned align) {
+    uintptr_t old = (uintptr_t)*pOld;
     HeapFreeBlockDesc* N = WhereShouldMemoryMove(p);
     if (!N)
         return p;
@@ -574,9 +575,9 @@ void* CMemoryHeap::Func_763890(void* p, unsigned* pOld, unsigned align) {
     FillInBlockData(N, (HeapBlockDesc*)((char*)N + N->m_nSize + 0x10), sA);
     m_nMemId = saved;
     memmove(newp, p, old - (uintptr_t)p);
-    unsigned dst = (sA - mid + (uintptr_t)newp) & mask;
-    memmove((void*)dst, (void*)*pOld, mid);
-    *pOld = dst;
+    uintptr_t dst = (sA - mid + (uintptr_t)newp) & mask;
+    memmove((void*)dst, *pOld, mid);
+    *pOld = (void*)dst;
     g_d13c68 += sA;
     Free(p);
     return newp;
@@ -588,10 +589,10 @@ void* CMemoryHeap::MoveHeapBlock(HeapFreeBlockDesc* dst, HeapFreeBlockDesc* src)
     m_nMemId = src->m_nMemId;
     dst->m_Next->m_Prev = dst->m_Prev;
     dst->m_Prev->m_Next = dst->m_Next;
-    void* dstData = (char*)dst + 0x10;
+    void* dstData = (HeapBlockDesc*)dst + 1;
     FillInBlockData(dst, (HeapBlockDesc*)((char*)dst + dst->m_nSize + 0x10), src->m_nSize);
     m_nMemId = saved;
-    void* srcData = (char*)src + 0x10;
+    void* srcData = (HeapBlockDesc*)src + 1;
     memcpy(dstData, srcData, src->m_nSize);
     g_d13c68 += src->m_nSize;
     Free(srcData);
@@ -606,14 +607,14 @@ void Func_762a80(float unused) {
     gDirColOut_d13bec[0] = 1.0f;
     gDirColOut_d13bec[1] = 1.0f;
     gDirColOut_d13bec[2] = 1.0f;
-    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
-    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
+    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
+    RpLightSetColor(gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
 }
 // the ambient and directional lights back to their colours
 // 0x762ae0
 void Func_762ae0() {
-    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbientCol);
-    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirCol_d13c0c);
+    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gAmbientCol);
+    RpLightSetColor(gDirLight, (const RwRGBAReal *)gDirCol_d13c0c);
 }
 // lights scaled by f: directional = colour * f, ambient = time-cycle base + colour * f
 // 0x762c40
@@ -627,8 +628,8 @@ void SetLightsWithScale(float f) {
     gAmbColOut_d13bfc[0] = gTcAmbBase[2] + gAmbColOut_d13bfc[0];
     gAmbColOut_d13bfc[1] = gTcAmbBase[1] + gAmbColOut_d13bfc[1];
     gAmbColOut_d13bfc[2] = gTcAmbBase[0] + gAmbColOut_d13bfc[2];
-    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
-    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
+    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gAmbColOut_d13bfc);
+    RpLightSetColor(gDirLight, (const RwRGBAReal *)gDirColOut_d13bec);
 }
 
 extern float gSavedDirCol_d13bb4[4]; // 0xd13bb4 (for 0x762db0)
@@ -641,15 +642,15 @@ void Func_762d30() {
         gSavedDirCol_d13bb4[i] = gDirColOut_d13bec[i];
         gSavedAmbCol_d13bc4[i] = gAmbColOut_d13bfc[i];
     }
-    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)g_94d1ec);
-    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)g_94d1ec);
+    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)g_94d1ec);
+    RpLightSetColor(gDirLight, (const RwRGBAReal *)g_94d1ec);
 }
 
 // the saved light colours back
 // 0x762db0
 void Func_762db0() {
-    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gSavedAmbCol_d13bc4);
-    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gSavedDirCol_d13bb4);
+    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gSavedAmbCol_d13bc4);
+    RpLightSetColor(gDirLight, (const RwRGBAReal *)gSavedDirCol_d13bb4);
 }
 
 // 0x762fc0
@@ -668,22 +669,22 @@ void Func_762650(void* world, float a) {
     col[0] = a;
     col[1] = a;
     col[2] = a;
-    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)col);
-    gDirLight[2] = 0;
+    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)col);
+    gDirLight->object.flags = 0;
 }
 
 // 0x762de0
 void Func_762de0() {
     float col[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)col);
-    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)col);
+    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)col);
+    RpLightSetColor(gDirLight, (const RwRGBAReal *)col);
 }
 
 // 0x762e20
 void Func_762e20() {
     float col[4] = {0.0f, 1.0f, 0.0f, 1.0f};
-    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)col);
-    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)col);
+    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)col);
+    RpLightSetColor(gDirLight, (const RwRGBAReal *)col);
 }
 
 // 0x762f30
@@ -712,7 +713,7 @@ void __stdcall Func_762fd0(HeapFreeBlockDesc* p) {
         prev->m_Prev->m_Next = prev->m_Next;
         p = prev;
     }
-    p->m_nSize = (unsigned)((char*)q - (char*)p - 0x10);
+    p->m_nSize = (unsigned)((intptr_t)q - (intptr_t)p - 0x10);
     q->m_PrevBlock = p;
 }
 
@@ -762,9 +763,9 @@ HeapFreeBlockDesc* CMemoryHeap::WhereShouldMemoryMove(void* p) {
 }
 
 // 0x763860
-int CMemoryHeap::MoveMemory(int p) {
-    HeapFreeBlockDesc* r = WhereShouldMemoryMove((void*)p);
+void* CMemoryHeap::MoveMemory(void* p) {
+    HeapFreeBlockDesc* r = WhereShouldMemoryMove(p);
     if (r != 0)
-        return (intptr_t)Func_7637e0(((void*)r), (void*)(p - 0x10));
+        return Func_7637e0(((void*)r), (void*)((HeapBlockDesc*)p - 1));
     return p;
 }

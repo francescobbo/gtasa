@@ -2516,7 +2516,6 @@ extern int g_c354ac;               // 0xc354ac
 extern unsigned g_c354a8;          // 0xc354a8
 extern unsigned g_c354a4;          // 0xc354a4
 #define PG(i) gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + (i) * 0x12]
-#define PW(p, o) (*(short*)((char*)(p) + (o)))
 extern char gMapDrawing;                                                            // 0xc33991
 extern unsigned gMapLastInput;                                                      // 0xc35474
 bool Func_586a90();                                                                 // 0x586a90
@@ -2538,7 +2537,7 @@ void CMenuMgr::MapPageInput_58b040() {
         gta_missing_at(0x58c505, "map blip filter menu");
 
     gMapDrawing = 1;
-    if (((PW(pad, 0x22) && !PW(pad, 0x52)) || (Func_586a90() && !gMouseCur.lmb) ||
+    if (((pad->field_22 && !pad->field_52) || (Func_586a90() && !gMouseCur.lmb) ||
          (gNewKeyState.standardKeys[84] && !gOldKeyState.standardKeys[84]) || (gNewKeyState.standardKeys[116] && !gOldKeyState.standardKeys[116])) &&
         !g_abbe21 && !g_abbe24) {
         if (!this->m_nTargetBlipIndex) {

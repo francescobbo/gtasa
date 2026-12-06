@@ -1652,7 +1652,7 @@ void SetSpecialCharDeletable(int slot) {
     ClearModelFlag4(slot + 0x122);
 }
 
-char* GetZoneInfo(float* pos, char** zone); // 0x585e90
+CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
 // 0x40c460
 void RequestRandomZoneCar_40c460(float* pos) {
     if (gCurrentZoneInfo) {
@@ -2313,7 +2313,7 @@ extern char g_bd6f3e_40f8;                                       // 0xbd6f3e
 extern char g_95c4cf_40f8;                                       // 0x95c4cf
 extern char gIplLoadingDisabled;                                 // 0x95c796
 extern CPlaceable* gStreamingFocus;                              // 0xc10180
-void RequestLodsAround_40d730(float* pos, int flags);            // 0x40d730
+void RequestLodsAround_40d730(CVector* pos, int flags);       // 0x40d730
 void AddModelsToRequestList_40e5a0(float* pos, int flags);      // 0x40e5a0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);       // 0x560ce0
 void StreamZonePeds(CVector* unused);                            // 0x40b0e0
@@ -2348,7 +2348,7 @@ void Update() {
             if (g_c07781)
                 AddModelsToRequestList_40e5a0((float*)CamPos_40f8(), 0);
         } else if (gCurrArea == 0)
-            RequestLodsAround_40d730((float*)CamPos_40f8(), 0);
+            RequestLodsAround_40d730(CamPos_40f8(), 0);
     }
     if ((gFrameCounter & 0x7f) == 0x6a) {
         g_9dd098 = 0;
@@ -3027,12 +3027,12 @@ void ReleaseSomePedSlots() {
 extern float gLodRadius_c077a4;               // 0xc077a4
 // the lod lists' entities around pos (within 0xc077a4) get their models requested
 // 0x40d730
-void RequestLodsAround_40d730(float* pos, int flags) {
+void RequestLodsAround_40d730(CVector* pos, int flags) {
     float r = gLodRadius_c077a4;
-    float minX = pos[0] - r;
-    float maxX = pos[0] + r;
-    float minY = pos[1] - r;
-    float maxY = r + pos[1];
+    float minX = pos->x - r;
+    float maxX = pos->x + r;
+    float minY = pos->y - r;
+    float maxY = r + pos->y;
     int x0 = (int)(minX / 200.0 + 15.0);
     x0 = x0 > 0 ? x0 : 0;
     int y0 = (int)(minY / 200.0 + 15.0);
@@ -3048,7 +3048,7 @@ void RequestLodsAround_40d730(float* pos, int flags) {
     IncrementScanCode();
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++)
-            ProcessEntitiesInSectorList_40d470(&gLodLists[y * 30 + x], pos[0], pos[1], minX, minY, maxX, maxY, r, flags);
+            ProcessEntitiesInSectorList_40d470(&gLodLists[y * 30 + x], pos->x, pos->y, minX, minY, maxX, maxY, r, flags);
 }
 
 // unreferenced txds (not wanted by a request) are removed until the memory use drops below limit

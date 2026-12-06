@@ -95,7 +95,7 @@ public:
     void FindLinkBetweenNodes(unsigned short* param_2, unsigned int param_3, unsigned int param_4);                                                                                                                                                                              // 0x454fc0 (gta-reversed, by behaviour)
     void Func_455ff0(unsigned short* param_2);                                                                                                                                                                                                                          // 0x455ff0 (pedestrian node loader)
     bool IsAreaNodesAvailable(CNodeAddress node);          // 0x421c10 the area's node table is loaded (gta-reversed name: same behaviour)
-    char* GetPathNode(CNodeAddress address);               // 0x421c30 m_pPathNodes[area] + nodeId * 0x1c (gta-reversed name: same behaviour)
+    CPathNode* GetPathNode(CNodeAddress address);          // 0x421c30 m_pPathNodes[area] + nodeId * 0x1c (gta-reversed name: same behaviour)
     bool Func_41c750(unsigned short link);                 // 0x41c750 the node table of a car path link address's area (bits 10..15) is loaded
     class CCarPathLink* Func_41c770(unsigned short link);  // 0x41c770 m_pNaviNodes[link >> 10] + (link & 0x3ff) * 0xe (a car path link address: 6 bit area, 10 bit index)
     CPathNode* NodesOf(int area) { return m_pPathNodes[area]; }
@@ -106,7 +106,7 @@ public:
     char field_0[4];                           // +0x0 (gta-reversed m_Info)
     CPathNode* m_pathFindHashTable[512];    // +0x4 buckets by key & 0x1ff, doubly linked (0x450ad0)
     CPathNode* m_pPathNodes[72];               // +0x804 per area (64 map + 8 interior), 0x1c-byte nodes (PathNode.h)
-    char* m_pNaviNodes[72];                    // +0x924
+    CCarPathLink* m_pNaviNodes[72];            // +0x924 (the car path links of each area, 0xe bytes each)
     char* m_pNodeLinks[72];                    // +0xa44
     char* m_pLinkLengths[72];                  // +0xb64
     char* m_pPathIntersections[72];            // +0xc84

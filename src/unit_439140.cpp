@@ -979,8 +979,8 @@ void Func_43b9f0() {
         CTask* task = new CTaskSimpleJetPack(0, g_8a1f80, 0, 0);
         CEventScriptCommand ev(3, task, false);
         CPlayerPed* p = FindPlayerPed(-1);
-            void* q = *(void**)((char*)p + 0x47c);
-        ((CEventGroup*)((char*)q + 0x68))->Add(&ev, false);
+            CPedIntelligence* q = p->m_intelligence;
+        q->GetEventGroup()->Add(&ev, false);
     }
 }
 
@@ -1038,8 +1038,8 @@ void Func_43c0a0() {
             do {
                 idx--;
                 offset -= 0x7c4;
-                if (((((unsigned char*)pool->flags)[idx] & 0x80) == 0) && ((char*)pool->objects + offset != 0)) {
-                    CPed* ped = (CPed*)((char*)pool->objects + offset);
+                if ((pool->flags[idx].free == 0) && (&pool->objects[idx] != 0)) {
+                    CPed* ped = &pool->objects[idx];
                     if (!ped->IsPlayer()) {
                         int j = 4;
                         do {
@@ -1070,8 +1070,8 @@ void BulkCall_43c1f0() {
             do {
                 idx--;
                 offset -= 0x7c4;
-                if (((((unsigned char*)pool->flags)[idx] & 0x80) == 0) && ((char*)pool->objects + offset != 0)) {
-                    CPed* ped = (CPed*)((char*)pool->objects + offset);
+                if ((pool->flags[idx].free == 0) && (&pool->objects[idx] != 0)) {
+                    CPed* ped = &pool->objects[idx];
                     if (!ped->IsPlayer()) {
                         unsigned int mask = GetPedTypeBit(0);
                         ped->m_acquaintance.SetAsAcquaintance(4, mask); // offset was 0x4bc: asm 0x43c276 is lea ecx,[esi+0x4e0]

@@ -375,28 +375,28 @@ void CFxSystem::Func_4b1c70(float* m) {
 }
 
 // 0x4b2060
-void Func_4b2060(int param_1, int param_2, int* param_3) {
+void Func_4b2060(CFxParticle* param_1, int param_2, float** param_3) {
     float* pfVar1;
 
     if (param_2 == 0) {
-        pfVar1 = (float*)*param_3;
-        if (*(float*)(param_1 + 0x10) < *pfVar1) {
-            *pfVar1 = *(float*)(param_1 + 0x10);
+        pfVar1 = *param_3;
+        if (param_1->m_pos.x < *pfVar1) {
+            *pfVar1 = param_1->m_pos.x;
         }
-        if (pfVar1[1] < *(float*)(param_1 + 0x10)) {
-            pfVar1[1] = *(float*)(param_1 + 0x10);
+        if (pfVar1[1] < param_1->m_pos.x) {
+            pfVar1[1] = param_1->m_pos.x;
         }
-        if (*(float*)(param_1 + 0x14) < *(float*)(*param_3 + 8)) {
-            *(unsigned int*)(*param_3 + 8) = *(unsigned int*)(param_1 + 0x14);
+        if (param_1->m_pos.y < pfVar1[2]) {
+            pfVar1[2] = param_1->m_pos.y;
         }
-        if (*(float*)(*param_3 + 0xc) < *(float*)(param_1 + 0x14)) {
-            *(unsigned int*)(*param_3 + 0xc) = *(unsigned int*)(param_1 + 0x14);
+        if (pfVar1[3] < param_1->m_pos.y) {
+            pfVar1[3] = param_1->m_pos.y;
         }
-        if (*(float*)(param_1 + 0x18) < *(float*)(*param_3 + 0x10)) {
-            *(unsigned int*)(*param_3 + 0x10) = *(unsigned int*)(param_1 + 0x18);
+        if (param_1->m_pos.z < pfVar1[4]) {
+            pfVar1[4] = param_1->m_pos.z;
         }
-        if (*(float*)(*param_3 + 0x14) < *(float*)(param_1 + 0x18)) {
-            *(unsigned int*)(*param_3 + 0x14) = *(unsigned int*)(param_1 + 0x18);
+        if (pfVar1[5] < param_1->m_pos.z) {
+            pfVar1[5] = param_1->m_pos.z;
         }
     }
     return;
@@ -477,7 +477,7 @@ void CFxSystem::Func_4b1f40() {
 // walks the sectors of the object at +0x8 and calls cb for each entry owned by this (partial draft)
 // calls cb for every live particle of this system in the prims of type 0 (partial draft)
 // 0x4b1fe0
-int CFxSystem::Func_4b1fe0(void (*cb)(int, int, int*), int extra) {
+int CFxSystem::Func_4b1fe0(void (*cb)(CFxParticle*, int, float**), float* extra) {
     int count = 0;
     int i = 0;
     if (m_bp->m_numPrims <= 0)
@@ -487,7 +487,7 @@ int CFxSystem::Func_4b1fe0(void (*cb)(int, int, int*), int extra) {
             FxPrimBP_c* sector = m_bp->m_prims[i];
             signed char flag = sector->m_type;
             if (flag == 0 && this == n->m_system) {
-                cb((intptr_t)n, flag, &extra);
+                cb(n, flag, &extra);
                 count++;
             }
         }
@@ -503,7 +503,7 @@ extern float g_8a32e0; // 0x8a32e0 -999999.0
 void CFxSystem::GetBoundingBoxWld(float* out) {
     out[0] = out[2] = out[4] = g_8a4448;
     out[1] = out[3] = out[5] = g_8a32e0;
-    if (Func_4b1fe0(Func_4b2060, (intptr_t)out) == 0) {
+    if (Func_4b1fe0(Func_4b2060, out) == 0) {
         RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
         if (m_parent)
             RwMatrixMultiply(m, &m_local, m_parent);
@@ -518,14 +518,10 @@ void CFxSystem::GetBoundingBoxWld(float* out) {
 
 // copies the five dwords of the entry at +0x74 into the caller's buffer; false when there is none
 // 0x4b2230
-bool CFxSystem::Func_4b2230(unsigned int* param_2) {
-    unsigned int* puVar1 = (((unsigned int*)m_sphere));
+bool CFxSystem::Func_4b2230(CFxSphere* param_2) {
+    CFxSphere* puVar1 = m_sphere;
     if (puVar1 == 0)
         return false;
-    param_2[0] = puVar1[0];
-    param_2[1] = puVar1[1];
-    param_2[2] = puVar1[2];
-    param_2[3] = puVar1[3];
-    param_2[4] = puVar1[4];
+    *param_2 = *puVar1;
     return true;
 }

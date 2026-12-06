@@ -292,12 +292,12 @@ void RequestCollision(float* pos, int area) {
     SetCollisionRequired_41b250(pos, area);
     for (int i = 1, o = 0x2c; o < 0x2bd4; i++, o += 0x2c) {
         CColPool* pool = gColPool_9e055c;
-        float* d = (float*)((char*)pool->objects + o);
-        if (pool->flags[i].free || !d || !((char*)d)[0x29])
+        CColDef* d = &pool->objects[i]; // o == i * 0x2c, the slot's address
+        if (pool->flags[i].free || !d || !d->field_29)
             continue;
-        if (d[0] - -110.0 <= pos[0] && pos[0] <= d[2] - 110.0 && d[3] - -110.0 <= pos[1] && pos[1] <= d[1] - 110.0)
+        if (d->left - -110.0 <= pos[0] && pos[0] <= d->right - 110.0 && d->top - -110.0 <= pos[1] && pos[1] <= d->bottom - 110.0)
             RequestModel_408b00(i + 25000, 0x18);
-        ((char*)d)[0x29] = 0;
+        d->field_29 = 0;
     }
 }
 
@@ -1018,7 +1018,7 @@ float Func_41e180(CEntity* veh, CVector* target, int style, int a3) {
 float Func_41e2d0(CVehicle* v, CVector* p) {
     Func_41dd60((CEntity*)v, p, 0, 1);
     CVehicle* e = v;
-    ((char*)e)[0x42c] |= 4;
+    e->m_vehicleLowerFlagBytes[0] |= 4;
     e->m_autoPilot.m_nCruiseSpeed = 10;
     return (float)sqrt((Pos_41e((CEntity*)e)->x - p->x) * (Pos_41e((CEntity*)e)->x - p->x) + (Pos_41e((CEntity*)e)->y - p->y) * (Pos_41e((CEntity*)e)->y - p->y));
 }
@@ -1970,7 +1970,7 @@ bool CPathFind::Func_41c750(unsigned short link) {
 
 // 0x41c770
 CCarPathLink* CPathFind::Func_41c770(unsigned short link) {
-    return (CCarPathLink*)(m_pNaviNodes[link >> 10] + (link & 0x3ff) * 0xe);
+    return m_pNaviNodes[link >> 10] + (link & 0x3ff);
 }
 
 // 0x41cae0
@@ -2055,8 +2055,8 @@ bool CPathFind::IsAreaNodesAvailable(CNodeAddress node) {
 }
 
 // 0x421c30
-char* CPathFind::GetPathNode(CNodeAddress address) {
-    return (char*)m_pPathNodes[address.m_wAreaId] + address.m_wNodeId * 0x1c;
+CPathNode* CPathFind::GetPathNode(CNodeAddress address) {
+    return m_pPathNodes[address.m_wAreaId] + address.m_wNodeId;
 }
 
 // 0x421d50
@@ -2233,7 +2233,7 @@ float Func_421930(float arg0, float arg1) {
 // true when the collision pool slot is not flagged free (0x80) and its object address is non-null
 bool Func_41b3e0(int slot) {
     CColPool* p = gColPool_9e055c;
-    char* d = p->flags[slot].free ? 0 : (char*)p->objects + slot * 0x2c;
+    CColDef* d = p->flags[slot].free ? 0 : &p->objects[slot];
     return d != 0;
 }
 

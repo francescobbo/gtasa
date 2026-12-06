@@ -4985,7 +4985,7 @@ void SlowVehicleAtPathNode(void* v);                                       // 0x
 void SetOrientation(int a, int b, int c);                           // 0x43bee0
 bool Func_444bb0(CPed* ped, CVector dir, float f);            // 0x444bb0
 int SetAtomicRenderByFlags(int a, int b);                                   // 0x4d1a10
-void ReportCrime(int a, void* b, void* c);                       // 0x541920
+void ReportCrime(int a, CEntity* b, CPed* c);                    // 0x541920
 extern CFireMgr gFireManager;                                   // 0xbff250 (StartFire 0x549da0 is called on it)
 void IncrementStat_572cd0(unsigned short stat, float v);        // 0x572cd0
 // callee is a thiscall member (0x576e90); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
@@ -5204,17 +5204,18 @@ void CAutomobile::Func_6d0bd0() {
 
 // 0x6d0cd0
 bool CAutomobile::SetUpWheelColModel(CColModel* colModel) {
-    unsigned int* param_2 = (unsigned int*)colModel;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
-    unsigned int* col = (unsigned int*)GetColModel();
+    CColModel* col = GetColModel();
     short model = this->m_modelIndex;
     CColData* colData = colModel->m_pColData;
     if (model == 0x213 || model == 0x214 || model == 0x23b) {
         return false;
     }
-    for (int i = 0; i < 10; ++i) {
-        param_2[i] = col[i];
-    }
+    // the first 0x28 bytes: bounding box (min, max), then the bound sphere's centre and radius
+    colModel->m_vecMin = col->m_vecMin;
+    colModel->m_vecMax = col->m_vecMax;
+    colModel->m_boundSphereCenter = col->m_boundSphereCenter;
+    colModel->m_boundSphereRadius = col->m_boundSphereRadius;
     CMatrix mat;
     memset(&mat, 0, sizeof(mat));
     CColSphere* spheres = (CColSphere*)colData->m_pLines; // sic: the code reads +0x10 of the col data as the sphere array
@@ -5298,11 +5299,11 @@ void CAutomobile::Fix() {
     }
     this->m_vehicleFlagBytes[2] &= 0xfe;
     RpClumpForAllAtomics((RpClump *)this->m_rwObject, (RpAtomicCallBack)SetAtomicRenderByFlags, (void *)(intptr_t)2);
-    int* nodes = (int*)&m_aCarNodes[8];
+    RwFrame** nodes = &m_aCarNodes[8];
     int n = 0x11;
     do {
         if (*nodes != 0) {
-            CMatrix mat((RwMatrix*)(*nodes + 0x10), false);
+            CMatrix mat(&(*nodes)->modelling, false);
             mat.SetTranslate(mat.pos.x, mat.pos.y, mat.pos.z);
             mat.UpdateRW();
         }
@@ -5488,8 +5489,8 @@ void CAutomobile::Vfunc69() {
         float* ratio = m_fWheelsSuspensionCompression;
         for (int off = 0; off < 0x80; off += 0x20, ratio += 1, cp += 11) {
             CVector start, end, t1, t2;
-            start = *MultiplyMatrixWithVector(&t1, m_matrix, (CVector*)((intptr_t)colData->m_pLines + off));
-            end = *MultiplyMatrixWithVector(&t2, m_matrix, (CVector*)((intptr_t)colData->m_pLines + off + 0x10));
+            start = *MultiplyMatrixWithVector(&t1, m_matrix, &colData->m_pLines[off / 0x20].start);
+            end = *MultiplyMatrixWithVector(&t2, m_matrix, &colData->m_pLines[off / 0x20].end);
             float minZ = -1e+02f;
             if (*ratio < 1.0f) {
                 minZ = cp[2];
@@ -6165,10 +6166,9 @@ void CAutomobile::BlowUpCarsInPath() {
             if (*ents != 0 && ((*ents)->m_typeStatus & 7) == 2 &&
                 (*ents)->m_modelIndex != 0x1b0 && (((CPhysical*)*ents)->m_physicalFlags & 0x20000000) == 0) {
                 if (this == FindPlayerVehicle(-1, false)) {
-                    ReportCrime(0x11, (void*)*ents, (char*)FindPlayerPed(-1));
+                    ReportCrime(0x11, *ents, FindPlayerPed(-1));
                 }
-                typedef void(__thiscall * BlowUpFn)(void*, void*, int);
-                (*(BlowUpFn*)(*(intptr_t*)*ents + 0xa4))((void*)*ents, this, 0);
+                ((CVehicle*)*ents)->BlowUpCar(this, false); // vtable slot 0xa4 (41)
             }
         }
     }
@@ -6448,8 +6448,8 @@ void CAutomobile::BlowUpCar(CEntity* damager, bool noEffect) {
     if ((this->m_vehicleFlagBytes[2] & 0x20) == 0) return;
     if (damager == FindPlayerPed(-1) || damager == FindPlayerVehicle(-1, false)) {
         int off = (unsigned int)gPlayerIndex * 400;
-        *(int*)((char*)d6c_c10210 + off) += 0x14;
-        *(float*)((char*)d6c_c10218 + off) += 10.0;
+        d6c_c10210[off / 4] += 0x14;
+        d6c_c10218[off / 4] += 10.0;
         IncrementStat_572cd0(0x7d, (float)(DraftCall_00853e0c() % 6000 + 4000));
     }
     if (this->m_modelIndex == 0x1e8) {
@@ -6500,10 +6500,10 @@ void CAutomobile::BlowUpCar(CEntity* damager, bool noEffect) {
     CMatrix* m = m_matrix;
     pos = m ? &m->pos.x : &m_placement.x;
     float spread = (this->m_nVehicleSubType == 0 || this->m_nVehicleSubType == 2) ? 0.75f : 0.1f;
-    float* col = (float*)GetColModel();
-    float rx = ((2.0f * spread) * ((float)DraftCall_00853e0c() / (float)32767.0) - spread) * col[3];
-    float ry = ((2.0f * spread) * ((float)DraftCall_00853e0c() / (float)32767.0) - spread) * col[4];
-    float rz = ((float)DraftCall_00853e0c() / (float)32767.0 + (float)0.5) * col[5];
+    CColModel* col = GetColModel();
+    float rx = ((2.0f * spread) * ((float)DraftCall_00853e0c() / (float)32767.0) - spread) * col->m_vecMax.x;
+    float ry = ((2.0f * spread) * ((float)DraftCall_00853e0c() / (float)32767.0) - spread) * col->m_vecMax.y;
+    float rz = ((float)DraftCall_00853e0c() / (float)32767.0 + (float)0.5) * col->m_vecMax.z;
     int expType = (this->m_modelIndex == 0x234 || this->m_modelIndex == 0x1b9) ? 5 : 4;
     AddExplosion(this, damager, expType,
                  pos[0] + rx * m->right.x + ry * m->up.x,

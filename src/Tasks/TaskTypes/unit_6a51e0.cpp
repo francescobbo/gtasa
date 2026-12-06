@@ -2008,9 +2008,9 @@ CTask* CTaskComplexJump::CreateNextSubTask(CPed* ped) {
             *(void**)t = (void*)gVtbl_8bb6d4; // vtable CTaskComplexInAirAndLand
             t->m_bUsingJumpGlide = 1;
             t->m_bUsingFallGlide = 0; // the short store also cleared +0xd
-            *((char*)t + 0xe) = 0;
+            t->m_bInvalidClimb = 0;
         }
-        if (sub && sub->GetTaskType() == 0xfe && *((char*)sub + 0xc) != 0) *((char*)t + 0xe) = 1;
+        if (sub && sub->GetTaskType() == 0xfe && ((CTaskSimpleClimb*)sub)->field_c != 0) t->m_bInvalidClimb = 1;
         return t;
     }
     if (type == 0xd2) {
@@ -2034,9 +2034,9 @@ CTask* CTaskComplexJump::CreateNextSubTask(CPed* ped) {
                 *(void**)t = (void*)gVtbl_8bb6d4;
                 t->m_bUsingJumpGlide = 1;
                 t->m_bUsingFallGlide = 0; // the short store also cleared +0xd
-                *((char*)t + 0xe) = 0;
+                t->m_bInvalidClimb = 0;
             }
-            if (sub && sub->GetTaskType() == 0xfe && *((char*)sub + 0xc) != 0) *((char*)t + 0xe) = 1;
+            if (sub && sub->GetTaskType() == 0xfe && ((CTaskSimpleClimb*)sub)->field_c != 0) t->m_bInvalidClimb = 1;
             return t;
         }
         // fall through to the common exit

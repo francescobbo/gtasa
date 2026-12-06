@@ -5,6 +5,7 @@
 class CPed;
 class CEntity;
 struct CIKBone;
+class CAnimBlendFrameData; // AnimBlendClumpData.h
 
 // An IK chain (the 0x58 entries of the manager at 0xca21e0); gta-reversed IKChain_c (name from gta-reversed,
 // field offsets match every read in unit_6355d0.cpp).
@@ -27,7 +28,7 @@ public:
     void SetLimits(int boneId, int a, float v1, float v2);         // 0x636370 sets the bone's channel a (CIKBone::Func_634910) (gta-reversed, by behaviour)
     void SetBoneSpeed(int boneId, float weight);                      // 0x636410 sets the bone's weight (CIKBone::Func_634980) (gta-reversed, by behaviour)
     bool Func_635bd0();                                              // 0x635bd0 (not written yet: a bool test on the chain; called from 0x6360e0)
-    void Func_635a20(int boneId, CVector v, int endId, char* skin);  // 0x635a20 SetupBones: boneId up to endId
+    void Func_635a20(int boneId, CVector v, int endId, CAnimBlendFrameData* skin);  // 0x635a20 SetupBones: boneId up to endId
     void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0 ClampLimits
     bool Func_636130(int a1, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2, float f,
                      int a10); // 0x636130 Init

@@ -1323,7 +1323,7 @@ int TimerFreq();                                      // 0x57a840
 // 0x742a50
 void Grain_742a50(int a, char refill) {
     if (refill) {
-        unsigned char* p = (unsigned char*)RwRasterLock((RwRaster *)((void*)(intptr_t)g_cdb1e0), 0, 1);
+        unsigned char* p = (unsigned char*)RwRasterLock(g_cdb1e0, 0, 1);
         unsigned k = 0;
         srand((int)time(0) + gTimeMs);
         srand(TimerRead() / TimerFreq());
@@ -1340,7 +1340,7 @@ void Grain_742a50(int a, char refill) {
             p[0] = v;
             p += 4;
         }
-        RwRasterUnlock((RwRaster *)((void*)(intptr_t)g_cdb1e0));
+        RwRasterUnlock(g_cdb1e0);
     }
     SaveRenderStates();
     SetRenderStates();
@@ -1358,7 +1358,7 @@ void Grain_742a50(int a, char refill) {
     g_cdb170 = u;
     g_cdb174 = g_cdb158;
     DrawQuad(0.0f, 0.0f, (float)gScreenW, (float)gScreenH, 0xff, 0xff, 0xff, (unsigned char)a,
-             (void*)(intptr_t)g_cdb1e0);
+             g_cdb1e0);
     g_cdb11c = 0.0f;
     g_cdb120 = 0.0f;
     g_cdb138 = 1.0f;
@@ -1847,10 +1847,10 @@ void Func_7437b0() {
 // 0x743a50
 void Func_743a50() {
     Func_7437b0();
-    g_cdb1e0 = (intptr_t)RwRasterCreate(0x100, 0x100, 0x20, 0x504);
+    g_cdb1e0 = RwRasterCreate(0x100, 0x100, 0x20, 0x504);
     if (!g_cdb1e0)
         return;
-    unsigned char* px = (unsigned char*)RwRasterLock((RwRaster *)((void*)g_cdb1e0), 0, 1);
+    unsigned char* px = (unsigned char*)RwRasterLock(g_cdb1e0, 0, 1);
     srand(10);
     for (int i = 0; i < 0x10000; i++, px += 4) {
         unsigned char c = (unsigned char)rand();
@@ -1859,7 +1859,7 @@ void Func_743a50() {
         px[1] = c;
         px[0] = c;
     }
-    RwRasterUnlock((RwRaster *)((void*)g_cdb1e0));
+    RwRasterUnlock(g_cdb1e0);
 }
 
 extern char g_cdb1ff;  // 0xcdb1ff
@@ -2471,13 +2471,13 @@ void CRealTimeShadow::DrawDebug(int slot, int) {
 // a directional light (grey 0.8) on its own frame, the 128 camera and, with blur, the 64 one
 // 0x745b50
 bool CRealTimeShadow::Create(bool blur_, int blurPasses_, bool extraBlur_) {
-    light = (char*)RpLightCreate(1);
+    light = RpLightCreate(1);
     if (light == 0)
         return false;
     float col[4];
     col[0] = col[1] = col[2] = 0.8f;
     col[3] = 0.0f;
-    RpLightSetColor((RpLight *)light, (const RwRGBAReal *)col);
+    RpLightSetColor(light, (const RwRGBAReal *)col);
     RwObjectSetFrame(light, RwFrameCreate());
     if (cam.Create(7)) {
         blurPasses = blurPasses_;
@@ -3959,9 +3959,9 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     if (fadeStart <= distance)
         intensity = (short)(int)((1.0f - (distance - fadeStart) / (range - fadeStart)) * intensity);
 
-    float* bounds = (float*)vehicle->GetColModel();
-    float width = bounds[3] - bounds[0];
-    float length = bounds[4] - bounds[1];
+    CColModel* bounds = vehicle->GetColModel();
+    float width = bounds->m_vecMax.x - bounds->m_vecMin.x;
+    float length = bounds->m_vecMax.y - bounds->m_vecMin.y;
     float centerFactor = 1.0f;
     switch (vehicle->m_modelIndex) {
         case 0x1a1:
@@ -4006,7 +4006,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     }
 
     const CMatrix& matrix = *vehicle->m_matrix;
-    float center = (length * 0.5f - bounds[4]) * centerFactor;
+    float center = (length * 0.5f - bounds->m_vecMax.y) * centerFactor;
     position.x -= center * matrix.up.x;
     position.y -= center * matrix.up.y;
     CVehicle* playerVehicle = FindPlayerVehicle(-1, false);

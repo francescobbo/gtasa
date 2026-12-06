@@ -8,6 +8,6 @@ public:
     int GetType();
     bool IsAtHeadOfQueue(CPed* a0);               // 0x605bc0
     void ComputeAttractPos(int a0, CVector* a1);     // 0x60ba00
-    void ComputeAttractHeading(int a0, int a1); // 0x605bd0
+    void ComputeAttractHeading(int a0, float* a1); // 0x605bd0
     bool BroadcastDeparture(CPed* a0);            // 0x60b350
 };

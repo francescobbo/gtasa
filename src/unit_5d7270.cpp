@@ -20,6 +20,7 @@
 #include "DecisionMakers.h"
 #include "BreakManager.h"
 #include "Text.h"
+#include "RpLight.h"
 #include "PathFind.h"
 #include "SurfaceInfos.h"
 #include "Pad.h"
@@ -91,8 +92,8 @@ void Func_57a5b0(); // 0x57a5b0
 
 // RenderWare 3.6 (library code); shapes like RpLightCreate / RpLightSetColor / RpLightSetRadius /
 // RwFrameCreate / object set frame / RwFrameRotate / RpWorldAddLight (from memory, unverified).
-void Func_786260(char* l, float radius);                                     // 0x786260
-void Func_786100(void* world, char* l);                                      // 0x786100
+void Func_786260(RpLight* l, float radius);                                 // 0x786260
+void Func_786100(void* world, RpLight* l);                                   // 0x786100
 
 // Texture dictionaries and sprites ("fonts", "ps2btns" from the strings); font settings via the
 // setters at 0x736c00..0x736ef0 (placeholders: their meaning isn't established).
@@ -389,17 +390,17 @@ void* CreateSceneLights(void* world) {
     if (!world)
         return 0;
     float c[3];
-    gAmbientLight = (char *)(RpLightCreate(2));
-    gAmbientLight[2] = 1;
+    gAmbientLight = RpLightCreate(2);
+    gAmbientLight->object.flags = 1;
     c[0] = c[1] = 0.25f;
     c[2] = 0.2f;
-    RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)c);
-    gDirLight = (char *)(RpLightCreate(1));
-    gDirLight[2] = 1;
+    RpLightSetColor(gAmbientLight, (const RwRGBAReal *)c);
+    gDirLight = RpLightCreate(1);
+    gDirLight->object.flags = 1;
     c[0] = 1.0f;
     c[1] = 0.85f;
     c[2] = 0.45f;
-    RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)c);
+    RpLightSetColor(gDirLight, (const RwRGBAReal *)c);
     Func_786260(gDirLight, 2.0f);
     void* frame = RwFrameCreate();
     RwObjectSetFrame(gDirLight, (RwFrame *)frame);
@@ -414,9 +415,9 @@ void* CreateSceneLights(void* world) {
         c[1] = 0.5f;
         c[2] = 0.0f;
         RpLightSetColor((RpLight *)(gExtraLights[i]), (const RwRGBAReal *)c);
-        Func_786260(gExtraLights[i], 2.0f);
+        Func_786260((RpLight *)(gExtraLights[i]), 2.0f);
         RwObjectSetFrame(gExtraLights[i], RwFrameCreate());
-        Func_786100(world, gExtraLights[i]);
+        Func_786100(world, (RpLight *)(gExtraLights[i]));
     }
     return world;
 }

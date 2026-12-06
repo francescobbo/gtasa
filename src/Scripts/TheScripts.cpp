@@ -5936,7 +5936,7 @@ int GetScriptHandle(unsigned index, char type) {
 }
 
 // a sphere by byte offset (the original walks the table by offset; an index loop makes the compiler walk a pointer)
-static inline tScriptSphere* SphereAt_486570(unsigned off) { return (tScriptSphere*)((char*)gScriptSpheres_b08bc0 + off); }
+static inline tScriptSphere* SphereAt_486570(unsigned off) { return &gScriptSpheres_b08bc0[off / 0x18]; }
 // script spheres: a red marker set at each active one
 // 0x486570
 void DrawScriptSpheres() {
@@ -7581,28 +7581,28 @@ void CRunningScript::DoDeathArrestCheck() {
 // the state of a pad's button (0..19: the words at +0..+0x26 of the pad's new state), 0 otherwise
 // 0x48b040
 short CRunningScript::GetPadState(unsigned short pad, unsigned short button) {
-    short* s = (short*)CPad::GetPad(pad);
+    CPad* s = CPad::GetPad(pad);
     switch (button) {
-        case 0: return s[0];
-        case 1: return s[1];
-        case 2: return s[2];
-        case 3: return s[3];
-        case 4: return s[4];
-        case 5: return s[5];
-        case 6: return s[6];
-        case 7: return s[7];
-        case 8: return s[8];
-        case 9: return s[9];
-        case 10: return s[10];
-        case 11: return s[11];
-        case 12: return s[12];
-        case 13: return s[13];
-        case 14: return s[14];
-        case 15: return s[15];
-        case 16: return s[16];
-        case 17: return s[17];
-        case 18: return s[18];
-        case 19: return s[19];
+        case 0: return s->field_0;
+        case 1: return s->field_2;
+        case 2: return s->m_NewRightStickX;
+        case 3: return s->m_NewRightStickY;
+        case 4: return s->m_NewLeftShoulder1;
+        case 5: return s->m_NewLeftShoulder2;
+        case 6: return s->m_NewRightShoulder1;
+        case 7: return s->m_NewRightShoulder2;
+        case 8: return s->field_10;
+        case 9: return s->field_12;
+        case 10: return s->field_14;
+        case 11: return s->field_16;
+        case 12: return s->field_18;
+        case 13: return s->field_1a;
+        case 14: return s->field_1c;
+        case 15: return s->field_1e;
+        case 16: return s->field_20;
+        case 17: return s->field_22;
+        case 18: return s->field_24;
+        case 19: return s->field_26;
     }
     return 0;
 }

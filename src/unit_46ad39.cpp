@@ -263,19 +263,19 @@ void Func_517000(CCamera* camera, float strength);              // 0x517000 (cde
 CTask* SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 extern int gOpenSequence;                      // 0x946bb8
-static char* PedAt_46ad(int h) {
-    return (char)((unsigned char*)gPedPool->flags)[h >> 8] == (char)h ? ((char*)gPedPool->objects) + (h >> 8) * 0x7c4 : 0;
+static CPed* PedAt_46ad(int h) {
+    return gPedPool->GetAtRef(h);
 }
 // 0x46ad60
 void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command) {
     if (pedHandle != -1) {
-        CPed* ped = (CPed*)(PedAt_46ad(pedHandle));
+        CPed* ped = PedAt_46ad(pedHandle);
         CPedGroup* group = FindPedGroupOf(ped);
-        char* brainPed = 0;
+        CPed* brainPed = 0;
         unsigned char bt = brainType;
         if (bt == 5 || bt == 2 || bt == 0 || bt == 3)
             brainPed = PedAt_46ad(*(isMission ? gMissionLocals : locals));
-        if ((ped->field_474 & 0x800000) && brainPed != ((char*)ped)) {
+        if ((ped->field_474 & 0x800000) && brainPed != ped) {
             if (task)
                 delete (CTask*)task;
             return;
@@ -554,7 +554,7 @@ void ClearPrints(bool keep);                                                   /
 int GetMinutesToTimeOfDay(unsigned char h, unsigned char m);                   // 0x53afb0
 extern unsigned char gClockHours, gClockMinutes;                               // 0xbfd4c7 0xbfd4c6
 extern char gSubtitles;                                                        // 0xc3397c (menu: subtitles on)
-char* CreateCar(int model, CVec_46e2 pos, bool missionCleanup);                // 0x434170
+CVehicle* CreateCar(int model, CVec_46e2 pos, bool missionCleanup);                // 0x434170
 void RemoveThisPed(CPed* ped_);                                                // 0x48b780
 void WorldRemove(class CEntity* e);                                                     // 0x57c480
 void RemoveReferencesToDeletedObject(CEntity* e);                              // 0x57e7e0

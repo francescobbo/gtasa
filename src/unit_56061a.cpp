@@ -192,11 +192,8 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player) {
     CVehicle* veh = 0;
     if (p->m_nPedFlags & 0x100)
         veh = p->m_pVehicle;
-    unsigned* v = veh ? (unsigned*)PosOf_560a(veh) : (unsigned*)PosOf_560a(p);
-    unsigned* o = (unsigned*)out;
-    o[0] = v[0];
-    o[1] = v[1];
-    o[2] = v[2];
+    CVector* v = veh ? PosOf_560a(veh) : PosOf_560a(p);
+    *out = *v;
     return out;
 }
 
@@ -275,9 +272,9 @@ CWanted* FindPlayerWanted(int i) {
 
 extern char g_9e0c01;      // 0x9e0c01
 // the vehicle of the current player (inline FindPlayerVehicle(-1) pattern)
-static inline char* CurrentPlayerVehicle_560f() {
+static inline CVehicle* CurrentPlayerVehicle_560f() {
     CPlayerPed* p = gPlayerInfos[gPlayerIndex].m_ped;
-    return p && (p->m_nPedFlags & 0x100) ? (char*)p->m_pVehicle : 0;
+    return p && (p->m_nPedFlags & 0x100) ? p->m_pVehicle : 0;
 }
 // the placeable's position, inlined in the original (its matrix's, else the placement's)
 static inline CVector* PositionOf(CPlaceable* e) {

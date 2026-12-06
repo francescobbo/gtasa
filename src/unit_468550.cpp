@@ -701,11 +701,11 @@ CDecisionMakers::CDecisionMakers()
 }
 
 // vehicle from a pool handle (index << 8 | generation), or 0
-static char* GetVehicle_46a(int h) {
+static CVehicle* GetVehicle_46a(int h) {
     int i = h >> 8;
-    if ((char)((unsigned char*)gVehiclePool->flags)[i] != (char)h)
+    if ((char)gVehiclePool->GetFlagsByte(i) != (char)h)
         return 0;
-    return ((char*)gVehiclePool->objects) + i * 0xa18;
+    return &gVehiclePool->objects[i];
 }
 static CVector* EntityPos_46a(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
@@ -801,7 +801,7 @@ void CUpsideDownCarCheck::UpdateTimers() {
     unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);
     UpsideDownCar* e = m_aUpsideDownCars;
     for (int k = 6; k != 0; k--, e++) {
-        CVehicle* v = (CVehicle*)(GetVehicle_46a(e->m_nHandle));
+        CVehicle* v = GetVehicle_46a(e->m_nHandle);
         if (!v) {
             e->m_nHandle = -1;
             e->m_nTime = 0;
@@ -833,7 +833,7 @@ void CStuckCarCheck::Process() {
         int h = e->m_CarHandle;
         if (h < 0)
             continue;
-        CVehicle* v = (CVehicle*)(GetVehicle_46a(h));
+        CVehicle* v = GetVehicle_46a(h);
         if (v) {
             CVector* last = &e->m_LastPos;
             if (!v->m_driver) {
@@ -1127,7 +1127,7 @@ bool __stdcall IsCarUpsideDownByHandle_46a650(int handle) {
 
 // 0x46aad0
 void CStuckCarCheck::AddCarToCheck(int handle, float minDist, unsigned int time, char a5, char a6, char a7, char a8, signed char a9) {
-    char* v = GetVehicle_46a(handle);
+    CVehicle* v = GetVehicle_46a(handle);
     if (!v)
         return;
     unsigned short i;

@@ -55,8 +55,8 @@ public:
     void ParseHeap();                                                                        // 0x763160 writes heap.txt
     void* MoveHeapBlock(HeapFreeBlockDesc* free, HeapFreeBlockDesc* used);                   // 0x7637e0
     HeapFreeBlockDesc* WhereShouldMemoryMove(void* p);                                                    // 0x7632e0 a free block that p's block could move into
-    int MoveMemory(int p);                                                                   // 0x763860 (thiscall: this in ecx, passed on)
-    void* Func_763890(void* p, unsigned* pOld, unsigned align);                              // 0x763890 (gta-reversed's second MoveMemory overload; distinct name for tools)
+    void* MoveMemory(void* p);                                                               // 0x763860 (thiscall: this in ecx, passed on)
+    void* Func_763890(void* p, void** pOld, unsigned align);                             // 0x763890 (gta-reversed's second MoveMemory overload; distinct name for tools)
     HeapBlockDesc* m_FirstBlock;       // +0x0
     HeapBlockDesc* m_LastBlock;        // +0x4 the end block (size 0, in use)
     HeapFreeBlockDesc m_FreeListBegin; // +0x8 the size-sorted free list: begin and end sentinels

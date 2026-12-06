@@ -2981,9 +2981,9 @@ void* SetRoadSignAlpha_732fa0(void* material, unsigned char alpha) {
 void* SetRoadSignAlpha_732fa0(void* material, unsigned char alpha);                          // 0x732fa0
 // atomic: every material's alpha
 // 0x732fc0
-char* Func_732fc0(RpAtomic* atomic, unsigned char alpha) {
+RpAtomic* Func_732fc0(RpAtomic* atomic, unsigned char alpha) {
     RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
-    return (char*)atomic;
+    return atomic;
 }
 
 __declspec(noinline) void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y); // 0x732ff0

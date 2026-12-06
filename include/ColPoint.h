@@ -16,7 +16,7 @@ public:
     unsigned char surfaceB;                           // +0x23 surface type of the other side (name from behaviour)
     unsigned char field_24[4];                        // +0x24 [0] piece type of side B (m_nPieceTypeB), [1] lighting of side B (m_nLightingB: read by 0x5b5f80 users), [2..3] unused (gta-reversed _align0x26)
     float field_28;                                   // +0x28 depth (0x5547c0, name from behaviour pending)
-    char* Func_410400();                              // 0x410400 address of normal (+0x10)
+    CVector* Func_410400();                           // 0x410400 address of normal (+0x10)
     void Func_410480(char v);                         // 0x410480 sets surfaceA (+0x20)
     char Func_483720();                               // 0x483720 returns surfaceB (+0x23)
     void Func_47f3e0(float a0);                       // 0x47f3e0 sets normal.x (+0x10)

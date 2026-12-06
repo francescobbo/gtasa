@@ -41,7 +41,7 @@
 int InteriorGroup_c::GetPed(int i) { return (intptr_t)m_peds[i]; }
 
 // 0x5aa7d0
-void InteriorGroup_c::Func_5aa7d0(int a0) {
+void InteriorGroup_c::Func_5aa7d0(CPed* a0) {
     int i;
     for (i = 0; i < 16; i++) {
         if (!m_pedsToRemove[i]) {
@@ -453,21 +453,21 @@ void InteriorManager_c::SetStealableObjectStolen(CEntity* param_2, unsigned char
 void RemovePed_62e8f0(CEntity* e); // 0x62e8f0
 
 // 0x5aaa50
-void InteriorGroup_c::RemovePed(int param_2) {
+void InteriorGroup_c::RemovePed(CPed* param_2) {
     InteriorGroup_c* param_1 = this;
     CPed** piVar1;
     int iVar2;
 
     iVar2 = 0;
     piVar1 = &param_1->m_peds[0];
-    while ((*piVar1 == 0 || ((intptr_t)*piVar1 != param_2))) {
+    while ((*piVar1 == 0 || (*piVar1 != param_2))) {
         iVar2 = iVar2 + 1;
         piVar1 = piVar1 + 1;
         if (0xf < iVar2) {
             return;
         }
     }
-    RemovePed_62e8f0((CEntity*)(intptr_t)(param_2));
+    RemovePed_62e8f0((CEntity*)param_2);
     param_1->m_peds[iVar2] = 0;
     param_1->m_numPeds = param_1->m_numPeds + -1;
     return;
@@ -2439,7 +2439,7 @@ bool InteriorGroup_c::ContainsInteriorType(unsigned int a) {
 // 0x5ac500
 void InteriorGroup_c::UpdatePeds() {
     InteriorGroup_c* param_1 = this;
-    int* piVar;
+    CPed** piVar;
     int i;
     char cVar1;
 
@@ -2447,7 +2447,7 @@ void InteriorGroup_c::UpdatePeds() {
         piVar = &param_1->m_pedsToRemove[0];
         for (i = 0x10; i != 0; i--) {
             if (*piVar) {
-                if (((CPed*)*piVar)->IsPointerValid()) {
+                if ((*piVar)->IsPointerValid()) {
                     this->RemovePed(*piVar);
                 }
                 *piVar = 0;

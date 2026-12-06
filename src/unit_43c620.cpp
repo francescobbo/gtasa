@@ -930,8 +930,8 @@ void UpdateRecords() {
                 return;
             g_9e0cd4 = 0;
     }
-    for (int r = (intptr_t)gConversations; r < (intptr_t)(gConversations + 14); r += sizeof(CConversationForPed))
-        ((CConversationForPed*)r)->Update();
+    for (CConversationForPed* r = gConversations; r < gConversations + 14; r++)
+        r->Update();
 }
 
 // 0x43ece0

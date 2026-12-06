@@ -313,11 +313,11 @@ void InitClumpAnimData(RwObject* clump);                                        
 void* GetFirstAtomic(void* clump);                                             // 0x761690
 void* AtomicRemoveAnimFromSkin(void* a, void* d);                              // 0x762330
 static CAnimBlendStaticAssociation* NewAssocs_4d8(int n) {
-    int* p = (int*)operator new(n * 0x14 + 4);
+    CAnimBlendStaticAssociationBlock* p = (CAnimBlendStaticAssociationBlock*)operator new(n * 0x14 + 4);
     if (!p)
         return 0;
-    *p = n;
-    CAnimBlendStaticAssociation* a = (CAnimBlendStaticAssociation*)(p + 1);
+    p->count = n;
+    CAnimBlendStaticAssociation* a = p->assocs;
     for (int i = 0; i < n; i++)
         new (&a[i]) CAnimBlendStaticAssociation;
     return a;

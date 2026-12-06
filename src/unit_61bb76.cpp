@@ -647,8 +647,8 @@ void* GetNextAnim(void* assoc);                   // 0x4e09e0 the next one
 bool CPedIntelligence::GetUsingParachute() {
     CPed* p = m_pPed;
     if (p->m_weapons[p->m_currentWeaponSlot].type == 0x2e && !(p->m_nPedFlags & 1) && !(p->m_physicalFlags & 0x100)) {
-        for (char* a = (char*)FirstAssocWithFlag(p->m_rwObject, 0x10); a; a = (char*)GetNextAnim(a)) {
-            char* name = ((char(*)[0x20])&gAnimBlocks)[*(int*)(*(char**)(a + 0x14) + 0xc)];
+        for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)FirstAssocWithFlag(p->m_rwObject, 0x10); a; a = (CAnimBlendAssociation*)GetNextAnim(a)) {
+            char* name = gAnimBlocks[a->hier->block].name;
             if (!_stricmp(name, "parachute"))
                 return true;
         }
@@ -828,8 +828,8 @@ void CPedIntelligence::ProcessAfterPreRender() {
     if (slot->type == 0x12 && slot->m_pFxSystem) {
         void* hier = GetAnimHierarchyFromSkinClump(m_pPed->m_rwObject);
         int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, 0x18);
-        char* mats = (char *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier));
-        char* bm = mats + bone * 0x40;
+        RwMatrix* mats = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier);
+        RwMatrix* bm = mats + bone;
         CVector off;
         off.x = g_8a3244;
         off.y = g_8a3244;
@@ -837,9 +837,9 @@ void CPedIntelligence::ProcessAfterPreRender() {
         CVector pos;
         RwV3dTransformPoint(&pos, &off, (const RwMatrix *)bm);
         RwObject* obj = m_pPed->m_rwObject;
-        int* src = obj ? (int*)&obj->parent->modelling : 0;
+        RwMatrix* src = obj ? &obj->parent->modelling : 0;
         float m[16];
-        *(RwMatrix*)m = *(RwMatrix*)src; // 64-byte copy (rep movsd)
+        *(RwMatrix*)m = *src; // 64-byte copy (rep movsd)
         m[12] = pos.x;
         m[13] = pos.y;
         m[14] = pos.z;
@@ -2128,10 +2128,9 @@ CInterestingEvents g_c97e88; // 0xc97e88
 
 
 // 0x61ca30
-void CDecisionChoice::Func_61ca30(int param_2, int param_3, int param_4) {
+void CDecisionChoice::Func_61ca30(const int* src, const unsigned char* weights, int param_4) {
     float* pfAcc;
     float* pfVar4;
-    int* puVar3;
     int iVar5;
 
     iVar5 = 0;
@@ -2140,13 +2139,11 @@ void CDecisionChoice::Func_61ca30(int param_2, int param_3, int param_4) {
     *pfAcc = 0.0f;
     count = param_4;
     if (0 < param_4) {
-        puVar3 = types;
         do {
-            *puVar3 = *(int*)((param_2 - (intptr_t)types) + (intptr_t)puVar3);
-            *pfAcc = (float)((unsigned char*)param_3)[iVar5] + *pfAcc;
+            types[iVar5] = src[iVar5];
+            *pfAcc = (float)weights[iVar5] + *pfAcc;
             iVar5 = iVar5 + 1;
-            *(float*)(puVar3 + 6) = *pfAcc;
-            puVar3 = puVar3 + 1;
+            cum[iVar5 - 1] = *pfAcc;
         } while (iVar5 < count);
     }
     iVar5 = 0;
@@ -2163,15 +2160,14 @@ void CDecisionChoice::Func_61ca30(int param_2, int param_3, int param_4) {
 
 // 0x61cf20
 bool CPedIntelligence::IsInHearingRange(CVector* pos) {
-    float* param_2 = (float*)pos;
     CMatrixLink* iVar1 = m_pPed->m_matrix;
-    float* pfVar2 = iVar1 ? (float*)&iVar1->pos : (float*)&m_pPed->m_placement;
+    CVector* pfVar2 = iVar1 ? &iVar1->pos : (CVector*)&m_pPed->m_placement;
     struct {
         float x, y, z;
     } d;
-    d.x = param_2[0] - pfVar2[0];
-    d.y = param_2[1] - pfVar2[1];
-    d.z = param_2[2] - pfVar2[2];
+    d.x = pos->x - pfVar2->x;
+    d.y = pos->y - pfVar2->y;
+    d.z = pos->z - pfVar2->z;
     float m = d.y * d.y + d.x * d.x + d.z * d.z;
     float rr = m_fHearingRange * m_fHearingRange;
     return m < rr;
@@ -2210,19 +2206,19 @@ template void ObjectPool<CPedIntelligence>::SetUsedAt(int handle);
 
 // 0x61ef00
 void CDecisionMaker::Func_61ef00(int param_2) {
-    int param_1 = (intptr_t)this;
+    CDecision* d = &decisions[param_2];
     int iVar1;
-    unsigned short* puVar2;
 
-    param_1 = param_1 + param_2 * 0x3c;
     iVar1 = 0;
-    puVar2 = (unsigned short*)(param_1 + 0x30);
     do {
-        *(unsigned int*)(param_1 + iVar1 * 4) = 0xffffffff;
-        *(unsigned int*)(param_1 + 0x18 + iVar1 * 4) = 0;
-        *puVar2 = 0;
+        d->types[iVar1] = -1;
+        d->probs[iVar1][0] = 0; // the original clears the four bytes with one dword store
+        d->probs[iVar1][1] = 0;
+        d->probs[iVar1][2] = 0;
+        d->probs[iVar1][3] = 0;
+        d->flags[iVar1][0] = 0;
+        d->flags[iVar1][1] = 0;
         iVar1 = iVar1 + 1;
-        puVar2 = puVar2 + 1;
     } while (iVar1 < 6);
     return;
 }

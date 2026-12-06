@@ -246,7 +246,7 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
     CWanted* w = FindPlayerWanted(-1);
     if (w->m_WantedLevel == 0)
         return 0;
-    if (w->CanCopJoinPursuit(P) == 0 || (*(unsigned char*)((char*)t->m_pSubTask + 0xc) & 4) == 0) {
+    if (w->CanCopJoinPursuit(P) == 0 || (((CTaskComplexPolicePursuit*)t->m_pSubTask)->field_c & 4) == 0) {
         HoldSub_6bd510(t);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
@@ -434,7 +434,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
     if ((t->m_PedToArrest->field_474 & 0x40) != 0 && VCall0((void*)t->m_pSubTask, 4) != 0x44c) {
         if (VCall0((void*)t->m_pSubTask, 4) != 0x38b)
             return (CTask*)(intptr_t)(t->Func_6ba090(0x38b, P));
-        if ((*(unsigned char*)((char*)t->m_pSubTask + 0x48) & 4) == 0)
+        if (((CTaskComplexSeekEntityStandard*)t->m_pSubTask)->bit2 == 0)
             return (CTask*)(intptr_t)(t->Func_6ba090(0x38b, P));
         return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
     }
@@ -442,7 +442,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
     if (ev < 0x38c) {
         if (ev == 0x38b) {
             CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(t->m_PedToArrest, 0xd0);
-            if (a == 0 || !a->IsFalling() || (*(unsigned char*)((char*)t->m_pSubTask + 0x48) & 4) == 0)
+            if (a == 0 || !a->IsFalling() || ((CTaskComplexSeekEntityStandard*)t->m_pSubTask)->bit2 == 0)
                 return (CTask*)(intptr_t)(Tail_6be(t));
             if (Near_6be(t, t->m_PedToArrest, P)) {
                 a->SetDownTime(100000);
@@ -453,7 +453,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
         switch (ev) {
             case 0x2bf: {
                 CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(t->m_PedToArrest, 0xd0);
-                if (a == 0 || !a->IsFalling() || (*(unsigned char*)((char*)t->m_pSubTask + 0x10) & 4) != 0)
+                if (a == 0 || !a->IsFalling() || ((CTaskComplexEnterCar*)t->m_pSubTask)->flag_10_2 != 0)
                     return (CTask*)(intptr_t)(Tail_6be(t));
                 if (Near_6be(t, t->m_PedToArrest, P)) {
                     a->SetDownTime(100000);
@@ -463,14 +463,14 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
             }
             case 0x2d2:
             case 0x2d8: {
-                if ((*(unsigned char*)((char*)t->m_pSubTask + 0x10) & 2) != 0 && t->m_PedToArrest != 0 && t->m_PedToArrest->m_pVehicle != 0) {
+                if (((CTaskComplexEnterCar*)t->m_pSubTask)->flag_10_1 != 0 && t->m_PedToArrest != 0 && t->m_PedToArrest->m_pVehicle != 0) {
                     CVehicle* veh = t->m_PedToArrest->m_pVehicle;
                     if (!veh->CanPedOpenLocks(P))
                         t->field_20 = (intptr_t)veh;
                 }
                 if (!t->m_PedToArrest->IsAlive())
                     return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
-                if ((t->m_PedToArrest->m_nPedFlags & 0x100) != 0 && (*(unsigned char*)((char*)t->m_pSubTask + 0x10) & 2) == 0) {
+                if ((t->m_PedToArrest->m_nPedFlags & 0x100) != 0 && ((CTaskComplexEnterCar*)t->m_pSubTask)->flag_10_1 == 0) {
                     if (FindTask_6be(t->m_PedToArrest, 0x2c0) == 0)
                         return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
                     return (CTask*)(intptr_t)(Tail_6be(t));

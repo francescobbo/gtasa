@@ -614,7 +614,7 @@ public:
         m_anim = 0;
         m_veh = a0;
         m_door = a1;
-        field_18 = (intptr_t)a2;
+        field_18 = (CLineUp*)a2;
         if (m_veh) ((CEntity*)m_veh)->RegisterReference((CEntity**)&m_veh);
     } // inline: rebuilt from the copy in Vfunc1
     ~CTaskSimpleCarOpenLockedDoorFromOutside(); // 0x66b0d0 (deleting 0x670550)
@@ -629,7 +629,7 @@ public:
     CAnimBlendAssociation* m_anim; // +0xc the anim (gta-reversed m_anim)
     CVehicle* m_veh;    // +0x10 (gta-reversed, by use)
     int m_door;          // +0x14 (gta-reversed, by use)
-    int field_18;         // +0x18
+    CLineUp* field_18;    // +0x18 the CDriveTarget ctor argument (same object as CLineUp, LineUp.h)
 };
 
 class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple { // vtable 0x8b9eac
@@ -1449,7 +1449,7 @@ class CTaskSimpleHoldEntity : public CTaskSimple { // vtable 0x8bbe40
 public:
     CTaskSimpleHoldEntity(class CEntity* e, struct CVector* offset, char bone, char flags, int animId, int animGroup, bool b);                  // 0x6bf5a0
     CTaskSimpleHoldEntity(class CEntity* e, struct CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags); // 0x6bf670
-    CTaskSimpleHoldEntity(class CEntity* e, struct CVector* offset, char bone, char flags, char* block, int anim, int animFlags);               // 0x6bf750
+    CTaskSimpleHoldEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, int anim, int animFlags);      // 0x6bf750
     ~CTaskSimpleHoldEntity();                                                                                                                   // 0x6bf820
     CTask* Clone();                                                                                                                             // 0x6c0cf0
     int GetTaskType();
@@ -1768,7 +1768,7 @@ class CTaskSimplePickUpEntity : public CTaskSimpleHoldEntity { // vtable 0x8bbe6
 public:
     CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, int animId, int animGroup, float f);                  // 0x6bf9a0
     CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags, float f); // 0x6bfa10
-    CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, char* block, int anim, int animFlags, float f);       // 0x6bfa60
+    CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, int anim, int animFlags, float f); // 0x6bfa60
     CTask* Clone();                               // 0x6c0dc0
     float m_fMovePedUntilAnimProgress; // +0x3c (0x4c bytes, Clone 0x6c0dc0 sets them)
     CVector field_40;                  // +0x40..+0x48 the offset from the bone (unit_6bed10.cpp reads it as one vector)
@@ -1838,7 +1838,7 @@ class CTaskSimplePutDownEntity : public CTaskSimpleHoldEntity { // vtable 0x8bbe
 public:
     CTaskSimplePutDownEntity(class CEntity* e, struct CVector* offset, char bone, char flags, int animId, int animGroup, float f);                  // 0x6bfab0
     CTaskSimplePutDownEntity(class CEntity* e, struct CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags, float f); // 0x6bfb10
-    CTaskSimplePutDownEntity(class CEntity* e, struct CVector* offset, char bone, char flags, char* block, int anim, int animFlags, float f);       // 0x6bfb50
+    CTaskSimplePutDownEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, int anim, int animFlags, float f); // 0x6bfb50
     CTask* Clone(); // 0x6c0eb0
     float m_fPutDownHeightZ; // +0x3c (0x40 bytes, Clone 0x6c0eb0 sets it) (gta-reversed, by use)
     int GetTaskType();
@@ -1958,7 +1958,7 @@ public:
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6beda0
     bool ProcessPed(CPed*);                // 0x6c21c0
-    void Func_6c1240(int ped);             // 0x6c1240 starts the anim 0x90 of the ped (+0x18 rw object) into field_c, finish callback 0x6bee00
+    void Func_6c1240(CPed* ped);           // 0x6c1240 starts the anim 0x90 of the ped (+0x18 rw object) into field_c, finish callback 0x6bee00
     char field_8;                          // +0x8
     char pad_9[0x3];
     CAnimBlendAssociation* m_anim; // +0xc the anim assoc (cleared by MakeAbortable 0x6beda0) (m_anim in gta-reversed)

@@ -188,9 +188,9 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             }
             if (ped->IsPlayer() && !(ped->m_nPedFlags & 0x100) && m_Car && (intptr_t)(m_Car)->m_driver && !flag_10_1) {
                 if (0.0f <= m_CruiseSpeed)
-                    *((char*)m_Car + 0x3d0) = (char)(int)m_CruiseSpeed;
+                    m_Car->m_autoPilot.m_nCruiseSpeed = (char)(int)m_CruiseSpeed;
             } else if (!ped->IsPlayer() && (ped->m_nPedFlags & 0x100) && m_Car && 0.0f <= m_CruiseSpeed)
-                *((char*)m_Car + 0x3d0) = (char)(int)m_CruiseSpeed;
+                m_Car->m_autoPilot.m_nCruiseSpeed = (char)(int)m_CruiseSpeed;
             break;
         }
     }
@@ -442,7 +442,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
             if (!flag_10_0)
                 return CreateSubTask(0x32b, ped);
             veh = m_Car;
-            if (m_TargetDoor != 8 || veh->m_nVehicleType != 0 || ((*(unsigned*)(veh->m_pHandlingData + 0xcc) >> 9) & 1))
+            if (m_TargetDoor != 8 || veh->m_nVehicleType != 0 || ((veh->m_pHandling->m_nModelFlags >> 9) & 1))
                 return CreateSubTask(0x32c, ped);
             CPed* driver = veh->m_driver;
             if (driver) {
@@ -478,7 +478,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
                                                            0);
                     Intel_6627(m_Car->m_driver)->AddTaskPrimaryMaybeInGroup(t, true);
                 }
-                if ((*(unsigned*)((char*)(m_Car)->m_pHandlingData + 0xcc) >> 9) & 1)
+                if (((m_Car)->m_pHandling->m_nModelFlags >> 9) & 1)
                     return CreateSubTask(0x32c, ped);
                 return CreateSubTask(0x328, ped);
             }

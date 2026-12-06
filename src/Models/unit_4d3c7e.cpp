@@ -106,7 +106,8 @@ void CWeaponModelInfo::SetClump(RpClump* clumpArg) {
         return;
     SetAtomicAlpha(a, 0);
     a[2] = 0;
-    *(float*)(**(char***)(*(char**)(a + 0x18) + 0x20) + 0xc) = 16.0f;
+    RpMaterial* material = ((RpAtomic*)a)->geometry->matList.materials[0];
+    material->surfaceProps[0] = 16.0f;
 }
 
 long CreateIndexBuffer_764880(int n, int unused, void** out); // 0x764880
@@ -169,17 +170,17 @@ void Func_4d3d30(RwResEntry* res) {
 // Plugin constructor: clears the COM pointer at +0x1c of the plugin data.
 // 0x4d3e00
 void* Func_4d3e00(void* obj, int, int) {
-    *(IUnknown**)((char*)obj + gRasterExtOffset + 0x1c) = 0;
+    EXT(obj)->field_1c = 0;
     return obj;
 }
 
 // Plugin destructor: releases it.
 // 0x4d3e20
 void* Func_4d3e20(void* obj, int, int) {
-    IUnknown** p = (IUnknown**)((char*)obj + gRasterExtOffset + 0x1c);
-    if (*p) {
-        (*p)->Release();
-        *p = 0;
+    CRasterExt* ext = EXT(obj);
+    if (ext->field_1c) {
+        ext->field_1c->Release();
+        ext->field_1c = 0;
     }
     return obj;
 }
@@ -742,7 +743,7 @@ void ReleaseDefaultPoolRasters() {
                     break;
                 case 2:
                     if (ext->field_1c)
-                        ((IUnknown*)ext->field_1c)->Release();
+                        ext->field_1c->Release();
                     break;
             }
         }
@@ -1673,14 +1674,16 @@ static int RasterClearRect_4d5000(RwRect* rect, unsigned colour) {
     r = gDestRaster_bc60f4;
     if (r->depth == 32) {
         for (int y = 0; y < rect->h; y++) {
-            unsigned* p = (unsigned*)(pixels + (rect->y + y) * r->stride + rect->x * 4);
+            char* row = pixels + (rect->y + y) * r->stride;
+            unsigned* p = (unsigned*)row + rect->x; // rect->x * 4 bytes: sizeof(unsigned)
             for (int x = 0; x < rect->w; x++)
                 *p++ = colour;
         }
         done = true;
     } else if (r->depth == 16) {
         for (int y = 0; y < rect->h; y++) {
-            unsigned short* p = (unsigned short*)(pixels + (rect->y + y) * r->stride + rect->x * 2);
+            char* row = pixels + (rect->y + y) * r->stride;
+            unsigned short* p = (unsigned short*)row + rect->x; // rect->x * 2 bytes: sizeof(unsigned short)
             for (int x = 0; x < rect->w; x++)
                 *p++ = (unsigned short)colour;
         }

@@ -51,12 +51,12 @@ public:
     bool PickUpShouldBeInvisible();                                   // 0x4590c0
     void Remove();                                     // 0x459b20
     bool IsVisible();                                  // 0x459b80
-    void GiveUsAPickUpObject(void** obj, int slot);    // 0x45af10
+    void GiveUsAPickUpObject(CObject** obj, int slot); // 0x45af10
     void ProcessGunShot(const CVector& origin, const CVector& target); // 0x45d000
     bool Update(CPlayerPed* ped, CVehicle* vehicle, int player); // 0x45baa0
 
     float m_fRevenueValue;         // +0x0 (a float: 0x45baa0 adds money per day * time / 1440000 to it)
-    void* m_pObject;          // +0x4 the CObject shown for the pickup
+    CObject* m_pObject;       // +0x4 the CObject shown for the pickup (+0x14 m_matrix, +0x4 m_placement as CPlaceable, unit_458e20.cpp)
     int m_nAmmo;              // +0x8
     int m_nRegenerationTime;             // +0xc
     CompressedLargeVector m_vecPos; // +0x10 position (1/8 units)

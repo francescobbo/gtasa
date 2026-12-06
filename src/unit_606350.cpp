@@ -165,7 +165,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 // the heading a1 (a float*) for queue slot a0: along the use direction (+0x74) at the head, else
 // along the queue direction (+0x68) jittered by +0x58
 // 0x606b00
-void CPedAttractor::ComputeAttractHeading(int a0, int a1) {
+void CPedAttractor::ComputeAttractHeading(int a0, float* a1) {
     if (!m_Fx)
         return;
     CVector v;
@@ -173,7 +173,7 @@ void CPedAttractor::ComputeAttractHeading(int a0, int a1) {
         v = m_UseDir;
     else
         v = m_QueueDir;
-    float* out = (float*)a1;
+    float* out = a1;
     *out = GetRadianAngleBetweenPoints_54cae0(v.x, v.y, 0.0f, 0.0f);
     if (a0)
         *out += RandRange_606(-m_DeltaHeading, m_DeltaHeading);
@@ -1166,7 +1166,7 @@ bool CPedAttractor::RegisterPed(CPed* ped) {
     CVector pos;
     ComputeAttractPos(slot, &pos);
     float heading;
-    ComputeAttractHeading(slot, (intptr_t)&heading);
+    ComputeAttractHeading(slot, &heading);
     float f = m_AchieveQueueTime;
     CTask* t = new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, m_MoveState);
     SetTaskForPed(ped, t);
@@ -1197,7 +1197,7 @@ bool CPedAttractor::Func_60ace0(CPed* ped) {
         CVector pos;
         ComputeAttractPos(slot, &pos);
         float heading;
-        ComputeAttractHeading(slot, (intptr_t)&heading);
+        ComputeAttractHeading(slot, &heading);
         float f = m_AchieveQueueTime;
         SetTaskForPed(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
     }
@@ -1232,7 +1232,7 @@ bool CPedAttractor::BroadcastDeparture(CPed* a0) {
         CVector pos;
         ComputeAttractPos(k - 1, &pos);
         float heading;
-        ComputeAttractHeading(k - 1, (intptr_t)&heading);
+        ComputeAttractHeading(k - 1, &heading);
         float f = m_AchieveQueueShuffleTime;
         CTaskComplexSequence* seq = new CTaskComplexSequence();
         seq->AddTask(new CTaskSimpleStandStill(k * 2000, false, false, g_8a251c));
@@ -1258,7 +1258,7 @@ bool CPedAttractor::BroadcastDeparture(CPed* a0) {
         CVector pos;
         ComputeAttractPos(slot, &pos);
         float heading;
-        ComputeAttractHeading(slot, (intptr_t)&heading);
+        ComputeAttractHeading(slot, &heading);
         float f = m_AchieveQueueTime;
         CTask* t = new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4);
         SetTaskForPed(p, t);
@@ -1332,7 +1332,7 @@ bool CPedShelterAttractor::BroadcastDeparture(CPed* a0) {
         CVector pos;
         ComputeAttractPos(slot, &pos);
         float heading;
-        ComputeAttractHeading(slot, (intptr_t)&heading);
+        ComputeAttractHeading(slot, &heading);
         float f = m_AchieveQueueTime;
         SetTaskForPed(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
     }
@@ -1375,7 +1375,7 @@ matched:
             CVector pos;
             found->ComputeAttractPos(slot, &pos);
             float heading;
-            found->ComputeAttractHeading(slot, (intptr_t)&heading);
+            found->ComputeAttractHeading(slot, &heading);
             float f = found->m_AchieveQueueTime;
             CTask* t = new CTaskComplexGoToAttractor(found, &pos, heading, f, slot, 4);
             found->SetTaskForPed(p, t);

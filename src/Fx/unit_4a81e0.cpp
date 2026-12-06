@@ -23,7 +23,7 @@ extern int gFxBlendModes_9157dc[];              // 0x9157dc RwBlendFunction by t
 extern CFxSystem* gFxSmoke;                     // 0xb12600 (the front end's prt_smoke_huge)
 extern float gTimeStep;                         // 0xc0fd50 frame time step (50 = 1 s)
 extern CVector gCamMove_bfce34;                 // 0xbfce34 (the camera's movement this frame)
-void FxRenderBegin(int raster, int a1, int a2); // 0x4a7cb0
+void FxRenderBegin(void* raster, int a1, int a2); // 0x4a7cb0
 void FxRenderEnd();                             // 0x4a7ec0
 void FxRenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
                     float u1, float v1, float u2, float v2, float u3, float v3,
@@ -55,7 +55,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
     RwRenderStateSet(0xc, 1);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 2);
-    FxRenderBegin((intptr_t)curRaster, 0, 1);
+    FxRenderBegin(curRaster, 0, 1);
     RwMatrix_fx* camMat = &cam->parent->modelling;
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
@@ -147,7 +147,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
         if (curRaster != raster) {
             FxRenderEnd();
             curRaster = raster;
-            FxRenderBegin((intptr_t)raster, 0, 1); // inlined in the original
+            FxRenderBegin(raster, 0, 1); // inlined in the original
         }
         unsigned char cr = rv.m_colour[0], cg = rv.m_colour[1], cb = rv.m_colour[2], ca = rv.m_colour[3];
         float h0 = rv.m_sizeY * rv.m_rect[0];
@@ -393,7 +393,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
         dst = gFxBlendModes_9157dc[0];
     }
     RwRenderStateSet(0xb, dst);
-    FxRenderBegin((intptr_t)curRaster, 0, 1);
+    FxRenderBegin(curRaster, 0, 1);
     RwMatrix_fx* camMat = &cam->parent->modelling; // the camera frame's matrix
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
@@ -596,7 +596,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
         if (curRaster != raster) {
             FxRenderEnd();
             curRaster = raster;
-            FxRenderBegin((intptr_t)raster, 0, 1);
+            FxRenderBegin(raster, 0, 1);
         }
         if (rv.m_trailType > 0) {
             rv.m_rect[0] = RwV3dLength(&trail);

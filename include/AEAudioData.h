@@ -1,5 +1,6 @@
 #pragma once
 #include "DataGlobals.h"
+#include "tAudioZoneReverb.h"
 // Shared binary data used by audio. Recovered definitions live in their owner units.
 // Legacy read-only views with unproved extents/ownership remain imports; do not invent array bounds.
 #include <windows.h>
@@ -30,7 +31,7 @@ extern float gListenerMaxForwardOffset;        // 0x91c344
 extern float gListenerMinPlayerDistance;       // 0x91c348
 extern float gListenerRearOffset;              // 0x91c34c
 extern float gAudioDistanceAttenuationTable[]; // 0x91c350
-extern char gAudioZoneReverbTable[];           // 0x91d750
+extern tAudioZoneReverb gAudioZoneReverbTable[]; // 0x91d750
 extern float gCollisionAudioInitScaleBase;     // 0x91d97c
 extern float gCollisionUnitHeaderScaleBase;    // 0x91da0c
 struct tCollisionSurfaceSound {

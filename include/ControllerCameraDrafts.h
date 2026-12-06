@@ -169,7 +169,7 @@ extern CVector gDraft_DAT_00bfcd80;         // 0xbfcd80
 extern CVector gDraft_DAT_00bfcd8c;         // 0xbfcd8c
 extern unsigned int gDraft_DAT_00bfd078;    // 0xbfd078
 extern unsigned int gDraft_DAT_00bfd090;    // 0xbfd090
-extern unsigned int gDraft_DAT_00bfd094;    // 0xbfd094
+extern CEntity* gDraft_DAT_00bfd094[];      // 0xbfd094 entity list, count at 0xbfd090 (the values are CTaskSimpleHoldEntity::m_pEntityToHold)
 extern unsigned int gDraft_DAT_00bfd238;    // 0xbfd238
 extern unsigned int gDraft_DAT_00bfd354;    // 0xbfd354
 extern char gDraft_DAT_00bfd36c;            // 0xbfd36c

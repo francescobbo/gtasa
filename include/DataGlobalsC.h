@@ -52,7 +52,7 @@ extern char g_c4fd30[][0x20]; // 0xc4fd30
 extern class CEntity* g_c50f88[50]; // 0xc50f88 the cutscene objects (CCutsceneObject*)
 extern CVector g_c51090_la; // 0xc51090 (0xc51094 and 0xc51098 are its y and z; 0x483740 copies a vector into it)
 extern int* g_c510c4_5cd; // 0xc510c4 (ints: one count per IPL file)
-extern char* gDirtTextures_c8fb38[16]; // 0xc8fb38
+extern struct RwTexture* gDirtTextures_c8fb38[16]; // 0xc8fb38
 extern D3DLIGHT9 gLight_c8fc10; // 0xc8fc10 (the vehicle pipeline's directional light)
 extern void* gPipeVehicle_c8fc84; // 0xc8fc84 (the vehicle pipeline, CreateEnvMapPipeline's result)
 extern struct CustomSpecMapPipeMaterialDataPool* g_c8fc90_5f; // 0xc8fc90 (the spec map material pool, 0x5f5b90)
@@ -103,6 +103,7 @@ extern unsigned char g_cbd000[]; // 0xcbd000
 extern float gWaterBlend_cbef20[2]; // 0xcbef20
 extern unsigned int gWaterWaveStart_721; // 0xcbef34
 struct RwTexture;
+struct RpLight;
 extern RwTexture* g_cbef3c; // 0xcbef3c (the "waterclear256" texture, WaterLevel.cpp)
 extern void* gSeabedRaster_cbef40; // 0xcbef40
 extern RwTexture* g_cbef44; // 0xcbef44 (the "seabd32" texture)
@@ -126,7 +127,7 @@ extern char gFontBuffer_cd1c58[0x1cc]; // 0xcd1c58
 extern unsigned char gFontCentre_cd2051[2]; // 0xcd2051 (two flags: +0 and +1, see unit_734240.cpp)
 extern unsigned char gFont_cd2073[2]; // 0xcd2073
 extern float gF_cdb008; // 0xcdb008
-extern int g_cdb1e0; // 0xcdb1e0
+extern struct RwRaster* g_cdb1e0; // 0xcdb1e0 (the camera raster, RwRasterCreate in 0x743a50)
 extern char g_cdb1e8; // 0xcdb1e8
 extern unsigned char g_cdb201_d; // 0xcdb201
 extern void* gTex_cdb308; // 0xcdb308
@@ -147,8 +148,8 @@ extern int gUnderWaterFlags_75d; // 0xd13774
 extern float gDirCol_d13c0c[3]; // 0xd13c0c
 extern float gAmbientCol2[3]; // 0xd13c1c
 extern float gAmbientCol[4]; // 0xd13c2c
-extern char* gAmbientLight; // 0xd13c40
-extern char* gDirLight; // 0xd13c44
+extern RpLight* gAmbientLight; // 0xd13c40
+extern RpLight* gDirLight; // 0xd13c44
 extern char* gExtraLights[6]; // 0xd13c48
 extern struct CVector* g_d14058; // 0xd14058 (the camera position: the translation row of the camera frame's matrix)
 extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8

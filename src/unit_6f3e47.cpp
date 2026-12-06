@@ -1486,13 +1486,13 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
     } else {
         m_bProcessingBoat = 0;
     }
-    const float* col = reinterpret_cast<const float*>(((CBike*)param_2)->GetColModel());
-    m_vecBoundingMin.x = col[0];
-    m_vecBoundingMin.y = col[1];
-    m_vecBoundingMin.z = col[2];
-    m_vecBoundingMax.x = col[3];
-    m_vecBoundingMax.y = col[4];
-    m_vecBoundingMax.z = col[5];
+    CColModel* col = ((CBike*)param_2)->GetColModel();
+    m_vecBoundingMin.x = col->m_vecMin.x;
+    m_vecBoundingMin.y = col->m_vecMin.y;
+    m_vecBoundingMin.z = col->m_vecMin.z;
+    m_vecBoundingMax.x = col->m_vecMax.x;
+    m_vecBoundingMax.y = col->m_vecMax.y;
+    m_vecBoundingMax.z = col->m_vecMax.z;
     if (m_bProcessingBoat == 0) {
         if (entity->m_modelIndex == 0x1a1) {
             m_vecBoundingMax.y = m_vecBoundingMax.y * 1.15f;
@@ -1824,10 +1824,10 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector*
 extern float g_94a6c0;                                                                    // 0x94a6c0
 extern float g_94a6bc;                                                                    // 0x94a6bc
 extern float g_94a6c8;                                                                    // 0x94a6c8
-extern char g_94a784[];                                                                  // 0x94a784
-extern char g_94a6f4[];                                                                  // 0x94a6f4
-extern char g_94a760[];                                                                  // 0x94a760
-extern char g_94a73c[];                                                                  // 0x94a73c
+extern float g_94a784[];                                                                  // 0x94a784
+extern float g_94a6f4[];                                                                  // 0x94a6f4
+extern float g_94a760[];                                                                  // 0x94a760
+extern float g_94a73c[];                                                                  // 0x94a73c
 extern float g_94a7c0;                                                                    // 0x94a7c0
 extern float g_cac910;                                                                    // 0xcac910
 extern float g_cac914;                                                                    // 0xcac914
@@ -2013,17 +2013,17 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
                 case 0x1c4:
                 case 0x1ed:
                 case 0x253:
-                    gBranchDraft_94a6f0 = *(float*)(g_94a784 + iVar8);
+                    gBranchDraft_94a6f0 = g_94a784[iVar8 / 4];
                     break;
                 default:
-                    gBranchDraft_94a6f0 = *(float*)(g_94a6f4 + iVar8);
+                    gBranchDraft_94a6f0 = g_94a6f4[iVar8 / 4];
                     break;
                 case 0x1d8:
                 case 0x1d9:
-                    gBranchDraft_94a6f0 = *(float*)(g_94a760 + iVar8);
+                    gBranchDraft_94a6f0 = g_94a760[iVar8 / 4];
                     break;
                 case 0x1e4:
-                    gBranchDraft_94a6f0 = *(float*)(g_94a73c + iVar8);
+                    gBranchDraft_94a6f0 = g_94a73c[iVar8 / 4];
                     break;
             }
             float cur[3] = {c3, c3, c3};

@@ -41,7 +41,7 @@ int Func_60dca0(CPhysical* e, CVector* dir); // 0x60dca0
 class CEntity;
 struct CVector;
 bool Func_60ddc0(float z, CEntity* e, CVector* corners); // 0x60ddc0 e's outline (4 corners) at height z
-int Func_60e980(float, int, int, int);                   // 0x60e980
+CVector* Func_60e980(float, CEntity*, CVector*, float*); // 0x60e980
 
 struct CVector;
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);                                           // 0x583820
@@ -61,12 +61,12 @@ extern int gLineTests;                                                          
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight // 0x8a240c 0.15
 
 int Func_7297f0(C2dEffectAttractor* fx);                           // 0x7297f0 a script effect's index (< 0: none)
-bool Func_4b6cd0(CEntity* entity, char* effect); // 0x4b6cd0 one of the entity's model's effects
+bool Func_4b6cd0(CEntity* entity, C2dEffect* effect); // 0x4b6cd0 one of the entity's model's effects
 // ped joins the attractor of an attractor effect (type 3 at +0xc; a script one or one of e's),
 // unless it is with it already; the list by the effect's attractor type (+0x34; 0 and 1 swapped)
 // 0x60ba50
 CPedAttractor* CPedAttractorManager::RegisterPedWithAttractor(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4) {
-    if (Func_7297f0(fx) < 0 && !Func_4b6cd0(e, (char*)fx))
+    if (Func_7297f0(fx) < 0 && !Func_4b6cd0(e, (C2dEffect*)fx))
         return 0;
     if (Func_608060(ped, fx, e))
         return 0;
@@ -169,12 +169,12 @@ int Func_60bdd0(int a0, int a1) {
 
 // copies a frame (and its atomics, 0x60bdd0) under parent, then its children likewise
 // 0x60be10
-void* Func_60be10(char* frame, void* parent) {
+void* Func_60be10(RwFrame* frame, void* parent) {
     void* f = RwFrameCreate();
     RwFrameAddChild((RwFrame *)parent, (RwFrame *)f);
-    RwFrameTransform((RwFrame *)f, (const RwMatrix *)(frame + 0x10), (RwOpCombineType)0);
-    RwFrameForAllObjects((RwFrame *)((intptr_t)frame), (RwObjectCallBack)((intptr_t)Func_60bdd0), (void *)((intptr_t)f));
-    RwFrameForAllChildren((RwFrame *)((intptr_t)frame), (RwFrameCallBack)((intptr_t)Func_60be10), (void *)((intptr_t)f));
+    RwFrameTransform((RwFrame *)f, &frame->modelling, (RwOpCombineType)0);
+    RwFrameForAllObjects(frame, (RwObjectCallBack)((intptr_t)Func_60bdd0), (void *)((intptr_t)f));
+    RwFrameForAllChildren(frame, (RwFrameCallBack)((intptr_t)Func_60be10), (void *)((intptr_t)f));
     return f;
 }
 
@@ -1005,7 +1005,7 @@ bool Func_60ddc0(float z, CEntity* e, CVector* corners) {
     return true;
 }
 
-bool TestLineOfSightColModel(const float* line, const CMatrix* m, const char* cm, char seeThrough, char shootThrough); // 0x415e40
+bool TestLineOfSightColModel(const float* line, const CMatrix* m, const CColModel* cm, char seeThrough, char shootThrough); // 0x415e40
 
 // 0x60e940
 void Func_60e940(float z, CEntity* e, CVector* normals, float* dists) {
@@ -1023,7 +1023,7 @@ bool Func_60ed80(CVector* a, CVector* b, CEntity* e) {
         e->m_placement.UpdateMatrix(e->m_matrix);
     }
     CMatrix* matrix = e->m_matrix;
-    return !TestLineOfSightColModel(&line.start.x, matrix, ((const char*)col), 0, 0);
+    return !TestLineOfSightColModel(&line.start.x, matrix, col, 0, 0);
 }
 
 // 0x60edf0
@@ -1189,7 +1189,7 @@ CPed* Func_60f450(CVector* p) {
 int Func_60f510(CPed* a0, CPhysical* p1) { return Func_60dca0((CPhysical*)a0, &p1->m_vecMoveSpeed); }
 
 // 0x60f530
-bool Func_60f530(float a0, CVehicle* a1, int a2) { return Func_60ddc0(a0, (CEntity*)a1, (CVector*)a2); }
+bool Func_60f530(float a0, CVehicle* a1, CVector* a2) { return Func_60ddc0(a0, (CEntity*)a1, a2); }
 
 // edge normals and plane distances of e's outline at height z
 // 0x60f550
@@ -1200,7 +1200,7 @@ void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists)
 }
 
 // 0x60f590
-CVector* Func_60f590(float a0, CEntity* a1, int a2, int a3) { return (CVector*)Func_60e980(a0, ((intptr_t)a1), a2, a3); }
+CVector* Func_60f590(float a0, CEntity* a1, CVector* a2, float* a3) { return Func_60e980(a0, a1, a2, a3); }
 
 // the normal of e's outline edge 1 or 3 that ped is on the outer side of (else the nearer one)
 // 0x60f5f0
@@ -1385,9 +1385,9 @@ void GetAttachedEntitySideDirections_67e(CPhysical* entity, CVector* directions)
 }
 
 // 0x60e980
-int Func_60e980(float z, int entity, int normals, int offsets) {
+CVector* Func_60e980(float z, CEntity* entity, CVector* normals, float* offsets) {
     CVector corners[4];
-    Func_60ddc0(z, reinterpret_cast<CEntity*>(entity), corners);
+    Func_60ddc0(z, entity, corners);
     CVector centre = {0.0f, 0.0f, z};
     for (int i = 0; i < 4; ++i) {
         centre.x += corners[i].x;
@@ -1395,8 +1395,7 @@ int Func_60e980(float z, int entity, int normals, int offsets) {
     }
     centre.x *= 0.25f;
     centre.y *= 0.25f;
-    return reinterpret_cast<intptr_t>(Func_60d500(corners, &centre, reinterpret_cast<CVector*>(normals),
-                                                  reinterpret_cast<float*>(offsets)));
+    return Func_60d500(corners, &centre, normals, offsets);
 }
 
 // Closest point on the outline, using corners if none of the edge projections fall on an edge.
@@ -1451,8 +1450,7 @@ bool NearestObjectOutlinePoint(const CVector* point, CEntity* entity, CVector* c
 int FindObjectOutlineSide(const CVector* point, CEntity* entity) {
     CVector normals[4];
     float offsets[4];
-    Func_60e980(point->z, reinterpret_cast<intptr_t>(entity), reinterpret_cast<intptr_t>(normals),
-                reinterpret_cast<intptr_t>(offsets));
+    Func_60e980(point->z, entity, normals, offsets);
     return Func_60d200(point, normals, offsets);
 }
 
@@ -1469,7 +1467,7 @@ int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity) {
     const CVector* point = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector normals[4];
     float offsets[4];
-    Func_60e980(point->z, (intptr_t)entity, (intptr_t)normals, (intptr_t)offsets);
+    Func_60e980(point->z, entity, normals, offsets);
     return Func_60d200(point, normals, offsets);
 }
 
@@ -1532,8 +1530,7 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
             return 0;
     CVector sectors[4];
     float sectorOffsets[4];
-    Func_60e980(z, reinterpret_cast<intptr_t>(obstacle), reinterpret_cast<intptr_t>(sectors),
-                reinterpret_cast<intptr_t>(sectorOffsets));
+    Func_60e980(z, obstacle, sectors, sectorOffsets);
     if (Func_60d200(from, sectors, sectorOffsets) == Func_60d200(to, sectors, sectorOffsets))
         return 0;
     Func_60ddc0(z, obstacle, corners);
@@ -1628,11 +1625,9 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
     for (int i = 1; i < counts[selected]; ++i)
         route->points[route->count++] = paths[selected][i];
     if (route->count > 1) {
-        Func_60e980(from->z, reinterpret_cast<intptr_t>(obstacle), reinterpret_cast<intptr_t>(sectors),
-                    reinterpret_cast<intptr_t>(sectorOffsets));
+        Func_60e980(from->z, obstacle, sectors, sectorOffsets);
         int startSector = Func_60d200(from, sectors, sectorOffsets);
-        Func_60e980(route->points[1].z, reinterpret_cast<intptr_t>(obstacle), reinterpret_cast<intptr_t>(sectors),
-                    reinterpret_cast<intptr_t>(sectorOffsets));
+        Func_60e980(route->points[1].z, obstacle, sectors, sectorOffsets);
         if (startSector == Func_60d200(&route->points[1], sectors, sectorOffsets)) {
             for (int i = 1; i < route->count; ++i)
                 route->points[i - 1] = route->points[i];

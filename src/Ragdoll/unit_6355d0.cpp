@@ -8,6 +8,7 @@
 #include <new>
 #include "List_4b0300.h"
 #include "IKBone.h"
+#include "AnimBlendClumpData.h"
 #include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Task.h"
@@ -148,14 +149,14 @@ void CIkMgr::Func_635ea0() {
 void IKChain_c::Func_635990(float f) { this->m_Blend = f; }
 
 // 0x635a20
-void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
+void IKChain_c::Func_635a20(int boneId, CVector v, int endId, CAnimBlendFrameData* skin) {
     this->m_BonesCount = 0;
     void* h = GetAnimHierarchyFromSkinClump(this->m_Ped->m_rwObject);
     int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, endId);
     this->m_PivotBoneMatrix = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx;
     this->m_PivotBone = (short)endId;
     CIKBone* tmp[33];
-    CAnimBlendFrameData* frames = (CAnimBlendFrameData*)skin; // the clump's frame records (0x18 bytes each)
+    CAnimBlendFrameData* frames = skin; // the clump's frame records (0x18 bytes each)
     int id = boneId;
     while (id != endId) {
         CIKBone* b = gBonePool.Func_635070();
@@ -279,13 +280,13 @@ bool IKChain_c::Func_636130(int a1, int a2, CPed* a3, int a4, CVector v1, int a6
     CPed* ped = a3;
     this->m_Ped = ped;
     RwObject* clump = ped->m_rwObject;
-    char* skin = *(char**)(*(char**)(gPluginAnim + (char*)clump) + 0x10);
-    if ((*skin & 0x20) || !(*skin & 0x80) || !(ped->field_474 & 0x20000000))
+    CAnimBlendFrameData* skin = (*(CAnimBlendClumpData**)(gPluginAnim + (char*)clump))->frames;
+    if ((skin->flags & 0x20) || !(skin->flags & 0x80) || !(ped->field_474 & 0x20000000))
         return false;
     void* h = GetAnimHierarchyFromSkinClump(((void*)clump));
     int k = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, a4);
-    float* off = (float*)(*(char**)(skin + k * 24 + 0x10) + 0x10);
-    if (off[0] == 0.0f && off[1] == 0.0f && off[2] == 0.0f)
+    CVector* off = &((RwFrame*)skin[k].frame)->modelling.right;
+    if (off->x == 0.0f && off->y == 0.0f && off->z == 0.0f)
         return false;
     this->m_Ped->RegisterReference((CEntity**)&m_Ped);
     m_Bones = 0;
@@ -523,66 +524,69 @@ void IKChain_c::UpdateOffset(int boneId, CVector offset) {
 void IKChain_c::GetLimits(int param_2, int param_3, float* param_4, float* param_5) {
     int iVar1;
     CIKBone** piVar2;
+    CIKBone* bone;
 
     iVar1 = 0;
     if (0 < m_BonesCount) {
         piVar2 = m_Bones;
         do {
             if ((*piVar2)->field_8 == param_2) {
-                iVar1 = (intptr_t)m_Bones[iVar1];
+                bone = m_Bones[iVar1];
                 goto LAB_00636348;
             }
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 1;
         } while (iVar1 < m_BonesCount);
     }
-    iVar1 = 0;
+    bone = 0;
 LAB_00636348:
-    ((CIKBone*)iVar1)->Func_6348b0(param_3, param_4, param_5);
+    bone->Func_6348b0(param_3, param_4, param_5);
 }
 
 // 0x636370
 void IKChain_c::SetLimits(int param_2, int param_3, float param_4, float param_5) {
     int iVar1;
     CIKBone** piVar2;
+    CIKBone* bone;
 
     iVar1 = 0;
     if (0 < m_BonesCount) {
         piVar2 = m_Bones;
         do {
             if ((*piVar2)->field_8 == param_2) {
-                iVar1 = (intptr_t)m_Bones[iVar1];
+                bone = m_Bones[iVar1];
                 goto LAB_00636398;
             }
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 1;
         } while (iVar1 < m_BonesCount);
     }
-    iVar1 = 0;
+    bone = 0;
 LAB_00636398:
-    ((CIKBone*)iVar1)->Func_634910(param_3, param_4, param_5);
+    bone->Func_634910(param_3, param_4, param_5);
 }
 
 // 0x636410
 void IKChain_c::SetBoneSpeed(int param_2, float param_3) {
     int iVar1;
     CIKBone** piVar2;
+    CIKBone* bone;
 
     iVar1 = 0;
     if (0 < m_BonesCount) {
         piVar2 = m_Bones;
         do {
             if ((*piVar2)->field_8 == param_2) {
-                iVar1 = (intptr_t)m_Bones[iVar1];
+                bone = m_Bones[iVar1];
                 goto LAB_00636438;
             }
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 1;
         } while (iVar1 < m_BonesCount);
     }
-    iVar1 = 0;
+    bone = 0;
 LAB_00636438:
-    ((CIKBone*)iVar1)->Func_634980(param_3);
+    bone->Func_634980(param_3);
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);

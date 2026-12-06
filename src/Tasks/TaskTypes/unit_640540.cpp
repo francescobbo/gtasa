@@ -548,7 +548,7 @@ CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed* target, int
 // 0x6411a0
 bool CTaskComplexKillPedOnFootArmed::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio == 1) {
-        if (e && e->GetEventType() == 0x1f && *(CEntity**)((char*)e + 0x14) == m_target)
+        if (e && e->GetEventType() == 0x1f && ((CEventGunAimedAt*)e)->m_AimedBy == m_target)
             return false;
     } else if (prio != 2) {
         return false;
@@ -1688,7 +1688,7 @@ bool CTaskSimpleStealthKill::MakeAbortable(CPed* ped, int prio, CEvent* e) {
         field_14 = 1;
         return true;
     }
-    if (prio == 1 && !m_bKeepTargetAlive && m_anim && m_anim->animId == 0x15e && e && e->GetEventType() == 9 && *(CEntity**)((char*)e + 0x14) == m_target) {
+    if (prio == 1 && !m_bKeepTargetAlive && m_anim && m_anim->animId == 0x15e && e && e->GetEventType() == 9 && ((CEventDamage*)e)->m_pSourceEntity == m_target) {
         field_14 = 1;
         m_anim->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
         m_anim = 0;

@@ -882,10 +882,9 @@ void CBike::ProcessControl() {
     // Naming this global here preserves the x87 operand order in the wheelie update.
     if (!(flags & 2) && !(bikeFlags & 0x18)) {
         // matching only: one float pointer walks both handling structs (typed locals cost 33+ operand orders)
-        float* h = (float*)handling;
-        m_centreOfMass = h[0x14 / 4];
-        m_centreOfMassY = h[0x18 / 4];
-        h = m_bikeHandling;
+        m_centreOfMass = handling->m_vecCentreOfMass.x;
+        m_centreOfMassY = handling->m_vecCentreOfMass.y;
+        float* h = m_bikeHandling;
         m_centreOfMassZ = h[0x28 / 4];
     } else {
         float rightDelta;
@@ -1217,7 +1216,7 @@ void CBike::ProcessControl() {
         float grip;
         grip = 0.0f; // matching only: first reference here gives grip its original key (operand order at 0x6e9be7)
         float forwardSpeed = DotProductInline(*reinterpret_cast<const CVector*>(m_moveSpeed), m_matrix->up);
-        drive = ((CTransmission*)((char*)m_handlingData + 0x2c))->CalcDriveAcceleration(&m_gasPedal, &m_currentGear, &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheat);
+        drive = handling->m_transmissionData.CalcDriveAcceleration(&m_gasPedal, &m_currentGear, &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheat);
         drive /= m_fVelocityFrequency;
         const float& kq22 = m_turnMass; // matching only: dead reference, shifts the compiler's symbol keys
         // matching only: redundant parentheses here and in the ground-normal sums below (operand order at 0x6e91e8, 0x6e9261)
@@ -2215,12 +2214,12 @@ void CBike::SetModelIndex(int param_2) {
 
 // 0x6e4f10
 bool CBike::SetUpWheelColModel(CColModel* colModel) {
-    unsigned int* param_2 = (unsigned int*)colModel;
+    CColModel* param_2 = colModel;
     int param_1 = (intptr_t)this;
     CVehicleModelInfo* iVar1;
     RwFrame* iVar2;
     CColData* puVar3;
-    unsigned int* puVar4;
+    CColModel* puVar4;
     int iVar5;
     unsigned int* puVar6;
     unsigned int* puVar7;
@@ -2236,19 +2235,19 @@ bool CBike::SetUpWheelColModel(CColModel* colModel) {
     RwFrame* local_8;
 
     local_8 = this->m_aBikeNodes[1];
-    local_c = (CColData*)param_2[0xb];
+    local_c = param_2->m_pColData;
     iVar1 = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
-    puVar4 = (unsigned int*)GetColModel();
-    param_2[6] = puVar4[6];
-    param_2[7] = puVar4[7];
-    param_2[8] = puVar4[8];
-    param_2[9] = puVar4[9];
-    *param_2 = *puVar4;
-    param_2[1] = puVar4[1];
-    param_2[2] = puVar4[2];
-    param_2[3] = puVar4[3];
-    param_2[4] = puVar4[4];
-    param_2[5] = puVar4[5];
+    puVar4 = GetColModel();
+    param_2->m_boundSphereCenter.x = puVar4->m_boundSphereCenter.x;
+    param_2->m_boundSphereCenter.y = puVar4->m_boundSphereCenter.y;
+    param_2->m_boundSphereCenter.z = puVar4->m_boundSphereCenter.z;
+    param_2->m_boundSphereRadius = puVar4->m_boundSphereRadius;
+    param_2->m_vecMin.x = puVar4->m_vecMin.x;
+    param_2->m_vecMin.y = puVar4->m_vecMin.y;
+    param_2->m_vecMin.z = puVar4->m_vecMin.z;
+    param_2->m_vecMax.x = puVar4->m_vecMax.x;
+    param_2->m_vecMax.y = puVar4->m_vecMax.y;
+    param_2->m_vecMax.z = puVar4->m_vecMax.z;
     iVar2 = this->m_aBikeNodes[4];
     puVar6 = (unsigned int*)&iVar2->modelling;
     puVar7 = local_5c;

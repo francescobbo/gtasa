@@ -1040,9 +1040,9 @@ short __fastcall CanWePlayScriptedSpeech(CAEPedSpeechAudioEntity* self) {
 // 0x4ef8c0
 int CAEPedSpeechAudioEntity::GetNumSlotsPlayingContext(short s) {
     int n = 0;
-    char* p = ((char*)gSpeechSlots) + 0x14; // sic: 0x4ef8c0 matches only with the walking byte pointer (typed slot walk: 81%)
-    for (int i = 5; i != 0; i--, p += 0x1c)
-        if (*(short*)(p - 0x14) != 0 && *(short*)p == s)
+    CAEPedSpeechSlot* p = gSpeechSlots;
+    for (int i = 5; i != 0; i--, p++)
+        if (p->Status != 0 && p->GlobalContext == s)
             n++;
     return n;
 }

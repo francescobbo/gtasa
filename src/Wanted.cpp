@@ -344,7 +344,7 @@ void CWanted::UpdateCrimesQ() {
         if (!type)
             continue;
         if (gTimeMs > r->startTime + 500 && !r->reported) {
-            ReportCrimeNow(type, r->pos, (char)r->flag2);
+            ReportCrimeNow(type, &r->pos, (char)r->flag2);
             r->reported = 1;
         }
         if (gTimeMs > r->startTime + 10000)
@@ -766,9 +766,9 @@ int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned 
     recs[i].type = a2;
     recs[i].key1 = (intptr_t)a3;
     recs[i].startTime = gTimeMs;
-    recs[i].pos[0] = pos->x;
-    recs[i].pos[1] = pos->y;
-    recs[i].pos[2] = pos->z;
+    recs[i].pos.x = pos->x;
+    recs[i].pos.y = pos->y;
+    recs[i].pos.z = pos->z;
     recs[i].reported = a5;
     recs[i].flag2 = a6;
     return 0;
@@ -778,7 +778,7 @@ int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned 
 // 0 or below or while 0x446950) times the crime's weight (a third when seenOnly), at least to +0x4; the
 // level is recomputed (0x57adf0) and a level rise is reported to the police scanner (+0x21c)
 // 0x57b240
-void CWanted::ReportCrimeNow(int crime_, float* pos, int seenOnly) {
+void CWanted::ReportCrimeNow(int crime_, CVector* pos, int seenOnly) {
     unsigned int crime = crime_;
     int oldLevel = m_WantedLevel;
     if (gBranchDraft_9e0c99)
@@ -828,7 +828,7 @@ clamp:
     // and dtor, so it stays a raw offset; the first pass had +0x87 here, the original passes this + 0x21c, 0x57b396)
     CWanted* w = this;
     if (m_WantedLevel > oldLevel)
-        (&w->m_policeScanner)->AddAudioEvent_4f2460(0xa4, crime, (CVector*)pos);
+        (&w->m_policeScanner)->AddAudioEvent_4f2460(0xa4, crime, pos);
 }
 
 // 0x57b540
@@ -839,7 +839,7 @@ void CWanted::Func_57b540(int param_2, CVector* param_3, CPed* param_4, unsigned
 
     uVar1 = AddCrimeToQ((int)(param_2), param_4, param_3, (char)('\x01'), (unsigned char)((unsigned char)param_5));
     if ((char)uVar1 == '\0') {
-        ReportCrimeNow((unsigned int)param_2, (float*)param_3, (int)param_5);
+        ReportCrimeNow((unsigned int)param_2, param_3, (int)param_5);
     }
     return;
 }

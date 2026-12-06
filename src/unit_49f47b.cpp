@@ -390,9 +390,9 @@ int Func_4a0900(int a0) { return (int)(intptr_t)gShopTypeNames_9151f0[a0]; }
 int CFx::Func_4a0930(int a0) { return field_5c + (a0 << 5) + 180; }
 
 // 0x4a0960
-int Func_4a0960(int a0) {
+int Func_4a0960(const char* a0) {
     for (int i = 0; i < 11; i++) {
-        if (!_stricmp((const char*)a0, gShopTypeNames_9151f0[i])) {
+        if (!_stricmp(a0, gShopTypeNames_9151f0[i])) {
             return i;
         }
     }
@@ -634,7 +634,7 @@ void AddSignedStatDelta(int stat, float value); // 0x573ee0
 void SuspendCounter();                          // 0x57a7e0
 void ResumeCounter();                           // 0x57a810
 int Func_4a09a0(int key);                       // 0x4a09a0
-int Func_4a09d0(unsigned int tok, int n);       // 0x4a09d0
+int Func_4a09d0(const char* tok, int n);        // 0x4a09d0
 void Func_4a1ef0(int a, int b);                 // 0x4a1ef0
 void Func_4a1f60(int a, char b);                // 0x4a1f60
 void Func_4a1850_lb8(const char* name);         // 0x4a1850
@@ -673,7 +673,7 @@ void Func_4a1b80(char* name) {
             strcpy(buf, strtok(NULL, " \t"));
             Func_4a1850_lb8(buf);
         } else if (!strcmp(tok, "item")) {
-            unsigned int id = Func_4a09d0((uintptr_t)strtok(NULL, " \t"), (int)gNextDraft_b12010);
+            unsigned int id = Func_4a09d0(strtok(NULL, " \t"), (int)gNextDraft_b12010);
             if (gNextDraft_b12010 == 1 && !Func_4a0f90((int)id, FindPlayerVehicle(-1, false)))
                 continue;
             g_b11b60[g_b12038++] = id;
@@ -1098,14 +1098,14 @@ void SetupBreakableGlass(CEntity* e) {
 int Func_4a3220() { return (int)((float)(unsigned)g_b1258c / (float)(unsigned)gPreRenderCount * 100.0); }
 
 extern int gTagMaterialColour_b12590;               // 0xb12590
-void SetAtomicFlags(char* atomic, short flags); // 0x766a20
+void SetAtomicFlags(RpAtomic* atomic, short flags); // 0x766a20
 // graffiti tag atomic: first material colour from the tag state, geometry flag 0x40 (modulate colour)
 // 0x4a3290
 void SetupTagAtomic(RpAtomic* atomic) {
     RpGeometry* geo = atomic->geometry;
     geo->matList.materials[1]->pipeline = (void*)(intptr_t)gTagMaterialColour_b12590; // sic: the colour goes into the +8 slot (RW: pipeline)
     geo->flags |= 0x40;
-    SetAtomicFlags(((char*)atomic), 0);
+    SetAtomicFlags(atomic, 0);
 }
 
 // 0x4a32c0
@@ -2159,12 +2159,12 @@ void CFx::Func_4a7bb0() {
 // 0x4a7be0
 float Func_4a7be0(float a0) { return sqrt(a0); }
 
-extern int g_b12644;                 // 0xb12644 the raster of the current batch (0: no uvs)
+extern void* g_b12644;               // 0xb12644 the raster of the current batch (0: no uvs)
 typedef int (*RwRenderState_4a7)(int state, void* value);
 // starts a batch of im3d triangles in the buffer at 0xcef2a8 with that texture raster
 // 0x4a7cb0
-void FxRenderBegin(int old, int a1, int a2) {
-    int raster = old; // sic: the original passes the address of the argument for the read-back
+void FxRenderBegin(void* old, int a1, int a2) {
+    void* raster = old; // sic: the original passes the address of the argument for the read-back
     g_b12648 = a1;
     g_b1263c = 0;
     g_b12638 = 0;
@@ -2173,7 +2173,7 @@ void FxRenderBegin(int old, int a1, int a2) {
     g_b1264c = gTempVerts;
     ((RwRenderState_4a7)gRwEngineInstance->dOpenDevice.fpRenderStateGet)(1, &old);
     if (old != raster)
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)raster);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, raster);
 }
 
 // one vertex: position, colour 0xaarrggbb at +0x18 (uv at +0x1c, written by the caller below)
@@ -2380,21 +2380,21 @@ void Func_4a0910(int param_1) {
 }
 
 // 0x4a09d0
-int Func_4a09d0(unsigned int param_1, int param_2) {
+int Func_4a09d0(const char* param_1, int param_2) {
     int iVar1;
 
     if (((param_2 != 4) && (param_2 != 6)) && (param_2 != 5)) {
         if (param_2 == 9) {
-            iVar1 = FindWeaponType((char*)(param_1));
+            iVar1 = FindWeaponType(param_1);
             return iVar1;
         }
         if (param_2 != 2) {
             param_2 = -1;
-            GetModelInfoByName((unsigned int)(param_1), (int*)(&param_2));
+            GetModelInfoByName((unsigned int)(intptr_t)(param_1), (int*)(&param_2));
         }
         return param_2;
     }
-    iVar1 = HashKeyUpper((unsigned char*)(param_1));
+    iVar1 = HashKeyUpper(param_1);
     return iVar1;
 }
 
@@ -3196,7 +3196,7 @@ void Func_4a1850_lb8(const char* name) {
         if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
             break;
         char* tok = strtok(l, g_8a3de8);
-        int key = Func_4a09d0((uintptr_t)tok, (int)gNextDraft_b12010);
+        int key = Func_4a09d0(tok, (int)gNextDraft_b12010);
         int cnt = g_b12014_4a2;
         int* row = &g_b0ff38_ent[cnt * 6];
         row[0] = key;

@@ -3,7 +3,12 @@
 // CCamera::Func_51aaf0 (0x51aaf0) and scaled by CCamera::Func_51a9c0 (0x51a9c0), both called through a
 // CCamera pointer to 0xbfd238. Field offsets and types from those two functions' stores; names not proved.
 struct CCamSettings {
-    char pad_0[0x18];       // +0x0
+    float field_0;          // +0x0 float by use in 0x527df0 (draft)
+    float field_4;          // +0x4 float by use in 0x527df0 (draft)
+    float field_8;          // +0x8 float by use in 0x527df0 (draft)
+    float field_c;          // +0xc float by use in 0x527df0 (draft)
+    float field_10;         // +0x10 float by use in 0x527df0 (draft)
+    float field_14;         // +0x14 float by use in 0x527df0 (draft)
     float field_18;         // +0x18
     float field_1c;         // +0x1c
     float field_20;         // +0x20
@@ -18,7 +23,9 @@ struct CCamSettings {
     char pad_41[3];         // +0x41
     int field_44;           // +0x44
     int field_48;           // +0x48
-    char pad_4c[0x58 - 0x4c]; // +0x4c
+    float field_4c;         // +0x4c float by use in 0x527df0 (draft)
+    float field_50;         // +0x50 float by use in 0x527df0 (draft)
+    float field_54;         // +0x54 float by use in 0x527df0 (draft)
     int field_58;           // +0x58
     unsigned char field_5c; // +0x5c
     char pad_5d[3];         // +0x5d
@@ -31,9 +38,12 @@ struct CCamSettings {
     float field_78;         // +0x78
     float field_7c;         // +0x7c
     short field_80;         // +0x80
-    char pad_82[6];         // +0x82
+    char pad_82[2];         // +0x82
+    float field_84;         // +0x84 float by use in 0x527df0 (draft)
     unsigned char field_88; // +0x88
-    char pad_89[0x94 - 0x89]; // +0x89
+    char pad_89[3];         // +0x89
+    float field_8c;         // +0x8c float by use in 0x527df0 (draft)
+    int field_90;           // +0x90 int by use in 0x527df0 (draft)
     float field_94;         // +0x94
     int field_98;           // +0x98
 };

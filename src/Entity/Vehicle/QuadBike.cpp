@@ -14,13 +14,11 @@
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
 class CQuadBike;
-void Func_6e5ab0(int, CQuadBike*, int*, int, int);                        // 0x6e5ab0
+void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bikeHandling, int a4); // 0x6e5ab0
 int SetAtomicRenderByFlags(int a0, int a1);                                          // 0x4d1a10 RpClump atomic callback
 void RpClumpForAllAtomics(void* c, int (*cb)(int, int), int data); // 0x77e360
 
 // Draft helpers for raw field access (offsets are the asm's, byte offsets from the object base).
-template <class T>
-T& At(void* base, int off) { return *(T*)((char*)base + off); }
 static inline float AbsF(float x) { return x < 0.0f ? -x : x; }
 typedef unsigned(__thiscall* VSlot114Fn)(void*);           // vtable slot 0x114 (this)
 
@@ -229,7 +227,7 @@ void CQuadBike::Vfunc70() { CAutomobile::Vfunc70(); }
 // 0x7031d0
 void CQuadBike::ProcessDrivingAnims(CPed* a0, int a1) {
     if (!(m_flags & 0x20000)) {
-        Func_6e5ab0(((intptr_t)a0), this, (int*)&m_RideAnimData, (int)(intptr_t)m_BikeHandling, 0);
+        Func_6e5ab0(a0, this, &m_RideAnimData, (float*)m_BikeHandling, 0); // callee's float* is raw (unit_6e3ee0.cpp:1869)
         return;
     }
 }
@@ -367,9 +365,9 @@ bool CQuadBike::Vfunc66(int* flags) {
                         float fVar3 = param_2 * g_c0fd50 * g_8aea70 * this->m_turnMass;
                         CVector force = {fVar3 * frame->right.x, frame->right.y * fVar3,
                                          fVar3 * frame->right.z};
-                        CVector point = {this->m_centreOfMass + At<float>(((void*)frame), probe),
-                                         this->m_centreOfMassY + At<float>(((void*)frame), probe + 4),
-                                         this->m_centreOfMassZ + At<float>(((void*)frame), probe + 8)};
+                        CVector point = {this->m_centreOfMass + (probe == 0x20 ? frame->at : frame->up).x,
+                                         this->m_centreOfMassY + (probe == 0x20 ? frame->at : frame->up).y,
+                                         this->m_centreOfMassZ + (probe == 0x20 ? frame->at : frame->up).z};
                         ApplyTurnForce(force, point);
                     }
                 }

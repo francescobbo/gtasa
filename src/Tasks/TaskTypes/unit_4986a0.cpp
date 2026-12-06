@@ -750,7 +750,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             int r = -1;
             if (GetScriptedTaskStatus(ped, 0x618))
-                r = *(int*)((char*)ped->m_intelligence->m_TaskMgr.primary[3] + 0x10); // the primary task (slot 3), a field of its concrete class (unknown)
+                r = ((CTaskComplexUseSequence*)ped->m_intelligence->m_TaskMgr.primary[3])->field_10; // the 0x618 task (slot 3) is CTaskComplexUseSequence (opcode 0x618 installs it)
             gScriptParams[0].iParam = r;
             StoreParameters(1);
             return 0;

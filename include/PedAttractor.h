@@ -22,7 +22,7 @@ public:
     virtual ~CPedAttractor();                             // 0x609830 (deleting: 0x6098d0)
     virtual bool IsAtHeadOfQueue(CPed* a0);                 // 0x606bb0
     virtual void ComputeAttractPos(int a0, CVector* a1);       // 0x6069e0
-    virtual void ComputeAttractHeading(int a0, int a1);   // 0x606b00
+    virtual void ComputeAttractHeading(int a0, float* a1);   // 0x606b00
     virtual bool BroadcastDeparture(CPed* a0);              // 0x60aee0 the ped leaves the queue (+0x1c); the others move up
     void ComputeAttractTime(int a0, char a1, float* out);        // 0x605af0 *out = a1 ? field_48 : field_44 (+0x44/+0x48/+0x54/+0x58 are the ctor args f44/f48/f54/f58) (gta-reversed, by behaviour)
     float ComputeDeltaPos();                                  // 0x605b20 rand() in [-field_54, field_54] (gta-reversed, by behaviour)

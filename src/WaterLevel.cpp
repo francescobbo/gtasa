@@ -637,7 +637,7 @@ void Func_7218c0(int x, int y, float a, float b, float* out) {
 
 // water level at x, y from the block grid's quads / triangles; outside the grid: level 0, a = 1, b = 0
 // 0x722b90
-void Func_722b90(int a0, int a1, int a2, float a3, float a4) { Func_7218c0(a0, a1, a3, a4, (float*)a2); }
+void Func_722b90(int a0, int a1, float* a2, float a3, float a4) { Func_7218c0(a0, a1, a3, a4, a2); }
 
 // 0x722bc0
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b) {

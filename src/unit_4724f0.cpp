@@ -126,7 +126,7 @@ void ProcessWaitingForScriptBrain() {
             switch (type) {
                 case 0:
                 case 3:
-                    StartBrain_472(type, e, (unsigned char)((CPed*)e)->field_794, *(unsigned*)((char*)e + 0x140)); // sic: reads +0x140 of a ped too (unused by type 0 / 3)
+                    StartBrain_472(type, e, (unsigned char)((CPed*)e)->field_794, ((CObject*)e)->m_objectFlags); // sic: reads +0x140 of a ped too (unused by type 0 / 3)
                     break;
                 case 1:
                 case 4: {

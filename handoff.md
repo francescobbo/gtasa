@@ -1560,3 +1560,44 @@ files (17 removed source files total). No addressed functions disappeared from t
   (sound-manager and frontend initialisation now match). Focused results are unchanged after
   moving the cutscene initialiser into address order. Relocations: 571 OK, 29 unknown CRT/library
   operands across the 198 matching functions; zero mismatches.
+
+## Matches given up for typed source (to win back)
+
+Rule (owner, 2026-12-06): a matched function may lose its match when the only cause is a strict source
+improvement: a raw offset, a byte-pointer walk or a cast became a named field or a real type, with the same
+behaviour. Raw offset forms are not plausible retail source. Each function below matched with the old form
+(see `git log -S` on its address for the form that matched); the typed form is the one to make match.
+
+| Address | Now | File |
+|---|---|---|
+| `0x41e2d0` | 98.4% | `src/Collision/unit_41b0e0.cpp` |
+| `0x43ec60` | 99.1% | `src/unit_43c620.cpp` |
+| `0x44c100` | 20.6% | `src/unit_44a000.cpp` |
+| `0x44c1b0` | 36.4% | `src/unit_44a000.cpp` |
+| `0x450740` | 80.6% | `src/unit_44a000.cpp` |
+| `0x4507a0` | 33.3% | `src/unit_44a000.cpp` |
+| `0x45d000` | 83.3% | `src/unit_458e20.cpp` |
+| `0x45dd00` | 48.0% | `src/unit_458e20.cpp` |
+| `0x46ad60` | 34.4% | `src/unit_46ad39.cpp` |
+| `0x46f930` | 79.7% | `src/Tasks/TaskTypes/unit_46f3a0.cpp` |
+| `0x476180` | 85.7% | `src/unit_4756df.cpp` |
+| `0x479fe0` | 69.1% | `src/Tasks/TaskTypes/TaskSimpleSetCharIgnoreWeaponRangeFlag.cpp` |
+| `0x486570` | 27.5% | `src/Scripts/TheScripts.cpp` |
+| `0x488ea0` | 30.8% | `src/Scripts/TheScripts.cpp` |
+| `0x4d04f0` | 75.2% | `src/unit_4ce300.cpp` |
+| `0x4e0670` | 25.0% | `src/unit_4d9422.cpp` |
+| `0x4e07c0` | 22.2% | `src/unit_4d9422.cpp` |
+| `0x4e08b0` | 63.3% | `src/unit_4d9422.cpp` |
+| `0x4ef8c0` | 81.0% | `src/Audio/Entities/AEPedSpeechAudioEntity.cpp` |
+| `0x549b00` | 92.7% | `src/unit_5483f0.cpp` |
+| `0x5b8490` | 94.4% | `src/Entity/Object/Object.cpp` |
+| `0x5bb430` | 23.9% | `src/Plant/ProcObjectMan.cpp` |
+| `0x5d4ad0` | 60.6% | `src/Audio/AudioInitialise.cpp` |
+| `0x603fc0` | 45.3% | `src/Entity/Ped/Ped.cpp` |
+| `0x6cb810` | 91.6% | `src/unit_6cb669.cpp` |
+| `0x6cb870` | 85.7% | `src/unit_6cb669.cpp` |
+| `0x6cc7a0` | 92.7% | `src/unit_6cb669.cpp` |
+| `0x6cc7e0` | 85.2% | `src/unit_6cb669.cpp` |
+| `0x6e7b10` | 30.4% | `src/unit_6e3ee0.cpp` |
+| `0x763530` | 12.4% | `src/app/app_light.cpp` |
+| `0x76cc60` | 57.7% | `src/unit_768cb0.cpp` |

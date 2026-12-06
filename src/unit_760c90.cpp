@@ -537,7 +537,7 @@ void SetLightsFromTimeCycle() {
             gAmbientCol[2] = gAmbientCol[1] = gAmbientCol[0] = 1.0f;
             gAmbientCol2[2] = gAmbientCol2[1] = gAmbientCol2[0] = 1.0f;
         }
-        RpLightSetColor((RpLight *)gAmbientLight, (const RwRGBAReal *)gAmbientCol);
+        RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gAmbientCol);
     }
     if (gDirLight) {
         float c = (float)(g_c0f744 * 255.0 * 0.00390625);
@@ -545,7 +545,7 @@ void SetLightsFromTimeCycle() {
         gDirCol_d13c0c[0] = c;
         gDirCol_d13c0c[1] = c;
         gDirCol_d13c0c[2] = c;
-        RpLightSetColor((RpLight *)gDirLight, (const RwRGBAReal *)gDirCol_d13c0c);
+        RpLightSetColor(gDirLight, (const RwRGBAReal *)gDirCol_d13c0c);
         CVector dir = gTimeCycVec;
         CVector z;
         z.x = 0.0f;
@@ -570,7 +570,7 @@ void SetLightsFromTimeCycle() {
         m.at.z = -dir.z;
         m.right = up;
         m.up = right;
-        RwFrameTransform(((RpLight*)gDirLight)->object.parent, (const RwMatrix *)(&m), (RwOpCombineType)0);
+        RwFrameTransform(gDirLight->object.parent, (const RwMatrix *)(&m), (RwOpCombineType)0);
     }
 }
 
@@ -595,7 +595,7 @@ IntArrayDraft* Func_760c90(IntArrayDraft* arr, void* stream) {
     gIndex_94d810 = n / 2;
     arr->count = n;
     if (n > 0) {
-        arr->data = (int*)RwMalloc(n * 4, 0);
+        arr->data = (void**)RwMalloc(n * 4, 0);
         if (arr->data == nullptr)
             return nullptr;
         memset(arr->data, 0, n * 4);
@@ -606,7 +606,7 @@ IntArrayDraft* Func_760c90(IntArrayDraft* arr, void* stream) {
         int tmp;
         if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&tmp)) == 0)
             return nullptr;
-        int v = Func_781980(stream);
+        void* v = (void*)Func_781980(stream); // blocker: Func_781980 returns int (declared int in unit_7587d0.cpp too; should be a pointer)
         arr->data[i] = v;
         if (v == 0)
             return nullptr;
@@ -622,7 +622,7 @@ IntArrayDraft* Func_760d60(IntArrayDraft* arr, void* stream) {
             int found = 0;
             if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&found)) == 0)
                 return nullptr;
-            int v = Func_781980(stream);
+            void* v = (void*)Func_781980(stream); // blocker: see Func_760c90
             arr->data[i] = v;
             if (v == 0)
                 return nullptr;
@@ -637,7 +637,7 @@ IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
     if (arr->count != 0) {
         for (int i = 0; i < arr->count; i++) {
             if (arr->data[i] != 0)
-                RpGeometryDestroy((RpGeometry *)(intptr_t)(arr->data[i]));
+                RpGeometryDestroy((RpGeometry *)(arr->data[i]));
         }
         RwFree((void *)((intptr_t)arr->data));
     }
@@ -663,16 +663,16 @@ RpAtomic* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms)
         return nullptr;
     atomic->object.flags = (unsigned char)((unsigned char*)buf)[8];
     if (frames->count != 0)
-        RpAtomicSetFrame(atomic, (RwFrame *)((char*)frames->data[buf[0]]));
+        RpAtomicSetFrame(atomic, (RwFrame *)frames->data[buf[0]]);
     if (geoms->count != 0) {
-        RpAtomicSetGeometry(atomic, (RpGeometry *)((char*)geoms->data[buf[1]]), 0);
+        RpAtomicSetGeometry(atomic, (RpGeometry *)geoms->data[buf[1]], 0);
         return atomic;
     }
     if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&version)) != 0) {
-        int geom = Func_781980(stream);
+        void* geom = (void*)Func_781980(stream); // blocker: see Func_760c90
         if (geom != 0) {
-            RpAtomicSetGeometry(atomic, (RpGeometry *)((char*)geom), 0);
-            RpGeometryDestroy((RpGeometry *)(intptr_t)geom);
+            RpAtomicSetGeometry(atomic, (RpGeometry *)geom, 0);
+            RpGeometryDestroy((RpGeometry *)geom);
             return atomic;
         }
     }
@@ -756,7 +756,7 @@ char Func_761070(void* stream) {
         Func_83bf70(&gMutex_d13798);
         return 0;
     }
-    gValue_d137a0 = *(unsigned*)((char*)stream + 0xc);
+    gValue_d137a0 = ((RwStream *)stream)->memoryPosition;
     return 1;
 }
 

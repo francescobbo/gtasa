@@ -40,10 +40,6 @@ bool Func_6399d0(CTask* t); // 0x6399d0
 static CVector* EntityPos_4cb(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
-static CVector* EntityPos_4cb(char* e) {
-    CMatrix* m = *(CMatrix**)(e + 0x14);
-    return m ? &m->pos : (CVector*)(e + 4);
-}
 // task ctors the responses call (thiscall on the new task's storage); classes in
 // tasks/TaskComplexClasses.h, abstract there
 extern float g_9484c8_4ca, g_9484d0_4ca, g_9484d4, g_8ba798_4ca, g_8ba7bc_4ca;         // 0x9484c8 0x9484d0 0x9484d4 0x8ba798 0x8ba7bc
@@ -65,7 +61,7 @@ static CTask* Task_640c70_4ca(CEntity* other, int time) {
     return t;
 }
 static bool CopFleeCase_4ca(CPed* ped, CEntity* other) {
-    return (ped->field_478 & 0x800) && *(int*)((char*)other + 0x598) == 6;
+    return (ped->field_478 & 0x800) && ((CPed*)other)->m_pedType == 6; // other is a ped (m_pedType, +0x598)
 }
 float RandomFloat(float lo, float hi);                                        // 0x41cc40
 unsigned char BuildObjectDetour(CPed* a, CEntity* b, void* c, void* pts, int d); // 0x611710
@@ -74,10 +70,6 @@ extern float g_8bae10, g_8bae14;                                              //
 extern void* gSayTaskVtbl[];                                                  // 0x8a3a8c
 static CVector* Pos_4c6(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
-}
-static CVector* Pos_4c6(char* e) {
-    CMatrix* m = *(CMatrix**)(e + 0x14);
-    return m ? &m->pos : (CVector*)(e + 4);
 }
 static CTask* Say_4c6() {
     return new CTaskSimpleSay(0x1c, -1);
@@ -94,10 +86,10 @@ static CTask* Task6a3_4c6(CPed* me, CPed* other) {
     return new CTaskComplexFallAndGetUp((int)(intptr_t)x, 0);
 }
 // the 69bc90 task along the points round the other ped (0x611710) of the simplest task (+0xc)
-static CTask* Task69b_4c6(CPed* me, CPed* other, CTask* simplest) {
+static CTask* Task69b_4c6(CPed* me, CPed* other, CTaskSimpleGoTo* simplest) {
     int pts[25];
     pts[0] = 0;
-    BuildObjectDetour(me, (CEntity*)other, (char*)simplest + 0xc, pts, 0);
+    BuildObjectDetour(me, (CEntity*)other, &simplest->m_vecTargetPoint, pts, 0);
     return new CTaskComplexFollowPointRoute(4, pts, 0, g_8bae10, g_8bae14, 0, 1, 1);
 }
 // stats (+0x59c, value +0x2c) decide: true = the 0x6a3e40 response
@@ -204,7 +196,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
         if (os == 1 || os == 0) {
             if (frontal) {
                 if (simplest && Func_6399d0(simplest))
-                    result = Task69b_4c6(me, other, simplest);
+                    result = Task69b_4c6(me, other, (CTaskSimpleGoTo*)simplest);
             } else
                 Look_4c6(me, other);
             m_SayTask = Say_4c6();
@@ -213,7 +205,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
         if (os == 4) {
             if (frontal) {
                 if (Func_6399d0(simplest))
-                    result = Task69b_4c6(me, other, simplest);
+                    result = Task69b_4c6(me, other, (CTaskSimpleGoTo*)simplest);
             } else if (!behind)
                 goto done;
             Look_4c6(me, other);
@@ -657,7 +649,7 @@ extern float gCollisionSlowSpeed_4ca0;       // 0x8b75e0
 extern float g_8badf4;                       // 0x8badf4
 extern float g_8badf8;                       // 0x8badf8
 
-bool Func_60f530(float z, CVehicle* entity, int corners);                                        // 0x60f530
+bool Func_60f530(float z, CVehicle* entity, CVector* corners);                                        // 0x60f530
 void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* distances); // 0x60f550
 void Func_60f5f0(CEntity* ped, CEntity* entity, CVector* direction);                       // 0x60f5f0
 float LimitAngle(float angle);                                                             // 0x54ca40
@@ -698,7 +690,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, 
     CVector normals[4];
     float distances[4];
     CVector escape;
-    Func_60f530(pedPos.z, vehicle, (intptr_t)corners);
+    Func_60f530(pedPos.z, vehicle, corners);
     GetObjectOutlinePlanes(EntityPos_4cb(ped)->z, vehicle, normals, distances);
     Func_60f5f0(pedestrian, vehicle, &escape);
 
@@ -1779,7 +1771,7 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent* ev, CTask* act
                 KeepToLeader_4c7(me, follow, walk, t384, t38b);
             } else if (!follow || !groupTask || rank467) {
                 if (simplest && Func_6399d0(simplest)) {
-                    result = Task69b_4c6(me, other, simplest);
+                    result = Task69b_4c6(me, other, (CTaskSimpleGoTo*)simplest);
                     keep = false;
                 }
             }

@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include "UserTrackVector.h"
+#include "UserTrackEntry.h"
 // User Tracks (global 0xbfaf34): reads "sa-utrax.dat" from the user files folder and opens user tracks
 // with the QuickTime / WMA / WAVE decoders. No RTTI: name inferred from the strings
 // ("sa-utrax.dat", "\User Tracks\") and behaviour. Fields up to +0x1c only.
@@ -27,16 +28,15 @@ public:
     char* ResolveShortcut(const char* path);                                                                                 // 0x4ff520
     int GetDecoder(const char* path);                                                                                        // 0x4ff610
 
-    unsigned char field_0;         // +0x0
-    unsigned char field_1;         // +0x1
-    unsigned char field_2;         // +0x2
-    unsigned char m_bWMAAvailable; // +0x3 CAEWMADecoder library loaded (0x512720)
-    unsigned char m_bQTAvailable;  // +0x4 QuickTime started (0x4f2fb0)
+    // +0x0..+0x4: one flag per decoder id (0..4), indexed by UserTrackEntry::decoder.
+    // [0] was field_0, [1] field_1, [2] field_2, [3] m_bWMAAvailable (CAEWMADecoder library loaded, 0x512720),
+    // [4] m_bQTAvailable (QuickTime started, 0x4f2fb0)
+    unsigned char m_decoderOk[5];
     char pad_5[0x3];
     DWORD m_scanThreadId;   // +0x8 (0x500470 CreateThread)
     void* m_hScanThread;    // +0xc
     int m_scanState;        // +0x10 0 idle, 1 scanning, 2 done, 3 failed (0x5002f0)
-    void* m_pTracks;        // +0x14 sa-utrax.dat, 12-byte entries
+    UserTrackEntry* m_pTracks; // +0x14 sa-utrax.dat, 12-byte entries
     unsigned char field_18; // +0x18 = user tracks loaded
     unsigned char field_19; // +0x19 = user tracks loaded
     short m_nTracks;        // +0x1a

@@ -775,7 +775,7 @@ void Func_76cc60() {
             r->fx = 0;
         }
         int idx = (CCutsceneObject*)obj - gObjectPool->objects;
-        ClearBlip(3, ((unsigned char*)gObjectPool->flags)[idx] + (idx << 8));
+        ClearBlip(3, (gObjectPool->flags[idx].id | (gObjectPool->flags[idx].free << 7)) + (idx << 8)); // the flag byte: counter bits 0-6, free bit 7 (Pool.h PoolFlags)
         WorldRemove(obj);
         if (obj)
             delete obj;
@@ -1667,7 +1667,7 @@ void __fastcall Func_76fb50(CWeapon* self, int, float a2, float a3, float a4, fl
     (void)a5;
     (void)a6;
     (void)a7;
-    (void)(char*)ped;
+    (void)ped;
     (void)(intptr_t)owner460;
 }
 
@@ -2123,8 +2123,8 @@ bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int pie
         CTask* task = intel->GetSimplestActiveTask();
         if (task->GetTaskType() != 0xda) goto L832;
         clump = ped->m_rwObject;
-        assoc = (CAnimBlendAssociation*)FirstAssocWithFlag(((char*)clump), 0x800);
-        anim = CAnimManager::BlendAnimation(((char*)clump), 0,assoc ? 0x27 : 0x24, g_8a251c);
+        assoc = (CAnimBlendAssociation*)FirstAssocWithFlag(clump, 0x800);
+        anim = CAnimManager::BlendAnimation(clump, 0,assoc ? 0x27 : 0x24, g_8a251c);
         if (!anim) goto END;
         anim->SetCurrentTime(0.0f);
         {
@@ -2143,7 +2143,7 @@ L832:
     calc.Func_4bdb30((CEntity*)ped, &evt.response, true);
     {
         CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, 1);
-        if (*(int*)info != 0) {
+        if (info->fireType != 0) {
             if (weapon != 0x36 || !by || (by->m_typeStatus & 7) != 4) goto L98e;
         }
     }
@@ -2157,7 +2157,7 @@ L832:
     if ((unsigned)(type - 0x1c) <= 3) {
         clump = ped->m_rwObject;
         assoc = GetAssociation(clump, type);
-        if (!assoc) assoc = CAnimManager::AddAnimation(((char*)clump), evt.m_nAnimGroup, type);
+        if (!assoc) assoc = CAnimManager::AddAnimation(clump, evt.m_nAnimGroup, type);
         assoc->blendAmount = 0.0f;
         assoc->blendDelta = evt.m_fAnimBlend;
         assoc->speed = evt.m_fAnimSpeed;
@@ -2171,7 +2171,7 @@ L832:
         goto L98e;
     }
     clump = ped->m_rwObject;
-    anim = CAnimManager::BlendAnimation(((char*)clump), evt.m_nAnimGroup, type, evt.m_fAnimBlend);
+    anim = CAnimManager::BlendAnimation(clump, evt.m_nAnimGroup, type, evt.m_fAnimBlend);
     anim->speed = evt.m_fAnimSpeed;
     evt.m_bAnimAdded = 1;
 

@@ -9,7 +9,7 @@ struct CCrimeBeingQd {
     int type;            // +0x0 0 = free slot
     int key1;            // +0x4 (0x57b160 matches records on type and this)
     unsigned startTime;  // +0x8
-    float pos[3];        // +0xc
+    CVector pos;         // +0xc
     unsigned char reported; // +0x18
     unsigned char flag2;    // +0x19
     char pad_1a[2];
@@ -26,7 +26,7 @@ public:
     void UpdateCrimesQ();                                                               // 0x57b8c0 reports and forgets the crime records (gta-reversed, by behaviour)
     void Func_57beb0();                                                               // 0x57beb0 per-frame update
     int AddCrimeToQ(int type, CPed* victim, struct CVector* pos, int seen, unsigned char policeVictim); // 0x57b160 (last arg read as a byte) (gta-reversed, by behaviour)
-    void ReportCrimeNow(int type, float* pos, int seen);                                 // 0x57b240 (gta-reversed, by behaviour)
+    void ReportCrimeNow(int type, struct CVector* pos, int seen);                                // 0x57b240 (gta-reversed, by behaviour)
     void Func_57b540(int type, CVector* pos, CPed* victim, unsigned seen);                  // 0x57b540
     int AreSwatRequired();                                                                // 0x57b0a0 level 4 or flag 8  (from CarCtrl.cpp) (gta-reversed, by behaviour)
     int AreFbiRequired();                                                                // 0x57b0c0 level 5 or flag 0x10  (from CarCtrl.cpp) (gta-reversed, by behaviour)

@@ -6,5 +6,5 @@
 class CProjectile : public CObject {
 public:
     CProjectile(int model);                         // 0x5bb500
-    unsigned int* Func_5bb5b0(unsigned char flags); // 0x5bb5b0 deleting destructor (??_GCProjectile@@UAEPAXI@Z)
+    CProjectile* Func_5bb5b0(unsigned char flags);  // 0x5bb5b0 deleting destructor (??_GCProjectile@@UAEPAXI@Z)
 };

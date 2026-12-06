@@ -45,7 +45,7 @@ struct InteriorGroup_c {
     bool FindClosestInteriorInfo(int kind, float x, float y, float z, float radius, char** outEntry, int* outObj, float* outDist); // 0x5aa430
     int GetPed(int i);                                                                                            // 0x5aa7c0 ids[i]
     CEntity* GetEntity();                                                                                            // 0x5aa800 entity
-    void Func_5aa7d0(int a0);                                                                                          // 0x5aa7d0
+    void Func_5aa7d0(CPed* a0);                                                                                        // 0x5aa7d0
     void Exit();                                                                                                // 0x5aae60
     void CalcIsVisible();                                                                                                // 0x5aadd0
     void Setup();                                                                                                // 0x5aaf50
@@ -53,7 +53,7 @@ struct InteriorGroup_c {
     InteriorGroup_c();  // 0x5adf40 (builds m_pair; was CRec_5adf40)
     ~InteriorGroup_c(); // 0x5adf50
     int GetNumInteriorInfos(int kind);        // 0x5aa2f0 counts the table entries of the given type over the node's records
-    void RemovePed(int id);         // 0x5aaa50 drops id from ids
+    void RemovePed(CPed* id);       // 0x5aaa50 drops id from ids
     __declspec(noinline) void ReferenceAnims();               // 0x5aacd0 requests the anim block of the node's kind
     bool ContainsInteriorType(unsigned int a); // 0x5aae20 a record whose first byte of the box is a
     void SetupOfficePeds();               // 0x5aa820
@@ -81,7 +81,7 @@ struct InteriorGroup_c {
     char m_numPeds;       // +0x36
     char pad_37;
     CPed* m_peds[16];           // +0x38 (Init clears 16 words from +0x38 ...) CPed*
-    int m_pedsToRemove[16];     // +0x78 (... and 16 from +0x78) CPed*
+    CPed* m_pedsToRemove[16];   // +0x78 (... and 16 from +0x78) CPed*
     unsigned char m_pathSetupComplete;  // +0xb8
     unsigned char m_updatePeds;  // +0xb9
     unsigned char m_animBlockReferenced;  // +0xba

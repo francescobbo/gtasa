@@ -9,6 +9,7 @@
 #include "BaseModelInfo.h"
 #include "RwCamera.h"
 #include "RwRaster.h"
+#include "RwStream.h"
 #include "OctTree.h"
 #include "TxdPool.h"
 #include "AnimManager.h"
@@ -401,11 +402,12 @@ extern unsigned char g_8b1f4c[]; // 0x8b1f4c
 extern unsigned char g_8a5f58[]; // 0x8a5f58
 
 // writes the hashes of a and b (0 for a null name) into two fields of rec
-static void SetHashPair_5bc380(CClothes* rec, int offA, int offB, const char* a, const char* b) {
+// dstA, dstB: two name-hash slots of the record (CClothes::field_0 is an int array; +0x28 is field_0[10])
+static void SetHashPair_5bc380(int* dstA, int* dstB, const char* a, const char* b) {
     unsigned ha = a ? HashKeyUpper(a) : 0;
     unsigned hb = b ? HashKeyUpper(b) : 0;
-    *(unsigned*)((char*)rec + offA) = ha;
-    *(unsigned*)((char*)rec + offB) = hb;
+    *dstA = ha;
+    *dstB = hb;
 }
 
 // sets the player's clothes name pair for the part named part (the first two names are "-" = none when
@@ -417,15 +419,15 @@ void Func_5bc380(const char* a, const char* b, const char* part) {
     if (!strcmp(b, "-"))
         b = 0;
     CClothes* rec = gPlayerInfos[0].m_ped->m_playerData->m_pPedClothesDesc;
-    if (!strcmp(part, g_8a2618)) SetHashPair_5bc380(rec, 0x28, 0x0, a, b);
-    if (!strcmp(part, g_8a2670)) SetHashPair_5bc380(rec, 0x30, 0xc, a, b);
-    if (!strcmp(part, (const char*)g_8b1f6c)) SetHashPair_5bc380(rec, 0x34, 0x10, a, b);
-    if (!strcmp(part, g_8a2634)) SetHashPair_5bc380(rec, 0x2c, 0x4, a, b);
-    if (!strcmp(part, "necklace")) SetHashPair_5bc380(rec, 0x5c, 0x14, a, b);
-    if (!strcmp(part, "watch")) SetHashPair_5bc380(rec, 0x60, 0x18, a, b);
-    if (!strcmp(part, "glasses")) SetHashPair_5bc380(rec, 0x64, 0x1c, a, b);
-    if (!strcmp(part, (const char*)g_8b1f4c)) SetHashPair_5bc380(rec, 0x68, 0x20, a, b);
-    if (!strcmp(part, (const char*)g_8a5f58)) SetHashPair_5bc380(rec, 0x6c, 0x24, a, b);
+    if (!strcmp(part, g_8a2618)) SetHashPair_5bc380(&rec->field_0[10], &rec->field_0[0], a, b);
+    if (!strcmp(part, g_8a2670)) SetHashPair_5bc380(&rec->field_0[12], &rec->field_0[3], a, b);
+    if (!strcmp(part, (const char*)g_8b1f6c)) SetHashPair_5bc380(&rec->field_0[13], &rec->field_0[4], a, b);
+    if (!strcmp(part, g_8a2634)) SetHashPair_5bc380(&rec->field_0[11], &rec->field_0[1], a, b);
+    if (!strcmp(part, "necklace")) SetHashPair_5bc380(&rec->field_0[23], &rec->field_0[5], a, b);
+    if (!strcmp(part, "watch")) SetHashPair_5bc380(&rec->field_0[24], &rec->field_0[6], a, b);
+    if (!strcmp(part, "glasses")) SetHashPair_5bc380(&rec->field_0[25], &rec->field_0[7], a, b);
+    if (!strcmp(part, (const char*)g_8b1f4c)) SetHashPair_5bc380(&rec->field_0[26], &rec->field_0[8], a, b);
+    if (!strcmp(part, (const char*)g_8a5f58)) SetHashPair_5bc380(&rec->field_0[27], &rec->field_0[9], a, b);
     Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 
@@ -536,7 +538,7 @@ void Func_77f200(void* clump, void* stream);                                    
 // reloads a clump from the streaming buffer: the old clump's atomics are visited first, then it is destroyed
 // 0x5bcb00
 void* Func_5bcb00(void* clump) {
-    void* p = *(void**)((char*)clump + 4);
+    void* p = ((RpClump*)clump)->object.parent;
     FlushChannels_40f660();
     float vec[3] = {0.0f, 0.0f, 0.0f};
     Func_8256e0(p, vec, 0);
@@ -544,19 +546,19 @@ void* Func_5bcb00(void* clump) {
     RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)((char* (*)(char*, void*))Func_5bcae0), 0);
     RwCameraEndUpdate((gRwCamera));
     unsigned int mem[2] = {(unsigned int)(uintptr_t)gStreamingBuffers[0], (unsigned int)g_95c88c << 12};
-    void* s = RwStreamOpen((RwStreamType)3, (RwStreamAccessType)3, mem);
+    RwStream* s = RwStreamOpen((RwStreamType)3, (RwStreamAccessType)3, mem);
     if (s) {
-        *(int*)((char*)s + 0xc) = 0;
+        s->memoryPosition = 0;
         Func_77f200(clump, s);
-        RwStreamClose((RwStream *)s, mem);
+        RwStreamClose(s, mem);
     }
     RpClumpDestroy((RpClump *)clump);
     void* result = 0;
     s = RwStreamOpen((RwStreamType)3, (RwStreamAccessType)1, mem);
     if (s) {
-        if (RwStreamFindChunk((RwStream *)s, 0x10, 0, 0))
-            result = RpClumpStreamRead((RwStream *)s);
-        RwStreamClose((RwStream *)s, 0);
+        if (RwStreamFindChunk(s, 0x10, 0, 0))
+            result = RpClumpStreamRead(s);
+        RwStreamClose(s, 0);
     }
     return result;
 }
@@ -676,9 +678,9 @@ void Func_5bcf10(int n) {
 
 // atomic callback: data = {name, found}; stops at the atomic whose frame is named name
 // 0x5bcf40
-char* Func_5bcf40(char* atomic, void* dataArg) {
-    char** data = (char**)dataArg;
-    if (!_stricmp(data[0], GetFrameNodeName(*(void**)(atomic + 4)))) {
+RpAtomic* Func_5bcf40(RpAtomic* atomic, void* dataArg) {
+    void** data = (void**)dataArg; // data[0]: the name (char*), data[1]: the found atomic
+    if (!_stricmp((const char*)data[0], GetFrameNodeName(atomic->parent))) {
         data[1] = atomic;
         return 0;
     }
@@ -845,9 +847,9 @@ void Func_5be000(void** out, unsigned* keys, float wNormal, float wFat, float wM
 }
 
 // 0x5be170
-void Func_5be170(int a0, int a1) {
-    operator delete((void*)a0);
-    operator delete((void*)a1);
+void Func_5be170(void* a0, void* a1) {
+    operator delete(a0);
+    operator delete(a1);
 }
 
 // one byte per bone of row i of 0xc4a320: the hierarchy's node index of that id, 0 if missing; stops at 0xffff

@@ -1061,7 +1061,7 @@ void Func_4255a0(CVehicle* veh) {
     }
     for (short i = 0; i < 2; ++i) {
         if (!g_9e0bc4[i]) {
-            g_9e0bc4[i] = (char*)veh;
+            g_9e0bc4[i] = veh;
             gKeptCarTimes_4255[i] = gTimeMs;
             return;
         }
@@ -1074,7 +1074,7 @@ void Func_4255a0(CVehicle* veh) {
             oldest = gKeptCarTimes_4255[i];
         }
     }
-    g_9e0bc4[slot] = (char*)veh;
+    g_9e0bc4[slot] = veh;
     gKeptCarTimes_4255[slot] = gTimeMs;
 }
 
@@ -1082,7 +1082,7 @@ void Func_4255a0(CVehicle* veh) {
 // 0x425660
 char IsKeptCar(CVehicle* v) {
     for (short i = 0; i < 2; i++)
-        if ((intptr_t)g_9e0bc4[i] == (intptr_t)(char*)v)
+        if ((intptr_t)g_9e0bc4[i] == (intptr_t)v)
             return 1;
     return 0;
 }
@@ -1090,9 +1090,9 @@ char IsKeptCar(CVehicle* v) {
 // it is not any more
 // 0x425690
 void RemoveKeptCar(CEntity* v) {
-    char** p = g_9e0bc4;
+    CVehicle** p = g_9e0bc4;
     for (int n = 2; n; n--, p++)
-        if ((intptr_t)*p == (intptr_t)(char*)v)
+        if ((intptr_t)*p == (intptr_t)v)
             *p = 0;
 }
 

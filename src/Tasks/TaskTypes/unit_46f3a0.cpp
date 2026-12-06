@@ -287,17 +287,16 @@ static const float g_8a3718 = 5.0f; // Separate constant at 0x8a3718.
 
 // 0x46f930
 void CBrains::Func_46f930() {
-    // Start at the second short to reproduce the target's addressing.
-    char* e = (char*)&m_aScriptForBrains[0] + 0xe;
-    for (int i = 0; i < 0x46; ++i, e += 0x14) {
-        *(float*)(e - 6) = g_8a3718;
-        *(short*)(e - 0xe) = -1;
-        *(short*)(e - 2) = 0;
-        *(short*)e = 0;
-        *(int*)(e + 2) = 0;
-        e[-12] = (char)0xff;
-        e[-11] = (char)0xff;
-        e[-10] = 1;
+    for (int i = 0; i < 0x46; ++i) {
+        tScriptForBrains* r = &m_aScriptForBrains[i];
+        r->m_ObjectBrainActivationRadius = g_8a3718;
+        r->m_StreamedScriptIndex = -1;
+        r->m_PedModelOrPedGeneratorIndex = 0;
+        r->m_PercentageChance = 0;
+        r->field_10 = 0;
+        r->m_TypeOfBrain = (char)0xff;
+        r->m_ObjectGroupingId = (char)0xff;
+        r->m_IsBrainActive = 1;
     }
 }
 
@@ -713,8 +712,8 @@ void CBrains::StartNewStreamedScriptBrain(unsigned char brain, CEntity* e, bool 
         case 3:
         case 5: {
             CPed* ped = (CPed*)e;
-            int i = (int)((char*)e - ((char*)gPedPool->objects)) / 0x7c4;
-            s->locals[0] = ((unsigned char*)gPedPool->flags)[i] + i * 0x100;
+            int i = ped - gPedPool->objects;
+            s->locals[0] = gPedPool->GetFlagsByte(i) + i * 0x100;
             ped->field_474 |= 0x800000;
             if (r->m_TypeOfBrain == 5)
                 s->locals[1] = (unsigned char)b;
@@ -725,8 +724,8 @@ void CBrains::StartNewStreamedScriptBrain(unsigned char brain, CEntity* e, bool 
         }
         case 1:
         case 4: {
-            int i = (int)((char*)e - ((char*)gObjectPool->objects)) / 0x19c;
-            s->locals[0] = ((unsigned char*)gObjectPool->flags)[i] + i * 0x100;
+            int i = (CCutsceneObject*)e - gObjectPool->objects;
+            s->locals[0] = gObjectPool->GetFlagsByte(i) + i * 0x100;
             ((CObject*)e)->m_objectFlags |= 0x300000;
             return;
         }
@@ -1249,7 +1248,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                 a = *(int*)((char*)o + 0x10);
                 CTask* t = o->GetSubTask();
                 if (t && t->GetTaskType() == 0x113)
-                    b = *(int*)((char*)t + 0x10);
+                    b = ((CTaskComplexUseSequence*)t)->field_10;
             }
             gScriptParams[0].iParam = a;
             gScriptParams[1].iParam = b;
@@ -1359,7 +1358,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x798: { // object (handle): the entity 0x5b62a0 -> its handle as vehicle, ped or object (others -1)
             CollectParameters(1);
-            CEntity* e = (CEntity*)((CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->GetChainHeldEntity();
+            CEntity* e = ((CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->GetChainHeldEntity();
             gScriptParams[0].iParam = gScriptParams[1].iParam = gScriptParams[2].iParam = -1;
             if (e) {
                 switch ((char)e->m_typeStatus & 7) {

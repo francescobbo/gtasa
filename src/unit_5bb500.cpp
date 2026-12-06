@@ -26,12 +26,11 @@ extern void* gDraftVtable_8b1ecc[]; // 0x8b1ecc
 void VtBulkCall_5b9120(int);        // 0x5b9120
 
 // 0x5bb5b0
-unsigned int* CProjectile::Func_5bb5b0(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8b1ecc;
-    ((CObject*)param_1)->CObject::~CObject();
+CProjectile* CProjectile::Func_5bb5b0(unsigned char param_2) {
+    *(void**)this = gDraftVtable_8b1ecc;
+    ((CObject*)this)->CObject::~CObject();
     if ((param_2 & 1) != 0) {
-        VtBulkCall_5b9120((int)((intptr_t)param_1));
+        VtBulkCall_5b9120((int)((intptr_t)this));
     }
-    return param_1;
+    return this;
 }

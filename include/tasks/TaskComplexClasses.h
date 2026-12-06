@@ -2176,7 +2176,7 @@ public:
     bool MakeAbortable(CPed*, int, CEvent*);
     CTask* CreateFirstSubTask(CPed*);
     CTask* ControlSubTask(CPed*);
-    unsigned char field_c; // +0xc flags (bit 0, bit 1; written by Func_6b8f70)
+    unsigned char field_c; // +0xc flags (bit 0, bit 1; written by Func_6b8f70; bit 2 (4): could join a pursuit, read by 0x6bd510 on the subtask)
     char pad_d[0x3];
     CCopPed* m_Pursuer; // +0x10 the cop itself
     CPed* field_14; // +0x14 the ped to arrest (retyped from int: the factory and 0x6b8e00 use it as a pointer)
@@ -3222,11 +3222,11 @@ public:
         if (m_IntInfo)
             m_IntInfo->inUse = false;
     }
-    CTaskInteriorShopKeeper(int, char);
+    CTaskInteriorShopKeeper(struct InteriorGroup_c*, char);
     int GetTaskType();
     char field_c; // +0xc
     char pad_d[0x3];
-    int field_10;  // +0x10
+    struct InteriorGroup_c* field_10;  // +0x10 the group (CreateFirstSubTask calls FindInteriorInfo on it)
     char m_bIsSetup; // +0x14 (gta-reversed, by use)
     char pad_15[0x3];
     InteriorInfo_t* m_IntInfo; // +0x18

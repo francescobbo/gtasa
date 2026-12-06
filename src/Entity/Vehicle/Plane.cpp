@@ -45,7 +45,6 @@ extern float g_8a1fc8;                // 0x8a1fc8
 extern float g_8a3244;                // 0x8a3244
 
 // Byte-offset field access for the decompiled bodies (Ghidra's param_1 offsets).
-static inline int& AtI(CPlane* b, int off) { return *(int*)((char*)b + off); }
 static inline short& AtS(CPlane* b, int off) { return *(short*)((char*)b + off); }
 static inline void CallVirt0(CPlane* self, int off) { (*(void (**)(void*))(*(int*)self + off))(((void*)self)); }
 
@@ -650,7 +649,7 @@ int CountAircraft_7018c0() {
     int n = 0;
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        CVehicle* v = (((unsigned char*)gVehiclePool->flags)[i] & 0x80) ? 0 : (CVehicle*)&gVehiclePool->objects[i];
+        CVehicle* v = (gVehiclePool->GetFlagsByte(i) & 0x80) ? 0 : (CVehicle*)&gVehiclePool->objects[i];
         if (v) {
             int t = v->m_nVehicleSubType;
             if (t == 3 || t == 4)
@@ -693,7 +692,7 @@ void CPlane::Vfunc68() {
     if (s->m_modelIndex != 0x1d0) {
         for (int local_30 = 0xc; local_30 < 0x19; local_30++) {
             int cnt = (&s->m_damageManager)->GetAeroplaneCompStatus(local_30);
-            if (AtI(s, 0x648 + local_30 * 4) == 0 || cnt <= 0)
+            if (s->m_aCarNodes[local_30] == 0 || cnt <= 0)
                 continue;
             int iVar13 = -1;
             for (int i = 0; i < 4; i++) {

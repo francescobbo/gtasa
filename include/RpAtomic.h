@@ -28,5 +28,5 @@ struct RpAtomic {
     void (*renderCallBack)(RpAtomic*); // +0x48 (0x5f68d0 calls it with the atomic)
     unsigned char flags; // +0x4c
     char pad_4d[0x6c - 0x4d];
-    int pipeline; // +0x6c the atomic's pipeline (compared with the pipeline globals by 0x5f1d80, set by 0x5f2c90)
+    struct RxPipeline* pipeline; // +0x6c the atomic's pipeline (RxPipeline*; compared with the pipeline globals by 0x5f1d80, set by 0x5f2c90)
 };

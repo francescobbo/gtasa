@@ -394,7 +394,7 @@ void ScanSteeringVehicles_42f(CPtrNode** list, CVehicle* vehicle, CEntity* ignor
         entity->m_ScanCode = gScanCode;
         CVector centre;
         entity->GetBoundCentre(&centre);
-        if (centre.x > x1 && centre.x < x2 && centre.y > y1 && centre.y < y2 && VehicleObstacleHeight_42f(entity, vehicle) < 8.0 && entity != vehicle && (!((char)vehicle->m_vehicleFlagBytes[3] & 8) || !(((char*)entity)[0x42b] & 8)))
+        if (centre.x > x1 && centre.x < x2 && centre.y > y1 && centre.y < y2 && VehicleObstacleHeight_42f(entity, vehicle) < 8.0 && entity != vehicle && (!((char)vehicle->m_vehicleFlagBytes[3] & 8) || !(((CVehicle*)entity)->m_vehicleFlagBytes[3] & 8)))
             Func_427d40(entity, vehicle, left, right);
     }
 }
@@ -725,7 +725,7 @@ found:
 
 bool ProcessLineSphere(const float* line, const float* sphere, CColPoint* cp, float* minT); // 0x411500
 bool ProcessVerticalLineStoredTri(const float* pos, float z, CVector* out, float* tri);     // 0x4165f0
-bool ProcessVerticalLine_430(CVector* pos, float zMin, CColPoint* cp, char** hit, bool b, bool v, bool p, bool o,
+bool ProcessVerticalLine_430(CVector* pos, float zMin, CColPoint* cp, CEntity** hit, bool b, bool v, bool p, bool o,
                              bool d, bool a9, void* tri); // 0x5807f0
 // the ground height under (x, y) from z: the vehicle's stored triangle, else a vertical line from 1.5 above
 // to 2 below, else from +margin to -margin; a hit records the ground entity (+0x48c, flags 0x40000000 /
@@ -735,17 +735,17 @@ static float GroundHeight_430(CVehicle* v, float x, float y, float z, float marg
     CVector p = {x, y, z + margin};
     if (ProcessVerticalLineStoredTri(&p.x, z - margin, &cp.point, &tri->verts[0].x))
         return cp.point.z;
-    char* ent;
+    CEntity* ent;
     p.z = (float)(z + 1.5);
     if (!ProcessVerticalLine_430(&p, (float)(z - 2.0), &cp, &ent, true, false, false, false, false, false, tri)) {
         p.z = z + margin;
         if (!ProcessVerticalLine_430(&p, z - margin, &cp, &ent, true, false, false, false, false, false, tri))
             return prev;
     }
-    *(char**)((char*)v + 0x48c) = ent;
-    v->m_flags ^= (v->m_flags ^ *(unsigned*)(ent + 0x1c)) & 0x40000000;
+    v->m_pEntityWeAreOn = ent;
+    v->m_flags ^= (v->m_flags ^ ent->m_flags) & 0x40000000;
     v->m_autoPilot.field_51 = 0;
-    v->m_flags = ((*(unsigned*)(ent + 0x1c) ^ v->m_flags) & 0x7fffffff) ^ *(unsigned*)(ent + 0x1c);
+    v->m_flags = ((ent->m_flags ^ v->m_flags) & 0x7fffffff) ^ ent->m_flags;
     return cp.point.z;
 }
 
@@ -1666,7 +1666,7 @@ static void SetPosnInline_434(CBoat* v, float x, float y, float z) {
     }
 }
 // 0x434170
-char* CreateCar(int model, CVector pos, bool missionCleanup) {
+CVehicle* CreateCar(int model, CVector pos, bool missionCleanup) {
     CBoat* v;
     if (IsBoatModel(model)) {
         v = new CBoat(model, 2);
@@ -1689,7 +1689,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
         if (missionCleanup) {
             MissionCleanUp.Add(gVehiclePool->GetRef((CVehiclePoolSlot*)v), 1);
         }
-        return (char*)v;
+        return v;
     }
     v = (CBoat*)CreateVehicleForModel(model, 2); // CVehicle* -> CBoat*: the type-6 slot of the vehicle types is a boat (model type 5 only in the caller)
     if (pos.z <= -100.0)
@@ -1728,7 +1728,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
     int st = v->m_nVehicleSubType;
     if (st != 3 && st != 4 && st != 6)
         v->m_autoPilot.m_nMovementFlags |= 1;
-    return (char*)v;
+    return v;
 }
 
 char Func_6f5300(char* v);         // 0x6f5300
@@ -1757,7 +1757,7 @@ void RemoveCarsIfThePoolGetsFull() {
             continue;
         short k = 0;
         for (;;) {
-            if ((CVehicle*)g_9e0bc4[k] == v)
+            if (g_9e0bc4[k] == v)
                 break;
             if (++k >= 2)
                 break;
@@ -2078,7 +2078,7 @@ void Func_434e70_4367(CVehicle* v);         // 0x434e70
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int b, char addHeight) {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     int i = (CVehiclePoolSlot*)veh - pool->objects;
-    int handle = (i << 8) + (unsigned char)((unsigned char*)pool->flags)[i];
+    int handle = (i << 8) + pool->GetFlagsByte(i);
     if (z <= -100.0)
         z = FindGroundZFor2DCoord(x, y);
     if (addHeight)
@@ -2140,7 +2140,7 @@ static float WrapSteeringAngle_434(float angle) {
 }
 
 static const float* SteeringBounds_428(CEntity* entity) {
-    return (const float*)gModelInfos[entity->m_modelIndex]->m_pColModel;
+    return &gModelInfos[entity->m_modelIndex]->m_pColModel->m_vecMin.x; // the six floats of m_vecMin, m_vecMax
 }
 
 // The time interval in [0, 1] when a moving coordinate is inside one side of the footprint.

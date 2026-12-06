@@ -4,6 +4,8 @@
 #include "RdataConsts.h"
 #include "IkMgr.h"
 #include "Ped.h"
+#include "PlayerPed.h"
+#include "PlayerPedData.h"
 #include "AnimBlendClumpData.h"
 #include "DraftArg.h"
 #include "Camera.h"
@@ -90,7 +92,7 @@ class CTaskAllocator* Func_6171a0(CPedGroup* g, CPed* o, CPed* p, int b);       
 class CTaskAllocator* Func_617280(CPedGroup* g, CPed* o, CPed* p, int b);           // 0x617280
 int RandomRange(int lo, int hi);                                                    // 0x407320 random int in [lo, hi)
 static inline CPedGroup* PlayerGroup_617() {
-    return &gPedGroups[*(int*)(*(char**)((char*)FindPlayerPed(-1) + 0x480) + 0x38)];
+    return &gPedGroups[FindPlayerPed(-1)->m_playerData->m_nPlayerGroup];
 }
 static inline bool InGroup_617(CPedGroup* g, CPed* o) {
     for (int i = 0; i < 7; i++)
@@ -982,18 +984,18 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
 }
 
 // 0x6196d0
-char __stdcall Func_6196d0(int a0, int a1, unsigned a2, int type) {
+char __stdcall Func_6196d0(int a0, int a1, CVector* a2, int type) {
     switch (type) {
         case 0:
         case 1:
-            return Func_6186a0(a0, a1, (CVector*)a2, type);
+            return Func_6186a0(a0, a1, a2, type);
         case 2:
         case 3:
-            return Func_618be0(a0, a1, (CVector*)a2, type);
+            return Func_618be0(a0, a1, a2, type);
         case 5:
-            return Func_619130(a0, a1, (CVector*)a2, 5);
+            return Func_619130(a0, a1, a2, 5);
     }
-    return (char)(a2 >> 24);
+    return (char)((uintptr_t)a2 >> 24);
 }
 
 // 0x619750

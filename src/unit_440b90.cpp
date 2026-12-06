@@ -496,7 +496,7 @@ CEventLeaderEntryExit::CEventLeaderEntryExit(CPed* ped) : CEventAreaCodes(ped) {
 // 0x440c70 target: ??_GCEventLeaderEntryExit@@UAEPAXI@Z
 
 extern unsigned int gGlobalDraft_9e2214;              // 0x9e2214
-extern unsigned int gGlobalDraft_9e2218;              // 0x9e2218
+extern CEntity* gGlobalDraft_9e2218[32];              // 0x9e2218
 void Func_56be00(unsigned int, float, int); // 0x56be00 (the original also pushes a third int, 0x20)
 
 // 0x4410c0
@@ -514,7 +514,7 @@ void CEntryExit::RequestObjectsInFrustum() {
 void Func_441810() {
     while (g_9e22b4 != 0) {
         g_9e22b4 = g_9e22b4 + -1;
-        *(unsigned char*)((&gGlobalDraft_9e2218)[g_9e22b4] + 0x2f) = (unsigned char)gGlobalDraft_9e2214;
+        gGlobalDraft_9e2218[g_9e22b4]->m_areaCode = (unsigned char)gGlobalDraft_9e2214;
     }
     g_9e22b4 = 0xffffffff;
     return;
@@ -637,20 +637,20 @@ LAB_00441375:
 }
 
 extern float gCastDraft_8a2460;           // 0x8a2460
-extern int gCastDraft_d19d28;             // 0xd19d28
-extern unsigned int gCastDraft_9e2218;    // 0x9e2218
+extern CEntity* gCastDraft_d19d28[];      // 0xd19d28
+extern CEntity* gCastDraft_9e2218[32];    // 0x9e2218
 int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix); // 0x56ae40
 
 // 0x441770
 void Func_441770() {
-    void* pvVar1;
+    CEntity* pvVar1;
     int iVar2;
     CPlayerPed* pvVar3;
     int iVar4;
-    int* piVar5;
+    CEntity** piVar5;
 
-    piVar5 = &gCastDraft_d19d28;
-    iVar2 = Func_56ae40((CEntity**)(piVar5), (float)(gCastDraft_8a2460), (RwMatrix*)(0));
+    piVar5 = gCastDraft_d19d28;
+    iVar2 = Func_56ae40(piVar5, (float)(gCastDraft_8a2460), (RwMatrix*)(0));
     pvVar3 = FindPlayerPed(-1);
     iVar4 = 0;
     g_9e22b4 = 0;
@@ -659,11 +659,11 @@ void Func_441770() {
             iVar2 = iVar2 + -1;
             if (iVar4 >= 0x20)
                 break;
-            pvVar1 = (void*)*piVar5;
-            if ((*(unsigned char*)((intptr_t)pvVar1 + 0x2f) == gCurrArea) && (pvVar1 != (void*)pvVar3)) {
-                (&gCastDraft_9e2218)[iVar4] = reinterpret_cast<uintptr_t>(pvVar1);
+            pvVar1 = *piVar5;
+            if ((pvVar1->m_areaCode == gCurrArea) && (pvVar1 != (void*)pvVar3)) {
+                gCastDraft_9e2218[iVar4] = pvVar1;
                 g_9e22b4 = iVar4 + 1;
-                *(unsigned char*)((intptr_t)pvVar1 + 0x2f) = 0xd;
+                pvVar1->m_areaCode = 0xd;
                 iVar4 = g_9e22b4;
             }
             piVar5 = piVar5 + 1;

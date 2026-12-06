@@ -153,23 +153,23 @@ void GetNameAndDamage_547130(const char* node, char* name, bool* damaged) {
 
 extern int gLoadingModelId_bfeb30;                   // 0xbfeb30
 const char* GetFrameNodeName(void* frame);           // 0x763c00
-void SetAtomicRenderCB(char* atomic, int cb);        // 0x766fb0
-void SetAtomicModelId(char* atomic, short id);       // 0x7668b0
+void SetAtomicRenderCB(RpAtomic* atomic, void (*cb)(RpAtomic*)); // 0x766fb0
+void SetAtomicModelId(RpAtomic* atomic, short id);              // 0x7668b0
 // atomic model clump callback: each atomic moves out of the clump onto its own frame and becomes the
 // model's (damaged) atomic
 // 0x5471e0
-char* SetAtomicModelCB_5471e0(char* atomic, void* clump) {
+RpAtomic* SetAtomicModelCB_5471e0(RpAtomic* atomic, void* clump) {
     CAtomicModelInfo* mi = gModelInfos[gLoadingModelId_bfeb30]->AsAtomicModelInfoPtr();
     bool damaged;
     char name[24];
-    GetNameAndDamage_547130(GetFrameNodeName(*(void**)(atomic + 4)), name, &damaged);
+    GetNameAndDamage_547130(GetFrameNodeName(atomic->parent), name, &damaged);
     SetAtomicRenderCB(atomic, 0);
     if (damaged)
-        (mi->AsDamageAtomicModelInfoPtr())->SetDamagedAtomic((RpAtomic*)atomic);
+        (mi->AsDamageAtomicModelInfoPtr())->SetDamagedAtomic(atomic);
     else
-        mi->SetAtomic((RpAtomic*)atomic);
-    RpClumpRemoveAtomic((RpClump *)clump, (RpAtomic *)atomic);
-    RpAtomicSetFrame((RpAtomic *)atomic, RwFrameCreate());
+        mi->SetAtomic(atomic);
+    RpClumpRemoveAtomic((RpClump *)clump, atomic);
+    RpAtomicSetFrame(atomic, RwFrameCreate());
     SetAtomicModelId(atomic, (short)gLoadingModelId_bfeb30);
     return atomic;
 }
@@ -192,7 +192,7 @@ bool LoadAtomicFromStream_547280(void* s, int id) {
             return false;
         }
         gLoadingModelId_bfeb30 = id;
-        RpClumpForAllAtomics(c, (RpAtomicCallBack)((void* (*)(char*, void*))SetAtomicModelCB_5471e0), c);
+        RpClumpForAllAtomics(c, (RpAtomicCallBack)SetAtomicModelCB_5471e0, c);
         RpClumpDestroy(c);
     }
     if (!((CBaseModelInfo*)mi)->m_pRwObject)
@@ -204,9 +204,9 @@ bool LoadAtomicFromStream_547280(void* s, int id) {
 
 // clones the atomic into the clump (data) on the frame at +0xa0 of the atomic's frame
 // 0x547320
-void* CloneAtomicToClump_547320(char* atomic, void* clump) {
-    void* c = RpAtomicClone((RpAtomic *)atomic);
-    RpAtomicSetFrame((RpAtomic *)c, (RwFrame *)(*(void**)(*(char**)(atomic + 4) + 0xa0)));
+RpAtomic* CloneAtomicToClump_547320(RpAtomic* atomic, void* clump) {
+    void* c = RpAtomicClone(atomic);
+    RpAtomicSetFrame((RpAtomic *)c, atomic->parent->field_a0);
     RpClumpAddAtomic((RpClump *)clump, (RpAtomic *)c);
     return atomic;
 }
@@ -329,11 +329,11 @@ void CompressVector_546f20(short* out, const CVector* v) {
 
 // the clump of a .dff file (0: none)
 // 0x5470e0
-char* LoadClump_5470e0(const char* name) {
-    char* clump = 0;
+RpClump* LoadClump_5470e0(const char* name) {
+    RpClump* clump = 0;
     void* s = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, name);
     if (RwStreamFindChunk((RwStream *)s, 0x10, 0, 0))
-        clump = (char *)(RpClumpStreamRead((RwStream *)s));
+        clump = RpClumpStreamRead((RwStream *)s);
     RwStreamClose((RwStream *)s, 0);
     return clump;
 }

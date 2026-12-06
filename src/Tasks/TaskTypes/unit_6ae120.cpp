@@ -996,7 +996,7 @@ extern float g_8bbb18_6b1; // 0x8bbb18 2.0
 // a seek of the ped walked with, offset by +0x14 (sic: written even when the allocation failed)
 static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
     void* m = CTask::operator new(0x58);
-    CTaskComplexSeekEntityXYOffset* s = (CTaskComplexSeekEntityXYOffset*)(m ? (char*)::new (m) CTaskComplexSeekEntityXYOffset((CEntity*)t->m_TargetPed, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0) : 0);
+    CTaskComplexSeekEntityXYOffset* s = m ? ::new (m) CTaskComplexSeekEntityXYOffset((CEntity*)t->m_TargetPed, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0) : 0;
     s->calc.offset = t->field_14;
     s->flags |= 8;
     s->moveState = 7;

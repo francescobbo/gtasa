@@ -117,21 +117,21 @@ CZone* FindSmallestZone(float* pos, char skipFlagged) {
 }
 // the zone info of pos (and the zone)
 // 0x585e90
-char* GetZoneInfo(float* pos, char** zone) {
+CZoneInfo* GetZoneInfo(float* pos, CZone** zone) {
     CZone* z = FindSmallestZone(pos, 0);
     CZoneInfo* info;
     if (z) {
         if (zone)
-            *zone = (char*)z;
+            *zone = z;
         info = &gZoneInfos[(unsigned short)z->m_ZoneInfoIndex];
-        return (char*)info;
+        return info;
     }
     if (zone) {
         CZone* first = &gNavigZones_c309a0[0];
-        *zone = (char*)first;
+        *zone = first;
     }
     info = &gZoneInfos[0];
-    return (char*)info;
+    return info;
 }
 
 extern unsigned char gGangColR_586[12]; // 0x944164

@@ -651,7 +651,7 @@ void CHeli::PreRender() {
     sh = self->m_modelIndex;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[sh];
 
-    if (((char*)self)[0xa11] != 0 && 0.0f < *(float*)&param_1[0x280] && GetIsTimeInRange(0x13, 6) != 0) {
+    if (field_a11 != 0 && 0.0f < *(float*)&param_1[0x280] && GetIsTimeInRange(0x13, 6) != 0) {
         float v8c[3] = {0.0f, *(float*)0x8ad6b0, *(float*)0x8a2230};
         float v7c[3] = {*(float*)&param_1[0x27d], *(float*)&param_1[0x27e], *(float*)&param_1[0x27f]};
         pos[0] = v7c[0];
@@ -665,7 +665,7 @@ void CHeli::PreRender() {
 
     if (((char)self->m_vehicleFlagBytes[3] & 1) != 0) {
         typedef void(__thiscall * VFn)(void*);
-        ((VFn)((*(void***)self)[0x34]))(((char*)self)); // vtable slot 0xd0
+        ((VFn)((*(void***)self)[0x34]))(self); // vtable slot 0xd0
         float* pf = &self->m_wheelPosition[0];
         do {
             fVar2 = 1.0f - pf[0x10] / pf[0x14];
@@ -675,7 +675,7 @@ void CHeli::PreRender() {
             if (0.0f < pos[1]) pos[0] = pos[0] - pf[0x10] * pos[1];
             fVar2 = pos[0];
             if (pos[0] <= *pf &&
-                ((((unsigned int*)self)[0x10] & 0x4000000u) == 0 || (((unsigned int*)self)[0xe3] & 0x20000u) == 0)) {
+                ((self->m_physicalFlags & 0x4000000u) == 0 || (self->m_nHandlingFlags & 0x20000u) == 0)) {
                 fVar2 = (pos[0] - *pf) * *(float*)0x8a30c0 + *pf;
             }
             *pf = fVar2;
@@ -731,9 +731,9 @@ void CHeli::PreRender() {
 
     // The four hardpoint blocks: the first two use 0x5b2040 (+0x268), the last two 0x5b1f60 (+0x269).
     for (int k = 0; k < 4; k++) {
-        int slot = pi[0x19e + k];
+        RwFrame* slot = self->m_aCarNodes[12 + k]; // pi[0x19e + k]: +0x678 is m_aCarNodes[12]
         if (slot == 0) continue;
-        mat.Attach((RwMatrix*)((char*)slot + 0x10), false);
+        mat.Attach(&slot->modelling, false);
         tmp[0] = mat.pos.x;
         tmp[1] = mat.pos.y;
         tmp[2] = mat.pos.z;

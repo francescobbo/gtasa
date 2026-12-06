@@ -633,11 +633,11 @@ void Func_68a630() {
     CPed* p = FindPlayerPed(-1)->m_playerData->m_pCurrentProstitutePed;
     if (!p)
         return;
-    CTask* e = p->m_intelligence->Func_61d280(0x51d);
+    CTaskComplexProstituteSolicit* e = (CTaskComplexProstituteSolicit*)p->m_intelligence->Func_61d280(0x51d);
     if (!e)
         return;
-    *(unsigned short*)((char*)e + 0x2c) |= 4;
-    *(short*)((char*)e + 0x2a) = 0;
+    e->field_2c |= 4;
+    e->field_2a = 0;
 }
 
 // 0x68a680

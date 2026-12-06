@@ -251,37 +251,37 @@ void CProcObjectMan::Func_5bb430(CPlantLocTri* r) {
     // shape of the original: a walk over the table with a pointer at each entry's list head (+0x44) and an int count
     int local_8 = 0;
     if (0 < numInfos) {
-        int* piVar3 = (int*)&infos[0].m_list; // table entries 0x48 bytes apart, list head at +0x44
+        CProcSurfaceInfo* info = infos; // table entries 0x48 bytes apart, list head at +0x3c
         do {
-            if ((char)piVar3[-0xf] == (char)r->m_surface) {
-                int* node = (int*)piVar3[0];
+            if (info->surface == r->m_surface) {
+                CProcObjectListItem* node = (CProcObjectListItem*)info->m_list.head;
                 while (node != 0) {
-                    int* next = (int*)node[1];
-                    if (node[3] == (intptr_t)r) {
-                        if ((*(unsigned char*)(node[2] + 0x36) & 7) == 4) {
+                    CProcObjectListItem* next = (CProcObjectListItem*)node->m_node.next;
+                    if (node->field_c == r) {
+                        if ((node->m_Obj->m_typeStatus & 7) == 4) {
                             gNumTempObjects = (unsigned short)(gNumTempObjects - 1);
                         }
-                        ((CList*)piVar3)->Remove((CListLink*)node);
+                        info->m_list.Remove((CListLink*)node);
                         g_c49928.AddToFront((CListLink*)node);
                         typedef void(__thiscall * VoidThisFn)(void*);
                         typedef void(__thiscall * DeleteFn)(void*, int);
-                        void* obj = (void*)node[2];
+                        void* obj = node->m_Obj;
                         ((VoidThisFn)(*(void***)obj)[8])(obj); // vtable +0x20
-                        WorldRemove((CEntity*)node[2]);
-                        if (node[2] != 0) {
-                            ((DeleteFn)(*(void***)node[2])[0])((void*)node[2], 1);
+                        WorldRemove(node->m_Obj);
+                        if (node->m_Obj != 0) {
+                            ((DeleteFn)(*(void***)node->m_Obj)[0])(node->m_Obj, 1);
                         }
-                        node[2] = 0;
-                        if (*((char*)node + 0x10) != 0) {
+                        node->m_Obj = 0;
+                        if (node->field_10 != 0) {
                             m_numAllocatedMatrices = m_numAllocatedMatrices - 1;
-                            *((char*)node + 0x10) = 0;
+                            node->field_10 = 0;
                         }
                     }
                     node = next;
                 }
             }
             local_8 = local_8 + 1;
-            piVar3 = piVar3 + 0x12;
+            info++;
         } while (local_8 < numInfos);
     }
 }

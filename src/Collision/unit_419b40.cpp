@@ -1,6 +1,8 @@
 #include "Placeable.h"
 #include "Box.h"
 #include "ColData.h"
+#include "ColTriangle.h"
+#include "CompressedVector.h"
 #include "ColBox.h"
 #include "ColPoint.h"
 #include "ColModel.h"
@@ -124,13 +126,13 @@ void CColData::RemoveVolumes() {
     m_nNumTriangles = 0;
 }
 
-static int MaxIndex_419(const void* tris, int n) {
+static int MaxIndex_419(const CColTriangle* tris, int n) {
     unsigned short m = 0;
     for (int i = 0; i < n; i++) {
-        const unsigned short* t = (const unsigned short*)((const char*)tris + i * 8);
-        if (m < t[0]) m = t[0];
-        if (m < t[1]) m = t[1];
-        if (m < t[2]) m = t[2];
+        const CColTriangle* t = &tris[i];
+        if (m < t->m_vertices[0]) m = t->m_vertices[0];
+        if (m < t->m_vertices[1]) m = t->m_vertices[1];
+        if (m < t->m_vertices[2]) m = t->m_vertices[2];
     }
     return (unsigned short)(m + 1);
 }
@@ -200,7 +202,7 @@ CColData* CColData::Copy(const CColData* o) {
         memcpy(m_pTriangles, o->m_pTriangles, m_nNumTriangles * 8);
     }
     if (o->m_nNumShadowTriangles && (o->field_7 & 4)) {
-        int nv = MaxIndex_419(o->m_pShadowTriangles, o->m_nNumShadowTriangles);
+        int nv = MaxIndex_419((const CColTriangle*)o->m_pShadowTriangles, o->m_nNumShadowTriangles);
         if (m_pShadowVertices) RwFree(m_pShadowVertices);
         if (nv) {
             m_pShadowVertices = RwMalloc(nv * 6, 0);
@@ -230,27 +232,27 @@ void CColData::CalculateTrianglePlanes() {
     char* planes = (char*)RwMalloc(((short)m_nNumTriangles * 5 + 5) * 2, 0);
     m_pTrianglePlanes = planes;
     for (int i = 0; i < (short)m_nNumTriangles; i++)
-        ((CColTrianglePlane*)((char*)m_pTrianglePlanes + i * 10))->Set((char*)m_pVertices, (char*)m_pTriangles + i * 8);
+        ((CColTrianglePlane*)m_pTrianglePlanes + i)->Set((char*)m_pVertices, (char*)m_pTriangles + i * 8);
 }
 
 // vertex i (+0x14, 3 shorts of 1/128)
 // 0x41a380
 void CColData::GetVertex(CVector* out, int i) {
-    short* v = (short*)((char*)m_pVertices + i * 6);
+    CCompressedVector* v = (CCompressedVector*)m_pVertices + i;
     float s = 0.0078125;
-    out->x = v[0] * s;
-    out->y = v[1] * s;
-    out->z = v[2] * s;
+    out->x = v->x * s;
+    out->y = v->y * s;
+    out->z = v->z * s;
 }
 
 // vertex i of the second (shadow) mesh (+0x28, 3 shorts of 1/128)
 // 0x41a3d0
 void CColData::GetShadowVertex(CVector* out, int i) {
-    short* v = (short*)((char*)m_pShadowVertices + i * 6);
+    CCompressedVector* v = (CCompressedVector*)m_pShadowVertices + i;
     float s = 0.0078125;
-    out->x = v[0] * s;
-    out->y = v[1] * s;
-    out->z = v[2] * s;
+    out->x = v->x * s;
+    out->y = v->y * s;
+    out->z = v->z * s;
 }
 
 void RwFree(void* p); // 0x778680

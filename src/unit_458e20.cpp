@@ -252,7 +252,7 @@ void ClearBlip(int type, int handle); // 0x5a52d0
 CPickup* CPickups::FindPickUpForThisObject(CEntity* object) {
     int index = 0;
     for (CPickup* pickup = gPickups; (intptr_t)&pickup->m_pObject < (intptr_t)&gPickups[620].m_pObject; ++pickup, ++index)
-        if (pickup->m_nPickupType && pickup->m_pObject == (void*)object)
+        if (pickup->m_nPickupType && pickup->m_pObject == object)
             return &gPickups[index];
     return gPickups;
 }
@@ -478,7 +478,7 @@ void CPickups::RemoveUnnecessaryPickups(const CVector* pos, float r) {
 // creates the pickup's object (in pool slot `slot` when not negative): placed at the pickup, turned by
 // -pi/2, flagged as a pickup object (type 5) and registered in *obj
 // 0x45af10
-void CPickup::GiveUsAPickUpObject(void** obj_, int slot) {
+void CPickup::GiveUsAPickUpObject(CObject** obj_, int slot) {
     CEntity** obj = (CEntity**)obj_;
     *obj = 0;
     if (g_bd6f38 == 2)
@@ -722,9 +722,9 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
         revenue = v;
         if (m_pObject) {
             if (v < 10.0f)
-                ((CObject*)m_pObject)->m_wCostValue = 0;
+                (m_pObject)->m_wCostValue = 0;
             else
-                ((CObject*)m_pObject)->m_wCostValue = (unsigned short)(int)(v / 5.0);
+                (m_pObject)->m_wCostValue = (unsigned short)(int)(v / 5.0);
         }
     }
     if (m_nFlags & 1) {
@@ -815,7 +815,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 break;
             }
             case 13: { // falling
-                CVector& sp = ((CObject*)m_pObject)->m_vecMoveSpeed;
+                CVector& sp = m_pObject->m_vecMoveSpeed;
                 sp.z = sp.z - (float)(gTimeStep * 0.009999999776482582);
                 CVector np = *PosOf_45b((CPlayerPed*)m_pObject);
                 np.x = np.x + gTimeStep * sp.x;
@@ -869,7 +869,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                     touch = true;
             }
         }
-        if (((CObject*)m_pObject)->m_objectFlags & 0x2000000)
+        if (m_pObject->m_objectFlags & 0x2000000)
             touch = false;
         CPad* pad = ((pedp->GetPad()));
         if (pad && pad->field_10e && ((CEntity*)m_pObject)->m_modelIndex == 0x172)
@@ -1179,8 +1179,7 @@ void RemoveModel_408cd0(int id);   // 0x408cd0
 // 0x45dd00
 void StopPlayback_45dd00(int slot) {
     if (gVehicleForPlayback[slot]) {
-        // sic: 0x45dd00 matches only with the offset form (the slot is re-read for each store)
-        *(unsigned char*)((char*)gVehicleForPlayback[slot] + 0x424) = 0xff;
+        gVehicleForPlayback[slot]->m_autoPilot.m_vehicleRecordingId = -1; // +0x424 (byte 0xff)
         gVehicleForPlayback[slot]->m_physicalFlags &= ~4u;
     }
     int rec = gPlayBackStreamingIndex[slot];
@@ -1726,7 +1725,7 @@ void ModifyStringLabelForControlSetting(char* param_1) {
     iVar3 = (intptr_t)pcVar2 - (intptr_t)pcVar5;
     if ((2 < iVar3) && (param_1[iVar3 + -2] == '_')) {
         pvVar4 = CPad::GetPad(0);
-        switch (*(unsigned short*)((intptr_t)(void*)pvVar4 + 0x10a)) {
+        switch (pvVar4->Mode) {
             case 0:
             case 1:
                 param_1[iVar3 + -1] = 'L';
@@ -1747,38 +1746,34 @@ void CPickups::GenerateNewOne_WeaponType(unsigned int param_1, unsigned int para
 
     pvVar1 = GetWeaponInfo_7771e0((int)(param_4), (char)('\x01'));
     // the original call site passes every argument as a full dword (an int-typed prototype): view GenerateNewOne that way
-    ((int (*)(CVector, int, int, int, int, int, const char*))CPickups::GenerateNewOne)(*(CVector*)&param_1, (int)*(unsigned int*)((intptr_t)(void*)pvVar1 + 0xc), (int)param_5, (int)param_6, 0, (int)param_7, (const char*)param_8);
+    ((int (*)(CVector, int, int, int, int, int, const char*))CPickups::GenerateNewOne)(*(CVector*)&param_1, (int)pvVar1->model, (int)param_5, (int)param_6, 0, (int)param_7, (const char*)param_8);
     return;
 }
 
 // 0x45d000
 void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
-    int iVar1;
     bool bVar2;
-    unsigned int* puVar3;
-    float* pfVar4;
+    CVector* puVar3;
     float vec[5]; // only 4 are used; the 5th reproduces the original's 0x34 frame (layout, not behaviour)
     CColLine line(param_2, param_3);
-    iVar1 = (int)(intptr_t)m_pObject;
-    if (iVar1 != 0) {
-        if (*(int*)(iVar1 + 0x14) != 0) {
-            puVar3 = (unsigned int*)(*(int*)(iVar1 + 0x14) + 0x30);
+    if (m_pObject != 0) {
+        if (m_pObject->m_matrix != 0) {
+            puVar3 = &m_pObject->m_matrix->pos;
         } else {
-            puVar3 = (unsigned int*)(iVar1 + 4);
+            puVar3 = m_pObject->m_placement.GetPos();
         }
-        ((unsigned int*)vec)[0] = puVar3[0];
-        ((unsigned int*)vec)[1] = puVar3[1];
-        ((unsigned int*)vec)[2] = puVar3[2];
+        vec[0] = puVar3->x;
+        vec[1] = puVar3->y;
+        vec[2] = puVar3->z;
         vec[3] = gNextDraft_8a24b8;
         bVar2 = TestLineSphere((const float*)&line, (const char*)vec);
         if (bVar2) {
-            iVar1 = *(int*)((int)(intptr_t)m_pObject + 0x14);
-            if (iVar1 != 0) {
-                pfVar4 = (float*)(iVar1 + 0x30);
+            if (m_pObject->m_matrix != 0) {
+                puVar3 = &m_pObject->m_matrix->pos;
             } else {
-                pfVar4 = (float*)((int)(intptr_t)m_pObject + 4);
+                puVar3 = m_pObject->m_placement.GetPos();
             }
-            AddExplosion((int)(0), (int)(0), (int)(8), *(CVector*)pfVar4, (int)(0), (unsigned char)(1), g_8a1dc8, (char)('\0'));
+            AddExplosion((int)(0), (int)(0), (int)(8), *puVar3, (int)(0), (unsigned char)(1), g_8a1dc8, (char)('\0'));
             Remove();
         }
     }
@@ -1865,7 +1860,7 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
     do {
         if (piVar5->m_nPickupType == '\f') {
             CColLine line(param_1, param_2);
-            CObject* obj = (CObject*)piVar5->m_pObject;
+            CObject* obj = piVar5->m_pObject;
             if (obj != 0) {
                 if (obj->m_matrix == 0) {
                     pdVar4 = &obj->m_placement.x;
@@ -2446,7 +2441,7 @@ void Func_45e520(int* count) {
             gTempIndices[i * 2] = (short)i;
             gTempIndices[i * 2 + 1] = (short)(i + 1);
         }
-        if (RwIm3DTransform(((char*)gTempVerts), (unsigned)*count, 0, 0) != 0) {
+        if (RwIm3DTransform(gTempVerts, (unsigned)*count, 0, 0) != 0) {
             RwIm3DRenderIndexedPrimitive(1, ((short*)gTempIndices), *count * 2 - 2);
             RwIm3DEnd();
         }

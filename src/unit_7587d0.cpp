@@ -2137,8 +2137,8 @@ extern CCullZoneReflection gMirrorZones_d0d278[]; // 0xd0d278
 extern int gNumMirrorZones_d1377c;            // 0xd1377c
 // 0x75ff20 target: ?Func_75ff20@CCullZone@@QAEXPAUCVector@@0@Z
 void CCullZone::Func_75ff20(CVector* lo, CVector* hi) {
-    float* out0 = (float*)lo;
-    float* out1 = (float*)hi;
+    float* out0 = &lo->x;
+    float* out1 = &hi->x;
     short* s = &x;
     int a, b;
     a = s[2] < 0 ? s[2] : 0;
@@ -2365,10 +2365,10 @@ CStencilShadowObject gStencilShadowObjects[64]; // 0xd0bbb8
 CStencilShadowObject::~CStencilShadowObject() {}
 
 // 0x7597b0
-bool SetNormalisedDir_7597b0(int* a) {
+bool SetNormalisedDir_7597b0(RwMatrix** a) {
     if (!a)
         return false;
-    CVector t = ((RwMatrix*)a[1])->pos;
+    CVector t = a[1]->pos;
     t.Normalise();
     gDir = t;
     return true;

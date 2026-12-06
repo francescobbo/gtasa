@@ -6,6 +6,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
+#include "Object.h"
 #include <stdlib.h>
 
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
@@ -39,7 +40,7 @@ CTask* CTaskComplexUseAttractor::CreateNextSubTask(CPed* p) {
 CTask* CTaskComplexUseAttractor::ControlSubTask(CPed* ped) {
     if (m_attractor) {
         CEntity* e = m_attractor->m_Entity;
-        if (e && (e->m_typeStatus & 7) == 4 && (*(unsigned*)((char*)e + 0x140) & 0x400))
+        if (e && (e->m_typeStatus & 7) == 4 && (((CObject*)e)->m_objectFlags & 0x400))
             m_pSubTask->MakeAbortable(ped, 0, 0);
     }
     return m_pSubTask;

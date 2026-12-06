@@ -18,6 +18,7 @@
 #include "BaseModelInfo.h"
 #include "AnimAssoc.h"
 #include "Directory.h"
+#include "DirEntry.h"
 #include "PtrListDouble.h"
 #include <stdlib.h>
 #include "RwGlobals.h"
@@ -47,10 +48,10 @@ char* CDirectory::Find(const char* name) {
 }
 // 0x541db0
 bool CDirectory::FindItem(const char* name, unsigned* offset, unsigned* size) {
-    char* e = Find(name);
+    CDirEntry* e = (CDirEntry*)Find(name);
     if (e) {
-        *size = *(unsigned short*)(e + 4);
-        *offset = *(unsigned*)e;
+        *size = e->streamingSize;
+        *offset = e->offset;
         return true;
     }
     return false;
@@ -138,7 +139,7 @@ bool CEntity::Func_5426b0() {
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     if (IsKind12_5426(mi))
         return true;
-    return ((CBaseModelInfo::Flags12*)((char*)mi + 0x12))->bit10;
+    return (mi->m_nFlags & 0x400) != 0; // Flags12::bit10 (the flag word at +0x12)
 }
 
 extern float gTimeStep;                            // 0xc0fd50
@@ -488,7 +489,7 @@ void CEntity::Process2dEffects() {
                 float pos[3] = {fx->pos.x, fx->pos.y, fx->pos.z};
                 RwFrameTranslate(frame, (const RwV3d *)pos, (RwOpCombineType)2);
                 RwFrameUpdateObjects(frame);
-                fx->u.t7.atomic = (char*)atomic;
+                fx->u.t7.atomic = atomic;
                 break;
             }
             case 6: {
@@ -547,9 +548,8 @@ bool IsGlassBreakable(CEntity* e);                                              
 void SetupBreakableGlass(CEntity* e);                                                    // 0x4a31c0
 void SetupAtomicPipeline(RpAtomic* atomic, int a);                                    // 0x5f2cd0
 CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
-void* GetAnimHierarchy(char* clump);                                              // 0x4dbc50
+void* GetAnimHierarchy(void* clump);                                              // 0x4dbc50
 CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                         // 0x409a30
-char* GetFirstAtomic(char* clump);                                                // 0x761690
 int IsBuildingAtomic(RpAtomic* atomic);                                               // 0x5f3a10
 int FindNearestEntryExit(float* pos2d, float radius, int a); // 0x441ff0
 void RemoveEntryExit(int i);                                 // 0x4428b0
@@ -637,11 +637,11 @@ void CEntity::CreateRwObject() {
             n->AddToList(&gAnimatedBuildings_c100cc);
         }
         if (m_lod && m_lod->m_rwObject && m_lod->m_rwObject->type == 2) {
-            void* h = GetAnimHierarchy((char*)m_lod->m_rwObject);
+            CAnimAssoc* h = (CAnimAssoc*)GetAnimHierarchy(m_lod->m_rwObject);
             if (h) {
-                void* mine = GetAnimHierarchy((char*)m_rwObject);
+                void* mine = GetAnimHierarchy(m_rwObject);
                 if (mine)
-                    ((CAnimAssoc*)mine)->SetCurrentTime(*(float*)((char*)h + 0x20));
+                    ((CAnimAssoc*)mine)->SetCurrentTime(h->currentTime);
             }
         }
     }
@@ -650,7 +650,7 @@ void CEntity::CreateRwObject() {
     Process2dEffects();
     RwObject* a = m_rwObject;
     if (a->type != 1)
-        a = (RwObject*)GetFirstAtomic(((char*)a));
+        a = (RwObject*)GetFirstAtomic(a);
     if (!IsBuildingAtomic((RpAtomic*)a))
         m_flagBits.bit28 = 1;
 }
@@ -720,7 +720,7 @@ void CEntity::DeleteRwObject() {
         RpAtomicDestroy((RpAtomic *)rw);
         RwFrameDestroy(frame);
     } else if (rw->type == 2) {
-        RpAtomic* a = (RpAtomic*)GetFirstAtomic(((char*)rw));
+        RpAtomic* a = (RpAtomic*)GetFirstAtomic(rw);
         bool sk = false;
         if (a)
             sk = RpSkinGeometryGetSkin(a->geometry) != 0;
@@ -850,7 +850,7 @@ void CEntity::Render() {
         return;
     }
     int id = m_modelIndex;
-    int old = 0;
+    void* old = 0; // RW render-state value (RwRenderStateGetFunction takes void*)
     bool set = false;
     if ((gModelInfos[id]->m_nFlags & 8) || id == gModelId_93fecc || id == gModelId_93fed0) {
         set = true;
@@ -866,7 +866,7 @@ void CEntity::Render() {
     SetTxdCurrent(m_pStreamingLink);
     RenderRoadSigns();
     if (set)
-        (gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1e, (void*)old);
+        (gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1e, old);
     m_flags &= 0xffffdfff;
 }
 

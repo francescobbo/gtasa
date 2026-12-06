@@ -64,7 +64,7 @@ bool CTaskSimpleArrestPed::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (c) {
         CEvent* e = c;
         if (e->GetEventType() == 9) {
-            if (((char*)e)[0x40] && ((char*)e)[0xc]) {
+            if (((CEventDamage*)e)->response.field_8 && ((CEventDamage*)e)->m_bAddToEventGroup) {
                 if (m_Ped->m_nPedFlags & 0x100)
                     m_Ped->SetPedState(0x32);
                 else
@@ -165,11 +165,11 @@ extern float g_8a3e6c;            // 0x8a3e6c (initial nearest distance, squared
 extern double g_8add38;           // 0x8add38
 extern float g_8a1f7c;            // 0x8a1f7c
 
-static inline int& At_6b8810(CPed* p, int off) { return *(int*)((char*)p + off); }
 // the ped's current subtask slot: [ped + 0x5a0 + index * 0x1c], index = signed byte at +0x718
+// (m_weapons[index] is a CWeapon of 0x1c bytes; its first dword is the slot's type)
 static inline int CurrentSlot_6b8810(CPed* ped) {
     int idx = (signed char)ped->m_currentWeaponSlot;
-    return At_6b8810(ped, 0x5a0 + idx * 0x1c);
+    return ped->m_weapons[idx].type;
 }
 
 // 0x6b8cf0
@@ -846,9 +846,8 @@ CTaskComplexCopInCar::CTaskComplexCopInCar(CVehicle* a, CPed* b, int c, unsigned
     field_24.length = 0;
     field_24.set = false;
     field_24.reset = false;
-    // raw: as bitfield stores (m_IsDriver = d & 1; bit 2 = 1) the ctor scores 33.7% instead of 82.7%
-    unsigned char& flags = *((unsigned char*)this + 0x30);
-    flags = (flags & 0xfe) | (d & 1) | 4; // bit 2: unnamed flag
+    m_IsDriver = d & 1;
+    field_30_b2 = 1; // bit 2: unnamed flag
     if (field_c)
         ((CEntity*)field_c)->RegisterReference((CEntity**)&field_c);
     if (m_Cop)

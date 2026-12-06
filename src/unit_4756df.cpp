@@ -452,11 +452,10 @@ int Func_476160(unsigned short a0) {
 
 // 0x476180
 void InitScriptPairs() {
-    // Start at the second field to reproduce the target's addressing.
-    char* entry = reinterpret_cast<char*>(ScriptConnectLodsObjects) + 4;
-    for (int i = 10; i; --i, entry += 0x8) {
-        *reinterpret_cast<int*>(entry - 4) = -1;
-        *reinterpret_cast<int*>(entry) = -1;
+    tScriptConnectLodsObject* entry = ScriptConnectLodsObjects;
+    for (int i = 10; i; --i, entry++) {
+        entry->a = -1;
+        entry->b = -1;
     }
 }
 

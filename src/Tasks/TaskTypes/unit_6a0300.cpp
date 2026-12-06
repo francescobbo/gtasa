@@ -124,7 +124,7 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
 }
 
 // 0x6a09d0
-CTaskInteriorShopKeeper::CTaskInteriorShopKeeper(int a0, char a1) {
+CTaskInteriorShopKeeper::CTaskInteriorShopKeeper(InteriorGroup_c* a0, char a1) {
     field_10 = a0;
     m_IntInfo = 0;
     m_Int = 0;
@@ -208,7 +208,7 @@ CTask* CTaskInteriorUseInfo::Clone() { return new CTaskInteriorUseInfo(field_c, 
 // 0x6a0ee0
 bool CTaskInteriorUseInfo::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     if (field_c->entityIgnoredCollision != 0)
-        *(int*)((char*)p0 + 0x128) = 0;
+        p0->m_ignoredCollisionEntity = 0;
     return m_pSubTask->MakeAbortable(p0, a1, p2);
 }
 
@@ -430,7 +430,7 @@ CTask* CTaskInteriorShopKeeper::CreateNextSubTask(CPed* p) { return new CTaskInt
 
 // 0x6a19a0
 CTask* CTaskInteriorShopKeeper::CreateFirstSubTask(CPed* p) {
-    if (m_IntInfo == 0) ((InteriorGroup_c*)field_10)->FindInteriorInfo(10, (int*)&m_IntInfo, (int*)&m_Int);
+    if (m_IntInfo == 0) field_10->FindInteriorInfo(10, (int*)&m_IntInfo, (int*)&m_Int);
     m_IntInfo->inUse = true;
     if (m_bIsSetup != 0) return new CTaskInteriorUseInfo(m_IntInfo, m_Int, 0, 0);
     m_bIsSetup = 1;
@@ -459,14 +459,14 @@ int CTaskInteriorBeInShop::GetWanderType() {
 CTask* CTaskInteriorUseInfo::ControlSubTask(CPed* p) {
     CPed* param_2 = p;
     int param_1 = (intptr_t)this;
-    int iVar1;
+    CEntity* iVar1;
 
     if (this->field_c == 0) {
         return 0;
     }
-    iVar1 = (intptr_t)this->field_c->entityIgnoredCollision;
+    iVar1 = this->field_c->entityIgnoredCollision;
     if (iVar1 != 0) {
-        *(int*)((char*)param_2 + 0x128) = iVar1;
+        param_2->m_ignoredCollisionEntity = iVar1;
     }
     return this->m_pSubTask;
 }
@@ -648,7 +648,7 @@ CTask* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
 void __fastcall AddTask(void* self, int, void* task); // 0x6550a0 sequence add
 CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
     if (field_c == 0) return 0;
-    char kind = *(char*)field_c;
+    char kind = field_c->type;
     if (m_pSubTask->GetTaskType() == 0x579) {
         if (kind == 3)
             return new CTaskInteriorLieInBed((CPed*)field_14, field_c, 0, m_DoInstantly);

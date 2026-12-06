@@ -28,7 +28,7 @@ extern const char g_str_8a5b1c[];       // 0x8a5b1c
 extern const char g_str_8a61e4[];       // 0x8a61e4
 void SetAtomicRenderCB(RpAtomic*, int); // 0x766fb0
 extern char g_bc5dc1;                   // 0xbc5dc1
-extern int g_bc5df4;                    // 0xbc5df4
+extern RwFrame* g_bc5df4;               // 0xbc5df4 (the mirror frame)
 char GetAtomicFlags(int);                  // 0x766a00
 void AddUpgradeAtomicFlags(int, int);             // 0x766940
 void ClearAtomicFlags(int, int);        // 0x7669a0
@@ -210,12 +210,12 @@ void* SetBigRenderCB_4d1da0(char* atomic, void*) {
 
 // 0x4d1d20
 RpAtomic* Func_4d1d20(RpAtomic* p0) {
-    int r0 = GetFrameNodeName((intptr_t)p0->parent);
-    if (!strncmp((const char*)r0, g_str_8a5b1c, 8)) {
+    const char* r0 = GetFrameNodeName(p0->parent);
+    if (!strncmp(r0, g_str_8a5b1c, 8)) {
         SetAtomicRenderCB(p0, (intptr_t)Func_768720);
         return p0;
     }
-    if (!strncmp((const char*)r0, g_str_8a61e4, 9)) {
+    if (!strncmp(r0, g_str_8a61e4, 9)) {
         SetAtomicRenderCB(p0, (intptr_t)Func_7687e0);
     } else {
         SetAtomicRenderCB(p0, 0);
@@ -636,7 +636,7 @@ void Func_4d2ab0() {
     RwTextureDestroy((RwTexture *)((intptr_t)gVehicleEnvMap_bc5b2c));
     gVehicleEnvMap_bc5b2c = 0;
     if (g_bc5df4) {
-        RwFrameDestroy((RwFrame *)(intptr_t)g_bc5df4);
+        RwFrameDestroy(g_bc5df4);
     }
     g_bc5df4 = 0;
 }
@@ -663,7 +663,7 @@ int* Func_4d2b20(int* mat, int data) {
         return mat;
     }
     if (RpMatFXMaterialGetEffects((const RpMaterial *)((intptr_t)mat)) == 2) {
-        Func_846de0_4d2(mat, g_bc5df4);
+        Func_846de0_4d2(mat, (intptr_t)g_bc5df4);
         if (!*mat)
             RpMaterialSetTexture((RpMaterial *)mat, (RwTexture *)((intptr_t)gVehicleEnvMap_bc5b2c));
         Func_846eb0_4d2(mat, g_9177a4_4d2);
@@ -689,10 +689,10 @@ void CVehicleModelInfo::SetupPipelinesAndMirror() {
     if (g_bc5df4)
         return;
     float axis[3] = {1.0f, 0.0f, 0.0f};
-    g_bc5df4 = (intptr_t)RwFrameCreate();
-    RwMatrixRotate((RwMatrix *)((char*)g_bc5df4 + 0x10), (const RwV3d *)axis, 60.0f, (RwOpCombineType)0);
-    RwFrameUpdateObjects((RwFrame *)((void*)g_bc5df4));
-    RwFrameGetLTM((void*)g_bc5df4);
+    g_bc5df4 = RwFrameCreate();
+    RwMatrixRotate(&g_bc5df4->modelling, (const RwV3d *)axis, 60.0f, (RwOpCombineType)0);
+    RwFrameUpdateObjects(g_bc5df4);
+    RwFrameGetLTM(g_bc5df4);
 }
 
 unsigned GetAtomicFlags(void* atomic);                           // 0x766a00

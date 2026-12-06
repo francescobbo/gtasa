@@ -39,7 +39,7 @@ void ExpandKeyTokens(char* s);                                                  
 // 0x6ccee0
 void CKeyArray::Unload() {
     if (m_data) {
-        delete[] (char*)m_data;
+        delete[] m_data;
         m_data = 0;
     }
     m_size = 0;
@@ -123,20 +123,20 @@ void ClearPrints(bool keep) {
     for (short g = 0; g < 7; g++) {
         if (keep && (g == 1 || g == 4))
             continue;
-        char* p = (char*)gArr_ca74c0[g] + 0x28; // walks the field_28 slots
+        tMessage* p = gArr_ca74c0[g];
         int n = 4;
         do {
-            *(int*)(p - 0x28) = 0;
-            *(int*)p = 0;
-            p += 0x30;
+            p->Text = 0;
+            p->StringToInsert = 0;
+            p++;
         } while (--n);
     }
-    char* q = (char*)gOnscreenTimers + 0x28;
+    tMessage* q = gOnscreenTimers;
     int m = 8;
     do {
-        *(int*)(q - 0x28) = 0;
-        *(int*)q = 0;
-        q += 0x30;
+        q->Text = 0;
+        q->StringToInsert = 0;
+        q++;
     } while (--m);
 }
 
@@ -145,12 +145,12 @@ extern char gActionNames_bfd70d[0x3b][0x28]; // 0xbfd70d
 void GxtStrcpy(const char* src, char* dst);  // 0x735c40
 // 0x6cb870
 void ClearScriptTimers() {
-    char* timer = (char*)gOnscreenTimers + 0x28;
+    tMessage* timer = gOnscreenTimers;
     int remaining = 8;
     do {
-        *(int*)(timer - 0x28) = 0;
-        *(int*)timer = 0;
-        timer += 0x30;
+        timer->Text = 0;
+        timer->StringToInsert = 0;
+        timer++;
     } while (--remaining);
 }
 
@@ -430,14 +430,12 @@ void Func_6cc760(int g) {
 // 0x6cc7a0
 void Func_6cc7a0(bool keep) {
     ClearPrints(keep);
-    // sic: the clears step a char* through the records (the plain loop over gPreviousBriefs loses the match)
-    tPreviousBrief* brief0 = gPreviousBriefs;
-    char* p = (char*)&brief0->m_pString;
+    tPreviousBrief* brief = gPreviousBriefs;
     int i = 0x14;
     do {
-        *(int*)(p - 0x1c) = 0;
-        *(int*)p = 0;
-        p += 0x20;
+        brief->m_pText = 0;
+        brief->m_pString = 0;
+        brief++;
     } while (--i);
     Func_594b00(keep);
 }
@@ -448,31 +446,29 @@ extern char g_abb8eb;                         // 0xabb8eb
 // clears every message slot
 // 0x6cc7e0
 void Func_6cc7e0() {
-    char* p = (char*)gArr_ca74c0 + 0x28; // walks the field_28 slots
+    tMessage* p = &gArr_ca74c0[0][0];
     int g = 7;
     do {
         int i = 4;
         do {
-            ((tMessage*)(p - 0x28))->Text = 0;
-            *(char**)p = 0;
-            p += 0x30;
+            p->Text = 0;
+            p->StringToInsert = 0;
+            p++;
         } while (--i);
     } while (--g);
-    char* q = (char*)gOnscreenTimers + 0x28;
+    tMessage* q = gOnscreenTimers;
     int n = 8;
     do {
-        ((tMessage*)(q - 0x28))->Text = 0;
-        *(char**)q = 0;
-        q += 0x30;
+        q->Text = 0;
+        q->StringToInsert = 0;
+        q++;
     } while (--n);
-    // sic: as in Func_6cc7a0
-    tPreviousBrief* brief0 = gPreviousBriefs;
-    char* r = (char*)&brief0->m_pString;
+    tPreviousBrief* r = gPreviousBriefs;
     int m = 0x14;
     do {
-        ((tPreviousBrief*)(r - 0x1c))->m_pText = 0;
-        *(int*)r = 0;
-        r += 0x20;
+        r->m_pText = 0;
+        r->m_pString = 0;
+        r++;
     } while (--m);
 }
 
@@ -874,7 +870,7 @@ char* CKeyArray::Search(const char* key, bool* found) {
         return 0;
     }
     *found = true;
-    return (char*)k->offset;
+    return k->offset;
 }
 
 #pragma function(memcpy)
@@ -899,7 +895,7 @@ char* CText::Get(const char* key) {
         memcpy(gMissingText, tmp, 0x19);
         return gMissingText;
     }
-    return (char*)k->offset;
+    return k->offset;
 }
 #pragma intrinsic(memcpy)
 

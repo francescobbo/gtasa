@@ -194,13 +194,13 @@ unsigned char CVehicle::GetCollisionSubSteps(char* a0, char* a1) {
                 n = (unsigned char)ceil(d / 0.4000000059604645);
             else
                 n = (unsigned char)ceil(d / 0.30000001192092896);
-            float* box = (float*)(((CEntity*)this)->GetColModel());
+            CColModel* box = ((CEntity*)this)->GetColModel();
             CMatrix* m = this->m_matrix;
-            float f = gTimeStep * fabsf(m->up.x * sp[0] + m->up.y * sp[1] + m->up.z * sp[2]) / (box[4] - box[1]);
-            float g = fabsf(m->right.y * sp[1] + sp[0] * m->right.x + m->right.z * sp[2]) * gTimeStep / (box[3] - box[0]);
+            float f = gTimeStep * fabsf(m->up.x * sp[0] + m->up.y * sp[1] + m->up.z * sp[2]) / (box->m_vecMax.y - box->m_vecMin.y);
+            float g = fabsf(m->right.y * sp[1] + sp[0] * m->right.x + m->right.z * sp[2]) * gTimeStep / (box->m_vecMax.x - box->m_vecMin.x);
             if (f <= g)
                 f = g;
-            g = fabsf(m->at.y * sp[1] + sp[0] * m->at.x + m->at.z * sp[2]) * gTimeStep / (box[5] - box[2]);
+            g = fabsf(m->at.y * sp[1] + sp[0] * m->at.x + m->at.z * sp[2]) * gTimeStep / (box->m_vecMax.z - box->m_vecMin.z);
             if (f <= g)
                 f = g;
             if (this->m_nVehicleType == 9)
@@ -1947,15 +1947,15 @@ void CVehicle::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char*
                 if (mine || ((e->m_flags >> 4) & 1))
                     *p7 = 1;
             } else if (((CObject*)e)->m_damageEffect < 0x14 && this->m_nVehicleType != 9) {
-                float* box = (float*)(e->GetColModel());
-                if (1.0f > box[3] && 1.0f > box[4] && 1.0f > box[5]) {
+                CColModel* box = e->GetColModel();
+                if (1.0f > box->m_vecMax.x && 1.0f > box->m_vecMax.y && 1.0f > box->m_vecMax.z) {
                     CMatrix m;
                     m.m_attached = 0;
                     m.m_ownsAttached = 0;
                     CVector size;
-                    size.x = box[3] - box[0];
-                    size.y = box[4] - box[1];
-                    size.z = box[5] - box[2];
+                    size.x = box->m_vecMax.x - box->m_vecMin.x;
+                    size.y = box->m_vecMax.y - box->m_vecMin.y;
+                    size.z = box->m_vecMax.z - box->m_vecMin.z;
                     CVector t;
                     CVector w = *MultiplyMatrixWithVector(&t, ((CMatrix*)e->m_matrix), &size);
                     CVector* mp = this->m_matrix ? &this->m_matrix->pos : v->m_placement.GetPos();
@@ -2396,23 +2396,23 @@ char CVehicle::IsSphereTouchingVehicle(float x, float y, float z, float radius) 
         x - (m_matrix ? &m_matrix->pos : (CVector*)&m_placement)->x,
         y - (m_matrix ? &m_matrix->pos : (CVector*)&m_placement)->y,
         z - (m_matrix ? &m_matrix->pos : (CVector*)&m_placement)->z};
-    const float* bounds = (const float*)GetColModel();
+    const CColModel* bounds = GetColModel();
     const CMatrix& matrix = *m_matrix;
     x = delta.y * matrix.right.y + delta.x * matrix.right.x + delta.z * matrix.right.z;
     x = delta.y * matrix.right.y + delta.x * matrix.right.x + delta.z * matrix.right.z;
-    if (x < (float)(bounds[0] - radius))
+    if (x < (float)(bounds->m_vecMin.x - radius))
         return 0;
-    if ((float)(bounds[3] + radius) < x)
+    if ((float)(bounds->m_vecMax.x + radius) < x)
         return 0;
     x = delta.y * matrix.up.y + delta.x * matrix.up.x + delta.z * matrix.up.z;
-    if (x < (float)(bounds[1] - radius))
+    if (x < (float)(bounds->m_vecMin.y - radius))
         return 0;
-    if ((float)(bounds[4] + radius) < x)
+    if ((float)(bounds->m_vecMax.y + radius) < x)
         return 0;
     x = delta.y * matrix.at.y + delta.x * matrix.at.x + delta.z * matrix.at.z;
-    if (x < (float)(bounds[2] - radius))
+    if (x < (float)(bounds->m_vecMin.z - radius))
         return 0;
-    return !((float)(bounds[5] + radius) < x);
+    return !((float)(bounds->m_vecMax.z + radius) < x);
 }
 
 // 0x715cf0
@@ -3196,7 +3196,7 @@ void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
 
 static CVector LampOffset_71ad(CVehicle* vehicle, int index, bool rear) {
     CBaseModelInfo* mi = gModelInfos[vehicle->m_modelIndex];
-    return *(CVector*)(*(char**)((char*)mi + 0x5c) + index * 0x18 + (rear ? 0xc : 0));
+    return ((CVehicleModelInfo*)mi)->m_pVehicleStruct->m_avDummyPos[index * 2 + (rear ? 1 : 0)]; // index * 0x18 bytes, rear = +0xc
 }
 
 static bool LampVisibleFromCamera_71ad(CVehicle* vehicle) {
@@ -3909,7 +3909,7 @@ void Func_71fac0(float* param_1, float param_2, float param_3, float param_4, un
 }
 
 extern float gDraft_8a2550;                                                                                                                                   // 0x8a2550
-float* DraftFunc_70ad60_71fb10(float*, float, float, float, unsigned int, float, float, float, unsigned int, float);                                                  // 0x71fb10
+CPosWithFixedPoint* DraftFunc_70ad60_71fb10(CPosWithFixedPoint*, float, float, float, unsigned int, float, float, float, unsigned int, float);                                                  // 0x71fb10
 CEntity* Func_772c40(float x, float y, float z, float dx, float dy, float dz, float maxRatio, CEntity* exclude, int favourAir, CEntity* preferred); // 0x772c40
 
 // 0x71fc50
@@ -4006,7 +4006,7 @@ void Func_71fc50(short* param_1, Sample20* param_2, Sample20* param_3, float* pa
         }
     }
     puVar8 = (unsigned int*)
-        DraftFunc_70ad60_71fb10((float*)(local_24), (float)(param_2->field_4), (float)(param_2->field_8), (float)(param_2->field_c), param_2->field_10, (float)(param_3->field_4), (float)(param_3->field_8), (float)(param_3->field_c), param_3->field_10, (float)(fVar2));
+        DraftFunc_70ad60_71fb10((CPosWithFixedPoint*)(local_24), (float)(param_2->field_4), (float)(param_2->field_8), (float)(param_2->field_c), param_2->field_10, (float)(param_3->field_4), (float)(param_3->field_8), (float)(param_3->field_c), param_3->field_10, (float)(fVar2));
     ((Sample20*)psVar3)->field_4 = *puVar8;
     ((Sample20*)psVar3)->field_8 = puVar8[1];
     ((Sample20*)psVar3)->field_c = puVar8[2];
@@ -4576,7 +4576,7 @@ void CVehicle::Func_71dfd0() {
     int iVar5;
     union {
         unsigned int u;
-        unsigned int* p;
+        CFxSystem** p;
     } U8; // slot -8 reused as array pointer
     union {
         unsigned char c;
@@ -4670,7 +4670,7 @@ void CVehicle::Func_71dfd0() {
             }
             if (U4.n > 0) {
                 do {
-                    pvVar3 = (void*)U8.p[iVar5];
+                    pvVar3 = U8.p[iVar5];
                     if (pvVar3 != (void*)0x0) {
                         pvVar1 = (void*)((CEntity*)this)->GetModellingMatrix();
                         ((CFxSystem*)pvVar3)->Func_4b1c70((float*)(pvVar1));
@@ -7839,7 +7839,7 @@ void CVehicle::DoBoatSplashes(float param_2) {
     char cVar2;
     CVector* pfVar3;
     CColModel* colModel;
-    float* pfVar5;
+    CColModel* pfVar5;
     CMatrix* matx; // this->m_matrix (the matrix sites of this function)
     unsigned char bVar6;
     double fVar7;
@@ -7934,10 +7934,10 @@ void CVehicle::DoBoatSplashes(float param_2) {
                 if (local_18 * (float)g_8a1fc0 < 1.0) {
                     mult.m_life = local_18 * (float)g_8a1fc0;
                 }
-                pfVar5 = (float*)((CEntity*)((intptr_t)this))->GetColModel();
-                local_10 = *pfVar5;
-                local_c = pfVar5[1];
-                local_8 = pfVar5[2];
+                pfVar5 = ((CEntity*)((intptr_t)this))->GetColModel();
+                local_10 = pfVar5->m_vecMin.x;
+                local_c = pfVar5->m_vecMin.y;
+                local_8 = pfVar5->m_vecMin.z;
                 colModel = ((CEntity*)((intptr_t)this))->GetColModel();
                 local_50 = colModel->m_vecMax.x;
                 param_2 = g_8a1f90;
@@ -9091,7 +9091,7 @@ void __fastcall DraftFunc_70ad60_71e5a0(CListLink* e, int unused) {
     CObject* o = n->m_pObject;
     if (o) {
         char* vt = *(char**)o;
-        ((void(__fastcall*)(char*, char*, int))(*(void**)vt))(((char*)o), vt, 1);
+        ((void(__fastcall*)(CObject*, char*, int))(*(void**)vt))(o, vt, 1);
     }
     n->m_pObject = 0;
     unsigned short dec = 0xffff;
@@ -9112,9 +9112,10 @@ void WaterCreatureManager_c::Exit() {
         gEntryUsed_cbbfd4.Remove(node);
         gEntryFree_cbbfc8.AddToFront(node);
         WorldRemove((CEntity*)((WaterCreature_c*)node)->m_pObject);
-        unsigned int* code = (unsigned int*)((WaterCreature_c*)node)->m_pObject;
+        CObject* code = ((WaterCreature_c*)node)->m_pObject;
         if (code) {
-            (*(void(__stdcall**)(int)) * code)(1); // slot 0 is stdcall (callee pops)
+            char* vt = *(char**)code;
+            (*(void(__stdcall**)(int))vt)(1); // slot 0 is stdcall (callee pops)
         }
         ((WaterCreature_c*)node)->m_pObject = 0;
         gNumTempObjects += 0xffff;
@@ -9736,17 +9737,17 @@ CPosWithFixedPoint::CPosWithFixedPoint(float x, float y, float z, float a, float
 }
 
 // 0x71fb10
-float* DraftFunc_70ad60_71fb10(float* param_1, float param_2, float param_3, float param_4, unsigned int param_5, float param_6, float param_7, float param_8, unsigned int param_9, float param_10) {
+CPosWithFixedPoint* DraftFunc_70ad60_71fb10(CPosWithFixedPoint* param_1, float param_2, float param_3, float param_4, unsigned int param_5, float param_6, float param_7, float param_8, unsigned int param_9, float param_10) {
     float fVar1;
     unsigned char uVar2;
 
     fVar1 = 1.0 - param_10;
-    *param_1 = param_2 * fVar1 + param_6 * param_10;
-    param_1[1] = param_3 * fVar1 + param_7 * param_10;
-    param_1[2] = param_4 * fVar1 + param_8 * param_10;
+    param_1->x = param_2 * fVar1 + param_6 * param_10;
+    param_1->y = param_3 * fVar1 + param_7 * param_10;
+    param_1->z = param_4 * fVar1 + param_8 * param_10;
     uVar2 = _ftol2_sse();
-    *(unsigned char*)(param_1 + 3) = uVar2;
+    param_1->field_c = uVar2;
     uVar2 = _ftol2_sse();
-    *(unsigned char*)((intptr_t)param_1 + 0xd) = uVar2;
+    param_1->field_d = uVar2;
     return param_1;
 }

@@ -32,8 +32,8 @@ CCutsceneObject::CCutsceneObject() {
 
 // atomic callback (0x5ccb00)
 // 0x5ccae0
-int Func_5ccae0(int a0) {
-    Func_5f18a0((RpAtomic*)a0);
+RpAtomic* Func_5ccae0(RpAtomic* a0) {
+    Func_5f18a0(a0);
     return a0;
 }
 
@@ -51,7 +51,7 @@ void Func_5ccb00(int model, RwObject* clump) {
     unsigned key = gModelInfos[model]->m_nKey;
     for (unsigned* h = gHashes_c5109c; h < gHashes_c5109c + 6; h++)
         if (key == *h) {
-            RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)((int (*)(int, int))Func_5ccae0), 0);
+            RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_5ccae0, 0);
             return;
         }
 }

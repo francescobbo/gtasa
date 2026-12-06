@@ -298,21 +298,21 @@ void RemoveEntityFromWorld_57cbd0(CEntity* entity) {
 
 // index of the player whose ped is p, -1 when none
 // 0x57d1a0
-int Func_57d1a0(char* p) {
+int Func_57d1a0(CPed* p) {
     int i = 0;
     // The original compares the record addresses as signed 32-bit values.
     for (CPlayerInfo* r = gPlayerInfos; (intptr_t)r < (intptr_t)(gPlayerInfos + 2); r++, i++)
-        if ((char*)r->m_ped == p)
+        if (r->m_ped == p)
             return i;
     return -1;
 }
 
 // Index of the player whose remote vehicle matches, or -1.
 // 0x57d1d0
-int FindPlayerByRemoteVehicle(char* vehicle) {
+int FindPlayerByRemoteVehicle(CVehicle* vehicle) {
     int i = 0;
     for (CVehicle** r = &gPlayerInfos[0].m_pRemoteVehicle; (intptr_t)r < (intptr_t)&gPlayerInfos[2].m_pRemoteVehicle; r += 100, ++i)
-        if ((char*)*r == vehicle)
+        if (*r == vehicle)
             return i;
     return -1;
 }
@@ -419,7 +419,7 @@ void Func_57da00() {
     }
 }
 
-bool TestLineOfSightColModel(void* line, CMatrix* m, void* col, char seeThrough, char shootThrough); // 0x415e40
+bool TestLineOfSightColModel(const float* line, const CMatrix* m, const CColModel* cm, char seeThrough, char shootThrough); // 0x415e40
 // false when the line hits an entity of the list (new scan code, flag bit 0, not the ignored one;
 // with checkTime, entities 0x57d140 rejects are skipped)
 // 0x57db90
@@ -439,7 +439,7 @@ bool Func_57db90(CPtrNode** list, CColLine* line, bool a2, bool checkTime) {
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CMatrix* m = e->m_matrix;
-        if (TestLineOfSightColModel(((void*)line), m, e->GetColModel(), a2, 0))
+        if (TestLineOfSightColModel(&line->start.x, m, e->GetColModel(), a2, 0))
             return false;
     }
     return true;
@@ -575,8 +575,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         if (!v || v == e)
             continue;
         ((CPhysical*)v)->RemoveCollidedEntity(e);
-        typedef void(__thiscall * Slot40)(char*, CEntity*);
-        (*(Slot40*)(*(char**)v + 0xa0))(((char*)v), e);
+        ((void(__thiscall*)(CVehiclePoolSlot*, CEntity*))(*(void***)v)[40])(v, e);
     }
     ObjectPool<CCutsceneObject>* opool = gObjectPool;
     for (int i = opool->size; i;) {
@@ -1333,7 +1332,7 @@ void Func_581770() {
     }
     for (int i = 0; i < 8; i++)
         if (gPedGroupActive[i])
-            GetEventGlobalGroup()->AddToEventHandler((char*)((char(*)[0x2d4])&gPedGroups)[i]);
+            GetEventGlobalGroup()->AddToEventHandler(&gPedGroups[i]);
     Func_4b3ac0();
     Func_4ba570();
     GetEventGlobalGroup()->Flush(0);

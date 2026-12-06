@@ -79,10 +79,10 @@ char* GetFrameNodeName(char* frame) { return gPlugin_d13c6c > 0 ? frame + gPlugi
 
 // set the frame's node name: copy up to 0x17 chars, always NUL-terminated at [0x17].
 // 0x763bd0
-void Func_763bd0(int frame, int name) {
-    char* dst = (char*)frame + gPlugin_d13c6c;
+void Func_763bd0(char* frame, const char* name) {
+    char* dst = frame + gPlugin_d13c6c;
     if (gPlugin_d13c6c > 0) {
-        strncpy(dst, (const char*)name, 0x17);
+        strncpy(dst, name, 0x17);
         dst[0x17] = '\0';
     }
 }

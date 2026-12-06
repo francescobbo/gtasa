@@ -155,7 +155,7 @@ float CObject::GetRopeHeight() { return gChains_5b9[FindRecord((intptr_t)this)].
 void CObject::SetChainLength(float f) { gChains_5b9[FindRecord((intptr_t)this)].field_31c = f; }
 
 // 0x5b62a0
-char* CObject::GetChainHeldEntity() { return (char*)gChains_5b9[FindRecord((intptr_t)this)].held; }
+CEntity* CObject::GetChainHeldEntity() { return gChains_5b9[FindRecord((intptr_t)this)].held; }
 
 // 0x5b62c0
 void CObject::ReleaseChainHeldEntity() { gChains_5b9[FindRecord((intptr_t)this)].Func_56c140(); }
@@ -512,16 +512,16 @@ void CObject::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* 
             }
             if ((unsigned char)m_damageEffect >= 0x14)
                 goto end;
-            float* b = (float*)((CEntity*)this)->GetColModel();
-            if (!(1.0f > b[3]) || !(1.0f > b[4]) || !(1.0f > b[5]))
+            CColModel* b = ((CEntity*)this)->GetColModel();
+            if (!(1.0f > b->m_vecMax.x) || !(1.0f > b->m_vecMax.y) || !(1.0f > b->m_vecMax.z))
                 goto end;
             CMatrix inv;
             inv.m_attached = 0;
             inv.m_ownsAttached = 0;
             CVector size, p, q;
-            size.x = b[3] - b[0];
-            size.y = b[4] - b[1];
-            size.z = b[5] - b[2];
+            size.x = b->m_vecMax.x - b->m_vecMin.x;
+            size.y = b->m_vecMax.y - b->m_vecMin.y;
+            size.z = b->m_vecMax.z - b->m_vecMin.z;
             p = *MultiplyMatrixWithVector(&q, m_matrix, &size);
             CVector* epos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             if (epos->z > p.z) {
@@ -619,12 +619,12 @@ unsigned char CObject::GetCollisionSubSteps(char* a0, char* a1) {
                 steps = (unsigned char)Func_548aa0((float)(q / 0.30000001192092896));
             }
         } else {
-            float* b = (float*)GetColModel();
-            float e = b[3] - b[0];
-            if (e > b[4] - b[1])
-                e = b[4] - b[1];
-            if (e > b[5] - b[2])
-                e = b[5] - b[2];
+            CColModel* b = GetColModel();
+            float e = b->m_vecMax.x - b->m_vecMin.x;
+            if (e > b->m_vecMax.y - b->m_vecMin.y)
+                e = b->m_vecMax.y - b->m_vecMin.y;
+            if (e > b->m_vecMax.z - b->m_vecMin.z)
+                e = b->m_vecMax.z - b->m_vecMin.z;
             e = g_9435d8 * e;
             float d2 = ((CVector*)m_moveSpeed)->MagnitudeSqr() * gTimeStep * gTimeStep;
             if (d2 >= e * e) {
@@ -994,7 +994,10 @@ void CObject::Explode() {
     if (m_objectData->fxType == 2) {
         CMatrix* mm = m_matrix;
         CMatrix m(*mm);
-        CVector off = *(CVector*)((char*)m_objectData + 0x24);
+        CVector off;
+        off.x = m_objectData->fxOffset[0];
+        off.y = m_objectData->fxOffset[1];
+        off.z = m_objectData->fxOffset[2];
         CVector t;
         CVector* rp = Multiply3x3_MV(&t, &m, &off);
         CVector r = *rp;

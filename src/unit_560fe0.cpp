@@ -49,7 +49,7 @@ extern char g_9e0c01;        // 0x9e0c01
 
 static const CVector* MapEntityPosition(CPhysical* entity) {
     CMatrixLink* matrix = entity->m_matrix;
-    return (const CVector*)(matrix ? (char*)matrix + 0x30 : (char*)entity + 4);
+    return matrix ? &matrix->pos : entity->m_placement.GetPos();
 }
 
 extern CVector gMapFallbackPosition; // 0xc0187c
@@ -588,7 +588,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
         if (!((VehIntTest_562)(*(void***)car)[0xe4 / 4])(car, 0)) {
             car = ((CPed*)m_ped)->m_pVehicle;
             if (!((VehPedTest_562)(*(void***)car)[0xe8 / 4])(car, (CPed*)m_ped)) {
-                if (!(*((unsigned char*)((CPed*)m_ped)->m_pVehicle + 0x36) & 0xf8))
+                if (!(((CPed*)m_ped)->m_pVehicle->m_typeStatus & 0xf8))
                     field_d5 = 1;
                 return;
             }
@@ -668,9 +668,11 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
                     int door = 0;
                     CVector doorPos;
                     if (Func_678d90((CPed*)m_ped, veh, &doorPos, &door)) {
-                        CTask* jt = Intel_562((CPed*)m_ped)->GetTaskSwim();
-                        *(CVector*)((char*)jt + 0x14) = doorPos;
-                        *(int*)((char*)jt + 0x58) = 5000;
+                        CTaskSimpleSwim* jt = (CTaskSimpleSwim*)Intel_562((CPed*)m_ped)->GetTaskSwim();
+                        jt->field_14 = doorPos.x;
+                        jt->field_18 = doorPos.y;
+                        jt->field_1c = doorPos.z;
+                        jt->m_nTimeStep = 5000;
                         redirected = true;
                     }
                 }
@@ -684,33 +686,40 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
         } else {
             // two players: drive what the other one is entering / driving as passenger, and the reverse
             CPlayerInfo* otherPed = gPlayerInfos + (player + 1) % 2;
-            char* otherIntel = *(char**)(*(char**)otherPed + 0x47c);
-            CTask* t14 = *(CTask**)(otherIntel + 0x14);
-            CTask* t10 = *(CTask**)(otherIntel + 0x10);
-            char* driving = 0;
-            char* passenger = 0;
+            CPedIntelligence* otherIntel = otherPed->m_ped->m_intelligence;
+            CTask* t14 = otherIntel->m_TaskMgr.primary[4];
+            CTask* t10 = otherIntel->m_TaskMgr.primary[3];
+            CVehicle* driving = 0;
+            CVehicle* passenger = 0;
             int type14 = 0, type10 = 0;
             if (t14)
                 type14 = t14->GetTaskType();
             if (t10) {
                 type10 = t10->GetTaskType();
-                if (type10 == 0x2bd || type10 == 0x2be || type10 == 0x2bf || type10 == 0x2cb)
-                    driving = *(char**)((char*)t10 + 0xc);
+                // the vehicle at +0xc of each of these tasks (the enter-as-driver, steal, drag-out and boat tasks)
+                if (type10 == 0x2bd)
+                    driving = ((CTaskComplexEnterCarAsDriver*)t10)->m_Car;
+                else if (type10 == 0x2be)
+                    driving = ((CTaskComplexStealCar*)t10)->field_c;
+                else if (type10 == 0x2bf)
+                    driving = ((CTaskComplexDragPedFromCar*)t10)->m_Car;
+                else if (type10 == 0x2cb)
+                    driving = ((CTaskComplexEnterBoatAsDriver*)t10)->m_EnterInto;
             }
             if (type14 == 1 || type10 == 1 || type14 == 0x2c5 || type10 == 0x2c5) {
-                char* op = *(char**)otherPed;
-                char* ov = *(char**)(op + 0x58c);
-                if (*(char**)(ov + 0x460) == op)
+                CPed* op = otherPed->m_ped;
+                CVehicle* ov = op->m_pVehicle;
+                if (ov->m_driver == op)
                     driving = ov;
                 else
                     passenger = ov;
             }
             if (type10 == 0x2bc)
-                passenger = (char*)((CTaskComplexEnterCarAsPassenger*)t10)->m_Car; // task type 700
-            if (driving == (char*)veh) {
+                passenger = ((CTaskComplexEnterCarAsPassenger*)t10)->m_Car; // task type 700
+            if (driving == veh) {
                 t = new CTaskComplexEnterCarAsPassenger(veh, 0, 0);
             } else {
-                if (passenger != (char*)veh && (driving || passenger))
+                if (passenger != veh && (driving || passenger))
                     return;
                 t = new CTaskComplexEnterCarAsDriver(veh);
             }

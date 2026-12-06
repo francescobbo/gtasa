@@ -179,7 +179,7 @@ CMatrix* CMatrix::Func_5b1180(CMatrix* p0) {
     return p0;
 }
 
-void RwMatrixUpdate_8260c0(float* m); // 0x8260c0
+void RwMatrixUpdate_8260c0(RwMatrix* m); // 0x8260c0
 // copies right / up / at / pos into the rw matrix
 // 0x5b11d0
 void CMatrix::UpdateRwMatrix(RwMatrix* rw) {
@@ -195,7 +195,7 @@ void CMatrix::UpdateRwMatrix(RwMatrix* rw) {
     rw->pos.x = pos.x;
     rw->pos.y = pos.y;
     rw->pos.z = pos.z;
-    RwMatrixUpdate_8260c0((float*)rw);
+    RwMatrixUpdate_8260c0(rw);
 }
 
 // copies the rows and the two words after them (0x40 bytes)
@@ -648,7 +648,7 @@ float* CMatrix::CopyToRwMatrix(float* rw) {
     *(CVector*)&rw[8] = at;
     CVector* p = &pos;
     *(CVector*)&rw[12] = *p;
-    RwMatrixUpdate_8260c0(rw);
+    RwMatrixUpdate_8260c0((RwMatrix*)rw);
     return rw;
 }
 

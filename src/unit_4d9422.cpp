@@ -14,6 +14,7 @@
 #include "BaseModelInfo.h"
 #include "AnimBlock.h"
 #include "AnimBlendAssocGroup.h"
+#include "AnimBlendAssocGroupArray.h"
 #include "AnimBlendHierarchy.h"
 #include "AnimBlendSequence.h"
 #include "KeyFrame.h"
@@ -46,7 +47,7 @@ extern int g_bd6f38;                                // 0xbd6f38
 void Func_5cc740();                                 // 0x5cc740
 void GetFrameNodeName(int);                              // 0x763c00
 void GetAnimHierarchyFromSkinClump(int);                              // 0x761890
-void Func_763bd0(int, int);                         // 0x763bd0
+void Func_763bd0(char*, const char*);               // 0x763bd0
 
 
 
@@ -409,7 +410,7 @@ void Func_4e0080(int a0) { GetFrameNodeName(a0); }
 
 // 0x4e0090
 int Func_4e0090(int a0, int a1) {
-    Func_763bd0(a0, a1);
+    Func_763bd0((char*)a0, (const char*)a1);
     return a0;
 }
 
@@ -517,10 +518,10 @@ CAnimBlendAssociation* NextAssocWithFlag(CAnimBlendAssociation* assoc, int flags
 // 0x4e0b10
 void* Func_4e0b10(RwObject* clump) {
     char** data = *(char***)((char*)clump + gPluginAnim);
-    char* l = *data;
+    void** l = (void**)*data;
     *data = 0;
-    *(int*)(l + 4) = 0;
-    return l - 4;
+    l[1] = 0;
+    return (char*)l - 4;
 }
 
 // 0x4e0b40
@@ -1034,7 +1035,7 @@ void StoreFrameByNodeIdCB_4e04f0(CAnimBlendFrameData* f, void* out) {
 // 0x4e0510
 static void StoreSkinnedFrames_4e0510(RwObject* clump, CAnimBlendFrameData** out) {
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + (char*)clump);
-    void* h = GetAnimHierarchyFromSkinClump(((char*)clump));
+    void* h = GetAnimHierarchyFromSkinClump(clump);
     for (int i = 1; i < 19; i++)
         out[i] = &d->frames[RpHAnimIDGetIndex((RpHAnimHierarchy *)h, PedNodeToBoneTag_4dfa10(i))];
 }
@@ -1092,7 +1093,7 @@ CAnimBlendFrameData* FindFrameFromNameKey(char* clump, unsigned key) {
     return gFoundFrame_bd6f50;
 }
 static inline bool IsSkinned_4e0(RwObject* clump) {
-    RpAtomic* a = (RpAtomic*)GetFirstAtomic(((char*)clump));
+    RpAtomic* a = (RpAtomic*)GetFirstAtomic(clump);
     if (!a)
         return false;
     return RpSkinGeometryGetSkin(a->geometry) != 0;
@@ -1169,17 +1170,18 @@ char* RpAnimBlendClumpGetMainAssociation(RwObject* clump, char** second, float* 
     char* main = 0;
     char* sec = 0;
     for (char* l = **(char***)(gPluginAnim + (char*)clump); l; l = *(char**)l) {
-        // sic: kept in the offset form (0x4e0820 scores lower with assoc->flags / blendAmount)
+        CAnimBlendAssociation* a = (CAnimBlendAssociation*)(l - 4);
+        // sic: the flags byte stays an offset read (a byte read of the short flags field is not a field form)
         unsigned char pf = *(unsigned char*)(l + 0x2a);
         if (pf >> 4 & 1)
             continue;
-        if (*(float*)(l + 0x14) > best) {
+        if (a->blendAmount > best) {
             sec = main;
             next = best;
             main = l - 4;
-            best = *(float*)(l + 0x14);
-        } else if (*(float*)(l + 0x14) > next) {
-            next = *(float*)(l + 0x14);
+            best = a->blendAmount;
+        } else if (a->blendAmount > next) {
+            next = a->blendAmount;
             sec = l - 4;
         }
     }
@@ -1196,11 +1198,11 @@ char* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump) {
     char* main = 0;
     char* l = **(char***)(gPluginAnim + (char*)clump);
     while (l) {
-        // sic: 0x4e08b0 matches only with the offset form (assoc->flags / blendAmount loses the MATCH)
-        unsigned short f = *(unsigned short*)(l + 0x2a);
+        CAnimBlendAssociation* a = (CAnimBlendAssociation*)(l - 4);
+        unsigned short f = a->flags;
         unsigned char b = f >> 4;
-        if ((b & 1) && *(float*)(l + 0x14) > best) {
-            best = *(float*)(l + 0x14);
+        if ((b & 1) && a->blendAmount > best) {
+            best = a->blendAmount;
             main = l - 4;
         }
         l = *(char**)l;
@@ -1223,7 +1225,7 @@ void RpAnimBlendClumpGiveAssociations(RwObject* clump, void* assoc) {
         } while (l);
     }
     *head = (char*)assoc + 4;
-    *(char***)((char*)assoc + 8) = head;
+    ((CAnimBlendAssociation*)assoc)->link[1] = head;
 }
 
 extern int g_bc6120;                             // 0xbc6120
@@ -1281,11 +1283,11 @@ void LoadAnimFiles() {
     LoadAnimFile(s, true, 0);
     RwStreamClose((RwStream *)s, 0);
     int n = g_bc6120;
-    int* p = (int*)operator new(n * 0x14 + 4);
+    CAnimBlendAssocGroupArray* p = (CAnimBlendAssocGroupArray*)operator new(n * 0x14 + 4);
     CAnimBlendAssocGroup* g = 0;
     if (p) {
-        *p = n;
-        g = (CAnimBlendAssocGroup*)(p + 1);
+        p->count = n;
+        g = p->groups;
         for (int i = 0; i < n; i++)
             new (&g[i]) CAnimBlendAssocGroup;
     }
@@ -1304,10 +1306,10 @@ CAnimBlendHierarchy* CAnimManager::GetAnimation(unsigned hash, CAnimBlock* b) {
 }
 // an empty RW animation (2 key frames per node) for the hierarchy
 // 0x4e0290
-void* CreateRtAnimation(char* hanim) {
+void* CreateRtAnimation(RpHAnimHierarchy* hanim) {
     if (!hanim)
         return 0;
-    int n = *(int*)(hanim + 4);
+    int n = hanim->numNodes;
     char* a = (char*)RtAnimAnimationCreate(0x253f2fb, 0, 0, 0.0f);
     if (!a)
         return 0;
@@ -1334,10 +1336,10 @@ CAnimBlendClumpData::~CAnimBlendClumpData() {
 // deletes every association playing on the clump (linked at +4 of each)
 // 0x4e0de0
 void RemoveAllAssociations(RwObject* clump) {
-    int* link = (int*)**(int**)(gPluginAnim + (char*)clump);
+    void** link = (void**)**(void***)(gPluginAnim + (char*)clump);
     while (link) {
-        int* next = (int*)*link;
-        CAnimBlendAssociation* a = (CAnimBlendAssociation*)(link - 1);
+        void** next = (void**)*link;
+        CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)link - 4);
         if (a)
             delete a;
         link = next;
@@ -2935,10 +2937,11 @@ void RtAnimBlendKeyFrameApply(float* m, const float* f) {
     m[14] = f[6];
 }
 
-// does the clump have anim blend data with an association list (+0x8)?
+// does the clump have anim blend data with frames (numFrames at +0x8)?
 // 0x4e0670
 bool Func_4e0670(RwObject* clump) {
-    return *(char**)((char*)clump + gPluginAnim) && *(int*)(*(char**)((char*)clump + gPluginAnim) + 8);
+    CAnimBlendClumpData* d = *(CAnimBlendClumpData**)((char*)clump + gPluginAnim);
+    return d && d->numFrames;
 }
 
 // 0x4e06a0
@@ -2992,9 +2995,11 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name) {
 // the clump's association with the anim id (0 if none)
 // 0x4e07c0
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id) {
-    for (void** l = (void**)**(void***)(gPluginAnim + (char*)clump); l; l = (void**)*l)
-        if (((CAnimBlendAssociation*)((char*)l - 4))->animId == id)
-            return (CAnimBlendAssociation*)((char*)l - 4);
+    for (void** l = (void**)**(void***)(gPluginAnim + (char*)clump); l; l = (void**)*l) {
+        CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)l - 4);
+        if (a->animId == id)
+            return a;
+    }
     return 0;
 }
 

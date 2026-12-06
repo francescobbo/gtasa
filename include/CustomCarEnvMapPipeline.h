@@ -47,7 +47,7 @@ typedef char CustomEnvMapPipeAtomicData_size_check[sizeof(CustomEnvMapPipeAtomic
 // per material (0x8 bytes; gta-reversed: Specularity, Texture)
 struct CustomSpecMapPipeMaterialData : CrtArrayNew {
     float Specularity; // +0x0
-    void* Texture;     // +0x4 (an RwTexture)
+    struct RwTexture* Texture; // +0x4 (an RwTexture; 0x5f53d0 / 0x5f46b0 store and read it as a pointer)
 };
 typedef char CustomSpecMapPipeMaterialData_size_check[sizeof(CustomSpecMapPipeMaterialData) == 0x8 || sizeof(void*) != 4 ? 1 : -1];
 

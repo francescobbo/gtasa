@@ -1160,9 +1160,8 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateNextSubTask(CPed* p) {
                 return 0;
             return CreateSubTask(0x384, ped);
         case 0x384: {
-            unsigned char* fl = (unsigned char*)this + 0x24; // kept raw: bit 4 of the flag byte has no field, and the xor-merge form is the original's (0x6977a0 drops 35% -> 21% with a bit field)
-            unsigned char sub = *((unsigned char*)m_pSubTask + 0x20);
-            *fl ^= ((sub << 2) ^ *fl) & 0x10;
+            CTaskSimpleGoToPoint* sub = (CTaskSimpleGoToPoint*)m_pSubTask;
+            field_24_10 ^= (sub->bit2 ^ field_24_10) & 1; // bit 4 of +0x24 takes bit 2 of the sub-task's +0x20 byte
             return CreateSubTask(0xcb, ped);
         }
     }
@@ -4098,8 +4097,8 @@ void __fastcall Func_69db60(CTaskComplexFollowNodeRoute* self, int, CPed* ped) {
                 }
                 if ((unsigned)(*(int*)((char*)b + 0x68) + *(int*)((char*)b + 0x64)) <= (unsigned)gTimeMs) {
                     int who = ped->m_weapons[ped->m_currentWeaponSlot].type;
-                    unsigned int* r = (unsigned int*)GetWeaponInfo_7771e0(who, (char)ped->GetCurrentWeaponSkill());
-                    if (((r[6] >> 1) & 1) != 0) {
+                    CWeaponInfo* r = GetWeaponInfo_7771e0(who, (char)ped->GetCurrentWeaponSkill());
+                    if (((r->flags >> 1) & 1) != 0) {
                         *(int*)((char*)b + 0x64) = gTimeMs;
                         *(int*)((char*)b + 0x68) = g_948810_699;
                         *(char*)((char*)b + 0x6c) = 1;

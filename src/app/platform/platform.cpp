@@ -311,29 +311,29 @@ extern float gVec_9465dc[3];                                                    
 
 
 // 0x637600
-unsigned int GlobalBulkCall_637600(int param_1, int param_2) {
+unsigned int GlobalBulkCall_637600(RwCamera* param_1, int param_2) {
     if (param_1 == 0 || gGlobalDraft_ca3dec == 0 || param_2 >= (int)gGlobalDraft_ca3dec || param_2 < 0)
         return 0;
     int count = (int)gGlobalDraft_ca3dec - param_2 - 1;
     CViewPreset* node = gField_ca3de8;
-    void* frame = *(void**)((char*)param_1 + 4);
+    RwFrame* frame = param_1->object.object.parent;
     gGlobalDraft_946600 = param_2;
     // Walk to the node at index param_2 (stops early at the end of the list).
     for (; count > 0 && node; --count)
         node = node->next;
 
-    RwFrameSetIdentity((RwFrame *)frame);
-    RwFrameRotate((RwFrame *)frame, (const RwV3d *)gVec_9465d0, -node->values[3], (RwOpCombineType)0);
-    RwFrameRotate((RwFrame *)frame, (const RwV3d *)gVec_9465dc, node->values[4], (RwOpCombineType)2);
-    RwFrameTranslate((RwFrame *)frame, (const RwV3d *)node->values, (RwOpCombineType)2);
-    RwFrameUpdateObjects((RwFrame *)frame);
-    RwCameraSetNearClipPlane((RwCamera *)((void*)param_1), node->values[5]);
-    RwCameraSetFarClipPlane((RwCamera *)((void*)param_1), node->values[6]);
+    RwFrameSetIdentity(frame);
+    RwFrameRotate(frame, (const RwV3d *)gVec_9465d0, -node->values[3], (RwOpCombineType)0);
+    RwFrameRotate(frame, (const RwV3d *)gVec_9465dc, node->values[4], (RwOpCombineType)2);
+    RwFrameTranslate(frame, (const RwV3d *)node->values, (RwOpCombineType)2);
+    RwFrameUpdateObjects(frame);
+    RwCameraSetNearClipPlane(param_1, node->values[5]);
+    RwCameraSetFarClipPlane(param_1, node->values[6]);
     return 1;
 }
 
 // 0x6376d0
-bool Func_6376d0(int param_1) {
+bool Func_6376d0(RwCamera* param_1) {
     unsigned int uVar1;
 
     if ((param_1 != 0) && (gGlobalDraft_ca3dec != 0)) {
@@ -341,14 +341,14 @@ bool Func_6376d0(int param_1) {
         if (gGlobalDraft_ca3dec <= gGlobalDraft_946600) {
             gGlobalDraft_946600 = 0;
         }
-        uVar1 = GlobalBulkCall_637600((int)(param_1), (int)(gGlobalDraft_946600));
+        uVar1 = GlobalBulkCall_637600(param_1, (int)(gGlobalDraft_946600));
         return uVar1 != 0;
     }
     return false;
 }
 
 // 0x637710
-bool Func_637710(int param_1) {
+bool Func_637710(RwCamera* param_1) {
     unsigned int uVar1;
 
     if ((param_1 != 0) && (gGlobalDraft_ca3dec != 0)) {
@@ -356,7 +356,7 @@ bool Func_637710(int param_1) {
         if (gGlobalDraft_946600 < 0) {
             gGlobalDraft_946600 = gGlobalDraft_ca3dec + -1;
         }
-        uVar1 = GlobalBulkCall_637600((int)(param_1), (int)(gGlobalDraft_946600));
+        uVar1 = GlobalBulkCall_637600(param_1, (int)(gGlobalDraft_946600));
         return uVar1 != 0;
     }
     return false;
@@ -505,7 +505,7 @@ int Func_637e30(RwCamera* obj) {
     } else {
         result = Func_637c00();
         if (result != 0)
-            GlobalBulkCall_637600((intptr_t)obj, gField_ca3dec - 1);
+            GlobalBulkCall_637600(obj, gField_ca3dec - 1);
     }
     iface->fclose(file);
     return result;
