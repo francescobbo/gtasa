@@ -238,10 +238,10 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(CPlaceable* ped) {
 // Subtask factory: returns the current subtask when it already has the type, else builds one.
 // Partial reconstruction. The original's SEH frame (the local_8 unwind state set before each allocation)
 // is not reproduced. Placed in CTaskComplexKillCriminal: +0xc is read as a ped (flags +0x46c, vehicle +0x58c), as m_Criminal is.
-unsigned int CTaskComplexKillCriminal::Func_6b9200(int taskType, CPed* ent, char force) {
+CTask* CTaskComplexKillCriminal::Func_6b9200(int taskType, CPed* ent, char force) {
     if (!force && m_pSubTask) {
         CTask* sub = m_pSubTask;
-        if (sub->GetTaskType() == taskType) return (unsigned int)(uintptr_t)m_pSubTask;
+        if (sub->GetTaskType() == taskType) return m_pSubTask;
     }
     CPed* owner = m_Criminal;
     CVehicle* tgt = ent->m_pVehicle;
@@ -250,40 +250,40 @@ unsigned int CTaskComplexKillCriminal::Func_6b9200(int taskType, CPed* ent, char
         if (taskType == 0x2d4) {
             if (!tgt) return 0;
             if ((owner->m_nPedFlags & 0x100) == 0 || owner->m_pVehicle == 0) {
-                return (unsigned)(uintptr_t) new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)(void*)owner, 0x37, 2, g_8a1f7c);
+                return new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)(void*)owner, 0x37, 2, g_8a1f7c);
             } else if (tgt->m_nVehicleType == 9) {
                 CVehicle* t = owner->m_pVehicle;
-                return (unsigned)(uintptr_t) new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x35, 2, (float)t->m_autoPilot.m_nCruiseSpeed + g_8a17c8);
+                return new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x35, 2, (float)t->m_autoPilot.m_nCruiseSpeed + g_8a17c8);
             } else {
                 CVehicle* t = owner->m_pVehicle;
-                return (unsigned)(uintptr_t) new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x12, 2, (float)t->m_autoPilot.m_nCruiseSpeed + g_8a17c8);
+                return new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x12, 2, (float)t->m_autoPilot.m_nCruiseSpeed + g_8a17c8);
             }
             return 0;
         }
         switch (taskType) {
             case 700:
-                return (unsigned)(uintptr_t) new CTaskComplexEnterCarAsPassenger(tgt, 0, false);
+                return new CTaskComplexEnterCarAsPassenger(tgt, 0, false);
             case 0x2bd:
-                return (unsigned)(uintptr_t) new CTaskComplexEnterCarAsDriver(tgt);
+                return new CTaskComplexEnterCarAsDriver(tgt);
             case 0x2c0:
-                return (unsigned)(uintptr_t) new CTaskComplexLeaveCar(tgt, 0, 0, 1, 0);
+                return new CTaskComplexLeaveCar(tgt, 0, 0, 1, 0);
             case 0x2c5: {
-                return (unsigned)(uintptr_t) new CTaskSimpleCarDrive(tgt, 0, 0);
+                return new CTaskSimpleCarDrive(tgt, 0, 0);
             }
             default:
                 return 0;
         }
     }
 
-    unsigned int result = 0;
+    CTask* result = 0;
     if (taskType == 1000) {
-        result = (unsigned)(uintptr_t) new CTaskComplexKillPedOnFoot(owner, -1, 0, 0, 0, 1);
+        result = new CTaskComplexKillPedOnFoot(owner, -1, 0, 0, 0, 1);
     } else {
         if (taskType != 0x3fe) {
             if (taskType == 0x516 && owner) (owner)->SetPedDefaultDecisionMaker();
             return 0;
         }
-        result = (unsigned)(uintptr_t) new CTaskSimpleGangDriveBy((CEntity*)owner, 0, g_8a1ff0, 0x46, 8, 0);
+        result = new CTaskSimpleGangDriveBy((CEntity*)owner, 0, g_8a1ff0, 0x46, 8, 0);
     }
     owner->SetCurrentWeapon(0x16);
     return result;
@@ -707,7 +707,7 @@ void CTaskSimpleArrestPed::Func_6b89e0(CPed* param_2) {
     pvVar4 = CAnimManager::BlendAnimation((void*)((void*)param_2->m_rwObject), (int)(0), (int)(0x8b), (float)(gBranchDraft_8a24b8));
     this->m_Assoc = pvVar4;
     pvVar4->flags = pvVar4->flags | 1;
-    this->m_Assoc->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))0x6b89c0, (CTaskSimple*)(intptr_t)(intptr_t)param_1);
+    this->m_Assoc->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_6b89c0, (CTaskSimple*)param_1);
     bVar3 = this->m_Ped->IsPlayer();
     if (bVar3) {
         param_2->Say((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));

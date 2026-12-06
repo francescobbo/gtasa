@@ -718,8 +718,8 @@ void CVehicle::ActivateBomb() {
 // Unit 0x70ad60-0x71fe90 (split from platform/unit_70a21d.cpp; start: low objmap boundary): material / atomic alpha
 // callbacks and more (mostly unwritten).
 // 0x70cae0
-char* SetMaterialAlphaCB_70cae0(char* mat, void* alpha) {
-    mat[7] = (char)(intptr_t)alpha;
+char* SetMaterialAlphaCB_70cae0(char* mat, int alpha) {
+    mat[7] = (char)alpha;
     return mat;
 }
 // every material of the atomic to alpha (geometry flag 0x40: modulate material colour)
@@ -4065,7 +4065,7 @@ void WaterCreatureManager_c::TryToExitGroup(WaterCreature_c* param_2) {
     return;
 }
 
-unsigned int Ext_76aeb0(int, int, float, float, float, float, float*, int); // 0x76aeb0
+unsigned int Ext_76aeb0(CEntity*, int, float, float, float, float, float*, CEntity*); // 0x76aeb0
 
 // Field offsets follow the original object layout.
 
@@ -4349,7 +4349,7 @@ void CVehicle::Func_71aa30(int param_2, char param_3) {
         pos.y = delta.y + pos.y;
         pos.z = delta.z + pos.z;
         this->field_4a9 = ((bVar1 == 0) * '\x04' ^ bVar8) & 0xc ^ bVar8;
-        Ext_76aeb0((int)((intptr_t)param_1), (int)(0x15), (float)(pos.x), (float)(pos.y), (float)(pos.z), (float)(0.0), &mtx->up.x, (int)(0));
+        Ext_76aeb0(param_1, (int)(0x15), (float)(pos.x), (float)(pos.y), (float)(pos.z), (float)(0.0), &mtx->up.x, 0);
         if (((this->m_driver != 0) &&
              (bVar2 = this->m_driver->IsPlayer(), bVar2)) &&
             ((iVar6 = this->m_driver->m_pedType, iVar6 == 0 || (iVar6 == 1)))) {
@@ -4436,7 +4436,7 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                 pfVar10 = mtx ? &mtx->pos : param_1->m_placement.GetPos();
                 fVar1 = (float)gNextDraft_8bd990;
                 fVar2 = (float)g_8a1df8;
-                Ext_76aeb0((int)((intptr_t)param_1), (int)(0x3a), (float)(pfVar10->x + mtx->at.x * fVar2 + mtx->up.x * fVar1), (float)(pfVar10->y + mtx->up.y * fVar1 + mtx->at.y * fVar2), (float)(pfVar10->z + fVar1 * mtx->up.z + fVar2 * mtx->at.z), (float)(0.0), &mtx->up.x, (int)(0));
+                Ext_76aeb0(param_1, (int)(0x3a),(float)(pfVar10->x + mtx->at.x * fVar2 + mtx->up.x * fVar1), (float)(pfVar10->y + mtx->up.y * fVar1 + mtx->at.y * fVar2), (float)(pfVar10->z + fVar1 * mtx->up.z + fVar2 * mtx->at.z), (float)(0.0), &mtx->up.x, (int)(0));
                 (this->m_nGunFiringTime) = gTimeMs;
             }
             sVar4 = ((pvVar7))->GetCarGunFired();
@@ -4515,7 +4515,7 @@ void CVehicle::Func_71dfd0() {
 
     pvVar3 = (void*)0x0;
     if (((this->m_nVehicleSubType == 4) &&
-         (pvVar1 = FindPlayerVehicle((int)(-1), (bool)(false)), (void*)this == pvVar1)) &&
+         (pvVar1 = FindPlayerVehicle((int)(-1), (bool)(false)), this == pvVar1)) &&
         (((CPlane*)this)->m_FireMissilePressedTime == 0)) {
         Func_775fd0_534((int)(0));
     }
@@ -4560,7 +4560,7 @@ void CVehicle::Func_71dfd0() {
                         }
                     }
                     if (pvVar3 != (void*)0x0) {
-                        this->Func_71a820((unsigned int)((uintptr_t)pvVar3), (int)(uVar4), (char)('\x01'));
+                        this->Func_71a820((CEntity*)pvVar3, (int)(uVar4), (char)('\x01'));
                     }
                 }
                 break;
@@ -4570,12 +4570,12 @@ void CVehicle::Func_71dfd0() {
                 }
         }
         if (this->m_nVehicleSubType == 3) {
-            U8.u = (unsigned int)(uintptr_t)((CHeli*)this)->m_ppGunflashFx;
+            U8.p = ((CHeli*)this)->m_ppGunflashFx;
         } else {
             if (this->m_nVehicleSubType != 4) {
                 return;
             }
-            U8.u = (unsigned int)(uintptr_t)((CPlane*)this)->m_pGunParticles;
+            U8.p = ((CPlane*)this)->m_pGunParticles;
         }
         iVar5 = 0;
         if (U8.u != 0) {
@@ -4694,7 +4694,7 @@ void CVehicle::Func_7181a0() {
     if ((intptr_t)this->m_matrix == 0) {
         pfVar5 = &param_1->m_placement.x;
     }
-    if (((unsigned int)(intptr_t)gCamera.m_matrix) == 0) {
+    if (gCamera.m_matrix == 0) {
         pfVar2 = &gCamera.m_placement.x;
     } else {
         pfVar2 = &gCamera.m_matrix->pos.x;
@@ -5244,7 +5244,7 @@ void CVehicle::DoPlaneGunFireFX(void* param_2, void* param_3, unsigned int* para
             return;
         }
         if (((CHeli*)param_1)->m_ppGunflashFx == 0) {
-            ((CHeli*)param_1)->m_ppGunflashFx = new void*[this->Func_70e170()];
+            ((CHeli*)param_1)->m_ppGunflashFx = new CFxSystem*[this->Func_70e170()];
             iVar1 = 0;
             if (0 < this->Func_70e170()) {
                 do {
@@ -5264,9 +5264,9 @@ void CVehicle::DoPlaneGunFireFX(void* param_2, void* param_3, unsigned int* para
             ((CHeli*)param_1)->m_ppGunflashFx[param_5] = uVar2;
         }
         if (((CHeli*)param_1)->m_ppGunflashFx[param_5] == 0) goto LAB_0070eea4;
-        ((CFxSystem*)((CHeli*)param_1)->m_ppGunflashFx[param_5])->Func_4b1ca0((CVector*)(param_3));
+        ((CHeli*)param_1)->m_ppGunflashFx[param_5]->Func_4b1ca0((CVector*)(param_3));
     }
-    ((CFxSystem*)((CHeli*)param_1)->m_ppGunflashFx[param_5])->Play();
+    ((CHeli*)param_1)->m_ppGunflashFx[param_5]->Play();
 LAB_0070eea4:
     if (g_cb92e9 != '\0') {
         local_c = 0;
@@ -8429,7 +8429,7 @@ LAB_0071a7a8:
 }
 
 // 0x71a820
-void CVehicle::Func_71a820(unsigned int param_2, int param_3, char param_4) {
+void CVehicle::Func_71a820(CEntity* param_2, int param_3, char param_4) {
     int iVar6 = param_3 == 1 ? this->m_nProjectileWeaponFiringTime : this->m_nAdditionalProjectileWeaponFiringTime;
     if (param_4 == 0 || gTimeMs > (unsigned int)(this->GetPlaneOrdnanceRateOfFire(param_3) + iVar6)) {
         CMatrix* m = this->m_matrix;
@@ -8469,7 +8469,7 @@ void CVehicle::Func_71a820(unsigned int param_2, int param_3, char param_4) {
         base[0] = base[0] + v[0];
         base[1] = base[1] + v[1];
         base[2] = base[2] + v[2];
-        Ext_76aeb0((intptr_t)this, 0x14, base[0], base[1], base[2], gTimeStep, U, (int)param_2);
+        Ext_76aeb0(this, 0x14, base[0], base[1], base[2], gTimeStep, U, param_2);
         if (this->m_driver != 0 && this->m_driver->IsPlayer()) {
             int type = this->m_driver->m_pedType;
             if (type == 0 || type == 1) {

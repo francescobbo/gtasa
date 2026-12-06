@@ -20,6 +20,8 @@
 
 #include "TaskDataSetters.h"
 
+extern const char g_8a39c4[]; // 0x8a39c4
+
 // 0x6becd0
 void CTaskDataSetters::Func_6becd0(int a0, int a1, int a2) {
     field_40 = a0;
@@ -43,7 +45,7 @@ static CTask* CreateSubTask_6be9c0(CTaskComplexPolicePursuit* t, int type, CPed*
                 return 0;
             return (CTask*)new CTaskComplexArrestPed((CPed*)(intptr_t)t->field_14);
         case 0x1a5:
-            return new CTaskSimpleRunAnim(0, 0x87, 4.0f, 0x1a5, (const char*)0x8a39c4, 0);
+            return new CTaskSimpleRunAnim(0, 0x87, 4.0f, 0x1a5, g_8a39c4, 0);
         case 0x38b:
             return (CTask*)new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>(ped, 0xc350, 1000, 2.0f, 2.0f, 2.0f, true, true);
         case 0xcb:

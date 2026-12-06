@@ -1499,7 +1499,7 @@ void WorldRemove(class CEntity* e);                                             
 void Func_5bc1d0(CPed* ped, char keepFatMuscle);                                            // 0x5bc1d0
 void StreamingDisableTimer();                                                        // 0x57a8b0
 float Func_57a4c0(CVector);                                                // 0x57a4c0
-void* RwCameraSetFarClipPlane(int, float);                                             // 0x822ab0
+RwCamera* RwCameraSetFarClipPlane(RwCamera* camera, float farClip);                                // 0x822ab0
 void RemoveRequestedModels();                                                        // 0x40f6e0
 void DeleteRwObjectsAwayFrom(void*);                                                   // 0x409580
 void Func_407d60();                                                        // 0x407d60
@@ -1566,7 +1566,7 @@ void Remove2ndPlayerIfPresent() {
 void SortOutStreamingAndMemory(CVector* pos, float heading) {
     StreamingDisableTimer();
     float f = Func_57a4c0(*pos);
-    RwCameraSetFarClipPlane(((int)(intptr_t)g_bfcd9c), f);
+    RwCameraSetFarClipPlane(g_bfcd9c, f);
     RemoveRequestedModels();
     DeleteRwObjectsAwayFrom(pos);
     Func_407d60();

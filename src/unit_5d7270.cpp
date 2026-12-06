@@ -2821,12 +2821,12 @@ void CDecisionMakers::Func_5dac40(const CDecisionMakerDefaults* src) {
 // 0x5d78c0
 RwCamera* Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
     RwCamera* pvVar1;
-    unsigned int uVar2;
+    RwFrame* uVar2;
 
     pvVar1 = RwCameraCreate();
     if (pvVar1 != (void*)0x0) {
-        uVar2 = (unsigned int)(intptr_t)RwFrameCreate();
-        RwObjectSetFrame(((void*)pvVar1), (RwFrame *)((void*)(intptr_t)(uVar2)));
+        uVar2 = RwFrameCreate();
+        RwObjectSetFrame(((void*)pvVar1), uVar2);
         pvVar1->frameBuffer = RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
         if (param_3 != 0) {
             pvVar1->zBuffer = RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(1));

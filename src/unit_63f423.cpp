@@ -27,15 +27,15 @@ void CTaskSimpleThrowProjectile::Func_63f430(char a, CEntity* b, CVector* c) {
     }
     if (b) {
         CEntity** slot = &m_TargetEntity;
-        if ((intptr_t)b != (int)(intptr_t)*slot) {
+        if (b != *slot) {
             if (*slot) {
                 (*slot)->CleanUpOldReference(slot);
             }
-            *slot = (CEntity*)(intptr_t)(intptr_t)b;
+            *slot = b;
             b->RegisterReference(slot);
         }
     }
     if (c) {
-        this->m_TargetPos = *(CVector*)(intptr_t)(intptr_t)c;
+        this->m_TargetPos = *c;
     }
 }

@@ -51,7 +51,7 @@
 // Unit 0x5f1820-0x5f9b50 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): custom
 // render pipelines (vehicle, building, env map / specular materials and their pools); likely several objects.
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-void Func_8326c0(int, int);                      // 0x8326c0
+void Func_8326c0(RwTexture* tex, int stage);     // 0x8326c0 (tex: +0x50 read, 0 = none)
 void Func_830b90(int, int, int);                 // 0x830b90
 extern CPPTriPlantBuffer g_c8fd38;               // 0xc8fd38
 int GetPipelineId(RpAtomic* atomic);                   // 0x763d10
@@ -340,7 +340,7 @@ void Func_5f2200(RwResEntry* repEntry, void* object, unsigned char type, unsigne
             g_c8fb9c = (float)(env->scaleY * 0.125);
             g_c8fbc4 = 1.0f;
             g_c8fbb0 = 1.0f;
-            Func_8326c0((int)(intptr_t)env->Texture, 1);
+            Func_8326c0(env->Texture, 1);
             int f = (int)((float)(env->shininess * 0.003921568859368563) * 254.0);
             if (f > 0xff)
                 f = 0xff;
@@ -1408,7 +1408,7 @@ void Func_5f5490(RwResEntry* repEntry, char* atomic, unsigned char type, unsigne
             gEnvMatrix_c8fcd8[8] = off[0];
             gEnvMatrix_c8fcd8[9] = off[1];
             Func_82ebe0(0x11, gEnvMatrix_c8fcd8);
-            Func_8326c0((int)(intptr_t)env->Texture, 1);
+            Func_8326c0(env->Texture, 1);
             int f = (int)((float)(env->shininess * 0.003921568859368563) * 254.0 * k);
             if (f > 0xff)
                 f = 0xff;
@@ -1447,7 +1447,7 @@ void Func_5f5490(RwResEntry* repEntry, char* atomic, unsigned char type, unsigne
             gEnvMatrix_c8fc98[8] = off[0];
             gEnvMatrix_c8fc98[9] = off[1];
             Func_82ebe0(0x11, gEnvMatrix_c8fc98);
-            Func_8326c0((int)(intptr_t)env->Texture, 1);
+            Func_8326c0(env->Texture, 1);
             int a = (int)(k * 24.0);
             if (a > 0xff)
                 a = 0xff;
@@ -1643,7 +1643,7 @@ int Func_5f6200(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1) {
 // 0x5f6260
 int Func_5f6260(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1, char a2, RwTexture* a3) {
     if ((a2 & 132)) {
-        Func_8326c0(((intptr_t)a3), 0);
+        Func_8326c0(a3, 0);
         Func_830b90(0, 1, 4);
         Func_830b90(0, 2, 2);
         Func_830b90(0, 3, 0);
@@ -3395,7 +3395,7 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
 }
 
 extern float g_959d64_5f;      // 0x959d64
-int Func_78aa50_5f(int);       // 0x78aa50
+int Func_78aa50_5f(RpLight* light); // 0x78aa50 (reads the light's fields at +0x18..+0x20)
 void Func_78adf0_5f(int, int); // 0x78adf0
 
 // 0x5f2190
@@ -3405,7 +3405,7 @@ void Func_5f2190(RpAtomic* atomic) {
         gAmbient_959d58[1] = gAmbientLight->field_18[1];
         gAmbient_959d58[2] = gAmbientLight->field_18[2];
         g_959d64_5f = 1.0f;
-        int light = Func_78aa50_5f((int)(intptr_t)gDirLight);
+        int light = Func_78aa50_5f(gDirLight);
         Func_78adf0_5f(light, 1);
         return;
     }
@@ -3613,7 +3613,7 @@ void Func_5f3290(RwResEntry* repEntry, void* object, unsigned char type, unsigne
             g_c8fbe4_5f = (float)(env->scaleY * 0.125);
             g_c8fc0c_5f = 1.0f;
             g_c8fbf8_5f = 1.0f;
-            Func_8326c0((int)(intptr_t)env->Texture, 1);
+            Func_8326c0(env->Texture, 1);
             int f = (int)((float)(env->shininess * 0.003921568859368563) * 254.0);
             if (f > 0xff)
                 f = 0xff;
@@ -3980,7 +3980,7 @@ void Func_5f76c0() {
     }
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            if ((int)(intptr_t)gGrassTex_c908f0[j * 4 + i] != 0) {
+            if (gGrassTex_c908f0[j * 4 + i] != 0) {
                 RwTextureDestroy((RwTexture *)(gGrassTex_c908f0[j * 4 + i]));
                 gGrassTex_c908f0[j * 4 + i] = 0;
             }
@@ -3996,7 +3996,7 @@ void Func_5f76c0() {
 CPlantColEntEntry* Func_5f7cc0(CEntity* id, char searchActive) {
     if (searchActive != 0) {
         for (CPlantColEntEntry* active = g_c908ec_5f; active != 0; active = active->m_next) {
-            if ((int)(intptr_t)active->m_entity == (intptr_t)id)
+            if (active->m_entity == id)
                 return active;
         }
     }
@@ -4069,16 +4069,16 @@ int Func_5f8bc0(CPlantColEntEntry* param_1, CVector* param_2, int param_3) {
 
 
 // 0x5f8fb0
-int Func_5f8fb0(const char* filename) {
-    int clump = 0;
+RpClump* Func_5f8fb0(const char* filename) {
+    RpClump* clump = 0;
     SetLastError(0);
-    int stream = (int)(intptr_t)(RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, filename));
+    RwStream* stream = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, filename);
     if (stream != 0) {
-        if (RwStreamFindChunk((RwStream *)((void*)(intptr_t)stream), 0x10, 0, 0) != 0) {
-            clump = (int)(intptr_t)(RpClumpStreamRead((RwStream *)(intptr_t)stream));
+        if (RwStreamFindChunk(stream, 0x10, 0, 0) != 0) {
+            clump = RpClumpStreamRead(stream);
         }
     }
-    RwStreamClose((RwStream *)(intptr_t)stream, 0);
+    RwStreamClose(stream, 0);
     return clump;
 }
 

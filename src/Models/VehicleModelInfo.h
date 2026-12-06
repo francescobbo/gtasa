@@ -50,7 +50,7 @@ public:
     void SetupMaterials_4d2ed0();                        // 0x4d2ed0
     void SetComponentFlags_4d1f10(void* frame, unsigned f); // 0x4d1f10
     char* GetCustomCarPlateText();                       // 0x4d2c60 the 8-char plate text at +0x28, 0 when empty (name from gta-reversed)
-    int Func_4d1e10();                                   // 0x4d1e10 (m_pRwObject is the clump)
+    RpClump* Func_4d1e10();                              // 0x4d1e10 (m_pRwObject is the clump; returns the clump)
     void GetWheelPosn(int i, CVector* out, bool local);   // 0x4d2040 the position of wheel i (the model's, or the world's)
     int ChooseComponent();                                   // 0x4d2360 (gta-reversed, by behaviour)
     int ChooseSecondComponent();                                   // 0x4d2440 (gta-reversed, by behaviour)

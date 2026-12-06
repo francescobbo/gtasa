@@ -183,8 +183,8 @@ public:
     void DropWeapons_45d9e0();                                                                               // 0x45d9e0
     void Func_6290b0();                                                                                      // 0x6290b0 group-member loop (draft)
     CPed* Func_629540();                                                                                     // 0x629540 the ped to command; 0 when none
-    void Func_62a120(CEntity* other, int* outIdx, float* outBest, float maxDist, float angle, int unused);                 // 0x62a120
-    void Func_62a330(CEntity* other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative); // 0x62a330
+    void Func_62a120(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, int unused);                 // 0x62a120
+    void Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, char wantNegative); // 0x62a330
     void Func_605100();                                                                                      // 0x605100 pending +0x710 == 0x37 and the current slot empty: takes out the weapon (0x604eb0, 0x6025c0)
     void SetPedDefaultDecisionMaker();                                                                                      // 0x5fc410 0x61ce70 on the intelligence with -2 (players), -1 (mission ped) or the ped stats' byte +0x32 (gta-reversed, by behaviour)
     void Func_446750(char a0);                                                                               // 0x446750 field_71a = a0

@@ -47,8 +47,8 @@ bool CTaskSimpleBeKickedOnGround::ProcessPed(CPed* p0) {
 }
 
 bool Func_54d790();                                                                       // 0x54d790
-unsigned int* FirstAssocWithFlag(int, int);                                              // 0x4e09a0
-unsigned int GetAnimHierarchyFromSkinClump(unsigned int);                                           // 0x761890
+CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int flags);                       // 0x4e09a0
+void* GetAnimHierarchyFromSkinClump(void* clump);                                        // 0x761890
 
 // 0x63f950
 void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
@@ -56,37 +56,35 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
     CTaskSimpleBeKickedOnGround* param_1 = this;
     unsigned short* puVar1;
     unsigned char bVar2;
-    unsigned int* puVar3;
+    CAnimBlendAssociation* puVar3;
     CAnimBlendAssociation* piVar4;
-    unsigned int uVar5;
+    void* uVar5;
     int iVar6;
-    int iVar7;
-    unsigned int local_10;
-    unsigned int local_c;
-    unsigned int local_8;
+    RwMatrix* pMatrix;
+    RwV3d local_pt;
 
     bVar2 = Func_54d790();
     if (bVar2 == 0) {
         this->field_8 = 1;
         return;
     }
-    puVar3 = FirstAssocWithFlag((int)(intptr_t)param_2->m_rwObject, (unsigned short)(0x800));
-    piVar4 = CAnimManager::BlendAnimation(param_2->m_rwObject,(int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int*)0x0) & 3) + 0x24), (float)(g_8a251c));
+    puVar3 = FirstAssocWithFlag(param_2->m_rwObject, 0x800);
+    piVar4 = CAnimManager::BlendAnimation(param_2->m_rwObject,(int)(0), (int)((-(unsigned int)(puVar3 != 0) & 3) + 0x24), (float)(g_8a251c));
     this->m_Anim = piVar4;
     this->m_Anim->SetCurrentTime((float)(0.0));
     this->m_Anim->flags = this->m_Anim->flags | 1;
     this->m_Anim->flags = this->m_Anim->flags & 0xfff7;
     bVar2 = Func_54d790();
     if (bVar2 != 0) {
-        local_10 = 0;
-        local_c = 0;
-        local_8 = 0;
-        uVar5 = GetAnimHierarchyFromSkinClump((unsigned int)(intptr_t)param_2->m_rwObject);
-        iVar6 = RpHAnimIDGetIndex((RpHAnimHierarchy *)(intptr_t)((int)(uVar5)), (int)param_2->m_apBones[2]->nodeId);
-        iVar7 = (int)(intptr_t)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)(intptr_t)((int)(uVar5))));
-        RwV3dTransformPoints((RwV3d *)((uintptr_t)(&local_10)), (const RwV3d *)((uintptr_t)(&local_10)), (unsigned int)(1), (const RwMatrix *)(intptr_t)((unsigned int)(iVar7 + iVar6 * 0x40)));
+        local_pt.x = 0.0f;
+        local_pt.y = 0.0f;
+        local_pt.z = 0.0f;
+        uVar5 = GetAnimHierarchyFromSkinClump(param_2->m_rwObject);
+        iVar6 = RpHAnimIDGetIndex((RpHAnimHierarchy*)uVar5, (int)param_2->m_apBones[2]->nodeId);
+        pMatrix = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy*)uVar5);
+        RwV3dTransformPoints(&local_pt, &local_pt, 1, pMatrix + iVar6);
     }
-    this->m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_63f930, (CTaskSimple*)(intptr_t)(intptr_t)param_1);
+    this->m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_63f930, (CTaskSimple*)param_1);
     return;
 }
 

@@ -379,13 +379,13 @@ int Func_729fb0(float radius) {
     return -1;
 }
 
-// the record of a script 2d effect; 0xcc7944 (just before the table) when it is not one
+// the record of a script 2d effect; the record just before the table (0xcc7944) when it is not one
 // 0x72a030
 CScriptedEffectPairs* Func_72a030(C2dEffectAttractor* fx) {
     for (int i = 0; i < 0x40; i++)
         if (fx == (C2dEffectAttractor*)gScriptAttractors[i])
             return &gScrRecB_cc79d8[i];
-    return (CScriptedEffectPairs*)0xcc7944; // sic: an address the original returns as is
+    return &gScrRecB_cc79d8[-1]; // sic: the record before the table (0xcc7944 = 0xcc79d8 - 0x94); the original returns that address as is
 }
 
 // plugin 0x253f2f8 dtor: textures of type 0 entries, data and atomic of type 7 ones, the block

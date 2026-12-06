@@ -54,22 +54,22 @@ int SetPadAxisRanges(IDirectInputDevice8A* dev, int pad) {
     range.diph.dwSize = sizeof(range);
     range.diph.dwHeaderSize = sizeof(range.diph);
     range.diph.dwHow = DIPH_BYOFFSET;
-    range.diph.dwObj = DIJOFS_X;
+    range.diph.dwObj = 0; // DIJOFS_X = FIELD_OFFSET(DIJOYSTATE, lX)
     range.lMin = -2000;
     range.lMax = 2000;
-    if (dev && SUCCEEDED(dev->GetObjectInfo(&obj, DIJOFS_X, DIPH_BYOFFSET)) && FAILED(dev->SetProperty(DIPROP_RANGE, &range.diph)))
+    if (dev && SUCCEEDED(dev->GetObjectInfo(&obj, 0, DIPH_BYOFFSET)) && FAILED(dev->SetProperty(DIPROP_RANGE, &range.diph)))
         return 1;
-    range.diph.dwObj = DIJOFS_Y;
-    if (dev && SUCCEEDED(dev->GetObjectInfo(&obj, DIJOFS_Y, DIPH_BYOFFSET)) && FAILED(dev->SetProperty(DIPROP_RANGE, &range.diph)))
+    range.diph.dwObj = 4; // DIJOFS_Y = FIELD_OFFSET(DIJOYSTATE, lY)
+    if (dev && SUCCEEDED(dev->GetObjectInfo(&obj, 4, DIPH_BYOFFSET)) && FAILED(dev->SetProperty(DIPROP_RANGE, &range.diph)))
         return 1;
-    range.diph.dwObj = DIJOFS_Z;
-    if (dev && SUCCEEDED(dev->GetObjectInfo(&obj, DIJOFS_Z, DIPH_BYOFFSET))) {
+    range.diph.dwObj = 8; // DIJOFS_Z = FIELD_OFFSET(DIJOYSTATE, lZ)
+    if (dev && SUCCEEDED(dev->GetObjectInfo(&obj, 8, DIPH_BYOFFSET))) {
         if (FAILED(dev->SetProperty(DIPROP_RANGE, &range.diph)))
             return 1;
         AllValidWinJoys.JoyStickNum[pad].bZAxisPresent = 1;
     }
-    range.diph.dwObj = DIJOFS_RZ;
-    if (dev && SUCCEEDED(dev->GetObjectInfo(&obj, DIJOFS_RZ, DIPH_BYOFFSET))) {
+    range.diph.dwObj = 0x14; // DIJOFS_RZ = FIELD_OFFSET(DIJOYSTATE, lRz)
+    if (dev && SUCCEEDED(dev->GetObjectInfo(&obj, 0x14, DIPH_BYOFFSET))) {
         if (FAILED(dev->SetProperty(DIPROP_RANGE, &range.diph)))
             return 1;
         AllValidWinJoys.JoyStickNum[pad].bZRotPresent = 1;

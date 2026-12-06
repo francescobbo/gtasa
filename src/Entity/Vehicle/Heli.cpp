@@ -649,8 +649,7 @@ void CHeli::PreRender() {
     GetColModel();
 
     if (((char)m_vehicleFlagBytes[3] & 1) != 0) {
-        typedef void(__thiscall * VFn)(void*);
-        ((VFn)((*(void***)this)[0x34]))(this); // vtable slot 0xd0
+        this->DoBurstAndSoftGroundRatios(); // vtable slot 0xd0 (inherited from CAutomobile)
         do {
             fVar2 = 1.0f - m_aSuspensionSpringLength[iVar7] / m_aSuspensionLineLength[iVar7];
             pos[1] = (m_fWheelsSuspensionCompression[iVar7] - fVar2) / (1.0f - fVar2);

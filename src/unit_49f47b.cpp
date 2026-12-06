@@ -384,7 +384,7 @@ void Func_4a0890() {
 }
 
 // 0x4a0900
-int Func_4a0900(int a0) { return (int)(intptr_t)gShopTypeNames_9151f0[a0]; }
+const char* Func_4a0900(int a0) { return gShopTypeNames_9151f0[a0]; }
 
 // 0x4a0930
 int CFx::Func_4a0930(int a0) { return field_5c + (a0 << 5) + 180; }
@@ -2362,12 +2362,12 @@ unsigned int Func_4a39a0(float param_1) {
     return 2;
 }
 
-int GetModelInfoByName(unsigned int, int*);      // 0x4cf9a0
+void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 int FindWeaponType(const char* name);         // 0x7772a0
 unsigned int HashKeyUpper(unsigned char*); // 0x54d090
 void SetModelIsDeletable_40a060(int);                    // 0x40a060
 void AddSignedStatDelta(unsigned int, float);    // 0x573ee0
-void SetAtomicFlags(int, unsigned short);    // 0x766a20
+void SetAtomicFlags(RpAtomic* atomic, short flags); // 0x766a20
 
 // 0x4a0910
 void Func_4a0910(int param_1) {
@@ -2386,7 +2386,7 @@ int Func_4a09d0(const char* param_1, int param_2) {
         }
         if (param_2 != 2) {
             param_2 = -1;
-            GetModelInfoByName((unsigned int)(intptr_t)(param_1), (int*)(&param_2));
+            GetModelInfoByName(param_1, (int*)(&param_2));
         }
         return param_2;
     }
@@ -2431,7 +2431,7 @@ void Func_4a1ef0(int param_1, int param_2) {
 
 // 0x4a3190
 void Func_4a3190(RwObject* param_1, unsigned char param_2) {
-    SetAtomicFlags((int)((intptr_t)param_1), (unsigned short)(param_2));
+    SetAtomicFlags((RpAtomic*)param_1, (unsigned short)(param_2));
     return;
 }
 
@@ -2528,7 +2528,7 @@ CFx* CFx::Func_4a4bc0() {
 }
 
 void Func_4a1ef0(int, int);            // 0x4a1ef0
-void SetAtomicFlags(int, unsigned short); // 0x766a20
+void SetAtomicFlags(RpAtomic* atomic, short flags); // 0x766a20
 
 // 0x4a1f60
 void Func_4a1f60(int param_1, char param_2) {
@@ -2560,7 +2560,7 @@ void Func_4a3460(float* param_1, unsigned char param_2) { // CTagManager::SetAlp
         if ((((*param_1 <= *pfVar2) && (*pfVar2 <= param_1[2])) && (param_1[3] <= pfVar2[1])) &&
             (pfVar2[1] <= param_1[1])) {
             if (tag->m_rwObject != 0) {
-                SetAtomicFlags((int)(intptr_t)tag->m_rwObject, (unsigned short)((unsigned short)param_2));
+                SetAtomicFlags((RpAtomic*)tag->m_rwObject, (unsigned short)((unsigned short)param_2));
             }
             gTagDesc[iVar3].Alpha = param_2;
         }

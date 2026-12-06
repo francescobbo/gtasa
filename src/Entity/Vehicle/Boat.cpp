@@ -28,6 +28,8 @@
 #include "ControllerCameraDrafts.h"
 #include "rw_api.h"
 
+extern double g_8bc5c8_76f190;                // 0x8bc5c8 (double constant; name as in unit_768cb0.cpp)
+
 // 0x6f1060
 void CVehicle::ProcessControlCollisionCheck(int a0) {}
 
@@ -189,7 +191,8 @@ extern float gD_00ca8934;                                     // 0x00ca8934
 extern unsigned int gD_00ca8938;                              // 0x00ca8938
 extern unsigned int gD_00ca893c;                              // 0x00ca893c
 extern unsigned int gD_00ca8940;                              // 0x00ca8940
-extern unsigned int gD_00cbef38;                              // 0x00cbef38
+struct RwRaster;
+extern RwRaster* gWaterClearRaster_cbef38; // 0xcbef38
 extern double gDf_8a3248;                                     // 0x008a3248
 extern double gDf_8a1d10;                                     // 0x008a1d10
 extern double gDf_8a1e28;                                     // 0x008a1e28
@@ -214,7 +217,7 @@ void CBoat::Render()
 
 {
     CBoat* param_1 = this;
-    int iVar1;
+    void* im3dOk;
     unsigned char local_44[64];
 
     param_1->m_nTimeTillWeNeedThisCar = gD_00c0fd74 + 3000;
@@ -507,15 +510,15 @@ void CBoat::Render()
         gD_00ca88b0 = gD_00ca88d4;
         gD_00ca88f4 = gD_00ca8918;
         gD_00ca88f8 = gD_00ca891c;
-        DraftVirtCall(gRwEngineInstance, 0x20, 1, gD_00cbef38);
+        DraftVirtCall(gRwEngineInstance, 0x20, 1, gWaterClearRaster_cbef38);
         DraftVirtCall(gRwEngineInstance, 0x20, 0xc, 1);
         DraftVirtCall(gRwEngineInstance, 0x20, 0xe, 0);
         DraftVirtCall(gRwEngineInstance, 0x20, 10, 1);
         DraftVirtCall(gRwEngineInstance, 0x20, 0xb, 2);
         if (gD_009e0c73 == '\0') {
             ((CMatrix*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
-            iVar1 = (int)(intptr_t)(RwIm3DTransform(&gD_00ca88a8, 4, local_44, 1));
-            if (iVar1 != 0) {
+            im3dOk = RwIm3DTransform(&gD_00ca88a8, 4, local_44, 1);
+            if (im3dOk != 0) {
                 RwIm3DRenderIndexedPrimitive(3, &gD_00ca8938, 6);
                 RwIm3DEnd();
             }
@@ -543,8 +546,8 @@ void CBoat::Render()
             gD_00ca890c = 0;
             if (gD_009e0c73 == '\0') {
                 ((CMatrix*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
-                iVar1 = (int)(intptr_t)(RwIm3DTransform(&gD_00ca88a8, 4, local_44, 1));
-                if (iVar1 != 0) {
+                im3dOk = RwIm3DTransform(&gD_00ca88a8, 4, local_44, 1);
+                if (im3dOk != 0) {
                     RwIm3DRenderIndexedPrimitive(3, &gD_00ca8938, 6);
                     RwIm3DEnd();
                 }
@@ -844,7 +847,7 @@ void CBoat::SetModelIndex(int param_2) {
     this->m_BoatNodes[9] = 0;
     this->m_BoatNodes[10] = 0;
     this->m_BoatNodes[11] = 0;
-    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)((intptr_t)param_1 + 0x5b0)));
+    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)(intptr_t)param_1->m_BoatNodes);
     return;
 }
 
@@ -977,7 +980,7 @@ void CBoat::ProcessControl() {
     if (this->m_physicalFlags & 0x20000000) {
         // approximate: the two constants and the 0x8c / 0xa0 pair in the original
         float a8c = this->m_mass;
-        if (a8c * 2.0f / (float)0x8bc5c8 < this->m_buoyancyConstant) {
+        if (a8c * 2.0f / (float)g_8bc5c8_76f190 < this->m_buoyancyConstant) {
             this->m_buoyancyConstant -= a8c;
         }
     }
@@ -1088,7 +1091,7 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     obj->m_airResistance = g_8b3cd4;
     obj->m_elasticity = g_8a2564;
     obj->m_buoyancyConstant = g_8bc5c0;
-    (*(unsigned short*)0xc41b10)++;
+    gNumTempObjects++;
     obj->m_objectType = 3;
     obj->SetIsStatic(0);
     obj->m_objectFlags &= 0xfffffffeu;
@@ -1204,11 +1207,11 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
 
     BikeClumpNodes((intptr_t)this->m_rwObject, (uintptr_t)p->m_BoatNodes);
 
-    tHandlingData* e = &((CHandlingMgr*)0xcaca10)->m_aVehicleHandling[kind];
+    tHandlingData* e = &gHandlingMgr.m_aVehicleHandling[kind];
     p->m_pHandling = e;
     this->m_nHandlingFlags = e->m_nHandlingFlags;
-    this->m_pFlyingHandlingData = ((CHandlingMgr*)0xcaca10)->Func_6f88f0(kind);
-    this->m_BoatHandling = ((CHandlingMgr*)0xcaca10)->Func_6f8920(kind);
+    this->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0(kind);
+    this->m_BoatHandling = gHandlingMgr.Func_6f8920(kind);
     mi->ChooseVehicleColour((char*)&p->m_nPrimaryColor, (char*)&p->m_nSecondaryColor, (char*)&p->m_nTertiaryColor, (char*)&p->m_nQuaternaryColor, 1);
 
     this->m_mass = e->m_fMass;

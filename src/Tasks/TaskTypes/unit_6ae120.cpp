@@ -1164,12 +1164,12 @@ void VtBulkCall_639c10(int);        // 0x639c10
 // 0x6b1a30 target: ??_GCTaskComplexPartnerShove@@UAEPAXI@Z
 
 // 0x6ae5d0
-bool CTaskComplexPartner::Func_6ae5d0(int a0) {
+bool CTaskComplexPartner::Func_6ae5d0(CPed* a0) {
     if (m_partner) {
         CPedIntelligence* intel = m_partner->m_intelligence;
         CTask* task = (&intel->m_TaskMgr)->FindActiveTaskByType(m_taskId);
         if (task) {
-            int owner = (int)(intptr_t)((CTaskComplexPartner*)task)->m_partner;
+            CPed* owner = ((CTaskComplexPartner*)task)->m_partner;
             if (owner == a0)
                 return true;
         }

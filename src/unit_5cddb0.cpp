@@ -75,7 +75,7 @@ int Func_5cdf50(int a0, int a1) {
 }
 
 // 0x5cdf70
-int Func_5cdf70(int a0, int a1) { return (int)(intptr_t)(RwTexDictionaryForAllTextures((const RwTexDictionary *)(intptr_t)a1, (RwTextureCallBack)((intptr_t)Func_5cdf50), (void *)(intptr_t)a0)); }
+const RwTexDictionary* Func_5cdf70(void* a0, const RwTexDictionary* a1) { return RwTexDictionaryForAllTextures(a1, (RwTextureCallBack)Func_5cdf50, a0); }
 
 const char* GetFrameNodeName(void* frame);                          // 0x763c00
 void GetNameAndDamage_547130(const char* node, char* name, bool* damaged); // 0x547130
@@ -2086,7 +2086,7 @@ void Func_5ce300(CBaseModelInfo* param_1, unsigned int param_2) {
     return;
 }
 
-unsigned int CastBulkCall_839240(unsigned int, unsigned int);        // 0x839240
+unsigned int CastBulkCall_839240(unsigned int, RwStream*);          // 0x839240
 
 // 0x5cdf10
 void Func_5cdf10(unsigned int param_1, const void* param_2) {
@@ -2094,7 +2094,7 @@ void Func_5cdf10(unsigned int param_1, const void* param_2) {
 
     stream = RwStreamOpen((RwStreamType)((unsigned int)(2)), (RwStreamAccessType)((int)(2)), param_2);
     if (stream != 0) {
-        CastBulkCall_839240((unsigned int)(param_1), (unsigned int)(intptr_t)(stream));
+        CastBulkCall_839240((unsigned int)(param_1), stream);
         RwStreamClose(stream, (unsigned int*)(0));
     }
     return;

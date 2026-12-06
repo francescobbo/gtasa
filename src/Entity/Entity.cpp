@@ -82,7 +82,7 @@ void CEntity::SetModelIndex(int a0) {
 // 0x542460
 void CEntity::UpdateRwFrame() {
     if (m_rwObject) {
-        RwFrameUpdateObjects((RwFrame *)(intptr_t)((int)(intptr_t)m_rwObject->parent));
+        RwFrameUpdateObjects(m_rwObject->parent);
         return;
     }
 }

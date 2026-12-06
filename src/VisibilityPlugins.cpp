@@ -691,10 +691,10 @@ void Func_768300() {
 
 // calls each entry's function (data.callback) with its data.obj and distance, the largest distance first, for
 // the underwater entity list / the entity list (the latter then 0x768500)
-typedef void (*SortedCB_768)(int a, float key);
+typedef void (*SortedCB_768)(void* obj, float key);
 static inline void CallAllBackwards_768(CLinkList<AlphaObjectInfo>& l) {
     for (CLinkNode<AlphaObjectInfo>* n = l.usedTail.prev; n != &l.usedHead; n = n->prev)
-        ((SortedCB_768)n->data.callback)((int)(intptr_t)n->data.obj, n->data.distance);
+        ((SortedCB_768)n->data.callback)(n->data.obj, n->data.distance);
 }
 // 0x768040
 void Func_768040() { CallAllBackwards_768(gAlphaUnderwaterEntityList); }

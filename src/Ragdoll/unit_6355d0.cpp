@@ -458,7 +458,7 @@ void CIkMgr::Func_636750(const char* a1, CPed* ped, CEntity* a3, int a4, int a5,
         Func_636020(ped, 250);
         return;
     }
-    s->Func_6564b0((int)(intptr_t)a1, ped, a3, a4, a5, v, a7, a8, a9, a10);
+    s->Func_6564b0(a1, ped, a3, a4, a5, v, a7, a8, a9, a10);
 }
 
 // the ped's IK task (created when missing) gets (or updates) sub task chain + 1 (0x6565a0)

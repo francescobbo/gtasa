@@ -913,7 +913,7 @@ extern unsigned short gMapKey_c005fc;                // 0xc005fc
 extern unsigned short gMapKey_c0063c;                // 0xc0063c
 extern char gMapTilesVisible;                        // 0xc3545c
 extern unsigned gMapTilesStart;                      // 0xc35460
-extern char g_abbe21;                                // 0xabbe21
+extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
 extern char g_abbe24;                                // 0xabbe24
 extern short gRadarLegendSprites_5a3[175];           // 0xc36498
 extern unsigned short gRadarLegendCount_5a3;         // 0xc36838
@@ -1020,7 +1020,7 @@ void CMenuMgr::Func_588dc0() {
                 }
             }
         }
-        if (!g_abbe21 && !g_abbe24)
+        if (!g_abbe21[0] && !g_abbe24)
             Func_5a59f0();
     }
 

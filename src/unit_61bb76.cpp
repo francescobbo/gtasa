@@ -771,10 +771,10 @@ void CPedIntelligence::FlushImmediately(bool setDefault) {
 }
 
 // 0x61dcb0
-int CPedIntelligence::GetEffectInUse() { return (int)(intptr_t)m_eventScanner.m_attractorScanner.m_pEffectInUse; }
+char* CPedIntelligence::GetEffectInUse() { return m_eventScanner.m_attractorScanner.m_pEffectInUse; }
 
 // 0x61dcc0
-void CPedIntelligence::SetEffectInUse(int a0) { m_eventScanner.m_attractorScanner.m_pEffectInUse = (char*)(intptr_t)a0; }
+void CPedIntelligence::SetEffectInUse(char* a0) { m_eventScanner.m_attractorScanner.m_pEffectInUse = a0; }
 
 int GetPedTypeBit(int pedType); // 0x6251d0 the ped type's bit
 // the active simple task's Vfunc8 (else primary slot 4's simplest task's); after it the rw frame

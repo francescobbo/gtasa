@@ -104,7 +104,7 @@ extern void CreatePopulationAround();                                           
 extern void* Func_639c00(unsigned int size);                                                                                                               // 0x639c00
 extern void Func_724300();                                                                                                                                 // 0x724300
 extern void Func_746350(int v);                                                                                                                            // 0x746350
-extern void RwCameraSetFarClipPlane(int a, float b);                                                                                                                   // 0x822ab0
+extern void RwCameraSetFarClipPlane(RwCamera* a, float b);                                                                                                                 // 0x822ab0
 extern void* Func_852ef2(unsigned int size);                                                                                                        // 0x852ef2
 
 // 0x440c00
@@ -577,7 +577,7 @@ finish_transition:
     if (ped->m_pVehicle != 0 && (ped->m_nPedFlags & 0x100u) != 0) {
         ped->m_pVehicle->m_areaCode = (unsigned char)gCurrArea;
     }
-    ped->field_78c = (gCurrArea != 0) ? (void*)this : 0;
+    ped->field_78c = (gCurrArea != 0) ? this : 0;
     Func_440e00(this);
     ped->field_474 |= 0x4000000;
     CPad* playerInfo = CPad::GetPad(0);
@@ -600,7 +600,7 @@ finish_transition:
     SuspendCounter();
     if (gCurrArea == 0) {
         float waterLvl = Func_57a4c0(destPos[0], destPos[1], destPos[2]);
-        RwCameraSetFarClipPlane(((int)(intptr_t)g_bfcd9c), waterLvl);
+        RwCameraSetFarClipPlane(g_bfcd9c, waterLvl);
     }
     g_9e229c->RequestObjectsInFrustum();
     LoadScene_40fd60(destPos);

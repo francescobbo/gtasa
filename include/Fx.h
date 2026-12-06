@@ -294,12 +294,12 @@ struct CFxSystem : CFxListItem {
     void Func_4b1d80(float m);                                                                                                                          // 0x4b1d80 (stores m * 1000 truncated at +0x60)
     void Func_4b2380(bool on); // 0x4b2380 sets flag bit 5 of +0x62
     void SetLocalParticles(bool a0);                                                                                                                         // 0x4b1fc0  (from Ped.cpp)
-    int Func_4b1ca0(CVector* pos);                                                                                                                      // 0x4b1ca0 sets the matrix position (+0x40..), then RwMatrixUpdate
+    RwMatrix* Func_4b1ca0(CVector* pos);                                                                                                                      // 0x4b1ca0 sets the matrix position (+0x40..), then RwMatrixUpdate
     void Func_4b1c70(RwMatrix* m); // 0x4b1c70 copies the matrix into the parent, or becomes the parent (flag ownsParent)
     bool Func_4b2230(CFxSphere* out);    // 0x4b2230 copies m_sphere (5 dwords) to out; false when m_sphere is null
     void Func_4b2270(CFxSphere* param_2); // 0x4b2270 sets m_sphere's 5 dwords from param_2 (or clears m_sphere when param_2 is null)
     void Func_4b22f0();                     // 0x4b22f0 copies m_bp->m_sphere's 5 dwords into m_sphere
-    int Func_4b1cd0(CVector* pos);                                                                                                                     // 0x4b1cd0 adds to the matrix position
+    RwMatrix* Func_4b1cd0(CVector* pos);                                                                                                                     // 0x4b1cd0 adds to the matrix position
     void Func_4b1dc0(CVector* v);                                                                                                                       // 0x4b1dc0 sets m_velocity
     int Func_4b1fe0(void (*cb)(CFxParticle*, int, float**), float* extra);                                                                                        // 0x4b1fe0 calls cb for every particle of this system (in prims whose type is 0), returns the count
     void Func_4b2360(char on);                                                                                                                          // 0x4b2360 sets flag bit 2 of +0x62

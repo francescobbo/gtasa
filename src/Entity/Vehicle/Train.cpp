@@ -1486,7 +1486,7 @@ void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {
     return;
 }
 
-void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
+int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
 void WorldAdd(class CEntity* e);              // 0x57c410
 void WorldRemove(class CEntity* e);              // 0x57c480
 
@@ -1512,7 +1512,7 @@ void CTrain::SetModelIndex(int param_2) {
     this->m_aTrainNodes[14] = 0;
     this->m_aTrainNodes[15] = 0;
     this->m_aTrainNodes[16] = 0;
-    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)((intptr_t)param_1 + 0x668)));
+    BikeClumpNodes(this->m_rwObject, this->m_aTrainNodes);
     return;
 }
 

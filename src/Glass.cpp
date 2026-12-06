@@ -71,7 +71,8 @@ extern float gLc_94d0ec;                 // 0x94d0ec
 // light records cleared; the averages of the three corner points of five light shapes
 // 0x738350
 void InitLights() {
-    for (int i = 0; i < (0xcd3595 - 0xcd21e5) / 0x70; i++)
+    // 45 records of 0x70 bytes from 0xcd21e5 (+5 in the first) up to 0xcd3595
+    for (int i = 0; i < 45; i++)
         gPointLights_cd21e0[i][5] = 0;
     float k = 3.0f;
     gLightCentres_cd20c8[0] = (gLc_94d080 + g_94d078[0][0] + gLc_94d088) / k;

@@ -43,7 +43,7 @@ float GetStatModifier(int stat);   // 0x570260 (a stat as float)
 extern float gTimeStep;            // 0xc0fd50 time step
 extern float g_945b20_626[][8]; // 0x945b20 (8 floats, 0x20 bytes per move type)
 extern unsigned char gActiveCam;         // 0xbfc4a1
-CBaseModelInfo* GetAtomicHierarchyId(int a); // 0x7671c0 the clump's model info
+CBaseModelInfo* GetAtomicHierarchyId(void* clump); // 0x7671c0 the clump's model info
 int Func_5bc0b0();                             // 0x5bc0b0
 void RequestModel_408b00(int id, int flags);   // 0x408b00
 extern char gVtbl_8b7eb4[];                    // 0x8b7eb4 vtable
@@ -172,7 +172,7 @@ void CPlayerPed::Func_6264a0() {
     }
     group = 0;
     if (m_pWeaponObject) {
-        CBaseModelInfo* a = GetAtomicHierarchyId((int)(intptr_t)m_pWeaponObject);
+        CBaseModelInfo* a = GetAtomicHierarchyId(m_pWeaponObject);
         if (a && a->GetModelType() == 4) {
             group = ((CPedModelInfo*)a)->m_nAnimType;
             if (group == 0x23 || group == 0x24) {

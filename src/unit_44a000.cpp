@@ -4710,14 +4710,14 @@ void Func_458160(CAnimBlendAssociation* param_1, CPhoneBooth* param_2); // 0x458
 extern float GetATanOfXY(float a0, float a1);                      // 0x54cbd0
 
 // 0x44c480
-unsigned int CGarage::IsAnyOtherPedTouchingGarage(int param_2) {
+unsigned int CGarage::IsAnyOtherPedTouchingGarage(CEntity* param_2) {
     ObjectPool<CPed>* pool = gPedPool;
     int iVar6 = pool->size;
     if (iVar6 != 0) {
         do {
             iVar6 = iVar6 - 1;
             CEntity* entity = &pool->objects[iVar6];
-            if (!pool->flags[iVar6].free && entity != 0 && (intptr_t)entity != param_2 &&
+            if (!pool->flags[iVar6].free && entity != 0 && entity != param_2 &&
                 this->IsEntityTouching3D(entity)) {
                 CColData* cd = entity->GetColModel()->m_pColData;
                 if (0 < cd->m_nNumSpheres) {
@@ -4745,7 +4745,8 @@ void CGarage::CenterCarInGarage(CPlaceable* param_2) {
     CMatrixLink* iVar1;
     float fVar2;
     char cVar3;
-    unsigned int uVar4;
+    CVehicle* pVehicle;
+    CPlayerPed* pPlayerPed;
     float* pfVar5;
     unsigned int* puVar6;
     int iVar7;
@@ -4758,11 +4759,11 @@ void CGarage::CenterCarInGarage(CPlaceable* param_2) {
     float local_c;
     float local_8;
 
-    uVar4 = (unsigned int)(intptr_t)FindPlayerVehicle(-1, false);
-    cVar3 = this->IsAnyOtherCarTouchingGarage((CPhysical*)(intptr_t)uVar4);
+    pVehicle = FindPlayerVehicle(-1, false);
+    cVar3 = this->IsAnyOtherCarTouchingGarage(pVehicle);
     if (cVar3 == '\0') {
-        uVar4 = (unsigned int)(intptr_t)FindPlayerPed(-1);
-        cVar3 = (char)this->IsAnyOtherPedTouchingGarage((int)uVar4);
+        pPlayerPed = FindPlayerPed(-1);
+        cVar3 = (char)this->IsAnyOtherPedTouchingGarage(pPlayerPed);
         if (cVar3 == '\0') {
             iVar1 = param_2->m_matrix;
             puVar6 = (unsigned int*)&param_2->m_placement.x;

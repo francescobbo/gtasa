@@ -27,7 +27,7 @@ public:
     CColData* Copy(const CColData* o);   // 0x419e70 deep copy (arrays reallocated when the counts differ)
     void GetVertex(CVector* out, int i); // 0x41a380  (from unit_5f1820.cpp)
     void GetShadowVertex(CVector* out, int i); // 0x41a3d0 the same for the shadow mesh (+0x28)
-    int Func_552e40(int i);              // 0x552e40 &record i (+0x10 + i * 0x20), returned as an int
+    char* Func_552e40(int i);            // 0x552e40 &record i (+0x10 + i * 0x20)
     union {
         char field_0[6];
         struct {

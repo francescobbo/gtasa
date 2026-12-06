@@ -225,20 +225,20 @@ RpAtomic* Func_4d1d20(RpAtomic* p0) {
 }
 
 // 0x4d1e10
-int CVehicleModelInfo::Func_4d1e10() {
+RpClump* CVehicleModelInfo::Func_4d1e10() {
     if (m_nVehicleType == 6) {
-        return (int)(intptr_t)(RpClumpForAllAtomics((RpClump *)((intptr_t)m_pRwObject), (RpAtomicCallBack)((intptr_t)SetBigRenderCB_4d1da0), 0));
+        return RpClumpForAllAtomics((RpClump *)m_pRwObject, (RpAtomicCallBack)SetBigRenderCB_4d1da0, 0);
     }
     if (m_nVehicleType != 8 && m_nVehicleType != 4) {
         if (m_nVehicleType == 5) {
-            return (int)(intptr_t)(RpClumpForAllAtomics((RpClump *)((intptr_t)m_pRwObject), (RpAtomicCallBack)((intptr_t)SetBoatRenderCB_4d1c70), (void *)((intptr_t)m_pRwObject)));
+            return RpClumpForAllAtomics((RpClump *)m_pRwObject, (RpAtomicCallBack)SetBoatRenderCB_4d1c70, (void *)m_pRwObject);
         }
         if (m_nVehicleType == 3) {
-            return (int)(intptr_t)(RpClumpForAllAtomics((RpClump *)((intptr_t)m_pRwObject), (RpAtomicCallBack)((intptr_t)SetHeliRenderCB_4d1af0), (void *)((intptr_t)m_pRwObject)));
+            return RpClumpForAllAtomics((RpClump *)m_pRwObject, (RpAtomicCallBack)SetHeliRenderCB_4d1af0, (void *)m_pRwObject);
         }
-        return (int)(intptr_t)(RpClumpForAllAtomics((RpClump *)((intptr_t)m_pRwObject), (RpAtomicCallBack)((intptr_t)SetCarRenderCB_4d1a60), (void *)((intptr_t)m_pRwObject)));
+        return RpClumpForAllAtomics((RpClump *)m_pRwObject, (RpAtomicCallBack)SetCarRenderCB_4d1a60, (void *)m_pRwObject);
     } else {
-        return (int)(intptr_t)(RpClumpForAllAtomics((RpClump *)((intptr_t)m_pRwObject), (RpAtomicCallBack)((intptr_t)SetTrainRenderCB_4d1c00), 0));
+        return RpClumpForAllAtomics((RpClump *)m_pRwObject, (RpAtomicCallBack)SetTrainRenderCB_4d1c00, 0);
     }
 }
 

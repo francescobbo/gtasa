@@ -504,7 +504,7 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
     char cVar1;
     float* pfVar2;
     int* piVar3;
-    int iVar4;
+    CEntity* pTarget;
     unsigned int uVar5;
     float local_1c;
     float local_18;
@@ -558,14 +558,14 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
 LAB_0063e819:
     pfVar2 = &param_1->field_20.x;
     if ((this->field_20.x == 0.0) || (this->field_20.y == 0.0)) {
-        iVar4 = (int)(intptr_t)this->field_1c;
+        pTarget = this->field_1c;
         pfVar2 = (float*)0x0;
         piVar3 = &param_2->m_weapons[ped->m_currentWeaponSlot].type;
     } else {
-        iVar4 = (int)(intptr_t)this->field_1c;
-        piVar3 = &param_2->m_weapons[ped->m_currentWeaponSlot].type;
+        pTarget = this->field_1c;
+        piVar3 =&param_2->m_weapons[ped->m_currentWeaponSlot].type;
     }
-    ((CWeapon*)(piVar3))->Func_775590((CPed*)(intptr_t)((intptr_t)param_2), (CVector*)(&local_10), (CVector*)(&local_1c), (CEntity*)(intptr_t)(iVar4), (CVector*)(pfVar2), (CVector*)0);
+    ((CWeapon*)(piVar3))->Func_775590((CPed*)(intptr_t)((intptr_t)param_2), (CVector*)(&local_10), (CVector*)(&local_1c), pTarget,(CVector*)(pfVar2), (CVector*)0);
     if (param_2->m_weapons[ped->m_currentWeaponSlot].state == 1) {
         ((CPed*)(intptr_t)((intptr_t)param_2))->Func_5fb420((int)((unsigned int)gBranchDraft_946804), (char)((char)param_3));
     }

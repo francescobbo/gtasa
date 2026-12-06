@@ -40,7 +40,7 @@ public:
     bool SlideDoorClosed();                                        // 0x44daf0
     bool IsGarageEmpty();                                        // 0x44dd90
     void CenterCarInGarage(CPlaceable* param_2);                             // 0x44d0a0 (reads the bounds +0x28..+0x34)
-    unsigned int IsAnyOtherPedTouchingGarage(int param_2);                     // 0x44c480
+    unsigned int IsAnyOtherPedTouchingGarage(CEntity* param_2);                // 0x44c480
     void OpenThisGarage();                                        // 0x44ac40 door state 0, 2 or 5 becomes 3
     void CloseThisGarage();                                        // 0x44ac60 door state 1 or 3 becomes 2
     void Func_449f40(unsigned char a0);                        // 0x449f40 m_doorState = a0

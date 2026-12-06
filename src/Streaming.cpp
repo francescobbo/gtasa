@@ -332,7 +332,7 @@ void ClearStreamingFlags(unsigned char mask) {
     do {
         info->flags &= ~mask;
         ++info;
-    } while ((intptr_t)info + (int)offsetof(CStreamingInfo, flags) < (intptr_t)gStreamingInfoEnd_9dd096);
+    } while ((intptr_t)&info->flags < (intptr_t)gStreamingInfoEnd_9dd096); // a signed compare in the original
 }
 
 // 0x407d60
@@ -2489,7 +2489,7 @@ void LoadScene_40fd60(float* pos) {
     }
     LoadAllRequestedModels_40fc00(false);
     InstanceLoadedModels_408890(pos);
-    for (int k = 0; k < (0x9dd096 - 0x95c8a6) / 0x14; k++) // every model's streaming info
+    for (int k = 0; k < 26316; k++) // every model's streaming info: (0x9dd096 - 0x95c8a6) / 0x14 = gStreamingInfo's 26316 entries
         gStreamingInfo[k].flags &= 0xdf;
     gLoadingScene_9dd099 = 0;
     if (gPlayerInfos[0].m_ped)

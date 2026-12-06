@@ -35,7 +35,7 @@ unsigned char Func_5b5a00(int index) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-void AddEntityToIplRange(int, int);   // 0x404da0
+void AddEntityToIplRange(int, CEntity*);   // 0x404da0
 
 // 0x5b5910
 CDummyObject* CDummyObject::Func_5b5910(CEntity* param_2) {
@@ -51,7 +51,7 @@ CDummyObject* CDummyObject::Func_5b5910(CEntity* param_2) {
         bVar1 = (unsigned char)param_2->m_IplIndex;
         m_IplIndex = bVar1;
         m_areaCode = param_2->m_areaCode;
-        AddEntityToIplRange((int)((unsigned int)bVar1), (int)((intptr_t)this));
+        AddEntityToIplRange((int)bVar1, (CEntity*)this);
         return this;
     } catch (...) {
         gta_missing_at(0x889e98, "unwritten exception cleanup for 0x5b5910");

@@ -30,6 +30,10 @@
 #include "PsGlobal.h"
 #include "rw_api.h"
 
+extern unsigned int g_77a9e5[]; // 0x77a9e5: code bytes, range start of Func_77a9d0 (read as words)
+extern unsigned int g_77aa18[]; // 0x77aa18: code bytes, range end of Func_77a9d0
+extern int g_8a00d8;            // 0x8a00d8: call target read through the asm call in Func_77a9d0
+
 // Unit 0x778f60-0x77aab0 (split from platform/unit_70a21d.cpp; start: at or before 0x778f60, which is inlined into
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the
 // WinMain object starts at or before 0x778fa0): small Windows API wrappers. Names from the API semantics.
@@ -892,8 +896,8 @@ extern int g_94db10; // 0x94db10: one-time init flag for the call through 0x8a00
 // The one-time call through 0x8a00d8 is kept as inline asm (its target is not identified).
 // 0x77a9d0
 int Func_77a9d0() {
-    unsigned int* lo = (unsigned int*)0x77a9e5;
-    unsigned int* hi = (unsigned int*)0x77aa18;
+    unsigned int* lo = g_77a9e5;
+    unsigned int* hi = g_77aa18;
     if (g_94db10) {
         __asm {
             push eax
@@ -902,7 +906,7 @@ int Func_77a9d0() {
             lea ebx, g_94db10
             mov eax, 0x937502a4
             mov ecx, 0xcc2f0ab3
-            call DWORD PTR ds:0x8a00d8
+            call DWORD PTR g_8a00d8
             pop ecx
             pop ebx
             pop eax

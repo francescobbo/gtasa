@@ -830,7 +830,7 @@ CTaskComplex* CTaskComplexFleeAnyMeans::Func_685610(int type, CPed* ped) {
         } else if (type == 0x2be) {
             return new CTaskComplexStealCar(this->m_stealVeh);
         } else if (type == 0x2d4) {
-            return new CTaskComplexCarDriveMission((int)(intptr_t)(void*)ped->m_pVehicle, 0, 1, 3, g_8a1bc4);
+            return new CTaskComplexCarDriveMission((int)(intptr_t)ped->m_pVehicle, 0, 1, 3, g_8a1bc4);
         } else if (type == 0x385) {
             CVehicle* v = this->m_stealVeh;
             CVector* pos = (v->m_matrix == 0) ? (CVector*)&v->m_placement : &v->m_matrix->pos;

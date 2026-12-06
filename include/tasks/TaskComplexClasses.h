@@ -1687,7 +1687,7 @@ public:
     CTask* ControlSubTask(CPed*);
     int Func_6b9570(CPed* ped, char flag); // 0x6b9570 nearest of the cop's 5 criminals to ped
     bool Func_6b96c0(CPed* ped);           // 0x6b96c0 makes ped the current target when it qualifies
-    unsigned int Func_6b9200(int taskType, CPed* ent, char force); // 0x6b9200 the current subtask when it has the type, else a new one (this+0xc = m_Criminal: its flag 0x100 and vehicle +0x58c are read as a CPed's)
+    CTask* Func_6b9200(int taskType, CPed* ent, char force); // 0x6b9200 the current subtask when it has the type, else a new one (this+0xc = m_Criminal: its flag 0x100 and vehicle +0x58c are read as a CPed's)
     CPed* m_Criminal; // +0xc the criminal (gta-reversed, by use)
     CCopPed* field_10; // +0x10 the cop (0x7a8 partner, 0x7ac criminals)
     float m_TimeToGetOutOfCar;    // +0x14 3.0 in the ctor (gta-reversed, by use)
@@ -2055,7 +2055,7 @@ public:
     virtual CTaskComplexSequence* GetPartnerSequence() = 0;                    // the derived classes' next sub task (Deal: its GetPartnerSequence)
     void Func_6ae300(CPed* ped, CVector* out1, CVector* out2); // 0x6ae300 the two meeting points
     int GetPartnerState();                                         // 0x6ae610 the partner's state in its partner task (gta-reversed, by behaviour)
-    bool Func_6ae5d0(int a0);                                  // 0x6ae5d0 the partner ped has an active task of field_34 owned by a0
+    bool Func_6ae5d0(CPed* a0);                                // 0x6ae5d0 the partner ped has an active task of field_34 owned by a0
     void Func_6ae640(CVector* p0);                             // 0x6ae640 copies the point p0 into field_40
     void Func_6ae660(unsigned char p0);                        // 0x6ae660 stores p0 into field_5a while it is -1 (no owner proof beyond field_5a)
     void Func_6ae160(CIntTriple* out);                         // 0x6ae160 copies the three ints at +0x14 (the name area) to *out

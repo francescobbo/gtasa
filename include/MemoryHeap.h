@@ -14,7 +14,7 @@ struct HeapBlockDesc {
     char m_bInUse;              // +0x4
     char pad_5;
     short m_nMemId;             // +0x6 the heap's id when the block was allocated; -1 on the end block
-    void* m_pDebugInfo;         // +0x8 (0x7632b0 sets it, 0x7632c0 reads it)
+    int m_pDebugInfo;           // +0x8 an int value, not a pointer (0x7632b0 stores its int argument, 0x7632c0 returns it)
     HeapBlockDesc* m_PrevBlock; // +0xc the block located before this one in memory
     // the block that follows this one when its data is size bytes (header 0x10 + size)
     HeapBlockDesc* After(unsigned size) {

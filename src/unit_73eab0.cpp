@@ -3675,16 +3675,16 @@ void InitShadows() {
         gShadowIndices_cdb2b8[2 * i] = (short)(idx[i] & 0xffff);
         gShadowIndices_cdb2b8[2 * i + 1] = (short)(idx[i] >> 16);
     }
-    for (int i = 0; i < (0xce5b34 - 0xce4f34) / 0x40; i++) {
+    for (int i = 0; i < 48; i++) { // 48 records of 0x40 (gStaticShadows_ce4f30 spans 0xc00 bytes)
         gStaticShadows_ce4f30[i].id = 0;
         gStaticShadows_ce4f30[i].polys = 0;
     }
     gShadowPolyFree = &gShadowPolys_cdbcf0[0];
-    int n = (0xce4f1c - 0xcdbd44) / 0x68;
+    int n = 359; // (0xce4f1c - 0xcdbd44) / 0x68 entries of 0x68 bytes
     for (int i = 0; i < n; i++)
         gShadowPolys_cdbcf0[i].next = &gShadowPolys_cdbcf0[i + 1];
-    gShadowPolys_cdbcf0[(0xce4f1c - 0xcdbcf0) / 0x68].next = 0; // 0xce4f1c: the next of entry 359 (offset 0x54 there)
-    for (int i = 0; i < (0xce65e2 - 0xce5b62) / 0x38; i++)
+    gShadowPolys_cdbcf0[359].next = 0; // the next of entry 359 ((0xce4f1c - 0xcdbcf0) / 0x68, integer part; offset 0x54 there)
+    for (int i = 0; i < 48; i++) // 48 permanent shadows of 0x38 bytes ((0xce65e2 - 0xce5b62) / 0x38)
         gPermShadows_ce5b60[i][2] = 0;
 }
 

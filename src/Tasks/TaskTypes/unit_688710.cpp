@@ -41,6 +41,10 @@ bool PedsInSameGroup(CPed* a, CPed* b);                                         
 extern int g_8b764c;                                                                          // 0x8b764c 30
 extern float g_8a2240_68f;                                                                    // 0x8a2240 5.0
 extern float g_8a1f38;                                                                        // 0x8a1f38 2.0
+extern const char g_8badb4[];                                                                 // 0x8badb4 (GXT key)
+extern const char g_8badbc[];                                                                 // 0x8badbc (GXT key)
+extern const char g_8badd0[];                                                                 // 0x8badd0 (GXT key)
+extern const char g_8badd8[];                                                                 // 0x8badd8 (GXT key)
 
 // 0x688710
 CTaskGangHasslePed::CTaskGangHasslePed(CPed* target, int mode, int minTime, int maxTime)
@@ -1825,10 +1829,7 @@ extern float g_8ba998_68ff;                                                     
 extern float g_8a1f5c_68ff;                                                                            // 0x8a1f5c
 int DraftCall_00853e0c();                                                                                // 0x853e0c (time value)
 void SetCJMood(int a, int b, int c, int d, int e);                                              // 0x4eed60
-char __fastcall Func_551c30_68ff(unsigned pad, int /* unused edx */);                                  // 0x551c30 (pad test, 0xc007e8)
 // 0x551c60 is CPad::Func_551c60 (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
-short __fastcall Func_550e10_68ff(unsigned pad, int /* unused edx */);                                 // 0x550e10
-short __fastcall Func_550a90_68ff(unsigned pad, int /* unused edx */);                                 // 0x550a90
 void* __fastcall GetPosition(int ent, int);                                                       // 0x404b30 (thiscall, a position)
 bool IsLineOfSightClear(CVector* a, CVector* b, bool c, bool d, bool e, bool f, bool g, bool h, bool i); // 0x583820
 void IncrementStat_572cd0(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
@@ -1872,7 +1873,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
 
     typedef unsigned int(__thiscall * Fn8)(void*, int);
     if (SlotCall4_688(sub) == 0xcb) {
-        if (Func_551c30_68ff(0xc007e8, 0)) {
+        if (gPads[0].Func_551c30()) {
             F |= 0x400;
             if (ped) ((CPed*)(intptr_t)(intptr_t)ped)->Say(0xc4, 0, 1.0f, 0, 0, 0);
             return (CTask*)(intptr_t)(((Fn8)(*(void***)self)[8])(((void*)self), ((intptr_t)param_2)));
@@ -1952,13 +1953,13 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         if ((unsigned)(now - this->field_1c) <= 0xfa0) return this->m_pSubTask;
         if (F & 8) {
             if (F & 0x1000) return this->m_pSubTask;
-            PrintMessageNow(gText_688.Get(reinterpret_cast<const char*>(0x8badd0)), 0xbb8, 1, 1);
+            PrintMessageNow(gText_688.Get(g_8badd0), 0xbb8, 1, 1);
             F |= 0x1000;
             return this->m_pSubTask;
         }
         F = (F & 0xfffe) | 2;
         this->field_24 = now;
-        PrintMessageNow(gText_688.Get(reinterpret_cast<const char*>(0x8badd8)), 0x7d0, 1, 1);
+        PrintMessageNow(gText_688.Get(g_8badd8), 0x7d0, 1, 1);
         return this->m_pSubTask;
     }
 
@@ -1968,7 +1969,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         TM = 0x3a98;
         IncrementStat_572cd0(0xbe, 1.0f);
     }
-    bool pad = Func_550e10_68ff(0xc007e8, 0) != 0 || Func_550a90_68ff(0xc007e8, 0) != 0;
+    bool pad = gPads[0].GetAccelerate() != 0 || gPads[0].GetBrake() != 0;
     unsigned t = DraftCall_00853e0c();
     bool los_hit = false;
     if ((F & 0x20) && player && player->m_WantedLevel < 1) {
@@ -1983,7 +1984,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
             if (t < 0x1fffffff || (short)TM < 0xbb8) {
                 F |= 4;
                 TM = 0;
-                PrintMessageNow(gText_688.Get(reinterpret_cast<const char*>(0x8badb4)), 0xbb8, 1, 1);
+                PrintMessageNow(gText_688.Get(g_8badb4), 0xbb8, 1, 1);
                 return this->m_pSubTask;
             }
             TM = 0x1f40;
@@ -1994,7 +1995,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
             TM = 0;
             return this->m_pSubTask;
         }
-        PrintMessageNow(gText_688.Get(reinterpret_cast<const char*>(0x8badd0)), 0xbb8, 1, 1);
+        PrintMessageNow(gText_688.Get(g_8badd0), 0xbb8, 1, 1);
         TM = 0x1f40;
         return this->m_pSubTask;
     }
@@ -2022,8 +2023,8 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         F = (F & 0xfffd) | 4;
         TM = 0;
         ClearPrints(0);
-        PrintMessageNow(gText_688.Get(reinterpret_cast<const char*>(0x8badbc)), 0x7d0, 1, 1);
-        PrintMessageNow(gText_688.Get(reinterpret_cast<const char*>(0x8badb4)), 0xbb8, 1, 1);
+        PrintMessageNow(gText_688.Get(g_8badbc), 0x7d0, 1, 1);
+        PrintMessageNow(gText_688.Get(g_8badb4), 0xbb8, 1, 1);
     }
     if (!(F & 0x800)) b->AddHealth(2);
     return this->m_pSubTask;

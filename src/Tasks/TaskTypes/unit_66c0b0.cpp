@@ -1134,7 +1134,7 @@ CTask* CTaskSimpleCarSetPedInAsDriver::Clone() {
 // started
 // 0x673d00
 bool CTaskSimpleCarAlign::ProcessPed(CPed* p) {
-    if (field_8 || !((int)(intptr_t)m_veh))
+    if (field_8 || !m_veh)
         return true;
     if (!this->m_anim) {
         TurnPed_66ac30(p);

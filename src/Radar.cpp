@@ -56,7 +56,7 @@ float* Func_5610d0(float* out, int player);   // 0x5610d0: player position
 void Func_5a06c0(float* radar, float* world); // 0x5a06c0: world -> radar
 float Func_5a0420(float* v);                  // 0x5a0420
 extern char g_c33991;                         // 0xc33991
-extern char g_abbe21;                         // 0xabbe21
+extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
 extern char g_abbe24;                         // 0xabbe24
 extern float g_c339a8;                        // 0xc339a8
 extern float g_c339ac;                        // 0xc339ac
@@ -321,7 +321,7 @@ void Func_5a2e50() {
     Func_5a2c80();
     float pos[3];
     Func_5610d0(pos, 0);
-    if (g_abbe21 || g_abbe24)
+    if (g_abbe21[0] || g_abbe24)
         pos[0] = pos[1] = 0.0f;
     float w[2] = {pos[0], pos[1]};
     float r[2];

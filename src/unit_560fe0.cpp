@@ -1436,8 +1436,8 @@ void CPlayerInfo::BlowUpRCBuggy(int a) {
 class CVehicle;
 
 // 0x565190
-int GetPed(int handle) {
-    return (int)(intptr_t)gPedPool->GetAtRef(handle);
+CPed* GetPed(int handle) {
+    return gPedPool->GetAtRef(handle);
 }
 
 // 0x5651c0
@@ -1446,8 +1446,8 @@ int GetVehicleRef(CVehicle* v) {
 }
 
 // 0x5651f0
-int GetVehicle(int handle) {
-    return (int)(intptr_t)gVehiclePool->GetAtRef(handle);
+CVehicle* GetVehicle(int handle) {
+    return (CVehicle*)gVehiclePool->GetAtRef(handle);
 }
 
 // Draft pool helpers (object pool, slot size 0x19c), first pass.

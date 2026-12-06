@@ -743,7 +743,7 @@ LAB_005b4a9c:
         iVar4 = DraftCall_00853e0c();
         local_34 = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
         local_30 = 0;
-        ((CFxSystem*)(intptr_t)((unsigned int)(intptr_t)gFx.prt_smokeII_3_expand))->AddParticle((CVector*)(&local_2c), (CVector*)(&local_38), (float)(0.0), (CFxPrtMult*)(local_60), (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
+        gFx.prt_smokeII_3_expand->AddParticle((CVector*)(&local_2c), (CVector*)(&local_38), (float)(0.0), (CFxPrtMult*)(local_60), (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
         iVar3 = iVar3 + -1;
     } while (iVar3 != 0);
     if (field_2 != '\0') {

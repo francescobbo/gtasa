@@ -2094,7 +2094,7 @@ void Func_76d640() {
     Func_769660();
     Func_76add0();
     Func_768d70();
-    ((CColModel*)0xd16230)->RemoveCollisionVolumes();
+    gColModel_d16230.RemoveCollisionVolumes();
 }
 
 bool Func_54d790();                                                          // 0x54d790

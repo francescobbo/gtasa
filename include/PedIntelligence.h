@@ -35,11 +35,11 @@ public:
     void Func_5fabb0(CTask* task);               // 0x5fabb0 the secondary task slot 3
     void Func_5fabd0(CTask* task, int slot);     // 0x5fabd0 the secondary task of a slot
     CPedIntelligence* Func_5fac20(unsigned char flags); // 0x5fac20 the dtor, then the delete when bit 0 is set
-    int GetEffectInUse();
+    char* GetEffectInUse();
     void SetPedDecisionMakerTypeInGroup(int a0);
     void SetHearingRange(float a0);
     void SetSeeingRange(float a0);
-    void SetEffectInUse(int a0);
+    void SetEffectInUse(char* a0);
     void RestorePedDecisionMakerType();
     void SetPedDecisionMakerType(int a0);
     bool IsInterestingEntity(CEntity* entity); // 0x61e490 (name from gta-reversed)

@@ -1511,8 +1511,6 @@ extern float g_8a2590; // 0x8a2590 (stored as raw bits)
 
 // 0x6a5290
 bool CTaskSimpleJump::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unused0) {
-    unsigned int param_2 = (unsigned int)(intptr_t)(void*)p_param_2;
-    int param_1 = (intptr_t)this;
     if (this->m_pAnim != 0) {
         this->m_pAnim->flags |= 4;
         this->m_pAnim->blendDelta = g_8a2590;

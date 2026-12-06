@@ -45,7 +45,7 @@ public:
     float m_fSearchLightIntensity;   // +0xa00
     unsigned field_a04; // +0xa04 (cleared by the ctor 0x6f8a10)
     unsigned field_a08; // +0xa08 (the ctor stores gTimeMs here)
-    void** m_ppGunflashFx;             // +0xa0c an fx system per slot (Func_70e170 slots), freed by ~CHeli and 0x70ecb0
+    class CFxSystem** m_ppGunflashFx;  // +0xa0c an fx system per slot (Func_70e170 slots), freed by ~CHeli and 0x70ecb0
     unsigned char m_nFiringMultiplier; // +0xa10 (0x70e250 writes it for vehicle subtype 3)
     unsigned char field_a11; // +0xa11 (flipped by ProcessControl, tested with the horn)
     char pad_a12[2];

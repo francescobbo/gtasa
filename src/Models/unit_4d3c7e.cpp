@@ -2111,8 +2111,8 @@ int NativeTextureWrite_4d7650(void* stream, CRaster** texture) {
     unsigned fa = ((RwTexture*)texture)->filterAddressing;
     h1.filterAddressing = ((((fa >> 12) & 0xf) << 4 | ((fa >> 8) & 0xf)) << 8) | (fa & 0xff);
     h1.platform = 9;
-    memcpy(h1.name, (char*)texture + 0x10, 32);
-    memcpy(h1.mask, (char*)texture + 0x30, 32);
+    memcpy(h1.name, ((RwTexture*)texture)->name, 32);
+    memcpy(h1.mask, ((RwTexture*)texture)->mask, 32);
     if (!RwStreamWrite((RwStream *)stream, &h1, 0x48))
         return 0;
     CRaster* r = *texture;

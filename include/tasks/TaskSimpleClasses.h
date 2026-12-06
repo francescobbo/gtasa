@@ -1499,7 +1499,7 @@ public:
 class CTaskSimpleIKChain : public CTaskSimple { // vtable 0x8b89ec
 public:
     void StartBlendOut(int time);       // 0x656060
-    int GetIKChain();                  // 0x656090 the chain (+0x10) (gta-reversed, by behaviour)
+    class IKChain_c* GetIKChain();     // 0x656090 the chain (+0x10) (gta-reversed, by behaviour)
     CEntity* Func_656570();               // 0x656570 the target entity (+0x28)
     CVector* Func_656580(CVector* out); // 0x656580 copies the vector +0x30 out, returns out
     bool ProcessPed(CPed* p);           // 0x6560a0
@@ -1541,7 +1541,7 @@ public:
     int GetTaskType();
     CTask* Clone();                // 0x656360
     bool CreateIKChain(CPed* ped); // 0x656410
-    void Func_6564b0(int unused0, class CPed* ped, class CEntity* entity, int time, int boneId, CVector offset,
+    void Func_6564b0(const char* unused0, class CPed* ped, class CEntity* entity, int time, int boneId, CVector offset,
                      bool useTorso, float speed, int blendTime, int priority); // 0x6564b0 a new target
     char m_bUseTorso;                                                             // +0x58 (gta-reversed, by use)
     char m_nPriority;                                                             // +0x59 (gta-reversed, by use)

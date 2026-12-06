@@ -14,10 +14,10 @@ void* AudioRwMallocZeroed(unsigned size) {
 }
 
 // 0x50dfd0
-void AudioRwFree(int a0) { RwFree((void *)(intptr_t)a0); }
+void AudioRwFree(void* a0) { RwFree(a0); }
 
 // 0x50e020
-int AudioRwRealloc(int a0, int a1) { return (int)(intptr_t)(RwRealloc((void *)(intptr_t)a0, a1, 0)); }
+void* AudioRwRealloc(void* a0, int a1) { return RwRealloc(a0, a1, 0); }
 
 // calloc through the rw allocator, cleared again
 // 0x50dfe0

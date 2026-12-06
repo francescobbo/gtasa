@@ -23,14 +23,14 @@ CProjectile::CProjectile(int model) : CObject() {
 }
 
 extern void* gDraftVtable_8b1ecc[]; // 0x8b1ecc
-void VtBulkCall_5b9120(int);        // 0x5b9120
+void VtBulkCall_5b9120(void*);      // 0x5b9120
 
 // 0x5bb5b0
 CProjectile* CProjectile::Func_5bb5b0(unsigned char param_2) {
     *(void**)this = gDraftVtable_8b1ecc;
     ((CObject*)this)->CObject::~CObject();
     if ((param_2 & 1) != 0) {
-        VtBulkCall_5b9120((int)((intptr_t)this));
+        VtBulkCall_5b9120(this);
     }
     return this;
 }

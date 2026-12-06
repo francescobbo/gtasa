@@ -63,11 +63,11 @@ void InitSkidmarks() {
     SetCurrentTxd(FindTxdSlot("particle"));
     gSkidTexture_ce6888 = RwTextureRead("particleskid", 0);
     PopCurrentTxd();
-    for (int i = 0; i < (0xce94e7 - 0xce69e7) / 0x158; i++) {
+    for (int i = 0; i < 32; i++) { // 32 skidmarks (gSkidmarks, Skidmark.h)
         gSkidmarks[i].state = 0;
         gSkidmarks[i].updated = false;
     }
-    for (short k = 0; k < (0xce688a - 0xce67ca) / 0xc; k++) {
+    for (short k = 0; k < 16; k++) { // 16 quads of 6 indices in gSkidIndices_ce67c8 (0xc0 bytes / 0xc per quad)
         short* p = gSkidIndices_ce67c8 + k * 6;
         short b = k * 2;
         p[0] = b;
@@ -88,7 +88,7 @@ void ShutdownSkidmarks() {
 // every skidmark free
 // 0x74c940
 void ClearSkidmarks() {
-    for (int i = 0; i < (0xce94e7 - 0xce69e7) / 0x158; i++) {
+    for (int i = 0; i < 32; i++) { // 32 skidmarks (gSkidmarks, Skidmark.h)
         gSkidmarks[i].state = 0;
         gSkidmarks[i].updated = false;
     }

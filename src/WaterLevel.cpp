@@ -1462,7 +1462,7 @@ FILE* FileOpen(const char* name, const char* mode);      // 0x5488a0
 char* LoadLine(FILE* f);                                 // 0x547000
 int FileClose(FILE* f);                                  // 0x548970
 extern int gWaterFile_cbef30;                            // 0xcbef30: 0 water.dat, 1 water1.dat
-extern unsigned int gWaterClearRaster_cbef38;            // 0xcbef38 (RwRaster* of "waterclear256"; Boat.cpp declares it unsigned int)
+extern RwRaster* gWaterClearRaster_cbef38;               // 0xcbef38 (RwRaster* of "waterclear256"; Boat.cpp declares it unsigned int)
 extern void* gWaterWakeRaster_cbef48;                    // 0xcbef48
 static void ToRenPar_725(CRenPar& p, const CWaterFileVertex& v) {
     p.z = v.z;
@@ -1648,7 +1648,7 @@ void WaterLevelInitialise() {
     SetCurrentTxd(FindTxdSlot("particle"));
     if (!g_cbef3c)
         g_cbef3c = RwTextureRead("waterclear256", 0);
-    gWaterClearRaster_cbef38 = (unsigned int)(intptr_t)g_cbef3c->raster;
+    gWaterClearRaster_cbef38 = g_cbef3c->raster;
     if (!g_cbef44)
         g_cbef44 = RwTextureRead("seabd32", 0);
     gSeabedRaster_cbef40 = g_cbef44->raster;
@@ -2062,7 +2062,7 @@ void RenderWater() {
         gWaterAlpha2 = q;
     gNumTempIndices = 0;
     gNumTempVerts = 0;
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (intptr_t)gWaterClearRaster_cbef38); // asm 0x72909c: push [0xcbef38] (the raster, not a double load)
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gWaterClearRaster_cbef38); // asm 0x72909c: push [0xcbef38] (the raster, not a double load)
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);

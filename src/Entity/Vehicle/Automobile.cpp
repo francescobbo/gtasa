@@ -1801,10 +1801,10 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     }
     component->RefModelInfo(m_modelIndex);
 
-    void* frame = RwFrameCreate();
+    RwFrame* frame = RwFrameCreate();
     atomic = RpAtomicClone((RpAtomic *)atomic);
-    memcpy((char*)frame + 0x10, frameMatrix, 0x40);
-    RpAtomicSetFrame((RpAtomic *)atomic, (RwFrame *)frame);
+    memcpy(&frame->modelling, frameMatrix, 0x40);
+    RpAtomicSetFrame((RpAtomic *)atomic, frame);
     SetAtomicRenderCB((char*)atomic, 0);
     component->AttachToRwObject((RwObject*)atomic, true);
 
@@ -5483,15 +5483,15 @@ void CAutomobile::Vfunc69() {
     if (0.3f <= m_matrix->at.z &&(this->m_vehicleFlagBytes[3] & 0x40) == 0) {
         CColModel* col = GetColModel();
         CColData* colData = col->m_pColData; // sic: the typed form (m_pLines[off / 0x20]) scores 19% vs 26%
-        float* cp = &m_wheelColPoint[0].point.x;
+        CColPoint* cp = &m_wheelColPoint[0];
         float* ratio = m_fWheelsSuspensionCompression;
-        for (int off = 0; off < 0x80; off += 0x20, ratio += 1, cp += 11) {
+        for (int off = 0; off < 0x80; off += 0x20, ratio += 1, cp += 1) {
             CVector start, end, t1, t2;
             start = *MultiplyMatrixWithVector(&t1, m_matrix, &colData->m_pLines[off / 0x20].start);
             end = *MultiplyMatrixWithVector(&t2, m_matrix, &colData->m_pLines[off / 0x20].end);
             float minZ = -1e+02f;
             if (*ratio < 1.0f) {
-                minZ = cp[2];
+                minZ = cp->point.z;
             }
             float waterZ = 0.0f;
             if (GetWaterLevel(end.x, end.y, end.z, &waterZ, 0, 0) != 0 && minZ < waterZ && (end.z - (float)1.0) < waterZ) {
@@ -5504,13 +5504,13 @@ void CAutomobile::Vfunc69() {
                     }
                 }
                 *ratio = r;
-                *((unsigned char*)cp + 0x23) = 0x27;
-                cp[0] = start.x + r * (end.x - start.x);
-                cp[1] = start.y + r * (end.y - start.y);
-                cp[2] = waterZ;
-                cp[4] = 0.0f;
-                cp[5] = 0.0f;
-                cp[6] = 1.0f;
+                cp->surfaceB = 0x27;
+                cp->point.x = start.x + r * (end.x - start.x);
+                cp->point.y = start.y + r * (end.y - start.y);
+                cp->point.z = waterZ;
+                cp->normal.x = 0.0f;
+                cp->normal.y = 0.0f;
+                cp->normal.z = 1.0f;
             }
         }
     }

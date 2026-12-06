@@ -250,7 +250,7 @@ extern float gDraft_8a1f38;                                                   //
 extern float gDraft_8a3ed4;                                                   // 0x8a3ed4
 extern float gDraft_8a1e10;                                                   // 0x8a1e10
 extern float gDraft_8a4850;                                                   // 0x8a4850
-unsigned int Func_60d170(int a, int b);                                       // 0x60d170
+int Func_60d170(CPed* ped, CVector* target);                                  // 0x60d170
 char GenerateDamageEvent(int a, int b, unsigned int c, int d, int e, unsigned int f); // 0x76d6f0
 CEventGroup* GetEventGlobalGroup();                                                   // 0x4b31c0 (the global event group; thiscall callee of Add takes the event + flag)
 
@@ -373,8 +373,8 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     Func_63bfa0(param_2);
     unsigned int uVar6 = _ftol2_sse();
     (this->field_14) = 0xff;
-    int iVar7 = (arg2->m_matrix == 0) ? (intptr_t)param_2 + 4 : (int)(intptr_t)&arg2->m_matrix->pos;
-    unsigned int uVar8 = Func_60d170(((intptr_t)param_3), iVar7);
+    CVector* iVar7 = (arg2->m_matrix == 0) ? (CVector*)&param_2->m_placement : &arg2->m_matrix->pos;
+    unsigned int uVar8 = Func_60d170(param_3, iVar7);
     long long local_18 = (long long)uVar8 << 32;
     unsigned int slot = (unsigned int)param_2->m_weapons[arg2->m_currentWeaponSlot].type;
     char cVar2 = GenerateDamageEvent(((intptr_t)param_3), ((intptr_t)param_2), slot, uVar6, param_6, uVar8);

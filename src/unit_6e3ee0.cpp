@@ -1011,9 +1011,7 @@ void CBike::ProcessControl() {
         rest = false;
         m_restFrames = 0;
     }
-    // The first argument of slot 56 is a float; the base declares it int.
-    typedef void(__thiscall * Vfunc56Float)(CBike*, float, int, int, int, int, int);
-    ((Vfunc56Float)(*(void***)this)[56])(this, 0.0f, 0, 0, 0, 0, 0x31); // kept raw: a slot call whose first argument is a float, which the base declares int
+    this->VehicleDamage(0.0f, 0, 0, 0, 0, 0x31);
     const float& kpad2 = m_turnMass; // matching only: dead reference, shifts the compiler's symbol keys
     bool horizontalForce = false;
     if (IdBike(m_collisionImpulse) > 0.0f &&
@@ -2187,7 +2185,7 @@ void CBike::Func_6e6780(CPed* ped) {
     frame.~CMatrix();
 }
 
-void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
+int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
 
 // Field offsets follow the original object layout.
 
@@ -2205,7 +2203,7 @@ void CBike::SetModelIndex(int param_2) {
     this->m_aBikeNodes[7] = 0;
     this->m_aBikeNodes[8] = 0;
     this->m_aBikeNodes[9] = 0;
-    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)((unsigned int)((intptr_t)param_1 + 0x5a0)));
+    BikeClumpNodes(this->m_rwObject, this->m_aBikeNodes);
     return;
 }
 

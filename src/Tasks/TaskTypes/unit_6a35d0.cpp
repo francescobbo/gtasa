@@ -10,6 +10,7 @@
 #include "Event.h"
 #include <new>
 #include "Timer.h"
+#include "RdataConsts.h"
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
 bool IsInPedGroup(CPed* p);                        // 0x613a80
 
@@ -49,10 +50,10 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
                 bVar4 = true;
             } else {
                 int d = (int)(gTimeMs - ed->m_nStartTime);
-                double t1 = d < 0 ? (double)d + *(float*)0x8a1ef8 : (double)d;
+                double t1 = d < 0 ? (double)d + g_8a1ef8 : (double)d;
                 int r = Func_41cbe0();
-                double t2 = r < 0 ? (double)r + *(float*)0x8a1ef8 : (double)r;
-                if (t2 * *(double*)0x8a2220 < t1) bVar3 = true;
+                double t2 = r < 0 ? (double)r + g_8a1ef8 : (double)r;
+                if (t2 * g_8a2220 < t1) bVar3 = true;
             }
         } else {
             int s = ((SlotFn)(*(void***)c)[2])(((void*)c));

@@ -3587,8 +3587,8 @@ CVector Func_552e00(const CVector* a, const CVector* b) {
 }
 
 // 0x552e40
-int CColData::Func_552e40(int param_2) {
-    return param_2 * 0x20 + (int)(intptr_t)this->field_10;
+char* CColData::Func_552e40(int param_2) {
+    return this->field_10 + param_2 * 0x20;
 }
 
 // 0x552e50
@@ -3649,16 +3649,16 @@ RpGeometry* Func_54c190(RpGeometry* param_1) {
 }
 
 // 0x54c6f0
-void CPtrVec::Func_54c6f0(unsigned int* param_2, void* param_3, void* param_4) {
+void CPtrVec::Func_54c6f0(void** param_2, void* param_3, void* param_4) {
     void* _Dst = param_3;
     int _Size;
 
     if (_Dst != param_4) {
-        _Size = ((int)((uintptr_t)last - (uintptr_t)param_4) >> 2) * 4;
+        _Size = (int)(((char*)last - (char*)param_4) >> 2) * 4;
         memmove(_Dst, param_4, _Size);
-        last = (void*)(_Size + (uintptr_t)_Dst);
+        last = (char*)_Dst + _Size;
     }
-    *param_2 = (uintptr_t)_Dst;
+    *param_2 = _Dst;
 }
 
 // 0x54c750
@@ -3738,8 +3738,8 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
                 local_30 = 0;
                 local_2c = 1.4f;
                 CFxPrtMult prt((float)(1.0), (float)(1.0), (float)(1.0), (float)(0.6f), (float)(0.75f), (float)(0.0), (float)(0.4f));
-                ((CFxSystem*)(intptr_t)((unsigned int)(intptr_t)gFx.prt_smokeII_3_expand))->AddParticle((CVector*)(&local_1c), (CVector*)(&local_28), (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
-                ((CFxSystem*)(intptr_t)((unsigned int)(intptr_t)gFx.prt_smokeII_3_expand))->AddParticle((CVector*)(&local_1c), (CVector*)(&local_34), (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
+                gFx.prt_smokeII_3_expand->AddParticle((CVector*)(&local_1c), (CVector*)(&local_28), (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
+                gFx.prt_smokeII_3_expand->AddParticle((CVector*)(&local_1c), (CVector*)(&local_34), (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
                 rec->field_0 = rec->field_0 | 8;
                 if (0.0 <= rec->field_1c) {
                     iVar4 = (int)local_c; // _ftol of the float at [ebp-0xc]
@@ -4440,7 +4440,7 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
                     return 1;
             }
         }
-        if ((int)(intptr_t)p->field_10 != 0) {
+        if (p->field_10 != 0) {
             gDraft_bffbb4++;
             int n = RwMemoryMove((int)(intptr_t)p->field_10);
             if (n != (int)(intptr_t)p->field_10) {
@@ -4458,7 +4458,7 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
                     return 1;
             }
         }
-        if ((int)(intptr_t)p->m_pVertices != 0) {
+        if (p->m_pVertices != 0) {
             gDraft_bffbb4++;
             int n = RwMemoryMove((int)(intptr_t)p->m_pVertices);
             if (n != (int)(intptr_t)p->m_pVertices) {
@@ -4471,9 +4471,9 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
             return 1;
     } else {
         CColData* n = (CColData*)(intptr_t)(RwMemoryMove(((intptr_t)p)));
-        if (((int)(intptr_t)n) != (intptr_t)p) {
+        if (n != p) {
             param_1->m_pColData = n;
-            int diff = ((int)(intptr_t)n) - (intptr_t)p;
+            int diff = (intptr_t)n - (intptr_t)p;
             if (n->field_8 != 0) n->field_8 += diff;
             if (n->field_c != 0) n->field_c += diff;
             if (n->field_10 != 0) n->field_10 += diff; // char*: byte offsets, as the int add was
@@ -4488,7 +4488,7 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
                 return 1;
         }
     }
-    if ((int)(intptr_t)p->m_pTrianglePlanes != 0) {
+    if (p->m_pTrianglePlanes != 0) {
         gDraft_bffbb4++;
         int n = RwMemoryMove((int)(intptr_t)p->m_pTrianglePlanes);
         if (n != (int)(intptr_t)p->m_pTrianglePlanes) {
@@ -4725,9 +4725,9 @@ bool Draft_54d990(RwCamera* param_1, const char* param_2) {
 // 0x54dcd0
 RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     RwCamera* prevCam = gRwCamera;
-    gRwCamera = (RwCamera*)(intptr_t)(intptr_t)param_1;
+    gRwCamera = param_1;
     Func_734240();
-    RpWorldAddCamera((RpWorld *)(intptr_t)((int)(intptr_t)gWorld), gRwCamera);
+    RpWorldAddCamera((RpWorld *)gWorld, gRwCamera);
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)g_bfff40, 6);
     RsCameraBeginUpdate(gRwCamera);

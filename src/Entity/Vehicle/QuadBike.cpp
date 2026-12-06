@@ -21,7 +21,6 @@ void RpClumpForAllAtomics(void* c, int (*cb)(int, int), int data); // 0x77e360
 
 // Draft helpers for raw field access (offsets are the asm's, byte offsets from the object base).
 static inline float AbsF(float x) { return x < 0.0f ? -x : x; }
-typedef unsigned(__thiscall* VSlot114Fn)(void*);           // vtable slot 0x114 (this)
 
 // Globals read by 0x702bf0 / 0x702f70 / 0x703420. Names are addresses; types guessed from the asm
 // (double where the asm does an 8-byte x87 load, float otherwise).
@@ -290,7 +289,7 @@ bool CQuadBike::Vfunc66(int* flags) {
     float& param_2 = *(float*)&flags; // the original reuses the argument slot as a float local
     if (this->m_typeStatus & 0xf8)
         return CAutomobile::Vfunc66((int*)(intptr_t)*(int*)&param_2); // the flags pointer is passed through bit for bit
-    unsigned ret = (unsigned)(intptr_t)((CEntity*)this)->GetColModel();
+    ((CEntity*)this)->GetColModel(); // the original's result is dead here (ret is never read)
     signed char cVar4 = this->m_autoPilot.m_vehicleRecordingId;
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfc;
     if (cVar4 < 0 || gUseCarAI[cVar4] != 0) {
@@ -379,8 +378,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                                              (1.0f - (float)k);
                 DoDriveByShootings();
                 if (g_9e0c7a != 0) {
-                    void** vt = *(void***)this;
-                    ret = ((VSlot114Fn)vt[0x114 / 4])(this);
+                    this->Vfunc69(); // vtable slot 0x114 / 4 (CAutomobile::Vfunc69, 0x6d2340)
                     return false; // al is 0 here (the original returns ret with its low byte cleared)
                 }
             }

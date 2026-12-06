@@ -56,6 +56,8 @@
 #include "ScriptModelList.h"
 #include "DataGlobalsC.h"
 #include "ScriptConnectLodsObject.h"
+
+extern const char g_8a3838[]; // 0x8a3838
 extern char gSwitchFlag;   // 0xabb8ea
 extern int gSwitchDefault; // 0xabb8ec
 extern int gSwitchValue;   // 0xabb8f0
@@ -1490,9 +1492,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CPed* b = (gPedPool->GetAtRef(gScriptParams[1].iParam));
             float f = PF_s0(2);
             CVector zero = {0.0f, 0.0f, 0.0f};
-            CTask* t = new CTaskComplexPartnerGreet((const char*)0x8a3838, b, true, f, gScriptParams[3].iParam, zero);
+            CTask* t = new CTaskComplexPartnerGreet(g_8a3838, b, true, f, gScriptParams[3].iParam, zero);
             GivePedScriptedTask(gScriptParams[0].iParam, t, command);
-            t = new CTaskComplexPartnerGreet((const char*)0x8a3838, a, false, f, gScriptParams[3].iParam, zero);
+            t = new CTaskComplexPartnerGreet(g_8a3838, a, false, f, gScriptParams[3].iParam, zero);
             GivePedScriptedTask(gScriptParams[1].iParam, t, command);
             return 0;
         }

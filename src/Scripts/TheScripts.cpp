@@ -1677,7 +1677,7 @@ void Func_57def0_985(int model, CVector* pos, float radius, bool flat, short* co
 extern char g_cdb1e6_99d;                                                                   // 0xcdb1e6
 extern char g_c9d00c_99e;                                                                   // 0xc9d00c
 extern char g_abbe22_9a6;                                                                   // 0xabbe22
-extern char g_abbe21_9ac;                                                                   // 0xabbe21
+extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
 extern int g_bfc4fc_9ad;                                                                    // 0xbfc4fc
 extern int g_abbe10_9bf;                                                                    // 0xabbe10
 extern char g_abb9fa_9c1;                                                                   // 0xabb9fa
@@ -1829,7 +1829,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         }
         case 0x9ac: // flag 0xabbe21 = (param != 0)
             CollectParameters(1);
-            g_abbe21_9ac = gScriptParams[0].iParam != 0;
+            g_abbe21[0] = gScriptParams[0].iParam != 0;
             return 0;
         case 0x9ad: // 0xbfc4fc = param unless 4
             CollectParameters(1);

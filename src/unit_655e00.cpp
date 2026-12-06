@@ -67,7 +67,7 @@ void CTaskSimpleIKChain::StartBlendOut(int time) {
 }
 
 // 0x656090
-int CTaskSimpleIKChain::GetIKChain() { return (int)(intptr_t)m_IKChain; }
+IKChain_c* CTaskSimpleIKChain::GetIKChain() { return m_IKChain; }
 
 // the chain's blend: started through slot 9 when there is none; blends field_44 towards field_4c
 // over the blend time, lets go after the time (-1: never) or when the entity (+0x28) is gone
@@ -236,7 +236,7 @@ CTask* CTaskSimpleIKPointArm::Clone() {
 // 0x6564b0
 // a new target for the look-at: entity (referenced, +0x40 set when there is one), its bone and offset,
 // how long (time ms) and the blend time; a running chain takes the target over (0x635b80, 0x635ba0, 0x635bc0)
-void CTaskSimpleIKLookAt::Func_6564b0(int unused0, CPed* ped, CEntity* entity, int time, int boneId, CVector offset,
+void CTaskSimpleIKLookAt::Func_6564b0(const char* unused0, CPed* ped, CEntity* entity, int time, int boneId, CVector offset,
                                       bool useTorso, float speed, int blendTime, int priority) {
     if (m_TargetEntity)
         m_TargetEntity->CleanUpOldReference(&m_TargetEntity);

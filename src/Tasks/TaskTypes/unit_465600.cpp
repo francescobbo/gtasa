@@ -190,7 +190,7 @@ void SetTask(void*, int, int);                                                  
 void SetClumpPluginInt(void*, int);                                                                         // 0x767200
 void SetPendingWeapon(int, int);                                                                                   // 0x604eb0
 void SetCurrentWeaponSlot(unsigned int);                                                                               // 0x6025c0
-void WorldAdd(int);                                                                                        // 0x57c410
+void WorldAdd(CEntity* e);                                                                              // 0x57c410
 
 // 0x465b80
 bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
@@ -409,7 +409,7 @@ LAB_00465da0:
                         obj->SetCurrentWeaponSlot(((unsigned int)info->slot));
                     }
                 }
-                WorldAdd((int)(intptr_t)obj);
+                WorldAdd(obj);
                 void* p38 = Func_639c00(0x38);
                 CTaskComplexKillPedOnFoot* uVar5b;
                 if (p38 == 0) {

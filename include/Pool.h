@@ -128,9 +128,8 @@ struct ObjectPool {
         return &objects[firstFree];
     }
     bool IsValidPointer(T* object) {
-        // The pointer may come from outside this pool. Compare 32-bit addresses first.
-        int offset = (int)((uintptr_t)object - (uintptr_t)objects);
-        int index = offset / (int)sizeof(T);
+        // The pointer may come from outside this pool: its element distance may be out of range.
+        int index = (int)(object - objects);
         if (index < 0 || index >= size)
             return false;
         // sic: the original tests the free bit as ((byte >> 7) ^ 0xff) & 1

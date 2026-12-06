@@ -538,12 +538,12 @@ extern unsigned char gDraft_9e0c68; // 0x9e0c68
 extern unsigned char gDraft_9e0c7f; // 0x9e0c7f
 extern unsigned char gDraft_9e0c80; // 0x9e0c80
 extern unsigned char gDraft_9e0c82; // 0x9e0c82
-void SetPedSlots(int);          // 0x40ce10
+void SetPedSlots(int* models); // 0x40ce10
 void BulkCall_43c1f0();             // 0x43c1f0
 
 // 0x43b5d0
 void Func_43b5d0() {
-    unsigned int local[8];
+    int local[8];
 
     gDraft_9e0c7f = gDraft_9e0c7f == '\0';
     if ((bool)gDraft_9e0c7f) {
@@ -555,14 +555,14 @@ void Func_43b5d0() {
         local[0] = 0x52;
         local[1] = 0x53;
         local[2] = 0x54;
-        SetPedSlots((intptr_t)(local));
+        SetPedSlots(local);
     }
     return;
 }
 
 // 0x43b760
 void Func_43b760() {
-    unsigned int local[8];
+    int local[8];
 
     gDraft_9e0c82 = gDraft_9e0c82 == '\0';
     if ((bool)gDraft_9e0c82) {
@@ -574,14 +574,14 @@ void Func_43b760() {
         local[5] = 0x6c;
         local[6] = 0x6d;
         local[7] = 0x6e;
-        SetPedSlots((intptr_t)(local));
+        SetPedSlots(local);
     }
     return;
 }
 
 // 0x43c350
 void Func_43c350() {
-    unsigned int local[8];
+    int local[8];
 
     gDraft_9e0c80 = gDraft_9e0c80 == '\0';
     if ((bool)gDraft_9e0c80) {
@@ -593,7 +593,7 @@ void Func_43c350() {
         local[2] = 0x11f;
         local[3] = 0x11c;
         local[4] = 0xf8;
-        SetPedSlots((intptr_t)(local));
+        SetPedSlots(local);
         BulkCall_43c1f0();
         gDraft_9e0c68 = 1;
         return;
@@ -618,7 +618,7 @@ void Func_43b230() {
 
 extern char gBulkAddress_8a2620[];                // 0x8a2620 (a string)
 extern unsigned char gGlobalDraft_9e0c85;         // 0x9e0c85
-void SetPedSlots(int);                  // 0x40ce10
+void SetPedSlots(int* models); // 0x40ce10
 void Func_5bc1d0(CPed*, char);                   // 0x5bc1d0
 
 // 0x43b7f0
@@ -626,7 +626,7 @@ void Func_43b7f0() {
     CPlayerPed* uVar1;
     int* piVar2;
     char cVar3;
-    unsigned int local[8];
+    int local[8];
 
     gGlobalDraft_9e0c85 = gGlobalDraft_9e0c85 == '\0';
     if ((bool)gGlobalDraft_9e0c85) {
@@ -638,7 +638,7 @@ void Func_43b7f0() {
         local[5] = 0x55;
         local[6] = 0xcf;
         local[7] = 0xfffffffe;
-        SetPedSlots((intptr_t)local);
+        SetPedSlots(local);
         uVar1 = FindPlayerPed(-1);
         uVar1->m_playerData->m_pPedClothesDesc->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
         uVar1 = FindPlayerPed(-1);
@@ -671,7 +671,7 @@ extern struct {
     unsigned char a, b;
 } gBranchDraft_9e0c78;                 // 0x9e0c78
 void RequestModel_408b00(int, int);    // 0x408b00
-void SetPedSlots(int);       // 0x40ce10
+void SetPedSlots(int* models); // 0x40ce10
 
 void ResortCarLists();    // 0x40bc10
 void LoadAllRequestedModels_40fc00(int); // 0x40fc00
@@ -683,8 +683,8 @@ void Func_43c3d0() {
     } zero = {}; // sic: zero kept in a register, see matching-patterns
     gBranchDraft_9e0c84 = gBranchDraft_9e0c84 == (unsigned char)zero.v;
     if (gBranchDraft_9e0c84 != (unsigned char)zero.v) {
-        unsigned int ids[8] = {0x75, 0x76, 0x78, 0xfffffffe, 0xfffffffe, 0xfffffffe, 0xfffffffe, 0xfffffffe};
-        SetPedSlots((intptr_t)ids);
+        int ids[8] = {0x75, 0x76, 0x78, -2, -2, -2, -2, -2}; // -2 is 0xfffffffe
+        SetPedSlots(ids);
         if (g_9e0c81 != (unsigned char)zero.v) {
             Func_43b630();
         }
@@ -723,7 +723,7 @@ void ResortCarLists(); // 0x40bc10
 void Func_43c4e0() {
     CPlayerPed* pvVar1;
     char cVar2;
-    unsigned int local_24[8];
+    int local_24[8];
 
     g_9e0ca3 = g_9e0ca3 == '\0';
     if ((bool)g_9e0ca3) {
@@ -735,7 +735,7 @@ void Func_43c4e0() {
         local_24[5] = 0x9f;
         local_24[6] = 0xa0;
         local_24[7] = 0xa1;
-        SetPedSlots((int)((intptr_t)&local_24));
+        SetPedSlots(local_24);
         pvVar1 = FindPlayerPed(-1);
         pvVar1->m_playerData->m_pPedClothesDesc->Func_5bbef0("timberfawn", "bask1", 3);
         pvVar1 = FindPlayerPed(-1);
@@ -934,7 +934,7 @@ void MoreBulkCall_43b160() {
 void Func_43b630() {
     g_9e0c81 = (g_9e0c81 == 0);
     if (g_9e0c81) {
-        unsigned int models[8];
+        int models[8];
         models[0] = 0x12;
         models[1] = 0x2d;
         models[2] = 0x8a;
@@ -943,7 +943,7 @@ void Func_43b630() {
         models[5] = 0xfffffffe;
         models[6] = 0xfffffffe;
         models[7] = 0xfffffffe;
-        SetPedSlots((intptr_t)models);
+        SetPedSlots(models);
 
         CPlayerPed* ped = FindPlayerPed(-1);
         ped->m_playerData->m_pPedClothesDesc->Func_5bbef0(g_8a2618, (const char*)0, 0);
@@ -988,7 +988,7 @@ void Func_43b9f0() {
 void Func_43bb10() {
     g_9e0c9e = (g_9e0c9e == 0);
     if (g_9e0c9e) {
-        unsigned int models[8];
+        int models[8];
         models[0] = 0xa7;
         models[1] = 0xcd;
         models[2] = 0x108;
@@ -997,7 +997,7 @@ void Func_43bb10() {
         models[5] = 0xfffffffe;
         models[6] = 0xfffffffe;
         models[7] = 0xfffffffe;
-        SetPedSlots((intptr_t)models);
+        SetPedSlots(models);
 
         CPlayerPed* ped = FindPlayerPed(-1);
         ped->m_playerData->m_pPedClothesDesc->Func_5bbef0(g_8a2618, g_8a2618, 0);

@@ -24,11 +24,11 @@ CFxSphere* CFxSphere::Func_4b1580() {
 }
 
 // 0x4b1590
-int Func_4b1590(int a0, int a1) {
+void* Func_4b1590(int a0, int a1) {
     if (!a1) {
-        return (intptr_t)g_b126fc.GetMem(a0, 4);
+        return g_b126fc.GetMem(a0, 4);
     }
-    return (int)(intptr_t)(RwMalloc(a0, 0));
+    return RwMalloc(a0, 0);
 }
 
 // 0x4b15c0
@@ -201,19 +201,19 @@ void CFxSystem::AddParticleMat(RwMatrix_fx* m, CVector* vel, float time, CFxPrtM
 }
 
 // 0x4b1ca0
-int CFxSystem::Func_4b1ca0(CVector* p0) {
+RwMatrix* CFxSystem::Func_4b1ca0(CVector* p0) {
     m_local.pos.x = p0->x;
     m_local.pos.y = p0->y;
     m_local.pos.z = p0->z;
-    return (int)(intptr_t)(RwMatrixUpdate(&m_local));
+    return RwMatrixUpdate(&m_local);
 }
 
 // 0x4b1cd0
-int CFxSystem::Func_4b1cd0(CVector* p0) {
+RwMatrix* CFxSystem::Func_4b1cd0(CVector* p0) {
     m_local.pos.x = p0->x + m_local.pos.x;
     m_local.pos.y = p0->y + m_local.pos.y;
     m_local.pos.z = p0->z + m_local.pos.z;
-    return (int)(intptr_t)(RwMatrixUpdate(&m_local));
+    return RwMatrixUpdate(&m_local);
 }
 
 // 0x4b1d00

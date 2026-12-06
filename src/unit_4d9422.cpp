@@ -528,8 +528,8 @@ void* Func_4e0b10(RwObject* clump) {
 }
 
 // 0x4e0b40
-// the +0x18 dword of the object is passed to RenderWare as an int (owner class not proved)
-int Func_4e0b40(int* p0) { return (int)(intptr_t)(RpSkinGeometryGetSkin((RpGeometry *)(intptr_t)(p0[6]))); }
+// the atomic's geometry (+0x18, RpAtomic::geometry) goes to RenderWare (RpAtomic by that offset)
+RpSkin* Func_4e0b40(RpAtomic* p0) { return RpSkinGeometryGetSkin(p0->geometry); }
 
 // 0x4e0b60
 void Func_4e0b60(int a0) { GetAnimHierarchyFromSkinClump(a0); }
@@ -1219,7 +1219,7 @@ void RpAnimBlendClumpGiveAssociations(RwObject* clump, void* assoc) {
     if (l) {
         char* next;
         do {
-            char* a = (char*)CAnimBlendAssociation::FromLink(l);
+            CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(l);
             next = *(char**)l;
             if (a)
                 (*(void(__thiscall**)(void*, int)) * (void***)a)(a, 1);

@@ -1163,7 +1163,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
 template <>
 CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::ControlSubTask(CPed* pedPtr) {
     CPed* ped = pedPtr;
-    int ret =((int)(intptr_t)m_pSubTask);
+    CTask* ret = m_pSubTask;
     CEntity* target = entity;
     CPed* targetPed = (CPed*)target; // the entity type 3 (ped) test below proves it
     CVehicle* other = 0;             // an entity of type 2 (vehicle), tested before use
@@ -1221,7 +1221,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                 return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
             }
         } else if (other == 0) {
-            ((VoidThisFn_49c)0x604310)(ped); // thiscall, ecx = ped
+            ped->DetachFromEntity();
         } else if (ped->m_attachedTo == 0) {
             goto LAB_c695;
         }
@@ -1241,7 +1241,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
             if ((unsigned)(limitTimer.length + limitTimer.start) <= gTimeMs) {
                 if (!SubCheck_49c(m_pSubTask, ped)) goto LAB_cc15;
                 if (bit0) {
-                    ret = (intptr_t) new CTaskSimpleTired(1000);
+                    ret = new CTaskSimpleTired(1000);
                     goto LAB_cc15;
                 }
                 ret = 0;
@@ -1275,7 +1275,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                             new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)d, radius, radius2, 0, 0);
                         // sic: the original writes flag bit 8 through the failed (null) task pointer here
                         t->m_bTrackingEntity = bit3;
-                        return (CTask*)(intptr_t)t;
+                        return t;
                     }
                 } else if (((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_24_10 == 0) {
                     float rr = r + (float)g_8a1dc0;
@@ -1287,7 +1287,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                         return new CTaskComplexFollowNodeRoute(moveState, (CVector*)v2, radius, radius2, field_24, 0, -1, 1);
                     }
                 }
-                ret = ((int)(intptr_t)m_pSubTask);
+                ret = m_pSubTask;
             }
         }
     }
@@ -1299,7 +1299,7 @@ LAB_cc15:
                 (ped)->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }
-    return (CTask*)(intptr_t)ret;
+    return ret;
 }
 
 // 0x498820

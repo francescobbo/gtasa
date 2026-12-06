@@ -464,7 +464,7 @@ void CPed::Func_6290b0() {
         if (!ped || ((CPed*)ped)->m_createdBy != 1) continue;
         if (((CPed*)ped)->m_nPedFlags & 0x100) continue;
         if (!((CPed*)ped)->IsAlive()) continue;
-        if (((CPedGroupMembership*)0xc96788)->IsMember((CPed*)ped)) continue;
+        if (gPedGroups[0].membership.IsMember((CPed*)ped)) continue;
         if (!((CPed*)ped)->IsOnScreen()) {
             void** vt = *(void***)ped;
             ((void(__thiscall*)(void*))vt[0x54 / 4])(ped);
@@ -1294,7 +1294,7 @@ float GetATanOfXY(float x, float y);    // 0x54cbd0 (atan2-like)
 bool Func_6283b0(CEntity* param_1, CEntity* param_2); // 0x6283b0
 
 // 0x62a120
-void CPed::Func_62a120(CEntity* other, int* outIdx, float* outBest, float maxDist, float angle, int unused) { // ret 0x18: the caller pushes a sixth argument (0), never read
+void CPed::Func_62a120(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, int unused) { // ret 0x18: the caller pushes a sixth argument (0), never read
     (void)unused;
     CPed* self = this;
     float dx0 = 0.0f, dy0 = 0.0f;
@@ -1322,7 +1322,7 @@ void CPed::Func_62a120(CEntity* other, int* outIdx, float* outBest, float maxDis
     float score = ((CPlayerPed*)this)->FindTargetPriority((CPed*)other) * weight;
     if (*outBest < score && !Func_6283b0(self, other)) {
         *outBest = score;
-        *outIdx = (int)(intptr_t)other;
+        *outIdx = other;
     }
 }
 
@@ -1379,7 +1379,7 @@ extern double gAngCone_8b7f20; // 0x8b7f20 (|heading| limit)
 extern float gAngNone_8b7f58;  // 0x8b7f58 (score when the side is wrong)
 
 // 0x62a330
-void CPed::Func_62a330(CEntity* other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
+void CPed::Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
     CPed* self = this;
     float* ps = this->m_matrix == 0 ? &self->m_placement.x : &this->m_matrix->pos.x;
     float* po = other->m_matrix == 0 ? &other->m_placement.x : &other->m_matrix->pos.x;
@@ -1408,7 +1408,7 @@ void CPed::Func_62a330(CEntity* other, int* outIdx, float* outBest, float maxDis
         score = d > 0.0f ? -d : gAngNone_8b7f58;
     if (*outBest < score) {
         *outBest = score;
-        *outIdx = (int)(intptr_t)other;
+        *outIdx = other;
     }
 }
 

@@ -76,7 +76,7 @@ extern tScriptText gScriptText[0x66];     // 0xb08d40 (0x44 each, to 0xb0a6ca)
 extern tScriptRectangle gScrI[0x80];      // 0xb0a6c0 (0x3c each, to 0xb0c4de)
 extern tBuildingSwap gScrJ_abc3a0[25];    // 0xabc3a0 building swaps: building, model, old model
 extern CEntity* gObjects[20];             // 0xabc350 invisible entities
-extern char gScrMisc_abb8e0[0x600];       // 0xabb8e0: scalar flags (offsets below)
+extern char g_abb9fa;                          // 0xabb9fa
 extern int gScrMisc2_abf010[4];           // 0xabf010
 extern unsigned short gScriptTextIndex;    // 0xabc4d8 (declared the same in unit_734240.cpp)
 extern unsigned short g_abc4dc;            // 0xabc4dc
@@ -106,7 +106,6 @@ void Func_655130();                                 // 0x655130
 void InitScriptMarkers();                           // 0x6174c0
 void Func_4ba430();                                 // 0x4ba430
 void Func_4ba560();                                 // 0x4ba560
-#define M_(a) gScrMisc_abb8e0[(a) - 0xabb8e0]
 static void SetColour_46d(char* p, unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
     CRGBA c(r, g, b, a);
     CRGBA* q = &c;
@@ -994,8 +993,8 @@ char CRunningScript::ProcessCommands100To199(int command) {
             char* text = gText_46e2.Get(label);
             CollectParameters(2);
             if (!(text && text[0] == '~' && text[1] == 'z' && text[2] == '~' && !gSubtitles))
-                PrintMessage(text, gScriptParams[0].iParam, (short)gScriptParams[1].iParam, M_(0xabb9fa) != 0);
-            M_(0xabb9fa) = 1;
+                PrintMessage(text, gScriptParams[0].iParam, (short)gScriptParams[1].iParam, g_abb9fa != 0);
+            g_abb9fa = 1;
             return 0;
         }
         case 0xbe: // clear prints
@@ -1058,8 +1057,8 @@ char CRunningScript::ProcessCommands100To199(int command) {
             char* t = gText_46c.Get(key);
             CollectParameters(2);
             if (!(t && t[0] == '~' && t[1] == 'z' && t[2] == '~' && !gSubtitles))
-                PrintMessageNow(t, gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam, M_(0xabb9fa) != 0);
-            M_(0xabb9fa) = 1;
+                PrintMessageNow(t, gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam, g_abb9fa != 0);
+            g_abb9fa = 1;
             return 0;
         }
     }
@@ -1140,7 +1139,6 @@ extern char gIplLoadingDisabled;            // 0x95c796
 extern short gFlashItem;                    // 0xc36300
 extern char g_c3396c;                       // 0xc3396c
 extern char g_abbe22;                       // 0xabbe22
-extern char g_abbe21;                       // 0xabbe21
 extern float g_abbe1c_46d3;                 // 0xabbe1c
 extern float g_abbe18_46d3;                 // 0xabbe18
 extern char g_abbe20;                       // 0xabbe20
@@ -1151,6 +1149,18 @@ extern char g_c0fed1_46d3;                  // 0xc0fed1
 extern char g_abbe37;                       // 0xabbe37
 extern char g_abb8f6;                       // 0xabb8f6
 extern char g_abb8eb;                       // 0xabb8eb
+extern char g_abbe2a;                       // 0xabbe2a
+extern char g_abbe2b;                       // 0xabbe2b
+extern int gMainScriptSize_abbe40;          // 0xabbe40
+extern int gLargestMission_abbe3c;          // 0xabbe3c
+extern short gNumMissions_abbe38;           // 0xabbe38
+extern short gNumExclusive;                 // 0xabbe34
+extern int gLargestExclusive_abbe30;        // 0xabbe30
+extern char g_abbe29;                       // 0xabbe29
+extern char g_abbe27;                       // 0xabbe27
+extern int g_abbe2c;                        // 0xabbe2c
+extern char g_abbe3a;                       // 0xabbe3a
+extern char g_abbe21[6]; // 0xabbe21: six flags, cleared by the loop in InitScripts
 // 0xc967ac (+ group * 0x2d4): gPedGroups (PedGroup.h)
 extern short g_c10115_46d3;                 // 0xc10115
 extern char g_c10223_46d3;                  // 0xc10223
@@ -1241,7 +1251,7 @@ void CMissionCleanup::Process() {
     g_c3396c = 0;
     g_abbe23 = 0;
     g_abbe22 = 0;
-    g_abbe21 = 0;
+    g_abbe21[0] = 0;
     Func_74ec70(0);
     g_abbe1c_46d3 = 0.0f;
     g_abbe18_46d3 = 0.0f;
@@ -1481,8 +1491,8 @@ void InitScripts() {
         SetWorkDir("");
     }
 loaded:
-    *(int*)&M_(0xabbe44) = -1;
-    M_(0xabbe36) = 1;
+    g_abbe44_46d3 = -1;
+    g_abbe36_46d3 = 1;
     gScrMisc2_abf010[3] = 0; // 0xabf01c
     gScrMisc2_abf010[2] = -1; // 0xabf018
     gScrMisc2_abf010[1] = -1; // 0xabf014
@@ -1495,35 +1505,35 @@ loaded:
     ResolveUsedObjects();
     for (int i = 0; i < 200; i++)
         gMissionOffsets[i] = 0;
-    M_(0xabbe2a) = 0;
-    M_(0xabbe2b) = 1;
-    *(int*)&M_(0xabbe40) = 0;
-    *(int*)&M_(0xabbe3c) = 0;
-    *(short*)&M_(0xabbe38) = 0;
-    *(short*)&M_(0xabbe34) = 0;
-    *(int*)&M_(0xabbe30) = 0;
+    g_abbe2a = 0;
+    g_abbe2b = 1;
+    gMainScriptSize_abbe40 = 0;
+    gLargestMission_abbe3c = 0;
+    gNumMissions_abbe38 = 0;
+    gNumExclusive = 0;
+    gLargestExclusive_abbe30 = 0;
     ReadMissionInfo();
     if (!g_bffbe0)
         gStreamedScripts.Init();
-    *(int*)&M_(0xabbe10) = -1;
-    *(float*)&M_(0xabbe1c) = 0.0f;
-    M_(0xabbe29) = 0;
-    *(float*)&M_(0xabbe18) = 0.0f;
-    *(int*)&M_(0xabbe2c) = 0;
-    M_(0xabbe28) = 0;
-    M_(0xabbe27) = 1;
-    for (int a = 0xabbe21; a <= 0xabbe26; a++)
-        M_(a) = 0;
-    M_(0xabbe20) = 1;
-    M_(0xabb9ff) = 1;
-    M_(0xabb9fe) = 1;
-    M_(0xabb9fb) = 1;
-    *(int*)&M_(0xabbe14) = 0;
+    g_abbe10 = -1;
+    g_abbe1c_46d3 = 0.0f;
+    g_abbe29 = 0;
+    g_abbe18_46d3 = 0.0f;
+    g_abbe2c = 0;
+    gFlag = 0;
+    g_abbe27 = 1;
+    for (int i = 0; i < 6; i++) // 0xabbe21..0xabbe26: six flags
+        g_abbe21[i] = 0;
+    g_abbe20 = 1;
+    gChainUp = 1;
+    gChainDown = 1;
+    g_abb9fb = 1;
+    g_abbe14 = 0;
     g_bfc061 = 0;
-    M_(0xabb9fa) = 1;
-    M_(0xabb8f7) = 0;
-    M_(0xabb8f6) = 1;
-    M_(0xabb8eb) = 1;
+    g_abb9fa = 1;
+    gFadeInAfterMission = 0;
+    g_abb8f6 = 1;
+    g_abb8eb = 1;
     for (tScriptSphere* e = gScrG; e < gScrG + 16; e++) {
         e->m_vCoords.x = 0.0f;
         e->m_fRadius = 0.0f;
@@ -1538,8 +1548,8 @@ loaded:
         ResetIntroText_46d(e, w, w);
     }
     gScriptTextIndex = 0; // 0xabc4d8
-    M_(0xabbe3a) = 0;
-    M_(0xabbe37) = 0;
+    g_abbe3a = 0;
+    g_abbe37 = 0;
     g_abc4d4 = 0;  // 0xabc4d4
     g_abc4d0 = 0; // 0xabc4d0
     for (tScriptRectangle* e = gScrI; e < gScrI + 0x80; e++) {
@@ -1614,7 +1624,7 @@ loaded:
         gScrN[i].m_nId = 1;
         gScrN[i].m_Checkpoint = 0;
     }
-    *(short*)&M_(0xabb9f8) = 0;
+    gNumScriptThings3_abb9f8_4990 = 0;
     for (int i = 0; i < 0x100 / 4; i++) {
         ScriptSequenceTaskArray[i].m_bUsed = 0;
         ScriptSequenceTaskArray[i].m_nId = 1;
@@ -1991,7 +2001,7 @@ char CRunningScript::Process() {
     }
     if (missionCleanup)
         DoDeathArrestCheck();
-    if (isMission && M_(0xabbe29) == 1) {
+    if (isMission && g_abbe29 == 1) {
         while (sp > 1)
             sp--;
         if (sp == 1) {
@@ -2029,10 +2039,10 @@ void ProcessScripts() {
     DrawScriptSpheres();
     ProcessAllSearchLights();
     ProcessWaitingForScriptBrain();
-    if (M_(0xabbe29))
-        M_(0xabbe29)
+    if (g_abbe29)
+        g_abbe29
     --;
-    if (M_(0xabbe3a)) {
+    if (g_abbe3a) {
         for (tScriptText* e = gScriptText; e < gScriptText + 0x66; e++) {
             ResetIntroText_46d(e, 182.0f, 640.0f);
         }
@@ -2042,8 +2052,8 @@ void ProcessScripts() {
             e->m_bDrawBeforeFade = 0;
         }
         g_abc4cc = 0; // 0xabc4cc
-        if (M_(0xabbe3a) == 1)
-            M_(0xabbe3a) = 0;
+        if (g_abbe3a == 1)
+            g_abbe3a = 0;
     }
     gScriptTimerA_ac0350 += ms;
     gScriptTimerB_ac0354 += ms;

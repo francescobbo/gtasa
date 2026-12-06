@@ -206,7 +206,7 @@ public:
     void Func_719ba0(int a0);                                                                   // 0x719ba0
     bool GetSpecialColModel();                                                                                 // 0x719630 (gta-reversed, by behaviour)
     CEntity* ScanAndMarkTargetForHeatSeekingMissile(CEntity* a0);                                                         // 0x71a660 (gta-reversed, by behaviour)
-    void Func_71a820(unsigned int a0, int a1, char a2);                                         // 0x71a820
+    void Func_71a820(CEntity* a0, int a1, char a2);                                       // 0x71a820
     void Func_71cd90(char a0);                                                                  // 0x71cd90
     void Func_41cc90(char a0);                                                                  // 0x41cc90 engine on/off (bit 0x10 of +0x428 unless +0x42d&2)
     void Func_41cc80(float v);                                                                  // 0x41cc80 m_steerAngle = v (out-of-line copy of an inline setter)

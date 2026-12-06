@@ -1241,9 +1241,9 @@ bool CPhysical::ApplyBuildingCollision(CEntity* other, CColPoint* colPoint, floa
     {
         CVector speed = GetSpeedAtPoint(r);
         if ((m_physicalFlags & 0x4000000) && m_type == 2 && cp->surfaceA == 'A') {
-            typedef CVector*(__thiscall * SpeedFn)(void*, CVector*, CVector*);
             CVector tmp;
-            CVector* w = ((SpeedFn)(*(void***)this)[49])(this, &tmp, &r); // vtable slot at +0xc4
+            // m_type == 2: a vehicle. Virtual call, vtable slot 49 (+0xc4) = AddMovingCollisionSpeed.
+            CVector* w = ((CVehicle*)this)->AddMovingCollisionSpeed(&tmp, &r);
             speed.x += w->x;
             speed.y += w->y;
             speed.z += w->z;

@@ -28,6 +28,13 @@
 #include "AnimBlendAssocGroup.h"
 #include "rw_api.h"
 
+extern double g_8a22b0; // 0x8a22b0
+extern float g_8bbd74;  // 0x8bbd74
+extern double g_8a2448; // 0x8a2448
+extern double g_8a1e08; // 0x8a1e08
+extern float g_8a2590;  // 0x8a2590
+extern float g_8a251c;  // 0x8a251c
+
 // 0x6bed10
 CTaskSimpleShakeFist::CTaskSimpleShakeFist() {
     field_8 = 0;
@@ -1044,23 +1051,23 @@ extern float gTaskDraftHold_8bbd70;                                             
 void CTaskSimpleHoldEntity::Func_6c1a40(CPed* ped) {
     typedef int(__thiscall * GetTypeFn)(void*);
     CMatrix* m = ped->m_matrix;
-    float k = (float)*(double*)0x8add88;
+    float k = (float)g_8add88;
     CVector* p = m ? &m->pos : (CVector*)&ped->m_placement;
     CVector pos;
     CColPoint colPoint;
     CEntity* hit = 0;
     pos.x = p->x + m->up.x * k;
     pos.y = p->y + m->up.y * k;
-    pos.z = p->z + k * m->up.z + (float)*(double*)0x8a1fc0;
-    float zStop = pos.z - (float)*(double*)0x8a22b0;
+    pos.z = p->z + k * m->up.z + (float)g_8a1fc0;
+    float zStop = pos.z - (float)g_8a22b0;
     bool hitGround = ProcessVerticalLine(&pos, zStop, &colPoint, &hit, true, false, false, true, false, false, 0);
     int state = 0x51;
     if (hitGround) {
         CVector* p2 = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         float hz = colPoint.point.z;
-        if (p2->z - (float)*(double*)0x8a1fc0 <= hz) {
+        if (p2->z - (float)g_8a1fc0 <= hz) {
             state = 0x53;
-        } else if (p2->z - (float)*(double*)0x8a2270 <= hz) {
+        } else if (p2->z - (float)g_8a2270 <= hz) {
             state = 0x52;
         }
     }
@@ -1365,15 +1372,15 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
     float* pp = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
     float d[3] = {pp[0] - pe[0], pp[1] - pe[1], pp[2] - pe[2]};
     CColModel* q = gModelInfos[e->m_modelIndex]->m_pColModel; // q[0..4] = m_vecMin.x, m_vecMin.y, m_vecMin.z, m_vecMax.x, m_vecMax.y
-    this->m_HoldPosition.x = *(float*)0x8bbd74;
-    this->m_HoldPosition.y = -q->m_vecMin.y - (float)*(double*)0x8a1fc0;
+    this->m_HoldPosition.x = g_8bbd74;
+    this->m_HoldPosition.y = -q->m_vecMin.y - (float)g_8a1fc0;
     this->m_HoldPosition.z = -q->m_vecMin.z;
     float local18 = d[2];
     double fv8 = 0.0;
     bool storeHeading = true;
-    if (q->m_vecMax.x <= q->m_vecMax.y * (float)*(double*)0x8a1f70) {
-        if (q->m_vecMax.x * (float)*(double*)0x8a1f70 < q->m_vecMax.y) {
-            fv8 = __CIatan2() - *(double*)0x8a2448;
+    if (q->m_vecMax.x <= q->m_vecMax.y * (float)g_8a1f70) {
+        if (q->m_vecMax.x * (float)g_8a1f70 < q->m_vecMax.y) {
+            fv8 = __CIatan2() - g_8a2448;
         } else {
             ec = e->m_matrix;
             if (ec == 0) {
@@ -1381,7 +1388,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
                 (&e->m_placement)->UpdateMatrix(e->m_matrix);
                 ec = e->m_matrix;
             }
-            if ((float)*(double*)0x8a1e08 <= ec->at.z) {
+            if ((float)g_8a1e08 <= ec->at.z) {
                 storeHeading = false;
             } else {
                 fv8 = ((CPlaceable*)e)->GetHeading();
@@ -1434,16 +1441,16 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
     if (local18 <= fv2) {
         if (-fv2 <= local18) {
             *pf1c = 0.0f;
-            if (fv1 <= 0.0f) f3 = q->m_vecMin.y - (float)*(double*)0x8a2238;
-            else f3 = q->m_vecMax.y + (float)*(double*)0x8a2238;
+            if (fv1 <= 0.0f) f3 = q->m_vecMin.y - (float)g_8a2238;
+            else f3 = q->m_vecMax.y + (float)g_8a2238;
         } else {
-            *pf1c = q->m_vecMin.x - (float)*(double*)0x8a2238;
+            *pf1c = q->m_vecMin.x - (float)g_8a2238;
         }
     } else {
-        *pf1c = q->m_vecMax.x + (float)*(double*)0x8a2238;
+        *pf1c = q->m_vecMax.x + (float)g_8a2238;
     }
     this->m_PickUpPosition.y = f3;
-    this->m_PickUpPosition.z = q->m_vecMin.z + (float)*(double*)0x8a1dc0;
+    this->m_PickUpPosition.z = q->m_vecMin.z + (float)g_8a1dc0;
     e = this->m_EntityToPickUp;
     if (e->m_matrix == 0) {
         ((CPlaceable*)e)->AllocateMatrix();
@@ -1470,7 +1477,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         }
         RwObject* clump = ped->m_rwObject;
         int id = (this->field_1c <= 0.0f) ? 0x39 : 0x3b;
-        (this->m_MoveAnim) = CAnimManager::BlendAnimation(((void*)clump), 0, id, (float)*(double*)0x8a251c);
+        (this->m_MoveAnim) = CAnimManager::BlendAnimation(((void*)clump), 0, id, g_8a251c);
         this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, this);
         return;
     }
@@ -1481,14 +1488,14 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
             CAnimBlendAssociation* e = this->m_MoveAnim;
             if (e != 0 && (e->animId == 0x38 || e->animId == 0x3a)) {
                 e->flags = e->flags & 0xfffe;
-                this->m_MoveAnim->blendDelta = *(float*)0x8a2590;
+                this->m_MoveAnim->blendDelta = g_8a2590;
             }
             return;
         }
         CAnimBlendAssociation* e = this->m_MoveAnim;
         if (e == 0 || e->animId == 0x3a) {
             if (e != 0) this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            (this->m_MoveAnim) = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x38, (float)*(double*)0x8a251c);
+            (this->m_MoveAnim) = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x38, g_8a251c);
             this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, this);
         }
         fv1 = -v20;
@@ -1496,12 +1503,12 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         CAnimBlendAssociation* e = this->m_MoveAnim;
         if (e == 0 || e->animId == 0x38) {
             if (e != 0) this->m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            (this->m_MoveAnim) = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3a, (float)*(double*)0x8a251c);
+            (this->m_MoveAnim) = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3a, g_8a251c);
             this->m_MoveAnim->SetDeleteCallback((AnimCallback)Func_6c0880, this);
         }
         fv1 = v20;
     }
-    if (fv1 < (float)*(double*)0x8a23c8) fv1 = gTaskDraftHold_8bbd68;
+    if (fv1 < (float)g_8a23c8) fv1 = gTaskDraftHold_8bbd68;
     this->m_MoveAnim->speed = fv1;
 }
 

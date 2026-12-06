@@ -302,7 +302,6 @@ void InteriorGroup_c::AddInterior(Interior_c* r) {
 
 // 0x5aa1a0
 void InteriorGroup_c::Init(CEntity* p_param_2, int p_param_3) {
-    unsigned int param_2 = (unsigned int)(intptr_t)p_param_2;
     unsigned char param_3 = (unsigned char)p_param_3;
     InteriorGroup_c* param_1 = this;
     int iVar2;
@@ -577,19 +576,19 @@ void InteriorGroup_c::CalcIsVisible() {
 void Interior_c::Lounge_AddChairInfo(int param_2, int param_3, CEntity* param_4) {
     Interior_c* param_1 = this;
     if (param_2 == 0) {
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + (float)0.5), (float)((float)(int)(this->m_box->m_depth - 1) - (float)1.0), (int)(2), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + (float)0.5), (float)((float)(int)(this->m_box->m_depth - 1) - (float)1.0), (int)(2), (unsigned int)((intptr_t)param_4));
         return;
     }
     if (param_2 == 2) {
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + (float)0.5), (float)(1.0), (int)(0), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + (float)0.5), (float)(1.0), (int)(0), (unsigned int)((intptr_t)param_4));
         return;
     }
     if (param_2 == 1) {
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)(1.0), (float)((float)param_3 + (float)0.5), (int)(3), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)(1.0), (float)((float)param_3 + (float)0.5), (int)(3), (unsigned int)((intptr_t)param_4));
         return;
     }
     if (param_2 == 3) {
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)((float)(int)(this->m_box->m_width - 1) - (float)1.0), (float)((float)param_3 + (float)0.5), (int)(1), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)(int)(this->m_box->m_width - 1) - (float)1.0), (float)((float)param_3 + (float)0.5), (int)(1), (unsigned int)((intptr_t)param_4));
     }
     return;
 }
@@ -603,27 +602,27 @@ void Interior_c::Lounge_AddSofaInfo(int param_2, int param_3, CEntity* param_4) 
     if (param_2 == 0) {
         fVar1 = (float)0.5;
         fVar2 = (float)(int)(this->m_box->m_depth - 1) - (float)1.0;
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1), (float)(fVar2), (int)(2), (unsigned int)((intptr_t)param_4));
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1 + (float)1.0), (float)(fVar2), (int)(2), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1), (float)(fVar2), (int)(2), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1 + (float)1.0), (float)(fVar2), (int)(2), (unsigned int)((intptr_t)param_4));
         return;
     }
     if (param_2 == 2) {
         fVar1 = (float)0.5;
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1), (float)(1.0), (int)(0), (unsigned int)((intptr_t)param_4));
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1 + (float)1.0), (float)(1.0), (int)(0), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1), (float)(1.0), (int)(0), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1 + (float)1.0), (float)(1.0), (int)(0), (unsigned int)((intptr_t)param_4));
         return;
     }
     if (param_2 == 1) {
         fVar1 = (float)0.5;
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)(1.0), (float)((float)param_3 + fVar1), (int)(3), (unsigned int)((intptr_t)param_4));
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)(1.0), (float)((float)param_3 + fVar1 + (float)1.0), (int)(3), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)(1.0), (float)((float)param_3 + fVar1), (int)(3), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)(1.0), (float)((float)param_3 + fVar1 + (float)1.0), (int)(3), (unsigned int)((intptr_t)param_4));
         return;
     }
     if (param_2 == 3) {
         fVar1 = (float)(int)(this->m_box->m_width - 1) - (float)1.0;
         fVar2 = (float)0.5;
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)(fVar1), (float)((float)param_3 + fVar2), (int)(1), (unsigned int)((intptr_t)param_4));
-        ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(1), (float)(fVar1), (float)((float)param_3 + fVar2 + (float)1.0), (int)(1), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)(fVar1), (float)((float)param_3 + fVar2), (int)(1), (unsigned int)((intptr_t)param_4));
+        param_1->AddInteriorInfo((unsigned char)(1), (float)(fVar1), (float)((float)param_3 + fVar2 + (float)1.0), (int)(1), (unsigned int)((intptr_t)param_4));
     }
     return;
 }
@@ -1110,8 +1109,6 @@ int Interior_c::Shop_PlaceEdgeUnits(int param_1, int param_2, int param_3, int p
     return iVar2;
 }
 
-unsigned int RwV3dTransformPoints(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
-
 // 0x5a7a40
 void Interior_c::CalcExitPts() {
     Interior_c* param_1 = this;
@@ -1169,7 +1166,7 @@ void Interior_c::CalcExitPts() {
                        ((float)(int)this->m_gotoPts[0].m_y - (float)0.25) + fVar4;
             local_c = (float)-(unsigned int)iVar6->m_height;
             local_14 = fVar4 * (float)(int)local_c;
-            RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(intptr_t)&param_1->m_matrix);
+            RwV3dTransformPoints(&local_1c, &local_1c, 1, &param_1->m_matrix);
         }
         iVar6 = this->m_box;
         this->field_514 = local_1c;
@@ -1181,7 +1178,7 @@ void Interior_c::CalcExitPts() {
                    local_20;
         local_c = (float)-(unsigned int)iVar6->m_height;
         local_20 = local_20 * (float)(int)local_c;
-        RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(intptr_t)&param_1->m_matrix);
+        RwV3dTransformPoints(&local_28, &local_28, 1, &param_1->m_matrix);
         this->field_524 = local_28;
         this->field_528 = local_24;
         this->field_52c = local_20;
@@ -1216,7 +1213,7 @@ void Interior_c::CalcExitPts() {
         local_18 = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
         local_1c = local_1c + fVar4;
         local_14 = fVar4 * (float)(int)local_c;
-        RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(intptr_t)&param_1->m_matrix);
+        RwV3dTransformPoints(&local_1c, &local_1c, 1, &param_1->m_matrix);
         iVar6 = this->m_box;
         this->field_534 = local_1c;
         this->field_538 = local_18;
@@ -1227,7 +1224,7 @@ void Interior_c::CalcExitPts() {
         local_24 = (float)(int)-(unsigned int)iVar6->m_depth * local_20 + local_8 + local_20;
         local_c = (float)-(unsigned int)iVar6->m_height;
         local_20 = local_20 * (float)(int)local_c;
-        RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(intptr_t)&param_1->m_matrix);
+        RwV3dTransformPoints(&local_28, &local_28, 1, &param_1->m_matrix);
         this->field_544 = local_28;
         this->field_548 = local_24;
         this->field_54c = local_20;
@@ -1278,7 +1275,7 @@ void Interior_c::CalcExitPts() {
     local_18 = local_18 + fVar4;
     local_1c = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
     local_14 = fVar4 * (float)iVar7;
-    RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(intptr_t)&param_1->m_matrix);
+    RwV3dTransformPoints(&local_1c, &local_1c, 1, &param_1->m_matrix);
     iVar6 = this->m_box;
     this->field_554 = local_1c;
     this->field_558 = local_18;
@@ -1289,7 +1286,7 @@ void Interior_c::CalcExitPts() {
     local_24 = (float)(int)-(unsigned int)iVar6->m_depth * local_20 + local_c + local_20;
     local_10 = -(unsigned int)iVar6->m_height;
     local_20 = local_20 * (float)local_10;
-    RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(intptr_t)&param_1->m_matrix);
+    RwV3dTransformPoints(&local_28, &local_28, 1, &param_1->m_matrix);
     this->field_564 = local_28;
     this->field_568 = local_24;
     this->field_56c = local_20;
@@ -1331,7 +1328,7 @@ LAB_005a7fe3:
         local_18 = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
         local_1c = local_1c + fVar4;
         local_14 = fVar4 * (float)local_10;
-        RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(intptr_t)&param_1->m_matrix);
+        RwV3dTransformPoints(&local_1c, &local_1c, 1, &param_1->m_matrix);
         iVar6 = this->m_box;
         this->field_574 = local_1c;
         this->field_578 = local_18;
@@ -1342,7 +1339,7 @@ LAB_005a7fe3:
         local_24 = (float)(int)-(unsigned int)iVar6->m_depth * local_20 + local_8 + local_20;
         local_10 = -(unsigned int)iVar6->m_height;
         local_20 = local_20 * (float)local_10;
-        RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(intptr_t)&param_1->m_matrix);
+        RwV3dTransformPoints(&local_28, &local_28, 1, &param_1->m_matrix);
         this->field_584 = local_28;
         this->field_588 = local_24;
         this->field_58c = local_20;
@@ -1398,7 +1395,6 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern float g_8a4448;                                                                   // 0x8a4448
 extern float g_8a32e0;                                                                   // 0x8a32e0
 extern char gDraft_c40eb4[];                                                             // 0xc40eb4
-unsigned int* MultiplyMatrixWithVector(void* out, unsigned int id, unsigned int* inout); // 0x5b3320
 // callees on objects this unit reaches by address or by a pointer it holds (ecx at each call site, from the asm)
 // kept: SetTask takes CTask*; the caller passes the new CTaskInteriorBeInHouse as an unsigned int
 // kept for Func_451690 only: its definition is a copy (CPathFind_443e60 / CPathLoadCheck_451), no real class
@@ -1421,7 +1417,7 @@ bool InteriorGroup_c::ArePathsLoaded() {
     InteriorGroup_c* param_1 = this;
     float* p = &gModelInfos[param_1->m_pEntity->m_modelIndex]->m_pColModel->m_vecMin.x; // the col model starts with the box's six floats
     float x0 = p[0], y0 = p[1], z0 = p[2], x1 = p[3], y1 = p[4], z1 = p[5];
-    float box[8][3] = {
+    CVector box[8] = {
         {x0, y0, z0},
         {x0, y1, z0},
         {x1, y1, z0},
@@ -1431,7 +1427,7 @@ bool InteriorGroup_c::ArePathsLoaded() {
         {x1, y1, z1},
         {x1, y0, z1},
     };
-    unsigned int out[3];
+    CVector out;
     float minX = g_8a4448, minY = g_8a4448, minZ = g_8a4448;
     float maxX = g_8a32e0, maxY = g_8a32e0, maxZ = g_8a32e0;
 
@@ -1440,16 +1436,16 @@ bool InteriorGroup_c::ArePathsLoaded() {
         if (obj->m_matrix == 0) {
             EnsureMatrix_5a74b0(obj);
         }
-        float* moved = (float*)MultiplyMatrixWithVector(out, (unsigned int)(intptr_t)obj->m_matrix, (unsigned int*)box[i]);
-        box[i][0] = moved[0];
-        box[i][1] = moved[1];
-        box[i][2] = moved[2];
-        if (box[i][0] < minX) minX = box[i][0];
-        if (box[i][1] < minY) minY = box[i][1];
-        if (box[i][2] < minZ) minZ = box[i][2];
-        if (maxX < box[i][0]) maxX = box[i][0];
-        if (maxY < box[i][1]) maxY = box[i][1];
-        if (maxZ < box[i][2]) maxZ = box[i][2];
+        CVector* moved = MultiplyMatrixWithVector(&out, obj->m_matrix, &box[i]);
+        box[i].x = moved->x;
+        box[i].y = moved->y;
+        box[i].z = moved->z;
+        if (box[i].x < minX) minX = box[i].x;
+        if (box[i].y < minY) minY = box[i].y;
+        if (box[i].z < minZ) minZ = box[i].z;
+        if (maxX < box[i].x) maxX = box[i].x;
+        if (maxY < box[i].y) maxY = box[i].y;
+        if (maxZ < box[i].z) maxZ = box[i].z;
     }
     return gPaths.ArePathsLoaded(minX, maxX, minY, maxY);
 }
@@ -1485,8 +1481,8 @@ void InteriorGroup_c::SetupPaths() {
 // The SEH frame of the original is not drafted.
 void InteriorGroup_c::SetupHousePeds() {
     InteriorGroup_c* param_1 = this;
-    unsigned int local_30[3] = {0, 0, 0};
-    unsigned int* puVar2;
+    CVector local_30 = {0, 0, 0};
+    CVector* puVar2;
     int iVar3, iVar7;
     float fVar4;
     int local_1c;
@@ -1501,10 +1497,10 @@ void InteriorGroup_c::SetupHousePeds() {
     if (ent->m_matrix == 0) {
         EnsureMatrix_5a74b0(ent);
     }
-    puVar2 = MultiplyMatrixWithVector(&local_30, (unsigned int)(intptr_t)ent->m_matrix, local_30);
-    local_30[0] = puVar2[0];
-    local_30[1] = puVar2[1];
-    local_30[2] = puVar2[2];
+    puVar2 = MultiplyMatrixWithVector(&local_30, ent->m_matrix, &local_30);
+    local_30.x = puVar2->x;
+    local_30.y = puVar2->y;
+    local_30.z = puVar2->z;
 
     local_20 = (float)DraftCall_00853e0c() * (float)g_8a1cf8;
     iVar3 = _ftol2_sse();
@@ -1538,8 +1534,7 @@ void InteriorGroup_c::SetupHousePeds() {
             }
             iVar7 = (int)this->m_numPeds;
             CPed* ped = AddPed(((CPedModelInfo*)gModelInfos[iVar3])->m_nPedType, iVar3,
-                                (float*)local_30, 0);
-            iVar3 = (int)(intptr_t)ped;
+                                &local_30.x, 0);
             param_1->m_peds[iVar7] = ped;
             if (ped != 0) {
                 this->m_numPeds = this->m_numPeds + 1;
@@ -1550,11 +1545,11 @@ void InteriorGroup_c::SetupHousePeds() {
                 ped->m_intelligence->GetTaskManager()->SetTask((CTask*)(intptr_t)(intptr_t)taskPtr, 4, 0);
             }
             if (gDraft_c40eb4[(int)local_18] == 0) {
-                iVar3 = (intptr_t)param_1->m_peds[iVar7];
+                CPed* found = param_1->m_peds[iVar7];
                 piVar6 = &param_1->m_peds[0];
                 for (iVar7 = 0; iVar7 < 0x10; iVar7++, piVar6++) {
-                    if (*piVar6 != 0 && (intptr_t)*piVar6 == iVar3) {
-                        RemovePed_62e8f0((CEntity*)(intptr_t)iVar3);
+                    if (*piVar6 != 0 && *piVar6 == found) {
+                        RemovePed_62e8f0((CEntity*)found);
                         param_1->m_peds[iVar7] = 0;
                         this->m_numPeds = this->m_numPeds - 1;
                         break;
@@ -2275,7 +2270,6 @@ void* Func_639c00(unsigned int size);                                           
 // (redeclaration of SetTask dropped: stubbed above)
 int RandomRange(int lo, int hi);                                                         // 0x407320
 char GetIsTimeInRange(unsigned char a, unsigned char b);                                      // 0x53aff0
-unsigned int* MultiplyMatrixWithVector(void* out, unsigned int id, unsigned int* inout); // 0x5b3320 (params guessed)
 
 // (redeclaration of Func_560570 dropped: stubbed above)
 // (redeclaration of UpdateMatrix dropped: stubbed above)
@@ -2343,8 +2337,8 @@ void InteriorGroup_c::UpdateOfficePeds() {
 
     {
         CEntity* inner = Entity();
-        unsigned int posBuf[3] = {0, 0, 0};
-        unsigned int* p;
+        CVector posBuf = {0, 0, 0};
+        CVector* p;
         int n;
         int half;
         int mdl;
@@ -2352,10 +2346,10 @@ void InteriorGroup_c::UpdateOfficePeds() {
         if (inner->m_matrix == 0) {
             EnsureMatrix_5a74b0(inner);
         }
-        p = MultiplyMatrixWithVector(posBuf, (unsigned int)(intptr_t)inner->m_matrix, posBuf);
-        posBuf[0] = p[0];
-        posBuf[1] = p[1];
-        posBuf[2] = p[2];
+        p = MultiplyMatrixWithVector(&posBuf, inner->m_matrix, &posBuf);
+        posBuf.x = p->x;
+        posBuf.y = p->y;
+        posBuf.z = p->z;
         half = this->GetNumInteriorInfos(6);
         if (GetIsTimeInRange(9, 0x12) == 0) {
             if (GetIsTimeInRange(0x12, 0x16) == 0 && GetIsTimeInRange(6, 9) == 0) {
@@ -2375,7 +2369,7 @@ void InteriorGroup_c::UpdateOfficePeds() {
             mdl = GetLoadedPedModel(mdl);
             {
                 char slot = m_numPeds;
-                CPed* obj = AddPed(((CPedModelInfo*)gModelInfos[mdl])->m_nPedType, mdl, (float*)posBuf, 0);
+                CPed* obj = AddPed(((CPedModelInfo*)gModelInfos[mdl])->m_nPedType, mdl, &posBuf.x, 0);
                 m_peds[slot] = obj;
                 if (obj != 0) {
                     m_numPeds = m_numPeds + 1;
@@ -3280,48 +3274,34 @@ bool InteriorManager_c::IsInteriorEffectVisible(C2dEffectInterior* effect, CEnti
     float* src = &gModelInfos[entity->m_modelIndex]->m_pColModel->m_vecMin.x; // the col model starts with the box's six floats
     float p0 = src[0], p1 = src[1], p2 = src[2], p3 = src[3], p4 = src[4], p5 = src[5];
     // the eight corners, as the decomp's stack slots lay them out (inputs to the transform below)
-    float c[24] = {
-        p0,
-        p1,
-        p2,
-        p0,
-        p4,
-        p2,
-        p3,
-        p4,
-        p2,
-        p3,
-        p1,
-        p2,
-        p0,
-        p1,
-        p5,
-        p0,
-        p4,
-        p5,
-        p3,
-        p4,
-        p5,
-        p3,
-        p1,
-        p5,
+    CVector c[8] = {
+        {p0, p1, p2},
+        {p0, p4, p2},
+        {p3, p4, p2},
+        {p3, p1, p2},
+        {p0, p1, p5},
+        {p0, p4, p5},
+        {p3, p4, p5},
+        {p3, p1, p5},
     };
     float mn[3] = {g_8a4448, g_8a4448, g_8a4448};
     float mx[3] = {g_8a32e0, g_8a32e0, g_8a32e0};
     for (int n = 0; n < 8; n++) {
-        float* pv = &c[n * 3];
+        CVector* pv = &c[n];
         if (param_2->m_matrix == 0) {
             EnsureMatrix_5a74b0(param_2);
         }
-        float tmp[3];
-        float* pf4 = (float*)MultiplyMatrixWithVector(tmp, (unsigned int)(intptr_t)param_2->m_matrix, (unsigned int*)pv);
-        pv[0] = pf4[0];
-        pv[1] = pf4[1];
-        pv[2] = pf4[2];
-        for (int k = 0; k < 3; k++) {
-            if (pv[k] < mn[k]) mn[k] = pv[k];
-            if (mx[k] < pv[k]) mx[k] = pv[k];
-        }
+        CVector tmp;
+        CVector* pf4 = MultiplyMatrixWithVector(&tmp, param_2->m_matrix, pv);
+        pv->x = pf4->x;
+        pv->y = pf4->y;
+        pv->z = pf4->z;
+        if (pv->x < mn[0]) mn[0] = pv->x;
+        if (mx[0] < pv->x) mx[0] = pv->x;
+        if (pv->y < mn[1]) mn[1] = pv->y;
+        if (mx[1] < pv->y) mx[1] = pv->y;
+        if (pv->z < mn[2]) mn[2] = pv->z;
+        if (mx[2] < pv->z) mx[2] = pv->z;
     }
     float* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.GetPos()->x;
     bool inCam = !Draft_OutsideBox_5ae680(mn, mx, cam);

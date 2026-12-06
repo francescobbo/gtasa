@@ -24,23 +24,21 @@ extern CColModel gColModel_ca505c; // 0xca505c (the col model owner's type; the 
 extern float g_8a2408;     // 0x8a2408
 extern float g_8b84c0;     // 0x8b84c0 (distance threshold, name from address)
 
-// callees (this-call with the object in ecx). MSVC rejects __thiscall on free functions, so each one is a
-// wrapper that calls the address through a __thiscall pointer type; names come from the addresses.
-static inline void Func_5537f0(CEntity* self) { ((void(__thiscall*)(void*))0x5537f0)(((void*)self)); }
+// callees (this-call with the object in ecx): member calls on the class that declares the address.
+static inline void Func_5537f0(CEntity* self) { ((CPhysical*)self)->AddToMovingList(); }
 static inline void Func_553b20(CEntity* self, float fx, float fy, float fz, float px, float py, float pz, int turn) {
-    ((void(__thiscall*)(void*, float, float, float, float, float, float, int))0x553b20)(((void*)self), fx, fy, fz, px, py, pz, turn);
+    CVector f = {fx, fy, fz};
+    CVector p = {px, py, pz};
+    ((CPhysical*)self)->ApplyForce(f, p, turn != 0);
 }
 static inline void Func_5b7ee0(CEntity* self, float f, CVector* pos, CVector* normal, CPed* by, int type) {
-    ((void(__thiscall*)(void*, float, void*, void*, void*, int))0x5b7ee0)(((void*)self), f, ((void*)pos), ((void*)normal), ((void*)by), type);
-}
-static inline void Func_4f1c70(void* self, int ev) { ((void(__thiscall*)(void*, int))0x4f1c70)(self, ev); }
-static inline void Func_4ed9e0(void* self, int ev, float a, float b, CEntity* c, int d, int f, int g) {
-    ((void(__thiscall*)(void*, int, float, float, void*, int, int, int))0x4ed9e0)(self, ev, a, b, ((void*)c), d, f, g);
+    ((CObject*)self)->TakeDamage(f, pos, normal, by, type);
 }
 bool Func_54d790(); // 0x54d790 (unit_5483f0.cpp; this in ecx is ignored)
-static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { ((void(__thiscall*)(void*, void*, int, int))0x600510)(((void*)self), ((void*)pos), a, b); }
-static inline bool Func_5fbea0(CEntity* self) { return ((bool(__thiscall*)(void*))0x5fbea0)(((void*)self)); }
-static inline bool IsPlayer(CPed* self) { return ((bool(__thiscall*)(void*))0x5fb9a0)(((void*)self)); }
+static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { ((CPed*)self)->GetBonePosition_600510(pos, a, b != 0); }
+// 0x5fbea0 is CPed::IsAlive (Ped.h); the caller tests the target as a ped (see the type test above)
+static inline bool Func_5fbea0(CEntity* self) { return ((CPed*)self)->IsAlive(); }
+static inline bool IsPlayer(CPed* self) { return self->IsPlayer(); }
 extern float g_8a23dc;  // 0x8a23dc
 extern float g_ca5024;  // 0xca5024
 
@@ -73,9 +71,9 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     int weapon = ped->m_weapons[idx].type;
     Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
     idx = ped->m_currentWeaponSlot;
-    if (ped->m_weapons[idx].type == 9) Func_4f1c70(&ped->m_weaponAudio, 0x9b);
+    if (ped->m_weapons[idx].type == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
     int sound = g_ca4744[this->field_25 + this->m_nComboSet * 0x22];
-    Func_4ed9e0(&ped->m_audio, sound, 0.0f, 1.0f, obj, b, 0, 0);
+    ped->m_audio.Func_4ed9e0(sound, 0.0f, 1.0f, obj, b, 0, 0);
     gFx.Func_4a5cc0(pos, &n, 4);
     (void)a;
 }

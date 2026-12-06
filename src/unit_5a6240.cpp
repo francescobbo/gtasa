@@ -389,7 +389,7 @@ void Interior_c::GetTileCentre(float param_2, float param_3, float* param_4) {
     *param_4 = param_2 + (float)(int)-(unsigned int)iVar1->m_width * fVar2 + fVar2;
     param_4[1] = (float)(int)-(unsigned int)iVar1->m_depth * fVar2 + param_3 + fVar2;
     param_4[2] = fVar2 * (float)(int)-(unsigned int)iVar1->m_height;
-    RwV3dTransformPoints((uintptr_t)(param_4), (uintptr_t)(param_4), (unsigned int)(1), (unsigned int)((intptr_t)param_1 + 0x18));
+    RwV3dTransformPoints((RwV3d*)param_4, (RwV3d*)param_4, 1, &m_matrix);
     return;
 }
 
@@ -444,7 +444,7 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
                    local_8;
         local_c = (float)(int)-(unsigned int)iVar3->m_depth * local_8 + (float)param_3 + param_5 + local_8;
         local_8 = local_8 * (float)(int)-(unsigned int)iVar3->m_height;
-        RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)((intptr_t)param_1 + 0x18));
+        RwV3dTransformPoints((RwV3d*)&local_10, (RwV3d*)&local_10, 1, &m_matrix);
         cVar2 = this->field_40c;
         this->m_gotoPts[cVar2].m_pos.x = local_10;
         CInteriorGotoPt* gp = &this->m_gotoPts[cVar2];

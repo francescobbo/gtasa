@@ -8,13 +8,13 @@ class-in-header 0
 no-global-view 1
 no-pad-access 0
 no-raw-new 0
-no-byte-offset 21
-no-address-literal 169
+no-byte-offset 3
+no-address-literal 4
 no-field-pun 0
 no-offset-field-names 1888
-no-this-offset-math 15
+no-this-offset-math 9
 no-pointer-int-cast 0
 one-owner 0
 one-global-type 0
 one-function-name 7
-no-address-function-names 4097
+no-address-function-names 4094

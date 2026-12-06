@@ -537,8 +537,8 @@ void CPtrNode::Func_567c30(CPtrNode** head) {
 
 // the 8-byte pool's slot free (CUntypedPool, see PS2Keyboard.h)
 // 0x567d80
-void CUntypedPool::Func_567d80(int param_2) {
-    int iVar1 = (param_2 - (int)(intptr_t)objects) >> 3;
+void CUntypedPool::Func_567d80(void* param_2) {
+    int iVar1 = (int)((char*)param_2 - (char*)objects) >> 3;
     flags[iVar1] = flags[iVar1] | 0x80;
     if (iVar1 < firstFree) {
         firstFree = iVar1;
@@ -547,8 +547,8 @@ void CUntypedPool::Func_567d80(int param_2) {
 
 // the 12-byte pool's slot free (CUntypedPool, see PS2Keyboard.h)
 // 0x567e00
-void CUntypedPool::Func_567e00(int param_2) {
-    int iVar1 = (param_2 - (int)(intptr_t)objects) / 0xc;
+void CUntypedPool::Func_567e00(void* param_2) {
+    int iVar1 = (int)((char*)param_2 - (char*)objects) / 0xc;
     flags[iVar1] = flags[iVar1] | 0x80;
     if (iVar1 < firstFree) {
         firstFree = iVar1;

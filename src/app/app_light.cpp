@@ -264,10 +264,10 @@ void HeapFreeBlockDesc::ReplaceHeapFreeBlock(HeapFreeBlockDesc* n) {
 }
 
 // 0x7632b0
-void Func_7632b0(char* p, int v) { ((HeapBlockDesc*)p - 1)->m_pDebugInfo = (void*)(intptr_t)v; } // p: the block's data
+void Func_7632b0(char* p, int v) { ((HeapBlockDesc*)p - 1)->m_pDebugInfo = v; } // p: the block's data
 
 // 0x7632c0
-int Func_7632c0(char* p) { return (int)(intptr_t)((HeapBlockDesc*)p - 1)->m_pDebugInfo; } // p: the block's data
+int Func_7632c0(char* p) { return ((HeapBlockDesc*)p - 1)->m_pDebugInfo; } // p: the block's data
 
 // 0x7633c0
 void CommonSize::Free(HeapFreeBlockDesc* n) {

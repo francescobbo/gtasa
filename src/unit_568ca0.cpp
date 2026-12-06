@@ -2264,8 +2264,33 @@ int Func_5701b0() {
     return v < 800.0 ? 6 : 7;
 }
 
-extern float gStatTune_9407cc[0x1b]; // 0x9407cc stat-scaling tunables (to 0x940838)
-#define TUNE(a) gStatTune_9407cc[((a) - 0x9407cc) / 4]
+extern float g_9407cc; // 0x9407cc
+extern float g_9407d0; // 0x9407d0
+extern float g_9407d4; // 0x9407d4
+extern float g_9407d8; // 0x9407d8
+extern float g_9407dc; // 0x9407dc
+extern float g_9407e0; // 0x9407e0
+extern float g_9407e4; // 0x9407e4
+extern float g_9407e8; // 0x9407e8
+extern float g_9407ec; // 0x9407ec
+extern float g_9407f0; // 0x9407f0
+extern float g_9407f4; // 0x9407f4
+extern float g_9407f8; // 0x9407f8
+extern float g_9407fc; // 0x9407fc
+extern float g_940800; // 0x940800
+extern float g_940804; // 0x940804
+extern float g_940808; // 0x940808
+extern float g_94080c; // 0x94080c
+extern float g_940810; // 0x940810
+extern float g_940814; // 0x940814
+extern float g_940818; // 0x940818
+extern float g_94081c; // 0x94081c
+extern float g_940820; // 0x940820
+extern float g_940824; // 0x940824
+extern float g_940828; // 0x940828
+extern float g_94082c; // 0x94082c
+extern float g_940830; // 0x940830
+extern float g_940834; // 0x940834
 // a multiplier (or value) derived from the player's stats; which = 0..15 picks the formula
 // 0x570260
 float GetStatModifier(int which) {
@@ -2282,98 +2307,98 @@ float GetStatModifier(int which) {
             result = 0.0f;
             break;
         case 1:
-            f = (gStats_c0c5a8_570[21] - TUNE(0x940834)) / (1000.0 - TUNE(0x940834));
+            f = (gStats_c0c5a8_570[21] - g_940834) / (1000.0 - g_940834);
             if (f < 0.0)
                 f = 0.0f;
-            result = TUNE(0x940830) * f + 1.0;
-            result = TUNE(0x940828) * (gStats_c0c5a8_570[23] - TUNE(0x94082c)) / (1000.0 - TUNE(0x94082c)) + result;
+            result = g_940830 * f + 1.0;
+            result = g_940828 * (gStats_c0c5a8_570[23] - g_94082c) / (1000.0 - g_94082c) + result;
             if (result < 0.7f)
                 return result = 0.7f;
             break;
         case 2:
-            f = (gStats_c0c5a8_570[21] - TUNE(0x940834)) / (1000.0 - TUNE(0x940834));
+            f = (gStats_c0c5a8_570[21] - g_940834) / (1000.0 - g_940834);
             if (f < 0.0)
                 f = 0.0f;
-            result = TUNE(0x940824) * f + 1.0;
-            result = TUNE(0x940820) * (gStats_c0c5a8_570[23] - TUNE(0x94082c)) / (1000.0 - TUNE(0x94082c)) + result;
+            result = g_940824 * f + 1.0;
+            result = g_940820 * (gStats_c0c5a8_570[23] - g_94082c) / (1000.0 - g_94082c) + result;
             if (result < 0.8f)
                 return result = 0.8f;
             break;
         case 3:
-            result = TUNE(0x94081c) * (gStats_c0c5a8_570[21] - TUNE(0x940834)) / (1000.0 - TUNE(0x940834)) + 1.0;
-            result = TUNE(0x940818) * (gStats_c0c5a8_570[23] - TUNE(0x94082c)) / (1000.0 - TUNE(0x94082c)) + result;
+            result = g_94081c * (gStats_c0c5a8_570[21] - g_940834) / (1000.0 - g_940834) + 1.0;
+            result = g_940818 * (gStats_c0c5a8_570[23] - g_94082c) / (1000.0 - g_94082c) + result;
             if (result < 0.8f)
                 return result = 0.8f;
             break;
         case 4:
-            result = TUNE(0x940814) * (gStats_c0c5a8_570[21] - TUNE(0x940834)) / (1000.0 - TUNE(0x940834)) + 1.0;
-            result = TUNE(0x940810) * (gStats_c0c5a8_570[23] - TUNE(0x94082c)) / (1000.0 - TUNE(0x94082c)) + result;
+            result = g_940814 * (gStats_c0c5a8_570[21] - g_940834) / (1000.0 - g_940834) + 1.0;
+            result = g_940810 * (gStats_c0c5a8_570[23] - g_94082c) / (1000.0 - g_94082c) + result;
             if (result > 2.0f)
                 return result = 2.0f;
             break;
         case 5:
-            result = TUNE(0x94080c) * (gStats_c0c5a8_570[21] - TUNE(0x940834)) / (1000.0 - TUNE(0x940834)) + 1.0;
-            result = TUNE(0x940808) * (gStats_c0c5a8_570[23] - TUNE(0x94082c)) / (1000.0 - TUNE(0x94082c)) + result;
-            result = gStats_c0c5a8_570[22] / 1000.0 * TUNE(0x940804) + result;
-            result = (float)gIntStats[230] / 1000.0 * TUNE(0x940800) + result;
+            result = g_94080c * (gStats_c0c5a8_570[21] - g_940834) / (1000.0 - g_940834) + 1.0;
+            result = g_940808 * (gStats_c0c5a8_570[23] - g_94082c) / (1000.0 - g_94082c) + result;
+            result = gStats_c0c5a8_570[22] / 1000.0 * g_940804 + result;
+            result = (float)gIntStats[230] / 1000.0 * g_940800 + result;
             if (result > 2.0f)
                 return result = 2.0f;
             if (result < 0.25f)
                 return result = 0.25f;
             break;
         case 6:
-            result = TUNE(0x9407fc) * (gStats_c0c5a8_570[21] - TUNE(0x940834)) / (1000.0 - TUNE(0x940834)) + 1.0;
-            result = (float)gIntStats[230] / 1000.0 * TUNE(0x9407f8) + result;
+            result = g_9407fc * (gStats_c0c5a8_570[21] - g_940834) / (1000.0 - g_940834) + 1.0;
+            result = (float)gIntStats[230] / 1000.0 * g_9407f8 + result;
             if (result > 2.0f)
                 return result = 2.0f;
             if (result < 0.5f)
                 return result = 0.5f;
             break;
         case 7:
-            result = gStats_c0c5a8_570[22] / 1000.0 * TUNE(0x9407f4) + 150.0;
+            result = gStats_c0c5a8_570[22] / 1000.0 * g_9407f4 + 150.0;
             break;
         case 8:
-            result = (gStats_c0c5a8_570[22] + (float)gIntStats[225]) / 2000.0 * TUNE(0x9407f0) + 1000.0;
+            result = (gStats_c0c5a8_570[22] + (float)gIntStats[225]) / 2000.0 * g_9407f0 + 1000.0;
             break;
         case 9:
-            result = gStats_c0c5a8_570[24] / 1000.0 * TUNE(0x9407ec);
+            result = gStats_c0c5a8_570[24] / 1000.0 * g_9407ec;
             break;
         case 10:
-            result = TUNE(0x9407ec);
+            result = g_9407ec;
             break;
         case 11:
             f = (float)gIntStats[229];
             f = f / 1000.0;
             if (f > 1.0f)
                 f = 1.0f;
-            result = TUNE(0x9407e8) * f + result;
+            result = g_9407e8 * f + result;
             break;
         case 12:
             f = (float)gIntStats[229];
             f = f / 1000.0;
             if (f > 1.0f)
                 f = 1.0f;
-            result = f * TUNE(0x9407e4) + result;
+            result = f * g_9407e4 + result;
             break;
         case 13:
             f = (float)gIntStats[229];
             f = f / 1000.0;
             if (f > 1.0f)
                 f = 1.0f;
-            result = f * TUNE(0x9407e0) + result;
+            result = f * g_9407e0 + result;
             break;
         case 14:
             f = (float)gIntStats[160];
-            result = f / 1000.0 * TUNE(0x9407dc) + 1.0;
-            result = TUNE(0x9407d8) * (gStats_c0c5a8_570[21] - TUNE(0x940834)) / (1000.0 - TUNE(0x940834)) + result;
+            result = f / 1000.0 * g_9407dc + 1.0;
+            result = g_9407d8 * (gStats_c0c5a8_570[21] - g_940834) / (1000.0 - g_940834) + result;
             if (result > 1.0f)
                 return result = 1.0f;
             break;
         case 15:
-            result = TUNE(0x9407d4) * (gStats_c0c5a8_570[21] - TUNE(0x940834)) / (1000.0 - TUNE(0x940834)) + 1.0;
-            result = TUNE(0x9407d0) * (gStats_c0c5a8_570[23] - TUNE(0x94082c)) / (1000.0 - TUNE(0x94082c)) + result;
-            if (result < TUNE(0x9407cc))
-                return result = TUNE(0x9407cc);
+            result = g_9407d4 * (gStats_c0c5a8_570[21] - g_940834) / (1000.0 - g_940834) + 1.0;
+            result = g_9407d0 * (gStats_c0c5a8_570[23] - g_94082c) / (1000.0 - g_94082c) + result;
+            if (result < g_9407cc)
+                return result = g_9407cc;
             break;
     }
     return result;

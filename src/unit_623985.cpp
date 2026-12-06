@@ -904,18 +904,18 @@ CPedStat* Func_625200(unsigned char* param_1) {
 }
 
 // 0x6252e0
-int Func_6252e0(int param_1) {
+int Func_6252e0(CPedStat* param_1) {
     int iVar1;
-    int iVar2;
+    CPedStat* pStat;
 
     iVar1 = 0;
-    iVar2 = (unsigned int)(intptr_t)gPedStats_c98f84;
+    pStat = gPedStats_c98f84;
     do {
-        if (param_1 == iVar2) {
+        if (param_1 == pStat) {
             return iVar1;
         }
         iVar1 = iVar1 + 1;
-        iVar2 = iVar2 + 0x34;
+        pStat = pStat + 1; // 0x34 bytes: sizeof(CPedStat)
     } while (iVar1 < 0x2b);
     return 0;
 }

@@ -147,7 +147,7 @@ int Fn_lit(int a0, int a1) {
 
 void* FillFrameArrayCB_4cf3f0(void* frame, void* table); // 0x4cf3f0
 // 0x4cf4a0
-int BikeClumpNodes(CModelInfoSlot* p0, int a1) { return (int)(intptr_t)(RwFrameForAllChildren((RwFrame *)(intptr_t)p0->field_4, (RwFrameCallBack)((intptr_t)FillFrameArrayCB_4cf3f0), (void *)(intptr_t)a1)); }
+RwFrame* BikeClumpNodes(CModelInfoSlot* p0, void* a1) { return RwFrameForAllChildren((RwFrame *)(intptr_t)p0->field_4, (RwFrameCallBack)FillFrameArrayCB_4cf3f0, a1); }
 
 // 0x4cf540
 void CBaseModelInfo::Func_4cf540(float a0) { m_fDrawDistance = a0; }
