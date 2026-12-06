@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Maths.h"
 #include "Pickups.h"
 #include "DataGlobals.h"
 #include "Camera.h"
@@ -507,9 +508,9 @@ void CEntity::Process2dEffects() {
                     srand(day + (uintptr_t)this);
                 }
                 int idx = AddEntryExit(pos.x, pos.y, pos.z,
-                                       (float)(GetHeading() * 180.0 / 3.1415927f + *(float*)(fx + 0x10)),
+                                       (float)(GetHeading() * 180.0 / PI + *(float*)(fx + 0x10)),
                                        *(float*)(fx + 0x14), *(float*)(fx + 0x18), 0.0f, p.x, p.y, p.z,
-                                       (float)(GetHeading() * 180.0 / 3.1415927f + *(float*)(fx + 0x28)),
+                                       (float)(GetHeading() * 180.0 / PI + *(float*)(fx + 0x28)),
                                        *(short*)(fx + 0x2c), (b[0x3a] << 8) + b[0x2e], b[0x2f], b[0x38],
                                        b[0x39], 0, fx + 0x30);
                 if (idx != -1) {
@@ -1406,28 +1407,28 @@ void CEntity::PreRender() {
     char* e = (char*)this;
     if (id == g_93fd7c) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090(e, 2.9570000171661377f, 0.1469999998807907f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd80)
         Func_4a4050(this);
     else if (id == g_93fd84) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090(e, 4.809999942779541f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 4.81f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd8c) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090(e, 7.502999782562256f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 7.503f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     } else if (id == g_93fd90 || id == g_93fd94 || id == g_93fd9c || id == g_93fd98)
         Func_4a4050(this);
     else if (id == g_93fda0)
-        StoreShadowForPole_74c090(e, 0.7440000176429749f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fda4)
-        StoreShadowForPole_74c090(e, 0.0430000014603138f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fda8)
-        StoreShadowForPole_74c090(e, 1.1430000066757202f, 0.14499999582767487f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fdac)
-        StoreShadowForPole_74c090(e, 0.0f, -0.04800000041723251f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
     else if (id == g_93fd88) {
         Func_4a4050(this);
-        StoreShadowForPole_74c090(e, 7.5f, 0.20000000298023224f, 0.0f, 16.0f, 0.4f, 0);
+        StoreShadowForPole_74c090(e, 7.5f, 0.2f, 0.0f, 16.0f, 0.4f, 0);
     }
 }
 

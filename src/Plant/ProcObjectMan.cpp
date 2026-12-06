@@ -1,4 +1,5 @@
 #include "Object.h"
+#include "Maths.h"
 #include "SurfaceInfos.h"
 #include "List_4b0300.h"
 #include "Pool.h"
@@ -106,8 +107,8 @@ bool CProcSurfaceInfo::Init(const char* surfaceName, const char* modelName, floa
     field_34 = b34;
     invSpacingSq = 1.0f / (sp * sp);
     maxDistSq = maxDist * maxDist;
-    minRot = (float)(rot0 / 180.0 * 3.1415927410125732);
-    maxRot = (float)(rot1 / 180.0 * 3.1415927410125732);
+    minRot = (float)(rot0 / 180.0 * PI);
+    maxRot = (float)(rot1 / 180.0 * PI);
     field_1c[0] = f1c;
     field_1c[1] = f20;
     field_1c[2] = f24;

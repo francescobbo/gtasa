@@ -1,6 +1,7 @@
 #define CEVENT_DTOR_OUT_OF_LINE // the original calls the CEvent dtor (0x4b3770) from these
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) in CEventEscalator::Clone
 #include "Ped.h"
+#include "Maths.h"
 #include "PedGroup.h"
 #include "RdataConsts.h"
 #include "Clothes.h"
@@ -1801,7 +1802,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     dir.Normalise();
                     float aa = fabsf(ang);
                     float dot;
-                    if (b > aa || 3.1415927410125732 - b < aa) {
+                    if (b > aa || PI - b < aa) {
                         dot = DotProduct(dir, *ms);
                     } else if (0.0f < ang) {
                         CVector r;

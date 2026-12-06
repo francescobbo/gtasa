@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Entity.h"
 #include "Sprite2d.h"
 #include "Camera.h"
@@ -240,7 +241,7 @@ void Func_74eda0(int id, float heading) {
     for (int i = 0; i < 32; i++) {
         CCheckpoint* m = &gCheckPtArray[i];
         if (m->m_ID == id) {
-            float a = (float)(heading * 3.141592653589793 / 180.0);
+            float a = (float)(heading * M_PI / 180.0);
             m->m_Fwd.x = (float)cos(a);
             m->m_Fwd.y = (float)sin(a);
             m->m_Fwd.Normalise();
@@ -1036,7 +1037,7 @@ void RenderQueuedMarkers() {
             case 0xf: {
                 unsigned col = (((unsigned)a << 8 | r) << 8 | g) << 8 | b;
                 for (int k = 0; k < 8; k++) {
-                    float ang = (float)(k * 0.7853981852531433);
+                    float ang = (float)(k * (double)QUARTER_PI);
                     float sn = sinf(ang) * gDiscRadius_94d4a8;
                     float cs = cosf(ang) * gDiscRadius_94d4a8;
                     v[k].color = col;
@@ -1290,7 +1291,7 @@ void RenderDiamonds_74f600() {
         char* clump = (char*)gMarkerClumps[5];
         CVector p = d->m_vecPosition;
         void* frame = *(void**)(clump + 4);
-        p.z = (float)(sinf((float)(gMarkerPhase * 3.1415927410125732 / 180.0)) * 0.25 + p.z);
+        p.z = (float)(sinf((float)(gMarkerPhase * (double)PI / 180.0)) * 0.25 + p.z);
         RwFrameSetIdentity(frame);
         RwFrameTranslate(frame, &p, 0);
         gMarkerColour_ce9408[0] = (unsigned char)d->m_nRed;
@@ -1571,7 +1572,7 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
         }
         m->groundX = 30000;
         if (type == 5 || type == 6)
-            pos->z = sinf((float)(gMarkerPhase * 3.1415927410125732 / 180.0)) * 0.30000001192092896 + pos->z;
+            pos->z = sinf((float)(gMarkerPhase * (double)PI / 180.0)) * 0.30000001192092896 + pos->z;
         m->mat.SetTranslate(pos->x, pos->y, pos->z);
         m->Init(id, type, size, r, g, b, a, pulse, pulseFrac, rotRate);
         if (type == 1) {
@@ -1612,7 +1613,7 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
             }
         }
         if (type == 5 || type == 6) {
-            float s = sinf((float)(gMarkerPhase * 3.1415927410125732 / 180.0));
+            float s = sinf((float)(gMarkerPhase * (double)PI / 180.0));
             if (m->roofZ < 65535.0)
                 pos->z = s * 0.15000000596046448 + pos->z;
             else
@@ -1623,7 +1624,7 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
         m->size = std - pulseFrac * std * sinf(0.0f); // sic: the pulse phase is always 0
         if (m->rotRate) {
             float x = m->mat.pos.x, y = m->mat.pos.y, z = m->mat.pos.z;
-            m->mat.RotateZ((float)(m->rotRate * gTimeStep * 3.1415927410125732 / 180.0));
+            m->mat.RotateZ((float)(m->rotRate * gTimeStep * (double)PI / 180.0));
             m->mat.pos.x = x;
             m->mat.pos.y = y;
             if (m->groundX != (short)x || m->groundY != (short)y)

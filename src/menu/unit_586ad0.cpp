@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Vector.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
@@ -4013,7 +4014,7 @@ void Func_5966f0() {
             float* m2 = *(float**)(VEH_5966 + 0x14);
             float t = (float)atan2(-m2[2], m1[10]);
             float ang = -t;
-            ang = (float)(ang - 0.7853981852531433);
+            ang = (float)(ang - QUARTER_PI);
             double w = gScreenW / 640.0;
             double rx = w * 94.0 - w * 18.0;
             double cx = w * 50.0 + w * 94.0 * 0.5;
@@ -4023,7 +4024,7 @@ void Func_5966f0() {
             double cy = fh - h * 104.0 + h * 76.0 * 0.5;
             float c[4][2];
             for (int i = 0; i < 4; i++) {
-                float a = (float)(i * 1.5707963705062866 + ang);
+                float a = (float)(i * HALF_PI + ang);
                 float s = (float)cos(a);
                 float k = (float)sin(a);
                 c[i][0] = (float)((s + k * 0.0f) * rx + cx);

@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "PlayerPed.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -469,7 +470,7 @@ sw:
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)(char*)FindPlayerVehicle(-1, false));
                 char* v = (char*)FindPlayerVehicle(-1, false);
                 ((void(__thiscall*)(char*, CVector, int))(*(void***)v)[0x38 / 4])(v, gSkipPos_9e2374, 0);
-                float h = (float)(gSkipHeading_9e235c * 3.1415927410125732 / 180.0);
+                float h = (float)(gSkipHeading_9e235c * PI / 180.0);
                 ((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->SetHeading(h);
                 if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) == 9)
                     ((CBike*)(char*)FindPlayerVehicle(-1, false))->PlaceOnRoadProperly();
@@ -482,7 +483,7 @@ sw:
                 sp.z = 0.4000000059604645 * *(float*)(m + 0x18);
                 *(CVector*)((char*)FindPlayerVehicle(-1, false) + 0x44) = sp;
                 *(float*)gCams_bfc678[gActiveCam] =
-                    (float)(((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->GetHeading() - 1.5707963705062866);
+                    (float)(((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI);
             } else {
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)(char*)FindPlayerPed(-1));
                 char* e = (char*)FindPlayerPed(-1);
@@ -549,7 +550,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     else
         Func_465390(pos, &rp, &heading);
     if (gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
-        heading = g_9e2300 * 180.0 / 3.1415927410125732;
+        heading = g_9e2300 * 180.0 / PI;
         rp = g_9e244c;
         RestorePedsWeapons((char*)FindPlayerPed(0));
     }
@@ -1679,7 +1680,7 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
     ped[0x11] = 0;
     ped[0x12] = 0;
     ped[0x13] = 0;
-    float rad = (heading * (float)3.1415927410125732) / (float)180.0;
+    float rad = (heading * (float)PI) / (float)180.0;
     *(float*)&ped[0x156] = rad;
     *(float*)&ped[0x157] = rad;
     if (ped[5] == 0) {
@@ -2282,7 +2283,7 @@ bool CreateDefendingGroup() {
     for (int i = 0; i < count; i++) {
         unsigned int pedModel = 0;
         if (PickStreamedInPedForThisGang(g_9e2624_446, &pedModel)) {
-            float angle = ((float)i * (float)6.2831854820251465) / (float)count;
+            float angle = ((float)i * (float)TWO_PI) / (float)count;
             float rx = ((float)DraftCall_00853e0c() / (float)32767.0) * (float)3.0 + (float)2.0;
             float ry = ((float)DraftCall_00853e0c() / (float)32767.0) * (float)3.0 + (float)2.0;
             CVector pos;

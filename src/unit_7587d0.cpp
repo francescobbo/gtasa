@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "AEAudioPlatform.h"
 #include "Matrix.h"
 #include "Placeable.h"
@@ -1789,7 +1790,7 @@ heatDone:
     {
         unsigned i = time >> 10 & 0xf;
         float x = (float)((time & 0x3ff) * 0.0009765625);
-        x = (float)(x * 3.1415927410125732);
+        x = (float)(x * PI);
         float c = cosf(x);
         float f = (float)(0.5 - c * 0.5);
         float g = 1.0f - f;
@@ -1808,7 +1809,7 @@ heatDone:
         }
         unsigned k = time >> 11 & 0xf;
         float y = (float)((time & 0x7ff) * 0.00048828125);
-        y = (float)(y * 3.1415927410125732);
+        y = (float)(y * PI);
         float c2 = cosf(y);
         float f2 = (float)(0.5 - c2 * 0.5);
         float m = (1.0f - f2) * gWindScaleTable_94d770[k] + gWindScaleTable_94d770[(k + 1) & 0xf] * f2;
@@ -1949,9 +1950,9 @@ void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
                 continue;
             float a = GetATanOfXY(pts[i * 2] - pts[cur * 2], pts[i * 2 + 1] - pts[cur * 2 + 1]) - ang;
             while (a < 0.0f)
-                a = (float)(a + 6.2831854820251465);
-            while (a >= 6.2831854820251465) // a NaN leaves the loop (the original's test)
-                a = (float)(a - 6.2831854820251465);
+                a = (float)(a + TWO_PI);
+            while (a >= TWO_PI) // a NaN leaves the loop (the original's test)
+                a = (float)(a - TWO_PI);
             if (bestA > a) {
                 bestA = a;
                 best = i;

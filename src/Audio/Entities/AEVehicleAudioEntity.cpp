@@ -330,7 +330,7 @@ void CAEVehicleAudioEntity::AddAudioEvent(int ev, float a) {
             float f = a / gBoatWaveHitFullVolumeIntensity, c = f < 1.0f ? f : 1.0f;
             if (c < 0.0)
                 break;
-            if (!(1.0f <= f) && !(9.999999747378752e-06f < c))
+            if (!(1.0f <= f) && !(1.0e-5f < c))
                 break;
             if (!(gUnderWaterness < 0.5f))
                 break;
@@ -713,7 +713,7 @@ void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(tVehicleAudioParams* params)
                 base = gRoadNoiseBaseVolume;
                 sfx = 0x15;
             }
-            if (7.999999797903001e-05f < f)
+            if (8.0e-5f < f)
                 vol = (float)(AudioLog10(f) * 20.0 + base);
         }
     }
@@ -860,7 +860,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(tVehicleAudioParams* params) 
         }
     }
     float vol;
-    if (9.999999747378752e-06f < sum / (float)n && (vol = (float)(gSkidVolumeOffset + base + AudioLog10(sum / (float)n) * 20.0), -100.0 <= vol)) {
+    if (1.0e-5f < sum / (float)n && (vol = (float)(gSkidVolumeOffset + base + AudioLog10(sum / (float)n) * 20.0), -100.0 <= vol)) {
     } else {
         sfx = -1;
         vol = -100.0f;
@@ -1602,7 +1602,7 @@ void CAEVehicleAudioEntity::ProcessBoatMovingOverWater(tVehicleAudioParams* para
     f = f < 0.75f ? f : 0.75f;
     float r = (float)(f / 0.75);
     float vol;
-    if ((((CBoat*)v)->m_nBoatFlags & 1) && 9.999999747378752e-06f < r) {
+    if ((((CBoat*)v)->m_nBoatFlags & 1) && 1.0e-5f < r) {
         if (m_AuSettings.VehicleAudioType == 6)
             vol = (float)(AudioLog10(r) * 20.0 + gBoatWaterSpecialBaseVolume);
         else
@@ -1696,7 +1696,7 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(tVehicleAudioParams* params) 
         if (f < 0.0)
             f = 0.0f;
     }
-    if (9.999999747378752e-06f <= f)
+    if (1.0e-5f <= f)
         vol = (float)(AudioLog10(f) * 20.0 + volBase);
     else
         vol = -100.0f;
@@ -4781,13 +4781,13 @@ int gAircraftSilentStallShortMinMs = 75;                        // 0x93c120
 int gAircraftSilentStallShortMaxMs = 175;                       // 0x93c124
 int gAircraftSilentStallLongMinMs = 400;                        // 0x93c128
 int gAircraftSilentStallLongMaxMs = 410;                        // 0x93c12c
-float gAircraftCriticalDamageSpeedFactor = 0.800000011920929f;  // 0x93c144
+float gAircraftCriticalDamageSpeedFactor = 0.8f;  // 0x93c144
 float gAircraftCriticalDamageVolumeOffset = -18.0f;             // 0x93c148
-float gAircraftSevereDamageSpeedFactor = 0.8500000238418579f;   // 0x93c14c
+float gAircraftSevereDamageSpeedFactor = 0.85f;   // 0x93c14c
 float gAircraftSevereDamageVolumeOffset = -12.0f;               // 0x93c150
-float gAircraftModerateDamageSpeedFactor = 0.8999999761581421f; // 0x93c154
+float gAircraftModerateDamageSpeedFactor = 0.9f; // 0x93c154
 float gAircraftModerateDamageVolumeOffset = -9.0f;              // 0x93c158
-float gAircraftLightDamageSpeedFactor = 0.949999988079071f;     // 0x93c15c
+float gAircraftLightDamageSpeedFactor = 0.95f;     // 0x93c15c
 float gAircraftLightDamageVolumeOffset = -6.0f;                 // 0x93c160
 
 // Keep the owned data in this original object file.

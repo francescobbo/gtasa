@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Vehicle.h"
 #include "Darkel.h"
 #include "AnimBlendAssoc.h"
@@ -1041,11 +1042,11 @@ void CPlayerPed::ProcessControl() {
             float diff = fabsf(want - m_fCurrentRotation);
             if (m_pedState == 0x10) {
                 self->Func_5fd600();
-            } else if (!(diff > 0.5235987901687622f) || !(5.759586811065674f > diff)) {
+            } else if (!(diff > (PI / 6.0f)) || !(5.759587f > diff)) {
                 self->Func_5fd600();
             } else {
                 float h2 = want;
-                if (2.6179940700531006f < diff && diff < 3.665191650390625) {
+                if (2.617994f < diff && diff < (PI * 7.0f / 6.0f)) {
                     float a = LimitAngle((float)(m_fCurrentRotation - 2.6179940700531006));
                     float b = LimitAngle((float)(m_fCurrentRotation + 2.6179940700531006));
                     if (field_73c != 999999.0 && !(m_nPedFlags & 0x4000000)) {

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Maths.h"
 #include "DataGlobals.h"
 #include <string.h>
 #include <stdio.h>
@@ -237,11 +238,11 @@ void CIKBone::Func_6351c0(bool x, bool y, bool z) {
 // Euler angles in degrees to a quaternion (x, y, z, w), divided by its squared length (sic: no sqrt)
 // 0x635230
 void Func_635230(CVector* angles, float* quat) {
-    float hx = (float)(angles->x * 3.1415927410125732 * 0.0055555556900799274);
+    float hx = (float)(angles->x * PI * 0.0055555556900799274);
     hx = (float)(hx * 0.5);
-    float hy = (float)(angles->y * 3.1415927410125732 * 0.0055555556900799274);
+    float hy = (float)(angles->y * PI * 0.0055555556900799274);
     hy = (float)(hy * 0.5);
-    float hz = (float)(angles->z * 3.1415927410125732 * 0.0055555556900799274);
+    float hz = (float)(angles->z * PI * 0.0055555556900799274);
     hz = (float)(hz * 0.5);
     float cx = (float)cos(hx), cy = (float)cos(hy), cz = (float)cos(hz);
     float sx = (float)sin(hx), sy = (float)sin(hy), sz = (float)sin(hz);

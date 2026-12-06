@@ -1,4 +1,5 @@
 #include "DamageMgr.h"
+#include "Maths.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
@@ -180,7 +181,7 @@ int AddCarGenerator(float x, float y, float z, float angle, int model, short c1,
         g->field_6 = (short)(y * 8.0);
         g->field_8 = (short)(z * 8.0);
         g->m_nModelId = (short)model;
-        g->m_nAngle = (unsigned char)(int)(angle * 0.017453292384743690 * 40.743663787841797);
+        g->m_nAngle = (unsigned char)(int)(angle * (PI / 180.0f) * 40.743663787841797);
         g->m_nPrimaryColor = c1 == -1 ? 0xff : (unsigned char)c1;
         g->m_nSecondaryColor = c2 == -1 ? 0xff : (unsigned char)c2;
         g->m_nDoorLockChance = lock;
@@ -973,19 +974,19 @@ done:
 // inverse of 0x6f8860; only ret 4 + no ecx use is known, so the owner class is a guess (same unit and record)
 void CHandlingMgr::Func_6f87e0(void* p) {
     char* boat = (char*)p;
-    HF(boat, 0x14) = asin(HF(boat, 0x14)) * 180.0 / 3.1415927410125732;
-    HF(boat, 0x18) = 180.0 * HF(boat, 0x18) / 3.1415927410125732;
-    HF(boat, 0x2c) = asin(HF(boat, 0x2c)) * 180.0 / 3.1415927410125732;
-    HF(boat, 0x30) = asin(HF(boat, 0x30)) * 180.0 / 3.1415927410125732;
+    HF(boat, 0x14) = asin(HF(boat, 0x14)) * 180.0 / PI;
+    HF(boat, 0x18) = 180.0 * HF(boat, 0x18) / PI;
+    HF(boat, 0x2c) = asin(HF(boat, 0x2c)) * 180.0 / PI;
+    HF(boat, 0x30) = asin(HF(boat, 0x30)) * 180.0 / PI;
 }
 
 // 0x6f8860
 void CHandlingMgr::Func_6f8860(void* p) {
     char* boat = (char*)p;
-    HF(boat, 0x14) = sinf((float)(HF(boat, 0x14) * 3.1415927410125732 / 180.0));
-    HF(boat, 0x18) = (float)(HF(boat, 0x18) * 3.1415927410125732 / 180.0);
-    HF(boat, 0x2c) = sinf((float)(HF(boat, 0x2c) * 3.1415927410125732 / 180.0));
-    HF(boat, 0x30) = sinf((float)(HF(boat, 0x30) * 3.1415927410125732 / 180.0));
+    HF(boat, 0x14) = sinf((float)(HF(boat, 0x14) * PI / 180.0));
+    HF(boat, 0x18) = (float)(HF(boat, 0x18) * PI / 180.0);
+    HF(boat, 0x2c) = sinf((float)(HF(boat, 0x2c) * PI / 180.0));
+    HF(boat, 0x30) = sinf((float)(HF(boat, 0x30) * PI / 180.0));
 }
 
 // bike handling entry for a vehicle index (0xba..0xd1), else the first entry

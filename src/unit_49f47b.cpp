@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include <stdlib.h>
 #include "AnimManager.h"
 #include "rw_min.h"
@@ -1272,7 +1273,7 @@ static inline CMatrixLink* GetMatrix_4a3(CPlaceable* e) {
 }
 // heading of the matrix's up vector, degrees
 // 0x4a3a00
-float Func_4a3a00(CPlaceable* e) { return GetATanOfXY(GetMatrix_4a3(e)->up.x, GetMatrix_4a3(e)->up.y) * 57.295776f; } // the original constant (one float ulp below 180/pi)
+float Func_4a3a00(CPlaceable* e) { return GetATanOfXY(GetMatrix_4a3(e)->up.x, GetMatrix_4a3(e)->up.y) * (180.0f / PI); } // the original constant (one float ulp below 180/pi)
 
 // 1 when the heading is within (60, 150) or (240, 330), else 2
 // 0x4a3a70
@@ -2256,7 +2257,7 @@ extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // in rotated by angle (radians) around the unit axis, with the 256-entry sine table (cos = 64 entries on)
 // 0x4a8030
 void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle) {
-    float t = angle * 256.0 / 6.2831855f;
+    float t = angle * 256.0 / TWO_PI;
     float c = gSinTable_c40ef0[(int)(64.0 + t) & 0xff];
     float sn = gSinTable_c40ef0[(int)t & 0xff];
     float k = 1.0f - c;
@@ -3272,5 +3273,5 @@ extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // 0x4a7c40
 // Cosine of an angle in radians via the 256-entry sin table (index offset by a quarter turn).
 float Func_4a7c40(float angle) {
-    return gSinTable_c40ef0[(int)(angle * 256.0 / 6.2831854820251465 + 64.0) & 0xff];
+    return gSinTable_c40ef0[(int)(angle * 256.0 / TWO_PI + 64.0) & 0xff];
 }

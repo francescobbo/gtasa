@@ -1,4 +1,5 @@
 #include "Vehicle.h"
+#include "Maths.h"
 #include "BitFlagSetters.h"
 #include "Darkel.h"
 #include "World.h"
@@ -2369,7 +2370,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                             up.y = 0.0f;
                             up.z = 1.0f;
                             if (DotProduct(*(CVector*)(cp2 + 0x10), up) > (double)0.95f) {
-                                float h = (float)(RandomFloat(0.0f, 1.0f) * (double)6.2831855f);
+                                float h = (float)(RandomFloat(0.0f, 1.0f) * (double)TWO_PI);
                                 ped->m_fAimingRotation = h;
                                 ped->m_fCurrentRotation = h;
                                 ped->SetHeading(h);

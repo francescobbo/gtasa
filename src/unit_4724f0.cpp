@@ -1,4 +1,5 @@
 #include "ScriptParam.h"
+#include "Maths.h"
 #include "StuckCarCheck.h"
 #include <new>
 #include "RdataConsts.h"
@@ -590,7 +591,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x70f: { // vehicle (handle): status 0x24, +0x9b4 / +0x9b8 = param 1 (degrees -> radians), +0x9b0 = p2, +0x9a8 = p3
             CollectParameters(4);
             char* v = (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            float a = (float)(gScriptParams[1].fParam * 3.1415927410125732 / 180.0);
+            float a = (float)(gScriptParams[1].fParam * PI / 180.0);
             float b = gScriptParams[2].fParam;
             float c = gScriptParams[3].fParam;
             if ((unsigned char)v[0x3ba] != 0x39 && (unsigned char)v[0x3ba] != 0x3a)
@@ -786,7 +787,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CVector pos = {p->x, p->y, p->z};
             CMatrix* m = v->m_matrix;
             m->SetRotateZ(v->GetHeading());
-            m->Func_5b14e0((float)(deg * 3.1415927410125732 / 180.0));
+            m->Func_5b14e0((float)(deg * PI / 180.0));
             m->Func_470200(pos);
             return 0;
         }
@@ -806,7 +807,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(5);
             float px = gScriptParams[0].fParam, py = gScriptParams[1].fParam, pz = gScriptParams[2].fParam;
             float r = gScriptParams[3].fParam;
-            float best = 9999.900390625f;
+            float best = 9999.9f;
             int found = -1;
             ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
             for (int i = pool->size; i;) {

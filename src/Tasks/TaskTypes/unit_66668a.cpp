@@ -1,5 +1,6 @@
 // units.txt row 0x66668a-0x667c00 (car drive task helpers). Placeholder names.
 #include "Common.h"
+#include "Maths.h"
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -110,7 +111,7 @@ void CTaskSimpleCarDrive::Func_666fe0(CPed* ped, bool a, float distSq) {
             } else
                 a = false;
         } else {
-            target = (float)sin(m_fBoppingProgress * (double)3.1415927f);
+            target = (float)sin(m_fBoppingProgress * (double)PI);
             if (gTimeMs - field_34 > 5000) {
                 float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
                 if ((int)(r * 1000.0) > 995)

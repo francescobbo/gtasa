@@ -1227,8 +1227,8 @@ void InitCloudState_72b960() {
     gCloudState_ccdf5c[4] = 2;
     gCloudState_ccdf5c[5] = 3;
     memset(gCloudData_ccb778, 0, 0x15e);
-    gCloudScroll_ccd9a8[0] = 0.059999998658895493f;
-    gCloudScroll_ccd9a8[1] = 0.059999998658895493f;
+    gCloudScroll_ccd9a8[0] = 0.06f;
+    gCloudScroll_ccd9a8[1] = 0.06f;
     gCloudScroll_ccd9a8[2] = 0.0f;
 }
 

@@ -1,6 +1,7 @@
 // units.txt rows 0x693530-0x693738 (CTaskComplexWander and trivial overrides) and 0x6939c0-0x69fea9: one original object
 // (0x69d210 inlines ~CTaskComplexWander 0x693530). Class names from RTTI; slot names are placeholders.
 #include "Ped.h"
+#include "Maths.h"
 #include "tasks/TaskComplexUseEntryExit.h"
 #include "WanderView.h"
 #include "Pad.h"
@@ -1416,7 +1417,7 @@ float CTaskComplexFollowNodeRoute::Func_698d20(void* p, bool toNext) {
         t = 0.0f;
     else if (1.0f < t)
         t = 1.0f;
-    t = (float)(t * 3.1415927410125732);
+    t = (float)(t * PI);
     float c = cosf(t);
     c = (float)(c * 0.5 + 0.5);
     float slow = (toNext ? this->m_SpeedDecreaseAmt : this->m_SpeedIncreaseAmt) * c;
@@ -2582,7 +2583,7 @@ extern float g_948824; // 0x948824
 float g_ca6498 = g_948824 * 10.0; // 0xca6498
 
 // 0x89c120 target: ??__Eg_ca649c@@YAXXZ
-float g_ca649c = cosf(0.39269909f); // 0xca649c
+float g_ca649c = cosf((PI / 8.0f)); // 0xca649c
 
 // the object is not identifiable: its dtor is empty
 // 0x89c140 target: ??__EgStatic_89c140@@YAXXZ
@@ -2749,7 +2750,7 @@ float CTaskComplexFollowPointRoute::RouteSpeed(CPed* ped, bool atTarget) {
     if (distanceSq >= limit * limit)
         return -1.0f;
     float slow = field_2c[atTarget ? 2 : 3];
-    float phase = (float)(distanceSq / (limit * limit) * 3.1415927410125732);
+    float phase = (float)(distanceSq / (limit * limit) * PI);
     float blend = (float)(0.5 + (float)cos(phase) * 0.5);
     float speed = Func_687620(moveState) - slow * blend;
     float walk = Func_687620(4);

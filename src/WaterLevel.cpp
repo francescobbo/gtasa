@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Scripted2dEffects.h"
 #include "WaterLevel.h"
 #include "DataGlobals.h"
@@ -622,11 +623,11 @@ void Func_7218c0(int x, int y, float a, float b, float* out) {
     int ay = y < 0 ? -y : y;
     float scale = gWaterWaveScaleX_721[(ax / 2) & 7] * gWaterWaveScaleY_721[(ay / 2) & 7] * gWaterWobble;
     unsigned elapsed = gTimeMs - gWaterWaveStart_721;
-    const double tableScale = 256.0 / 6.2831854820251465;
+    const double tableScale = 256.0 / (double)TWO_PI;
     // shortcut: angle constants read straight off the original (2pi/5000, 2pi/64, 2pi/52 ..., index rounded)
-    int i1 = (int)floor((elapsed % 5000) * 0.00125663704238832 * tableScale + (ax + ay) * 0.09817477315664291 * tableScale + 0.5);
+    int i1 = (int)floor((elapsed % 5000) * 0.00125663704238832 * tableScale + (ax + ay) * (double)(PI / 32.0f) * tableScale + 0.5);
     int i2 = (int)floor((ay * 0.1208304911851883 + ax * 0.2416609823703766 + (elapsed % 3500) * 0.0017951958579942584) * tableScale + 0.5);
-    int i3 = (int)floor((ay * 0.3141592741012573 + (elapsed % 3000) * 0.002094395225867629) * tableScale + 0.5);
+    int i3 = (int)floor((ay * (double)(PI / 10.0f) + (elapsed % 3000) * 0.002094395225867629) * tableScale + 0.5);
     float v = *out + (scale + scale) * a * gSinTable_c40ef0[i1 & 0xff];
     v = scale * b * gSinTable_c40ef0[i2 & 0xff] + v;
     *out = (float)(scale * 0.5 * b * gSinTable_c40ef0[i3 & 0xff]) + v;
@@ -1037,11 +1038,11 @@ void CalcWaterWaveLighting_721500(int x, int y, float bigWave, float smallWave, 
     unsigned elapsed = gTimeMs - gWaterWaveStart_721;
     float scale = gWaterWaveScaleX_721[(x / 2) & 7] * gWaterWaveScaleY_721[(y / 2) & 7];
     scale *= gWaterWobble;
-    const double tableScale = 256.0 / 6.2831854820251465;
-    const double largeSpatial = 0.09817477315664291;
+    const double tableScale = 256.0 / (double)TWO_PI;
+    const double largeSpatial = (double)(PI / 32.0f);
     const double diagonalX = 0.2416609823703766;
     const double diagonalY = 0.1208304911851883;
-    const double shortSpatial = 0.3141592741012573;
+    const double shortSpatial = (double)(PI / 10.0f);
 
     float largeAngle = (float)(y * largeSpatial + (elapsed % 5000) * 0.00125663704238832 + x * largeSpatial);
     double index = largeAngle * tableScale;
@@ -2134,7 +2135,7 @@ void Func_551d80();                                                   // 0x551d8
 static inline float WakeZ_7247(float x, float y, float phase, float amp, float base) {
     double a = (x + 3072.0) * 0.03125, b = (y + 3072.0) * 0.03125;
     float fa = (float)(a - (float)floor(a)), fb = (float)(b - (float)floor(b));
-    return (float)(sin((float)((fb + fa) * 6.2831854820251465 + phase)) * amp + base);
+    return (float)(sin((float)((fb + fa) * (double)TWO_PI + phase)) * amp + base);
 }
 // one wake segment from edge a-b (alpha a1) to edge d-c (alpha a2), as 4 quads along it, waving with
 // the wind, into the temp buffer (flushed first when nearly full)

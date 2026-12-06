@@ -716,7 +716,7 @@ void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, CEntity* c, int d,
             CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             sound.Initialise(2, 0x1d, this, *pos, a, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
             (&sound)->m_Speed = b;
-            (&sound)->m_SpeedVariance = 0.06000000238418579f; // original float bits: 0x3d75c290
+            (&sound)->m_SpeedVariance = 0.060000002f; // original float bits: 0x3d75c290
             (&sound)->m_RollOffFactor = 1.5f;
             sound.m_Event = 0x77;
             AESoundManager.RequestNewSound(&sound);
@@ -726,7 +726,7 @@ void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, CEntity* c, int d,
             pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             sound.Initialise(2, sfx, this, *pos, a, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
             (&sound)->m_Speed = b;
-            (&sound)->m_SpeedVariance = 0.06000000238418579f; // original float bits: 0x3d75c290
+            (&sound)->m_SpeedVariance = 0.060000002f; // original float bits: 0x3d75c290
             (&sound)->m_RollOffFactor = 1.5f;
             sound.m_Event = 0x79;
             AESoundManager.RequestNewSound(&sound);

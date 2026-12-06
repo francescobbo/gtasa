@@ -1,6 +1,7 @@
 // units.txt row 0x4a81e0-0x4ab0fb: FxEmitterBP_c / FxEmitter_c (RTTI), the emitter prim (include/Fx.h).
 // Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
 #include <stdlib.h>
+#include "Maths.h"
 #include <string.h>
 #include <math.h>
 #include "Fx.h"
@@ -307,9 +308,9 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
     p->m_pos.y = m[9] * z + m[5] * y + m[1] * x + m[13];
     p->m_pos.z = z * m[10] + m[14] + m[2] * x + m[6] * y;
     if (!vel) {
-        float b = (Rand01_4a8() * 6.2831802f * 256.0f) / 6.2831855f;
+        float b = (Rand01_4a8() * 6.2831802f * 256.0f) / TWO_PI;
         float a0 = ev->m_angleMin * 0.017453279f;
-        float a = (((rand() % 10000) * 0.0001f * (ev->m_angleMax * 0.017453279f - a0) + a0) * 256.0f) / 6.2831855f;
+        float a = (((rand() % 10000) * 0.0001f * (ev->m_angleMax * 0.017453279f - a0) + a0) * 256.0f) / TWO_PI;
         int ia = (int)a & 0xff;
         CVector d;
         d.x = gSinTable_c40ef0[ia] * gSinTable_c40ef0[(int)(b + 64.0f) & 0xff];

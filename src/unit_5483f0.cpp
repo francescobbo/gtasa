@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Rect.h"
 #include "Pickups.h"
 #include "Darkel.h"
@@ -747,7 +748,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
         float angle;
         CVector fwd;
         CVector d;
-        angle = RandRange_54a(0.0f, 6.2831855f);
+        angle = RandRange_54a(0.0f, TWO_PI);
         float r2 = (float)(rand() / 32767.0);
         dist = (float)(r2 * 25.0 + 35.0);
         p.x = sinf(angle) * dist;
@@ -1226,10 +1227,10 @@ float LimitAngle(float x) {
         x = -25.0f;
     if (x > 25.0)
         x = 25.0f;
-    while (x >= 3.1415927f)
-        x -= 2 * 3.1415927f;
-    while (x < -3.1415927f)
-        x += 2 * 3.1415927f;
+    while (x >= PI)
+        x -= 2 * PI;
+    while (x < -PI)
+        x += 2 * PI;
     return x;
 }
 
@@ -1243,12 +1244,12 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
         y = 0.0001f;
     if (x > 0.0f) {
         if (y > 0.0f)
-            return (float)(1.5707963705062866 + (1.5707963705062866 - atanf(x / y)));
-        return (float)(1.5707963705062866 - (atanf(x / y) + 1.5707963705062866));
+            return (float)(HALF_PI + (HALF_PI - atanf(x / y)));
+        return (float)(HALF_PI - (atanf(x / y) + HALF_PI));
     }
     if (y > 0.0f)
-        return (float)(-1.5707963705062866 - (atanf(x / y) + 1.5707963705062866));
-    return (float)((1.5707963705062866 - atanf(x / y)) - 1.5707963705062866);
+        return (float)(-HALF_PI - (atanf(x / y) + HALF_PI));
+    return (float)((HALF_PI - atanf(x / y)) - HALF_PI);
 }
 
 // 0x54cbd0
@@ -1257,10 +1258,10 @@ float GetATanOfXY(float x, float y) {
         return 0.0f;
 
     // The original uses double constants rounded to float precision.
-    const double halfPi = 1.5707963267948966f;
-    const double pi = 3.1415926535897932f;
-    const double threeHalfPi = 4.71238898038469f;
-    const double twoPi = 6.283185307179586f;
+    const double halfPi = HALF_PI;
+    const double pi = PI;
+    const double threeHalfPi = (PI * 3.0f / 2.0f);
+    const double twoPi = TWO_PI;
 
     float ax = x < 0.0f ? -x : x;
     float ay = y < 0.0f ? -y : y;
@@ -1291,11 +1292,11 @@ float GetATanOfXY(float x, float y) {
 unsigned char GetNodeHeadingFromVector(float x, float y) {
     float a = GetRadianAngleBetweenPoints_54cae0(x, y, 0.0f, 0.0f);
     if (a < 0.0f)
-        a = (float)(a + 6.2831854820251465);
-    a = (float)(6.2831854820251465 - a + 0.39269909262657166);
-    if (a >= 6.2831854820251465)
-        a = (float)(a - 6.2831854820251465);
-    return (unsigned char)(short)floor((float)(a / 6.2831854820251465 * 8.0));
+        a = (float)(a + TWO_PI);
+    a = (float)(TWO_PI - a + (PI / 8.0f));
+    if (a >= TWO_PI)
+        a = (float)(a - TWO_PI);
+    return (unsigned char)(short)floor((float)(a / TWO_PI * 8.0));
 }
 
 // the real roots of a x^2 + b x + c (false if none)
@@ -1604,7 +1605,7 @@ bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a) {
     unsigned char clear[4] = {(unsigned char)r, (unsigned char)g, (unsigned char)b, (unsigned char)a};
     unsigned char fill[4] = {(unsigned char)r2, (unsigned char)g2, (unsigned char)b2, (unsigned char)a};
     float aspect = g_ccef30;
-    float t = (float)(gFov * 0.008726646192371845);
+    float t = (float)(gFov * (PI / 360.0f));
     CameraSize(gRwCamera, 0, (float)tan(t), aspect);
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, clear, 2);
@@ -1629,7 +1630,7 @@ extern char g_bfff40[8];    // 0xbfff40 the clear colour, then a second colour a
 // begins the 3d frame (the colours are unused): view window from the fov, cleared to 0xbfff40
 // 0x54db10
 bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, short) {
-    float t = (float)(gFov * 0.008726646192371845);
+    float t = (float)(gFov * (PI / 360.0f));
     Func_734240();
     CameraSize(gRwCamera, 0, (float)tan(t), g_ccef30);
     Func_766fe0(gRwCamera);
@@ -2015,7 +2016,7 @@ void Func_54eaf0() {
     if (g_ca3dbc)
         return;
     gAudioEngine_93c998.Service();
-    float a = gFov * 0.008726646192371845;
+    float a = gFov * (PI / 360.0f);
     float t = (float)tan(a);
     CameraSize(gRwCamera, 0, t, g_ccef30);
     Func_766fe0(gRwCamera);
@@ -2138,7 +2139,7 @@ void Func_54ecc0(int arg) {
         }
         if (menuFrame) {
             Func_734240();
-            float t = (float)tan((float)(gFov * 0.008726646192371845)); // half-angle rounded to float (0x54eef8)
+            float t = (float)tan((float)(gFov * (PI / 360.0f))); // half-angle rounded to float (0x54eef8)
             CameraSize(gRwCamera, 0, t, g_ccef30);
             Func_766fe0(gRwCamera);
             RwCameraClear(gRwCamera, g_bfff40, 2);
@@ -2176,7 +2177,7 @@ int Func_54f000(int msg, int arg) {
             return Func_637460() != 0;
         case 0x00:
             // tan of half the angle; 4:3 aspect
-            CameraSize(gRwCamera, arg, tanf(gFov * 0.008726646192371845), 4.0f / 3.0f);
+            CameraSize(gRwCamera, arg, tanf(gFov * (PI / 360.0f)), 4.0f / 3.0f);
         case 0x26:
             return 1;
         case 0x15: return Func_5dca20(arg) != 0;

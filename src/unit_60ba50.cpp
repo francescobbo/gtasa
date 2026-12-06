@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "PointRoute.h"
 #include "InteriorMgr.h"
 #include "SurfaceInfos.h"
@@ -594,10 +595,10 @@ int Func_60d170(CPed* ped, CVector* target) {
     float dy = target->y - pos->y;
     float a = (float)atan2(-dx, dy);
     a = a - ped->m_fCurrentRotation;
-    a = (float)(a + 0.78539819f);
+    a = (float)(a + QUARTER_PI);
     if (a < 0.0f)
-        a = (float)(a + 6.2831855f);
-    return (int)(a / 1.5707964f);
+        a = (float)(a + TWO_PI);
+    return (int)(a / HALF_PI);
 }
 
 // the outline's centre (x, y) at height z

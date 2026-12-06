@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Object.h"
 #include "rw_min.h"
 #include "Pickups.h"
@@ -501,7 +502,7 @@ have:
     (*obj)->SetPosnV(&p);
     if ((*obj)->m_modelIndex == gModel_93ffdc)
         (*obj)->m_flags |= 0x100000;
-    (*obj)->SetOrientation(0.0f, 0.0f, -1.5707964f);
+    (*obj)->SetOrientation(0.0f, 0.0f, -HALF_PI);
     CEntity* e = *obj;
     if (e->m_rwObject) {
         float* rw = (float*)(*(char**)((char*)e->m_rwObject + 4) + 0x10);

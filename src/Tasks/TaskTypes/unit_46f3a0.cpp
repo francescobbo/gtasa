@@ -1,5 +1,6 @@
 #define TASK_DTOR_EXTERN // ~CTaskComplexJump / ~CTaskComplexUseClosestFreeScriptedAttractor are called, not inlined, here
 #include "Common.h"
+#include "Maths.h"
 #include "Pad.h"
 #include "ScriptParam.h"
 #include "BaseModelInfo.h"
@@ -1124,7 +1125,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x77d: { // vehicle (handle) pitch in degrees (0..360)
             CollectParameters(1);
             float v = ((CAutomobile*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->GetCarPitch();
-            v = (float)(v * 180.0 / 3.1415927f);
+            v = (float)(v * 180.0 / PI);
             if (v < 0.0f)
                 v = (float)(v + 360.0);
             if (360.0f < v)

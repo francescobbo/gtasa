@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Maths.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
 #include <math.h>
@@ -266,7 +267,7 @@ void CBreakManager::Update(float t) {
                         c.z = ax->x * n.y - n.x * ax->y;
                         RwV3dNormalize(&c, &c);
                         CVector keep = p->pos;
-                        RwMatrixRotate(p, &c, (float)(a * 180.0 / 3.1415927410125732 * 0.05000000074505806 * t), 2);
+                        RwMatrixRotate(p, &c, (float)(a * 180.0 / PI * 0.05000000074505806 * t), 2);
                         p->pos = keep;
                     }
                 }

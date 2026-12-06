@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Ped.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
@@ -321,7 +322,7 @@ void UpdateBullets_768e40() {
                 d.Normalise();
                 float dot = DotProduct(d, cp.normal);
                 if (dot < 0.0f) {
-                    float ang = (float)((float)acos(-dot) * 180.0 / 3.1415927410125732);
+                    float ang = (float)((float)acos(-dot) * 180.0 / PI);
                     AudioEngine.ReportBulletHit((CEntity*)hit, cp.surfaceB, &cp.point, ang);
                 }
             }
@@ -1184,10 +1185,10 @@ void UpdateProjectiles_76bc90() {
                     to.z -= dir.z * d;
                 }
                 to.Normalise();
-                float turn = 0.008999999612569809f;
+                float turn = 0.009f;
                 float damp = 1.0f;
                 if (r->owner == (char*)FindPlayerPed(-1) || r->owner == (char*)FindPlayerVehicle(-1, false))
-                    turn = 0.011699998751282692f;
+                    turn = 0.011699999f;
                 if (sqrtf(tv[1] * tv[1] + tv[0] * tv[0] + tv[2] * tv[2]) > 0.8)
                     turn = (float)(turn * 1.2);
                 if (lockedVeh) {
@@ -2422,7 +2423,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
         dir.Normalise(); // 0x5b3380
         float dot = DotProduct(dir, hit.normal);
         if (dot < 0.0f) {
-            float ang = (float)((float)asin(-dot) * 180.0 / 3.1415927410125732); // 0x8545b0 is _CIasin
+            float ang = (float)((float)asin(-dot) * 180.0 / PI); // 0x8545b0 is _CIasin
             AudioEngine.ReportBulletHit((CEntity*)hitEnt, hit.surfaceB, &hit.point, ang);
         }
     }
@@ -2563,7 +2564,7 @@ int __fastcall Func_771be0(int* weapon, int /* edx */, char* owner, float* from,
             deg = (float)atan2(-FL_771(om, 0x10), FL_771(om, 0x14)); // 0x8547ea is _CIatan2
         } else
             deg = FL_771(owner, 0x10);
-        deg = (float)(deg * 180.0 / 3.1415927410125732);
+        deg = (float)(deg * 180.0 / PI);
         char* player = (char*)FindPlayerPed(-1);
         if (owner == player && gCamera.m_cams[0].Func_516ee0()) {
             CVector a = {0.0f, 0.0f, 0.0f};
@@ -3066,7 +3067,7 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
             heading = (float)atan2(-arg2->m_matrix->up.x, arg2->m_matrix->up.y); // 0x8547ea is _CIatan2
         } else
             heading = *(float*)((char*)arg2 + 0x10);
-        float deg = (float)(heading * 180.0 / 3.1415927410125732);
+        float deg = (float)(heading * 180.0 / PI);
         float rad = (float)(deg * gD_8be4c8_771);
         double px = pos[0];
         pos[0] = (float)(px - (float)sin(rad) * g_8a4058);     // 0x854480

@@ -1,4 +1,5 @@
 #include "AEAudioUtility.h"
+#include "Maths.h"
 #include "AEGlobalWeaponAudioState.h"
 #include "AEPedSpeechState.h"
 #include "AEAudioGameState.h"
@@ -126,21 +127,21 @@ void CAEGlobalWeaponAudioEntity::Service() {
     }
     if (!(gStatic_bf09d0 & 8)) {
         gStatic_bf09d0 |= 8;
-        gPt_bf09a8.x = 2075.300048828125f;
-        gPt_bf09a8.y = 1925.9000244140625f;
+        gPt_bf09a8.x = 2075.3f;
+        gPt_bf09a8.y = 1925.9f;
         gPt_bf09a8.z = 13.0f;
     }
     if (!(gStatic_bf09d0 & 0x10)) {
         gStatic_bf09d0 |= 0x10;
-        gPt_bf099c.x = 2085.800048828125f;
+        gPt_bf099c.x = 2085.8f;
         gPt_bf099c.y = 1905.5f;
-        gPt_bf099c.z = 11.300000190734863f;
+        gPt_bf099c.z = 11.3f;
     }
     if (!(gStatic_bf09d0 & 0x20)) {
         gStatic_bf09d0 |= 0x20;
         gPt_bf0990.x = 2091.5f;
-        gPt_bf0990.y = 1888.9000244140625f;
-        gPt_bf0990.z = 11.100000381469727f;
+        gPt_bf0990.y = 1888.9f;
+        gPt_bf0990.z = 11.1f;
     }
     // sic: the first call (0x513970 inside 0x513b50) comes before the entity exists, with this == 0, so
     // this is only read where the original reads it
@@ -151,7 +152,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 if (gFrameCounter & 0x3ff)
                     break;
                 ((CPlaceable*)PLANE)->SetPosnV(CamPos_4e9());
-                float a = RandomFloat(0.0f, 6.2831854820251465f);
+                float a = RandomFloat(0.0f, TWO_PI);
                 float r = RandomFloat(40.0f, 80.0f);
                 CPlaceable* plane = (CPlaceable*)PLANE;
                 PlPos_4e9(plane)->x = cosf(a) * r + PlPos_4e9(plane)->x;
@@ -298,8 +299,8 @@ float gGate_91e79c = 60.0f;                  // 0x91e79c
 float gGate_91e7a0 = 1.0f;                   // 0x91e7a0
 float gGate_91e7a4 = 12.0f;                  // 0x91e7a4
 float gGate_91e7a8 = 4000000.0f;             // 0x91e7a8
-float gGate_91e774 = 1.2000000476837158f;    // 0x91e774
-float gPlane_91e788 = 0.009999999776482582f; // 0x91e788
+float gGate_91e774 = 1.2f;    // 0x91e774
+float gPlane_91e788 = 0.01f; // 0x91e788
 float gPlane_91e78c = 2.5f;                  // 0x91e78c
 float gPlane_91e790 = 1.0f;                  // 0x91e790
 float gPlane_91e794 = -3.0f;                 // 0x91e794

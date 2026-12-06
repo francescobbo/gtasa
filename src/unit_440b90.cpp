@@ -1,5 +1,6 @@
 #define CEVENTLEADERENTRYEXIT_CTOR_OUT_OF_LINE // 0x440b90 is the out-of-line constructor (the header inlines it elsewhere)
 #include "Common.h"
+#include "Maths.h"
 #include "Matrix.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -401,7 +402,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
     *(float*)(e + 0x10) = x + hw;
     *(float*)(e + 0xc) = y + hh;
     *(float*)(e + 0x18) = z + 1.0f;
-    *(float*)(e + 0x1c) = angle * 3.1415927f / 180.0f;
+    *(float*)(e + 0x1c) = angle * PI / 180.0f;
     *(float*)(e + 0x20) = ex;
     *(float*)(e + 0x24) = ey;
     *(float*)(e + 0x28) = ez + 1.0f;

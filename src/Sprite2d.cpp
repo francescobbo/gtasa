@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Maths.h"
 #include "Object.h"
 #include "FxQuality.h"
 #include "Placeable.h"
@@ -430,7 +431,7 @@ void Func_7577e0(float x1, float y1, float x2, float y2, float x3, float y3, flo
 extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // 0x757890
 void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& colour, int segments) {
-    const float kPi = 3.1415927410125732f, kDeg = 180.0f, kTable = 256.0f, kTwoPi = 6.2831854820251465f;
+    const float kPi = PI, kDeg = 180.0f, kTable = 256.0f, kTwoPi = TWO_PI;
     const float kQuarter = 64.0f, kHalf = 0.5f;
     float step = (float)(int)(360 / segments);
     unsigned packed = PackColor((const unsigned char*)&colour);

@@ -1,4 +1,5 @@
 #include "tasks/TaskSimpleClasses.h"
+#include "Maths.h"
 // units.txt row 0x5fc40e-0x5fe210: CPed movement helpers (move speed from the wanted one, buoyancy).
 // Placeholder names wherever no evidence names them; fields by offset.
 #include "DraftArg.h"
@@ -602,10 +603,10 @@ long double CPed::Func_5fd6a0(float param_2) {
         if ((float)(int)sVar3 == 0.0) {
             if (fVar2 <= 0.0) {
                 if (fVar2 < 0.0) {
-                    this->m_playerData->m_fFPSMoveHeading = 1.5707964f;
+                    this->m_playerData->m_fFPSMoveHeading = HALF_PI;
                 }
             } else {
-                this->m_playerData->m_fFPSMoveHeading = -1.5707964f;
+                this->m_playerData->m_fFPSMoveHeading = -HALF_PI;
             }
         } else {
             fVar5 = (long double)GetRadianAngleBetweenPoints_54cae0((float)(0), (float)(0), (float)(-fVar2), (float)((float)(int)sVar3));

@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Ped.h"
 #include "SurfaceInfos.h"
 #include "Matrix.h"
@@ -1397,13 +1398,13 @@ void Func_743490() {
     }
     unsigned char r = (unsigned char)gSkyBot[0], g = (unsigned char)gSkyG, b = (unsigned char)gSkyB;
     for (int i = 0; i < 10; i++) {
-        float a = (float)((gSpeedFxAngle_cdb20c + (float)(i * 36.0)) * 3.1415927410125732 / 180.0);
+        float a = (float)((gSpeedFxAngle_cdb20c + (float)(i * 36.0)) * PI / 180.0);
         float y = (float)(sin(a) * (float)(gSpeedFxRadius_cdb214 + hh * 0.5) + hh - h * 0.5);
         float x = (float)(cos(a) * (float)(gSpeedFxRadius_cdb214 + hw * 0.5) + hw - w * 0.5);
         DrawQuad(x, y, w, h, r, g, b, 0xb, raster);
     }
     for (int i = 0; i < 10; i++) {
-        float a = (float)(-(gSpeedFxAngle_cdb20c + (float)(i * 36.0)) * 3.1415927410125732 / 180.0);
+        float a = (float)(-(gSpeedFxAngle_cdb20c + (float)(i * 36.0)) * PI / 180.0);
         float y = (float)(sin(a) * (float)(gSpeedFxRadius_cdb214 + hh * 0.7) + hh - h * 0.5);
         float x = (float)(cos(a) * (float)(gSpeedFxRadius_cdb214 + hw * 0.7) + hw - w * 0.5);
         DrawQuad(x, y, w, h, r, g, b, 0xb, raster);
@@ -4192,8 +4193,8 @@ void StoreRealTimeShadow_747400(void* ent, float a2, float a3, float a4, float a
     n.x = -sun[0];
     n.y = -sun[1];
     n.z = -sun[2];
-    float b = (float)-((float)atan2(n.y, n.z) * 180.0 / 3.1415927410125732);
-    float a = (float)((float)atan2(n.x, n.y) * 180.0 / 3.1415927410125732);
+    float b = (float)-((float)atan2(n.y, n.z) * 180.0 / PI);
+    float a = (float)((float)atan2(n.x, n.y) * 180.0 / PI);
     char* frame = (char*)sh->SetLightAngle(a, b, 1);
     CVector ld = *(CVector*)(frame + 0x30);
     ld.Normalise();

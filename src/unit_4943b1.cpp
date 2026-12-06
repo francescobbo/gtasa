@@ -1,4 +1,5 @@
 #include "ScriptParam.h"
+#include "Maths.h"
 #include "Object.h"
 #include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -576,7 +577,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             float la = (float)sqrt(x1 * x1 + y1 * y1);
             float lb = (float)sqrt(x2 * x2 + y2 * y2);
             float a = (float)acos(dot / (lb * la));
-            gScriptParams[0].fParam = (float)(a * 180.0 / 3.1415927410125732);
+            gScriptParams[0].fParam = (float)(a * 180.0 / PI);
             StoreParameters(1);
             return 0;
         }
@@ -706,7 +707,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5d4: { // task achieve heading (ped, degrees)
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
-            float h = (float)(gScriptParams[1].fParam * 3.1415927410125732 / 180.0);
+            float h = (float)(gScriptParams[1].fParam * PI / 180.0);
             void* t = new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
             GivePedScriptedTask(ped, t, command);
             return 0;
@@ -1572,7 +1573,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         }
         case 0x604: { // get heading from vector 2d (x, y) -> degrees 0..360
             CollectParameters(2);
-            float a = (float)(GetATanOfXY(gScriptParams[0].fParam, gScriptParams[1].fParam) * 180.0 / 3.1415927410125732);
+            float a = (float)(GetATanOfXY(gScriptParams[0].fParam, gScriptParams[1].fParam) * 180.0 / PI);
             a = (float)(a - 90.0);
             while (a < 0.0f)
                 a = (float)(a + 360.0);

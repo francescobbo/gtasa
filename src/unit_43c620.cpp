@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Trailer.h"
 #include "Darkel.h"
 #include "MonsterTruck.h"
@@ -945,14 +946,14 @@ float Func_43ece0(float a0, float a1, float a2, float a3, float a4, float a5, fl
 // ramp and a sine (weight w); T below 1e-5 gives out 0.5 and 0
 // 0x43ed50
 float EasedProgress_43ed50(float t, float T, float w, float* out) {
-    if (T < 9.999999747378752e-06f) {
+    if (T < 1.0e-5f) {
         *out = 0.5f;
         return 0.0f;
     }
-    float c = cos((float)(t / T * 3.1415927410125732));
+    float c = cos((float)(t / T * PI));
     *out = 0.5 - c * 0.5;
-    float s = sin((float)(t * 6.2831854820251465 / T));
-    double k = T / 6.2831854820251465 * w * s;
+    float s = sin((float)(t * TWO_PI / T));
+    double k = T / TWO_PI * w * s;
     T = (float)(((1.0f - (w + w)) + 1.0f) * 0.5); // sic: the parameter is reused for the linear weight
     return k + T * t;
 }

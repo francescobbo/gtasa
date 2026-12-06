@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include <math.h>
 #include "RdataConsts.h"
 #include "TaskManager.h"
@@ -140,10 +141,10 @@ void CPed::Func_5fae60(float a0, int a1, char a2) {
 int CPed::GetDirectionQuadrant(float* dir) {
     float a = atan2f(-dir[0], dir[1]);
     a = a - m_fCurrentRotation;
-    a = (float)(a + 0.7853981852531433);
+    a = (float)(a + QUARTER_PI);
     while (a < 0.0f)
-        a = (float)(a + 6.2831854820251465);
-    int q = (int)(a / 1.5707963705062866);
+        a = (float)(a + TWO_PI);
+    int q = (int)(a / HALF_PI);
     if (q > 3)
         q -= ((unsigned)(q - 4) >> 2) * 4 + 4;
     return q;

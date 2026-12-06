@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Pad.h"
 #include "World.h"
 #include "StaticObjects.h"
@@ -295,7 +296,7 @@ static CMatrix* MatrixOf_44a(CPlaceable* p) {
 // tips a garage door object: at = (-sin a * up.y, sin a * up.x, cos a) with a = -f * pi/2, right = up x at
 // 0x44a8e0
 void TiltDoor_44a8e0(CPlaceable* door, float f) {
-    f = (float)(-f * 1.5707963705062866);
+    f = (float)(-f * HALF_PI);
     float s = (float)sin(f);
     f = (float)cos(f); // the original keeps cos in the parameter's slot
     float c = f;
@@ -1278,7 +1279,7 @@ void CGarage::TidyUpGarageClose() {
 // the two door objects of this garage (+0x147 the garage index) nearest its centre (2D), 0 for none
 // 0x44d210
 void CGarage::FindDoorsWithGarage(char** door1, char** door2) {
-    float best1 = 99999.8984375f, best2 = best1;
+    float best1 = 99999.9f, best2 = best1;
     *door2 = 0;
     *door1 = 0;
     char index = (char)(this - gGarages);
@@ -1327,7 +1328,7 @@ int Func_44d460(char type) {
 // the garage (index, -1 for none) whose area (7 m margin) holds the object, nearest to its centre
 // 0x44d5a0
 int FindGarageForObject_44d5a0(char* obj) {
-    float best = 99999.8984375f;
+    float best = 99999.9f;
     int found = -1;
     CGarage* gp = gGarages;
     for (unsigned i = 0; i < gNumGarages_9e3ab4; i++, gp++) {
@@ -3577,7 +3578,7 @@ void CPathFind::FindNextNodeWandering(unsigned type, float x, float y, float z, 
         res = (addr & 0xffff0000) | 0xffff;
     } else {
         char* n = nodes[addr & 0xffff] + (addr >> 16) * 0x1c;
-        float angle = (float)(heading * 0.7853981852531433); // octant -> radians
+        float angle = (float)(heading * QUARTER_PI); // octant -> radians
         float s = sin(angle);
         float c = cos(angle);
         float best = -999999.0f;
@@ -6401,9 +6402,9 @@ void CPhoneBoothList::Func_4586d0() {
                                         int obj = *piVar12;
                                         int mat = *(int*)(obj + 0x14);
                                         float* pos = (mat == 0) ? (float*)(obj + 4) : (float*)(mat + 0x30);
-                                        float ang = GetATanOfXY(local_10 - pos[0], fVar1 - pos[1]) + (float)1.5707963705062866;
-                                        if ((float)6.2831854820251465 < ang) {
-                                            ang = ang - (float)6.2831854820251465;
+                                        float ang = GetATanOfXY(local_10 - pos[0], fVar1 - pos[1]) + (float)HALF_PI;
+                                        if ((float)TWO_PI < ang) {
+                                            ang = ang - (float)TWO_PI;
                                         }
                                         *(float*)(iVar8 + 0x558) = ang;
                                         *(float*)(iVar8 + 0x55c) = ang;

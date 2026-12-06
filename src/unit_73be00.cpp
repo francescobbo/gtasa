@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Maths.h"
 #include "DataGlobals.h"
 #include "Entity.h"
 #include "Vector.h"
@@ -62,9 +63,9 @@ void AddOccluder(float x, float y, float z, float w, float l, float h, float rz,
         zeros++;
     if (zeros > 1)
         return;
-    rz = WrapAngle_73b(rz) * 0.017453292384743690f;
-    ry = WrapAngle_73b(ry) * 0.017453292384743690f;
-    rx = WrapAngle_73b(rx) * 0.017453292384743690f;
+    rz = WrapAngle_73b(rz) * (PI / 180.0f);
+    ry = WrapAngle_73b(ry) * (PI / 180.0f);
+    rx = WrapAngle_73b(rx) * (PI / 180.0f);
     COccluder* o;
     if (!interior) {
         if (gNumOccluders >= 1000)

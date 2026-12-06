@@ -1,4 +1,5 @@
 #include "ScriptParam.h"
+#include "Maths.h"
 #include "tasks/TaskComplexClasses.h"
 #include "ControllerCameraDrafts.h"
 #include "DataGlobals.h"
@@ -1113,8 +1114,8 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             CPhysical* veh = (CPhysical*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             CPhysical* obj = (CPhysical*)gObjectPool->GetAtRef(gScriptParams[1].iParam);
             float* p = &gScriptParams[0].fParam;
-            veh->AttachToEntity(obj, p[2], p[3], p[4], (float)(p[5] * 3.1415927410125732 / 180.0),
-                                (float)(p[6] * 3.1415927410125732 / 180.0), (float)(p[7] * 3.1415927410125732 / 180.0));
+            veh->AttachToEntity(obj, p[2], p[3], p[4], (float)(p[5] * PI / 180.0),
+                                (float)(p[6] * PI / 180.0), (float)(p[7] * PI / 180.0));
             return 0;
         }
         case 0x93b: { // ped (handle) flags +0x478 bit 0 = param 1 != 0
@@ -1171,7 +1172,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
                     v[0] = o->m_ExitPos[0];
                     v[1] = o->m_ExitPos[1];
                     v[2] = o->m_ExitPos[2];
-                    v[3] = (float)(o->m_ExitAngle * 3.1415927410125732 / 180.0);
+                    v[3] = (float)(o->m_ExitAngle * PI / 180.0);
                 } else
                     o->Func_440a50((CVector*)v);
                 gScriptParams[0].fParam = v[0];
@@ -3510,7 +3511,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             pos.z = gScriptParams[2].fParam;
             float h = gScriptParams[3].fParam;
             StreamingDisableTimer();
-            h = (float)(h * 3.1415927410125732 / 180.0);
+            h = (float)(h * PI / 180.0);
             Func_56be00(&pos, h);
             LoadScene_40fd60(&pos.x);
             StreamingEnableTimer();
@@ -3611,7 +3612,7 @@ static inline CVector* EntityPos_b3(char* e) {                                  
 static inline int ModelParam_b3(int m) { return m < 0 ? gUsedObjects_b3[-m].nModelIndex : m; }
 static inline float GroundZ_b3(float x, float y, float z) { return z <= -100.0 ? FindGroundZFor2DCoord(x, y) : z; }
 static inline float HeadingDeg_b3(float rad) { // radians to 0..360 degrees
-    float d = (float)(rad * 180.0 / 3.1415927410125732);
+    float d = (float)(rad * 180.0 / PI);
     if (d < 0.0f)
         d = (float)(d + 360.0);
     if (360.0f < d)
@@ -3623,7 +3624,7 @@ static inline float HeadingRad_b3(float d) { // 0..360 degrees to radians
         d = (float)(d + 360.0);
     if (360.0f < d)
         d = (float)(d - 360.0);
-    return (float)(d * 3.1415927410125732 / 180.0);
+    return (float)(d * PI / 180.0);
 }
 extern char gFadeInAfterMission; // 0xabb8f7
 // declarations for the commands written from the full linear decode (suffix _la)
@@ -3905,7 +3906,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
                 a -= 360.0;
             if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
                 return 0;
-            float r = (float)(a * 3.1415927410125732 / 180.0);
+            float r = (float)(a * PI / 180.0);
             ped->m_fCurrentRotation = r;
             ped->m_fAimingRotation = r;
             ((CPed*)ped)->SetHeading(r);
@@ -5811,7 +5812,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
         case 0x2f6:
         case 0x2f7: { // sin / cos of degrees
             CollectParameters(1);
-            float a = (float)(gScriptParams[0].fParam * 3.1415927410125732 / 180.0);
+            float a = (float)(gScriptParams[0].fParam * PI / 180.0);
             gScriptParams[0].fParam = (float)(command == 0x2f6 ? sin(a) : cos(a));
             StoreParameters(1);
             return 0;
@@ -5941,7 +5942,7 @@ void DrawScriptSpheres() {
     for (unsigned off = 0; off < 16 * 0x18; off += 0x18) {
         if (SphereAt_486570(off)->m_bUsed)
             PlaceMarkerSet(SphereAt_486570(off)->m_nId, 1, &SphereAt_486570(off)->m_vCoords.x,
-                           SphereAt_486570(off)->m_fRadius, 0xff, 0, 0, 0xe4, 0x800, 0.10000000149011612f, 0);
+                           SphereAt_486570(off)->m_fRadius, 0xff, 0, 0, 0xe4, 0x800, 0.1f, 0);
     }
 }
 
@@ -6424,7 +6425,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
         case 0x34d: { // rotate object (object, target heading, step, collision check): true once at the target
             CollectParameters(4);
             CEntity* obj = (CEntity*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
-            float h = (float)(obj->GetHeading() * 180.0 / 3.1415927410125732);
+            float h = (float)(obj->GetHeading() * 180.0 / PI);
             if (h < 0.0f)
                 h = (float)(h + 360.0);
             float target = gScriptParams[1].fParam, step = gScriptParams[2].fParam;
@@ -6445,7 +6446,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
                 nh = step > ccw ? target : h - step;
             if (gScriptParams[3].iParam)
                 gta_missing_at(0x4872ab, "rotate object: collision check");
-            obj->SetHeading((float)(nh * 3.1415927410125732 / 180.0));
+            obj->SetHeading((float)(nh * PI / 180.0));
             obj->UpdateRW();
             obj->UpdateRwFrame();
             UpdateCompareFlag(nh == target);
@@ -6969,9 +6970,9 @@ char CRunningScript::ProcessCommands900To999(int command) {
             float* p = EntityPos_900(((char*)v));
             float dx = p[0] - gScriptParams[1].fParam;
             float dy = p[1] - gScriptParams[2].fParam;
-            float h = GetATanOfXY(dx, dy) + 1.5707963705062866;
-            if (h > 6.2831854820251465)
-                h -= 6.2831854820251465;
+            float h = GetATanOfXY(dx, dy) + HALF_PI;
+            if (h > TWO_PI)
+                h -= TWO_PI;
             ((CPlaceable*)((char*)v))->SetHeading(h);
             return 0;
         }
@@ -7137,7 +7138,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
             pos.y = y;
             pos.z = h + z;
             ((CPlaceable*)v)->SetPosnV(&pos);
-            ((CPlaceable*)v)->SetHeading((float)(gScriptParams[3].fParam * 3.1415927410125732 / 180.0));
+            ((CPlaceable*)v)->SetHeading((float)(gScriptParams[3].fParam * PI / 180.0));
             ClearSpaceForMissionEntity_48bfe0(&pos, (CEntity*)v);
             ((CVehicle*)v)->m_vehicleFlagBytes[0] &= 0xf7;
             ((CVehicle*)v)->m_vehicleFlagBytes[3] |= 2;
@@ -8220,8 +8221,8 @@ void CRunningScript::CharInAngledAreaCheckCommand(int command) {
         w = f[5];
         marker = f[6];
     }
-    float tau = 6.2831854820251465f;
-    float a = (float)(GetRadianAngleBetweenPoints_54cae0(x1, y1, x2, y2) + 1.5707963705062866);
+    float tau = TWO_PI;
+    float a = (float)(GetRadianAngleBetweenPoints_54cae0(x1, y1, x2, y2) + HALF_PI);
     while (a < 0.0f)
         a = a + tau;
     while (tau < a)
@@ -8326,11 +8327,11 @@ void CRunningScript::Func_48df60(int command) {
         w = f[4];
         marker = gScriptParams[5].iParam;
     }
-    float a = (float)(GetRadianAngleBetweenPoints_54cae0(x1, y1, x2, y2) + 1.5707963705062866);
+    float a = (float)(GetRadianAngleBetweenPoints_54cae0(x1, y1, x2, y2) + HALF_PI);
     while (a < 0.0f)
-        a = (float)(a + 6.2831854820251465);
-    while (a > 6.2831854820251465)
-        a = (float)(a - 6.2831854820251465);
+        a = (float)(a + TWO_PI);
+    while (a > TWO_PI)
+        a = (float)(a - TWO_PI);
     double sw = (float)sin(a) * w;
     float cw = -(float)cos(a) * w;
     float x3 = (float)(sw + x2), y3 = y2 + cw;
@@ -9425,9 +9426,9 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
             CollectParameters(4);
             CEntity* obj = (CEntity*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
             WorldRemove(obj);
-            float z = (float)(gScriptParams[3].fParam * 3.1415927410125732 / 180.0);
-            float y = (float)(gScriptParams[2].fParam * 3.1415927410125732 / 180.0);
-            float x = (float)(gScriptParams[1].fParam * 3.1415927410125732 / 180.0);
+            float z = (float)(gScriptParams[3].fParam * PI / 180.0);
+            float y = (float)(gScriptParams[2].fParam * PI / 180.0);
+            float x = (float)(gScriptParams[1].fParam * PI / 180.0);
             obj->SetOrientation(x, y, z);
             obj->UpdateRW();
             obj->UpdateRwFrame();
@@ -9857,11 +9858,11 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
             CollectParameters(2);
             CAutomobile* veh = (CAutomobile*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             float a = (float)(gScriptParams[1].fParam + 90.0);
-            float v = (float)((double)a * 3.1415927410125732 / 180.0);
+            float v = (float)((double)a * PI / 180.0);
             while (v < 0.0)
-                v = (float)(v + 6.2831854820251465);
-            while (v > 6.2831854820251465)
-                v = (float)(v - 6.2831854820251465);
+                v = (float)(v + TWO_PI);
+            while (v > TWO_PI)
+                v = (float)(v - TWO_PI);
             veh->SetHeliOrientation(v);
             return 0;
         }
@@ -10931,11 +10932,11 @@ void RwIm2DRenderLine(void* verts, int count, int a, int b); // 0x761d30
 
 // 0x47d5a0
 bool Func_47d5a0(float* pos, float x1, float y1, float x2, float y2, float width) {
-    float a = (float)(GetRadianAngleBetweenPoints_54cae0(x1, y1, x2, y2) + 1.5707963705062866);
+    float a = (float)(GetRadianAngleBetweenPoints_54cae0(x1, y1, x2, y2) + HALF_PI);
     while (a < 0.0f)
-        a = (float)(a + 6.2831854820251465);
-    while (a > 6.2831854820251465)
-        a = (float)(a - 6.2831854820251465);
+        a = (float)(a + TWO_PI);
+    while (a > TWO_PI)
+        a = (float)(a - TWO_PI);
     double sw = (float)sin(a) * width;
     double cw = -(float)cos(a) * width;
     float x4 = x1 + sw;
@@ -11023,8 +11024,8 @@ void ScriptDebugCircle2D(float x, float y, float rx, float ry, unsigned int colo
 
     unsigned int verts[14];
     for (int i = 0; i < 16; i++) {
-        float a0 = (float)((double)i * 0.39269908169872414);
-        float a1 = (float)((double)(i + 1) * 0.39269908169872414);
+        float a0 = (float)((double)i * (M_PI / 8));
+        float a1 = (float)((double)(i + 1) * (M_PI / 8));
         *(float*)&verts[0] = (float)sin(a0) * rx + x;
         *(float*)&verts[1] = (float)cos(a0) * ry + y;
         *(float*)&verts[7] = (float)sin(a1) * rx + x;
@@ -11157,11 +11158,11 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(int command) {
         width = gScriptParams[5].fParam;
         marker = gScriptParams[6].fParam;
     }
-    float a = (float)(GetRadianAngleBetweenPoints_54cae0(x1, y1, x2, y2) + 1.5707963705062866);
+    float a = (float)(GetRadianAngleBetweenPoints_54cae0(x1, y1, x2, y2) + HALF_PI);
     while (a < 0.0f)
-        a = (float)(a + 6.2831854820251465);
-    while (a > 6.2831854820251465)
-        a = (float)(a - 6.2831854820251465);
+        a = (float)(a + TWO_PI);
+    while (a > TWO_PI)
+        a = (float)(a - TWO_PI);
     float sw = (float)sin(a) * width;
     float cw = -(float)cos(a) * width;
     float x3 = x2 + sw, y3 = y2 + cw;

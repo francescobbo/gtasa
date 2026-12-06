@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Pad.h"
 #include "MouseState.h"
 #include "RGBAEmptyDtor.h"
@@ -377,7 +378,7 @@ void DrawBlipMarkers() {
                 pos.x = q->x;
                 pos.y = q->y;
                 pos.z = (float)(q->z + 2.700000047683716);
-                size = 1.2000000476837158f;
+                size = 1.2f;
                 break;
             }
             case 3:
@@ -403,7 +404,7 @@ void DrawBlipMarkers() {
                 else
                     h = (float)(0.800000011920929 + h + 0.800000011920929);
                 pos.z = h + pos.z;
-                size = 0.800000011920929f;
+                size = 0.8f;
                 break;
             }
             case 5: {
@@ -780,7 +781,7 @@ void DrawRadarMask_5a29a0() {
     for (int i = 0; i < 4; ++i) {
         Func_5a0620(&screen[0].x, &corners[i].x);
         for (int j = 0; j < 7; ++j) {
-            float angle = (float)(j * (double)1.5707963705062866f / 6.0);
+            float angle = (float)(j * (double)HALF_PI / 6.0);
             RadarPoint point = {cosf(angle) * corners[i].x, sinf(angle) * corners[i].y};
             Func_5a0620(&screen[j + 1].x, &point.x);
         }
@@ -905,10 +906,10 @@ void Func_5a1ac0(CSprite2d* sprite, float x, float y, float angle, int w, int h,
         y = (float)(gScreenH / 448.0 * y);
         Func_5a04b0(&x, &y);
     }
-    angle = (float)(angle - (double)0.7853981852531433f);
+    angle = (float)(angle - (double)QUARTER_PI);
     RadarPoint points[4];
     for (int i = 0; i < 4; ++i) {
-        float theta = (float)(i * (double)1.5707963705062866f + angle);
+        float theta = (float)(i * (double)HALF_PI + angle);
         points[i].x = x + (float)(unsigned)w * sinf(theta);
         points[i].y = y + (float)(unsigned)h * cosf(theta);
     }
@@ -1383,9 +1384,9 @@ void Func_5a1bf0(float x, float y) {
         gMapPlayerBlink_94337c = 1;
     }
     {
-        float angle = (float)(Func_561100(0) + 3.1415927410125732);
+        float angle = (float)(Func_561100(0) + PI);
         CRGBA white(0xff, 0xff, 0xff, 0xff);
-        float a = (float)(angle + 1.5707963705062866);
+        float a = (float)(angle + HALF_PI);
         int h = (int)(gScreenH / 448.0 * 25.0);
         int w = (int)(gScreenW / 640.0 * 25.0);
         double py = y;
@@ -1489,7 +1490,7 @@ void Func_5a44b0(int index, char pass) {
             position = blip->m_vPosition;
             RadarPoint world = {position.x, position.y};
             Func_5a06c0(&radar.x, &world.x);
-            float angle = (float)(rw[2] * 3.1415927410125732 / 180.0);
+            float angle = (float)(rw[2] * PI / 180.0);
             double step = dist;
             position.x = (float)(cosf(angle) * step + position.x);
             double y = position.y;
@@ -1566,8 +1567,8 @@ void Func_5a44b0(int index, char pass) {
         } else {
             CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
             float angle = gCamera.m_cams[gActiveCam].GetMode() == 1
-                              ? (float)(heading + 3.1415927410125732)
-                              : (float)(heading - (g_c36490_5a5 + 3.1415927410125732));
+                              ? (float)(heading + PI)
+                              : (float)(heading - (g_c36490_5a5 + PI));
             Func_5a1ac0(&g_c383b8[2], screen.x, screen.y, angle, (int)(gScreenW / 640.0 * 8.0),
                         (int)(gScreenH / 448.0 * 8.0), c);
             return;
@@ -1614,7 +1615,7 @@ void Func_5a44b0(int index, char pass) {
             float heading = gRadarRunways_5a5[rr][2];
             if (rr != 1)
                 heading = (float)(heading - 90.0);
-            Func_5a1ac0(&g_c383b8[57], screen.x, screen.y, (float)(heading * 3.1415927410125732 / 180.0),
+            Func_5a1ac0(&g_c383b8[57], screen.x, screen.y, (float)(heading * PI / 180.0),
                         (int)(gScreenW / 640.0 * 16.0), (int)(gScreenH / 448.0 * 16.0),
                         CRGBA(0xff, 0xff, 0xff, 0xff));
             if (!g_c33991)
@@ -1629,7 +1630,7 @@ void Func_5a44b0(int index, char pass) {
             if (gRunwayApproachHidden_5a4)
                 return;
             Func_5a1ac0(&g_c383b8[57], screen.x, screen.y,
-                        (float)(-g_c36490_5a5 - (gRadarRunways_5a5[rr][2] - 90.0) * 3.1415927410125732 / 180.0),
+                        (float)(-g_c36490_5a5 - (gRadarRunways_5a5[rr][2] - 90.0) * PI / 180.0),
                         (int)(gScreenW / 640.0 * 16.0), (int)(gScreenH / 448.0 * 16.0),
                         CRGBA(0xff, 0xff, 0xff, 0xff));
         }
@@ -1904,8 +1905,8 @@ void Func_5a59f0() {
                              ? CRGBA(0x32, 0x32, 0x50, 0xff)
                              : CRGBA(0xff, 0xff, 0xff, 0xff);
         int sz = (int)(gScreenW / 640.0 * 8.0);
-        float a = gCamera.m_cams[gActiveCam].GetMode() == 1 ? (float)(h + 3.1415927410125732)
-                                                             : (float)(h - (g_c36490_5a5 + 3.1415927410125732));
+        float a = gCamera.m_cams[gActiveCam].GetMode() == 1 ? (float)(h + PI)
+                                                             : (float)(h - (g_c36490_5a5 + PI));
         Func_5a1ac0(&g_c383b8[2], scr[0], scr[1], a, sz, sz, c);
     }
 }

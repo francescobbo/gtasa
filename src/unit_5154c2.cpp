@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Maths.h"
 #include "Common.h"
 #include "DataGlobals.h"
 #include "Camera.h"
@@ -82,10 +83,10 @@ extern float gTimeStep;                                                      // 
 void Func_516050(float target, float* cur, float* speed, float accel, float damp, bool isAngle) {
     float delta = target - *cur;
     if (isAngle) {
-        while (delta >= 3.1415927f)
-            delta -= 2 * 3.1415927f;
-        while (delta < -3.1415927f)
-            delta += 2 * 3.1415927f;
+        while (delta >= PI)
+            delta -= 2 * PI;
+        while (delta < -PI)
+            delta += 2 * PI;
     }
     float targetSpeed = delta * accel;
     float d = targetSpeed - *speed;
@@ -109,19 +110,19 @@ void Func_516050(float target, float* cur, float* speed, float accel, float damp
 // *a back into [-pi, pi)
 // 0x516190
 void Func_516190(float* a) {
-    while (*a >= 3.1415927f)
-        *a -= 2 * 3.1415927f;
-    while (*a < -3.1415927f)
-        *a += 2 * 3.1415927f;
+    while (*a >= PI)
+        *a -= 2 * PI;
+    while (*a < -PI)
+        *a += 2 * PI;
 }
 
 // the angle +0xbc back into [-pi, pi]
 // 0x516200
 void CCam::Func_516200() {
-    if (m_fHorizontalAngle > 3.1415927f)
-        m_fHorizontalAngle -= 2 * 3.1415927f;
-    else if (m_fHorizontalAngle < -3.1415927f)
-        m_fHorizontalAngle += 2 * 3.1415927f;
+    if (m_fHorizontalAngle > PI)
+        m_fHorizontalAngle -= 2 * PI;
+    else if (m_fHorizontalAngle < -PI)
+        m_fHorizontalAngle += 2 * PI;
 }
 
 // up (+0x1b4) = z, front (+0x190) normalised (nudged off the vertical), up re-derived from
@@ -266,7 +267,7 @@ void CCamera::Func_516990() {
     this->field_cf4[0].ModelID = 0x1f5;
     this->field_cf4[0].Dist = 1.0f;
     this->field_cf4[0].Alt = 1.0f;
-    this->field_cf4[0].Angle = 0.17899699509143829f;
+    this->field_cf4[0].Angle = 0.178997f;
     this->field_d44 = 1;
 }
 
@@ -488,7 +489,7 @@ void CIdleCam::Func_516850(CEntity* target) {
 float GetATanOfXY(float x, float y); // 0x54cbd0 (the angle of (x, y))
 // 0x516920
 void __stdcall Func_516920(CVector* v, float* elevation, float* heading) {
-    *heading = (float)(GetATanOfXY(v->x, v->y) + 3.1415927410125732);
+    *heading = (float)(GetATanOfXY(v->x, v->y) + PI);
     float xy = v->y * v->y + v->x * v->x;
     *elevation = GetATanOfXY(v->z, (float)sqrt(xy));
 }
@@ -519,15 +520,15 @@ bool CCam::Func_516af0(CVector* pos, float heading) {
     float sx = ph->m_moveSpeed[0], sy = ph->m_moveSpeed[1];
     float sp = sy * sy + sx * sx + 0.0f * 0.0f;
     if (sp > 0.0036)
-        heading = (float)(atan2(-sx, sy) - 1.5707963705062866);
+        heading = (float)(atan2(-sx, sy) - HALF_PI);
     float dx = m_vecSource.x - pos->x, dy = m_vecSource.y - pos->y;
     float dist = (float)sqrt(dy * dy + dx * dx);
     float* h = &m_fHorizontalAngle;
     float diff = heading - *h;
-    while (diff > 3.1415927410125732)
-        diff = (float)(diff - 6.2831854820251465);
-    while (diff < -3.1415927410125732)
-        diff = (float)(diff + 6.2831854820251465);
+    while (diff > PI)
+        diff = (float)(diff - TWO_PI);
+    while (diff < -PI)
+        diff = (float)(diff + TWO_PI);
     if (fabs(diff) > 0.34906578f && forward && !g_bfc4a0)
         m_bFixingBeta = 1;
     char look;
@@ -548,7 +549,7 @@ bool CCam::Func_516af0(CVector* pos, float heading) {
         if (g_bfc462 == 1 && (char*)gCamera.m_cams + g_bfc4a1 * 0x238 == (char*)this)
             *h = heading;
         if (g_bfc463 == 1 && (char*)gCamera.m_cams + g_bfc4a1 * 0x238 == (char*)this)
-            *h = (float)(heading + 3.1415927410125732);
+            *h = (float)(heading + PI);
         if (g_bfc47f && (char*)gCamera.m_cams + g_bfc4a1 * 0x238 == (char*)this)
             *h = m_fTransitionBeta;
         float ox = -(float)cos(*h) * dist;
@@ -556,11 +557,11 @@ bool CCam::Func_516af0(CVector* pos, float heading) {
         m_vecSource.x = pos->x - ox;
         m_vecSource.y = pos->y - oy;
         diff = heading - *h;
-        while (diff > 3.1415927410125732)
-            diff = (float)(diff - 6.2831854820251465);
-        while (diff < -3.1415927410125732)
-            diff = (float)(diff + 6.2831854820251465);
-        if (fabs(diff) < 0.034906585f)
+        while (diff > PI)
+            diff = (float)(diff - TWO_PI);
+        while (diff < -PI)
+            diff = (float)(diff + TWO_PI);
+        if (fabs(diff) < (PI * 2.0f / 180.0f))
             m_bFixingBeta = 0;
     }
     g_bfc462 = 0;

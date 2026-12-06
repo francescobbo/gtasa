@@ -339,7 +339,7 @@ void CTaskInteriorBeInHouse::Func_6a03e0(void* ped, void* ppPed) {
     int* slot = &field_10;
     InteriorGroup_c* obj = (InteriorGroup_c*)(intptr_t)field_c;
     *gate = 0;
-    float t = (float)(rand() & 0xffff) * 3.0517578125e-05f;
+    float t = (float)(rand() & 0xffff) * 3.0517578e-5f;
     int roll = (int)((double)t * 100.0);
     if (roll < lo) {
         int k = ((rand() & 0xffff) < 0x3fff) ? 3 : 4;
@@ -353,7 +353,7 @@ void CTaskInteriorBeInHouse::Func_6a03e0(void* ped, void* ppPed) {
     }
     if (*gate == 0 && roll < upper) {
         obj->FindInteriorInfo(5, gate, slot);
-        float r = (float)(rand() & 0xffff) * 3.0517578125e-05f;
+        float r = (float)(rand() & 0xffff) * 3.0517578e-5f;
         *(int*)ppPed = 5000 - (int)((double)r * -25000.0);
     }
     if (*gate == 0) {

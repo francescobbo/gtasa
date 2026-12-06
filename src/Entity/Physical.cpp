@@ -1,4 +1,5 @@
 #include "PlayerInfo.h"
+#include "Maths.h"
 #include "Common.h"
 #include <stdlib.h>
 #include "DataGlobals.h"
@@ -1903,10 +1904,10 @@ attached:
             float h1 = to->m_matrix ? atan2(-to->m_matrix->up.x, to->m_matrix->up.y) : to->m_placement.heading;
             float h0 = m_matrix ? atan2(-m_matrix->up.x, m_matrix->up.y) : m_placement.heading;
             float dh = h1 - h0;
-            if (dh > 3.1415927f)
-                dh -= 6.2831855f;
-            else if (dh < -3.1415927f)
-                dh += 6.2831855f;
+            if (dh > PI)
+                dh -= TWO_PI;
+            else if (dh < -PI)
+                dh += TWO_PI;
             if (dh > g_9400b4_558)
                 dh = g_9400b4_558;
             else if (dh < -g_9400b4_558)
@@ -2086,10 +2087,10 @@ void CPhysical::ApplySpeed() {
     } else if ((f & 0x20) && m_type == 4 && ((CObject*)this)->m_restHeading > -1000.0) {
         float rest = ((CObject*)this)->m_restHeading;
         float h = GetHeading();
-        if (h > rest + 3.1415927f)
-            h -= 2 * 3.1415927f;
-        else if (h < rest - 3.1415927f)
-            h += 2 * 3.1415927f;
+        if (h > rest + PI)
+            h -= 2 * PI;
+        else if (h < rest - PI)
+            h += 2 * PI;
         float t = -1000.0f;
         if (m_turnSpeed[2] > 0.0f && gTimeStep * m_turnSpeed[2] + h > g_9400bc_558 + rest)
             t = (g_9400bc_558 + rest - h) / m_turnSpeed[2];
@@ -2107,10 +2108,10 @@ void CPhysical::ApplySpeed() {
         Func_552fc0(step);
         if (((CObject*)this)->m_objectFlags & 0x4000) {
             float h2 = GetHeading();
-            if (rest > h2 + 3.1415927f)
-                h2 += 2 * 3.1415927f;
-            else if (rest < h2 - 3.1415927f)
-                h2 -= 2 * 3.1415927f;
+            if (rest > h2 + PI)
+                h2 += 2 * PI;
+            else if (rest < h2 - PI)
+                h2 -= 2 * PI;
             float d1 = h - rest, d2 = h2 - rest;
             if (fabs(d1) < 0.001f)
                 d1 = 0.0f;

@@ -1,5 +1,6 @@
 #define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store)
 #include "PosWithFixedPoint.h"
+#include "Maths.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
@@ -2461,7 +2462,7 @@ void CVehicle::UpdateComponentTilt(void* frame, float heightA, float heightB, CV
     float xAngle = -atan2f(z, y);
     float yAngle = atan2f(heightDifference, fabsf(anchor.x) * 2.0f); // sic: the original doubles |anchor.x|
     if (flip)
-        xAngle = (float)(xAngle + (double)3.1415927410125732f);
+        xAngle = (float)(xAngle + (double)PI);
 
     matrix.SetRotateX(xAngle);
     matrix.Func_5b14e0(yAngle);
@@ -3545,9 +3546,9 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
         float& opening = ((CAutomobile*)((char*)v))->m_fPropRotate; // model 0x1dd is a car (gta-reversed does the same in CVehicle::DoVehicleLights)
         if ((flags & 0x40) || force || ((CVehicle*)this)->HasActiveAlarm()) {
             opening = (float)(opening + gTimeStep * (double)0.01f);
-            if (opening > (double)0.69813174f)
-                opening = 0.69813174f;
-            if (opening < 0.69813174f)
+            if (opening > (double)(PI * 2.0f / 9.0f))
+                opening = (PI * 2.0f / 9.0f);
+            if (opening < (PI * 2.0f / 9.0f))
                 return;
         } else if (opening > 0.0f) {
             opening = (float)(opening - gTimeStep * (double)0.01f);

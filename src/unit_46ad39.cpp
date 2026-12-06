@@ -1497,8 +1497,8 @@ loaded:
     }
     for (tScriptText* e = gScriptText; e < gScriptText + 0x66; e++) {
         char* s = (char*)e + 0xa;
-        *(float*)(s - 0xa) = 0.47999998927116394f;
-        *(float*)(s - 6) = 1.1200000047683716f;
+        *(float*)(s - 0xa) = 0.48f;
+        *(float*)(s - 6) = 1.12f;
         SetColour_46d(s - 2, 0xe1, 0xe1, 0xe1, 0xff);
         float w = (float)gScreenW;
         *(float*)(s + 6) = w;
@@ -1996,8 +1996,8 @@ void ProcessScripts() {
     if (M_(0xabbe3a)) {
         for (tScriptText* e = gScriptText; e < gScriptText + 0x66; e++) {
             char* s = (char*)e + 0xa;
-            *(float*)(s - 0xa) = 0.47999998927116394f;
-            *(float*)(s - 6) = 1.1200000047683716f;
+            *(float*)(s - 0xa) = 0.48f;
+            *(float*)(s - 6) = 1.12f;
             SetColour_46d(s - 2, 0xe1, 0xe1, 0xe1, 0xff);
             *(float*)(s + 6) = 182.0f;
             *(float*)(s + 0xa) = 640.0f;

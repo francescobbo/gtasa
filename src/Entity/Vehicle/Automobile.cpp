@@ -2,6 +2,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #define CEVENT_VEHDMGCOLL_INLINE // 0x6d5600 inlines the Collision event ctor/dtor
 #include "Common.h"
+#include "Maths.h"
 #include "Automobile.h"
 #include "rw_min.h"
 #include "Darkel.h"
@@ -568,7 +569,7 @@ void CAutomobile::NitrousControl(int a0) {
             goto killFx;
         {
             signed char c = this->m_nNitroBoosts;
-            this->m_fTireTemperature = -9.999999974752427e-07f;
+            this->m_fTireTemperature = -1.0e-6f;
             if (c < 0x65)
                 this->m_nNitroBoosts = c - 1;
         }
@@ -576,7 +577,7 @@ void CAutomobile::NitrousControl(int a0) {
         float v = this->m_fTireTemperature - gTimeStep * 0.0010000000474974513;
         this->m_fTireTemperature = v;
         if (v < -1.0f) {
-            this->m_fTireTemperature = 9.999999974752427e-07f;
+            this->m_fTireTemperature = 1.0e-6f;
             if (!this->m_nNitroBoosts) {
                 this->m_nHandlingFlags &= 0xfff7ffff;
                 ((CVehicle*)this)->RemoveUpgrade(0xf);
@@ -1819,7 +1820,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     component->m_airResistance = 0.97f;
     component->m_objectType = 3;
     component->m_elasticity = 0.1f;
-    component->m_buoyancyConstant = 0.1066666767001152f;
+    component->m_buoyancyConstant = 0.10666668f;
     component->SetIsStatic(0);
     component->m_objectFlags = (component->m_objectFlags & ~1u) | 0x80;
     component->m_nCarColor[0] = this->m_nPrimaryColor;
@@ -2237,7 +2238,7 @@ steered:
     if (steer == 0.0f || (a1 & 2)) {
         if (side < 0.0f) {
         pi:
-            steer = 3.1415927f;
+            steer = PI;
         } else {
         zero:
             steer = 0.0f;
@@ -2245,7 +2246,7 @@ steered:
     } else if (side < 0.0f) {
         if (rear ? steer > 0.0f : steer < 0.0f)
             steer = steer * 0.6000000238418579;
-        steer = steer + 3.1415927410125732;
+        steer = steer + PI;
     } else if (rear ? steer < 0.0f : steer > 0.0f) {
         steer = steer * 0.6000000238418579;
     }
@@ -2266,10 +2267,10 @@ steered:
         size = g_94a500 / *(float*)(mi + 0x40);
         pos.z = (g_94a500 - *(float*)(mi + 0x44)) * g_94a4fc + pos.z;
         if (side < 0.0f)
-            steer = steer - 3.1415927410125732;
+            steer = steer - PI;
         steer = steer * 0.5;
         if (side < 0.0f)
-            steer = steer + 3.1415927410125732;
+            steer = steer + PI;
     } else if (id == 0x201 && node == 5) {
         steer = 0.0f;
     }
@@ -2320,7 +2321,7 @@ steered:
     } else if ((gCheat_9e0c7a || m_modelIndex == 0x21b) && AF(float, 0x7e4 + w * 4) < 1.0f && !(this->m_vehicleFlagBytes[3] & 0x40)) {
         // wheels on water: tilted flat, with a splash
         if (!(a1 & 4))
-            m.Func_5b14e0(side * -1.5707963705062866);
+            m.Func_5b14e0(side * -HALF_PI);
         if (!(a1 & 8)) {
             CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.2f, 0.5f, 0.0f, 0.05f);
             CVector cp = AF(CVector, 0x724 + w * 0x2c);
@@ -2795,10 +2796,10 @@ void CAutomobile::PreRender() {
         case 0x20c:
             if ((this->m_typeStatus & 0xf8) == 0x28)
                 break;
-            veh->Func_715b80(this->m_aCarNodes[20], 0, -0.1745329350233078f, true);
+            veh->Func_715b80(this->m_aCarNodes[20], 0, -(PI / 18.0f), true);
             this->m_fPropRotate = ((float)this->m_wMiscComponentAngle / (float)g_94a404 + 0.5) * 0.019999999552965164 * gTimeStep + this->m_fPropRotate;
             veh->Func_715b80(m_aCarNodes[21], 1, this->m_fPropRotate, true);
-            veh->Func_715b80(m_aCarNodes[21], 0, -0.1745329350233078f, false);
+            veh->Func_715b80(m_aCarNodes[21], 0, -(PI / 18.0f), false);
             break;
         case 0x1bb:
             veh->Func_715b80(this->m_aCarNodes[20], 0, (float)this->m_wMiscComponentAngle * -9.999999747378752e-05, true);
@@ -2849,8 +2850,8 @@ void CAutomobile::PreRender() {
             }
             break;
         case 0x214: {
-            if (this->m_fPropRotate > 6.2831854820251465)
-                this->m_fPropRotate = (float)(this->m_fPropRotate - 6.2831854820251465);
+            if (this->m_fPropRotate > TWO_PI)
+                this->m_fPropRotate = (float)(this->m_fPropRotate - TWO_PI);
             CMatrixLink* cm = m_matrix;
             float fs = cm->up.y * m_moveSpeed[1] + cm->up.x * m_moveSpeed[0] + cm->up.z * m_moveSpeed[2];
             float w = fs > 0.10000000149011612 ? 0.1f : fs;
@@ -2868,7 +2869,7 @@ void CAutomobile::PreRender() {
             float pitch = -(float)atan2(h, y);
             float qx = fabs(q.x);
             float roll = (float)atan2(d, qx + qx);
-            veh->Func_715b80(this->m_aCarNodes[20], 0, (float)(pitch + 3.1415927410125732), true);
+            veh->Func_715b80(this->m_aCarNodes[20], 0, (float)(pitch + PI), true);
             veh->Func_715b80(this->m_aCarNodes[20], 1, roll, false);
             float s = 0.0f;
             cm = m_matrix;
@@ -3425,7 +3426,7 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     if (mf & 8) this->m_vehicleFlagBytes[1] |= 4;
     if (mf & 2) this->m_vehicleFlagBytes[1] |= 2;
     if (mf & 4) this->m_vehicleFlagBytes[1] |= 8;
-    const float A = -1.2566371f, B = 1.2566371f, C = -1.5707964f, D = 1.5707964f;
+    const float A = -(PI * 2.0f / 5.0f), B = (PI * 2.0f / 5.0f), C = -HALF_PI, D = HALF_PI;
     const float E = -0.94247788f, F = 0.94247788f;
     this->m_doors[2].m_axis = 2;
     bool wide = (this->m_vehicleFlagBytes[1] & 2) != 0;
@@ -3518,12 +3519,12 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
             v = 0.01f;
         m_swingingChassis.m_axis = 2;
         this->m_swingingChassis.m_dirn = 0xc4;
-        m_swingingChassis.m_openAngle = (float)(v * 3.1415927410125732);
-        m_swingingChassis.m_closedAngle = (float)(-v * 3.1415927410125732);
+        m_swingingChassis.m_openAngle = (float)(v * PI);
+        m_swingingChassis.m_closedAngle = (float)(-v * PI);
     } else if (this->m_modelIndex == 0x220) {
-        m_swingingChassis.m_openAngle = 0.31415927f;
+        m_swingingChassis.m_openAngle = (PI / 10.0f);
         (*(int*)&this->m_swingingChassis.m_dirn) = 0x1020184; // int store over m_dirn, m_axis and m_doorState
-        m_swingingChassis.m_closedAngle = -0.31415927f;
+        m_swingingChassis.m_closedAngle = -(PI / 10.0f);
     }
     for (int o = 0x8b4; o <= 0x8c8; o += 4)
         AF(float, o) = 0.0f;
@@ -3969,7 +3970,7 @@ void CAutomobile::ProcessControl() {
                 q = q / (fwdSpeed * fwdSpeed);
                 factor = (1.0 < q) ? 1.0f : q;
                 float a = asin(factor);
-                factor = a / (m_pHandling->m_fSteeringLock * 3.1415927410125732 / 180.0);
+                factor = a / (m_pHandling->m_fSteeringLock * PI / 180.0);
                 if ((m_steerAngle < 0.0f && sideSpeed > (double)0.05f) || (m_steerAngle > 0.0f && sideSpeed < (double)-0.05f) || (m_vehicleFlagBytes[0] & 0x20))
                     factor = 1.0f;
                 if (1.0 < factor)
@@ -5825,7 +5826,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
 
     float st = this->m_fRawSteerAngle;
     d6c_ca82a8 = (st > 0.0f) ? (st * st) : (-st * st);
-    float steerAngle = ((this->m_pHandling->m_fSteeringLock * (float)3.1415927410125732) / (float)180.0) * d6c_ca82a8;
+    float steerAngle = ((this->m_pHandling->m_fSteeringLock * (float)PI) / (float)180.0) * d6c_ca82a8;
     this->m_steerAngle = steerAngle;
     if ((this->m_pHandling->m_nHandlingFlags & 0x40) != 0) {
         if ((this->m_vehicleFlagBytes[0] & 0x20) == 0) {
@@ -6040,7 +6041,7 @@ void CAutomobile::TankControl() {
         (void)yaw;
         float horiz = d6c_406ec0(localFwd.x, localFwd.y);
         float pitch = (float)atan2((double)localFwd.z, (double)horiz);
-        float targetPitch = pitch + (float)0.2617993950843811;
+        float targetPitch = pitch + (float)(PI / 12.0f);
         float dy = 0.0f - this->m_fDoomVerticalRotation;
         float stepY = (float)0.014999999664723873 * gTimeStep;
         if (dy > stepY) {
@@ -6066,15 +6067,15 @@ void CAutomobile::TankControl() {
         this->m_fDoomHorizontalRotation += gTimeStep * (float)0.004999999888241291 * (float)(int)ud * (float)0.0078125;
     }
 
-    if (this->m_fDoomVerticalRotation < (float)-3.1415927410125732) {
-        this->m_fDoomVerticalRotation += (float)6.2831854820251465;
-    } else if (this->m_fDoomVerticalRotation > (float)3.1415927410125732) {
-        this->m_fDoomVerticalRotation -= (float)6.2831854820251465;
+    if (this->m_fDoomVerticalRotation < (float)-PI) {
+        this->m_fDoomVerticalRotation += (float)TWO_PI;
+    } else if (this->m_fDoomVerticalRotation > (float)PI) {
+        this->m_fDoomVerticalRotation -= (float)TWO_PI;
     }
 
     if (this->m_fDoomHorizontalRotation > 0.6108653f) {
         this->m_fDoomHorizontalRotation = 0.6108653f;
-    } else if (this->m_fDoomVerticalRotation > (float)1.5707963705062866 || this->m_fDoomVerticalRotation < (float)-1.5707963705062866) {
+    } else if (this->m_fDoomVerticalRotation > (float)HALF_PI || this->m_fDoomVerticalRotation < (float)-HALF_PI) {
         float c = (float)cos((double)this->m_fDoomVerticalRotation) * (float)1.2999999523162842;
         if (c < (float)-1.0) c = -1.0f;
         float minP = (float)-0.12217305600643158 - c * (float)0.06981317698955536;

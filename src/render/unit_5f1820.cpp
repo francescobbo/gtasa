@@ -577,7 +577,7 @@ static void SetupEnvMaterial_5f2(char* mat) {
     }
     char* e = *(char**)(gPlugin_943ff8 + mat);
     unsigned f = 0;
-    if (e && (unsigned char)e[4] * 0.003921568859368563f != 0.0f && *(int*)(e + 8))
+    if (e && (unsigned char)e[4] * 0.003921569f != 0.0f && *(int*)(e + 8))
         f = 1;
     *(unsigned*)(mat + 0x10) = (*(unsigned*)(mat + 0x10) & 0xfffffff8) | f;
 }

@@ -1,4 +1,5 @@
 #include "ScriptParam.h"
+#include "Maths.h"
 #include "Pad.h"
 #include "Darkel.h"
 #include "Object.h"
@@ -896,8 +897,8 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x858: // 0xabbe1c, 0xabbe18 = param 1, param 2 in radians
             CollectParameters(3);
-            g_abbe1c_4762 = (float)(gScriptParams[1].fParam * 3.1415927410125732 / 180.0);
-            g_abbe18_4762 = (float)(3.1415927410125732 * gScriptParams[2].fParam / 180.0);
+            g_abbe1c_4762 = (float)(gScriptParams[1].fParam * PI / 180.0);
+            g_abbe18_4762 = (float)(PI * gScriptParams[2].fParam / 180.0);
             return 0;
         case 0x85a: { // condition: 0x431b00(param 0, x, y, z)
             CollectParameters(4);
@@ -1002,9 +1003,9 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CollectParameters(4);
             CPed* p = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
             WorldRemove((char*)p);
-            float z = (float)(gScriptParams[3].fParam * 3.1415927410125732 / 180.0);
-            float y = (float)(gScriptParams[2].fParam * 3.1415927410125732 / 180.0);
-            float x = (float)(gScriptParams[1].fParam * 3.1415927410125732 / 180.0);
+            float z = (float)(gScriptParams[3].fParam * PI / 180.0);
+            float y = (float)(gScriptParams[2].fParam * PI / 180.0);
+            float x = (float)(gScriptParams[1].fParam * PI / 180.0);
             ((CEntity*)p)->SetOrientation(x, y, z);
             WorldAdd((char*)p);
             return 0;
@@ -1383,7 +1384,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(6);
             CVector pos = {PF_s0(1), PF_s0(2), PF_s0(3)};
             int ped = gScriptParams[0].iParam;
-            float heading = (float)(PF_s0(4) * 3.1415927410125732 / 180.0);
+            float heading = (float)(PF_s0(4) * PI / 180.0);
             float speed = PF_s0(5);
             if (speed < 0.0f)
                 speed = 0.1f;
@@ -1500,9 +1501,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CVehicle* v = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             int type = v->m_nVehicleSubType;
             if (type == 3)
-                ((CAutomobile*)v)->m_wheelSpeed[1] = 0.2199999988079071f; // CHeli rotor speed (gta-reversed m_fHeliRotorSpeed)
+                ((CAutomobile*)v)->m_wheelSpeed[1] = 0.22f; // CHeli rotor speed (gta-reversed m_fHeliRotorSpeed)
             else if (type == 4)
-                ((CPlane*)v)->m_fPropSpeed = 0.18000000715255737f;
+                ((CPlane*)v)->m_fPropSpeed = 0.18f;
             return 0;
         }
         case 0x828: // int 0xbffbb0 = param 0

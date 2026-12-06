@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include <math.h>
 #include "AnimManager.h"
 #include "DataGlobals.h"
@@ -694,7 +695,7 @@ LAB_00424e1a:
 
 // 0x425020
 void Func_425020(CHeli* p0) {
-    p0->field_990 = -0.30000001192092896f;
+    p0->field_990 = -0.3f;
     p0->field_98c = !(p0->m_randomSeed & 1) ? -p0->field_a14 : p0->field_a14;
     if ((p0->m_randomSeed & 1)) {
         p0->field_994 = 1.0f;
@@ -1002,10 +1003,10 @@ bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, c
 
 // 0x4238e0
 float SteeringAngleSpeedFactor_4238e0(float angle, float start, float end, float minimum) {
-    while (angle < -3.1415927410125732)
-        angle = (float)(angle + 6.2831854820251465);
-    while (angle > 3.1415927410125732)
-        angle = (float)(angle - 6.2831854820251465);
+    while (angle < -PI)
+        angle = (float)(angle + TWO_PI);
+    while (angle > PI)
+        angle = (float)(angle - TWO_PI);
     if (angle < 0.0f)
         angle = -angle;
     angle = (float)(angle - start < 0.0 ? 0.0 : angle - start);
@@ -1031,7 +1032,7 @@ void Func_424f00(int a0) { Func_424610(a0); }
 
 // 0x424fb0
 void Func_424fb0(CPlane* p0) {
-    p0->field_98c = -0.30000001192092896f;
+    p0->field_98c = -0.3f;
     if ((p0->m_randomSeed & 1)) {
         p0->m_fLeftRightSkid = 1.0f;
     } else {

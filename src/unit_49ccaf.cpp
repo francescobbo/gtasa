@@ -1,4 +1,5 @@
 #include "ScriptParam.h"
+#include "Maths.h"
 #include "RunningScript.h"
 #include "RdataConsts.h"
 #include "VehicleModelInfo.h"
@@ -510,8 +511,8 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6a7: { // ped (handle) 0x6042b0 on vehicle (handle): offset (3 floats), heading, 2 angles in degrees, weapon
             CollectParameters(9);
             CVector off = {gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam};
-            float extra = (float)(gScriptParams[7].fParam * 3.1415927410125732 / 180.0);
-            float angle = (float)(gScriptParams[6].fParam * 3.1415927410125732 / 180.0);
+            float extra = (float)(gScriptParams[7].fParam * PI / 180.0);
+            float angle = (float)(gScriptParams[6].fParam * PI / 180.0);
             CPed* ped = (CPed*)(char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
             ped->Func_6042b0((CEntity*)(char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam), off, (unsigned short)gScriptParams[5].iParam, angle, extra, gScriptParams[8].iParam);
             return 0;
@@ -521,7 +522,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             float radius = gScriptParams[3].fParam;
             int ped = gScriptParams[0].iParam;
             int time = gScriptParams[2].iParam;
-            float angle = (float)(gScriptParams[4].fParam * 3.1415927410125732 / 180.0);
+            float angle = (float)(gScriptParams[4].fParam * PI / 180.0);
             char* target = (char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
             char* t = (char*)new CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>((CEntity*)target, time < 0 ? 50000 : time, 1000, 1.0f, 2.0f, 2.0f, true, true);
             // unchecked, as in the original

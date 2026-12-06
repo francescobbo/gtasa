@@ -1,5 +1,6 @@
 // units.txt row 0x65da60-0x65e40c: CTaskComplexEnterCar (class name from RTTI; slot names are placeholders)
 #include <math.h>
+#include "Maths.h"
 #include "Pad.h"
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
@@ -78,7 +79,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
         return;
     CPlaceable* veh = (CPlaceable*)m_Car;
     float a;
-    float h = veh->GetHeading() - 1.5707964f;
+    float h = veh->GetHeading() - HALF_PI;
     float* right = (float*)veh->m_matrix;
     CVector* vp = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
     CPlaceable* p = (CPlaceable*)ped;
@@ -98,29 +99,29 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     }
     unsigned char mode = this_[0x29];
     if (mode == 1) {
-        h += 3.1415927f;
+        h += PI;
         h += a;
     } else
         h -= a;
-    if (h > *heading + 3.1415927f)
-        h -= 6.2831855f;
-    else if (h < *heading - 3.1415927f)
-        h += 6.2831855f;
+    if (h > *heading + PI)
+        h -= TWO_PI;
+    else if (h < *heading - PI)
+        h += TWO_PI;
     h -= *heading;
     if (side > 0.0f) {
         if (mode == 1) {
-            if (h <= -1.5707964f)
+            if (h <= -HALF_PI)
                 h *= -1.0;
         } else {
-            if (h >= 1.5707964f)
+            if (h >= HALF_PI)
                 h *= -1.0;
         }
     } else {
         if (mode == 1) {
-            if (h >= 1.5707964f)
+            if (h >= HALF_PI)
                 h *= -1.0;
         } else {
-            if (h <= -1.5707964f)
+            if (h <= -HALF_PI)
                 h *= -1.0;
         }
     }

@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Door.h"
 #include "ColModel.h"
 #include "DataGlobals.h"
@@ -259,11 +260,11 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
         this->m_aDoors[2].m_closedAngle = 0.25f;
         this->m_aDoors[3].m_closedAngle = 1.25f;
     } else {
-        this->m_aDoors[2].m_openAngle = -1.2566370964050293f;
+        this->m_aDoors[2].m_openAngle = -(PI * 2.0f / 5.0f);
         this->m_aDoors[2].m_closedAngle = 0.0f;
         this->m_aDoors[3].m_closedAngle = 0.0f;
     }
-    this->m_aDoors[3].m_openAngle = 1.2566370964050293f;
+    this->m_aDoors[3].m_openAngle = (PI * 2.0f / 5.0f);
     this->m_aDoors[3].m_dirn = 0x14;
     this->m_aDoors[3].m_axis = 2;
     ((char*)t)[0x5b8] = ((char*)t)[0x5b8] & 0xd9 | 0x81;
@@ -537,7 +538,7 @@ void CTrain::Func_706f90() {
         float dx = x2 - x1, dy = y2 - y1;
         float len = (float)sqrt(dx * dx + dy * dy + 0.0f * 0.0f);
         float f = ((pos.x - x1) * dx + (pos.y - y1) * dy + 0.0f * 0.0f) / (len * len);
-        if (0.0010000000474974513f < f && f < 1.0010000467300415f) {
+        if (0.001f < f && f < 1.001f) {
             float cx = dx * f + x1 - pos.x, cy = dy * f + y1 - pos.y, cz = 0.0f * f + 0.0f - 0.0f;
             float dist = (float)sqrt(cx * cx + cy * cy + cz * cz);
             if (dist < 3.0f) {
@@ -1363,10 +1364,10 @@ void CTrain::ProcessControl() {
     velocity.y = (matrix->pos.y - previousPosition.y) * inverseStep;
     velocity.z = (matrix->pos.z - previousPosition.z) * inverseStep;
     float headingChange = GetHeading() - previousHeading;
-    if (headingChange > 3.1415927410125732)
-        headingChange = (float)(headingChange - 6.2831854820251465);
-    else if (headingChange < -3.1415927410125732)
-        headingChange = (float)(headingChange + 6.2831854820251465);
+    if (headingChange > PI)
+        headingChange = (float)(headingChange - TWO_PI);
+    else if (headingChange < -PI)
+        headingChange = (float)(headingChange + TWO_PI);
     turn.x = 0.0f;
     turn.y = 0.0f;
     turn.z = headingChange / gTimeStep;

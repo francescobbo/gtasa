@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "Maths.h"
 #include "PlayerInfo.h"
 #include "Vector.h"
 #include <windows.h>
@@ -261,13 +262,13 @@ void RenderWeaponEffects() {
             RwRenderStateSet(0xb, 1);
             for (int k = 0; k < 3; k++) {
                 double a = k * 120.0;
-                float ang = (float)(a * 3.1415927410125732 / 180.0 + t->m_Rotation);
+                float ang = (float)(a * PI / 180.0 + t->m_Rotation);
                 double r0 = gCrosshairExtra_d162e0[i] + inner;
                 float x0 = (float)-(sinf(ang) * r0), y0 = (float)-(cosf(ang) * r0);
-                ang = (float)((a + 15.0) * 3.1415927410125732 / 180.0 + t->m_Rotation);
+                ang = (float)((a + 15.0) * PI / 180.0 + t->m_Rotation);
                 double r1 = gCrosshairExtra_d162e0[i] + outer;
                 float x1 = (float)-(sinf(ang) * r1), y1 = (float)-(cosf(ang) * r1);
-                ang = (float)((a - 15.0) * 3.1415927410125732 / 180.0 + t->m_Rotation);
+                ang = (float)((a - 15.0) * PI / 180.0 + t->m_Rotation);
                 float x2 = (float)-(sinf(ang) * r1), y2 = (float)-(cosf(ang) * r1);
                 x0 += sc.x;
                 y0 += sc.y;
@@ -294,7 +295,7 @@ void RenderWeaponEffects() {
                 t->m_Size = (float)(t->m_Size * 0.9);
             } else
                 t->m_Rotation = (float)(t->m_Rotation + 0.05000000074505806);
-            if (t->m_Rotation > 6.2831854820251465)
+            if (t->m_Rotation > TWO_PI)
                 t->m_Rotation = 0.0f;
             if (!t->m_TimeWhenToDeactivate) {
                 if (gCrosshairPulse_94da04[i]) {

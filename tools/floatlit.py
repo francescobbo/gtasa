@@ -50,10 +50,18 @@ def shortest(text, suffix):
     return clean(repr(v))
 
 
-# name -> (value as the compiler folds it, is it float)
+# value -> the expression that MSVC folds to the same bits (checked with a test compile; `PI * 5.0f / 12.0f` and
+# `/ 18.0f` fold to another value and stay literals)
 PI32 = f32(math.pi)
-ANGLES_F = {"PI": PI32, "TWO_PI": f32(PI32 * 2), "HALF_PI": f32(PI32 / 2), "QUARTER_PI": f32(PI32 / 4)}
-ANGLES_D = {"M_PI": math.pi, "(M_PI * 2)": math.pi * 2, "(M_PI / 2)": math.pi / 2, "(M_PI / 4)": math.pi / 4}
+FLT_MAX = f32(3.402823466e+38)
+ANGLES_F = {PI32: "PI", f32(PI32 * 2): "TWO_PI", f32(PI32 / 2): "HALF_PI", f32(PI32 / 4): "QUARTER_PI",
+            f32(180 / PI32): "(180.0f / PI)"}
+for _n, _d in [(1, 6), (1, 360), (1, 12), (1, 180), (3, 4), (2, 5), (1, 9), (1, 18), (2, 9), (2, 180), (1, 32), (1, 10),
+               (7, 12), (6, 180), (1, 3), (3, 2), (1, 8), (3, 360), (7, 6)]:
+    ANGLES_F.setdefault(f32(PI32 * _n / _d), "(PI / %d.0f)" % _d if _n == 1 else "(PI * %d.0f / %d.0f)" % (_n, _d))
+ANGLES_D = {math.pi: "M_PI", math.pi * 2: "(M_PI * 2)", math.pi / 2: "(M_PI / 2)", math.pi / 4: "(M_PI / 4)",
+            math.pi / 8: "(M_PI / 8)"}
+DOUBLE_CAST = set()  # files where an unsuffixed literal with a float value must stay a double expression
 
 
 def mask(line):
@@ -91,15 +99,18 @@ def fix_line(line, stats, angles):
             continue
         new = None
         if angles:
-            table = ANGLES_F if suf else ANGLES_D
-            got = f32(v) if suf else v
-            for name, val in table.items():
-                if got == val:
-                    new = name
-                    stats["angle"] += 1
-                    break
+            if suf:
+                new = ANGLES_F.get(f32(v))
+            elif v in ANGLES_D:
+                new = ANGLES_D[v]
+            elif v in ANGLES_F:  # a double with the float's value: what `floatvar * PI` compiles to
+                new = ANGLES_F[v]
+                if stats.get("file") in DOUBLE_CAST:
+                    new = "(double)" + new
+            if new:
+                stats["angle"] += 1
         if new is None:
-            s = shortest(text, suf)
+            s = None if suf and f32(v) == FLT_MAX else shortest(text, suf)
             if s and len(s) + 2 < len(text) and len(re.sub(r"[^\d]", "", text.split("e")[0].split("E")[0]).lstrip("0")) > (9 if suf else 17):
                 new = s + suf
                 stats["short"] += 1
@@ -112,6 +123,9 @@ def fix_line(line, stats, angles):
 def main():
     apply_, angles = "--apply" in sys.argv, "--angles" in sys.argv
     stats = {"short": 0, "angle": 0}
+    for a in sys.argv[1:]:
+        if a.startswith("--double-cast="):
+            DOUBLE_CAST.update(open(a.split("=", 1)[1]).read().split())
     shown = 0
     for d in ("src", "include"):
         for r, _, fs in os.walk(os.path.join(ROOT, d)):
@@ -121,7 +135,13 @@ def main():
                 p = os.path.join(r, f)
                 s = open(p, encoding="latin-1").read()
                 lines = s.split("\n")
+                stats["file"] = os.path.relpath(p, ROOT)
+                before = stats["angle"]
                 out = [fix_line(l, stats, angles) for l in lines]
+                if stats["angle"] != before and '#include "Maths.h"' not in s:
+                    inc = [i for i, l in enumerate(out) if l.startswith("#include")]
+                    at = inc[0] + 1 if inc else (1 if out and out[0].startswith("#pragma once") else 0)
+                    out.insert(at, '#include "Maths.h"')
                 if out != lines:
                     if shown < 12:
                         for a, b in zip(lines, out):
@@ -132,6 +152,7 @@ def main():
                                 break
                     if apply_:
                         open(p, "w", encoding="latin-1", newline="").write("\n".join(out))
+    stats.pop("file", None)
     print(stats, "(applied)" if apply_ else "(report only)")
 
 

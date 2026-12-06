@@ -668,18 +668,18 @@ void CAEWeaponAudioEntity::Func_510610(int weapon, CEntity* e, int ev) {
         return;
     float speed;
     switch (weapon) {
-        case 0x16: speed = 1.4142099618911743f; break;
+        case 0x16: speed = 1.41421f; break;
         case 0x17: PlayGunSounds(e, 0x4c, 0x4d, 0x18, 0x18, -1, ev, -7.0f, 1.0f, 1.0f); return;
-        case 0x18: speed = 0.9438700079917908f; break;
+        case 0x18: speed = 0.94387f; break;
         case 0x19:
         case 0x1b: PlayGunSounds(e, 0x49, 0x4a, 0x15, 0x16, 0x17, ev, 0.0f, 1.0f, 1.0f); return;
-        case 0x1a: PlayGunSounds(e, 0x49, 0x4a, 0x15, 0x16, 0x17, ev, 0.0f, 0.7936999797821045f, 0.9300000071525574f); return;
+        case 0x1a: PlayGunSounds(e, 0x49, 0x4a, 0x15, 0x16, 0x17, ev, 0.0f, 0.7937f, 0.93f); return;
         case 0x1c: PlayGunSounds(e, 0x1d, 0x1e, 0, 1, 2, ev, 0.0f, 1.0f, 1.0f); return;
         case 0x1d: PlayGunSounds(e, 0x1d, 0x1e, 0x11, 0x12, 2, ev, 0.0f, 1.0f, 1.0f); return;
         case 0x1e:
         case 0x1f: PlayGunSounds(e, 0x21, 0x35, 3, 4, 5, ev, 0.0f, 1.0f, 1.0f); return;
-        case 0x20: PlayGunSounds(e, 0x1d, 0x1e, 0, 1, 2, ev, 0.0f, 1.2599200010299683f, 1.0f); return;
-        case 0x21: PlayGunSounds(e, 0x34, 0x35, 0x1a, 0x1b, 0x17, ev, 0.0f, 0.8899999856948853f, 1.0f); return;
+        case 0x20: PlayGunSounds(e, 0x1d, 0x1e, 0, 1, 2, ev, 0.0f, 1.25992f, 1.0f); return;
+        case 0x21: PlayGunSounds(e, 0x34, 0x35, 0x1a, 0x1b, 0x17, ev, 0.0f, 0.89f, 1.0f); return;
         case 0x22: PlayGunSounds(e, 0x34, 0x35, 0x1a, 0x1b, 0x17, ev, 0.0f, 1.0f, 1.0f); return;
         case 0x25:
             if (!field_84[0])
@@ -695,7 +695,7 @@ void CAEWeaponAudioEntity::Func_510610(int weapon, CEntity* e, int ev) {
             return;
         case 0x2a:
             if (!field_84[2])
-                PlayWeaponLoopSound(e, 9, ev, -20.0f, 0.7936999797821045f, 4);
+                PlayWeaponLoopSound(e, 9, ev, -20.0f, 0.7937f, 4);
             field_84[2] = gTimeMs;
             return;
         case 0x2b: PlayCameraSound(e, ev, -14.0f); return;

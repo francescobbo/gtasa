@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Maths.h"
 #include <windows.h>
 #include "Ped.h"
 #include "Vehicle.h"
@@ -97,13 +98,13 @@ void CPlayerInfo::Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestS
     CMatrix* pm = ped->m_matrix;
     float heading = GetATanOfXY(pm->up.x, pm->up.y);
     float diff = (double)heading - GetATanOfXY(PosOf_560a((char*)veh)->x - PosOf_560a((char*)ped)->x, PosOf_560a((char*)veh)->y - PosOf_560a((char*)ped)->y);
-    while (diff > 3.1415927410125732)
-        diff -= 6.2831854820251465;
-    while (diff < -3.1415927410125732)
-        diff += 6.2831854820251465;
+    while (diff > PI)
+        diff -= TWO_PI;
+    while (diff < -PI)
+        diff += TWO_PI;
     if (diff < 0.0f)
         diff = -diff;
-    float score = (float)((1.0 - diff / 6.2831854820251465) * (10.0 - dist));
+    float score = (float)((1.0 - diff / TWO_PI) * (10.0 - dist));
     if (score >= *bestScore) {
         *bestScore = score;
         *best = veh;

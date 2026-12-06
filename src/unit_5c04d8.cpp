@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Pad.h"
 #include <string.h>
 #include "ColModel.h"
@@ -3626,8 +3627,8 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
         while ((rol[ix[1]] - rol[1]) * 1000.0f <= t)
             ix[1] += 4;
         Func_5c9e50(&roll, rol, t, &ix[1]);
-        roll = (float)(roll * 3.1415927410125732 / 180.0);
-        roll = (float)(roll + 1.5707963705062866);
+        roll = (float)(roll * PI / 180.0);
+        roll = (float)(roll + HALF_PI);
         up->x = cosf(roll);
         up->z = sinf(roll);
         while ((fov[ix[0]] - fov[1]) * 1000.0f <= t)
@@ -3641,8 +3642,8 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
         Func_5c9ba0(&src->x, pos, t, &ix[3]);
         Func_5c9ba0(&front->x, tgt, t, &ix[2]);
         Func_5c9e50(&roll, rol, t, &ix[1]);
-        roll = (float)(roll * 3.1415927410125732 / 180.0);
-        roll = (float)(roll + 1.5707963705062866);
+        roll = (float)(roll * PI / 180.0);
+        roll = (float)(roll + HALF_PI);
         up->x = cosf(roll);
         up->z = sinf(roll);
         Func_5c9e50(&gCutFov_c4ed4c, fov, t, &ix[0]);

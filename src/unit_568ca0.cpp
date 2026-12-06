@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "ColModel.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -1420,7 +1421,7 @@ void Func_56be00(CVector* pos, float heading) {
     m[14] = 0.0f;
     float xAxis[3] = {1.0f, 0.0f, 0.0f}, zAxis[3] = {0.0f, 0.0f, 1.0f};
     RwMatrixRotate(m, xAxis, 90.0f, 0);
-    RwMatrixRotate(m, zAxis, (float)(heading * 180.0 / 3.1415927410125732 + 180.0), 2);
+    RwMatrixRotate(m, zAxis, (float)(heading * 180.0 / PI + 180.0), 2);
     RwMatrixTranslate(m, (float*)pos, 2);
     Func_56bb20(m, 0x20);
 }

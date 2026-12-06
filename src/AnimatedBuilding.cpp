@@ -189,7 +189,7 @@ placed:
             e->AllocateMatrix();
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
-        SetTilt_5b60d0(e->m_matrix, 1.3508849143981934f);
+        SetTilt_5b60d0(e->m_matrix, 1.3508849f);
     }
     char* emi = ((char*)gModelInfos[e->m_modelIndex]);
     char* col = *(char**)(emi + 0x14);

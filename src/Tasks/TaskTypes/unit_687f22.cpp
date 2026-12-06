@@ -25,7 +25,7 @@ extern float g_9484c0; // 0x9484c0
 // 0x688140
 void CTaskComplexTrackEntity::Func_688140(int a0) {
     if (!(g_ca6484 & 1)) {
-        g_ca6480 = 0.04000000283122063f;
+        g_ca6480 = 0.040000003f;
         g_ca6484 = g_ca6484 | 1;
     }
     if (!((!(g_ca6484 & 1) ? g_ca6484 | 1 : g_ca6484) & 2)) {

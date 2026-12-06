@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "ColDef.h"
 #include "ColPool.h"
 #include "ColTrianglePlane.h"
@@ -1621,10 +1622,10 @@ common:
                             q = Pos_41e(v);
                             double a = GetATanOfXY(tx - q->x, ty - q->y);
                             float ang = (float)(a - GetATanOfXY(vm->up.x, veh->m_matrix->up.y));
-                            while (ang < -3.1415927410125732)
-                                ang = (float)(ang + 6.2831854820251465);
-                            while (ang > 3.1415927410125732)
-                                ang = (float)(ang - 6.2831854820251465);
+                            while (ang < -PI)
+                                ang = (float)(ang + TWO_PI);
+                            while (ang > PI)
+                                ang = (float)(ang - TWO_PI);
                             float lim = Func_429a70_41e(v);
                             if (ang < -lim)
                                 ang = -lim;

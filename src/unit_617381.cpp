@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Vehicle.h"
 #include "RdataConsts.h"
 #include "IkMgr.h"
@@ -870,7 +871,7 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
     int g = AddPedGroup();
     if (g < 0)
         return false;
-    float step = (float)(6.2831854820251465 / n);
+    float step = (float)((double)TWO_PI / n);
     float c = cosf(step);
     float r = sqrtf((float)(0.5 / (1.0f - c)));
     if (!gCamera.IsSphereVisible(pos, r)) {
@@ -1172,8 +1173,8 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
         axis.z = (float)cos(ang);
     }
     void* bone = *(void**)(((char*)m_ped->field_488[1]) + 0x10);
-    RwFrameRotate_81ffd0(bone, &axis, (float)(field_8 * 180.0 / 3.1415927410125732), 2);
-    RwFrameRotate_81ffd0(bone, &g_9456dc, (float)(field_4 * 180.0 / 3.1415927410125732), 2);
+    RwFrameRotate_81ffd0(bone, &axis, (float)(field_8 * 180.0 / (double)PI), 2);
+    RwFrameRotate_81ffd0(bone, &g_9456dc, (float)(field_4 * 180.0 / (double)PI), 2);
     m_ped->field_470 |= 0x4000;
     return ok;
 }
@@ -1182,8 +1183,8 @@ extern CVector g_9456f4; // 0x9456f4 (0, 0, 1)
 // 0x619d50
 void CPedIK::Func_619d50(char* frame, float* ang, bool replace) {
     void* m = *(void**)(frame + 0x10);
-    RwFrameRotate_81ffd0(m, &g_9456dc, (float)(ang[0] * 180.0 / 3.1415927410125732), replace ? 1 : 0);
-    RwFrameRotate_81ffd0(m, &g_9456f4, (float)(ang[1] * 180.0 / 3.1415927410125732), 1);
+    RwFrameRotate_81ffd0(m, &g_9456dc, (float)(ang[0] * 180.0 / (double)PI), replace ? 1 : 0);
+    RwFrameRotate_81ffd0(m, &g_9456f4, (float)(ang[1] * 180.0 / (double)PI), 1);
     m_ped->field_470 |= 0x4000;
 }
 
@@ -1222,14 +1223,14 @@ void CPedIK::Func_619f90(CVector* target) {
     CPed* p = m_ped;
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
     float a = (float)atan2(-(target->x - pos->x), target->y - pos->y);
-    if (p->m_fCurrentRotation + 3.1415927410125732 < a)
-        a = (float)(a - 6.2831854820251465);
-    else if (p->m_fCurrentRotation - 3.1415927410125732 > a)
-        a = (float)(a + 6.2831854820251465);
+    if (p->m_fCurrentRotation + (double)PI < a)
+        a = (float)(a - (double)TWO_PI);
+    else if (p->m_fCurrentRotation - (double)PI > a)
+        a = (float)(a + (double)TWO_PI);
     a = a - p->m_fCurrentRotation;
-    if (0.78539819f < a) {
-        a = (float)(a - 0.78539819f);
-        if (a > 0.78539819f)
+    if (QUARTER_PI < a) {
+        a = (float)(a - QUARTER_PI);
+        if (a > QUARTER_PI)
             a = g_8b751c;
         else if (a == 0.0f)
             return;
@@ -1244,10 +1245,10 @@ void CPedIK::Func_619f90(CVector* target) {
     }
     if (g_945718) {
         double h = a * 0.5;
-        RwFrameRotate_81ffd0(*(void**)(((char*)p->field_488[17]) + 0x10), &g_9456dc, (float)(h * 180.0 / 3.1415927410125732), 2);
+        RwFrameRotate_81ffd0(*(void**)(((char*)p->field_488[17]) + 0x10), &g_9456dc, (float)(h * 180.0 / (double)PI), 2);
         a = (float)h;
     }
-    RwFrameRotate_81ffd0(*(void**)(((char*)m_ped->field_488[1]) + 0x10), &g_9456dc, (float)(a * 180.0 / 3.1415927410125732), 2);
+    RwFrameRotate_81ffd0(*(void**)(((char*)m_ped->field_488[1]) + 0x10), &g_9456dc, (float)(a * 180.0 / (double)PI), 2);
 }
 
 // 0x61a140
@@ -1265,22 +1266,22 @@ void CPedIK::Func_61a140() {
             k = 0.85f;
         k = m_fSlopePitchLimitMult * 0.9 + k * 0.1;
         m_fSlopePitchLimitMult = k;
-        if (m_fSlopePitch > k * 0.5235987901687622)
-            m_fSlopePitch = 0.5235987901687622 * k;
+        if (m_fSlopePitch > k * (double)(PI / 6.0f))
+            m_fSlopePitch = (double)(PI / 6.0f) * k;
         else if (m_fSlopePitch < k * -0.6108652949333191)
             m_fSlopePitch = k * -0.6108652949333191;
     }
     if ((m_fSlopeRoll > 0.01f || m_fSlopeRoll < -0.01f) && ped->m_pedState != 0x36 && ped->m_pedState != 0x37) {
-        if (m_fSlopeRoll > 0.7853981852531433)
-            m_fSlopeRoll = 0.7853982f;
-        if (m_fSlopeRoll < -0.7853981852531433)
-            m_fSlopeRoll = -0.7853982f;
+        if (m_fSlopeRoll > (double)QUARTER_PI)
+            m_fSlopeRoll = QUARTER_PI;
+        if (m_fSlopeRoll < -(double)QUARTER_PI)
+            m_fSlopeRoll = -QUARTER_PI;
     }
     if (m_fBodyRoll > 0.01f || m_fBodyRoll < -0.01f) {
-        if (0.5235988f < m_fBodyRoll)
-            m_fBodyRoll = 0.5235988f;
-        if (-0.5235988f > m_fBodyRoll)
-            m_fBodyRoll = -0.5235988f;
+        if ((PI / 6.0f) < m_fBodyRoll)
+            m_fBodyRoll = (PI / 6.0f);
+        if (-(PI / 6.0f) > m_fBodyRoll)
+            m_fBodyRoll = -(PI / 6.0f);
     }
     if (whole) {
         void* clump = ped->m_rwObject;
@@ -1300,10 +1301,10 @@ void CPedIK::Func_61a140() {
             void* frame = BONE_FRAME_61A(data, hier, 2);
             CTask* task = (CTask*)((CTaskManager*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0();
             if (task && ((CTask*)((CTaskManager*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0())->GetTaskType() == 0x403) {
-                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(m_fSlopePitch * 180.0 / 3.1415927410125732), 1);
+                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(m_fSlopePitch * 180.0 / (double)PI), 1);
                 m_ped->field_470 |= 0x4000;
             } else {
-                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(-m_fSlopePitch * 180.0 / 3.1415927410125732 * 0.75), 1);
+                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(-m_fSlopePitch * 180.0 / (double)PI * 0.75), 1);
                 m_ped->field_470 |= 0x4000;
                 for (int side = 0; side < 2; side++) {
                     int b = side ? 0x29 : 0x33;
@@ -1354,7 +1355,7 @@ void CPedIK::Func_61a140() {
                 float h = LimitAngle((float)atan2(mt[9], mt[8]) - m_ped->m_fCurrentRotation);
                 axis.y = (float)cos(h);
                 axis.z = (float)sin(h);
-                RwFrameRotate_81ffd0(frame, &axis, (float)(m_fSlopeRoll * 180.0 / 3.1415927410125732), 1);
+                RwFrameRotate_81ffd0(frame, &axis, (float)(m_fSlopeRoll * 180.0 / (double)PI), 1);
             }
             m_ped->field_470 |= 0x4000;
         } else

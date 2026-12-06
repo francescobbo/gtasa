@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Maths.h"
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
@@ -76,18 +77,18 @@ void IKChain_c::Func_635630() {
         epos.y += off.y;
         epos.z += off.z;
         CVector toEnd = {epos.x - bpos.x, epos.y - bpos.y, epos.z - bpos.z};
-        if (!(RwV3dLength(&toEnd) > 9.999999747378752e-06f))
+        if (!(RwV3dLength(&toEnd) > 1.0e-5f))
             continue;
         RwV3dNormalize(&toEnd, &toEnd);
         CVector toTarget = {target->x - bpos.x, target->y - bpos.y, target->z - bpos.z};
-        if (!(RwV3dLength(&toTarget) > 9.999999747378752e-06f))
+        if (!(RwV3dLength(&toTarget) > 1.0e-5f))
             continue;
         RwV3dNormalize(&toTarget, &toTarget);
         float d = toTarget.y * toEnd.y + toTarget.x * toEnd.x + toTarget.z * toEnd.z;
         if (!(d < 0.996999979019165))
             continue;
         float w = b->Func_634970();
-        float ang = (float)((float)acos(d) * 57.2957763671875 * this->m_Speed * w);
+        float ang = (float)((float)acos(d) * (180.0f / PI) * this->m_Speed * w);
         CVector axis;
         axis.x = toEnd.y * toTarget.z - toEnd.z * toTarget.y;
         axis.y = toEnd.z * toTarget.x - toEnd.x * toTarget.z;

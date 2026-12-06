@@ -309,7 +309,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
             break;
         case 0x26:
             if (!hw.IsSoundBankLoaded(0x3b, 0)) break;
-            SND(0, 0x17, front, 1.0f, 0.8909000158309937f, 1.0f);
+            SND(0, 0x17, front, 1.0f, 0.8909f, 1.0f);
             REQ(0x15b);
             break;
         case 0x29:
@@ -339,7 +339,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
         case 0x2e:
             if (!hw.IsSoundBankLoaded(0x3b, 0)) break;
             SND(0, 9, front, 1.0f, 1.0f, 1.0f);
-            s.m_SpeedVariance = 0.058800000697374344f;
+            s.m_SpeedVariance = 0.0588f;
             REQ(0x11b);
             break;
         case 0x2f:

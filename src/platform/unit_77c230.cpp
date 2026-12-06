@@ -4,6 +4,7 @@
 // 0x77ce10 is static: MSVC gave it a custom convention (hInstance in esi), which WinMain's code depends on.
 // WinMain is called by the CRT startup at 0x858e50 as WinMain(0x400000, NULL, cmdline, nShow).
 #include <windows.h>
+#include "Maths.h"
 #include "AudioEngine.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -355,7 +356,7 @@ HRESULT Func_77c950(int pad) {
         gField_d18b1c = js.lY / 2000.0;
         if (LOWORD(js.rgdwPOV[0]) != 0xFFFF) {
             float a = (float)js.rgdwPOV[0] / 100.0;
-            a = a * 3.1415927f / 180.0;
+            a = a * PI / 180.0;
             gField_d18b18 = sin(a);
             gField_d18b1c = cos(a) * -1.0;
         }

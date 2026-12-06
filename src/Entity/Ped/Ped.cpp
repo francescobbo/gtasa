@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "ColModel.h"
 #include "DataGlobals.h"
@@ -854,17 +855,17 @@ void CPed::SetPositionInVehicle() {
     v = (char*)m_pVehicle;
     if (*(unsigned char*)(*(char**)(v + 0x384) + 0xde) == 0xd) {
         if (self == *(CPed**)(v + 0x468)) {
-            m_fCurrentRotation = (float)(Heading_600((CPlaceable*)v) - 1.5707963705062866);
+            m_fCurrentRotation = (float)(Heading_600((CPlaceable*)v) - HALF_PI);
             tmp.SetTranslate(0.0f, 0.0f, 0.0f);
-            tmp.RotateZ(-1.5707964f);
+            tmp.RotateZ(-HALF_PI);
             tmp.pos.x = tmp.pos.x + 0.0f;
             tmp.pos.y = (float)(tmp.pos.y + 0.6000000238418579);
             tmp.pos.z = tmp.pos.z + 0.0f;
             m = m * tmp;
         } else if (self == *(CPed**)(v + 0x46c)) {
-            m_fCurrentRotation = (float)(((CPlaceable*)v)->GetHeading() + 1.5707963705062866);
+            m_fCurrentRotation = (float)(((CPlaceable*)v)->GetHeading() + HALF_PI);
             tmp.SetTranslate(0.0f, 0.0f, 0.0f);
-            tmp.RotateZ(1.5707964f);
+            tmp.RotateZ(HALF_PI);
             m.Func_4105d0(&tmp);
         } else
             m_fCurrentRotation = ((CPlaceable*)v)->GetHeading();
@@ -1095,13 +1096,13 @@ void CPed::UpdateHeadingAndLean() {
     float* n = (float*)(self + 0x578);
     if (!(m_nPedFlags & 0x600) && m_pedState != 0x36 && m_pedState != 0x37 && m_pedState != 0x3f) {
         float want = m_fAimingRotation;
-        float rate = m_fHeadingChangeRate * 3.1415927410125732 / 180.0 * gTimeStep;
+        float rate = m_fHeadingChangeRate * PI / 180.0 * gTimeStep;
         m_fCurrentRotation = LimitAngle(m_fCurrentRotation);
         float w = LimitAngle(want);
-        if (w > m_fCurrentRotation + 3.1415927410125732)
-            w = w - 6.2831854820251465;
-        else if (w < m_fCurrentRotation - 3.1415927410125732)
-            w = w + 6.2831854820251465;
+        if (w > m_fCurrentRotation + PI)
+            w = w - TWO_PI;
+        else if (w < m_fCurrentRotation - PI)
+            w = w + TWO_PI;
         float d = w - m_fCurrentRotation;
         bool player = m_pedType == 0 || m_pedType == 1;
         if (player)
@@ -1312,7 +1313,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
         Func_5ff2b0(this, &pos, 4);
     Func_5ff490(this, &pos, 4);
     if (moving) {
-        field_758 = 6.2831855f;
+        field_758 = TWO_PI;
         this->field_75c =
             (float)((field_550 * field_550 +*(float*)&field_554 * *(float*)&field_554) * 20.0 + 0.4);
     }
@@ -1784,7 +1785,7 @@ void CPed::DoPreRender() {
     if (!gFlag_c0fd7d && clump4f4 && m_playerData && m_weapons[m_currentWeaponSlot].type == 0x26) {
         char* f = (char*)GetFrameFromName(clump4f4, "minigun2");
         if (f) {
-            float a = (float)(m_playerData->m_fGunSpinSpeed * gTimeStep * 180.0 / 3.1415927410125732);
+            float a = (float)(m_playerData->m_fGunSpinSpeed * gTimeStep * 180.0 / PI);
             RwMatrixRotate(f + 0x10, &gAxisX, a, 1);
         }
     }
@@ -2066,7 +2067,7 @@ void CPed::Render() {
             ((int*)(frame + 0x10))[k] = ((int*)mats)[k];
         CVector v;
         v.x = 0.0f;
-        v.y = 0.08399999886751175f;
+        v.y = 0.084f;
         v.z = 0.0f;
         RwV3dTransformPoints(&v, &v, 1, mats);
         *(CVector*)(frame + 0x40) = v;
@@ -2263,12 +2264,12 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     }
     field_734 = 1.0f;
     field_73c = 0.0f;
-    field_588 = 99999.9921875f;
+    field_588 = 99999.99f;
     m_mass = 70.0f;
     m_turnMass = 100.0f;
     m_pedState = 1;
     m_nMoveState = 1;
-    m_airResistance = 0.0057142856530845165f;
+    m_airResistance = 0.0057142857f;
     m_pContactEntity = (CEntity*)(intptr_t)(0);
     field_754 = (char)0xff;
     m_elasticity = 0.05f;

@@ -2,6 +2,7 @@
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
 #include "Common.h"
+#include "Maths.h"
 #include "Vector.h"
 #include "Darkel.h"
 #include "RdataConsts.h"
@@ -320,7 +321,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_fBrakeCount = 20.0f;
     ((CVehicleModelInfo*)modelInfo)->ChooseVehicleColour(bike + 0x434, bike + 0x435, bike + 0x436, bike + 0x437, 1);
     this->m_fSwingArmLength = this->m_fForkYOffset = this->m_fForkZOffset = 0.0f;
-    float steeringAngle = (float)(*(float*)(modelInfo + 0x58) * 3.1415927410125732 / 180.0);
+    float steeringAngle = (float)(*(float*)(modelInfo + 0x58) * PI / 180.0);
     this->m_fSteerAngleTan = tanf(steeringAngle);
     this->m_nFixLeftHand = 0;
     this->m_nFixRightHand = 0;
@@ -360,7 +361,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     char* col = *(char**)(modelInfo + 0x14);
     char* colData = *(char**)(col + 0x2c);
     char*& lines = *(char**)(colData + 0x10);
-    const float uninitialisedLine = 99999.9921875f;
+    const float uninitialisedLine = 99999.99f;
     if (!lines) {
         colData[6] = 4;
         lines = (char*)RwMalloc(0x80, 0);
@@ -590,7 +591,7 @@ clamp:
     gBikeSteerSquared_ca8894 = steer >= 0.0f ? steer * steer : -steer * steer;
     int recording = this->m_autoPilot.m_vehicleRecordingId;
     if (recording < 0 || gUseCarAI[recording])
-        this->m_steerAngle = (float)(*(float*)(((char*)m_pHandlingData) + 0xa0) * 3.1415927410125732 /
+        this->m_steerAngle = (float)(*(float*)(((char*)m_pHandlingData) + 0xa0) * PI /
                                      180.0 * gBikeSteerSquared_ca8894);
     if (this->m_vehicleFlagBytes[1] & 0x10) {
         if ((gTimeMs & 0x3c00) < 0x3000)
@@ -938,8 +939,8 @@ void CBike::PreRender() {
         steer.m_ownsAttached = 0;
         steer.SetUnity();
         steer.UpdateRW();
-        float c = (float)cos(mi->m_fBikeSteerAngle * 3.1415927410125732 / 180.0);
-        float s = (float)sin(mi->m_fBikeSteerAngle * 3.1415927410125732 / 180.0);
+        float c = (float)cos(mi->m_fBikeSteerAngle * PI / 180.0);
+        float s = (float)sin(mi->m_fBikeSteerAngle * PI / 180.0);
         CVector axis;
         axis.x = 0.0f;
         axis.y = s;

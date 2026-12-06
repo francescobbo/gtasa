@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "Maths.h"
 #include "Automobile.h"
 #include "tasks/TaskComplexClasses.h"
 #include "SteeringFootprint.h"
@@ -238,7 +239,7 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
 
     unsigned bestFrom = 0xffff;
     unsigned bestTo = 0xffff;
-    float best = 99999.8984375f;
+    float best = 99999.9f;
     CVector scaledPosition = {VehiclePos_42d(vehicle)->x, VehiclePos_42d(vehicle)->y, VehiclePos_42d(vehicle)->z * 3.0f};
     for (int x = firstColumn; x <= lastColumn; ++x) {
         for (int y = firstRow; y <= lastRow; ++y) {
@@ -2114,8 +2115,8 @@ float GetATanOfXY(float x, float y);
 float SteeringAngleSpeedFactor_4238e0(float angle, float start, float end, float minimum); // 0x4238e0
 
 static float WrapSteeringAngle_434(float angle) {
-    const double halfTurn = 3.1415927410125732;
-    const double fullTurn = 6.2831854820251465;
+    const double halfTurn = PI;
+    const double fullTurn = TWO_PI;
     while (angle < -halfTurn)
         angle = (float)(angle + fullTurn);
     while (angle > halfTurn)
@@ -2369,8 +2370,8 @@ void Func_427d40(char* obstacle, char* vehicle, float* left, float* right) {
     float speed = sqrtf(vx * vx + vy * vy);
     vx = *(float*)(obstacle + 0x44);
     vy = *(float*)(obstacle + 0x48);
-    const double fullTurn = 6.2831854820251465;
-    const double step = 0.10471975803375244;
+    const double fullTurn = TWO_PI;
+    const double step = (PI * 6.0f / 180.0f);
     for (int i = 0; i < 8; ++i) {
         if (!SteeringFootprintsIntersect_422c80(*left, &own.horizontalOrigin, &own.horizontalAxis,
                                                 &own.verticalOrigin, &own.verticalAxis, &other.horizontalOrigin, &other.horizontalAxis,
@@ -2392,8 +2393,8 @@ void Func_427d40(char* obstacle, char* vehicle, float* left, float* right) {
 }
 
 static void WidenObstacleAngles_428(float heading, float halfArc, float* left, float* right) {
-    const double halfTurn = 3.1415927410125732;
-    const double fullTurn = 6.2831854820251465;
+    const double halfTurn = PI;
+    const double fullTurn = TWO_PI;
     if (fabsf(WrapSteeringAngle_434(heading - *left)) < halfArc) {
         *left = heading - halfArc;
         while (*left < -halfTurn)
@@ -2479,7 +2480,7 @@ float AvoidSteeringObstacles(char* vehicleParam, char* ignore, float heading, fl
     float& radius = *(float*)&vehicleParam;
     radius = *(float*)(vehicle + 0x44) * *(float*)(vehicle + 0x44) + *(float*)(vehicle + 0x48) * *(float*)(vehicle + 0x48);
     radius = (float)sqrt(radius);
-    radius = radius / 0.4000000059604645f + 1.0f;
+    radius = radius / 0.4f + 1.0f;
     if (!(radius < 2.0f))
         radius = 2.0f;
     radius = (float)(radius * 12.0 * scale);
@@ -2531,7 +2532,7 @@ float AvoidSteeringObstacles(char* vehicleParam, char* ignore, float heading, fl
     float middle = WrapSteeringAngle_434((float)(WrapSteeringAngle_434(currentHeading - heading) * 0.5 + heading));
     float leftError = fabsf(WrapSteeringAngle_434(left - middle));
     float rightError = fabsf(WrapSteeringAngle_434(right - middle));
-    if (1.5707963705062866 < leftError && 1.5707963705062866 < rightError)
+    if (HALF_PI < leftError && HALF_PI < rightError)
         return middle;
     if (0.07999999821186066 <= fabsf(leftError - rightError) && leftError < rightError)
         return left;
@@ -2900,8 +2901,8 @@ void MoveSimpleBike(char* v) {
     float offA = (float)((v[0x3b7] + ((CCarPathLink*)la)->OneWayLaneOffset()) * 5.400000095367432);
     float offB = (float)((v[0x3b8] + ((CCarPathLink*)lb)->OneWayLaneOffset()) * 5.400000095367432);
     if (*(int*)(v + 0x594) == 10) {
-        offA += 1.4580000638961792f;
-        offB += 1.4580000638961792f;
+        offA += 1.4580001f;
+        offB += 1.4580001f;
     }
     unsigned seed = *(unsigned short*)(v + 0x20);
     float w = (float)0.008999999612569809;
@@ -3333,9 +3334,9 @@ unsigned short Draft_429af0(char* veh, unsigned short link1, unsigned short link
         slowDist = 5e+01f;
         wideAngle = 0.6981317f;
     } else {
-        minAngle = 0.5235988f;
+        minAngle = (PI / 6.0f);
         slowDist = 4e+01f;
-        wideAngle = 1.0471976f;
+        wideAngle = (PI / 3.0f);
     }
     *outSpeedFactor = 1.0f;
     if (!gPathNodes_427520[link1 >> 10] || !gPathNodes_427520[link2 >> 10])
@@ -3423,7 +3424,7 @@ unsigned short Draft_429af0(char* veh, unsigned short link1, unsigned short link
     } else {
         Func_423b60(innerX, innerY, dx1, dy1, ex, ey, dx2, dy2, &outCorner[0], &outCorner[1]);
     }
-    float kTurn = (float)fabs(turn * (float)2.0 / (float)3.1415927410125732);
+    float kTurn = (float)fabs(turn * (float)2.0 / (float)PI);
     if (kTurn > 1.0f) kTurn = 1.0f;
     if (*outDist < slowDist) {
         *outSpeedFactor = 1.0f - (kTurn * (float)0.6000000238418579 * (slowDist - *outDist)) / slowDist;
@@ -4061,7 +4062,7 @@ void Draft_42cc60(char* veh) {
     }
     float* m = *(float**)(veh + 0x14);
     float curAngle = GetATanOfXY(m[4], m[5]);
-    float yaw = WrapAngle_427520((angle + (float)1.5707963705062866) - curAngle) * (float)-1.0;
+    float yaw = WrapAngle_427520((angle + (float)HALF_PI) - curAngle) * (float)-1.0;
     if (yaw > 1.0f) yaw = 1.0f;
     if (yaw < (float)-1.0) yaw = -1.0f;
     *(float*)(veh + 0x98c) = yaw;
@@ -4440,7 +4441,7 @@ void Draft_4312e0(char* veh) {
     } else if (veh[0x3ba] == 0x38) {
         if (dist > 18.0f)
             veh[0x3ba] = 0x17;
-        angle += (float)3.1415927410125732;
+        angle += (float)PI;
     }
     Draft_42b6c0(veh, angle, dist, 0);
     char* pv = Func_560df0_41e(-1);

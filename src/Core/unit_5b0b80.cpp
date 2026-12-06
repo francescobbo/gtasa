@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Maths.h"
 #include "RdataConsts.h"
 #include "Quaternion.h"
 #include <windows.h>
@@ -49,7 +50,7 @@ void CMatrix::Func_5b0b80(float* x, float* y, float* z, unsigned order) {
     unsigned k = gEulNext_8b1bf8[i + 1 - n];
     if (s == 1) {
         float sy = sqrtf(M[i][j] * M[i][j] + M[i][k] * M[i][k]);
-        if (sy > 1.9073486328125e-06f) {
+        if (sy > 1.9073486e-6f) {
             *x = atan2f(M[i][j], M[i][k]);
             *y = atan2f(sy, M[i][i]);
             *z = atan2f(M[j][i], -M[k][i]);
@@ -60,7 +61,7 @@ void CMatrix::Func_5b0b80(float* x, float* y, float* z, unsigned order) {
         }
     } else {
         float cy = sqrtf(M[i][i] * M[i][i] + M[j][i] * M[j][i]);
-        if (cy > 1.9073486328125e-06f) {
+        if (cy > 1.9073486e-6f) {
             *x = atan2f(M[k][j], M[k][k]);
             *y = atan2f(-M[k][i], cy);
             *z = atan2f(M[j][i], M[i][i]);
@@ -929,8 +930,8 @@ void CQuaternion::Slerp(const CQuaternion* a, const CQuaternion* b, float theta,
         return;
     }
     float wa, wb;
-    if (theta > 1.5707963705062866) {
-        theta = (float)(3.1415927410125732 - theta);
+    if (theta > HALF_PI) {
+        theta = (float)(PI - theta);
         wa = sinf((1.0f - t) * theta) * invSinTheta;
         wb = -sinf(theta * t) * invSinTheta;
     } else {

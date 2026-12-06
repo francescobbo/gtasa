@@ -754,7 +754,7 @@ void LoadObjectData_5cfa50(const char* file, int) {
     d.airResistance = 0.99f;
     d.cameraAvoid = 2;
     d.elasticity = 0.1f;
-    d.buoyancy = 1599.984130859375f;
+    d.buoyancy = 1599.9841f;
     d.uprootLimit = 0.0f;
     d.colDamageMultiplier = 1.0f;
     gObjectData[1] = d;
