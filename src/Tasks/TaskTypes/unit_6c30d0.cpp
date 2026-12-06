@@ -422,7 +422,7 @@ void* CTaskComplexFollowPedFootsteps::ControlSubTask(void* p) {
         CPed* target = (CPed*)m_TargetPed;
         if (target->m_nPedFlags & 0x100) {
             next = 907;
-        } else if (*(int*)((char*)ped->m_intelligence + 0x274) > g_8b764c) { // intelligence +0x274
+        } else if (ped->m_intelligence->m_AnotherStaticCounter > g_8b764c) { // intelligence +0x274
             next = 500;
         } else {
             if ((unsigned)(gTimeMs - m_LineOfSightCheckTimer) > 500) {

@@ -125,9 +125,9 @@ void* CTaskComplexFleeEntity::ControlSubTask(void* p) {
         return m_pSubTask;
     }
     if (m_pSubTask->GetTaskType() == 0x38c && this->field_28) {
-        if (*(unsigned char*)(s + 0x29)) {
+        if (this->field_29) {
             this->field_20 = gTimeMs;
-            *(unsigned char*)(s + 0x29) = 0;
+            this->field_29 = 0;
         }
         if (this->field_24 + this->field_20 <= gTimeMs) {
             float* pos = FleeTargetPos_682(s);
@@ -703,7 +703,7 @@ CTaskComplexFleeEntity::CTaskComplexFleeEntity(void* e, bool a, float b, int c, 
 
 // 0x683a00
 void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(void* ped) {
-    CTask* t = *(CTask**)((char*)((CPed*)ped)->m_intelligence + 0x14);
+    CTask* t = (((CPed*)ped)->m_intelligence)->m_TaskMgr.primary[4];
     if (t && t->GetTaskType() == 912) {
         ((CTaskComplexWander*)t)->SetPathNodesFrom((CTaskComplexWander*)m_pSubTask);
     }

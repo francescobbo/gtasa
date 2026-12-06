@@ -94,7 +94,7 @@ static void Release_6f8cb0_slot(char* self, int off, int flag) {
 void CHeli::Render() {
     char* self = (char*)this;
     *(int*)(self + 0x4d0) = gTimeMs + 0xbb8;
-    ((CVehicleModelInfo*)gModelInfos[*(short*)(self + 0x22)])->SetColours((unsigned char)self[0x434], (unsigned char)self[0x435], (unsigned char)self[0x436], (unsigned char)self[0x437]);
+    ((CVehicleModelInfo*)gModelInfos[this->m_modelIndex])->SetColours((unsigned char)self[0x434], (unsigned char)self[0x435], (unsigned char)self[0x436], (unsigned char)self[0x437]);
     Release_6f8cb0_slot(self, 0x678, 0xff);
     Release_6f8cb0_slot(self, 0x680, 0xff);
     Release_6f8cb0_slot(self, 0x67c, 0);
@@ -386,11 +386,11 @@ void CHeli::ProcessControlInputs(int a0) {
     pad = (char*)CPad::GetPad(param_2);
     s = ((CPad*)pad)->GetAccelerate();
     s7 = ((CPad*)pad)->GetBrake();
-    *(float*)(self + 0x998) = (float)((int)s - (int)s7) / gFlt_8a3248;
+    this->m_fAccelerationBreakStatus = (float)((int)s - (int)s7) / gFlt_8a3248;
     if (g_bfc063 == 0 || g_cb92d3 == 0) {
         d6c_cb92d4 = 0;
         s = ((CPad*)pad)->Func_550590();
-        *(float*)(self + 0x990) = (float)(int)s * g_8a1db0;
+        this->field_990 = (float)(int)s * g_8a1db0;
         s = ((CPad*)pad)->GetSteeringLeftRight();
     } else {
         CPad::GetPad(param_2);
@@ -400,17 +400,17 @@ void CHeli::ProcessControlInputs(int a0) {
             p = (char*)CPad::GetPad(param_2);
             if (*(short*)(p + 0x2c) == 0) {
                 CPad::GetPad(param_2);
-                *(float*)(self + 0x994) -= gFlt_c007c4 * gFlt_8b6f90;
+                this->field_994 -= gFlt_c007c4 * gFlt_8b6f90;
                 CPad::GetPad(param_2);
-                *(float*)(self + 0x990) = gFlt_c007c8 * gFlt_8b6f90 + *(float*)(self + 0x990);
+                this->field_990 = gFlt_c007c8 * gFlt_8b6f90 + this->field_990;
             }
-            if (Abs_6f8(*(float*)(self + 0x994)) < gFlt_8bcdb8)
-                *(float*)(self + 0x994) = __CIpow() * *(float*)(self + 0x994);
-            if (Abs_6f8(*(float*)(self + 0x990)) < gFlt_8bcdb8)
-                *(float*)(self + 0x990) = __CIpow() * *(float*)(self + 0x990);
+            if (Abs_6f8(this->field_994) < gFlt_8bcdb8)
+                this->field_994 = __CIpow() * this->field_994;
+            if (Abs_6f8(this->field_990) < gFlt_8bcdb8)
+                this->field_990 = __CIpow() * this->field_990;
             goto LAB_6f93e2;
         }
-        if (((0.0f < Abs_6f8(*(float*)(self + 0x994))) || (0.0f < Abs_6f8(*(float*)(self + 0x990)))) && d6c_cb92d4 == 2) {
+        if (((0.0f < Abs_6f8(this->field_994)) || (0.0f < Abs_6f8(this->field_990))) && d6c_cb92d4 == 2) {
             s = ((CPad*)CPad::GetPad(param_2))->GetSteeringLeftRight();
             if (s == 0) {
                 s = ((CPad*)CPad::GetPad(param_2))->Func_550590();
@@ -421,31 +421,31 @@ void CHeli::ProcessControlInputs(int a0) {
         if (s == 0 && (s = ((CPad*)pad)->Func_550590()) == 0 && d6c_cb92d4 == 2) goto LAB_6f93e2;
         d6c_cb92d4 = 0;
         s = ((CPad*)pad)->Func_550590();
-        *(float*)(self + 0x990) = (float)(int)s * g_8a1db0;
+        this->field_990 = (float)(int)s * g_8a1db0;
         s = ((CPad*)pad)->GetSteeringLeftRight();
     }
-    *(float*)(self + 0x994) = (float)-(int)s * g_8a1db0;
+    this->field_994 = (float)-(int)s * g_8a1db0;
 
 LAB_6f93e2:
-    if (1.0f < *(float*)(self + 0x990)) *(float*)(self + 0x990) = 1.0f;
-    if (*(float*)(self + 0x990) < g_8a1df8) *(float*)(self + 0x990) = g_8a1dc8;
-    if (1.0f < *(float*)(self + 0x994)) *(float*)(self + 0x994) = 1.0f;
-    if (*(float*)(self + 0x994) < g_8a1df8) *(float*)(self + 0x994) = g_8a1dc8;
+    if (1.0f < this->field_990) this->field_990 = 1.0f;
+    if (this->field_990 < g_8a1df8) this->field_990 = g_8a1dc8;
+    if (1.0f < this->field_994) this->field_994 = 1.0f;
+    if (this->field_994 < g_8a1df8) this->field_994 = g_8a1dc8;
 
     b = ((CPad*)pad)->GetLookRight();
-    *(float*)(self + 0x98c) = (float)b;
-    if (((CPad*)pad)->GetLookLeft() != 0) *(float*)(self + 0x98c) = g_8a1dc8;
+    this->field_98c = (float)b;
+    if (((CPad*)pad)->GetLookLeft() != 0) this->field_98c = g_8a1dc8;
     if (((CPad*)pad)->GetHorn() != 0 && 0.0f < *(float*)(*(char**)(self + 0x14) + 0x28)) {
-        *(float*)(self + 0x98c) = 0.0f;
+        this->field_98c = 0.0f;
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
         vecIn[2] = 1.0f;
         CrossProduct((CVector*)vecOut, (CVector*)vecIn, (CVector*)*(void**)(self + 0x14));
         Normalise(vecOut, 0);
-        fv = (*(float*)(self + 0x4c) * vecOut[2] + *(float*)(self + 0x44) * vecOut[0] +
-              *(float*)(self + 0x48) * vecOut[1]) *
+        fv = (this->m_moveSpeed[2] * vecOut[2] + this->m_moveSpeed[0] * vecOut[0] +
+              this->m_moveSpeed[1] * vecOut[1]) *
              *(float*)(*(char**)(self + 0x388) + 0x24);
-        *(float*)(self + 0x990) = Clamp_6f9160(fv, g_8a1f70, gFlt_8a1d08);
+        this->field_990 = Clamp_6f9160(fv, g_8a1f70, gFlt_8a1d08);
 
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
@@ -455,28 +455,28 @@ LAB_6f93e2:
         vecOut[1] = pf[1];
         vecOut[2] = pf[2];
         Normalise(vecOut, 0);
-        fv = (*(float*)(self + 0x4c) * vecOut[2] + *(float*)(self + 0x44) * vecOut[0] +
-              *(float*)(self + 0x48) * vecOut[1]) *
+        fv = (this->m_moveSpeed[2] * vecOut[2] + this->m_moveSpeed[0] * vecOut[0] +
+              this->m_moveSpeed[1] * vecOut[1]) *
              *(float*)(*(char**)(self + 0x388) + 0x1c);
-        *(float*)(self + 0x994) = Clamp_6f9160(fv, g_8a1f70, gFlt_8a1d08);
+        this->field_994 = Clamp_6f9160(fv, g_8a1f70, gFlt_8a1d08);
     }
     *(unsigned char*)(self + 0x428) &= 0xdf;
     *(int*)(self + 0x494) = 0;
-    *(float*)(self + 0x4a0) = 1.0f;
+    this->m_brakePedal = 1.0f;
     *(int*)(self + 0x49c) = 0;
     if (*(short*)(pad + 0x10e) != 0) {
         ((CPed*)FindPlayerPed(-1))->Func_6290b0();
         len = Func_CIsqrt(0.0f); // x87 input not visible in the draft
         if (gFlt_8bc5e0 < len) {
             float k = gFlt_8bc5d8 / len;
-            *(float*)(self + 0x44) = k * *(float*)(self + 0x44);
-            *(float*)(self + 0x48) = *(float*)(self + 0x48) * k;
-            *(float*)(self + 0x4c) = k * *(float*)(self + 0x4c);
+            this->m_moveSpeed[0] = k * this->m_moveSpeed[0];
+            this->m_moveSpeed[1] = this->m_moveSpeed[1] * k;
+            this->m_moveSpeed[2] = k * this->m_moveSpeed[2];
         }
     }
-    if (*(float*)(self + 0x4c0) < g_8a3940) {
-        *(float*)(self + 0x998) = g_8a2408;
-        *(float*)(self + 0x98c) = *(float*)(self + 0x98c) + g_8a1dd0;
+    if (this->m_fHealth < g_8a3940) {
+        this->m_fAccelerationBreakStatus = g_8a2408;
+        this->field_98c = this->field_98c + g_8a1dd0;
     }
 }
 
@@ -511,35 +511,35 @@ void CHeli::Vfunc68() {
         if ((*(unsigned int*)(*(char**)(self + 0x384) + 0xcc) & 0x2000000) == 0) return;
         self[0x428] = (char)(self[0x428] & 0xef);
         fv = gFlt_c0fd50 * gFlt_8bcef8;
-        if (*(float*)(self + 0x84c) <= fv) {
+        if (this->m_wheelSpeed[1] <= fv) {
             *(int*)(self + 0x84c) = 0;
         } else {
             self[0xb8] = 0;
-            *(float*)(self + 0x84c) -= fv;
+            this->m_wheelSpeed[1] -= fv;
         }
         goto LAB_6f9b1d;
     }
-    if (*(float*)(self + 0x84c) < gFlt_8ad650 && (*(unsigned int*)(self + 0x40) & 0x100) == 0) {
-        short ty = *(short*)(self + 0x22);
-        fv = *(float*)(self + 0x84c) + ((ty == 0x1d1 || ty == 0x1f5) ? g_8a3600 : g_8a1fe8);
-        *(float*)(self + 0x84c) = fv;
+    if (this->m_wheelSpeed[1] < gFlt_8ad650 && (this->m_physicalFlags & 0x100) == 0) {
+        short ty = this->m_modelIndex;
+        fv = this->m_wheelSpeed[1] + ((ty == 0x1d1 || ty == 0x1f5) ? g_8a3600 : g_8a1fe8);
+        this->m_wheelSpeed[1] = fv;
     }
-    if (gFlt_8a240c < *(float*)(self + 0x84c)) {
+    if (gFlt_8a240c < this->m_wheelSpeed[1]) {
         bool bVar3 = false;
-        short ty = *(short*)(self + 0x22);
+        short ty = this->m_modelIndex;
         int mode;
-        if ((*(unsigned int*)(self + 0x40) & 0x8000000) != 0 && (ty == 0x1bf || ty == 0x1a1)) bVar3 = true;
+        if ((this->m_physicalFlags & 0x8000000) != 0 && (ty == 0x1bf || ty == 0x1a1)) bVar3 = true;
         if ((self[0x42c] & 0x80) == 0) {
-            if ((((unsigned char)self[0x960] > 3 || bVar3) && *(float*)(self + 0x998) <= 0.0f) &&
-                Abs_6f8(*(float*)(self + 0x44)) <= gFlt_8a5624 &&
-                Abs_6f8(*(float*)(self + 0x48)) <= gFlt_8a5624 &&
-                Abs_6f8(*(float*)(self + 0x4c)) <= gFlt_8a5624)
+            if ((((unsigned char)self[0x960] > 3 || bVar3) && this->m_fAccelerationBreakStatus <= 0.0f) &&
+                Abs_6f8(this->m_moveSpeed[0]) <= gFlt_8a5624 &&
+                Abs_6f8(this->m_moveSpeed[1]) <= gFlt_8a5624 &&
+                Abs_6f8(this->m_moveSpeed[2]) <= gFlt_8a5624)
                 goto LAB_6f9915;
             mode = 6;
         } else {
             mode = 2;
         }
-        ((CVehicle*)self)->Func_712740(mode, *(float*)(self + 0x98c), *(float*)(self + 0x990), *(float*)(self + 0x994), *(float*)(self + 0x998));
+        ((CVehicle*)self)->Func_712740(mode, this->field_98c, this->field_990, this->field_994, this->m_fAccelerationBreakStatus);
     }
 
 LAB_6f9915:
@@ -557,7 +557,7 @@ LAB_6f9915:
         }
         fv = local_18;
         if (g_8a1d10 < local_18) {
-            short ty = *(short*)(self + 0x22);
+            short ty = this->m_modelIndex;
             local_18 = 1.0f;
             f4 = gFlt_8a227c;
             if (ty == 0x1d1 || ty == 0x1f5) local_18 = f4;
@@ -569,13 +569,13 @@ LAB_6f9915:
                 DraftFunc_70ad60_71d3a0((int)(intptr_t)self, 0, 0.0f, 0.0f, 0.0f, (unsigned int)*(int*)(self + 0x14), -3, fv, local_18);
         }
         b5 = (unsigned char)self[0x36] >> 3;
-        if ((b5 != 0 && b5 != 3) || *(float*)(self + 0x84c) <= gFlt_8bcee8) {
+        if ((b5 != 0 && b5 != 3) || this->m_wheelSpeed[1] <= gFlt_8bcee8) {
             if (b5 == 2) {
                 pv = (*(char**)(self + 0x14) == 0) ? (int*)(self + 4) : (int*)(*(char**)(self + 0x14) + 0x30);
                 Func_75ef10(*(float*)&pv[0], *(float*)&pv[1], *(float*)&pv[2], 1, 1.0f);
             }
         } else {
-            local_14 = *(float*)(self + 0x84c) / g_8a4058;
+            local_14 = this->m_wheelSpeed[1] / g_8a4058;
             local_18 = local_14;
             if (g_8a1dc0 < local_14) local_18 = 1.0f;
             pv = (*(char**)(self + 0x14) == 0) ? (int*)(self + 4) : (int*)(*(char**)(self + 0x14) + 0x30);
@@ -584,8 +584,8 @@ LAB_6f9915:
     }
 
 LAB_6f9b1d:
-    if (*(short*)(self + 0x22) != 0x1d1 && *(short*)(self + 0x22) != 0x1f5 &&
-        *(float*)(self + 0x84c) < gFlt_8bcee4 && gFlt_8bcee0 < *(float*)(self + 0x84c) &&
+    if (this->m_modelIndex != 0x1d1 && this->m_modelIndex != 0x1f5 &&
+        this->m_wheelSpeed[1] < gFlt_8bcee4 && gFlt_8bcee0 < this->m_wheelSpeed[1] &&
         *(int*)(self + 0x678) != 0) {
         pa = (*(char**)(self + 0x14) == 0) ? (float*)(self + 4) : (float*)(*(char**)(self + 0x14) + 0x30);
         pb = (((char*)gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : (float*)(((char*)gCamera.m_matrix) + 0x30);
@@ -594,7 +594,7 @@ LAB_6f9b1d:
         local_14 = pb[2] - pa[2];
         local_18 = local_14 * local_14 + local_2c * local_2c + local_30 * local_30;
         if (local_18 < gFlt_8a4060 &&
-            (local_1c = Abs_6f8(*(float*)(self + 0x958) - *(float*)(self + 0x82c)), gFlt_8a22b8 < local_1c)) {
+            (local_1c = Abs_6f8(this->m_fPropRotate - this->m_wheelRotation[1]), gFlt_8a22b8 < local_1c)) {
             CMatrix mat2; // local at ebp-0x80 (a second, unused CMatrix temp at ebp-0x11c is not written)
             mat2.m_attached = 0;
             mat2.m_ownsAttached = 0;
@@ -1086,8 +1086,8 @@ void CHeli::ProcessControl() {
         if (((char*)self)[0x3ba] == 0x28) {
             sel = 1;
             if ((char*)FindPlayerVehicle(-1, false)) {
-                if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 3) sel = 0;
-                else if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 4) sel = 0;
+                if ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3) sel = 0;
+                else if ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4) sel = 0;
             }
         }
         if (sel == 1) {

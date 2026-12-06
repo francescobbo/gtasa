@@ -289,7 +289,7 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
         if (!g || !g->membership.IsLeader(m_victim))
             return false;
     }
-    if (!(DotProduct(m_collisionImpactVelocity, *(CVector*)((char*)*(CMatrix**)((char*)ped + 0x14) + 0x10)) <= -0.5f))
+    if (!(DotProduct(m_collisionImpactVelocity, (*(CMatrix**)((char*)ped + 0x14))->up) <= -0.5f))
         return false;
     CTask* mine = TASKMGR(ped)->FindActiveTaskByType(0x4b2);
     if (!mine)
@@ -1058,7 +1058,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
     if (INTEL(ped)->Func_61d280(0x4bf))
         return false;
     if (*(int*)((char*)ped + 0x598) == 6 && GetEventType() == 27) {
-        if (*(int*)((char*)FindPlayerWanted(-1) + 0x2c))
+        if ((FindPlayerWanted(-1))->m_WantedLevel)
             return false;
         if (m_2dEffect->u.t3.b34 != 5 || !Func_62eac0(*(short*)((char*)ped + 0x22), m_2dEffect->u.t3.name))
             return false;
@@ -1134,7 +1134,7 @@ bool CEventAcquaintancePed::AffectsPedGroup(void* group) {
     if (GetEventType() == 0x27 || GetEventType() == 0x26) {
         if (m->GetLeader() && m->GetLeader()->IsPlayer())
             return false;
-        int idx = *(int*)(*(char**)((char*)FindPlayerPed(-1) + 0x480) + 0x38);
+        int idx = *(int*)((*(char **)&(FindPlayerPed(-1))->m_playerData) + 0x38);
         if (gPedGroups[idx].membership.IsMember(m_AcquaintancePed))
             return false;
     }
@@ -1692,7 +1692,7 @@ bool CEventEditableResponse::InformRespectedFriends(void* ped) {
         if (type == 6) {
             if (otherType != 6)
                 continue;
-            char* playerData = *(char**)((char*)FindPlayerPed(0) + 0x480);
+            char* playerData = (*(char **)&(FindPlayerPed(0))->m_playerData);
             char* wanted = playerData ? *(char**)playerData : 0;
             if (*(int*)(wanted + 0x2c))
                 continue;
@@ -2771,7 +2771,7 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
     int delay = 0;
     if (ev->GetEventType() == 36 || ev->GetEventType() == 37) {
         ev->Func_4bd620(group);
-        int idx = *(int*)(*(char**)((char*)FindPlayerPed(-1) + 0x480) + 0x38);
+        int idx = *(int*)((*(char **)&(FindPlayerPed(-1))->m_playerData) + 0x38);
         if (!gPedGroups[idx].membership.IsMember((CPed*)ped) && *((unsigned char*)ped + 0x484) != 2 && (((CPed*)((CEventAcquaintancePed*)ev)->m_AcquaintancePed)->m_nPedFlags & 0x100)) {
             delay = 5000;
             if (ev->field_e == 200)

@@ -709,12 +709,12 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     float local_c;
     char* local_8;
 
-    fVar1 = *(float*)(param_2 + 0x40) * *param_4 + *(float*)(param_2 + 0x44) * param_4[1] +
-            *(float*)(param_2 + 0x48) * param_4[2];
+    fVar1 = piece->speed.x * *param_4 + piece->speed.y * param_4[1] +
+            piece->speed.z * param_4[2];
     fVar1 = (fVar1 + fVar1) * gBranchDraft_94353c;
-    local_14 = *(float*)(param_2 + 0x40) - fVar1 * *param_4;
-    local_10 = *(float*)(param_2 + 0x44) - param_4[1] * fVar1;
-    local_c = *(float*)(param_2 + 0x48) - fVar1 * param_4[2];
+    local_14 = piece->speed.x - fVar1 * *param_4;
+    local_10 = piece->speed.y - param_4[1] * fVar1;
+    local_c = piece->speed.z - fVar1 * param_4[2];
     local_8 = param_1;
     iVar3 = DraftCall_00853e0c();
     local_20 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
@@ -740,17 +740,17 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     local_14 = fVar1 * local_14;
     local_10 = fVar1 * local_10;
     local_c = fVar1 * local_c;
-    *(float*)(param_2 + 0x40) = gBranchDraft_943534 * local_14;
-    *(float*)(param_2 + 0x44) = fVar2 * local_10;
-    *(float*)(param_2 + 0x48) = fVar2 * local_c;
-    *(float*)(param_2 + 0x38) = *(float*)(param_2 + 0x5c) + param_5;
+    piece->speed.x = gBranchDraft_943534 * local_14;
+    piece->speed.y = fVar2 * local_10;
+    piece->speed.z = fVar2 * local_c;
+    piece->pos.z = piece->height + param_5;
     *(unsigned int*)(param_2 + 0x60) = 0;
     if (fVar1 < (float)0.05000000074505806) {
-        *(unsigned char*)(param_2 + 0x4c) = 1;
+        piece->stopped = 1;
         if (*param_1 == '\0') goto LAB_005b4a9c;
         DraftCall_00853e0c();
         iVar3 = (gta_missing_at(0x5b4c46, "unwritten call in bulk reconstruction"), (int)0);
-        *(int*)(param_2 + 0x70) = 0x20 - iVar3;
+        piece->life = 0x20 - iVar3;
     }
     if (*param_1 != '\0') {
         return;
@@ -759,8 +759,8 @@ LAB_005b4a9c:
     ::new (local_60) CFxPrtMult((float)(1.0), (float)(1.0), (float)(1.0), (float)(0.1f), (float)(0.3f), (float)(0.0), (float)(0.15f));
     iVar3 = 4;
     do {
-        local_2c = *(float*)(param_2 + 0x30);
-        local_28 = *(float*)(param_2 + 0x34);
+        local_2c = piece->pos.x;
+        local_28 = piece->pos.y;
         local_24 = *(unsigned int*)(param_2 + 0x38);
         iVar4 = DraftCall_00853e0c();
         local_2c = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_2c;

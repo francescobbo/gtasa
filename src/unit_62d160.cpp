@@ -927,7 +927,7 @@ int CIdList::ChooseModel(char lowWanted, char filtered) {
             id = filtered ? sel[k] : ids[k];
             f = *(short*)(((char*)gModelInfos[id]) + 0x52);
         }
-        if (!IsInListA_46f830(id) && !IsInListB_46f900(id) && !(char)IsModelLoadedAndListed_408270(id) && (!lowWanted || *(short*)(((char*)gModelInfos[id]) + 8) < 3))
+        if (!IsInListA_46f830(id) && !IsInListB_46f900(id) && !(char)IsModelLoadedAndListed_408270(id) && (!lowWanted || gModelInfos[id]->m_nRefCount < 3))
             return id;
     }
     return -1;
@@ -1231,7 +1231,7 @@ placed:
     }
     if (g_9e0c85 && type == 0x16) {
         CEventSexyPed ev((CEntity*)FindPlayerPed(-1));
-        *(short*)((char*)&ev + 0xe) = 0x4bc;
+        (&ev)->field_e = 0x4bc;
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         int w = 10 - (int)(r * -4.0);
@@ -1457,7 +1457,7 @@ int Func_630e10(bool cops, char* veh) {
                 int m = *slot;
                 if (m < 0 || gStreamingInfo[m].loadState != 1)
                     continue;
-                if (use != 4 && *(short*)(((char*)gModelInfos[m]) + 8) != use)
+                if (use != 4 && gModelInfos[m]->m_nRefCount != use)
                     continue;
                 if (!AnySpecialCarFlag_4075e0() && (!Func_62e100(m) || !((1 << bit) & *(unsigned short*)(((char*)gModelInfos[m]) + 0x30))))
                     continue;
@@ -1982,7 +1982,7 @@ void Func_632380(CEntity* dummy) {
     dummy->ResolveReferences();
     obj->SetDummy(dummy);
     WorldAdd(obj);
-    if (IsGlassModel(obj) && (*(unsigned short*)(((char*)gModelInfos[obj->m_modelIndex]) + 0x12) & 0x7800) != 0x2800) {
+    if (IsGlassModel(obj) && (gModelInfos[obj->m_modelIndex]->m_nFlags & 0x7800) != 0x2800) {
         obj->m_flags &= ~0x80;
         return;
     }
@@ -2051,7 +2051,7 @@ void Func_632470(CEntity* obj) {
         dummy->m_flags |= 0x80;
         ((CDummyObject*)((char*)dummy))->UpdateFromObject(obj);
     }
-    if (IsGlassModel(obj) && (*(unsigned short*)(((char*)gModelInfos[obj->m_modelIndex]) + 0x12) & 0x7800) != 0x2800)
+    if (IsGlassModel(obj) && (gModelInfos[obj->m_modelIndex]->m_nFlags & 0x7800) != 0x2800)
         dummy->m_flags &= ~0x80u;
     WorldRemove(obj);
     delete obj;
@@ -2914,10 +2914,10 @@ int CIdList::Func_62f910(int param_2) {
     if (0 < iVar4) {
         do {
             iVar5 = (int)*(short*)(param_1 + iVar3 * 2);
-            sVar1 = *(short*)(((char*)gModelInfos[iVar5]) + 8);
+            sVar1 = gModelInfos[iVar5]->m_nRefCount;
             if ((sVar1 < sVar6) ||
                 ((sVar1 == sVar6 && (*(char*)(((char*)gModelInfos[iVar5]) + 0x50) < local_c)))) {
-                sVar6 = *(short*)(((char*)gModelInfos[iVar5]) + 8);
+                sVar6 = gModelInfos[iVar5]->m_nRefCount;
                 local_c = (int)*(char*)(((char*)gModelInfos[iVar5]) + 0x50);
                 iVar2 = iVar5;
             }

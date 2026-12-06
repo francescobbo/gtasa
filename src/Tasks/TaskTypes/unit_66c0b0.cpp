@@ -1027,7 +1027,7 @@ bool CTaskSimpleCarCloseDoorFromOutside::MakeAbortable(void* ped, int priority, 
     if (priority != 2)
         return false;
     if (m_anim)
-        *(float*)((char*)m_anim + 0x1c) = -1000.0f;
+        m_anim->blendDelta = -1000.0f;
     if (m_veh) {
         int group;
         GetAnimIds_66b610(&group, &priority);
@@ -2173,7 +2173,7 @@ typedef void(__thiscall* Vfunc28Float_670420)(CVehicle*, void*, int, int, int, f
 bool CTaskSimpleCarOpenDoorFromOutside::MakeAbortable(void* a, int b, void* c) {
     if (b == 2) {
         if (m_anim)
-            *(float*)((char*)m_anim + 0x1c) = g_8a2478;
+            m_anim->blendDelta = g_8a2478;
         if (m_veh) {
             int group;
             GetAnimIds_66af20(&group, &b);

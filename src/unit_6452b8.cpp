@@ -1161,7 +1161,7 @@ static inline float VehHeading_6452(CVehicle* v) {
 // for a player (cam modes 0x31 / 0x37), else the target entity's bone / position / the offset field_38 through its matrix.
 void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
     CVector off = {0.0f, 0.0f, 0.0f};
-    *(unsigned*)((char*)ped + 0x528) &= 0xfffffffb;
+    ped->m_member50c.m_flags &= 0xfffffffb;
     float pitch = 0.0f;
     if (ped->IsPlayer()) {
         float range = g_8a1f7c;
@@ -1210,7 +1210,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
     bone.y = pp->y;
     float ang = GetRadianAngleBetweenPoints_54cae0(off.x, off.y, bone.x, bone.y);
     CVehicle* veh = ped->m_pVehicle;
-    if (veh && *(int*)((char*)veh + 0x590) == 9) {
+    if (veh && veh->m_nVehicleType == 9) {
         float dx = bone.x - off.x;
         float dy = bone.y - off.y;
         float dist = (float)sqrt(dx * dx + dy * dy);

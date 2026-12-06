@@ -2617,7 +2617,7 @@ extern double gDbl_8a1f28_772;     // 0x8a1f28 (look-ahead time)
 bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
     char* ped = (char*)vehicle;
     char* info = (char*)GetWeaponInfo_7771e0(type, 1);
-    char* b = (char*)((int)(intptr_t)gModelInfos[*(short*)(ped + 0x22)]);
+    char* b = (char*)((int)(intptr_t)gModelInfos[vehicle->m_modelIndex]);
     char* bone = PT_771(b, 0x5c);
     if (IN_771(b, 0x3c) != 5)
         bone += 0x30;
@@ -3012,7 +3012,7 @@ char Func_774e80_768(int* weapon, int owner) {
         else if (weapon[0] == 0x1f)
             fp = k_8be4f4;
         CPed* pl = (CPed*)((char*)FindPlayerPed(-1));
-        if ((pl->m_nPedFlags & 0x4000000) != 0 || *(int*)((char*)FindPlayerPed(-1) + 0xfc) != 0)
+        if ((pl->m_nPedFlags & 0x4000000) != 0 || (*(int*)&(FindPlayerPed(-1))->m_attachedTo) != 0)
             fp *= k_8a2248;
 
         int r = (DraftCall_00853e0c() & 0x7f) - 0x40;
@@ -3066,7 +3066,7 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
         if (arg2->m_matrix) {
             heading = (float)atan2(-arg2->m_matrix->up.x, arg2->m_matrix->up.y); // 0x8547ea is _CIatan2
         } else
-            heading = *(float*)((char*)arg2 + 0x10);
+            heading = arg2->m_placement.heading;
         float deg = (float)(heading * 180.0 / PI);
         float rad = (float)(deg * gD_8be4c8_771);
         double px = pos[0];

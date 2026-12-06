@@ -443,7 +443,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
 // 0x467280
 void GenerateRoadBlocks() {
-    if (!*(short*)((char*)FindPlayerWanted(-1) + 0x1c) || !FindPlayerVehicle(-1, false))
+    if (!(FindPlayerWanted(-1))->m_ChanceOnRoadBlock || !FindPlayerVehicle(-1, false))
         gRoadBlocksActive = 0;
     else {
         if (!gRoadBlocksActive)
@@ -474,7 +474,7 @@ void GenerateRoadBlocks() {
             gRoadBlockDone[i] = 1;
             {
                 int r = rand() & 0x7f;
-                if (r >= *(unsigned short*)((char*)FindPlayerWanted(-1) + 0x1c))
+                if (r >= (*(unsigned short*)&(FindPlayerWanted(-1))->m_ChanceOnRoadBlock))
                     continue;
                 float width;
                 CVector dir;

@@ -504,10 +504,10 @@ void Func_56be00(unsigned int, float, int); // 0x56be00 (the original also pushe
 // 0x4410c0
 void CEntryExit::RequestObjectsInFrustum() {
     char* g = (char*)g_9e229c;
-    float t1 = *(float*)(g + 0x24);
-    float t2 = *(float*)(g + 0x28);
+    float t1 = g_9e229c->m_ExitPos[1];
+    float t2 = g_9e229c->m_ExitPos[2];
     float v[3];
-    v[0] = *(float*)(g + 0x20);
+    v[0] = g_9e229c->m_ExitPos[0];
     v[1] = t1;
     v[2] = t2;
     Func_56be00((uintptr_t)v, m_ExitAngle, 0x20);

@@ -122,7 +122,7 @@ void __stdcall Func_4413c0(int* ped) {
     char state = *(char*)(ent + 0x13c);
     if (state != 2 && state != 6) {
         int val;
-        if (*(char*)((char*)g_9e229c + 0x32) == 0) {
+        if (g_9e229c->field_32 == 0) {
             val = 1;
             g_interiorMan.SetStealableObjectStolen(ent, val);
         } else {
@@ -148,9 +148,9 @@ int Func_4414e0(void* p1, float* p2) {
 // 0x441550
 void __stdcall Func_441550(float* outPos) {
     CVector pos;
-    pos.x = *(float*)((char*)g_9e229c + 0x20);
-    pos.y = *(float*)((char*)g_9e229c + 0x24);
-    pos.z = *(float*)((char*)g_9e229c + 0x28);
+    pos.x = g_9e229c->m_ExitPos[0];
+    pos.y = g_9e229c->m_ExitPos[1];
+    pos.z = g_9e229c->m_ExitPos[2];
     *(CVector*)outPos = pos;
     if (TestSphereAgainstWorld(pos, 0.35f, 0, true, true, true, true, true, false) == 0) {
         return;
@@ -416,9 +416,9 @@ bool CEntryExit::TransitionStarted(char* ped) {
     center[1] = (this->m_entranceRect.top + this->m_entranceRect.bottom) * g_8a1dd0;
     center[2] = this->m_entranceZ;
     float diff[3];
-    diff[0] = *(float*)((char*)g_9e229c + 0x20) - center[0];
-    diff[1] = *(float*)((char*)g_9e229c + 0x24) - center[1];
-    diff[2] = *(float*)((char*)g_9e229c + 0x28) - center[2];
+    diff[0] = g_9e229c->m_ExitPos[0] - center[0];
+    diff[1] = g_9e229c->m_ExitPos[1] - center[1];
+    diff[2] = g_9e229c->m_ExitPos[2] - center[2];
     if (((CPed*)ped)->Func_626110() == 0) {
         return false;
     }
@@ -483,9 +483,9 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
     char* self = (char*)this;
     int* ped = (int*)pedPtr;
     float destPos[3];
-    destPos[0] = *(float*)((char*)g_9e229c + 0x20);
-    destPos[1] = *(float*)((char*)g_9e229c + 0x24);
-    destPos[2] = *(float*)((char*)g_9e229c + 0x28);
+    destPos[0] = g_9e229c->m_ExitPos[0];
+    destPos[1] = g_9e229c->m_ExitPos[1];
+    destPos[2] = g_9e229c->m_ExitPos[2];
     int playerVeh = (int)(intptr_t)((CPed*)ped)->GetHeldEntity();
     if (playerVeh != 0) {
         *(unsigned char*)(playerVeh + 0x2f) = *(unsigned char*)((char*)g_9e229c + 0x32);
@@ -560,7 +560,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
             CEventGroupEvent evg((CPed*)ped, (CEvent*)ev);
             ((CPedGroupIntelligence*)((char*)(intptr_t)h + 0x30))->AddEvent(&evg);
         }
-        if (*(char*)((char*)g_9e229c + 0x32) == 0 || *self == 0) {
+        if (g_9e229c->field_32 == 0 || *self == 0) {
             return false;
         }
         // the original indexes the entry/exit stack at 0x9e2200 as [n + 0x9e21fc] / [n + 0x9e21f8] (= [n-1] / [n-2])
@@ -586,7 +586,7 @@ finish_transition:
     *(unsigned short*)(playerInfo + 0x10e) &= 0xfff7;
     Func_5bc2b0(ped);
     if (((this->m_Flags) & 0x200) != 0) {
-        *(unsigned short*)((char*)g_9e229c + 0x30) &= 0xdfff;
+        g_9e229c->m_Flags &= 0xdfff;
         return true;
     }
     gCamera.SetPosnV((CVector*)destPos);
@@ -615,17 +615,17 @@ finish_transition:
     }
     ResumeCounter();
     ClearStreamingFlags(0x20);
-    if (*(unsigned char*)((char*)g_9e229c + 0x33) == 0) {
+    if (g_9e229c->m_SkyColor == 0) {
         Func_578940(0);
     } else {
-        Func_5788f0(*(unsigned char*)((char*)g_9e229c + 0x33) - 1, 0);
+        Func_5788f0(g_9e229c->m_SkyColor - 1, 0);
     }
     Func_746350(*(unsigned char*)((char*)g_9e229c + 0x30) & 1);
     typedef void(__thiscall * SetPosFn)(void*, float, float, float, int);
     if (((unsigned int)ped[0x11b] & 0x100u) == 0) {
         Func_441550(destPos);
         ((SetPosFn)(*(void**)(*ped + 0x38)))(ped, destPos[0], destPos[1], destPos[2], 0);
-        float heading = (*(float*)((char*)g_9e229c + 0x2c) * 3.689349e+19f) / 0.0f;
+        float heading = (g_9e229c->m_ExitAngle * 3.689349e+19f) / 0.0f;
         *(float*)(ped + 0x156) = heading;
         *(float*)(ped + 0x157) = heading;
         if (ped[5] == 0) {
@@ -638,7 +638,7 @@ finish_transition:
         typedef float(__thiscall * GetHeightFn)(void*);
         float z = ((GetHeightFn)(*(void**)(*veh + 0xd4)))(veh) + (destPos[2] - 0.0f);
         ((SetPosFn)(*(void**)(*veh + 0x38)))(veh, destPos[0], destPos[1], z, 0);
-        float heading = (*(float*)((char*)g_9e229c + 0x2c) * 3.689349e+19f) / 0.0f;
+        float heading = (g_9e229c->m_ExitAngle * 3.689349e+19f) / 0.0f;
         if (veh[5] == 0) {
             *(float*)(veh + 4) = heading;
         } else {
@@ -648,8 +648,8 @@ finish_transition:
     gCamera.Fade(1.0f, 1);
     void* pedPos = (ped[5] == 0) ? (void*)(ped + 1) : (void*)(ped[5] + 0x30);
     ClearSpaceForMissionEntity_48bfe0((const CVector*)pedPos, (CEntity*)ped);
-    if ((*(unsigned short*)((char*)g_9e229c + 0x30) & 0x10) == 0) {
-        if ((*(unsigned short*)((char*)g_9e229c + 0x30) & 8) != 0) {
+    if ((g_9e229c->m_Flags & 0x10) == 0) {
+        if ((g_9e229c->m_Flags & 8) != 0) {
             Func_4a1b80(self);
             if (this->m_link != 0) {
                 (this->m_Flags) |= 0x10;
@@ -660,12 +660,12 @@ finish_transition:
     }
     CreatePopulationAround();
     ProcessScripts();
-    if ((*(unsigned short*)((char*)g_9e229c + 0x30) & 0x100) != 0) {
+    if ((g_9e229c->m_Flags & 0x100) != 0) {
         Func_441d30(ped);
     }
     Func_4413c0(ped);
-    *(unsigned short*)((char*)g_9e229c + 0x30) &= 0xdfff;
-    if ((*(unsigned short*)((char*)g_9e229c + 0x30) & 0x8000) != 0) {
+    g_9e229c->m_Flags &= 0xdfff;
+    if ((g_9e229c->m_Flags & 0x8000) != 0) {
         RemoveEntryExit(((intptr_t)g_9e229c - (intptr_t)gEntryExits->objects) / 0x3c);
     }
     ((CTaskComplexFacial*)(intptr_t)((CTaskManager*)((char*)(intptr_t)ped[0x11f] + 4))->GetTaskSecondary(3))->StopAll();

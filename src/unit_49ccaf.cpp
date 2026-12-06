@@ -746,7 +746,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6e5: // vehicle (handle) model upgrade slot (param 1) -> model
             CollectParameters(2);
-            gScriptParams[0].iParam = *(short*)(((char*)gModelInfos[*(short*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam) + 0x22)]) + 0x2d6 + gScriptParams[1].iParam * 2);
+            gScriptParams[0].iParam = *(short*)(((char*)gModelInfos[(gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_modelIndex]) + 0x2d6 + gScriptParams[1].iParam * 2);
             StoreParameters(1);
             return 0;
         case 0x6e9: // request vehicle mod (model)
@@ -768,7 +768,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6ec: // vehicle (handle) model info 0x4d2990 -> value
             CollectParameters(1);
-            gScriptParams[0].iParam = ((CVehicleModelInfo*)gModelInfos[*(short*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam) + 0x22)])->GetNumRemaps();
+            gScriptParams[0].iParam = ((CVehicleModelInfo*)gModelInfos[(gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_modelIndex])->GetNumRemaps();
             StoreParameters(1);
             return 0;
         case 0x6ed: // vehicle (handle) 0x70aa60 (param 1)

@@ -1639,7 +1639,7 @@ void CDecision::Func_620600(int column, char inVehicle, float ex1_f, float ex2_f
 
 // 0x6207d0
 bool CDecisionMakers::HasResponse(CPed* ped, int* events, int n) {
-    int dm = *(int*)((char*)ped->m_intelligence + 0xb4);
+    int dm = ped->m_intelligence->m_nDecisionMakerType;
     bool found = false;
     int i = 0;
     while (i < n && !found) {

@@ -814,7 +814,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x665: // ped (handle) model
             CollectParameters(1);
-            gScriptParams[0].iParam = *(short*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x22);
+            gScriptParams[0].iParam = (gPedPool->GetAtRef(gScriptParams[0].iParam))->m_modelIndex;
             StoreParameters(1);
             return 0;
         case 0x667: { // task 0x63eff0 (ped, x, y, z, time)
@@ -928,7 +928,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x687: // clear char tasks
             CollectParameters(1);
-            (*(CPedIntelligence**)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x47c))->ClearTasks(true, true);
+            ((gPedPool->GetAtRef(gScriptParams[0].iParam))->m_intelligence)->ClearTasks(true, true);
             return 0;
     }
     unsigned label = kCases_499ad0[command - 1600];
@@ -981,7 +981,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
     switch (type) {
         case 0x2cf: { // CTaskSimpleCarDriveTimed (vtable store omitted)
             void* mem = TaskNew(0x70);
-            if (mem) return (CTask*)::new (mem) CTaskSimpleCarDrive(*(CVehicle**)(ped + 0x58c), 0, 0);
+            if (mem) return (CTask*)::new (mem) CTaskSimpleCarDrive(pedPtr->m_pVehicle, 0, 0);
             return 0;
         }
         case 0xf4: { // sequence (+ optional sub-task when flag 2 set) + standstill
@@ -1000,7 +1000,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
             return new CTaskSimpleTired(1000);
         case 0x2c0: {
             void* mem = TaskNew(0x34);
-            if (mem) return (CTask*)::new (mem) CTaskComplexLeaveCar(*(CVehicle**)(ped + 0x58c), 0, 0, 1, 0);
+            if (mem) return (CTask*)::new (mem) CTaskComplexLeaveCar(pedPtr->m_pVehicle, 0, 0, 1, 0);
             return 0;
         }
         case 0x398: {

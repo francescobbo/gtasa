@@ -179,7 +179,7 @@ void CTaskComplexLeaveCar::Func_65f210(void* ped) {
     ((CVehicle*)m_pTargetVehicle)->SetGettingOutFlags(d);
     m_nNumGettingInSet = 1;
     (*((unsigned char*)m_pTargetVehicle + 0x485))++;
-    CPed* driver = *(CPed**)((char*)m_pTargetVehicle + 0x460);
+    CPed* driver = m_pTargetVehicle->m_driver;
     if (driver && !driver->IsPlayer() && ped == *(void**)((char*)m_pTargetVehicle + 0x460) && m_bSensibleLeaveCar) {
         *((char*)m_pTargetVehicle + 0x3d0) = 0;
         *((char*)m_pTargetVehicle + 0x3ba) = 0;

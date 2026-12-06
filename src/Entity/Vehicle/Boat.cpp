@@ -222,7 +222,7 @@ void CBoat::Render()
     if (gD_009e0c73 == '\0') {
         ((CVehicle*)this)->CVehicle::Render();
     }
-    if (*(short*)(param_1 + 0x22) != 0x1cc) {
+    if (this->m_modelIndex != 0x1cc) {
         gD_00ca88c0 = 0xffffffff;
         gD_00ca88e4 = 0xffffffff;
         gD_00ca8908 = 0xffffffff;
@@ -521,7 +521,7 @@ void CBoat::Render()
                 Fn_823d30();
             }
         }
-        if (*(short*)(param_1 + 0x22) == 0x1d8) {
+        if (this->m_modelIndex == 0x1d8) {
             gD_00ca88a8 = gD_008bcc20;
             gD_00ca88ac = gD_008bcc88;
             gD_00ca88b0 = gD_008bcc84;

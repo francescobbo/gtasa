@@ -160,9 +160,9 @@ void ColAccelFinish_5cd550(void** ents, int) {
                 if (r.what & 1)
                     *(unsigned*)((char*)ents[r.lod] + 0x1c) |= 0x100000;
                 if (r.what & 8)
-                    *(unsigned short*)(((char*)gModelInfos[r.model]) + 0x12) |= 0x20;
+                    gModelInfos[r.model]->m_nFlags |= 0x20;
                 if (r.what & 4)
-                    *(float*)(((char*)gModelInfos[r.model]) + 0x18) = 400.0f;
+                    gModelInfos[r.model]->m_fDrawDistance = 400.0f;
                 if (r.what & 2) {
                     char* m = ((char*)gModelInfos[r.model]);
                     gModelInfos[r.lodModel]->DeleteCollision();
@@ -192,7 +192,7 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
     short lodModel = *(short*)(l + 0x22);
     unsigned what = 0;
     int model = *(short*)(e + 0x22);
-    if (e[0x34] || *(float*)(((char*)gModelInfos[model]) + 0x18) * g_bfc538 > 300.0f)
+    if (e[0x34] || gModelInfos[model]->m_fDrawDistance * g_bfc538 > 300.0f)
         what = 8;
     int lod = -1;
     for (int k = 0; k < n; k++)

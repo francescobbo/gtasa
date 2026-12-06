@@ -650,7 +650,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
     if (st == 5) {
         if (!q[0x5d]) {
             if (GetPartnerState() >= 5) {
-                CTask* cur = *(CTask**)((char*)ped->m_intelligence + 0x14);
+                CTask* cur = ped->m_intelligence->m_TaskMgr.primary[4];
                 if (cur && cur->GetTaskType() == 0x390 && !cur->GetSubTask()) {
                     CVector a, b;
                     CVector* f1 = ((CPed*)ped)->GetForward(&a);
@@ -1067,7 +1067,7 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
     bool spedA = false, spedB = false;
     if (m_pSubTask->GetTaskType() == 0x38b) {
         char* seek = (char*)m_pSubTask;
-        bool far = *(int*)((char*)ped->m_intelligence + 0x274) > 8;
+        bool far = ped->m_intelligence->m_AnotherStaticCounter > 8;
         *(CVector*)(seek + 0x44) = field_14;
         *(float*)(seek + 0x20) = 3.0f;
         CTask* t38a = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x38a);

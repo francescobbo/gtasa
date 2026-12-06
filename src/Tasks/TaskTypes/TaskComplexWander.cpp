@@ -531,7 +531,7 @@ void CTaskComplexWanderStandard::Func_694980(unsigned a0) { field_34 = a0; }
 // the player is wanted, the subtask is not 0x44f and the wanted level lets this cop chase
 // 0x694990
 int CTaskComplexWanderCop::ShouldPursuePlayer(CPed* ped) {
-    if (*(int*)((char*)FindPlayerWanted(-1) + 0x2c) > 0) {
+    if ((FindPlayerWanted(-1))->m_WantedLevel > 0) {
         if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x44f) {
             if (((CWanted*)FindPlayerWanted(-1))->CanCopJoinPursuit(ped))
                 return 1;
@@ -546,7 +546,7 @@ int CTaskComplexWanderCop::ShouldPursuePlayer(CPed* ped) {
 void CTaskComplexWanderCop::LookForCarAlarms(CPed* ped) {
     if (!FindPlayerVehicle(-1, false))
         return;
-    if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) != 0)
+    if ((FindPlayerVehicle(-1, false))->m_nVehicleType != 0)
         return;
     CVehicle* v = (CVehicle*)(FindPlayerVehicle(-1, false));
     unsigned short id = v->m_nAlarmState;
@@ -566,13 +566,13 @@ void CTaskComplexWanderCop::LookForCarAlarms(CPed* ped) {
 // not wanted, in a vehicle with flag 0x428 bit 0: wanted level 1
 // 0x694af0
 void CTaskComplexWanderCop::LookForStolenCopCars(CPed* ped) {
-    char* pd = *(char**)((char*)FindPlayerPed(-1) + 0x480);
+    char* pd = (*(char **)&(FindPlayerPed(-1))->m_playerData);
     char* w = pd ? *(char**)pd : 0;
     if (*(int*)(w + 0x2c))
         return;
-    if (!*(int*)((char*)FindPlayerPed(-1) + 0x58c))
+    if (!(*(int*)&(FindPlayerPed(-1))->m_pVehicle))
         return;
-    if (!((*(char**)((char*)FindPlayerPed(-1) + 0x58c))[0x428] & 1))
+    if (!(((*(char **)&(FindPlayerPed(-1))->m_pVehicle))[0x428] & 1))
         return;
     ((CPlayerPed*)FindPlayerPed(-1))->RaiseWantedLevel(1);
 }
@@ -857,7 +857,7 @@ bool CTaskSimpleSlideToCoord::ProcessPed(void* p) {
         CTaskSimpleStandStill s(g_8b89c4_695, 0, 0, 8.0f);
         s.ProcessPed(ped);
         if (ped->IsPlayer())
-            (*(CTask**)((char*)ped->m_intelligence + 0x14))->MakeAbortable(ped, 2, 0);
+            (ped->m_intelligence->m_TaskMgr.primary[4])->MakeAbortable(ped, 2, 0);
         ped->m_fAimingRotation = m_AimingRotation;
         field_78 &= 0xfe;
     }
@@ -1085,7 +1085,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(void* p) {
             ped->SetMoveState(field_8);
             if (ped->IsPlayer()) {
                 CPlayerPed* pl = (CPlayerPed*)ped;
-                if (*(short*)((char*)CPad::GetPad(0) + 0x10e)) {
+                if ((*(short*)&(CPad::GetPad(0))->field_10e)) {
                     pl->SetPlayerMoveBlendRatio(0);
                     pl->Func_627780();
                 } else {
@@ -1458,7 +1458,7 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(void* p) {
     if (found)
         target->z = (float)(gz + 1.0);
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    if (!CanGoStraightThere(ped, pp, target, *(float*)((char*)ped->m_intelligence + 0xcc))) {
+    if (!CanGoStraightThere(ped, pp, target, ped->m_intelligence->m_FollowNodeThresholdDistance)) {
         pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         gPaths.ComputeRoute(1, pp, target, (int*)(q + 0x28), (int*)this->m_NodeRoute);
         this->m_StartNode = gForbiddenNode;
@@ -1494,7 +1494,7 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(void* p) {
                 np.z = (float)(c[2] * 0.125);
             }
             np.z = (float)(np.z + 1.0);
-            bool ok = CanGoStraightThere(ped, &np, target, *(float*)((char*)ped->m_intelligence + 0xcc));
+            bool ok = CanGoStraightThere(ped, &np, target, ped->m_intelligence->m_FollowNodeThresholdDistance);
             i++;
             if (ok) {
                 if (i <= 8)
@@ -2227,7 +2227,7 @@ void* CTaskComplexAvoidOtherPedWhileWandering::ControlSubTask(void* p) {
     Func_693fe0(ped);
     if (m_pSubTask->GetTaskType() == 203)
         return m_pSubTask;
-    if (*(int*)((char*)ped->m_intelligence + 0x274) > 30) {
+    if (ped->m_intelligence->m_AnotherStaticCounter > 30) {
         Func_693ad0(ped);
         return ::new (CTask::operator new(0x20)) CTaskSimpleStandStill(RandomRange(0, 2000) + 500, 0, 0, 8.0f);
     }
@@ -2844,7 +2844,7 @@ void* CTaskComplexFollowPointRoute::ControlSubTask(void* p) {
     int task = m_pSubTask->GetTaskType();
     if (task == 0x2c0)
         return m_pSubTask;
-    if (*(int*)((char*)ped->m_intelligence + 0x274) > 30 || m_route->count < 1)
+    if (ped->m_intelligence->m_AnotherStaticCounter > 30 || m_route->count < 1)
         return 0;
     if (field_28 & 2)
         return CreateFirstSubTask(p);
@@ -3381,7 +3381,7 @@ void* CTaskComplexAvoidEntity::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (field_c) {
         Func_6942d0(ped);
-        if (*(int*)((char*)ped->m_intelligence + 0x274) <= 30) {
+        if (ped->m_intelligence->m_AnotherStaticCounter <= 30) {
             CEntity* e = (CEntity*)field_c;
             CVector* a = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             CVector* b = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -3606,7 +3606,7 @@ CTaskComplexGotoDoorAndOpen::~CTaskComplexGotoDoorAndOpen() {
     if (field_c)
         field_c->CleanUpOldReference((CEntity**)&field_c);
     if (field_34 & 8)
-        *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= ~8;
+        (CPad::GetPad(0))->field_10e &= ~8;
 }
 
 // 0x695510
@@ -3629,7 +3629,7 @@ CTask* CTaskComplexGotoDoorAndOpen::Clone() {
 void* CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (ped->IsPlayer()) {
-        *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) |= 8;
+        (CPad::GetPad(0))->field_10e |= 8;
         field_34 |= 8;
     }
     CEventAreaCodes ev(ped);
@@ -3688,7 +3688,7 @@ void* CTaskComplexGotoDoorAndOpen::CreateNextSubTask(void* p) {
     if (m_pSubTask->GetTaskType() == 0x384) {
         if (field_34 & 2) {
             if (ped->IsPlayer())
-                *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) |= 8;
+                (CPad::GetPad(0))->field_10e |= 8;
             return 0;
         }
         CTaskManager* mgr = (CTaskManager*)((char*)ped->m_intelligence + 4);
@@ -3717,7 +3717,7 @@ void* CTaskComplexGotoDoorAndOpen::ControlSubTask(void* p) {
 abort:
     if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
         if (ped->IsPlayer())
-            *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) |= 8;
+            (CPad::GetPad(0))->field_10e |= 8;
         return 0;
     }
     return m_pSubTask;

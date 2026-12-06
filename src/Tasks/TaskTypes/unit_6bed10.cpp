@@ -549,7 +549,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
             m_DuckAnim = 0;
         }
         if (m_MoveAnim) {
-            *(float*)((char*)m_MoveAnim + 0x1c) = gLayoutDraft_8a2478;
+            m_MoveAnim->blendDelta = gLayoutDraft_8a2478;
             m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             m_MoveAnim = 0;
         }
@@ -558,7 +558,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
     if (b == 1 && m_ShotWhizzingCounter >= 0 && c != nullptr && VCall_6bed10(c, 1) == 0x31 &&
         *(short*)((char*)c + 0xe) == 0x137 && VCall_6bed10(c, 10) != 0)
         return finish();
-    short taskType14 = m_MoveAnim ? *(short*)((char*)m_MoveAnim + 0x2c) : 0;
+    short taskType14 = m_MoveAnim ? m_MoveAnim->animId : 0;
     if (((intptr_t)m_MoveAnim) == 0 || (taskType14 != 0x39 && taskType14 != 0x3b)) {
         float speed = (b == 1) ? gLayoutDraft_8a3ed4 : gLayoutDraft_8a2590;
         if (m_DuckAnim) {
@@ -1489,7 +1489,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
             char* e = (((char*)this->m_MoveAnim));
             if (e != 0 && (*(short*)(e + 0x2c) == 0x38 || *(short*)(e + 0x2c) == 0x3a)) {
                 *(unsigned short*)(e + 0x2e) = *(unsigned short*)(e + 0x2e) & 0xfffe;
-                *(float*)((((char*)this->m_MoveAnim)) + 0x1c) = *(float*)0x8a2590;
+                this->m_MoveAnim->blendDelta = *(float*)0x8a2590;
             }
             return;
         }
@@ -1510,7 +1510,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         fv1 = v20;
     }
     if (fv1 < (float)*(double*)0x8a23c8) fv1 = gTaskDraftHold_8bbd68;
-    *(float*)((((char*)this->m_MoveAnim)) + 0x24) = fv1;
+    this->m_MoveAnim->speed = fv1;
 }
 
 // 0x6c2ce0

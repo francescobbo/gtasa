@@ -673,7 +673,7 @@ void Func_46a080() {
     if (s == 2 || s == 1)
         return;
     gCamera.Fade(0.5f, 1);
-    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xffdf;
+    (CPad::GetPad(0))->field_10e &= 0xffdf;
 }
 
 // ---- decision makers singleton (0xc97e78, see 0x5dcab0)

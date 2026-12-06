@@ -629,7 +629,7 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
 // the player's +0xa4 ped (via the player data): its event 0x51d (0x61d280) flagged (+0x2c |= 4, +0x2a = 0)
 // 0x68a630
 void Func_68a630() {
-    char* p = *(char**)(*(char**)((char*)FindPlayerPed(-1) + 0x480) + 0xa4);
+    char* p = *(char**)((*(char **)&(FindPlayerPed(-1))->m_playerData) + 0xa4);
     if (!p)
         return;
     char* e = (char*)((CPedIntelligence*)*(char**)(p + 0x47c))->Func_61d280(0x51d);
@@ -1236,7 +1236,7 @@ void* CTaskGoToVehicleAndLean::ControlSubTask(void* p) {
             m_pSubTask->MakeAbortable(ped, 2, 0);
         return 0;
     }
-    if (*(int*)((char*)ped->m_intelligence + 0x274) > g_8b764c) {
+    if (ped->m_intelligence->m_AnotherStaticCounter > g_8b764c) {
         *((unsigned char*)veh + 0x42e) &= ~1;
         if (m_pSubTask)
             m_pSubTask->MakeAbortable(ped, 2, 0);
@@ -1527,7 +1527,7 @@ void* CTaskComplexGangFollower::CreateNextSubTask(void* p) {
         ped->field_478 &= ~0x10000u;
         return 0;
     }
-    bool far = *(int*)((char*)ped->m_intelligence + 0x274) > g_8b764c;
+    bool far = ped->m_intelligence->m_AnotherStaticCounter > g_8b764c;
     if (bit1 && m_pSubTask->GetTaskType() == 0x4ba) {
         field_c->membership.Func_616d30(ped);
         void* m = CTask::operator new(0x38);
@@ -1587,7 +1587,7 @@ void* CTaskComplexGangFollower::CreateFirstSubTask(void* p) {
         m = CTask::operator new(0x34);
         return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0) : 0;
     }
-    if (bit2 && *(int*)((char*)ped->m_intelligence + 0x274) <= g_8b764c) {
+    if (bit2 && ped->m_intelligence->m_AnotherStaticCounter <= g_8b764c) {
         CTaskComplexSeekEntityXYOffset* t = new CTaskComplexSeekEntityXYOffset((CEntity*)field_10, 50000, 1000, g_8a1e20, g_8a2240_68f, g_8a1f38, 0, 1);
         t->calc.offset = field_20;
         t->flags |= 8;

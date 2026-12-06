@@ -694,16 +694,16 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x87e: // ped (handle) flag +0x474 bit 9 = !param 1
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                *(unsigned*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x474) &= 0xfffffdff;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->field_474 &= 0xfffffdff;
             else
-                *(unsigned*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x474) |= 0x200;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->field_474 |= 0x200;
             return 0;
         case 0x87f: // ped (handle) flag +0x474 bit 14 = param 1
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                *(unsigned*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x474) |= 0x4000;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->field_474 |= 0x4000;
             else
-                *(unsigned*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x474) &= 0xffffbfff;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->field_474 &= 0xffffbfff;
             return 0;
         case 0x887: { // ped (handle): short +0x778 = param 1, float +0x77c = param 2 in radians
             CollectParameters(3);
@@ -891,9 +891,9 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x856: // ped (handle) flag +0x46c bit 24 = !param 1
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                *(unsigned*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x46c) &= 0xfeffffff;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->m_nPedFlags &= 0xfeffffff;
             else
-                *(unsigned*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x46c) |= 0x1000000;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->m_nPedFlags |= 0x1000000;
             return 0;
         case 0x858: // 0xabbe1c, 0xabbe18 = param 1, param 2 in radians
             CollectParameters(3);
@@ -1440,9 +1440,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x816: // ped (handle) flag 0x400000 of +0x46c = param 1
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                *(unsigned*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x46c) |= 0x400000;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->m_nPedFlags |= 0x400000;
             else
-                *(unsigned*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x46c) &= 0xffbfffff;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->m_nPedFlags &= 0xffbfffff;
             return 0;
         case 0x817: { // ped (handle) task: follow the patrol route 0xca6508 (move state, mode)
             CollectParameters(3);

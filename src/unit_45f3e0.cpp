@@ -638,7 +638,7 @@ void RecordPedDeleted(char* p) {
 // stop a replay; in cutscenes, menus and the like playback ends and 0x462c70 runs
 // 0x464da0
 void UpdateReplay() {
-    if (g_bd6f3e || *(short*)((char*)CPad::GetPad(0) + 0x10e) || g_c33994 || g_9e22a4) {
+    if (g_bd6f3e || (*(short*)&(CPad::GetPad(0))->field_10e) || g_c33994 || g_9e22a4) {
         if (gReplayMode == 1)
             Func_463900();
         Func_462c70();
@@ -1689,7 +1689,7 @@ void Func_461ff0() {
             p->m_flags |= 0x80u;
         CVehicle* v = (CVehicle*)((char*)FindPlayerVehicle(-1, false));
         if (((char*)v))
-            *(unsigned int*)(((char*)v) + 0x1c) |= 0x80u;
+            v->m_flags |= 0x80u;
     }
 }
 
@@ -1913,7 +1913,7 @@ void Func_463900() {
     g_bff250.CreateAllFxSystems();
     AudioEngine.SetEffectsMasterVolume(g_c33987_45f);
     AudioEngine.SetMusicMasterVolume(g_c33988_45f);
-    if ((char*)FindPlayerVehicle(-1, false) && ((*(unsigned char*)((char*)FindPlayerVehicle(-1, false) + 0x36) & 0xf8) != 0x28)) {
+    if ((char*)FindPlayerVehicle(-1, false) && (((FindPlayerVehicle(-1, false))->m_typeStatus & 0xf8) != 0x28)) {
         ((CVehicle*)(char*)FindPlayerVehicle(-1, false))->GetVehicleAudio().TurnOnRadioForVehicle();
         AudioEngine.RetuneRadio((unsigned char)g_9f748c_45f);
     }

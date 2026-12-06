@@ -828,7 +828,7 @@ bool CBuoyancy::CalcBuoyancyForce(CPhysical* entity, CVector* force, CVector* to
         float fVar1 = (gTimeStep < g_8a2270) ? g_8a1f90 : gTimeStep;
         fVar1 = this->m_fEntityWaterImmersion * this->m_fBuoyancy * fVar1;
         torque->z = fVar1;
-        float fVar2 = *(float*)(e + 0x8c) * *(float*)(e + 0x4c);
+        float fVar2 = entity->m_mass * entity->m_moveSpeed[2];
         if (fVar1 * g_8a1de8 < fVar2) {
             fVar1 = fVar1 - fVar2;
             if (fVar1 < g_8a1dd8) {
@@ -849,7 +849,7 @@ bool CBuoyancy::ProcessBuoyancy(CPhysical* entity, float buoyancy, CVector* forc
     CVector* ep = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
     CVector pos = *ep;
     float* level = &m_fWaterLevel;
-    if (!GetWaterLevel(pos.x, pos.y, pos.z, level, (*(unsigned*)(e + 0x40) >> 27) & 1, 0))
+    if (!GetWaterLevel(pos.x, pos.y, pos.z, level, (entity->m_physicalFlags >> 27) & 1, 0))
         return false;
     m_EntityMatrix = **(CMatrix**)(e + 0x14); // 0x5b1e10
     PreCalcSetup(entity, buoyancy);
@@ -1296,7 +1296,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
     char flag = (char)argFlag;
     char* p = (char*)entity;
     float seg[3] = {x1 - x0, y1 - y0, z1 - z0};
-    float dir[3] = {*(float*)(p + 0x44), *(float*)(p + 0x48), *(float*)(p + 0x4c)};
+    float dir[3] = {entity->m_moveSpeed[0], entity->m_moveSpeed[1], entity->m_moveSpeed[2]};
     float speed = (float)sqrt((double)(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]));
     if (g_94a7c4 < speed) {
         float inv = 1.0f / speed;
@@ -1324,7 +1324,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
         float pt[3] = {seg[0] * frac + x0, seg[1] * frac + y0, seg[2] * frac + z0};
         float out[3];
         MultiplyMatrixWithVector((CVector*)out, (CMatrix*)*(void**)(p + 0x14), (CVector*)pt);
-        if ((*(unsigned char*)(p + 0x36) & 7) != 3) {
+        if ((entity->m_typeStatus & 7) != 3) {
             CVector* q = ((CPlaceable*)p)->GetPosition();
             out[0] -= q->x;
             out[1] -= q->y;
@@ -1335,7 +1335,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
         gFx.prt_watersplash->AddParticle((CVector*)out, (CVector*)dir, 0.0f, 0, 0.0f, 0.0f, 0.0f, true);
         (void)tmp;
     }
-    if ((*(unsigned char*)(p + 0x36) & 7) == 3) {
+    if ((entity->m_typeStatus & 7) == 3) {
         float* mat = *(float**)(p + 0x14);
         float ang = Draft_54ced0(mat[4], mat[5], 0.0f, 0.0f);
         (void)Func_54c9d0(ang);
@@ -1489,7 +1489,7 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
     float fVar4;
     unsigned int* puVar5;
 
-    if (((*(unsigned char*)(param_2 + 0x36) & 7) == 2) && (*(int*)(param_2 + 0x590) == 5)) {
+    if (((entity->m_typeStatus & 7) == 2) && (*(int*)(param_2 + 0x590) == 5)) {
         *(unsigned char*)((int)param_1 + 0xba) = 1;
     } else {
         *(unsigned char*)((int)param_1 + 0xba) = 0;
@@ -1502,12 +1502,12 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
     param_1[0x1d] = puVar5[4];
     param_1[0x1e] = puVar5[5];
     if (*(char*)((int)param_1 + 0xba) == '\0') {
-        if (*(short*)(param_2 + 0x22) == 0x1a1) {
+        if (entity->m_modelIndex == 0x1a1) {
             param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.149999976158142);
             param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.4000000059604645);
             goto LAB_006f723f;
         }
-        if (*(short*)(param_2 + 0x22) == 0x1cc) {
+        if (entity->m_modelIndex == 0x1cc) {
             param_1[0x20] = (unsigned int)((float)param_1[0x1d] * (float)-0.6000000238418579);
             param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.399999976158142);
             fVar2 = (float)0.30000001192092896;
@@ -1515,7 +1515,7 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
             param_1[0x1f] = (unsigned int)(fVar2 * (float)param_1[0x1f]);
             fVar2 = (float)param_1[0x21] - (float)0.10000000149011612;
         } else {
-            if (((*(unsigned char*)(param_2 + 0x36) & 7) != 2) || (*(int*)(param_2 + 0x594) != 3))
+            if (((entity->m_typeStatus & 7) != 2) || (*(int*)(param_2 + 0x594) != 3))
                 goto LAB_006f723f;
             param_1[0x20] = (unsigned int)-(float)param_1[0x1d];
             param_1[0x1e] = (unsigned int)((float)param_1[0x21] * (float)-1.100000023841858);
@@ -1987,7 +1987,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
     pos[1] = p[1];
     pos[2] = p[2];
     unsigned int r = GetWaterLevel(pos[0], pos[1], pos[2], &m_fWaterLevel,
-                                   ((*(unsigned int*)(p2 + 0x40)) >> 0x1b) & 1, 0)
+                                   ((a2->m_physicalFlags) >> 0x1b) & 1, 0)
                          ? 1u
                          : 0u;
     if (!(char)r) return false;

@@ -333,7 +333,7 @@ bool CVehicle::Func_70b4e0(CPed* pedp, unsigned char seat) {
         p.x = m[4] * -0.1;
         p.y = m[5] * -0.1;
         p.z = -0.1 * m[6];
-        float k = (float)(*(float*)(ped + 0x8c) * -0.019999999552965164);
+        float k = (float)(pedp->m_mass * -0.019999999552965164);
         CVector f;
         f.x = m[8] * k;
         f.y = m[9] * k;
@@ -347,7 +347,7 @@ bool CVehicle::Func_70b4e0(CPed* pedp, unsigned char seat) {
         p.y = pm[13] - m[13];
         p.x = pm[12] - m[12];
         CVector f;
-        f.z = (float)(*(float*)(ped + 0x8c) * -0.20000000298023224);
+        f.z = (float)(pedp->m_mass * -0.20000000298023224);
         f.x = f.y = 0.0f;
         ((CPhysical*)v)->Func_685fd0(f, p);
     }
@@ -424,7 +424,7 @@ void CVehicle::SetDriver(CPed* pedp) {
                 break;
             case 0x1ab: {
                 unsigned char mx = gPlayerInfos[0].m_nMaxArmour;
-                *(float*)(ped + 0x548) = !((float)mx > *(float*)(ped + 0x548)) ? (float)mx : *(float*)(ped + 0x548);
+                pedp->m_fArmour = !((float)mx > pedp->m_fArmour) ? (float)mx : pedp->m_fArmour;
                 break;
             }
             case 0x1c9:
@@ -438,7 +438,7 @@ void CVehicle::SetDriver(CPed* pedp) {
     }
     if (this->m_nVehicleType == 9) {
         float* m = (float*)this->m_matrix;
-        float k = (float)(*(float*)(ped + 0x8c) * -0.019999999552965164);
+        float k = (float)(pedp->m_mass * -0.019999999552965164);
         CVector f;
         f.x = k * m[8];
         f.y = m[9] * k;
@@ -454,7 +454,7 @@ void CVehicle::SetDriver(CPed* pedp) {
     p.z = 0.0f;
     CVector f;
     f.x = f.y = 0.0f;
-    f.z = (float)(*(float*)(ped + 0x8c) * -0.019999999552965164);
+    f.z = (float)(pedp->m_mass * -0.019999999552965164);
     ((CPhysical*)v)->ApplyTurnForce(f, p);
 }
 
@@ -593,7 +593,7 @@ bool CVehicle::DriverMatchesModel_70bcf0(int model) {
 
 // 0x70be30
 bool CVehicle::IsUpsideDown() {
-    CVector up = *(CVector*)((char*)this->m_matrix + 0x20);
+    CVector up = this->m_matrix->at;
     if (up.z <= (double)-0.9f)
         return true;
     return false;
@@ -3095,7 +3095,7 @@ int CVehicle::Func_71d740(int model) {
             }
         }
         if (linked != -1) {
-            unsigned short linkedFlags = *(unsigned short*)(((char*)gModelInfos[linked]) + 0x12);
+            unsigned short linkedFlags = gModelInfos[linked]->m_nFlags;
             unsigned char linkedNode = (linkedFlags >> 10) & 0x1f;
             if (!(linkedFlags & 0x100))
                 AddUpgrade(linked, linkedNode);
@@ -3155,7 +3155,7 @@ int RandomRange(int lo, int hi);                                 // 0x407320
 // 0x71f760
 void WaterCreatureManager_c::Update(float t) {
     unsigned now;
-    if (*(unsigned char*)(*(char**)((char*)FindPlayerPed(0) + 0x480) + 0x8e) > 0x32 &&
+    if (*(unsigned char*)((*(char **)&(FindPlayerPed(0))->m_playerData) + 0x8e) > 0x32 &&
         (int)((now = gTimeMs) - count) > 1000 && freeList.Func_4b03d0() > 0) {
         count = now;
         CVector p;
@@ -5692,7 +5692,7 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
         iVar6 = rand();
         IncrementStat_572cd0(0x7d, (float)(iVar6 % 0x14 + 5));
     }
-    if (((param_2 != 0) && ((*(unsigned char*)(param_2 + 0x36) & 7) == 3)) &&
+    if (((param_2 != 0) && ((damager->m_typeStatus & 7) == 3)) &&
         ((param_1[0x164] == 0 || (param_1[0x164] == 9)))) {
         uVar10 = 0;
         switch (param_3) {
@@ -5746,7 +5746,7 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
     }
 LAB_00711f18:
     if (((((*(unsigned char*)((intptr_t)param_1 + 0x42e) & 0x40) != 0) && (local_11 != '\0')) && (param_2 != 0)) &&
-        (((*(unsigned char*)(param_2 + 0x36) & 7) == 3 && (cVar4 = ((CPed*)param_2)->IsPlayer(), cVar4 != '\0')))) {
+        (((damager->m_typeStatus & 7) == 3 && (cVar4 = ((CPed*)param_2)->IsPlayer(), cVar4 != '\0')))) {
         local_28 = 0.0;
         iVar6 = *(int*)(((char*)gModelInfos[*(short*)((intptr_t)param_1 + 0x22)]) + 0x5c);
         local_24 = 0.0;
@@ -5808,7 +5808,7 @@ LAB_00711f18:
             uVar10 = (unsigned int)(*(unsigned char*)((intptr_t)param_1 + 0x36) >> 3);
             param_1[0x130] = (int)((float)param_1[0x130] - param_4);
             if ((((uVar10 == 0) || (uVar10 - 2 < 2)) && (param_2 != 0)) &&
-                ((*(unsigned char*)(param_2 + 0x36) & 7) == 3)) {
+                ((damager->m_typeStatus & 7) == 3)) {
                 if (param_1[0x118] != 0) {
                     {
                         CEventVehicleDamageWeapon ev(this, damager, param_3); // the constructor at 4b91f0 + the derived vtable 0x8b8444
@@ -9114,8 +9114,8 @@ void CVehicle::Func_71d8c0() {
                     }
                 }
                 if (local_18 != -1) {
-                    uVar3 = *(unsigned short*)(((char*)gModelInfos[local_18]) + 0x12) >> 10 & 0x1f;
-                    if ((*(unsigned short*)(((char*)gModelInfos[local_18]) + 0x12) & 0x100) == 0) {
+                    uVar3 = gModelInfos[local_18]->m_nFlags >> 10 & 0x1f;
+                    if ((gModelInfos[local_18]->m_nFlags & 0x100) == 0) {
                         ((CVehicle*)((int)param_1))->AddUpgrade(local_18, uVar3);
                     } else {
                         ((CVehicle*)((int)param_1))->AddReplacementUpgrade(local_18, uVar3);

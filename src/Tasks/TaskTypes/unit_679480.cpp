@@ -567,7 +567,7 @@ void* CTaskComplexWalkRoundCar::ControlSubTask(void* p) {
     if (!m_pSubTask->MakeAbortable(ped, 1, 0))
         return m_pSubTask;
     if (gaveUp) {
-        CTask* related = *(CTask**)((char*)ped->m_intelligence + 0x10);
+        CTask* related = ped->m_intelligence->m_TaskMgr.primary[3];
         if (related && related->GetTaskType() == 701)
             related->MakeAbortable(ped, 0, 0);
     }
@@ -1609,7 +1609,7 @@ void* CTaskComplexWalkRoundObject::ControlSubTask(void* p) {
         if (expired)
             goto abort;
     }
-    if (*(int*)((char*)ped->m_intelligence + 0x274) > g_8b764c)
+    if (ped->m_intelligence->m_AnotherStaticCounter > g_8b764c)
         goto abort;
     if (m_pSubTask->GetTaskType() == 0xcb)
         return m_pSubTask;
@@ -1834,7 +1834,7 @@ void* CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(void* p) {
         return CreateSubTask(0x19b, 0);
     }
     CTask* t = m_pSubTask;
-    if (t->GetTaskType() == 0x389 && *(int*)((char*)ped->m_intelligence + 0x274) > g_8b764c && m_pSubTask->MakeAbortable(ped, 1, 0)) {
+    if (t->GetTaskType() == 0x389 && ped->m_intelligence->m_AnotherStaticCounter > g_8b764c && m_pSubTask->MakeAbortable(ped, 1, 0)) {
         field_49_4 = 1;
         t = CreateSubTask(0x19b, ped);
     }

@@ -546,7 +546,7 @@ bool CMenuMgr::Func_5875b0() {
     bool r = (gNewKeyState.extended[9] && !gOldKeyState.extended[9]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_5513e0();
     if (!r) {
         CPad* pad = CPad::GetPad(this->m_nPlayerNumber);
-        if (*(short*)(((char*)pad) + 0x14) == 0 || *(short*)(((char*)pad) + 0x44) != 0)
+        if (pad->field_14 == 0 || pad->field_44 != 0)
             return false;
     }
     return true;
@@ -558,7 +558,7 @@ bool CMenuMgr::Func_587620() {
     bool r = (gNewKeyState.extended[10] && !gOldKeyState.extended[10]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_551410();
     if (!r) {
         CPad* pad = CPad::GetPad(this->m_nPlayerNumber);
-        if (*(short*)(((char*)pad) + 0x16) == 0 || *(short*)(((char*)pad) + 0x46) != 0)
+        if (pad->field_16 == 0 || pad->field_46 != 0)
             return false;
     }
     return true;
@@ -1143,7 +1143,7 @@ int CMenuMgr::Func_58a400(float x, float y, float minH, float maxH, float w, flo
 void CMenuMgr::Func_58a690() {
     if (!(g_c35470 & 1)) {
         g_c35470 |= 1;
-        g_c3546c = *(short*)(((char*)CPad::GetPad(this->m_nPlayerNumber)) + 0x10e);
+        g_c3546c = (*(short*)&(CPad::GetPad(this->m_nPlayerNumber))->field_10e);
     }
     char page;
     bool toggle = false;
@@ -1229,7 +1229,7 @@ do_toggle:
         }
         this->field_f0 = 0;
         if (g_c35468) {
-            *(short*)(((char*)CPad::GetPad(this->m_nPlayerNumber)) + 0x10e) = g_c3546c;
+            (*(short*)&(CPad::GetPad(this->m_nPlayerNumber))->field_10e) = g_c3546c;
             g_c35468 = 0;
         }
     } else if (!this->field_f0) {
@@ -1258,8 +1258,8 @@ start:
         Func_54dbc0();
         gAudio_93c998_593.ReportFrontendAudioEvent(0, 0.0f, 1.0f);
         gAudio_93c998_58a690.Service();
-        g_c3546c = *(short*)(((char*)CPad::GetPad(this->m_nPlayerNumber)) + 0x10e);
-        *(short*)(((char*)CPad::GetPad(this->m_nPlayerNumber)) + 0x10e) = 1;
+        g_c3546c = (*(short*)&(CPad::GetPad(this->m_nPlayerNumber))->field_10e);
+        (*(short*)&(CPad::GetPad(this->m_nPlayerNumber))->field_10e) = 1;
         g_c35468 = 1;
         this->field_5f = 0;
         this->field_5c = 1;
@@ -2555,8 +2555,8 @@ void CMenuMgr::MapPageInput_58b040() {
 
     const unsigned now = gTime2;
     const bool tick = now - gMapLastInput > 20;
-    const bool zoomIn = (PW(pad, 0xa) && !PW(pad, 0xe)) || gMouseCur.wheelUp || gNewKeyState.extended[5];
-    const bool zoomOut = (PW(pad, 0xe) && !PW(pad, 0xa)) || gMouseCur.wheelDown || gNewKeyState.extended[6];
+    const bool zoomIn = (pad->m_NewLeftShoulder2 && !pad->m_NewRightShoulder2) || gMouseCur.wheelUp || gNewKeyState.extended[5];
+    const bool zoomOut = (pad->m_NewRightShoulder2 && !pad->m_NewLeftShoulder2) || gMouseCur.wheelDown || gNewKeyState.extended[6];
     float& zoom = this->m_fMapZoom;
     float& centreX = this->m_vMapOriginX;
     float& centreY = this->m_vMapOriginY;
@@ -2610,12 +2610,12 @@ void CMenuMgr::MapPageInput_58b040() {
                                                                                    : 0;
     int vertical = gNewKeyState.extended[8] ? 128 : gNewKeyState.extended[7] ? -128
                                                                                  : 0;
-    if (PW(pad, 0)) horizontal = PW(pad, 0);
-    if (PW(pad, 2)) vertical = PW(pad, 2);
-    if (PW(pad, 0x10)) vertical = (int)(PW(pad, 0x10) * -0.5f);
-    if (PW(pad, 0x12)) vertical = (int)(PW(pad, 0x12) * 0.5f);
-    if (PW(pad, 0x14)) horizontal = (int)(PW(pad, 0x14) * -0.5f);
-    if (PW(pad, 0x16)) horizontal = (int)(PW(pad, 0x16) * 0.5f);
+    if (pad->field_0) horizontal = pad->field_0;
+    if (pad->field_2) vertical = pad->field_2;
+    if (pad->field_10) vertical = (int)(pad->field_10 * -0.5f);
+    if (pad->field_12) vertical = (int)(pad->field_12 * 0.5f);
+    if (pad->field_14) horizontal = (int)(pad->field_14 * -0.5f);
+    if (pad->field_16) horizontal = (int)(pad->field_16 * 0.5f);
 
     int speed = this->m_DisplayTheMouse ? 50 : 2;
     bool canPan = !this->m_DisplayTheMouse;
@@ -3545,7 +3545,7 @@ void CMenuMgr::Func_593ec0() {
             sound = true;
         else {
             CPad* p = CPad::GetPad(0);
-            if (PW(p, 0x14) && !PW(p, 0x44))
+            if (p->field_14 && !p->field_44)
                 sound = true;
             else if (CPad::GetPad(0)->Func_443d40() || CPad::GetPad(0)->Func_5513e0() ||
                      CPad::GetPad(0)->Func_551410() || CPad::GetPad(0)->Func_590230() ||
@@ -6250,7 +6250,7 @@ bool CMenuMgr::CheckMissionPackValidMenu() {
         if (g_c0076c && !g_c004fc || g_c0078a && !g_c0051a)
             break;
         CPad* pad = CPad::GetPad(0);
-        if (*(short*)(((char*)pad) + 0x20) && !*(short*)(((char*)pad) + 0x50))
+        if (pad->field_20 && !pad->field_50)
             break;
     }
     Func_57a910();
@@ -6555,7 +6555,7 @@ void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
 // 0x59dbf0
 void Func_59dbf0(unsigned char menu) {
     CPad* pad = CPad::GetPad(0);
-    if (*(short*)(((char*)pad) + 0x20) && !*(short*)(((char*)pad) + 0x50) || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c0078a) && (CPad::GetPad(0), !g_c0051a)) {
+    if (pad->field_20 && !pad->field_50 || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c0078a) && (CPad::GetPad(0), !g_c0051a)) {
         char* m = gMenus_c36470[menu];
         if (m[m[0x415] + 0x3d6])
             m[0x416] = m[0x415];
@@ -6563,22 +6563,22 @@ void Func_59dbf0(unsigned char menu) {
     char* m = gMenus_c36470[menu];
     if (m[0x416] != m[0x415])
         m[0x416] = (char)0x9d;
-    if (CPad::GetPad(0)->Func_551380() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), *(short*)(((char*)pad) + 0x10)) && !*(short*)(((char*)pad) + 0x40)) {
+    if (CPad::GetPad(0)->Func_551380() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), pad->field_10) && !pad->m_OldDPadUp) {
         unsigned char c = gMenus_c36470[menu][0x3f7]; // a local: the selection gets edx, the step edi
         if (gMenus_c36470[menu][0x415] >= c)
             gMenus_c36470[menu][0x415] -= c;
     }
-    if (CPad::GetPad(0)->Func_5513b0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), *(short*)(((char*)pad) + 0x12)) && !*(short*)(((char*)pad) + 0x42)) {
+    if (CPad::GetPad(0)->Func_5513b0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), pad->field_12) && !pad->field_42) {
         if (gMenus_c36470[menu][0x415] < (int)((unsigned char)gMenus_c36470[menu][0x3f6] - (unsigned char)gMenus_c36470[menu][0x3f7]))
             gMenus_c36470[menu][0x415] += gMenus_c36470[menu][0x3f7];
     }
-    if ((CPad::GetPad(0)->Func_5513e0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), *(short*)(((char*)pad) + 0x14)) && !*(short*)(((char*)pad) + 0x44)) && gMenus_c36470[menu][0x415] > 0)
+    if ((CPad::GetPad(0)->Func_5513e0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), pad->field_14) && !pad->field_44) && gMenus_c36470[menu][0x415] > 0)
         gMenus_c36470[menu][0x415]--;
     if (!CPad::GetPad(0)->Func_551410()) {
         if (!gMenus_c36470[menu][0x3f9])
             return;
         pad = CPad::GetPad(0);
-        if (!*(short*)(((char*)pad) + 0x16) || *(short*)(((char*)pad) + 0x46))
+        if (!pad->field_16 || pad->field_46)
             return;
     }
     if (gMenus_c36470[menu][0x415] < (unsigned char)gMenus_c36470[menu][0x3f6] - 1)
@@ -6881,7 +6881,7 @@ void Func_59d820(unsigned char menu) {
     if (*(short*)(((char*)pad) + 0x1e) && !*(short*)(((char*)pad) + 0x4e) && !gUserPause && !gCodePause)
         gObj_93c998.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
     pad = CPad::GetPad(0);
-    if (*(short*)(((char*)pad) + 0x20) && !*(short*)(((char*)pad) + 0x50) || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c0078a) && (CPad::GetPad(0), !g_c0051a)) {
+    if (pad->field_20 && !pad->field_50 || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c0078a) && (CPad::GetPad(0), !g_c0051a)) {
         if (!gUserPause && !gCodePause)
             gObj_93c998.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
         char* m = gMenus_c36470[menu];
@@ -6893,7 +6893,7 @@ void Func_59d820(unsigned char menu) {
         m[0x416] = (char)0x9d;
     if ((unsigned char)gMenus_c36470[menu][0x3f6] <= 1)
         return;
-    if (CPad::GetPad(0)->Func_551380() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), *(short*)(((char*)pad) + 0x10)) && !*(short*)(((char*)pad) + 0x40) || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c00756) && (CPad::GetPad(0), !g_c004e6)) {
+    if (CPad::GetPad(0)->Func_551380() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), pad->field_10) && !pad->m_OldDPadUp || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c00756) && (CPad::GetPad(0), !g_c004e6)) {
         gObj_93c998.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         char c;
         do {
@@ -6904,7 +6904,7 @@ void Func_59d820(unsigned char menu) {
                 break;
         } while (c >= 0);
     }
-    if (CPad::GetPad(0)->Func_5513b0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), *(short*)(((char*)pad) + 0x12)) && !*(short*)(((char*)pad) + 0x42) || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c00758) && (CPad::GetPad(0), !g_c004e8)) {
+    if (CPad::GetPad(0)->Func_5513b0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), pad->field_12) && !pad->field_42 || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c00758) && (CPad::GetPad(0), !g_c004e8)) {
         gObj_93c998.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         int r;
         do {

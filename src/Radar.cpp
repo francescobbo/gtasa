@@ -440,8 +440,8 @@ void Func_5a3fb0() {
     float r;
     if (!FindPlayerVehicle(-1, false) || gPlayerInfos[gPlayerIndex].IsPlayerInRemoteMode()) {
         r = g_abbe23 ? (float)(int)(180 - g_abbe23) : 180.0f;
-    } else if (FindPlayerVehicle(-1, false) && *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 4 &&
-               *(short*)((char*)FindPlayerVehicle(-1, false) + 0x22) != 0x21b) {
+    } else if (FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4 &&
+               (FindPlayerVehicle(-1, false))->m_modelIndex != 0x21b) {
         CVehicle* v = (CVehicle*)((char*)FindPlayerVehicle(-1, false));
         CVector* p = v->m_matrix ? &v->m_matrix->pos : (CVector*)(((char*)v) + 4);
         float z = (float)(p->z / 200.0);
@@ -1895,8 +1895,8 @@ void Func_5a59f0() {
     for (int i = 0; i < 2; i++) {
         if (!FindPlayerPed(i))
             continue;
-        if (FindPlayerVehicle(i, false) && *(int*)((char*)FindPlayerVehicle(i, false) + 0x594) == 4 &&
-            *(short*)((char*)FindPlayerVehicle(i, false) + 0x22) != 0x21b)
+        if (FindPlayerVehicle(i, false) && (FindPlayerVehicle(i, false))->m_nVehicleSubType == 4 &&
+            (FindPlayerVehicle(i, false))->m_modelIndex != 0x21b)
             continue;
         Func_5610d0(p, 0); // player 0 for both (as the original)
         WorldToScreen_5a5(scr, p);

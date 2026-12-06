@@ -430,12 +430,12 @@ bool VectorsDiffer(const CVector* a, const CVector* b) {
 void CTaskComplexGoToPointAndStandStill::SetTarget(CVector* p, float r, float r2, char force) {
     char* b = (char*)this;
     // the self-compare of +0x1c is in the original (a NaN-aware test); kept for the match
-    if (!force && *(float*)(b + 0x10) == p->x && *(float*)(b + 0x14) == p->y && *(float*)(b + 0x18) == p->z && *(float*)(b + 0x1c) == *(float*)(b + 0x1c) && *(float*)(b + 0x20) == r2)
+    if (!force && this->m_vecTargetPoint.x == p->x && this->m_vecTargetPoint.y == p->y && this->m_vecTargetPoint.z == p->z && this->m_fRadius == this->m_fRadius && this->m_fMoveStateRadius == r2)
         return;
-    *(CVector*)(b + 0x10) = *p;
-    *(float*)(b + 0x1c) = r;
+    this->m_vecTargetPoint = *p;
+    this->m_fRadius = r;
     b[0x24] |= 4;
-    *(float*)(b + 0x20) = r2;
+    this->m_fMoveStateRadius = r2;
 }
 
 // 0x46fe50
@@ -1076,9 +1076,9 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x770: // ped (handle) +0x470 bit 29 = param
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                *(unsigned*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x470) |= 0x20000000;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->field_470 |= 0x20000000;
             else
-                *(unsigned*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x470) &= ~0x20000000u;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->field_470 &= ~0x20000000u;
             return 0;
         case 0x771: { // model info (index), when its virtual +0x10 is 6 and +0x24 is set: byte +0x31 = param
             CollectParameters(2);
@@ -1452,7 +1452,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x792: // ped (handle) intelligence reset (0x61da30 with true)
             CollectParameters(1);
-            (*(CPedIntelligence**)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x47c))->FlushImmediately(true);
+            ((gPedPool->GetAtRef(gScriptParams[0].iParam))->m_intelligence)->FlushImmediately(true);
             return 0;
         case 0x793: // 0x4a1190
             Func_4a1190();

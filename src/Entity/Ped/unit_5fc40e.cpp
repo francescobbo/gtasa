@@ -40,7 +40,7 @@ void CPed::UpdateMoveSpeed() {
         return;
     if (!(m_nPedFlags & 1)) {
         if (!Intel_5fd(this)->GetTaskSwim() && !Intel_5fd(this)->GetTaskJetPack()) {
-            CTask* t = *(CTask**)((char*)m_intelligence + 0x10);
+            CTask* t = m_intelligence->m_TaskMgr.primary[3];
             if (!t || t->GetTaskType() != 0x6c)
                 return;
         }

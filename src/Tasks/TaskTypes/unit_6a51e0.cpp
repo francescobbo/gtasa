@@ -982,7 +982,7 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
             if (!(0.0f < dmg))
                 return false;
         } else {
-            if (!*(short*)((char*)CPad::GetPad(0) + 0x10e))
+            if (!(*(short*)&(CPad::GetPad(0))->field_10e))
                 return false;
             dmg = g_8a2444;
         }
@@ -1247,7 +1247,7 @@ bool CTaskSimpleJump::StartLaunchAnim(void* ped) { // name from gta-reversed
     }
     m_pAnim = CAnimManager::BlendAnimation(*(void**)(p + 0x18), 0, id, g_8a251c);
     if (*(int*)(p + 0x480) != 0)
-        *(float*)((char*)m_pAnim + 0x24) = GetStatModifier(2);
+        m_pAnim->speed = GetStatModifier(2);
     m_pAnim->SetFinishCallback((AnimCallback)Func_6a5740, this);
     *(unsigned*)(p + 0x55c) = *(unsigned*)(p + 0x558);
     return true;
@@ -1328,7 +1328,7 @@ void CTaskSimpleClimb::StartAnim(void* ped) {
                 this->m_HeightForAnim = 0x3;
                 this->m_HeightForPos = 0x3;
                 this->m_Anim = CAnimManager::BlendAnimation(clump, 0, 0x83, g_8a24b8);
-                *(unsigned short*)((char*)this->m_Anim + 0x2e) &= 0xfffe;
+                this->m_Anim->flags &= 0xfffe;
                 this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 0;
             } else {
                 if (this->m_Anim != 0)
@@ -1362,7 +1362,7 @@ void CTaskSimpleClimb::StartAnim(void* ped) {
             if (this->m_Anim != 0)
                 ((CAnimBlendAssociation*)this->m_Anim)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             anim = CAnimManager::BlendAnimation(clump, 0, 0x85,
-                               (this->m_Anim == 0 || *(short*)(((char*)this->m_Anim) + 0x2c) != 0x83)
+                               (this->m_Anim == 0 || this->m_Anim->animId != 0x83)
                                    ? g_8a2444
                                    : g_8a1f5c);
             this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 1;

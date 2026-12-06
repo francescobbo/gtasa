@@ -411,7 +411,7 @@ CPedIntelligence::CPedIntelligence(CPed* ped) : m_TaskMgr(ped) {
     m_pedStuckChecker.state = 0;
     m_AnotherStaticCounter = 0;
     m_StaticCounter = 0;
-    int type = *(int*)((char*)ped + 0x598);
+    int type = ped->m_pedType;
     if (type >= 7 && type <= 16) {
         this->m_fSeeingRange = 40.0f;
         this->m_fHearingRange = 40.0f;

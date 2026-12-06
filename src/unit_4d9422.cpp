@@ -1244,7 +1244,7 @@ void CreateAnimAssocGroups() {
                 ag.idOffset = descs[0].AnimId;
                 ag.CreateAssociations(d.BlockName, clump, d.AnimNames, d.NumAnims);
                 for (unsigned k = 0; k < (unsigned)ag.numAssocs; k++)
-                    *(unsigned short*)((char*)ag.GetAnimation(descs[k].AnimId) + 10) |= (unsigned short)descs[k].Flags;
+                    (ag.GetAnimation(descs[k].AnimId))->flags |= (unsigned short)descs[k].Flags;
                 if (clump) {
                     char* a = (char*)GetFirstAtomic(clump);
                     if (a && RpSkinGeometryGetSkin(*(void**)(a + 0x18)))
@@ -3112,7 +3112,7 @@ void RemoveAnimBlock_4de0d0(int index) {
     for (int i = 0; i < block.numAnims; ++i)
         gAnimations[block.firstAnimIdx + i].Func_4d9e50();
     *((char*)&block + 0x10) = 0;
-    *(short*)((char*)&block + 0x12) = 0;
+    (&block)->refCnt = 0;
 }
 
 // 0x4d8330 target: ??1CAnimBlendAssocGroup@@QAE@XZ
@@ -3357,8 +3357,8 @@ void Func_4dfda0() {
         unsigned int flags = g_95c8a6[modelId * 0x14];
         RequestModel_408b00(modelId, 2);
         LoadAllRequestedModels_40fc00(false);
-        if (*(int*)((char*)GetWeaponInfo_7771e0(g_bd6280[i], 1) + 0x10) != -1) {
-            int modelId2 = *(int*)((char*)GetWeaponInfo_7771e0(g_bd6280[i], 1) + 0x10);
+        if ((GetWeaponInfo_7771e0(g_bd6280[i], 1))->model2 != -1) {
+            int modelId2 = (GetWeaponInfo_7771e0(g_bd6280[i], 1))->model2;
             RequestModel_408b00(modelId2, 0);
             LoadAllRequestedModels_40fc00(false);
         }

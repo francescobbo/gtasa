@@ -1547,9 +1547,9 @@ void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5)
         m_placement.y = param_3;
         m_placement.z = param_4;
     } else {
-        *(float*)((intptr_t)m_matrix + 0x30) = param_2;
-        *(float*)((intptr_t)m_matrix + 0x34) = param_3;
-        *(float*)((intptr_t)m_matrix + 0x38) = param_4;
+        m_matrix->pos.x = param_2;
+        m_matrix->pos.y = param_3;
+        m_matrix->pos.z = param_4;
     }
     if (param_5 != '\0') {
         ((CPlaceable*)(intptr_t)param_1)->SetOrientation(0.0f, 0.0f, 0.0f);

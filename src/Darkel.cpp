@@ -340,7 +340,7 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
     FindPlayerPed((int)(-1));
     (gta_missing_at(0x44011f, "unwritten call in bulk reconstruction"));
     pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
-    if (0 < *(short*)(((char*)gModelInfos[*(int*)((intptr_t)pvVar1 + 0xc)]) + 8)) {
+    if (0 < gModelInfos[*(int*)((intptr_t)pvVar1 + 0xc)]->m_nRefCount) {
         pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
         gModelInfos[*(int*)((intptr_t)pvVar1 + 0xc)]->RemoveRef();
     }
@@ -822,7 +822,7 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
         IncrementStat_572cd0(0x82, 1.0f);
     }
     IncrementStat_572cd0(0xb0, 1.0f);
-    if (playerIndex == 0 && (*(unsigned int*)((char*)gPlayerInfos[0].m_ped + 0x46c) & 0x100) == 0) {
+    if (playerIndex == 0 && (gPlayerInfos[0].m_ped->m_nPedFlags & 0x100) == 0) {
         Func_4467b0(ped->m_pedType);
     }
     if (ped->m_pedType > 0x10) {

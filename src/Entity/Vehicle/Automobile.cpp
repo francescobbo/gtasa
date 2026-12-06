@@ -3101,7 +3101,7 @@ void CAutomobile::PopDoor(int node, int door, bool detach) {
 
 // 0x6dc660
 void CAutomobile::ScanForCrimes() {
-    if (!FindPlayerVehicle(-1, false) || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x590))
+    if (!FindPlayerVehicle(-1, false) || (FindPlayerVehicle(-1, false))->m_nVehicleType)
         return;
     CAutomobile* pv = (CAutomobile*)FindPlayerVehicle(-1, false);
     unsigned short w = pv->m_nAlarmState;
@@ -3366,7 +3366,7 @@ void CAutomobile::Vfunc70() {
     force.x = t * mt->at.x;
     force.y = mt->at.y * t;
     force.z = t * mt->at.z;
-    float w = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0xc);
+    float w = gModelInfos[m_modelIndex]->m_pColModel->m_vecMax.x;
     point.x = w * mt->right.x;
     point.y = mt->right.y * w;
     point.z = w * mt->right.z;
@@ -6186,11 +6186,11 @@ bool CAutomobile::GetTowBarPos(CVector* a0, bool param_3, CVehicle* a2) {
     if (model == 0x20d || model == 0x213) {
         float yOff = -1.05f;
         if (model == 0x213) {
-            if (param_4 != 0 && *(int*)(param_4 + 0x594) == 11 && *(short*)(param_4 + 0x22) != 0x262) {
+            if (param_4 != 0 && a2->m_nVehicleSubType == 11 && a2->m_modelIndex != 0x262) {
                 return false;
             }
             yOff = -0.6f;
-        } else if (param_4 != 0 && *(int*)(param_4 + 0x594) == 11) {
+        } else if (param_4 != 0 && a2->m_nVehicleSubType == 11) {
             return false;
         }
         param_2[0] = 0.0f;
@@ -6200,10 +6200,10 @@ bool CAutomobile::GetTowBarPos(CVector* a0, bool param_3, CVehicle* a2) {
         bool special = false;
         if (model == 0x202 || model == 0x203 || model == 0x193 || model == 0x24f) {
             special = true;
-        } else if (model == 0x228 && param_4 != 0 && *(short*)(param_4 + 0x22) == 0x263) {
+        } else if (model == 0x228 && param_4 != 0 && a2->m_modelIndex == 0x263) {
             special = true;
         } else if ((model == 0x1e5 || model == 0x247 || model == 0x25e || model == 0x25f) && param_4 != 0) {
-            short m4 = *(short*)(param_4 + 0x22);
+            short m4 = a2->m_modelIndex;
             if (m4 == 0x25e || m4 == 0x25f || m4 == 0x260) special = true;
         }
         if (special && this->m_aCarNodes[20] != 0) {

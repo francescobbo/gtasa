@@ -81,7 +81,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
     char lineCp[2][0x2c];
     if (field_474 & 0x8000) {
         if (m_flags & 1) {
-            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gActiveCam].GetMode() == 0x35 && ((CPedIntelligence*)m_intelligence)->GetTaskUseGun() && ((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->GetTaskUseGun())->field_30 && ((*(unsigned*)((char*)((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->GetTaskUseGun())->field_30 + 0x18) >> 1) & 1)) {
+            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gActiveCam].GetMode() == 0x35 && ((CPedIntelligence*)m_intelligence)->GetTaskUseGun() && ((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->GetTaskUseGun())->field_30 && (((((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->GetTaskUseGun())->field_30)->flags >> 1) & 1)) {
                 aimHeading = ((CPed*)this)->GetHeading();
                 float fx = -gCamera.m_cams[gActiveCam].m_vecFront.x;
                 float fy = gCamera.m_cams[gActiveCam].m_vecFront.y;
@@ -2498,7 +2498,7 @@ void CPed::ProcessControl() {
     if (!(m_nPedFlags & 1))
         field_470 &= ~0x200000u;
     if (m_createdBy == 2 && (CPed*)FindPlayerPed(-1) != this) {
-        char* pd = *(char**)((char*)FindPlayerPed(-1) + 0x480);
+        char* pd = (*(char **)&(FindPlayerPed(-1))->m_playerData);
         if (gPedGroups[*(int*)(((char*)pd + 0x38))].membership.IsMember(this))
             field_478 &= ~0x100u;
     }

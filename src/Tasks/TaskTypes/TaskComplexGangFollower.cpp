@@ -124,7 +124,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
     bool sync = false;
     CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
     if (m_pSubTask->GetTaskType() == 0x38b) {
-        bool stuck = *(int*)((char*)ped->m_intelligence + 0x274) > 8;
+        bool stuck = ped->m_intelligence->m_AnotherStaticCounter > 8;
         if (bit2) {
             *(CVector*)((char*)m_pSubTask + 0x44) = field_20;
             *(float*)((char*)m_pSubTask + 0x20) = 2.0f;

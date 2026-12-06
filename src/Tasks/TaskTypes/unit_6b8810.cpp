@@ -337,7 +337,7 @@ bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
     void* cur = PtrAt_6b8810(this, 0xc);
     if (ped == cur) return true;
     if (!ped) return false;
-    if (!(0.0f < *(float*)((char*)ped + 0x540))) return false;
+    if (!(0.0f < ped->m_fHealth)) return false;
     if (cur && (((int*)cur)[0x46c / 4] & 0x100)) return false;
     void* owner = PtrAt_6b8810(this, 0x8);
     if (owner && ((CTask*)owner)->GetTaskType() == 0x3e8) {
@@ -346,7 +346,7 @@ bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
     void** pool = (void**)((char*)PtrAt_6b8810(this, 0x10) + 0x7ac);
     int i = 0;
     for (; i < 5; ++i) {
-        if (pool[i] == ped && 0.0f < *(float*)((char*)ped + 0x540)) break;
+        if (pool[i] == ped && 0.0f < ped->m_fHealth) break;
     }
     if (i == 5) return false;
     void** slot = (void**)((char*)this + 0xc);
@@ -1000,7 +1000,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     }
 
     if (0.0f < *(float*)(ped + 0x540)) {
-        if (((intptr_t)this->m_Criminal) == 0 || *(float*)(((intptr_t)this->m_Criminal) + 0x540) <= 0.0f) {
+        if (((intptr_t)this->m_Criminal) == 0 || this->m_Criminal->m_fHealth <= 0.0f) {
             iVar6 = owner->GetTaskType();
             if (iVar6 == 1000 ||
                 ((iVar6 = Func_6b9570((CPed*)ped, 1)) != 0 && Func_6b96c0((CPed*)(intptr_t)iVar6)) ||

@@ -948,11 +948,11 @@ void CPlayerInfo::Func_5626e0(int player) {
         CPedIntelligence* in = (CPedIntelligence*)((CPed*)d[0])->m_intelligence;
         if (in->GetTaskSwim()) {
             if (((CPad*)CPad::GetPad(0))->Func_550650() || ((CPad*)CPad::GetPad(0))->GetAccelerate())
-                IncrementStat_572cd0(0x1a, *(float*)((char*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped + 0xd4));
+                IncrementStat_572cd0(0x1a, gPlayerInfos[(unsigned char)gPlayerIndex].m_ped->m_movedDistance);
         } else if (((CPedIntelligence*)((CPed*)d[0])->m_intelligence)->GetTaskJetPack())
             IncrementStat_572cd0(0xad, (float)(gTimeStep * 16.0));
         else
-            IncrementStat_572cd0(3, *(float*)((char*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped + 0xd4));
+            IncrementStat_572cd0(3, gPlayerInfos[(unsigned char)gPlayerIndex].m_ped->m_movedDistance);
     }
 
     char* pd = ((CPed*)d[0])->m_playerData ? *(char**)((CPed*)d[0])->m_playerData : 0;

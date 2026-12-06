@@ -888,8 +888,8 @@ bool CEntity::GetIsTouching(CEntity* e) {
     CVector c1, c2;
     GetOffset_542de0(&c1, (CVector*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x18));
     e->GetOffset_542de0(&c2, (CVector*)(((char*)gModelInfos[e->m_modelIndex]->m_pColModel) + 0x18));
-    float r = *(float*)(((char*)gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24) +
-              *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+    float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius +
+              gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     CVector d = {c1.x - c2.x, c1.y - c2.y, c1.z - c2.z};
     return d.MagnitudeSqrInline() < r * r;
 }
@@ -898,7 +898,7 @@ bool CEntity::GetIsTouching(CEntity* e) {
 bool CEntity::IsPointInBoundSphere(CVector* p, float r) {
     CVector c;
     GetOffset_542de0(&c, (CVector*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x18));
-    r = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24) + r;
+    r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius + r;
     c.x -= p->x;
     c.y -= p->y;
     c.z -= p->z;
@@ -920,7 +920,7 @@ bool CEntity::IsOnScreen() {
         c = *MultiplyMatrixWithVector(&tmp, m_matrix, &cc);
     } else
         TransformSimple((float*)&c, (const float*)&m_placement, (const float*)v);
-    float r = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+    float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     if (gCamera.IsSphereVisibleM(&c, r, gCamMat))
         return true;
     if (g_bfcdb8)

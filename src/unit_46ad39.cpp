@@ -1148,7 +1148,7 @@ void CMissionCleanup::Process() {
         if (s != 2 && s != 1)
             gCamera.Fade(0.5f, 1);
     }
-    *(unsigned short*)((char*)CPad::GetPad(zero.v) + 0x10e) &= 0xffdf;
+    (CPad::GetPad(zero.v))->field_10e &= 0xffdf;
     Func_706060(zero.v);
     Func_706e20();
     Func_701af0(1);
@@ -1235,7 +1235,7 @@ void CMissionCleanup::Process() {
     ((CPed*)gPlayerInfos[0].m_ped)->Func_6298c0(0);
     ((CPed*)gPlayerInfos[0].m_ped)->Func_627140();
     (*(char**)(((char*)gPlayerInfos[0].m_ped) + 0x480))[0x43] = 0x63;
-    *(float*)(((char*)gPlayerInfos[0].m_ped) + 0x734) = 1.0f;
+    gPlayerInfos[0].m_ped->field_734 = 1.0f;
     g_c10115_46d3 = 1;
     ((CPed*)gPlayerInfos[0].m_ped)->EnableSpeech();
     ((CPed*)gPlayerInfos[0].m_ped)->EnableAllSpeech();
@@ -1252,7 +1252,7 @@ void CMissionCleanup::Process() {
     g_cb92d1 = 0;
     ResetGameLogicState(1);
     char s2 = g_9e2307;
-    if (s2 != 2 && s2 != 1 && *(int*)((char*)FindPlayerPed(-1) + 0x530) != 0x37 && *(int*)((char*)FindPlayerPed(-1) + 0x530) != 0x36)
+    if (s2 != 2 && s2 != 1 && (FindPlayerPed(-1))->m_pedState != 0x37 && (FindPlayerPed(-1))->m_pedState != 0x36)
         Func_465150();
     g_abbe25_46d3 = 0;
     gFireManager.ClearAllScriptFireFlags();
@@ -1766,7 +1766,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             CollectParameters(1);
             int p = gScriptParams[0].iParam;
             bool r = false;
-            if (*(int*)((char*)gPlayerInfos[p].m_ped + 0x530) == 0x32)
+            if (gPlayerInfos[p].m_ped->m_pedState == 0x32)
                 r = CPad::GetPad(p)->GetHorn();
             UpdateCompareFlag(r);
             return 0;

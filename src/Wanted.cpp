@@ -437,7 +437,7 @@ void CWanted::Func_57beb0() {
     if (gTimeMs - this->m_LastTimeWantedDecreased > 1000) {
         bool calm = gWeatherRegion == 0 || gWeatherRegion == 4;
         if (this->m_WantedLevel <= 1 || calm && !gCurrArea) {
-            if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->IsLawEnforcementVehicle() || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 4 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 3)) {
+            if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->IsLawEnforcementVehicle() || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3)) {
                 this->m_LastTimeWantedDecreased = gTimeMs;
             } else {
                 float tmp[3];

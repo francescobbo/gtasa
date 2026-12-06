@@ -120,7 +120,7 @@ bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, b
 // frame) when the line from the camera to 0.7 above the cop is blocked
 // 0x5fa110
 void CCopPed::ProcessControl() {
-    if ((FindPlayerWanted(-1))->m_WantedLevel && *(int*)((char*)m_intelligence + 0xb4) == 7)
+    if ((FindPlayerWanted(-1))->m_WantedLevel && m_intelligence->m_nDecisionMakerType == 7)
         ((CPedIntelligence*)m_intelligence)->SetPedDecisionMakerType(1);
     CPed::ProcessControl();
     if (m_flags >> 6 & 1)

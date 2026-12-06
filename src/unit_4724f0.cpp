@@ -385,7 +385,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x741: // condition: ped (handle) +0x530 == 0x3f
             CollectParameters(1);
-            UpdateCompareFlag(*(int*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x530) == 0x3f);
+            UpdateCompareFlag((gPedPool->GetAtRef(gScriptParams[0].iParam))->m_pedState == 0x3f);
             return 0;
         case 0x742: { // vehicle (handle) +0x998 = float
             CollectParameters(2);
@@ -690,13 +690,13 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x71e: // object (handle) +0x154 (float) -> int
             CollectParameters(1);
-            gScriptParams[0].iParam = (int)*(float*)((char*)gObjectPool->GetAtRef(gScriptParams[0].iParam) + 0x154);
+            gScriptParams[0].iParam = (int)(gObjectPool->GetAtRef(gScriptParams[0].iParam))->m_health;
             StoreParameters(1);
             return 0;
         case 0x71f: { // object (handle) +0x154 = (float)param 1
             CollectParameters(2);
             float f = (float)gScriptParams[1].iParam;
-            *(float*)((char*)gObjectPool->GetAtRef(gScriptParams[0].iParam) + 0x154) = f;
+            (gObjectPool->GetAtRef(gScriptParams[0].iParam))->m_health = f;
             return 0;
         }
         case 0x723: { // object (handle, flag): glass -> impulse; else 0x5b58a0 break + stop it
@@ -933,7 +933,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x74f: // (ped, type): intelligence 0x61d150
             CollectParameters(2);
-            UpdateCompareFlag((*(CPedIntelligence**)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x47c))->IsRespondingToEvent(gScriptParams[1].iParam));
+            UpdateCompareFlag(((gPedPool->GetAtRef(gScriptParams[0].iParam))->m_intelligence)->IsRespondingToEvent(gScriptParams[1].iParam));
             return 0;
         case 0x750: { // (object flag 0x80 at +0x1c) (object, on)
             CollectParameters(2);

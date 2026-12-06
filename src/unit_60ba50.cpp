@@ -1245,7 +1245,7 @@ bool Func_60f700(CEntity* ped, CVector* p, CEntity* e) {
     d.x = p->x - q->x;
     d.y = p->y - q->y;
     d.z = p->z - q->z;
-    float r = *(float*)((char*)gModelInfos[e->m_modelIndex]->m_pColModel + 0x24);
+    float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     float dist2 = d.z * d.z + d.x * d.x + d.y * d.y;
     if (!(dist2 < r * r))
         return false;
@@ -1274,7 +1274,7 @@ bool Func_60f820(CEntity* e, CVector* p, float r) {
     float dz = (float)fabs(pos->z - p->z);
     if (dz > 3.0f)
         return false;
-    double rad = *(float*)((char*)gModelInfos[e->m_modelIndex]->m_pColModel + 0x24);
+    double rad = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     double rr = r;
     float len = (float)sqrt(dx * dx + dy * dy);
     if (len > rr * rr + rad * rad) // sic: a distance against squared radii
@@ -1628,8 +1628,8 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
         else if (first && second && secondBlock == 1 && firstBlock > 1)
             selected = 0;
         else if (first != second) {
-            float radius0 = *reinterpret_cast<float*>((char*)gModelInfos[first->m_modelIndex]->m_pColModel + 0x24);
-            float radius1 = *reinterpret_cast<float*>((char*)gModelInfos[second->m_modelIndex]->m_pColModel + 0x24);
+            float radius0 = gModelInfos[first->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
+            float radius1 = gModelInfos[second->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
             selected = radius1 <= radius0 ? 1 : 0;
         } else
             selected = DetourLength_60fd(paths[1], counts[1]) <= DetourLength_60fd(paths[0], counts[0]) ? 1 : 0;

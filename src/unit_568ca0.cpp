@@ -909,7 +909,7 @@ int Func_56a350(CEntity* e, float* dist) {
         if (MiType_56a((char*)mi) != 5 && MiType_56a((char*)mi) != 4) {
             if ((CEntity*)FindPlayerVehicle(-1, false) == e && g_bfc060 && g_abaa48 != 1) {
                 int mode = gCamera.m_cams[(unsigned char)g_bfc4a1].m_nDirectionWasLooking;
-                if (!(*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) == 9 && (((unsigned char*)FindPlayerVehicle(-1, false))[0x614] & 0x80))) {
+                if (!((FindPlayerVehicle(-1, false))->m_nVehicleType == 9 && (((unsigned char*)FindPlayerVehicle(-1, false))[0x614] & 0x80))) {
                     if (mode == 3)
                         return 2;
                     short m = e->m_modelIndex;
@@ -2502,10 +2502,10 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
             return;
         case 0x150:
             if (FindPlayerPed(-1)) {
-                char* pd = *(char**)((char*)FindPlayerPed(-1) + 0x480); // the original keeps it in edx across the call
+                char* pd = (*(char **)&(FindPlayerPed(-1))->m_playerData); // the original keeps it in edx across the call
                 unsigned v = Func_5701b0();
                 if ((int)*(unsigned char*)(pd + 0x43) <= (int)v)
-                    v = *(unsigned char*)(*(char**)((char*)FindPlayerPed(-1) + 0x480) + 0x43);
+                    v = *(unsigned char*)((*(char **)&(FindPlayerPed(-1))->m_playerData) + 0x43);
                 Func_594e20(how,0x150, value, (float)(int)v);
             }
             return;

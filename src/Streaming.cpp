@@ -503,7 +503,7 @@ extern CIdList gLoadedVehicles_4083;                // 0x95c80c
 bool IsPlayerVehicleFast() {
     CVehicle* v = (CVehicle*)(FindPlayerVehicle(-1, false));
     if (((char*)v)) {
-        int t = *(int*)(((char*)v) + 0x594);
+        int t = v->m_nVehicleSubType;
         if (t == 4)
             return true;
         float* sp = (float*)(((char*)v) + 0x44);
@@ -1360,7 +1360,7 @@ void StreamCopModels_40a5e0(int level) {
     unsigned now;
     if (gCurrArea)
         return;
-    if (!FindPlayerWanted(-1) || *(int*)((char*)FindPlayerWanted(-1) + 0x2c) >= 3 || !level || g_9dd09b)
+    if (!FindPlayerWanted(-1) || (FindPlayerWanted(-1))->m_WantedLevel >= 3 || !level || g_9dd09b)
         g_9dd09a = 0;
     else {
         now = gTimeMs;

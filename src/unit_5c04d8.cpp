@@ -3770,7 +3770,7 @@ void Func_5caa90() {
     FileClose(f);
     gCutsceneTime_c50f78 = 0.0f;
     g_bd6f38 = 2;
-    char* pd = *(char**)((char*)FindPlayerPed(-1) + 0x480);
+    char* pd = (*(char **)&(FindPlayerPed(-1))->m_playerData);
     ((CWanted*)(pd ? *(char**)pd : 0))->ClearQdCrimes();
 }
 
@@ -3849,8 +3849,8 @@ void Func_5cac20() {
     ClearIplExtraPos();
     g_bd6f38 = 0;
     g_bd6f3d = 0;
-    *(unsigned*)((char*)FindPlayerPed(-1) + 0x1c) |= 0x80;
-    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xff7f;
+    (FindPlayerPed(-1))->m_flags |= 0x80;
+    (CPad::GetPad(0))->field_10e &= 0xff7f;
     gPlayerInfos[gPlayerIndex].MakePlayerSafe(0, 10000.0f);
     if (_stricmp(gCutsceneName_c50f7c, "finale")) {
         AudioEngine.StopCutsceneTrack(1);
@@ -3869,12 +3869,12 @@ void Func_5cac20() {
         g_c51075 = 0;
         char* ped = (char*)FindPlayerPed(-1);
         for (int i = 0; i < gNumSavedWeapons_c4ed6c; i++) {
-            int model = *(int*)((char*)GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1) + 0xc);
+            int model = (GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1))->model;
             unsigned char flags = g_95c8a6[model * 0x14];
             RequestModel_408b00(model, 2);
             LoadAllRequestedModels_40fc00(false);
-            if (*(int*)((char*)GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1) + 0x10) != -1) {
-                RequestModel_408b00(*(int*)((char*)GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1) + 0x10), 0);
+            if ((GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1))->model2 != -1) {
+                RequestModel_408b00((GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1))->model2, 0);
                 LoadAllRequestedModels_40fc00(false);
             }
             if (!(flags & 2))
@@ -3996,7 +3996,7 @@ void Func_5cb3c0() {
         gCutsceneTime_c50f78 = (float)(gCamera.GetCutSceneFinishTime() / 1000.0);
         gCamera.FinishCutscene();
     }
-    *(unsigned*)((char*)FindPlayerPed(-1) + 0x1c) |= 0x80;
+    (FindPlayerPed(-1))->m_flags |= 0x80;
     gPlayerInfos[gPlayerIndex].MakePlayerSafe(0, 10000.0f);
 }
 
@@ -4058,7 +4058,7 @@ void Func_5cb4b0() {
     ((CWanted*)(pd ? pd->m_pWanted : 0))->ClearQdCrimes();
     ped->m_flags &= ~0x80u;
     ((CPlayerPed*)((char*)ped))->ResetSprintEnergy();
-    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) |= 0x80;
+    (CPad::GetPad(0))->field_10e |= 0x80;
     info->MakePlayerSafe(1, 10000.0f);
     sprintf(g_bfe9b0, "%s.CUT", gCutsceneName_c50f7c);
     unsigned offset, size;

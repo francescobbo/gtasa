@@ -90,7 +90,7 @@ void ResetGameLogicState(char keep) {
         gCamera.Fade(g_8a1e20, 1);
     }
     gGameLogicState = 0;
-    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xfeff;
+    (CPad::GetPad(0))->field_10e &= 0xfeff;
 }
 
 extern char g_bfc499_4442;                             // 0xbfc499
@@ -105,11 +105,11 @@ bool SkipCanBeActivated() {
     if (s != 1 && s != 4)
         return false;
     // the original looks the vehicle up again for each kind test (no cached local)
-    if ((char*)FindPlayerVehicle(-1, false) && (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 9 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 0 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 1 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 2 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 10)) {
+    if ((char*)FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 9 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 0 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 1 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 2 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 10)) {
         if (!gSkipVehicle_9e2350_4442 || gSkipVehicle_9e2350_4442 == FindPlayerVehicle(-1, false))
             return true;
     }
-    if (gGameLogicState == 4 && ((CPedIntelligence*)*(char**)((char*)FindPlayerPed(-1) + 0x47c))->GetTaskSwim())
+    if (gGameLogicState == 4 && ((CPedIntelligence*)(*(char **)&(FindPlayerPed(-1))->m_intelligence))->GetTaskSwim())
         return true;
     return false;
 }
@@ -157,7 +157,7 @@ void CheckRestrictedAreas(char force) {
     CVector t;
     if (!(((CVector*)FindPlayerCoors_560ce0((float*)&t, -1))->z <= 950.0))
         return;
-    if (((CPedIntelligence*)*(char**)((char*)FindPlayerPed(-1) + 0x47c))->GetTaskSwim())
+    if (((CPedIntelligence*)(*(char **)&(FindPlayerPed(-1))->m_intelligence))->GetTaskSwim())
         return;
     char* pd = (char*)FindPlayerPed(-1);
     char* w = *(char***)(pd + 0x480) ? **(char***)(pd + 0x480) : 0;
@@ -449,7 +449,7 @@ sw:
             if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2c0))
                 return;
             gGameLogicState = 2;
-            *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) |= 0x100;
+            (CPad::GetPad(0))->field_10e |= 0x100;
             gCamera.RestoreWithJumpCut(0, 0, 0);
             gCamera.Fade(2.5f, 0);
             gSkipTimer_9e2354 = gTimeMs + 3000;
@@ -472,16 +472,16 @@ sw:
                 ((void(__thiscall*)(char*, CVector, int))(*(void***)v)[0x38 / 4])(v, gSkipPos_9e2374, 0);
                 float h = (float)(gSkipHeading_9e235c * PI / 180.0);
                 ((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->SetHeading(h);
-                if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) == 9)
+                if ((FindPlayerVehicle(-1, false))->m_nVehicleType == 9)
                     ((CBike*)(char*)FindPlayerVehicle(-1, false))->PlaceOnRoadProperly();
-                else if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) == 0)
+                else if ((FindPlayerVehicle(-1, false))->m_nVehicleType == 0)
                     ((CAutomobile*)(char*)FindPlayerVehicle(-1, false))->AutomobileSetup();
-                char* m = *(char**)((char*)FindPlayerVehicle(-1, false) + 0x14);
+                char* m = (*(char **)&(FindPlayerVehicle(-1, false))->m_matrix);
                 CVector sp;
                 sp.x = *(float*)(m + 0x10) * 0.4000000059604645;
                 sp.y = *(float*)(m + 0x14) * 0.4000000059604645;
                 sp.z = 0.4000000059604645 * *(float*)(m + 0x18);
-                *(CVector*)((char*)FindPlayerVehicle(-1, false) + 0x44) = sp;
+                (*(CVector*)&(FindPlayerVehicle(-1, false))->m_moveSpeed) = sp;
                 *(float*)gCams_bfc678[gActiveCam] =
                     (float)(((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI);
             } else {
@@ -497,7 +497,7 @@ sw:
             CGameLogic_PassTime((int)(d / 20.0 + 23.0));
             if (g_9e2305_445) {
                 gGameLogicState = 5;
-                *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xfeff;
+                (CPad::GetPad(0))->field_10e &= 0xfeff;
                 return;
             }
             gCamera.RestoreWithJumpCut(0, 0, 0);
@@ -508,7 +508,7 @@ sw:
         case 3:
             if (gTimeMs > gSkipTimer_9e2354) {
                 gGameLogicState = 0;
-                *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xfeff;
+                (CPad::GetPad(0))->field_10e &= 0xfeff;
             }
             return;
     }
@@ -569,7 +569,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     Func_568dc0();
     g_9e0c00 = 10;
     g_c9bd1f = 10;
-    *(short*)((char*)CPad::GetPad(gPlayerIndex) + 0x10e) = 0;
+    (*(short*)&(CPad::GetPad(gPlayerIndex))->field_10e) = 0;
 }
 
 // wasted / busted cost: money (+0xb8) down by fine, not below 0 (skipped once when +0x151/+0x152 is set)
@@ -1147,7 +1147,7 @@ void UpdateGangWars() {
         case 0:
             if (Func_469de0() || g_9e2631)
                 break;
-            if ((char*)FindPlayerVehicle(-1, false) && (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 3 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) == 4))
+            if ((char*)FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4))
                 break;
             if (g_9e2604 == 0) {
                 double e = g_9e25e8_449;
@@ -1560,7 +1560,7 @@ void Remove2ndPlayerIfPresent() {
         }
         gPlayerInfos[1].m_ped = 0;
         Func_5bc1d0((int)(intptr_t)gPlayerInfos[0].m_ped, 0);
-        *(unsigned int*)((char*)gPlayerInfos[0].m_ped + 0x474) &= 0xe7ffffffu;
+        gPlayerInfos[0].m_ped->field_474 &= 0xe7ffffffu;
     }
     g_9146a8 = 2;
 }
@@ -1630,7 +1630,7 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
         gCamera.Fade(0.5f, 1);
     }
     gGameLogicState = 0;
-    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xfeff;
+    (CPad::GetPad(0))->field_10e &= 0xfeff;
     if (*(float*)&ped[0x150] <= 0.0f) {
         Call_573df0_d();
     }
@@ -1733,7 +1733,7 @@ void SetUpSkip(CVector pos, float heading, unsigned char flag, char* veh, char a
         gCamera.Fade(g_8a1e20, 1);
     }
     gGameLogicState = 0;
-    *(unsigned short*)((char*)CPad::GetPad(0) + 0x10e) &= 0xfeff;
+    (CPad::GetPad(0))->field_10e &= 0xfeff;
     gSkipHeading_9e235c = heading;
     gGameLogicState = flag ? 4 : 1;
     gSkipPos_9e2374 = pos;
@@ -1769,7 +1769,7 @@ void ResetStuffUponResurrection() {
     Func_568dc0();
     g_9e0c00 = 10;
     g_c9bd1f = 10;
-    *(unsigned short*)((char*)CPad::GetPad(gPlayerIndex) + 0x10e) = 0;
+    (CPad::GetPad(gPlayerIndex))->field_10e = 0;
     ((CPlayerPed*)ped2)->RemoveAllWeapons();
     g_9e2307 = 0;
     g_9e2360 = 0;

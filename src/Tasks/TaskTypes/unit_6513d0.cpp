@@ -80,7 +80,7 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
         ped->SetMoveState(1);
     if (field_19) {
         CAnimBlendAssociation* a = GetAssociation((char*)ped->m_rwObject, 3);
-        if (a && *(float*)((char*)a + 0x18) > 0.99000001f)
+        if (a && a->blendAmount > 0.99000001f)
             return true;
     }
     if (!field_18 && field_14) {

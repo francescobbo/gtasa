@@ -1581,7 +1581,7 @@ common:
             case 0x2c: {
                 if (!(char*)FindPlayerVehicle(-1, false))
                     break;
-                CMatrix* pm = *(CMatrix**)((char*)FindPlayerVehicle(-1, false) + 0x14);
+                CMatrix* pm = (*(CMatrix **)&(FindPlayerVehicle(-1, false))->m_matrix);
                 CVector pf = pm->up;
                 pf.z = 0.0f;
                 pf.Normalise();
@@ -1590,7 +1590,7 @@ common:
                 vf.z = 0.0f;
                 vf.Normalise();
                 CMatrix* vm = veh->m_matrix;
-                if (FindPlayerSpeed(-1)->Magnitude() > SpeedMag_41e(v) && FindPlayerSpeed(-1)->Magnitude() > 0.1 && (*(CMatrix**)((char*)FindPlayerVehicle(-1, false) + 0x14))->up.y * vm->up.y + vm->up.x * pm->up.x > 0.0) {
+                if (FindPlayerSpeed(-1)->Magnitude() > SpeedMag_41e(v) && FindPlayerSpeed(-1)->Magnitude() > 0.1 && ((*(CMatrix **)&(FindPlayerVehicle(-1, false))->m_matrix))->up.y * vm->up.y + vm->up.x * pm->up.x > 0.0) {
                     CVector* p = Pos_41e(v);
                     double px = p->x;
                     float dx = (float)(px - FindPlayerCoors_560ce0(&t, -1)->x);

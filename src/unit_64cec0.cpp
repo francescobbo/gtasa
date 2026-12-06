@@ -53,9 +53,9 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
 
     char inRange = Func_60da60(p, ped, 1);
     bool reset = false;
-    if (*(int*)(A + 0x44) == -1) {
+    if (this->field_44 == -1) {
         if (!inRange) {
-            *(int*)(A + 0x44) = gTimeMs;
+            this->field_44 = gTimeMs;
             return 0;
         }
         reset = true;
@@ -71,20 +71,20 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
             reset = true;
     }
     if (reset) {
-        *(int*)(A + 0x44) = -1;
+        this->field_44 = -1;
         float* pos = Func_64cf70_pos(ped);
-        *(float*)(A + 0x38) = pos[0];
-        *(float*)(A + 0x3c) = pos[1];
-        *(float*)(A + 0x40) = pos[2];
+        this->field_38.x = pos[0];
+        this->field_38.y = pos[1];
+        this->field_38.z = pos[2];
         return 0;
     }
 
-    int t = *(int*)(A + 0x44);
+    int t = this->field_44;
     if (t == -1 || gTimeMs - t <= 5000) return 0;
     ((CPed*)p)->Say(0xce, 0, 1.0f, 0, 0, 0);
 
     void** sub = *(void***)(A + 8);
-    if (g_8a2540 < *(float*)(A + 0x40) && sub) {
+    if (g_8a2540 < this->field_38.z && sub) {
         if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0x3a7 &&
             ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
             void* n = Func_639c00(0x1c);
@@ -92,7 +92,7 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
             return 0;
         }
     }
-    if (*(float*)(A + 0x40) <= g_8a2540 && sub) {
+    if (this->field_38.z <= g_8a2540 && sub) {
         if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0xf4 &&
             ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
             void* a = Func_639c00(0x40);

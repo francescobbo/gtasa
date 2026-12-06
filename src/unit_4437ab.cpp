@@ -105,7 +105,7 @@ void ShutdownEntryExitsLevel_443870() {
 // 0x443960
 void UpdateEntryExits() {
     char busy = 0;
-    if (g_bd6f3e || *(short*)((char*)CPad::GetPad(0) + 0x10e) || CGameLogic_IsCoopGameGoingOn() || gReplayMode == 1 || g_9e2212)
+    if (g_bd6f3e || (*(short*)&(CPad::GetPad(0))->field_10e) || CGameLogic_IsCoopGameGoingOn() || gReplayMode == 1 || g_9e2212)
         busy = 1;
     if (!g_9e22a4) {
         CPtrList list;

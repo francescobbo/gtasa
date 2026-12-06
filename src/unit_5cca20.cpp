@@ -47,7 +47,7 @@ void Func_5ccb00(int model, void* clump) {
         for (int i = 0; i < 6; i++)
             gHashes_c5109c[i] = HashKeyUpper(gNames_943bdc[i]);
     }
-    unsigned key = *(unsigned*)(((char*)gModelInfos[model]) + 4);
+    unsigned key = gModelInfos[model]->m_nKey;
     for (unsigned* h = gHashes_c5109c; h < gHashes_c5109c + 6; h++)
         if (key == *h) {
             RpClumpForAllAtomics(clump, (int (*)(int, int))Func_5ccae0, 0);

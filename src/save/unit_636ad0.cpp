@@ -231,7 +231,7 @@ void Func_636d30() {
     } else {
         v = 200;
     }
-    *(float*)((char*)gPlayerInfos[0].m_ped + 0x540) = (float)v;
+    gPlayerInfos[0].m_ped->m_fHealth = (float)v;
     EndGangWar(0);
     IncrementStat_572cd0(0x88, 1.0f);
     CGameLogic_PassTime(0x168);

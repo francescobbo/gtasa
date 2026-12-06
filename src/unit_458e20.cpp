@@ -114,7 +114,7 @@ extern unsigned short gDefaultAmmo_914878[];    // 0x914878
 void CPickup::ExtractAmmoFromPickup(CEntity* ped) {
     CEntity* o = (CEntity*)m_pObject;
     int w = CPickups::WeaponForModel(o->m_modelIndex);
-    int slot = *(int*)((char*)GetWeaponInfo_7771e0(w, 1) + 0x14);
+    int slot = (GetWeaponInfo_7771e0(w, 1))->slot;
     if (m_nPickupType == 1 || (slot != 3 && slot != 4 && slot != 5))
         return;
     if (m_nAmmo)
@@ -878,7 +878,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                 goto done;
             }
             if (wt) {
-                int slot = *(int*)((char*)GetWeaponInfo_7771e0(wt, 1) + 0x14);
+                int slot = (GetWeaponInfo_7771e0(wt, 1))->slot;
                 CWeapon* w = (CWeapon*)((char*)pedp + slot * 0x1c + 0x5a0); // the ped's weapon in that slot: type +0, ammo +0xc
                 if (*(int*)((char*)w) != wt) {
                     if (gStreamingInfo[((CEntity*)m_pObject)->m_modelIndex].loadState != 1)
@@ -2040,7 +2040,7 @@ char CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(int wt) {
 // 0x4599e0
 bool CPickups::TryToMerge_WeaponType(float x, float y, float z, int weaponType, char pickupType, int ammo, int unk) {
     (void)unk;
-    int model = *(int*)((char*)GetWeaponInfo_7771e0(weaponType, 1) + 0xc);
+    int model = (GetWeaponInfo_7771e0(weaponType, 1))->model;
     for (int i = 0; i < 364; i++) {
         CPickup* p = &gPickups[i];
         if (p->m_nPickupType == (unsigned char)pickupType && (unsigned short)p->m_nModelIndex == model) {
@@ -2363,7 +2363,7 @@ void CPed::DropWeapons_45d9e0() {
             int ammo = slot[3] < maxAmmo ? slot[3] : maxAmmo;
             if (!CPickups::TryToMerge_WeaponType(x, y, z, wt, 4, ammo, 0)) {
                 unsigned char pType = (this->field_478 & 0x80000) ? 0x16 : 4;
-                int model = *(int*)((char*)GetWeaponInfo_7771e0(wt, 1) + 0xc);
+                int model = (GetWeaponInfo_7771e0(wt, 1))->model;
                 CVector pos = {x, y, z};
                 CPickups::GenerateNewOne(pos, (short)model, pType, ammo, 0, false, 0);
             }

@@ -299,10 +299,10 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
         }
         case 0x32d: {
             ((CDriveTarget*)field_1c)->field_14 = 2;
-            if (!(m_bForceGetOut && *(int*)((char*)m_pTargetVehicle + 0x4f8) == 1) && Func_675530((CVehicle*)m_pTargetVehicle, m_nTargetDoor)) {
+            if (!(m_bForceGetOut && m_pTargetVehicle->m_nDoorLock == 1) && Func_675530((CVehicle*)m_pTargetVehicle, m_nTargetDoor)) {
                 return new CTaskSimpleCarCloseDoorFromOutside((CVehicle*)m_pTargetVehicle, m_nTargetDoor, (CLineUp*)field_1c);
             }
-            if (*(int*)((char*)m_pTargetVehicle + 0x590) == 0 && Func_675530((CVehicle*)m_pTargetVehicle, m_nTargetDoor)) {
+            if (m_pTargetVehicle->m_nVehicleType == 0 && Func_675530((CVehicle*)m_pTargetVehicle, m_nTargetDoor)) {
                 CDamageManager* d = (CDamageManager*)((char*)m_pTargetVehicle + 0x5a0);
                 if (d->GetDoorStatus_Component(m_nTargetDoor) == 0 || ((CDamageManager*)((char*)m_pTargetVehicle + 0x5a0))->GetDoorStatus_Component(m_nTargetDoor) == 2)
                     ((CDamageManager*)((char*)m_pTargetVehicle + 0x5a0))->SetDoorStatus_Component(m_nTargetDoor, ((CDamageManager*)((char*)m_pTargetVehicle + 0x5a0))->GetDoorStatus_Component(m_nTargetDoor) + 1);
@@ -327,7 +327,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
             veh->ClearGettingOutFlags(m_nDoorFlagsSet);
             unsigned char n = m_nNumGettingInSet;
             m_nDoorFlagsSet = 0;
-            *(unsigned char*)((char*)m_pTargetVehicle + 0x485) -= n;
+            m_pTargetVehicle->m_nNumGettingIn -= n;
             m_nNumGettingInSet = 0;
             return new CTaskComplexGetUpAndStandStill;
         }
@@ -359,7 +359,7 @@ void* CTaskComplexLeaveCar::CreateFirstSubTask(void* p) {
         printf("CTaskComplexLeaveCar - ped not in car");
         return new CTaskSimplePause(-1);
     }
-    if (*(CPed**)((char*)m_pTargetVehicle + 0x460) == ped) {
+    if (m_pTargetVehicle->m_driver == ped) {
         CPedGroup* g = FindPedGroupOf(ped);
         if (g && g->membership.IsLeader(ped)) {
             CEvent* ev = new CEventLeaderExitedCarAsDriver;
@@ -371,7 +371,7 @@ void* CTaskComplexLeaveCar::CreateFirstSubTask(void* p) {
         else if (ped->m_pVehicle)
             ((CAEVehicleAudioEntity*)((char*)ped->m_pVehicle + 0x138))->PlayerAboutToExitVehicleAsDriver();
     }
-    if (*(int*)((char*)m_pTargetVehicle + 0x590) == 5)
+    if (m_pTargetVehicle->m_nVehicleType == 5)
         return new CTaskComplexLeaveBoat((CVehicle*)m_pTargetVehicle, 0);
     void* m = CTask::operator new(0x70);
     return m ? ::new (m) CTaskSimpleCarDriveTimed((CVehicle*)m_pTargetVehicle, m_nDelayTime) : 0;

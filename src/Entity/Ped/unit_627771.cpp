@@ -346,7 +346,7 @@ void CPed::UpdateAimedAtPed(bool b) {
         return;
     }
     int* rec = (int*)(self + 0x5a0 + this->m_currentWeaponSlot * 0x1c); // weapon slot record, stride 0x1c
-    float range = *(float*)((char*)GetWeaponInfo_7771e0(rec[0], this->GetCurrentWeaponSkill()) + 4);
+    float range = (GetWeaponInfo_7771e0(rec[0], this->GetCurrentWeaponSkill()))->m_fTargetRange;
     float* posBase = this->m_matrix ? &this->m_matrix->pos.x : (float*)(self + 4);
     CVector src;
     src.x = posBase[0];
@@ -392,7 +392,7 @@ void CPed::UpdateAimedAtPed(bool b) {
     field_7a0 = gTimeMs + 1000;
     if (*(int*)(char*)GetWeaponInfo_7771e0(rec[0], 1) == 0) // melee
         return;
-    if (!(*(unsigned char*)((char*)GetWeaponInfo_7771e0(rec[0], this->GetCurrentWeaponSkill()) + 0x18) & 1))
+    if (!((*(unsigned char*)&(GetWeaponInfo_7771e0(rec[0], this->GetCurrentWeaponSkill()))->flags) & 1))
         return;
     CPedIntelligence* tIntel = target->m_intelligence;
     if (!tIntel->IsInSeeingRange((CVector*)posBase))
@@ -441,7 +441,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     float d[3] = {q->x - p->x, q->y - p->y, q->z - p->z};
     int other = *(int*)w;
     unsigned char skill = this->GetWeaponSkill(other);
-    float range = *(float*)((char*)GetWeaponInfo_7771e0(other, skill) + 4);
+    float range = (GetWeaponInfo_7771e0(other, skill))->m_fTargetRange;
     float dist = (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (dist > range * scale) return true;
     if (*(int*)other == 0x29 && (target->m_typeStatus & 7) == 1 && IsGlassBreakable(target) &&
