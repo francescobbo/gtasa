@@ -1697,12 +1697,12 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 
 // 0x6c0680
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-int CTaskSimpleDuck::Func_6c0680(void* param_2) {
+int CTaskSimpleDuck::Func_6c0680(CPed* param_2) {
     int param_1 = (intptr_t)this;
     short sVar1;
 
     if (this->field_18[2] != '\0') {
-        *(unsigned int*)((char*)param_2 + 0x46c) = *(unsigned int*)((char*)param_2 + 0x46c) | 0x4000000;
+        param_2->m_nPedFlags = param_2->m_nPedFlags | 0x4000000;
         this->field_18[2] = 0;
     }
     this->m_StartTime = gTimeMs;

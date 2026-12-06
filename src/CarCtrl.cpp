@@ -1081,9 +1081,9 @@ void Func_4255a0(CVehicle* veh) {
 
 // the vehicle is one of the two kept cars (0x9e0bc4)
 // 0x425660
-char IsKeptCar(char* v) {
+char IsKeptCar(CVehicle* v) {
     for (short i = 0; i < 2; i++)
-        if ((intptr_t)g_9e0bc4[i] == (intptr_t)v)
+        if ((intptr_t)g_9e0bc4[i] == (intptr_t)(char*)v)
             return 1;
     return 0;
 }
@@ -1497,13 +1497,13 @@ CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
 char Func_6f5300(char* v);                     // 0x6f5300
 int GetClumpPluginInt(void* rw);               // 0x767220
 char IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0
-char IsKeptCar(char* v);                // 0x425660
+char IsKeptCar(CVehicle* v);                // 0x425660
 char Func_4a3b60(CVehicle* v, char a);             // 0x4a3b60
 char Func_4a38e0(char* v);                     // 0x4a38e0
 void WorldRemove(void* e);                     // 0x57c480
 static inline CVector* PosOf_4269(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos(); }
-static void Delete_4269(char* v) {
-    WorldRemove(v);
+static void Delete_4269(CVehicle* v) {
+    WorldRemove(((char*)v));
     delete (CEntity*)v;
 }
 // removes a random car when it is too far from the player (45 m, or the lod distance when visible / in
@@ -1516,7 +1516,7 @@ void RemoveDistantCar(CVehicle* v) {
         return;
     if (!(veh->m_vehicleFlagBytes[0] & 8) && v->CanBeDeleted() && !Func_6f5300(((char*)v))) {
         if ((veh->m_vehicleFlagBytes[2] & 4) && !GetClumpPluginInt(veh->m_rwObject)) {
-            Delete_4269(((char*)v));
+            Delete_4269(v);
             return;
         }
         CVector c = *FindPlayerCoors_560f20(gCurrentPlayer_4269);
@@ -1536,7 +1536,7 @@ void RemoveDistantCar(CVehicle* v) {
         if (size / 170.0f * range < dist && veh->m_autoPilot.m_nCarMission != 0x3b) {
             CVector p = *PosOf_4269(veh);
             if (!IsPointInsideAnyGarage(&p)) {
-                if (IsKeptCar(((char*)v))) {
+                if (IsKeptCar(v)) {
                     veh->m_restFrames = 10;
                     return;
                 }
@@ -1544,17 +1544,17 @@ void RemoveDistantCar(CVehicle* v) {
                     veh->m_vehicleFlagBytes[2] |= 4;
                     return;
                 }
-                Delete_4269(((char*)v));
+                Delete_4269(v);
                 return;
             }
         }
         unsigned char st = veh->m_typeStatus >> 3;
         if (st == 2 && fabs(veh->m_matrix->at.z) < 0.74f) {
-            Delete_4269(((char*)v));
+            Delete_4269(v);
             return;
         }
         if ((st == 3 || st == 5) && (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3) && (veh->m_flags >> 4 & 1)) {
-            Delete_4269(((char*)v));
+            Delete_4269(v);
             return;
         }
     }
@@ -1566,10 +1566,10 @@ void RemoveDistantCar(CVehicle* v) {
         d.x = PosOf_4269(veh)->x - c.x;
         d.y = PosOf_4269(veh)->y - c.y;
         d.z = PosOf_4269(veh)->z - c.z;
-        if (22.0f < d.Magnitude2D() && !IsKeptCar(((char*)v)) && !(veh->m_vehicleFlagBytes[0] & 8) && v->CanBeDeleted() && !Func_4a3b60((CVehicle*)((char*)v), 1) && !Func_4a38e0(((char*)v))) {
+        if (22.0f < d.Magnitude2D() && !IsKeptCar(v) && !(veh->m_vehicleFlagBytes[0] & 8) && v->CanBeDeleted() && !Func_4a3b60((CVehicle*)((char*)v), 1) && !Func_4a38e0(((char*)v))) {
             CVector p = *PosOf_4269(veh);
             if (!IsPointInsideAnyGarage(&p)) {
-                Delete_4269(((char*)v));
+                Delete_4269(v);
                 return;
             }
         }
@@ -1582,7 +1582,7 @@ void RemoveDistantCar(CVehicle* v) {
         if (42.25f < d.MagnitudeSqr()) {
             CVector p = *PosOf_4269(veh);
             if (!IsPointInsideAnyGarage(&p))
-                Delete_4269(((char*)v));
+                Delete_4269(v);
         }
     }
 }

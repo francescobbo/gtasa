@@ -262,7 +262,7 @@ void Func_43cd50() {
 // 0x43cdb0
 void Func_43cdb0(int a0, CPed* a1) {
     g_93c998.PreloadMissionAudio(0, a0);
-    g_93c998.AttachMissionAudioToPed(0, (char*)a1);
+    g_93c998.AttachMissionAudioToPed(0, a1);
     g_9e0cd4 = 1;
 }
 

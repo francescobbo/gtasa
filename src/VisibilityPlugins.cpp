@@ -332,10 +332,10 @@ void SetAtomicRenderCB(char* atomic, void (*cb)()) {
 
 // camera for the visibility checks and the squared LOD distances
 // 0x766fe0
-void Func_766fe0(void* cam) {
+void Func_766fe0(RwCamera* cam) {
     float a = g_bfc538, b = g_bfc53c;
-    g_d14054 = cam;
-    g_d14058 = (CVector*)(((RwCamera*)cam)->object.object.parent->modelling + 12);
+    g_d14054 = (void*)cam;
+    g_d14058 = (CVector*)(cam->object.object.parent->modelling + 12);
     g_d14034 = (float)((a * 20.0) * (a * 20.0));
     g_d14030 = (float)((a * 50.0) * (a * 50.0));
     g_d1404c = (float)((b * 45.0) * (b * 45.0));
@@ -441,8 +441,8 @@ char* RenderVehicleLoDetail_766f30(char* atomic) {
 }
 
 // 0x7673a0
-float DistanceFromCameraSquared_7673a0(void* frame) {
-    const float* position = (const float*)((const char*)RwFrameGetLTM(frame) + 0x30);
+float DistanceFromCameraSquared_7673a0(RwFrame* frame) {
+    const float* position = (const float*)((const char*)RwFrameGetLTM(((void*)frame)) + 0x30);
     const float* camera = (const float*)g_d14058;
     CVector offset = {position[0] - camera[0], position[1] - camera[1], position[2] - camera[2]};
     return offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
@@ -453,7 +453,7 @@ void Func_767900(RwObject* rwObject) {
     RwObject* object = rwObject;
     if (((const char*)object)[0] == 2) {
         RwFrame* frame = object->parent;
-        gVehicleCameraDistanceSquared_d1402c = DistanceFromCameraSquared_7673a0(((char*)frame));
+        gVehicleCameraDistanceSquared_d1402c = DistanceFromCameraSquared_7673a0(frame);
         const float* camera = (const float*)g_d14058;
         const float* position = frame->modelling + 12;
         CVector offset = {camera[0] - position[0], camera[1] - position[1], camera[2] - position[2]};

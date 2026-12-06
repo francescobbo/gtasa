@@ -144,10 +144,10 @@ void CBaseModelInfo::RemoveRef() {
 // collision model +0x14; flag 0x80 of +0x12 = owns it (then also set on a damage atomic's
 // related model, through slot 5)
 // 0x4cebb0
-void CBaseModelInfo::SetColModel(void* col, bool owns) {
+void CBaseModelInfo::SetColModel(CColModel* col, bool owns) {
     CBaseModelInfo* m = this;
     for (;;) {
-        m->m_pColModel = (CColModel*)col;
+        m->m_pColModel = col;
         if (!owns) {
             m->m_nFlags &= 0xff7f;
             return;

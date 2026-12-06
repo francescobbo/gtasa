@@ -284,7 +284,7 @@ extern int gField_c8fb84;                                                       
 
 void Func_78b580(void* object, unsigned char type); // 0x78b580
 __declspec(noinline) int Func_5f6200(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1); // 0x5f6200
-int Func_5f6260(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1, char a2, int a3);     // 0x5f6260
+int Func_5f6260(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1, char a2, RwTexture* a3);     // 0x5f6260
 void GetRenderState_830b70(int state, int* value);                          // 0x830b70 (RwD3D9GetRenderState)
 void SetRenderState(int state, unsigned value);                             // 0x830b20 (RwD3D9SetRenderState)
 void Func_82ea10(int decl);                                                 // 0x82ea10
@@ -325,9 +325,9 @@ void Func_5f2200(char* repEntry, void* object, unsigned char type, unsigned flag
     Func_82e8e0(header->vertexStream, header->useOffsets);
     Func_82e7c0((intptr_t)header->vertexDeclaration);
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
-        char* mat = (char*)mesh->material;
-        char* env = *(char**)(mat + gPlugin_943ff8);
-        unsigned char mflags = mat[0x10];
+        RpMaterial* mat = mesh->material;
+        char* env = *(char**)((char*)mat + gPlugin_943ff8);
+        unsigned char mflags = ((char*)mat)[0x10];
         Func_830b90(1, 1, 1);
         Func_830b90(2, 1, 1);
         if (mflags & 1) {
@@ -359,7 +359,7 @@ void Func_5f2200(char* repEntry, void* object, unsigned char type, unsigned flag
         else {
             if (lighting)
                 Func_830d20((intptr_t)mesh->material->surfaceProps, (intptr_t)&mesh->material->color, flags);
-            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, (intptr_t)mesh->material->texture);
+            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, mesh->material->texture);
         }
     }
     Func_830b90(1, 1, 1);
@@ -1375,9 +1375,9 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
     Func_82e8e0(header->vertexStream, header->useOffsets);
     Func_82e7c0((intptr_t)header->vertexDeclaration);
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
-        char* mat = (char*)mesh->material;
-        unsigned mflags = *(unsigned*)(mat + 0x10);
-        signed char* env = *(signed char**)(mat + gPlugin_943ff8);
+        RpMaterial* mat = mesh->material;
+        unsigned mflags = *(unsigned*)((char*)mat + 0x10);
+        signed char* env = *(signed char**)((char*)mat + gPlugin_943ff8);
         char useEnv = (mflags & 1) && !noEnv;
         char useMoving = (mflags & 2) && !noEnv && ((geoFlags >> 7) & 1);
         char specOn;
@@ -1387,7 +1387,7 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
         else
             specOn = (mflags & 4) && !noEnv;
         if (specOn && lighting && !lightOff) {
-            float* sp = *(float**)(mat + gPlugin_944000);
+            float* sp = *(float**)((char*)mat + gPlugin_944000);
             Func_82eeb0(1, &gLight_c8fc10);
             Func_82f0b0(1, 1);
             spec = (sp[0] + sp[0]) * k;
@@ -1488,7 +1488,7 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
                 }
                 Func_5f6350(mesh->material->surfaceProps, (unsigned char*)&c, flags, spec, power);
             }
-            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, (intptr_t)mesh->material->texture);
+            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, mesh->material->texture);
         } else
             Func_5f6200((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh);
         if (specOn && lighting) {
@@ -1648,9 +1648,9 @@ int Func_5f6200(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1) {
 }
 
 // 0x5f6260
-int Func_5f6260(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1, char a2, int a3) {
+int Func_5f6260(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1, char a2, RwTexture* a3) {
     if ((a2 & 132)) {
-        Func_8326c0(a3, 0);
+        Func_8326c0(((intptr_t)a3), 0);
         Func_830b90(0, 1, 4);
         Func_830b90(0, 2, 2);
         Func_830b90(0, 3, 0);
@@ -3626,9 +3626,9 @@ void Func_5f3290(char* repEntry, void* object, unsigned char type, unsigned flag
     Func_82e8e0(header->vertexStream, header->useOffsets);
     Func_82e7c0((intptr_t)header->vertexDeclaration);
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
-        char* mat = (char*)mesh->material;
-        char* env = *(char**)(mat + gPlugin_943ff8);
-        unsigned char mflags = mat[0x10];
+        RpMaterial* mat = mesh->material;
+        char* env = *(char**)((char*)mat + gPlugin_943ff8);
+        unsigned char mflags = ((char*)mat)[0x10];
         Func_830b90(1, 1, 1);
         Func_830b90(2, 1, 1);
         if (mflags & 1) {
@@ -3660,7 +3660,7 @@ void Func_5f3290(char* repEntry, void* object, unsigned char type, unsigned flag
         else {
             if (lighting)
                 Func_830d20((intptr_t)mesh->material->surfaceProps, (intptr_t)&mesh->material->color, flags);
-            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, (intptr_t)mesh->material->texture);
+            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, mesh->material->texture);
         }
     }
     Func_830b90(1, 1, 1);

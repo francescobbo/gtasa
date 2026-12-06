@@ -267,7 +267,7 @@ void CAudioEngine::ClearMissionAudio(int slot) { m_scriptAudio.ClearMissionAudio
 void CAudioEngine::SetMissionAudioPosition(unsigned char slot, void* pos) { m_scriptAudio.SetMissionAudioPosition(slot, pos); }
 
 // 0x5134b0
-void CAudioEngine::AttachMissionAudioToPed(unsigned char slot, char* ped) { m_scriptAudio.AttachMissionAudioToPhysical(slot, ped); }
+void CAudioEngine::AttachMissionAudioToPed(unsigned char slot, CPed* ped) { m_scriptAudio.AttachMissionAudioToPhysical(slot, ((char*)ped)); }
 
 // 0x5134c0
 void CAudioEngine::AttachMissionAudioToPhysical(unsigned char slot, char* obj) { m_scriptAudio.AttachMissionAudioToPhysical(slot, obj); }
@@ -293,7 +293,7 @@ void CAudioEngine::ReportMissionAudioEventAtEntity(int event, CEntity* e, float 
 
 // 0x5135b0
 short CAudioEngine::SayPedless(int a, int b, CPed* c, int d, float e, int f, char g, char h) {
-    return m_pedlessSpeechAudio.AddSayEvent(a, b, ((intptr_t)c), d, e, f, g, h);
+    return m_pedlessSpeechAudio.AddSayEvent(a, b, c, d, e, f, g, h);
 }
 
 // 0x5135f0

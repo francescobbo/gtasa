@@ -279,7 +279,7 @@ bool CIkMgr::HasChain(int chain, CPed* ped) {
 // a chain for the ped (skinned, flag 0x20000000) from bone a4 to v1-.. (0x635a20); false when the
 // bone's offset is zero
 // 0x636130
-bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2,
+bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2,
                             float f, int a10) {
     CPed* ped = (CPed*)a3;
     this->m_Ped = ped;
@@ -298,9 +298,9 @@ bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, 
     this->m_Blend = 0.0f;
     this->m_EffectorBone = (short)a4;
     this->m_EffectorPos = v1;
-    this->m_Target = (CEntity*)(intptr_t)a7;
+    this->m_Target = (CEntity*)(intptr_t)(intptr_t)a7;
     if (a7)
-        ((CEntity*)a7)->RegisterReference(&m_Target);
+        (a7)->RegisterReference(&m_Target);
     this->m_OffsetBone = a8;
     this->field_38 = v2;
     this->m_Speed = f;
@@ -371,7 +371,7 @@ void* CIkMgr::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, CE
     CListLink* c = list_b0c.RemoveHead();
     if (!c)
         return 0;
-    if (((IKChain_c*)c)->Func_636130(a1, a2, a3, a4, v1, a6, ((intptr_t)a7), a8, v2, f, a10)) {
+    if (((IKChain_c*)c)->Func_636130(a1, a2, a3, a4, v1, a6, a7, a8, v2, f, a10)) {
         list_b00.AddToFront(c);
         return c;
     }

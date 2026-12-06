@@ -831,8 +831,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPed* p, char noJump) {
     }
 weapon:
     if (!((GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)) {
-        int v = ((intptr_t)ped->m_standingOnEntity);
-        if (!v || !(*(unsigned*)(v + 0x40) & 4) || (*(unsigned*)(v + 0x40) & 8)) {
+        CEntity* v = ped->m_standingOnEntity;
+        if (!v || !(*(unsigned*)((char*)v + 0x40) & 4) || (*(unsigned*)((char*)v + 0x40) & 8)) {
             CPedIntelligence* in = ped->GetIntelligence();
             if (!in->GetTaskHold(0) || !*(int*)((char*)in->GetTaskHold(0) + 0x38)) {
                 CAnimBlendAssocGroup* g = &gAnimAssocGroups[ped->m_animGroup];

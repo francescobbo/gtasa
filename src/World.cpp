@@ -139,7 +139,7 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColM
 // line test against the entities of one sector list (new scan code, flag bit 0, not the ignored one):
 // the nearest hit's entity, distance and col point; true when it got nearer
 // 0x57c4b0
-bool Func_57c4b0(CPtrNode** list, void* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, int* stored) {
+bool Func_57c4b0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, int* stored) {
     float best = *dist;
     for (CPtrNode* n = *list; n;) {
         CEntity* e = (CEntity*)n->item;
@@ -329,21 +329,21 @@ int FindPlayerByPedVehicle(CVehicle* vehicle) {
     return 0;
 }
 
-bool Func_57c8b0(CPtrNode** list, void* line, void* point, bool flags, int* stored); // 0x57c8b0
+bool Func_57c8b0(CPtrNode** list, CColLine* line, void* point, bool flags, int* stored); // 0x57c8b0
 // 0x57d6b0
 bool ProcessSectorLine_57d6b0(CPtrNode** sectors, CPtrNode** repeat, CColLine* line, void* point,
                               bool buildings, bool vehicles, bool peds, bool objects, bool dummies,
                               bool flags, int* stored) {
     bool hit = false;
-    if (buildings && Func_57c8b0(sectors, ((void*)line), point, flags, stored))
+    if (buildings && Func_57c8b0(sectors, line, point, flags, stored))
         hit = true;
-    if (vehicles && Func_57c8b0(repeat, ((void*)line), point, flags, stored))
+    if (vehicles && Func_57c8b0(repeat, line, point, flags, stored))
         hit = true;
-    if (peds && Func_57c8b0(repeat + 1, ((void*)line), point, flags, stored))
+    if (peds && Func_57c8b0(repeat + 1, line, point, flags, stored))
         hit = true;
-    if (objects && Func_57c8b0(repeat + 2, ((void*)line), point, flags, stored))
+    if (objects && Func_57c8b0(repeat + 2, line, point, flags, stored))
         hit = true;
-    if (dummies && Func_57c8b0(sectors + 1, ((void*)line), point, flags, stored))
+    if (dummies && Func_57c8b0(sectors + 1, line, point, flags, stored))
         hit = true;
     return hit;
 }
@@ -355,15 +355,15 @@ bool Func_57d780(CPtrNode** sector, CPtrNode** repeat, CColLine* line, CColPoint
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a10, int* a11) {
     float dist = 1.0f;
     if (buildings)
-        Func_57c4b0(sector, ((void*)line), colPoint, &dist, hit, a10, a11);
+        Func_57c4b0(sector, line, colPoint, &dist, hit, a10, a11);
     if (vehicles)
-        Func_57c4b0(repeat, ((void*)line), colPoint, &dist, hit, a10, a11);
+        Func_57c4b0(repeat, line, colPoint, &dist, hit, a10, a11);
     if (peds)
-        Func_57c4b0(repeat + 1, ((void*)line), colPoint, &dist, hit, a10, a11);
+        Func_57c4b0(repeat + 1, line, colPoint, &dist, hit, a10, a11);
     if (objects)
-        Func_57c4b0(repeat + 2, ((void*)line), colPoint, &dist, hit, a10, a11);
+        Func_57c4b0(repeat + 2, line, colPoint, &dist, hit, a10, a11);
     if (dummies)
-        Func_57c4b0(sector + 1, ((void*)line), colPoint, &dist, hit, a10, a11);
+        Func_57c4b0(sector + 1, line, colPoint, &dist, hit, a10, a11);
     if (dist < 1.0f)
         return true;
     return false;
@@ -423,7 +423,7 @@ bool TestLineOfSightColModel(void* line, CMatrix* m, void* col, char seeThrough,
 // false when the line hits an entity of the list (new scan code, flag bit 0, not the ignored one;
 // with checkTime, entities 0x57d140 rejects are skipped)
 // 0x57db90
-bool Func_57db90(CPtrNode** list, void* line, bool a2, bool checkTime) {
+bool Func_57db90(CPtrNode** list, CColLine* line, bool a2, bool checkTime) {
     for (CPtrNode* n = *list; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
@@ -439,7 +439,7 @@ bool Func_57db90(CPtrNode** list, void* line, bool a2, bool checkTime) {
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CMatrix* m = e->m_matrix;
-        if (TestLineOfSightColModel(line, m, e->GetColModel(), a2, 0))
+        if (TestLineOfSightColModel(((void*)line), m, e->GetColModel(), a2, 0))
             return false;
     }
     return true;
@@ -866,7 +866,7 @@ static inline void GrowCol_580(CColModel* col, float g) {
 // metre, the 0x44bae0 / hour visibility rule when a6, and the vehicles' extra spheres (vtable +0xac)
 // when 0xc100b8 is set
 // 0x5801d0
-bool Func_5801d0(CPtrNode** list, void* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, bool a6,
+bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, bool a6,
                  bool a7) {
     CPtrNode* n = *list;
     float best = *dist;
@@ -919,7 +919,7 @@ bool Func_5801d0(CPtrNode** list, void* line, CColPoint* colPoint, float* dist, 
         CColModel* col = 0;
         if ((e->m_typeStatus & 7) == 3) {
             if ((e->m_flags & 1) || ((CPhysical*)e)->m_attachedTo || (deadPeds && !((CPed*)e)->IsAlive()) || (flaggedPeds && (((CPed*)e)->field_478 & 0x100000)))
-                col = (CColModel*)((CPedModelInfo*)((char*)gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned(e->m_rwObject);
+                col = (CColModel*)((CPedModelInfo*)((char*)gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned((RpClump*)e->m_rwObject);
         } else if (e->m_flags & 1)
             col = (CColModel*)e->GetColModel();
         if (col && col->m_pColData) {
@@ -1484,15 +1484,15 @@ void Func_581770() {
 // 0x581df0
 bool Func_581df0(CPtrNode** sector, CPtrNode** repeat, CColLine* line, bool buildings, bool vehicles,
                  bool peds, bool objects, bool dummies, bool a9, bool a10) {
-    if (buildings && !Func_57db90(sector, ((void*)line), a9, 0))
+    if (buildings && !Func_57db90(sector, line, a9, 0))
         return false;
-    if (vehicles && !Func_57db90(repeat, ((void*)line), a9, 0))
+    if (vehicles && !Func_57db90(repeat, line, a9, 0))
         return false;
-    if (peds && !Func_57db90(repeat + 1, ((void*)line), a9, 0))
+    if (peds && !Func_57db90(repeat + 1, line, a9, 0))
         return false;
-    if (objects && !Func_57db90(repeat + 2, ((void*)line), a9, a10))
+    if (objects && !Func_57db90(repeat + 2, line, a9, a10))
         return false;
-    if (dummies && !Func_57db90(sector + 1, ((void*)line), a9, 0))
+    if (dummies && !Func_57db90(sector + 1, line, a9, 0))
         return false;
     return true;
 }
@@ -1629,7 +1629,7 @@ CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, b
 }
 
 bool IsPointInsideAnyGarage(CVector* p);                   // 0x44b7e0 (visible on screen)
-bool IsKeptCar(char* v);                                   // 0x425660
+bool IsKeptCar(CVehicle* v);                                   // 0x425660
 void Func_44d740(CVehicle* param_1);                             // 0x44d740
 void RemoveKeptCar(char* v);                               // 0x425690
 void Func_5b8ae0(float x, float y, float z, float radius); // 0x5b8ae0
@@ -1698,7 +1698,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
                 RemovePed_62e8f0(occ);
             }
         }
-        if (IsKeptCar((char*)v))
+        if (IsKeptCar(v))
             Func_44d740(v);
         RemoveKeptCar((char*)v);
         CEntity* e = (CEntity*)v;
@@ -1798,7 +1798,7 @@ bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, 
     return WalkLine_583(s, e, f);
 }
 
-bool Func_5801d0(CPtrNode** list, void* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, bool a6, bool a7); // 0x5801d0
+bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, bool a6, bool a7); // 0x5801d0
 extern float g_c100ac;                                                                                                    // 0xc100ac (grows the col models in 0x5801d0)
 extern char g_c100b7;                                                                                                     // 0xc100b7
 extern char g_c100b9;                                                                                                     // 0xc100b9
@@ -1815,24 +1815,24 @@ bool Func_584640(CPtrNode** sector, CPtrNode** repeat, CColLine* line, CColPoint
     g_c100b9 = 0;
     g_c100b7 = 0;
     if (buildings)
-        Func_5801d0(sector, ((void*)line), colPoint, &best, hit, a11, 0, a13);
+        Func_5801d0(sector, line, colPoint, &best, hit, a11, 0, a13);
     if (grow > 0.0f)
         g_c100ac = grow;
     if (vehicles)
-        Func_5801d0(repeat, ((void*)line), colPoint, &best, hit, a11, 0, a13);
+        Func_5801d0(repeat, line, colPoint, &best, hit, a11, 0, a13);
     if (peds) {
         if (b9)
             g_c100b9 = 1;
         if (b7)
             g_c100b7 = 1;
-        Func_5801d0(repeat + 1, ((void*)line), colPoint, &best, hit, a11, 0, a13);
+        Func_5801d0(repeat + 1, line, colPoint, &best, hit, a11, 0, a13);
         g_c100b9 = 0;
         g_c100b7 = 0;
     }
     if (objects)
-        Func_5801d0(repeat + 2, ((void*)line), colPoint, &best, hit, a11, a12, a13);
+        Func_5801d0(repeat + 2, line, colPoint, &best, hit, a11, a12, a13);
     if (dummies)
-        Func_5801d0(sector + 1, ((void*)line), colPoint, &best, hit, a11, 0, a13);
+        Func_5801d0(sector + 1, line, colPoint, &best, hit, a11, 0, a13);
     g_c100b9 = b9;
     g_c100b7 = b7;
     if (best < *dist) {
@@ -1912,10 +1912,10 @@ void Func_5b8a70();                    // 0x5b8a70
 // line test along a sector list collecting every hit (not just the nearest) into the col point array
 // at 0xc2e588; after a hit the line goes on from the hit point (0.1 further) through the same entity
 // 0x57c8b0
-bool Func_57c8b0(CPtrNode** list, void* line, void* point, bool flags, int* stored) {
+bool Func_57c8b0(CPtrNode** list, CColLine* line, void* point, bool flags, int* stored) {
     CPtrNode* n = *list;
     float l[8]; // start (x, y, z, pad), end (x, y, z, pad)
-    memcpy(l, line, sizeof(l));
+    memcpy(l, ((void*)line), sizeof(l));
     CEntity* e = 0;
     bool again = false;
     int dir = -1;
@@ -1927,7 +1927,7 @@ bool Func_57c8b0(CPtrNode** list, void* line, void* point, bool flags, int* stor
         if (!again) {
             e = (CEntity*)n->item;
             n = n->next;
-            memcpy(l, line, sizeof(l));
+            memcpy(l, ((void*)line), sizeof(l));
         }
         again = false;
         if (ScanCode_57c(e) == gScanCode || !(e->m_flags & 1))
@@ -2517,7 +2517,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
                 }
             }
         }
-        if (IsKeptCar((char*)v))
+        if (IsKeptCar(v))
             Func_44d740(v);
         RemoveKeptCar((char*)v);
         WorldRemove((CEntity*)v);

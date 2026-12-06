@@ -1562,7 +1562,7 @@ int Func_763ca0();  // 0x763ca0
 void Func_736da0(float a);                             // 0x736da0
 float Func_734240();                                   // 0x734240
 extern float g_ccef30;                                 // 0xccef30
-void Func_766fe0(void* cam);                           // 0x766fe0
+void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
 void* RwCameraEndUpdate(void* cam);             // 0x822990 (RenderWare)
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
@@ -1696,7 +1696,7 @@ void Sprite2dInitPerFrame(); // 0x756aa0
 void Func_737110();          // 0x737110
 void Func_552d70();          // 0x552d70
 extern CAudioEngine gAudioEngine_93c998;               // 0x93c998
-void Func_766fe0(void* cam);                           // 0x766fe0
+void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0: begin frame
 void Func_7612a0();                                    // 0x7612a0
@@ -4141,9 +4141,9 @@ CFire* CFireMgr::GetNextFreeFire(bool force) {
 }
 
 // 0x549c30
-CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, int creatorRef, int time, int genArg, int) { // last arg never read (ret 0x24)
+CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRef, int time, int genArg, int) { // last arg never read (ret 0x24)
     float x = pos.x, y = pos.y, z = pos.z;
-    void* creator = (void*)(intptr_t)creatorRef;
+    void* creator = (void*)(intptr_t)(intptr_t)creatorRef;
     char gen = (char)genArg;
     float waterZ = 0.0f;
     if (GetWaterLevelNoWaves_722bc0(x, y, z, &waterZ, 0, 0) && z < waterZ)
@@ -4738,7 +4738,7 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
     gRwCamera = (RwCamera*)(intptr_t)param_1;
     Func_734240();
     RpWorldAddCamera((int)(intptr_t)gWorld, gRwCamera);
-    Func_766fe0((void*)gRwCamera);
+    Func_766fe0(gRwCamera);
     RwCameraClear((void*)gRwCamera, g_bfff40, 6);
     RsCameraBeginUpdate(gRwCamera);
     gDraft_bfff24 = Func_755250();

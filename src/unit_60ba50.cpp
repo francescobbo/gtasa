@@ -1654,7 +1654,7 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
 }
 
 // 0x611710
-unsigned char BuildObjectDetour(void* ped, void* obstacle, void* to, void* route, int direction) {
+unsigned char BuildObjectDetour(CPed* ped, void* obstacle, void* to, void* route, int direction) {
     CEntity* entity = static_cast<CEntity*>(ped);
     CVector* from = entity->m_matrix ? &entity->m_matrix->pos : reinterpret_cast<CVector*>(&entity->m_placement);
     return Func_60fd00(entity, from, static_cast<CEntity*>(obstacle), static_cast<CVector*>(to),

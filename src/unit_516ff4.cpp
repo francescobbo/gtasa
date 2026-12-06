@@ -521,7 +521,7 @@ void CCamera::Func_5180a0() {
         *target = gPlayerInfos[gPlayerIndex].m_ped;
         (*target)->RegisterReference(target);
     }
-    CEntity** t2 = (CEntity**)((char*)this_ + 0x95c);
+    CEntity** t2 = &this_->m_pAttachedEntity;
     if (*t2)
         (*t2)->CleanUpOldReference(t2);
     *t2 = 0;
@@ -8705,18 +8705,18 @@ double Draft_51abe0(float a, float b, float c) {
 
 extern float gDraft_93f3d4;  // 0x93f3d4
 // 0x51b4e0
-void CIdleCam::GetLookAtPositionOnTarget(int param_1, unsigned int* param_2) {
+void CIdleCam::GetLookAtPositionOnTarget(CEntity* param_1, unsigned int* param_2) {
     unsigned int* puVar1;
-    if (*(int*)(param_1 + 0x14) == 0) {
-        puVar1 = (unsigned int*)(param_1 + 4);
+    if ((intptr_t)param_1->m_matrix == 0) {
+        puVar1 = (unsigned int*)((char*)param_1 + 4);
     } else {
-        puVar1 = (unsigned int*)(*(int*)(param_1 + 0x14) + 0x30);
+        puVar1 = (unsigned int*)((intptr_t)param_1->m_matrix + 0x30);
     }
     param_2[0] = puVar1[0];
     param_2[1] = puVar1[1];
     param_2[2] = puVar1[2];
-    if ((*(unsigned char*)(param_1 + 0x36) & 7) == 3) {
-        if ((*(int*)(param_1 + 0x598) != 0x16) && (*(int*)(param_1 + 0x598) != 5)) {
+    if ((param_1->m_typeStatus & 7) == 3) {
+        if ((*(int*)((char*)param_1 + 0x598) != 0x16) && (*(int*)((char*)param_1 + 0x598) != 5)) {
             ((float*)param_2)[2] = (float)(((float*)param_2)[2] + g_8a1dd0);
         } else {
             ((float*)param_2)[2] = ((float*)param_2)[2] + gDraft_93f3d4;
@@ -11133,7 +11133,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CCam::Process_Cam_TwoPlayer_Separate_Cars() {
     CCam* param_1 = this;
     int iVar1;
-    int iVar2;
+    CVehicle* iVar2;
     int iVar3;
     unsigned int uVar4;
     float fVar5;
@@ -11184,20 +11184,20 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
 
     this->m_fFOV = g_8a1d40;
     iVar1 = *(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x58c);
-    iVar2 = (intptr_t)gPlayerInfos[1].m_ped->m_pVehicle;
+    iVar2 = gPlayerInfos[1].m_ped->m_pVehicle;
     pfVar11 = _to_fptr(*(int*)(iVar1 + 0x14) + 0x30);
     if (*(int*)(iVar1 + 0x14) == 0) {
         pfVar11 = _to_fptr(iVar1 + 4);
     }
-    if (*(int*)(iVar2 + 0x14) == 0) {
-        pfVar10 = _to_fptr(iVar2 + 4);
+    if ((intptr_t)iVar2->m_matrix == 0) {
+        pfVar10 = _to_fptr((intptr_t)iVar2 + 4);
     } else {
-        pfVar10 = _to_fptr(*(int*)(iVar2 + 0x14) + 0x30);
+        pfVar10 = _to_fptr((intptr_t)iVar2->m_matrix + 0x30);
     }
     local_88 = pfVar10[1] - pfVar11[1];
     local_84 = pfVar10[2] - pfVar11[2];
     local_8c = *pfVar10 - *pfVar11;
-    local_50 = iVar2;
+    local_50 = (intptr_t)iVar2;
     local_4c = local_88;
     local_8 = local_84;
     ((CVector*)(&local_8c))->Normalise();
@@ -11206,7 +11206,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     } else {
         pfVar11 = _to_fptr(*(int*)(iVar1 + 0x14) + 0x30);
     }
-    iVar3 = *(int*)(iVar2 + 0x14);
+    iVar3 = (intptr_t)iVar2->m_matrix;
     pfVar10 = _to_fptr(iVar3 + 0x30);
     fVar5 = (float)g_8a1d58;
     local_8 = local_84 * fVar5;
@@ -11216,14 +11216,14 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
                 *_to_fptr(((intptr_t)gModelInfos[*(short*)(iVar1 + 0x22)]->m_pColModel) + 0x14) + 1.0) -
                local_8;
     if (iVar3 == 0) {
-        pfVar10 = _to_fptr(iVar2 + 4);
+        pfVar10 = _to_fptr((intptr_t)iVar2 + 4);
     }
     local_48 = local_8c * fVar5 + *pfVar10;
     local_44 = local_88 * fVar5 + pfVar10[1];
     local_40 = local_8 + pfVar10[2] +
-               *_to_fptr(((intptr_t)gModelInfos[*(short*)(iVar2 + 0x22)]->m_pColModel) + 0x14) + 1.0;
+               *_to_fptr(((intptr_t)gModelInfos[iVar2->m_modelIndex]->m_pColModel) + 0x14) + 1.0;
     if (iVar3 == 0) {
-        pfVar11 = _to_fptr(iVar2 + 4);
+        pfVar11 = _to_fptr((intptr_t)iVar2 + 4);
     } else {
         pfVar11 = _to_fptr(iVar3 + 0x30);
     }
@@ -11258,10 +11258,10 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     local_8 = local_24;
     fVar14 = cos(local_4c);
     local_4c = (float)g_8a1dd0 + (float)fVar14 * (float)g_8a1dd0;
-    if (*(int*)(iVar2 + 0x14) == 0) {
-        pfVar11 = _to_fptr(iVar2 + 4);
+    if ((intptr_t)iVar2->m_matrix == 0) {
+        pfVar11 = _to_fptr((intptr_t)iVar2 + 4);
     } else {
-        pfVar11 = _to_fptr(*(int*)(iVar2 + 0x14) + 0x30);
+        pfVar11 = _to_fptr((intptr_t)iVar2->m_matrix + 0x30);
     }
     if (*(int*)(iVar1 + 0x14) == 0) {
         pfVar10 = _to_fptr(iVar1 + 4);
@@ -11332,7 +11332,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     (&param_1->m_vecUp)->Normalise();
     iVar1 = *(int*)((unsigned int)(uintptr_t)gPlayerInfos[this->field_110].m_ped + 0x58c);
     local_20 = *_to_fptr(iVar1 + 0x44);
-    iVar2 = *(int*)((unsigned int)(uintptr_t)gPlayerInfos[(this->field_110 - 1U & 1)].m_ped + 0x58c);
+    iVar2 = (CVehicle*)*(int*)((unsigned int)(uintptr_t)gPlayerInfos[(this->field_110 - 1U & 1)].m_ped + 0x58c);
     local_1c = *_to_fptr(iVar1 + 0x48);
     local_18 = *_to_fptr(iVar1 + 0x4c);
     local_68 = *pfVar11;
@@ -11341,8 +11341,8 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     ((CVector*)(&local_68))->Normalise();
     fVar5 = local_64 * local_1c + local_68 * local_20 + local_60 * local_18;
     if ((fVar5 < gDraft__DAT_008adc80) &&
-        (fVar5 < *_to_fptr(iVar2 + 0x4c) * -local_60 +
-                     -local_68 * *_to_fptr(iVar2 + 0x44) + *_to_fptr(iVar2 + 0x48) * -local_64)) {
+        (fVar5 < *_to_fptr((intptr_t)iVar2 + 0x4c) * -local_60 +
+                     -local_68 * *_to_fptr((intptr_t)iVar2 + 0x44) + *_to_fptr((intptr_t)iVar2 + 0x48) * -local_64)) {
         this->field_110 = this->field_110 - 1U & 1;
     }
     if (this->field_110 == 0) {
@@ -11380,7 +11380,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     float fVar13;
     float* pfVar14;
     float* pfVar15;
-    int iVar16;
+    CPlayerPed* iVar16;
     double fVar17;
     float local_c;
     CPlayerPed* local_8;
@@ -11392,13 +11392,13 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
         local_8 = gPlayerInfos[0].m_ped;
     }
     iVar9 = (intptr_t)gPlayerInfos[1].m_ped->m_pVehicle;
-    iVar16 = iVar9;
+    iVar16 = (CPlayerPed*)iVar9;
     if (iVar9 == 0) {
-        iVar16 = (intptr_t)gPlayerInfos[1].m_ped;
+        iVar16 = gPlayerInfos[1].m_ped;
     }
-    pfVar15 = _to_fptr(*(int*)(iVar16 + 0x14) + 0x30);
-    if (*(int*)(iVar16 + 0x14) == 0) {
-        pfVar15 = _to_fptr(iVar16 + 4);
+    pfVar15 = _to_fptr((intptr_t)iVar16->m_matrix + 0x30);
+    if ((intptr_t)iVar16->m_matrix == 0) {
+        pfVar15 = _to_fptr((intptr_t)iVar16 + 4);
     }
     if (((intptr_t)local_8->m_matrix) == 0) {
         pfVar14 = _to_fptr((intptr_t)local_8 + 4);
@@ -11852,7 +11852,7 @@ LAB_005216c9:
 }
 
 // 0x522d20
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::Func_522d20(int param_1, int param_2, float* param_3, float* param_4) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::Func_522d20(CEntity* param_1, int param_2, float* param_3, float* param_4) {
     float* pfVar3;
     CVector origin;
     CVector d;
@@ -11992,7 +11992,7 @@ LAB_005216c9:
 }
 
 // 0x523100
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::Func_523100(unsigned int param_1, unsigned int param_2, float* param_3, float* param_4) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::Func_523100(CEntity* param_1, unsigned int param_2, float* param_3, float* param_4) {
     int* piVar1;
     CBike* iVar2;
     float fVar3;
@@ -12326,7 +12326,7 @@ unsigned short CIdleCam::IsTargetValid(CEntity* param_2) {
     if ((intptr_t)param_2 == (intptr_t)((char*)FindPlayerPed(-1)))
         return 1;
     float out[3];
-    GetLookAtPositionOnTarget(((intptr_t)param_2), (unsigned int*)out);
+    GetLookAtPositionOnTarget(param_2, (unsigned int*)out);
     CIdleCam* self = this;
     CCam* base = this->m_Cam;
     float d0 = *_to_fptr((intptr_t)base + 0x19c) - out[0];
@@ -12380,7 +12380,7 @@ unsigned short CIdleCam::IsTargetValid(CEntity* param_2) {
     if (gTimeMs < 0) {
         local_1c = local_1c + g_8a1ef8;
     }
-    GetLookAtPositionOnTarget((int)(intptr_t)m_Target, (unsigned int*)&local_40);
+    GetLookAtPositionOnTarget(m_Target, (unsigned int*)&local_40);
     if (field_50 <= field_54) {
         local_40 = m_LastIdlePos.x; // the asm loads floats here (a draft once converted ints)
         local_3c = m_LastIdlePos.y;
@@ -12461,7 +12461,7 @@ unsigned short CIdleCam::IsTargetValid(CEntity* param_2) {
     bVar4 = false;
     iVar3 = 0;
     if (m_Target != 0) {
-        GetLookAtPositionOnTarget((int)(intptr_t)m_Target, (unsigned int*)&local_28);
+        GetLookAtPositionOnTarget(m_Target, (unsigned int*)&local_28);
         iVar3 = (int)(intptr_t)m_Cam;
         local_1c = m_Cam->m_vecSource.x - local_28;
         local_18 = m_Cam->m_vecSource.y - local_24;
@@ -12491,7 +12491,7 @@ unsigned short CIdleCam::IsTargetValid(CEntity* param_2) {
         cVar2 = '\x01';
         if (iVar3 != 0) {
             gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(iVar3);
-            GetLookAtPositionOnTarget((int)(intptr_t)m_Target, (unsigned int*)&local_28);
+            GetLookAtPositionOnTarget(m_Target, (unsigned int*)&local_28);
             cVar2 = (int)(IsLineOfSightClear(&m_Cam->m_vecSource, (CVector*)(&local_28), 1, 0, 0, 1, 0, 0, 1));
         }
         gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(uVar1);
@@ -12887,7 +12887,7 @@ LAB_00525746:
         }
         if (gDraft_DAT_00bfc08c == 2) {
             if (gDraft_DAT_00bfc090 != 0) {
-                cVar1 = Func_522d20((int)(intptr_t)gCamera.field_958,(int)(intptr_t)gDraft_DAT_00bfc090, &local_44, &local_2c);
+                cVar1 = Func_522d20(gCamera.field_958,(int)(intptr_t)gDraft_DAT_00bfc090, &local_44, &local_2c);
                 fVar6 = g_c0fd50 * gDraft__DAT_0093ee70 + param_1->m_vecSource.z;
                 if (fVar6 < local_24) {
                     local_24 = fVar6;
@@ -13261,7 +13261,7 @@ LAB_00525971:
                 break;
             case 2:
                 if (iVar11 != 0) {
-                    local_5 = Func_522d20((int)(intptr_t)gCamera.field_958, iVar11, &local_44, &local_2c);
+                    local_5 = Func_522d20(gCamera.field_958, iVar11, &local_44, &local_2c);
                     iVar2 = 0;
                     local_48 = 0;
                     gDraft_DAT_00bfc090 = (CEntity*)(intptr_t)iVar11;
@@ -13276,7 +13276,7 @@ LAB_00525971:
                             local_18 = *_to_fptr(iVar11 + 8);
                             fVar6 = (float)(intptr_t)(((char*)FindPlayerPed(0xffffffff)));
                             if (fVar6 == local_18) {
-                                local_5 = Func_522d20((int)(intptr_t)gCamera.field_958, iVar2, &local_44, &local_2c);
+                                local_5 = Func_522d20(gCamera.field_958, iVar2, &local_44, &local_2c);
                                 iVar11 = local_48;
                                 if (local_5 != '\0') break;
                             }
@@ -13304,7 +13304,7 @@ LAB_00525971:
                             local_18 = *_to_fptr(iVar11 + 8);
                             fVar6 = (float)(intptr_t)(((char*)FindPlayerPed(0xffffffff)));
                             if (fVar6 == local_18) {
-                                local_5 = Func_522d20((int)(intptr_t)gCamera.field_958, iVar2,&local_44, &local_2c);
+                                local_5 = Func_522d20(gCamera.field_958, iVar2,&local_44, &local_2c);
                                 iVar11 = local_48;
                                 if (local_5 != '\0') break;
                             }
@@ -13316,7 +13316,7 @@ LAB_00525971:
                 }
                 break;
             case 8:
-                local_5 = Func_523100((unsigned)(intptr_t)gCamera.field_958, iVar11, &local_44, &local_2c);
+                local_5 = Func_523100(gCamera.field_958, iVar11, &local_44, &local_2c);
                 iVar2 = iVar11;
             LAB_00525e2a:
                 iVar11 = iVar2;

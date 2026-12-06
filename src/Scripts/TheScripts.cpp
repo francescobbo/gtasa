@@ -1561,7 +1561,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
         }
         case 0x949: // audio 0x5134b0 (slot - 1, ped)
             CollectParameters(2);
-            gAudio_47b.AttachMissionAudioToPed((unsigned char)(gScriptParams[0].iParam - 1), (char*)gPedPool->GetAtRef(gScriptParams[1].iParam));
+            gAudio_47b.AttachMissionAudioToPed((unsigned char)(gScriptParams[0].iParam - 1), gPedPool->GetAtRef(gScriptParams[1].iParam));
             return 0;
         case 0x94b: { // ped (handle) name (+0x78c) -> text label variable ("" when none)
             CollectParameters(1);

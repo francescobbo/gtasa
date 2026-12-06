@@ -97,7 +97,7 @@ public:
     void Initialise(); // 0x4efd50
 
     CAEPedlessSpeechAudioEntity();                                                 // 0x4f1230
-    short AddSayEvent(int a, int b, int c, int d, float e, int f, char g, char h); // 0x4f12f0 (ret 0x20)
+    short AddSayEvent(int a, int b, CPed* c, int d, float e, int f, char g, char h); // 0x4f12f0 (ret 0x20)
     virtual void UpdateParameters(CAESound* a0, short a1);                         // 0x4efc30
     virtual void Terminate();                                                      // 0x4f14f0
     virtual void PlayLoadedSound();                                                // 0x4f1570

@@ -69,7 +69,7 @@ public:
     void* GetMissionAudioPosition(int i);                                               // 0x513480 (0x4f7e70 on +0x2a0)
     void ClearMissionAudio(int slot);                                                   // 0x513490
     void SetMissionAudioPosition(unsigned char slot, void* pos);                        // 0x5134a0
-    void AttachMissionAudioToPed(unsigned char slot, char* ped);                        // 0x5134b0
+    void AttachMissionAudioToPed(unsigned char slot, CPed* ped);                        // 0x5134b0
     void AttachMissionAudioToPhysical(unsigned char slot, char* obj);                   // 0x5134c0
     void AttachMissionAudioToObject(unsigned char slot, CVehicle* obj);                     // 0x5134d0
     void ReportMissionAudioEventAtPosition(int sfx, float* pos);                        // 0x5134e0

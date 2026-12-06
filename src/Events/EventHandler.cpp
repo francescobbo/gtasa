@@ -67,7 +67,7 @@ static bool CopFleeCase_4ca(CPed* ped, char* other) {
     return (ped->field_478 & 0x800) && *(int*)(other + 0x598) == 6;
 }
 float RandomFloat(float lo, float hi);                                        // 0x41cc40
-unsigned char BuildObjectDetour(void* a, void* b, void* c, void* pts, int d); // 0x611710
+unsigned char BuildObjectDetour(CPed* a, void* b, void* c, void* pts, int d); // 0x611710
 int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity);                             // 0x60fa40
 extern float g_8bae10, g_8bae14;                                              // 0x8bae10 0x8bae14
 extern void* gSayTaskVtbl[];                                                  // 0x8a3a8c
@@ -1008,8 +1008,8 @@ void CEventHandler::HandleEvent(CEvent* e, CTask* task) {
 }
 
 // 0x4cde70
-CEventHandler::CEventHandler(void* p) {
-    ped = (CPed*)p;
+CEventHandler::CEventHandler(CPed* p) {
+    ped = p;
     history.field_18 = 0;
     history.field_19 = 0;
     history.task = 0;

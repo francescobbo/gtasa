@@ -357,11 +357,11 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_previousRearWheelContact = 0;
     this->m_gripScale = 1.0f;
     CColModel* col = modelInfo->m_pColModel;
-    char* colData = (char*)col->m_pColData;
-    char*& lines = *(char**)(colData + 0x10);
+    CColData* colData = col->m_pColData;
+    char*& lines = colData->field_10;
     const float uninitialisedLine = 99999.99f;
     if (!lines) {
-        colData[6] = 4;
+        ((char*)colData)[6] = 4;
         lines = (char*)RwMalloc(0x80, 0);
         *(float*)(lines + 0x28) = uninitialisedLine;
     }

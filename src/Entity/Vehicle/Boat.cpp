@@ -1098,17 +1098,17 @@ void CBoat::BlowUpCar(int a0, int a1) {
     SetAtomicRenderCB(r, 0);
     ((CEntity*)obj)->AttachToRwObject((void*)r, true);
 
-    *(float*)((char*)obj + 0x8c) = g_8a1f80;
-    *(unsigned int*)((char*)obj + 0x1c) |= 0x80000;
-    *(float*)((char*)obj + 0x90) = g_8a2454;
-    *(float*)((char*)obj + 0x98) = g_8b3cd4;
-    *(float*)((char*)obj + 0x9c) = g_8a2564;
-    *(float*)((char*)obj + 0xa0) = g_8bc5c0;
+    obj->m_mass = g_8a1f80;
+    obj->m_flags |= 0x80000;
+    obj->m_turnMass = g_8a2454;
+    obj->m_airResistance = g_8b3cd4;
+    obj->m_elasticity = g_8a2564;
+    obj->m_buoyancyConstant = g_8bc5c0;
     (*(unsigned short*)0xc41b10)++;
     *((char*)obj + 0x13c) = 3;
     obj->SetIsStatic(0);
-    *(unsigned int*)((char*)obj + 0x140) &= 0xfffffffeu;
-    *(int*)((char*)obj + 0x150) = g_c0fd74 + 0x4e20;
+    obj->m_objectFlags &= 0xfffffffeu;
+    obj->m_removalTime = g_c0fd74 + 0x4e20;
     *(int*)((char*)obj + 0x44) = *(int*)&m_moveSpeed[0];
     *(int*)((char*)obj + 0x48) = *(int*)&m_moveSpeed[1];
     *(int*)((char*)obj + 0x4c) = (*(int*)&m_moveSpeed[2]);
@@ -1116,12 +1116,12 @@ void CBoat::BlowUpCar(int a0, int a1) {
     // approximate branch: the x87 test against frame +0x28 picks one of two constants
     CMatrixLink* frm = m_matrix;
     float f28 = frm ? frm->at.z : 0.0f;
-    *(float*)((char*)obj + 0x4c) = (0.0f > f28) ? g_8a1e10 : 0.0f;
+    obj->m_moveSpeed[2] = (0.0f > f28) ? g_8a1e10 : 0.0f;
 
     float k1 = (float)g_8a1f70;
-    *(float*)((char*)obj + 0x50) = g_8bcaa4;
-    *(float*)((char*)obj + 0x54) = m_turnSpeed[1] * k1;
-    *(float*)((char*)obj + 0x58) = *(float*)((char*)obj + 0x54) * m_turnSpeed[2];
+    obj->m_turnSpeed[0] = g_8bcaa4;
+    obj->m_turnSpeed[1] = m_turnSpeed[1] * k1;
+    obj->m_turnSpeed[2] = obj->m_turnSpeed[1] * m_turnSpeed[2];
 
     // the unit direction from this object's position to the one at +0x14 (Normalise on a stack vector)
     CVector* Pb = Pos_6f3290(obj);

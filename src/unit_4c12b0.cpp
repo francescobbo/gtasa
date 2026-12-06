@@ -325,7 +325,7 @@ void CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>::Func_4c5720(float
 // placeholder for the event history (+0x4 the event being responded to, +0x8 a temporary one,
 // +0xc the stored previous one with its time / duration)
 // 0x4c5770
-void CEventHistory::Func_4c5770(void* unused, CEvent* e) {
+void CEventHistory::Func_4c5770(CPed* unused, CEvent* e) {
     if (e->GetEventType() == 0x20)
         return;
     if (!Func_4c5610(e)) {

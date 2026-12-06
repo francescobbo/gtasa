@@ -787,10 +787,10 @@ extern float gF_940134_56a;                         // 0x940134
 extern float gCamHeading;                           // 0xc077a8
 extern CEntity* gEntity_c07790_56a;                 // 0xc07790
 float LimitAngle(float a);                          // 0x54ca40
-static inline void* MiVirt_56a(void* mi, int slot) { return (*(void***)mi)[slot]; }
-static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return ((void*(__thiscall*)(void*))MiVirt_56a(((void*)mi), 1))(((void*)mi)); }
-static inline char MiType_56a(CBaseModelInfo* mi) { return ((char(__thiscall*)(void*))MiVirt_56a(((void*)mi), 4))(((void*)mi)); }
-static inline unsigned char* MiTime_56a(CBaseModelInfo* mi) { return ((unsigned char*(__thiscall*)(void*))MiVirt_56a(((void*)mi), 5))(((void*)mi)); }
+static inline void* MiVirt_56a(CBaseModelInfo* mi, int slot) { return (*(void***)mi)[slot]; }
+static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return ((void*(__thiscall*)(void*))MiVirt_56a(mi, 1))(((void*)mi)); }
+static inline char MiType_56a(CBaseModelInfo* mi) { return ((char(__thiscall*)(void*))MiVirt_56a(mi, 4))(((void*)mi)); }
+static inline unsigned char* MiTime_56a(CBaseModelInfo* mi) { return ((unsigned char*(__thiscall*)(void*))MiVirt_56a(mi, 5))(((void*)mi)); }
 static inline void EntVirt_56a(CEntity* e, int slot) { ((void(__thiscall*)(CEntity*))(*(void***)e)[slot])(e); }
 static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline float CamDist_56a(CVector* p) {

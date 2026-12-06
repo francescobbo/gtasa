@@ -124,7 +124,7 @@ public:
     CEvent* Clone();                       // 0x4bf8b0
     bool AffectsPed(void* p);              // 0x4b4870
     bool TakesPriorityOver(CEvent* other); // 0x4b4840
-    bool IsHeadOnFor(void* ped);           // 0x4b49d0 the normal (+0x18, flattened) against the ped's forward
+    bool IsHeadOnFor(CPed* ped);           // 0x4b49d0 the normal (+0x18, flattened) against the ped's forward
     CEntity* m_building;                 // +0x14 the building (a reference) (gta-reversed, by use)
     float m_impactNormal[3];                     // +0x18 (the ctor's 4th argument, copied) (gta-reversed, by use)
     float m_impactPos[3];                     // +0x24 (5th) (gta-reversed, by use)
@@ -627,7 +627,7 @@ public:
 
 class CEventObjectCollision : public CEvent { // vtable 0x8a4704
 public:
-    bool IsHeadOnFor(void* ped); // 0x4b4680
+    bool IsHeadOnFor(CPed* ped); // 0x4b4680
     CEventObjectCollision(unsigned short piece, float impulse, CEntity* object,
                           CVector* normal, CVector* point, int mode); // 0x4b4500
     ~CEventObjectCollision();

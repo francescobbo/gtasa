@@ -104,19 +104,19 @@ void C_PcSave::PopulateSlotInfo() {
 // 0x637260
 DWORD Func_637260() { return GetTimeMsPrecise(); }
 
-int ShowCameraRaster(void* cam); // 0x779220 (platform/unit_778fa0.cpp)
+int ShowCameraRaster(RwCamera* cam); // 0x779220 (platform/unit_778fa0.cpp)
 
 // 0x637270
 void Func_637270(int a0) { SetMainWindowText(a0); }
 
 // 0x637290
-void Func_637290(RwCamera* cam) { ShowCameraRaster(((void*)cam)); }
+void Func_637290(RwCamera* cam) { ShowCameraRaster(cam); }
 
 void SetMousePosition(CVector2D* v); // 0x7793e0 (platform/unit_778fa0.cpp)
 
-int CameraBeginUpdate_7791f0(void* cam); // 0x7791f0
+int CameraBeginUpdate_7791f0(RwCamera* cam); // 0x7791f0
 // 0x6372a0
-int RsCameraBeginUpdate(RwCamera* cam) { return CameraBeginUpdate_7791f0(((void*)cam)); }
+int RsCameraBeginUpdate(RwCamera* cam) { return CameraBeginUpdate_7791f0(cam); }
 
 // 0x6372b0
 void Func_6372b0(int a0) { Func_779920(a0); }

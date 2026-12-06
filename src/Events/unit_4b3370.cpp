@@ -344,9 +344,9 @@ bool CEventObjectCollision::AffectsPed(void* p) {
 }
 
 // 0x4b4680
-bool CEventObjectCollision::IsHeadOnFor(void* ped) {
+bool CEventObjectCollision::IsHeadOnFor(CPed* ped) {
     CVector normal = m_impactNormal;
-    CVector* forward = (CVector*)(*(char**)((char*)ped + 0x14) + 0x10);
+    CVector* forward = (CVector*)((char*)ped->m_matrix + 0x10);
     normal.z = 0.0f;
     normal.Normalise();
     float dot = normal.y * forward->y + normal.x * forward->x + normal.z * forward->z;
@@ -468,8 +468,8 @@ bool CEventBuildingCollision::AffectsPed(void* p) {
 }
 
 // 0x4b49d0
-bool CEventBuildingCollision::IsHeadOnFor(void* ped) {
-    CVector* forward = (CVector*)(*(char**)((char*)ped + 0x14) + 0x10);
+bool CEventBuildingCollision::IsHeadOnFor(CPed* ped) {
+    CVector* forward = (CVector*)((char*)ped->m_matrix + 0x10);
     CVector normal = *(CVector*)m_impactNormal;
     normal.z = 0.0f;
     normal.Normalise();

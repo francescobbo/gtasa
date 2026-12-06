@@ -1883,9 +1883,9 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
             } else {
                 if (id == 700) {
                     ((CPed*)(intptr_t)param_2)->Say(0xc5, 0, 1.0f, 0, 0, 0);
-                    int obj = (intptr_t)this->field_c->m_pVehicle;
-                    int b = *(int*)(obj + 0x14);
-                    float* pu = b == 0 ? (float*)(obj + 4) : (float*)(b + 0x30);
+                    CVehicle* obj = this->field_c->m_pVehicle;
+                    int b = (intptr_t)obj->m_matrix;
+                    float* pu = b == 0 ? &obj->m_placement.x : (float*)(b + 0x30);
                     this->field_10[0] = pu[0];
                     this->field_10[1] = pu[1];
                     this->field_10[2] = pu[2];
@@ -1947,12 +1947,12 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     unsigned short& F = this->field_2c;
     unsigned short& TM = this->field_2a;
     CTask* sub = this->m_pSubTask;
-    int ped = (intptr_t)this->field_c; // an untyped base for the raw reads below (tools type it)
+    CPed* ped = this->field_c; // an untyped base for the raw reads below (tools type it)
 
     // flags bit 8 follows bit 1 (sic: this is how the original sets it)
     if (F & 2) F |= 0x100;
     else F &= ~0x100;
-    if (!(char)Func_68a4a0((CPed*)(intptr_t)param_2, (CPed*)ped)) F = (F & 0xfeff) | 4;
+    if (!(char)Func_68a4a0((CPed*)(intptr_t)param_2, ped)) F = (F & 0xfeff) | 4;
 
     float tf = (float)(g_c0fd50_68ff / g_8a1d38_68ff);
     int dt = (int)(tf * g_8a1ee0_68ff);
@@ -1963,7 +1963,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
             TM = (unsigned short)(TM - dt);
             if ((short)TM <= 0) {
                 SetCJMood(9, 0x1d4c0, -1, -1, -1);
-                ((CPed*)(intptr_t)ped)->Say(0xb, 0, 1.0f, 0, 0, 0); // ecx = ped in the original
+                ((CPed*)(intptr_t)(intptr_t)ped)->Say(0xb, 0, 1.0f, 0, 0, 0); // ecx = ped in the original
                 TM = 0;
             }
             return this->m_pSubTask;
@@ -1978,17 +1978,17 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     if (SlotCall4_688(sub) == 0xcb) {
         if (Func_551c30_68ff(0xc007e8, 0)) {
             F |= 0x400;
-            if (ped) ((CPed*)(intptr_t)ped)->Say(0xc4, 0, 1.0f, 0, 0, 0);
+            if (ped) ((CPed*)(intptr_t)(intptr_t)ped)->Say(0xc4, 0, 1.0f, 0, 0, 0);
             return (void*)(intptr_t)(((Fn8)(*(void***)self)[8])(((void*)self), param_2));
         }
         if (!gPads[0].Func_551c60()) return this->m_pSubTask;
-        if (ped) ((CPed*)(intptr_t)ped)->Say(0xc3, 0, 1.0f, 0, 0, 0);
+        if (ped) ((CPed*)(intptr_t)(intptr_t)ped)->Say(0xc3, 0, 1.0f, 0, 0, 0);
         F |= 4;
         return this->m_pSubTask;
     }
 
     if (SlotCall4_688(sub) == 0x38b || SlotCall4_688(sub) == 0x2bc) {
-        int obj = *(int*)(ped + 0x58c);
+        int obj = (intptr_t)ped->m_pVehicle;
         int tgt = *(int*)(obj + 0x14);
         float* p = tgt ? (float*)(tgt + 0x30) : (float*)(obj + 4);
         float dx = p[0] - this->field_10[0];
@@ -2007,7 +2007,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     }
 
     // far from the target: clear the 0x80 latch (the original does this on both paths when far)
-    int obj = *(int*)(ped + 0x58c);
+    int obj = (intptr_t)ped->m_pVehicle;
     CVector v;
     double scale = g_8a1d38_68ff;
     v.x = (float)(*(float*)(obj + 0x44) * scale);
@@ -2027,7 +2027,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
         int** arr = (int**)(*(char**)((char*)param_2 + 0x47c) + 0x130);
         for (int i = 0; i < 16; ++i) {
             int other = reinterpret_cast<intptr_t>(arr[i]);
-            if (!other || other == ped || *(int*)(other + 0x598) == 0x16) continue;
+            if (!other || other == (intptr_t)ped || *(int*)(other + 0x598) == 0x16) continue;
             int off = *(int*)(other + 0x14);
             float* bp = off ? (float*)(off + 0x30) : (float*)(other + 4);
             float* ap = (float*)GetPosition(param_2, 0);
@@ -2039,11 +2039,11 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
             if (len <= g_8b7ac8_68ff) F |= 0x10;
             if (len <= g_8a4060_68ff) F |= 8;
             if (*(int*)(other + 0x598) == 6 && (F & 2) && player && player->m_WantedLevel < 1) {
-                char* o = *(char**)(ped + 0x58c);
+                char* o = (char*)ped->m_pVehicle;
                 unsigned char bl = (unsigned char)o[0x1c];
                 *(int*)(o + 0x1c) &= ~1;
-                int pedpos = *(int*)(ped + 0x14);
-                CVector* pp = pedpos ? (CVector*)(pedpos + 0x30) : (CVector*)(ped + 4);
+                int pedpos = (intptr_t)ped->m_matrix;
+                CVector* pp = pedpos ? (CVector*)(pedpos + 0x30) : (CVector*)((char*)ped + 4);
                 bool los = IsLineOfSightClear((CVector*)bp, pp, true, true, false, true, false, true, false);
                 *(int*)(o + 0x1c) = (*(int*)(o + 0x1c) & ~1) | (bl & 1);
                 if (los) F |= 0x20;
@@ -2114,7 +2114,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     }
     if ((unsigned)(now - this->field_24) <= 0x3e8) return this->m_pSubTask;
     this->field_24 = now;
-    CPlayerInfo* b = ((CPlayerPed*)(intptr_t)ped)->GetPlayerInfoForThisPlayerPed();
+    CPlayerInfo* b = ((CPlayerPed*)(intptr_t)(intptr_t)ped)->GetPlayerInfoForThisPlayerPed();
     if (g_9e0cb2_688) {
         b->m_nMoney += 2;
     } else if (b->m_nMoney >= 2) {

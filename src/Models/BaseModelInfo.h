@@ -37,7 +37,7 @@ public:
     char* m_pRwObject;                           // +0x1c the atomic or clump (gta-reversed: RwObject*)
     void ClearTexDictionary();                   // 0x4ceb60 (gta-reversed name)
     void SetTexDictionary(const char* name); // 0x4ceb30
-    void SetColModel(void* col, bool owns); // 0x4cebb0 (gta-reversed name; a CColModel*; owns = flag 0x80, passed on to the day/night twin)
+    void SetColModel(CColModel* col, bool owns); // 0x4cebb0 (gta-reversed name; a CColModel*; owns = flag 0x80, passed on to the day/night twin)
     void Add2dEffect(void* fx);                  // 0x4ced30 (gta-reversed name)
     void SetupVehicleUpgradeFlags(const char* name); // 0x4ce530 flags +0x12 from the name prefix (bumpers, wheels, ...)
     void DeleteCollision();                      // 0x4cec50 (inlined into Shutdown 0x4ced70) frees the col model when flag 0x80 says it is owned

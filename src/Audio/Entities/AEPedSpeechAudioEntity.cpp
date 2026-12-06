@@ -1476,7 +1476,7 @@ reserved:
 
 // the pedless entity says phrase s (event 0x34, sounds 0xad..0xaf) attached to an entity near the camera
 // 0x4f12f0
-short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, int e, int delay, float probability, int force, char flag,
+short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, CPed* e, int delay, float probability, int force, char flag,
                                                char frontend) {
     if (!this->m_IsInitialized)
         return -1;

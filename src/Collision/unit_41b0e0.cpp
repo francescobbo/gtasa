@@ -621,7 +621,7 @@ CVector* FindPlayerSpeed(int player);                      // 0x560d60
 char* Func_560df0_41e(int player);                         // 0x560df0
 long double Func_41ce30(CVehicle* param_1); // 0x41ce30
 void Func_41ce70(CVehicle* param_1); // 0x41ce70
-void Func_41d610_41e(char* v);                             // 0x41d610
+void Func_41d610_41e(CVehicle* v);                             // 0x41d610
 void Func_41e360_41e(CVehicle* v);                             // 0x41e360
 void Func_41da40(CVehicle* param_1); // 0x41da40
 int Func_41d940(CVehicle* v);                                  // 0x41d940
@@ -665,7 +665,7 @@ static float Dist2D_41e(const CVector* a, const CVector* b) {
 static float SpeedMag_41e(CVehicle* e) { return ((CPhysical*)e)->m_vecMoveSpeed.Magnitude(); }
 // stops the car: cruise speed 0, mission 0; the siren flag (+0x42d bit 7) goes below wanted level 2
 static void StopCar_41e(CVehicle* v) {
-    Func_41d610_41e(((char*)v));
+    Func_41d610_41e(v);
     CVehicle* cv = v;
     cv->m_autoPilot.m_nCruiseSpeed = 0;
     cv->m_autoPilot.m_nCarMission = 0;
@@ -792,8 +792,8 @@ CVector* CSimpleTransform::GetRight(CVector* out) {
 }
 
 // 0x41d610
-void Func_41d610_41e(char* v) {
-    CVehicle* cv = (CVehicle*)v;
+void Func_41d610_41e(CVehicle* v) {
+    CVehicle* cv = v;
     char* ped = (char*)cv->m_driver;
     if (ped) {
         CPedIntelligence* mgr = cv->m_driver->m_intelligence;
@@ -802,7 +802,7 @@ void Func_41d610_41e(char* v) {
             ((char*)t)[0x30] |= 2;
         } else {
             char* obj = (char*)Func_639c00(0x34);
-            char* task = obj ? (char*)::new (obj) CTaskComplexLeaveCar((CVehicle*)v, 0, 0, 1, 0) : 0;
+            char* task = obj ? (char*)::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
             (&mgr->m_TaskMgr)->SetTask((CTask*)task, 3, 0);
         }
     }
@@ -817,7 +817,7 @@ void Func_41d610_41e(char* v) {
             ((char*)t)[0x30] |= 2;
         } else {
             char* obj = (char*)Func_639c00(0x34);
-            char* task = obj ? (char*)::new (obj) CTaskComplexLeaveCar((CVehicle*)v, 0, 0, 1, 0) : 0;
+            char* task = obj ? (char*)::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
             (&mgr->m_TaskMgr)->SetTask((CTask*)task, 3, 0);
             DraftCall_00853e0c();
         }
@@ -1262,7 +1262,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         veh->m_autoPilot.m_nCarMission = 0;
                         veh->m_autoPilot.m_nTempAction = 0;
                         if (!nine && ((veh->m_vehicleLowerFlagBytes[0]) & 4)) {
-                            Func_41d610_41e(((char*)v));
+                            Func_41d610_41e(v);
                             (veh->m_vehicleLowerFlagBytes[0]) &= 0xfb;
                         }
                     } else if ((float)veh->m_autoPilot.m_nStraightLineDistance + 5.0 < d && (gFrameCounter & 7) == 0) {
@@ -1348,7 +1348,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 case 0x19:
                     d = PlayerDist2D_41e(v);
                     if (d < 13.0) {
-                        Func_41d610_41e(((char*)v));
+                        Func_41d610_41e(v);
                         veh->m_autoPilot.m_nCruiseSpeed = 0;
                         veh->m_autoPilot.m_nCarMission = 0xb;
                     }
@@ -1358,7 +1358,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         if (WantedLevel_41e() != 0 && !(((char*)FindPlayerWanted(-1))[0x1e] & 7) && !Func_760870())
                             break;
                     }
-                    Func_41d610_41e(((char*)v));
+                    Func_41d610_41e(v);
                     veh->m_autoPilot.m_nCruiseSpeed = 0;
                     veh->m_autoPilot.m_nCarMission = 0xb;
                     break;
@@ -1501,7 +1501,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
             break;
     }
     if ((veh->m_vehicleFlagBytes[0] & 1) && WantedLevel_41e() > 0 && Func_760880()) {
-        Func_41d610_41e(((char*)v));
+        Func_41d610_41e(v);
         veh->m_autoPilot.m_nCruiseSpeed = 0;
         veh->m_autoPilot.m_nCarMission = 0;
     }

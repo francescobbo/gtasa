@@ -148,7 +148,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
         ped->m_fAimingRotation = bestDist; // asm 63d47a: store the chosen distance
         return true;
     }
-    char* t2 = (((char*)ped->m_standingOnEntity));
+    CEntity* t2 = ped->m_standingOnEntity;
     if (t2 && (*((unsigned char*)t2 + 0x36) & 7) == 2 && ((CVehicle*)t2)->m_nVehicleType == 0) return true;
     return false;
 }

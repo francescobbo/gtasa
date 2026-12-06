@@ -1018,7 +1018,7 @@ public:
     void ForceStopMove();                 // 0x6c07e0 (on the ducking task, 0x6456d0) (gta-reversed, by behaviour)
     void Func_6c0860(short a0);         // 0x6c0860 restarts the timer unless state 4
     bool ControlDuckMove(float a, float b); // 0x6c06f0 (returns bool: see the definition in unit_6bed10.cpp) (gta-reversed, by behaviour)
-    int Func_6c0680(void* ped);         // 0x6c0680 on a CTaskSimpleDuck (0x19f)  (from unit_4c12b0.cpp); returns this
+    int Func_6c0680(CPed* ped);         // 0x6c0680 on a CTaskSimpleDuck (0x19f)  (from unit_4c12b0.cpp); returns this
 };
 typedef char CTaskSimpleDuck_size_check[sizeof(CTaskSimpleDuck) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 

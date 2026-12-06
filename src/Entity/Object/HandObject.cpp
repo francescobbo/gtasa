@@ -4,20 +4,18 @@
 #include "TxdPool.h"
 #include "HandObject.h"
 #include "RpAtomic.h"
+#include "rw_api.h"
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                 // 0x761890
-float* RpHAnimHierarchyGetMatrixArray(void* hierarchy);           // 0x7f9920
-int RpHAnimIDGetIndex(void* hierarchy, int id);                   // 0x7f99a0
 void InitClumpAnimData(void* clump);                              // 0x4e0da0
 void* FindTextureByKey(void* dictionary, unsigned key);           // 0x761cc0
 void* GetFirstTexture(void* dictionary);                          // 0x7617b0
 void* GetFirstAtomic(void* clump);                                // 0x761690
-void* RpMaterialSetTexture_7823b0(void* material, void* texture); // 0x7823b0
 
 // 0x5b5b20
 void CHandObject::ProcessControl() {
-    void* hierarchy = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
-    float* matrices = RpHAnimHierarchyGetMatrixArray(hierarchy);
+    RpHAnimHierarchy* hierarchy = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
+    float* matrices = (float*)RpHAnimHierarchyGetMatrixArray(hierarchy);
     CMatrix hand(matrices + m_boneIndex * 16, false);
     m_matrix->Func_5b1e10(&hand);
     hand.~CMatrix();
@@ -30,7 +28,7 @@ void CHandObject::PreRender() {
     char* hierarchy = (char*)GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     m_ped->UpdateRpHAnim();
     m_ped->m_flags |= 0x800000;
-    float* matrices = RpHAnimHierarchyGetMatrixArray(hierarchy);
+    float* matrices = (float*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy*)hierarchy);
     float* boneMatrix = matrices + m_boneIndex * 16;
     CMatrix hand(boneMatrix, false);
     m_matrix->Func_5b1e10(&hand);
@@ -73,16 +71,16 @@ void CHandObject::PreRender() {
 void CHandObject::Render() {
     RpAtomic* atomic = (RpAtomic*)GetFirstAtomic(m_rwObject);
     RpGeometry* geometry = atomic->geometry;
-    RpMaterialSetTexture_7823b0(geometry->matList.materials[0], m_texture);
+    RpMaterialSetTexture(geometry->matList.materials[0], (RwTexture*)m_texture);
     CObject::Render();
 }
 
 // 0x5b5d60
 CHandObject::CHandObject(int model, CPed* ped, char left) {
-    void* hierarchy = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
+    RpHAnimHierarchy* hierarchy = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     m_ped = ped;
     ped->UpdateRpHAnim();
-    m_boneIndex = RpHAnimIDGetIndex(hierarchy, left ? 0x21 : 0x17);
+    m_boneIndex = RpHAnimIDGetIndex(hierarchy,left ? 0x21 : 0x17);
     CEntity::SetModelIndex(model);
     InitClumpAnimData(m_rwObject);
 

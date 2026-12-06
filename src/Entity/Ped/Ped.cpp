@@ -2511,8 +2511,8 @@ void CPed::ProcessControl() {
             ((char*)pd)[0x8c]--;
     }
     if ((m_nPedFlags & 1) && !bForceProcessControl && m_standingOnEntity) {
-        char* on = (char*)m_standingOnEntity;
-        if (((*(unsigned*)(on + 0x1c) >> 5) & 1) || ((on[0x36] & 7) == 2 && *(int*)(on + 0x594) == 6)) {
+        CEntity* on = m_standingOnEntity;
+        if (((on->m_flags >> 5) & 1) || ((((char*)on)[0x36] & 7) == 2 && *(int*)((char*)on + 0x594) == 6)) {
             m_flags |= 0x40;
             return;
         }

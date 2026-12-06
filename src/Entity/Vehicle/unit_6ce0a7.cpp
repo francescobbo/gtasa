@@ -467,18 +467,18 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     }
     if ((short)psVar2->m_nNumSpheres > 0) {
         // the points of the second table (0x14 bytes each: xyz, a radius, flag 'A' at +0x10)
-        char* pts = (char*)psVar2->m_pSpheres;
-        char* srcPts = (char*)cd->m_pSpheres;
+        CColSphere* pts = psVar2->m_pSpheres;
+        CColSphere* srcPts = cd->m_pSpheres;
         for (int i = 0; i < (short)psVar2->m_nNumSpheres; i++) {
-            if (pts[0x10 + i * 0x14] != 'A')
+            if (((char*)pts)[0x10 + i * 0x14] != 'A')
                 continue;
             CVector d, out;
-            float* s = (float*)(srcPts + i * 0x14);
+            float* s = (float*)((char*)srcPts + i * 0x14);
             d.x = s[0] - base[0];
             d.y = s[1] - base[1];
             d.z = s[2] - base[2];
             MultiplyMatrixWithVector(&out, mat, &d);
-            float* e = (float*)(pts + i * 0x14);
+            float* e = (float*)((char*)pts + i * 0x14);
             e[0] = base[0] + out.x;
             e[1] = base[1] + out.y;
             e[2] = base[2] + out.z;

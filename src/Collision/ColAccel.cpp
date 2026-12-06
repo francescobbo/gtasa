@@ -167,7 +167,7 @@ void ColAccelFinish_5cd550(void** ents, int) {
                 if (r.what & 2) {
                     CBaseModelInfo* m = gModelInfos[r.model];
                     gModelInfos[r.lodModel]->DeleteCollision();
-                    gModelInfos[r.lodModel]->SetColModel(((void*)m->m_pColModel), false);
+                    gModelInfos[r.lodModel]->SetColModel(m->m_pColModel, false);
                 }
                 gColAccelIplCount_c510dc++;
             } while (gColAccelIplCount_c510dc < g_c510c4_5cd[gColAccelIplFile_c510e0]);

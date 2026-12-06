@@ -24,7 +24,7 @@ public:
     CFire* GetNextFreeFire(bool mayExtinguish);                                            // 0x549b70 name from gta-reversed: a free record, else (mayExtinguish) the first one that is not a marked, burning fire
     int GetNumFiresInArea(float x0, float y0, float z0, float x1, float y1, float z1);              // 0x5496e0 (from unit_46f3a0.cpp)
     int GetNumFiresInRange(CVector* pos, float radius);                                    // 0x549640 the number of active unmarked fires within radius of pos
-    CFire* StartFireAt(CVector pos, float size, int a, int creator, int time, int b, int c); // 0x549c30 a fire at a position (c never read; creator is an entity pointer)
+    CFire* StartFireAt(CVector pos, float size, int a, CEntity* creator, int time, int b, int c); // 0x549c30 a fire at a position (c never read; creator is an entity pointer)
     int StartScriptFire(CVector* pos, char* entity, DArg a3, int a4, unsigned char gen, int size);  // 0x549fb0
     bool IsScriptFireExtinguished(short slot);                                                              // 0x549520
     void DestroyAllFxSystems();                                                                        // 0x5499a0

@@ -506,7 +506,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub); 
 bool Func_60f530(float z, CVehicle* obstacle, int corners);                                             // 0x60f530
 int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity);                                     // 0x60fa40
 void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* distances);        // 0x60f550
-unsigned char BuildObjectDetour(void* ped, void* obstacle, void* to, void* route, int direction); // 0x611710
+unsigned char BuildObjectDetour(CPed* ped, void* obstacle, void* to, void* route, int direction); // 0x611710
 
 // 0x67a8c0
 void CTaskComplexWalkRoundCar::SetCar(CVehicle* car, unsigned char side) {

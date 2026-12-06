@@ -7087,7 +7087,7 @@ unsigned int CVehicle::BladeColSectorList(CPtrList* sectorList, int param_3, flo
                                   iVar14->m_ScanCode == g_c100c0));
                         iVar14->m_ScanCode = g_c100c0;
                         if ((iVar14->m_typeStatus & 7) == 3) {
-                            iVar9 = (intptr_t)((CPedModelInfo*)((char*)gModelInfos[iVar14->m_modelIndex]))->AnimatePedColModelSkinned((void*)iVar14->m_rwObject);
+                            iVar9 = (intptr_t)((CPedModelInfo*)((char*)gModelInfos[iVar14->m_modelIndex]))->AnimatePedColModelSkinned((RpClump*)iVar14->m_rwObject);
                         } else {
                             iVar9 = (intptr_t)((CEntity*)iVar14)->GetColModel();
                         }

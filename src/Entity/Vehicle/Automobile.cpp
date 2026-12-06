@@ -1140,13 +1140,13 @@ void CAutomobile::SetupSuspensionLines() {
     if (m_modelIndex == 0x1b9) {
         col->m_boundSphereRadius = 2.0f;
         for (short i = 0; i < *(short*)data; i++)
-            *(float*)(*(char**)((char*)data + 8) + i * 0x14 + 0xc) = 0.3f;
+            *(float*)((char*)data->field_8 + i * 0x14 + 0xc) = 0.3f;
     }
     if ((this->m_pHandling->m_nModelFlags & 0x40000000) && allocated) {
         float t = m_modelIndex == 0x23b ? 0.12f : 0.25f;
         float d = t - this->m_fFrontHeightAboveRoad;
         for (int i = 0; i < *(short*)data; i++) {
-            char* sp = *(char**)((char*)data + 8) + i * 0x14;
+            char* sp = (char*)data->field_8 + i * 0x14;
             float* sz = (float*)(sp + 8);
             float* sr = (float*)(sp + 0xc);
             if (!(*sz - *sr < d))
@@ -1164,13 +1164,13 @@ void CAutomobile::SetupSuspensionLines() {
             for (int n = 1; n <= 4; n++) {
                 float b = (float)n * 0.20000000298023224;
                 float a = 1.0f - b;
-                CColLine* L = *(CColLine**)((char*)data + 0x10);
+                CColLine* L = (CColLine*)data->field_10;
                 k++;
                 CColLine* o = &L[3 + k];
                 o->start.x = L[base].start.x * a + L[base + 1].start.x * b;
                 o->start.y = L[base].start.y * a + L[base + 1].start.y * b;
                 o->start.z = L[base].start.z * a + L[base + 1].start.z * b;
-                L = *(CColLine**)((char*)data + 0x10);
+                L = (CColLine*)data->field_10;
                 o = &L[3 + k];
                 o->end.x = L[base].end.x * a + L[base + 1].end.x * b;
                 o->end.y = L[base].end.y * a + L[base + 1].end.y * b;

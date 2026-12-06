@@ -1101,12 +1101,12 @@ public:
     CTask* CreateSubTask(int type, void* ped);                                              // 0x692f20
     bool CanGoStraightThere(CPed* ped, CVector* a, CVector* b, float maxDist);                     // 0x698ed0 a walkable step (gta-reversed, by behaviour)
     int Func_69daf0(CPed* ped);                                                             // 0x69daf0 (Vfunc8 of this, then the ped's task manager at +0x47c+4)
-    void ComputePathNodes(void* ped);                                                            // 0x698f80 computes the route (gta-reversed, by behaviour)
+    void ComputePathNodes(CPed* ped);                                                            // 0x698f80 computes the route (gta-reversed, by behaviour)
     void Func_693240();                                                                     // 0x693240
     float CalcBlendRatio(void* ped, bool toNext);                                              // 0x698d20 the move ratio near a turn point (gta-reversed, by behaviour)
     int CalcGoToTaskType(CPed* ped, int type);                                                   // 0x698b60 the subtask type for the current point (turn slow-down) (gta-reversed, by behaviour)
     CVector* GetLastWaypoint(CVector* out, void* ped);                                          // 0x693180 the previous point (the ped at the start) (gta-reversed, by behaviour)
-    CVector* GetNextWaypoint(CVector* out, void* ped);                                          // 0x6931e0 the next point (else the previous) (gta-reversed, by behaviour)
+    CVector* GetNextWaypoint(CVector* out, CPed* ped);                                          // 0x6931e0 the next point (else the previous) (gta-reversed, by behaviour)
     void Func_69bf60(CPed* ped, CVector* target, float r1, float r2, float r3, bool force); // 0x69bf60 a new target: recompute the route
     CVector m_TargetPt;                      // +0xc target (gta-reversed name; the target of the ctor and SetTarget)
     int m_MoveState;                         // +0x18 move state (gta-reversed name)

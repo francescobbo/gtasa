@@ -1074,10 +1074,10 @@ bool IsGlassBreakable(void* e) {
 void Func_4a31b0(int a0) { Func_766a40((void*)a0); }
 
 void SetAtomicFlags(void* atomic, short flags); // 0x766a20
-static inline tTagDesc* FindPreRender_4a31(void* e) {
+static inline tTagDesc* FindPreRender_4a31(CEntity* e) {
     for (int i = gPreRenderCount; i;) {
         i--;
-        if (gTagDesc[i].Entity == e)
+        if (gTagDesc[i].Entity == (void*)e)
             return &gTagDesc[i];
     }
     return 0;
@@ -1088,7 +1088,7 @@ void SetupBreakableGlass(CEntity* e) {
     void* atomic = (void*)e->m_rwObject;
     if (!atomic)
         return;
-    SetAtomicFlags(atomic, FindPreRender_4a31(((void*)e))->Alpha); // sic: null when the entity isn't listed
+    SetAtomicFlags(atomic, FindPreRender_4a31(e)->Alpha); // sic: null when the entity isn't listed
 }
 
 // 0x4a3220
@@ -1231,26 +1231,26 @@ char Func_4a38e0(char* v) {
 }
 
 // one of the vehicle's links: 0 not at a light (or no stop), 1 stop, 2 the light is not red (don't stop)
-static inline int StopAtLink_4a3(char* v, unsigned short addr, int nodeOff, int dirOff, float limit, char force, bool needCar) {
+static inline int StopAtLink_4a3(CVehicle* v, unsigned short addr, int nodeOff, int dirOff, float limit, char force, bool needCar) {
     if (addr == 0xffff || !gPathNodes[addr >> 10])
         return needCar ? 2 : 0;
     CCarPathLink* link = &gCarPathLinks[addr >> 10][addr & 0x3ff];
-    if (needCar && (*(unsigned char*)(v + 0x36) & 0xf8) != 0x18)
+    if (needCar && (v->m_typeStatus & 0xf8) != 0x18)
         return 2;
     unsigned char kind = link->flags & 3;
     if (!kind)
         return needCar ? 2 : 0;
     unsigned char faces = link->field_b >> 6 & 1;
-    if (faces && !link->node.IsEqual(v + nodeOff))
+    if (faces && !link->node.IsEqual((char*)v + nodeOff))
         return needCar ? 2 : 0;
-    if (!faces && !link->node.IsNotEqual(v + nodeOff))
+    if (!faces && !link->node.IsNotEqual((char*)v + nodeOff))
         return needCar ? 2 : 0;
     if (!force && !(kind == 1 && Func_4a3790()) && !((link->flags & 3) == 2 && Func_4a37d0()))
         return 2;
     CPlaceable* e = (CPlaceable*)v;
     CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     float d = (pos->y - (float)(link->y * 0.125)) * (link->dirY * 0.01) + (pos->x - (float)(link->x * 0.125)) * (link->dirX * 0.01);
-    if (*(signed char*)(v + dirOff) == -1) {
+    if (*(signed char*)((char*)v + dirOff) == -1) {
         if (d > 0.0f && d < limit)
             return 1;
     } else if (d < 0.0f && d > -limit)
@@ -1263,11 +1263,11 @@ static inline int StopAtLink_4a3(char* v, unsigned short addr, int nodeOff, int 
 char Func_4a3b60(CVehicle* v, char force) {
     if (v->Func_70b040() == 3 || v->Func_70b040() == 5)
         return false;
-    int r = StopAtLink_4a3(((char*)v), v->m_autoPilot.m_nCurrentPathNodeInfo, 0x390, 0x3b5, 12.0f, force, false);
+    int r = StopAtLink_4a3(v, v->m_autoPilot.m_nCurrentPathNodeInfo, 0x390, 0x3b5, 12.0f, force, false);
     if (!r)
-        r = StopAtLink_4a3(((char*)v), v->m_autoPilot.m_nNextPathNodeInfo, 0x394, 0x3b6, 12.0f, force, false);
+        r = StopAtLink_4a3(v, v->m_autoPilot.m_nNextPathNodeInfo, 0x394, 0x3b6, 12.0f, force, false);
     if (!r)
-        r = StopAtLink_4a3(((char*)v), v->m_autoPilot.m_nPreviousPathNodeInfo, 0x398, 0x3b4, 6.0f, force, true);
+        r = StopAtLink_4a3(v, v->m_autoPilot.m_nPreviousPathNodeInfo, 0x398, 0x3b4, 6.0f, force, true);
     return r == 1;
 }
 

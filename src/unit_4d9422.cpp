@@ -2447,8 +2447,8 @@ void* RpSkinGeometryGetSkin(void* geo);                                    // 0x
 void RwFrameUpdateObjects(void* frame);                                        // 0x825120
 void FrameUpdateCompressedCB_4dd470(CAnimBlendFrameData* frame, void* list);        // 0x4dd470 (frames flag 0x40)
 void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd2a0 (not skinned, below)
-static bool IsSkinned_4dd(void* clump) {
-    void* a = GetFirstAtomic(clump);
+static bool IsSkinned_4dd(RwObject* clump) {
+    void* a = GetFirstAtomic(((void*)clump));
     return a && RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry) != 0;
 }
 // a clump's animations for one time step: blends updated (finished ones deleted), node list built
@@ -2498,14 +2498,14 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
     f0->flags |= 0x80;
     bool resetKeys = (f0->flags >> 5) & 1;
     if (f0->flags & 0x40) {
-        if (IsSkinned_4dd(((void*)clump)))
+        if (IsSkinned_4dd(clump))
             data->ForAllFrames((void (*)(CAnimBlendFrameData*, void*))FrameUpdateCompressedCB_4dd0a0, list);
         else
             data->ForAllFrames(FrameUpdateCompressedCB_4dd470, list);
     } else if (onScreen) {
         if (resetKeys)
             ResetKeyFrames_4dbbe0(list, f0, data->numFrames);
-        if (IsSkinned_4dd(((void*)clump)))
+        if (IsSkinned_4dd(clump))
             data->ForAllFrames((void (*)(CAnimBlendFrameData*, void*))FrameUpdateCB_4dce50, list);
         else
             data->ForAllFrames(FrameUpdateCB_4dd2a0, list);

@@ -524,7 +524,7 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
             }
             goto finish_transition;
         }
-        int* task = *(int**)((char*)ped->m_intelligence + 0x10);
+        int* task = (int*)ped->m_intelligence->m_TaskMgr.primary[3];
         typedef int(__thiscall * GetIdFn)(void*);
         if (task == 0 || ((GetIdFn)(*(void**)(*task + 0x10)))(task) != 0x3a4) {
             gCamera.RestoreWithJumpCut(0, 0, 0);

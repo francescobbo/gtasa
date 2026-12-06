@@ -98,7 +98,7 @@ void* RwCameraBeginUpdate(void* cam); // 0x8229a0 (RenderWare)
 int Func_637a10(int msg, int arg);    // 0x637a10: event dispatcher
 // begins the main camera's update (the argument is unused); on failure sends event 0x26
 // 0x7791f0
-int CameraBeginUpdate_7791f0(void* unused) {
+int CameraBeginUpdate_7791f0(RwCamera* unused) {
     if (!RwCameraBeginUpdate(((char*)gRwCamera))) {
         Func_637a10(0x26, 0);
         return 0;
@@ -111,8 +111,8 @@ char Func_779500() { return '\\'; }
 
 // Shows the camera's frame in the window; flag 1 when 0xc33984 is set or the loading screens are up.
 // 0x779220
-int ShowCameraRaster(void* cam) {
-    return Func_822b80(cam, gp_ca3dc0->hWnd, gField_c33984 || gLoadingInited ? 1 : 0);
+int ShowCameraRaster(RwCamera* cam) {
+    return Func_822b80(((void*)cam), gp_ca3dc0->hWnd, gField_c33984 || gLoadingInited ? 1 : 0);
 }
 
 // timeGetTime with the timer resolution raised to its minimum period around the call.

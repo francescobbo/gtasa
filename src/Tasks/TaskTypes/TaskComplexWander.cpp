@@ -266,7 +266,7 @@ CVector* CTaskComplexFollowNodeRoute::GetLastWaypoint(CVector* out, void* p) {
 }
 
 // 0x6931e0
-CVector* CTaskComplexFollowNodeRoute::GetNextWaypoint(CVector* out, void* p) {
+CVector* CTaskComplexFollowNodeRoute::GetNextWaypoint(CVector* out, CPed* p) {
     int* pts = (((int*)this->m_PtRoute));
     int n = pts[0];
     if (n == 1) {
@@ -1339,7 +1339,7 @@ int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed* p, int type) {
         a.z = 0.0f;
         a.Normalise();
         cur = &this->m_PtRoute->points[0] + idx;
-        CVector* next = GetNextWaypoint(&tmp, ((void*)p));
+        CVector* next = GetNextWaypoint(&tmp, p);
         CVector b;
         b.x = next->x - cur->x;
         b.y = next->y - cur->y;
@@ -1439,8 +1439,8 @@ bool CTaskComplexFollowNodeRoute::CanGoStraightThere(CPed* p, CVector* a, CVecto
 // first node from which the target is reachable (inside: between interiors); +0x38 / +0x34 the
 // current node
 // 0x698f80
-void CTaskComplexFollowNodeRoute::ComputePathNodes(void* p) {
-    CPed* ped = (CPed*)p;
+void CTaskComplexFollowNodeRoute::ComputePathNodes(CPed* p) {
+    CPed* ped = p;
     int* route = (int*)this->m_NodeRoute;
     CVector* target = &m_TargetPt;
     route[0] = 0;
@@ -1909,7 +1909,7 @@ void CTaskComplexFollowNodeRoute::Func_69bf60(CPed* ped, CVector* target, float 
         this->m_SpeedIncreaseAmt = 0.0f;
         this->field_4c = (fl & ~0x20u) | 0x40;
     }
-    ComputePathNodes(((void*)ped));
+    ComputePathNodes(ped);
     Func_693240();
     this->field_4c |= 4;
 }

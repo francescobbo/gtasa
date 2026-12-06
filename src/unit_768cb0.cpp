@@ -310,7 +310,7 @@ void UpdateBullets_768e40() {
                             }
                         }
                         o->TakeDamage(50.0f, &cp.point, &cp.normal, r->owner, r->weapon);
-                    } else if (t == 1 && own && (*(unsigned char*)((char*)own + 0x36) & 7) == 3 && *(char**)((char*)own + 0x480))
+                    } else if (t == 1 && own && (own->m_typeStatus & 7) == 3 && *(char**)((char*)own + 0x480))
                         *(int*)(*(char**)((char*)own + 0x480) + 0x9c) = *(short*)(hit + 0x22);
                 }
             }
@@ -644,7 +644,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y,
             p.z = GroundZ(p.x, p.y, p.z + 3.0, &found, 0);
             if (found && fabsf(p.z - e->pos.z) < 10.0f) {
                 int t = (int)(((float)DraftCall_00853e0c() / 32767.0f * 0.4000000357627869 + 0.800000011920929) * 7000.0);
-                g_bff250.StartFireAt(p, 0.8f, k != 0, (int)(intptr_t)e->creator, t, 3, 1);
+                g_bff250.StartFireAt(p, 0.8f, k != 0, e->creator, t, 3, 1);
             }
         }
         if (creator && (creator->m_typeStatus & 7) == 3 && ((CPed*)creator)->m_pedType == 0)

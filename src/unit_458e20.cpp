@@ -1179,7 +1179,7 @@ void StopPlayback_45dd00(int slot) {
     if (gVehicleForPlayback[slot]) {
         // sic: 0x45dd00 matches only with the offset form (the slot is re-read for each store)
         *(unsigned char*)((char*)gVehicleForPlayback[slot] + 0x424) = 0xff;
-        *(unsigned*)((char*)gVehicleForPlayback[slot] + 0x40) &= ~4u;
+        gVehicleForPlayback[slot]->m_physicalFlags &= ~4u;
     }
     int rec = gPlayBackStreamingIndex[slot];
     gVehicleForPlayback[slot] = 0;

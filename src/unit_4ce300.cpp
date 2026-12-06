@@ -723,7 +723,7 @@ void RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m
 // the ped's hit col model: one sphere per hit bone, positioned from the skinned pose of the clump
 // 0x4d1040
 void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
-    void* h = GetAnimHierarchyFromSkinClump((void*)clump);
+    void* h = GetAnimHierarchyFromSkinClump(clump);
     CColModel* col = new CColModel;
     float* inv = gTmpMatrixA;
     float* m = gTmpMatrixB;
@@ -753,7 +753,7 @@ void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
 
 // Updates the hit model in clump-local coordinates.
 // 0x4d11f0
-char* CPedModelInfo::AnimatePedColModelSkinned(void* clump) {
+char* CPedModelInfo::AnimatePedColModelSkinned(RpClump* clump) {
     if (!m_pHitColModel) {
         CreateHitColModelSkinned(clump);
         return (char*)m_pHitColModel;
@@ -763,7 +763,7 @@ char* CPedModelInfo::AnimatePedColModelSkinned(void* clump) {
     void* hierarchy = GetAnimHierarchyFromSkinClump(clump);
     float* inverse = gTmpMatrixA;
     float* combined = gTmpMatrixB;
-    RwFrame* frame = static_cast<RpClump*>(clump)->object.parent;
+    RwFrame* frame = clump->object.parent;
     RwMatrixInvert(inverse, frame->modelling);
     for (int i = 0; i < 12; ++i) {
         const PedHitSphere& sphere = gPedHitSpheres_9162f4[i];
@@ -797,7 +797,7 @@ int CPedModelInfo::AnimatePedColModelSkinnedWorld(int clump) {
     if (!m_pHitColModel)
         CreateHitColModelSkinned((void*)(intptr_t)clump);
     char* data = (*(char**)&m_pHitColModel->m_pColData); // sic: as above (0x4d04f0)
-    void* h = GetAnimHierarchyFromSkinClump((void*)clump);
+    void* h = GetAnimHierarchyFromSkinClump((void*)(intptr_t)clump);
     for (int i = 0; i < 12; i++) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
