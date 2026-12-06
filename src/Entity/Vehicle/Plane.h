@@ -51,4 +51,6 @@ public:
     unsigned m_LastHSMissileStruct;     // +0x9e4 bit 31: LOS flag, bits 0..30: LOS time
     CFxSystem* m_apJettrusParticles[4]; // +0x9e8 killed by ~CPlane
     CFxSystem* m_pSmokeParticle;        // +0x9f8
+    int field_9fc;                      // +0x9fc counted down by the frame time in ProcessControl; below 1 kills m_pSmokeParticle
+    unsigned char field_a00;            // +0xa00 a flag byte: 0x6fdf40 toggles it, 0x701bb0 clears it, the ctor clears it
 };

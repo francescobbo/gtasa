@@ -44,7 +44,7 @@ extern CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed RoadBlockNod
 extern char gRoadBlockDone[0x145];    // 0xabadd8
 extern char gRoadBlocksActive;        // 0xabaf24
 extern CQueuedRoadBlock gQueuedRoadBlocks_abb448[16];                // 0xabb448
-extern char* gPathNodes[];                                                // 0x9e7294 (ThePaths +0x804)
+extern CPathNode* gPathNodes[];                                           // 0x9e7294 (ThePaths +0x804)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                // 0x560ce0
 bool GetRoadBlockNodeInfo(unsigned node, float* width, CVector* dir); // 0x4658c0
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag);         // 0x466360
@@ -455,10 +455,10 @@ void GenerateRoadBlocks() {
         gRoadBlocksActive = 1;
         for (int i = lo; i < (gNumRoadBlockNodes_abaf20 < hi ? gNumRoadBlockNodes_abaf20 : hi); i++) {
             unsigned addr = gRoadBlockNodes[i].m_wAreaId | (gRoadBlockNodes[i].m_wNodeId << 16);
-            char* base = gPathNodes[addr & 0xffff];
+            CPathNode* base = gPathNodes[addr & 0xffff];
             if (!base)
                 continue;
-            CPathNode* node = (CPathNode*)(base + (addr >> 16) * 0x1c);
+            CPathNode* node = base + (addr >> 16);
             CVector t;
             float nx = (float)(node->field_8 * 0.125);
             float dx = FindPlayerCoors_560ce0(&t, -1)->x - nx;
@@ -500,7 +500,7 @@ void GenerateRoadBlocks() {
                     unsigned addr2 = gRoadBlockNodes[j].m_wAreaId | (gRoadBlockNodes[j].m_wNodeId << 16);
                     if (i == j || gRoadBlockDone[j] || !gPathNodes[addr2 & 0xffff])
                         continue;
-                    CPathNode* other = (CPathNode*)(gPathNodes[addr2 & 0xffff] + (addr2 >> 16) * 0x1c);
+                    CPathNode* other = gPathNodes[addr2 & 0xffff] + (addr2 >> 16);
                     double ox = node->GetPos().x;
                     float ddx = (float)(ox - other->GetPos().x);
                     if (!(-30.0 < ddx) || !(ddx < 30.0))

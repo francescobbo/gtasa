@@ -2,6 +2,7 @@
 #include "Pad.h"
 #include "CarCounts.h"
 #include "BuildingSwaps.h"
+#include "StoredCar.h"
 #include "GangInfo.h"
 #include "TagManager.h"
 #include "DataGlobals.h"
@@ -1311,7 +1312,7 @@ extern char gNoResprayCharge_9e3a76;                 // 0x9e3a76
 extern char g_9e3a75;                                // 0x9e3a75
 extern int g_9e3a94_44a, g_9e3a90_44a, g_9e3a8c_44a; // 0x9e3a94 0x9e3a90 0x9e3a8c
 extern int g_9e3a7c_44a[4];                          // 0x9e3a7c
-extern char gStoredCars[][0x100];                    // 0x9e2668 (4 records of 0x40 per garage type)
+extern CStoredCar gStoredCars[][4];                  // 0x9e2668 (4 records of 0x40 per garage type)
 extern int g_9e3aac_44a, g_9e3ab0_44a;               // 0x9e3aac 0x9e3ab0
 extern char g_9e3a74;                                // 0x9e3a74
 
@@ -1328,11 +1329,11 @@ bool Func_5eec90() {
     for (int* p = g_9e3a7c_44a; p < g_9e3a7c_44a + 4; p++)
         Func_5eccb0(p, 4);
     Func_5eccb0(&g_9e3a70_44a, 4);
-    for (char* t = gStoredCars[0]; t < gStoredCars[0] + 0x100; t += 0x40) {
-        char* r = t;
+    for (CStoredCar* t = gStoredCars[0]; t < gStoredCars[0] + 4; t++) {
+        CStoredCar* r = t;
         for (int i = 20; i != 0; i--) {
             Func_5eccb0(r, 0x40);
-            r += 0x100;
+            r += 4;
         }
     }
     for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
@@ -1356,11 +1357,11 @@ bool Func_5eee30() {
     for (int* p = g_9e3a7c_44a; p < g_9e3a7c_44a + 4; p++)
         Func_5ecd30(p, 4);
     Func_5ecd30(&g_9e3a70_44a, 4);
-    for (char* t = gStoredCars[0]; t < gStoredCars[0] + 0x100; t += 0x40) {
-        char* r = t;
+    for (CStoredCar* t = gStoredCars[0]; t < gStoredCars[0] + 4; t++) {
+        CStoredCar* r = t;
         for (int i = 20; i != 0; i--) {
             Func_5ecd30(r, 0x40);
-            r += 0x100;
+            r += 4;
         }
     }
     for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {

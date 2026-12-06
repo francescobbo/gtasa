@@ -37,8 +37,8 @@ static CVector* Func_64cf70_pos(CPlaceable* o) {
 extern const float g_8a2540;                                                                   // 0x8a2540
 extern float g_c97e7c;                                                                         // 0xc97e7c (threshold)
 void __fastcall Normalise(float* v, int);                                                    // 0x5b3380 (thiscall, ecx = v)
-char Func_60da60(void* ent, void* ped, int a);                                                 // 0x60da60
-float __fastcall CanSeeEntityWithLights(void* intel, int, void* ped, int a);                              // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
+bool Func_60da60(CEntity* e, CPed* ped, char facing);                                          // 0x60da60
+float __fastcall CanSeeEntityWithLights(CPedIntelligence* intel, int, CEntity* ped, int a);              // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
 void* Func_639c00(unsigned size);                                                              // 0x639c00 operator new
 void* __fastcall CTaskSimpleStandStill(void* self, int, int time, char a, char b, float r);              // 0x651550
 void __fastcall AddTask(void* self, int, void* task);                                      // 0x6550a0 (ecx = the task made by 0x654f40; ret 4)
@@ -49,7 +49,7 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     CPed* ped = m_PedToKill;
     if (!ped) return CTaskComplexKillPedOnFoot::ControlSubTask(p);
 
-    char inRange = Func_60da60(((void*)p), ((char*)ped), 1);
+    char inRange = Func_60da60(p, ped, 1);
     bool reset = false;
     if (this->field_44 == -1) {
         if (!inRange) {
@@ -64,7 +64,7 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
         CMatrix* m = P->m_matrix;
         float dot = m->up.z * v[2] + m->up.x * v[0] + m->up.y * v[1];
         Normalise(v, 0);
-        float dist = CanSeeEntityWithLights(P->m_intelligence, 0, ((char*)ped), 1);
+        float dist = CanSeeEntityWithLights(P->m_intelligence, 0, ped, 1);
         if (g_8a1d68 < dist && g_c97e7c < dot)
             reset = true;
     }

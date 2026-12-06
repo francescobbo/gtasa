@@ -266,11 +266,11 @@ int Func_4d1ed0(int a0, int* p1) { // p1: the damage atomics, [0] the one with f
 
 extern short gWheelUpgradeCount_bc5bb0[4];                                 // 0xbc5bb0
 extern short gWheelUpgrades_bc5b38[4][15];                                 // 0xbc5b38
-extern char gHandling_caca24[][0xe0];                                      // 0xcaca24: handling records (+0xcc model flags)
+extern tHandlingData gHandling_caca24[];                                     // 0xcaca24: handling records (+0xcc model flags)
 // atomic flags of a vehicle component from its frame-table flags (and the handling model flags)
 // 0x4d1f10
 void CVehicleModelInfo::SetComponentFlags_4d1f10(void* frame, unsigned f) {
-    unsigned hf = *(unsigned*)(gHandling_caca24[(unsigned char)m_nHandlingId] + 0xcc);
+    unsigned hf = gHandling_caca24[(unsigned char)m_nHandlingId].m_nModelFlags;
     if (f & 0x1000)
         RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x80);
     if (f & 0x400000)
@@ -853,7 +853,7 @@ extern float gWheelMirrorOffset_9177a8;                                         
 // counted, damage atomics paired, wheels cloned onto the wheel frames (mirrored ones for some)
 // 0x4d31e0
 void CVehicleModelInfo::SetupComponents_4d31e0() {
-    unsigned hflags =*(unsigned*)(gHandling_caca24[(unsigned char)m_nHandlingId] + 0xcc);
+    unsigned hflags =gHandling_caca24[(unsigned char)m_nHandlingId].m_nModelFlags;
     RwObjectNameIdAssocation* t = (RwObjectNameIdAssocation*)gVehicleFrameIds_917730[m_nVehicleType];
     CVehicleStructure* vs = this->m_pVehicleStruct;
     RpClump* clump = (RpClump*)m_pRwObject;
@@ -871,21 +871,20 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
             if (fr) {
                 if (!(f & 8)) {
                     if (!(f & 0x20000)) {
-                        void* a = GetFirstObject(((char*)fr));
+                        void* a = GetFirstObject(fr);
                         RpClumpRemoveAtomic((clump), (RpAtomic *)a);
                         RwFrameRemoveChild(fr);
-                        SetComponentFlags_4d1f10(((char*)fr), f);
+                        SetComponentFlags_4d1f10(fr, f);
                         vs->extras[vs->numExtras] = a;
                         vs->numExtras++;
                     } else {
                         int idx = t[i].m_dwHierarchyId;
                         int parent = GetFrameHierarchyId(rf->object[1]);
-                        int* u = (int*)&vs->upgrades[idx];
-                        int* mb = (int*)&rf->modelling;
-                        u[0] = mb[12];
-                        u[1] = mb[13];
-                        u[2] = mb[14];
-                        ((CQuaternion*)(u + 3))->Func_5b2b10((float*)&rf->modelling);
+                        CVehicleStructure::Upgrade* up = &vs->upgrades[idx];
+                        up->position.x = rf->modelling.pos.x;
+                        up->position.y = rf->modelling.pos.y;
+                        up->position.z = rf->modelling.pos.z;
+                        up->rotation.Func_5b2b10((float*)&rf->modelling);
                         vs->upgrades[idx].parent = parent;
                     }
                 } else {
@@ -939,37 +938,37 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
         f = t[i].m_dwFlags;
         if (!(f & 0x10004)) {
             if ((f & 0x200000) && other) {
-                char* a = (char *)(RpAtomicClone((RpAtomic *)other));
-                RpAtomicSetFrame((RpAtomic *)a, (RwFrame *)fr);
-                RpClumpAddAtomic((clump), (RpAtomic *)a);
+                RpAtomic* a = RpAtomicClone((RpAtomic *)other);
+                RpAtomicSetFrame(a, (RwFrame *)fr);
+                RpClumpAddAtomic((clump), a);
                 SetAtomicRenderCB_4d3(a, VehicleAtomicRenderCB_766a70);
             }
         } else if (wheel) {
             if (!(f & 0x10000)) {
-                char* a = (char *)(RpAtomicClone((RpAtomic *)wheel));
-                RpAtomicSetFrame((RpAtomic *)a, (RwFrame *)fr);
-                RpClumpAddAtomic((clump), (RpAtomic *)a);
+                RpAtomic* a = RpAtomicClone((RpAtomic *)wheel);
+                RpAtomicSetFrame(a, (RwFrame *)fr);
+                RpClumpAddAtomic((clump), a);
                 SetAtomicRenderCB_4d3(a, VehicleAtomicRenderCB_766a70);
                 if (t[i].m_dwHierarchyId != 2 && t[i].m_dwHierarchyId != 5 && (hflags & 0x20000000)) {
-                    char* b = (char *)(RpAtomicClone((RpAtomic *)wheel));
-                    char* nf = (char*)RwFrameCreate();
-                    RpAtomicSetFrame((RpAtomic *)b, (RwFrame *)nf);
-                    RwFrameAddChild((RwFrame *)fr, (RwFrame *)nf);
-                    float* m = (float*)(nf + 0x10);
-                    m[10] = 1.0f;
-                    *(unsigned*)(nf + 0x1c) |= 0x20003;
-                    m[5] = 1.0f;
-                    m[0] = 1.0f;
-                    m[4] = 0.0f;
-                    m[2] = 0.0f;
-                    m[1] = 0.0f;
-                    m[9] = 0.0f;
-                    m[8] = 0.0f;
-                    m[6] = 0.0f;
-                    m[14] = 0.0f;
-                    m[13] = 0.0f;
-                    m[12] = (float)(0.0 - gWheelMirrorOffset_9177a8 * 0.25);
-                    RpClumpAddAtomic((clump), (RpAtomic *)b);
+                    RpAtomic* b = RpAtomicClone((RpAtomic *)wheel);
+                    RwFrame* nf = RwFrameCreate();
+                    RpAtomicSetFrame(b, nf);
+                    RwFrameAddChild((RwFrame *)fr, nf);
+                    RwMatrix* m = &nf->modelling;
+                    m->at.z = 1.0f;
+                    m->flags |= 0x20003;
+                    m->up.y = 1.0f;
+                    m->right.x = 1.0f;
+                    m->up.x = 0.0f;
+                    m->right.z = 0.0f;
+                    m->right.y = 0.0f;
+                    m->at.y = 0.0f;
+                    m->at.x = 0.0f;
+                    m->up.z = 0.0f;
+                    m->pos.z = 0.0f;
+                    m->pos.y = 0.0f;
+                    m->pos.x = (float)(0.0 - gWheelMirrorOffset_9177a8 * 0.25);
+                    RpClumpAddAtomic((clump), b);
                     SetAtomicRenderCB_4d3(b, VehicleAtomicRenderCB_766a70);
                 }
             } else {
@@ -1078,7 +1077,7 @@ char* CVehicleModelInfo::CreateInstance() {
         RwFrame* parent = 0;
         int cls = m_nVehicleType;
         if (cls == 9 || cls == 10 || cls < 5)
-            parent = GetFrameById(((char*)clump), 1);
+            parent = GetFrameById(clump, 1);
         if (!parent)
             parent = clump->object.parent;
         for (int k = 0; k < 2; k++) {
@@ -1095,7 +1094,7 @@ char* CVehicleModelInfo::CreateInstance() {
             gChosenExtras[k] = (unsigned char)e;
         }
     }
-    RpClumpForAllAtomics((RpClump *)((intptr_t)(char*)clump), (RpAtomicCallBack)((intptr_t)Func_4d3750), 0);
+    RpClumpForAllAtomics(clump, (RpAtomicCallBack)((intptr_t)Func_4d3750), 0);
     return (char*)clump;
 }
 

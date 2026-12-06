@@ -37,7 +37,7 @@ void CPlayerPed::UpdatePlayerInfo() {
                 pvVar4->blendDelta = pvVar2->blendDelta;
                 pvVar4->blendAmount = pvVar2->blendAmount;
                 pvVar2->flags = pvVar2->flags | 4;
-                *(unsigned int*)&pvVar2->blendDelta = -1e+03f;
+                pvVar2->blendDelta = -1e+03f;
             }
         }
         local_1c[5] = local_1c[5] + 1;

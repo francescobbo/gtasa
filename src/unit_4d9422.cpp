@@ -16,6 +16,10 @@
 #include "AnimBlendAssocGroup.h"
 #include "AnimBlendHierarchy.h"
 #include "AnimBlendSequence.h"
+#include "KeyFrame.h"
+#include "KeyFrameTrans.h"
+#include "KeyFrameCompressed.h"
+#include "KeyFrameTransCompressed.h"
 #include "AnimManager.h"
 #include "AnimBlendClumpData.h"
 #include "AnimBlendNode.h"
@@ -689,7 +693,7 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
         RwStreamRead((RwStream *)st, &count, 4);
         CAnimBlock* b = GetBlock_4de(name, count);
         next = b->firstAnimIdx;
-        *((char*)b + 0x10) = 1;
+        b->isLoaded = 1;
         int blockIdx = (int)(b - gAnimBlocks);
         for (int a = 0; a < count; a++) {
             CAnimBlendHierarchy* h = &gAnimations[next++];
@@ -761,7 +765,7 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
         RwStreamRead((RwStream *)st, buf, size);
         CAnimBlock* b = GetBlock_4de(buf + 4, *(int*)buf);
         next = b->firstAnimIdx;
-        *((char*)b + 0x10) = 1;
+        b->isLoaded = 1;
         int blockIdx = (int)(b - gAnimBlocks);
         int count = b->numAnims;
         for (int a = 0; a < count; a++) {
@@ -1101,9 +1105,9 @@ void GetPedNodeFrames(RwObject* clump, CAnimBlendFrameData** out) {
 static void InitSkinnedClumpAnim_4e0cb0(RwObject* clump) {
     CreateClumpAnimData_4e0100(clump);
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + (char*)clump);
-    int n = RpSkinGetNumBones(RpSkinGeometryGetSkin(((RpAtomic*)GetFirstAtomic(((char*)clump)))->geometry));
+    int n = RpSkinGetNumBones(RpSkinGeometryGetSkin(((RpAtomic*)GetFirstAtomic(clump))->geometry));
     d->SetNumFrames(n);
-    RpHAnimHierarchy* h = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(((char*)clump));
+    RpHAnimHierarchy* h = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(clump);
     float pos[64 * 3] = {0.0f};
     GetSkinBonePositions(clump, pos);
     float* src = pos;
@@ -1239,7 +1243,7 @@ void CreateAnimAssocGroups() {
                 for (unsigned k = 0; k < (unsigned)ag.numAssocs; k++)
                     (ag.GetAnimation(descs[k].AnimId))->flags |= (unsigned short)descs[k].Flags;
                 if (clump) {
-                    RpAtomic* a = (RpAtomic*)GetFirstAtomic(((char*)clump));
+                    RpAtomic* a = (RpAtomic*)GetFirstAtomic(clump);
                     if (a && RpSkinGeometryGetSkin(a->geometry))
                         RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)AtomicRemoveAnimFromSkin, 0);
                     RpClumpDestroy((RpClump *)clump);
@@ -1368,28 +1372,28 @@ void CAnimBlendSequence::Uncompress(char* data) {
         if (!d)
             d = (char*)RwMalloc(numFrames * 0x14, 0);
         for (int i = 0; i < numFrames; i++) {
-            short* s = (short*)(frames + i * 10);
-            float* o = (float*)(d + i * 0x14);
-            o[0] = s[0] * 0.000244140625f;
-            o[1] = s[1] * 0.000244140625f;
-            o[2] = s[2] * 0.000244140625f;
-            o[3] = s[3] * 0.000244140625f;
-            o[4] = s[4] * 0.016666668f;
+            KeyFrameCompressed* s = ((KeyFrameCompressed*)frames) + i;
+            KeyFrame* o = ((KeyFrame*)d) + i;
+            o->rot.x = s->rot[0] * 0.000244140625f;
+            o->rot.y = s->rot[1] * 0.000244140625f;
+            o->rot.z = s->rot[2] * 0.000244140625f;
+            o->rot.w = s->rot[3] * 0.000244140625f;
+            o->deltaTime = s->deltaTime * 0.016666668f;
         }
     } else {
         if (!d)
             d = (char*)RwMalloc(numFrames << 5, 0);
         for (int i = 0; i < numFrames; i++) {
-            short* s = (short*)(frames + i * 0x10);
-            float* o = (float*)(d + i * 0x20);
-            o[0] = s[0] * 0.000244140625f;
-            o[1] = s[1] * 0.000244140625f;
-            o[2] = s[2] * 0.000244140625f;
-            o[3] = s[3] * 0.000244140625f;
-            o[4] = s[4] * 0.016666668f;
-            o[5] = s[5] * 0.0009765625f;
-            o[6] = s[6] * 0.0009765625f;
-            o[7] = s[7] * 0.0009765625f;
+            KeyFrameTransCompressed* s = ((KeyFrameTransCompressed*)frames) + i;
+            KeyFrameTrans* o = ((KeyFrameTrans*)d) + i;
+            o->rot.x = s->rot[0] * 0.000244140625f;
+            o->rot.y = s->rot[1] * 0.000244140625f;
+            o->rot.z = s->rot[2] * 0.000244140625f;
+            o->rot.w = s->rot[3] * 0.000244140625f;
+            o->deltaTime = s->deltaTime * 0.016666668f;
+            o->trans.x = s->trans[0] * 0.0009765625f;
+            o->trans.y = s->trans[1] * 0.0009765625f;
+            o->trans.z = s->trans[2] * 0.0009765625f;
         }
     }
     if (!(flags >> 3 & 1))
@@ -1409,33 +1413,33 @@ void CAnimBlendSequence::Compress(char* data) {
     if ((bool)(fb >> 1 & 1)) {
         if (!d)
             d = (char*)RwMalloc(numFrames << 4, 0);
-        float* s = (float*)frames;
-        short* o = (short*)d;
+        KeyFrameTrans* s = (KeyFrameTrans*)frames;
+        KeyFrameTransCompressed* o = (KeyFrameTransCompressed*)d;
         for (int i = 0; i < numFrames; i++) {
-            o[0] = (short)(int)(s[0] * 4096.0);
-            o[1] = (short)(int)(s[1] * 4096.0);
-            o[2] = (short)(int)(s[2] * 4096.0);
-            o[3] = (short)(int)(s[3] * 4096.0);
-            o[4] = (short)(int)(s[4] * 60.0 + 0.5);
-            o[5] = (short)(int)(s[5] * 1024.0);
-            o[6] = (short)(int)(s[6] * 1024.0);
-            o[7] = (short)(int)(s[7] * 1024.0);
-            s = (float*)((char*)s + 0x20);
-            o += 8;
+            o->rot[0] = (short)(int)(s->rot.x * 4096.0);
+            o->rot[1] = (short)(int)(s->rot.y * 4096.0);
+            o->rot[2] = (short)(int)(s->rot.z * 4096.0);
+            o->rot[3] = (short)(int)(s->rot.w * 4096.0);
+            o->deltaTime = (short)(int)(s->deltaTime * 60.0 + 0.5);
+            o->trans[0] = (short)(int)(s->trans.x * 1024.0);
+            o->trans[1] = (short)(int)(s->trans.y * 1024.0);
+            o->trans[2] = (short)(int)(s->trans.z * 1024.0);
+            s++;
+            o++;
         }
     } else {
         if (!d)
             d = (char*)RwMalloc(numFrames * 10, 0);
-        float* s = (float*)frames;
-        short* o = (short*)d;
+        KeyFrame* s = (KeyFrame*)frames;
+        KeyFrameCompressed* o = (KeyFrameCompressed*)d;
         for (int i = 0; i < numFrames; i++) {
-            o[0] = (short)(int)(s[0] * 4096.0);
-            o[1] = (short)(int)(s[1] * 4096.0);
-            o[2] = (short)(int)(s[2] * 4096.0);
-            o[3] = (short)(int)(s[3] * 4096.0);
-            o[4] = (short)(int)(s[4] * 60.0 + 0.5);
-            s = (float*)((char*)s + 0x14);
-            o = (short*)((char*)o + 10);
+            o->rot[0] = (short)(int)(s->rot.x * 4096.0);
+            o->rot[1] = (short)(int)(s->rot.y * 4096.0);
+            o->rot[2] = (short)(int)(s->rot.z * 4096.0);
+            o->rot[3] = (short)(int)(s->rot.w * 4096.0);
+            o->deltaTime = (short)(int)(s->deltaTime * 60.0 + 0.5);
+            s++;
+            o++;
         }
     }
     if (!(flags >> 3 & 1))
@@ -1791,7 +1795,7 @@ void CAnimBlendNode::GetCurrentTranslation(float* out, float weight) {
     out[1] = 0.0f;
     out[2] = 0.0f;
     float b = assoc->blendAmount;
-    unsigned char af = *((unsigned char*)assoc + 0x2e);
+    unsigned char af = (unsigned char)assoc->flags;
     if (!(bool)(af >> 4 & 1))
         b *= weight;
     if (!(b > 0.0f))
@@ -1830,7 +1834,7 @@ void CAnimBlendNode::GetCurrentTranslation(float* out, float weight) {
 void CAnimBlendNode::GetEndTranslation(float* out, float weight) {
     out[0] = out[1] = out[2] = 0.0f;
     float b = assoc->blendAmount;
-    unsigned char af = *((unsigned char*)assoc + 0x2e);
+    unsigned char af = (unsigned char)assoc->flags;
     if (!(bool)(af >> 4 & 1))
         b *= weight;
     if (!(b > 0.0f))
@@ -3217,12 +3221,10 @@ bool CAnimBlendNode::NextKeyFrameNoCalc() {
             frame = 0;
             looped = true;
         }
-        char* f;
         if ((bool)(seq->flags >> 1 & 1))
-            f = seq->frames + frame * 0x20;
+            timeLeft += ((KeyFrameTrans*)seq->frames)[frame].deltaTime;
         else
-            f = seq->frames + frame * 0x14;
-        timeLeft += *(float*)(f + 0x10);
+            timeLeft += ((KeyFrame*)seq->frames)[frame].deltaTime;
     }
     prevFrame = frame - 1;
     if (prevFrame < 0)

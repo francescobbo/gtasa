@@ -599,33 +599,33 @@ void CRunningScript::UpdatePC(int target) {
 }
 
 float FindGroundZFor2DCoord(float x, float y);                // 0x5829f0
-void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, void* e); // 0x48bfe0
+void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
 typedef void(__thiscall* TeleportFn_469)(void* e, CVector pos, char a); // vtable +0x38
 // ped (or the vehicle it is in) placed at pos (z <= -100: on the ground); b: the ped's base offset added;
 // a: a group led by the ped is moved along
 // 0x469e60
 void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) {
     CPed* cped = ped;
-    CVehicle* veh = (CVehicle*)((cped->m_nPedFlags & 0x100) ? (char*)cped->m_pVehicle : 0);
+    CVehicle* veh = (cped->m_nPedFlags & 0x100) ? cped->m_pVehicle : 0;
     if (pos.z <= -100.0)
         pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
     if (veh) {
         pos.z += ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase();
         CVector t = pos;
-        (*(TeleportFn_469*)(*(char**)veh + 0x38))(((char*)veh), t, 0);
+        (*(TeleportFn_469*)(*(char**)veh + 0x38))(veh, t, 0);
         CVector c = pos;
-        ClearSpaceForMissionEntity_48bfe0(&c, ((char*)veh));
+        ClearSpaceForMissionEntity_48bfe0(&c, veh);
         return;
     }
     if (b)
         pos.z += ((CEntity*)ped)->GetDistanceFromCentreOfMassToBase();
-    ClearSpaceForMissionEntity_48bfe0(&pos, ((char*)ped));
+    ClearSpaceForMissionEntity_48bfe0(&pos, ped);
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && (char)g->membership.IsLeader(ped) && a) {
         g->Teleport_613630(&pos);
         return;
     }
-    (*(TeleportFn_469*)(*(char**)ped + 0x38))(((char*)ped), pos, 0);
+    (*(TeleportFn_469*)(*(char**)ped + 0x38))(ped, pos, 0);
 }
 
 // a ped type 6 (cop) model 280..287 turned into its cop kind (0, 2, 4, 5, 7)
@@ -777,14 +777,14 @@ void CMissionCleanup::Remove(int handle, char type) {
         CPhysical* ent = (CPhysical*)(0);
         int k = handle >> 8;
         if (type == 1) {
-            if ((char)((unsigned char*)gVehiclePool->flags)[k] == (char)handle)
-                ent = (CPhysical*)(((char*)gVehiclePool->objects) + k * 0xa18);
+            if ((char)gVehiclePool->GetFlagsByte(k) == (char)handle)
+                ent = (CPhysical*)&gVehiclePool->objects[k];
         } else if (type == 2) {
-            if ((char)((unsigned char*)gPedPool->flags)[k] == (char)handle)
-                ent = (CPhysical*)(((char*)gPedPool->objects) + k * 0x7c4);
+            if ((char)gPedPool->GetFlagsByte(k) == (char)handle)
+                ent = (CPhysical*)&gPedPool->objects[k];
         } else if (type == 3) {
-            if ((char)((unsigned char*)gObjectPool->flags)[k] == (char)handle)
-                ent = (CPhysical*)(((char*)gObjectPool->objects) + k * 0x19c);
+            if ((char)gObjectPool->GetFlagsByte(k) == (char)handle)
+                ent = (CPhysical*)&gObjectPool->objects[k];
         }
         if (type && ent && (ent->m_flags & 0x40000)) {
             ent->m_flags &= ~0x40000u;
@@ -936,9 +936,9 @@ void CRunningScript::Shutdown() {
         case 5: {
             ObjectPool<CPed>* peds = gPedPool;
             int i = h >> 8;
-            if ((char)((unsigned char*)peds->flags)[i] != (char)h)
+            if ((char)peds->GetFlagsByte(i) != (char)h)
                 break;
-            CPed* p = (CPed*)(((char*)peds->objects) + i * 0x7c4);
+            CPed* p = &peds->objects[i];
             if (!p)
                 break;
             p->field_474 &= 0xff7fffff;
@@ -950,9 +950,9 @@ void CRunningScript::Shutdown() {
         case 1:
         case 4: {
             int i = h >> 8;
-            if ((char)((unsigned char*)gObjectPool->flags)[i] != (char)h)
+            if ((char)gObjectPool->GetFlagsByte(i) != (char)h)
                 break;
-            CObject* o = (CObject*)(((char*)gObjectPool->objects) + i * 0x19c);
+            CObject* o = (CObject*)&gObjectPool->objects[i];
             if (o)
                 o->m_objectFlags = (o->m_objectFlags & 0xffdfffff) | 0x100000;
             break;
@@ -1121,8 +1121,8 @@ bool __stdcall IsCarUpsideDown(CVehicle* v); // 0x468750
 bool __stdcall IsCarUpsideDownByHandle_46a650(int handle) {
     ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     int i = handle >> 8;
-    if ((char)((unsigned char*)p->flags)[i] == (char)handle)
-        return IsCarUpsideDown((CVehicle*)(((char*)p->objects) + i * 0xa18));
+    if ((char)p->GetFlagsByte(i) == (char)handle)
+        return IsCarUpsideDown(&p->objects[i]);
     else
         return IsCarUpsideDown(0);
 }

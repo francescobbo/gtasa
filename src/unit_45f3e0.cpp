@@ -47,6 +47,8 @@
 #include "BulletTrace.h"
 #include "AEAudioGameState.h"
 #include "rw_api.h"
+#include "tReplayClothesBlock.h"
+#include "tReplayPedBlock.h"
 extern int gScreenW, gScreenH;                               // 0xca3db0, 0xca3db4
 extern char g_ccef37, g_914ac4;                         // 0xccef37, 0x914ac4 (debug replay keys)
 extern float gUnderWaterness, gInterp;                     // 0xd0d07c, 0xd0d05c
@@ -285,22 +287,6 @@ extern char g_9f74ad_462;       // 0x9f74ad
 extern char g_9f7047_462;       // 0x9f7047
 extern int g_9f749c_462;        // 0x9f749c
 extern char g_914ac4;           // 0x914ac4
-// a record of type 0x13 (0x78 bytes): the ped's CClothes (0x70 bytes at +4, then two floats as shorts at +0x74/+0x76)
-struct tReplayClothesBlock {
-    char type;      // +0x0 = 0x13
-    char pad_1[3];
-    int clothes[28]; // +0x4 CClothes::field_0
-    short field_74; // +0x74 (short of CClothes::field_70)
-    short field_76; // +0x76 (short of CClothes::field_74)
-};
-// a ped record (type 3, 8 bytes; a type 0x13 clothes record follows for the players)
-struct tReplayPedBlock {
-    char type;      // +0x0 = 3
-    char poolRef;   // +0x1 index in the ped pool (g_9f7210 maps it back)
-    short modelId;  // +0x2
-    char pedType;   // +0x4 low byte of CPed::m_pedType (0 = player)
-    char pad_5[3];
-};
 // 0x460db0
 void MakeRecord13_460db0(const CClothes* src, tReplayClothesBlock* out) {
     out->type = 0x13;

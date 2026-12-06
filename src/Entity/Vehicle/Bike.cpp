@@ -280,7 +280,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     return count;
 }
 
-extern char gHandling_caca24[][0xe0];          // 0xcaca24
+extern tHandlingData gHandling_caca24[];  // 0xcaca24
 extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac (group's bike animation ID)
 int BikeClumpNodes(void* clump, void* out);    // 0x4cf4a0
 void* RwMalloc(unsigned size, int hint);       // 0x778660

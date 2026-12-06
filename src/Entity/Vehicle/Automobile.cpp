@@ -5,6 +5,8 @@
 #include "Maths.h"
 #include "Automobile.h"
 #include "rw_min.h"
+#include "RpMaterial.h"
+#include "RwD3D9Raster.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -47,6 +49,7 @@
 #include "ColSphere.h"
 #include "AudioEngine.h"
 #include "PedIntelligence.h"
+#include "Task.h"
 #include <new>
 #include "Timer.h"
 #include "Sector.h"
@@ -76,7 +79,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // (fields named only by offset; the classes' layout is unknown beyond these stores)
 #define AF(T, off) (*(T*)((char*)this + (off)))
 extern void* gCAutomobileVtbl_8bc49c[]; // 0x8bc49c
-extern char gHandling_caca24[][0xe0];   // 0xcaca24 handling records (+0xcc model flags, +0xd0 handling flags)
+extern tHandlingData gHandling_caca24[];    // 0xcaca24 handling records (+0xcc model flags, +0xd0 handling flags)
 void* GetFirstObject(void* frame);      // 0x761730
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 vehicle pool delete
 
@@ -375,13 +378,13 @@ void CAutomobile::Render() {
 // 0x6d0b50
 void CAutomobile::CustomCarPlate_BeforeRenderingStart(CAutomobile* p0) {
     // sic: p0's m_references (+0x24) is read as an RW object (the asm does the same)
-    int* a = (int*)p0->m_references;
+    RpMaterial* a = (RpMaterial*)p0->m_references;
     if (a) {
-        int* tex = (int*)*a;
-        ++tex[0x54 / 4];
+        RwTexture* tex = a->texture;
+        ++tex->refCount;
         int m = (intptr_t)this->m_pCustomCarPlate;
         g_ca8080 = (intptr_t)tex;
-        RpMaterialSetTexture((RpMaterial *)((intptr_t)a), (RwTexture *)(intptr_t)m);
+        RpMaterialSetTexture(a, (RwTexture *)(intptr_t)m);
     }
 }
 
@@ -652,7 +655,7 @@ void CAutomobile::TowTruckControl() {
         CAutomobile* v = (CAutomobile*)list[i];
         if (v == this)
             continue;
-        if (!v->GetTowHitchPos(&bar, true, this) || (*((unsigned char*)v + 0x428) & 8))
+        if (!v->GetTowHitchPos(&bar, true, this) || (v->m_vehicleFlagBytes[0] & 8))
             continue;
         CVector d;
         d.x = bar.x - hitch.x;
@@ -811,9 +814,9 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
     unsigned char hid = this->m_pHandling->m_nVehicleId;
     char driven = 0;
     // 0x6cde50 / 0x6cde70 on the handling manager: drive type not 'R' / not 'F'
-    if (front && gHandling_caca24[hid][0x74] != 'R')
+    if (front && gHandling_caca24[hid].m_transmissionData.m_nDriveType != 'R')
         driven = 1;
-    else if (!front && gHandling_caca24[hid][0x74] != 'F')
+    else if (!front && gHandling_caca24[hid].m_transmissionData.m_nDriveType != 'F')
         driven = 1;
     float bias = this->m_pHandling->m_fSuspensionBiasBetweenFrontAndRear * 2.0;
     if (!front)
@@ -829,7 +832,7 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
             float s = (float)((1.0f <= q ? 1.0f : q) * f);
             CVector force = (this->m_steerAngle * s) * m_matrix->right;
             ApplyTurnForce(points[w1], force); // sic: argument order as the original
-        } else if (!(this->m_nHandlingFlags & 0x80000) && gHandling_caca24[hid][0x74] != 'F') {
+        } else if (!(this->m_nHandlingFlags & 0x80000) && gHandling_caca24[hid].m_transmissionData.m_nDriveType != 'F') {
             traction = traction * this->m_fTireTemperature;
         }
     }
@@ -1134,16 +1137,16 @@ void CAutomobile::SetupSuspensionLines() {
         col->m_boundSphereRadius = r;
     if (m_modelIndex == 0x1b9) {
         col->m_boundSphereRadius = 2.0f;
-        for (short i = 0; i < *(short*)data; i++)
-            *(float*)((char*)data->field_8 + i * 0x14 + 0xc) = 0.3f;
+        for (short i = 0; i < data->m_nNumSpheres; i++)
+            data->m_pSpheres[i].m_radius = 0.3f;
     }
     if ((this->m_pHandling->m_nModelFlags & 0x40000000) && allocated) {
         float t = m_modelIndex == 0x23b ? 0.12f : 0.25f;
         float d = t - this->m_fFrontHeightAboveRoad;
-        for (int i = 0; i < *(short*)data; i++) {
-            char* sp = (char*)data->field_8 + i * 0x14;
-            float* sz = (float*)(sp + 8);
-            float* sr = (float*)(sp + 0xc);
+        for (int i = 0; i < data->m_nNumSpheres; i++) {
+            CColSphere* sp = &data->m_pSpheres[i];
+            float* sz = &sp->m_center.z;
+            float* sr = &sp->m_radius;
             if (!(*sz - *sr < d))
                 continue;
             if (*sr > 0.4000000059604645) {
@@ -1318,7 +1321,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(char a0) {
                     CFxPrtMult mult(0.0f, 0.0f, 0.0f, 0.4f, 1.0f, 1.0f, 0.3f);
                     float hi = 0.5f;
                     if (isSmall) {
-                        float* md = (float*)&mult;
+                        float* md = mult.m_mult;
                         if ((m_typeStatus & 0xf8) == 0x40) {
                             md[3] = 0.5f;
                             md[4] = 0.1f;
@@ -1632,7 +1635,7 @@ notBuilding:
                 }
                 CEventVehicleDamageCollision ev(a, b, 0x31);
                 CPedIntelligence* intel = a->m_driver->m_intelligence;
-                ((CEventGroup*)((char*)intel + 0x68))->Add((CEvent*)(&ev), 0);
+                intel->GetEventGroup()->Add((CEvent*)(&ev), 0);
                 ((CVehicle*)this)->ReactToVehicleDamage(a->m_driver);
             }
             if (imp > 5.0f) {
@@ -2416,7 +2419,7 @@ void CAutomobile::PreRender() {
     if (id != 0xfffe && id != 0x21b && id != 0x1b9) {
         if ((this->m_typeStatus & 0xf8) == 0x10) {
             // the wheels' col points placed under the wheel frames
-            static const int nodes[4] = {0x65c, 0x664, 0x650, 0x658};
+            static const int nodes[4] = {5, 7, 2, 4}; // indices into m_aCarNodes (the offsets 0x65c, 0x664, 0x650, 0x658)
             CMatrix m;
             m.m_attached = 0;
             m.m_ownsAttached = 0;
@@ -2424,7 +2427,7 @@ void CAutomobile::PreRender() {
                 int i = k == 3 ? 3 : k == 2 ? 1
                                  : k == 1   ? 2
                                             : 0; // order: 3, 1, 2, 0
-                m.Attach((RwMatrix*)(AF(char*, nodes[i]) + 0x10), false);
+                m.Attach(&this->m_aCarNodes[nodes[i]]->modelling, false);
                 CVector p = m.pos;
                 p.z = this->m_wheelPosition[i] * 1.5;
                 CVector w;
@@ -2723,7 +2726,7 @@ void CAutomobile::PreRender() {
         ProcessSwingingDoor(0x10, 0);
         ProcessSwingingDoor(0x11, 1);
         for (int k = 0; k < 3; k++) {
-            short node = AF(short, 0x6ac + k * 0x20);
+            short node = m_panels[k].field_0;
             if (node > -1)
                 m_panels[k].Func_6f64d0(this, this->m_aCarNodes[node], this->m_moveForce, this->m_turnForce, -1.0f, -1.0f);
         }
@@ -2881,9 +2884,9 @@ void CAutomobile::PreRender() {
             GetColModel(); // sic: unused
             CColLine* lines = col->m_pLines;
             for (int i = 0; i < 4; i++) {
-                void* fr = AF(void*, 0x648 + g_94a504[i] * 4);
+                RwFrame* fr = this->m_aCarNodes[g_94a504[i]];
                 if (fr) {
-                    m.Attach(&((RwFrame*)fr)->modelling, false);
+                    m.Attach(&fr->modelling, false);
                     float d = lines[i].start.x - m.pos.x;
                     float h = this->m_wheelPosition[i] - (lines[i].start.z - this->m_pHandling->m_fSuspensionUpperLimit);
                     m.right.z = h / d;
@@ -2930,12 +2933,14 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
         ratios[i] = this->m_fWheelsSuspensionCompression[i];
         oldRatios[i] = this->m_fWheelsSuspensionCompression[i];
     }
-    static const short doorOffs[8] = {0x618, 0x61c, 0x624, 0x628, 0x630, 0x634, 0x63c, 0x640};
+    // the float fields the original reads by offset (0x618, 0x61c, 0x624, 0x628, 0x630, 0x634, 0x63c, 0x640)
+    float* doorF[8] = {&m_doors[4].m_openAngle, &m_doors[4].m_closedAngle, &m_doors[4].m_angle, &m_doors[4].m_prevAngle,
+                       &m_doors[5].m_openAngle, &m_doors[5].m_closedAngle, &m_doors[5].m_angle, &m_doors[5].m_prevAngle};
     float doors[8], oldDoors[8];
     short m = m_modelIndex;
     if (m == 0x1b0) {
         for (int k = 0; k < 8; k++)
-            doors[k] = AF(float, doorOffs[k]);
+            doors[k] = *doorF[k];
         for (int k = 0; k < 8; k++)
             oldDoors[k] = doors[k];
     }
@@ -2997,7 +3002,7 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
         }
         if (m_modelIndex == 0x1b0) {
             for (int k = 0; k < 8; k++)
-                AF(float, doorOffs[k]) = oldDoors[k] <= doors[k] ? oldDoors[k] : doors[k];
+                *doorF[k] = oldDoors[k] <= doors[k] ? oldDoors[k] : doors[k];
         }
     }
     // the combine harvester (0x212) drops col points of surface 0x41 against objects while it does not move
@@ -3118,9 +3123,9 @@ float GetATanOfXY(float x, float y);                                            
 // 5 above / below), the matrix built from the two points; +0x48c the ground entity (tunnel flags copied)
 // 0x6ddb50
 void CAutomobile::AutomobileSetup() {
-    char* lines = *(char**)(*(char**)(GetColModel() + 0x2c) + 0x10);
-    float front = *(float*)(lines + 4);
-    float rear = -*(float*)(lines + 0x64);
+    CColLine* lines = ((CColModel*)GetColModel())->m_pColData->m_pLines;
+    float front = lines[0].start.y;
+    float rear = -lines[3].start.y;
     CMatrixLink* m = m_matrix;
     CVector fwd = m->up;
     CVector* pos = m ? &m->pos : m_placement.GetPos();
@@ -3383,8 +3388,15 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     m_panels[0].field_0 = -1;
     m_panels[2].field_0 = -1;
     m_panels[1].field_0 = -1;
-    for (int o = 0x70c; o <= 0x720; o += 4)
-        AF(int, o) = 0;
+    // m_swingingChassis (0x18 bytes at 0x70c): the original zeroes it as six dwords
+    m_swingingChassis.m_openAngle = 0.0f;
+    m_swingingChassis.m_closedAngle = 0.0f;
+    m_swingingChassis.m_dirn = 0;
+    m_swingingChassis.m_axis = 0;
+    m_swingingChassis.m_doorState = 0;
+    m_swingingChassis.m_angle = 0.0f;
+    m_swingingChassis.m_prevAngle = 0.0f;
+    m_swingingChassis.m_angVel = 0.0f;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[model];
     int handlingId = (short)mi->m_nHandlingId;
     this->m_fBurnTimer = 0.0f;
@@ -3519,8 +3531,9 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
         m_swingingChassis.m_doorState = 1;
         m_swingingChassis.m_closedAngle = -(PI / 10.0f);
     }
-    for (int o = 0x8b4; o <= 0x8c8; o += 4)
-        AF(float, o) = 0.0f;
+    // m_moveForce and m_turnForce (0x8b4..0x8cb): zeroed as six floats
+    m_moveForce.x = m_moveForce.y = m_moveForce.z = 0.0f;
+    m_turnForce.x = m_turnForce.y = m_turnForce.z = 0.0f;
     tHandlingData* hd = this->m_pHandling;
     this->m_mass = hd->m_fMass;
     this->m_turnMass = hd->m_fTurnMass;
@@ -3558,7 +3571,7 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
         this->m_wheelRotation[i] = 0.0f;
         this->m_wheelSpeed[i] = 0.0f;
         this->m_fWheelBurnoutSpeed[i] = 0.0f;
-        AF(char, 0x820 + i) = 0;
+        m_wheelSkidmarkBloodState[i] = 0;
     }
     this->m_fFrontHeightAboveRoad = 0.0f;
     this->m_wheelCountPair = 0;
@@ -3611,7 +3624,7 @@ void CAutomobile::ProcessControl() {
     int flags = 0;
     if (m_vehicleLowerFlagBytes[3] & 2)
         flags = 1;
-    char* colData = *(char**)(GetColModel() + 0x2c);
+    CColData* colData = ((CColModel*)GetColModel())->m_pColData;
     m_autoFlags &= 0xbf;
     m_vehicleLowerFlagBytes[0] &= 0xfd;
     m_doingBurnout = 0;
@@ -3854,13 +3867,13 @@ void CAutomobile::ProcessControl() {
                 pts[i] = MakeVector(cp->x - pos->x, cp->y - pos->y, cp->z - pos->z);
             } else {
                 CVector tmp;
-                if (colData[7] & 1) {
-                    float* d = (float*)(*(char**)(colData + 0x10) + i * 0x24);
+                if (colData->field_7 & 1) {
+                    float* d = (float*)((char*)colData->m_pLines + i * 0x24);
                     pts[i] = *(CVector*)d;
                     pts[i].z = pts[i].z - d[3];
                     pts[i] = *Multiply3x3_MV(&tmp, m_matrix, &pts[i]);
                 } else {
-                    CVector* p1 = (CVector*)(*(char**)(colData + 0x10) + i * 0x20 + 0x10);
+                    CVector* p1 = &colData->m_pLines[i].end;
                     pts[i] = *Multiply3x3_MV(&tmp, m_matrix, p1);
                 }
             }
@@ -3883,7 +3896,7 @@ void CAutomobile::ProcessControl() {
         if ((m_vehicleFlagBytes[3] & 0x20) && m_gasPedal > (double)0.4f && m_brakePedal < (double)0.1f &&
             fwdSpeed > 0.15f && FindPlayerVehicle(-1, false) == this &&
             gCamera.m_cams[gActiveCam].GetMode() != 0x10) {
-            if ((m_typeStatus & 0xf8) == 0 && !(*(unsigned char*)(m_pHandlingData + 0xcc) & 2)) {
+            if ((m_typeStatus & 0xf8) == 0 && !(m_pHandling->m_nModelFlags & 2)) {
                 unsigned t = m_nBusDoorTimerEnd;
                 if (t) {
                     if (t > (unsigned)(gTimeStep / 50.0 * 1000.0))
@@ -3928,7 +3941,7 @@ void CAutomobile::ProcessControl() {
             gearState = 1;
         float accel = 0.0f;
         if ((m_vehicleFlagBytes[0] & 0x10) && !(m_pHandling->m_nModelFlags & 0x6000000)) {
-            accel = ((CTransmission*)(m_pHandlingData + 0x2c))->CalcDriveAcceleration(&m_gasPedal, &m_currentGear, &m_gearChangeTime, &fwdSpeed, &m_fIntertiaValue1, &m_fIntertiaValue2, m_NumDriveWheelsOnGround, gearState);
+            accel = m_pHandling->m_transmissionData.CalcDriveAcceleration(&m_gasPedal, &m_currentGear, &m_gearChangeTime, &fwdSpeed, &m_fIntertiaValue1, &m_fIntertiaValue2, m_NumDriveWheelsOnGround, gearState);
             accel = accel / m_fVelocityFrequency;
         }
         float traction = ((m_typeStatus & 0xf8) == 0x18 ? m_fCarTraction * g_ca8084 * m_pHandling->m_fTractionMultiplier
@@ -4023,8 +4036,8 @@ void CAutomobile::ProcessControl() {
                 maxSkid = s;
         }
         if (ratio[8] <= 0.0f && (m_gasPedal > 0.5f || m_gasPedal < -0.5f) &&
-            (((i == 0 || i == 2) && gHandling_caca24[*(unsigned char*)m_pHandlingData][0x74] != 'R') ||
-             ((i == 1 || i == 3) && gHandling_caca24[*(unsigned char*)m_pHandlingData][0x74] != 'F')))
+            (((i == 0 || i == 2) && gHandling_caca24[*(unsigned char*)m_pHandlingData].m_transmissionData.m_nDriveType != 'R') ||
+             ((i == 1 || i == 3) && gHandling_caca24[*(unsigned char*)m_pHandlingData].m_transmissionData.m_nDriveType != 'F')))
             spin = spin + g_94b9dc;
         else if (*(int*)&ratio[0x65] == 1) // +0x968
             spin = spin + g_94b9d8;
@@ -4250,7 +4263,7 @@ short CAutomobile::RcbanditCheck1CarWheels(CRepeatSector* list) {
             sphere[1] = l->y;
             sphere[2] = l->z;
             sphere[3] = (float)(mi->Func_6ce0b0(1) * 0.25);
-            if (TestSphereBox(sphere, (float*)col))
+            if (TestSphereBox(sphere, &col->m_vecMin.x))
                 return 1;
         }
     }
@@ -4769,13 +4782,13 @@ void CAutomobile::SetBumperDamage(int param_2_, char param_3) {
         (((unsigned int)((CVehicleModelInfo*)gModelInfos[this->m_modelIndex])->m_pVehicleStruct->field_310 &
           1 << ((unsigned char)uVar2 & 0x1f)) != 0)) {
         if (cVar1 == '\x02') {
-            if ((*(unsigned int*)((char*)this->m_pHandlingData + 0xcc) & 0x10000000) == 0) {
+            if ((this->m_pHandling->m_nModelFlags & 0x10000000) == 0) {
                 iVar5 = 0;
                 psVar3 = &param_1->m_panels[0].field_0;
                 while (true) {
                     if (*psVar3 == -1) {
                         iVar4 = DraftCall_00853e0c();
-                        ((CPanel*)((unsigned short*)(iVar5 * 0x20 + 0x6ac + (char*)param_1)))->Func_6f6470((unsigned short)((unsigned short)uVar2), (unsigned short)(0), (float)((float)(((float)iVar4 / (float)32767.0) * (float)-0.29999999701976776 - (float)0.20000000298023224)));
+                        param_1->m_panels[iVar5].Func_6f6470((unsigned short)((unsigned short)uVar2), (unsigned short)(0), (float)((float)(((float)iVar4 / (float)32767.0) * (float)-0.29999999701976776 - (float)0.20000000298023224)));
                         return;
                     }
                     if ((int)*psVar3 == uVar2) break;
@@ -4853,21 +4866,18 @@ void CAutomobile::TellPlaneToGoToCoors(float param_2, float param_3, float param
     return;
 }
 
-void* MultiplyMatrixWithVector(float*, float*, float*); // 0x5b3320
-
 // 0x6dd8f0
 bool CAutomobile::GetTowHitchPos(CVector* param_2, bool param_3, CVehicle*) {
-    float local[3];
-    float* out = (float*)param_2;
+    CVector local;
     if (param_3 != '\0') {
-        out[0] = 0.0f;
+        param_2->x = 0.0f;
         CColModel* p = gModelInfos[this->m_modelIndex]->m_pColModel;
-        out[1] = p->m_vecMax.y - 0.5;
-        out[2] = 0.5 - this->m_fFrontHeightAboveRoad;
-        float* r = (float*)MultiplyMatrixWithVector(local, (float*)this->m_matrix, out);
-        out[0] = r[0];
-        out[1] = r[1];
-        out[2] = r[2];
+        param_2->y = p->m_vecMax.y - 0.5;
+        param_2->z = 0.5 - this->m_fFrontHeightAboveRoad;
+        CVector* r = MultiplyMatrixWithVector(&local, m_matrix, param_2);
+        param_2->x = r->x;
+        param_2->y = r->y;
+        param_2->z = r->z;
         return true;
     }
     return false;
@@ -4992,7 +5002,7 @@ double d6c_853c10(double x);                                                    
 
 // 0x6cfae0
 CVector* CAutomobile::AddMovingCollisionSpeed(CVector* a0, int a1) {
-    float* param_2 = (float*)a0;
+    float* param_2 = &a0->x;
     float* param_3 = (float*)a1;
     param_2[0] = 0.0f;
     param_2[1] = 0.0f;
@@ -5178,15 +5188,14 @@ void CAutomobile::Func_6d0bd0() {
     CVehicle* pv = FindPlayerVehicle(-1, false);
     if ((pv == this && gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == 0) || gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == this) {
         int hIdx = (unsigned char)mi->m_nHandlingId;
-        char* h = gHandling_caca24[hIdx];
-        this->m_mass = *(float*)(h + 0x04);
-        this->m_turnMass = *(float*)(h + 0x0c);
-        this->m_buoyancyConstant = *(float*)(h + 0x24);
-        float* hf = (float*)h;
-        if (0.01f < hf[4]) {
-            this->m_airResistance = (float)(hf[4] * 0.5 / 1000.0);
+        tHandlingData* h = &gHandling_caca24[hIdx];
+        this->m_mass = h->m_fMass;
+        this->m_turnMass = h->m_fTurnMass;
+        this->m_buoyancyConstant = h->m_fBuoyancyConstant;
+        if (0.01f < h->m_fDragMult) {
+            this->m_airResistance = (float)(h->m_fDragMult * 0.5 / 1000.0);
         } else {
-            this->m_airResistance = hf[4];
+            this->m_airResistance = h->m_fDragMult;
         }
     }
 }
@@ -5473,7 +5482,7 @@ void CAutomobile::Vfunc69() {
     if (0.3f <= m_matrix->at.z &&(this->m_vehicleFlagBytes[3] & 0x40) == 0) {
         int col = (intptr_t)GetColModel();
         int colData = *(int*)(col + 0x2c); // sic: the typed form (m_pLines[off / 0x20]) scores 19% vs 26%
-        float* cp = (float*)m_wheelColPoint;
+        float* cp = &m_wheelColPoint[0].point.x;
         float* ratio = m_fWheelsSuspensionCompression;
         for (int off = 0; off < 0x80; off += 0x20, ratio += 1, cp += 11) {
             CVector start, end, t1, t2;
@@ -5551,7 +5560,7 @@ void CAutomobile::ProcessHarvester() {
                             unsigned int flags = obj->m_flags;
                             if ((char)flags < 0 && (flags & 0x200) == 0) {
                                 float* opos = (intptr_t)obj->m_matrix ? &obj->m_matrix->pos.x : &obj->m_placement.x;
-                                float* mypos = (float*)GetPosition();
+                                float* mypos = &GetPosition()->x;
                                 CVector diff;
                                 diff.x = opos[0] - mypos[0];
                                 diff.y = opos[1] - mypos[1];
@@ -5579,7 +5588,7 @@ void CAutomobile::ProcessHarvester() {
                     int* ped = (int*)(pool[0] + i * 0x7c4);
                     if (ped != 0 && !((CPed*)ped)->IsPlayer()) {
                         float* ppos = ped[5] ? (float*)(ped[5] + 0x30) : (float*)(ped + 1);
-                        float* mypos = (float*)GetPosition();
+                        float* mypos = &GetPosition()->x;
                         float dx = ppos[0] - mypos[0];
                         float dy = ppos[1] - mypos[1];
                         float dz = ppos[2] - mypos[2];
@@ -5752,9 +5761,8 @@ void CAutomobile::ProcessControlInputs(int a0) {
     short brake = CPad::GetPad(padIdx)->GetBrake();
     float gas = (float)((int)accel - (int)brake) / (float)255.0;
     if (gas == 0.0f && driver != 0 && tm->GetSimplestActiveTask() != 0) {
-        int* task = (int*)tm->GetSimplestActiveTask();
-        typedef int(__thiscall * GetTypeFn)(void*);
-        int tid = (*(GetTypeFn*)(*task + 0x10))(task);
+        CTask* task = tm->GetSimplestActiveTask();
+        int tid = task->GetTaskType();
         if (tid == 0x3fe && gCamera.m_cams[0].GetMode() == 0x37) {
             CPad* padRaw = CPad::GetPad(padIdx);
             gas = (float)((int)*(short*)((char*)(char*)padRaw + 0xe) - (int)*(short*)((char*)(char*)padRaw + 10)) / (float)255.0;
@@ -5873,7 +5881,7 @@ void CAutomobile::Func_6dc760(CRepeatSector* a0) {
         if (v->m_ScanCode == gScanCode) continue;
         v->m_ScanCode = gScanCode;
         float* vpos = v->m_matrix ? &v->m_matrix->pos.x : &v->m_placement.x;
-        float* mypos = (float*)GetPosition();
+        float* mypos = &GetPosition()->x;
         if ((float)fabs(mypos[0] - vpos[0]) >= 10.0) continue;
         if ((float)fabs(mypos[1] - vpos[1]) >= 10.0) continue;
         if (v->m_nVehicleType == 0) {
@@ -5912,7 +5920,7 @@ void CAutomobile::Func_6dc760(CRepeatSector* a0) {
                 }
                 CVector wpos;
                 MultiplyMatrixWithVector(&wpos, car->m_matrix, &woff);
-                float* p = (float*)GetPosition();
+                float* p = &GetPosition()->x;
                 if ((float)fabs(wpos.z - p[2]) < (float)2.0) {
                     float dx = wpos.x - p[0];
                     float dy = wpos.y - p[1];
@@ -5953,7 +5961,7 @@ void CAutomobile::Func_6dc760(CRepeatSector* a0) {
                 woff.y = (w == 0 ? colBox->m_vecMax.y : colBox->m_vecMin.y) * (float)0.800000011920929;
                 CVector wpos;
                 MultiplyMatrixWithVector(&wpos, bike->m_matrix, &woff);
-                float* p = (float*)GetPosition();
+                float* p = &GetPosition()->x;
                 if ((float)fabs(wpos.z - p[2]) < (float)2.0) {
                     float dx = wpos.x - p[0];
                     float dy = wpos.y - p[1];
@@ -6097,7 +6105,7 @@ void CAutomobile::TankControl() {
             muzzle.x = ltm->pos.x;
             muzzle.y = ltm->pos.y;
             muzzle.z = ltm->pos.z;
-            float* mypos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
+            float* mypos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
             CVector rel;
             rel.x = muzzle.x - mypos[0];
             rel.y = muzzle.y - mypos[1];
@@ -6108,7 +6116,7 @@ void CAutomobile::TankControl() {
             muzzle.y += gTimeStep * spd.y;
             muzzle.z += gTimeStep * spd.z;
         }
-        float* mypos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
+        float* mypos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
         CVector rel;
         rel.x = muzzle.x - mypos[0];
         rel.y = muzzle.y - mypos[1];
@@ -6166,7 +6174,7 @@ void CAutomobile::BlowUpCarsInPath() {
 
 // 0x6dd960
 bool CAutomobile::GetTowBarPos(CVector* a0, bool param_3, CVehicle* a2) {
-    float* param_2 = (float*)a0;
+    float* param_2 = &a0->x;
     CVehicle* param_4 = a2;
     short model = this->m_modelIndex;
     float fZ = 0.0f;
@@ -6181,7 +6189,7 @@ bool CAutomobile::GetTowBarPos(CVector* a0, bool param_3, CVehicle* a2) {
             return false;
         }
         param_2[0] = 0.0f;
-        param_2[1] = *(float*)(((int)(intptr_t)gModelInfos[this->m_modelIndex]->m_pColModel) + 4) + yOff;
+        param_2[1] = gModelInfos[this->m_modelIndex]->m_pColModel->m_vecMin.y + yOff;
         fZ = (float)0.5 + (1.0f - (float)this->m_wMiscComponentAngle / (float)g_94a3f4) * (float)0.5;
     } else {
         bool special = false;
@@ -6203,7 +6211,7 @@ bool CAutomobile::GetTowBarPos(CVector* a0, bool param_3, CVehicle* a2) {
         if (param_3 == 0) return false;
         param_2[0] = 0.0f;
         fZ = (float)0.5;
-        param_2[1] = *(float*)(((int)(intptr_t)gModelInfos[this->m_modelIndex]->m_pColModel) + 4) - fZ;
+        param_2[1] = gModelInfos[this->m_modelIndex]->m_pColModel->m_vecMin.y - fZ;
     }
     param_2[2] = fZ - this->m_fFrontHeightAboveRoad;
     CVector out;
@@ -6260,14 +6268,14 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
         return;
     }
     float waterZ = d6c_8a2478;
-    float* pos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
+    float* pos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
     CColPoint colPt;
     CEntity* hitEnt = 0;
     ProcessVerticalLine((CVector*)pos, d6c_8a2478, &colPt, &hitEnt, 1, 0, 0, 0, 0, 0, 0);
     float groundZ = colPt.point.z;
     char isSand = d6c_576e90(colPt.surfaceB);
     bool overWater = false;
-    pos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
+    pos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
     if (GetWaterLevel(pos[0], pos[1], pos[2], &waterZ, 0, 0) != 0 && groundZ < waterZ) {
         groundZ = waterZ;
         overWater = true;
@@ -6275,8 +6283,8 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
     short model = this->m_modelIndex;
     float maxH = (model == 0x1f5 || model == 0x1d1) ? d6c_8a1d44 : d6c_8a3120;
     maxH *= param_3;
-    float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : (float*)gCamera.m_placement.GetPos();
-    pos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
+    float* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.x;
+    pos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
     float dx = pos[0] - camPos[0];
     float dy = pos[1] - camPos[1];
     float dz = pos[2] - camPos[2];
@@ -6309,7 +6317,7 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
     }
     CFxSystem* fx = ((CFxSystem*)this->m_pDustParticle);
     if (fx == 0) return;
-    pos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
+    pos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
     float intensity = ((maxH - (pos[2] - groundZ)) / maxH) * param_2;
     intensity *= intensity;
     float cur = this->m_heliDustFxTimeConst;
@@ -6461,14 +6469,14 @@ void CAutomobile::BlowUpCar(int a0, int a1) {
         SetDoorDamage(4, 0);
         SetDoorDamage(5, 0);
         SpawnFlyingComponent(5, 1);
-        int atomic = 0;
+        RwObject* atomic = 0;
         RwFrameForAllObjects(this->m_aCarNodes[5], (RwObjectCallBack)FindRenderableComponentAtomic, &atomic);
-        if (atomic != 0) *(unsigned char*)(atomic + 2) = 0;
+        if (atomic != 0) atomic->flags = 0;
     }
     this->m_bombFlags &= 0xf8;
     this->m_fHealth = 0.0f;
     this->m_wBombTimer = 0;
-    float* pos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
+    float* pos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
     gCamera.CamShake(0.4f, pos[0], pos[1], pos[2]);
     Func_70bd20();
     KillPedsGettingInVehicle();
@@ -6539,17 +6547,17 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
         if ((char)param_3 == 0) {
             SpawnFlyingComponent(5, 1);
         }
-        int atomic = 0;
+        RwObject* atomic = 0;
         if (param_4 == 0) {
             RwFrameForAllObjects(this->m_aCarNodes[5], (RwObjectCallBack)FindRenderableComponentAtomic, &atomic);
-            if (atomic != 0) *(unsigned char*)(atomic + 2) = 0;
+            if (atomic != 0) atomic->flags = 0;
         }
     }
     this->m_bombFlags &= 0xf8;
     this->m_fHealth = 0.0f;
     this->m_wBombTimer = 0;
     if (param_2 == 0) {
-        float* pos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
+        float* pos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
         gCamera.CamShake(d6c_8bc364, pos[0], pos[1], pos[2]);
     }
     Func_70bd20();
@@ -6569,7 +6577,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
     if (param_4 == 0) {
         CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)this, 0);
         gFireManager.StartFire((CPhysical*)this, 0, g_8a38d4, 1, 7000, 0);
-        float* pos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
+        float* pos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
         AddExplosion((intptr_t)this, 0, 1, pos[0], pos[1], pos[2], 0, a3, g_8a1dc8, 0);
     }
 }
@@ -6577,10 +6585,10 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
 // 0x6e28b0
 void CAutomobile::Func_6e28b0() {
     // every intermediate is stored as float, the divide/add constants are double
-    float tx0 = (float)((m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement)[0] - 2.0);
-    float tx1 = (float)((m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement)[0] + 2.0);
-    float ty0 = (float)((m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement)[1] - 2.0);
-    float ty1 = (float)(2.0 + (m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement)[1]);
+    float tx0 = (float)((m_matrix ? &m_matrix->pos.x : &m_placement.x)[0] - 2.0);
+    float tx1 = (float)((m_matrix ? &m_matrix->pos.x : &m_placement.x)[0] + 2.0);
+    float ty0 = (float)((m_matrix ? &m_matrix->pos.x : &m_placement.x)[1] - 2.0);
+    float ty1 = (float)(2.0 + (m_matrix ? &m_matrix->pos.x : &m_placement.x)[1]);
     int x0 = (int)(float)d6c_853c10((double)(float)((double)tx0 / 50.0 + 60.0));
     int y0 = (int)(float)d6c_853c10((double)(float)((double)ty0 / 50.0 + 60.0));
     int x1 = (int)(float)d6c_853c10((double)(float)((double)tx1 / 50.0 + 60.0));
@@ -6636,8 +6644,7 @@ bool CAutomobile::SetTowLink(CAutomobile* a0, int a1) {
     if (towed->m_matrix == 0) {
         heading = towed->m_placement.heading;
     } else {
-        float* m = (float*)towed->m_matrix;
-        heading = (float)atan2((double)-m[4], (double)m[5]);
+        heading = (float)atan2((double)-towed->m_matrix->up.x, (double)towed->m_matrix->up.y);
     }
     if (!m_matrix) {
         this->m_placement.heading = heading;
@@ -6649,7 +6656,7 @@ bool CAutomobile::SetTowLink(CAutomobile* a0, int a1) {
     pt2.x = pt2.y = pt2.z = 0.0f;
     if (GetTowHitchPos(&pt1, true, this)) {
         if (towed->GetTowBarPos(&pt2, true, this)) { // vtable slot 60 (+0xf0)
-            float* mypos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
+            float* mypos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
             CVector newPos;
             newPos.x = pt2.x - (pt1.x - mypos[0]);
             newPos.y = pt2.y - (pt1.y - mypos[1]);

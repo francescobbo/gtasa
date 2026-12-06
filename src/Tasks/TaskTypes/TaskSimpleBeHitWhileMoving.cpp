@@ -172,7 +172,7 @@ bool CTaskSimpleBeHitWhileMoving::MakeAbortable(CPed* param_2, int param_3, CEve
         if (this->field_14 != 0) {
             puVar1 = &this->field_14->flags;
             *puVar1 = *puVar1 | 4;
-            *(unsigned int*)&this->field_14->blendDelta = -4.0f;
+            this->field_14->blendDelta = -4.0f;
         }
         return 0;
     }

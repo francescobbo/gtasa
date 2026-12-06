@@ -338,9 +338,9 @@ points:
     }
     if (((e->m_typeStatus & 7) == 1 || (e->m_flags & 4) || (e->m_flags & 0x40000)) && ((m_nPedFlags >> 1) & 1) && n > 0) {
         for (int i = 0; i < n; i++) {
-            char* cp = (char*)cps + i * 0x2c;
-            CVector v = *(CVector*)(cp + 0x10);
-            if (v.z < -0.99 && cp[0x21] == 2 && IsPlayer()) {
+            CColPoint* cp = &cps[i];
+            CVector v = cp->normal;
+            if (v.z < -0.99 && cp->field_21 == 2 && IsPlayer()) {
                 float sp = sqrtf(m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[1] * m_moveSpeed[1]);
                 float d = sp < 0.001f ? 0.001f : sp;
                 v.x = -m_moveSpeed[0] / d;
@@ -355,23 +355,23 @@ points:
                 }
             }
             v.Normalise();
-            *(CVector*)(cp + 0x10) = v;
-            if (gSurfaceInfos_5fe.Func_576f10((unsigned char)cp[0x23]))
+            cp->normal = v;
+            if (gSurfaceInfos_5fe.Func_576f10(cp->surfaceB))
                 field_470 |= 0x20;
         }
     }
     if (slide.z < 1.0f) {
-        char* cp = (char*)cps + n * 0x2c;
-        CVector* nv = (CVector*)(cp + 0x10);
+        CColPoint* cp = &cps[n];
+        CVector* nv = &cp->normal;
         nv->x = slide.x;
         nv->y = slide.y;
         nv->z = 0.0f;
         nv->Normalise();
         CVector o = {(float)(nv->x * 0.35), (float)(nv->y * 0.35), (float)(0.35 * nv->z)};
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-        ((float*)cp)[0] = p->x - o.x;
-        ((float*)cp)[1] = p->y - o.y;
-        ((float*)cp)[2] = p->z - o.z;
+        cp->point.x = p->x - o.x;
+        cp->point.y = p->y - o.y;
+        cp->point.z = p->z - o.z;
         field_470 |= 0x20;
         n++;
     }
@@ -1045,7 +1045,7 @@ void CPed::Vfunc23() {
     int group = m_animGroup;
     field_538 = ms;
     if (ms == 4 || ms == 6 || ms == 7) {
-        for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)FirstAssocWithFlag(m_rwObject, 0x10); a; a = (CAnimBlendAssociation*)NextAssocWithFlag(((char*)a), 0x10)) {
+        for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)FirstAssocWithFlag(m_rwObject, 0x10); a; a = (CAnimBlendAssociation*)NextAssocWithFlag(a, 0x10)) {
             unsigned short fl = a->flags;
             if (!((fl >> 3) & 1) && !((fl >> 10) & 1)) {
                 a->blendDelta = -2.0f;
@@ -1360,11 +1360,11 @@ CEventGroup* GetEventGlobalGroup();  // 0x4b31c0
 // 0x601ba0
 void CPed::ProcessFootsteps() {
     CAEPedAudioEntity* au = &m_audio;
-    char* a = (char*)GetAnimHierarchy(m_rwObject);
+    CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(m_rwObject);
     float sumWalk = 0.0f, sumOther = 0.0f;
-    char* walk = 0;
+    CAnimBlendAssociation* walk = 0;
     char idleId = 0;
-    int id0 = *(short*)(a + 0x2c);
+    int id0 = a->animId;
     if (id0 == 0 || id0 == 1 || id0 == 2)
         idleId = 1;
     bool fat = m_pedStats == (char*)(gPedStats_c98f84 + 0x820 / 0x34); // 0x820 = 40 * 0x34
@@ -1375,18 +1375,18 @@ void CPed::ProcessFootsteps() {
     if (!(m_nPedFlags & 1))
         return;
     do {
-        unsigned short fl = *(unsigned short*)(a + 0x2e);
+        unsigned short fl = a->flags;
         if ((fl >> 8) & 1) {
             walk = a;
-            sumWalk = *(float*)(a + 0x18) + sumWalk;
-        } else if (!((fl >> 10) & 1) && *(short*)(a + 0x2c) != 0xdf && (((unsigned char)fl >> 4) & 1 || !(m_nPedFlags & 0x4000000)))
-            sumOther = *(float*)(a + 0x18) + sumOther;
-        a = (char*)GetNextAnim(a);
+            sumWalk = a->blendAmount + sumWalk;
+        } else if (!((fl >> 10) & 1) && a->animId != 0xdf && (((unsigned char)fl >> 4) & 1 || !(m_nPedFlags & 0x4000000)))
+            sumOther = a->blendAmount + sumOther;
+        a = (CAnimBlendAssociation*)GetNextAnim(a);
     } while (a);
     if (!walk || !(0.5f < sumWalk) || !(1.0f > sumOther))
         goto land;
     {
-        float len = *(float*)(*(char**)(walk + 0x14) + 0x10);
+        float len = walk->hier->totalTime;
         float t1 = (float)(len * 0.0666666701436);
         float t2 = (float)(len * 0.5 + t1);
         unsigned crouch = (m_nPedFlags >> 26) & 1;
@@ -1394,9 +1394,9 @@ void CPed::ProcessFootsteps() {
             t1 = (float)(t1 + 0.2000000029802);
             t2 = (float)(0.2000000029802 + t2);
         }
-        float cur = *(float*)(walk + 0x20), step = *(float*)(walk + 0x28);
+        float cur = walk->currentTime, step = walk->timeStep;
         if (fat) {
-            float thr = *(short*)(walk + 0x2c) == 0 ? 0.53333336f : 0.33333334f;
+            float thr = walk->animId == 0 ? 0.53333336f : 0.33333334f;
             float k;
             switch (gSurfaceInfos_5f7c.GetAdhesionGroup(this->m_nContactSurface)) {
                 case 3:
@@ -1431,7 +1431,7 @@ void CPed::ProcessFootsteps() {
             else
                 goto land;
             if (this->m_audio.m_bCanAddEvent) {
-                float v = *(short*)(walk + 0x2c) == 0 ? 0.75f : 1.0f;
+                float v = walk->animId == 0 ? 0.75f : 1.0f;
                 float r = (float)log10(v);
                 r = (float)(r * 20.0);
                 au->Func_4ed9e0(ev, r, v, 0, 0, 0, 0);
@@ -1827,9 +1827,9 @@ void CPed::DoPreRender() {
                 }
                 if (task2bd) {
                     bl = 0;
-                    char* v = *(char**)((char*)t2bd + 0xc);
+                    CVehicle* v = ((CTaskComplexEnterCar*)t2bd)->m_Car; // task 0x2bd (CTaskComplexEnterCarAsDriver) has its car at +0xc
                     if (v) {
-                        int k = *(int*)(v + 0x594);
+                        int k = v->m_nVehicleSubType;
                         if (k == 10 || k == 9 || k == 2)
                             bl = 1;
                     }
@@ -1943,11 +1943,10 @@ void CPed::DoPreRender() {
         int i = RpHAnimIDGetIndex(h, 5);
         float* bm = (float*)(RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
         CVector bp = {bm[12], bm[13], bm[14]};
-        float* m = (float*)m_matrix;
         CVector dir;
-        dir.y = (float)(m[9] * 0.6000000238418579);
-        dir.z = (float)(m[10] * 0.6000000238418579);
-        dir.x = (float)(0.6000000238418579 * m[8]);
+        dir.y = (float)(m_matrix->at.y * 0.6000000238418579);
+        dir.z = (float)(m_matrix->at.z * 0.6000000238418579);
+        dir.x = (float)(0.6000000238418579 * m_matrix->at.x);
         gFx.AddBlood(&bp, &dir, 0x10, m_fContactSurfaceBrightness);
     }
     if (0.30000001192092896 < g_d0d074 && gF_bfc5a0_6029 > 15.0 && !(this->m_nPedFlags & 0x100) && !gCurrArea && Pos_6029(this)->z < 900.0 && !WheelEffectsInterior()) {
@@ -1962,19 +1961,19 @@ void CPed::DoPreRender() {
             CVector sp = *FindPlayerSpeed(-1);
             if (fabs(sp.x) > 0.05000000074505806 || fabs(sp.y) > 0.05000000074505806 || m_pedState == 0x2a || m_pedState == 0x36 || m_pedState == 0x37 || m_pedState == 0x10 || m_pedState == 0x11 || !this->Func_60bfd0(0.3f) || GetAssociation(m_rwObject, 10))
                 still = false;
-            short* cd = (short*)col->m_pColData;
-            if (still && *cd > 0) {
-                int n = *cd;
+            CColData* cd = col->m_pColData;
+            if (still && (short)cd->m_nNumSpheres > 0) {
+                int n = (short)cd->m_nNumSpheres;
                 for (int k = 0; k < n; k++) {
-                    char* sph = *(char**)(cd + 4) + k * 0x14;
-                    unsigned char piece = (unsigned char)sph[0x11];
+                    CColSphere* sph = &cd->m_pSpheres[k];
+                    unsigned char piece = sph->m_Surface.m_nPiece;
                     if (piece < 5 || (piece > 6 && piece != 9))
                         continue;
                     CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.35f, 0.01f, 0.0f, 0.03f);
-                    CVector pp = {*(float*)sph, *(float*)(sph + 4), *(float*)(sph + 8)};
+                    CVector pp = sph->m_center;
                     pp.x = RandomFloat(-0.08f, 0.08f) + pp.x;
                     pp.y = RandomFloat(-0.08f, 0.08f) + pp.y;
-                    pp.z = (float)(*(float*)(sph + 0xc) * 0.75 + pp.z);
+                    pp.z = (float)(sph->m_radius * 0.75 + pp.z);
                     CVector vel = {(float)(sp.x * 50.0), (float)(sp.y * 50.0), (float)(50.0 * sp.z)};
                     gFx.prt_splash->AddParticle(&pp, &vel, 0.0f, (&mult), -1.0f, 1.2f, 0.6f, 0);
                 }
@@ -2058,20 +2057,19 @@ void CPed::Render() {
         if ((this->field_504) > 0 || (this->field_508) > 0)
             ResetGunFlashAlpha();
     }
-    char* att = (char*)this->m_pGogglesObject;
+    RwObject* att = (RwObject*)this->m_pGogglesObject;
     if (att) {
         void* h = GetAnimHierarchyFromSkinClump(this->m_rwObject);
         int i = RpHAnimIDGetIndex(h, 5);
         char* mats = RpHAnimHierarchyGetMatrixArray(h) + i * 0x40;
-        char* frame = *(char**)(att + 4);
-        for (int k = 0; k < 0x10; k++)
-            ((int*)(frame + 0x10))[k] = ((int*)mats)[k];
+        RwFrame* frame = att->parent;
+        frame->modelling = *(RwMatrix*)mats; // the 16 words of the bone's matrix (0x40 bytes), as before
         CVector v;
         v.x = 0.0f;
         v.y = 0.084f;
         v.z = 0.0f;
         RwV3dTransformPoints(&v, &v, 1, mats);
-        *(CVector*)(frame + 0x40) = v;
+        frame->modelling.pos = v;
         RwFrameUpdateObjects(frame);
         RpClumpRender(this->m_pGogglesObject);
     }
@@ -2198,7 +2196,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
     if (weapon != 0) {
         GiveWeapon(weapon, 30000, 1);
     }
-    ((char*)m_playerData)[0x20] = (char)weapon;
+    m_playerData->m_nChosenWeapon = (unsigned char)weapon;
     ((CPlayerPed*)this)->Func_628270(weapon);
     short camMode;
     if (weapon == 0x2b) {
@@ -2360,7 +2358,7 @@ CPed::~CPed() {
     }
     WorldRemove(this);
     int idx = gPedPool->GetIndex(this);
-    ClearBlip(2, (idx << 8) + ((unsigned char*)gPedPool->flags)[idx]);
+    ClearBlip(2, (idx << 8) + (gPedPool->flags[idx].id | (gPedPool->flags[idx].free << 7))); // the flag byte: id (7 bits) and free (bit 7)
     ClearConversationsForPed(this);
     if (m_pVehicle)
         ((CEntity*)m_pVehicle)->CleanUpOldReference((CEntity**)&m_pVehicle);
@@ -2497,8 +2495,8 @@ void CPed::ProcessControl() {
     if (!(m_nPedFlags & 1))
         field_470 &= ~0x200000u;
     if (m_createdBy == 2 && (CPed*)FindPlayerPed(-1) != this) {
-        char* pd = (*(char **)&(FindPlayerPed(-1))->m_playerData);
-        if (gPedGroups[*(int*)(((char*)pd + 0x38))].membership.IsMember(this))
+        CPlayerPedData* pd = (FindPlayerPed(-1))->m_playerData;
+        if (gPedGroups[pd->m_nPlayerGroup].membership.IsMember(this))
             field_478 &= ~0x100u;
     }
     ProcessBuoyancy();
@@ -2506,13 +2504,13 @@ void CPed::ProcessControl() {
         CPlayerPedData* pd = m_playerData;
         if ((m_physicalFlags & 0x100) && pd->m_nWaterCoverPerc > 0x32) {
             if ((char)pd->m_nWetness < 0x64)
-                ((char*)pd)[0x8c]++;
+                pd->m_nWetness++;
         } else if ((char)pd->m_nWetness > 0)
-            ((char*)pd)[0x8c]--;
+            pd->m_nWetness--;
     }
     if ((m_nPedFlags & 1) && !bForceProcessControl && m_standingOnEntity) {
         CEntity* on = m_standingOnEntity;
-        if (((on->m_flags >> 5) & 1) || (((char)on->m_typeStatus & 7) == 2 && *(int*)((char*)on + 0x594) == 6)) {
+        if (((on->m_flags >> 5) & 1) || (((char)on->m_typeStatus & 7) == 2 && ((CVehicle*)on)->m_nVehicleSubType == 6)) {
             m_flags |= 0x40;
             return;
         }
@@ -2630,8 +2628,8 @@ bool IsEntityPointerValid(CEntity* entity); // 0x542c00
 
 // 0x604f30
 bool IsPedPointerValid(CPed* ped) {
-    int index = ((char*)ped - ((char*)gPedPool->objects)) / 0x7c4;
-    if (index < 0 || index >= gPedPool->size || ((unsigned char*)gPedPool->flags)[index] & 0x80)
+    int index = ped - gPedPool->objects; // the slot number (0x7c4 bytes each)
+    if (index < 0 || index >= gPedPool->size || gPedPool->flags[index].free)
         return false;
     if (ped->m_nPedFlags & 0x100) {
         CEntity* vehicle = (CEntity*)ped->m_pVehicle;

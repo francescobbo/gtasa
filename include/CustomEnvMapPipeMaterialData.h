@@ -27,7 +27,7 @@ public:
             signed char transScaleY;    // +0x3
             unsigned char shininess;    // +0x4
             char pad_5;
-            unsigned short renderFrameCount; // +0x6 (ctor 0x5f4760 stores a word there)
+            short renderFrameCount;          // +0x6 (ctor 0x5f4760 stores a word there; read signed, compared with the frame counter, 0x5f40a0)
             struct RwTexture* Texture;       // +0x8 (ctor 0x5f4760 zeroes it; 0x5f5d90 / 0x5f29a0 store a texture, set its +0x50 filter)
         };
         int dword[3];

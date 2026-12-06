@@ -429,7 +429,6 @@ extern float gBikeKnockOffMission_8bc6a8;    // 0x8bc6a8
 // 0x6e4170
 bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* source,
                      CVector* point, CVector* direction) {
-    char* b = (char*)bike;
     CPed* driver = bike->m_driver;
     float damage = (float)(impulse * 800.0 / bike->m_mass);
     if (!(bike->m_typeStatus & 0xf8)) {
@@ -544,7 +543,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
                     &bike->m_vecLastCollisionPosn, &bike->m_vecLastCollisionImpactVelocity);
     hit = m_collisionEntity;
     if (hit && (hit->m_typeStatus & 7) == 2) {
-        ((char*)bike)[0x508] = 0x31;
+        bike->m_nLastWeaponDamageType = 0x31;
         this->m_pLastDamageEntity = hit;
         hit->RegisterReference(&bike->m_pLastDamageEntity);
     }
@@ -555,7 +554,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
     float& health = this->m_fHealth;
     if (impulse > 25.0f && status != 5) {
         CVehicle* playerVehicle = FindPlayerVehicle(-1, false);
-        if ((((char*)bike)[0x428] & 1) && playerVehicle && hit == playerVehicle && status != 4 &&
+        if ((bike->m_vehicleFlagBytes[0] & 1) && playerVehicle && hit == playerVehicle && status != 4 &&
             ((CVector*)m_moveSpeed)->Magnitude() <= ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() &&
             ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() > (double)0.1f)
             FindPlayerPed(-1)->RaiseWantedLevel(1);
@@ -564,7 +563,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
         if (damage > 0.0f) {
             CPed* driver = this->m_driver;
             if (damage > 20.0f && driver && hit && (hit->m_typeStatus & 7) == 2 &&
-                (playerVehicle != this || ((char*)hit)[0x4a4] != 2) && ((CVehicle*)hit)->m_driver) // hit is a vehicle (type 2)
+                (playerVehicle != this || ((CVehicle*)hit)->m_nCreatedBy != 2) && ((CVehicle*)hit)->m_driver) // hit is a vehicle (type 2)
                 driver->Say(0x42, 0, 1.0f, 0, 0, 0);
             float oldHealth = health;
             if (playerVehicle == this)
@@ -642,7 +641,7 @@ void CBike::DoBurstAndSoftGroundRatios() {
             }
         } else if ((ratio[first] < 1.0f && contactSurface[first * 0x2c] == 0xb2) ||
                    (ratio[second] < 1.0f && contactSurface[second * 0x2c] == 0xb2)) {
-            float circumferenceScale = (float)(1.5 / (*(const float*)((const char*)model + 0x40 + wheel * 4) * 0.5));
+            float circumferenceScale = (float)(1.5 / ((&((CVehicleModelInfo*)model)->m_fWheelSizeFront)[wheel] * 0.5));
             if (speed > gRiderSteerLimit)
                 circumferenceScale = (float)(speed / (double)0.3f * circumferenceScale);
             float phase = spinAngle[wheel] / circumferenceScale;
@@ -2112,18 +2111,20 @@ extern CVector gBikeGripBone_94a5b4;              // 0x94a5b4 (in bone 0x18's sp
 // two thirds, 0x16 and, for the player, 0x12d one third; +0x7b4 left, mirrored grip: 0x22..0x24, 0x21 3/4,
 // 0x20 and 0x12e 0.4); the grip from the model info (+0x5c, +0x78) or the per-model defaults
 static void MoveBone_6e6(void* hier, int id, const CVector& delta, float scale) {
-    float* pos = (float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, id) * 0x40 + 0x30);
-    pos[0] = delta.x * scale + pos[0];
-    pos[1] = pos[1] + delta.y * scale;
-    pos[2] = pos[2] + delta.z * scale;
+    RwMatrix* mat = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, id);
+    CVector& pos = mat->pos;
+    pos.x = delta.x * scale + pos.x;
+    pos.y = pos.y + delta.y * scale;
+    pos.z = pos.z + delta.z * scale;
 }
 
 static void MoveArm_6e6(void* hier, CMatrix* handlebar, CVector grip, const int* bones, double upper, double shoulder,
                         int playerBone, bool player) {
     CVector target;
     target = *MultiplyMatrixWithVector(&target, handlebar, &grip);
-    float* hand = (float*)(((char*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)) + RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, bones[0]) * 0x40 + 0x30);
-    CVector delta = {target.x - hand[0], target.y - hand[1], target.z - hand[2]};
+    RwMatrix* handMat = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, bones[0]);
+    CVector& hand = handMat->pos;
+    CVector delta = {target.x - hand.x, target.y - hand.y, target.z - hand.z};
     MoveBone_6e6(hier, bones[0], delta, 1.0f);
     MoveBone_6e6(hier, bones[1], delta, 1.0f);
     MoveBone_6e6(hier, bones[2], delta, 1.0f);
@@ -2160,9 +2161,9 @@ void CBike::Func_6e6780(CPed* ped) {
                 grip = gBikeGripRight_94a584;
         } else {
             int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, 0x18);
-            char* matrices = (char *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier));
+            RwMatrix* matrices = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier);
             CVector local = gBikeGripBone_94a5b4;
-            CMatrix hand((RwMatrix*)(matrices + bone * 0x40), false);
+            CMatrix hand(matrices + bone, false);
             CVector out;
             local = *Multiply3x3_MV(&out, &hand, &local);
             local = *Multiply3x3_VM(&out, &local, &handlebar);

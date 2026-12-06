@@ -112,7 +112,7 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
     if (this->m_modelIndex != 0x21b) {
         p[0x10] |= 0x1000000;
     }
-    ((unsigned char*)b)[0x42c] |= 0x40;
+    b->m_vehicleLowerFlagBytes[0] |= 0x40;
     b->m_vehicleFlagBytes[1] |= 4;
     this->m_nExtendedRemovalRange = 0xff;
 
@@ -185,7 +185,7 @@ LAB_6fdd77:
     if (this->m_modelIndex == 0x208) {
         *(unsigned short*)&p[0x21b] = g_94b3f0;
     }
-    ((unsigned char*)b)[0xa00] = 0;
+    b->field_a00 = 0;
 }
 
 // 0x6fde30
@@ -234,13 +234,13 @@ void CPlane::ProcessControl() {
         }
         CPad* e = CPad::GetPad(uVar2);
         if (e->field_26 != 0 && e->field_56 == 0) {
-            *(unsigned char*)((char*)b + 0xa00) = *(unsigned char*)((char*)b + 0xa00) == 0;
+            b->field_a00 = b->field_a00 == 0;
         }
     }
     int iVar1 = 0;
-    if (*(unsigned char*)((char*)b + 0xa00) != 0 &&
-        ((*(unsigned char*)((char*)b + 0x428) & 0x10) == 0 || (b->m_vehicleFlagBytes[3] & 0x40) != 0 || (intptr_t)b->m_driver == 0)) {
-        *(unsigned char*)((char*)b + 0xa00) = 0;
+    if (b->field_a00 != 0 &&
+        ((b->m_vehicleFlagBytes[0] & 0x10) == 0 || (b->m_vehicleFlagBytes[3] & 0x40) != 0 || (intptr_t)b->m_driver == 0)) {
+        b->field_a00 = 0;
     }
     if (b->m_modelIndex == 0x1cc) {
         do {
@@ -253,7 +253,7 @@ void CPlane::ProcessControl() {
         *(short*)((char*)b + 0x1b4) = (short)(int)b->m_StallCounter;
     } else {
         *(short*)((char*)b + 0x1b4) = (short)(int)b->m_StallCounter;
-        *(int*)((char*)b + 0x9a0) = 0;
+        b->m_StallCounter = 0;
     }
     CVehicle::Func_71dfd0();
     if (b->m_modelIndex == 0x21b) {
@@ -264,7 +264,7 @@ void CPlane::ProcessControl() {
     }
     if ((intptr_t)b->m_pSmokeParticle != 0) {
         long long local_10 = (long long)((g_c0fd50 / g_8a1d38) * g_8a1ee0);
-        *(int*)((char*)b + 0x9fc) = *(int*)((char*)b + 0x9fc) - (int)local_10;
+        b->field_9fc = b->field_9fc - (int)local_10;
         RwMatrix_fx local_78; // the composite matrix; its position row (+0x30) is the particle position
         ((CFxSystem*)(intptr_t)b->m_pSmokeParticle)->GetCompositeMatrix(&local_78);
         float local_14 = -b->m_moveSpeed[0];
@@ -276,9 +276,9 @@ void CPlane::ProcessControl() {
         CFxPrtMult mult(0, 0, 0, g_8a23c4, 1.0f, 1.0f, g_8a2564);
         gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, 0,&mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
         gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, g_8a3244,&mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
-        if (*(int*)((char*)b + 0x9fc) < 1 || (b->m_vehicleFlagBytes[3] & 0x40) != 0) {
+        if (b->field_9fc < 1 || (b->m_vehicleFlagBytes[3] & 0x40) != 0) {
             ((CFxSystem*)(intptr_t)b->m_pSmokeParticle)->Kill();
-            *(int*)((char*)b + 0x9f8) = 0;
+            b->m_pSmokeParticle = 0;
         }
     }
 }
@@ -291,7 +291,6 @@ void CPlane::PreRender() {
     int* p = (int*)this;
     CVehicleModelInfo* local_40 = (CVehicleModelInfo*)gModelInfos[b->m_modelIndex];
     CColModel* local_1c = (CColModel*)GetColModel();
-    (void)(char*)local_1c;
     CVehicle::PreRender();
     if (b->m_modelIndex == 0x21b) {
         CallVirt0(this, 0x114);
@@ -485,7 +484,7 @@ LAB_6ffd16:
     g_cb92d4 = 2;
     {
         CPad* pad = CPad::GetPad(p2);
-        if (*(short*)((char*)pad + 0x2c) == 0) {
+        if (pad->field_2c == 0) {
             CPad::GetPad(p2);
             s->field_990 = g_c007c4 * g_8aea70 + s->field_990;
             CPad::GetPad(p2);
@@ -549,7 +548,7 @@ LAB_6ffe80:
     {
         CPad* pad = CPad::GetPad(p2);
         fVar1 = g_c0fd50;
-        if (*(short*)((char*)pad + 0x26) == 0 || *(short*)((char*)pad + 0x56) != 0 || s->m_fWheelsSuspensionCompression[0] != 1.0f ||
+        if (pad->field_26 == 0 || pad->field_56 != 0 || s->m_fWheelsSuspensionCompression[0] != 1.0f ||
             s->m_fWheelsSuspensionCompression[1] != 1.0f || s->m_fWheelsSuspensionCompression[2] != 1.0f || s->m_fWheelsSuspensionCompression[3] != 1.0f ||
             1.0f <= ((CVehicle*)s)->m_pFlyingHandlingData->m_fGearUpR || s->m_modelIndex == 0x1d0) {
             if (0.0f <= s->m_LandingGearAngle) {
@@ -563,7 +562,7 @@ LAB_6ffe80:
                 fVar1 = g_c0fd50 * g_8a2490 + s->m_LandingGearAngle;
                 s->m_LandingGearAngle = fVar1;
                 if (0.0f <= fVar1) {
-                    *(int*)((char*)s + 0x9cc) = 0;
+                    s->m_LandingGearAngle = 0;
                     fVar1 = ((CPlane*)(intptr_t)s->m_pHandlingData)->m_placement.heading;
                     *(int*)((char*)s + 0x5a5) = 0;
                     s->m_airResistance = (fVar1 * g_8a1dd0) / g_8a1ee0;
@@ -581,7 +580,7 @@ LAB_6ffe80:
     if (s->m_modelIndex == 0x208) {
         s7 = (CPad::GetPad(p2))->GetCarGunUpDown();
         if (g_8a1f80 < fabsf((float)s7)) {
-            *(short*)((char*)s + 0x86e) = (short)s->m_wMiscComponentAngle;
+            s->m_wMiscComponentAnglePrev = (short)s->m_wMiscComponentAngle;
             (CPad::GetPad(p2))->GetCarGunUpDown();
             short t = _ftol2_sse();
             unsigned short u;
@@ -592,13 +591,13 @@ LAB_6ffe80:
                 t = _ftol2_sse();
                 u = (unsigned short)(t + (short)s->m_wMiscComponentAngle);
             }
-            *(short*)((char*)s + 0x86c) = (short)u;
+            s->m_wMiscComponentAngle = (short)u;
             if ((int)g_94b3f0 < (int)(unsigned int)u)
-                *(short*)((char*)s + 0x86c) = (short)g_94b3f0;
+                s->m_wMiscComponentAngle = (short)g_94b3f0;
         }
     }
-    *(unsigned char*)((char*)s + 0x428) = *(unsigned char*)((char*)s + 0x428) & 0xdf;
-    *(int*)((char*)s + 0x49c) = 0;
+    s->m_vehicleFlagBytes[0] = s->m_vehicleFlagBytes[0] & 0xdf;
+    s->m_gasPedal = 0;
     if (0.0f < fVar2) {
         s7 = (CPad::GetPad(p2))->GetBrake();
         if (s7 != 0) {
@@ -627,10 +626,10 @@ LAB_7004c1:
     s->m_brakePedal = fVar2;
     {
         CPad* pad = CPad::GetPad(p2);
-        if (*(short*)((char*)pad + 0x10e) != 0) {
-            *(unsigned char*)((char*)s + 0x428) = *(unsigned char*)((char*)s + 0x428) | 0x20;
+        if (pad->field_10e != 0) {
+            s->m_vehicleFlagBytes[0] = s->m_vehicleFlagBytes[0] | 0x20;
             s->m_brakePedal = 1.0f;
-            *(int*)((char*)s + 0x49c) = 0;
+            s->m_gasPedal = 0;
             ((CPed*)FindPlayerPed(-1))->Func_6290b0();
             // the length test of the speed vector against g_8bc5e0 (__CIsqrt in the original)
             float len = sqrtf(s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[2] * s->m_moveSpeed[2]);
@@ -809,7 +808,7 @@ void CPlane::Vfunc68() {
     if (bVar11 != 0 && bVar11 != 8 && bVar11 != 3) {
         float fVar4 = g_8a1fe8 * g_c0fd50;
         if (s->m_fPropSpeed <= fVar4) {
-            *(unsigned char*)((char*)s + 0x428) = *(unsigned char*)((char*)s + 0x428) & 0xef;
+            s->m_vehicleFlagBytes[0] = s->m_vehicleFlagBytes[0] & 0xef;
             s->m_fPropSpeed = 0.0f;
             return;
         }
@@ -847,16 +846,16 @@ void CPlane::Vfunc68() {
     bVar5 = (s->m_vehicleFlagBytes[3] >> 6) & 1;
     s->m_fPropSpeed = (target - s->m_fPropSpeed) * g_94b404 * g_c0fd50 + s->m_fPropSpeed;
     if (bVar5 != 0) {
-        *(unsigned char*)((char*)s + 0x428) = *(unsigned char*)((char*)s + 0x428) & 0xef;
+        s->m_vehicleFlagBytes[0] = s->m_vehicleFlagBytes[0] & 0xef;
         s->m_fPropSpeed = 0.0f;
         s->m_fAccelerationBreakStatus = 0.0f;
     }
     if (s->m_modelIndex == 0x1d0) {
-        if (bVar5 == 0 && (*(unsigned char*)((char*)s + 0x428) & 0x10) != 0) {
+        if (bVar5 == 0 && (s->m_vehicleFlagBytes[0] & 0x10) != 0) {
             ((CVehicle*)s)->Func_712740(1, fx, fy, fz, s->m_fAccelerationBreakStatus);
             return;
         }
-    } else if ((*(unsigned char*)((char*)s + 0x428) & 0x10) != 0) {
+    } else if ((s->m_vehicleFlagBytes[0] & 0x10) != 0) {
         if (s->m_fPropSpeed <= g_94b3f8) {
             float fVar3 = s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[2] * s->m_moveSpeed[2];
             if (fVar3 <= g_8a25a8)
@@ -879,8 +878,8 @@ void CPlane::Vfunc68() {
 
 // 0x701310
 void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVector* position, CVector* normal, int p7) {
-    int* p4 = (int*)damager;
-    float* p5 = (float*)position;
+    CEntity* p4 = damager;
+    float* p5 = &position->x;
     float p6; // a float local here (assigned before its first read)
     CPlane* s = this;
     float local_14 = g_8bc5b8;
@@ -916,7 +915,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         } else {
             unsigned int u = (unsigned int)p2 & 0xffffff; // shortcut: Ghidra masks the float's bits
             p2 = (float)u;
-            char c = ((CVehicle*)this)->CanVehicleBeDamaged((CEntity*)p4, p7, (char*)&p2 + 3);
+            char c = ((CVehicle*)this)->CanVehicleBeDamaged(p4, p7, (char*)&p2 + 3);
             if (c == 0)
                 return;
             if (p7 != 0x13 && p7 != 0x14 && p7 != 0x15 && p7 != 0x33)
@@ -1064,9 +1063,9 @@ void CPlane::BlowUpCar(int param_2, int) {
         p->m_turnSpeed[1] = 0.0f;
         p->m_turnSpeed[0] = 0.0f;
     }
-    *(int*)((char*)p + 0x40) |= 0x20000000;
+    p->m_physicalFlags |= 0x20000000;
     p->m_typeStatus = (p->m_typeStatus & 7) | 0x28;
-    *(int*)((char*)p + 0x4d8) = gTimeMs;
+    p->m_nTimeWhenBlowedUp = gTimeMs;
     d6c_766980((RwObject*)(intptr_t)p->m_rwObject, 0x4000);
     (&p->m_damageManager)->FuckCarCompletely(false);
     if (p->m_modelIndex != 0x1d0) {
@@ -1089,21 +1088,21 @@ void CPlane::BlowUpCar(int param_2, int) {
     CMatrixLink* iVar3 = p->m_matrix;
     p->m_bombFlags &= 0xf8;
     p->m_fHealth = 0.0f;
-    *(short*)((char*)p + 0x4de) = 0;
+    p->m_wBombTimer = 0;
     int* v = (int*)(iVar3 != 0 ? (char*)((char*)iVar3 + 0x30) : (char*)p + 4);
     gCamera.CamShake(g_8a2290, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2]);
     Func_70bd20();
-    *(unsigned char*)((char*)p + 0x428) &= 0xaf;
+    p->m_vehicleFlagBytes[0] &= 0xaf;
     p->m_bombFlags &= 0xe7;
     p->m_vehicleLowerFlagBytes[1] &= 0x7f;
     p->m_autoFlags &= 0xfe;
-    *(unsigned char*)((char*)p + 0xa00) = 0;
-    if (*(unsigned char*)((char*)p + 0x428) & 2) {
-        *(unsigned char*)((char*)p + 0x428) &= 0xfd;
+    p->field_a00 = 0;
+    if (p->m_vehicleFlagBytes[0] & 2) {
+        p->m_vehicleFlagBytes[0] &= 0xfd;
         g_9e0be8--;
     }
-    if (*(unsigned char*)((char*)p + 0x428) & 4) {
-        *(unsigned char*)((char*)p + 0x428) &= 0xfb;
+    if (p->m_vehicleFlagBytes[0] & 4) {
+        p->m_vehicleFlagBytes[0] &= 0xfb;
         g_9e0bec--;
     }
     ChangeLawEnforcerState(0);

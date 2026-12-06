@@ -22,6 +22,7 @@
 #include "Camera.h"
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
+#include "WeaponEffectRecord.h"
 
 // Unit 0x775da0-0x7773a0 (split from platform/unit_70a21d.cpp; start: low objmap boundary): weapon effects, weapon info.
 int FindTxdSlot(const char* name);                       // 0x765ea0
@@ -417,13 +418,6 @@ float __fastcall Func_7772e0(CWeaponInfo* info) {
     return (float)(d * t);
 }
 
-// one 0x18-byte row of gWeaponEffects_d162e8 (DataGlobalsC.h declares it as char[21][0x18]; the row is
-// read here through this view). Four floats, then four u16 at +0x10..+0x16; names not known.
-struct WeaponEffectRecord {
-    float field_0, field_4, field_8, field_c;
-    unsigned short field_10, field_12, field_14, field_16;
-};
-typedef char WeaponEffectRecord_size_check[sizeof(WeaponEffectRecord) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 // 0x777310
 int CWeaponInfo::GetWeaponReloadTime() {
     unsigned f = flags;

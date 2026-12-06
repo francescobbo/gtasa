@@ -177,33 +177,33 @@ void CQuadBike::ProcessControlInputs(int param_2) {
     CAutomobile::ProcessControlInputs((int)param_2); // 0x6dbd20, a direct call
     if (g_bfc063 == 0 || g_cb92d2 == 0) {
         local_8 = g_c0fd50;
-        sVar2 = Func_550590((char*)CPad::GetPad(param_2 & 0xff), 0);
+        sVar2 = CPad::GetPad(param_2 & 0xff)->Func_550590();
     LAB_00703129:
         fVar1 = ((float)-(int)sVar2 * g_8a1db0 - this->m_RideAnimData.leanFwd) * g_8a1fc0 * local_8 +
                 this->m_RideAnimData.leanFwd;
     } else {
         uVar4 = param_2 & 0xff;
-        (char*)CPad::GetPad(uVar4);
-        if (g_c007c4 == 0.0f && ((char*)CPad::GetPad(uVar4), g_c007c8 == 0.0f)) {
+        CPad::GetPad(uVar4);
+        if (g_c007c4 == 0.0f && (CPad::GetPad(uVar4), g_c007c8 == 0.0f)) {
             if (AbsF(this->m_fRawSteerAngle) > 0.0f && d6c_cb92d4 == 2) {
-                sVar2 = GetSteeringLeftRight((char*)CPad::GetPad(uVar4), 0);
+                sVar2 = CPad::GetPad(uVar4)->GetSteeringLeftRight();
                 if (sVar2 == 0) {
-                    sVar2 = Func_550590((char*)CPad::GetPad(uVar4), 0);
+                    sVar2 = CPad::GetPad(uVar4)->Func_550590();
                     if (sVar2 == 0) goto LAB_0070307f;
                 }
             }
-            sVar2 = Func_550590((char*)CPad::GetPad(uVar4), 0);
+            sVar2 = CPad::GetPad(uVar4)->Func_550590();
             if (sVar2 == 0 && d6c_cb92d4 == 2) goto LAB_0070314a;
             local_8 = g_c0fd50;
             d6c_cb92d4 = 0;
-            sVar2 = Func_550590((char*)CPad::GetPad(uVar4), 0);
+            sVar2 = CPad::GetPad(uVar4)->Func_550590();
             goto LAB_00703129;
         }
     LAB_0070307f:
         d6c_cb92d4 = 2;
         iVar3 = CPad::GetPad(uVar4);
         if (iVar3->field_2c == 0) {
-            (char*)CPad::GetPad(uVar4);
+            CPad::GetPad(uVar4);
             this->m_RideAnimData.leanFwd = this->m_RideAnimData.leanFwd - g_c007c8 * g_8bc5f0;
         }
         if (g_8bd29c <= AbsF(this->m_RideAnimData.leanFwd)) {
@@ -222,7 +222,7 @@ LAB_0070314a:
     this->m_RideAnimData.leanFwd = fVar1;
     iVar3 = CPad::GetPad(param_2 & 0xff);
     if ((short)iVar3->field_10e != 0) {
-        *(int*)((char*)this + 0x99c) = 0;
+        this->m_RideAnimData.leanFwd = 0.0f; // +0x99c is m_RideAnimData +0x10 (a zero word either way)
     }
 }
 
@@ -266,10 +266,10 @@ void CQuadBike::SetupDamageAfterLoad() {
 
 // 0x7032e0
 CQuadBike::CQuadBike(int model, int createdBy) : CAutomobile(model, createdBy, false) {
-    CBaseModelInfo* mi = gModelInfos[model];
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[model];
     m_RideAnimData.animGroup = 10;
     field_9b4 = field_9b0 = field_9ac = 0.0f;
-    int idx = (unsigned char)((char*)mi)[0x4a];
+    int idx = (unsigned char)mi->m_nHandlingId; // low byte of the handling id (+0x4a)
     m_BikeHandling = (tBikeHandlingData*)gBikeHandling_cb5964[idx];
     field_9a8 = 1.0f;
     m_nVehicleSubType = 2;
@@ -309,7 +309,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                 ped->m_pedState != 0x3f) {
                 CPad* local = 0;
                 if (ped && IsPlayer(((void*)ped), 0)) {
-                    ProcessControlInputs(*(unsigned char*)((char*)ped + 0x598));
+                    ProcessControlInputs((unsigned char)ped->m_pedType);
                     local = ped->GetPad();
                 }
                 CQuadBike* frame = (CQuadBike*)this->m_matrix;

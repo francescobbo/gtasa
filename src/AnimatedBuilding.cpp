@@ -16,6 +16,7 @@
 #include "Pool.h"
 #include "BaseModelInfo.h"
 #include "FileObjectInstance.h"
+#include "tColFileHeader234.h"
 
 // 0x5479b0
 CAnimatedBuilding::CAnimatedBuilding() {}
@@ -33,25 +34,6 @@ void CAnimatedBuilding::ProcessCollision() { m_flags |= 0x20; }
 // arrays), then the arrays, copied into one block after a 0x30-byte CColData whose pointers are
 // rebased. The model owns the block (+0x29 bit 1); bit 0 of +0x29 comes from the file flags.
 void* RwMalloc(size_t size, int hint); // 0x778660
-// the COL2 / COL3 / COL4 file header as the loader reads it (fields by use; the counts and offsets are the ones copied below)
-struct tColFileHeader234 {
-    int bounds[10];          // +0x0 copied into the first 0x28 bytes of the CColModel
-    short numSpheres;        // +0x28
-    short numBoxes;          // +0x2a
-    short numTriangles;      // +0x2c
-    unsigned char field_2e;  // +0x2e
-    char pad_2f;
-    unsigned flags;          // +0x30
-    int spheresOffset;       // +0x34
-    int boxesOffset;         // +0x38
-    int linesOffset;         // +0x3c
-    int verticesOffset;      // +0x40
-    int trianglesOffset;     // +0x44
-    int field_48;            // +0x48
-    int numShadowTriangles;  // +0x4c
-    int shadowVerticesOffset;  // +0x50
-    int shadowTrianglesOffset; // +0x54
-};
 static char* RebaseCol_548(CColData* data, int off, int base) { return off ? (char*)data + off + base : 0; }
 static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr, int ver) {
     const tColFileHeader234* h = (const tColFileHeader234*)buf;

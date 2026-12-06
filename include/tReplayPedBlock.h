@@ -1,0 +1,10 @@
+#pragma once
+// a replay ped record (type 3, 8 bytes; a type 0x13 clothes record follows for the players)
+struct tReplayPedBlock {
+    char type;      // +0x0 = 3
+    char poolRef;   // +0x1 index in the ped pool (g_9f7210 maps it back)
+    short modelId;  // +0x2
+    char pedType;   // +0x4 low byte of CPed::m_pedType (0 = player)
+    char pad_5[3];
+};
+typedef char tReplayPedBlock_size_check[sizeof(tReplayPedBlock) == 0x8 ? 1 : -1];

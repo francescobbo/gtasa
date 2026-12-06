@@ -1341,7 +1341,7 @@ extern float g_8a3120_62d;                                                      
 extern char gCamMat[];                                                                                                                                       // 0xbfce94 (an arg of 0x421df0)
 extern char gCamMatrix2[];                                                                                                                                   // 0xbfcedc (an arg of 0x421df0)
 extern char g_bfcdb8_62d;                                                                                                                                    // 0xbfcdb8
-extern char* g_9e7294_62d[];                                                                                                                                 // 0x9e7294 (pointers, indexed by short)
+extern CPathNode* g_9e7294_62d[];                                                                                                                                 // 0x9e7294 (pointers, indexed by short)
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects);                                                // 0x624980
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                        // 0x582a50
 CPed* AddPed(int type, int model, CVector* pos, bool tasks);                                                                                                 // 0x6301e0
@@ -1544,7 +1544,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                     continue;
                 CAutomobile* veh = new CAutomobile(n, 1, true);
                 veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
-                CPathNode* node = (CPathNode*)(g_9e7294_62d[picks[i] & 0xffff] + (picks[i] >> 16) * 0x1c); // a path node: x, y, z as shorts
+                CPathNode* node = g_9e7294_62d[picks[i] & 0xffff] + (picks[i] >> 16); // a path node: x, y, z as shorts
                 CVector npos;
                 npos.x = (float)(node->field_8 * g_8a1ed8_62d);
                 npos.y = (float)(node->field_a * g_8a1ed8_62d);
@@ -2008,7 +2008,7 @@ int GetLoadedCopPed();                                                          
 bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode);                                                                           // 0x631fc0
 int RandomRange(int lo, int hi);                                                                                                                // 0x407320 random int in [lo, hi)
 // ---- 0x632500: the population's add-ped tick
-extern char* gPathNodes[];  // 0x9e7294 the node arrays per area (0x1c per node, +0x1a density)
+extern CPathNode* gPathNodes[]; // 0x9e7294 the node arrays per area (0x1c per node, +0x1a density)
 CTask* GetWanderTaskByPedType(CPed* ped);                                                                                            // 0x69ece0
 CEntity* Func_725200(CVector* pos, int kind);                                                                                               // 0x725200 (an object at pos)
 bool Func_62d4d0(int* type, int* model, bool a, bool b);                                                                                    // 0x62d4d0 the next ped type / model
@@ -2153,8 +2153,8 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
     if (!gPaths.GeneratePedCreationCoors(player.x, player.y, r1, r2, r3, r4, &pos, &nodeA, &nodeB, &dir, cops, 0))
         return underBudget;
     {
-        unsigned char db = gPathNodes[(unsigned short)nodeB][(nodeB >> 16) * 0x1c + 0x1a] & 0xf;
-        unsigned char da = gPathNodes[(unsigned short)nodeA][(nodeA >> 16) * 0x1c + 0x1a] & 0xf;
+        unsigned char db = gPathNodes[(unsigned short)nodeB][nodeB >> 16].f1a_lo;
+        unsigned char da = gPathNodes[(unsigned short)nodeA][nodeA >> 16].f1a_lo;
         unsigned char d = da < db ? da : db;
         if ((rand() & 0xf) > d)
             return underBudget;

@@ -67,6 +67,7 @@
 #include "SearchGridCell.h"
 #include "CIntList8.h"
 #include "rw_api.h"
+#include "CPathSearchLink.h"
 extern int gScreenW, gScreenH;                                                                              // 0xca3db0, 0xca3db4
 // Unit 0x44a000-0x458e20 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): garages
 // (0x44a0c0..0x44bb60), then path nodes (0x451250..0x458de0); likely two or more objects, no boundary found between them.
@@ -3860,20 +3861,12 @@ void CPathFind::SwitchRoadsInArea(float x0, float x1, float y0, float y1, float 
 // 0x456ce0
 void CPathFind::Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7) { SwitchRoadsInArea(a0, a1, a2, a3, a4, a5, a6, 0, a7); }
 
-// a 0x10-byte record of a doubly linked list (+8 next, +0xc previous; also the list heads, 0x10 apart)
-struct CListRec_456da0 {
-    int field_0;
-    short field_4; // +0x4 the head index (0x456dc0)
-    short field_6;
-    CListRec_456da0* m_pNext; // +0x8
-    CListRec_456da0* m_pPrev; // +0xc
-};
 
 // 0x456da0
-void UnlinkPathRecord(CListRec_456da0* node) {
-    CListRec_456da0* previous = node->m_pPrev;
+void UnlinkPathRecord(CPathSearchLink* node) {
+    CPathSearchLink* previous = node->m_pPrev;
     previous->m_pNext = node->m_pNext;
-    CListRec_456da0* next = node->m_pNext;
+    CPathSearchLink* next = node->m_pNext;
     if (next)
         next->m_pPrev = node->m_pPrev;
 }
@@ -4144,8 +4137,8 @@ void CPathFind::ReturnInteriorNodeIndex(short* param_2, int param_3, short param
 }
 
 // 0x456dc0
-void Func_456dc0(CListRec_456da0* param_1, short param_2, CListRec_456da0* param_3) {
-    CListRec_456da0* iVar1;
+void Func_456dc0(CPathSearchLink* param_1, short param_2, CPathSearchLink* param_3) {
+    CPathSearchLink* iVar1;
 
     iVar1 = param_3 + param_2;
     param_1->m_pNext = param_3[param_2].m_pNext;

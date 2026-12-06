@@ -18,6 +18,7 @@
 #include <math.h>
 #include "RwCamera.h"
 #include "RwRaster.h"
+#include "RwImage.h"
 #include "RwVideoMode.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
@@ -150,11 +151,11 @@ int LayoutBulkCall_7792a0() {
         ((int(__stdcall*)(void*, D3DLOCKED_RECT*, RECT*, int))(*(void***)surf)[13])(surf, &locked, 0, 0x10);
     }
     unsigned char* row = (unsigned char*)locked.pBits;
-    void* img = RwImageCreate(size[0], size[1], 0x20);
+    RwImage* img = RwImageCreate(size[0], size[1], 0x20);
     if (!img)
         return 0;
-    RwImageAllocatePixels((RwImage *)img);
-    unsigned char* dst = *(unsigned char**)((char*)img + 0x14);
+    RwImageAllocatePixels(img);
+    unsigned char* dst = img->cpPixels;
     for (unsigned y = 0; y < (unsigned)size[1]; y++) {
         unsigned char* p = row + 1;
         for (unsigned x = 0; x < (unsigned)size[0]; x++, p += 4, dst += 4) {

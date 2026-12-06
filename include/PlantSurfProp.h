@@ -22,7 +22,7 @@ typedef char CPlantSurfPropPlantData_size_check[sizeof(CPlantSurfPropPlantData) 
 
 // the plants of one surface (gta-reversed: CPlantSurfProp; the table at 0xcc4230, count at 0xcc5dcc)
 struct CPlantSurfProp {
-    short m_SlotId; // +0x0 (col 2) (gta-reversed, by use)
+    unsigned short m_SlotId; // +0x0 (col 2) (gta-reversed, by use); read unsigned as the plant list index (0x5f7440, 0x5f80e0)
     char pad_2[2];
     CPlantSurfPropPlantData m_e[3]; // +0x4 (col 1 picks one)
 };

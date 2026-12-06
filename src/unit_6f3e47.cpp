@@ -32,6 +32,7 @@
 #include "ControllerCameraDrafts.h"
 #include "IdList.h"
 #include "PathFind.h"
+#include "PathNode.h"
 #include "Buoyancy.h"
 #include "Ped.h"
 #include "StaticObjects.h"
@@ -233,7 +234,7 @@ void CCarGenerator::SwitchOn() {
 
 void FindObjectsInRange(CVector* pos, float radius, bool a2, short* count, short max, char** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-static inline CVector* EntityPos_6f4(char* e) {
+static inline CVector* EntityPos_6f4(CEntity* e) {
     CPlaceable* pl = (CPlaceable*)e;
     return pl->m_matrix ? &pl->m_matrix->pos : pl->m_placement.GetPos();
 }
@@ -251,8 +252,8 @@ bool CCarGenerator::CheckForBlockage(int modelId) {
     char* list[8];
     FindObjectsInRange(&pos, radius, true, &n, 8, list, false, true, true, false, false);
     for (int i = 0; i < n; i++) {
-        char* e = list[i];
-        CColModel* ecol = gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
+        CEntity* e = (CEntity*)list[i];
+        CColModel* ecol = gModelInfos[e->m_modelIndex]->m_pColModel;
         if (gModelInfos[modelId]->m_pColModel) {
             CColModel* mcol = gModelInfos[modelId]->m_pColModel;
             float gz = field_8 * 0.125;
@@ -286,7 +287,7 @@ bool ProcessVerticalLine(CVector* p, float zStop, CColPoint* colPoint, char** hi
                          bool o, bool d, bool a9, int* a10); // 0x5807f0
 void* VehicleNew(unsigned size);                             // 0x71d270
 float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
-extern char* gPathNodes[];                                           // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
+extern CPathNode* gPathNodes[];                                          // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
 extern unsigned* gPathLinks[];                                   // 0x9e74d4
 void WorldAdd(class CEntity* e);                                               // 0x57c410
 void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
@@ -314,9 +315,9 @@ void CCarGenerator::DoInternalProcessing() {
                 return;
             if (((CVehicleModelInfo*)gModelInfos[mi])->m_nVehicleClass == 5)
                 return;
-            float* col = (float*)gModelInfos[mi]->m_pColModel; // the col model starts with the box's six floats
+            CColModel* col = gModelInfos[mi]->m_pColModel; // the box: m_vecMin, m_vecMax (the first six floats)
             if (col) {
-                float len = col[4] - col[1];
+                float len = col->m_vecMax.y - col->m_vecMin.y;
                 if (8.0f < len)
                     return;
             }
@@ -396,11 +397,11 @@ void CCarGenerator::DoInternalProcessing() {
                 break;
             case 9:
                 v = (CVehicle*)new CBike(mi, 3);
-                ((char*)v)[0x614] |= 0x10; // sic: also when the pool was full
+                ((CBike*)v)->m_bikeFlags |= 0x10; // sic: also when the pool was full
                 break;
             case 10:
                 v = (CVehicle*)new CBmx(mi, 3);
-                ((char*)v)[0x614] |= 0x10; // sic
+                ((CBike*)v)->m_bikeFlags |= 0x10; // sic
                 break;
             case 11:
                 v = (CVehicle*)new CTrailer(mi, 3);
@@ -410,8 +411,8 @@ void CCarGenerator::DoInternalProcessing() {
                 break;
         }
         v->GetDistanceFromCentreOfMassToBase();
-        ((char*)v)[0x4a8] &= 0xe7;
-        ((char*)v)[0x428] &= 0xbf;
+        v->m_bombFlags &= 0xe7;
+        v->m_vehicleFlagBytes[0] &= 0xbf;
         v->SetCollisionLighting(cp.field_24[1]);
     }
     CVehicle* vh = v; // typed view (v is assigned per vehicle subclass above)
@@ -429,9 +430,9 @@ void CCarGenerator::DoInternalProcessing() {
         CVector* p = vh->m_matrix ? &vh->m_matrix->pos : (CVector*)&vh->m_placement;
         CNodeAddress n = gPaths.FindNodeClosestToCoors(*p, 0, 20.0f, false, false, false, false, true);
         if (n.m_wAreaId != 0xffff) {
-            char* node = gPathNodes[n.m_wAreaId] + n.m_wNodeId * 0x1c;
-            if (node[0x18] & 0xf) {
-                unsigned linkBits = gPathLinks[n.m_wAreaId][*(short*)(node + 0x10)]; // a link is an (area, node) pair in one dword
+            CPathNode* node = gPathNodes[n.m_wAreaId] + n.m_wNodeId;
+            if (node->m_nNumLinks) {
+                unsigned linkBits = gPathLinks[n.m_wAreaId][node->field_10]; // a link is an (area, node) pair in one dword
                 CAutoPilotNodeAddress link;
                 link.m_wAreaId = (unsigned short)linkBits;
                 link.m_wNodeId = (unsigned short)(linkBits >> 16);
@@ -489,8 +490,8 @@ void CCarGenerator::DoInternalProcessing() {
         m_nSecondaryColor = vh->m_nSecondaryColor;
     }
     SetClumpPluginInt(vh->m_rwObject, 0);
-    int idx = ((char*)vh - ((char*)gVehiclePool->objects)) / 0xa18;
-    m_nVehicleHandle = (short)(*(unsigned char*)&((unsigned char*)gVehiclePool->flags)[idx] + (idx << 8));
+    int idx = (CVehiclePoolSlot*)vh - gVehiclePool->objects;
+    m_nVehicleHandle = (short)(gVehiclePool->GetFlagsByte(idx) + (idx << 8));
     if (count < -1) // sic: count is unsigned, never true
         count--;
     m_nNextGenTime = gTimeMs + 4;
@@ -507,17 +508,17 @@ void CCarGenerator::Process() {
     if (m_nVehicleHandle == -1)
         return;
     int idx = m_nVehicleHandle >> 8;
-    char* v = *(char*)&((unsigned char*)gVehiclePool->flags)[idx] == (char)m_nVehicleHandle ? ((char*)gVehiclePool->objects) + idx * 0xa18 : 0;
+    CVehiclePoolSlot* v = (char)gVehiclePool->GetFlagsByte(idx) == (char)m_nVehicleHandle ? &gVehiclePool->objects[idx] : 0;
     if (v == 0) {
         m_nVehicleHandle = -1;
         return;
     }
-    if (*(unsigned char*)(v + 0x36) & 0xf8) // entity status bits
+    if (v->m_typeStatus & 0xf8) // entity status bits
         return;
     m_nNextGenTime += 60000;
     m_nFlags |= 1;
     m_nVehicleHandle = -1;
-    *(short*)(v + 0x4a6) = 0;
+    v->m_nExtendedRemovalRange = 0;
     if (m_nModelId < 0)
         m_nModelId = -1;
 }
@@ -816,7 +817,7 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector*
 // names from gta-reversed (cBuoyancy)
 // 0x6f6b60
 bool CBuoyancy::CalcBuoyancyForce(CPhysical* entity, CVector* force, CVector* torque) {
-    char* e = (char*)entity;
+    CPhysical* e = entity;
     if (m_bInWater) {
         CVector tmp;
         CVector* m = Multiply3x3_MV(&tmp, &m_EntityMatrix, &m_vecTurnPoint);
@@ -1106,15 +1107,15 @@ unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, CAutomobi
     unsigned int uVar3;
 
     uVar3 = (unsigned int)param_2;
-    if ((uVar3 < 6) && (cVar2 = *(char*)(uVar3 + 9 + (char*)param_1), cVar2 != '\x04')) {
+    if ((uVar3 < 6) && (cVar2 = (char)param_1->m_aDoorsStatus[uVar3], cVar2 != '\x04')) {
         switch (cVar2) {
             case '\0':
             case '\x01':
-                ((CDoor*)((void*)((char*)param_3 + (uVar3 * 3 + 0xb7) * 8)))->Open((float)(0.0));
-                *(unsigned char*)(uVar3 + 9 + (char*)param_1) = 2;
+                param_3->m_doors[uVar3].Open((float)(0.0));
+                param_1->m_aDoorsStatus[uVar3] = 2;
                 return 1;
             case '\x02':
-                *(unsigned char*)(uVar3 + 9 + (char*)param_1) = 3;
+                param_1->m_aDoorsStatus[uVar3] = 3;
                 return 1;
             case '\x03':
                 uVar1 = (unsigned int)DraftCall_00853e0c();
@@ -1123,7 +1124,7 @@ unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, CAutomobi
                 }
                 cVar2 = '\x04';
         }
-        *(char*)(uVar3 + 9 + (char*)param_1) = cVar2;
+        param_1->m_aDoorsStatus[uVar3] = cVar2;
         return 1;
     }
     return 0;
@@ -1852,13 +1853,13 @@ void CPanel::Func_6f64d0(CAutomobile* a2, void* a3, CVector va, CVector vv, floa
     float f;
 
     CMatrix m((RwMatrix*)((char*)a3 + 0x10), false);
-    Multiply3x3_MV(local_2c, p2->m_matrix, (float*)&m.pos);
+    Multiply3x3_MV(local_2c, p2->m_matrix, &m.pos.x);
     CVector at;
     at.x = local_2c[0];
     at.y = local_2c[1];
     at.z = local_2c[2];
     p2->GetSpeedAtPoint((CVector*)local_38, at);
-    pf = (float*)CrossProduct((CVector*)local_44, (CVector*)vin, (CVector*)local_2c);
+    pf = &CrossProduct((CVector*)local_44, (CVector*)vin, (CVector*)local_2c)->x;
     r[0] = local_38[0] - (va.x + pf[0]);
     r[1] = local_38[1] - (pf[1] + va.y);
     r[2] = local_38[2] - (pf[2] + va.z);
@@ -2043,7 +2044,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
                 at.x = pq[0];
                 at.y = pq[1];
                 at.z = pq[2];
-                float* pn = (float*)((CPhysical*)p2)->GetSpeedAtPoint((CVector*)rr, at);
+                float* pn = &((CPhysical*)p2)->GetSpeedAtPoint((CVector*)rr, at)->x;
                 float d = n[1] * pn[1] + n[0] * pn[0] + n[2] * pn[2];
                 float fVar2 = 1.0f - p2->m_pHandling->m_fSuspensionDampingLevel * d;
                 if (fVar2 < 0.0f) fVar2 = 0.0f;
@@ -2073,9 +2074,9 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
 
     this->m_fEntityWaterImmersion = this->m_fEntityWaterImmersion * sc;
     float* pa = Multiply3x3_MV(pos, &m_EntityMatrix, &m_vecTurnPoint.x);
-    ((float*)a4)[0] = pa[0];
-    ((float*)a4)[1] = pa[1];
-    ((float*)a4)[2] = pa[2];
+    a4->x = pa[0];
+    a4->y = pa[1];
+    a4->z = pa[2];
     if (this->m_bProcessingBoat != 0) return 1;
     return this->m_bInWater;
 }

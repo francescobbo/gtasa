@@ -24,6 +24,7 @@
 #include "RwGlobals.h"
 #include "AEAudioGameState.h"
 #include "rw_api.h"
+#include "RwStream.h"
 
 // Unit 0x7650c0-0x765c20 (split from platform/unit_70a21d.cpp; start: high objmap boundary): txd reading from streams.
 
@@ -161,12 +162,6 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
 }
 
 extern int gTxdTexturesLeft_94d870; // 0x94d870
-// the RwStream the txd reader is given, as far as these units read it: an int at +0xc (the position;
-// the rest of RenderWare 3.6's stream is not declared here)
-struct RwStreamTxd_765 {
-    char pad_0[0xc];
-    int field_c; // +0xc
-};
 extern int gTxdStreamPos_d13ff8;    // 0xd13ff8
 // first half of a big dictionary: textures down to half the count; the rest and the stream position
 // are kept for 0x765620
@@ -192,14 +187,14 @@ void* ReadTxdFirstHalf_765410(char* stream) {
         hdr.count--;
     }
     gTxdTexturesLeft_94d870 = hdr.count;
-    gTxdStreamPos_d13ff8 = ((RwStreamTxd_765*)stream)->field_c;
+    gTxdStreamPos_d13ff8 = ((RwStream*)stream)->memoryPosition;
     return txd;
 }
 
 // the rest of a dictionary begun by 0x765410
 // 0x765620
 void* ReadTxdSecondHalf_765620(char* stream, void* txd) {
-    RwStreamSkip((RwStream *)stream, gTxdStreamPos_d13ff8 - ((RwStreamTxd_765*)stream)->field_c);
+    RwStreamSkip((RwStream *)stream, gTxdStreamPos_d13ff8 - ((RwStream*)stream)->memoryPosition);
     while (gTxdTexturesLeft_94d870) {
         gTxdTexturesLeft_94d870--;
         if (!ReadTxdTexture_765(stream, txd)) {

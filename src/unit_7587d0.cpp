@@ -5,6 +5,9 @@
 #include "Matrix.h"
 #include "Placeable.h"
 #include "Ped.h"
+#include "PlayerPed.h"
+#include "PedIntelligence.h"
+#include "RwRaster.h"
 #include "RdataConsts.h"
 #include "Fx.h"
 #include "Task.h"
@@ -72,7 +75,7 @@ extern int g_d0d008;           // 0xd0d008
 extern int g_94d56c;           // 0x94d56c
 extern short g_d0d068;         // 0xd0d068
 
-extern char gScriptSounds_d0c498[3][0x3cc]; // 0xd0c498
+extern CWaterCannon gScriptSounds_d0c498[3]; // 0xd0c498
 extern int gSoundIdx_d0c470[9];             // 0xd0c470
 void Rw_82e580(int a);                      // 0x82e580 (RenderWare)
 extern CStencilShadowObject* gFreeRecs_d0bba0; // 0xd0bba0
@@ -163,7 +166,7 @@ static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool veh
     CMatrix* mat = e->m_matrix;
     if (vehicle && ((char)e->m_typeStatus & 7) == 2 && e->m_nVehicleType == 9) {
         e->CalculateLeanMatrix();
-        mat = (CMatrix*)((char*)e + 0x5cc);
+        mat = &e->GetLeanMatrix();
     }
     CMatrix inv;
     inv.m_attached = 0;
@@ -207,7 +210,7 @@ static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool veh
             ToggleEdge_758860(edges, &ne, c, a);
             if (rec->fc + 3 >= rec->f8)
                 break;
-            CVector* out = (CVector*)(rec->data + rec->fc * 12);
+            CVector* out = rec->data + rec->fc;
             out[0] = wa;
             out[1] = wc;
             out[2] = wb;
@@ -215,7 +218,7 @@ static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool veh
             float ox = L.x * len, oy = L.y * len, oz = L.z * len;
             if (rec->fc + 3 >= rec->f8)
                 break;
-            CVector* out = (CVector*)(rec->data + rec->fc * 12);
+            CVector* out = rec->data + rec->fc;
             out[0].x = ox + wa.x;
             out[0].y = wa.y + oy;
             out[0].z = wa.z + oz;
@@ -241,7 +244,7 @@ static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool veh
         vo.z = oz + v.z;
         if (rec->fc + 6 >= rec->f8)
             break;
-        CVector* out = (CVector*)(rec->data + rec->fc * 12);
+        CVector* out = rec->data + rec->fc;
         out[0] = u;
         out[1] = v;
         out[2] = uo;
@@ -366,7 +369,7 @@ bool DrawShadowVolumes_759a00(unsigned char* rgba) {
         return true;
     do {
         CStencilShadowObject* next = r->next;
-        CVector* v = (CVector*)r->data;
+        CVector* v = r->data;
         int groups = r->fc / 6;
         for (int g = 0; g < groups; g++)
             AddShadowTris_759(v + g * 6, 6, color);
@@ -486,14 +489,14 @@ CStencilShadowObject* CStencilShadowObject::Init_759f90(CEntity* id, unsigned ch
     this->id = id;
     this->kind = (char)kind;
     fc = 0;
-    data = (char*)RwMalloc(f8 * 12, 0);
+    data = (CVector*)RwMalloc(f8 * 12, 0);
     this->id->RegisterReference((CEntity**)this);
     MoveRec_759870(&gFreeRecs_d0bba0, &gRecUsed_d0bba4, this);
     return this;
 }
 // 0x75a140
 bool RenderStencilShadows() {
-    if (gFx.GetFxQuality() < 1 || *(int*)((char*)gRwCamera->frameBuffer + 0x14) < 0x20)
+    if (gFx.GetFxQuality() < 1 || gRwCamera->frameBuffer->depth < 0x20)
         return false;
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     RwRenderStateSet(rwRENDERSTATESTENCILENABLE, 1);
@@ -561,8 +564,8 @@ bool RenderStencilShadows() {
 extern unsigned short gScanCode;              // 0xc100c0
 void ClearScanCodes();                        // 0x57c660
 static inline bool EntityGone_75a(char* e) {
-    return (e[0x36] & 7) == 4 && (!((*(unsigned*)(e + 0x1c) >> 7) & 1) || ((*(unsigned*)(e + 0x140) >> 6) & 1) ||
-                                  ((*(unsigned*)(e + 0x140) >> 10) & 1));
+    return (((CEntity*)e)->m_typeStatus & 7) == 4 && (!((((CEntity*)e)->m_flags >> 7) & 1) || ((((CObject*)e)->m_objectFlags >> 6) & 1) ||
+                                  ((((CObject*)e)->m_objectFlags >> 10) & 1));
 }
 // a free record for the entity (kind 1 world object, 2 vehicle) with room for its shadow triangles
 static void TakeRec_75a(char* e, char kind) {
@@ -576,7 +579,7 @@ static void TakeRec_75a(char* e, char kind) {
             r->kind = kind;
             r->fc = 0;
             r->f8 = n * 9;
-            r->data = (char*)RwMalloc(n * 9 * 12, 0);
+            r->data = (CVector*)RwMalloc(n * 9 * 12, 0);
             r->id->RegisterReference(&r->id);
             MoveRec_759870(&gFreeRecs_d0bba0, &gRecUsed_d0bba4, r);
         }
@@ -735,7 +738,7 @@ extern unsigned char gShadowObjTurn_d0c2b8; // 0xd0c2b8
 // every 8th frame), vehicle volumes every frame, object volumes a quarter per frame
 // 0x75ad60
 bool UpdateStencilShadows(CVector* p) {
-    if (gFx.GetFxQuality() < 1 || *(int*)((char*)gRwCamera->frameBuffer + 0x14) < 0x20)
+    if (gFx.GetFxQuality() < 1 || gRwCamera->frameBuffer->depth < 0x20)
         return false;
     gShadowFrame_d0c2b9++;
     UpdateShadowRecs_75a600(p, (gShadowFrame_d0c2b9 & 7) != 0);
@@ -809,7 +812,7 @@ void CWaterCannon::Update_NewInput(const int* a, const int* b) {
 // 0x75b090
 void InitScriptSounds() {
     for (int i = 0; i < 3; i++) {
-        CWaterCannon* r = (CWaterCannon*)gScriptSounds_d0c498[i];
+        CWaterCannon* r = &gScriptSounds_d0c498[i];
         r->m_nId = 0;
         r->m_nSectionsCount = 0;
         r->m_nCreationTime = gTimeMs;
@@ -833,35 +836,35 @@ void InitScriptSounds() {
 void Func_75b160(CAutomobile* id, const int* a, const int* b) {
     short i = 0;
     do {
-        char* r = (char*)gScriptSounds_d0c498 + (int)i * 0x3cc;
-        if (*(int*)r == (intptr_t)id) {
-            short n = *(short*)(r + 4);
-            int* p = (int*)(r + (n * 3 + 3) * 4);
+        CWaterCannon* r = &gScriptSounds_d0c498[i];
+        if (r->m_nId == (intptr_t)id) {
+            short n = r->m_nSectionsCount;
+            int* p = &r->field_c[n * 3];
             p[0] = a[0];
             p[1] = a[1];
             p[2] = a[2];
-            int* q = (int*)(r + (n * 3 + 0x63) * 4);
+            int* q = &r->field_c[0x60 + n * 3];
             q[0] = b[0];
             q[1] = b[1];
             q[2] = b[2];
-            r[*(short*)(r + 4) + 0x30c] = 1;
+            ((char*)r)[r->m_nSectionsCount + 0x30c] = 1;
             return;
         }
         i = i + 1;
     } while (i < 3);
     i = 0;
     do {
-        CWaterCannon* r = (CWaterCannon*)((char*)gScriptSounds_d0c498 + (int)i * 0x3cc);
-        if (*(int*)r == 0) {
+        CWaterCannon* r = &gScriptSounds_d0c498[i];
+        if (r->m_nId == 0) {
             r->Func_75af80();
-            *(int*)r = (intptr_t)id;
+            r->m_nId = (intptr_t)id;
             CWaterCannon* c = r;
             short n = r->m_nSectionsCount;
-            int* p = (int*)((char*)c + (n * 3 + 3) * 4);
+            int* p = &c->field_c[n * 3];
             p[0] = a[0];
             p[1] = a[1];
             p[2] = a[2];
-            int* q = (int*)((char*)c + (n * 3 + 0x63) * 4);
+            int* q = &c->field_c[0x60 + n * 3];
             q[0] = b[0];
             q[1] = b[1];
             q[2] = b[2];
@@ -876,10 +879,10 @@ void Func_75b160(CAutomobile* id, const int* a, const int* b) {
 // 0x75bf50
 void Func_75bf50() {
     for (int i = 0; i < 3; i++) {
-        char* r = gScriptSounds_d0c498[i];
-        ((CWaterCannon*)r)->m_audio.ClearSplashInfo();
-        if (*(int*)r)
-            ((CWaterCannon*)r)->Func_75b290();
+        CWaterCannon* r = &gScriptSounds_d0c498[i];
+        r->m_audio.ClearSplashInfo();
+        if (r->m_nId)
+            r->Func_75b290();
     }
 }
 
@@ -1013,10 +1016,10 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         CVector* r = MultiplyMatrixWithVector(&a, this->m_matrix, &b);
         pos = *r;
     } else {
-        char* m = (char*)RwFrameGetLTM(this->m_aCarNodes[20]);
-        pos.x = *(float*)(m + 0x30);
-        pos.y = *(float*)(m + 0x34);
-        pos.z = *(float*)(m + 0x38);
+        RwMatrix* m = RwFrameGetLTM(this->m_aCarNodes[20]);
+        pos.x = m->pos.x;
+        pos.y = m->pos.y;
+        pos.z = m->pos.z;
     }
     float c1 = __CIcos();
     float s1 = Func_854480();
@@ -1033,8 +1036,8 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         pos.x = r.x * f + pos.x;
         pos.y = pos.y + r.y * f;
         pos.z = pos.z + f * r.z;
-        float* p = this->m_matrix == 0 ? (float*)&this->m_placement : (float*)&this->m_matrix->pos;
-        CVector d0 = {pos.x - p[0], pos.y - p[1], pos.z - p[2]};
+        CVector* p = this->m_matrix == 0 ? this->m_placement.GetPos() : &this->m_matrix->pos;
+        CVector d0 = {pos.x - p->x, pos.y - p->y, pos.z - p->z};
         CVector* n = this->GetSpeedAtPoint(&d0, d0); // 0x553ca0 (the result buffer is the point itself)
         pos.x = gTimeStep * n->x + pos.x;
         pos.y = gTimeStep * n->y + pos.y;
@@ -1090,9 +1093,9 @@ void CWaterCannon::Func_75c770(int frame) {
 // 0x75c8c0
 void Func_75c8c0() {
     for (int i = 0; i < 3; i++) {
-        CWaterCannon* r = (CWaterCannon*)gScriptSounds_d0c498[i];
+        CWaterCannon* r = &gScriptSounds_d0c498[i];
         r->m_audio.Service();
-        if (*(int*)r == 0)
+        if (r->m_nId == 0)
             continue;
         if ((unsigned)gTimeMs > (unsigned int)r->m_nCreationTime + 150) {
             short& k = r->m_nSectionsCount;
@@ -1121,7 +1124,7 @@ void Func_75c8c0() {
             if (((char*)r)[0x30c + k])
                 break;
         if (k == 32)
-            *(int*)r = 0;
+            r->m_nId = 0;
     }
 }
 
@@ -1297,7 +1300,7 @@ extern CFxSystem* gFxRain_b125fc;                            // 0xb125fc
 void Func_75d000() {
     if (WheelEffectsInterior() || PlayerNoRain() || !(0.0f >= gUnderWaterness) || gCurrArea != 0)
         return;
-    if (FindPlayerPed(-1) && ((char*)FindPlayerPed(-1))[0x2f])
+    if (FindPlayerPed(-1) && FindPlayerPed(-1)->m_areaCode)
         return;
     if (CamPos_75d()->z > 900.0)
         return;
@@ -1722,7 +1725,7 @@ void UpdateWeather_75df20() {
         if (gCurrArea == 0) {
             g_d0d028 = 0.0f;
             CPlayerPed* ped = FindPlayerPed(-1);
-            if (((char*)ped)[0x2f] || WheelEffectsInterior() || PlayerNoRain()) {
+            if (ped->m_areaCode || WheelEffectsInterior() || PlayerNoRain()) {
                 amount = gSandOut_94d210;
                 out = true;
             } else {
@@ -1852,8 +1855,8 @@ heatDone:
 
     Func_75d000();
     bool sheltered = false;
-    if (((CTaskManager*)(*(char**)((char*)FindPlayerPed(-1) + 0x47c) + 4))->GetSimplestActiveTask() &&
-        ((CTaskManager*)(*(char**)((char*)FindPlayerPed(-1) + 0x47c) + 4))->GetSimplestActiveTask()->GetTaskType() == 0xfe)
+    if ((&FindPlayerPed(-1)->m_intelligence->m_TaskMgr)->GetSimplestActiveTask() &&
+        (&FindPlayerPed(-1)->m_intelligence->m_TaskMgr)->GetSimplestActiveTask()->GetTaskType() == 0xfe)
         sheltered = true;
     if (IsSunnyish_75d(g_d0d06c) && gCurrArea == 0 && g_bd6f3d == 0 && !(gFrameCounter & 7) && sheltered)
         FindPlayerPed(-1); // sic: result unused

@@ -584,7 +584,7 @@ void CFire::ProcessFire() {
             }
             CVehicle* v = (CVehicle*)field_10;
             if (!v->m_nVehicleType) {
-                CVector* eng = *(CVector**)(((char*)gModelInfos[v->m_modelIndex]) + 0x5c);
+                CVector* eng = ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->m_pVehicleStruct->m_avDummyPos;
                 CVector o = *eng;
                 o.z = (float)(o.z + 0.15000000596046448);
                 CVector out;
@@ -608,9 +608,9 @@ void CFire::ProcessFire() {
         ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
         for (int i = pool->size; i != 0;) {
             i--;
-            if (((unsigned char*)pool->flags)[i] & 0x80)
+            if (pool->GetFlagsByte(i) & 0x80)
                 continue;
-            CVehicle* v = (CVehicle*)(((char*)pool->objects) + i * 0xa18);
+            CVehicle* v = &pool->objects[i];
             if (!v || v->m_pFire || v->m_modelIndex == 0x197)
                 continue;
             CVector* vp = EntityPos_54a2(v);
@@ -619,8 +619,8 @@ void CFire::ProcessFire() {
                 if (v->m_nVehicleSubType == 10) {
                     SetOnFireFromPlayerNear_54a2(this);
                     unsigned char w = v->Func_711c40(pos.x, pos.y);
-                    typedef void(__thiscall * BurstFn)(void*, int, int);
-                    (*(BurstFn*)(*(char**)v + 0xb0))(((char*)v), (unsigned char)(w + 13), 0);
+                    typedef void(__thiscall * BurstFn)(CVehicle*, int, int);
+                    ((BurstFn)(*(void***)v)[0xb0 / 4])(v, (unsigned char)(w + 13), 0);
                 } else
                     g_bff250.StartFire((CPhysical*)v, m_EntityStartedFire, 0.8f, 1, 7000, 0);
             }
@@ -630,9 +630,9 @@ void CFire::ProcessFire() {
         ObjectPool<CCutsceneObject>* pool = gObjectPool;
         for (int i = pool->size; i != 0;) {
             i--;
-            if (((unsigned char*)pool->flags)[i] & 0x80)
+            if (pool->GetFlagsByte(i) & 0x80)
                 continue;
-            char* o = ((char*)pool->objects) + i * 0x19c;
+            CCutsceneObject* o = &pool->objects[i];
             if (!o)
                 continue;
             CVector* op = EntityPos_54a2((CPlaceable*)o);
@@ -3173,7 +3173,7 @@ void CPad::Update(int index) {
     CControllerState tmp;
     *st = *Reconcile(&tmp, (CControllerState*)((unsigned char*)data + 0x78), (CControllerState*)((unsigned char*)data + 0xa8));
     *st = *Reconcile(&tmp, (CControllerState*)((unsigned char*)data + 0xd8), st);
-    memset((unsigned char*)data + 0x78, 0, 0x90);
+    memset(data->field_78, 0, 0x90);
     if (st->HasInput())
         data->field_120 = gTimeMs;
     if (++data->field_116 >= 5)
@@ -3187,11 +3187,11 @@ void CPad::Update(int index) {
             case 2: b = st->w[6] != 0; break;
         }
     }
-    ((unsigned char*)data)[0x111 + data->field_116] = b;
+    data->field_111[data->field_116] = b;
     for (int i = 9; i > 0; i--)
         data->field_60[i] = data->field_60[(i - 1)];
     if ((unsigned char)data->m_JustOutOfFrontEnd)
-        ((unsigned char*)data)[0x117]--;
+        data->m_JustOutOfFrontEnd--;
 }
 
 // 0x552b40
@@ -4143,7 +4143,7 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRe
     for (int i = 0; i < 0x3c; i++) {
         if ((records[i].field_0 & 3) == 0) {
             CFire* p = &records[i];
-            *(unsigned char*)p = (*(unsigned char*)p & 0xfd) | 0x15;
+            p->field_0 = (p->field_0 & 0xfd) | 0x15;
             p->pos.x = x;
             p->pos.y = y;
             p->pos.z = z;
@@ -4158,7 +4158,7 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRe
             p->field_18 = (int)(fNow + fTime * (((float)rnd / (float)32767.0) * (float)0.2999999523162842 + (float)1.0));
             if (p->field_10 != 0)
                 p->field_10->CleanUpOldReference(&p->field_10);
-            *(unsigned char*)p &= 0xf7;
+            p->field_0 &= 0xf7;
             p->field_10 = 0;
             if (p->m_EntityStartedFire != 0)
                 p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
@@ -4170,7 +4170,7 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRe
             p->field_1c = 1.0f;
             if (creator != 0)
                 (creator)->RegisterReference(&p->m_EntityStartedFire);
-            p->Draft_5491a0((char*)p + 4, 0);
+            p->Draft_5491a0(&p->pos, 0);
             return p;
         }
     }
@@ -4210,7 +4210,7 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
     t = entity->m_typeStatus & 7;
     if (t == 3) {
         ((CPed*)entity)->field_730 = p;
-        (char*)FindPlayerPed(-1);
+        FindPlayerPed(-1);
         if (creator != 0) {
             if (((CPed*)entity)->m_pedType == 6)
                 ReportCrime(0xe, entity, (CPed*)creator);
@@ -4228,7 +4228,7 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
     p->field_1c = 1.0f;
     p->pos.x = pos[0];
     p->pos.y = pos[1];
-    *(unsigned char*)p = (*(unsigned char*)p & 0xf5) | 0x11;
+    p->field_0 = (p->field_0 & 0xf5) | 0x11;
     p->pos.z = pos[2];
     if (((entity->m_typeStatus & 7) == 3) && ((CPed*)entity)->IsPlayer()) {
         p->field_18 = gTimeMs + 0x91d;
@@ -4246,17 +4246,17 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
     p->m_EntityStartedFire = (CEntity*)(intptr_t)(intptr_t)creator;
     if (creator != 0)
         (creator)->RegisterReference(&p->m_EntityStartedFire);
-    *(unsigned char*)p |= 4;
+    p->field_0 |= 4;
     if (gDraft_bffbb0 <= (char)gen)
         gen = (unsigned char)gDraft_bffbb0;
     p->field_20 = gen;
-    p->Draft_5491a0((char*)p + 4, 0);
+    p->Draft_5491a0(&p->pos, 0);
     return p;
 }
 
 // 0x549fb0
 int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, DArg a3, int a4, unsigned char genU, int size) {
-    float* pos = (float*)posV;
+    CVector* pos = posV;
     CEntity* entity = (CEntity*)entityP;
     char gen = (char)genU;
     if (entity != 0) {
@@ -4270,7 +4270,7 @@ int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, DArg a3, int a4
         } else if (t == 2) {
             CFire* f = ((CVehicle*)entity)->m_pFire;
             if (f != 0) {
-                *(unsigned char*)f &= 0xfd;
+                f->field_0 &= 0xfd;
                 f->Func_549220();
             }
             if (((CVehicle*)entity)->m_nVehicleType == 0 && (unsigned int)((CAutomobile*)entity)->m_damageManager.GetEngineStatus() > 0xe0)
@@ -4280,11 +4280,11 @@ int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, DArg a3, int a4
     CFire* p = GetNextFreeFire(true);
     if (p == 0)
         return -1;
-    *(unsigned char*)p |= 7;
-    p->pos.x = pos[0];
-    p->pos.y = pos[1];
-    *(unsigned char*)p = (*(unsigned char*)p & 0xf7) | 0x10;
-    p->pos.z = pos[2];
+    p->field_0 |= 7;
+    p->pos.x = pos->x;
+    p->pos.y = pos->y;
+    p->field_0 = (p->field_0 & 0xf7) | 0x10;
+    p->pos.z = pos->z;
     int g = (int)gen;
     if (gDraft_bffbb0 <= gen)
         g = gDraft_bffbb0;
@@ -4299,7 +4299,7 @@ int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, DArg a3, int a4
     p->m_EntityStartedFire = 0;
     p->field_1c = (float)size;
     float localPos[3] = {0.0f, 0.0f, 0.0f};
-    float* fxPos = pos;
+    float* fxPos = &pos->x;
     bool createFx = true;
     if (entity != 0) {
         unsigned char t = entity->m_typeStatus & 7;
@@ -4350,7 +4350,7 @@ found:
     CFire* f = g_bff250.StartFireAt(startPos, g_8a38d4, 1, 0, 20000, gen, ret == 0);
     if (!f)
         return 0;
-    *(unsigned char*)f = ((ret & 1) << 1) | (*(unsigned char*)f & 0xed);
+    f->field_0 = ((ret & 1) << 1) | (f->field_0 & 0xed);
     return 1;
 }
 
@@ -5240,7 +5240,7 @@ static __forceinline float Draft_552810_Dist2(const float* a, const float* b, co
 void CPad::StartShake_Train(float param_2, float param_3) {
     if (gDraft_c33958 != 0 && gDraft_bd6f3d == 0) {
         if (FindPlayerVehicle(-1, false) == 0 || (FindPlayerVehicle(-1, false))->m_nVehicleType != 6) {
-            float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : (&gCamera.m_placement.x);
+            float* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.x;
             param_3 = Draft_552810_Dist2(camPos, camPos, camPos, camPos, param_2, param_3);
             if (4.9e+03f > param_3 && 100 > this->ShakeDur) {
                 this->ShakeDur = 100;

@@ -18,6 +18,8 @@
 #include <math.h>
 #include <stdlib.h>
 #include "Weapon.h"
+#include "WeaponEffectRecord.h"
+#include "ColModel.h"
 #include "IdMatchSet.h"
 #include "DecisionMakers.h"
 #include "EventGroup.h"
@@ -182,7 +184,7 @@ extern const char g_str_8b74e0[]; // 0x8b74e0 "CompDoDealResp"
 extern float g_8a4448; // 0x8a4448 999999
 // 0x615fd0
 class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
-    if (!o || !((CTaskManager*)((char*)o->m_intelligence + 4))->FindActiveTaskByType(0x390))
+    if (!o || !o->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x390))
         return 0;
     CPed* leader = g->membership.leader;
     if (!leader || leader->m_nMoveState != 1)
@@ -219,7 +221,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
         g->intel.SetTask_612fe0(best, &task, g->intel.pairs_c, -1, false);
     }
     CEventCreatePartnerTask ev(0, best, false, 0.0f);
-    ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&ev, false);
+    o->m_intelligence->GetEventGroup()->Add(&ev, false);
     m = g->membership.members;
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
@@ -235,7 +237,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
 extern const char g_str_8b74f0[]; // 0x8b74f0 "CompGreetResp"
 // 0x616260
 class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
-    if (!o || !((CTaskManager*)((char*)o->m_intelligence + 4))->FindActiveTaskByType(0x390))
+    if (!o || !o->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x390))
         return 0;
     CPed* leader = g->membership.leader;
     if (!leader || leader->m_nMoveState != 1)
@@ -273,7 +275,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
         g->intel.SetTask_612fe0(best, &task, g->intel.pairs_c, -1, false);
     }
     CEventCreatePartnerTask ev(greet + 1, best, false, 0.0f);
-    ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&ev, false);
+    o->m_intelligence->GetEventGroup()->Add(&ev, false);
     m = g->membership.members;
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
@@ -579,7 +581,7 @@ void CPedGroupMembership::Process() {
         d.z = pp->z - lp->z;
         float d2 = d.y * d.y + d.x * d.x + d.z * d.z;
         float r2 = m_separationRange * m_separationRange;
-        if (r2 < d2 && ((char*)p)[0x2f] == ((char*)l)[0x2f])
+        if (r2 < d2 && p->m_areaCode == l->m_areaCode)
             RemoveMember(i);
     }
 }
@@ -920,7 +922,7 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
         if (!(gModelInfos[model]->m_pRwObject))
             continue;
         CEntity* near_[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-        Func_624980(&at, *(float*)(((char*)gModelInfos[model]->m_pColModel) + 0x24), 9, near_, 1, 1, 1);
+        Func_624980(&at, gModelInfos[model]->m_pColModel->m_boundSphereRadius, 9, near_, 1, 1, 1);
         bool blocked = false;
         for (int k = 0; k < 9; k++) {
             if (!near_[k])
@@ -971,9 +973,9 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
         grp->intel.Process();
         CTask* wander = new CTaskComplexWanderGang(4, (unsigned char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 8.0), 5000, 1, g_8bae28);
         CPed* p = peds[k];
-        ((CTaskManager*)((char*)p->m_intelligence + 4))->SetTask(wander, 4, 0);
+        p->m_intelligence->m_TaskMgr.SetTask(wander, 4, 0);
         CTask* be = new CTaskComplexBeInGroup(g, 0);
-        ((CTaskManager*)((char*)p->m_intelligence + 4))->SetTask(be, 3, 0);
+        p->m_intelligence->m_TaskMgr.SetTask(be, 3, 0);
     }
     return true;
 }
@@ -996,15 +998,15 @@ char __stdcall Func_6196d0(int a0, int a1, unsigned a2, int type) {
 // 0x619750
 float CWeaponInfo::Func_619750(bool duck) {
     if (duck)
-        return *(float*)(gWeaponEffects_d162e8[m_nAimOffsetIndex] + 8);
-    return *(float*)(gWeaponEffects_d162e8[m_nAimOffsetIndex] + 0);
+        return ((WeaponEffectRecord*)gWeaponEffects_d162e8[m_nAimOffsetIndex])->field_8;
+    return ((WeaponEffectRecord*)gWeaponEffects_d162e8[m_nAimOffsetIndex])->field_0;
 }
 
 // 0x619790
 float CWeaponInfo::Func_619790(bool duck) {
     if (duck)
-        return *(float*)(gWeaponEffects_d162e8[m_nAimOffsetIndex] + 0xc);
-    return *(float*)(gWeaponEffects_d162e8[m_nAimOffsetIndex] + 4);
+        return ((WeaponEffectRecord*)gWeaponEffects_d162e8[m_nAimOffsetIndex])->field_c;
+    return ((WeaponEffectRecord*)gWeaponEffects_d162e8[m_nAimOffsetIndex])->field_4;
 }
 
 // 0x6197d0
@@ -1176,7 +1178,7 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
 extern CVector g_9456f4; // 0x9456f4 (0, 0, 1)
 // 0x619d50
 void CPedIK::Func_619d50(CAnimBlendFrameData* frame, float* ang, bool replace) {
-    void* m = *(void**)((char*)frame + 0x10);
+    void* m = frame->frame;
     RwFrameRotate_81ffd0(m, &g_9456dc, (float)(ang[0] * 180.0 / (double)PI), replace ? 1 : 0);
     RwFrameRotate_81ffd0(m, &g_9456f4, (float)(ang[1] * 180.0 / (double)PI), 1);
     m_ped->field_470 |= 0x4000;
@@ -1191,11 +1193,11 @@ void CPedIK::Func_619de0(CVector* target, float s) {
     CVector o = *pos;
     CMatrix* m = p->m_matrix; // sic: used even when there is none
     bool duck = (p->m_nPedFlags >> 26) & 1;
-    float k = duck ? *(float*)(gWeaponEffects_d162e8[wi->m_nAimOffsetIndex] + 8) : *(float*)(gWeaponEffects_d162e8[wi->m_nAimOffsetIndex] + 0);
+    float k = duck ? ((WeaponEffectRecord*)gWeaponEffects_d162e8[wi->m_nAimOffsetIndex])->field_8 : ((WeaponEffectRecord*)gWeaponEffects_d162e8[wi->m_nAimOffsetIndex])->field_0;
     o.x += m->right.x * k;
     o.y += m->right.y * k;
     o.z += m->right.z * k;
-    k = duck ? *(float*)(gWeaponEffects_d162e8[wi->m_nAimOffsetIndex] + 0xc) : *(float*)(gWeaponEffects_d162e8[wi->m_nAimOffsetIndex] + 4);
+    k = duck ? ((WeaponEffectRecord*)gWeaponEffects_d162e8[wi->m_nAimOffsetIndex])->field_c : ((WeaponEffectRecord*)gWeaponEffects_d162e8[wi->m_nAimOffsetIndex])->field_4;
     o.x += m->at.x * k;
     o.y += m->at.y * k;
     o.z += m->at.z * k;
@@ -1293,8 +1295,8 @@ void CPedIK::PitchForSlope() {
     } else {
         if (m_fSlopePitch > 0.01f || m_fSlopePitch < -0.01f) {
             void* frame = BONE_FRAME_61A(data, hier, 2);
-            CTask* task = ((CTaskManager*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0();
-            if (task && (((CTaskManager*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0())->GetTaskType() == 0x403) {
+            CTask* task = m_ped->m_intelligence->m_TaskMgr.Func_6ad8d0();
+            if (task && (m_ped->m_intelligence->m_TaskMgr.Func_6ad8d0())->GetTaskType() == 0x403) {
                 RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(m_fSlopePitch * 180.0 / (double)PI), 1);
                 m_ped->field_470 |= 0x4000;
             } else {
@@ -1507,9 +1509,8 @@ void __fastcall SetPosnV(CPed* ped, int, float* v);                  // 0x4259e0
 void __fastcall SetTask(CPed* ped, int, void* t, int slot, int b);  // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
 int DraftCall_00853e0c();                                               // 0x853e0c random int
 // the placement a ped is positioned by: its own (+4) or its attached parent's matrix (+0x30)
-static float* EntityPos_617(CPed* e) {
-    char* par = *(char**)((char*)e + 0x14);
-    return par ? (float*)(par + 0x30) : (float*)((char*)e + 4);
+static CVector* EntityPos_617(CPed* e) {
+    return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
 
 // 0x6186a0
@@ -1519,8 +1520,8 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
     if (g < 0)
         return 0;
     if (gCamera.IsSphereVisibleM((CVector*)p, g_8a1d44, g_bfce94) || (g_bfcdb8 && gCamera.IsSphereVisibleM((CVector*)p, g_8a1d44, g_bfcedc))) {
-        float* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
-        float dx = p[0] - pp[0], dy = p[1] - pp[1];
+        CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
+        float dx = p[0] - pp->x, dy = p[1] - pp->y;
         if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
             return 0;
     }
@@ -1554,11 +1555,11 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
             continue;
         // ring offset around the first point (table at 0xca6da0), placed on the ground
         float ox = gGangFollowerOffsets.xy[2 * k], oy = gGangFollowerOffsets.xy[2 * k + 1];
-        float* cam = (float*)first->GetPosition(); // ecx = the first ped in the original (ebp-0x20)
-        float v[3] = {cam[0] + ox, cam[1] + oy, cam[2] + g_8a1dd8};
+        CVector* cam = first->GetPosition(); // ecx = the first ped in the original (ebp-0x20)
+        float v[3] = {cam->x + ox, cam->y + oy, cam->z + g_8a1dd8};
         SetPosnV(np, 0, v);
-        float* ep = EntityPos_617(np);
-        float ps[3] = {ep[0], ep[1], ep[2]};
+        CVector* ep = EntityPos_617(np);
+        float ps[3] = {ep->x, ep->y, ep->z};
         bool onGround = false;
         float gz2 = GroundZ(ps[0], ps[1], ps[2] + g_8a1dc0, &onGround, 0);
         float h = gz2 + g_8a1dc0;
@@ -1568,7 +1569,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
             RemovePed_62e8f0((CEntity*)np);
             continue;
         }
-        float dh = fabs(h - ((float*)first->GetPosition())[2]);
+        float dh = fabs(h - first->GetPosition()->z);
         if (dh > g_8a1dcc) {
             RemovePed_62e8f0((CEntity*)np);
             continue;
@@ -1613,8 +1614,8 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
     float r = g_8a1dd0 / (1.0f - (float)cos(0.0f /* x87 operand lost in the draft */)) /* _CIcos */;
     float len = (float)sqrt(r);
     if (gCamera.IsSphereVisible((CVector*)p, len)) {
-        float* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
-        float dx = p[0] - pp[0], dy = p[1] - pp[1];
+        CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
+        float dx = p[0] - pp->x, dy = p[1] - pp->y;
         if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
             return 0;
     }

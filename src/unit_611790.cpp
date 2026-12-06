@@ -804,7 +804,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
         p->Teleport(x, y, z, 0);
         p->MoveToNearbyFreeSpot();
         CPedIntelligence* intelp = p->m_intelligence;
-        CTask** prim = (CTask**)((char*)intelp + 4);
+        CTask** prim = intelp->m_TaskMgr.primary;
         if (prim[0] || prim[1] || prim[2]) {
             CTask* t = prim[0] ? prim[0] : prim[1] ? prim[1]
                                                    : prim[2];

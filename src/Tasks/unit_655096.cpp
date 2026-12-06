@@ -2,6 +2,7 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "DataGlobalsC.h"
+#include "SequenceRecord.h"
 
 // 0x6550a0
 bool CTaskComplexSequence::AddTask(CTask* t) {
@@ -28,15 +29,6 @@ void CTaskComplexSequence::Func_6550e0(int i, CTask* t) {
 }
 
 extern int gOpenSequence;                // 0x946bb8
-// one 0x40-byte record of gRecords_ca5114: count, the 8 owned tasks, two counters (names not known)
-struct SequenceRecord {
-    int count;              // +0x0
-    CTask* tasks[8];        // +0x4 .. +0x20 owned objects (deleted by Func_655130)
-    int field_24;           // +0x24
-    int field_28;           // +0x28
-    char field_2c[0x14];    // +0x2c .. +0x40 (not used by this unit)
-};
-typedef char SequenceRecord_size_check[sizeof(SequenceRecord) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 extern SequenceRecord gRecords_ca5114[0x40]; // 0xca5114
 // 64 records: owned objects deleted, counters cleared
 // 0x655130

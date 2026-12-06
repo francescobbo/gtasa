@@ -1,3 +1,4 @@
+#include "PathNode.h"
 #include "Common.h"
 #include "ColPoint.h"
 #include "Maths.h"
@@ -1214,7 +1215,7 @@ char Func_4a3860() {
     return 2;
 }
 
-extern char* gPathNodes[]; // 0x9e7294
+extern CPathNode* gPathNodes[]; // 0x9e7294
 // whether the vehicle's link at +0x3a6 has flag 4 and the one at +0x3a4 hasn't (not vehicle kinds 3/5)
 // 0x4a38e0
 char Func_4a38e0(CVehicle* v) {

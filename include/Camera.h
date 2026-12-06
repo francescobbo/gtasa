@@ -281,7 +281,9 @@ public:
     char pad_14c[4];                             // +0x14c
     float field_150; // +0x150 (0x5397c0 keeps it plus pi as a heading; not named)
     float field_154; // +0x154 (the reset 0x5d99d0 sets 1.0)
-    char pad_158[0x164 - 0x158];                 // +0x158
+    float field_158; // +0x158 (CameraPedModeSpecialCases 0x522b30: the blend of field_160 and field_15c)
+    float field_15c; // +0x15c (the ground height above the ped, set by 0x522b30 every 12th frame)
+    float field_160; // +0x160 (the previous field_15c, copied by 0x522b30 before each update)
     float m_fAvoidTheGeometryProbsTimer; // +0x164 (reset to 0 by 0x520050) (gta-reversed, by use)
     unsigned short field_168; // +0x168 (set to 1 or 0xffff by 0x520050: a sign)
     char pad_16a[2];                             // +0x16a

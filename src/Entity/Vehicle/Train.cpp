@@ -237,7 +237,7 @@ unsigned char CTrainNode::GetLightingFromCollision() {
 }
 
 extern void* gCTrainVtbl_8bd524[];          // 0x8bd524
-extern char gHandling_caca24[][0xe0];       // 0xcaca24 vehicle handling records
+extern tHandlingData gHandling_caca24[];       // 0xcaca24 vehicle handling records
 int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
 // the train ctor: CVehicle, vehicle type 6, handling, model, colours, physics from the handling and
 // the train state (+0x5b8..)

@@ -186,7 +186,7 @@ void SetUpCarOccupants(CVehicle* vehicle, int pedType, int minPass, int a, int b
     short model = veh->m_modelIndex;
     if (IsModelOfType(model)) {
         int key = CAnimManager::GetAnimationBlockIndex("van");
-        if (((int(__thiscall*)(char*))(*(void***)(gModelInfos[model]))[0x38 / 4])(((char*)gModelInfos[model])) == key && n >= 1)
+        if (gModelInfos[model]->GetAnimFileIndex() == key && n >= 1)
             n = 1;
     }
     for (int i = 0; i < n; i++) {
@@ -255,9 +255,8 @@ float Func_423730(CEntity* e) {
 // draft: the clamped factor of a link's record (14-byte car path link); structure from the asm, the
 // operands of the distance are not confirmed
 float Ext_423a40(CBmx* v, unsigned short link) {
-    short* r = (short*)((char*)gCarPathLinks[link >> 10] + (link & 0x3ff) * 14);
-    float x = (float)(r[0] * g_8a1ed8), z = (float)(r[2] * g_8a1ed8);
-    (void)(char*)v;
+    CCarPathLink* r = gCarPathLinks[link >> 10] + (link & 0x3ff);
+    float x = (float)(r->x * g_8a1ed8), z = (float)(r->y * g_8a1ed8); // the header's y (+2) is the draft's z
     float d = sqrtf(x * x + z * z);
     if (d < g_8a2240)
         return g_8a1e20;
@@ -283,13 +282,13 @@ void Ext_423bf0(CBmx* vehicle, unsigned short link, char dir, float* angle, floa
     unsigned area = (link >> 10) & 0x3f;
     if (gPaths.m_pPathNodes[area] == 0)
         return;
-    unsigned char* r = (unsigned char*)((char*)gCarPathLinks[area] + (link & 0x3ff) * 14);
-    float fx = (float)(signed char)r[8] * g_8a1ef0 * (float)dir;
-    float fy = (float)(signed char)r[9] * g_8a1ef0 * (float)dir;
+    CCarPathLink* r = gCarPathLinks[area] + (link & 0x3ff);
+    float fx = (float)r->dirX * g_8a1ef0 * (float)dir;
+    float fy = (float)r->dirY * g_8a1ef0 * (float)dir;
     CMatrixLink* q = v->m_matrix;
-    float* p = q ? (float*)&q->pos : (float*)&v->m_placement;
+    float* p = q ? &q->pos.x : &v->m_placement.x;
     GetATanOfXY(x - p[0], y - p[1]);
-    unsigned char b = r[0xb];
+    unsigned char b = r->field_b;
     float lo, lc;
     if ((b & 7) == 0) {
         lc = (float)((b >> 3) & 7) * g_8a1dd0;
@@ -308,16 +307,16 @@ void Ext_423bf0(CBmx* vehicle, unsigned short link, char dir, float* angle, floa
         }
         lo = (float)(bc & 7);
         lc = (float)(bo & 7);
-        lo = (float)r[10] / g_8a2250 + lo;
+        lo = (float)r->field_a / g_8a2250 + lo;
     }
     lo -= g_8a2248;
     lc -= g_8a2248;
     float k = g_8a1ee8;
     q = v->m_matrix;
-    p = q ? (float*)&q->pos : (float*)&v->m_placement;
+    p = q ? &q->pos.x : &v->m_placement.x;
     float a0 = GetATanOfXY((x + fy * lo * k) - p[0], (y - fx * lo * k) - p[1]);
     q = v->m_matrix;
-    p = q ? (float*)&q->pos : (float*)&v->m_placement;
+    p = q ? &q->pos.x : &v->m_placement.x;
     float a1 = GetATanOfXY((x - lc * fy * k) - p[0], (y + k * lc * fx) - p[1]);
     float base = *angle;
     float d0 = a0 - base;
@@ -391,9 +390,9 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
     float by = p1->m_matrix->up.y;
     float bz = 0.0f;
     Norm3(bx, by, bz);
-    float* pp = (float*)&p1->m_matrix->pos;
+    float* pp = &p1->m_matrix->pos.x;
     if (p1->m_matrix == 0)
-        pp = (float*)&p1->m_placement;
+        pp = &p1->m_placement.x;
     float* cp = FindPlayerCoors_560ce0(nullptr, -1);
     float dx = cp[0] - pp[0];
     float dy = cp[1] - pp[1];
@@ -403,9 +402,9 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
         den = g_8a1efc;
     float t = -(ay * dy + ax * dx + az * dz) / den;
     if (t >= 0.0f) {
-        pp = (float*)&p1->m_matrix->pos;
+        pp = &p1->m_matrix->pos.x;
         if (p1->m_matrix == 0)
-            pp = (float*)&p1->m_placement;
+            pp = &p1->m_placement.x;
         cp = FindPlayerCoors_560ce0(nullptr, -1);
         float fv = by * p1->m_moveSpeed[1] + bx * p1->m_moveSpeed[0] + bz * p1->m_moveSpeed[2];
         t = ((cp[1] - pp[1]) * by + (cp[0] - pp[0]) * bx + (cp[2] - pp[2]) * bz + t * (bz * (float)g_8a1dd8 + bx * vx + by * vy)) - fv * t;
@@ -448,7 +447,7 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
 // The x87 arguments of the trig calls are not modelled yet.
 int Func_4242d0(CPhysical* p0, float p1, float p2, float* out) {
     CMatrixLink* m = p0->m_matrix;
-    float* pp = m ? (float*)&m->pos : (float*)&p0->m_placement;
+    float* pp = m ? &m->pos.x : &p0->m_placement.x;
     float fk = (float)g_8a1d38;
     float px = pp[0] + p0->m_moveSpeed[0] * fk;
     float py = pp[1] + p0->m_moveSpeed[1] * fk;
@@ -487,7 +486,7 @@ float Func_424450(CPhysical* p1, float ang) {
         float dy = p1->m_moveSpeed[1] * fk;
         float dz = p1->m_moveSpeed[2] * fk;
         CMatrixLink* m = p1->m_matrix;
-        float* pp = m ? (float*)&m->pos : (float*)&p1->m_placement;
+        float* pp = m ? &m->pos.x : &p1->m_placement.x;
         float from[3] = {pp[0] + dx, pp[1] + dy, pp[2] + dz};
         CVector dir = {ox, oy, 0.0f};
         dir.Normalise();
@@ -1283,7 +1282,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
             CPathNode* n = Node_425(g_9e0c2c_425);
             unsigned short nl = gPathCarLinks[(unsigned short)n->field_12][n->field_10];
             if (gPaths.m_pPathNodes[nl >> 10]) {
-                CCarPathLink* navi = (CCarPathLink*)((char*)gCarPathLinks[nl >> 10] + (nl & 0x3ff) * 0xe);
+                CCarPathLink* navi = gCarPathLinks[nl >> 10] + (nl & 0x3ff);
                 g_c9d00d = 0;
                 if ((navi->field_b & 7) >= 2 || (navi->field_b & 0x38) >= 0x10) {
                     float nx = (float)(navi->x * 0.125) - pos.x;
@@ -1451,13 +1450,13 @@ int ChooseCarModelToLoad_4266d0(int* type) {
             return -1;
         int sum = 0;
         for (int i = 0; i < 10; i++)
-            sum += ((unsigned char*)z)[i];
+            sum += z->GangStrength[i];
         if (!sum)
             return -1;
         int gang = 0;
         int r = (int)(Rand01_426() * sum);
-        while ((int)((unsigned char*)z)[gang] < r) {
-            r -= ((unsigned char*)z)[gang];
+        while ((int)z->GangStrength[gang] < r) {
+            r -= z->GangStrength[gang];
             gang++;
         }
         if (g_9e0c83)

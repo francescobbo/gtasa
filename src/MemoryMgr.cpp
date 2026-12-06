@@ -15,6 +15,7 @@
 #include <math.h>
 #include "MemoryHeap.h"
 #include "DataGlobalsC.h"
+#include "tMemBlockHeader.h"
 extern char g_d189e4;  // 0xd189e4
 extern char g_d18a2c;  // 0xd18a2c
 extern int* g_d18988;  // 0xd18988
@@ -113,14 +114,6 @@ void CIntStack16::Push_778890(int* val) {
     count++;
 }
 
-// the 0x10 bytes the pool allocator keeps below each block (read back by the functions below): the size, and
-// the statistics index that Func_778970 / Func_7789b0 count the block under (-1 = none)
-struct tMemBlockHeader {
-    int size;       // +0x0
-    short field_4;  // +0x4
-    short idx;      // +0x6
-    char pad_8[8];  // +0x8
-};
 
 // 0x7788c0
 int Func_7788c0(char* p) { return ((tMemBlockHeader*)p)[-1].size; }

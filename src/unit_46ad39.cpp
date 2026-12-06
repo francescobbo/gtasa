@@ -5,6 +5,7 @@
 #include "StreamingInfo_407.h"
 #include "PedIntelligence.h"
 #include "RunningScript.h"
+#include "BuildingSwaps.h"
 #include "PatrolRoute.h"
 #include "MenuMgr.h"
 #include "ScrObj.h"
@@ -68,13 +69,13 @@
 // (each is an extern array starting at the given address)
 extern char gScriptSpace_ac12d0[0x41ac8]; // 0xac12d0
 extern int gScriptLocals_ac02d0[0x400];   // 0xac02d0
-extern char gScripts_b02da0[0x5400];      // 0xb02da0: 0x60 running scripts of 0xe0
+extern CRunningScript gScripts_b02da0[0x60]; // 0xb02da0: 0x60 running scripts of 0xe0
 extern tUsedObject gScrE_abc4e0[0x2b34 / 0x1c]; // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
 extern int gMissionOffsets[200];          // 0xabbe48
 extern tScriptSphere gScrG[16];           // 0xb08bc0 (0x18 each)
 extern tScriptText gScriptText[0x66];     // 0xb08d40 (0x44 each, to 0xb0a6ca)
 extern tScriptRectangle gScrI[0x80];      // 0xb0a6c0 (0x3c each, to 0xb0c4de)
-extern unsigned int gScrJ_abc3a0[25][3];  // 0xabc3a0 building swaps: building, model, old model
+extern tBuildingSwap gScrJ_abc3a0[25];    // 0xabc3a0 building swaps: building, model, old model
 extern CEntity* gObjects[20];             // 0xabc350 invisible entities
 extern char gScrMisc_abb8e0[0x600];       // 0xabb8e0: scalar flags (offsets below)
 extern char gScrMisc2_abf010[0x10];       // 0xabf010
@@ -1411,8 +1412,7 @@ void InitScripts() {
         gScriptLocals_ac02d0[i] = 0;
     gActiveScripts = 0;
     CRunningScript* prev = 0;
-    for (char* s = gScripts_b02da0; s < gScripts_b02da0 + 0x5400; s += 0xe0) {
-        CRunningScript* script = (CRunningScript*)s;
+    for (CRunningScript* script = gScripts_b02da0; script < gScripts_b02da0 + 0x60; script++) {
         script->Init();
         script->next = prev;
         script->prev = 0;
@@ -1563,9 +1563,9 @@ loaded:
             RemoveTxd(slot);
     }
     for (int k = 0; k < 25; k++) {
-        gScrJ_abc3a0[k][0] = 0;
-        gScrJ_abc3a0[k][1] = -1;
-        gScrJ_abc3a0[k][2] = -1;
+        gScrJ_abc3a0[k].m_pBuilding = 0;
+        gScrJ_abc3a0[k].m_nNewModelIndex = -1;
+        gScrJ_abc3a0[k].m_nOldModelIndex = -1;
     }
     for (int i = 0; i < 20; i++)
         gObjects[i] = 0;

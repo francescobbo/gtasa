@@ -419,7 +419,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
     int type = m_pSubTask->GetTaskType();
     if (type == 0x134) {
         m_SubTaskStartTimeMs = gTimeMs;
-        CTaskManager& intel = ((CPedIntelligence*)*(char**)((char*)ped + 0x47c))->m_TaskMgr;
+        CTaskManager& intel = p->GetIntelligence()->m_TaskMgr;
         if (intel.GetTaskSecondary(4) != nullptr)
             return nullptr;
         intel.SetTaskSecondary(new CTaskSimpleHoldEntity(m_EntityToPickUp, &m_HoldPosition, 6, 1, 0x13e, 0x51, false), 4);
@@ -471,8 +471,8 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
     if (m_pSubTask != nullptr) {
         int type = m_pSubTask->GetTaskType();
         if (type == 0x134) {
-            int* sub = (int*)m_pSubTask;
-            if (sub[0xe] == 0 && *(char*)&sub[0xd] == 0 &&
+            CTaskSimpleHoldEntity* sub = (CTaskSimpleHoldEntity*)m_pSubTask;
+            if (sub->m_pAnimBlendAssociation == 0 && sub->m_bEntityDropped == 0 &&
                 (unsigned)(m_SubTaskStartTimeMs + gLayoutDraft_949388) < (unsigned)gTimeMs) {
                 m_pSubTask->MakeAbortable(p, 1, nullptr);
                 return nullptr;
@@ -517,13 +517,13 @@ CTaskSimpleDuck::~CTaskSimpleDuck() {
     if (m_DuckAnim) {
         m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         CAnimBlendAssociation* p = m_DuckAnim;
-        if (p->blendAmount > 0.0f && p->blendDelta >= 0.0f && ((((char*)p)[0x2e] >> 4) & 1))
+        if (p->blendAmount > 0.0f && p->blendDelta >= 0.0f && ((p->flags >> 4) & 1))
             p->blendDelta = gLayoutDraft_8a3ed4;
     }
     if (m_MoveAnim) {
         m_MoveAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         CAnimBlendAssociation* p = m_MoveAnim;
-        if (p->blendAmount > 0.0f && p->blendDelta >= 0.0f && ((((char*)p)[0x2e] >> 4) & 1))
+        if (p->blendAmount > 0.0f && p->blendDelta >= 0.0f && ((p->flags >> 4) & 1))
             p->blendDelta = gLayoutDraft_8a3ed4;
     }
 }
@@ -544,7 +544,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 4) {
         if (m_DuckAnim) {
             CAnimBlendAssociation* p = m_DuckAnim;
-            if (((((char*)p)[0x2e] >> 4) & 1) == 0)
+            if (((p->flags >> 4) & 1) == 0)
                 CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, gLayoutDraft_8a2444);
             else
                 p->blendDelta = gLayoutDraft_8a2478;
@@ -567,7 +567,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
         if (m_DuckAnim) {
             CAnimBlendAssociation* p = m_DuckAnim;
             if (p->blendAmount > 0.0f && p->blendDelta > 0.0f) {
-                if ((((char*)p)[0x2e] >> 4) & 1)
+                if ((p->flags >> 4) & 1)
                     p->blendDelta = speed;
                 CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, -speed);
                 ped->field_538 = 1;
@@ -1130,7 +1130,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
         else {
             m_pEntityToHold->m_flags &= ~1u;
             CEntity* e = m_pEntityToHold;
-            unsigned char type = *((unsigned char*)e + 0x36) & 7;
+            unsigned char type = e->m_typeStatus & 7;
             if (type == 4) {
                 unsigned f = e->m_flags;
                 if ((type & f) || (f & 0x40000)) {
@@ -1138,7 +1138,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
                     ((CPhysical*)m_pEntityToHold)->AddToMovingList();
                 }
                 ((CPhysical*)m_pEntityToHold)->m_physicalFlags |= 0x2000000;
-                *((char*)m_pEntityToHold + 0xb8) = 0;
+                ((CPhysical*)m_pEntityToHold)->m_restFrames = 0;
             }
             float h = m_pEntityToHold->GetHeading();
             m_fRotation = h - ped->m_fCurrentRotation;
@@ -1200,10 +1200,10 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
 
 // ---- 0x6c2720 CTaskSimpleHoldEntity::SetPedPosition (set the entity's position)
 void* GetAnimHierarchyFromSkinClump(void* clump);                      // 0x761890
-static char* BoneMatrix_6c2(CPed* ped, int bone) {
+static RwMatrix* BoneMatrix_6c2(CPed* ped, int bone) {
     RpHAnimHierarchy* hier = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     int i = RpHAnimIDGetIndex(hier, ped->m_apBones[bone]->nodeId);
-    return ((char*)RpHAnimHierarchyGetMatrixArray(hier)) + i * 0x40;
+    return RpHAnimHierarchyGetMatrixArray(hier) + i;
 }
 // pick up / put down wait for the anim (a put down past it drops the entity); then the entity
 // follows the ped (its position, or the bone with the offset: in the bone's frame with flag 0x10,
@@ -1235,7 +1235,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
         v.x = field_c;
         v.y = field_10;
         v.z = field_14;
-        char* bone = BoneMatrix_6c2(ped, (unsigned char)m_nBoneFrameId);
+        RwMatrix* bone = BoneMatrix_6c2(ped, (unsigned char)m_nBoneFrameId);
         RwV3dTransformPoints(&v, &v, 1, bone);
         CEntity* h = m_pEntityToHold;
         if (!h->m_matrix) {
@@ -1251,8 +1251,8 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
         off.z = field_14;
         CVector tmp;
         CVector v = *Multiply3x3_MV(&tmp, ped->m_matrix, &off);
-        char* bone = BoneMatrix_6c2(ped, (unsigned char)m_nBoneFrameId);
-        CVector bp = *(CVector*)(bone + 0x30);
+        RwMatrix* bone = BoneMatrix_6c2(ped, (unsigned char)m_nBoneFrameId);
+        CVector bp = {bone->pos.x, bone->pos.y, bone->pos.z};
         v.x = bp.x + v.x;
         v.y = bp.y + v.y;
         v.z = bp.z + v.z;
@@ -1399,15 +1399,15 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
     }
     e = this->m_EntityToPickUp;
     if ((e->m_typeStatus & 7) == 4) {
-        int* z = (int*)((char*)e + 0x44);
-        z[0] = 0;
-        z[2] = 0;
-        z[4] = 0;
-        z[1] = 0;
-        z[3] = 0;
-        z[5] = 0;
+        CPhysical* ph = (CPhysical*)e;
+        ph->m_moveSpeed[0] = 0;
+        ph->m_moveSpeed[2] = 0;
+        ph->m_turnSpeed[1] = 0;
+        ph->m_moveSpeed[1] = 0;
+        ph->m_turnSpeed[0] = 0;
+        ph->m_turnSpeed[2] = 0;
         void** vt = *(void***)e;
-        ((void(__thiscall*)(void*, int))vt[4])(((char*)e), 1);
+        ((void(__thiscall*)(CEntity*, int))vt[4])(e, 1);
     }
     RwObject* t = this->m_EntityToPickUp->m_rwObject;
     if (t != 0) {
@@ -1463,7 +1463,6 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
 
 // 0x6c1fe0
 void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
-    char* pd = (char*)ped;
     if (this->field_1c != 0.0f) {
         CAnimBlendAssociation* e = this->m_MoveAnim;
         if (e != 0) {

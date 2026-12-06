@@ -934,7 +934,7 @@ CPedAttractor::CPedAttractor(C2dEffectAttractor* fx, CEntity* e, int a3, int max
     m_QueueDir = *Multiply3x3_MV(&tmp, &m, &v);
     v = fx->m_vecUseDir;
     m_UseDir = *Multiply3x3_MV(&tmp, &m, &v);
-    sprintf(field_84, (char*)fx + 0x38);
+    sprintf(field_84, fx->m_szScriptName);
 }
 
 // 0x609ac0

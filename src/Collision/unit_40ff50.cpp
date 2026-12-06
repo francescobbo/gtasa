@@ -23,6 +23,7 @@
 #include "ColData.h"
 #include "ColLine.h"
 #include "ColBox.h"
+#include "ColTriangle.h"
 #include "ColPoint.h"
 #include "ColSphere.h"
 #include "CompressedVector.h"
@@ -328,10 +329,14 @@ bool ProcessSphereBox(const float* s, const char* box, CColPoint* cp, float* min
         return false;
     cp->point = nearP;
     DivideVector(&cp->normal, &d, dist);
-    *(short*)((char*)cp + 0x20) = *(short*)(s + 4);
-    cp->field_22 = ((char*)s)[0x12];
-    *(short*)((char*)cp + 0x23) = *(short*)(box + 0x18);
-    cp->field_24[1] = box[0x1a];
+    const CColSphere* sp = (const CColSphere*)s;
+    const CColBox* bx = (const CColBox*)box;
+    cp->surfaceA = sp->m_Surface.m_nMaterial;
+    cp->field_21 = sp->m_Surface.m_nPiece;
+    cp->field_22 = sp->m_Surface.m_nLighting;
+    cp->surfaceB = bx->m_Surface.m_nMaterial;
+    cp->field_24[0] = bx->m_Surface.m_nPiece;
+    cp->field_24[1] = bx->m_Surface.m_nLighting;
     cp->field_28 = s[3] - dist;
     *minDistSq = dsq;
     return true;
@@ -419,9 +424,12 @@ bool ProcessLineSphere(const float* line, const float* sphere, CColPoint* cp, fl
     n.Normalise();
     cp->point = p;
     cp->normal = n;
-    *(short*)((char*)cp + 0x23) = *(short*)(sphere + 4);
-    cp->field_24[1] = ((char*)sphere)[0x12];
-    *(short*)((char*)cp + 0x20) = 0;
+    const CColSphere* sp = (const CColSphere*)sphere;
+    cp->surfaceB = sp->m_Surface.m_nMaterial;
+    cp->field_24[0] = sp->m_Surface.m_nPiece;
+    cp->field_24[1] = sp->m_Surface.m_nLighting;
+    cp->surfaceA = 0;
+    cp->field_21 = 0;
     *minT = t;
     gNumLineSphereTests += 2;
     return true;
@@ -555,16 +563,18 @@ static void LineBoxFace_411b(const float* l, const float* b, int a, bool maxFace
 // the line (start +0, end +0x10) against a box (min, max, surface +0x18, light +0x1a): a start inside
 // gives 0x410850's point at t 0; else the nearest face crossing earlier than *minT fills the col point
 // 0x411bd0
-bool ProcessLineBox_411bd0(const float* l, const char* box, CColPoint* cp, float* minT) {
-    const float* b = (const float*)box;
+bool ProcessLineBox_411bd0(const float* l, const CColBox* box, CColPoint* cp, float* minT) {
+    const float* b = &box->m_min.x;
     float best = 1.0f;
     if (b[0] < l[0] && b[1] < l[1] && b[2] < l[2] && l[0] < b[3] && l[1] < b[4] && l[2] < b[5]) {
         if (l[4] < b[0] || l[5] < b[1] || l[6] < b[2] || b[3] < l[4] || b[4] < l[5] || b[5] < l[6])
             gNumLineSphereTests++;
         Func_410850(b, l, cp);
-        *(short*)((char*)cp + 0x20) = 0;
-        *(short*)((char*)cp + 0x23) = *(short*)(box + 0x18);
-        cp->field_24[1] = box[0x1a];
+        cp->surfaceA = 0;
+        cp->field_21 = 0;
+        cp->surfaceB = box->m_Surface.m_nMaterial;
+        cp->field_24[0] = box->m_Surface.m_nPiece;
+        cp->field_24[1] = box->m_Surface.m_nLighting;
         *minT = 0.0f;
         return true;
     }
@@ -582,9 +592,11 @@ bool ProcessLineBox_411bd0(const float* l, const char* box, CColPoint* cp, float
     f[1] = hit[1];
     f[2] = hit[2];
     f[6] = n[2];
-    *(short*)((char*)cp + 0x23) = *(short*)(box + 0x18);
-    cp->field_24[1] = box[0x1a];
-    *(short*)((char*)cp + 0x20) = 0;
+    cp->surfaceB = box->m_Surface.m_nMaterial;
+    cp->field_24[0] = box->m_Surface.m_nPiece;
+    cp->field_24[1] = box->m_Surface.m_nLighting;
+    cp->surfaceA = 0;
+    cp->field_21 = 0;
     *minT = best;
     if (b[0] <= l[4] && b[1] <= l[5] && b[2] <= l[6] && l[4] <= b[3] && l[5] <= b[4] && l[6] <= b[5])
         gNumLineSphereTests++;
@@ -638,8 +650,7 @@ bool DiskTriangleHit_4123f0(CColPoint* tmp, CMatrix* m, const char* disk, CColPo
 
 // the line crosses the triangle (0x412b10 without the col point)
 // 0x412580
-bool TestLineTriangle_412580(const float* l, const char* verts, const char* tri_, const char* plane_) {
-    const unsigned short* tri = (const unsigned short*)tri_;
+bool TestLineTriangle_412580(const float* l, const CCompressedVector* verts, const CColTriangle* tri, const char* plane_) {
     const short* pl = (const short*)plane_;
     float nx = pl[0] * 0.000244140625, ny = pl[1] * 0.000244140625, nz = pl[2] * 0.000244140625;
     float d = pl[3] * 0.0078125;
@@ -651,9 +662,9 @@ bool TestLineTriangle_412580(const float* l, const char* verts, const char* tri_
     float px = l[0] + t * dx;
     float py = (l[5] - l[1]) * t + l[1];
     float pz = t * (l[6] - l[2]) + l[2];
-    const short* va = (const short*)(verts + tri[0] * 6);
-    const short* vb = (const short*)(verts + tri[1] * 6);
-    const short* vc = (const short*)(verts + tri[2] * 6);
+    const short* va = &verts[tri->m_vertices[0]].x;
+    const short* vb = &verts[tri->m_vertices[1]].x;
+    const short* vc = &verts[tri->m_vertices[2]].x;
     int u, v; // projection: the two axes kept
     float p0, p1;
     bool swap;
@@ -723,8 +734,7 @@ bool TestLineTriangle_412580(const float* l, const char* verts, const char* tri_
 // light +7; plane: normal 3 shorts of 1/4096, distance short of 1/128, projection axis byte +8): a hit nearer
 // than *minT fills the col point and, when given, the stored triangle (vertices, +0x24 set, light +0x28)
 // 0x412b10
-bool ProcessLineTriangle_412b10(const float* l, const char* verts, const char* tri_, const char* plane_, CColPoint* cp, float* minT, CStoredCollPoly* stored) {
-    const unsigned short* tri = (const unsigned short*)tri_;
+bool ProcessLineTriangle_412b10(const float* l, const CCompressedVector* verts, const CColTriangle* tri, const char* plane_, CColPoint* cp, float* minT, CStoredCollPoly* stored) {
     const short* pl = (const short*)plane_;
     float nx = pl[0] * 0.000244140625, ny = pl[1] * 0.000244140625, nz = pl[2] * 0.000244140625;
     float d = pl[3] * 0.0078125;
@@ -736,9 +746,9 @@ bool ProcessLineTriangle_412b10(const float* l, const char* verts, const char* t
     float px = l[0] + t * dx;
     float py = (l[5] - l[1]) * t + l[1];
     float pz = t * (l[6] - l[2]) + l[2];
-    const short* va = (const short*)(verts + tri[0] * 6);
-    const short* vb = (const short*)(verts + tri[1] * 6);
-    const short* vc = (const short*)(verts + tri[2] * 6);
+    const short* va = &verts[tri->m_vertices[0]].x;
+    const short* vb = &verts[tri->m_vertices[1]].x;
+    const short* vc = &verts[tri->m_vertices[2]].x;
     int u, v; // projection: the two axes kept
     float p0, p1;
     bool swap;
@@ -808,16 +818,17 @@ bool ProcessLineTriangle_412b10(const float* l, const char* verts, const char* t
     f[4] = nx;
     f[5] = ny;
     f[6] = nz;
-    cp->surfaceB = (char)tri[3];
+    cp->surfaceB = tri->m_nMaterial;
     cp->field_24[0] = 0;
-    cp->field_24[1] = tri_[7];
-    *(short*)((char*)cp + 0x20) = 0;
+    cp->field_24[1] = tri->m_nLighting;
+    cp->surfaceA = 0;
+    cp->field_21 = 0;
     if (stored) {
-        UncompressVector_4101a0(&stored->verts[0], (const short*)(verts + tri[0] * 6));
-        UncompressVector_4101a0(&stored->verts[1], (const short*)(verts + tri[1] * 6));
-        UncompressVector_4101a0(&stored->verts[2], (const short*)(verts + tri[2] * 6));
+        UncompressVector_4101a0(&stored->verts[0], &verts[tri->m_vertices[0]].x);
+        UncompressVector_4101a0(&stored->verts[1], &verts[tri->m_vertices[1]].x);
+        UncompressVector_4101a0(&stored->verts[2], &verts[tri->m_vertices[2]].x);
         stored->valid = 1;
-        stored->lighting = (unsigned char)tri_[7];
+        stored->lighting = tri->m_nLighting;
     }
     *minT = t;
     return true;
@@ -1166,10 +1177,14 @@ bool ProcessSphereSphere_414b00(const float* a, const float* b, CColPoint* cp, f
     p.z = a[2] - dist * d.z;
     cp->point = p;
     cp->normal = d;
-    *(short*)((char*)cp + 0x20) = *(short*)(a + 4);
-    cp->field_22 = ((char*)a)[0x12];
-    *(short*)((char*)cp + 0x23) = *(short*)(b + 4);
-    cp->field_24[1] = ((char*)b)[0x12];
+    const CColSphere* sa = (const CColSphere*)a;
+    const CColSphere* sb = (const CColSphere*)b;
+    cp->surfaceA = sa->m_Surface.m_nMaterial;
+    cp->field_21 = sa->m_Surface.m_nPiece;
+    cp->field_22 = sa->m_Surface.m_nLighting;
+    cp->surfaceB = sb->m_Surface.m_nMaterial;
+    cp->field_24[0] = sb->m_Surface.m_nPiece;
+    cp->field_24[1] = sb->m_Surface.m_nLighting;
     cp->field_28 = depth;
     *minDistSq = dsq;
     return true;
@@ -1369,8 +1384,10 @@ bool ProcessSphereTriangle_415290(const float* s, const char* verts, const char*
     nrm.Normalise();
     cp->point = p;
     cp->normal = nrm;
-    *(short*)((char*)cp + 0x20) = *(short*)(s + 4);
-    cp->field_22 = ((char*)s)[0x12];
+    const CColSphere* sp = (const CColSphere*)s;
+    cp->surfaceA = sp->m_Surface.m_nMaterial;
+    cp->field_21 = sp->m_Surface.m_nPiece;
+    cp->field_22 = sp->m_Surface.m_nLighting;
     cp->surfaceB = tri[6];
     cp->field_24[0] = 0;
     cp->field_28 = s[3] - dist;
@@ -1383,8 +1400,8 @@ extern unsigned gStoredTriGuard_9dd590;                                         
 extern CStoredCollPoly gStoredTri_9dd564;                                                                                                              // 0x9dd564
 #define gStoredTriSet_9dd588 (gStoredTri_9dd564.valid)                                                                               // 0x9dd588 (set by 0x412b10): one name with the array (no alias assumption)
 bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
-bool ProcessLineBox_411bd0(const float* line, const char* box, CColPoint* cp, float* minT);                                                         // 0x411bd0
-bool ProcessLineTriangle_412b10(const float* line, const char* verts, const char* tri, const char* plane, CColPoint* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
+bool ProcessLineBox_411bd0(const float* line, const CColBox* box, CColPoint* cp, float* minT);                                                       // 0x411bd0
+bool ProcessLineTriangle_412b10(const float* line, const CCompressedVector* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
 CVector* Multiply3x3_MV(CVector* out, const CMatrix* m, const CVector* v);                                                                   // 0x5b3260 rotation only
 CVector* MultiplyMatrixWithVector(CVector* out, const CMatrix* m, const CVector* v);                                                                   // 0x5b3320
 extern CSurfaceInfos gSurfaceInfos_415;                                                                                                        // 0xc0c750
@@ -1454,22 +1471,22 @@ bool TestLineOfSightColModel(const float* line, const CMatrix* m, const CColMode
         return false;
     CColLine lm = LineToModel_415(line, m);
     CColLine* l = &lm;
-    if (!TestLineBox((const float*)l, (const char*)cm))
+    if (!TestLineBox(&l->start.x, (const char*)cm))
         return false;
-    for (int i = 0; i < *(short*)data; i++) {
-        char* s = (char*)data->m_pSpheres + i * 0x14;
-        if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)s[0x10]) && TestLineSphere((const float*)l, s))
+    for (int i = 0; i < (short)data->m_nNumSpheres; i++) {
+        CColSphere* s = data->m_pSpheres + i;
+        if (!SkipSurface_415(seeThrough, shootThrough, s->m_Surface.m_nMaterial) && TestLineSphere(&l->start.x, (const char*)&s->m_center.x))
             return true;
     }
     for (int i = 0; i < (short)data->m_nNumBoxes; i++) {
-        char* b = (char*)data->m_pBoxes + i * 0x1c;
-        if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)b[0x18]) && TestLineBox((const float*)l, b))
+        CColBox* b = data->m_pBoxes + i;
+        if (!SkipSurface_415(seeThrough, shootThrough, b->m_Surface.m_nMaterial) && TestLineBox(&l->start.x, &b->m_min.x))
             return true;
     }
     ColDataGetTrianglePlanes_4149b0(data);
     for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
-        char* tri = (char*)data->m_pTriangles + i * 8;
-        if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)tri[6]) && TestLineTriangle_412580((const float*)l, (char*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10))
+        CColTriangle* tri = data->m_pTriangles + i;
+        if (!SkipSurface_415(seeThrough, shootThrough, tri->m_nMaterial) && TestLineTriangle_412580(&l->start.x, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10))
             return true;
     }
     return false;
@@ -1483,23 +1500,23 @@ bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CCol
         return false;
     CColLine lm = LineToModel_415(line, m);
     CColLine* l = &lm;
-    if (!TestLineBox((const float*)l, (const char*)cm))
+    if (!TestLineBox(&l->start.x, (const char*)cm))
         return false;
     float t = *minT;
-    for (int i = 0; i < *(short*)data; i++) {
-        char* s = (char*)data->m_pSpheres + i * 0x14;
-        if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)s[0x10]))
-            ProcessLineSphere((const float*)l, s, cp, &t);
+    for (int i = 0; i < (short)data->m_nNumSpheres; i++) {
+        CColSphere* s = data->m_pSpheres + i;
+        if (!SkipSurface_415(seeThrough, shootThrough, s->m_Surface.m_nMaterial))
+            ProcessLineSphere(&l->start.x, &s->m_center.x, cp, &t);
     }
     for (int i = 0; i < (short)data->m_nNumBoxes; i++) {
-        char* b = (char*)data->m_pBoxes + i * 0x1c;
-        if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)b[0x18]))
-            ProcessLineBox_411bd0((const float*)l, b, cp, &t);
+        CColBox* b = data->m_pBoxes + i;
+        if (!SkipSurface_415(seeThrough, shootThrough, b->m_Surface.m_nMaterial))
+            ProcessLineBox_411bd0(&l->start.x, b, cp, &t);
     }
     ColDataGetTrianglePlanes_4149b0(data);
     for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
-        char* tri = (char*)data->m_pTriangles + i * 8;
-        if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)tri[6]) && ProcessLineTriangle_412b10((const float*)l, (char*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10, cp, &t, 0))
+        CColTriangle* tri = data->m_pTriangles + i;
+        if (!SkipSurface_415(seeThrough, shootThrough, tri->m_nMaterial) && ProcessLineTriangle_412b10(&l->start.x, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10, cp, &t, 0))
             gNumLineSphereTests++;
     }
     if (!(t < *minT))
@@ -1535,22 +1552,22 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColM
     if (!TestLineBox(l, (const float*)cm))
         return false;
     float t = *minT;
-    for (int i = 0; i < *(short*)data; i++) {
-        char* s = (char*)data->m_pSpheres + i * 0x14;
-        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough((unsigned char)s[0x10]))
-            ProcessLineSphere(l, s, cp, &t);
+    for (int i = 0; i < (short)data->m_nNumSpheres; i++) {
+        CColSphere* s = data->m_pSpheres + i;
+        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough(s->m_Surface.m_nMaterial))
+            ProcessLineSphere(l, &s->m_center.x, cp, &t);
     }
     for (int i = 0; i < (short)data->m_nNumBoxes; i++) {
-        char* b = (char*)data->m_pBoxes + i * 0x1c;
-        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough((unsigned char)b[0x18]))
+        CColBox* b = data->m_pBoxes + i;
+        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough(b->m_Surface.m_nMaterial))
             ProcessLineBox_411bd0(l, b, cp, &t);
     }
     ColDataGetTrianglePlanes_4149b0(data);
     gStoredTriSet_9dd588 = 0;
     for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
-        char* tri = (char*)data->m_pTriangles + i * 8;
-        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough((unsigned char)tri[6]))
-            ProcessLineTriangle_412b10(l, (char*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10, cp, &t, &gStoredTri_9dd564);
+        CColTriangle* tri = data->m_pTriangles + i;
+        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough(tri->m_nMaterial))
+            ProcessLineTriangle_412b10(l, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10, cp, &t, &gStoredTri_9dd564);
     }
     if (!(t < *minT))
         return false;
@@ -2034,11 +2051,11 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
                 if (ProcessLineSphere(l, (const float*)((char*)dB->m_pSpheres + gColSphereIdxB_9deca8[j] * 0x14), lp, &lineDists[li]))
                     gColLineHit_9de238[k] = 1;
             for (int j = 0; j < nBoxB; j++)
-                if (ProcessLineBox_411bd0(l, (char*)dB->m_pBoxes + gColBoxIdxB_9deba8[j] * 0x1c, lp, &lineDists[li]))
+                if (ProcessLineBox_411bd0(l, dB->m_pBoxes + gColBoxIdxB_9deba8[j], lp, &lineDists[li]))
                     gColLineHit_9de238[k] = 1;
             for (int j = 0; j < nTriB; j++) {
                 int ti = gColTriIdxB_9de248[j];
-                if (ProcessLineTriangle_412b10(l, (char*)dB->m_pVertices, (char*)dB->m_pTriangles + ti * 8, (char*)dB->m_pTrianglePlanes + ti * 10, lp, &lineDists[li], 0))
+                if (ProcessLineTriangle_412b10(l, (const CCompressedVector*)dB->m_pVertices, dB->m_pTriangles + ti, (char*)dB->m_pTrianglePlanes + ti * 10, lp, &lineDists[li], 0))
                     gColLineHit_9de238[k] = 1;
             }
             if (gColLineHit_9de238[k])
@@ -2722,11 +2739,10 @@ bool TestVerticalLineBox_411b40(const float* l, const float* box) {
 
 // 0x412b10 for a vertical line (x / y of the start): quick x / y rejection first
 // 0x413180
-bool ProcessVerticalLineTriangle_413180(const float* l, const char* verts, const char* tri_, const char* plane_, CColPoint* cp, float* minT, CStoredCollPoly* stored) {
-    const unsigned short* tri = (const unsigned short*)tri_;
-    const short* va = (const short*)(verts + tri[0] * 6);
-    const short* vb = (const short*)(verts + tri[1] * 6);
-    const short* vc = (const short*)(verts + tri[2] * 6);
+bool ProcessVerticalLineTriangle_413180(const float* l, const CCompressedVector* verts, const CColTriangle* tri, const char* plane_, CColPoint* cp, float* minT, CStoredCollPoly* stored) {
+    const short* va = &verts[tri->m_vertices[0]].x;
+    const short* vb = &verts[tri->m_vertices[1]].x;
+    const short* vc = &verts[tri->m_vertices[2]].x;
     float ax = va[0] * 0.0078125, ay = va[1] * 0.0078125, az = va[2] * 0.0078125;
     float bx = vb[0] * 0.0078125, by = vb[1] * 0.0078125, bz = vb[2] * 0.0078125;
     float cx = vc[0] * 0.0078125, cy = vc[1] * 0.0078125, cz = vc[2] * 0.0078125;
@@ -2826,10 +2842,11 @@ bool ProcessVerticalLineTriangle_413180(const float* l, const char* verts, const
     f[4] = nx;
     f[5] = ny;
     f[6] = nz;
-    cp->surfaceB = (char)tri[3];
+    cp->surfaceB = tri->m_nMaterial;
     cp->field_24[0] = 0;
-    cp->field_24[1] = tri_[7];
-    *(short*)((char*)cp + 0x20) = 0;
+    cp->field_24[1] = tri->m_nLighting;
+    cp->surfaceA = 0;
+    cp->field_21 = 0;
     if (stored) {
         stored->verts[0].x = ax;
         stored->verts[0].y = ay;
@@ -2841,7 +2858,7 @@ bool ProcessVerticalLineTriangle_413180(const float* l, const char* verts, const
         stored->verts[2].y = cy;
         stored->verts[2].z = cz;
         stored->valid = 1;
-        stored->lighting = (unsigned char)tri_[7];
+        stored->lighting = tri->m_nLighting;
     }
     *minT = t;
     return true;
@@ -2964,11 +2981,11 @@ bool TestSphereEntity_418ff0(const float* unused, CEntity* ent) {
     CColData* data = ((CColData*)(*(char**)(e->GetColModel() + 0x2c)));
     if (!data)
         return false;
-    for (int i = *(short*)data - 1; i >= 0; i--)
-        if (TestSphereSphere_4107d0(s, (const float*)((char*)data->m_pSpheres + i * 0x14)))
+    for (int i = (short)data->m_nNumSpheres - 1; i >= 0; i--)
+        if (TestSphereSphere_4107d0(s, &data->m_pSpheres[i].m_center.x))
             return true;
     for (int i = (short)data->m_nNumBoxes - 1; i >= 0; i--)
-        if (TestSphereBox(s, (const float*)((char*)data->m_pBoxes + i * 0x1c)))
+        if (TestSphereBox(s, &data->m_pBoxes[i].m_min.x))
             return true;
     if (data)
         ColDataGetTrianglePlanes_4149b0(data);

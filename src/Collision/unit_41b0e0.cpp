@@ -499,7 +499,7 @@ void CColTrianglePlane::Set(const char* verts, const char* tri_) {
         axis = n.y <= 0.0f ? 3 : 2;
 }
 
-extern char* gPathNodes[];                                                                        // 0x9e7294
+extern CPathNode* gPathNodes[];                                                                       // 0x9e7294
 extern CCarPathLink* gCarPathLinks[];                                                                // 0x9e73b4 (0xe each: x, y shorts (1/8), direction chars +8 / +9 (1/100))
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 

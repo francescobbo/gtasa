@@ -1215,13 +1215,13 @@ do_toggle:
         Func_57a910();
         StreamingEnableTimer();
         (CPad::GetPad(this->m_nPlayerNumber))->m_JustOutOfFrontEnd = 1;
-        PADD(CPad::GetPad(this->m_nPlayerNumber), 0x120) = 0;
-        PADD(CPad::GetPad(1), 0x120) = 0;
+        CPad::GetPad(this->m_nPlayerNumber)->field_120 = 0;
+        CPad::GetPad(1)->field_120 = 0;
         gGammaControl.SetBrightness((float)(this->field_3c * 0.001953125), true);
         if (this->field_f0) {
             CPed* ped = (CPed*)(FindPlayerPed(-1));
             signed char t = ped->m_currentWeaponSlot;
-            if (ped->m_weapons[t].type != 0x2b || *(unsigned*)(((char*)ped) + (t + 0x34) * 0x1c) <= (unsigned)gTimeMs) {
+            if (ped->m_weapons[t].type != 0x2b || (unsigned)ped->m_weapons[t].field_10 <= (unsigned)gTimeMs) {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(0.0f, 0);
                 gCamera.ProcessFade();
@@ -2045,7 +2045,7 @@ void CMenuMgr::Func_58f230(char down, char up, char enter, char back, char lr) {
     if (enter) {
         if (this->m_nCurrentScreen == 0x26) {
             this->field_1b04 = 1, this->field_1b05 = 1;
-            this->field_ec = (intptr_t)&this->m_KeyPressedCode;
+            this->field_ec = &this->m_KeyPressedCode;
             this->field_1afc = 0x10;
         }
         Func_58ac40(0, &back, enter);
@@ -2788,7 +2788,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             this->field_1b10 = 1;
             this->field_1b08 = this->m_nCurrentScreenItem;
             this->field_1b04 = 1, this->field_1b05 = 1;
-            this->field_ec = (intptr_t)this + 0x38;
+            this->field_ec = &this->m_KeyPressedCode;
             return true;
         case 0x2e:
             gField_c33931 = !gField_c33931;
@@ -3021,7 +3021,7 @@ void CMenuMgr::Func_591980(int kind) {
     int slot = kind;
     this->field_1ae4 = 0;
     if (kind == 0) {
-        key = *(int*)this->field_ec;
+        key = *this->field_ec;
         switch (key) {
             case 1000:
                 cancel = true;
@@ -3137,7 +3137,7 @@ bool CMenuMgr::Func_592560() {
         if (this->field_1b04)
             this->field_1b04 = 0;
         else {
-            this->field_ec = (intptr_t)Func_551ef0((int*)this->field_ec);
+            this->field_ec = Func_551ef0(this->field_ec);
             this->field_1adc = 0;
             this->field_1ae0 = 0;
             CPad::GetPad(0);
@@ -3168,7 +3168,7 @@ bool CMenuMgr::Func_592560() {
                 kind = (intptr_t)this; // the original reads an uninitialised local here (it holds `this`)
             if (this->field_1adc)
                 kind = 2;
-            if (*(int*)this->field_ec != 0x420)
+            if (*this->field_ec != 0x420)
                 kind = 0;
             if (!this->field_1b10) {
                 this->field_ec = 0;
@@ -3180,7 +3180,7 @@ bool CMenuMgr::Func_592560() {
                 this->field_1b06 = 0;
                 this->field_1b07 = 1;
             } else {
-                if (*(int*)this->field_ec != 0x420 || this->field_1adc || joy)
+                if (*this->field_ec != 0x420 || this->field_1adc || joy)
                     Func_591980(kind);
                 this->field_1b11 = 1;
             }
@@ -3293,7 +3293,7 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
     int rows = this->m_RedefiningControls ? 25 : this->field_cc ? 16
                                                                                              : 22;
     CPad* pad = CPad::GetPad(0);
-    if ((((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) || (gNewKeyState.extended[33] && !gOldKeyState.extended[33])) &&(signed char)this->m_nSysMenu < 0) || PADJUST(pad, 0x20)) {
+    if ((((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) || (gNewKeyState.extended[33] && !gOldKeyState.extended[33])) &&(signed char)this->m_nSysMenu < 0) || (pad->field_20 && !pad->field_50)) {
         this->m_DisplayTheMouse = 0;
         *enter = 1;
     }
@@ -3301,7 +3301,7 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
         this->field_1afc = 0x10;
         this->field_1b04 = 1, this->field_1b05 = 1;
         this->field_1b06 = 1;
-        this->field_ec = (intptr_t)this + 0x38;
+        this->field_ec = &this->m_KeyPressedCode;
     } else {
         this->field_1b11 = 0;
     }
@@ -3310,8 +3310,8 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
         this->field_1af0 = 0;
         gBindingRepeatTime_c354a0 = gTime2;
     }
-    bool up = gNewKeyState.extended[7] || pad->Func_551380() || PADJUST(pad, 0x10);
-    bool down = gNewKeyState.extended[8] || pad->Func_5513b0() || PADJUST(pad, 0x12);
+    bool up = gNewKeyState.extended[7] || pad->Func_551380() || (pad->field_10 && !pad->m_OldDPadUp);
+    bool down = gNewKeyState.extended[8] || pad->Func_5513b0() || (pad->field_12 && !pad->field_42);
     bool wheelUp = gMouseCur.wheelUp && !gMouseOld.wheelUp;
     bool wheelDown = gMouseCur.wheelDown && !gMouseOld.wheelDown;
     if (up || wheelUp) {
@@ -3334,7 +3334,7 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
     } else {
         this->m_keyRepeat.field_1aef = 0;
     }
-    if ((gNewKeyState.extended[0] && !gOldKeyState.extended[0]) ||PADJUST(pad, 0x1e) || PADJUST(pad, 0x22)) {
+    if ((gNewKeyState.extended[0] && !gOldKeyState.extended[0]) || (pad->field_1e && !pad->field_4e) || (pad->field_22 && !pad->field_52)) {
         this->m_DisplayTheMouse = 0;
         *back = 1;
     }
@@ -3405,7 +3405,7 @@ void CMenuMgr::Func_5933b0() {
                 clickedBinding = true;
                 if (row == this->field_90) {
                     this->field_1b04 = 1, this->field_1b05 = 1;
-                    this->field_ec = (intptr_t)this + 0x38;
+                    this->field_ec = &this->m_KeyPressedCode;
                     clickedBinding = false;
                 }
             }
@@ -3512,14 +3512,14 @@ void CMenuMgr::Func_593ec0() {
             if ((((!gNewKeyState.extended[18] && gOldKeyState.extended[18]) ||
                   (!gNewKeyState.extended[33] && gOldKeyState.extended[33])) &&
                  (signed char)this->m_nSysMenu < 0) ||
-                (!PW(CPad::GetPad(0), 0x20) && PW(CPad::GetPad(0), 0x50)))
+                (!CPad::GetPad(0)->field_20 && CPad::GetPad(0)->field_50))
                 enter = 1, this->m_DisplayTheMouse = 0;
         } else {
             CPad::GetPad(0);
             if ((((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) ||
                   (gNewKeyState.extended[33] && !gOldKeyState.extended[33])) &&
                  (signed char)this->m_nSysMenu < 0) ||
-                (PW(CPad::GetPad(0), 0x20) && !PW(CPad::GetPad(0), 0x50)))
+                (CPad::GetPad(0)->field_20 && !CPad::GetPad(0)->field_50))
                 enter = 1, this->m_DisplayTheMouse = 0;
         }
         CPad::GetPad(0);
@@ -3584,12 +3584,12 @@ void CMenuMgr::Func_593ec0() {
     if (!gNewKeyState.extended[9]) {
         CPad::GetPad(0);
         CPad::GetPad(0);
-        if (CPad::GetPad(0)->Func_550650() < 0 || PW(CPad::GetPad(0), 0x14))
+        if (CPad::GetPad(0)->Func_550650() < 0 || CPad::GetPad(0)->field_14)
             left = true;
         else {
             CPad::GetPad(0);
             if (gNewKeyState.extended[10] || (CPad::GetPad(0), CPad::GetPad(0)->Func_550650() > 0) ||
-                PW(CPad::GetPad(0), 0x16)) {
+                CPad::GetPad(0)->field_16) {
                 if (200 < gTime2 - g_c354a8) {
                     if (IsSliderAction_593ec0(PG(this->m_nCurrentScreenItem)))
                         lr = 1;
@@ -3958,7 +3958,7 @@ void Func_595580(CPed* ped, int x, int y, float alpha) {
     float left = total - WSLOT_595(ped)->inClip;
     if (left <= 9999.0 && left != 9999.0f && !CDarkel::FrenzyOnGoing()) {
         int t = WSLOT_595(ped)->type;
-        if (t != 0 && t != 0x28 && (unsigned)(t - 10) > 5 && t != 0x2e && *(int*)GetWeaponInfo_7771e0(t, 1) != 5 &&
+        if (t != 0 && t != 0x28 && (unsigned)(t - 10) > 5 && t != 0x2e && GetWeaponInfo_7771e0(t, 1)->fireType != 5 &&
             (GetWeaponInfo_7771e0(WSLOT_595(ped)->type, 1))->slot > 1) {
             CRGBA c;
             FontSetColor(*gHudColours.GetRGB(&c, 3, (unsigned char)alpha));
@@ -4954,12 +4954,12 @@ extern float gNearClip;                                                         
 // 0x599ee0
 void Func_599ee0(CPed* ped, int x, int y, float alpha) {
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 2);
-    int model = ((int*)GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1))[3];
+    int model = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model;
     if (model > 0) {
         CBaseModelInfo* mi = gModelInfos[model];
         int txd = mi->m_nTxdIndex;
-        void** slot = (((char*)gTxdPool->flags)[txd] & 0x80) ? 0 : (void**)((char*)gTxdPool->objects + txd * 0xc);
-        void* dict = *slot;
+        CTxdDef* slot = gTxdPool->flags[txd].free ? 0 : &gTxdPool->objects[txd];
+        void* dict = slot->txd;
         if (dict) {
             char** tex = (char**)FindTextureByKey(dict, AppendKey(mi->m_nKey, "ICON"));
             if (tex) {
@@ -5107,7 +5107,7 @@ unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void DrawSprite_59a(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
-#define CAMMODE_59A (*(short*)(((char*)((char*)gCamera.m_cams + 0xc)) + gActiveCam * 0x238))
+#define CAMMODE_59A (gCamera.m_cams[gActiveCam].m_nMode)
 static inline int Weapon_59a(CPlayerPed* p) {
     CPed* ped = (CPed*)p;
     return ped->m_weapons[ped->m_currentWeaponSlot].type;
@@ -5187,13 +5187,13 @@ void Func_59a7f0() {
                 h = SH / 448.0 * 210.0;
             }
             oy = ox = 0.0f;
-            int model = ((int*)GetWeaponInfo_7771e0(WEAPON_59A(ped), 1))[3];
+            int model = GetWeaponInfo_7771e0(WEAPON_59A(ped), 1)->model;
             if (model <= 0)
                 goto done;
             CBaseModelInfo* mi = gModelInfos[model];
             int txd = mi->m_nTxdIndex;
-            void** slot = (((char*)gTxdPool->flags)[txd] & 0x80) ? 0 : (void**)((char*)gTxdPool->objects + txd * 0xc);
-            void* dict = *slot;
+            CTxdDef* slot = gTxdPool->flags[txd].free ? 0 : &gTxdPool->objects[txd];
+            void* dict = slot->txd;
             if (!dict)
                 goto done;
             tex = (char**)FindTextureByKey(dict, AppendKey(mi->m_nKey, "CROSSHAIR"));
@@ -6733,9 +6733,9 @@ void Func_59f170_59f(unsigned char menu) {
         unsigned char start = idx;
         CRGBA c((unsigned char)rgb, (unsigned char)(rgb >> 8), (unsigned char)(rgb >> 16), 0xff);
         bool similar = false;
-        unsigned char* t = (unsigned char*)&taken[0];
-        for (int k = total; k; k--, t += 4) {
-            if (n && c.r > t[0] - 15 && c.g > t[1] - 15 && c.b > t[2] - 15 && c.r < t[0] + 15 && c.g < t[1] + 15 && c.b < t[2] + 15)
+        CRGBAOutOfLine* t = &taken[0];
+        for (int k = total; k; k--, t++) {
+            if (n && c.r > t->r - 15 && c.g > t->g - 15 && c.b > t->b - 15 && c.r < t->r + 15 && c.g < t->g + 15 && c.b < t->b + 15)
                 similar = true;
         }
         if (similar) {
@@ -6879,7 +6879,7 @@ void Func_59d820(unsigned char menu) {
     while (!gMenuUsed_c36478[gActiveScriptMenu] && gActiveScriptMenu < 2)
         gActiveScriptMenu++;
     CPad* pad = CPad::GetPad(0);
-    if (*(short*)(((char*)pad) + 0x1e) && !*(short*)(((char*)pad) + 0x4e) && !gUserPause && !gCodePause)
+    if (pad->field_1e && !pad->field_4e && !gUserPause && !gCodePause)
         gObj_93c998.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
     pad = CPad::GetPad(0);
     if (pad->field_20 && !pad->field_50 || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c0078a) && (CPad::GetPad(0), !g_c0051a)) {

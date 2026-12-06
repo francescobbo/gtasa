@@ -173,7 +173,7 @@ public:
     unsigned char m_nPlayerNumber; // +0xe6 gta-reversed name (by use: the index of every CPad::GetPad call here)
     char field_e7; // +0xe7
     int field_e8;                  // +0xe8 int, set to 0 by the menu code (unit_586ad0.cpp)
-    int field_ec;                  // +0xec a pointer kept as an int (set to this+0x38 or 0, read with *(int*))
+    int* field_ec;                 // +0xec a pointer to an int (set to this+0x38 = m_KeyPressedCode, or 0; read with *field_ec)
     unsigned char field_f0;        // +0xf0 flag byte, set to 1 and to 0 in unit_586ad0.cpp, tested as a bool
     char pad_f1[0x3];              // +0xf1
     CSprite2d sprites[25]; // +0xf4 the front-end sprites (CSprite2d via SPR)

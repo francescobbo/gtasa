@@ -17,6 +17,7 @@ struct C2dEffectAttractor {
     unsigned char type; // +0x34 attractor type 0..9 (manager list index)
     char pad_35[2];     // +0x35
     unsigned char field_37; // +0x37 bit 0: the attractor is skipped unless the entity is flagged (read by 0x61fa00)
+    char m_szScriptName[8]; // +0x38 script name (gta-reversed tEffectPedAttractor::m_szScriptName, by layout; 0x606350 sprintf's it)
 };
 // the attractor manager (0xa0: 10 lists by attractor type; ctor 0x608bb0, instance 0xc96714)
 class CPedAttractorManager {

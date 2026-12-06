@@ -24,6 +24,7 @@
 #include "Pools.h"
 #include "ColModel.h"
 #include "PedIntelligence.h"
+#include "C2dEffect.h"
 
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
@@ -108,7 +109,7 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
     r->m_CoveredPeds[0] = 0;
     r->m_CoveredPeds[1] = 0;
     r->entity = e;
-    if (e && !(e->m_type == 1 && ((unsigned char*)e)[0x2e] == 0))
+    if (e && !(e->m_type == 1 && e->m_IplIndex == 0))
         e->RegisterReference((CEntity**)&r->entity);
     if (pos)
         r->pos = *pos;
@@ -120,12 +121,12 @@ void Func_638aa0(CEntity* e) {
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
     int n = mi->m_n2dfxCount;
     for (int i = 0; i < n; i++) {
-        char* fx = mi->Get2dEffect(i);
-        if (fx[0xc] != 9)
+        C2dEffect* fx = (C2dEffect*)mi->Get2dEffect(i);
+        if (fx->type != 9)
             continue;
         CVector dir;
-        dir.x = *(float*)(fx + 0x10);
-        dir.y = *(float*)(fx + 0x14);
+        dir.x = fx->u.t9.f[0];
+        dir.y = fx->u.t9.f[1];
         dir.z = 0.0f;
         if (!e->m_matrix) {
             e->AllocateMatrix();
@@ -140,8 +141,8 @@ void Func_638aa0(CEntity* e) {
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CVector p;
-        MultiplyMatrixWithVector(&p, e->m_matrix, (CVector*)fx);
-        Func_638870(3, e, &p, fx[0x18], heading);
+        MultiplyMatrixWithVector(&p, e->m_matrix, &fx->pos);
+        Func_638870(3, e, &p, fx->u.t9.b, heading);
     }
 }
 
@@ -171,7 +172,7 @@ extern const double g_8a3468;                           // 0x8a3468
 // draft: walks gCoverPoints (100 records) and keeps the one with the smallest distance that passes
 // the type tests, then registers param_1 in its slot list. The sin/cos inputs (x87 argument), the
 // 1d/2d distance split and the 0x568e60 slot call are simplified placeholders, not traced yet.
-unsigned char* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
+CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
     float best = g_8a2488;
     int bestIdx = -1;
     int slot = 0;
@@ -202,16 +203,16 @@ unsigned char* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
                         goto next;
                     }
                 } else {
-                    float* ent = r->entity->m_matrix ? (float*)&r->entity->m_matrix->pos
-                                                     : (float*)&r->entity->m_placement;
-                    z = ent[2];
+                    CVector* ent = r->entity->m_matrix ? &r->entity->m_matrix->pos
+                                                       : (CVector*)&r->entity->m_placement;
+                    z = ent->z;
                 }
-                float* ref = (float*)((CEntity*)(intptr_t)(intptr_t)param_1)->GetPosition();
-                float dz = ref[2] - z;
+                CVector* ref = ((CEntity*)(intptr_t)(intptr_t)param_1)->GetPosition();
+                float dz = ref->z - z;
                 if (dz < 0.0f) dz = -dz;
                 if (dz < g_8a1de8) {
-                    float dx = ref[0] - r->pos.x;
-                    float dy = ref[1] - r->pos.y;
+                    float dx = ref->x - r->pos.x;
+                    float dy = ref->y - r->pos.y;
                     float d = sqrtf(dx * dx + dy * dy);
                     if (d < g_8a1d60 && (d < best || param_3 != 0)) {
                         if (param_3 == 0 || d < best) {
@@ -228,7 +229,7 @@ unsigned char* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
     if (bestIdx < 0) return 0;
     CCoverPoint* out = &gCoverPoints[bestIdx];
     CPed** s = &out->m_CoveredPeds[0];
-    if (out->m_CoveredPeds[0] == (CPed*)(intptr_t)(intptr_t)param_1) return (unsigned char*)out;
+    if (out->m_CoveredPeds[0] == (CPed*)(intptr_t)(intptr_t)param_1) return out;
     if (out->m_CoveredPeds[0] == 0) {
         out->m_CoveredPeds[0] = (CPed*)(intptr_t)(intptr_t)param_1;
         ((CEntity*)(intptr_t)(intptr_t)param_1)->RegisterReference((CEntity**)(s));
@@ -236,7 +237,7 @@ unsigned char* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
         out->m_CoveredPeds[1] = (CPed*)(intptr_t)(intptr_t)param_1;
         ((CEntity*)(intptr_t)(intptr_t)param_1)->RegisterReference((CEntity**)(s + 1));
     }
-    return (unsigned char*)out;
+    return out;
 }
 
 void __fastcall Func_6c7e40(void* result, int); // 0x6c7e40 clears the 0x13c-byte result (status and the 0x124.. tail)
@@ -257,12 +258,12 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
             float c = col->m_vecMax.x;
             float d = col->m_vecMax.y;
             float h = (c <= d ? d : c) + (float)g_8a2238;
-            float* p = e->m_matrix ? (float*)&e->m_matrix->pos : (float*)&e->m_placement;
-            float v[3] = {from[0] - p[0], from[1] - p[1], 0.0f};
+            CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+            float v[3] = {from[0] - p->x, from[1] - p->y, 0.0f};
             ((CVector*)v)->Normalise(); // 0x5b3380
-            out[0] = p[0] - h * v[0];
-            out[1] = p[1] - h * v[1];
-            out[2] = p[2] - h * v[2];
+            out[0] = p->x - h * v[0];
+            out[1] = p->y - h * v[1];
+            out[2] = p->z - h * v[2];
             return true;
         }
         case 2: {
@@ -276,12 +277,12 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
                 char rest[0x13c - 0x1c]; // the result is 0x13c bytes
             } rr;
             Func_6c7e40(&rr, 0);
-            Func_6c7f50(&rr.status, from[0], from[1], from[2], e->m_matrix, (char*)col + 0x18,
-                        ((char*)col), (char*)col + 0xc, g_8a1b10);
+            Func_6c7f50(&rr.status, from[0], from[1], from[2], e->m_matrix, &col->m_boundSphereCenter,
+                        col, &col->m_vecMax, g_8a1b10);
             if (rr.status != 2) return false;
-            float* p = who->m_matrix ? (float*)&who->m_matrix->pos : (float*)&who->m_placement;
-            float dx1 = rr.p1[0] - p[0], dy1 = rr.p1[1] - p[1];
-            float dx2 = rr.p2[0] - p[0], dy2 = rr.p2[1] - p[1];
+            CVector* p = who->m_matrix ? &who->m_matrix->pos : (CVector*)&who->m_placement;
+            float dx1 = rr.p1[0] - p->x, dy1 = rr.p1[1] - p->y;
+            float dx2 = rr.p2[0] - p->x, dy2 = rr.p2[1] - p->y;
             float d1 = __CIsqrt(dx1 * dx1 + dy1 * dy1);
             float d2 = __CIsqrt(dx2 * dx2 + dy2 * dy2);
             float* src = d2 <= d1 ? rr.p2 : rr.p1;
@@ -531,9 +532,9 @@ void CTask::Func_639990(CTask* a0) { m_Parent = a0; }
 
 
 // 0x638080
-void Func_638080(float* param_1, unsigned short* param_2, unsigned int* param_3, int param_4) {
-    float* pfVar1;
-    int iVar2;
+void Func_638080(float* param_1, unsigned short* param_2, unsigned int* param_3, CVector* param_4) {
+    CVector* pfVar1;
+    CVector* pVar2;
     unsigned int uVar3;
     unsigned int uVar4;
 
@@ -543,11 +544,11 @@ void Func_638080(float* param_1, unsigned short* param_2, unsigned int* param_3,
         ((uVar4 = (unsigned int)param_2[1], uVar4 == uVar3 || (uVar4 == param_3[1])))) {
         uVar4 = (unsigned int)param_2[2];
     }
-    pfVar1 = (float*)(param_4 + uVar3 * 0xc);
-    iVar2 = param_4 + uVar4 * 0xc;
-    *param_1 = *(float*)(param_4 + uVar4 * 0xc) - *pfVar1;
-    param_1[1] = *(float*)(iVar2 + 4) - pfVar1[1];
-    param_1[2] = *(float*)(iVar2 + 8) - pfVar1[2];
+    pfVar1 = &param_4[uVar3];
+    pVar2 = &param_4[uVar4];
+    *param_1 = pVar2->x - pfVar1->x;
+    param_1[1] = pVar2->y - pfVar1->y;
+    param_1[2] = pVar2->z - pfVar1->z;
     return;
 }
 
@@ -599,19 +600,19 @@ static void Cross_638(const float* u, const float* v, float* out) {
 // where the segment (param_5..7) -> (param_8..10) crosses the plane through vertex a, and returns
 // 1 when that point lies inside the triangle a, b, c. The 3-edge inside test is simplified: the
 // original's cross-product helper and its sign choices are not reproduced yet.
-unsigned int Func_6382a0(int param_1, int param_2, int param_3, int param_4,
+unsigned int Func_6382a0(unsigned short* param_1, int param_2, CVector* param_3, CVector* param_4,
                          float param_5, float param_6, float param_7, float param_8,
                          float param_9, float param_10) {
     unsigned int i = 0;
     if (0 < param_2) {
-        float* n = (float*)(param_4 + 8);
-        unsigned short* idx = (unsigned short*)(param_1 + 4);
+        CVector* n = param_4; // the normal of entry i: n->x, n->y, n->z (was the float* at its +8, i.e. n[-2], n[-1], n[0])
+        unsigned short* idx = param_1 + 2; // was param_1 + 4 bytes
         do {
-            float* a = (float*)(param_3 + (unsigned int)idx[-2] * 0xc);
-            float* b = (float*)(param_3 + (unsigned int)idx[-1] * 0xc);
-            float* c = (float*)(param_3 + (unsigned int)idx[0] * 0xc);
-            float ds = n[0] * (param_7 - a[2]) + n[-2] * (param_5 - a[0]) + n[-1] * (param_6 - a[1]);
-            float de = n[0] * (param_10 - a[2]) + n[-2] * (param_8 - a[0]) + n[-1] * (param_9 - a[1]);
+            CVector* a = &param_3[(unsigned int)idx[-2]];
+            CVector* b = &param_3[(unsigned int)idx[-1]];
+            CVector* c = &param_3[(unsigned int)idx[0]];
+            float ds = n->z * (param_7 - a->z) + n->x * (param_5 - a->x) + n->y * (param_6 - a->y);
+            float de = n->z * (param_10 - a->z) + n->x * (param_8 - a->x) + n->y * (param_9 - a->y);
             if (ds * de < 0.0f) {
                 float s = ds < 0.0f ? -ds : ds;
                 float e = de < 0.0f ? -de : de;
@@ -621,25 +622,25 @@ unsigned int Func_6382a0(int param_1, int param_2, int param_3, int param_4,
                     param_6 + (param_9 - param_6) * t,
                     param_7 + (param_10 - param_7) * t,
                 };
-                float ab[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
-                float bc[3] = {c[0] - b[0], c[1] - b[1], c[2] - b[2]};
-                float ca[3] = {a[0] - c[0], a[1] - c[1], a[2] - c[2]};
-                float pa[3] = {p[0] - a[0], p[1] - a[1], p[2] - a[2]};
-                float pb[3] = {p[0] - b[0], p[1] - b[1], p[2] - b[2]};
-                float pc[3] = {p[0] - c[0], p[1] - c[1], p[2] - c[2]};
+                float ab[3] = {b->x - a->x, b->y - a->y, b->z - a->z};
+                float bc[3] = {c->x - b->x, c->y - b->y, c->z - b->z};
+                float ca[3] = {a->x - c->x, a->y - c->y, a->z - c->z};
+                float pa[3] = {p[0] - a->x, p[1] - a->y, p[2] - a->z};
+                float pb[3] = {p[0] - b->x, p[1] - b->y, p[2] - b->z};
+                float pc[3] = {p[0] - c->x, p[1] - c->y, p[2] - c->z};
                 float c1[3], c2[3], c3[3];
                 Cross_638(ab, pa, c1);
                 Cross_638(bc, pb, c2);
                 Cross_638(ca, pc, c3);
-                float d1 = n[-2] * c1[0] + n[-1] * c1[1] + n[0] * c1[2];
-                float d2 = n[-2] * c2[0] + n[-1] * c2[1] + n[0] * c2[2];
-                float d3 = n[-2] * c3[0] + n[-1] * c3[1] + n[0] * c3[2];
+                float d1 = n->x * c1[0] + n->y * c1[1] + n->z * c1[2];
+                float d2 = n->x * c2[0] + n->y * c2[1] + n->z * c2[2];
+                float d3 = n->x * c3[0] + n->y * c3[1] + n->z * c3[2];
                 if (d1 * de > 0.0f && d2 * de > 0.0f && d3 * de > 0.0f) {
                     return 1;
                 }
             }
             idx += 4;
-            n += 3;
+            n++;
             i++;
         } while ((int)i < param_2);
     }

@@ -283,7 +283,7 @@ bool IsObjectIgnored(CEntity* e) {
     return true;
 }
 
-void RemovePed_62e8f0(char* ped);   // 0x62e8f0
+void RemovePed_62e8f0(CEntity* e);   // 0x62e8f0
 // 0x57cbd0
 void RemoveEntityFromWorld_57cbd0(CEntity* entity) {
     if ((entity->m_typeStatus & 7) != 3) {
@@ -292,7 +292,7 @@ void RemoveEntityFromWorld_57cbd0(CEntity* entity) {
     } else if ((CEntity*)FindPlayerPed(-1) == entity) {
         WorldRemove(entity);
     } else {
-        RemovePed_62e8f0((char*)entity);
+        RemovePed_62e8f0(entity);
     }
 }
 
@@ -591,7 +591,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
 }
 
 
-void RemovePed_62e8f0(char* ped); // 0x62e8f0
+void RemovePed_62e8f0(CEntity* e); // 0x62e8f0
 // peds that fell below z = -100: 0x62e8f0 for a ped with +0x484 == 1 unless 0x5fb9a0, else put on
 // the nearest node (2 above it; z -95 when there is none) and stopped
 // 0x57ef90
@@ -608,7 +608,7 @@ void Func_57ef90() {
         if (!(p->z < -100.0))
             continue;
         if (e->m_createdBy == 1 && !e->IsPlayer()) {
-            RemovePed_62e8f0((char*)e);
+            RemovePed_62e8f0(e);
             continue;
         }
         p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -926,8 +926,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
             float grow = 0.0f;
             if (0.0f < g_c100ac) {
                 CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-                float* ls = (float*)line;
-                float dx = p->x - ls[0], dy = p->y - ls[1], dz = p->z - ls[2];
+                float dx = p->x - line->start.x, dy = p->y - line->start.y, dz = p->z - line->start.z;
                 float len = sqrtf(dx * dx + dy * dy + dz * dz);
                 grow = len * g_c100ac;
                 GrowCol_580(col, grow);
@@ -951,16 +950,15 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
                     *hit = e;
                 } else {
                     EnsureMatrix_580(e);
-                    float* ls = (float*)line;
                     CMatrix* m = e->m_matrix;
-                    float a = (ls[4] - ls[0]) * m->right.x + (ls[5] - ls[1]) * m->right.y + (ls[6] - ls[2]) * m->right.z;
+                    float a = (line->end.x - line->start.x) * m->right.x + (line->end.y - line->start.y) * m->right.y + (line->end.z - line->start.z) * m->right.z;
                     EnsureMatrix_580(e);
                     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                     m = e->m_matrix;
                     float b = (cp.point.x - p->x) * m->right.x + (cp.point.y - p->y) * m->right.y + (cp.point.z - p->z) * m->right.z;
                     if ((a < 0.0f && 0.0f < b) || (0.0f < a && b < 0.0f)) {
                         double fa = fabsf(a);
-                        float lx = ls[4] - ls[0], ly = ls[5] - ls[1], lz = ls[6] - ls[2];
+                        float lx = line->end.x - line->start.x, ly = line->end.y - line->start.y, lz = line->end.z - line->start.z;
                         float len = sqrtf(lx * lx + ly * ly + lz * lz);
                         if (fa / len > 0.5) {
                             best = d2;
@@ -1034,7 +1032,7 @@ static inline void ControlOne_581(CEntity* e) {
             if ((e->m_typeStatus & 7) > 1 && (e->m_typeStatus & 7) < 5)
                 ((CPhysical*)e)->RemoveFromMovingList();
         } else
-            RemovePed_62e8f0((char*)e);
+            RemovePed_62e8f0(e);
     } else {
         e->ProcessControl();
         if (e->m_flags & 4 || e->m_flags & 0x40000)
@@ -1087,8 +1085,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                     int model = e->m_modelIndex;
                     if (objInfo->uprootLimit < force || model == (int)gMI_93fe88_580 || model == (int)gMI_93fe8c_580) {
                         if (!IsGlassModel(e)) {
-                            typedef void(__thiscall * Vfn10)(CEntity*, int);
-                            (*(Vfn10*)(*(char**)e + 0x10))(e, 0);
+                            ((void(__thiscall*)(CEntity*, int))(*(void***)e)[4])(e, 0);
                             ((CPhysical*)e)->AddToMovingList();
                             if (model == (int)g_93fe1c && ((*(unsigned char*)&((CObject*)e)->m_objectFlags) & 0x40) == 0) {
                                 CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1113,8 +1110,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                     ((CObject*)e)->TakeDamage(scale * 0.0f, 0, 0, creator, 0x33);
                 }
             } else if ((e->m_flags & 1) != 0) {
-                typedef void(__thiscall * Vfn10)(CEntity*, int);
-                (*(Vfn10*)(*(char**)e + 0x10))(e, 0);
+                ((void(__thiscall*)(CEntity*, int))(*(void***)e)[4])(e, 0);
                 ((CPhysical*)e)->AddToMovingList();
             }
         }
@@ -1233,8 +1229,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 negNorm.x = -colPoint.normal.x;
                 negNorm.y = -colPoint.normal.y;
                 negNorm.z = -colPoint.normal.z;
-                typedef void(__thiscall * VfnE0)(CEntity*, float, int, CEntity*, CVector*, CVector*, int);
-                (*(VfnE0*)(*(char**)e + 0xe0))(e, 1e+03f, 0, creator, &worldHit, &negNorm, 0x33);
+                ((void(__thiscall*)(CEntity*, float, int, CEntity*, CVector*, CVector*, int))(*(void***)e)[56])(e, 1e+03f, 0, creator, &worldHit, &negNorm, 0x33);
             }
             continue;
         }
@@ -1639,7 +1634,7 @@ void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
 void Func_76cc60();                                        // 0x76cc60
 void Func_746ee0();                                        // 0x746ee0
 static inline CVector* EntPos_583(CPhysical* e) {
-    return (char*)e->m_matrix ? &e->m_matrix->pos : (CVector*)((char*)e + 4);
+    return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
 // clears an area: random peds (0x5fb1d0, not the player's group) and deletable, unseen vehicles
 // (with their occupants, unless one is in the player's group) within radius (2d) of centre, then the
@@ -1659,7 +1654,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         if ((p.x - centre->x) * (p.x - centre->x) + (p.y - centre->y) * (p.y - centre->y) < radius * radius) {
             CPedGroup* group = FindPedGroupOf(FindPlayerPed(-1));
             if (!group || !group->membership.IsFollower(ped))
-                RemovePed_62e8f0(((char*)ped));
+                RemovePed_62e8f0(ped);
         }
     }
     for (int i = 0; i < vehs->size; i++) {
@@ -1686,7 +1681,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
             continue;
         CPed** driver = &v->m_driver;
         if (*driver) {
-            RemovePed_62e8f0((char*)*driver);
+            RemovePed_62e8f0(*driver);
             if (*driver)
                 ((CEntity*)*driver)->CleanUpOldReference((CEntity**)driver);
             *driver = 0;
@@ -1695,7 +1690,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
             CPed* occ = v->m_passengers[k];
             if (occ) {
                 v->RemovePassenger(occ);
-                RemovePed_62e8f0(((char*)occ));
+                RemovePed_62e8f0(occ);
             }
         }
         if (IsKeptCar(v))
@@ -2051,7 +2046,7 @@ void Func_57cc50(CPtrNode** list, float x1, float y1, float x2, float y2, float 
         char m = (char)v->m_autoPilot.m_nCarMission;
         if (m != 2 && m != 3 && m != 4 && m != 5 && m != 0x3d && m != 0x3c)
             continue;
-        ((char*)v)[0x3bb] = 1;
+        v->m_autoPilot.m_nTempAction = 1;
         v->m_autoPilot.m_nTempActionTime = gTimeMs + 2000;
         bool touches = false;
         CColData* col = ((CColModel*)v->GetColModel())->m_pColData;
@@ -2282,11 +2277,11 @@ void Func_57e590(CPtrNode** list, CVector* mn, CVector* mx, short* count, short 
         ScanCode_57c(e) = gScanCode;
         bool mission;
         if (vehicles)
-            mission = ((char*)e)[0x4a4] == 2; // CVehicle created-by byte (no CVehicle fields declared)
+            mission = ((CVehicle*)e)->m_nCreatedBy == 2;
         else if (peds)
             mission = ((CPed*)e)->m_createdBy == 2;
         else
-            mission = ((char*)e)[0x13c] == 2 || ((char*)e)[0x13c] == 6; // CObject type byte
+            mission = ((CObject*)e)->m_objectType == 2 || ((CObject*)e)->m_objectType == 6;
         if (!mission)
             continue;
         float r = ColRadius_57e(e);
@@ -2502,7 +2497,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
             continue;
         CPed** driver = &v->m_driver;
         if (*driver) {
-            RemovePed_62e8f0((char*)*driver);
+            RemovePed_62e8f0(*driver);
             if (*driver)
                 ((CEntity*)*driver)->CleanUpOldReference((CEntity**)driver);
             *driver = 0;
@@ -2513,7 +2508,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
                 CPed* o = *occ;
                 if (o) {
                     v->RemovePassenger(o);
-                    RemovePed_62e8f0(((char*)o));
+                    RemovePed_62e8f0(o);
                 }
             }
         }
@@ -2539,7 +2534,7 @@ void Func_57fa60(float x1, float y1, float z1, float x2, float y2, float z2) {
         CVector* p = EntPos_583((CPhysical*)ped);
         CVector v = *p;
         if (v.x >= x1 && v.x <= x2 && v.y >= y1 && v.y <= y2 && v.z >= z1 && v.z <= z2)
-            RemovePed_62e8f0(((char*)ped));
+            RemovePed_62e8f0(ped);
     }
 }
 

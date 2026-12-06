@@ -7,6 +7,7 @@
 // entity +0 (referenced), triangle count +4, kind +6 (1 vehicle, 2 object/other), +8 = 9 * triangles, +0xc,
 // edge / vertex data +0x10 (0x6c per triangle), links next +0x14 / prev +0x18.
 class CEntity;
+struct CVector;
 struct CStencilShadowObject {
     CStencilShadowObject();  // 0x7586c0 empty
     ~CStencilShadowObject(); // 0x7586d0 empty
@@ -16,7 +17,7 @@ struct CStencilShadowObject {
     char pad_7;
     int f8;             // +0x8
     int fc;             // +0xc
-    char* data;         // +0x10
+    CVector* data;      // +0x10 the shadow face vertices: 9 per triangle (0x6c bytes), CVector-sized
     CStencilShadowObject* next; // +0x14
     CStencilShadowObject* prev; // +0x18
     void Release();
