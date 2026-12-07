@@ -25,6 +25,11 @@
 #include <cstddef>
 #include <cstdint>
 
+// RW SDK value types the game uses but include/ only forward-declares (rwplcore.h)
+struct RwRGBAReal {
+    float red, green, blue, alpha;
+};
+
 // A property `name` of game type `T` over the librw lvalue `expr` (same layout, so the reference is reinterpreted).
 #define RWP_FIELD(T, name, expr)                                                         \
     typedef T _t_##name;                                                                 \

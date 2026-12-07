@@ -396,6 +396,7 @@ struct Texture
 	void streamWriteNative(Stream *stream);
 	uint32 streamGetSizeNative(void);
 
+	static bool32 convertNativeOnRead;	// GTA port: convert native rasters to the current platform
 	static Texture *(*findCB)(const char *name);
 	static Texture *(*readCB)(const char *name, const char *mask);
 	static void setLoadTextures(bool32);	// default: true
