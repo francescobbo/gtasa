@@ -22,9 +22,6 @@ void* RwMalloc(size_t size, int) { return malloc(size); }   // src/MemoryMgr.cpp
 void* RwMallocAlign(int size, int, int) { return malloc(size); }
 
 // the start-up the game's RsRwInitialize does (port/macos/rw/rwapi.cpp)
-struct RwEngineOpenParams {
-    void* displayID;
-};
 RwBool RwEngineInit(const RwMemoryFunctions*, RwUInt32, RwUInt32);
 RwBool RwEngineOpen(RwEngineOpenParams*);
 RwBool RwEngineStart();
@@ -33,15 +30,7 @@ RwBool RpSkinPluginAttach();
 RwBool RpHAnimPluginAttach();
 RwBool RpMatFXPluginAttach();
 RwBool RpUVAnimPluginAttach();
-int Func_822b80(void* cam, HWND wnd, int vsync);  // 0x822b80 RwCameraShowRaster, as platform/unit_778f60.cpp declares it
-struct IDirect3DDevice9;
-IDirect3DDevice9* Func_82e5a0();                  // rw_internals.cpp: resets RW's device caches
-void* Func_83a000();                              // RxPipeline API as src/render/unit_5f1820.cpp declares it
-void* Func_83b1e0(void* pipe);
-void* Func_78cad0();
-void* Func_83b430(void* locked, int a, void* node, int b);
-void* Func_83a790(void* locked);
-void* Func_83b380(void* pipe, void* name, int a, int b);
+// RwCameraShowRaster, RwD3D9GetCurrentD3DDevice (resets RW's device caches) and the RxPipeline API: rw_api.h
 extern int __cdecl RwV3dTransformPoints(...);     // as include/ControllerCameraDrafts.h declares them
 extern int __cdecl RwMatrixScale(...);
 
@@ -312,7 +301,7 @@ static void Render(RpClump* clump, HWND wnd, const char* shot) {
     GetClientRect(wnd, &rc);
     RwCamera* cam = RwCameraCreate();
     RwFrame* cf = RwFrameCreate();
-    RwObjectSetFrame(cam, cf);
+    _rwObjectHasFrameSetFrame(cam, cf);
     ((rw::Camera*)cam)->frameBuffer = (rw::Raster*)RwRasterCreate(rc.right, rc.bottom, 0, 2);  // rwRASTERTYPECAMERA
     ((rw::Camera*)cam)->zBuffer = (rw::Raster*)RwRasterCreate(rc.right, rc.bottom, 0, 1);      // rwRASTERTYPEZBUFFER
     RwCameraSetNearClipPlane(cam, 0.05f);
@@ -332,7 +321,7 @@ static void Render(RpClump* clump, HWND wnd, const char* shot) {
     RwFrame* lf = RwFrameCreate();
     CVector lx = {1, 0, 0};
     RwFrameRotate(lf, &lx, 135.0f, rwCOMBINEREPLACE);
-    RwObjectSetFrame(dir, lf);
+    _rwObjectHasFrameSetFrame(dir, lf);
     world->addLight((rw::Light*)dir);
     // the wheels stand in a row along y: look at the row from +x, a little above, framing all of them
     float ymin = 1e9f, ymax = -1e9f, zc = 0;
@@ -356,9 +345,10 @@ static void Render(RpClump* clump, HWND wnd, const char* shot) {
     // the game's pipelines: RW's D3D9 all-in-one node with its default callbacks (rw_pipeline.cpp), as
     // CreatePipeline_5f24d0 builds one; RW_TEST_LIBRW_PIPELINE=1 keeps librw's own
     if (!getenv("RW_TEST_LIBRW_PIPELINE")) {
-        RxPipeline* pipe = (RxPipeline*)Func_83a000();
-        void** def = (void**)Func_78cad0();
-        CHECK(pipe && Func_83a790(Func_83b430(Func_83b1e0(pipe), 0, def, 0)) && Func_83b380(pipe, *def, 0, 0));
+        RxPipeline* pipe = RxPipelineCreate();
+        RxNodeDefinition* def = RxNodeDefinitionGetD3D9AtomicAllInOne();
+        CHECK(pipe && RxLockedPipeUnlock(RxLockedPipeAddFragment(RxPipelineLock(pipe), nullptr, def, nullptr)) &&
+              RxPipelineFindNodeByName(pipe, def->name, nullptr, nullptr));
         FORLIST(lnk, ((rw::Clump*)clump)->atomics) ((RpAtomic*)rw::Atomic::fromClump(lnk))->pipeline = pipe;
     }
     D3DTest d3d;
@@ -378,7 +368,7 @@ static void Render(RpClump* clump, HWND wnd, const char* shot) {
         if (!getenv("RW_TEST_NO_D3D")) {  // RW_TEST_NO_D3D=1: librw's drawing only
             d3d.Draw(gDevice, frame == 119);
             if (frame == 119) d3d.Check(gDevice, rc.right, rc.bottom);
-            Func_82e5a0();  // the test set the device's transforms itself: RW's caches start again
+            RwD3D9GetCurrentD3DDevice();  // the test set the device's transforms itself: RW's caches start again
         }
         RwCameraEndUpdate(cam);
         if (frame == 119 && shot) {  // the back buffer before it is shown: RGB, bottom row first
@@ -393,7 +383,7 @@ static void Render(RpClump* clump, HWND wnd, const char* shot) {
             img->destroy();
             printf("wrote %s (%dx%d)\n", shot, w, h);
         }
-        CHECK(Func_822b80(cam, wnd, 1));
+        CHECK(RwCameraShowRaster(cam, wnd, 1));
     }
 }
 #endif
