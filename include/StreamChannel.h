@@ -14,3 +14,4 @@ struct CStreamChannel {
     HANDLE hFile;  // +0x18
     OVERLAPPED ov; // +0x1c
 };
+typedef char CStreamChannel_size_check[sizeof(CStreamChannel) == 0x30 || sizeof(void*) != 4 ? 1 : -1];

@@ -31,35 +31,35 @@ extern void free JPP((void *ptr));
  * (stock 6b calls malloc() and free()).
  */
 
-extern void * Func_778660 (size_t size, int hint);	/* 0x778660 */
-extern void Func_778680 (void * ptr);			/* 0x778680 */
+extern void * RwMalloc (size_t size, int hint);	/* 0x778660 game allocator (src/MemoryMgr.cpp) */
+extern void RwFree (void * ptr);			/* 0x778680 */
 
 // 0x5ebac0 target: _jpeg_get_small
 GLOBAL(void *)
 jpeg_get_small (j_common_ptr cinfo, size_t sizeofobject)
 {
-  return (void *) Func_778660(sizeofobject, 0);
+  return (void *) RwMalloc(sizeofobject, 0);
 }
 
 // 0x5ebae0 target: _jpeg_free_small
 GLOBAL(void)
 jpeg_free_small (j_common_ptr cinfo, void * object, size_t sizeofobject)
 {
-  Func_778680(object);
+  RwFree(object);
 }
 
 // 0x5ebb00 target: _jpeg_get_large
 GLOBAL(void FAR *)
 jpeg_get_large (j_common_ptr cinfo, size_t sizeofobject)
 {
-  return (void FAR *) Func_778660(sizeofobject, 0);
+  return (void FAR *) RwMalloc(sizeofobject, 0);
 }
 
 // 0x5ebb20 target: _jpeg_free_large
 GLOBAL(void)
 jpeg_free_large (j_common_ptr cinfo, void FAR * object, size_t sizeofobject)
 {
-  Func_778680(object);
+  RwFree(object);
 }
 
 

@@ -55,11 +55,51 @@ def declared():
     return decl
 
 
+KEYWORDS = {"return", "for", "if", "while", "switch", "case", "do", "else", "goto", "sizeof", "new", "delete",
+            "const", "static", "extern", "inline", "typedef", "using", "struct", "class", "union", "enum"}
+
+
+def real_names():
+    """Names a file-scope declaration line gives an address (column 0, `type name(...)/[...]/;/= ... // 0x`),
+    and the type names (typedef/using/class): decl_addresses also reads `return x; // 0x...`, `cos(r); // 0x...`
+    in bodies and `typedef ... CPtrNodePool; // 0x...`, and renaming those as aliases rewrote `count` to
+    `return` and `__CIcos` to `cos` (2026-12-07)."""
+    good, types = set(), set()
+    head = re.compile(r"^(?!return\b|for\b|if\b|while\b|case\b|typedef\b|using\b|else\b|do\b)[A-Za-z_]")
+    name = re.compile(r"^[^;{}=]*?\b([A-Za-z_]\w*)\s*(?:\(|\[|;|=)")
+    addr = re.compile(r"//\s*0x[0-9a-f]{6,8}")
+    tp = re.compile(r"(?:\btypedef\b[^;]*?\b(\w+)\s*(?:\[[^\]]*\])?\s*;|\busing\s+(\w+)\s*=|"
+                    r"\b(?:class|struct|union|enum)\s+(\w+))")
+    for p in files(["src", "include"], (".cpp", ".h")):
+        text = open(p, encoding="latin-1").read()
+        for m in tp.finditer(text):
+            types.add(m.group(1) or m.group(2) or m.group(3))
+        start = None  # first line of the statement being read (None: between statements)
+        for l in text.split("\n"):
+            code = re.sub(r"//.*|/\*.*?\*/", "", l).rstrip()
+            if start is None:
+                if not code.strip() or code.lstrip().startswith("#"):
+                    continue
+                start = [l]
+            else:
+                start.append(l)
+            if code.endswith((";", "{", "}")) or code.endswith(")") and addr.search(l):
+                if addr.search(l) and head.match(start[0]):
+                    joined = " ".join(re.sub(r"//.*", "", x) for x in start)
+                    if (m := name.match(joined)):
+                        good.add(m.group(1))
+                start = None
+    return good, types
+
+
 def plan():
     decl = declared()
     words = collections.Counter()
     for p in files(["src", "include"], (".cpp", ".h")):
         words.update(re.findall(r"[A-Za-z_]\w*", open(p, encoding="latin-1").read()))
+    good, types = real_names()
+    bad = lambda n: (n in KEYWORDS or n in types or n not in good or n.startswith(("operator_", "local_", "param_"))
+                     or n.endswith("_alias"))  # `_alias`: a second name kept on purpose (not inlined)
     addr_of = collections.defaultdict(set)  # every name (any scope) -> addresses
     for (sc, n), a in decl.items():
         addr_of[n] |= a
@@ -67,11 +107,32 @@ def plan():
     for (sc, n), a in decl.items():
         # len > 2: decl_addresses also reads struct members like `float r; // 0x8a24b8 (+0xc)` as
         # declarations; renaming `r`/`b` as whole words rewrote every `\b` and parameter named b.
-        if not sc and len(n) > 2 and len(addr_of[n]) == 1:
+        if not sc and len(n) > 2 and len(addr_of[n]) == 1 and not bad(n):
             aliases[next(iter(a))].add(n)
+    defs = {}  # address -> (scopes, name) of its definition (an own-line `// 0x` annotation above the body)
+    ann = re.compile(r"^\s*//\s*0x([0-9a-f]{6,8})(?:\s+target:.*)?\s*$")
+    for p in files(["src", "include"], (".cpp", ".h")):
+        lines = open(p, encoding="latin-1").read().split("\n")
+        for i, l in enumerate(lines[:-1]):
+            if (m := ann.match(l)) and (d := re.match(r"[^(=;]*?([\w:~]+)\s*\(", lines[i + 1])):
+                parts = d.group(1).split("::")
+                defs.setdefault(int(m.group(1), 16), (tuple(parts[:-1]), parts[-1]))
     want = {}
+    member = []
     for a, names in aliases.items():
         if len(names) < 2:
+            continue
+        if a in defs and defs[a][0]:
+            # a member's address: a free alias renamed to the member's name still is another symbol;
+            # the callers must call the member (tools/rename.py / by hand), not this tool
+            member.append((a, "::".join(defs[a][0] + (defs[a][1],)), "member definition"))
+            continue
+        if a in defs and (defs[a][1] in names or re.fullmatch(r"[A-Za-z_]\w*", defs[a][1]) and defs[a][1] not in KEYWORDS
+                          and defs[a][1] != "new" and defs[a][1] != "delete"):  # the definition's name wins over the callers' vote
+            want[a] = (defs[a][1], 1 << 30)
+            continue
+        if a in defs:  # defined under a name no alias has (an operator, a member): renaming the aliases links nothing
+            member.append((a, defs[a][1], "definition named otherwise"))
             continue
         votes = collections.Counter()
         for n in names:
@@ -107,7 +168,7 @@ def plan():
             best = alt
         for n in aliases[a] - {best}:
             out[n] = (best, a)
-    return out, skipped
+    return out, skipped + member
 
 
 def rewrite(p, text, renames, keep=()):

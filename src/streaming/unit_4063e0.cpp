@@ -323,7 +323,7 @@ void Func_406c40(int channels) {
     SetLastError(0);
     gField_95bc88 = 0;
     gField_95bc04 = channels;
-    gp_95bbf4 = (CStreamChannel*)LocalAlloc(LMEM_ZEROINIT, channels * 48);
+    gp_95bbf4 = (CStreamChannel*)LocalAlloc(LMEM_ZEROINIT, channels * sizeof(CStreamChannel));
     OpenFileSlot("MODELS\\GTA3.IMG", 0);
     int r = ReadSectors(0, buf, 0, 1);
     SyncAllChannels();

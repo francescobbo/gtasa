@@ -971,7 +971,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
 
 void WorldRemove(CEntity* e);                            // 0x57c480
 void WorldAdd(CEntity* e);                               // 0x57c410
-void AddParticle_5b8(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e, int f, int g,
+void AddPermanentShadow_746680(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e, int f, int g,
                      float h, int life, float i);                                                             // 0x746680
 void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940 (pos by value)
 // an explosion (type 9) half a metre above the object (from the player); then damage effects 200 / 202 take
@@ -1047,7 +1047,7 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
                     DeleteRwObject();
                     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                     CVector pos = *p;
-                    AddParticle_5b8(1, gShadowTextures_cdb2f0[2], &pos, 3.0f, 0.0f, 0.0f, -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
+                    AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[2], &pos, 3.0f, 0.0f, 0.0f, -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
                 }
                 break;
             case 200:
