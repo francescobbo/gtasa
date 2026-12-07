@@ -2762,11 +2762,11 @@ void Func_4a1210() {
                     *puVar7 = (char)iVar4;
                     break;
                 case 10:
-                    uVar1 = (gta_missing_at(0x4a12d7, "unwritten call in bulk reconstruction"), (unsigned char)0);
+                    uVar1 = (unsigned char)((CAutomobile*)pvVar2)->m_damageManager.GetPanelStatus((int)(5));
                     *puVar7 = uVar1;
                     break;
                 case 0xb:
-                    uVar1 = (gta_missing_at(0x4a12d7, "unwritten call in bulk reconstruction"), (unsigned char)0);
+                    uVar1 = (unsigned char)((CAutomobile*)pvVar2)->m_damageManager.GetPanelStatus((int)(6));
                     *puVar7 = uVar1;
                     break;
                 case 0xe:
@@ -2797,7 +2797,7 @@ void Func_4a1e40(const char* param_1, char* param_2) {
         iVar1 = _stricmp((const char*)(param_2), gShopTypeNames_9151f0[iVar2]);
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
-                iVar2 = (gta_missing_at(0x4a1ece, "unwritten call in bulk reconstruction"), (int)0);
+                iVar2 = (int)HashKeyUpper(param_1);
                 Func_4a0c50((int)(iVar2));
                 return;
             }
@@ -2830,7 +2830,7 @@ void Func_4a25b0(const char* param_1, char* param_2, unsigned int param_3) {
         iVar1 = _stricmp((const char*)(param_2), gShopTypeNames_9151f0[iVar2]);
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
-                iVar2 = (gta_missing_at(0x4a2646, "unwritten call in bulk reconstruction"), (int)0);
+                iVar2 = (int)HashKeyUpper(param_1);
                 Func_4a1dc0((int)(iVar2), (unsigned int)(param_3));
                 return;
             }

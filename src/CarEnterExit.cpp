@@ -1603,6 +1603,7 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
     char cVar1;
     bool bVar2;
     float* pfVar3;
+    CVector doorPos;
     CMatrixLink* mtx;
     CVector* pos;
     float local_50;
@@ -1636,7 +1637,8 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
     if ((cVar1 == '\x0f') || (cVar1 == '\x10')) {
         if (((param_6 == '\0') || ((param_2->m_nGettingInFlags & 4) == 0)) &&
             ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(8), (CVector*)((void*)0x0)), bVar2)))) {
-            pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
+            doorPos = Func_674f20(param_2, 8);
+            pfVar3 = (float*)&doorPos;
             *param_3 = *pfVar3;
             param_3[1] = pfVar3[1];
             param_3[2] = pfVar3[2];
@@ -1650,7 +1652,8 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
         if ((param_5 == '\0') || (param_2->m_passengers[0] == 0)) {
             if (((param_6 == '\0') || ((param_2->m_nGettingInFlags & 2) == 0)) &&
                 ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(0xb), (CVector*)((void*)0x0)), bVar2)))) {
-                pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
+                doorPos = Func_674f20(param_2, 0xb);
+                pfVar3 = (float*)&doorPos;
                 local_38 = *pfVar3;
                 local_34 = pfVar3[1];
                 local_30 = pfVar3[2];
@@ -1668,7 +1671,8 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
         if (((param_6 != '\0') && ((param_2->m_nGettingInFlags & 8) != 0)) ||
             ((param_7 != '\0' && (bVar2 = Func_676ba0(param_2, (int)(9), (CVector*)((void*)0x0)), !bVar2))))
             goto LAB_006773f4;
-        pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
+        doorPos = Func_674f20(param_2, 9);
+        pfVar3 = (float*)&doorPos;
         local_44 = *pfVar3;
         local_40 = pfVar3[1];
         local_3c = pfVar3[2];
@@ -1681,7 +1685,8 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
              ((param_6 != '\0' && ((param_2->m_nGettingInFlags & 4) != 0)))) ||
             ((param_7 != '\0' && (bVar2 = Func_676ba0(param_2, (int)(8), (CVector*)((void*)0x0)), !bVar2))))
             goto LAB_006773f4;
-        pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
+        doorPos = Func_674f20(param_2, 8);
+        pfVar3 = (float*)&doorPos;
         local_50 = *pfVar3;
         local_4c = pfVar3[1];
         local_48 = pfVar3[2];
@@ -1698,7 +1703,8 @@ LAB_006773f4:
              ((param_5 == '\0' || (param_2->m_passengers[1] == 0)))) &&
             (((param_6 == '\0' || ((param_2->m_nGettingInFlags & 2) == 0)) &&
               ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(0xb), (CVector*)((void*)0x0)), bVar2)))))) {
-            pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
+            doorPos = Func_674f20(param_2, 0xb);
+            pfVar3 = (float*)&doorPos;
             local_38 = *pfVar3;
             local_34 = pfVar3[1];
             local_30 = pfVar3[2];
@@ -1713,7 +1719,8 @@ LAB_006773f4:
             (((param_5 == '\0' || (param_2->m_passengers[2] == 0)) &&
               (((param_6 == '\0' || ((param_2->m_nGettingInFlags & 8) == 0)) &&
                 ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(9), (CVector*)((void*)0x0)), bVar2)))))))) {
-            pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
+            doorPos = Func_674f20(param_2, 9);
+            pfVar3 = (float*)&doorPos;
             local_44 = *pfVar3;
             local_40 = pfVar3[1];
             local_3c = pfVar3[2];

@@ -1358,12 +1358,6 @@ void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
     float local_34;
     float local_30;
     float local_2c;
-    unsigned int local_28;
-    unsigned int local_24;
-    unsigned int local_20;
-    unsigned int local_1c;
-    unsigned int local_18;
-    unsigned int local_14;
     float local_10;
     int local_c;
     float local_8;
@@ -1386,7 +1380,7 @@ void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
             if (local_38 == 0) {
                 pfVar5[2] = this->m_vecBoundingMin.z;
             } else {
-                (gta_missing_at(0x6f7f25, "unwritten call in bulk reconstruction"));
+                SimpleSumBuoyancyData((CVector*)&local_34, (tWaterLevel)local_38);
                 fVar3 = local_2c;
                 fVar1 = local_30;
                 *pfVar5 = local_34;
@@ -1408,18 +1402,14 @@ void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
     local_8 = fVar1;
     do {
         if ((((fVar1 < pfVar5[-9]) && (pfVar5[-9] < this->m_vecBoundingMax.z)) && (fVar1 < *pfVar5)) && (*pfVar5 < this->m_vecBoundingMax.z)) {
-            local_1c = 0;
-            local_18 = -1.0f;
-            local_14 = 0;
-            (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
+            CVector argV = {0.0f, -1.0f, 0.0f};
+            AddSplashParticles(entity, *(CVector*)(pfVar5 - 11), *(CVector*)(pfVar5 - 2), argV, 0); // 0x6f803e
             fVar1 = local_8;
         }
         if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->m_vecBoundingMax.z)) &&
             ((fVar1 < pfVar5[6] && (pfVar5[6] < this->m_vecBoundingMax.z)))) {
-            local_28 = 0;
-            local_24 = 0x3f800000;
-            local_20 = 0;
-            (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
+            CVector argV = {0.0f, 1.0f, 0.0f};
+            AddSplashParticles(entity, *(CVector*)(pfVar5 - 5), *(CVector*)(pfVar5 + 4), argV, 0); // 0x6f80d6
             fVar1 = local_8;
         }
         pfVar5 = pfVar5 + 9;
@@ -1430,19 +1420,15 @@ void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
     do {
         if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->m_vecBoundingMax.z)) &&
             ((fVar1 < *pfVar5 && (*pfVar5 < this->m_vecBoundingMax.z)))) {
-            local_28 = -1.0f;
-            local_24 = 0;
-            local_20 = 0;
-            (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
+            CVector argV = {-1.0f, 0.0f, 0.0f};
+            AddSplashParticles(entity, *(CVector*)(pfVar5 - 5), *(CVector*)(pfVar5 - 2), argV, 0); // 0x6f8188
             fVar1 = local_8;
         }
         if ((((fVar1 < pfVar5[0xf]) && (pfVar5[0xf] < this->m_vecBoundingMax.z)) &&
              (fVar1 < pfVar5[0x12])) &&
             (pfVar5[0x12] < this->m_vecBoundingMax.z)) {
-            local_1c = 0x3f800000;
-            local_18 = 0;
-            local_14 = 0;
-            (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
+            CVector argV = {1.0f, 0.0f, 0.0f};
+            AddSplashParticles(entity, *(CVector*)(pfVar5 + 13), *(CVector*)(pfVar5 + 16), argV, 0); // 0x6f8220
             fVar1 = local_8;
         }
         pfVar5 = pfVar5 + 3;

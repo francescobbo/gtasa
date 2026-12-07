@@ -1564,7 +1564,7 @@ void InteriorGroup_c::SetupPeds() {
     if ((param_1->m_EnEx != 0) && (gBranchDraft_c40eda != '\0')) {
         cVar1 = param_1->m_groupType;
         if (cVar1 == '\0') {
-            (gta_missing_at(0x5ac579, "unwritten call in bulk reconstruction"));
+            param_1->SetupHousePeds();
             param_1->m_updatePeds = 1;
             return;
         }
@@ -1947,8 +1947,8 @@ void Interior_c::Shop_AddShelfInfo(int param_2, int param_3, int param_4) {
     int iVar1;
 
     if (1 < gBranchDraft_9433f8) {
-        DraftCall_00853e0c();
-        iVar1 = (gta_missing_at(0x5b0452, "unwritten call in bulk reconstruction"), (int)0);
+        float fRnd = (float)(DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05; // 1/32768, stored as float
+        iVar1 = (int)(fRnd * 100.0);
         if (0x3c < iVar1) {
             ((Interior_c*)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(8), (float)((float)param_2), (float)((float)param_3), (int)(param_4), 0);
             gBranchDraft_9433f8 = 1;
@@ -1974,7 +1974,7 @@ void Interior_c::FurnishShop(unsigned char param_2) {
         ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((int)(param_1->m_box->m_width - 1), (int)(param_1->m_box->m_depth - 1), (int)(1), (int)(1), (int)(2), (char)('\0'));
         param_1->Shop_PlaceFixedUnits();
         param_1->Shop_FurnishEdges();
-        (gta_missing_at(0x5b0b6e, "unwritten call in bulk reconstruction"));
+        param_1->Shop_FurnishAisles();
     }
     return;
 }

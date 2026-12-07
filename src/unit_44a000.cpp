@@ -4534,7 +4534,7 @@ float CPathFind::NodeHeading(int node) {
                        (float)(int)local_8->field_a * fVar4;
             local_93f584 = 0;
             ((CVector*)(&local_1c))->Normalise();
-            fVar10 = (long double)(gta_missing_at(0x453fd4, "unwritten call in bulk reconstruction"), (double)0);
+            fVar10 = (long double)atan2(-((CVector*)(&local_1c))->x, ((CVector*)(&local_1c))->y); // 0x8547ea is _CIatan2
             return (long double)(((float)fVar10 * (float)180.0) / (float)3.1415927410125732);
         }
     }
@@ -4586,7 +4586,8 @@ CVector* CPathFind::Func_455060(CVector* out, float param_3, float param_4, floa
                                                                                   (local_93f578 < param_8)) &&
                       (iVar6->f1a_hi == 2)))) {
                     if (iVar5 == 0) {
-                        puVar4 = (gta_missing_at(0x455179, "unwritten call in bulk reconstruction"), (CVector*)0);
+                        CVector nodePos = iVar6->GetPos(); // 0x421b80, the sret copy (the original's buffer)
+                        puVar4 = &nodePos;
                         fVar2 = (float)0.125;
                         local_2c = puVar4->y;
                         local_30 = puVar4->x;
@@ -4595,7 +4596,8 @@ CVector* CPathFind::Func_455060(CVector* out, float param_3, float param_4, floa
                         iVar5 = local_c;
                     }
                     if (iVar5 == gBranchDraft_9ef5dc) {
-                        puVar4 = (gta_missing_at(0x455179, "unwritten call in bulk reconstruction"), (CVector*)0);
+                        CVector nodePos = iVar6->GetPos(); // 0x421b80
+                        puVar4 = &nodePos;
                         fVar2 = (float)0.125;
                         local_24 = puVar4->x;
                         local_20 = puVar4->y;

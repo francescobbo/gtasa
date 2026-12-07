@@ -1569,6 +1569,6 @@ unsigned int Func_5beae0(unsigned char* param_1) {
     if (param_1[3] == 0) {
         return 0;
     }
-    uVar1 = (gta_missing_at(0x5beb03, "unwritten call in bulk reconstruction"), (unsigned int)0);
+    uVar1 = (unsigned int)g_c4ece4.FindNearestColour(param_1[0], param_1[1], param_1[2]);
     return uVar1;
 }

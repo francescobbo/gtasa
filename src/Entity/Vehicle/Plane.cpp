@@ -27,6 +27,9 @@
 #include "FireMgr.h"
 #include "DataGlobalsC.h"
 #include "Pools.h"
+#include "ColModel.h"
+#include "ColData.h"
+#include "ColLine.h"
 extern int gCarCounts[9]; // 0x9e0bd4
 char g_94b3e8 = 1; // 0x94b3e8
 extern int gPlaneState;    // 0xcb9188
@@ -226,13 +229,34 @@ void CPlane::ProcessControl() {
     }
 }
 
+extern short g_94b3f4;  // 0x94b3f4
+extern float g_94b454;  // 0x94b454
+extern float g_94b458;  // 0x94b458
+extern float g_94b45c;  // 0x94b45c
+extern float g_94b460;  // 0x94b460
+extern float g_94b464;  // 0x94b464
+extern float g_94b468;  // 0x94b468
+extern float g_94b46c;  // 0x94b46c
+extern float g_94b470;  // 0x94b470
+void RwFrameForAllObjects(void* obj, void* fn, void* out);                                      // 0x825a10
+RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out);                           // 0x6ce120 (callback)
+void SetAtomicAlpha(void* atomic, int alpha);                                                   // 0x70caf0
+void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);                                       // 0x74b5d0
+void Func_74e200(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az,
+                 float bx, float by, float bz);                                                 // 0x74e200
+// the original's clamp macros: the argument is evaluated again in every expansion
+#define PL_MIN(a, b) ((a) <= (b) ? (a) : (b))
+#define PL_MAX(a, b) ((b) <= (a) ? (a) : (b))
+
 // 0x6fe1c0
-// Draft, partial: the first part (per-wheel/axle loop, the 0x250 branch and the 0x272 wrap) is
-// written; the rest of this 5816-byte body, from the (fl & 0xf8) < 0x19 block on, is not.
 void CPlane::PreRender() {
     CPlane* b = this;
-    CVehicleModelInfo* local_40 = (CVehicleModelInfo*)gModelInfos[b->m_modelIndex];
-    CColModel* local_1c = GetColModel();
+    CMatrix mat; // the local at ebp-0xb8 (0x5b1130 runs at exit): the control surfaces' frame matrix
+    RwObject* found = 0;
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[b->m_modelIndex];
+    CColModel* colModel = GetColModel();
+    CVector v; // an axis, then a position (ebp-0x38)
+    CVector p; // ebp-0x58
     CVehicle::PreRender();
     if (b->m_modelIndex == 0x21b) {
         Vfunc69();
@@ -243,7 +267,7 @@ void CPlane::PreRender() {
             float fVar9 = 1.0f - m_aSuspensionSpringLength[iVar8] / m_aSuspensionLineLength[iVar8];
             float local_93f578 = (m_fWheelsSuspensionCompression[iVar8] - fVar9) / (1.0f - fVar9);
             CVector v5c;
-            local_40->GetWheelPosn(iVar8, &v5c, true);
+            mi->GetWheelPosn(iVar8, &v5c, true);
             float local_1c = b->m_pHandling->m_fSuspensionUpperLimit + v5c.z; // handling +0xb8 (tHandlingData)
             if (0.0f < local_93f578) {
                 local_1c -= m_aSuspensionSpringLength[iVar8] * local_93f578;
@@ -290,9 +314,418 @@ void CPlane::PreRender() {
         } while (fVar4 < fVar1);
         field_9c8 = fVar1;
     }
-    (void)local_40;
-    gta_missing_at(0x6fe1c0, "draft: 0x6fe1c0 body after the 0x272 wrap not written");
+    if ((m_typeStatus & 0xf8) <= 0x18) {
+        CQuaternion q;
+        if (m_aCarNodes[16]) {
+            mat.Attach(&m_aCarNodes[16]->modelling, false);
+            mat.UpdateRW();
+            CVector* dummy = &mi->m_pVehicleStruct->m_avDummyPos[11]; // +0x84
+            v.x = dummy->x;
+            v.y = dummy->y;
+            v.z = dummy->z;
+            if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f) {
+                v.z = 1.0f;
+            } else {
+                v.x = v.x - mat.pos.x;
+                v.y = v.y - mat.pos.y;
+                v.z = v.z - mat.pos.z;
+                v.Normalise();
+            }
+            q.Set(&v, (float)(m_fLeftRightSkid * 0.6981317202250162));
+            q.Get(mat.m_attached);
+            if (m_modelIndex == 0x21b && m_aCarNodes[24]) {
+                mat.Attach(&m_aCarNodes[24]->modelling, false);
+                mat.UpdateRW();
+                q.Get(mat.m_attached);
+            }
+        }
+        if (m_aCarNodes[20]) {
+            float scale = 1.0f;
+            float off = 0.0f;
+            if (1.0f < m_pFlyingHandlingData->m_fGearDownL && (float)fabs(m_LandingGearAngle) < 1.0f &&
+                (m_aCarNodes[21] || m_aCarNodes[22])) {
+                off = (float)fabs(m_LandingGearAngle);
+                scale = (1.0f - off) * 0.5 + 1.0;
+                off = (float)((1.0f - (float)fabs(m_LandingGearAngle)) * 0.30000001192092896);
+            }
+            mat.Attach(&m_aCarNodes[20]->modelling, false);
+            mat.UpdateRW();
+            CVector* dummy = &mi->m_pVehicleStruct->m_avDummyPos[9]; // +0x6c
+            v.x = dummy->x;
+            v.y = dummy->y;
+            v.z = dummy->z;
+            if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f) {
+                v.x = 1.0f;
+            } else {
+                v.x = v.x - mat.pos.x;
+                v.y = v.y - mat.pos.y;
+                v.z = v.z - mat.pos.z;
+                v.Normalise();
+            }
+            q.Set(&v, (float)(off - field_990 * 0.5235987901687622));
+            q.Get(mat.m_attached);
+            if (1.0f < scale) {
+                mat.Func_5b1db0();
+                if (v.x == 1.0f) {
+                    mat.up.y = mat.up.y * scale;
+                } else if (mi->GetFramePos_4d20f0(&p, 0x14)) {
+                    p.y = colModel->m_vecMax.y * 0.029999999329447746 * (1.0f - scale) + p.y;
+                    mat.SetTranslateOnly(p.x, p.y, p.z);
+                }
+                mat.UpdateRW();
+            }
+            if (m_aCarNodes[19]) {
+                mat.Attach(&m_aCarNodes[19]->modelling, false);
+                mat.UpdateRW();
+                v.x = v.x * -1.0;
+                q.Set(&v, (float)(field_990 * -0.5235987901687622 - off));
+                q.Get(mat.m_attached);
+                if (1.0f < scale) {
+                    mat.Func_5b1db0();
+                    if (-1.0f == v.x) {
+                        mat.up.y = mat.up.y * scale;
+                    } else if (mi->GetFramePos_4d20f0(&p, 0x13)) {
+                        p.y = colModel->m_vecMax.y * 0.029999999329447746 * (1.0f - scale) + p.y;
+                        mat.SetTranslateOnly(p.x, p.y, p.z);
+                    }
+                    mat.UpdateRW();
+                }
+            }
+        }
+        if (m_aCarNodes[18]) {
+            mat.Attach(&m_aCarNodes[18]->modelling, false);
+            mat.UpdateRW();
+            CVector* dummy = &mi->m_pVehicleStruct->m_avDummyPos[10]; // +0x78
+            v.x = dummy->x;
+            v.y = dummy->y;
+            v.z = dummy->z;
+            if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f) {
+                v.x = 1.0f;
+            } else {
+                v.x = v.x - mat.pos.x;
+                v.y = v.y - mat.pos.y;
+                v.z = v.z - mat.pos.z;
+                v.Normalise();
+            }
+            q.Set(&v, (float)(-field_98c * 0.4363323251406352));
+            q.Get(mat.m_attached);
+            if (m_aCarNodes[17]) {
+                mat.Attach(&m_aCarNodes[17]->modelling, false);
+                mat.UpdateRW();
+                float ang = (float)(field_98c * 0.4363323251406352);
+                v.x = v.x * -1.0;
+                q.Set(&v, ang);
+                q.Get(mat.m_attached);
+            }
+        }
+    }
+
+    // the four propeller blades / wheel pairs: spun about their axis, then the renderable atomic's alpha set
+    float spin = 1.0f;
+    int i = 12;
+    int j = 13;
+    for (;;) {
+        if (m_aCarNodes[i]) {
+            SetComponentRotation(m_aCarNodes[i], 1, (spin + spin) * field_9c8, true);
+            found = 0;
+            RwFrameForAllObjects((void*)(intptr_t)m_aCarNodes[i], (void*)FindRenderableComponentAtomic, &found);
+            if (found) {
+                SetAtomicAlpha(found, 0xff);
+            }
+        }
+        if (m_aCarNodes[j]) {
+            SetComponentRotation(m_aCarNodes[j], 1, -spin * field_9c8, true);
+            found = 0;
+            RwFrameForAllObjects((void*)(intptr_t)m_aCarNodes[j], (void*)FindRenderableComponentAtomic, &found);
+            if (found) {
+                SetAtomicAlpha(found, 0);
+            }
+        }
+        if (i != 12) {
+            break;
+        }
+        i = 14;
+        j = 15;
+        spin = -1.0f;
+    }
+
+    float sa = 0.0f; // the control surface angles per model (a: node 21, b: node 22, c: node 23, d: node 24)
+    float sb = 0.0f;
+    float sc = 0.0f;
+    float sd = 0.0f;
+    int axis = 0;   // rotation axis of nodes 21 / 22
+    int axis2 = -1; // of nodes 23 / 24, -1: not moved
+    switch (m_modelIndex) {
+    case 0x1dc:
+        axis = 1;
+        sa = -1.4835298f;
+        sb = 1.4835298f;
+        break;
+    default:
+        goto afterSurfaces;
+    case 0x207:
+    case 0x241:
+        axis = 1;
+        sa = -1.4835298f;
+        axis2 = 0;
+        sb = 1.4835298f;
+        sc = 2.268928f;
+        break;
+    case 0x208:
+        axis = 0;
+        sa = -1.5707964f;
+        axis2 = 0;
+        sb = -1.5707964f;
+        sc = -1.3962635f;
+        sd = 2.268928f;
+        break;
+    case 0x229:
+        axis = 0;
+        sa = 1.308997f;
+        sb = 1.308997f;
+        break;
+    case 0x250:
+        axis = 0;
+        sa = 2.268928f;
+        axis2 = 0;
+        sb = 2.268928f;
+        sc = -2.268928f;
+        break;
+    }
+    SetComponentRotation(m_aCarNodes[21], axis, (float)fabs(m_LandingGearAngle) * sa, true);
+    SetComponentRotation(m_aCarNodes[22], axis, sb * (float)fabs(m_LandingGearAngle), true);
+    if (axis2 > -1) {
+        SetComponentRotation(m_aCarNodes[23], axis2, sc * (float)fabs(m_LandingGearAngle), true);
+        if (sd > 0.0f) {
+            SetComponentRotation(m_aCarNodes[24], axis2, sd * (float)fabs(m_LandingGearAngle), true);
+        }
+    }
+afterSurfaces:
+    if (m_modelIndex == 0x250) {
+        SetComponentRotation(m_aCarNodes[24], 0, (float)(m_wMiscComponentAngle * g_94b3ec), true);
+    } else if (m_modelIndex == 0x208) {
+        float rot = (float)(m_wMiscComponentAngle * 1.5707963705062866 / (int)g_94b3f0);
+        SetComponentRotation(m_aCarNodes[6], 0, rot, true);
+        SetComponentRotation(m_aCarNodes[3], 0, rot, true);
+        if (m_vehicleFlagBytes[0] & 0x10) {
+            float thrust = (float)((m_fAccelerationBreakStatus + 1.0) * 0.5);
+            if ((int)m_wMiscComponentAngle < (int)g_94b3f4) {
+                if (m_pDustParticle) {
+                    m_pDustParticle->Kill();
+                    m_heliDustFxTimeConst = 0.0f;
+                    m_pDustParticle = 0;
+                }
+            } else {
+                DoHeliDustEffect(thrust, 2.0f);
+            }
+            RwMatrix* mat6 = &m_aCarNodes[6]->modelling;
+            RwMatrix* mat3 = &m_aCarNodes[3]->modelling;
+            CFxSystem** fxp = m_apJettrusParticles;
+            for (int k = 4; k != 0; k--) {
+                void* rwm = GetModellingMatrix();
+                if (rwm && !*fxp) {
+                    CVector zero = {0.0f, 0.0f, 0.0f};
+                    CFxSystem* fx = gFxManager.CreateFxSystemByName("jetthrust", &zero, (RwMatrix_fx*)rwm, false);
+                    *fxp = fx;
+                    if (fx) {
+                        fx->Play();
+                        fx->SetLocalParticles(true);
+                        fx->Func_4b1f40();
+                    }
+                }
+                fxp++;
+            }
+            if (m_apJettrusParticles[0]) {
+                p.x = 0.7f;
+                p.y = -0.45f;
+                p.z = 0.05f;
+                CMatrix tmp = *m_matrix * *(CMatrix*)mat6;
+                m_apJettrusParticles[0]->Func_4b1c70((RwMatrix*)&tmp);
+                m_apJettrusParticles[0]->Func_4b1ca0(&p);
+                m_apJettrusParticles[0]->SetConstTime(1, thrust);
+            }
+            if (m_apJettrusParticles[1]) {
+                p.x = -0.82f;
+                p.y = -0.45f;
+                p.z = 0.05f;
+                CMatrix tmp = *m_matrix * *(CMatrix*)mat6;
+                m_apJettrusParticles[1]->Func_4b1c70((RwMatrix*)&tmp);
+                m_apJettrusParticles[1]->Func_4b1ca0(&p);
+                m_apJettrusParticles[1]->SetConstTime(1, thrust);
+            }
+            if (m_apJettrusParticles[2]) {
+                p.x = 0.63f;
+                p.y = -0.45f;
+                p.z = 0.07f;
+                CMatrix tmp = *m_matrix * *(CMatrix*)mat3;
+                m_apJettrusParticles[2]->Func_4b1c70((RwMatrix*)&tmp);
+                m_apJettrusParticles[2]->Func_4b1ca0(&p);
+                m_apJettrusParticles[2]->SetConstTime(1, thrust);
+            }
+            if (m_apJettrusParticles[3]) {
+                p.x = -0.75f;
+                p.y = -0.45f;
+                p.z = 0.07f;
+                CMatrix tmp = *m_matrix * *(CMatrix*)mat3;
+                m_apJettrusParticles[3]->Func_4b1c70((RwMatrix*)&tmp);
+                m_apJettrusParticles[3]->Func_4b1ca0(&p);
+                m_apJettrusParticles[3]->SetConstTime(1, thrust);
+            }
+        } else {
+            CFxSystem** fxp = m_apJettrusParticles;
+            for (int k = 4; k != 0; k--) {
+                if (*fxp) {
+                    (*fxp)->Kill();
+                    *fxp = 0;
+                }
+                fxp++;
+            }
+            if (m_pDustParticle) {
+                m_pDustParticle->Kill();
+                m_heliDustFxTimeConst = 0.0f;
+                m_pDustParticle = 0;
+            }
+        }
+    } else if (m_modelIndex == 0x21b && m_aCarNodes[23]) {
+        CColData* colData = GetColModel()->m_pColData;
+        mi->GetWheelPosn(0, &p, false);
+        mat.Attach(&m_aCarNodes[23]->modelling, false);
+        CMatrix* M = m_matrix;
+        // clamp(x, -lim, lim) with its argument evaluated again in every expansion, as the original's macros did
+        mat.at.y = PL_MAX(PL_MIN(DotProductInline(M->up, m_vecMoveSpeed) * g_94b46c, g_94b470), -g_94b470);
+        mat.at.x = PL_MAX(PL_MIN(DotProductInline(M->right, m_vecMoveSpeed) * g_94b46c, g_94b470), -g_94b470);
+        float damp = (float)pow(g_94b468, gTimeStep);
+        CColLine* lines = colData->m_pLines;
+        float pitch = ((m_wheelPosition[2] - m_wheelPosition[3]) + (m_wheelPosition[0] - m_wheelPosition[1])) * 0.5 /
+                      (lines[0].start.y - lines[1].start.y);
+        if (pitch > g_94b464) {
+            pitch = g_94b464;
+        } else if (pitch < -g_94b464) {
+            pitch = -g_94b464;
+        }
+        mat.up.z = mat.up.z * damp + pitch * (1.0f - damp);
+        lines = colData->m_pLines;
+        float roll = ((m_wheelPosition[3] - m_wheelPosition[1]) + (m_wheelPosition[2] - m_wheelPosition[0])) * 0.5 /
+                     (lines[3].start.x - lines[1].start.x);
+        if (roll > g_94b460) {
+            roll = g_94b460;
+        } else if (roll < -g_94b460) {
+            roll = -g_94b460;
+        }
+        mat.right.z = mat.right.z * damp + roll * (1.0f - damp);
+        float height = (float)((m_wheelPosition[0] + m_wheelPosition[2] + m_wheelPosition[1] + m_wheelPosition[3]) * 0.25);
+        float wheelSize = mi->m_fWheelSizeFront;
+        float lift = 1.0f - (height - p.z) / (wheelSize * 0.5);
+        if (g_94b45c < lift) {
+            lift = g_94b45c;
+        }
+        mat.at.z = damp * mat.at.z + lift * (1.0f - damp);
+        mat.UpdateRW();
+    }
+
+    CPanel* panel = m_panels;
+    for (int k = 3; k != 0; k--) {
+        if ((short)panel->field_0 > -1) {
+            panel->Func_6f64d0(this, m_aCarNodes[(short)panel->field_0], m_moveForce, m_turnForce, g_94b454, g_94b458);
+        }
+        panel += 1;
+    }
+    {
+        CVector sum;
+        sum.x = m_vecFrictionMoveSpeed.x + m_vecMoveSpeed.x;
+        sum.y = m_vecFrictionMoveSpeed.y + m_vecMoveSpeed.y;
+        sum.z = m_vecFrictionMoveSpeed.z + m_vecMoveSpeed.z;
+        m_moveForce = sum;
+    }
+    {
+        CVector sum;
+        sum.x = m_vecTurnSpeed.x + m_vecFrictionTurnSpeed.x;
+        sum.y = m_vecTurnSpeed.y + m_vecFrictionTurnSpeed.y;
+        sum.z = m_vecTurnSpeed.z + m_vecFrictionTurnSpeed.z;
+        m_turnForce = sum;
+    }
+    if (m_modelIndex == 0x21b) {
+        UpdateBmxVehicleShadow(this, 0);
+    } else if (m_modelIndex == 0x241 || m_modelIndex == 0x250) {
+        UpdateBmxVehicleShadow(this, 5);
+    } else {
+        UpdateBmxVehicleShadow(this, 3);
+    }
+
+    // the shadow lights under the wings (their alpha follows the lift)
+    if (!(m_vehicleFlagBytes[3] & 0x40) && m_modelIndex != 0x21b && m_modelIndex != 0x1d0) {
+        CMatrix* M = m_matrix;
+        float lift = (float)fabs(DotProductInline(M->at, m_vecMoveSpeed) * (m_pFlyingHandlingData->m_fAttackLift * 6400.0));
+        float alphaF = (float)(lift - 32.0);
+        if (alphaF < 0.0) {
+            alphaF = 0.0f;
+        }
+        unsigned char alpha = (unsigned char)(int)alphaF;
+        CVector A = mi->m_pVehicleStruct->m_avDummyPos[12]; // +0x90
+        CVector B;
+        B.x = (float)(A.x - 0.10000000149011612);
+        B.y = A.y;
+        B.z = A.z;
+        CVector r1;
+        CVector r2;
+        CVector tmpv;
+        MultiplyMatrixWithVector(&r1, M, &A);
+        MultiplyMatrixWithVector(&r2, m_matrix, &B);
+        Func_74e200((intptr_t)this, 0xff, 0xff, 0xff, alpha, r1.x, r1.y, r1.z, r2.x, r2.y, r2.z);
+        A.x = -A.x;
+        B.x = -B.x;
+        CVector* t = MultiplyMatrixWithVector(&tmpv, m_matrix, &A);
+        r1.x = t->x;
+        r1.y = t->y;
+        r1.z = t->z;
+        t = MultiplyMatrixWithVector(&tmpv, m_matrix, &B);
+        r2.x = t->x;
+        r2.y = t->y;
+        r2.z = t->z;
+        Func_74e200((intptr_t)this + 1, 0xff, 0xff, 0xff, alpha, r1.x, r1.y, r1.z, r2.x, r2.y, r2.z);
+    }
+
+    if (field_a00) {
+        if (m_modelIndex == 0x200) {
+            CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.4f, 1.0f, 1.0f, 0.2f);
+            CVector pos2;
+            CVector vel;
+            v.x = 0.0f;
+            v.y = -0.5f;
+            v.z = -0.5f;
+            MultiplyMatrixWithVector(&pos2, m_matrix, &v);
+            float s = 10.0f;
+            float vx = m_vecMoveSpeed.x * s;
+            float vy = m_vecMoveSpeed.y * s;
+            float vz = s * m_vecMoveSpeed.z;
+            vel.x = vx;
+            vel.y = vy;
+            vel.z = vz - 3.0;
+            gFxSmoke->AddParticle(&pos2, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+        } else if (m_modelIndex == 0x201) {
+            CFxPrtMult mult(1.0f, 0.0f, 0.0f, 0.4f, 1.0f, 1.0f, 0.3f);
+            CVector pos2;
+            CVector vel;
+            v.x = 0.0f;
+            v.y = -5.0f;
+            v.z = 0.0f;
+            MultiplyMatrixWithVector(&pos2, m_matrix, &v);
+            float s = 10.0f;
+            float vx = m_vecMoveSpeed.x * s;
+            float vy = m_vecMoveSpeed.y * s;
+            float vz = s * m_vecMoveSpeed.z;
+            vel.x = vx;
+            vel.y = vy;
+            vel.z = vz;
+            gFxSmoke->AddParticle(&pos2, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+        }
+    }
+    if (m_modelIndex == 0x1cc && (m_physicalFlags & 0x100)) {
+        DoBoatSplashes(m_fDoomHorizontalRotation);
+    }
 }
+#undef PL_MIN
+#undef PL_MAX
 
 // 0x6ff910
 void CPlane::Render() {

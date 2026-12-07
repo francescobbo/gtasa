@@ -341,8 +341,7 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
     uVar4 = -1000.0f;
     ped->m_weapons[iSlot].state = 0;
     iVar2 = iVar6;
-    FindPlayerPed((int)(-1));
-    (gta_missing_at(0x44011f, "unwritten call in bulk reconstruction"));
+    FindPlayerPed((int)(-1))->Func_60bf60(iVar6, -1000.0f);
     wi = GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
     if (0 < gModelInfos[wi->model]->m_nRefCount) {
         wi = GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));

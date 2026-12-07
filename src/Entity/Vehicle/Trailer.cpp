@@ -159,9 +159,9 @@ bool CTrailer::Vfunc66(int* param_2) {
             this->m_brakePedal = this->m_pTowingVehicle->m_brakePedal;
             return bVar3;
         }
-        fVar5 = (long double)(gta_missing_at(0x70476b, "unwritten call in bulk reconstruction"), (double)0);
+        fVar5 = (long double)(this->m_pTowingVehicle->GetHeading());
         fVar1 = (float)fVar5;
-        fVar5 = (long double)(gta_missing_at(0x70476b, "unwritten call in bulk reconstruction"), (double)0);
+        fVar5 = (long double)(this->GetHeading());
         fVar2 = (float)fVar5;
         if (fVar2 + (float)3.1415927410125732 < fVar1) {
             this->m_steerAngle = (fVar1 - (float)6.2831854820251465) - fVar2;
@@ -248,7 +248,7 @@ void CTrailer::PreRender() {
         }
         local_93f578 = this->m_fPropRotate - local_93f584 * gTimeStep;
         this->m_fPropRotate = local_93f578;
-        (gta_missing_at(0x704ee7, "unwritten call in bulk reconstruction"));
+        this->SetComponentRotation(this->m_aCarNodes[21], 0, local_93f578, true);
     }
     ((CMatrix*)(local_6c))->~CMatrix();
     return;
