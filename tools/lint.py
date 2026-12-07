@@ -59,6 +59,8 @@ Rules:
                  4 bytes for MSVC and 8 on a 64-bit Unix. Write `int`, or the Win32 name (`LONG`, `DWORD`, `HRESULT`)
                  where the API has one. The `*_min.h` third-party declarations are exempt.
   no-inline-asm  no `__asm` block and no `__declspec(naked)`: x86 only. Counted: every line.
+  global-overlap  no global lies inside another global's storage (two names for parts of one object: fine while
+                  pinned to the original's addresses, two separate storages for any other build).
   global-defined  every global has a definition in our source: a declaration without `extern`, at file scope,
                  with the `// 0x` address (`CPool* gPedPool; // 0xb74490`). A global that is only ever `extern`
                  lives in the data sections lifted from the original exe; real source defines it once, in the
@@ -597,6 +599,40 @@ def check_global_defined(files):
     return sorted(out)
 
 
+def check_global_overlap(files):
+    """-> one per global that lies inside another global's storage (sizes of integer / float / pointer scalars and
+    arrays; class objects are not sized here). Two names for parts of one object: pinned to the original's addresses
+    they work, as separate objects (another compiler, 64-bit) they are two storages."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gta_globals", os.path.join(HERE, "globals.py"))
+    gl = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gl)
+    spans = []
+    for a, ds in gl.decls().items():
+        f, li, name, _, typ, arr = min(ds, key=lambda x: (x[3], x[0], x[1]))
+        typ = typ.replace("const ", "").strip()
+        es = 4 if typ.endswith("*") else gl.SIZES.get(typ, (None,))[0]
+        n = 1
+        for dim in re.findall(r"\[([^\]]*)\]", arr):
+            try:
+                n *= int(dim, 0)
+            except ValueError:
+                n = 1
+        spans.append((a, a + (es or 1) * n, name, os.path.relpath(f, ROOT), li + 1))
+    spans.sort()
+    out = []
+    cur = None
+    for sp in spans:
+        if cur and sp[0] < cur[1]:
+            out.append((sp[3], sp[4], "0x%x `%s` lies inside `%s` (0x%x..0x%x, %s:%d): two names for one object"
+                        % (sp[0], sp[2], cur[2], cur[0], cur[1], cur[3], cur[4])))
+            if sp[1] > cur[1]:
+                cur = sp
+        else:
+            cur = sp
+    return sorted(out)
+
+
 def check_no_address_global_names(files):
     """-> one per distinct global named after its address, at its first declaration."""
     first = {}
@@ -755,6 +791,7 @@ TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_
               "one-function-name": check_one_function_name,
               "no-address-function-names": check_no_address_function_names,
               "global-defined": check_global_defined,
+              "global-overlap": check_global_overlap,
               "no-address-global-names": check_no_address_global_names}
 BASELINE = os.path.join(HERE, "lint-baseline.txt")
 

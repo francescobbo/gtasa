@@ -783,7 +783,7 @@ CTaskComplexWalkRoundObject::~CTaskComplexWalkRoundObject() {
 }
 
 float g_945314 = 0.35f; // 0x945314
-extern int g_8b764c;   // 0x8b764c
+extern const int g_8b764c; // 0x8b764c
 
 bool NearestObjectOutlinePoint(const CVector* point, CEntity* entity, CVector* out); // 0x60f5b0
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out);    // 0x60f9f0

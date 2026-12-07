@@ -1382,7 +1382,7 @@ CEntitySeekPosCalculatorRadiusAngleOffset::CEntitySeekPosCalculatorRadiusAngleOf
 
 // 0x498910 target: ??1CEntitySeekPosCalculator@@QAE@XZ
 
-extern tCastDraftRecord gCastDraft_b0c704[];                                                                                                                         // 0xb0c704
+extern tCastDraftRecord gCastDraft_b0c704[];                                                                                                                         // 0xb0c704 keep extern: no count; loop counter says 8, but 8 * 0x7c runs past the next global 0xb0caa0 (g_b0caa0)
 CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r, unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot);                      // 0x74f0c0
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                         // 0x488ad0
 void Func_6fa220(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)

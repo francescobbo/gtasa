@@ -18,11 +18,11 @@ extern const GUID gGuidNull;                   // 0x8a29ec
 extern const GUID gEaxContextPropertySet;      // 0x8a8af4
 extern const GUID gEaxFxSlot0PropertySet;      // 0x8a8b04
 extern const GUID gEaxSourcePropertySet;       // 0x8a8b44
-extern char gVtblTwinLoop_8a912c[];            // 0x8a912c
+extern char gVtblTwinLoop_8a912c[];            // 0x8a912c keep extern: vtable of CAETwinLoopSoundEntity (build/classes.tsv); needs a real constructor
 extern const GUID gShellLinkClass_8d484c;      // 0x8d484c
 extern int gMissionAudioBanks[290];               // 0x91bd68
 extern float gAudioHardwareInitScaleBase;      // 0x91c214
-extern int gEaxEnvironments[];                 // 0x91c258
+extern int gEaxEnvironments[48];               // 0x91c258 (48 ints: peek, the next object the original refers to starts at 0x91c318; no bound in the code)
 extern float gDirectionalMikeFrontLimit;       // 0x91c338
 extern float gDirectionalMikeRearLimit;        // 0x91c33c
 extern float gDirectionalMikeMaxAttenuation;   // 0x91c340
@@ -30,7 +30,7 @@ extern float gListenerMaxForwardOffset;        // 0x91c344
 extern float gListenerMinPlayerDistance;       // 0x91c348
 extern float gListenerRearOffset;              // 0x91c34c
 extern float gAudioDistanceAttenuationTable[1280]; // 0x91c350
-extern tAudioZoneReverb gAudioZoneReverbTable[]; // 0x91d750
+extern tAudioZoneReverb gAudioZoneReverbTable[68]; // 0x91d750 (68 rows: the float 0.0003125 at 0x91d970 is the next data)
 extern float gCollisionAudioInitScaleBase;     // 0x91d97c
 extern float gCollisionUnitHeaderScaleBase;    // 0x91da0c
 struct tCollisionSurfaceSound {
@@ -40,7 +40,7 @@ struct tCollisionSurfaceSound {
     int Hardness;    // +0xc
 };
 typedef char tCollisionSurfaceSound_size_check[sizeof(tCollisionSurfaceSound) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
-extern tCollisionSurfaceSound gCollisionSurfaceSounds[]; // 0x91da18
+extern tCollisionSurfaceSound gCollisionSurfaceSounds[195]; // 0x91da18 (195 rows: the float 0.0003125 at 0x91e648 is the next data)
 extern float gCollisionUnitSecondHeaderScaleBase;        // 0x91e654
 extern unsigned short gCutsceneTracks_91e65c[20];          // 0x91e65c
 extern float gCollisionUnitThirdHeaderScaleBase;         // 0x91e684

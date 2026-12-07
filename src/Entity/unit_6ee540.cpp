@@ -50,7 +50,7 @@ void CBmx::GetFrameOffset(float* a0, float* a1) {
     *a1 = angle;
 }
 
-extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac
+extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac keep extern: no bound in the code (group = anim file index), count not proved
 CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root);
 
 // 0x6ee540

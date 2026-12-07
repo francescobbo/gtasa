@@ -747,10 +747,10 @@ void Func_768070() {
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
-extern CVector gParachuteOffset_94d8b4;                 // 0x94d8b4
+CVector gParachuteOffset_94d8b4 = {0.1f, -0.15f, 0.0f}; // 0x94d8b4
 extern CVector g_9456e8;                                // 0x9456e8
-extern CVector gLeftGunAxis_94d8a8;                     // 0x94d8a8
-extern CVector gLeftGunOffset_94d89c;                   // 0x94d89c
+CVector gLeftGunAxis_94d8a8 = {1.0f, 0.0f, 0.0f};       // 0x94d8a8
+CVector gLeftGunOffset_94d89c = {0.04f, -0.05f, 0.0f};  // 0x94d89c
 // renders the weapons the peds on list 0xd1421c hold: at the right hand bone (the parachute at the
 // spine, turned 90 degrees), and twin weapons (info flag 0x800) again at the left hand
 char* gRenderBuffer_d140b8; // 0xd140b8

@@ -36,7 +36,7 @@ class CTrain;
 extern char g_bffc14;         // 0xbffc14 (read by 0x443e60's area test)
 extern int gCutsceneState;                                     // 0xbd6f38 (2 running)
 extern char gFlag_9141ac;                                // 0x9141ac
-extern tUsedObject gUsedObjects[];                       // 0xabc4e0
+extern tUsedObject gUsedObjects[395];                    // 0xabc4e0
 void RequestVehicleUpgrade(int id, int flags);           // 0x409010
 bool HasVehicleUpgradeLoaded(int id);                    // 0x407a30
 void ClearModelFlag4(int id);                            // 0x40a130
@@ -52,7 +52,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** 
 // commands 1700-1799; written lazily: a command not written yet stops at its original case label
 // --- commands 1701-1731, part 1 (task / script-thing commands) ---
 extern int g_945740;         // 0x945740
-extern int g_8b89c8_lb8;         // 0x8b89c8
+extern const int g_8b89c8_lb8;         // 0x8b89c8
 extern int gOpenSequence;                                                                       // 0x946bb8
 extern CFireMgr gFireManager;                                                                       // 0xbff250
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                         // 0x488ad0

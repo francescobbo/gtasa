@@ -10,7 +10,7 @@
 #include "UnidentifiedObjects.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Weapon.h" // CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) // 0x7771e0
-extern int g_c960ec[][4]; // 0xc960ec (the same array as unit_62d160's: three weapons per gang, 0x10 each; g_c960f0 / g_c960f4 are its [0][1] / [0][2])
+extern int g_c960ec[10][4]; // 0xc960ec (the same array as unit_62d160's: three weapons per gang, 0x10 each; g_c960f0 / g_c960f4 are its [0][1] / [0][2])
 int g_c960fc; // 0xc960fc
 int g_c96100; // 0xc96100
 int g_c96104; // 0xc96104
@@ -192,8 +192,8 @@ void Func_5fa550(short i, int a, int b, int c) {
         gGangs[i].m_nGangWeapons[2] = c;
 }
 
-extern void* gAudioEntityVtable[];    // 0x8a3170
-extern void* gVtbl_CAEPedAudioEntity_8b6e90[]; // 0x8b6e90
+extern void* gAudioEntityVtable[];    // 0x8a3170 vtable of CAEAudioEntity (build/classes.tsv); keep extern: needs the real constructor
+extern void* gVtbl_CAEPedAudioEntity_8b6e90[]; // 0x8b6e90 vtable of CAEPedAudioEntity; keep extern: needs the real constructor
 // the destructor (vtable, the twin loop at +0xa8, then the base's)
 // 0x5fa920
 CAEPedAudioEntity::~CAEPedAudioEntity() {}

@@ -41,8 +41,8 @@ ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
 struct CIntelSub2_623;
 int GetScriptedBrainTask(CPed* ped);                                             // 0x657d00
-extern char gVtblCEventOnFire_8b79c4[72];                                 // 0x8b79c4
-extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7a0c
+extern char gVtblCEventOnFire_8b79c4[72];                                 // 0x8b79c4 keep extern: vtable of CEventOnFire (build/classes.tsv); the fix is a real constructor
+extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7a0c keep extern: vtable of CEventEscalator (build/classes.tsv); the fix is a real constructor
 int g_c97e80; // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
@@ -447,7 +447,7 @@ bool Func_624a40(CVector* pos) {
 
 CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
-extern CColPoint g_c97ff0_624[];                                                                                            // 0xc97ff0 col points
+CColPoint g_c97ff0_624[32]; // 0xc97ff0 col points (32 entries: the gap to the next global is 32 * 0x2c)
 // the vehicle within 0.25 of the ped whose collision touches it (a vehicle of kind 0 only with flag
 // +0x429 & 4; without that flag it is returned untested), or 0
 // 0x624b60

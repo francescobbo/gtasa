@@ -155,7 +155,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 float LimitAngle(float a);                                     // 0x54ca40
 extern float gTimeStep;                                        // 0xc0fd50
 bool Func_6776b0(CVehicle* veh, CPed* ped);                    // 0x6776b0
-extern float g_8a3e6c;                                         // 0x8a3e6c FLT_MAX
+extern float g_8a3e6c;                                         // 0x8a3e6c FLT_MAX; keep extern: float constant read by 8 units, not made a literal in this wave
 void Func_4680f0(CPointRoute*);                              // 0x4680f0
 void Func_468190(CNodeRoute*);                              // 0x468190
 bool FindSphereDetour(int, int, int*, int*, int*, int*); // 0x60d670
@@ -163,7 +163,7 @@ bool FindSphereDetour(int, int, int*, int*, int*, int*); // 0x60d670
 bool FindSphereDetour(CEntity* e, CColSphere* s, CVector* from, CVector* target, CVector* clipped, CVector* out); // 0x60d670
 bool Func_6399d0(CTask* t);                                                                                      // 0x6399d0 type 900 or 926
 extern float g_ca649c;                                                                                           // 0xca649c
-extern char gCarDriveTimedVtbl_8a37b8[];                                                                         // 0x8a37b8 CTaskSimpleCarDriveTimed vtable
+extern char gCarDriveTimedVtbl_8a37b8[];                                                                         // 0x8a37b8 CTaskSimpleCarDriveTimed vtable; keep extern: vtable (a real constructor is needed)
 
 
 // on an abort by a bump (events 1 / 0x38) into a ped standing on the next point, the go-to's radius
@@ -741,7 +741,7 @@ float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CEntity* p) {
 int CTaskComplexGotoDoorAndOpen::GetTaskType() { return 932; }
 
 // the entry/exit's entrance rect at +0x8 and z at +0x18 (CEntryExit)
-extern char gGoToPointVtbl_8baedc[]; // 0x8baedc CTaskSimpleGoToPoint vtable
+extern char gGoToPointVtbl_8baedc[]; // 0x8baedc CTaskSimpleGoToPoint vtable; keep extern: vtable (a real constructor is needed)
 
 // the GoToPoint task to the middle of the entrance (radius 0.5f)
 // 0x695bb0
@@ -825,7 +825,7 @@ bool CTaskSimpleSlideToCoord::MakeAbortable(CPed* a, int b, CEvent* c) {
 // 0x695da0
 int CTaskSimpleSlideToCoord::GetTaskType() { return 934; }
 
-extern int gStandStillTime;    // 0x8b89c4 (20000) the stand-still time
+extern const int gStandStillTime; // 0x8b89c4 the stand-still time
 // a CTaskSimpleStandStill on the stack (ctor, slot 7 and dtor called directly)
 // slides the ped to the target: its velocity (+0x4d8, +0x4dc) is the way to go in the ped's own axes
 // until it is close; done once the end time has passed, or when it stopped and faces the heading

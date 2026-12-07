@@ -40,7 +40,7 @@ typedef char CTaskSimpleLookAbout_size_check[sizeof(CTaskSimpleLookAbout) == 0x3
 // 0x4939b0
 bool CTaskSimpleLookAbout::IsInterruptable(void*) { return false; }
 
-extern void* gEnteredCarDriverVtbl[18]; // 0x8a3a44
+extern void* gEnteredCarDriverVtbl[18]; // 0x8a3a44 keep extern: vtable of CEventLeaderEnteredCarAsDriver (a real ctor is the fix)
 
 // Runs the base ctor 0x4b3c50, sets vtable 0x8a3a44, stores the vehicle and registers the slot
 // with it when it is not null.
@@ -289,8 +289,8 @@ CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
     return (CEvent*)p;
 }
 
+extern char gTaskVtbl_8a3b34[]; // 0x8a3b34 keep extern: vtable of CTaskSimplePause (a real ctor is the fix)
 // 0x494090 target: ?Clone@CTaskSimplePause@@UAEPAVCTask@@XZ
-extern char gTaskVtbl_8a3b34[]; // 0x8a3b34
 CTask* CTaskSimplePause::Clone() {
     int vehicleOrDuration = m_PauseIntervalMs;
     unsigned int* p = (unsigned int*)CTaskSimplePause::operator new(sizeof(CTaskSimplePause));

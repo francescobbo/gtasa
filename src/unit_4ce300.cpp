@@ -10,6 +10,7 @@
 #include "ModelInfoAccelerator.h"
 #include "RpAtomic.h"
 #include "AnimManager.h"
+#include "RwObjectNameIdAssocation.h"
 #include "TimeInfo.h"
 #include "PedModelInfo.h"
 #include "VehicleModelInfo.h"
@@ -280,7 +281,7 @@ int Func_4d1010(RpAtomic* p0, float* p1) {
     return 0;
 }
 
-extern char g_lit_916250[]; // 0x916250
+extern RwObjectNameIdAssocation g_lit_916250[]; // 0x916250 keep extern: no count in the code (12-byte entries: name, id, flags)
 void Fn_lit_767db0();       // 0x767db0
 // steps the index +0x42 through [+0x3e, +0x40] (wrapping); -1 when the range is unset
 // 0x4d1510
@@ -701,7 +702,21 @@ void CClumpModelInfo::SetFrameIds(void* table) {
 }
 
 // ped hit spheres: 12 bones (bone id, body piece, offset in the bone, radius) at 0x9162f4 (PedHitSphere.h)
-extern PedHitSphere gPedHitSpheres_9162f4[12]; // 0x9162f4
+// the last entry's pad holds float bits (0x39a3d70a = 0.0003125f) as the exe has them
+PedHitSphere gPedHitSpheres_9162f4[12] = {
+    {5, 9, 0.05f, 0.0f, 0.0f, 0.15f, 0},
+    {3, 3, 0.2f, 0.0f, 0.0f, 0.2f, 0},
+    {3, 3, 0.0f, 0.0f, 0.0f, 0.2f, 0},
+    {2, 4, -0.1f, 0.0f, 0.0f, 0.2f, 0},
+    {32, 5, 0.06f, 0.0f, 0.0f, 0.14f, 0},
+    {22, 6, 0.06f, 0.0f, 0.0f, 0.14f, 0},
+    {33, 5, 0.05f, 0.0f, 0.0f, 0.14f, 0},
+    {23, 6, 0.05f, 0.0f, 0.0f, 0.14f, 0},
+    {42, 7, -0.1f, 0.0f, 0.0f, 0.18f, 0},
+    {52, 8, -0.1f, 0.0f, 0.0f, 0.18f, 0},
+    {43, 7, -0.18f, 0.0f, 0.0f, 0.16f, 0},
+    {53, 8, -0.18f, 0.0f, 0.0f, 0.16f, 0x39a3d70a},
+}; // 0x9162f4
 extern RwMatrix* gTmpMatrixA;                         // 0xbffbf0
 RwMatrix* gTmpMatrixB; // 0xbffbf4
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890

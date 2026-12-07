@@ -580,7 +580,7 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
 }
 
 extern char bForceProcessControl;            // 0xc100b6
-extern CVector gBikeAngularDamping_94a578;   // 0x94a578
+CVector gBikeAngularDamping_94a578 = {0.9995f, 0.9f, 0.95f}; // 0x94a578
 float GetStatModifier(int kind);             // 0x570260
 bool Func_4258f0(float x, float y);          // 0x4258f0
 extern CSurfaceInfos gSurfaceInfos;         // 0xc0c750
@@ -2057,10 +2057,10 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandli
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-extern CVector gBmxGripRight_94a590;              // 0x94a590 (model 510)
-extern CVector gMtbGripRight_94a59c;              // 0x94a59c (model 509)
-extern CVector gBikeGripRight_94a584;             // 0x94a584
-extern CVector gBikeGripBone_94a5b4;              // 0x94a5b4 (in bone 0x18's space)
+CVector gBmxGripRight_94a590 = {0.25f, 0.29f, 0.525f};  // 0x94a590 (model 510)
+CVector gMtbGripRight_94a59c = {0.25f, 0.21f, 0.69f};   // 0x94a59c (model 509)
+CVector gBikeGripRight_94a584 = {0.25f, 0.29f, 0.525f}; // 0x94a584
+CVector gBikeGripBone_94a5b4 = {-0.075f, -0.03f, 0.0f}; // 0x94a5b4 (in bone 0x18's space)
 
 
 // the rider's arm bones moved so the hands meet the handlebar grips (+0x7b5 right: bones 0x18..0x1a, 0x17

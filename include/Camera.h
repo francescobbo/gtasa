@@ -456,6 +456,6 @@ struct CCamZoomRecord {
     float field_14; // +0x14 times the time step
 };
 typedef char CCamZoomRecord_size_check[sizeof(CCamZoomRecord) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
-extern CCamZoomRecord g_93ef60[];  // 0x93ef60
+extern CCamZoomRecord g_93ef60[28];  // 0x93ef60 28 entries: the next global of ours (0x93f200) starts after 0x2a0 bytes = 28 * 0x18
 extern CCamZoomRecord* g_bfc444;   // 0xbfc444 the current record of the table at 0x93ef60 (0x519420)
 extern CCamera gCamera; // 0xbfc448

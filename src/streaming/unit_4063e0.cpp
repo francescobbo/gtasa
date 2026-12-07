@@ -12,14 +12,14 @@
 #include "AnimBlock.h"
 #include "StreamChannel.h"
 extern float g_bfc538;                   // 0xbfc538
-extern short gPedGroupCounts[];          // 0xc9bfd0
+extern short gPedGroupCounts[36];        // 0xc9bfd0 36 entries (see unit_5d7270.cpp)
 extern int g_945cc0[54];                   // 0x945cc0
 extern short gGroupCounts[60];             // 0xc9c018
 
 // Unit 0x4063e0-0x4071e0 (split from unit_40418d.cpp; start: high objmap boundary): file-handle table and
 // streaming reads (reader thread, channels, overlapped probe of MODELS\\GTA3.IMG); end: low objmap boundary.
 // HANDLE table indexed by (file id >> 24) (0x406980); entries are closed with CloseHandle.
-extern HANDLE g_fileHandles[]; // 0x95bc08
+HANDLE g_fileHandles[32]; // 0x95bc08 (32 entries: OpenFileSlot loops i < 32; the gap to the next global is 128 bytes)
 char g_fileNames[32][64]; // 0x95bc90 , cleared per slot on close (name inferred: 64-byte strings)
 
 // Streaming state set up by 0x406c40 (names from usage).
@@ -31,7 +31,7 @@ int* gp_95bbe4; // 0x95bbe4 ring of queued channel numbers
 int gField_95bbe8; // 0x95bbe8 ring read index
 int gField_95bbec; // 0x95bbec ring write index
 int gField_95bbf0; // 0x95bbf0 ring size
-extern HANDLE gField_95bbfc;      // 0x95bbfc: semaphore signalled per queued request
+HANDLE gField_95bbfc = 0;         // 0x95bbfc: semaphore signalled per queued request
 DWORD gField_95bbf8; // 0x95bbf8 reader thread id
 HANDLE gField_95bc00; // 0x95bc00 reader thread
 unsigned g_95c490; // 0x95c490 end of the last request (pos + count)
@@ -337,7 +337,7 @@ void Func_406c40(int channels) {
 }
 int OpenFileSlot(const char* name, int unused); // 0x4068d0
 // population model groups: counts at 0xc9bfd0, 23 model ids each at 0xc9c090
-extern short gPedGroupCounts[];                // 0xc9bfd0
+extern short gPedGroupCounts[36];              // 0xc9bfd0 36 entries (see unit_5d7270.cpp)
 // 0x406de0
 float Abs_406de0(float a0) { return (float)fabs(a0); }
 

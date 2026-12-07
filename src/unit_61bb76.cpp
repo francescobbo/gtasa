@@ -1706,7 +1706,7 @@ float DotProduct(const CVector& a, const CVector& b);                           
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                               // 0x5b3320
 int Func_60f510(CPed* a0, void* p1);                                                            // 0x60f510
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
-extern char gVtbl_CEventAcquaintancePedHate[];                                                // 0x8a2194
+extern char gVtbl_CEventAcquaintancePedHate[];                                                // 0x8a2194 vtable of CEventAcquaintancePedHate; keep extern: needs the real constructor
 CEventGroup* GetEventGlobalGroup();                                                           // 0x4b31c0
 float g_9459b0 = 3.0f; // 0x9459b0
 float g_9459b4 = 1.0f; // 0x9459b4

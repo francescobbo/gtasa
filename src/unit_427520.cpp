@@ -71,7 +71,7 @@ float Func_429a70_41e(CVehicle* v) {
 
 CPathNode* gPathNodes[64]; // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 CAutoPilotNodeAddress* gPathLinks[64]; // 0x9e74d4 (+0xa44): link addresses per area
-extern unsigned short* gPathCarLinks[];                                 // 0x9e7834 (+0xda4): car path link index per link
+unsigned short* gPathCarLinks[64]; // 0x9e7834 (+0xda4): car path link index per link; 64 = PathFind.h m_pNaviLinks[64] (+0xea4 is m_aTempNodes)
 int gVehiclePathNodeCount_42d[2799]; // 0x9e7b54 (count per area, used by the directed car-link search)
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 static short FirstLink_42d(unsigned a) { return gPathNodes[a & 0xffff][a >> 16].field_10; }
@@ -151,7 +151,7 @@ char g_9e0c00; // 0x9e0c00 frames until the initial burst of cars
 float g_9e0bfc; // 0x9e0bfc a countdown in seconds
 extern float gTimeStep;                           // 0xc0fd50
 unsigned gPrevTimeInMs; // 0xc0fd6c
-extern unsigned gTimeInMs_436; // 0xc0fd74
+extern unsigned gTimeMs; // 0xc0fd74
 char DontCreateCivilians();                               // 0x446840
 bool IsPlayerInSpecialArea();                     // 0x4449a0
 float RandomFloat(float lo, float hi);            // 0x41cc40
@@ -526,7 +526,7 @@ bool Func_42f900(CVehicle* v, unsigned prev, unsigned cur, unsigned next, char b
 
 CCarPathLink* gCarPathLinks[72]; // 0x9e73b4 (+0x924): 0xe-byte car path links
 extern CAutoPilotNodeAddress* gPathLinks[64];                                                                    // 0x9e74d4 (+0xa44): link addresses per area
-extern unsigned short* gPathCarLinks[];                                                               // 0x9e7834 (+0xda4): car path link index per link
+extern unsigned short* gPathCarLinks[64];                                                             // 0x9e7834 (+0xda4): car path link index per link
 void InitRandomOrder(int n);                                                                          // 0x422900
 int GetRandomOrderItem(int i);                                                                        // 0x422930
 char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp);                              // 0x423410
@@ -915,7 +915,7 @@ char Func_4317b0_41e(CEntity* v_, CVector* destination, int, int water) {
 // --- 0x431fb0 and what it calls (declarations by address; conventions from the call sites)
 extern CPathNode* gPathNodes[64];       // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern CAutoPilotNodeAddress* gPathLinks[64]; // 0x9e74d4 (+0xa44): link addresses per area (4 bytes each)
-extern unsigned short* gPathCarLinks[];  // 0x9e7834 (+0xda4): car path link index per link
+extern unsigned short* gPathCarLinks[64];  // 0x9e7834 (+0xda4): car path link index per link
 extern CCarPathLink* gCarPathLinks[72]; // 0x9e73b4 (+0x924): 0xe-byte car path links (x, y +0, node +4, dir +8/+9, width +0xa, lanes +0xb)
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern float g_9141a4;                   // 0x9141a4
@@ -2076,7 +2076,7 @@ void GenerateRandomCars() {
     }
     TrainGeneration();
     PlaneGeneration();
-    if ((gPrevTimeInMs ^ gTimeInMs_436) & ~0xfffu)
+    if ((gPrevTimeInMs ^ gTimeMs) & ~0xfffu)
         Func_431910();
 }
 
@@ -3044,15 +3044,15 @@ void Func_42ca30(CVehicle* param_1) {
 extern CPathNode* gPathNodes[64];           // 0x9e7294
 extern CCarPathLink* gCarPathLinks[72];   // 0x9e73b4
 extern CAutoPilotNodeAddress* gPathLinks[64];          // 0x9e74d4
-extern unsigned short* gPathCarLinks[]; // 0x9e7834
+extern unsigned short* gPathCarLinks[64]; // 0x9e7834
 extern float gTimeStep;                 // 0xc0fd50
 extern unsigned char gPlayerIndex;    // 0xc100bc
 extern short gWeatherRegion;              // 0xd0d064
-extern unsigned gForbiddenNode_914840;         // 0x914840
+unsigned int gForbiddenNode = 65535; // 0x914840
 extern int gNumAmbulances;              // 0x9e0be8
 extern int gNumFiretrucks;              // 0x9e0bec
 extern float g_c98fa8;                         // 0xc98fa8
-extern void* gVtbl_CTaskComplexLeaveAnyCar;    // 0x8b6c00
+extern void* gVtbl_CTaskComplexLeaveAnyCar;    // 0x8b6c00 keep extern: vtable of CTaskComplexLeaveAnyCar (a real constructor is needed, not this wave)
 
 // .rdata float/double constants
 
@@ -3161,7 +3161,7 @@ int Func_4288a0_434(CVehicle* veh_, float tx, float ty, float tz) {
     gPaths.DoPathSearch(
         0, nodePos, curNode, targetPos,
         nodes, &count, 2, &pathDist, maxDist, 0, 999999.9f,
-        false, gForbiddenNode_914840, veh->m_modelIndex == 0x21b, false);
+        false, gForbiddenNode, veh->m_modelIndex == 0x21b, false);
     if (gWeatherRegion == 0 || gWeatherRegion == 4) {
         if (count == 0)
             return 1;
@@ -4744,7 +4744,7 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
             gPaths.DoPathSearch(
                 0, vehPos, veh->m_autoPilot.m_startingRouteNode.Raw(), routeEnd,
                 veh->m_autoPilot.m_aPathFindNodesInfo, pathCount, 8, 0, 999999.9f, 0, 999999.9f,
-                ((unsigned char)veh->m_autoPilot.m_nCarCtrlFlags >> 6) & 1, gForbiddenNode_914840,
+                ((unsigned char)veh->m_autoPilot.m_nCarCtrlFlags >> 6) & 1, gForbiddenNode,
                 veh->m_modelIndex == 0x21b, false);
             if (*pathCount > 0) {
                 (&veh->m_autoPilot)->AdvanceRoute();

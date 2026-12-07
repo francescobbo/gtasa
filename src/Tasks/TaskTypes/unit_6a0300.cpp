@@ -322,7 +322,7 @@ CTaskInteriorSitAtDesk::~CTaskInteriorSitAtDesk() {
         field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
-extern void* gDraftVtable_8bb564[]; // 0x8bb564
+extern void* gDraftVtable_8bb564[]; // 0x8bb564 keep extern: vtable of CTaskInteriorSitAtDesk (a real constructor is needed)
 void* TaskNew_6a14f0(unsigned size); // 0x639c00
 
 // 0x6a03e0

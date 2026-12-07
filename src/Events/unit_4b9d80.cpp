@@ -31,7 +31,7 @@
 #include "Pad.h"
 #include "ControllerCameraDrafts.h"
 
-extern void* g_8a2ab4[17];                             // 0x8a2ab4
+extern void* g_8a2ab4[17];                             // 0x8a2ab4 keep extern: vtable of CEventLeaderEntryExit (build/classes.tsv)
 float g_914680 = 1.0f; // 0x914680
 float g_914684 = 1.0f; // 0x914684
 float g_914688 = 3.0f; // 0x914688
@@ -57,8 +57,8 @@ CEntryExit* g_9e22f8; // 0x9e22f8
 unsigned int g_9e22fc; // 0x9e22fc
 extern char g_c07783;                                // 0xc07783
 float g_ca6da4[7]; // 0xca6da4
-extern void* g_CTaskSimpleUninterruptable_vftable[18]; // 0x8b7e6c
-extern void* g_8a2af8[];                             // 0x8a2af8
+extern void* g_CTaskSimpleUninterruptable_vftable[18]; // 0x8b7e6c keep extern: vtable of CEventPlayerCommandToGroupGather (build/classes.tsv), the name is wrong
+extern void* g_8a2af8[];                             // 0x8a2af8 keep extern: vtable of CTaskSimpleUninterruptable (build/classes.tsv)
 extern CText gText;           // 0x949960
 
 extern void SetIplExtraPos(void* pos);                                                                                                                        // 0x4045f0

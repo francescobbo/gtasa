@@ -80,8 +80,8 @@ float g_94b3a4 = 0.0002f; // 0x94b3a4
 float g_94b3ec = 0.00015f; // 0x94b3ec
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 
-extern void* gCAutomobileVtbl_8bc49c[]; // 0x8bc49c
-extern tHandlingData gHandling_caca24[];    // 0xcaca24 handling records (+0xcc model flags, +0xd0 handling flags)
+extern void* gCAutomobileVtbl_8bc49c[]; // 0x8bc49c keep extern: vtable of CAutomobile (a real ctor is the fix)
+extern tHandlingData gHandling_caca24[];    // 0xcaca24 handling records (+0xcc model flags, +0xd0 handling flags) keep extern: index is a byte, the exe shows no end; it is gHandlingMgr.m_aVehicleHandling (0xcaca10 + 0x14, 210 records in CHandlingMgr), and the manager has a constructor
 void* GetFirstObject(void* frame);      // 0x761730
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 vehicle pool delete
 
@@ -99,7 +99,7 @@ float g_94b9dc = 10.0f; // 0x94b9dc
 float g_94b9e0 = 0.95f; // 0x94b9e0
 float g_94b9e4 = 0.7f; // 0x94b9e4
 extern float g_d0d090;                                           // 0xd0d090
-extern float gVehVals[][10];                                     // 0xcb9248 (+0x28 per entry, indexed by the byte at vehicle +0x48b)
+extern float gVehVals[3][10];                                    // 0xcb9248 (+0x28 per entry, indexed by the byte at vehicle +0x48b) 3 rows, see unit_4756df.cpp
 extern unsigned char gActiveCam;                                 // 0xbfc4a1
 CSurfaceInfos gSurfaceInfos; // 0xc0c750
 bool Func_4258f0(float x, float y);                              // 0x4258f0
@@ -145,7 +145,7 @@ void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* cou
                                bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 // --- effects ---
 CFxSystem* gFxSmoke; // 0xb12600 (a particle system)
-extern unsigned gCarColours[];     // 0xbc5bc0 (rgba by colour index)
+extern unsigned gCarColours[128];  // 0xbc5bc0 (rgba by colour index)
 void* GetEventGlobalGroup();                                                                                                // 0x4b31c0
 int RandomRange(int lo, int hi);                                                                                            // 0x407320
 float RandomFloat(float lo, float hi);                                                                                      // 0x41cc40
@@ -166,7 +166,7 @@ float g_94a40c = 0.2f; // 0x94a40c
 float g_94a410 = 0.35f; // 0x94a410
 float g_94a4f0 = 0.1f; // 0x94a4f0
 float g_94a4f4 = 0.4f; // 0x94a4f4
-extern void* gCEventVehicleDamageCollisionVtbl_6d5[];                                                   // 0x8bc434
+extern void* gCEventVehicleDamageCollisionVtbl_6d5[];                                                   // 0x8bc434 keep extern: vtable of CEventVehicleDamageCollision (a real ctor is the fix)
 bool ApplyBikeImpact(CAutomobile* v, float imp, int piece, CEntity* by, CVector* pos, CVector* normal); // 0x6e4170
 float Func_56f8c0();                                                                                    // 0x56f8c0
 
@@ -4664,8 +4664,8 @@ float g_94a438 = 0.0004f; // 0x94a438
 // 0x89c580 target: ??__Eg_ca8084@@YAXXZ
 float g_ca8084 = g_94a438 * 10.0; // 0xca8084
 
-extern CVector g_94a458; // 0x94a458
-extern CVector g_94a464; // 0x94a464
+CVector g_94a458 = {0.0f, -1.394f, 2.296f}; // 0x94a458
+CVector g_94a464 = {0.0f, 2.95f, 2.97f}; // 0x94a464
 
 // 0x89c5a0
 void InitVehicleVector_89c5a0() {
@@ -4902,14 +4902,14 @@ extern int gNumAmbulances;            // 0x9e0be8
 extern int gNumFiretrucks;            // 0x9e0bec
 extern int gGameLogicState;            // 0x9e2358
 extern char g_c0fee4;           // 0xc0fee4
-extern unsigned int d6c_c101bc[]; // 0xc101bc (the first dword of each 400-byte player record)
+extern unsigned int d6c_c101bc[]; // 0xc101bc (the first dword of each 400-byte player record) keep extern: player count not provable (see g_c10218)
 extern int g_c10210[1];          // 0xc10210 (0x190 bytes per player)
-extern float g_c10218[];        // 0xc10218 (a float per slot, as DataGlobals.h)
+extern float g_c10218[];        // 0xc10218 (a float per slot, as DataGlobals.h) keep extern: player count not provable (see DataGlobals.h)
 float d6c_ca829c; // 0xca829c
 float d6c_ca82a0; // 0xca82a0
 float d6c_ca82a8; // 0xca82a8
 extern char g_cb92d2;           // 0xcb92d2
-extern float g_bfc74c[];        // 0xbfc74c
+float g_bfc74c[3 * 0x8e]; // 0xbfc74c 3 cameras (gCamera.m_cams[3]) of 0x8e floats: index gActiveCam * 0x8e
 
 // callee is a thiscall member (0x406ec0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
 static inline float d6c_406ec0(float a0, float a1) {

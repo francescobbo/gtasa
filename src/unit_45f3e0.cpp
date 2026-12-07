@@ -60,7 +60,7 @@ unsigned char g_c33988_45f; // 0xc33988
 int gPopulationCounts[20]; // 0xc9bf7c
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
-extern char g_ccef37; // 0xccef37 (debug replay keys)
+extern unsigned char g_ccef37; // 0xccef37 (debug replay keys)
 char g_914ac4 = 1; // 0x914ac4 (debug replay keys)
 extern float gUnderWaterness; // 0xd0d07c
 extern float gInterp; // 0xd0d05c
@@ -1048,7 +1048,7 @@ CCamera* g_9f74c4_45f; // 0x9f74c4 the saved copy of gCamera
 extern CPlayerInfo g_abaa60_45f; // 0xabaa60 the replay's saved copy of gPlayerInfos[0] keep extern: the class has a constructor, its initializer is not written yet
 extern float gTimeScale;          // 0xc0fd58
 extern float gTimeStep;          // 0xc0fd50
-extern int gPrevTimeInMs_c0fd60;            // 0xc0fd60
+extern unsigned gPrevTimeInMs_c0fd60;       // 0xc0fd60
 extern float gTimeStep_c0fd4c;          // 0xc0fd4c
 extern int g_c0fd68;            // 0xc0fd68
 extern int g_c0fd70;            // 0xc0fd70
@@ -1069,7 +1069,7 @@ char g_9f74af_45f; // 0x9f74af
 float g_9f74b0_45f; // 0x9f74b0
 short g_9f74b8_45f; // 0x9f74b8
 short g_9f74b4_45f; // 0x9f74b4
-extern unsigned int g_9f7440_45f[]; // 0x9f7440
+unsigned int g_9f7440_45f[19]; // 0x9f7440 19 entries: next global of ours at 0x9f748c = 0x9f7440 + 19 * 4
 float g_9f7498_45f; // 0x9f7498
 float g_9f7494_45f; // 0x9f7494
 float g_9f7490_45f; // 0x9f7490

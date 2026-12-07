@@ -64,6 +64,7 @@
 #include "Pools.h"
 #include "Common.h"
 #include "CarCounts.h"                                                                                                                    // 0x9e0bd4
+unsigned char gPedGroupChances[8640]; // 0xc98fe8
 extern float gDraft_8a1d40; // 0x8a1d40 kept as a named constant: a literal changes the code here
 extern float gDraft_8aea58; // 0x8aea58 kept as a named constant: a literal changes the code here
 CIdList gGangCars[11]; // 0xc9bd80
@@ -125,8 +126,8 @@ int GetRegionalPedModel();                                                      
 int RandomRange(int lo, int hi);                                            // 0x407320 random int in [lo, hi)
 extern char g_c9d00d;                                                           // 0xc9d00d
 int Func_5fa5a0(short type);                                                    // 0x5fa5a0
-extern int g_8b7348_62d;                                                        // 0x8b7348
-extern int g_8b734c_62d;                                                        // 0x8b734c
+extern const int g_8b7348_62d;                                                  // 0x8b7348 (.rdata: 1) keep extern: a const definition here folds the loads in 0x62e760 (MATCH lost)
+extern const int g_8b734c_62d;                                                  // 0x8b734c (.rdata: 5) keep extern: same as 0x8b7348
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                 // 0x5b3320 m * v plus translation
 void Func_634220();                                                             // 0x634220
 void Func_633af0();                                                             // 0x633af0
@@ -447,11 +448,11 @@ float g_c98fbc_62e1; // 0xc98fbc shares
 float g_c98fc0_62e1; // 0xc98fc0 shares
 float g_c98fc4_62e1; // 0xc98fc4 shares
 float g_c98fc8_62e1; // 0xc98fc8 shares
-extern unsigned char gPopCyc_c9b388[]; // 0xc9b388
-extern unsigned char gPopCyc_c9b568[]; // 0xc9b568
-extern unsigned char gPopCyc_c9b748[]; // 0xc9b748
-extern unsigned char gPopCyc_c9b928[]; // 0xc9b928
-extern unsigned char gPopCyc[]; // 0xc9bb08
+unsigned char gPopCyc_c9b388[12][2][20]; // 0xc9b388
+unsigned char gPopCyc_c9b568[12][2][20]; // 0xc9b568
+unsigned char gPopCyc_c9b748[12][2][20]; // 0xc9b748
+unsigned char gPopCyc_c9b928[12][2][20]; // 0xc9b928
+unsigned char gPopCyc[12][2][20]; // 0xc9bb08
 extern float gFlt_943ff0;                                                     // 0x943ff0
 float g_93f8ac = 1.0f; // 0x93f8ac
 int Func_62dcf0();                                                         // 0x62dcf0
@@ -499,13 +500,12 @@ void Func_62e150() {
     } else {
         g_c98fbc_62e1 = 1.0f - g_c98fc8_62e1 - g_c98fc4_62e1 - g_c98fc0_62e1;
     }
-    int idx = g_c98fdc + (g_c98fe0 + g_c98fe4 * 2) * 0x14;
-    float dealers = (float)(gPopCyc_c9b748[idx] * g_c98fc8_62e1 * (double)0.01f);
-    float gangs = (float)(gPopCyc_c9b568[idx] * g_c98fc4_62e1 * (double)0.01f);
-    float cops = (float)(gPopCyc_c9b388[idx] * g_c98fc0_62e1 * (double)0.01f);
+    float dealers = (float)(gPopCyc_c9b748[g_c98fe4][g_c98fe0][g_c98fdc] * g_c98fc8_62e1 * (double)0.01f);
+    float gangs = (float)(gPopCyc_c9b568[g_c98fe4][g_c98fe0][g_c98fdc] * g_c98fc4_62e1 * (double)0.01f);
+    float cops = (float)(gPopCyc_c9b388[g_c98fe4][g_c98fe0][g_c98fdc] * g_c98fc0_62e1 * (double)0.01f);
     float civs = (float)(gPedCountTable[g_c98fe4][g_c98fe0][g_c98fdc] * g_c98fbc_62e1 * (double)0.01f);
     float civs2 = (float)(Func_62dcf0() * g_c98fbc_62e1 * (double)0.01f);
-    int limit = gPopCyc[(g_c98fe0 + g_c98fe4 * 2) * 0x14 + g_c98fdc];
+    int limit = gPopCyc[g_c98fe4][g_c98fe0][g_c98fdc];
     if (IsPlayerInSpecialArea() && limit <= 0x14)
         limit = 0x14;
     float w = 1.0f - gFlt_943ff0;
@@ -523,7 +523,7 @@ void Func_62e150() {
     g_c98fb8 = gangs * L;
     g_c98fb4 = cops * L;
     g_c98fb0 = civs2 * L;
-    float M = (float)gPopCyc_c9b928[(g_c98fe0 + g_c98fe4 * 2) * 0x14 + g_c98fdc];
+    float M = (float)gPopCyc_c9b928[g_c98fe4][g_c98fe0][g_c98fdc];
     g_c98fac = dealers * M;
     g_c98fa8 = gangs * M;
     g_c98fa4 = cops * M;
@@ -1060,9 +1060,9 @@ class CEvent;
 // ---- 0x6301e0: a new ped of the type at pos (in the world; with its default tasks when asked)
 CTask* GetWanderTaskByPedType(CPed* ped);         // 0x69ece0
 int RandomRange(int lo, int hi);                  // 0x407320
-extern char g_9e0c66; // 0x9e0c66
-extern char g_9e0c68; // 0x9e0c68
-extern int g_c960ec[][4];                                    // 0xc960ec three weapons per gang (0x10 each)
+extern unsigned char g_9e0c66; // 0x9e0c66
+extern unsigned char g_9e0c68; // 0x9e0c68
+extern int g_c960ec[10][4];                                  // 0xc960ec three weapons per gang (0x10 each); 10 rows: the cases 7..16 of the switch index [type - 7] (0..9), no bound in 0x630413 keep extern: g_c960fc/g_c96100/... of unit_5fa438 are cells of this table, and g_c960fc/g_c96100/g_c96104 of unit_5fa438 are row 1 cells (alias)
 static void GiveWeapon_630(CPed* ped, int w) {
     ped->SetPendingWeapon(w, 25001);
     ped->SetCurrentWeaponSlot((GetWeaponInfo_7771e0(w, 1))->slot);
@@ -1070,7 +1070,7 @@ static void GiveWeapon_630(CPed* ped, int w) {
 // ---- 0x62fe50
 extern unsigned short gScanCode;                                                                                    // 0xc100c0
 unsigned gStaticInit_c9d5c0; // 0xc9d5c0 (the colpoint array's init guard)
-extern CColPoint gColPoints_c9d040[];                                                                               // 0xc9d040
+extern CColPoint gColPoints_c9d040[32];                                                                             // 0xc9d040 32 entries: gap to gStaticInit_c9d5c0 = 0x580 = 32 * 0x2c; keep extern: the class has a constructor (built lazily behind the guard)
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 static inline int SectorIndex_62f(float v, float r, bool hi) {
     float f = (float)((hi ? v + r : v - r) / 50.0 + 60.0);

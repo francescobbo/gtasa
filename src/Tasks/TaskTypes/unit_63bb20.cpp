@@ -235,7 +235,7 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                 
 CAnimBlendAssociation* AddAnimation(void* obj, int a, int id);                    // 0x4ddc10
 float Func_CIsqrt();                                                          // CRT __CIsqrt (argument not recovered)
 extern int gSounds[109];                                                  // 0xca4744 sounds by (+0x24, +0x25)
-extern unsigned int gDraft_ca4964[];                                          // 0xca4964
+extern unsigned int gDraft_ca4964[];                                          // 0xca4964 rows of 0x22 (index iVar4 * 0x22); keep extern: row count not proven (no loop bound in the code; gDraft_ca4968/ca4978 alias the same table)
 unsigned int gDraft_ca4968[4]; // 0xca4968
 unsigned int gDraft_ca4978[5]; // 0xca4978
 int g_946710[3] = {300, 400, 500}; // 0x946710

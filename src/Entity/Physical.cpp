@@ -396,7 +396,7 @@ void CPhysical::ApplyMoveSpeed() {
 float Func_578e10();                                   // 0x578e10
 float Func_578e30();                                   // 0x578e30
 float Func_578e50();                                   // 0x578e50
-extern float gTcPostFx; // 0xc0f718
+extern float gTcPostFx[8]; // 0xc0f718
 float g_c0f71c_555; // 0xc0f71c
 float g_c0f720_555; // 0xc0f720
 float g_c0f728_555; // 0xc0f728
@@ -1031,7 +1031,7 @@ float CPhysical::GetLighting(bool interior) {
     float a = (float)((Func_578e50() + s) * 0.33333298563957214);
     l += a;
     if (!interior) {
-        float c1 = (float)((g_c0f71c_555 + gTcPostFx + g_c0f720_555) / 765.0);
+        float c1 = (float)((g_c0f71c_555 + gTcPostFx[0] + g_c0f720_555) / 765.0);
         float o = (g_940060_555 * c1 + (1.0f - g_940060_555)) * l;
         float c2 = (float)((g_c0f72c_555 + g_c0f728_555 + g_c0f730_555) / 765.0);
         l = g_940060_555 * c2 + o;
@@ -1942,7 +1942,7 @@ attached:
 // a collision point (point, normal) as far as 0x5563b0 reads it here
 float g_9400b8_558 = -0.2f; // 0x9400b8 (swing limit, rebound)
 float g_9400bc_558 = 1.8849558f; // 0x9400bc (swing limit, rebound)
-extern float g_9408b8; // 0x9408b8
+extern float g_9408b8[6]; // 0x9408b8 (float[6], see unit_4756df.cpp)
 float g_9408bc_558 = -1670.3999f; // 0x9408bc
 float g_9408c4_558 = 2495.8525f; // 0x9408c4
 float g_9408c8_558 = -1671.4099f; // 0x9408c8
@@ -2034,8 +2034,8 @@ void CPhysical::ApplySpeed() {
         } else {
             tx = 1000.0f;
             ty = 1000.0f;
-            if (m_moveSpeed[0] * gTimeStep + m->pos.x > g_9408b8 && m_moveSpeed[0] > 0.0f)
-                tx = (g_9408b8 - m->pos.x) / m_moveSpeed[0];
+            if (m_moveSpeed[0] * gTimeStep + m->pos.x > g_9408b8[0] && m_moveSpeed[0] > 0.0f)
+                tx = (g_9408b8[0] - m->pos.x) / m_moveSpeed[0];
             else if (m_moveSpeed[0] * gTimeStep + m->pos.x < g_9408c4_558 && m_moveSpeed[0] < 0.0f)
                 tx = (g_9408c4_558 - m->pos.x) / m_moveSpeed[0];
             if (m_moveSpeed[1] * gTimeStep + m->pos.y > g_9408bc_558 && m_moveSpeed[1] > 0.0f)
@@ -2043,7 +2043,7 @@ void CPhysical::ApplySpeed() {
             else if (m_moveSpeed[1] * gTimeStep + m->pos.y < g_9408c8_558 && m_moveSpeed[1] < 0.0f)
                 ty = (g_9408c8_558 - m->pos.y) / m_moveSpeed[1];
             bool wideY = true;
-            if (g_9408bc_558 - g_9408c8_558 > g_9408b8 - g_9408c4_558)
+            if (g_9408bc_558 - g_9408c8_558 > g_9408b8[0] - g_9408c4_558)
                 wideY = false;
             CVector n = {0.0f, 0.0f, 0.0f};
             float impact = 0.0f;
@@ -2073,7 +2073,7 @@ void CPhysical::ApplySpeed() {
                 ApplyMoveSpeed();
                 ApplyTurnSpeed();
                 m = m_matrix;
-                if (g_9408b8 - 0.06f < m->pos.x || m->pos.x < g_9408c4_558 + 0.06f || (wideY && m->pos.x > (g_9408c4_558 + g_9408b8) * 0.5f - 0.06f && m->pos.x < (g_9408c4_558 + g_9408b8) * 0.5f + 0.06f)) {
+                if (g_9408b8[0] - 0.06f < m->pos.x || m->pos.x < g_9408c4_558 + 0.06f || (wideY && m->pos.x > (g_9408c4_558 + g_9408b8[0]) * 0.5f - 0.06f && m->pos.x < (g_9408c4_558 + g_9408b8[0]) * 0.5f + 0.06f)) {
                     m_physicalFlags |= 2;
                     float v = step * m_moveSpeed[1];
                     if (v > 0.03f)

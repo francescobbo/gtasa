@@ -1856,7 +1856,7 @@ void CVehicle::PreRender() {
     ((CVehicleModelInfo*)gModelInfos[m_modelIndex])->SetEnvMapCoeff(light);
 }
 
-extern char gVehicleTxdStreamingStatus_710[][0x14]; // 0x9be330
+char gVehicleTxdStreamingStatus_710[5000][0x14]; // 0x9be330 (0x14 bytes per TXD slot): 5000 entries, index is the TXD pool slot m_nRemapTxd (AddTxdRef(currentTxd)), TXD pool holds 5000 slots (TxdStore.cpp:308)
 extern RwTexture* g_bc5bb8;                                // 0xbc5bb8
 void AddTxdRef(int slot);                           // 0x766060
 void RemoveTxdRef_766090(int slot);                 // 0x766090
@@ -2808,7 +2808,7 @@ int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, v
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                         // 0x4e07c0
 CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta); // 0x4de870
 float Func_56f540(unsigned short a0);                              // 0x56f540
-extern int gDriveAnimSets_94ba54[][4];                             // 0x94ba54 (sets of 4 anim ids, 0x10 each)
+int gDriveAnimSets_94ba54[10][4] = {61, 68, 69, 78, 81, 82, 83, 84, 62, 70, 71, 79, 62, 87, 88, 79, 60, 66, 67, 78, 60, 85, 86, 78, 63, 72, 73, 80, 63, 89, 90, 80, 91, 92, 93, 94, 95, 96, 97, 98}; // 0x94ba54 (sets of 4 anim ids, 0x10 each): 10 sets, indices 0..9 used by ProcessDrivingAnims (0x719710), floats follow at +0xa0
 extern unsigned char gActiveCam;                                   // 0xbfc4a1
 // 0x719710
 void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
@@ -2953,7 +2953,7 @@ void RecordVehicleDeleted(CVehicle* v);           // 0x4633e0
 void RemoveTxdRef_766090(int slot);               // 0x766090
 void ClearBlip(int type, int handle);             // 0x5a52d0
 int FindRecord(int key);                          // 0x56c110
-extern CChain gChains[];                         // 0xc09ae0
+extern CChain gChains[8];                        // 0xc09ae0
 extern int gNumAmbulances;                              // 0x9e0be8
 extern int gNumFiretrucks;                              // 0x9e0bec
 // 0x70deb0
@@ -3126,7 +3126,7 @@ bool WaterCreatureManager_c::Init() {
 }
 
 void WorldRemove(class CEntity* e); // 0x57c480
-extern char gEntryTypes_94bbf8[][0x2c];                          // 0x94bbf8 (+4: count range, low / high byte)
+extern char gEntryTypes_94bbf8[7][0x2c];                         // 0x94bbf8 (+4: count range, low / high byte): 7 entries, ids 0..6 from GetRandomWaterCreatureId, 7 entries of peek before the floats
 extern CList gEntryFree_cbbfc8;                           // 0xcbbfc8 (this pool's free list) keep extern: the class has a constructor, its initializer is not written yet
 extern CList gEntryUsed_cbbfd4;                           // 0xcbbfd4 (this pool's used list) keep extern: the class has a constructor, its initializer is not written yet
 bool Func_724f70_71e(CVector* p, float* level, float* b, int c); // 0x724f70
@@ -4132,34 +4132,18 @@ float gNextDraft_94bb80; // 0x94bb80
 float gNextDraft_94bb84; // 0x94bb84
 float g_d1629c; // 0xd1629c
 unsigned char g_d1628e; // 0xd1628e
-extern CVector gNextDraft_94bb34;                                                           // 0x94bb34 (a vector: 94bb34, 94bb38, 94bb3c)
-unsigned int gNextDraft_94bb38 = 0x408d1eb8; // 0x94bb38
-unsigned int gNextDraft_94bb3c = 0xbfa28f5c; // 0x94bb3c
-extern CVector gNextDraft_94bb40;                                                           // 0x94bb40 (a vector)
-unsigned int gNextDraft_94bb44 = 0x40366666; // 0x94bb44
-unsigned int gNextDraft_94bb48 = 0xbf000000; // 0x94bb48
-extern CVector gNextDraft_94bb4c;                                                           // 0x94bb4c (a vector)
-unsigned int gNextDraft_94bb50 = 0x40366666; // 0x94bb50
-unsigned int gNextDraft_94bb54 = 0xbf000000; // 0x94bb54
-extern CVector gNextDraft_94bb58;                                                           // 0x94bb58 (a vector)
-unsigned int gNextDraft_94bb5c = 0x4019999a; // 0x94bb5c
-unsigned int gNextDraft_94bb60 = 0xbf48f5c3; // 0x94bb60
-extern CVector gNextDraft_94bb64;                                                           // 0x94bb64 (a vector)
-unsigned int gNextDraft_94bb68 = 0x40dbd70a; // 0x94bb68
-unsigned int gNextDraft_94bb6c = 0xbfd33333; // 0x94bb6c
-extern CVector gNextDraft_94bb70;                                                           // 0x94bb70 (a vector)
-unsigned int gNextDraft_94bb74 = 0x3fc00000; // 0x94bb74
-unsigned int gNextDraft_94bb78 = 0xbf147ae1; // 0x94bb78
-extern CVector gNextDraft_94bb88;                                                           // 0x94bb88 (a vector)
-unsigned int gNextDraft_94bb8c = 0x3ee147ae; // 0x94bb8c
-unsigned int gNextDraft_94bb90 = 0xbf051eb8; // 0x94bb90
-extern CVector gNextDraft_94bb94;                                                           // 0x94bb94 (a vector)
-unsigned int gNextDraft_94bb98 = 0x3ee66666; // 0x94bb98
-unsigned int gNextDraft_94bb9c; // 0x94bb9c
-extern CVector gNextDraft_94bba0;                                                      // 0x94bba0 (a vector)
-extern CVector gNextDraft_94bbac;                                                      // 0x94bbac (a vector)
-extern CVector gNextDraft_94bbb8;                                                      // 0x94bbb8 (a vector)
-extern CVector gNextDraft_94bbc4;                                                      // 0x94bbc4 (a vector)
+CVector gNextDraft_94bb34 = {0.0f, 4.41f, -1.27f}; // 0x94bb34 (a vector: 94bb34, 94bb38, 94bb3c)
+CVector gNextDraft_94bb40 = {0.0f, 2.85f, -0.5f}; // 0x94bb40 (a vector)
+CVector gNextDraft_94bb4c = {0.0f, 2.85f, -0.5f}; // 0x94bb4c (a vector)
+CVector gNextDraft_94bb58 = {-0.5f, 2.4f, -0.785f}; // 0x94bb58 (a vector)
+CVector gNextDraft_94bb64 = {0.0f, 6.87f, -1.65f}; // 0x94bb64 (a vector)
+CVector gNextDraft_94bb70 = {2.19f, 1.5f, -0.58f}; // 0x94bb70 (a vector)
+CVector gNextDraft_94bb88 = {1.48f, 0.44f, -0.52f}; // 0x94bb88 (a vector)
+CVector gNextDraft_94bb94 = {0.0f, 0.45f, 0.0f}; // 0x94bb94 (a vector)
+CVector gNextDraft_94bba0 = {2.17f, 1.0f, -0.8f};                                                      // 0x94bba0 (a vector)
+CVector gNextDraft_94bbac = {2.19f, 1.5f, -0.58f};                                                      // 0x94bbac (a vector)
+CVector gNextDraft_94bbb8 = {3.7f, 0.98f, -1.02f};                                                      // 0x94bbb8 (a vector)
+CVector gNextDraft_94bbc4 = {3.92f, 0.98f, -1.02f};                                                      // 0x94bbc4 (a vector)
 CVector gNextDraft_cb92f0; // 0xcb92f0 (a vector)
 unsigned int gNextDraft_cb92f4; // 0xcb92f4
 unsigned int gNextDraft_cb92f8; // 0xcb92f8

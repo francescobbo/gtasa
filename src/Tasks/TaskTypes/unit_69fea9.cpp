@@ -9,7 +9,7 @@
 #include "Timer.h"
 
 // the go-to-point subtask (type 900)
-extern int g_8b764c;   // 0x8b764c
+extern const int g_8b764c; // 0x8b764c
 
 // 0x69feb0
 CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {

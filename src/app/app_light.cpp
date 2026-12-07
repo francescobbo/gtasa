@@ -157,7 +157,7 @@ void CMemoryHeap::Init(void* mem, unsigned size, int lists) {
 
 float gDirColOut_d13bec[4]; // 0xd13bec
 float gAmbColOut_d13bfc[4]; // 0xd13bfc
-extern float gTcAmbBase[3];        // 0xc0d048 (b, g, r order: +0 used for blue)
+float gTcAmbBase[3]; // 0xc0d048 (b, g, r order: +0 used for blue)
 // fixed lights for the 3d markers: ambient 0.6 grey, directional white (the argument is not read)
 // 0x7628c0
 void Func_7628c0(float f) {

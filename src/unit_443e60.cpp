@@ -357,14 +357,14 @@ static CVector* PosOfD_445(CPlayerPed* e) {
 // follow-player and off screen / out of sight -> false; within the limit -> true; else only when dir
 // points towards the other player
 extern float g_9146a4;                                                                               // 0x9146a4 two-player max distance
-extern CPlayerInfo gPlayerInfo_444b[2];                                                                  // 0xc100d0
+extern CPlayerInfo gPlayerInfos[2];                                                                  // 0xc100d0 keep extern: the class has a constructor, its initializer is not written yet
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 // 0x444bb0
 bool Func_444bb0(CPed* ped, CVector dir, float f) {
-    if (!gPlayerInfo_444b[0].m_ped || !gPlayerInfo_444b[1].m_ped || !g_9146a2)
+    if (!gPlayerInfos[0].m_ped || !gPlayerInfos[1].m_ped || !g_9146a2)
         return true;
     if ((unsigned)g_9146a8 < 2) {
-        if ((CPlayerPed*)ped == gPlayerInfo_444b[g_9146a8].m_ped)
+        if ((CPlayerPed*)ped == gPlayerInfos[g_9146a8].m_ped)
             return true;
         CVector head;
         head.x = 0.0f;
@@ -376,8 +376,8 @@ bool Func_444bb0(CPed* ped, CVector dir, float f) {
         if (!IsLineOfSightClear(gCamera.Func_517570(), &head, 1, 0, 0, 0, 0, 1, 0))
             return false;
     }
-    CPlayerPed* p1 = gPlayerInfo_444b[0].m_ped;
-    CPlayerPed* p2 = gPlayerInfo_444b[1].m_ped;
+    CPlayerPed* p1 = gPlayerInfos[0].m_ped;
+    CPlayerPed* p2 = gPlayerInfos[1].m_ped;
     float dist = (float)sqrt((PosOf_445((CPed*)p1)->y - PosOf_445((CPed*)p2)->y) * (PosOf_445((CPed*)p1)->y - PosOf_445((CPed*)p2)->y) +
                              (PosOf_445((CPed*)p1)->x - PosOf_445((CPed*)p2)->x) * (PosOf_445((CPed*)p1)->x - PosOf_445((CPed*)p2)->x));
     if (dist < g_9146a4 + f)
@@ -411,7 +411,7 @@ CVector gSkipPos_9e2374; // 0x9e2374
 float gSkipHeading_9e235c; // 0x9e235c
 char g_9e2305_445; // 0x9e2305
 extern unsigned char gActiveCam;                                 // 0xbfc4a1
-extern char gCams_bfc678[][0x238];                               // 0xbfc678 (TheCamera's cams, a heading at +0)
+extern char gCams_bfc678[][0x238];                               // 0xbfc678 (TheCamera's cams, a heading at +0) 3 rows by gActiveCam (CCamera::m_cams[3]); keep extern: the rows would overlap gCamera (0xbfc448, m_cams at +0x174 = 0xbfc5bc) and the global at 0xbfc67c; 0xbfc678 = m_cams[0] + 0xbc
 bool SkipCanBeActivated();                                          // 0x444250
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
 void SuspendCounter();                                           // 0x57a7e0
@@ -1017,8 +1017,8 @@ void EndGangWar(char b) {
 // 0x9e2628), 0x9e25ec (the player's own attack: 1 driving there, 2 fighting), timers 0x9e2600 / 0x9e25f4 /
 // 0x9e25e4 / 0x9e25e8, the zone blip 0x9e2638
 int g_9e25f8; // 0x9e25f8 wave base
-extern unsigned g_9e2600;                                                                    // 0x9e2600
-extern unsigned g_9e25f4;                                                                    // 0x9e25f4 last time the player was in the zone
+unsigned g_9e2600; // 0x9e2600
+unsigned g_9e25f4; // 0x9e25f4 last time the player was in the zone
 CZone* g_9e2628; // 0x9e2628 the zone
 int g_9e2638; // 0x9e2638 blip
 int g_9e25e4; // 0x9e25e4
@@ -1253,7 +1253,7 @@ tHandlingData* CHandlingMgr::Func_449ea0(unsigned char id) { return &m_aVehicleH
 // 0x449f40
 void CGarage::Func_449f40(unsigned char a0) { m_nDoorState = a0; }
 
-extern unsigned gCarColours[]; // 0xbc5bc0 (RGBA)
+extern unsigned gCarColours[128]; // 0xbc5bc0 (RGBA)
 // 0x449f70
 int Func_449f70(int a0) { return (intptr_t)&gCarColours[a0]; }
 

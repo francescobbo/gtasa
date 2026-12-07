@@ -38,7 +38,7 @@
 void* gTex_cdb308; // 0xcdb308
 
 // Unit 0x738350-0x73b280 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): lights.
-extern char gPointLights_cd21e0[][0x70]; // 0xcd21e0 (to 0xcd3590)
+extern char gPointLights_cd21e0[45][0x70]; // 0xcd21e0 (45 records: loop bound in InitLights; end 0xcd3590) keep extern: record 44 (0xcd3520..0xcd3590) holds gLastGlassHit_cd3528 and gGridRefNames_cd3530, so the definitions would overlap
 float gLightCentres_cd20c8[10]; // 0xcd20c8
 float gLc_94d07c; // 0x94d07c
 float gLc_94d080; // 0x94d080
@@ -263,7 +263,7 @@ void SetWorkDir(const char* dir);                                        // 0x54
 FILE* FileOpen(const char* name, const char* mode);                      // 0x5488a0
 char* LoadLine(FILE* f);                                                 // 0x547000
 int FileClose(FILE* f);                                                  // 0x548970
-extern char gGridRefNames_cd3530[][0x20];                                // 0xcd3530
+char gGridRefNames_cd3530[100][0x20]; // 0xcd3530 (100: index col * 10 + row, col < 10 and row < 10 in Func_73b240)
 float gLightShapes[5][6] = {0.0f, 0.0f, 0.0f, 1.0f, 0.4f, 0.5f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f, 0.5f, 0.0f, 0.0f, 0.4f, 0.5f, 0.7f, 0.0f, 0.7f, 0.0f, 0.4f, 0.5f, 1.0f, 1.0f, 0.7f, 0.0f, 1.0f, 1.0f, 1.0f}; // 0x94d078 three 2d corners per shape
 extern float gLightCentres_cd20c8[10];                                   // 0xcd20c8
 int gNumVerts_cd20c0; // 0xcd20c0
@@ -867,7 +867,7 @@ char* Func_73b220(unsigned char col, unsigned char row) {
     return 0;
 }
 
-extern char gGridRefNames_cd3530[][0x20]; // 0xcd3530
+extern char gGridRefNames_cd3530[100][0x20]; // 0xcd3530 (100, see line 266)
 // the grid square's name as a number
 // 0x73b240
 int Func_73b240(unsigned char col, unsigned char row) {

@@ -463,7 +463,7 @@ float RandomFloat(float lo, float hi);                                          
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 float gBirdOffsetX_94bec4[6] = {0.0f, -1.0f, 2.0f, -3.0f, 1.0f, -2.0f}; // 0x94bec4
 float gBirdOffsetY_94bedc[6] = {0.0f, -1.0f, -2.0f, 1.0f, 1.0f, -2.0f}; // 0x94bedc
-extern float gBirdOffsetZ_94bef4[];                                                            // 0x94bef4
+float gBirdOffsetZ_94bef4[6] = {0.0f, 0.5f, 1.0f, 0.7f, 2.0f, 1.2f}; // 0x94bef4 (6 floats: X and Y have 6, Z ends where peek's next object starts)
 bool BirdLineClear_72a(CVector* from, CVector* to, bool buildings, bool vehicles, bool peds,
                        bool objects, bool dummies, bool seeThrough, bool cameraIgnore); // 0x583820
 
@@ -868,7 +868,7 @@ void RenderBirds() {
 }
 
 float gWeatherA; // 0xd0d050
-extern unsigned char gFogCol[4];         // 0xc0f69c (r, g, b, a)
+unsigned char gFogCol[4]; // 0xc0f69c (r, g, b, a)
 extern unsigned short gSkyTop_c0f6c4[3]; // 0xc0f6c4 (rgb)
 extern unsigned short gSkyBot[3];        // 0xc0f6ca (rgb)
 void Func_74e580();                      // 0x74e580 renders the buffered triangles
@@ -1879,8 +1879,8 @@ extern CRegisteredCorona gCoronas_ccdfd8[64];                    // 0xccdfd8
 extern float gTimeStep;                                    // 0xc0fd50
 extern float gLightMult;                                   // 0x94c614 (screen flare strength)
 
-extern CLensFlareDef gHeadlightFlares_94c720[];                                                        // 0x94c720
-extern CLensFlareDef gSunFlares_94c940[];                                                              // 0x94c940
+extern CLensFlareDef gHeadlightFlares_94c720[27];   // 0x94c720 (27 entries, the last with tex 0: the loop at 1977 ends there; peek)
+extern CLensFlareDef gSunFlares_94c940[27];         // 0x94c940 (27 entries, the last with tex 0: the loop at 2000 ends there; peek)
 extern float gWeatherA;                                                                             // 0xd0d050
 float gWetRoads_72f; // 0xd0d020
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
@@ -2249,7 +2249,7 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                           reflectionDelay);
 }
 
-extern float gSunDirs[16][3];                                                                         // 0xc0fc58 (sun direction per time-cycle index)
+float gSunDirs[16][3]; // 0xc0fc58 (sun direction per time-cycle index)
 unsigned short gSunCore_c0f6d0[3]; // 0xc0f6d0 (rgb)
 short gSunCorona_c0f6d6[3]; // 0xc0f6d6 (rgb)
 extern float gSunSize_c0f6dc;                                                                       // 0xc0f6dc

@@ -392,6 +392,6 @@ void CQuadBike::PreRender() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8bd2ac[]; // 0x8bd2ac
+extern void* gDraftVtable_8bd2ac[]; // 0x8bd2ac keep extern: vtable of CQuadBike (needs a real constructor)
 
 // Field offsets follow the original object layout.

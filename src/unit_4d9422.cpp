@@ -313,8 +313,8 @@ void Func_4dfba0() {
 }
 
 extern int gNumExtraCutModels;             // 0xbd6f44
-extern char gCutsceneAnimNames[][0x20]; // 0xbd68f8
-extern char gExtraCutAnimNames[][0x20]; // 0xbd62b8
+extern char gCutsceneAnimNames[50][32]; // 0xbd68f8
+extern char gExtraCutAnimNames[50][32]; // 0xbd62b8
 
 // 0x4dff40
 void AddCutsceneAnimNamePair(const char* first, const char* second) {

@@ -1601,7 +1601,7 @@ static inline unsigned int F2Bits_5a74b0(float f) {
     memcpy(&v, &f, sizeof v);
     return v;
 }
-extern unsigned int gD_8b02b8;    // 0x8b02b8
+extern const unsigned int gD_8b02b8;    // 0x8b02b8 keep extern: float bits 0x43870000 (270.0f) stored as an int; the F2Bits form is not written yet
 // (redeclaration of Func_5a6670 dropped: stubbed above)
 // (Func_5a82c0 is now a method of Interior_c: Interior.h)
 // (redeclaration of Func_5a6ba0 dropped: stubbed above)

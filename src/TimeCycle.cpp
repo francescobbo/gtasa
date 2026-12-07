@@ -34,7 +34,7 @@ int g_c0f694; // 0xc0f694
 
 // Time cycle boxes (0x28 each at 0xc0f758, count 0xc0f690): box, far clip +0x18 (short), lod
 // distance multiplier byte +0x1a, extra colour +0x1c, strength +0x20, falloff +0x24. Fields by offset.
-extern CTimeCycleBox gTimeCycleBoxes_c0f758[]; // 0xc0f758
+CTimeCycleBox gTimeCycleBoxes_c0f758[32]; // 0xc0f758 32 boxes: the gap to the next global (0xc0fc58) is 32 x 0x28
 int gNumTimeCycleBoxes_c0f690; // 0xc0f690
 // 0x578960
 void AddTimeCycleBox(const float* box, short farClip, int extraColour, float strength, float falloff,
@@ -168,7 +168,7 @@ float Func_578e50() { return g_c0f6c0 * g_93f8ac; }
 extern unsigned char gClockHours; // 0xbfd4c7
 extern unsigned char gClockMinutes; // 0xbfd4c6
 extern unsigned short gClockSeconds;                                                                  // 0xbfd4c4 (read as a byte and as a word)
-extern unsigned char gTimeCycleHours_940840[];                                                        // 0x940840 the hours of the 8 time-cycle entries
+unsigned char gTimeCycleHours_940840[9] = {0, 5, 6, 7, 12, 19, 20, 22, 24}; // 0x940840 the hours of the 8 time-cycle entries + 24 at [8]: 9 entries, the while loop in the time-cycle update stops at [cur + 1] <= 8 (time is clamped to 23.999)
 unsigned char gTable_940860[8] = {30, 30, 30, 50, 60, 60, 50, 35}; // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
 int g_940868 = 9; // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
 extern short gOldWeather_c0fd18; // 0xc0fd18
@@ -184,14 +184,14 @@ extern float gTc_c0d0e8[16]; // 0xc0d0e8
 extern float gTc_c0d128[16]; // 0xc0d128
 extern float gTc_c0d168[16]; // 0xc0d168
 extern float gTc[16]; // 0xc0d1a8
-extern float gTcAmbBase; // 0xc0d048
+extern float gTcAmbBase[3]; // 0xc0d048
 float g_c0d04c; // 0xc0d04c
 float g_c0d050; // 0xc0d050
 extern float g_c0d054; // 0xc0d054
 extern int g_c0d058; // 0xc0d058
 extern int g_c0d05c; // 0xc0d05c
 extern int g_c0f694; // 0xc0f694
-extern unsigned char gFogCol; // 0xc0f69c
+extern unsigned char gFogCol[4]; // 0xc0f69c (r, g, b, a; the R byte is written here, G and B below)
 unsigned char g_c0f69d; // 0xc0f69d
 unsigned char g_c0f69e; // 0xc0f69e
 extern int g_c33974;                                                                                  // 0xc33974
@@ -202,8 +202,8 @@ extern unsigned char gTcTable_c0f188[], gTcTable_c0f0d0[], gTcTable_c0f018[], gT
     gTcTable_c0f520[], gTcTable_c0f468[], gTcTable_c0f3b0[], gTcTable_c0f2f8[], gTcTable_c0f240[], gTcTable_c0d9d0[],
     gTcTable_c0d918[], gTcTable_c0d860[], gTcTable_c0d7a8[], gTcTable_c0d6f0[], gTcTable_c0d638[], gTcTable_c0d580[],
     gTimeCyc[];                                                                                                // 0xc0f188 0xc0f0d0 0xc0f018 0xc0ef60 0xc0eea8 0xc0edf0 0xc0dcb0 0xc0dbf8 0xc0db40 0xc0da88 0xc0f5d8 0xc0f520 0xc0f468 0xc0f3b0 0xc0f2f8 0xc0f240 0xc0d9d0 0xc0d918 0xc0d860 0xc0d7a8 0xc0d6f0 0xc0d638 0xc0d580 0xc0d4c8
-extern short gTimeCyc_c0e3e0[]; // 0xc0e3e0
-extern short gTimeCyc_c0e270[]; // 0xc0e270
+extern short gTimeCyc_c0e3e0[8][23]; // 0xc0e3e0
+extern short gTimeCyc_c0e270[8][23]; // 0xc0e270
 void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5); // 0x746e20
 bool PlayerNoRain();                                                                                           // 0x7608e0
 bool WheelEffectsInterior();                                                                                   // 0x7608d0
@@ -375,12 +375,12 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
             out->m_fAmbientGreen_Obj = (float)(gTcTable_c0f2f8[i] * s) + (float)(out->m_fAmbientGreen_Obj * inv);
             out->m_fAmbientBlue_Obj = (float)(gTcTable_c0f240[i] * s) + (float)(out->m_fAmbientBlue_Obj * inv);
         }
-        short fc = gTimeCyc_c0e3e0[i];
+        short fc = (&gTimeCyc_c0e3e0[0][0])[i];
         if (fc != -1) {
             float v = out->m_fFarClip <= (float)fc ? out->m_fFarClip : (float)fc;
             out->m_fFarClip = (float)(v * s) + (float)(out->m_fFarClip * inv);
         }
-        short fs = gTimeCyc_c0e270[i];
+        short fs = (&gTimeCyc_c0e270[0][0])[i];
         if (fs != -1)
             out->m_fFogStart = (float)(fs * s) + (float)(out->m_fFogStart * inv);
         if ((int)gTcTable_c0d9d0[i] != -1) {
@@ -482,7 +482,7 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         unsigned char b = (unsigned char)(int)((float)(gTable_940860[cur] * ha) + (float)(gTable_940860[next] * hb));
         float inv = one - gUnderWaterness;
         float a = b * inv;
-        gFogCol = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomRed * gUnderWaterness) + a);
+        gFogCol[0] = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomRed * gUnderWaterness) + a);
         g_c0f69d = (unsigned char)(int)((float)(gCurColours_c0f6a0.field_2c * gUnderWaterness) + a);
         g_c0f69e = (unsigned char)(int)(a + (float)(gCurColours_c0f6a0.m_nSkyBottomBlue * gUnderWaterness));
     }
@@ -529,7 +529,7 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
             }
             g_c0d050 = out->m_fAmbientRed - o0;
             g_c0d04c = out->m_fAmbientGreen - o4;
-            gTcAmbBase = out->m_fAmbientBlue - o8;
+            gTcAmbBase[0] = out->m_fAmbientBlue - o8;
         }
     }
     {

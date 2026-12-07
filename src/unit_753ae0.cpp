@@ -30,7 +30,7 @@ float g_ced228; // 0xced228
 float g_ced224; // 0xced224
 int gBatchCount_d0baa8; // 0xd0baa8
 int gBatchFlag_d0baac; // 0xd0baac
-extern CIm2DVertex gQuadVerts[];                                         // 0xd012a8
+CIm2DVertex gQuadVerts[1536]; // 0xd012a8 1536 entries: gap to next global 0xd0baa8 = 43008 = 1536 * 0x1c
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
 // the original never inlines the flush (15 calls in the exe, all out of line)

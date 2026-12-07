@@ -311,7 +311,7 @@ bool CTaskSimpleDie::MakeAbortable(CPed* ped, int b, CEvent* ev) {
     return false;
 }
 
-extern void* CTaskSimpleDie_vftable_8b8c94; // 0x8b8c94
+extern void* CTaskSimpleDie_vftable_8b8c94; // 0x8b8c94 keep extern: vtable of CTaskSimpleDie (needs a real constructor)
 void SlowVehicleAtPathNode(void* v);              // 0x425790
 
 // 0x651ea0

@@ -52,7 +52,7 @@ CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool
 bool GetWaterLevel(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level at a point
 extern float g_945314;            // 0x945314 0.35
 extern float g_8a3e6c;            // 0x8a3e6c FLT_MAX
-extern float g_8b7328;            // 0x8b7328 -FLT_MAX
+extern float g_8b7328;            // 0x8b7328 -FLT_MAX keep extern: a float constant, a literal changes matched code at line 861
 extern int gLineTests;                                                                                                                                    // 0xc100a8 line test counter (World.cpp)
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight // 0x8a240c 0.15
 

@@ -845,8 +845,8 @@ char Func_43d6d0_89b(CPed* ped, int checkGroup) {
 }
 
 extern char gStatNameBuf[356];                                                // 0xbfe9b0
-extern unsigned short g_8a2a38_43e;                                    // 0x8a2a38 ("Y", NUL)
-extern unsigned short g_8a2a3c_43e;                                    // 0x8a2a3c ("N", NUL)
+extern const unsigned short g_8a2a38_43e = 0x59;                       // 0x8a2a38 ("Y", NUL)
+extern const unsigned short g_8a2a3c_43e = 0x4e;                       // 0x8a2a3c ("N", NUL)
 void ClearScriptTimers();                                              // 0x6cb870
 void PrintMessage(const char* t, int time, int a, int b);              // 0x6ccbd0
 void PrintMessageNow(const char* t, int time, int a, int b);           // 0x6ccaa0

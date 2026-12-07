@@ -63,6 +63,7 @@
 #include "Vehicle.h"
 #include "Wanted.h"
 #include "MenuPanel.h"
+int gSaveSlotState[8]; // 0xca3c54
 char gBigMsg0_c35e68[128]; // 0xc35e68
 char gBigMsg3_c35fe8[128]; // 0xc35fe8
 char gGxtBuf[552]; // 0xca7c48
@@ -117,7 +118,7 @@ extern bool g_counterSuspendEnabled;  // 0xc0fd38
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 extern CAudioEngine AudioEngine;          // 0x93c998
-extern MenuPage gMenuPages[]; // 0x940a28: pages of 0xe2 bytes (title, previous screen and item, 12 rows of 0x12)
+extern MenuPage gMenuPages[44]; // 0x940a28: pages of 0xe2 bytes (title, previous screen and item, 12 rows of 0x12); 44 entries: the highest screen the code uses is 0x2b, and the gap to the next global is 44 * 0xe2 + 12
 unsigned char g_bffbe0; // 0xbffbe0
 extern CText gText;                 // 0x949960
 float g_bfc05c; // 0xbfc05c
@@ -136,7 +137,7 @@ extern float gTimeStepMin;                       // 0xc0fd48
 extern float gF_c0fd44;                          // 0xc0fd44
 unsigned char gUserPause; // 0xc0fd3a
 extern unsigned char gCodePause;                 // 0xc0fd39
-extern int gPrevTimeInMs_c0fd60;                 // 0xc0fd60
+extern unsigned gPrevTimeInMs_c0fd60;            // 0xc0fd60
 extern int g_c0fd64;                             // 0xc0fd64
 extern int g_c0fd68;                             // 0xc0fd68
 extern int g_c0fd5c;                             // 0xc0fd5c
@@ -272,9 +273,38 @@ int AddTxdSlot(const char* name);         // 0x7662c0
 bool LoadTxd(int slot, const char* file); // 0x7666f0
 void AddTxdRef(int slot);                 // 0x766060
 void SetCurrentTxd(int slot);             // 0x766020
-extern tSpriteNameMask gFrontendSprites1_9408e0[13]; // 0x9408e0: "arrow", ... (FRONTEN1.TXD)
-extern tSpriteNameMask gFrontendSpritesPc_940998[2]; // 0x940998: "mouse", ... (FRONTEN_pc.TXD)
-extern tSpriteNameMask gFrontendSprites2_940948[8];  // 0x940948: "back2", ... (FRONTEN2.TXD)
+// 0x9408e0: texture name, mask name ("" = no mask) (FRONTEN1.TXD)
+tSpriteNameMask gFrontendSprites1_9408e0[13] = {
+    {"arrow", "arrowA"},
+    {"radio_playback", ""},
+    {"radio_krose", ""},
+    {"radio_KDST", ""},
+    {"radio_bounce", ""},
+    {"radio_SFUR", ""},
+    {"radio_RLS", ""},
+    {"radio_RADIOX", ""},
+    {"radio_csr", ""},
+    {"radio_kjah", ""},
+    {"radio_mastersounds", ""},
+    {"radio_WCTR", ""},
+    {"radio_TPLAYER", ""},
+};
+// 0x940998 (FRONTEN_pc.TXD)
+tSpriteNameMask gFrontendSpritesPc_940998[2] = {
+    {"mouse", "mousea"},
+    {"crosshair", "crosshaira"},
+};
+// 0x940948 (FRONTEN2.TXD)
+tSpriteNameMask gFrontendSprites2_940948[8] = {
+    {"back2", ""},
+    {"back3", ""},
+    {"back4", ""},
+    {"back5", ""},
+    {"back6", ""},
+    {"back7", ""},
+    {"back8", ""},
+    {"map", ""},
+};
 __forceinline static void LoadSprites_586ad0(const char* slotName, const char* file, tSpriteNameMask* names, int n, CSprite2d* sprites) {
     PushCurrentTxd();
     int slot = FindTxdSlot(slotName);
@@ -322,7 +352,11 @@ __declspec(noinline) void Func_594c80(const char* a, int b);   // 0x594c80
 extern CAudioEngine AudioEngine;                 // 0x93c998
 void RemoveTxd(int slot);                              // 0x7664d0
 char g_c35454; // 0xc35454 background set in use (0 = frontend2)
-extern tSpriteNameMask gFrontendSprites3_940988[2]; // 0x940988: "back8_top", "back8_right" (FRONTEN3.TXD)
+// 0x940988 (FRONTEN3.TXD)
+tSpriteNameMask gFrontendSprites3_940988[2] = {
+    {"back8_top", ""},
+    {"back8_right", ""},
+};
 // swaps the background textures: frontend2 (8 at +0x128) or frontend3 (2 at +0x148)
 // 0x586cb0
 void CMenuMgr::Func_586cb0(char second) {
@@ -2366,7 +2400,7 @@ void CMenuMgr::Func_590350() {
 
 int FileWrite(FILE* f, const void* buf, int size); // 0x548910
 int Func_8274a0();                                 // 0x8274a0
-extern const int gSettingsVersion_8b0308;          // 0x8b0308
+extern const int gSettingsVersion_8b0308 = 7;      // 0x8b0308
 
 // Writes the current video selections; the loader reads them into the pending fields.
 // 0x590490
@@ -3209,8 +3243,12 @@ bool CMenuMgr::Func_592560() {
     return this->field_e8 || this->field_ec;
 }
 
-extern const int gFootBindingLabels_8b0318[28];    // 0x8b0318
-extern const int gVehicleBindingLabels_8b0388[]; // 0x8b0388
+// 0x8b0318: row -> binding label, on foot (28 entries: loop bound 28 in the row code)
+extern const int gFootBindingLabels_8b0318[28] = {0,  2,  3,  12, 13, 11, 10, 4,  5,  6,  7,  14, 15, 16,
+                                                  22, 23, 24, 26, 27, 28, 29, 34, 36, 37, 38, 39, 42, 1};
+// 0x8b0388: row -> binding label, in a vehicle (25 entries: the vehicle row count 25; the gap to 0x8b03ec is 25 * 4)
+extern const int gVehicleBindingLabels_8b0388[25] = {0,  1,  4,  5,  6,  7,  8,  9,  16, 10, 17, 18, 19,
+                                                     20, 21, 22, 25, 34, 35, 36, 37, 30, 31, 32, 33};
 unsigned gControlsBlinkTime_c3549c; // 0xc3549c
 bool gControlsBlink_c35498; // 0xc35498
 
@@ -6730,7 +6768,7 @@ void Func_59ee00(unsigned char menu, unsigned char col, unsigned char row, const
     CountRows_59e(*pm);
 }
 
-extern unsigned gCarColours[]; // 0xbc5bc0 (RGB)
+unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (g_bc5dc1) is 128 * 4 + 1
 // a colour grid menu: 64 car colours (+0..+0x3f of the menu), each the first not within 15 per channel
 // of one taken before (the next index otherwise, giving up at 0x80)
 // 0x59f170
@@ -7450,7 +7488,7 @@ void CMenuMgr::Func_5885a0() {
 }
 
 int Func_777250(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
-extern float gStatLevel_c0c0dc[];                                                                                                          // 0xc0c0dc per stat
+float gStatLevel_c0c0dc[11]; // 0xc0c0dc per stat (11 entries: gap to the next global is 44 bytes, and gStatStep_c0c054[11] is the same stat index)
 float gStatStep_c0c054[11]; // 0xc0c054 per stat
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence

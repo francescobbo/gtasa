@@ -278,7 +278,7 @@ CTask* CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed* p) {
 }
 
 // ---- bulk: the remaining functions of the row ----
-extern int g_8b764c;                                                                                     // 0x8b764c
+extern const int g_8b764c;                                                                               // 0x8b764c
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 bool Func_6399d0(CTask* t);                                                                              // 0x6399d0 type 900 or 926
 void* AllocateObjectDetourRoute(int size);                                                               // 0x4680e0 a route from the pool (0xc018c8)

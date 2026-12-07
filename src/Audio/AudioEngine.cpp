@@ -566,3 +566,6 @@ void CAudioEngine::PreloadBeatTrack(int track) {
 CAudioEngine AudioEngine; // 0x93c998
 
 char* gFrontendVolumes; // 0xc5d0fc
+// initial values read from the original's .data (tools/globals.py peek)
+CAEAmbienceTrackManager AEAmbienceTrackManager = {false, 0, 0, -1, -1, 0, -1, -1, 0, 0.0f, 0.0f, {0, 0, 0}}; // 0x91c21c
+CAECutsceneTrackManager AECutsceneTrackManager = {0, 0, {0, 0}, -1, 0, 0, 0, 0, 0, 0, {0, 0, 0, 0, 0, 0, 0}, 0, 0, 0}; // 0x91e68c

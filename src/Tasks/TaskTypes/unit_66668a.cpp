@@ -30,9 +30,9 @@ void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int co
 float RandomFloat(float lo, float hi);                                                  // 0x41cc40
 int RandomRange(int lo, int hi);                                                        // 0x407320
 extern float g_d0d074;                                                                  // 0xd0d074
-extern const CVector g_8b9c00_667;                                                      // 0x8b9c00 (0, 0, 1)
-extern const CVector g_8b9c0c_667;                                                      // 0x8b9c0c (1, 0, 0)
-extern const CVector g_8b9c18_667;                                                      // 0x8b9c18 (0, 0, 1)
+extern const CVector g_8b9c00_667 = {0.0f, 0.0f, 1.0f};                                                      // 0x8b9c00 (0, 0, 1)
+extern const CVector g_8b9c0c_667 = {1.0f, 0.0f, 0.0f};                                                      // 0x8b9c0c (1, 0, 0)
+extern const CVector g_8b9c18_667 = {0.0f, 0.0f, 1.0f};                                                      // 0x8b9c18 (0, 0, 1)
 
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
 
@@ -410,7 +410,7 @@ CTask* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(CPed* p) {
 }
 
 float g_9484cc = 60.0f; // 0x9484cc
-extern int g_8ba79c;   // 0x8ba79c
+extern const int g_8ba79c = 1000000;   // 0x8ba79c
 // The original inlines a copy of CreateSubTask (0x65f8a0) with the constant 0x2c0 here: its table has
 // 4 states, only the first `new` live (the other cases' states keep a null action). Shape of the copy
 // from 0x65f8a0 (same 4 news, LeaveCar first); the 0x38e path still calls the out-of-line one.

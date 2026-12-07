@@ -437,7 +437,7 @@ int CVehicleModelInfo::ChooseSecondComponent() {
     return r;
 }
 
-extern tRestoreEntry gMaterialRestores_bc5328[];                                         // 0xbc5328
+tRestoreEntry gMaterialRestores_bc5328[256]; // 0xbc5328 256 entries: gap to next global 0xbc5b28 = 2048 = 256 * 8
 unsigned GetAtomicFlags(void* atomic);                                                       // 0x766a00
 RwTexture* g_bc5bb8; // 0xbc5bb8
 extern RwTexture* g_bc5dc8;                                                                       // 0xbc5dc8
@@ -448,7 +448,7 @@ unsigned char gVehicleColour2_bc5b31; // 0xbc5b31
 unsigned char gVehicleColour3_bc5b32; // 0xbc5b32
 unsigned char gVehicleColour4_bc5b33; // 0xbc5b33
 unsigned char gEditableMaterialLights_bc5b28[4]; // 0xbc5b28
-extern unsigned gCarColours[];                                                                   // 0xbc5bc0 (RGBA, one unsigned per colour)
+extern unsigned gCarColours[128];                                                                // 0xbc5bc0 (RGBA, one unsigned per colour)
 
 static void RecordMaterialRestore_4d27(tRestoreEntry*& next, unsigned& field) {
     next->m_pAddress = &field;
@@ -720,7 +720,7 @@ void CVehicleModelInfo::SetCustomCarPlateText(const char* name) {
         m_szPlateText[0] = 0;
 }
 
-extern char gHandling_cacaf0[][0xe0]; // 0xcacaf0 handling records (+0 model flags)
+extern char gHandling_cacaf0[][0xe0]; // 0xcacaf0 handling records (+0 model flags) keep extern: no count (index is a byte, no bound in the code; next global of ours 0xcacaf4 lies inside element 0)
 // the number of wheels-ish class count of model id (vehicle class +0x3c, handling +0x4a)
 // 0x4d2ca0
 int Func_4d2ca0(int id) {
@@ -848,7 +848,7 @@ template void ObjectPool<CVehicleStructure>::SetFreeAt(int i, bool v);
 // 0x4d30a0 target: ?SetIdAt@?$ObjectPool@UCVehicleStructure@@@@QAEXHE@Z
 template void ObjectPool<CVehicleStructure>::SetIdAt(int i, unsigned char id);
 
-extern void* gVehicleFrameIds_917730[12];                                              // 0x917730: frame id tables by vehicle type
+extern void* gVehicleFrameIds_917730[12];                                              // 0x917730: frame id tables by vehicle type; keep extern: initial values are addresses of unnamed .data tables
 int Func_4d31a0(int a0, int a1);                                                     // 0x4d31a0
 void* FindFrameByNameCB(void* frame, void* data);                                    // 0x4cf350
 void* FindFrameByIdCB(void* frame, void* data);                                      // 0x4cf3b0
@@ -1041,7 +1041,7 @@ void CVehicleModelInfo::SetEnvMapCoeff(float light) {
     }
 }
 
-extern void* gVehicleFrameIds_917730[12]; // 0x917730: frame id tables by vehicle type
+extern void* gVehicleFrameIds_917730[12]; // 0x917730: frame id tables by vehicle type; keep extern: initial values are addresses of unnamed .data tables
 bool GeneratePlateText(char* s, int len);                                  // 0x7322a0
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type); // 0x732e60
 // vehicle SetClump: a vehicle structure, the clump, frame ids by type, pipelines, the component

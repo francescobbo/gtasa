@@ -155,7 +155,7 @@ int CEventHandler::GetCurrentEventType() {
 #define INTEL_4C(p) ((p)->m_intelligence)
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 float g_9484d4 = 1.0f; // 0x9484d4
-extern int g_8ba7a8;                         // 0x8ba7a8
+extern int g_8ba7a8; // 0x8ba7a8 (.rdata int) keep extern: a definition here changes 0x4c2c10 (the constant is folded into pushes)
 // response to a chat partner event: a chat task with the partner (+0x10) unless chatting (0x4b4)
 // 0x4c29a0
 void CEventHandler::ComputeChatPartnerResponse(CEvent* ev, CTask* active, CTask* simplest) {
@@ -603,8 +603,7 @@ void CEventHandler::ComputeDeathResponse(CEvent* ev, CTask* active, CTask* simpl
 extern unsigned char gActiveCam; // 0xbfc4a1 current camera index
 float g_9484d0 = 60.0f; // 0x9484d0
 extern float g_9484d4;           // 0x9484d4
-extern int g_8ba7a4;             // 0x8ba7a4 (999999)
-extern int g_8ba7a8;             // 0x8ba7a8
+extern int g_8ba7a4; // 0x8ba7a4 (1000000, .rdata int) keep extern: a definition here changes 0x4c2c10 (the constant is folded into pushes)
 
 // a dead ped seen (CEventDeadPed: ped +0x14): players look at it, others react
 // 0x4c2520
@@ -1096,8 +1095,8 @@ void CEventHandler::ComputePlayerWantedLevelResponse(CEvent* ev, CTask* active, 
     m_EventResponseTask = 0;
 }
 
-extern int g_8ba790;   // 0x8ba790
-extern int g_8ba794;   // 0x8ba794
+extern const int g_8ba790;   // 0x8ba790
+extern const int g_8ba794;   // 0x8ba794
 
 // a vehicle (+0x14) threatening / dead: a dead one the ped sits in kills it (or knocks it off), else
 // leave the car / flee / drive away by the response
@@ -1239,9 +1238,9 @@ void CEventHandler::ComputeCarUpsideDownResponse(CEvent* ev, CTask* active, CTas
     m_EventResponseTask = r;
 }
 
-extern int g_8ba77c;   // 0x8ba77c
+extern const int g_8ba77c = 1000000; // 0x8ba77c (.rdata int)
 extern float g_9484cc; // 0x9484cc
-extern int g_8ba79c;   // 0x8ba79c
+extern const int g_8ba79c;   // 0x8ba79c
 
 // a fire (+0x14 position, +0x24 radius, +0x28): walk round it / flee from it
 // 0x4c4ef0

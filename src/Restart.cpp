@@ -21,11 +21,11 @@ extern char g_ababf8;             // 0xababf8
 
 unsigned short gNumListA_abac14; // 0xabac14 (both counted and cleared as words: 0x464fdc, 0x464fe2)
 unsigned short gNumListB_abac10; // 0xabac10 (both counted and cleared as words: 0x464fdc, 0x464fe2)
-extern CVector gListAPos[];                        // 0xabacb8
-extern float gListARadius[];                       // 0xabac90 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
+CVector gListAPos[10]; // 0xabacb8
+float gListARadius[10]; // 0xabac90 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
 extern int gListAValue[10];                          // 0xabac68
-extern CVector gListBPos[];                        // 0xabad30
-extern float gListBRadius[];                       // 0xabac40 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
+CVector gListBPos[10]; // 0xabad30
+float gListBRadius[10]; // 0xabac40 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
 extern int gListBValue[10];                          // 0xabac18
 
 // 0x464ef0

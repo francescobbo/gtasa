@@ -47,14 +47,14 @@ static CVector* EntityPos_4cb(CPlaceable* p) {
 float g_9484c8_4ca = 60.0f; // 0x9484c8
 extern float g_9484d0; // 0x9484d0
 extern float g_9484d4; // 0x9484d4
-extern int g_8ba790; // 0x8ba790
-extern int g_8ba794; // 0x8ba794
+extern const int g_8ba790; // 0x8ba790
+extern const int g_8ba794; // 0x8ba794
 extern int g_8ba7a4; // 0x8ba7a4
 extern int g_8ba7a8; // 0x8ba7a8
-extern int g_8ba7b4_4ca; // 0x8ba7b4
-extern int g_8ba7b8_4ca; // 0x8ba7b8
-extern char gVtbl[40];                                                                  // 0x8a3968
-extern void* gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca[];                         // 0x8a54c0
+extern const int g_8ba7b4_4ca; // 0x8ba7b4
+extern const int g_8ba7b8_4ca; // 0x8ba7b8
+extern char gVtbl[40];                                                                  // 0x8a3968 keep extern: vtable of CTaskSimpleCower
+extern void* gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca[];                         // 0x8a54c0 keep extern: vtable of CTaskComplexCarDriveMissionFleeScene
 bool Func_4c5680(CPed* ped, CEntity* other, CEvent* e);                                 // 0x4c5680
 #define TASK_NEW(sz) CTask* t = (CTask*)CTask::operator new(sz)
 static CTask* Flee_4ca(CEntity* other) {
@@ -75,7 +75,7 @@ static bool CopFleeCase_4ca(CPed* ped, CEntity* other) {
 float RandomFloat(float lo, float hi);                                        // 0x41cc40
 unsigned char BuildObjectDetour(CPed* a, CEntity* b, void* c, void* pts, int d); // 0x611710
 int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity);                             // 0x60fa40
-extern void* gSayTaskVtbl[];                                                  // 0x8a3a8c
+extern void* gSayTaskVtbl[];                                                  // 0x8a3a8c keep extern: vtable of CTaskSimpleSay
 static CVector* Pos_4c6(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }

@@ -74,9 +74,9 @@ char g_cb92d0; // 0xcb92d0
 char g_cb92d1; // 0xcb92d1
 // script engine state is a large set of globals; they are addressed by original address here
 // (each is an extern array starting at the given address)
-extern int gScriptLocals_ac02d0[0x400];   // 0xac02d0
+extern int gMissionLocals[0x400];         // 0xac02d0
 CRunningScript gScripts_b02da0[0x60]; // 0xb02da0 0x60 running scripts of 0xe0
-extern tUsedObject gUsedObjects[0x2b34 / 0x1c]; // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
+extern tUsedObject gUsedObjects[395]; // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
 extern int gMissionOffsets[200];          // 0xabbe48
 extern tScriptSphere gScriptSpheres[16];           // 0xb08bc0 (0x18 each)
 extern tScriptText gScriptText[0x66];     // 0xb08d40 (0x44 each, to 0xb0a6ca)
@@ -550,7 +550,7 @@ char gSubtitles; // 0xc3397c (menu: subtitles on)
 void PrintMessageNow(const char* t, int time, int a, int b);                // 0x6ccaa0
 extern float gTimeStep;                                                     // 0xc0fd50
 float FindGroundZFor2DCoord(float x, float y);                              // 0x5829f0
-extern tUsedObject gUsedObjects[]; // 0xabc4e0
+extern tUsedObject gUsedObjects[395]; // 0xabc4e0
 CObject* CreateObject(int model);         // 0x5b9160
 typedef CVector CVec_46e2;
 extern CText gText;                                                       // 0x949960
@@ -1181,7 +1181,7 @@ extern char g_cb92e8;                       // 0xcb92e8
 extern float g_9409e8;                      // 0x9409e8
 extern char gFlag;                          // 0xabbe28
 extern unsigned char gPlayerIndex;          // 0xc100bc
-extern CFxSystem* gScriptFx_abbaa4[][2];    // 0xabbaa4 (8-byte records, the fx system first)
+extern CFxSystem* gScriptFx_abbaa4[32][2]; // 0xabbaa4 (8-byte records, the fx system first) 32 rows, see unit_4756df.cpp
 // 0xabb8f8: the sequence table is ScriptSequenceTaskArray (TheScriptsData.h)
 // 0x46d390
 void CMissionCleanup::Process() {
@@ -1428,7 +1428,7 @@ void CMissionCleanup::Process() {
 void InitScripts() {
     memset(gScriptSpace, 0, 0x41ac8);
     for (int i = 0; i < 0x400; i++)
-        gScriptLocals_ac02d0[i] = 0;
+        gMissionLocals[i] = 0;
     gActiveScripts = 0;
     CRunningScript* prev = 0;
     for (CRunningScript* script = gScripts_b02da0; script < gScripts_b02da0 + 0x60; script++) {
@@ -1659,7 +1659,7 @@ bool IsSkipPressed();                          // 0x4dfea0
 void ResetCommandState();                      // 0x475b50
 // ProcessCommandsNtoN+99 member functions, one per hundred opcodes (data at 0x914bb0)
 typedef char (CRunningScript::*CommandFn_46e)(int command);
-extern CommandFn_46e gCommandHandlers_914bb0[]; // 0x914bb0
+extern CommandFn_46e gCommandHandlers_914bb0[27]; // 0x914bb0 27 handlers: index cmd / 100 (ProcessCommandsNtoN); peek: 27 entries, then a .rdata pointer at +0x6c
 
 // commands 200-299; written lazily: a command not written yet stops at its original case label
 void RemoveKeptCar(CEntity* v); // 0x425690

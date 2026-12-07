@@ -67,7 +67,73 @@ float g_c3399c; // 0xc3399c
 float g_c339a0; // 0xc339a0
 float g_c339a4; // 0xc339a4
 
-extern RadarBlipTextureName gRadarBlipNames_943158[64]; // 0x943158
+// 0x943158: radar blip texture and mask names (64 entries; mask is "" in all of them)
+RadarBlipTextureName gRadarBlipNames_943158[64] = {
+    {"", ""},
+    {"", ""},
+    {"radar_centre", ""},
+    {"arrow", ""},
+    {"radar_north", ""},
+    {"radar_airYard", ""},
+    {"radar_ammugun", ""},
+    {"radar_barbers", ""},
+    {"radar_BIGSMOKE", ""},
+    {"radar_boatyard", ""},
+    {"radar_burgerShot", ""},
+    {"radar_bulldozer", ""},
+    {"radar_CATALINAPINK", ""},
+    {"radar_CESARVIAPANDO", ""},
+    {"radar_chicken", ""},
+    {"radar_CJ", ""},
+    {"radar_CRASH1", ""},
+    {"radar_diner", ""},
+    {"radar_emmetGun", ""},
+    {"radar_enemyAttack", ""},
+    {"radar_fire", ""},
+    {"radar_girlfriend", ""},
+    {"radar_hostpitaL", ""},
+    {"radar_LocoSyndicate", ""},
+    {"radar_MADDOG", ""},
+    {"radar_mafiaCasino", ""},
+    {"radar_MCSTRAP", ""},
+    {"radar_modGarage", ""},
+    {"radar_OGLOC", ""},
+    {"radar_pizza", ""},
+    {"radar_police", ""},
+    {"radar_propertyG", ""},
+    {"radar_propertyR", ""},
+    {"radar_race", ""},
+    {"radar_RYDER", ""},
+    {"radar_saveGame", ""},
+    {"radar_school", ""},
+    {"radar_qmark", ""},
+    {"radar_SWEET", ""},
+    {"radar_tattoo", ""},
+    {"radar_THETRUTH", ""},
+    {"radar_waypoint", ""},
+    {"radar_TorenoRanch", ""},
+    {"radar_triads", ""},
+    {"radar_triadsCasino", ""},
+    {"radar_tshirt", ""},
+    {"radar_WOOZIE", ""},
+    {"radar_ZERO", ""},
+    {"radar_dateDisco", ""},
+    {"radar_dateDrink", ""},
+    {"radar_dateFood", ""},
+    {"radar_truck", ""},
+    {"radar_cash", ""},
+    {"radar_flag", ""},
+    {"radar_gym", ""},
+    {"radar_impound", ""},
+    {"radar_light", ""},
+    {"radar_runway", ""},
+    {"radar_gangB", ""},
+    {"radar_gangP", ""},
+    {"radar_gangY", ""},
+    {"radar_gangN", ""},
+    {"radar_gangG", ""},
+    {"radar_spray", ""},
+};
 extern CSprite2d g_c383b8[64];               // 0xc383b8: radar sprites
 int FindTxdSlot(const char* name);                   // 0x765ea0
 void PushCurrentTxd();                               // 0x765cd0
@@ -1079,7 +1145,7 @@ unsigned char RadarBlipAlpha_5a0580(float distance) {
     return (unsigned char)(int)alpha;
 }
 
-extern char gDbgScriptAreas;                                                           // 0x8a3648
+extern const char gDbgScriptAreas;                                                     // 0x8a3648
 char gRadarHeightMarkersVisible_5a4; // 0xc3397f
 void Func_5a16b0(float param_1, float param_2, float param_3, unsigned int param_4, float param_5); // 0x5a16b0
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,

@@ -811,7 +811,7 @@ void CPed::Func_5fbe10(const char* param_2) {
 // 0x5fbef0 target: ?GetTransformedBonePosition@CPed@@QAEXPAUCVector@@H_N@Z
 // The bone's position into pos (in and out). b: the skin's matrices, updated first (0x400 at +0x474); without b the
 // offset table through the attached matrix while the skin is not updated.
-extern CVector gBoneOffsets_9441e0[];                                       // 0x9441e0 (CVector per bone id)
+extern CVector gBoneOffsets_9441e0[303];                                    // 0x9441e0 (CVector per bone id; 303 entries: peek, the next object starts at 0x945014)
 void* GetAnimHierarchyFromSkinClump(void* clump);                           // 0x761890
 void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
     if (b) {

@@ -419,7 +419,7 @@ void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, floa
                                unsigned life, float scale); // 0x746680
 void IncrementStat_572cd0(unsigned short stat, float v);       // 0x572cd0
 int CGameLogic_IsCoopGameGoingOn();                         // 0x444000 gta-reversed CGameLogic::IsCoopGameGoingOn
-extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908
+extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908 keep extern: class has a vtable (0x8ad82c, CAEExplosionAudioEntity)
 void* gpShadowHeliTex; // 0xcdb2f8 (gta-reversed name)
 
 // the explosion's fx: at pos, or relative to the victim's frame (none when the victim has no rw object)
@@ -2888,7 +2888,7 @@ unsigned char CWeapon::Func_774610(CVehicle* owner, CVector* pos, int target, in
 }
 
 // Draft-level externs for 0x774e80 / 0x775590 (callees and data, names by address).
-extern unsigned char g_bfc4a1; // 0xbfc4a1 current camera index (CCamera::m_cams, stride 0x238)
+extern unsigned char gActiveCam; // 0xbfc4a1 current camera index (CCamera::m_cams, stride 0x238)
 extern unsigned char g_9e0ca0; // 0x9e0ca0
 extern char g_c1021d[];        // 0xc1021d (400-byte stride by gPlayerIndex)
 extern double k_8a2220, k_8a2248, k_8a1d50, k_8a1bd0, k_8be4e8, k_8be4f0, k_8be4f4, k_8adcb0, k_8bc650;
@@ -2907,7 +2907,7 @@ void ClearVehicleTarget(CEntity* target);                                       
 // draft: the camera-aimed shot probe for weapon types 0x22, 0x07, 0x2e, 0x08, 0x33, 0x2a, 0x27, 0x28, 0x34, 0x2d.
 // Ghidra shows the owner argument as a float, but it is used as a pointer and later reused as a float: kept raw here.
 char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 4
-    CCam& cam = gCamera.m_cams[g_bfc4a1];
+    CCam& cam = gCamera.m_cams[gActiveCam];
     short type = (short)cam.m_nMode;
     if (type != 0x22 && type != 7 && type != 0x2e && type != 8 && type != 0x33 &&
         type != 0x2a && type != 0x27 && type != 0x28 && type != 0x34 && type != 0x2d)

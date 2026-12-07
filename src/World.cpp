@@ -679,7 +679,7 @@ void Func_57f140() {
 
 // bit 5 of every vehicle's +0x42a set to on
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
-extern CColPoint gColPoints_c2e588[];                                                                               // 0xc2e588 (32 contact points, ColPoint.h)
+CColPoint gColPoints_c2e588[32]; // 0xc2e588 (32 contact points, ColPoint.h)
 extern unsigned char g_93eb11;                                                                                      // 0x93eb11
 void Func_76b9f0();                                                                                                 // 0x76b9f0
 // 0x57f360

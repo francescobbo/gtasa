@@ -6,7 +6,7 @@
 #include "IKChain.h"
 #include "Timer.h"
 
-extern char g_8a1d6c[4]; // 0x8a1d6c
+extern char g_8a1d6c[4]; // 0x8a1d6c keep extern: the empty string is passed as char* in 6 units (their use sites are outside this wave)
 extern float gTimeStep; // 0xc0fd50 time step
 
 // the first argument is unused

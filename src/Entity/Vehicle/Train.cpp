@@ -88,7 +88,7 @@ float CTrain::GetDooorAngleOpenRatioU32(int a0) {
 
 int FileLoad(const char* name, char* buf, int size, const char* mode); // 0x548830
 extern char gStatNameBuf[356];                                                // 0xbfe9b0
-extern CVector gTrainStations_94b940[6];                               // 0x94b940 (filled from tracks.dat)
+extern CVector gTrainStations_94b940[6] = {{1741.0f, -1954.0f, 15.0f}, {1297.0f, -1898.0f, 3.0f}, {-1945.0f, 128.0f, 29.0f}, {1434.0f, 2632.0f, 13.0f}, {2783.0f, 1758.0f, 12.0f}, {2865.0f, 1281.0f, 12.0f}}; // 0x94b940 (initial values from the exe; filled from tracks.dat)
 // reads a track file ("processed" header optional, node count, then "x y z station" lines) once,
 // then sets every node's distance along the track and the track length
 // 0x705840
@@ -239,7 +239,7 @@ unsigned char CTrainNode::GetLightingFromCollision() {
     return light;
 }
 
-extern void* gCTrainVtbl_8bd524[];          // 0x8bd524
+extern void* gCTrainVtbl_8bd524[];          // 0x8bd524 keep extern: vtable of CTrain (build/classes.tsv); the fix is a real constructor
 extern tHandlingData gHandling_caca24[];       // 0xcaca24 vehicle handling records
 RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 // the train ctor: CVehicle, vehicle type 6, handling, model, colours, physics from the handling and
@@ -630,7 +630,7 @@ unsigned char gTrainDir_cb91b8; // 0xcb91b8
 int gTrainNode_cb91bc; // 0xcb91bc
 int gLastTrainConfig_cb9204; // 0xcb9204
 extern short gWeatherRegion;                      // 0xd0d064
-extern int gTrainModels_94b528[][16];             // 0x94b528 (0-terminated model lists, one per config)
+int gTrainModels_94b528[16][16] = {537, 569, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538, 570, 570, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 537, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 537, 569, 569, 569, 569, 569, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 449, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 538}; // 0x94b528 (0-terminated model lists, one per config; 16 rows: row 16 (0x94b928) is float data)
 CVector* FindPlayerCoors_560ce0(CVector* out, int n); // 0x560ce0
 void WorldRemove(class CEntity* e);                    // 0x57c480
 void RequestModel_408b00(int id, int flags);      // 0x408b00

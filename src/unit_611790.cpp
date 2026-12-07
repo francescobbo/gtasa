@@ -30,7 +30,7 @@ extern char g_c96770;                  // 0xc96770
 extern int g_c96774;                   // 0xc96774
 
 
-extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
+extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654 keep extern: the class has a vtable (0x8b7408) and a constructor
 
 // 0x611790
 CEventCreatePartnerTask::CEventCreatePartnerTask(int type, CPed* partner, bool leader, float dist) {
@@ -160,12 +160,12 @@ extern float g_945650; // 0x945650 keep extern: holds addresses in the original,
 extern float g_945658; // 0x945658 keep extern: holds addresses in the original, so the declared type is wrong
 extern float g_945660; // 0x945660 keep extern: holds addresses in the original, so the declared type is wrong
 extern char gPedGroupAllocator[4]; // 0x94565c (allocator object, see 0x617381)
-extern CPedGroupDefaultTaskAllocator g_94564c[6]; // 0x94564c (6 allocator objects, 4 bytes each; see 0x617381)
+extern CPedGroupDefaultTaskAllocator gDefaultAllocators_94564c[6]; // 0x94564c (6 allocator objects, 4 bytes each; see 0x617381)
 // the group default task allocator type's value (types 0..5): the address of the entry, a float or an allocator
 // 0x612990
 void* Func_612990(int type) {
     switch (type) {
-        case 0: return &g_94564c;
+        case 0: return &gDefaultAllocators_94564c;
         case 1: return &g_945650;
         case 2: return &gPedGroupAllocStandStill_945654;
         case 3: return &g_945658;

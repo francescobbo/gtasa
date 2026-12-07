@@ -43,6 +43,7 @@
 #include "TxdPool.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+CObjectInfo gObjectData[160]; // 0xc41b18
 unsigned short g_93fe24 = 65535; // 0x93fe24
 unsigned short gModel_93ff5c = 65535; // 0x93ff5c
 unsigned short gModel_93ff64 = 65535; // 0x93ff64
@@ -605,9 +606,9 @@ void GetModelId_4cfa50(const char* name, void* id); // 0x4cfa50 (out: a 16-bit m
 unsigned short gModelId_93fe88 = 65535; // 0x93fe88
 unsigned short gModelId_93fe8c = 65535; // 0x93fe8c
 unsigned short gModelId_93fe94 = 65535; // 0x93fe94
-extern short g_93ff44;                               // 0x93ff44
-extern short g_93ff48;                               // 0x93ff48
-extern short g_93ff4c;                               // 0x93ff4c
+extern unsigned short g_93ff44;                      // 0x93ff44
+extern unsigned short g_93ff48;                      // 0x93ff48
+extern unsigned short g_93ff4c;                      // 0x93ff4c
 unsigned short g_93ff68 = 65535; // 0x93ff68
 extern unsigned short g_93ff6c;                      // 0x93ff6c (four ids at 4-byte steps, see Streaming.cpp)
 extern unsigned short gModelId_93ff70;               // 0x93ff70
@@ -988,7 +989,7 @@ void Func_5cfec0() {
 }
 
 bool FileReadLine(FILE* f, char* buf, int size);   // 0x548950
-extern unsigned gCarColours[];                     // 0xbc5bc0: palette, one RGBA dword per colour (r in the low byte)
+extern unsigned gCarColours[128];                  // 0xbc5bc0: palette, one RGBA dword per colour (r in the low byte)
 extern CUpgradeLinks gUpgradeLinks;                // 0xbc5e00
 void AddWheelUpgrade_4d29e0(int cls, short model); // 0x4d29e0
 extern short gWheelUpgradeCount_bc5bb0[4];         // 0xbc5bb0

@@ -639,7 +639,7 @@ bool Func_6755e0(void* veh);                  // 0x6755e0
 int Func_675600(void* ped);                   // 0x675600
 CVector Func_674f20(CVehicle* veh, int door); // 0x674f20 the door's world position
 extern float g_9484cc;                        // 0x9484cc
-extern int g_8ba79c;                          // 0x8ba79c
+extern const int g_8ba79c;                          // 0x8ba79c
 
 // 0x65e5f0
 CTaskComplexEnterCarAsDriverTimed::CTaskComplexEnterCarAsDriverTimed(CVehicle* veh, int time) {

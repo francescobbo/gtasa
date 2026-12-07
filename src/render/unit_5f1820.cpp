@@ -47,6 +47,7 @@
 #include "RwGlobals.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+CPlantSurfProp g_cc4230_5f[57]; // 0xcc4230
 D3DLIGHT9 gLight_c8fc10; // 0xc8fc10
 CustomEnvMapPipeMaterialData gDefaultEnvMat_5f4; // 0xc8fc78
 int gPlugin_943ff8 = -1; // 0x943ff8

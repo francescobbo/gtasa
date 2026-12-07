@@ -9,7 +9,7 @@
 #include "AnimBlendAssoc.h"
 #include "AnimManager.h"
 #include "GangFollowerOffsets.h"
-extern float gGangOffsets_ca6de0[][2];  // 0xca6de0 follower offsets, leader in a vehicle
+extern float gGangOffsets_ca6de0[][2];  // 0xca6de0 follower offsets, leader in a vehicle keep extern: a view into gGangFollowerOffsets (xy[16..31]), count not evidenced
 
 // 0x687420
 CVector CTaskComplexGangFollower::Func_687420() {

@@ -11,6 +11,11 @@
 #include <math.h>
 #include "Vector.h"
 #include "AEAudioUtility.h"
+int gEaxEnvironments[48] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 3}; // 0x91c258
+
+// the GUIDs the channel queries and sets (.rdata 0x8a27fc / 0x8a8b44; the values are the SDK's IID_IKsPropertySet and DSPROPSETID_EAX_SourceProperties)
+extern const GUID gIID_IKsPropertySet = {0x31efac30, 0x515c, 0x11d0, {0xa9, 0xaa, 0x00, 0xaa, 0x00, 0x61, 0xbe, 0x93}}; // 0x8a27fc
+extern const GUID gEaxSourcePropertySet = {0x1b86b823, 0x22df, 0x4eae, {0x8b, 0x3c, 0x12, 0x78, 0x27, 0x42, 0x54, 0xce}}; // 0x8a8b44
 
 // 0x4e1ae0
 CAEAudioChannel::CAEAudioChannel(IDirectSound8* directSound, short channelId, int sampleRate, unsigned short bitsPerSample) {

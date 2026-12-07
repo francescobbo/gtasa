@@ -40,7 +40,7 @@ void RemoveGroup(int i); // 0x617430
 int CGameLogic_IsCoopGameGoingOn();                 // 0x444000
 float GetStatModifier(int stat);   // 0x570260 (a stat as float)
 extern float gTimeStep;            // 0xc0fd50 time step
-extern float g_945b20_626[][8]; // 0x945b20 (8 floats, 0x20 bytes per move type)
+extern float g_945b20_626[][8]; // 0x945b20 (8 floats, 0x20 bytes per move type) keep extern: no row count proven (gap 0x8c to g_945bac is not whole rows)
 extern unsigned char gActiveCam;         // 0xbfc4a1
 CBaseModelInfo* GetAtomicHierarchyId(void* clump); // 0x7671c0 the clump's model info
 int Func_5bc0b0();                             // 0x5bc0b0

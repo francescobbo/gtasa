@@ -48,7 +48,7 @@ void Font_736d90(float a);                                               // (uni
 void Font_736e60(unsigned char edge);                                    // (unit_734240.cpp)
 void Font_736ef0(unsigned char a);                                       // (unit_734240.cpp)
 void PrintString(float x, float y, const char* s);                       // (unit_734240.cpp)
-extern CIm2DVertex gQuadVerts[];                                         // 0xd012a8
+extern CIm2DVertex gQuadVerts[1536];                                     // 0xd012a8 1536 entries (see unit_753ae0.cpp)
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
 // ---- 2D sprites: one RwIm2DVertex quad at 0xd0bac0 (x, y, z, rhw, colour, u, v; 0x1c bytes).

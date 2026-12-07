@@ -20,7 +20,7 @@ char* g_c339d0; // 0xc339d0 memory source
 static int g_c5d114;             // 0xc5d114 memory source: read offset
 int g_c5d118; // 0xc5d118 file handle
 int* g_c5d110; // 0xc5d110 raster pixel write pointer
-extern JSAMPLE g_c5d120[];       // 0xc5d120 decoded scanline (RGB_PIXELSIZE 4)
+JSAMPLE g_c5d120[640 * 4]; // 0xc5d120 decoded scanline (RGB_PIXELSIZE 4; 640 pixels: peek, the next global starts at 0xc5db20 = +0xa00)
 
 int FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(int f, void* buf, int size);         // 0x5488f0

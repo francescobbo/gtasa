@@ -187,7 +187,7 @@ HRESULT CreateMouseDevice(bool exclusive); // 0x77ab60 (platform/unit_77ab10.cpp
 char g_c007a0; // 0xc007a0
 char gField_c007a1; // 0xc007a1
 
-extern char gCurrentDir[128];   // 0xbfedc0: _getcwd + "\\"
+char gCurrentDir[128]; // 0xbfedc0 _getcwd + "\\"
 char gWorkDir[128]; // 0xbfed40 gCurrentDir + subdirectory, chdir'ed to
 void Func_7785f0();             // 0x7785f0 (empty)
 void Func_406c40(int channels); // 0x406c40 (unit_40418d.cpp): file/stream setup
@@ -278,12 +278,12 @@ __declspec(noinline) void Func_548680() {
     strcat(gCurrentDir, "\\");
 }
 
-extern char gRootDir_bfedc0[128]; // 0xbfedc0: the game's start directory
+extern char gCurrentDir[128];   // 0xbfedc0: the game's start directory (the root of SetDir)
 // changes into dir: a leading '\' starts from the root directory, otherwise relative to the current one
 // 0x5486c0
 void SetDir(const char* dir) {
     if (*dir == '\\') {
-        strcpy(gWorkDir, gRootDir_bfedc0);
+        strcpy(gWorkDir, gCurrentDir);
         dir++;
     }
     if (*dir) {
@@ -1986,7 +1986,7 @@ void Func_54e9a0() {
             gCamera.ProcessFade();
         }
     }
-    int a = g_ccef37_517;
+    int a = g_ccef37;
     if (!a)
         return;
     unsigned char c[4];
@@ -3764,8 +3764,8 @@ float gDraft_93fd5c = 2.0f; // 0x93fd5c
 float gDraft_93fd58 = 5.9604645e-8f; // 0x93fd58
 short NumberOfScriptSearchLights; // 0xb02d9c
 extern char g_bd6f3d;            // 0xbd6f3d
-extern unsigned char gDraft_bfc4a1;   // 0xbfc4a1
-extern float gDraft_bfc754[];         // 0xbfc754
+extern unsigned char gActiveCam;   // 0xbfc4a1
+extern float gDraft_bfc754[];         // 0xbfc754 keep extern: a float field of gCamera.m_cams[] (0x238 stride, gCamera 0xbfc448), a definition would overlap gCamera
 extern unsigned char g_bfee48[1024]; // 0xbfee48
 int g_bffbb0; // 0xbffbb0
 extern int g_bffbb8;             // 0xbffbb8
@@ -3778,8 +3778,8 @@ char gDraft_bfff50[128]; // 0xbfff50
 char gDraft_bfffd0[128]; // 0xbfffd0
 short gDraft_c00318; // 0xc00318
 short gDraft_c00338[17]; // 0xc00338
-extern short gDraft_c0035a[];         // 0xc0035a
-extern short gDraft_c0039a[];         // 0xc0039a
+short gDraft_c0035a[26]; // 0xc0035a loop bound 0x1a (cmp edx, 0x1a) in 0x551d90
+short gDraft_c0039a[26]; // 0xc0039a loop bound 0x1a (cmp edx, 0x1a) in 0x551d90
 short gDraft_c004dc; // 0xc004dc
 short g_c004e6; // 0xc004e6
 short g_c004e8; // 0xc004e8
@@ -3787,8 +3787,8 @@ short gDraft_c00514; // 0xc00514
 extern short g_c0051a;           // 0xc0051a
 short gDraft_c00588; // 0xc00588
 short gDraft_c005a8[17]; // 0xc005a8
-extern short gDraft_c005ca[];         // 0xc005ca
-extern short gDraft_c0060a[];         // 0xc0060a
+short gDraft_c005ca[25]; // 0xc005ca 25 entries (the gap to gMapKey_c005fc is 50 bytes); loop bound 0x1a reads index 25 = gMapKey_c005fc (sic)
+short gDraft_c0060a[25]; // 0xc0060a 25 entries (the gap to gMapKey_c0063c is 50 bytes); loop bound 0x1a reads index 25 = gMapKey_c0063c (sic)
 short gDraft_c0074c; // 0xc0074c
 short g_c00756; // 0xc00756
 short g_c00758; // 0xc00758
@@ -4788,7 +4788,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     float nearClip = gRwCamera->nearPlane;
     float farClip = gRwCamera->farPlane;
     float f1 = 0.0f;
-    float camVal = gDraft_bfc754[(unsigned int)gDraft_bfc4a1 * 0x8e];
+    float camVal = gDraft_bfc754[(unsigned int)gActiveCam * 0x8e];
     if (camVal <= 0.0f)
         f1 = -camVal;
     f1 = (farClip - nearClip) * (((float)0.25 * f2 - f2) * f1 + f2);

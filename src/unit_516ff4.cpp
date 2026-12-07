@@ -67,6 +67,7 @@
 #include "World.h"
 #include "PsGlobal.h"
 #include "rw_api.h"
+unsigned char g_ccef37; // 0xccef37
 CEntity* gDraft_DAT_00bfd094[13]; // 0xbfd094
 CVector g_bfc438; // 0xbfc438
 CVector gDraft_DAT_00bfcd80; // 0xbfcd80
@@ -375,7 +376,7 @@ char gHudOn; // 0xc3552a
 extern double g_8a1d10; // 0x8a1d10 kept as a named constant: a literal changes the code here
 extern double g_8a1dd0; // 0x8a1dd0 kept as a named constant: a literal changes the code here
 extern double g_8a1f20; // 0x8a1f20 kept as a named constant: a literal changes the code here
-extern float g_93f564[]; // 0x93f564 (a float table; the swim code reads it at byte offsets 0 and +12 from 0x93f564)
+float g_93f564[12] = {0.0f, 1.0f, 1.0f, -1.0f, -1.0f, -1.0f, 0.6f, 0.6f, 0.6f, 0.6f}; // 0x93f564 12 entries: 0x93f564..0x93f594 is the table (the next object of ours starts at 0x93f594, 48 bytes on); the swim code reads it at byte offsets 0 and +12 from 0x93f564, indexes up to g_bfc510 + 8 (g_bfc510 1..3)
 CEntity* gIgnoredEntity; // 0xc100b0 the entity the line tests skip
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
@@ -398,7 +399,7 @@ int g_bfd4d0; // 0xbfd4d0
 // store from the original (layout not reconstructed), not matched.
 // 0x89aa00 target: ??__EgControls@@YAXXZ
 CControllerConfig gControls;        // 0xbfd4e0
-extern CIdleCam gObj_93f2d0;    // 0x93f2d0
+extern CIdleCam gObj_93f2d0;    // 0x93f2d0 keep extern: the class has a constructor
 char g_bfd138; // 0xbfd138
 int g_93ea18 = -1; // 0x93ea18
 int gD_bfc064; // 0xbfc064
@@ -721,7 +722,7 @@ void CCamera::ProcessFade() {
             m_bFading = 0;
         }
     }
-    g_ccef37_517 = (unsigned char)(int)this->m_fFadeAlpha;
+    g_ccef37 = (unsigned char)(int)this->m_fFadeAlpha;
 }
 
 // 0x517e30
@@ -2041,7 +2042,7 @@ void CCamera::Func_5234b0() {
 }
 
 char g_bfd3c0_5235; // 0xbfd3c0 the table below set up
-extern CCamShakeEntry_94 gCamTable_bfc0c0_5235[];                    // 0xbfc0c0: five CCamShakeEntry_94 entries (see 0x51a240)
+extern CCamShakeEntry_94 gCamTable_bfc0c0_5235[];                    // 0xbfc0c0: five CCamShakeEntry_94 entries (see 0x51a240) keep extern: the next global of ours (0xbfc0fc) is inside the five entries, count not proved
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0 transposed rotation
 static void SetEntry_5235(int i, float c14, int n, float kick) {
     CCamShakeEntry_94* this_ = &gCamTable_bfc0c0_5235[i];
@@ -2122,7 +2123,7 @@ float g_93f448_523 = 0.3f; // 0x93f448
 float g_93f44c_523 = 1.0f; // 0x93f44c
 float g_93f450_523 = 10.0f; // 0x93f450
 float g_bfc0a0; // 0xbfc0a0
-extern unsigned char gActiveCam; // 0xbfc4a1: the camera's active sub-camera (0xbfc448 + 0x59)
+unsigned char gActiveCam; // 0xbfc4a1 the camera's active sub-camera (0xbfc448 + 0x59)
 // 0x523a00
 float CCamera::GetSourceHeightAboveGround_523a00() {
     float groundZ = CalculateGroundHeight(0);
@@ -2324,7 +2325,7 @@ void CCamera::Func_527d90() {
 }
 
 extern char g_bfc061;                                                                         // 0xbfc061: collision check of the fixed camera
-extern float gWaterCol[3];                                                                    // 0xc0f708: water colour (r, g, b)
+float gWaterCol[4]; // 0xc0f708 water colour (r, g, b, a)
 float g_93ee2c_52a = 10.0f; // 0x93ee2c its maximum length
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 // mode 0xf: fixed at +0x160 looking at t, up from +0x16c; under water the screen colour is set
@@ -2557,7 +2558,7 @@ void Func_5166b0(CVector* v, int n); // 0x5166b0 the same on a vector
 void Func_5526e0();                  // 0x5526e0: clear mouse states
 float Max(float a, float b);         // 0x421950 (returns the larger)
 int CGameLogic_IsCoopGameGoingOn();                   // 0x444000
-extern float g_93ebd0_530[];         // 0x93ebd0: two rows of 15 (outdoors, interiors)
+float g_93ebd0_530[30] = {0.6f, 2.0f, 0.15f, 2.0f, 4.0f, 0.8f, 0.1f, 0.5f, 0.8f, 0.1f, 0.1f, 0.02f, 1.0f, 0.7853982f, 1.4835298f, 0.6f, 2.0f, 0.15f, 2.0f, 3.0f, 0.9f, 0.1f, 1.0f, 0.8f, 0.1f, 0.3f, 0.05f, 1.0f, 0.7853982f, 0.7853982f}; // 0x93ebd0 two rows of 15 (outdoors, interiors): tbl = base + inside * 15 (0x2626 region)
 unsigned int g_bfc510; // 0xbfc510 (camera +0xc8)
 float g_bfc514_530; // 0xbfc514
 float g_bfc518_530; // 0xbfc518
@@ -2572,7 +2573,14 @@ int g_bfc4f8; // 0xbfc4f8 (camera +0xb0)
 unsigned char g_bfc073_530; // 0xbfc073
 extern float g_bfc05c;               // 0xbfc05c
 CVector g_bfc0b0_530; // 0xbfc0b0
-extern CVector g_93f36c_530;         // 0x93f36c
+CVector g_93f36c_530 = {0.0f, 0.0f, 10000.0f}; // 0x93f36c
+// 0x93eb48 the four aim records (CCam::Process_AimWeapon reads record iVar10 at 0x93eb48 + i * 0x1c)
+CCamAimRecord gCamAimRecords[4] = {
+    {1.0f, 1.6f, 1.0f, -0.12f, 0.0f, 0.7853982f, 1.553343f},
+    {3.5f, 0.7f, 1.0f, -0.16f, 0.2f, 0.6108653f, 1.2217306f},
+    {6.0f, 0.7f, 1.0f, -0.16f, 0.4f, 0.6108653f, 1.2217306f},
+    {2.5f, 0.7f, 1.0f, -0.12f, 0.15f, 0.7853982f, 0.79412484f},
+};
 int g_93f364; // 0x93f364
 float g_93eb2c_530 = 0.007f; // 0x93eb2c
 float gFlt; // 0xc007c4 (mouse x)
@@ -2953,7 +2961,7 @@ void CCam::Process_FollowPed_SA(CVector* target, float a2, float a3, float a4, b
     if (g_bfc063 && pad->field_10e == 0) {
         float t = (float)(gFlt_c007c8 * 2.5);
         float d = (float)(m_fFOV / 80.0) * (t * g_bfc05c);
-        unsigned char fade = g_ccef37_517;
+        unsigned char fade = g_ccef37;
         if ((g_bfc499 && gCamera.GetFadingDirection() == 1 && fade > 0x2d) || fade > 200) {
             float t2 = -pitchOfs;
             if (m_fVerticalAngle < t2 - 0.05000000074505806)
@@ -3056,7 +3064,7 @@ char g_d162a0_534; // 0xd162a0
 extern int g_93ea18;                                      // 0x93ea18: the last mode run
 extern float g_93f200;                                    // 0x93f200
 char g_94d1bb = 1; // 0x94d1bb
-extern unsigned char g_bfc060;                            // 0xbfc060
+unsigned char g_bfc060; // 0xbfc060
 char g_93f648_534 = 1; // 0x93f648
 float g_93ea24_534 = 0.6f; // 0x93ea24
 float g_93ea28_534 = 0.8f; // 0x93ea28
@@ -3093,7 +3101,7 @@ static CVector* Pos_534(CEntity* e) {
     return m ? &m->pos : (CVector*)&p->m_placement;
 }
 // ---- 0x5321c0 (vehicle follow camera; placeholder names) ----
-extern float g_93ec88_532[][15];   // 0x93ec88: per vehicle kind (0..6) camera tuning rows of 15
+extern float g_93ec88_532[][15];   // 0x93ec88: per vehicle kind (0..6) camera tuning rows of 15 keep extern: the row count is not proved, the rows cover 0x93ec90 (gDraft__DAT_0093ec90)
 float g_bfc508_532; // 0xbfc508
 float g_93eaac_532[5] = {0.08f, 0.08f, 0.15f, 0.08f, 0.08f}; // 0x93eaac by vehicle-type index, zoom 1
 float g_93eac0_532[5] = {0.07f, 0.08f, 0.3f, 0.08f, 0.08f}; // 0x93eac0 zoom 2
@@ -6455,15 +6463,15 @@ char* CControllerConfig::Func_53d620(int action) {
 }
 
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-extern char gControllerButtonLabel_bfe7cc[0x20];                                                  // 0xbfe7cc
+char g_bfe7cc[0x20]; // 0xbfe7cc
 
 // 0x53d6f0
 char* CControllerConfig::Func_53d6f0(int action) {
     int key = field_b78[action][3].key;
     if (!key)
         return 0;
-    InsertNumbers(gText.Get("FEC_JBO"), key, -1, -1, -1, -1, -1, gControllerButtonLabel_bfe7cc);
-    return gControllerButtonLabel_bfe7cc;
+    InsertNumbers(gText.Get("FEC_JBO"), key, -1, -1, -1, -1, -1, g_bfe7cc);
+    return g_bfe7cc;
 }
 
 // 0x53d790
@@ -6821,7 +6829,7 @@ int GxtStrlen(const char* s);                                                   
 void GxtStrncpy(char* dst, const char* src, int n);                                       // 0x6cb690 (n is 16-bit there; 0x53ea30 passes it unextended)
 char gKeyName_bfe80c[0x32]; // 0xbfe80c
 char gKeyName_bfe7ec[0x20]; // 0xbfe7ec
-extern char gKeyName_bfe7cc[0x20];                                                            // 0xbfe7cc
+extern char g_bfe7cc[0x20];                                                            // 0xbfe7cc
 // the key is re-read for each use (an accessor in the original?); reading it once into a local doesn't match
 static inline int GetKey_53e(CControllerConfig* c, int action, int type) { return c->field_b78[action][type].key; }
 // Name of the keyboard key bound to action in slot type (0/1): the character itself, or a GXT "FEC_*" text; 0 if none.
@@ -6924,13 +6932,13 @@ char* CControllerConfig::Func_53e440(int action, int type) {
 void CControllerConfig::Func_53ea30(unsigned short action, char* out, int size) {
     char* s;
     if (g_c33a04_a4b && field_b78[action][3].key) {
-        InsertNumbers(gText.Get("FEC_JBO"), field_b78[action][3].key, -1, -1, -1, -1, -1, gKeyName_bfe7cc);
-        s = gKeyName_bfe7cc;
+        InsertNumbers(gText.Get("FEC_JBO"), field_b78[action][3].key, -1, -1, -1, -1, -1, g_bfe7cc);
+        s = g_bfe7cc;
     } else if (!g_c33a04_a4b && (s = Func_53d620(action)) != 0) {
     } else if ((s = Func_53e440(action, 0)) == 0 && (s = Func_53e440(action, 1)) == 0) {
         if (field_b78[action][3].key) {
-            InsertNumbers(gText.Get("FEC_JBO"), field_b78[action][3].key, -1, -1, -1, -1, -1, gKeyName_bfe7cc);
-            s = gKeyName_bfe7cc;
+            InsertNumbers(gText.Get("FEC_JBO"), field_b78[action][3].key, -1, -1, -1, -1, -1, g_bfe7cc);
+            s = g_bfe7cc;
         } else {
             s = Func_53d620(action);
         }
@@ -8392,7 +8400,7 @@ void CControllerConfig::RemoveBindingConflicts(int action, int key, int slot) {
 
 bool VectorsDiffer(float*, float*); // 0x46fd70
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned char gBranchDraft_bfc4a1;  // 0xbfc4a1
+extern unsigned char gActiveCam;  // 0xbfc4a1
 extern unsigned char gPlayerIndex;  // 0xc100bc
 unsigned int gBranchDraft_bfc7d8; // 0xbfc7d8
 float GetATanOfXY(float, float); // 0x54cbd0
@@ -9568,8 +9576,8 @@ LAB_0051c075:
         local_c = local_c - param_1->m_fHorizontalAngle;
         fVertDelta = 0.0f;
     }
-    if (((((g_bfc499 != '\0') && (gDraft_DAT_00bfd078 == 1)) && (gDraft_DAT_0093ee58 < g_ccef37_517)) ||
-         ((200 < g_ccef37_517 || (iPad = CPad::GetPad(0), (iPad->field_10e & 0x20) != 0)))) &&
+    if (((((g_bfc499 != '\0') && (gDraft_DAT_00bfd078 == 1)) && (gDraft_DAT_0093ee58 < g_ccef37)) ||
+         ((200 < g_ccef37 || (iPad = CPad::GetPad(0), (iPad->field_10e & 0x20) != 0)))) &&
         (fVertDelta = 0.05f,
          gDraft__DAT_0093ee5c - (float)0.05000000074505806 <= param_1->m_fVerticalAngle)) {
         if (gDraft__DAT_0093ee5c <= param_1->m_fVerticalAngle) {
@@ -9809,7 +9817,7 @@ LAB_0051c752:
     gCamera.m_bCamDirectlyBehind = 0; // the original stores one word over both flags
     gCamera.m_bCamDirectlyInFront = 0;
     ((param_1))->GetVectorsReadyForRW();
-    if (((g_bfc499 != '\0') && (gDraft_DAT_00bfd078 == 1)) && (0x80 < g_ccef37_517)) {
+    if (((g_bfc499 != '\0') && (gDraft_DAT_00bfd078 == 1)) && (0x80 < g_ccef37)) {
         fVar11 = (double)__CIatan2();
         fVar3 = (float)fVar11;
         ((CPed*)gCamera.field_958)->m_fCurrentRotation = fVar3;
@@ -10996,7 +11004,7 @@ LAB_0051f616:
     cVar3 = (int)(GetWaterLevel(*pfVar4, this->m_vecSource.y, this->m_vecSource.z, (float*)(&local_58), 1, (CVector*)0));
     if ((cVar3 != '\0') && (param_1->m_vecSource.z < local_58 - (float)0.30000001192092896)) {
         local_8 = gDraft__DAT_00c0f710 * gDraft__DAT_00c0f710 +
-                  gDraft__DAT_00c0f708[0] * gDraft__DAT_00c0f708[0] + gDraft__DAT_00c0f70c * gDraft__DAT_00c0f70c;
+                  gWaterCol[0] * gWaterCol[0] + gDraft__DAT_00c0f70c * gDraft__DAT_00c0f70c;
         fVar10 = (double)__CIsqrt();
         local_8 = (float)fVar10;
         if (local_8 <= g_93ee2c_52a) {
@@ -11148,7 +11156,7 @@ LAB_0051f616:
     cVar2 = (int)(GetWaterLevel(this->m_vecSource.x, this->m_vecSource.y, this->m_vecSource.z, (float*)(&local_8), 1, (CVector*)0));
     if ((cVar2 != '\0') && (param_1->m_vecSource.z < local_8 - (float)0.30000001192092896)) {
         local_8 = gDraft__DAT_00c0f710 * gDraft__DAT_00c0f710 +
-                  gDraft__DAT_00c0f708[0] * gDraft__DAT_00c0f708[0] + gDraft__DAT_00c0f70c * gDraft__DAT_00c0f70c;
+                  gWaterCol[0] * gWaterCol[0] + gDraft__DAT_00c0f70c * gDraft__DAT_00c0f70c;
         fVar6 = (double)__CIsqrt();
         local_8 = (float)fVar6;
         if (local_8 <= g_93ee2c_52a) {
@@ -12841,7 +12849,7 @@ LAB_00524ec9:
     float local_c;
     float local_8;
 
-    gDraft_DAT_00bfc060 = 1;
+    g_bfc060 = 1;
     this->m_fFOV = 70.0f;
     pEnt = this->m_pCamTargetEntity;
     if (pEnt->m_rwObject == 0) {
@@ -14206,7 +14214,7 @@ LAB_00525971:
     return;
 }
 
-extern CCamSettings gCamSettings_bfd238[]; // 0xbfd238 (the first record; 0x527df0 indexes downwards)
+extern CCamSettings gCamSettings_bfd238[]; // 0xbfd238 (the first record; 0x527df0 indexes downwards) keep extern: the records are indexed below the first one, no upper bound proved
 
 // 0x527df0
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::Process_DW_HeliChaseCam(int) {

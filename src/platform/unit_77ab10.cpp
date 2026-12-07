@@ -293,10 +293,10 @@ char* FindGameCdDrive() {
 
 // Bit test: is any bit of the table entry at 0x94db2c[idx] set in the ushort at +4 of the object.
 // Names unknown; the table (0x94db2c) is a placeholder and p points at the object (a short flag word at +4).
-extern unsigned int g_94db2c[]; // 0x94db2c
+unsigned gPadMask_94db2c[14] = {4096, 8192, 16384, 32768, 16, 32, 256, 512, 1, 2, 4, 8, 64, 128}; // 0x94db2c
 // 0x77b300
 bool Func_77b300(unsigned short* p, int idx) {
-    if (g_94db2c[idx] & p[2])
+    if (gPadMask_94db2c[idx] & p[2])
         return true;
     return false;
 }
@@ -373,12 +373,18 @@ int Func_77b340() {
     return 1;
 }
 
-extern const GUID gClsid_8bee9c; // 0x8bee9c: CLSID_FilterGraph (from the error text)
-extern const GUID gIid_8d2f2c;   // 0x8d2f2c: IID_IGraphBuilder
-extern const GUID gIid_8be78c;   // 0x8be78c: IID_IMediaControl
-extern const GUID gIid_8be7ac;   // 0x8be7ac: IID_IMediaEventEx
-extern const GUID gIid_8d2ffc;   // 0x8d2ffc: IID_IMediaSeeking (bytes 36b73880-c2c8-11cf-8b46-00805f6cef60)
-extern const GUID gIid_8be7dc;   // 0x8be7dc: IID_IVideoWindow
+// 0x8bee9c: CLSID_FilterGraph (from the error text)
+extern const GUID gClsid_8bee9c = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+// 0x8d2f2c: IID_IGraphBuilder
+extern const GUID gIid_8d2f2c = {0x56a868a9, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+// 0x8be78c: IID_IMediaControl
+extern const GUID gIid_8be78c = {0x56a868b1, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+// 0x8be7ac: IID_IMediaEventEx
+extern const GUID gIid_8be7ac = {0x56a868c0, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
+// 0x8d2ffc: IID_IMediaSeeking (bytes 36b73880-c2c8-11cf-8b46-00805f6cef60)
+extern const GUID gIid_8d2ffc = {0x36b73880, 0xc2c8, 0x11cf, {0x8b, 0x46, 0x00, 0x80, 0x5f, 0x6c, 0xef, 0x60}};
+// 0x8be7dc: IID_IVideoWindow
+extern const GUID gIid_8be7dc = {0x56a868b4, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
 int Func_77a820();               // 0x77a820
 
 // Plays a movie full-window as a child of the game window: builds the DirectShow graph, puts it

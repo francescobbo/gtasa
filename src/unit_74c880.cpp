@@ -46,6 +46,7 @@
 #include "QueuedMarker.h"
 #include "C3dMarker.h"
 #include "rw_api.h"
+CQueuedQuad gQueuedQuads_cea020[32]; // 0xcea020
 extern float gFlt_8a1d44_752; // 0x8a1d44 kept as a named constant: a literal changes the code here
 CSkidmark gSkidmarks[32]; // 0xce6890
 CBulletTrace gBulletTraces[16]; // 0xce9510
@@ -65,7 +66,7 @@ void PushCurrentTxd();                                   // 0x765cd0
 void SetCurrentTxd(int slot);                            // 0x766020
 void PopCurrentTxd();                                    // 0x765ce0
 void* gSkidTexture_ce6888; // 0xce6888
-extern short gSkidIndices_ce67c8[];                      // 0xce67c8 (to 0xce6888)
+short gSkidIndices_ce67c8[96]; // 0xce67c8 (to 0xce6888): 16 quads of 6 indices (loop at line 81); gap to 0xce6888 = 0xc0 bytes = 96 shorts
 
 // skidmark texture, no skids, the strip index list
 // 0x74c880
@@ -410,8 +411,8 @@ extern char g_ce94eb;                    // 0xce94eb
 extern int gScreenH;                     // 0xca3db4
 extern float gTimeScale;                 // 0xc0fd58
 extern unsigned char gActiveCam;         // 0xbfc4a1
-extern char gCamField_bfc66c[];          // 0xbfc66c (+ cam * 0x238)
-extern char gCamField_bfc67c[];          // 0xbfc67c (+ cam * 0x238)
+extern char gCamField_bfc66c[];          // 0xbfc66c (+ cam * 0x238) keep extern: no uses in our code, so no count
+extern char gCamField_bfc67c[];          // 0xbfc67c (+ cam * 0x238) keep extern: no uses in our code, so no count
 extern char gStatNameBuf[356];                  // 0xbfe9b0
 void FontSetScale(float a, float b);                         // 0x736c00 (font scale)
 void Font_736e90(unsigned char a, unsigned char b);          // 0x736e90
@@ -2087,7 +2088,7 @@ void PlaceMarkerSet(int id, unsigned short type, CVector* pos, float size, unsig
 unsigned char g_94d3db_753 = 255; // 0x94d3db marker cone alpha
 // a marker cone (type 5, or 6 without e) at pos unless within 1.6 of the camera; the alpha is the global
 // 0x94d3db and rot is unused
-extern unsigned char gActiveCam_753;                                                                          // 0xbfc4a1
+extern unsigned char gActiveCam;                                                                          // 0xbfc4a1
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha); // 0x74fb10
 // a random part of a shot from -> to as a bullet line (none from the player, nearly standing, in an
 // aiming / first person camera)
@@ -2095,7 +2096,7 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
 void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter) {
     if (shooter == FindPlayerPed(-1) ||
         (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false) == shooter)) {
-        short mode = gCamera.m_cams[gActiveCam_753].GetMode();
+        short mode = gCamera.m_cams[gActiveCam].GetMode();
         if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a || mode == 0x27 ||
             mode == 0x28 || mode == 0x34 || mode == 0x2d) {
             CPhysical* e = (CPhysical*)(FindPlayerVehicle(-1, false) ? (CEntity*)FindPlayerVehicle(-1, false) : (CEntity*)FindPlayerPed(-1));
@@ -2172,7 +2173,9 @@ CMirrorZone* Func_7603b0(CVector p);                     // 0x7603b0 the mirror 
 extern char g_bfcdb8;                                    // 0xbfcdb8
 extern char gCamMat[72];                            // 0xbfce94
 extern char gCamMatrix2[192];                               // 0xbfcedc
-extern CVector gMirrorQuads_94d430[2][4];                // 0x94d430
+CVector gMirrorQuads_94d430[2][4] = {
+    {{-1333.453f, -221.898f, 1079.141f}, {-1333.453f, -189.898f, 1079.141f}, {-1333.453f, -189.898f, 1067.141f}, {-1333.453f, -221.898f, 1067.141f}},
+    {{-1477.845f, -189.969f, 1079.141f}, {-1477.845f, -221.969f, 1079.141f}, {-1477.845f, -221.969f, 1067.141f}, {-1477.845f, -189.969f, 1067.141f}}}; // 0x94d430
 char gMirrorMatrix_ce9506; // 0xce9506
 extern int gMirrorFlags;                                 // 0xce9400
 float gMirrorDist_ce9404; // 0xce9404

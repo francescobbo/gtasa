@@ -158,7 +158,7 @@ __declspec(noinline) static void ToggleEdge_758860(short* edges, unsigned short*
 }
 
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20
-extern CVector gDir;                                                // 0x94d4c8 (shadow light direction, 0x759800)
+CVector gDir = {1.0f, 1.0f, -2.0f};                                 // 0x94d4c8 (shadow light direction, 0x759800)
 short* gShadowEdges_d0bba8; // 0xd0bba8
 CVector* gShadowLocal_d0bbac; // 0xd0bbac
 CVector* gShadowWorld_d0bbb0; // 0xd0bbb0
@@ -873,8 +873,8 @@ void Func_75bf50() {
 
 extern float gTimeStep;            // 0xc0fd50
 // constants and globals read by the three functions below (0x75bf90, 0x75c770, 0x75ce50), by address
-extern unsigned char g_bfc4a1;                                 // 0xbfc4a1 (index byte)
-extern float g_bfc74c[];                                       // 0xbfc74c (stride 0x8e floats)
+extern unsigned char gActiveCam;                                 // 0xbfc4a1 (index byte)
+extern float g_bfc74c[3 * 0x8e];                               // 0xbfc74c (stride 0x8e floats)
 CVector gCamFront_bfcdcc; // 0xbfcdcc (camera front: x, y read here)
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
@@ -917,7 +917,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         this->m_fDoomVerticalRotation = a;
         this->m_fDoomHorizontalRotation = Func_854480() * 0.15000000596046448 + 0.0;
     } else {
-        unsigned idx = g_bfc4a1;
+        unsigned idx = gActiveCam;
         float* fb = &g_bfc74c[idx * 0x8e];
         float fpi = 3.1415927410125732;
         if (gCamera.m_cams[idx].m_nMode == 0x12) {
@@ -1199,11 +1199,11 @@ float gSandIn_94d20c = 0.05f; // 0x94d20c
 float gSandOut_94d210 = 0.5f; // 0x94d210
 unsigned gLastMinute_94d7f0 = 0xffffffff; // 0x94d7f0
 int gHeat_c0f740; // 0xc0f740
-extern float gWindSpeeds_c0fc60[][3];              // 0xc0fc60
+extern float gWindSpeeds_c0fc60[][3];              // 0xc0fc60 keep extern: 16 rows by the index mask 15 (TimeCycle.cpp:335), but row 15 is cut by gOldWeather_c0fd18 at 0xc0fd18 (184 bytes), so [16][3] would overlap it
 unsigned g_d0d0f4; // 0xd0d0f4 (static guards)
 CVector gStaticA_d0d0e8; // 0xd0d0e8
 CVector gStaticB_d0d0dc; // 0xd0d0dc
-extern CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
+extern CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8 keep extern: class has a constructor (0x511160) and a vtable
 void SetWeatherRegion_75cc60(CVector* p);             // 0x75cc60
 signed char* Func_75cb80();                           // 0x75cb80 the weather cycle of the current region
 void Func_75ce50();                                   // 0x75ce50
@@ -2099,11 +2099,11 @@ void Func_75fe80() {
 // Cull zones: a parallelogram (corner, two edge vectors * 2 as shorts), z range and flags.
 // Plain zones (0x12) at 0xd0dc08 (count 0xd13780), tunnel / mirror-attribute zones (0x12) at 0xd0d938
 // (count 0xd13778), mirror zones (0x18) at 0xd0d278 (count 0xd1377c). Fields by offset.
-extern CCullZone gCullZones_d0dc08[];     // 0xd0dc08
+CCullZone gCullZones_d0dc08[1300]; // 0xd0dc08 1300 entries: gap to next global 0xd13770 = 23400 = 1300 * 0x12
 extern int gNumCullZones;                     // 0xd13780
-extern CCullZone gAttribZones_d0d938[];   // 0xd0d938
+CCullZone gAttribZones_d0d938[40]; // 0xd0d938 40 entries: gap to 0xd0dc08 = 720 = 40 * 0x12
 int gNumAttribZones_d13778; // 0xd13778
-extern CCullZoneReflection gMirrorZones_d0d278[]; // 0xd0d278
+CCullZoneReflection gMirrorZones_d0d278[72]; // 0xd0d278 72 entries: gap to 0xd0d938 = 1728 = 72 * 0x18
 int gNumMirrorZones_d1377c; // 0xd1377c
 // 0x75ff20 target: ?Func_75ff20@CCullZone@@QAEXPAUCVector@@0@Z
 void CCullZone::Func_75ff20(CVector* lo, CVector* hi) {

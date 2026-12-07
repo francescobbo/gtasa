@@ -40,8 +40,8 @@ extern int gScreenH; // 0xca3db4
 // units.txt row 0x4724f0-0x4747b0 (exe bring-up). Placeholder names; fields by offset.
 
 // script brains (0xb08648, 0x14 per brain: model / streamed script index +0, type +2, ...)
-extern char gStreamedScriptLoaded[][0x14];    // 0x9dc9e8: streaming info of the script models
-extern CPlayerInfo gPlayers[2];               // 0xc100d0
+extern char gStreamedScriptLoaded[82][0x14];  // 0x9dc9e8: streaming info of the script models (82 scripts)
+extern CPlayerInfo gPlayerInfos[2];               // 0xc100d0
 extern unsigned char gPlayerIndex;            // 0xc100bc
 CVector* FindPlayerCoors_560f20(int player);  // 0x560f20
 void RequestModel_408b00(int id, int flags);  // 0x408b00
@@ -115,7 +115,7 @@ void CBrains::StartOrRequestNewStreamedScriptBrainWithThisName(const char* name,
 
 // 0x472670
 void ProcessWaitingForScriptBrain() {
-    if (!gPlayers[gPlayerIndex].m_ped)
+    if (!gPlayerInfos[gPlayerIndex].m_ped)
         return;
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     CWaitingForBrain* w = gWaitingEntities;
@@ -956,7 +956,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x70d: // rebuild player (player): clump from its clothes description
             CollectParameters(1);
-            Func_5bc1d0(gPlayers[gScriptParams[0].iParam].m_ped, 0);
+            Func_5bc1d0(gPlayerInfos[gScriptParams[0].iParam].m_ped, 0);
             Func_462c70();
             return 0;
         case 0x767:

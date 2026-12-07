@@ -25,4 +25,4 @@ public:
     float* Func_66a4b0(int a0, float* p1, float* p2); // 0x66a4b0 (*p1 = field_20[a0], *p2 = field_30[a0])
 };
 typedef char CVehicleAnimGroup_size_check[sizeof(CVehicleAnimGroup) == 0x94 || sizeof(void*) != 4 ? 1 : -1]; // imul 0x94 at 0xcb9468
-extern CVehicleAnimGroup gVehicleAnimGroups[];                                                               // 0xcb9468 (index: handling +0xde)
+extern CVehicleAnimGroup gVehicleAnimGroups[30];                                                             // 0xcb9468 30 entries: the gap to g_cba5c0 (0xcba5c0) is 30 * 0x94 (index: handling +0xde) keep extern: the class has a constructor, its initializer is not written yet

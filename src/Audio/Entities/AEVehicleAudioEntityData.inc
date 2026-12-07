@@ -15,7 +15,7 @@ float gHelicopterRevCurve[10] = {0.0f, 0.0f, 0.15000000596046448f, 0.0f, 0.37999
 float gHelicopterPitchCurve[10] = {0.0f, 0.0f, 0.15000000596046448f, 0.0f, 0.3799999952316284f, 0.6000000238418579f, 0.6299999952316284f, 1.0f, 1.000100016593933f, 1.0f}; // 0x93c184
 float gTrainCarriageSpeedFactors[5] = {1.0800000429153442f, 0.9599999785423279f, 1.0399999618530273f, 0.9200000166893005f, 1.0f}; // 0x93c2c0
 tBicycleOneShotSound gBicycleOneShotSounds[4] = {{5, 38}, {7, 25}, {8, 25}, {9, 50}}; // 0x93c57c
-tVehicleAudioSettings gVehicleAudioSettings[231] = {
+extern const tVehicleAudioSettings gVehicleAudioSettings[231] = { // 0x8ab410 (.rdata: const)
     {0, 0, 99, 98, 0, 0, 0.7799999713897705f, 1.0f, 7, {0, 0, 0}, 1.0f, 2, 0, 8, 0, 0, {0, 0, 0}, 0.0f},
     {0, 0, 8, 7, 0, 0, 0.699999988079071f, 1.0f, 2, {0, 0, 0}, 1.1892070770263672f, 2, 0, 5, 0, 1, {0, 0, 0}, 0.0f},
     {0, 0, 38, 37, 1, 0, 0.8999999761581421f, 1.0f, 2, {0, 0, 0}, 1.0594631433486938f, 2, 0, 7, 0, 2, {0, 0, 0}, 0.0f},

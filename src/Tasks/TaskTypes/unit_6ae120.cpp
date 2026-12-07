@@ -620,7 +620,7 @@ CTaskComplexPartner::~CTaskComplexPartner() {
 }
 
 unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
-extern int g_8bae54_6b0;      // 0x8bae54 (100000)
+extern int g_8bae54_6b0;      // 0x8bae54 (100000) keep extern: a definition here folds the constant into 0x6b0050 (score 17.9 -> 15.9)
 static inline void* StandStill_6b0() {
     return new CTaskSimpleStandStill(50, 0, 0, 8.0f);
 }
@@ -1155,7 +1155,7 @@ void CTaskComplexPartner::Func_6ae660(unsigned char p0) {
         m_firstToTargetFlag = p0;
 }
 
-extern void* gDraftVtable_8bbab4[]; // 0x8bbab4
+extern void* gDraftVtable_8bbab4[]; // 0x8bbab4 keep extern: vtable of CTaskComplexPartnerShove (build/classes.tsv); the fix is a real constructor
 
 // 0x6b1a30 target: ??_GCTaskComplexPartnerShove@@UAEPAXI@Z
 

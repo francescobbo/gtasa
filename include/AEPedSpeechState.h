@@ -6,22 +6,22 @@
 class CPed;
 
 extern short gGenBanks_91f908[212];                  // 0x91f908
-extern unsigned char gGenSfx_91fab0[][0xd1][2];   // 0x91fab0
+extern unsigned char gGenSfx_91fab0[0x67][0xd1][2]; // 0x91fab0 103 rows: phrase > 0x67 guard in GetSpeechSfx (count = guard, gap to gVoicesEmg 43056 bytes = 103 rows)
 extern char gVoicesEmg_92a2e0[46][0x14];            // 0x92a2e0
 extern short gEmgBanks_92a678[76];                  // 0x92a678
-extern short gEmgSfx_92a710[][0x2e][2];           // 0x92a710
+extern short gEmgSfx_92a710[0x22][0x2e][2];       // 0x92a710 34 rows: gap to gVoicesPlayer exact (6256 = 34 * 184); guard phrase > 0x22
 extern char gVoicesPlayer_92bf80[20][0x14];         // 0x92bf80
 extern short gPlayerBanks_92c110[20];               // 0x92c110
-extern short gPlayerSfx_92c138[][0x14][2];        // 0x92c138
+extern short gPlayerSfx_92c138[0x6f][0x14][2];    // 0x92c138 111 rows: guard phrase > 0x6f; gap to gVoicesGang exact (8880 = 111 * 80)
 extern char gVoicesGang_92e3e8[52][0x14];           // 0x92e3e8
 extern short gGangBanks_92e7f8[52];                 // 0x92e7f8
-extern short gGangSfx_92e860[][0x34][2];          // 0x92e860
+extern short gGangSfx_92e860[0x70][0x34][2];      // 0x92e860 112 rows: guard phrase > 0x70; gap to gVoicesGfd exact (23296 = 112 * 208)
 extern char gVoicesGfd_934360[18][0x14];            // 0x934360
-extern short gGfdSfx_9344c8[][0x12][2];           // 0x9344c8
+extern short gGfdSfx_9344c8[0x78][0x12][2];       // 0x9344c8 120 rows: guard phrase > 0x78; gap to gSpecialBanks exact (8640 = 120 * 72)
 extern short gSpecialBanks_936688[4];              // 0x936688
-extern short gSpecialSfx_936690[][3][2];          // 0x936690
+extern short gSpecialSfx_936690[22][3][2];        // 0x936690 22 rows: gap to gSpeechModelNames exact (264 = 22 * 12)
 extern char gSpeechModelNames_936798[0x2d][0x14]; // 0x936798
-extern unsigned short gSpeechRows_936c38[][8];    // 0x936c38
+extern unsigned short gSpeechRows_936c38[360][8]; // 0x936c38 360 rows: gap to gSpeech_9382b8 exact (5760 = 360 * 16)
 extern float gSpeech_9382b8;                      // 0x9382b8
 extern float gSpeech_9382bc;                      // 0x9382bc
 extern float gSpeech_9382c0;                      // 0x9382c0

@@ -67,9 +67,9 @@ void CAutomobile::SetupModelNodes() {
 }
 
 // --- 0x6ce1a0: hydraulics ---
-extern float gHydraulics_6ce[][10];   // 0xcb9230 per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
-                                      // lowered) then four pump values
-extern CHydraulicsSlot gHydraulicsCol_6ce[]; // 0xcb9364
+float gHydraulics_6ce[4][10]; // 0xcb9230 4 rows: GetSpecialColModel loop i < 4 (slot index 0..3); per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
+                                      // lowered) then four pump values keep extern: rows overlap gSpecialColVals_cb9238 (+8 bytes, Vehicle.cpp)
+extern CHydraulicsSlot gHydraulicsCol_6ce[]; // 0xcb9364 keep extern: the loop at 0x70a9a0 walks 4 records of 0x30 from 0xcb9338 (col at +0x2c), a different record frame; overlaps gPedBaseOffsets_cb9340
 extern float gTimeStep; // 0xc0fd50
 float g_94a4a8 = 0.025f; // 0x94a4a8
 float g_94a4ac = 0.05f; // 0x94a4ac
@@ -310,8 +310,6 @@ void CAutomobile::HydraulicControl() {
 // Ghidra does not recover ECX for the thiscall callees here; they are declared by address and not yet matched.
 short g_94a404 = 2500; // 0x94a404 (per-frame steer cap, as short)
 extern float g_94b3a4;               // 0x94b3a4
-extern float g_8a4168;               // 0x8a4168
-extern float g_8bc480;               // 0x8bc480
 extern float g_94b3ec;               // 0x94b3ec
 short __fastcall GetCarGunUpDown(void* pad, int);                // 0x5505d0 CPad member
 short _ftol2_sse();                                         // 0x853e30 (pad value; ECX not recovered)
@@ -402,7 +400,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     CMatrix* mat = (CMatrix*)matBuf;
     float base[3] = {0.0f, 0.0f, 0.0f};
     if (model == 0x1e6 && this->m_aCarNodes[20] != 0) {
-        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_8a4168);
+        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * 0.00019999999494757503);
         RwFrame* m = this->m_aCarNodes[20];
         base[0] = m->modelling.pos.x;
         base[1] = m->modelling.pos.y;
@@ -423,7 +421,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         if (model == 0x212 && this->m_aCarNodes[20] != 0)
             mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)this->m_wMiscComponentAngle * 2.0f);
     } else {
-        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_8bc480);
+        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * -0.00009999999747378752);
         RwFrame* m = this->m_aCarNodes[20];
         base[0] = m->modelling.pos.x;
         base[1] = m->modelling.pos.y;

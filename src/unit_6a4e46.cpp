@@ -5,10 +5,10 @@
 #include "DraftArg.h"
 #include "ControllerCameraDrafts.h"
 
-extern const float g_948de8 = 1.5f; // 0x948de8
-extern const float g_948dec = 4.0f; // 0x948dec
-extern const float g_948df0 = 0.375f; // 0x948df0
-extern const float g_948df4 = 0.5f; // 0x948df4
+const float g_948de8 = 1.5f; // 0x948de8
+const float g_948dec = 4.0f; // 0x948dec
+const float g_948df0 = 0.375f; // 0x948df0
+const float g_948df4 = 0.5f; // 0x948df4
 
 char IsLineOfSightClear(float* a, float* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 

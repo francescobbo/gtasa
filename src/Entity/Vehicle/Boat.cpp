@@ -102,7 +102,7 @@ static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_mat
 
 // Draft (haiku workflow): not matched yet.
 char gCheat_9e0c73; // 0x9e0c73
-extern unsigned int gD_00c0fd74;                              // 0x00c0fd74
+extern unsigned int gTimeMs;                              // 0x00c0fd74
 float gD_00ca88a8; // 0xca88a8
 float gD_00ca88ac; // 0xca88ac
 float gD_00ca88b0; // 0xca88b0
@@ -147,7 +147,7 @@ void CBoat::Render()
     void* im3dOk;
     unsigned char local_44[64];
 
-    param_1->m_nTimeTillWeNeedThisCar = gD_00c0fd74 + 3000;
+    param_1->m_nTimeTillWeNeedThisCar = gTimeMs + 3000;
     if (gCheat_9e0c73 == '\0') {
         ((CVehicle*)this)->CVehicle::Render();
     }

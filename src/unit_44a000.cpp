@@ -92,7 +92,7 @@ extern int gScreenH; // 0xca3db4
 // (0x44a0c0..0x44bb60), then path nodes (0x451250..0x458de0); likely two or more objects, no boundary found between them.
 // 0x44ac20: is the door state of garage i zero?
 // Note: `return f == 0;` does NOT match (MSVC emits xor/cmp reg); if/return does.
-extern int g_9e64f8[]; // 0x9e64f8
+extern int g_9e64f8[]; // 0x9e64f8 keep extern: no element count shown (the index g_9e6518 has no bound in the code)
 extern CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc (defined below); also read as dwords
 char g_9e3a74; // 0x9e3a74
 char g_9e6a6f; // 0x9e6a6f
@@ -100,8 +100,8 @@ float gPathExtraPos_9ef5b0[3]; // 0x9ef5b0
 
 
 
-extern unsigned int g_9e3aac_44a;    // 0x9e3aac
-extern unsigned int g_9e3ab0_44a;    // 0x9e3ab0
+extern unsigned int gGarageMsgEnd;    // 0x9e3aac
+extern unsigned int gGarageMsgStart;    // 0x9e3ab0
 char g_9e3a98_44a; // 0x9e3a98
 char gNoBombCharge; // 0x9e3a77
 extern int g_9e3a94_44a;             // 0x9e3a94
@@ -115,8 +115,8 @@ short g_9e267a[20][0x80]; // 0x9e267a 20 rows of 0x100 bytes; 4 shorts per row a
 // 0x44a000
 void Func_44a000() {
     gNumGarages_9e3ab4 = 0;
-    g_9e3aac_44a = 0;
-    g_9e3ab0_44a = 0;
+    gGarageMsgEnd = 0;
+    gGarageMsgStart = 0;
     g_9e3a98_44a = 0;
     gNoBombCharge = 0;
     g_9e3a94_44a = 0;
@@ -247,8 +247,8 @@ bool CGarage::RightModTypeForThisGarage(CVehicle* v) {
 }
 
 char gMsg[8]; // 0x9e3aa4
-extern unsigned gMsgStart_44a6;                                                                             // 0x9e3ab0
-extern unsigned gMsgEnd_44a6;                                                                               // 0x9e3aac
+extern unsigned gGarageMsgStart;                                                                             // 0x9e3ab0
+extern unsigned gGarageMsgEnd;                                                                               // 0x9e3aac
 int gMsgNum1; // 0x9e3aa0
 int gMsgNum2; // 0x9e3a9c
 extern CText gText;                                                                                  // 0x949960
@@ -266,7 +266,7 @@ void PrintString(float x, float y, const char* s);                              
 // draws the current garage message (with up to two numbers) while it is due, else clears it
 // 0x44a660
 void PrintGarageMessages() {
-    if (gTimeMs < gMsgStart_44a6 || gTimeMs >= gMsgEnd_44a6) {
+    if (gTimeMs < gGarageMsgStart || gTimeMs >= gGarageMsgEnd) {
         gMsg[0] = 0;
         return;
     }
@@ -348,8 +348,8 @@ void TiltDoor_44a8e0(CPlaceable* door, float f) {
 }
 
 extern char gMsg[8];        // 0x9e3aa4 key
-extern unsigned gGarageMsgStart_9e3ab0; // 0x9e3ab0
-extern unsigned gGarageMsgEnd_9e3aac;   // 0x9e3aac
+extern unsigned gGarageMsgStart; // 0x9e3ab0
+extern unsigned gGarageMsgEnd;   // 0x9e3aac
 extern int gMsgNum1;                    // 0x9e3aa0
 extern int gMsgNum2;                    // 0x9e3a9c
 // shows a garage message for time ms; the same message while it shows only keeps showing (restarted 500 ms
@@ -359,19 +359,19 @@ void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, 
     bool same = strcmp(key, gMsg) == 0;
     unsigned now = gTimeMs;
     unsigned end;
-    if (same && now >= gGarageMsgStart_9e3ab0 && now <= gGarageMsgEnd_9e3aac) {
-        if (now - gGarageMsgStart_9e3ab0 <= 500)
+    if (same && now >= gGarageMsgStart && now <= gGarageMsgEnd) {
+        if (now - gGarageMsgStart <= 500)
             return;
-        gGarageMsgStart_9e3ab0 = now - 500;
-        end = gGarageMsgStart_9e3ab0 + time;
+        gGarageMsgStart = now - 500;
+        end = gGarageMsgStart + time;
     } else {
         strcpy(gMsg, key);
-        gGarageMsgStart_9e3ab0 = now;
-        end = time + gGarageMsgStart_9e3ab0;
+        gGarageMsgStart = now;
+        end = time + gGarageMsgStart;
     }
     gMsgNum2 = num2;
     gMsgNum1 = num1;
-    gGarageMsgEnd_9e3aac = end;
+    gGarageMsgEnd = end;
 }
 
 // 0x44ab80
@@ -1335,7 +1335,7 @@ void CGarage::FindDoorsWithGarage(CObject** door1, CObject** door2) {
     }
 }
 
-extern CStoredCar gStoredCars[][4]; // 0x9e2668 (4 records of 0x40 per garage type)
+CStoredCar gStoredCars[20][4]; // 0x9e2668 (4 records of 0x40 per garage type; 20 types: StoredCarsIndex_44b9c0 returns 0..19)
 // the number of cars stored for a garage type
 // 0x44d460
 int Func_44d460(char type) {
@@ -1505,9 +1505,9 @@ extern char gNoResprayCharge_9e3a76;                                            
 extern char g_9e3a75;                                                               // 0x9e3a75
 extern int gLastResprayGarage;                                                      // 0x9e3a6c
 extern unsigned char gPlayerIndex;                                            // 0xc100bc
-extern int gPlayerMoney[];                                                          // 0xc10188 (player info stride 0x190)
+extern int gPlayerMoney[200];                                                       // 0xc10188 (player info stride 0x190; 2 x 100 ints)
 char gModel16cLoadState_95e520; // 0x95e520 (streaming info of model 0x16c, load state)
-extern unsigned gCarColours[];                                                      // 0xbc5bc0 (RGBA)
+extern unsigned gCarColours[128];                                                   // 0xbc5bc0 (RGBA)
 extern CFxSystem* gFxSmoke;                                                         // 0xb12600
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                             // 0x560ce0
 void IncrementStat_572cd0(unsigned short stat, float v);                                   // 0x572cd0
@@ -2774,7 +2774,7 @@ bool CPathFind::ArePathsLoaded(float minX, float maxX, float minY, float maxY) {
 
 extern CPathNode* gPathNodes[64];            // 0x9e7294
 extern CAutoPilotNodeAddress* gPathLinks[64];          // 0x9e74d4
-extern unsigned short* gPathCarLinks[]; // 0x9e7834
+extern unsigned short* gPathCarLinks[64]; // 0x9e7834
 
 static bool HasTrafficLightOnPathLink_450(unsigned from, unsigned to) {
     unsigned area = from & 0xffff;
@@ -2919,7 +2919,7 @@ void CPathFind::TrimRouteStart(CVector position, CAutoPilotNodeAddress* route, s
 char gPathAreaPriority_9e69e8[8][8]; // 0x9e69e8
 extern char g_9e6a6f;                                         // 0x9e6a6f: extra position pending
 extern unsigned gPrevTimeInMs; // 0xc0fd6c
-extern unsigned gTimeInMs_454; // 0xc0fd74
+extern unsigned gTimeMs; // 0xc0fd74
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                         // 0x560ce0
 void RequestModel_408b00(int id, int flags);                                       // 0x408b00
 void RemoveModel_408cd0(int id);                                                       // 0x408cd0
@@ -3320,7 +3320,7 @@ void CPathFind::UnloadAll() {
 
 // 0x454630
 void CPathFind::UpdateStreaming(char force) {
-    if (!force && !g_9e6a6f && !((gPrevTimeInMs ^ gTimeInMs_454) & ~0x1ffu))
+    if (!force && !g_9e6a6f && !((gPrevTimeInMs ^ gTimeMs) & ~0x1ffu))
         return;
     memset(gPathAreaRequested_9e6a28, 0, 0x40);
     memset(gPathAreaPriority_9e69e8, 0, 0x40);
@@ -4376,8 +4376,8 @@ void Func_44b770(CAutomobile* param_1) {
     return;
 }
 
-extern unsigned int gLayoutDraft_9e3aac;    // 0x9e3aac
-extern unsigned int gLayoutDraft_9e3ab0;    // 0x9e3ab0
+extern unsigned int gGarageMsgEnd;    // 0x9e3aac
+extern unsigned int gGarageMsgStart;    // 0x9e3ab0
 
 // 0x44d000
 void Func_44d000() {
@@ -4441,8 +4441,8 @@ void Func_44d000() {
         }
         g++;
     } while (&g->m_nDoorState < &gGarages[50].m_nDoorState); // sic: the original bounds the loop by the end of the last door state byte
-    gLayoutDraft_9e3aac = 0;
-    gLayoutDraft_9e3ab0 = 0;
+    gGarageMsgEnd = 0;
+    gGarageMsgStart = 0;
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
@@ -4673,7 +4673,7 @@ unsigned char* gD44a_9e7814[8]; // 0x9e7814 per area: one flag byte per link
 CPathNode* gD44a_9e7394[8]; // 0x9e7394 per area: CPathNode records
 short gD44a_9e6a68; // 0x9e6a68
 unsigned short gD44a_9ef5be; // 0x9ef5be
-extern char gD44a_9e6521[];           // 0x9e6521
+extern char gD44a_9e6521[];           // 0x9e6521 keep extern: no element count shown (the next address and the next global of ours do not give one)
 extern char gStatNameBuf[356];           // 0xbfe9b0
 extern unsigned short gScanCode;   // 0xc100c0
 int gD44a_9ef628[642]; // 0x9ef628

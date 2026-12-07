@@ -10,7 +10,7 @@ struct tUsedObject { // 0xabc4e0: models the mission script requested by name
     int nModelIndex; // +0x18
 };
 typedef char tUsedObject_size_check[sizeof(tUsedObject) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
-extern tUsedObject gUsedObjects[]; // 0xabc4e0
+extern tUsedObject gUsedObjects[395]; // 0xabc4e0 (395 entries: 0x2b34 / 0x1c; unit_46ad39 loops to gUsedObjects + 395)
 
 struct tScriptSphere { // 0xb08bc0 [16]
     bool m_bUsed;      // +0x0

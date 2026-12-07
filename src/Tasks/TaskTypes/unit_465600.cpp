@@ -64,7 +64,7 @@ void Func_4658a0() {
 }
 
 extern CPathNode* gPathNodes[64];            // 0x9e7294
-extern unsigned short* gPathCarLinks[]; // 0x9e7834
+extern unsigned short* gPathCarLinks[64]; // 0x9e7834
 
 // 0x4658c0
 bool GetRoadBlockNodeInfo(unsigned int nodeAddr, float* outWidth, CVector* outDir) {
@@ -170,7 +170,7 @@ void Func_4657f0(float param_1, float param_2, float param_3, float param_4, flo
     }
 }
 
-extern int g_c960ec[][4]; // 0xc960ec three weapons per gang (0x10 each)
+extern int g_c960ec[10][4]; // 0xc960ec three weapons per gang (0x10 each), 10 rows (see unit_62d160)
 
 int Func_5fa5a0(int);                                                                                         // 0x5fa5a0
 int GetLoadedCopCar(int noFifth);                                                                            // 0x407ef0

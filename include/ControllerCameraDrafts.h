@@ -100,15 +100,14 @@ extern unsigned int gDraft_DAT_0093f4e0;    // 0x93f4e0
 extern unsigned int gDraft_DAT_0093f508;    // 0x93f508
 extern unsigned int gDraft_DAT_0093f528;    // 0x93f528
 extern char gDraft_DAT_0093f53c;            // 0x93f53c
-extern unsigned int gDraft_DAT_0093f578;    // 0x93f578
-extern unsigned int gDraft_DAT_0093f584;    // 0x93f584
+// 0x93f578 and 0x93f584: elements 5 and 8 of g_93f564 (float table in unit_516ff4.cpp), no own declaration
 extern char gDraft_DAT_0093f5ac;            // 0x93f5ac
 extern int gDraft_DAT_0093f634;             // 0x93f634
 extern int gDraft_DAT_0093f638;             // 0x93f638
 extern int gDraft_DAT_0093f63c;             // 0x93f63c
 extern int gDraft_DAT_0093f640;             // 0x93f640
 extern int gDraft_DAT_0093f644;             // 0x93f644
-extern unsigned char gDraft_DAT_00bfc060;   // 0xbfc060
+extern unsigned char g_bfc060;              // 0xbfc060
 extern unsigned int gDraft_DAT_00bfc068;    // 0xbfc068
 extern unsigned char g_bfc070;   // 0xbfc070
 extern char gDraft_DAT_00bfc072;            // 0xbfc072
@@ -378,10 +377,10 @@ extern float gDraft__DAT_00bfd478;          // 0xbfd478
 extern float gDraft__DAT_00bfd47c;          // 0xbfd47c
 extern float gDraft__DAT_00bfd480;          // 0xbfd480
 extern float gDraft__DAT_00bfd484;          // 0xbfd484
-extern float gDraft__DAT_00c0f708[4];       // 0xc0f708 (water colour r, g, b, a: gWaterCol in WaterLevel.cpp)
+extern float gWaterCol[4];                  // 0xc0f708 (water colour r, g, b, a: WaterLevel.cpp reads [0..3])
 extern float gDraft__DAT_00c0f70c;          // 0xc0f70c
 extern float gDraft__DAT_00c0f710;          // 0xc0f710
-extern CColPoint gColPoints_c2e588[];       // 0xc2e588 (32 contact points, ColPoint.h; also declared in World.cpp)
+extern CColPoint gColPoints_c2e588[32];     // 0xc2e588 (32 contact points: World.cpp checks gNumColPoints_c100c4 >= 32, ColPoint.h; also declared in World.cpp)
 extern float g_ccef30;          // 0xccef30
 extern unsigned short g_d1628c; // 0xd1628c
 extern float g_d1629c;          // 0xd1629c

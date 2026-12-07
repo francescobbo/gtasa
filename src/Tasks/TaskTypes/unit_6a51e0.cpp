@@ -62,7 +62,7 @@ extern CColModel gColModel_ca6cd0;                 // 0xca6cd0
 
 bool BloodOn(); // 0x54d750
 
-extern char gVtbl_8bb6d4[]; // 0x8bb6d4 vtable (CTaskComplexInAirAndLand)
+extern char gVtbl_8bb6d4[]; // 0x8bb6d4 vtable (CTaskComplexInAirAndLand) keep extern: vtable, needs a real constructor (not this wave)
 // 0x6a5210
 int CTaskSimpleJump::GetTaskType() { return 210; }
 
@@ -495,7 +495,7 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
 unsigned char g_95e598; // 0x95e598 (flag, 1 = the factory at 0xb12de0 is usable)
 CBaseModelInfo* g_b12de0; // 0xb12de0 the jetpack's model info (model 0x172), CreateInstance (slot 11) makes the object stored at +0x40
 extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
-extern CVector g_9456e8;                                                                // 0x9456e8 an axis
+CVector g_9456e8 = {0.0f, 1.0f, 0.0f};                                                  // 0x9456e8 an axis
 void RequestModel_408b00(int id, int flags);                                            // 0x408b00
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0
 
@@ -850,7 +850,7 @@ CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
 CEntity* Func_624b60(CPed* ped);                                                                                    // 0x624b60 a vehicle touching the ped, or 0
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
-extern CColPoint g_ca66c0_6a8[];                                                                                       // 0xca66c0 col points
+CColPoint g_ca66c0_6a8[32]; // 0xca66c0 col points: 32 x 0x2c (peek: next referenced 0xca6c40 = gColModel_ca6c40)
 extern float gTimeStep;                                                                                             // 0xc0fd50 time step
 void* FirstAssocWithFlag(void* clump, int flags);                                                                   // 0x4e09a0 first anim association with the flags
 void Func_6a3770(CAnimBlendAssociation* assoc, CTaskSimpleGetUp* t);                                                // 0x6a3770 (unit_6a35d0.cpp)
@@ -1323,8 +1323,8 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
 void* GetFrameFromName(void* clump, const char* name);                   // 0x4cf460
-extern CVector g_948e50_6ab;         // 0x948e50 jet pack offset from the bone
-extern CVector g_948e5c_6ab;         // 0x948e5c its rotation axis
+CVector g_948e50_6ab = {0.1f, 0.08f, 0.0f}; // 0x948e50 jet pack offset from the bone
+CVector g_948e5c_6ab = {0.0f, 1.0f, 0.0f};  // 0x948e5c its rotation axis
 extern CVector gAxisX;               // 0x9456dc an axis
 extern CVector g_9456e8;             // 0x9456e8 an axis
 float g_949064_6ab = 0.2f; // 0x949064 0.2

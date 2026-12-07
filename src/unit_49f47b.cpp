@@ -639,10 +639,10 @@ char gString[32]; // 0xb12020 current shop name
 int g_b12038; // 0xb12038 count of entries written to g_b11b60
 int g_b11b60[300]; // 0xb11b60 result list
 unsigned int gNextDraft_b12010; // 0xb12010
-extern ShopLayoutEntry g_b0ff38_ent[];            // 0xb0ff38: layout table, 0x18-byte entries (id first, value at +4)
-extern int g_b0fe98[][2];                       // 0xb0fe98: 8-byte entries (id, value)
-extern int gPlayerMoney[];                          // 0xc10188: per-player money, 100 ints per player
-extern unsigned char g_c10220[];                // 0xc10220
+ShopLayoutEntry g_b0ff38_ent[300]; // 0xb0ff38 layout table, 0x18-byte entries (id first, value at +4); 300 entries: gap to next global 0xb11b58 = 7200 bytes
+int g_b0fe98[20][2]; // 0xb0fe98 8-byte entries (id, value); 20 entries: gap to next global 0xb0ff38 = 160 bytes
+extern int gPlayerMoney[200];                       // 0xc10188: per-player money, 100 ints per player (2 players)
+extern unsigned char g_c10220[];                // 0xc10220 keep extern: overlaps g_c1021d (3 bytes apart): one per-player record of 400 bytes, not two arrays
 void AddSignedStatDelta(int stat, float value); // 0x573ee0
 void SuspendCounter();                          // 0x57a7e0
 void ResumeCounter();                           // 0x57a810

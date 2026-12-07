@@ -35,6 +35,7 @@
 #include "AnimBlendAssocGroup.h"
 #include "World.h"
 #include "DataGlobals.h"
+CColPoint g_c2e008[32]; // 0xc2e008
 CMeleeCombo gMeleeCombos[13]; // 0xca4908
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
@@ -52,7 +53,7 @@ extern CColModel gColModel_ca505c;                                              
 CEventGroup* GetEventGlobalGroup();                                                                                                                 // 0x4b31c0
 extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
 extern float gMeleeLevels_ca5008[5][3];                                                                                                             // 0xca5008 hit offsets per hit level
-extern float g_bfc74c[];                                                                                                                         // 0xbfc74c the camera's front vector (first 3 floats of the camera data)
+extern float g_bfc74c[3 * 0x8e];                                                                                                                 // 0xbfc74c the camera's front vector (first 3 floats of the camera data)
 float g_946738 = 0.96f; // 0x946738 (0.96)
 unsigned Func_41cbe0();                                                                                  // 0x41cbe0 the time step in ms
 int g_94671c = 2; // 0x94671c (2) combo retries

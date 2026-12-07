@@ -1130,7 +1130,7 @@ int CPedIK::Func_619a70(float* out, float x, float y, float* lim, float s) {
 float LimitAngle(float a);                                                           // 0x54ca40
 void* GetAnimHierarchyFromSkinClump(void* clump);                                    // 0x761890
 float g_945694[6] = {0.87266463f, -0.87266463f, 0.05235988f, 1.0471976f, -0.9599311f, 0.08726647f}; // 0x945694 the arm limits (0x619950)
-extern CVector gAxisX;                                                             // 0x9456dc (1, 0, 0)
+CVector gAxisX = {1.0f, 0.0f, 0.0f};                                               // 0x9456dc (1, 0, 0)
 // 0x619b30
 char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     bool ok = true;
@@ -1172,7 +1172,7 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     return ok;
 }
 
-extern CVector g_9456f4; // 0x9456f4 (0, 0, 1)
+CVector g_9456f4 = {0.0f, 0.0f, 1.0f}; // 0x9456f4 (0, 0, 1)
 // 0x619d50
 void CPedIK::Func_619d50(CAnimBlendFrameData* frame, float* ang, bool replace) {
     void* m = frame->frame;

@@ -25,4 +25,4 @@ struct CQueuedQuad {
     unsigned char r, g, b; // +0x55
 };
 typedef char CQueuedQuad_size_check[sizeof(CQueuedQuad) == 0x58 || sizeof(void*) != 4 ? 1 : -1];
-extern CQueuedQuad gQueuedQuads_cea020[]; // 0xcea020
+extern CQueuedQuad gQueuedQuads_cea020[32]; // 0xcea020 (queue limit n >= 32 in QueueQuad_7511e0; gap to 0xceab20 = 32 * 0x58)

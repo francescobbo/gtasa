@@ -414,14 +414,14 @@ void DriveBikeAI(CVehicle* vehicle) {
 }
 
 extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8
-extern char gCheatActive_9e0c58[0x5c];     // 0x9e0c58
+char gCheatActive[0x5c]; // 0x9e0c58
 
 // 0x43a770
 void ToggleCheat(int index) {
     if (gCheatFuncs_9142d8[index])
         gCheatFuncs_9142d8[index]();
     else
-        gCheatActive_9e0c58[index] = !gCheatActive_9e0c58[index];
+        gCheatActive[index] = !gCheatActive[index];
 }
 
 // 0x43a7a0
@@ -437,7 +437,7 @@ void CMatrix::Func_43a7b0(float a0, float a1, float a2) {
 // 0x43a7f0
 void Func_43a7f0(float a0) { gTimeScale = a0; }
 
-extern char g_9e0c58[0x5c]; // 0x9e0c58
+extern char gCheatActive[0x5c]; // 0x9e0c58
 // no caller; the receiver is inferred from the offset and from the neighbour 0x43a810, which reads +0x480: both are CPed members
 // 0x43a800
 void CPed::Func_43a800(void* a0) { m_pGunflashObject = a0; }
@@ -448,7 +448,7 @@ CPlayerPedData* CPed::Func_43a810() { return m_playerData; }
 
 // 0x43a850
 void Func_43a850() {
-    memset(g_9e0c58, 0, sizeof g_9e0c58);
+    memset(gCheatActive, 0, sizeof gCheatActive);
     Func_75cb70();
     gTimeScale = 1.0f;
     gCheatString_9e0c38[0] = 0;
@@ -520,13 +520,13 @@ void DoCheats() {
             unsigned h = GetUppercaseKey(s);
             for (int i = 0; i < 0x5c; i++) {
                 if (gCheatHashes_914448[i] == h) {
-                    SetHelpMessage(gText.Get(gCheatActive_9e0c58[i] ? "CHEAT8" : "CHEAT1"), 1, 0, 0);
+                    SetHelpMessage(gText.Get(gCheatActive[i] ? "CHEAT8" : "CHEAT1"), 1, 0, 0);
                     IncrementStat_572cd0(0x89, 1.0f);
                     gCheated = 1;
                     if (gCheatFuncs_9142d8[i])
                         gCheatFuncs_9142d8[i]();
                     else
-                        gCheatActive_9e0c58[i] = !gCheatActive_9e0c58[i];
+                        gCheatActive[i] = !gCheatActive[i];
                     gCheatString_9e0c38[0] = 0;
                     goto next_key;
                 }
@@ -540,7 +540,7 @@ void DoCheats() {
 // 0x899270 target: ??__Eg_9e0c0c@@YAXXZ
 float g_9e0c0c = g_9141bc * 10.0; // 0x9e0c0c
 
-extern unsigned char g_9e0c68; // 0x9e0c68
+unsigned char g_9e0c68; // 0x9e0c68
 unsigned char g_9e0c7f; // 0x9e0c7f
 unsigned char g_9e0c80; // 0x9e0c80
 unsigned char g_9e0c82; // 0x9e0c82
@@ -768,7 +768,7 @@ void Func_43c4e0() {
 }
 
 extern unsigned char g_c1021f;   // 0xc1021f
-extern unsigned char g_9e0c66;   // 0x9e0c66
+unsigned char g_9e0c66; // 0x9e0c66
 void SetModelIsDeletable_40a060(int);    // 0x40a060
 void ResortCarLists();              // 0x40bc10
 unsigned int GetPedTypeBit(int);   // 0x6251d0
@@ -794,7 +794,7 @@ void Func_43a880(char key) {
         for (int i = 0; i < 0x5c; i++) {
             if (gCheatHashes_914448[i] == h) {
                 // two calls, not a ternary argument: matches the original's pushes
-                if (gCheatActive_9e0c58[i])
+                if (gCheatActive[i])
                     SetHelpMessage(gText.Get("CHEAT8"), 1, 0, 0);
                 else
                     SetHelpMessage(gText.Get("CHEAT1"), 1, 0, 0);
@@ -803,7 +803,7 @@ void Func_43a880(char key) {
                 if (gCheatFuncs_9142d8[i]) {
                     gCheatFuncs_9142d8[i]();
                 } else {
-                    gCheatActive_9e0c58[i] = !gCheatActive_9e0c58[i];
+                    gCheatActive[i] = !gCheatActive[i];
                 }
                 gCheatString_9e0c38[0] = 0;
                 return;

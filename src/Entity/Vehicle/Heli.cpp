@@ -212,7 +212,7 @@ void CHeli::Fix() {
 // 0x6f9130 target: ??_GCHeli@@UAEPAXI@Z
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8bcdc4[];  // 0x8bcdc4
+extern void* gDraftVtable_8bcdc4[];  // 0x8bcdc4 keep extern: vtable of CHeli, needs a real constructor (not this wave)
 int DraftCall_00853e0c();           // 0x853e0c (rand)
 
 // 0x6f8a10
@@ -793,7 +793,7 @@ CHeli* Func_6fad60(CPlayerPed* ped, bool police) {
 extern float gFlt_943ff0;                                                                                                                                                                                                         // 0x943ff0
 extern int gNumTempVerts;                                                                                                                                                                                                    // 0xced22c (record count)
 extern int gNumTempIndices;                                                                                                                                                                                                    // 0xced2a0 (index count)
-extern unsigned int gDraftU_cef2c0[];                                                                                                                                                                                             // 0xcef2c0 (9-word records)
+extern unsigned int gDraftU_cef2c0[]; // keep extern: no use in our source, count not proven (peek: the original also refers to 0xcef2c4)                                                                                                                                                                                             // 0xcef2c0 (9-word records)
 
 // Draft callees and constants for 0x6fb110 and 0x6fb260 (x87 constants are doubles in the original).
 float DistToLine(void* from, void* to, void* cv); // 0x415cd0 (returns st0)

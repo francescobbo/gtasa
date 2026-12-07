@@ -40,7 +40,7 @@ static inline bool IsPlayer(CPed* self) { return self->IsPlayer(); }
 float g_ca5024; // 0xca5024
 
 int gSounds[109]; // 0xca4744 sounds by (+0x24, +0x25)
-extern float g_ca4944[];  // 0xca4944 table of 0x88-byte rows; the fight reads the first float of the row
+extern float g_ca4944[];  // 0xca4944 table of 0x88-byte rows; the fight reads the first float of the row keep extern: next global 0xca495d lies inside row 0, row count unknown
 // 0x63cd20
 // Draft: the object branch (ApplyForce on obj, vcall slot 4 + 0x5537f0) is transcribed from the asm;
 // the sound index and tail calls use field_24/field_25 of this and the ped's weapon table (stride 28).

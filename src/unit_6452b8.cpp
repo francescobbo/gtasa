@@ -64,7 +64,7 @@ bool Func_676ba0(void* veh, int door, int a);                                   
 bool Func_6755e0(void* veh);                                                                             // 0x6755e0
 void Func_687090(CPed* ped, CPed* target);                                                               // 0x687090
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
-extern int gStandStillTime;                                                                                     // 0x8b89c4 (20000) the armed kill's stand-still time
+extern const int gStandStillTime = 20000; // 0x8b89c4 the armed kill's stand-still time (.rdata)
 int g_94674c = 2000; // 0x94674c (2000) the gun control's burst interval (ms)
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;

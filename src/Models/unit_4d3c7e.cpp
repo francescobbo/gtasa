@@ -48,10 +48,10 @@ CRasterFormatEntry gFormatEntries[0x80]; // 0xbc5ef0
 // ordinary arguments.
 
 extern int gRasterExtOffset;                  // 0xbc60f0
-extern CFormatInfo gFormatTable[16];          // 0x8a6218: by raster format index
+extern CFormatInfo gFormatTable[16];          // 0x8a6218: by raster format index. keep extern: 11 entries (0x8a6218-0x8a6270); index 11..15 reads the anim vtables from 0x8a6270 on, a definition would take their bytes
 IDirect3D9* gD3D; // 0xd23760
 UINT gAdapter; // 0xd23764
-extern D3DDEVTYPE gDeviceType;                // 0x959d68
+D3DDEVTYPE gDeviceType = (D3DDEVTYPE)1;       // 0x959d68 (value 1 in the exe, D3DDEVTYPE_HAL)
 D3DFORMAT gAdapterFormat; // 0xd283b0
 int gDisplayDepth; // 0xd283b4
 int gZBufferDepth; // 0xd283bc

@@ -743,7 +743,7 @@ void Func_740610() {
     }
 }
 extern int gNumTempVerts; // 0xced22c
-extern CIm2DVertex gQuadVerts[];                                          // 0xd012a8 (0x741220: pairs top left, bottom right)
+extern CIm2DVertex gQuadVerts[1536];                                      // 0xd012a8 1536 entries (see unit_753ae0.cpp) (0x741220: pairs top left, bottom right)
 char gAlphaMaskMode_cdb1e9_740; // 0xcdb1e9
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10 (unit_760c90)
 extern int gNumTempIndices;            // 0xced2a0
@@ -1045,7 +1045,9 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
 }
 
-extern CSpeedFxStep gSpeedFxTable_94d2b8_7423[7]; // 0x94d2b8 (by rising speed)
+// 0x94d2b8: speed, passes, shift, jitter (from the original's .data)
+CSpeedFxStep gSpeedFxTable_94d2b8_7423[7] = {{0.6f, 1, 4, 0}, {0.7f, 2, 4, 0}, {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0},
+                                             {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3}}; // 0x94d2b8 (by rising speed)
 extern unsigned char gActiveCam;                      // 0xbfc4a1 (the camera's active cam; 0x238 apart from 0xbfc5e4)
 unsigned char gSpeedFxAlpha_94d230_7423 = 36; // 0x94d230
 // speed blur: the screen copy drawn passes times over the screen, each pass spread further out from
@@ -1431,7 +1433,7 @@ float g_94d298 = 1.0f; // 0x94d298
 float gPfxCol1Scale_94d288 = 1.0f; // 0x94d288
 float gPfxCol2Scale_94d28c = 1.0f; // 0x94d28c
 char gPfxSpeedRing_cdb1f4; // 0xcdb1f4
-extern float gTcPostFx[8];                 // 0xc0f718: colour 1 rgba, colour 2 rgba
+float gTcPostFx[8]; // 0xc0f718 colour 1 rgba, colour 2 rgba
 extern char g_cdb1e6;                      // 0xcdb1e6
 extern char g_cdb1e7;                      // 0xcdb1e7
 extern float g_93f8ac;                     // 0x93f8ac
@@ -3222,7 +3224,7 @@ void RenderFogEffect_73f370() {
 
 bool Func_7587a0();                      // 0x7587a0
 short gPoleShadowStrength_c0f6ec; // 0xc0f6ec
-extern float gSunDirs_c0fc58[16][3];       // 0xc0fc58
+extern float gSunDirs[16][3];       // 0xc0fc58
 extern float gTc_c0d128[16];               // 0xc0d128
 extern float gTc_c0d0e8[16];               // 0xc0d0e8
 void* gPoleShadowTex_cdb31c; // 0xcdb31c
@@ -3251,8 +3253,8 @@ void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float heig
     pos.y += m->right.y * x + m->up.y * y;
     pos.z += z;
     float half = (float)(height * 0.5);
-    float fx = -gSunDirs_c0fc58[gTimeCycleIndex][0] * half;
-    float fy = -gSunDirs_c0fc58[gTimeCycleIndex][1] * half;
+    float fx = -gSunDirs[gTimeCycleIndex][0] * half;
+    float fy = -gSunDirs[gTimeCycleIndex][1] * half;
     pos.x += fx;
     pos.y += fy;
     StoreStaticShadow((uintptr_t)e + 0x33 + id, 1, gPoleShadowTex_cdb31c, &pos, fx, fy,
@@ -3306,12 +3308,12 @@ void SetRenderStatesForShadowType_746a20(unsigned char type) {
     }
 }
 
-extern char gPermShadowRendered_ce5b62[]; // 0xce5b62: byte +0x32 of the 48 permanent shadows (0x38 apart)
-// clears the permanent shadows' rendered flags
+extern CPermanentShadow gPermShadows_ce5b30[48]; // 0xce5b30
+// clears the permanent shadows' rendered flags (the byte at +0x32 is CPermanentShadow::type)
 // 0x746ee0
 void Func_746ee0() {
     for (int i = 0; i < 48; i++)
-        gPermShadowRendered_ce5b62[i * 0x38] = 0;
+        gPermShadows_ce5b30[i].type = 0;
 }
 
 extern int gNumTempVerts;           // 0xced22c
@@ -3667,8 +3669,7 @@ void CStaticShadow::Free() {
     polys = 0;
     id = 0;
 }
-extern CPolyBunch gShadowPolys_cdbcf0[]; // 0xcdbcf0 (to 0xce4f1c + 0x14)
-extern char gPermShadows_ce5b60[][0x38]; // 0xce5b60 (to 0xce65e0)
+CPolyBunch gShadowPolys_cdbcf0[360]; // 0xcdbcf0 360 entries: gap to 0xce4f30 = 360 * 0x68
 // shadow textures; index table; empty shadows; the shadow polygon free list
 // 0x746420
 void InitShadows() {
@@ -3694,7 +3695,7 @@ void InitShadows() {
         gShadowPolys_cdbcf0[i].next = &gShadowPolys_cdbcf0[i + 1];
     gShadowPolys_cdbcf0[359].next = 0; // the next of entry 359 ((0xce4f1c - 0xcdbcf0) / 0x68, integer part; offset 0x54 there)
     for (int i = 0; i < 48; i++) // 48 permanent shadows of 0x38 bytes ((0xce65e2 - 0xce5b62) / 0x38)
-        gPermShadows_ce5b60[i][2] = 0;
+        gPermShadows_ce5b30[i].type = 0;
 }
 
 // from a 2D direction (x, y): the negated direction scaled by (1 + len) / len, the plain one / len and
@@ -4111,7 +4112,7 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* textu
     }
 }
 
-extern float gSunDir_c0fc58[16][3]; // 0xc0fc58 (time cycle)
+extern float gSunDirs[16][3]; // 0xc0fc58 (time cycle)
 // 0x747290
 void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY) {
     CVector pos;
@@ -4171,7 +4172,7 @@ void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, fl
     void* tex = sh->GetTexture();
     unsigned char black[4] = {0, 0, 0, 0xff};
     sh->Func_7450b0(black);
-    float* sun = gSunDir_c0fc58[gTimeCycleIndex];
+    float* sun = gSunDirs[gTimeCycleIndex];
     CVector n;
     n.x = -sun[0];
     n.y = -sun[1];

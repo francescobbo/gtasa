@@ -55,25 +55,25 @@ CStreamingInfo* gStreamingInfoBase; // 0x9dd090
 int g_9dd09c_40a; // 0x9dd09c
 char gLoadingBigModel; // 0x95c4cc
 char g_c07783; // 0xc07783
-extern int g_9140b8[];                    // 0x9140b8
+int g_9140b8[4] = {-1, 274, 276, 275}; // 0x9140b8 4 entries: loop bound 4 at 0x40a780 (index 0 is -1)
 int g_c3099c; // 0xc3099c
-extern int g_9140a8[];                    // 0x9140a8
-extern int g_9140d8[];                    // 0x9140d8
-extern int g_9140c8[];                    // 0x9140c8
+int g_9140a8[4] = {-1, 416, 416, 416}; // 0x9140a8 4 entries: loop bound 4 at 0x40a780
+int g_9140d8[4] = {-1, 277, 279, 278}; // 0x9140d8 4 entries: loop bound 4 at 0x40ac30
+int g_9140c8[4] = {-1, 407, 407, 407}; // 0x9140c8 4 entries: loop bound 4 at 0x40ac30
 
 // Unit 0x4071e0-0x40ff50 (split from unit_40418d.cpp; start: low objmap boundary): model streaming (streaming
 // info, image list, requests, channels, load scene).
 // HANDLE table indexed by (file id >> 24) (0x406980); entries are closed with CloseHandle.
-extern HANDLE g_fileHandles[]; // 0x95bc08
+extern HANDLE g_fileHandles[32]; // 0x95bc08
 extern char g_fileNames[32][64]; // 0x95bc90, cleared per slot on close (name inferred: 64-byte strings)
 // Streaming state set up by 0x406c40 (names from usage).
 extern DWORD g_fileFlags; // 0x95bbd8: CreateFile flags, FILE_FLAG_OVERLAPPED (| NO_BUFFERING)
 
 int OpenFileSlot(const char* name, int unused); // (unit_4063e0.cpp)
 int OpenFileSlot(const char* name, int unused); // 0x4068d0
-extern int gImgHandles_95c4fc_407[];            // 0x95c4fc: 0x30-byte image slots, handle at +0x2c
+extern int gImgHandles_95c4fc_407[96];          // 0x95c4fc: 8 image slots of 0x30 (gImgs[8] at 0x95c4d0), index img*0xc; handle at +0x2c. keep extern: alias of gImgs[].handle inside a defined array
 // population model groups: counts at 0xc9bfd0, 23 model ids each at 0xc9c090
-extern short gPedGroupCounts[];                                                 // 0xc9bfd0
+extern short gPedGroupCounts[36];                                               // 0xc9bfd0 36 entries (see unit_5d7270.cpp)
 bool IsModelInGroup_4070f0(int group, unsigned model);                          // (unit_4063e0.cpp)
 __declspec(noinline) void RequestModel_408b00(int id, int flags);               // 0x408b00 (below)
 __declspec(noinline) bool IsCarModelNeededInCurrentZone_408080(unsigned model); // 0x408080 (below)
@@ -390,7 +390,7 @@ static int AddImage_408720(const char* name) {
     return 0;
 }
 extern int g_c98fe4;                      // 0xc98fe4
-extern char gStreamingLoaded[][0x14]; // 0x95c8b0: load state per model id
+extern char gStreamingLoaded[26316][0x14]; // 0x95c8b0: load state per model id: 26316 = gStreamingInfo; +0x10 of each entry = gStreamingInfo[m].loadState. keep extern: alias of gStreamingInfo
 int gCopCars[5] = {599, 596, 597, 598, 523}; // 0x914080
 int gCopPeds[5] = {283, 280, 281, 282, 284}; // 0x914094
 extern int g_c3099c;                      // 0xc3099c
@@ -1192,7 +1192,7 @@ bool IsTxdUsedByRequests_409ef0(int txd) {
     return false;
 }
 
-extern char gUVAnimSchema_956690[];                                    // 0x956690
+extern char gUVAnimSchema_956690[];                                    // 0x956690 keep extern: RenderWare RtDictSchema object, size not proven (peek: next referenced 0x9566c4 = +0x34)
 bool LoadAtomicFromStream_547280(void* stream, int id);                // 0x547280
 bool LoadClumpFromStream_547360(void* stream, int id);                 // 0x547360
 void* GetTxdOfSlot_4086a0(int slot);                                   // 0x4086a0
@@ -1394,7 +1394,7 @@ void StreamCopModels_40a5e0(int level) {
     RequestModel_408b00(gCopCars[level], 2);
 }
 
-extern char gStreamingLoaded[][0x14];                // 0x95c8b0: load state (1 = loaded) per model
+extern char gStreamingLoaded[26316][0x14];           // 0x95c8b0: load state (1 = loaded) per model (26316 as above)
 extern float g_bfc538;                                      // 0xbfc538
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 class CTimeInfo;
@@ -1436,7 +1436,7 @@ extern CIdList gAppropriateCars;   // 0xc9bd50
 extern CIdList gInappropriateCars; // 0xc9bd20
 int gPedTypeGroups[30] = {42, 42, 42, 43, 43, 43, 44, 44, 44, 45, 45, 45, 46, 46, 46, 47, 47, 47, 48, 48, 48, 49, 49, 49, 50, 50, 50, 51, 51, 51}; // 0x945d98 3 per entry
 short gGroupCounts[60]; // 0xc9c018
-extern short gCarGroupCounts_c9bff4[];          // 0xc9bff4 (gangs' car groups)
+short gCarGroupCounts_c9bff4[10]; // 0xc9bff4 (gangs' car groups): 10 entries, loop bound 10 (gGangCarModels[10]); peek: next referenced 0xc9c008 = +0x14
 unsigned short gGangCarModels[10][23]; // 0xc9c3cc
 short gGangPedsLoaded; // 0x95c798 gang bit mask
 short gGangCarsLoaded_95c794; // 0x95c794 gang bit mask
@@ -2519,7 +2519,7 @@ float g_91410c = 0.0004f; // 0x91410c
 float g_9dd0b4 = g_91410c * 10.0; // 0x9dd0b4
 
 CStreamingInfo* g_95c844; // 0x95c844
-extern char gScriptBrainUsers[][0x20]; // 0xabf4d4
+extern char gScriptBrainUsers[82][0x20]; // 0xabf4d4
 extern char g_9dd098;                           // 0x9dd098
 extern CIdList gSpecialCars;               // 0xc9bcf0
 extern float g_bfc538;                          // 0xbfc538

@@ -108,7 +108,7 @@ void Func_4225b0() {
     gSpecialCars.Clear();
 }
 
-extern short gPedGroupCounts[];                // 0xc9bfd0
+extern short gPedGroupCounts[36];              // 0xc9bfd0 36 entries (see unit_5d7270.cpp)
 // vehicle class ctors by model type (model info +0x3c); thiscall on the new memory
 // a new vehicle of the model's vehicle type (+0x3c), or 0 when the pool is full (types 9 and 10 get flag
 // 0x10 of +0x614, also through NULL then, sic)
@@ -1040,7 +1040,7 @@ void Func_424fb0(CPlane* p0) {
     }
 }
 
-extern unsigned gKeptCarTimes_4255[2]; // 0x9e0bbc
+unsigned gKeptCarTimes_4255[2]; // 0x9e0bbc (their start times: [0] at 0x9e0bbc, [1] at 0x9e0bc0)
 
 // 0x4255a0
 void Func_4255a0(CVehicle* veh) {
@@ -1094,8 +1094,6 @@ void Func_4256c0() {
 }
 
 extern int g_9e0bc8;                                      // 0x9e0bc8
-extern unsigned g_9e0bbc_4256; // 0x9e0bbc : their start times
-unsigned g_9e0bc0_4256; // 0x9e0bc0 their start times
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 // every 64 frames, with the player below 950 m, the two flags expire 3 minutes after they were set
 // 0x4256d0
@@ -1105,9 +1103,9 @@ void Update_4256d0() {
     CVector t;
     if (!(FindPlayerCoors_560ce0(&t, -1)->z < 950.0))
         return;
-    if (g_9e0bc4[0] && g_9e0bbc_4256 + 180000 < gTimeMs)
+    if (g_9e0bc4[0] && gKeptCarTimes_4255[0] + 180000 < gTimeMs)
         g_9e0bc4[0] = 0;
-    if (g_9e0bc8 && g_9e0bc0_4256 + 180000 < gTimeMs)
+    if (g_9e0bc8 && gKeptCarTimes_4255[1] + 180000 < gTimeMs)
         g_9e0bc8 = 0;
 }
 
@@ -1226,7 +1224,7 @@ int Func_632290(int gang);                      // 0x632290
 int ChoosePoliceCarModel(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
 extern CAutoPilotNodeAddress* gPathLinks[64];                                               // 0x9e74d4 (ThePaths +0xa44: links per area)
-extern unsigned short* gPathCarLinks[];                                      // 0x9e7834 (ThePaths +0xda4)
+extern unsigned short* gPathCarLinks[64];                                    // 0x9e7834 (ThePaths +0xda4)
 // 0x9e73b4 gCarPathLinks: CCarPathLink* (declared above)
 extern char gCamMat[72];                                                       // 0xbfce94
 extern char gCamMatrix2[192];                                                   // 0xbfcedc
@@ -1487,7 +1485,7 @@ int ChooseCarModelToLoad_4266d0(int* type) {
 
 extern unsigned char gPlayerIndex;      // 0xc100bc
 extern unsigned char gActiveCam;               // 0xbfc4a1
-extern char gCams_bfc5c3[][0x238];             // 0xbfc5c3 (+0, +1, +2 of each camera: flags)
+extern char gCams_bfc5c3[3][0x238];             // 0xbfc5c3 (+0, +1, +2 of each camera: flags) 3 cameras (gCamera.m_cams[3]) keep extern: a view of gCamera's cameras at +7 (overlaps the CCamera object)
 extern float g_bfc53c;                         // 0xbfc53c
 extern float g_bfcdd4;                         // 0xbfcdd4
 CVector* FindPlayerCoors_560f20(int player);   // 0x560f20

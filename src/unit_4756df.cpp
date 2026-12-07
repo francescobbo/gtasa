@@ -198,7 +198,7 @@ void ResetCommandState() {
     g_abb8e8 = 0;
 }
 
-extern int gPairs_abb690[][2];          // 0xabb690
+int gPairs_abb690[75][2]; // 0xabb690 75 rows: gap to g_abb8e8 (0xabb8e8) = 600 bytes / 8
 // 0x475b80
 void AddPair_475b80(int a, int b) {
     gPairs_abb690[g_abb8e8][0] = a;
@@ -500,7 +500,7 @@ void SetObjectLod(int a, int b) {
 extern CStreamedScripts gStreamedScripts;    // 0xabf4d0
 extern int g_c3099c;                         // 0xc3099c
 extern char g_8a1d6c[4];                      // 0x8a1d6c
-extern char gZoneInfo[][0x11];               // 0xc2f008
+extern char gZoneInfo[380][0x11];            // 0xc2f008 380 rows: stride sizeof(CZoneInfo), gZoneInfos[380] (ZoneInfo.h) from +0x10; keep extern: the bytes are gZoneInfos's (defined in TheZones.cpp)
 int Func_586840(const char* name, int type); // 0x586840 zone index by name
 unsigned HashKeyUpper(const char* s);        // 0x54d090
 void Func_4a15a0(int id);                    // 0x4a15a0
@@ -511,7 +511,7 @@ extern unsigned char gClockMonth;            // 0xbfd4c9
 extern unsigned char gClockDay;              // 0xbfd4c8
 void* TaskNew(unsigned size);            // 0x639c00
 int GetActualScriptThingIndex(int handle, unsigned char type);        // 0x488d00
-extern CFxSystem* gScriptFx_abbaa4[][2];                        // 0xabbaa4 (8-byte records, the fx system first)
+extern CFxSystem* gScriptFx_abbaa4[32][2];                     // 0xabbaa4 (8-byte records, the fx system first) 32 rows: stride 8 of gScriptFx[0x20] (+4 = m_pFxSystem); keep extern: overlaps gScriptFx (defined in unit_4986a0.cpp)
 void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 the clump's anim association of that name
 bool Func_4e0670(RwObject* clump);                                  // 0x4e0670
 void WorldRemove(class CEntity* e);                                  // 0x57c480
@@ -539,7 +539,7 @@ void ChangeBlipScale(int handle, int scale);                                    
 int GetActualBlipArrayIndex(int handle);                                                                                   // 0x59f940 blip index of a handle, -1 when stale
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6);                                     // 0x4367a0
 float FindGroundZFor2DCoord(float x, float y);                                                                 // 0x5829f0
-extern char gRecs[];                                                                                        // 0xabc4f8 (28-byte records, indexed backwards)
+char gRecs[394][0x1c]; // 0xabc4f8 (28-byte records, indexed backwards) 394 rows: gap to gScrMisc2_abf010 (0xabf010) = 11032 bytes / 28
 void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
 // 0x4762c0
@@ -1223,8 +1223,8 @@ CDecisionMakers* GetDecisionMakers();                       // 0x46d320
 void SetEntryExitFlag4000ByName(const char* name, char on); // 0x4425a0
 int Func_4a2f50(CBox* a, CBox* b, CVector* c, int d); // 0x4a2f50
 extern unsigned short gScriptTextIndex;               // 0xabc4d8 (current script text line)
-extern ScriptTextLine gTextLineCol_b08d5d_478[]; // 0xb08d5d (script text lines, ScriptTextLine.h)
-extern float gVehVals[][10];                          // 0xcb9248
+extern ScriptTextLine gTextLineCol_b08d5d_478[]; // 0xb08d5d (script text lines, ScriptTextLine.h) keep extern: a view into IntroTextLines[96] (0xb08d40, 0x44 each): 0xb08d5d is element 0 +0x1d; the gap to 0xb0a6c0 is not a whole number of 0x44 rows, no loop bound
+float gVehVals[3][10]; // 0xcb9248 3 rows: gap 136 bytes to g_cb92d0 = 3 whole rows of 40 bytes
 class CEntity;
 extern int gChainControl;                                                    // 0xc09ad8
 extern char g_94bd45;                                                        // 0x94bd45
@@ -1251,13 +1251,12 @@ int GetPedTypeBit(int pedType);                             // 0x6251d0 the ped 
 int extended(const CVector* pos);                      // 0x585c80
 void Func_74ed20(int id, CVector* p);                        // 0x74ed20
 void Func_41d800(CVehicle* a, CVehicle* b, float f);         // 0x41d800
-extern CCheckpoint* gSomeTable_abba04_s0[][2]; // 0xabba04 ([i][0] = the checkpoint, its m_ID at +4; [i][1] not read here)
 extern CText gText;         // 0x949960
 // ---- commands 2047..2099 (part 2) ----
 char g_bfc48d; // 0xbfc48d
 extern int g_bfc4fc;      // 0xbfc4fc
 extern int g_bffbb0;      // 0xbffbb0
-extern float g_9408b8[6]; // 0x9408b8 (3 floats), 0x9408c4 (3 floats)
+extern float g_9408b8[6]; // 0x9408b8 (3 floats), 0x9408c4 (3 floats) keep extern: overlaps g_9408bc_558, g_9408c4_558, g_9408c8_558, g_9408cc_558 (defined in Physical.cpp)
 char IsBoatModel(int model);  // 0x4cfad0 (boat model)
 bool IsVehicleClass4_4cfbd0(int id);  // 0x4cfbd0 (bike model)
 bool IsVehicleClass3_4cfb90(int id);  // 0x4cfb90 (heli model)
@@ -1714,7 +1713,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             int i = GetActualScriptThingIndex(gScriptParams[0].iParam, 3);
             if (i < 0)
                 return 0;
-            CCheckpoint* o = gSomeTable_abba04_s0[i][0];
+            CCheckpoint* o = gScrN[i].m_Checkpoint; // 0xabba04: the +4 field of gScrN (tScriptCheckpoint, 0xabba00)
             if (!o)
                 return 0;
             Func_74ed20(o->m_ID, &pos);

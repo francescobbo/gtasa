@@ -28,8 +28,8 @@ int RwMatrixDestroy(void* m); // 0x827260 (RenderWare): matrix destroy
 extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // Euler angles in the rotation order coded by `order` (bit 0 frame, bit 1 repetition, bit 2 parity,
 // bits 3-4 the first axis: K. Shoemake's encoding, Graphics Gems IV; the tables give the axis sequence)
-extern unsigned char gEulSafe_8b1c00[4]; // 0x8b1c00 {0, 1, 2, 0}
-extern unsigned char gEulNext_8b1bf8[4]; // 0x8b1bf8 {1, 2, 0, 1}
+extern const unsigned char gEulSafe_8b1c00[4] = {0, 1, 2, 0}; // 0x8b1c00
+extern const unsigned char gEulNext_8b1bf8[4] = {1, 2, 0, 1}; // 0x8b1bf8
 // angles from the rotation part
 // 0x5b0b80
 void CMatrix::ConvertToEulerAngles(float* x, float* y, float* z, unsigned order) {

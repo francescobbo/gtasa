@@ -25,7 +25,7 @@ extern float gHelicopterRevCurve[10];                    // 0x93c1ac
 extern float gHelicopterPitchCurve[10];                  // 0x93c184
 extern float gTrainCarriageSpeedFactors[5];              // 0x93c2c0
 extern tBicycleOneShotSound gBicycleOneShotSounds[4];    // 0x93c57c
-extern tVehicleAudioSettings gVehicleAudioSettings[231]; // 0x8ab410
+extern const tVehicleAudioSettings gVehicleAudioSettings[231]; // 0x8ab410 (.rdata: const)
 extern char gVehicleHornPatterns[8][44];                 // 0x8ad490
 extern float gAccelerationInhibitSpeedThreshold;         // 0x93c03c
 extern float gGasPedalAudioRiseStep;                     // 0x93bf84

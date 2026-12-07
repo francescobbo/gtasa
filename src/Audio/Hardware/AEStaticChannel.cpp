@@ -7,6 +7,9 @@
 #include "AEAudioChannel.h"
 #include "Timer.h"
 
+// the DirectSound 3D buffer interface id {279AFA86-4981-11CE-A521-0020AF0BE560}
+const GUID gIID_IDirectSound3DBuffer = {0x279afa86, 0x4981, 0x11ce, {0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60}}; // 0x8a27ac
+
 // 0x4fcb00
 CAEStaticChannel::CAEStaticChannel(IDirectSound8* directSound, short channelId, bool hardwareMixAvailable, int sampleRate, unsigned short bitsPerSample)
     : CAEAudioChannel(directSound, channelId, sampleRate, bitsPerSample) {

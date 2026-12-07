@@ -18,7 +18,7 @@ unsigned g_counterSuspendDepth; // 0xc0fd3c
 
 // Unit 0x57a570-0x57abf0 (split from unit_56061a.cpp; start: high objmap boundary): performance-counter timing.
 int g_c0fd5c; // 0xc0fd5c
-extern int g_c0fd60;    // 0xc0fd60
+unsigned gPrevTimeInMs_c0fd60; // 0xc0fd60
 int g_c0fd64; // 0xc0fd64
 int g_c0fd68; // 0xc0fd68
 int g_c0fd70; // 0xc0fd70
@@ -38,7 +38,6 @@ extern unsigned char gUserPause;       // 0xc0fd3a
 extern unsigned char gCodePause;      // 0xc0fd39
 char g_c0fd7c; // 0xc0fd7c
 extern char gFlag_c0fd7d;             // 0xc0fd7d
-extern int gD_c0fd60;                 // 0xc0fd60
 extern int g_c0fd64;                  // 0xc0fd64
 extern int g_c0fd68;                  // 0xc0fd68
 extern int g_c0fd5c;                  // 0xc0fd5c
@@ -67,7 +66,7 @@ void Func_57a5b0() {
     g_c0fd7c = 0;
     gFlag_c0fd7d = 0;
     gF_c0fd54 = -1.0f;
-    gD_c0fd60 = 0;
+    gPrevTimeInMs_c0fd60 = 0;
     g_c0fd64 = 0;
     g_c0fd68 = 0;
     gF_c0fd44 = 0.0f;
@@ -141,7 +140,7 @@ DWORD TimerRead() {
 
 // 0x57a8b0
 void StreamingDisableTimer() {
-    g_c0fd60 = gTimeMs;
+    gPrevTimeInMs_c0fd60 = gTimeMs;
     g_c0fd64 = gTimeMs;
     g_c0fd68 = gTimeMs;
     gPrevTimeInMs = gTimeMs;
@@ -166,7 +165,7 @@ void StreamingEnableTimer() {
         return;
     g_counterSuspendEnabled = true;
     gF_c0fd44 = (float)(1000.0 / (unsigned)(g_c0fd70 - g_c0fd5c));
-    gD_c0fd60 = g_c0fd64;
+    gPrevTimeInMs_c0fd60 = g_c0fd64;
     g_c0fd64 = g_c0fd68;
     g_c0fd68 = gPrevTimeInMs;
     gPrevTimeInMs = gTimeMs;

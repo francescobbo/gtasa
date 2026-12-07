@@ -55,7 +55,7 @@ bool Func_6399d0(CTask* t);                                     // 0x6399d0
 bool Func_60dae0(void* ped);                                    // 0x60dae0
 bool Func_62eac0(int model, void* pos);                         // 0x62eac0
 int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
-extern int g_8b764c;                                            // 0x8b764c
+extern const int g_8b764c;                                      // 0x8b764c
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
@@ -438,8 +438,8 @@ bool CEventBuildingCollision::TakesPriorityOver(CEvent* other) {
     return type != GetEventType();
 }
 
-extern char g_c1021d[];                              // 0xc1021d (400-byte stride by gPlayerIndex)
-extern unsigned short g_ca498c[];                    // 0xca498c (0x44 bytes per entry: 0x22 shorts)
+extern char g_c1021d[];                              // 0xc1021d (400-byte stride by gPlayerIndex) keep extern: overlaps g_c10220 (one per-player record, not two arrays)
+extern unsigned short g_ca498c[];                    // 0xca498c (0x44 bytes per entry: 0x22 shorts) keep extern: end unknown, 1636-byte gap to next global is not whole 0x44 entries
 
 // 0x4b4870
 bool CEventBuildingCollision::AffectsPed(void* p) {

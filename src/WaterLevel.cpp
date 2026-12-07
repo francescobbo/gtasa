@@ -62,14 +62,14 @@ double d6c_853c10(double x);                                                    
 // params), quads (0xa at 0xcbe320, count 0xcbef18: four vertices, flags), triangles (8 at 0xcbeee4,
 // count 0xcbef14), and a 12 x 12 grid of 500-unit blocks (0xcbe200) holding one entry
 // (type << 14 | index) or 0xc000 | offset of a 0-terminated list in 0xcbdc88 (count 0xcbdbf4).
-extern CWaterVertex gWaterVertices_cbef90[];    // 0xcbef90
+CWaterVertex gWaterVertices_cbef90[1021]; // 0xcbef90 1021 entries (gta-reversed m_aVertices; the gap to 0xcc3f54 is 1021 * 0x14)
 int gNumWaterVertices_cbef1c; // 0xcbef1c
-extern CWaterQuad gWaterQuads_cbe320[];         // 0xcbe320
+CWaterQuad gWaterQuads_cbe320[301]; // 0xcbe320 301 entries (gta-reversed WaterQuads; the gap to 0xcbeee4 is 301 * 0xa + 2)
 int gNumWaterQuads_cbef18; // 0xcbef18
-extern CWaterTriangle gWaterTriangles_cbeee4[]; // 0xcbeee4
+CWaterTriangle gWaterTriangles_cbeee4[6]; // 0xcbeee4 6 entries (gta-reversed WaterTriangles; the gap to 0xcbef14 is 6 * 8)
 int gNumWaterTriangles_cbef14; // 0xcbef14
 unsigned short gWaterBlocks_cbe200[12 * 12]; // 0xcbe200
-extern unsigned short gWaterBlockLists_cbdc88[];    // 0xcbdc88
+unsigned short gWaterBlockLists_cbdc88[700]; // 0xcbdc88 700 entries (the gap to 0xcbe200 is 700 * 2)
 int gNumWaterBlockList_cbdbf4; // 0xcbdbf4
 
 __declspec(noinline) void AddWaterToBlock_71fe90(int bx, int by, unsigned short index, int type); // 0x71fe90

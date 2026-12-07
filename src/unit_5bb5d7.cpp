@@ -98,7 +98,7 @@ FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 char* LoadLine(FILE* f);                            // 0x547000
 int FileClose(FILE* f);                             // 0x548970
 unsigned HashKeyUpper(const char* s);               // 0x54d090
-extern int gClothesRules_c49940[];                  // 0xc49940
+int gClothesRules_c49940[600]; // 0xc49940 600 ints: gap to the next global of ours (0xc4a2a0)
 int gNumClothesRules; // 0xc4993c
 static void Push_5bb(int v) { gClothesRules_c49940[gNumClothesRules++] = v; }
 // DATA\CLOTHES.DAT "rule" blocks: each rule (cuts, setc, tex, hide, ignore, exclusive, ...) as an
@@ -393,10 +393,6 @@ void Func_5bc350(float a0) {
     Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 
-extern unsigned char g_8b1f6c[]; // 0x8b1f6c
-extern unsigned char g_8b1f4c[]; // 0x8b1f4c
-extern unsigned char g_8a5f58[]; // 0x8a5f58
-
 // writes the hashes of a and b (0 for a null name) into two fields of rec
 // dstA, dstB: two name-hash slots of the record (CClothes::field_0 is an int array; +0x28 is field_0[10])
 static void SetHashPair_5bc380(int* dstA, int* dstB, const char* a, const char* b) {
@@ -417,13 +413,13 @@ void Func_5bc380(const char* a, const char* b, const char* part) {
     CClothes* rec = gPlayerInfos[0].m_ped->m_playerData->m_pPedClothesDesc;
     if (!strcmp(part, "torso")) SetHashPair_5bc380(&rec->field_0[10], &rec->field_0[0], a, b);
     if (!strcmp(part, "legs")) SetHashPair_5bc380(&rec->field_0[12], &rec->field_0[3], a, b);
-    if (!strcmp(part, (const char*)g_8b1f6c)) SetHashPair_5bc380(&rec->field_0[13], &rec->field_0[4], a, b);
+    if (!strcmp(part, "feet")) SetHashPair_5bc380(&rec->field_0[13], &rec->field_0[4], a, b);
     if (!strcmp(part, "head")) SetHashPair_5bc380(&rec->field_0[11], &rec->field_0[1], a, b);
     if (!strcmp(part, "necklace")) SetHashPair_5bc380(&rec->field_0[23], &rec->field_0[5], a, b);
     if (!strcmp(part, "watch")) SetHashPair_5bc380(&rec->field_0[24], &rec->field_0[6], a, b);
     if (!strcmp(part, "glasses")) SetHashPair_5bc380(&rec->field_0[25], &rec->field_0[7], a, b);
-    if (!strcmp(part, (const char*)g_8b1f4c)) SetHashPair_5bc380(&rec->field_0[26], &rec->field_0[8], a, b);
-    if (!strcmp(part, (const char*)g_8a5f58)) SetHashPair_5bc380(&rec->field_0[27], &rec->field_0[9], a, b);
+    if (!strcmp(part, "hat")) SetHashPair_5bc380(&rec->field_0[26], &rec->field_0[8], a, b);
+    if (!strcmp(part, "extra1")) SetHashPair_5bc380(&rec->field_0[27], &rec->field_0[9], a, b);
     Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 
@@ -1037,7 +1033,7 @@ RwTexture* Func_5beb10(RwTexture* tex, int slot, unsigned key, int* nextSlot) {
 }
 
 // RenderWare (and RpSkin / RpHAnim plugin) calls of the builder; placeholder names
-extern CDirEntry gPlayerImgEntries_c4a820[];                                                                                     // 0xc4a820
+CDirEntry gPlayerImgEntries_c4a820[550]; // 0xc4a820 550 entries: Init(0x226) at the use, gap to 0xc4ece0 = 550 * 0x20
 char* gDefaultClothes_943634[5] = {"torso", "head", "hands", "legs", "feet"}; // 0x943634 model names for empty slots 0-4
 char* gClothesTexNames_943678[10] = {"torso", "head", "torso", "legs", "feet", "necklace", "watch", "glasses", "hat", "extra1"}; // 0x943678 texture names of the 10 materials
 CClothes* gOldDesc_c4ece0; // 0xc4ece0

@@ -49,6 +49,9 @@
 #include "PlayerInfo.h"
 #include "CWeaponModelInfo.h"
 #include "rw_api.h"
+unsigned short gModel_93fe54 = 65535; // 0x93fe54
+unsigned short gModel_93fe78 = 65535; // 0x93fe78
+tPickupMessage ms_Messages[16]; // 0x9f0098
 char gUseCarAI[16]; // 0x9f50c0
 CPickup gPickups[620]; // 0x9f02d8
 CPath gStreamingArray[475]; // 0x9f5280
@@ -341,7 +344,7 @@ bool CPickup::IsVisible() {
 
 extern unsigned char gActiveCam;               // 0xbfc4a1
 extern unsigned char gClockHours;              // 0xbfd4c7
-extern unsigned char gPickupColours_459[][8];  // 0x9148d8
+unsigned char gPickupColours_459[0x36][8] = {128, 128, 128, 0, 0, 0, 128, 63, 128, 128, 128, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 128, 255, 128, 0, 0, 0, 128, 63, 100, 100, 255, 0, 0, 0, 128, 63, 255, 255, 100, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63}; // 0x9148d8 54 rows: index 0x35 is used (line 391); row 54 at 0x914a88 is float data (0x39a3d70a), not a colour row (every row has 00 00 80 3f at +4)
 extern CText gText;                        // 0x949960
 bool PickupSpecialCoronaZone();                // 0x742760
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar,
@@ -462,8 +465,6 @@ void CPickups::DoPickUpEffects(CEntity* object) {
 extern int gCutsceneState;           // 0xbd6f38 (== 2: no objects)
 CEntity* CreateObject(int model, bool b);               // 0x5b9160
 void MakeSureSlotInObjectPoolIsEmpty(int slot);     // 0x565280 (CPools::MakeSureSlotInObjectPoolIsEmpty in Pools.h; not included: its gVehiclePool clashes with VehPool.h)
-extern short gModel_93fe54_45a; // 0x93fe54
-extern short gModel_93fe78_45a; // 0x93fe78
 // pickups of types 4 and 8 within r of pos are removed (blip, object; marked removed, type 0)
 // 0x45aa40
 void CPickups::RemoveUnnecessaryPickups(const CVector* pos, float r) {
@@ -550,9 +551,9 @@ have:
     ((CObject*)*obj)->m_objectFlagBits.bit25 = PickUpShouldBeInvisible();
     (*obj)->m_flags |= 0x80000000;
     (*obj)->RegisterReference((CEntity**)obj);
-    if (m_nModelIndex == gModel_93fe54_45a)
+    if (m_nModelIndex == (short)gModel_93fe54)
         ((CObject*)*obj)->m_pickupAmmo = (char)m_nAmmo;
-    else if (m_nModelIndex == gModel_93fe78_45a)
+    else if (m_nModelIndex == (short)gModel_93fe78)
         ((CObject*)*obj)->m_pickupAmmo = (char)m_nAmmo;
     else
         ((CObject*)*obj)->m_pickupAmmo = 0;
@@ -1368,7 +1369,8 @@ stop:
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 float g_914864 = 0.0004f; // 0x914864
 // car recording playback: 16 slots (VehicleRecording.h); frames are 0x20 bytes with the time (ms) at +0
-extern unsigned gPrevTimeInMs_c0fd60, gTimeInMs_45e;         // 0xc0fd60 (the previous frame's), 0xc0fd74
+extern unsigned gPrevTimeInMs_c0fd60;                        // 0xc0fd60 (the previous frame's), unsigned: fild + fadd fix-up at 0x45ec84
+extern unsigned gTimeInMs_45e;                               // 0xc0fd74
 void StopPlayback_45dd00(int slot);                          // 0x45dd00
 void StopPlaybackOfVehicle(CVehicle* v);                     // 0x45e9c0
 void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop);   // 0x45e0c0

@@ -1846,14 +1846,14 @@ void ColModelGetTrianglePlanes(CColModel* m) {
 // constructed ones); here they are used in place without the guard, which only matters for the dtors.
 extern CMatrix gColMatAtoB_9e04f0;  // 0x9e04f0 inverse(B) * A keep extern: the class has a constructor, its initializer is not written yet
 extern CMatrix gColMatBtoA_9e04a8;  // 0x9e04a8 inverse(A) * B keep extern: the class has a constructor, its initializer is not written yet
-extern CColSphere gColSpheresA_9dfaa8[];  // 0x9dfaa8 A's spheres (or disks) in B's space, 128 records
+CColSphere gColSpheresA_9dfaa8[128]; // 0x9dfaa8 A's spheres (or disks) in B's space, 128 records (gap to 0x9e04a8 = 0xa00 = 128 * 0x14)
 int gColSphereIdxA_9df8a8[128]; // 0x9df8a8 A's spheres touching B's box (128)
-extern CColSphere gColSpheresB_9deea8[];  // 0x9deea8 B's spheres, then B's disks, in A's space (128 records)
+CColSphere gColSpheresB_9deea8[128]; // 0x9deea8 B's spheres, then B's disks, in A's space (128 records; gap to 0x9df8a8 = 0xa00 = 128 * 0x14)
 int gColSphereIdxB_9deca8[128]; // 0x9deca8 B's spheres touching A's box (128)
 int gColBoxIdxB_9deba8[64]; // 0x9deba8 B's boxes touching A's bounding sphere (64)
 int gColTriIdxB_9de248[600]; // 0x9de248 B's triangles touching A's bounding sphere (600)
 char gColLineHit_9de238[16]; // 0x9de238 per line of A: hit
-extern CColLine gColLinesA_9de038[]; // 0x9de038 A's lines in B's space (start +0, end +0x10; 16)
+extern CColLine gColLinesA_9de038[16]; // 0x9de038 A's lines in B's space (start +0, end +0x10; 16; gap to 0x9de238 = 16 * 0x20) keep extern: the class has a constructor
 int gColLineIdx_9ddff8[16]; // 0x9ddff8 A's lines tested (all of them)
 int gColTriIdxA_9dd698[600]; // 0x9dd698 A's triangles touching B's bounding sphere (600)
 int gColBoxIdxA_9dd598[64]; // 0x9dd598 A's boxes touching B's bounding sphere

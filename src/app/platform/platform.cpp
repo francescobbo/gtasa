@@ -144,7 +144,6 @@ float gVec_9465dc[3] = {0.0f, 1.0f}; // 0x9465dc (see below)
 char Func_779500();                            // 0x779500
 void Func_8376f0(char* path);                  // 0x8376f0
 float gVec_9465e8[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8
-extern const char s____views_txt_009465f3[];   // 0x9465f3 ("?./views.txt", +1 used)
 
 // 0x6374d0
 // Draft: string calls go through DAT_00d23664 slots, assumed to be strcpy/strlen/strcat/sprintf (unverified).
@@ -422,7 +421,7 @@ bool Func_637c00() {
     RwFileFunctions* iface = RwOsGetFileInterface();
     if (!iface)
         return g_ca3dec != 0;
-    char* path = CopyPathWithBackslashes_779460(s____views_txt_009465f3 + 1);
+    char* path = CopyPathWithBackslashes_779460("./views.txt");
     void* file = iface->fopen(path, "r");
     LayoutBulkCall_7794e0((intptr_t)path);
     if (file) {
@@ -478,7 +477,7 @@ int Func_637e30(RwCamera* obj) {
     RwFileFunctions* iface = RwOsGetFileInterface();
     if (!iface)
         return 0;
-    char* path = CopyPathWithBackslashes_779460(s____views_txt_009465f3 + 1);
+    char* path = CopyPathWithBackslashes_779460("./views.txt");
     void* file = iface->fopen(path, "a");
     LayoutBulkCall_7794e0((intptr_t)path);
     if (!file) {

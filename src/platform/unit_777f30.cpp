@@ -40,7 +40,7 @@ void __stdcall Draft_53bbc0(int param_1, int param_2); // 0x53bbc0 (stdcall, ret
 void __stdcall Draft_53bde0(int param_1, int param_2); // 0x53bde0 (stdcall, ret 8: no object)
 extern char g_c007a0;            // 0xc007a0: debug pad on the keyboard
 extern unsigned char gActiveCam; // 0xbfc4a1
-extern char g_bfe044[];          // 0xbfe044 per-pad byte (index 1..16)
+char g_bfe044[17]; // 0xbfe044 per-pad byte (index 1..16; loops 1..0x10 at lines 60 and 85 read index 16): 17 entries
 
 // 0x777f70
 int PadDown_777f70(void) {

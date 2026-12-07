@@ -8,7 +8,7 @@
 #include "Vehicle.h"
 #include <stdlib.h>
 extern unsigned char gPlayerIndex; // 0xc100bc
-extern CPlayerInfo gPlayers[];     // 0xc100d0 player infos (the ped at +0)
+extern CPlayerInfo gPlayerInfos[2]; // 0xc100d0 player infos (the ped at +0)
 int IsVeryBusy();                  // 0x4078a0
 
 int RandomRange(int lo, int hi);       // 0x407320
@@ -69,7 +69,7 @@ int ChooseStareGesture(CPed* ped, CEntity* held) {
 // false while the player drives faster than the limit, or while 0x4078a0 says so
 // 0x686ed0
 bool Func_686ed0() {
-    CPed* ped = gPlayers[gPlayerIndex].m_ped;
+    CPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     CVehicle* veh = ped->m_pVehicle;
     if ((ped->m_nPedFlags & 0x100) && veh) {
         float sx = veh->m_vecMoveSpeed.x, sy = veh->m_vecMoveSpeed.y, sz = veh->m_vecMoveSpeed.z;

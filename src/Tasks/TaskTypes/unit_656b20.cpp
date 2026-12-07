@@ -211,7 +211,7 @@ bool CTaskSimpleStandUp::ProcessPed(CPed* p0) {
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 void Func_657da0(CEntity* ped);                            // 0x657da0
 int RandomRange(int lo, int hi);                        // 0x407320 random int in [lo, hi)
-extern char gTaskComplexWaitForDryWeatherVtbl_8b90ac[]; // 0x8b90ac
+extern char gTaskComplexWaitForDryWeatherVtbl_8b90ac[]; // 0x8b90ac keep extern: vtable of CTaskComplexWaitForDryWeather (a real ctor is the fix)
 // ---- 0x65ab80 CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask (class in unit_6533a0.cpp)
 // after the stand-still: down (or straight to the idle with +0x11), unless the anims are wanted and
 // not loaded yet (another stand-still); down, idle, up, then done

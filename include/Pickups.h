@@ -61,4 +61,4 @@ struct tPickupMessage {
     const char* Text;          // +0x20
 };
 typedef char tPickupMessage_size_check[sizeof(tPickupMessage) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
-extern tPickupMessage ms_Messages[]; // 0x9f0098
+extern tPickupMessage ms_Messages[16]; // 0x9f0098 16 entries: bound ms_NumMessages <= 15 (unit_458e20.cpp:402); gap to 0x9f02d8 exact (576 = 16 * 36)

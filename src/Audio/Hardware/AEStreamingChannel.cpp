@@ -11,6 +11,12 @@
 #include "AEStreamingDecoder.h"
 #include "AESmoothFadeThread.h"
 
+// GUIDs in .rdata, read from the exe (the GUID's Data1..Data4 fields in order)
+extern const GUID gGuidAllObjects = {0xaa114de5, 0xc262, 0x4169, {0xa1, 0xc8, 0x23, 0xd6, 0x98, 0xcc, 0x73, 0xb5}};  // 0x8a278c
+extern const GUID gIID_IDirectSoundFXParamEq = {0xc03ca9fe, 0xfe90, 0x4204, {0x80, 0x78, 0x82, 0x33, 0x4c, 0xd1, 0x77, 0xda}};  // 0x8a286c
+extern const GUID gGuidStandardParamEq = {0x120ced89, 0x3bf4, 0x4173, {0xa1, 0x32, 0x3c, 0xb4, 0x06, 0xcf, 0x32, 0x31}};  // 0x8a295c
+extern const GUID gGuidNull = {0, 0, 0, {0, 0, 0, 0, 0, 0, 0, 0}};  // 0x8a29ec
+
 // 0x4fd1c0
 CAEStreamingChannel::CAEStreamingChannel(IDirectSound8* directSound, short channelId) : CAEAudioChannel(directSound, channelId, 48000, 16) {
     m_fEQScaleFactor = 1.0f;

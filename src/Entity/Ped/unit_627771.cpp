@@ -335,7 +335,7 @@ void CPlayerPed::Func_628270(int type) {
 // becomes the target (+0x79c, held 1 s via +0x7a0) and, for a gun that can aim, gets a gun-aimed-at event
 // (through its group when it has one). Not matched yet.
 void Func_57c3b0();                                                                                         // 0x57c3b0 resets the line test's ignored entity
-extern unsigned char g_activeCam_627;                                                                           // 0xbfc4a1
+extern unsigned char gActiveCam;                                                                           // 0xbfc4a1
 bool ProcessLineOfSight(CVector*, CVector*, CColPoint*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90 ProcessLineOfSight
 extern CEntity* gIgnoredEntity;                                                                           // 0xc100b0
 extern char g_c100b7;                                                                                       // 0xc100b7
@@ -360,7 +360,7 @@ void CPed::UpdateAimedAtPed(bool b) {
         gCamera.Func_521880(range, *(CVector*)posBase, &start.x, &end.x);
     } else {
         // the active camera (stride 0x238): source at 0xbfc758, front at 0xbfc74c
-        unsigned camOff = (unsigned)g_activeCam_627 * 0x238;
+        unsigned camOff = (unsigned)gActiveCam * 0x238;
         start = *(CVector*)(uintptr_t)(0xbfc758u + camOff);
         CVector front = *(CVector*)(uintptr_t)(0xbfc74cu + camOff);
         float dot = front.y * (start.y - src.y) + front.x * (start.x - src.x) + front.z * (start.z - src.z);
@@ -516,7 +516,7 @@ void RemoveAllAssociations(RwObject* clump); // 0x4e0de0
 void* TaskNew(int size);                 // 0x639c00
 void* EventNew(int size);                // 0x4bd3d0
 extern float gTimeScale;                                      // 0xc0fd58
-extern void* gVtbl_CEventPlayerCommandToGroupAttack_8b739c[]; // 0x8b739c
+extern void* gVtbl_CEventPlayerCommandToGroupAttack_8b739c[]; // 0x8b739c keep extern: vtable of CEventPlayerCommandToGroupAttack (build/classes.tsv); the fix is a real constructor
 extern void* g_CTaskSimpleUninterruptable_vftable[18]; // 0x8b7e6c
 char gGroupUsed_c96784[4]; // 0xc96784 (stride 0x2d4)
 // player data +0x34 flag 0x200 set / cleared; set (without 0x400) makes the player's group active

@@ -36,7 +36,7 @@ IMediaSeeking* gMovie_d1dc44; // 0xd1dc44
 
 extern unsigned int g_77a9e5[]; // 0x77a9e5: code bytes, range start of Func_77a9d0 (read as words)
 extern unsigned int g_77aa18[]; // 0x77aa18: code bytes, range end of Func_77a9d0
-extern int g_8a00d8;            // 0x8a00d8: call target read through the asm call in Func_77a9d0
+extern void* const g_8a00d8;    // 0x8a00d8: call target read through the asm call in Func_77a9d0 (a code address in .rdata, peek: table of code addresses). keep extern: .rdata table of code addresses
 
 // Unit 0x778f60-0x77aab0 (split from platform/unit_70a21d.cpp; start: at or before 0x778f60, which is inlined into
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the
@@ -257,7 +257,7 @@ HWND CreateMainWindow(HINSTANCE hInstance) {
                            rc.right - rc.left, rc.bottom - rc.top, NULL, NULL, hInstance, NULL);
 }
 
-extern const GUID gIID_IDirectDraw7; // 0x8a2edc: IID_IDirectDraw7 {15e65ec0-3b9c-11d2-b92f-00609797ea5b}
+extern const GUID gIID_IDirectDraw7 = {0x15e65ec0, 0x3b9c, 0x11d2, {0xb9, 0x2f, 0x00, 0x60, 0x97, 0x97, 0xea, 0x5b}}; // 0x8a2edc: IID_IDirectDraw7 {15e65ec0-3b9c-11d2-b92f-00609797ea5b}
 
 // IDirectDraw7::GetAvailableVidMem for DDSCAPS_VIDEOMEMORY; HRESULT.
 // 0x7795e0

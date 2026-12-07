@@ -36,4 +36,4 @@ public:
     void* field_14;
 };
 typedef char CAnimBlendHierarchy_size_check[sizeof(CAnimBlendHierarchy) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
-extern CAnimBlendHierarchy gAnimations[]; // 0xbc6130
+extern CAnimBlendHierarchy gAnimations[]; // 0xbc6130 keep extern: 2500 entries (gta-reversed ms_aAnimations; the gap to 0xbd4b90 is 2500 * 0x18), but gFireMgr_bc9770 (CFireMgr, unit_466292.cpp) lies inside that range

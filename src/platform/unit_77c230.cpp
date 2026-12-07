@@ -32,7 +32,7 @@ int gField_94db20 = 1; // 0x94db20
 int gField_d19020; // 0xd19020
 int gField_d1dc48; // 0xd1dc48
 
-extern IMediaControl* gPtr_d1dc38; // 0xd1dc38 (DataGlobalsC.h; that header clashes with this unit's own globals)
+struct IMediaControl* gPtr_d1dc38; // 0xd1dc38 (DataGlobalsC.h; that header clashes with this unit's own globals)
 
 // ---- Functions (all cdecl unless noted) ----
 void Func_421900(const char* s);                             // 0x421900 (gets "Active"/"Inactive")

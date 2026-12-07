@@ -75,8 +75,8 @@
 C_PcSave gPcSave; // 0xca3da0
 unsigned short gNumLevelZones_c2eb08; // 0xc2eb08
 unsigned short g_c2eff0; // 0xc2eff0
-extern char g_ca8971; // 0xca8971
-extern char g_ca8970; // 0xca8970
+extern unsigned char g_ca8971; // 0xca8971
+extern unsigned char gGeneratorsForced; // 0xca8970
 
 // Unit 0x5ec2c7-0x5f1820 (0x5ead60-0x5ec2c7 is libjpeg: third_party/jpeg-6b) (split from unit_5cd0de.cpp; start: medium objmap boundary).
 bool Func_5eccb0(void* data, int size); // 0x5eccb0
@@ -511,7 +511,7 @@ bool Func_5effc0();
 void Func_43a850();                // 0x43a850
 void Func_552d70();                // 0x552d70
 void Func_636c70();                // 0x636c70
-extern CPlayerInfo gPlayers[2];    // 0xc100d0
+extern CPlayerInfo gPlayerInfos[2];    // 0xc100d0
 extern unsigned char gPlayerIndex; // 0xc100bc
 
 // the save: "BLOCK" + each block, padded to 0x317fc bytes, then the checksum
@@ -544,7 +544,7 @@ bool Func_5ece00() {
             case 10: Func_5ee970(); break;
             case 11: Func_5ef6d0(); break;
             case 12: Func_5ef520(); break;
-            case 15: gPlayers[gPlayerIndex].Func_5ef730(); break;
+            case 15: gPlayerInfos[gPlayerIndex].Func_5ef730(); break;
             case 16: Func_5ef7b0(); break;
             case 17: Func_5ef8e0(); break;
             case 18: Func_5ee4d0(); break;
@@ -674,7 +674,7 @@ bool Func_5ed1d0(bool* versionMismatch) {
             case 10: Func_5eea50(); break;
             case 11: Func_5ef700(); break;
             case 12: Func_5ef610(); break;
-            case 15: gPlayers[gPlayerIndex].Func_5ef770(); break;
+            case 15: gPlayerInfos[gPlayerIndex].Func_5ef770(); break;
             case 16: Func_5ef860(); break;
             case 17: Func_5ef910(); break;
             case 18: Func_5ee520(); break;
@@ -1017,16 +1017,16 @@ void CPlayerPedDataSaveStructure::Extract(CPlayerData* d) {
 }
 
 extern int g_9e2604; // 0x9e2604
-extern int g_9e2600; // 0x9e2600
+extern unsigned g_9e2600; // 0x9e2600 (unsigned: the timer is unsigned in unit_443e60.cpp)
 extern unsigned char* g_9e262c;                                                            // 0x9e262c a zone info (0x11 bytes each at 0xc2eff8) or 0
 extern CZone* g_9e2628;                                                                    // 0x9e2628 a navigation zone (0x20 bytes each at 0xc309a0) or 0
-extern int g_9e2648; // 0x9e2648
+extern int g_9e2648; // 0x9e2648 keep extern: CVector in unit_443e60 (x dword read as int here, bits); g_9e264c/g_9e2650 are ints inside it
 int g_9e264c; // 0x9e264c
 int g_9e2650; // 0x9e2650
 extern int g_9e2624; // 0x9e2624
 extern int g_9e25f0; // 0x9e25f0
 extern int g_9e25f8; // 0x9e25f8
-extern int g_9e25f4; // 0x9e25f4
+extern unsigned g_9e25f4; // 0x9e25f4 (unsigned, as in unit_443e60.cpp)
 extern int g_9e25ec; // 0x9e25ec
 extern float g_9e25e8;                                                                     // 0x9e25e8
 extern CVector gAttackPos_9e2654;                                                          // 0x9e2654 the gang war attack target (x, y, z)
@@ -1248,7 +1248,7 @@ bool Func_5ee890() {
         if (type == 0) {
             p = new (handle) CPlayerPed(0, 0);
             p->m_nWeaponAccuracy = 100;
-            gPlayers[0].m_ped = p;
+            gPlayerInfos[0].m_ped = p;
         }
         p->Vfunc25(); // sic: the last player ped again for other types
         WorldAdd(p);
@@ -1327,9 +1327,9 @@ int g_9e3a94_44a; // 0x9e3a94
 int g_9e3a90_44a; // 0x9e3a90
 int g_9e3a8c_44a; // 0x9e3a8c
 int g_9e3a7c_44a[4]; // 0x9e3a7c
-extern CStoredCar gStoredCars[][4];                  // 0x9e2668 (4 records of 0x40 per garage type)
-extern int gGarageMsgEnd; // 0x9e3aac
-extern int gGarageMsgStart; // 0x9e3ab0
+extern CStoredCar gStoredCars[20][4];                // 0x9e2668 (4 records of 0x40 per garage type; 20 types: StoredCarsIndex_44b9c0 returns 0..19)
+extern unsigned int gGarageMsgEnd; // 0x9e3aac
+extern unsigned int gGarageMsgStart; // 0x9e3ab0
 extern char g_9e3a74;                                // 0x9e3a74
 
 // 0x5eec90
@@ -1406,7 +1406,7 @@ int g_9e230c; // 0x9e230c restart count
 char gByte = 1; // 0x9146a0 wasted costs money
 char gByte_9146a1 = 1; // 0x9146a1 busted costs money
 int g_9e2310[16]; // 0x9e2310
-extern CVector g_9e2380[]; // 0x9e2380
+CVector g_9e2380[17]; // 0x9e2380 17 entries: next referenced 0x9e244c = next global, gap 204 bytes = 17 CVectors (g_9e2310[16] is the parallel table, unproven)
 
 // 0x5ef020
 bool Func_5ef020() {
@@ -1484,11 +1484,11 @@ bool Func_5ef200() {
 }
 
 extern unsigned short gNumListA_abac14;              // 0xabac14
-extern CVector gListAPos[];                   // 0xabacb8
-extern float gListARadius[];                     // 0xabac90
+extern CVector gListAPos[10];                 // 0xabacb8
+extern float gListARadius[10];                   // 0xabac90
 int gListAValue[10]; // 0xabac68
-extern CVector gListBPos[];                   // 0xabad30
-extern float gListBRadius[];                     // 0xabac40
+extern CVector gListBPos[10];                 // 0xabad30
+extern float gListBRadius[10];                   // 0xabac40
 int gListBValue[10]; // 0xabac18
 extern char g_ababfb; // 0xababfb
 char g_ababfa; // 0xababfa
@@ -1569,7 +1569,7 @@ bool Func_5ef520() {
     }
     Func_5eccb0(&count, 4);
     Func_5eccb0(&g_ca8971, 1);
-    Func_5eccb0(&g_ca8970, 1);
+    Func_5eccb0(&gGeneratorsForced, 1);
     unsigned short i = 0;
     do {
         if (gCarGenerators[i].m_nIplId == 0 && gCarGenerators[i].field_1d != 0) {
@@ -1592,7 +1592,7 @@ bool Func_5ef610() {
     Func_6f45e0();
     Func_5ecd30(&gNumCarGenerators, 4);
     Func_5ecd30(&g_ca8971, 1);
-    Func_5ecd30(&g_ca8970, 1);
+    Func_5ecd30(&gGeneratorsForced, 1);
     for (unsigned short i = 0; (int)i < gNumCarGenerators; i++) {
         unsigned short index;
         Func_5ecd30(&index, 2);
@@ -1643,24 +1643,24 @@ float Func_56f540(unsigned short stat);           // 0x56f540
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void SetStatValue(int stat, float v);             // 0x570900
 bool Func_56f5c0();                               // 0x56f5c0
-extern float gStats[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
+extern float g_c0c5a8[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
 extern int gIntStats_c0c228[0xdf];                        // 0xc0c228 (int stats, 0x37c bytes)
 int gStatsB[32]; // 0xc0c0b8 (0x80 bytes)
 extern int gRadioStats[14];                          // 0xc0c080 (0x38 bytes)
-extern int gStatsA[100];                         // 0xc0bef0 (400 bytes)
+extern int g_c0bef0[100];                         // 0xc0bef0 (400 bytes)
 char g_c0b42a[0x80][0x10]; // 0xc0b42a (byte 0 of each)
 
 // 0x5ef7b0
 bool Func_5ef7b0() {
     IncrementStat_572cd0(0xb1, Func_56f540(0xb0));
     SetStatValue(0xb0, 0.0f);
-    Func_5eccb0(gStats, 0x148);
+    Func_5eccb0(g_c0c5a8, 0x148);
     Func_5eccb0(gIntStats_c0c228, 0x37c);
     Func_5eccb0(gStatsB, 0x80);
     Func_5eccb0(gStatsC, 8);
     Func_56f5c0();
     Func_5eccb0(gRadioStats, 0x38);
-    Func_5eccb0(gStatsA, 400);
+    Func_5eccb0(g_c0bef0, 400);
     for (int i = 0; i < 0x80; i++)
         Func_5eccb0(g_c0b42a[i], 1);
     return true;
@@ -1668,12 +1668,12 @@ bool Func_5ef7b0() {
 
 // 0x5ef860
 bool Func_5ef860() {
-    Func_5ecd30(gStats, 0x148);
+    Func_5ecd30(g_c0c5a8, 0x148);
     Func_5ecd30(gIntStats_c0c228, 0x37c);
     Func_5ecd30(gStatsB, 0x80);
     Func_5ecd30(gStatsC, 8);
     Func_5ecd30(gRadioStats, 0x38);
-    Func_5ecd30(gStatsA, 400);
+    Func_5ecd30(g_c0bef0, 400);
     for (int i = 0; i < 0x80; i++)
         Func_5ecd30(g_c0b42a[i], 1);
     return true;
@@ -1719,7 +1719,7 @@ bool Func_5efa20() {
     return true;
 }
 
-extern int g_b0fe98[][2];                 // 0xb0fe98
+extern int g_b0fe98[20][2];               // 0xb0fe98
 extern int gNumShopPrices_b11b58;         // 0xb11b58
 extern char gShopItemFlags_b0eae8[0x230]; // 0xb0eae8
 
@@ -2069,7 +2069,7 @@ bool Func_5f0880() {
 }
 
 extern int gOnMissionFlag; // 0xabf01c
-extern int g_abf018; // 0xabf018
+extern unsigned g_abf018; // 0xabf018 unsigned: jb/jbe compares at 0x4f0568-0x4f0598
 CEntity* gObjects[20]; // 0xabc350 invisible entities
 extern int gListB_abc260[0x14];                                        // 0xabc260
 char g_abbe2b; // 0xabbe2b

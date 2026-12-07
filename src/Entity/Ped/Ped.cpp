@@ -886,7 +886,7 @@ void ClearBlip(int type, int handle); // 0x5a52d0
 void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890 the skin's anim hierarchy
 int RpHAnimIDGetIndex(void* h, int bone); // 0x7f99a0 bone index
 RwMatrix* RpHAnimHierarchyGetMatrixArray(void* h);         // 0x7f9920 bone matrices
-extern CVector gBoneOffsets_9441e0[];   // 0x9441e0 (CVector per bone id, used before the skin is updated)
+extern CVector gBoneOffsets_9441e0[303]; // 0x9441e0 (CVector per bone id, used before the skin is updated; 303 entries: peek)
 // the bone's position: from the skin's matrices (updated first when update), else from the offset table
 // 0x600510
 void CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
@@ -2400,7 +2400,7 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player);                      
 int GetClumpPluginInt(void* clump);                                                                              // 0x767220
 void SetClumpPluginInt(void* clump, int a);                                                                      // 0x767200
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
-extern CColPoint gColPoints_c96190_605[];                                                                      // 0xc96190
+CColPoint gColPoints_c96190_605[32]; // 0xc96190 32 points: gap 0x580 = 32 * 0x2c (CColPoint), next referenced = next global 0xc96710
 extern char bForceProcessControl;                                                                                // 0xc100b6
 bool BloodOn();                                                                                                  // 0x54d750
 void AddParticle_605(int type, void* tex, CVector* pos, float size, float a, float b, float c, int alpha, int d,

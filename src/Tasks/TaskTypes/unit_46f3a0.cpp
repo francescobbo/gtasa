@@ -140,7 +140,7 @@ void RequestModel_408b00(int id, int flags); // 0x408b00
 // 0x46f4b0
 void RequestStreamedScript(int index, int flags) { RequestModel_408b00(index + 0x6676, flags); }
 
-extern char gStreamedScriptLoaded[][0x14]; // 0x9dc9e8
+char gStreamedScriptLoaded[82][0x14]; // 0x9dc9e8
 // 0x46f4d0
 bool Func_46f4d0(int a0) { return gStreamedScriptLoaded[a0][0] == 1; }
 
@@ -663,8 +663,8 @@ CBrains::CBrains() { Func_46f930(); }
 
 int GetScriptHandle(int index, int type); // 0x486550
 // the script brains (CBrains, Brains.h)
-extern char gStreamedScriptLoaded[][0x14]; // 0x9dc9e8
-extern char gScriptBrainUsers[][0x20];     // 0xabf4d4
+extern char gStreamedScriptLoaded[82][0x14]; // 0x9dc9e8
+char gScriptBrainUsers[82][0x20]; // 0xabf4d4
 
 // 0x46fa90
 short CBrains::GetIndexOfScriptBrainWithThisName(const char* name, char type) {
@@ -761,7 +761,7 @@ bool CBrains::IsObjectWithinBrainActivationRange(CObject* e, CVector* player) {
 }
 
 int Func_586840(const char* name, int type); // 0x586840 zone index by name
-extern char gZoneInfo[][0x11];               // 0xc2f008
+extern char gZoneInfo[380][0x11];            // 0xc2f008 380 rows, see unit_4756df.cpp (keep extern there)
 int FindIplSlot(const char* name);           // 0x404ba0
 void RequestIplAndIgnore(int slot);          // 0x405950
 int GetPedTypeBit(int a0); // 0x6251d0
