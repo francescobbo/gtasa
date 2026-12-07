@@ -260,6 +260,7 @@ TexDictionary::getCurrent(void)
 static Texture *defaultFindCB(const char *name);
 static Texture *defaultReadCB(const char *name, const char *mask);
 
+bool32 Texture::convertNativeOnRead = 0;
 Texture *(*Texture::findCB)(const char *name) = defaultFindCB;
 Texture *(*Texture::readCB)(const char *name, const char *mask) = defaultReadCB;
 
@@ -471,18 +472,23 @@ Texture::streamReadNative(Stream *stream)
 	}
 	uint32 platform = stream->readU32();
 	stream->seek(-16);
+	Texture *tex = nil;
 	if(platform == FOURCC_PS2)
-		return ps2::readNativeTexture(stream);
-	if(platform == PLATFORM_D3D8)
-		return d3d8::readNativeTexture(stream);
-	if(platform == PLATFORM_D3D9)
-		return d3d9::readNativeTexture(stream);
-	if(platform == PLATFORM_XBOX)
-		return xbox::readNativeTexture(stream);
-	if(platform == PLATFORM_GL3)
-		return gl3::readNativeTexture(stream);
-	assert(0 && "unsupported platform");
-	return nil;
+		tex = ps2::readNativeTexture(stream);
+	else if(platform == PLATFORM_D3D8)
+		tex = d3d8::readNativeTexture(stream);
+	else if(platform == PLATFORM_D3D9)
+		tex = d3d9::readNativeTexture(stream);
+	else if(platform == PLATFORM_XBOX)
+		tex = xbox::readNativeTexture(stream);
+	else if(platform == PLATFORM_GL3)
+		tex = gl3::readNativeTexture(stream);
+	else
+		assert(0 && "unsupported platform");
+	// GTA port (GTA.md): RW semantics, a native texture comes back usable by the running driver
+	if(tex && tex->raster && convertNativeOnRead)
+		tex->raster = Raster::convertTexToCurrentPlatform(tex->raster);
+	return tex;
 }
 
 void

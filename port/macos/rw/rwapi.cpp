@@ -27,11 +27,11 @@
 #include "RwFileFunctions.h"
 #include "IKBone.h"
 #include "../port/macos/platform/platform.h"
+#ifdef RW_GL3
+#include "src/gl/rwgl3.h"  // EngineOpenParams (SDL3)
+#endif
 
 // RW SDK structs rw_api.h only forward-declares (rwplcore.h, rpworld.h)
-struct RwRGBAReal {
-    RwReal red, green, blue, alpha;
-};
 struct RwSphere {
     RwV3d center;
     RwReal radius;
@@ -273,12 +273,26 @@ struct RwEngineOpenParams {
     void* displayID;  // the window (HWND)
 };
 RwBool RwEngineOpen(RwEngineOpenParams* params) {
-    // NULL backend: no window. GL3 (phase 4 step 4) takes the SDL window behind params->displayID.
-    (void)params;
+#ifdef RW_GL3
+    // librw makes the SDL window and its GL context at RwEngineStart, into the game's window (platform/window.cpp)
+    port::Window* w = params ? port::WindowFrom((HWND)params->displayID) : nullptr;
+    static void* sNoWindow;
+    static rw::EngineOpenParams op;
+    op.window = (SDL_Window**)(w ? &w->sdl : &sNoWindow);
+    op.fullscreen = 0;
+    op.width = w ? w->width : 640;
+    op.height = w ? w->height : 480;
+    op.windowtitle = w ? w->title.c_str() : "GTA: San Andreas";
+    return rw::Engine::open(&op) ? 1 : 0;
+#else
+    (void)params;  // NULL backend: no window
     return rw::Engine::open(nil) ? 1 : 0;
+#endif
 }
 RwBool RwEngineStart() {
     if (!rw::Engine::start()) return 0;
+    // the TXDs hold D3D9 rasters: a native read gives the running driver's raster in RW (librw: GTA.md)
+    rw::Texture::convertNativeOnRead = rw::platform != rw::PLATFORM_NULL && rw::platform != rw::PLATFORM_D3D9;
     gPortRwGlobals.dOpenDevice.zBufferNear = rw::im2d::GetNearZ();
     gPortRwGlobals.dOpenDevice.zBufferFar = rw::im2d::GetFarZ();
     return 1;

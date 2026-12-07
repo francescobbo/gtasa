@@ -48,7 +48,7 @@ returned temporary (8). It also defines `_MSC_VER`, which the macOS SDK must not
 | 1 | Every `src/` unit compiles for arm64 | **done**: 416/416, `libgta_game.a` |
 | 2 | 64-bit correctness | casts done (wave 1); raw-offset field accesses: `tools/fieldify.py` (below); 403 `operator new(0x..)`, 222 `long` |
 | 3 | Link: one definition per symbol | 15,573 undefined: ~9.2k data/C names, ~6.4k C++ functions (many are per-unit aliases of one address) |
-| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1 (librw builds), 2 (RW object types are librw objects) and 3a (the SDK-named RW functions on librw, `rw/rwapi.cpp`) done; next: 3b, the ~155 RW internals main still calls `Func_<addr>` |
+| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a done; step 4.1 done: the game's RW API draws textured models in a GL3 window (`tests/rw_test.cpp`). Next: 4.2, the RW D3D9-driver calls and the D3D9 device the game uses directly; 3b (main names ~155 RW internals) in parallel |
 | 5 | Platform layer: SDL3 window/input, OpenAL or SDL audio, file paths, threads | kernel32/registry/COM/QuickTime/WinSock done (`platform/`); window, input, D3D, sound stop with `PORT_UNIMPLEMENTED` |
 | 6 | First frame, then Metal (SDL3 GPU) | not started |
 
@@ -110,6 +110,8 @@ changed the struct, and the port header needs the same field.
   `rw/rwapi_aliases.cpp`: the same functions under the other parameter lists units declare them with.
 - Not on librw yet: RW internals main has no SDK name for (`Func_7805c0`, `SetAlpha`, ...; list them with
   `ninja -C build/macos/cmake gta_sa` and the RW address range), the D3D9 driver calls (step 4).
+- `tests/rw_test.cpp` (`gta_rw_test`, run from the game folder): the RW API through the game's declarations; on
+  GL3 (`-DGTA_LIBRW_GL3=ON`) it opens the game's window and draws `wheels.DFF` with `wheels.txd`.
 - Checked on real data: `wheels.DFF` and `vehicle.txd` loaded by librw, read through the game's types, match field
   for field.
 
