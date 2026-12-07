@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
+#include <vector>
 
 #include <windows.h>
 #include "rw_api.h"
@@ -47,6 +49,18 @@ int Func_5f3990();                               // 0x5f3990: the building and v
 int Func_5f1840();                               // 0x5f1840: the vehicle pipeline
 void Func_5f1890();                              // 0x5f1890: the vehicle pipeline's light from gDirLight
 RpClump* SetVehicleAtomicRender(RpClump* clump);  // 0x5f18d0
+RpAtomic* SetBuildingPipeline_5f3910(RpAtomic* atomic);  // 0x5f3910: the building pipeline
+void SetupBuildingAtomic(RpAtomic* atomic);              // 0x5f39d0: vertex colour pipeline with night colours
+int IsBuildingAtomic(RpAtomic* atomic);                  // 0x5f3a10
+int GetPipelineId(RpAtomic* atomic);                     // 0x763d10
+void Func_5f3a60();                                      // 0x5f3a60: the day/night balance from the clock
+void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int force);  // 0x5f2dc0: night/day blend into prelit
+RwRGBA* GetExtraColours_5f2940(RpGeometry* geo);         // 0x5f2940: the night colours
+RpAtomic* SetVcolPipeline_5f2c90(RpAtomic* atomic);      // 0x5f2c90
+// src/ calls these three under a second name (a matching device); on the port nothing collapses them yet
+RwRGBA* GetExtraColours_5f2940_alias(RpGeometry* geo) { return GetExtraColours_5f2940(geo); }
+RpAtomic* SetVcolPipeline_5f2c90_alias(RpAtomic* atomic) { return SetVcolPipeline_5f2c90(atomic); }
+RpAtomic* SetBuildingPipeline_5f3910_alias(RpAtomic* atomic) { return SetBuildingPipeline_5f3910(atomic); }
 int IsMatFxAtomic(RpAtomic* atomic);              // 0x5f1910: on the vehicle pipeline
 RpLight* gAmbientLight;                          // 0xd13c40 (src/ defines it in a unit the test does not link)
 RpLight* gDirLight;                              // 0xd13c44
@@ -75,6 +89,33 @@ static RpClump* LoadClump(const char* path) {
     if (!s) return nullptr;
     RpClump* c = RwStreamFindChunk(s, 0x10, nullptr, nullptr) ? RpClumpStreamRead(s) : nullptr;  // rwID_CLUMP
     RwStreamClose(s, nullptr);
+    return c;
+}
+
+// A model from an IMG archive (VER2: "VER2", count, then 32-byte entries {offset, streaming size, archive
+// size in 2 KB sectors, name[24]}), read through a memory stream as the game's streaming does
+static RpClump* LoadClumpFromImg(const char* img, const char* name) {
+    FILE* f = fopen(img, "rb");
+    if (!f) return nullptr;
+    char magic[4];
+    uint32_t n = 0;
+    RpClump* c = nullptr;
+    if (fread(magic, 4, 1, f) == 1 && !memcmp(magic, "VER2", 4) && fread(&n, 4, 1, f) == 1) {
+        for (uint32_t i = 0; i < n && !c; i++) {
+            struct { uint32_t offset; uint16_t streamSize, archiveSize; char name[24]; } e;
+            if (fread(&e, sizeof e, 1, f) != 1) break;
+            if (strncasecmp(e.name, name, sizeof e.name)) continue;
+            uint32_t size = (e.streamSize ? e.streamSize : e.archiveSize) * 2048u;
+            std::vector<unsigned char> buf(size);
+            fseek(f, (long)e.offset * 2048, SEEK_SET);
+            if (fread(buf.data(), size, 1, f) != 1) break;
+            RwMemory mem = {buf.data(), size};
+            RwStream* s = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
+            c = RwStreamFindChunk(s, 0x10, nullptr, nullptr) ? RpClumpStreamRead(s) : nullptr;  // rwID_CLUMP
+            RwStreamClose(s, nullptr);
+        }
+    }
+    fclose(f);
     return c;
 }
 
@@ -329,7 +370,7 @@ static void Render(RpClump* clump, HWND wnd, const char* shot, const char* which
     ((rw::Camera*)cam)->frameBuffer = (rw::Raster*)RwRasterCreate(rc.right, rc.bottom, 0, 2);  // rwRASTERTYPECAMERA
     ((rw::Camera*)cam)->zBuffer = (rw::Raster*)RwRasterCreate(rc.right, rc.bottom, 0, 1);      // rwRASTERTYPEZBUFFER
     RwCameraSetNearClipPlane(cam, 0.05f);
-    RwCameraSetFarClipPlane(cam, 100.0f);
+    RwCameraSetFarClipPlane(cam, 500.0f);
     RwV2d vw = {0.5f, 0.5f * rc.bottom / rc.right};
     RwCameraSetViewWindow(cam, &vw);
     // lights belong to a world in RW (rpworld.h): the game's own world comes with the game code, librw's here
@@ -349,6 +390,7 @@ static void Render(RpClump* clump, HWND wnd, const char* shot, const char* which
     world->addLight((rw::Light*)dir);
     gAmbientLight = amb;
     gDirLight = dir;
+    bool building = !strcmp(which, "building") || !strcmp(which, "vcol");
     // the wheels stand in a row along y: look at the row from +x, a little above, framing all of them
     float ymin = 1e9f, ymax = -1e9f, zc = 0;
     int n = 0;
@@ -366,6 +408,21 @@ static void Render(RpClump* clump, HWND wnd, const char* shot, const char* which
     cm.up = {-0.24f, 0, 0.97f};
     cm.right = {0, -1, 0};          // RW matrices are right-handed: right = up x at (the screen's left)
     cm.pos = {dist, (ymin + ymax) / 2, zc + dist * 0.25f};
+    if (building) {  // one atomic: look at its bounding sphere from a corner above
+        RpAtomic* a = (RpAtomic*)rw::Atomic::fromClump(((rw::Clump*)clump)->atomics.link.next);
+        rw::Sphere* sph = ((rw::Atomic*)a)->getWorldBoundingSphere();
+        CVector at = {-1, -0.7f, -0.5f}, up0 = {0, 0, 1};
+        at.Normalise();
+        CVector right, up;
+        CrossProduct(&right, &up0, &at);  // right = up x at
+        right.Normalise();
+        CrossProduct(&up, &at, &right);
+        float d = sph->radius / vw.x * 1.1f;
+        cm.at = at;
+        cm.up = up;
+        cm.right = right;
+        cm.pos = {sph->center.x - at.x * d, sph->center.y - at.y * d, sph->center.z - at.z * d};
+    }
     RwMatrixUpdate(&cm);
     RwFrameUpdateObjects(cf);
     // the pipeline RW_TEST_PIPELINE names (main)
@@ -373,6 +430,20 @@ static void Render(RpClump* clump, HWND wnd, const char* shot, const char* which
         SetVehicleAtomicRender(clump);
         Func_5f1890();
         FORLIST(lnk, ((rw::Clump*)clump)->atomics) CHECK(IsMatFxAtomic((RpAtomic*)rw::Atomic::fromClump(lnk)));
+    } else if (building) {
+        FORLIST(lnk, ((rw::Clump*)clump)->atomics) {
+            RpAtomic* a = (RpAtomic*)rw::Atomic::fromClump(lnk);
+            if (!strcmp(which, "building")) {
+                SetBuildingPipeline_5f3910(a);
+                CHECK(GetPipelineId(a) == 0x53f2009c);
+            } else {
+                CHECK(GetExtraColours_5f2940(a->geometry) != nullptr);  // the night colours were read
+                SetupBuildingAtomic(a);
+                CHECK(GetPipelineId(a) == 0x53f20098 && IsBuildingAtomic(a));
+            }
+        }
+        Func_5f3a60();                               // the balance (the clock is 0:00 here: night)
+        SetupClumpAtomicPipelines_5f2dc0(clump, 1);  // night/day blend into the prelit colours (vcol only)
     } else if (!strcmp(which, "rw")) {
         RxPipeline* pipe = RxPipelineCreate();
         RxNodeDefinition* def = RxNodeDefinitionGetD3D9AtomicAllInOne();
@@ -394,7 +465,7 @@ static void Render(RpClump* clump, HWND wnd, const char* shot, const char* which
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
         RpClumpRender(clump);
-        if (!getenv("RW_TEST_NO_D3D")) {  // RW_TEST_NO_D3D=1: librw's drawing only
+        if (!building && !getenv("RW_TEST_NO_D3D")) {  // RW_TEST_NO_D3D=1: librw's drawing only
             d3d.Draw(gDevice, frame == 119);
             if (frame == 119) d3d.Check(gDevice, rc.right, rc.bottom);
             RwD3D9GetCurrentD3DDevice();  // the test set the device's transforms itself: RW's caches start again
@@ -407,6 +478,20 @@ static void Render(RpClump* clump, HWND wnd, const char* shot, const char* which
             rw::Image* img = rw::Image::create(w, h, 24);
             img->allocate();
             for (int y = 0; y < h; y++) memcpy(img->pixels + y * img->stride, px + (h - 1 - y) * fb->stride, (size_t)w * 3);
+            if (building) {  // the model covers a good part of the frame, in more than one colour
+                int drawn = 0, colours = 0;
+                unsigned first = 0;
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++) {
+                        const RwUInt8* p = px + y * fb->stride + x * 3;
+                        unsigned c = p[0] | p[1] << 8 | p[2] << 16;
+                        if (abs(p[0] - 40) + abs(p[1] - 60) + abs(p[2] - 90) < 6) continue;
+                        if (!drawn++) first = c;
+                        else if (c != first) colours++;
+                    }
+                printf("building: %d pixels drawn, %d not the first's colour\n", drawn, colours);
+                CHECK(drawn > w * h / 10 && colours > drawn / 4);
+            }
             RwRasterUnlock(fb);
             rw::writePNG(img, shot);
             img->destroy();
@@ -427,7 +512,7 @@ int main(int argc, char** argv) {
     // RW_TEST_PIPELINE: rw (default: RW's all-in-one node with its default callbacks, rw_pipeline.cpp), vehicle
     // (the game's vehicle pipeline, src/render/unit_5f1820.cpp, with the game's plugins) or librw (librw's own).
     const char* pipeline = getenv("RW_TEST_PIPELINE") ? getenv("RW_TEST_PIPELINE") : "rw";
-    bool game = !strcmp(pipeline, "vehicle");
+    bool game = !strcmp(pipeline, "vehicle") || !strcmp(pipeline, "building") || !strcmp(pipeline, "vcol");
     if (game) CHECK(Func_7675a0() && Func_763ca0() && Func_5f39c0() && Func_5f1880());  // the game's own plugins, after RW's
     RwEngineOpenParams p = {wnd};
     CHECK(RwEngineOpen(&p) && RwEngineStart());
@@ -446,9 +531,13 @@ int main(int argc, char** argv) {
         CHECK(txd);
         if (txd) RwTexDictionarySetCurrent(txd);
     }
-    RpClump* clump = LoadClump("models\\generic\\wheels.DFF");
+    // the wheels, or for the building pipelines a building from the game's archive (one atomic, prelit, with
+    // night colours)
+    bool buildingModel = game && strcmp(pipeline, "vehicle");
+    RpClump* clump = buildingModel ? LoadClumpFromImg("models/gta3.img", "sw_trailer03.dff")
+                                                          : LoadClump("models\\generic\\wheels.DFF");
     CHECK(clump);
-    if (clump) ApiChecks(clump, !game);
+    if (clump && !buildingModel) ApiChecks(clump, !game);  // the API checks know the wheels
 #ifdef RW_GL3
     if (clump) Render(clump, wnd, argc > 1 ? argv[1] : "rw_test.png", pipeline);
 #else
