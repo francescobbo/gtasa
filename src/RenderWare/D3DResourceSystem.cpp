@@ -51,6 +51,9 @@ RwStream* ReadPipelineId(RwStream* s, RwInt32 len, void* atomic, RwInt32, RwInt3
     return s;
 }
 
+// 0x763c90
+RwInt32 Func_763c90(const void*, RwInt32, RwInt32) { return 4; }
+
 // Plugin 0x253f2f3 (4 bytes) with stream callbacks; -1 if the stream registration fails.
 // 0x763ca0
 int Func_763ca0() {

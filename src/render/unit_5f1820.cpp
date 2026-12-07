@@ -1,3 +1,4 @@
+#include "VisibilityPlugins.h"
 #include "Entity.h"
 #include "DataGlobals.h"
 #include "DraftArg.h"
@@ -45,6 +46,7 @@
 #include "FxManager.h"
 #include "RwGlobals.h"
 #include "DataGlobalsC.h"
+#include "GeometryExtraColours.h"
 #include "rw_api.h"
 CPlantSurfProp g_cc4230_5f[57]; // 0xcc4230
 D3DLIGHT9 gLight_c8fc10; // 0xc8fc10
@@ -393,10 +395,10 @@ void Func_5f25b0(int a0) {
 // 0x5f25d0
 void Func_5f25d0(RpAtomic* atomic, float balance) {
     RpGeometry* geo = atomic->geometry;
-    *RWPLUGINOFFSET(float, geo, gPlugin + 8) = balance;
-    unsigned char* night = *RWPLUGINOFFSET(unsigned char*, geo, gPlugin);
-    unsigned char* pre = (unsigned char*)geo->preLitLum;
-    unsigned char* day = *RWPLUGINOFFSET(unsigned char*, geo, gPlugin + 4);
+    RWPLUGINOFFSET(GeometryExtraColours, geo, gPlugin)->balance = balance;
+    RwRGBA* night = RWPLUGINOFFSET(GeometryExtraColours, geo, gPlugin)->night;
+    RwRGBA* pre = (RwRGBA*)geo->preLitLum;
+    RwRGBA* day = RWPLUGINOFFSET(GeometryExtraColours, geo, gPlugin)->day;
     int nv = geo->numVertices;
     RpGeometry* g = RpGeometryLock(geo, 8);
     if (balance < 0.0f)
@@ -405,10 +407,10 @@ void Func_5f25d0(RpAtomic* atomic, float balance) {
         balance = 1.0f;
     float inv = 1.0f - balance;
     for (int i = 0; i < nv; i++) {
-        pre[i * 4 + 0] = (unsigned char)(night[i * 4 + 0] * balance + day[i * 4 + 0] * inv);
-        pre[i * 4 + 2] = (unsigned char)(night[i * 4 + 2] * balance + day[i * 4 + 2] * inv);
-        pre[i * 4 + 1] = (unsigned char)(night[i * 4 + 1] * balance + day[i * 4 + 1] * inv);
-        pre[i * 4 + 3] = (unsigned char)(night[i * 4 + 3] * balance + day[i * 4 + 3] * inv);
+        pre[i].red = (RwUInt8)(night[i].red * balance + day[i].red * inv);
+        pre[i].blue = (RwUInt8)(night[i].blue * balance + day[i].blue * inv);
+        pre[i].green = (RwUInt8)(night[i].green * balance + day[i].green * inv);
+        pre[i].alpha = (RwUInt8)(night[i].alpha * balance + day[i].alpha * inv);
     }
     RpGeometryUnlock((g));
 }
@@ -416,8 +418,7 @@ void Func_5f25d0(RpAtomic* atomic, float balance) {
 // 0x5f27a0
 void* Func_5f27a0(void* obj, RwInt32, RwInt32) {
     if (gPlugin > 0) {
-        int* p = RWPLUGINOFFSET(int, obj, gPlugin);
-        memset(p, 0, 12);
+        memset(RWPLUGINOFFSET(GeometryExtraColours, obj, gPlugin), 0, sizeof(GeometryExtraColours));
     }
     return obj;
 }
@@ -435,15 +436,15 @@ void SetEnvMapTexture_5f5d90(RpMaterial* mat, RwTexture* tex);
 // frees the night and day colours
 // 0x5f27c0
 void* Func_5f27c0(void* geo, RwInt32, RwInt32) {
-    void* night = *RWPLUGINOFFSET(void*, geo, gPlugin);
+    RwRGBA* night = RWPLUGINOFFSET(GeometryExtraColours, geo, gPlugin)->night;
     if (night) {
         RwFree(night);
-        *RWPLUGINOFFSET(void*, geo, gPlugin) = 0;
+        RWPLUGINOFFSET(GeometryExtraColours, geo, gPlugin)->night = 0;
     }
-    void* day = *RWPLUGINOFFSET(void*, geo, gPlugin + 4);
+    RwRGBA* day = RWPLUGINOFFSET(GeometryExtraColours, geo, gPlugin)->day;
     if (day) {
         RwFree(day);
-        *RWPLUGINOFFSET(void*, geo, gPlugin + 4) = 0;
+        RWPLUGINOFFSET(GeometryExtraColours, geo, gPlugin)->day = 0;
     }
     return geo;
 }
@@ -452,7 +453,9 @@ void* Func_5f27c0(void* geo, RwInt32, RwInt32) {
 // 0x5f2820
 RwStream* Func_5f2820(RwStream* stream, RwInt32, const void* object, RwInt32, RwInt32) {
     const RpGeometry* geometry = (const RpGeometry*)object;
-    const void* const* colours = *RWPLUGINOFFSET(const void* const*, geometry, gPlugin);
+    // sic: the night colours themselves are read as the pointer: the flag written is the first colour, and the
+    // array written is at the address that colour spells (the game never writes this plugin)
+    const void* const* colours = (const void* const*)RWPLUGINOFFSET(GeometryExtraColours, geometry, gPlugin)->night;
     RwStreamWrite(stream, colours, 4); // file32: PluginPresent_File32
     if (*colours)
         RwStreamWrite(stream, *colours, geometry->numVertices * 4);
@@ -474,19 +477,19 @@ RwStream* ReadExtraColours(RwStream* s, RwInt32, void* geo, RwInt32, RwInt32) {
     // file32: PluginPresent_File32
     RwStreamRead(s, &geo, 4); // the flag goes into the geo slot
     if (geo) {
-        *RWPLUGINOFFSET(void*, g, gPlugin) = RwMalloc(g->numVertices * sizeof(RwRGBA), 0);
-        *RWPLUGINOFFSET(void*, g, gPlugin + 4) = RwMalloc(g->numVertices * sizeof(RwRGBA), 0);
-        *RWPLUGINOFFSET(float, g, gPlugin + 8) = 1.0f;
-        RwStreamRead(s, *RWPLUGINOFFSET(void*, g, gPlugin), g->numVertices * 4);
-        unsigned char* pre = (unsigned char*)g->preLitLum;
+        RWPLUGINOFFSET(GeometryExtraColours, g, gPlugin)->night = (RwRGBA*)RwMalloc(g->numVertices * sizeof(RwRGBA), 0);
+        RWPLUGINOFFSET(GeometryExtraColours, g, gPlugin)->day = (RwRGBA*)RwMalloc(g->numVertices * sizeof(RwRGBA), 0);
+        RWPLUGINOFFSET(GeometryExtraColours, g, gPlugin)->balance = 1.0f;
+        RwStreamRead(s, RWPLUGINOFFSET(GeometryExtraColours, g, gPlugin)->night, g->numVertices * 4);
+        RwRGBA* pre = (RwRGBA*)g->preLitLum;
         int nv = g->numVertices;
         if (pre) {
-            unsigned char* d = *RWPLUGINOFFSET(unsigned char*, g, gPlugin + 4);
+            RwRGBA* d = RWPLUGINOFFSET(GeometryExtraColours, g, gPlugin)->day;
             for (int i = 0; i < nv; i++) {
-                d[i * 4 + 0] = pre[i * 4 + 0];
-                d[i * 4 + 2] = pre[i * 4 + 2];
-                d[i * 4 + 1] = pre[i * 4 + 1];
-                d[i * 4 + 3] = pre[i * 4 + 3];
+                d[i].red = pre[i].red;
+                d[i].blue = pre[i].blue;
+                d[i].green = pre[i].green;
+                d[i].alpha = pre[i].alpha;
             }
         }
     }
@@ -495,10 +498,10 @@ RwStream* ReadExtraColours(RwStream* s, RwInt32, void* geo, RwInt32, RwInt32) {
 
 // extra vertex colours of the geometry (night colours)
 // 0x5f2940
-int GetExtraColours_5f2940(RpGeometry* geo) { return *RWPLUGINOFFSET(int, geo, gPlugin); }
+RwRGBA* GetExtraColours_5f2940(RpGeometry* geo) { return RWPLUGINOFFSET(GeometryExtraColours, geo, gPlugin)->night; }
 
 // 0x5f2960
-int Func_5f2960(int a0) { return gPlugin + a0 + 8; }
+float* Func_5f2960(RpGeometry* geo) { return &RWPLUGINOFFSET(GeometryExtraColours, geo, gPlugin)->balance; }
 
 // 0x5f2a50
 float GetEnvMapScaleX_5f2a50(const char* material) {
@@ -588,7 +591,7 @@ void SetupAtomicPipeline(RpAtomic* a, int force) {
     RpAtomic* atomic = a; // the slot test below hashes the atomic's address
     if (!atomic || g_c8fb80 != a->pipeline)
         return;
-    float d = fabs(*RWPLUGINOFFSET(float, a->geometry, gPlugin + 8) - gFlt_943ff0);
+    float d = fabs(RWPLUGINOFFSET(GeometryExtraColours, a->geometry, gPlugin)->balance - gFlt_943ff0);
     if (!(d > 0.01f) && !force)
         return;
     if (((uintptr_t)atomic / 0x70 & 0xf) == (unsigned)g_c8fb78 || g_c8fb7c || force) {
@@ -614,7 +617,7 @@ void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline) {
 // 0x5f2de0
 int Func_5f2de0() {
     gPlugin = -1;
-    gPlugin = RpGeometryRegisterPlugin(0xc, 0x253f2f9, Func_5f27a0, Func_5f27c0, 0);
+    gPlugin = RpGeometryRegisterPlugin(sizeof(GeometryExtraColours), 0x253f2f9, Func_5f27a0, Func_5f27c0, 0);
     if (gPlugin != -1 && RpGeometryRegisterPluginStream(0x253f2f9, ReadExtraColours, Func_5f2820, Func_5f2860) < 0)
         gPlugin = -1;
     return gPlugin != -1;
@@ -667,7 +670,7 @@ RpAtomic* SetBuildingPipeline_5f3910(RpAtomic* atomic) {
     SetPipelineId(atomic, 0x53f2009c);
     return atomic;
 }
-int GetExtraColours_5f2940_alias(RpGeometry* geo); // 0x5f2940 (alias: the original calls it from another object file; defined above it would be inlined, or allocated for)
+RwRGBA* GetExtraColours_5f2940_alias(RpGeometry* geo); // 0x5f2940 (alias: the original calls it from another object file; defined above it would be inlined, or allocated for)
 RpAtomic* SetVcolPipeline_5f2c90_alias(RpAtomic* atomic);     // 0x5f2c90 (alias: keeps the call)
 RpAtomic* SetBuildingPipeline_5f3910_alias(RpAtomic* atomic); // 0x5f3910 (alias: keeps the call)
 // geometries with extra colours get the vertex-colour pipeline, others the building one
@@ -1030,6 +1033,9 @@ CVector* Func_5f48f0(CVector* p0) {
     return p0;
 }
 
+// 0x5f49c0
+RwInt32 Func_5f49c0(const void*, RwInt32, RwInt32) { return gPlugin_944000 != -1 ? 0x1c : -1; }
+
 // The flag accessors of the three pools (env map material, env map atmosphere, spec map material), as explicit
 // instantiations (see unit_5bfb00.cpp). Which triplet belongs to which pool is assumed (the bodies are identical):
 // the pools' order of construction (0x5f4c40, 0x5f4d70, 0x5f4ea0).
@@ -1299,7 +1305,6 @@ RwStream* ReadSpecMat(RwStream* s, RwInt32 len, void* mat, RwInt32, RwInt32) {
 }
 
 // The pipeline: one all-in-one node with two game callbacks; plugin id 0x53f2009a.
-unsigned GetAtomicFlags(void* atomic);                                                             // 0x766a00 (pipeline flags: 0x2000/0x4000 no env map, bit 14)
 float gEnvMatrix_c8fcd8[16]; // 0xc8fcd8 texture matrix of the env map stage
 float gEnvMatrix_c8fc98[16]; // 0xc8fc98 texture matrix of the moving env map stage
 bool Func_5f6350(const RwSurfaceProperties* surf, unsigned char* colour, unsigned flags, float specular, float power); // 0x5f6350
@@ -1312,8 +1317,8 @@ void Func_5f5490(RwResEntry* repEntry, void* atomic, unsigned char type, unsigne
     float k = (float)(g_944004 * 1.850000023841858);
     int lighting = 0;
     unsigned geoFlags = ((RpAtomic*)atomic)->geometry->flags;
-    char noEnv = (GetAtomicFlags(atomic) & 0x6000) != 0;
-    char bit14 = (GetAtomicFlags(atomic) >> 14) & 1;
+    char noEnv = (GetAtomicFlags((RpAtomic*)atomic) & 0x6000) != 0;
+    char bit14 = (GetAtomicFlags((RpAtomic*)atomic) >> 14) & 1;
     _rwD3D9EnableClippingIfNeeded(atomic, type);
     RwD3D9GetRenderState(0x89, &lighting);
     char lightOff = !(gDirLight->object.flags & 1) && bit14;
@@ -3324,7 +3329,7 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         if (hasPrelit && (lockFlags & 8) != 0) {
             int i = 0;
             while (elems[i].Usage != 10 || elems[i].UsageIndex != 0) i++;
-            RwRGBA* extraColors = *RWPLUGINOFFSET(RwRGBA*, geo, gPlugin);
+            RwRGBA* extraColors = RWPLUGINOFFSET(GeometryExtraColours, geo, gPlugin)->night;
             int numMeshes = resEntryHeader->numMeshes;
             int stride = resEntryHeader->vertexStream[0].stride;
             RxD3D9InstanceData* mesh = resEntryHeader->instData;

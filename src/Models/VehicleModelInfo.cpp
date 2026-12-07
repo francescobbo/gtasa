@@ -1,3 +1,4 @@
+#include "VisibilityPlugins.h"
 #include "Common.h"
 #include <stdlib.h>
 #include "AnimManager.h"
@@ -34,7 +35,6 @@ int GetFrameNodeName(int);                   // 0x763c00
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb); // 0x766fb0
 char g_bc5dc1; // 0xbc5dc1
 RwFrame* g_bc5df4; // 0xbc5df4 (the mirror frame)
-char GetAtomicFlags(int);                  // 0x766a00
 void AddUpgradeAtomicFlags(int, int);             // 0x766940
 void ClearAtomicFlags(RpAtomic* atomic, unsigned flags);        // 0x7669a0
 
@@ -258,14 +258,13 @@ RwObject* Func_4d1eb0(RwObject* a0, void* a1) {
     return a0;
 }
 
-unsigned GetAtomicFlags(void* atomic);                                  // 0x766a00
 // 0x4d1ed0
 RwObject* Func_4d1ed0(RwObject* a0, void* p1) { // p1: the damage atomics, [0] the one with flag 1, [1] the one with flag 2 (as the caller's pair[2])
     RpAtomic** pair = (RpAtomic**)p1;
-    if ((GetAtomicFlags(a0) & 1)) {
+    if ((GetAtomicFlags((RpAtomic*)a0) & 1)) {
         pair[0] = (RpAtomic*)a0;
     } else {
-        if ((GetAtomicFlags(a0) & 2)) {
+        if ((GetAtomicFlags((RpAtomic*)a0) & 2)) {
             pair[1] = (RpAtomic*)a0;
         }
     }
@@ -440,7 +439,6 @@ int CVehicleModelInfo::ChooseSecondComponent() {
 }
 
 tRestoreEntry gMaterialRestores_bc5328[256]; // 0xbc5328 256 entries: gap to next global 0xbc5b28 = 2048 = 256 * 8
-unsigned GetAtomicFlags(void* atomic);                                                       // 0x766a00
 RwTexture* g_bc5bb8; // 0xbc5bb8
 extern RwTexture* g_bc5dc8;                                                                       // 0xbc5dc8
 extern RwTexture* g_bc5dcc;                                                                       // 0xbc5dcc
@@ -711,7 +709,6 @@ void CVehicleModelInfo::SetupPipelinesAndMirror() {
     RwFrameGetLTM(g_bc5df4);
 }
 
-unsigned GetAtomicFlags(void* atomic);                           // 0x766a00
 // the 8-char name at +0x28 (0 when empty)
 // 0x4d2c60
 char* CVehicleModelInfo::GetCustomCarPlateText() {
@@ -799,8 +796,8 @@ void CVehicleModelInfo::SetupMaterials_4d2ed0() {
     RpClumpForAllAtomics((RpClump *)clump, CollectMaterialsCB_4d2e50, &list);
     CVehicleStructure* vs = this->m_pVehicleStruct;
     for (int i = 0; i < vs->numExtras; i++) {
-        char* a = (char*)vs->extras[i];
-        RpGeometry* geo = ((RpAtomic*)a)->geometry;
+        RpAtomic* a = (RpAtomic*)vs->extras[i];
+        RpGeometry* geo = a->geometry;
         RpMeshHeader* mesh = geo->mesh;
         if (!(GetAtomicFlags(a) & 0x2000)) {
             RpMesh* m = mesh->meshes;

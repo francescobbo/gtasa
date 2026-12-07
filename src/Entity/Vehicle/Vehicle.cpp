@@ -1,4 +1,5 @@
 #define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store)
+#include "VisibilityPlugins.h"
 #include "PosWithFixedPoint.h"
 #include "ColourSet_577.h"
 #include "Maths.h"
@@ -941,7 +942,6 @@ void CVehicle::ClearWindowOpenFlag(int window) {
 }
 
 CBaseModelInfo* GetAtomicModelInfo(void* atomic); // 0x7668f0 the atomic's model info
-unsigned GetAtomicFlags(RpAtomic* atomic);  // 0x766a00
 int GetAtomicModel(void* atomic);       // 0x7668d0 (-1 none)
 // atomic callback: the first upgrade atomic (flag 0x800) whose model's kind (+0x12 bits 10-14) is data's
 

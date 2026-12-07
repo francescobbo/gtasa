@@ -37,7 +37,7 @@ CLinkList<AlphaObjectInfo> gAlphaUnderwaterEntityList; // 0xd14170
 CLinkList<AlphaObjectInfo> gAlphaReallyDrawLastList; // 0xd141c8
 CLinkList<CPed*> gWeaponPedsForPC; // 0xd1421c
 struct CVector* g_d14058; // 0xd14058
-void TestClumpVisibility(int);                      // 0x767140
+RwBool TestClumpVisibility(RpClump* clump);           // 0x767140
 
 // Unit 0x7667c0-0x768cb0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): atomic /
 // clump helpers (flags, model ids, frame hierarchy ids).
@@ -95,7 +95,7 @@ void* Func_766870(void* obj, int, int) { return obj; }
 
 // 0x766880
 void* Func_766880(void* dst, const void* src, RwInt32, RwInt32) {
-    RWPLUGINOFFSET(ClumpVisibilityData, dst, gPlugin_94d884)->field_0 = RWPLUGINOFFSET(ClumpVisibilityData, src, gPlugin_94d884)->field_0;
+    RWPLUGINOFFSET(ClumpVisibilityData, dst, gPlugin_94d884)->visibilityCB = RWPLUGINOFFSET(ClumpVisibilityData, src, gPlugin_94d884)->visibilityCB;
     return dst;
 }
 
@@ -106,10 +106,6 @@ void* Func_7668a0(void* obj, int, int) { return obj; }
 // 0x7668d0
 int GetAtomicModel(void* atomic) { return RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->modelId; }
 
-void Func_767130(); // 0x767130
-// the render callback the plugin slot of a clump holds: the vehicle code stores one of these two signatures
-typedef void (*ClumpRenderFn)();
-typedef bool (*ClumpBoolRenderFn)(char*);
 
 extern float g_bfc538;        // 0xbfc538: draw distance factor
 extern float g_bfc53c;        // 0xbfc53c
@@ -347,9 +343,9 @@ void Func_766fe0(RwCamera* cam) {
     g_d1403c = (float)((a * 60.0) * (a * 60.0));
     g_d14038 = (float)((a * 70.0) * (a * 70.0));
 }
-// the hierarchy id of the atomic's frame
 // 0x7671b0
-void VehicleRenderCB(int a0) { TestClumpVisibility(a0); }
+RwBool VehicleRenderCB(RpClump* clump) { return TestClumpVisibility(clump); }
+// the hierarchy id of the atomic's frame
 
 // 0x7671c0
 int GetAtomicHierarchyId(RpAtomic* atomic) { return RWPLUGINOFFSET(FrameHierarchyData, atomic->parent, gPlugin_94d880)->hierarchyId; }
@@ -359,6 +355,9 @@ int GetAtomicHierarchyId(RpAtomic* atomic) { return RWPLUGINOFFSET(FrameHierarch
 void SetFrameHierarchyId(char* frame, int id) { RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->hierarchyId = id; }
 // 0x767110
 int GetFrameHierarchyId(char* frame) { return RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->hierarchyId; }
+// the default visibility test of a clump: always visible
+// 0x767130
+RwBool Func_767130(RpClump*) { return TRUE; }
 // the second int of plugin 0x253f201 (0xff after the ctor 0x767570)
 // 0x767200
 void SetClumpPluginInt(void* obj, int v) { RWPLUGINOFFSET(ClumpVisibilityData, obj, gPlugin_94d884)->alpha = v; }
@@ -407,7 +406,7 @@ int GetClumpPluginInt(void* obj) { return RWPLUGINOFFSET(ClumpVisibilityData, ob
 
 // 0x767570
 void* Func_767570(void* obj, int, int) {
-    *RWPLUGINOFFSET(ClumpRenderFn, obj, gPlugin_94d884) = Func_767130;
+    RWPLUGINOFFSET(ClumpVisibilityData, obj, gPlugin_94d884)->visibilityCB = Func_767130;
     RWPLUGINOFFSET(ClumpVisibilityData, obj, gPlugin_94d884)->alpha = 0xff;
     return obj;
 }
@@ -417,7 +416,7 @@ void* Func_767570(void* obj, int, int) {
 int Func_7675a0() {
     gPlugin_94d87c = RpAtomicRegisterPlugin(4, 0x253f200, Func_7667c0, Func_766820, Func_7667f0);
     gPlugin_94d880 = RwFrameRegisterPlugin(4, 0x253f202, Func_766830, Func_766870, Func_766850);
-    gPlugin_94d884 = RpClumpRegisterPlugin(8, 0x253f201, Func_767570, Func_7668a0, Func_766880);
+    gPlugin_94d884 = RpClumpRegisterPlugin(sizeof(ClumpVisibilityData), 0x253f201, Func_767570, Func_7668a0, Func_766880);
     return gPlugin_94d87c != -1 && gPlugin_94d884 != -1;
 }
 
@@ -621,8 +620,8 @@ RpAtomic* RenderWeaponCB(RpAtomic* atomic) {
 
 
 // 0x767140
-bool TestClumpVisibility(char* clump) {
-    RwFrame* frame = ((RpClump*)clump)->object.parent;
+RwBool TestClumpVisibility(RpClump* clump) {
+    RwFrame* frame = clump->object.parent;
     CBaseModelInfo* model = *RWPLUGINOFFSET(CBaseModelInfo*, frame, gPlugin_94d880);
     CColModel* col = model->m_pColModel;
     RwSphere sphere;
@@ -633,19 +632,18 @@ bool TestClumpVisibility(char* clump) {
 }
 
 // 0x767f30
-bool VehicleRenderCB_767f30(char* clump) {
-    const RwV3d* pos = &RwFrameGetLTM(((RpClump*)clump)->object.parent)->pos;
+RwBool VehicleRenderCB_767f30(RpClump* clump) {
+    const RwV3d* pos = &RwFrameGetLTM(clump->object.parent)->pos;
     const CVector* camera = g_d14058;
     float x = pos->x - camera->x;
     float y = pos->y - camera->y;
     float z = pos->z - camera->z;
     float distanceSquared = (x * x + y * y) + z * z;
     if (g_d14044 < distanceSquared)
-        return false;
+        return FALSE;
     return TestClumpVisibility(clump);
 }
 
-void VehicleRenderCB(); // 0x7671b0
 // the clump's model info (frame plugin); vehicles get their render callback (boats / planes etc.
 // with vehicle type 6 / 8 the other one)
 // 0x767fb0
@@ -655,10 +653,10 @@ void SetClumpModelInfo(RpClump* clump, CBaseModelInfo* mi) {
         return;
     int vt = ((CVehicleModelInfo*)mi)->m_nVehicleType; // GetModelType() == 6: a vehicle model
     if (vt != 6 && vt != 8) {
-        *RWPLUGINOFFSET(ClumpBoolRenderFn, clump, gPlugin_94d884) = VehicleRenderCB_767f30;
+        RWPLUGINOFFSET(ClumpVisibilityData, clump, gPlugin_94d884)->visibilityCB = VehicleRenderCB_767f30;
         return;
     }
-    *RWPLUGINOFFSET(ClumpRenderFn, clump, gPlugin_94d884) = VehicleRenderCB;
+    RWPLUGINOFFSET(ClumpVisibilityData, clump, gPlugin_94d884)->visibilityCB = VehicleRenderCB;
 }
 
 // 0x768140 target: ?Init@?$CLinkList@UAlphaObjectInfo@@@@QAEXH@Z
@@ -882,10 +880,9 @@ int Func_767080(RpAtomic* obj) {
     return RwCameraFrustumTestSphere(gPtr, &s) != 0;
 }
 
-typedef void (*ClumpRenderFnClump)(RpClump*);
-// Draft: calls the function pointer stored at (gPlugin_94d884 + a) with a.
+// the clump's visibility test (its callback)
 // 0x7671e0
-void Func_7671e0(RpClump* a) { (*RWPLUGINOFFSET(ClumpRenderFnClump, a, gPlugin_94d884))(a); }
+RwBool Func_7671e0(RpClump* clump) { return RWPLUGINOFFSET(ClumpVisibilityData, clump, gPlugin_94d884)->visibilityCB(clump); }
 
 // Draft: squared distance from the point at 0xd14058 (a pointer to a CVector).
 // 0x767400

@@ -1,3 +1,4 @@
+#include "VisibilityPlugins.h"
 #include "Common.h"
 #include "ColourSet_577.h"
 #include "Maths.h"
@@ -494,7 +495,6 @@ bool CPed::IsPlayingHandSignalAnim() {
 // 0x5fc280 target: ?SetUsedAt@?$ObjectPool@VCPed@@@@QAEXH@Z
 template void ObjectPool<CPed>::SetUsedAt(int handle);
 
-unsigned GetAtomicFlags(RpAtomic* atomic); // 0x766a00
 
 // 0x5fb1a0
 RpAtomic* Func_5fb1a0(RpAtomic* param_1, int param_2) {

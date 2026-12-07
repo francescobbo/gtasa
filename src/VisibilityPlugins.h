@@ -1,6 +1,8 @@
 #pragma once
 #include "LinkList.h"
 #include "AlphaObjectInfo.h"
+struct RpAtomic;
+unsigned GetAtomicFlags(RpAtomic* atomic); // 0x766a00 the atomic's visibility flags (word +2 of plugin 0x94d87c)
 // The alpha lists of CVisibilityPlugins: entities / atomics drawn after the opaque pass, each a sorted
 // CLinkList of AlphaObjectInfo (0x54 bytes, 0x58 apart; sizes 20, 20, 200, 100, 50, set by 0x768300, keys 0..1e8).
 // Names from gta-reversed (CVisibilityPlugins::m_alphaList ... m_alphaReallyDrawLastList), paired by size,
