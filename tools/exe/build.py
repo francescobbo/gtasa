@@ -197,7 +197,10 @@ def compile_units(verbose):
             fcntl.flock(_lock, fcntl.LOCK_EX)
     # one persistent wineserver for the compiler prefix (not the game's): ~8x faster cl starts
     subprocess.run(["wineserver", "-p600"], env=dict(os.environ, WINEPREFIX=os.path.join(ROOT, "prefix")),
-                   capture_output=True)
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)  # a capture pipe would be held open by the daemon
+    # boot the prefix (services.exe etc.) with no pipes: started by the first cl they would keep its capture pipe open forever
+    subprocess.run(["wineboot", "-u"], env=dict(os.environ, WINEPREFIX=os.path.join(ROOT, "prefix"), WINEDEBUG="-all"),
+                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     srcs = sorted(f for d in match.SRC_DIRS for f in glob.glob(os.path.join(d, "**", "*.c*"), recursive=True)) + pending_sources()
     srcs = [s for s in srcs if s.endswith((".c", ".cpp"))]
     hdr = max([os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "include", "**", "*"), recursive=True) + glob.glob(os.path.join(ROOT, "src", "**", "*.h"), recursive=True)] + [0])
