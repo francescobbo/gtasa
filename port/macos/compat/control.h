@@ -11,9 +11,9 @@ struct IMediaControl : public IDispatch {
     virtual HRESULT STDMETHODCALLTYPE RenderFile(BSTR file) = 0;
 };
 struct IMediaEvent : public IDispatch {
-    virtual HRESULT STDMETHODCALLTYPE GetEvent(long* code, LONG_PTR* p1, LONG_PTR* p2, long timeoutMs) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetEvent(LONG* code, LONG_PTR* p1, LONG_PTR* p2, LONG timeoutMs) = 0;
     virtual HRESULT STDMETHODCALLTYPE WaitForCompletion(long timeoutMs, long* code) = 0;
-    virtual HRESULT STDMETHODCALLTYPE FreeEventParams(long code, LONG_PTR p1, LONG_PTR p2) = 0;
+    virtual HRESULT STDMETHODCALLTYPE FreeEventParams(LONG code, LONG_PTR p1, LONG_PTR p2) = 0;
 };
 struct IMediaEventEx : public IMediaEvent {
     virtual HRESULT STDMETHODCALLTYPE SetNotifyWindow(OAHWND wnd, long msg, LONG_PTR instance) = 0;

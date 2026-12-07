@@ -206,6 +206,7 @@ struct IDirect3DDevice9 : public IUnknown {
                                   const POINT* dstPoint) = 0;
     virtual HRESULT STDMETHODCALLTYPE UpdateTexture(IDirect3DBaseTexture9* src, IDirect3DBaseTexture9* dst) = 0;
     virtual HRESULT STDMETHODCALLTYPE GetRenderTargetData(IDirect3DSurface9* rt, IDirect3DSurface9* dst) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetFrontBufferData(UINT swapChain, IDirect3DSurface9* dst) = 0;
     virtual HRESULT STDMETHODCALLTYPE StretchRect(IDirect3DSurface9* src, const RECT* srcRect, IDirect3DSurface9* dst,
                                 const RECT* dstRect, D3DTEXTUREFILTERTYPE filter) = 0;
     virtual HRESULT STDMETHODCALLTYPE ColorFill(IDirect3DSurface9* surf, const RECT* rect, D3DCOLOR color) = 0;
