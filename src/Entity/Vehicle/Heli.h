@@ -59,7 +59,7 @@ struct tHeliLight {
     CVector m_vecTarget;    // +0x0c
     float m_fTargetRadius;  // +0x18
     float m_fPower;         // +0x1c
-    unsigned m_nCoronaIndex; // +0x20
+    uintptr_t m_nCoronaIndex; // +0x20 an identity key (an address plus a slot)
     unsigned char field_24; // +0x24
     unsigned char m_bDrawShadow; // +0x25
     char pad_26[2];

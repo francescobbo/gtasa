@@ -282,7 +282,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
 
 extern tHandlingData gHandling_caca24[];  // 0xcaca24
 extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac (group's bike animation ID)
-int BikeClumpNodes(void* clump, void* out);    // 0x4cf4a0
+RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 void* RwMalloc(unsigned size, int hint);       // 0x778660
 
 
@@ -777,7 +777,7 @@ extern float g_94a574;  // 0x94a574
 extern float g_8bc5d4;  // 0x8bc5d4
 extern double g_8a1f60; // 0x8a1f60
 // thiscall members of CVehicle called on the bike (Vehicle.cpp has them under these class names)
-void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0

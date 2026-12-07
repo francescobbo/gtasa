@@ -2479,7 +2479,7 @@ extern float g_d0d058;                                                          
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 float RandomFloat(float lo, float hi);                                                    // 0x41cc40
 bool WheelEffectsInterior();                                                              // 0x7608d0
-void RegisterWheelSkidmark_718(void* key, CVector* point, float dirX, float dirY, int state, char* flags,
+void RegisterWheelSkidmark_718(uintptr_t key, CVector* point, float dirX, float dirY, int state, char* flags,
                                float size); // 0x74cd20
 
 extern float gExhaustIdleVelocity_718;                  // 0xcb9460
@@ -2777,7 +2777,7 @@ int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, v
         skid = skid + (wheel < 2 ? 0.15f : -0.15f) * vehicle->m_matrix->right;
     float size = vehicle->FindWheelWidth(wheel & 1);
     // sic: the skidmark's key is the vehicle's address plus the wheel index (the table compares keys for identity only)
-    RegisterWheelSkidmark_718(((char*)bytes) + wheel, &skid, vehicle->m_matrix->up.x, vehicle->m_matrix->up.y, state, flags, size);
+    RegisterWheelSkidmark_718((uintptr_t)bytes + wheel, &skid, vehicle->m_matrix->up.x, vehicle->m_matrix->up.y, state, flags, size);
     return 0;
 }
 
@@ -3181,7 +3181,7 @@ extern unsigned char gActiveCam;                               // 0xbfc4a1
 extern float g_bfc538;                                         // 0xbfc538
 extern float gHeadlampCoronaScale_71ad;                        // 0x94bbe4
 extern float gTaillampCoronaScale_71ad;                        // 0x94bbe8
-void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b,
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b,
                     unsigned char alpha, CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
@@ -3233,7 +3233,7 @@ bool CVehicle::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool di
         float angle = sqrtf(facing);
         bool train = vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1;
         bool cool = (v->m_pHandling->m_nHandlingFlags & 0x400000) != 0;
-        unsigned id = (uintptr_t)vehicle + (unsigned)right + index * 2;
+        uintptr_t id = (uintptr_t)vehicle + (unsigned)right + index * 2;
         float farClip = (float)(g_bfc538 * 150.0);
         if ((train ? 0.85f : 0.9f) < angle && distance < 40.0f) {
             unsigned char yellow = cool ? 150 : 160;
@@ -3289,7 +3289,7 @@ bool CVehicle::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool di
         red = (unsigned char)(int)(brightness * 128.0);
     else if (lights)
         red = (unsigned char)(int)(brightness * 96.0);
-    unsigned id = (uintptr_t)vehicle + (unsigned)right + 8 + index * 2;
+    uintptr_t id = (uintptr_t)vehicle + (unsigned)right + 8 + index * 2;
     float farClip = (float)(g_bfc538 * 150.0);
     RegisterCorona(id, vehicle, red, 0, 0, 128, &position, size, farClip, 1, 0, 1, 0, 0,
                    angle, 0, 0.5f, 0, 15.0f, 0, 0);
@@ -3561,7 +3561,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
             float angle = sqrtf(facing);
             bool train = type == 6 && vehicle->m_modelIndex != 0x1c1;
             bool cool = (v->m_pHandling->m_nHandlingFlags & 0x400000) != 0;
-            unsigned id = (uintptr_t)vehicle + (right ? 3 : 2);
+            uintptr_t id = (uintptr_t)vehicle + (right ? 3 : 2);
             float farClip = (float)(g_bfc538 * 150.0);
             if (angle > (train ? 0.85f : 0.9f) && distance < 40.0f) {
                 unsigned char yellow = cool ? 150 : 160;

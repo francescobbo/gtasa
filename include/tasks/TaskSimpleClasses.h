@@ -1453,6 +1453,21 @@ public:
     CTaskSimpleHoldEntity(class CEntity* e, struct CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags); // 0x6bf670
     CTaskSimpleHoldEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, int anim, int animFlags);      // 0x6bf750
     ~CTaskSimpleHoldEntity();                                                                                                                   // 0x6bf820
+    // the default state, as the default PutDown ctor (0x6bfb90) inlines it
+    CTaskSimpleHoldEntity() {
+        m_pEntityToHold = 0;
+        field_c = field_10 = field_14 = 0.0f;
+        m_nBoneFrameId = 6;
+        m_bBoneFlags = 1;
+        m_nAnimId = 0xbf;
+        m_nAnimGroupId = 0;
+        m_pAnimBlock = 0;
+        m_pAnimBlendHierarchy = 0;
+        m_bEntityDropped = 0;
+        m_bEntityRequiresProcessing = 1;
+        m_bDisallowDroppingOnAnimEnd = 0;
+        m_pAnimBlendAssociation = 0;
+    }
     CTask* Clone();                                                                                                                             // 0x6c0cf0
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6c2220
@@ -1845,7 +1860,7 @@ public:
     CTask* Clone(); // 0x6c0eb0
     float m_fPutDownHeightZ; // +0x3c (0x40 bytes, Clone 0x6c0eb0 sets it) (gta-reversed, by use)
     int GetTaskType();
-    void* Func_6bfb90(); // 0x6bfb90 builds the default object in place (the base's inlined ctor body), returns this
+    CTaskSimplePutDownEntity(); // 0x6bfb90 the default object (the base's default ctor inlined)
 };
 
 class CTaskSimpleRunNamedAnim : public CTaskSimpleAnim { // vtable 0x8b8340

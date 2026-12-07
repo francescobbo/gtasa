@@ -126,11 +126,11 @@ void UpdateSkidmarks() {
 }
 extern float gTimeStep;                   // 0xc0fd50
 extern float gMarkerPhase;                // 0xce94e4 (gMarkerPhase)
-void RegisterWheelSkidmark_718(void* key, CVector* point, float dirX, float dirY, int type, char* flags,
+void RegisterWheelSkidmark_718(uintptr_t key, CVector* point, float dirX, float dirY, int type, char* flags,
                                float size); // 0x74cd20
 // the skid type from the two flags: bloody 3, else muddy 1, else 0
 // 0x74d220
-void Func_74d220(void* key, CVector* point, float dirX, float dirY, char* muddy, char* bloody, float size) {
+void Func_74d220(uintptr_t key, CVector* point, float dirX, float dirY, char* muddy, char* bloody, float size) {
     int type = 0;
     if (*bloody)
         type = 3;
@@ -2424,7 +2424,7 @@ void RenderSkidmarks() {
 
 
 // 0x74cd20
-void RegisterWheelSkidmark_718(void* key, CVector* point, float dirX, float dirY, int type, char* flags,
+void RegisterWheelSkidmark_718(uintptr_t key, CVector* point, float dirX, float dirY, int type, char* flags,
                                float size) {
     if (gReplayMode == 1)
         return;

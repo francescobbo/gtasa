@@ -205,13 +205,10 @@ CEvent* CEventOnFire::Clone() { return new CEventOnFire; }
 
 // 0x61ba40 target: ??_GCEventOnFire@@UAEPAXI@Z
 
-// CEscalatorOutOfLine (include/events/EscalatorOutOfLine.h): kept as a view, see the header.
+// 0x61ba80 is CEventEscalator's ctor (the units that inline it define CEVENTESCALATOR_CTOR_INLINE).
+// CEscalatorOutOfLine (include/events/EscalatorOutOfLine.h): kept as a view of the dtor, see the header.
 // 0x61ba80
-CEscalatorOutOfLine* CEscalatorOutOfLine::Func_61ba80() {
-    ((CEvent*)this)->CEvent::CEvent();
-    *(void**)this = gDraftVtable_8b7a0c;
-    return this;
-}
+CEventEscalator::CEventEscalator() {}
 
 // 0x61bac0
 void CEscalatorOutOfLine::Func_61bac0() {

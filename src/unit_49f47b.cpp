@@ -54,6 +54,7 @@
 #include "CarPathLink.h"
 #include "C2dEffect.h"
 #include "rw_api.h"
+#include "ShopLayoutEntry.h"
 extern int g_b12638;                     // 0xb12638
 extern int g_b1263c;                      // 0xb1263c
 extern int g_b12640;                      // 0xb12640
@@ -622,7 +623,7 @@ extern char g_b12020[32];                       // 0xb12020: current shop name
 extern int g_b12038;                            // 0xb12038: count of entries written to g_b11b60
 extern int g_b11b60[];                          // 0xb11b60: result list
 extern unsigned int gNextDraft_b12010;          // 0xb12010
-extern int g_b0ff38_ent[];                      // 0xb0ff38: layout table, 0x18-byte entries (6 ints: id first, value at +4)
+extern ShopLayoutEntry g_b0ff38_ent[];            // 0xb0ff38: layout table, 0x18-byte entries (id first, value at +4)
 extern int g_b0fe98[][2];                       // 0xb0fe98: 8-byte entries (id, value)
 extern int g_c10188[];                          // 0xc10188: per-player money, 100 ints per player
 extern unsigned char g_c10220[];                // 0xc10220
@@ -648,9 +649,9 @@ void Func_4a1b80(char* name) {
     g_b12038 = 0;
     if (_stricmp("bought", name) == 0) {
         for (int i = 0; i < g_b12014_4a2; i++) {
-            int* slot = g_b0ff38_ent + i * 6;
-            if (gShopItemFlags_b0eae8[FindShopItem_4a1(*slot)])
-                g_b11b60[g_b12038++] = *slot;
+            ShopLayoutEntry* slot = g_b0ff38_ent + i;
+            if (gShopItemFlags_b0eae8[FindShopItem_4a1(slot->id)])
+                g_b11b60[g_b12038++] = slot->id;
         }
         return;
     }
@@ -685,15 +686,15 @@ void Func_4a1b80(char* name) {
 void Func_4a1fe0(int id) {
     int slotIdx = 0;
     if (g_b12014_4a2 > 0) {
-        int* p = g_b0ff38_ent;
-        for (; slotIdx < g_b12014_4a2; slotIdx++, p += 6)
-            if (*p == id)
+        ShopLayoutEntry* p = g_b0ff38_ent;
+        for (; slotIdx < g_b12014_4a2; slotIdx++, p++)
+            if (p->id == id)
                 break;
     }
     if (slotIdx >= g_b12014_4a2)
         slotIdx = -1;
-    int* slot = g_b0ff38_ent + slotIdx * 6;
-    int shopIdx = FindShopItem_4a1(*slot);
+    ShopLayoutEntry* slot = g_b0ff38_ent + slotIdx;
+    int shopIdx = FindShopItem_4a1(slot->id);
 
     unsigned int player = gPlayerIndex;
     CPlayerPed* ped = gPlayerInfos[player].m_ped;
@@ -718,25 +719,25 @@ void Func_4a1fe0(int id) {
             return;
         case 4:
             AddSignedStatDelta(0xe, (float)price);
-            if (block[slot[3] + 10] != 0)
-                Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
-            ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(id, slot[2], slot[3]);
-            if (Func_5bbd20(slot[3]) == 0 || Func_5bbd20(slot[3]) == 3 || Func_5bbd20(slot[3]) == 1 ||
-                Func_5bbd20(slot[3]) == 7 || Func_5bbd20(slot[3]) == 8) {
+            if (block[slot->field_c + 10] != 0)
+                Func_4a1f60(Func_4a09a0(block[slot->field_c + 10]), 0);
+            ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(id, slot->field_8, slot->field_c);
+            if (Func_5bbd20(slot->field_c) == 0 || Func_5bbd20(slot->field_c) == 3 || Func_5bbd20(slot->field_c) == 1 ||
+                Func_5bbd20(slot->field_c) == 7 || Func_5bbd20(slot->field_c) == 8) {
                 FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
                 return;
             }
             return;
         case 5:
             AddSignedStatDelta(0x1f, (float)price);
-            if (block[slot[3] + 10] != 0)
-                Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
-            ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(id, slot[2], slot[3]);
+            if (block[slot->field_c + 10] != 0)
+                Func_4a1f60(Func_4a09a0(block[slot->field_c + 10]), 0);
+            ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(id, slot->field_8, slot->field_c);
             FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
             return;
         case 6:
             AddSignedStatDelta(0x1e, (float)price);
-            ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(id, 0, slot[2]);
+            ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(id, 0, slot->field_8);
             return;
         case 7:
             ((CPed*)ped)->GiveWeapon(0xe, 0, 0);
@@ -751,7 +752,7 @@ void Func_4a1fe0(int id) {
                 ped->m_fArmour = (float)g_c10220[player * 400];
                 return;
             }
-            ((CPed*)ped)->GiveWeapon(id, slot[2], 0);
+            ((CPed*)ped)->GiveWeapon(id, slot->field_8, 0);
             ((CPed*)ped)->SetCurrentWeaponSlot(((CPed*)ped)->GetWeaponSlot(id));
             return;
     }
@@ -1305,7 +1306,7 @@ extern unsigned char gLightR_91526c[];                          // 0x91526c by l
 extern unsigned char gLightG_915270[];                          // 0x915270
 extern unsigned char gLightB_b12598[];                          // 0xb12598
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v plus the position
-void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
@@ -2631,17 +2632,17 @@ void Func_4a0db0() {
 // 0x4a0ca0
 int Func_4a0ca0(int param_1) {
     int iVar1;
-    int* piVar2;
+    ShopLayoutEntry* piVar2;
 
     iVar1 = 0;
     if (0 < g_b12014_4a2) {
         piVar2 = g_b0ff38_ent;
         do {
-            if (*piVar2 == param_1) {
+            if (piVar2->id == param_1) {
                 return iVar1;
             }
             iVar1 = iVar1 + 1;
-            piVar2 = piVar2 + 6;
+            piVar2 = piVar2 + 1;
         } while (iVar1 < g_b12014_4a2);
     }
     return -1;
@@ -2650,24 +2651,24 @@ int Func_4a0ca0(int param_1) {
 // 0x4a0d60
 unsigned int Func_4a0d60(int param_1, int param_2) {
     int iVar1;
-    int* piVar2;
+    ShopLayoutEntry* piVar2;
 
     iVar1 = 0;
     if (0 < g_b12014_4a2) {
         piVar2 = g_b0ff38_ent;
         do {
-            if (*piVar2 == param_1) goto LAB_004a0d87;
+            if (piVar2->id == param_1) goto LAB_004a0d87;
             iVar1 = iVar1 + 1;
-            piVar2 = piVar2 + 6;
+            piVar2 = piVar2 + 1;
         } while (iVar1 < g_b12014_4a2);
     }
     iVar1 = -1;
 LAB_004a0d87:
     if (param_2 == 0) {
-        return g_b0ff38_ent[iVar1 * 6 + 2];
+        return g_b0ff38_ent[iVar1].field_8;
     }
     if (param_2 == 1) {
-        return g_b0ff38_ent[iVar1 * 6 + 3];
+        return g_b0ff38_ent[iVar1].field_c;
     }
     return 0;
 }
@@ -2693,7 +2694,7 @@ void Func_4a11d0() {
 void Func_4a1dc0(int param_1, unsigned int param_2) {
     int iVar1;
     int iVar2;
-    int* piVar3;
+    ShopLayoutEntry* piVar3;
 
     iVar2 = g_b12018_4a2;
     iVar1 = 0;
@@ -2714,15 +2715,15 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
     iVar2 = 0;
     if (0 < g_b12014_4a2) {
         piVar3 = g_b0ff38_ent;
-        while (*piVar3 != param_1) {
+        while (piVar3->id != param_1) {
             iVar2 = iVar2 + 1;
-            piVar3 = piVar3 + 6;
+            piVar3 = piVar3 + 1;
             if (g_b12014_4a2 <= iVar2) {
                 return;
             }
         }
         if (iVar2 != -1) {
-            g_b0ff38_ent[iVar2 * 6 + 1] = param_2;
+            g_b0ff38_ent[iVar2].field_4 = param_2;
         }
     }
     return;
@@ -3042,31 +3043,31 @@ int Func_4a09a0(int key) {
 int Func_4a0cd0(int key) {
     int i = 0;
     if (0 < g_b12014_4a2) {
-        int* p = g_b0ff38_ent;
+        ShopLayoutEntry* p = g_b0ff38_ent;
         do {
-            if (*p == key) break;
+            if (p->id == key) break;
             i++;
-            p += 6;
+            p++;
         } while (i < g_b12014_4a2);
     }
     if (i == g_b12014_4a2) i = -1;
-    return (int)(g_b0ff38_ent[i * 6 + 1] * g_91521c_tbl[g_c3099c]); // 0x853e30 is _ftol, not sqrt
+    return (int)(g_b0ff38_ent[i].field_4 * g_91521c_tbl[g_c3099c]); // 0x853e30 is _ftol, not sqrt
 }
 
 // 0x4a0d20
 unsigned char* Func_4a0d20(int key) {
     int i = 0;
     if (0 < g_b12014_4a2) {
-        int* p = g_b0ff38_ent;
+        ShopLayoutEntry* p = g_b0ff38_ent;
         do {
-            if (*p == key) goto found;
+            if (p->id == key) goto found;
             i++;
-            p += 6;
+            p++;
         } while (i < g_b12014_4a2);
     }
     i = -1;
 found:
-    return (unsigned char*)&g_b0ff38_ent[i * 6 + 4]; // the entry's 8-character name
+    return g_b0ff38_ent[i].name; // the entry's 8-character name
 }
 
 // 0x4a0f10
@@ -3194,34 +3195,34 @@ void Func_4a1850_lb8(const char* name) {
         char* tok = strtok(l, g_8a3de8);
         int key = Func_4a09d0(tok, (int)gNextDraft_b12010);
         int cnt = g_b12014_4a2;
-        int* row = &g_b0ff38_ent[cnt * 6];
-        row[0] = key;
-        memcpy(&row[4], strtok(0, g_8a3de8), 8);
+        ShopLayoutEntry* row = &g_b0ff38_ent[cnt];
+        row->id = key;
+        memcpy(row->name, strtok(0, g_8a3de8), 8);
         switch ((int)gNextDraft_b12010) {
             case 4:
-                row[2] = atoi(strtok(0, g_8a3de8));
+                row->field_8 = atoi(strtok(0, g_8a3de8));
                 break;
             case 5: {
                 char* a = strtok(0, g_8a3de8);
                 char* b = strtok(0, g_8a3de8);
-                row[2] = (int)HashKeyUpper(a);
-                row[3] = atoi(b);
+                row->field_8 = (int)HashKeyUpper(a);
+                row->field_c = atoi(b);
                 break;
             }
             case 6: {
                 char* a = strtok(0, g_8a3de8);
                 char* b = strtok(0, g_8a3de8);
-                row[2] = (a[0] == '-') ? -1 : atoi(a);
-                row[3] = (int)HashKeyUpper(b);
+                row->field_8 = (a[0] == '-') ? -1 : atoi(a);
+                row->field_c = (int)HashKeyUpper(b);
                 break;
             }
         }
         for (int i = 0; i < 4; i++)
             strtok(0, g_8a3de8);
-        row[1] = atoi(strtok(0, g_8a3de8));
+        row->field_4 = atoi(strtok(0, g_8a3de8));
         for (int i = 0; i < g_b12018_4a2; i++)
-            if (row[0] == g_b0fe98[i][0])
-                row[1] = g_b0fe98[i][1];
+            if (row->id == g_b0fe98[i][0])
+                row->field_4 = g_b0fe98[i][1];
         g_b12014_4a2++;
     }
     FileClose(f);

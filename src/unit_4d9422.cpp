@@ -3152,7 +3152,7 @@ __declspec(noinline) CAnimBlendAssocGroup::~CAnimBlendAssocGroup() {
 
 // ---- drafted unstarted functions ----
 
-void* RwMemoryMove(void* ptr);                  // 0x778760
+void* RwMemoryMove(void* a0);                   // 0x778760
 void RemoveModel_408cd0(int id);                         // 0x408cd0
 extern void* g_bd6240;                                 // 0xbd6240
 void Func_54c670(int a0);                              // 0x54c670

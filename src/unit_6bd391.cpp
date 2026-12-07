@@ -122,7 +122,6 @@ chosen:
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8bbd2c[]; // 0x8bbd2c
-void EhBulkCall_639c10(int);        // 0x639c10
 
 // CTaskComplexCopInCar's deleting destructor (declared in tasks/TaskComplexClasses.h)
 // 0x6bd3c0
@@ -140,7 +139,7 @@ CTaskComplexCopInCar* CTaskComplexCopInCar::Func_6bd3c0(unsigned char param_2) {
         }
         ((CTaskComplex*)this)->CTaskComplex::~CTaskComplex();
         if ((param_2 & 1) != 0) {
-            EhBulkCall_639c10((int)((intptr_t)this));
+            CTask::operator delete(this);
         }
         return this;
     } catch (...) {

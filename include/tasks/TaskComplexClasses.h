@@ -300,26 +300,26 @@ typedef char CTaskComplexCarDrive_size_check[sizeof(CTaskComplexCarDrive) == 0x2
 
 class CTaskComplexCarDriveMission : public CTaskComplexCarDrive { // vtable 0x8b99b4
 public:
-    CTaskComplexCarDriveMission(int, int, int, int, float);    // 0x6604a0 (veh, target +0x24, mission +0x28, style, speed)
+    CTaskComplexCarDriveMission(CVehicle*, CEntity*, int, int, float);    // 0x6604a0 (veh, target +0x24, mission +0x28, style, speed)
     ~CTaskComplexCarDriveMission();                            // 0x660550
     CTask* Clone();                                            // 0x661ac0
     int GetTaskType();
     void SetUpCar();   // 0x6605b0
-    CVehicle* m_pTargetVehicle; // +0x24 target (gta-reversed, by use)
+    CEntity* m_pTargetVehicle; // +0x24 target (gta-reversed, by use; a vehicle or a ped: Func_6b9200 passes a ped)
     int m_nCarMission;     // +0x28 mission (gta-reversed, by use)
 };
 typedef char CTaskComplexCarDriveMission_size_check[sizeof(CTaskComplexCarDriveMission) == 0x2c || sizeof(void*) != 4 ? 1 : -1]; // Clone 0x661ac0 allocates 0x2c
 
 class CTaskComplexCarDriveMissionFleeScene : public CTaskComplexCarDriveMission { // vtable 0x8a54c0
 public:
-    CTaskComplexCarDriveMissionFleeScene(CVehicle* a0) : CTaskComplexCarDriveMission(((intptr_t)a0), 0, 1, 2, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskComplexCarDriveMissionFleeScene(CVehicle* a0) : CTaskComplexCarDriveMission(a0, 0, 1, 2, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
     int GetTaskType();
     CTask* Clone();
 };
 
 class CTaskComplexCarDriveMissionKillPed : public CTaskComplexCarDriveMission { // vtable 0x8a54fc
 public:
-    CTaskComplexCarDriveMissionKillPed(CVehicle* a0, int a1) : CTaskComplexCarDriveMission(((intptr_t)a0), a1, 54, 3, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskComplexCarDriveMissionKillPed(CVehicle* a0, CEntity* a1) : CTaskComplexCarDriveMission(a0, a1, 54, 3, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
     int GetTaskType();
     CTask* Clone();
 };
@@ -1677,7 +1677,7 @@ public:
 
 class CTaskComplexKillCriminal : public CTaskComplex { // vtable 0x8bbcfc
 public:
-    CTaskComplexKillCriminal(int, int); // 0x6b9020
+    CTaskComplexKillCriminal(CPed*, int); // 0x6b9020
     ~CTaskComplexKillCriminal();        // 0x6b90e0
     int GetTaskType();
     CTask* Clone();

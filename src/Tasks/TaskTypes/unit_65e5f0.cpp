@@ -937,17 +937,17 @@ CTaskComplexCarDrive::CTaskComplexCarDrive(CVehicle* veh) {
 }
 
 // 0x6604a0
-CTaskComplexCarDriveMission::CTaskComplexCarDriveMission(int veh, int target, int mission, int style, float speed)
-    : CTaskComplexCarDrive((CVehicle*)(intptr_t)veh, speed, -1, style) {
-    this->m_pTargetVehicle = (CVehicle*)(intptr_t)(target);
+CTaskComplexCarDriveMission::CTaskComplexCarDriveMission(CVehicle* veh, CEntity* target, int mission, int style, float speed)
+    : CTaskComplexCarDrive(veh, speed, -1, style) {
+    this->m_pTargetVehicle = target;
     this->m_nCarMission = mission;
     if (target)
-        ((CEntity*)(intptr_t)target)->RegisterReference((CEntity**)&this->m_pTargetVehicle);
+        target->RegisterReference(&this->m_pTargetVehicle);
 }
 
 // 0x660550
 CTaskComplexCarDriveMission::~CTaskComplexCarDriveMission() {
-    CEntity** target = (CEntity**)&this->m_pTargetVehicle;
+    CEntity** target = &this->m_pTargetVehicle;
     if (*target)
         (*target)->CleanUpOldReference(target);
 }
@@ -1179,7 +1179,7 @@ CTask* CTaskComplexScreamInCarThenLeave::Clone() { return new CTaskComplexScream
 
 // 0x661ac0
 CTask* CTaskComplexCarDriveMission::Clone() {
-    return new CTaskComplexCarDriveMission(((intptr_t)this->m_Veh), ((intptr_t)this->m_pTargetVehicle), this->m_nCarMission, this->m_CarDrivingStyle,
+    return new CTaskComplexCarDriveMission(this->m_Veh, this->m_pTargetVehicle, this->m_nCarMission, this->m_CarDrivingStyle,
                                            this->m_CruiseSpeed);
 }
 

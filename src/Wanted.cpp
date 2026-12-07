@@ -410,10 +410,10 @@ bool CWanted::IsClosestCop(CPed* a0, int a1) {
 }
 
 // 0x57be20
-void CWanted::RemovePursuitCop(int cop) {
+void CWanted::RemovePursuitCop(CPed* cop) {
     CPed** list = m_CopsInPursuit;
     for (int i = 0; i < 10; i++)
-        if ((intptr_t)list[i] == cop) {
+        if (list[i] == cop) {
             list[i] = 0;
             m_NumCopsInPursuit--;
             return;

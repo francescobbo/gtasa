@@ -46,6 +46,19 @@ Rules:
   no-address-literal  no address of the original exe's data as a number in code: `*(double*)0x8a2238`,
                  `M_(0xabbe18)`, `(intptr_t)p < 0xc36628`, `(0xcd3595 - 0xcd21e5) / 0x70`. Declare the global with
                  its type and `// 0x` address, and use array bounds for ends and counts. Counted: every literal.
+  no-manual-vcall  no virtual or member call written by hand: `((void(__thiscall*)(void*, int))(*(void***)p)[0])(p, 1)`,
+                 `(*(void***)veh)[0xf8 / 4]`, a `typedef ... (__thiscall* Fn)(...)`. The slot numbers are the MSVC
+                 x86 vtable's: another compiler orders and sizes the table differently. Call the virtual by name
+                 (`p->GetTaskType()`, `delete p`); declare it in the class if it is missing (build/classes.tsv).
+                 Counted: every line with a `(void***)` cast or a `__thiscall*` function pointer.
+  no-draft-helper  no Ghidra-draft call helper: `DArg` (a 4-byte stack slot that takes any pointer), `_to_fptr(...)`
+                 and the other `_to_...` template casts, `DraftVirtCall(...)`. Each hides a pointer in an int or
+                 a call by table offset. Declare the callee's real prototype. Counted: every use outside
+                 include/DraftArg.h.
+  no-long        no `long` / `unsigned long` in our code (`long long` and `long double` are not this rule): it has
+                 4 bytes for MSVC and 8 on a 64-bit Unix. Write `int`, or the Win32 name (`LONG`, `DWORD`, `HRESULT`)
+                 where the API has one. The `*_min.h` third-party declarations are exempt.
+  no-inline-asm  no `__asm` block and no `__declspec(naked)`: x86 only. Counted: every line.
   no-pad-access  no read or write of a field named `pad_...` (`p->pad_e[2]`, `pad_10 = 0`, `&x.pad_4`,
                  `sizeof(pad_8)`): padding is what no code touches. A use proves a real field at that offset:
                  declare it (type and offset from the access) and split the pad around it.
@@ -367,12 +380,41 @@ NOT_ADDRESS = ("0x98967f",)  # 9999999, a time
 def check_no_address_literal(path, lines):
     out = []
     for i, c in enumerate(code_lines(lines)):
-        if "0x" not in c and "0X" not in c or "gta_missing_at" in c:
-            continue
+        if "0x" not in c and "0X" not in c or "gta_missing_at" in c or re.match(r"\s*case\b", c):
+            continue  # a case label is a value (an RGB colour), not an address
         for m in ADDRESS_LITERAL.finditer(c):
             if m.group(0).lower() not in NOT_ADDRESS:
                 out.append((i + 1, "`%s`: an address of the original exe as a number; declare the global (`extern T g; // 0x...`)" % m.group(0)))
     return out
+
+
+# ---------------------------------------------------------------- rules: 64-bit portability (text)
+
+MANUAL_VCALL = re.compile(r"\(\s*void\s*\*\s*\*\s*\*\s*\)|__thiscall\s*\*")
+DRAFT_HELPER = re.compile(r"\bDArg\b|\b_to_[a-z]\w*\s*[<(]|\bDraftVirtCall\b")
+LONG_T = re.compile(r"\blong\b(?!\s+(?:long|double))(?<!long long)")
+INLINE_ASM = re.compile(r"\b__asm\b|__declspec\s*\(\s*naked\s*\)")
+
+
+def _text_rule(rx, msg, skip=None):
+    def check(path, lines):
+        if skip and skip(path):
+            return []
+        out = []
+        for i, c in enumerate(code_lines(lines)):
+            m = rx.search(c)
+            if m:
+                out.append((i + 1, msg % re.sub(r"\s+", " ", m.group(0))))
+        return out
+    return check
+
+
+check_no_manual_vcall = _text_rule(MANUAL_VCALL, "`%s`: a virtual or member call by hand; call it by name")
+check_no_draft_helper = _text_rule(DRAFT_HELPER, "`%s`: a draft call helper; declare the real prototype",
+                                   lambda p: p.endswith("include/DraftArg.h"))
+check_no_long = _text_rule(LONG_T, "`%s`: 4 bytes for MSVC, 8 on a 64-bit Unix; write int or the Win32 type",
+                           lambda p: p.endswith("_min.h") or "/third_party/" in p)
+check_no_inline_asm = _text_rule(INLINE_ASM, "`%s`: x86 inline assembly")
 
 
 # ---------------------------------------------------------------- rule: no-field-pun
@@ -650,6 +692,10 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-raw-new": (check_no_raw_new, None),
          "no-byte-offset": (check_no_byte_offset, None),
          "no-address-literal": (check_no_address_literal, None),
+         "no-manual-vcall": (check_no_manual_vcall, None),
+         "no-draft-helper": (check_no_draft_helper, None),
+         "no-long": (check_no_long, None),
+         "no-inline-asm": (check_no_inline_asm, None),
          "no-field-pun": (check_no_field_pun, None),
          "no-offset-field-names": (check_no_offset_field_names, None),
          "no-this-offset-math": (check_no_this_offset_math, None),

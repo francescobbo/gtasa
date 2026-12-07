@@ -1159,7 +1159,6 @@ void CTaskComplexPartner::Func_6ae660(unsigned char p0) {
 }
 
 extern void* gDraftVtable_8bbab4[]; // 0x8bbab4
-void VtBulkCall_639c10(int);        // 0x639c10
 
 // 0x6b1a30 target: ??_GCTaskComplexPartnerShove@@UAEPAXI@Z
 

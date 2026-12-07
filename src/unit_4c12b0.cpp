@@ -112,7 +112,7 @@ CTask* CTaskComplexCarDriveMissionFleeScene::Clone() { return new CTaskComplexCa
 int CTaskComplexCarDriveMissionFleeScene::GetTaskType() { return 726; }
 
 // 0x4c1a60
-CTask* CTaskComplexCarDriveMissionKillPed::Clone() { return new CTaskComplexCarDriveMissionKillPed(m_Veh, ((intptr_t)m_pTargetVehicle)); }
+CTask* CTaskComplexCarDriveMissionKillPed::Clone() { return new CTaskComplexCarDriveMissionKillPed(m_Veh, m_pTargetVehicle); }
 
 // 0x4c1ad0
 int CTaskComplexCarDriveMissionKillPed::GetTaskType() { return 729; }
@@ -432,7 +432,7 @@ CTask* CTaskSimpleOnEscalator::Clone() { return new CTaskSimpleOnEscalator; }
 
 // 0x4c19f0 target: ??_GCTaskComplexCarDriveMissionFleeScene@@UAEPAXI@Z
 
-// 0x4c1a20 target: ??0CTaskComplexCarDriveMissionKillPed@@QAE@PAVCVehicle@@H@Z
+// 0x4c1a20 target: ??0CTaskComplexCarDriveMissionKillPed@@QAE@PAVCVehicle@@PAVCEntity@@@Z
 
 // 0x4c1ae0 target: ??_GCTaskComplexCarDriveMissionKillPed@@UAEPAXI@Z
 
@@ -1483,7 +1483,7 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
                 return;
             }
             if (Func_4c5680(ped, (CEntity*)other, ev)) {
-                t = new CTaskComplexKillCriminal((intptr_t)other, 0);
+                t = new CTaskComplexKillCriminal(other, 0);
                 break;
             }
             CTaskComplexSmartFleeEntity* f = new CTaskComplexSmartFleeEntity((CEntity*)other, false, g_9484d0_4c2, g_8ba7a4, g_8ba7a8, g_9484d4);

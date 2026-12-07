@@ -323,7 +323,7 @@ extern CText gText_45b;                        // 0x949960
 bool PickupSpecialCoronaZone();                // 0x742760
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar,
                      bool checkNear); // 0x7539f0
-void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, CVector* pos, float size, float farClip, unsigned char texture,
                     char flare, char reflection, char checkObstacles, char unk, float angle, char longDistance,
                     float nearClip, char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0

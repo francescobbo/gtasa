@@ -830,7 +830,7 @@ CTaskComplex* CTaskComplexFleeAnyMeans::Func_685610(int type, CPed* ped) {
         } else if (type == 0x2be) {
             return new CTaskComplexStealCar(this->m_stealVeh);
         } else if (type == 0x2d4) {
-            return new CTaskComplexCarDriveMission((int)(intptr_t)ped->m_pVehicle, 0, 1, 3, g_8a1bc4);
+            return new CTaskComplexCarDriveMission(ped->m_pVehicle, 0, 1, 3, g_8a1bc4);
         } else if (type == 0x385) {
             CVehicle* v = this->m_stealVeh;
             CVector* pos = (v->m_matrix == 0) ? (CVector*)&v->m_placement : &v->m_matrix->pos;
@@ -862,7 +862,7 @@ CTask* CTaskComplexFleeAnyMeans::CreateNextSubTask(CPed* ped) {
     switch (type) {
         case 0x2be:
             if ((p->m_nPedFlags & 0x100) && p->m_pVehicle) {
-                CTaskComplexCarDriveMission* r = new CTaskComplexCarDriveMission((int)(intptr_t)p->m_pVehicle, 0, 1, 3, g_8a1bc4);
+                CTaskComplexCarDriveMission* r = new CTaskComplexCarDriveMission(p->m_pVehicle, 0, 1, 3, g_8a1bc4);
                 (this->m_stealVeh) = 0;
                 return (CTask*)r;
             }
@@ -874,7 +874,7 @@ CTask* CTaskComplexFleeAnyMeans::CreateNextSubTask(CPed* ped) {
         case 0x2d4:
             if (!((p->m_nPedFlags & 0x100) && p->m_pVehicle))
                 return CreateFirstSubTask(ped);
-            return new CTaskComplexCarDriveMission((int)(intptr_t)p->m_pVehicle, 0, 1, 3, g_8a1bc4);
+            return new CTaskComplexCarDriveMission(p->m_pVehicle, 0, 1, 3, g_8a1bc4);
         case 0x385:
             if ((this->m_stealVeh) == 0) {
                 (this->m_stealVeh) = 0;
@@ -892,7 +892,7 @@ CTask* CTaskComplexFleeAnyMeans::CreateNextSubTask(CPed* ped) {
 CTask* CTaskComplexFleeAnyMeans::CreateFirstSubTask(CPed* ped) {
     CPed* p = ped;
     if (p->m_pVehicle && (p->m_nPedFlags & 0x100)) {
-        return new CTaskComplexCarDriveMission((int)(intptr_t)p->m_pVehicle, 0, 1, 3, g_8a1bc4);
+        return new CTaskComplexCarDriveMission(p->m_pVehicle, 0, 1, 3, g_8a1bc4);
     }
     if (m_shootWhileFleeing) {
         return new CTaskComplexFleeShooting(this->m_fleeFrom, this->m_pedScream, this->m_safeDistance, this->m_time, this->m_shootTime, this->m_shootRecoverTime, this->m_posCheckPeriod, this->m_posChangeTolerance);

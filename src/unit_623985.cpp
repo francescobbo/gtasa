@@ -1,4 +1,5 @@
 #include "tasks/TaskComplexClasses.h"
+#define CEVENTESCALATOR_CTOR_INLINE // the original inlines the CEventEscalator ctor here
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) from these
 #define CEVENT_DTOR_OUT_OF_LINE // the original calls the CEvent dtor (0x4b3770) from these
 #include "Common.h"

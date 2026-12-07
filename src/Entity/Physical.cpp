@@ -97,7 +97,7 @@ extern CPtrListDouble gMovingList; // 0xc100cc
 // 0x553420
 CPhysical::~CPhysical() {
     if (m_shadow)
-        gRealTimeShadows.ReturnRealTimeShadow((int)(intptr_t)m_shadow);
+        gRealTimeShadows.ReturnRealTimeShadow(m_shadow);
 }
 
 // off every sector list (field_b0's nodes); with flag 0x100 the entity's own Remove

@@ -528,7 +528,9 @@ extern double __cdecl Draft_51abe0(float, float, float, float);                 
 extern float __cdecl GetATanOfXY(float, float);                                                                                  // 0x54cbd0 GetATanOfXY
 extern int __cdecl TestSphereAgainstWorld(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg);                                // 0x5831a0 (CVector pos by value = 3 slots, radius, ignored entity, 6 flags)
 extern void __cdecl PrintBig(DArg, DArg, DArg);                                                                               // 0x6ccc90 PrintBig
-extern void __cdecl StoreShadowToBeRendered(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x746960 StoreShadowToBeRendered
+void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                             short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                             unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
 extern unsigned char __cdecl Func_760860();                                                                                            // 0x760860
 extern class CPed* __cdecl FindTarget(float, float, float, float, float, float, float*, float*);                                        // 0x7715e0
 extern CEntity* __cdecl Func_772c40(float, float, float, float, float, float, float, CEntity*, int, CEntity*);                              // 0x772c40

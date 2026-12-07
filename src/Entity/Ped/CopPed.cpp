@@ -107,7 +107,7 @@ void CCopPed::ClearCriminalsToKill() {
 // 0x5fa080
 CCopPed::~CCopPed() {
     if (FindPlayerPed(-1))
-        FindPlayerWanted(-1)->RemovePursuitCop((intptr_t)this);
+        FindPlayerWanted(-1)->RemovePursuitCop(this);
     CEntity** r = (CEntity**)&field_7a8;
     if (*r)
         (*r)->CleanUpOldReference((CEntity**)(r));

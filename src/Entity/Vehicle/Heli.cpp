@@ -27,6 +27,7 @@
 #include "FireMgr.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+#include "PlayerPed.h"
 extern int g_cb9040;   // 0xcb9040
 extern float g_cb9054; // 0xcb9054
 extern float g_cb9058; // 0xcb9058
@@ -181,7 +182,7 @@ extern float g_94b374;            // 0x94b374
 float g_cb904c = g_94b374 * 10.0; // 0xcb904c
 
 // 0x6f8e90
-void Func_6f8e90(CVector* origin, CVector* target, float radius, float power, unsigned coronaIndex, unsigned char param_6, unsigned char drawShadow) {
+void Func_6f8e90(CVector* origin, CVector* target, float radius, float power, uintptr_t coronaIndex, unsigned char param_6, unsigned char drawShadow) {
     // the component order only approximates the original's temporaries (y, z of the origin first); not matched
     int i = g_cb9044;
     float oy = origin->y;
@@ -643,7 +644,7 @@ void CHeli::PreRender() {
         pos[0] = v7c.x;
         pos[1] = v7c.y;
         CVector* vp = MultiplyMatrixWithVector(&buf98, m_matrix, &v8c);
-        Func_6f8e90(vp, &v7c, gFlt_8a1f7c, m_fSearchLightIntensity, (unsigned)((intptr_t)this + 0xb), 1, 1);
+        Func_6f8e90(vp, &v7c, gFlt_8a1f7c, m_fSearchLightIntensity, (uintptr_t)this + 0xb, 1, 1);
     }
 
     GetColModel();
@@ -827,8 +828,6 @@ CHeli* Func_6fad60(CPlayerPed* ped, bool police) {
     return heli;
 }
 
-void RegisterCorona(unsigned int a0, int a1, int a2, int a3, int a4, unsigned int a5, float* a6, float a7, float a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, float a16, int a17, float a18, int a19, int a20); // 0x7310c0
-void StoreShadowToBeRendered(int a, unsigned int b, float* c, float d, float e, float f, float g, unsigned int h);                                                                                                                            // 0x746960
 extern float gFlt_8a24c8;                                                                                                                                                                                                         // 0x8a24c8
 extern float gFlt_8a250c;                                                                                                                                                                                                         // 0x8a250c
 extern double gFlt_8bcf00;                                                                                                                                                                                                        // 0x8bcf00
@@ -879,10 +878,8 @@ unsigned char Func_6fb110(float* from, float* to) {
         int r = (int)DraftCall_00853e0c();
         int lt = (r < 0x3fff) ? 1 : 0;
         h->m_fRotationBalance = (float)((double)lt * g_8a1d10 - g_8a1e28);
-        typedef void(__thiscall * VFn)(CHeli*, unsigned int);
-        VFn* vt = *(VFn**)h;
-        CPlayerPed* res = FindPlayerPed((int)(intptr_t)h); // the draft passed h as the argument (sic)
-        vt[0xa4 / 4](h, ((intptr_t)res));
+        CPlayerPed* res = FindPlayerPed(-1);
+        h->BlowUpCar(res, false); // vtable slot 0xa4: pushes 0, -1; FindPlayerPed pops -1
         h->field_9b9 = 0;
         hit = 1;
     }

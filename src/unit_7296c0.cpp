@@ -2121,14 +2121,14 @@ float FadeByCameraDist_730510(float x, float y, float unused, float r) {
     return (float)((d - r) / 100.0);
 }
 
-void RegisterCorona_730ca0(unsigned id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x730ca0
 // registers (or refreshes) corona `id` at pos (relative to entity if given) unless beyond farClip from the
 // camera; long-distance ones closer than 35 are skipped and fade out below 50; alpha 0 frees it
 // 0x730ca0
-void RegisterCorona_730ca0(unsigned id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay) {
@@ -2214,7 +2214,7 @@ void RegisterCorona_730ca0(unsigned id, CVehicle* entity, unsigned char r, unsig
 
 // moves the registered corona `id` (if any) to pos, unless pos is beyond farClip (x / y) from the camera
 // 0x731010
-void UpdateCoronaCoors_731010(unsigned id, CVector* pos, float farClip, float angle) {
+void UpdateCoronaCoors_731010(uintptr_t id, CVector* pos, float farClip, float angle) {
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     if ((c->y - pos->y) * (c->y - pos->y) + (c->x - pos->x) * (c->x - pos->x) > farClip * farClip)
         return;
@@ -2230,7 +2230,7 @@ void UpdateCoronaCoors_731010(unsigned id, CVector* pos, float farClip, float an
 
 // the same with one of the corona textures by index
 // 0x7310c0
-void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay) {

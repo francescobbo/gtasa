@@ -466,7 +466,7 @@ extern double gMoreDraft_8a1f60;                                                
 // appends one 0x20-byte entry to the table at +0x590 (type byte, position, direction, extra word) when fewer than 16;
 // dir is -1 (no direction) or 0..3 and the direction is transformed by the matrix at +0x18
 // 0x5a7330
-unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int dir, unsigned int extra) {
+unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int dir, CEntity* extra) {
     signed char n = this->m_interiorInfosCount; // +0x40d: the count of the 0x20-byte entries at +0x590
     if (n > 0x0f) return 0;
     const tEffectInterior* info = this->m_box;

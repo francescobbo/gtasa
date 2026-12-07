@@ -2100,7 +2100,7 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
         if (!ped->IsAlive())
             continue;
         if (ped->m_pedType == 6)
-            FindPlayerWanted(-1)->RemovePursuitCop((intptr_t)ped);
+            FindPlayerWanted(-1)->RemovePursuitCop(ped);
         CEventScriptCommand ev(3, new CTaskSimpleStandStill(0, true, false, 8.0f), false);
         ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
     }

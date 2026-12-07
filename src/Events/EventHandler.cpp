@@ -509,7 +509,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
                 return;
             }
             if ((ped->m_nPedFlags & 0x100) && veh && veh->IsDriver((ped))) {
-                CTask* t = new CTaskComplexCarDriveMission((int)(intptr_t)veh, 0, 1, 2, 40.0f);
+                CTask* t = new CTaskComplexCarDriveMission(veh, 0, 1, 2, 40.0f);
                 *(void**)t = gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca;
                 m_EventResponseTask = t;
                 return;
@@ -586,7 +586,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
                 return;
             }
             {
-                CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((intptr_t)other, 1);
+                CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal(other, 1);
                 m_EventResponseTask = (CTask*)t;
             }
             return;
@@ -1214,7 +1214,7 @@ void CEventHandler::ComputeGotKnockedOverByCarResponse(CEvent* ev, CTask* active
                 m_EventResponseTask = 0;
                 return;
             }
-            CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((intptr_t)driver, 0);
+            CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal(driver, 0);
             m_EventResponseTask = (CTask*)t;
             return;
         }
@@ -1370,7 +1370,7 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent* ev, CTask* active, 
                 m_EventResponseTask = 0;
                 return;
             }
-            t = new CTaskComplexKillCriminal((intptr_t)other, 0);
+            t = new CTaskComplexKillCriminal((CPed*)other, 0);
             m_EventResponseTask = t;
             return;
     }
@@ -1384,7 +1384,7 @@ leave:
 }
 
 static CTask* FleeScene_4cca(CVehicle* veh) {
-    CTask* t = new CTaskComplexCarDriveMission((intptr_t)veh, 0, 1, 2, 40.0f);
+    CTask* t = new CTaskComplexCarDriveMission(veh, 0, 1, 2, 40.0f);
     if (t) {
         *(void**)t = gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca;
     }
@@ -1435,7 +1435,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
                 m_EventResponseTask = FleeScene_4cca(ped->m_pVehicle);
                 return;
             }
-            m_EventResponseTask = new CTaskComplexCarDriveMissionKillPed(ped->m_pVehicle, (intptr_t)other);
+            m_EventResponseTask = new CTaskComplexCarDriveMissionKillPed(ped->m_pVehicle, other);
             return;
         }
         case 1000:
@@ -1482,7 +1482,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
                         m_EventResponseTask = 0;
                         return;
                     }
-                    t = new CTaskComplexKillCriminal((intptr_t)other, 0);
+                    t = new CTaskComplexKillCriminal(other, 0);
                     m_EventResponseTask = t;
                     return;
                 case 2:
@@ -1490,7 +1490,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
                         m_EventResponseTask = 0;
                         return;
                     }
-                    t = new CTaskComplexKillCriminal((int)(intptr_t)((CVehicle*)other)->m_driver, 0);
+                    t = new CTaskComplexKillCriminal(((CVehicle*)other)->m_driver, 0);
                     m_EventResponseTask = t;
                     return;
             }
@@ -1687,7 +1687,7 @@ void CEventHandler::ComputeDraggedOutCarResponse(CEvent* ev, CTask* active, CTas
                 break;
             }
             {
-                CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((intptr_t)other, 0);
+                CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal(other, 0);
                 m_EventResponseTask = (CTask*)t;
             }
             break;
@@ -1880,7 +1880,7 @@ void CEventHandler::Response_4c8db0(CEvent* ev, CEntity* other) {
             if (!(ped->m_nPedFlags & 0x100) || !ped->m_pVehicle)
                 m_EventResponseTask = Task_640c70_4ca(other, -1);
             else
-                m_EventResponseTask = new CTaskComplexCarDriveMissionKillPed(ped->m_pVehicle, (intptr_t)other);
+                m_EventResponseTask = new CTaskComplexCarDriveMissionKillPed(ped->m_pVehicle, other);
             return;
         case 0x38d:
             if (ped->field_478 & 0x800) {
@@ -1929,7 +1929,7 @@ void CEventHandler::Response_4c8db0(CEvent* ev, CEntity* other) {
                 return;
             }
             {
-                CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((intptr_t)other, 0);
+                CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((CPed*)other, 0);
                 m_EventResponseTask = (CTask*)t;
             }
             return;
@@ -2248,7 +2248,7 @@ void CEventHandler::ComputeGunAimedAtResponse(CEvent* ev, CTask* active, CTask* 
                 m_EventResponseTask = t;
                 return;
             }
-            t = new CTaskComplexKillCriminal((intptr_t)other, 0);
+            t = new CTaskComplexKillCriminal(other, 0);
             m_EventResponseTask = t;
             return;
     }

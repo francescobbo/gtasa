@@ -1246,7 +1246,7 @@ void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float 
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
               float b, char fog, char shadows, CVehicle* entity); // 0x73f180
-void RegisterCorona_730ca0(unsigned id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0

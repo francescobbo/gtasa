@@ -3,7 +3,7 @@
 // A registered corona (0x3c bytes, 64 at 0xccdfd8; name from behaviour, gta-reversed CRegisteredCorona).
 struct CRegisteredCorona {
     CVector pos;              // +0x0
-    unsigned id;              // +0xc
+    uintptr_t id;             // +0xc an identity key: an object address plus a slot
     void* texture;            // +0x10
     float size;               // +0x14
     float angle;              // +0x18

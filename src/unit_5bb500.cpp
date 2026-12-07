@@ -2,7 +2,6 @@
 #include "Object.h"
 #include "Projectile.h"
 
-extern void* gDraftVtable_8b1ecc[]; // 0x8b1ecc
 extern float g_8a22e0;              // 0x8a22e0
 extern float g_8b1ec4;              // 0x8b1ec4
 extern float g_8b1f28;              // 0x8b1f28
@@ -13,7 +12,6 @@ CProjectile::CProjectile(int model) : CObject() {
     m_mass = 1.0f;
     m_turnMass = 1.0f;
     m_airResistance = g_8b1f28;
-    *(void**)this = gDraftVtable_8b1ecc;
     m_elasticity = g_8a22e0;
     m_buoyancyConstant = g_8b1ec4;
     CObject::SetIsStatic(0);
@@ -22,15 +20,5 @@ CProjectile::CProjectile(int model) : CObject() {
     m_objectType = 5;
 }
 
-extern void* gDraftVtable_8b1ecc[]; // 0x8b1ecc
-void VtBulkCall_5b9120(void*);      // 0x5b9120
-
-// 0x5bb5b0
-CProjectile* CProjectile::Func_5bb5b0(unsigned char param_2) {
-    *(void**)this = gDraftVtable_8b1ecc;
-    ((CObject*)this)->CObject::~CObject();
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_5b9120(this);
-    }
-    return this;
-}
+// 0x5bb5b0 target: ??_GCProjectile@@UAEPAXI@Z
+CProjectile::~CProjectile() {}

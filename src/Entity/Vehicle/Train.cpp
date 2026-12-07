@@ -239,7 +239,7 @@ unsigned char CTrainNode::GetLightingFromCollision() {
 
 extern void* gCTrainVtbl_8bd524[];          // 0x8bd524
 extern tHandlingData gHandling_caca24[];       // 0xcaca24 vehicle handling records
-int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
+RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 // the train ctor: CVehicle, vehicle type 6, handling, model, colours, physics from the handling and
 // the train state (+0x5b8..)
 // 0x706300
@@ -1486,7 +1486,7 @@ void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {
     return;
 }
 
-int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
+RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 void WorldAdd(class CEntity* e);              // 0x57c410
 void WorldRemove(class CEntity* e);              // 0x57c480
 

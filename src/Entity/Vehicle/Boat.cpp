@@ -825,7 +825,7 @@ float CVehicle::GetHeightAboveRoad() {
     return (float)(gModelInfos[this->m_modelIndex]->m_pColModel->m_vecMin.z * g_8a1df8);
 }
 
-void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
+RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 void WorldAdd(class CEntity* e);              // 0x57c410
 void WorldRemove(class CEntity* e);              // 0x57c480
 
@@ -847,7 +847,7 @@ void CBoat::SetModelIndex(int param_2) {
     this->m_BoatNodes[9] = 0;
     this->m_BoatNodes[10] = 0;
     this->m_BoatNodes[11] = 0;
-    BikeClumpNodes((intptr_t)this->m_rwObject, (unsigned int)(intptr_t)param_1->m_BoatNodes);
+    BikeClumpNodes(this->m_rwObject, param_1->m_BoatNodes);
     return;
 }
 
@@ -922,7 +922,7 @@ void CBoat::GetComponentWorldPosition(int param_2, CVector* out) {
     CBoat* param_1 = this;
     RwMatrix* iVar3;
 
-    iVar3 = RwFrameGetLTM((RwFrame*)param_1->m_BoatNodes[param_2]);
+    iVar3 = RwFrameGetLTM(param_1->m_BoatNodes[param_2]);
     *out = iVar3->pos; // the matrix's pos (+0x30): the three dwords copied as they are
     return;
 }
@@ -1063,7 +1063,7 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     AddExplosion(this, damager, 6, P->x, P->y, P->z, 0, 1, g_8a1dc8, noEffect);
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
-    RwFrame* h = (RwFrame*)m_BoatNodes[1];
+    RwFrame* h = m_BoatNodes[1];
     if (h == 0) return;
     RwObject* out = 0;
     RwFrameForAllObjects(h, (RwObjectCallBack)((void*)&Func_6f0fa0), &out);
@@ -1077,7 +1077,7 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     obj->SetModelIndexNoCreate(0x17b);
     obj->RefModelInfo(m_modelIndex);
 
-    RwMatrix* fr = RwFrameGetLTM((RwFrame*)m_BoatNodes[1]);
+    RwMatrix* fr = RwFrameGetLTM(m_BoatNodes[1]);
     RwFrame* dst = RwFrameCreate();
     RwObject* r = (RwObject*)RpAtomicClone((RpAtomic *)out) /* the original reuses the dead argument slot for 'out' */;
     dst->modelling = *fr; // rep movsd of the 64-byte matrix
@@ -1124,7 +1124,7 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
 
     WorldAdd((CEntity*)obj);
     RwObject* out2 = 0;
-    RwFrameForAllObjects((RwFrame *)((void*)m_BoatNodes[1]), (RwObjectCallBack)((void*)&Func_6f0fa0), &out2);
+    RwFrameForAllObjects(m_BoatNodes[1], (RwObjectCallBack)((void*)&Func_6f0fa0), &out2);
     if (out2) out2->flags = 0;
 }
 
@@ -1205,7 +1205,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CVehicle::SetModelIndex(model);
     for (int i = 0; i < 12; i++) m_BoatNodes[i] = 0;
 
-    BikeClumpNodes((intptr_t)this->m_rwObject, (uintptr_t)p->m_BoatNodes);
+    BikeClumpNodes(this->m_rwObject, p->m_BoatNodes);
 
     tHandlingData* e = &gHandlingMgr.m_aVehicleHandling[kind];
     p->m_pHandling = e;

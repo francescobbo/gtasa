@@ -299,7 +299,11 @@ public:
 
 class CEventEscalator : public CEvent { // vtable 0x8b7a0c
 public:
-    CEventEscalator() {}                    // inlined into Clone (out-of-line CEvent ctor, then the vtable store)
+#ifdef CEVENTESCALATOR_CTOR_INLINE // units whose original inlines the ctor (Clone 0x61efb0, 0x623985); the out-of-line copy is in unit_61b1d0.cpp
+    CEventEscalator() {} // out-of-line CEvent ctor, then the vtable store
+#else
+    CEventEscalator();   // 0x61ba80
+#endif
     // 0x61f000: the implicit dtor's deleting form (out-of-line CEvent dtor 0x4b3770, then operator delete)
     CEvent* Clone();                        // 0x61efb0
     int GetEventType();

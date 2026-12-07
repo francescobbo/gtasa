@@ -152,7 +152,7 @@ CTask* CTaskComplexArrestPed::Clone() { return new CTaskComplexArrestPed(m_PedTo
 CTask* CTaskComplexPolicePursuit::Clone() { return new CTaskComplexPolicePursuit(); }
 
 // 0x6b9f00
-CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal(((intptr_t)m_Criminal), 0); }
+CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal(m_Criminal, 0); }
 
 // 0x6b9f70
 CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, m_Cop, (intptr_t)m_Suspect, m_IsDriver); }
@@ -250,13 +250,13 @@ CTask* CTaskComplexKillCriminal::Func_6b9200(int taskType, CPed* ent, char force
         if (taskType == 0x2d4) {
             if (!tgt) return 0;
             if ((owner->m_nPedFlags & 0x100) == 0 || owner->m_pVehicle == 0) {
-                return new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)(void*)owner, 0x37, 2, g_8a1f7c);
+                return new CTaskComplexCarDriveMission(tgt, owner, 0x37, 2, g_8a1f7c);
             } else if (tgt->m_nVehicleType == 9) {
                 CVehicle* t = owner->m_pVehicle;
-                return new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x35, 2, (float)t->m_autoPilot.m_nCruiseSpeed + g_8a17c8);
+                return new CTaskComplexCarDriveMission(tgt, t, 0x35, 2, (float)t->m_autoPilot.m_nCruiseSpeed + g_8a17c8);
             } else {
                 CVehicle* t = owner->m_pVehicle;
-                return new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x12, 2, (float)t->m_autoPilot.m_nCruiseSpeed + g_8a17c8);
+                return new CTaskComplexCarDriveMission(tgt, t, 0x12, 2, (float)t->m_autoPilot.m_nCruiseSpeed + g_8a17c8);
             }
             return 0;
         }
@@ -645,7 +645,7 @@ apply:
 CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
     CCopPed* cop = m_Pursuer;
     if (cop && FindPlayerPed(-1))
-        (FindPlayerWanted(-1))->RemovePursuitCop((int)(intptr_t)cop);
+        (FindPlayerWanted(-1))->RemovePursuitCop(cop);
     if (field_14)
         ((CEntity*)field_14)->CleanUpOldReference((CEntity**)&field_14);
 }
@@ -763,7 +763,7 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed* p) {
 void __stdcall Func_6b8f40(CPed* cop) {
     if (FindPlayerPed(-1)) {
         CWanted* wanted = FindPlayerWanted(-1);
-        wanted->RemovePursuitCop((int)(intptr_t)(void*)cop);
+        wanted->RemovePursuitCop(cop);
     }
 }
 
@@ -782,7 +782,7 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(CPed* p_param_2) {
         pvVar3 = FindPlayerPed(-1);
         if (pvVar3 != (void*)0x0) {
             pvVar3 = FindPlayerWanted(-1);
-            ((CWanted*)(pvVar3))->RemovePursuitCop((int)((intptr_t)param_2));
+            ((CWanted*)(pvVar3))->RemovePursuitCop(param_2);
         }
     } else {
         bVar1 = Func_760870();
@@ -812,9 +812,9 @@ LAB_006b9009:
 }
 
 // 0x6b9020
-CTaskComplexKillCriminal::CTaskComplexKillCriminal(int ped, int flag) : CTaskComplex() {
+CTaskComplexKillCriminal::CTaskComplexKillCriminal(CPed* ped, int flag) : CTaskComplex() {
     m_TimeToGetOutOfCar = 3.0f;
-    m_Criminal = (CPed*)(intptr_t)(ped);
+    m_Criminal = ped;
     field_10 = 0;
     m_Randomize = (char)flag;
     field_19 = 0;

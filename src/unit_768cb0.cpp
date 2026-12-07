@@ -2204,7 +2204,7 @@ END:
 extern float gF_8a2550;                                                                           // 0x8a2550
 extern float gF_8a1f30;                                                                            // 0x8a1f30
 extern float gF_8a250c;                                                                            // 0x8a250c
-void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
                     float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
@@ -2250,7 +2250,7 @@ bool CWeapon::Func_76da70(CVector* out, float* outDist) {
     out->z = pos.z;
     *outDist = (float)(w / g_8a1d50);
     // the corona id is the weapon's address plus 7 (a unique id; 32 bits in the original)
-    RegisterCorona((unsigned)(uintptr_t)this + 7, 0, 0x80, 0, 0, 0xff, &cp.point, gF_8a2550, gF_8a1f30, 0, 0,
+    RegisterCorona((uintptr_t)this + 7, 0, 0x80, 0, 0, 0xff, &cp.point, gF_8a2550, gF_8a1f30, 0, 0,
                    1, 0, 1, 0.0f, 0, g_8a2000, 0, gF_8a250c, 0, 0);
     return true;
 }

@@ -1,9 +1,8 @@
 #pragma once
-// Moved from src/Events/unit_61b1d0.cpp under its current name (no address in it). A view: CEventEscalator's ctor is
-// inline in EventClasses.h, so the out-of-line copy at 0x61ba80 cannot come from the real class without losing its MATCH.
-extern char gDraftVtable_8b7a0c[]; // 0x8b7a0c
+// Moved from src/Events/unit_61b1d0.cpp under its current name (no address in it). A view of CEventEscalator's
+// dtor at 0x61bac0, which is a jump to the CEvent dtor (0x4b3770); the real class's dtor is the implicit one.
+// The ctor 0x61ba80 is the real CEventEscalator::CEventEscalator (EventClasses.h).
 class CEscalatorOutOfLine {
 public:
-    CEscalatorOutOfLine* Func_61ba80(); // 0x61ba80 the CEvent ctor, then the CEventEscalator vtable store
     void Func_61bac0();                 // 0x61bac0 the CEventEscalator dtor: a jump to the CEvent dtor (0x4b3770)
 };

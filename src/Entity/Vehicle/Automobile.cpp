@@ -2368,7 +2368,7 @@ steered:
 bool WheelEffectsInterior();                         // 0x7608d0
 bool PlayerNoRain();                                 // 0x7608e0
 void UpdateBmxVehicleShadow(CAutomobile* v, int a1); // 0x74b5d0
-void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0

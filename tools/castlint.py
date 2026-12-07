@@ -42,7 +42,13 @@ ci.Config.set_library_file("/opt/homebrew/opt/llvm/lib/libclang.dylib")
 DB = os.path.join(ROOT, "build/clang/compile_commands.json")
 BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
 RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset", "same-type-cast",
-         "original-pun"]
+         "original-pun", "pointer-bytes", "pointer-in-file"]
+# pointer-bytes: memset / memcpy / memmove / memcmp / operator new with a LITERAL byte count over an object that
+# holds a pointer or a vtable (`memset(this, 0, 0x34)`, `memcpy(&a, &b, 0x18)`): the count is the 32-bit size.
+# pointer-in-file: a stream or file read / write of such an object, whatever the count: the record on disk holds
+# 32-bit pointer slots (`RwStreamRead(s, &hdr, 0x34)` into a struct with pointer fields).
+MEM_FUNCS = {"memset", "memcpy", "memmove", "memcmp"}
+FILE_FUNCS = re.compile(r"^(RwStreamRead|RwStreamWrite|fread|fwrite|Read|Write|FileRead|FileWrite|ReadFile|WriteFile)$")
 # original-pun: a finding of the first four rules that the original source has too, counted apart: a read of the
 # script image at a byte position (gScriptSpace / gScriptJump), a line marked `// sic` (on it or right above), or
 # a record taken out of raw memory at a run-time byte position, marked `// raw: <what the bytes are>` (a file
@@ -121,6 +127,65 @@ def from_pointer(c, depth=0):
         ch = list(c.get_children())
         return bool(ch) and from_pointer(ch[0], depth + 1)
     return False
+
+
+_HP = {}
+
+
+def holds_pointer(t, depth=0):
+    """Does an object of this type hold a pointer (a pointer, a vtable, in a field or a base, at any depth)?"""
+    t = t.get_canonical()
+    if t.kind in (T.POINTER, T.MEMBERPOINTER, T.FUNCTIONPROTO, T.LVALUEREFERENCE):
+        return True
+    if t.kind in (T.CONSTANTARRAY, T.INCOMPLETEARRAY):
+        return holds_pointer(t.element_type, depth + 1)
+    if t.kind != T.RECORD or depth > 8:
+        return False
+    d = t.get_declaration()
+    d = d.get_definition() or d
+    k = d.get_usr()
+    if k not in _HP:
+        _HP[k] = False
+        r = False
+        for c in d.get_children():
+            if c.kind == K.CXX_METHOD and c.is_virtual_method():
+                r = True
+            elif c.kind in (K.FIELD_DECL, K.CXX_BASE_SPECIFIER) and holds_pointer(c.type, depth + 1):
+                r = True
+            if r:
+                break
+        _HP[k] = r
+    return _HP[k]
+
+
+def mem_call(x):
+    """memset(obj, 0, 0x34) and friends over a pointer-holding object -> rule name, else None."""
+    name = x.spelling
+    mem, fil = name in MEM_FUNCS, bool(FILE_FUNCS.match(name))
+    if not (mem or fil):
+        return None
+    args = list(x.get_arguments())
+    if len(args) < 2:
+        return None
+    def has_literal(e, depth=0):  # `0x34`, `n * 4`, `0x200 * 4`; not sizeof
+        e = strip(e)
+        if e.kind == K.INTEGER_LITERAL:
+            return True
+        if e.kind == K.BINARY_OPERATOR and depth < 4:
+            return any(has_literal(c, depth + 1) for c in e.get_children())
+        return False
+    lit = has_literal(args[-1])
+    if fil:  # not the stream or the file handle itself
+        args = args[:1] if name in ("fread", "fwrite") else args[1:2]  # the buffer
+    for a in args:
+        at = strip(a).type.get_canonical()
+        if at.kind == T.POINTER:
+            pt = at.get_pointee().get_canonical()
+            if pt.kind in SCALARS or pt.kind == T.FUNCTIONPROTO:
+                continue
+            if holds_pointer(pt):
+                return "pointer-in-file" if fil else ("pointer-bytes" if lit else None)
+    return None
 
 
 def classify(cast):
@@ -332,6 +397,10 @@ def scan(entry):
                 if e.start.file and oe.start.file and e.start.file.name == oe.start.file.name == f.name:
                     out.add(("through-cast", f.name[len(pre):], ce_.location.line, ce_.location.column,
                              f"{under_cast}@{e.start.offset},{oe.start.offset},{oe.end.offset},{e.end.offset}"))
+            if x.kind == K.CALL_EXPR:
+                r = mem_call(x)
+                if r and x.location.file is not None:
+                    out.add((r, x.location.file.name[len(pre):], x.location.line, x.location.column, x.spelling))
             if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
                 r = classify(x)
                 if r and sdk_macro(x):

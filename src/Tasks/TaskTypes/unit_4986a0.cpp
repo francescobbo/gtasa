@@ -394,15 +394,15 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 b.y = gScriptParams[5].fParam;
                 b.z = gScriptParams[6].fParam;
                 CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-                gCamera.TakeControlAttachToEntity(0, ((intptr_t)ped), &a.x, &b.x, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
+                gCamera.TakeControlAttachToEntity(0, ped, &a.x, &b.x, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
             } else if (command == 0x67b) {
-                int veh = (intptr_t)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+                CVehicle* veh = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
                 CPed* ped = gPedPool->GetAtRef(gScriptParams[4].iParam);
-                gCamera.TakeControlAttachToEntity(((intptr_t)ped), veh, &a.x, &b.x, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
+                gCamera.TakeControlAttachToEntity(ped, veh, &a.x, &b.x, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
             } else {
                 CPed* p0 = gPedPool->GetAtRef(gScriptParams[0].iParam);
                 CPed* p4 = gPedPool->GetAtRef(gScriptParams[4].iParam);
-                gCamera.TakeControlAttachToEntity(((intptr_t)p4), ((intptr_t)p0), &a.x, &b.x, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
+                gCamera.TakeControlAttachToEntity(p4, p0, &a.x, &b.x, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
             }
             return 0;
         }
@@ -735,14 +735,14 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(9);
             CVector off = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             CVector look = {gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam};
-            gCamera.TakeControlAttachToEntity(0, (intptr_t)gVehiclePool->GetAtRef(gScriptParams[0].iParam), &off.x, &look.x, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
+            gCamera.TakeControlAttachToEntity(0, gVehiclePool->GetAtRef(gScriptParams[0].iParam), &off.x, &look.x, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
             return 0;
         }
         case 0x67a: { // camera: vehicle (handle) to vehicle (handle) (offset xyz, float, short)
             CollectParameters(7);
             CVector off = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             CVector unused = {0.0f, 0.0f, 0.0f}; // sic: the original passes an unwritten local
-            gCamera.TakeControlAttachToEntity((intptr_t)gVehiclePool->GetAtRef(gScriptParams[4].iParam), (intptr_t)gVehiclePool->GetAtRef(gScriptParams[0].iParam), &off.x, &unused.x, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
+            gCamera.TakeControlAttachToEntity(gVehiclePool->GetAtRef(gScriptParams[4].iParam), gVehiclePool->GetAtRef(gScriptParams[0].iParam), &off.x, &unused.x, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
             return 0;
         }
         case 0x646: { // ped (handle) intelligence +0x10 +0x10 when 0x625070(ped, 0x618), else -1
@@ -1371,8 +1371,6 @@ int Func_498940(CFxSystem* param_1) {
     return (int)GetScriptThingHandle_488ad0((unsigned int)(uVar2), (unsigned char)(1));
 }
 
-extern void* gDraftVtable_8a3748[]; // 0x8a3748
-extern void* gDraftVtable_8a3c40[]; // 0x8a3c40
 
 static CVector gZeroDirection_4987d0 = {0.0f, 0.0f, 0.0f}; // the ctor's zero direction (a local in the original)
 
@@ -1383,21 +1381,19 @@ CTaskComplexDiveFromAttachedEntityAndGetUp::CTaskComplexDiveFromAttachedEntityAn
 // 0x4988a0 target: ??_GCTaskComplexDiveFromAttachedEntityAndGetUp@@UAEPAXI@Z
 CTaskComplexDiveFromAttachedEntityAndGetUp::~CTaskComplexDiveFromAttachedEntityAndGetUp() {}
 
-// 0x4988f0
-void CEntitySeekPosCalculatorRadiusAngleOffset::Func_4988f0(float radius, float angle) {
+// 0x4988f0 target: ??0CEntitySeekPosCalculatorRadiusAngleOffset@@QAE@MM@Z
+CEntitySeekPosCalculatorRadiusAngleOffset::CEntitySeekPosCalculatorRadiusAngleOffset(float radius, float angle) {
     this->radius = radius;
-    *(void***)this = gDraftVtable_8a3c40;
     this->angle = angle;
 }
 
-// 0x498910
-void CEntitySeekPosCalculator::Func_498910() { *(void***)this = gDraftVtable_8a3748; }
+// 0x498910 target: ??1CEntitySeekPosCalculator@@QAE@XZ
 
 extern float gCastDraft_8a3c44;                                                                                                                                      // 0x8a3c44
 extern tCastDraftRecord gCastDraft_b0c704[];                                                                                                                         // 0xb0c704
 CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r, unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot);                      // 0x74f0c0
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                         // 0x488ad0
-void Func_6fa220(unsigned int, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
+void Func_6fa220(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 // 0x498fb0
 unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {
@@ -1463,7 +1459,7 @@ switchD_00499040_default:
 void Func_499910() {
     CVector* pfVar1;
     CVector* pfVar2;
-    unsigned int uVar3;
+    uintptr_t uVar3;
     tCastDraftRecord* rec;
     CPlaceable* pvVar5;
     unsigned char local_20[12];

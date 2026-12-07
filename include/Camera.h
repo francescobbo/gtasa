@@ -45,7 +45,7 @@ public:
     void Func_5195a0(CPed* p0);                                                                     // 0x5195a0
     void ProcessScriptedCommands();                                                                             // 0x5239e0 (gta-reversed, by behaviour)
     bool ConeCastCollisionResolve(CVector* a, CVector* b, CVector* out, float r, float p, float* frac);          // 0x527c60 (gta-reversed, by behaviour)
-    void TakeControlAttachToEntity(int a, int veh, float* off, float* look, float f, unsigned short s, int mode); // 0x5190d0
+    void TakeControlAttachToEntity(CEntity* a, CEntity* veh, float* off, float* look, float f, unsigned short s, int mode); // 0x5190d0
     void RestoreCameraAfterMirror();                                                                             // 0x527c30 (gta-reversed, by behaviour)
     void SetCameraUpForMirror();                                                                             // 0x527bf0 (gta-reversed, by behaviour)
     void SetCameraDirectlyInFrontForFollowPed_CamOnAString();                                                                             // 0x5184c0 (gta-reversed, by behaviour)

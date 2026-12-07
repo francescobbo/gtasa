@@ -120,8 +120,8 @@ void CPlaneTrail::Add(CVector p) {
 }
 
 extern unsigned char gClockHours;                                                     // 0xbfd4c7
-void UpdateCoronaCoors_731010(unsigned id, CVector* pos, float farClip, float angle); // 0x731010
-void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void UpdateCoronaCoors_731010(uintptr_t id, CVector* pos, float farClip, float angle); // 0x731010
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0

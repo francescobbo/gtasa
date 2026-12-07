@@ -2354,11 +2354,10 @@ RwRaster* CRealTimeShadow::Func_7450b0(unsigned char* a) {
 
 // when initialised, clears the owner's shadow pointer (+0x134) and the shadow's owner
 // 0x745190
-void CRealTimeShadowManager::ReturnRealTimeShadow(int shadow) {
+void CRealTimeShadowManager::ReturnRealTimeShadow(CRealTimeShadow* shadow) {
     if (initialised) {
-        CRealTimeShadow* sh = (CRealTimeShadow*)(intptr_t)shadow;
-        sh->owner->m_shadow = 0;
-        sh->owner = 0;
+        shadow->owner->m_shadow = 0;
+        shadow->owner = 0;
     }
 }
 

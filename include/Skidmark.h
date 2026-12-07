@@ -6,7 +6,7 @@ struct CSkidmark {
     CVector pos[16];     // +0x0
     float sideX[16];     // +0xc0
     float sideY[16];     // +0x100
-    void* key;           // +0x140 vehicle address plus wheel index
+    uintptr_t key;       // +0x140 identity key: vehicle address plus wheel index
     unsigned lastSample; // +0x144
     unsigned fadeStart;  // +0x148
     unsigned fadeEnd;    // +0x14c

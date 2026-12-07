@@ -80,7 +80,7 @@ void* RwMallocAlign(int size, int align, int unused) {
 void RwFreeAlign(void* p) { free(((void**)p)[-1]); }
 
 // 0x778760
-int RwMemoryMove(int a0) { return a0; }
+void* RwMemoryMove(void* a0) { return a0; }
 
 // 0x778770
 int Func_778770(int a0) { return a0; }

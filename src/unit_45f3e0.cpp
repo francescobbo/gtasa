@@ -1496,7 +1496,7 @@ void Func_461940() {
             if (p) {
                 WorldRemove(p);
                 if (p->m_shadow != 0)
-                    gRealTimeShadows.ReturnRealTimeShadow((int)(intptr_t)p->m_shadow);
+                    gRealTimeShadows.ReturnRealTimeShadow(p->m_shadow);
             }
         }
     }

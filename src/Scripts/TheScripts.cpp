@@ -4575,7 +4575,7 @@ extern double g_8a32a8_500; // 0x8a32a8
 extern double g_8a38c8_500; // 0x8a38c8
 extern float g_8a38d0_500;  // 0x8a38d0
 extern float g_8a250c_500;  // 0x8a250c
-void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
@@ -4785,7 +4785,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
                 z = FindGroundZFor2DCoord(x, y);
             CVector pos = {x, y, z};
             unsigned id = (unsigned)(((double)x - g_8a32a8_500) + (double)(unsigned)(((double)y - g_8a32a8_500) * g_8a38c8_500));
-            RegisterCorona(id + (int)(intptr_t)this->ip + (uintptr_t)this, 0, (unsigned char)gScriptParams[6].iParam,
+            RegisterCorona(id + (uintptr_t)this->ip + (uintptr_t)this, 0, (unsigned char)gScriptParams[6].iParam,
                            (unsigned char)gScriptParams[7].iParam, (unsigned char)gScriptParams[8].iParam, 0xff, &pos,
                            gScriptParams[3].fParam, g_8a38d0_500, (unsigned char)gScriptParams[4].iParam,
                            (unsigned char)gScriptParams[5].iParam, 1, 0, 0, 0.0f, 0, g_8a2000, 0, g_8a250c_500, 0, 0);
@@ -9535,7 +9535,7 @@ void Func_490ed0(int block) { ClearModelFlag4(block + 0x63e7); }
 void RequestCollision(float* pos, int area);                                                     // 0x41b9c0
 void Func_4657f0(float ax, float ay, float az, float bx, float by, float bz, unsigned char flag); // 0x4657f0
 void Func_4658a0();                                                                              // 0x4658a0
-void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
@@ -9904,7 +9904,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
             CVector pos = {x, y, z};
-            RegisterCorona((uintptr_t)this + (int)(intptr_t)this->ip, 0, (unsigned char)gScriptParams[6].iParam,
+            RegisterCorona((uintptr_t)this + (uintptr_t)this->ip, 0, (unsigned char)gScriptParams[6].iParam,
                            (unsigned char)gScriptParams[7].iParam, (unsigned char)gScriptParams[8].iParam, 0xff, &pos,
                            gScriptParams[3].fParam, 150.0f, (unsigned char)gScriptParams[4].iParam,
                            (unsigned char)gScriptParams[5].iParam, 1, 0, 0, 0.0f, 0, 0.2f, 0, 15.0f, 0, 0);

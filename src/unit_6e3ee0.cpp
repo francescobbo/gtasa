@@ -2185,7 +2185,7 @@ void CBike::Func_6e6780(CPed* ped) {
     frame.~CMatrix();
 }
 
-int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
+RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 
 // Field offsets follow the original object layout.
 

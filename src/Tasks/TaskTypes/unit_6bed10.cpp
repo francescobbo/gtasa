@@ -1164,8 +1164,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
         case 0x133: {
             int a = m_nAnimGroupId;
             if ((a == 0x51 || a == 0x52 || a == 0x53) && ped->IsPlayer() && (((CPlayerPed*)ped)->GetPad())->ExitVehicleJustDown()) {
-                CTaskSimplePutDownEntity* m = (CTaskSimplePutDownEntity*)CTask::operator new(sizeof(CTaskSimplePutDownEntity));
-                CTask* t = m ? (CTask*)m->Func_6bfb90() : 0;
+                CTask* t = new CTaskSimplePutDownEntity();
                 CEventScriptCommand ev(3, t, false);
                 ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
             }
@@ -1340,7 +1339,6 @@ unsigned char CTaskSimpleDuck::SetControlType(char param_2) {
 }
 
 extern float gTypedDraft_8a24b8;                 // 0x8a24b8
-void TypedBulkCall_639c10(int);                  // 0x639c10
 
 // 0x6c1240
 void CTaskSimpleShakeFist::Func_6c1240(CPed* param_2) {
@@ -1570,31 +1568,9 @@ CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity* e, CVector* offset, 
     m_fPutDownHeightZ = f;
 }
 
-// CTaskSimplePutDownEntity() built in place (the caller at 0x6c2290's ProcessPed); returns this
-// 0x6bfb90 target: ?Func_6bfb90@CTaskSimplePutDownEntity@@QAEPAXXZ
-extern void* gDraftVtable_8bbe40[]; // 0x8bbe40
-extern void* gDraftVtable_8bbe90[]; // 0x8bbe90
 extern float gDraftFloat_8bbd68;    // 0x8bbd68
-void* CTaskSimplePutDownEntity::Func_6bfb90() {
-    CTaskSimpleHoldEntity* h = (CTaskSimpleHoldEntity*)this;
-    ((CTaskSimple*)this)->CTaskSimple::CTaskSimple();
-    h->m_pEntityToHold = 0;
-    *(void**)this = gDraftVtable_8bbe40; // kept raw: a hand-built ctor body (Func_6bfb90 is the base ctor inlined, no real ctor call)
-    h->field_c = h->field_10 = h->field_14 = 0.0f;
-    h->m_nBoneFrameId = 6;
-    h->m_bBoneFlags = 1; // the short store 0x106 also set the flags byte
-    h->m_nAnimId = 0xbf;
-    h->m_nAnimGroupId = 0;
-    h->m_pAnimBlock = 0;
-    h->m_pAnimBlendHierarchy = 0;
-    h->m_bEntityDropped = 0;
-    h->m_bEntityRequiresProcessing = 1;
-    h->m_bDisallowDroppingOnAnimEnd = 0;
-    h->m_pAnimBlendAssociation = 0;
-    this->m_fPutDownHeightZ = gDraftFloat_8bbd68;
-    *(void**)this = gDraftVtable_8bbe90; // kept raw, see above
-    return this;
-}
+// 0x6bfb90 target: ??0CTaskSimplePutDownEntity@@QAE@XZ
+CTaskSimplePutDownEntity::CTaskSimplePutDownEntity() { this->m_fPutDownHeightZ = gDraftFloat_8bbd68; }
 
 // 0x6c0290
 CTaskSimpleDuck::CTaskSimpleDuck(char a, unsigned short time, short b) {

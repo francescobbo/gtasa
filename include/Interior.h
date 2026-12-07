@@ -3,6 +3,7 @@
 #include "RwCamera.h"
 #include "C2dEffectInterior.h"
 #include "NodeAddress.h"
+class CEntity;
 struct InteriorGroup_c;
 struct Furniture_c;
 
@@ -13,7 +14,7 @@ struct CInteriorInfo {
     char pad_2[2];
     CVector m_pos;         // +0x4 the position, transformed by the interior's matrix
     CVector m_dir;         // +0x10 the direction (0 vector when none), transformed by the matrix
-    unsigned int m_extra;  // +0x1c the last argument
+    CEntity* m_extra;      // +0x1c the last argument (a CEntity*: the furniture's entity, 0 for most)
 };
 typedef char CInteriorInfo_size_check[sizeof(CInteriorInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -66,7 +67,7 @@ public:
     void SetCornerTiles(int param_2, int param_3, unsigned int param_4, unsigned int param_5);                                                                  // 0x5a6c70
     void GetRandomTile(unsigned int want, int* outX, int* outY);                                                                                               // 0x5a6fc0
     bool FindEmptyTiles(int param_1, int param_2, int* param_3, int* param_4);                                                                                  // 0x5a70f0
-    unsigned int AddInteriorInfo(unsigned char, float, float, int, unsigned int);                                                                                // 0x5a7330
+    unsigned int AddInteriorInfo(unsigned char, float, float, int, CEntity*);                                                                                // 0x5a7330
     int IsPtInside(CVector*, float, float, float);                                                                                                            // 0x5a6860 point inside the box
     unsigned char GetBoundingBox(FurnitureItem* r, CVector* corners);                                                                                                           // 0x5a95f0 the world corners of the cells a record covers
     unsigned int Office_PlaceDesk(int, float, float, unsigned int, unsigned int, int);                                                                            // 0x5af3d0

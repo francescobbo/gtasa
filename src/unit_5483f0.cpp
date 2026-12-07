@@ -717,7 +717,7 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a5
 bool StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                        short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
                        float drawDist, char temporary, float upDist); // 0x74b1d0
-void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
                     float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
@@ -876,11 +876,11 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
                 cp.y = t.y + cp.y;
                 cp.z = t.z + cp.z;
                 float csz = (float)(size * 0.5);
-                RegisterCorona((unsigned)(uintptr_t)rec, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                RegisterCorona((uintptr_t)rec, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                                (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 2, 0, 0, 0, 0.0f, 0, 1.5f, 0,
                                15.0f, 0, 0);
                 cp.z = (float)(cp.z + 2.0);
-                RegisterCorona((unsigned)(uintptr_t)rec + 1, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                RegisterCorona((uintptr_t)rec + 1, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                                (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
                                15.0f, 0, 0);
                 CVector rt = gAudioCameraMatrix.right;
@@ -891,14 +891,14 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
                 cp.x = t2.x + cp.x;
                 cp.y = t2.y + cp.y;
                 cp.z = t2.z + cp.z;
-                RegisterCorona((unsigned)(uintptr_t)rec + 2, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                RegisterCorona((uintptr_t)rec + 2, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                                (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
                                15.0f, 0, 0);
                 CVector t3 = {(float)(rt.x * 4.0), (float)(rt.y * 4.0), (float)(rt.z * 4.0)};
                 cp.x = cp.x - t3.x;
                 cp.y = cp.y - t3.y;
                 cp.z = cp.z - t3.z;
-                RegisterCorona((unsigned)(uintptr_t)rec + 3, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                RegisterCorona((uintptr_t)rec + 3, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                                (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
                                15.0f, 0, 0);
             }
@@ -3607,18 +3607,18 @@ void __fastcall Func_552e50(char* self, int, float param_2, float param_3, float
 }
 
 extern unsigned int gDraft_bffbb4;          // 0xbffbb4
-int RwMemoryMove(int); // 0x778760 (= MemoryMgr.cpp's definition)
+void* RwMemoryMove(void* a0); // 0x778760
 
 // 0x54bfe0
 bool Func_54bfe0(CColTriangle** param_1) {
-    int iVar1;
+    void* iVar1;
     CColTriangle* v = *param_1;
 
     if (v != 0) {
         gDraft_bffbb4 = gDraft_bffbb4 + 1;
-        iVar1 = RwMemoryMove((unsigned int)(intptr_t)v);
-        if (iVar1 != (intptr_t)*param_1) {
-            *param_1 = (CColTriangle*)(intptr_t)iVar1;
+        iVar1 = RwMemoryMove(v);
+        if (iVar1 != *param_1) {
+            *param_1 = (CColTriangle*)iVar1;
             return true;
         }
     }
@@ -3627,7 +3627,7 @@ bool Func_54bfe0(CColTriangle** param_1) {
 
 // 0x54c190
 RpGeometry* Func_54c190(RpGeometry* param_1) {
-    RpGeometry* iVar1 = (RpGeometry*)(intptr_t)RwMemoryMove((intptr_t)param_1);
+    RpGeometry* iVar1 = (RpGeometry*)RwMemoryMove(param_1);
     if (iVar1 != param_1) {
         intptr_t diff = (intptr_t)iVar1 - (intptr_t)param_1;
         if (iVar1->triangles != 0) {
@@ -4433,36 +4433,36 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
     if ((param_1->m_flags & 2) == 0) {
         if (p->field_8 != 0) {
             gDraft_bffbb4++;
-            int n = RwMemoryMove(p->field_8);
-            if (n != p->field_8) {
-                p->field_8 = n;
+            void* n = RwMemoryMove(p->m_pSpheres);
+            if (n != p->m_pSpheres) {
+                p->m_pSpheres = (CColSphere*)n;
                 if (param_2)
                     return 1;
             }
         }
         if (p->field_10 != 0) {
             gDraft_bffbb4++;
-            int n = RwMemoryMove((int)(intptr_t)p->field_10);
-            if (n != (int)(intptr_t)p->field_10) {
-                p->field_10 = (decltype(p->field_10))(intptr_t)n;
+            void* n = RwMemoryMove(p->field_10);
+            if (n != p->field_10) {
+                p->field_10 = (char*)n;
                 if (param_2)
                     return 1;
             }
         }
         if (p->field_c != 0) {
             gDraft_bffbb4++;
-            int n = RwMemoryMove(p->field_c);
-            if (n != p->field_c) {
-                p->field_c = n;
+            void* n = RwMemoryMove(p->m_pBoxes);
+            if (n != p->m_pBoxes) {
+                p->m_pBoxes = (CColBox*)n;
                 if (param_2)
                     return 1;
             }
         }
         if (p->m_pVertices != 0) {
             gDraft_bffbb4++;
-            int n = RwMemoryMove((int)(intptr_t)p->m_pVertices);
-            if (n != (int)(intptr_t)p->m_pVertices) {
-                p->m_pVertices = (decltype(p->m_pVertices))(intptr_t)n;
+            void* n = RwMemoryMove(p->m_pVertices);
+            if (n != p->m_pVertices) {
+                p->m_pVertices = n;
                 if (param_2)
                     return 1;
             }
@@ -4470,7 +4470,7 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
         if (Func_54bfe0(&p->m_pTriangles) && param_2)
             return 1;
     } else {
-        CColData* n = (CColData*)(intptr_t)(RwMemoryMove(((intptr_t)p)));
+        CColData* n = (CColData*)RwMemoryMove(p);
         if (n != p) {
             param_1->m_pColData = n;
             int diff = (intptr_t)n - (intptr_t)p;
@@ -4490,9 +4490,9 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
     }
     if (p->m_pTrianglePlanes != 0) {
         gDraft_bffbb4++;
-        int n = RwMemoryMove((int)(intptr_t)p->m_pTrianglePlanes);
-        if (n != (int)(intptr_t)p->m_pTrianglePlanes) {
-            p->m_pTrianglePlanes = (decltype(p->m_pTrianglePlanes))(intptr_t)n;
+        void* n = RwMemoryMove(p->m_pTrianglePlanes);
+        if (n != p->m_pTrianglePlanes) {
+            p->m_pTrianglePlanes = n;
             if (param_2)
                 return 1;
         }

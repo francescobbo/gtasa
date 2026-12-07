@@ -9,9 +9,8 @@ class CEntity;
 struct CVector;
 class CEntitySeekPosCalculator { // vtable 0x8a3748
 public:
-    void Func_6864b0(); // 0x6864b0 (only stores the vtable: the base constructor's body, without the this return)
-    void Func_498910(); // 0x498910 (the same, another copy)
-    ~CEntitySeekPosCalculator() {} // 0x46f560 (stores the vtable: seen in the seek task dtors)
+    void Func_6864b0(); // 0x6864b0 (only stores the vtable: the dtor's body out of line, without the this return; no form that emits only the store in this unit)
+    ~CEntitySeekPosCalculator() {} // 0x46f560 (stores the vtable: seen in the seek task dtors); out-of-line copies 0x498910 and 0x6864b0
     // the position to seek for ped (name from behaviour: CEntitySeekPosCalculatorStandard 0x470330)
     virtual void Compute(CPed* ped, CEntity* e, CVector* out); // 0x46f530 (empty)
     // unreferenced: the entity's position moved clear of the entities near the ped (like the standard one)
@@ -48,7 +47,8 @@ public:
 class CEntitySeekPosCalculatorRadiusAngleOffset : public CEntitySeekPosCalculator {
 public:
     void Compute(CPed* ped, CEntity* e, CVector* out); // 0x6c2d90
-    void Func_4988f0(float radius, float angle);       // 0x4988f0 the constructor's body, out of line: both fields, then the vtable
+    CEntitySeekPosCalculatorRadiusAngleOffset() {} // the implicit default constructor, inlined by the callers
+    CEntitySeekPosCalculatorRadiusAngleOffset(float radius, float angle); // 0x4988f0 out of line here (inline elsewhere)
     CEntitySeekPosCalculatorRadiusAngleOffset* Func_49b9b0(CEntitySeekPosCalculatorRadiusAngleOffset* p0); // 0x49b9b0 copies radius and angle (+0x4, +0x8), returns this (like XYOffset's 0x68da50)
     float radius;                                      // +0x4
     float angle;                                       // +0x8

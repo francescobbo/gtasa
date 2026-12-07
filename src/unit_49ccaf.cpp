@@ -270,7 +270,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             float speed = PF_1700(4);
             int mission = gScriptParams[3].iParam;
             int style = gScriptParams[5].iParam;
-            CTaskComplexCarDriveMission* t = new CTaskComplexCarDriveMission((intptr_t)veh, (intptr_t)target, mission, style, speed);
+            CTaskComplexCarDriveMission* t = new CTaskComplexCarDriveMission(veh, target, mission, style, speed);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

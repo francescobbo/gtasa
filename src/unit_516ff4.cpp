@@ -8154,7 +8154,7 @@ void CCamera::SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed* en
 
 // 0x5190d0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CCamera::TakeControlAttachToEntity(int param_2, int param_3, float* param_4, float* param_5, float param_6, unsigned short param_7, int param_8) {
+void CCamera::TakeControlAttachToEntity(CEntity* param_2, CEntity* param_3, float* param_4, float* param_5, float param_6, unsigned short param_7, int param_8) {
     CEntity** piVar1;
     bool bVar2;
     CVehicle* pvVar3;
@@ -8166,9 +8166,9 @@ void CCamera::TakeControlAttachToEntity(int param_2, int param_3, float* param_4
         if (param_3 == 0) {
             pvVar3 = FindPlayerVehicle((int)(-1), (bool)(false));
             if (pvVar3 == (void*)0x0) {
-                param_3 = (int)(intptr_t)gPlayerInfos[gPlayerIndex].m_ped;
+                param_3 = gPlayerInfos[gPlayerIndex].m_ped;
             } else {
-                param_3 = (intptr_t)((void*)FindPlayerVehicle((int)(-1), (bool)(false)));
+                param_3 = FindPlayerVehicle((int)(-1), (bool)(false));
             }
         }
         if (param_2 == 0) {
@@ -8189,7 +8189,7 @@ void CCamera::TakeControlAttachToEntity(int param_2, int param_3, float* param_4
             if (this->field_958 != 0) {
                 ((this->field_958))->CleanUpOldReference(piVar1);
             }
-            *piVar1 = (CEntity*)(intptr_t)param_2;
+            *piVar1 = param_2;
             (*piVar1)->RegisterReference(piVar1);
             this->m_bLookingAtVector = 0;
         }
@@ -8208,7 +8208,7 @@ void CCamera::TakeControlAttachToEntity(int param_2, int param_3, float* param_4
         if (*piVar1 != 0) {
             (*piVar1)->CleanUpOldReference(piVar1);
         }
-        *piVar1 = (CEntity*)(intptr_t)param_3;
+        *piVar1 = param_3;
         (gta_missing_at(0x519245, "unwritten call in bulk reconstruction"));
         this->m_nModeToGoTo = 0x2f;
         this->m_nTypeOfSwitch = param_7;
@@ -9006,7 +9006,7 @@ LAB_0051be3e:
     unsigned int uVar7;
     CPad* pPad;
     CPad* iVar9;
-    float* pfVar10;
+    CVector* pfVar10;
     CEntity* pEnt;
     int* piVar12;
     char local_124[252];
@@ -9052,13 +9052,13 @@ LAB_0051be3e:
         local_c = param_1->m_vecSource.z + 0.0;
     } else {
         if (pEnt->m_matrix == 0) {
-            pfVar10 = &pEnt->m_placement.x;
+            pfVar10 = pEnt->m_placement.GetPos();
         } else {
-            pfVar10 = &pEnt->m_matrix->pos.x;
+            pfVar10 = &pEnt->m_matrix->pos;
         }
-        local_14 = *pfVar10;
-        local_10 = pfVar10[1];
-        local_c = pfVar10[2];
+        local_14 = pfVar10->x;
+        local_10 = pfVar10->y;
+        local_c = pfVar10->z;
     }
     if ((float)gDraft__DAT_008adb28 < param_1->m_fVerticalAngle) {
         this->m_fVerticalAngle = gDraft__DAT_008adc08;
@@ -9086,8 +9086,8 @@ LAB_0051be3e:
         gDraft__DAT_00bfd35c = g_8a1ff0;
     }
 LAB_0051c075:
-    pfVar10 = &param_1->m_vecSource.x;
-    local_20 = local_14 - *pfVar10;
+    pfVar10 = &param_1->m_vecSource;
+    local_20 = local_14 - pfVar10->x;
     local_1c = local_10 - param_1->m_vecSource.y;
     local_18 = local_c - param_1->m_vecSource.z;
     param_1->m_vecFront.x = local_20;
@@ -9097,7 +9097,7 @@ LAB_0051c075:
     local_20 = gDraft__DAT_00bfd35c * param_1->m_vecFront.x;
     local_1c = param_1->m_vecFront.y * gDraft__DAT_00bfd35c;
     local_18 = gDraft__DAT_00bfd35c * param_1->m_vecFront.z;
-    *pfVar10 = local_20 + *pfVar10;
+    pfVar10->x = local_20 + pfVar10->x;
     param_1->m_vecSource.y = param_1->m_vecSource.y + local_1c;
     param_1->m_vecSource.z = param_1->m_vecSource.z + local_18;
     if (param_1->m_vecSource.z < (float)gDraft__DAT_008adbf0) {
@@ -9107,7 +9107,7 @@ LAB_0051c075:
     if ((pPad->m_NewRightShoulder2 != 0) && (pPad->m_OldRightShoulder2 == 0)) {
         CVehicle* pVeh = FindPlayerVehicle(0xffffffff, 0);
         if (pVeh == 0) {
-            local_28 = *pfVar10;
+            local_28 = pfVar10->x;
             local_24 = this->m_vecSource.y;
             float local_z = this->m_vecSource.z;
             pEnt = gPlayerInfos[gPlayerIndex].m_ped;
@@ -9121,26 +9121,26 @@ LAB_0051c075:
                 pEnt->m_matrix->pos.z = local_z;
             }
         } else {
-            FindPlayerVehicle(0xffffffff, 0)->Teleport(*pfVar10, this->m_vecSource.y, this->m_vecSource.z, 0); // vtable slot 14 (+0x38)
+            FindPlayerVehicle(0xffffffff, 0)->Teleport(pfVar10->x, this->m_vecSource.y, this->m_vecSource.z, 0); // vtable slot 14 (+0x38)
         }
     }
     fVar6 = (float)g_8a1d38;
     fVar5 = (float)g_8a1d30;
     fVar3 = (float)gDraft__DAT_008adbe0;
-    if (fVar3 < *pfVar10 / fVar6 + fVar5) {
-        fVar1 = *pfVar10;
+    if (fVar3 < pfVar10->x / fVar6 + fVar5) {
+        fVar1 = pfVar10->x;
         do {
             fVar1 = fVar1 - 1.0;
         } while (fVar3 < fVar1 / fVar6 + fVar5);
-        *pfVar10 = fVar1;
+        pfVar10->x = fVar1;
     }
     fVar1 = (float)g_8a1f28;
-    if (*pfVar10 / fVar6 + fVar5 < fVar1) {
-        fVar2 = *pfVar10;
+    if (pfVar10->x / fVar6 + fVar5 < fVar1) {
+        fVar2 = pfVar10->x;
         do {
             fVar2 = fVar2 + 1.0;
         } while (fVar2 / fVar6 + fVar5 < fVar1);
-        *pfVar10 = fVar2;
+        pfVar10->x = fVar2;
     }
     if (fVar3 < param_1->m_vecSource.y / fVar6 + fVar5) {
         fVar2 = param_1->m_vecSource.y;
@@ -9161,16 +9161,16 @@ LAB_0051c075:
     if (((pPad->field_24 == 0) || (pPad->field_54 != 0)) &&
         (gDraft_DAT_00bffc16 != '\0')) {
         StoreShadowToBeRendered(2, gTex, pfVar10, gDraft__DAT_008a1f58, 0, 0, gDraft__DAT_008a3e94, 0x80, 0x80, 0x80, 0x80,
-                           g_8a2444, 0, 0x3f800000, 0, 0);
+                           g_8a2444, 0, 1.0f, 0, 0);
     }
     if (gHudOn != '\0') {
-        _sprintf(local_124, "CamX: %0.3f CamY: %0.3f  CamZ:  %0.3f", (double)*pfVar10,
+        _sprintf(local_124, "CamX: %0.3f CamY: %0.3f  CamZ:  %0.3f", (double)pfVar10->x,
                  (double)param_1->m_vecSource.y, (double)param_1->m_vecSource.z);
         _sprintf(local_124, "Frontx: %0.3f, Fronty: %0.3f, Frontz: %0.3f ",
                  (double)param_1->m_vecFront.x, (double)param_1->m_vecFront.y,
                  (double)param_1->m_vecFront.z);
         _sprintf(local_124, "LookAT: %0.3f, LookAT: %0.3f, LookAT: %0.3f ",
-                 (double)(param_1->m_vecFront.x + *pfVar10),
+                 (double)(param_1->m_vecFront.x + pfVar10->x),
                  (double)(param_1->m_vecFront.y + param_1->m_vecSource.y),
                  (double)(param_1->m_vecSource.z + param_1->m_vecFront.z));
     }
@@ -16145,7 +16145,7 @@ switchD_0052ae58_caseD_9:
                 ((iVar7 = FindPlayerVehicle(0xffffffff, 0), iVar7 == 0 ||
                   (iVar7->m_nVehicleType != 5 ||
                    (param_1->field_958->m_modelIndex == 0x1cc))))) {
-                fVar9 = *_to_fptr((unsigned)(intptr_t)gVehiclePool + 8);
+                fVar9 = (float)gVehiclePool->GetSize();
                 if (fVar9 != 0.0) {
                     do {
                         fVar9 = (float)((int)fVar9 + -1);
@@ -16213,7 +16213,7 @@ switchD_0052ae58_caseD_9:
 
             iWanted = ((CPed*)FindPlayerPed(0xffffffff))->GetWantedLevel();
             if ((0 < iWanted) && (iVar7 = FindPlayerVehicle(0xffffffff, 0), iVar7 != 0)) {
-                fVar9 = *_to_fptr((unsigned)(intptr_t)gVehiclePool + 8);
+                fVar9 = (float)gVehiclePool->GetSize();
                 iVar7 = FindPlayerVehicle(0xffffffff, 0);
                 if (((iVar7 == 0) ||
                      ((iVar7 = FindPlayerVehicle(0xffffffff, 0), iVar7->m_nVehicleType != 5 ||

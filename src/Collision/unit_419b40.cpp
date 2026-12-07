@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "ColFileHeader.h"
 #include "Box.h"
 #include "ColData.h"
 #include "ColTriangle.h"
@@ -47,12 +48,12 @@ int RwStreamRead(void* s, void* buf, int len);                                  
 // 0x419b70
 void* ReadColPlugin(void* s, int len) {
     Func_7786f0();
-    int* buf = gColPluginBuf.ints;
+    CColFileHeader* buf = (CColFileHeader*)gColPluginBuf.bytes;
     RwStreamRead(s, buf, len);
     CColModel* col = new CColModel;
-    char* body = (char*)(buf + 8); // after the chunk's file header (tag, size, name, model id)
-    int size = buf[1] - 0x18;
-    switch (buf[0]) {
+    char* body = buf->body; // after the chunk's file header (tag, size, name, model id)
+    int size = buf->size - 0x18;
+    switch (buf->tag) {
         case 0x4c4c4f43: LoadCollisionModel(body, col, 0); break;           // "COLL"
         case 0x324c4f43: LoadCollisionModelVer2(body, size, col, 0); break; // "COL2"
         case 0x334c4f43: LoadCollisionModelVer3(body, size, col, 0); break; // "COL3"
