@@ -181,10 +181,17 @@ float CTransmission::CalcDriveAcceleration(float* gas, unsigned char* gear, floa
 }
 
 
+struct Obj_70a910 {
+    char pad_0[0x2fa];
+    short field_2fa[1]; // +0x2fa
+};
+
 // 0x70a910
-// A short table at +0x2fa of an object whose class is not identified (no caller; inside CVehicle +0x2fa is the middle of the
-// audio entity's twin loop, so it is not a CTrailer method): `this` is the first argument of a __fastcall function (ecx).
-int __fastcall Func_70a910(char* self, int, short a0) { return ((short*)(self + 0x2fa))[a0]; }
+// A short table at +0x2fa of an object whose class is not identified: the function is not referenced anywhere in the
+// exe (no call, no stored address), and inside CVehicle +0x2fa is the middle of the audio entity's twin loop, so it is
+// not a CTrailer method. `this` is the first argument of a __fastcall function (ecx). Obj_70a910 keeps the 32-bit
+// offset; a 64-bit build never runs this function.
+int __fastcall Func_70a910(Obj_70a910* self, int, short a0) { return self->field_2fa[a0]; }
 
 // 0x70a950
 bool CTrailer::Func_70a950() {

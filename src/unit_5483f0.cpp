@@ -3593,19 +3593,21 @@ char* CColData::Func_552e40(int param_2) {
     return this->field_10 + param_2 * 0x20;
 }
 
+struct Obj_552e50 {
+    char pad_0[0x10];
+    CVector field_10; // +0x10
+};
+
 // 0x552e50
-// Stores three floats at this+0x10. The receiver's class is not known (no caller found), so `this` is the
-// first argument of a __fastcall function (ecx).
-void __fastcall Func_552e50(char* self, int, float param_2, float param_3, float param_4) {
-    float v[3];
-    v[0] = param_2;
-    v[1] = param_3;
-    v[2] = param_4;
-    unsigned int* u = (unsigned int*)v;
-    unsigned int* d = (unsigned int*)(self + 0x10);
-    d[0] = u[0];
-    d[1] = u[1];
-    d[2] = u[2];
+// Sets the CVector at +0x10 of an object whose class is not known: the function is not referenced anywhere in the
+// exe (no call, no stored address), and many classes have a CVector there (CMatrix up, CColLine end, CColPoint
+// normal). `this` is the first argument of a __fastcall function (ecx). A 64-bit build never runs it.
+void __fastcall Func_552e50(Obj_552e50* self, int, float x, float y, float z) {
+    CVector v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    self->field_10 = v;
 }
 
 unsigned int gDraft_bffbb4; // 0xbffbb4

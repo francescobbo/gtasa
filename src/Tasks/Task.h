@@ -17,9 +17,14 @@ class CPed;
 // Signatures of the other slots come from the trivial overrides (ret imm = args, al = bool,
 // eax = int/pointer, fld = float).
 
+// 0x80 on 32-bit, the size of the largest task (CTaskSimpleSlideToCoord). On 64-bit ten task classes are larger
+// (CTaskSimpleSlideToCoord 0xa0, the partner tasks 0x88-0x90, measured with clang's x86_64 layout), so the slot is
+// that maximum there (tools/layout64.py checks it); every user takes the size from sizeof(CTaskPoolSlot) (GamePool,
+// include/PoolClasses.h).
 struct CTaskPoolSlot {
-    char data[0x80];
+    char data[sizeof(void*) == 4 ? 0x80 : 0xa0];
 }; // index = offset >> 7 (0x639be0)
+typedef char CTaskPoolSlot_size_check[sizeof(CTaskPoolSlot) == 0x80 || sizeof(void*) != 4 ? 1 : -1];
 extern ObjectPool<CTaskPoolSlot>* g_taskPool; // 0xc018c0
 
 class CEvent;

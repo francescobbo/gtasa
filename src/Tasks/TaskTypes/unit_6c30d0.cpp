@@ -671,7 +671,7 @@ CTask* CTaskComplexFollowLeaderAnyMeans::CreateSubTask(int type, CPed* p) {
         if (type == 922) {
             CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, 8.0f);
             s->calc.offset = m_pos;
-            *(int*)((char*)s + 0x50) = 7; // sic: past the end of the 0x34-byte task
+            ((CTaskComplexSeekEntityXYOffset*)s)->moveState = 7; // sic: the XYOffset task's move state (+0x50) written into this 0x34-byte AnyMeans task (0x6c5231). Harmless in the original: tasks live in 0x80-byte pool slots
             t = s;
         } else if (type == 1302) {
             return 0;
@@ -699,7 +699,7 @@ CTask* CTaskComplexFollowLeaderAnyMeans::CreateNextSubTask(CPed* p) {
         if (m_ped->m_nPedFlags & 0x100) {
             CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, 8.0f);
             s->calc.offset = m_pos;
-            *(int*)((char*)s + 0x50) = 7; // sic: past the end of the 0x34-byte task
+            ((CTaskComplexSeekEntityXYOffset*)s)->moveState = 7; // sic: the XYOffset task's move state (+0x50) written into this 0x34-byte AnyMeans task (0x6c5a72). Harmless in the original: tasks live in 0x80-byte pool slots
             return (CTask*)s;
         }
         return new CTaskComplexFollowLeaderInFormation(m_group, m_ped, m_pos, -1.0f);
@@ -724,7 +724,7 @@ CTask* CTaskComplexFollowLeaderAnyMeans::ControlSubTask(CPed* p) {
     if (sub->GetTaskType() == 913 && (m_ped->m_nPedFlags & 0x100)) {
         CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, 8.0f);
         s->calc.offset = m_pos;
-        *(int*)((char*)s + 0x50) = 7; // sic: past the end of the 0x34-byte task
+        ((CTaskComplexSeekEntityXYOffset*)s)->moveState = 7; // sic: the XYOffset task's move state (+0x50) written into this 0x34-byte AnyMeans task (0x6c5cc0). Harmless in the original: tasks live in 0x80-byte pool slots
         sub = s;
     }
     return sub;

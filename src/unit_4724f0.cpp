@@ -24,6 +24,7 @@
 #include "BreakManager.h"
 #include "PedIntelligence.h"
 #include "Automobile.h"
+#include "Heli.h"
 #include "Plane.h"
 #include "Ped.h"
 #include <string.h>
@@ -736,7 +737,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             if ((unsigned char)(char)v->m_autoPilot.m_nCarMission != 0x39 && (unsigned char)(char)v->m_autoPilot.m_nCarMission != 0x3a)
                 v->m_autoPilot.m_nCarMission = 0x17;
             v->m_autoPilot.m_nCruiseSpeed = 0x64;
-            v->field_9b0 = f;
+            ((CHeli*)v)->m_fMinAltitude = f; // sic: no type check; CPlane::m_minAltitude has the same offset (Heli.h)
             return 0;
         }
         case 0x72a: { // task 0x66c1a0 (ped or -1, vehicle handle), flag +0x18

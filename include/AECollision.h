@@ -1,13 +1,9 @@
 #pragma once
+
 #include "AEAudioEntity.h"
-// CAECollision: shared class of the units' copies CAECollision_4e6, CAECollision_513 (tools/promote.py).
-// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
-// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
-class CAECollision {
-public:
-};
 
 class CObject;
+
 // Pool layout corroborated by the reference project and v3.0's +0x208/0x14-stride accesses.
 enum eCollisionSoundStatus {
     COLLISION_SOUND_INACTIVE,
@@ -59,4 +55,5 @@ public:
     tCollisionSound m_CollisionSoundList[300]; // +0x208
 };
 typedef char CAECollisionAudioEntity_size_check[sizeof(CAECollisionAudioEntity) == 0x1978 || sizeof(void*) != 4 ? 1 : -1];
+
 float GetCollisionSurfaceVolume(unsigned char surfaceClass); // 0x4e4cd0 log10(hardness / 100) * 20 (the 0x91da20 table)

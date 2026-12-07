@@ -487,7 +487,7 @@ void* Func_5f27c0(char* geo) {
 // 0x5f2820
 void* Func_5f2820(void* stream, int, RpGeometry* geometry) {
     const void* const* colours = *RWPLUGINOFFSET(const void* const*, geometry, gPlugin);
-    RwStreamWrite((RwStream *)stream, colours, 4);
+    RwStreamWrite((RwStream *)stream, colours, 4); // file32: PluginPresent_File32
     if (*colours)
         RwStreamWrite((RwStream *)stream, *colours, geometry->numVertices * 4);
     return stream;
@@ -504,6 +504,7 @@ int Func_5f2860(RpGeometry* geometry) {
 // 0x5f2880
 void* ReadExtraColours(void* s, int, RpGeometry* geo) {
     RpGeometry* g = geo;
+    // file32: PluginPresent_File32
     RwStreamRead((RwStream *)s, &geo, 4); // the flag goes into the geo slot
     if (geo) {
         *RWPLUGINOFFSET(void*, g, gPlugin) = RwMalloc(g->numVertices * sizeof(RwRGBA), 0);
@@ -1249,7 +1250,7 @@ void* EnvMatCopy(char* dst, const char* src, int offset, int size) {
 void* ReadEnvMat(void* s, int len, char* mat, int offset) {
     EnvMapPipeMaterialDataBuffer f;
     CustomEnvMapPipeMaterialData e;
-    RwStreamRead((RwStream *)s, &f, len);
+    RwStreamRead((RwStream *)s, &f, len); // file32: EnvMapPipeMaterialDataBuffer_File32
     PackEnvMat_5f47a0(&f, &e);
     for (int i = 0; i < 3; i++)
         if (e.dword[i] != gDefaultEnvMat_5f4.dword[i]) {

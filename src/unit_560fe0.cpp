@@ -1157,13 +1157,11 @@ template void ObjectPool<PoolSlot_5650e0>::Flush();
 struct PoolSlot_565120;
 template void ObjectPool<PoolSlot_565120>::Flush();
 
-// 0x5656e0 target: ?Flush@?$ObjectPool@UPoolSlot_5656e0@@@@QAEXXZ
-struct PoolSlot_5656e0;
-template void ObjectPool<PoolSlot_5656e0>::Flush();
+// 0x5656e0 target: ??1?$GamePool@UCVehiclePoolSlot@@@@QAE@XZ
+template GamePool<CVehiclePoolSlot>::~GamePool();
 
-// 0x565840 target: ?Flush@?$ObjectPool@UPoolSlot_565840@@@@QAEXXZ
-struct PoolSlot_565840;
-template void ObjectPool<PoolSlot_565840>::Flush();
+// 0x565840 target: ??1?$GamePool@VCCutsceneObject@@@@QAE@XZ
+template GamePool<CCutsceneObject>::~GamePool();
 
 // 0x561860
 void CPlayerInfo::AddHealth(int a) {
@@ -1268,130 +1266,64 @@ void CPlayerPedData::Func_5647f0() {
     }
 }
 
-// Flush of the pool of 8-byte slots (CPtrNode); the slot type is a placeholder: the real ObjectPool<CPtrNode>
-// Flush shares its mangled name with no other address, so the instance gets its own type (as 0x565120 above)
-// 0x5653e0 target: ?Flush@?$ObjectPool@UPoolSlot_5653e0@@@@QAEXXZ
-struct PoolSlot_5653e0;
-template void ObjectPool<PoolSlot_5653e0>::Flush();
+// The pool destructors (~GamePool: Flush), each after its pool's constructor (the vehicle and object pool
+// ones are above): out-of-line template instances, called by the scalar deleting destructors 0x566ef0-0x5674f0
+// 0x5653e0 target: ??1?$GamePool@VCPtrNode@@@@QAE@XZ
+template GamePool<CPtrNode>::~GamePool();
 
-// 0x565440
-CPtrNodeDoublePool::CPtrNodeDoublePool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CPtrNodeDouble);
-    objects = (CPtrNodeDouble*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565440 target: ??0?$GamePool@VCPtrNodeDouble@@@@QAE@IH@Z
+template GamePool<CPtrNodeDouble>::GamePool(unsigned int count, int); // CPtrNodeDoublePool
 
-// Flush of the pool of 0xc-byte slots (placeholder slot type, see 0x5653e0)
-// 0x5654a0 target: ?Flush@?$ObjectPool@UPoolSlot_5654a0@@@@QAEXXZ
-struct PoolSlot_5654a0;
-template void ObjectPool<PoolSlot_5654a0>::Flush();
+// 0x5654a0 target: ??1?$GamePool@VCPtrNodeDouble@@@@QAE@XZ
+template GamePool<CPtrNodeDouble>::~GamePool();
 
-// 0x565500
-CEntryInfoNodePool::CEntryInfoNodePool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CEntryInfoNode);
-    objects = (CEntryInfoNode*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565500 target: ??0?$GamePool@VCEntryInfoNode@@@@QAE@IH@Z
+template GamePool<CEntryInfoNode>::GamePool(unsigned int count, int); // CEntryInfoNodePool
 
-// 0x5655c0
-CPedEntityPool::CPedEntityPool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CPed);
-    objects = (CPed*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x5655c0 target: ??0?$GamePool@VCPed@@@@QAE@IH@Z
+template GamePool<CPed>::GamePool(unsigned int count, int); // CPedEntityPool
 
-// 0x565680
-CVehiclePool::CVehiclePool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CVehiclePoolSlot);
-    objects = (CVehiclePoolSlot*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565680 target: ??0?$GamePool@UCVehiclePoolSlot@@@@QAE@IH@Z
+template GamePool<CVehiclePoolSlot>::GamePool(unsigned int count, int); // CVehiclePool
 
-// Flushes of the entity pools (placeholder slot types, see 0x5653e0): 0x565560 entry info nodes (0x14),
-// 0x565620 peds (0x7c4), 0x565780 buildings (0x38), 0x5658e0 dummies (0x38); each follows the constructor of its
-// pool (the vehicle and object pool flushes are 0x5656e0 / 0x565840 above)
-// 0x565560 target: ?Flush@?$ObjectPool@UPoolSlot_565560@@@@QAEXXZ
-struct PoolSlot_565560;
-template void ObjectPool<PoolSlot_565560>::Flush();
+// 0x565560 target: ??1?$GamePool@VCEntryInfoNode@@@@QAE@XZ
+template GamePool<CEntryInfoNode>::~GamePool();
 
-// 0x565620 target: ?Flush@?$ObjectPool@UPoolSlot_565620@@@@QAEXXZ
-struct PoolSlot_565620;
-template void ObjectPool<PoolSlot_565620>::Flush();
+// 0x565620 target: ??1?$GamePool@VCPed@@@@QAE@XZ
+template GamePool<CPed>::~GamePool();
 
-// 0x565780 target: ?Flush@?$ObjectPool@UPoolSlot_565780@@@@QAEXXZ
-struct PoolSlot_565780;
-template void ObjectPool<PoolSlot_565780>::Flush();
+// 0x565780 target: ??1?$GamePool@VCBuilding@@@@QAE@XZ
+template GamePool<CBuilding>::~GamePool();
 
-// 0x5658e0 target: ?Flush@?$ObjectPool@UPoolSlot_5658e0@@@@QAEXXZ
-struct PoolSlot_5658e0;
-template void ObjectPool<PoolSlot_5658e0>::Flush();
+// 0x5658e0 target: ??1?$GamePool@VCDummy@@@@QAE@XZ
+template GamePool<CDummy>::~GamePool();
 
-// Flushes of the pools of the collision models (0x5659a0), tasks (0x565a60), events (0x565b20), point routes
-// (0x565be0), patrol routes (0x565ca0) and node routes (0x565d60), each after the constructor of its pool
-// 0x5659a0 target: ?Flush@?$ObjectPool@UPoolSlot_5659a0@@@@QAEXXZ
-struct PoolSlot_5659a0;
-template void ObjectPool<PoolSlot_5659a0>::Flush();
+// 0x5659a0 target: ??1?$GamePool@VCColModel@@@@QAE@XZ
+template GamePool<CColModel>::~GamePool();
 
-// 0x565a60 target: ?Flush@?$ObjectPool@UPoolSlot_565a60@@@@QAEXXZ
-struct PoolSlot_565a60;
-template void ObjectPool<PoolSlot_565a60>::Flush();
+// 0x565a60 target: ??1?$GamePool@UCTaskPoolSlot@@@@QAE@XZ
+template GamePool<CTaskPoolSlot>::~GamePool();
 
-// 0x565b20 target: ?Flush@?$ObjectPool@UPoolSlot_565b20@@@@QAEXXZ
-struct PoolSlot_565b20;
-template void ObjectPool<PoolSlot_565b20>::Flush();
+// 0x565b20 target: ??1?$GamePool@UCEventPoolSlot@@@@QAE@XZ
+template GamePool<CEventPoolSlot>::~GamePool();
 
-// 0x565be0 target: ?Flush@?$ObjectPool@UPoolSlot_565be0@@@@QAEXXZ
-struct PoolSlot_565be0;
-template void ObjectPool<PoolSlot_565be0>::Flush();
+// 0x565be0 target: ??1?$GamePool@UCPointRoute@@@@QAE@XZ
+template GamePool<CPointRoute>::~GamePool();
 
-// 0x565ca0 target: ?Flush@?$ObjectPool@UPoolSlot_565ca0@@@@QAEXXZ
-struct PoolSlot_565ca0;
-template void ObjectPool<PoolSlot_565ca0>::Flush();
+// 0x565ca0 target: ??1?$GamePool@VCPatrolRoute@@@@QAE@XZ
+template GamePool<CPatrolRoute>::~GamePool();
 
-// 0x565d60 target: ?Flush@?$ObjectPool@UPoolSlot_565d60@@@@QAEXXZ
-struct PoolSlot_565d60;
-template void ObjectPool<PoolSlot_565d60>::Flush();
+// 0x565d60 target: ??1?$GamePool@UCNodeRoute@@@@QAE@XZ
+template GamePool<CNodeRoute>::~GamePool();
 
-// Flushes of the pools of the task allocators (0x565e20), ped intelligences (0x565ee0) and ped attractors (0x565fa0)
-// 0x565e20 target: ?Flush@?$ObjectPool@UPoolSlot_565e20@@@@QAEXXZ
-struct PoolSlot_565e20;
-template void ObjectPool<PoolSlot_565e20>::Flush();
+// 0x565e20 target: ??1?$GamePool@UCTaskAllocatorPoolSlot@@@@QAE@XZ
+template GamePool<CTaskAllocatorPoolSlot>::~GamePool();
 
-// 0x565ee0 target: ?Flush@?$ObjectPool@UPoolSlot_565ee0@@@@QAEXXZ
-struct PoolSlot_565ee0;
-template void ObjectPool<PoolSlot_565ee0>::Flush();
+// 0x565ee0 target: ??1?$GamePool@VCPedIntelligence@@@@QAE@XZ
+template GamePool<CPedIntelligence>::~GamePool();
 
-// 0x565fa0 target: ?Flush@?$ObjectPool@UPoolSlot_565fa0@@@@QAEXXZ
-struct PoolSlot_565fa0;
-template void ObjectPool<PoolSlot_565fa0>::Flush();
+// 0x565fa0 target: ??1?$GamePool@UCPedAttractorSlot@@@@QAE@XZ
+template GamePool<CPedAttractorSlot>::~GamePool();
 
 // Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
@@ -1489,190 +1421,42 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     dst->m_references = 0;
 }
 
-// 0x565380
-CPtrNodePool::CPtrNodePool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CPtrNode);
-    objects = (CPtrNode*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// The pool constructors (GamePool<T>, inline in PoolClasses.h): out-of-line template instances, unreferenced
+// 0x565380 target: ??0?$GamePool@VCPtrNode@@@@QAE@IH@Z
+template GamePool<CPtrNode>::GamePool(unsigned int count, int); // CPtrNodePool
 
-// 0x565720
-CBuildingPool::CBuildingPool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CBuilding);
-    objects = (CBuilding*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565720 target: ??0?$GamePool@VCBuilding@@@@QAE@IH@Z
+template GamePool<CBuilding>::GamePool(unsigned int count, int); // CBuildingPool
 
-// 0x5657e0
-CCutsceneObjectPool::CCutsceneObjectPool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CCutsceneObject);
-    objects = (CCutsceneObject*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x5657e0 target: ??0?$GamePool@VCCutsceneObject@@@@QAE@IH@Z
+template GamePool<CCutsceneObject>::GamePool(unsigned int count, int); // CCutsceneObjectPool
 
-// 0x565880
-CDummyPool::CDummyPool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CDummy);
-    objects = (CDummy*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565880 target: ??0?$GamePool@VCDummy@@@@QAE@IH@Z
+template GamePool<CDummy>::GamePool(unsigned int count, int); // CDummyPool
 
-// 0x565940
-CColModelPool::CColModelPool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CColModel);
-    objects = (CColModel*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565940 target: ??0?$GamePool@VCColModel@@@@QAE@IH@Z
+template GamePool<CColModel>::GamePool(unsigned int count, int); // CColModelPool
 
-// 0x565a00
-CTaskPool::CTaskPool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CTaskPoolSlot);
-    objects = (CTaskPoolSlot*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565a00 target: ??0?$GamePool@UCTaskPoolSlot@@@@QAE@IH@Z
+template GamePool<CTaskPoolSlot>::GamePool(unsigned int count, int); // CTaskPool
 
-// 0x565ac0
-CEventPool::CEventPool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CEventPoolSlot);
-    objects = (CEventPoolSlot*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565ac0 target: ??0?$GamePool@UCEventPoolSlot@@@@QAE@IH@Z
+template GamePool<CEventPoolSlot>::GamePool(unsigned int count, int); // CEventPool
 
-// Pool constructors (ObjectPool<T>, the derived struct only carries the out-of-line ctor, as in
-// src/IplStore.cpp): count elements of the slot size, then count flag bytes set to 0x80. The original
-// takes a second stack argument it never reads (ret 0x8; gta-reversed CPool(size, name)).
-// Class names after gta-reversed's Pools/*.h (CPointRoutePool ... CPedAttractorPool); the element type
-// is the class whose size is the slot stride (gta-reversed names the largest class of each pool).
+// 0x565b80 target: ??0?$GamePool@UCPointRoute@@@@QAE@IH@Z
+template GamePool<CPointRoute>::GamePool(unsigned int count, int); // CPointRoutePool
 
-// 0x565b80
-CPointRoutePool::CPointRoutePool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CPointRoute);
-    objects = (CPointRoute*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565c40 target: ??0?$GamePool@VCPatrolRoute@@@@QAE@IH@Z
+template GamePool<CPatrolRoute>::GamePool(unsigned int count, int); // CPatrolRoutePool
 
-// 0x565c40
-CPatrolRoutePool::CPatrolRoutePool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CPatrolRoute);
-    objects = (CPatrolRoute*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565d00 target: ??0?$GamePool@UCNodeRoute@@@@QAE@IH@Z
+template GamePool<CNodeRoute>::GamePool(unsigned int count, int); // CNodeRoutePool
 
-// 0x565d00
-CNodeRoutePool::CNodeRoutePool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CNodeRoute);
-    objects = (CNodeRoute*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565dc0 target: ??0?$GamePool@UCTaskAllocatorPoolSlot@@@@QAE@IH@Z
+template GamePool<CTaskAllocatorPoolSlot>::GamePool(unsigned int count, int); // CTaskAllocatorPool
 
-// 0x565dc0
-CTaskAllocatorPool::CTaskAllocatorPool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CTaskAllocatorPlayerCommandAttack);
-    objects = (CTaskAllocatorPlayerCommandAttack*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565e80 target: ??0?$GamePool@VCPedIntelligence@@@@QAE@IH@Z
+template GamePool<CPedIntelligence>::GamePool(unsigned int count, int); // CPedIntelligencePool
 
-// 0x565e80
-CPedIntelligencePool::CPedIntelligencePool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CPedIntelligence);
-    objects = (CPedIntelligence*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
-
-// 0x565f40
-CPedAttractorPool::CPedAttractorPool(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * sizeof(CPedAttractor);
-    objects = (CPedAttractor*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
-    flags = (PoolFlags*)::operator new(count);
-    ownsArrays = true;
-    size = count;
-    firstFree = -1;
-    for (int i = 0; i < (int)count; i++) {
-        flags[i].free = 1;
-        flags[i].id = 0;
-    }
-}
+// 0x565f40 target: ??0?$GamePool@UCPedAttractorSlot@@@@QAE@IH@Z
+template GamePool<CPedAttractorSlot>::GamePool(unsigned int count, int); // CPedAttractorPool

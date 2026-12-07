@@ -868,12 +868,13 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             ped->m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), false);
             return 0;
         }
-        case 0x852: // vehicle (handle) flag +0x868 bit 4 = param 1
+        case 0x852: // vehicle (handle) CAutomobile::m_autoFlags (+0x868) bit 4 = param 1; sic: no type check, on a bike or boat
+                   // this writes another byte at +0x868
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                (gVehiclePool->GetAtRef(gScriptParams[0].iParam))->slotEnd[712] |= 0x10;
+                ((CAutomobile*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_autoFlags |= 0x10;
             else
-                (gVehiclePool->GetAtRef(gScriptParams[0].iParam))->slotEnd[712] &= 0xef;
+                ((CAutomobile*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_autoFlags &= 0xef;
             return 0;
         case 0x853: // vehicle (handle) byte +0x3df = param 1
             CollectParameters(2);

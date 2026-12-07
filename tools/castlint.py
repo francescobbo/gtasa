@@ -33,6 +33,9 @@ Rules (a C-style or reinterpret cast, written in src/ or include/):
                     `T` objects (`(T*)((char*)base + i * 0x1c)`, `(char*)nodes + i * 0x1c` with nodes a `T*`), and an
                     element index from a byte distance (`((intptr_t)fire - (intptr_t)this) / 0x28`, a CFire*).
                     Write `sizeof(T)`, or index the `T*`. Reported at the literal.
+  file-record       a pointer-in-file finding (a struct with pointer slots read from or written to a file as bytes)
+                    whose 32-bit record is in include/FileRecords32.h, named on the line or right above it
+                    (`// file32: CPickup_File32`). Counted apart: the 64-bit build converts through that record.
   helper-no-arg     a call of an MSVC compiler helper that takes its operands on the x87 stack (`_ftol2_sse`, `_ftol2`,
                     `_CIsqrt`, `__CIpow`, `__CIatan2`, ...) written with fewer arguments than the helper has:
                     `int price = _ftol2_sse();`. The value it converts is missing from the source: wrong in every build
@@ -75,7 +78,7 @@ ci.Config.set_library_file("/opt/homebrew/opt/llvm/lib/libclang.dylib")
 DB = os.path.join(ROOT, "build/clang/compile_commands.json")
 BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
 RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset", "same-type-cast",
-         "original-pun", "pointer-bytes", "pointer-in-file", "intptr-narrowed", "literal-sizeof",
+         "original-pun", "pointer-bytes", "pointer-in-file", "file-record", "intptr-narrowed", "literal-sizeof",
          "helper-no-arg", "variadic-cast", "float-to-unsigned",
          "fptr-cast"]
 # pointer-bytes: memset / memcpy / memmove / memcmp / operator new with a LITERAL byte count over an object that
@@ -88,6 +91,8 @@ FILE_FUNCS = re.compile(r"^(RwStreamRead|RwStreamWrite|fread|fwrite|Read|Write|F
 # the buffer is the first argument (else the second: the stream or file handle comes first). Func_5eccb0 / Func_5ecd30:
 # the save game's work buffer, written / read (unit_5ead60.cpp); the save file holds the 32-bit record
 BUF_FIRST = {"fread", "fwrite", "Func_5eccb0", "Func_5ecd30"}
+# file-record: a pointer-in-file finding whose record has its 32-bit layout in include/FileRecords32.h, named on the
+# line or right above it (`// file32: CPickup_File32`): the 64-bit build reads and writes that record and converts.
 # original-pun: a finding of the first four rules that the original source has too, counted apart: a read of the
 # script image at a byte position (gScriptSpace / gScriptJump), a line marked `// sic` (on it or right above), or
 # a record taken out of raw memory at a run-time byte position, marked `// raw: <what the bytes are>` (a file
@@ -715,8 +720,23 @@ def main():
         return bool(SCRIPT_SPACE.search(here)) or "// sic" in here or "// raw:" in here \
             or (above.startswith("//") and ("sic" in above.split() or above.startswith("// raw:")))
 
-    found = sorted(("original-pun" if r in PUN_RULES and original(f, ln) else r, f, ln, col, t)
-                   for r, f, ln, col, t in found)
+    records = set(re.findall(r"^struct (\w+_File32) \{", open(os.path.join(ROOT, "include/FileRecords32.h")).read(), re.M))
+
+    def file_record(f, n):
+        for line in (raw_line(f, n), raw_line(f, n - 1).strip()):
+            m = re.search(r"// file32: (\w+)", line)
+            if m and m.group(1) in records:
+                return True
+        return False
+
+    def classify(r, f, ln):
+        if r in PUN_RULES and original(f, ln):
+            return "original-pun"
+        if r == "pointer-in-file" and file_record(f, ln):
+            return "file-record"
+        return r
+
+    found = sorted((classify(r, f, ln), f, ln, col, t) for r, f, ln, col, t in found)
     fix_rule = "through-cast" if "--fix-through" in a else "same-type-cast"
     if "--fix-same-type" in a or "--fix-through" in a:
         # `(T*)expr` -> `expr`; `((T*)name)->` -> `name->`. Text edits from the end of each file backwards.

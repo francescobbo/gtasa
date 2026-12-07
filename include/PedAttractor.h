@@ -6,9 +6,11 @@
 // 0xc4 bytes, from the pool at 0xc018dc (operator new 0x6078b0, delete inlined into the ??_G).
 #include "Pool.h"
 #include "Vector.h"
+// 0xc4 on 32-bit; on 64-bit every attractor is 0x100 (clang's x86_64 layout; tools/layout64.py checks it)
 struct CPedAttractorSlot {
-    char data[0xc4];
+    char data[sizeof(void*) == 4 ? 0xc4 : 0x100];
 };
+typedef char CPedAttractorSlot_size_check[sizeof(CPedAttractorSlot) == 0xc4 || sizeof(void*) != 4 ? 1 : -1];
 extern ObjectPool<CPedAttractorSlot>* gPedAttractorPool; // 0xc018dc
 
 class CPed;

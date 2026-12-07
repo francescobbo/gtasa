@@ -5,6 +5,7 @@
 #include "PtrList.h"
 #include "PtrListDouble.h"
 #include "Pools.h"
+#include "PoolClasses.h"
 #include <stdio.h>
 #include <new>
 #include <string.h>
@@ -15,339 +16,60 @@
 
 // Unit 0x566000-0x567fe0 (split from unit_56061a.cpp; start: low objmap boundary): pools, ptr node pools.
 class CPS2Keyboard;
-CUntypedPool* gPools_c0189c[17]; // 0xc0189c ptr nodes, double nodes, entry info, peds, vehicles,
-                                           // buildings, objects, dummies, col models, tasks, events, point
-                                           // routes, patrol routes, node routes, task allocators, ped
-                                           // intelligence, ped attractors
-static CUntypedPool* NewPool_566000(int n, int elemSize) {
-    CUntypedPool* p = new CUntypedPool;
-    if (!p)
-        return 0;
-    p->objects = new char[n * elemSize];
-    p->flags = new unsigned char[n];
-    p->ownsArrays = true;
-    p->size = n;
-    p->firstFree = -1;
-    for (int i = 0; i < n; i++) {
-        p->flags[i] |= 0x80;
-        p->flags[i] &= 0x80;
-    }
-    return p;
-}
-// creates the entity / task / event pools
+// The 17 pool pointers, 0xc0189c-0xc018dc (the order of Func_566000's stores). The two list-node pools are
+// defined here; the others where their users define them (names ours).
+ObjectPool<CPtrNode>* gPtrNodeSinglePool;       // 0xc0189c
+ObjectPool<CPtrNodeDouble>* gPtrNodeDoublePool; // 0xc018a0
+extern ObjectPool<CEntryInfoNode>* gEntryInfoPool_546;      // 0xc018a4
+extern ObjectPool<CColModel>* gColModelPool_c018bc;         // 0xc018bc
+extern ObjectPool<CPointRoute>* g_c018c8;                   // 0xc018c8
+extern ObjectPool<CPatrolRoute>* g_c018cc;                  // 0xc018cc
+extern ObjectPool<CNodeRoute>* g_c018d0;                    // 0xc018d0
+extern ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
+extern ObjectPool<CPedIntelligence>* gPedIntelPool;         // 0xc018d8
+
+// creates the entity / task / event pools (gta-reversed: CPools::Initialise): each pool constructor is
+// inlined after its `new` (PoolClasses.h), the element size is sizeof(slot type)
 // 0x566000
 void Func_566000() {
-    static const int def[17][2] = {
-        {70000, 8}, {3200, 12}, {500, 20}, {140, 0x7c4}, {110, 0xa18}, {13500, 0x38}, {350, 0x19c}, {2550, 0x38}, {10150, 0x30}, {500, 0x80}, {200, 0x44}, {64, 100}, {32, 0x1a4}, {64, 0x24}, {16, 0x20}, {140, 0x294}, {64, 0xc4}};
-    for (int i = 0; i < 17; i++)
-        gPools_c0189c[i] = NewPool_566000(def[i][0], def[i][1]);
+    gPtrNodeSinglePool = new CPtrNodePool(70000, 0);
+    gPtrNodeDoublePool = new CPtrNodeDoublePool(3200, 0);
+    gEntryInfoPool_546 = new CEntryInfoNodePool(500, 0);
+    gPedPool = new CPedEntityPool(140, 0);
+    gVehiclePool = new CVehiclePool(110, 0);
+    gBuildingPool = new CBuildingPool(13500, 0);
+    gObjectPool = new CCutsceneObjectPool(350, 0);
+    gDummyPool = new CDummyPool(2550, 0);
+    gColModelPool_c018bc = new CColModelPool(10150, 0);
+    g_taskPool = new CTaskPool(500, 0);
+    g_eventPool = new CEventPool(200, 0);
+    g_c018c8 = new CPointRoutePool(64, 0);
+    g_c018cc = new CPatrolRoutePool(32, 0);
+    g_c018d0 = new CNodeRoutePool(64, 0);
+    gTaskAllocatorPool = new CTaskAllocatorPool(16, 0);
+    gPedIntelPool = new CPedIntelligencePool(140, 0);
+    gPedAttractorPool = new CPedAttractorPool(64, 0);
 }
 
-// 0x566ef0
-CUntypedPool* CUntypedPool::Func_566ef0(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x566f50
-CUntypedPool* CUntypedPool::Func_566f50(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x566fb0
-CUntypedPool* CUntypedPool::Func_566fb0(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x567010
-CUntypedPool* CUntypedPool::Func_567010(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x567070
-CUntypedPool* CUntypedPool::Func_567070(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x5670d0
-CUntypedPool* CUntypedPool::Func_5670d0(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x567130
-CUntypedPool* CUntypedPool::Func_567130(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x567190
-CUntypedPool* CUntypedPool::Func_567190(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x5671f0
-CUntypedPool* CUntypedPool::Func_5671f0(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x567250
-CUntypedPool* CUntypedPool::Func_567250(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x5672b0
-CUntypedPool* CUntypedPool::Func_5672b0(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x567310
-CUntypedPool* CUntypedPool::Func_567310(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x567370
-CUntypedPool* CUntypedPool::Func_567370(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x5673d0
-CUntypedPool* CUntypedPool::Func_5673d0(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x567430
-CUntypedPool* CUntypedPool::Func_567430(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x567490
-CUntypedPool* CUntypedPool::Func_567490(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
-
-// 0x5674f0
-CUntypedPool* CUntypedPool::Func_5674f0(char a0) {
-    if (size > 0) {
-        if (ownsArrays) {
-            operator delete[](objects);
-            operator delete[](flags);
-        }
-        objects = 0;
-        flags = 0;
-        size = 0;
-        firstFree = 0;
-    }
-    if ((a0 & 1)) {
-        operator delete(this);
-    }
-    return this;
-}
+// The pools' scalar deleting destructors (compiler-generated for the deletes in ShutdownPools_567600, which
+// inlines them; same bytes for every pool, order assumed to be the pools' order)
+// 0x566ef0 target: ??_G?$GamePool@VCPtrNode@@@@QAEPAXI@Z
+// 0x566f50 target: ??_G?$GamePool@VCPtrNodeDouble@@@@QAEPAXI@Z
+// 0x566fb0 target: ??_G?$GamePool@VCEntryInfoNode@@@@QAEPAXI@Z
+// 0x567010 target: ??_G?$GamePool@VCPed@@@@QAEPAXI@Z
+// 0x567070 target: ??_G?$GamePool@UCVehiclePoolSlot@@@@QAEPAXI@Z
+// 0x5670d0 target: ??_G?$GamePool@VCBuilding@@@@QAEPAXI@Z
+// 0x567130 target: ??_G?$GamePool@VCCutsceneObject@@@@QAEPAXI@Z
+// 0x567190 target: ??_G?$GamePool@VCDummy@@@@QAEPAXI@Z
+// 0x5671f0 target: ??_G?$GamePool@VCColModel@@@@QAEPAXI@Z
+// 0x567250 target: ??_G?$GamePool@UCTaskPoolSlot@@@@QAEPAXI@Z
+// 0x5672b0 target: ??_G?$GamePool@UCEventPoolSlot@@@@QAEPAXI@Z
+// 0x567310 target: ??_G?$GamePool@UCPointRoute@@@@QAEPAXI@Z
+// 0x567370 target: ??_G?$GamePool@VCPatrolRoute@@@@QAEPAXI@Z
+// 0x5673d0 target: ??_G?$GamePool@UCNodeRoute@@@@QAEPAXI@Z
+// 0x567430 target: ??_G?$GamePool@UCTaskAllocatorPoolSlot@@@@QAEPAXI@Z
+// 0x567490 target: ??_G?$GamePool@VCPedIntelligence@@@@QAEPAXI@Z
+// 0x5674f0 target: ??_G?$GamePool@UCPedAttractorSlot@@@@QAEPAXI@Z
 
 // object pool at 0xc018b4 (0x19c-byte slots; +0x13c type byte, +0x14 pointer, +0x22 model index): gObjectPool (ObjectPool.h)
 
@@ -378,26 +100,28 @@ void Func_567550() {
 }
 
 // 0x567600
-// Frees every pool in gPools_c0189c (the 17 CPoolRaw globals): the asm is unrolled, one block per global.
-// Strings "Shutdown pool started/done" are the evidence for the name.
+// Deletes the 17 pools (gta-reversed: CPools::ShutDown; strings "Shutdown pool started/done"): each delete
+// inlines the pool's scalar deleting destructor (~GamePool flushes). The globals are declared as their
+// ObjectPool<T> base elsewhere; the casts give the original's static type.
 void ShutdownPools_567600() {
     printf("Shutdown pool started\n");
-    for (int i = 0; i < 17; i++) {
-        CUntypedPool* pool = gPools_c0189c[i];
-        if (pool) {
-            if (pool->size > 0) {
-                if (pool->ownsArrays) {
-                    delete[] (char*)((char*)pool->objects);
-                    delete[] ((unsigned char*)pool->flags);
-                }
-                pool->objects = 0;
-                pool->flags = 0;
-                pool->size = 0;
-                pool->firstFree = 0;
-            }
-            delete pool;
-        }
-    }
+    delete static_cast<CPtrNodePool*>(gPtrNodeSinglePool);
+    delete static_cast<CPtrNodeDoublePool*>(gPtrNodeDoublePool);
+    delete static_cast<CEntryInfoNodePool*>(gEntryInfoPool_546);
+    delete static_cast<CPedEntityPool*>(gPedPool);
+    delete static_cast<CVehiclePool*>(gVehiclePool);
+    delete static_cast<CBuildingPool*>(gBuildingPool);
+    delete static_cast<CCutsceneObjectPool*>(gObjectPool);
+    delete static_cast<CDummyPool*>(gDummyPool);
+    delete static_cast<CColModelPool*>(gColModelPool_c018bc);
+    delete static_cast<CTaskPool*>(g_taskPool);
+    delete static_cast<CEventPool*>(g_eventPool);
+    delete static_cast<CPointRoutePool*>(g_c018c8);
+    delete static_cast<CPatrolRoutePool*>(g_c018cc);
+    delete static_cast<CNodeRoutePool*>(g_c018d0);
+    delete static_cast<CTaskAllocatorPool*>(gTaskAllocatorPool);
+    delete static_cast<CPedIntelligencePool*>(gPedIntelPool);
+    delete static_cast<CPedAttractorPool*>(gPedAttractorPool);
     printf("Shutdown pool done\n");
 }
 
@@ -423,38 +147,38 @@ template int ObjectPool<CPtrNode>::GetId(int i);
 // 0x567d00 target: ?GetId@?$ObjectPool@VCPtrNodeDouble@@@@QAEHH@Z
 template int ObjectPool<CPtrNodeDouble>::GetId(int i);
 
-// pool New for 8-byte list nodes: the ObjectPool<CPtrNode>::New instance (gPools_c0189c[0] is this pool)
+// pool New for 8-byte list nodes: the ObjectPool<CPtrNode>::New instance (gPtrNodeSinglePool is this pool)
 // 0x567d20 target: ?New@?$ObjectPool@VCPtrNode@@@@QAEPAVCPtrNode@@XZ
 template CPtrNode* ObjectPool<CPtrNode>::New();
 
-// pool New for 12-byte list nodes: the ObjectPool<CPtrNodeDouble>::New instance (gPools_c0189c[1])
+// pool New for 12-byte list nodes: the ObjectPool<CPtrNodeDouble>::New instance (gPtrNodeDoublePool)
 // 0x567da0 target: ?New@?$ObjectPool@VCPtrNodeDouble@@@@QAEPAVCPtrNodeDouble@@XZ
 template CPtrNodeDouble* ObjectPool<CPtrNodeDouble>::New();
 
 // single-linked list node allocation (operator new in the original)
 // 0x567e30
-CPtrNode* PtrNodeSingleAlloc(size_t) { return ((ObjectPool<CPtrNode>*)gPools_c0189c[0])->New(); }
+CPtrNode* PtrNodeSingleAlloc(size_t) { return gPtrNodeSinglePool->New(); }
 
 // single-linked list node free (operator delete in the original)
 // 0x567e40
 void PtrNodeSingleFree(CPtrNode* p) {
-    CUntypedPool* pool = gPools_c0189c[0];
-    int i = (int)(p - (CPtrNode*)pool->objects);
-    ((unsigned char*)pool->flags)[i] |= 0x80;
+    ObjectPool<CPtrNode>* pool = gPtrNodeSinglePool;
+    int i = (int)(p - pool->objects);
+    pool->flags[i].byte |= 0x80;
     if (i < pool->firstFree)
         pool->firstFree = i;
 }
 
 // double-linked list node allocation (operator new in the original)
 // 0x567e70
-CPtrNodeDouble* PtrNodeDoubleAlloc(size_t) { return ((ObjectPool<CPtrNodeDouble>*)gPools_c0189c[1])->New(); }
+CPtrNodeDouble* PtrNodeDoubleAlloc(size_t) { return gPtrNodeDoublePool->New(); }
 
 // double-linked list node free (operator delete in the original)
 // 0x567e80
 void PtrNodeDoubleFree(CPtrNodeDouble* p) {
-    CUntypedPool* pool = gPools_c0189c[1];
-    int i = (int)(p - (CPtrNodeDouble*)pool->objects);
-    ((unsigned char*)pool->flags)[i] |= 0x80;
+    ObjectPool<CPtrNodeDouble>* pool = gPtrNodeDoublePool;
+    int i = (int)(p - pool->objects);
+    pool->flags[i].byte |= 0x80;
     if (i < pool->firstFree)
         pool->firstFree = i;
 }
@@ -472,9 +196,9 @@ void CPtrList::Flush() {
                     p->next = next;
                     break;
                 }
-        CUntypedPool* pool = gPools_c0189c[0];
-        int i = (int)(n - (CPtrNode*)pool->objects);
-        ((unsigned char*)pool->flags)[i] |= 0x80;
+        ObjectPool<CPtrNode>* pool = gPtrNodeSinglePool;
+        int i = (int)(n - pool->objects);
+        pool->flags[i].byte |= 0x80;
         if (i < pool->firstFree)
             pool->firstFree = i;
         n = next;
@@ -493,9 +217,9 @@ void CPtrListDouble::Flush() {
             n->prev->next = n->next;
         if (n->next)
             n->next->prev = n->prev;
-        CUntypedPool* pool = gPools_c0189c[1];
-        int i = (int)(n - (CPtrNodeDouble*)((char*)pool->objects));
-        ((unsigned char*)pool->flags)[i] |= 0x80;
+        ObjectPool<CPtrNodeDouble>* pool = gPtrNodeDoublePool;
+        int i = (int)(n - pool->objects);
+        pool->flags[i].byte |= 0x80;
         if (i < pool->firstFree)
             pool->firstFree = i;
         n = next;

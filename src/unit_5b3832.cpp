@@ -66,11 +66,11 @@ void* Func_5b3880(void* obj, int, int) {
 // 0x5b39c0
 void* BreakableRead(void* s, int, char* obj, int, int) {
     CBreakGeometry** slot = RWPLUGINOFFSET(CBreakGeometry*, obj, gPlugin_c41300);
-    RwStreamRead((RwStream *)s, slot, 4);
+    RwStreamRead((RwStream *)s, slot, 4); // file32: PluginPresent_File32
     if (!*slot)
         return s;
     CBreakGeometry hdr;
-    RwStreamRead((RwStream *)s, &hdr, 0x34);
+    RwStreamRead((RwStream *)s, &hdr, 0x34); // file32: CBreakGeometry_File32
     unsigned nv = hdr.m_nNumVertices, nf = hdr.m_nNumFaces, nm = hdr.m_nNumMaterials;
     int oPtr = 0x34 + nv * 0x14 + nv * 4 + nf * 6 + nf * 2 + nm * 0x20 + nm * 0x20 + nm * 0xc;
     char* raw = (char*)operator new(oPtr + nm * sizeof(int));
@@ -410,10 +410,10 @@ RwStream* Func_5b38e0(RwStream* param_1, unsigned int param_2, char* param_3) {
     CBreakGeometry** piVar2;
 
     piVar2 = RWPLUGINOFFSET(CBreakGeometry*, param_3, gPlugin_c41300);
-    RwStreamWrite(param_1, piVar2, 4);
+    RwStreamWrite(param_1, piVar2, 4); // file32: PluginPresent_File32
     iVar1 = *piVar2;
     if (iVar1 != 0) {
-        RwStreamWrite(param_1, iVar1, 0x34);
+        RwStreamWrite(param_1, iVar1, 0x34); // file32: CBreakGeometry_File32
         RwStreamWrite(param_1, iVar1->m_pVertexPos, (unsigned int)iVar1->m_nNumVertices * 0xc);
         RwStreamWrite(param_1, iVar1->m_pTexCoors, (unsigned int)iVar1->m_nNumVertices * 8);
         RwStreamWrite(param_1, iVar1->m_pVertColors, (unsigned int)iVar1->m_nNumVertices * 4);

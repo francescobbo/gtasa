@@ -1,3 +1,4 @@
+#include "AlphaObjectInfo.h"
 #include "Placeable.h"
 #include "RwD3D9Raster.h"
 #include "Vector.h"
@@ -377,8 +378,10 @@ void FreeUnreferencedTxdSlots() {
     }
 }
 
-// Returns whether the second object's float at +8 is greater than the first's.
 // 0x766780
-int CmpFloatAt8_766780(const char* a, const char* b) {
-    return *(const float*)(a + 8) >= *(const float*)(b + 8);
+// Not referenced anywhere in the exe (no call, no stored address). The record type is inferred: the float at +8
+// after two pointer-sized fields is AlphaObjectInfo's sort key `distance`, the field the alpha lists sort on
+// (CLinkList::InsertSorted, 0x7681c0), and the function sits right before VisibilityPlugins (0x7667c0).
+int CmpAlphaDistance_766780(const AlphaObjectInfo* a, const AlphaObjectInfo* b) {
+    return a->distance >= b->distance;
 }

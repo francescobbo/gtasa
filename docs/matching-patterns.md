@@ -352,6 +352,12 @@ pattern was proven.
   (tasks, `0x65a560`). An out-of-line `X::~X() {}` would be called from `??_G` instead of inlined.
 - **Template members emitted in declaration order, unused ones included** = explicit instantiation
   (`template struct ObjectPool<CTaskPoolSlot>;`, `0x639ae0-0x639be0`).
+- **Unreferenced ctor/dtor pairs next to a function that inlines the same bodies** = inline members of a class
+  template; `template X<T>::X(...);` reproduces each copy (`GamePool<T>`, 0x565380-0x565fa0, inlined by
+  0x566000). `delete p` through the template's own type also emits its `??_G` (0x566ef0-0x5674f0).
+- **`mul; seto cl; neg ecx; or ecx,eax; push ecx; call ??_U`** = `new S[n]` of a type without a constructor and
+  sizeof > 1 (with `<new>` included). For raw slots of T: `new PoolSlotBytes<T>[n]`, a `char[sizeof(T)]` struct
+  (include/PoolClasses.h); `operator new(n * sizeof(T))` has no overflow check.
 - **Switch with a preset result:** `xor al,al` before the jump table and every case storing the result
   then `break` (not `return`) gave the original's 4-entry table (`0x500470`).
 - **Task `CreateSubTask` with a preset result** (`xor eax,eax` before the compare chain, one type

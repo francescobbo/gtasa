@@ -22,9 +22,12 @@ public:
 class CPed;
 class CPedGroup;
 class CPedGroupIntelligence;
+// 0x20 on 32-bit (CTaskAllocatorPlayerCommandAttack); on 64-bit the largest allocator is
+// CTaskAllocatorPlayerCommandAttack 0x38 (clang's x86_64 layout; tools/layout64.py checks it)
 struct CTaskAllocatorPoolSlot {
-    char data[0x20];
+    char data[sizeof(void*) == 4 ? 0x20 : 0x38];
 };
+typedef char CTaskAllocatorPoolSlot_size_check[sizeof(CTaskAllocatorPoolSlot) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 // kills target on foot: each group member gets a kill-ped sequence (0xc bytes)
 class CTaskAllocatorKillOnFoot : public CTaskAllocator { // vtable 0x8bc19c

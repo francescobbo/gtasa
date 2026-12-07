@@ -3,6 +3,8 @@
 // reads is declared. Names after gta-reversed Heli.h, paired by offset; the search-light history extent comes from the
 // ring shift in 0x6fb920 (six entries per axis, not three). No size check: vehicles live in 0x7e8..-sized pool slots.
 #include "Automobile.h"
+#include "Plane.h"
+#include <stddef.h>
 
 class CHeli : public CAutomobile {
 public:
@@ -68,3 +70,8 @@ struct tHeliLight {
 typedef char tHeliLight_size_check[sizeof(tHeliLight) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 extern tHeliLight gHeliSearchLights[4]; // 0xcb9050 (1 + 3 entries up to 0xcb9180; the count is g_cb9044)
 extern CHeli* gHelis[2];                // 0xcb903c the police / news helicopter that follows the player
+
+// Script commands 0x724 and 0x780 (0x472860, 0x4708b0) set the minimum altitude of a heli or plane through one offset,
+// with no type check. That works because both classes extend CAutomobile with fields of the same sizes up to it; this
+// check keeps it true on every build.
+typedef char CHeli_min_altitude_check[offsetof(CHeli, m_fMinAltitude) == offsetof(CPlane, m_minAltitude) ? 1 : -1];

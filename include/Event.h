@@ -8,9 +8,13 @@ class CPed;
 // Layout seen in CEventInWater ctor @0x4b8c80. Field/method names are
 // placeholders until verified against another source.
 // Events are freed into a pool of 0x44-byte slots (pool pointer at 0xc018c4); see operator delete.
+// 0x44 on 32-bit. On 64-bit CEventDamage and CEventKnockOffBike are 0x50 (clang's x86_64 layout), so the slot is that
+// maximum there (tools/layout64.py checks it); every user takes the size from sizeof(CEventPoolSlot) (GamePool,
+// include/PoolClasses.h).
 struct CEventPoolSlot {
-    char data[0x44];
+    char data[sizeof(void*) == 4 ? 0x44 : 0x50];
 };
+typedef char CEventPoolSlot_size_check[sizeof(CEventPoolSlot) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
 extern ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 
 class CPedGroup;

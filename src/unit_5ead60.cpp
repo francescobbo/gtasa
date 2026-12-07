@@ -1134,7 +1134,7 @@ bool CVehicle::Load() {
     CVehicleSaveStructure s;
     int size;
     Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, sizeof(s));
+    Func_5ecd30(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
     s.Extract(this);
     return true;
 }
@@ -1144,7 +1144,7 @@ bool CAutomobile::Load() {
     CVehicleSaveStructure s;
     int size;
     Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, sizeof(s));
+    Func_5ecd30(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
     s.Extract(this);
     Func_5ecd30(&m_damageManager, 0x18);
     return true;
@@ -1459,7 +1459,7 @@ extern int ms_PickUpsCollected[20];                  // 0x9f0040
 // 0x5ef1a0
 bool Func_5ef1a0() {
     for (CPickup* p = gPickups; p < gPickups + 620; p++)
-        Func_5eccb0(p, sizeof(CPickup));
+        Func_5eccb0(p, sizeof(CPickup)); // file32: CPickup_File32
     Func_5eccb0(&ms_CollectedPickUpIndex, 2);
     Func_5eccb0(&g_914870_458, 1);
     for (int i = 0; i < 20; i++)
@@ -1470,7 +1470,7 @@ bool Func_5ef1a0() {
 // 0x5ef200
 bool Func_5ef200() {
     for (CPickup* p = gPickups; p < gPickups + 620; p++) {
-        Func_5ecd30(p, sizeof(CPickup));
+        Func_5ecd30(p, sizeof(CPickup)); // file32: CPickup_File32
         if (p->m_nPickupType && p->m_pObject) {
             p->m_nFlags &= ~8;
             p->m_pObject = 0;
@@ -1908,7 +1908,7 @@ bool CPed::Vfunc25() {
     CPedSaveStructure s;
     int size;
     Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, sizeof(s));
+    Func_5ecd30(&s, sizeof(s)); // file32: CPedSaveStructure_File32
     s.Extract(this);
     return true;
 }
@@ -1930,7 +1930,7 @@ bool CVehicle::Save() {
     int size = sizeof(s);
     s.Construct(this);
     Func_5eccb0(&size, 4);
-    Func_5eccb0(&s, sizeof(s));
+    Func_5eccb0(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
     return true;
 }
 
@@ -1941,7 +1941,7 @@ bool CAutomobile::Save() {
         int size = sizeof(s);
         s.Construct(this);
         Func_5eccb0(&size, 4);
-        Func_5eccb0(&s, sizeof(s));
+        Func_5eccb0(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
     }
     Func_5eccb0(&m_damageManager, 0x18);
     return true;
@@ -2168,7 +2168,7 @@ void Func_5f0980() {
         if (!s->external && s->brainType == 0xff) {
             int index = (unsigned short)GetRunningScriptIndex(s);
             Func_5eccb0(&index, 2);
-            Func_5eccb0(s, 0xe0);
+            Func_5eccb0(s, 0xe0); // file32: CRunningScript_File32
             int ip = s->ip - gScriptSpace;
             Func_5eccb0(&ip, 4);
             for (int i = 0; i < 8; i++) {
@@ -2280,7 +2280,7 @@ void Func_5f0d00() {
         CRunningScript* s = StartNewScriptAtIndex_469d10(0, index);
         CRunningScript* next = s->next;
         CRunningScript* prev = s->prev;
-        Func_5ecd30(s, 0xe0);
+        Func_5ecd30(s, 0xe0); // file32: CRunningScript_File32
         s->next = next;
         s->prev = prev;
         int off2;
@@ -2300,7 +2300,7 @@ bool Func_5f10f0() {
     InitRadar();
     for (int i = 0; i < 175; i++) {
         tRadarTrace* blip = &gBlips_c36858[i];
-        Func_5ecd30(blip, sizeof(tRadarTrace));
+        Func_5ecd30(blip, sizeof(tRadarTrace)); // file32: tRadarTrace_File32
         if (blip->m_entryExit) {
             intptr_t index = (intptr_t)blip->m_entryExit - 1;
             blip->m_entryExit = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
@@ -2404,7 +2404,7 @@ bool CPed::Vfunc24() {
     int size = sizeof(s);
     s.Construct(this);
     Func_5eccb0(&size, 4);
-    Func_5eccb0(&s, sizeof(s));
+    Func_5eccb0(&s, sizeof(s)); // file32: CPedSaveStructure_File32
     return true;
 }
 
@@ -2438,7 +2438,7 @@ bool Func_5f1580() {
             b->m_flags &= ~2;
             cleared = true;
         }
-        Func_5eccb0(b, sizeof(tRadarTrace));
+        Func_5eccb0(b, sizeof(tRadarTrace)); // file32: tRadarTrace_File32
         if (saved)
             b->m_entryExit = saved;
         if (cleared)

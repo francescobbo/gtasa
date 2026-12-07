@@ -3800,6 +3800,7 @@ void CPathFind::LoadNodes(void* stream, int area) {
     CPathNode** nodes = &m_pPathNodes[area];
     if (m_anNumNodes[area]) {
         *nodes = (CPathNode*)RwMalloc(m_anNumNodes[area] * sizeof(CPathNode), 0);
+        // file32: CPathNode_File32
         RwStreamRead((RwStream *)stream, *nodes, m_anNumNodes[area] * 0x1c); // the file's 0x1c-byte (32-bit) node records
     } else
         *nodes = (CPathNode*)RwMalloc(sizeof(CPathNode), 0);

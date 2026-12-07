@@ -11,60 +11,56 @@
 #include "TaskAllocator.h"
 #include "PedIntelligence.h"
 #include "PedAttractor.h"
-// The constructors of the game's object pools (0x565380-0x565fa0), in the order of gta-reversed's
-// CPools::Initialise (the stride of each is the size of its element type). Each takes the slot count and a
-// second stack argument it never reads (ret 0x8; gta-reversed CPool(size, name)): count elements of the slot
-// size, then count flag bytes set to 0x80. The pool has no vtable; the derived struct only carries the
-// out-of-line constructor, as in src/IplStore.cpp. Class names ours, after the element type (the stride is
-// proved by the constructor; the type is named by gta-reversed's pool of that size and order).
-struct CPtrNodePool : ObjectPool<CPtrNode> { // slot 8
-    CPtrNodePool(unsigned int count, int unused); // 0x565380
+// The game's object pools (gta-reversed's CPool<T>; the template name is ours). Constructor and destructor are inline:
+// CPools::Initialise (0x566000) inlines all 17 after `new` (operator new 0x14 bytes, an EH state that frees
+// it if the constructor throws). The out-of-line instances at 0x565380-0x565f40 (unit_560fe0.cpp, explicit
+// instantiations; no caller), each followed by its destructor, are the template's COMDAT copies.
+// The constructor takes the slot count and a second stack argument it never reads (ret 0x8; gta-reversed
+// CPool(size, name)): count elements of sizeof(T), then count flag bytes set to 0x80. The pool has no vtable.
+// The element type is the pool's slot: the largest class it holds (tools/layout64.py checks that on 64-bit).
+
+// sizeof(T) bytes without T's constructor: `new PoolSlotBytes<T>[n]` is the original's allocation, n * sizeof(T)
+// overflow-checked (mul, seto: 0x56538e) through operator new[] (0x852ef2, <new> is included); the slots are
+// constructed later by the users' placement news. On 64-bit the stride stays sizeof(T), a multiple of its
+// alignment, and operator new[] returns memory aligned for any type.
+template <class T>
+struct PoolSlotBytes {
+    char bytes[sizeof(T)];
 };
-struct CPtrNodeDoublePool : ObjectPool<CPtrNodeDouble> { // slot 0xc
-    CPtrNodeDoublePool(unsigned int count, int unused); // 0x565440
+
+template <class T>
+struct GamePool : ObjectPool<T> {
+    GamePool(unsigned int count, int) {
+        this->objects = (T*)new PoolSlotBytes<T>[count];
+        this->flags = new PoolFlags[count];
+        this->ownsArrays = true;
+        this->size = count;
+        this->firstFree = -1;
+        for (int i = 0; i < (int)count; i++) { // the flag helpers: 0x566000 56% (direct bitfields 45%)
+            PoolSetFree(this, i, true);
+            PoolSetId(this, i, 0);
+        }
+    }
+    // 0x5653e0, ... (each after its constructor, unit_560fe0.cpp); delete through the pool's own type gives the
+    // scalar deleting destructors 0x566ef0-0x5674f0 and ShutdownPools (0x567600) inlines them
+    ~GamePool() { this->Flush(); }
 };
-struct CEntryInfoNodePool : ObjectPool<CEntryInfoNode> { // slot 0x14
-    CEntryInfoNodePool(unsigned int count, int unused); // 0x565500
-};
-struct CPedEntityPool : ObjectPool<CPed> { // slot 0x7c4
-    CPedEntityPool(unsigned int count, int unused); // 0x5655c0
-};
-struct CVehiclePool : ObjectPool<CVehiclePoolSlot> { // slot 0xa18
-    CVehiclePool(unsigned int count, int unused); // 0x565680
-};
-struct CBuildingPool : ObjectPool<CBuilding> { // slot 0x38
-    CBuildingPool(unsigned int count, int unused); // 0x565720
-};
-struct CCutsceneObjectPool : ObjectPool<CCutsceneObject> { // slot 0x19c
-    CCutsceneObjectPool(unsigned int count, int unused); // 0x5657e0
-};
-struct CDummyPool : ObjectPool<CDummy> { // slot 0x38
-    CDummyPool(unsigned int count, int unused); // 0x565880
-};
-struct CColModelPool : ObjectPool<CColModel> { // slot 0x30
-    CColModelPool(unsigned int count, int unused); // 0x565940
-};
-struct CTaskPool : ObjectPool<CTaskPoolSlot> { // slot 0x80
-    CTaskPool(unsigned int count, int unused); // 0x565a00
-};
-struct CEventPool : ObjectPool<CEventPoolSlot> { // slot 0x44
-    CEventPool(unsigned int count, int unused); // 0x565ac0
-};
-struct CPointRoutePool : ObjectPool<CPointRoute> {
-    CPointRoutePool(unsigned int count, int unused); // 0x565b80
-};
-struct CPatrolRoutePool : ObjectPool<CPatrolRoute> {
-    CPatrolRoutePool(unsigned int count, int unused); // 0x565c40
-};
-struct CNodeRoutePool : ObjectPool<CNodeRoute> {
-    CNodeRoutePool(unsigned int count, int unused); // 0x565d00
-};
-struct CTaskAllocatorPool : ObjectPool<CTaskAllocatorPlayerCommandAttack> { // slot 0x20, gta-reversed: CPool<CTaskAllocator, char[32]>
-    CTaskAllocatorPool(unsigned int count, int unused); // 0x565dc0
-};
-struct CPedIntelligencePool : ObjectPool<CPedIntelligence> {
-    CPedIntelligencePool(unsigned int count, int unused); // 0x565e80
-};
-struct CPedAttractorPool : ObjectPool<CPedAttractor> {
-    CPedAttractorPool(unsigned int count, int unused); // 0x565f40
-};
+// Names ours, after the element type. The element type of each is the class whose size is the pool's stride
+// (gta-reversed names the largest class of each pool, in the same order).
+typedef GamePool<CPtrNode> CPtrNodePool;                         // 0xc0189c, slot 8
+typedef GamePool<CPtrNodeDouble> CPtrNodeDoublePool;             // 0xc018a0, slot 0xc
+typedef GamePool<CEntryInfoNode> CEntryInfoNodePool;             // 0xc018a4, slot 0x14
+typedef GamePool<CPed> CPedEntityPool;                           // 0xc018a8, slot 0x7c4
+typedef GamePool<CVehiclePoolSlot> CVehiclePool;                 // 0xc018ac, slot 0xa18
+typedef GamePool<CBuilding> CBuildingPool;                       // 0xc018b0, slot 0x38
+typedef GamePool<CCutsceneObject> CCutsceneObjectPool;           // 0xc018b4, slot 0x19c
+typedef GamePool<CDummy> CDummyPool;                             // 0xc018b8, slot 0x38
+typedef GamePool<CColModel> CColModelPool;                       // 0xc018bc, slot 0x30
+typedef GamePool<CTaskPoolSlot> CTaskPool;                       // 0xc018c0, slot 0x80
+typedef GamePool<CEventPoolSlot> CEventPool;                     // 0xc018c4, slot 0x44
+typedef GamePool<CPointRoute> CPointRoutePool;                   // 0xc018c8, slot 0x64
+typedef GamePool<CPatrolRoute> CPatrolRoutePool;                 // 0xc018cc, slot 0x1a4
+typedef GamePool<CNodeRoute> CNodeRoutePool;                     // 0xc018d0, slot 0x24
+typedef GamePool<CTaskAllocatorPoolSlot> CTaskAllocatorPool;     // 0xc018d4, slot 0x20 (gta-reversed: CPool<CTaskAllocator, char[32]>)
+typedef GamePool<CPedIntelligence> CPedIntelligencePool;         // 0xc018d8, slot 0x294
+typedef GamePool<CPedAttractorSlot> CPedAttractorPool;           // 0xc018dc, slot 0xc4
