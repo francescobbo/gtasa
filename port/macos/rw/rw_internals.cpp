@@ -88,6 +88,7 @@ static void SetFilter(int stage, int f) {
 }
 
 int RwD3D9SetTexture_832520(void* raster, unsigned stage);
+int PortTextureMaxAnisotropy(RwTexture* t);  // rwapi_plugins.cpp: -1 without the anisotropy plugin
 
 // The fog modes for a fog type (0x832c70 case 16): table fog when the device has it, else vertex fog; a linear
 // fog runs from the current camera's fog plane to its far plane
@@ -819,6 +820,15 @@ RwBool RwD3D9SetTexture(RwTexture* tex, RwUInt32 stage) {
     int u = t->getAddressU(), v = t->getAddressV(), f = t->getFilter();
     if (gStage[stage].addressU != u) { gStage[stage].addressU = u; SS(stage, D3DSAMP_ADDRESSU, u); }
     if (gStage[stage].addressV != v) { gStage[stage].addressV = v; SS(stage, D3DSAMP_ADDRESSV, v); }
+    // 0x832765: the anisotropy plugin's byte; above 1 the filter becomes anisotropic (7)
+    int an = PortTextureMaxAnisotropy(tex);
+    if (an >= 0) {
+        if (gStage[stage].anisotropy != an) {
+            gStage[stage].anisotropy = an;
+            SS(stage, D3DSAMP_MAXANISOTROPY, (DWORD)an);
+        }
+        if (an > 1) f = 7;
+    }
     if (gStage[stage].filter != f) SetFilter(stage, f);
     RwD3D9SetTexture_832520(t->raster, stage);
     return 1;
@@ -921,3 +931,87 @@ RwCamera* RwCameraShowRaster(RwCamera* cam, void* wnd, RwUInt32 vsync) {
     ((rw::Camera*)cam)->showRaster(vsync ? rw::Raster::FLIPWAITVSYNCH : 0);  // rwRASTERFLIPWAITVSYNC = 1 = librw's
     return cam;
 }
+
+// ---- the D3D9 driver's raster helpers that the game's raster code (src/Models/unit_4d3c7e.cpp) calls ----
+
+// 0x8335c0: a raster's size for its type and format (D3DCAPS9): at most MaxTextureWidth x MaxTextureHeight; a
+// power of two each when the device needs one (a texture without mip levels can keep its size under
+// NONPOW2CONDITIONAL); square (the smaller side) when the device needs that.
+static int FloorPow2(int v) {
+    int n = -1;
+    while (v) { n++; v >>= 1; }
+    return (int)(1u << (n & 31));  // sic: 0 becomes 1 << 31, as the x86 shift by -1
+}
+void Func_8335c0(int* width, int* height, unsigned typeAndFormat) {
+    const D3DCAPS9* caps = (const D3DCAPS9*)RwD3D9GetCaps();
+    if (*width > (int)caps->MaxTextureWidth) *width = (int)caps->MaxTextureWidth;
+    if (*height > (int)caps->MaxTextureHeight) *height = (int)caps->MaxTextureHeight;
+    DWORD tc = caps->TextureCaps;
+    bool pow2;
+    if ((typeAndFormat & 7) && (typeAndFormat & 0x8000))  // a raster of a texture type with mip levels
+        pow2 = (tc & D3DPTEXTURECAPS_POW2) != 0;
+    else
+        pow2 = (tc & D3DPTEXTURECAPS_POW2) && !(tc & D3DPTEXTURECAPS_NONPOW2CONDITIONAL);
+    if (pow2) {
+        *width = FloorPow2(*width);
+        *height = FloorPow2(*height);
+    }
+    if (tc & D3DPTEXTURECAPS_SQUAREONLY) {
+        if (*width < *height) *height = *width;
+        else *width = *height;
+    }
+}
+
+// 0x833670: RGBA (4 bytes) to a pixel of the raster format (format & 0xf00; 0 is 8888). 0 for a format
+// without colour channels (RW sets an error).
+int PortRGBAToPixel(void* out, const void* rgba, unsigned format) {
+    const unsigned char* c = (const unsigned char*)rgba;
+    unsigned r = c[0], g = c[1], b = c[2], a = c[3], p;
+    switch (format & 0xf00) {
+    case 0x000:
+    case 0x500: p = a << 24 | r << 16 | g << 8 | b; break;                                    // 8888
+    case 0x100: p = ((a & 0x80) << 8) | (r & 0xf8) << 7 | (g & 0xf8) << 2 | b >> 3; break;    // 1555
+    case 0x200: p = (r & 0xf8) << 8 | (g & 0xfc) << 3 | b >> 3; break;                        // 565
+    case 0x300: p = (a & 0xf0) << 8 | (r & 0xf0) << 4 | (g & 0xf0) | b >> 4; break;           // 4444
+    case 0x400: p = (unsigned)((int)(r * 30 + g * 59 + b * 11) / 100) * a / 255; break;       // LUM8 times alpha
+    case 0x600: p = 0xffu << 24 | r << 16 | g << 8 | b; break;                                // 888
+    case 0xa00: p = (r & 0xf8) << 7 | (g & 0xf8) << 2 | b >> 3; break;                        // 555
+    default: return 0;
+    }
+    memcpy(out, &p, 4);
+    return 1;
+}
+// src's name for 0x833670 (it says "to RGBA"; the function makes a pixel from RGBA)
+void ConvertColourToRGBA_833670(void* out, void* in, unsigned format) { PortRGBAToPixel(out, in, format); }
+
+// 0x8338c0: a pixel of the raster format to RGBA (4 bytes). A palette format (0x2000) copies the 4 bytes.
+void ConvertColourFromRGBA_8338c0(void* out, void* in, unsigned format) {
+    unsigned char* o = (unsigned char*)out;
+    unsigned p;
+    memcpy(&p, in, 4);
+    if (format & 0x2000) {
+        memcpy(out, &p, 4);
+        return;
+    }
+    switch (format & 0xf00) {
+    case 0x100: o[3] = (p & 0x8000) ? 0xff : 0; o[0] = (p >> 7) & 0xf8; o[1] = (p >> 2) & 0xf8; o[2] = (unsigned char)(p << 3); break;
+    case 0x200: o[3] = 0xff; o[0] = (p >> 8) & 0xf8; o[1] = (p >> 3) & 0xfc; o[2] = (unsigned char)(p << 3); break;
+    case 0x300:
+        o[3] = (p & 0xf000) == 0xf000 ? 0xff : (p >> 8) & 0xf0;
+        o[0] = (p >> 4) & 0xf0; o[1] = p & 0xf0; o[2] = (unsigned char)(p << 4);
+        break;
+    case 0x400: o[3] = 0xff; o[0] = o[1] = o[2] = (unsigned char)p; break;
+    case 0x500: o[3] = (unsigned char)(p >> 24); o[0] = (unsigned char)(p >> 16); o[1] = (unsigned char)(p >> 8); o[2] = (unsigned char)p; break;
+    case 0x600: o[3] = 0xff; o[0] = (unsigned char)(p >> 16); o[1] = (unsigned char)(p >> 8); o[2] = (unsigned char)p; break;
+    case 0xa00: o[3] = 0xff; o[0] = (p >> 7) & 0xf8; o[1] = (p >> 2) & 0xf8; o[2] = (unsigned char)(p << 3); break;
+    default: break;  // RW sets an error and returns 0
+    }
+}
+
+// 0x833ac0, 0x834a30: the driver's image-from-raster and raster-from-image standard functions. librw's rasters
+// do both in RwImageSetFromRaster and RwRasterSetFromImage. The int is the standard function's unused argument.
+void RwImageSetFromRaster_4d7(void* image, RwRaster* r, int) { RwImageSetFromRaster((RwImage*)image, r); }
+void RwRasterSetFromImage_4d7(RwRaster* r, void* image, int) { RwRasterSetFromImage(r, (RwImage*)image); }
+
+// 0x7814a0: one more reference to the geometry (RW's 16-bit refCount at +0xe; librw's refCount)
+void Func_7814a0_5bd(void* geom) { ((rw::Geometry*)geom)->refCount++; }

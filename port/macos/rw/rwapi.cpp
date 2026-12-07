@@ -28,6 +28,7 @@
 #include "RwStream.h"
 #include "RwFileFunctions.h"
 #include "IKBone.h"
+#include "RwVideoMode.h"
 #include <windows.h>
 #include <d3d9.h>
 #ifdef RW_GL3
@@ -936,4 +937,160 @@ RwV3d* RtQuatTransformVectors(RwV3d* out, const RwV3d* in, const RwInt32 n, cons
         *V(&out[i]) = rw::add(rw::add(v, rw::scale(t, q->w)), rw::cross(u, t));
     }
     return out;
+}
+
+// ---- engine: subsystems and video modes (rwcore.h). librw's VideoMode has width, height, depth, flags; RW's adds
+// the refresh rate and the raster format, which the window's modes do not have (0). ----
+RwInt32 RwEngineGetNumSubSystems() { return rw::Engine::getNumSubSystems(); }
+RwInt32 RwEngineGetCurrentSubSystem() { return rw::Engine::getCurrentSubSystem(); }
+RwBool RwEngineSetSubSystem(RwInt32 i) { return rw::Engine::setSubSystem(i); }
+RwSubSystemInfo* RwEngineGetSubSystemInfo(RwSubSystemInfo* info, RwInt32 i) {
+    rw::SubSystemInfo s;
+    if (!rw::Engine::getSubSystemInfo(&s, i)) return nullptr;
+    memcpy(info->name, s.name, sizeof info->name);
+    return info;
+}
+RwInt32 RwEngineGetNumVideoModes() { return rw::Engine::getNumVideoModes(); }
+RwInt32 RwEngineGetCurrentVideoMode() { return rw::Engine::getCurrentVideoMode(); }
+RwBool RwEngineSetVideoMode(RwInt32 i) { return rw::Engine::setVideoMode(i); }
+RwVideoMode* RwEngineGetVideoModeInfo(RwVideoMode* info, RwInt32 i) {
+    rw::VideoMode m;
+    if (!rw::Engine::getVideoModeInfo(&m, i)) return nullptr;
+    info->width = m.width;
+    info->height = m.height;
+    info->depth = m.depth;
+    info->flags = (int)m.flags;  // rwVIDEOMODEEXCLUSIVE 1 as in RW
+    info->refRate = 0;
+    info->format = 0;
+    return info;
+}
+
+// ---- worlds, lights, cameras, frames (rpworld.h, rwcore.h) ----
+static rw::World* W(RpWorld* w) { return (rw::World*)w; }
+RpWorld* RpWorldCreate(RwBBox* box) { return (RpWorld*)rw::World::create((rw::BBox*)box); }
+RwBool RpWorldDestroy(RpWorld* w) {
+    W(w)->destroy();
+    return 1;
+}
+RpWorld* RpWorldAddLight(RpWorld* w, RpLight* l) {
+    W(w)->addLight((rw::Light*)l);
+    return w;
+}
+RpWorld* RpWorldRemoveLight(RpWorld* w, RpLight* l) {
+    W(w)->removeLight((rw::Light*)l);
+    return w;
+}
+RpWorld* RpWorldRemoveCamera(RpWorld* w, RwCamera* c) {
+    W(w)->removeCamera(C(c));
+    return w;
+}
+RwBool RpLightDestroy(RpLight* l) {
+    ((rw::Light*)l)->destroy();
+    return 1;
+}
+RpLight* RpLightSetRadius(RpLight* l, RwReal radius) {
+    ((rw::Light*)l)->radius = radius;
+    return l;
+}
+RwBool RwCameraDestroy(RwCamera* c) {
+    C(c)->destroy();
+    return 1;
+}
+// rwSPHEREOUTSIDE/BOUNDARY/INSIDE are librw's SPHEREOUTSIDE/BOUNDARY/INSIDE (0, 1, 2)
+RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera* c, const RwSphere* s) {
+    return (RwFrustumTestResult)((const rw::Camera*)c)->frustumTestSphere((const rw::Sphere*)s);
+}
+RwFrame* RwFrameScale(RwFrame* f, const RwV3d* v, RwOpCombineType combine) {
+    F(f)->scale(V(v), (rw::CombineOp)combine);
+    return f;
+}
+
+// ---- streams of clumps, geometries, frame lists, texture dictionaries ----
+RpClump* RpClumpStreamWrite(RpClump* c, RwStream* s) { return ((rw::Clump*)c)->streamWrite(s->impl) ? c : nullptr; }
+RpGeometry* RpGeometryStreamRead(RwStream* s) { return (RpGeometry*)rw::Geometry::streamRead(s->impl); }
+const RwTexDictionary* RwTexDictionaryStreamWrite(const RwTexDictionary* d, RwStream* s) {
+    ((rw::TexDictionary*)d)->streamWrite(s->impl);
+    return d;
+}
+// rwFrameList is {frames, numFrames}, librw's FrameList_ {numFrames, frames}
+rwFrameList* _rwFrameListStreamRead(RwStream* s, rwFrameList* fl) {
+    rw::FrameList_ l;
+    if (!l.streamRead(s->impl)) return nullptr;
+    fl->frames = (RwFrame**)l.frames;
+    fl->numFrames = l.numFrames;
+    return fl;
+}
+rwFrameList* _rwFrameListDeinitialize(rwFrameList* fl) {  // frees the array; the frames stay
+    rwFree(fl->frames);
+    fl->frames = nullptr;
+    fl->numFrames = 0;
+    return fl;
+}
+
+// ---- atomics, materials ----
+RwBool RpAtomicInstance(RpAtomic* a) {
+    A(a)->instance();
+    return 1;
+}
+// the atomic's bounding sphere from its geometry's morph target; RW interpolates between two targets
+void _rpAtomicResyncInterpolatedSphere(RpAtomic* a) {
+    rw::Atomic* at = A(a);
+    if (at->geometry->numMorphTargets != 1) GTA_PORT_TODO("rw: morph target interpolation of the bounding sphere");
+    at->boundingSphere = at->geometry->morphTargets[0].boundingSphere;
+    at->object.object.privateFlags |= rw::Atomic::WORLDBOUNDDIRTY;
+}
+RwInt32 _rpMaterialListFindMaterialIndex(const RpMaterialList* ml, const RpMaterial* m) {
+    return ((rw::MaterialList*)ml)->findIndex(T2(m));
+}
+
+// ---- textures and images ----
+RwBool RwTextureSetMipmapping(RwBool on) {
+    rw::Texture::setMipmapping(on);
+    return 1;
+}
+RwBool RwTextureSetAutoMipmapping(RwBool on) {
+    rw::Texture::setAutoMipmapping(on);
+    return 1;
+}
+RwBool RwTextureSetFindCallBack(RwTextureCallBackFind cb) {
+    rw::Texture::findCB = (rw::Texture * (*)(const char*)) cb;
+    return 1;
+}
+RwBool RwTextureSetReadCallBack(RwTextureCallBackRead cb) {
+    rw::Texture::readCB = (rw::Texture * (*)(const char*, const char*)) cb;
+    return 1;
+}
+RwTexture* RwTextureSetMaskName(RwTexture* t, const RwChar* mask) {
+    strncpy(T(t)->mask, mask, sizeof T(t)->mask - 1);
+    T(t)->mask[sizeof T(t)->mask - 1] = '\0';
+    return t;
+}
+// RW builds the mip levels of a raster from an image; librw's GL3 rasters build them when the level 0 is set
+RwBool RwTextureRasterGenerateMipmaps(RwRaster* r, RwImage* i) {
+    if (!(R(r)->format & rw::Raster::AUTOMIPMAP)) GTA_PORT_TODO("rw: mip levels from an image into a raster without AUTOMIPMAP");
+    (void)i;
+    return 1;
+}
+const RwChar* RwImageSetPath(const RwChar* path) {
+    rw::Image::setSearchPath(path);
+    return path;
+}
+RwImage* RwImageMakeMask(RwImage* i) {
+    I(i)->makeMask();
+    return i;
+}
+int PortRGBAToPixel(void* out, const void* rgba, unsigned format);  // rw_internals.cpp (0x833670)
+// the RGBA as a pixel of a raster format (the driver's conversion); 0 for a format without colour channels
+RwUInt32 RwRGBAToPixel(RwRGBA* c, RwInt32 format) {
+    RwUInt32 p = 0;
+    PortRGBAToPixel(&p, c, (unsigned)format);
+    return p;
+}
+RwImage* RtBMPImageWrite(RwImage* i, const RwChar* name) {
+    rw::writeBMP(I(i), port::Path(name).c_str());
+    return i;
+}
+RwImage* RtPNGImageWrite(RwImage* i, const RwChar* name) {
+    rw::writePNG(I(i), port::Path(name).c_str());
+    return i;
 }

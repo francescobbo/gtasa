@@ -72,181 +72,165 @@ void standin_f30() __asm__("__Z18CopyTexture_5be1e0P9RwTexture");
 void standin_f30() { Missing("CopyTexture_5be1e0(RwTexture*)"); }
 void standin_f31() __asm__("__Z12CrossProductPfS_S_");
 void standin_f31() { Missing("CrossProduct(float*, float*, float*)"); }
-void standin_f32() __asm__("__Z7CrtFreePv");
-void standin_f32() { Missing("CrtFree(void*)"); }
-void standin_f33() __asm__("__Z16CrtMemcpy_854880PvPKvj");
-void standin_f33() { Missing("CrtMemcpy_854880(void*, void const*, unsigned int)"); }
-void standin_f34() __asm__("__Z20DefaultAnimCB_4db9e0P21CAnimBlendAssociationPv");
-void standin_f34() { Missing("DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*)"); }
-void standin_f35() __asm__("__Z9FileCloseP7__sFILE");
-void standin_f35() { Missing("FileClose(__sFILE*)"); }
-void standin_f36() __asm__("__Z8FileOpenPKcS0_");
-void standin_f36() { Missing("FileOpen(char const*, char const*)"); }
-void standin_f37() __asm__("__Z11FindTxdSlotPKc");
-void standin_f37() { Missing("FindTxdSlot(char const*)"); }
-void standin_f38() __asm__("__Z11Func_407e80v");
-void standin_f38() { Missing("Func_407e80()"); }
-void standin_f39() __asm__("__Z11Func_407e90v");
-void standin_f39() { Missing("Func_407e90()"); }
-void standin_f40() __asm__("__Z11Func_458160P21CAnimBlendAssociationPv");
-void standin_f40() { Missing("Func_458160(CAnimBlendAssociation*, void*)"); }
-void standin_f41() __asm__("__Z11Func_458260P21CAnimBlendAssociationPv");
-void standin_f41() { Missing("Func_458260(CAnimBlendAssociation*, void*)"); }
-void standin_f42() __asm__("__Z11Func_578d80v");
-void standin_f42() { Missing("Func_578d80()"); }
-void standin_f43() __asm__("__Z11Func_578da0v");
-void standin_f43() { Missing("Func_578da0()"); }
-void standin_f44() __asm__("__Z11Func_578dc0v");
-void standin_f44() { Missing("Func_578dc0()"); }
-void standin_f45() __asm__("__Z16Func_5f7610_nodeP17CPlantColEntEntry");
-void standin_f45() { Missing("Func_5f7610_node(CPlantColEntEntry*)"); }
-void standin_f46() __asm__("__Z11Func_5fba50P21CAnimBlendAssociationPv");
-void standin_f46() { Missing("Func_5fba50(CAnimBlendAssociation*, void*)"); }
-void standin_f47() __asm__("__Z11Func_639f60P21CAnimBlendAssociationPv");
-void standin_f47() { Missing("Func_639f60(CAnimBlendAssociation*, void*)"); }
-void standin_f48() __asm__("__Z11Func_63f930P21CAnimBlendAssociationPv");
-void standin_f48() { Missing("Func_63f930(CAnimBlendAssociation*, void*)"); }
-void standin_f49() __asm__("__Z11Func_63fb70P21CAnimBlendAssociationPv");
-void standin_f49() { Missing("Func_63fb70(CAnimBlendAssociation*, void*)"); }
-void standin_f50() __asm__("__Z11Func_6406c0P21CAnimBlendAssociationPv");
-void standin_f50() { Missing("Func_6406c0(CAnimBlendAssociation*, void*)"); }
-void standin_f51() __asm__("__Z11Func_651e20P21CAnimBlendAssociationPv");
-void standin_f51() { Missing("Func_651e20(CAnimBlendAssociation*, void*)"); }
-void standin_f52() __asm__("__Z11Func_6531f0P21CAnimBlendAssociationPv");
-void standin_f52() { Missing("Func_6531f0(CAnimBlendAssociation*, void*)"); }
-void standin_f53() __asm__("__Z11Func_6534c0P21CAnimBlendAssociationPv");
-void standin_f53() { Missing("Func_6534c0(CAnimBlendAssociation*, void*)"); }
-void standin_f54() __asm__("__Z11Func_653fe0P21CAnimBlendAssociationPv");
-void standin_f54() { Missing("Func_653fe0(CAnimBlendAssociation*, void*)"); }
-void standin_f55() __asm__("__Z11Func_660030P21CAnimBlendAssociationPv");
-void standin_f55() { Missing("Func_660030(CAnimBlendAssociation*, void*)"); }
-void standin_f56() __asm__("__Z11Func_66b690P21CAnimBlendAssociationPv");
-void standin_f56() { Missing("Func_66b690(CAnimBlendAssociation*, void*)"); }
-void standin_f57() __asm__("__Z11Func_66c530P21CAnimBlendAssociationPv");
-void standin_f57() { Missing("Func_66c530(CAnimBlendAssociation*, void*)"); }
-void standin_f58() __asm__("__Z11Func_66c7e0P21CAnimBlendAssociationPv");
-void standin_f58() { Missing("Func_66c7e0(CAnimBlendAssociation*, void*)"); }
-void standin_f59() __asm__("__Z11Func_66d470P21CAnimBlendAssociationPv");
-void standin_f59() { Missing("Func_66d470(CAnimBlendAssociation*, void*)"); }
-void standin_f60() __asm__("__Z11Func_66def0P21CAnimBlendAssociationPv");
-void standin_f60() { Missing("Func_66def0(CAnimBlendAssociation*, void*)"); }
-void standin_f61() __asm__("__Z11Func_679620P21CAnimBlendAssociationPv");
-void standin_f61() { Missing("Func_679620(CAnimBlendAssociation*, void*)"); }
-void standin_f62() __asm__("__Z11Func_679770P21CAnimBlendAssociationPv");
-void standin_f62() { Missing("Func_679770(CAnimBlendAssociation*, void*)"); }
-void standin_f63() __asm__("__Z11Func_679c20P21CAnimBlendAssociationPv");
-void standin_f63() { Missing("Func_679c20(CAnimBlendAssociation*, void*)"); }
-void standin_f64() __asm__("__Z11Func_67fbd0P21CAnimBlendAssociationPv");
-void standin_f64() { Missing("Func_67fbd0(CAnimBlendAssociation*, void*)"); }
-void standin_f65() __asm__("__Z11Func_6a3770P21CAnimBlendAssociationPv");
-void standin_f65() { Missing("Func_6a3770(CAnimBlendAssociation*, void*)"); }
-void standin_f66() __asm__("__Z11Func_6a3de0P21CAnimBlendAssociationPv");
-void standin_f66() { Missing("Func_6a3de0(CAnimBlendAssociation*, void*)"); }
-void standin_f67() __asm__("__Z11Func_6a45d0P21CAnimBlendAssociationPv");
-void standin_f67() { Missing("Func_6a45d0(CAnimBlendAssociation*, void*)"); }
-void standin_f68() __asm__("__Z11Func_6a4720P21CAnimBlendAssociationPv");
-void standin_f68() { Missing("Func_6a4720(CAnimBlendAssociation*, void*)"); }
-void standin_f69() __asm__("__Z11Func_6a5740P21CAnimBlendAssociationPv");
-void standin_f69() { Missing("Func_6a5740(CAnimBlendAssociation*, void*)"); }
-void standin_f70() __asm__("__Z11Func_6b89c0P21CAnimBlendAssociationPv");
-void standin_f70() { Missing("Func_6b89c0(CAnimBlendAssociation*, void*)"); }
-void standin_f71() __asm__("__Z11Func_6bee00P21CAnimBlendAssociationPv");
-void standin_f71() { Missing("Func_6bee00(CAnimBlendAssociation*, void*)"); }
-void standin_f72() __asm__("__Z11Func_6bf930P21CAnimBlendAssociationPv");
-void standin_f72() { Missing("Func_6bf930(CAnimBlendAssociation*, void*)"); }
-void standin_f73() __asm__("__Z11Func_761be0P8RpAtomici");
-void standin_f73() { Missing("Func_761be0(RpAtomic*, int)"); }
-void standin_f74() __asm__("__Z11Func_762b10v");
-void standin_f74() { Missing("Func_762b10()"); }
-void standin_f75() __asm__("__Z11Func_762be0v");
-void standin_f75() { Missing("Func_762be0()"); }
-void standin_f76() __asm__("__Z29GetAnimHierarchyFromSkinClumpPv");
-void standin_f76() { Missing("GetAnimHierarchyFromSkinClump(void*)"); }
-void standin_f77() __asm__("__Z14GetFirstAtomicPv");
-void standin_f77() { Missing("GetFirstAtomic(void*)"); }
-void standin_f78() __asm__("__Z17GetInAnimFinishedP21CAnimBlendAssociationPv");
-void standin_f78() { Missing("GetInAnimFinished(CAnimBlendAssociation*, void*)"); }
-void standin_f79() __asm__("__Z15GetSurfaceEntryt");
-void standin_f79() { Missing("GetSurfaceEntry(unsigned short)"); }
-void standin_f80() __asm__("__Z20GetWeaponInfo_7771e0ic");
-void standin_f80() { Missing("GetWeaponInfo_7771e0(int, char)"); }
-void standin_f81() __asm__("__Z8LoadLineP7__sFILE");
-void standin_f81() { Missing("LoadLine(__sFILE*)"); }
-void standin_f82() __asm__("__Z7LoadTxdiPKc");
-void standin_f82() { Missing("LoadTxd(int, char const*)"); }
-void standin_f83() __asm__("__Z12MakeSpaceForj");
-void standin_f83() { Missing("MakeSpaceFor(unsigned int)"); }
-void standin_f84() __asm__("__Z26OpenLockedDoorAnimFinishedP21CAnimBlendAssociationPv");
-void standin_f84() { Missing("OpenLockedDoorAnimFinished(CAnimBlendAssociation*, void*)"); }
-void standin_f85() __asm__("__Z18PickUpAnimFinishedP21CAnimBlendAssociationPv");
-void standin_f85() { Missing("PickUpAnimFinished(CAnimBlendAssociation*, void*)"); }
-void standin_f86() __asm__("__Z13PopCurrentTxdv");
-void standin_f86() { Missing("PopCurrentTxd()"); }
-void standin_f87() __asm__("__Z14PushCurrentTxdv");
-void standin_f87() { Missing("PushCurrentTxd()"); }
-void standin_f88() __asm__("__Z13RemoveTxdSloti");
-void standin_f88() { Missing("RemoveTxdSlot(int)"); }
-void standin_f89() __asm__("__Z22RenderOneEntity_569290P7CEntity");
-void standin_f89() { Missing("RenderOneEntity_569290(CEntity*)"); }
-void standin_f90() __asm__("__Z15RwCameraDestroyP8RwCamera");
-void standin_f90() { Missing("RwCameraDestroy(RwCamera*)"); }
-void standin_f91() __asm__("__Z25RwCameraFrustumTestSpherePK8RwCameraPK8RwSphere");
-void standin_f91() { Missing("RwCameraFrustumTestSphere(RwCamera const*, RwSphere const*)"); }
-void standin_f92() __asm__("__Z27RwEngineGetCurrentVideoModev");
-void standin_f92() { Missing("RwEngineGetCurrentVideoMode()"); }
-void standin_f93() __asm__("__Z24RwEngineGetVideoModeInfoP11RwVideoModei");
-void standin_f93() { Missing("RwEngineGetVideoModeInfo(RwVideoMode*, int)"); }
-void standin_f94() __asm__("__Z6RwFreePv");
-void standin_f94() { Missing("RwFree(void*)"); }
-void standin_f95() __asm__("__Z13SetCurrentTxdi");
-void standin_f95() { Missing("SetCurrentTxd(int)"); }
-void standin_f96() __asm__("__Z10SetWorkDirPKc");
-void standin_f96() { Missing("SetWorkDir(char const*)"); }
-void standin_f97() __asm__("__Z19ShuffleAnimFinishedP21CAnimBlendAssociationPv");
-void standin_f97() { Missing("ShuffleAnimFinished(CAnimBlendAssociation*, void*)"); }
-void standin_f98() __asm__("__Z27SlowDragAnimFinished_66d250P21CAnimBlendAssociationPv");
-void standin_f98() { Missing("SlowDragAnimFinished_66d250(CAnimBlendAssociation*, void*)"); }
-void standin_f99() __asm__("__Z13TestSphereBoxP7CSphereP4CBox");
-void standin_f99() { Missing("TestSphereBox(CSphere*, CBox*)"); }
-void standin_f100() __asm__("__Z17ThrowAnimFinishCBP21CAnimBlendAssociationPv");
-void standin_f100() { Missing("ThrowAnimFinishCB(CAnimBlendAssociation*, void*)"); }
-void standin_f101() __asm__("__Z15TransformPointsP7CVectoriP7CMatrixS0_");
-void standin_f101() { Missing("TransformPoints(CVector*, int, CMatrix*, CVector*)"); }
-void standin_f102() __asm__("__Z15TransformSimpleP7CVectorPK16CSimpleTransformPKS_");
-void standin_f102() { Missing("TransformSimple(CVector*, CSimpleTransform const*, CVector const*)"); }
-void standin_f103() __asm__("__Z18UseGunAnimFinishCBP21CAnimBlendAssociationPv");
-void standin_f103() { Missing("UseGunAnimFinishCB(CAnimBlendAssociation*, void*)"); }
-alignas(16) char standin_d104[0x10000] __asm__("_RwMatrixDestroy");  // RwMatrixDestroy
-alignas(16) char standin_d105[0x10000] __asm__("_gCamMat");  // gCamMat
-alignas(16) char standin_d106[0x10000] __asm__("_gCamMatrix2");  // gCamMatrix2
-alignas(16) char standin_d107[0x10000] __asm__("_gCamera");  // gCamera
-alignas(16) char standin_d108[0x10000] __asm__("_gClockHours");  // gClockHours
-alignas(16) char standin_d109[0x10000] __asm__("_gClockMinutes");  // gClockMinutes
-alignas(16) char standin_d110[0x10000] __asm__("_gClockSeconds");  // gClockSeconds
-alignas(16) char standin_d111[0x10000] __asm__("_gCurrArea");  // gCurrArea
-alignas(16) char standin_d112[0x10000] __asm__("_gEvictBigScale");  // gEvictBigScale
-alignas(16) char standin_d113[0x10000] __asm__("_gFx");  // gFx
-alignas(16) char standin_d114[0x10000] __asm__("_gModelC");  // gModelC
-alignas(16) char standin_d115[0x10000] __asm__("_gModelInfos");  // gModelInfos
-alignas(16) char standin_d116[0x10000] __asm__("_gPlayerInfos");  // gPlayerInfos
-alignas(16) char standin_d117[0x10000] __asm__("_gScanCode");  // gScanCode
-alignas(16) char standin_d118[0x10000] __asm__("_gScreenH");  // gScreenH
-alignas(16) char standin_d119[0x10000] __asm__("_gScreenW");  // gScreenW
-alignas(16) char standin_d120[0x10000] __asm__("_gSectors");  // gSectors
-alignas(16) char standin_d121[0x10000] __asm__("_gSinTable_c40ef0");  // gSinTable_c40ef0
-alignas(16) char standin_d122[0x10000] __asm__("_gStreamRange");  // gStreamRange
-alignas(16) char standin_d123[0x10000] __asm__("_gSurfaceInfos");  // gSurfaceInfos
-alignas(16) char standin_d124[0x10000] __asm__("_gTimeMs");  // gTimeMs
-alignas(16) char standin_d125[0x10000] __asm__("_gWind");  // gWind
-alignas(16) char standin_d126[0x10000] __asm__("_g_9456e8");  // g_9456e8
-alignas(16) char standin_d127[0x10000] __asm__("_g_bfc538");  // g_bfc538
-alignas(16) char standin_d128[0x10000] __asm__("_g_bfc53c");  // g_bfc53c
-alignas(16) char standin_d129[0x10000] __asm__("_g_bfcdb8");  // g_bfcdb8
-alignas(16) char standin_d130[0x10000] __asm__("_g_c44d20");  // g_c44d20
-void standin_f131() __asm__("__Z33_rpAtomicResyncInterpolatedSphereP8RpAtomic");
-void standin_f131() { Missing("_rpAtomicResyncInterpolatedSphere(RpAtomic*)"); }
-void standin_f132() __asm__("__Z19operator_delete_arrPv");
-void standin_f132() { Missing("operator_delete_arr(void*)"); }
-void standin_f133() __asm__("__Z19operator_new_8535aej");
-void standin_f133() { Missing("operator_new_8535ae(unsigned int)"); }
+void standin_f32() __asm__("__Z20DefaultAnimCB_4db9e0P21CAnimBlendAssociationPv");
+void standin_f32() { Missing("DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*)"); }
+void standin_f33() __asm__("__Z9FileCloseP7__sFILE");
+void standin_f33() { Missing("FileClose(__sFILE*)"); }
+void standin_f34() __asm__("__Z8FileOpenPKcS0_");
+void standin_f34() { Missing("FileOpen(char const*, char const*)"); }
+void standin_f35() __asm__("__Z11FindTxdSlotPKc");
+void standin_f35() { Missing("FindTxdSlot(char const*)"); }
+void standin_f36() __asm__("__Z11Func_407e80v");
+void standin_f36() { Missing("Func_407e80()"); }
+void standin_f37() __asm__("__Z11Func_407e90v");
+void standin_f37() { Missing("Func_407e90()"); }
+void standin_f38() __asm__("__Z11Func_458160P21CAnimBlendAssociationPv");
+void standin_f38() { Missing("Func_458160(CAnimBlendAssociation*, void*)"); }
+void standin_f39() __asm__("__Z11Func_458260P21CAnimBlendAssociationPv");
+void standin_f39() { Missing("Func_458260(CAnimBlendAssociation*, void*)"); }
+void standin_f40() __asm__("__Z11Func_578d80v");
+void standin_f40() { Missing("Func_578d80()"); }
+void standin_f41() __asm__("__Z11Func_578da0v");
+void standin_f41() { Missing("Func_578da0()"); }
+void standin_f42() __asm__("__Z11Func_578dc0v");
+void standin_f42() { Missing("Func_578dc0()"); }
+void standin_f43() __asm__("__Z16Func_5f7610_nodeP17CPlantColEntEntry");
+void standin_f43() { Missing("Func_5f7610_node(CPlantColEntEntry*)"); }
+void standin_f44() __asm__("__Z11Func_5fba50P21CAnimBlendAssociationPv");
+void standin_f44() { Missing("Func_5fba50(CAnimBlendAssociation*, void*)"); }
+void standin_f45() __asm__("__Z11Func_639f60P21CAnimBlendAssociationPv");
+void standin_f45() { Missing("Func_639f60(CAnimBlendAssociation*, void*)"); }
+void standin_f46() __asm__("__Z11Func_63f930P21CAnimBlendAssociationPv");
+void standin_f46() { Missing("Func_63f930(CAnimBlendAssociation*, void*)"); }
+void standin_f47() __asm__("__Z11Func_63fb70P21CAnimBlendAssociationPv");
+void standin_f47() { Missing("Func_63fb70(CAnimBlendAssociation*, void*)"); }
+void standin_f48() __asm__("__Z11Func_6406c0P21CAnimBlendAssociationPv");
+void standin_f48() { Missing("Func_6406c0(CAnimBlendAssociation*, void*)"); }
+void standin_f49() __asm__("__Z11Func_651e20P21CAnimBlendAssociationPv");
+void standin_f49() { Missing("Func_651e20(CAnimBlendAssociation*, void*)"); }
+void standin_f50() __asm__("__Z11Func_6531f0P21CAnimBlendAssociationPv");
+void standin_f50() { Missing("Func_6531f0(CAnimBlendAssociation*, void*)"); }
+void standin_f51() __asm__("__Z11Func_6534c0P21CAnimBlendAssociationPv");
+void standin_f51() { Missing("Func_6534c0(CAnimBlendAssociation*, void*)"); }
+void standin_f52() __asm__("__Z11Func_653fe0P21CAnimBlendAssociationPv");
+void standin_f52() { Missing("Func_653fe0(CAnimBlendAssociation*, void*)"); }
+void standin_f53() __asm__("__Z11Func_660030P21CAnimBlendAssociationPv");
+void standin_f53() { Missing("Func_660030(CAnimBlendAssociation*, void*)"); }
+void standin_f54() __asm__("__Z11Func_66b690P21CAnimBlendAssociationPv");
+void standin_f54() { Missing("Func_66b690(CAnimBlendAssociation*, void*)"); }
+void standin_f55() __asm__("__Z11Func_66c530P21CAnimBlendAssociationPv");
+void standin_f55() { Missing("Func_66c530(CAnimBlendAssociation*, void*)"); }
+void standin_f56() __asm__("__Z11Func_66c7e0P21CAnimBlendAssociationPv");
+void standin_f56() { Missing("Func_66c7e0(CAnimBlendAssociation*, void*)"); }
+void standin_f57() __asm__("__Z11Func_66d470P21CAnimBlendAssociationPv");
+void standin_f57() { Missing("Func_66d470(CAnimBlendAssociation*, void*)"); }
+void standin_f58() __asm__("__Z11Func_66def0P21CAnimBlendAssociationPv");
+void standin_f58() { Missing("Func_66def0(CAnimBlendAssociation*, void*)"); }
+void standin_f59() __asm__("__Z11Func_679620P21CAnimBlendAssociationPv");
+void standin_f59() { Missing("Func_679620(CAnimBlendAssociation*, void*)"); }
+void standin_f60() __asm__("__Z11Func_679770P21CAnimBlendAssociationPv");
+void standin_f60() { Missing("Func_679770(CAnimBlendAssociation*, void*)"); }
+void standin_f61() __asm__("__Z11Func_679c20P21CAnimBlendAssociationPv");
+void standin_f61() { Missing("Func_679c20(CAnimBlendAssociation*, void*)"); }
+void standin_f62() __asm__("__Z11Func_67fbd0P21CAnimBlendAssociationPv");
+void standin_f62() { Missing("Func_67fbd0(CAnimBlendAssociation*, void*)"); }
+void standin_f63() __asm__("__Z11Func_6a3770P21CAnimBlendAssociationPv");
+void standin_f63() { Missing("Func_6a3770(CAnimBlendAssociation*, void*)"); }
+void standin_f64() __asm__("__Z11Func_6a3de0P21CAnimBlendAssociationPv");
+void standin_f64() { Missing("Func_6a3de0(CAnimBlendAssociation*, void*)"); }
+void standin_f65() __asm__("__Z11Func_6a45d0P21CAnimBlendAssociationPv");
+void standin_f65() { Missing("Func_6a45d0(CAnimBlendAssociation*, void*)"); }
+void standin_f66() __asm__("__Z11Func_6a4720P21CAnimBlendAssociationPv");
+void standin_f66() { Missing("Func_6a4720(CAnimBlendAssociation*, void*)"); }
+void standin_f67() __asm__("__Z11Func_6a5740P21CAnimBlendAssociationPv");
+void standin_f67() { Missing("Func_6a5740(CAnimBlendAssociation*, void*)"); }
+void standin_f68() __asm__("__Z11Func_6b89c0P21CAnimBlendAssociationPv");
+void standin_f68() { Missing("Func_6b89c0(CAnimBlendAssociation*, void*)"); }
+void standin_f69() __asm__("__Z11Func_6bee00P21CAnimBlendAssociationPv");
+void standin_f69() { Missing("Func_6bee00(CAnimBlendAssociation*, void*)"); }
+void standin_f70() __asm__("__Z11Func_6bf930P21CAnimBlendAssociationPv");
+void standin_f70() { Missing("Func_6bf930(CAnimBlendAssociation*, void*)"); }
+void standin_f71() __asm__("__Z11Func_761be0P8RpAtomici");
+void standin_f71() { Missing("Func_761be0(RpAtomic*, int)"); }
+void standin_f72() __asm__("__Z11Func_762b10v");
+void standin_f72() { Missing("Func_762b10()"); }
+void standin_f73() __asm__("__Z11Func_762be0v");
+void standin_f73() { Missing("Func_762be0()"); }
+void standin_f74() __asm__("__Z29GetAnimHierarchyFromSkinClumpPv");
+void standin_f74() { Missing("GetAnimHierarchyFromSkinClump(void*)"); }
+void standin_f75() __asm__("__Z14GetFirstAtomicPv");
+void standin_f75() { Missing("GetFirstAtomic(void*)"); }
+void standin_f76() __asm__("__Z17GetInAnimFinishedP21CAnimBlendAssociationPv");
+void standin_f76() { Missing("GetInAnimFinished(CAnimBlendAssociation*, void*)"); }
+void standin_f77() __asm__("__Z15GetSurfaceEntryt");
+void standin_f77() { Missing("GetSurfaceEntry(unsigned short)"); }
+void standin_f78() __asm__("__Z20GetWeaponInfo_7771e0ic");
+void standin_f78() { Missing("GetWeaponInfo_7771e0(int, char)"); }
+void standin_f79() __asm__("__Z8LoadLineP7__sFILE");
+void standin_f79() { Missing("LoadLine(__sFILE*)"); }
+void standin_f80() __asm__("__Z7LoadTxdiPKc");
+void standin_f80() { Missing("LoadTxd(int, char const*)"); }
+void standin_f81() __asm__("__Z12MakeSpaceForj");
+void standin_f81() { Missing("MakeSpaceFor(unsigned int)"); }
+void standin_f82() __asm__("__Z26OpenLockedDoorAnimFinishedP21CAnimBlendAssociationPv");
+void standin_f82() { Missing("OpenLockedDoorAnimFinished(CAnimBlendAssociation*, void*)"); }
+void standin_f83() __asm__("__Z18PickUpAnimFinishedP21CAnimBlendAssociationPv");
+void standin_f83() { Missing("PickUpAnimFinished(CAnimBlendAssociation*, void*)"); }
+void standin_f84() __asm__("__Z13PopCurrentTxdv");
+void standin_f84() { Missing("PopCurrentTxd()"); }
+void standin_f85() __asm__("__Z14PushCurrentTxdv");
+void standin_f85() { Missing("PushCurrentTxd()"); }
+void standin_f86() __asm__("__Z13RemoveTxdSloti");
+void standin_f86() { Missing("RemoveTxdSlot(int)"); }
+void standin_f87() __asm__("__Z22RenderOneEntity_569290P7CEntity");
+void standin_f87() { Missing("RenderOneEntity_569290(CEntity*)"); }
+void standin_f88() __asm__("__Z6RwFreePv");
+void standin_f88() { Missing("RwFree(void*)"); }
+void standin_f89() __asm__("__Z13SetCurrentTxdi");
+void standin_f89() { Missing("SetCurrentTxd(int)"); }
+void standin_f90() __asm__("__Z10SetWorkDirPKc");
+void standin_f90() { Missing("SetWorkDir(char const*)"); }
+void standin_f91() __asm__("__Z19ShuffleAnimFinishedP21CAnimBlendAssociationPv");
+void standin_f91() { Missing("ShuffleAnimFinished(CAnimBlendAssociation*, void*)"); }
+void standin_f92() __asm__("__Z27SlowDragAnimFinished_66d250P21CAnimBlendAssociationPv");
+void standin_f92() { Missing("SlowDragAnimFinished_66d250(CAnimBlendAssociation*, void*)"); }
+void standin_f93() __asm__("__Z13TestSphereBoxP7CSphereP4CBox");
+void standin_f93() { Missing("TestSphereBox(CSphere*, CBox*)"); }
+void standin_f94() __asm__("__Z17ThrowAnimFinishCBP21CAnimBlendAssociationPv");
+void standin_f94() { Missing("ThrowAnimFinishCB(CAnimBlendAssociation*, void*)"); }
+void standin_f95() __asm__("__Z15TransformPointsP7CVectoriP7CMatrixS0_");
+void standin_f95() { Missing("TransformPoints(CVector*, int, CMatrix*, CVector*)"); }
+void standin_f96() __asm__("__Z15TransformSimpleP7CVectorPK16CSimpleTransformPKS_");
+void standin_f96() { Missing("TransformSimple(CVector*, CSimpleTransform const*, CVector const*)"); }
+void standin_f97() __asm__("__Z18UseGunAnimFinishCBP21CAnimBlendAssociationPv");
+void standin_f97() { Missing("UseGunAnimFinishCB(CAnimBlendAssociation*, void*)"); }
+alignas(16) char standin_d98[0x10000] __asm__("_RwMatrixDestroy");  // RwMatrixDestroy
+alignas(16) char standin_d99[0x10000] __asm__("_gCamMat");  // gCamMat
+alignas(16) char standin_d100[0x10000] __asm__("_gCamMatrix2");  // gCamMatrix2
+alignas(16) char standin_d101[0x10000] __asm__("_gCamera");  // gCamera
+alignas(16) char standin_d102[0x10000] __asm__("_gClockHours");  // gClockHours
+alignas(16) char standin_d103[0x10000] __asm__("_gClockMinutes");  // gClockMinutes
+alignas(16) char standin_d104[0x10000] __asm__("_gClockSeconds");  // gClockSeconds
+alignas(16) char standin_d105[0x10000] __asm__("_gCurrArea");  // gCurrArea
+alignas(16) char standin_d106[0x10000] __asm__("_gEvictBigScale");  // gEvictBigScale
+alignas(16) char standin_d107[0x10000] __asm__("_gFx");  // gFx
+alignas(16) char standin_d108[0x10000] __asm__("_gModelC");  // gModelC
+alignas(16) char standin_d109[0x10000] __asm__("_gModelInfos");  // gModelInfos
+alignas(16) char standin_d110[0x10000] __asm__("_gPlayerInfos");  // gPlayerInfos
+alignas(16) char standin_d111[0x10000] __asm__("_gScanCode");  // gScanCode
+alignas(16) char standin_d112[0x10000] __asm__("_gScreenH");  // gScreenH
+alignas(16) char standin_d113[0x10000] __asm__("_gScreenW");  // gScreenW
+alignas(16) char standin_d114[0x10000] __asm__("_gSectors");  // gSectors
+alignas(16) char standin_d115[0x10000] __asm__("_gSinTable_c40ef0");  // gSinTable_c40ef0
+alignas(16) char standin_d116[0x10000] __asm__("_gStreamRange");  // gStreamRange
+alignas(16) char standin_d117[0x10000] __asm__("_gSurfaceInfos");  // gSurfaceInfos
+alignas(16) char standin_d118[0x10000] __asm__("_gTimeMs");  // gTimeMs
+alignas(16) char standin_d119[0x10000] __asm__("_gWind");  // gWind
+alignas(16) char standin_d120[0x10000] __asm__("_g_9456e8");  // g_9456e8
+alignas(16) char standin_d121[0x10000] __asm__("_g_bfc538");  // g_bfc538
+alignas(16) char standin_d122[0x10000] __asm__("_g_bfc53c");  // g_bfc53c
+alignas(16) char standin_d123[0x10000] __asm__("_g_bfcdb8");  // g_bfcdb8
+alignas(16) char standin_d124[0x10000] __asm__("_g_c44d20");  // g_c44d20
+void standin_f125() __asm__("__Z19operator_delete_arrPv");
+void standin_f125() { Missing("operator_delete_arr(void*)"); }
 }
