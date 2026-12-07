@@ -22,8 +22,8 @@
 
 // what the game's units define and this test stands in for
 RwGlobals* gRwEngineInstance;                                // src/unit_7296c0.cpp
-void* RwMalloc(size_t size, int) { return malloc(size); }   // src/MemoryMgr.cpp
-void* RwMallocAlign(int size, int, int) { return malloc(size); }
+void* RwMalloc(size_t size, RwUInt32) { return malloc(size); }   // src/MemoryMgr.cpp
+void* RwMallocAlign(RwUInt32 size, RwUInt32, RwUInt32) { return malloc(size); }
 // src/unit_7296c0.cpp (0x72f340): the static initialisers of the linked pipeline unit call it
 CRGBA::CRGBA(unsigned char r_, unsigned char g_, unsigned char b_, unsigned char a_) {
     r = r_;
