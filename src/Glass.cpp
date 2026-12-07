@@ -35,7 +35,7 @@
 #include "Sector.h"
 #include "Camera.h"
 #include "DataGlobalsC.h"
-void* gTex_cdb308; // 0xcdb308
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 
 // Unit 0x738350-0x73b280 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): lights.
 extern char gPointLights_cd21e0[45][0x70]; // 0xcd21e0 (45 records: loop bound in InitLights; end 0xcd3590) keep extern: record 44 (0xcd3520..0xcd3590) holds gLastGlassHit_cd3528 and gGridRefNames_cd3530, so the definitions would overlap
@@ -902,7 +902,7 @@ void Func_738840() {
         return;
     RwRenderStateSet(10, 2);
     RwRenderStateSet(0xb, 2);
-    RwRenderStateSet(1, *(int*)gTex);
+    RwRenderStateSet(1, *(int*)gShadowTextures_cdb2f0[5]);
     if (RwIm3DTransform(gTempVerts, gNumVerts_cd20c0, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumIndices_cd20c4);
         RwIm3DEnd();
@@ -941,7 +941,7 @@ int gNumIndices_cd20b4; // 0xcd20b4
 void Func_738970() {
     if (gNumVerts_cd20b0 == 0x600)
         return;
-    RwRenderStateSet(1, *(int*)gTex_cdb308);
+    RwRenderStateSet(1, *(int*)gShadowTextures_cdb2f0[6]);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
     if (RwIm3DTransform(gTempVerts_cfcaa8, gNumVerts_cd20b0 - 0x600, 0, 1)) {
@@ -969,8 +969,6 @@ CFallingGlassPane::CFallingGlassPane() {
 CFallingGlassPane gGlassPanes[45]; // 0xcd2178
 
 extern unsigned short gSkyBot[3]; // 0xc0f6ca (rgb; gSkyG, gSkyB follow it)
-extern unsigned short gSkyG;   // 0xc0f6cc
-extern unsigned short gSkyB;   // 0xc0f6ce
 // renders the 45 records at 0xcd2178 that are on (+0x6d), with fog in the sky colour, then the
 // three batches
 // 0x73a930
@@ -984,7 +982,7 @@ void Func_73a930() {
     RwRenderStateSet(8, 0);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(0xf, (((unsigned)gSkyBot[0] | 0xffffff00) << 8 | gSkyG) << 8 | gSkyB);
+    RwRenderStateSet(0xf, (((unsigned)gSkyBot[0] | 0xffffff00) << 8 | gSkyBot[1]) << 8 | gSkyBot[2]);
     RwRenderStateSet(10, 2);
     RwRenderStateSet(0xb, 2);
     RwRenderStateSet(0xc, 1);

@@ -22,6 +22,7 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "FrameSearch.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 char g_916448 = -2; // 0x916448
 char g_916449 = -2; // 0x916449
 extern short gNewWeather; // 0xd0d06c (weather)
@@ -321,8 +322,6 @@ void CVehicleModelInfo::GetWheelPosn(int i, CVector* out, bool local) {
     out->z = frame->modelling.pos.z;
 }
 
-char gNoRandomColours_9e0c79; // 0x9e0c79
-char gAllBlack; // 0x9e0c78 (all colours 0x7e)
 int Func_4d22d0(unsigned rule, unsigned extras);          // 0x4d22d0
 int Func_4d2170(unsigned rules, int numExtras, int* out); // 0x4d2170
 int RandomRange(int lo, int hi);                          // 0x407320 random int
@@ -563,14 +562,14 @@ void CVehicleModelInfo::SetColours(unsigned char a, unsigned char b, unsigned ch
 // +0x2c8), stepping by inc; skips the player's vehicle colours when there is a choice
 // 0x4d2800
 void CVehicleModelInfo::ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int inc) {
-    if (!m_nNumColorVariations || gNoRandomColours_9e0c79) {
+    if (!m_nNumColorVariations || gCheatActive[33]) {
         *c1 = 0;
         *c2 = 0;
         *c3 = 0;
         *c4 = 0;
         return;
     }
-    if (gAllBlack) {
+    if (gCheatActive[32]) {
         *c1 = '~';
         *c2 = '~';
         *c3 = '~';

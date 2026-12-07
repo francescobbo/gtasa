@@ -23,7 +23,6 @@
 #include "DataGlobalsC.h"
 #include "Pools.h"
 #include "KeyboardState.h"
-char gPedHatePlayer; // 0x9e0c67
 unsigned char g_9e0c81; // 0x9e0c81
 unsigned char g_9e0c86; // 0x9e0c86
 unsigned char g_9e0c87; // 0x9e0c87
@@ -1061,8 +1060,8 @@ void Func_43c0a0() {
 
 // 0x43c1f0
 void BulkCall_43c1f0() {
-    gPedHatePlayer = (gPedHatePlayer == 0);
-    if (gPedHatePlayer) {
+    gCheatActive[15] = (gCheatActive[15] == 0);
+    if (gCheatActive[15]) {
         ObjectPool<CPed>* pool = gPedPool;
         int idx = pool->size;
         if (idx != 0) {

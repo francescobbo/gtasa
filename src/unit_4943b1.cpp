@@ -43,6 +43,8 @@
 #include "Scripted2dEffects.h"
 #include "UnidentifiedObjects.h"
 #include "PedAttractorManager.h"
+extern char g_abbe21[6]; // 0xabbe21
+extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 char gPedGroups_c96788[8][0x2d4]; // 0xc96788
 CPointRoute gRoute_ca64a0_s0; // 0xca64a0
 char gSequenceInUse[0x40]; // 0xca50c0
@@ -55,7 +57,6 @@ float FindGroundZFor2DCoord(float x, float y);              // 0x5829f0
 float Func_56f8c0();                                        // 0x56f8c0
 extern const int gStandStillTime;                    // 0x8b89c4
 extern const int gGoToTime_8bae04 = 20000;                  // 0x8bae04
-extern char g_abbe24;                                       // 0xabbe24
 void WorldRemove(class CEntity* e);                                  // 0x57c480
 void WorldAdd(class CEntity* e);                                     // 0x57c410
 void IncrementStat_572cd0(unsigned short stat, float v);    // 0x572cd0
@@ -557,7 +558,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         }
         case 0x57e: // flag 0xabbe24 = param != 0
             CollectParameters(1);
-            g_abbe24 = gScriptParams[0].iParam != 0;
+            g_abbe21[3] = gScriptParams[0].iParam != 0;
             return 0;
         case 0x581: // flag 0xc35528 = param == 0
             CollectParameters(1);
@@ -1205,7 +1206,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 CEvent* e = ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
                 int slot = GetScriptedTaskSlot();
                 ms_scriptedTasks[slot].SetEvent((CEntity*)ped, command, e);
-                gPopulationCounts[0]++;
+                (gPedTypeCounts_c9bf78 + 1)[0]++;
                 gScriptParams[0].iParam = gPedPool->GetRef(ped);
                 if (missionCleanup)
                     MissionCleanUp.Add(gScriptParams[0].iParam, 2);

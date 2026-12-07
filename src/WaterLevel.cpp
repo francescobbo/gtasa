@@ -1933,7 +1933,6 @@ void RenderWaterTriangle_727c30(int x0, int y0, CRenPar a, int x1, int y1, CRenP
                                 CRenPar c); // 0x727c30
 int gTexAddress_94bea0 = 1; // 0x94bea0
 float gWaterSpeed_94be9c = 0.04f; // 0x94be9c
-float gWaterFlowY_cbef24; // 0xcbef24
 float gWaterUV_94bd8c[4] = {0.5f, 0.5f, 0.5f, 0.5f}; // 0x94bd8c two layers' u, v scroll (wrapped to 0..1)
 extern float gWaterWobble;                      // 0xd0d038
 extern float gWaterU1;                          // 0xcbd818
@@ -2025,7 +2024,7 @@ void RenderWater() {
     float ts = gTimeStep * gWaterSpeed_94be9c;
     float a = gWaterBlend_cbef20[0] * ts;
     gWaterUV_94bd8c[0] = (float)(gWaterUV_94bd8c[0] + a * 0.08);
-    float b = gWaterFlowY_cbef24 * ts;
+    float b = gWaterBlend_cbef20[1] * ts;
     gWaterUV_94bd8c[1] = (float)(0.08 * b + gWaterUV_94bd8c[1]);
     if (1.0f < gWaterUV_94bd8c[0])
         gWaterUV_94bd8c[0] = gWaterUV_94bd8c[0] - 1.0f;

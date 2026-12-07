@@ -42,8 +42,8 @@
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "World.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
-char g_9e0c9b; // 0x9e0c9b (a cheat: weapons 0, 1, 0x2e do the ped's whole health)
 float g_c97e7c; // 0xc97e7c (a facing threshold)
 double g_9158ac = 4.890937649986092e-31; // 0x9158ac
 float LimitAngle(float);                                                                // 0x54ca40
@@ -2066,7 +2066,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
             break;
     }
 switch_13:
-    if (g_9e0c9b != 0) {
+    if (gCheatActive[67] != 0) {
         t = ev->m_weaponType;
         if (t == 0 || t == 1 || t == 0x2e)
             local_8 = (float)(local_8 * 20.0);
@@ -3040,7 +3040,6 @@ CEventVehicleCollision::CEventVehicleCollision(short piece, float impulse, CEnti
 extern float g_9158a8;             // 0x9158a8
 int Func_61e110(CPed* a, CPed* b); // 0x61e110 either respects / likes the other
 bool Func_54d7e0();                // 0x54d7e0 (the flag at 0xbffed8)
-char g_9e0c95; // 0x9e0c95 (a cheat: the player takes no damage from most weapons)
 
 // 0x4b4c30
 void CDamageCalc::Func_4b4c30(CPed* ped, CDamageResponse* resp) {
@@ -3188,11 +3187,11 @@ bool CDamageCalc::Func_4b5030(CPed* ped) {
 
 // 0x4bada0
 void CDamageCalc::Func_4bada0(CPed* ped, CDamageResponse* resp, bool speech) {
-    if (ped->IsPlayer() && g_9e0c95 && field_c < 0x2f)
+    if (ped->IsPlayer() && gCheatActive[61] && field_c < 0x2f)
         return;
     float oldHealth = ped->m_fHealth;
     resp->field_9 = Func_4b4e20(ped, resp);
-    if (g_9e0c9b && (field_c == 0 || field_c == 1 || field_c == 0x2e))
+    if (gCheatActive[67] && (field_c == 0 || field_c == 1 || field_c == 0x2e))
         field_4 = ped->m_fHealth;
     if (resp->field_9)
         goto killed;

@@ -64,6 +64,8 @@
 #include "Pools.h"
 #include "Common.h"
 #include "CarCounts.h"                                                                                                                    // 0x9e0bd4
+int gPedTypeCounts_c9bf78[21]; // 0xc9bf78 live peds per category (indexed by ped type)
+extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned char gPedGroupChances[8640]; // 0xc98fe8
 extern float gDraft_8a1d40; // 0x8a1d40 kept as a named constant: a literal changes the code here
 extern float gDraft_8aea58; // 0x8aea58 kept as a named constant: a literal changes the code here
@@ -92,9 +94,6 @@ extern float g_c9bce8; // 0xc9bce8
 char g_c9d00b; // 0xc9d00b
 char g_c9d00c; // 0xc9d00c
 char g_c9d00d; // 0xc9d00d
-int g_c9bfc0; // 0xc9bfc0
-int g_c9bfc4; // 0xc9bfc4
-int g_c9bfc8; // 0xc9bfc8
 float g_c98fa0; // 0xc98fa0
 float g_c98fa4; // 0xc98fa4
 float g_c98fa8; // 0xc98fa8
@@ -152,12 +151,10 @@ extern short gGroupCounts[60];                 // 0xc9c018
 int gGroupCursor[18]; // 0x95c7a0 next model per group kind
 // a gang ped type (7..16) for the zone: the gang furthest below its share of the zone's gang
 // densities (zone bytes 0..9), 0 when the zone has none; random with the gangs cheat
-extern char g_9e0c83;                   // 0x9e0c83
-int gGangCounts_c9bf94_62d1[10]; // 0xc9bf94 live gang peds per gang
 extern float g_c98fb8;                  // 0xc98fb8 the gang quota
 // 0x62d160
 int Func_62d160() {
-    if (g_9e0c83) {
+    if (gCheatActive[43]) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         return 7 - (int)(r * -8.0);
     }
@@ -173,7 +170,7 @@ int Func_62d160() {
     float best = 0.0f;
     int g = 0;
     for (int i = 0; i < 10; i++) {
-        float v = (float)(d[i] / sum - (float)gGangCounts_c9bf94_62d1[i] / g_c98fb8);
+        float v = (float)(d[i] / sum - (float)(gPedTypeCounts_c9bf78 + 7)[i] / g_c98fb8);
         if (i == 0) {
             if (0.0f < v)
                 best = v;
@@ -186,7 +183,6 @@ int Func_62d160() {
 }
 
 // ---- 0x62d4d0: which kind of ped to add next (the furthest below its quota)
-int gPopCounts_c9bf90_62d4[11]; // 0xc9bf90 dealers, then the gangs 0xc9bf94..0xc9bfb8
 int g_945e10 = 52; // 0x945e10 the dealer model group
 int Func_62d160();                                                                                                             // 0x62d160 a gang ped type (0: none)
 __declspec(noinline) int Func_62e920();                                                                                        // 0x62e920 a cop model (always 0)
@@ -210,23 +206,23 @@ bool Func_62d4d0(int* type, int* model, bool noGangs, bool noCops) {
             return true;
         }
     }
-    float dealers = g_c9bce8 - gPopCounts_c9bf90_62d4[0];
-    float gangCount = (float)(gPopCounts_c9bf90_62d4[1] + 0.0);
+    float dealers = g_c9bce8 - (gPedTypeCounts_c9bf78 + 6)[0];
+    float gangCount = (float)((gPedTypeCounts_c9bf78 + 6)[1] + 0.0);
     for (int i = 2; i <= 10; i++)
-        gangCount = gangCount + gPopCounts_c9bf90_62d4[i];
+        gangCount = gangCount + (gPedTypeCounts_c9bf78 + 6)[i];
     float gangs = g_c98fb8 - gangCount;
     if (g_c9d00b)
         gangs = 50.0f;
     if (g_c9d00a || noGangs)
         gangs = -10.0f;
-    float cops = g_c98fb4 - g_c9bfc0;
+    float cops = g_c98fb4 - gPedTypeCounts_c9bf78[18];
     if (GangWarFightingGoingOn() & 0xff)
         cops = -10.0f;
     if (g_c9d00c || noCops)
         cops = -10.0f;
     if (gCurrentZoneInfo && (gCurrentZoneInfo->m_popFlags & 0x80))
         cops = -10.0f;
-    float civs = g_c98fb0 - (g_c9bfc4 + g_c9bfc8);
+    float civs = g_c98fb0 - (gPedTypeCounts_c9bf78[19] + gPedTypeCounts_c9bf78[20]);
     civs = Scaled_62d4(civs);
     cops = Scaled_62d4(cops);
     dealers = Scaled_62d4(dealers);
@@ -583,7 +579,7 @@ void InitPopulation() {
     g_945cb0 = 1.0f;
     for (int i = 0; i < 20; i++)
         if (i != 5) // 0xc9bf90 is not one of them
-            gPopulationCounts[i] = 0;
+            (gPedTypeCounts_c9bf78 + 1)[i] = 0;
     g_c9bd1f = 5;
     g_c9bd1e_62e = 0;
     g_945cb4 = -1;
@@ -598,7 +594,6 @@ void InitPopulation() {
     LoadCarGroups();
 }
 
-int gPedTypeCounts_c9bf78[21]; // 0xc9bf78 live peds per category (indexed by ped type)
 // 0x62e920
 int Func_62e920() { return 0; }
 
@@ -2040,7 +2035,6 @@ bool DontCreateCivilians();                                                     
 bool Func_7608b0();                                                                                                                         // 0x7608b0
 extern CSurfaceInfos gSurfaceInfos;                                                                                                     // 0xc0c750
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);                                                                                    // 0x7771e0
-char g_9e0ca2; // 0x9e0ca2
 /* gCarCounts[1] */                                                                                                                    // 0x9e0bd8
 /* gCarCounts[2] */                                                                                                                    // 0x9e0bdc
 /* gCarCounts[3] */                                                                                                                    // 0x9e0be0
@@ -2048,7 +2042,6 @@ char g_9e0ca2; // 0x9e0ca2
 /* gCarCounts[6] */                                                                                                                    // 0x9e0bec
 extern float g_9141a4;                                                                                                                      // 0x9141a4
 extern int g_9141a8;                                                                                                                        // 0x9141a8
-int g_c9bf80_632; // 0xc9bf80 peds in the world
 char g_95def4; // 0x95def4
 char g_95df08; // 0x95df08
 char g_95df1c; // 0x95df1c
@@ -2092,14 +2085,14 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
     *(short*)&nodeB = -1;
     CPed* leader = 0;
     bool underBudget = false;
-    if (DontCreateCivilians() || g_9e0ca2)
+    if (DontCreateCivilians() || gCheatActive[74])
         return false;
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     CPed* pp = (CPed*)rec->m_ped;
     CWanted* wanted = pp->m_playerData ? pp->m_playerData->m_pWanted : 0;
     if (wanted->m_WantedLevel > 2) {
         CWanted* w = ((CPed*)rec->m_ped)->m_playerData ? ((CPed*)rec->m_ped)->m_playerData->m_pWanted : 0;
-        if (g_c9bfc0 < w->m_MaxCopsInPursuit && !GangWarFightingGoingOn() && !(((CPed*)rec->m_ped)->m_nPedFlags & 0x100)) {
+        if (gPedTypeCounts_c9bf78[18] < w->m_MaxCopsInPursuit && !GangWarFightingGoingOn() && !(((CPed*)rec->m_ped)->m_nPedFlags & 0x100)) {
             CWanted* w2 = ((CPed*)rec->m_ped)->m_playerData ? ((CPed*)rec->m_ped)->m_playerData->m_pWanted : 0;
             bool go = false;
             if (gCarCounts[1] >= w2->field_1a)
@@ -2115,7 +2108,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             }
         }
     }
-    if (IsPlayerInSpecialArea() && g_945cb0 > (double)0.1f && g_c9bfc0 < 1)
+    if (IsPlayerInSpecialArea() && g_945cb0 > (double)0.1f && gPedTypeCounts_c9bf78[18] < 1)
         force = true;
     float budget = (float)g_945cb8;
     CDarkel::FrenzyOnGoing();
@@ -2125,7 +2118,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         budget = (float)g_945cbc;
     float mult = Func_7608b0() ? 0.6f : 1.0f;
     budget = mult * g_945cb0 * budget;
-    float cur = (float)g_c9bf80_632;
+    float cur = (float)gPedTypeCounts_c9bf78[2];
     if (budget > cur)
         underBudget = true;
     int type, model, count;
@@ -2815,7 +2808,7 @@ void Func_6345c0(char generate) {
             Func_633af0();
         return;
     }
-    int* n = gPopulationCounts;
+    int* n = (gPedTypeCounts_c9bf78 + 1);
     n[3] = n[18] + n[19];
     n[2] = n[6] + n[7] + n[8] + n[9] + n[10] + n[11] + n[12] + n[13] + n[14] + n[15];
     n[1] = n[16] + n[17] + n[2] + n[3];
@@ -2972,8 +2965,6 @@ bool Func_62ee20(int param_1) {
 extern int g_945cb8;      // 0x945cb8 (int)
 extern float g_945cb0;    // 0x945cb0
 extern int g_945cbc;      // 0x945cbc
-extern int g_c9bfc4;      // 0xc9bfc4
-extern int g_c9bfc8;      // 0xc9bfc8
        void WorldRemove(CEntity* e); // 0x57c480
 
 // 0x62fcf0
@@ -2985,7 +2976,7 @@ int Func_62fcf0() {
     float s = Func_7608b0() ? 0.6f : 1.0f;
     int b = (int)(g_945cb0 * s * (float)a);
     if (gCurrArea != 0) b = g_945cbc;
-    return ((b - g_c9bfc4) - g_c9bfc8) + 2;
+    return ((b - gPedTypeCounts_c9bf78[19]) - gPedTypeCounts_c9bf78[20]) + 2;
 }
 
 // 0x62fd70

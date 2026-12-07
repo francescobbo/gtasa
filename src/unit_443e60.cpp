@@ -48,6 +48,7 @@
 #include "DataGlobalsC.h"
 #include "RwCamera.h"
 #include "Pools.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned short gModel_93fe48 = 65535; // 0x93fe48
 unsigned short gModel_93fe50 = 65535; // 0x93fe50
 unsigned char g_9e2307; // 0x9e2307
@@ -135,7 +136,6 @@ bool IsSkipWaitingForScriptToFadeIn() {
     return false;
 }
 
-char g_9e0c9d_4449; // 0x9e0c9d
 extern char g_bffc14;                                                                                // 0xbffc14
 bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
 // the 2D point is inside the polygon (n vertices of 3 floats): odd number of crossings of a ray along x
@@ -257,7 +257,7 @@ bool IsPlayerInSpecialArea() {
     CVector t;
     if (FindPlayerCoors_560ce0(&t, -1)->z > 950.0 || gCurrArea)
         return false;
-    if (g_9e0c9d_4449)
+    if (gCheatActive[69])
         return true;
     if (!g_bffc14)
         return false;

@@ -53,6 +53,8 @@
 #include "KeptCars.h"
 #include "Wanted.h"
 #include "VehicleRecording.h"
+extern int gCarCounts[9]; // 0x9e0bd4
+extern char gCheatActive[0x5c]; // 0x9e0c58
 int gLastCopCar_9e0bf8; // 0x9e0bf8
 extern double g_8a2270; // 0x8a2270 kept as a named constant: a literal changes the code here
 int g_c98fd4; // 0xc98fd4
@@ -920,8 +922,6 @@ extern CCarPathLink* gCarPathLinks[72]; // 0x9e73b4 (+0x924): 0xe-byte car path 
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern float g_9141a4;                   // 0x9141a4
 int g_9141a8 = 12; // 0x9141a8
-int gNumAmbulances; // 0x9e0be8
-int gNumFiretrucks; // 0x9e0bec
 void gta_missing_at(unsigned addr, const char* what);
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
 extern char gFlag_9141ac;                                      // 0x9141ac
@@ -945,10 +945,10 @@ void Func_431910() {
     CWanted* wanted = wantedPtr ? wantedPtr->m_pWanted : 0;
     if (wanted->m_WantedLevel > 3 || gCurrArea != 0 || g_c3099c == 0)
         return;
-    if (gNumFiretrucks + gNumAmbulances + gCarCounts[3] + gCarCounts[2] + gCarCounts[1] + gCarCounts[0] > g_9141a8)
+    if (gCarCounts[6] + gCarCounts[5] + gCarCounts[3] + gCarCounts[2] + gCarCounts[1] + gCarCounts[0] > g_9141a8)
         return;
 
-    if (gNumAmbulances == 0) {
+    if (gCarCounts[5] == 0) {
         if (CAccidentManager::GetInstance()->GetNumberOfFreeAccidents() < 2) {
             StreamCopModels_40a780(0);
         } else {
@@ -966,7 +966,7 @@ void Func_431910() {
         }
     }
 
-    if (gNumFiretrucks == 0) {
+    if (gCarCounts[6] == 0) {
         if ((unsigned short)gFireManager.CountActiveUnmarkedFires() < 3) {
             StreamCopModels2_40ac30(0);
         } else {
@@ -1056,7 +1056,6 @@ extern float g_bfcdd4;                                // 0xbfcdd4
 extern float gCamFrontX; // 0xbfc524
 extern float gCamFrontY_bfc528; // 0xbfc528
 extern float g_bfc53c;                                // 0xbfc53c
-char g_9e0c77_431; // 0x9e0c77
 char g_9e0c02; // 0x9e0c02
 CVector* FindPlayerCoors_560f20(int player);     // 0x560f20
 CVector* FindPlayerSpeed(int player);                 // 0x560d60
@@ -1116,7 +1115,7 @@ void GenerateOneRandomCar_431fb0() {
     CVector pc = *FindPlayerCoors_560f20(gPlayerIndex);
     CVector ps = *FindPlayerSpeed(-1);
     float density = g_9141a4;
-    int total = gNumFiretrucks + gNumAmbulances + gCarCounts[2] + gCarCounts[1] + gCarCounts[0];
+    int total = gCarCounts[6] + gCarCounts[5] + gCarCounts[2] + gCarCounts[1] + gCarCounts[0];
     if (Func_7608a0())
         density = (float)(density * 0.6000000238418579);
     float ftotal = (float)total;
@@ -1320,7 +1319,7 @@ void GenerateOneRandomCar_431fb0() {
         chance = vt == 2 ? 0x32 : vt == 4 ? 10
                                           : 200;
     }
-    if (!boat && type != 0xd && !gangZone && (RandomRange(0, chance) == 0 || g_9e0c77_431)) {
+    if (!boat && type != 0xd && !gangZone && (RandomRange(0, chance) == 0 || gCheatActive[31])) {
         startMoving = 1;
         t = 1.0f;
     }
@@ -1615,7 +1614,7 @@ void GenerateOneRandomCar_431fb0() {
         st = (st & 7) | 0x18;
         v->m_autoPilot.m_nCarDrivingStyle = 6;
     }
-    if (!boat && type != 0xd && !((CPed*)FindPlayerPed(-1))->GetWantedLevel() && (g_9e0c77_431 || !(0.0f < g_9e0bfc)) && !gangZone && Draft_42e0f0(v, type, nodeA.Raw())) {
+    if (!boat && type != 0xd && !((CPed*)FindPlayerPed(-1))->GetWantedLevel() && (gCheatActive[31] || !(0.0f < g_9e0bfc)) && !gangZone && Draft_42e0f0(v, type, nodeA.Raw())) {
         if (IsPlayerInSpecialArea())
             g_9e0bfc = RandomFloat(240.0f, 480.0f);
         else
@@ -1640,7 +1639,7 @@ void GenerateOneRandomCar_431fb0() {
             v->m_moveSpeed[0] = (float)(s.x * 0.019999999552965164);
             v->m_moveSpeed[1] = (float)(s.y * 0.019999999552965164);
             v->m_moveSpeed[2] = (float)(0.019999999552965164 * s.z);
-            if ((IsPlayerInSpecialArea() || g_9e0c77_431) && (v->m_driver))
+            if ((IsPlayerInSpecialArea() || gCheatActive[31]) && (v->m_driver))
                 v->m_driver->field_478 |= 0x800;
             v->m_vehicleLowerFlagBytes[2] |= 8;
         }
@@ -3049,8 +3048,6 @@ extern float gTimeStep;                 // 0xc0fd50
 extern unsigned char gPlayerIndex;    // 0xc100bc
 extern short gWeatherRegion;              // 0xd0d064
 unsigned int gForbiddenNode = 65535; // 0x914840
-extern int gNumAmbulances;              // 0x9e0be8
-extern int gNumFiretrucks;              // 0x9e0bec
 extern float g_c98fa8;                         // 0xc98fa8
 extern void* gVtbl_CTaskComplexLeaveAnyCar;    // 0x8b6c00 keep extern: vtable of CTaskComplexLeaveAnyCar (a real constructor is needed, not this wave)
 
@@ -4147,13 +4144,13 @@ CAutomobile* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
         switch (modelIndex) {
             case 0x197:
                 veh->m_vehicleFlagBytes[0] |= 4;
-                gNumFiretrucks++;
+                gCarCounts[6]++;
                 Func_41d4b0_41b(veh);
                 veh->m_vehicleLowerFlagBytes[1] |= 0x80;
                 return veh;
             case 0x1a0:
                 veh->m_vehicleFlagBytes[0] |= 2;
-                gNumAmbulances++;
+                gCarCounts[5]++;
                 Func_41d350_41b(veh);
                 veh->m_vehicleLowerFlagBytes[1] |= 0x80;
                 return veh;

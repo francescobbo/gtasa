@@ -39,7 +39,10 @@
 #include "Pools.h"
 #include "PlayerInfo.h"
 #include "Wanted.h"
-char gNoJoinA_9e0ca4; // 0x9e0ca4
+extern unsigned char gGangColR[12]; // 0x944164
+extern unsigned char gGangColG[12]; // 0x944170
+extern unsigned char gGangColB[12]; // 0x94417c
+extern char gCheatActive[0x5c]; // 0x9e0c58
 short g_bfcc78; // 0xbfcc78
 
 // Unit 0x627771-0x62d160 (no RTTI): player ped move anims and player setup. objmap puts 0x624f50-0x62d160
@@ -52,7 +55,6 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                                                                                         // 0x4e07c0
 void UpdateRunningStats_627();                                                                                                                             // 0x5732c0
 CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta);                                                                                   // 0x4de870
-char g_9e0c9f_627; // 0x9e0c9f
 extern float gTimeScale;                                                                                                                                   // 0xc0fd58
 float g_945c58_627 = 1.0f; // 0x945c58 (1.0f; the pad turn anim speed is scaled by it)
 void* Func_5fba50(void* assoc, void* ped);                                                                                                                 // 0x5fba50 anim finish callback (ResetTurnSpeed, returns the ped)
@@ -274,7 +276,7 @@ void CPlayerPed::Func_627780() {
 tail:
     if (pd->m_nPlayerFlags & 2) {
         float v;
-        if (pd->m_nAdrenalineEndTime < gTimeMs && !g_9e0c9f_627) {
+        if (pd->m_nAdrenalineEndTime < gTimeMs && !gCheatActive[71]) {
             gTimeScale = 1.0f;
             pd->m_nPlayerFlags &= ~2u;
             v = 1.0f;
@@ -1210,9 +1212,6 @@ CPed* CPed::Func_629540() {
 
 // draft: the player takes over a ped's group (the CODEPLR branch) or, when the ped is not one
 // to take over, plays the short event branch. Callee roles are inferred from their use only.
-unsigned char gCodeplrR_944165 = 70; // 0x944165
-unsigned char gCodeplrG_944171 = 200; // 0x944171
-unsigned char gCodeplrB_94417d; // 0x94417d
 void SetCJMood(int, int, int, int, int);             // 0x4eed60
 int Func_5701b0();                                     // 0x5701b0
 float Func_56f540(unsigned short a0);                           // 0x56f540
@@ -1232,7 +1231,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     }
     if (ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(1000) != 0)
         return;
-    if (ped->m_pedType != 8 && gNoJoinA_9e0ca4 == 0 && gNoJoinB == 0 && gNoJoinC == 0)
+    if (ped->m_pedType != 8 && gCheatActive[76] == 0 && gNoJoinB == 0 && gNoJoinC == 0)
         return;
     if (gPedGroups[this->m_playerData->m_nPlayerGroup].membership.IsMember(ped))
         return;
@@ -1244,7 +1243,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
         n = cap;
     if (Func_56f540(0xb5) == 1.0f || Func_56f540(0xb5) == 2.0f)
         n = 0;
-    if ((gNoJoinA_9e0ca4 == 0 && gNoJoinB == 0 && gNoJoinC == 0) ||
+    if ((gCheatActive[76] == 0 && gNoJoinB == 0 && gNoJoinC == 0) ||
         gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() > 6) {
         if (gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() >= n ||
             gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() >= n) {
@@ -1269,7 +1268,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     IncrementStat_572cd0(0xee, 1.0f);
     DisplayStatUpdate(1, 0x150, 1.0f);
     int idx = (int)(ped - gPedPool->objects);
-    unsigned rgb = (((unsigned)gCodeplrR_944165 << 24) | ((unsigned)gCodeplrG_944171 << 16) | ((unsigned)gCodeplrB_94417d << 8)) | 0xff;
+    unsigned rgb = (((unsigned)gGangColR[1] << 24) | ((unsigned)gGangColG[1] << 16) | ((unsigned)gGangColB[1] << 8)) | 0xff;
     // the slot's flag byte: id in bits 0-6, free in bit 7 (struct PoolFlags)
     unsigned flagByte = (unsigned)gPedPool->flags[idx].id | ((unsigned)gPedPool->flags[idx].free << 7);
     int snd = SetEntityBlip(2, flagByte + idx * 0x100, rgb, 2, "CODEPLR");

@@ -32,6 +32,7 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "rw_api.h"
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 float gWindTable_93f738[35] = {0.0f, 0.3f, 0.6f, 0.85f, 0.99f, 0.97f, 0.65f, 0.15f, -0.1f, 0.0f, 0.35f, 0.57f, 0.55f, 0.35f, 0.45f, 0.67f, 0.73f, 0.45f, 0.25f, 0.35f, 0.35f, 0.11f, 0.13f, 0.21f, 0.28f, 0.28f, 0.22f, 0.1f, 0.0f, -0.1f, -0.17f, -0.12f, 0.0003125f, 0.02f, 27.777779f}; // 0x93f738
 unsigned short g_93fda0 = 65535; // 0x93fda0
 unsigned short g_93fda4 = 65535; // 0x93fda4
@@ -1266,7 +1267,6 @@ void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsi
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
 void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
-void* gShadowTex; // 0xcdb2f4
 // 0xbfcdbc: gCamMatrix_bfcdbc.right (AEAudioGameState.h declares the CMatrix)
 extern int gRtShadowIntensity;                                                                                             // 0xc0f6e8
 // the camera's and the entity's positions, inlined in the original at every use
@@ -1281,7 +1281,7 @@ static __forceinline CVector* EntPos_545(CEntity* e) {
 static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsigned char g, unsigned char b, float lightRange,
                                       float lr, float lg, float lb, unsigned char cr, unsigned char cg, unsigned char cb) {
     CVector p = *EntPos_545(e);
-    StoreShadowToBeRendered(2, gTex, &p, 8.0f, 0.0f, 0.0f, -8.0f, 0xff, r, g, b, 20.0f, 0, 1.0f, 0, 0);
+    StoreShadowToBeRendered(2, gShadowTextures_cdb2f0[5], &p, 8.0f, 0.0f, 0.0f, -8.0f, 0xff, r, g, b, 20.0f, 0, 1.0f, 0, 0);
     AddLight(0, p.x, p.y, p.z, 0.0f, 0.0f, 0.0f, lightRange, lr, lg, lb, 0, 1, 0);
     RegisterCorona_730ca0((uintptr_t)e, 0, cr, cg, cb, 0xff, &p, (float)(c * 6.0), 300.0f, gCoronaTextures[0], 0, 1, 0, 0, 0.0f, 0,
                           1.5f, 0, 15.0f, 0, 0);
@@ -1390,14 +1390,14 @@ void CEntity::PreRender() {
             if (d1.Magnitude() < 50.0f) {
                 p1 = *EntPos_545(this);
                 short in = (short)gRtShadowIntensity;
-                StoreShadowToBeRendered(1, gShadowTex, &p1, 0.4f, 0.0f, 0.0f, -0.4f, in, (unsigned char)in,
+                StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[1], &p1, 0.4f, 0.0f, 0.0f, -0.4f, in, (unsigned char)in,
                                         (unsigned char)in, (unsigned char)in, 20.0f, 0, 1.0f, 0, 0);
             }
         } else if (id == g_93ff68 || id == g_93ffa4 || id == g_93ff88 || id == g_93ffc8 || id == g_93ff84) {
             d2 = VecSub_545(*CamPos_545(), *EntPos_545(this));
             if (d2.Magnitude() < 110.0f) {
                 p2 = *EntPos_545(this);
-                StoreShadowToBeRendered(1, gShadowTex, &p2, 2.0f, 0.0f, 0.0f, -2.0f, 0x80, 0x80, 0x80, 0x80,
+                StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[1], &p2, 2.0f, 0.0f, 0.0f, -2.0f, 0x80, 0x80, 0x80, 0x80,
                                         50.0f, 0, 1.0f, 0, 0);
             }
         } else if (id == g_93ffa0)

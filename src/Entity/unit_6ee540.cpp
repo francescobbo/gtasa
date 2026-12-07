@@ -18,6 +18,7 @@
 #include "ColData.h"
 #include "ColLine.h"
 #include "rw_min.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 
 
 // 0x6ee6d0
@@ -291,7 +292,6 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
 
 // the player's pad (0x6260e0); its stick / button readers (unit_5483f0.cpp)
 float GetStatModifier(int kind);      // 0x570260
-char g_9e0c89_6ef; // 0x9e0c89 (multiplies the hop by 5)
 
 // the bunny hop anim's (0xce) finish callback (set in 0x6ef340): with both wheels down, the bike
 // is pushed along its up axis by the charge (+0x814) and turned about it
@@ -306,7 +306,7 @@ void BmxHopFinished_6ef(CAnimBlendAssociation* anim, void* data) {
     float hop = (1.0f < charge ? 1.0f : charge) + 1.0f;
     if (!(bmx->m_typeStatus & 0xf8))
         hop *= GetStatModifier(6);
-    if (g_9e0c89_6ef)
+    if (gCheatActive[49])
         hop = (float)(hop * 5.0);
     float force = (float)(hop * 0.05999999865889549 * bmx->m_mass);
     CVector& at = bmx->m_matrix->at;

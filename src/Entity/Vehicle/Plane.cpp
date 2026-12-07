@@ -27,6 +27,7 @@
 #include "FireMgr.h"
 #include "DataGlobalsC.h"
 #include "Pools.h"
+extern int gCarCounts[9]; // 0x9e0bd4
 char g_94b3e8 = 1; // 0x94b3e8
 extern int gPlaneState;    // 0xcb9188
 
@@ -949,8 +950,6 @@ void d6c_766980(RwObject* clump, int flags);                                    
 void RwFrameForAllObjects(void* obj, void* fn, void* out);                                      // 0x825a10
 void* FindRenderableComponentAtomic(void* a, void* b);                                                   // 0x6ce120 (callback)
 bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y, float z, int time, unsigned char makeSound, float camShake, char invisible); // 0x769940
-extern int gNumAmbulances;                                                                   // 0x9e0be8
-extern int gNumFiretrucks;                                                                   // 0x9e0bec
 
 // the handles at +0x460..+0x480 get bit 2 of their +0x474 flags; then the vehicle state is reset and
 // the sound/fire bookkeeping runs (a player-ped-only path is skipped for model 0x1d0)
@@ -1024,11 +1023,11 @@ void CPlane::BlowUpCar(CEntity* damager, bool noEffect) {
     p->field_a00 = 0;
     if (p->m_vehicleFlagBytes[0] & 2) {
         p->m_vehicleFlagBytes[0] &= 0xfd;
-        gNumAmbulances--;
+        gCarCounts[5]--;
     }
     if (p->m_vehicleFlagBytes[0] & 4) {
         p->m_vehicleFlagBytes[0] &= 0xfb;
-        gNumFiretrucks--;
+        gCarCounts[6]--;
     }
     ChangeLawEnforcerState(0);
     gFireManager.StartFire((CPhysical*)iVar4, (CEntity*)this, 0.8f, 1, 7000, 0);

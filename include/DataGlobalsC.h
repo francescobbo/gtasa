@@ -73,7 +73,6 @@ extern int g_c98fd4; // 0xc98fd4
 extern int g_c98fe0; // 0xc98fe0
 extern unsigned char gPedGroupChances[8640]; // 0xc98fe8 12 * 2 * 20 * 18 bytes: gap to gPedCountTable (0xc9b1a8) = 0x21c0; unit_5d7270:1222 indexes [slot][day][zone][18]
 extern unsigned char gPedCountTable[12][2][20]; // 0xc9b1a8
-extern int g_c9bfc0; // 0xc9bfc0
 extern char g_c9d00a; // 0xc9d00a
 extern char g_c9d00b; // 0xc9d00b
 extern unsigned char g_c9d00e_d; // 0xc9d00e
@@ -130,8 +129,6 @@ extern float gF_cdb008; // 0xcdb008
 extern struct RwRaster* g_cdb1e0; // 0xcdb1e0 (the camera raster, RwRasterCreate in 0x743a50)
 extern char g_cdb1e8; // 0xcdb1e8
 extern unsigned char g_cdb201_d; // 0xcdb201
-extern void* gTex_cdb308; // 0xcdb308
-extern void* gTex_cdb310; // 0xcdb310
 extern CStaticShadow gStaticShadows_ce4f30[48]; // 0xce4f30
 extern char g_ce94e9; // 0xce94e9
 extern unsigned int g_ce94f0; // 0xce94f0

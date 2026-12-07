@@ -34,6 +34,7 @@
 #include "Timer.h"
 #include "Sector.h"
 #include "Zone.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned short gModel_93fdd0 = 65535; // 0x93fdd0
 unsigned short gModel_93fdd4 = 65535; // 0x93fdd4
 float g_9400b0_558 = 0.00001f; // 0x9400b0
@@ -397,11 +398,6 @@ float Func_578e10();                                   // 0x578e10
 float Func_578e30();                                   // 0x578e30
 float Func_578e50();                                   // 0x578e50
 extern float gTcPostFx[8]; // 0xc0f718
-float g_c0f71c_555; // 0xc0f71c
-float g_c0f720_555; // 0xc0f720
-float g_c0f728_555; // 0xc0f728
-float g_c0f72c_555; // 0xc0f72c
-float g_c0f730_555; // 0xc0f730
 float g_940060_555 = 0.5f; // 0x940060
 // rotates the matrix by the turn speed (+0x50) times the time step (zeroed with flag 0x2000),
 // about the centre of mass (+0xa4) unless flags 0x60
@@ -1031,9 +1027,9 @@ float CPhysical::GetLighting(bool interior) {
     float a = (float)((Func_578e50() + s) * 0.33333298563957214);
     l += a;
     if (!interior) {
-        float c1 = (float)((g_c0f71c_555 + gTcPostFx[0] + g_c0f720_555) / 765.0);
+        float c1 = (float)((gTcPostFx[1] + gTcPostFx[0] + gTcPostFx[2]) / 765.0);
         float o = (g_940060_555 * c1 + (1.0f - g_940060_555)) * l;
-        float c2 = (float)((g_c0f72c_555 + g_c0f728_555 + g_c0f730_555) / 765.0);
+        float c2 = (float)((gTcPostFx[5] + gTcPostFx[4] + gTcPostFx[6]) / 765.0);
         l = g_940060_555 * c2 + o;
     }
     return l;
@@ -2267,7 +2263,6 @@ float DotProduct(CVector* a, CVector* b);                               // 0x410
 CVector* DivideVector(CVector* out, CVector* v, float f);                   // 0x4102e0 out = v / f
 float gF_9400cc = 4.0f; // 0x9400cc (4.0)
 float gF_9400d0 = 0.2f; // 0x9400d0 (0.2)
-char g_9e0c8e; // 0x9e0c8e
 bool IsGlassModel(CEntity* e);                                              // 0x46f6c0
 void Func_738a10(CEntity* e, float f);                                      // 0x738a10
 void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0x739910
@@ -2594,7 +2589,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                 other->ApplyFrictionForce(t, pB);
             }
         }
-        if (g_9e0c8e) {
+        if (gCheatActive[54]) {
             if ((CPhysical*)FindPlayerVehicle(-1, false) == this &&(other->m_typeStatus & 7) == 2 && ((CVehicle*)other)->m_nCreatedBy != 2)
                 other->m_physicalFlags &= ~2u;
             if ((CPhysical*)FindPlayerVehicle(-1, false) == other &&(m_typeStatus & 7) == 2 && ((CVehicle*)this)->m_nCreatedBy != 2)

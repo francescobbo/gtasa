@@ -49,6 +49,7 @@
 #include "Pools.h"
 #include "AudioEngine.h"
 #include "Placeable.h"
+extern int gCarCounts[9]; // 0x9e0bd4
 unsigned char gGeneratorsForced; // 0xca8970
 unsigned char g_ca8971; // 0xca8971
 CSpecialPlateHandler gSpecialPlateHandler; // 0xca8978
@@ -281,7 +282,6 @@ bool CCarGenerator::CheckForBlockage(int modelId) {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                        // 0x560ce0
 extern unsigned char gClockHours;                                                             // 0xbfd4c7
-int gNumParkedCars_9e0be0; // 0x9e0be0
 char g_95d5d0_6f4; // 0x95d5d0
 extern CIdList gAppropriateCars;            // 0xc9bd50
 int GetZoneInfo(CVector* p, int a);         // 0x585e90
@@ -304,7 +304,7 @@ void SetClumpPluginInt(void* clump, int a); // 0x767200
 // 0x6f4810
 void CCarGenerator::DoInternalProcessing() {
     bool night = gClockHours > 21 || gClockHours < 7;
-    if (!(m_nFlags & 0x10) && (night ? gNumParkedCars_9e0be0 >= 10 : gNumParkedCars_9e0be0 >= 5))
+    if (!(m_nFlags & 0x10) && (night ? gCarCounts[3] >= 10 : gCarCounts[3] >= 5))
         return;
     int mi;
     if (m_nModelId < 0) {

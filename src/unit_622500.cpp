@@ -27,6 +27,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 #include "PedSlots.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 CPedSlots* GetPedSlots(); // 0x639950
 
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
@@ -293,7 +294,7 @@ bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
                 return ped->m_intelligence->GetEventGroup()->Add(&lit, 0) != 0;
             }
             CEventAcquaintancePedHate ev(other);
-            if (!gPedHatePlayer && (!IsPlayerInSpecialArea() || !Func_620010(ped, other)))
+            if (!gCheatActive[15] && (!IsPlayerInSpecialArea() || !Func_620010(ped, other)))
                 return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
             CPedGroup* g = FindPedGroupOf(ped);
             if (!g) {

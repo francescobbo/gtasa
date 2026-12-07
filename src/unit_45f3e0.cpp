@@ -52,12 +52,12 @@
 #include "tReplayClothesBlock.h"
 #include "tReplayPedBlock.h"
 #include "tReplayBulletBlock.h"
+extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 char gReplayMode; // 0xabaa48
 int g_9f7534_462; // 0x9f7534
 char* g_9f7538_462; // 0x9f7538
 unsigned char g_c33987_45f; // 0xc33987
 unsigned char g_c33988_45f; // 0xc33988
-int gPopulationCounts[20]; // 0xc9bf7c
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 extern unsigned char g_ccef37; // 0xccef37 (debug replay keys)
@@ -1833,10 +1833,10 @@ void Func_463580() {
     gOldWeather = g_9f74b8_45f;
     gNewWeather = g_9f74b4_45f;
     gCurrArea = (unsigned char)g_9f7046_45f;
-    gPopulationCounts[0] = (unsigned int)g_9f7054_45f[0];
+    (gPedTypeCounts_c9bf78 + 1)[0] = (unsigned int)g_9f7054_45f[0];
     for (int k = 0; k < 4; k++) {
-        gPopulationCounts[1 + k] = g_9f7440_45f[k];
-        gPopulationCounts[16 + k] = g_9f7440_45f[15 + k];
+        (gPedTypeCounts_c9bf78 + 1)[1 + k] = g_9f7440_45f[k];
+        (gPedTypeCounts_c9bf78 + 1)[16 + k] = g_9f7440_45f[15 + k];
     }
 }
 
@@ -1938,26 +1938,26 @@ void Func_463a40() {
     g_9f74b8_45f = gOldWeather;
     g_9f74b4_45f = gNewWeather;
     // copied in the original's order (high end, middle, low end)
-    g_9f7440_45f[18] = gPopulationCounts[19];
-    g_9f7440_45f[17] = gPopulationCounts[18];
-    g_9f7440_45f[16] = gPopulationCounts[17];
-    g_9f7440_45f[15] = gPopulationCounts[16];
-    g_9f7440_45f[4] = gPopulationCounts[5];
-    g_9f7440_45f[5] = gPopulationCounts[6];
-    g_9f7440_45f[6] = gPopulationCounts[7];
-    g_9f7440_45f[7] = gPopulationCounts[8];
-    g_9f7440_45f[8] = gPopulationCounts[9];
-    g_9f7440_45f[9] = gPopulationCounts[10];
-    g_9f7440_45f[10] = gPopulationCounts[11];
-    g_9f7440_45f[11] = gPopulationCounts[12];
-    g_9f7440_45f[12] = gPopulationCounts[13];
-    g_9f7440_45f[13] = gPopulationCounts[14];
-    g_9f7440_45f[14] = gPopulationCounts[15];
-    g_9f7440_45f[3] = gPopulationCounts[4];
-    g_9f7440_45f[2] = gPopulationCounts[3];
-    g_9f7440_45f[1] = gPopulationCounts[2];
-    g_9f7440_45f[0] = gPopulationCounts[1];
-    g_9f7054_45f[0] = (int)gPopulationCounts[0];
+    g_9f7440_45f[18] = (gPedTypeCounts_c9bf78 + 1)[19];
+    g_9f7440_45f[17] = (gPedTypeCounts_c9bf78 + 1)[18];
+    g_9f7440_45f[16] = (gPedTypeCounts_c9bf78 + 1)[17];
+    g_9f7440_45f[15] = (gPedTypeCounts_c9bf78 + 1)[16];
+    g_9f7440_45f[4] = (gPedTypeCounts_c9bf78 + 1)[5];
+    g_9f7440_45f[5] = (gPedTypeCounts_c9bf78 + 1)[6];
+    g_9f7440_45f[6] = (gPedTypeCounts_c9bf78 + 1)[7];
+    g_9f7440_45f[7] = (gPedTypeCounts_c9bf78 + 1)[8];
+    g_9f7440_45f[8] = (gPedTypeCounts_c9bf78 + 1)[9];
+    g_9f7440_45f[9] = (gPedTypeCounts_c9bf78 + 1)[10];
+    g_9f7440_45f[10] = (gPedTypeCounts_c9bf78 + 1)[11];
+    g_9f7440_45f[11] = (gPedTypeCounts_c9bf78 + 1)[12];
+    g_9f7440_45f[12] = (gPedTypeCounts_c9bf78 + 1)[13];
+    g_9f7440_45f[13] = (gPedTypeCounts_c9bf78 + 1)[14];
+    g_9f7440_45f[14] = (gPedTypeCounts_c9bf78 + 1)[15];
+    g_9f7440_45f[3] = (gPedTypeCounts_c9bf78 + 1)[4];
+    g_9f7440_45f[2] = (gPedTypeCounts_c9bf78 + 1)[3];
+    g_9f7440_45f[1] = (gPedTypeCounts_c9bf78 + 1)[2];
+    g_9f7440_45f[0] = (gPedTypeCounts_c9bf78 + 1)[1];
+    g_9f7054_45f[0] = (int)(gPedTypeCounts_c9bf78 + 1)[0];
 }
 
 // 0x463c50

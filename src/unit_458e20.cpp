@@ -49,6 +49,7 @@
 #include "PlayerInfo.h"
 #include "CWeaponModelInfo.h"
 #include "rw_api.h"
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned short gModel_93fe54 = 65535; // 0x93fe54
 unsigned short gModel_93fe78 = 65535; // 0x93fe78
 tPickupMessage ms_Messages[16]; // 0x9f0098
@@ -74,7 +75,6 @@ unsigned gPlaybackIndex[16]; // 0x9f51c0
 CVehicleStateEachFrame* gPlaybackBuffer[16]; // 0x9f5200
 CVehicle* gVehicleForPlayback[16]; // 0x9f5240
 int gNumPlayBackFiles; // 0x9f7030
-void* gTex; // 0xcdb304
 
 // Unit 0x458e20-0x45f3e0 (split from unit_44ac20.cpp; start: low objmap boundary, after the path-node
 // accessors): pickups (0x459b80..0x45b650), car recordings (0x45e5b0).
@@ -2105,7 +2105,7 @@ void CPickups::DoCollectableEffects(CEntity* entity) {
         float factor = (float)(0.5 + sn * 0.5);
         float intensity = (float)(((14.0 - dist) * factor) / 14.0);
         unsigned char c = (unsigned char)(int)(intensity * 255.0);
-        StoreStaticShadow((uintptr_t)entity, 2, gTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f,
+        StoreStaticShadow((uintptr_t)entity, 2, gShadowTextures_cdb2f0[5], &pos, 2.0f, 0.0f, 0.0f, -2.0f,
                          0, c, c, c, 4.0f, 1.0f, 40.0f, false, 0.0f);
         RegisterCorona((uintptr_t)entity, 0, c, c, c, 255, &pos, 0.6f, 40.0f, 9,
                        0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
@@ -2136,7 +2136,7 @@ void CPickups::DoMineEffects(CEntity* entity) {
         float factor = (float)(0.5 + sn * 0.5);
         float intensity = (float)(((20.0 - dist) * factor) / 20.0);
         unsigned char c = (unsigned char)(int)(intensity * 64.0);
-        StoreStaticShadow((uintptr_t)entity, 2, gTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f,
+        StoreStaticShadow((uintptr_t)entity, 2, gShadowTextures_cdb2f0[5], &pos, 2.0f, 0.0f, 0.0f, -2.0f,
                          0, c, 0, 0, 4.0f, 1.0f, 40.0f, false, 0.0f);
         RegisterCorona((uintptr_t)entity, 0, c, 0, 0, 255, &pos, 0.6f, 40.0f, 9,
                        0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);

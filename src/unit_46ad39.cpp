@@ -65,6 +65,7 @@
 
 #define B_(a) (*(char*)(a))
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
+extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 CStuckCarCheck gStuckCars; // 0xb08408
 unsigned char g_9435be = 1; // 0x9435be
 short g_abc4d0; // 0xabc4d0
@@ -905,7 +906,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
             WorldAdd((CEntity*)(ped));
-            gPopulationCounts[0]++;
+            (gPedTypeCounts_c9bf78 + 1)[0]++;
             gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
             if (missionCleanup)
@@ -1146,7 +1147,6 @@ int g_abbe10; // 0xabbe10
 extern char gIplLoadingDisabled;            // 0x95c796
 extern short gFlashItem;                    // 0xc36300
 char g_c3396c; // 0xc3396c
-extern char g_abbe22;                       // 0xabbe22
 extern float g_abbe1c;                 // 0xabbe1c
 extern float g_abbe18;                 // 0xabbe18
 extern char g_abbe20;                       // 0xabbe20
@@ -1172,7 +1172,6 @@ char g_abbe21[6]; // 0xabbe21 six flags, cleared by the loop in InitScripts
 // 0xc967ac (+ group * 0x2d4): gPedGroups (PedGroup.h)
 short g_c10115_46d3; // 0xc10115
 char g_c10223_46d3; // 0xc10223
-char g_abbe25_46d3; // 0xabbe25
 int g_abbe44_46d3; // 0xabbe44
 char g_abbe36_46d3; // 0xabbe36
 extern char g_940296;                       // 0x940296
@@ -1257,8 +1256,8 @@ void CMissionCleanup::Process() {
     g_c354bb = 0;
     g_c354d3 = 0;
     g_c3396c = 0;
-    g_abbe23 = 0;
-    g_abbe22 = 0;
+    g_abbe21[2] = 0;
+    g_abbe21[1] = 0;
     g_abbe21[0] = 0;
     Func_74ec70(0);
     g_abbe1c = 0.0f;
@@ -1301,7 +1300,7 @@ void CMissionCleanup::Process() {
     char s2 = g_9e2307;
     if (s2 != 2 && s2 != 1 && (FindPlayerPed(-1))->m_pedState != 0x37 && (FindPlayerPed(-1))->m_pedState != 0x36)
         Func_465150();
-    g_abbe25_46d3 = 0;
+    g_abbe21[4] = 0;
     gFireManager.ClearAllScriptFireFlags();
     g_abbe44_46d3 = -1;
     g_abbe36_46d3 = 1;
@@ -1649,8 +1648,6 @@ loaded:
 short gCommandsThisFrame_abc168; // 0xabc168
 short gScriptsThisFrame_abc16c; // 0xabc16c
 extern float gTimeStep_c0fd4c;                 // 0xc0fd4c
-int gScriptTimerA_ac0350; // 0xac0350
-int gScriptTimerB_ac0354; // 0xac0354
 void DrawScriptSpheres();                      // 0x486570
 void ProcessAllSearchLights();                   // 0x4994b0
 void ProcessWaitingForScriptBrain();           // 0x472670
@@ -1917,7 +1914,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 task.ProcessPed(ped);
             }
             WorldAdd((CEntity*)ped);
-            gPopulationCounts[0]++;
+            (gPedTypeCounts_c9bf78 + 1)[0]++;
             gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
             if (missionCleanup)
@@ -2063,8 +2060,8 @@ void ProcessScripts() {
         if (gMiscAbbe3a == 1)
             gMiscAbbe3a = 0;
     }
-    gScriptTimerA_ac0350 += ms;
-    gScriptTimerB_ac0354 += ms;
+    gMissionLocals[32] += ms;
+    gMissionLocals[33] += ms;
     CRunningScript* s = gActiveScripts;
     LoadingScreenStep();
     while (s) {

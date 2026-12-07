@@ -15,7 +15,7 @@
 #include <math.h>
 #include "Timer.h"
 #include "DataGlobalsC.h"
-void* gTex_cdb310; // 0xcdb310
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 int Func_675820(void* veh, CPed* ped);                                                         // 0x675820 the ped's door
 CEventGroup* GetEventGlobalGroup();                                                            // 0x4b31c0
 bool BloodOn();                                                                                // 0x54d750
@@ -155,10 +155,10 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
             if (!(field_c & 4) && BloodOn()) {
                 if (dt < 5000) {
                     float v = (float)dt;
-                    StoreStaticShadow((uintptr_t)this + 0x11, 1, gTex_cdb310, &pos, (float)(v * 0.0001500000071246177), 0.0f,
+                    StoreStaticShadow((uintptr_t)this + 0x11, 1, gShadowTextures_cdb2f0[8], &pos, (float)(v * 0.0001500000071246177), 0.0f,
                                       0.0f, (float)(v * -0.0001500000071246177), 0xff, 0xc8, 0, 0, 4.0f, 1.0f, 40.0f, 0, 0.0f);
                 } else {
-                    AddParticle(1, gTex_cdb310, &pos, 0.75000012f, 0.0f, 0.0f, -0.75000012f, 0xff, 0xc8, 0, 0, 4.0f, 40000, 1.0f);
+                    AddParticle(1, gShadowTextures_cdb2f0[8], &pos, 0.75000012f, 0.0f, 0.0f, -0.75000012f, 0xff, 0xc8, 0, 0, 4.0f, 40000, 1.0f);
                     field_c |= 4;
                 }
             }

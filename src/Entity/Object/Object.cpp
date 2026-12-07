@@ -36,6 +36,7 @@
 #include "Timer.h"
 #include "Brains.h"
 #include "DataGlobalsC.h"
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned short g_93fe90 = 65535; // 0x93fe90
 unsigned short g_93febc = 65535; // 0x93febc
 unsigned short gModelId_93ff3c = 65535; // 0x93ff3c
@@ -972,7 +973,6 @@ void WorldRemove(CEntity* e);                            // 0x57c480
 void WorldAdd(CEntity* e);                               // 0x57c410
 void AddParticle_5b8(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e, int f, int g,
                      float h, int life, float i);                                                             // 0x746680
-extern void* gpShadowHeliTex;                                                                                        // 0xcdb2f8 a texture
 void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940 (pos by value)
 // an explosion (type 9) half a metre above the object (from the player); then damage effects 200 / 202 take
 // 10000 damage, others not static get a random push up; object data +0x20 == 2: its effect (+0x30) at +0x24
@@ -1047,7 +1047,7 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
                     DeleteRwObject();
                     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                     CVector pos = *p;
-                    AddParticle_5b8(1, gpShadowHeliTex, &pos, 3.0f, 0.0f, 0.0f, -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
+                    AddParticle_5b8(1, gShadowTextures_cdb2f0[2], &pos, 3.0f, 0.0f, 0.0f, -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
                 }
                 break;
             case 200:

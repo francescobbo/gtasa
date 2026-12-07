@@ -18,6 +18,9 @@
 
   tools/globals.py sizes [--apply]      `extern T g[];` gets its element count where the original shows the end of the
                                         array (the next address the exe refers to is the next global of ours).
+  tools/globals.py overlaps [--apply]   a global inside an array of the same element type becomes `array[k]`
+                                        (`--skip ADDR,...`: arrays to leave: where a matched function shows that
+                                        the original had separate objects, the array is the wrong side).
   tools/globals.py peek ADDR [BYTES]    what the original holds there: text, dwords, floats, addresses and their names.
   tools/globals.py revert-objects       after a build: class objects whose definition made a dynamic initializer go
                                         back to `extern`, marked `keep extern`.
@@ -636,6 +639,78 @@ def peek(args):
         print("  +0x%02x  %08x  %-14s %s%s" % (o, v, spell(f, True) if math.isfinite(f) and (f == 0 or 1e-6 < abs(f) < 1e9) else "", " ".join("%02x" % b for b in raw[o:o + 4]), note))
 
 
+def overlaps(args):
+    """A global inside an array of the same element type, on an element boundary, with one name and one type on
+    both sides: its uses become `outer[k]`, its declarations go, the outer is declared where it was not visible."""
+    apply = "--apply" in args
+    skip = {int(x, 16) for x in args[args.index("--skip") + 1].split(",")} if "--skip" in args else set()
+    by = decls()
+
+    def info(a):
+        ds = by[a]
+        typ = {x[4].replace("const ", "").strip() for x in ds}
+        arr = {x[5] for x in ds}
+        names = {x[2] for x in ds}
+        if len(typ) != 1 or len(arr) != 1 or len(names) != 1:
+            return None
+        typ, arr = typ.pop(), arr.pop()
+        es = 4 if typ.endswith("*") else SIZES.get(typ, (None,))[0]
+        dims = re.findall(r"\[([^\]]*)\]", arr)
+        if es is None or len(dims) > 1 or any(not re.fullmatch(r"0x[0-9a-fA-F]+|\d+", d.strip()) for d in dims):
+            return None
+        return typ, es, int(dims[0], 0) if dims else 1, bool(dims), names.pop(), arr
+    plan = {}  # inner name -> (expression, outer addr)
+    cur = None
+    for a in sorted(by):
+        i = info(a)
+        if cur and a < cur[0] + cur[1][1] * cur[1][2]:
+            o = cur[1]
+            if i and cur[0] not in skip and i[0] == o[0] and o[3] and (a - cur[0]) % o[1] == 0 and a + i[1] * i[2] <= cur[0] + o[1] * o[2] \
+                    and not any("keep extern" in _lines(x[0])[x[1]] for x in by[a] + by[cur[0]]):
+                k = (a - cur[0]) // o[1]
+                plan[i[4]] = ("(%s + %d)" % (o[4], k) if i[3] else "%s[%d]" % (o[4], k), cur[0], a)
+            continue
+        cur = (a, i) if i else None
+    print("%d globals become elements of %d arrays%s" % (len(plan), len({v[1] for v in plan.values()}), " (applied)" if apply else ""))
+    if not plan or not apply:
+        return
+    rx = re.compile(r"(?<![\w.>:])(" + "|".join(sorted(map(re.escape, plan), key=len, reverse=True)) + r")\b")
+    drop = collections.defaultdict(set)
+    for name, (_, _, a) in plan.items():
+        for x in by[a]:
+            drop[x[0]].add(x[1])
+    for f in sources() + sorted(glob.glob(os.path.join(ROOT, "src/**/*.inc"), recursive=True)):
+        lines = open(f, errors="replace").read().split("\n")
+        need, ch = set(), False
+        for li, l in enumerate(lines):
+            if li in drop.get(f, ()):
+                continue
+            code = strip_code(l)
+            if not rx.search(code):
+                continue
+            out, last = [], 0
+            for m in rx.finditer(code):
+                out.append(l[last:m.start()] + plan[m.group(1)][0])
+                last = m.end()
+                need.add(plan[m.group(1)][1])
+            lines[li] = "".join(out) + l[last:]
+            ch = True
+        if f in drop:
+            lines = [l for li, l in enumerate(lines) if li not in drop[f]]
+            ch = True
+        if need and f.endswith(".cpp"):
+            text = "\n".join(lines)
+            add = []
+            for oa in sorted(need):
+                x = by[oa][0]
+                if not re.search(r"^(?:extern\s+)?[^;(\n]*\b%s\b[^;(\n]*;\s*//\s*0x" % re.escape(x[2]), text, re.M):
+                    add.append("extern %s %s%s; // 0x%x" % (x[4], x[2], x[5], oa))
+            at = max((i for i, l in enumerate(lines[:400]) if l.startswith("#include")), default=-1) + 1
+            lines[at:at] = add
+        if ch:
+            open(f, "w", errors="replace").write("\n".join(lines))
+
+
 def report():
     exe = Exe()
     by = decls()
@@ -654,6 +729,8 @@ if __name__ == "__main__":
         literals(a[1:])
     elif a and a[0] == "defs":
         defs(a[1:])
+    elif a and a[0] == "overlaps":
+        overlaps(a[1:])
     elif a and a[0] == "peek":
         peek(a[1:])
     elif a and a[0] == "sizes":

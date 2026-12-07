@@ -14,6 +14,7 @@
 #include "RideAnimData.h"
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 class CQuadBike;
 void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
 int SetAtomicRenderByFlags(int a0, int a1);                                          // 0x4d1a10 RpClump atomic callback
@@ -33,7 +34,6 @@ extern float gTimeStep;  // 0xc0fd50
 extern float gFlt;  // 0xc007c4
 extern float gFlt_c007c8;  // 0xc007c8
 extern char gUseCarAI[16]; // 0x9f50c0
-extern char gCheat_9e0c7a;   // 0x9e0c7a
 
 // Callees (free functions; receivers noted where the original is a thiscall on something else).
 void Multiply3x3_VM(float* out, void* v, int m);              // 0x5b32c0 (out = transposed rotate)
@@ -365,7 +365,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                                           ((this->m_pHandling->m_fSteeringLock * 3.1415927410125732) / 180.0)) *
                                              (1.0f - (float)k);
                 DoDriveByShootings();
-                if (gCheat_9e0c7a != 0) {
+                if (gCheatActive[34] != 0) {
                     this->Vfunc69(); // vtable slot 0x114 / 4 (CAutomobile::Vfunc69, 0x6d2340)
                     return false; // al is 0 here (the original returns ret with its low byte cleared)
                 }

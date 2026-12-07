@@ -46,6 +46,7 @@
 #include "QueuedMarker.h"
 #include "C3dMarker.h"
 #include "rw_api.h"
+extern int gSavedRS_cdb1b0[10]; // 0xcdb1b0
 CQueuedQuad gQueuedQuads_cea020[32]; // 0xcea020
 extern float gFlt_8a1d44_752; // 0x8a1d44 kept as a named constant: a literal changes the code here
 CSkidmark gSkidmarks[32]; // 0xce6890
@@ -745,8 +746,6 @@ void CRegisteredMotionBlurStreak::Render() {
 }
 
 extern unsigned short gSkyBot[3];                                     // 0xc0f6ca (rgb)
-extern unsigned short gSkyG;                                         // 0xc0f6cc
-extern unsigned short gSkyB;                                         // 0xc0f6ce
 void Func_551d80();                                                  // 0x551d80
 // each used record as two quads (a[i], b[i], a[i+1], b[i+1]) in its colour (+4..+6), alpha (+7) fading
 // from 1/3 at the newest to 0 at the oldest pair, fogged with the sky colour
@@ -763,7 +762,7 @@ void RenderFrameRecs() {
             RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
             RwRenderStateSet(
-                0xf, (((unsigned)gSkyBot[0] | 0xffffff00) << 8 | gSkyG) << 8 | gSkyB);
+                0xf, (((unsigned)gSkyBot[0] | 0xffffff00) << 8 | gSkyBot[1]) << 8 | gSkyBot[2]);
             RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
@@ -1240,9 +1239,6 @@ void InitMarkers3d_751540() {
 
 // five bobbing user diamond markers (tUser3dMarker, include/C3dMarker.h)
 unsigned char gMarkerColour_ce9408[4]; // 0xce9408 (used by 0x74d490)
-int gSavedRs_cdb1bc; // 0xcdb1bc
-int gSavedRs_cdb1c0; // 0xcdb1c0
-int gSavedRs_cdb1c4; // 0xcdb1c4
 void* SetAtomicColour_74d490(void* atomic, void* data);       // 0x74d490
 // a diamond marker at (x, y, z) in hud colour `colour` in the first free slot; its index or -1
 // 0x74d390
@@ -1286,9 +1282,9 @@ void RenderDiamonds_74f600() {
         if (!d->m_bIsUsed)
             continue;
         if (!states) {
-            RwRenderStateGet(0x14, &gSavedRs_cdb1bc);
-            RwRenderStateGet(6, &gSavedRs_cdb1c0);
-            RwRenderStateGet(8, &gSavedRs_cdb1c4);
+            RwRenderStateGet(0x14, &gSavedRS_cdb1b0[3]);
+            RwRenderStateGet(6, &gSavedRS_cdb1b0[4]);
+            RwRenderStateGet(8, &gSavedRS_cdb1b0[5]);
             RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
             RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
             RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
@@ -1308,9 +1304,9 @@ void RenderDiamonds_74f600() {
         RpClumpRender(clump);
     }
     if (states) {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, gSavedRs_cdb1bc);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, gSavedRs_cdb1c0);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, gSavedRs_cdb1c4);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, gSavedRS_cdb1b0[3]);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, gSavedRS_cdb1b0[4]);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, gSavedRS_cdb1b0[5]);
     }
 }
 
@@ -1750,7 +1746,6 @@ void Func_74d500(float x, float y, float z, float size, int r, int g, int b, int
     }
 }
 
-int gSavedRs_cdb1cc; // 0xcdb1cc
 // renders the active direction arrows (the clump at 0xce94d4 turned to the arrow's direction,
 // scaled by its size): black, then 0.8 times as big in its colour
 // 0x74d5a0
@@ -1761,10 +1756,10 @@ void DirectionArrowsDraw_74d5a0() {
         if (!d->m_bIsUsed)
             continue;
         if (!states) {
-            RwRenderStateGet(0x14, &gSavedRs_cdb1bc);
-            RwRenderStateGet(6, &gSavedRs_cdb1c0);
-            RwRenderStateGet(8, &gSavedRs_cdb1c4);
-            RwRenderStateGet(0xc, &gSavedRs_cdb1cc);
+            RwRenderStateGet(0x14, &gSavedRS_cdb1b0[3]);
+            RwRenderStateGet(6, &gSavedRS_cdb1b0[4]);
+            RwRenderStateGet(8, &gSavedRS_cdb1b0[5]);
+            RwRenderStateGet(0xc, &gSavedRS_cdb1b0[7]);
             RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
             RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
             RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
@@ -1833,10 +1828,10 @@ void DirectionArrowsDraw_74d5a0() {
         fm.~CMatrix();
     }
     if (states) {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, gSavedRs_cdb1bc);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, gSavedRs_cdb1c0);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, gSavedRs_cdb1c4);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, gSavedRs_cdb1cc);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, gSavedRS_cdb1b0[3]);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, gSavedRS_cdb1b0[4]);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, gSavedRS_cdb1b0[5]);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, gSavedRS_cdb1b0[7]);
     }
 }
 

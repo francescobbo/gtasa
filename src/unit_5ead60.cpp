@@ -72,6 +72,9 @@
 #include "C3dMarker.h"
 #include "SpecialPlateHandler.h"
 #include "Pools.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
+extern char g_abbe21[6]; // 0xabbe21
+extern int gScrMisc2_abf010[4]; // 0xabf010
 C_PcSave gPcSave; // 0xca3da0
 unsigned short gNumLevelZones_c2eb08; // 0xc2eb08
 unsigned short g_c2eff0; // 0xc2eff0
@@ -759,8 +762,6 @@ extern char gFlag_bffeda;                        // 0xbffeda
 extern char gFlag_bffed8;                        // 0xbffed8
 int g_c33964; // 0xc33964
 char gJackHelpShown_661; // 0xc98f99
-char gCheat_9e0cb3; // 0x9e0cb3
-char g_9e0cb2; // 0x9e0cb2
 extern void (*g_914444)();                       // 0x914444 (called instead of toggling 0x9e0cb3 when set)
 extern void (*g_914440)();                       // 0x914440 (likewise for 0x9e0cb2)
 
@@ -836,8 +837,8 @@ void CSimpleVariablesSaveStructure::Construct() {
     GetLocalTime(&m_systemTime);
     field_130 = g_c33964;
     field_134 = gJackHelpShown_661;
-    field_135 = gCheat_9e0cb3 != 0;
-    field_136 = g_9e0cb2 != 0;
+    field_135 = gCheatActive[91] != 0;
+    field_136 = gCheatActive[90] != 0;
 }
 
 // 0x5ed920
@@ -898,14 +899,14 @@ void CSimpleVariablesSaveStructure::Extract(int* version) {
         if (g_914444)
             g_914444();
         else
-            gCheat_9e0cb3 = !gCheat_9e0cb3;
+            gCheatActive[91] = !gCheatActive[91];
     }
     if (field_136) {
         if (g_914440) {
             g_914440();
             return;
         }
-        g_9e0cb2 = !g_9e0cb2;
+        gCheatActive[90] = !gCheatActive[90];
     }
 }
 
@@ -2068,12 +2069,10 @@ bool Func_5f0880() {
     return true;
 }
 
-extern int gOnMissionFlag; // 0xabf01c
 extern unsigned g_abf018; // 0xabf018 unsigned: jb/jbe compares at 0x4f0568-0x4f0598
 CEntity* gObjects[20]; // 0xabc350 invisible entities
 extern int gListB_abc260[0x14];                                        // 0xabc260
 char g_abbe2b; // 0xabbe2b
-char g_abbe26; // 0xabbe26
 int gMainScriptSize_abbe40; // 0xabbe40
 int gLargestMission_abbe3c; // 0xabbe3c
 short gNumMissions_abbe38; // 0xabbe38
@@ -2102,7 +2101,7 @@ void Func_5f0980() {
     Func_5eccb0(gScriptSpace + off, rest);
     for (int i = 0; i < 70; i++)
         Func_5eccb0(&gBrains.m_aScriptForBrains[i], 0x14);
-    Func_5eccb0(&gOnMissionFlag, 4);
+    Func_5eccb0(&gScrMisc2_abf010[3], 4);
     Func_5eccb0(&g_abf018, 4);
     for (int i = 0; i < 25; i++) {
         int type, index;
@@ -2150,7 +2149,7 @@ void Func_5f0980() {
     for (int i = 0; i < 8; i++)
         Func_5eccb0(&gModelAnims_abc1c0[i], 0x14);
     Func_5eccb0(&g_abbe2b, 1);
-    Func_5eccb0(&g_abbe26, 1);
+    Func_5eccb0(&g_abbe21[5], 1);
     Func_5eccb0(&gMainScriptSize_abbe40, 4);
     Func_5eccb0(&gLargestMission_abbe3c, 4);
     Func_5eccb0(&gNumMissions_abbe38, 2);
@@ -2197,7 +2196,7 @@ void Func_5f0d00() {
     Func_5ecd30(gScriptSpace + off, size);
     for (int i = 0; i < 70; i++)
         Func_5ecd30(&gBrains.m_aScriptForBrains[i], 0x14);
-    Func_5ecd30(&gOnMissionFlag, 4);
+    Func_5ecd30(&gScrMisc2_abf010[3], 4);
     Func_5ecd30(&g_abf018, 4);
     for (int i = 0; i < 25; i++) {
         int type, index;
@@ -2263,7 +2262,7 @@ void Func_5f0d00() {
             SetModelAnimFile(gModelAnims_abc1c0[i].model, gModelAnims_abc1c0[i].name);
     }
     Func_5ecd30(&g_abbe2b, 1);
-    Func_5ecd30(&g_abbe26, 1);
+    Func_5ecd30(&g_abbe21[5], 1);
     int skip;
     short skip2;
     Func_5ecd30(&skip, 4);

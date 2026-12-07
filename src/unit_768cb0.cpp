@@ -59,6 +59,7 @@
 #include "ProjectileInfo.h"
 #include "FireMgr.h"
 #include "rw_api.h"
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 CBulletInfo gBulletInfos_d14260[8]; // 0xd14260
 CExplosion g_d143d8[16]; // 0xd143d8
 CProjectileInfo gFxRecords_d14c20[32]; // 0xd14c20
@@ -420,7 +421,6 @@ void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, floa
 void IncrementStat_572cd0(unsigned short stat, float v);       // 0x572cd0
 int CGameLogic_IsCoopGameGoingOn();                         // 0x444000 gta-reversed CGameLogic::IsCoopGameGoingOn
 extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908 keep extern: class has a vtable (0x8ad82c, CAEExplosionAudioEntity)
-void* gpShadowHeliTex; // 0xcdb2f8 (gta-reversed name)
 
 // the explosion's fx: at pos, or relative to the victim's frame (none when the victim has no rw object)
 static CFxSystem* ExplosionFx_76a(const char* name, CEntity* victim, float x, float y, float z) {
@@ -665,7 +665,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y,
     sp.x = x;
     sp.y = y;
     sp.z = z + 5.0;
-    AddPermanentShadow_746680(1, gpShadowHeliTex, &sp, 8.0f, 0.0f, 0.0f, -8.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
+    AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[2], &sp, 8.0f, 0.0f, 0.0f, -8.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
     CVector pos;
     pos.x = x;
     pos.y = y;

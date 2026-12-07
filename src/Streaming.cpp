@@ -1436,11 +1436,9 @@ extern CIdList gAppropriateCars;   // 0xc9bd50
 extern CIdList gInappropriateCars; // 0xc9bd20
 int gPedTypeGroups[30] = {42, 42, 42, 43, 43, 43, 44, 44, 44, 45, 45, 45, 46, 46, 46, 47, 47, 47, 48, 48, 48, 49, 49, 49, 50, 50, 50, 51, 51, 51}; // 0x945d98 3 per entry
 short gGroupCounts[60]; // 0xc9c018
-short gCarGroupCounts_c9bff4[10]; // 0xc9bff4 (gangs' car groups): 10 entries, loop bound 10 (gGangCarModels[10]); peek: next referenced 0xc9c008 = +0x14
 unsigned short gGangCarModels[10][23]; // 0xc9c3cc
 short gGangPedsLoaded; // 0x95c798 gang bit mask
 short gGangCarsLoaded_95c794; // 0x95c794 gang bit mask
-extern char g_9e0c83;                           // 0x9e0c83
 int g_9dd0b0_40b; // 0x9dd0b0
 extern int gPedModelSlots[8];                   // 0x95c7e8
 extern int gNumPedModels;                       // 0x95c79c
@@ -1551,7 +1549,7 @@ void StreamGangs(CVector*) { // the caller passes an argument (0x40c62c)
     if (zone->GangStrength[7]) mask |= 0x80;
     if (zone->GangStrength[8]) mask |= 0x100;
     if (zone->GangStrength[9]) mask |= 0x200;
-    if (g_9e0c83)
+    if (gCheatActive[43])
         mask |= 0xff;
     AddGangNearPosition(&mask);
     unsigned m = mask;
@@ -1574,7 +1572,7 @@ void StreamGangs(CVector*) { // the caller passes an argument (0x40c62c)
         if (gGangCars[i].CountMembers() >= 1)
             continue;
         if ((bit & m) && !(bit & gGangCarsLoaded_95c794)) {
-            int car = gGangCarModels[i][rand() % gCarGroupCounts_c9bff4[i]];
+            int car = gGangCarModels[i][rand() % (gPedGroupCounts + 18)[i]];
             if (gStreamingInfo[car].loadState != 1)
                 RequestModel_408b00(car, 8);
         } else if (!(bit & m) && (bit & gGangCarsLoaded_95c794)) {

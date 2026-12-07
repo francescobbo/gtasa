@@ -43,6 +43,7 @@
 #include "TxdPool.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+extern char* gStreamingBuffers[2]; // 0x95c890
 CObjectInfo gObjectData[160]; // 0xc41b18
 unsigned short g_93fe24 = 65535; // 0x93fe24
 unsigned short gModel_93ff5c = 65535; // 0x93ff5c
@@ -1768,7 +1769,6 @@ extern int g_95c808;               // 0x95c808
 extern short gGangPedsLoaded;      // 0x95c798
 int g_95c790_5d3; // 0x95c790
 extern int gNumPriorityRequests;   // 0x95c78c
-char* g_95c894_5d3; // 0x95c894
 extern int g_914078;               // 0x914078
 int g_9dd094_5d3; // 0x9dd094
 extern CLinkList<CEntity*> gRwObjectList;             // 0x9dd0b8
@@ -1936,7 +1936,7 @@ void Func_5d3740() {
         gMaxEntrySize++;
     gStreamingBuffers[0] = (char*)RwMallocAlign(gMaxEntrySize << 0xb, 0x800, 0);
     gMaxEntrySize /= 2;
-    g_95c894_5d3 = gStreamingBuffers[0] + gMaxEntrySize * 0x800;
+    gStreamingBuffers[1] = gStreamingBuffers[0] + gMaxEntrySize * 0x800;
     g_914074 = 0x3200000;
     g_914078 = 0x16;
     CLinkList<CEntity*>& l = gRwObjectList;

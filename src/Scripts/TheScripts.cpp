@@ -110,6 +110,9 @@
 #include "Sprite2d.h"
 #include "IdVector.h"
 #include "IntTriple.h"
+extern int gScrMisc2_abf010[4]; // 0xabf010
+extern char gScriptSpace[0x41ac8]; // 0xac12d0
+extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 unsigned short g_c97e3c[20]; // 0xc97e3c
 int gScrPairs[32]; // 0xcc6010
 tScriptParam gScriptParams[32]; // 0xabb610
@@ -120,7 +123,6 @@ ObjectPool<CPed>* gPedPool; // 0xc018a8
 ObjectPool<CVehiclePoolSlot>* gVehiclePool; // 0xc018ac
 ObjectPool<CCutsceneObject>* gObjectPool; // 0xc018b4
 unsigned short gGroupIds_c96758[8]; // 0xc96758
-extern char gCheat_9e0cb3; // 0x9e0cb3
 extern char gCheatActive[0x5c];              // 0x9e0c58
 
 
@@ -374,7 +376,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             }
             if (found >= 0) {
                 (pool->GetAtRef(found))->SetCharCreatedBy(2);
-                gPopulationCounts[0]++;
+                (gPedTypeCounts_c9bf78 + 1)[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(found, 2);
             }
@@ -487,7 +489,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             }
             if (found >= 0) {
                 (pool->GetAtRef(found))->SetCharCreatedBy(2);
-                gPopulationCounts[0]++;
+                (gPedTypeCounts_c9bf78 + 1)[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(found, 2);
             }
@@ -1685,7 +1687,6 @@ void Func_57def0_985(int model, CVector* pos, float radius, bool flat, short* co
                      bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
 extern char g_cdb1e6;                                                                   // 0xcdb1e6
 extern char g_c9d00c;                                                                   // 0xc9d00c
-extern char g_abbe22;                                                                   // 0xabbe22
 extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
 extern int g_bfc4fc;                                                                    // 0xbfc4fc
 extern int g_abbe10;                                                                    // 0xabbe10
@@ -1825,7 +1826,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             return 0;
         case 0x9a6: // flag 0xabbe22 = (param != 0)
             CollectParameters(1);
-            g_abbe22 = gScriptParams[0].iParam != 0;
+            g_abbe21[1] = gScriptParams[0].iParam != 0;
             return 0;
         case 0x9a8: { // condition: ped (handle) +0x46c bit 15 and +0x754 == 2
             CollectParameters(1);
@@ -2489,7 +2490,6 @@ bool IsSkipWaitingForScriptToFadeIn(); // 0x444340
 extern char g_cb92e8;           // 0xcb92e8
 extern char gRecs[394][0x1c]; // 0xabc4f8 (28-byte records, indexed backwards) 394 rows, see unit_4756df.cpp
 void ToggleCheat(int a);        // 0x43a770
-extern char g_9e0cb2;           // 0x9e0cb2
 extern char g_9e2306;           // 0x9e2306
 float g_94b9ec = 0.003f; // 0x94b9ec
 float g_94b9f0_a45 = 0.003f; // 0x94b9f0
@@ -2690,7 +2690,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             if (gScriptParams[0].iParam)
                 ToggleCheat(0x5a);
             else
-                g_9e0cb2 = 0;
+                gCheatActive[90] = 0;
             return 0;
         case 0xa3e: { // the first ped (pool scanned downwards) inside the box centre (p0..p2), half-size (p3..p5), as a handle or -1
             CollectParameters(6);
@@ -3594,7 +3594,6 @@ void ChangeBlipDisplay(int handle, unsigned char display); // 0x5a0f00
 // pools and callees of commands 300-699 (placeholder names unless the codebase names them)
 extern tUsedObject gUsedObjects[395];          // 0xabc4e0
 extern CPlayerInfo gPlayerInfos[2];             // 0xc100d0
-int gOnMissionFlag; // 0xabf01c (global variable offset)
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 void ForceWeatherNow(short t);                 // 0x75cb50
 void Func_75cb70();                            // 0x75cb70 release weather
@@ -4036,7 +4035,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
         }
         case 0x180: // set on-mission flag variable (a global variable's offset, read inline)
             ip++;
-            gOnMissionFlag = *(unsigned short*)ip;
+            gScrMisc2_abf010[3] = *(unsigned short*)ip;
             ip += 2;
             return 0;
         case 0x186:
@@ -4458,7 +4457,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
                 t.m_WarpingInToCar = 1;
                 t.ProcessPed(ped);
             }
-            gPopulationCounts[0]++;
+            (gPedTypeCounts_c9bf78 + 1)[0]++;
             WorldAdd((CEntity*)ped);
             gScriptParams[0].iParam = gPedPool->GetRef(ped);
             StoreParameters(1);
@@ -5324,7 +5323,6 @@ char Func_4317b0_41e(CEntity* v, CVector* destination, int a, int water);       
 bool __stdcall Func_48edb0(int type, int a, int b, int c);                                // 0x48edb0
 bool Func_586790(CVector* pos, CZoneName name, int type);                                      // 0x586790
 float FindCeilingZFor3DCoord_582ad0(float x, float y, float z, bool* found);              // 0x582ad0
-int g_abf014; // 0xabf014 (the last ped taken over by 0x2dd)
 unsigned int Func_5cb440();                                                               // 0x5cb440
 bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int a);      // 0x76cae0
 void Func_48bfc0(float x1, float y1, float z1, float x2, float y2, float z2);         // 0x48bfc0
@@ -5609,7 +5607,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
                 if (!ped)
                     continue;
                 int handle = pool->GetRef(ped);
-                if (handle == g_abf014)
+                if (handle == gScrMisc2_abf010[1])
                     continue;
                 if (ped->m_createdBy != 1 || (ped->m_flags & 0x800) || (ped->field_470 & 8))
                     continue;
@@ -5636,9 +5634,9 @@ char CRunningScript::ProcessCommands700To799(int command) {
                 if (covered)
                     continue;
                 found = handle;
-                g_abf014 = handle;
+                gScrMisc2_abf010[1] = handle;
                 ped->SetCharCreatedBy(2);
-                gPopulationCounts[0]++;
+                (gPedTypeCounts_c9bf78 + 1)[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(handle, 2);
             }
@@ -5952,7 +5950,6 @@ void DrawScriptSpheres() {
 
 extern CPlayerInfo gPlayerInfos[2];    // 0xc100d0 (0x190 each)
 extern unsigned char gPlayerIndex; // 0xc100bc
-extern int gOnMissionFlag;      // 0xabf01c: offset of $ONMISSION in the script space
 void ClearScriptTimers();              // 0x6cb870
 
 extern CEntity* gObjects[20]; // 0xabc350
@@ -6405,7 +6402,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
             WorldAdd(ped);
-            gPopulationCounts[0]++; // the mission ped count
+            (gPedTypeCounts_c9bf78 + 1)[0]++; // the mission ped count
             gScriptParams[0].iParam = gPedPool->GetRef((CPed*)ped);
             StoreParameters(1);
             if (missionCleanup)
@@ -6603,7 +6600,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
                     CPedGroup* grp = FindPedGroupOf(ped);
                     if (grp && grp->membership.IsFollower(ped))
                         grp->membership.Func_616d30(ped);
-                    gPopulationCounts[0]--;
+                    (gPedTypeCounts_c9bf78 + 1)[0]--;
                     ped->field_470 |= 8;
                     RemoveReferencesToDeletedObject((CEntity*)ped);
                 }
@@ -7567,7 +7564,7 @@ decrement:
 // to its first return address and $ONMISSION is cleared
 // 0x48af80
 void CRunningScript::DoDeathArrestCheck() {
-    if (!deathArrestCheck || !gOnMissionFlag || *(int*)(gScriptSpace + gOnMissionFlag) != 1)
+    if (!deathArrestCheck || !gScrMisc2_abf010[3] || *(int*)(gScriptSpace + gScrMisc2_abf010[3]) != 1)
         return;
     CPlayerInfo* p = &gPlayerInfos[gPlayerIndex];
     if (!p->IsWasted() && !gPlayerInfos[gPlayerIndex].IsBusted())
@@ -7577,7 +7574,7 @@ void CRunningScript::DoDeathArrestCheck() {
     sp--;
     ip = stack[sp];
     ClearScriptTimers();
-    *(int*)(gScriptSpace + gOnMissionFlag) = 0;
+    *(int*)(gScriptSpace + gScrMisc2_abf010[3]) = 0;
     wastedOrBusted = 1;
     wakeTime = 0;
 }
@@ -7697,7 +7694,7 @@ void RemoveThisPed(CPed* ped_) {
     RemoveReferencesToDeletedObject((CEntity*)ped);
     delete ped; // vtable slot 0 (deleting destructor), as the original
     if (mission)
-        gPopulationCounts[0]--;
+        (gPedTypeCounts_c9bf78 + 1)[0]--;
 }
 
 void JoinCarWithRoadSystem(CVehicle* v);                               // 0x4314d0
@@ -7713,7 +7710,7 @@ void CleanUpThisPed(CPed* ped_) {
         return;
     ped->SetCharCreatedBy(1);
     if (ped->field_478 & 0x10) {
-        gPopulationCounts[0]--;
+        (gPedTypeCounts_c9bf78 + 1)[0]--;
         return;
     }
     CVehicle* v;
@@ -7777,7 +7774,7 @@ void CleanUpThisPed(CPed* ped_) {
         }
     }
 done:
-    gPopulationCounts[0]--;
+    (gPedTypeCounts_c9bf78 + 1)[0]--;
 }
 
 void RemoveKeptCar(CEntity* v);         // 0x425690
@@ -8438,15 +8435,14 @@ CRunningScript* StartNewScript_469cb0(int ip);       // 0x469cb0
 extern short gNumExclusive;                          // 0xabbe34
 extern int gMissionOffsets[200];                    // 0xabbe48
 extern unsigned char g_bffbe0;                       // 0xbffbe0
-char gMissionSpace_af2010[0x10d88]; // 0xaf2010
 extern char gStatNameBuf[356];                              // 0xbfe9b0
 extern char gMissionActive;                          // 0xabbe2a
 static void StartMission_48f() {
     MissionCleanupInit();
-    CRunningScript* s = StartNewScript_469cb0((intptr_t)gMissionSpace_af2010);
+    CRunningScript* s = StartNewScript_469cb0((intptr_t)(gScriptSpace + 200000));
     s->missionCleanup = 1;
     s->isMission = 1;
-    s->base = gMissionSpace_af2010;
+    s->base = (gScriptSpace + 200000);
     gMissionActive = 1;
     ResetGameLogicState(0);
 }
@@ -8464,8 +8460,6 @@ extern char g_bd6f40;                                                           
 extern CAudioEngine AudioEngine;                                                                      // 0x93c998
 CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570 (creates a driver)
 bool IsMetric();                                                                                  // 0x54d740 language byte 0xc339bc != 0
-extern char gCheat_9e0c7a;                                                                           // 0x9e0c7a
-char gCheat_9e0c7b_d10; // 0x9e0c7b
 extern CText gText;                                                                              // 0x949960
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);                 // 0x594cb0 help message
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s);    // 0x6cb890 add to brief
@@ -8795,7 +8789,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
                     FILE* f = FileOpen(gStatNameBuf, "rb");
                     if ((intptr_t)f > 0) {
                         FileSeek(f, off, 0);
-                        read = FileRead(f, gMissionSpace_af2010, 0x10d88);
+                        read = FileRead(f, (gScriptSpace + 200000), 0x10d88);
                         FileClose(f);
                         if (read >= 1)
                             StartMission_48f();
@@ -8806,7 +8800,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
             if (!g_bffbe0) {
                 FILE* f = FileOpen("data\\script\\main.scm", "rb");
                 FileSeek(f, off, 0);
-                FileRead(f, gMissionSpace_af2010, 0x10d88);
+                FileRead(f, (gScriptSpace + 200000), 0x10d88);
                 FileClose(f);
                 StartMission_48f();
             }
@@ -8857,7 +8851,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
             return 0;
         }
         case 0x445: // any of the cheats 0x9e0c74 / 0x9e0c7a / 0x9e0c7b on
-            UpdateCompareFlag(gCheat || gCheat_9e0c7a || gCheat_9e0c7b_d10);
+            UpdateCompareFlag(gCheat || gCheatActive[34] || gCheatActive[35]);
             return 0;
         case 0x3f0: // (flag at 0xabbe3a: 1 off, 2 on)
             CollectParameters(1);
@@ -9738,7 +9732,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
             ClearSpaceForMissionEntity_48bfe0((CVector*)pos, (CEntity*)ped);
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
-            gPopulationCounts[0]++;
+            (gPedTypeCounts_c9bf78 + 1)[0]++;
             gScriptParams[0].iParam = gPedPool->GetRef(ped);
             StoreParameters(1);
             if (missionCleanup)
@@ -10437,7 +10431,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             CPed* ped = Func_631570(veh, 0, -1, gScriptParams[1].iParam, 0, 0);
             ped->SetCharCreatedBy(2);
             ped->m_nPedFlags &= 0x7fffffff;
-            gPopulationCounts[0]++;
+            (gPedTypeCounts_c9bf78 + 1)[0]++;
             gScriptParams[0].iParam = gPedPool->GetRef(ped);
             StoreParameters(1);
             if (missionCleanup)
@@ -10486,7 +10480,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             if (gScriptParams[0].iParam != 0)
                 ToggleCheat(0x5b);
             else
-                gCheat_9e0cb3 = 0;
+                gCheatActive[91] = 0;
             return 0;
         case 0x574: { // (vehicle, on): flags +0x40 0x2004; when on and this+0xc6: re-add to the world with +0x1c |= 0x40000
             CollectParameters(2);
@@ -10571,7 +10565,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             ped->SetCharCreatedBy(2);
             (ped->GetIntelligence()->GetTaskManager())->SetTask((CTask*)0, 3, 0);
             ped->m_nPedFlags &= 0x7fffffff;
-            gPopulationCounts[0]++;
+            (gPedTypeCounts_c9bf78 + 1)[0]++;
             gScriptParams[0].iParam = gPedPool->GetRef(ped);
             StoreParameters(1);
             if (missionCleanup)

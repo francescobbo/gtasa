@@ -12,6 +12,7 @@
 #include "Timer.h"
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
+extern char g_abbe21[6]; // 0xabbe21
 CZone gMapZones_c2eb10[39]; // 0xc2eb10
 CZoneInfo gZoneInfos[380]; // 0xc2eff8
 CZone gNavigZones_c309a0[380]; // 0xc309a0
@@ -236,14 +237,13 @@ static void UpperZoneName_586(char* s) {
 }
 // a zone from an IPL zone line: types 0/1 are navigation zones, 3 map zones (names upper-cased, 7 chars)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-extern char g_abbe24;                                  // 0xabbe24
 // the player's level (0xc3099c); outside interiors the map square under the player becomes visited
 // 0x5863a0
 void Func_5863a0() {
     CVector pos;
     FindPlayerCoors_560ce0(&pos, -1);
     g_c3099c = GetLevelFromPosition_585c80(&pos.x);
-    if (g_abbe24 || gCurrArea || Func_585a70(pos.x, pos.y))
+    if (g_abbe21[3] || gCurrArea || Func_585a70(pos.x, pos.y))
         return;
     float x = pos.x < 2999.0f ? pos.x : 2999.0f;
     float y = pos.y < 2999.0f ? pos.y : 2999.0f;

@@ -28,6 +28,7 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "PlayerPed.h"
+extern int gCarCounts[9]; // 0x9e0bd4
 int d6c_cb92d4; // 0xcb92d4
 int g_cb9040; // 0xcb9040
 float g_cb9054; // 0xcb9054
@@ -900,8 +901,6 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gPlayerIndex;                                                                      // 0xc100bc (player index)
 extern char g_c0fee4;                                                                               // 0xc0fee4
-extern int gNumAmbulances;                                                                                // 0x9e0be8
-extern int gNumFiretrucks;                                                                                // 0x9e0bec
 bool PlayerNoRain();                                                                               // 0x7608e0
 void AddExplosion(CEntity* a, CEntity* b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
 
@@ -967,13 +966,13 @@ void CHeli::BlowUpCar(CEntity* damager, bool noEffect) {
     if (al & 2) {
         al &= 0xfd;
         self->m_vehicleFlagBytes[0] = (char)al;
-        gNumAmbulances--;
+        gCarCounts[5]--;
     }
     al = self->m_vehicleFlagBytes[0];
     if (al & 4) {
         al &= 0xfb;
         self->m_vehicleFlagBytes[0] = (char)al;
-        gNumFiretrucks--;
+        gCarCounts[6]--;
     }
     ((CVehicle*)self)->ChangeLawEnforcerState(0);
     gFireManager.StartFire((CPhysical*)self, damager, 0.8f, 1, 0x1b58, 0);

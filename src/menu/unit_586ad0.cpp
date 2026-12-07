@@ -110,7 +110,6 @@ char g_c007d1; // 0xc007d1
 char g_c007be; // 0xc007be
 char g_c007d2; // 0xc007d2
 int gHelpState; // 0xc3559c
-float g_c35514; // 0xc35514
 char g_c35ee8; // 0xc35ee8
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
@@ -153,8 +152,6 @@ extern unsigned char gPlayerIndex; // 0xc100bc
 unsigned char gB_c354ba; // 0xc354ba
 int gD_c354c0; // 0xc354c0
 unsigned char gCounterOn_c354c4[4]; // 0xc354c4
-float g_c35510; // 0xc35510
-extern float g_c35514;             // 0xc35514
 int gD_c35518; // 0xc35518
 int gD_c3551c; // 0xc3551c
 int gD_c35520; // 0xc35520
@@ -975,7 +972,6 @@ unsigned short gMapKey_c0063c; // 0xc0063c
 char gMapTilesVisible; // 0xc3545c
 unsigned gMapTilesStart; // 0xc35460
 extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
-char g_abbe24; // 0xabbe24
 extern short gRadarLegendSprites_5a3[175];           // 0xc36498
 extern unsigned short gRadarLegendCount_5a3;         // 0xc36838
 
@@ -1081,7 +1077,7 @@ void CMenuMgr::Func_588dc0() {
                 }
             }
         }
-        if (!g_abbe21[0] && !g_abbe24)
+        if (!g_abbe21[0] && !g_abbe21[3])
             Func_5a59f0();
     }
 
@@ -2596,7 +2592,7 @@ void CMenuMgr::MapPageInput_58b040() {
     gMapDrawing = 1;
     if (((pad->field_22 && !pad->field_52) || (Func_586a90() && !gMouseCur.lmb) ||
          (gNewKeyState.standardKeys[84] && !gOldKeyState.standardKeys[84]) || (gNewKeyState.standardKeys[116] && !gOldKeyState.standardKeys[116])) &&
-        !g_abbe21[0] && !g_abbe24) {
+        !g_abbe21[0] && !g_abbe21[3]) {
         if (!this->m_nTargetBlipIndex) {
             AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
             const CVector position = {this->m_vMousePosX, this->m_vMousePosY, 0.0f};
@@ -3748,8 +3744,8 @@ void Func_5948e0() {
     gHelpYOff = 150.0f;
     gArr_c3550c[0] = 0.0f;
     gF_c354cc = 0.0f;
-    g_c35510 = 0.0f;
-    g_c35514 = 0.0f;
+    gArr_c3550c[1] = 0.0f;
+    gArr_c3550c[2] = 0.0f;
     gD_c35518 = 0;
     gD_c3551c = 0;
     gD_c35520 = 0;
@@ -3937,7 +3933,7 @@ void SetBigMessage(char* text, unsigned short slot) {
 
 // 0x5951b0
 void Func_5951b0() {
-    g_c35514 = 0.0f;
+    gArr_c3550c[2] = 0.0f;
     g_c35ee8 = 0;
     gArr_c3550c[0] = 0.0f;
     g_c35de8 = 0;
@@ -4038,12 +4034,9 @@ const char* g_c35a64_596; // 0xc35a64 name being shown
 extern int g_c35a58;                    // 0xc35a58: state 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
 int g_c35a5c_596; // 0xc35a5c fade (0..1000)
 extern int g_c35a60;                    // 0xc35a60: time shown (ms)
-extern char g_abbe24;                   // 0xabbe24
 char g_abbe20; // 0xabbe20
 extern int g_9e22a4;                    // 0x9e22a4
 extern int gVehNameState;               // 0xc35578
-extern float g_c35510;                  // 0xc35510
-extern float g_c35514;                  // 0xc35514
 extern int gScreenH;                    // 0xca3db4
 unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
@@ -4162,7 +4155,7 @@ void Func_596e00() {
     if (gField_c362fc != g_c362f8_596) {
         switch (g_c35a58) {
             case 0:
-                if ((!g_abbe24 && g_abbe20) || g_9e22a4 == 1 || g_9e22a4 == 2) {
+                if ((!g_abbe21[3] && g_abbe20) || g_9e22a4 == 1 || g_9e22a4 == 2) {
                     g_c35a58 = 2;
                     g_c35a60 = 0;
                     g_c35a5c_596 = 0;
@@ -4231,7 +4224,7 @@ void Func_596e00() {
     }
     alpha = (float)g_c35a5c_596 / (float)1000.0 * (float)255.0;
 draw:
-    if (gArr_c36168[0] || g_c35510 != 0.0f || g_c35514 != 0.0f) {
+    if (gArr_c36168[0] || gArr_c3550c[1] != 0.0f || gArr_c3550c[2] != 0.0f) {
         g_c35a58 = 3;
         return;
     }
@@ -4811,8 +4804,8 @@ void Func_599020() {
     unsigned int c; // CRGBA without a constructor call: GetRGB fills it
     if (g_c35ee8) {
         static float y = (float)(gScreenH / 2) - (float)gScreenH / 448.0 * 30.0;
-        if (g_c35514 == 0.0f) {
-            g_c35514 = 1.0f;
+        if (gArr_c3550c[2] == 0.0f) {
+            gArr_c3550c[2] = 1.0f;
             g_c354dc_599 = 0.0f;
             if (gVehNameState)
                 gVehNameState = 0;
@@ -4841,7 +4834,7 @@ void Func_599020() {
         PrintStringFromBottom_738290((float)(SW / 2), y, &g_c35ee8);
         return;
     }
-    g_c35514 = 0.0f;
+    gArr_c3550c[2] = 0.0f;
 }
 
 extern char g_abb8f6;                  // 0xabb8f6 (which pass draws the style 3 text)
@@ -4939,10 +4932,10 @@ float g_c354d8_599; // 0xc354d8 (alpha)
 // 0x5998d0
 void Func_5998d0() {
     if (gBigMsg0_c35e68[0]) {
-        if (g_c35510 == 0.0f) {
+        if (gArr_c3550c[1] == 0.0f) {
             g_c354f4_599 = -60.0f;
             g_c35a58 = 0;
-            g_c35510 = 1.0f;
+            gArr_c3550c[1] = 1.0f;
             g_c35a5c_596 = 0;
             SetHelpMessage(0, 1, 0, 0);
             return;
@@ -4957,15 +4950,15 @@ void Func_5998d0() {
             g_c354f4_599 = (float)((float)(unsigned)(gTimeStep / 50.0 * 1000.0) * 0.30000001192092896 + g_c354f4_599);
             g_c354d8_599 = 255.0f;
         } else {
-            g_c35510 = gTimeStep + g_c35510;
-            if (g_c35510 >= 120.0) {
-                g_c35510 = 120.0f;
+            gArr_c3550c[1] = gTimeStep + gArr_c3550c[1];
+            if (gArr_c3550c[1] >= 120.0) {
+                gArr_c3550c[1] = 120.0f;
                 g_c354d8_599 = (float)(g_c354d8_599 - (float)(unsigned)Func_41cbe0());
             }
             if (g_c354d8_599 <= 0.0f) {
                 g_c354d8_599 = 0.0f;
                 gBigMsg0_c35e68[0] = 0;
-                g_c35510 = 0.0f;
+                gArr_c3550c[1] = 0.0f;
             }
         }
         Font_736e60(2);
@@ -4978,7 +4971,7 @@ void Func_5998d0() {
                                      (float)(gScreenH - gScreenH / 448.0 * 115.0), gBigMsg0_c35e68);
         Font_736e60(0);
     } else {
-        g_c35510 = 0.0f;
+        gArr_c3550c[1] = 0.0f;
     }
 }
 

@@ -46,6 +46,7 @@
 #include "CarPathLink.h"
 #include "DataGlobalsC.h"
 #include "KeptCars.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 CPathFind gPaths; // 0x9e6a90
 CVehicle* g_9e0bc4[2]; // 0x9e0bc4
 
@@ -1212,8 +1213,6 @@ float g_91419c = 0.0004f; // 0x91419c
 extern float g_c98fa4;                          // 0xc98fa4
 extern float g_c98fa8;                          // 0xc98fa8
 float g_c98fac; // 0xc98fac
-extern char g_9e0ca2; // 0x9e0ca2
-char g_9e0c83; // 0x9e0c83
 char g_c9d00a; // 0xc9d00a
 extern char g_c9d00c; // 0xc9d00c
 unsigned short g_c9c598_426; // 0xc9c598 a car model
@@ -1429,18 +1428,18 @@ int ChooseCarModelToLoad_4266d0(int* type) {
     int total = (int)(g_c98fa8 + g_c98fac + g_c98fa4 + g_c98fa0);
     if (total < 1)
         return -1;
-    if (g_9e0ca2 && (int)(Rand01_426() * 100.0) != 0)
+    if (gCheatActive[74] && (int)(Rand01_426() * 100.0) != 0)
         return -1;
     float f = (float)(rand() / 32767.0 * 1.0 + 0.0);
     float t = (float)total;
-    if (!(g_c98fac / t <= f) && !g_9e0c83) {
+    if (!(g_c98fac / t <= f) && !gCheatActive[43]) {
         *type = 0x19;
         int m = g_c9c598_426;
         if (gStreamingInfo[m].loadState != 1)
             return -1;
         return m;
     }
-    if (f < (g_c98fa8 + g_c98fac) / t || g_9e0c83) {
+    if (f < (g_c98fa8 + g_c98fac) / t || gCheatActive[43]) {
         CZoneInfo* z = gCurrentZoneInfo;
         if (g_c9d00a)
             return -1;
@@ -1455,7 +1454,7 @@ int ChooseCarModelToLoad_4266d0(int* type) {
             r -= z->GangStrength[gang];
             gang++;
         }
-        if (g_9e0c83)
+        if (gCheatActive[43])
             gang = (int)(Rand01_426() * 9.0);
         *type = gang + 0xe;
         if (Func_632290(gang) < 0)

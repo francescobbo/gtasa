@@ -49,6 +49,7 @@
 #include "Clothes.h"
 #include "rw_min.h"
 #include "rw_api.h"
+extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
 unsigned Func_41cbe0();                                    // 0x41cbe0 the time step in ms
 float g_948e1c = 1.4f; // 0x948e1c
 void Func_6a4720(CAnimBlendAssociation* anim, CTaskSimpleLand* data); // 0x6a4720
@@ -493,7 +494,6 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
 
 // names: globals and callees of 0x6a6e50 / 0x6a6fd0 (no evidence beyond the asm)
 unsigned char g_95e598; // 0x95e598 (flag, 1 = the factory at 0xb12de0 is usable)
-CBaseModelInfo* g_b12de0; // 0xb12de0 the jetpack's model info (model 0x172), CreateInstance (slot 11) makes the object stored at +0x40
 extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
 CVector g_9456e8 = {0.0f, 1.0f, 0.0f};                                                  // 0x9456e8 an axis
 void RequestModel_408b00(int id, int flags);                                            // 0x408b00
@@ -504,7 +504,7 @@ bool CTaskSimpleJetPack::ProcessAnims(CPed* ped) {
     if (g_95e598 != 1) {
         RequestModel_408b00(0x172, 8);
     } else if (!this->m_JetPackClump) {
-        CBaseModelInfo* obj = g_b12de0;
+        CBaseModelInfo* obj = gModelInfos[370];
         this->m_JetPackClump = obj->CreateInstance();
         obj->AddRef();
     }

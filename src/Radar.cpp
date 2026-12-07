@@ -43,7 +43,6 @@
 #include "AEAudioGameState.h"
 #include "Pools.h"
 tRadarTrace gBlips_c36858[175]; // 0xc36858
-char g_abbe23; // 0xabbe23
 int gRadarTxds_c365f8[12*12]; // 0xc365f8
 
 // Unit 0x59f8b0-0x5a6240 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): radar.
@@ -60,7 +59,6 @@ void Func_5a06c0(float* radar, float* world); // 0x5a06c0: world -> radar
 float Func_5a0420(float* v);                  // 0x5a0420
 char gMapDrawing; // 0xc33991
 extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
-extern char g_abbe24;                         // 0xabbe24
 float g_c339a8; // 0xc339a8
 float g_c339ac; // 0xc339ac
 float g_c3399c; // 0xc3399c
@@ -389,7 +387,7 @@ void Func_5a2e50() {
     Func_5a2c80();
     float pos[3];
     Func_5610d0(pos, 0);
-    if (g_abbe21[0] || g_abbe24)
+    if (g_abbe21[0] || g_abbe21[3])
         pos[0] = pos[1] = 0.0f;
     float w[2] = {pos[0], pos[1]};
     float r[2];
@@ -510,7 +508,7 @@ void Func_5a3fb0() {
     Func_5a0810();
     float r;
     if (!FindPlayerVehicle(-1, false) || gPlayerInfos[gPlayerIndex].IsPlayerInRemoteMode()) {
-        r = g_abbe23 ? (float)(int)(180 - g_abbe23) : 180.0f;
+        r = g_abbe21[2] ? (float)(int)(180 - g_abbe21[2]) : 180.0f;
     } else if (FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4 &&
                (FindPlayerVehicle(-1, false))->m_modelIndex != 0x21b) {
         CVehicle* v = (FindPlayerVehicle(-1, false));
@@ -890,7 +888,7 @@ void DrawRadarTile_5a3570(int x, int y) {
     RadarTileCorners_5a2040(x, y, world);
     bool ocean = x < 0 || x >= 12 || y < 0 || y >= 12;
     void** texture = 0;
-    if (!ocean && !g_abbe24) {
+    if (!ocean && !g_abbe21[3]) {
         int slot = gRadarTxds_c365f8[x + 12 * y];
         if (slot == -1)
             return;
@@ -919,7 +917,7 @@ void DrawRadarTile_5a3570(int x, int y) {
         Func_5a0620(&screen[i].x, &clipped[i].x);
     }
     RadarRenderState(1, texture ? (uintptr_t)*texture : 0);
-    unsigned char shade = g_abbe24 ? 204 : 255;
+    unsigned char shade = g_abbe21[3] ? 204 : 255;
     CRGBA color = ocean ? CRGBA(111, 137, 170, 255) : CRGBA(shade, shade, shade, 255);
     SetTexturedSpriteVertices_757010(count, &screen[0].x, &uv[0].x, color);
     if (count > 2)
@@ -1416,7 +1414,7 @@ void Func_5a4220(int index, char pass) {
     Func_5a06c0(&radar.x, &position.x);
     float length = Func_5a0420(&radar.x);
     unsigned char alpha = RadarBlipAlpha_5a0580(length);
-    if (g_abbe23)
+    if (g_abbe21[2])
         length = 255.0f;
     if (!(flags & 0x20))
         alpha = (unsigned char)color;
@@ -1470,7 +1468,6 @@ legend:
 }
 
 float gRadarRunways_5a5[4][4] = {1750.0f, -2494.0f, 180.0f, 1000.0f, -1373.0f, 120.0f, 315.0f, 1500.0f, 1478.0f, 1461.0f, 90.0f, 1200.0f, 175.0f, 2502.0f, 180.0f, 1000.0f}; // 0x943118 x, y, heading (degrees), approach length
-char g_abbe22; // 0xabbe22
 char gRunwayApproachHidden_5a4; // 0xc384d8
 unsigned gRunwayApproachLast_5a4; // 0xc384dc
 short gRunwayApproachMark_5a4; // 0xc384e0 (function static)
@@ -1613,7 +1610,7 @@ void Func_5a44b0(int index, char pass) {
     if ((blip->m_flags & 4) && length > 1.0f && !gMapDrawing)
         return;
     int type = (unsigned char)blip->m_type >> 2 & 0xf;
-    if (g_abbe23 && !FindPlayerVehicle(-1, false) && type != 3 && type != 7) {
+    if (g_abbe21[2] && !FindPlayerVehicle(-1, false) && type != 3 && type != 7) {
         if (pass)
             return;
         if (!(blip->m_flags & 0x10) &&((CVector2D*)&radar)->Magnitude() > 1.0f)
@@ -1628,11 +1625,11 @@ void Func_5a44b0(int index, char pass) {
         Func_5610d0(&player.x, 0);
         int height;
         if (z - 2.0 > player.z) {
-            if (!g_abbe22)
+            if (!g_abbe21[1])
                 return;
             height = 0;
         } else if (z + 4.0 < player.z) {
-            if (!g_abbe22)
+            if (!g_abbe21[1])
                 return;
             height = 1;
         } else {
@@ -1938,7 +1935,7 @@ void Func_5a59f0() {
                     }
                     case 6:
                     case 8:
-                        if (layer == 3 && (!g_abbe24 || !gMapDrawing))
+                        if (layer == 3 && (!g_abbe21[3] || !gMapDrawing))
                             Func_5a44b0(i, pass);
                         break;
                 }

@@ -42,6 +42,7 @@
 #include "TaskAllocator.h"
 #include "PedAttractor.h"
 #include "PoolClasses.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // Unit 0x560fe0-0x566000 (split from unit_56061a.cpp; start: low objmap boundary): player info (clear, skin, data).
 
@@ -87,7 +88,6 @@ char CPlayerInfo::IsWasted() { return m_nPlayerState == 1; }
 // 0x561260
 char CPlayerInfo::IsBusted() { return m_nPlayerState == 2; }
 
-char g_9e0c9c; // 0x9e0c9c
 extern char g_c3647b;                                 // 0xc3647b
 extern char g_bd6f3d;                                 // 0xbd6f3d
 extern unsigned char gClockHours;                     // 0xbfd4c7 (the clock hour, judging by the once-per-change counter)
@@ -102,7 +102,7 @@ void DisplayStatUpdate(int how, int stat, float v);   // 0x572370
 // or muscle (0x17), else health (ped +0x540), with a one-time "NOTEAT" message
 // 0x561310
 void CPlayerInfo::WorkOutEnergyFromHunger() {
-    if (g_9e0c9c)
+    if (gCheatActive[68])
         return;
     static unsigned char lastHour = gClockHours; // 0xc017fe
     field_146 = 0;

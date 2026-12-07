@@ -67,6 +67,8 @@
 #include "World.h"
 #include "PsGlobal.h"
 #include "rw_api.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned char g_ccef37; // 0xccef37
 CEntity* gDraft_DAT_00bfd094[13]; // 0xbfd094
 CVector g_bfc438; // 0xbfc438
@@ -365,8 +367,6 @@ char gDraft_DAT_00bffc16; // 0xbffc16
 char gDraft_DAT_00c007ba; // 0xc007ba
 float gDraft_DAT_00c007c0; // 0xc007c0
 char gDraft_DAT_00c007ce; // 0xc007ce
-float gDraft__DAT_00c0f70c; // 0xc0f70c
-float gDraft__DAT_00c0f710; // 0xc0f710
 unsigned gFrameCounter; // 0xc0fd40
 unsigned int gDraft_DAT_00c2e598; // 0xc2e598
 unsigned int gDraft_DAT_00c2e59c; // 0xc2e59c
@@ -5577,19 +5577,16 @@ bool GetIsTimeInRange(unsigned char on, unsigned char off) {
     return false;
 }
 
-char g_9e0c63_53b; // 0x9e0c63 advance a minute every frame
-char g_9e0c8f_53b; // 0x9e0c8f clock stopped
-char g_9e0c90_53b; // 0x9e0c90 clock stopped
 unsigned char gDaysInMonth_93f66b[1] = {63}; // 0x93f66b (indexed by month)
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 // advances the game clock: a minute per 0xbfd4d0 ms (or every frame with 0x9e0c63), carrying into
 // hours, days (stat 0x86 += 1), weekday and month; then the seconds from the remainder
 // 0x53b020
 void Func_53b020() {
-    if (((int)(gTimeMs - gClockLastTick) > g_bfd4d0 || g_9e0c63_53b) && !g_9e0c8f_53b && !g_9e0c90_53b) {
+    if (((int)(gTimeMs - gClockLastTick) > g_bfd4d0 || gCheatActive[11]) && !gCheatActive[55] && !gCheatActive[56]) {
         gClockMinutes++;
         gClockLastTick += g_bfd4d0;
-        if (g_9e0c63_53b)
+        if (gCheatActive[11])
             gClockLastTick = gTimeMs;
         if (gClockMinutes >= 60) {
             gClockMinutes = 0;
@@ -9450,7 +9447,7 @@ LAB_0051c075:
     pPad = CPad::GetPad(1);
     if (((pPad->field_24 == 0) || (pPad->field_54 != 0)) &&
         (gDraft_DAT_00bffc16 != '\0')) {
-        StoreShadowToBeRendered(2, gTex, pfVar10, 12.0f, 0, 0, -12.0f, 0x80, 0x80, 0x80, 0x80,
+        StoreShadowToBeRendered(2, gShadowTextures_cdb2f0[5], pfVar10, 12.0f, 0, 0, -12.0f, 0x80, 0x80, 0x80, 0x80,
                            1000.0f, 0, 1.0f, 0, 0);
     }
     if (gHudOn != '\0') {
@@ -11003,8 +11000,8 @@ LAB_0051f616:
     local_58 = 0.0;
     cVar3 = (int)(GetWaterLevel(*pfVar4, this->m_vecSource.y, this->m_vecSource.z, (float*)(&local_58), 1, (CVector*)0));
     if ((cVar3 != '\0') && (param_1->m_vecSource.z < local_58 - (float)0.30000001192092896)) {
-        local_8 = gDraft__DAT_00c0f710 * gDraft__DAT_00c0f710 +
-                  gWaterCol[0] * gWaterCol[0] + gDraft__DAT_00c0f70c * gDraft__DAT_00c0f70c;
+        local_8 = gWaterCol[2] * gWaterCol[2] +
+                  gWaterCol[0] * gWaterCol[0] + gWaterCol[1] * gWaterCol[1];
         fVar10 = (double)__CIsqrt();
         local_8 = (float)fVar10;
         if (local_8 <= g_93ee2c_52a) {
@@ -11155,8 +11152,8 @@ LAB_0051f616:
     local_8 = 0.0;
     cVar2 = (int)(GetWaterLevel(this->m_vecSource.x, this->m_vecSource.y, this->m_vecSource.z, (float*)(&local_8), 1, (CVector*)0));
     if ((cVar2 != '\0') && (param_1->m_vecSource.z < local_8 - (float)0.30000001192092896)) {
-        local_8 = gDraft__DAT_00c0f710 * gDraft__DAT_00c0f710 +
-                  gWaterCol[0] * gWaterCol[0] + gDraft__DAT_00c0f70c * gDraft__DAT_00c0f70c;
+        local_8 = gWaterCol[2] * gWaterCol[2] +
+                  gWaterCol[0] * gWaterCol[0] + gWaterCol[1] * gWaterCol[1];
         fVar6 = (double)__CIsqrt();
         local_8 = (float)fVar6;
         if (local_8 <= g_93ee2c_52a) {

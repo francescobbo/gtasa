@@ -23,5 +23,5 @@ one-global-type 1
 one-function-name 7
 no-address-function-names 4071
 global-defined 259
-global-overlap 444
-no-address-global-names 2764
+global-overlap 284
+no-address-global-names 2639

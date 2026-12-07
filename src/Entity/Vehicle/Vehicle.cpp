@@ -94,6 +94,8 @@
 #include "KeyFrameTrans.h"
 #include "Common.h"
 #include "rw_api.h"
+extern int gCarCounts[9]; // 0x9e0bd4
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned short gModelId_93ffe4 = 65535; // 0x93ffe4
 unsigned short gModel_93ffec = 65535; // 0x93ffec
 float g_94ba14 = 0.006f; // 0x94ba14
@@ -671,18 +673,17 @@ void CVehicle::ProcessCarAlarm() {
     this->m_nAlarmState = t - (short)d;
 }
 
-int gCount_9e0bd8_70c; // 0x9e0bd8 vehicles with +0x428 bit 0
 // +0x428 bit 0 set / cleared, counted in 0x9e0bd8
 // 0x70c480
 void CVehicle::ChangeLawEnforcerState(int on) {
     if ((char)on) {
         if (!(m_vehicleFlagBytes[0] & 1)) {
             m_vehicleFlagBytes[0] |= 1;
-            gCount_9e0bd8_70c++;
+            gCarCounts[1]++;
         }
     } else if (m_vehicleFlagBytes[0] & 1) {
         m_vehicleFlagBytes[0] &= 0xfe;
-        gCount_9e0bd8_70c--;
+        gCarCounts[1]--;
     }
 }
 
@@ -2954,8 +2955,6 @@ void RemoveTxdRef_766090(int slot);               // 0x766090
 void ClearBlip(int type, int handle);             // 0x5a52d0
 int FindRecord(int key);                          // 0x56c110
 extern CChain gChains[8];                        // 0xc09ae0
-extern int gNumAmbulances;                              // 0x9e0be8
-extern int gNumFiretrucks;                              // 0x9e0bec
 // 0x70deb0
 void CVehicle::Func_70deb0() {
     int index = FindRecord((intptr_t)this + 0xa320);
@@ -3008,11 +3007,11 @@ CVehicle::~CVehicle() {
     }
     UpdateCarCount(this, 1);
     if (v->m_vehicleFlagBytes[0] & 2) {
-        gNumAmbulances -= 1;
+        gCarCounts[5] -= 1;
         v->m_vehicleFlagBytes[0] &= 0xfd;
     }
     if (v->m_vehicleFlagBytes[0] & 4) {
-        gNumFiretrucks -= 1;
+        gCarCounts[6] -= 1;
         v->m_vehicleFlagBytes[0] &= 0xfb;
     }
     if ((char)v->m_vehicleSpecialColIndex > -1) {
@@ -3409,7 +3408,6 @@ void CBike::RenderLights(int index, CMatrix* matrix, char side) {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)2);
 }
 
-void* gSingleHeadlightShadow_71b; // 0xcdb30c
 void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* texture, CVector* pos,
                                     float frontX, float frontY, float sideX, float sideY, unsigned char r, unsigned char g,
                                     unsigned char b, float rearRange); // 0x74bdc0
@@ -3441,7 +3439,7 @@ void CVehicle::DoHeadLightReflectionSingle(CMatrix* matrix, bool right) {
     point.z += 2.0f;
     point.x += side.x * offset.x;
     point.y += side.y * offset.x;
-    StoreVehicleLightShadow_74bdc0(vehicle, (intptr_t)vehicle + 0x16, gSingleHeadlightShadow_71b, &point,
+    StoreVehicleLightShadow_74bdc0(vehicle, (intptr_t)vehicle + 0x16, gShadowTextures_cdb2f0[7], &point,
                                    front.x * length, front.y * length, front.y * halfWidth, -front.x * halfWidth, 45, 45, 45, 7.0f);
 }
 
@@ -3457,7 +3455,7 @@ void CVehicle::DoHeadLightReflectionTwin(CMatrix* matrix) {
     point.x += front.x * distance;
     point.y += front.y * distance;
     point.z += 2.0f;
-    StoreVehicleLightShadow_74bdc0(vehicle, (intptr_t)vehicle + 0x16, gTex_cdb308, &point,
+    StoreVehicleLightShadow_74bdc0(vehicle, (intptr_t)vehicle + 0x16, gShadowTextures_cdb2f0[6], &point,
                                    front.x * length, front.y * length, front.y * halfWidth, -front.x * halfWidth, 45, 45, 45, 7.0f);
 }
 

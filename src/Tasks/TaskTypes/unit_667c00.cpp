@@ -27,6 +27,7 @@
 #include "PedGroup.h"
 #include "events/EventClasses.h"
 #include "Camera.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 void Func_4680f0(CPointRoute*);                     // 0x4680f0
 void* AllocateObjectDetourRoute(int size); // 0x4680e0
 
@@ -142,7 +143,6 @@ CTask* CTaskComplexEnterCarAsPassenger::Clone() {
 extern CUpsideDownCarCheck gScrB;   // 0xac029c
 unsigned Func_41cbe0();    // 0x41cbe0 the frame's time step (ms)
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
-char g_9e0ca1_669; // 0x9e0ca1
 int Func_65d7f0(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
 int CGameLogic_IsCoopGameGoingOn();                                                  // 0x444000
@@ -498,7 +498,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
         ped->field_478 |= 0x100000;
     if (ped->IsPlayer() && (*veh)->m_driver == ped) {
         CPad* pad = ((CPlayerPed*)ped)->GetPad();
-        if (g_9e0ca1_669 && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && (*veh)->CanPedLeanOut(ped)) {
+        if (gCheatActive[73] && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && (*veh)->CanPedLeanOut(ped)) {
             CTask* t = new CTaskSimpleGangDriveBy(0, 0, 100.0f, 100, 8, 0);
             AddScriptCommand_669(ped, t);
         }

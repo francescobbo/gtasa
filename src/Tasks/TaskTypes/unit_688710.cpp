@@ -33,6 +33,7 @@
 #include "Timer.h"
 #include "AnimManager.h"
 #include "Pad.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned short gModelId_93ffb0 = 65535; // 0x93ffb0
 unsigned short gModelId = 65535; // 0x93ffb4
 // 0x4db9e0 DefaultAnimCB_4db9e0 (TaskSimpleClasses.h) is the callback; the cast is its (void*, void*) signature                                                           // 0x4db9e0, an empty function used as a callback
@@ -1020,7 +1021,6 @@ void Func_674f20(CVector* out, int obj, int bone);          // 0x674f20 bone pos
 void ClearPrints(int a);                                    // 0x6cb810
 extern CText gText;                                         // 0x949960
 void PrintMessageNow(const char* text, int time, int a, int b); // 0x6ccaa0
-extern char g_9e0cb2;                                       // 0x9e0cb2 (a flag, sic: read as char)
 
 // 0x68d3a0
 CTask* CTaskGoToVehicleAndLean::CreateNextSubTask(CPed* p) {
@@ -1761,7 +1761,7 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
         if (id != 0x2d5) {
             if (id == 0xcb) {
                 if (this->field_2c & 0x400) {
-                    if (g_9e0cb2 == 0) {
+                    if (gCheatActive[90] == 0) {
                         if ((FindPlayerPed(-1))->GetPlayerInfoForThisPlayerPed()->m_nMoney < 0x14) {
                             ClearPrints(0);
                             PrintMessageNow(gText.Get("PROS_06"), 2000, 1, 1);
@@ -1987,7 +1987,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     if ((unsigned)(now - this->field_24) <= 0x3e8) return this->m_pSubTask;
     this->field_24 = now;
     CPlayerInfo* b = ((CPlayerPed*)(intptr_t)(intptr_t)ped)->GetPlayerInfoForThisPlayerPed();
-    if (g_9e0cb2) {
+    if (gCheatActive[90]) {
         b->m_nMoney += 2;
     } else if (b->m_nMoney >= 2) {
         b->m_nMoney -= 2;

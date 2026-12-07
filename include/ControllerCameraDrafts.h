@@ -378,8 +378,6 @@ extern float gDraft__DAT_00bfd47c;          // 0xbfd47c
 extern float gDraft__DAT_00bfd480;          // 0xbfd480
 extern float gDraft__DAT_00bfd484;          // 0xbfd484
 extern float gWaterCol[4];                  // 0xc0f708 (water colour r, g, b, a: WaterLevel.cpp reads [0..3])
-extern float gDraft__DAT_00c0f70c;          // 0xc0f70c
-extern float gDraft__DAT_00c0f710;          // 0xc0f710
 extern CColPoint gColPoints_c2e588[32];     // 0xc2e588 (32 contact points: World.cpp checks gNumColPoints_c100c4 >= 32, ColPoint.h; also declared in World.cpp)
 extern float g_ccef30;          // 0xccef30
 extern unsigned short g_d1628c; // 0xd1628c

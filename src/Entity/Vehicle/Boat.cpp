@@ -27,6 +27,7 @@
 #include "Matrix.h"
 #include "ControllerCameraDrafts.h"
 #include "rw_api.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 
 
 // 0x6f1060
@@ -101,7 +102,6 @@ CVehicle* gNearBoats[4]; // 0xca8944
 static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 
 // Draft (haiku workflow): not matched yet.
-char gCheat_9e0c73; // 0x9e0c73
 extern unsigned int gTimeMs;                              // 0x00c0fd74
 float gD_00ca88a8; // 0xca88a8
 float gD_00ca88ac; // 0xca88ac
@@ -148,7 +148,7 @@ void CBoat::Render()
     unsigned char local_44[64];
 
     param_1->m_nTimeTillWeNeedThisCar = gTimeMs + 3000;
-    if (gCheat_9e0c73 == '\0') {
+    if (gCheatActive[27] == '\0') {
         ((CVehicle*)this)->CVehicle::Render();
     }
     if (this->m_modelIndex != 0x1cc) {
@@ -442,7 +442,7 @@ void CBoat::Render()
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, 1);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, 2);
-        if (gCheat_9e0c73 == '\0') {
+        if (gCheatActive[27] == '\0') {
             ((CMatrix*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
             im3dOk = RwIm3DTransform(&gD_00ca88a8, 4, local_44, 1);
             if (im3dOk != 0) {
@@ -471,7 +471,7 @@ void CBoat::Render()
             gD_00ca8934 = 1.0f;
             gD_00ca88ec = 0;
             gD_00ca890c = 0;
-            if (gCheat_9e0c73 == '\0') {
+            if (gCheatActive[27] == '\0') {
                 ((CMatrix*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
                 im3dOk = RwIm3DTransform(&gD_00ca88a8, 4, local_44, 1);
                 if (im3dOk != 0) {

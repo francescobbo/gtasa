@@ -35,6 +35,8 @@
 #include "DataGlobals.h"
 #include "AnimManager.h"
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
+extern char g_abbe21[6]; // 0xabbe21
+extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 // units.txt row 0x4724f0-0x4747b0 (exe bring-up). Placeholder names; fields by offset.
@@ -374,7 +376,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             }
             if (found >= 0) {
                 (gPedPool->GetAtRef(found))->SetCharCreatedBy(2);
-                gPopulationCounts[0]++;
+                (gPedTypeCounts_c9bf78 + 1)[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(found, 2);
             }
@@ -545,7 +547,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x75b: // 0xabbe23 = (byte)param
             CollectParameters(1);
-            g_abbe23 = (char)gScriptParams[0].iParam;
+            g_abbe21[2] = (char)gScriptParams[0].iParam;
             return 0;
         case 0x763: { // vehicle (handle): created by script (+0x4a4 1 or 3) -> 0x70ffe0(2) and added to the mission entities
             CollectParameters(1);

@@ -37,6 +37,7 @@
 #include "Automobile.h"
 #include "Bike.h"
 #include "VehicleModelInfo.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
 void ReportCrime(int a0, CVehicle* v, CPed* p); // 0x541920
@@ -1035,7 +1036,6 @@ CVector Func_674f20(CVehicle* veh, int door);                                   
 void AlignAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66adc0
 void PickUpAnimFinished(CAnimBlendAssociation* assoc, void* task);                                // 0x66b2f0
 void GetInAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66b830
-char gCheat_9e0c8c; // 0x9e0c8c
 float g_9479ac_66e = 0.01f; // 0x9479ac (0.01)
 float g_9479b0_66e = 10.0f; // 0x9479b0 (10.0)
 extern float gTimeStep;                                                          // 0xc0fd50
@@ -1165,7 +1165,7 @@ bool CTaskSimpleCarGetIn::ProcessPed(CPed* p) {
         return true;
     if (m_finished) {
         ped->SelectWeaponForVehicle(0);
-        if (gCheat_9e0c8c && ped->IsPlayer() && m_veh) {
+        if (gCheatActive[52] && ped->IsPlayer() && m_veh) {
             m_veh->m_physicalFlags |= 0x800000; // m_veh: the car
             (m_veh)->m_physicalFlags |= 0x40000;
             m_veh->m_vehicleFlagBytes[2] &= 0xdf;
@@ -1309,7 +1309,7 @@ bool CTaskSimpleCarGetOut::ProcessPed(CPed* p) {
     if (!m_veh)
         return true;
     if (field_8) {
-        if (gCheat_9e0c8c && ped->IsPlayer() && m_veh) {
+        if (gCheatActive[52] && ped->IsPlayer() && m_veh) {
             m_veh->m_physicalFlags &= ~0x800000u; // m_veh: the vehicle
             (m_veh)->m_physicalFlags &= ~0x40000u;
             m_veh->m_vehicleFlagBytes[2] |= 0x20;

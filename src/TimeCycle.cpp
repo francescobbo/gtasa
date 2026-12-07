@@ -185,15 +185,11 @@ extern float gTc_c0d128[16]; // 0xc0d128
 extern float gTc_c0d168[16]; // 0xc0d168
 extern float gTc[16]; // 0xc0d1a8
 extern float gTcAmbBase[3]; // 0xc0d048
-float g_c0d04c; // 0xc0d04c
-float g_c0d050; // 0xc0d050
 extern float g_c0d054; // 0xc0d054
 extern int g_c0d058; // 0xc0d058
 extern int g_c0d05c; // 0xc0d05c
 extern int g_c0f694; // 0xc0f694
 extern unsigned char gFogCol[4]; // 0xc0f69c (r, g, b, a; the R byte is written here, G and B below)
-unsigned char g_c0f69d; // 0xc0f69d
-unsigned char g_c0f69e; // 0xc0f69e
 extern int g_c33974;                                                                                  // 0xc33974
 extern float g_bfcdd4;                                                                                // 0xbfcdd4
 extern float gTimeStep;                                                                               // 0xc0fd50
@@ -483,8 +479,8 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         float inv = one - gUnderWaterness;
         float a = b * inv;
         gFogCol[0] = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomRed * gUnderWaterness) + a);
-        g_c0f69d = (unsigned char)(int)((float)(gCurColours_c0f6a0.field_2c * gUnderWaterness) + a);
-        g_c0f69e = (unsigned char)(int)(a + (float)(gCurColours_c0f6a0.m_nSkyBottomBlue * gUnderWaterness));
+        gFogCol[1] = (unsigned char)(int)((float)(gCurColours_c0f6a0.field_2c * gUnderWaterness) + a);
+        gFogCol[2] = (unsigned char)(int)(a + (float)(gCurColours_c0f6a0.m_nSkyBottomBlue * gUnderWaterness));
     }
     out->field_18[0] = out->m_fAmbientRed;
     out->field_18[1] = out->m_fAmbientGreen;
@@ -527,8 +523,8 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
                 out->m_fAmbientGreen *= k;
                 out->m_fAmbientBlue *= k;
             }
-            g_c0d050 = out->m_fAmbientRed - o0;
-            g_c0d04c = out->m_fAmbientGreen - o4;
+            gTcAmbBase[2] = out->m_fAmbientRed - o0;
+            gTcAmbBase[1] = out->m_fAmbientGreen - o4;
             gTcAmbBase[0] = out->m_fAmbientBlue - o8;
         }
     }

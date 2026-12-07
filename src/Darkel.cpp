@@ -390,7 +390,6 @@ LAB_0044019f:
 }
 
 extern int gStatsB[32];                                               // 0xc0c0b8
-extern int gStat;                                                 // 0xc0c108
 void DecrementStat(int stat, float value);                       // 0x570810
 void DisplayStatUpdate(int how, unsigned int stat, float value); // 0x572370
 void ResetGameLogicState(char keep);                             // 0x4441f0
@@ -818,7 +817,7 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
     if ((ped->field_470 & 0x400) == 0) {
         gStatsB[ped->m_pedType] += 1;
     } else {
-        gStat += 1;
+        gStatsB[20] += 1;
     }
     if (headshot) {
         IncrementStat_572cd0(0x82, 1.0f);

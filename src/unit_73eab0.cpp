@@ -1378,8 +1378,6 @@ void Grain_742a50(int a, char refill) {
 }
 
 extern unsigned short gSkyBot[3];     // 0xc0f6ca (rgb)
-extern unsigned short gSkyG;          // 0xc0f6cc
-extern unsigned short gSkyB;          // 0xc0f6ce
 float gSpeedFxRadius_cdb214; // 0xcdb214
 float gSpeedFxAngle_cdb20c; // 0xcdb20c
 CVector* FindPlayerSpeed(int player); // 0x560d60
@@ -1406,7 +1404,7 @@ void Func_743490() {
         if (gSpeedFxRadius_cdb214 > 160.0f)
             gSpeedFxRadius_cdb214 = 160.0f;
     }
-    unsigned char r = (unsigned char)gSkyBot[0], g = (unsigned char)gSkyG, b = (unsigned char)gSkyB;
+    unsigned char r = (unsigned char)gSkyBot[0], g = (unsigned char)gSkyBot[1], b = (unsigned char)gSkyBot[2];
     for (int i = 0; i < 10; i++) {
         float a = (float)((gSpeedFxAngle_cdb20c + (float)(i * 36.0)) * PI / 180.0);
         float y = (float)(sin(a) * (float)(gSpeedFxRadius_cdb214 + hh * 0.5) + hh - h * 0.5);
@@ -3227,7 +3225,6 @@ short gPoleShadowStrength_c0f6ec; // 0xc0f6ec
 extern float gSunDirs[16][3];       // 0xc0fc58
 extern float gTc_c0d128[16];               // 0xc0d128
 extern float gTc_c0d0e8[16];               // 0xc0d0e8
-void* gPoleShadowTex_cdb31c; // 0xcdb31c
 // a static shadow for a pole of the entity at offset (x y z) in its space, cast away from the sun
 // (name and parameters: re3 CShadows::StoreShadowForPole)
 // 0x74c090
@@ -3257,7 +3254,7 @@ void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float heig
     float fy = -gSunDirs[gTimeCycleIndex][1] * half;
     pos.x += fx;
     pos.y += fy;
-    StoreStaticShadow((uintptr_t)e + 0x33 + id, 1, gPoleShadowTex_cdb31c, &pos, fx, fy,
+    StoreStaticShadow((uintptr_t)e + 0x33 + id, 1, gShadowTextures_cdb2f0[11], &pos, fx, fy,
                       width * gTc_c0d128[gTimeCycleIndex],
                       width * gTc_c0d0e8[gTimeCycleIndex], (short)(a * 2 / 3), 0, 0, 0, 9.0f, 1.0f,
                       40.0f, 0, 0.0f);

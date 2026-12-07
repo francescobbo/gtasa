@@ -176,7 +176,6 @@ extern char g_95def4; // 0x95def4
 extern int g_9dd09c_40a; // 0x9dd09c
 extern char g_9e0554; // 0x9e0554
 extern int gLastCopCar_9e0bf8; // 0x9e0bf8
-extern char gPedHatePlayer; // 0x9e0c67
 extern unsigned char gCheat; // 0x9e0c74
 extern unsigned char g_9e0c7f; // 0x9e0c7f
 extern unsigned char g_9e0c80; // 0x9e0c80
@@ -188,7 +187,6 @@ extern unsigned char g_9e0c86; // 0x9e0c86
 extern unsigned char g_9e0c87; // 0x9e0c87
 extern unsigned char g_9e0c9e; // 0x9e0c9e
 extern unsigned char g_9e0ca3; // 0x9e0ca3
-extern char gNoJoinA_9e0ca4; // 0x9e0ca4
 extern unsigned char gNoJoinB; // 0x9e0ca5
 extern unsigned char gNoJoinC; // 0x9e0ca6
 extern int g_9e22a0; // 0x9e22a0
@@ -219,7 +217,6 @@ extern unsigned short gNumListB_abac10; // 0xabac10
 extern unsigned short g_abb8e8; // 0xabb8e8
 extern short g_abb8f4; // 0xabb8f4
 extern short gNumScriptThings3_abb9f8_4990; // 0xabb9f8
-extern char g_abbe23; // 0xabbe23
 extern short g_abc4d0; // 0xabc4d0
 extern short g_abc4d4; // 0xabc4d4
 extern int g_b12014_4a2; // 0xb12014

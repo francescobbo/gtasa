@@ -91,6 +91,7 @@
 #include "PtrListDouble.h"
 #include "ControllerCameraDrafts.h"
 #include "rw_api.h"
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 CKeyboardState gOldKeyState; // 0xc002c0
 CMouseControllerState gMouseNew; // 0xc007a4
 CPad gPads[2]; // 0xc007e8
@@ -864,7 +865,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
             CVector sp = rec->pos;
             f = (float)(f * 0.3999999761581421 + 0.6000000238418579);
             sp.z = (float)(sp.z + 5.0);
-            StoreStaticShadow((uintptr_t)rec, 2, gTex, &sp, (float)(size * 1.2000000476837158), 0.0f, 0.0f, (float)(-size * 1.2000000476837158), 0,
+            StoreStaticShadow((uintptr_t)rec, 2, gShadowTextures_cdb2f0[5], &sp, (float)(size * 1.2000000476837158), 0.0f, 0.0f, (float)(-size * 1.2000000476837158), 0,
                               (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                               (unsigned char)(g_93f816_54a * f), 10.0f, 1.0f, 40.0f, 0, 0.0f);
             if (sum > 6.0f) {

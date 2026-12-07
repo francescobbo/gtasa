@@ -55,6 +55,8 @@
 #include "C2dEffect.h"
 #include "rw_api.h"
 #include "ShopLayoutEntry.h"
+extern char gCheatActive[0x5c]; // 0x9e0c58
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 tTagDesc gTagDesc[150]; // 0xb120d8
 unsigned short g_93fd7c = 65535; // 0x93fd7c
 unsigned short g_93fd84 = 65535; // 0x93fd84
@@ -1153,13 +1155,12 @@ char Func_4a38c0() {
         return 2;
     return phase >= 15384;
 }
-char g_9e0c76; // 0x9e0c76
 // light state by time (0 off/green, 1, 2), 0 in the special area; same-unit helper of 0x4a3b60
 // 0x4a3790
 char Func_4a3790() {
     if (IsPlayerInSpecialArea())
         return 0;
-    if (g_9e0c76)
+    if (gCheatActive[30])
         return 0;
     unsigned t = (gTimeMs >> 1) & 0x3fff;
     if (t < 5000)
@@ -1174,7 +1175,7 @@ char Func_4a3790() {
 char Func_4a37d0() {
     if (IsPlayerInSpecialArea())
         return 0;
-    if (g_9e0c76)
+    if (gCheatActive[30])
         return 0;
     unsigned t = (gTimeMs >> 1) & 0x3fff;
     if (t < 6000)
@@ -1197,7 +1198,7 @@ char Func_4a3810() {
     }
     if (IsPlayerInSpecialArea()) // sic: called twice
         return 0;
-    if (g_9e0c76)
+    if (gCheatActive[30])
         return 0;
     unsigned t = (gTimeMs >> 1) & 0x3fff;
     if (t < 5000)
@@ -1217,7 +1218,7 @@ char Func_4a3860() {
     }
     if (IsPlayerInSpecialArea()) // sic: called twice
         return 0;
-    if (g_9e0c76)
+    if (gCheatActive[30])
         return 0;
     unsigned t = (gTimeMs >> 1) & 0x3fff;
     if (t < 6000)
@@ -1404,7 +1405,7 @@ void Func_4a4050(CPlaceable* e) {
             }
             if (g_d0cffc > 0.05) {
                 float k = (float)(g_c0f6f8 / 10.0);
-                StoreStaticShadow((uintptr_t)e, 2, gTex, &sum, 8.0f, 0.0f, 0.0f, -8.0f, 0x80,
+                StoreStaticShadow((uintptr_t)e, 2, gShadowTextures_cdb2f0[5], &sum, 8.0f, 0.0f, 0.0f, -8.0f, 0x80,
                                   (unsigned char)(int)(gLightR_91526c[state] * g_d0cffc * k * 0.125),
                                   (unsigned char)(int)(gLightG_915270[state] * g_d0cffc * k * 0.125),
                                   (unsigned char)(int)(gLightB_b12598[state] * g_d0cffc * k * 0.125), 12.0f, 1.0f,
