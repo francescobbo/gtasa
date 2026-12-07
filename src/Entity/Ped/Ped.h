@@ -65,7 +65,7 @@ public:
     virtual void SetModelIndex(int id);                                             // 0x600b20
     virtual void DeleteRwObject();                                                  // 0x5fac90
     virtual void ProcessControl();                                                  // 0x605200 (name from behaviour)
-    virtual void Teleport(float x, float y, float z, char a3);                      // 0x5fff30 (name from behaviour)
+    virtual void Teleport(CVector pos, char a3);                      // 0x5fff30 (name from behaviour)
     virtual void GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5); // 0x5ff960 (name from behaviour)
     virtual unsigned char GetCollisionSubSteps(char* a0, char* a1);                     // 0x5ffbd0 (name from behaviour)
     virtual void PreRender();                                                       // 0x604f20 (name from behaviour)

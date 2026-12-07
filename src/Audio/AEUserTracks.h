@@ -20,7 +20,7 @@ public:
     CAEStreamingDecoder* OpenTrack(int track);                                                                               // 0x4ffa40: decoder for user track `track`
     bool ScanUserTracks();                                                                                                   // 0x500470: scanning user tracks  (from unit_586ad0.cpp)
     int SelectTrackIndex();                                                                                                  // 0x4ff700  (from AERadioTrackManager.cpp)
-    static char GetPlayMode();                                                                                               // 0x4ff7b0  (from AERadioTrackManager.cpp)
+    char GetPlayMode();                                                                                                      // 0x4ff7b0  (from AERadioTrackManager.cpp)
     void SetCurrentTrackIndex(int t);                                                                                        // 0x4ff7c0  (from AERadioTrackManager.cpp)
     void StopScan_4ff6c0();                                                                                                  // 0x4ff6c0 kills the scan thread, deletes both files
     void Shutdown();                                                                                                         // 0x4ff3d0  (from AudioEngine.cpp)

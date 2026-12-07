@@ -183,7 +183,7 @@ placed:
     if (f & 0x1000) e->m_flags |= 0x80000000;
     if (f & 0x100) e->m_flags |= 0x20000000;
     e->m_areaCode = (unsigned char)f; // +0x2f
-    e->m_lod = (CEntity*)(intptr_t)inst->lod; // sic: the lod index sits in the pointer field until the IPL loader resolves it (IplStore.cpp)
+    e->m_lodIndex = inst->lod; // the lod index sits in the pointer field until the IPL loader resolves it (IplStore.cpp)
     if ((unsigned)inst->model == gModelId_93ff3c) {
         if (!e->m_matrix) {
             e->AllocateMatrix();

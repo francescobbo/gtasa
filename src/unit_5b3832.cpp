@@ -297,7 +297,7 @@ void CBreakManager::Render(char pass) {
             continue;
         void* cur = 0;
         for (int i = 0; i < grp->numPieces; i++) {
-            void* tex = grp->pieces[i].material ? *grp->pieces[i].material : 0;
+            void* tex = grp->pieces[i].material ? grp->pieces[i].material->raster : 0;
             if (cur != tex) {
                 FxRenderEnd();
                 cur = tex;
@@ -577,7 +577,7 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
             rec->pos[2].y = pc[1];
             rec->pos[2].z = pc[2];
 
-            grp->material = (void**)mat24[mat]; // the texture (its refcount at +0x54 is raised below)
+            grp->material = (RwTexture*)mat24[mat]; // the texture (its refcount at +0x54 is raised below)
             float nx = nrm[mat * 3], ny = nrm[mat * 3 + 1], nz = nrm[mat * 3 + 2];
             if (PickupSpecialCoronaZone() == 0) {
                 gFlt_943528 = (float)gDraft_8a3248;
@@ -611,7 +611,7 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
     for (int g = 0; g < groups; g++) {
         CBreakPiece* grp = base + g;
         if (grp->material != 0) {
-            RwTexture* tex = (RwTexture*)grp->material;
+            RwTexture* tex = grp->material;
             tex->refCount += 1; // RwTexture::refCount (+0x54)
         }
     }
@@ -632,7 +632,7 @@ void CBreakObject::Func_5b4850() {
             do {
                 iVar1 = (intptr_t)piece->material;
                 if (iVar1 != 0) {
-                    RwTextureDestroy((RwTexture *)piece->material);
+                    RwTextureDestroy(piece->material);
                     piece->material = 0;
                 }
                 iVar1 = (intptr_t)piece->tris;
@@ -776,7 +776,7 @@ void CBreakObject::Func_5b4f20(char drawPass) {
     void* curTex = 0;
     for (int i = 0; i < numPieces; i++) {
         CBreakPiece* p = &pieces[i];
-        void* tex = p->material ? *p->material : 0;
+        void* tex = p->material ? p->material->raster : 0;
         if (curTex != tex) {
             FxRenderEnd();
             FxRenderBegin(tex, 0, 1);
@@ -823,7 +823,7 @@ void CBreakManager::Func_5b55e0() {
                     CBreakPiece* piece = group->pieces;
                     do {
                         if (piece->material != 0) {
-                            RwTextureDestroy((RwTexture *)((int*)piece->material));
+                            RwTextureDestroy(piece->material);
                             piece->material = 0;
                         }
                         if (piece->tris != 0) {

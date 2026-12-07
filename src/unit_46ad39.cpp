@@ -548,7 +548,7 @@ CObject* CreateObject(int model);         // 0x5b9160
 typedef CVector CVec_46e2;
 extern CText gText_46e2;                                                       // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
-void PrintBig(const char* text, int time, int style);                          // 0x6ccc90
+void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void ClearPrints(bool keep);                                                   // 0x6cb810
 int GetMinutesToTimeOfDay(unsigned char h, unsigned char m);                   // 0x53afb0
 extern unsigned char gClockHours, gClockMinutes;                               // 0xbfd4c7 0xbfd4c6

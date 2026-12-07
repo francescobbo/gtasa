@@ -38,7 +38,7 @@ public:
     CBoat(int model, int createdBy);                           // 0x6f3a90
     ~CBoat();                                                  // 0x6f0fc0 (deleting destructor 0x6f21f0)
     virtual void SetModelIndex(int id);                        // 0x6f2220 (slot 5)
-    virtual void Teleport(float x, float y, float z, char a3); // 0x6f31d0 (slot 14)
+    virtual void Teleport(CVector pos, char a3); // 0x6f31d0 (slot 14)
     bool IsComponentPresent(int a0);
     void ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, float a4);
     virtual void PreRender();                                      // 0x6f2270 (slot 17)

@@ -392,7 +392,7 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
         d->m_bInUse = 1;
         dst->m_nMemId = (short)m_nMemId;
         m_nMemUsed += sz + 0x10;
-        nb->m_nSize = (unsigned)((intptr_t)end - (intptr_t)nb - 0x10);
+        nb->m_nSize = nb->SizeUntil(end);
         nb->m_PrevBlock = (HeapBlockDesc*)d;
         nb->m_bInUse = 0;
         end->m_PrevBlock = nb;
@@ -413,7 +413,7 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
             fb = pv;
         }
         HeapFreeBlockDesc* f = (HeapFreeBlockDesc*)fb;
-        f->m_nSize = (unsigned)((intptr_t)nbEnd - (intptr_t)fb - 0x10);
+        f->m_nSize = fb->SizeUntil(nbEnd);
         nbEnd->m_PrevBlock = fb;
         if (m_paCommonSizes != 0 && f->m_nSize <= 0x400) {
             unsigned idx = f->m_nSize >> 4;
@@ -438,7 +438,7 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
         p->m_Next = f;
         return;
     }
-    d->m_nSize = (unsigned)((intptr_t)end - (intptr_t)d - 0x10);
+    d->m_nSize = d->SizeUntil(end);
     end->m_PrevBlock = d;
     d->m_bInUse = 1;
     dst->m_nMemId = (short)m_nMemId;
@@ -504,7 +504,7 @@ void CMemoryHeap::Free(void* p) {
         pb->m_Prev->m_Next = pb->m_Next;
         node = pb;
     }
-    node->m_nSize = (unsigned)((intptr_t)end - (intptr_t)node - 0x10);
+    node->m_nSize = node->SizeUntil(end);
     end->m_PrevBlock = node;
     if (m_paCommonSizes != 0 && node->m_nSize <= 0x400) {
         unsigned idx = node->m_nSize >> 4;
@@ -714,7 +714,7 @@ void __stdcall Func_762fd0(HeapFreeBlockDesc* p) {
         prev->m_Prev->m_Next = prev->m_Next;
         p = prev;
     }
-    p->m_nSize = (unsigned)((intptr_t)q - (intptr_t)p - 0x10);
+    p->m_nSize = p->SizeUntil(q);
     q->m_PrevBlock = p;
 }
 

@@ -253,10 +253,7 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
         CVector* ref = ((CPlaceable*)p)->GetPosition();
         if (!(ref->z < buf[2] && ref->z + (float)g_8a22b0 > buf[2])) continue;
         if (c->field_474 & 0x100000) {
-            void* a = intel->m_TaskMgr.GetSimplestActiveTask();
-            void** vt = *(void***)a;
-            int r = ((int(__thiscall*)(void*))vt[4])(a);
-            if (r != 0xcd) continue;
+            if (intel->m_TaskMgr.GetSimplestActiveTask()->GetTaskType() != 0xcd) continue;
         }
         CMatrix* esi = ped->m_matrix;
         CVector* ep = DraftEntityPoint((CEntity*)c);

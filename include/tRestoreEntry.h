@@ -4,6 +4,9 @@
 // its old value, which 0x4d2780 writes back; the table ends with a null address.
 struct tRestoreEntry {
     void* m_pAddress; // +0x0
-    void* m_pValue;   // +0x4 the word's old value (32-bit)
+    union {
+        unsigned m_nValue; // +0x4 the word's old value when it was a colour
+        void* m_pValue;    // +0x4 ... or a texture pointer (the table keeps one 32-bit word; 0x4d2780 writes it back whole)
+    };
 };
 typedef char tRestoreEntry_size_check[sizeof(tRestoreEntry) == 0x8 || sizeof(void*) != 4 ? 1 : -1];

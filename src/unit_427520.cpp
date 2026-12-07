@@ -2088,13 +2088,14 @@ void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int b, char add
     gStuckCars.ClearStuckFlagForCar(handle);
     {
         if (veh->m_nVehicleType == 5) {
-            veh->Teleport(x, y, z, b);
             CVector q = {x, y, z};
+            veh->Teleport(q, b);
             ClearSpaceForMissionEntity_48bfe0(&q, (CEntity*)veh);
             veh->m_autoPilot.m_nTempAction = 0;
             return;
         }
-        veh->Teleport(x, y, z, b);
+        CVector q = {x, y, z};
+        veh->Teleport(q, b);
     }
     int type = veh->m_nVehicleType;
     switch (type) {
@@ -3131,7 +3132,7 @@ float Ext_423a40(CBmx* v, unsigned short link);                                 
 void Func_423b60(float x1, float y1, float dx1, float dy1, float x2, float y2, float dx2, float dy2, float* ox, float* oy);                                                                  // 0x423b60
 void Ext_423bf0(CBmx* v, unsigned short link, char dir, float* angle, float x, float y);                                                                                                    // 0x423bf0
 void Func_424610(CVehicle* v);                                                                                                                                                                   // 0x424610
-void Ext_425080(CHeli* v, float a2, float x, float y, DArg z, int a6);                                                                                                                       // 0x425080
+void Func_425080(CHeli* vehicle, float a2, CVector target, int a5); // 0x425080
 char FindSpawnPoint(float x, float y, float z, float a4, float a5, float a6, int a7, float a8, float a9, float* outPos, unsigned* outNode1, unsigned* outNode2, float* outT, int a14, int a15); // 0x425a60
 char Func_4317b0_41e(CEntity* v, CVector* destination, int a3, int a4);                                                                                                                                    // 0x4317b0
 float AvoidSteeringObstacles(CPlaceable* v, CEntity* a2, float targetAngle, float curAngle, float weight);                                                                                                         // 0x4347f0
@@ -3938,7 +3939,7 @@ void Draft_42c2f0(CHeli* veh) {
     float f = veh->m_fForcedOrientation;
     if (f >= 0.0f) {
         CVector pos = veh->m_autoPilot.m_vecDestinationCoors;
-        Ext_425080(veh, f, pos.x, pos.y, pos.z, 1);
+        Func_425080(veh, f, pos, 1);
         return;
     }
     float* vp = EntityPos_427520(veh);
@@ -3977,7 +3978,8 @@ void Draft_42c440(CHeli* veh) {
         veh->m_fMaxAltitude = z;
     }
     if (veh->m_fForcedOrientation > 0.0f) {
-        Ext_425080(veh, veh->m_fForcedOrientation, tp[0], tp[1], tp[2], 1);
+        CVector tpos = {tp[0], tp[1], tp[2]};
+        Func_425080(veh, veh->m_fForcedOrientation, tpos, 1);
     } else {
         Draft_42b6c0(veh,angle, dist, 1);
     }

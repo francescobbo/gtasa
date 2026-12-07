@@ -683,11 +683,11 @@ void Func_5cf8a0(void* extra) {
     int n = gNumInstances;
     for (int i = 0; i < n; i++) {
         CEntity* e = (CEntity*)gInstances[i];
-        CEntity* lod = e->m_lod; // sic: the IPL loader keeps the lod's index in the pointer field until here
-        if ((intptr_t)lod == -1)
+        // the IPL loader keeps the lod's index in the pointer field until here
+        if (e->m_lodIndex == -1)
             e->m_lod = 0;
         else {
-            CEntity* l = (CEntity*)gInstances[((intptr_t)lod)];
+            CEntity* l = (CEntity*)gInstances[e->m_lodIndex];
             e->m_lod = l;
             l->m_numLodChildren++;
         }

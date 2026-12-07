@@ -451,7 +451,7 @@ extern unsigned gCarColours[];                                                  
 
 static void RecordMaterialRestore_4d27(tRestoreEntry*& next, unsigned& field) {
     next->m_pAddress = &field;
-    next->m_pValue = (void*)(uintptr_t)field;
+    next->m_nValue = field;
     ++next;
 }
 
@@ -543,7 +543,7 @@ void SetupVehicleClumpMaterials_710(RwObject* clump) {
 // 0x4d2780
 void RestoreVehicleMaterials(RwObject*) {
     for (tRestoreEntry* restore = gMaterialRestores_bc5328; restore->m_pAddress; ++restore)
-        *(unsigned*)restore->m_pAddress = (unsigned)(uintptr_t)restore->m_pValue;
+        *(unsigned*)restore->m_pAddress = restore->m_nValue;
 }
 
 // 0x4d27b0

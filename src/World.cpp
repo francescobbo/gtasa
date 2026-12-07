@@ -620,7 +620,7 @@ void Func_57ef90() {
             v.x = n->field_8 * 0.125;
             v.y = n->field_a * 0.125;
             v.z = (float)(n->field_c * 0.125) + 2.0;
-            e->Teleport(v.x, v.y, v.z, 0);
+            e->Teleport(v, 0);
         }
         float* speed = e->m_moveSpeed;
         speed[0] = 0.0f;
@@ -661,7 +661,7 @@ void Func_57f140() {
                 v.y = n->field_a * 0.125;
                 v.z = (float)(n->field_c * 0.125) + 3.0;
             }
-            e->Teleport(v.x, v.y, v.z, 1);
+            e->Teleport(v, 1);
             float* speed = b->m_moveSpeed;
             speed[0] = 0.0f;
             speed[1] = 0.0f;

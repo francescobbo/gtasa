@@ -26,7 +26,7 @@ public:
     virtual ~CAutomobile();
     virtual void SetModelIndex(int id);                                                // 0x6d44b0
     virtual void ProcessControl();                                                     // 0x6dfe40 (name from behaviour)
-    virtual void Teleport(float x, float y, float z, char a3);                         // 0x6d7e60 (name from behaviour)
+    virtual void Teleport(CVector pos, char a3);                         // 0x6d7e60 (name from behaviour)
     virtual void PreRender();                                                          // 0x6d8e40 (name from behaviour)
     virtual void Render();                                                             // 0x6d0760 (name from behaviour)
     virtual int ProcessEntityCollision(CEntity* other, CColPoint* colPoints);                             // 0x6db560 (returns a count of col points, see 0x55de60) (name from behaviour)

@@ -890,17 +890,17 @@ void CBoat::PreRender() {
 }
 
 // 0x6f31d0
-void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) {
+void CBoat::Teleport(CVector pos, char param_5) {
     CBoat* param_1 = this;
     WorldRemove(param_1);
     if (this->m_matrix == 0) {
-        m_placement.x = param_2;
-        m_placement.y = param_3;
-        m_placement.z = param_4;
+        m_placement.x = pos.x;
+        m_placement.y = pos.y;
+        m_placement.z = pos.z;
     } else {
-        this->m_matrix->pos.x = param_2;
-        this->m_matrix->pos.y = param_3;
-        this->m_matrix->pos.z = param_4;
+        this->m_matrix->pos.x = pos.x;
+        this->m_matrix->pos.y = pos.y;
+        this->m_matrix->pos.z = pos.z;
     }
     if (param_5 != '\0') {
         ((CEntity*)(param_1))->SetOrientation(0.0f, 0.0f, 0.0f);

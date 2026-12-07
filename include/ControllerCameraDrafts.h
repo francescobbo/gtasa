@@ -39,34 +39,6 @@ unsigned Func_41cbe0();                                                         
 // Auto-generated draft declarations for src/unit_516ff4.cpp
 
 typedef int(__cdecl* GhidraCodeFn)(...);
-template <typename T>
-inline float* _to_fptr(T x) { return (float*)(intptr_t)x; }
-inline float* _to_fptr(float x) {
-    union {
-        float f;
-        float* p;
-    } u;
-    u.f = x;
-    return u.p;
-}
-inline float* _to_fptr(double x) {
-    union {
-        float f;
-        float* p;
-    } u;
-    u.f = (float)x;
-    return u.p;
-}
-template <typename T>
-inline float _to_flt(T x) { return (float)x; }
-inline float _to_flt(float* x) {
-    union {
-        float f;
-        float* p;
-    } u;
-    u.p = x;
-    return u.f;
-}
 inline unsigned int CONCAT13(unsigned char a, unsigned int b) { return ((unsigned int)a << 24) | (b & 0x00ffffffu); }
 inline unsigned int CONCAT22(unsigned short a, unsigned short b) { return ((unsigned int)a << 16) | (unsigned int)b; }
 inline unsigned int CONCAT31(unsigned int a, unsigned char b) { return (a << 8) | (unsigned int)b; }
@@ -526,8 +498,8 @@ extern void __cdecl Func_517000(class CCamera*, float);                         
 extern bool __cdecl Draft_517f90();                                                                                                     // 0x517f90
 extern double __cdecl Draft_51abe0(float, float, float, float);                                                                   // 0x51abe0 cdecl
 extern float __cdecl GetATanOfXY(float, float);                                                                                  // 0x54cbd0 GetATanOfXY
-extern int __cdecl TestSphereAgainstWorld(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg);                                // 0x5831a0 (CVector pos by value = 3 slots, radius, ignored entity, 6 flags)
-void PrintBig(const char* text, int time, int style);                                                                               // 0x6ccc90 PrintBig
+CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
+void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
@@ -535,8 +507,6 @@ extern unsigned char __cdecl Func_760860();                                     
 extern class CPed* __cdecl FindTarget(float, float, float, float, float, float, float*, float*);                                        // 0x7715e0
 extern CEntity* __cdecl Func_772c40(float, float, float, float, float, float, float, CEntity*, int, CEntity*);                              // 0x772c40
 extern void __cdecl Func_775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);                   // 0x775f30
-extern int __cdecl RpHAnimHierarchyGetMatrixArray(int);                                                                                             // 0x7f9920
-extern int __cdecl RpHAnimIDGetIndex(int, int);                                                                                             // 0x7f99a0
 extern int __cdecl RwV3dTransformPoints(...);                                                                                             // 0x8225a0
 extern void* __cdecl RwCameraSetNearClipPlane(void* cam, float clip);                                                                  // 0x8229e0 RwCameraSetNearClipPlane
 extern int __cdecl RwMatrixScale(...);                                                                                             // 0x826ae0

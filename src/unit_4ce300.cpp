@@ -559,12 +559,11 @@ CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId) {
 // the anim file name (+0x20) becomes the anim block index
 // 0x4cf2b0
 void CClumpModelInfo::ConvertAnimFileIndex() {
-    char*& f = this->m_animFileName;
-    if ((intptr_t)f == -1)
+    if (this->m_nAnimFileIndex == -1)
         return;
-    int i = CAnimManager::GetAnimationBlockIndex(f);
-    operator delete(f);
-    *(int*)&f = i;
+    int i = CAnimManager::GetAnimationBlockIndex(this->m_animFileName);
+    operator delete(this->m_animFileName);
+    this->m_nAnimFileIndex = i;
 }
 
 RpAtomic* GetFirstAtomic_7616f0(RpClump* clump); // 0x7616f0

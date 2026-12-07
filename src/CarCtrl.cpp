@@ -710,10 +710,12 @@ void Func_425020(CHeli* p0) {
 
 // 0x425080
 // draft: transcribed from Ghidra's pseudo-C; the probe result is read from buf+8 as in the asm.
-// Ghidra shows five arguments here, while Ext_425080 in unit_427520.cpp declares six (not reconciled).
-void Func_425080(CPlane* vehicle, float a2, float x, float y, int a5) {
+// A heli's function (its caller 0x42c2f0 passes a CHeli*; the fields at +0x98c..+0x9b0 are CHeli's). The asm takes
+// veh, a float, a CVector by value (ret 0 after 0x18 bytes pushed by the caller: cdecl) and an int; the draft
+// below read only x and y of the vector and ignores the int.
+void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
     (void)a5;
-    CPlane* v = vehicle; // a plane: fields +0x98c..+0x9b0 are CPlane's (the caller in unit_427520.cpp passes char*)
+    CHeli* v = vehicle;
     float fVar2, fVar3, fVar4, fVar6, fVar7, fVar8, fVar9, fVar15, fVar5, p1, p2;
     float local_20, local_1c, local_18, local_14, local_10, local_c, local_8, local_24, local_2c, local_28, local_38, local_34, local_30;
     CColPoint buf;
@@ -724,7 +726,7 @@ void Func_425080(CPlane* vehicle, float a2, float x, float y, int a5) {
     CVector* pfVar14;
     unsigned short f20 = v->m_randomSeed;
     if ((f20 + (unsigned)gTimeMs) % 500 < ((unsigned)gPrevTimeInMs + f20) % 500) {
-        v->field_9ac = v->m_maxAltitude;
+        v->field_9ac = v->m_fMaxAltitude;
         float k = (float)g_8a1d38;
         CMatrixLink* m = v->m_matrix;
         pfVar11 = m ? &m->pos : v->m_placement.GetPos();
@@ -748,7 +750,7 @@ void Func_425080(CPlane* vehicle, float a2, float x, float y, int a5) {
         local_30 = local_24 + local_18;
         cVar10 = ProcessLineOfSight((CVector*)&local_20, (CVector*)&local_38, &buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
         if (cVar10 != '\0') {
-            float r = buf.point.z + v->m_minAltitude;
+            float r = buf.point.z + v->m_fMinAltitude;
             if (r < v->field_9ac) r = v->field_9ac;
             v->field_9ac = r;
         }
@@ -758,12 +760,12 @@ void Func_425080(CPlane* vehicle, float a2, float x, float y, int a5) {
     CMatrixLink* m = v->m_matrix;
     pfVar14 = m ? &m->pos : v->m_placement.GetPos();
     p1 = v->field_9ac - (v->m_moveSpeed[2] * g_8a2228 + pfVar14->z);
-    v->field_998 = 0.0f;
+    v->m_fAccelerationBreakStatus = 0.0f;
     double dVar5 = g_8a1f28;
     if (0.0f < p1) dVar5 = g_8a17c8;
-    v->field_998 = p1 / (float)dVar5 + (float)g_8a1dd8;
-    fVar3 = ((float)(DraftCall_00853e0c() & 0xf) - g_8a2308) * g_8a2300 + v->field_998;
-    v->field_998 = fVar3;
+    v->m_fAccelerationBreakStatus = p1 / (float)dVar5 + (float)g_8a1dd8;
+    fVar3 = ((float)(DraftCall_00853e0c() & 0xf) - g_8a2308) * g_8a2300 + v->m_fAccelerationBreakStatus;
+    v->m_fAccelerationBreakStatus = fVar3;
     p1 = fVar3;
     if (1.0f <= fVar3) p1 = 1.0f;
     if (g_8a22f8 <= p1) {
@@ -772,7 +774,7 @@ void Func_425080(CPlane* vehicle, float a2, float x, float y, int a5) {
     } else {
         p1 = g_8a2230;
     }
-    v->field_998 = p1;
+    v->m_fAccelerationBreakStatus = p1;
     for (local_8 = a2 - local_8; g_8a1fa8 < local_8; local_8 = local_8 - g_8a1fb0) {}
     for (; local_8 < g_8a1fb8; local_8 = local_8 + g_8a1fb0) {}
     fVar3 = g_8a22f0;
@@ -788,17 +790,17 @@ void Func_425080(CPlane* vehicle, float a2, float x, float y, int a5) {
     fVar6 = g_8a2240;
     fVar2 = pm->right.z * v->m_moveSpeed[2] + v->m_moveSpeed[0] * pm->right.x + pm->right.y * v->m_moveSpeed[1];
     fVar4 = pm->up.z * v->m_moveSpeed[2] + v->m_moveSpeed[0] * pm->up.x + pm->up.y * v->m_moveSpeed[1];
-    fVar8 = fVar2 * g_8a1bd0 + (y - pn->y) * pm->right.y + (x - pn->x) * pm->right.x + pm->right.z * 0.0f;
-    fVar7 = pm->up.y * (y - pn->y) + pm->up.x * (x - pn->x) + pm->up.z * 0.0f + fVar4 * g_8a1bd0;
+    fVar8 = fVar2 * g_8a1bd0 + (target.y - pn->y) * pm->right.y + (target.x - pn->x) * pm->right.x + pm->right.z * 0.0f;
+    fVar7 = pm->up.y * (target.y - pn->y) + pm->up.x * (target.x - pn->x) + pm->up.z * 0.0f + fVar4 * g_8a1bd0;
     p2 = fVar8;
     if (fVar8 < 0.0f) p2 = -fVar8;
     if (g_8a2240 <= p2) fVar2 = fVar8 * g_8a22e8;
-    v->m_fAccelerationBreakStatus = fVar2;
-    if (g_8a22e0 <= v->m_fAccelerationBreakStatus) p2 = g_8a22e0;
-    else p2 = v->m_fAccelerationBreakStatus;
+    v->field_994 = fVar2;
+    if (g_8a22e0 <= v->field_994) p2 = g_8a22e0;
+    else p2 = v->field_994;
     fVar2 = g_8a22d0;
-    if (g_8a22d8 <= p2 && (fVar2 = g_8a22e0, v->m_fAccelerationBreakStatus < g_8a22e0)) fVar2 = v->m_fAccelerationBreakStatus;
-    v->m_fAccelerationBreakStatus = fVar2;
+    if (g_8a22d8 <= p2 && (fVar2 = g_8a22e0, v->field_994 < g_8a22e0)) fVar2 = v->field_994;
+    v->field_994 = fVar2;
     p2 = fVar7;
     if (fVar7 < 0.0f) p2 = -fVar7;
     if (fVar6 <= p2) fVar4 = fVar7 * g_8a22c8;

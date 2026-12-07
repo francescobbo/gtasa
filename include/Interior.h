@@ -3,20 +3,11 @@
 #include "RwCamera.h"
 #include "C2dEffectInterior.h"
 #include "NodeAddress.h"
+#include "InteriorInfo.h"
 class CEntity;
 struct InteriorGroup_c;
 struct Furniture_c;
 
-// one 0x20-byte entry of Interior_c's table at +0x590 (written by AddInteriorInfo 0x5a7330; names ours)
-struct CInteriorInfo {
-    unsigned char m_type;  // +0x0 the first argument
-    unsigned char field_1; // +0x1 cleared
-    char pad_2[2];
-    CVector m_pos;         // +0x4 the position, transformed by the interior's matrix
-    CVector m_dir;         // +0x10 the direction (0 vector when none), transformed by the matrix
-    CEntity* m_extra;      // +0x1c the last argument (a CEntity*: the furniture's entity, 0 for most)
-};
-typedef char CInteriorInfo_size_check[sizeof(CInteriorInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 // one 0x10-byte goto point of Interior_c's table at +0x410 (written by AddGotoPt 0x5a71b0; names ours)
 struct CInteriorGotoPt {
@@ -149,7 +140,7 @@ public:
     float field_584; // +0x584
     float field_588; // +0x588
     float field_58c; // +0x58c
-    CInteriorInfo m_aInteriorInfos[16]; // +0x590 the 16 x 0x20-byte infos (AddInteriorInfo)
+    InteriorInfo_t m_aInteriorInfos[16]; // +0x590 the 16 x 0x20-byte infos (AddInteriorInfo)
     char m_furnitureGroupId; // +0x790 (gta-reversed name; by use: the group passed to GetFurniture in FurnishShop)
     char m_furnitureId; // +0x791 (gta-reversed name; by use: the id from GetRandomId(1, 0) in FurnishOffice)
     unsigned char field_792; // +0x792 (GetRandomId(1, 1) in FurnishOffice)

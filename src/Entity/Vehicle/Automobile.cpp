@@ -5670,18 +5670,16 @@ void CAutomobile::ProcessHarvester() {
 }
 
 // 0x6d7e60
-void CAutomobile::Teleport(float a0, float a1, float a2, char a3) {
+void CAutomobile::Teleport(CVector pos, char a3) {
     WorldRemove(this);
-    float y = a1;
-    float z = a2;
     if (!m_matrix) {
-        this->m_placement.x = a0;
-        this->m_placement.y = y;
-        this->m_placement.z = z;
+        this->m_placement.x = pos.x;
+        this->m_placement.y = pos.y;
+        this->m_placement.z = pos.z;
     } else {
-        m_matrix->pos.x = a0;
-        m_matrix->pos.y = y;
-        m_matrix->pos.z = z;
+        m_matrix->pos.x = pos.x;
+        m_matrix->pos.y = pos.y;
+        m_matrix->pos.z = pos.z;
     }
     if (a3 != 0) {
         SetOrientation(0.0f, 0.0f, 0.0f);

@@ -315,7 +315,7 @@ extern char g_9e0c00;                                                  // 0x9e0c
 extern char g_c9bd1f;                                                  // 0xc9bd1f
 extern CText gText;                                                    // 0x949960
 void SetHelpMessage(const char* text, int a, int b, int c);            // 0x594cb0
-void PrintBig(const char* text, int time, int style);                  // 0x6ccc90
+void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void Func_572640(int a);                                               // 0x572640
 void Func_572980();                                                    // 0x572980
 void UpdateSkip();                                              // 0x445230 (defined below)
@@ -1672,7 +1672,8 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
     ped->m_acquaintance.m_bits[3] = dm->m_bits[3];
     ped->m_acquaintance.m_bits[4] = dm->m_bits[4];
     Func_4256c0();
-    ped->Teleport(x + 0.0f, y + 0.0f, z + (float)1.0, 0);
+    CVector at = {x + 0.0f, y + 0.0f, z + (float)1.0};
+    ped->Teleport(at, 0);
     ped->m_vecMoveSpeed.x = 0;
     ped->m_vecMoveSpeed.y = 0;
     ped->m_vecMoveSpeed.z = 0;

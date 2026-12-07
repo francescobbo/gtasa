@@ -774,7 +774,7 @@ CTaskAllocator* Func_613550(CPedGroup*, CPed* target, CPed*) {
 void CPedGroup::Teleport_613630(CVector* pos) {
     CPed* l = membership.leader;
     if (l && l->IsAlive())
-        l->Teleport(pos->x, pos->y, pos->z, 0);
+        l->Teleport(*pos, 0);
     if (intel.m_CurrentEvent && (((CEventGroupEvent*)intel.m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x4d)
         return;
     if (l && !(l->m_nPedFlags & 0x100)) {
@@ -793,10 +793,11 @@ void CPedGroup::Teleport_613630(CVector* pos) {
         CPed* p = *m;
         if (!p || !p->IsAlive())
             continue;
-        float x = pos->x + ((float(*)[2])&gGangFollowerOffsets)[i][0];
-        float y = pos->y + ((float(*)[2])&gGangFollowerOffsets)[i][1];
-        float z = (float)(pos->z + g_8a1dd8);
-        p->Teleport(x, y, z, 0);
+        CVector at;
+        at.x = pos->x + ((float(*)[2])&gGangFollowerOffsets)[i][0];
+        at.y = pos->y + ((float(*)[2])&gGangFollowerOffsets)[i][1];
+        at.z = (float)(pos->z + g_8a1dd8);
+        p->Teleport(at, 0);
         p->MoveToNearbyFreeSpot();
         CPedIntelligence* intelp = p->m_intelligence;
         CTask** prim = intelp->m_TaskMgr.primary;

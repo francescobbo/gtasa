@@ -74,7 +74,7 @@ public:
     virtual void ProcessShift();                                                     // 0x403e60 (name from behaviour)
     virtual bool TestCollision(int a0);                                              // 0x403e70 (name from behaviour)
     bool Func_650ec0(int a0);                                                        // 0x650ec0 TestCollision called directly (CEntity::)
-    virtual void Teleport(float x, float y, float z, char a3);                       // 0x403e80 (name from behaviour)
+    virtual void Teleport(CVector pos, char a3);                       // 0x403e80 (name from behaviour)
     virtual void GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5);  // 0x403e90 (name from behaviour)
     virtual unsigned char GetCollisionSubSteps(char* a0, char* a1);                      // 0x403ea0 collision sub-steps for this frame (a count, 1 by default) (name from behaviour)
     virtual void PreRender();                                                        // 0x545dc0 (name from behaviour)
@@ -155,7 +155,10 @@ public:
             unsigned char m_areaCode; // +0x2f interior area (IsInCurrentArea 0x4071a0) (name from behaviour)
         };
     };
-    CEntity* m_lod;                         // +0x30
+    union {
+        CEntity* m_lod;  // +0x30
+        int m_lodIndex;  // +0x30 the lod's index in the instance array while the IPL loader has not resolved it (-1: none; AnimatedBuilding.cpp, IplStore.cpp, unit_5cddb0.cpp)
+    };
     unsigned char m_numLodChildren;         // +0x34 (the lod's count drops in ~CEntity)
     unsigned char m_numLodChildrenRendered; // +0x35 (name from behaviour)
     union {

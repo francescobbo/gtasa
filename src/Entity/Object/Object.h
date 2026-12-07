@@ -62,7 +62,7 @@ public:
     virtual void SetIsStatic(int a0);                                                                                                                                         // 0x5b77d0 (name from behaviour)
     virtual void CreateRwObject();                                                                                                                                            // 0x5b5ff0
     virtual void ProcessControl();                                                                                                                                            // 0x5b9320 (name from behaviour)
-    virtual void Teleport(float x, float y, float z, char a3);                                                                                                                // 0x5b88f0 (name from behaviour)
+    virtual void Teleport(CVector pos, char a3);                                                                                                                // 0x5b88f0 (name from behaviour)
     virtual void GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5);                                                                                           // 0x5b6e30 (name from behaviour)
     virtual unsigned char GetCollisionSubSteps(char* a0, char* a1);                                                                                                               // 0x5b7220 (name from behaviour)
     virtual void PreRender();                                                                                                                                                 // 0x5b6c80 (name from behaviour)

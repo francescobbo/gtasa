@@ -121,31 +121,6 @@ chosen:
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8bbd2c[]; // 0x8bbd2c
-
-// CTaskComplexCopInCar's deleting destructor (declared in tasks/TaskComplexClasses.h)
-// 0x6bd3c0
-CTaskComplexCopInCar* CTaskComplexCopInCar::Func_6bd3c0(unsigned char param_2) {
-    try {
-        *(void***)this = gDraftVtable_8bbd2c;
-        if (field_c != 0) {
-            ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
-        }
-        if (m_Cop != 0) {
-            m_Cop->CleanUpOldReference((CEntity**)&m_Cop);
-        }
-        if (m_Suspect != 0) {
-            m_Suspect->CleanUpOldReference((CEntity**)&m_Suspect);
-        }
-        ((CTaskComplex*)this)->CTaskComplex::~CTaskComplex();
-        if ((param_2 & 1) != 0) {
-            CTask::operator delete(this);
-        }
-        return this;
-    } catch (...) {
-        gta_missing_at(0x896a38, "unwritten exception cleanup for 0x6bd3c0");
-    }
-}
 
 // 0x6bd450
 // Both arms build the same CTaskSimpleCarDrive(field_c, 0, 0); the original differs only in the EH state

@@ -1919,8 +1919,9 @@ void CTaskSimpleCarGetOut::StartAnim_671a10(CPed* ped) {
     CPed* e = ped;
     Func_675dc0(e);
     int group;
-    GetAnimIds_66c3f0(&group, (int*)&ped);
-    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(e->m_rwObject, group, (intptr_t)ped, g_8a2444_674);
+    int anim;
+    GetAnimIds_66c3f0(&group, &anim);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(e->m_rwObject, group, anim, g_8a2444_674);
     field_c = a;
     a->SetFinishCallback((AnimCallback)Func_66c530, this);
 }

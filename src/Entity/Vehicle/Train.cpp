@@ -1529,17 +1529,17 @@ void Func_707480(CTrain* param_1, float param_2, float param_3, float param_4) {
 }
 
 // 0x7074e0
-void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5) {
+void CTrain::Teleport(CVector pos, char param_5) {
     CTrain* param_1 = this;
     WorldRemove((CEntity*)param_1);
     if (m_matrix == 0) {
-        m_placement.x = param_2;
-        m_placement.y = param_3;
-        m_placement.z = param_4;
+        m_placement.x = pos.x;
+        m_placement.y = pos.y;
+        m_placement.z = pos.z;
     } else {
-        m_matrix->pos.x = param_2;
-        m_matrix->pos.y = param_3;
-        m_matrix->pos.z = param_4;
+        m_matrix->pos.x = pos.x;
+        m_matrix->pos.y = pos.y;
+        m_matrix->pos.z = pos.z;
     }
     if (param_5 != '\0') {
         ((CPlaceable*)(intptr_t)(intptr_t)param_1)->SetOrientation(0.0f, 0.0f, 0.0f);

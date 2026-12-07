@@ -403,13 +403,22 @@ public:
     unsigned char m_bCameraPersistTrack; // +0xcef
     unsigned char m_bCinemaCamera; // +0xcf0
     char pad_cf1[3];
-    CamTweak field_cf4[5]; // +0xcf4 (gta-reversed m_aCamTweak; the object is at least 0xd58 bytes)
+    CamTweak field_cf4[5]; // +0xcf4 (gta-reversed m_aCamTweak)
     unsigned char field_d44;     // +0xd44 per-model vehicle settings filled (0x516990)
     float field_d48;             // +0xd48 current entry (0x516a80)
     float field_d4c;             // +0xd4c
     float field_d50;             // +0xd50
     int field_d54;               // +0xd54 model of the current entry
+    int field_d58;               // +0xd58 unused (gta-reversed: field_D58..field_D74); the object is 0xd78 bytes: 0x463a40 allocates 0xd78
+    int field_d5c;               // +0xd5c and copies exactly 0x35e dwords from gCamera (0xbfc448), the next global (g_bfd1c0) starts at 0xbfd1c0
+    int field_d60;               // +0xd60
+    int field_d64;               // +0xd64
+    int field_d68;               // +0xd68
+    int field_d6c;               // +0xd6c
+    int field_d70;               // +0xd70
+    int field_d74;               // +0xd74
 };
+typedef char CCamera_size_check[sizeof(CCamera) == 0xd78 || sizeof(void*) != 4 ? 1 : -1];
 
 // A 0x94-byte entry of the camera shake table at 0xbfc0c0 (5 entries, indexed by CCamera +0xca0).
 // Name from behaviour (no RTTI/string): 0x51a240 integrates three angles with random pushes towards 0

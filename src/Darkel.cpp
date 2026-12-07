@@ -41,7 +41,7 @@ void Func_440ac0(CVector2D* p0, CVector2D* p1, CVector2D* p2) {
 extern unsigned char gPlayerIndex;          // 0xc100bc
 extern char g_bfe9b0[];                     // 0xbfe9b0
 extern CText gText;                                          // 0x949960
-void PrintBig(const char* t, int time, int style); // 0x6ccc90
+void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void Font_736e80(int a);                                     // 0x736e80
 void Font_736e90(int a, int b);                              // 0x736e90
 void FontSetScale(float w, float h);                         // 0x736c00

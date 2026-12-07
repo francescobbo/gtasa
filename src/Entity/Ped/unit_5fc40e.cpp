@@ -275,7 +275,7 @@ extern double gEps_8b6ef8;                                                      
 extern float gRadius_8a23c0;                                                                    // 0x8a23c0
 CVector Func_674f20(CVehicle* vehicle, int door);                                               // 0x674f20
 char IsLineOfSightClear(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool);             // 0x583820
-CEntity* TestSphereAgainstWorld(float, float, float, float, CEntity*, bool, bool, bool, bool, bool, bool); // 0x5831a0 first entity in the sphere
+CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in the sphere
 void Func_624a40(CVector* p);                                                                   // 0x624a40
 
 static float Wrap_5fc40e(float v, float pi) {
@@ -480,11 +480,11 @@ void CPed::MoveToNearbyFreeSpot() {
         CVector p = {ref->x - (float)gOrigin_8a2570, y, z};
         for (int ix = 15; ix != 0; ix--) {
             Func_624a40(&p);
-            if (TestSphereAgainstWorld(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 1, 0, 0, 1, 0, 0) == 0) {
+            if (TestSphereAgainstWorld(p, (float)gRadius_8a1fc8, this, 1, 0, 0, 1, 0, 0) == 0) {
                 ref = this->GetPosition();
                 float d = (p.z - ref->z) * (p.z - ref->z) + (p.x - ref->x) * (p.x - ref->x) +
                           (p.y - ref->y) * (p.y - ref->y);
-                lastProbe = TestSphereAgainstWorld(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 0, 1, 0, 0, 0, 0);
+                lastProbe = TestSphereAgainstWorld(p, (float)gRadius_8a1fc8, this, 0, 1, 0, 0, 0, 0);
                 if (lastProbe == 0) {
                     if (d < best1) {
                         best1 = (float)_ftol2_sse();

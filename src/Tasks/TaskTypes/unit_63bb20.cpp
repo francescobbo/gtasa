@@ -19,6 +19,7 @@
 #include "AnimBlock.h"
 #include "AnimBlendAssocGroup.h"
 #include "Weapon.h"
+#include "rw_api.h"
 #include "ControllerCameraDrafts.h"
 
 // 0x63bb20
@@ -458,8 +459,6 @@ skip_final:
     return cStack17 ? param_3 : 0;
 }
 
-int RpHAnimIDGetIndex(int a, int b);                                           // 0x7f99a0
-int RpHAnimHierarchyGetMatrixArray(int a);                                                  // 0x7f9920
 void ReportCrime(int a, void* b, void* c);                               // 0x541920
 void __fastcall RegisterReference(void* obj, int, void** ref); // 0x568e60 CEntity::RegisterReference (this = the referenced entity); kept: the member call lowers the percentage of 0x63ca30
 
@@ -473,9 +472,9 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
     Func_63bfa0(ped);
     int slot = ped->m_weapons[ped->m_currentWeaponSlot].type;
     if (slot == 9) {
-        int ev = (intptr_t)GetAnimHierarchyFromSkinClump(ped->m_rwObject);
+        RpHAnimHierarchy* ev = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(ped->m_rwObject);
         int idx = RpHAnimIDGetIndex(ev, 0x18) * 0x40;
-        int base = RpHAnimHierarchyGetMatrixArray(ev);
+        RwMatrix* base = RpHAnimHierarchyGetMatrixArray(ev);
         (void)base;
         (void)idx;
     } else {

@@ -21,7 +21,7 @@ public:
     void OpenDoor(CPed* ped, int component, int door, float openRatio, bool playSound);          // 0x7066c0 (slot 27)
     void PreRender();
     float GetDooorAngleOpenRatio(int idx); // 0x705c60 (slot 30) the door ratio of m_aDoors[idx] (returned in st0)
-    void Teleport(float x, float y, float z, char a3); // 0x7074e0 (slot 14)
+    void Teleport(CVector pos, char a3); // 0x7074e0 (slot 14)
     __declspec(noinline) bool IsInTunnel(); // 0x706660 (the vertical line test from the train's position; was CNextBulkView_7056e0)
     // Fields from the ctor 0x706300 / ProcessControl; names after gta-reversed Train.h (paired by offset). CVehicle is 0x5a0 long.
     unsigned short m_nNodeIndex; // +0x5a0

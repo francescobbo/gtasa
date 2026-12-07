@@ -29,7 +29,7 @@ void CEntity::ProcessShift() {}
 bool CEntity::TestCollision(int a0) { return false; }
 
 // 0x403e80
-void CEntity::Teleport(float x, float y, float z, char a3) {}
+void CEntity::Teleport(CVector pos, char a3) {}
 
 // 0x403e90
 void CEntity::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4, char* a5) {}

@@ -1037,7 +1037,7 @@ extern char g_9f7046_45f;           // 0x9f7046
 extern float g_9f74a0_45f;          // 0x9f74a0
 extern float g_9f74a4_45f;          // 0x9f74a4
 extern float g_9f74a8_45f;          // 0x9f74a8
-extern unsigned int* g_9f74c4_45f;  // 0x9f74c4
+extern CCamera* g_9f74c4_45f;  // 0x9f74c4 the saved copy of gCamera
 extern CPlayerInfo g_abaa60_45f; // 0xabaa60 the replay's saved copy of gPlayerInfos[0]
 extern float g_c0fd58_45f;          // 0xc0fd58
 extern float g_c0fd50_45f;          // 0xc0fd50
@@ -1801,7 +1801,7 @@ void Func_463580() {
             }
         }
     }
-    memcpy(&gCamera, g_9f74c4_45f, 0x35e * 4);
+    memcpy(&gCamera, g_9f74c4_45f, sizeof(CCamera));
     CrtFree(g_9f74c4_45f);
     g_9f74c4_45f = 0;
     gPlayerInfos[0].Func_462910(&g_abaa60_45f);
@@ -1905,8 +1905,8 @@ void Func_463900() {
 
 // 0x463a40
 void Func_463a40() {
-    g_9f74c4_45f = (unsigned int*)Func_852ef2(0xd78);
-    memcpy(g_9f74c4_45f, &gCamera, 0x35e * 4);
+    g_9f74c4_45f = (CCamera*)Func_852ef2(sizeof(CCamera));
+    memcpy(g_9f74c4_45f, &gCamera, sizeof(CCamera));
     g_abaa60_45f.Func_462910(&gPlayerInfos[0]);
     g_9f7500_45f = g_c0fd58_45f;
     gPlayerInfos[0].m_PlayerData.m_pWanted = 0;

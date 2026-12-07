@@ -2672,12 +2672,12 @@ void CPathFind::AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, flo
     if (ia == 0xffff)
         return;
     CPathNode** sa = m_pPathNodes + ia;
-    if (!*(int*)sa)
+    if (!*sa)
         return;
     if (ib == 0xffff)
         return;
     CPathNode** sb = m_pPathNodes + ib;
-    if (!*(int*)sb)
+    if (!*sb)
         return;
     CPathNode* na = *sa + (a >> 16);
     CPathNode* nb = *sb + (b >> 16);
@@ -5003,8 +5003,8 @@ void CPathFind::RemoveInterior(int param_2) {
                                         if (local_18 < (int)node->m_nNumLinks - 1) {
                                             do {
                                                 int iVar8 = node->field_10 + iVar6;
-                                                ((unsigned int*)param_1->m_pNodeLinks)[iVar8] =
-                                                    (uintptr_t)param_1->m_pNodeLinks[iVar8 + 1];
+                                                // sic: the asm (0x451d16) indexes the area table itself (this + 0xa44), not the area's links
+                                                param_1->m_pNodeLinks[iVar8] = param_1->m_pNodeLinks[iVar8 + 1];
                                                 iVar6 = iVar6 + 1;
                                             } while (iVar6 < (int)node->m_nNumLinks - 1);
                                         }

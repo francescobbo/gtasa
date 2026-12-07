@@ -5,6 +5,10 @@
 #include "SeekPosData.h"
 
 
+// the out-of-line copy of the inline dtor: the vtable store only
+// 0x6864b0
+void CEntitySeekPosCalculator::Func_6864b0() { this->~CEntitySeekPosCalculator(); }
+
 // 0x6864c0
 void CSeekPosData::Func_6864c0(int a0, int a1, int a2) {
     field_4 = a0;
@@ -15,7 +19,3 @@ void CSeekPosData::Func_6864c0(int a0, int a1, int a2) {
 // 0x6864e0
 int CSeekPosData::Func_6864e0(int a0) { return (intptr_t)this + a0 * 8 + 64; }
 
-extern void* gDraftVtable_8a3748[]; // 0x8a3748
-
-// 0x6864b0
-void CEntitySeekPosCalculator::Func_6864b0() { *(void***)this = gDraftVtable_8a3748; } // raw vtable store kept: the out-of-line ctor body has no C++ form that emits only the store

@@ -1811,7 +1811,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                     sp[i] = 1.0f;
             }
             MarkPlaybackArea(p, 25.0f, (CPhysical*)o, 0);
-            o->Teleport(p.x, p.y, p.z, 0); // the virtual at slot 14 (0x38), CObject::Teleport (0x5b88f0)
+            o->Teleport(p, 0); // the virtual at slot 14 (0x38), CObject::Teleport (0x5b88f0)
             ClearSpaceForMissionEntity_48bfe0(&p, (CEntity*)o);
             return 0;
         }

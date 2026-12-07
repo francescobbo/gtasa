@@ -645,6 +645,8 @@ CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
 // emitted with the vtable here; its address is in the 0x6bd391 row
 // 0x6be920 target: ??_GCTaskComplexPolicePursuit@@UAEPAXI@Z
 
+// 0x6bd3c0 target: ??_GCTaskComplexCopInCar@@UAEPAXI@Z
+
 // 0x6b9ff0 target: ??_GCTaskSimpleArrestPed@@UAEPAXI@Z
 
 // 0x6bac30 target: ??_GCTaskComplexKillCriminal@@UAEPAXI@Z

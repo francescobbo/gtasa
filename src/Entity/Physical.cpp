@@ -1405,7 +1405,7 @@ bool CPhysical::ApplyFriction(float maxImpulse, CColPoint* colPoint) {
             imp = maxImpulse;
         ApplyFrictionForce(Mul_556(imp, dir), rel);
         if (0.1 < speed && gSurfaceInfos.Func_576df0(cp->surfaceB) && (gSurfaceInfos.Func_576df0(cp->surfaceA) == 1 || m_type == 2)) {
-            if (m_type == 2 && ((CVehicle*)this)->m_nVehicleSubType == 10 && *(int*)&((CVehicle*)this)->m_driver && (float)fabs(DotProduct(n, m_matrix)) < 0.8666999936103821)
+            if (m_type == 2 && ((CVehicle*)this)->m_nVehicleSubType == 10 && ((CVehicle*)this)->m_driver && (float)fabs(DotProduct(n, m_matrix)) < 0.8666999936103821)
                 return true;
             CVector vel = dir;
             float s = 0.25 * speed;

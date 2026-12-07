@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Interior.h"
+#include "Pickups.h"
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
@@ -77,7 +78,6 @@ float g_c40ee4 = g_9433f0 * 10.0; // 0xc40ee4
 extern unsigned int gLastSpawnTime_c40edc;                                                      // 0xc40edc
 void RwV3dTransformPoints(float* out, const float* in, int n, void* m);                                  // 0x8225a0
 void GenerateNewOne(float x, float y, float z, int model, int a4, int a5, int a6, int a7, int a8); // 0x45b650
-void GenerateNewOne_WeaponType(DArg x, DArg y, DArg z, int type, int a4, int a5, int a6, const char* a7);             // 0x45ba10
 
 // 0x5a74b0
 void Interior_c::AddPickups() {
@@ -94,24 +94,24 @@ void Interior_c::AddPickups() {
               (cell == 0 || cell == 3 || cell == 4)))
             continue;
         float d = (float)g_8a1dd0;
-        float pos[3];
-        pos[0] = (float)x + (float)(-(int)cfg->m_width) * d + d;
-        pos[1] = (float)(-(int)cfg->m_depth) * d + (float)y + d;
-        pos[2] = d * (float)(-(int)cfg->m_height);
-        RwV3dTransformPoints(pos, pos, 1, &param_1->m_matrix);
+        CVector pos;
+        pos.x = (float)x + (float)(-(int)cfg->m_width) * d + d;
+        pos.y = (float)(-(int)cfg->m_depth) * d + (float)y + d;
+        pos.z = d * (float)(-(int)cfg->m_height);
+        RwV3dTransformPoints(&pos.x, &pos.x, 1, &param_1->m_matrix);
         int h = (int)((float)DraftCall_00853e0c() * (float)g_8a1cf8);
         if (h < 0x4b) {
             float size = (float)DraftCall_00853e0c() * (float)g_8a1cf8 * (float)g_8a1bc8;
-            GenerateNewOne(pos[0], pos[1], pos[2], g_93fe24, 8, (int)(size + 0.5f) + 10, 0, 0, 0);
+            GenerateNewOne(pos.x, pos.y, pos.z, g_93fe24, 8, (int)(size + 0.5f) + 10, 0, 0, 0);
         } else {
-            pos[2] = pos[2] + d;
+            pos.z = pos.z + d;
             int h2 = (int)((float)DraftCall_00853e0c() * (float)g_8a1cf8);
             int type;
             if (h2 < 0x28) type = 5;
             else if (h2 < 0x50) type = 0x16;
             else type = (h2 > 0x59) ? 25 : 4;
             float len = (float)DraftCall_00853e0c() * (float)g_8a1cf8 * (float)g_8a1d60;
-            GenerateNewOne_WeaponType(pos[0], pos[1], pos[2], type, 3, (int)(len + 0.5f) + 3, 0, 0);
+            CPickups::GenerateNewOne_WeaponType(pos, type, 3, (int)(len + 0.5f) + 3, 0, 0);
         }
         spawned++;
     }
@@ -337,7 +337,7 @@ int InteriorGroup_c::GetNumInteriorInfos(int param_2) {
     InteriorGroup_c* param_1 = this;
     Interior_c* iVar1;
     int iVar2;
-    CInteriorInfo* pcVar3;
+    InteriorInfo_t* pcVar3;
     int iVar4;
     Interior_c** piVar5;
     int iVar6;
@@ -350,7 +350,7 @@ int InteriorGroup_c::GetNumInteriorInfos(int param_2) {
         if ((iVar1 != 0) && (iVar4 = (int)iVar1->m_interiorInfosCount, 0 < iVar4)) {
             pcVar3 = iVar1->m_aInteriorInfos;
             do {
-                if ((char)pcVar3->m_type == param_2) {
+                if ((char)pcVar3->type == param_2) {
                     iVar2 = iVar2 + 1;
                 }
                 pcVar3 = pcVar3 + 1;
@@ -2224,7 +2224,7 @@ bool InteriorGroup_c::FindClosestInteriorInfo(int kind, float x, float y, float 
     pos.z = z;
     float radiusSq = radius * radius;
     float best = g_8a4448;
-    CInteriorInfo* bestEntry = 0;
+    InteriorInfo_t* bestEntry = 0;
     Interior_c* bestObj = 0;
     Interior_c** slot = m_interiors;
     int s;
@@ -2233,14 +2233,14 @@ bool InteriorGroup_c::FindClosestInteriorInfo(int kind, float x, float y, float 
         if (obj == 0) continue;
         if (!(char)obj->IsPtInside(&pos, 0, 0, 0)) continue;
         int count = (int)(char)obj->m_interiorInfosCount;
-        CInteriorInfo* e = obj->m_aInteriorInfos;
+        InteriorInfo_t* e = obj->m_aInteriorInfos;
         int k;
         for (k = 0; k < count; k++, e++) {
-            if (kind != -1 && (char)e->m_type != kind) continue;
-            if (e->field_1 != 0) continue;
-            float dx = pos.x - e->m_pos.x;
-            float dy = pos.y - e->m_pos.y;
-            float dz = pos.z - e->m_pos.z;
+            if (kind != -1 && (char)e->type != kind) continue;
+            if (e->inUse != 0) continue;
+            float dx = pos.x - e->pos.x;
+            float dy = pos.y - e->pos.y;
+            float dz = pos.z - e->pos.z;
             float d = dz * dz + dx * dx + dy * dy;
             if (d < radiusSq && d < best) {
                 bestEntry = e;
@@ -2250,7 +2250,7 @@ bool InteriorGroup_c::FindClosestInteriorInfo(int kind, float x, float y, float 
         }
     }
     if (bestEntry == 0) return false;
-    *outEntry = (InteriorInfo_t*)bestEntry; // the same 0x20-byte record as CInteriorInfo (Interior.h)
+    *outEntry = bestEntry;
     *outObj = bestObj;
     *outDist = best;
     return true;
@@ -2966,9 +2966,9 @@ void Interior_c::Bedroom_AddTableItem(int p1, int p2, int mode, int p4, int p5, 
 }
 
 // 0x5aa340
-bool InteriorGroup_c::FindInteriorInfo(int id, int* outEntry, int* outObj) {
-    int entries[64];
-    int owners[64];
+bool InteriorGroup_c::FindInteriorInfo(int id, InteriorInfo_t** outEntry, Interior_c** outObj) {
+    InteriorInfo_t* entries[64];
+    Interior_c* owners[64];
     int n = 0;
     Interior_c** slot = m_interiors;
     for (int i = 0; i < 8; ++i) {
@@ -2976,10 +2976,10 @@ bool InteriorGroup_c::FindInteriorInfo(int id, int* outEntry, int* outObj) {
         if (obj == 0) continue;
         int cnt = obj->m_interiorInfosCount;
         for (int j = 0; j < cnt; ++j) {
-            CInteriorInfo* e = &obj->m_aInteriorInfos[j];
-            if ((char)e->m_type == id && e->field_1 == 0) {
-                entries[n] = (intptr_t)e;
-                owners[n] = (intptr_t)obj;
+            InteriorInfo_t* e = &obj->m_aInteriorInfos[j];
+            if ((char)e->type == id && e->inUse == 0) {
+                entries[n] = e;
+                owners[n] = obj;
                 ++n;
             }
         }

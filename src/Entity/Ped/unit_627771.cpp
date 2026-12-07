@@ -1157,7 +1157,6 @@ void CPlayerPed::Func_62a0f0(int param_2) {
     return;
 }
 
-bool ProcessLineOfSight(float*, float*, CColPoint*, unsigned int*, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
 extern double gNextDraft_8a1e18;                                                                                // 0x8a1e18
 
 // draft: nearest eligible ped to the player's point, scanning gPedPool from the last slot down.
@@ -1331,19 +1330,15 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
     CEntity* iVar1;
     bool bVar2;
     CVector* puVar3;
-    unsigned char local_48[44];
-    float local_1c;
-    float local_18;
-    float local_14;
-    float local_10;
-    float local_c;
-    float local_8;
+    CColPoint local_48;
+    CVector local_1c;
+    CVector local_10;
 
     iVar1 = param_1;
     if ((param_1->m_typeStatus & 7) == 3) {
-        ((CPed*)param_1)->GetBonePosition_600510((CVector*)(&local_10), (int)(4), (bool)(false));
+        ((CPed*)param_1)->GetBonePosition_600510(&local_10, (int)(4), (bool)(false));
         if ((((CPed*)iVar1)->m_nPedFlags & 0x4000000) != 0) {
-            local_8 = local_8 + (float)gNextDraft_8a1e18;
+            local_10.z = local_10.z + (float)gNextDraft_8a1e18;
         }
     } else {
         if (param_1->m_matrix == 0) {
@@ -1351,24 +1346,24 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
         } else {
             puVar3 = &param_1->m_matrix->pos;
         }
-        local_10 = puVar3->x;
-        local_c = puVar3->y;
-        local_8 = puVar3->z;
+        local_10.x = puVar3->x;
+        local_10.y = puVar3->y;
+        local_10.z = puVar3->z;
     }
     iVar1 = param_2;
     if ((param_2->m_typeStatus & 7) == 3) {
-        ((CPed*)param_2)->GetBonePosition_600510((CVector*)(&local_1c), (int)(4), (bool)(false));
+        ((CPed*)param_2)->GetBonePosition_600510(&local_1c, (int)(4), (bool)(false));
     } else {
         if (param_2->m_matrix == 0) {
             puVar3 = param_2->m_placement.GetPos();
         } else {
             puVar3 = &param_2->m_matrix->pos;
         }
-        local_1c = puVar3->x;
-        local_18 = puVar3->y;
-        local_14 = puVar3->z;
+        local_1c.x = puVar3->x;
+        local_1c.y = puVar3->y;
+        local_1c.z = puVar3->z;
     }
-    bVar2 = ProcessLineOfSight((float*)(&local_10), (float*)(&local_1c), (CColPoint*)(local_48), (unsigned int*)(&param_1), (bool)(true), (bool)(false), (bool)(false), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(true));
+    bVar2 = ProcessLineOfSight(&local_10, &local_1c, &local_48, &param_1, (bool)(true), (bool)(false), (bool)(false), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(true));
     if (!bVar2) {
         return false;
     }

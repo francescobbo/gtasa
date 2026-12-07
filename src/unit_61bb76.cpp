@@ -1338,8 +1338,7 @@ bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len); // 0x61
 // with +0x140 bit 24 (the flag carries over to later entities, sic)
 // 0x61fa00
 void CAttractorScanner::ScanList_61fa00(CPtrList* list, CPed* ped) {
-    // sic: the original keeps its flag in the top byte of the list argument's stack slot
-    bool& flag = ((bool*)&list)[3];
+    bool flag; // the original keeps this flag in the top byte of the list argument's stack slot
     void* node = list->head;
     flag = false;
     while (node) {
@@ -2363,7 +2362,7 @@ TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
 }
 
 // 0x621900
-unsigned CPedIntelligence::Func_621900(CEntity* param_2) {
+bool CPedIntelligence::Func_621900(CEntity* param_2) {
     float fVar1;
     CPed* iVar2;
     CMatrixLink* iVar3;
@@ -2391,11 +2390,7 @@ unsigned CPedIntelligence::Func_621900(CEntity* param_2) {
     fVar4 = (fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6) - fVar1 * fVar1;
     fVar1 = m_fSeeingRange * m_fSeeingRange;
     if (fVar1 < fVar4) {
-        return ((unsigned int)(((unsigned int)(unsigned short)((short)((unsigned int)(uintptr_t)gModelInfos[param_2->m_modelIndex]->m_pColModel >>
-                                                                       0x10))
-                                << 16) |
-                               (unsigned short)((unsigned short)(fVar1 < fVar4) << 8 | (unsigned short)(((fVar1) != (fVar1)) || ((fVar4) != (fVar4))) << 10 |
-                                                (unsigned short)(fVar1 == fVar4) << 0xe)));
+        return false; // the asm (0x6219b4) clears al; the draft returned the x87 status word with the pointer's high half
     }
     iVar3 = iVar2->m_matrix;
     fVar1 = gModelInfos[param_2->m_modelIndex]->m_pColModel->m_boundSphereRadius;

@@ -4443,18 +4443,18 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
             if (sVar4 != 2) {
                 uVar9 = ((CPad*)((intptr_t)(void*)pvVar7))->GetEnterTargeting();
                 if ((char)uVar9 != '\0') {
-                    *(unsigned int*)&((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
-                    *(unsigned int*)&((CPlane*)param_1)->m_LastMissileTarget = 0;
+                    ((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
+                    ((CPlane*)param_1)->m_LastMissileTarget = 0;
                     return 0;
                 }
                 bVar3 = ((pvVar7))->GetTarget();
                 if (bVar3) {
                     if (*(int*)&((CPlane*)param_1)->m_FireMissilePressedTime == 0) {
-                        *(unsigned int*)&((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
+                        ((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
                     }
                     target = ((param_1))->ScanAndMarkTargetForHeatSeekingMissile(((CPlane*)param_1)->m_LastMissileTarget);
                     if ((target == 0) || (target != ((CPlane*)param_1)->m_LastMissileTarget)) {
-                        *(unsigned int*)&((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
+                        ((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
                     }
                     gNextDraft_d1627c = 0;
                     if (0x5dc < uVar8 - *(int*)&((CPlane*)param_1)->m_FireMissilePressedTime) {
@@ -4470,8 +4470,8 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                     ((CPlane*)param_1)->m_LastMissileTarget = target;
                     return 0;
                 }
-                *(unsigned int*)&((CPlane*)param_1)->m_FireMissilePressedTime = 0;
-                *(unsigned int*)&((CPlane*)param_1)->m_LastMissileTarget = 0;
+                ((CPlane*)param_1)->m_FireMissilePressedTime = 0;
+                ((CPlane*)param_1)->m_LastMissileTarget = 0;
                 return 0;
             }
             uVar5 = Func_775f00((int)(0));

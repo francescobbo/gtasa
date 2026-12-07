@@ -940,11 +940,8 @@ void CAERadioTrackManager::CheckForTrackConcatenation() {
     char n = 1;
     if (m_ActiveSettings.StationID == 0xc) {
         char mode = (char)m_UserTrackPlayMode;
-        // the original calls it as a thiscall member (ecx = &gUserTracks); the header declares it static
-        typedef char(__thiscall * GetPlayModeFn)(CUserTracks*);
-        GetPlayModeFn getPlayMode = (GetPlayModeFn)&CUserTracks::GetPlayMode;
-        if (mode != getPlayMode(&gUserTracks)) {
-            if ((mode == 2 || getPlayMode(&gUserTracks) == 2) && m_ActiveSettings.PlayTime != -4) {
+        if (mode != gUserTracks.GetPlayMode()) {
+            if ((mode == 2 || gUserTracks.GetPlayMode() == 2) && m_ActiveSettings.PlayTime != -4) {
                 gUserTracks.SetCurrentTrackIndex(m_ActiveSettings.TrackQueue[0]);
                 m_ActiveSettings.TrackQueue[n] = gUserTracks.SelectTrackIndex();
                 m_ActiveSettings.TrackTypes[n] = RADIO_TRACK_USER;
@@ -952,7 +949,7 @@ void CAERadioTrackManager::CheckForTrackConcatenation() {
                 n = 2;
                 AEAudioHardware.PlayTrack(m_ActiveSettings.TrackQueue[0], m_ActiveSettings.TrackQueue[1], 0, m_ActiveSettings.TrackFlags, m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER, m_ActiveSettings.TrackTypes[1] == RADIO_TRACK_USER);
             }
-            m_UserTrackPlayMode = getPlayMode(&gUserTracks);
+            m_UserTrackPlayMode = gUserTracks.GetPlayMode();
         }
     }
     int next = m_ActiveSettings.TrackQueue[1];
@@ -1518,7 +1515,7 @@ service:
                 m_ActiveSettings.CurrTrackType = m_ActiveSettings.PrevTrackType;
                 m_ActiveSettings.CurrTrackIdx = m_ActiveSettings.PrevTrackIdx;
             }
-            if (m_ActiveSettings.StationID == 0xc && (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER || !CUserTracks::GetPlayMode())) {
+            if (m_ActiveSettings.StationID == 0xc && (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER || !gUserTracks.GetPlayMode())) {
                 if ((CPad::GetPad(0))->IsRadioTrackSkipPressed()) {
                     StopRadio(0, 1);
                     while (IsRadioOn()) {

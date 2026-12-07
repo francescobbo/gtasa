@@ -60,7 +60,7 @@ static float RandScaled_6a0300() { return (float)(rand() & 0xffff) * 3.051757812
 void CTaskInteriorBeInOffice::GetInfoForPedToUse(int* out) {
     do {
         int state = (m_CurrIntInfo && m_CurrIntInfo->type == 6) ? 7 : 6;
-        m_IntGrp->FindInteriorInfo(state, (int*)&m_CurrIntInfo, (int*)&m_CurrInt);
+        m_IntGrp->FindInteriorInfo(state, &m_CurrIntInfo, &m_CurrInt);
         if (state == 6) {
             int v = (int)(RandScaled_6a0300() * 100.0);
             if (v <= 20) {
@@ -329,7 +329,7 @@ void* TaskNew_6a14f0(unsigned size); // 0x639c00
 
 // 0x6a03e0
 // Draft: the roll and branch order follow the asm; the callee's flags are placeholders.
-void CTaskInteriorBeInHouse::Func_6a03e0(CPed* ped, void* ppPed) {
+void CTaskInteriorBeInHouse::Func_6a03e0(CPed* ped, int* out) {
     int state = ped->m_pedType;
     int lo, span;
     if (state >= 7 && state <= 0x10) {
@@ -339,8 +339,8 @@ void CTaskInteriorBeInHouse::Func_6a03e0(CPed* ped, void* ppPed) {
         lo = 0x5a;
         span = 10;
     }
-    int* gate = (int*)&m_IntInfo;
-    int* slot = (int*)&m_Int;
+    InteriorInfo_t** gate = &m_IntInfo;
+    Interior_c** slot = &m_Int;
     InteriorGroup_c* obj = m_IntGrp;
     *gate = 0;
     float t = (float)(rand() & 0xffff) * 3.0517578e-5f;
@@ -348,25 +348,25 @@ void CTaskInteriorBeInHouse::Func_6a03e0(CPed* ped, void* ppPed) {
     if (roll < lo) {
         int k = ((rand() & 0xffff) < 0x3fff) ? 3 : 4;
         if (!obj->FindInteriorInfo(k, gate, slot)) obj->FindInteriorInfo(7 - k, gate, slot);
-        *(int*)ppPed = -1;
+        *out = -1;
     }
     int upper = lo + span;
     if (*gate == 0 && roll < upper) {
         obj->FindInteriorInfo(1, gate, slot);
-        *(int*)ppPed = -1;
+        *out = -1;
     }
     if (*gate == 0 && roll < upper) {
         obj->FindInteriorInfo(5, gate, slot);
         float r = (float)(rand() & 0xffff) * 3.0517578e-5f;
-        *(int*)ppPed = 5000 - (int)((double)r * -25000.0);
+        *out = 5000 - (int)((double)r * -25000.0);
     }
     if (*gate == 0) {
         obj->FindInteriorInfo(1, gate, slot);
-        *(int*)ppPed = -1;
+        *out = -1;
     }
     if (*gate == 0) {
         obj->FindInteriorInfo(2, gate, slot);
-        *(int*)ppPed = -1;
+        *out = -1;
     }
 }
 
@@ -401,21 +401,24 @@ CTask* CTaskInteriorSitAtDesk::Clone() {
 // 0x6a1670
 CTask* CTaskInteriorBeInHouse::CreateNextSubTask(CPed* ped) {
     ped->field_474 |= 0x80;
-    Func_6a03e0(ped, (void*)&ped);
-    return new CTaskInteriorUseInfo(m_IntInfo, m_Int, (intptr_t)(void*)ped, 0);
+    int time;
+    Func_6a03e0(ped, &time);
+    return new CTaskInteriorUseInfo(m_IntInfo, m_Int, time, 0);
 }
 
 // 0x6a1700
 CTask* CTaskInteriorBeInHouse::CreateFirstSubTask(CPed* ped) {
-    Func_6a03e0(ped, (void*)&ped);
-    return new CTaskInteriorUseInfo(m_IntInfo, m_Int, (intptr_t)(void*)ped, 1);
+    int time;
+    Func_6a03e0(ped, &time);
+    return new CTaskInteriorUseInfo(m_IntInfo, m_Int, time, 1);
 }
 
 // 0x6a17b0
 CTask* CTaskInteriorBeInOffice::CreateNextSubTask(CPed* ped) {
     ped->field_474 |= 0x80;
-    GetInfoForPedToUse((int*)&ped);
-    return new CTaskInteriorUseInfo(m_CurrIntInfo, m_CurrInt, (intptr_t)(void*)ped, 0);
+    int time;
+    GetInfoForPedToUse(&time);
+    return new CTaskInteriorUseInfo(m_CurrIntInfo, m_CurrInt, time, 0);
 }
 
 // 0x6a1840
@@ -430,7 +433,7 @@ CTask* CTaskInteriorShopKeeper::CreateNextSubTask(CPed* p) { return new CTaskInt
 
 // 0x6a19a0
 CTask* CTaskInteriorShopKeeper::CreateFirstSubTask(CPed* p) {
-    if (m_IntInfo == 0) field_10->FindInteriorInfo(10, (int*)&m_IntInfo, (int*)&m_Int);
+    if (m_IntInfo == 0) field_10->FindInteriorInfo(10, &m_IntInfo, &m_Int);
     m_IntInfo->inUse = true;
     if (m_bIsSetup != 0) return new CTaskInteriorUseInfo(m_IntInfo, m_Int, 0, 0);
     m_bIsSetup = 1;

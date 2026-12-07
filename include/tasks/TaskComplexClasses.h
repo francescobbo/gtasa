@@ -427,7 +427,6 @@ public:
     CTask* CreateFirstSubTask(CPed*);       // 0x6bd450
     CTask* Func_6b99d0(int ev, CPed* ped);      // 0x6b99d0 builds the task for an event type
     CTask* ControlSubTask(CPed*);           // 0x6bda60
-    CTaskComplexCopInCar* Func_6bd3c0(unsigned char param_2); // 0x6bd3c0 the deleting destructor (EH-wrapped; param_2 bit 0: free the block)
     CVehicle* field_c;                     // +0xc the car (registered reference)
     CPed* m_Cop;                        // +0x10 the partner cop (registered reference)
     CPed* m_Suspect;                        // +0x14 the suspect (registered reference)
@@ -3170,7 +3169,7 @@ public:
     CTask* Clone();
     CTask* CreateNextSubTask(CPed*);  // 0x6a1670
     CTask* CreateFirstSubTask(CPed*); // 0x6a1700
-    __declspec(noinline) void Func_6a03e0(CPed* ped, void* ppPed); // 0x6a03e0 picks an interior info (+0x14) and its slot (+0x10) from the group at +0xc
+    __declspec(noinline) void Func_6a03e0(CPed* ped, int* out); // 0x6a03e0 picks an interior info (+0x14) and its slot (+0x10) from the group at +0xc
     struct InteriorGroup_c* m_IntGrp; // +0xc
     class Interior_c* m_Int;      // +0x10 the interior (slot out-parameter of InteriorGroup_c::FindInteriorInfo)
     InteriorInfo_t* m_IntInfo;        // +0x14 the interior info (entry out-parameter of FindInteriorInfo)

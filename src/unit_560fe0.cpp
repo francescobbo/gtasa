@@ -1395,7 +1395,7 @@ template void ObjectPool<PoolSlot_565fa0>::Flush();
 
 // Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
 extern char gStr_8ae8bc[];                               // 0x8ae8bc: text key for the message
-void PrintBig(const char* text, int time, int style);    // 0x6ccc90
+void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void Func_45f3e0(unsigned char a);                       // 0x45f3e0
 
@@ -1483,7 +1483,7 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
     CObject* dst = mem ? ::new ((void*)mem) CObject(obj->m_modelIndex, false) : 0;
     WorldRemove((CEntity*)(obj));
-    memcpy(((void*)dst), obj, 0x19c);
+    memcpy(((void*)dst), obj, sizeof(CCutsceneObject)); // the whole pool slot: slots are 0x19c, the size of the largest CObject subclass (CCutsceneObject), though dst is built as a 0x17c CObject
     WorldAdd((CEntity*)dst);
     obj->m_rwObject = 0;
     delete obj;

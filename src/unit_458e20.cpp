@@ -1485,7 +1485,6 @@ __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
     if ((unsigned)gStreamingArray[index].m_nSize - 0x20 > 0x20) {
         int* base = (int*)gStreamingArray[index].m_pData;
         int* p = base + 0x10;
-        int negBase = -0x20 - (intptr_t)base;
         do {
             int sum = p[-0x10] + *p;
             double d = (double)sum;
@@ -1493,7 +1492,7 @@ __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
                 d += g_8a1ef8_45e;
             p[-8] = (int)(d * 0.5);
             p += 8;
-        } while ((unsigned)((intptr_t)p + negBase) < (unsigned)gStreamingArray[index].m_nSize - 0x20);
+        } while ((unsigned)((char*)p - (char*)base) - 0x20 < (unsigned)gStreamingArray[index].m_nSize - 0x20);
     }
 }
 
@@ -1747,12 +1746,12 @@ void ModifyStringLabelForControlSetting(char* param_1) {
 }
 
 // 0x45ba10
-void CPickups::GenerateNewOne_WeaponType(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, const char* param_8) {
+void CPickups::GenerateNewOne_WeaponType(CVector pos, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, const char* param_8) {
     CWeaponInfo* pvVar1;
 
     pvVar1 = GetWeaponInfo_7771e0((int)(param_4), (char)('\x01'));
     // the original call site passes every argument as a full dword (an int-typed prototype): view GenerateNewOne that way
-    ((int (*)(CVector, int, int, int, int, int, const char*))CPickups::GenerateNewOne)(*(CVector*)&param_1, (int)pvVar1->model, (int)param_5, (int)param_6, 0, (int)param_7, param_8);
+    ((int (*)(CVector, int, int, int, int, int, const char*))CPickups::GenerateNewOne)(pos, (int)pvVar1->model, (int)param_5, (int)param_6, 0, (int)param_7, param_8);
     return;
 }
 

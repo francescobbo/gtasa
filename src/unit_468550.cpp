@@ -608,8 +608,7 @@ void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) 
         pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
     if (veh) {
         pos.z += ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase();
-        CVector t = pos;
-        veh->Teleport(t.x, t.y, t.z, 0); // vtable slot 14 (0x38)
+        veh->Teleport(pos, 0); // vtable slot 14 (0x38)
         CVector c = pos;
         ClearSpaceForMissionEntity_48bfe0(&c, veh);
         return;
@@ -622,7 +621,7 @@ void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) 
         g->Teleport_613630(&pos);
         return;
     }
-    ped->Teleport(pos.x, pos.y, pos.z, 0); // vtable slot 14 (0x38)
+    ped->Teleport(pos, 0); // vtable slot 14 (0x38)
 }
 
 // a ped type 6 (cop) model 280..287 turned into its cop kind (0, 2, 4, 5, 7)

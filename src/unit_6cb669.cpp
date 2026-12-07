@@ -591,14 +591,14 @@ void PrintMessage(char* text, unsigned duration, short flag, char addToBrief) {
 
 // big message: text into group style's first slot (0xca74c0), from now for time ms (numbers -1)
 // 0x6ccc90
-void PrintBig(char* text, unsigned time, unsigned short style) {
+void PrintBig(const char* text, unsigned time, unsigned short style) {
     char buf[0x320];
     GxtStrncpy(buf, text, 0x190);
     ExpandKeyTokens(buf);
     for (char* c = buf; *c; c++);
     gArr_ca74c0[style][0].Flags = 0;
     gArr_ca74c0[style][0].VisibleTime = time;
-    gArr_ca74c0[style][0].Text = text;
+    gArr_ca74c0[style][0].Text = (char*)text;
     gArr_ca74c0[style][0].CreatedAtMS = gTimeMs;
     gArr_ca74c0[style][0].num[0] = -1;
     gArr_ca74c0[style][0].num[1] = -1;

@@ -69,7 +69,8 @@ bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(CPed* ped) {
     }
     CPed* p = ped;
     int group;
-    GetAnimIds_66b610(&group, (int*)&ped); // the anim id lands in the argument's slot
-    m_veh->ProcessOpenDoor(p, m_door, group, (intptr_t)(void*)ped, m_anim->currentTime);
+    int anim;
+    GetAnimIds_66b610(&group, &anim);
+    m_veh->ProcessOpenDoor(p, m_door, group, anim, m_anim->currentTime);
     return false;
 }

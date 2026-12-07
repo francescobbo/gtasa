@@ -124,7 +124,7 @@ bool CAERadioTrackManager::Initialise(int channel) {
     for (int j = 3; j <= 0x19; j++)
         gRadioStatistics.MissionStats[j - 3] = 0;
     gRadioStatistics.TimeoutHours = 0xff;
-    m_UserTrackPlayMode = CUserTracks::GetPlayMode();
+    m_UserTrackPlayMode = gUserTracks.GetPlayMode();
     return true;
 }
 

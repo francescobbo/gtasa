@@ -620,21 +620,17 @@ void WorldAdd(class CEntity* e); // 0x57c410
 void WorldRemove(class CEntity* e); // 0x57c480
 
 // 0x6ebac0
-void CBike::Teleport(float x, float y, float z, char param_5) {
-    // the draft moves the coordinates as raw dwords
-    unsigned int param_2 = *(unsigned int*)&x;
-    unsigned int param_3 = *(unsigned int*)&y;
-    unsigned int param_4 = *(unsigned int*)&z;
+void CBike::Teleport(CVector pos, char param_5) {
     CBike* param_1 = this;
     WorldRemove(param_1);
     if (this->m_matrix == 0) {
-        m_placement.x = x;
-        m_placement.y = y;
-        m_placement.z = z;
+        m_placement.x = pos.x;
+        m_placement.y = pos.y;
+        m_placement.z = pos.z;
     } else {
-        this->m_matrix->pos.x = x;
-        this->m_matrix->pos.y = y;
-        this->m_matrix->pos.z = z;
+        this->m_matrix->pos.x = pos.x;
+        this->m_matrix->pos.y = pos.y;
+        this->m_matrix->pos.z = pos.z;
     }
     if (param_5 != '\0') {
         this->SetOrientation(0.0f, 0.0f, 0.0f);

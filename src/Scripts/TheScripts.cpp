@@ -4387,7 +4387,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
             v.x = gScriptParams[1].fParam;
             v.y = gScriptParams[2].fParam;
             v.z = GroundZ_b3(v.x, v.y, gScriptParams[3].fParam);
-            obj->Teleport(v.x, v.y, v.z, 0); // slot 14: teleport (pos by value, 0)
+            obj->Teleport(v, 0); // slot 14: teleport (pos by value, 0)
             ClearSpaceForMissionEntity_48bfe0(&v, obj);
             return 0;
         }
@@ -6366,7 +6366,8 @@ char CRunningScript::ProcessCommands800To899(int command) {
             }
             if (gScriptParams[7].iParam)
                 gta_missing_at(0x487952, "0x34e collision test (0x582350)");
-            o->Teleport(nx, ny, nz, 0); // vtable slot 14
+            CVector np = {nx, ny, nz};
+            o->Teleport(np, 0); // vtable slot 14
             UpdateCompareFlag(tx == nx && ty == ny && tz == nz);
             return 0;
         }
@@ -6566,7 +6567,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
             p.x = x;
             p.y = y;
             p.z = z;
-            ped->Teleport(p.x, p.y, p.z, 0); // teleport (pos by value, 0)
+            ped->Teleport(p, 0); // teleport (pos by value, 0)
             CVector q = p;
             ClearSpaceForMissionEntity_48bfe0(&q, ped);
             return 0;

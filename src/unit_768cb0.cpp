@@ -3007,7 +3007,7 @@ char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 
         else if (this->type == 0x1f)
             fp = k_8be4f4;
         CPed* pl = (CPed*)(FindPlayerPed(-1));
-        if ((pl->m_nPedFlags & 0x4000000) != 0 || (*(int*)&(FindPlayerPed(-1))->m_attachedTo) != 0)
+        if ((pl->m_nPedFlags & 0x4000000) != 0 || ((FindPlayerPed(-1))->m_attachedTo) != 0)
             fp *= k_8a2248;
 
         int r = (DraftCall_00853e0c() & 0x7f) - 0x40;

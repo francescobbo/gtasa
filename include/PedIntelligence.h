@@ -69,7 +69,7 @@ public:
     bool TestForStealthKill(class CEntity* e, bool b); // 0x61e200
     bool IsInSeeingRange(CVector* p);         // 0x61cfb0
     bool IsInHearingRange(CVector* p);         // 0x61cf20 p within the range at +0xbc of the ped
-    unsigned Func_621900(CEntity* entity);    // 0x621900 (draft)
+    bool Func_621900(CEntity* entity);        // 0x621900 (draft)
     CTask* GetTaskDuck(char a);         // 0x61d440
     CTask* GetTaskClimb();               // 0x61d520 the active simple task if type 0xfe
     int GetMoveStateFromGoToTask();                  // 0x61e170

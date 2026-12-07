@@ -1821,7 +1821,6 @@ public:
     bool MakeAbortable(CPed* a, int b, CEvent* c);
     CTask* Clone();             // 0x659720
     bool ProcessPed(CPed* ped); // 0x655a10
-    bool Func_655c00(CPed* ped); // 0x655c00 adds the event at +0x8 to the ped's event group (ped+0x47c, +0x68); returns true (src/unit_655bc7.cpp)
     int field_8;                // +0x8
     int field_c;                // +0xc
     char field_10;              // +0x10

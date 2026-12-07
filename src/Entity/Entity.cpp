@@ -244,8 +244,8 @@ void CEntity::Func_542b30() {
 
 // 0x542b70
 // material callback: byte +7 (the colour's alpha) = data
-void* Func_542b70(void* material, void* data) {
-    ((char*)material)[7] = (char)(intptr_t)data;
+RpMaterial* Func_542b70(RpMaterial* material, void* data) {
+    material->color.alpha = (unsigned char)(intptr_t)data;
     return material;
 }
 
@@ -254,7 +254,7 @@ void* Func_542b70(void* material, void* data) {
 void* Func_542b80(void* atomic, void* data) {
     RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
     geo->flags |= 0x40;
-    RpGeometryForAllMaterials(geo, (RpMaterialCallBack)Func_542b70, data);
+    RpGeometryForAllMaterials(geo, Func_542b70, data);
     return atomic;
 }
 

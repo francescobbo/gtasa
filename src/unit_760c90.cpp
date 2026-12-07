@@ -286,16 +286,16 @@ void Func_7619f0(void* dst, int index) {
 void Func_761ab0(int a0) { RpSkinAtomicGetHAnimHierarchy((const RpAtomic *)(intptr_t)a0); }
 
 // 0x761bc0
-void* Func_761bc0(void* mat, void* data) {
-    char* tex = *(char**)mat;
+RpMaterial* Func_761bc0(RpMaterial* mat, void* data) {
+    RwTexture* tex = mat->texture;
     if (tex)
-        tex[0x50] = (char)(intptr_t)data;
+        tex->filter = (unsigned char)(intptr_t)data;
     return mat;
 }
 // every material texture of the atomic's geometry to that filter mode
 // 0x761be0
 bool Func_761be0(RpAtomic* atomic, int filter) {
-    RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)Func_761bc0, (void*)(intptr_t)filter);
+    RpGeometryForAllMaterials(atomic->geometry, Func_761bc0, (void*)(intptr_t)filter);
     return true;
 }
 
@@ -801,12 +801,12 @@ bool Func_761a30(RpAtomic* obj) {
 }
 
 // Local declarations for callees of the drafts below (defined elsewhere).
-void* Func_761bc0(void* material, void* data);                                         // 0x761bc0
+RpMaterial* Func_761bc0(RpMaterial* material, void* data);                             // 0x761bc0
 
 // Callback for RpClumpForAllAtomics: walks the atomic's geometry materials with 0x761bc0.
 // 0x761c00
 void* Func_761c00(void* obj, void* data) {
-    RpGeometryForAllMaterials(((RpAtomic*)obj)->geometry, (RpMaterialCallBack)Func_761bc0, data);
+    RpGeometryForAllMaterials(((RpAtomic*)obj)->geometry, Func_761bc0, data);
     return obj;
 }
 

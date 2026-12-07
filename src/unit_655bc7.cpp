@@ -5,9 +5,10 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskPlaceholders.h"
 
 // 0x655c00
-bool CTaskSimplePlayerOnFire::Func_655c00(CPed* ped) {
-    ped->m_intelligence->GetEventGroup()->Add((CEvent*)(this->field_8), false);
+bool CTask_655c00::Func_655c00(CPed* ped) {
+    ped->m_intelligence->GetEventGroup()->Add(field_8, false);
     return true;
 }

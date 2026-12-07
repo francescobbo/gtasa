@@ -568,10 +568,10 @@ CEntity* LoadObjectInstance(const char* line);                                  
 char* ReadLineFromBuffer_547070(char** buf, int* size);                         // 0x547070
 // lod pointer from the slot's lod array (the entity is counted as one of the lod's children)
 static void LinkLod_405(CEntity* e, char** lods) {
-    if ((int)(intptr_t)e->m_lod == -1) // the file holds the lod's index in the pointer field
+    if (e->m_lodIndex == -1) // the file holds the lod's index in the pointer field
         e->m_lod = 0;
     else {
-        CEntity* lod = (CEntity*)lods[(intptr_t)e->m_lod];
+        CEntity* lod = (CEntity*)lods[e->m_lodIndex];
         e->m_lod = lod;
         lod->m_numLodChildren++;
         if (gIplEntityEnd_95bb0c)
@@ -716,10 +716,10 @@ bool LoadIpl_406140(int slot, char* data, int size) {
             for (unsigned i = 0; i < (unsigned)hdr->numInstances; i++) {
                 CEntity* e = CreateEntityForInstance(&instances[i], 0);
                 e->m_IplIndex = (char)slot;
-                if ((intptr_t)e->m_lod == -1) // the file holds the lod's index here
+                if (e->m_lodIndex == -1) // the file holds the lod's index here
                     e->m_lod = 0;
                 else {
-                    CEntity* lod = (CEntity*)lods[(intptr_t)e->m_lod];
+                    CEntity* lod = (CEntity*)lods[e->m_lodIndex];
                     e->m_lod = lod;
                     lod->m_numLodChildren++;
                 }
@@ -743,10 +743,10 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                 else {
                     CEntity* e = (LoadObjectInstance(l));
                     e->m_IplIndex = (char)slot;
-                    if ((intptr_t)e->m_lod == -1) // the file holds the lod's index here
+                    if (e->m_lodIndex == -1) // the file holds the lod's index here
                         e->m_lod = 0;
                     else {
-                        CEntity* lod = (CEntity*)lods[(intptr_t)e->m_lod];
+                        CEntity* lod = (CEntity*)lods[e->m_lodIndex];
                         e->m_lod = lod;
                         lod->m_numLodChildren++;
                     }

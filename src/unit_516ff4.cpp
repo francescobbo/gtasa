@@ -4278,7 +4278,7 @@ void CCamera::Func_536010() {
             }
             {
                 short s = this->field_830;
-                if (!CPad::GetPad(0)->GetTarget() && s && s != 0x2d && s != 0x37 && s != 0x41 && (s != 0x2e || !(*(int*)&(FindPlayerPed(-1))->m_attachedTo)))
+                if (!CPad::GetPad(0)->GetTarget() && s && s != 0x2d && s != 0x37 && s != 0x41 && (s != 0x2e || !(FindPlayerPed(-1))->m_attachedTo))
                     ClearPlayerWeaponMode();
             }
             if (this->field_824)
@@ -7128,7 +7128,6 @@ float Func_5418d0(int type) {
 
 bool Func_625400(int pedType);                        // 0x625400 (used as a bool)
 bool IsPedPointerValid(CEntity* ped);                 // 0x604f30
-void PrintBig(const char* text, int time, int style); // 0x6ccc90
 int Func_57b710(CVector pos, float radius);           // 0x57b710
 char Func_54d720();                                   // 0x54d720
 extern unsigned char gPlayerIndex_541;                // 0xc100bc
@@ -9120,7 +9119,8 @@ LAB_0051c075:
                 pEnt->m_matrix->pos.z = local_z;
             }
         } else {
-            FindPlayerVehicle(0xffffffff, 0)->Teleport(pfVar10->x, this->m_vecSource.y, this->m_vecSource.z, 0); // vtable slot 14 (+0x38)
+            CVector tp = {pfVar10->x, this->m_vecSource.y, this->m_vecSource.z};
+            FindPlayerVehicle(0xffffffff, 0)->Teleport(tp, 0); // vtable slot 14 (+0x38)
         }
     }
     fVar6 = (float)g_8a1d38;
@@ -9191,7 +9191,8 @@ LAB_0051c075:
     CVehicle* iVeh;
     CPad* iPad;
     CEntity* pHitEnt; // the entity ProcessLineOfSight stores (was float local_8)
-    int iVar10;
+    CEntity* pSphereHit; // TestSphereAgainstWorld's result (was int iVar10)
+    CVector sphereCentre;
     double fVar11;
     double fVar12;
     float local_b4;
@@ -9427,9 +9428,12 @@ LAB_0051c752:
     local_14 = local_40 + *pfVar1;
     local_10 = local_3c + param_1->m_vecSource.y;
     local_c = local_38 + param_1->m_vecSource.z;
-    iVar10 = TestSphereAgainstWorld(local_14, local_10, local_c, local_34 * fVar3, 0, 1, 1, 0, 1, 0, 0);
+    sphereCentre.x = local_14;
+    sphereCentre.y = local_10;
+    sphereCentre.z = local_c;
+    pSphereHit = TestSphereAgainstWorld(sphereCentre, local_34 * fVar3, 0, 1, 1, 0, 1, 0, 0);
     do {
-        if (iVar10 == 0) break;
+        if (pSphereHit == 0) break;
         local_40 = gColPoints_c2e588[0].point.x - *pfVar1;
         local_3c = gColPoints_c2e588[0].point.y - param_1->m_vecSource.y;
         local_38 = gColPoints_c2e588[0].point.z - param_1->m_vecSource.z;
@@ -9480,7 +9484,10 @@ LAB_0051c752:
         local_30 = local_4c + *pfVar1;
         local_2c = local_48 + param_1->m_vecSource.y;
         local_28 = local_44 + param_1->m_vecSource.z;
-        iVar10 = TestSphereAgainstWorld(local_30, local_2c, local_28,
+        sphereCentre.x = local_30;
+        sphereCentre.y = local_2c;
+        sphereCentre.z = local_28;
+        pSphereHit = TestSphereAgainstWorld(sphereCentre,
                                     local_34 * (float)fVar11 * (float)g_8a2298 * gDraft__DAT_00ccef30, 0, 1, 1, 0, 1,
                                     0, 0);
         iVar9 = iVar9 + 1;
@@ -11536,7 +11543,7 @@ LAB_00520a85:
     float fParam2; // the float that param_2's slot holds after the pointer reads (0.0 / 1.0 bits)
     float fVar1;
     char cVar2;
-    int iVar3;
+    CEntity* pSphereHit; // TestSphereAgainstWorld's result (was int iVar3)
     CEntity* ent;
     CMatrixLink* mtx;
     CVector* pCross;
@@ -11665,8 +11672,8 @@ LAB_00520a85:
     v24.y = local_38 + param_4[1];
     v24.z = local_34 + param_4[2];
     fParam2 = 0.0f;
-    iVar3 = TestSphereAgainstWorld(v24.x, v24.y, v24.z, fVar1, 0, 1, 0, 0, 1, 0, 1);
-    if (iVar3 == 0) goto LAB_005216c9;
+    pSphereHit = TestSphereAgainstWorld(v24, fVar1, 0, 1, 0, 0, 1, 0, 1);
+    if (pSphereHit == 0) goto LAB_005216c9;
     local_3c = gColPoints_c2e588[0].point.x - v24.x;
     local_38 = gColPoints_c2e588[0].point.y - v24.y;
     local_34 = gColPoints_c2e588[0].point.z - v24.z;
@@ -12761,7 +12768,8 @@ LAB_00525746:
     RwMatrix* pMatrices;
     RpHAnimHierarchy* pHier;
     int iVar12;
-    int iVar13;
+    CEntity* pSphereHit; // TestSphereAgainstWorld's result (was int iVar13)
+    CVector sphereCentre;
     bool bVar12;
     double fVar13;
     unsigned char local_a4[12];
@@ -12874,8 +12882,11 @@ LAB_00525746:
             local_38 = param_1->m_vecSource.x + local_14;
             local_34 = param_1->m_vecSource.y + local_10;
             local_30 = param_1->m_vecSource.z + local_c;
-            iVar13 = TestSphereAgainstWorld(local_38, local_34, local_30, g_8a2290, gCamera.field_958, 1, 1, 0, 1, 0, 1);
-            if (iVar13 == 0) {
+            sphereCentre.x = local_38;
+            sphereCentre.y = local_34;
+            sphereCentre.z = local_30;
+            pSphereHit = TestSphereAgainstWorld(sphereCentre, g_8a2290, gCamera.field_958, 1, 1, 0, 1, 0, 1);
+            if (pSphereHit == 0) {
                 local_14 = gDraft__DAT_0093ee68 * local_54;
                 local_10 = local_50 * gDraft__DAT_0093ee68;
                 local_c = gDraft__DAT_0093ee68 * local_4c;
@@ -12968,8 +12979,11 @@ LAB_00525746:
             local_38 = local_14 + local_2c;
             local_34 = local_28 + local_10;
             local_30 = local_24 + local_c;
-            iVar13 = TestSphereAgainstWorld(local_38, local_34, local_30, g_8a2290, gCamera.field_958, 1, 1, 0, 1, 0, 1);
-            if (iVar13 == 0) {
+            sphereCentre.x = local_38;
+            sphereCentre.y = local_34;
+            sphereCentre.z = local_30;
+            pSphereHit = TestSphereAgainstWorld(sphereCentre, g_8a2290, gCamera.field_958, 1, 1, 0, 1, 0, 1);
+            if (pSphereHit == 0) {
                 local_38 = g_c0fd50 * gDraft__DAT_0093ee84 * *pfVar3;
                 local_34 = param_1->m_vecFront.y * gDraft__DAT_0093ee84 * g_c0fd50;
                 local_30 = g_c0fd50 * gDraft__DAT_0093ee84 * param_1->m_vecFront.z;
@@ -13305,7 +13319,8 @@ LAB_00525971:
     char cVar5;
     float* pfVar6;
     unsigned int* puVar7;
-    int iVar8;
+    CEntity* pSphereHit; // TestSphereAgainstWorld's result (was int iVar8)
+    CVector sphereCentre;
     CColModel* pColModel;
     float fVar9;
     double fVar10;
@@ -13363,8 +13378,11 @@ LAB_00525971:
         local_60 = local_64;
         local_14 = fVar9;
         local_c = local_64;
-        iVar8 = TestSphereAgainstWorld(local_4c, local_48, local_44, g_8a1e10, gCamera.field_958, 1, 1, 0, 1, 0, 1);
-        if (iVar8 == 0) {
+        sphereCentre.x = local_4c;
+        sphereCentre.y = local_48;
+        sphereCentre.z = local_44;
+        pSphereHit = TestSphereAgainstWorld(sphereCentre, g_8a1e10, gCamera.field_958, 1, 1, 0, 1, 0, 1);
+        if (pSphereHit == 0) {
             fVar9 = g_c0fd50 * gDraft__DAT_0093ee8c + local_14;
             local_14 = fVar9;
         }
@@ -13409,10 +13427,13 @@ LAB_00525971:
         local_64 = local_58 + local_1c;
         local_60 = local_54 + local_18;
         local_5c = local_50 + local_14;
-        iVar8 = TestSphereAgainstWorld(local_64, local_60, local_5c, g_8a1e10, gCamera.field_958, 1, 1, 0, 1, 0, 1);
+        sphereCentre.x = local_64;
+        sphereCentre.y = local_60;
+        sphereCentre.z = local_5c;
+        pSphereHit = TestSphereAgainstWorld(sphereCentre, g_8a1e10, gCamera.field_958, 1, 1, 0, 1, 0, 1);
         local_10 = local_c;
         uVar3 = g_8a1dc8;
-        if (iVar8 == 0) {
+        if (pSphereHit == 0) {
             local_1c = local_40;
             local_18 = local_3c;
             fVar9 = local_38;
@@ -13915,6 +13936,8 @@ extern CCamSettings gCamSettings_bfd238[]; // 0xbfd238 (the first record; 0x527d
     unsigned short uVar6;
     int iVar7;
     int iVar8;
+    CEntity* pSphereHit; // TestSphereAgainstWorld's result
+    CVector sphereCentre;
     int iVar9;
     float* pfVar10;
     float fVar11;
@@ -14041,9 +14064,11 @@ extern CCamSettings gCamSettings_bfd238[]; // 0xbfd238 (the first record; 0x527d
                 *pfVar10 = entTurn.x + *pfVar10;
                 settings->field_4 = entTurn.y + settings->field_4;
                 settings->field_8 = entTurn.z + settings->field_8;
-                iVar8 = TestSphereAgainstWorld(*pfVar1, settings->field_10,
-                                           settings->field_14, settings->field_78, 0, 1, 1, 0, 0, 0, 0);
-                if (iVar8 == 0) {
+                sphereCentre.x = *pfVar1;
+                sphereCentre.y = settings->field_10;
+                sphereCentre.z = settings->field_14;
+                pSphereHit = TestSphereAgainstWorld(sphereCentre, settings->field_78, 0, 1, 1, 0, 0, 0, 0);
+                if (pSphereHit == 0) {
                     gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)((intptr_t)local_68);
                     cVar5 = (int)(ProcessLineOfSight(&entPos, (CVector*)(pfVar1), (CColPoint*)(local_f8), (CEntity**)(local_94), 1, 1, 0, 0, 0, 0, 0, 0));
                     gDraft_DAT_00c100b0 = 0;
@@ -14142,8 +14167,9 @@ LAB_00528218:
     local_20 = local_20 - local_4c;
     local_1c = settings->field_38 * local_c;
     if ((settings->field_5c != '\0') ||
-        (iVar8 = TestSphereAgainstWorld(savedSrc.x, savedSrc.y, fVar11, gDraft__DAT_0093f470, 0, 1, 1, 0, 0, 0, 0), fVar11 = savedSrc.z,
-         iVar8 != 0)) {
+        (sphereCentre.x = savedSrc.x, sphereCentre.y = savedSrc.y, sphereCentre.z = (float)fVar11,
+         pSphereHit = TestSphereAgainstWorld(sphereCentre, gDraft__DAT_0093f470, 0, 1, 1, 0, 0, 0, 0), fVar11 = savedSrc.z,
+         pSphereHit != 0)) {
         if ((gDraft__DAT_00bfd3dc & 1) == 0) {
             gDraft__DAT_00bfd3dc = gDraft__DAT_00bfd3dc | 1;
         }

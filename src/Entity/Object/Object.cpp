@@ -1074,16 +1074,16 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
 
 // out of the world, to (x, y, z), back in (a3 unused)
 // 0x5b88f0
-void CObject::Teleport(float x, float y, float z, char a3) {
+void CObject::Teleport(CVector pos, char a3) {
     WorldRemove(this);
     if (m_matrix) {
-        m_matrix->pos.x = x;
-        m_matrix->pos.y = y;
-        m_matrix->pos.z = z;
+        m_matrix->pos.x = pos.x;
+        m_matrix->pos.y = pos.y;
+        m_matrix->pos.z = pos.z;
     } else {
-        m_placement.x = x;
-        m_placement.y = y;
-        m_placement.z = z;
+        m_placement.x = pos.x;
+        m_placement.y = pos.y;
+        m_placement.z = pos.z;
     }
     if (m_rwObject) {
         RwMatrix* rw = &m_rwObject->parent->modelling;

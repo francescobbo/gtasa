@@ -594,20 +594,19 @@ void WorldAdd(CEntity* e);    // 0x57c410
 // slot 14 (teleport to x, y, z): tasks flushed (players, or with task 0x2c0), out of the world, moved,
 // +0x46c bit 0 and the +0xdc reference cleared, back in the world, move and turn speeds zeroed
 // 0x5fff30
-void CPed::Teleport(float a0, float a1, float a2, char) {
+void CPed::Teleport(CVector pos, char) {
     int type = this->m_pedType;
     if (type == 0 || type == 1 || (&m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x2c0))
         (m_intelligence)->FlushImmediately(true);
     WorldRemove(this);
-    float y = a1, z = a2;
     if (m_matrix) {
-        m_matrix->pos.x = a0;
-        m_matrix->pos.y = y;
-        m_matrix->pos.z = z;
+        m_matrix->pos.x = pos.x;
+        m_matrix->pos.y = pos.y;
+        m_matrix->pos.z = pos.z;
     } else {
-        m_placement.x = a0;
-        m_placement.y = y;
-        m_placement.z = z;
+        m_placement.x = pos.x;
+        m_placement.y = pos.y;
+        m_placement.z = pos.z;
     }
     CEntity** ref = (CEntity**)&m_collisionEntity;
     m_nPedFlags &= ~1u;
@@ -2309,8 +2308,14 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_72f = 0;
     m_nTimeTillWeNeedThisPed = 0;
     m_VehDeadInFrontOf = 0;
-    for (int k = 0; k < 6; k++)
-        ((int*)&m_pWeaponObject)[k] = 0; // clears the six dwords (field_4f4..field_508): a 32-bit layout assumption, see notes.md
+    m_pWeaponObject = 0; // the original clears six dwords (+0x4f4..+0x508); the last two are the short pairs field_504/506 and field_508/50a
+    m_pGunflashObject = 0;
+    m_pGogglesObject = 0;
+    field_500 = 0;
+    field_504 = 0;
+    field_506 = 0;
+    field_508 = 0;
+    field_50a = 0;
     field_788 = 0;
     field_78c = (void*)(intptr_t)(0);
     field_798 = -1;

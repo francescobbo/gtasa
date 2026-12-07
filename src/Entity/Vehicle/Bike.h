@@ -16,7 +16,7 @@ public:
     void DoSoftGroundResistance(int* flags);                                                                  // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp); name: gta-reversed
     virtual void SetModelIndex(int id);                                                                        // 0x6e71a0
     virtual void ProcessControl();                                                                             // 0x6e7b10 (name from behaviour)
-    virtual void Teleport(float x, float y, float z, char a3);                                                 // 0x6ebac0 (name from behaviour)
+    virtual void Teleport(CVector pos, char a3);                                                 // 0x6ebac0 (name from behaviour)
     virtual void PreRender();                                                                                  // 0x6ebbd0 (name from behaviour)
     virtual void Render();                                                                                     // 0x6eca70 (name from behaviour)
     virtual int ProcessEntityCollision(CEntity* other, CColPoint* colPoints);                                                     // 0x6ecb00 (returns a count of col points, see 0x55de60) (name from behaviour)

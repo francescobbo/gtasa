@@ -42,7 +42,7 @@ struct InteriorGroup_c {
     void AddInterior(Interior_c* r);                                                                                  // 0x5aa200
     bool Func_5aa230(Interior_c* a0);                                                                                 // 0x5aa230
     Interior_c* GetRandomInterior();                                                                                        // 0x5aa280
-    bool FindInteriorInfo(int id, int* outEntry, int* outObj);                                                              // 0x5aa340
+    bool FindInteriorInfo(int id, InteriorInfo_t** outEntry, Interior_c** outObj);                                                           // 0x5aa340
     bool FindClosestInteriorInfo(int kind, float x, float y, float z, float radius, InteriorInfo_t** outEntry, Interior_c** outObj, float* outDist); // 0x5aa430
     CPed* GetPed(int i);                                                                                         // 0x5aa7c0 ids[i]
     CEntity* GetEntity();                                                                                            // 0x5aa800 entity

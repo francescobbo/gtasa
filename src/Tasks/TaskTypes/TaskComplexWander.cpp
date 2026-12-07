@@ -230,7 +230,7 @@ CTask* CTaskComplexFollowNodeRoute::CreateSubTask(int type, CPed* p) {
         case 0xcb: {
             CTask* t = new CTaskSimpleStandStill(0, 0, 0, 8.0f);
             CVector* tg = &m_TargetPt;
-            ((CEntity*)p)->Teleport(tg->x, tg->y, tg->z, 0); // a CVector and 0
+            ((CEntity*)p)->Teleport(*tg, 0); // a CVector and 0
             return t;
         }
         case 0x387:
@@ -564,7 +564,7 @@ void CTaskComplexWanderCop::LookForStolenCopCars(CPed* ped) {
     CWanted* w = pd ? pd->m_pWanted : 0;
     if (w->m_WantedLevel)
         return;
-    if (!(*(int*)&(FindPlayerPed(-1))->m_pVehicle))
+    if (!(FindPlayerPed(-1))->m_pVehicle)
         return;
     if (!(((*(char **)&(FindPlayerPed(-1))->m_pVehicle))[0x428] & 1))
         return;
@@ -786,7 +786,8 @@ void CTaskComplexUseEntryExit::Func_695ca0(CPed* ped) {
     float x = s->m_ExitPos[0], y = s->m_ExitPos[1], z = s->m_ExitPos[2];
     ped->m_areaCode = (unsigned char)s->field_32;
     ped->field_78c = entryExit;
-    ped->Teleport(x, y, z, 0);                                                         // slot 14: put at the exit point
+    CVector at = {x, y, z};
+    ped->Teleport(at, 0);                                                         // slot 14: put at the exit point
     float heading = (float)((double)exit->m_ExitAngle * g_8a1fa8 / g_8a2b68); // the heading from the exit's angle (degrees)
     ped->m_fCurrentRotation = heading;
     ped->m_fAimingRotation = heading;
@@ -1951,8 +1952,7 @@ CTask* CTaskComplexFollowNodeRoute::CreateNextSubTask(CPed* p) {
             timerReset = 0;
         }
         if (this->timerLength + this->timerStart <= gTimeMs && m_pSubTask->GetTaskType() == 0xcb) {
-            float* pos = &m_TargetPt.x;
-            ped->Teleport(pos[0], pos[1], pos[2], 0); // slot 14: put at the target
+            ped->Teleport(m_TargetPt, 0); // slot 14: put at the target
             return 0;
         }
     }
@@ -2017,7 +2017,7 @@ CTask* CTaskComplexFollowNodeRoute::ControlSubTask(CPed* p) {
                 return m_pSubTask;
             CTask* t = new CTaskSimpleStandStill(0, 0, 0, 8.0f);
             CVector* tg = &m_TargetPt;
-            ((CEntity*)p)->Teleport(tg->x, tg->y, tg->z, 0); // a CVector and 0
+            ((CEntity*)p)->Teleport(*tg, 0); // a CVector and 0
             return t;
         }
     }

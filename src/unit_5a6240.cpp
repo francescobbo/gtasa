@@ -485,16 +485,16 @@ unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int 
         else if (dir == 0) dirv[1] = g_8a1dc8;
         RwV3dTransformVectors((RwV3d *)dirv, (const RwV3d *)dirv, 1, &m_matrix);
     }
-    CInteriorInfo* e = &m_aInteriorInfos[n];
-    e->m_type = c;
-    e->m_pos.x = pos[0];
-    e->m_pos.y = pos[1];
-    e->m_pos.z = pos[2];
-    e->field_1 = 0;
-    e->m_dir.x = dirv[0];
-    e->m_dir.y = dirv[1];
-    e->m_dir.z = dirv[2];
-    e->m_extra = extra;
+    InteriorInfo_t* e = &m_aInteriorInfos[n];
+    e->type = c;
+    e->pos.x = pos[0];
+    e->pos.y = pos[1];
+    e->pos.z = pos[2];
+    e->inUse = 0;
+    e->dir.x = dirv[0];
+    e->dir.y = dirv[1];
+    e->dir.z = dirv[2];
+    e->entityIgnoredCollision = extra;
     this->m_interiorInfosCount = (signed char)(n + 1);
     return 1;
 }

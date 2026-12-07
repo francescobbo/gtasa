@@ -21,6 +21,11 @@ struct HeapBlockDesc {
         uintptr_t next = (uintptr_t)this + size + 0x10;
         return (HeapBlockDesc*)next;
     }
+    // the data size of this block when next is the block after it (the inverse of After)
+    unsigned SizeUntil(HeapBlockDesc* next) {
+        uintptr_t size = (uintptr_t)next - (uintptr_t)this - 0x10;
+        return size;
+    }
 };
 typedef char HeapBlockDesc_size_check[sizeof(HeapBlockDesc) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
