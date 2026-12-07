@@ -1,5 +1,35 @@
 # Handoff
 
+## 2026-12-07 Globals: our source defines its data (commits `47afdaaf`..`d02a09cc`)
+
+The exe build lifted `.rdata` / `.data` / `.bss` from the original; the source only had `extern` lines.
+Lint counters (`python3 -I tools/lint.py --rule <name>`): `global-defined` 5700 -> 259, `no-address-global-names`
+3935 -> 2764, new `global-overlap` 444. `./match`: 9226/14212, no match lost. **`./next` was NOT run with these
+definitions**: run it before more data work (a definition is pinned to its original address, see
+`docs/exe-build.md`; a wrong size or type shows there first).
+
+`tools/globals.py` (all steps report by default, `--apply` writes):
+- `literals [--strings]`: `.rdata` float / double / text constants become literals in the code.
+- `sizes`: `extern T g[];` gets its count where the original's relocations show the end of the array.
+- `defs [--objects]`: definition in the unit that uses the global most, initial value from the exe. Refuses storage
+  that holds addresses under a non-pointer type. After a build, `revert-objects` puts class objects with a
+  constructor back to `extern`.
+- `peek ADDR`: what the original holds there.
+- Order used: clangdb --check, `literals --strings --apply`, `sizes --apply`, `defs --objects --apply`, `./match`,
+  `revert-objects`, `./match`, gate.
+
+What is left (`global-defined` 259), marked in the source with `keep extern: <reason>` or
+`kept as a named constant`:
+- class objects whose class has a constructor: the original's dynamic initializer must be written;
+- vtable addresses used as data: need a real constructor;
+- arrays without proof of their count; storage that holds addresses under an int / float type;
+- float constants kept by name in 7 matched functions (a literal changes the code);
+- a definition that changes a matched function in its own unit (`gScanCode`, 0x57c580).
+
+`global-overlap` (444): a global that lies inside another global's storage (`gCodeplrR_944165` inside
+`gGangColR[12]`). Pinned to the original's addresses both work; in any other build they are two storages. Fix: one
+object, the other name becomes an element / field of it.
+
 ## 2026-12-04 Collision audio cleanup (uncommitted)
 
 - Named the surface-sound table and initializer copies; removed the overlapping
@@ -143,7 +173,7 @@
   Fourteen formerly nonmatching bodies change masked code; their scope is in after.json.
 - Audio vtables: 0 differences / 0 fatal. ABI: 0 fatal, 33 warnings. Alias scan: 0 WRITE,
   9 read views. Global declcheck retains five unrelated dangerous findings. Fresh global
-  relocs retains the three existing CRT consistency conflicts (__CIacos/__CIsin/__CIsqrt),
+  relocs retains the three existing CRT consistency conflicts (acos/__CIsin/__CIsqrt),
   with no per-function operand mismatch. Executable links successfully; no game run.
   Final data-table split and layout assertions were recompiled and rechecked separately.
 - Scratch/backups, ownership registry, differential harness, compile objects, masked-code
@@ -209,7 +239,7 @@
   bodies), aliases 0 WRITE. No class fields/sizes changed; existing compile-time size checks
   pass. Global declcheck retains 5 unrelated dangerous findings, none at changed addresses.
   Fresh-directory global relocs processes 8801 functions: 33027 verified, 2127 unknown,
-  zero per-function operand mismatches but 3 global consistency conflicts for __CIacos,
+  zero per-function operand mismatches but 3 global consistency conflicts for acos,
   __CIsin and __CIsqrt in untouched units. Earlier global runs silently skipped some units
   with old case variants in object names. Changed audio scope: 321 functions, 922 verified,
   57 unknown SDK/CRT operands, zero mismatches.
@@ -250,7 +280,7 @@
   reference names: six 0xc gear records, control bytes +0x48..+0x4a, flags +0x4c, floats +0x50..+0x64,
   total 0x68. tHandlingData embeds it at +0x2c; tVehicleAudioParams carries a typed pointer at +0x14.
   Both record sizes stay unchanged (0xe0 / 0x4c). Audio uses named maximum/reverse speeds, gear
-  count, drive type and gear thresholds instead of transmission offsets.
+  return, drive type and gear thresholds instead of transmission offsets.
 - Added the proved 0x18 CDamageManager layout to DamageMgr.h; its leading four bytes remain
   unnamed. Automobile embeds it and audio calls GetWheelStatus. Save/load and the quad-bike view
   now take the record's address, preserving their previous pointer values and copy sizes.
@@ -300,7 +330,7 @@
 - Original object ownership is still **not proven**. The cached objmap proposals here are all low
   confidence, including cuts at 0x5009e0 and 0x50d6d0 inside coherent vehicle methods. The reference
   vehicle-audio file is itself about 5,000 lines. Keep the core together rather than splitting by
-  line count or vehicle kind; helper/static-initialiser ownership remains explicitly provisional.
+  line return or vehicle kind; helper/static-initialiser ownership remains explicitly provisional.
 - Focused baseline: **339 bodies / 211 MATCHes**, all retained (vehicle file still 87/158).
   Eight already nonmatching bodies change masked code: GetAccelAndBrake, AddAudioEvent,
   PlayAircraftSound, ProcessDummyRCPlane, ProcessDummyRCHeli, ProcessPlayerJet, ProcessVehicle,
@@ -497,7 +527,7 @@ weights `SU / n / hash`; the larger weight is evaluated first):
 2. Several sites sharing one operand is one fix: four `centre + axis` sums shared centre's field view, created
    late inside the inline add (key 6301, low hash). Touching `centre.x/y/z` in the body right after it is filled
    creates the views in the reader phase (high hash): three clusters matched at once.
-3. Run `c2solve.py sorts` with `--classes frame,tmp,glob --kinds add,sub,swap --n 1,2,3,4,5,6,7,8`. The default
+3. Run `c2solve.py sorts` with `--classes frame,tmp,glob --kinds add,return,swap --n 1,2,3,4,5,6,7,8`. The default
    `--n` stops at 4 and two sites needed shifts of 5-6: with 8 it went 189 -> 197 of 200, and its five source-
    expressible edits compiled exactly as predicted (+28 / -1): seven dead references before the stoppie `error`,
    three more pads in `BikeMagSqr::Get`, `grip` and `inverseCount` dead-stored early (a "swap" edit = declare
@@ -517,7 +547,7 @@ pads redeclares it, and two earlier searches lost 50-80% of their compiles that 
 
 ## 2026-12-02 (end) CBike::ProcessControl: spring loops applied, `4,250/4,297` exact (was 4,263 without them)
 
-**The exact count went down on purpose.** The three counted loops are now `for (unsigned short i = 0; i < 4; ++i)`
+**The exact return went down on purpose.** The three counted loops are now `for (unsigned short i = 0; i < 4; ++i)`
 (contact loop with a `CEntity** contacts` pointer and `m_contactOffsets[i]`; compression loop keeps
 `float* compression`; last loop fully indexed). Their code matches the original (`mov eax,4` in the latch, the
 compiler-made down-counter stored as an immediate after `xor edi,edi`); one spill-store order remains at `0x6e8f04`.
@@ -534,7 +564,7 @@ Shape is 0 missing / 17 extra, 0 reloc diffs, slots 100%, 27 unit matches.
 - `averagedSpeed.x + m_moveSpeed[0]` in the rest average (`0x6e81c2`, +2).
 - `BikeMagSqr::Get` (the squared length with one dead local) at the stoppie speed only (`0x6eb2b9`, +2): the one
   edit of `c2solve.py sorts` that compiles to its prediction. Run the solver with `--classes frame,tmp,glob --kinds
-  add,sub,swap` (no `--reader-only`): 195 of 200 paired sorts reachable, against 193 with the restricted set.
+  add,return,swap` (no `--reader-only`): 195 of 200 paired sorts reachable, against 193 with the restricted set.
 - Not realisable so far: its edit for `0x6e85c3` (`fld1` / `fsubrp` order; "allocate the rest-branch `weight` later").
   19 source forms leave the site unchanged: the order is between two `$o` optimiser temporaries.
 - Left: 5 operand orders without a solver edit (`0x6e8054` x2, `0x6e92ae`, `0x6ea010`, `0x6ead29`), `0x6e85c3/5`,
@@ -626,7 +656,7 @@ window, then combined by simulated annealing on real compiles (~10k compiles).
 - Operand orders: `c2solve.py sorts` pairs 197 sorts, 189 are in the original's order, and 76k annealing
   evaluations reach 190 at best (`swap:_angle,_kq22`). So only ~8 of the ~62 remaining instructions are key-sorted
   operand orders; the rest are register / piece-number / fold consequences.
-- `tools/shape.py` on this state: 1 missing / 17 extra (it was 2 / 2 at `39067a1`): the higher exact count was
+- `tools/shape.py` on this state: 1 missing / 17 extra (it was 2 / 2 at `39067a1`): the higher exact return was
   bought with the burnout tail merge (`0x6e9c19`) and the lean-displacement dot product merge (`0x6ea4a6`).
 
 **Open, with what was tried** (none of these moved under any spelling):
@@ -693,7 +723,7 @@ Landed `924ff63` on top of `9cbd4bf` (**`+8` net**, exact **14,484-byte body** a
 ## 2026-12-01 CBike::ProcessControl checkpoint `9cbd4bf` (`4,212/4,297`, `98.02%` exact, `14,484` B)
 
 Landed `9cbd4bf` on top of `df07df5` (**`+14/-0`**, zero regressions, exact **14,484-byte body** and **`0x198` frame**, **`66.44%` positional bytes**, **`99.19%` mnemonics**, **`98.37%` full**, **`99.5%` stack operands**, **`2 missing / 4 extra`** shape, all `27/46` matches in `src/unit_6e3ee0.cpp` intact):
-- Reused `CMatrix* suspMatrix` across both suspension rotation loops (`0x6e8960..0x6e8979`: `+4/-0`) and `CMatrix* matrix` across `axles[0]`, `axles[1]` (`0x6e93e8..0x6e9418`: `+6/-0`), and pass-3 `MulRotation_5b3260` (`0x6e9fb7..0x6e9fd3`: `+4/-0`) without adding new locals (preserving the exact `c1xx` `SYM`-ID count so zero downstream commutative ties flip).
+- Reused `CMatrix* suspMatrix` across both suspension rotation loops (`0x6e8960..0x6e8979`: `+4/-0`) and `CMatrix* matrix` across `axles[0]`, `axles[1]` (`0x6e93e8..0x6e9418`: `+6/-0`), and pass-3 `MulRotation_5b3260` (`0x6e9fb7..0x6e9fd3`: `+4/-0`) without adding new locals (preserving the exact `c1xx` `SYM`-ID return so zero downstream commutative ties flip).
 - **85 non-exact instructions and 4 relocations remain:**
   - `0x6eb2af..0x6eb2e2` (`14` insns + `1` reloc): stoppie `damping` (`DotProductInline` operand order + `gBikeStoppieDamping_94a5d4 * m_turnMass`).
   - `0x6e913e..0x6e9237` (`13` insns): `m_contactTime` loop hoisted `fld1` order (`plain ? 1.0f : (float)(2.0 - frontGrip)` reproduces all 11 loop instructions but lifts `rearGrip` from 2 to 3 uses).
@@ -778,7 +808,7 @@ the spring-force pointer reload into EDX at `0x6e8a73`, with displacement `-0x84
 The score and before/after COFF comparison are in `build/codex-bike-continuation/final-score.log`
 and `object-check.log` in the same directory. The other 98 emitted functions retained their
 code and relocation records. All 346 named relocations in ProcessControl retained their targets,
-addends, and multiplicities. The canonical shape count went from 1 missing / 1 extra to 1
+addends, and multiplicities. The canonical shape return went from 1 missing / 1 extra to 1
 missing / 2 extra. The remaining missing operation is an immediate store of 4 to a stack
 counter, which our compiler writes from a register.
 
@@ -909,8 +939,8 @@ targets and relocated addresses.
   full original body gives the same 133 targets, counting repetitions.
   Moving the `0x4258f0` call accounts for the entire linear-order difference.
   All four indirect calls use the corresponding vtable offsets. The 96
-  absolute references to named data agree by address and count. The 115
-  references to pooled floating-point literals agree by bit pattern and count
+  absolute references to named data agree by address and return. The 115
+  references to pooled floating-point literals agree by bit pattern and return
   across 72 distinct literals. Checking addresses at aligned instructions
   reveals differences hidden by the score. At `0x6e7ca8` the original reads
   the damping vector in Z, X, Y order, while our copy reads X, Y, Z. At
@@ -973,13 +1003,13 @@ git show 2bd32b7:src/unit_6e3ee0.cpp > "$previous"
 python3 -I tools/shape.py 6e7b10 "$previous" src/unit_6e3ee0.cpp --vs
 python3 -I tools/score.py 6e7b10 --try "$previous" src/unit_6e3ee0.cpp
 python3 -I tools/c2.py 6e7b10 regs --src "$previous" --all-classes --why _real@3f800000
-python3 -I tools/c2.py 6e7b10 il --at '@FgCodeMotion@4,@Encode@4' --grep 's0=(\?Func_4258f0|__CIpow|__CIasin)'
+python3 -I tools/c2.py 6e7b10 il --at '@FgCodeMotion@4,@Encode@4' --grep 's0=(\?Func_4258f0|__CIpow|asin)'
 ```
 
 ## 2026-11-30 CBike::ProcessControl, matrix force at 0x6e8774
 
 The full-function shape is **0 missing, 2 extra**, down from 1 missing and
-3 extra in `ba03be4`. Both extras are `fld1`. The count of exact aligned
+3 extra in `ba03be4`. Both extras are `fld1`. The return of exact aligned
 instructions rose from 3733 to **3737/4297**. The body is still 14470/14484
 bytes with the original `0x198` frame. Slot operands agree in 915/1148 cases.
 
@@ -1004,7 +1034,7 @@ product. Look for a spelling that keeps one dot product after the join.
 
 ## 2026-11-30 CBike::ProcessControl, full-extent shape pass
 
-The pad-shake tail merge in `f964ba8` brought the count to 3727 exact instructions.
+The pad-shake tail merge in `f964ba8` brought the return to 3727 exact instructions.
 With the suspension changes below it is **3733/4297 exact**, 14470/14484 bytes,
 frame `0x198`, 97.39% mnemonic alignment and 914/1148 stack operands at the
 original offset. The c2 replay finds 179/205 elements at their original offset.
@@ -1016,7 +1046,7 @@ All 26 previously matching functions in the bike unit still match.
   gets the original extent from the same helper as `score.py`.
 - Both suspension passes copy from the pointer returned by the rotation helper.
   An explicit output vector removes the spill/reload around `0x6e8994` and
-  recovers the immediate loop count at `0x6e8b99`. Naming the current
+  recovers the immediate loop return at `0x6e8b99`. Naming the current
   suspension line gives the two address additions at `0x6e8b2e`. The
   transmission's forward speed uses the existing inline dot product.
 - **Four net shape items remain.** Two are extra `fld1` instructions in the
@@ -1117,7 +1147,7 @@ outside the fixed scope. The integrated scan retained all previous matches.
 See `build/matching-scope-batch1.txt`.
 
 The next worktree batch added **107** exact matches in the fixed scope,
-raising the count to **1,310 / 3,415**. Front-end, controller, menu and
+raising the return to **1,310 / 3,415**. Front-end, controller, menu and
 audio added 38. Script VM and nearby tasks added 25. Animation and math
 added 27. Streaming and world queries added 17. The scan retained every
 prior match and verified one adjacent function outside the scope. The
@@ -1406,12 +1436,12 @@ code. Of the 1,936 game functions the original runs up to 40 s into New Game (`b
    a game-state flag, the clock/time-of-day, population density) with the original. Notes:
    `docs/bringup/integrator.md`.
 2. **Drop the HUD shims.** All HUD draws needed for the intro are written now (script texts `0x5985a0`,
-   subtitles `0x598790`, help box `0x597b40`, `0x5998d0`, big messages `0x5992a0` and the sub-draws of
+   subtitles `0x598790`, help box `0x597b40`, `0x5998d0`, big messages `0x5992a0` and the return-draws of
    `0x59c440`). The non-forced ones are already dropped; remove the FORCED `0x59c440` entry from
    `FORCED_SHIMS`/`SHIMS` in `tools/exe/build.py` too, then run. Expect the title text.
 3. **Sky vs airport interior.** The original shows black + title text, then the airport *interior*; we
    drew an outdoor sky. Check area/interior state, the cutscene's area and camera position. Re-check
-   after the resolver fix (the time-cycle index and render-list count were among the mislinked globals,
+   after the resolver fix (the time-cycle index and render-list return were among the mislinked globals,
    so the grey sky / missing geometry may already be different).
 4. **The fade.** The world only renders when the screen isn't fully faded (`0x517530` reads the fade at
    `CCamera+0xbfc`; see `docs/bringup/cammode.md`). The intro script fades out first; the fade-in comes
@@ -1431,7 +1461,7 @@ code. Of the 1,936 game functions the original runs up to 40 s into New Game (`b
   `sizecheck.py --cached`, `aliascheck.py`. These caught every runtime bug class we hit
   (`docs/runtime-bugs.md`).
 - Parallel agents: ownership by address range, a shared brief (`docs/bringup/brief.md`), Edit tool only
-  in shared files, at most 2 sub-forks each. Cost note: a full day with 6–10 agents is expensive;
+  in shared files, at most 2 return-forks each. Cost note: a full day with 6–10 agents is expensive;
   most value came from the trace-ordered work lists and the static checks.
 
 ## Files worth knowing
@@ -1531,7 +1561,7 @@ files (17 removed source files total). No addressed functions disappeared from t
 
 - Scoped sweep of the previously cleaned engine, decoders, stream thread, channels, hardware,
   sound, fader and sound manager. AudioEngine cutscene/beat preload methods use named members;
-  collision Service/Reset use the shared 0x14 collision record and named pool/count fields.
+  collision Service/Reset use the shared 0x14 collision record and named pool/return fields.
 - Sound-manager cancellation now uses indexed CAESound references, including both previously
   matching functions. Matching requires forming the physical-entity reference-slot address before
   testing the predicate and retaining the unsigned-short flags view. Removed the unaddressed
