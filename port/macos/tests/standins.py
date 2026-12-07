@@ -5,7 +5,7 @@ A test links a few game units (src/) with the port's RenderWare. Their reference
 get a stand-in here: a function aborts with its name, a variable is zero-filled storage. Both are bound by
 their mangled names (asm labels), so no declaration of the real type is needed.
 
-    python3 -I port/macos/tests/standins.py <build dir> <test target>
+    python3 -I port/macos/tests/standins.py <build dir> <test target> [<output .cpp>]
 
 reads the target's link line from ninja, links it with every stand-in removed, and writes the symbols the
 linker reports as undefined. A symbol the test defines by hand (rw_test.cpp) is not undefined, so it gets none.
@@ -39,9 +39,14 @@ def undefined(build, args):
     # mangled spelling: ld prints demangled names, so ask nm for both forms of every undefined symbol
     objs = [a for a in args if a.endswith(".o") or a.endswith(".a")]
     mangled = {}  # a demangled name can have two symbols (a constructor's C1 and C2)
+    defined = set()  # a mangled name some object defines gets no stand-in (C2 defined, C1 missing)
     for o in objs:
         p = o if os.path.isabs(o) else os.path.join(build, o)
-        raw = subprocess.run(["nm", "-u", "-j", p], capture_output=True, text=True).stdout.split()
+        defined.update(subprocess.run(["nm", "-U", "-j", p], capture_output=True, text=True).stdout.split())
+    for o in objs:
+        p = o if os.path.isabs(o) else os.path.join(build, o)
+        raw = [m for m in subprocess.run(["nm", "-u", "-j", p], capture_output=True, text=True).stdout.split()
+               if m not in defined]
         dem = subprocess.run(["c++filt", "-_"], input="\n".join(raw), capture_output=True, text=True).stdout.split("\n")
         for m, d in zip(raw, dem):
             mangled.setdefault(d.strip(), set()).add(m)
@@ -50,9 +55,10 @@ def undefined(build, args):
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
     build, target = sys.argv[1], sys.argv[2]
+    out_path = sys.argv[3] if len(sys.argv) == 4 else OUT
     # the objects first (the link may fail: the stand-ins are what this writes)
     subprocess.run(["ninja", "-C", build, "-k", "0", target], capture_output=True)
     syms = undefined(build, link_command(build, target))
@@ -65,7 +71,7 @@ def main():
            "#include <stdlib.h>",
            "",
            "[[noreturn]] static void Missing(const char* name) {",
-           '    fprintf(stderr, "rw_test: game function not linked into the test: %s\\n", name);',
+           '    fprintf(stderr, "[port] STANDIN: game function not linked: %s\\n", name);',
            "    abort();",
            "}",
            'extern "C" {']
@@ -79,9 +85,9 @@ def main():
         else:
             out.append(f'alignas(16) char standin_d{i}[{DATA_SIZE:#x}] __asm__("{label}");  // {name.lstrip("_")}')
     out += ["}", ""]
-    with open(OUT, "w") as f:
+    with open(out_path, "w") as f:
         f.write("\n".join(out))
-    print(f"{OUT}: {len(syms)} stand-ins")
+    print(f"{out_path}: {len(syms)} stand-ins")
 
 
 if __name__ == "__main__":
