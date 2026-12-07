@@ -2,6 +2,7 @@
 #include "platform.h"
 
 #include <direct.h>
+#include <dlfcn.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <math.h>
@@ -62,6 +63,16 @@ extern "C" void gta_missing_at(unsigned addr, const char* what) {
     fprintf(stderr, "[port] MISSING 0x%x: %s\n", addr, what ? what : "");
     fflush(stderr);
     abort();
+}
+
+// ---- fopen with Windows paths ----
+// The game opens its files with fopen and Windows paths ("models\\coll\\peds.col", 0x5488a0). The executable defines
+// fopen, so every fopen it contains (the game's, librw's, the port's) binds here; the path is made POSIX
+// (port::Path) and libc's fopen does the rest. Libraries outside the executable keep libc's.
+extern "C" FILE* fopen(const char* name, const char* mode) {
+    using Fopen = FILE* (*)(const char*, const char*);
+    static Fopen real = (Fopen)dlsym(RTLD_NEXT, "fopen");
+    return real(name ? port::Path(name).c_str() : name, mode);
 }
 
 // ---- MSVC CRT names ----

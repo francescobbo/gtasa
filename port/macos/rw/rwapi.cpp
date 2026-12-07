@@ -12,6 +12,7 @@
 #include <string.h>
 #include <strings.h>
 #include <array>
+#include <vector>
 #include <utility>
 
 #include "rw_api.h"
@@ -294,6 +295,7 @@ RwBool RwEngineOpen(RwEngineOpenParams* params) {
     return rw::Engine::open(nil) ? 1 : 0;
 #endif
 }
+static void PortModeSize(int* w, int* h);  // the video modes, below
 RwBool RwEngineStart() {
     if (!rw::Engine::start()) return 0;
     // the TXDs hold D3D9 rasters: a native read gives the running driver's raster in RW (librw: GTA.md)
@@ -304,6 +306,8 @@ RwBool RwEngineStart() {
     // RW's D3D9 driver creates its device at engine start; the port's draws on librw's GL context
     if (gPortWindowSlot && *gPortWindowSlot) {
         int w = 0, h = 0;
+        PortModeSize(&w, &h);
+        if (w) SDL_SetWindowSize(*gPortWindowSlot, w, h);
         SDL_GetWindowSizeInPixels(*gPortWindowSlot, &w, &h);
         gDevice = port::d3d::CreateDevice(*gPortWindowSlot, w, h);
     }
@@ -950,19 +954,58 @@ RwSubSystemInfo* RwEngineGetSubSystemInfo(RwSubSystemInfo* info, RwInt32 i) {
     memcpy(info->name, s.name, sizeof info->name);
     return info;
 }
-RwInt32 RwEngineGetNumVideoModes() { return rw::Engine::getNumVideoModes(); }
-RwInt32 RwEngineGetCurrentVideoMode() { return rw::Engine::getCurrentVideoMode(); }
-RwBool RwEngineSetVideoMode(RwInt32 i) { return rw::Engine::setVideoMode(i); }
-RwVideoMode* RwEngineGetVideoModeInfo(RwVideoMode* info, RwInt32 i) {
+// The modes the game sees: 0 is the desktop (librw's mode 0, a window), then the classic sizes that fit on the
+// display at 32 bits with rwVIDEOMODEEXCLUSIVE, as RW's D3D9 driver lists a PC's modes. The game wants one
+// (0x77a220: 800x600x32 exclusive on a first run); a Mac display lists only its own (Retina) sizes. On the Mac an
+// "exclusive" mode is a window of that size (librw stays on its windowed mode 0); RwEngineStart sizes it.
+namespace {
+struct PortVideoMode {
+    int width, height, depth, flags;
+};
+std::vector<PortVideoMode> gPortModes;
+int gPortMode;
+const std::vector<PortVideoMode>& PortModes() {
+    if (!gPortModes.empty()) return gPortModes;
     rw::VideoMode m;
-    if (!rw::Engine::getVideoModeInfo(&m, i)) return nullptr;
+    int dw = 1920, dh = 1080, depth = 32;
+    if (rw::Engine::getNumVideoModes() > 0 && rw::Engine::getVideoModeInfo(&m, 0)) {
+        dw = m.width;
+        dh = m.height;
+        depth = m.depth;
+    }
+    gPortModes.push_back({dw, dh, depth, 0});
+    static const int kSizes[][2] = {{640, 480},   {800, 600},   {1024, 768},  {1280, 720},  {1280, 960},
+                                    {1280, 1024}, {1366, 768},  {1600, 900},  {1600, 1200}, {1920, 1080},
+                                    {1920, 1200}, {2560, 1440}};
+    for (auto& z : kSizes)
+        if (z[0] <= dw && z[1] <= dh) gPortModes.push_back({z[0], z[1], 32, 1});
+    return gPortModes;
+}
+}  // namespace
+RwInt32 RwEngineGetNumVideoModes() { return (RwInt32)PortModes().size(); }
+RwInt32 RwEngineGetCurrentVideoMode() { return gPortMode; }
+RwBool RwEngineSetVideoMode(RwInt32 i) {
+    if (i < 0 || i >= (RwInt32)PortModes().size()) return 0;
+    if (!rw::Engine::setVideoMode(0)) return 0;
+    gPortMode = i;
+    return 1;
+}
+RwVideoMode* RwEngineGetVideoModeInfo(RwVideoMode* info, RwInt32 i) {
+    if (i < 0 || i >= (RwInt32)PortModes().size()) return nullptr;
+    const PortVideoMode& m = PortModes()[(size_t)i];
     info->width = m.width;
     info->height = m.height;
     info->depth = m.depth;
-    info->flags = (int)m.flags;  // rwVIDEOMODEEXCLUSIVE 1 as in RW
+    info->flags = m.flags;  // rwVIDEOMODEEXCLUSIVE 1
     info->refRate = 0;
     info->format = 0;
     return info;
+}
+// the window size of the chosen mode (RwEngineStart); 0 for the desktop mode
+static void PortModeSize(int* w, int* h) {
+    const PortVideoMode& m = PortModes()[(size_t)gPortMode];
+    *w = m.flags ? m.width : 0;
+    *h = m.flags ? m.height : 0;
 }
 
 // ---- worlds, lights, cameras, frames (rpworld.h, rwcore.h) ----
