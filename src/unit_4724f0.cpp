@@ -159,7 +159,7 @@ int GetActualBlipArrayIndex(int handle);                                 // 0x59
 int GetActualScriptThingIndex(int handle, unsigned char type);     // 0x488d00
 CDecisionMakers* GetDecisionMakers();                        // 0x46d320
 void* TaskNew(unsigned size);                                // 0x639c00
-extern CPS2Keyboard g_c019a8_lb8;                  // 0xc019a8 (script commands 0x735 / 0x736; 0x567bf0 / 0x567c00 always false)
+CPS2Keyboard g_c019a8_lb8; // 0xc019a8 (script commands 0x735 / 0x736; 0x567bf0 / 0x567c00 always false)
 extern const char gUsedInScript_8a3808_lb8[];      // 0x8a3808 "Used in script..."
 void Func_43cde0_lb8(CPed* ped);                   // 0x43cde0
 void Func_43d3e0(int a);                           // 0x43d3e0

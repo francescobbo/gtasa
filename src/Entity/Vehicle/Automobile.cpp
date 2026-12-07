@@ -100,7 +100,7 @@ float g_94b9e4 = 0.7f; // 0x94b9e4
 extern float g_d0d090;                                           // 0xd0d090
 extern float gVehVals[][10];                                     // 0xcb9248 (+0x28 per entry, indexed by the byte at vehicle +0x48b)
 extern unsigned char gActiveCam;                                 // 0xbfc4a1
-extern CSurfaceInfos gSurfaceInfos;                              // 0xc0c750
+CSurfaceInfos gSurfaceInfos; // 0xc0c750
 bool Func_4258f0(float x, float y);                              // 0x4258f0
 unsigned Func_41cbe0();                                          // 0x41cbe0
 void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, short num2); // 0x44aa80
@@ -135,7 +135,7 @@ void Func_431b80(CVehicle* v);                                 // 0x431b80
 void MoveSimpleBike(CVehicle* v);                              // 0x438c50
 
 // --- slot 22 (0x6db560): collision with another entity ---
-extern CColPoint gWheelColPoints_6db[4];                                                                                        // 0xca8088 the suspension lines' col points
+CColPoint gWheelColPoints_6db[4]; // 0xca8088 the suspension lines' col points
 float g_ca82a4; // 0xca82a4
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 unsigned short g_94a3f4 = 20000; // 0x94a3f4 tow arm: fully up

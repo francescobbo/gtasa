@@ -295,7 +295,7 @@ bool Func_460ad0(int a0) { return g_9f7210[a0] >= 0; }
 
 // 0x460af0
 bool Func_460af0(int a0) { return g_9f7058[a0] >= 0; }
-extern tReplayCursor g_9f7528_462; // 0x9f7528 (off, base, bufIdx: ReplayCursor.h)
+tReplayCursor g_9f7528_462; // 0x9f7528 (off, base, bufIdx: ReplayCursor.h)
 int g_9f74c0_462[7]; // 0x9f74c0 (+0, +4, +0xc .. +0x18)
 int g_9f7544_462; // 0x9f7544
 char g_9f753c_462; // 0x9f753c

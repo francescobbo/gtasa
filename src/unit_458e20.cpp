@@ -689,9 +689,9 @@ extern int g_9f505c; // 0x9f505c
 extern int g_9f5058; // 0x9f5058
 char g_9f0038_45b; // 0x9f0038
 CVehicle* g_9f0034_45b; // 0x9f0034
-extern CVector g_9f5064_45b;                                                                                // 0x9f5064
+CVector g_9f5064_45b; // 0x9f5064
 unsigned g_9f0030_45b; // 0x9f0030
-extern CVector g_9e244c;                                                                                    // 0x9e244c
+CVector g_9e244c; // 0x9e244c
 float g_9e2300; // 0x9e2300
 void SetHelpMessage(const char* text, int a, int b, int c);                                                 // 0x594cb0
 char Func_594c10();                                                                                         // 0x594c10

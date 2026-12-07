@@ -293,7 +293,7 @@ void WorldAdd(class CEntity* e);                                               /
 void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
 CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
 unsigned gStaticGuard_cac900; // 0xcac900
-extern CVector gStaticOffs_cac8f4;          // 0xcac8f4
+CVector gStaticOffs_cac8f4; // 0xcac8f4
 int RandomRange(int lo, int hi);            // 0x407320
 void SetClumpPluginInt(void* clump, int a); // 0x767200
 

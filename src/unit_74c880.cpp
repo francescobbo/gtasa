@@ -664,7 +664,7 @@ void Func_750400() {
     }
 }
 
-extern CIm3DVertex gFrameQuad_ce9410[4]; // 0xce9410
+CIm3DVertex gFrameQuad_ce9410[4]; // 0xce9410
 short gFrameQuadIdx_ce94a0[12]; // 0xce94a0 (12 indices; 0x752ff0 stores them as 6 dwords)
 // this frame's two vectors and colour for record id (found, else a free one, cleared history)
 // 0x74e200
@@ -2169,7 +2169,7 @@ extern CVector gMirrorQuads_94d430[2][4];                // 0x94d430
 char gMirrorMatrix_ce9506; // 0xce9506
 extern int gMirrorFlags;                                 // 0xce9400
 float gMirrorDist_ce9404; // 0xce9404
-extern CVector gMirrorNormal_ced1a0;                     // 0xced1a0
+CVector gMirrorNormal_ced1a0; // 0xced1a0
 void RasterDestroy(void* r);                         // 0x82f870
 void CreateMirrorRasters_74f480();                       // 0x74f480
 void Func_752dd0(CMatrix* m);                            // 0x752dd0 the mirror matrix
@@ -2248,7 +2248,7 @@ set:
                                gMirrorDist_ce9404, &m);
 }
 
-extern CIm2DVertex gMirrorScreenQuad_ce9390[4];                          // 0xce9390
+CIm2DVertex gMirrorScreenQuad_ce9390[4]; // 0xce9390
 short gQuadIndices_94d424[6] = {0, 1, 2, 0, 2, 3}; // 0x94d424
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 // four white Im3D vertices with u, v (0, 0) (1, 0) (1, 1) (0, 1), as two triangles

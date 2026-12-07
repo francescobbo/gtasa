@@ -175,7 +175,7 @@ void SetCollisionRequired_41b250(float* pos, int area); // 0x41b250
 void RequestModel_408b00(int id, int flags); // 0x408b00
 
 extern char gIplLoadingDisabled;       // 0x95c796
-extern CVector gColExtraPos_9e0568;    // 0x9e0568
+CVector gColExtraPos_9e0568; // 0x9e0568
 void RemoveModel_408cd0(int id); // 0x408cd0
 static CVector* PosOf_41b5(CPlaceable* pl) {
     return pl->m_matrix ? &pl->m_matrix->pos : pl->m_placement.GetPos();

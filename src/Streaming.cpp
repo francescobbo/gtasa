@@ -503,10 +503,10 @@ bool Func_4081e0(int slot) { return gSpecialCharInfo_95df58[slot][0] == 1; }
 // 0x408200
 void Func_408200() {}
 
-extern CIdList gSpecialCars;                 // 0xc9bcf0
-extern CIdList gAppropriateCars;             // 0xc9bd50
-extern CIdList gInappropriateCars;           // 0xc9bd20
-extern CIdList gLoadedVehicles;                // 0x95c80c
+CIdList gSpecialCars; // 0xc9bcf0
+CIdList gAppropriateCars; // 0xc9bd50
+CIdList gInappropriateCars; // 0xc9bd20
+CIdList gLoadedVehicles; // 0x95c80c
 // the player's vehicle is of type 4, or of type 3 and faster than 0x8a1d10 (2D)
 // 0x408210
 bool IsPlayerVehicleFast() {
@@ -988,7 +988,7 @@ void RequestDummyModelsNear_4097e0(float* pos) {
     }
 }
 
-extern CLinkList<CEntity*> gRwObjectList; // 0x9dd0b8: entities with a RW object
+CLinkList<CEntity*> gRwObjectList; // 0x9dd0b8 entities with a RW object
 // 0x409750
 void RemoveUnusedBuildingModels_409750() {
     ObjectPool<CBuilding>* pool = gBuildingPool;

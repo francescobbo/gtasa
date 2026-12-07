@@ -282,6 +282,8 @@ def defs(args):
         for w in re.findall(r"[A-Za-z_]\w*", open(f, errors="replace").read()):
             if w in wanted:
                 uses[w][f] += 1
+    objects = "--objects" in args
+    objlog = []
     plan = collections.defaultdict(list)  # file -> [(decl line index or None, text)]
     why = collections.Counter()
     for a, ds in sorted(by.items()):
@@ -298,7 +300,7 @@ def defs(args):
         typ, arr = ds[0][4], ds[0][5]
         k = kind(typ, arr)
         base = typ.replace("const ", "").replace("volatile ", "").strip()
-        if k.startswith("object"):
+        if k.startswith("object") and (not objects or sec != ".bss"):
             why["class object"] += 1
             continue
         dims = [d.strip() for d in re.findall(r"\[([^\]]*)\]", arr)]
@@ -344,7 +346,7 @@ def defs(args):
                 else:
                     last = max(i for i, v in enumerate(vals) if v != 0)
                     init = " = {" + ", ".join(fmt(v, base) for v in vals[:last + 1]) + "}"
-        elif k.startswith("pointer") or SIZES.get(base) or k == "char[]":
+        elif k.startswith("pointer") or SIZES.get(base) or k == "char[]" or k.startswith("object"):
             pass
         else:
             why["type " + base] += 1
@@ -366,6 +368,13 @@ def defs(args):
             why["no use in a .cpp"] += 1
             continue
         line = next((i for f, i in cpp_decl if f == owner), None)
+        if k.startswith("object"):  # the type must be complete at the definition: only in place of an extern line
+            cands = [(f, i) for f, i in cpp_decl if _lines(f)[i].startswith("extern")]
+            if not cands:
+                why["class object without an extern line in a .cpp"] += 1
+                continue
+            owner, line = max(cands, key=lambda fi: (cnt[fi[0]], fi[0]))
+            objlog.append("%s\t%s\t%s" % (owner, name, _lines(owner)[line]))
         raw_lines = _lines(owner)
         if line is not None and not raw_lines[line].startswith("extern"):
             line = None  # declared inside a function or a block: the definition goes to the top of the file
@@ -397,12 +406,35 @@ def defs(args):
             tmp = f + ".tmp"
             open(tmp, "w", errors="replace").write("\n".join(lines))
             os.replace(tmp, f)
+    if apply and objlog:
+        os.makedirs(os.path.join(ROOT, "build", "globals"), exist_ok=True)
+        open(os.path.join(ROOT, "build", "globals", "objects.tsv"), "a").write("\n".join(objlog) + "\n")
     print("%d definitions in %d files%s" % (sum(done.values()), len(plan), " (applied)" if apply else ""))
     for (s_, k), n in sorted(done.items(), key=lambda kv: -kv[1]):
         print("%6d  %-6s %s" % (n, s_, k))
     print("not done:")
     for k, n in why.most_common():
         print("%6d  %s" % (n, k))
+
+
+def revert_objects(args):
+    """Put the extern line back for class objects whose definition made a dynamic initializer (`??__E<name>`: the
+    class has a constructor; the original's initializer must be written instead), and for every object of the
+    files named after --files (units that do not compile any more)."""
+    log = [l.split("\t") for l in open(os.path.join(ROOT, "build", "globals", "objects.tsv")).read().split("\n") if l]
+    files = {os.path.abspath(a) for a in args[args.index("--files") + 1:]} if "--files" in args else set()
+    blob = b"".join(open(o, "rb").read() for o in glob.glob(os.path.join(ROOT, "build", "match", "*.obj")))
+    n = 0
+    for f, name, old in log:
+        if f in files or (b"??__E" + name.encode() + b"@@") in blob or (b"??__F" + name.encode() + b"@@") in blob:
+            lines = open(f, errors="replace").read().split("\n")
+            for i, l in enumerate(lines):
+                if re.match(r"(?!extern)[^;(]*\b%s\b[^;(]*;\s*//\s*0x" % re.escape(name), l):
+                    lines[i] = old
+                    n += 1
+                    break
+            open(f, "w", errors="replace").write("\n".join(lines))
+    print("%d of %d object definitions reverted" % (n, len(log)))
 
 
 def report():
@@ -423,5 +455,7 @@ if __name__ == "__main__":
         literals(a[1:])
     elif a and a[0] == "defs":
         defs(a[1:])
+    elif a and a[0] == "revert-objects":
+        revert_objects(a[1:])
     else:
         report()

@@ -188,7 +188,7 @@ void CBike::Render() {
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points,
                             CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 unsigned gBikeRiderCollisionInit_ca8890; // 0xca8890
-extern CColPoint gBikeRiderCollisionPoints_ca8310[32];                       // 0xca8310
+CColPoint gBikeRiderCollisionPoints_ca8310[32]; // 0xca8310
 
 // 0x6ecb00
 int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {

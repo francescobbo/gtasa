@@ -1528,7 +1528,7 @@ bool Func_54d720() { return gFlag_bffed9 ? true : false; }
 
 IDirect3DDevice9* Func_82e5a0(); // 0x82e5a0
 bool gGammaSaved; // 0xd1dc29
-extern D3DGAMMARAMP gSavedGamma; // 0xd19028
+D3DGAMMARAMP gSavedGamma; // 0xd19028
 void Func_637440();              // 0x637440
 
 // 0x54dc90
@@ -2371,7 +2371,7 @@ void CPad::UpdateMouse() {
         this->field_120 = gTimeMs;
 }
 
-extern CControllerState gReconciled_c00a50; // 0xc00a50
+CControllerState gReconciled_c00a50; // 0xc00a50
 static short CombineAxis_550010(short a, short b) {
     short r = 0;
     if (a >= 0 && b >= 0)

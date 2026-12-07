@@ -39,7 +39,7 @@ union CRasterFormatEntry {
         unsigned short format;
     } display;
 };
-extern CRasterFormatEntry gFormatEntries[0x80]; // 0xbc5ef0
+CRasterFormatEntry gFormatEntries[0x80]; // 0xbc5ef0
 
 // D3D9 raster creation: RenderWare 3.6's D3D9 driver code (raster layout, RW memory hints 0x30411,
 // RwEngineInstance function table) compiled into the game (RW's own copy is redirected here, see
@@ -50,19 +50,19 @@ extern CRasterFormatEntry gFormatEntries[0x80]; // 0xbc5ef0
 extern int gRasterExtOffset;                  // 0xbc60f0
 extern CFormatInfo gFormatTable[16];          // 0x8a6218: by raster format index
 IDirect3D9* gD3D; // 0xd23760
-extern UINT gAdapter;                         // 0xd23764
+UINT gAdapter; // 0xd23764
 extern D3DDEVTYPE gDeviceType;                // 0x959d68
-extern D3DFORMAT gAdapterFormat;              // 0xd283b0
+D3DFORMAT gAdapterFormat; // 0xd283b0
 int gDisplayDepth; // 0xd283b4
 int gZBufferDepth; // 0xd283bc
 DWORD gCaps2; // 0xd283cc
 unsigned char gTextureCapsByte; // 0xd283fc
-extern D3DFORMAT gDisplayFormat;              // 0xd28508
-extern D3DMULTISAMPLE_TYPE gMultiSample;      // 0xd28510
+D3DFORMAT gDisplayFormat; // 0xd28508
+D3DMULTISAMPLE_TYPE gMultiSample; // 0xd28510
 DWORD gMultiSampleQuality; // 0xd28514
-extern D3DFORMAT gDepthFormat;                // 0xd28528
+D3DFORMAT gDepthFormat; // 0xd28528
 IDirect3DDevice9* gDevice; // 0xd23768
-extern HWND gDeviceWindow;                    // 0xd2375c
+HWND gDeviceWindow; // 0xd2375c
 void* gDefaultDepthSurface; // 0xd2376c
 void* gRasterNodeList; // 0xbc6110 free list of CListNode
 CListNode* gRasterList; // 0xbc610c
@@ -438,7 +438,7 @@ static IDirect3DSurface9* RasterSurface_4d4(CRaster* top) {
 // (0x4d4ee0); here they are static functions with ordinary arguments.
 CRaster* gDestRaster_bc60f4; // 0xbc60f4 the destination raster (camera or texture)
 DWORD gCaps_d284b4; // 0xd284b4 StretchRect filter caps
-extern CQuadVertex gQuadVerts_bc5e80[4];                       // 0xbc5e80 x, y, z, rhw, colour, u, v
+CQuadVertex gQuadVerts_bc5e80[4]; // 0xbc5e80 x, y, z, rhw, colour, u, v
 int SetRenderTargetRaster_82e6e0(int i, CRaster* r);           // 0x82e6e0
 void SetRenderTarget_82a760(int i, void* surface);             // 0x82a760
 void SetDepthStencil_82a730(void* surface);                    // 0x82a730
@@ -750,9 +750,9 @@ void ReleaseDefaultPoolRasters() {
     }
 }
 
-extern D3DPRESENT_PARAMETERS gPresentParams; // 0xd28500
-extern UINT gField_d283a4;                   // 0xd283a4: reference width for camera rasters
-extern UINT gField_d283a8;                   // 0xd283a8: reference height
+D3DPRESENT_PARAMETERS gPresentParams; // 0xd28500
+UINT gField_d283a4; // 0xd283a4 reference width for camera rasters
+UINT gField_d283a8; // 0xd283a8 reference height
 
 // Returns a palette id to the free stack (grown by 0x200).
 // 0x4d5770

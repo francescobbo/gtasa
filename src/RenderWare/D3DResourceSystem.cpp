@@ -145,7 +145,7 @@ void Func_763e50(RwCamera* camera) {
 // Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released
 // square textures by (format, size, levels) for reuse. Layout from 0x764610 and 0x764a50.
 // (D3DTextureBuffer.h; entry 0 of the table holds the textures of any format and size)
-extern D3DTextureBuffer gTexPools_d13c78[17]; // 0xd13c78
+D3DTextureBuffer gTexPools_d13c78[17]; // 0xd13c78
 int gNumTexPools; // 0xd13c70
 extern IDirect3DDevice9* gDevice;   // 0xd23768
 
@@ -234,7 +234,7 @@ create:
 // each starts with room for 16.
 extern int gNumTexPools;                         // 0xd13c70
 char g_94d86c = 1; // 0x94d86c
-extern D3DIndexDataBuffer gEntries_d13e58[17];   // 0xd13e58
+D3DIndexDataBuffer gEntries_d13e58[17]; // 0xd13e58
 
 // 0x764420
 void D3DIndexDataBuffer::Resize(int capacity) {

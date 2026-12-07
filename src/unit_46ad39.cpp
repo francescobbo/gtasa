@@ -74,13 +74,13 @@ char g_cb92d1; // 0xcb92d1
 // script engine state is a large set of globals; they are addressed by original address here
 // (each is an extern array starting at the given address)
 extern int gScriptLocals_ac02d0[0x400];   // 0xac02d0
-extern CRunningScript gScripts_b02da0[0x60]; // 0xb02da0: 0x60 running scripts of 0xe0
+CRunningScript gScripts_b02da0[0x60]; // 0xb02da0 0x60 running scripts of 0xe0
 extern tUsedObject gUsedObjects[0x2b34 / 0x1c]; // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
 extern int gMissionOffsets[200];          // 0xabbe48
 extern tScriptSphere gScriptSpheres[16];           // 0xb08bc0 (0x18 each)
 extern tScriptText gScriptText[0x66];     // 0xb08d40 (0x44 each, to 0xb0a6ca)
 extern tScriptRectangle gScrI[0x80];      // 0xb0a6c0 (0x3c each, to 0xb0c4de)
-extern tBuildingSwap gScrJ_abc3a0[25];    // 0xabc3a0 building swaps: building, model, old model
+tBuildingSwap gScrJ_abc3a0[25]; // 0xabc3a0 building swaps: building, model, old model
 extern CEntity* gObjects[20];             // 0xabc350 invisible entities
 extern char gHelpFlag;                          // 0xabb9fa
 int gScrMisc2_abf010[4]; // 0xabf010

@@ -12,7 +12,7 @@ extern "C" {
 // source/destination managers over one 0x32000-byte staging buffer. Placeholder names.
 
 
-extern JOCTET g_c5db20[0x32000]; // 0xc5db20 staging buffer
+JOCTET g_c5db20[0x32000]; // 0xc5db20 staging buffer
 char** g_c8fb20; // 0xc8fb20 memory destination: the caller's buffer
 unsigned int g_c8fb24; // 0xc8fb24 memory destination: its size
 unsigned int g_c8fb28; // 0xc8fb28 memory destination: bytes written

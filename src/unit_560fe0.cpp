@@ -52,7 +52,7 @@ static const CVector* MapEntityPosition(CPhysical* entity) {
     return matrix ? &matrix->pos : entity->m_placement.GetPos();
 }
 
-extern CVector gMapFallbackPosition; // 0xc0187c
+CVector gMapFallbackPosition; // 0xc0187c
 
 // 0x560fe0
 const CVector* FindMapPlayerPosition(int player) {
@@ -537,7 +537,7 @@ void CPlayerInfo::LoadPlayerSkin() {
 // clothes description (0x78) if missing, then resets both. Behavioural (no EH frame).
 char g_9400d8 = 1; // 0x9400d8
 char g_9400d9 = 1; // 0x9400d9
-extern CVector gLastPos_c0188c;                        // 0xc0188c
+CVector gLastPos_c0188c; // 0xc0188c
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 bool Func_469de0();                                    // 0x469de0
 unsigned char Func_760870();                           // 0x760870

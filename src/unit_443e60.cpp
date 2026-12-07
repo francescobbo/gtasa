@@ -407,7 +407,7 @@ CAEDoorAudioEntity* CAEDoorAudioEntity::Func_449f10() {
 // 0x9e235c in degrees): offered (1 / 4) until 25 m from the destination or 35 s; on the skip button the
 // screen fades (2), the player (or their vehicle) is moved there (3: fade in; 5 when 0x9e2305)
 unsigned gSkipTimer_9e2354; // 0x9e2354
-extern CVector gSkipPos_9e2374;                                  // 0x9e2374
+CVector gSkipPos_9e2374; // 0x9e2374
 float gSkipHeading_9e235c; // 0x9e235c
 char g_9e2305_445; // 0x9e2305
 extern unsigned char gActiveCam;                                 // 0xbfc4a1
@@ -824,7 +824,7 @@ int GangWarFightingGoingOn() {
     return 1;
 }
 
-extern CVector gAttackPos_9e2654;                      // 0x9e2654: a position, the gang war attack target (x, y, z)
+CVector gAttackPos_9e2654; // 0x9e2654 a position, the gang war attack target (x, y, z)
 int g_9e2624; // 0x9e2624 a gang index
 // with 0x9e25ec set and the player within 150 m (2D) of 0x9e2654, the gang 0x9e2624 joins the mask
 // 0x446c00

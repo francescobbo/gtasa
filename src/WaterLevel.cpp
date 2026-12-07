@@ -691,7 +691,7 @@ float gWaterRandWobble = 0.1f; // 0x94bd9c (block step)
 float g_94bd7c = 3.57e-43f; // 0x94bd7c (colour scale for the far layer)
 float gWaterRandU; // 0xcbd808
 float gWaterRandV; // 0xcbd804
-extern CVector gWaterVertexNormal;                                                                               // 0xcbef84 (normal scratch of the lighting call)
+CVector gWaterVertexNormal; // 0xcbef84 (normal scratch of the lighting call)
 void CalcWaterWaveLighting_721500(int x, int y, float bigWave, float smallWave, float* height,
                                   float* diffuse, float* glare, CVector* normal); // 0x721500
 void FlushWater_721cf0();                                                         // 0x721cf0
@@ -1437,7 +1437,7 @@ void RenderWaterFog() {
 }
 
 unsigned gStaticGuard_cc3f64; // 0xcc3f64
-extern CVector gFirstPlayerPos_cc3f58; // 0xcc3f58
+CVector gFirstPlayerPos_cc3f58; // 0xcc3f58
 // a function-local static: the player position the first time this runs
 __declspec(noinline) void Func_7251b0(); // 0x7251b0
 // 0x7251b0

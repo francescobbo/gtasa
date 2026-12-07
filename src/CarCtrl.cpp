@@ -1232,11 +1232,11 @@ extern char gCamMatrix2[];                                                   // 
 extern char g_bfcdb8;                                                        // 0xbfcdb8
 extern char g_c9d00d;                                                        // 0xc9d00d (the player is near a big road)
 unsigned g_9e0c30_425; // 0x9e0c30 init guard of the statics below
-extern CNodeAddress g_9e0c2c_425; // 0x9e0c2c
-extern CNodeAddress g_9e0c28_425; // 0x9e0c28
-extern CNodeAddress g_9e0c24_425; // 0x9e0c24
-extern CNodeAddress g_9e0c20_425; // 0x9e0c20
-extern CVector g_9e0c14_425;                                                 // 0x9e0c14 where they were found
+CNodeAddress g_9e0c2c_425; // 0x9e0c2c
+CNodeAddress g_9e0c28_425; // 0x9e0c28
+CNodeAddress g_9e0c24_425; // 0x9e0c24
+CNodeAddress g_9e0c20_425; // 0x9e0c20
+CVector g_9e0c14_425; // 0x9e0c14 where they were found
 unsigned g_9e0c10_425; // 0x9e0c10 refresh time
 extern char gStatNameBuf[];                                                      // 0xbfe9b0
 static inline CPathNode* Node_425(CNodeAddress a) { return gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId; }

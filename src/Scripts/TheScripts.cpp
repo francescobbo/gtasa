@@ -118,7 +118,7 @@ extern char gCheat_9e0cb3; // 0x9e0cb3
 extern char gCheatActive[];              // 0x9e0c58
 
 
-extern CStreamedScripts gStreamedScripts;                                                      // 0xabf4d0
+CStreamedScripts gStreamedScripts; // 0xabf4d0
 extern char gStreamedScriptLoaded[][0x14];                                                         // 0x9dc9e8 (+0: load state)
 void RequestStreamedScript(int index, int flags);                                                  // 0x46f4b0 streamed script requested
 void Func_585a10();                                                                                // 0x585a10
@@ -3678,7 +3678,7 @@ void CCarGenerator::SwitchOnWithCount(unsigned short newCount) {
     count = newCount;
 }
 
-extern CUpsideDownCarCheck gScrB;                       // 0xac029c
+CUpsideDownCarCheck gScrB; // 0xac029c
 extern float gTimeScale;                                          // 0xc0fd58
 bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790 pos in the nav zone of that name
 void SetInfluencePosition(const CVector* pos, float radius);      // 0x4650d0
@@ -5922,7 +5922,7 @@ void CPed::Func_486520(unsigned char a0) { m_pedFlagBit21 = a0; }
 
 void PlaceMarkerSet(int id, short type, float* pos, float size, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
-extern tScriptSphere gScriptSpheres[16];                                                          // 0xb08bc0
+tScriptSphere gScriptSpheres[16]; // 0xb08bc0
 // script handle of a thing (type 8: ped group, index | generation << 16)
 // 0x486550
 int GetScriptHandle(unsigned index, char type) {

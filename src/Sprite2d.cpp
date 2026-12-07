@@ -52,7 +52,7 @@ extern CIm2DVertex gQuadVerts[];                                         // 0xd0
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
 // ---- 2D sprites: one RwIm2DVertex quad at 0xd0bac0 (x, y, z, rhw, colour, u, v; 0x1c bytes).
-extern CIm2DVertex gSpriteVerts[8]; // 0xd0bac0
+CIm2DVertex gSpriteVerts[8]; // 0xd0bac0
 float gSpriteNearZ; // 0xd0bab8
 float gSpriteRecipZ; // 0xd0babc
 int gField_d0bab0; // 0xd0bab0

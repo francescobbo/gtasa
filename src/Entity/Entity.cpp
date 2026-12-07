@@ -929,8 +929,8 @@ bool CEntity::IsOnScreen() {
     return false;
 }
 
-extern CVector gFrustumNormals_bfcf9c[2];  // 0xbfcf9c (camera; placeholder)
-extern CVector gFrustumNormals2_bfcfcc[2]; // 0xbfcfcc (the second matrix's)
+CVector gFrustumNormals_bfcf9c[2]; // 0xbfcf9c (camera; placeholder)
+CVector gFrustumNormals2_bfcfcc[2]; // 0xbfcfcc (the second matrix's)
 float gFrustumDist_bfcffc[8]; // 0xbfcffc (the second matrix's from +0x10)
 int gNumCulled_bfeb20; // 0xbfeb20
 // false (and 0xbfeb20 counted) when the col box lies wholly beyond one of the two planes

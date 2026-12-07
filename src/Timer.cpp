@@ -25,8 +25,8 @@ int g_c0fd70; // 0xc0fd70
 
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)();  // 0xc0fd20
-extern __int64 g_counterAtSuspend;     // 0xc0fd28
-extern __int64 gCounterStart;          // 0xc0fd30, total counter ticks spent suspended
+__int64 g_counterAtSuspend; // 0xc0fd28
+__int64 gCounterStart; // 0xc0fd30 , total counter ticks spent suspended
 bool g_counterSuspendEnabled; // 0xc0fd38
 
 extern float gTimeScale;              // 0xc0fd58

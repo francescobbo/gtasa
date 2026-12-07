@@ -536,7 +536,7 @@ void CTaskSimpleJetPack::Func_6a6fd0(CPed* ped) {
     ped->field_470 |= 0x4000;
 }
 
-extern CVector gJetballPos_ca6d00; // 0xca6d00 (the position given to the jet pack effects; 3 words)
+CVector gJetballPos_ca6d00; // 0xca6d00 (the position given to the jet pack effects; 3 words)
 unsigned int g_ca6d0c; // 0xca6d0c init flag (bit 0)
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
 // 0x6a70c0

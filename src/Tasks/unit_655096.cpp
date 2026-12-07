@@ -29,7 +29,7 @@ void CTaskComplexSequence::Func_6550e0(int i, CTask* t) {
 }
 
 extern int gOpenSequence;                // 0x946bb8
-extern SequenceRecord gRecords_ca5114[0x40]; // 0xca5114
+SequenceRecord gRecords_ca5114[0x40]; // 0xca5114
 // 64 records: owned objects deleted, counters cleared
 // 0x655130
 void Func_655130() {

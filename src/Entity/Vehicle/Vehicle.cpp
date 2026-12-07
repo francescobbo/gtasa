@@ -3041,7 +3041,7 @@ void* VehicleNew(unsigned size) { return gVehiclePool->New(); }
 
 
 // whether p is a live vehicle of the pool that is a train (type 8) or has +0xb0 set
-extern CUpgradeLinks gUpgradeLinks;    // 0xbc5e00
+CUpgradeLinks gUpgradeLinks; // 0xbc5e00
 
 // 0x71d320
 void VehicleDelete_71d320(void* p) { gVehiclePool->Delete((CVehiclePoolSlot*)p); }
@@ -3831,7 +3831,7 @@ CColModel gColModel[4]; // 0xcb9338
 // 0x89dea0 target: ??__FgColModel_cb93f8@@YAXXZ
 CColModel gColModel_cb93f8; // 0xcb93f8
 extern CColData gColData_cb9428;     // 0xcb9428 its data: one sphere (the scratch sphere below)
-extern CColSphere gColSphere_cb9324; // 0xcb9324
+CColSphere gColSphere_cb9324; // 0xcb9324
 
 // 0x70a970 target: ??0CRideAnimData@@QAE@XZ
 CRideAnimData::CRideAnimData() {
@@ -4160,12 +4160,12 @@ extern CVector gNextDraft_94bba0;                                               
 extern CVector gNextDraft_94bbac;                                                      // 0x94bbac (a vector)
 extern CVector gNextDraft_94bbb8;                                                      // 0x94bbb8 (a vector)
 extern CVector gNextDraft_94bbc4;                                                      // 0x94bbc4 (a vector)
-extern CVector gNextDraft_cb92f0;                                                           // 0xcb92f0 (a vector)
+CVector gNextDraft_cb92f0; // 0xcb92f0 (a vector)
 unsigned int gNextDraft_cb92f4; // 0xcb92f4
 unsigned int gNextDraft_cb92f8; // 0xcb92f8
-extern CVector gNextDraft_cb92fc;                                                      // 0xcb92fc (a vector)
-extern CVector gNextDraft_cb9308;                                                      // 0xcb9308 (a vector)
-extern CVector gNextDraft_cb9314;                                                      // 0xcb9314 (a vector)
+CVector gNextDraft_cb92fc; // 0xcb92fc (a vector)
+CVector gNextDraft_cb9308; // 0xcb9308 (a vector)
+CVector gNextDraft_cb9314; // 0xcb9314 (a vector)
 unsigned int g_d1627c; // 0xd1627c
 unsigned short g_d1628c; // 0xd1628c
 int FindPlayerByPedVehicle(CVehicle* vehicle);                                              // 0x57d200

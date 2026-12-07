@@ -19,7 +19,7 @@
 #include "PackedPosAngles.h"
 
 
-extern CIm3DVertex gLineVerts_cd41f0[2];                             // 0xcd41f0
+CIm3DVertex gLineVerts_cd41f0[2]; // 0xcd41f0
 void Func_551d80();                                                  // 0x551d80
 // a 3d line from (x1, y1, z1) to (x2, y2, z2), colours RGBA turned into the vertex byte order
 // 0x73b280
@@ -79,7 +79,7 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
 }
 
 // one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
-extern CIm2DVertex gLine2D_cd41b8[2];                // 0xcd41b8 two 2d vertices
+CIm2DVertex gLine2D_cd41b8[2]; // 0xcd41b8 two 2d vertices
 int RwIm2DRenderLine(void* verts, int n, int v1, int v2); // 0x761d30 Im2D line
 // a 2d line (x1, y1)-(x2, y2) with two colours
 // 0x73b640

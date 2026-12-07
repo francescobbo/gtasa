@@ -441,7 +441,7 @@ bool Func_72a160() {
     return g_cc60d0 != -1;
 }
 
-extern CBird gBirds_cc9ee0[6];                                                             // 0xcc9ee0
+CBird gBirds_cc9ee0[6]; // 0xcc9ee0
 unsigned char g_cc9ed8_72a; // 0xcc9ed8
 // 0x72a1c0
 void Func_72a1c0() {
@@ -639,7 +639,7 @@ extern float gWind;                                               // 0xd0d040 (w
 extern float gTimeStep;                                           // 0xc0fd50
 float gCloudShift; // 0xcca0a0
 unsigned gCloudRot_cca09c; // 0xcca09c
-extern CVector gBirdKilledPos_cca078;                             // 0xcca078 where the last shot bird was
+CVector gBirdKilledPos_cca078; // 0xcca078 where the last shot bird was
 bool TestLineSphere(const CColLine* line, const CSphere* sphere); // 0x415ae0
 // a shot along start-end kills the first bird its line passes within 0.5 of
 // 0x72b260
@@ -1411,8 +1411,8 @@ void RenderCloudBottoms() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
 }
 
-extern CVector gCloudSize_ccaaa8[0xb4]; // 0xccaaa8
-extern CVector gCloudPos_cca238[0xb4];  // 0xcca238
+CVector gCloudSize_ccaaa8[0xb4]; // 0xccaaa8
+CVector gCloudPos_cca238[0xb4]; // 0xcca238
 int gCloudAlpha_ccb318[0xb4]; // 0xccb318
 float gCloudRange_cca088; // 0xcca088
 static inline float Rand01_72e() { return (float)(rand() / 32767.0); }
@@ -1466,7 +1466,7 @@ int CreateClouds_72e1e0(CVector* pos) {
     return -1;
 }
 
-extern CVector gFogBallPos_ccb8d8[0x15e];                            // 0xccb8d8
+CVector gFogBallPos_ccb8d8[0x15e]; // 0xccb8d8
 float gFogBallSize_ccc940[0x15e]; // 0xccc940
 float gFogBallAlpha_ccceb8[0x15e]; // 0xccceb8
 float gFogBallMaxAlpha_ccd430[0x15e]; // 0xccd430
@@ -1647,8 +1647,8 @@ float gCloudAmount_94c000 = 1.0f; // 0x94c000
 float gCloudWindScale_94c004 = 0.1f; // 0x94c004
 float gCloudHeightFade_ccdf90; // 0xccdf90
 char gCloudsFadeHigh_94bfee = 1; // 0x94bfee
-extern CVector gLastCamPos_ccdf84;                      // 0xccdf84
-extern CVector gLastPlayerPos_ccdf78;                   // 0xccdf78
+CVector gLastCamPos_ccdf84; // 0xccdf84
+CVector gLastPlayerPos_ccdf78; // 0xccdf78
 CVector* FindPlayerCoors_560ce0(CVector* out, int n);       // 0x560ce0
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 float RandomFloat(float lo, float hi);                  // 0x41cc40
@@ -1823,7 +1823,7 @@ void* gPlateCharsetPixels_ccef00; // 0xccef00
 extern char gCoronaTexNames_94c510[10][0x1a];                // 0x94c510
 extern char gCoronaTexMasks_94c618[10][0x1a];                // 0x94c618
 int gNumCoronas; // 0xccdfd0
-extern CRegisteredCorona gCoronas_ccdfd8[64];                 // 0xccdfd8
+CRegisteredCorona gCoronas_ccdfd8[64]; // 0xccdfd8
 float gSunSize_c0f6dc; // 0xc0f6dc
 // 0x72f390
 float Func_72f390() {

@@ -30,7 +30,7 @@ int g_ca3df4_638; // 0xca3df4
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
 extern CPtrListDouble gList; // 0xca3e04
-extern CCoverPoint gCoverPoints[100];   // 0xca3e08
+CCoverPoint gCoverPoints[100]; // 0xca3e08
 class CTask;
 extern unsigned short gScanCode;                   // 0xc100c0
 void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)

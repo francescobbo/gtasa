@@ -22,7 +22,7 @@ void* FxEmitterBP_c::operator new(size_t size) { return gFxManager.m_pool.GetMem
 extern int gFxBlendModes_9157dc[];              // 0x9157dc RwBlendFunction by the prim's src/dst blend index
 extern CFxSystem* gFxSmoke;                     // 0xb12600 (the front end's prt_smoke_huge)
 extern float gTimeStep;                         // 0xc0fd50 frame time step (50 = 1 s)
-extern CVector gCamMove_bfce34;                 // 0xbfce34 (the camera's movement this frame)
+CVector gCamMove_bfce34; // 0xbfce34 (the camera's movement this frame)
 void FxRenderBegin(void* raster, int a1, int a2); // 0x4a7cb0
 void FxRenderEnd();                             // 0x4a7ec0
 void FxRenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,

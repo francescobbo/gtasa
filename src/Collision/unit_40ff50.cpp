@@ -1398,7 +1398,7 @@ bool ProcessSphereTriangle_415290(const float* s, const char* verts, const CColT
 
 extern CSurfaceInfos gSurfaceInfos;                                                                                                       // 0xc0c750
 unsigned gStoredTriGuard_9dd590; // 0x9dd590 init guard of the function static below
-extern CStoredCollPoly gStoredTri_9dd564;                                                                                                              // 0x9dd564
+CStoredCollPoly gStoredTri_9dd564; // 0x9dd564
 #define gStoredTriSet_9dd588 (gStoredTri_9dd564.valid)                                                                               // 0x9dd588 (set by 0x412b10): one name with the array (no alias assumption)
 bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
 bool ProcessLineBox_411bd0(const float* line, const CColBox* box, CColPoint* cp, float* minT);                                                       // 0x411bd0

@@ -476,7 +476,7 @@ bool GetGroundZCached_73f090(float x, float y, float z, float* out) {
 }
 
 // point lights for this frame (32 of 0x30 at 0xcda010, count 0xcda008)
-extern CPointLight gPointLights_cda010[32]; // 0xcda010
+CPointLight gPointLights_cda010[32]; // 0xcda010
 int gNumPointLights; // 0xcda008
 // the brightness the point lights add at p (dark lights, type 2, scale it down); types 3 and 4 skipped
 // 0x73eec0
@@ -2527,8 +2527,8 @@ bool CRealTimeShadow::SetShadowedObject(CPhysical* e) {
     return true;
 }
 
-extern CShadowCamera gShadowCamA_cdb2a4; // 0xcdb2a4
-extern CShadowCamera gShadowCamB_cdb2ac; // 0xcdb2ac
+CShadowCamera gShadowCamA_cdb2a4; // 0xcdb2a4
+CShadowCamera gShadowCamB_cdb2ac; // 0xcdb2ac
 // re-renders the shadow (camera follows the object, object drawn, optional blur and gradient); the texture
 // 0x745ce0
 void* CRealTimeShadow::Update() {
@@ -3482,11 +3482,11 @@ static int ClipPolyToEdge_747(const CVector* ip, const CVector* it, int n, CVect
     return m;
 }
 
-extern CVector gShadowQuad_ce6790[4];      // 0xce6790: the shadow rectangle in entity space
-extern CVector gClipPtsA_ce66a0[10];       // 0xce66a0 (the four arrays are 0x78 apart: 10 points each)
-extern CVector gClipTexA_ce65b0[10];       // 0xce65b0
-extern CVector gClipPtsB_ce6718[10];       // 0xce6718
-extern CVector gClipTexB_ce6628[10];       // 0xce6628
+CVector gShadowQuad_ce6790[4]; // 0xce6790 the shadow rectangle in entity space
+CVector gClipPtsA_ce66a0[10]; // 0xce66a0 (the four arrays are 0x78 apart: 10 points each)
+CVector gClipTexA_ce65b0[10]; // 0xce65b0
+CVector gClipPtsB_ce6718[10]; // 0xce6718
+CVector gClipTexB_ce6628[10]; // 0xce6628
 extern CPolyBunch* gShadowPolyFree;        // 0xcdb2e8
 void ColModelGetTrianglePlanes(class CColModel* col); // 0x417100
 // the static shadow rectangle (centre pos, front f, side s) clipped to each collision triangle of e
@@ -3721,7 +3721,7 @@ void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, flo
 }
 
 // shadows to render this frame (48 of 0x34 at 0xcdb330, count 0xcdb2ec)
-extern CRegisteredShadow gShadowsToRender_cdb330[48]; // 0xcdb330
+CRegisteredShadow gShadowsToRender_cdb330[48]; // 0xcdb330
 unsigned short gNumShadowsToRender_cdb2ec; // 0xcdb2ec
 // 0x746960
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
@@ -4188,7 +4188,7 @@ void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, fl
 }
 
 // permanent shadows (48 of 0x38 at 0xce5b30; gPermShadows_ce5b60 views them from +0x30)
-extern CPermanentShadow gPermShadows_ce5b30[48]; // 0xce5b30
+CPermanentShadow gPermShadows_ce5b30[48]; // 0xce5b30
 // a permanent shadow: the first free slot, else the oldest small one (front and side under 0.5)
 // 0x746680
 void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,

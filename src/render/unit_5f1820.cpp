@@ -65,7 +65,7 @@ int gPluginMatFx_d266ac; // 0xd266ac
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 void Func_8326c0(RwTexture* tex, int stage);     // 0x8326c0 (tex: +0x50 read, 0 = none)
 void Func_830b90(int, int, int);                 // 0x830b90
-extern CPPTriPlantBuffer g_c8fd38;               // 0xc8fd38
+CPPTriPlantBuffer g_c8fd38; // 0xc8fd38
 int GetPipelineId(RpAtomic* atomic);                   // 0x763d10
 void Func_82e840(int);                           // 0x82e840
 void Func_82e800(int);                           // 0x82e800
@@ -94,7 +94,7 @@ short g_944068 = -1; // 0x944068
 float g_c8fd18; // 0xc8fd18
 float g_944064 = 10.0f; // 0x944064
 float g_c8fd1c; // 0xc8fd1c
-extern CVector gPlantCam_c8fd28;                 // 0xc8fd28 (+4, +8: the next two floats)
+CVector gPlantCam_c8fd28; // 0xc8fd28 (+4, +8: the next two floats)
 
 int Func_5f5b90();            // 0x5f5b90
 int Func_5f5ff0();            // 0x5f5ff0

@@ -58,7 +58,7 @@ __declspec(noinline) void Func_753b70() { // the original jumps here from 0x7371
     g_ced224 = gRwEngineInstance->dOpenDevice.zBufferFar;
 }
 
-extern CIm2DVertex gSpriteVerts_ced230[4];             // 0xced230
+CIm2DVertex gSpriteVerts_ced230[4]; // 0xced230
 float gNearClip; // 0xccef2c
 extern int gScreenH;                                   // 0xca3db4
 int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00

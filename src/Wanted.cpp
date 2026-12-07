@@ -28,8 +28,8 @@
 int g_940880 = 6; // 0x940880
 
 // Unit 0x57abf0-0x57c2e0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): wanted level.
-extern CPlaceName gPauseMapZone;      // 0xc0fed8
-extern CCurrentVehicle g_c0fee0; // 0xc0fee0
+CPlaceName gPauseMapZone; // 0xc0fed8
+CCurrentVehicle g_c0fee0; // 0xc0fee0
 int gMaxChaos = 9200; // 0x940884
 char g_c0fee4; // 0xc0fee4
 

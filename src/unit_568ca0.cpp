@@ -88,7 +88,7 @@ void SetWorkDir(const char* dir);                   // 0x548760
 
 void SetWorkDir(const char* dir); // 0x548760
 
-extern CReference gNodes_c019b8[3000]; // 0xc019b8
+CReference gNodes_c019b8[3000]; // 0xc019b8
 CReference* gFreeReferences_568; // 0xc07778
 int g_c07770; // 0xc07770
 // chains the 3000 nodes into the free list (the last one points past the array, sic)
@@ -533,9 +533,9 @@ int gNumListC_c07794; // 0xc07794
 extern CEntity* gListD[];        // 0xc077c0
 int gNumLodList; // 0xc07798
 AlphaObjectNode* gRenderListA_d14128; // 0xd14128 (head; sentinel 0xd1412c)
-extern AlphaObjectNode gRenderListAEnd_d1412c; // 0xd1412c
+AlphaObjectNode gRenderListAEnd_d1412c; // 0xd1412c
 AlphaObjectNode* gRenderListB_d14180; // 0xd14180 (head; sentinel 0xd14184)
-extern AlphaObjectNode gRenderListBEnd_d14184; // 0xd14184
+AlphaObjectNode gRenderListBEnd_d14184; // 0xd14184
 void Func_767260(CEntity* e, float dist);      // 0x767260 (a render callback, compared by address)
 void Func_6f9070();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
@@ -677,7 +677,7 @@ int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opa
 bool Func_768410(CEntity* e, float d); // 0x768410
 extern unsigned char gActiveCam_569b;  // 0xbfc4a1
 float gF_940158 = -100.0f; // 0x940158 (-100: z shift for the lod list pass)
-extern CVector gStreamPos;             // 0xc09aac
+CVector gStreamPos; // 0xc09aac
 // list B (the opaque entities; vehicles and peds with alpha go through 0x768c10 / 0x768410 first),
 // then list A (lod parents) with the camera z shifted by 0x940158
 // 0x569b30
@@ -1169,8 +1169,8 @@ void Func_56a9b0(int x, int y);                                               //
 void Func_56acc0(int x, int y);                                               // 0x56acc0
 char g_c07782; // 0xc07782
 extern char g_c07783; // 0xc07783
-extern CVector gPrevCamPos_c09ac4;                                            // 0xc09ac4
-extern CVector gPrevCamFwd_c09ab8;                                            // 0xc09ab8
+CVector gPrevCamPos_c09ac4; // 0xc09ac4
+CVector gPrevCamFwd_c09ab8; // 0xc09ab8
 extern CVector gCamFront_bfcdcc;                                              // 0xbfcdcc
 // the world scan for the render list: the camera's view frustum as 13 points (apex, the far corners,
 // the corners at 300 m and those narrowed to 0.2), in world space, then the sector cells under the near
@@ -2191,7 +2191,7 @@ extern char g_c3647b;                                                           
 unsigned gNumStatMessages_c0c6f8; // 0xc0c6f8
 char gStatMessageShown_c0c6fc; // 0xc0c6fc
 // STATDISP.DAT records (0x10): stat +0, shown +2, more-than +3, threshold +4, text key +8
-extern CStatDisplayEntry gStatMessages_c0b428[0x80]; // 0xc0b428
+CStatDisplayEntry gStatMessages_c0b428[0x80]; // 0xc0b428
 // stat-threshold messages ("lessthan" / "morethan" in STATDISP.DAT), shown once each
 __declspec(noinline) void CheckStatMessages_56fed0();
 // 0x56fed0

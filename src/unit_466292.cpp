@@ -44,7 +44,7 @@ int gNumRoadBlockNodes_abaf20; // 0xabaf20
 extern CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed RoadBlockNodes)
 char gRoadBlockDone[0x145]; // 0xabadd8
 char gRoadBlocksActive; // 0xabaf24
-extern CQueuedRoadBlock gQueuedRoadBlocks_abb448[16];                // 0xabb448
+CQueuedRoadBlock gQueuedRoadBlocks_abb448[16]; // 0xabb448
 extern CPathNode* gPathNodes[];                                           // 0x9e7294 (ThePaths +0x804)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                // 0x560ce0
 bool GetRoadBlockNodeInfo(unsigned node, float* width, CVector* dir); // 0x4658c0

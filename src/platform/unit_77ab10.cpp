@@ -189,17 +189,17 @@ int HaveSoundCard();                                // 0x7798b0 (unit_70a21d.cpp
 extern int gField_d19020;    // 0xd19020: WinMain state
 int gOsType; // 0xd18ac8 0 Win95, 1 Win98, 2 NT4, 3 Win2000, 4 XP or later
 unsigned gDxVersion; // 0xd18acc
-extern SIZE_T gTotalPhys;    // 0xd18ad0
-extern SIZE_T gAvailPhys;    // 0xd18ad4
-extern SIZE_T gTotalVirtual; // 0xd18ad8
-extern SIZE_T gAvailVirtual; // 0xd18adc
+SIZE_T gTotalPhys; // 0xd18ad0
+SIZE_T gAvailPhys; // 0xd18ad4
+SIZE_T gTotalVirtual; // 0xd18ad8
+SIZE_T gAvailVirtual; // 0xd18adc
 DWORD gVideoMem; // 0xd18ae0
 DWORD gAvailVideoMem; // 0xd18ae4
 
 IDirect3DDevice9* Func_82e5a0(); // 0x82e5a0: the D3D device
 extern bool gGammaSaved;         // 0xd1dc29
 extern D3DGAMMARAMP gSavedGamma; // 0xd19028: the ramp before the first change
-extern D3DGAMMARAMP gGammaRamp;  // 0xd19628
+D3DGAMMARAMP gGammaRamp; // 0xd19628
 
 D3DCAPS9* Func_82f570();   // 0x82f570 the RenderWare device caps; DeclTypes (+0xec) holds a flag in bit 7 (d3d9caps.h)
 

@@ -46,11 +46,11 @@ int gField_946604 = 1; // 0x946604 , cleared by the "-vms" command-line option
 
 typedef int (*InputHandler)(int event, void* param);
 int gField_ca3dc8; // 0xca3dc8 keyboard handler set
-extern InputHandler gField_ca3dcc; // 0xca3dcc: keyboard handler
+InputHandler gField_ca3dcc; // 0xca3dcc keyboard handler
 int gField_ca3dd4; // 0xca3dd4 mouse handler set
-extern InputHandler gField_ca3dd8; // 0xca3dd8: mouse handler
+InputHandler gField_ca3dd8; // 0xca3dd8 mouse handler
 int gField_ca3de0; // 0xca3de0 pad handler set
-extern InputHandler gField_ca3de4; // 0xca3de4: pad handler
+InputHandler gField_ca3de4; // 0xca3de4 pad handler
 
 
 // Input device handler: 0 keyboard, 1 mouse, 2 pad (from the handlers registered by 0x7780e0).

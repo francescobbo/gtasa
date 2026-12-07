@@ -1111,7 +1111,7 @@ unsigned char gTimeCyc_c0d410[8][23]; // 0xc0d410
 unsigned char gTimeCyc_c0d358[8][23]; // 0xc0d358
 unsigned char gTimeCyc_c0d2a0[8][23]; // 0xc0d2a0
 unsigned char gTimeCyc_c0d1e8[8][23]; // 0xc0d1e8
-extern CVector gTimeCycVec;                    // 0xc0f74c: direction from the two angles below, normalised
+CVector gTimeCycVec; // 0xc0f74c direction from the two angles below, normalised
 extern int g_c0d060;                         // 0xc0d060
 extern int g_c0f694;                         // 0xc0f694
 

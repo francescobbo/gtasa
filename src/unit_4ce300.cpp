@@ -197,7 +197,7 @@ char CWeaponModelInfo::GetModelType() { return 4; }
 // 0x4cf820
 char CPedModelInfo::GetModelType() { return 7; }
 
-extern C2dEffectStore g2dEffectStore_bc3a20; // 0xbc3a20
+C2dEffectStore g2dEffectStore_bc3a20; // 0xbc3a20
 // 0x4cfac0
 C2dEffectStore* Get2dEffectStore() { return &g2dEffectStore_bc3a20; }
 

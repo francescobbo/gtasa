@@ -873,7 +873,7 @@ extern float gTimeStep;            // 0xc0fd50
 // constants and globals read by the three functions below (0x75bf90, 0x75c770, 0x75ce50), by address
 extern unsigned char g_bfc4a1;                                 // 0xbfc4a1 (index byte)
 extern float g_bfc74c[];                                       // 0xbfc74c (stride 0x8e floats)
-extern CVector gCamFront_bfcdcc;                               // 0xbfcdcc (camera front: x, y read here)
+CVector gCamFront_bfcdcc; // 0xbfcdcc (camera front: x, y read here)
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
 float __CIatan2();                                           // 0x8547ea
@@ -1199,8 +1199,8 @@ unsigned gLastMinute_94d7f0 = 0xffffffff; // 0x94d7f0
 int gHeat_c0f740; // 0xc0f740
 extern float gWindSpeeds_c0fc60[][3];              // 0xc0fc60
 unsigned g_d0d0f4; // 0xd0d0f4 (static guards)
-extern CVector gStaticA_d0d0e8;                    // 0xd0d0e8
-extern CVector gStaticB_d0d0dc;                    // 0xd0d0dc
+CVector gStaticA_d0d0e8; // 0xd0d0e8
+CVector gStaticB_d0d0dc; // 0xd0d0dc
 extern CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
 void SetWeatherRegion_75cc60(CVector* p);             // 0x75cc60
 signed char* Func_75cb80();                           // 0x75cb80 the weather cycle of the current region

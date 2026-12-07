@@ -33,7 +33,7 @@ int gField_95bbec; // 0x95bbec ring write index
 int gField_95bbf0; // 0x95bbf0 ring size
 extern HANDLE gField_95bbfc;      // 0x95bbfc: semaphore signalled per queued request
 DWORD gField_95bbf8; // 0x95bbf8 reader thread id
-extern HANDLE gField_95bc00;      // 0x95bc00: reader thread
+HANDLE gField_95bc00; // 0x95bc00 reader thread
 unsigned g_95c490; // 0x95c490 end of the last request (pos + count)
 int gField_95bc04; // 0x95bc04 channel count
 int gField_95bc88; // 0x95bc88

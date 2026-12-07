@@ -8,13 +8,13 @@
 // Unit 0x464ef0-0x465600 (split from unit_44ac20.cpp; start: high objmap boundary).
 char g_ababfb; // 0xababfb
 char g_ababf8; // 0xababf8
-extern CVector g_abadcc;  // 0xabadcc (a position: x 0xabadcc, y 0xabadd0, z 0xabadd4; the original copies it as dwords)
+CVector g_abadcc; // 0xabadcc (a position: x 0xabadcc, y 0xabadd0, z 0xabadd4; the original copies it as dwords)
 
 float g_abac0c_464; // 0xabac0c
 extern float gFloat;              // 0xabac08
 extern float gFloat_abac00;       // 0xabac00
 extern char g_ababfb;             // 0xababfb
-extern CVector g_abada8;      // 0xabada8 (a position: x 0xabada8, y 0xabadac, z 0xabadb0; the original copies it as dwords)
+CVector g_abada8; // 0xabada8 (a position: x 0xabada8, y 0xabadac, z 0xabadb0; the original copies it as dwords)
 extern char g_ababfa;             // 0xababfa
 extern char g_ababf9;             // 0xababf9
 extern char g_ababf8;             // 0xababf8
@@ -99,7 +99,7 @@ void Func_465120(CVector v) {
 // 0x465150
 void Func_465150() { g_ababf8 = 0; }
 
-extern CVector gPos;             // 0xabadb4
+CVector gPos; // 0xabadb4
 extern float gFloat_abac04;               // 0xabac04
 int extended(const CVector* pos);     // 0x585c80
 float Func_56f540(unsigned short stat); // 0x56f540
@@ -151,7 +151,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
     }
 }
 
-extern CVector gPos_abadc0; // 0xabadc0
+CVector gPos_abadc0; // 0xabadc0
 extern float g_ababfc;   // 0xababfc
 
 // 0x465390

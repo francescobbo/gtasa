@@ -570,8 +570,8 @@ void SetLightsFromTimeCycle() {
 
 // Drafts (behavioural, not matching): the original takes its operands in ebx/edi/esi.
 // Array object: IntArrayDraft.h
-extern IntArrayDraft gIntArr_d137a4;                 // 0xd137a4
-extern IntArrayDraft gMutex_d13798;                  // 0xd13798
+IntArrayDraft gIntArr_d137a4; // 0xd137a4
+IntArrayDraft gMutex_d13798; // 0xd13798
 int gIndex_94d810 = -1; // 0x94d810
 int gFlag_d1379c; // 0xd1379c
 RpGeometry* Func_781980(void* s);                   // 0x781980 (RpGeometry stream read: the loaders store its result in the geometry array)

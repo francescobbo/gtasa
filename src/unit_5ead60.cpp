@@ -720,7 +720,7 @@ void GxtStrcpy(const char* ascii, void* out);    // 0x735c40: ASCII to GXT
 void GxtCopy(void* dst, const void* src); // 0x6cd2e0 GXT string copy
 int GxtStrlen_735ce0(const void* s);             // 0x735ce0
 int g_bffbdc; // 0xbffbdc
-extern CVector gCamSource_bfcdec;                   // 0xbfcdec
+CVector gCamSource_bfcdec; // 0xbfcdec
 extern CMatrix gCamMatrix_bfcdbc;                // 0xbfcdbc
 extern int g_bfd4d0;                             // 0xbfd4d0
 extern int gClockLastTick;                             // 0xbfd4cc

@@ -177,8 +177,8 @@ void* FirstAssocWithFlag(void* clump, int flags);                               
 float Func_5b5f80(unsigned char packed, float scale);     // 0x5b5f80
 void WasGlassHitByBullet(CObject* o, CVector centre); // 0x739d60
 void AddBulletTrace_768(CVector* from, CVector* to); // 0x6fb110
-extern CVector gSniperFrom_d14254;                   // 0xd14254
-extern CVector gSniperTo_d143c0;                     // 0xd143c0
+CVector gSniperFrom_d14254; // 0xd14254
+CVector gSniperTo_d143c0; // 0xd143c0
 // 0x768d80
 // adds a bullet to the first free slot (false when all 8 are in use); damage is the weapon's +0x22 short
 bool AddBullet_768d80(CEntity* owner, int weapon, CVector pos, CVector speed) {

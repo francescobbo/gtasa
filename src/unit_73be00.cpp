@@ -38,9 +38,9 @@ void Func_73be00() {
     gFarCursorPrev_94d174 = -1;
 }
 
-extern COccluder gOccluders_cd4580[1000];       // 0xcd4580
+COccluder gOccluders_cd4580[1000]; // 0xcd4580
 extern int gNumOccluders;                           // 0xcd4578
-extern COccluder gInteriorOccluders_cd42a8[40]; // 0xcd42a8
+COccluder gInteriorOccluders_cd42a8[40]; // 0xcd42a8
 extern int gNumInteriorOccluders;                   // 0xcd42a4
 static float WrapAngle_73b(float a) {
     while (a < 0.0f)
@@ -99,7 +99,7 @@ void AddOccluder(float x, float y, float z, float w, float l, float h, float rz,
     gNumOccluders++;
 }
 
-extern CActiveOccluder gActiveOccluders_cd8bd8[28];           // 0xcd8bd8
+CActiveOccluder gActiveOccluders_cd8bd8[28]; // 0xcd8bd8
 int gNumActiveOccluders_cd42a0; // 0xcd42a0
 bool Func_73c210(CActiveOccluder* a, CActiveOccluder* b); // 0x73c210 (a hidden behind b)
 static inline short NextOccluder_73e(int i) { return (short)(gOccluders_cd4580[i].flagsAndNext << 1) >> 1; }
@@ -127,9 +127,9 @@ bool COccluder::IsNearCamera() {
 }
 
 char gCornerOnScreen_cd4290[8]; // 0xcd4290
-extern CVector gCorners_cd9ea8[8];                                           // 0xcd9ea8 the occluder's corners (world)
-extern CVector gCornersScreen_cd9f18[8];                                     // 0xcd9f18 and on screen
-extern CVector gOccCentreScreen_cd9f08;                                      // 0xcd9f08
+CVector gCorners_cd9ea8[8]; // 0xcd9ea8 the occluder's corners (world)
+CVector gCornersScreen_cd9f18[8]; // 0xcd9f18 and on screen
+CVector gOccCentreScreen_cd9f08; // 0xcd9f08
 float gOccMinX_cd428c; // 0xcd428c
 float gOccMaxX_cd4288; // 0xcd4288
 float gOccMinY_cd4284; // 0xcd4284

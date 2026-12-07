@@ -1682,7 +1682,7 @@ void CCamera::FinishCutscene() {
 bool Func_5807f0_521(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                      bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer) vertical line test
 unsigned g_bfd3b8_521; // 0xbfd3b8 init guard of the static position below
-extern CVector g_bfd3ac_521;                                                    // 0xbfd3ac: the position of the last probe
+CVector g_bfd3ac_521; // 0xbfd3ac the position of the last probe
 float g_bfd3a0_521; // 0xbfd3a0 ground z (hit z, or the bbox bottom of a small hit model), >= 0
 float g_bfd3a4_521; // 0xbfd3a4 the hit model's bbox top
 float g_bfd3a8_521; // 0xbfd3a8 the hit z
@@ -2388,7 +2388,7 @@ extern unsigned char g_93eb11;            // 0x93eb11 (compared with 10 / 4)
 int g_bfd468_52d; // 0xbfd468 model the bottom below was computed for
 float g_bfd464_52d; // 0xbfd464 lowest (centre z - radius) of its col spheres
 unsigned g_bfd460_52d; // 0xbfd460 init guard of the position below
-extern CVector g_bfd454_52d;              // 0xbfd454: a at the last call
+CVector g_bfd454_52d; // 0xbfd454 a at the last call
 extern float g_bfc0a0;                    // 0xbfc0a0: the sphere radius of the last call
 extern float g_93f200;                    // 0x93f200: the fraction of a - b kept (eased back up to 1)
 float g_93f20c_52d = 0.2939f; // 0x93f20c
@@ -2568,7 +2568,7 @@ extern char g_bfc499;                // 0xbfc499 (camera +0x51)
 int g_bfc4f8; // 0xbfc4f8 (camera +0xb0)
 unsigned char g_bfc073_530; // 0xbfc073
 extern float g_bfc05c;               // 0xbfc05c
-extern CVector g_bfc0b0_530;         // 0xbfc0b0
+CVector g_bfc0b0_530; // 0xbfc0b0
 extern CVector g_93f36c_530;         // 0x93f36c
 int g_93f364; // 0x93f364
 float g_93eb2c_530 = 0.007f; // 0x93eb2c
@@ -7817,10 +7817,10 @@ void CCamera::Func_51a9c0() {
 extern float gGlobalDraft_8a1ef8;                   // 0x8a1ef8
 float gGlobalDraft_bfc048; // 0xbfc048
 float gGlobalDraft_bfc04c; // 0xbfc04c
-extern CVector g_bfd208; // 0xbfd208 (copy of the camera source, 0x51a0c0)
-extern CVector g_bfd214; // 0xbfd214 (copy of the up vector)
-extern CVector g_bfd220; // 0xbfd220 (front x up)
-extern CVector g_bfd22c; // 0xbfd22c (copy of the front vector)
+CVector g_bfd208; // 0xbfd208 (copy of the camera source, 0x51a0c0)
+CVector g_bfd214; // 0xbfd214 (copy of the up vector)
+CVector g_bfd220; // 0xbfd220 (front x up)
+CVector g_bfd22c; // 0xbfd22c (copy of the front vector)
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 
 // 0x51a0c0

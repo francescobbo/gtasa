@@ -1532,7 +1532,7 @@ void CAnimBlendHierarchy::CalcTotalTimeCompressed() {
     }
 }
 // uncompressed-animation cache (0xbd6210): used / free link lists of hierarchies
-extern CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
+CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
 template <>
 struct LinkListFreesScalar<CAnimBlendHierarchy*> {
     enum { value = 1 };
