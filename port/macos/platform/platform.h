@@ -26,6 +26,11 @@ struct Window {
 };
 Window* WindowFrom(HWND h);
 
+// input.cpp: SDL's events as window messages for the game's one window, the autokeys (GTA_AUTOKEYS)
+void InputSetMainWindow(HWND h);
+bool InputNextMessage(MSG* msg, bool remove);
+void InputPost(HWND h, UINT msg, WPARAM w, LPARAM l);
+
 // A Windows path ("models\\gta3.img", "C:\\Users\\...") as a POSIX path: backslashes become slashes and
 // a drive letter is dropped. The game folder is the working directory, as on Windows.
 std::string Path(const char* winPath);

@@ -40,7 +40,6 @@ extern const DIDATAFORMAT c_dfDIJoystick2 = {24, 16, 1, 272, 0, NULL};  // DIJOY
 }
 
 #define PHASE5_WINDOW PORT_UNIMPLEMENTED("phase 5: SDL3 window and messages")
-#define PHASE5_INPUT PORT_UNIMPLEMENTED("phase 5: SDL3 input")
 
 extern "C" {
 
@@ -79,37 +78,13 @@ BOOL SystemParametersInfoA(UINT action, UINT, PVOID p, UINT) {
 DWORD XInputGetState(DWORD, XINPUT_STATE*) { return 1167; }  // ERROR_DEVICE_NOT_CONNECTED
 DWORD XInputSetState(DWORD, XINPUT_VIBRATION*) { return 1167; }
 
-// ---- phase 5: input ----
-UINT MapVirtualKeyA(UINT, UINT) { PHASE5_INPUT; }
-SHORT GetKeyState(int) { PHASE5_INPUT; }
-SHORT GetAsyncKeyState(int) { PHASE5_INPUT; }
-BOOL GetCursorPos(LPPOINT) { PHASE5_INPUT; }
-BOOL SetCursorPos(int, int) { PHASE5_INPUT; }
-int ShowCursor(BOOL) { PHASE5_INPUT; }
-HCURSOR SetCursor(HCURSOR) { PHASE5_INPUT; }
-HCURSOR LoadCursorA(HINSTANCE, LPCSTR) { PHASE5_INPUT; }
-BOOL ClipCursor(const RECT*) { PHASE5_INPUT; }
-HWND SetCapture(HWND) { PHASE5_INPUT; }
-BOOL ReleaseCapture(void) { PHASE5_INPUT; }
-HRESULT DirectInput8Create(HINSTANCE, DWORD, REFIID, LPVOID*, LPUNKNOWN) { PHASE5_INPUT; }
+// ---- input: input.cpp ----
 
 // ---- phase 5: window and messages (the core is in window.cpp) ----
-BOOL SetWindowPos(HWND, HWND, int, int, int, int, UINT) { PHASE5_WINDOW; }
-LONG SetWindowLongA(HWND, int, LONG) { PHASE5_WINDOW; }
-LONG GetWindowLongA(HWND, int) { PHASE5_WINDOW; }
-BOOL ClientToScreen(HWND, LPPOINT) { PHASE5_WINDOW; }
-BOOL ScreenToClient(HWND, LPPOINT) { PHASE5_WINDOW; }
-BOOL GetMessageA(LPMSG, HWND, UINT, UINT) { PHASE5_WINDOW; }
-LRESULT SendMessageA(HWND, UINT, WPARAM, LPARAM) { PHASE5_WINDOW; }
 LRESULT SendDlgItemMessageA(HWND, int, UINT, WPARAM, LPARAM) { PHASE5_WINDOW; }
-BOOL PostMessageA(HWND, UINT, WPARAM, LPARAM) { PHASE5_WINDOW; }
 INT_PTR DialogBoxParamA(HINSTANCE, LPCSTR, HWND, DLGPROC, LPARAM) { PHASE5_WINDOW; }
 BOOL EndDialog(HWND, INT_PTR) { PHASE5_WINDOW; }
 HWND GetDlgItem(HWND, int) { PHASE5_WINDOW; }
-UINT_PTR SetTimer(HWND, UINT_PTR, UINT, TIMERPROC) { PHASE5_WINDOW; }
-BOOL KillTimer(HWND, UINT_PTR) { PHASE5_WINDOW; }
-BOOL GetWindowPlacement(HWND, WINDOWPLACEMENT*) { PHASE5_WINDOW; }
-BOOL SetWindowPlacement(HWND, const WINDOWPLACEMENT*) { PHASE5_WINDOW; }
 
 // ---- phase 4 / 5: graphics and sound devices ----
 IDirect3D9* Direct3DCreate9(UINT) { PORT_UNIMPLEMENTED("phase 4: renderer (librw)"); }
