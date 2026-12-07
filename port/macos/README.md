@@ -48,7 +48,7 @@ returned temporary (8). It also defines `_MSC_VER`, which the macOS SDK must not
 | 1 | Every `src/` unit compiles for arm64 | **done**: 416/416, `libgta_game.a` |
 | 2 | 64-bit correctness | casts done (wave 1); raw-offset field accesses: `tools/fieldify.py` (below); 403 `operator new(0x..)`, 222 `long` |
 | 3 | Link: one definition per symbol | 15,573 undefined: ~9.2k data/C names, ~6.4k C++ functions (many are per-unit aliases of one address) |
-| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a, 4.1, 4.2a, 4.2b done (the game's RW API draws textured models in a GL3 window; a D3D9 device on GL draws beside librw; RW's D3D9 driver functions run on it). Now 4.3: the game's RW D3D9 pipelines (see "Rendering") |
+| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a, 4.1, 4.2a, 4.2b, 4.3 done (the game's RW API draws textured models in a GL3 window; a D3D9 device on GL draws beside librw; RW's D3D9 driver functions run on it; the game's pipelines draw atomics through RW's D3D9 all-in-one node). Next: run the game's own pipeline creators and callbacks (`src/render/unit_5f1820.cpp`) in `gta_sa` (see "Rendering") |
 | 5 | Platform layer: SDL3 window/input, OpenAL or SDL audio, file paths, threads | kernel32/registry/COM/QuickTime/WinSock done (`platform/`); window, input, D3D, sound stop with `PORT_UNIMPLEMENTED` |
 | 6 | First frame, then Metal (SDL3 GPU) | not started |
 
@@ -168,6 +168,27 @@ caches alone run):
 - Still undefined in the range: the image/raster colour conversions `0x8335c0`, `0x833670`, `0x8338c0`.
 - Open: librw's own render-state defaults are librw's, not RW's driver ones (`0x831310`: cull back, alpha test
   GREATER, blend SRCALPHA/INVSRCALPHA) until the game sets them.
+
+Status of layer 3 (`rw/rw_pipeline.cpp`, both builds; step 4.3):
+- `RxPipeline` is an `rw::ObjPipeline` (`rw/port_RxPipeline.h`, the `GTA_PORT` side of `include/RxPipeline.h`);
+  the API the game's creators use (`0x83a000` create, `0x83b1e0` lock, `0x83b430` add the node, `0x83a790`
+  unlock, `0x83b380` find by name, `0x83a070` destroy) builds one with RW's all-in-one node (`0x78cad0`) and its
+  callback accessors (`0x78bb70`–`0x78bbd0`). librw calls `impl.render`, which runs the node's body (`0x78bde0`).
+- The node: instancing (`0x78b150`: index buffers, strips to lists, per-mesh ranges), RW's default instance
+  (`0x78c0b0`: declarations, static or dynamic streams, vertex data), reinstance (`0x78ca60`), lighting
+  (`0x78bbf0`: ambient sum, directional and local lights as D3D lights, `0x78aa50`/`0x78ab80`/`0x78adf0`) and
+  render (`0x78b5e0`: unlit black, lit/modulated texture stages) callbacks; the world transform (`0x82ed70`),
+  `NORMALIZENORMALS`, clipping from the frustum test (`0x78b580`); dynamic vertex buffers (`0x82a240`/`0x82a320`).
+- Port plugins hold what librw lacks: the resource entries of geometries and atomics (`repEntry`), the D3D9
+  usage flags (`0x78d0b0`), the light index and attenuation (RW's plugin `0x505`). Entries live until their
+  owner goes or the mesh serial changes; RW's resource-cache budget and LRU are not kept.
+- Local lights come from librw's world list (RW walks the atomic's world sectors); `gRwEngineInstance->curWorld`
+  is the camera's world from `RwCameraBeginUpdate`.
+- Stops with `GTA_PORT_TODO`: morph-target interpolation (`0x788350`), tangents (`0x789610`), world sectors
+  (instancing and frustum test), declaration types other than FLOAT3/DEC3N/FLOAT2.
+- Tested by `gta_rw_test` on GL3: the wheels render through such a pipeline (`RW_TEST_LIBRW_PIPELINE=1` for
+  librw's); a pixel check counts wheel pixels. The test must run with the display on (`caffeinate -u`): with the
+  display asleep the vsync present blocks.
 
 ### Phase 3 notes
 
