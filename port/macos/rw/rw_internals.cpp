@@ -237,7 +237,6 @@ int PortD3D9RenderStateGet(int state, void* out) {
     }
 }
 
-void Func_830b90(int stage, int type, int value);
 
 // 0x831310: the states RW's driver sets when the device opens
 void PortD3D9RenderStateOpen() {
@@ -280,8 +279,8 @@ void PortD3D9RenderStateOpen() {
         gStage[s].anisotropy = 1;
         SS(s, D3DSAMP_MAXANISOTROPY, 1);
         if (s) {
-            Func_830b90(s, D3DTSS_COLOROP, D3DTOP_DISABLE);
-            Func_830b90(s, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+            RwD3D9SetTextureStageState(s, D3DTSS_COLOROP, D3DTOP_DISABLE);
+            RwD3D9SetTextureStageState(s, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
         }
     }
     RS(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
@@ -298,10 +297,10 @@ void PortD3D9RenderStateOpen() {
     gVertexAlpha = gTextureAlpha = 0;
     RS(D3DRS_CULLMODE, D3DCULL_CW);
     gCull = rwCULLMODECULLBACK;
-    Func_830b90(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-    Func_830b90(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-    Func_830b90(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
-    Func_830b90(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+    RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+    RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
     RS(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_MATERIAL);
     RS(D3DRS_SPECULARMATERIALSOURCE, D3DMCS_MATERIAL);
     RS(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
@@ -318,8 +317,8 @@ void PortD3D9RenderStateOpen() {
 struct StreamCache { void* vb; unsigned offset, stride; };
 static StreamCache gStreams[4] = {{(void*)-1, 0, 0}, {(void*)-1, 0, 0}, {(void*)-1, 0, 0}, {(void*)-1, 0, 0}};
 static void* gDeclCache = (void*)-1;      // 0x959d84
-static int gVertexShaderCache = -1;       // 0x959d88
-static int gPixelShaderCache = -1;        // 0x959d8c
+static void* gVertexShaderCache = (void*)-1;  // 0x959d88
+static void* gPixelShaderCache = (void*)-1;   // 0x959d8c
 static void* gIndicesCache = (void*)-1;   // 0x959d90
 static void* gRenderTargets[4];           // 0xd23bd0
 static void* gDepthStencil;               // 0xd23bcc
@@ -335,11 +334,11 @@ static const D3DMATRIX kIdentity = {{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {
 
 // 0x82e5a0: resets the render target, shader, declaration, index and stream caches, frees the transform cache
 // and the light array, and returns the device. The game calls it as its device getter.
-IDirect3DDevice9* Func_82e5a0() {
+void* RwD3D9GetCurrentD3DDevice() {
     for (void*& rt : gRenderTargets) rt = nullptr;
     gDepthStencil = nullptr;
     gDeclCache = (void*)-1;
-    gVertexShaderCache = gPixelShaderCache = -1;
+    gVertexShaderCache = gPixelShaderCache = (void*)-1;
     gIndicesCache = (void*)-1;
     for (StreamCache& s : gStreams) s = {(void*)-1, 0, 0};
     gWorldIsIdentity = 0;
@@ -349,24 +348,24 @@ IDirect3DDevice9* Func_82e5a0() {
 }
 
 // 0x82e580: stores a flag no port code reads
-void Rw_82e580(int a) { gField_d23784 = a; }
+void RwD3D9SetStencilClear(RwUInt32 a) { gField_d23784 = a; }
 
 // 0x82f570: the device caps RW read at open (0xd283c0)
-D3DCAPS9* Func_82f570() {
+const void* RwD3D9GetCaps() {
     static D3DCAPS9 caps;
     static bool have;
     if (!have && gDevice) { gDevice->GetDeviceCaps(&caps); have = true; }
     return &caps;
 }
-static DWORD RasterCaps() { return Func_82f570()->RasterCaps; }
+static DWORD RasterCaps() { return ((const D3DCAPS9*)RwD3D9GetCaps())->RasterCaps; }
 
 // 0x82f670 / 0x82f680: the callback BeginScene runs after it resets a lost device
-void Func_82f670(void* cb) { gRestoreCallback = (void (*)())cb; }
-int Func_82f680() { return (int)(intptr_t)gRestoreCallback; }
+void _rwD3D9DeviceSetRestoreCallback(rwD3D9DeviceRestoreCallBack cb) { gRestoreCallback = cb; }
+rwD3D9DeviceRestoreCallBack _rwD3D9DeviceGetRestoreCallback() { return gRestoreCallback; }
 
 // 0x82e480: does the adapter take a DXT1..DXT5 texture (IDirect3D9::CheckDeviceFormat for each)? The device's
 // format table decodes all five (port/macos/d3d/resources.cpp).
-void Func_82e480() {}
+RwBool RwD3D9DeviceSupportsDXTTexture() { return 1; }
 
 // 0x82cb50: begins a scene once per frame. The original first resets a lost device (D3DERR_DEVICENOTRESET):
 // the port's device is never lost.
@@ -382,23 +381,25 @@ int BeginScene_82cb50() {
 // (0x959d6c's initial value), so a request is clamped to 1 and nothing is reset.
 static unsigned gMaxMultisample = 1, gMultisample = 1, gMultisampleQuality = 1;  // 0x959d6c, 0x959d70, 0x959d78
 static int gRefreshRate;                                                         // 0x959d7c
-unsigned MaxMultisampleLevel_82cd30() { return gMaxMultisample; }
-void Func_82cd40(int a) {
+RwUInt32 RwD3D9EngineGetMaxMultiSamplingLevels() { return gMaxMultisample; }
+void RwD3D9EngineSetMultiSamplingLevels(RwUInt32 a) {
     unsigned level = (unsigned)a > gMaxMultisample ? gMaxMultisample : (unsigned)a;
     gMultisample = level < 2 ? 1 : level;
     gMultisampleQuality = 1;
 }
-void SetMultisampleLevel_82d2e0(int i) {
-    if (!gDevice || gMultisample == (unsigned)i) return;
-    Func_82cd40(i);
+RwBool RwD3D9ChangeMultiSamplingLevels(RwUInt32 i) {
+    if (!gDevice || gMultisample == (unsigned)i) return 1;
+    RwD3D9EngineSetMultiSamplingLevels(i);
+    return 1;
 }
 // 0x82cdd0: the refresh rate for full screen, matched against the adapter's modes. The window has one mode.
-void Func_82cdd0(int refRate) { gRefreshRate = refRate; }
+void RwD3D9EngineSetRefreshRate(RwUInt32 refRate) { gRefreshRate = refRate; }
 // 0x82ce90: a video mode change resets the device with the new mode's size and format. Video modes are the
 // window's (README, phase 5).
-void Func_82ce90(int mode) {
+RwBool RwD3D9ChangeVideoMode(RwInt32 mode) {
     (void)mode;
     GTA_PORT_TODO("rw: video mode change (0x82ce90)");
+    return 0;
 }
 
 // 0x82a730: cached SetDepthStencilSurface
@@ -417,7 +418,7 @@ void SetRenderTarget_82a760(int i, void* surface) {
 
 // 0x82e6e0: a raster's level 0 (a cube raster's face) as render target i; returns 0 on failure. A librw raster
 // has no D3D surface: the device takes one only through its own textures.
-int SetRenderTargetRaster_82e6e0(int i, CRaster* r) {
+RwBool RwD3D9SetRenderTarget(RwUInt32 i, RwRaster* r) {
     if (r) {
         GTA_PORT_TODO("rw: a librw raster as D3D render target (0x82e6e0)");
         return 0;
@@ -427,22 +428,22 @@ int SetRenderTargetRaster_82e6e0(int i, CRaster* r) {
 }
 
 // 0x82e7c0: cached SetVertexDeclaration (a failure leaves the cache invalid; also invalidates the FVF cache)
-void Func_82e7c0(void* decl) {
+void _rwD3D9SetVertexDeclaration(void* decl) {
     if (gDeclCache == decl) return;
     gDeclCache = (void*)-1;
     if (gDevice && gDevice->SetVertexDeclaration((IDirect3DVertexDeclaration9*)decl) >= 0) gDeclCache = decl;
 }
 
 // 0x82e800 / 0x82e840: cached SetVertexShader / SetPixelShader
-void Func_82e800(int shader) {
+void _rwD3D9SetVertexShader(void* shader) {
     if (gVertexShaderCache == shader) return;
-    gVertexShaderCache = -1;
-    if (gDevice && gDevice->SetVertexShader((IDirect3DVertexShader9*)(intptr_t)shader) >= 0) gVertexShaderCache = shader;
+    gVertexShaderCache = (void*)-1;
+    if (gDevice && gDevice->SetVertexShader((IDirect3DVertexShader9*)shader) >= 0) gVertexShaderCache = shader;
 }
-void Func_82e840(int shader) {
+void _rwD3D9SetPixelShader(void* shader) {
     if (gPixelShaderCache == shader) return;
-    gPixelShaderCache = -1;
-    if (gDevice && gDevice->SetPixelShader((IDirect3DPixelShader9*)(intptr_t)shader) >= 0) gPixelShaderCache = shader;
+    gPixelShaderCache = (void*)-1;
+    if (gDevice && gDevice->SetPixelShader((IDirect3DPixelShader9*)shader) >= 0) gPixelShaderCache = shader;
 }
 
 // 0x82e880: cached SetStreamSource
@@ -456,7 +457,7 @@ static void SetStream(int i, void* vb, unsigned offset, unsigned stride) {
 // 0x82e8e0: the two streams of a resource entry header, 16 bytes each {vb, offset, stride, ...}; with
 // useOffsets 0 the offset is 0. A stream without a buffer is unset once.
 struct StreamDesc { void* vb; unsigned offset, stride, pad; };
-void Func_82e8e0(void* streams, int useOffsets) {
+void _rwD3D9SetStreams(const RxD3D9VertexStream* streams, RwBool useOffsets) {
     StreamDesc* s = (StreamDesc*)streams;
     for (int i = 0; i < 2; i++) {
         if (s[i].vb) {
@@ -469,33 +470,31 @@ void Func_82e8e0(void* streams, int useOffsets) {
 }
 
 // 0x82ea10: cached SetIndices
-void Func_82ea10(void* indices) {
+void _rwD3D9SetIndices(void* indices) {
     if (gIndicesCache == indices) return;
     gIndicesCache = indices;
     if (gDevice) gDevice->SetIndices((IDirect3DIndexBuffer9*)indices);
 }
 
 // 0x82eb70 / 0x82ebb0: flush the state caches (0x830a50: the port sends states at once), then draw
-int Func_82eb70(int type, int baseVertex, int minIndex, int numVertices, int startIndex, int primCount) {
-    if (!gDevice) return 0;
-    return gDevice->DrawIndexedPrimitive(type, baseVertex, minIndex, numVertices, startIndex, primCount);
+void _rwD3D9DrawIndexedPrimitive(RwUInt32 type, RwInt32 baseVertex, RwUInt32 minIndex, RwUInt32 numVertices, RwUInt32 startIndex, RwUInt32 primCount) {
+    if (gDevice) gDevice->DrawIndexedPrimitive(type, baseVertex, minIndex, numVertices, startIndex, primCount);
 }
-int Func_82ebb0(int type, int startVertex, int primCount) {
-    if (!gDevice) return 0;
-    return gDevice->DrawPrimitive(type, startVertex, primCount);
+void _rwD3D9DrawPrimitive(RwUInt32 type, RwUInt32 startVertex, RwUInt32 primCount) {
+    if (gDevice) gDevice->DrawPrimitive(type, startVertex, primCount);
 }
 
 // 0x82ebe0: cached SetTransform (a null matrix is the identity); remembers whether the world is the identity
-void Func_82ebe0(int state, void* matrix) {
-    if (state < 0 || state >= 260) return;
+RwBool RwD3D9SetTransform(RwUInt32 state, const void* matrix) {
+    if (state >= 260) return 0;
     const D3DMATRIX* m = matrix ? (const D3DMATRIX*)matrix : &kIdentity;
     D3DMATRIX*& c = gTransforms[state];
-    if (c && memcmp(c, m, sizeof *m) == 0) return;
+    if (c && memcmp(c, m, sizeof *m) == 0) return 1;
     if (!c) c = new D3DMATRIX;
     *c = *m;
     HRESULT hr = gDevice ? gDevice->SetTransform(state, m) : 0;
     if (state == D3DTS_WORLD) gWorldIsIdentity = matrix ? 0 : 1;
-    (void)hr;
+    return hr >= 0;
 }
 
 // 0x82ed70: RwD3D9SetTransformWorld. An RwMatrix (rows right, up, at, pos with the flags in the right row's w) as
@@ -503,36 +502,40 @@ void Func_82ebe0(int state, void* matrix) {
 int Func_82ed70(const void* matrix) {
     const float* m = (const float*)matrix;
     if (!m || (((const uint32_t*)m)[3] & 0x20000)) {
-        Func_82ebe0(D3DTS_WORLD, nullptr);
+        RwD3D9SetTransform(D3DTS_WORLD, nullptr);
         return 1;
     }
     D3DMATRIX d = {{{m[0], m[1], m[2], 0}, {m[4], m[5], m[6], 0}, {m[8], m[9], m[10], 0}, {m[12], m[13], m[14], 1}}};
-    Func_82ebe0(D3DTS_WORLD, &d);
+    RwD3D9SetTransform(D3DTS_WORLD, &d);
     return 1;
 }
 
 // 0x82eeb0: cached SetLight; the array grows to index + 1, new slots disabled. 0x82f100 compares two lights:
 // the port compares the bytes (a difference it would ignore only costs a SetLight).
-void Func_82eeb0(int index, void* light) {
-    if (index < 0) return;
-    if ((size_t)index < gLights.size() && memcmp(&gLights[index].light, light, sizeof(D3DLIGHT9)) == 0) return;
+RwBool RwD3D9SetLight(RwInt32 index, const void* light) {
+    if (index < 0) return 0;
+    if ((size_t)index < gLights.size() && memcmp(&gLights[index].light, light, sizeof(D3DLIGHT9)) == 0) return 1;
     if ((size_t)index >= gLights.size()) gLights.resize(index + 1, LightSlot{});
     memcpy(&gLights[index].light, light, sizeof(D3DLIGHT9));
     if (gDevice) gDevice->SetLight(index, (const D3DLIGHT9*)light);
+    return 1;
 }
 
 // 0x82f0b0: cached LightEnable, only for lights set before
-void Func_82f0b0(int index, int enable) {
-    if (index < 0 || (size_t)index >= gLights.size() || gLights[index].enabled == enable) return;
+RwBool RwD3D9EnableLight(RwInt32 index, RwBool enable) {
+    if (index < 0 || (size_t)index >= gLights.size()) return 0;
+    if (gLights[index].enabled == enable) return 1;
     gLights[index].enabled = enable;
     if (gDevice) gDevice->LightEnable(index, enable);
+    return 1;
 }
 
 // 0x82f280 / 0x82f460: vertex declarations shared by element list (0xd237a0: {decl, count, elements}). A hit
 // adds a reference; the last Release leaves the entry, which a later request fills again.
 struct DeclEntry { IDirect3DVertexDeclaration9* decl; std::vector<D3DVERTEXELEMENT9> elems; };
 static std::vector<DeclEntry> gDecls;
-int Func_82f280_5f(D3DVERTEXELEMENT9* elems, void* outDecl) {
+RwBool RwD3D9CreateVertexDeclaration(const void* elements, void** outDecl) {
+    const D3DVERTEXELEMENT9* elems = (const D3DVERTEXELEMENT9*)elements;
     IDirect3DVertexDeclaration9** out = (IDirect3DVertexDeclaration9**)outDecl;
     size_t n = 0;
     while (elems[n].Stream != 0xff) n++;
@@ -552,7 +555,7 @@ int Func_82f280_5f(D3DVERTEXELEMENT9* elems, void* outDecl) {
     gDecls.push_back({*out, std::vector<D3DVERTEXELEMENT9>(elems, elems + n)});
     return *out != nullptr;
 }
-void Func_82f460_4d3(void* p) {
+void RwD3D9DeleteVertexDeclaration(void* p) {
     for (DeclEntry& e : gDecls) {
         if (e.decl != p) continue;
         if (e.decl->Release() == 0) e.decl = nullptr;
@@ -571,7 +574,7 @@ static StrideEntry* FindStride(int stride) {
         if (e.stride == stride) return &e;
     return nullptr;
 }
-int Func_829d40_5f(int stride, int size, IDirect3DVertexBuffer9** outVb, unsigned* outOffset) {
+RwBool RwD3D9CreateVertexBuffer(RwUInt32 stride, RwUInt32 size, void** outVb, RwUInt32* outOffset) {
     StrideEntry* e = FindStride(stride);
     if (!e) {
         gStrides.push_front(StrideEntry{stride, {}, {}});
@@ -589,14 +592,14 @@ int Func_829d40_5f(int stride, int size, IDirect3DVertexBuffer9** outVb, unsigne
         e->free.push_front(FreeRange{0, len, vb});
         it = e->free.begin();
     }
-    *outVb = it->vb;
+    *outVb = (void*)it->vb;
     *outOffset = it->offset;
     it->offset += size;
     it->size -= size;
     if (it->size == 0) e->free.erase(it);
     return 1;
 }
-void Func_829ee0_4d3(int stride, int size, void* vb, unsigned offset) {
+void RwD3D9DestroyVertexBuffer(RwUInt32 stride, RwUInt32 size, void* vb, RwUInt32 offset) {
     StrideEntry* e = FindStride(stride);
     if (!e) return;
     auto adjacent = [&](const FreeRange& r, unsigned off, unsigned len) {
@@ -652,7 +655,7 @@ int Func_82a240(unsigned size, IDirect3DVertexBuffer9** out) {
         gDynamicVBs = reuse;
     }
     // system memory without hardware T&L (0xd283dc: DevCaps)
-    D3DPOOL pool = (Func_82f570()->DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ? D3DPOOL_DEFAULT : D3DPOOL_SYSTEMMEM;
+    D3DPOOL pool = (((const D3DCAPS9*)RwD3D9GetCaps())->DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ? D3DPOOL_DEFAULT : D3DPOOL_SYSTEMMEM;
     if (!gDevice || gDevice->CreateVertexBuffer(size, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, pool, out, nullptr) != D3D_OK)
         return 0;
     reuse->size = size;
@@ -661,7 +664,7 @@ int Func_82a240(unsigned size, IDirect3DVertexBuffer9** out) {
     reuse->vb = *out;
     return 1;
 }
-void Func_82a320_4d3(void* vb) {
+void RwD3D9DynamicVertexBufferDestroy(void* vb) {
     for (DynamicVB* e = gDynamicVBs; e; e = e->next) {
         if (e->vb == vb) {
             e->inUse = 0;
@@ -672,26 +675,27 @@ void Func_82a320_4d3(void* vb) {
 }
 
 // 0x830b20 / 0x830b70: RW's D3D render-state cache (the device keeps it, see the top of the file)
-void SetRenderState(int state, unsigned value) { RS(state, value); }
-void GetRenderState_830b70(int state, int* value) {
+void RwD3D9SetRenderState(RwUInt32 state, RwUInt32 value) { RS(state, value); }
+void RwD3D9GetRenderState(RwUInt32 state, void* value) {
     DWORD v = 0;
     if (gDevice) gDevice->GetRenderState(state, &v);
-    *value = (int)v;
+    *(DWORD*)value = v;
 }
 
 // 0x830b90: RW's texture-stage-state cache
-void Func_830b90(int stage, int type, int value) {
+void RwD3D9SetTextureStageState(RwUInt32 stage, RwUInt32 type, RwUInt32 value) {
     if (gDevice) gDevice->SetTextureStageState(stage, type, value);
 }
 
 // 0x830c80: cached SetMaterial; it also invalidates 0x830d20's cache
 static D3DMATERIAL9 gMaterialCache;  // 0xd24638
 static int gSurfFlagsCache;          // 0xd26134
-void Func_830c80(void* material) {
-    if (memcmp(&gMaterialCache, material, sizeof gMaterialCache) == 0) return;
+RwBool RwD3D9SetMaterial(const void* material) {
+    if (memcmp(&gMaterialCache, material, sizeof gMaterialCache) == 0) return 1;
     memcpy(&gMaterialCache, material, sizeof gMaterialCache);
     gSurfFlagsCache = 0;
     if (gDevice) gDevice->SetMaterial(&gMaterialCache);
+    return 1;
 }
 
 // 0x830d20: the D3D material and lighting states for an RW material: surface properties {ambient, specular,
@@ -700,7 +704,7 @@ void Func_830c80(void* material) {
 static float gSurfAmbient = -1, gSurfDiffuse = -1, gAmbCache[3] = {-1, -1, -1};  // 0xd26140, 0xd2613c, 0xd26118
 static unsigned gSurfColor;                                                       // 0xd26138
 static D3DMATERIAL9 gMaterial;                                                    // 0x959e78
-int Func_830d20(void* surfaceProps, void* colour, int flags) {
+RwBool RwD3D9SetSurfaceProperties(const RwSurfaceProperties* surfaceProps, const RwRGBA* colour, RwUInt32 flags) {
     const float* sp = (const float*)surfaceProps;
     const unsigned char* c = (const unsigned char*)colour;
     unsigned col;
@@ -800,15 +804,15 @@ void* RwD3D9GetStoredTexture_8326a0(unsigned stage) { return stage < 8 ? gStage[
 
 // 0x8326c0: a texture's addressing and filter on a stage's samplers, then its raster. The anisotropy plugin
 // (0xd26128) is not registered on the port.
-void Func_8326c0(RwTexture* tex, int stage) {
-    if (stage < 0 || stage >= 8) return;
+RwBool RwD3D9SetTexture(RwTexture* tex, RwUInt32 stage) {
+    if (stage >= 8) return 0;
     if (!tex) {
         if (stage == 0) SetTextureAlpha(0);
         if (gStage[stage].raster) {
             gStage[stage].raster = nullptr;
             if (gDevice) gDevice->SetTexture(stage, nullptr);
         }
-        return;
+        return 1;
     }
     rw::Texture* t = tex;
     int u = t->getAddressU(), v = t->getAddressV(), f = t->getFilter();
@@ -816,6 +820,7 @@ void Func_8326c0(RwTexture* tex, int stage) {
     if (gStage[stage].addressV != v) { gStage[stage].addressV = v; SS(stage, D3DSAMP_ADDRESSV, v); }
     if (gStage[stage].filter != f) SetFilter(stage, f);
     RwD3D9SetTexture_832520(t->raster, stage);
+    return 1;
 }
 
 // 0x830350: RW's Im2D primitive (rwD3D9Im2DRenderPrimitive): copies the RwIm2DVertex (28 bytes) into a dynamic
@@ -870,23 +875,23 @@ void DrawPrimitiveUP_830350(int type, void* verts, int count) {
             {0xff, 0, D3DDECLTYPE_UNUSED, 0, 0, 0}};
         gDevice->CreateVertexDeclaration(elems, &gIm2DDecl);
     }
-    Func_82e7c0(gIm2DDecl);
-    Func_82e800(0);
-    Func_82e840(0);
+    _rwD3D9SetVertexDeclaration(gIm2DDecl);
+    _rwD3D9SetVertexShader(0);
+    _rwD3D9SetPixelShader(0);
     RS(D3DRS_CLIPPING, 0);
     RS(D3DRS_LIGHTING, 0);
     if (!RwD3D9GetStoredTexture_8326a0(0)) {
-        Func_830b90(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-        Func_830b90(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-        Func_830b90(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
-        Func_830b90(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
     } else {
-        Func_830b90(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-        Func_830b90(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-        Func_830b90(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-        Func_830b90(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-        Func_830b90(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-        Func_830b90(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
     }
     SetStream(0, gIm2DVB, 0, 28);
     gDevice->DrawPrimitive(kPrim[type], gIm2DBase, prims);
@@ -894,11 +899,13 @@ void DrawPrimitiveUP_830350(int type, void* verts, int count) {
 }
 
 // 0x82f870: RwRasterDestroy (removes the raster's plugin data, then frees it)
-void RasterDestroy(void* r) { ((rw::Raster*)r)->destroy(); }
-void RasterDestroy(CRaster* r) { ((rw::Raster*)(void*)r)->destroy(); }
+RwBool RwRasterDestroy(RwRaster* r) {
+    ((rw::Raster*)(void*)r)->destroy();
+    return 1;
+}
 
 // 0x82f900: RwRasterRegisterPlugin (0x83ccd0 with the raster plugin registry 0x959e58)
-int Func_82f900(int size, unsigned id, void* (*ctor)(void*, int, int), void* (*dtor)(void*, int, int), void* copy) {
+RwInt32 RwRasterRegisterPlugin(RwInt32 size, RwUInt32 id, RwPluginObjectConstructor ctor, RwPluginObjectDestructor dtor, RwPluginObjectCopy copy) {
     return rw::Raster::registerPlugin(size, id, (rw::Constructor)ctor, (rw::Destructor)dtor,
                                       (rw::CopyConstructor)copy);
 }
@@ -906,10 +913,10 @@ int Func_82f900(int size, unsigned id, void* (*ctor)(void*, int, int), void* (*d
 // 0x822b80: RwCameraShowRaster(camera, device, flags): calls 0x82f9f0 (RwRasterShowRaster) with the camera's
 // frame buffer (+0x60), the window and the flags, returns the camera or NULL. Declared in platform/unit_778f60.cpp.
 // The scene BeginScene_82cb50 began ends here (RW's driver ends it before it presents).
-int Func_822b80(void* cam, HWND wnd, int vsync) {
+RwCamera* RwCameraShowRaster(RwCamera* cam, void* wnd, RwUInt32 vsync) {
     (void)wnd;  // librw presents to the window it was opened on
     if (gInScene && gDevice) gDevice->EndScene();
     gInScene = 0;
     ((rw::Camera*)cam)->showRaster(vsync ? rw::Raster::FLIPWAITVSYNCH : 0);  // rwRASTERFLIPWAITVSYNC = 1 = librw's
-    return cam != nullptr;
+    return cam;
 }
