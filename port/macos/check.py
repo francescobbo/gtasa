@@ -36,7 +36,8 @@ def flags():
     return ["clang++", "--target=arm64-apple-macos13", "-std=gnu++17", "-fms-extensions", "-fms-compatibility", "-fms-compatibility-version=19.40",
             "-fgnuc-version=4.2.1", "-U_MSC_VER", "-U_MSC_FULL_VER", "-U_MSC_BUILD",
             "-fdeclspec", "-Wno-everything", "-Wno-c++11-narrowing", "-Wno-address-of-temporary", "-ferror-limit=0", "-include", os.path.join(HERE, "compat", "msvc.h"),
-            "-I", os.path.join(HERE, "compat"), "-I", os.path.join(ROOT, "include"), *src_dirs(), "-fsyntax-only"]
+            "-DRW_NULL", "-I", os.path.join(HERE, "compat"), "-I", os.path.join(ROOT, "include"), *src_dirs(),
+            "-I", os.path.join(ROOT, "third_party", "librw"), "-fsyntax-only"]
 
 
 def sources():

@@ -48,7 +48,7 @@ returned temporary (8). It also defines `_MSC_VER`, which the macOS SDK must not
 | 1 | Every `src/` unit compiles for arm64 | **done**: 416/416, `libgta_game.a` |
 | 2 | 64-bit correctness | casts done (wave 1); raw-offset field accesses: `tools/fieldify.py` (below); 403 `operator new(0x..)`, 222 `long` |
 | 3 | Link: one definition per symbol | 15,573 undefined: ~9.2k data/C names, ~6.4k C++ functions (many are per-unit aliases of one address) |
-| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | not started |
+| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | step 1 (librw builds) and step 2 (RW object types are librw objects, `rw/`) done; next: the C API shim |
 | 5 | Platform layer: SDL3 window/input, OpenAL or SDL audio, file paths, threads | kernel32/registry/COM/QuickTime/WinSock done (`platform/`); window, input, D3D, sound stop with `PORT_UNIMPLEMENTED` |
 | 6 | First frame, then Metal (SDL3 GPU) | not started |
 
@@ -89,6 +89,23 @@ call site: `src/` keeps calling `CreateFileA`, the port answers.
 
 Answers that differ from a Windows box are the ones a Windows box without the component gives (no QuickTime, no
 DirectShow filter, no CD drive), so the game's own fallbacks run.
+
+### RenderWare types (`rw/`)
+
+The RW objects `src/` reads fields of (`RpAtomic`, `RwFrame`, `RpGeometry`, `RpMaterial`, `RwTexture`, `RwRaster`,
+`RwCamera`, `RpLight`, `RpClump`, `RpHAnimHierarchy`, `RtAnimInterpolator`, `RtAnimAnimation`, `RwImage`,
+`RwTexDictionary`, `RwStream`) are, under `GTA_PORT`, structs derived from the librw class with no data of their own.
+Their headers in `include/` swap in `rw/port_<header>.h` (`#ifdef GTA_PORT`): a rebase conflict there means main
+changed the struct, and the port header needs the same field.
+
+- Field names stay the game's: `__declspec(property)` members over librw's fields (`RWP_FIELD`, `RWP_ARRAY` in
+  `rw/rwport_base.h`); get, put, `|=`, `&p->field` and `p->field.x = ...` all work.
+- Fields librw does not have live in port plugins: `PortAtomicExt` (interpolator flags at +0x4c, `field_12`),
+  `PortMaterialExt` (the +0x8 pipeline slot the game's pipelines use as data). The shim registers them.
+- Value types the game declares itself (`RwMatrix`, `RwV2d`, `RwRGBA`, `RwLLLink`, `RpMesh`, `RpMorphTarget`,
+  `RpTriangle`, `RtQuat`, ...) keep their structs; `static_assert`s check librw's layout (`rw/layout_check.cpp`).
+- Checked on real data: `wheels.DFF` and `vehicle.txd` loaded by librw, read through the game's types, match field
+  for field.
 
 ### Phase 3 notes
 
