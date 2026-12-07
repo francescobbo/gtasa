@@ -48,7 +48,7 @@ returned temporary (8). It also defines `_MSC_VER`, which the macOS SDK must not
 | 1 | Every `src/` unit compiles for arm64 | **done**: 416/416, `libgta_game.a` |
 | 2 | 64-bit correctness | casts done (wave 1); raw-offset field accesses: `tools/fieldify.py` (below); 403 `operator new(0x..)`, 222 `long` |
 | 3 | Link: one definition per symbol | 15,573 undefined: ~9.2k data/C names, ~6.4k C++ functions (many are per-unit aliases of one address) |
-| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a, 4.1 done (the game's RW API draws textured models in a GL3 window). Now 4.2: D3D9 on GL (see "Rendering") |
+| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a, 4.1, 4.2a done (the game's RW API draws textured models in a GL3 window; a D3D9 device on GL draws beside librw). Now 4.2b: RW's D3D9 driver functions on the device (see "Rendering") |
 | 5 | Platform layer: SDL3 window/input, OpenAL or SDL audio, file paths, threads | kernel32/registry/COM/QuickTime/WinSock done (`platform/`); window, input, D3D, sound stop with `PORT_UNIMPLEMENTED` |
 | 6 | First frame, then Metal (SDL3 GPU) | not started |
 
@@ -135,6 +135,24 @@ Shaders: none to translate. `src/` creates no D3D9 shaders; its pipelines are fi
 blobs in the exe are six ps_1_1 of RW's MatFX plugin (`0x8d10d8`–`0x8d1300`, created at `0x84a800` when the caps
 report ps >= 1.1), and MatFX atomics render through librw on the port. A shader the port does need is decompiled
 by hand and rewritten in GLSL (no bytecode translator).
+
+Status of layer 1 (`d3d/`, GL3 builds only; step 4.2a):
+- The full `IDirect3DDevice9` vtable (the compat `d3d9.h` has all 17 SDK interfaces in slot order). RW's
+  `RwEngineStart` creates the device into `gDevice` (`0xd23768`); `RwCameraBeginUpdate` sets its view,
+  projection and viewport, as RW's D3D9 driver does.
+- Resources: vertex/index buffers, vertex declarations and FVFs, 2D/cube textures (A8R8G8B8, X8R8G8B8, 565,
+  1555, 4444, A8, L8, A8L8, P8/A8P8 through palettes, DXT1–5), render-target textures, render-target and
+  depth-stencil surfaces, system-memory surfaces; `UpdateSurface`/`UpdateTexture`/`StretchRect`/`ColorFill`/
+  `GetRenderTargetData`. A librw raster can be a stage's texture (`Device::SetRasterTexture`).
+- Fixed function (`d3d/ffshader.cpp`, the SDK documentation's formulas): transforms, pre-transformed vertices
+  with D3D's pixel centres, 8 lights (directional/point/spot, material sources), texture coordinate generation
+  and transforms, 4 texture stages with every blend op but bump mapping, alpha test, vertex/table/specular fog.
+- Not emulated, logged once when used: vertex blending, user clip planes, two-sided stencil, gamma ramps,
+  volume textures. Shaders, state blocks, patches stop with `GTA_PORT_TODO`. The caps report no shaders.
+- GL state: the device sets what it needs before each draw, then gives librw back its VAO and frame buffer and
+  calls `gl3::invalidateGlState()` (a local librw change, `third_party/librw/GTA.md`).
+- Tested by `gta_rw_test` on GL3: 14 pixel checks (lighting, culling, depth against librw's wheels, point
+  sampling, a render target and its orientation, `GetRenderTargetData`).
 
 ### Phase 3 notes
 
