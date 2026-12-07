@@ -489,6 +489,9 @@ def scan(entry):
         tu = ci.Index.create().parse(src, args=args)
     except Exception as e:  # noqa: BLE001
         return [("ERROR", entry["arguments"][-1], 0, 0, str(e)[:80])]
+    # clang returns a partial tree for a unit with errors: whatever it dropped is not linted, silently
+    # (unit_439140.cpp hid 6 findings this way until 2026-12-07). A unit with an error is a failure.
+    clang_errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     pre = ROOT + "/"
 
     _src = {}
@@ -750,7 +753,11 @@ def scan(entry):
                                                                                K.DESTRUCTOR) else ret))
 
     walk(tu.cursor)
-    return sorted(out)
+    found = sorted(out)
+    if clang_errors:
+        found.append(("ERROR", entry["arguments"][-1], 0, 0,
+                      f"{len(clang_errors)} clang error(s), first: {clang_errors[0].spelling[:80]}"))
+    return found
 
 
 def main():
@@ -897,7 +904,7 @@ def main():
         print(f"{r:<18}{counts[r]:>6} finding(s)  (baseline {b}){note}")
     if errs:
         print(f"{len(errs)} unit(s) failed to parse: {[e[1] for e in errs][:5]}")
-    sys.exit(1 if bad and not only else 0)
+    sys.exit(1 if (bad or errs) and not only else 0)
 
 
 if __name__ == "__main__":
