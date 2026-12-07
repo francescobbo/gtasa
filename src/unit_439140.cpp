@@ -23,6 +23,9 @@
 #include "DataGlobalsC.h"
 #include "Pools.h"
 #include "KeyboardState.h"
+#include "ColModel.h"
+#include "BaseModelInfo.h"
+#include <math.h>
 unsigned char g_9e0c81; // 0x9e0c81
 unsigned char g_9e0c86; // 0x9e0c86
 unsigned char g_9e0c87; // 0x9e0c87
@@ -69,6 +72,29 @@ void Func_425020(CHeli* p0);                                                    
 void Draft_42b4a0(CHeli* veh);                                                         // 0x42b4a0
 void Func_431280(CVehicle* param_1);                                                         // 0x431280
 void Draft_4362e0(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
+void Draft_4358d0(char* veh, int a2, float tx, float ty, float vx, float vy,
+                  float* steer, float* gas, float* brake, char* handbrake);               // 0x4358d0
+void Draft_42a420(CVehicle* veh_, float tx, float ty, float vx, float vy,
+                  float* steer, float* gas, float* brake, char* handbrake);               // 0x42a420
+void Draft_42a680(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake); // 0x42a680
+void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42a8e0
+void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x42ac00
+void Draft_4359f0(CVehicle* veh, CPhysical* target, float offX, float offY,
+                  float* steer, float* gas, float* brake, char* handbrake);               // 0x4359f0
+class CBmx;
+void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake);        // 0x437e00
+void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);    // 0x434f80
+void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3);         // 0x423fc0
+CVector* FindPlayerSpeed(int player);                                                          // 0x560d60
+CPhysical* Func_560df0_41e(int player);                                                        // 0x560df0
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                       // 0x5b3320
+
+// position of an entity: its matrix's position when it has one (+0x30), else its placement (+4)
+static inline float* PosOf_439140(CPlaceable* e) {
+    return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
+}
+// the bounding box of an entity's model (+0xc max x, +0x10 max y)
+static inline CColModel* ColOf_439140(CEntity* e) { return gModelInfos[e->m_modelIndex]->m_pColModel; }
 void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
 
 // Complete the steering dispatch as the respective mission modes are reconstructed.
@@ -151,81 +177,233 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0x3a: Func_425020((CHeli*)bytes); return;
         case 0x3e: Draft_42b4a0((CHeli*)bytes); return;
         case 0x3f: Func_431280(bytes); return;
-        default: {
-            static const unsigned labels[] = {
-                0x4399e4,
-                0x439a2c,
-                0x439a2c,
-                0x43916d,
-                0x439a2c,
-                0x43985c,
-                0x439926,
-                0x439f51,
-                0x439a2c,
-                0x439b24,
-                0x439a08,
-                0x439a08,
-                0x439a2c,
-                0x439b24,
-                0x439aac,
-                0x439a2c,
-                0x439497,
-                0x439a2c,
-                0x4398cd,
-                0x43998c,
-                0x439a8c,
-                0x439ae4,
-                0x439a9c,
-                0x439d88,
-                0x439b24,
-                0x439b5c,
-                0x439bab,
-                0x439f51,
-                0x439f51,
-                0x439c74,
-                0x439cd7,
-                0x439bcb,
-                0x439c13,
-                0x439a4c,
-                0x439a6c,
-                0x439d38,
-                0x439d48,
-                0x439d58,
-                0x439d98,
-                0x439da8,
-                0x439db8,
-                0x439da8,
-                0x439dc8,
-                0x439a2c,
-                0x439656,
-                0x439dd8,
-                0x439df8,
-                0x439e18,
-                0x439e18,
-                0x439dd8,
-                0x439df8,
-                0x439e28,
-                0x439a2c,
-                0x4394e2,
-                0x439a2c,
-                0x439497,
-                0x439d88,
-                0x439d68,
-                0x439d78,
-                0x439d38,
-                0x439e38,
-                0x439a2c,
-                0x439f38,
-                0x439f48,
-                0x439b04,
-                0x439a2c,
-                0x439a2c,
-                0x439a2c,
-                0x439a2c,
-            };
-            if (mission < sizeof(labels) / sizeof(labels[0]))
-                gta_missing_at(labels[mission], "vehicle steering for this mission mode");
+        case 3: { // follow the player's vehicle: drive beside it, slow down / speed up with it
+            CVector tgt;
+            FindPlayerCoors_560ce0(&tgt, -1);
+            if (FindPlayerVehicle(-1, false)) {
+                CVehicle* pv = FindPlayerVehicle(-1, false);
+                float dot = DotProduct(pv->m_matrix->up, bytes->m_matrix->up);
+                if (!(bytes->m_randomSeed & 1) || dot <= 0.5f) {
+                    int r = (bytes->m_randomSeed & 0xff) - 0x80;
+                    CVehicle* v1 = FindPlayerVehicle(-1, false);
+                    tgt.x = (float)(v1->m_matrix->right.x * 0.00625 * (float)r + tgt.x);
+                    CVehicle* v2 = FindPlayerVehicle(-1, false);
+                    tgt.y = (float)(v2->m_matrix->right.y * 0.00625 * (float)r + tgt.y);
+                } else {
+                    float maxP = ColOf_439140(FindPlayerVehicle(-1, false))->m_vecMax.x;
+                    float maxV = ColOf_439140(bytes)->m_vecMax.x;
+                    float d;
+                    if (!(bytes->m_randomSeed & 2)) {
+                        d = (float)((maxV + maxP) - 0.2);
+                        CVehicle* v1 = FindPlayerVehicle(-1, false);
+                        tgt.x = tgt.x - v1->m_matrix->right.x * d;
+                        CVehicle* v2 = FindPlayerVehicle(-1, false);
+                        tgt.y = tgt.y - v2->m_matrix->right.y * d;
+                    } else {
+                        d = (float)((maxV + maxP) - 0.2);
+                        CVehicle* v1 = FindPlayerVehicle(-1, false);
+                        tgt.x = d * v1->m_matrix->right.x + tgt.x;
+                        CVehicle* v2 = FindPlayerVehicle(-1, false);
+                        tgt.y = v2->m_matrix->right.y * d + tgt.y;
+                    }
+                    CVehicle* pv3 = FindPlayerVehicle(-1, false);
+                    CVector rel;
+                    rel.x = pv3->m_moveSpeed[0] - bytes->m_moveSpeed[0];
+                    rel.y = pv3->m_moveSpeed[1] - bytes->m_moveSpeed[1];
+                    rel.z = pv3->m_moveSpeed[2] - bytes->m_moveSpeed[2];
+                    float nearDist = (float)(rel.Magnitude() * 12.0 + 2.0);
+                    float* p = PosOf_439140(bytes);
+                    float dist = (float)sqrt((p[0] - tgt.x) * (p[0] - tgt.x) + (p[1] - tgt.y) * (p[1] - tgt.y));
+                    if (dist < nearDist && bytes->m_autoPilot.m_nTempAction == 0) {
+                        bytes->m_autoPilot.m_nTempAction = 8 - ((bytes->m_randomSeed & 2) != 0);
+                        bytes->m_autoPilot.m_nTempActionTime = gTimeMs + 250;
+                    }
+                }
+                if (dot < 0.0f) {
+                    CVector* spd = FindPlayerSpeed(-1);
+                    float f = (float)(-dot * 0.02);
+                    tgt.x = f * spd->x + tgt.x;
+                    tgt.y = FindPlayerSpeed(-1)->y * f + tgt.y;
+                }
+                if (bytes->m_vehicleFlagBytes[0] & 1) {
+                    if (((CVector*)FindPlayerVehicle(-1, false)->m_moveSpeed)->Magnitude2D() > 0.4) {
+                        CPed* passenger = FindPlayerVehicle(-1, false)->PickRandomPassenger();
+                        if (passenger)
+                            passenger->Say(0x26, 0, 1.0f, 0, 0, 0);
+                    }
+                }
+            }
+            SteerTowardDestination(bytes, (CEntity*)FindPlayerVehicle(-1, false), tgt.x, tgt.y, steer, gas, brake, handbrake);
+            return;
         }
+        case 5: {
+            CVector* speed1 = FindPlayerSpeed(-1);
+            CVector c1;
+            CVector* pos1 = FindPlayerCoors_560ce0(&c1, -1);
+            float vy = FindPlayerSpeed(-1)->y;
+            CVector c2;
+            float ty = FindPlayerCoors_560ce0(&c2, -1)->y;
+            Draft_4358d0((char*)bytes, (int)(intptr_t)Func_560df0_41e(-1), pos1->x, ty, speed1->x, vy,
+                         steer, gas, brake, handbrake);
+            return;
+        }
+        case 6: {
+            CVector* speed1 = FindPlayerSpeed(-1);
+            CVector c1;
+            CVector* pos1 = FindPlayerCoors_560ce0(&c1, -1);
+            float vy = FindPlayerSpeed(-1)->y;
+            CVector c2;
+            float ty = FindPlayerCoors_560ce0(&c2, -1)->y;
+            Draft_42a420(bytes, pos1->x, ty, speed1->x, vy, steer, gas, brake, handbrake);
+            return;
+        }
+        case 0xe:
+            Draft_42a680(bytes, bytes->m_autoPilot.m_vecDestinationCoors.x, bytes->m_autoPilot.m_vecDestinationCoors.y,
+                         steer, gas, brake);
+            *handbrake = 0;
+            return;
+        case 0x12: {
+            CEntity* target = bytes->m_autoPilot.m_TargetEntity;
+            float* pos = PosOf_439140(target);
+            CPhysical* phys = (CPhysical*)target;
+            Draft_4358d0((char*)bytes, (int)(intptr_t)target, pos[0], pos[1], phys->m_moveSpeed[0], phys->m_moveSpeed[1],
+                         steer, gas, brake, handbrake);
+            return;
+        }
+        case 0x13: {
+            CEntity* target = bytes->m_autoPilot.m_TargetEntity;
+            float* pos = PosOf_439140(target);
+            CPhysical* phys = (CPhysical*)target;
+            Draft_42a420(bytes, pos[0], pos[1], phys->m_moveSpeed[0], phys->m_moveSpeed[1], steer, gas, brake, handbrake);
+            return;
+        }
+        case 0x15: Draft_42a8e0(bytes, steer, gas, brake, handbrake); return;
+        case 0x1a: Func_423fc0(bytes, (unsigned*)steer, gas, brake, handbrake); return;
+        case 0x1d: { // beside the target entity (-x side)
+            CEntity* target = bytes->m_autoPilot.m_TargetEntity;
+            Draft_4359f0(bytes, (CPhysical*)target,
+                         -(float)(ColOf_439140(target)->m_vecMax.x + ColOf_439140(bytes)->m_vecMax.x + 2.0), 0.0f,
+                         steer, gas, brake, handbrake);
+            return;
+        }
+        case 0x1e: { // (+x side)
+            CEntity* target = bytes->m_autoPilot.m_TargetEntity;
+            Draft_4359f0(bytes, (CPhysical*)target,
+                         (float)(ColOf_439140(target)->m_vecMax.x + ColOf_439140(bytes)->m_vecMax.x + 2.0), 0.0f,
+                         steer, gas, brake, handbrake);
+            return;
+        }
+        case 0x1f: { // behind the target (-y)
+            CEntity* target = bytes->m_autoPilot.m_TargetEntity;
+            Draft_4359f0(bytes, (CPhysical*)target, 0.0f,
+                         -(float)(ColOf_439140(target)->m_vecMax.y + ColOf_439140(bytes)->m_vecMax.y + 7.0),
+                         steer, gas, brake, handbrake);
+            return;
+        }
+        case 0x20: { // in front of the target (+y)
+            CEntity* target = bytes->m_autoPilot.m_TargetEntity;
+            Draft_4359f0(bytes, (CPhysical*)target, 0.0f,
+                         (float)(ColOf_439140(target)->m_vecMax.y + ColOf_439140(bytes)->m_vecMax.y + 7.0),
+                         steer, gas, brake, handbrake);
+            return;
+        }
+        case 0x21: Draft_437e00((CBmx*)bytes, steer, gas, brake, handbrake); return;
+        case 0x22: Draft_434f80(bytes, steer, gas, brake, handbrake); return;
+        case 0x2c: { // meet the player: stop within 10, else aim for the end of the player's car nearer to us
+            float* vp = PosOf_439140(bytes);
+            CVector c0;
+            CVector* pp = FindPlayerCoors_560ce0(&c0, -1);
+            CVector diff;
+            diff.x = pp->x - vp[0];
+            diff.y = pp->y - vp[1];
+            diff.z = pp->z - vp[2];
+            if (diff.Magnitude() < 10.0f) {
+                *steer = 0.0f;
+                *gas = 0.0f;
+                *brake = 1.0f;
+                *handbrake = 0;
+                return;
+            }
+            CVector tgt;
+            FindPlayerCoors_560ce0(&tgt, -1);
+            if (FindPlayerVehicle(-1, false)) {
+                CVector c1;
+                float dx = PosOf_439140(bytes)[0] - FindPlayerCoors_560ce0(&c1, -1)->x;
+                CMatrix* m1 = FindPlayerVehicle(-1, false)->m_matrix;
+                CMatrix* m2 = FindPlayerVehicle(-1, false)->m_matrix;
+                if (dx * m1->up.x + dx * m2->up.y > 0.0) { // sic: both terms use the x difference
+                    CVector front = {4.0f, 0.0f, 0.0f};
+                    CVector a;
+                    MultiplyMatrixWithVector(&a, FindPlayerVehicle(-1, false)->m_matrix, &front);
+                    CVector back = {-4.0f, 0.0f, 0.0f};
+                    CVector b;
+                    MultiplyMatrixWithVector(&b, FindPlayerVehicle(-1, false)->m_matrix, &back);
+                    float* p = PosOf_439140(bytes);
+                    CVector d1 = {p[0] - a.x, p[1] - a.y, p[2] - a.z};
+                    p = PosOf_439140(bytes);
+                    CVector d2 = {p[0] - b.x, p[1] - b.y, p[2] - b.z};
+                    float l1 = d1.Magnitude();
+                    float l2 = d2.Magnitude();
+                    tgt = (l1 < l2) ? a : b;
+                }
+            }
+            SteerTowardDestination(bytes, (CEntity*)FindPlayerVehicle(-1, false), tgt.x, tgt.y, steer, gas, brake, handbrake);
+            return;
+        }
+        case 0x35: { // go to the target, then match its speed once close
+            CEntity* target = bytes->m_autoPilot.m_TargetEntity;
+            float* tp = PosOf_439140(target);
+            SteerTowardDestination(bytes, target, tp[0], tp[1], steer, gas, brake, handbrake);
+            target = bytes->m_autoPilot.m_TargetEntity;
+            tp = PosOf_439140(target);
+            float* vp = PosOf_439140(bytes);
+            CVector d = {vp[0] - tp[0], vp[1] - tp[1], vp[2] - tp[2]};
+            float dist = d.Magnitude();
+            double follow = (double)bytes->m_autoPilot.m_ucCarFollowDist;
+            if (dist < follow + 10.0) {
+                float targetSpeed = (float)(((CVector*)((CPhysical*)target)->m_moveSpeed)->Magnitude2D() * 60.0);
+                float ownSpeed = (float)(((CVector*)bytes->m_moveSpeed)->Magnitude2D() * 60.0);
+                float gap = (float)(dist - follow);
+                float f = (float)((gap >= 0.0f ? gap + gap : gap * 5.0) + targetSpeed);
+                f = f - ownSpeed;
+                if (f < 0.0f) {
+                    *gas = 0.0f;
+                    float q = (float)(-f / 10.0);
+                    *brake = 1.0f < q ? 1.0f : q;
+                } else {
+                    float q = (float)(f / 20.0);
+                    *gas = 1.0f < q ? 1.0f : q;
+                    *brake = 0.0f;
+                }
+            }
+            return;
+        }
+        case 0x3c: { // keep alongside the target's flank (a perpendicular offset of 10, side by the random seed)
+            CEntity* target = bytes->m_autoPilot.m_TargetEntity;
+            if (!target)
+                return;
+            float* tp0 = PosOf_439140(target);
+            CVector tp = {tp0[0], tp0[1], tp0[2]};
+            float* vp = PosOf_439140(bytes);
+            CVector dir;
+            dir.x = tp.y - vp[1];
+            dir.y = vp[0] - tp.x;
+            dir.z = 0.0f;
+            dir.Normalise();
+            dir.x = (float)(dir.x * 10.0);
+            dir.y = (float)(dir.y * 10.0);
+            dir.z = (float)(dir.z * 10.0);
+            if (bytes->m_randomSeed & 1) {
+                dir.x = -dir.x;
+                dir.y = -dir.y;
+                dir.z = -dir.z;
+            }
+            SteerTowardDestination(bytes, 0, tp.x + dir.x, tp.y + dir.y, steer, gas, brake, handbrake);
+            return;
+        }
+        case 0x40: Draft_42ac00(bytes, steer, gas, brake, handbrake); return;
+        default:
+            return;
     }
 }
 

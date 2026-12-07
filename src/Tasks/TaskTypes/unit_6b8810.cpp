@@ -1,4 +1,5 @@
 #include <new>
+#include <stdlib.h>
 #include <float.h>
 #include "Common.h"
 #include "RdataConsts.h"
@@ -22,6 +23,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Timer.h"
+#include "InterestingEvents.h"
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "tasks/TaskComplexSeekEntity.h"
@@ -899,6 +901,333 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed* a1, int a2, CEvent* ev) {
     return ret;
 }
 
+// Drafts for 0x6badf0 (CreateFirstSubTask) and 0x6bb6b0 (CreateNextSubTask), transcribed from the asm: the
+// subtask types 1000 / 0x2bd / 0x2bc / 0x2c0 / 0x2c5 / 0x2d4 / 0x3fe / 0x516 are compared by GetTaskType().
+// Not matched: the original allocates (0x38 / 0x50 / 0x60 / 0x2c / 0x34) in each branch separately.
+extern char g_bffc44; // 0x00bffc44 (flag)
+
+static inline bool SubIs_6badf0(CTask* sub, int type) { return sub && sub->GetTaskType() == type; }
+static inline CTask* KillOnFoot_6badf0(CPed* crim, CPed* ped) {
+    CTask* t = new CTaskComplexKillPedOnFoot(crim, -1, 0, 0, 0, 1);
+    ped->SetCurrentWeapon(0x16);
+    return t;
+}
+// squared 2D distance between two entities' positions
+static float DistSqr_6badf0(CPlaceable* a, CPlaceable* b) {
+    float* pa = PosOf_6b8810(a);
+    float* pb = PosOf_6b8810(b);
+    float d[3] = {pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]};
+    return MagnitudeSqr(d, 0);
+}
+// the criminal as seen from the car chase: drive to it (0x37) or to its vehicle (0x35 / 0x12), speed + 10
+static CTask* Chase_6badf0(CPed* ped, CPed* crim) {
+    CVehicle* cv = crim->m_pVehicle;
+    if (!(crim->m_nPedFlags & 0x100) || !cv)
+        return new CTaskComplexCarDriveMission(ped->m_pVehicle, (CEntity*)crim, 0x37, 2, 20.0f);
+    int mission = ped->m_pVehicle->m_nVehicleType == 9 ? 0x35 : 0x12;
+    return new CTaskComplexCarDriveMission(ped->m_pVehicle, (CEntity*)cv, mission, 2,
+                                           (float)((double)cv->m_autoPilot.m_nCruiseSpeed + 10.0));
+}
+// a CTaskComplexKillCriminal's event "the cop's partner / the criminal hates ped"
+static void Hate_6badf0(CPed* receiver, CPed* about, short time) {
+    CEventAcquaintancePedHate ev(about);
+    ev.field_e = time;
+    receiver->m_intelligence->GetEventGroup()->Add(&ev, false);
+}
+
+// 0x6badf0
+// `ped` = the cop (becomes field_10). Returns the first subtask, or 0 when the cop does not take the job.
+CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
+    CPed* crim = m_Criminal;
+    if (!crim || crim->IsPlayer())
+        return 0;
+    {
+        CPlayerPedData* pp = FindPlayerPed(-1)->m_playerData;
+        CWanted* w = pp ? pp->m_pWanted : 0;
+        if (w->m_WantedLevel != 0)
+            return 0;
+    }
+    if (g_bffc44 == 0)
+        return 0;
+    if (ped->m_pedType != 6)
+        return 0;
+    if (CVehicle* cv = crim->m_pVehicle) {
+        if (cv->m_driver && cv->m_driver->IsPlayer())
+            return 0;
+        for (int i = 0; i < cv->m_nMaxPassengers; i++)
+            if (cv->m_passengers[i] && cv->m_passengers[i]->IsPlayer())
+                return 0;
+    }
+    field_10 = (CCopPed*)ped;
+    ped->RegisterReference((CEntity**)&field_10);
+    if (m_Randomize && !(crim->field_478 & 0x800)) {
+        if (!(crim->m_nPedFlags & 0x100) || !crim->m_pVehicle || !(crim->m_pVehicle->m_vehicleLowerFlagBytes[2] & 8))
+            return 0;
+        if (RandomRange(0, 3) != 0)
+            return 0;
+    }
+    field_10->AddCriminalToKill(crim);
+    if (crim->m_nPedFlags & 0x100)
+        crim->m_intelligence->SetPedDecisionMakerType(6);
+
+    CTask* result;
+    CCopPed* cop = field_10;
+    if ((cop->m_nPedFlags & 0x100) && cop->m_pVehicle) {
+        CPed* driver = cop->m_pVehicle->m_driver;
+        if (driver == ped) {
+            cop->field_7c0 = 1;
+            cop = field_10;
+            if (!cop->field_7a8) {
+                CVehicle* v = cop->m_pVehicle;
+                for (int i = 0; i < v->m_nMaxPassengers; i++) {
+                    CPed* p = v->m_passengers[i];
+                    if (p && p->m_pedType == 6) {
+                        cop->SetPartner((CCopPed*)p);
+                        break;
+                    }
+                }
+            }
+            if (field_10->field_7a8)
+                Hate_6badf0(field_10->field_7a8, m_Criminal, 0x451);
+        } else {
+            if (driver && driver->m_pedType == 6) {
+                cop->SetPartner((CCopPed*)driver);
+                field_10->m_pVehicle->m_driver->field_7c0 = 1;
+            }
+            CPed* partner = field_10->field_7a8;
+            if (!partner) {
+                field_10->field_7c0 = 1;
+                if (SubIs_6badf0(m_pSubTask, 0x2c0))
+                    result = m_pSubTask;
+                else
+                    result = new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
+                if (result)
+                    goto LAB_006bb488;
+            } else if (partner->field_7c0 != 0) {
+                CTask* t = partner->m_intelligence->Func_61d280(0x451);
+                if (!t || ((CTaskComplexKillCriminal*)t)->m_Criminal != m_Criminal) {
+                    Hate_6badf0(field_10->field_7a8, m_Criminal, 0x451);
+                    return 0;
+                }
+                field_10->field_7c0 = 0;
+                field_10->m_nPedFlags |= 0x20000000;
+            }
+        }
+        // the cop rides: the cop's car goes for the criminal
+        crim = m_Criminal;
+        if ((crim->m_nPedFlags & 0x100) && crim->m_pVehicle) {
+            if (field_10->field_7c0 != 0) {
+                if (SubIs_6badf0(m_pSubTask, 0x2d4)) {
+                    result = m_pSubTask;
+                } else if (!ped->m_pVehicle) {
+                    result = 0;
+                } else {
+                    result = Chase_6badf0(ped, crim);
+                }
+            } else if (SubIs_6badf0(m_pSubTask, 0x2c5)) {
+                result = m_pSubTask;
+            } else {
+                result = new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
+            }
+        } else if (SubIs_6badf0(m_pSubTask, 1000)) {
+            result = m_pSubTask;
+        } else {
+            result = KillOnFoot_6badf0(crim, ped);
+        }
+    } else {
+        CPed* partner = cop->field_7a8;
+        if (!partner || !(0.0f < partner->m_fHealth))
+            cop->field_7c0 = 1;
+        if (SubIs_6badf0(m_pSubTask, 1000))
+            result = m_pSubTask;
+        else
+            result = KillOnFoot_6badf0(m_Criminal, ped);
+    }
+LAB_006bb488:
+    if (ped->m_pVehicle && field_10->field_7c0 != 0) {
+        pad_1b[0] = ped->m_pVehicle->m_autoPilot.m_nCarDrivingStyle;
+        pad_1b[1] = ped->m_pVehicle->m_autoPilot.m_nCarMission;
+        pad_1b[2] = ped->m_pVehicle->m_autoPilot.m_nCruiseSpeed;
+        field_1e = 1;
+    }
+    {
+        CPed* c = m_Criminal;
+        CVehicle* cv = c->m_pVehicle;
+        if (!cv) {
+            if (rand() & 1) {
+                c->GiveWeapon(0x16, 1000, 1);
+                c->SetCurrentWeapon(0x16);
+                Hate_6badf0(c, ped, 0x3e8);
+            }
+        } else if (cv->m_vehicleLowerFlagBytes[2] & 8) {
+            if (cv->m_nNumPassengers == 0) {
+                if (rand() & 1) {
+                    c->GiveWeapon(0x16, 1000, 1);
+                    c->SetCurrentWeapon(0x16);
+                }
+            } else {
+                c->GiveWeapon(0x16, 1000, 1);
+                c->SetCurrentWeapon(0x16);
+                for (int i = 0; i < m_Criminal->m_pVehicle->m_nMaxPassengers; i++) {
+                    CPed* p = m_Criminal->m_pVehicle->m_passengers[i];
+                    if (p) {
+                        p->GiveWeapon(0x16, 1000, 1);
+                        p->SetCurrentWeapon(0x16);
+                        field_10->AddCriminalToKill(p);
+                    }
+                }
+            }
+        }
+    }
+    ped->field_790 = 0.3f;
+    ped->m_nTimeTillWeNeedThisPed = gTimeMs + 300000;
+    ped->field_470 |= 0x40;
+    if (ped->m_pVehicle) {
+        ped->m_pVehicle->m_nExtendedRemovalRange = 0xff;
+        ped->m_pVehicle->m_vehicleLowerFlagBytes[0] |= 0x40;
+    }
+    if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
+        ped->m_pVehicle->m_vehicleLowerFlagBytes[1] |= 0x80;
+    g_c97e88.Add(0x19, ped);
+    return result;
+}
+
+// 0x6bb6b0
+// The next subtask after the one that ended (its type decides): drive / enter a car, go on foot, give up.
+CTask* CTaskComplexKillCriminal::CreateNextSubTask(CPed* ped) {
+    CPed* partner = field_10->field_7a8;
+    int prev = m_pSubTask->GetTaskType(); // sic: no null test
+    CPed* crim;
+    if (prev > 0x2c0) {
+        if (prev != 1000) {
+            if (prev != 0x3fe)
+                return 0;
+            if (field_10->field_7c0 == 0) {
+                if (SubIs_6badf0(m_pSubTask, 0x2c5))
+                    return m_pSubTask;
+                return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
+            }
+            if (SubIs_6badf0(m_pSubTask, 0x2d4))
+                return m_pSubTask;
+            if (!ped->m_pVehicle)
+                return 0;
+            return Chase_6badf0(ped, m_Criminal);
+        }
+        // prev == 1000: the on-foot attack ended
+        CPed* cand = m_Criminal;
+        if (!cand || cand->m_fHealth <= 0.0f)
+            cand = (CPed*)(intptr_t)Func_6b9570(ped, 1);
+        if (cand && Func_6b96c0(cand)) {
+            CTask* t = KillOnFoot_6badf0(m_Criminal, ped);
+            return t; // field_19 stays
+        }
+        CTask* result;
+        if (field_1a == 0 && ped->m_pVehicle) {
+            CCopPed* cop = field_10;
+            if (cop->field_7c0 != 0) {
+                if (SubIs_6badf0(m_pSubTask, 0x2bd))
+                    result = m_pSubTask;
+                else
+                    result = new CTaskComplexEnterCarAsDriver(ped->m_pVehicle);
+            } else if (partner && 0.0f < partner->m_fHealth) {
+                if (SubIs_6badf0(m_pSubTask, 0x2bc))
+                    result = m_pSubTask;
+                else
+                    result = new CTaskComplexEnterCarAsPassenger(ped->m_pVehicle, 0, false);
+            } else {
+                cop->field_7c0 = 1;
+                field_10->SetPartner(0);
+                if (SubIs_6badf0(m_pSubTask, 0x2bd))
+                    result = m_pSubTask;
+                else
+                    result = new CTaskComplexEnterCarAsDriver(ped->m_pVehicle);
+            }
+        } else if (SubIs_6badf0(m_pSubTask, 0x516)) {
+            result = m_pSubTask;
+        } else {
+            if (m_Criminal)
+                m_Criminal->SetPedDefaultDecisionMaker();
+            result = 0;
+        }
+        field_19 = 1;
+        return result;
+    }
+    if (prev == 0x2c0) {
+        crim = m_Criminal;
+        if (ped->m_pVehicle && field_1a == 0 &&
+            (field_19 != 0 || !crim || crim->m_fHealth <= 0.0f ||
+             ((crim->m_nPedFlags & 0x100) && crim->m_pVehicle) || 625.0f < DistSqr_6badf0(ped, crim))) {
+            if (SubIs_6badf0(m_pSubTask, 0x2bd))
+                return m_pSubTask;
+            return new CTaskComplexEnterCarAsDriver(ped->m_pVehicle);
+        }
+        if (SubIs_6badf0(m_pSubTask, 1000))
+            return m_pSubTask;
+        return KillOnFoot_6badf0(m_Criminal, ped);
+    }
+    if (prev == 700 || prev == 0x2bd) {
+        if (prev == 700 ? (ped->m_nPedFlags & 0x100) != 0 : false) {
+            if (SubIs_6badf0(m_pSubTask, 0x2c5))
+                return m_pSubTask;
+            return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
+        }
+        if (!(ped->m_nPedFlags & 0x100)) {
+            // the cop is on foot
+            field_1a = 1;
+            crim = m_Criminal;
+            if (field_19 != 0 || !crim || crim->m_fHealth <= 0.0f) {
+                if (SubIs_6badf0(m_pSubTask, 0x516))
+                    return m_pSubTask;
+                if (m_Criminal)
+                    m_Criminal->SetPedDefaultDecisionMaker();
+                return 0;
+            }
+            if (SubIs_6badf0(m_pSubTask, 1000))
+                return m_pSubTask;
+            return KillOnFoot_6badf0(m_Criminal, ped);
+        }
+        // prev == 0x2bd and the cop is in a vehicle
+        bool partnerOut = !partner || partner->m_fHealth <= 0.0f || (partner->m_nPedFlags & 0x100) != 0;
+        crim = m_Criminal;
+        if (field_19 == 0 && crim && 0.0f < crim->m_fHealth) {
+            if (!(crim->m_nPedFlags & 0x100) || !crim->m_pVehicle) {
+                if (!ped->m_pVehicle || DistSqr_6badf0(ped->m_pVehicle, crim) <= 625.0f) {
+                    if (SubIs_6badf0(m_pSubTask, 1000))
+                        return m_pSubTask;
+                    return KillOnFoot_6badf0(m_Criminal, ped);
+                }
+            }
+            if (!partnerOut) {
+                if (SubIs_6badf0(m_pSubTask, 0x2c5))
+                    return m_pSubTask;
+                return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
+            }
+            if (SubIs_6badf0(m_pSubTask, 0x2d4))
+                return m_pSubTask;
+            if (!ped->m_pVehicle)
+                return 0;
+            return Chase_6badf0(ped, m_Criminal);
+        }
+        CPed* cand = (CPed*)(intptr_t)Func_6b9570(ped, 1);
+        if (!cand || !Func_6b96c0(cand)) {
+            if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
+                ped->m_pVehicle->m_vehicleLowerFlagBytes[1] &= 0x7f;
+            if (!partnerOut) {
+                if (SubIs_6badf0(m_pSubTask, 0x2c5))
+                    return m_pSubTask;
+                return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
+            }
+            if (SubIs_6badf0(m_pSubTask, 0x516))
+                return m_pSubTask;
+            if (m_Criminal)
+                m_Criminal->SetPedDefaultDecisionMaker();
+            return 0;
+        }
+        return KillOnFoot_6badf0(m_Criminal, ped);
+    }
+    return 0;
+}
+
 // Draft for 0x6bc1c0 (4561 bytes): transcribed from the decompiler output with its jumps kept as goto labels.
 // `this` = the task (ecx), ped = the ped it works on (Ghidra types it float). Returns a subtask or the owner.
 // Not matched: the float stack slots Ghidra reuses for ped pointers are split into separate locals, and the
@@ -906,7 +1235,6 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed* a1, int a2, CEvent* ev) {
 float MagnitudeSqr(float* v);                                   // 0x406f30 (2D length of v, ecx = v)
 void SetCurrentWeapon(int a);                                       // 0x602660
 extern float gTimeStep;                                                // 0x00c0fd50 (frame time)
-extern char g_bffc44;                                       // 0x00bffc44 (flag)
 
 // distance between two entities' positions (to - from), 3D or 2D
 static float Dist3_6bc1c0(CPlaceable* from, CPed* to) {

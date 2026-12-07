@@ -62,7 +62,8 @@ CRT_MANUAL = {0x8573b4: "_fread", 0x8534bd: "??3@YAXPAX@Z", 0x8533b5: "??_V@YAXP
               0x8545b0: "__CIasin", 0x854480: "__CIsin", 0x854350: "__CIcos", 0x855090: "__CIlog10", 0x852ef2: "??_U@YAPAXI@Z", 0x854db0: "__CIacos", 0x854b20: "__CIpow", 0x857060: "__CItan",
               0x856580: "_memmove", 0x858119: "_atof", 0x85b33b: "__vsnprintf", 0x85bb54: "_strtod",
               0x854f73: "_atol", 0x854fa2: "_atoi", 0x85b6f8: "__CIsinh", 0x85b702: "__CIcosh",
-              0x85b709: "__CItanh", 0x85b71a: "__CIfmod", 0x85be70: "_strlen"}
+              0x85b709: "__CItanh", 0x85b71a: "__CIfmod", 0x85be70: "_strlen",
+              0x8547ea: "__CIatan2"}  # mov edx,0x8d7b90 (descriptor "atan2"); jmp the shared _CI dispatcher
 
 # Run milestones (test only): the first call of each function logs its label (runtime.c, int3 patch).
 MARKS = {0x56b890: "FIRST_FRAME",  # first in-game world render (0x54ecc0, fade not full)

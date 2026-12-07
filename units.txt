@@ -14,7 +14,7 @@
 00422467 004224e0      1  wip   unit_422467.cpp  (1 annotated) objmap: 0x422340-0x4224e0 is one object (may belong to Tasks/TaskTypes/unit_422340.cpp); trace: 0 hit, not ours
 004224e0 00427520     48  wip   CarCtrl.cpp  kept-car registration, road collision availability, and steering speed and footprint checks
 00427520 00439140     72  wip   unit_427520.cpp  car generation, path steering, nearby road-link search, and obstacle avoidance, including traffic collision prediction and the vehicle autopilot mission scan at 0x42e090
-00439140 0043c620     29  wip   unit_439140.cpp  (9 annotated) vehicle AI inputs (0x43a050), mission steering dispatch (0x439140, partial, including destination steering), and cheat input; additional vehicle AI helpers match
+00439140 0043c620     29  wip   unit_439140.cpp  (9 annotated) vehicle AI inputs (0x43a050), mission steering dispatch (0x439140: every mission mode written, unmatched ~21%), and cheat input; additional vehicle AI helpers match
 0043c620 0043f700     31  wip   unit_43c620.cpp  (25 annotated) scripted pedestrian conversations and related vehicle placement logic; additional scripted conversation helper matches; conversation node cleanup and record lookup match
 0043f700 00440b90     27  wip   Darkel.cpp  (18 annotated) start: low objmap boundary; trace: 2 hit, not ours; additional world-logic helpers match
 00440b90 004437ab     65  class CEventLeaderEntryExit  CEventLeaderEntryExit,CTaskSimple,CTaskSimpleUninterruptable; additional task helpers match; entry/exit pool and flag helpers match
@@ -412,7 +412,7 @@
 006b260a 006b5690      7  ?     unit_6b260a
 006b5690 006b876a     17  wip   Tasks/TaskTypes/TaskSimpleSwim.cpp  (1 annotated) CTaskSimpleSwim
 006b876a 006b8810      2  ?     unit_6b876a
-006b8810 006bd391     46  wip   Tasks/TaskTypes/unit_6b8810.cpp  (6 annotated) CTaskComplexArrestPed,CTaskComplexCopInCar,CTaskComplexKillCriminal,CTaskComplexPolicePursuit,CTaskSimpleArrestPed
+006b8810 006bd391     46  wip   Tasks/TaskTypes/unit_6b8810.cpp  (6 annotated; 0x6badf0, 0x6bb6b0 drafts: compile, unmatched ~16%) CTaskComplexArrestPed,CTaskComplexCopInCar,CTaskComplexKillCriminal,CTaskComplexPolicePursuit,CTaskSimpleArrestPed
 006bd391 006bed10     11  wip   unit_6bd391.cpp  CTaskComplexPolicePursuit slots 9-10 (??_G 0x6be920 annotated in Tasks/TaskTypes/unit_6b8810.cpp)
 006bed10 006c2d2b     94  wip   Tasks/TaskTypes/unit_6bed10.cpp  (8 annotated) CTaskComplexFacial,CTaskComplexGoPickUpEntity,CTaskSimpleAffectSecondaryBehaviour,CTaskSimpleDuck,CTaskSimpleDuckWhileShotsWhizzing,CTaskSimpleFacial,CTaskSimpleHoldEntity,CTaskSimplePickUpEntity,CTaskSimplePutDownEntity,CTaskSimpleShakeFist
 006c2d2b 006c30d0      6  ?     unit_6c2d2b

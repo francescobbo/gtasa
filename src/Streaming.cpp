@@ -967,12 +967,14 @@ static void DeleteRwObjects_409(Node* n) {
 void DeleteAllRwObjects_409450() {
     for (int y = 0; y < 120; y++)
         for (int x = 0; x < 120; x++) {
-            int cy = y < 0 ? 0 : y > 0x76 ? 0x77
-                                          : y;
-            int cx = x < 0 ? 0 : x > 0x76 ? 0x77
-                                          : x;
+            int cy = y > 0 ? y : 0;
+            if (cy >= 0x77)
+                cy = 0x77;
+            int cx = x > 0 ? x : 0;
+            if (cx >= 0x77)
+                cx = 0x77;
             DeleteRwObjects_409(gSectors[cy + cx * 120].buildings.head);
-            DeleteRwObjects_409(gRepeatSectors[(x & 0xf) * 0x10 + (y & 0xf)].lists[0].first);
+            DeleteRwObjects_409(gRepeatSectors[(x & 0xf) * 0x10 + (y & 0xf)].lists[2].first);
             DeleteRwObjects_409(gSectors[cy + cx * 120].dummies.first);
         }
 }
