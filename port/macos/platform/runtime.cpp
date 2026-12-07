@@ -98,13 +98,14 @@ int _mkdir(const char* path) { return mkdir(port::Path(path).c_str(), 0755); }
 // the x86 `rep movsb` intrinsic
 void __movsb(unsigned char* dst, const unsigned char* src, size_t n) { memmove(dst, src, n); }
 
+}  // extern "C"
+
 // The game's names for CRT entry points (src/ declares them by address)
 void* CrtArrayNew::operator new[](size_t size) { return ::operator new(size); }  // 0x8535ae: ??2 (operator new)
 void* operator_new_8535ae(unsigned size) { return ::operator new(size); }        // 0x8535ae, by its plain name
 void CrtFree(void* p) { free(p); }                                               // 0x8534bd: free
 void* CrtMemcpy_854880(void* dst, const void* src, unsigned int n) { return memcpy(dst, src, n); }  // 0x854880: memcpy
 
-}  // extern "C"
 
 // ---- command line ----
 static std::string gCommandLine = "gta_sa.exe";
