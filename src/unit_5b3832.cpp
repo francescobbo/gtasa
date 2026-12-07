@@ -623,13 +623,13 @@ void CBreakObject::Func_5b4850() {
                 }
                 iVar1 = (intptr_t)piece->tris;
                 if (iVar1 != 0) {
-                    (gta_missing_at(0x5b48a5, "unwritten call in bulk reconstruction"));
+                    ::operator delete((void*)piece->tris);
                 }
                 iVar2 = iVar2 + 1;
                 piece++;
             } while (iVar2 < this->numPieces);
         }
-        (gta_missing_at(0x5b48a5, "unwritten call in bulk reconstruction"));
+        ::operator delete((void*)this->pieces);
     }
     this->active = 0;
     return;
@@ -706,8 +706,7 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     if (fVar1 < (float)0.05000000074505806) {
         piece->stopped = 1;
         if (brightAlpha == '\0') goto LAB_005b4a9c;
-        DraftCall_00853e0c();
-        iVar3 = (gta_missing_at(0x5b4c46, "unwritten call in bulk reconstruction"), (int)0);
+        iVar3 = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05) * -32.0); // rand() in [0, 2) * -32
         piece->life = 0x20 - iVar3;
     }
     if (brightAlpha != '\0') {
@@ -733,24 +732,12 @@ LAB_005b4a9c:
         iVar3 = iVar3 + -1;
     } while (iVar3 != 0);
     if (field_2 != '\0') {
-        RwV3dLength((const RwV3d *)((float*)(&param_2->speed.x)));
-        local_44 = param_2->pos.x;
-        local_3c = param_2->pos.z;
-        local_38 = 0.0;
-        local_40 = param_2->pos.y;
-        local_34 = 0.0;
-        local_30 = 0x3f800000;
-        local_2c = 0.0;
-        local_28 = 0.0;
-        local_24 = 0;
-        uVar12 = 0x3f800000;
-        uVar10 = 1;
-        uVar7 = 0;
-        uVar8 = 0;
-        uVar9 = 0;
-        uVar11 = 0.4f;
-        uVar5 = (gta_missing_at(0x5b4c46, "unwritten call in bulk reconstruction"), (int)0);
-        (gta_missing_at(0x5b4c63, "unwritten call in bulk reconstruction"));
+        // a spark burst at the piece: count by its speed, straight up, no extra movement
+        float speedLen = RwV3dLength((const RwV3d *)((float*)(&param_2->speed.x)));
+        CVector position = {param_2->pos.x, param_2->pos.y, param_2->pos.z};
+        CVector up = {0.0f, 0.0f, 1.0f};
+        CVector movement = {0.0f, 0.0f, 0.0f};
+        gFx.AddSparks(&position, &up, 2.0f, (int)(speedLen * 100.0), movement, 1, 0.4f, 1.0f);
     }
     return;
 }
@@ -812,13 +799,13 @@ void CBreakManager::Func_5b55e0() {
                             piece->material = 0;
                         }
                         if (piece->tris != 0) {
-                            (gta_missing_at(0x5b5641, "unwritten call in bulk reconstruction"));
+                            ::operator delete((void*)piece->tris);
                         }
                         iVar2 = iVar2 + 1;
                         piece++;
                     } while (iVar2 < group->numPieces);
                 }
-                (gta_missing_at(0x5b5641, "unwritten call in bulk reconstruction"));
+                ::operator delete((void*)group->pieces);
             }
             group->active = 0;
         }

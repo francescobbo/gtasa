@@ -1800,6 +1800,8 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector*
 float g_94a6c0 = 0.1f; // 0x94a6c0
 float g_94a6bc = 0.1f; // 0x94a6bc
 float g_94a6c8 = 0.02f; // 0x94a6c8
+float g_94a6c4 = 0.98f; // 0x94a6c4
+float g_94a6b8 = 0.95f; // 0x94a6b8
 float g_94a784[13] = {0.7f, 0.9f, 0.7f, 0.95f, 1.0f, 0.95f, 0.6f, 0.7f, 0.6f, 3.5f, 0.0003125f, 0.02f, 27.777779f}; // 0x94a784
 float g_94a6f4[18] = {0.75f, 0.9f, 0.75f, 0.95f, 1.0f, 0.95f, 0.4f, 0.7f, 0.4f, 0.9f, 0.3f, 0.9f, 1.0f, 0.5f, 1.0f, 0.95f, 0.4f, 0.95f}; // 0x94a6f4
 float g_94a760[9] = {0.65f, 0.85f, 0.65f, 0.85f, 1.1f, 0.85f, 0.65f, 0.95f, 0.65f}; // 0x94a760
@@ -1864,7 +1866,7 @@ void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVecto
         this->field_14 -= gTimeStep * kk * this->field_8;
         this->field_18 -= t;
         this->field_1c -= s8;
-        f = (float)__CIpow();
+        f = (float)pow((double)((mode == 2) ? g_94a6c4 : g_94a6b8), (double)gTimeStep); // the drag base by mode
     } else {
         float t1 = this->field_8 * s8;
         float t2 = this->field_c * s8 * gTimeStep;
@@ -1872,9 +1874,8 @@ void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVecto
         this->field_14 -= gTimeStep * t1;
         this->field_18 -= t2;
         this->field_1c -= s8;
-        f = (float)__CIpow();
+        f = (float)pow((double)s9, (double)gTimeStep);
     }
-    (void)s9;
 
     this->field_14 = f * this->field_14;
     this->field_18 = this->field_18 * f;

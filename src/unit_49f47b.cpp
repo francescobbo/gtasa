@@ -1929,14 +1929,17 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     float buf[10];
     new (buf) CFxPrtMult(k1, k2, k3, 0.5f, 1.0f, 0.0f, 0.0f);
 
-    // The vehicle-type speed multiplier the original computes here is never read (the decomp drops it).
-    int n = _ftol2_sse();
-    if (n < 1) n = 1;
-    double spread = (double)((scale + (float)0.800000011920929) - (float)0.20000000298023224);
     CVector step;
     step.x = gTimeStep * vehicle->m_moveSpeed[0];
     step.y = gTimeStep * vehicle->m_moveSpeed[1];
     step.z = gTimeStep * vehicle->m_moveSpeed[2];
+    // the particle count: the length of this frame's step times a multiplier by vehicle kind (2.0 for kinds 2, 9, 10; else 1.5, 0x8a2000)
+    float mult = 1.5f;
+    if (vehicle->m_nVehicleSubType == 10 || vehicle->m_nVehicleSubType == 9 || vehicle->m_nVehicleSubType == 2)
+        mult = 2.0f;
+    int n = (int)((float)sqrt(step.x * step.x + step.y * step.y + step.z * step.z) * mult);
+    if (n < 1) n = 1;
+    double spread = (double)((scale + (float)0.800000011920929) - (float)0.20000000298023224);
     for (int i = 0; i < n; i++) {
         CVector dir;
         dir.x = absZ * vehicle->m_moveSpeed[0] * (float)-40.0 * ((float)DraftCall_00853e0c() / (float)32767.0);

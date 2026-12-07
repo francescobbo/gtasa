@@ -642,10 +642,14 @@ void Func_424610(CVehicle* obj) {
         if (local_c < (float)0.0) local_c = 0.0f;
         p1 = local_c * p1;
     }
-    if (iVar14 == 0) {
+    if (v->m_matrix == 0) {
         local10 = 0.0f;
     } else {
-        local10 = __CIatan2();
+        // the roll angle: atan2(right.z, +-sqrt(right.x^2 + right.y^2)), the sign of at.z
+        float rollLen = (float)sqrt(v->m_matrix->right.x * v->m_matrix->right.x + v->m_matrix->right.y * v->m_matrix->right.y);
+        if (v->m_matrix->at.z < 0.0f)
+            rollLen = (float)(rollLen * -1.0);
+        local10 = (float)atan2((double)v->m_matrix->right.z, (double)rollLen);
         fVar9 = -3.1415927410125732;
         fVar3 = 6.2831854820251465;
         fVar5 = 3.1415927410125732;

@@ -483,7 +483,9 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
                 float padXY[2] = {(float)padX, (float)padY};
                 float fVar11 = ((CVector2D*)padXY)->Magnitude();
                 float fVar3 = 0.0078125;
-                float fVar1 = __CIatan2();
+                float* pedPos = PosOf_6bed10(ped);
+                CTaskComplexGoToPointAndStandStill* goTo = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
+                float fVar1 = (float)atan2((double)-(goTo->m_vecTargetPoint.x - pedPos[0]), (double)(goTo->m_vecTargetPoint.y - pedPos[1])); // the heading to the go-to target
                 float angle = GetRadianAngleBetweenPoints_54cae0(0, 0, -(float)padX, (float)padY) - g_bfc598;
                 if (angle <= fVar1 + 3.1415927410125732) {
                     if (angle < fVar1 - 3.1415927410125732)
@@ -1352,7 +1354,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
     bool storeHeading = true;
     if (q->m_vecMax.x <= q->m_vecMax.y * (float)2.0) {
         if (q->m_vecMax.x * (float)2.0 < q->m_vecMax.y) {
-            fv8 = __CIatan2() - 1.5707963705062866;
+            fv8 = atan2((double)-d[0], (double)d[1]) - 1.5707963705062866; // the heading from the entity to the ped, turned a quarter (a long thin model)
         } else {
             ec = e->m_matrix;
             if (ec == 0) {
@@ -1367,7 +1369,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
             }
         }
     } else {
-        fv8 = __CIatan2();
+        fv8 = atan2((double)-d[0], (double)d[1]);
     }
     if (storeHeading) {
         ec = e->m_matrix;

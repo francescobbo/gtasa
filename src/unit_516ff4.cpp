@@ -290,6 +290,8 @@ unsigned char gDraft_DAT_00bfc479; // 0xbfc479
 unsigned char gDraft_DAT_00bfc486; // 0xbfc486
 char gDraft_DAT_00bfc487; // 0xbfc487
 float gDraft__DAT_00bfc4b4; // 0xbfc4b4
+float g_93f5a0 = 0.5f; // 0x93f5a0
+float g_93f5a4 = 0.8f; // 0x93f5a4
 int gDraft__DAT_00bfc4cc; // 0xbfc4cc
 int gDraft__DAT_00bfc4d0; // 0xbfc4d0
 int gDraft__DAT_00bfc4d4; // 0xbfc4d4
@@ -10082,7 +10084,7 @@ LAB_0051c752:
         if ((local_18 < 2.0f) && (local_18 = ABS(fVar1), local_18 < 2.0f)) {
             local_14 = (float)gDraft__DAT_0093f3dc;
         }
-        fVar12 = (double)__CIpow();
+        fVar12 = (double)(float)pow((double)local_14, (double)gTimeStep); // base picked above, exponent = the frame time
         local_18 = (float)fVar12;
         fTmp2 = fTmp2 * (1.0 - local_18) + local_18 * param_1->m_fBetaSpeed;
         this->m_fBetaSpeed = fTmp2;
@@ -14299,7 +14301,7 @@ extern CCamSettings gCamSettings_bfd238[]; // 0xbfd238 (the first record; 0x527d
     local_90 = (CCam*)(intptr_t)param_1;
     uVar6 = DraftCall_00853e0c();
     local_30 = (float)uVar6 * (float)0.000030517578125;
-    iVar7 = _ftol2_sse();
+    iVar7 = (int)((double)local_30 * -0.0); // sic: the multiplier in the exe (0x8adce0) is -0.0, so the random pick always lands on record 0
     CCamSettings* settings = &gCamSettings_bfd238[-iVar7]; // sic: the records are indexed downwards from 0xbfd238 (0x9c bytes each)
     pfVar10 = &settings->field_0;
     if ((this->m_pCamTargetEntity) == 0) {
@@ -18065,7 +18067,9 @@ LAB_0052e64a:
             local_10 = gTimeStep *
                        fVar1 * (float)0.04285714402794838 *
                        ABS(local_24) * g_93eb2c_530 * g_93eb2c_530 * local_24;
-            fVar17 = (double)__CIpow();
+            // the aim smoothing factor: 0.5 when the stick is nearly still, else 0.8 (globals 0x93f5a0 / 0x93f5a4)
+            fVar17 = (double)(float)pow((double)((fabs(local_28) < 2.0f && fabs(local_24) < 2.0f) ? g_93f5a0 : g_93f5a4),
+                                        (double)gTimeStep);
             fVar1 = (float)fVar17;
             local_1c = local_1c * (1.0 - fVar1) + param_1->m_fBetaSpeed * fVar1;
             param_1->m_fBetaSpeed = local_1c;
@@ -18247,6 +18251,7 @@ LAB_0052e64a:
         fVar17 = atan2(-local_58, local_54);
         local_10 = (float)fVar17 - (float)1.5707963705062866;
         v40.y = local_54 * local_54 + local_58 * local_58;
+        double xySumSq = (double)local_54 * local_54 + (double)local_58 * local_58; // the asm keeps the sum as a double too (0x52f8ba)
         v34.y = local_50;
         fVar17 = atan2(local_50, (float)sqrt(v40.y));
         fAimVal = (float)fVar17;
@@ -18271,8 +18276,8 @@ LAB_0052e64a:
                 fVar17 = (double)((CVector*)(&local_64))->Magnitude();
             }
             local_28 = (float)fVar17;
-            v34.z = local_50 * local_50 + v40.y;
-            fVar17 = (double)__CIsqrt();
+            v34.z = (float)((double)local_50 * local_50 + xySumSq);
+            fVar17 = (double)(float)sqrt(v34.z);
             local_28 = (float)fVar17 + local_28;
             v34.z = local_28;
             local_28 = local_28 / (float)fVar17;
@@ -18601,7 +18606,7 @@ LAB_005306ba:
     } else {
         local_18 = gDraft__DAT_0093ec70 * gTimeStep;
         local_14 = gDraft__DAT_0093ec74 * gTimeStep;
-        fVar11 = (double)__CIatan2();
+        fVar11 = (double)(float)atan2((double)-local_24, (double)fVar2); // the heading of the two players' summed speed
         local_10 = (float)fVar11 - (float)1.5707963705062866;
         if (local_10 - local_8 <= (float)3.1415927410125732) {
             if (local_10 - local_8 < (float)-3.1415927410125732) {

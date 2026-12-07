@@ -359,8 +359,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     }
     GetWeaponInfo_7771e0((int)(unsigned int)param_2->m_weapons[arg2->m_currentWeaponSlot].type, 1);
     int iVar4 = this->m_nComboSet - 4;
-    Func_63bfa0(param_2);
-    unsigned int uVar6 = _ftol2_sse();
+    unsigned int uVar6 = (int)Func_63bfa0(param_2); // the damage: the function returns it in st0
     (this->field_14) = 0xff;
     CVector* iVar7 = (arg2->m_matrix == 0) ? (CVector*)&param_2->m_placement : &arg2->m_matrix->pos;
     unsigned int uVar8 = Func_60d170(param_3, iVar7);

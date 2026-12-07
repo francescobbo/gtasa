@@ -4991,13 +4991,19 @@ void __fastcall DraftFunc_70ad60_70c8b0(CPhysical* param_1, int /*edx*/, tBoatHa
     float local_8;
 
     pfVar1 = &param_1->m_vecMoveSpeed;
-    local_8 = gTimeStep * (float)0.5;
-    fVar6 = (double)__CIpow();
-    local_93f584 = (float)fVar6;
-    fVar6 = (double)__CIpow();
-    local_10 = (float)fVar6;
-    fVar6 = (double)__CIpow();
-    local_c = (float)fVar6;
+    // the drag of the boat's movement resistance: base = resistance / |1 + (v.up^2 + 0.05) * k|, exponent = dt / 2
+    float drag = (float)((double)((CVehicle*)param_1)->m_pHandling->m_fSuspensionForceLevel * 0.001 * b * b * param_1->m_mass);
+    if (param_1->m_modelIndex == 0x1cc)
+        drag = (float)(drag * 30.0);
+    float dotUp = param_1->m_vecMoveSpeed.y * param_1->m_matrix->up.y + param_1->m_vecMoveSpeed.x * param_1->m_matrix->up.x +
+                  param_1->m_vecMoveSpeed.z * param_1->m_matrix->up.z;
+    float dragK = (float)(((double)dotUp * dotUp + 0.05) * drag);
+    double kPlus1 = (double)dragK + 1.0;
+    float invK = (float)(1.0 / (0.0 <= kPlus1 ? kPlus1 : -kPlus1));
+    local_8 = (float)(gTimeStep * 0.5);
+    local_93f584 = (float)pow((double)(float)(a->m_vecMoveRes.x * invK), (double)local_8);
+    local_10 = (float)pow((double)(float)(a->m_vecMoveRes.y * invK), (double)local_8);
+    local_c = (float)pow((double)(float)(a->m_vecMoveRes.z * invK), (double)local_8);
     pfVar5 = Multiply3x3_VM((CVector*)(&local_2c), (pfVar1), param_1->m_matrix);
     pfVar1->x = pfVar5->x;
     param_1->m_vecMoveSpeed.y = pfVar5->y;
@@ -6231,8 +6237,18 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             local_8 = local_5c + local_68;
             ((CPhysical*)((intptr_t)this))->ApplyTurnForce(MakeVector(local_28, local_24, local_20), MakeVector(local_10, local_c, local_8));
             pMat = param_1->m_matrix;
-            ((CVector*)&local_3c)->Magnitude();
-            fVar19 = (double)__CIasin();
+            { // the angle of attack: asin of (the at row . the velocity direction) / its length, clamped to [-1, 1]
+                float vecLen = ((CVector*)&local_3c)->Magnitude();
+                if (vecLen < 0.01f)
+                    vecLen = 0.01f;
+                float cosA = (float)(pMat->at.y * local_38 + local_3c * pMat->at.x + pMat->at.z * local_34);
+                cosA = cosA / vecLen;
+                if (cosA > 1.0)
+                    cosA = 1.0f;
+                if (cosA < -1.0)
+                    cosA = -1.0f;
+                fVar19 = (double)asin(cosA);
+            }
             iVar12 = param_1->m_nVehicleSubType;
             fVar16 = (float)-1.0;
             if ((iVar12 == 4) && (0.34906587f < (float)fVar19 * fVar16)) {
@@ -7526,7 +7542,7 @@ LAB_00716d69:
     }
     if (local_58 == 0) {
         if (this->m_nVehicleType == 0) {
-            fVar15 = (double)__CIsqrt();
+            fVar15 = (double)(float)sqrt(local_64 * local_64 + local_60 * local_60 + local_5c * local_5c); // the length of the buoyancy vector
             ((CAutomobile*)this)->m_fDoomHorizontalRotation = (float)fVar15; // m_nVehicleType == 0
         }
         *param_3 = local_68;

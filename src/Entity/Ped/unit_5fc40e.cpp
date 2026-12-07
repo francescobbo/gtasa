@@ -462,7 +462,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
 // Grid search (15 x 15 steps) around the ped for a free spot; the nearer candidate that passes the
 // line test wins, the other class is the fallback. Both candidates are written to the ped.
 void CPed::MoveToNearbyFreeSpot() {
-    float best1 = 999.0f, best2 = 999.0f;
+    int best1 = 999, best2 = 999; // ints in the original: fild + the converted squared distance
     CVector c1, c2;
     bool got1 = false, got2 = false;
     CEntity* lastProbe = (CEntity*)(intptr_t)0xf; // the original keeps the last second-probe result in edi (starts as 0xf)
@@ -482,12 +482,12 @@ void CPed::MoveToNearbyFreeSpot() {
                 lastProbe = TestSphereAgainstWorld(p, (float)0.6f, this, 0, 1, 0, 0, 0, 0);
                 if (lastProbe == 0) {
                     if (d < best1) {
-                        best1 = (float)_ftol2_sse();
+                        best1 = (int)d;
                         c1 = p;
                         got1 = true;
                     }
                 } else if (d < best2) {
-                    best2 = (float)_ftol2_sse();
+                    best2 = (int)d;
                     c2 = p;
                     got2 = true;
                 }

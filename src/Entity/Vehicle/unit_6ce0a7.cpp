@@ -378,15 +378,17 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     }
     this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
     if (a0 != a0 || ((0.0f < a0) == (a0 == 0.0f))) {
+        float k = 10.0f; // 0x8bc368; the model 0x212 picks -10 / -20 by the sign of the pad's gun up-down
         if (model == 0x212)
-            GetCarGunUpDown(((void*)pad), 0);
-        GetCarGunUpDown(((void*)pad), 0);
-        short t = _ftol2_sse();
+            k = ((double)GetCarGunUpDown(((void*)pad), 0) < 0.0) ? -10.0f : -20.0f;
+        float ts = gTimeStep;
+        short t = (short)(int)((double)GetCarGunUpDown(((void*)pad), 0) * k * ts * 0.0078125);
         if ((int)(t + (unsigned short)this->m_wMiscComponentAngle) < 0) {
             this->m_wMiscComponentAngle = 0;
         } else {
-            GetCarGunUpDown(((void*)pad), 0);
-            this->m_wMiscComponentAngle = (short)(_ftol2_sse() + this->m_wMiscComponentAngle);
+            ts = gTimeStep;
+            this->m_wMiscComponentAngle = (short)((short)(int)((double)GetCarGunUpDown(((void*)pad), 0) * k * ts * 0.0078125) +
+                                                  (unsigned short)this->m_wMiscComponentAngle);
         }
         if ((int)g_94a404 < (int)(unsigned short)this->m_wMiscComponentAngle)
             this->m_wMiscComponentAngle = g_94a404;
