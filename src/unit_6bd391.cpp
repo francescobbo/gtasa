@@ -125,17 +125,13 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // Both arms build the same CTaskSimpleCarDrive(field_c, 0, 0); the original differs only in the EH state
 // it sets (8 or 0) on the frame, which is not reproduced here.
 CTask* CTaskComplexCopInCar::CreateFirstSubTask(CPed* ped) {
-    try {
-        (ped->m_intelligence)->SetPedDecisionMakerType(6);
-        if (m_Cop == 0)
-            m_IsDriver = 1;
-        if (m_IsDriver == 0) {
-            return new CTaskSimpleCarDrive(field_c, 0, 0);
-        }
+    (ped->m_intelligence)->SetPedDecisionMakerType(6);
+    if (m_Cop == 0)
+        m_IsDriver = 1;
+    if (m_IsDriver == 0) {
         return new CTaskSimpleCarDrive(field_c, 0, 0);
-    } catch (...) {
-        gta_missing_at(0x896a66, "unwritten exception cleanup for 0x6bd450");
     }
+    return new CTaskSimpleCarDrive(field_c, 0, 0);
 }
 
 void* TaskNew(unsigned int size); // 0x639c00 operator new
@@ -480,39 +476,35 @@ static void* Tail20_6be(CTaskComplexArrestPed* t) {
 CTask* CTaskComplexArrestPed::CreateFirstSubTask(CPed* p) {
     CTaskComplexArrestPed* t = this;
     CPed* P = p;
-    try {
-        CPed* ped = m_PedToArrest;
-        if (ped == 0)
-            return 0;
-        field_c = 0;
-        if ((ped->m_nPedFlags & 0x100) == 0)
-            return (CTask*)Tail_6be(t);
-        CVehicle* X = (CVehicle*)(intptr_t)ped->m_pVehicle;
-        if (X->m_nVehicleType == 9 || X->m_nVehicleSubType == 2)
-            return t->Func_6ba090(0x2bf, P);
-        if (X->m_nVehicleSubType == 5) {
-            CPed* pc = p;
-            CWeapon* slot = &pc->m_weapons[pc->m_currentWeaponSlot];
-            if (slot->Func_76dcb0()) {
-                CPed* pt = p;
-                int a;
-                if (pt->Func_5fb3e0(0x19)) {
-                    a = 0x19;
-                } else {
-                    if (!pt->Func_5fb3e0(0x16))
-                        (p)->GiveWeapon(0x16, 10, 0);
-                    a = 0x16;
-                }
-                p->SetCurrentWeapon(a);
+    CPed* ped = m_PedToArrest;
+    if (ped == 0)
+        return 0;
+    field_c = 0;
+    if ((ped->m_nPedFlags & 0x100) == 0)
+        return (CTask*)Tail_6be(t);
+    CVehicle* X = (CVehicle*)(intptr_t)ped->m_pVehicle;
+    if (X->m_nVehicleType == 9 || X->m_nVehicleSubType == 2)
+        return t->Func_6ba090(0x2bf, P);
+    if (X->m_nVehicleSubType == 5) {
+        CPed* pc = p;
+        CWeapon* slot = &pc->m_weapons[pc->m_currentWeaponSlot];
+        if (slot->Func_76dcb0()) {
+            CPed* pt = p;
+            int a;
+            if (pt->Func_5fb3e0(0x19)) {
+                a = 0x19;
+            } else {
+                if (!pt->Func_5fb3e0(0x16))
+                    (p)->GiveWeapon(0x16, 10, 0);
+                a = 0x16;
             }
-            return (CTask*)Tail20_6be(t);
-        }
-        if (!X->IsUpsideDown()) {
-            if (!X->IsOnItsSide())
-                return t->Func_6ba090(0x2d2, P);
+            p->SetCurrentWeapon(a);
         }
         return (CTask*)Tail20_6be(t);
-    } catch (...) {
-        gta_missing_at(0x896bd1, "unwritten exception cleanup for 0x6be720");
     }
+    if (!X->IsUpsideDown()) {
+        if (!X->IsOnItsSide())
+            return t->Func_6ba090(0x2d2, P);
+    }
+    return (CTask*)Tail20_6be(t);
 }

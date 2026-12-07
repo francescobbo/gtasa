@@ -224,7 +224,7 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
             break;
     }
     // Blend the stroke vector into the ped's motion (+0x44..+0x4c).
-    float s = (float)__CIpow();
+    float s = (float)pow(0.8999999761581421, (double)gTimeStep);
     float r = 1.0f - s;
     p->m_moveSpeed[0] = p->m_moveSpeed[0] * s + r * vx;
     p->m_moveSpeed[1] = p->m_moveSpeed[1] * s + vy * r;
@@ -417,8 +417,8 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
                 return;
             int chance = 5;
             if (p->IsPlayer()) {
-                GetStatModifier(8);
-                chance = _ftol2_sse();
+                float breath = (float)((double)p->m_playerData->m_fBreath / GetStatModifier(8));
+                chance = (int)((100.0 - breath * 100.0) / 3.0);
             }
             int roll = RandomRange(0, 100);
             if (chance <= roll)

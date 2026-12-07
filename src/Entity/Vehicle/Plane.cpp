@@ -420,9 +420,9 @@ LAB_6ffd16:
         }
     }
     if (fabsf(s->field_990) < g_8bd078)
-        s->field_990 = (float)__CIpow() * s->field_990;
+        s->field_990 = (float)pow(0.99, (double)gTimeStep) * s->field_990;
     if (fabsf(s->field_98c) < g_8bd078) {
-        fVar1 = (float)__CIpow() * s->field_98c;
+        fVar1 = (float)pow(0.99, (double)gTimeStep) * s->field_98c;
         s->field_98c = fVar1;
     }
 LAB_6ffe80:
@@ -509,14 +509,12 @@ LAB_6ffe80:
         s7 = (CPad::GetPad(p2))->GetCarGunUpDown();
         if (10.0f < fabsf((float)s7)) {
             s->m_wMiscComponentAnglePrev = (short)s->m_wMiscComponentAngle;
-            (CPad::GetPad(p2))->GetCarGunUpDown();
-            short t = _ftol2_sse();
+            short t = (short)((CPad::GetPad(p2))->GetCarGunUpDown() * 25.0f * gTimeStep * 0.0078125);
             unsigned short u;
             if ((int)(t + (unsigned short)(short)s->m_wMiscComponentAngle) < 0) {
                 u = 0;
             } else {
-                (CPad::GetPad(p2))->GetCarGunUpDown();
-                t = _ftol2_sse();
+                t = (short)((CPad::GetPad(p2))->GetCarGunUpDown() * 25.0f * gTimeStep * 0.0078125);
                 u = (unsigned short)(t + (short)s->m_wMiscComponentAngle);
             }
             s->m_wMiscComponentAngle = (short)u;
@@ -1067,29 +1065,25 @@ unsigned char gEhDraft_cb9194; // 0xcb9194
 // 0x6ffa40
 void CPlane::OpenDoor(CPed* param_2, int param_3, int param_4, float param_5, bool param_6) {
     CPlane* param_1 = this;
-    try {
-        unsigned int local_64[12];
-        unsigned int local_34;
-        float local_30;
-        unsigned int local_2c;
-        unsigned int local_1c;
-        float local_93f578;
-        unsigned int local_93f584;
+    unsigned int local_64[12];
+    unsigned int local_34;
+    float local_30;
+    unsigned int local_2c;
+    unsigned int local_1c;
+    float local_93f578;
+    unsigned int local_93f584;
 
-        CAutomobile::OpenDoor(param_2, param_3, param_4, param_5, param_6);
-        if ((this->m_modelIndex == 0x201) && (gEhDraft_cb9194 != '\0')) {
-            ((CMatrix*)((intptr_t)local_64))->CMatrix::CMatrix(&param_1->m_aCarNodes[param_3]->modelling, false);
-            local_1c = local_34;
-            local_93f584 = local_2c;
-            local_93f578 = (param_1->m_doors[param_4].m_angle -
-                        param_1->m_doors[param_4].m_prevAngle) +
-                       local_30;
-            ((CMatrix*)(local_64))->SetTranslate(*(float*)&local_34, local_93f578, *(float*)&local_2c);
-            ((CMatrix*)((intptr_t)local_64))->UpdateRW();
-            ((CMatrix*)((intptr_t)local_64))->~CMatrix();
-        }
-        return;
-    } catch (...) {
-        gta_missing_at(0x898728, "unwritten exception cleanup for 0x6ffa40");
+    CAutomobile::OpenDoor(param_2, param_3, param_4, param_5, param_6);
+    if ((this->m_modelIndex == 0x201) && (gEhDraft_cb9194 != '\0')) {
+        ((CMatrix*)((intptr_t)local_64))->CMatrix::CMatrix(&param_1->m_aCarNodes[param_3]->modelling, false);
+        local_1c = local_34;
+        local_93f584 = local_2c;
+        local_93f578 = (param_1->m_doors[param_4].m_angle -
+                    param_1->m_doors[param_4].m_prevAngle) +
+                   local_30;
+        ((CMatrix*)(local_64))->SetTranslate(*(float*)&local_34, local_93f578, *(float*)&local_2c);
+        ((CMatrix*)((intptr_t)local_64))->UpdateRW();
+        ((CMatrix*)((intptr_t)local_64))->~CMatrix();
     }
+    return;
 }

@@ -2113,7 +2113,7 @@ bool CreateAttackWave(int difficulty, int wave) {
             perp.x *= step;
             perp.y *= step;
             perp.z *= step;
-            int count = _ftol2_sse();
+            int count = (int)((g_9e2620 * 0.30000001192092896 + 0.699999988079071) * (difficulty + 3));
             if (g_9e2631 != 0) count = 2;
             if (difficulty == 5) count = 10;
             if (count > 0) {
@@ -2254,7 +2254,7 @@ bool CreateDefendingGroup() {
         return false;
     }
 
-    int count = _ftol2_sse();
+    int count = (int)((g_9e2620 * 0.4000000059604645 + 0.6000000238418579) * 10.0);
     for (int i = 0; i < count; i++) {
         unsigned int pedModel = 0;
         if (PickStreamedInPedForThisGang(g_9e2624, &pedModel)) {

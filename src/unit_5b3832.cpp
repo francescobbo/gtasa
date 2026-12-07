@@ -448,7 +448,7 @@ void CBreakObject::Func_5b3f40(RwMatrix* param_2, CVector* param_3, float param_
         do {
             piece = &this->pieces[local_10];
             *(RwMatrix*)piece = *param_2;
-            (gta_missing_at(0x5b3f7a, "unwritten call in bulk reconstruction"));
+            this->Func_5b3c70(piece);
             if (param_3 == 0) {
                 fVar2 = -param_4;
                 iVar4 = DraftCall_00853e0c();

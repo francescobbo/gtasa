@@ -29,11 +29,11 @@ bool CFxMemoryPool::Init() {
 void CFxMemoryPool::Reset() { m_used = 0; }
 
 // name from gta-reversed FxMemoryPool_c::Exit
+void RwFree(void* mem); // 0x778680
 // 0x4b12c0
-// Partial reconstruction: the free call (0x778680) is unwritten.
 void CFxMemoryPool::Exit() {
     if ((void*)m_data != (void*)0x0) {
-        (gta_missing_at(0x4b12c7, "unwritten call"));
+        RwFree((void*)m_data);
     }
 }
 

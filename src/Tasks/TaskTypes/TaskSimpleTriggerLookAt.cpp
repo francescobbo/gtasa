@@ -42,16 +42,10 @@ CTask* CTaskSimpleTriggerLookAt::Clone() {
 // 0x656ac0
 bool CTaskSimpleTriggerLookAt::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x6569b0
 CTaskSimpleTriggerLookAt::~CTaskSimpleTriggerLookAt() {
-    try {
-        if (m_Entity != 0) {
-            m_Entity->CleanUpOldReference((CEntity**)&m_Entity);
-        }
-    } catch (...) {
-        gta_missing_at(0x88dfa8, "unwritten exception cleanup for 0x6569b0");
+    if (m_Entity != 0) {
+        m_Entity->CleanUpOldReference((CEntity**)&m_Entity);
     }
 }
 

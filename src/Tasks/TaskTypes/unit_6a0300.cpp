@@ -806,18 +806,16 @@ void CTaskInteriorSitAtDesk::Func_6a2d90(CPed* ped, float blend) {
     CTaskInteriorSitAtDesk* t = this;
     if (t->field_14)
         t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-    DraftCall_00853e0c();
-    int roll = _ftol2_sse();
+    // random in 0..0xffff, scaled by 1/32768 (float), then by 100 / -3000 / -5000
+    int roll = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05) * 100.0);
     int anim, dur;
     if (roll < 0x29) {
         anim = roll < 0xb ? 0x14c : 0x14a;
-        DraftCall_00853e0c();
-        roll = _ftol2_sse();
+        roll = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05) * -3000.0);
         dur = 2000;
     } else {
         anim = 0x14b;
-        DraftCall_00853e0c();
-        roll = _ftol2_sse();
+        roll = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05) * -5000.0);
         dur = 7000;
     }
     t->field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x55, anim, blend);

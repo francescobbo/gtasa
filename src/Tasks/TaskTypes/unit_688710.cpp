@@ -37,8 +37,12 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned short gModelId_93ffb0 = 65535; // 0x93ffb0
 unsigned short gModelId = 65535; // 0x93ffb4
 // 0x4db9e0 DefaultAnimCB_4db9e0 (TaskSimpleClasses.h) is the callback; the cast is its (void*, void*) signature                                                           // 0x4db9e0, an empty function used as a callback
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 bool PedsInSameGroup(CPed* a, CPed* b);                                                   // 0x613ac0
+float RandomFloat(float lo, float hi);                                                     // 0x41cc40
+float Max(float a, float b);                                                            // 0x421950 (the larger)
+bool Func_624a40(CVector* pos);                                                         // 0x624a40
+float LimitAngle(float a);                                                              // 0x54ca40
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);       // 0x54cae0
 extern const int g_8b764c; // 0x8b764c defined in unit_61bb76.cpp
 
 // 0x688710
@@ -1133,8 +1137,7 @@ CTask* CTaskComplexSeekEntityXYOffset::CreateSubTask(int type, CPed* ped) {
         case 0x2c0:
             return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
         case 0x2cf:
-            gta_missing_at(0x68db40, "CTaskComplexSeekEntity XY: CTaskSimpleCarDriveTimed subtask");
-            return 0;
+            return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 2000); // the ctor inlined (0x65fb50, then the Timed vtable and +0x60 / +0x64)
         case 0x387: {
             calc.Compute(ped, entity, &pt);
             CTaskComplexGoToPointAndStandStill* t = new CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
@@ -1348,8 +1351,32 @@ CTask* CTaskComplexSeekEntityXYOffset::ControlSubTask(CPed* p) {
             }
         }
         if (!ped->m_attachedTo) {
-            if (veh && m_pSubTask->GetTaskType() != 0xcb && m_pSubTask->MakeAbortable(ped, 1, 0))
-                gta_missing_at(0x68ec15, "CTaskComplexSeekEntity XY: follower placed by the leader's vehicle");
+            if (veh && m_pSubTask->GetTaskType() != 0xcb && m_pSubTask->MakeAbortable(ped, 1, 0)) {
+                // attach the follower to the leader's vehicle, at the point 0.25 beyond the ped towards it
+                CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+                CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
+                CVector d = {vp->x - pp->x, vp->y - pp->y, vp->z - pp->z};
+                CVector n = d;
+                n.Normalise();
+                d.x = d.x - (float)(n.x * 0.25);
+                d.y = d.y - (float)(n.y * 0.25);
+                d.z = d.z - (float)(n.z * 0.25);
+                vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
+                CVector dest = {vp->x - d.x, vp->y - d.y, vp->z - d.z};
+                if (Func_624a40(&dest))
+                    d = dest;
+                vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
+                d.x = d.x - vp->x;
+                d.y = d.y - vp->y;
+                d.z = d.z - vp->z;
+                CMatrix inv;
+                InvertMatrix(veh->m_matrix, &inv);
+                CVector local;
+                local.FromMultiply3x3(&inv, &d);
+                float ang = LimitAngle(GetRadianAngleBetweenPoints_54cae0(n.x, n.y, 0.0f, 0.0f));
+                ped->Func_6040f0(veh, local, (unsigned short)(int)ang, 0.2f, ped->m_weapons[ped->m_currentWeaponSlot].type);
+                return new CTaskSimpleStandStill(2000, 0, 0, 8.0f);
+            }
         } else if (!veh) {
             ped->DetachFromEntity();
         }
@@ -1551,31 +1578,24 @@ void CTaskGangHassleVehicle::CalcTargetOffset() {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // the dtor of CTaskComplexProstituteSolicit (its deleting dtor is generated)
 // 0x68a3e0
 CTaskComplexProstituteSolicit::~CTaskComplexProstituteSolicit() {
-    try {
-        CPed* iVar1;
-        CPlayerPed* uVar2;
-        CPed** puVar3;
+    CPed* iVar1;
+    CPlayerPed* uVar2;
+    CPed** puVar3;
 
-        uVar2 = FindPlayerPed((int)(0xffffffff));
-        if (uVar2 != 0) {
-            iVar1 = uVar2->m_playerData->m_pCurrentProstitutePed;
-            puVar3 = &uVar2->m_playerData->m_pCurrentProstitutePed;
-            if (iVar1 != 0) {
-                ((CEntity*)iVar1)->CleanUpOldReference((CEntity**)puVar3);
-                *puVar3 = 0;
-            }
-            if ((this->field_2c & 0x100) != 0) {
-                this->field_2c = this->field_2c & 0xfeff;
-            }
+    uVar2 = FindPlayerPed((int)(0xffffffff));
+    if (uVar2 != 0) {
+        iVar1 = uVar2->m_playerData->m_pCurrentProstitutePed;
+        puVar3 = &uVar2->m_playerData->m_pCurrentProstitutePed;
+        if (iVar1 != 0) {
+            ((CEntity*)iVar1)->CleanUpOldReference((CEntity**)puVar3);
+            *puVar3 = 0;
         }
-        CTaskComplex::~CTaskComplex();
-        return;
-    } catch (...) {
-        gta_missing_at(0x8936a8, "unwritten exception cleanup for 0x68a3e0");
+        if ((this->field_2c & 0x100) != 0) {
+            this->field_2c = this->field_2c & 0xfeff;
+        }
     }
 }
 
@@ -1659,7 +1679,6 @@ bool CTaskLeanOnVehicle::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unu
     return 0;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // 0x68f7d0
 // Draft: event 0x38b builds the seek task from the matrix and bone positions, 0x398 a look-at, 0x2d5/0xcb/700/0x2c0 the
@@ -1715,7 +1734,6 @@ CTask* CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed* p_param_2) {
     CMatrixLink* iVar2;
     CPlayerPedData* pdata;
     float* puVar4;
-    CPlayerPed* pvVar5;
 
     if (!Func_68a4a0(param_2, this->field_c)) {
         this->field_2c = this->field_2c | 4;
@@ -1732,8 +1750,8 @@ CTask* CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed* p_param_2) {
     this->field_10[1] = puVar4[1];
     this->field_10[2] = puVar4[2];
     this->field_c->m_playerData->m_pCurrentProstitutePed = param_2;
-    pvVar5 = FindPlayerPed((int)(-1));
-    (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
+    pdata = FindPlayerPed((int)(-1))->m_playerData;
+    ((CEntity*)pdata->m_pCurrentProstitutePed)->RegisterReference((CEntity**)&pdata->m_pCurrentProstitutePed);
     pdata = this->field_c->m_playerData;
     if (pdata->m_pLastProstituteShagged != param_2) {
         if (pdata->m_pLastProstituteShagged != 0) {
@@ -1741,7 +1759,7 @@ CTask* CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed* p_param_2) {
         }
         this->field_c->m_playerData->m_pLastProstituteShagged = param_2;
         pdata = this->field_c->m_playerData;
-        (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
+        ((CEntity*)pdata->m_pLastProstituteShagged)->RegisterReference((CEntity**)&pdata->m_pLastProstituteShagged);
     }
     return this->Func_68f7d0(0x38b, param_2);
 }
@@ -1810,7 +1828,6 @@ void IncrementStat_572cd0(unsigned short stat, float v);                        
 // 0x68ff70
 // Draft, partial: the top-level flow (timer, slot dispatch, the 0x2d5 and 0x38b/0x2bc branches) follows the asm.
 // Text keys are passed as their data addresses, not names. Flags at +0x2c, timer at +0x2a, stamps at +0x1c/+0x20/+0x24.
-// The 0x6904d2-0x6906da timer chain is left as gta_missing_at (its x87 and 0x685fd0/0x501ec0 calls are not written yet).
 CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     CPed* param_2 = p_param_2;
     CTaskComplexProstituteSolicit* self = this;
@@ -1973,7 +1990,38 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
 
     unsigned short& T28 = this->field_28;
     T28 = (unsigned short)(T28 - dt);
-    if ((short)T28 <= 0) gta_missing_at(0x6904d2, "timer chain after 0x28 (x87 and 0x685fd0 calls not written)");
+    if ((short)T28 <= 0) {
+        // the client's car shakes (a bump from the inside): time to the next one by how long this has gone on
+        float rnd = RandomFloat(-0.5f, -0.9f);
+        if ((short)TM > 10000) {
+            T28 = 0x352;
+        } else if ((short)TM > 5000) {
+            T28 = 0x1c2;
+        } else if ((short)TM > 1000) {
+            T28 = 0x78;
+        } else {
+            rnd = (float)(rnd * 0.5);
+            T28 = 0x352;
+            CPad::GetPad(0)->StartShake(0x3e8, 0x78, 0);
+        }
+        CVehicle* veh = ped->m_pVehicle;
+        CVector vpos = *(veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement);
+        CVector ppos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
+        float m0 = ped->m_mass;
+        float m1 = (float)(veh->m_mass / 15.0);
+        if (m1 > 150.0) m1 = 150.0f;
+        float mag = Max(m1, m0);
+        CVector* sp = param_2->m_matrix ? &param_2->m_matrix->pos : (CVector*)&param_2->m_placement;
+        float py = ((t & 1) ? ppos.y : sp->y) - vpos.y;
+        sp = param_2->m_matrix ? &param_2->m_matrix->pos : (CVector*)&param_2->m_placement;
+        float px = ((t & 1) ? ppos.x : sp->x) - vpos.x;
+        CVector force = {0.0f, 0.0f, mag * rnd};
+        CVector point = {px, py, 0.0f};
+        veh->Func_685fd0(force, point);
+        veh->m_vehicleAudio.AddAudioEvent(0x6c, 0.0f);
+        if ((F & 0x200) && t > 0xfffffff)
+            param_2->Say(((unsigned short)t < 0xff) ? 0x70 : 0x74, 0, 0.5f, 0, 0, 0);
+    }
     // 6906da: the stamp and the 0x626c50 counter
     TM = (unsigned short)(TM - dt);
     if ((short)TM <= 0) {

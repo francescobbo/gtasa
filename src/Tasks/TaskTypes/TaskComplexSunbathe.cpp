@@ -71,26 +71,20 @@ bool CTaskComplexSunbathe::Func_6544a0() {
     return false;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 void RemoveAnimBlockRef(int);        // 0x4de160
 
 // 0x654360
 CTaskComplexSunbathe::~CTaskComplexSunbathe() {
-    try {
-        if (m_pTowel != 0) {
-            ((CEntity*)m_pTowel)->CleanUpOldReference((CEntity**)&m_pTowel);
-            m_pTowel->m_objectType = 3;
-        }
-        if (m_bBeachAnimsReferenced != '\0') {
-            RemoveAnimBlockRef(m_BeachAnimBlockIndex);
-            m_bBeachAnimsReferenced = 0;
-        }
-        if (m_bSunbatheAnimsReferenced != '\0') {
-            RemoveAnimBlockRef(m_SunbatheAnimBlockIndex);
-            m_bSunbatheAnimsReferenced = 0;
-        }
-        return;
-    } catch (...) {
-        gta_missing_at(0x88dd08, "unwritten exception cleanup for 0x654360");
+    if (m_pTowel != 0) {
+        ((CEntity*)m_pTowel)->CleanUpOldReference((CEntity**)&m_pTowel);
+        m_pTowel->m_objectType = 3;
+    }
+    if (m_bBeachAnimsReferenced != '\0') {
+        RemoveAnimBlockRef(m_BeachAnimBlockIndex);
+        m_bBeachAnimsReferenced = 0;
+    }
+    if (m_bSunbatheAnimsReferenced != '\0') {
+        RemoveAnimBlockRef(m_SunbatheAnimBlockIndex);
+        m_bSunbatheAnimsReferenced = 0;
     }
 }

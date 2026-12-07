@@ -208,7 +208,6 @@ long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
     return (long double)(float)(fVar4 * (long double)bVar1);
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // 0x63be20
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -221,7 +220,7 @@ void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
         }
         this->m_pTargetEntity = target;
         if (target != 0) {
-            (gta_missing_at(0x63be4c, "unwritten call in bulk reconstruction"));
+            target->RegisterReference((CEntity**)&this->m_pTargetEntity);
         }
     }
     if (this->field_26 < mode) {
@@ -232,7 +231,6 @@ void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
 CAnimBlendAssociation* AddAnimation(void* obj, int a, int id);                    // 0x4ddc10
-float Func_CIsqrt();                                                          // CRT __CIsqrt (argument not recovered)
 extern int gSounds[109];                                                  // 0xca4744 sounds by (+0x24, +0x25)
 extern unsigned int gDraft_ca4964[];                                          // 0xca4964 rows of 0x22 (index iVar4 * 0x22); keep extern: row count not proven (no loop bound in the code; gDraft_ca4968/ca4978 alias the same table)
 unsigned int gDraft_ca4968[4]; // 0xca4968
@@ -284,8 +282,14 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
     CAnimBlendAssociation* iVar6 = GetAssociation(arg2->m_rwObject,0x2a);
     CAnimBlendAssociation* local_8 = GetAssociation(arg2->m_rwObject,0x2b);
     CAnimBlendAssociation* iVar7 = GetAssociation(arg2->m_rwObject,0x2c);
+    float fightLen = 0.0f; // the length of the fight stick (x, y), the asm stores the sum of squares first
+    if (this->field_26 != 0 || this->m_nComboSet != 0) {
+        float sumSq = arg2->m_playerData->m_vecFightMovementX * arg2->m_playerData->m_vecFightMovementX +
+                      arg2->m_playerData->m_vecFightMovementY * arg2->m_playerData->m_vecFightMovementY;
+        fightLen = (float)sqrt(sumSq);
+    }
     if ((this->field_26 != 0 || this->m_nComboSet != 0) &&
-        0.10000000149011612 <= Func_CIsqrt()) {
+        0.10000000149011612 <= fightLen) {
         float a10 = arg2->m_playerData->m_vecFightMovementY, a0c = arg2->m_playerData->m_vecFightMovementX;
         float fVar2 = (a10 < 0 ? -a10 : a10) + (a0c < 0 ? -a0c : a0c);
         float fVar3 = arg2->m_playerData->m_vecFightMovementX / fVar2;
@@ -408,10 +412,9 @@ skip_final:
     } else if (cVar2 == 4 && this->field_25 == 4) {
         limit = -1;
     } else {
-        limit = _ftol2_sse();
+        limit = (int)(100.0 - arg3->m_fHealth);
     }
-    DraftCall_00853e0c();
-    if (_ftol2_sse() < limit) {
+    if ((int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05) * 100.0) < limit) {
         CVector local_34 = *arg4;
         CVector local_28;
         CMatrixLink* ent = arg3->m_matrix;

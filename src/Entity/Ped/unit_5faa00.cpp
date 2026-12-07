@@ -636,7 +636,7 @@ void CPed::Func_5faef0(CEntity* param_2, unsigned int param_3, char param_4) {
             (*piVar1)->CleanUpOldReference(piVar1);
         }
         *piVar1 = param_2;
-        (gta_missing_at(0x5faf35, "unwritten call in bulk reconstruction"));
+        ((CEntity*)param_2)->RegisterReference((CEntity**)piVar1);
         this->field_73c = 999999.0f;
         this->field_748 = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&
@@ -658,7 +658,7 @@ void CPed::Func_5faf80(CEntity* param_2) {
         (*piVar1)->CleanUpOldReference(piVar1);
     }
     *piVar1 = param_2;
-    (gta_missing_at(0x5fafb5, "unwritten call in bulk reconstruction"));
+    ((CEntity*)param_2)->RegisterReference((CEntity**)piVar1);
     this->field_748 = 0;
 }
 
@@ -733,7 +733,7 @@ void CPed::PositionOnAttachedEntity() {
     acc[1] = d[1];
     acc[2] = d[2];
     float* mf = (float*)mat;
-    h = __CIatan2();
+    h = (float)atan2(-mf[4], mf[5]);
     float x = (float)LimitAngle(h);
     // m_pedType 0 and 1 (players) skip the heading lerp below
     if (this->m_pedType != 0 && this->m_pedType != 1) {

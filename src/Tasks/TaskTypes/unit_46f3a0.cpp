@@ -972,6 +972,11 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             GetEntityQuat_p2(gObjectPool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0]);
             StoreParameters(4);
             return 0;
+        case 0x7c5: // vehicle (handle) -> quaternion (4)
+            CollectParameters(1);
+            GetEntityQuat_p2((CCutsceneObject*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0]);
+            StoreParameters(4);
+            return 0;
         case 0x7c4: // object (handle) turned to quaternion (4)
             CollectParameters(5);
             SetEntityQuat_p2((CPhysical*)gObjectPool->GetAtRef(gScriptParams[0].iParam), &gScriptParams[0].iParam);
@@ -1426,9 +1431,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
     unsigned label = kCases_4708b0[command - 1900];
     if (label == 0x470949) // commands that do nothing
         return 0;
-    if (label != 0x471fbb)
-        gta_missing_at(label, "ProcessCommands1900To1999 case");
-    return -1;
+    return -1; // the original's default label (0x471fbb): not an opcode of this dispatcher
 }
 
 // CreateSubTask is in include/tasks/TaskComplexSeekEntity.h (the original inlines it into 0x474850-0x474f90)

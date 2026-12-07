@@ -906,8 +906,8 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         if ((m_typeStatus & 0xf8) != 0x18 || dt == 0.0f)
             return;
         CMatrixLink* ref = this->m_matrix;
-        float a = __CIatan2();
-        float b = ref == 0 ? this->m_placement.heading : __CIatan2();
+        float a = (float)atan2(PLACEABLE_POS(this)->x - fire->pos.x, fire->pos.y - PLACEABLE_POS(this)->y);
+        float b = ref == 0 ? this->m_placement.heading : (float)atan2(-ref->up.x, ref->up.y);
         a = WrapAngleNear(a, b) - b;
         a = WrapAngleNear(a, this->m_fDoomVerticalRotation);
         float d = a - this->m_fDoomVerticalRotation;
@@ -925,7 +925,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
             CVector tmp;
             CVector* pr = Multiply3x3_VM(&tmp, &v, this->m_matrix);
             v = *pr;
-            float cur = WrapAngleNear(__CIatan2(), this->m_fDoomVerticalRotation);
+            float cur = WrapAngleNear((float)atan2(-v.x, v.y), this->m_fDoomVerticalRotation);
             float f4 = cur - this->m_fDoomVerticalRotation;
             float f5 = 0.05000000074505806 * gTimeStep;
             float nv = cur;
@@ -936,7 +936,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
                 nv = f5 + this->m_fDoomVerticalRotation;
             }
             this->m_fDoomVerticalRotation = nv;
-            float tgt = (this->m_modelIndex == 0x259 ? 0.38397247f : 0.2617994f) + __CIatan2();
+            float tgt = (this->m_modelIndex == 0x259 ? 0.38397247f : 0.2617994f) + (float)atan2(v.z, (float)sqrt(v.x * v.x + v.y * v.y));
             float df = tgt - this->m_fDoomHorizontalRotation;
             float f6 = 0.019999999552965164 * gTimeStep;
             if (df <= f6) {
@@ -991,10 +991,10 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         pos.y = m->pos.y;
         pos.z = m->pos.z;
     }
-    float c1 = __CIcos();
+    float c1 = (float)cos(this->m_fDoomHorizontalRotation);
     float s1 = Func_854480();
     float x0 = -s1 * c1;
-    float c2 = __CIcos();
+    float c2 = (float)cos(this->m_fDoomVerticalRotation);
     float y0 = c2 * c1;
     float z0 = Func_854480();
     CVector dir = {x0, y0, z0};

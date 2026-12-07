@@ -316,7 +316,6 @@ void d6c_766980(RwObject* clump, int flags);                 // 0x766980
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 float* Multiply3x3_MV(void* out, void* a, void* b);               // 0x5b3260
 void __fastcall Normalise(void* vec, int);                      // 0x5b3380 CVector::Normalise
-float Func_CIsqrt(float x);                                       // __CIsqrt (CRT, x87 in/out)
 void Func_75ef10(float a, float b, float c, int d, float f);      // 0x75ef10
 
 // Clamp used twice in 0x6f9160: result is lo, or alt when fv is below alt (or fv itself, see the order).
@@ -366,9 +365,9 @@ void CHeli::ProcessControlInputs(int a0) {
                 this->field_990 = gFlt_c007c8 * 0.0024999999441206455 + this->field_990;
             }
             if (Abs_6f8(this->field_994) < 0.5f)
-                this->field_994 = __CIpow() * this->field_994;
+                this->field_994 = (float)pow(0.98, (double)gTimeStep) * this->field_994;
             if (Abs_6f8(this->field_990) < 0.5f)
-                this->field_990 = __CIpow() * this->field_990;
+                this->field_990 = (float)pow(0.98, (double)gTimeStep) * this->field_990;
             goto LAB_6f93e2;
         }
         if (((0.0f < Abs_6f8(this->field_994)) || (0.0f < Abs_6f8(this->field_990))) && d6c_cb92d4 == 2) {
@@ -427,7 +426,8 @@ LAB_6f93e2:
     self->m_gasPedal = 0.0f;
     if (pad->field_10e != 0) {
         ((CPed*)FindPlayerPed(-1))->Func_6290b0();
-        len = Func_CIsqrt(0.0f); // x87 input not visible in the draft
+        len = (float)sqrt(this->m_moveSpeed[0] * this->m_moveSpeed[0] + this->m_moveSpeed[1] * this->m_moveSpeed[1] +
+                          this->m_moveSpeed[2] * this->m_moveSpeed[2]);
         if (0.28f < len) {
             float k = 0.2800000011920929 / len;
             this->m_moveSpeed[0] = k * this->m_moveSpeed[0];
@@ -569,7 +569,7 @@ LAB_6f9b1d:
             local_28 = pf[0];
             local_24 = pf[1];
             local_20 = pf[2];
-            local_93f578 = Func_CIsqrt(local_93f578);
+            local_93f578 = (float)sqrt(local_93f578);
             local_1c = local_93f578;
             if (local_93f578 < 0.009999999776482582) local_1c = 0.01f;
             local_1c = 1.0f / local_1c;
@@ -736,7 +736,7 @@ CHeli* Func_6fad60(CPlayerPed* ped, bool police) {
         p[1] = (float)sin(ang) * 250.0 + p[1];
     }
 
-    float dist = Func_CIsqrt(0.0f); // x87 input not visible in the draft
+    float dist = (float)sqrt((p[0] + 2322.0) * (p[0] + 2322.0) + (p[1] + 1653.0) * (p[1] + 1653.0)); // distance to the fixed map point (-2322, -1653), 0x8bcf18 / 0x8bcf10
     p[2] = p[2] + 50.0;
     if (dist < 350.0f) {
         pfVar4 = (tp->m_matrix == 0) ? &tp->m_placement.x : &tp->m_matrix->pos.x;
@@ -807,7 +807,7 @@ unsigned char Func_6fb110(float* from, float* to) {
     float dx = to[0] - from[0];
     float dy = to[1] - from[1];
     float dz = to[2] - from[2];
-    float len = Func_CIsqrt(dx * dx + dy * dy + dz * dz);
+    float len = (float)sqrt(dx * dx + dy * dy + dz * dz);
     double lim = (double)dz;
     if ((double)len * 0.5 <= lim) {
         return 0;
@@ -866,7 +866,7 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
     float dx = src[0] - tgt[0];
     float dy = src[1] - tgt[1];
     float dz = src[2] - tgt[2];
-    float dist = Func_CIsqrt(dx * dx + dy * dy + dz * dz);
+    float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
     if (!((double)dist > 50.0)) return 0;
     if (!((double)Func_408600_c(self->m_moveSpeed, 0) > 0.10000000149011612)) return 0;
 

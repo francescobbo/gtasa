@@ -741,6 +741,14 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             gCamera.TakeControlAttachToEntity(0, gVehiclePool->GetAtRef(gScriptParams[0].iParam), &off.x, &look.x, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
             return 0;
         }
+        case 0x67d: { // camera: attach to a ped (handle), looking from a vehicle (handle) (offset xyz, float, short)
+            CollectParameters(7);
+            CVector off = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
+            CVector unused = {0.0f, 0.0f, 0.0f}; // sic: the original passes an unwritten local
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            gCamera.TakeControlAttachToEntity(gVehiclePool->GetAtRef(gScriptParams[4].iParam), ped, &off.x, &unused.x, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
+            return 0;
+        }
         case 0x67a: { // camera: vehicle (handle) to vehicle (handle) (offset xyz, float, short)
             CollectParameters(7);
             CVector off = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
@@ -802,6 +810,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             StoreParameters(3);
             return 0;
         }
+        case 0x65f:
+        case 0x660:
         case 0x65d: { // (debug: global var, label; ignored)
             GetIndexOfGlobalVariable();
             char s[0x28];
@@ -916,6 +926,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 MissionCleanUp.Remove(h, 9);
             return 0;
         }
+        case 0x661:
         case 0x662: { // (debug text, ignored)
             char text[0x28];
             ReadTextLabel(text, 0x28);
@@ -935,9 +946,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
     unsigned label = kCases_499ad0[command - 1600];
     if (label == 0x499b97) // commands that do nothing
         return 0;
-    if (label != 0x49b811)
-        gta_missing_at(label, "ProcessCommands1600To1699 case");
-    return -1;
+    return -1; // the original's default label (0x49b811): not an opcode of this dispatcher
 }
 
 // 0x49be00 target: ?Func_49be00@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEPAVCEntitySeekPosCalculatorRadiusAngleOffset@@PAV2@@Z

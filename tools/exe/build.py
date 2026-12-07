@@ -63,7 +63,8 @@ CRT_MANUAL = {0x8573b4: "_fread", 0x8534bd: "??3@YAXPAX@Z", 0x8533b5: "??_V@YAXP
               0x856580: "_memmove", 0x858119: "_atof", 0x85b33b: "__vsnprintf", 0x85bb54: "_strtod",
               0x854f73: "_atol", 0x854fa2: "_atoi", 0x85b6f8: "__CIsinh", 0x85b702: "__CIcosh",
               0x85b709: "__CItanh", 0x85b71a: "__CIfmod", 0x85be70: "_strlen",
-              0x8547ea: "__CIatan2"}  # mov edx,0x8d7b90 (descriptor "atan2"); jmp the shared _CI dispatcher
+              0x8547ea: "__CIatan2",  # mov edx,0x8d7b90 (descriptor "atan2"); jmp the shared _CI dispatcher
+              0x854700: "__CIatan"}  # the x87 fallback is fld1; fpatan (0x854758)
 
 # Run milestones (test only): the first call of each function logs its label (runtime.c, int3 patch).
 MARKS = {0x56b890: "FIRST_FRAME",  # first in-game world render (0x54ecc0, fade not full)
@@ -200,7 +201,9 @@ def compile_units(verbose):
     subprocess.run(["wineserver", "-p600"], env=dict(os.environ, WINEPREFIX=os.path.join(ROOT, "prefix")),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)  # a capture pipe would be held open by the daemon
     # boot the prefix (services.exe etc.) with no pipes: started by the first cl they would keep its capture pipe open forever
-    subprocess.run(["wineboot", "-u"] if shutil.which("wineboot") else ["wine", "wineboot", "-u"],  # some installs have no wineboot link env=dict(os.environ, WINEPREFIX=os.path.join(ROOT, "prefix"), WINEDEBUG="-all"),
+    # (some installs have no `wineboot` link: use `wine wineboot`)
+    subprocess.run(["wineboot", "-u"] if shutil.which("wineboot") else ["wine", "wineboot", "-u"],
+                   env=dict(os.environ, WINEPREFIX=os.path.join(ROOT, "prefix"), WINEDEBUG="-all"),
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     srcs = sorted(f for d in match.SRC_DIRS for f in glob.glob(os.path.join(d, "**", "*.c*"), recursive=True)) + pending_sources()
     srcs = [s for s in srcs if s.endswith((".c", ".cpp"))]

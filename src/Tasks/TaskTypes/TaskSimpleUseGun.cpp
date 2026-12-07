@@ -368,8 +368,22 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
             this->m_HasMoveControl = 0;
             return;
         }
-        // blended branch: the LAB_0063e232 path is not transcribed yet (see ./decomp 0x63df70)
-        gta_missing_at(0x63df70, "unwritten blended branch in CTaskSimpleUseGun::SetMoveAnim");
+        // weapon flag bit 1: one directional move anim (0x35 right, 0x33 left, 0x34 forward, 0x32 back) by the stick
+        int type;
+        if (field_14 <= 0.75f) {
+            if (field_14 < -0.75f)
+                type = 0x33;
+            else if (0.0f < field_18)
+                type = 0x34;
+            else
+                type = 0x32;
+        } else {
+            type = 0x35;
+        }
+        CAnimBlendAssociation* a = CAnimManager::BlendAnimation(((void*)clump), 0, type, (float)8.0f);
+        a->flags |= 1;
+        p->SetMoveState(0);
+        return;
     } else {
         CAnimBlendAssociation* r;
         if ((this->field_30->flags >> 1 & 1) == 0) {
@@ -475,7 +489,6 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 unsigned short gBranchDraft_946804 = 250; // 0x946804
 
 // 0x63e6f0
@@ -531,7 +544,7 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
             if ((ped->m_member50c.m_flags >> 2 & 1) == 0) goto LAB_0063e819;
             uVar5 = 2;
         }
-        cVar1 = (gta_missing_at(0x63e800, "unwritten call in bulk reconstruction"), (char)0);
+        cVar1 = (char)gIkMgr.Func_6360e0(param_2, uVar5);
         if (cVar1 == '\0') {
             ped->m_member50c.m_flags = ped->m_member50c.m_flags & 0xfffffffe;
         } else {

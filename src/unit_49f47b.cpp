@@ -696,6 +696,9 @@ void Func_4a1b80(char* name) {
     ResumeCounter();
 }
 
+extern float g_91521c_tbl[7]; // 0x91521c (defined below)
+extern int g_c3099c;          // 0xc3099c
+
 // 0x4a1fe0
 // Applies the purchase of layout entry `id`: charges the player, applies the item's stat
 // modifiers, then does the per-category effect (switch on gNextDraft_b12010).
@@ -718,7 +721,7 @@ void Func_4a1fe0(int id) {
     if (g_b0eac1_4a2)
         block = g_b12040.field_0;
 
-    int price = _ftol2_sse();
+    int price = (int)((double)slot->field_4 * g_91521c_tbl[g_c3099c]);
     gPlayerMoney[player * 100] -= price;
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][0], gShopItemStats_b0ed18[shopIdx][1]);
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][2], gShopItemStats_b0ed18[shopIdx][3]);

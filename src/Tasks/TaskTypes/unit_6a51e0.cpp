@@ -1853,7 +1853,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
                     ped->m_fAimingRotation = fVar1 - 6.2831854820251465;
                 }
             }
-            float k = __CIpow();
+            float k = (float)pow((double)0.9f, (double)gTimeStep);
             (this->field_14) = (1.0f - k) * local18 * g_948e30 +(this->field_14) * k;
         } else if (fVar8 <= 0.0f) {
             ped->m_playerData->m_fMoveBlendRatio = 0.0f;

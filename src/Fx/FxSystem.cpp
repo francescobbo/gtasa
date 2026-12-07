@@ -403,19 +403,14 @@ void CFxSystem::Func_4b2270(CFxSphere* param_2) {
 
     if (param_2 != (CFxSphere*)0x0) {
         if (((intptr_t)m_sphere) == 0) {
-            iVar2 = (gta_missing_at(0x4b2288, "unwritten call in bulk reconstruction"), (CFxSphere*)0);
-            if (iVar2 == 0) {
-                iVar2 = 0;
-            } else {
-                iVar2->m_plane = 0;
-            }
-            m_sphere = iVar2;
+            iVar2 = (CFxSphere*)RwMalloc(0x14, 0);
+            m_sphere = iVar2 ? ((iVar2->m_plane = 0), iVar2) : 0; // an inlined CFxSphere ctor
         }
         *m_sphere = *param_2; // the 5 dwords of the sphere (CVector, radius, plane)
         return;
     }
     if ((m_sphere) != (CFxSphere*)0x0) {
-        (gta_missing_at(0x4b22cf, "unwritten call in bulk reconstruction"));
+        RwFree(m_sphere);
         m_sphere = 0;
     }
     return;
@@ -428,19 +423,14 @@ void CFxSystem::Func_4b22f0() {
 
     if (m_bp->m_sphere != 0) {
         if (((intptr_t)m_sphere) == 0) {
-            iVar3 = (gta_missing_at(0x4b2306, "unwritten call in bulk reconstruction"), (CFxSphere*)0);
-            if (iVar3 == 0) {
-                iVar3 = 0;
-            } else {
-                iVar3->m_plane = 0;
-            }
-            m_sphere = iVar3;
+            iVar3 = (CFxSphere*)RwMalloc(0x14, 0);
+            m_sphere = iVar3 ? ((iVar3->m_plane = 0), iVar3) : 0; // an inlined CFxSphere ctor
         }
         *m_sphere = *m_bp->m_sphere; // the 5 dwords of the bp's sphere
         return;
     }
     if ((m_sphere) != (CFxSphere*)0x0) {
-        (gta_missing_at(0x4b234f, "unwritten call in bulk reconstruction"));
+        RwFree(m_sphere);
         m_sphere = 0;
     }
     return;

@@ -1529,16 +1529,12 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 
 // 0x675d50
 void Func_675d50(CEntity* param_1, CEntity* param_2) {
-    try {
-        CPed* driver;
+    CPed* driver;
 
-        driver = ((CVehicle*)(intptr_t)param_1)->m_driver;
-        CEventDraggedOutCar ev((CEntity*)(intptr_t)param_1, (CEntity*)(intptr_t)param_2, true);
-        driver->GetIntelligence()->GetEventGroup()->Add(&ev, false);
-        return;
-    } catch (...) {
-        gta_missing_at(0x891818, "unwritten exception cleanup for 0x675d50");
-    }
+    driver = ((CVehicle*)(intptr_t)param_1)->m_driver;
+    CEventDraggedOutCar ev((CEntity*)(intptr_t)param_1, (CEntity*)(intptr_t)param_2, true);
+    driver->GetIntelligence()->GetEventGroup()->Add(&ev, false);
+    return;
 }
 
 // 0x674df0

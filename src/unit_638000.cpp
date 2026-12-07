@@ -709,7 +709,7 @@ void CCoverPoint::Func_6387f0(CPed* ped) {
     }
     piVar2 = &m_CoveredPeds[0] + iVar1;
     *piVar2 = param_2;
-    (gta_missing_at(0x638820, "unwritten call in bulk reconstruction"));
+    ((CEntity*)param_2)->RegisterReference((CEntity**)piVar2);
     return;
 }
 

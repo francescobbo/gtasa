@@ -2977,7 +2977,7 @@ char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 
         r = (DraftCall_00853e0c() & 0x7f) - 0x40;
         cam.m_fVerticalAngle = (float)r * fp + cam.m_fVerticalAngle;
 
-        double t = (k_8a1d50 - (double)_ftol2_sse()) / k_8a1bd0;
+        double t = (k_8a1d50 - (double)(int)(((double)info->m_fAnimLoopEnd - info->m_fAnimLoopStart) * k_8a1b28)) / k_8a1bd0;
         double clamped = 0.0;
         if (t > 1.0) clamped = 1.0;
         else if (t > 0.0) clamped = t;

@@ -73,12 +73,8 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 
 // 0x625a60
 CEventNewGangMember::~CEventNewGangMember() {
-    try {
-        if (m_member) {
-            m_member->CleanUpOldReference(&m_member);
-        }
-    } catch (...) {
-        gta_missing_at(0x88b928, "unwritten exception cleanup for 0x625a60");
+    if (m_member) {
+        m_member->CleanUpOldReference(&m_member);
     }
 }
 
@@ -86,12 +82,8 @@ CEventNewGangMember::~CEventNewGangMember() {
 
 // 0x625c40
 CEventDontJoinPlayerGroup::~CEventDontJoinPlayerGroup() {
-    try {
-        if (m_player) {
-            m_player->CleanUpOldReference((CEntity**)&m_player);
-        }
-    } catch (...) {
-        gta_missing_at(0x88b9a8, "unwritten exception cleanup for 0x625c40");
+    if (m_player) {
+        m_player->CleanUpOldReference((CEntity**)&m_player);
     }
 }
 

@@ -437,7 +437,11 @@ CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
         return pk;
     }
     if (type == 0x387) {
-        float heading = __CIatan2(); // draft: asm pushes 1.0 and gLayoutDraft_8a1fe0, and leaves -dx, dy on the x87 stack
+        float* tp = PosOf_6bed10(m_EntityToPickUp);
+        float* pp = PosOf_6bed10(ped);
+        float dx = tp[0] - pp[0];
+        float dy = tp[1] - pp[1];
+        float heading = (float)atan2(-dx, dy); // draft: asm pushes 1.0 and gLayoutDraft_8a1fe0
         return new CTaskSimpleAchieveHeading(heading, 1.0f, 0.001f);
     }
     return nullptr;
@@ -1636,7 +1640,6 @@ void CTaskSimpleDuck::AbortBecauseOfOtherDuck(CPed* unused0) {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // 0x6c0680
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -1650,8 +1653,8 @@ CTaskSimpleDuck* CTaskSimpleDuck::Func_6c0680(CPed* param_2) {
     }
     this->m_StartTime = gTimeMs;
     if (-1 < this->m_ShotWhizzingCounter) {
-        DraftCall_00853e0c();
-        sVar1 = (gta_missing_at(0x6c06ce, "unwritten call in bulk reconstruction"), (short)0);
+        float spread = (float)((rand() & 0xffff) * 3.0517578125e-05); // rand() / 32768 in [0, 2)
+        sVar1 = (short)(int)(spread * -1500.0);
         this->m_ShotWhizzingCounter = 1000 - sVar1;
     }
     return param_1;

@@ -5162,10 +5162,10 @@ char CPathFind::Func_4527c0(float param_2, float param_3, CVector* param_4, shor
     (void)param_5;
     (void)param_6;
     unsigned int local_93f584 = 0;
-    int uVar16 = (int)_ftol2_sse();
+    int uVar16 = (int)((param_2 + 3000.0) / 750.0);
     if (uVar16 < 0) uVar16 = 0;
     if (6 < uVar16) uVar16 = 7;
-    int uVar17 = (int)_ftol2_sse();
+    int uVar17 = (int)((param_3 + 3000.0) / 750.0);
     if (uVar17 < 0) uVar17 = 0;
     if (6 < uVar17) uVar17 = 7;
     int iVar1 = uVar16 + uVar17 * 8;
@@ -6023,10 +6023,10 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
         origin[2] = (param_4 + param_7) * half - (float)0.0;
         float maxX = origin[0] + (float)28.0;
         float maxY = origin[1] + (float)28.0;
-        unsigned short uVar5 = (unsigned short)_ftol2_sse();
-        unsigned short uVar6 = (unsigned short)_ftol2_sse();
-        unsigned short uVar7 = (unsigned short)_ftol2_sse();
-        unsigned short uVar8 = (unsigned short)_ftol2_sse();
+        unsigned short uVar5 = (unsigned short)((param_2 - origin[0]) / 0.699999988079071);
+        unsigned short uVar6 = (unsigned short)((param_3 - origin[1]) / 0.699999988079071);
+        unsigned short uVar7 = (unsigned short)((param_5 - origin[0]) / 0.699999988079071);
+        unsigned short uVar8 = (unsigned short)((param_6 - origin[1]) / 0.699999988079071);
         if ((uVar5 != uVar7) || (uVar6 != uVar8)) {
             for (short sVar15 = 0; sVar15 < 0x28; sVar15++) {
                 for (short sVar14 = 0; sVar14 < 0x28; sVar14++) {
@@ -6043,17 +6043,13 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
                 ClearScanCodes();
                 gScanCode = 1;
             }
-            d6c_853c10((double)(origin[0] / (float)50.0 + (float)60.0));
-            int minSecX = (int)_ftol2_sse();
+            int minSecX = (int)(float)d6c_853c10((double)(origin[0] / (float)50.0 + (float)60.0));
             if (minSecX < 0) minSecX = 0;
-            d6c_853c10((double)(origin[1] / (float)50.0 + (float)60.0));
-            int minSecY = (int)_ftol2_sse();
+            int minSecY = (int)(float)d6c_853c10((double)(origin[1] / (float)50.0 + (float)60.0));
             if (minSecY < 0) minSecY = 0;
-            d6c_853c10((double)(maxX / (float)50.0 + (float)60.0));
-            int maxSecX = (int)_ftol2_sse();
+            int maxSecX = (int)(float)d6c_853c10((double)(maxX / (float)50.0 + (float)60.0));
             if (0x76 < maxSecX) maxSecX = 0x77;
-            d6c_853c10((double)(maxY / (float)50.0 + (float)60.0));
-            int maxSecY = (int)_ftol2_sse();
+            int maxSecY = (int)(float)d6c_853c10((double)(maxY / (float)50.0 + (float)60.0));
             if (0x76 < maxSecY) maxSecY = 0x77;
             if (param_1 != '\x01') {
                 for (int sy = minSecY; sy <= maxSecY; sy++) {

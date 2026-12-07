@@ -39,21 +39,17 @@ void AddEntityToIplRange(int, CEntity*);   // 0x404da0
 
 // 0x5b5910
 CDummyObject* CDummyObject::Func_5b5910(CEntity* param_2) {
-    try {
-        unsigned char bVar1;
+    unsigned char bVar1;
 
-        this->CDummyObject::CDummyObject(); // CDummy ctor, then the CDummyObject vtable (0x8b1cf4)
-        ((CEntity*)this)->CEntity::SetModelIndexNoCreate((int)((int)param_2->m_modelIndex));
-        if ((intptr_t)param_2->m_rwObject != 0) {
-            ((CEntity*)this)->AttachToRwObject(param_2->m_rwObject, true);
-        }
-        ((param_2))->DetachFromRwObject();
-        bVar1 = (unsigned char)param_2->m_IplIndex;
-        m_IplIndex = bVar1;
-        m_areaCode = param_2->m_areaCode;
-        AddEntityToIplRange((int)bVar1, (CEntity*)this);
-        return this;
-    } catch (...) {
-        gta_missing_at(0x889e98, "unwritten exception cleanup for 0x5b5910");
+    this->CDummyObject::CDummyObject(); // CDummy ctor, then the CDummyObject vtable (0x8b1cf4)
+    ((CEntity*)this)->CEntity::SetModelIndexNoCreate((int)((int)param_2->m_modelIndex));
+    if ((intptr_t)param_2->m_rwObject != 0) {
+        ((CEntity*)this)->AttachToRwObject(param_2->m_rwObject, true);
     }
+    ((param_2))->DetachFromRwObject();
+    bVar1 = (unsigned char)param_2->m_IplIndex;
+    m_IplIndex = bVar1;
+    m_areaCode = param_2->m_areaCode;
+    AddEntityToIplRange((int)bVar1, (CEntity*)this);
+    return this;
 }

@@ -179,83 +179,79 @@ bool CTrailer::Vfunc66(int* param_2) {
 // 0x704c30
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CTrailer::PreRender() {
-    try {
-        bool bVar2;
-        unsigned char local_6c[48];
-        float local_3c;
-        float local_38;
-        unsigned int local_2c;
-        unsigned int local_28;
-        float local_24;
-        float local_20;
-        float local_1c;
-        float local_93f578;
-        float local_93f584;
+    bool bVar2;
+    unsigned char local_6c[48];
+    float local_3c;
+    float local_38;
+    unsigned int local_2c;
+    unsigned int local_28;
+    float local_24;
+    float local_20;
+    float local_1c;
+    float local_93f578;
+    float local_93f584;
 
-        CAutomobile::PreRender();
-        CColData* colData = gModelInfos[this->m_modelIndex]->m_pColModel->m_pColData; // colmodel +0x2c
-        local_2c = 0;
-        local_28 = 0;
-        if (((this->m_aCarNodes[20] != 0) && ('\x04' < colData->field_6)) &&
-            (((this->m_moveSpeed[0] != 0.0 ||
-               ((((this->m_moveSpeed[1] != 0.0 || (this->m_moveSpeed[2] != 0.0)) ||
-                  (this->m_turnSpeed[0] != 0.0)) ||
-                 ((this->m_turnSpeed[1] != 0.0 || (this->m_turnSpeed[2] != 0.0)))))) ||
-              (this->m_restFrames == 0)))) {
-            ((CMatrix*)(local_6c))->Attach(&this->m_aCarNodes[20]->modelling, (bool)(false));
-            local_93f584 = (this->field_9e4 + this->field_9e0) * (float)0.5;
-            local_24 = local_3c;
-            local_20 = local_38;
-            if (this->field_9ec < local_93f584) {
-                local_93f584 = this->field_9ec;
-            }
-            CColLine* lines = colData->m_pLines; // the suspension line records; lines[4] is at +0x80
-            local_93f578 = local_38 / lines[4].start.y;
-            local_93f584 = (lines[4].end.z - lines[4].start.z) * local_93f584 +
-                       lines[4].start.z;
-            local_1c = local_93f578 * local_93f584 - (1.0 - local_93f578) * this->m_fFrontHeightAboveRoad;
-            if (this->field_9e8 < local_1c) {
-                local_1c = this->field_9e8;
-            }
-            ((CMatrix*)(local_6c))->SetTranslate((float)(local_3c), (float)(local_38), (float)(local_1c));
-            ((CMatrix*)(local_6c))->UpdateRW();
+    CAutomobile::PreRender();
+    CColData* colData = gModelInfos[this->m_modelIndex]->m_pColModel->m_pColData; // colmodel +0x2c
+    local_2c = 0;
+    local_28 = 0;
+    if (((this->m_aCarNodes[20] != 0) && ('\x04' < colData->field_6)) &&
+        (((this->m_moveSpeed[0] != 0.0 ||
+           ((((this->m_moveSpeed[1] != 0.0 || (this->m_moveSpeed[2] != 0.0)) ||
+              (this->m_turnSpeed[0] != 0.0)) ||
+             ((this->m_turnSpeed[1] != 0.0 || (this->m_turnSpeed[2] != 0.0)))))) ||
+          (this->m_restFrames == 0)))) {
+        ((CMatrix*)(local_6c))->Attach(&this->m_aCarNodes[20]->modelling, (bool)(false));
+        local_93f584 = (this->field_9e4 + this->field_9e0) * (float)0.5;
+        local_24 = local_3c;
+        local_20 = local_38;
+        if (this->field_9ec < local_93f584) {
+            local_93f584 = this->field_9ec;
         }
-        if (this->m_modelIndex == 0x262) {
-            if ((float)TWO_PI < this->m_fPropRotate) {
-                this->m_fPropRotate = this->m_fPropRotate - (float)TWO_PI;
-            }
-            CMatrix* mtx = this->m_matrix;
-            if (mtx->up.z * this->m_moveSpeed[2] +
-                    this->m_moveSpeed[0] * mtx->up.x +
-                    mtx->up.y * this->m_moveSpeed[1] <=
-                (float)0.10000000149011612) {
-                local_93f584 = mtx->up.z * this->m_moveSpeed[2] +
-                           this->m_moveSpeed[0] * mtx->up.x +
-                           mtx->up.y * this->m_moveSpeed[1];
-            } else {
-                local_93f584 = 0.1f;
-            }
-            bVar2 = (float)0.0 <= local_93f584;
-            local_93f584 = 0.0;
-            if ((bVar2) &&
-                (local_93f584 = 0.1f,
-                 mtx->up.z * this->m_moveSpeed[2] +
-                         mtx->up.x * this->m_moveSpeed[0] +
-                         mtx->up.y * this->m_moveSpeed[1] <=
-                     (float)0.10000000149011612)) {
-                local_93f584 = mtx->up.z * this->m_moveSpeed[2] +
-                           this->m_moveSpeed[0] * mtx->up.x +
-                           mtx->up.y * this->m_moveSpeed[1];
-            }
-            local_93f578 = this->m_fPropRotate - local_93f584 * gTimeStep;
-            this->m_fPropRotate = local_93f578;
-            (gta_missing_at(0x704ee7, "unwritten call in bulk reconstruction"));
+        CColLine* lines = colData->m_pLines; // the suspension line records; lines[4] is at +0x80
+        local_93f578 = local_38 / lines[4].start.y;
+        local_93f584 = (lines[4].end.z - lines[4].start.z) * local_93f584 +
+                   lines[4].start.z;
+        local_1c = local_93f578 * local_93f584 - (1.0 - local_93f578) * this->m_fFrontHeightAboveRoad;
+        if (this->field_9e8 < local_1c) {
+            local_1c = this->field_9e8;
         }
-        ((CMatrix*)(local_6c))->~CMatrix();
-        return;
-    } catch (...) {
-        gta_missing_at(0x8987f8, "unwritten exception cleanup for 0x704c30");
+        ((CMatrix*)(local_6c))->SetTranslate((float)(local_3c), (float)(local_38), (float)(local_1c));
+        ((CMatrix*)(local_6c))->UpdateRW();
     }
+    if (this->m_modelIndex == 0x262) {
+        if ((float)TWO_PI < this->m_fPropRotate) {
+            this->m_fPropRotate = this->m_fPropRotate - (float)TWO_PI;
+        }
+        CMatrix* mtx = this->m_matrix;
+        if (mtx->up.z * this->m_moveSpeed[2] +
+                this->m_moveSpeed[0] * mtx->up.x +
+                mtx->up.y * this->m_moveSpeed[1] <=
+            (float)0.10000000149011612) {
+            local_93f584 = mtx->up.z * this->m_moveSpeed[2] +
+                       this->m_moveSpeed[0] * mtx->up.x +
+                       mtx->up.y * this->m_moveSpeed[1];
+        } else {
+            local_93f584 = 0.1f;
+        }
+        bVar2 = (float)0.0 <= local_93f584;
+        local_93f584 = 0.0;
+        if ((bVar2) &&
+            (local_93f584 = 0.1f,
+             mtx->up.z * this->m_moveSpeed[2] +
+                     mtx->up.x * this->m_moveSpeed[0] +
+                     mtx->up.y * this->m_moveSpeed[1] <=
+                 (float)0.10000000149011612)) {
+            local_93f584 = mtx->up.z * this->m_moveSpeed[2] +
+                       this->m_moveSpeed[0] * mtx->up.x +
+                       mtx->up.y * this->m_moveSpeed[1];
+        }
+        local_93f578 = this->m_fPropRotate - local_93f584 * gTimeStep;
+        this->m_fPropRotate = local_93f578;
+        (gta_missing_at(0x704ee7, "unwritten call in bulk reconstruction"));
+    }
+    ((CMatrix*)(local_6c))->~CMatrix();
+    return;
 }
 
 // 0x704f10
@@ -303,7 +299,7 @@ bool CTrailer::SetTowLink(CAutomobile* a0, int a1) {
         if ((double)this->field_9ec > -1000.0) this->field_9ec = 0.0f;
         float local_c;
         if (other->m_matrix != 0) {
-            local_c = __CIatan2();
+            local_c = (float)atan2((double)-other->m_matrix->up.x, (double)other->m_matrix->up.y);
         } else {
             local_c = other->m_placement.heading;
         }

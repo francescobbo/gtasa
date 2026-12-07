@@ -678,7 +678,6 @@ CTaskComplexKillCriminal::~CTaskComplexKillCriminal() {
     }
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 unsigned char Func_760870();              // 0x760870
 
 // 0x6b89e0
@@ -710,7 +709,7 @@ void CTaskSimpleArrestPed::Func_6b89e0(CPed* param_2) {
             (pPlayerData = this->m_Ped->m_playerData, pPlayerData->m_pArrestingCop == 0)) {
             ppArrestingCop = &pPlayerData->m_pArrestingCop;
             *ppArrestingCop = param_2;
-            (gta_missing_at(0x6b8a85, "unwritten call in bulk reconstruction"));
+            ((CEntity*)param_2)->RegisterReference((CEntity**)ppArrestingCop);
         }
     }
     puVar1 = &this->m_Ped->field_474;
@@ -791,7 +790,7 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(CPed* p_param_2) {
             bVar1 = this->field_c | 3;
         }
         this->field_c = bVar1;
-        (gta_missing_at(0x6b9004, "unwritten call in bulk reconstruction"));
+        Func_6b8f40(param_2);
     }
 LAB_006b9009:
     ((pvVar2))->RemoveExcessPursuitCops();

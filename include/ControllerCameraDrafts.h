@@ -324,9 +324,9 @@ extern float gDraft__DAT_00bfc084;          // 0xbfc084
 extern float gDraft__DAT_00bfc094;          // 0xbfc094
 extern float gDraft__DAT_00bfc09c;          // 0xbfc09c
 extern float gDraft__DAT_00bfc4b4;          // 0xbfc4b4
-extern float gDraft__DAT_00bfc4cc;          // 0xbfc4cc
-extern float gDraft__DAT_00bfc4d0;          // 0xbfc4d0
-extern float gDraft__DAT_00bfc4d4;          // 0xbfc4d4
+extern int gDraft__DAT_00bfc4cc;          // 0xbfc4cc
+extern int gDraft__DAT_00bfc4d0;          // 0xbfc4d0
+extern int gDraft__DAT_00bfc4d4;          // 0xbfc4d4
 extern float gDraft__DAT_00bfc4e8;          // 0xbfc4e8
 extern float gDraft__DAT_00bfc568;          // 0xbfc568
 extern float gDraft__DAT_00bfc594;          // 0xbfc594
