@@ -484,6 +484,8 @@ OFFSET_FIELD_DECL = re.compile(r"^\s*(?:(?:const|unsigned|signed|struct|class|vo
 
 def check_no_offset_field_names(path, lines):
     out = []
+    if path.endswith("include/FileRecords32.h"):
+        return out  # each 32-bit file record keeps its memory class's field names (counted there): the port pairs them
     for i, c in enumerate(code_lines(lines)):
         if "field_" not in c or "(" in c.split("field_")[0]:
             continue

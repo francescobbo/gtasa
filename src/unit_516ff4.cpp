@@ -7710,11 +7710,7 @@ void Func_53b1c0(int param_1) {
 
 // 0x53d7b0
 void CControllerConfig::Func_53d7b0(int unused0) {
-    *(unsigned int*)&field_b65[0] = 0;
-    *(unsigned int*)&field_b65[4] = 0;
-    *(unsigned int*)&field_b65[8] = 0;
-    *(unsigned int*)&field_b65[12] = 0;
-    field_b65[16] = 0;
+    memset(field_b65, 0, sizeof(field_b65));
     int i = 0;
     unsigned int mask = 1;
     do {

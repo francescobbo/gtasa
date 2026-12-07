@@ -15,3 +15,5 @@ helper-no-arg 231
 variadic-cast 0
 float-to-unsigned 290
 fptr-cast 4
+byte-array-pun 0
+pad-index 0

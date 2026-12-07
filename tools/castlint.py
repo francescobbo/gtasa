@@ -57,6 +57,12 @@ Rules (a C-style or reinterpret cast, written in src/ or include/):
                     signature is written at each use, so two uses can disagree and none is checked against the callee;
                     another ABI passes the arguments differently. Give the field or the function its real type.
                     Not counted again when it is a variadic-cast finding.
+  byte-array-pun    a byte-array member read or written as another type at a literal index:
+                    `*(unsigned int*)&field_b65[4] = 0`. The bytes hide a field of another type (or a hand-unrolled
+                    memset); with a pointer among them the 64-bit layout is wrong. Name the field, or use memset.
+  pad-index         a filler array (`pad*`, `unk*`, `slotEnd*`, `gap*`, `rest*`, `filler*`) read or written at a literal
+                    index: `slot->slotEnd[712] |= 0x10`. The byte is a field, reached by its 32-bit position: it moves on
+                    64-bit when anything before it in the filler grows. Name the field (in the class it belongs to).
 
 Findings are per source location; a header is counted once. Uses the compile db of tools/clangdb.py.
 """
@@ -80,7 +86,10 @@ BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
 RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset", "same-type-cast",
          "original-pun", "pointer-bytes", "pointer-in-file", "file-record", "intptr-narrowed", "literal-sizeof",
          "helper-no-arg", "variadic-cast", "float-to-unsigned",
-         "fptr-cast"]
+         "fptr-cast", "byte-array-pun", "pad-index"]
+BYTES = {ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U, ci.TypeKind.UCHAR, ci.TypeKind.SCHAR}
+# pad-index: an array named as filler, read or written at a literal index: the byte is a field the header does not name
+PAD_NAME = re.compile(r"^(pad|unk|slotEnd|gap|rest|filler|_pad)\w*$", re.I)
 # pointer-bytes: memset / memcpy / memmove / memcmp / operator new with a LITERAL byte count over an object that
 # holds a pointer or a vtable (`memset(this, 0, 0x34)`, `memcpy(&a, &b, 0x18)`): the count is the 32-bit size.
 # pointer-in-file: a stream or file read / write of such an object, whatever the count: the record on disk holds
@@ -530,6 +539,37 @@ def scan(entry):
 
     FUNCS = (K.FUNCTION_DECL, K.CXX_METHOD, K.FUNCTION_TEMPLATE, K.CONVERSION_FUNCTION)
 
+    def byte_member(e):
+        # `obj->arr[k]` with arr a byte-array member and k a literal: (the array, k)
+        e = strip(e)
+        if e.kind != K.ARRAY_SUBSCRIPT_EXPR:
+            return None
+        ch = list(e.get_children())
+        if len(ch) != 2:
+            return None
+        base, t = strip(ch[0]), strip(ch[0]).type.get_canonical()
+        k = int_literal(ch[1])
+        if base.kind != K.MEMBER_REF_EXPR or t.kind != T.CONSTANTARRAY or k is None or \
+                t.element_type.get_canonical().kind not in BYTES:
+            return None
+        return base, k
+
+    def byte_array_access(x):
+        if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR) and x.type.get_canonical().kind == T.POINTER:
+            ch = [k for k in x.get_children() if k.kind != K.TYPE_REF]
+            op = strip(ch[-1]) if ch else None
+            if op is not None and op.kind == K.UNARY_OPERATOR and \
+                    op.extent.start.offset < x.extent.end.offset and op.spelling in ("", "&"):
+                kids = list(op.get_children())
+                bm = byte_member(kids[0]) if len(kids) == 1 else None
+                pointee = x.type.get_canonical().get_pointee().get_canonical()
+                if bm and pointee.kind not in BYTES and pointee.kind != T.VOID:
+                    flag("byte-array-pun", x, f"{bm[0].spelling}[{bm[1]}] as {x.type.spelling}")
+        elif x.kind == K.ARRAY_SUBSCRIPT_EXPR:
+            bm = byte_member(x)
+            if bm and PAD_NAME.match(bm[0].spelling):
+                flag("pad-index", x, f"{bm[0].spelling}[{bm[1]}]")
+
     def walk(c, ret=None):
         for x in c.get_children():
             f = x.location.file
@@ -681,6 +721,7 @@ def scan(entry):
                 if r:
                     loc = x.location
                     out.add((r, loc.file.name[len(pre):], loc.line, loc.column, x.type.spelling))
+            byte_array_access(x)
             walk(x, x.result_type if x.kind in FUNCS else (None if x.kind in (K.LAMBDA_EXPR, K.CONSTRUCTOR,
                                                                                K.DESTRUCTOR) else ret))
 
