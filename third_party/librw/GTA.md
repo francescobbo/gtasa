@@ -23,4 +23,9 @@ RenderWare 3.6 in the exe and never sees this folder.
 
 ## Local changes
 
-None yet. List every edit here (file, why), so that an update from upstream can reapply them.
+List every edit here (file, why), so that an update from upstream can reapply them.
+
+- `src/texture.cpp`, `src/rwobjects.h`: `Texture::convertNativeOnRead` (default off). When set,
+  `Texture::streamReadNative` converts the raster it read to the current platform
+  (`Raster::convertTexToCurrentPlatform`). The game's TXDs hold D3D9 rasters; RW 3.6 gives the running driver's
+  raster from a native read, and the game reads TXDs through several paths. The port sets it on GL3.

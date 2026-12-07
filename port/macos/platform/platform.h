@@ -14,6 +14,18 @@ struct Object {
     virtual ~Object() {}
 };
 
+// A window (HWND points to one). The SDL window behind it is made by librw's GL3 backend at RwEngineStart
+// (port/macos/rw/rwapi.cpp), which opens on the window the game created.
+struct Window {
+    WNDPROC proc = nullptr;
+    std::string title;
+    int x = 0, y = 0, width = 640, height = 480;
+    DWORD style = 0;
+    bool visible = false;
+    void* sdl = nullptr;  // SDL_Window*
+};
+Window* WindowFrom(HWND h);
+
 // A Windows path ("models\\gta3.img", "C:\\Users\\...") as a POSIX path: backslashes become slashes and
 // a drive letter is dropped. The game folder is the working directory, as on Windows.
 std::string Path(const char* winPath);
